@@ -71,16 +71,16 @@
   b:[
     ['h','Le trader est un paramètre'],
     ['p','Une méthode décrit quoi faire ; c’est toi qui l’appliques. Le manque de sommeil, la maladie, le stress ou une dispute changent ta lecture, ta patience et ta discipline, souvent sans que tu t’en rendes compte sur le moment.'],
-    ['t',['Ta forme','Ce que c’est','Ce que fait l’équation du risque'],[['En forme','Reposé, concentré','Le feu ne change pas'],['Pas au top','Fatigué, stressé, mal dormi','Le feu ne dépasse pas la prudence : demi-taille au plus'],['Pas en état','Malade, épuisé, contrarié','Stop : aucune entrée aujourd’hui']],'Les trois états de « Ta forme », le premier paramètre de l’équation du risque.'],
+    ['t',['Ta forme','Ce que c’est','Ce que fait Ma stratégie'],[['En forme','Reposé, concentré','Le feu ne change pas'],['Pas au top','Fatigué, stressé, mal dormi','Le feu ne dépasse pas la prudence : demi-taille au plus'],['Pas en état','Malade, épuisé, contrarié','Stop : aucune entrée aujourd’hui']],'Les trois états de « Ta forme », le premier paramètre de Ma stratégie.'],
     ['h','Dire sa forme avant le marché'],
-    ['p','Ta forme se dit avant de regarder les graphiques : une fois le marché lu, on se trouve toujours en forme pour le trade qu’on a envie de prendre. Dans l’équation du risque, le feu du jour attend qu’elle soit dite.'],
+    ['p','Ta forme se dit avant de regarder les graphiques : une fois le marché lu, on se trouve toujours en forme pour le trade qu’on a envie de prendre. Dans Ma stratégie, le feu du jour attend qu’elle soit dite.'],
     ['h','Ce qui aide'],
     ['l',['Dormir : une nuit courte se paie souvent en décisions précipitées.','Ne pas trader malade : un jour sans trade ne coûte rien.','Garder les soucis d’argent loin de la séance (voir {{me-pression}}).','Faire une pause dès que l’attention baisse ([[repos|repos]]).']],
-    ['i','minotor','« Ta forme » est la première question de l’équation du risque : elle passe avant le feu, et le limite les jours où tu n’es pas au top.']
+    ['i','minotor','« Ta forme » est la première question de Ma stratégie : elle passe avant le feu, et le limite les jours où tu n’es pas au top.']
   ],
   a:['Ta forme compte autant que ta méthode.','Pas au top : demi-taille au plus ; pas en état : aucune entrée.','Dis ta forme avant de regarder le marché.'],
-  q:[['Tu as très mal dormi et tu te sens à plat. Dans l’équation du risque, c’est…',['En forme','Pas au top','Pas en état'],1,'Fatigué, mal dormi : pas au top. Le feu ne dépassera pas la prudence.'],
-    ['Ta forme est « Pas en état ». L’équation du risque…',['te laisse trader normalement','passe au stop : aucune entrée','double ta taille'],1,'Malade, épuisé, contrarié : le feu passe au stop.'],
+  q:[['Tu as très mal dormi et tu te sens à plat. Dans Ma stratégie, c’est…',['En forme','Pas au top','Pas en état'],1,'Fatigué, mal dormi : pas au top. Le feu ne dépassera pas la prudence.'],
+    ['Ta forme est « Pas en état ». Ma stratégie…',['te laisse trader normalement','passe au stop : aucune entrée','double ta taille'],1,'Malade, épuisé, contrarié : le feu passe au stop.'],
     ['Pourquoi dire sa forme avant de regarder le marché ?',['Parce qu’une fois le marché lu, on se trouve toujours en forme pour le trade qu’on veut','Pour gagner du temps','Ça ne change rien'],0,'Le marché influence ton jugement sur toi-même : dis-la avant.']],
   d:['repos','discipline','process','routine','patience'],
   m:['eq']},
@@ -90,7 +90,7 @@
   b:[
     ['h','Pourquoi une routine'],
     ['p','Une [[routine|routine]] décide à froid ce que tu n’auras pas à décider à chaud. Quand le marché s’agite, tu suis ce qui est écrit, au lieu de tout redécider en quelques secondes.'],
-    ['t',['Moment','Ce que tu fais','Où dans Minotor'],[['Avant','Dire ta forme, regarder les annonces du jour, tes niveaux, ta taille et ta limite de perte du jour','L’équation du risque'],['Pendant','Suivre ton plan ; à plat avant les annonces ; une pause après deux pertes','Le Mode Trading'],['Après','Enregistrer ta séance, la noter, cocher tes règles, écrire ce que tu retiens','Ta fiche de compte et la Discipline']],null],
+    ['t',['Moment','Ce que tu fais','Où dans Minotor'],[['Avant','Dire ta forme, regarder les annonces du jour, tes niveaux, ta taille et ta limite de perte du jour','Ma stratégie'],['Pendant','Suivre ton plan ; à plat avant les annonces ; une pause après deux pertes','Le Mode Trading'],['Après','Enregistrer ta séance, la noter, cocher tes règles, écrire ce que tu retiens','Ta fiche de compte et la Discipline']],null],
     ['h','Une checklist courte'],
     ['p','Une [[checklist|checklist]] tient en cinq lignes, pas en vingt. Elle se coche vraiment, chaque jour : une règle qu’on ne regarde plus ne protège plus.'],
     ['l',['Ma forme est dite.','Je connais les annonces du jour et ce que j’en fais.','Ma taille et ma limite de perte du jour sont fixées.','Mes conditions d’entrée sont écrites.','Je sais quand j’arrête.']],
@@ -116,7 +116,7 @@
     ['h','Penser en processus'],
     ['p','Tu contrôles ton exécution, pas le résultat d’un trade. Raisonner en [[process|processus]] (« ai-je suivi mon plan ? ») plutôt qu’en dollars rend l’enjeu plus léger : un challenge se valide à force de journées normales, pas d’une journée héroïque.'],
     ['l',['Prévois tes achats de comptes comme un budget, pas comme une dette à rembourser.','Près de l’objectif, garde le plan : seule ta taille peut se faire plus prudente.','Une règle de [[regle-constance|constance]] interdit souvent de tout faire en un jour : relis la tienne.']],
-    ['i','minotor','Près de l’objectif d’un challenge, l’équation du risque te conseille une taille plus petite et une branche plus tardive : protéger ce qui est acquis.']
+    ['i','minotor','Près de l’objectif d’un challenge, Ma stratégie te conseille une taille plus petite et une branche plus tardive : protéger ce qui est acquis.']
   ],
   a:['Près de l’objectif, la crispation et la précipitation guettent.','L’argent déjà dépensé ne doit rien changer à ton trade d’aujourd’hui.','Pense en processus : ton exécution, pas ton résultat.'],
   q:[['Tu as acheté quatre resets et tu te dis « je dois absolument réussir celui-ci ». C’est…',['de la discipline','le biais des coûts irrécupérables','une règle de la firme'],1,'L’argent dépensé est perdu quoi qu’il arrive : il ne doit pas guider ton trade.'],

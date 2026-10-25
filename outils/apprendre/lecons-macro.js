@@ -75,7 +75,7 @@
     ['h','Les règles des firmes'],
     ['p','Plusieurs prop firms ont une [[regle-news|règle news]] : être à plat de quelques minutes avant à quelques minutes après une annonce à fort impact, sur certains de leurs comptes. D’autres autorisent les annonces, ou n’interdisent que certaines façons de les trader (poser des ordres des deux côtés juste avant, par exemple). Le détail change selon la firme et la formule : lis-le avant le jour J. Une règle news enfreinte peut coûter le compte, même sur un trade gagnant.'],
     ['x','Une règle news de ±2 minutes',[['L’annonce','14:30'],['À plat de…','14:28 à 14:32'],['Ton ordre limite oublié à 14:29 s’exécute','règle enfreinte','neg']],'Pense aussi aux ordres en attente : un ordre qui s’exécute dans la fenêtre ouvre une position.'],
-    ['i','minotor','Dans l’équation du risque, ta stratégie dit ce que tu fais des annonces (tu coupes, tu réduis, tu les trades) ; le Mode Trading compte les secondes et rappelle la règle news de chaque firme de tes comptes ; le comparateur la donne pour chaque formule.']
+    ['i','minotor','Dans Ma stratégie, tu dis ce que tu fais des annonces (tu coupes, tu réduis, tu les trades) ; le Mode Trading compte les secondes et rappelle la règle news de chaque firme de tes comptes ; le comparateur la donne pour chaque formule.']
   ],
   a:['Autour d’une annonce, spread et glissement grandissent.','À plat, taille réduite ou trader la réaction : la tienne s’écrit avant.','Les règles news changent selon la firme : lis la tienne.'],
   q:[['Que se passe-t-il souvent sur le spread juste avant une annonce ?',['Il se resserre','Il s’élargit','Il disparaît'],1,'Les teneurs de marché retirent leurs ordres : le spread s’élargit.'],

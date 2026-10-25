@@ -152,9 +152,9 @@ des cicatrices (et l'autopsie) et la section « Ton profil » (radar et signatur
 - **Menu de gauche** : la rubrique de Challenges / Financés / Live s'appelle **« Mes comptes »** (anciennement
   « Trading », choix de l'utilisateur). La page `sim` (le panier et les cycles d'achat) s'appelle **« Cycles »** dans le menu, la palette et
   l'aide (anciennement « Propfirms », choix de l'utilisateur). Le « Rituel du matin » (`ouvrirRituel` : le menu, la palette ; le
-  bouton `.phase-rit` d'à côté de la bascule de phase est retiré, choix de l'utilisateur, 15 octobre 2026) s'appelle **« Équation du risque »** (choix de l'utilisateur) : refait en tableau de bord, voir « L'équation du risque » plus bas.
+  bouton `.phase-rit` d'à côté de la bascule de phase est retiré, choix de l'utilisateur, 15 octobre 2026) s'appelle **« Ma stratégie »** (anciennement « Équation du risque », choix de l'utilisateur, 25 octobre 2026 : « l'équation du risque qu'on va renommer en « Ma stratégie » ») : refait en tableau de bord, voir « L'équation du risque » plus bas. **Le nom à l'écran est « Ma stratégie »** (le menu, le titre de la page `.eq-marque`, la palette — « Ta stratégie et ton équation du risque, avant la séance » —, l'aide, la visite guidée, l'onboarding, l'admin `ADM_PAGES` / `ADM_FX`, les leçons et le lexique de Learning, les libellés accessibles) ; **le calcul du jour garde son nom** d'équation du risque (la règle « Équation du risque remplie » de la Discipline et ses lectures, la source « Équation du risque posée » du Pass, « Équations posées » de l'admin, les textes qui parlent de « ton équation ») : aucune donnée à migrer.
   **Le menu est rangé par titres** (choix de l'utilisateur, sans titres repliables ni pastilles en plus) : Tableau de bord ;
-  **Mes comptes** (Challenges, Financés, Live, Démo — voir « Les comptes démo ») ; **Ma journée** (Équation du risque — `data-view="equation"`,
+  **Mes comptes** (Challenges, Financés, Live, Démo — voir « Les comptes démo ») ; **Ma journée** (Ma stratégie — `data-view="equation"`,
   `closeSidebar();ouvrirRituel()` —, Mode Trading, Discipline) ; **Ma progression** (Statistiques, Calendrier, Objectifs,
   Empire) ; **Mon argent** (Comptabilité — la vue `compta-global`, anciennement « Vue globale » ; « Mois par mois »,
   `compta-mensuel`, n'a plus d'entrée de menu : c'est une vue de la page, choix de l'utilisateur, 16 octobre 2026 —,
@@ -166,7 +166,7 @@ des cicatrices (et l'autopsie) et la section « Ton profil » (radar et signatur
   (18 octobre 2026) ; un ancien lien `switchView('macro')` ramène à l'accueil, comme Before 30 ; `MACRO_CAL` / `macroDe` servent
   toujours au calendrier, à l'équation et au Mode Trading.
   **En mode Swing** (voir « Les deux modes : Scalping et Swing »), `jdModeMenu` change trois choses et les rend telles quelles
-  au retour du Scalping : le titre « Ma journée » devient **« Ma semaine »**, « Équation du risque » devient **« Plan de la
+  au retour du Scalping : le titre « Ma journée » devient **« Ma semaine »**, « Ma stratégie » devient **« Plan de la
   semaine »** (`swAller('plan')` ; l'équation reste dans la palette et le Mode Trading) et **« Mes positions »**
   (`data-view="positions"`, `data-jdm-ajout`, `swAller('pos')`) s'ajoute dessous.
 - **Live** : un compte funded avec `live:true`, montré dans la 3ᵉ section « Live »
@@ -4577,6 +4577,10 @@ match /defis/{uid} {
 
 ### L'équation du risque (`outils/equation/equation.js` et `equation.css`, données `api/equation.js`)
 
+À l'écran, la page s'appelle **« Ma stratégie »** depuis le 25 octobre 2026 (voir « Menu de gauche ») ; le calcul du jour reste
+l'équation du risque. Ce que le trader y dit (sa stratégie, son marché, ses heures, son amplitude, ses annonces) personnalise
+aussi Statistiques → Le marché (voir « Le marché, lu pour ta stratégie »).
+
 À valider avec l'utilisateur : tous les seuils sont des valeurs de départ ; les admins les règlent dans « Réglages experts ».
 Choix à confirmer : **ta forme passe avant le feu, sans points** (16 octobre 2026 ; la planche la notait en points : en verrou,
 « En forme » ne change jamais le feu — pas au top, Prudence au plus ; pas en état, Stop) ; le feu retenu n'est jamais plus clément que celui des sept paramètres notés sans le clip ; les bases
@@ -4907,7 +4911,7 @@ comme couleur de famille. **Un seul ordre partout** (`EQ_ORDRE`) : les voyants, 
 les réglages experts (groupes rangés par famille).
 - **La tête collante** `.eq-tete` : la barre (à gauche **le taureau de Minotor** `.eq-sceau`, comme dans le Mode Trading
   `.mt-sceau` — remarque de l'utilisateur, 15 octobre 2026 : « pourquoi dans la page équation du risque le logo disparaît »,
-  puis « fais comme ce que t'as fait sur Mode Trading » ; il reste au téléphone —, « Équation du risque » et l'heure de Paris ;
+  puis « fais comme ce que t'as fait sur Mode Trading » ; il reste au téléphone —, « Ma stratégie » (le nom de la page depuis le 25 octobre 2026) et l'heure de Paris ;
   journée ‹ › au milieu — sous 420 px la date en court, « ven. 16 oct. » (`.eq-dc`) ; colonne de droite
   `minmax(max-content,1fr)` : les actions gardent leur ligne, jamais par-dessus la journée ; avec la pastille « Stratégie par
   défaut », les boutons passent en icônes sous 1 560 px, et la pastille se réduit à « Régler » sous 1 180 px ; sur téléphone,
@@ -5694,7 +5698,7 @@ d'exceptionnel ». Déployé directement. **Une lecture du passé, jamais une pr
   éteinte (`stmPerOk` ; l'or et le pétrole commencent en 2000, le bitcoin en 2014) et se lit comme « Tout » (`stmPerEff`).
 - **La page** : une seule page qui défile, comme « Mes trades » — la barre collante (`.stm-dock` : le titre, « Mes trades · Le
   marché », le marché, la période ; puis **le sommaire** `STM_SOMM`, `.stm-nav` : un clic mène à sa partie, `stmAller` ; le pouce
-  suit la lecture, `stmSuivre`, `STM.lock` sur `performance.now()`) ; dix parties (`stmSecHTML` : un petit titre, la question, **la
+  suit la lecture, `stmSuivre`, `STM.lock` sur `performance.now()`) ; dix parties, et « Pour ta stratégie » juste après le bilan (voir « Le marché, lu pour ta stratégie ») (`stmSecHTML` : un petit titre, la question, **la
   réponse en une phrase**, puis des blocs `.stm-bl` qui commencent par leur conclusion `.stm-lec`), chacune paraît au défilement
   (`.stm-rv`) :
   1. **Le bilan** (`stmSalleHTML`, le pupitre `.stm-salle` et le sigle en mot géant, le seul de la page) : le dernier cours et sa
@@ -5756,6 +5760,84 @@ d'exceptionnel ». Déployé directement. **Une lecture du passé, jamais une pr
   (états « stats marché », « stats marché or », « stats marché comparer ») et `clair.mjs` (la page en clair).
 - **À valider avec l'utilisateur** : les seuils d'une séance directionnelle (60 %) et de retracement (30 %), les dix marchés et leurs
   seuils de « séance qui bouge », 10 ans par défaut, les jours particuliers retenus, la corrélation en cases grises.
+
+### Le marché, lu pour ta stratégie (`outils/stats/marche-strategie.js` et `marche-strategie.css`, préfixe `sts`)
+
+Demande de l'utilisateur (25 octobre 2026) : « adapter selon la stratégie qu'utilise l'user, qu'il aura au préalable rentrée dans
+l'équation du risque qu'on va renommer en « Ma stratégie » : adapter les statistiques de marché — même si on doit garder des
+statistiques généralistes bien sûr —, personnalisées selon la stratégie utilisée par l'user ». Déployé directement. **Les dix
+parties générales du Marché restent toutes** ; une onzième s'ajoute, **« Pour ta stratégie »** (`#stm-strat`, `STM_SOMM` : juste
+après le bilan, « Ta stratégie » au sommaire), qui lit le marché avec ce que le trader a dit dans Ma stratégie — `data.eqProfil`
+(sa stratégie, son marché, son contrat, son amplitude de base, ses heures, ses annonces : `eqProfilEff`) et la stratégie elle-même
+(`eqStActive` : une des dix de `EQ_STRATS`, ou une des siennes, `data.eqStrategies`). Une lecture du passé, jamais une prévision ni
+un conseil d'achat ou de vente ; aucune source nommée à l'écran.
+- **Le contexte** (`stsCtx` : `{P, st, M (eqMarche), mk (STS_MK : l'indice ou le future du marché et son future — NQ → ^NDX et
+  NQ=F), I, h (eqHeuresNet), amp (la base de Ma stratégie, sinon celle du marché), ann, defaut (pas encore de stratégie), sig}`).
+  **Le marché ouvert** : celui de ta stratégie tant que le trader n'en a pas choisi un autre dans la page (`stsMarcheDefaut`,
+  `STM.kc` gardé dans `jd-stm` ; `stmChoisir` le pose) ; sur un autre marché, la partie le dit et propose d'y aller (`.sts-autre`,
+  « Voir le Nasdaq 100 », `data-stm-k`).
+- **En tête** : la stratégie (« Ta stratégie · Contrarien », ou « Stratégie conseillée » tant qu'elle n'est pas réglée), son symbole
+  sur sa tuile grise (`STS_STYLE_SF`), ses réglages en pastilles (le marché, ta fenêtre à Paris aujourd'hui — `eqHeuresFen`, la
+  bulle dit tes heures —, ta base, les annonces) et **« Ouvrir Ma stratégie »** (« Régler Ma stratégie » sans stratégie,
+  `data-stm-act="strat"` → `ouvrirRituel`) ; en refermant Ma stratégie, la partie se relit (`stsApresStrategie`, appelé par
+  `eqFermer`). **La réponse** : « Dans ta fenêtre (15:30 → 17:30), le Nasdaq 100 a fait au moins ta base de 60 pts 64 % des jours ;
+  après un tel mouvement, le prix en a repris au moins la moitié avant la fin de ta fenêtre 41 % du temps » (`stsRepFam`).
+- **Ce que ta stratégie demande au marché** (`stsDemandeHTML`) : ses lectures notées et leur meilleure lecture (`stsMeilleure` :
+  `eqStRole`, `eqStOrd`), et combien de jours l'ont offerte — ta base atteinte dans ta fenêtre (deux ans), des retours nets
+  (retracement « Net » pour elle) ou des mouvements qui ne reviennent pas (« Aucun »), un marché équilibré ou une tendance qui dure
+  (le carnet), des matins de gros chiffre (la news majeure) — en lignes de liste, une piste grise et la part.
+- **Ta fenêtre** (`stsFenetres`, `stsFenetre`) : tes tranches de Paris, jour par jour, **les changements d'heure suivis** (`stsFen` :
+  `eqHeuresFen` du jour, mémorisé par écart New York − Paris) ; une bougie compte quand la moitié de son heure tombe dans la tranche ;
+  un jour de semaine sans les trois quarts de ses bougies n'est pas lu ; douze jours au moins pour dire un chiffre (`STS_MIN`). Quatre
+  chiffres (l'amplitude de ta fenêtre, ta base atteinte et sur les 20 derniers jours, la part de l'amplitude du jour qui s'y fait, le
+  plus haut ou le plus bas du jour qui s'y forme), **heure par heure** (`.sts-hr` : l'amplitude moyenne de chaque heure de ta fenêtre,
+  barres pleines grises, la plus vive plus claire ; rangées par tranche et par place dans la tranche, `parH` — une heure d'été et une
+  d'hiver ne font qu'une —, dites à l'heure de Paris d'aujourd'hui, `stsHeureLib`) et **ta base, jour par jour** (`.sts-jr`).
+- **Les familles** (`STS_FAM` ; une stratégie à soi : d'après ses lectures, `stsFamilles` — un retracement « Net » pour elle : les
+  retours ; « Aucun » : la cassure ; une tendance : la tendance ; la news majeure : les annonces) — un bloc chacune (`stsFamHTML`) :
+  - **retour** (Contrarien Minotor, VWAP, Range) : `stsRetour` — une fenêtre d'au moins ta base, son mouvement du premier extrême au
+    second, ce que le prix en reprend avant la fin de ta fenêtre et de la journée (moitié ou plus, médiane, quatre tranches en barre de
+    parts grises) ;
+  - **cassure** (Opening Range Breakout) : `stsCassure` sur la première bougie de ta fenêtre face au reste de la séance — le range
+    cassé (par le haut), la sortie qui tient jusqu'à la clôture, le retour dans le range (orange : un retracement), l'autre côté,
+    l'extension en tailles du range, sa taille, étroit face à large ;
+  - **nuit** (Cassure du range asiatique) : la même lecture sur le range de 00:00 à 09:00 à Paris, cassé après 09:00 ;
+  - **tendance** (Pullback) : `stsTendance` — la fenêtre qui avance (60 % de son amplitude d'ouverture à clôture), son repli médian,
+    les replis d'un tiers au plus, les séances directionnelles et leur suite ;
+  - **balayage** (ICT Silver Bullet) : `stsBalayage` — le plus haut ou le plus bas du jour (depuis minuit à Paris) dépassé dans ta
+    fenêtre, puis rejeté à sa fin et à la clôture ;
+  - **gap** (Comblement du gap) : `stsGap` sur les bougies de l'indice — comblé dans la première heure, deux heures, la séance, par
+    taille (0,1 à 0,3 %, 0,3 à 0,6 %, plus de 0,6 %) ;
+  - **moyenne** (Retour à la VWAP) : `stsMoyenne` — faute de volumes, le prix moyen = la moyenne des prix typiques depuis l'ouverture ;
+    le retour à lui après la première heure, les passages, la clôture près de lui ;
+  - **veille** (Range) : `stsVeille` sur les séances de la période — dans le range de la veille, les faux départs (par le haut, le bas) ;
+  - **annonce** (Trading des annonces) : `stsAnnonce` — la bougie de 8 h à New York face aux autres heures de 7 h à 12 h, les matins de
+    gros chiffre (deux fois plus agitée), la séance qui continue ou se retourne ;
+  - **heures** (Scalping au carnet) : l'heure la plus vive et la plus calme de ta fenêtre.
+- **Les heures lues** : les bougies d'une heure des deux dernières années (`api/serie?s=…&hh=1`, aucune nouvelle fonction) — celles de
+  **l'indice** (sa séance de Wall Street, une bougie toutes les heures depuis 9 h 30, `STM.hh`) quand ta fenêtre tombe dans sa séance et
+  s'y cale au moins aussi bien, sinon celles **du future** (`NQ=F`…, sur l'heure, presque 24 h sur 24, `STM.hf`) — `stsSourceFen` ;
+  la nuit, le balayage et la bougie de 8 h lisent le future ; le gap et le prix moyen, l'indice (`stsBesoins`). Lues quand la partie
+  paraît (`stsCharger`), une fois par visite ; les calculs gardés tant que la stratégie et les séries ne changent pas (`STM.stc`,
+  `stsCalcHeures`). Pendant la lecture, un squelette ; une source muette : « Réessayer » (`data-stm-act="strat-hh"`) ; la note du pied
+  dit les bougies lues (« du future NQ » ou « de l'indice »), les jours lus et ta fenêtre telle qu'elle a été lue à Paris (`stsLue`).
+- **Dans les parties générales** : « La nature des séances » dit en plus ce que ta stratégie y cherche (`stsNatureMot`) ; **« Les
+  heures » éclaire les heures de ta fenêtre** (`stsHeureFen` : la colonne `.stm-hr-c.fen` et sa légende « Ta fenêtre », la bulle
+  « Dans ta fenêtre (Ma stratégie). »).
+- **Au style d'Apple** : le verre de la page, des tuiles grises au symbole blanc, des pistes et des barres pleines grises (une amplitude
+  ou une part de jours n'est ni un gain ni une perte), l'orange d'un retour dans le range, jamais le vert ni le rouge hors d'un gain ou
+  d'une perte ; au téléphone, l'action sur toute la largeur, cibles de 40 px.
+- Test : `marchestrat.mjs` (1440 900, 390 844 ; les séances de `marchefab.mjs`, dont `fabFutur` — le future presque 24 h sur 24, à
+  l'heure de New York, les changements d'heure compris) : chaque calcul refait à part en Node (la fenêtre, les retours, la cassure du
+  range d'ouverture, le gap, la fenêtre et le balayage de la Silver Bullet, la bougie de 8 h), le marché ouvert par défaut, la place
+  et le sommaire, les pastilles, ce que demande la stratégie, les blocs de chaque famille, les heures dites à Paris, la nature des
+  séances, « Les heures » éclairées, les heures de l'indice lues une fois ; une stratégie à soi ; un autre marché et le choix gardé ;
+  Ma stratégie ouverte puis refermée (Pullback) ; la stratégie par défaut ; une source muette et « Réessayer » ; jamais un conseil ni
+  une source nommée, rien de natif ni qui déborde, cibles de 40 px au téléphone.
+- **À valider avec l'utilisateur** : la place de la partie (juste après le bilan) ; le marché de ta stratégie ouvert par défaut ; les
+  familles de chaque stratégie de la bibliothèque et celles d'une stratégie à soi ; la première bougie de ta fenêtre comme range
+  d'ouverture ; la moitié d'une heure dans la fenêtre pour qu'une bougie compte ; le prix moyen sans volumes ; la bougie de 8 h pour
+  les annonces ; douze jours au moins pour un chiffre.
 
 ### Les comptes : Challenges · Financés · Live (`outils/comptes/`)
 
@@ -6783,6 +6865,7 @@ node lexique.mjs          # le dictionnaire au survol : le moteur (formes, pluri
 node learning.mjs 1440 900 # Learning, la bibliothèque du trader : le contenu (63 leçons, identifiants, liens, quiz, jamais un conseil ni une source interdite), le menu, le pupitre, les onglets au clavier, l'accueil (Commence ici, Reprendre, parcours, aujourd'hui, rayons, réviser), la bibliothèque (rayons, niveau, signets, annonces, prop firms), une leçon en pleine page (sommaire, liens vers le dictionnaire et les leçons, quiz à la souris et au clavier, lue au défilement, signet, ← →, Échap qui ramène à l'endroit quitté et rend le focus, un autre appareil qui écrit), une stratégie, une annonce, un parcours, la recherche, le quiz des leçons, les données, les schémas sans chevauchement, les tableaux en cartes au téléphone ; rien qui déborde, rien de natif, cibles de 40 px, mouvement réduit (sans argument : aussi 390 844, 360 740 ; JD_CLAIR=1 en clair)
 node dico.mjs 1440 900   # le dictionnaire et la révision dans Learning : la recherche du haut qui filtre le lexique et garde la main (flèches, Entrée, Échap), catégories, A → Z, fiche (liés, Dans Minotor, Dans Learning, favori, ← →), cartes mémoire (retournement, répétition espacée, série), quiz du lexique (score, correction, record, erreurs en cartes), les anciens liens « dico », palette et G puis D, rien ne déborde, rien de natif (sans argument : aussi 390 844, 360 740, 1280 800)
 node marche.mjs 1440 900   # Statistiques → Le marché : les séances fabriquées (marchefab.mjs), le moteur recalculé à part (performance, volatilité, mois, nature des séances, jours), « Mes trades · Le marché », chaque partie et le sommaire qui suit la lecture, les heures lues à la demande, la carte des mois au clavier et ses bulles, les périodes (30 ans éteint pour l'or), la liste des marchés (Échap), Comparer (dix lignes, le tri), une source muette et « Réessayer », jamais un conseil ni une source nommée, rien de natif ni qui déborde, cibles de 40 px, mouvement réduit, le mode Swing (et 390 844)
+node marchestrat.mjs 1440 900 # Statistiques → Le marché, lu pour ta stratégie : chaque calcul refait à part (la fenêtre, les retours, la cassure d’ouverture, le gap, la Silver Bullet, la bougie de 8 h), le marché de ta stratégie ouvert par défaut, la partie après le bilan, ses pastilles et ses blocs, les heures dites à Paris, « Les heures » éclairées, une stratégie à soi, un autre marché, Ma stratégie refermée qui relit la partie, une source muette ; rien de natif ni qui déborde (et 390 844)
 node argent.mjs 1440 900   # Statistiques → Argent réel : le moteur sur une comptabilité construite (payouts reçus − dépenses de la période, la jumelle, avant la période, depuis le début, le point mort, les natures, les firmes, la part des firmes), la rubrique après Résultat (question, réponse, quatre chiffres, cinq blocs, « Comptabilité »), le sommaire, le viseur à la souris et au clavier (la bulle sans identifiant de compte), « Depuis le début », une période sans mouvement, une comptabilité vide, six firmes puis le reste, absente en Démo, le Swing (les lignes du swing, le filtre d'un compte, la part d'un payout groupé) ; rien de natif, rien qui déborde, cibles de 40 px (et 390 844 ; JD_CLAIR=1 en clair)
 node stats2.mjs 1440 900   # Statistiques : le moteur sur des données construites à la main (espérance, profit factor, équilibre, quartiles, recul et temps pour le rattraper, sur-trading, durées, taille après une perte, perte max du jour, règle de constance du comparateur), seuils d'échantillon, l'essentiel en quatre chiffres (réussite en anneau d'Activité), le coach (une seule action dorée), une seule page qui défile (le sommaire : un clic mène à sa partie, le pouce suit la lecture, la réponse dans le libellé), la carte des séances (les paliers, la bulle, le clic qui ouvre le calendrier, les flèches, « Voir les N semaines d'avant »), chaque rubrique (question, réponse, blocs qui commencent par leur conclusion, détail repliable), période et jumelle, comptes linkés, heure de Paris, Discipline ; la forme simplifiée (rien de ce qui explique en vue, chaque phrase retrouvée dans sa bulle et lue par un lecteur d'écran, les chiffres et les actions en vue, ligne MESURE) ; style d'Apple (pupitre sans décor, plaques, blocs et cartes sans liseré, lueur ni mot géant, horloge sans cercle d'or ni rouge, anneaux d'issue d'Apple, aucune matière certificat, le vert et le rouge seulement pour un gain ou une perte) ; palette (graphiques pleins), rien ne déborde, cibles de 40 px, états vides et petits échantillons (et 390 844, 360 740)
 

@@ -123,9 +123,11 @@ js = js + ''.join((DM / (f + '.js')).read_text(encoding='utf-8') for f in DM_F)
 # Le marché ». En tout dernier : la page enveloppe renderStats après sw-stats et les comptes démo. Styles avant responsive.css.
 # Avant elle, l'argent réel de « Mes trades » et de « Mes positions » (outils/stats/argent.*) : la rubrique « Est-ce que le
 # trading me rapporte vraiment ? » (les payouts reçus moins les dépenses de la comptabilité).
+# Après la page : « Pour ta stratégie » (outils/stats/marche-strategie.*), le marché lu avec ce que le trader a réglé dans
+# Ma stratégie (sa stratégie, son marché, sa base, ses heures, ses annonces).
 ST = ICI.parent / 'stats'
-css = css.replace(_resp, (ST / 'argent.css').read_text(encoding='utf-8') + (ST / 'marche-page.css').read_text(encoding='utf-8') + _resp, 1)
-js = js + (ST / 'argent.js').read_text(encoding='utf-8') + (ST / 'marche-moteur.js').read_text(encoding='utf-8') + (ST / 'marche-page.js').read_text(encoding='utf-8')
+css = css.replace(_resp, (ST / 'argent.css').read_text(encoding='utf-8') + (ST / 'marche-page.css').read_text(encoding='utf-8') + (ST / 'marche-strategie.css').read_text(encoding='utf-8') + _resp, 1)
+js = js + (ST / 'argent.js').read_text(encoding='utf-8') + (ST / 'marche-moteur.js').read_text(encoding='utf-8') + (ST / 'marche-page.js').read_text(encoding='utf-8') + (ST / 'marche-strategie.js').read_text(encoding='utf-8')
 
 # Le vert de la carte certificat (outils/couleurs/vert.css) : le vert plein seulement sur les chiffres, le reste à la
 # matière du certificat — en tout dernier, après or-rare et le monde.

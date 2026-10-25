@@ -23,7 +23,7 @@ var DICO_CATS=[
 ];
 /* Les endroits de Minotor où une notion sert : [libellé, ce qui s'ouvre]. */
 var DICO_MINOTOR={
-  eq:['L’Équation du risque',function(){if(typeof ouvrirRituel==='function')ouvrirRituel()}],
+  eq:['Ma stratégie',function(){if(typeof ouvrirRituel==='function')ouvrirRituel()}],
   disc:['La Discipline',function(){switchView('risk')}],
   chal:['Tes challenges',function(){openPhase('challenge')}],
   fin:['Tes comptes financés',function(){openPhase('funded')}],

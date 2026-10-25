@@ -13,7 +13,7 @@
     ['h','Une marge qui bouge'],
     ['p','Ta marge n’est pas fixe : elle grandit avec tes gains (jusqu’au plafond de ton seuil, voir {{pf-drawdown}}) et fond avec tes pertes. Recalcule ton risque d’après ce qu’il te reste, pas d’après le drawdown du premier jour : à 600 $ de marge, 200 $ par trade, c’est déjà un tiers.'],
     ['x','La même taille, deux marges',[['Risque par trade','200 $'],['Marge du premier jour','2 000 $ : 10 % par trade'],['Marge après une mauvaise semaine','600 $ : 33 % par trade','neg']],'La taille n’a pas changé, le risque si : trois pertes suffisent maintenant à fermer le compte.'],
-    ['i','minotor','L’équation du risque conseille chaque matin une taille de position pour chacun de tes comptes, d’après le drawdown qu’il lui reste.']
+    ['i','minotor','Ma stratégie conseille chaque matin une taille de position pour chacun de tes comptes, d’après le drawdown qu’il lui reste.']
   ],
   a:['Compte ton risque en part de ton drawdown, pas de la taille du compte.','Un petit risque par trade laisse encaisser beaucoup de pertes de suite.','Recalcule ton risque sur la marge qu’il te reste.'],
   q:[['Drawdown de 2 000 $, risque de 400 $ par trade : combien de pertes de suite avant le seuil ?',['4','5','20'],1,'2 000 ÷ 400 = 5 pertes de suite.'],
@@ -34,7 +34,7 @@
     ['p','Le stop se place là où ton idée devient fausse (voir {{rq-stop}}), pas là où la taille t’arrange. Si le stop logique est loin, la taille baisse ; s’il est proche, elle monte. Le risque en dollars, lui, ne bouge pas.'],
     ['t',['Ton stop','Ta taille sur le MNQ','Ton risque'],[['10 points','10 MNQ','200 $'],['20 points','5 MNQ','200 $'],['40 points','2 MNQ (2,5 arrondi en dessous)','160 $']],'Avec 200 $ de risque sur le MNQ (2 $ le point) : la taille suit le stop, jamais l’inverse.'],
     ['i','attention','Arrondis toujours en dessous : 2,5 contrats, c’est 2. Et n’oublie pas les frais, qui s’ajoutent à chaque contrat (voir {{or-execution}}).'],
-    ['i','minotor','L’équation du risque te donne chaque matin une taille conseillée par compte, en minis ou en micros selon ton contrat.']
+    ['i','minotor','Ma stratégie te donne chaque matin une taille conseillée par compte, en minis ou en micros selon ton contrat.']
   ],
   a:['Taille = risque ÷ (stop × valeur du point).','Le stop se place d’abord ; la taille suit.','Arrondis en dessous, et compte les frais.'],
   q:[['Risque de 300 $, stop de 15 points sur le MNQ (2 $ le point) : quelle taille ?',['5 MNQ','10 MNQ','15 MNQ'],1,'15 × 2 = 30 $ par contrat ; 300 ÷ 30 = 10 MNQ.'],

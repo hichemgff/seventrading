@@ -52,7 +52,7 @@
     ['x','La même exposition, deux façons',[['1 NQ : frais (exemple)','4,50 $ l’aller-retour'],['10 MNQ : frais (exemple)','10 × 1,50 $ = 15 $'],['Différence par trade','10,50 $','ora']],'Les montants sont des exemples : chaque firme a son barème. Au-delà d’une dizaine de micros, le mini revient souvent moins cher.'],
     ['h','Les contrats maximum'],
     ['p','Les firmes comptent souvent dix micros pour un mini dans leurs [[contrats-max|contrats maximum]] : 5 minis permis, c’est 50 micros. Vérifie la règle de ta formule.'],
-    ['i','minotor','Dans « Ta stratégie » de l’équation du risque, dis si tu trades le mini ou le micro : la taille conseillée chaque matin se dit dans ton contrat.']
+    ['i','minotor','Dans Ma stratégie, dis si tu trades le mini ou le micro : la taille conseillée chaque matin se dit dans ton contrat.']
   ],
   a:['Le micro vaut un dixième du mini, sur le même indice.','Il règle ta taille finement et permet les sorties partielles.','Il paie plus de frais pour la même exposition.'],
   q:[['Combien de MNQ font l’exposition d’un NQ ?',['2','5','10'],2,'Le micro vaut un dixième : 10 MNQ = 1 NQ.'],

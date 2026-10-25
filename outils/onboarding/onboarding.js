@@ -499,7 +499,7 @@ function obE_bienvenue(){
   var appel=P.prenom?', '+obEsc(P.prenom):'';
   var idees=[
     ['carte','Tes comptes, un par un','Challenges, financés et live : objectif, drawdown, séances et payouts.','comptes'],
-    ['bouclier','Ta discipline, chaque jour','L’équation du risque le matin, tes règles cochées le soir.','discipline'],
+    ['bouclier','Ta discipline, chaque jour','Ma stratégie le matin, tes règles cochées le soir.','discipline'],
     ['coffre','Ton argent réel','Chaque achat, chaque payout : ton net, au dollar près.','argent']
   ];
   // Les petites scènes de la visite guidée (outils/tutoriel/), si elle est chargée.

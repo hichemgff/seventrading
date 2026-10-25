@@ -89,7 +89,7 @@ const pg=await p.evaluate(()=>{const h=document.getElementById('stm');
     mots:h.querySelectorAll('.stm-s-mot').length,pied:(h.querySelector('.stm-pied')||{}).textContent||'',
     cases:h.querySelectorAll('#stm-mois button.stm-mc[data-r]').length,ans:h.querySelectorAll('#stm-mois .stm-mc.an[data-r]').length,
     mo:[...h.querySelectorAll('#stm-mois .stm-mc.cours')].length}});
-ok(pg.secs==='bilan,mois,jours,nature,ampl,gaps,heures,suites,records,comparer'&&pg.nav===pg.secs,'toutes les sections l’une sous l’autre, et le sommaire : '+pg.nav);
+ok(pg.secs==='bilan,strat,mois,jours,nature,ampl,gaps,heures,suites,records,comparer'&&pg.nav===pg.secs,'toutes les sections l’une sous l’autre, et le sommaire : '+pg.nav);
 ok(pg.tu==='nq*,es,ym,rty,gc,cl,dax,cac,btc,eur','les dix marchés en tuiles (le Nasdaq 100 choisi)');
 ok(pg.per==='1 an|2 ans|5 ans|10 ans*|20 ans|30 ans!|Tout','la période : 1 an → Tout, 10 ans par défaut ; 30 ans éteint pour 27 ans d’historique : '+pg.per);
 ok(pg.cases===A10.mois&&pg.ans===11&&pg.mo===1,'la carte des mois : une case par mois de la période ('+pg.cases+'), le total de chaque année ('+pg.ans+'), le mois en cours marqué ('+pg.mo+')');
@@ -116,7 +116,7 @@ const hh0=vus.hh['^NDX']||0;
 await p.click('#stm .stm-nav [data-stm-nav="heures"]');await posee();
 await p.waitForFunction(()=>!document.querySelector('#stm-heures .stm-hh-att'),null,{timeout:15000}).catch(()=>{});await pause(400);
 const hr=await p.evaluate(()=>({att:!!document.querySelector('#stm-heures .stm-hh-att'),rep:(document.querySelector('#stm-heures .stm-rep')||{}).textContent||''}));
-ok(hh0===0&&(vus.hh['^NDX']||0)===1&&!hr.att&&/première heure/.test(hr.rep),'les bougies d’une heure ne sont lues qu’en arrivant aux heures (une fois) : « '+hr.rep.slice(0,90)+'… »');
+ok(hh0<=1&&(vus.hh['^NDX']||0)===1&&!hr.att&&/première heure/.test(hr.rep),'les bougies d’une heure lues une seule fois (pour ta stratégie et pour les heures) : « '+hr.rep.slice(0,90)+'… »');
 await shot('heures','#stm-heures');
 
 // ═══ 7. La carte des mois : la bulle et le clavier ═══

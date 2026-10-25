@@ -71,7 +71,7 @@ function tuEtapes(){
         :'« Ajouter compte » part du comparateur : choisis la firme, la formule et la taille, objectif et drawdown se remplissent seuls.'},
     {id:'journee',ch:'Ma journée',illu:'journee',menu:true,cible:function(){return tuGroupe('Ma journée')},pos:'droite',
       titre:'Ta journée, du matin au soir',
-      liste:[['soleil','Équation du risque','le matin : douze paramètres, un feu, ta taille du jour'],['ecran','Mode Trading','pendant la séance : news, niveaux, tes règles'],['bouclier','Discipline','le soir : tu coches ce que tu as tenu']]},
+      liste:[['soleil','Ma stratégie','le matin : ta stratégie, un feu, ta taille du jour'],['ecran','Mode Trading','pendant la séance : news, niveaux, tes règles'],['bouclier','Discipline','le soir : tu coches ce que tu as tenu']]},
     {id:'discipline',ch:'Ma journée',illu:'discipline',vue:'risk',cible:function(){return document.querySelector('#dsc .dsc-hero')||document.getElementById('dsc')},nav:'#sidebar .nav-item[data-view="risk"]',pos:'bas',
       titre:'Le bilan du soir',
       texte:'Tes règles, pour tous tes comptes ou compte par compte. Coche ce que tu as tenu : une série de jours parfaits se construit. « Configurer » pour en ajouter.'},
@@ -294,7 +294,7 @@ function tuBulleHTML(e,i){
 function tuRaccourcisFinHTML(){
   var L=[];
   if(!tuNbComptes())L.push(['plus','Ajouter mon premier compte','compte']);
-  L.push(['soleil','Poser l’équation du risque','equation']);
+  L.push(['soleil','Ouvrir Ma stratégie','equation']);
   L.push(['comparer','Ouvrir le comparateur','comparateur']);
   L.push(['bouclier','Régler ma Discipline','discipline']);
   return '<div class="tu-go-l">'+L.slice(0,3).map(function(x){return '<button type="button" class="tu-puce" data-tu="aller" data-v="'+x[2]+'">'+tuIco(x[0])+x[1]+'</button>'}).join('')+'</div>';

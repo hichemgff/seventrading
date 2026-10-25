@@ -2157,7 +2157,7 @@ function eqOuvrir(jour){
   var el=document.getElementById('eq');
   if(!el){
     el=document.createElement('div');el.id='eq';el.setAttribute('data-casse','non');el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');
-    el.setAttribute('aria-label','Équation du risque');
+    el.setAttribute('aria-label','Ma stratégie');
     document.body.appendChild(el);
     // Le sommaire : le défilement suit la lecture ; après un clic sur une pastille, elle reste allumée
     // jusqu'au prochain geste du trader (molette, doigt, clic, clavier).
@@ -2191,6 +2191,8 @@ function eqFermer(){
       if(currentView==='account'&&typeof renderDays==='function')renderDays();
       if(currentView==='dashboard'&&typeof renderAccounts==='function')renderAccounts();
       if(currentView==='risk'&&typeof dscRendre==='function')dscRendre();
+      // Statistiques → Le marché : la partie « Pour ta stratégie » suit ce que le trader vient de régler.
+      if(currentView==='stats'&&typeof stsApresStrategie==='function')stsApresStrategie();
     }
     if(typeof dscMajNav==='function')dscMajNav();
   }catch(_){}
@@ -2274,14 +2276,14 @@ function eqBarreHTML(mob){
   return '<header class="eq-top">'
     // Le taureau de Minotor, comme dans la barre du Mode Trading (remarque de l'utilisateur, 15 octobre 2026 : « pourquoi dans la
     // page équation du risque le logo disparaît », puis « fais comme ce que t'as fait sur Mode Trading »).
-    +'<div class="eq-marque"><svg class="eq-sceau" viewBox="0 0 120 120" aria-hidden="true"><use href="#jd-seal"/></svg><div><b>Équation du risque</b><small>Avant la séance · Paris '+(now.h<10?'0':'')+now.h+':'+(now.mi<10?'0':'')+now.mi+'</small></div></div>'
+    +'<div class="eq-marque"><svg class="eq-sceau" viewBox="0 0 120 120" aria-hidden="true"><use href="#jd-seal"/></svg><div><b>Ma stratégie</b><small>Avant la séance · Paris '+(now.h<10?'0':'')+now.h+':'+(now.mi<10?'0':'')+now.mi+'</small></div></div>'
     +(mob?'':eqJourHTML())
     +'<div class="eq-act">'+(mob?'':eqDefautHTML())
       +'<button type="button" class="eq-pil eq-strat-b'+(EQ.cfg?' on':'')+'" onclick="eqStratOuvrir()" aria-haspopup="dialog" aria-label="'+eqE('Ta stratégie ('+eqStActive().nom+') : tes réponses, et ce qu’elles règlent')+'" data-tip="'+eqE('Ta stratégie : '+eqStActive().nom+' · marché, amplitude, heures, annonces')+'">'+eqIco('reglage')+'<span>Ta stratégie</span></button>'
       +'<div class="eq-rail" role="group" aria-label="Affichage">'
       +'<button type="button" class="'+(EQ.mode==='tab'?'on':'')+'" aria-pressed="'+(EQ.mode==='tab')+'" aria-label="Tableau" data-tip="Tableau : tous les voyants" onclick="eqMode(\'tab\')">'+eqIco('grille')+'<span>Tableau</span></button>'
       +'<button type="button" class="'+(EQ.mode==='pas'?'on':'')+'" aria-pressed="'+(EQ.mode==='pas')+'" aria-label="Le chemin" data-tip="Le chemin : une question par écran" onclick="eqMode(\'pas\')">'+eqIco('chemin')+'<span>Le chemin</span></button></div>'
-      +'<button type="button" class="eq-rond eq-x" onclick="eqFermer()" aria-label="Fermer l’équation (Échap)" data-tip="Fermer (Échap)">'+eqIco('x')+'</button></div>'
+      +'<button type="button" class="eq-rond eq-x" onclick="eqFermer()" aria-label="Fermer Ma stratégie (Échap)" data-tip="Fermer (Échap)">'+eqIco('x')+'</button></div>'
   +'</header>';
 }
 

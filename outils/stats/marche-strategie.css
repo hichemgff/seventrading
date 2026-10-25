@@ -1,0 +1,80 @@
+/* ═══ MINOTOR — LE MARCHÉ, LU POUR TA STRATÉGIE (outils/stats/marche-strategie.css) ═══
+   La partie « Pour ta stratégie » de Statistiques → Le marché (#stm-strat) et les heures de ta fenêtre dans « Les heures ».
+   Au style d'Apple : le verre de la page, des tuiles grises au symbole blanc, des pistes et des barres pleines et grises (une
+   amplitude, une part de jours n'est ni un gain ni une perte), l'orange d'un retour dans le range (un retracement, comme dans
+   la nature des séances) ; jamais le vert ni le rouge hors d'un gain ou d'une perte. */
+#stm .sts-tete{display:flex;align-items:flex-start;gap:14px;min-width:0}
+#stm .sts-ic{width:44px;height:44px;flex:0 0 44px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;background:var(--stm-tuile)}
+#stm .sts-ic .stm-ic{width:22px;height:22px}
+#stm .sts-tete-t{flex:1 1 auto;min-width:0}
+#stm .sts-k{margin:0;font-size:12px;font-weight:600;color:var(--stm-mu)}
+#stm .sts-n{margin:2px 0 0;font-size:20px;font-weight:700;letter-spacing:-.02em;color:#fff;line-height:1.2}
+#stm .sts-puces{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+#stm .sts-pu{display:inline-flex;align-items:center;gap:6px;min-height:26px;padding:0 10px;border-radius:999px;font-size:12.5px;font-weight:600;color:#fff;background:#2C2C2E;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#stm .sts-pu .stm-ic{width:13px;height:13px;color:rgba(235,235,245,.7)}
+#stm .sts-ouv{flex:0 0 auto}
+#stm .sts-autre{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin-top:16px;padding-top:16px;border-top:1px solid var(--stm-filet)}
+#stm .sts-autre p{flex:1 1 280px;margin:0;font-size:14px;line-height:1.5;color:var(--stm-mu)}
+
+/* Ce que ta stratégie demande au marché : une ligne de liste par lecture, sa piste et sa part. */
+#stm .sts-dem{margin-top:18px;padding-top:16px;border-top:1px solid var(--stm-filet)}
+#stm .sts-dem-t{margin:0 0 8px;font-size:13px;font-weight:650;color:var(--stm-mu)}
+#stm .sts-dem ul{list-style:none;margin:0;padding:0;border-radius:14px;background:rgba(118,118,128,.1);overflow:hidden}
+#stm .sts-dem-l{display:grid;grid-template-columns:minmax(0,1fr) minmax(80px,180px) 52px;align-items:center;gap:14px;padding:11px 14px;min-height:44px}
+#stm .sts-dem-l+.sts-dem-l{border-top:1px solid var(--stm-filet)}
+#stm .sts-dem-n{display:flex;flex-direction:column;gap:2px;min-width:0;font-size:14px;font-weight:600;color:#fff}
+#stm .sts-dem-n em{font-style:normal;font-size:12px;font-weight:400;color:var(--stm-mu2)}
+#stm .sts-dem-l>b{font-size:16px;text-align:right;color:#fff}
+
+/* Ta fenêtre : heure par heure (des barres pleines grises), jour par jour (une piste). */
+#stm .sts-st{margin:18px 0 10px;font-size:13px;font-weight:650;color:var(--stm-mu)}
+#stm .sts-hr{display:grid;grid-template-columns:repeat(var(--n),minmax(34px,64px));justify-content:start;gap:8px;align-items:end;overflow-x:auto;padding-bottom:2px}
+#stm .sts-hc{display:grid;grid-template-rows:16px 96px 16px;gap:4px;justify-items:center;min-width:0}
+#stm .sts-hc-v{font-size:10.5px;color:var(--stm-mu2);white-space:nowrap}
+#stm .sts-hc-b{position:relative;display:block;width:100%;height:96px}
+#stm .sts-hc-b>i{position:absolute;left:24%;right:24%;bottom:0;height:var(--h);min-height:2px;background:#8E8E93;border-radius:5px 5px 2px 2px}
+#stm .sts-hc.max .sts-hc-b>i{background:#AEAEB2}
+#stm .sts-hc-l{font-size:11px;color:var(--stm-mu);white-space:nowrap}
+#stm .sts-jr{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px}
+#stm .sts-jc{display:flex;flex-direction:column;gap:6px;min-width:0;padding:12px 14px;border-radius:14px;background:rgba(118,118,128,.1)}
+#stm .sts-jc-n{font-size:13.5px;font-weight:650;color:#fff}
+#stm .sts-jc>b{font-size:18px;color:#fff}
+#stm .sts-jc-s{font-size:11.5px;color:var(--stm-mu2)}
+
+/* Une barre de parts (les retours, les sorties d'un range) : des segments pleins et leur légende. */
+#stm .sts-pa{margin-top:16px}
+#stm .sts-pa-b{display:flex;gap:3px;height:14px;border-radius:7px;overflow:hidden}
+#stm .sts-pa-b>i{display:block;min-width:3px;height:100%}
+#stm .sts-pa-l{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:12.5px;color:var(--stm-mu)}
+#stm .sts-pa-l>span{display:inline-flex;align-items:center;gap:6px}
+#stm .sts-pa-l>span>i{width:10px;height:10px;border-radius:3px}
+#stm .sts-pa-l b{color:#fff}
+#stm :is(.sts-pa-b,.sts-pa-l)>*>i.g1,#stm .sts-pa-b>i.g1{background:#48484A}
+#stm :is(.sts-pa-b,.sts-pa-l)>*>i.g2,#stm .sts-pa-b>i.g2{background:#636366}
+#stm :is(.sts-pa-b,.sts-pa-l)>*>i.g3,#stm .sts-pa-b>i.g3{background:#8E8E93}
+#stm :is(.sts-pa-b,.sts-pa-l)>*>i.g4,#stm .sts-pa-b>i.g4{background:#AEAEB2}
+#stm :is(.sts-pa-b,.sts-pa-l)>*>i.ret,#stm .sts-pa-b>i.ret{background:#FF9F43}
+
+/* Les heures de ta fenêtre dans « Les heures ». */
+#stm .stm-hr-c.fen{background:rgba(118,118,128,.16);border-radius:10px}
+#stm .stm-hr-c.fen .stm-hr-l{color:#fff;font-weight:650}
+#stm .stm-hr-leg>span.fen{grid-row:5;gap:6px;white-space:nowrap}
+#stm .stm-hr-leg>span.fen::before{content:'';flex:0 0 10px;width:10px;height:10px;border-radius:3px;background:rgba(118,118,128,.36)}
+#stm .stm-hr.dense .stm-hr-leg>span.fen{grid-row:5}
+
+/* L'arrivée : comme les autres barres de la page. */
+#stm .stm-rv.vu:not(.fini) .sts-hc-b>i{animation:stm-pousse .7s cubic-bezier(.2,.8,.2,1) both;transform-origin:50% 100%}
+
+@media (max-width:640px){
+  #stm .sts-tete{flex-wrap:wrap}
+  #stm .sts-ouv{flex:1 1 100%;height:40px}
+  #stm .sts-autre .stm-btn,#stm-strat .stm-vide-t .stm-btn{min-height:40px}
+  #stm .sts-autre .stm-btn{flex:1 1 100%}
+  #stm .sts-n{font-size:18px}
+  #stm .sts-dem-l{grid-template-columns:minmax(0,1fr) 52px;gap:6px 10px}
+  #stm .sts-dem-l .stm-pg{grid-column:1 / -1;grid-row:2}
+  #stm .sts-jr{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #stm .sts-hr{grid-template-columns:repeat(var(--n),minmax(30px,56px));gap:4px}
+  #stm .sts-hc-v{font-size:9px}
+  #stm .sts-hc-l{font-size:9.5px}
+}

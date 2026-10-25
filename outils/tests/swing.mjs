@@ -50,7 +50,7 @@ ok(s0.barre&&s0.accueil&&s0.radios===2&&s0.coche==='scalping','la bascule dans l
 ok(s0.ctrl===(etroit?'jdm-rond':'jdm-seg')&&s0.place>=4&&s0.dansBarre&&(!etroit||s0.rond[0]===s0.rond[1]),
   (etroit?'au téléphone, un bouton rond de la taille de la recherche':'le sélecteur segmenté')+', sans toucher au logo ni au fil d’Ariane ('+s0.place+' px d’écart)');
 ok(!s0.swing&&s0.hero&&s0.acc2&&s0.sw==='none'&&s0.mode===undefined,'le mode Scalping : l’accueil d’avant (bandeau, #acc2), le cockpit caché, rien d’écrit');
-ok(s0.journee&&!s0.semaine&&/Équation du risque/.test(s0.eq)&&!s0.pos&&/ouvrirRituel/.test(s0.onclick),'le menu du Scalping : « Ma journée », « Équation du risque », pas de « Mes positions »');
+ok(s0.journee&&!s0.semaine&&/Ma stratégie/.test(s0.eq)&&!s0.pos&&/ouvrirRituel/.test(s0.onclick),'le menu du Scalping : « Ma journée », « Ma stratégie », pas de « Mes positions »');
 await shot('01_scalping');
 
 // ═══ 2. Le moteur sur les relevés réels ═══

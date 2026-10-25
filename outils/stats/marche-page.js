@@ -11,18 +11,21 @@
    perte, l'orange de l'équilibre (une séance de retracement revient près de son ouverture), le reste en gris ; des
    graphiques pleins. Une lecture du passé, jamais une prévision ni un conseil. */
 
-var STM={vue:'trades',k:'nq',per:'10',src:{},hh:{},calc:{},res:{},hcalc:{},tips:[],cour:'bilan',vus:{},ansTout:false,
-  kAtt:null,comp:0,tri:{k:'cagr',s:-1},lock:0};
+var STM={vue:'trades',k:'nq',per:'10',src:{},hh:{},hf:{},calc:{},res:{},hcalc:{},tips:[],cour:'bilan',vus:{},ansTout:false,
+  kAtt:null,comp:0,tri:{k:'cagr',s:-1},lock:0,kc:0};
 (function(){try{var o=JSON.parse(localStorage.getItem('jd-stm')||'{}');
   if(o.vue==='marche')STM.vue='marche';
   if(o.k&&STM_INSTR.some(function(I){return I.k===o.k}))STM.k=o.k;
   if(o.per&&STM_PER.some(function(p){return p[0]===o.per}))STM.per=o.per;
+  // Un marché choisi par le trader (kc) ; sinon la page ouvre celui de sa stratégie (marche-strategie.js).
+  if(o.kc)STM.kc=1;
 }catch(e){}})();
-function stmSauver(){try{localStorage.setItem('jd-stm',JSON.stringify({vue:STM.vue,k:STM.k,per:STM.per}))}catch(e){}}
+function stmSauver(){try{localStorage.setItem('jd-stm',JSON.stringify({vue:STM.vue,k:STM.k,per:STM.per,kc:STM.kc?1:0}))}catch(e){}}
 // Les groupes de marchés (la liste du sélecteur et les tuiles du pupitre).
 var STM_GROUPES=[['Indices américains',['nq','es','ym','rty']],['Europe',['dax','cac']],['Matières premières',['gc','cl']],['Devises et crypto',['eur','btc']]];
 var STM_SOMM=[
   {id:'bilan',lib:'Le bilan',court:'Bilan',ico:'speedometer'},
+  {id:'strat',lib:'Pour ta stratégie',court:'Stratégie',ico:'scope'},
   {id:'mois',lib:'Les mois',court:'Mois',ico:'calendar'},
   {id:'jours',lib:'Les jours',court:'Jours',ico:'calendar_today'},
   {id:'nature',lib:'La nature des séances',court:'Nature',ico:'chart_bar_alt_fill'},
@@ -105,6 +108,7 @@ function stmChargerHH(k){
   }).catch(function(e){STM.hh[k]={err:String(e&&e.message||e)}}).then(function(){
     if(k!==STM.k)return;
     var el=document.getElementById('stm-heures');if(el&&STM.vue==='marche')stmSectionMaj('heures');
+    if(STM.vue==='marche'&&document.getElementById('stm-strat'))stmSectionMaj('strat');
   });
 }
 // Le marché demandé est arrivé : la page se redessine (le marché choisi, ou un marché qu'on attendait).
@@ -182,13 +186,14 @@ function stmRendre(o){
   var entree=+window.stEntree===1;window.stEntree=0;
   if(entree)STM.vus={};
   var ancre=o.garder?stmAncre():null;
+  if(typeof stsMarcheDefaut==='function')stsMarcheDefaut();
   var k=STM.k,I=stmInstr(k),S=STM.src[k];
   if(!S||(!S.D&&!S.err&&!S.att))stmCharger(k);
   S=STM.src[k];
   STM.tips=[];
   var C=S&&S.D?stmCalc(k,STM.per):null;
   var html=stmBarreHTML(C,I);
-  if(C)html+=stmSalleHTML(C)+stmMoisHTML(C)+stmJoursHTML(C)+stmNatureHTML(C)+stmAmplHTML(C)+(C.gaps?stmGapsHTML(C):'')+stmHeuresHTML(C)
+  if(C)html+=stmSalleHTML(C)+(typeof stsHTML==='function'?stsHTML(C):'')+stmMoisHTML(C)+stmJoursHTML(C)+stmNatureHTML(C)+stmAmplHTML(C)+(C.gaps?stmGapsHTML(C):'')+stmHeuresHTML(C)
     +stmSuitesHTML(C)+stmRecordsHTML(C)+stmComparerHTML(C)+stmPiedHTML(C);
   else if(S&&S.err)html+=stmErreurHTML(I);
   else html+=stmAttenteHTML(I);
@@ -213,7 +218,7 @@ function stmAncreRendre(a){
 }
 function stmSectionMaj(id){
   var C=stmCalc(STM.k,STM.per);if(!C)return;
-  var f={heures:stmHeuresHTML,comparer:stmComparerHTML,bilan:stmSalleHTML}[id];if(!f)return;
+  var f={heures:stmHeuresHTML,comparer:stmComparerHTML,bilan:stmSalleHTML,strat:typeof stsHTML==='function'?stsHTML:null}[id];if(!f)return;
   var el=document.getElementById('stm-'+id);if(!el)return;
   var t=document.createElement('div');t.innerHTML=f(C);
   var n=t.firstElementChild;if(!n)return;
@@ -245,7 +250,7 @@ function stmBarreHTML(C,I){
       +(ok?'':stmTip('<div class="a2-tt-h"><b>'+p[1]+'</b></div><div>L’historique '+stmE(stmDu(I))+' commence en '+(a!=null?STM_MOIS[STM.src[STM.k].D.B[0].m]+' '+STM.src[STM.k].D.B[0].y:'—')+' : « Tout » le lit en entier.</div>'))+'>'+p[1]+'</button>';
   }).join('')+'</div>';
   var nav='<nav class="stm-nav" aria-label="Sommaire du marché" data-carre><div class="stm-nav-in" data-carre data-stm-rail><i class="stm-nav-pil" aria-hidden="true"></i>'
-    +STM_SOMM.filter(function(s){return s.id!=='gaps'||!C||C.gaps}).map(function(s){var on=s.id===STM.cour;
+    +STM_SOMM.filter(function(s){return (s.id!=='gaps'||!C||C.gaps)&&(s.id!=='strat'||typeof stsHTML==='function')}).map(function(s){var on=s.id===STM.cour;
       return '<button type="button" data-stm-nav="'+s.id+'"'+(on?' class="on" aria-current="true"':'')+' aria-label="'+stmE(s.lib)+'">'+stmIco(s.ico)+'<span class="stm-nav-l">'+s.lib+'</span><span class="stm-nav-c" aria-hidden="true">'+s.court+'</span></button>';
     }).join('')+'</div></nav>';
   var droite='<div class="stm-b-r">'+mk+'<div class="stm-per-w" data-carre>'+per+'</div></div>';
@@ -500,7 +505,8 @@ function stmNatureHTML(C){
   var I=C.I,N=C.nature,P=C.P,perl=stmPerLib(P,I);
   if(!N.n)return stmSecHTML('nature','La nature des séances','chart_bar_alt_fill','Le marché va-t-il au bout, ou revient-il ?','La source n’a pas les vraies ouvertures '+stmE(stmDu(I))+' sur cette période.','');
   var p=N.part,deb=C.D.okODe&&C.D.okODe>P.deb?'<p class="stm-note">Lue à partir du '+stmDate(C.D.okODe,true)+' : la source n’a pas les vraies ouvertures avant.</p>':'';
-  var rep=stmCap(perl)+', <b>'+stmPart0(p.dir)+'</b> des séances sont directionnelles (le corps fait au moins 60 % du chemin de la séance) et <b>'+stmPart0(p.ret)+'</b> de retracement (au plus 30 %).';
+  var rep=stmCap(perl)+', <b>'+stmPart0(p.dir)+'</b> des séances sont directionnelles (le corps fait au moins 60 % du chemin de la séance) et <b>'+stmPart0(p.ret)+'</b> de retracement (au plus 30 %).'
+    +(typeof stsNatureMot==='function'?stsNatureMot(C):'');
   var parts=[['dirH',p.dirH],['dirB',p.dirB],['mix',p.mix],['ret',p.ret]];
   var barre='<div class="stm-nat-b" role="img" aria-label="'+stmE(parts.map(function(x){return STM_NAT[x[0]][0]+' '+stmPart0(x[1])}).join(', '))+'">'+parts.map(function(x){
     return '<i class="'+STM_NAT[x[0]][1]+'" style="--w:'+((x[1]||0)*100).toFixed(2)+'%"'+stmTip('<div class="a2-tt-h"><b>'+STM_NAT[x[0]][0]+'</b></div><div>'+stmPart0(x[1])+' des séances ('+stmFr(Math.round((x[1]||0)*N.n),0)+' sur '+stmFr(N.n,0)+').</div>')+'></i>';
@@ -617,14 +623,16 @@ function stmHeuresHTML(C){
   if(eu&&H.premiere!=null)rep='La première heure ('+deb+' → '+(cr[1]?cr[1].lib:'')+' à Paris) fait <b>'+stmPart0(H.premiere)+'</b> de l’amplitude de la séance ; le plus haut ou le plus bas du jour s’y forme <b>'+stmPart0(H.extreme1)+'</b> du temps.';
   else rep=H.plusAgitee?'L’heure la plus agitée : <b>'+H.plusAgitee.lib+'</b> à Paris ('+stmPc(H.plusAgitee.rgMoy,2,false)+' en moyenne) ; la plus calme : <b>'+H.plusCalme.lib+'</b>.':'Pas assez de bougies.';
   var mxR=Math.max.apply(null,cr.map(function(t){return t.rgMoy||0}))||1,mxE=Math.max.apply(null,cr.map(function(t){return Math.max(t.haut||0,t.bas||0)}))||1;
+  // Les heures de ta fenêtre (Ma stratégie), sur le marché de ta stratégie.
+  var fen=function(t){return typeof stsHeureFen==='function'&&stsHeureFen(k,t,H)},aFen=cr.some(fen);
   var col=function(t){
-    return '<div class="stm-hr-c'+(t===H.plusAgitee?' max':'')+'" tabindex="0"'+stmTip('<div class="a2-tt-h"><b>'+t.lib+(eu?' → '+(+t.lib.split(':')[0]+1)+':'+t.lib.split(':')[1]:'')+' à Paris</b></div><div>Amplitude moyenne : '+stmPc(t.rgMoy,2,false)+' (≈ '+stmMv(t.rgMoy,I,C.ampl.cours)+'). En hausse '+stmPart0(t.taux)+' du temps, '+stmB(t.mvMoy,3)+' en moyenne.</div>'
-      +'<em>Le plus haut du jour s’y forme '+stmPart0(t.haut)+' du temps, le plus bas '+stmPart0(t.bas)+'.</em>')+'>'
+    return '<div class="stm-hr-c'+(t===H.plusAgitee?' max':'')+(fen(t)?' fen':'')+'" tabindex="0"'+stmTip('<div class="a2-tt-h"><b>'+t.lib+(eu?' → '+(+t.lib.split(':')[0]+1)+':'+t.lib.split(':')[1]:'')+' à Paris</b></div><div>Amplitude moyenne : '+stmPc(t.rgMoy,2,false)+' (≈ '+stmMv(t.rgMoy,I,C.ampl.cours)+'). En hausse '+stmPart0(t.taux)+' du temps, '+stmB(t.mvMoy,3)+' en moyenne.</div>'
+      +'<em>Le plus haut du jour s’y forme '+stmPart0(t.haut)+' du temps, le plus bas '+stmPart0(t.bas)+'.'+(fen(t)?' Dans ta fenêtre (Ma stratégie).':'')+'</em>')+'>'
       +'<span class="stm-hr-v">'+stmFr(t.rgMoy*100,2)+'</span><span class="stm-hr-b"><i style="--h:'+((t.rgMoy||0)/mxR*100).toFixed(1)+'%"></i></span>'
       +'<span class="stm-hr-e"><i class="h" style="--h:'+((t.haut||0)/mxE*100).toFixed(1)+'%"></i></span><span class="stm-hr-e bas"><i class="b" style="--h:'+((t.bas||0)/mxE*100).toFixed(1)+'%"></i></span>'
       +'<span class="stm-hr-l">'+t.lib+'</span></div>';
   };
-  var g='<div class="stm-hr'+(cr.length>12?' dense':'')+'" style="--n:'+cr.length+'"><div class="stm-hr-leg" aria-hidden="true"><span>Amplitude</span><span>Plus haut du jour</span><span>Plus bas du jour</span></div>'+cr.map(col).join('')+'</div>';
+  var g='<div class="stm-hr'+(cr.length>12?' dense':'')+'" style="--n:'+cr.length+'"><div class="stm-hr-leg" aria-hidden="true"><span>Amplitude</span><span>Plus haut du jour</span><span>Plus bas du jour</span>'+(aFen?'<span class="fen">Ta fenêtre</span>':'')+'</div>'+cr.map(col).join('')+'</div>';
   var b1='<div class="stm-bl"><div class="stm-bl-h"><h3>Heure par heure</h3><p class="stm-lec">L’amplitude d’une bougie d’une heure, en %, et où se forment le plus haut et le plus bas du jour. Heure de Paris.</p></div>'+g+'</div>';
   var b2=eu&&H.premiere!=null?'<div class="stm-bl"><div class="stm-bl-h"><h3>La première heure</h3></div><div class="stm-rend"><div class="stm-rend-c"><span>Elle fait</span><b>'+stmPart0(H.premiere)+'</b><em>de l’amplitude de toute la séance, en moyenne</em>'+(typeof apProg==='function'?apProg(H.premiere,{t:'neu',cls:'stm-pg'}):'')+'</div>'
     +'<div class="stm-rend-c"><span>Le plus haut ou le plus bas du jour s’y forme</span><b>'+stmPart0(H.extreme1)+'</b><em>des séances</em>'+(typeof apProg==='function'?apProg(H.extreme1,{t:'neu',cls:'stm-pg'}):'')+'</div></div></div>':'';
@@ -757,6 +765,7 @@ function stmPiedHTML(C){
 function stmChoisir(k,focus){
   if(!STM_INSTR.some(function(I){return I.k===k}))return;
   stmPopFermer();
+  STM.kc=1;
   if(k===STM.k&&!STM.kAtt)return;
   var S=STM.src[k];
   if(S&&S.D){STM.kAtt=null;STM.k=k;stmSauver();stmRendre({garder:true})}
@@ -887,6 +896,8 @@ function stmBrancher(h){
       else if(a==='ans'){STM.ansTout=!STM.ansTout;stmRendre({garder:true});var nb2=document.querySelector('#stm [data-stm-act="ans"]');if(nb2)nb2.focus({preventScroll:true})}
       else if(a==='reessayer'){delete STM.src[STM.k];stmRendre()}
       else if(a==='hh'){delete STM.hh[STM.k];stmChargerHH(STM.k);stmSectionMaj('heures')}
+      else if(a==='strat'){if(typeof ouvrirRituel==='function')ouvrirRituel()}
+      else if(a==='strat-hh'){var sh=STM.hh[STM.k];if(sh&&sh.err)delete STM.hh[STM.k];Object.keys(STM.hf).forEach(function(q){if(STM.hf[q]&&STM.hf[q].err)delete STM.hf[q]});if(typeof stsCharger==='function')stsCharger();stmSectionMaj('strat')}
       else if(a==='comparer'){STM.comp=0;STM_INSTR.forEach(function(x){var s=STM.src[x.k];if(s&&s.err)delete STM.src[x.k]});stmComparerCharger()}
       return}
   });
@@ -916,9 +927,10 @@ function stmApres(h,partiel){
   var io2=STM.io2;if(io2)io2.disconnect();
   io2=STM.io2=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;
     if(e.target.id==='stm-heures')stmChargerHH(STM.k);
+    if(e.target.id==='stm-strat'&&typeof stsCharger==='function')stsCharger();
     if(e.target.id==='stm-comparer')stmComparerCharger();
   })},{rootMargin:'900px 0px 900px 0px'});
-  ['stm-heures','stm-comparer'].forEach(function(id){var s=document.getElementById(id);if(s)io2.observe(s)});
+  ['stm-heures','stm-comparer','stm-strat'].forEach(function(id){var s=document.getElementById(id);if(s)io2.observe(s)});
   // Les chiffres du pupitre comptent à l'arrivée.
   if(h.classList.contains('stm-entree'))h.querySelectorAll('.stm-big[data-stm-n]').forEach(function(el){
     var fin=el.textContent,v=+el.getAttribute('data-stm-n'),t0=0;if(!isFinite(v))return;

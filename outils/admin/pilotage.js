@@ -220,7 +220,7 @@ var ADM_FX=[
     lit:function(d,L){return {n:L.jours.length,der:L.derSeance}}},
   {id:'carnet',nom:'Carnet de trades (relevés CSV)',sf:'arrow_down_doc',u:['trade','trades'],
     lit:function(d,L){return {n:L.trades,der:L.derTrade}}},
-  {id:'equation',nom:'Équation du risque',sf:'function',u:['équation','équations'],
+  {id:'equation',nom:'Ma stratégie',sf:'function',u:['équation','équations'],
     lit:function(d){var R=d.rituals||{},K=Object.keys(R).filter(function(k){var r=R[k];return r&&typeof r==='object'&&(r.posee||r.score!=null||Object.keys(r.n||{}).length||Object.keys(r.eq||{}).length)}).sort();return {n:K.length,der:K[K.length-1]||''}}},
   {id:'strategie',nom:'Sa stratégie de l’équation',sf:'slider_horizontal_3',u:['réglage','réglages'],
     lit:function(d){var p=d.eqProfil;return {n:p&&typeof p==='object'&&!p.passe?1:0,der:p&&p.maj?admDateDe(p.maj):''}}},
@@ -627,7 +627,7 @@ function admPilotage(){
     {ic:'compte',l:'Comptes ouverts',v:admNum(le(cpts,auj).length),h:le(cpts,hier).length},
     {ic:'dollar',l:'Payouts déclarés',v:pj.n?'<em class="pos">'+admArgent(pj.v)+'</em>':'0',h:ph.n?admArgent(ph.v):'0',sub:pj.n?admPl(pj.n,'payout'):''},
     {ic:'bulle',l:'Posts publiés',v:admNum(le(posts,auj).length),h:le(posts,hier).length},
-    {sf:'function',l:'Équations posées',v:admNum(eqJ(auj)),h:eqJ(hier),tip:'Les membres qui ont posé leur équation du risque pour ce jour-là.'}
+    {sf:'function',l:'Équations posées',v:admNum(eqJ(auj)),h:eqJ(hier),tip:'Les membres qui ont posé leur équation du risque (Ma stratégie) pour ce jour-là.'}
   ];
   var aujourdhui='<section class="adm-box adm-auj">'+admBoxH('soleil','Depuis minuit','<span>heure de Paris · comparé à hier</span>')
     +'<div class="adm-aj-l">'+aj.map(function(x){return '<div class="adm-aj"'+(x.tip?' data-tip="'+esc(x.tip)+'"':'')+'><span class="adm-ki">'+(x.sf?admSym(x.sf):admIco(x.ic))+'</span><span class="adm-aj-t"><small>'+x.l+'</small><b>'+x.v+'</b></span><span class="adm-aj-h">hier<br><b>'+(typeof x.h==='number'?admNum(x.h):x.h)+'</b></span></div>'}).join('')+'</div>'
@@ -1055,7 +1055,7 @@ function admHeroComparateur(){
    documents), qui sont les membres (leurs réponses à l'onboarding), leur arrivée (onboarding, visite guidée) et le poids des
    documents. */
 var ADM_PAGES={home:['Tableau de bord','square_grid_2x2'],challenge:['Challenges','scope'],funded:['Financés','creditcard'],live:['Live','dot_radiowaves_left_right'],demo:['Démo','play_circle'],
-  fiche:['Fiche d’un compte','doc_text'],lien:['Groupe de comptes linkés','link'],equation:['Équation du risque','function'],trading:['Mode Trading','desktopcomputer'],
+  fiche:['Fiche d’un compte','doc_text'],lien:['Groupe de comptes linkés','link'],equation:['Ma stratégie','function'],trading:['Mode Trading','desktopcomputer'],
   risk:['Discipline','checkmark_shield'],riskday:['Discipline (un jour)','checkmark_shield'],stats:['Statistiques','chart_bar'],calendar:['Calendrier','calendar'],
   goals:['Objectifs','flag'],empire:['Empire','building_columns'],monde:['L’empire en 3D','globe'],'compta-global':['Comptabilité','money_dollar_circle'],
   'compta-mensuel':['Comptabilité, mois par mois','calendar_today'],payout:['Coffre-fort','lock_shield'],comparateur:['Comparateur','arrow_right_arrow_left'],sim:['Cycles','cart'],

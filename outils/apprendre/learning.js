@@ -30,7 +30,7 @@ var LRN_RAYONS=[
   {k:'mental',n:'Le mental',p:'Ce qui se joue entre tes deux oreilles.',c:'#FDBDD7',ic:'cerveau'},
   {k:'progres',n:'Progresser',p:'Ton journal, tes chiffres, ton edge.',c:'#C2B5FD',ic:'part'},
   {k:'swing',n:'Le swing',p:'Garder une position la nuit et le week-end.',c:'#9E7E60',ic:'lune'},
-  {k:'strategies',n:'Les stratégies',p:'Dix méthodes connues, décrites pas à pas, celles de l’équation du risque.',c:'#A96A82',ic:'cible'},
+  {k:'strategies',n:'Les stratégies',p:'Dix méthodes connues, décrites pas à pas, celles de Ma stratégie.',c:'#A96A82',ic:'cible'},
   {k:'annonces',n:'L’annuaire des annonces',p:'Chaque chiffre économique américain : ce qu’il mesure, pourquoi il compte, ce qu’il fait d’habitude au Nasdaq.',c:'#F87103',ic:'calendrier',auto:1},
   {k:'firmes',n:'Les prop firms, une par une',p:'Le guide de chaque prop firm du comparateur : ses formules, ses règles, ses payouts.',c:'#74B2F8',ic:'banque',auto:1}
 ];
@@ -58,7 +58,7 @@ var LRN_PARCOURS=[
 /* Les endroits de Minotor où une leçon sert (en plus de DICO_MINOTOR du lexique). */
 var LRN_MINOTOR={
   demo:['Les comptes démo','Entraîne-toi aux règles d’une firme',function(){if(typeof openPhase==='function')openPhase('demo')}],
-  strat:['Ta stratégie dans l’équation','Choisis-la, ou écris la tienne',function(){if(typeof ouvrirRituel==='function'){ouvrirRituel();setTimeout(function(){if(typeof eqStratOuvrir==='function')eqStratOuvrir()},260)}}],
+  strat:['Ma stratégie','Choisis la tienne, ou écris-la',function(){if(typeof ouvrirRituel==='function'){ouvrirRituel();setTimeout(function(){if(typeof eqStratOuvrir==='function')eqStratOuvrir()},260)}}],
   commu:['La Communauté','Compare tes séances à celles des autres',function(){switchView('commu')}],
   ajout:['Ajouter un compte','Firme, formule, taille : les règles se remplissent',function(){if(typeof addAccount==='function')addAccount();else if(typeof openPhase==='function')openPhase('challenge')}]
 };
@@ -710,7 +710,7 @@ function lrnStratHTML(S,n){
     +'<div class="lrn-duo-c"><span class="lrn-duo-k">'+lrnIco('coche')+'Le marché qu’elle aime</span><p>'+dicoT(S.aime||'')+'</p></div>'
     +'<div class="lrn-duo-c"><span class="lrn-duo-k">'+lrnIco('alerte')+'Ce qui la piège</span><p>'+dicoT(S.evite||'')+'</p></div></div>';
   if(S.origine)h+=lrnNoteHTML('origine',S.origine+'.');
-  h+=lrnNoteHTML('minotor','Dans l’équation du risque, « Ta stratégie » peut être celle-ci : l’équation regarde alors ce qui compte pour elle, et ses règles d’entrée deviennent des règles de ta Discipline. Une méthode décrite, jamais un conseil d’achat ou de vente.');
+  h+=lrnNoteHTML('minotor','Dans Ma stratégie, « Ta stratégie » peut être celle-ci : l’équation regarde alors ce qui compte pour elle, et ses règles d’entrée deviennent des règles de ta Discipline. Une méthode décrite, jamais un conseil d’achat ou de vente.');
   return {html:h,toc:toc};
 }
 /* La page d'une annonce (MT_NX_IND du Mode Trading). */

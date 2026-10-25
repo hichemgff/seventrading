@@ -15,7 +15,7 @@
     ['h','L’arbre : T1 à T4'],
     ['t',['Branche','Tu entres…','Ce qu’elle donne'],[['T1','après la première séquence','Le plus d’occasions, et le plus de trades pris trop tôt'],['T2','après la deuxième','Moins d’entrées, sur un mouvement qui a davantage montré qu’il s’essouffle'],['T3','après la troisième','Des entrées plus rares, plus prudentes'],['T4','après la quatrième, ou plus tard','Les plus rares de toutes']],'Plus tard l’entrée, plus prudente elle est, et moins elle est fréquente.'],
     ['h','La branche selon le compte'],
-    ['p','Un compte qui a beaucoup à protéger attend plus longtemps. Dans l’équation du risque, la branche conseillée part de ton arbre (par défaut T1 pour un challenge, T2 pour un financé, T3 pour un live) et recule d’un cran quand le drawdown restant est court, quand l’objectif est proche ou quand la journée appelle à la prudence.'],
+    ['p','Un compte qui a beaucoup à protéger attend plus longtemps. Dans Ma stratégie, la branche conseillée part de ton arbre (par défaut T1 pour un challenge, T2 pour un financé, T3 pour un live) et recule d’un cran quand le drawdown restant est court, quand l’objectif est proche ou quand la journée appelle à la prudence.'],
     ['i','attention','Le contrarien souffre dans une tendance à sens unique : chaque séquence en appelle une autre. Le respect de la branche est ce qui t’évite d’entrer trop tôt, quatre fois de suite.']
   ],
   a:['Une séquence : amplitude, dynamique, matelas.','T1 entre après la première séquence, T4 après la quatrième : plus tard, plus prudent et plus rare.','La branche recule quand le compte a plus à protéger.'],

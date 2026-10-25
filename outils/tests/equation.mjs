@@ -510,7 +510,7 @@ ok(FO.sans==='vert,vert'&&FO.avec==='true,true,false,false,false,false','une fic
 // ══════════ 2. La première ouverture : « Ta stratégie » en cinq questions ══════════
 // Le bouton « Équation du risque » d'à côté de la bascule de phase est retiré (choix de l'utilisateur, 15 octobre 2026) : le menu l'ouvre.
 const bt=await p.evaluate(()=>{const m=document.querySelector('.nav-item[data-view="equation"]');return {rit:!!document.querySelector('.phase-rit'),menu:!!m,txt:m?m.textContent.trim():''}});
-ok(!bt.rit&&bt.menu&&/Équation du risque/i.test(bt.txt),'plus de bouton « Équation du risque » à côté de la bascule de phase ; le menu l’ouvre (« '+bt.txt+' »)');
+ok(!bt.rit&&bt.menu&&/Ma stratégie/i.test(bt.txt),'plus de bouton « Équation du risque » à côté de la bascule de phase ; le menu l’ouvre (renommé « Ma stratégie ») (« '+bt.txt+' »)');
 const ouvrirEq=async()=>{const vu=await p.evaluate(()=>{const m=document.querySelector('.nav-item[data-view="equation"]');if(!m)return false;const r=m.getBoundingClientRect();return r.width>0&&r.left>=0&&r.right<=innerWidth});
   if(vu)await p.click('.nav-item[data-view="equation"]');else await p.evaluate(()=>ouvrirRituel())};
 const cfg=()=>p.evaluate(()=>{const c=document.getElementById('eq-cfg');if(!c)return null;
@@ -761,7 +761,7 @@ ok(NOTES8.every(id=>/^e-n\d:/.test(s0.vo[id])),'les huit paramètres notés se l
 ok(s0.vo.forme==='e-x:À dire:seul toi peux le dire'&&s0.neuf==='forme','ta forme : « À dire », seul toi peux le dire, marquée « Nouveau » tant que tu ne l’as jamais dite');
 ok(/^e-i:(Haussière|Baissière|Neutre):une indication$/.test(s0.vo.carnet)&&s0.vo.branche==='e-i:Attends T2 → T4:un conseil'&&s0.vo.dynamique==='e-l:Exigée:à chaque entrée'&&s0.vo.matelas==='e-l:Exigé:à chaque entrée',
   'hors de la note, en gris : la tendance (« '+s0.vo.carnet+' »), la branche (« '+s0.vo.branche+' »), dynamique et matelas');
-ok(s0.logo.ok&&s0.logo.nom==='Équation du risque'&&!s0.logo.ancien,'la barre du haut garde le logo : le taureau de Minotor ('+s0.logo.w+' px), puis « '+s0.logo.nom+' », comme dans le Mode Trading');
+ok(s0.logo.ok&&s0.logo.nom==='Ma stratégie'&&!s0.logo.ancien,'la barre du haut garde le logo : le taureau de Minotor ('+s0.logo.w+' px), puis « '+s0.logo.nom+' », comme dans le Mode Trading');
 ok(/Aujourd’hui/.test(s0.date)&&/mercredi 14 octobre/.test(s0.date),'la journée : '+s0.date);
 ok(s0.scroll==='hidden','la page derrière ne défile plus');
 ok(s0.srcs.filter(x=>/^ok:/.test(x)).length===5&&/Marché/.test(s0.srcs[0]),'cinq sources au vert, en bas du haut : '+s0.srcs.join(' | '));
@@ -1662,10 +1662,10 @@ await p.keyboard.press('Escape');await p.waitForTimeout(150);
 const fe=await p.evaluate(()=>({on:document.getElementById('eq').classList.contains('on'),cls:document.documentElement.className,view:currentView}));
 ok(!fe.on&&!/eq-actif/.test(fe.cls)&&fe.view==='dashboard','Échap ferme l’équation, la page revient');
 await p.keyboard.press('Control+k');await p.waitForTimeout(250);
-await p.keyboard.type('Équation');await p.waitForTimeout(200);
+await p.keyboard.type('Ma stratégie');await p.waitForTimeout(200);
 const pal=await p.evaluate(()=>(document.querySelector('.jdk-it.sel')||{}).textContent||'');
 await p.keyboard.press('Enter');await p.waitForTimeout(400);await p.clock.runFor(300);await p.waitForTimeout(100);
-ok(/Équation du risque/.test(pal)&&await p.evaluate(()=>document.getElementById('eq').classList.contains('on')&&!document.getElementById('eq-cfg')),'la palette (⌘K) ouvre l’équation (la stratégie enregistrée ne revient pas)');
+ok(/Ma stratégie/.test(pal)&&await p.evaluate(()=>document.getElementById('eq').classList.contains('on')&&!document.getElementById('eq-cfg')),'la palette (⌘K) ouvre l’équation (la stratégie enregistrée ne revient pas)');
 await p.keyboard.press('Control+k');await p.waitForTimeout(150);
 ok(await p.evaluate(()=>!document.querySelector('.jdk.on')),'⌘K ne rouvre pas la palette derrière l’équation');
 

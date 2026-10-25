@@ -34243,6 +34243,86 @@ html.v2-calme #stm .stm-rv{opacity:1;transform:none}
 }
 /* au doigt : des cibles de 40 px */
 @media (max-width:860px){html.v2 .stm-vue>button{height:40px}#stm .stm-per>button{height:40px}#stm .stm-nav button{height:40px}#stm .stm-ct th button{min-height:40px}#stm .stm-ct tbody .stm-ct-m button{min-height:40px}}
+/* ═══ MINOTOR — LE MARCHÉ, LU POUR TA STRATÉGIE (outils/stats/marche-strategie.css) ═══
+   La partie « Pour ta stratégie » de Statistiques → Le marché (#stm-strat) et les heures de ta fenêtre dans « Les heures ».
+   Au style d'Apple : le verre de la page, des tuiles grises au symbole blanc, des pistes et des barres pleines et grises (une
+   amplitude, une part de jours n'est ni un gain ni une perte), l'orange d'un retour dans le range (un retracement, comme dans
+   la nature des séances) ; jamais le vert ni le rouge hors d'un gain ou d'une perte. */
+#stm .sts-tete{display:flex;align-items:flex-start;gap:14px;min-width:0}
+#stm .sts-ic{width:44px;height:44px;flex:0 0 44px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;color:light-dark(#1D1D1F,#fff);background:var(--stm-tuile)}
+#stm .sts-ic .stm-ic{width:22px;height:22px}
+#stm .sts-tete-t{flex:1 1 auto;min-width:0}
+#stm .sts-k{margin:0;font-size:12px;font-weight:600;color:var(--stm-mu)}
+#stm .sts-n{margin:2px 0 0;font-size:20px;font-weight:700;letter-spacing:-.02em;color:#fff;color:light-dark(#1D1D1F,#fff);line-height:1.2}
+#stm .sts-puces{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+#stm .sts-pu{display:inline-flex;align-items:center;gap:6px;min-height:26px;padding:0 10px;border-radius:999px;font-size:12.5px;font-weight:600;color:#fff;color:light-dark(#1D1D1F,#fff);background:#2C2C2E;background:light-dark(#E5E5EA,#2C2C2E);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#stm .sts-pu .stm-ic{width:13px;height:13px;color:rgba(235,235,245,.7);color:light-dark(rgba(60,60,67,.85),rgba(235,235,245,.7))}
+#stm .sts-ouv{flex:0 0 auto}
+#stm .sts-autre{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin-top:16px;padding-top:16px;border-top:1px solid var(--stm-filet)}
+#stm .sts-autre p{flex:1 1 280px;margin:0;font-size:14px;line-height:1.5;color:var(--stm-mu)}
+
+/* Ce que ta stratégie demande au marché : une ligne de liste par lecture, sa piste et sa part. */
+#stm .sts-dem{margin-top:18px;padding-top:16px;border-top:1px solid var(--stm-filet)}
+#stm .sts-dem-t{margin:0 0 8px;font-size:13px;font-weight:650;color:var(--stm-mu)}
+#stm .sts-dem ul{list-style:none;margin:0;padding:0;border-radius:14px;background:rgba(118,118,128,.1);background:light-dark(rgba(118,118,128,.055),rgba(118,118,128,.1));overflow:hidden}
+#stm .sts-dem-l{display:grid;grid-template-columns:minmax(0,1fr) minmax(80px,180px) 52px;align-items:center;gap:14px;padding:11px 14px;min-height:44px}
+#stm .sts-dem-l+.sts-dem-l{border-top:1px solid var(--stm-filet)}
+#stm .sts-dem-n{display:flex;flex-direction:column;gap:2px;min-width:0;font-size:14px;font-weight:600;color:#fff;color:light-dark(#1D1D1F,#fff)}
+#stm .sts-dem-n em{font-style:normal;font-size:12px;font-weight:400;color:var(--stm-mu2)}
+#stm .sts-dem-l>b{font-size:16px;text-align:right;color:#fff;color:light-dark(#1D1D1F,#fff)}
+
+/* Ta fenêtre : heure par heure (des barres pleines grises), jour par jour (une piste). */
+#stm .sts-st{margin:18px 0 10px;font-size:13px;font-weight:650;color:var(--stm-mu)}
+#stm .sts-hr{display:grid;grid-template-columns:repeat(var(--n),minmax(34px,64px));justify-content:start;gap:8px;align-items:end;overflow-x:auto;padding-bottom:2px}
+#stm .sts-hc{display:grid;grid-template-rows:16px 96px 16px;gap:4px;justify-items:center;min-width:0}
+#stm .sts-hc-v{font-size:10.5px;color:var(--stm-mu2);white-space:nowrap}
+#stm .sts-hc-b{position:relative;display:block;width:100%;height:96px}
+#stm .sts-hc-b>i{position:absolute;left:24%;right:24%;bottom:0;height:var(--h);min-height:2px;background:#8E8E93;border-radius:5px 5px 2px 2px}
+#stm .sts-hc.max .sts-hc-b>i{background:#AEAEB2}
+#stm .sts-hc-l{font-size:11px;color:var(--stm-mu);white-space:nowrap}
+#stm .sts-jr{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px}
+#stm .sts-jc{display:flex;flex-direction:column;gap:6px;min-width:0;padding:12px 14px;border-radius:14px;background:rgba(118,118,128,.1);background:light-dark(rgba(118,118,128,.055),rgba(118,118,128,.1))}
+#stm .sts-jc-n{font-size:13.5px;font-weight:650;color:#fff;color:light-dark(#1D1D1F,#fff)}
+#stm .sts-jc>b{font-size:18px;color:#fff;color:light-dark(#1D1D1F,#fff)}
+#stm .sts-jc-s{font-size:11.5px;color:var(--stm-mu2)}
+
+/* Une barre de parts (les retours, les sorties d'un range) : des segments pleins et leur légende. */
+#stm .sts-pa{margin-top:16px}
+#stm .sts-pa-b{display:flex;gap:3px;height:14px;border-radius:7px;overflow:hidden}
+#stm .sts-pa-b>i{display:block;min-width:3px;height:100%}
+#stm .sts-pa-l{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:12.5px;color:var(--stm-mu)}
+#stm .sts-pa-l>span{display:inline-flex;align-items:center;gap:6px}
+#stm .sts-pa-l>span>i{width:10px;height:10px;border-radius:3px}
+#stm .sts-pa-l b{color:#fff;color:light-dark(#1D1D1F,#fff)}
+#stm :is(.sts-pa-b,.sts-pa-l)>*>i.g1,#stm .sts-pa-b>i.g1{background:#48484A;background:light-dark(#C7C7CC,#48484A)}
+#stm :is(.sts-pa-b,.sts-pa-l)>*>i.g2,#stm .sts-pa-b>i.g2{background:#636366;background:light-dark(#AEAEB2,#636366)}
+#stm :is(.sts-pa-b,.sts-pa-l)>*>i.g3,#stm .sts-pa-b>i.g3{background:#8E8E93}
+#stm :is(.sts-pa-b,.sts-pa-l)>*>i.g4,#stm .sts-pa-b>i.g4{background:#AEAEB2}
+#stm :is(.sts-pa-b,.sts-pa-l)>*>i.ret,#stm .sts-pa-b>i.ret{background:#FF9F43;background:light-dark(#FF9500,#FF9F43)}
+
+/* Les heures de ta fenêtre dans « Les heures ». */
+#stm .stm-hr-c.fen{background:rgba(118,118,128,.16);background:light-dark(rgba(118,118,128,.088),rgba(118,118,128,.16));border-radius:10px}
+#stm .stm-hr-c.fen .stm-hr-l{color:#fff;color:light-dark(#1D1D1F,#fff);font-weight:650}
+#stm .stm-hr-leg>span.fen{grid-row:5;gap:6px;white-space:nowrap}
+#stm .stm-hr-leg>span.fen::before{content:'';flex:0 0 10px;width:10px;height:10px;border-radius:3px;background:rgba(118,118,128,.36);background:light-dark(rgba(118,118,128,.198),rgba(118,118,128,.36))}
+#stm .stm-hr.dense .stm-hr-leg>span.fen{grid-row:5}
+
+/* L'arrivée : comme les autres barres de la page. */
+#stm .stm-rv.vu:not(.fini) .sts-hc-b>i{animation:stm-pousse .7s cubic-bezier(.2,.8,.2,1) both;transform-origin:50% 100%}
+
+@media (max-width:640px){
+  #stm .sts-tete{flex-wrap:wrap}
+  #stm .sts-ouv{flex:1 1 100%;height:40px}
+  #stm .sts-autre .stm-btn,#stm-strat .stm-vide-t .stm-btn{min-height:40px}
+  #stm .sts-autre .stm-btn{flex:1 1 100%}
+  #stm .sts-n{font-size:18px}
+  #stm .sts-dem-l{grid-template-columns:minmax(0,1fr) 52px;gap:6px 10px}
+  #stm .sts-dem-l .stm-pg{grid-column:1 / -1;grid-row:2}
+  #stm .sts-jr{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #stm .sts-hr{grid-template-columns:repeat(var(--n),minmax(30px,56px));gap:4px}
+  #stm .sts-hc-v{font-size:9px}
+  #stm .sts-hc-l{font-size:9.5px}
+}
 /* ═══ Le responsive, partout (outils/responsive/responsive.css) ═══
    Les retouches qui ne tiennent à aucun module en particulier, vérifiées par
    outils/tests/responsive.mjs à 360, 390, 768, 1024 et 1280 px. Injecté par
@@ -39013,7 +39093,7 @@ html.v2.clair :is(#stm .stm-tu.on .stm-tu-v.stm-dn,#jdc#jdc#jdc#jdc#jdc){color:#
   <div class="nav-sep"></div>
   <div class="nav-group">▾ Ma journée</div>
   <div class="nav-item" data-view="equation" onclick="closeSidebar();ouvrirRituel()">
-    <span class="nav-item-icon">✦</span> Équation du risque
+    <span class="nav-item-icon">✦</span> Ma stratégie
   </div>
   <div class="nav-item" data-view="trading" onclick="closeSidebar();mtOuvrir()">
     <span class="nav-item-icon">◎</span> Mode Trading
@@ -61666,7 +61746,7 @@ function jumpWeek(iso){
     });
     add('Aller à','profil','Mon profil','Données personnelles et sécurité',function(){openSettings()});
     try{if(typeof adminAutorise==='function'&&adminAutorise())add('Aller à','admin','Admin','Pilotage, membres, comparateur',function(){switchView('admin')})}catch(_){}
-    add('Équation du risque','soleil','Équation du risque','Tes 12 paramètres avant la séance',function(){ouvrirRituel()});
+    add('Ma stratégie','soleil','Ma stratégie','Ta stratégie et ton équation du risque, avant la séance',function(){ouvrirRituel()});
     // Les deux modes, Scalping et Swing (outils/swing/mode.js) : passer de l'un à l'autre, et les gestes du Swing.
     try{if(typeof jdModePalette==='function')jdModePalette(add)}catch(_){}
     // Les termes du dictionnaire : seulement quand on cherche (q), pour ne pas noyer la liste d'ouverture.
@@ -65475,7 +65555,7 @@ var ADM_FX=[
     lit:function(d,L){return {n:L.jours.length,der:L.derSeance}}},
   {id:'carnet',nom:'Carnet de trades (relevés CSV)',sf:'arrow_down_doc',u:['trade','trades'],
     lit:function(d,L){return {n:L.trades,der:L.derTrade}}},
-  {id:'equation',nom:'Équation du risque',sf:'function',u:['équation','équations'],
+  {id:'equation',nom:'Ma stratégie',sf:'function',u:['équation','équations'],
     lit:function(d){var R=d.rituals||{},K=Object.keys(R).filter(function(k){var r=R[k];return r&&typeof r==='object'&&(r.posee||r.score!=null||Object.keys(r.n||{}).length||Object.keys(r.eq||{}).length)}).sort();return {n:K.length,der:K[K.length-1]||''}}},
   {id:'strategie',nom:'Sa stratégie de l’équation',sf:'slider_horizontal_3',u:['réglage','réglages'],
     lit:function(d){var p=d.eqProfil;return {n:p&&typeof p==='object'&&!p.passe?1:0,der:p&&p.maj?admDateDe(p.maj):''}}},
@@ -65882,7 +65962,7 @@ function admPilotage(){
     {ic:'compte',l:'Comptes ouverts',v:admNum(le(cpts,auj).length),h:le(cpts,hier).length},
     {ic:'dollar',l:'Payouts déclarés',v:pj.n?'<em class="pos">'+admArgent(pj.v)+'</em>':'0',h:ph.n?admArgent(ph.v):'0',sub:pj.n?admPl(pj.n,'payout'):''},
     {ic:'bulle',l:'Posts publiés',v:admNum(le(posts,auj).length),h:le(posts,hier).length},
-    {sf:'function',l:'Équations posées',v:admNum(eqJ(auj)),h:eqJ(hier),tip:'Les membres qui ont posé leur équation du risque pour ce jour-là.'}
+    {sf:'function',l:'Équations posées',v:admNum(eqJ(auj)),h:eqJ(hier),tip:'Les membres qui ont posé leur équation du risque (Ma stratégie) pour ce jour-là.'}
   ];
   var aujourdhui='<section class="adm-box adm-auj">'+admBoxH('soleil','Depuis minuit','<span>heure de Paris · comparé à hier</span>')
     +'<div class="adm-aj-l">'+aj.map(function(x){return '<div class="adm-aj"'+(x.tip?' data-tip="'+esc(x.tip)+'"':'')+'><span class="adm-ki">'+(x.sf?admSym(x.sf):admIco(x.ic))+'</span><span class="adm-aj-t"><small>'+x.l+'</small><b>'+x.v+'</b></span><span class="adm-aj-h">hier<br><b>'+(typeof x.h==='number'?admNum(x.h):x.h)+'</b></span></div>'}).join('')+'</div>'
@@ -66310,7 +66390,7 @@ function admHeroComparateur(){
    documents), qui sont les membres (leurs réponses à l'onboarding), leur arrivée (onboarding, visite guidée) et le poids des
    documents. */
 var ADM_PAGES={home:['Tableau de bord','square_grid_2x2'],challenge:['Challenges','scope'],funded:['Financés','creditcard'],live:['Live','dot_radiowaves_left_right'],demo:['Démo','play_circle'],
-  fiche:['Fiche d’un compte','doc_text'],lien:['Groupe de comptes linkés','link'],equation:['Équation du risque','function'],trading:['Mode Trading','desktopcomputer'],
+  fiche:['Fiche d’un compte','doc_text'],lien:['Groupe de comptes linkés','link'],equation:['Ma stratégie','function'],trading:['Mode Trading','desktopcomputer'],
   risk:['Discipline','checkmark_shield'],riskday:['Discipline (un jour)','checkmark_shield'],stats:['Statistiques','chart_bar'],calendar:['Calendrier','calendar'],
   goals:['Objectifs','flag'],empire:['Empire','building_columns'],monde:['L’empire en 3D','globe'],'compta-global':['Comptabilité','money_dollar_circle'],
   'compta-mensuel':['Comptabilité, mois par mois','calendar_today'],payout:['Coffre-fort','lock_shield'],comparateur:['Comparateur','arrow_right_arrow_left'],sim:['Cycles','cart'],
@@ -87948,7 +88028,7 @@ function eqOuvrir(jour){
   var el=document.getElementById('eq');
   if(!el){
     el=document.createElement('div');el.id='eq';el.setAttribute('data-casse','non');el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');
-    el.setAttribute('aria-label','Équation du risque');
+    el.setAttribute('aria-label','Ma stratégie');
     document.body.appendChild(el);
     // Le sommaire : le défilement suit la lecture ; après un clic sur une pastille, elle reste allumée
     // jusqu'au prochain geste du trader (molette, doigt, clic, clavier).
@@ -87982,6 +88062,8 @@ function eqFermer(){
       if(currentView==='account'&&typeof renderDays==='function')renderDays();
       if(currentView==='dashboard'&&typeof renderAccounts==='function')renderAccounts();
       if(currentView==='risk'&&typeof dscRendre==='function')dscRendre();
+      // Statistiques → Le marché : la partie « Pour ta stratégie » suit ce que le trader vient de régler.
+      if(currentView==='stats'&&typeof stsApresStrategie==='function')stsApresStrategie();
     }
     if(typeof dscMajNav==='function')dscMajNav();
   }catch(_){}
@@ -88065,14 +88147,14 @@ function eqBarreHTML(mob){
   return '<header class="eq-top">'
     // Le taureau de Minotor, comme dans la barre du Mode Trading (remarque de l'utilisateur, 15 octobre 2026 : « pourquoi dans la
     // page équation du risque le logo disparaît », puis « fais comme ce que t'as fait sur Mode Trading »).
-    +'<div class="eq-marque"><svg class="eq-sceau" viewBox="0 0 120 120" aria-hidden="true"><use href="#jd-seal"/></svg><div><b>Équation du risque</b><small>Avant la séance · Paris '+(now.h<10?'0':'')+now.h+':'+(now.mi<10?'0':'')+now.mi+'</small></div></div>'
+    +'<div class="eq-marque"><svg class="eq-sceau" viewBox="0 0 120 120" aria-hidden="true"><use href="#jd-seal"/></svg><div><b>Ma stratégie</b><small>Avant la séance · Paris '+(now.h<10?'0':'')+now.h+':'+(now.mi<10?'0':'')+now.mi+'</small></div></div>'
     +(mob?'':eqJourHTML())
     +'<div class="eq-act">'+(mob?'':eqDefautHTML())
       +'<button type="button" class="eq-pil eq-strat-b'+(EQ.cfg?' on':'')+'" onclick="eqStratOuvrir()" aria-haspopup="dialog" aria-label="'+eqE('Ta stratégie ('+eqStActive().nom+') : tes réponses, et ce qu’elles règlent')+'" data-tip="'+eqE('Ta stratégie : '+eqStActive().nom+' · marché, amplitude, heures, annonces')+'">'+eqIco('reglage')+'<span>Ta stratégie</span></button>'
       +'<div class="eq-rail" role="group" aria-label="Affichage">'
       +'<button type="button" class="'+(EQ.mode==='tab'?'on':'')+'" aria-pressed="'+(EQ.mode==='tab')+'" aria-label="Tableau" data-tip="Tableau : tous les voyants" onclick="eqMode(\'tab\')">'+eqIco('grille')+'<span>Tableau</span></button>'
       +'<button type="button" class="'+(EQ.mode==='pas'?'on':'')+'" aria-pressed="'+(EQ.mode==='pas')+'" aria-label="Le chemin" data-tip="Le chemin : une question par écran" onclick="eqMode(\'pas\')">'+eqIco('chemin')+'<span>Le chemin</span></button></div>'
-      +'<button type="button" class="eq-rond eq-x" onclick="eqFermer()" aria-label="Fermer l’équation (Échap)" data-tip="Fermer (Échap)">'+eqIco('x')+'</button></div>'
+      +'<button type="button" class="eq-rond eq-x" onclick="eqFermer()" aria-label="Fermer Ma stratégie (Échap)" data-tip="Fermer (Échap)">'+eqIco('x')+'</button></div>'
   +'</header>';
 }
 
@@ -112937,7 +113019,7 @@ var DICO_CATS=[
 ];
 /* Les endroits de Minotor où une notion sert : [libellé, ce qui s'ouvre]. */
 var DICO_MINOTOR={
-  eq:['L’Équation du risque',function(){if(typeof ouvrirRituel==='function')ouvrirRituel()}],
+  eq:['Ma stratégie',function(){if(typeof ouvrirRituel==='function')ouvrirRituel()}],
   disc:['La Discipline',function(){switchView('risk')}],
   chal:['Tes challenges',function(){openPhase('challenge')}],
   fin:['Tes comptes financés',function(){openPhase('funded')}],
@@ -113481,7 +113563,7 @@ var DICO_TERMES=[
     ['h','Une marge qui bouge'],
     ['p','Ta marge n’est pas fixe : elle grandit avec tes gains (jusqu’au plafond de ton seuil, voir {{pf-drawdown}}) et fond avec tes pertes. Recalcule ton risque d’après ce qu’il te reste, pas d’après le drawdown du premier jour : à 600 $ de marge, 200 $ par trade, c’est déjà un tiers.'],
     ['x','La même taille, deux marges',[['Risque par trade','200 $'],['Marge du premier jour','2 000 $ : 10 % par trade'],['Marge après une mauvaise semaine','600 $ : 33 % par trade','neg']],'La taille n’a pas changé, le risque si : trois pertes suffisent maintenant à fermer le compte.'],
-    ['i','minotor','L’équation du risque conseille chaque matin une taille de position pour chacun de tes comptes, d’après le drawdown qu’il lui reste.']
+    ['i','minotor','Ma stratégie conseille chaque matin une taille de position pour chacun de tes comptes, d’après le drawdown qu’il lui reste.']
   ],
   a:['Compte ton risque en part de ton drawdown, pas de la taille du compte.','Un petit risque par trade laisse encaisser beaucoup de pertes de suite.','Recalcule ton risque sur la marge qu’il te reste.'],
   q:[['Drawdown de 2 000 $, risque de 400 $ par trade : combien de pertes de suite avant le seuil ?',['4','5','20'],1,'2 000 ÷ 400 = 5 pertes de suite.'],
@@ -113502,7 +113584,7 @@ var DICO_TERMES=[
     ['p','Le stop se place là où ton idée devient fausse (voir {{rq-stop}}), pas là où la taille t’arrange. Si le stop logique est loin, la taille baisse ; s’il est proche, elle monte. Le risque en dollars, lui, ne bouge pas.'],
     ['t',['Ton stop','Ta taille sur le MNQ','Ton risque'],[['10 points','10 MNQ','200 $'],['20 points','5 MNQ','200 $'],['40 points','2 MNQ (2,5 arrondi en dessous)','160 $']],'Avec 200 $ de risque sur le MNQ (2 $ le point) : la taille suit le stop, jamais l’inverse.'],
     ['i','attention','Arrondis toujours en dessous : 2,5 contrats, c’est 2. Et n’oublie pas les frais, qui s’ajoutent à chaque contrat (voir {{or-execution}}).'],
-    ['i','minotor','L’équation du risque te donne chaque matin une taille conseillée par compte, en minis ou en micros selon ton contrat.']
+    ['i','minotor','Ma stratégie te donne chaque matin une taille conseillée par compte, en minis ou en micros selon ton contrat.']
   ],
   a:['Taille = risque ÷ (stop × valeur du point).','Le stop se place d’abord ; la taille suit.','Arrondis en dessous, et compte les frais.'],
   q:[['Risque de 300 $, stop de 15 points sur le MNQ (2 $ le point) : quelle taille ?',['5 MNQ','10 MNQ','15 MNQ'],1,'15 × 2 = 30 $ par contrat ; 300 ÷ 30 = 10 MNQ.'],
@@ -113665,7 +113747,7 @@ var DICO_TERMES=[
     ['x','La même exposition, deux façons',[['1 NQ : frais (exemple)','4,50 $ l’aller-retour'],['10 MNQ : frais (exemple)','10 × 1,50 $ = 15 $'],['Différence par trade','10,50 $','ora']],'Les montants sont des exemples : chaque firme a son barème. Au-delà d’une dizaine de micros, le mini revient souvent moins cher.'],
     ['h','Les contrats maximum'],
     ['p','Les firmes comptent souvent dix micros pour un mini dans leurs [[contrats-max|contrats maximum]] : 5 minis permis, c’est 50 micros. Vérifie la règle de ta formule.'],
-    ['i','minotor','Dans « Ta stratégie » de l’équation du risque, dis si tu trades le mini ou le micro : la taille conseillée chaque matin se dit dans ton contrat.']
+    ['i','minotor','Dans Ma stratégie, dis si tu trades le mini ou le micro : la taille conseillée chaque matin se dit dans ton contrat.']
   ],
   a:['Le micro vaut un dixième du mini, sur le même indice.','Il règle ta taille finement et permet les sorties partielles.','Il paie plus de frais pour la même exposition.'],
   q:[['Combien de MNQ font l’exposition d’un NQ ?',['2','5','10'],2,'Le micro vaut un dixième : 10 MNQ = 1 NQ.'],
@@ -113958,7 +114040,7 @@ var DICO_TERMES=[
     ['p','L’[[atr|ATR]] mesure l’amplitude réelle des dernières périodes (souvent 14) : la moyenne de leurs ranges, écarts d’une séance à l’autre compris. Le VXN regarde devant, l’ATR derrière ; les deux ensemble disent si la journée est calme ou agitée.'],
     ['h','Ce que ça change pour toi'],
     ['p','À risque égal en dollars, un marché deux fois plus volatil demande un stop deux fois plus large, donc deux fois moins de contrats (voir {{rq-taille}}). Garder la même taille quand la volatilité double, c’est doubler son risque sans le décider.'],
-    ['i','minotor','L’équation du risque lit la volatilité sur le VXN et l’ATR, et le Mode Trading montre le mouvement attendu de la journée et la part déjà faite.']
+    ['i','minotor','Ma stratégie lit la volatilité sur le VXN et l’ATR, et le Mode Trading montre le mouvement attendu de la journée et la part déjà faite.']
   ],
   a:['Le VXN (ou le VIX) ÷ 16 donne le mouvement attendu sur la journée.','L’ATR mesure l’amplitude réelle des dernières périodes.','Quand la volatilité monte, ta taille descend, à risque égal.'],
   q:[['VXN à 32 : quel mouvement attendu sur une journée, environ ?',['0,5 %','2 %','32 %'],1,'32 ÷ 16 = 2 % sur la journée.'],
@@ -114092,7 +114174,7 @@ var DICO_TERMES=[
     ['h','Les règles des firmes'],
     ['p','Plusieurs prop firms ont une [[regle-news|règle news]] : être à plat de quelques minutes avant à quelques minutes après une annonce à fort impact, sur certains de leurs comptes. D’autres autorisent les annonces, ou n’interdisent que certaines façons de les trader (poser des ordres des deux côtés juste avant, par exemple). Le détail change selon la firme et la formule : lis-le avant le jour J. Une règle news enfreinte peut coûter le compte, même sur un trade gagnant.'],
     ['x','Une règle news de ±2 minutes',[['L’annonce','14:30'],['À plat de…','14:28 à 14:32'],['Ton ordre limite oublié à 14:29 s’exécute','règle enfreinte','neg']],'Pense aussi aux ordres en attente : un ordre qui s’exécute dans la fenêtre ouvre une position.'],
-    ['i','minotor','Dans l’équation du risque, ta stratégie dit ce que tu fais des annonces (tu coupes, tu réduis, tu les trades) ; le Mode Trading compte les secondes et rappelle la règle news de chaque firme de tes comptes ; le comparateur la donne pour chaque formule.']
+    ['i','minotor','Dans Ma stratégie, tu dis ce que tu fais des annonces (tu coupes, tu réduis, tu les trades) ; le Mode Trading compte les secondes et rappelle la règle news de chaque firme de tes comptes ; le comparateur la donne pour chaque formule.']
   ],
   a:['Autour d’une annonce, spread et glissement grandissent.','À plat, taille réduite ou trader la réaction : la tienne s’écrit avant.','Les règles news changent selon la firme : lis la tienne.'],
   q:[['Que se passe-t-il souvent sur le spread juste avant une annonce ?',['Il se resserre','Il s’élargit','Il disparaît'],1,'Les teneurs de marché retirent leurs ordres : le spread s’élargit.'],
@@ -114194,16 +114276,16 @@ var DICO_TERMES=[
   b:[
     ['h','Le trader est un paramètre'],
     ['p','Une méthode décrit quoi faire ; c’est toi qui l’appliques. Le manque de sommeil, la maladie, le stress ou une dispute changent ta lecture, ta patience et ta discipline, souvent sans que tu t’en rendes compte sur le moment.'],
-    ['t',['Ta forme','Ce que c’est','Ce que fait l’équation du risque'],[['En forme','Reposé, concentré','Le feu ne change pas'],['Pas au top','Fatigué, stressé, mal dormi','Le feu ne dépasse pas la prudence : demi-taille au plus'],['Pas en état','Malade, épuisé, contrarié','Stop : aucune entrée aujourd’hui']],'Les trois états de « Ta forme », le premier paramètre de l’équation du risque.'],
+    ['t',['Ta forme','Ce que c’est','Ce que fait Ma stratégie'],[['En forme','Reposé, concentré','Le feu ne change pas'],['Pas au top','Fatigué, stressé, mal dormi','Le feu ne dépasse pas la prudence : demi-taille au plus'],['Pas en état','Malade, épuisé, contrarié','Stop : aucune entrée aujourd’hui']],'Les trois états de « Ta forme », le premier paramètre de Ma stratégie.'],
     ['h','Dire sa forme avant le marché'],
-    ['p','Ta forme se dit avant de regarder les graphiques : une fois le marché lu, on se trouve toujours en forme pour le trade qu’on a envie de prendre. Dans l’équation du risque, le feu du jour attend qu’elle soit dite.'],
+    ['p','Ta forme se dit avant de regarder les graphiques : une fois le marché lu, on se trouve toujours en forme pour le trade qu’on a envie de prendre. Dans Ma stratégie, le feu du jour attend qu’elle soit dite.'],
     ['h','Ce qui aide'],
     ['l',['Dormir : une nuit courte se paie souvent en décisions précipitées.','Ne pas trader malade : un jour sans trade ne coûte rien.','Garder les soucis d’argent loin de la séance (voir {{me-pression}}).','Faire une pause dès que l’attention baisse ([[repos|repos]]).']],
-    ['i','minotor','« Ta forme » est la première question de l’équation du risque : elle passe avant le feu, et le limite les jours où tu n’es pas au top.']
+    ['i','minotor','« Ta forme » est la première question de Ma stratégie : elle passe avant le feu, et le limite les jours où tu n’es pas au top.']
   ],
   a:['Ta forme compte autant que ta méthode.','Pas au top : demi-taille au plus ; pas en état : aucune entrée.','Dis ta forme avant de regarder le marché.'],
-  q:[['Tu as très mal dormi et tu te sens à plat. Dans l’équation du risque, c’est…',['En forme','Pas au top','Pas en état'],1,'Fatigué, mal dormi : pas au top. Le feu ne dépassera pas la prudence.'],
-    ['Ta forme est « Pas en état ». L’équation du risque…',['te laisse trader normalement','passe au stop : aucune entrée','double ta taille'],1,'Malade, épuisé, contrarié : le feu passe au stop.'],
+  q:[['Tu as très mal dormi et tu te sens à plat. Dans Ma stratégie, c’est…',['En forme','Pas au top','Pas en état'],1,'Fatigué, mal dormi : pas au top. Le feu ne dépassera pas la prudence.'],
+    ['Ta forme est « Pas en état ». Ma stratégie…',['te laisse trader normalement','passe au stop : aucune entrée','double ta taille'],1,'Malade, épuisé, contrarié : le feu passe au stop.'],
     ['Pourquoi dire sa forme avant de regarder le marché ?',['Parce qu’une fois le marché lu, on se trouve toujours en forme pour le trade qu’on veut','Pour gagner du temps','Ça ne change rien'],0,'Le marché influence ton jugement sur toi-même : dis-la avant.']],
   d:['repos','discipline','process','routine','patience'],
   m:['eq']},
@@ -114213,7 +114295,7 @@ var DICO_TERMES=[
   b:[
     ['h','Pourquoi une routine'],
     ['p','Une [[routine|routine]] décide à froid ce que tu n’auras pas à décider à chaud. Quand le marché s’agite, tu suis ce qui est écrit, au lieu de tout redécider en quelques secondes.'],
-    ['t',['Moment','Ce que tu fais','Où dans Minotor'],[['Avant','Dire ta forme, regarder les annonces du jour, tes niveaux, ta taille et ta limite de perte du jour','L’équation du risque'],['Pendant','Suivre ton plan ; à plat avant les annonces ; une pause après deux pertes','Le Mode Trading'],['Après','Enregistrer ta séance, la noter, cocher tes règles, écrire ce que tu retiens','Ta fiche de compte et la Discipline']],null],
+    ['t',['Moment','Ce que tu fais','Où dans Minotor'],[['Avant','Dire ta forme, regarder les annonces du jour, tes niveaux, ta taille et ta limite de perte du jour','Ma stratégie'],['Pendant','Suivre ton plan ; à plat avant les annonces ; une pause après deux pertes','Le Mode Trading'],['Après','Enregistrer ta séance, la noter, cocher tes règles, écrire ce que tu retiens','Ta fiche de compte et la Discipline']],null],
     ['h','Une checklist courte'],
     ['p','Une [[checklist|checklist]] tient en cinq lignes, pas en vingt. Elle se coche vraiment, chaque jour : une règle qu’on ne regarde plus ne protège plus.'],
     ['l',['Ma forme est dite.','Je connais les annonces du jour et ce que j’en fais.','Ma taille et ma limite de perte du jour sont fixées.','Mes conditions d’entrée sont écrites.','Je sais quand j’arrête.']],
@@ -114239,7 +114321,7 @@ var DICO_TERMES=[
     ['h','Penser en processus'],
     ['p','Tu contrôles ton exécution, pas le résultat d’un trade. Raisonner en [[process|processus]] (« ai-je suivi mon plan ? ») plutôt qu’en dollars rend l’enjeu plus léger : un challenge se valide à force de journées normales, pas d’une journée héroïque.'],
     ['l',['Prévois tes achats de comptes comme un budget, pas comme une dette à rembourser.','Près de l’objectif, garde le plan : seule ta taille peut se faire plus prudente.','Une règle de [[regle-constance|constance]] interdit souvent de tout faire en un jour : relis la tienne.']],
-    ['i','minotor','Près de l’objectif d’un challenge, l’équation du risque te conseille une taille plus petite et une branche plus tardive : protéger ce qui est acquis.']
+    ['i','minotor','Près de l’objectif d’un challenge, Ma stratégie te conseille une taille plus petite et une branche plus tardive : protéger ce qui est acquis.']
   ],
   a:['Près de l’objectif, la crispation et la précipitation guettent.','L’argent déjà dépensé ne doit rien changer à ton trade d’aujourd’hui.','Pense en processus : ton exécution, pas ton résultat.'],
   q:[['Tu as acheté quatre resets et tu te dis « je dois absolument réussir celui-ci ». C’est…',['de la discipline','le biais des coûts irrécupérables','une règle de la firme'],1,'L’argent dépensé est perdu quoi qu’il arrive : il ne doit pas guider ton trade.'],
@@ -114437,7 +114519,7 @@ var DICO_TERMES=[
     ['h','L’arbre : T1 à T4'],
     ['t',['Branche','Tu entres…','Ce qu’elle donne'],[['T1','après la première séquence','Le plus d’occasions, et le plus de trades pris trop tôt'],['T2','après la deuxième','Moins d’entrées, sur un mouvement qui a davantage montré qu’il s’essouffle'],['T3','après la troisième','Des entrées plus rares, plus prudentes'],['T4','après la quatrième, ou plus tard','Les plus rares de toutes']],'Plus tard l’entrée, plus prudente elle est, et moins elle est fréquente.'],
     ['h','La branche selon le compte'],
-    ['p','Un compte qui a beaucoup à protéger attend plus longtemps. Dans l’équation du risque, la branche conseillée part de ton arbre (par défaut T1 pour un challenge, T2 pour un financé, T3 pour un live) et recule d’un cran quand le drawdown restant est court, quand l’objectif est proche ou quand la journée appelle à la prudence.'],
+    ['p','Un compte qui a beaucoup à protéger attend plus longtemps. Dans Ma stratégie, la branche conseillée part de ton arbre (par défaut T1 pour un challenge, T2 pour un financé, T3 pour un live) et recule d’un cran quand le drawdown restant est court, quand l’objectif est proche ou quand la journée appelle à la prudence.'],
     ['i','attention','Le contrarien souffre dans une tendance à sens unique : chaque séquence en appelle une autre. Le respect de la branche est ce qui t’évite d’entrer trop tôt, quatre fois de suite.']
   ],
   a:['Une séquence : amplitude, dynamique, matelas.','T1 entre après la première séquence, T4 après la quatrième : plus tard, plus prudent et plus rare.','La branche recule quand le compte a plus à protéger.'],
@@ -115258,7 +115340,7 @@ var LRN_RAYONS=[
   {k:'mental',n:'Le mental',p:'Ce qui se joue entre tes deux oreilles.',c:'#FDBDD7',ic:'cerveau'},
   {k:'progres',n:'Progresser',p:'Ton journal, tes chiffres, ton edge.',c:'#C2B5FD',ic:'part'},
   {k:'swing',n:'Le swing',p:'Garder une position la nuit et le week-end.',c:'#9E7E60',ic:'lune'},
-  {k:'strategies',n:'Les stratégies',p:'Dix méthodes connues, décrites pas à pas, celles de l’équation du risque.',c:'#A96A82',ic:'cible'},
+  {k:'strategies',n:'Les stratégies',p:'Dix méthodes connues, décrites pas à pas, celles de Ma stratégie.',c:'#A96A82',ic:'cible'},
   {k:'annonces',n:'L’annuaire des annonces',p:'Chaque chiffre économique américain : ce qu’il mesure, pourquoi il compte, ce qu’il fait d’habitude au Nasdaq.',c:'#F87103',ic:'calendrier',auto:1},
   {k:'firmes',n:'Les prop firms, une par une',p:'Le guide de chaque prop firm du comparateur : ses formules, ses règles, ses payouts.',c:'#74B2F8',ic:'banque',auto:1}
 ];
@@ -115286,7 +115368,7 @@ var LRN_PARCOURS=[
 /* Les endroits de Minotor où une leçon sert (en plus de DICO_MINOTOR du lexique). */
 var LRN_MINOTOR={
   demo:['Les comptes démo','Entraîne-toi aux règles d’une firme',function(){if(typeof openPhase==='function')openPhase('demo')}],
-  strat:['Ta stratégie dans l’équation','Choisis-la, ou écris la tienne',function(){if(typeof ouvrirRituel==='function'){ouvrirRituel();setTimeout(function(){if(typeof eqStratOuvrir==='function')eqStratOuvrir()},260)}}],
+  strat:['Ma stratégie','Choisis la tienne, ou écris-la',function(){if(typeof ouvrirRituel==='function'){ouvrirRituel();setTimeout(function(){if(typeof eqStratOuvrir==='function')eqStratOuvrir()},260)}}],
   commu:['La Communauté','Compare tes séances à celles des autres',function(){switchView('commu')}],
   ajout:['Ajouter un compte','Firme, formule, taille : les règles se remplissent',function(){if(typeof addAccount==='function')addAccount();else if(typeof openPhase==='function')openPhase('challenge')}]
 };
@@ -115938,7 +116020,7 @@ function lrnStratHTML(S,n){
     +'<div class="lrn-duo-c"><span class="lrn-duo-k">'+lrnIco('coche')+'Le marché qu’elle aime</span><p>'+dicoT(S.aime||'')+'</p></div>'
     +'<div class="lrn-duo-c"><span class="lrn-duo-k">'+lrnIco('alerte')+'Ce qui la piège</span><p>'+dicoT(S.evite||'')+'</p></div></div>';
   if(S.origine)h+=lrnNoteHTML('origine',S.origine+'.');
-  h+=lrnNoteHTML('minotor','Dans l’équation du risque, « Ta stratégie » peut être celle-ci : l’équation regarde alors ce qui compte pour elle, et ses règles d’entrée deviennent des règles de ta Discipline. Une méthode décrite, jamais un conseil d’achat ou de vente.');
+  h+=lrnNoteHTML('minotor','Dans Ma stratégie, « Ta stratégie » peut être celle-ci : l’équation regarde alors ce qui compte pour elle, et ses règles d’entrée deviennent des règles de ta Discipline. Une méthode décrite, jamais un conseil d’achat ou de vente.');
   return {html:h,toc:toc};
 }
 /* La page d'une annonce (MT_NX_IND du Mode Trading). */
@@ -120066,7 +120148,7 @@ function obE_bienvenue(){
   var appel=P.prenom?', '+obEsc(P.prenom):'';
   var idees=[
     ['carte','Tes comptes, un par un','Challenges, financés et live : objectif, drawdown, séances et payouts.','comptes'],
-    ['bouclier','Ta discipline, chaque jour','L’équation du risque le matin, tes règles cochées le soir.','discipline'],
+    ['bouclier','Ta discipline, chaque jour','Ma stratégie le matin, tes règles cochées le soir.','discipline'],
     ['coffre','Ton argent réel','Chaque achat, chaque payout : ton net, au dollar près.','argent']
   ];
   // Les petites scènes de la visite guidée (outils/tutoriel/), si elle est chargée.
@@ -121196,7 +121278,7 @@ function tuEtapes(){
         :'« Ajouter compte » part du comparateur : choisis la firme, la formule et la taille, objectif et drawdown se remplissent seuls.'},
     {id:'journee',ch:'Ma journée',illu:'journee',menu:true,cible:function(){return tuGroupe('Ma journée')},pos:'droite',
       titre:'Ta journée, du matin au soir',
-      liste:[['soleil','Équation du risque','le matin : douze paramètres, un feu, ta taille du jour'],['ecran','Mode Trading','pendant la séance : news, niveaux, tes règles'],['bouclier','Discipline','le soir : tu coches ce que tu as tenu']]},
+      liste:[['soleil','Ma stratégie','le matin : ta stratégie, un feu, ta taille du jour'],['ecran','Mode Trading','pendant la séance : news, niveaux, tes règles'],['bouclier','Discipline','le soir : tu coches ce que tu as tenu']]},
     {id:'discipline',ch:'Ma journée',illu:'discipline',vue:'risk',cible:function(){return document.querySelector('#dsc .dsc-hero')||document.getElementById('dsc')},nav:'#sidebar .nav-item[data-view="risk"]',pos:'bas',
       titre:'Le bilan du soir',
       texte:'Tes règles, pour tous tes comptes ou compte par compte. Coche ce que tu as tenu : une série de jours parfaits se construit. « Configurer » pour en ajouter.'},
@@ -121419,7 +121501,7 @@ function tuBulleHTML(e,i){
 function tuRaccourcisFinHTML(){
   var L=[];
   if(!tuNbComptes())L.push(['plus','Ajouter mon premier compte','compte']);
-  L.push(['soleil','Poser l’équation du risque','equation']);
+  L.push(['soleil','Ouvrir Ma stratégie','equation']);
   L.push(['comparer','Ouvrir le comparateur','comparateur']);
   L.push(['bouclier','Régler ma Discipline','discipline']);
   return '<div class="tu-go-l">'+L.slice(0,3).map(function(x){return '<button type="button" class="tu-puce" data-tu="aller" data-v="'+x[2]+'">'+tuIco(x[0])+x[1]+'</button>'}).join('')+'</div>';
@@ -135218,18 +135300,21 @@ function stmResume(D,per,I){
    perte, l'orange de l'équilibre (une séance de retracement revient près de son ouverture), le reste en gris ; des
    graphiques pleins. Une lecture du passé, jamais une prévision ni un conseil. */
 
-var STM={vue:'trades',k:'nq',per:'10',src:{},hh:{},calc:{},res:{},hcalc:{},tips:[],cour:'bilan',vus:{},ansTout:false,
-  kAtt:null,comp:0,tri:{k:'cagr',s:-1},lock:0};
+var STM={vue:'trades',k:'nq',per:'10',src:{},hh:{},hf:{},calc:{},res:{},hcalc:{},tips:[],cour:'bilan',vus:{},ansTout:false,
+  kAtt:null,comp:0,tri:{k:'cagr',s:-1},lock:0,kc:0};
 (function(){try{var o=JSON.parse(localStorage.getItem('jd-stm')||'{}');
   if(o.vue==='marche')STM.vue='marche';
   if(o.k&&STM_INSTR.some(function(I){return I.k===o.k}))STM.k=o.k;
   if(o.per&&STM_PER.some(function(p){return p[0]===o.per}))STM.per=o.per;
+  // Un marché choisi par le trader (kc) ; sinon la page ouvre celui de sa stratégie (marche-strategie.js).
+  if(o.kc)STM.kc=1;
 }catch(e){}})();
-function stmSauver(){try{localStorage.setItem('jd-stm',JSON.stringify({vue:STM.vue,k:STM.k,per:STM.per}))}catch(e){}}
+function stmSauver(){try{localStorage.setItem('jd-stm',JSON.stringify({vue:STM.vue,k:STM.k,per:STM.per,kc:STM.kc?1:0}))}catch(e){}}
 // Les groupes de marchés (la liste du sélecteur et les tuiles du pupitre).
 var STM_GROUPES=[['Indices américains',['nq','es','ym','rty']],['Europe',['dax','cac']],['Matières premières',['gc','cl']],['Devises et crypto',['eur','btc']]];
 var STM_SOMM=[
   {id:'bilan',lib:'Le bilan',court:'Bilan',ico:'speedometer'},
+  {id:'strat',lib:'Pour ta stratégie',court:'Stratégie',ico:'scope'},
   {id:'mois',lib:'Les mois',court:'Mois',ico:'calendar'},
   {id:'jours',lib:'Les jours',court:'Jours',ico:'calendar_today'},
   {id:'nature',lib:'La nature des séances',court:'Nature',ico:'chart_bar_alt_fill'},
@@ -135312,6 +135397,7 @@ function stmChargerHH(k){
   }).catch(function(e){STM.hh[k]={err:String(e&&e.message||e)}}).then(function(){
     if(k!==STM.k)return;
     var el=document.getElementById('stm-heures');if(el&&STM.vue==='marche')stmSectionMaj('heures');
+    if(STM.vue==='marche'&&document.getElementById('stm-strat'))stmSectionMaj('strat');
   });
 }
 // Le marché demandé est arrivé : la page se redessine (le marché choisi, ou un marché qu'on attendait).
@@ -135389,13 +135475,14 @@ function stmRendre(o){
   var entree=+window.stEntree===1;window.stEntree=0;
   if(entree)STM.vus={};
   var ancre=o.garder?stmAncre():null;
+  if(typeof stsMarcheDefaut==='function')stsMarcheDefaut();
   var k=STM.k,I=stmInstr(k),S=STM.src[k];
   if(!S||(!S.D&&!S.err&&!S.att))stmCharger(k);
   S=STM.src[k];
   STM.tips=[];
   var C=S&&S.D?stmCalc(k,STM.per):null;
   var html=stmBarreHTML(C,I);
-  if(C)html+=stmSalleHTML(C)+stmMoisHTML(C)+stmJoursHTML(C)+stmNatureHTML(C)+stmAmplHTML(C)+(C.gaps?stmGapsHTML(C):'')+stmHeuresHTML(C)
+  if(C)html+=stmSalleHTML(C)+(typeof stsHTML==='function'?stsHTML(C):'')+stmMoisHTML(C)+stmJoursHTML(C)+stmNatureHTML(C)+stmAmplHTML(C)+(C.gaps?stmGapsHTML(C):'')+stmHeuresHTML(C)
     +stmSuitesHTML(C)+stmRecordsHTML(C)+stmComparerHTML(C)+stmPiedHTML(C);
   else if(S&&S.err)html+=stmErreurHTML(I);
   else html+=stmAttenteHTML(I);
@@ -135420,7 +135507,7 @@ function stmAncreRendre(a){
 }
 function stmSectionMaj(id){
   var C=stmCalc(STM.k,STM.per);if(!C)return;
-  var f={heures:stmHeuresHTML,comparer:stmComparerHTML,bilan:stmSalleHTML}[id];if(!f)return;
+  var f={heures:stmHeuresHTML,comparer:stmComparerHTML,bilan:stmSalleHTML,strat:typeof stsHTML==='function'?stsHTML:null}[id];if(!f)return;
   var el=document.getElementById('stm-'+id);if(!el)return;
   var t=document.createElement('div');t.innerHTML=f(C);
   var n=t.firstElementChild;if(!n)return;
@@ -135452,7 +135539,7 @@ function stmBarreHTML(C,I){
       +(ok?'':stmTip('<div class="a2-tt-h"><b>'+p[1]+'</b></div><div>L’historique '+stmE(stmDu(I))+' commence en '+(a!=null?STM_MOIS[STM.src[STM.k].D.B[0].m]+' '+STM.src[STM.k].D.B[0].y:'—')+' : « Tout » le lit en entier.</div>'))+'>'+p[1]+'</button>';
   }).join('')+'</div>';
   var nav='<nav class="stm-nav" aria-label="Sommaire du marché" data-carre><div class="stm-nav-in" data-carre data-stm-rail><i class="stm-nav-pil" aria-hidden="true"></i>'
-    +STM_SOMM.filter(function(s){return s.id!=='gaps'||!C||C.gaps}).map(function(s){var on=s.id===STM.cour;
+    +STM_SOMM.filter(function(s){return (s.id!=='gaps'||!C||C.gaps)&&(s.id!=='strat'||typeof stsHTML==='function')}).map(function(s){var on=s.id===STM.cour;
       return '<button type="button" data-stm-nav="'+s.id+'"'+(on?' class="on" aria-current="true"':'')+' aria-label="'+stmE(s.lib)+'">'+stmIco(s.ico)+'<span class="stm-nav-l">'+s.lib+'</span><span class="stm-nav-c" aria-hidden="true">'+s.court+'</span></button>';
     }).join('')+'</div></nav>';
   var droite='<div class="stm-b-r">'+mk+'<div class="stm-per-w" data-carre>'+per+'</div></div>';
@@ -135707,7 +135794,8 @@ function stmNatureHTML(C){
   var I=C.I,N=C.nature,P=C.P,perl=stmPerLib(P,I);
   if(!N.n)return stmSecHTML('nature','La nature des séances','chart_bar_alt_fill','Le marché va-t-il au bout, ou revient-il ?','La source n’a pas les vraies ouvertures '+stmE(stmDu(I))+' sur cette période.','');
   var p=N.part,deb=C.D.okODe&&C.D.okODe>P.deb?'<p class="stm-note">Lue à partir du '+stmDate(C.D.okODe,true)+' : la source n’a pas les vraies ouvertures avant.</p>':'';
-  var rep=stmCap(perl)+', <b>'+stmPart0(p.dir)+'</b> des séances sont directionnelles (le corps fait au moins 60 % du chemin de la séance) et <b>'+stmPart0(p.ret)+'</b> de retracement (au plus 30 %).';
+  var rep=stmCap(perl)+', <b>'+stmPart0(p.dir)+'</b> des séances sont directionnelles (le corps fait au moins 60 % du chemin de la séance) et <b>'+stmPart0(p.ret)+'</b> de retracement (au plus 30 %).'
+    +(typeof stsNatureMot==='function'?stsNatureMot(C):'');
   var parts=[['dirH',p.dirH],['dirB',p.dirB],['mix',p.mix],['ret',p.ret]];
   var barre='<div class="stm-nat-b" role="img" aria-label="'+stmE(parts.map(function(x){return STM_NAT[x[0]][0]+' '+stmPart0(x[1])}).join(', '))+'">'+parts.map(function(x){
     return '<i class="'+STM_NAT[x[0]][1]+'" style="--w:'+((x[1]||0)*100).toFixed(2)+'%"'+stmTip('<div class="a2-tt-h"><b>'+STM_NAT[x[0]][0]+'</b></div><div>'+stmPart0(x[1])+' des séances ('+stmFr(Math.round((x[1]||0)*N.n),0)+' sur '+stmFr(N.n,0)+').</div>')+'></i>';
@@ -135824,14 +135912,16 @@ function stmHeuresHTML(C){
   if(eu&&H.premiere!=null)rep='La première heure ('+deb+' → '+(cr[1]?cr[1].lib:'')+' à Paris) fait <b>'+stmPart0(H.premiere)+'</b> de l’amplitude de la séance ; le plus haut ou le plus bas du jour s’y forme <b>'+stmPart0(H.extreme1)+'</b> du temps.';
   else rep=H.plusAgitee?'L’heure la plus agitée : <b>'+H.plusAgitee.lib+'</b> à Paris ('+stmPc(H.plusAgitee.rgMoy,2,false)+' en moyenne) ; la plus calme : <b>'+H.plusCalme.lib+'</b>.':'Pas assez de bougies.';
   var mxR=Math.max.apply(null,cr.map(function(t){return t.rgMoy||0}))||1,mxE=Math.max.apply(null,cr.map(function(t){return Math.max(t.haut||0,t.bas||0)}))||1;
+  // Les heures de ta fenêtre (Ma stratégie), sur le marché de ta stratégie.
+  var fen=function(t){return typeof stsHeureFen==='function'&&stsHeureFen(k,t,H)},aFen=cr.some(fen);
   var col=function(t){
-    return '<div class="stm-hr-c'+(t===H.plusAgitee?' max':'')+'" tabindex="0"'+stmTip('<div class="a2-tt-h"><b>'+t.lib+(eu?' → '+(+t.lib.split(':')[0]+1)+':'+t.lib.split(':')[1]:'')+' à Paris</b></div><div>Amplitude moyenne : '+stmPc(t.rgMoy,2,false)+' (≈ '+stmMv(t.rgMoy,I,C.ampl.cours)+'). En hausse '+stmPart0(t.taux)+' du temps, '+stmB(t.mvMoy,3)+' en moyenne.</div>'
-      +'<em>Le plus haut du jour s’y forme '+stmPart0(t.haut)+' du temps, le plus bas '+stmPart0(t.bas)+'.</em>')+'>'
+    return '<div class="stm-hr-c'+(t===H.plusAgitee?' max':'')+(fen(t)?' fen':'')+'" tabindex="0"'+stmTip('<div class="a2-tt-h"><b>'+t.lib+(eu?' → '+(+t.lib.split(':')[0]+1)+':'+t.lib.split(':')[1]:'')+' à Paris</b></div><div>Amplitude moyenne : '+stmPc(t.rgMoy,2,false)+' (≈ '+stmMv(t.rgMoy,I,C.ampl.cours)+'). En hausse '+stmPart0(t.taux)+' du temps, '+stmB(t.mvMoy,3)+' en moyenne.</div>'
+      +'<em>Le plus haut du jour s’y forme '+stmPart0(t.haut)+' du temps, le plus bas '+stmPart0(t.bas)+'.'+(fen(t)?' Dans ta fenêtre (Ma stratégie).':'')+'</em>')+'>'
       +'<span class="stm-hr-v">'+stmFr(t.rgMoy*100,2)+'</span><span class="stm-hr-b"><i style="--h:'+((t.rgMoy||0)/mxR*100).toFixed(1)+'%"></i></span>'
       +'<span class="stm-hr-e"><i class="h" style="--h:'+((t.haut||0)/mxE*100).toFixed(1)+'%"></i></span><span class="stm-hr-e bas"><i class="b" style="--h:'+((t.bas||0)/mxE*100).toFixed(1)+'%"></i></span>'
       +'<span class="stm-hr-l">'+t.lib+'</span></div>';
   };
-  var g='<div class="stm-hr'+(cr.length>12?' dense':'')+'" style="--n:'+cr.length+'"><div class="stm-hr-leg" aria-hidden="true"><span>Amplitude</span><span>Plus haut du jour</span><span>Plus bas du jour</span></div>'+cr.map(col).join('')+'</div>';
+  var g='<div class="stm-hr'+(cr.length>12?' dense':'')+'" style="--n:'+cr.length+'"><div class="stm-hr-leg" aria-hidden="true"><span>Amplitude</span><span>Plus haut du jour</span><span>Plus bas du jour</span>'+(aFen?'<span class="fen">Ta fenêtre</span>':'')+'</div>'+cr.map(col).join('')+'</div>';
   var b1='<div class="stm-bl"><div class="stm-bl-h"><h3>Heure par heure</h3><p class="stm-lec">L’amplitude d’une bougie d’une heure, en %, et où se forment le plus haut et le plus bas du jour. Heure de Paris.</p></div>'+g+'</div>';
   var b2=eu&&H.premiere!=null?'<div class="stm-bl"><div class="stm-bl-h"><h3>La première heure</h3></div><div class="stm-rend"><div class="stm-rend-c"><span>Elle fait</span><b>'+stmPart0(H.premiere)+'</b><em>de l’amplitude de toute la séance, en moyenne</em>'+(typeof apProg==='function'?apProg(H.premiere,{t:'neu',cls:'stm-pg'}):'')+'</div>'
     +'<div class="stm-rend-c"><span>Le plus haut ou le plus bas du jour s’y forme</span><b>'+stmPart0(H.extreme1)+'</b><em>des séances</em>'+(typeof apProg==='function'?apProg(H.extreme1,{t:'neu',cls:'stm-pg'}):'')+'</div></div></div>':'';
@@ -135964,6 +136054,7 @@ function stmPiedHTML(C){
 function stmChoisir(k,focus){
   if(!STM_INSTR.some(function(I){return I.k===k}))return;
   stmPopFermer();
+  STM.kc=1;
   if(k===STM.k&&!STM.kAtt)return;
   var S=STM.src[k];
   if(S&&S.D){STM.kAtt=null;STM.k=k;stmSauver();stmRendre({garder:true})}
@@ -136094,6 +136185,8 @@ function stmBrancher(h){
       else if(a==='ans'){STM.ansTout=!STM.ansTout;stmRendre({garder:true});var nb2=document.querySelector('#stm [data-stm-act="ans"]');if(nb2)nb2.focus({preventScroll:true})}
       else if(a==='reessayer'){delete STM.src[STM.k];stmRendre()}
       else if(a==='hh'){delete STM.hh[STM.k];stmChargerHH(STM.k);stmSectionMaj('heures')}
+      else if(a==='strat'){if(typeof ouvrirRituel==='function')ouvrirRituel()}
+      else if(a==='strat-hh'){var sh=STM.hh[STM.k];if(sh&&sh.err)delete STM.hh[STM.k];Object.keys(STM.hf).forEach(function(q){if(STM.hf[q]&&STM.hf[q].err)delete STM.hf[q]});if(typeof stsCharger==='function')stsCharger();stmSectionMaj('strat')}
       else if(a==='comparer'){STM.comp=0;STM_INSTR.forEach(function(x){var s=STM.src[x.k];if(s&&s.err)delete STM.src[x.k]});stmComparerCharger()}
       return}
   });
@@ -136123,9 +136216,10 @@ function stmApres(h,partiel){
   var io2=STM.io2;if(io2)io2.disconnect();
   io2=STM.io2=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;
     if(e.target.id==='stm-heures')stmChargerHH(STM.k);
+    if(e.target.id==='stm-strat'&&typeof stsCharger==='function')stsCharger();
     if(e.target.id==='stm-comparer')stmComparerCharger();
   })},{rootMargin:'900px 0px 900px 0px'});
-  ['stm-heures','stm-comparer'].forEach(function(id){var s=document.getElementById(id);if(s)io2.observe(s)});
+  ['stm-heures','stm-comparer','stm-strat'].forEach(function(id){var s=document.getElementById(id);if(s)io2.observe(s)});
   // Les chiffres du pupitre comptent à l'arrivée.
   if(h.classList.contains('stm-entree'))h.querySelectorAll('.stm-big[data-stm-n]').forEach(function(el){
     var fin=el.textContent,v=+el.getAttribute('data-stm-n'),t0=0;if(!isFinite(v))return;
@@ -136147,6 +136241,580 @@ function stmApres(h,partiel){
   };
   if(typeof switchView==='function'){var sv=switchView;switchView=function(v){if(v!=='stats'){stmPopFermer();stmTipCache()}return sv.apply(this,arguments)}}
 })();
+/* ═══ MINOTOR — LE MARCHÉ, LU POUR TA STRATÉGIE (outils/stats/marche-strategie.js) ═══
+   Demande de l'utilisateur (25 octobre 2026) : « adapter selon la stratégie qu'utilise l'user, qu'il aura au préalable rentrée
+   dans l'équation du risque qu'on va renommer en « Ma stratégie » : adapter les statistiques de marché — même si on doit garder
+   des statistiques généralistes bien sûr —, personnalisées selon la stratégie utilisée par l'user ».
+   Dans Statistiques → Le marché, juste après le bilan, la partie « Pour ta stratégie » (#stm-strat) lit le marché avec ce que
+   le trader a dit dans Ma stratégie (data.eqProfil : sa stratégie, son marché, son amplitude de base, ses heures, ses
+   annonces ; la stratégie elle-même : EQ_STRATS ou les siennes, data.eqStrategies) :
+   - ce que sa stratégie demande au marché (ses lectures notées et leur meilleure lecture) et combien de séances l'ont offert ;
+   - sa fenêtre (ses heures, à Paris, jour par jour, les changements d'heure suivis) : l'amplitude qu'elle offre, sa base
+     atteinte, la part de la journée qui s'y fait, le plus haut ou le plus bas du jour qui s'y forme, heure par heure, jour
+     par jour ;
+   - ce qui compte pour sa famille de stratégie : les retours d'un mouvement (contrarien, VWAP, range), la cassure d'un range
+     (ORB, range asiatique), la tendance et ses replis (pullback), le balayage d'un plus haut ou d'un plus bas (Silver Bullet),
+     le gap et son comblement heure par heure, le prix moyen de la séance, le range de la veille, la bougie de 8 h 30 (annonces) ;
+     une stratégie à soi prend les familles que disent ses lectures (un retracement net pour elle : les retours ; aucun : la
+     cassure ; une tendance : la tendance ; une news majeure : les annonces).
+   Les stats générales du marché restent toutes. Les heures : les bougies d'une heure des deux dernières années, celles de
+   l'indice (sa séance de Wall Street) quand ta fenêtre y tombe juste, sinon celles du future (NQ=F…, presque 24 h sur 24) ;
+   les séances quotidiennes suivent la période choisie. Une lecture du passé, jamais une prévision ni un conseil d'achat ou de
+   vente. Le marché de ta stratégie est celui que la page ouvre tant que le trader n'en a pas choisi un autre (STM.kc). */
+
+// Les marchés de Ma stratégie dans « Le marché » : l'indice (ou le future lui-même) et son future, pour les heures de la nuit.
+var STS_MK={NQ:{k:'nq',f:'NQ=F'},ES:{k:'es',f:'ES=F'},YM:{k:'ym',f:'YM=F'},RTY:{k:'rty',f:'RTY=F'},CL:{k:'cl',f:'CL=F'},GC:{k:'gc',f:'GC=F'}};
+// Les familles de chaque stratégie de la bibliothèque (une stratégie à toi : d'après ses lectures, stsFamilles).
+var STS_FAM={minotor:['retour'],orb:['cassure'],vwap:['moyenne','retour'],pullback:['tendance'],silver:['balayage'],asie:['nuit'],
+  gap:['gap'],scalp:['heures'],range:['veille','retour'],annonces:['annonce']};
+var STS_MIN=12; // le moins de jours lus pour dire un chiffre
+// Le symbole de chaque famille de stratégie (EQ_ST_STYLES : un symbole, jamais une couleur).
+var STS_STYLE_SF={contrarien:'arrow_2_circlepath',cassure:'arrow_up_right',tendance:'chart_bar',moyenne:'waveform',range:'arrow_up_arrow_down',liquidite:'scope',scalping:'bolt',annonces:'bell',perso:'square_pencil'};
+
+/* ══════════ 1. Le moteur (rien de la page) ══════════ */
+function stsMed(l){return typeof stmMed==='function'?stmMed(l):null}
+// Les bougies d'une heure en objets : l'instant, la minute de Paris et de New York (absolues), le jour de Paris et de New York.
+function stsBougies(HH){
+  if(!HH||!HH.b||!HH.b.length)return null;
+  var L=[];
+  HH.b.forEach(function(x){
+    var ms=x[0]*1000,o=x[1],h=x[2],l=x[3],c=x[4];
+    if(!(o>0&&h>0&&l>0&&c>0)||h<l)return;
+    var m=Math.floor(ms/60000),A=m+stmDec(ms,'Europe/Paris'),N=m+stmDec(ms,'America/New_York');
+    L.push({ms:ms,o:o,h:h,l:l,c:c,A:A,pj:Math.floor(A/1440),pm:((A%1440)+1440)%1440,nj:Math.floor(N/1440),nm:((N%1440)+1440)%1440});
+  });
+  L.sort(function(a,b){return a.ms-b.ms});
+  return L.length?L:null;
+}
+// Les bougies de chaque jour de Paris.
+function stsParJour(B){var J={};B.forEach(function(x){(J[x.pj]||(J[x.pj]=[])).push(x)});return J}
+/* Les fenêtres du trader, jour par jour : fen(pj) rend ses tranches en minutes de Paris ({de, a}, a au-delà de 1440 pour une
+   tranche qui passe minuit). Une bougie compte quand au moins la moitié de son heure tombe dans la tranche ; un jour de semaine
+   sans les trois quarts de ses bougies (un jour férié, une demi-séance) n'est pas lu. */
+function stsFenetres(B,fen){
+  var out=[];if(!B||!B.length)return out;
+  var J0=B[0].pj,J1=B[B.length-1].pj,i0=0;
+  for(var j=J0;j<=J1;j++){
+    var w=((j+4)%7+7)%7;if(w===0||w===6)continue;
+    var S=fen(j)||[];
+    for(var si=0;si<S.length;si++){
+      var s=S[si],A0=j*1440+s.de,A1=j*1440+s.a,b=[];
+      while(i0<B.length&&B[i0].A+60<=A0-1440)i0++;
+      for(var i=i0;i<B.length&&B[i].A<A1;i++){var x=B[i],ov=Math.min(A1,x.A+60)-Math.max(A0,x.A);if(ov>=30)b.push(x)}
+      var att=Math.max(1,Math.round((A1-A0)/60));
+      if(b.length>=Math.max(1,Math.ceil(att*.75)))out.push({j:j,w:w,si:si,A0:A0,A1:A1,b:b});
+    }
+  }
+  return out;
+}
+// Le chemin d'une suite de bougies : ouverture, puis le plus bas et le plus haut dans l'ordre le plus probable, puis la clôture.
+function stsChemin(b){var p=[];b.forEach(function(x){p.push(x.o);if(x.c>=x.o)p.push(x.l,x.h);else p.push(x.h,x.l);p.push(x.c)});return p}
+function stsHL(b){var h=-Infinity,l=Infinity;b.forEach(function(x){if(x.h>h)h=x.h;if(x.l<l)l=x.l});return {h:h,l:l}}
+
+/* Ta fenêtre : par jour, l'amplitude de ta fenêtre (la plus grande de ses tranches), ta base atteinte ou non, la part de
+   l'amplitude du jour (toutes les bougies du jour de Paris : la séance de l'indice, ou la journée du future) qui s'y fait, le
+   plus haut ou le plus bas du jour qui s'y forme ; heure par heure (l'amplitude d'une bougie) ; jour par jour de la semaine. */
+function stsFenetre(F,J,amp){
+  var parJ={};F.forEach(function(f){(parJ[f.j]||(parJ[f.j]=[])).push(f)});
+  var jours=[],parW={},parH={};
+  Object.keys(parJ).forEach(function(k){
+    var L=parJ[k],j=+k,D=J[j];if(!D)return;
+    var rg=0,pc=null,bars=[];L.forEach(function(f){var x=stsHL(f.b);if(x.h-x.l>rg){rg=x.h-x.l;pc=(x.h-x.l)/f.b[0].o}f.b.forEach(function(b){bars.push(b)})});
+    var d=stsHL(D),dr=d.h-d.l,ext=bars.some(function(b){return b.h>=d.h})||bars.some(function(b){return b.l<=d.l});
+    var o={j:j,w:L[0].w,rg:rg,pc:pc,base:rg>=amp,part:dr>0?Math.min(1,rg/dr):null,ext:ext};
+    jours.push(o);
+    var W=parW[o.w]||(parW[o.w]={w:o.w,rg:[],base:0,n:0});W.rg.push(rg);W.n++;if(o.base)W.base++;
+    // Heure par heure : la place de la bougie dans sa tranche (les jours d'un autre écart d'heure entre Paris et New York
+    // tombent avec les autres) ; l'heure de Paris d'aujourd'hui la nomme (stsHeureLib).
+    L.forEach(function(f){f.b.forEach(function(b){var k=f.si+'|'+(b.A-f.A0),H=parH[k]||(parH[k]={si:f.si,off:b.A-f.A0,rg:[],up:0,n:0});H.rg.push(b.h-b.l);H.n++;if(b.c>b.o)H.up++})});
+  });
+  jours.sort(function(a,b){return a.j-b.j});
+  var R=jours.map(function(o){return o.rg}),P=jours.map(function(o){return o.part}).filter(function(v){return v!=null});
+  var n=jours.length;
+  return {n:n,rgMoy:stmMoy(R),rgMed:stsMed(R),pcMoy:stmMoy(jours.map(function(o){return o.pc}).filter(function(v){return v!=null})),
+    base:stmPart(jours.filter(function(o){return o.base}).length,n),part:stmMoy(P),ext:stmPart(jours.filter(function(o){return o.ext}).length,n),
+    der20:n>=40?stmPart(jours.slice(-20).filter(function(o){return o.base}).length,20):null,
+    parW:[1,2,3,4,5].filter(function(w){return parW[w]}).map(function(w){var x=parW[w];return {w:w,n:x.n,rg:stmMoy(x.rg),base:stmPart(x.base,x.n)}}),
+    parH:Object.keys(parH).map(function(k){var x=parH[k];return {si:x.si,off:x.off,n:x.n,rg:stmMoy(x.rg),up:stmPart(x.up,x.n)}}).filter(function(x){return x.n>=STS_MIN}).sort(function(a,b){return a.si-b.si||a.off-b.off}),
+    deb:jours.length?jours[0].j:null,fin:jours.length?jours[n-1].j:null};
+}
+/* Les retours (contrarien, VWAP, range) : dans chaque fenêtre qui fait au moins ta base, le mouvement va de son premier extrême
+   au second ; ce que le prix en reprend ensuite, avant la fin de ta fenêtre et avant la fin de la journée, en part du
+   mouvement. */
+function stsRetour(F,J,amp){
+  var n=0,nm=0,R=[],RF=[],bins=[0,0,0,0];
+  F.forEach(function(f){
+    n++;var p=stsChemin(f.b),iH=0,iL=0;
+    for(var i=1;i<p.length;i++){if(p[i]>p[iH])iH=i;if(p[i]<p[iL])iL=i}
+    var rg=p[iH]-p[iL];if(!(rg>=amp)||rg<=0)return;nm++;
+    var up=iL<iH,k=Math.max(iH,iL),ext=p[k];
+    var apres=p.slice(k+1),r=0;apres.forEach(function(v){var d=up?ext-v:v-ext;if(d>r)r=d});
+    var ret=Math.min(1,r/rg);R.push(ret);bins[Math.min(3,Math.floor(ret*4))]++;
+    // Jusqu'à la fin de la journée : les bougies du jour d'après ta fenêtre.
+    var suite=(J[f.j]||[]).filter(function(b){return b.A>=f.A1}),rf=r;
+    stsChemin(suite).forEach(function(v){var d=up?ext-v:v-ext;if(d>rf)rf=d});
+    RF.push(Math.min(1,rf/rg));
+  });
+  return {n:n,nm:nm,part:stmPart(nm,n),med:stsMed(R),ret50:stmPart(R.filter(function(v){return v>=.5}).length,R.length),
+    ret50Fin:stmPart(RF.filter(function(v){return v>=.5}).length,RF.length),bins:bins.map(function(v){return stmPart(v,R.length)})};
+}
+/* La cassure d'un range (ORB, range asiatique) : paires {R (les bougies du range), A (celles d'après)}. La première sortie du
+   range, son sens ; ce que fait la fin de la séance : la sortie tient (clôture du côté de la cassure), le prix revient dans le
+   range, ou il sort de l'autre côté ; l'extension au-delà, en tailles du range ; les ranges étroits face aux larges. */
+function stsCassure(paires){
+  var L=[];
+  paires.forEach(function(q){
+    if(!q.R.length||!q.A.length)return;
+    var r=stsHL(q.R),sz=r.h-r.l;if(!(sz>0))return;
+    var dir=0,ext=0,autre=false,dbl=false;
+    for(var i=0;i<q.A.length;i++){var x=q.A[i];
+      if(!dir){if(x.h>r.h&&x.l<r.l){dbl=true;dir=x.c>=x.o?1:-1}else if(x.h>r.h)dir=1;else if(x.l<r.l)dir=-1}
+      if(dir){var e=dir>0?x.h-r.h:r.l-x.l;if(e>ext)ext=e;if(dir>0&&x.l<r.l)autre=true;if(dir<0&&x.h>r.h)autre=true}
+    }
+    var c=q.A[q.A.length-1].c,fin=!dir?'aucune':(dir>0?(c>r.h?'suite':c<r.l?'inverse':'retour'):(c<r.l?'suite':c>r.h?'inverse':'retour'));
+    L.push({sz:sz,pc:sz/q.R[0].o,dir:dir,fin:fin,ext:dir?ext/sz:null,autre:autre,dbl:dbl});
+  });
+  var C=L.filter(function(x){return x.dir}),n=L.length,medSz=stsMed(L.map(function(x){return x.pc}));
+  var taux=function(l,k){var c=l.filter(function(x){return x.dir});return stmPart(c.filter(function(x){return x.fin===k}).length,c.length)};
+  var et=L.filter(function(x){return x.pc<=medSz}),la=L.filter(function(x){return x.pc>medSz});
+  return {n:n,casse:stmPart(C.length,n),haut:stmPart(C.filter(function(x){return x.dir>0}).length,C.length),
+    suite:taux(L,'suite'),retour:taux(L,'retour'),inverse:taux(L,'inverse'),deux:stmPart(C.filter(function(x){return x.autre}).length,C.length),
+    ext:stsMed(C.map(function(x){return x.ext})),szMed:stsMed(L.map(function(x){return x.sz})),
+    etroit:{n:et.length,suite:taux(et,'suite'),casse:stmPart(et.filter(function(x){return x.dir}).length,et.length)},
+    large:{n:la.length,suite:taux(la,'suite'),casse:stmPart(la.filter(function(x){return x.dir}).length,la.length)}};
+}
+/* La tendance et ses replis (pullback) : une fenêtre en tendance (de son ouverture à sa clôture, au moins 60 % de son
+   amplitude, comme une séance directionnelle) ; le plus profond repli pendant qu'elle avance, en part de son amplitude. */
+function stsTendance(F){
+  var n=0,T=[],rep=[];
+  F.forEach(function(f){
+    var p=stsChemin(f.b),h=Math.max.apply(null,p),l=Math.min.apply(null,p),rg=h-l;if(!(rg>0))return;n++;
+    var mv=p[p.length-1]-p[0];if(Math.abs(mv)<.6*rg)return;
+    T.push(f);var up=mv>0,ex=p[0],r=0;
+    p.forEach(function(v){if(up){if(v>ex)ex=v;else if(ex-v>r)r=ex-v}else{if(v<ex)ex=v;else if(v-ex>r)r=v-ex}});
+    rep.push(r/rg);
+  });
+  return {n:n,nT:T.length,part:stmPart(T.length,n),rep:stsMed(rep),rep33:stmPart(rep.filter(function(v){return v<=1/3}).length,rep.length)};
+}
+/* Le balayage (Silver Bullet) : avant ta fenêtre, le plus haut et le plus bas de la journée (depuis minuit à Paris, l'ouverture
+   de la journée du future) ; ta fenêtre les dépasse-t-elle, et le prix y revient-il à la clôture de ta fenêtre (le balayage
+   est rejeté), puis à la fin de la séance ? */
+function stsBalayage(F,J,cloNy){
+  var n=0,bal=0,bH=0,bL=0,rej=0,rejFin=0,nb=0;
+  F.forEach(function(f){
+    var av=(J[f.j]||[]).filter(function(b){return b.A<f.A0});if(av.length<4)return;n++;
+    var p=stsHL(av),w=stsHL(f.b),wc=f.b[f.b.length-1].c,sH=w.h>p.h,sL=w.l<p.l;
+    if(!sH&&!sL)return;bal++;if(sH)bH++;if(sL)bL++;
+    if(sH&&sL)return;nb++;
+    var dedans=sH?wc<p.h:wc>p.l;if(dedans)rej++;
+    var ap=(J[f.j]||[]).filter(function(b){return b.A>=f.A1&&b.nm<cloNy}),cf=ap.length?ap[ap.length-1].c:wc;
+    if(sH?cf<p.h:cf>p.l)rejFin++;
+  });
+  return {n:n,bal:stmPart(bal,n),bH:stmPart(bH,n),bL:stmPart(bL,n),rej:stmPart(rej,nb),rejFin:stmPart(rejFin,nb),nb:nb};
+}
+/* Le gap d'ouverture de l'indice (comblement du gap), sur les bougies de la séance : l'ouverture face à la clôture de la
+   séance d'avant ; la bougie où le prix y revient (la première heure, la deuxième, avant la clôture), par taille. */
+var STS_GAPS=[[.001,.003,'0,1 à 0,3 %'],[.003,.006,'0,3 à 0,6 %'],[.006,Infinity,'Plus de 0,6 %']];
+function stsGap(B){
+  var J=stsParJour(B),ks=Object.keys(J).map(Number).sort(function(a,b){return a-b}),L=[];
+  for(var i=1;i<ks.length;i++){
+    var av=J[ks[i-1]],d=J[ks[i]];if(av.length<5||d.length<5)continue;
+    var pc=av[av.length-1].c,o=d[0].o,g=o/pc-1;if(Math.abs(g)<.001)continue;
+    var k=-1;for(var t=0;t<d.length;t++){if(g>0?d[t].l<=pc:d[t].h>=pc){k=t;break}}
+    L.push({g:g,k:k,pts:Math.abs(o-pc)});
+  }
+  var f=function(l){return {n:l.length,h1:stmPart(l.filter(function(x){return x.k===0}).length,l.length),h2:stmPart(l.filter(function(x){return x.k>=0&&x.k<=1}).length,l.length),
+    jour:stmPart(l.filter(function(x){return x.k>=0}).length,l.length)}};
+  var o=f(L);o.pts=stsMed(L.map(function(x){return x.pts}));o.par=STS_GAPS.map(function(t){var l=L.filter(function(x){var a=Math.abs(x.g);return a>=t[0]&&a<t[1]});var r=f(l);r.lib=t[2];return r});
+  return o;
+}
+/* Le prix moyen de la séance (retour à la VWAP) : faute de volumes, la moyenne des prix typiques des bougies depuis
+   l'ouverture ; les séances où le prix y revient au moins une fois après la première heure (des séances qui tournent),
+   et celles qui finissent près de lui. */
+function stsMoyenne(B){
+  var J=stsParJour(B),n=0,rot=0,pres=0,nX=[];
+  Object.keys(J).forEach(function(k){
+    var d=J[k];if(d.length<5)return;n++;
+    var s=0,cnt=0,m=null,x=0,hl=stsHL(d);
+    d.forEach(function(b,i){if(i>=1&&m!=null&&b.l<=m&&b.h>=m)x++;s+=(b.h+b.l+b.c)/3;cnt++;m=s/cnt});
+    if(x)rot++;nX.push(x);
+    if(hl.h>hl.l&&Math.abs(d[d.length-1].c-m)<=.25*(hl.h-hl.l))pres++;
+  });
+  return {n:n,rot:stmPart(rot,n),pres:stmPart(pres,n),x:stmMoy(nX)};
+}
+/* Le range de la veille (range) : les séances qui restent dans l'amplitude de la veille ; celles qui en dépassent le plus haut
+   (ou le plus bas) puis y reviennent à la clôture — un faux départ — face à celles qui tiennent dehors. */
+function stsVeille(D,P){
+  var B=D.B,n=0,inc=0,bH=0,fH=0,bL=0,fL=0;
+  for(var i=Math.max(1,P.i0);i<=P.i1;i++){
+    var b=B[i],v=B[i-1];if(!b.ok||!v.ok)continue;n++;
+    if(b.h<=v.h&&b.l>=v.l){inc++;continue}
+    if(b.h>v.h){bH++;if(b.c<=v.h)fH++}
+    if(b.l<v.l){bL++;if(b.c>=v.l)fL++}
+  }
+  return {n:n,inc:stmPart(inc,n),faux:stmPart(fH+fL,bH+bL),fauxH:stmPart(fH,bH),fauxL:stmPart(fL,bL),nB:bH+bL};
+}
+/* La bougie des chiffres (trading des annonces) : sur le future, la bougie de 8 h à New York (le chiffre de 8 h 30 tombe
+   dedans) face aux autres heures de la matinée (7 h → 12 h) ; les matins où elle bouge au moins deux fois plus que d'habitude
+   (les jours de gros chiffre), et ce que fait ensuite la séance : elle continue dans son sens jusqu'à la clôture, ou repasse
+   de l'autre côté de son ouverture. */
+function stsAnnonce(B,cloNy){
+  var N={};B.forEach(function(b){(N[b.nj]||(N[b.nj]=[])).push(b)});
+  var L=[];
+  Object.keys(N).forEach(function(k){
+    var d=N[k],w=((+k+4)%7+7)%7;if(w===0||w===6)return;
+    var b8=d.filter(function(b){return b.nm>=480&&b.nm<540})[0];if(!b8)return;
+    var au=d.filter(function(b){return b!==b8&&b.nm>=420&&b.nm<720}).map(function(b){return b.h-b.l});if(au.length<3)return;
+    var fin=d.filter(function(b){return b.nm<cloNy&&b.nm>=540});if(!fin.length)return;
+    L.push({rg:b8.h-b8.l,ref:stsMed(au),dir:b8.c>b8.o?1:b8.c<b8.o?-1:0,o:b8.o,c:b8.c,cf:fin[fin.length-1].c});
+  });
+  var med=stsMed(L.map(function(x){return x.rg})),G=L.filter(function(x){return med&&x.rg>=2*med&&x.dir});
+  var suit=function(x){return x.dir>0?x.cf>x.c:x.cf<x.c},inv=function(x){return x.dir>0?x.cf<x.o:x.cf>x.o};
+  return {n:L.length,ratio:stsMed(L.filter(function(x){return x.ref>0}).map(function(x){return x.rg/x.ref})),rgMed:med,
+    gros:stmPart(G.length,L.length),nG:G.length,suite:stmPart(G.filter(suit).length,G.length),inverse:stmPart(G.filter(inv).length,G.length)};
+}
+
+/* ══════════ 2. Ta stratégie, vue de la page ══════════ */
+// Ce que le trader a dit dans Ma stratégie (sa stratégie conseillée tant qu'il n'a rien réglé).
+function stsCtx(){
+  if(typeof eqProfilEff!=='function'||typeof eqStActive!=='function'||typeof eqMarche!=='function')return null;
+  var d=(typeof getUserData==='function'&&getUserData())||{},P=eqProfilEff(d),st=eqStActive(d),M=eqMarche(P.marche),mk=STS_MK[M.id]||STS_MK.NQ;
+  var h=typeof eqHeuresNet==='function'?eqHeuresNet(P.heures):{sessions:['ouverture'],perso:[]};
+  var amp=+P.ampMin>0?+P.ampMin:M.amp;
+  return {d:d,P:P,st:st,M:M,mk:mk,I:stmInstr(mk.k),defaut:typeof eqProfil==='function'?!eqProfil(d):true,h:h,amp:amp,ann:P.annonces||'reduis',
+    sig:[st.id,M.id,amp,JSON.stringify(h),P.annonces||''].join('|')};
+}
+// Les familles : celles de la bibliothèque, sinon ce que disent les lectures d'une stratégie à toi (leur meilleure lecture).
+function stsMeilleure(st,id){
+  if(typeof eqStRole!=='function'||eqStRole(st,id)!=='note')return null;
+  var o=typeof eqStOrd==='function'?eqStOrd(st,id):[0,1,2];return o[2];
+}
+function stsFamilles(st){
+  if(STS_FAM[st.id])return STS_FAM[st.id].slice();
+  var L=[],r=stsMeilleure(st,'retracement'),c=stsMeilleure(st,'carnet'),m=stsMeilleure(st,'macro');
+  if(r===2)L.push('retour');else if(r===0)L.push('cassure');
+  if(c===0||c===1)L.push('tendance');
+  if(m===0)L.push('annonce');
+  return L;
+}
+// Tes tranches de Paris un jour de Paris (pj) : celles de Ma stratégie (eqHeuresFen), les changements d'heure suivis.
+function stsFen(cx){
+  var memo={};
+  return function(pj){
+    var t=pj*864e5+432e5,k=stmDec(t,'America/New_York')-stmDec(t,'Europe/Paris');
+    if(memo[k])return memo[k];
+    var C=stmCivil(pj),iso=C.y+'-'+stmPad(C.m+1)+'-'+stmPad(C.d);
+    var L=typeof eqHeuresFen==='function'?eqHeuresFen(cx.h,cx.M,iso).L:[{de:930,a:1050}];
+    return memo[k]=L.map(function(w){return {de:w.de,a:w.a}});
+  };
+}
+/* Les bougies qui lisent ta fenêtre : celles de l'indice (sa séance de Wall Street, une bougie toutes les heures depuis 9 h 30)
+   quand ta fenêtre tombe dans sa séance et s'y cale au moins aussi bien ; sinon celles du future (sur l'heure, presque 24 h
+   sur 24). L'écart : la distance des bords de tes tranches aux bords des bougies. */
+function stsSourceFen(cx){
+  var I=cx.I;if(I.sess!=='us')return 'idx';
+  var L=stsFen(cx)(Math.floor(Date.now()/864e5));
+  var o=typeof eqNyVersParis==='function'&&typeof eqAuj==='function'?eqNyVersParis(eqAuj(),570):930,c=o+390;
+  var dans=L.every(function(w){return w.de>=o&&w.a<=c});if(!dans)return 'fut';
+  var e=function(m,ph){var x=((m-ph)%60+60)%60;return Math.min(x,60-x)};
+  var eI=0,eF=0;L.forEach(function(w){eI+=e(w.de,o%60)+e(w.a,o%60);eF+=e(w.de,0)+e(w.a,0)});
+  return eI<=eF?'idx':'fut';
+}
+// Les séries d'heures dont ta stratégie a besoin : 'idx' (l'indice, STM.hh) et 'fut' (le future, STM.hf).
+function stsBesoins(cx,fam){
+  var b={};b[stsSourceFen(cx)]=1;
+  fam.forEach(function(f){if(f==='balayage'||f==='annonce'||f==='nuit')b.fut=1;if(f==='gap'||f==='moyenne')b.idx=1});
+  if(cx.I.sess!=='us'){if(b.fut){delete b.fut;b.idx=1}}
+  return b;
+}
+function stsSym(cx,src){return src==='fut'&&cx.I.sess==='us'?cx.mk.f:cx.I.s}
+function stsSrc(cx,src){
+  if(src==='fut'&&cx.I.sess==='us'){var S=STM.hf&&STM.hf[cx.mk.f];return S}
+  return STM.hh[cx.mk.k];
+}
+// Lire les heures qui manquent (le future d'un indice : /api/serie?s=NQ=F&hh=1).
+function stsCharger(){
+  var cx=stsCtx();if(!cx||cx.mk.k!==STM.k)return;
+  var b=stsBesoins(cx,stsFamilles(cx.st));
+  if(b.idx&&typeof stmChargerHH==='function')stmChargerHH(cx.mk.k);
+  if(b.fut&&cx.I.sess==='us'){
+    STM.hf=STM.hf||{};var sym=cx.mk.f,S=STM.hf[sym];
+    if(S&&(S.HH||S.att||S.err))return;
+    STM.hf[sym]={att:1};
+    fetch('/api/serie?s='+encodeURIComponent(sym)+'&hh=1').then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(HH){STM.hf[sym]={HH:HH}})
+      .catch(function(e){STM.hf[sym]={err:String(e&&e.message||e)}}).then(function(){stsArrive()});
+  }
+}
+function stsArrive(){
+  if(STM.vue!=='marche')return;
+  var el=document.getElementById('stm-strat');if(el&&typeof stmSectionMaj==='function')stmSectionMaj('strat');
+}
+// Les calculs des heures, gardés tant que ta stratégie et les séries ne changent pas.
+function stsCalcHeures(cx,fam){
+  STM.stc=STM.stc||{};
+  var bes=stsBesoins(cx,fam),srcF=stsSourceFen(cx),S={idx:bes.idx?stsSrc(cx,'idx'):null,fut:bes.fut?stsSrc(cx,'fut'):null};
+  var att=Object.keys(bes).some(function(k){var s=S[k];return !s||s.att||(!s.HH&&!s.err)});
+  var err=Object.keys(bes).filter(function(k){var s=S[k];return s&&s.err});
+  var cle=cx.sig+'|'+fam.join(',')+'|'+Object.keys(bes).map(function(k){var s=S[k];return k+(s&&s.HH?':ok':s&&s.err?':err':':att')}).join(',');
+  if(STM.stc[cle])return STM.stc[cle];
+  if(att&&!err.length)return {att:true};
+  var Bi=S.idx&&S.idx.HH?stsBougies(S.idx.HH):null,Bf=S.fut&&S.fut.HH?stsBougies(S.fut.HH):null;
+  var BF=srcF==='fut'?(Bf||Bi):(Bi||Bf),srcLu=BF===Bf&&Bf?'fut':'idx';
+  var r={src:srcLu,err:err,fen:null};
+  if(BF){
+    var J=stsParJour(BF),F=stsFenetres(BF,stsFen(cx)),M=cx.M,clo=M.clo||960;
+    r.F=F;r.fen=stsFenetre(F,J,cx.amp);
+    r.lue=stsLue(F);
+    if(fam.indexOf('retour')>=0)r.retour=stsRetour(F,J,cx.amp);
+    if(fam.indexOf('tendance')>=0)r.tendance=stsTendance(F);
+    if(fam.indexOf('cassure')>=0){
+      var pq=[],vu={};
+      F.forEach(function(f){if(vu[f.j])return;vu[f.j]=1;var R=[f.b[0]],A=(J[f.j]||[]).filter(function(b){return b.A>f.b[0].A&&b.nm<clo&&b.nj===f.b[0].nj});pq.push({R:R,A:A})});
+      r.cassure=stsCassure(pq);r.orLib=srcLu==='idx'?'la première heure de ta fenêtre':'la première bougie d’une heure de ta fenêtre';
+    }
+  }
+  if(fam.indexOf('nuit')>=0){
+    var BN=Bf||Bi;
+    if(BN){
+      var JN=stsParJour(BN),pqN=[],F2=r.F||[];
+      Object.keys(JN).forEach(function(k){
+        var d=JN[k],j=+k,w=((j+4)%7+7)%7;if(w===0||w===6)return;
+        var R=d.filter(function(b){return b.pm<540});if(R.length<6)return;
+        var fs=F2.filter(function(f){return f.j===j&&f.b[0].pm>=540}),A=fs.length?fs[0].b:d.filter(function(b){return b.pm>=540&&b.pm<930});
+        pqN.push({R:R,A:A});
+      });
+      r.nuit=stsCassure(pqN);
+    }
+  }
+  if(fam.indexOf('balayage')>=0&&(Bf||BF)){var BB=Bf||BF,JB=stsParJour(BB),FB=BB===BF?r.F:stsFenetres(BB,stsFen(cx));r.balayage=stsBalayage(FB,JB,cx.M.clo||960)}
+  if(fam.indexOf('annonce')>=0&&(Bf||Bi)){r.annonce=stsAnnonce(Bf||Bi,cx.M.clo||960)}
+  if(fam.indexOf('gap')>=0&&Bi&&cx.I.sess==='us')r.gap=stsGap(Bi);
+  if(fam.indexOf('moyenne')>=0&&Bi&&cx.I.sess==='us')r.moyenne=stsMoyenne(Bi);
+  return STM.stc[cle]=r;
+}
+// La fenêtre telle qu'elle a été lue : de la première à la dernière bougie de la dernière fenêtre lue.
+function stsLue(F){
+  if(!F||!F.length)return null;
+  var z=F[F.length-1],j=z.j,L=F.filter(function(f){return f.j===j});
+  return L.map(function(f){var a=f.b[0].pm,b=(f.b[f.b.length-1].pm+60)%1440;return stsHm(a)+' → '+stsHm(b)}).join(' · ');
+}
+// L'heure de Paris d'une bougie de ta fenêtre, aujourd'hui : le début de sa tranche aujourd'hui, plus sa place dans la tranche.
+function stsHeureLib(cx,x){var L=stsFen(cx)(Math.floor(Date.now()/864e5)),w=L[x.si]||L[0]||{de:0};return w.de+x.off}
+function stsHm(m){m=((m%1440)+1440)%1440;return stmPad(Math.floor(m/60))+':'+stmPad(m%60)}
+function stsPts(v,cx){if(v==null||!isFinite(v))return '—';return typeof eqPts==='function'?eqPts(v,cx.M):stmFr(v,1)+' pts'}
+function stsJour(j){return STM_JOURS[((j+4)%7+7)%7]}
+
+/* ══════════ 3. La partie « Pour ta stratégie » ══════════ */
+function stsHTML(C){
+  var cx=stsCtx();if(!cx)return '';
+  STM.stSig=cx.sig;
+  var st=cx.st,M=cx.M,I=C.I,mkI=cx.I;
+  var nomH=typeof eqHeuresNom==='function'?eqHeuresNom(cx.h,M,typeof eqAuj==='function'?eqAuj():undefined):'Ouverture US';
+  var fenT=typeof eqHeuresFen==='function'?eqHeuresFen(cx.h,M,typeof eqAuj==='function'?eqAuj():undefined).t:'';
+  var ann=typeof EQ_ANN!=='undefined'&&EQ_ANN[cx.ann]?EQ_ANN[cx.ann].court:'';
+  var ico='<span class="sts-ic" aria-hidden="true">'+stmIco(STS_STYLE_SF[st.style]||'square_pencil')+'</span>';
+  var tete='<div class="sts-tete">'+ico+'<div class="sts-tete-t"><p class="sts-k">'+(cx.defaut?'Stratégie conseillée':'Ta stratégie')+(typeof eqStStyleNom==='function'?' · '+stmE(eqStStyleNom(st)):'')+'</p>'
+    +'<h3 class="sts-n">'+stmE(st.nom)+'</h3>'
+    +'<p class="sts-puces"><span class="sts-pu">'+stmIco('globe')+stmE(M.nom)+'</span><span class="sts-pu"'+stmTip('<div class="a2-tt-h"><b>Tes heures</b></div><div>'+stmE(nomH)+'</div><em>À Paris aujourd’hui : '+stmE(fenT)+'</em>')+' tabindex="0">'+stmIco('clock')+stmE(fenT||nomH)+'</span>'
+    +'<span class="sts-pu"'+stmTip('<div class="a2-tt-h"><b>Ton amplitude de base</b></div><div>Le mouvement que tu attends, réglé dans Ma stratégie.</div>')+' tabindex="0">'+stmIco('arrow_up_arrow_down')+'Base '+stmE(stsPts(cx.amp,cx))+'</span>'
+    +(ann?'<span class="sts-pu">'+stmIco('bell')+'Annonces : '+stmE(ann)+'</span>':'')+'</p></div>'
+    +'<button type="button" class="stm-btn sts-ouv" data-stm-act="strat">'+stmIco(cx.defaut?'slider_horizontal_3':'scope')+'<span>'+(cx.defaut?'Régler Ma stratégie':'Ouvrir Ma stratégie')+'</span></button></div>';
+  // Un autre marché que celui de ta stratégie : la partie le dit et y mène.
+  if(I.k!==mkI.k){
+    return stmSecHTML('strat','Pour ta stratégie','scope','Le marché, lu pour ta stratégie',
+      'Ta stratégie se trade sur <b>'+stmE(mkI.nom)+'</b> : ses chiffres se lisent sur lui.',
+      '<div class="stm-bl">'+tete+'<div class="sts-autre"><p>Tu regardes '+stmE(stmLe(I))+'. '+stmE(st.court||st.nom)+' se trade sur '+stmE(stmLe(mkI))+' : sa fenêtre, '
+      +'ce qu’elle demande au marché et ce que le marché lui a offert se lisent sur lui.</p><button type="button" class="stm-btn" data-stm-k="'+mkI.k+'">'+stmIco('arrow_right')+'<span>Voir '+stmE(stmLe(mkI))+'</span></button></div></div>');
+  }
+  var fam=stsFamilles(st),H=stsCalcHeures(cx,fam),perl=stmPerLib(C.P,I);
+  var dem=stsDemandeHTML(C,cx,H);
+  var corps='<div class="stm-bl">'+tete+dem+'</div>';
+  var rep;
+  if(H.att){
+    setTimeout(stsCharger,0);
+    corps+='<div class="stm-bl stm-hh-att" aria-busy="true"><div class="stm-sq stm-sq-h"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><p class="stm-vide-t">Lecture des heures de ta fenêtre sur les deux dernières années…</p></div>';
+    rep='Ta fenêtre se lit sur les bougies d’une heure des deux dernières années : un instant.';
+  }else if(!H.fen||H.fen.n<STS_MIN){
+    corps+='<div class="stm-bl"><p class="stm-vide-t">'+(H.err&&H.err.length?'Les heures '+stmE(stmDu(mkI))+' n’arrivent pas pour l’instant. <button type="button" class="stm-btn" data-stm-act="strat-hh">Réessayer</button>'
+      :'Pas assez de séances dans ta fenêtre ('+stmE(fenT)+') sur les deux dernières années pour en dire quelque chose.')+'</p></div>';
+    rep='Ta fenêtre ne se lit pas pour l’instant ; les chiffres du marché, eux, sont tous là.';
+  }else{
+    var Fe=H.fen;
+    rep='Dans ta fenêtre ('+stmE(fenT)+'), '+stmE(stmLe(mkI))+' a fait au moins ta base de '+stmE(stsPts(cx.amp,cx))+' <b>'+stmPart0(Fe.base)+'</b> des jours'
+      +stsRepFam(fam,H,cx)+'.';
+    corps+=stsFenHTML(Fe,H,cx,fenT);
+    fam.forEach(function(f){corps+=stsFamHTML(f,H,C,cx)});
+    corps+='<p class="stm-note">'+stmE('Les heures : les bougies d’une heure '+(H.src==='fut'?'du future '+cx.mk.f.replace('=F',''):'de l’indice')+' des deux dernières années ('+stmPlur(Fe.n,'jour')+' lus, ta fenêtre lue '+(H.lue||fenT)+' à Paris). Les séances : '+perl+'.')+'</p>';
+  }
+  return stmSecHTML('strat','Pour ta stratégie','scope','Le marché, lu pour ta stratégie',rep,corps);
+}
+// La réponse, complétée de ce qui compte le plus pour la famille de ta stratégie.
+function stsRepFam(fam,H,cx){
+  var f=fam[0];
+  if(f==='retour'&&H.retour&&H.retour.nm>=STS_MIN)return ' ; après un tel mouvement, le prix en a repris au moins la moitié avant la fin de ta fenêtre <b>'+stmPart0(H.retour.ret50)+'</b> du temps';
+  if(f==='cassure'&&H.cassure&&H.cassure.n>=STS_MIN)return ' ; quand '+H.orLib+' est cassée, la sortie a tenu jusqu’à la clôture <b>'+stmPart0(H.cassure.suite)+'</b> du temps';
+  if(f==='nuit'&&H.nuit&&H.nuit.n>=STS_MIN)return ' ; le range de la nuit a été cassé <b>'+stmPart0(H.nuit.casse)+'</b> des jours, la sortie a tenu <b>'+stmPart0(H.nuit.suite)+'</b> du temps';
+  if(f==='tendance'&&H.tendance&&H.tendance.n>=STS_MIN)return ' ; ta fenêtre a été en tendance <b>'+stmPart0(H.tendance.part)+'</b> des jours';
+  if(f==='balayage'&&H.balayage&&H.balayage.n>=STS_MIN)return ' ; elle a balayé le plus haut ou le plus bas de la journée <b>'+stmPart0(H.balayage.bal)+'</b> des jours';
+  if(f==='gap'&&H.gap&&H.gap.n>=STS_MIN)return ' ; un gap s’est comblé dans la première heure <b>'+stmPart0(H.gap.h1)+'</b> du temps';
+  if(f==='moyenne'&&H.moyenne&&H.moyenne.n>=STS_MIN)return ' ; le prix est revenu à son prix moyen après la première heure <b>'+stmPart0(H.moyenne.rot)+'</b> des séances';
+  if(f==='annonce'&&H.annonce&&H.annonce.n>=STS_MIN)return ' ; la bougie de 8 h (New York) bouge <b>'+stmFr(H.annonce.ratio,1)+' fois</b> plus que les autres heures du matin';
+  return '';
+}
+/* Ce que ta stratégie demande au marché : ses lectures notées, leur meilleure lecture, et combien de séances (sur la période)
+   ou de fenêtres (sur deux ans) l'ont offerte. */
+function stsDemandeHTML(C,cx,H){
+  var st=cx.st,L=[],N=C.nature,dirC=N.trans&&N.trans.dir&&N.trans.dir.n?N.trans.dir.dir/N.trans.dir.n:null;
+  var nom=function(id,i){return typeof EQ_ST_LECT!=='undefined'&&EQ_ST_LECT[id]?EQ_ST_LECT[id][i]:''};
+  if(H&&H.fen&&H.fen.n>=STS_MIN)L.push({t:'Des mouvements d’au moins ta base dans ta fenêtre',v:H.fen.base,s:'sur '+stmPlur(H.fen.n,'jour')+', deux ans',tip:'Ta base de '+stsPts(cx.amp,cx)+' (Ma stratégie) face à l’amplitude de ta fenêtre, jour par jour.'});
+  var r=stsMeilleure(st,'retracement');
+  if(r===2)L.push({t:'Des retours nets ('+nom('retracement',2)+')',v:H&&H.retour&&H.retour.nm>=STS_MIN?H.retour.ret50:N.part.ret,s:H&&H.retour&&H.retour.nm>=STS_MIN?'mouvements repris d’au moins la moitié':'séances de retracement · '+stmPerLib(C.P,C.I),tip:'Ta stratégie note le retracement : « Net » est pour elle.'});
+  else if(r===0)L.push({t:'Des mouvements qui ne reviennent pas ('+nom('retracement',0)+')',v:N.part.dir,s:'séances directionnelles · '+stmPerLib(C.P,C.I),tip:'Ta stratégie note le retracement : « Aucun » est pour elle (un mouvement qui part et ne revient pas).'});
+  else if(r===1)L.push({t:'Des retours partiels ('+nom('retracement',1)+')',v:N.part.mix,s:'séances mixtes · '+stmPerLib(C.P,C.I),tip:'Ta stratégie note le retracement : « Partiel » est pour elle.'});
+  var c=stsMeilleure(st,'carnet');
+  if(c===2)L.push({t:'Un marché équilibré',v:N.part.mix!=null&&N.part.ret!=null?N.part.mix+N.part.ret:null,s:'séances sans direction franche · '+stmPerLib(C.P,C.I),tip:'Ta stratégie note la tendance au carnet : « Équilibré » est pour elle.'});
+  else if(c===0||c===1)L.push({t:'Une tendance qui dure',v:dirC,s:'séances directionnelles suivies d’une autre · '+stmPerLib(C.P,C.I),tip:'Ta stratégie note la tendance au carnet : « '+nom('carnet',c)+' » est pour elle.'});
+  var m=stsMeilleure(st,'macro');
+  if(m===0&&H&&H.annonce&&H.annonce.n>=STS_MIN)L.push({t:'Des matins de gros chiffre',v:H.annonce.gros,s:'bougie de 8 h au moins deux fois plus agitée · deux ans',tip:'Ta stratégie note le contexte macro : « News majeure » est pour elle.'});
+  if(!L.length)return '';
+  return '<div class="sts-dem"><h4 class="sts-dem-t">Ce que ta stratégie demande au marché</h4><ul>'+L.map(function(x){
+    return '<li class="sts-dem-l" tabindex="0"'+stmTip('<div class="a2-tt-h"><b>'+stmE(x.t)+'</b></div><div>'+stmE(x.tip)+'</div>')+'><span class="sts-dem-n">'+stmE(x.t)+'<em>'+stmE(x.s)+'</em></span>'
+      +(typeof apProg==='function'?apProg(x.v||0,{t:'neu',cls:'stm-pg'}):'')+'<b>'+stmPart0(x.v)+'</b></li>';
+  }).join('')+'</ul></div>';
+}
+// Ta fenêtre : quatre chiffres, heure par heure, jour par jour.
+function stsFenHTML(Fe,H,cx,fenT){
+  var k='<div class="stm-ks4">'
+    +'<div class="stm-kc"><span class="stm-kc-t">Amplitude de ta fenêtre</span><span class="stm-kc-v"><b>'+stmE(stsPts(Fe.rgMoy,cx))+'</b></span><span class="stm-kc-s">en moyenne · médiane '+stmE(stsPts(Fe.rgMed,cx))+' · '+stmPc(Fe.pcMoy,2,false)+'</span></div>'
+    +'<div class="stm-kc"><span class="stm-kc-t">Ta base atteinte</span><span class="stm-kc-v"><b>'+stmPart0(Fe.base)+'</b></span><span class="stm-kc-s">des jours, '+stmE(stsPts(cx.amp,cx))+' ou plus'+(Fe.der20!=null?' · 20 derniers : '+stmPart0(Fe.der20):'')+'</span></div>'
+    +'<div class="stm-kc"><span class="stm-kc-t">Part de la journée</span><span class="stm-kc-v"><b>'+stmPart0(Fe.part)+'</b></span><span class="stm-kc-s">de l’amplitude du jour se fait dans ta fenêtre</span></div>'
+    +'<div class="stm-kc"><span class="stm-kc-t">Plus haut ou plus bas du jour</span><span class="stm-kc-v"><b>'+stmPart0(Fe.ext)+'</b></span><span class="stm-kc-s">des jours, il se forme dans ta fenêtre</span></div></div>';
+  // Heure par heure : l'amplitude d'une bougie d'une heure de ta fenêtre.
+  var mxH=Math.max.apply(null,Fe.parH.map(function(x){return x.rg||0}))||1,best=null;Fe.parH.forEach(function(x){if(!best||x.rg>best.rg)best=x});
+  var hh=Fe.parH.length?'<div class="sts-hr" style="--n:'+Fe.parH.length+'">'+Fe.parH.map(function(x){
+    return '<div class="sts-hc'+(x===best?' max':'')+'" tabindex="0"'+stmTip('<div class="a2-tt-h"><b>'+stsHm(stsHeureLib(cx,x))+' → '+stsHm(stsHeureLib(cx,x)+60)+' à Paris</b></div><div>Amplitude moyenne : '+stmE(stsPts(x.rg,cx))+'. En hausse '+stmPart0(x.up)+' du temps.</div><em>'+stmPlur(x.n,'bougie')+'</em>')+'>'
+      +'<span class="sts-hc-v">'+stmE(stsPts(x.rg,cx).replace(/\s?(pts?|ticks?)$/,''))+'</span><span class="sts-hc-b"><i style="--h:'+((x.rg||0)/mxH*100).toFixed(1)+'%"></i></span><span class="sts-hc-l">'+stsHm(stsHeureLib(cx,x))+'</span></div>';
+  }).join('')+'</div>':'';
+  // Jour par jour : ta base atteinte.
+  var jj=Fe.parW.length?'<div class="sts-jr" style="--n:'+Fe.parW.length+'">'+Fe.parW.map(function(x){
+    return '<div class="sts-jc" tabindex="0"'+stmTip('<div class="a2-tt-h"><b>Le '+STM_JOURS[x.w]+'</b></div><div>Ta base atteinte '+stmPart0(x.base)+' du temps ; amplitude de ta fenêtre : '+stmE(stsPts(x.rg,cx))+' en moyenne.</div><em>'+stmPlur(x.n,'jour')+'</em>')+'>'
+      +'<span class="sts-jc-n">'+stmCap(STM_JOURS_C[x.w])+'</span>'+(typeof apProg==='function'?apProg(x.base||0,{t:'neu',cls:'stm-pg'}):'')+'<b>'+stmPart0(x.base)+'</b><span class="sts-jc-s">'+stmE(stsPts(x.rg,cx))+'</span></div>';
+  }).join('')+'</div>':'';
+  var bestJ=null,pireJ=null;Fe.parW.forEach(function(x){if(!bestJ||x.base>bestJ.base)bestJ=x;if(!pireJ||x.base<pireJ.base)pireJ=x});
+  return '<div class="stm-bl" id="stm-b-fen"><div class="stm-bl-h"><h3>Ta fenêtre · '+stmE(fenT)+'</h3><p class="stm-lec">'
+    +(best?'Ton heure la plus vive : <b>'+stsHm(stsHeureLib(cx,best))+'</b> ('+stmE(stsPts(best.rg,cx))+' par bougie)':'')+(bestJ&&pireJ&&bestJ!==pireJ?' ; ta base tombe le plus souvent le <b>'+STM_JOURS[bestJ.w]+'</b> ('+stmPart0(bestJ.base)+'), le moins le <b>'+STM_JOURS[pireJ.w]+'</b> ('+stmPart0(pireJ.base)+')':'')+'.</p></div>'
+    +k+(hh?'<h4 class="sts-st">Heure par heure</h4>'+hh:'')+(jj?'<h4 class="sts-st">Ta base, jour par jour</h4>'+jj:'')+'</div>';
+}
+// Un bloc par famille.
+function stsBloc(id,titre,lec,ks,suite){
+  return '<div class="stm-bl sts-fam" id="stm-b-'+id+'"><div class="stm-bl-h"><h3>'+titre+'</h3><p class="stm-lec">'+lec+'</p></div><div class="stm-ks'+(ks.length===4?'4':'3')+'">'
+    +ks.map(function(x){return '<div class="stm-kc"'+(x.tip?stmTip('<div class="a2-tt-h"><b>'+stmE(x.t)+'</b></div><div>'+stmE(x.tip)+'</div>')+' tabindex="0"':'')+'><span class="stm-kc-t">'+stmE(x.t)+'</span><span class="stm-kc-v"><b>'+x.v+'</b></span><span class="stm-kc-s">'+stmE(x.s)+'</span></div>'}).join('')
+    +'</div>'+(suite||'')+'</div>';
+}
+// Une barre de parts : des segments pleins (vert, gris, orange, rouge) et leur légende.
+function stsParts(L){
+  var tot=L.reduce(function(a,x){return a+(x.v||0)},0)||1;
+  return '<div class="sts-pa" role="img" aria-label="'+stmE(L.map(function(x){return x.l+' '+stmPart0(x.v)}).join(', '))+'"><div class="sts-pa-b">'+L.map(function(x){return '<i class="'+x.c+'" style="flex-grow:'+((x.v||0)/tot*1000).toFixed(0)+'"></i>'}).join('')+'</div>'
+    +'<div class="sts-pa-l">'+L.map(function(x){return '<span><i class="'+x.c+'" aria-hidden="true"></i>'+stmE(x.l)+' <b>'+stmPart0(x.v)+'</b></span>'}).join('')+'</div></div>';
+}
+function stsFamHTML(f,H,C,cx){
+  var mkI=cx.I,N=C.nature,perl=stmPerLib(C.P,C.I);
+  if(f==='retour'){var R=H.retour;if(!R||R.nm<STS_MIN)return '';
+    return stsBloc('retour','Après un mouvement, le retour','Quand ta fenêtre fait au moins ta base, le prix en reprend au moins la moitié avant sa fin <b>'+stmPart0(R.ret50)+'</b> du temps, <b>'+stmPart0(R.ret50Fin)+'</b> avant la fin de la journée.',
+      [{t:'Fenêtres d’au moins ta base',v:stmPart0(R.part),s:stmFr(R.nm,0)+' sur '+stmFr(R.n,0),tip:'Les fenêtres dont l’amplitude atteint ta base : le mouvement va de son premier extrême au second.'},
+       {t:'Repris de moitié, dans ta fenêtre',v:stmPart0(R.ret50),s:'au moins 50 % du mouvement',tip:'Ce que le prix reprend du mouvement après son second extrême, avant la fin de ta fenêtre.'},
+       {t:'Repris de moitié, dans la journée',v:stmPart0(R.ret50Fin),s:'avant la fin de la journée'},
+       {t:'Retour médian',v:stmPart0(R.med),s:'du mouvement, dans ta fenêtre'}],
+      stsParts([{l:'Moins d’un quart',v:R.bins[0],c:'g1'},{l:'Un quart à la moitié',v:R.bins[1],c:'g2'},{l:'La moitié aux trois quarts',v:R.bins[2],c:'g3'},{l:'Plus des trois quarts',v:R.bins[3],c:'g4'}]));
+  }
+  if(f==='cassure'||f==='nuit'){var K=f==='nuit'?H.nuit:H.cassure;if(!K||K.n<STS_MIN)return '';
+    var quoi=f==='nuit'?'le range de la nuit (00:00 → 09:00 à Paris)':H.orLib;
+    return stsBloc(f,f==='nuit'?'La cassure du range de la nuit':'La cassure du range d’ouverture','Quand '+quoi+' est cassé'+(f==='nuit'?'':'e')+', la sortie tient jusqu’à la clôture <b>'+stmPart0(K.suite)+'</b> du temps, le prix revient dans le range <b>'+stmPart0(K.retour)+'</b>, sort de l’autre côté <b>'+stmPart0(K.inverse)+'</b>.',
+      [{t:'Range cassé',v:stmPart0(K.casse),s:'des jours · par le haut '+stmPart0(K.haut),tip:'La première sortie du range, avant la clôture de la séance.'},
+       {t:'La sortie tient',v:stmPart0(K.suite),s:'clôture du côté de la cassure'},
+       {t:'Extension',v:'×'+stmFr(K.ext,1),s:'la taille du range, au-delà de la sortie (médiane)',tip:'Jusqu’où le prix va au-delà du range après sa sortie, en tailles du range.'},
+       {t:'Taille du range',v:stmE(stsPts(K.szMed,cx)),s:'médiane',tip:'Du plus haut au plus bas du range.'}],
+      stsParts([{l:'La sortie tient',v:K.suite,c:'g4'},{l:'Retour dans le range',v:K.retour,c:'ret'},{l:'L’autre côté',v:K.inverse,c:'g2'}])
+      +(K.etroit.n>=STS_MIN&&K.large.n>=STS_MIN?'<p class="stm-note">Un range étroit (sous la médiane) : la sortie tient '+stmPart0(K.etroit.suite)+' du temps ; un range large : '+stmPart0(K.large.suite)+'.</p>':''));
+  }
+  if(f==='tendance'){var T=H.tendance,dirC=N.trans&&N.trans.dir&&N.trans.dir.n?N.trans.dir.dir/N.trans.dir.n:null;if(!T||T.n<STS_MIN)return '';
+    return stsBloc('tendance','La tendance et ses replis','Ta fenêtre avance dans un sens (au moins 60 % de son amplitude de son ouverture à sa clôture) <b>'+stmPart0(T.part)+'</b> des jours ; son plus profond repli y fait <b>'+stmPart0(T.rep)+'</b> de l’amplitude, en médiane.',
+      [{t:'Fenêtres en tendance',v:stmPart0(T.part),s:stmFr(T.nT,0)+' sur '+stmFr(T.n,0)},
+       {t:'Repli médian',v:stmPart0(T.rep),s:'de l’amplitude de la fenêtre',tip:'Pendant qu’elle avance, le plus grand recul depuis son dernier extrême.'},
+       {t:'Replis d’un tiers au plus',v:stmPart0(T.rep33),s:'des fenêtres en tendance'},
+       {t:'Séances directionnelles',v:stmPart0(N.part.dir),s:perl+(dirC!=null?' · suivies d’une autre '+stmPart0(dirC):'')}]);
+  }
+  if(f==='balayage'){var Bz=H.balayage;if(!Bz||Bz.n<STS_MIN)return '';
+    return stsBloc('balayage','Le balayage dans ta fenêtre','Ta fenêtre dépasse le plus haut ou le plus bas de la journée <b>'+stmPart0(Bz.bal)+'</b> des jours ; le balayage est rejeté à la fin de ta fenêtre <b>'+stmPart0(Bz.rej)+'</b> du temps, à la fin de la séance <b>'+stmPart0(Bz.rejFin)+'</b>.',
+      [{t:'Un extrême balayé',v:stmPart0(Bz.bal),s:'plus haut '+stmPart0(Bz.bH)+' · plus bas '+stmPart0(Bz.bL),tip:'Le plus haut ou le plus bas de la journée avant ta fenêtre (depuis minuit à Paris), dépassé dans ta fenêtre.'},
+       {t:'Rejeté dans ta fenêtre',v:stmPart0(Bz.rej),s:'clôture revenue de l’autre côté',tip:'Ta fenêtre clôture de nouveau sous le plus haut balayé (au-dessus du plus bas balayé).'},
+       {t:'Rejeté à la clôture',v:stmPart0(Bz.rejFin),s:'à la fin de la séance'}]);
+  }
+  if(f==='gap'){var G=H.gap,Gd=C.gaps;if(!G||G.n<STS_MIN)return '';
+    var lignes=G.par.filter(function(x){return x.n}).map(function(x){return '<li class="stm-gp-l"><span class="stm-gp-t">'+x.lib+'</span><span class="stm-gp-c"><span class="stm-gp-n">'+stmFr(x.n,0)+' gaps</span>'+(typeof apProg==='function'?apProg(x.h1||0,{t:'neu',cls:'stm-pg'}):'')+'<b>'+stmPart0(x.h1)+'</b></span><span class="stm-gp-c">'+(typeof apProg==='function'?apProg(x.jour||0,{t:'neu',cls:'stm-pg'}):'')+'<b>'+stmPart0(x.jour)+'</b></span></li>'}).join('');
+    return stsBloc('gap','Le gap et son comblement','Un gap d’au moins 0,1 % se comble dans la première heure <b>'+stmPart0(G.h1)+'</b> du temps, avant la clôture <b>'+stmPart0(G.jour)+'</b>'+(Gd&&Gd.comble!=null?' (sur '+perl+' : '+stmPart0(Gd.comble)+')':'')+'.',
+      [{t:'Comblé, première heure',v:stmPart0(G.h1),s:stmPlur(G.n,'gap')+' · deux ans'},{t:'Comblé, deux heures',v:stmPart0(G.h2),s:'avant la fin de la deuxième heure'},{t:'Comblé, dans la séance',v:stmPart0(G.jour),s:'avant la clôture'},{t:'Taille médiane',v:stmE(stsPts(G.pts,cx)),s:'du gap'}],
+      '<ul class="stm-gp"><li class="stm-gp-l stm-gp-h" aria-hidden="true"><span class="stm-gp-t">Taille du gap</span><span class="stm-gp-c">Comblé, première heure</span><span class="stm-gp-c">Comblé, dans la séance</span></li>'+lignes+'</ul>');
+  }
+  if(f==='moyenne'){var Mo=H.moyenne;if(!Mo||Mo.n<STS_MIN)return '';
+    return stsBloc('moyenne','Le retour au prix moyen','Après la première heure, le prix est revenu au moins une fois à son prix moyen de la séance <b>'+stmPart0(Mo.rot)+'</b> des séances ; la séance a fini près de lui <b>'+stmPart0(Mo.pres)+'</b> du temps.',
+      [{t:'Retour au prix moyen',v:stmPart0(Mo.rot),s:'des séances, après la première heure',tip:'Faute de volumes, le prix moyen est la moyenne des prix typiques des bougies depuis l’ouverture (proche de la VWAP).'},
+       {t:'Passages par séance',v:stmFr(Mo.x,1),s:'en moyenne'},
+       {t:'Clôture près de lui',v:stmPart0(Mo.pres),s:'à moins d’un quart de l’amplitude'}]);
+  }
+  if(f==='veille'){var V=stsVeille(C.D,C.P);if(V.n<STS_MIN)return '';
+    return stsBloc('veille','Le range de la veille','<b>'+stmPart0(V.inc)+'</b> des séances restent dans l’amplitude de la veille ; quand une séance en sort, elle y revient à la clôture <b>'+stmPart0(V.faux)+'</b> du temps (un faux départ).',
+      [{t:'Dans le range de la veille',v:stmPart0(V.inc),s:perl},
+       {t:'Faux départs',v:stmPart0(V.faux),s:'sur '+stmPlur(V.nB,'sortie'),tip:'La séance dépasse le plus haut (ou le plus bas) de la veille, puis clôture de nouveau dans son amplitude.'},
+       {t:'Par le haut · par le bas',v:stmPart0(V.fauxH)+' · '+stmPart0(V.fauxL),s:'faux départs'}]);
+  }
+  if(f==='annonce'){var A=H.annonce;if(!A||A.n<STS_MIN)return '';
+    return stsBloc('annonce','La bougie des chiffres','La bougie de 8 h à New York (le chiffre de 8 h 30 tombe dedans) bouge <b>'+stmFr(A.ratio,1)+' fois</b> plus que les autres heures du matin ; les matins de gros chiffre, la séance continue dans son sens <b>'+stmPart0(A.suite)+'</b> du temps.',
+      [{t:'Face aux autres heures',v:'×'+stmFr(A.ratio,1),s:'médiane · '+stmE(stsPts(A.rgMed,cx))+' par bougie',tip:'L’amplitude de la bougie de 8 h (New York) face à celle des autres heures de 7 h à 12 h, le même jour.'},
+       {t:'Matins de gros chiffre',v:stmPart0(A.gros),s:stmPlur(A.nG,'matin')+' · deux ans',tip:'La bougie de 8 h bouge au moins deux fois plus que d’habitude.'},
+       {t:'La séance continue',v:stmPart0(A.suite),s:'dans le sens de la bougie, à la clôture'},
+       {t:'Elle se retourne',v:stmPart0(A.inverse),s:'sous (ou au-dessus de) son ouverture'}]);
+  }
+  if(f==='heures'){var Fe=H.fen;if(!Fe||!Fe.parH.length)return '';
+    var tri=Fe.parH.slice().sort(function(a,b){return b.rg-a.rg}),vives=tri.slice(0,Math.min(2,tri.length));
+    return stsBloc('heures','Les heures les plus vives','Pour un scalping au carnet, l’activité compte : tes heures les plus vives sont <b>'+vives.map(function(x){return stsHm(stsHeureLib(cx,x))}).join('</b> et <b>')+'</b>.',
+      [{t:'Heure la plus vive',v:stsHm(stsHeureLib(cx,tri[0])),s:stsPts(tri[0].rg,cx)+' par bougie'},
+       {t:'Heure la plus calme',v:stsHm(stsHeureLib(cx,tri[tri.length-1])),s:stsPts(tri[tri.length-1].rg,cx)+' par bougie'},
+       {t:'Écart',v:'×'+stmFr(tri[tri.length-1].rg?tri[0].rg/tri[tri.length-1].rg:null,1),s:'entre la plus vive et la plus calme'}]);
+  }
+  return '';
+}
+// Une phrase pour la nature des séances : ce que ta stratégie y cherche.
+function stsNatureMot(C){
+  var cx=stsCtx();if(!cx||cx.I.k!==C.I.k)return '';
+  var r=stsMeilleure(cx.st,'retracement'),N=C.nature,nom=stmE(cx.st.court||cx.st.nom);
+  if(r===2)return ' Pour ta stratégie ('+nom+'), les séances de retracement : <b>'+stmPart0(N.part.ret)+'</b>.';
+  if(r===0)return ' Pour ta stratégie ('+nom+'), les séances directionnelles : <b>'+stmPart0(N.part.dir)+'</b>.';
+  if(r===1)return ' Pour ta stratégie ('+nom+'), les séances mixtes : <b>'+stmPart0(N.part.mix)+'</b>.';
+  return '';
+}
+// Une colonne des heures (marche-page.js) dans ta fenêtre ? (le marché de ta stratégie, aujourd'hui à Paris)
+function stsHeureFen(k,t,Hc){
+  var cx=stsCtx();if(!cx||cx.I.k!==k||!Hc)return false;
+  var L=stsFen(cx)(Math.floor(Date.now()/864e5)),C=Hc.C,de;
+  if(C.n===24)de=t.k*60;
+  else if(C.tz==='America/New_York')de=typeof eqNyVersParis==='function'&&typeof eqAuj==='function'?eqNyVersParis(eqAuj(),C.de+t.k*C.pas):C.de+360+t.k*C.pas;
+  else de=C.de+t.k*C.pas;
+  return L.some(function(w){var ov=Math.min(w.a,de+60)-Math.max(w.de,de),ov2=Math.min(w.a,de+60+1440)-Math.max(w.de,de+1440);return ov>=30||ov2>=30});
+}
+// Le marché ouvert par défaut : celui de ta stratégie, tant que le trader n'en a pas choisi un autre.
+function stsMarcheDefaut(){
+  if(STM.kc||STM.kAuto)return;STM.kAuto=1;
+  var cx=stsCtx();if(!cx)return;
+  if(cx.mk.k!==STM.k&&STM_INSTR.some(function(I){return I.k===cx.mk.k}))STM.k=cx.mk.k;
+}
+// Ma stratégie vient de se fermer (equation.js, eqFermer) : la partie suit la stratégie, son marché si le trader n'en a pas choisi.
+function stsApresStrategie(){
+  if(typeof STM==='undefined'||STM.vue!=='marche')return;
+  var h=document.getElementById('stm');if(!h||h.hidden)return;
+  var cx=stsCtx();if(!cx||cx.sig===STM.stSig)return;
+  STM.kAuto=0;if(typeof stmRendre==='function')stmRendre({garder:true});
+}
 </script>
 <!--/CPF-JS-->
 <!--JD-V2-JS-->

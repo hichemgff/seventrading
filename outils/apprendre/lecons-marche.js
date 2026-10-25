@@ -112,7 +112,7 @@
     ['p','L’[[atr|ATR]] mesure l’amplitude réelle des dernières périodes (souvent 14) : la moyenne de leurs ranges, écarts d’une séance à l’autre compris. Le VXN regarde devant, l’ATR derrière ; les deux ensemble disent si la journée est calme ou agitée.'],
     ['h','Ce que ça change pour toi'],
     ['p','À risque égal en dollars, un marché deux fois plus volatil demande un stop deux fois plus large, donc deux fois moins de contrats (voir {{rq-taille}}). Garder la même taille quand la volatilité double, c’est doubler son risque sans le décider.'],
-    ['i','minotor','L’équation du risque lit la volatilité sur le VXN et l’ATR, et le Mode Trading montre le mouvement attendu de la journée et la part déjà faite.']
+    ['i','minotor','Ma stratégie lit la volatilité sur le VXN et l’ATR, et le Mode Trading montre le mouvement attendu de la journée et la part déjà faite.']
   ],
   a:['Le VXN (ou le VIX) ÷ 16 donne le mouvement attendu sur la journée.','L’ATR mesure l’amplitude réelle des dernières périodes.','Quand la volatilité monte, ta taille descend, à risque égal.'],
   q:[['VXN à 32 : quel mouvement attendu sur une journée, environ ?',['0,5 %','2 %','32 %'],1,'32 ÷ 16 = 2 % sur la journée.'],

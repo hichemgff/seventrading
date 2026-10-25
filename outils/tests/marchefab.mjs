@@ -4,6 +4,8 @@
 // lues en production ; le moteur a été comparé à un calcul à part sur les relevés réels pendant sa mise au point.
 //   fabSerie(sym)  → la réponse de /api/serie?s=sym&h=1
 //   fabHeures(sym) → la réponse de /api/serie?s=sym&hh=1 (le Nasdaq 100 seulement)
+//   fabFutur(sym)  → la réponse de /api/serie?s=sym&hh=1 pour un future (NQ=F, ES=F… : 23 bougies par jour, de 18:00 la veille
+//                    à 17:00 à New York, sur l'heure ; la nuit calme, Londres, le chiffre de 8 h 30 et l'ouverture plus vifs)
 export const MARCHE_FIN='2026-10-23';      // la dernière séance (un vendredi)
 const DEF={
   '^NDX':{d0:'1999-01-04',p0:1800,mu:.00045,sig:.016,jours:'ouvres',nom:'NASDAQ-100',type:'INDEX',tz:'America/New_York'},
@@ -48,6 +50,8 @@ export function fabHeures(sym){
     const d=new Date(t),w=d.getUTCDay();if(w===0||w===6)continue;
     const iso=d.toISOString().slice(0,10),h13=Date.parse(iso+'T13:30:00Z'),ete=+ny.format(new Date(h13))===9;
     const t0=ete?h13:h13+3600e3;
+    // La nuit fait un écart d'ouverture (un gap) : l'ouverture de la séance n'est pas la clôture de la veille.
+    px=px*(1+.004*H.n());
     for(let k=0;k<7;k++){
       const s=k===0?.006:k===6?.004:.0025,op=px,cl=px*(1+s*H.n());
       const hi=Math.max(op,cl)*(1+Math.abs(H.n())*s*.5),lo=Math.min(op,cl)*(1-Math.abs(H.n())*s*.5);
@@ -57,3 +61,25 @@ export function fabHeures(sym){
   return {t:fin,hh:1,s:sym,tz:'America/New_York',ancre:'seance',b};
 }
 export const MARCHE_SYMS=Object.keys(DEF);
+
+// Le future (NQ=F, ES=F, YM=F, RTY=F, CL=F, GC=F) : une journée de 18:00 (la veille) à 17:00 à New York, 23 bougies sur l'heure,
+// l'heure d'été de New York suivie ; plus vive à Londres (3 h), au chiffre de 8 h 30 (la bougie de 8 h), à l'ouverture.
+const VIF={18:.0010,19:.0010,20:.0010,21:.0009,22:.0009,23:.0009,0:.0010,1:.0010,2:.0012,3:.0020,4:.0018,5:.0014,6:.0012,7:.0014,
+  8:.0040,9:.0034,10:.0030,11:.0022,12:.0016,13:.0016,14:.0018,15:.0024,16:.0012};
+export function fabFutur(sym){
+  if(!/=F$/.test(sym))return null;
+  const H=hasard(graine(sym+'f')),fin=Date.parse(MARCHE_FIN+'T12:00:00Z'),deb=fin-730*864e5,b=[];let px=sym==='CL=F'?70:sym==='GC=F'?2400:20000;
+  const ny=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'2-digit',hourCycle:'h23'});
+  for(let t=deb;t<=fin;t+=864e5){
+    const d=new Date(t),w=d.getUTCDay();if(w===0||w===6)continue;
+    const iso=d.toISOString().slice(0,10),h13=Date.parse(iso+'T13:30:00Z'),ete=+ny.format(new Date(h13))===9;
+    // 18:00 à New York la veille = 22:00 UTC (été) ou 23:00 UTC (hiver).
+    const t0=Date.parse(iso+'T00:00:00Z')-(ete?2:1)*3600e3;
+    for(let k=0;k<23;k++){
+      const hNy=(18+k)%24,s=VIF[hNy],op=px,cl=px*(1+s*H.n());
+      const hi=Math.max(op,cl)*(1+Math.abs(H.n())*s*.5),lo=Math.min(op,cl)*(1-Math.abs(H.n())*s*.5);
+      b.push([(t0+k*3600e3)/1e3,rond(op,99),rond(hi,99),rond(lo,99),rond(cl,99)]);px=cl;
+    }
+  }
+  return {t:fin,hh:1,s:sym,tz:'America/New_York',ancre:'cme',b};
+}
