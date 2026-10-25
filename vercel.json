@@ -2,6 +2,9 @@
   "functions": {
     "api/explique.js": {
       "maxDuration": 30
+    },
+    "api/serie.js": {
+      "maxDuration": 30
     }
   },
   "redirects": [

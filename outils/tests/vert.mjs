@@ -14,12 +14,16 @@
 import fs from 'fs';
 import {ouvrir,empireGros,S} from './base.mjs';
 import {communaute,marcheSimule} from './sfmock.mjs';
+import {fabSerie,fabHeures} from './marchefab.mjs';
 const A=process.argv.slice(2), W=+(A.find(x=>/^\d+$/.test(x))||1440), H=+(A.filter(x=>/^\d+$/.test(x))[1]||900);
 const ROUGE=A.includes('rouge'), TRAITS=A.includes('traits'), BLANC=A.includes('blanc'), PALE=A.includes('pale'), VIF=A.includes('vif'), SURFOND=A.includes('surfond'), NOIR=A.includes('noir');
 const SEUL=(A.find(x=>x.startsWith('seul='))||'').slice(5).split(',').filter(Boolean);
 const {p,errs,fin}=await ouvrir(8650+W%37,W,H,false);
 await p.route(/flag-icons/,r=>r.continue());
-await marcheSimule(p);await empireGros(p);await communaute(p,{dm:true});
+await marcheSimule(p);await empireGros(p);
+// « Le marché » des Statistiques : les séances fabriquées de marchefab.mjs (api/serie ?h=1 et ?hh=1)
+await p.route(/\/api\/serie\?.*\bh{1,2}=1/,r=>{const u=new URL(r.request().url()),s=u.searchParams.get('s'),d=u.searchParams.get('hh')==='1'?fabHeures(s):fabSerie(s);
+  return d?r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(d)}):r.fulfill({status:404,contentType:'application/json',body:'{}'})});await communaute(p,{dm:true});
 // Le cockpit Swing (outils/swing/) : seulement avec seul=swing — ses relevés réels et son trader de démonstration (swdemo.mjs).
 const SWING=SEUL.some(s=>s.startsWith('swing'));
 if(SWING){const D=await import('./swdemo.mjs');await p.clock.setFixedTime(new Date(D.SW_HEURE));await D.swRoutes(p);await p.evaluate(D.SW_DONNEES)}
@@ -46,7 +50,7 @@ const etats=[
  ['learning parcours',"lrnParcoursOuvrir('debuter')"],
  ['compta',"switchView('compta-global')"],['compta journal',"switchView('compta-global');cpVue('j')"],['compta payouts',"switchView('compta-global');cpVue('j');cpOnglet('g','pay')"],['compta feuille',"switchView('compta-global');cpVue('j');var r=document.querySelector('#cp-j-g .cpj-r');r&&cpjOuvrir(r.dataset.t,r.dataset.id)"],['mois',"switchView('compta-mensuel')"],['ajout',"switchView('compta-global');cpaOuvrir('saisie','expense')"],
  ['ajout payout',"switchView('compta-global');cpaOuvrir('saisie','payout','payout')"],
- ['stats',"switchView('stats')"],['cycles',"switchView('sim')"],['coffre',"switchView('payout')"],
+ ['stats',"switchView('stats')"],['stats marché',"switchView('stats');stmVue('marche')"],['stats marché or',"stmChoisir('gc')"],['stats marché comparer',"stmAller('comparer');stmComparerCharger()"],['stats marché fin',"stmVue('trades')"],['cycles',"switchView('sim')"],['coffre',"switchView('payout')"],
  ['certificat',"switchView('payout');var P=(getUserData().accounting||{}).payouts||[];P.length&&vcOuvrir('pay',P[0].id)"],
  ['discipline',"switchView('risk')"],['disc cfg',"switchView('risk');dscCfgOuvrir()"],
  ['calendrier',"switchView('calendar')"],['calendrier jour',"switchView('calendar');var c=document.querySelector('#kal [data-iso].a, #kal [data-iso]');c&&kalPanneau(c.dataset.iso)"],
@@ -141,7 +145,7 @@ for(const [nom,js] of etats){
   try{await p.evaluate(js)}catch(e){console.log('!',nom,e.message.slice(0,80));continue}
   await p.waitForTimeout(1400);
   // tout faire paraître (blocs révélés au défilement) et finir les animations
-  await p.evaluate(()=>{document.querySelectorAll('.cpx-rv,.cpt-rv,.jd-rv,.cpd,.emp-pl,.dc2-c').forEach(e=>e.classList.add('vu','fini'));
+  await p.evaluate(()=>{document.querySelectorAll('.cpx-rv,.cpt-rv,.jd-rv,.cpd,.emp-pl,.dc2-c').forEach(e=>e.classList.add('vu','fini'));document.querySelectorAll('.stm-rv').forEach(e=>e.classList.add('vu','fini'));
     document.getAnimations().forEach(a=>{try{a.finish()}catch(e){}})});
   await p.waitForTimeout(250);
   const r=await p.evaluate(([ROUGE,TRAITS,BLANC,PALE,VIF,SURFOND,NOIR])=>{
@@ -150,7 +154,10 @@ for(const [nom,js] of etats){
     const ton=(r,g,b)=>{const c=hsl(r,g,b);if(c.s<.25||c.l<.12||c.l>.93)return '';if(c.h>=105&&c.h<=165)return 'v';if((c.h>=345||c.h<=12)&&c.s>.4&&c.l>.2&&c.l<.85)return 'r';return ''};
     // Les couleurs pleines des graphiques (barres, capsules, points, traits ; leurs teintes de survol) : pas un aplat délavé.
     // Le vert et le rouge d'Apple (choix de l'utilisateur) : #30D158, #FF453A, et leurs teintes pleines plus sombres.
-    const PLEINS=[[48,209,88],[24,105,44],[255,69,58],[124,34,28],[128,35,29]];
+    // Les cartes thermiques (la carte des séances, la carte des mois du marché ; choix de l'utilisateur : « la meilleure chose
+    // des statistiques ») : des crans pleins, du vert d'Apple mêlé au noir de la plaque (#224F2E, #26733A, #2A9B47) et de même
+    // le rouge (#5C2826, #89302B, #BB3932).
+    const PLEINS=[[48,209,88],[24,105,44],[255,69,58],[124,34,28],[128,35,29],[34,79,46],[38,115,58],[42,155,71],[92,40,38],[137,48,43],[187,57,50]];
     const plein=(r,g,b,a)=>a>=.9&&PLEINS.some(q=>Math.abs(q[0]-r)+Math.abs(q[1]-g)+Math.abs(q[2]-b)<=12);
     // rgb() / rgba(), et color(srgb r g b / a) — ce que rend color-mix(in srgb, …)
     const stops=t=>[...(t||'').matchAll(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)|color\(srgb\s+([-\d.e]+)\s+([-\d.e]+)\s+([-\d.e]+)(?:\s*\/\s*([\d.e-]+))?\)/g)].map(m=>{

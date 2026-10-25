@@ -20,6 +20,15 @@
    GET /api/serie?l=NQ=F,ES=F,^VIX&p=1J     (20 symboles au plus, la limite de la source ; ou &i= une unité)
      → {t, p | i, series:{"NQ=F":{p, pc, maj, nom, c:[[ms, c]…]}, …}, manque:[…]}   — les aperçus : les clôtures seules
        (en 4 h, la dernière clôture de chaque tranche ; en Jour et en Semaine, datées de leur jour de bourse).
+   GET /api/serie?s=^NDX&h=1                (les statistiques de marché, outils/stats/marche-moteur.js : tout l’historique)
+     → {t, hist:1, s, nom, devise, type, tz, ancre, p, maj, d0, j:[…], o:[…], h:[…], l:[…], c:[…]}
+       Une séance par jour de bourse depuis le début de la source (1927 pour le S&P 500, 1985 pour le Nasdaq 100, 2000 pour
+       les futures de l'or et du pétrole…), datée de son jour de bourse comme l'unité Jour : d0 = le premier jour (AAAA-MM-JJ),
+       j = le nombre de jours depuis d0 de chaque séance ; o, h, l, c = son ouverture, son plus haut, son plus bas, sa
+       clôture. La source n'a pas toujours l'ouverture ni les extrêmes des années anciennes : ils y valent alors la clôture
+       (ou celle de la veille) — c'est la page qui les écarte. Cache 6 h.
+   GET /api/serie?s=^NDX&hh=1               (les heures : les bougies d'une heure des deux dernières années)
+     → {t, hh:1, s, tz, ancre, b:[[s, o, h, l, c]…]}   (s = l'heure de la bougie en secondes UTC). Cache 1 h.
    Source : les graphiques publics de Yahoo Finance (non documentés ; ~10 min de retard sur les futures, cours
    différés des indices et des actions). Le cache du CDN suit l'unité : 1 min pour 5 min, 6 h pour la semaine.
    Un symbole se tape comme chez Yahoo (NQ=F, ^VIX, EURUSD=X, BTC-USD, NVDA) : lettres, chiffres, ^ . = - seulement. */
@@ -39,8 +48,8 @@ const SYM=/^[\^A-Za-z0-9][A-Za-z0-9.\-=^]{0,19}$/;
 function num(v){return typeof v==='number'&&isFinite(v)?v:null}
 // Six chiffres significatifs suffisent (un taux de change garde ses décimales, un indice ses unités).
 function arr(v){if(v==null)return null;const a=Math.abs(v);const d=a>=1000?2:a>=10?4:a>=1?5:6;return Math.round(v*Math.pow(10,d))/Math.pow(10,d)}
-async function lire(u){
-  const r=await fetch(u,{headers:UA,signal:AbortSignal.timeout(8000)});
+async function lire(u,ms){
+  const r=await fetch(u,{headers:UA,signal:AbortSignal.timeout(ms||8000)});
   const j=await r.json().catch(function(){return null});
   return {st:r.status,j:j};
 }
@@ -218,6 +227,31 @@ function sparkUnite(j,u,now){
   });
   return out;
 }
+/* ══════════ Tout l'historique (les statistiques de marché) ══════════
+   Les séances quotidiennes depuis le début de la source, une par jour de bourse (parJour : deux bougies du même jour — la
+   source ajoute la séance en cours à part — n'en font qu'une), en tableaux : de quoi lire quarante ans en quelques
+   centaines de kilo-octets. */
+async function historique(s){
+  const r=await lire('https://query1.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(s)+'?period1=-2208988800&period2='+(Math.floor(Date.now()/1000)+86400)+'&interval=1d',20000);
+  const res=r.j&&r.j.chart&&r.j.chart.result&&r.j.chart.result[0],G=graphe(res);
+  if(!G)return {st:r.st,j:r.j,H:null};
+  return {st:r.st,j:r.j,H:enHistorique(G,res.meta||{})};
+}
+function enHistorique(G,m){
+  const A=ancreDe(m),B=parJour(G.b,A,false);
+  if(!B.length)return null;
+  const d0=new Date(B[0][0]).toISOString().slice(0,10),t0=Date.parse(d0+'T12:00:00Z');
+  const H={hist:1,s:G.s,nom:G.nom,devise:G.devise,type:G.type,tz:G.tz,ancre:A.k,p:G.p,maj:G.maj,d0:d0,j:[],o:[],h:[],l:[],c:[]};
+  B.forEach(function(x){H.j.push(Math.round((x[0]-t0)/864e5));H.o.push(x[1]);H.h.push(x[2]);H.l.push(x[3]);H.c.push(x[4])});
+  return H;
+}
+async function heures(s){
+  const r=await lire('https://query1.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(s)+'?range=2y&interval=60m&includePrePost=false',20000);
+  const res=r.j&&r.j.chart&&r.j.chart.result&&r.j.chart.result[0],G=graphe(res);
+  if(!G)return {st:r.st,j:r.j,H:null};
+  const A=ancreDe(res.meta||{});
+  return {st:r.st,j:r.j,H:{hh:1,s:G.s,tz:G.tz,ancre:A.k,b:G.b.map(function(x){return [Math.round(x[0]/1000),x[1],x[2],x[3],x[4]]})}};
+}
 function param(req,k){
   let v=req&&req.query&&req.query[k];
   if(v==null){try{v=new URL(req.url||'/','http://local').searchParams.get(k)}catch(_){v=null}}
@@ -249,6 +283,17 @@ module.exports=async function(req,res){
       return;
     }
     if(!SYM.test(s)){res.status(400).json({erreur:'Symbole invalide'});return}
+    if(param(req,'h')==='1'||param(req,'hh')==='1'){
+      const hh=param(req,'hh')==='1', r=hh?await heures(s):await historique(s);
+      if(!r.H){
+        const introuvable=r.st===404||(r.j&&r.j.chart&&r.j.chart.error&&/not found|delisted/i.test(String(r.j.chart.error.description||'')));
+        if(introuvable){res.setHeader('Cache-Control','public, s-maxage=3600');res.status(404).json({erreur:'Symbole introuvable',s:s});return}
+        throw new Error('vide');
+      }
+      cache(hh?3600:21600);
+      res.status(200).json(Object.assign({t:Date.now()},r.H));
+      return;
+    }
     let r,G;
     if(u){r=await unite(s,u,Date.now());G=r.G}
     else{
@@ -282,3 +327,4 @@ module.exports.seanceDe=seanceDe;
 module.exports.enUnite=enUnite;
 module.exports.sparkUnite=sparkUnite;
 module.exports.unite=unite;
+module.exports.enHistorique=enHistorique;

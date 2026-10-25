@@ -172,38 +172,38 @@ ok(await p.evaluate(()=>!document.querySelector('#stats-mv,#stats-cst,#stats-mur
 ok(await p.evaluate(()=>!document.querySelector('#view-stats canvas,#view-stats textarea,#view-stats input,#view-stats select,#view-stats [title]')),'aucun canvas, champ natif, select ni title dans la vue');
 ok(await p.evaluate(()=>['mvHTML','cstHTML','murHTML','autopsieOuvrir','statsMoisSet','E2Txt'].every(f=>typeof window[f]==='undefined')),'fonctions retirées (mvHTML, cstHTML, murHTML, autopsieOuvrir, statsMoisSet)');
 
-// 2. L'organisation : la barre (période et onglets), l'essentiel, le mot du coach, une rubrique ouverte.
+// 2. L'organisation : la barre (période et sommaire), l'essentiel, le mot du coach, la carte des séances, puis les cinq
+// rubriques l'une sous l'autre (une seule page qui défile : plus d'onglets ni de flèches).
 const org=await p.evaluate(()=>{const h=document.getElementById('st2');
   return {casse:h.getAttribute('data-casse'),enf:[...h.children].map(e=>e.id||e.className.split(' ')[0]),h1:document.querySelectorAll('#view-stats h1').length,
-    rub:[...document.querySelectorAll('#st2-rub>section')].map(s=>s.id),panel:document.getElementById('st2-rub').getAttribute('role'),
-    lab:document.getElementById('st2-rub').getAttribute('aria-labelledby'),
+    rubs:[...h.querySelectorAll(':scope>section.st2-rubq')].map(s=>s.id),onglets:h.querySelectorAll('[role=tab]:not(.a2-rail [role=tab]),[role=tabpanel],#st2-rub,.st2-rub-pied').length,
     h2:[...document.querySelectorAll('#st2 section')].every(s=>{const t=document.getElementById(s.getAttribute('aria-labelledby'));return t&&t.tagName==='H2'})}});
-ok(org.casse==='non'&&['st2-dock,st2-verdict,st2-faire,st2-rub','st2-tete,st2-dock,st2-verdict,st2-faire,st2-rub'].includes(org.enf.join()),'dans l’ordre : la barre, l’essentiel, le mot du coach, la rubrique ('+org.enf.join(', ')+')');
-ok(org.rub.join()==='st2-gain'&&org.panel==='tabpanel'&&org.lab==='st2-tab-gain','une seule rubrique ouverte, « Est-ce que je gagne ? » par défaut (tabpanel)');
+const ORDRE='st2-dock,st2-verdict,st2-faire,st2-carte,'+RUBS.map(r=>'st2-'+r).join();
+ok(org.casse==='non'&&[ORDRE,'st2-tete,'+ORDRE].includes(org.enf.join()),'dans l’ordre : la barre, l’essentiel, le mot du coach, la carte des séances, les cinq rubriques ('+org.enf.join(', ')+')');
+ok(org.rubs.join()===RUBS.map(r=>'st2-'+r).join()&&org.onglets===0,'les cinq rubriques dans la page, l’une sous l’autre : ni onglet, ni panneau, ni flèche');
 ok(org.h1===1&&org.h2,'un seul h1, chaque section a son h2');
 // Les plaques au style Apple : ni liseré du haut, ni lueur, ni sol, ni mot géant (un seul mot géant : celui du pupitre).
 ok(await p.evaluate(()=>{const P=[...document.querySelectorAll('#st2 .st2-pl,#st2 .st2-bloc,#st2 .st2-ct')];
   return P.length>0&&!document.querySelector('#st2 .st2-pl-dec,#st2 .st2-pl .mot,#st2 .st2-s-fond,#st2 .st2-s-live')&&document.querySelectorAll('#st2 .st2-s-mot').length===1
     &&P.every(s=>['::before','::after'].every(ps=>{const b=getComputedStyle(s,ps);return b.content==='none'||b.display==='none'}))}),'plaques, blocs et cartes au style Apple : ni liseré, ni lueur, ni mot géant (un seul, celui du pupitre)');
 
-// 3. Les onglets des rubriques : un tablist (le sélecteur segmenté d'Apple), une question chacun, la réponse dans le
-// libellé accessible (plus de point de couleur : le vert ne dit qu'un gain).
-const tabs=await p.evaluate(()=>{const D=window._st2D, l=[...document.querySelectorAll('#st2 .st2-nav [role=tab]')];
-  return {list:document.querySelector('#st2 .st2-nav-in').getAttribute('role'),n:l.length,
-    ids:l.map(b=>b.getAttribute('data-rub')).join(),txt:l.map(b=>b.textContent.trim()).join('|'),
-    sel:l.filter(b=>b.getAttribute('aria-selected')==='true').map(b=>b.id),ti:l.map(b=>b.tabIndex).join(),
-    ctrl:l.every(b=>b.getAttribute('aria-controls')==='st2-rub'),
+// 3. Le sommaire (dans la barre collée) : un bouton par partie de la page, la réponse d'une rubrique dans son libellé
+// accessible (sans point de couleur : le vert ne dit qu'un gain), le pouce gris sous la partie qu'on lit.
+const SOMM=['verdict','carte'].concat(RUBS);
+const tabs=await p.evaluate(()=>{const D=window._st2D, l=[...document.querySelectorAll('#st2 .st2-nav [data-nav]')];
+  return {n:l.length,ids:l.map(b=>b.getAttribute('data-nav')).join(),txt:l.map(b=>(b.querySelector('.st2-nav-l')||b).textContent.trim()).join('|'),
+    on:l.filter(b=>b.classList.contains('on')).map(b=>b.getAttribute('data-nav')).join(),cur:l.filter(b=>b.getAttribute('aria-current')==='true').length,
+    ctrl:l.every(b=>!!document.getElementById(b.getAttribute('aria-controls'))),bouton:l.every(b=>b.tagName==='BUTTON'&&!b.hasAttribute('role')&&b.tabIndex===0),
     lab:l.map(b=>b.getAttribute('aria-label')),
-    labOk:l.every(b=>{const V=st2RubVerdict(D,b.getAttribute('data-rub'));return b.getAttribute('aria-label')===st2RubDe(b.getAttribute('data-rub')).tab+' : '+V.court}),
-    // aucun point d'état ni rien de vert, de rouge ou d'orange dans les onglets
+    labOk:l.every(b=>{const id=b.getAttribute('data-nav'),R=st2RubDe(id);if(!R)return !!b.getAttribute('aria-label');return b.getAttribute('aria-label')===R.tab+' : '+st2RubVerdict(D,id).court}),
     sansPt:!document.querySelector('#st2 .st2-nav .st2-nav-pt')&&l.every(b=>[b,...b.querySelectorAll('*')].every(e=>{const c=getComputedStyle(e);
       return ![c.backgroundColor,c.color].some(x=>/rgb\((48, 209, 88|255, 69, 58|255, 159, 67)\)/.test(x))}))}});
-ok(tabs.list==='tablist'&&tabs.n===5&&tabs.ids===RUBS.join(),'cinq onglets dans un tablist : '+tabs.txt);
-ok(tabs.sel.join()==='st2-tab-gain'&&tabs.ti==='0,-1,-1,-1,-1'&&tabs.ctrl,'un seul onglet sélectionné, tabindex itinérant, aria-controls');
-ok(tabs.labOk&&tabs.sansPt,'chaque onglet dit sa réponse dans son libellé accessible, sans point de couleur ('+tabs.lab.join(' · ')+')');
+ok(tabs.n===7&&tabs.ids===SOMM.join(),'le sommaire : '+tabs.txt);
+ok(tabs.on==='verdict'&&tabs.cur===1&&tabs.ctrl&&tabs.bouton,'des boutons simples (ni tablist ni onglet), chacun relié à sa partie ; « L’essentiel » en haut de page');
+ok(tabs.labOk&&tabs.sansPt,'chaque rubrique dit sa réponse dans son libellé accessible, sans point de couleur ('+tabs.lab.slice(2).join(' · ')+')');
 const pil=await p.evaluate(()=>{const on=document.querySelector('#st2 .st2-nav button.on'),pl=document.querySelector('#st2 .st2-nav-pil');const m=(pl.style.transform||'').match(/translateX\(([-\d.]+)px\)/);
   return !!on&&!!m&&Math.abs(+m[1]-on.offsetLeft)<1.5&&Math.abs(parseFloat(pl.style.width)-on.offsetWidth)<1.5});
-ok(pil,'la pastille se pose sous l’onglet choisi');
+ok(pil,'le pouce se pose sous la partie lue');
 
 // 4. L'essentiel : quatre chiffres clés lisibles en cinq secondes, chacun avec sa phrase et son écart.
 await cap('essentiel','#st2-verdict');
@@ -274,31 +274,27 @@ ok(!coh.seuils.length,'chaque constat respecte son échantillon minimal ; « sol
 ok(!coh.disc,'« journées parfaites », jamais « jours disciplinés »');
 await cap('coach','#st2-faire');
 
-// 6. Le clavier : flèches, Début, Fin déplacent le focus ; Entrée ou Espace ouvre la rubrique ; une seule tabulation.
-await p.evaluate(()=>{window.scrollTo(0,0);document.getElementById('st2-tab-gain').focus({preventScroll:true})});
-const kb=async()=>p.evaluate(()=>({f:document.activeElement&&document.activeElement.id,rub:ST2.rub,sel:(document.querySelector('#st2 .st2-nav [aria-selected="true"]')||{}).id,
-  ti:[...document.querySelectorAll('#st2 .st2-nav [role=tab]')].map(b=>b.tabIndex).join(),panel:[...document.querySelectorAll('#st2-rub>section')].map(s=>s.id).join()}));
-await p.keyboard.press('ArrowRight');await p.waitForTimeout(80);
-const k1=await kb();
-ok(k1.f==='st2-tab-edge'&&k1.rub==='gain'&&k1.sel==='st2-tab-gain'&&k1.ti==='-1,0,-1,-1,-1','→ : le focus passe à « Edge », la rubrique ne change pas encore');
-await p.keyboard.press('Enter');await p.waitForTimeout(500);
-const k2=await kb();
-ok(k2.rub==='edge'&&k2.sel==='st2-tab-edge'&&k2.panel==='st2-edge'&&k2.f==='st2-tab-edge','Entrée ouvre « Où est mon edge ? », le focus reste sur l’onglet');
-await p.keyboard.press('End');await p.waitForTimeout(60);
-const k3=await kb();
-await p.keyboard.press(' ');await p.waitForTimeout(500);
-const k4=await kb();
-ok(k3.f==='st2-tab-comptes'&&k4.rub==='comptes'&&k4.panel==='st2-comptes','Fin puis Espace : « Mes comptes et prop firms »');
-await p.keyboard.press('Home');await p.waitForTimeout(60);
-const k5=await kb();
-await p.keyboard.press('ArrowLeft');await p.waitForTimeout(60);
-const k6=await kb();
-ok(k5.f==='st2-tab-gain'&&k6.f==='st2-tab-comptes','Début, puis ← revient à la fin du rail');
+// 6. Le sommaire au clavier et au défilement : Tab passe d'un bouton à l'autre, Entrée amène la partie sous la barre ;
+// le pouce suit la lecture.
+const posee=async()=>{await p.waitForTimeout(500);for(let i=0,y0=-1;i<24;i++){const y=await p.evaluate(()=>scrollY);if(y===y0)break;y0=y;await p.waitForTimeout(250)}};
+const navOn=()=>p.evaluate(()=>[...document.querySelectorAll('#st2 .st2-nav [data-nav].on')].map(b=>b.getAttribute('data-nav')).join());
+await p.evaluate(()=>{window.scrollTo(0,0);document.querySelector('#st2 .st2-nav [data-nav="carte"]').focus({preventScroll:true})});
 await p.keyboard.press('Tab');await p.waitForTimeout(60);
-ok(await p.evaluate(()=>{const a=document.activeElement;return !!a&&a.getAttribute('role')!=='tab'}),'Tab sort du rail des onglets (une seule tabulation)');
-ok(await p.evaluate(()=>JSON.parse(localStorage['jd-st2']).rub==='comptes'),'la rubrique ouverte est gardée (jd-st2)');
+await p.keyboard.press('Tab');await p.waitForTimeout(60);
+const k1=await p.evaluate(()=>(document.activeElement||{}).getAttribute&&document.activeElement.getAttribute('data-nav'));
+ok(k1==='edge','Tab passe d’un bouton du sommaire au suivant (« Edge »)');
+await p.keyboard.press('Enter');await posee();
+const k2=await p.evaluate(()=>{const s=document.getElementById('st2-edge');return {top:st2DocY(s)-scrollY,bas:st2DockBas(),f:document.activeElement&&document.activeElement.getAttribute('data-nav')}});
+ok(k2.top>=k2.bas&&k2.top<=k2.bas+40&&(await navOn())==='edge'&&k2.f==='edge','Entrée amène « Où est mon edge ? » sous la barre, le pouce s’y pose, le focus reste au sommaire');
+await p.evaluate(()=>{const s=document.getElementById('st2-erreurs');window.scrollTo(0,st2DocY(s)-st2DockBas()+20)});await p.waitForTimeout(500);
+ok((await navOn())==='erreurs','en défilant, le pouce suit la partie lue (« Erreurs »)');
+await p.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));await p.waitForTimeout(500);
+ok((await navOn())==='comptes','en bas de la page : « Comptes »');
+await p.evaluate(()=>window.scrollTo(0,0));await p.waitForTimeout(500);
+ok((await navOn())==='verdict','en haut : « L’essentiel »');
 
 // 7. Chaque rubrique : sa question, sa réponse en une phrase, ses blocs qui commencent par leur conclusion.
+const st2RubDeT=await p.evaluate(()=>{const o={};ST2_RUBS.forEach(r=>{o[r.id]=r.tab});return o});
 for(const id of RUBS){
   await p.evaluate(id=>window.__ouvrir(id),id);await p.waitForTimeout(250);
   const r=await p.evaluate(id=>{const s=document.getElementById('st2-'+id), R=st2RubDe(id), D=window._st2D, V=st2RubVerdict(D,id);
@@ -308,16 +304,15 @@ for(const id of RUBS){
       ids:blocs.map(b=>b.id),
       sansConclusion:blocs.filter(b=>{const k=[...b.children];return !(k[0]&&k[0].classList.contains('st2-bl-h')&&k[1]&&k[1].matches('p.st2-lec')&&k[1].textContent.trim().length>15)}).map(b=>b.id),
       h3:blocs.every(b=>b.querySelector('.st2-bl-h h3')),
-      pied:[...s.querySelectorAll('.st2-rub-pied [data-rub]')].map(b=>b.getAttribute('data-rub')).join(),
+      pied:s.querySelectorAll('.st2-rub-pied,.st2-rp').length,
       rails:[...s.querySelectorAll('.a2-rail')].every(x=>x.getAttribute('role')==='tablist'&&[...x.querySelectorAll('[role=tab]')].every(b=>b.hasAttribute('aria-selected'))),
       dets:[...s.querySelectorAll('[data-det]')].every(b=>b.hasAttribute('aria-expanded')&&document.getElementById(b.getAttribute('aria-controls')))}},id);
-  const i=RUBS.indexOf(id), pied=[RUBS[i-1],RUBS[i+1]].filter(Boolean).join();
-  ok(r.ok&&r.h2===r.q&&new RegExp('^Rubrique '+(i+1)+' sur 5').test(r.sur),'« '+r.q+' » : sa question en titre ('+r.sur+')');
+  ok(r.ok&&r.h2===r.q&&r.sur===st2RubDeT[id],'« '+r.q+' » : sa question en titre, son nom au-dessus ('+r.sur+')');
   ok(r.rep.length>12&&r.rep.replace(/\s/g,' ')===r.repAtt.replace(/\s/g,' '),'sa réponse en une phrase : « '+r.rep+' »');
   const manque=BLOCS[id].filter(b=>!r.ids.includes(b));
   ok(!manque.length&&r.h3,'ses blocs : '+r.ids.map(x=>x.replace(/^st2-(b-)?/,'')).join(', ')+(manque.length?' — manquent : '+manque.join(', '):''));
   ok(!r.sansConclusion.length,'chaque bloc commence par sa conclusion en une phrase'+(r.sansConclusion.length?' : '+r.sansConclusion.join(', '):''));
-  ok(r.pied===pied&&r.rails&&r.dets,'le pied mène aux rubriques voisines ('+r.pied+'), rails en tablist, détails reliés (aria-expanded, aria-controls)');
+  ok(!r.pied&&r.rails&&r.dets,'plus de flèches vers les rubriques voisines, rails en tablist, détails reliés (aria-expanded, aria-controls)');
   await cap('rub_'+id,'#st2-'+id);
 }
 
@@ -432,7 +427,7 @@ await p.evaluate(FS_JS);
 const fs=await p.evaluate(()=>{
   const nb=s=>String(s).replace(/\s+/g,' ').trim(), vu=window.__vu, tip=window.__tip;
   const v=document.getElementById('st2-verdict'), fa=document.getElementById('st2-faire');
-  const caches=['.st2-cov0','#st2-verdict .st2-ve-p','#st2-verdict .st2-ks4 .st2-k-l','#st2-faire .st2-ct-src','#st2-faire .st2-ct-s','#st2-faire .st2-ct-p','.st2-pl-sur'];
+  const caches=['.st2-cov0','#st2-verdict .st2-ve-p','#st2-verdict .st2-ks4 .st2-k-l','#st2-faire .st2-ct-src','#st2-faire .st2-ct-s','#st2-faire .st2-ct-p'];
   const enVue=caches.filter(s=>[...document.querySelectorAll(s)].some(vu)), absents=caches.filter(s=>!document.querySelector(s));
   const aj=tip(document.querySelector('.st2-ajour')), cov0=nb(document.querySelector('.st2-cov0').textContent);
   const vt=v.querySelector('h2.st2-ve-v .st2-tt-t'), vp=v.querySelector('.st2-ve-p');
@@ -448,7 +443,7 @@ const fs=await p.evaluate(()=>{
     faire:!!fF&&vu(fF)&&/Elle vise ta fuite n°1/.test(tip(fF))&&fF.tabIndex===0,
     garde:!gF||(vu(gF)&&!!gP&&tip(gF).includes(nb(gP.textContent))),
     restent:restent.length>=14&&restent.every(vu),nRestent:restent.length}});
-ok(!fs.absents.length&&!fs.enVue.length,'la forme simplifiée : la couverture de la barre, la phrase du verdict, la lecture des chiffres clés, d’où vient le geste, la preuve de la force et « Rubrique N sur 5 » ne se voient plus et restent lus par un lecteur d’écran'+(fs.enVue.length?' — encore en vue : '+fs.enVue.join(', '):'')+(fs.absents.length?' — absents : '+fs.absents.join(', '):''));
+ok(!fs.absents.length&&!fs.enVue.length,'la forme simplifiée : la couverture de la barre, la phrase du verdict, la lecture des chiffres clés, d’où vient le geste, et la preuve de la force ne se voient plus et restent lus par un lecteur d’écran'+(fs.enVue.length?' — encore en vue : '+fs.enVue.join(', '):'')+(fs.absents.length?' — absents : '+fs.absents.join(', '):''));
 ok(fs.ajour&&fs.verdict&&fs.ks&&fs.faire&&fs.garde,'rien n’est perdu : la couverture dans la bulle « À jour », la phrase du verdict dans la sienne, la lecture de chaque chiffre clé dans sa bulle, d’où vient le geste et la preuve de la force dans la bulle de leur chiffre'+(fs.ajour&&fs.verdict&&fs.ks&&fs.faire&&fs.garde?'':' '+JSON.stringify(fs)));
 ok(fs.restent,'restent en vue : le net, son écart, le verdict, la couverture, les quatre valeurs et leur écart, le geste et son chiffre, sa règle, la force et son chiffre, l’action dorée ('+fs.nRestent+')');
 // Rubrique par rubrique : la conclusion courte en vue ; ce qui l'explique dans la bulle du titre du bloc (et lu par un
@@ -513,30 +508,28 @@ await p.evaluate(()=>document.querySelector('[data-det="recul"]').focus());await
 ok(await p.evaluate(()=>document.getElementById('st2-d-recul').hidden&&document.querySelector('[data-det="recul"]').getAttribute('aria-expanded')==='false'&&!JSON.parse(localStorage['jd-st2']).det.recul),'au clavier, Entrée le replie');
 
 // 10. Les liens : « Toutes tes erreurs », « Voir le détail » d'une erreur, la rubrique suivante.
-const posee=async()=>{await p.waitForTimeout(500);for(let i=0,y0=-1;i<24;i++){const y=await p.evaluate(()=>scrollY);if(y===y0)break;y0=y;await p.waitForTimeout(250)}};
 await p.evaluate(()=>window.scrollTo(0,0));await p.waitForTimeout(200);
 await p.evaluate(()=>document.querySelector('#st2-faire [data-aller="st2-b-liste"]').click());await posee();
 // (la place du bloc dans la mise en page, sans le glissement de son entrée : st2DocY)
-const l1=await p.evaluate(()=>{const s=document.getElementById('st2-b-liste');return {rub:ST2.rub,top:s?st2DocY(s)-scrollY:-1,bas:st2DockBas(),flash:!!s&&s.classList.contains('st2-flash')}});
-ok(l1.rub==='erreurs'&&l1.top>=l1.bas&&l1.top<=l1.bas+40,'« Toutes tes erreurs » ouvre la rubrique et vient au classement, sous la barre ('+Math.round(l1.top)+' / '+Math.round(l1.bas)+')');
+const l1=await p.evaluate(()=>{const s=document.getElementById('st2-b-liste');return {top:s?st2DocY(s)-scrollY:-1,bas:st2DockBas(),flash:!!s&&s.classList.contains('st2-flash')}});
+ok(l1.top>=l1.bas&&l1.top<=l1.bas+40&&(await navOn())==='erreurs','« Toutes tes erreurs » vient au classement, sous la barre ('+Math.round(l1.top)+' / '+Math.round(l1.bas)+')');
 const l2=await p.evaluate(async()=>{const b=[...document.querySelectorAll('#st2-b-liste .st2-ct-lien[data-rub]')].find(x=>x.getAttribute('data-rub')!=='erreurs');if(!b)return null;
   const rub=b.getAttribute('data-rub'),bloc=b.getAttribute('data-aller');b.click();await new Promise(r=>setTimeout(r,200));
-  const s=document.getElementById(bloc);return {rub,bloc,ok:ST2.rub===rub&&!!s&&s.classList.contains('st2-flash')}});
+  const s=document.getElementById(bloc);return {rub,bloc,ok:!!s&&s.classList.contains('st2-flash')&&!!s.closest('#st2-'+rub)}});
 await posee();
-ok(!l2||l2.ok,'« Voir le détail » d’une erreur ouvre sa rubrique et allume son bloc'+(l2?' ('+l2.rub+' › '+l2.bloc+')':''));
-await p.evaluate(()=>window.__ouvrir('gain'));await p.waitForTimeout(150);
-await p.evaluate(()=>{const b=document.querySelector('#st2-gain .st2-rub-pied .st2-rp.n');b.scrollIntoView({block:'center'});b.click()});await posee();
-const l3=await p.evaluate(()=>{const s=document.getElementById('st2-edge');return {rub:ST2.rub,top:s?st2DocY(s)-scrollY:-1,bas:st2DockBas()}});
-ok(l3.rub==='edge'&&l3.top>=l3.bas&&l3.top<=l3.bas+40,'le pied « Où est mon edge ? › » ouvre la rubrique suivante, en haut sous la barre ('+Math.round(l3.top)+' / '+Math.round(l3.bas)+')');
+ok(!l2||l2.ok,'« Voir le détail » d’une erreur va à son bloc et l’allume'+(l2?' ('+l2.rub+' › '+l2.bloc+')':''));
+await p.evaluate(()=>{window.scrollTo(0,0);document.querySelector('#st2 .st2-nav [data-nav="carte"]').click()});await posee();
+const l3=await p.evaluate(()=>{const s=document.getElementById('st2-carte');return {top:s?st2DocY(s)-scrollY:-1,bas:st2DockBas()}});
+ok(l3.top>=l3.bas&&l3.top<=l3.bas+40&&(await navOn())==='carte','« Carte des séances » du sommaire : la carte vient sous la barre ('+Math.round(l3.top)+' / '+Math.round(l3.bas)+')');
 
 // 11. La période pilote tout ; la rubrique ouverte reste.
 await p.evaluate(()=>window.scrollTo(0,0));await p.waitForTimeout(150);
 ok(await p.evaluate(()=>(document.querySelector('.st2-barre .a2-rail .on')||{}).textContent==='30 jours'),'période par défaut : 30 jours');
 const cov30=await p.evaluate(()=>document.querySelector('#st2-verdict .st2-cov').textContent);
 await p.click('.st2-barre [data-per="mois"]');await p.waitForTimeout(1200);
-const pm=await p.evaluate(()=>({cov:document.querySelector('#st2-verdict .st2-cov').textContent,rub:ST2.rub,sec:!!document.getElementById('st2-edge'),mot:(document.querySelector('#st2-verdict .st2-s-mot')||{}).textContent,
+const pm=await p.evaluate(()=>({cov:document.querySelector('#st2-verdict .st2-cov').textContent,sec:!!document.getElementById('st2-edge'),mot:(document.querySelector('#st2-verdict .st2-s-mot')||{}).textContent,
   rep:document.querySelector('#st2-edge p.st2-rep').textContent,att:window.__txt(st2RubVerdict(window._st2D,'edge').rep)}));
-ok(pm.cov!==cov30&&pm.rub==='edge'&&pm.sec&&nb(pm.rep)===nb(pm.att),'« Ce mois » : la couverture change, la rubrique ouverte reste et se relit ('+pm.mot+')');
+ok(pm.cov!==cov30&&pm.sec&&nb(pm.rep)===nb(pm.att),'« Ce mois » : la couverture change, les rubriques se relisent ('+pm.mot+')');
 await p.click('.st2-barre [data-per="tout"]');await p.waitForTimeout(1500);
 const tt=await p.evaluate(()=>{const b=document.querySelector('#st2-verdict .st2-net');const Sc=statsCalc();const auj=todayISO();
   return {v:+b.dataset.v,s:Object.keys(Sc.parJour).filter(k=>k<=auj).reduce((a,k)=>a+Sc.parJour[k].net,0),per:JSON.parse(localStorage['jd-st2']).per,
@@ -605,7 +598,8 @@ const bk=await p.evaluate(()=>{const a=document.activeElement, t=document.queryS
   const r=a.getBoundingClientRect(), q=t.getBoundingClientRect();
   return {ja:a.classList.contains('st2-ja'),txt:/équilibre/i.test(t.textContent),pres:q.top>=r.bottom-2&&q.top<=r.bottom+14||q.bottom<=r.top+2&&q.bottom>=r.top-14,dedans:q.top>=0&&q.bottom<=innerHeight&&r.top>=0&&r.bottom<=innerHeight}});
 ok(bk.ja&&bk.txt&&bk.pres&&bk.dedans,'au clavier, Tab jusqu’à une jauge : sa bulle s’ouvre et la suit quand la page défile'+(bk.ja?'':' '+JSON.stringify(bk)));
-ok(await p.evaluate(()=>[...document.querySelectorAll('#st2 [data-st]')].every(e=>e.tabIndex>=0&&!e.hasAttribute('data-tip'))&&document.querySelectorAll('#st2-tt').length===1),'tout élément à bulle est focusable, une seule bulle #st2-tt');
+// (les cases de la carte des séances : une grille, une seule case dans l'ordre des tabulations, les flèches pour les autres)
+ok(await p.evaluate(()=>[...document.querySelectorAll('#st2 [data-st]')].every(e=>(e.tabIndex>=0||!!e.closest('[role=grid]'))&&!e.hasAttribute('data-tip'))&&document.querySelectorAll('#st2-tt').length===1),'tout élément à bulle est focusable, une seule bulle #st2-tt');
 
 // 15. La semaine : seul son bloc se redessine.
 await p.evaluate(()=>window.__ouvrir('gain'));await p.waitForTimeout(150);
@@ -660,8 +654,8 @@ await p.evaluate(()=>{st2Per('30j')});await p.waitForTimeout(400);
 await p.evaluate(()=>{window.scrollTo(0,0);document.querySelector('.st2-barre [data-per="30j"]').focus()});
 await p.keyboard.press('Enter');await p.waitForTimeout(300);
 ok(await p.evaluate(()=>{const a=document.activeElement;return !!a&&a.getAttribute('data-per')==='30j'&&a.closest('#st2')}),'le focus reste sur la pilule de période après le rendu');
-await p.evaluate(()=>{document.getElementById('st2-tab-'+ST2.rub).focus();window.stEntree=0;renderStats()});await p.waitForTimeout(150);
-ok(await p.evaluate(()=>{const a=document.activeElement;return !!a&&a.id==='st2-tab-'+ST2.rub}),'le focus reste sur l’onglet après un nouveau rendu');
+await p.evaluate(()=>{document.querySelector('#st2 .st2-nav [data-nav="quand"]').focus({preventScroll:true});window.stEntree=0;renderStats()});await p.waitForTimeout(150);
+ok(await p.evaluate(()=>{const a=document.activeElement;return !!a&&a.getAttribute('data-nav')==='quand'}),'le focus reste sur le bouton du sommaire après un nouveau rendu');
 
 // 19. « Un mois » et le panneau du jour du calendrier ne suivent pas dans une autre vue.
 await p.click('.st2-un');await p.waitForTimeout(200);
@@ -711,19 +705,19 @@ for(const y of [700,1650,2600]){
     const c=getComputedStyle(d,'::before'),px=x=>parseFloat(x)||0;
     const vt=dr.top+px(c.top),vb=dr.bottom-px(c.bottom),vl=dr.left+px(c.left),vr=dr.right-px(c.right);
     const fond=c.backgroundImage.match(/rgba?\([^)]*\)/);const a=fond?(fond[0].split(',')[3]?parseFloat(fond[0].split(',')[3]):1):0;
-    const tabs=[...h.querySelectorAll('.st2-nav [role=tab]')].some(x=>{const r=x.getBoundingClientRect();return r.top>=br.top&&r.bottom<=br.bottom});
+    const tabs=[...h.querySelectorAll('.st2-nav [data-nav]')].some(x=>{const r=x.getBoundingClientRect();return r.top>=br.top&&r.bottom<=br.bottom});
     const per=!!h.querySelector('.st2-barre [data-per]');
     return {colle:h.classList.contains('st2-colle'),dTop:dr.top,tBas:tr.bottom,op:+c.opacity,a,tabs,per,
       couvre:vt<=tr.top+1&&vb>=br.bottom+8&&vl<=br.left-8&&vr>=br.right-8}});
-  ok(v.colle&&Math.abs(v.dTop-v.tBas)<1.5&&v.op===1&&v.a>=0.99&&v.couvre&&v.tabs&&v.per,'barre collée à '+y+' px : période et onglets sous la bande, voile opaque');
+  ok(v.colle&&Math.abs(v.dTop-v.tBas)<1.5&&v.op===1&&v.a>=0.99&&v.couvre&&v.tabs&&v.per,'barre collée à '+y+' px : période et sommaire sous la bande, voile opaque');
   await p.screenshot({path:S+'shots/stats2_colle_'+y+'_'+W+'.png',clip:{x:0,y:0,width:W,height:W>640?280:260}});
 }
 await p.evaluate(()=>window.scrollTo(0,0));await p.waitForTimeout(400);
 ok(await p.evaluate(()=>!document.getElementById('st2').classList.contains('st2-colle')),'en haut de page, la barre n’est pas collée (pas de voile)');
-// Un onglet touché depuis le haut de la page amène la rubrique sous la barre.
-await p.evaluate(()=>document.querySelector('#st2 .st2-nav [data-rub="quand"]').click());await posee();
+// Un bouton du sommaire touché depuis le haut de la page amène la rubrique sous la barre.
+await p.evaluate(()=>document.querySelector('#st2 .st2-nav [data-nav="quand"]').click());await posee();
 const anc=await p.evaluate(()=>{const s=document.getElementById('st2-quand'),b=document.querySelector('.st2-barre').getBoundingClientRect();return {s:st2DocY(s)-scrollY,b:b.bottom}});
-ok(anc.s>=anc.b+6&&anc.s<=anc.b+40,'un onglet amène sa rubrique juste sous la barre ('+Math.round(anc.s)+' px, barre jusqu’à '+Math.round(anc.b)+' px)');
+ok(anc.s>=anc.b+6&&anc.s<=anc.b+40,'le sommaire amène sa rubrique juste sous la barre ('+Math.round(anc.s)+' px, barre jusqu’à '+Math.round(anc.b)+' px)');
 
 // 23. Rubrique par rubrique, détails ouverts : rien ne déborde, cibles de 40 px au doigt, la palette, le style Apple.
 for(const id of RUBS){
@@ -734,7 +728,8 @@ for(const id of RUBS){
   ok(!deb.length,id+' : rien ne déborde à '+W+' px'+(deb.length?' : '+deb.join(' ; '):''));
   if(W<=860){
     const petits=await p.evaluate(()=>[...document.querySelectorAll('#st2 button,#st2 [role=tab],#st2 a[href]')].filter(b=>{if(b.closest('[hidden]')||!b.offsetParent)return false;
-      const r=b.getBoundingClientRect();return r.width&&(r.height<39.5||r.width<39.5)}).map(b=>(b.textContent.trim()||b.getAttribute('aria-label')||b.className).slice(0,24)+' '+Math.round(b.getBoundingClientRect().width)+'×'+Math.round(b.getBoundingClientRect().height)).slice(0,8));
+      // (une case de la carte des séances : 40 px de haut, au moins 32 de large sur 360 px — cinq jours et leurs deux colonnes)
+      const r=b.getBoundingClientRect();if(b.classList.contains('st2-hc'))return r.height<39.5||r.width<31.5;return r.width&&(r.height<39.5||r.width<39.5)}).map(b=>(b.textContent.trim()||b.getAttribute('aria-label')||b.className).slice(0,24)+' '+Math.round(b.getBoundingClientRect().width)+'×'+Math.round(b.getBoundingClientRect().height)).slice(0,8));
     ok(!petits.length,id+' : au doigt, cibles d’au moins 40 px'+(petits.length?' : '+petits.join(' | '):''));
   }
   // La palette : graphiques en couleurs pleines (le vert #30D158 d'Apple), vert profond sur les autres éléments, vert pâle
@@ -768,7 +763,8 @@ for(const id of RUBS){
       const pt=(()=>{const r=e.getBoundingClientRect();return r.width<=16&&r.height<=16})();
       rgba(c.backgroundImage).forEach(x=>{if(vert(x)&&(pale(x)||x.a>(pt?maxA:.2)))bad.push(nom(e)+(pseudo||'')+' dégradé '+c.backgroundImage.slice(0,60))});
     };
-    document.querySelectorAll('#st2 *').forEach(e=>{if(e.closest('.jd-flogo,.st2-or'))return;voir(e);voir(e,'::before');voir(e,'::after')});
+    // (la carte des séances, la carte thermique : ses crans pleins, du vert sombre au vert d'Apple — choix de l'utilisateur)
+    document.querySelectorAll('#st2 *').forEach(e=>{if(e.closest('.jd-flogo,.st2-or,.st2-hc,.st2-hleg'))return;voir(e);voir(e,'::before');voir(e,'::after')});
     return {bad:[...new Set(bad)],maxA:maxA.toFixed(2)}});
   ok(!pal.bad.length,id+' : palette (graphiques pleins, vert profond ≤ '+pal.maxA+' ailleurs, aucun blanc en accent, aucun or plein)'+(pal.bad.length?' : '+pal.bad.slice(0,8).join(' | '):''));
   // Plus de matière certificat (le style Apple, choix de l'utilisateur : la matière certificat — fond noir, lueur verte ou
@@ -831,20 +827,13 @@ ok(!coupes.length,'aucun texte coupé'+(coupes.length?' : '+coupes.slice(0,4).ma
 ok(pup.every(o=>o.pire<=0),'le pupitre se lit à chaque période (rien sous la courbe)'+(pup.some(o=>o.pire>0)?' : '+pup.filter(o=>o.pire>0).map(o=>o.per+' '+o.pire).join(', '):''));
 ok(pup.every(o=>o.mot&&(o.per==='30j'?o.mot==='30 jours':o.per==='3m'?o.mot==='3 mois':o.per==='tout'?o.mot==='Tout':o.per==='an'?/^\d{4}$/.test(o.mot):/^[A-ZÉÛ][a-zéû]+( \d{4})?$/.test(o.mot))),'le mot géant suit la période : '+pup.map(o=>o.per+' → '+o.mot).join(' · '));
 
-// 25. Les performances : la page ne dessine que la rubrique ouverte.
+// 25. Les performances : toute la page (l'essentiel, la carte et les cinq rubriques) se dessine vite.
 // (le meilleur de trois rendus ; une machine chargée par d'autres tests a droit à deux reprises, deux secondes plus tard)
 let ms=1e9;
 for(let k=0;k<3&&ms>=150;k++){if(k)await p.waitForTimeout(2000);
   ms=Math.min(ms,await p.evaluate(()=>{const l=[];for(let i=0;i<3;i++){window.stEntree=0;void document.getElementById('st2').offsetHeight;const t0=performance.now();renderStats();l.push(performance.now()-t0)}return Math.min(...l)}))}
 console.log('rendu de la page :',ms.toFixed(1),'ms');
 ok(ms<150,'rendu en moins de 150 ms ('+ms.toFixed(0)+' ms)');
-// Changer de rubrique ne redessine que son panneau (le meilleur de trois essais par rubrique).
-let ong={};
-for(let k=0;k<3&&!(Object.keys(ong).length&&Math.max(...Object.values(ong))<150);k++){if(k)await p.waitForTimeout(2000);
-  const o=await p.evaluate(()=>{const o={};['edge','quand','erreurs','comptes','gain'].forEach(id=>{const l=[];for(let i=0;i<3;i++){st2Onglet(id==='gain'?'edge':'gain');void document.body.offsetHeight;const t0=performance.now();st2Onglet(id);void document.body.offsetHeight;l.push(performance.now()-t0)}o[id]=Math.min(...l)});return o});
-  Object.keys(o).forEach(id=>{ong[id]=Math.min(ong[id]==null?1e9:ong[id],o[id])})}
-const ongMax=Math.max(...Object.values(ong));
-ok(ongMax<150,'changer de rubrique, mise en page comprise : '+Object.entries(ong).map(([k,v])=>k+' '+v.toFixed(0)).join(' · ')+' ms');
 const gros=await p.evaluate(()=>{const d=getUserData(),A=d.accounts,src=A['ST-A-C'],cles=[];
   for(let i=0;i<12;i++){const k='ST-G'+i;const a=JSON.parse(JSON.stringify(src));a.challenge.tv.trades.forEach(t=>t.id='G'+i+'-'+t.id);A[k]=a;cles.push(k)}
   const n=Object.values(A).reduce((s,a)=>s+['challenge','funded'].reduce((x,ph)=>x+((a[ph]&&a[ph].tv&&a[ph].tv.trades)||[]).length,0),0);
@@ -881,12 +870,12 @@ await p.evaluate(()=>{const d=getUserData(), j=k=>{const t=parisNow();t.setDate(
     challenge:{target:3000,days:Object.keys(jr).sort().map(dt=>Object.assign(emptyDay(),{date:dt,pl:Math.round(jr[dt]*100)/100,status:'validated',validated:true})),tv:{frais:1.3,trades:tr,fraisJour:{}}},funded:{target:250,days:[]}};
   window._st2T=null;ST2.rub='gain';renderStats()});await p.waitForTimeout(250);
 const pe=await p.evaluate(()=>{const v=document.getElementById('st2-verdict');const lec=[...v.querySelectorAll('.st2-ks4 .st2-k-l')].map(e=>e.textContent);
-  const tab=document.getElementById('st2-tab-edge');const regu=document.querySelector('#st2-b-regu p.st2-lec').textContent;
+  const tab=document.querySelector('#st2 .st2-nav [data-nav="edge"]');const regu=document.querySelector('#st2-b-regu p.st2-lec').textContent;
   st2Onglet('erreurs');const rep=document.querySelector('#st2-erreurs p.st2-rep').textContent;st2Onglet('edge');const eq=document.querySelector('#st2-b-equation p.st2-lec').textContent;
   return {lec,lab:tab.getAttribute('aria-label'),regu,rep,eq,faire:document.querySelector('#st2-faire .st2-ct.faire').textContent,ech:!!document.querySelector('#st2-b-equation .st2-ech'),
     vert:!!v.querySelector('.st2-ks4 .st2-k-l :is(.st2-up,.st2-dn)'),ton:document.getElementById('st2-edge').classList.contains('t-vide')}});
 ok(/^Trop peu de trades pour conclure \(6\)/.test(pe.lec[0])&&/sur 6 trades : à confirmer\.$/.test(pe.lec[1])&&/sur 6 trades : à confirmer\.$/.test(pe.lec[2])&&!pe.vert,'6 trades : l’essentiel ne conclut pas (« '+pe.lec[0]+' », « '+pe.lec[1]+' »), aucune lecture en couleur');
-ok(/trop tôt pour juger/.test(pe.lab)&&/Trop peu de trades pour conclure/.test(pe.eq)&&pe.ech&&pe.ton,'l’onglet Edge : « '+pe.lab+' », la rubrique au ton neutre, l’équation « à confirmer »');
+ok(/trop tôt pour juger/.test(pe.lab)&&/Trop peu de trades pour conclure/.test(pe.eq)&&pe.ech&&pe.ton,'le sommaire, Edge : « '+pe.lab+' », la rubrique au ton neutre, l’équation « à confirmer »');
 ok(/Trop peu de journées pour juger ta régularité \(2\)/.test(pe.regu),'2 journées : la régularité ne se juge pas');
 ok(/il faut 30 trades pour les voir/.test(pe.rep)&&/Rien ne fuit|Garde ta recette/.test(pe.faire),'aucune erreur chiffrée sous 30 trades ; « À faire » ne force rien');
 await cap('petit','#st2-verdict');

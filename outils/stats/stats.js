@@ -3,17 +3,21 @@
    c'est trop fouillis, et des statistiques hyper pertinentes pour le trading ». La matière est celle du site au style
    d'Apple (iOS 26 / macOS 26, choix de l'utilisateur du 13 octobre 2026) ; c'est l'ordre de lecture qui change. Un seul
    hôte, #st2, dessiné par st2Rendre (appelé par renderStats) :
-     0. La barre de pilotage (collante) : la période (elle pilote toute la page), « Un mois », et les cinq
-        rubriques en onglets (role=tablist) dans le sélecteur segmenté d'Apple ; la réponse de chaque rubrique se lit
-        dans son aria-label et en tête de la rubrique (plus de point de couleur : le vert ne dit qu'un gain).
+     0. La barre de pilotage (collante) : « Mes trades · Le marché » (outils/stats/marche-page.js), la période (elle pilote
+        toute la page), « Un mois », et le sommaire de la page (L'essentiel, la carte des séances, les cinq rubriques),
+        dans le sélecteur segmenté d'Apple : un clic mène à sa partie, et le pouce suit la lecture (choix de
+        l'utilisateur, 25 octobre 2026 : « il faut appuyer sur des flèches pour aller à l'étape suivante, j'aime pas du
+        tout ; se rapprocher de la section d'avant le changement en améliorant la navigation » — plus d'onglets).
      1. L'essentiel, toujours en haut : le pupitre (#st2-verdict.st2-salle, le verre sombre du site et le mot géant de
         la période, le seul de la page) — le net qui compte, son écart à la période jumelle, la phrase qui le juge, la
         courbe du cumul et le code-barres des journées — puis quatre chiffres clés lisibles en cinq secondes
         (espérance, profit factor, réussite face à l'équilibre dans l'anneau d'Activité, plus gros recul), chacun
         avec sa phrase et son écart ; puis le mot du coach réduit à deux cartes (#st2-faire) : à faire à ta prochaine
         séance, à garder.
-     2. Une rubrique à la fois (#st2-rub, tabpanel), une question par rubrique, ouverte par sa réponse en une
-        phrase ; des blocs (.st2-bloc) qui commencent eux aussi par leur conclusion ; le détail se déplie.
+     2. La carte des séances (#st2-carte, la carte thermique d'avant le cockpit, revenue à la demande de l'utilisateur :
+        « c'était la meilleure chose des statistiques ») : une ligne par semaine, une case par jour, son net.
+     3. Les cinq rubriques l'une sous l'autre, une question chacune, ouverte par sa réponse en une phrase ; des blocs
+        (.st2-bloc) qui commencent eux aussi par leur conclusion ; le détail se déplie.
           Résultat — « Est-ce que je gagne ? » : la courbe et ses jalons, le plus gros recul et le temps pour le
             rattraper, la régularité (une journée sur deux…), les séries, le rapport de la semaine ;
           Edge — « Où est mon edge ? » : l'équation (réussite × gain moyen − échec × perte moyenne), l'équilibre,
@@ -45,19 +49,30 @@ var ST2_RUBS=[
   {id:'erreurs',tab:'Erreurs',q:'Mes erreurs qui coûtent',ico:'fuite'},
   {id:'comptes',tab:'Comptes',q:'Mes comptes et prop firms',ico:'compte'}];
 function st2RubDe(id){for(var i=0;i<ST2_RUBS.length;i++)if(ST2_RUBS[i].id===id)return ST2_RUBS[i];return null}
+/* ─── Le sommaire de la page : l'essentiel, la carte des séances, puis les cinq rubriques, l'une sous l'autre ─── */
+var ST2_SOMM=[{id:'verdict',tab:'L’essentiel',court:'Essentiel',ico:'bilan',cible:'st2-verdict'},{id:'carte',tab:'Carte des séances',court:'Carte',ico:'cal',cible:'st2-carte'}]
+  .concat(ST2_RUBS.map(function(r){return {id:r.id,tab:r.tab,court:r.tab,ico:r.ico,cible:'st2-'+r.id}}));
+function st2SommDe(id){for(var i=0;i<ST2_SOMM.length;i++)if(ST2_SOMM[i].id===id)return ST2_SOMM[i];return null}
+/* La partie de la page où se trouve un élément (le mot du coach est dans « L'essentiel »). */
+function st2SommDeEl(el){
+  if(!el)return null;
+  if(el.closest&&el.closest('#st2-faire'))return 'verdict';
+  for(var i=ST2_SOMM.length-1;i>=0;i--){var c=document.getElementById(ST2_SOMM[i].cible);if(c&&(c===el||c.contains(el)))return ST2_SOMM[i].id}
+  return null;
+}
+var ST2_COUR='verdict', ST2_NAVV=0;
 
 /* ─── Les seuils d'échantillon : en dessous du premier, aucune conclusion ; en dessous du second, « à confirmer » ─── */
 var ST2_SEUIL={trade:[10,30],journee:[5,20],seance:[5,20]};
 
 /* ─── L'état d'affichage, gardé dans localStorage['jd-st2'] ─── */
-var ST2={per:'',pas:'cumul',edge:'',horl:'15',firmes:0,cts:0,rub:'gain',det:{}};
+var ST2={per:'',pas:'cumul',edge:'',horl:'15',firmes:0,cts:0,det:{},carteTout:0};
 var ST2_LU=false;
 (function(){
   try{
     var s=localStorage.getItem('jd-st2');
     if(s){var o=JSON.parse(s);if(o&&typeof o==='object'){Object.keys(ST2).forEach(function(k){if(o[k]!=null)ST2[k]=o[k]});ST2_LU=true}}
   }catch(e){}
-  if(!st2RubDe(ST2.rub))ST2.rub='gain';
   if(!ST2.det||typeof ST2.det!=='object')ST2.det={};
   if(!ST2_LU){
     // Premier passage : le mois qu'on regardait sur l'ancienne page, s'il y en avait un.
@@ -66,7 +81,7 @@ var ST2_LU=false;
 })();
 function st2Garder(){
   ST2_LU=true;
-  try{localStorage.setItem('jd-st2',JSON.stringify({per:ST2.per,pas:ST2.pas,edge:ST2.edge,horl:ST2.horl,firmes:ST2.firmes,cts:ST2.cts,rub:ST2.rub,det:ST2.det}))}catch(e){}
+  try{localStorage.setItem('jd-st2',JSON.stringify({per:ST2.per,pas:ST2.pas,edge:ST2.edge,horl:ST2.horl,firmes:ST2.firmes,cts:ST2.cts,det:ST2.det,carteTout:ST2.carteTout}))}catch(e){}
 }
 function st2Calme(){return document.documentElement.classList.contains('v2-calme')||!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)}
 function st2Mobile(){return !!(window.matchMedia&&matchMedia('(max-width:640px)').matches)}
@@ -965,15 +980,15 @@ function st2Rendre(data){
     h.innerHTML=st2ViergeHTML(D);
   }else{
     var mob=st2Mobile();
-    h.innerHTML=st2BarreHTML(D,mob)+st2VerdictHTML(D)+st2FaireHTML(D)
-      +'<div class="st2-rub" id="st2-rub" role="tabpanel" aria-labelledby="st2-tab-'+ST2.rub+'">'+st2RubHTML(D,ST2.rub)+'</div>';
+    h.innerHTML=st2BarreHTML(D,mob)+st2VerdictHTML(D)+st2FaireHTML(D)+st2CarteSecHTML(D)
+      +ST2_RUBS.map(function(r){return st2RubHTML(D,r.id)}).join('');
     st2Viseurs(h);
   }
   st2Brancher(h);
   st2Lier(h);
   st2Reveler(h);
-  // Le voile de la barre et la pastille des onglets se relisent au prochain cadre (lire la mise en page ici forcerait un calcul).
-  requestAnimationFrame(function(){st2Colle();st2NavMarquer(ST2.rub)});
+  // Le voile de la barre et le pouce du sommaire se relisent au prochain cadre (lire la mise en page ici forcerait un calcul).
+  requestAnimationFrame(function(){st2Colle();ST2_NAVV=0;st2NavMarquer(ST2_COUR);st2Suivre()});
   // Recentrer les rails lit la mise en page : au prochain cadre, juste avant l'affichage.
   requestAnimationFrame(function(){st2RailCentrer(h);st2OmbresTout(h)});
   st2FocusRendre(h,fc);
@@ -986,7 +1001,8 @@ function st2FocusCle(h){
   var a=document.activeElement;if(!a||!h.contains(a)||a===h)return null;
   if(a.hasAttribute('data-per'))return {sel:'[data-per="'+a.getAttribute('data-per')+'"]'};
   if(a.classList.contains('st2-mpil'))return {sel:'.st2-mpil'};
-  if(a.getAttribute('role')==='tab'&&a.hasAttribute('data-rub'))return {sel:'.st2-nav [data-rub="'+a.getAttribute('data-rub')+'"]'};
+  if(a.hasAttribute('data-nav'))return {sel:'.st2-nav [data-nav="'+a.getAttribute('data-nav')+'"]'};
+  if(a.hasAttribute('data-cs'))return {sel:'[data-cs="'+a.getAttribute('data-cs')+'"]'};
   if(a.hasAttribute('data-det'))return {sel:'[data-det="'+a.getAttribute('data-det')+'"]'};
   if(a.hasAttribute('onclick'))return {sel:'[onclick="'+a.getAttribute('onclick').replace(/"/g,'\\"')+'"]'};
   var sec=a.closest('[id^="st2-b-"],section[id]');
@@ -1018,17 +1034,16 @@ function st2RailCentrer(h){
     r.scrollLeft=Math.max(0,r.scrollLeft+(ro.left-rr.left)-(r.clientWidth-ro.width)/2);
   });
 }
-/* ─── Les onglets des rubriques (dans la barre collante) ───
-   Un tablist dans le sélecteur segmenté d'Apple : la rubrique choisie a son onglet sélectionné (aria-selected,
-   tabindex 0), le pouce gris glisse dessous ; la réponse de chaque rubrique se dit dans son aria-label (plus de point
-   de couleur : le vert ne dit qu'un gain). Flèches, Début, Fin déplacent le focus ; Entrée ou Espace ouvre la
-   rubrique. */
+/* ─── Le sommaire (dans la barre collante) ───
+   Le sélecteur segmenté d'Apple : chaque partie de la page a son bouton (sa réponse dans son aria-label), un clic y mène ;
+   le pouce gris glisse sous la partie qu'on lit (st2Suivre, au défilement). Plus d'onglets : toute la page se lit en
+   défilant, comme avant le cockpit en rubriques. */
 function st2NavHTML(D){
   var h='<i class="st2-nav-pil" aria-hidden="true"></i>';
-  ST2_RUBS.forEach(function(r){
-    var on=r.id===ST2.rub, V=st2RubVerdict(D,r.id);
-    h+='<button type="button" role="tab" id="st2-tab-'+r.id+'" data-rub="'+r.id+'" aria-controls="st2-rub" aria-selected="'+on+'" tabindex="'+(on?0:-1)+'"'+(on?' class="on"':'')
-      +' aria-label="'+a2E(r.tab+' : '+V.court)+'">'+st2Ico(r.ico)+'<span>'+r.tab+'</span></button>';
+  ST2_SOMM.forEach(function(s){
+    var on=s.id===ST2_COUR, V=st2RubDe(s.id)?st2RubVerdict(D,s.id):null;
+    h+='<button type="button" data-nav="'+s.id+'" aria-controls="'+s.cible+'"'+(on?' class="on" aria-current="true"':'')
+      +' aria-label="'+a2E(s.tab+(V?' : '+V.court:''))+'">'+st2Ico(s.ico)+'<span class="st2-nav-l">'+s.tab+'</span><span class="st2-nav-c" aria-hidden="true">'+s.court+'</span></button>';
   });
   return h;
 }
@@ -1037,37 +1052,28 @@ function st2DockBas(){
   var d=document.querySelector('#st2 .st2-dock');if(!d)return 150;
   return (parseFloat(getComputedStyle(d).top)||0)+d.offsetHeight;
 }
-/* Ouvrir une rubrique : seul le panneau se redessine (sans animation de période) ; la page vient à la
-   rubrique si son haut n'est pas déjà à l'écran sous la barre. o : {defile, bloc (un bloc à montrer), focus}. */
+/* Aller à une rubrique (le sommaire, « Voir le détail » d'une erreur) : la page y défile ; o.bloc = un bloc à montrer,
+   qui s'allume. */
 function st2Onglet(id,o){
   o=o||{};
-  if(!st2RubDe(id))return;
-  var h=document.getElementById('st2'), D=window._st2D, p=document.getElementById('st2-rub');
-  if(!h||!D||!p)return;
-  var change=id!==ST2.rub||!p.querySelector('#st2-'+id);
-  ST2.rub=id;st2Garder();
-  if(change){
-    ST2_MODE=0;window._st2Vis=null;
-    p.innerHTML=st2RubHTML(D,id);p.setAttribute('aria-labelledby','st2-tab-'+id);
-    h.querySelectorAll('.st2-nav [role=tab]').forEach(function(b){var k=b.getAttribute('data-rub')===id;
-      b.classList.toggle('on',k);b.setAttribute('aria-selected',String(k));b.setAttribute('tabindex',k?'0':'-1')});
-    st2Viseurs(h);st2Lier(h);st2Reveler(h);
-    requestAnimationFrame(function(){st2RailCentrer(h);st2OmbresTout(h)});
-  }
-  st2NavMarquer(id);
-  if(o.focus){var t=document.getElementById('st2-tab-'+id);if(t)t.focus({preventScroll:true})}
-  if(o.bloc){st2Flash(o.bloc);return}
-  if(o.defile){
-    var s=document.getElementById('st2-'+id);if(!s)return;
-    if(s.classList.contains('st2-rv')&&!s.classList.contains('vu')){s.classList.add('deja');st2Voir(s)}
-    var y=st2DocY(s), top=y-window.scrollY, bas=st2DockBas();
-    if(top<bas+4||top>innerHeight*.55)window.scrollTo({top:Math.max(0,y-bas-14),behavior:st2Calme()?'auto':'smooth'});
-  }
+  if(o.bloc&&document.getElementById(o.bloc)){st2Flash(o.bloc);return}
+  var S=st2SommDe(id);if(S)st2Aller(S.cible);
+}
+/* La partie qu'on lit : la dernière dont le haut est passé sous la barre collée (en bas de la page, la dernière). */
+function st2Suivre(){
+  var h=document.getElementById('st2');if(!h||!h.offsetParent||!h.querySelector('.st2-nav'))return;
+  if(performance.now()<ST2_NAVV)return;
+  var bas=st2DockBas()+56, cur=ST2_SOMM[0].id, der=null;
+  ST2_SOMM.forEach(function(S){var e=document.getElementById(S.cible);if(!e)return;der=S.id;if(e.getBoundingClientRect().top<=bas)cur=S.id});
+  if(der&&window.scrollY>40&&innerHeight+window.scrollY>=document.documentElement.scrollHeight-6)cur=der;
+  if(cur!==ST2_COUR){ST2_COUR=cur;st2NavMarquer(cur)}
 }
 /* La place d'un élément dans la page, sans ses décalages d'entrée (translate, transform) : la mise en page seule. */
 function st2DocY(el){var y=0;while(el){y+=el.offsetTop||0;el=el.offsetParent}return y}
 function st2Aller(id){
   var s=document.getElementById(id);if(!s)return;
+  // Le sommaire montre tout de suite la partie visée (le défilement doux ne le fait pas passer par celles d'entre deux).
+  var so=st2SommDeEl(s);if(so){ST2_COUR=so;st2NavMarquer(so);ST2_NAVV=performance.now()+(st2Calme()?60:1100);setTimeout(st2Suivre,st2Calme()?80:1150)}
   // Une plaque pas encore parue est encore décalée de son entrée : elle paraît d'emblée, à sa place.
   var pl=s.closest('.st2-pl');if(pl&&pl.classList.contains('st2-rv')&&!pl.classList.contains('vu')){pl.classList.add('deja');st2Voir(pl)}
   // Les blocs qui entrent glissent encore de quelques pixels : on vise leur place finale.
@@ -1081,7 +1087,8 @@ function st2Flash(id){
 /* La pastille glisse sous l'onglet choisi ; le rail défile pour le garder en vue. */
 function st2NavMarquer(id){
   document.querySelectorAll('#st2 .st2-nav').forEach(function(nav){
-    var on=nav.querySelector('[data-rub="'+id+'"]'), pil=nav.querySelector('.st2-nav-pil'), r=nav.querySelector('.st2-nav-in');
+    var on=nav.querySelector('[data-nav="'+id+'"]'), pil=nav.querySelector('.st2-nav-pil'), r=nav.querySelector('.st2-nav-in');
+    nav.querySelectorAll('[data-nav]').forEach(function(b){var k=b===on;b.classList.toggle('on',k);if(k)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')});
     if(!pil||!on)return;
     pil.style.width=on.offsetWidth+'px';pil.style.transform='translateX('+on.offsetLeft+'px)';pil.style.opacity='1';
     // La première pose est immédiate ; ensuite la pastille glisse.
@@ -1101,7 +1108,7 @@ function st2BlocMaj(id,fn){
   s.outerHTML=html;
   if(h){st2Lier(h);st2Viseurs(h);requestAnimationFrame(function(){st2RailCentrer(h);st2OmbresTout(h)});st2FocusRendre(h,fc)}
 }
-/* Le coach a changé (une règle ajoutée) : les deux cartes de l'essentiel, et le classement des erreurs s'il est ouvert. */
+/* Le coach a changé (une règle ajoutée) : les deux cartes de l'essentiel, et le classement des erreurs. */
 function st2CoachMaj(){
   st2BlocMaj('st2-faire',st2FaireHTML);
   if(document.getElementById('st2-b-liste'))st2BlocMaj('st2-b-liste',st2ListeBloc);
@@ -1152,12 +1159,13 @@ function st2Planifier(){
 /* Changer de période, de pas, de mode : les tracés seulement. */
 function st2Per(code){ST2.per=code;st2Garder();st2MoisFermer(true);window.stEntree=2;renderStats()}
 function st2Pas(v){ST2.pas=v;st2Garder();window._st2Vis=null;st2BlocMaj('st2-b-courbe',st2CourbeBloc)}
-function st2EdgeMode(v){ST2.edge=v;st2Garder();st2RubMaj()}
-/* La rubrique ouverte se redessine sur place (un réglage qui la change toute) : le focus suit. */
-function st2RubMaj(){
-  var h=document.getElementById('st2'), D=window._st2D, p=document.getElementById('st2-rub');if(!h||!D||!p)return;
-  var fc=st2FocusCle(h);ST2_MODE=0;window._st2Vis=null;
-  p.innerHTML=st2RubHTML(D,ST2.rub);
+function st2EdgeMode(v){ST2.edge=v;st2Garder();st2RubMaj('edge')}
+/* Une rubrique se redessine sur place (un réglage qui la change toute) : le focus suit. */
+function st2RubMaj(id){
+  id=st2RubDe(id)?id:'edge';
+  var h=document.getElementById('st2'), D=window._st2D, p=document.getElementById('st2-'+id);if(!h||!D||!p)return;
+  var fc=st2FocusCle(h);ST2_MODE=0;window._st2Vis=null;ST2_VU['st2-'+id]=1;
+  p.outerHTML=st2RubHTML(D,id);
   st2Viseurs(h);st2Lier(h);st2Reveler(h);
   requestAnimationFrame(function(){st2RailCentrer(h);st2OmbresTout(h)});
   st2FocusRendre(h,fc);
@@ -1284,26 +1292,22 @@ function st2Brancher(h){
   document.addEventListener('pointerdown',function(){h._st2Clav=0},true);
   // Les rails qui défilent mettent leurs fondus à jour.
   h.addEventListener('scroll',function(e){var t=e.target;if(t&&t.nodeType===1&&t.matches('[data-st2-rail],.st2-nav-in'))st2Ombres(t)},true);
-  window.addEventListener('resize',function(){var x=document.getElementById('st2');if(x&&x.offsetParent){st2OmbresTout(x);st2NavMarquer(ST2.rub)}},{passive:true});
+  window.addEventListener('resize',function(){var x=document.getElementById('st2');if(x&&x.offsetParent){st2OmbresTout(x);st2NavMarquer(ST2_COUR)}},{passive:true});
   var colleRq=0;
   window.addEventListener('scroll',function(){if(colleRq)return;colleRq=requestAnimationFrame(function(){colleRq=0;
-    var x=document.getElementById('st2');if(!x||!x.offsetParent)return;st2Colle()})},{passive:true});
-  // Les onglets au clavier : flèches, Début, Fin (le focus se déplace ; Entrée ou Espace ouvre).
-  h.addEventListener('keydown',function(e){
-    var b=e.target.closest&&e.target.closest('.st2-nav [role=tab]');if(!b)return;
-    var l=[].slice.call(b.parentNode.querySelectorAll('[role=tab]')), i=l.indexOf(b);
-    var j=e.key==='ArrowRight'?i+1:e.key==='ArrowLeft'?i-1:e.key==='Home'?0:e.key==='End'?l.length-1:null;
-    if(j==null)return;e.preventDefault();var c=l[(j+l.length)%l.length];
-    l.forEach(function(x){x.setAttribute('tabindex',x===c?'0':'-1')});c.focus();
-  });
-  // Les clics : période, rubriques, liens vers un bloc, détails, jours du calendrier.
+    var x=document.getElementById('st2');if(!x||!x.offsetParent)return;st2Colle();st2Suivre()})},{passive:true});
+  // La carte des séances au clavier : les flèches d'une case à l'autre (st2CarteTouche).
+  h.addEventListener('keydown',function(e){var c=e.target.closest&&e.target.closest('[data-cs]');if(c)st2CarteTouche(e,c)});
+  // Les clics : période, sommaire, rubriques, liens vers un bloc, détails, jours du calendrier.
   h.addEventListener('click',function(e){
-    var b=e.target.closest&&e.target.closest('[data-aller],[data-kal],[data-per],[data-rub],[data-det]');if(!b||!h.contains(b))return;
+    var b=e.target.closest&&e.target.closest('[data-nav],[data-aller],[data-kal],[data-per],[data-rub],[data-det],[data-carte]');if(!b||!h.contains(b))return;
+    if(b.hasAttribute('data-nav')){cache();var S=st2SommDe(b.getAttribute('data-nav'));if(S)st2Aller(S.cible);return}
+    if(b.hasAttribute('data-carte')){st2CarteTout();return}
     if(b.hasAttribute('data-per')){st2Per(b.getAttribute('data-per'));return}
     if(b.hasAttribute('data-det')){st2DetBascule(b);return}
     if(b.hasAttribute('data-rub')){
       var rub=b.getAttribute('data-rub'), bloc=b.getAttribute('data-aller');
-      cache();st2Onglet(rub,{defile:true,bloc:bloc||'',focus:b.getAttribute('role')==='tab'});return}
+      cache();st2Onglet(rub,{bloc:bloc||''});return}
     if(b.hasAttribute('data-aller')){if(b.hasAttribute('data-flash'))st2Flash(b.getAttribute('data-aller'));else st2Aller(b.getAttribute('data-aller'));return}
     if(b.hasAttribute('data-kal')){
       // Au doigt, le premier toucher n'a montré que la bulle.
@@ -1326,7 +1330,7 @@ function st2BarreHTML(D,mob){
   // « À jour » : une pastille d'Apple, sans point vert devant (le vert ne dit qu'un gain). La couverture (journées,
   // trades, heures de Paris) redit celle du pupitre : elle passe dans la bulle de la pastille (la forme simplifiée).
   var cov0=(nJ?a2Plur(nJ,'journée'):'Aucune journée')+(nT?' · '+st2Nb(nT,0)+' trade'+(nT>1?'s':'')+' · heures de Paris':'');
-  var tete='<div class="st2-b-g"><div class="st2-b-t"><h1 class="st2-t">Statistiques</h1><span class="st2-ajour ap-badge"'
+  var tete='<div class="st2-b-g"><div class="st2-b-t"><h1 class="st2-t">Statistiques</h1>'+(typeof stmVueSegHTML==='function'?stmVueSegHTML():'')+'<span class="st2-ajour ap-badge"'
     +st2Tip('<div class="a2-tt-h"><b>À jour</b></div><div>Recalculé à chaque saisie.</div><em>'+cov0+'</em>')+' tabindex="0">À jour</span></div>'
     +'<p class="st2-cov0 st2-sr">'+cov0+'</p></div>';
   var pers=[['30j','30 jours'],['mois','Ce mois'],['3m','3 mois'],['an','Cette année'],['tout','Depuis le début']];
@@ -1336,7 +1340,7 @@ function st2BarreHTML(D,mob){
     +(mois?'<button type="button" role="tab" aria-selected="true" class="on st2-mpil">'+B.court+'</button><button type="button" class="st2-mx" aria-label="Revenir aux 30 derniers jours" data-per="30j">×</button>':'')
     +'<button type="button" class="st2-un" aria-haspopup="dialog" aria-expanded="false" onclick="st2MoisOuvrir(this)">Un mois <span aria-hidden="true">▾</span></button>'
     +'</div>';
-  var nav='<nav class="st2-nav" aria-label="Rubriques" data-carre><div class="st2-nav-in" role="tablist" aria-label="Rubriques des statistiques" data-carre>'+st2NavHTML(D)+'</div></nav>';
+  var nav='<nav class="st2-nav" aria-label="Sommaire des statistiques" data-carre><div class="st2-nav-in" data-carre>'+st2NavHTML(D)+'</div></nav>';
   // Le sélecteur « Réel · Démo » (seulement pour qui a un compte démo) : à côté de la période ; au téléphone, dans l'en-tête
   // (la barre collée garde la période et les rubriques).
   var seg=st2MondeSeg(), rr='<div class="st2-b-r" data-carre data-st2-rail>'+rail+'</div>';
@@ -1882,19 +1886,12 @@ function st2RubHTML(D,id){
 function st2SecHTML(id,titre,p,droite,corps,cls,o){
   o=o||{};
   return '<section class="st2-pl st2-s st2-'+id+(cls?' '+cls:'')+' t-'+(o.ton||ST2_TON)+st2PlCls(id)+'" id="st2-'+id+'" aria-labelledby="st2-'+id+'-t">'
-    +'<header class="st2-pl-h"><span class="st2-pl-i" aria-hidden="true">'+st2Ico(o.ico||'courbe')+'</span><div class="st2-pl-t">'+(o.sur?'<em class="st2-pl-sur st2-sr">'+o.sur+'</em>':'')+'<h2 id="st2-'+id+'-t">'+titre+'</h2>'
+    +'<header class="st2-pl-h"><span class="st2-pl-i" aria-hidden="true">'+st2Ico(o.ico||'courbe')+'</span><div class="st2-pl-t">'+(o.sur?'<em class="st2-pl-sur'+(o.surVu?'':' st2-sr')+'">'+o.sur+'</em>':'')+'<h2 id="st2-'+id+'-t">'+titre+'</h2>'
     +(p?'<p class="st2-rep">'+st2Nw(p)+'</p>':'')+'</div>'+(droite?'<div class="st2-pl-d">'+droite+'</div>':'')+'</header>'+corps+'</section>';
 }
 function st2Rub(D,id,droite,corps){
-  var R=st2RubDe(id), V=st2RubVerdict(D,id), i=ST2_RUBS.indexOf(R);
-  return st2SecHTML(id,R.q,V.rep,droite,corps+st2RubPied(id),'st2-rubq',{ico:R.ico,ton:V.ton,sur:'Rubrique '+(i+1)+' sur '+ST2_RUBS.length+' · '+R.tab});
-}
-function st2RubPied(id){
-  var i=-1;ST2_RUBS.forEach(function(r,k){if(r.id===id)i=k});
-  var pr=ST2_RUBS[i-1], nx=ST2_RUBS[i+1];
-  return '<nav class="st2-rub-pied" aria-label="Les autres rubriques">'
-    +(pr?'<button type="button" class="a2-btn st2-rp p" data-rub="'+pr.id+'"><span aria-hidden="true">‹</span><span>'+pr.q+'</span></button>':'<span></span>')
-    +(nx?'<button type="button" class="a2-btn st2-rp n" data-rub="'+nx.id+'"><span>'+nx.q+'</span><span aria-hidden="true">›</span></button>':'')+'</nav>';
+  var R=st2RubDe(id), V=st2RubVerdict(D,id);
+  return st2SecHTML(id,R.q,V.rep,droite,corps,'st2-rubq',{ico:R.ico,ton:V.ton,sur:R.tab,surVu:true});
 }
 /* Un bloc : sa question (h3), son échantillon, ses réglages ; la conclusion en une phrase ; le graphique ; le détail
    qui se déplie. o : {id, ico, titre, ech, droite, lec, corps, det, detLab, cls}. */
@@ -1933,6 +1930,142 @@ function st2SansTradesHTML(D,quoi){
 }
 /* La rangée des chiffres d'une rubrique : peu de chiffres, chacun avec sa lecture. */
 function st2RubKs(cels){return '<dl class="st2-ks st2-rub-ks">'+cels.join('')+'</dl>'}
+
+/* ─── 7 bis. La carte des séances (la carte thermique) ───
+   Revenue à la demande de l'utilisateur (25 octobre 2026 : « tu as enlevé la carte thermique qui était la meilleure chose
+   des statistiques, remets-la »). Une ligne par semaine (le lundi qui l'ouvre, le nom du mois quand il change), une case par
+   jour de bourse (le samedi et le dimanche seulement s'ils ont une séance), le net de la journée (tous comptes additionnés)
+   en couleur pleine : quatre paliers de vert, quatre de rouge, tirés des quartiles des journées de la période (une seule
+   journée énorme n'écrase pas les autres dans la même teinte), l'orange pour une journée à l'équilibre, le gris pour un
+   jour sans séance. Au bout de chaque ligne, le net de la semaine et ses jalons (payout, validé, cramé) ; en bas, jour par
+   jour, les journées vertes et rouges et leur net. Un clic (ou Entrée) ouvre le jour dans le calendrier ; les flèches vont
+   d'une case à l'autre. Une longue histoire montre ses 26 dernières semaines, et les autres d'un clic. */
+var ST2_JC=['D','L','M','M','J','V','S'];
+function st2CarteDonnees(D){
+  var B=D.B, auj=D.auj, J=D.J, par={}, mil=(D.S&&D.S.milJour)||{}, PJ=(D.S&&D.S.parJour)||{};
+  J.forEach(function(j){par[j.iso]=j});
+  var de=B.de||(J.length?J[0].iso:auj), a=B.a&&B.a<auj?B.a:auj;
+  var jal=Object.keys(mil).filter(function(k){return k>=de&&k<=a});
+  if(!J.length&&!jal.length)return null;
+  // Les colonnes : du lundi au vendredi, et le samedi, le dimanche s'ils ont une séance.
+  var we={};J.forEach(function(j){var w=new Date(j.iso+'T12:00:00Z').getUTCDay();if(w===0||w===6)we[w]=1});
+  var cols=[1,2,3,4,5].concat(we[6]?[6]:[]).concat(we[0]?[0]:[]);
+  // Les paliers : les quartiles des journées non nulles.
+  var abs=J.filter(function(j){return Math.abs(j.v)>0.005}).map(function(j){return Math.abs(j.v)}).sort(function(x,y){return x-y});
+  var q=function(f){return abs.length?abs[Math.min(abs.length-1,Math.floor(abs.length*f))]:0}, seuils=[q(.25),q(.5),q(.75)];
+  var pal=function(v){v=Math.abs(v);return v<=seuils[0]?1:v<=seuils[1]?2:v<=seuils[2]?3:4};
+  var lun=function(iso){var d=new Date(iso+'T12:00:00Z');return st2Dec(iso,-((d.getUTCDay()+6)%7))};
+  var L=[], k=lun(de), fin=lun(a);
+  while(k<=fin){
+    var row={lundi:k,net:0,n:0,g:0,p:0,jal:{payout:0,valide:0,crame:0},j:{}};
+    cols.forEach(function(w){
+      var iso=st2Dec(k,(w+6)%7), x=par[iso], m=mil[iso], hors=iso<de||iso>a;
+      var c={iso:iso,w:w,x:x||null,m:m&&(m.crame.length||m.valide.length||m.payout.length)?m:null,hors:hors,ps:PJ[iso]?PJ[iso].n:0};
+      if(x){row.net+=x.v;row.n++;if(x.v>0.005)row.g++;else if(x.v<-0.005)row.p++}
+      if(c.m&&!hors){row.jal.payout+=m.payout.length;row.jal.valide+=m.valide.length;row.jal.crame+=m.crame.length}
+      row.j[w]=c;
+    });
+    // Une semaine dont tous les jours sont hors de la période (le lundi d'avant un début de période un samedi) n'a pas de ligne.
+    if(cols.some(function(w){return !row.j[w].hors}))L.push(row);
+    k=st2Dec(k,7);
+  }
+  var pied=cols.map(function(w){var g=0,p=0,n=0,net=0;L.forEach(function(r){var x=r.j[w].x;if(!x)return;n++;net+=x.v;if(x.v>0.005)g++;else if(x.v<-0.005)p++});return {w:w,g:g,p:p,n:n,net:net}});
+  var best=null,pire=null;L.forEach(function(r){if(!r.n)return;if(!best||r.net>best.net)best=r;if(!pire||r.net<pire.net)pire=r});
+  return {L:L,cols:cols,seuils:seuils,pal:pal,pied:pied,best:best,pire:pire,de:de,a:a};
+}
+function st2CarteSecHTML(D){
+  var titre='Ta carte des séances';
+  if(D.periodeVide||!D.J.length)return st2SecHTML('carte',titre,'Aucune journée '+D.B.sur+'.','',st2VideRub(D,'Aucune journée '+D.B.sur),'st2-carteq',{ico:'cal',ton:'vide',sur:'Carte des séances',surVu:true});
+  var C=st2CarteDonnees(D);
+  if(!C)return st2SecHTML('carte',titre,'Aucune journée '+D.B.sur+'.','','', 'st2-carteq',{ico:'cal',ton:'vide',sur:'Carte des séances',surVu:true});
+  var E=D.EJ, nS=C.L.length, montre=ST2.carteTout||nS<=30?C.L:C.L.slice(-26), cache=nS-montre.length;
+  // La réponse : les semaines, les journées vertes et rouges, la meilleure et la pire semaine, le meilleur jour.
+  var semLib=function(r){return 'semaine du '+st2Jj(new Date(r.lundi+'T12:00:00'))+' '+A2_MOIS[+r.lundi.slice(5,7)-1]};
+  var bw=null;C.pied.forEach(function(o){if(o.n>=2&&o.net>0.005&&(!bw||o.net>bw.net))bw=o});
+  var rep=a2Plur(nS,'semaine')+', jour par jour : <b>'+a2Plur(E.g,'journée verte','journées vertes')+'</b>, '+a2Plur(E.p,'rouge','rouges')+'.'
+    +(C.best&&C.best.net>0.005?' Ta meilleure semaine : <b class="st2-up">'+st2M(C.best.net,true)+'</b> ('+semLib(C.best)+')':'')
+    +(C.pire&&C.pire.net<-0.005&&C.pire!==C.best?(C.best&&C.best.net>0.005?' ; la pire : ':' Ta pire semaine : ')+'<b class="st2-dn">'+st2M(C.pire.net,true)+'</b> ('+semLib(C.pire)+')':'')
+    +(C.best&&C.best.net>0.005||C.pire&&C.pire.net<-0.005?'.':'')
+    +(bw?' Ton meilleur jour : <b>le '+ST2_JOURS[bw.w]+'</b>.':'');
+  var mob=st2Mobile(), nc=C.cols.length, dernier=null;
+  montre.forEach(function(r){C.cols.forEach(function(w){var c=r.j[w];if((c.x||c.m)&&!c.hors)dernier=c.iso})});
+  var lib=function(c){
+    var d=new Date(c.iso+'T12:00:00'), t=st2Cap(ST2_JOURS[d.getDay()])+' '+st2Jj(d)+' '+A2_MOIS_L[d.getMonth()];
+    var bits=[];
+    if(c.x){bits.push(st2M(c.x.v,true));if(c.ps)bits.push(a2Plur(c.ps,'séance'));if(c.x.t)bits.push(a2Plur(c.x.t,'trade'))}
+    else bits.push('aucune séance');
+    if(c.m){if(c.m.payout.length)bits.push(a2Plur(c.m.payout.length,'payout'));if(c.m.valide.length)bits.push(a2Plur(c.m.valide.length,'validé','validés'));if(c.m.crame.length)bits.push(a2Plur(c.m.crame.length,'cramé','cramés'))}
+    return t+' · '+bits.join(' · ');
+  };
+  var tip=function(c){
+    var d=new Date(c.iso+'T12:00:00'), h='<div class="a2-tt-h"><b>'+st2Cap(ST2_JOURS[d.getDay()])+' '+st2Jj(d)+' '+A2_MOIS_L[d.getMonth()]+'</b></div>';
+    if(c.x)h+='<div class="st2-tt-v '+st2Sgn(c.x.v)+'">'+st2M(c.x.v,true)+'</div><div>'+(c.ps?a2Plur(c.ps,'séance'):'')+(c.x.t?(c.ps?' · ':'')+a2Plur(c.x.t,'trade'):'')+(c.x.n>1?' · '+a2Plur(c.x.n,'compte'):'')+'</div>';
+    else h+='<div>Aucune séance ce jour-là.</div>';
+    if(c.m){
+      if(c.m.payout.length)h+='<div class="st2-tt-j">Payout : '+c.m.payout.map(a2E).join(', ')+'</div>';
+      if(c.m.valide.length)h+='<div class="st2-tt-j">Validé : '+c.m.valide.map(a2E).join(', ')+'</div>';
+      if(c.m.crame.length)h+='<div class="st2-tt-j">Cramé : '+c.m.crame.map(a2E).join(', ')+'</div>';
+    }
+    if(c.x)h+='<em>Un clic ouvre le jour dans le calendrier.</em>';
+    return h;
+  };
+  var cel=function(c,ri,ci){
+    if(c.hors)return '<span class="st2-hc hors" aria-hidden="true"></span>';
+    if(!c.x&&!c.m)return '<span class="st2-hc vide" aria-hidden="true"></span>';
+    var cl=c.x?(c.x.v>0.005?'g'+C.pal(c.x.v):c.x.v<-0.005?'p'+C.pal(c.x.v):'z'):'vide', jl=c.m?(c.m.payout.length?'pay':c.m.valide.length?'val':'cra'):'';
+    return '<button type="button" class="st2-hc '+cl+(jl?' jal '+jl:'')+'" data-cs="'+c.iso+'" data-r="'+ri+'" data-c="'+ci+'"'+(c.x?' data-kal="'+c.iso+'"':'')
+      +' tabindex="'+(c.iso===dernier?0:-1)+'" aria-label="'+a2E(lib(c))+'"'+st2Tip(tip(c))+'>'
+      +(c.x?'<b>'+st2Ks(c.x.v)+'</b>':'')+(jl?'<i aria-hidden="true"></i>':'')+'</button>';
+  };
+  var g='<div class="st2-hg" role="grid" aria-label="Carte des séances, une ligne par semaine" aria-rowcount="'+(montre.length+2)+'" style="--c:'+nc+'">';
+  g+='<div class="st2-hr st2-hth" role="row"><span role="columnheader" class="st2-hh0"><span class="st2-sr">Semaine du</span></span>'+C.cols.map(function(w){return '<span role="columnheader" class="st2-hh" aria-label="'+ST2_JOURS[w]+'">'+(mob?ST2_JC[w]:st2Cap(ST2_JOURS[w]).slice(0,3)+'.')+'</span>'}).join('')+'<span role="columnheader" class="st2-hh st2-hhs">Semaine</span></div>';
+  var moisAv=null;
+  montre.forEach(function(r,ri){
+    var mo=r.lundi.slice(0,7);
+    // Le mois : le nom du mois de la semaine (son jeudi), quand il change.
+    var jeu=st2Dec(r.lundi,3), mj=jeu.slice(0,7);
+    if(mj!==moisAv){g+='<div class="st2-hmo" role="row"><span role="rowheader">'+st2Cap(A2_MOIS_L[+mj.slice(5,7)-1])+' '+mj.slice(0,4)+'</span></div>';moisAv=mj}
+    var d=new Date(r.lundi+'T12:00:00'), jl=r.jal;
+    var pills=(jl.payout?'<i class="st2-hj pay">'+a2Plur(jl.payout,'payout')+'</i>':'')+(jl.valide?'<i class="st2-hj val">'+jl.valide+' validé'+(jl.valide>1?'s':'')+'</i>':'')+(jl.crame?'<i class="st2-hj cra">'+jl.crame+' cramé'+(jl.crame>1?'s':'')+'</i>':'');
+    g+='<div class="st2-hr" role="row"><span class="st2-hw" role="rowheader">'+st2Jj(d)+' '+A2_MOIS[d.getMonth()]+'</span>'
+      +C.cols.map(function(w,ci){return '<span role="gridcell" class="st2-hcc">'+cel(r.j[w],ri,ci)+'</span>'}).join('')
+      +'<span role="gridcell" class="st2-hn"><b class="'+(r.n?st2Sgn(r.net):'')+'">'+(r.n?(mob?st2Ks(r.net):st2M(r.net,true)):'—')+'</b>'+(pills?'<span class="st2-hjs">'+pills+'</span>':'')+'</span></div>';
+  });
+  var tot=0;C.pied.forEach(function(o){tot+=o.net});
+  g+='<div class="st2-hr st2-hp" role="row"><span class="st2-hw" role="rowheader">'+(mob?'Total':'Par jour')+'</span>'
+    +C.pied.map(function(o){return '<span role="gridcell" class="st2-hpc"'+st2Tip('<div class="a2-tt-h"><b>Le '+ST2_JOURS[o.w]+'</b></div><div>'+a2Plur(o.g,'journée verte','journées vertes')+', '+a2Plur(o.p,'rouge','rouges')+(o.n-o.g-o.p?', '+(o.n-o.g-o.p)+' à l’équilibre':'')+'.</div><div class="st2-tt-v '+st2Sgn(o.net)+'">'+st2M(o.net,true)+'</div>')+' tabindex="0">'
+      +'<span class="st2-hpv"><b class="st2-up">'+o.g+'</b><b class="st2-dn">'+o.p+'</b></span><small class="'+st2Sgn(o.net)+'">'+(o.n?st2Ks(o.net):'—')+'</small></span>'}).join('')
+    +'<span role="gridcell" class="st2-hn st2-hnt"><b class="'+st2Sgn(tot)+'">'+(mob?st2Ks(tot):st2M(tot,true))+'</b></span></div>';
+  g+='</div>';
+  var leg='<div class="st2-hleg" aria-hidden="true"><span>Perte</span>'+[4,3,2,1].map(function(i){return '<i class="st2-hc p'+i+'"></i>'}).join('')+'<i class="st2-hc z"></i>'+[1,2,3,4].map(function(i){return '<i class="st2-hc g'+i+'"></i>'}).join('')+'<span>Gain</span>'
+    +'<em>paliers à '+st2M(C.seuils[0])+' · '+st2M(C.seuils[1])+' · '+st2M(C.seuils[2])+'</em>'
+    +'<span class="st2-hleg-j"><i class="st2-hj pay">1 payout</i><i class="st2-hj val">1 validé</i><i class="st2-hj cra">1 cramé</i></span></div>';
+  var plus=nS>30?'<button type="button" class="a2-lien st2-hplus" data-carte aria-expanded="'+!!ST2.carteTout+'"><span>'+(ST2.carteTout?'Montrer les 26 dernières semaines':'Voir les '+cache+' semaines d’avant')+'</span><i class="st2-det-ch" aria-hidden="true"></i></button>':'';
+  var corps='<div class="st2-carte">'+(ST2.carteTout?'':plus)+g+(ST2.carteTout?plus:'')+leg+'</div>';
+  return st2SecHTML('carte',titre,rep,'',corps,'st2-carteq',{ico:'cal',ton:E.net>0.005?'pos':E.net<-0.005?'neg':'nul',sur:'Carte des séances',surVu:true});
+}
+function st2CarteTout(){
+  ST2.carteTout=ST2.carteTout?0:1;st2Garder();
+  var s=document.getElementById('st2-carte'), D=window._st2D;if(!s||!D)return;
+  ST2_MODE=0;ST2_VU['st2-carte']=1;
+  s.outerHTML=st2CarteSecHTML(D);
+  var h=document.getElementById('st2');if(h){st2Lier(h)}
+  var b=document.querySelector('#st2-carte [data-carte]');if(b)b.focus({preventScroll:true});
+}
+/* Les flèches dans la carte : gauche et droite d'une case à l'autre (dans l'ordre de lecture), haut et bas dans la même
+   colonne (la case la plus proche), Début et Fin. */
+function st2CarteTouche(e,c){
+  var k=e.key;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].indexOf(k)<0)return;
+  var L=[].slice.call(c.closest('.st2-hg').querySelectorAll('[data-cs]')), i=L.indexOf(c), r=+c.getAttribute('data-r'), cc=+c.getAttribute('data-c'), cible=null;
+  if(k==='ArrowLeft')cible=L[i-1];else if(k==='ArrowRight')cible=L[i+1];else if(k==='Home')cible=L[0];else if(k==='End')cible=L[L.length-1];
+  else{
+    var bas=k==='ArrowDown', best=null, bd=1e9;
+    L.forEach(function(x){var rx=+x.getAttribute('data-r'), cx=+x.getAttribute('data-c');if(bas?rx<=r:rx>=r)return;var d=Math.abs(rx-r)*100+Math.abs(cx-cc);if(d<bd){bd=d;best=x}});
+    cible=best;
+  }
+  e.preventDefault();if(!cible)return;
+  L.forEach(function(x){x.setAttribute('tabindex',x===cible?'0':'-1')});cible.focus();
+}
 
 /* ─── 8. Rubrique « Est-ce que je gagne ? » ─── */
 function st2RubGain(D){
@@ -3113,11 +3246,12 @@ function st2ViergeHTML(D){
   var fant='<div class="st2-sc fant" aria-hidden="true"><svg viewBox="0 0 600 160" preserveAspectRatio="none" aria-hidden="true"><line class="z" x1="0" x2="600" y1="'+Y(0).toFixed(1)+'" y2="'+Y(0).toFixed(1)+'" vector-effect="non-scaling-stroke"/>'
     +'<path class="gh" d="'+d+'" vector-effect="non-scaling-stroke"/></svg></div>'
     +'<div class="st2-cb fant" aria-hidden="true">'+H.map(function(v,i){return '<i class="'+(v>0?'g':'p')+'" style="--h:'+(Math.abs(v)/46*100).toFixed(0)+'%;--q:'+i+'"></i>'}).join('')+'</div>';
-  // (le sélecteur « Réel · Démo » reste là : une page vierge dans un monde, l'autre a peut-être déjà ses séances)
+  // (le sélecteur « Réel · Démo » reste là : une page vierge dans un monde, l'autre a peut-être déjà ses séances ; « Le
+  // marché » aussi : il se lit sans aucune séance)
   return '<section class="st2-salle st2-vierge t-nul" id="st2-vierge" aria-labelledby="st2-vierge-t" data-carre>'
     +'<span class="st2-s-mot" aria-hidden="true">'+(dm?'Démo':'Stats')+'</span>'
     +'<div class="st2-s-c"><div class="st2-s-g st2-vi-d">'
-      +'<div class="st2-s-lab'+(seg?' st2-vi-m':'')+'"><h1 class="st2-t">Statistiques</h1>'+seg+'</div>'
+      +'<div class="st2-s-lab'+(seg?' st2-vi-m':'')+'"><h1 class="st2-t">Statistiques</h1>'+(typeof stmVueSegHTML==='function'?stmVueSegHTML():'')+seg+'</div>'
       +'<h2 id="st2-vierge-t">'+(dm?'Tes statistiques démo naîtront de tes séances démo':'Tes statistiques naîtront de tes séances')+'</h2>'
       +'<p>'+(dm?'Saisis une séance ou importe un CSV Tradovate sur la fiche d’un compte démo : ton résultat, ton edge, tes horaires et tes erreurs à l’entraînement se liront ici, sans jamais se mêler à tes comptes réels.'
         :'Ajoute une séance ou importe un CSV Tradovate sur la fiche d’un compte : ton résultat, ton edge, tes horaires et tes erreurs se liront ici, rubrique par rubrique.')+'</p>'

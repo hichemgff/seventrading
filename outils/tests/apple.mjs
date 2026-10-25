@@ -16,12 +16,16 @@
 import fs from 'fs';
 import {ouvrir,empireGros} from './base.mjs';
 import {communaute,marcheSimule} from './sfmock.mjs';
+import {fabSerie,fabHeures} from './marchefab.mjs';
 const A=process.argv.slice(2), W=+(A.find(x=>/^\d+$/.test(x))||1440), H=+(A.filter(x=>/^\d+$/.test(x))[1]||900);
 const DETAIL=A.includes('detail');
 const SEUL=(A.find(x=>x.startsWith('seul='))||'').slice(5).split(',').filter(Boolean);
 const CATS=(A.find(x=>x.startsWith('cat='))||'').slice(4).split(',').filter(Boolean);
 const {p,errs,fin}=await ouvrir(+(process.env.JD_PORT||0)+8710+W%41,W,H,false);
-await marcheSimule(p);await empireGros(p);await communaute(p,{dm:true});
+await marcheSimule(p);await empireGros(p);
+// « Le marché » des Statistiques : les séances fabriquées de marchefab.mjs (api/serie ?h=1 et ?hh=1)
+await p.route(/\/api\/serie\?.*\bh{1,2}=1/,r=>{const u=new URL(r.request().url()),s=u.searchParams.get('s'),d=u.searchParams.get('hh')==='1'?fabHeures(s):fabSerie(s);
+  return d?r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(d)}):r.fulfill({status:404,contentType:'application/json',body:'{}'})});await communaute(p,{dm:true});
 // Le cockpit Swing (outils/swing/) : seulement avec seul=swing — ses relevés réels et son trader de démonstration (swdemo.mjs).
 const SWING=SEUL.some(s=>s.startsWith('swing'));
 if(SWING){const D=await import('./swdemo.mjs');await p.clock.setFixedTime(new Date(D.SW_HEURE));await D.swRoutes(p);await p.evaluate(D.SW_DONNEES)}
@@ -46,7 +50,7 @@ const etats=[
  ['learning schémas',"lrnOuvrir('lm-niveaux')"],['learning stratégie',"lrnOuvrir('st-silver')"],['learning annonce',"lrnOuvrir('ann-cpi')"],
  ['learning parcours',"lrnParcoursOuvrir('debuter')"],
  ['compta',"switchView('compta-global')"],['compta journal',"switchView('compta-global');cpVue('j')"],['compta payouts',"switchView('compta-global');cpVue('j');cpOnglet('g','pay')"],['compta feuille',"switchView('compta-global');cpVue('j');var r=document.querySelector('#cp-j-g .cpj-r');r&&cpjOuvrir(r.dataset.t,r.dataset.id)"],['mois',"switchView('compta-mensuel')"],['ajout',"switchView('compta-global');cpaOuvrir('saisie','expense')"],
- ['stats',"switchView('stats')"],['cycles',"switchView('sim')"],['coffre',"switchView('payout')"],
+ ['stats',"switchView('stats')"],['stats marché',"switchView('stats');stmVue('marche')"],['stats marché or',"stmChoisir('gc')"],['stats marché comparer',"stmAller('comparer');stmComparerCharger()"],['stats marché fin',"stmVue('trades')"],['cycles',"switchView('sim')"],['coffre',"switchView('payout')"],
  ['discipline',"switchView('risk')"],['disc cfg',"switchView('risk');dscCfgOuvrir()"],
  ['calendrier',"switchView('calendar')"],['calendrier jour',"switchView('calendar');var c=document.querySelector('#kal [data-iso].a, #kal [data-iso]');c&&kalPanneau(c.dataset.iso)"],
  ['empire',"switchView('empire')"],
@@ -140,7 +144,7 @@ for(const [nom,js] of etats){
   if(!nom.startsWith('séance'))await p.evaluate(F);
   try{await p.evaluate(js)}catch(e){console.log('!',nom,e.message.slice(0,80));continue}
   await p.waitForTimeout(1500);
-  await p.evaluate(()=>{document.querySelectorAll('.cpx-rv,.cpt-rv,.jd-rv,.cpd,.emp-pl,.dc2-c,.st2-pl,.obj-pl,.dsc-rv,.vt-rv').forEach(e=>e.classList.add('vu','fini'));
+  await p.evaluate(()=>{document.querySelectorAll('.cpx-rv,.cpt-rv,.jd-rv,.cpd,.emp-pl,.dc2-c,.st2-pl,.obj-pl,.dsc-rv,.vt-rv').forEach(e=>e.classList.add('vu','fini'));document.querySelectorAll('.stm-rv').forEach(e=>e.classList.add('vu','fini'));
     document.getAnimations().forEach(a=>{try{if(a.effect&&a.effect.getComputedTiming().endTime!==Infinity)a.finish()}catch(e){}})});
   await p.waitForTimeout(250);
   const premiere=!tout.__vu;tout.__vu=1;
@@ -238,7 +242,8 @@ for(const [nom,js] of etats){
         const plein=!(e.textContent||'').trim()&&!e.querySelector('svg,img');
         if(rond&&(bg.t==='v'||bg.t==='r')){if(!e.closest('.cpt-cv,.cpd-plot,.cpd-courbe,.ap-sp,.ap-br'))note('accent',e,'point '+(bg.t==='v'?'vert':'rouge')+' (état)','')}   // le point d'une courbe dit le gain ou la perte de sa valeur
         else if(plein&&(q.width<=34||q.height<=34)){if(bg.a<.88)note('translucide',e,(bg.t==='c'?'barre colorée':'barre '+(bg.t==='v'?'verte':'rouge'))+' translucide '+bg.a.toFixed(2),'')}
-        else if((bg.t==='v'||bg.t==='r')&&q.width>14){
+        // (une barre d'un graphique en colonnes du marché : pleine, au vert d'un gain ou au rouge d'une perte)
+        else if((bg.t==='v'||bg.t==='r')&&q.width>14&&!e.closest('.stm-mo-b,.stm-jc-bar,.stm-sem-b')){
           // l'étiquette pleine d'une valeur (la dernière valeur d'une courbe, façon Bourse) : un chiffre blanc sur le vert d'un gain
           const val=/^[+−-]?\$?[\d.,]+\s?[kKM%]?$/.test((e.textContent||'').trim());
           if(!(val&&bg.a>=.88))note('accent',e,'fond '+(bg.t==='v'?'vert':'rouge')+(bg.a<.88?' translucide':''),(e.textContent||'').trim())}}

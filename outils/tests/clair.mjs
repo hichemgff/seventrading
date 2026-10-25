@@ -5,6 +5,7 @@
 // les deux apparences, les graphiques Lightweight Charts, la palette ⌘K, le menu du compte, l'ancien thème, le téléphone.
 import {ouvrir,empireGros,OBJECTIFS_JS,S} from './base.mjs';
 import fs from 'fs';
+import {fabSerie,fabHeures} from './marchefab.mjs';
 const W=+(process.argv[2]||1440),H=+(process.argv[3]||900),TEL=W<700;
 let ko=0;const ok=(c,m)=>{console.log((c?'OK   ':'ÉCHEC ')+m);if(!c)ko++};
 const geler=p=>p.evaluate(()=>{document.querySelectorAll('.cpx-rv,.jd-rv,.dsc-rv,.obj-pl,.cpd').forEach(e=>e.classList.add('vu','fini'));
@@ -14,6 +15,9 @@ import {AUDIT} from './clairaudit.mjs';
 
 const {b,p,errs,fin}=await ouvrir(8930+(W%7),W,H,false);
 await empireGros(p);await p.evaluate(OBJECTIFS_JS);
+// « Le marché » des Statistiques : les séances fabriquées de marchefab.mjs (api/serie ?h=1 et ?hh=1)
+await p.route(/\/api\/serie\?.*\bh{1,2}=1/,r=>{const u=new URL(r.request().url()),s=u.searchParams.get('s'),d=u.searchParams.get('hh')==='1'?fabHeures(s):fabSerie(s);
+  return d?r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(d)}):r.fulfill({status:404,contentType:'application/json',body:'{}'})});
 
 // ═══ 1. Sombre par défaut ═══
 let E=await p.evaluate(()=>({cl:document.documentElement.classList.contains('clair'),cs:getComputedStyle(document.documentElement).colorScheme,
@@ -69,7 +73,8 @@ ok(await p.evaluate(()=>jdClair()),'Clair choisi : l\'appareil en sombre ne le c
 await p.evaluate(()=>closeSettings());await p.waitForTimeout(400);
 
 // ═══ 3. En clair, chaque vue se lit ═══
-const VUES=[['home'],['phase','challenge'],['phase','funded'],['fiche'],['stats'],['calendar'],['goals'],['payout'],['compta-global'],['risk'],['comparateur'],['sim'],['commu'],['dico'],['learning'],['js',"switchView('learning');LRN.ray='tous';LRN.niv=0;lrnOnglet('biblio')",'learning-biblio'],
+const VUES=[['home'],['phase','challenge'],['phase','funded'],['fiche'],['stats'],['js',"switchView('stats');stmVue('marche')",'stats-marche'],['js',"stmAller('nature')",'stats-marche-nature'],
+  ['js',"stmAller('heures')",'stats-marche-heures'],['js',"stmAller('comparer');stmComparerCharger()",'stats-marche-comparer'],['js',"stmVue('trades');switchView('stats')",'stats-trades'],['calendar'],['goals'],['payout'],['compta-global'],['risk'],['comparateur'],['sim'],['commu'],['dico'],['learning'],['js',"switchView('learning');LRN.ray='tous';LRN.niv=0;lrnOnglet('biblio')",'learning-biblio'],
   ['js',"switchView('learning');lrnOnglet('ent');lrnQzAction('lancer')",'learning-ent'],['js',"lrnOuvrir('pf-drawdown')",'learning-lecon'],['js',"lrnOuvrir('lm-niveaux')",'learning-schemas'],
   ['js',"lrnOuvrir('st-silver')",'learning-strategie'],['js',"lrnOuvrir('ann-cpi')",'learning-annonce'],['js',"lrnParcoursOuvrir('debuter')",'learning-parcours'],['empire'],['profil'],['equation'],['trading']];
 const R={};

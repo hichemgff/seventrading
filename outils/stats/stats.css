@@ -1071,3 +1071,76 @@ html.v2-calme #st2 :is(.st2-sc .ligne,.st2-co-l){stroke-dasharray:none!important
   #st2 .st2-per>button{padding-left:12px;padding-right:12px}
   #st2 .st2-mini dd{white-space:normal}
 }
+
+/* ══ La page qui défile (25 octobre 2026) : le sommaire suit la lecture, chaque rubrique se pose sous la précédente ══ */
+#st2 .st2-nav-c{display:none}
+#st2 .st2-pl-sur{display:block}
+#st2 .st2-rubq .st2-pl-sur,#st2 .st2-carteq .st2-pl-sur{color:rgba(235,235,245,.48)}
+@media (max-width:640px){
+  #st2 .st2-nav-l{display:none}
+  #st2 .st2-nav-c{display:inline}
+}
+
+/* ══ La carte des séances (la carte thermique) ══
+   Une case par jour : quatre paliers de vert et de rouge pleins (le vert et le rouge d'Apple mêlés au noir de la plaque :
+   des couleurs opaques, jamais une transparence), l'orange d'une journée à l'équilibre, le gris d'un jour sans séance. */
+#st2 .st2-carte{display:flex;flex-direction:column;gap:12px;margin-top:16px;min-width:0;container-type:inline-size;container-name:st2h}
+#st2 .st2-hg{display:grid;grid-template-columns:64px repeat(var(--c),minmax(0,1fr)) minmax(112px,max-content);gap:6px;min-width:0}
+#st2 .st2-hr,#st2 .st2-hmo{display:contents}
+#st2 .st2-hmo>span{grid-column:1/-1;padding:10px 2px 2px;font-size:11.5px;font-weight:650;letter-spacing:.05em;text-transform:uppercase;color:rgba(235,235,245,.5)}
+#st2 .st2-hmo:first-of-type>span{padding-top:0}
+#st2 .st2-hh0,#st2 .st2-hh{display:flex;align-items:flex-end;justify-content:center;padding:0 2px 2px;font-size:11.5px;font-weight:600;color:rgba(235,235,245,.55)}
+#st2 .st2-hhs{justify-content:flex-end}
+#st2 .st2-hw{display:flex;align-items:center;font-size:12px;font-weight:550;color:rgba(235,235,245,.62);white-space:nowrap}
+#st2 .st2-hcc{display:flex;min-width:0}
+#st2 .st2-hc{all:unset;box-sizing:border-box;position:relative;display:flex;align-items:center;justify-content:center;flex:1 1 auto;min-width:0;height:38px;border-radius:9px;
+  background:#1F1F21;font-size:12.5px;font-weight:650;color:#fff;font-variant-numeric:tabular-nums;letter-spacing:-.01em;transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s}
+#st2 button.st2-hc{cursor:pointer}
+#st2 button.st2-hc:hover{transform:scale(1.06);z-index:2;box-shadow:0 0 0 2px #F2F2F7!important}
+#st2 button.st2-hc:focus-visible{outline:2px solid #fff;outline-offset:2px;z-index:2}
+#st2 .st2-hc b{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:clip;max-width:100%;padding:0 4px}
+#st2 .st2-hc.vide{background:#1C1C1E;border:1px solid rgba(255,255,255,.05)}
+#st2 .st2-hc.hors{background:transparent;border:1px dashed rgba(255,255,255,.06)}
+#st2 .st2-hc.g1{background:#224F2E}#st2 .st2-hc.g2{background:#26733A}#st2 .st2-hc.g3{background:#2A9B47}#st2 .st2-hc.g4{background:#30D158}
+#st2 .st2-hc.p1{background:#5C2826}#st2 .st2-hc.p2{background:#89302B}#st2 .st2-hc.p3{background:#BB3932}#st2 .st2-hc.p4{background:#FF453A}
+#st2 .st2-hc.z{background:#FF9F43}
+/* un jalon (payout, validé, cramé) : un petit point blanc dans le coin de la case */
+#st2 .st2-hc.jal>i{position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:#fff;border:1.5px solid #1C1C1E}
+#st2 .st2-hc.jal.vide>i{background:#AEAEB2}
+#st2 .st2-hn{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:3px;min-width:0;padding-left:6px;text-align:right}
+#st2 .st2-hn>b{font-size:13.5px;font-weight:650;white-space:nowrap}
+#st2 .st2-hn>b:not(.st2-up):not(.st2-dn):not(.st2-eq){color:rgba(235,235,245,.42)}
+#st2 .st2-hjs{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+#st2 .st2-hj{font-style:normal;display:inline-flex;align-items:center;height:18px;padding:0 7px;border-radius:999px;font-size:10.5px;font-weight:650;background:#2C2C2E;color:rgba(235,235,245,.75);white-space:nowrap}
+#st2 .st2-hj.pay,#st2 .st2-hj.val{color:#30D158}
+#st2 .st2-hj.cra{color:#FF453A}
+/* la ligne « Par jour » : les journées vertes et rouges de chaque jour de la semaine, et leur net */
+#st2 .st2-hp>*{margin-top:6px;padding-top:8px;border-top:1px solid var(--st2-filet)}
+#st2 .st2-hpc{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:default;border-radius:8px}
+#st2 .st2-hpv{display:flex;gap:8px;font-size:12.5px;font-weight:650}
+#st2 .st2-hpc small{font-size:11px;font-weight:600}
+#st2 .st2-hpc small:not(.st2-up):not(.st2-dn){color:rgba(235,235,245,.5)}
+#st2 .st2-hnt>b{font-size:14.5px}
+/* la légende */
+#st2 .st2-hleg{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:11.5px;color:rgba(235,235,245,.55)}
+#st2 .st2-hleg .st2-hc{display:inline-block;flex:0 0 18px;width:18px;height:12px;border-radius:3px}
+#st2 .st2-hleg>span{margin:0 4px}
+#st2 .st2-hleg em{font-style:normal;margin-left:8px;color:rgba(235,235,245,.45)}
+#st2 .st2-hleg-j{display:inline-flex;gap:4px;margin-left:auto}
+#st2 .st2-hplus{align-self:flex-start;display:inline-flex;align-items:center;gap:8px}
+#st2 .st2-hplus[aria-expanded="true"] .st2-det-ch{transform:rotate(180deg)}
+/* une carte étroite : les montants quittent les cases (la bulle les dit), les cases se resserrent */
+@container st2h (max-width:640px){
+  #st2 .st2-hg{grid-template-columns:44px repeat(var(--c),minmax(0,1fr)) minmax(64px,max-content);gap:4px}
+  #st2 .st2-hc{height:40px;border-radius:8px}
+  #st2 .st2-hg{gap:3px}
+  #st2 .st2-hc b{display:none}
+  #st2 .st2-hw{font-size:11px}
+  #st2 .st2-hn>b{font-size:12px}
+  #st2 .st2-hj{height:16px;padding:0 5px;font-size:9.5px}
+  #st2 .st2-hpv{gap:4px;font-size:11.5px}
+  #st2 .st2-hleg-j{margin-left:0}
+}
+@media (max-width:860px){
+  #st2 .st2-hplus{min-height:40px}
+}

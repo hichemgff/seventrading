@@ -16,7 +16,9 @@
 /* ══ La barre : « Statistiques », la pastille « Swing », la période, le filtre des comptes ══ */
 #sws .sws-mode{gap:5px;cursor:help}
 #sws .sws-mode svg{width:13px;height:13px;flex:0 0 13px;color:rgba(235,235,245,.72)}
-#sws .sws-b2{display:flex;align-items:center;gap:10px;min-width:0;max-width:100%;flex:0 1 auto}
+#sws .sws-b2{display:flex;align-items:center;gap:10px;min-width:0;max-width:100%;flex:0 1 auto;margin-left:auto}
+/* Quand la période et le filtre ne tiennent pas à côté du titre, ils passent sur leur propre ligne (à droite). */
+#sws .st2-b1{flex-wrap:wrap;row-gap:10px}
 #sws .sws-b2>.st2-b-r{flex:0 1 auto;min-width:0}
 /* Le filtre : une capsule grise d'Apple (le logo du compte, son nom, le chevron) qui ouvre sa liste */
 #sws .sws-cf{all:unset;box-sizing:border-box;flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;height:36px;max-width:250px;min-width:0;padding:0 13px 0 7px;border-radius:999px;cursor:pointer;

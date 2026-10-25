@@ -113,7 +113,7 @@ html.v2.clair :is(.acc-seg,.phase-toggle,.chart-tabs,.outil-tabs,.jd-design-seg,
 html.v2.clair :is(.cpt-mot,.cpt-s-mot,.a2-ca-mot,#acc2 .a2-pu>.vt-s-mot,.dc2-p-mot,.dc2-s-mot,.lrn-s-mot,.kal-salle .kal-k>.kal-s-mot,
   :is(#vt-host,#acc2) .vt-salle>.vt-s-mot,#soc-host .cc-mot,.cm-s-mot,.cp-salle .cp-bilan>.cp-s-mot,.cpd-dec .mot,.cpt-fh-dec .mot,
   .cy2-pl-dec .mot,.cy2-s-mot,.dsc-c-dec .mot,.dsc-pl-dec .mot,.dsc-s-mot,.emp-pl-dec .mot,.emp-s-mot,.obj-c-mot,.obj-pl-dec .mot,
-  .obj-s-mot,#st2 .st2-pl-dec .mot,#st2 .st2-s-mot,#view-admin .adm-hero>.adm-s-mot,#jdc#jdc#jdc#jdc#jdc){
+  .obj-s-mot,#st2 .st2-pl-dec .mot,#st2 .st2-s-mot,#stm .stm-s-mot,#view-admin .adm-hero>.adm-s-mot,#jdc#jdc#jdc#jdc#jdc){
   background:linear-gradient(180deg,rgba(60,60,67,.055),rgba(60,60,67,.008) 88%)!important;-webkit-background-clip:text!important;background-clip:text!important}
 /* La médaille des comptes : sur le clair, le disque prend le dégradé du ton vers le blanc (le métal clair), la piste une
    teinte pâle du ton, comme les anneaux d'Activité d'Apple en mode clair */
@@ -275,3 +275,28 @@ html.v2.clair :is(.cm-compo-dans button.on,.cm-chip.on,.cm-jours button.on,.cm-e
   background:#1D1D1F!important;background-image:none!important;color:#FFFFFF!important;box-shadow:none!important}
 html.v2.clair :is(.cm-compo-dans button.on,.cm-chip.on,.cm-jours button.on,.cm-e-tags button.on,.cm-pk-cpts button.on,.cm-xp-mb.on,.cm-xp-ch>button.on,#jdc#jdc#jdc#jdc#jdc) :is(svg,b,span:not([class*=logo]),strong){color:#FFFFFF!important}
 html.v2.clair :is(.cm-pk-cpts button.on em,.cm-xp-ch>button.on em,#jdc#jdc#jdc#jdc#jdc){color:rgba(255,255,255,.72)!important}
+
+/* Les cartes thermiques des Statistiques (la carte des séances de « Mes trades », la carte des mois du « Marché ») : sur le
+   clair, les teintes d'Apple en clair — les cases calmes pâles au chiffre noir, les cases fortes pleines au chiffre blanc —,
+   l'orange de l'équilibre au chiffre noir. Les sélecteurs de « Le marché » (Mes trades · Le marché, la période, le
+   sommaire, les marchés) : le pouce blanc et l'ombre d'iOS. */
+html.v2.clair :is(#st2 .st2-hc,#stm .stm-mc,#jdc#jdc#jdc#jdc#jdc){background:#E5E5EA!important;color:#1D1D1F!important}
+html.v2.clair :is(#st2 .st2-hc.vide,#stm .stm-mc.vide,#jdc#jdc#jdc#jdc#jdc){background:#F2F2F7!important}
+html.v2.clair :is(#st2 .st2-hc.hors,#jdc#jdc#jdc#jdc#jdc){background:transparent!important}
+html.v2.clair :is(#st2 .st2-hc.g1,#stm .stm-mc.g1,#jdc#jdc#jdc#jdc#jdc){background:#D6F3DF!important;color:#1D1D1F!important}
+html.v2.clair :is(#st2 .st2-hc.g2,#stm .stm-mc.g2,#jdc#jdc#jdc#jdc#jdc){background:#9EE2B0!important;color:#1D1D1F!important}
+html.v2.clair :is(#st2 .st2-hc.g3,#stm .stm-mc.g3,#jdc#jdc#jdc#jdc#jdc){background:#2DA44E!important;color:#FFFFFF!important}
+html.v2.clair :is(#st2 .st2-hc.g4,#stm .stm-mc.g4,#jdc#jdc#jdc#jdc#jdc){background:#1F7A35!important;color:#FFFFFF!important}
+html.v2.clair :is(#st2 .st2-hc.p1,#stm .stm-mc.p1,#jdc#jdc#jdc#jdc#jdc){background:#FBDCD9!important;color:#1D1D1F!important}
+html.v2.clair :is(#st2 .st2-hc.p2,#stm .stm-mc.p2,#jdc#jdc#jdc#jdc#jdc){background:#F7ABA4!important;color:#1D1D1F!important}
+html.v2.clair :is(#st2 .st2-hc.p3,#stm .stm-mc.p3,#jdc#jdc#jdc#jdc#jdc){background:#FF3B30!important;color:#FFFFFF!important}
+html.v2.clair :is(#st2 .st2-hc.p4,#stm .stm-mc.p4,#jdc#jdc#jdc#jdc#jdc){background:#D70015!important;color:#FFFFFF!important}
+html.v2.clair :is(#st2 .st2-hc.z,#stm .stm-mc.z,#jdc#jdc#jdc#jdc#jdc){background:#FFB340!important;color:#1D1D1F!important}
+html.v2.clair :is(#st2 .st2-hc :is(b,span),#stm .stm-mc>span,#jdc#jdc#jdc#jdc#jdc){color:inherit!important}
+html.v2.clair :is(#stm .stm-mc.cours,#jdc#jdc#jdc#jdc#jdc){outline-color:#1D1D1F!important}
+html.v2.clair :is(#stm .stm-cb-a,#jdc#jdc#jdc#jdc#jdc){fill:#F7ABA4!important}
+html.v2.clair :is(#stm .stm-tu.on,.stm-vue>button.on,#stm .stm-per>button.on,#stm .stm-nav-pil,#jdc#jdc#jdc#jdc#jdc){background:#FFFFFF!important;color:#1D1D1F!important;
+  box-shadow:0 0 0 .5px rgba(0,0,0,.04),0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04)!important}
+html.v2.clair :is(#stm .stm-tu.on .stm-tu-n,#jdc#jdc#jdc#jdc#jdc){color:rgba(60,60,67,.7)!important}
+html.v2.clair :is(#stm .stm-tu.on .stm-tu-v.stm-up,#jdc#jdc#jdc#jdc#jdc){color:#248A3D!important}
+html.v2.clair :is(#stm .stm-tu.on .stm-tu-v.stm-dn,#jdc#jdc#jdc#jdc#jdc){color:#D70015!important}

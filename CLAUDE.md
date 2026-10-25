@@ -962,8 +962,9 @@ analyses ne comptent plus les séances swing des comptes (voir « Les comptes en
   - **Les chiffres** : `swgFermees` / `swgBilan` (l'argent additionne les comptes d'une position ; le R et la réussite la comptent
     une fois). **La barre collante** : la période (30 jours · Ce mois · 3 mois · Cette année · Depuis le début, sur la date de
     clôture, comparée à sa jumelle), le filtre des comptes (`#sws-cf` → `#sws-pop.jd-cf-pop`, `role=listbox` : tous tes comptes,
-    les comptes du swing rangés par phase, « Hors compte Minotor » ; feuille en bas d'écran au téléphone), les cinq rubriques en
-    onglets.
+    les comptes du swing rangés par phase, « Hors compte Minotor » ; feuille en bas d'écran au téléphone), « Mes positions · Le
+    marché » à côté du titre, et **le sommaire** : comme « Mes trades », une seule page qui défile (`SWS_SOMM` : L'essentiel et les
+    cinq rubriques ; `swsAller`, `swsSuivre`, le pouce qui suit la lecture ; plus d'onglets, 25 octobre 2026).
   - **L'essentiel** (`#sws-verdict`) : le net réalisé et son écart à la jumelle, la courbe du cumul position après position (la
     jumelle en tirets gris, viseur) et une barre pleine par position ; l'espérance en R, le profit factor, la réussite face à
     l'équilibre (anneau d'Activité), le plus gros recul et les positions pour le rattraper. **Le coach** (`swsCoach`) : « À faire à
@@ -5400,18 +5401,34 @@ concentration `top1` / `top3` / `n80`), constats `D.cts`, firmes `D.F`. **La pé
 rouge) et se compare à sa **période jumelle** (les 30 jours d'avant, le mois d'avant à la même date… ; en « Depuis le début », tes 30
 derniers jours contre les 30 d'avant : `D.tend`, `st2Base`). État dans `ST2` (`localStorage` `jd-st2` : période, rubrique ouverte
 `rub`, détails dépliés `det`, pas de la courbe…).
-**L'ordre de lecture**, de haut en bas : la barre collante (titre, période, **les cinq onglets**), **l'essentiel**, **le mot du
-coach**, puis **une seule rubrique ouverte** (`#st2-rub`, `role=tabpanel`). Plus de longue page à neuf plaques ni de sommaire qui
-suit la lecture.
-- **Les onglets** (`ST2_RUBS`, `st2NavHTML`, `role=tablist` dans le sélecteur segmenté d'Apple, tabindex itinérant ; flèches,
-  Début, Fin déplacent le focus, Entrée ou Espace ouvre la rubrique, `st2Onglet`) : **Résultat** « Est-ce que je gagne ? »,
-  **Edge** « Où est mon edge ? », **Horaires** « Quand je gagne, quand je perds ? », **Erreurs** « Mes erreurs qui coûtent »,
-  **Comptes** « Mes comptes et prop firms ». La réponse de chaque rubrique (`st2RubVerdict`) se lit dans son libellé accessible
-  (« Edge : négatif, −$5.31 par trade », « trop tôt pour juger ») et en tête de la rubrique — **plus de point de couleur** dans
-  les onglets (le style Apple : le vert ne dit qu'un gain) ; son ton (`t-pos`, `t-neg`, `t-nul`, `t-vide` = rien à conclure
-  encore) reste sur la plaque. Ouvrir une rubrique ne redessine que son panneau (`st2Onglet` ; un réglage : `st2RubMaj` ; un
-  bloc : `st2BlocMaj`) ; la page vient à la rubrique sous la barre (`st2DocY` : la place d'un élément sans ses décalages
-  d'entrée). Au téléphone : les cinq noms sans icône, le rail défile, l'onglet choisi au milieu.
+**Une seule page qui défile** (choix de l'utilisateur, 25 octobre 2026 : « on n'y comprend rien, il faut appuyer sur des
+flèches pour aller à l'étape suivante, j'aime pas du tout ; se rapprocher de la section statistiques d'avant le changement, en
+améliorant la navigation » — **plus d'onglets ni de flèches d'une rubrique à l'autre** : ne pas y revenir). De haut en bas : la
+barre collante (le titre, **« Mes trades · Le marché »** — voir « Le marché, dans les Statistiques » —, la période et **le
+sommaire**), **l'essentiel**, **le mot du coach**, **la carte des séances**, puis **les cinq rubriques l'une sous l'autre**.
+- **Le sommaire** (`ST2_SOMM` : L'essentiel, Carte des séances, puis les cinq rubriques ; `st2NavHTML`, dans le sélecteur
+  segmenté d'Apple, `[data-nav]`, `aria-current`) : **un clic mène à sa partie** (`st2Onglet` → `st2Aller` : la page défile
+  jusqu'à elle sous la barre, `st2DocY` — sa place sans ses décalages d'entrée ; une plaque pas encore parue paraît d'emblée),
+  et **le pouce suit la lecture** (`st2Suivre`, au défilement : la dernière partie dont le haut est passé sous la barre ; en bas
+  de page, la dernière ; le mot du coach compte dans « L'essentiel », `st2SommDeEl`) ; après un clic, le pouce reste sur la partie
+  visée le temps du défilement doux (`ST2_NAVV`, lu sur `performance.now()` : l'horloge figée des tests ne le bloque pas). La
+  réponse de chaque rubrique (`st2RubVerdict`) se lit dans son libellé accessible (« Edge : négatif, −$5.31 par trade ») et en tête
+  de la rubrique ; son ton (`t-pos`, `t-neg`, `t-nul`, `t-vide`) reste sur la plaque. Un réglage ne redessine que sa rubrique
+  (`st2RubMaj`), un bloc que lui-même (`st2BlocMaj`). Au téléphone : le nom court (`.st2-nav-c` : Essentiel, Carte, Résultat…),
+  le rail défile, la partie lue au milieu.
+- **La carte des séances** (`#st2-carte`, `st2CarteSecHTML`, `st2CarteDonnees` ; la carte thermique d'avant le cockpit, **revenue
+  à la demande de l'utilisateur** : « tu as enlevé la carte thermique qui était la meilleure chose des statistiques, remets-la ») :
+  sa réponse (les semaines, les journées vertes et rouges, la meilleure et la pire semaine, ton meilleur jour), puis **une ligne par
+  semaine** (le lundi qui l'ouvre, le nom du mois quand il change), **une case par jour de bourse** (le samedi et le dimanche
+  seulement s'ils ont une séance), **son net** (tous comptes additionnés) en couleur pleine — quatre paliers de vert (`g1`…`g4`),
+  quatre de rouge (`p1`…`p4`), tirés des quartiles des journées non nulles de la période (une journée énorme n'écrase pas les
+  autres), l'orange d'une journée à l'équilibre (`z`), une case grise sans séance —, un petit point aux jours de jalon (payout,
+  validé, cramé) ; au bout de chaque ligne, le net de la semaine et ses jalons en pastilles ; en bas, **jour par jour**, les
+  journées vertes et rouges et leur net ; la légende (les paliers et leurs montants, « 1 payout · 1 validé · 1 cramé »). La bulle
+  d'une case : le jour, son net, ses séances, ses trades, ses comptes, ses jalons. **Un clic (ou Entrée) ouvre le jour dans le
+  calendrier** (`data-kal`) ; les flèches vont d'une case à l'autre (`st2CarteTouche`, `role=grid`, tabindex itinérant : ← → dans
+  l'ordre de lecture, ↑ ↓ la même colonne, Début, Fin). Au-delà de 30 semaines, les 26 dernières et « Voir les N semaines
+  d'avant » (`ST2.carteTout`, `st2CarteTout`). Au téléphone, la lettre du jour (`ST2_JC`), les montants courts, des cases de 40 px.
 - **L'essentiel** (`#st2-verdict.st2-salle`, le pupitre) : le net qui compte, son écart à la jumelle, « Tu progresses / recules /
   tiens ton niveau » (ce qui a le plus bougé : dans sa bulle), la couverture, la courbe du cumul (jumelle en fantôme, viseur) et le code-barres
   des journées ; dessous **quatre chiffres clés** (`st2KsHTML`, par trade dès qu'il y a des relevés, sinon par journée) :
@@ -5425,8 +5442,7 @@ suit la lecture.
 - **Une rubrique** (`st2Rub`) : « Rubrique N sur 5 » (pour un lecteur d'écran), la question en titre, **la réponse en une phrase** (`p.st2-rep`), des **blocs**
   (`st2BlocHTML`, `article.st2-bloc`) qui **commencent par leur conclusion** (`p.st2-lec`), avec leur échantillon (« N trades · à
   confirmer » sous 30 trades, 20 journées ou séances : `st2EchHTML`, `ST2_SEUIL` ; une ligne sous son seuil reste grise, « trop
-  peu »), leur graphique, et **le détail qui se déplie** (`st2DetHTML`, `aria-expanded`, gardé dans `ST2.det`) ; au pied, la
-  question d'avant et la suivante.
+  peu »), leur graphique, et **le détail qui se déplie** (`st2DetHTML`, `aria-expanded`, gardé dans `ST2.det`).
   - **Résultat** : journées vertes, journée moyenne et médiane, meilleure, pire ; ta courbe (cumul, journées, semaines, mois) ;
     **ton plus gros recul** (du sommet au creux, rattrapé en N journées ou ce qu'il reste à reprendre, la courbe sous l'eau) ;
     **ta régularité** (une journée sur deux entre Q1 et Q3, la médiane, l'écart-type : `st2Quart` ; ce que pèse la meilleure
@@ -5438,7 +5454,7 @@ suit la lecture.
     Discipline** (`st2HorDsc` : les trades pris dans tes fenêtres — la fiche du compte, sinon les règles « Trader uniquement de …
     à … » —, dedans face à dehors ; « Régler mes horaires ») ; les jours de la semaine ; les jours d'annonce face aux jours calmes.
   - **Erreurs** : **le classement** (`st2ListeBloc` : fuites et pistes de la plus chère à la moins chère, preuve, geste, « Ajouter
-    cette règle », « Voir le détail » qui ouvre la rubrique du constat et allume son bloc `st2Flash` ; puis ce qui marche, à
+    cette règle », « Voir le détail » qui mène au bloc du constat et l'allume, `st2Flash` ; puis ce qui marche, à
     garder) ; **combien de trades par séance** (`st2Surtrading` : le résultat d'une séance selon son nombre de trades — 1, 2 à 3,
     4 à 6, 7 à 10, plus de 10, trois séances au moins par groupe — et le rang du trade) ; après une perte (revanche, à froid,
     lendemain d'une journée rouge) ; **tes perdants durent-ils plus longtemps** (`st2Durees`) ; **ta taille** (`st2Tailles` : par
@@ -5495,7 +5511,7 @@ symbole blanc ; **les blocs** et les cartes du coach en gris très léger (`--st
 certificat ; les pastilles d'état sont celles d'Apple (`.ap-badge` : « À jour » sans point vert, « Échantillon court », « N trades
 · à confirmer », « Solide » / « À confirmer (N) ») ; symboles façon SF Symbols (`st2Ico` passe par `jdSF` pour `ratio`, `esper`,
 `brut`, `import`, `regu`, `serie`, `taille`, `stop`, `nombre`, `instr` — `ST2_SF` ; `#st2 svg>svg.jd-sfi` garde 88 % de la case) ;
-barre collante et onglets aux gris d'Apple (piste `rgba(118,118,128,.24)`, pouce `#5C5C61`). **Le coach** : cartes neutres, tuile
+barre collante et sommaire aux gris d'Apple (piste `rgba(118,118,128,.24)`, pouce `#5C5C61`). **Le coach** : cartes neutres, tuile
 d'icône grise, le gros chiffre vert ou rouge **seulement** s'il dit un gain (+$…) ou une perte (−$…), blanc sinon (`st2CtCls`) ;
 **une seule action dorée**, « Ajouter à ma Discipline » de la carte « À faire » ; dans le classement des erreurs, « Ajouter cette
 règle » est une capsule de verre. **Les listes** (le classement des erreurs, la règle de constance, les prop firms) : **des listes
@@ -5522,14 +5538,102 @@ chaque compte avec les mêmes `id` — une seule décision, jamais entre comptes
 l'heure du relevé (`data.tvFuseau`), décalage lu une fois par semaine dans le cache `ST2_OFF`, jamais d'`Intl` par trade. Pendant un
 rendu, `firmGroupOf` est mémorisé (`st2AvecCache`). La barre collante vit dans un dock `.st2-dock` collé sous la bande défilante ;
 collée (`#st2.st2-colle`), un voile opaque masque ce qui défile derrière. Bulles maison `st2Tip` (`data-st`, une seule `#st2-tt`) ; au
-clavier, la bulle suit l'élément quand la page défile pour le montrer. La rubrique paraît au défilement (`st2Reveler`). Arrivée
+clavier, la bulle suit l'élément quand la page défile pour le montrer. Chaque plaque paraît au défilement (`st2Reveler`). Arrivée
 (`stEntree` posé par `switchView`) : cascade, tracés, anneaux qui se tracent, chiffres qui montent ; `saveUserData` → `st2Planifier`
 (un rendu sans animation, défilement et focus gardés). Les phrases prennent les formes accordées de la période (`B.sur` « sur les 30
 derniers jours » / « en octobre 2026 » / « sur toute ton histoire », `B.dela`, `B.prec.aux` « aux 30 jours d’avant ») : ne jamais
 coller `B.lib` derrière une préposition ; un montant ne se coupe jamais après son signe (`st2Nw`), un pourcentage garde son espace
 insécable. Le cœur des anneaux d'issue reste dans le disque libre sous l'arc (contrôlé par le test). Compte neuf : page vierge
-`#st2-vierge`. Rien en mouvement réduit. Injecté par `python3 outils/comparateur/injecte.py`. Test : `stats2.mjs` (1440 900,
-390 844, 360 740).
+`#st2-vierge` (avec « Mes trades · Le marché » : le marché se lit même sans un trade). **En clair** (`clair.css`), les paliers de la
+carte : les pâles au chiffre noir, les forts pleins au chiffre blanc (`#2DA44E`, `#1F7A35` ; `#FF3B30`, `#D70015`). Rien en
+mouvement réduit. Injecté par `python3 outils/comparateur/injecte.py`. Test : `stats2.mjs` (1440 900, 390 844, 360 740).
+
+### Le marché, dans les Statistiques (`outils/stats/marche-moteur.js`, `marche-page.js`, `marche-page.css`)
+
+Demande de l'utilisateur (25 octobre 2026) : « rajouter une partie à l'intérieur des statistiques, des statistiques de marché sur le
+Nasdaq, le S&P 500, le Dow Jones, l'or… dans le temps, depuis 1 an, 2 ans, 5 ans, 10 ans, 20 ans : comment il s'est comporté, les
+mois compliqués ou pas, les jours qui sont directionnels ou qui ont du retracement et bien d'autres choses ; fais-moi quelque chose
+d'exceptionnel ». Déployé directement. **Une lecture du passé, jamais une prévision ni un conseil** (le pied de la page le dit ; aucun
+« acheter », « vendre », « tu devrais »). Aucune source n'est nommée à l'écran.
+- **L'entrée** : en tête des Statistiques, à côté du titre, le sélecteur segmenté **« Mes trades · Le marché »** (« Mes positions ·
+  Le marché » en mode Swing ; `stmVueSegHTML`, `.stm-vue`, `role=radiogroup`, ← → Début Fin) — posé par `stats.js` et `sw-stats.js`,
+  aussi sur leurs pages vierges (le marché se lit sans un trade). `stmVue('marche' | 'trades')` : « Le marché » prend la place de la
+  page (l'hôte `#stm`, posé après `#st2` et `#sws`, qui se cachent sans être détruits) ; le choix, le marché et la période sont gardés
+  (`localStorage` `jd-stm`). Seulement dans le nouveau design.
+- **Les dix marchés** (`STM_INSTR`, `stmInstr`) : Nasdaq 100 (`^NDX`), S&P 500, Dow Jones, Russell 2000 (les indices de la séance de
+  Wall Street), l'or (`GC=F`) et le pétrole WTI (`CL=F`), le DAX et le CAC 40 (leur séance de 9:00 à 17:30), le bitcoin (sept jours
+  sur sept) et l'euro face au dollar (`6E=F`) ; chacun sa séance (`sess` : `us`, `eu`, `24`, `7j` — pas de gap d'ouverture pour ce
+  qui traite presque 24 h sur 24), son unité de mouvement (points, dollars, pips : `stmMv`) et ses seuils de « séance qui bouge »
+  (`ech`). Le marché se choisit dans **la liste** de la barre (`stmPopOuvrir`, `#stm-pop`, `role=listbox`, rangée par groupes
+  `STM_GROUPES` — indices américains, Europe, matières premières, devises et crypto ; flèches, Entrée, Échap) ou **ses tuiles** en tête
+  du bilan (le sigle, le nom, la performance de la période quand son historique est là).
+- **Les périodes** (`STM_PER`, sélecteur segmenté) : **1 an · 2 ans · 5 ans · 10 ans** (par défaut) **· 20 ans · 30 ans · Tout** — des
+  mois entiers (10 ans = les 120 derniers mois, le mois en cours compris) ; une période plus longue que l'historique du marché est
+  éteinte (`stmPerOk` ; l'or et le pétrole commencent en 2000, le bitcoin en 2014) et se lit comme « Tout » (`stmPerEff`).
+- **La page** : une seule page qui défile, comme « Mes trades » — la barre collante (`.stm-dock` : le titre, « Mes trades · Le
+  marché », le marché, la période ; puis **le sommaire** `STM_SOMM`, `.stm-nav` : un clic mène à sa partie, `stmAller` ; le pouce
+  suit la lecture, `stmSuivre`, `STM.lock` sur `performance.now()`) ; dix parties (`stmSecHTML` : un petit titre, la question, **la
+  réponse en une phrase**, puis des blocs `.stm-bl` qui commencent par leur conclusion `.stm-lec`), chacune paraît au défilement
+  (`.stm-rv`) :
+  1. **Le bilan** (`stmSalleHTML`, le pupitre `.stm-salle` et le sigle en mot géant, le seul de la page) : le dernier cours et sa
+     variation, **la performance de la période en grand** et par an (`cagr`), « du … au … · N séances » ; **le cours** sur la période
+     en échelle logarithmique (`stmCourbeHTML` : trait plein vert ou rouge selon la période, le viseur et sa bulle au survol, les
+     années en bas) et **sous l'eau** dessous (l'écart au plus haut, en rouge plein) ; six chiffres : volatilité annualisée, plus
+     forte baisse (et le jour où le plus haut a été repris), séances en hausse (l'anneau d'Activité), amplitude d'une séance (en % et
+     en unités du marché), l'écart au plus haut historique, meilleure · pire année.
+  2. **Les mois** : **la carte des mois** (`stmMoisHTML`, la carte thermique année × mois, chaque case la performance du mois — quatre
+     paliers de vert, quatre de rouge, l'orange à l'équilibre —, la colonne de l'année, le mois en cours cerclé ; une bulle par case,
+     les flèches d'une case à l'autre `stmGrilleTouche`, `role=grid` ; la plus récente en haut ; au-delà de 30 années, les 30
+     dernières et « Voir les N années d'avant » `STM.ansTout`) ; **chaque mois en moyenne** (barres pleines autour de zéro, la part de mois en hausse) ; **les mois
+     compliqués** (ceux qui baissent le plus souvent ou le plus fort, `stmCompliques`) et **les plus porteurs** ; **novembre → avril
+     ou mai → octobre** (`stmSemestres`).
+  3. **Les jours** : **les jours particuliers** (`stmSpeciaux` : premier et dernier jour du mois, les échéances d'options du troisième
+     vendredi, les « quatre sorcières », la veille et le lendemain d'un jour férié — face à une séance ordinaire) et **les jours de la
+     semaine** (performance moyenne, part en hausse, amplitude).
+  4. **La nature des séances** (`stmNature`) : **directionnelle** (le corps — ouverture → clôture — fait au moins 60 % du chemin de la
+     séance, `STM_DIR`), **de retracement** (au plus 30 %, `STM_RET` : allée loin, revenue près de son ouverture — en orange),
+     **mixte** entre les deux ; la barre des parts (haussières en vert, baissières en rouge, mixtes en gris, retracement en orange) ;
+     **où se pose la clôture** (cinq tranches de l'amplitude) ; **ce qu'une séance rend** (la part de la montée perdue avant la
+     clôture, et de la descente reprise) ; **et le lendemain ?** (la matrice : la sorte de la séance suivante, face à d'habitude) ;
+     **les séances qui se resserrent** (incluses, englobantes, après une NR7) ; **année par année**.
+  5. **L'amplitude** (`stmAmplitude`) : la répartition des séances (en %, et en unités du marché), **aujourd'hui face au passé**, les
+     séances qui bougent (au-delà des seuils `ech`), année par année.
+  6. **Les gaps** (`stmGaps`, seulement les marchés qui ont une vraie séance d'ouverture — les indices américains et européens ; pas
+     l'or, le pétrole, l'euro ni le bitcoin) : leur taille,
+     **comblés, selon leur taille**, dans la séance.
+  7. **Les heures** (`stmHeures`, sur les bougies d'une heure des deux dernières années, lues quand on arrive à la partie,
+     `stmChargerHH`) : **heure par heure** (amplitude, mouvement moyen, part en hausse ; l'heure du plus haut et du plus bas de la
+     séance) et **la première heure** face à toute la séance ; la séance de la place (Wall Street : 7 tranches depuis 9:30 à New
+     York, changements d'heure suivis ; Francfort et Paris : 9 tranches ; le reste en heures de Paris).
+  8. **Séries et réactions** (`stmSeries`) : **après une série** de séances en hausse ou en baisse, **après une grosse séance**.
+  9. **Les records** (`stmRecords`) : les meilleures et les pires séances, semaines, mois et années, **les plus fortes baisses** (du
+     plus haut au plus bas, le temps de la reprise).
+  10. **Comparer les marchés** (`stmComparerHTML`, lus trois à la fois quand on le demande, `stmComparerCharger`) : **les dix marchés**
+      dans un tableau trié d'un clic sur un titre (`STM_COLS` : performance, par an, volatilité, plus forte baisse, en hausse, amplitude,
+      directionnelles, retracement ; meilleur · pire mois ; un clic sur un marché l'ouvre) et **qui bouge avec qui** (la corrélation
+      des variations quotidiennes, `stmCorr`, une case grise d'autant plus claire que la corrélation est forte).
+- **Le moteur** (`marche-moteur.js`, sans page ni réseau) : `stmPrep` (les séances en objets, datées sans `Date` par `stmCivil`),
+  `stmPeriode`, `stmCalcul(D, per, I, HH)` → `{P, bilan, mois, jours, nature, ampl, gaps, series, records, speciaux…}`, `stmResume`
+  (une ligne de « Comparer ») ; mémorisé par marché et par période (`STM.calc`, `STM.res`, `STM.hcalc`). **Les années sans vraies
+  ouvertures ou sans vrais extrêmes** (la source les remplace par la clôture : les indices américains d'avant 2001 ou 2007, l'or
+  d'avant 2012) sont écartées de ce qui en a besoin (la nature, l'amplitude, les gaps), et la page le dit.
+- **Les données** (`api/serie.js`, aucune nouvelle fonction Vercel) : **`?s=SYM&h=1`** = tout l'historique quotidien, une séance par
+  jour de bourse (`{hist:1, d0, j, o, h, l, c}` : `j` = les jours depuis `d0`, des tableaux — quarante ans en quelques centaines de
+  kilo-octets ; `enHistorique`), cache 6 h ; **`?s=SYM&hh=1`** = les bougies d'une heure des deux dernières années (`{hh:1, b:[[s, o,
+  h, l, c]…]}`), cache 1 h ; `vercel.json` donne 30 s à `api/serie.js`. Lues à la demande (`stmCharger`, `STM.src` : `att`, `D`,
+  `err`) et gardées le temps de la visite. **Une source muette** : un message et « Réessayer », le reste de la page tient.
+- **Au style d'Apple** : le vert d'un gain, le rouge d'une perte, l'orange de l'équilibre et du retracement, le reste en gris (barres
+  et repères neutres `#AEAEB2`, `#636366`) ; des graphiques pleins ; ni liseré ni lueur. Bulles maison (`stmTip`, `data-sm`, une seule
+  `#stm-tt` : survol, clavier, toucher). Au téléphone : les noms courts, les cibles de 40 px, les tableaux qui défilent. **En clair**
+  (`clair.css`) : les paliers de la carte des mois comme ceux de la carte des séances, les sélecteurs au pouce blanc. Rien en
+  mouvement réduit.
+- Tests : `marche.mjs` (1440 900, 390 844 ; les séances fabriquées de `marchefab.mjs` — une marche au hasard à graine fixe pour chaque
+  marché, au format exact de `api/serie.js`, et les bougies d'une heure du Nasdaq 100 sur deux ans —, le moteur recalculé à part, le
+  sélecteur, chaque partie, les périodes, la carte des mois au clavier, la liste des marchés, Comparer et son tri, une source muette
+  et « Réessayer », jamais un conseil ni une source nommée, rien de natif ni qui déborde, le mode Swing) ; `apple.mjs` / `vert.mjs`
+  (états « stats marché », « stats marché or », « stats marché comparer ») et `clair.mjs` (la page en clair).
+- **À valider avec l'utilisateur** : les seuils d'une séance directionnelle (60 %) et de retracement (30 %), les dix marchés et leurs
+  seuils de « séance qui bouge », 10 ans par défaut, les jours particuliers retenus, la corrélation en cases grises.
 
 ### Les comptes : Challenges · Financés · Live (`outils/comptes/`)
 
@@ -6556,7 +6660,8 @@ node obj.mjs              # Objectifs : semaine / mois, cartes, historique, Conf
 node lexique.mjs          # le dictionnaire au survol : le moteur (formes, pluriel, sigles, faux amis), le HTML intact, ce qui n'est jamais souligné, une fois par texte, un texte ajouté / modifié / retiré, la bulle (définition, catégorie, dans l'écran, ne prend pas la souris, curseur), le clic sur le mot (sa fiche ; pas dans ce qui se clique, pas en sélectionnant, pas sur le texte neuf qu'un bouton redessine sous la souris), le défilement et le bouton qui la rangent, Mon profil → Préférences, le dictionnaire, l'ancien thème, la lecture en tranches, rien au doigt
 node learning.mjs 1440 900 # Learning, la bibliothèque du trader : le contenu (63 leçons, identifiants, liens, quiz, jamais un conseil ni une source interdite), le menu, le pupitre, les onglets au clavier, l'accueil (Commence ici, Reprendre, parcours, aujourd'hui, rayons, réviser), la bibliothèque (rayons, niveau, signets, annonces, prop firms), une leçon en pleine page (sommaire, liens vers le dictionnaire et les leçons, quiz à la souris et au clavier, lue au défilement, signet, ← →, Échap qui ramène à l'endroit quitté et rend le focus, un autre appareil qui écrit), une stratégie, une annonce, un parcours, la recherche, le quiz des leçons, les données, les schémas sans chevauchement, les tableaux en cartes au téléphone ; rien qui déborde, rien de natif, cibles de 40 px, mouvement réduit (sans argument : aussi 390 844, 360 740 ; JD_CLAIR=1 en clair)
 node dico.mjs 1440 900   # le dictionnaire et la révision dans Learning : la recherche du haut qui filtre le lexique et garde la main (flèches, Entrée, Échap), catégories, A → Z, fiche (liés, Dans Minotor, Dans Learning, favori, ← →), cartes mémoire (retournement, répétition espacée, série), quiz du lexique (score, correction, record, erreurs en cartes), les anciens liens « dico », palette et G puis D, rien ne déborde, rien de natif (sans argument : aussi 390 844, 360 740, 1280 800)
-node stats2.mjs 1440 900   # Statistiques : le moteur sur des données construites à la main (espérance, profit factor, équilibre, quartiles, recul et temps pour le rattraper, sur-trading, durées, taille après une perte, perte max du jour, règle de constance du comparateur), seuils d'échantillon, l'essentiel en quatre chiffres (réussite en anneau d'Activité), le coach (une seule action dorée), les onglets au clavier (la réponse dans le libellé, sans point de couleur), chaque rubrique (question, réponse, blocs qui commencent par leur conclusion, détail repliable), période et jumelle, comptes linkés, heure de Paris, Discipline ; la forme simplifiée (rien de ce qui explique en vue, chaque phrase retrouvée dans sa bulle et lue par un lecteur d'écran, les chiffres et les actions en vue, ligne MESURE) ; style d'Apple (pupitre sans décor, plaques, blocs et cartes sans liseré, lueur ni mot géant, horloge sans cercle d'or ni rouge, anneaux d'issue d'Apple, aucune matière certificat, le vert et le rouge seulement pour un gain ou une perte) ; palette (graphiques pleins), rien ne déborde, cibles de 40 px, états vides et petits échantillons (et 390 844, 360 740)
+node marche.mjs 1440 900   # Statistiques → Le marché : les séances fabriquées (marchefab.mjs), le moteur recalculé à part (performance, volatilité, mois, nature des séances, jours), « Mes trades · Le marché », chaque partie et le sommaire qui suit la lecture, les heures lues à la demande, la carte des mois au clavier et ses bulles, les périodes (30 ans éteint pour l'or), la liste des marchés (Échap), Comparer (dix lignes, le tri), une source muette et « Réessayer », jamais un conseil ni une source nommée, rien de natif ni qui déborde, cibles de 40 px, mouvement réduit, le mode Swing (et 390 844)
+node stats2.mjs 1440 900   # Statistiques : le moteur sur des données construites à la main (espérance, profit factor, équilibre, quartiles, recul et temps pour le rattraper, sur-trading, durées, taille après une perte, perte max du jour, règle de constance du comparateur), seuils d'échantillon, l'essentiel en quatre chiffres (réussite en anneau d'Activité), le coach (une seule action dorée), une seule page qui défile (le sommaire : un clic mène à sa partie, le pouce suit la lecture, la réponse dans le libellé), la carte des séances (les paliers, la bulle, le clic qui ouvre le calendrier, les flèches, « Voir les N semaines d'avant »), chaque rubrique (question, réponse, blocs qui commencent par leur conclusion, détail repliable), période et jumelle, comptes linkés, heure de Paris, Discipline ; la forme simplifiée (rien de ce qui explique en vue, chaque phrase retrouvée dans sa bulle et lue par un lecteur d'écran, les chiffres et les actions en vue, ligne MESURE) ; style d'Apple (pupitre sans décor, plaques, blocs et cartes sans liseré, lueur ni mot géant, horloge sans cercle d'or ni rouge, anneaux d'issue d'Apple, aucune matière certificat, le vert et le rouge seulement pour un gain ou une perte) ; palette (graphiques pleins), rien ne déborde, cibles de 40 px, états vides et petits échantillons (et 390 844, 360 740)
 
 node coffre.mjs           # coffre-fort : trésor, courbe, vitrine et sceaux, compartiments par firme, justificatifs, dépôt (et 390 844)
 node certificat.mjs       # certificats payout / challenge validé : image 1080×1350, story, nom, téléchargement, communauté (et 390 844)
@@ -6579,7 +6684,7 @@ node swing.mjs 1440 900   # les deux modes et le cockpit Swing : la bascule dans
 node swcomptes.mjs 1440 900 # les comptes en mode Swing : le moteur (une position clôturée écrit son net — brut moins les commissions de la firme — dans une séance swing par compte et par date, idempotent, rouvrir / reclôturer / changer de date, deux positions le même jour, les recherches du scalping qui sautent les séances swing, une date comptée une fois pour les jours de la firme, le mode d'un compte et son filtre) ; Mes comptes (le pupitre, les cartes à 320 × 599, leur contenu, la feuille depuis une carte — le compte coché, les comptes du scalping derrière un interrupteur, Échap —, le menu ⋯, « Tes comptes en swing » au clavier, la liste et son tri, les cours mis à jour à leur place) ; la fiche (l'action, le sommaire, l'ordre des plaques, la note des deux modes, les onglets de l'analyse et leur clé, la courbe par jour, un jour qui allume sa ligne du journal, clôturer depuis la fiche, rouvrir depuis le journal, « Ce compte l'autorise », le mode) ; en Scalping (la séance swing en lecture seule, le mode du compte, Mes comptes filtré) ; la bascule qui reste sur la page ; aucun title, rien de natif, rien qui déborde, cibles de 40 px au téléphone (et 390 844, 360 740)
 node swsections.mjs 1440 900 # toutes les sections en mode Swing ensemble : la bascule de la barre du haut sur chaque page adaptée (Discipline, Statistiques, Calendrier, Objectifs, Comptabilité et ses vues, Coffre-fort, Empire, Communauté, Comparateur, Cycles) — la page reste, se redessine en Swing, le Scalping revient au mot près ; au clavier, depuis le Dictionnaire vers le cockpit ; les séances swing hors des analyses du Scalping (statistiques, calendrier, accueil, équation, Communauté) et dans le solde des comptes ; rien de natif, aucun title, rien qui déborde (et 390 844)
 node swargent.mjs 1440 900 # l'argent en Swing : la comptabilité filtrée Tout · Scalping · Swing (le mode d'une ligne, les lignes sans mode, la feuille et son mode, une ligne ajoutée en Swing), le bilan d'un mode, le coffre-fort ; un membre sans swing voit la page d'avant au caractère près (et 390 844, 360 740)
-node swstats.mjs 1440 900 # les Statistiques de tes positions : le moteur recalculé à part (net, R, réussite, équilibre, recul), l'essentiel, le coach, les cinq rubriques, la période et sa jumelle, le filtre des comptes, la page vierge ; retour au Scalping intact (et 390 844, 360 740)
+node swstats.mjs 1440 900 # les Statistiques de tes positions : le moteur recalculé à part (net, R, réussite, équilibre, recul), l'essentiel, le coach, les cinq rubriques sur une seule page (le sommaire qui suit la lecture, « Mes positions · Le marché »), la période et sa jumelle, le filtre des comptes, la page vierge ; retour au Scalping intact (et 390 844, 360 740)
 node swkal.mjs 1440 900   # le calendrier en Swing : la mesure Positions (cases, traits des positions, colonne Semaine, pupitre, année, panneau du jour, portée), Argent réel du swing, la bascule qui rend le calendrier du Scalping au caractère près (et 390 844, 360 740)
 node swobj.mjs 1440 900   # les objectifs en Swing : les neuf mesures du swing recalculées à part, chaque mode ne voit que les siens, la bibliothèque, Configurer, les suggestions (et 390 844, 360 740)
 node swdisc.mjs 1440 900  # la Discipline à la semaine : la grille (clavier), les règles de la semaine, le score et l'anneau, le mot de la semaine, les 12 semaines, « Vérifié par Minotor » (auto / man), aucun verdict écrit sur un jour, le compte du menu ; retour au Scalping au caractère près (et 390 844, 360 740)

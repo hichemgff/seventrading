@@ -66,6 +66,18 @@ var SWS_SF={lune:'moon',sablier:'hourglass',dist:'chart_bar',jour:'calendar',sor
 function swsGarder(){try{localStorage.setItem('jd-sws',JSON.stringify({per:SWS.per,k:SWS.k,kD:SWS.kD,rub:SWS.rub,pas:SWS.pas,det:SWS.det}))}catch(e){}}
 function swsMonde(){return typeof jdMondeVue==='function'?jdMondeVue('stats'):'reel'}
 function swsRubDe(id){for(var i=0;i<SWS_RUBS.length;i++)if(SWS_RUBS[i].id===id)return SWS_RUBS[i];return null}
+// Le sommaire de la page : l'essentiel puis les cinq rubriques, l'une sous l'autre (plus d'onglets : toute la page se lit en
+// défilant, comme les statistiques du mode Scalping).
+var SWS_SOMM=[{id:'verdict',tab:'L’essentiel',court:'Essentiel',ico:'bilan',cible:'sws-verdict'}]
+  .concat(SWS_RUBS.map(function(r){return {id:r.id,tab:r.tab,court:r.tab,ico:r.ico,cible:'sws-'+r.id}}));
+function swsSommDe(id){for(var i=0;i<SWS_SOMM.length;i++)if(SWS_SOMM[i].id===id)return SWS_SOMM[i];return null}
+function swsSommDeEl(el){
+  if(!el)return null;
+  if(el.closest&&el.closest('#sws-faire'))return 'verdict';
+  for(var i=SWS_SOMM.length-1;i>=0;i--){var c=document.getElementById(SWS_SOMM[i].cible);if(c&&(c===el||c.contains(el)))return SWS_SOMM[i].id}
+  return null;
+}
+var SWS_COUR='verdict', SWS_NAVV=0;
 
 /* ══════════ 2. Les petits outils ══════════ */
 // Les bulles : la page a les siennes (data-st, SWS_TIPS) ; le temps d'un rendu, les aides de stats.js (st2Cel, st2DvHTML,
@@ -480,12 +492,12 @@ function swsRendre(d){
     if(D.vierge)return swsViergeHTML(D);
     var mob=swsMobile();
     return swsBarreHTML(D,mob)+swsVerdictHTML(D)+swsFaireHTML(D)
-      +'<div class="st2-rub" id="sws-rub" role="tabpanel" aria-labelledby="sws-tab-'+SWS.rub+'">'+swsRubHTML(D,SWS.rub)+'</div>';
+      +SWS_RUBS.map(function(r){return swsRubHTML(D,r.id)}).join('');
   });
   swsBrancher(h);
   swsLier(h);
   swsReveler(h);
-  requestAnimationFrame(function(){swsColle();swsNavMarquer(SWS.rub);swsRailCentrer(h);swsOmbresTout(h)});
+  requestAnimationFrame(function(){swsColle();SWS_NAVV=0;swsNavMarquer(SWS_COUR);swsSuivre();swsRailCentrer(h);swsOmbresTout(h)});
   swsFocusRendre(h,fc);
   swsArrivee(h);
   SWS_MODE=0;
@@ -496,7 +508,7 @@ function swsFocusCle(h){
   var att=['data-per','data-pas','data-det','data-sws-act'];
   for(var i=0;i<att.length;i++)if(a.hasAttribute(att[i]))return {sel:'['+att[i]+'="'+a.getAttribute(att[i])+'"]'};
   if(a.id)return {sel:'#'+a.id};
-  if(a.getAttribute('role')==='tab'&&a.hasAttribute('data-rub'))return {sel:'.st2-nav [data-rub="'+a.getAttribute('data-rub')+'"]'};
+  if(a.hasAttribute('data-nav'))return {sel:'.st2-nav [data-nav="'+a.getAttribute('data-nav')+'"]'};
   var sec=a.closest('[id^="sws-"]');
   if(sec){var l=[].slice.call(sec.querySelectorAll('[tabindex="0"],button')), j=l.indexOf(a);if(j>=0)return {sec:sec.id,i:j}}
   return null;
@@ -526,36 +538,27 @@ function swsPas(v){
   s.outerHTML=swsAvecTips(function(){return swsCourbeBloc(D)});
   if(h){swsLier(h);swsFocusRendre(h,fc)}
 }
-// Ouvrir une rubrique : seul le panneau se redessine ; la page vient à la rubrique (o : {defile, bloc, focus}).
+// Aller à une rubrique (le sommaire, « Voir le détail » d'une erreur) : la page y défile ; o.bloc = un bloc à montrer, qui
+// s'allume. Toutes les rubriques sont dans la page, l'une sous l'autre.
 function swsOnglet(id,o){
   o=o||{};
-  if(!swsRubDe(id))return;
-  var h=document.getElementById('sws'), D=window._swsD, p=document.getElementById('sws-rub');
-  if(!h||!D||!p)return;
-  var change=id!==SWS.rub||!document.getElementById('sws-'+id);
-  SWS.rub=id;swsGarder();
-  if(change){
-    SWS_MODE=0;window._swsVis=null;
-    p.innerHTML=swsAvecTips(function(){return swsRubHTML(D,id)});p.setAttribute('aria-labelledby','sws-tab-'+id);
-    h.querySelectorAll('.st2-nav [role=tab]').forEach(function(b){var k=b.getAttribute('data-rub')===id;
-      b.classList.toggle('on',k);b.setAttribute('aria-selected',String(k));b.setAttribute('tabindex',k?'0':'-1')});
-    swsLier(h);swsReveler(h);
-    requestAnimationFrame(function(){swsOmbresTout(h)});
-  }
-  swsNavMarquer(id);
-  if(o.focus){var t=document.getElementById('sws-tab-'+id);if(t)t.focus({preventScroll:true})}
-  if(o.bloc){swsFlash(o.bloc);return}
-  if(o.defile){
-    var s=document.getElementById('sws-'+id);if(!s)return;
-    if(s.classList.contains('st2-rv')&&!s.classList.contains('vu')){s.classList.add('deja');swsVoir(s)}
-    var y=swsDocY(s), top=y-window.scrollY, bas=swsDockBas();
-    if(top<bas+4||top>innerHeight*.55)window.scrollTo({top:Math.max(0,y-bas-14),behavior:swsCalme()?'auto':'smooth'});
-  }
+  if(o.bloc&&document.getElementById(o.bloc)){swsFlash(o.bloc);return}
+  var S=swsSommDe(id);if(S)swsAller(S.cible);
+}
+// La partie qu'on lit : la dernière dont le haut est passé sous la barre collée (en bas de la page, la dernière).
+function swsSuivre(){
+  var h=document.getElementById('sws');if(!h||!h.offsetParent||!h.querySelector('.st2-nav'))return;
+  if(performance.now()<SWS_NAVV)return;
+  var bas=swsDockBas()+56, cur=SWS_SOMM[0].id, der=null;
+  SWS_SOMM.forEach(function(S){var e=document.getElementById(S.cible);if(!e)return;der=S.id;if(e.getBoundingClientRect().top<=bas)cur=S.id});
+  if(der&&window.scrollY>40&&innerHeight+window.scrollY>=document.documentElement.scrollHeight-6)cur=der;
+  if(cur!==SWS_COUR){SWS_COUR=cur;swsNavMarquer(cur)}
 }
 function swsDocY(el){var y=0;while(el){y+=el.offsetTop||0;el=el.offsetParent}return y}
 function swsDockBas(){var d=document.querySelector('#sws .st2-dock');if(!d)return 150;return (parseFloat(getComputedStyle(d).top)||0)+d.offsetHeight}
 function swsAller(id){
   var s=document.getElementById(id);if(!s)return;
+  var so=swsSommDeEl(s);if(so){SWS_COUR=so;swsNavMarquer(so);SWS_NAVV=performance.now()+(swsCalme()?60:1100);setTimeout(swsSuivre,swsCalme()?80:1150)}
   var pl=s.closest('.st2-pl');if(pl&&pl.classList.contains('st2-rv')&&!pl.classList.contains('vu')){pl.classList.add('deja');swsVoir(pl)}
   window.scrollTo({top:Math.max(0,swsDocY(s)-swsDockBas()-14),behavior:swsCalme()?'auto':'smooth'});
 }
@@ -573,7 +576,8 @@ function swsDetBascule(b){
 // La pastille glisse sous l'onglet choisi.
 function swsNavMarquer(id){
   document.querySelectorAll('#sws .st2-nav').forEach(function(nav){
-    var on=nav.querySelector('[data-rub="'+id+'"]'), pil=nav.querySelector('.st2-nav-pil'), r=nav.querySelector('.st2-nav-in');
+    var on=nav.querySelector('[data-nav="'+id+'"]'), pil=nav.querySelector('.st2-nav-pil'), r=nav.querySelector('.st2-nav-in');
+    nav.querySelectorAll('[data-nav]').forEach(function(b){var k=b===on;b.classList.toggle('on',k);if(k)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')});
     if(!pil||!on)return;
     pil.style.width=on.offsetWidth+'px';pil.style.transform='translateX('+on.offsetLeft+'px)';pil.style.opacity='1';
     if(!pil.classList.contains('pret'))requestAnimationFrame(function(){pil.classList.add('pret')});
@@ -681,18 +685,11 @@ function swsBrancher(h){
   document.addEventListener('keydown',function(){h._swsClav=1},true);
   document.addEventListener('pointerdown',function(){h._swsClav=0},true);
   h.addEventListener('scroll',function(e){var t=e.target;if(t&&t.nodeType===1&&t.matches('[data-st2-rail],.st2-nav-in'))swsOmbres(t)},true);
-  window.addEventListener('resize',function(){var x=document.getElementById('sws');if(x&&x.offsetParent){swsOmbresTout(x);swsNavMarquer(SWS.rub);swsPopFermer(true)}},{passive:true});
+  window.addEventListener('resize',function(){var x=document.getElementById('sws');if(x&&x.offsetParent){swsOmbresTout(x);swsNavMarquer(SWS_COUR);swsPopFermer(true)}},{passive:true});
   var rq=0;
-  window.addEventListener('scroll',function(){if(rq)return;rq=requestAnimationFrame(function(){rq=0;swsColle()})},{passive:true});
-  // Le clavier : les onglets (le focus se déplace ; Entrée ou Espace ouvre), les groupes radio (la flèche choisit).
+  window.addEventListener('scroll',function(){if(rq)return;rq=requestAnimationFrame(function(){rq=0;swsColle();swsSuivre()})},{passive:true});
+  // Le clavier : les groupes radio (la flèche choisit).
   h.addEventListener('keydown',function(e){
-    var t=e.target.closest&&e.target.closest('.st2-nav [role=tab]');
-    if(t){
-      var l=[].slice.call(t.parentNode.querySelectorAll('[role=tab]')), i=l.indexOf(t);
-      var j=e.key==='ArrowRight'?i+1:e.key==='ArrowLeft'?i-1:e.key==='Home'?0:e.key==='End'?l.length-1:null;
-      if(j==null)return;e.preventDefault();var c=l[(j+l.length)%l.length];
-      l.forEach(function(x){x.setAttribute('tabindex',x===c?'0':'-1')});c.focus();return;
-    }
     var r=e.target.closest&&e.target.closest('[role=radiogroup] [role=radio]');
     if(r&&h.contains(r)){
       var L=[].slice.call(r.parentNode.querySelectorAll('[role=radio]')), k=L.indexOf(r);
@@ -703,12 +700,13 @@ function swsBrancher(h){
   });
   // Les clics : la période, le filtre, les rubriques, les liens vers un bloc, les détails, les actions.
   h.addEventListener('click',function(e){
-    var b=e.target.closest&&e.target.closest('[data-per],[data-pas],[data-rub],[data-aller],[data-det],[data-sws-act]');if(!b||!h.contains(b))return;
+    var b=e.target.closest&&e.target.closest('[data-per],[data-pas],[data-nav],[data-rub],[data-aller],[data-det],[data-sws-act]');if(!b||!h.contains(b))return;
     if(b.disabled)return;
     if(b.hasAttribute('data-per')){swsPer(b.getAttribute('data-per'));return}
     if(b.hasAttribute('data-pas')){swsPas(b.getAttribute('data-pas'));return}
     if(b.hasAttribute('data-det')){swsDetBascule(b);return}
-    if(b.hasAttribute('data-rub')){cache();swsOnglet(b.getAttribute('data-rub'),{defile:true,bloc:b.getAttribute('data-aller')||'',focus:b.getAttribute('role')==='tab'});return}
+    if(b.hasAttribute('data-nav')){cache();swsOnglet(b.getAttribute('data-nav'));return}
+    if(b.hasAttribute('data-rub')){cache();swsOnglet(b.getAttribute('data-rub'),{bloc:b.getAttribute('data-aller')||''});return}
     if(b.hasAttribute('data-aller')){swsFlash(b.getAttribute('data-aller'));return}
     var a=b.getAttribute('data-sws-act');
     if(a==='filtre'){swsPopOuvrir(b);return}
@@ -728,12 +726,15 @@ function swsOuvrirPosition(){
 function swsBarreHTML(D,mob){
   var n=D.L.length;
   var cov0=(n?a2Plur(n,'position')+' clôturée'+(n>1?'s':''):'Aucune position clôturée')+' · '+a2E(swsFiltreTxt(D))+' · sur la date de clôture';
-  var tete='<div class="st2-b-g"><div class="st2-b-t"><h1 class="st2-t">Statistiques</h1><span class="st2-ajour ap-badge sws-mode"'
-    +swsTip('<div class="a2-tt-h"><b>Mode Swing</b></div><div>Les statistiques de tes positions, sur leur date de clôture. Tes séances de scalping se lisent en mode Scalping.</div><em>'+cov0+'</em>')
-    +' tabindex="0">'+swsIco('swing')+'<span>Swing</span></span></div><p class="st2-cov0 st2-sr">'+cov0+'</p></div>';
+  var tipM=swsTip('<div class="a2-tt-h"><b>Mode Swing</b></div><div>Les statistiques de tes positions, sur leur date de clôture. Tes séances de scalping se lisent en mode Scalping.</div><em>'+cov0+'</em>');
+  // « Mes positions · Le marché » (outils/stats/marche-page.js) : la bulle du mode Swing passe sur « Mes positions » (la
+  // pastille « Swing » laisse sa place pour que la période tienne sur la ligne).
+  var vue=typeof stmVueSegHTML==='function'?stmVueSegHTML().replace('data-stm-vue="trades"','data-stm-vue="trades"'+tipM):'';
+  var tete='<div class="st2-b-g"><div class="st2-b-t"><h1 class="st2-t">Statistiques</h1>'+(vue||'<span class="st2-ajour ap-badge sws-mode"'+tipM
+    +' tabindex="0">'+swsIco('swing')+'<span>Swing</span></span>')+'</div><p class="st2-cov0 st2-sr">'+cov0+'</p></div>';
   var rail='<div class="a2-rail st2-per sws-per" role="radiogroup" aria-label="Période">'+SWS_PERS.map(function(p){var on=D.B.code===p[0];
     return '<button type="button" role="radio" aria-checked="'+on+'" tabindex="'+(on?0:-1)+'"'+(on?' class="on"':'')+' data-per="'+p[0]+'">'+p[1]+'</button>'}).join('')+'</div>';
-  var nav='<nav class="st2-nav" aria-label="Rubriques" data-carre><div class="st2-nav-in" role="tablist" aria-label="Rubriques des statistiques swing" data-carre>'+swsNavHTML(D)+'</div></nav>';
+  var nav='<nav class="st2-nav" aria-label="Sommaire des statistiques swing" data-carre><div class="st2-nav-in" data-carre>'+swsNavHTML(D)+'</div></nav>';
   var filtre=swsFiltreBtnHTML(D);
   // Le sélecteur « Réel · Démo » (seulement pour qui a un compte démo) : devant la période ; au téléphone, dans l'en-tête.
   var seg=swsMondeSeg();
@@ -744,10 +745,10 @@ function swsBarreHTML(D,mob){
 function swsMondeSeg(){return typeof jdMondeSegHTML==='function'?jdMondeSegHTML('stats',{cls:'sws-monde'}):''}
 function swsNavHTML(D){
   var h='<i class="st2-nav-pil" aria-hidden="true"></i>';
-  SWS_RUBS.forEach(function(r){
-    var on=r.id===SWS.rub, V=swsRubVerdict(D,r.id);
-    h+='<button type="button" role="tab" id="sws-tab-'+r.id+'" data-rub="'+r.id+'" aria-controls="sws-rub" aria-selected="'+on+'" tabindex="'+(on?0:-1)+'"'+(on?' class="on"':'')
-      +' aria-label="'+a2E(r.tab+' : '+V.court)+'">'+st2Ico(r.ico)+'<span>'+r.tab+'</span></button>';
+  SWS_SOMM.forEach(function(s){
+    var on=s.id===SWS_COUR, V=swsRubDe(s.id)?swsRubVerdict(D,s.id):null;
+    h+='<button type="button" data-nav="'+s.id+'" aria-controls="'+s.cible+'"'+(on?' class="on" aria-current="true"':'')
+      +' aria-label="'+a2E(s.tab+(V?' : '+V.court:''))+'">'+st2Ico(s.ico)+'<span class="st2-nav-l">'+s.tab+'</span><span class="st2-nav-c" aria-hidden="true">'+s.court+'</span></button>';
   });
   return h;
 }
@@ -1132,14 +1133,7 @@ function swsSecHTML(id,titre,p,droite,corps,cls,o){
 }
 function swsRub(D,id,droite,corps){
   var R=swsRubDe(id), V=swsRubVerdict(D,id), i=SWS_RUBS.indexOf(R);
-  return swsSecHTML(id,R.q,V.rep,droite,corps+swsRubPied(id),'st2-rubq',{ico:R.ico,ton:V.ton,sur:'Rubrique '+(i+1)+' sur '+SWS_RUBS.length+' · '+R.tab});
-}
-function swsRubPied(id){
-  var i=-1;SWS_RUBS.forEach(function(r,k){if(r.id===id)i=k});
-  var pr=SWS_RUBS[i-1], nx=SWS_RUBS[i+1];
-  return '<nav class="st2-rub-pied" aria-label="Les autres rubriques">'
-    +(pr?'<button type="button" class="a2-btn st2-rp p" data-rub="'+pr.id+'"><span aria-hidden="true">‹</span><span>'+pr.q+'</span></button>':'<span></span>')
-    +(nx?'<button type="button" class="a2-btn st2-rp n" data-rub="'+nx.id+'"><span>'+nx.q+'</span><span aria-hidden="true">›</span></button>':'')+'</nav>';
+  return swsSecHTML(id,R.q,V.rep,droite,corps,'st2-rubq',{ico:R.ico,ton:V.ton,sur:'Rubrique '+(i+1)+' sur '+SWS_RUBS.length+' · '+R.tab});
 }
 // Un bloc : sa question, son échantillon, sa conclusion en peu de mots (ce qui l'explique : dans la bulle du titre, et lu
 // par un lecteur d'écran), le graphique, le détail qui se déplie.
@@ -1614,7 +1608,7 @@ function swsViergeHTML(D){
   return '<section class="st2-salle st2-vierge t-nul" id="sws-vierge" aria-labelledby="sws-vierge-t" data-carre>'
     +'<span class="st2-s-mot" aria-hidden="true">'+(dm?'Démo':'Swing')+'</span>'
     +'<div class="st2-s-c"><div class="st2-s-g st2-vi-d">'
-      +'<div class="st2-s-lab'+(seg?' st2-vi-m':'')+'"><h1 class="st2-t">Statistiques · Swing</h1>'+seg+'</div>'
+      +'<div class="st2-s-lab'+(seg?' st2-vi-m':'')+'"><h1 class="st2-t">Statistiques · Swing</h1>'+(typeof stmVueSegHTML==='function'?stmVueSegHTML():'')+seg+'</div>'
       +'<h2 id="sws-vierge-t">'+(dm?'Tes statistiques démo naîtront de tes positions démo':'Tes statistiques naîtront de tes positions')+'</h2>'
       +'<p>'+(dm?'Ouvre une position sur un compte démo, avec son stop et ses cibles, puis clôture-la : ton résultat, ton edge en R, ta tenue et ton exécution à l’entraînement se liront ici, sans jamais se mêler à tes comptes réels.'
         :'Ouvre une position avec son stop et ses cibles, puis clôture-la : ton résultat, ton edge en R, ta tenue, ton exécution et tes comptes se liront ici.')+'</p>'

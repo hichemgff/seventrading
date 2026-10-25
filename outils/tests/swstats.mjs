@@ -105,7 +105,7 @@ const vt=await p.evaluate(()=>{const D=window._swsD,q=s=>document.querySelector(
   return {code:D.B.code,n:D.S.n,nG:D.S.nG,net:D.S.net,esp:D.S.esp,pf:D.S.pf,eq:D.S.eq,dd:D.S.dd,dom:+q('#sws-verdict .st2-net').getAttribute('data-v'),
     tEsp:t('#sws-verdict .st2-kc-esp dd b'),tPf:t('#sws-verdict .st2-kc-pf dd b'),tReu:t('#sws-verdict .st2-kc-reu .st2-k-rv b'),tEq:t('#sws-verdict .st2-kc-reu .st2-k-rv small'),
     tRec:t('#sws-verdict .st2-kc-rec dd b'),tRecS:t('#sws-verdict .st2-kc-rec .st2-k-s'),mot:t('#sws-verdict .st2-s-mot'),chip:t('#sws-verdict .st2-s-cmp'),
-    aria:[...document.querySelectorAll('#sws .st2-nav [role=tab]')].map(b=>b.getAttribute('aria-label'))}});
+    aria:[...document.querySelectorAll('#sws .st2-nav [data-nav]')].map(b=>b.getAttribute('aria-label'))}});
 ok(vt.code==='tout'&&vt.n===16&&vt.nG===10&&Math.abs(vt.net-TOUT.net)<.005&&Math.abs(vt.dom-TOUT.net)<.005,'depuis le début : 16 positions, 10 gagnantes, net '+fM(TOUT.net,true)+' (le net de chaque compte, frais de la firme déduits)');
 ok(Math.abs(vt.esp-TOUT.esp)<1e-9&&vt.tEsp===fR(TOUT.esp),'l’espérance en R : '+fR(TOUT.esp)+' (la moyenne des R)');
 ok(Math.abs(vt.pf-TOUT.pf)<1e-9&&vt.tPf===fPf(TOUT.pf),'le profit factor : '+fPf(TOUT.pf));
@@ -113,7 +113,7 @@ ok(vt.tReu===fPct(TOUT.taux)&&Math.abs(vt.eq-TOUT.eq*100)<1e-9&&vt.tEq==='équil
 ok(Math.abs(vt.dd-TOUT.rec.mt)<.005&&vt.tRec===fM(-TOUT.rec.mt)&&vt.tRecS===(TOUT.rec.rem!=null?'rattrapé en '+TOUT.rec.rem+' position'+(TOUT.rec.rem>1?'s':''):'pas encore rattrapé'),
   'le plus gros recul : '+fM(-TOUT.rec.mt)+', '+vt.tRecS);
 ok(vt.mot==='Tout'&&/^30 derniers jours/.test(vt.chip),'« Depuis le début » : le mot géant « Tout », la pastille des 30 derniers jours');
-ok(vt.aria.length===5&&/^Résultat : oui, \+\$/.test(vt.aria[0])&&/^Edge : positif/.test(vt.aria[1]),'les onglets disent leur réponse ('+vt.aria.slice(0,2).join(' | ')+')');
+ok(vt.aria.length===6&&vt.aria[0]==='L’essentiel'&&/^Résultat : oui, \+\$/.test(vt.aria[1])&&/^Edge : positif/.test(vt.aria[2]),'le sommaire dit la réponse de chaque rubrique ('+vt.aria.slice(1,3).join(' | ')+')');
 
 // Les rubriques, une à une (les plaques paraissent comme si on les avait vues)
 const ouvrirRub=async id=>{await p.evaluate(id=>{swsOnglet(id,{});document.querySelectorAll('#sws .st2-pl.st2-rv').forEach(x=>swsVoir(x))},id);await pause(300)};
@@ -275,24 +275,34 @@ ok(!fe.pop&&fe.f==='sws-cf'&&fe.e==='false','Échap ferme la liste et rend le fo
 // une période sans position pour ce compte
 await p.evaluate(()=>{swsFiltre('APX-1-C');swsPer('mois')});await pause(500);
 const pv=await p.evaluate(()=>({vide:window._swsD.periodeVide,t:(document.querySelector('#sws-verdict h2')||{}).textContent,b:[...document.querySelectorAll('#sws-verdict .st2-vide-b button')].map(x=>x.textContent),
-  faire:!!document.getElementById('sws-faire'),rub:(document.querySelector('#sws-rub .st2-vide-r b')||{}).textContent}));
+  faire:!!document.getElementById('sws-faire'),rub:(document.querySelector('#sws-gain .st2-vide-r b')||{}).textContent}));
 ok(pv.vide&&/^Rien en octobre/.test(pv.t)&&pv.b.includes('Depuis le début')&&!pv.faire&&/Aucune position clôturée/.test(pv.rub||''),'une période vide pour un compte : « '+pv.t+' », « Depuis le début », pas de coach');
 await p.evaluate(()=>{const b=[...document.querySelectorAll('#sws-verdict .st2-vide-b button')].find(x=>x.textContent==='Depuis le début');b.click()});await pause(500);
 const APX=POS.filter(x=>x.comptes.includes('APX-1-C'));
 ok(await p.evaluate(n=>window._swsD.B.code==='tout'&&window._swsD.L.length===n,APX.length),'« Depuis le début » : les '+APX.length+' positions de l’Apex 50K #1');
 await p.evaluate(()=>swsFiltre('tous'));await pause(400);
 
-// ═══ 6. Les onglets au clavier ═══
-await p.evaluate(()=>{swsOnglet('gain',{});window.scrollTo(0,0)});await pause(200);
-await p.focus('#sws-tab-gain');await p.keyboard.press('ArrowRight');await pause(120);
-const o1=await p.evaluate(()=>({f:document.activeElement&&document.activeElement.id,sel:document.getElementById('sws-tab-edge').getAttribute('aria-selected'),rub:SWS.rub}));
-await p.keyboard.press('Enter');await pause(400);
-const o2=await p.evaluate(()=>({f:document.activeElement&&document.activeElement.id,sel:document.getElementById('sws-tab-edge').getAttribute('aria-selected'),rub:SWS.rub,lab:document.getElementById('sws-rub').getAttribute('aria-labelledby'),edge:!!document.getElementById('sws-edge')}));
-await p.keyboard.press('End');await p.keyboard.press(' ');await pause(400);
-const o3=await p.evaluate(()=>({f:document.activeElement&&document.activeElement.id,rub:SWS.rub,ti:[...document.querySelectorAll('#sws .st2-nav [role=tab]')].map(b=>b.getAttribute('tabindex')).join('')}));
-ok(o1.f==='sws-tab-edge'&&o1.sel==='false'&&o1.rub==='gain','→ déplace le focus sur l’onglet suivant sans l’ouvrir');
-ok(o2.f==='sws-tab-edge'&&o2.sel==='true'&&o2.rub==='edge'&&o2.lab==='sws-tab-edge'&&o2.edge,'Entrée ouvre la rubrique (aria-selected, aria-labelledby), le focus reste sur l’onglet');
-ok(o3.f==='sws-tab-comptes'&&o3.rub==='comptes'&&o3.ti==='-1-1-1-10','Fin puis Espace : la dernière rubrique ; un seul onglet dans l’ordre de tabulation');
+// ═══ 6. Une seule page qui défile : les cinq rubriques l'une sous l'autre, le sommaire au clavier et au défilement ═══
+const pg=await p.evaluate(()=>{const h=document.getElementById('sws');return {rubs:[...h.querySelectorAll(':scope>section.st2-rubq')].map(s=>s.id).join(),
+  onglets:h.querySelectorAll('[role=tab]:not(.a2-rail [role=tab]),[role=tabpanel],#sws-rub,.st2-rub-pied').length,
+  nav:[...h.querySelectorAll('.st2-nav [data-nav]')].map(b=>b.getAttribute('data-nav')).join(),bouton:[...h.querySelectorAll('.st2-nav [data-nav]')].every(b=>!b.hasAttribute('role')&&b.tabIndex===0),
+  vue:[...h.querySelectorAll('.stm-vue [data-stm-vue]')].map(b=>b.textContent.trim()).join('·')}});
+ok(pg.rubs==='sws-gain,sws-edge,sws-tenue,sws-exec,sws-comptes'&&pg.onglets===0,'les cinq rubriques dans la page, l’une sous l’autre : ni onglet, ni panneau, ni flèche');
+ok(pg.nav==='verdict,gain,edge,tenue,exec,comptes'&&pg.bouton,'le sommaire : L’essentiel puis les cinq rubriques, des boutons simples');
+ok(pg.vue==='Mes positions·Le marché','« Mes positions · Le marché » à côté du titre');
+const posee=async()=>{await pause(500);for(let i=0,y0=-1;i<24;i++){const y=await p.evaluate(()=>scrollY);if(y===y0)break;y0=y;await pause(250)}};
+const navOn=()=>p.evaluate(()=>[...document.querySelectorAll('#sws .st2-nav [data-nav].on')].map(b=>b.getAttribute('data-nav')).join());
+await p.evaluate(()=>{window.scrollTo(0,0);document.querySelector('#sws .st2-nav [data-nav="gain"]').focus({preventScroll:true})});
+await p.keyboard.press('Tab');await pause(80);
+const o1=await p.evaluate(()=>document.activeElement&&document.activeElement.getAttribute('data-nav'));
+await p.keyboard.press('Enter');await posee();
+const o2=await p.evaluate(()=>{const s=document.getElementById('sws-edge');return {top:swsDocY(s)-scrollY,bas:swsDockBas(),f:document.activeElement&&document.activeElement.getAttribute('data-nav')}});
+ok(o1==='edge','Tab passe d’un bouton du sommaire au suivant');
+ok(o2.top>=o2.bas&&o2.top<=o2.bas+40&&(await navOn())==='edge'&&o2.f==='edge','Entrée amène « Où est mon edge ? » sous la barre, le pouce s’y pose, le focus reste au sommaire');
+await p.evaluate(()=>{const s=document.getElementById('sws-exec');window.scrollTo(0,swsDocY(s)-swsDockBas()+20)});await pause(500);
+ok((await navOn())==='exec','en défilant, le pouce suit la partie lue (« Exécution »)');
+await p.evaluate(()=>window.scrollTo(0,0));await pause(500);
+ok((await navOn())==='verdict','en haut : « L’essentiel »');
 
 // ═══ 7. Le viseur du pupitre, les bulles ═══
 await p.evaluate(()=>document.querySelector('#sws-verdict .st2-sc').scrollIntoView({block:'center'}));await pause(250);
@@ -311,8 +321,8 @@ await p.evaluate(()=>{jdModeChoisir('scalping',{sans:1});st2Planifier()});await 
 const sc1=await st2Lire();
 ok(sc1.mode==='scalping'&&sc1.vis&&sc1.sws&&sc1.txt===sc0.txt&&sc1.n===sc0.n,'retour au Scalping : #sws cachée, #st2 redessinée telle qu’avant (même texte, mêmes éléments)');
 await p.evaluate(()=>{jdModeChoisir('swing',{sans:1});st2Planifier()});await pause(700);
-const sw2=await p.evaluate(()=>{const h=document.getElementById('sws');return {vis:!h.hidden,rub:SWS.rub,per:window._swsD.B.code,st2:document.getElementById('st2').hidden}});
-ok(sw2.vis&&sw2.st2&&sw2.rub==='comptes'&&sw2.per==='tout','de nouveau en Swing : la page des positions, telle qu’on l’avait laissée (rubrique, période)');
+const sw2=await p.evaluate(()=>{const h=document.getElementById('sws');return {vis:!h.hidden,per:window._swsD.B.code,st2:document.getElementById('st2').hidden}});
+ok(sw2.vis&&sw2.st2&&sw2.per==='tout','de nouveau en Swing : la page des positions, telle qu’on l’avait laissée (période)');
 
 // ═══ 9. Le coach : la fuite la plus chère et sa règle du swing, une fois ═══
 await p.evaluate(()=>window.scrollTo(0,0));await pause(150);
@@ -337,8 +347,8 @@ ok(rg.sw&&!rg.sc,'elle est dans la checklist du soir du Swing, pas dans celle du
 ok(rg.deja,'le bouton devient « ✓ Dans tes règles », désactivé');
 // « Voir le détail » mène au bloc qui le prouve
 await p.evaluate(()=>{const b=document.querySelector('#sws-faire .st2-ct.faire [data-aller]');b&&b.click()});await pause(900);
-const vd=await p.evaluate(()=>{const b=document.getElementById('sws-b-courir');const r=b&&b.getBoundingClientRect();return {rub:SWS.rub,vu:!!r&&r.top<innerHeight&&r.bottom>0}});
-ok(vd.rub==='exec'&&vd.vu,'« Voir le détail » ouvre Exécution et amène « Laisser courir » à l’écran');
+const vd=await p.evaluate(()=>{const b=document.getElementById('sws-b-courir');const r=b&&b.getBoundingClientRect();return {exec:!!b&&!!b.closest('#sws-exec'),vu:!!r&&r.top<innerHeight&&r.bottom>0}});
+ok(vd.exec&&vd.vu,'« Voir le détail » amène « Laisser courir » (Exécution) à l’écran');
 
 // ═══ 10. Rubrique par rubrique, détails ouverts : rien ne déborde, cibles de 40 px, la palette d'Apple ═══
 const RUBS=['gain','edge','tenue','exec','comptes'];

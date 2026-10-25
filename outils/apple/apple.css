@@ -90,7 +90,7 @@ html.v2 :is(.a2-ca,.vt-cp,.vt-ce,.st2-c,.cy2-f,.dsc-rv .dsc-ci,.cp-f,.kal-j,.v2-
 html.v2 :is(.cpt-mot,.cpt-s-mot,.a2-ca-mot,#acc2 .a2-pu>.vt-s-mot,.dc2-p-mot,.dc2-s-mot,.lrn-s-mot,.kal-salle .kal-k>.kal-s-mot,
   :is(#vt-host,#acc2) .vt-salle>.vt-s-mot,#soc-host .cc-mot,.cm-s-mot,.cp-salle .cp-bilan>.cp-s-mot,.cpd-dec .mot,.cpt-fh-dec .mot,
   .cy2-pl-dec .mot,.cy2-s-mot,.dsc-c-dec .mot,.dsc-pl-dec .mot,.dsc-s-mot,.emp-pl-dec .mot,.emp-s-mot,.obj-c-mot,.obj-pl-dec .mot,
-  .obj-s-mot,#st2 .st2-pl-dec .mot,#st2 .st2-s-mot,#view-admin .adm-hero>.adm-s-mot,#ap#ap#ap#ap){
+  .obj-s-mot,#st2 .st2-pl-dec .mot,#st2 .st2-s-mot,#stm .stm-s-mot,#view-admin .adm-hero>.adm-s-mot,#ap#ap#ap#ap){
   -webkit-text-stroke:0!important;color:transparent!important;font-family:var(--ap-display)!important;font-weight:800!important;letter-spacing:-.055em!important;
   background:linear-gradient(180deg,rgba(235,235,245,.085),rgba(235,235,245,.012) 88%)!important;-webkit-background-clip:text!important;background-clip:text!important}
 /* les rangs et numéros en filigrane : même matière */
