@@ -20,9 +20,9 @@ const cap=async(nom,sel)=>{
   if(sel){await p.evaluate(s=>{const e=document.querySelector(s);if(e)window.scrollTo(0,Math.max(0,e.getBoundingClientRect().top+scrollY-st2DockBas()-10))},sel);await p.waitForTimeout(350)}
   await p.screenshot({path:S+'shots/stats2_'+nom+'_'+W+'.png'});
 };
-const RUBS=['gain','edge','quand','erreurs','comptes'];
+const RUBS=['gain','argent','edge','quand','erreurs','comptes'];
 // Les blocs attendus de chaque rubrique avec les données du test.
-const BLOCS={gain:['st2-b-courbe','st2-b-recul','st2-b-regu','st2-semaine'],edge:['st2-b-equation','st2-b-ls','st2-b-instr','st2-b-frais'],
+const BLOCS={gain:['st2-b-courbe','st2-b-recul','st2-b-regu','st2-semaine'],argent:['st2-b-renta','st2-b-poche','st2-b-payouts','st2-b-nature','st2-b-firmes-a'],edge:['st2-b-equation','st2-b-ls','st2-b-instr','st2-b-frais'],
   quand:['st2-b-horloge','st2-b-hor','st2-b-jours','st2-b-annonces'],
   erreurs:['st2-b-liste','st2-b-nb','st2-b-perte','st2-b-duree','st2-b-taille','st2-b-dll','st2-b-disc','st2-b-note','st2-b-paral'],
   comptes:['st2-b-issues','st2-b-const','st2-b-vie','st2-b-tailles','st2-b-firmes']};
@@ -34,6 +34,9 @@ await p.evaluate(()=>{
   try{localStorage.removeItem('jd-st2');localStorage.removeItem('jd-stats-mois')}catch(e){}
   const d=getUserData();
   const j=k=>{const t=parisNow();t.setDate(t.getDate()-k);return isoDay(t)};
+  // L'argent réel de la période (la rubrique « Argent réel ») : deux dépenses et un payout dans les 30 derniers jours.
+  d.accounting.expenses.push({id:'t-e1',date:j(20),propfirm:'Apex',account:'',price:167,comment:'Achat Apex 50K'},{id:'t-e2',date:j(9),propfirm:'Topstep',account:'',price:49,comment:'Reset Topstep'});
+  d.accounting.payouts.push({id:'t-p1',date:j(4),propfirm:'Apex',account:'',amount:1200,brut:1333});
   let s=11;const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647};
   const hms=x=>[Math.floor(x/3600),Math.floor(x%3600/60),x%60].map(v=>String(v).padStart(2,'0')).join(':');
   let nRev=0;
@@ -179,8 +182,8 @@ const org=await p.evaluate(()=>{const h=document.getElementById('st2');
     rubs:[...h.querySelectorAll(':scope>section.st2-rubq')].map(s=>s.id),onglets:h.querySelectorAll('[role=tab]:not(.a2-rail [role=tab]),[role=tabpanel],#st2-rub,.st2-rub-pied').length,
     h2:[...document.querySelectorAll('#st2 section')].every(s=>{const t=document.getElementById(s.getAttribute('aria-labelledby'));return t&&t.tagName==='H2'})}});
 const ORDRE='st2-dock,st2-verdict,st2-faire,st2-carte,'+RUBS.map(r=>'st2-'+r).join();
-ok(org.casse==='non'&&[ORDRE,'st2-tete,'+ORDRE].includes(org.enf.join()),'dans l’ordre : la barre, l’essentiel, le mot du coach, la carte des séances, les cinq rubriques ('+org.enf.join(', ')+')');
-ok(org.rubs.join()===RUBS.map(r=>'st2-'+r).join()&&org.onglets===0,'les cinq rubriques dans la page, l’une sous l’autre : ni onglet, ni panneau, ni flèche');
+ok(org.casse==='non'&&[ORDRE,'st2-tete,'+ORDRE].includes(org.enf.join()),'dans l’ordre : la barre, l’essentiel, le mot du coach, la carte des séances, les six rubriques ('+org.enf.join(', ')+')');
+ok(org.rubs.join()===RUBS.map(r=>'st2-'+r).join()&&org.onglets===0,'les six rubriques dans la page, l’une sous l’autre : ni onglet, ni panneau, ni flèche');
 ok(org.h1===1&&org.h2,'un seul h1, chaque section a son h2');
 // Les plaques au style Apple : ni liseré du haut, ni lueur, ni sol, ni mot géant (un seul mot géant : celui du pupitre).
 ok(await p.evaluate(()=>{const P=[...document.querySelectorAll('#st2 .st2-pl,#st2 .st2-bloc,#st2 .st2-ct')];
@@ -198,7 +201,7 @@ const tabs=await p.evaluate(()=>{const D=window._st2D, l=[...document.querySelec
     labOk:l.every(b=>{const id=b.getAttribute('data-nav'),R=st2RubDe(id);if(!R)return !!b.getAttribute('aria-label');return b.getAttribute('aria-label')===R.tab+' : '+st2RubVerdict(D,id).court}),
     sansPt:!document.querySelector('#st2 .st2-nav .st2-nav-pt')&&l.every(b=>[b,...b.querySelectorAll('*')].every(e=>{const c=getComputedStyle(e);
       return ![c.backgroundColor,c.color].some(x=>/rgb\((48, 209, 88|255, 69, 58|255, 159, 67)\)/.test(x))}))}});
-ok(tabs.n===7&&tabs.ids===SOMM.join(),'le sommaire : '+tabs.txt);
+ok(tabs.n===8&&tabs.ids===SOMM.join(),'le sommaire : '+tabs.txt);
 ok(tabs.on==='verdict'&&tabs.cur===1&&tabs.ctrl&&tabs.bouton,'des boutons simples (ni tablist ni onglet), chacun relié à sa partie ; « L’essentiel » en haut de page');
 ok(tabs.labOk&&tabs.sansPt,'chaque rubrique dit sa réponse dans son libellé accessible, sans point de couleur ('+tabs.lab.slice(2).join(' · ')+')');
 const pil=await p.evaluate(()=>{const on=document.querySelector('#st2 .st2-nav button.on'),pl=document.querySelector('#st2 .st2-nav-pil');const m=(pl.style.transform||'').match(/translateX\(([-\d.]+)px\)/);
@@ -279,6 +282,7 @@ await cap('coach','#st2-faire');
 const posee=async()=>{await p.waitForTimeout(500);for(let i=0,y0=-1;i<24;i++){const y=await p.evaluate(()=>scrollY);if(y===y0)break;y0=y;await p.waitForTimeout(250)}};
 const navOn=()=>p.evaluate(()=>[...document.querySelectorAll('#st2 .st2-nav [data-nav].on')].map(b=>b.getAttribute('data-nav')).join());
 await p.evaluate(()=>{window.scrollTo(0,0);document.querySelector('#st2 .st2-nav [data-nav="carte"]').focus({preventScroll:true})});
+await p.keyboard.press('Tab');await p.waitForTimeout(60);
 await p.keyboard.press('Tab');await p.waitForTimeout(60);
 await p.keyboard.press('Tab');await p.waitForTimeout(60);
 const k1=await p.evaluate(()=>(document.activeElement||{}).getAttribute&&document.activeElement.getAttribute('data-nav'));
@@ -881,7 +885,7 @@ ok(/il faut 30 trades pour les voir/.test(pe.rep)&&/Rien ne fuit|Garde ta recett
 await cap('petit','#st2-verdict');
 // Un compte neuf : la page vierge seule.
 await p.evaluate(()=>{userDataCache=ensureRiskShape(ensureAccountingShape({onboarded:true,accounts:{},accounting:{months:[],expenses:[],payouts:[]}}));renderStats()});await p.waitForTimeout(200);
-ok(await p.evaluate(()=>!!document.querySelector('#st2-vierge')&&!document.querySelector('#st2 .st2-barre')&&document.querySelectorAll('#st2 section').length===1&&document.querySelectorAll('#st2-vierge button').length===2),'compte neuf : la page vierge seule');
+ok(await p.evaluate(()=>!!document.querySelector('#st2-vierge')&&!document.querySelector('#st2 .st2-barre')&&document.querySelectorAll('#st2 section').length===1&&document.querySelectorAll('#st2-vierge .st2-vi-b button').length===2),'compte neuf : la page vierge seule');
 await cap('vide');
 await p.evaluate(s=>{userDataCache=JSON.parse(s);window._st2T=null;renderStats()},sauve);
 await p.evaluate(()=>window.scrollTo(0,0));await p.waitForTimeout(300);

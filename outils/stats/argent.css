@@ -1,0 +1,64 @@
+/* ─── L'argent réel, dans les Statistiques (outils/stats/argent.js) ───
+   Les classes .st2-* de la page servent (plaques, blocs, chiffres, lignes divergentes) ; ici, ce qui est propre à la
+   rubrique : la courbe de ta rentabilité et ses barres du jour, les dépenses par nature, les prop firms. « Mes positions »
+   (#sws) reçoit ces règles par la copie de sw-stats.js (chaque règle qui nomme #st2). Couleurs pleines d'Apple : le vert
+   d'un payout ou d'un net positif, le rouge d'une dépense, l'orange d'un jour à zéro ; le reste aux gris d'Apple. */
+#st2 .sta-renta{--gy:58px}
+#st2 .sta-gr{position:relative;height:240px;outline:none;touch-action:pan-y;border-radius:12px}
+#st2 .sta-gr:focus-visible{outline:2px solid rgba(255,255,255,.55);outline-offset:4px}
+#st2 .sta-bz{position:relative;height:64px;margin:4px 8px 0 var(--gy)}
+#st2 .sta-b{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
+#st2 .sta-b rect{stroke:none}
+#st2 .sta-b rect.p{fill:#30D158}
+#st2 .sta-b rect.n{fill:#FF453A}
+#st2 .sta-b rect.z{fill:#FF9F43}
+#st2 .sta-lg-p i,#st2 .sta-lg-n i{width:9px!important;height:9px!important;border-radius:3px!important}
+#st2 .sta-lg-p i{background:#30D158!important}
+#st2 .sta-lg-n i{background:#FF453A!important}
+/* Les barres poussent quand la plaque paraît (rien en mouvement réduit). */
+#st2 .st2-pl.vu:not(.fini) .sta-b rect{transform-box:fill-box;transform-origin:50% 100%;animation:sta-pousse .7s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(.2s + var(--q,0) * 18ms)}
+#st2 .st2-pl.vu:not(.fini) .sta-b rect.n{transform-origin:50% 0}
+@keyframes sta-pousse{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+
+/* Le chiffre « pour 1 $ dépensé » : sa piste d'Apple sous la valeur. */
+#st2 .sta-k-pg{margin-top:8px;--ap-pg-h:5px}
+
+/* Tes payouts : la grille des chiffres (trois colonnes, deux au téléphone). */
+#st2 .sta-mini{grid-template-columns:repeat(3,minmax(0,1fr))}
+
+/* Où va ton argent : une ligne par nature, sa part en piste, son montant. */
+#st2 .sta-ns{display:grid;grid-template-columns:minmax(120px,42%) minmax(48px,1fr) max-content;row-gap:2px;column-gap:12px}
+#st2 .sta-n{grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-items:center;min-height:42px;padding:4px 6px;border-radius:10px;outline:none;transition:background .15s}
+#st2 .sta-n:hover,#st2 .sta-n:focus-visible{background:rgba(255,255,255,.04)}
+#st2 .sta-n-l{display:flex;flex-direction:column;min-width:0}
+#st2 .sta-n-l>span{font-size:12.5px;line-height:1.3;color:var(--st2-tx)}
+#st2 .sta-n-l em{font-style:normal;font-size:11px;line-height:1.3;color:var(--st2-mu)}
+#st2 .sta-n-pg{--ap-pg-h:8px}
+#st2 .sta-n>b{font-size:13px;font-weight:650;white-space:nowrap;text-align:right;min-width:62px}
+#st2 .sta-n>b small{display:block;font-size:10.5px;font-weight:500;color:var(--st2-mu)}
+
+/* Par prop firm : le logo devant le nom ; la balance dépensé (rouge, à gauche) et reçu (vert, à droite). */
+#st2 .sta-f-n{display:inline-flex!important;align-items:center;gap:8px;min-width:0}
+#st2 .sta-f-n>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#st2 .sta-f-n .jd-flogo,#st2 .sta-lg{width:20px!important;height:20px!important;border-radius:6px;flex:0 0 20px!important}
+#st2 .sta-fs .st2-dv{min-height:44px}
+#st2 .sta-fs+.st2-det-w{margin-top:6px}
+
+/* La bulle du viseur (posée sur body : hors de #st2). */
+.a2-tt .sta-tt-r{display:flex;align-items:center;gap:7px;margin-top:3px;font-size:12px;line-height:1.35}
+.a2-tt .sta-tt-r>span{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:rgba(235,235,245,.78)}
+.a2-tt .sta-tt-r>b{flex:0 0 auto;font-weight:650;white-space:nowrap}
+.a2-tt .sta-tt-r .a2-lg,.a2-tt .sta-tt-r .jd-flogo{width:16px!important;height:16px!important;border-radius:4px;flex:0 0 16px!important}
+.a2-tt .sta-tt-c{margin-top:6px;padding-top:6px;border-top:1px solid rgba(84,84,88,.5);font-size:12px}
+
+@media (max-width:640px){
+  #st2 .sta-renta{--gy:44px}
+  #st2 .sta-gr{height:190px}
+  #st2 .sta-bz{height:52px}
+  #st2 .sta-mini{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #st2 .sta-ns{grid-template-columns:minmax(0,1fr) max-content}
+  #st2 .sta-n{grid-template-columns:subgrid;row-gap:6px;padding:8px 6px}
+  #st2 .sta-n-pg{grid-column:1/-1;grid-row:2}
+}
+html.v2-calme #st2 .sta-b rect{animation:none!important}
+@media (prefers-reduced-motion:reduce){#st2 .sta-b rect{animation:none!important}}

@@ -4,7 +4,7 @@
    d'Apple (iOS 26 / macOS 26, choix de l'utilisateur du 13 octobre 2026) ; c'est l'ordre de lecture qui change. Un seul
    hôte, #st2, dessiné par st2Rendre (appelé par renderStats) :
      0. La barre de pilotage (collante) : « Mes trades · Le marché » (outils/stats/marche-page.js), la période (elle pilote
-        toute la page), « Un mois », et le sommaire de la page (L'essentiel, la carte des séances, les cinq rubriques),
+        toute la page), « Un mois », et le sommaire de la page (L'essentiel, la carte des séances, les six rubriques),
         dans le sélecteur segmenté d'Apple : un clic mène à sa partie, et le pouce suit la lecture (choix de
         l'utilisateur, 25 octobre 2026 : « il faut appuyer sur des flèches pour aller à l'étape suivante, j'aime pas du
         tout ; se rapprocher de la section d'avant le changement en améliorant la navigation » — plus d'onglets).
@@ -16,10 +16,13 @@
         séance, à garder.
      2. La carte des séances (#st2-carte, la carte thermique d'avant le cockpit, revenue à la demande de l'utilisateur :
         « c'était la meilleure chose des statistiques ») : une ligne par semaine, une case par jour, son net.
-     3. Les cinq rubriques l'une sous l'autre, une question chacune, ouverte par sa réponse en une phrase ; des blocs
+     3. Les six rubriques l'une sous l'autre, une question chacune, ouverte par sa réponse en une phrase ; des blocs
         (.st2-bloc) qui commencent eux aussi par leur conclusion ; le détail se déplie.
           Résultat — « Est-ce que je gagne ? » : la courbe et ses jalons, le plus gros recul et le temps pour le
             rattraper, la régularité (une journée sur deux…), les séries, le rapport de la semaine ;
+          Argent réel — « Est-ce que le trading me rapporte vraiment ? » (outils/stats/argent.js, pas en vue Démo) :
+            les payouts reçus moins les dépenses de la comptabilité, ta rentabilité jour après jour, ton trading face à ta
+            poche, tes payouts, où va ton argent, par prop firm ;
           Edge — « Où est mon edge ? » : l'équation (réussite × gain moyen − échec × perte moyenne), l'équilibre,
             long ou short, l'instrument, les frais ;
           Horaires — « Quand je gagne, quand je perds ? » : l'horloge (heure de Paris) et la règle d'arrêt, tes
@@ -44,6 +47,8 @@ function st2Tip(html){ST2_TIPS.push(html);return ' data-st="'+(ST2_TIPS.length-1
 /* ─── Les rubriques : une question chacune ─── */
 var ST2_RUBS=[
   {id:'gain',tab:'Résultat',q:'Est-ce que je gagne ?',ico:'courbe'},
+  // L'argent réel (outils/stats/argent.js, 25 octobre 2026) : les payouts reçus moins les dépenses ; jamais en vue Démo.
+  {id:'argent',tab:'Argent réel',court:'Argent',q:'Est-ce que le trading me rapporte vraiment ?',ico:'argent'},
   {id:'edge',tab:'Edge',q:'Où est mon edge ?',ico:'cible'},
   {id:'quand',tab:'Horaires',q:'Quand je gagne, quand je perds ?',ico:'horloge'},
   {id:'erreurs',tab:'Erreurs',q:'Mes erreurs qui coûtent',ico:'fuite'},
@@ -51,7 +56,9 @@ var ST2_RUBS=[
 function st2RubDe(id){for(var i=0;i<ST2_RUBS.length;i++)if(ST2_RUBS[i].id===id)return ST2_RUBS[i];return null}
 /* ─── Le sommaire de la page : l'essentiel, la carte des séances, puis les cinq rubriques, l'une sous l'autre ─── */
 var ST2_SOMM=[{id:'verdict',tab:'L’essentiel',court:'Essentiel',ico:'bilan',cible:'st2-verdict'},{id:'carte',tab:'Carte des séances',court:'Carte',ico:'cal',cible:'st2-carte'}]
-  .concat(ST2_RUBS.map(function(r){return {id:r.id,tab:r.tab,court:r.tab,ico:r.ico,cible:'st2-'+r.id}}));
+  .concat(ST2_RUBS.map(function(r){return {id:r.id,tab:r.tab,court:r.court||r.tab,ico:r.ico,cible:'st2-'+r.id}}));
+/* Les parties que la page montre : en vue Démo, pas d'argent réel. */
+function st2SommVu(D){return ST2_SOMM.filter(function(s){return s.id!=='argent'||!(D&&D.monde==='demo')})}
 function st2SommDe(id){for(var i=0;i<ST2_SOMM.length;i++)if(ST2_SOMM[i].id===id)return ST2_SOMM[i];return null}
 /* La partie de la page où se trouve un élément (le mot du coach est dans « L'essentiel »). */
 function st2SommDeEl(el){
@@ -983,6 +990,7 @@ function st2Rendre(data){
     h.innerHTML=st2BarreHTML(D,mob)+st2VerdictHTML(D)+st2FaireHTML(D)+st2CarteSecHTML(D)
       +ST2_RUBS.map(function(r){return st2RubHTML(D,r.id)}).join('');
     st2Viseurs(h);
+    if(typeof staLier==='function')staLier(h);
   }
   st2Brancher(h);
   st2Lier(h);
@@ -1040,7 +1048,7 @@ function st2RailCentrer(h){
    défilant, comme avant le cockpit en rubriques. */
 function st2NavHTML(D){
   var h='<i class="st2-nav-pil" aria-hidden="true"></i>';
-  ST2_SOMM.forEach(function(s){
+  st2SommVu(D).forEach(function(s){
     var on=s.id===ST2_COUR, V=st2RubDe(s.id)?st2RubVerdict(D,s.id):null;
     h+='<button type="button" data-nav="'+s.id+'" aria-controls="'+s.cible+'"'+(on?' class="on" aria-current="true"':'')
       +' aria-label="'+a2E(s.tab+(V?' : '+V.court:''))+'">'+st2Ico(s.ico)+'<span class="st2-nav-l">'+s.tab+'</span><span class="st2-nav-c" aria-hidden="true">'+s.court+'</span></button>';
@@ -1106,7 +1114,7 @@ function st2BlocMaj(id,fn){
   var html=fn(D);
   if(!html){s.remove();return}
   s.outerHTML=html;
-  if(h){st2Lier(h);st2Viseurs(h);requestAnimationFrame(function(){st2RailCentrer(h);st2OmbresTout(h)});st2FocusRendre(h,fc)}
+  if(h){st2Lier(h);st2Viseurs(h);if(typeof staLier==='function')staLier(h);requestAnimationFrame(function(){st2RailCentrer(h);st2OmbresTout(h)});st2FocusRendre(h,fc)}
 }
 /* Le coach a changé (une règle ajoutée) : les deux cartes de l'essentiel, et le classement des erreurs. */
 function st2CoachMaj(){
@@ -1243,7 +1251,7 @@ function st2Brancher(h){
   function montre(el){cur=el;tip.innerHTML=ST2_TIPS[+el.getAttribute('data-st')]||'';tip.classList.add('on')}
   function cache(){cur=null;tip.classList.remove('on')}
   h.addEventListener('mousemove',function(e){
-    if(e.target.closest&&e.target.closest('.st2-co-gr:not(.st2-co-bars),.st2-sc'))return; // le viseur s'en occupe
+    if(e.target.closest&&e.target.closest('.st2-co-gr:not(.st2-co-bars),.st2-sc,.sta-gr'))return; // le viseur s'en occupe
     var el=e.target.closest&&e.target.closest('[data-st]');
     if(!el||!h.contains(el)){if(cur)cache();return}
     if(el!==cur)montre(el);
@@ -1257,7 +1265,7 @@ function st2Brancher(h){
     h._st2Doigt=0;
     if(e.pointerType==='mouse')return;
     h._st2Doigt=Date.now();
-    if(e.target.closest&&e.target.closest('.st2-co-gr:not(.st2-co-bars),.st2-sc'))return;
+    if(e.target.closest&&e.target.closest('.st2-co-gr:not(.st2-co-bars),.st2-sc,.sta-gr'))return;
     var el=e.target.closest&&e.target.closest('[data-st]');
     h._st2Deja=!!(el&&cur===el&&tip.classList.contains('on'));
     if(!el||!h.contains(el)||(el.closest('button')&&!el.closest('button').disabled&&el.closest('button').hasAttribute('onclick'))){cache();return}
@@ -1796,6 +1804,7 @@ function st2FaireHTML(D){
 function st2RubVerdict(D,id){
   D._rv=D._rv||{};if(D._rv[id])return D._rv[id];
   var B=D.B, r={ton:'vide',rep:'Rien '+B.sur+'.',court:'rien sur la période'}, cnt=function(l,f){return l.filter(function(o){return o[f]}).length};
+  if(id==='argent'){var Ag=st2Arg(D);return D._rv[id]=Ag?staVerdict(Ag):r}
   if(id==='comptes'){
     var C=(D.F&&D.F.comptes)||[], ch=C.filter(function(o){return o.ph==='challenge'}), fi=C.filter(function(o){return o.ph!=='challenge'});
     var vC=cnt(ch,'val'), cC=cnt(ch,'cram'), pF=cnt(fi,'paye'), crF=cnt(fi,'cram'), co=cnt(C,'cours'), parts=[], uC=D.monde==='demo'?['compte démo','comptes démo']:['challenge','challenges'];
@@ -1874,6 +1883,7 @@ function st2JoursLots(D){
   return [1,2,3,4,5].concat(par[6]?[6]:[]).map(function(w){var l=par[w]||[], o=st2Lot(l,function(j){return j.v});o.w=w;o.l=l;return o});
 }
 function st2RubHTML(D,id){
+  if(id==='argent')return st2RubArgent(D);
   if(id==='edge')return st2RubEdge(D);
   if(id==='quand')return st2RubQuand(D);
   if(id==='erreurs')return st2RubErreurs(D);
@@ -2068,6 +2078,19 @@ function st2CarteTouche(e,c){
 }
 
 /* ─── 8. Rubrique « Est-ce que je gagne ? » ─── */
+/* ─── 8 bis. Rubrique « Est-ce que le trading me rapporte vraiment ? » : l'argent réel (outils/stats/argent.js) ───
+   Les payouts reçus moins les dépenses de la comptabilité, sur la période et sa jumelle. Pas en vue Démo (un compte démo
+   n'a pas d'argent) ; pour un membre qui a le swing, tout sauf les lignes du seul swing. */
+function st2Arg(D){
+  if(D._arg!==undefined)return D._arg;
+  if(D.monde==='demo'||typeof staDonnees!=='function')return D._arg=null;
+  return D._arg=staDonnees(D.data,D.B,D.auj,{f:staFiltreMode(D.data,'scalping'),trading:D.EJ.net,quoi:'séances'});
+}
+function st2RubArgent(D){
+  var A=st2Arg(D);if(!A)return '';
+  var droite='<button type="button" class="a2-btn" onclick="switchView(\'compta-global\')">Comptabilité'+a2Ico('fleche')+'</button>';
+  return st2Rub(D,'argent',droite,staCorps(A,{pre:'st2'}));
+}
 function st2RubGain(D){
   var B=D.B;
   if(D.periodeVide||!D.J.length)return st2Rub(D,'gain','',st2VideRub(D,'Aucune journée '+B.sur,'Ta semaine reste lisible ci-dessous.')+'<div class="st2-blocs">'+st2SemaineBloc(D)+'</div>');
@@ -2982,7 +3005,7 @@ function st2ParalBloc(D){
   var S=D.S;if(!(D.J.some(function(j){return j.n>=2})&&S.paral))return '';
   var L=S.paral.filter(function(x){return x.n}), un=L[0], plus=L.slice(1), oP=plus.length?{n:st2Sum(plus,function(x){return x.n}),som:st2Sum(plus,function(x){return x.som})}:null;
   var lec=un&&oP&&un.n>=3&&oP.n>=3?(oP.som/oP.n<un.som/un.n?'Quand tu mènes plusieurs comptes le même jour, une journée vaut <b class="st2-dn">'+st2M(oP.som/oP.n,true)+'</b> en moyenne, contre '+st2M(un.som/un.n,true)+' avec un seul.'
-      :'Mener plusieurs comptes le même jour <b'+(oP.som>0?' class="st2-up"':'')+'>ne te coûte pas plus</b> : '+st2M(oP.som/oP.n,true)+' par journée, contre '+st2M(un.som/un.n,true)+' avec un seul.')
+      :'Mener plusieurs comptes le même jour <b>ne te coûte pas plus</b> : '+st2M(oP.som/oP.n,true)+' par journée, contre '+st2M(un.som/un.n,true)+' avec un seul.')
     :'Ce que rapporte une journée selon le nombre de comptes menés.';
   return st2BlocHTML({id:'st2-b-paral',ico:'pile',titre:'Plusieurs comptes le même jour',lec:lec,
     corps:st2DvHTML(L.map(function(x){

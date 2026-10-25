@@ -121,9 +121,11 @@ js = js + ''.join((DM / (f + '.js')).read_text(encoding='utf-8') for f in DM_F)
 # Le marché, dans les Statistiques (outils/stats/marche-*) : le moteur des statistiques de marché (mois, jours, nature des
 # séances, amplitude, gaps, heures, séries, records, corrélations), puis la page « Le marché » et le sélecteur « Mes trades ·
 # Le marché ». En tout dernier : la page enveloppe renderStats après sw-stats et les comptes démo. Styles avant responsive.css.
+# Avant elle, l'argent réel de « Mes trades » et de « Mes positions » (outils/stats/argent.*) : la rubrique « Est-ce que le
+# trading me rapporte vraiment ? » (les payouts reçus moins les dépenses de la comptabilité).
 ST = ICI.parent / 'stats'
-css = css.replace(_resp, (ST / 'marche-page.css').read_text(encoding='utf-8') + _resp, 1)
-js = js + (ST / 'marche-moteur.js').read_text(encoding='utf-8') + (ST / 'marche-page.js').read_text(encoding='utf-8')
+css = css.replace(_resp, (ST / 'argent.css').read_text(encoding='utf-8') + (ST / 'marche-page.css').read_text(encoding='utf-8') + _resp, 1)
+js = js + (ST / 'argent.js').read_text(encoding='utf-8') + (ST / 'marche-moteur.js').read_text(encoding='utf-8') + (ST / 'marche-page.js').read_text(encoding='utf-8')
 
 # Le vert de la carte certificat (outils/couleurs/vert.css) : le vert plein seulement sur les chiffres, le reste à la
 # matière du certificat — en tout dernier, après or-rare et le monde.

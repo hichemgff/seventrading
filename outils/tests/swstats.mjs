@@ -113,7 +113,7 @@ ok(vt.tReu===fPct(TOUT.taux)&&Math.abs(vt.eq-TOUT.eq*100)<1e-9&&vt.tEq==='équil
 ok(Math.abs(vt.dd-TOUT.rec.mt)<.005&&vt.tRec===fM(-TOUT.rec.mt)&&vt.tRecS===(TOUT.rec.rem!=null?'rattrapé en '+TOUT.rec.rem+' position'+(TOUT.rec.rem>1?'s':''):'pas encore rattrapé'),
   'le plus gros recul : '+fM(-TOUT.rec.mt)+', '+vt.tRecS);
 ok(vt.mot==='Tout'&&/^30 derniers jours/.test(vt.chip),'« Depuis le début » : le mot géant « Tout », la pastille des 30 derniers jours');
-ok(vt.aria.length===6&&vt.aria[0]==='L’essentiel'&&/^Résultat : oui, \+\$/.test(vt.aria[1])&&/^Edge : positif/.test(vt.aria[2]),'le sommaire dit la réponse de chaque rubrique ('+vt.aria.slice(1,3).join(' | ')+')');
+ok(vt.aria.length===7&&vt.aria[0]==='L’essentiel'&&/^Résultat : oui, \+\$/.test(vt.aria[1])&&/^Argent réel : /.test(vt.aria[2])&&/^Edge : positif/.test(vt.aria[3]),'le sommaire dit la réponse de chaque rubrique ('+vt.aria.slice(1,4).join(' | ')+')');
 
 // Les rubriques, une à une (les plaques paraissent comme si on les avait vues)
 const ouvrirRub=async id=>{await p.evaluate(id=>{swsOnglet(id,{});document.querySelectorAll('#sws .st2-pl.st2-rv').forEach(x=>swsVoir(x))},id);await pause(300)};
@@ -282,18 +282,18 @@ const APX=POS.filter(x=>x.comptes.includes('APX-1-C'));
 ok(await p.evaluate(n=>window._swsD.B.code==='tout'&&window._swsD.L.length===n,APX.length),'« Depuis le début » : les '+APX.length+' positions de l’Apex 50K #1');
 await p.evaluate(()=>swsFiltre('tous'));await pause(400);
 
-// ═══ 6. Une seule page qui défile : les cinq rubriques l'une sous l'autre, le sommaire au clavier et au défilement ═══
+// ═══ 6. Une seule page qui défile : les six rubriques l'une sous l'autre, le sommaire au clavier et au défilement ═══
 const pg=await p.evaluate(()=>{const h=document.getElementById('sws');return {rubs:[...h.querySelectorAll(':scope>section.st2-rubq')].map(s=>s.id).join(),
   onglets:h.querySelectorAll('[role=tab]:not(.a2-rail [role=tab]),[role=tabpanel],#sws-rub,.st2-rub-pied').length,
   nav:[...h.querySelectorAll('.st2-nav [data-nav]')].map(b=>b.getAttribute('data-nav')).join(),bouton:[...h.querySelectorAll('.st2-nav [data-nav]')].every(b=>!b.hasAttribute('role')&&b.tabIndex===0),
   vue:[...h.querySelectorAll('.stm-vue [data-stm-vue]')].map(b=>b.textContent.trim()).join('·')}});
-ok(pg.rubs==='sws-gain,sws-edge,sws-tenue,sws-exec,sws-comptes'&&pg.onglets===0,'les cinq rubriques dans la page, l’une sous l’autre : ni onglet, ni panneau, ni flèche');
-ok(pg.nav==='verdict,gain,edge,tenue,exec,comptes'&&pg.bouton,'le sommaire : L’essentiel puis les cinq rubriques, des boutons simples');
+ok(pg.rubs==='sws-gain,sws-argent,sws-edge,sws-tenue,sws-exec,sws-comptes'&&pg.onglets===0,'les six rubriques dans la page, l’une sous l’autre : ni onglet, ni panneau, ni flèche');
+ok(pg.nav==='verdict,gain,argent,edge,tenue,exec,comptes'&&pg.bouton,'le sommaire : L’essentiel puis les six rubriques, des boutons simples');
 ok(pg.vue==='Mes positions·Le marché','« Mes positions · Le marché » à côté du titre');
 const posee=async()=>{await pause(500);for(let i=0,y0=-1;i<24;i++){const y=await p.evaluate(()=>scrollY);if(y===y0)break;y0=y;await pause(250)}};
 const navOn=()=>p.evaluate(()=>[...document.querySelectorAll('#sws .st2-nav [data-nav].on')].map(b=>b.getAttribute('data-nav')).join());
 await p.evaluate(()=>{window.scrollTo(0,0);document.querySelector('#sws .st2-nav [data-nav="gain"]').focus({preventScroll:true})});
-await p.keyboard.press('Tab');await pause(80);
+await p.keyboard.press('Tab');await p.keyboard.press('Tab');await pause(80);
 const o1=await p.evaluate(()=>document.activeElement&&document.activeElement.getAttribute('data-nav'));
 await p.keyboard.press('Enter');await posee();
 const o2=await p.evaluate(()=>{const s=document.getElementById('sws-edge');return {top:swsDocY(s)-scrollY,bas:swsDockBas(),f:document.activeElement&&document.activeElement.getAttribute('data-nav')}});
@@ -351,7 +351,7 @@ const vd=await p.evaluate(()=>{const b=document.getElementById('sws-b-courir');c
 ok(vd.exec&&vd.vu,'« Voir le détail » amène « Laisser courir » (Exécution) à l’écran');
 
 // ═══ 10. Rubrique par rubrique, détails ouverts : rien ne déborde, cibles de 40 px, la palette d'Apple ═══
-const RUBS=['gain','edge','tenue','exec','comptes'];
+const RUBS=['gain','argent','edge','tenue','exec','comptes'];
 for(const id of RUBS){
   await p.evaluate(id=>{swsOnglet(id,{});document.querySelectorAll('#sws .st2-pl.st2-rv').forEach(x=>swsVoir(x));
     document.querySelectorAll('#sws-'+id+' [data-det][aria-expanded="false"]').forEach(b=>b.click());window.scrollTo(0,0)},id);await pause(350);
@@ -404,7 +404,7 @@ await p.evaluate(()=>swsPer('tout'));await pause(300);
 // ═══ 11 bis. Une seule position clôturée : le singulier, partout ═══
 await p.evaluate(()=>{const d=getUserData();window._swsTout=d.swing.positions;d.swing.positions=d.swing.positions.filter(x=>!x.ferme||x.id==='f16');swsFiltre('tous');swsPer('tout');renderStats()});await pause(400);
 const un=await p.evaluate(async()=>{const out=[];
-  for(const id of ['gain','edge','tenue','exec','comptes']){swsOnglet(id,{});document.querySelectorAll('#sws .st2-pl.st2-rv').forEach(x=>swsVoir(x));await new Promise(r=>setTimeout(r,60));
+  for(const id of ['gain','argent','edge','tenue','exec','comptes']){swsOnglet(id,{});document.querySelectorAll('#sws .st2-pl.st2-rv').forEach(x=>swsVoir(x));await new Promise(r=>setTimeout(r,60));
     const t=document.getElementById('sws').innerText+' '+SWS_TIPS.join(' ').replace(/<[^>]+>/g,' ');
     (t.match(/\b1\s(?:positions|gagnantes|perdantes|comptes|semaines|nuits|week-ends|firmes|font|ont|sorties|gardées|clôturées)\b|NaN|undefined|Infinity|\bnull\b|\[object/g)||[]).forEach(x=>out.push(id+' : '+x))}
   const n=window._swsD.L.length;getUserData().swing.positions=window._swsTout;return {out:[...new Set(out)],n}});
@@ -413,7 +413,7 @@ await p.evaluate(()=>{swsOnglet('gain',{});renderStats()});await pause(300);
 
 // ═══ 12. La page vierge : aucune position clôturée ═══
 await p.evaluate(()=>{const d=getUserData();window._swsGarde=d.swing.positions;d.swing.positions=d.swing.positions.filter(x=>!x.ferme);window.stEntree=1;renderStats()});await pause(600);
-const vg=await p.evaluate(()=>({v:!!document.getElementById('sws-vierge'),t:(document.querySelector('#sws-vierge h2')||{}).textContent,b:[...document.querySelectorAll('#sws-vierge button')].map(x=>x.textContent.trim()),
+const vg=await p.evaluate(()=>({v:!!document.getElementById('sws-vierge'),t:(document.querySelector('#sws-vierge h2')||{}).textContent,b:[...document.querySelectorAll('#sws-vierge .st2-vi-b button')].map(x=>x.textContent.trim()),
   or:document.querySelectorAll('#sws-vierge .st2-or').length,nav:!!document.querySelector('#sws .st2-nav')}));
 ok(vg.v&&/naîtront de tes positions/.test(vg.t)&&vg.b[0]==='Ouvrir une position'&&vg.or===1&&!vg.nav,'la page vierge : ce qui se lira ici, « Ouvrir une position » (la seule action dorée), pas d’onglets');
 await shot('vierge');

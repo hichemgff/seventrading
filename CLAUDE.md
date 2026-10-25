@@ -964,7 +964,7 @@ analyses ne comptent plus les séances swing des comptes (voir « Les comptes en
     clôture, comparée à sa jumelle), le filtre des comptes (`#sws-cf` → `#sws-pop.jd-cf-pop`, `role=listbox` : tous tes comptes,
     les comptes du swing rangés par phase, « Hors compte Minotor » ; feuille en bas d'écran au téléphone), « Mes positions · Le
     marché » à côté du titre, et **le sommaire** : comme « Mes trades », une seule page qui défile (`SWS_SOMM` : L'essentiel et les
-    cinq rubriques ; `swsAller`, `swsSuivre`, le pouce qui suit la lecture ; plus d'onglets, 25 octobre 2026).
+    six rubriques ; `swsAller`, `swsSuivre`, le pouce qui suit la lecture ; plus d'onglets, 25 octobre 2026).
   - **L'essentiel** (`#sws-verdict`) : le net réalisé et son écart à la jumelle, la courbe du cumul position après position (la
     jumelle en tirets gris, viseur) et une barre pleine par position ; l'espérance en R, le profit factor, la réussite face à
     l'équilibre (anneau d'Activité), le plus gros recul et les positions pour le rattraper. **Le coach** (`swsCoach`) : « À faire à
@@ -972,7 +972,9 @@ analyses ne comptent plus les séances swing des comptes (voir « Les comptes en
     actif, jour d'entrée) et « Ajouter à ma Discipline » (`swsRegle`, `jdConfirmer` : la règle de `DSC_BIBLIO_SWING` dans
     `risk.regles` avec `mode:'swing'`, une fois — la seule action dorée) ; « À garder ».
   - **Les rubriques** : Résultat (courbe par position, semaine ou mois ; distribution des R ; régularité semaine par semaine ;
-    meilleure et pire), Edge (l'équation en R ; long ou short ; par actif ; par jour d'entrée, le dimanche soir avec le lundi ; par
+    meilleure et pire), **Argent réel** (`swsRubArgent`, la rubrique de « Mes trades » — voir plus bas — sur les lignes de la
+    comptabilité du swing, `staFiltreMode(d,'swing')`, et sur le compte choisi dans le filtre, `staFiltreCompte` : un payout groupé y
+    compte la part de ce compte ; « Tes positions » face à l'argent réel ; absente en vue Démo, `swsRubsVu`), Edge (l'équation en R ; long ou short ; par actif ; par jour d'entrée, le dimanche soir avec le lundi ; par
     sortie), Tenue (le jour même, 1-2, 3-5, 6-10, plus de 10 nuits ; les week-ends ; les perdantes qui durent), Exécution (le stop au
     départ, les stops déplacés dont au point mort, à la main ou au plan, la thèse et l'invalidation écrites, laisser courir : les
     gagnantes sorties à la main avant leur première cible, ce qu'il restait), Comptes (par compte et par prop firm, hors compte à
@@ -5405,8 +5407,9 @@ derniers jours contre les 30 d'avant : `D.tend`, `st2Base`). État dans `ST2` (`
 flèches pour aller à l'étape suivante, j'aime pas du tout ; se rapprocher de la section statistiques d'avant le changement, en
 améliorant la navigation » — **plus d'onglets ni de flèches d'une rubrique à l'autre** : ne pas y revenir). De haut en bas : la
 barre collante (le titre, **« Mes trades · Le marché »** — voir « Le marché, dans les Statistiques » —, la période et **le
-sommaire**), **l'essentiel**, **le mot du coach**, **la carte des séances**, puis **les cinq rubriques l'une sous l'autre**.
-- **Le sommaire** (`ST2_SOMM` : L'essentiel, Carte des séances, puis les cinq rubriques ; `st2NavHTML`, dans le sélecteur
+sommaire**), **l'essentiel**, **le mot du coach**, **la carte des séances**, puis **les six rubriques l'une sous l'autre**.
+- **Le sommaire** (`ST2_SOMM` : L'essentiel, Carte des séances, puis les six rubriques — Argent réel seulement hors de la vue
+  Démo, `st2SommVu` ; `st2NavHTML`, dans le sélecteur
   segmenté d'Apple, `[data-nav]`, `aria-current`) : **un clic mène à sa partie** (`st2Onglet` → `st2Aller` : la page défile
   jusqu'à elle sous la barre, `st2DocY` — sa place sans ses décalages d'entrée ; une plaque pas encore parue paraît d'emblée),
   et **le pouce suit la lecture** (`st2Suivre`, au défilement : la dernière partie dont le haut est passé sous la barre ; en bas
@@ -5439,7 +5442,7 @@ sommaire**), **l'essentiel**, **le mot du coach**, **la carte des séances**, pu
 - **Le mot du coach** (`#st2-faire`, `st2FaireHTML`) : **À faire à ta prochaine séance** (le geste qui vise la fuite n°1, ce
   qu'elle coûte, sa règle — d'où il vient : dans la bulle du chiffre ; « Ajouter à ma Discipline » → `st2Regle` → `jdConfirmer`, la règle rejoint `risk.regles` — la seule action
   dorée ; « Toutes tes erreurs ») et **À garder** (la force n°1). `st2CoachMaj` les redessine après un ajout.
-- **Une rubrique** (`st2Rub`) : « Rubrique N sur 5 » (pour un lecteur d'écran), la question en titre, **la réponse en une phrase** (`p.st2-rep`), des **blocs**
+- **Une rubrique** (`st2Rub`) : « Rubrique N sur 6 » (pour un lecteur d'écran), la question en titre, **la réponse en une phrase** (`p.st2-rep`), des **blocs**
   (`st2BlocHTML`, `article.st2-bloc`) qui **commencent par leur conclusion** (`p.st2-lec`), avec leur échantillon (« N trades · à
   confirmer » sous 30 trades, 20 journées ou séances : `st2EchHTML`, `ST2_SEUIL` ; une ligne sous son seuil reste grise, « trop
   peu »), leur graphique, et **le détail qui se déplie** (`st2DetHTML`, `aria-expanded`, gardé dans `ST2.det`).
@@ -5447,6 +5450,29 @@ sommaire**), **l'essentiel**, **le mot du coach**, **la carte des séances**, pu
     **ton plus gros recul** (du sommet au creux, rattrapé en N journées ou ce qu'il reste à reprendre, la courbe sous l'eau) ;
     **ta régularité** (une journée sur deux entre Q1 et Q3, la médiane, l'écart-type : `st2Quart` ; ce que pèse la meilleure
     journée ; les séries) ; le rapport de la semaine (indépendant de la période, `rapSem`, Partager → `rapPartager`).
+  - **Argent réel** (`outils/stats/argent.js` et `argent.css`, préfixe `sta` ; demande de l'utilisateur, 25 octobre 2026 : « ça serait
+    bien d'intégrer sur la partie mes trades une partie sur l'argent réel aussi ») — « Est-ce que le trading me rapporte vraiment ? » :
+    l'argent qui est vraiment entré et sorti de ta poche sur la période, **payouts reçus − dépenses** de la comptabilité (le reçu
+    `amount` des payouts, le prix `price` des dépenses ; rien au-delà d'aujourd'hui), face à sa jumelle. `staDonnees(d, B, auj, {f,
+    part, trading, quoi})` : la période et sa jumelle, ce qui précède la période (`avant`), le net depuis le début (`tot`), chaque jour
+    et son cumul, **le point mort** (`pm` : le dernier jour où ton argent réel est repassé au-dessus de zéro, ou ce qu'il manque),
+    les natures des dépenses (`cpbNature` du bilan : comptes, resets, activations…), `cpStats` de la comptabilité (achats, validés,
+    payés, cramés ; demandé, frais des firmes), les prop firms (reçu et dépensé, rangées par net), le payout moyen et le plus gros,
+    le rythme (l'écart médian entre deux payouts), le dernier. **La réponse** (`staVerdict`) : « Oui : +$X dans ta poche sur les 30
+    derniers jours ($Y reçus, $Z dépensés) », « Pas encore : tes dépenses dépassent tes payouts de $X », « À l'équilibre », la
+    comptabilité vide ou une période sans mouvement (et le net depuis le début). **Quatre chiffres** (Dans ta poche, Payouts reçus,
+    Dépenses, Pour 1 $ dépensé et sa piste) puis **cinq blocs** : **ta rentabilité, jour après jour** (`staCourbeHTML` : la courbe en
+    marches de l'argent réel cumulé depuis le début, découpée au signe — verte au-dessus de zéro, rouge en dessous, `jdDecoupeSigne` —,
+    les barres pleines du net de chaque jour, un viseur à la souris et au clavier — ← → Début Fin, `staLier` — dont la bulle dit le jour,
+    chaque payout et chaque dépense par son libellé, `staLib`, jamais un identifiant de compte, et la rentabilité à cet instant),
+    **ton trading et ta poche** (le net des séances — des positions en Swing — face aux payouts, aux dépenses et à ce qui reste
+    vraiment), **tes payouts** (nombre, moyenne, le plus gros, rythme, le dernier, la part des firmes = demandé − reçu), **où va ton
+    argent** (les dépenses par nature et leur part, en pistes rouges pleines), **par prop firm** (logo, reçu face à dépensé en balance,
+    six puis « Les N autres prop firms »). « Comptabilité » à côté du titre ouvre la comptabilité. **Le mode** : la page du Scalping
+    d'un membre qui a le swing laisse de côté les lignes du swing (`staFiltreMode(d,'scalping')` : une ligne d'aucun mode reste) ;
+    absente en vue **Démo** (pas d'argent : `st2SommVu`, `st2Arg` rend null). À valider avec l'utilisateur : la place (juste après
+    Résultat), le point mort lu sur l'argent réel depuis le début, la jumelle de « Depuis le début » (les 30 derniers jours face aux 30
+    d'avant), six firmes puis le reste replié. Test : `argent.mjs` (1440 900, 390 844).
   - **Edge** : **l'équation de ton edge** (réussite × gain moyen − échec × perte moyenne = espérance ; le levier qui a le plus bougé ;
     l'équilibre en trois jauges — réussite, ratio, profit factor — par trade ou par journée) ; long ou short ; par instrument ; du
     brut au net (frais ; le détail : tes trades en chiffres).
@@ -6661,6 +6687,7 @@ node lexique.mjs          # le dictionnaire au survol : le moteur (formes, pluri
 node learning.mjs 1440 900 # Learning, la bibliothèque du trader : le contenu (63 leçons, identifiants, liens, quiz, jamais un conseil ni une source interdite), le menu, le pupitre, les onglets au clavier, l'accueil (Commence ici, Reprendre, parcours, aujourd'hui, rayons, réviser), la bibliothèque (rayons, niveau, signets, annonces, prop firms), une leçon en pleine page (sommaire, liens vers le dictionnaire et les leçons, quiz à la souris et au clavier, lue au défilement, signet, ← →, Échap qui ramène à l'endroit quitté et rend le focus, un autre appareil qui écrit), une stratégie, une annonce, un parcours, la recherche, le quiz des leçons, les données, les schémas sans chevauchement, les tableaux en cartes au téléphone ; rien qui déborde, rien de natif, cibles de 40 px, mouvement réduit (sans argument : aussi 390 844, 360 740 ; JD_CLAIR=1 en clair)
 node dico.mjs 1440 900   # le dictionnaire et la révision dans Learning : la recherche du haut qui filtre le lexique et garde la main (flèches, Entrée, Échap), catégories, A → Z, fiche (liés, Dans Minotor, Dans Learning, favori, ← →), cartes mémoire (retournement, répétition espacée, série), quiz du lexique (score, correction, record, erreurs en cartes), les anciens liens « dico », palette et G puis D, rien ne déborde, rien de natif (sans argument : aussi 390 844, 360 740, 1280 800)
 node marche.mjs 1440 900   # Statistiques → Le marché : les séances fabriquées (marchefab.mjs), le moteur recalculé à part (performance, volatilité, mois, nature des séances, jours), « Mes trades · Le marché », chaque partie et le sommaire qui suit la lecture, les heures lues à la demande, la carte des mois au clavier et ses bulles, les périodes (30 ans éteint pour l'or), la liste des marchés (Échap), Comparer (dix lignes, le tri), une source muette et « Réessayer », jamais un conseil ni une source nommée, rien de natif ni qui déborde, cibles de 40 px, mouvement réduit, le mode Swing (et 390 844)
+node argent.mjs 1440 900   # Statistiques → Argent réel : le moteur sur une comptabilité construite (payouts reçus − dépenses de la période, la jumelle, avant la période, depuis le début, le point mort, les natures, les firmes, la part des firmes), la rubrique après Résultat (question, réponse, quatre chiffres, cinq blocs, « Comptabilité »), le sommaire, le viseur à la souris et au clavier (la bulle sans identifiant de compte), « Depuis le début », une période sans mouvement, une comptabilité vide, six firmes puis le reste, absente en Démo, le Swing (les lignes du swing, le filtre d'un compte, la part d'un payout groupé) ; rien de natif, rien qui déborde, cibles de 40 px (et 390 844 ; JD_CLAIR=1 en clair)
 node stats2.mjs 1440 900   # Statistiques : le moteur sur des données construites à la main (espérance, profit factor, équilibre, quartiles, recul et temps pour le rattraper, sur-trading, durées, taille après une perte, perte max du jour, règle de constance du comparateur), seuils d'échantillon, l'essentiel en quatre chiffres (réussite en anneau d'Activité), le coach (une seule action dorée), une seule page qui défile (le sommaire : un clic mène à sa partie, le pouce suit la lecture, la réponse dans le libellé), la carte des séances (les paliers, la bulle, le clic qui ouvre le calendrier, les flèches, « Voir les N semaines d'avant »), chaque rubrique (question, réponse, blocs qui commencent par leur conclusion, détail repliable), période et jumelle, comptes linkés, heure de Paris, Discipline ; la forme simplifiée (rien de ce qui explique en vue, chaque phrase retrouvée dans sa bulle et lue par un lecteur d'écran, les chiffres et les actions en vue, ligne MESURE) ; style d'Apple (pupitre sans décor, plaques, blocs et cartes sans liseré, lueur ni mot géant, horloge sans cercle d'or ni rouge, anneaux d'issue d'Apple, aucune matière certificat, le vert et le rouge seulement pour un gain ou une perte) ; palette (graphiques pleins), rien ne déborde, cibles de 40 px, états vides et petits échantillons (et 390 844, 360 740)
 
 node coffre.mjs           # coffre-fort : trésor, courbe, vitrine et sceaux, compartiments par firme, justificatifs, dépôt (et 390 844)

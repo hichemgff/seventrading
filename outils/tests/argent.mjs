@@ -1,0 +1,179 @@
+// L'argent réel dans les Statistiques (outils/stats/argent.js) : la rubrique « Est-ce que le trading me rapporte
+// vraiment ? » de « Mes trades » et de « Mes positions » (mode Swing). Les chiffres sur une comptabilité construite à la
+// main (recalculés ici), la jumelle, la courbe et son viseur (souris, clavier), les blocs, le sommaire, la comptabilité
+// vide, la vue Démo (absente), le mode Swing (les lignes du swing, le filtre d'un compte), rien de natif, rien ne déborde.
+// node argent.mjs 1440 900   (et 390 844)
+import {ouvrir,empireGros,S} from './base.mjs';
+import {SW_HEURE,swRoutes,SW_DONNEES} from './swdemo.mjs';
+import {SW_PLUS} from './swdemo2.mjs';
+import fs from 'fs';
+const W=+(process.argv[2]||1440),H=+(process.argv[3]||900),mobile=W<=640,doigt=W<=860;
+const {p,errs,fin}=await ouvrir(8983,W,H,false);
+const natives=[];p.on('dialog',d=>{natives.push(d.message());d.dismiss()});
+const ok=(c,m)=>{console.log((c?'OK   ':'ÉCHEC ')+m);if(!c)process.exitCode=1};
+fs.mkdirSync(S+'shots',{recursive:true});
+const cap=async(n,sel)=>{try{const e=await p.$(sel);if(e)await e.screenshot({path:S+'shots/argent_'+n+'_'+W+'.png'})}catch(e){}};
+const nb=x=>String(x||'').replace(/\s+/g,' ').trim();
+await empireGros(p);
+
+// La comptabilité du test, datée depuis aujourd'hui (heure de Paris).
+await p.evaluate(()=>{
+  window.saveUserData=async d=>{userDataCache=d};
+  const d=getUserData(), a=todayISO(), j=n=>st2Dec(a,n);
+  d.accounting.expenses=[
+    {id:'e1',date:j(-100),propfirm:'Apex',account:'',price:500,comment:'Achat Apex 50K'},
+    {id:'e2',date:j(-40),propfirm:'Topstep',account:'',price:150,comment:'Reset Topstep'},
+    {id:'e3',date:j(-10),propfirm:'Apex',account:'',price:85,comment:'Activation du compte financé'},
+    {id:'e4',date:j(4),propfirm:'Apex',account:'',price:777,comment:'Achat à venir'}];
+  d.accounting.payouts=[
+    {id:'p1',date:j(-35),propfirm:'Apex',account:'',amount:1000,brut:1100},
+    {id:'p2',date:j(-5),propfirm:'Topstep',account:'',amount:600,brut:750},
+    {id:'p3',date:j(3),propfirm:'Apex',account:'',amount:999}];
+  window._st2T=null;ST2.per='30j';ST2.det={};
+  try{localStorage.removeItem('jd-stm')}catch(e){}
+  switchView('stats');
+});
+await p.waitForTimeout(1600);
+
+// 1. Le moteur (recalculé ici) et la rubrique dans la page.
+const M=await p.evaluate(()=>{const D=window._st2D, A=st2Arg(D), a=todayISO();
+  return {pay:A.pay,dep:A.dep,net:A.net,nP:A.nP,nD:A.nD,c0:A.c0&&A.c0.net,avant:A.avant.net,tot:A.tot.net,pm:A.pm.date,pmAtt:st2Dec(a,-35),
+    nat:A.natures.map(x=>x.lib+':'+x.v).join(),firmes:A.firmes.map(f=>f.nom+':'+f.pay+'-'+f.dep).join(),frais:A.frais,demande:A.demande,jours:A.jours.map(j=>j.iso+':'+j.v).join()}});
+ok(M.pay===600&&M.dep===85&&M.net===515&&M.nP===1&&M.nD===1,'30 jours : $600 reçus, $85 dépensés, +$515 (les lignes à venir ne comptent pas)');
+ok(M.c0===850,'la jumelle (les 30 jours d’avant) : +$850');
+ok(M.avant===350&&M.tot===865,'avant la période : +$350 ; depuis le début : +$865');
+ok(M.pm===M.pmAtt,'le jour où les payouts ont remboursé les dépenses : '+M.pm);
+ok(M.nat==='Activations de comptes financés:85','les dépenses par nature : '+M.nat);
+ok(M.firmes==='Topstep:600-0,Apex:0-85','par prop firm, du meilleur net au moins bon : '+M.firmes);
+ok(M.frais===150&&M.demande===750,'la part des firmes : demandé $750 − reçu $600 = $150');
+
+const R=await p.evaluate(()=>{const s=document.getElementById('st2-argent');if(!s)return null;
+  const k=[...s.querySelectorAll('.st2-rub-ks>.st2-k')].map(c=>({l:c.querySelector('dt').textContent.trim(),v:c.querySelector('dd').textContent.trim()}));
+  const ordre=[...document.querySelectorAll('#st2>section.st2-rubq')].map(x=>x.id).join();
+  return {h2:s.querySelector('h2').textContent,sur:(s.querySelector('.st2-pl-sur')||{}).textContent,rep:s.querySelector('p.st2-rep').textContent,k,ordre,
+    blocs:[...s.querySelectorAll('.st2-bloc')].map(b=>b.id).join(),renta:(document.querySelector('#st2-b-renta p.st2-lec')||{}).textContent||'',
+    pmTxt:st2JourA(st2Dec(todayISO(),-35)),
+    nav:(document.querySelector('#st2 .st2-nav [data-nav="argent"]')||{getAttribute:()=>''}).getAttribute('aria-label'),
+    lien:!!s.querySelector('.st2-pl-d button[onclick*="compta-global"]')}});
+ok(!!R,'la rubrique « Argent réel » est dans la page');
+ok(R&&R.ordre==='st2-gain,st2-argent,st2-edge,st2-quand,st2-erreurs,st2-comptes','juste après « Résultat » ('+(R&&R.ordre)+')');
+ok(R&&R.h2==='Est-ce que le trading me rapporte vraiment ?'&&R.sur==='Argent réel','sa question en titre, « Argent réel » au-dessus');
+ok(R&&/^Oui : \+\$515 dans ta poche sur les 30 derniers jours \(\$600 reçus, \$85 dépensés\)\. C’est \$335 de moins qu’aux 30 jours d’avant\.$/.test(nb(R.rep)),'sa réponse : « '+(R&&nb(R.rep))+' »');
+ok(R&&R.k.map(x=>x.l).join('|')==='Dans ta poche|Payouts reçus|Dépenses|Pour 1 $ dépensé'&&nb(R.k[0].v)==='+$515'&&nb(R.k[1].v)==='$600'&&nb(R.k[2].v)==='−$85'&&/^\$7\.06/.test(nb(R.k[3].v)),
+  'quatre chiffres : '+(R&&R.k.map(x=>x.l+' '+nb(x.v)).join(' · ')));
+ok(R&&R.blocs==='st2-b-renta,st2-b-poche,st2-b-payouts,st2-b-nature,st2-b-firmes-a','ses blocs : '+(R&&R.blocs));
+ok(R&&R.renta.includes(R.pmTxt)&&R.renta.includes('+$865'),'ta rentabilité : « '+(R&&nb(R.renta))+' »');
+ok(R&&R.nav==='Argent réel : +$515 dans ta poche','le sommaire dit sa réponse (« '+(R&&R.nav)+' »)');
+ok(R&&R.lien,'« Comptabilité » ouvre la comptabilité');
+// Le sommaire y mène.
+await p.evaluate(()=>{window.scrollTo(0,0);document.querySelector('#st2 .st2-nav [data-nav="argent"]').click()});
+await p.waitForTimeout(1500);
+const sous=await p.evaluate(()=>{const s=document.getElementById('st2-argent');return {top:st2DocY(s)-scrollY,bas:st2DockBas(),on:(document.querySelector('#st2 .st2-nav [data-nav].on')||{}).getAttribute('data-nav')}});
+ok(sous.top>=sous.bas&&sous.top<=sous.bas+40&&sous.on==='argent','le sommaire amène la rubrique sous la barre, son pouce s’y pose');
+await cap('rubrique','#st2-argent');
+
+// 2. La courbe : la souris et le clavier (les jours qui ont bougé ; ta rentabilité à ce jour).
+await p.evaluate(()=>document.querySelector('#st2-argent .sta-gr').scrollIntoView({block:'center'}));await p.waitForTimeout(400);
+const g=await p.$('#st2-argent .sta-gr'), bb=await g.boundingBox();
+await p.mouse.move(bb.x+bb.width*.97,bb.y+bb.height/2);await p.waitForTimeout(250);
+const t1=await p.evaluate(()=>{const t=document.getElementById('st2-tt');return t.classList.contains('on')?t.innerText:''});
+ok(/Ta rentabilité : \+\$865/.test(t1)&&/\+\$600/.test(t1),'au survol : le jour, ce qui est entré, ta rentabilité ('+nb(t1)+')');
+await p.mouse.move(5,5);
+await p.evaluate(()=>document.querySelector('#st2-argent .sta-gr').focus());await p.waitForTimeout(80);
+await p.keyboard.press('ArrowLeft');await p.waitForTimeout(80);
+const t2=await p.evaluate(()=>{const t=document.getElementById('st2-tt');return t.classList.contains('on')?t.innerText:''});
+ok(/Activation du compte financé/.test(t2)&&/−\$85/.test(t2)&&/\+\$265/.test(t2),'au clavier, ← : le jour d’avant ('+nb(t2)+')');
+await p.keyboard.press('Home');await p.waitForTimeout(80);
+ok(await p.evaluate(()=>/Ta rentabilité : \+\$265/.test(document.getElementById('st2-tt').innerText)),'Début : le premier jour de la période');
+const gl=await p.evaluate(()=>{const g=document.querySelector('#st2-argent .sta-gr');return {role:g.getAttribute('role'),lab:g.getAttribute('aria-label'),tab:g.tabIndex,
+  vert:!!document.querySelector('#st2-argent .st2-co-l.hausse'),barres:[...document.querySelectorAll('#st2-argent .sta-b rect')].map(r=>r.getAttribute('class')).join()}});
+ok(gl.role==='img'&&/\+\$865/.test(gl.lab)&&gl.tab===0,'la courbe : une image décrite pour un lecteur d’écran, focusable');
+ok(gl.vert&&gl.barres==='n,p','au-dessus de zéro en vert ; dessous, une barre par jour (la dépense en rouge, le payout en vert)');
+await p.evaluate(()=>document.activeElement.blur());
+
+// 3. Toute l'histoire : la jumelle devient tes 30 derniers jours face aux 30 d'avant.
+await p.evaluate(()=>st2Per('tout'));await p.waitForTimeout(900);
+const T=await p.evaluate(()=>{const s=document.getElementById('st2-argent');return {rep:s.querySelector('p.st2-rep').textContent,
+  k:[...s.querySelectorAll('.st2-rub-ks>.st2-k dd')].map(x=>x.textContent.trim()),dl:(s.querySelector('.st2-rub-ks .st2-dl')||{}).textContent||''}});
+ok(/^Oui : \+\$865 dans ta poche sur toute ton histoire \(\$1,600 reçus, \$735 dépensés\)\./.test(nb(T.rep))&&nb(T.k[0])==='+$865','depuis le début : +$865 ('+nb(T.rep)+')');
+ok(/30 derniers jours : \+\$515/.test(nb(T.dl)),'la ligne du dessous : tes 30 derniers jours ('+nb(T.dl)+')');
+
+// 4. Une période sans mouvement, puis une comptabilité vide.
+await p.evaluate(()=>{const d=getUserData();d.accounting.payouts=d.accounting.payouts.filter(r=>r.id!=='p2');d.accounting.expenses=d.accounting.expenses.filter(r=>r.id!=='e3');window._st2T=null;st2Per('30j')});
+await p.waitForTimeout(900);
+const V1=await p.evaluate(()=>{const s=document.getElementById('st2-argent');return {rep:s.querySelector('p.st2-rep').textContent,vide:(s.querySelector('.st2-vide-r b')||{}).textContent||'',
+  bt:[...s.querySelectorAll('.st2-vide-r button')].map(b=>b.textContent.trim()).join('|')}});
+ok(/^Aucun payout ni aucune dépense sur les 30 derniers jours\. Depuis le début : \+\$350 dans ta poche\.$/.test(nb(V1.rep))&&/Depuis le début/.test(V1.bt),'rien sur la période : la réponse le dit, « Depuis le début » à un clic');
+await p.evaluate(()=>{const d=getUserData();d.accounting.payouts=[];d.accounting.expenses=[];window._st2T=null;renderStats()});await p.waitForTimeout(700);
+const V2=await p.evaluate(()=>{const s=document.getElementById('st2-argent');return {rep:s.querySelector('p.st2-rep').textContent,b:(s.querySelector('.st2-vide-r b')||{}).textContent||''}});
+ok(/^Ta comptabilité est vide/.test(V2.rep)&&V2.b==='Ta comptabilité est vide','comptabilité vide : « '+V2.b+' »');
+
+// 5. Rien de natif, aucun title, rien ne déborde, cibles de 40 px au doigt (comptabilité remise).
+await p.evaluate(()=>{const d=getUserData(), a=todayISO(), j=n=>st2Dec(a,n);
+  d.accounting.expenses=[{id:'e1',date:j(-20),propfirm:'Apex',account:'',price:500,comment:'Achat Apex 50K'},{id:'e2',date:j(-12),propfirm:'Topstep',account:'',price:150,comment:'Reset Topstep'},
+    {id:'e3',date:j(-6),propfirm:'Lucid Trading',account:'',price:99,comment:'Abonnement mensuel'}];
+  for(let i=0;i<9;i++)d.accounting.expenses.push({id:'f'+i,date:j(-25+i),propfirm:['Bulenox','Tradeify','Take Profit Trader','Alpha Futures','MyFundedFutures','Funded Next','TradeDay','Phidias','Topstep'][i],account:'',price:90+i,comment:''});
+  d.accounting.payouts=[{id:'p1',date:j(-3),propfirm:'Apex',account:'',amount:2000,brut:2222},{id:'p2',date:j(-1),propfirm:'Topstep',account:'',amount:300,brut:0}];
+  window._st2T=null;ST2.det={};renderStats()});
+await p.waitForTimeout(900);
+await p.evaluate(()=>{document.querySelectorAll('#st2-argent [data-det][aria-expanded="false"]').forEach(b=>b.click());document.getElementById('st2-argent').scrollIntoView()});await p.waitForTimeout(500);
+const Q=await p.evaluate(()=>{const s=document.getElementById('st2-argent');
+  const deb=[...s.querySelectorAll('*')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&(r.right>innerWidth+1||r.left<-1)&&!e.closest('.st2-sr')}).map(e=>String(e.className&&e.className.baseVal!==undefined?e.className.baseVal:e.className).slice(0,30));
+  const petits=[...s.querySelectorAll('button')].filter(b=>b.offsetParent&&!b.closest('[hidden]')).filter(b=>{const r=b.getBoundingClientRect();return r.height<39.5||r.width<39.5}).map(b=>b.textContent.trim().slice(0,20)+' '+Math.round(b.getBoundingClientRect().height));
+  return {deb:deb.slice(0,6),petits,natif:!!s.querySelector('select,input,textarea,[title]'),sx:document.documentElement.scrollWidth>document.documentElement.clientWidth+1,
+    autres:(s.querySelector('#st2-d-sta-firmes')||{hidden:true}).hidden===false&&s.querySelectorAll('#st2-d-sta-firmes .sta-f').length,
+    nat:[...s.querySelectorAll('.sta-n .sta-n-l>span')].map(x=>x.textContent).join('|'),
+    ids:/[A-Z]{3}-\d+-[CF]/.test(s.innerText)}});
+ok(!Q.deb.length&&!Q.sx,'rien ne déborde à '+W+' px'+(Q.deb.length?' : '+Q.deb.join(' ; '):''));
+ok(!Q.natif&&!natives.length,'rien de natif, aucun title');
+if(doigt)ok(!Q.petits.length,'au doigt, cibles d’au moins 40 px'+(Q.petits.length?' : '+Q.petits.join(' | '):''));
+ok(Q.autres===5,'par prop firm : 6, puis « Les 5 autres prop firms » dépliées');
+ok(/Achats d’évaluations/.test(Q.nat)&&/Resets/.test(Q.nat)&&/Abonnements/.test(Q.nat),'les natures : '+Q.nat);
+ok(!Q.ids,'jamais l’identifiant interne d’un compte');
+await cap('plein','#st2-argent');
+
+// 6. La vue Démo : pas d'argent réel (ni la rubrique, ni son entrée du sommaire).
+await p.evaluate(()=>{const d=getUserData(), A=d.accounts, k=Object.keys(A).find(x=>A[x].phase==='challenge');
+  const c=JSON.parse(JSON.stringify(A[k]));c.demo=true;c.displayName='Apex démo';A['DEM-1-C']=c;window._st2T=null;
+  jdMondeChoisir('stats','demo')});
+await p.waitForTimeout(900);
+const Dm=await p.evaluate(()=>({sec:!!document.getElementById('st2-argent'),nav:[...document.querySelectorAll('#st2 .st2-nav [data-nav]')].map(b=>b.getAttribute('data-nav')).join()}));
+ok(!Dm.sec&&!/argent/.test(Dm.nav),'en démo : ni la rubrique, ni son entrée du sommaire ('+Dm.nav+')');
+await p.evaluate(()=>jdMondeChoisir('stats','reel'));await p.waitForTimeout(700);
+ok(await p.evaluate(()=>!!document.getElementById('st2-argent')),'de retour en Réel : la rubrique revient');
+
+// 7. Le mode Swing : « Mes positions », les lignes du swing ; un compte choisi dans le filtre, ses seules lignes.
+await p.clock.setFixedTime(new Date(SW_HEURE));
+await swRoutes(p);
+await p.evaluate(SW_DONNEES);await p.evaluate(SW_PLUS);
+await p.evaluate(()=>{window.saveUserData=async d=>{userDataCache=d};jdModeChoisir('swing',{sans:1});SWS.per='tout';SWS.k='tous';switchView('stats')});
+await p.waitForTimeout(2600);
+const Sw=await p.evaluate(()=>{const d=getUserData(), f=jdFiltreLignes('swing',d), a=todayISO();
+  const P=d.accounting.payouts.filter(r=>f(r)&&String(r.date).slice(0,10)<=a), E=d.accounting.expenses.filter(r=>f(r)&&String(r.date).slice(0,10)<=a);
+  const pay=P.reduce((s,r)=>s+(+r.amount||0),0), dep=E.reduce((s,r)=>s+(+r.price||0),0);
+  const s=document.getElementById('sws-argent'), A=swsArg(window._swsD);
+  return {sec:!!s,pay,dep,A:A&&[A.pay,A.dep],k:s?[...s.querySelectorAll('.st2-rub-ks>.st2-k dd')].map(x=>x.textContent.trim()):[],
+    quoi:(document.querySelector('#sws-b-poche .st2-dv-l>span')||{}).textContent||'',nav:[...document.querySelectorAll('#sws .st2-nav [data-nav]')].map(b=>b.getAttribute('data-nav')).join(),
+    tous:d.accounting.payouts.length+d.accounting.expenses.length,sw:P.length+E.length}});
+ok(Sw.sec&&Sw.A&&Math.abs(Sw.A[0]-Sw.pay)<0.01&&Math.abs(Sw.A[1]-Sw.dep)<0.01,'Swing : les lignes du swing seulement ($'+Sw.pay+' reçus, $'+Sw.dep+' dépensés, '+Sw.sw+' lignes sur '+Sw.tous+')');
+ok(Sw.quoi==='Tes positions'&&/verdict,gain,argent,edge/.test(Sw.nav),'« Tes positions » face à ta poche ; « Argent réel » dans le sommaire après « Résultat »');
+const Sk=await p.evaluate(()=>{const d=getUserData(), A=d.accounts, X=jdIndexComptes(d);
+  // le compte qui a le plus de lignes du swing
+  const f=jdFiltreLignes('swing',d), n={};[...d.accounting.payouts,...d.accounting.expenses].filter(f).forEach(r=>jdLigneComptes(r,X).forEach(k=>n[k]=(n[k]||0)+1));
+  const k=Object.keys(n).sort((a,b)=>n[b]-n[a])[0];if(!k)return null;
+  swsFiltre(k);
+  const B=swsArg(window._swsD), att=[...d.accounting.payouts,...d.accounting.expenses].filter(r=>f(r)&&jdLigneComptes(r,X).indexOf(k)>=0&&String(r.date).slice(0,10)<=todayISO()).length;
+  return {k,n:B.P.length+B.E.length,att}});
+ok(Sk&&Sk.n===Sk.att,'un compte choisi dans le filtre : ses seules lignes ('+(Sk&&Sk.k)+', '+(Sk&&Sk.n)+')');
+await p.evaluate(()=>{swsFiltre('tous')});await p.waitForTimeout(600);
+await p.evaluate(()=>document.querySelector('#sws-argent .sta-gr').scrollIntoView({block:'center'}));await p.waitForTimeout(400);
+const g2=await p.$('#sws-argent .sta-gr'), b2=await g2.boundingBox();
+await p.mouse.move(b2.x+b2.width*.9,b2.y+b2.height/2);await p.waitForTimeout(250);
+ok(await p.evaluate(()=>{const t=document.getElementById('sws-tt');return t.classList.contains('on')&&/Ta rentabilité/.test(t.innerText)}),'Swing : le viseur de la courbe');
+await cap('swing','#sws-argent');
+const sx2=await p.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth+1);
+ok(!sx2,'Swing : rien ne déborde');
+await p.evaluate(()=>{jdModeChoisir('scalping',{sans:1})});
+
+ok(!errs.length,'aucune erreur dans la page'+(errs.length?' : '+errs.slice(0,3).join(' | '):''));
+await fin();

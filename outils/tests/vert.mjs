@@ -50,7 +50,7 @@ const etats=[
  ['learning parcours',"lrnParcoursOuvrir('debuter')"],
  ['compta',"switchView('compta-global')"],['compta journal',"switchView('compta-global');cpVue('j')"],['compta payouts',"switchView('compta-global');cpVue('j');cpOnglet('g','pay')"],['compta feuille',"switchView('compta-global');cpVue('j');var r=document.querySelector('#cp-j-g .cpj-r');r&&cpjOuvrir(r.dataset.t,r.dataset.id)"],['mois',"switchView('compta-mensuel')"],['ajout',"switchView('compta-global');cpaOuvrir('saisie','expense')"],
  ['ajout payout',"switchView('compta-global');cpaOuvrir('saisie','payout','payout')"],
- ['stats',"switchView('stats')"],['stats marché',"switchView('stats');stmVue('marche')"],['stats marché or',"stmChoisir('gc')"],['stats marché comparer',"stmAller('comparer');stmComparerCharger()"],['stats marché fin',"stmVue('trades')"],['cycles',"switchView('sim')"],['coffre',"switchView('payout')"],
+ ['stats',"switchView('stats')"],['stats argent',"st2Per('tout');st2Aller('st2-argent')"],['stats marché',"switchView('stats');stmVue('marche')"],['stats marché or',"stmChoisir('gc')"],['stats marché comparer',"stmAller('comparer');stmComparerCharger()"],['stats marché fin',"stmVue('trades')"],['cycles',"switchView('sim')"],['coffre',"switchView('payout')"],
  ['certificat',"switchView('payout');var P=(getUserData().accounting||{}).payouts||[];P.length&&vcOuvrir('pay',P[0].id)"],
  ['discipline',"switchView('risk')"],['disc cfg',"switchView('risk');dscCfgOuvrir()"],
  ['calendrier',"switchView('calendar')"],['calendrier jour',"switchView('calendar');var c=document.querySelector('#kal [data-iso].a, #kal [data-iso]');c&&kalPanneau(c.dataset.iso)"],

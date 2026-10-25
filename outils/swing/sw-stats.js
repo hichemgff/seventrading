@@ -8,7 +8,7 @@
    #sws, juste avant sa feuille — elle ne change rien ailleurs et suit d'elle-même ce que stats.css deviendra).
      0. La barre collante : « Statistiques » et la pastille « Swing », la période (30 jours · Ce mois · 3 mois · Cette année
         · Depuis le début ; sur la date de clôture), le filtre des comptes (une liste maison : tous tes comptes, un compte,
-        les positions hors compte), les cinq rubriques en onglets.
+        les positions hors compte), le sommaire des rubriques (l'argent réel compris, sauf en démo).
      1. L'essentiel (le pupitre, le mot géant de la période) : le net réalisé qui compte et son écart à la période jumelle,
         la courbe du cumul position après position (la jumelle en tirets gris), une barre pleine par position ; quatre
         chiffres clés : l'espérance en R, le profit factor, la réussite face à l'équilibre (l'anneau d'Activité), le plus
@@ -35,6 +35,8 @@ var SWS_TIPS=[], SWS_MODE=0, SWS_VU={}, SWS_CSS=0;
 var SWS_SEUIL=10, SWS_LIGNE=3, SWS_COURT=3;
 var SWS_RUBS=[
   {id:'gain',tab:'Résultat',q:'Est-ce que je gagne ?',ico:'courbe'},
+  // L'argent réel (outils/stats/argent.js, 25 octobre 2026) : les payouts reçus moins les dépenses du swing ; jamais en démo.
+  {id:'argent',tab:'Argent réel',court:'Argent',q:'Est-ce que le trading me rapporte vraiment ?',ico:'argent'},
   {id:'edge',tab:'Edge',q:'Où est mon edge ?',ico:'cible'},
   {id:'tenue',tab:'Tenue',q:'Combien de temps je garde ?',ico:'horloge'},
   {id:'exec',tab:'Exécution',q:'Est-ce que je tiens mon plan ?',ico:'bouclier'},
@@ -66,10 +68,13 @@ var SWS_SF={lune:'moon',sablier:'hourglass',dist:'chart_bar',jour:'calendar',sor
 function swsGarder(){try{localStorage.setItem('jd-sws',JSON.stringify({per:SWS.per,k:SWS.k,kD:SWS.kD,rub:SWS.rub,pas:SWS.pas,det:SWS.det}))}catch(e){}}
 function swsMonde(){return typeof jdMondeVue==='function'?jdMondeVue('stats'):'reel'}
 function swsRubDe(id){for(var i=0;i<SWS_RUBS.length;i++)if(SWS_RUBS[i].id===id)return SWS_RUBS[i];return null}
-// Le sommaire de la page : l'essentiel puis les cinq rubriques, l'une sous l'autre (plus d'onglets : toute la page se lit en
+// Le sommaire de la page : l'essentiel puis les six rubriques (l'argent réel compris, sauf en démo), l'une sous l'autre (plus d'onglets : toute la page se lit en
 // défilant, comme les statistiques du mode Scalping).
 var SWS_SOMM=[{id:'verdict',tab:'L’essentiel',court:'Essentiel',ico:'bilan',cible:'sws-verdict'}]
-  .concat(SWS_RUBS.map(function(r){return {id:r.id,tab:r.tab,court:r.tab,ico:r.ico,cible:'sws-'+r.id}}));
+  .concat(SWS_RUBS.map(function(r){return {id:r.id,tab:r.tab,court:r.court||r.tab,ico:r.ico,cible:'sws-'+r.id}}));
+// Les parties que la page montre : en vue Démo, pas d'argent réel.
+function swsSommVu(D){return SWS_SOMM.filter(function(s){return s.id!=='argent'||!(D&&D.monde==='demo')})}
+function swsRubsVu(D){return SWS_RUBS.filter(function(r){return r.id!=='argent'||!(D&&D.monde==='demo')})}
 function swsSommDe(id){for(var i=0;i<SWS_SOMM.length;i++)if(SWS_SOMM[i].id===id)return SWS_SOMM[i];return null}
 function swsSommDeEl(el){
   if(!el)return null;
@@ -492,10 +497,11 @@ function swsRendre(d){
     if(D.vierge)return swsViergeHTML(D);
     var mob=swsMobile();
     return swsBarreHTML(D,mob)+swsVerdictHTML(D)+swsFaireHTML(D)
-      +SWS_RUBS.map(function(r){return swsRubHTML(D,r.id)}).join('');
+      +swsRubsVu(D).map(function(r){return swsRubHTML(D,r.id)}).join('');
   });
   swsBrancher(h);
   swsLier(h);
+  if(typeof staLier==='function')staLier(h);
   swsReveler(h);
   requestAnimationFrame(function(){swsColle();SWS_NAVV=0;swsNavMarquer(SWS_COUR);swsSuivre();swsRailCentrer(h);swsOmbresTout(h)});
   swsFocusRendre(h,fc);
@@ -650,7 +656,7 @@ function swsBrancher(h){
   var cache=function(){cur=null;tip.classList.remove('on')};
   h._swsCache=cache;
   h.addEventListener('mousemove',function(e){
-    if(e.target.closest&&e.target.closest('.st2-co-gr:not(.st2-co-bars),.st2-sc'))return;
+    if(e.target.closest&&e.target.closest('.st2-co-gr:not(.st2-co-bars),.st2-sc,.sta-gr'))return;
     var el=e.target.closest&&e.target.closest('[data-st]');
     if(!el||!h.contains(el)){if(cur)cache();return}
     if(el!==cur)montre(el);place(e);
@@ -660,7 +666,7 @@ function swsBrancher(h){
   // Au doigt : la bulle s'ouvre au-dessus de l'élément (pas sous la main), le temps de la lire.
   h.addEventListener('pointerdown',function(e){
     h._swsDoigt=0;if(e.pointerType==='mouse')return;h._swsDoigt=Date.now();
-    if(e.target.closest&&e.target.closest('.st2-co-gr:not(.st2-co-bars),.st2-sc'))return;
+    if(e.target.closest&&e.target.closest('.st2-co-gr:not(.st2-co-bars),.st2-sc,.sta-gr'))return;
     var el=e.target.closest&&e.target.closest('[data-st]');
     if(!el||!h.contains(el)||(el.closest('button')&&!el.closest('button').disabled)){cache();return}
     montre(el);
@@ -745,7 +751,7 @@ function swsBarreHTML(D,mob){
 function swsMondeSeg(){return typeof jdMondeSegHTML==='function'?jdMondeSegHTML('stats',{cls:'sws-monde'}):''}
 function swsNavHTML(D){
   var h='<i class="st2-nav-pil" aria-hidden="true"></i>';
-  SWS_SOMM.forEach(function(s){
+  swsSommVu(D).forEach(function(s){
     var on=s.id===SWS_COUR, V=swsRubDe(s.id)?swsRubVerdict(D,s.id):null;
     h+='<button type="button" data-nav="'+s.id+'" aria-controls="'+s.cible+'"'+(on?' class="on" aria-current="true"':'')
       +' aria-label="'+a2E(s.tab+(V?' : '+V.court:''))+'">'+st2Ico(s.ico)+'<span class="st2-nav-l">'+s.tab+'</span><span class="st2-nav-c" aria-hidden="true">'+s.court+'</span></button>';
@@ -1077,6 +1083,7 @@ async function swsRegle(i,btn){
 function swsRubVerdict(D,id){
   D._rv=D._rv||{};if(D._rv[id])return D._rv[id];
   var B=D.B, S=D.S, n=D.L.length, r={ton:'vide',rep:'Rien '+B.sur+'.',court:'rien sur la période'};
+  if(id==='argent'){var Ag=swsArg(D);return D._rv[id]=Ag?staVerdict(Ag):r}
   if(D.periodeVide)return D._rv[id]=r;
   var conf=n<SWS_SEUIL?' (à confirmer)':'';
   if(id==='gain'){
@@ -1118,7 +1125,22 @@ function swsRubVerdict(D,id){
   }
   return D._rv[id]=r;
 }
+/* L'argent réel du swing (outils/stats/argent.js) : les lignes du swing de la comptabilité (le compte choisi dans le
+   filtre : ses lignes, sa part d'un payout groupé ; « Hors compte Minotor » : les lignes qui ne nomment aucun compte).
+   Pas en vue Démo. */
+function swsArg(D){
+  if(D._arg!==undefined)return D._arg;
+  if(D.monde==='demo'||typeof staDonnees!=='function')return D._arg=null;
+  var fc=staFiltreCompte(D.d,D.k,staFiltreMode(D.d,'swing'));
+  return D._arg=staDonnees(D.d,D.B,D.auj,{f:fc.f,part:fc.part,trading:D.S?D.S.net:0,quoi:'positions'});
+}
+function swsRubArgent(D){
+  var A=swsArg(D);if(!A)return '';
+  var droite='<button type="button" class="a2-btn" onclick="switchView(\'compta-global\')">Comptabilité'+a2Ico('fleche')+'</button>';
+  return swsRub(D,'argent',droite,staCorps(A,{pre:'sws',bloc:swsBlocHTML,det:swsDetHTML}));
+}
 function swsRubHTML(D,id){
+  if(id==='argent')return swsRubArgent(D);
   if(id==='edge')return swsRubEdge(D);
   if(id==='tenue')return swsRubTenue(D);
   if(id==='exec')return swsRubExec(D);
@@ -1132,8 +1154,8 @@ function swsSecHTML(id,titre,p,droite,corps,cls,o){
     +(p?'<p class="st2-rep">'+st2Nw(p)+'</p>':'')+'</div>'+(droite?'<div class="st2-pl-d">'+droite+'</div>':'')+'</header>'+corps+'</section>';
 }
 function swsRub(D,id,droite,corps){
-  var R=swsRubDe(id), V=swsRubVerdict(D,id), i=SWS_RUBS.indexOf(R);
-  return swsSecHTML(id,R.q,V.rep,droite,corps,'st2-rubq',{ico:R.ico,ton:V.ton,sur:'Rubrique '+(i+1)+' sur '+SWS_RUBS.length+' · '+R.tab});
+  var R=swsRubDe(id), V=swsRubVerdict(D,id), Lv=swsRubsVu(D), i=Lv.indexOf(R);
+  return swsSecHTML(id,R.q,V.rep,droite,corps,'st2-rubq',{ico:R.ico,ton:V.ton,sur:'Rubrique '+(i+1)+' sur '+Lv.length+' · '+R.tab});
 }
 // Un bloc : sa question, son échantillon, sa conclusion en peu de mots (ce qui l'explique : dans la bulle du titre, et lu
 // par un lecteur d'écran), le graphique, le détail qui se déplie.
