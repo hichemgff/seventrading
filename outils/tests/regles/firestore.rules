@@ -13,18 +13,34 @@ service cloud.firestore {
     function convMienne(m) {
       return request.resource.data.get(m, {}).diff(resource.data.get(m, {})).affectedKeys().hasOnly([request.auth.uid]);
     }
+    // Un membre suspendu (ou supprimé) par les admins (suspensions/{uid}) : tant que sa suspension court (fin = 0 : sans fin),
+    // son document, son profil public et ce qu'il publie lui sont refusés ; les admins gardent tout
+    function suspendu() {
+      return exists(/databases/$(database)/documents/suspensions/$(request.auth.uid))
+        && (get(/databases/$(database)/documents/suspensions/$(request.auth.uid)).data.get('fin', 0) == 0
+          || get(/databases/$(database)/documents/suspensions/$(request.auth.uid)).data.get('fin', 0) > request.time.toMillis());
+    }
 
     match /users/{uid} {
-      allow read, write: if connecte() && (request.auth.uid == uid || admin());
+      allow read, write: if connecte() && ((request.auth.uid == uid && !suspendu()) || admin());
     }
     match /public/{uid} {
       allow read: if connecte();
-      allow write: if connecte() && request.auth.uid == uid;
+      allow write: if connecte() && request.auth.uid == uid && !suspendu();
+      allow delete: if admin();
+    }
+    // La suspension d'un membre : seuls les admins l'écrivent (et la lèvent) ; le membre lit la sienne (son écran)
+    match /suspensions/{uid} {
+      allow read: if connecte() && (request.auth.uid == uid || admin());
+      allow create, update: if admin()
+        && request.resource.data.keys().hasOnly(['etat','le','par','raison','fin','email','pseudo','prive'])
+        && request.resource.data.etat in ['suspendu','supprime']
+        && request.resource.data.get('raison', '') is string && request.resource.data.get('raison', '').size() <= 300;
       allow delete: if admin();
     }
     match /posts/{pid} {
       allow read: if connecte();
-      allow create: if connecte() && request.resource.data.uid == request.auth.uid
+      allow create: if connecte() && request.resource.data.uid == request.auth.uid && !suspendu()
                     && request.resource.data.votes.size() == 0 && request.resource.data.nCom == 0;
       allow delete: if connecte() && (resource.data.uid == request.auth.uid || admin());
       allow update: if connecte() && (
@@ -35,13 +51,13 @@ service cloud.firestore {
       );
       match /comments/{cid} {
         allow read: if connecte();
-        allow create: if connecte() && request.resource.data.uid == request.auth.uid;
+        allow create: if connecte() && request.resource.data.uid == request.auth.uid && !suspendu();
         allow delete: if connecte() && (resource.data.uid == request.auth.uid || admin());
       }
     }
     match /postImg/{pid} {
       allow read: if connecte();
-      allow create: if connecte() && request.resource.data.uid == request.auth.uid
+      allow create: if connecte() && request.resource.data.uid == request.auth.uid && !suspendu()
                     && request.resource.data.data.size() < 1000000;
       allow delete: if connecte() && (resource.data.uid == request.auth.uid || admin());
     }
@@ -60,7 +76,7 @@ service cloud.firestore {
     // Les mentions (@Pseudo) d'une publication ou d'un commentaire : celui qui tague écrit le mot, le trader tagué le lit
     // (et l'efface au bout d'un mois) ; personne ne tague au nom d'un autre, ni ne lit les mentions des autres.
     match /mentions/{id} {
-      allow create: if connecte() && request.resource.data.de == request.auth.uid
+      allow create: if connecte() && request.resource.data.de == request.auth.uid && !suspendu()
         && request.resource.data.a is string && request.resource.data.a != request.auth.uid
         && request.resource.data.keys().hasOnly(['de','a','pid','cid','t','ps','ex','cree'])
         && request.resource.data.get('ex', '') is string && request.resource.data.get('ex', '').size() <= 200;
@@ -68,7 +84,8 @@ service cloud.firestore {
       allow update: if false;
     }
     match /prive/{uid} {
-      allow write: if connecte() && request.auth.uid == uid;
+      allow write: if connecte() && request.auth.uid == uid && !suspendu();
+      allow delete: if admin();
       allow read: if connecte() && (request.auth.uid == uid
         || request.auth.uid in get(/databases/$(database)/documents/public/$(uid)).data.autorises);
     }
@@ -81,7 +98,7 @@ service cloud.firestore {
     }
     match /presence/{uid} {
       allow write: if connecte() && request.auth.uid == uid;
-      allow read: if admin();
+      allow read, delete: if admin();
     }
     match /evenements/{jour} {
       allow read: if admin();
@@ -92,13 +109,14 @@ service cloud.firestore {
       allow read: if connecte();
       allow write: if connecte() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['p','s','x','y','z','r','g','t','v']);
-      allow delete: if connecte() && request.auth.uid == uid;
+      allow delete: if connecte() && (request.auth.uid == uid || admin());
     }
     // Les Jeux : records et classement du mois
     match /defis/{uid} {
       allow read: if connecte();
       allow write: if connecte() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['p','s','t','m','tm','u']);
+      allow delete: if admin();
     }
     // Explorer : trouver un trader par son numéro (seule l'empreinte du numéro est gardée, jamais listée)
     match /annuaire/{h} {
@@ -113,9 +131,9 @@ service cloud.firestore {
     }
     // En direct dans la Communauté : lu seulement par les abonnés (acceptés, pour un profil privé)
     match /direct/{uid} {
-      allow create, update: if connecte() && request.auth.uid == uid
+      allow create, update: if connecte() && request.auth.uid == uid && !suspendu()
         && request.resource.data.keys().hasOnly(['uid','p','deb','maj','del','sym','tr','pos','n','net','fin']);
-      allow delete: if connecte() && request.auth.uid == uid;
+      allow delete: if connecte() && (request.auth.uid == uid || admin());
       allow read: if connecte() && (request.auth.uid == uid
         || (uid in get(/databases/$(database)/documents/public/$(request.auth.uid)).data.get('suivis', [])
             && (get(/databases/$(database)/documents/public/$(uid)).data.get('prive', false) == false
@@ -128,7 +146,7 @@ service cloud.firestore {
       allow get: if connecte() && ((resource == null && request.auth.uid in cid.split('_'))
         || (resource != null && request.auth.uid in resource.data.membres));
       allow list: if connecte() && request.auth.uid in resource.data.membres;
-      allow create: if connecte()
+      allow create: if connecte() && !suspendu()
         && request.resource.data.membres is list && request.resource.data.membres.size() == 2
         && request.auth.uid in request.resource.data.membres
         && request.resource.data.membres[0] < request.resource.data.membres[1]
@@ -149,7 +167,7 @@ service cloud.firestore {
       match /messages/{mid} {
         function conv() { return get(/databases/$(database)/documents/conversations/$(cid)).data; }
         allow read: if connecte() && request.auth.uid in conv().membres;
-        allow create: if connecte() && request.resource.data.uid == request.auth.uid
+        allow create: if connecte() && request.resource.data.uid == request.auth.uid && !suspendu()
           && request.auth.uid in conv().membres
           && !conv().get('bloque', {}).keys().hasAny(conv().membres.removeAll([request.auth.uid]))
           && request.resource.data.keys().hasOnly(['uid','texte','cree','p'])

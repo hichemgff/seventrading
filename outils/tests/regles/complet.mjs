@@ -1,7 +1,7 @@
 // Le fichier de règles complet de la console Firebase (firestore.rules, à côté : les règles publiées avant le 19 octobre
-// 2026, plus les messages privés, plus les mentions du 23 octobre 2026) dans l'émulateur Firestore de Google : les 50
-// scénarios des conversations, 18 sur les mentions et le Pass publié, puis 28 contrôles des règles d'avant (elles ne
-// changent pas). Le jar cloud-firestore-emulator et @firebase/rules-unit-testing
+// 2026, plus les messages privés, plus les mentions du 23 octobre 2026, plus la suspension d'un membre du 25 octobre 2026)
+// dans l'émulateur Firestore de Google : les 50 scénarios des conversations, 18 sur les mentions et le Pass publié, 35 sur
+// la suspension d'un membre et ce que les admins effacent, puis 28 contrôles des règles d'avant (131 en tout). Le jar cloud-firestore-emulator et @firebase/rules-unit-testing
 // s'installent hors du dépôt, comme pour conversations.mjs :
 //   java -jar cloud-firestore-emulator-v1.19.8.jar --host=127.0.0.1 --port=8095   puis   node complet.mjs 8095 [fichier]
 // Pour arrêter l'émulateur : son numéro de processus (pas pkill -f : le motif tue le shell).
@@ -132,6 +132,54 @@ await t('firmes : un membre n’écrit pas',assertFails(setDoc(doc(C,'firmes','a
 await t('firmes : un admin écrit',assertSucceeds(setDoc(doc(ADM,'firmes','apex'),{x:1})));
 await t('prive : l’abonné non accepté ne lit pas',assertFails(getDoc(doc(B,'prive','alice'))));
 await t('un visiteur ne lit pas les publications',assertFails(getDoc(doc(anon,'posts','p1'))));
-console.log((ok)+' scénarios passent, '+ko+' échouent ('+nConv+' sur les messages privés, '+nMen+' sur les mentions et le Pass, '+(ok+ko-nConv-nMen)+' sur les règles d’avant)');
+const nAvant2=ok+ko;
+console.log('— La suspension d’un membre (suspensions) et ce que les admins effacent');
+const D=db('dave'),E=db('erin');
+await env.withSecurityRulesDisabled(async ctx=>{const d=ctx.firestore();
+  await setDoc(doc(d,'users','dave'),{x:1});
+  await setDoc(doc(d,'public','dave'),{pseudo:'Dave'});
+  await setDoc(doc(d,'conversations','dave_erin'),{membres:['dave','erin'],cree:now,maj:now,dernier:{t:'Salut',uid:'erin',cree:now},lu:{erin:now},ok:{erin:true}});
+  await setDoc(doc(d,'presence','alice'),{creeLe:'2026-10-01',vuLe:'2026-10-25'});
+  await setDoc(doc(d,'defis','alice'),{p:'Alice',s:'roi',t:30,m:'2026-10',tm:30,u:now});
+  await setDoc(doc(d,'monde','bob'),{p:'Bob',s:'roi',x:1,y:2,z:3,r:0,g:'',t:now,v:''});
+});
+const sus=(x)=>Object.assign({etat:'suspendu',le:now,par:'hichemgff@gmail.com',raison:'Spam dans le Fil',fin:0,email:'dave@exemple.fr',pseudo:'Dave',prive:true},x||{});
+await t('suspensions : un membre ne s’en écrit pas',assertFails(setDoc(doc(A,'suspensions','alice'),sus({email:'alice@exemple.fr'}))));
+await t('suspensions : un membre n’en écrit pas pour un autre',assertFails(setDoc(doc(C,'suspensions','dave'),sus())));
+await t('suspensions : un admin suspend',assertSucceeds(setDoc(doc(ADM,'suspensions','dave'),sus())));
+await t('suspensions : un champ en trop',assertFails(setDoc(doc(ADM,'suspensions','erin'),sus({pirate:1}))));
+await t('suspensions : un état inconnu',assertFails(setDoc(doc(ADM,'suspensions','erin'),sus({etat:'banni'}))));
+await t('suspensions : une raison trop longue',assertFails(setDoc(doc(ADM,'suspensions','erin'),sus({raison:'x'.repeat(301)}))));
+await t('suspensions : le membre lit la sienne',assertSucceeds(getDoc(doc(D,'suspensions','dave'))));
+await t('suspensions : un autre ne la lit pas',assertFails(getDoc(doc(C,'suspensions','dave'))));
+await t('suspensions : un membre vérifie la sienne (aucune)',assertSucceeds(getDoc(doc(C,'suspensions','carol'))));
+await t('suspensions : un admin les liste',assertSucceeds(getDocs(collection(ADM,'suspensions'))));
+await t('suspensions : un membre ne les liste pas',assertFails(getDocs(collection(C,'suspensions'))));
+await t('suspendu : son document lui est refusé (lire)',assertFails(getDoc(doc(D,'users','dave'))));
+await t('suspendu : son document lui est refusé (écrire)',assertFails(setDoc(doc(D,'users','dave'),{x:2})));
+await t('suspendu : un admin lit toujours son document',assertSucceeds(getDoc(doc(ADM,'users','dave'))));
+await t('suspendu : publier',assertFails(setDoc(doc(D,'posts','pd'),{uid:'dave',pseudo:'Dave',texte:'x',cree:now,votes:{},nCom:0})));
+await t('suspendu : une image',assertFails(setDoc(doc(D,'postImg','pd'),{uid:'dave',data:'x'})));
+await t('suspendu : commenter',assertFails(setDoc(doc(D,'posts','p1','comments','cd'),{uid:'dave',pseudo:'Dave',texte:'x',cree:now})));
+await t('suspendu : son profil public',assertFails(setDoc(doc(D,'public','dave'),{pseudo:'Dave'})));
+await t('suspendu : écrire un message',assertFails(addDoc(collection(D,'conversations','dave_erin','messages'),{uid:'dave',texte:'x',cree:now})));
+await t('suspendu : taguer',assertFails(setDoc(doc(D,'mentions','md'),men({de:'dave',a:'bob',ps:'Dave'}))));
+await t('suspendu : se lever soi-même',assertFails(deleteDoc(doc(D,'suspensions','dave'))));
+await t('les autres membres ne sont pas touchés',assertSucceeds(getDoc(doc(E,'users','erin'))));
+await t('suspension à venir (fin demain) : refusé',assertSucceeds(updateDoc(doc(ADM,'suspensions','dave'),{fin:now+864e5})).then(()=>assertFails(getDoc(doc(D,'users','dave')))));
+await t('suspension échue : il retrouve son document',assertSucceeds(updateDoc(doc(ADM,'suspensions','dave'),{fin:now-1000})).then(()=>assertSucceeds(getDoc(doc(D,'users','dave')))));
+await t('un admin la lève : il retrouve tout',assertSucceeds(updateDoc(doc(ADM,'suspensions','dave'),{fin:0})).then(()=>assertSucceeds(deleteDoc(doc(ADM,'suspensions','dave')))).then(()=>assertSucceeds(setDoc(doc(D,'users','dave'),{x:3}))));
+await t('supprimé (etat supprime) : son appareil ne réécrit plus rien',assertSucceeds(setDoc(doc(ADM,'suspensions','dave'),sus({etat:'supprime',raison:''}))).then(()=>assertFails(setDoc(doc(D,'users','dave'),{x:4}))));
+await t('un admin efface son document',assertSucceeds(deleteDoc(doc(ADM,'users','dave'))));
+await t('un admin efface un profil privé (prive)',assertSucceeds(deleteDoc(doc(ADM,'prive','alice'))));
+await t('un admin efface sa présence',assertSucceeds(deleteDoc(doc(ADM,'presence','alice'))));
+await t('un membre n’efface pas la présence d’un autre',assertFails(deleteDoc(doc(C,'presence','alice'))));
+await t('un admin efface son direct',assertSucceeds(deleteDoc(doc(ADM,'direct','alice'))));
+await t('un admin efface sa place dans le monde',assertSucceeds(deleteDoc(doc(ADM,'monde','alice'))));
+await t('un membre n’efface pas la place d’un autre',assertFails(deleteDoc(doc(C,'monde','bob'))));
+await t('un admin efface ses records (defis)',assertSucceeds(deleteDoc(doc(ADM,'defis','alice'))));
+await t('un membre n’efface pas les records d’un autre',assertFails(deleteDoc(doc(C,'defis','alice'))));
+const nSus=ok+ko-nAvant2;
+console.log((ok)+' scénarios passent, '+ko+' échouent ('+nConv+' sur les messages privés, '+nMen+' sur les mentions et le Pass, '+nSus+' sur la suspension d’un membre, '+(ok+ko-nConv-nMen-nSus)+' sur les règles d’avant)');
 await env.cleanup();
 process.exit(ko?1:0);

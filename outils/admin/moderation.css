@@ -1,0 +1,171 @@
+/* ═══ Modérer un membre (outils/admin/moderation.js) : la feuille d'Apple, la plaque d'un membre suspendu, les membres
+   supprimés, et l'écran du membre suspendu ═══
+   Le verre épais des feuilles d'iOS 26, des listes groupées des Réglages, le sélecteur segmenté au pouce gris, l'interrupteur
+   d'iOS ; détruire ou restreindre (Suspendre, Supprimer) en capsule teintée de rouge, l'action principale (Enregistrer,
+   Réactiver) en capsule teintée d'or ; « Suspendu » en orange : un avertissement, jamais le rouge d'une perte. */
+.amo-ov{position:fixed;inset:0;z-index:2450;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;opacity:0;transition:opacity .22s ease;
+  font-family:var(--ap-font,-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif);color:#FFFFFF;-webkit-font-smoothing:antialiased}
+.amo-ov.ouvert{opacity:1}
+.amo-ov.sort{opacity:0;transition-duration:.18s}
+.amo-fond{position:absolute;inset:0;background:rgba(0,0,0,.5)}
+.amo-ov .amo-m{position:relative;display:flex;flex-direction:column;width:min(560px,100%);max-height:calc(100vh - 48px);max-height:calc(100dvh - 48px);
+  border-radius:32px;background:rgba(24,24,27,.94);-webkit-backdrop-filter:blur(36px) saturate(190%);backdrop-filter:blur(36px) saturate(190%);
+  overflow:hidden;transform:translateY(14px) scale(.985);transition:transform .34s var(--ap-ressort,cubic-bezier(.34,1.36,.64,1))}
+html.v2 .amo-ov .amo-m{box-shadow:inset 0 1px 0 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(255,255,255,.09)!important}
+.amo-ov.ouvert .amo-m{transform:none}
+.amo-ov.sort .amo-m{transform:translateY(10px) scale(.985);transition:transform .18s ease}
+.amo-ov .amo-sf,.amo-sf{width:17px;height:17px;flex:0 0 auto;display:block}
+
+.amo-tete{display:flex;align-items:center;gap:12px;padding:20px 20px 14px}
+.amo-tu{flex:0 0 40px;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:#3A3A3C;color:#FFFFFF}
+.amo-tu .amo-sf{width:21px;height:21px}
+.amo-tete-t{flex:1 1 auto;min-width:0}
+.amo-tete h2{margin:0;font-size:20px;line-height:1.2;font-weight:700;letter-spacing:-.02em;color:#FFFFFF;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.amo-tete p{margin:2px 0 0;font-size:13px;color:rgba(235,235,245,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.amo-ov .amo-x{all:unset;box-sizing:border-box;flex:0 0 32px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:rgba(235,235,245,.78);background:rgba(255,255,255,.075)}
+html.v2 .amo-ov .amo-x{box-shadow:inset 0 1px 0 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.07)!important}
+.amo-ov .amo-x:hover{background:rgba(255,255,255,.12);color:#FFFFFF}
+.amo-ov .amo-x .amo-sf{width:14px;height:14px}
+
+.amo-corps{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 20px 20px;display:flex;flex-direction:column;gap:18px;scrollbar-width:thin}
+.amo-gr{display:flex;flex-direction:column;gap:8px;min-width:0}
+.amo-gr-t{margin:0;padding:0 4px;font-size:13px;font-weight:600;color:rgba(235,235,245,.6)}
+.amo-gr-t em{font-style:normal;font-weight:500;color:rgba(235,235,245,.42)}
+.amo-gr-b{position:relative;border-radius:18px;background:rgba(118,118,128,.14);overflow:hidden}
+.amo-gr-p{margin:0;padding:0 4px;font-size:13px;line-height:1.45;color:rgba(235,235,245,.6)}
+.amo-li,.amo-ov .amo-sw-l{position:relative;display:flex;align-items:center;gap:12px;min-height:52px;padding:10px 14px;box-sizing:border-box;width:100%}
+.amo-gr-b>*+*::before{content:'';position:absolute;top:0;left:56px;right:0;height:1px;background:#38383A;transform:scaleY(.5);transform-origin:top;pointer-events:none}
+.amo-li-tu{flex:0 0 30px;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:#3A3A3C;color:#FFFFFF}
+.amo-li-tu .amo-sf{width:16px;height:16px}
+.amo-li-t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left}
+.amo-li-t>b{font-size:15px;font-weight:500;letter-spacing:-.01em;color:#FFFFFF}
+.amo-li-t>em{font-style:normal;font-size:12.5px;line-height:1.4;color:rgba(235,235,245,.6)}
+
+/* le sélecteur segmenté d'Apple (la durée) */
+.amo-seg{display:flex;gap:2px;padding:2px;border-radius:999px;background:rgba(118,118,128,.24)}
+.amo-seg>button{all:unset;box-sizing:border-box;flex:1 1 0;min-width:0;display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 10px;
+  border-radius:999px;cursor:pointer;font-size:14px;font-weight:500;color:rgba(255,255,255,.88);white-space:nowrap;transition:background .25s,color .2s}
+.amo-seg>button:hover:not([aria-checked=true]){background:rgba(255,255,255,.05);color:#FFFFFF}
+.amo-seg>button[aria-checked=true]{background:#5C5C61;color:#FFFFFF;font-weight:600}
+html.v2 .amo-ov .amo-seg>button[aria-checked=true]{box-shadow:inset 0 1px 0 0 rgba(255,255,255,.16),inset 0 0 0 .5px rgba(255,255,255,.06)!important}
+/* l'interrupteur d'iOS 26 : piste #39393D, pouce blanc en capsule, vert d'Apple quand c'est activé */
+.amo-ov .amo-sw-l{all:unset;box-sizing:border-box;position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 14px;cursor:pointer}
+.amo-sw{flex:0 0 52px;position:relative;width:52px;height:26px;border-radius:999px;background:#39393D;transition:background .2s}
+.amo-sw i{position:absolute;top:2px;left:2px;width:30px;height:22px;border-radius:999px;background:#FFFFFF;transition:left .25s var(--ap-ressort,ease)}
+.amo-sw.on{background:#30D158}
+.amo-sw.on i{left:20px}
+/* les champs : le remplissage gris d'Apple, sans filet */
+.amo-ov .amo-in{all:unset;box-sizing:border-box;display:block;width:100%;padding:13px 14px;font-size:15px;line-height:1.4;color:#FFFFFF;background:transparent}
+.amo-ov .amo-in::placeholder{color:rgba(235,235,245,.36)}
+.amo-ov .amo-ta{min-height:84px;resize:vertical;white-space:pre-wrap;overflow-wrap:anywhere}
+.amo-ov .amo-gr-b:focus-within{box-shadow:inset 0 0 0 2px rgba(255,255,255,.34)}
+.amo-cpt{text-align:right}
+.amo-msg{margin:0;padding:0 4px;font-size:13px;line-height:1.45;color:#FF9F43}
+.amo-ov .amo-lien{all:unset;cursor:pointer;font-weight:600;color:#FFFFFF;text-decoration:underline;text-underline-offset:2px}
+
+/* les boutons de la feuille */
+.amo-pied{display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:14px 20px 20px;border-top:1px solid rgba(84,84,88,.34)}
+.amo-ov :is(.amo-verre,.amo-or,.amo-rouge){all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border-radius:999px;cursor:pointer;white-space:nowrap;
+  font-size:15px;font-weight:600;line-height:1;transition:background .2s,color .2s,transform .15s}
+.amo-ov .amo-verre{color:#FFFFFF;background:rgba(255,255,255,.075)}
+html.v2 .amo-ov .amo-verre{box-shadow:inset 0 1px 0 0 rgba(255,255,255,.2),inset 0 -1px 0 0 rgba(255,255,255,.05),inset 0 0 0 1px rgba(255,255,255,.07)!important}
+.amo-ov .amo-verre:hover{background:rgba(255,255,255,.115)}
+.amo-ov .amo-or{background:var(--ov-fond,rgba(212,175,55,.2));color:var(--ov-txt,#F1DB94)}
+html.v2 .amo-ov .amo-or{box-shadow:var(--ov-arete,inset 0 1px 0 rgba(255,240,200,.16),inset 0 0 0 1px rgba(233,199,95,.14))!important}
+.amo-ov .amo-or:hover:not([disabled]){background:var(--ov-fond-h,rgba(212,175,55,.28));color:var(--ov-txt-h,#FBEBB8)}
+.amo-ov .amo-rouge{background:rgba(255,69,58,.18);color:#FF6961}
+.amo-ov .amo-rouge:hover:not([disabled]){background:rgba(255,69,58,.26)}
+.amo-ov :is(.amo-or,.amo-rouge)[disabled]{opacity:.42;cursor:default}
+.amo-ov :is(.amo-verre,.amo-or,.amo-rouge):active:not([disabled]){transform:scale(.97)}
+.amo-ov :is(.amo-verre,.amo-or,.amo-rouge,.amo-x,[role=radio],[role=switch],.amo-lien):focus-visible{outline:2px solid rgba(255,255,255,.72);outline-offset:2px}
+
+/* au téléphone : la feuille monte du bas ; des cibles de 40 px au moins */
+@media (max-width:640px){
+  .amo-ov{align-items:flex-end;padding:0}
+  .amo-ov .amo-m{width:100%;max-height:calc(100dvh - 24px);border-radius:28px 28px 0 0;transform:translateY(40px)}
+  .amo-tete{padding:16px 16px 12px}
+  .amo-corps{padding:0 16px 16px}
+  .amo-pied{padding:12px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+  .amo-pied>button{flex:1 1 0;min-width:0}
+  .amo-seg>button{height:40px}
+  .amo-ov .amo-x{width:40px;height:40px;flex-basis:40px}
+}
+@media (pointer:coarse){.amo-seg>button{height:40px}.amo-ov .amo-x{width:40px;height:40px;flex-basis:40px}}
+html.v2-calme .amo-ov,html.v2-calme .amo-ov *{transition:none!important;animation:none!important}
+@media (prefers-reduced-motion:reduce){.amo-ov,.amo-ov *{transition:none!important;animation:none!important}}
+
+/* ─── Dans l'admin ─── */
+/* « Suspendu » : la pastille d'Apple, son texte en orange (un avertissement) */
+.amo-pil{display:inline-flex;align-items:center;height:20px;padding:0 8px;margin-right:6px;border-radius:999px;background:#2C2C2E;font-style:normal;font-size:11.5px;font-weight:600;
+  letter-spacing:0;color:#FF9F43;vertical-align:1px;white-space:nowrap}
+#view-admin #admin-host .adm2-row.amo-row .adm2-id b{display:flex;align-items:center;min-width:0}
+#view-admin #admin-host .adm2-row.amo-row .adm2-id b .amo-pil{flex:0 0 auto}
+#view-admin .amo-band{display:flex;align-items:center;gap:14px;padding:16px 18px;margin:0 0 18px;flex-wrap:wrap}
+#view-admin .amo-band-tu{flex:0 0 40px;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:#3A3A3C;color:#FFFFFF}
+#view-admin .amo-band-tu .amo-sf{width:20px;height:20px}
+#view-admin .amo-band-t{flex:1 1 280px;min-width:0;display:flex;flex-direction:column;gap:4px}
+#view-admin .amo-band-t>b{display:flex;align-items:center;flex-wrap:wrap;font-size:16px;font-weight:600;color:#FFFFFF}
+#view-admin .amo-band-t>small{font-size:13px;color:rgba(235,235,245,.6)}
+#view-admin .amo-band-t>q{font-size:14px;line-height:1.45;color:rgba(235,235,245,.86);overflow-wrap:anywhere;quotes:'« ' ' »'}
+#view-admin .amo-band-a{display:flex;gap:10px;flex-wrap:wrap}
+#view-admin .adm-b .amo-sf{width:15px;height:15px}
+html.v2 :is(#view-admin .adm-b.amo-b-rea,#amo#amo#amo#amo#amo){background:var(--ov-fond,rgba(212,175,55,.2))!important;color:var(--ov-txt,#F1DB94)!important;box-shadow:var(--ov-arete,inset 0 0 0 1px rgba(233,199,95,.14))!important}
+html.v2 :is(#view-admin .adm-b.amo-b-rea,#amo#amo#amo#amo#amo):hover{background:var(--ov-fond-h,rgba(212,175,55,.28))!important;color:var(--ov-txt-h,#FBEBB8)!important}
+#view-admin .amo-cx small{margin-left:6px;font-size:12px;color:rgba(235,235,245,.5)}
+#view-admin .amo-mu{font-style:normal;color:rgba(235,235,245,.5)}
+#view-admin .amo-ora{font-weight:600;color:#FF9F43}
+/* les membres supprimés : une plaque repliée, une ligne de liste d'Apple par membre */
+#view-admin .amo-sup{padding:6px 8px}
+#view-admin .amo-sup-h{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 10px;border-radius:14px;cursor:pointer}
+#view-admin .amo-sup-h:hover{background:rgba(255,255,255,.04)}
+#view-admin .amo-sup-h:focus-visible{outline:2px solid rgba(255,255,255,.72);outline-offset:2px}
+#view-admin .amo-sup-tu{flex:0 0 32px;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:#3A3A3C;color:#FFFFFF}
+#view-admin .amo-sup-tu .amo-sf{width:16px;height:16px}
+#view-admin .amo-sup-t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+#view-admin .amo-sup-t b{font-size:15px;font-weight:600;color:#FFFFFF}
+#view-admin .amo-sup-t small{font-size:12.5px;color:rgba(235,235,245,.55)}
+#view-admin .amo-sup-n{font-style:normal;display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;background:#2C2C2E;font-size:12.5px;font-weight:600;color:#FFFFFF}
+#view-admin .amo-sup-h svg{flex:0 0 16px;width:16px;height:16px;fill:none;stroke:rgba(235,235,245,.6);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}
+#view-admin .amo-sup-h[aria-expanded=true] svg{transform:rotate(180deg)}
+#view-admin .amo-sup-l{margin:6px 2px 4px;border-radius:16px;background:rgba(118,118,128,.12);overflow:hidden}
+#view-admin .amo-sup-r{position:relative;display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 14px}
+#view-admin .amo-sup-r+.amo-sup-r::before{content:'';position:absolute;top:0;left:14px;right:0;height:1px;background:#38383A;transform:scaleY(.5);transform-origin:top}
+#view-admin .amo-sup-id{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+#view-admin .amo-sup-id b{font-size:14.5px;font-weight:600;color:#FFFFFF;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#view-admin .amo-sup-id small{font-size:12.5px;color:rgba(235,235,245,.55);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:640px){
+  #view-admin .amo-band-a{width:100%}
+  #view-admin .amo-band-a>.adm-b{flex:1 1 0;height:40px}
+  #view-admin .amo-sup-r .adm-mini{height:36px}
+}
+
+/* ─── L'écran du membre suspendu (ou supprimé) : au-dessus de tout, rien d'autre ne se touche ─── */
+html.amo-bloque,html.amo-bloque body{overflow:hidden!important}
+.amo-ecran{position:fixed;inset:0;z-index:6000;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;overflow:auto;background:#000000;
+  font-family:var(--ap-font,-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif);color:#FFFFFF;-webkit-font-smoothing:antialiased}
+.amo-e-c{width:min(520px,100%);display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:36px 28px 30px;border-radius:32px;
+  background:rgba(28,28,30,.9);animation:amo-e-in .5s cubic-bezier(.2,.8,.2,1) both}
+html.v2 .amo-e-c{box-shadow:inset 0 1px 0 0 rgba(255,255,255,.13),inset 0 0 0 1px rgba(255,255,255,.07)!important}
+@keyframes amo-e-in{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
+.amo-e-logo{width:64px;height:64px;border-radius:16px;display:grid;place-items:center;background:#0B0B0C}
+html.v2 .amo-e-logo{box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)!important}
+.amo-e-logo svg{width:46px;height:46px}
+.amo-e-pil{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;background:#2C2C2E;font-size:12.5px;font-weight:600;color:#FF9F43}
+.amo-ecran h1{margin:0;font-size:28px;line-height:1.15;font-weight:700;letter-spacing:-.025em;color:#FFFFFF}
+.amo-e-d{margin:-4px 0 0;font-size:14px;color:rgba(235,235,245,.6)}
+.amo-e-r{margin:4px 0 0;width:100%;box-sizing:border-box;padding:14px 16px;border-radius:18px;background:rgba(118,118,128,.16);text-align:left}
+.amo-e-r figcaption{font-size:12px;font-weight:600;color:rgba(235,235,245,.55);margin-bottom:6px}
+.amo-e-r blockquote{margin:0;font-size:15px;line-height:1.5;color:#FFFFFF;white-space:pre-wrap;overflow-wrap:anywhere}
+.amo-e-p{margin:0;font-size:14.5px;line-height:1.55;color:rgba(235,235,245,.72)}
+.amo-ecran .amo-e-b{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;height:46px;padding:0 24px;margin-top:6px;border-radius:999px;cursor:pointer;
+  font-size:15px;font-weight:600;color:#FFFFFF;background:rgba(255,255,255,.1)}
+html.v2 .amo-ecran .amo-e-b{box-shadow:inset 0 1px 0 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.07)!important}
+.amo-ecran .amo-e-b:hover{background:rgba(255,255,255,.15)}
+.amo-ecran .amo-e-b:focus-visible{outline:2px solid rgba(255,255,255,.72);outline-offset:3px}
+.amo-e-m{font-size:12.5px;color:rgba(235,235,245,.45);overflow-wrap:anywhere}
+@media (max-width:480px){.amo-e-c{padding:28px 20px 24px}.amo-ecran h1{font-size:24px}}
+html.v2-calme .amo-e-c{animation:none}
+@media (prefers-reduced-motion:reduce){.amo-e-c{animation:none}}
+/* les gestes du dossier (Copier l'e-mail, Suspendre, Supprimer, Fermer) passent à la ligne plutôt que de sortir de l'écran */
+#view-admin .adm2-dos-a{flex-wrap:wrap;justify-content:flex-end}
+@media (max-width:640px){#view-admin .adm2-dos-a{justify-content:flex-start;gap:8px}}

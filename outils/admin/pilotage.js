@@ -104,11 +104,14 @@ async function admCharger(force){
   var r=await Promise.all([
     lire('presence'),
     lire('posts',(function(){try{return F.query(F.collection(db,'posts'),F.orderBy('cree','desc'),F.limit(300))}catch(_){return null}})()),
-    lire('reports'),lire('evenements'),lire('firmesHisto')
+    lire('reports'),lire('evenements'),lire('firmesHisto'),
+    // Les suspensions des membres (outils/admin/moderation.js) : sans la règle « suspensions », rien (la modération le dit).
+    lire('suspensions')
   ]);
   adm.d={presence:{},posts:r[1].l,reports:r[2].l,evts:r[3].l,histo:r[4].l,
     refus:['presence','posts','reports','evenements','firmesHisto'].filter(function(n,i){return r[i].err})};
   r[0].l.forEach(function(p){adm.d.presence[p.id]=p});
+  adm.d.susp={};adm.d.suspKo=r[5].err||'';r[5].l.forEach(function(x){var k=x.id;delete x.id;adm.d.susp[k]=x});
   adm.d.lu=Date.now();
   admRender();
   if(typeof renderAdmin==='function')renderAdmin();
@@ -857,6 +860,7 @@ function admDossier(u,R,I){
   var mail=d.__email||'';
   var droite='<div class="adm2-dos-a">'+adminAvatar(I,true)
     +(mail?'<button type="button" class="adm-b" onclick="cpfCopierTexte(\''+cpfJs(mail)+'\')" aria-label="Copier l’e-mail '+esc(mail)+'">'+admIco('copie')+'Copier l’e-mail</button>':'')
+    +(typeof amoActionsHTML==='function'?amoActionsHTML(u):'')
     +'<button type="button" class="adm-b" onclick="adminFermer()">'+admIco('fermer')+'Fermer le dossier</button></div>';
   return admHero({cle:'dos-'+u.uid,mot:'Dossier',sur:'Dossier membre',titre:esc(I.nom),sous:esc(I.sous),droite:droite,
     chiffres:[
@@ -865,7 +869,9 @@ function admDossier(u,R,I){
       {l:'Payouts encaissés',ic:'dollar',v:Math.round(R.totPay),f:'$',t:R.totPay>0?'pos':'',ec:'<span class="adm-ec">'+admPl(R.payouts,'versement')+'</span>',sub:'12 derniers mois',spark:pm,st:'pos'},
       {l:'Dépenses',ic:'compte',v:Math.round(R.totDep),f:'$',t:R.totDep>0?'neg':'',ec:'<span class="adm-ec">'+admPl(R.depenses,'achat')+'</span>',sub:'comptes, resets, activations',spark:dm,st:'neg'},
       {l:'Net réel',ic:'net',v:Math.round(R.net),f:'$',t:R.net>0?'pos':R.net<0?'neg':'',ec:'<span class="adm-ec">'+(P.vuLe?'vu '+admRelatif(P.vuLe):'pas de visite')+'</span>',sub:j30+' jour'+(j30>1?'s':'')+' de visite sur 30',spark:admCumul(pm.map(function(v,i){return v-dm[i]})),st:R.net>=0?'pos':'neg'}
-    ]});
+    ]})
+    // Un membre suspendu : la plaque de sa suspension, sous le bandeau (outils/admin/moderation.js).
+    +(typeof amoBandeauHTML==='function'?amoBandeauHTML(u):'');
 }
 var ADM_TU={intro:'Bienvenue',menu:'Le menu',accueil:'Tableau de bord',comptes:'Mes comptes',carte:'Une carte de compte',journee:'Ma journée',discipline:'La Discipline',
   progression:'Ma progression',calendrier:'Le calendrier',argent:'Mon argent',compta:'La comptabilité',propfirms:'Prop firms',comparateur:'Le comparateur',
@@ -953,7 +959,7 @@ function admDossierDonnees(u){
       {sf:'arrow_2_circlepath',l:'Écritures (version)',v:d._v?admNum(d._v)+' <small>depuis le 15 octobre 2026</small>':'—',c:d._v?'':'mu'},
       {sf:'envelope',l:'E-mail',v:mail?esc(mail)+' <button type="button" class="adm-mini" onclick="cpfCopierTexte(\''+cpfJs(mail)+'\')">Copier</button>':'—',c:mail?'':'mu'},
       {sf:'lock',l:'Identifiant',v:'<code>'+esc(u.uid)+'</code> <button type="button" class="adm-mini" onclick="cpfCopierTexte(\''+cpfJs(u.uid)+'\')">Copier</button>'}
-    ])
+    ].concat(typeof amoConnexionLigne==='function'?[amoConnexionLigne(u)]:[]))
   +'</section>';
 }
 /* Petites séries communes */

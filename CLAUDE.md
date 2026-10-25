@@ -590,7 +590,8 @@ dépôt). Les trois fonctions vont à côté de `connecte()`, le `match` avec le
 (les règles publiées jusque-là, recopiées par l'utilisateur le 19 octobre 2026, plus celles-ci) : `outils/tests/regles/firestore.rules`,
 à copier tel quel ; passé dans l'émulateur par `outils/tests/regles/complet.mjs` (78 scénarios : les 50 des conversations et 28
 sur les règles d'avant, inchangées — la comparaison avec le fichier de la console ne montre que les deux ajouts ; depuis le 23 octobre
-2026, 96 avec les 18 des mentions et du Pass publié : voir « Règle Firestore des mentions »). Une règle à
+2026, 96 avec les 18 des mentions et du Pass publié : voir « Règle Firestore des mentions » ; depuis le 25 octobre 2026, 131
+avec les 35 de la suspension d'un membre : voir « Règle Firestore de la suspension d'un membre »). Une règle à
 venir s'ajoute à ce fichier, et ce test avec elle :
 
 ```
@@ -2668,7 +2669,7 @@ de gamification ; n'enlève rien de ce qu'il y a actuellement, mais améliore, i
 
 Sans elle, taguer marche toujours dans une publication (la cloche lit `men`) ; un commentaire qui tague ne prévient personne. Elle
 est dans `outils/tests/regles/firestore.rules` (le fichier complet de la console, à copier tel quel) et passée dans l'émulateur de
-Google par `complet.mjs` (96 scénarios : les 50 des conversations, 18 sur les mentions et le Pass publié, 28 sur les règles d'avant).
+Google par `complet.mjs` (96 scénarios à l'époque, 131 depuis la règle de la suspension d'un membre).
 
 ```
 match /mentions/{id} {
@@ -2679,6 +2680,34 @@ match /mentions/{id} {
   allow read, delete: if connecte() && (resource.data.a == request.auth.uid || resource.data.de == request.auth.uid);
   allow update: if false;
 }
+```
+
+### Règle Firestore de la suspension d'un membre (à publier dans la console, 25 octobre 2026)
+
+Sans elle, « Suspendre » et « Supprimer » le disent dans leur feuille (« Firestore refuse : la règle « suspensions » n'est pas encore
+publiée ») et rien ne change. **Publier le fichier complet** `outils/tests/regles/firestore.rules` (à copier tel quel) : en plus de la
+fonction et du `match` ci-dessous, il ajoute `!suspendu()` à `users/{uid}` (le membre lui-même), à l'écriture de `public` et de
+`prive`, à la création des publications, des commentaires, des images, des mentions, du direct, des conversations et des messages ; et
+il laisse les admins effacer `prive`, `direct`, `presence`, `monde` et `defis` d'un membre. Passé dans l'émulateur de Google par
+`complet.mjs` (131 scénarios : les 50 des conversations, 18 sur les mentions et le Pass publié, 35 sur la suspension, 28 sur les
+règles d'avant).
+
+```
+function suspendu() {
+  return exists(/databases/$(database)/documents/suspensions/$(request.auth.uid))
+    && (get(/databases/$(database)/documents/suspensions/$(request.auth.uid)).data.get('fin', 0) == 0
+      || get(/databases/$(database)/documents/suspensions/$(request.auth.uid)).data.get('fin', 0) > request.time.toMillis());
+}
+match /suspensions/{uid} {
+  allow read: if connecte() && (request.auth.uid == uid || admin());
+  allow create, update: if admin()
+    && request.resource.data.keys().hasOnly(['etat','le','par','raison','fin','email','pseudo','prive'])
+    && request.resource.data.etat in ['suspendu','supprime']
+    && request.resource.data.get('raison', '') is string && request.resource.data.get('raison', '').size() <= 300;
+  allow delete: if admin();
+}
+// et dans match /users/{uid} :
+//   allow read, write: if connecte() && ((request.auth.uid == uid && !suspendu()) || admin());
 ```
 
 ## Le comparateur de prop firms (menu Trading → Comparateur)
@@ -3106,6 +3135,73 @@ match /evenements/{jour} {
   allow write: if connecte() && jour.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
 }
 ```
+
+### Suspendre ou supprimer un membre (`outils/admin/moderation.js` + `moderation.css`, préfixe `amo`, état `AMO`)
+
+Demande de l'utilisateur, 25 octobre 2026 : « dans l'admin il faut donner la possibilité de supprimer des comptes ou de suspendre des
+comptes » — les comptes **des membres** (retirer un compte de trading d'un membre existait déjà : « Supprimer ce compte » sur chaque
+carte de son dossier). Injecté par `python3 outils/comparateur/injecte.py` juste après `pilotage.*`. **Jamais sur un admin ni sur
+soi-même** (`amoCible`) : leur dossier n'a pas les boutons.
+- **Le dossier d'un membre** (`admDossier` : `amoActionsHTML(u)` avant « Fermer le dossier ») : **« Suspendre »** (capsule de verre,
+  le cadenas) et **« Supprimer »** (capsule teintée de rouge). Suspendu : une plaque sous le pupitre (`amoBandeauHTML` : « Suspendu
+  depuis le … · jusqu'au … inclus » ou « sans limite, jusqu'à ce que tu le réactives » · par Hichem / Eyniss · retiré de la Communauté,
+  sa raison entre guillemets), **« Modifier »** et **« Réactiver »** (capsule teintée d'or, `jdConfirmer`). Dans « Ses données »,
+  la ligne **« Sa connexion »** (`amoConnexionLigne` : ouverte ou bloquée, sa dernière connexion, e-mail / Google — seulement quand
+  la fonction Vercel est reliée).
+- **La liste des membres** : la pastille « Suspendu » (texte orange sur gris, `adminLigneCompte` enveloppé), la puce de filtre
+  **« Suspendus N »** (`adminFiltre === 'suspendus'`, `adminFiltrer` enveloppé ; seulement s'il y en a) ; sous la liste, la plaque
+  repliée **« Membres supprimés »** (`amoSupprimesHTML` : l'e-mail, le pseudo, le jour, par qui ; « Retirer de la liste » →
+  `amoLeverMarque`, `jdConfirmer` : la marque s'efface, il repart d'un espace vide s'il se reconnecte).
+- **La feuille** (`#amo`, une feuille d'Apple : dialogue modal, focus gardé, Échap, ⌘ / Ctrl + Entrée valide ; au téléphone, elle
+  monte du bas ; les raccourcis de l'app — `?`, ⌘K — attendent : `amoClavier` écoute `window` en capture, avant l'aide de `v3.js`) :
+  - **Suspendre** (`amoSuspendre`) : combien de temps (sélecteur segmenté 7 jours · 30 jours · Sans limite, `AMO_DUREES` ; **Sans
+    limite par défaut** ; une fin datée = la fin du jour de Paris, `amoFinJour`), sa raison (facultative, 300 caractères, compteur ;
+    il la lit sur son écran), **« Retirer son profil de la Communauté »** (interrupteur d'iOS, allumé par défaut : `public/{uid}`,
+    `partage/{uid}` et `direct/{uid}` effacés ; ils reviennent tout seuls à sa prochaine connexion après la levée), « Ce qui se passe »,
+    puis « Suspendre Thomas » (capsule teintée de rouge) ;
+  - **Modifier** (`amoModifier`) : la durée (« Garder la date » d'abord, puis 7 / 30 jours depuis aujourd'hui, Sans limite) et la
+    raison ; la date de début et la Communauté ne bougent pas ;
+  - **Supprimer** (`amoSupprimer`) : ce qui est effacé (son espace — comptes, séances, dépenses, payouts comptés —, sa place dans la
+    Communauté, sa présence, **ses publications et leurs images** — interrupteur, allumé —, sa connexion si la fonction est reliée),
+    ce qui reste (ses commentaires sous les publications des autres, ses messages privés chez ceux à qui il a écrit), et **« Pour
+    confirmer, écris SUPPRIMER »** : « Supprimer définitivement » ne s'allume qu'avec le mot.
+- **Ce qui est écrit** :
+  - suspendre (`amoExecSuspendre`) : **`suspensions/{uid}`** = `{etat:'suspendu', le (ms), par (l'e-mail de l'admin), raison, fin (ms,
+    0 = sans fin), email, pseudo, prive (retiré de la Communauté)}` ; refusé (règle pas publiée) : rien d'autre ne part, la feuille le
+    dit et « Copier la règle » (`AMO_REGLE`) ; puis la Communauté et la connexion (si reliée) ; ce qui n'a pas suivi est dit
+    (`jdAlerte`, une liste) ;
+  - réactiver (`amoReactiver`) : `suspensions/{uid}` effacé (et la connexion rouverte) ;
+  - supprimer (`amoExecSupprimer`) : **la marque d'abord** (`suspensions/{uid}` = `{etat:'supprime', …}` : un appareil du membre resté
+    ouvert ne peut plus réécrire son document), puis `users/{uid}` (refusé : la marque est retirée, rien n'est effacé, la feuille le
+    dit), puis `public`, `partage`, `prive`, `direct`, `monde`, `defis`, `presence`, ses publications (`where('uid','==',uid)`), leurs
+    images (`postImg/{pid}` et `_2`… jusqu'à `ni`) et les signalements de ces publications, puis la connexion (si reliée). **La marque
+    reste** (la plaque « Membres supprimés ») : s'il se reconnecte, il voit que son compte a été supprimé au lieu d'un espace vide.
+- **Le membre suspendu** :
+  - à la connexion, `enterApp` lit `suspensions/{uid}` **avant ses données** (`amoVerifier` ; jamais pour un admin ; une suspension
+    finie ne compte plus) et, suspendu, ne charge rien : **l'écran** (`amoEcran`, `#amo-ecran`, z-index 6000, le reste de la page
+    `inert`, `html.amo-bloque`) — le taureau, « Compte suspendu », « Ton compte est suspendu », depuis le … · jusqu'au … inclus (ou
+    sans date de fin), **« Le mot de l'équipe Minotor »** (la raison), ses données gardées, « Si tu penses que c'est une erreur,
+    contacte l'équipe Minotor », **« Se déconnecter »** (`amoSortir`) ; un compte supprimé : « Ton compte a été supprimé » ;
+  - pendant la visite (`amoEcouter`, `onSnapshot` sur sa suspension, aussi au bout d'`enterApp`) : une suspension qui tombe ferme
+    l'écran tout de suite (`amoBloquer` : `window.amoBloque`, `JD_SYNC.stop` ; `saveUserData` et `jdSauverChamps` n'écrivent plus
+    rien) ; levée — ou sa fin passée (un minuteur quand elle finit sous 24 h) — la page se recharge (`window.amoSansRecharger` pour les
+    tests) ;
+  - une connexion bloquée par Firebase (`auth/user-disabled`) dit « Ce compte est suspendu… » sur l'écran d'accès.
+- **La fonction Vercel `api/membre.js`, optionnelle** (la connexion Firebase du membre) : POST `{action:'etat'|'suspendre'|'reactiver'|
+  'supprimer', uid}`, en-tête `Authorization: Bearer <jeton Firebase de l'admin>` (vérifié à la main : signature RS256 des clés de
+  Google, projet, émetteur, dates, e-mail dans la liste des admins) ; le compte de service → un jeton d'accès OAuth → l'API
+  d'administration de Firebase Authentication (`accounts:lookup`, `accounts:update` — `disableUser` et `validSince` : ses sessions
+  coupées —, `accounts:delete`). Jamais sur un admin ni sur soi. Aucune dépendance (`fetch`, `crypto`). **Elle attend
+  `FIREBASE_SERVICE_ACCOUNT`** dans les variables d'environnement du projet Vercel (le fichier JSON de la clé d'un compte de service,
+  tel quel ou en base64 : Firebase → Paramètres du projet → Comptes de service → « Générer une nouvelle clé privée », puis un
+  redéploiement) ; sans elle, elle répond `{pret:false}` et l'admin suspend et supprime **par Firestore seul** : la règle
+  « suspensions » coupe l'accès à Minotor, la connexion Firebase reste (il ne voit que son écran) ; la feuille le dit (`amoPret`).
+  La clé n'est jamais écrite dans une réponse ni dans un journal.
+- **La règle Firestore** : voir « Règle Firestore de la suspension d'un membre ».
+- Tests : `admmembres.mjs` (1440 900, 390 844, `JD_CLAIR=1`), `membreapi.mjs` (la fonction, sans réseau), `regles/complet.mjs`.
+- **À valider avec l'utilisateur** : les durées (7 jours, 30 jours, sans limite — par défaut) ; la Communauté retirée par défaut ; la
+  marque « supprimé » qui reste (et « Retirer de la liste ») ; les commentaires et les messages privés d'un membre supprimé qui restent ;
+  aucune adresse de contact sur l'écran du membre (« contacte l'équipe Minotor »).
 
 ### Les logos des prop firms partout
 
@@ -6611,7 +6707,7 @@ node cminsta.mjs 1440 900 # la Communauté façon Instagram : les sections du Fi
 node cmplein.mjs 1440 900 # la Communauté en plein écran : l'entrée par le menu (la barre et le menu de l'app s'effacent), les rubriques, la recherche (« / »), l'Activité, « Le marché » (six puis « Voir les 4 autres », les tons — la volatilité et le taux en gris —, l'heure de Paris), « Aujourd'hui » (« Commenter »), les tendances, un $cashtag (le lien, le filtre, sa carte, ceux qui l'ont tradé, « Publier sur $NQ »), les nouvelles publications en direct (la pastille, posées en tête sans recharger), Échap qui quitte ; le mode clair ; rien de natif ni qui déborde (et 390 844 : la barre d'onglets du bas, la bande des marchés)
 node cmmsg.mjs 1440 900   # les messages privés : la boîte (Principal, Demandes, non-lus, pastille), une conversation (jours et heures de Paris, « Vu »), envoyer, recevoir en direct, « écrit… », liker d'un double-clic, une demande (accepter, supprimer, bloquer, débloquer), envoyer une publication à plusieurs, nouveau message, « Message » d'un profil, la bulle d'un message reçu ailleurs, Échap, la règle absente ; les envois difficiles (le premier message pendant que la conversation se crée, un message refusé qui ne disparaît pas, « Pas arrivé · Renvoyer », un message retiré, la lecture refusée et son bandeau) ; rien de natif ni qui déborde (et 390 844)
 node regles/conversations.mjs 8085 # la règle Firestore des conversations dans l'émulateur de Google (le jar et @firebase/rules-unit-testing installés hors du dépôt ; 50 scénarios)
-node regles/complet.mjs 8095   # le fichier de règles complet de la console (regles/firestore.rules) dans l’émulateur : les 50 scénarios des conversations, 18 sur les mentions et le Pass publié, et 28 sur les règles d’avant (96) ; une erreur de syntaxe est dite tout de suite
+node regles/complet.mjs 8095   # le fichier de règles complet de la console (regles/firestore.rules) dans l’émulateur : les 50 scénarios des conversations, 18 sur les mentions et le Pass publié, 35 sur la suspension d’un membre (ce que lit et écrit un membre suspendu, ce que les admins effacent) et 28 sur les règles d’avant (131) ; une erreur de syntaxe est dite tout de suite
 JD_FIREBASE=<paquet firebase> node regles/messages.mjs 8097 # les messages privés avec le VRAI SDK Firebase 10.12.0 et les règles publiées dans l'émulateur : le premier message pendant que la conversation se crée, un message refusé (« Non envoyé · Réessayer »), un message perdu (« Pas arrivé · Renvoyer », l'autre le lit), deux appareils (jamais « Pas arrivé » pendant un envoi ni après un message retiré), la lecture refusée (bandeau, Réessayer) ; LAT=150 N=8 : la latence d'un vrai réseau
 node cmcoms.mjs 1440 900  # les commentaires : liker un commentaire (votes.<uid>.c, un second clic le retire, un like refusé qui revient), répondre (la mention, le bandeau, rangée sous le commentaire du haut, re = son identifiant — « strict » : la règle refuse re, l'enveloppe le garde —, replier, répondre à sa réponse, Échap, supprimer), en grand (le like, répondre, Échap qui cesse de répondre sans fermer), le certificat d'un payout entier dans la publication en grand (une image, puis un carrousel) ; rien de natif, aucun title (et 390 844)
 node cmreplays.mjs 1440 900 # les Replays (le Reel du trading) : la rangée du Fil après la deuxième publication (affiches 9:16 dessinées quand on les voit, ni repartage ni profil privé, les plus récentes d'abord) et ses sections (Séances oui ; Payouts, Analyses, Enregistrés, #tag non), le lecteur (dialogue, écrans inert, « 1 / 6 », le focus, la boucle, un clic = pause, ← →, la barre glissée, Espace, double-clic qui like dans Firestore, enregistrer, suivre, commenter par-dessus puis Échap, ↓, molette, Début / Fin, Tab gardé, ? bloqué, Échap qui rend le focus à l'affiche), l'auteur → son profil, l'onglet Replays du profil, Explorer sous « À la une » (par réactions), le mode clair (lecteur et affiches sombres), le mouvement réduit (l'image du résultat, Lire), le Swing (Tout oui, Positions non) (et 390 844)
@@ -6742,6 +6838,8 @@ node barre.mjs           # menu du compte et notifications au style d'Apple : pa
 node acces.mjs           # écran d'accès et préchargeur « Verre liquide » (affiché, état dit au lecteur d'écran, seuls transform / opacity / filter animés, lentille au-dessus du nom, sortie jamais avant 1,7 s, écran d'accès à la sortie, tout rangé, fin tardive, mouvement réduit), Google (et 390 844)
 node onboarding.mjs       # onboarding d'un compte neuf : les trois chemins, passer / revenir / reprendre, données écrites, clavier, rien qui déborde (1440, 390, 360)
 node tutoriel.mjs         # visite guidée : après l'onboarding, chaque étape posée sur un élément visible (jamais sous la barre du haut, la Communauté ouverte sur son pupitre), bulle dans l'écran (sans illustration au téléphone si elle couperait la cible), clavier, téléphone, relance (Mon profil, palette, aide), reprise, rappel (1440, 1280, 390, 360)
+node admmembres.mjs 1440 900 # suspendre ou supprimer un membre : le dossier (pas pour un admin ni pour soi), la feuille (clavier, Tab gardé, ? et ⌘K qui attendent, la raison et son compteur, Échap, ⌘ Entrée), ce qui est écrit (la suspension, la Communauté retirée), la plaque, la pastille et le filtre « Suspendus », modifier, réactiver, supprimer (le mot SUPPRIMER, la marque d’abord, le document, la Communauté, les publications, leurs images et leurs signalements), « Membres supprimés », la règle absente, la fonction pas reliée ; le membre : l’écran à la connexion (seule sa suspension est lue), levée, une suspension qui tombe en direct, plus rien d’écrit, un compte supprimé, se déconnecter ; rien de natif, aucun title (et 390 844 : la feuille du bas ; JD_CLAIR=1)
+node membreapi.mjs       # api/membre.js sans réseau : sans clé, le jeton de l’admin (signature, projet, dates, admin), jamais sur un admin ni sur soi, suspendre (connexion bloquée, sessions coupées), réactiver, supprimer, les mémoires, jamais un jeton ni une clé dans une réponse
 node admin.mjs           # admin : la vue d'ensemble par thèmes (depuis minuit, à traiter, le parcours cumulé — un clic sur une étape filtre les membres arrêtés avant —, le retour par semaine d'inscription, l'activité, l'argent, le fil, les classements), Membres (colonne Séance, filtres, et le dossier : parcours, fonctions, présence 13 semaines, profil, argent, données), Usage (pages, fonctions, profil, arrivée, appareils, santé des données et sa pastille), Prop firms (coût d'un financé, membres d'une firme), Communauté (engagement, posts qui marchent, plus suivis), Comparateur (ordre, de la visite au site, l'éditeur d'une firme) ; les compteurs anonymes (un membre : visite, appareil, heure, chaque page une fois, en une écriture, Mon profil ouvert par son enveloppe compté aussi ; un admin jamais) ; le style d'Apple à chaque onglet : plus d'or hors de l'action principale, aucune animation en boucle, rien hors de l'écran (et 1280 800, 390 844, 360 740)
 node before30.mjs 1440 900 # Before 30, le site à part : démo, gestes, import, Firebase simulé (n'écrit que before30) (et 390 844)
 node b30minotor.mjs       # Minotor sans Before 30 : plus de vue, taux propre, before30 jamais écrasé
