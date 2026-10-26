@@ -31,7 +31,9 @@ Graph et Twitter (image de partage `og.png` 1200 × 630 à la racine, servie par
 - Pas de PR sauf demande explicite.
 - **Public ou payant** (26 octobre 2026) : seuls **le comparateur et les guides des prop firms** seront publics, avec la page de vente à venir ; tout le reste
   demandera une inscription ou un abonnement (pas encore construit). La page de vente attend que les fonctionnalités soient
-  finies ; le référencement de l'existant se décide avec l'utilisateur, jamais seul — note `referencement`.
+  finies ; le référencement de l'existant se décide avec l'utilisateur, jamais seul — note `referencement`. **L'offre** (ce qui
+  est gratuit ou payant, le prix) se décide après la finalisation du produit, par l'utilisateur et son associé : ne pas la
+  relancer d'ici là.
 - Terminer chaque commit par les lignes d'attribution fournies par la session.
 
 ### Ce que l'utilisateur a retiré — ne jamais le réintroduire

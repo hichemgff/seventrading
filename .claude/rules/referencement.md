@@ -20,6 +20,8 @@ paths:
 - **La page de vente** (la page d'accueil publique) : « on est déjà en train de travailler dessus, mais on n'a pas fini toutes
   les fonctionnalités : j'attends qu'on finisse tout pour se mettre à fond sur la page de vente ». Ne pas la lancer de
   soi-même.
+- **L'offre attend aussi la finalisation** (26 octobre 2026 : « l'offre, on le fera une fois que le produit est finalisé, et je
+  prendrai cette décision avec mon associé ») : ce qui est gratuit ou payant, le prix, l'abonnement. Ne pas la proposer d'ici là.
 - **Tout attend la finalisation du SaaS** (26 octobre 2026, à propos de la limite des 15 Mo et de la porte d'entrée légère :
   « on fera quand le SaaS sera finalisé ; pour l'instant les seuls utilisateurs sont mes proches pour tester le produit, donc
   pas d'impact ; il nous reste pas mal de choses à finaliser avant ça »). Le dépassement des 15 Mo est accepté d'ici là : ne pas
