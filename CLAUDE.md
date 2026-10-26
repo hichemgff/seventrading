@@ -76,6 +76,9 @@ des cicatrices (et l'autopsie) et la section « Ton profil » (radar et signatur
   (`.pf-credits`), que demande la licence Apache 2.0 de Lightweight Charts (son avis et un lien vers tradingview.com sur une
   page du site) ; ne pas la retirer sans changer de bibliothèque. `index.html` étant public, ses commentaires ne les nomment
   pas non plus ; les fonctions Vercel (`api/`), CLAUDE.md et les tests gardent les vrais noms des sources. Test : `sources.mjs`.
+- **Le panel de testeurs simulés** (`founder/testeurs/`, 14 octobre 2026) ne compte pas comme des retours d'utilisateurs : ne pas
+  s'en servir pour fixer les priorités ni le citer comme tel (choix de l'utilisateur, 26 octobre 2026 : « c'est erroné, ne prends
+  pas en compte ça »). Les vrais retours viennent de lui et de ses proches qui testent.
 - Taux de change par défaut : 1 € = 1,13345 $US (`B30_TAUX_DEFAUT`).
 - Heure de référence : **Paris** (`parisNow()`, `todayISO()`). Une date seule (`AAAA-MM-JJ`) ne passe jamais telle
   quelle à `new Date()` (lue en UTC, elle recule d'un jour à l'ouest de Greenwich) ; les dates écrites

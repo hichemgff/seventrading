@@ -1,5 +1,9 @@
 # Minotor testé par douze traders simulés — le rapport
 
+> **Ne pas s'en servir pour les priorités** (choix de l'utilisateur, 26 octobre 2026 : « c'est erroné, ne prends pas en compte
+> ça ») : ce sont des traders simulés, pas des retours d'utilisateurs. Les vrais retours viennent de l'utilisateur et de ses
+> proches qui testent le produit.
+
 Premier tour du panel de testeurs (`/minotor-testeurs`), le mercredi 14 octobre 2026, entre 22 h 30 et 23 h 15 (heure de
 Paris, après la clôture de Wall Street). Douze traders simulés ont piloté le vrai Minotor : la page même de la production, sur le
 compte de démonstration de Thomas (treize comptes, cinq semaines de trades, huit mois de payouts et de dépenses). Huit
