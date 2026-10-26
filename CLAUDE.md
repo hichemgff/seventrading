@@ -120,6 +120,7 @@ note : `outils/<zone>/**` et les tests de la zone).
 | `admin` | l'admin, le suivi (`presence/`, `evenements/`), suspendre ou supprimer un membre (`api/membre.js`) |
 | `barre-acces`, `onboarding` | messages maison, barre du haut, notifications, logo, accès, préchargeur ; onboarding, visite guidée |
 | `design`, `apple`, `clair` | couche v2, menu, contrôles maison, responsive ; le style Apple et les couleurs ; le mode clair |
+| `adresses` | l'adresse de chaque écran après le `#`, le retour du navigateur, les liens et le rechargement |
 | `referencement` | ce que Google voit du site, ce qui sera public (le comparateur et ses guides, la page de vente), le poids d'`index.html` |
 | `before30`, `founder`, `tests`, `-2` | le site Before 30 ; le pack Founder et le panel de testeurs ; le catalogue des tests |
 
@@ -140,6 +141,9 @@ note : `outils/<zone>/**` et les tests de la zone).
   ajoute, avec ses scénarios dans `regles/complet.mjs`).
 - **Fonctions Vercel** dans `api/` (bougies, fil, agenda, taux, marche, serie, macro, explique, equation, meteo). La clé
   `ANTHROPIC_API_KEY` n'est jamais écrite nulle part.
+- **Chaque écran a son adresse après le `#`** (`#statistiques`, `#compte/apex-50k`, `#guides/apex` ; `outils/adresses/adresses.js`,
+  26 octobre 2026) : le retour du navigateur revient à l'écran d'avant. **Une nouvelle vue ou rubrique reçoit son adresse** — note
+  `adresses`.
 - **Les phases** : Challenge, Financé, Live (`live:true`), Démo (`demo:true`, jamais mêlée au réel). **Les modes** Scalping /
   Swing (`data.mode`, `html.jd-swing`) : un ajout pour le Swing ne change jamais rien au Scalping.
 - Admins : `hichemgff@gmail.com` et `eyniss.bouzned@gmail.com` (`ADMIN_EMAILS`, `admin()` dans les règles Firestore).
