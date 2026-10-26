@@ -29,7 +29,7 @@ Graph et Twitter (image de partage `og.png` 1200 × 630 à la racine, servie par
   (test `outils/tests/geoo.mjs`) — **toutes**, depuis la refonte des comptes : mode boss et carnet
   compris (le carnet prend la place du code-barres des séances ; plus de 661 ni de 635).
 - Pas de PR sauf demande explicite.
-- **Public ou payant** (26 octobre 2026) : seul **le comparateur** sera public, avec la page de vente à venir ; tout le reste
+- **Public ou payant** (26 octobre 2026) : seuls **le comparateur et les guides des prop firms** seront publics, avec la page de vente à venir ; tout le reste
   demandera une inscription ou un abonnement (pas encore construit). La page de vente attend que les fonctionnalités soient
   finies ; le référencement de l'existant se décide avec l'utilisateur, jamais seul — note `referencement`.
 - Terminer chaque commit par les lignes d'attribution fournies par la session.
@@ -120,7 +120,7 @@ note : `outils/<zone>/**` et les tests de la zone).
 | `admin` | l'admin, le suivi (`presence/`, `evenements/`), suspendre ou supprimer un membre (`api/membre.js`) |
 | `barre-acces`, `onboarding` | messages maison, barre du haut, notifications, logo, accès, préchargeur ; onboarding, visite guidée |
 | `design`, `apple`, `clair` | couche v2, menu, contrôles maison, responsive ; le style Apple et les couleurs ; le mode clair |
-| `referencement` | ce que Google voit du site, ce qui sera public (le comparateur, la page de vente), le poids d'`index.html` |
+| `referencement` | ce que Google voit du site, ce qui sera public (le comparateur et ses guides, la page de vente), le poids d'`index.html` |
 | `before30`, `founder`, `tests`, `-2` | le site Before 30 ; le pack Founder et le panel de testeurs ; le catalogue des tests |
 
 ## L'essentiel de l'architecture

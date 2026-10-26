@@ -15,8 +15,8 @@ paths:
   abonnement ». Rien de l'abonnement n'est construit pour l'instant.
   - Ne jamais proposer de rendre publiques, pour Google, les leçons ou le dictionnaire de Learning, les Statistiques, la
     Communauté, le Mode Trading…
-  - Les pages publiques à venir : **la page de vente** et **le comparateur**. Ses guides des prop firms en font-ils partie ?
-    À confirmer avec lui.
+  - Les pages publiques à venir : **la page de vente**, **le comparateur** et **les guides des prop firms** (la page de
+    chaque firme du comparateur ; confirmé par l'utilisateur le 26 octobre 2026 : « oui, elles seront publiques aussi »).
 - **La page de vente** (la page d'accueil publique) : « on est déjà en train de travailler dessus, mais on n'a pas fini toutes
   les fonctionnalités : j'attends qu'on finisse tout pour se mettre à fond sur la page de vente ». Ne pas la lancer de
   soi-même.
@@ -61,7 +61,7 @@ Googlebot téléphone et ordinateur, la page de production rendue dans Chromium.
 - **Le poids d'`index.html`** : le mesurer (`wc -c index.html`) après un gros ajout. Prévenir l'utilisateur quand il approche ou
   dépasse 15 000 000 octets (la lecture la plus prudente de la limite). La parade se décide avec lui : sortir des modules en
   fichiers servis à part, alléger…
-- **Une page publique** (la page de vente, le comparateur), quand elle viendra :
+- **Une page publique** (la page de vente, le comparateur, le guide d'une prop firm), quand elle viendra :
   - son H1 dit la promesse ;
   - elle a ses propres adresses (pas un `switchView` derrière la connexion) ;
   - elle se lit sans connexion ;
