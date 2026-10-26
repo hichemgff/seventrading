@@ -20,6 +20,10 @@ paths:
 - **La page de vente** (la page d'accueil publique) : « on est déjà en train de travailler dessus, mais on n'a pas fini toutes
   les fonctionnalités : j'attends qu'on finisse tout pour se mettre à fond sur la page de vente ». Ne pas la lancer de
   soi-même.
+- **Tout attend la finalisation du SaaS** (26 octobre 2026, à propos de la limite des 15 Mo et de la porte d'entrée légère :
+  « on fera quand le SaaS sera finalisé ; pour l'instant les seuls utilisateurs sont mes proches pour tester le produit, donc
+  pas d'impact ; il nous reste pas mal de choses à finaliser avant ça »). Le dépassement des 15 Mo est accepté d'ici là : ne pas
+  le relancer à chaque ajout, ne rien séparer de soi-même. Le plan est plus bas (« Le plan, à la finalisation »).
 - **Ce qui existe déjà** : « il faudrait qu'on voie ensemble ». Les retouches de référencement de l'existant se proposent et se
   décident avec lui, jamais seul :
   - le H1 de l'écran d'accès ;
@@ -58,9 +62,8 @@ Googlebot téléphone et ordinateur, la page de production rendue dans Chromium.
 
 ## À garder en tête à chaque demande
 
-- **Le poids d'`index.html`** : le mesurer (`wc -c index.html`) après un gros ajout. Prévenir l'utilisateur quand il approche ou
-  dépasse 15 000 000 octets (la lecture la plus prudente de la limite). La parade se décide avec lui : sortir des modules en
-  fichiers servis à part, alléger…
+- **Le poids d'`index.html`** : 14 679 402 octets le 26 octobre 2026 (321 Ko sous 15 000 000, la lecture la plus prudente de la
+  limite ; 7,8 Mo le 16 octobre). Le dépasser est accepté jusqu'à la finalisation (voir plus haut) : pas d'alerte à chaque ajout.
 - **Une page publique** (la page de vente, le comparateur, le guide d'une prop firm), quand elle viendra :
   - son H1 dit la promesse ;
   - elle a ses propres adresses (pas un `switchView` derrière la connexion) ;
@@ -68,3 +71,26 @@ Googlebot téléphone et ordinateur, la page de production rendue dans Chromium.
   - elle reste légère (pas les 14 Mo de l'appli) ;
   - elle va dans le sitemap.
 - Le domaine à écrire partout : `https://www.minotortrading.com/`, avec www (c'est le canonical).
+
+## Le plan, à la finalisation (à reprendre avec l'utilisateur)
+
+Discuté le 26 octobre 2026, rien de fait. **La vraie porte d'entrée de Google sera la page de vente**, qui présente le SaaS (mot de
+l'utilisateur : « n'oublie pas que la vraie porte d'entrée de Google sera la page de vente, présentation de notre SaaS »).
+
+- **Séparer le public de l'appli**, une seule fois, avec la page de vente :
+  - à `/`, la page de vente : légère, indexée, avec son H1 et ses liens vers le comparateur et les guides publics ;
+  - l'appli dans son propre fichier, par exemple à `/app`, avec `X-Robots-Tag: noindex`. Les adresses après le `#` (note
+    `adresses`) restent valables : `/app#statistiques` ;
+  - la connexion depuis la page de vente mène à l'appli ;
+  - un membre déjà connecté qui tape `minotortrading.com` va droit à l'appli : un signal posé par l'appli à la connexion,
+    retiré à la déconnexion, lu tout de suite par la page de vente.
+- **Vercel sert toujours un fichier présent avant une réécriture** (« the filesystem takes precedence over rewrites », docs
+  Vercel) : `/` ne peut pas être réécrit tant qu'`index.html` est l'appli. Deux voies, à choisir à ce moment-là :
+  - renommer l'appli (`app.html`, servie à `/app`) et faire de la page de vente l'`index.html` : à reporter dans tous les
+    outils (`injecte.py`, `clair.py`, `base.mjs`, la vérification du déploiement) ;
+  - ou passer `vercel.json` aux `routes` (une route `/` avant le système de fichiers). Elles ne se mélangent pas avec
+    `redirects` et `headers` : les redirections de Before 30 et les en-têtes de `/ocr/` passeraient en routes.
+- **Les données du comparateur** (`CPF_DEPART`, 2,63 Mo dans `index.html`) dans leur propre fichier : les pages publiques du
+  comparateur et des guides en auront besoin.
+- Puis ce qui attend la décision de l'utilisateur sur l'existant : `robots.txt`, `sitemap.xml`, un favicon en fichier, le JSON-LD,
+  la Search Console.

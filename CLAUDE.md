@@ -127,8 +127,8 @@ note : `outils/<zone>/**` et les tests de la zone).
 ## L'essentiel de l'architecture
 
 - **Un seul fichier** `index.html` (~14 Mo : HTML, CSS, JS), servi tel quel par Vercel, sans build ; identifiants et commentaires
-  en français. Il frôle les 15 Mo que lit Googlebot (14,66 Mo le 26 octobre 2026) : prévenir l'utilisateur quand un ajout
-  l'en approche (note `referencement`). **Ne jamais le lire en entier** : `Grep`, puis une lecture par morceaux.
+  en français. Il frôle les 15 Mo que lit Googlebot (14,68 Mo le 26 octobre 2026) : le dépasser est accepté jusqu'à la
+  finalisation du SaaS (seuls des proches testent), puis public et appli se séparent avec la page de vente (note `referencement`). **Ne jamais le lire en entier** : `Grep`, puis une lecture par morceaux.
 - **Les modules** vivent dans `outils/<zone>/` et sont injectés dans `index.html` : `python3 -I outils/comparateur/injecte.py`
   (presque tout) et `python3 -I outils/design/injecte.py` (la couche v2, `outils/design/`) ; les deux finissent par
   `outils/apple/clair.py`. **Ne jamais éditer un bloc injecté à la main.** Une fonction d'`index.html` qu'un module redéclare se
