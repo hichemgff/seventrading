@@ -69,7 +69,8 @@ function staDonnees(d,B,auj,o){
   o=o||{};d=d||{};
   var ac=d.accounting||{}, f=o.f||null, part=o.part||function(r){return r};
   var ok=function(r){var i=staIso(r);return staOk(i)&&i<=auj&&(!f||f(r))};
-  var Pall=(Array.isArray(ac.payouts)?ac.payouts:[]).filter(ok).map(part), Eall=(Array.isArray(ac.expenses)?ac.expenses:[]).filter(ok).map(part);
+  // un payout en attente (demandé, pas encore arrivé : `attente`, la comptabilité) n'est pas encore dans ta poche
+  var Pall=(Array.isArray(ac.payouts)?ac.payouts:[]).filter(function(r){return ok(r)&&!(r&&r.attente)}).map(part), Eall=(Array.isArray(ac.expenses)?ac.expenses:[]).filter(ok).map(part);
   var entre=function(L,de,a){return L.filter(function(r){var i=staIso(r);return (!de||i>=de)&&(!a||i<=a)})};
   var de=B.de||null, a=B.a||auj;
   var A={B:B,auj:auj,vide:!Pall.length&&!Eall.length,trading:o.trading,quoi:o.quoi||'séances'};

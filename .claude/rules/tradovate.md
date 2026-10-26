@@ -244,7 +244,7 @@ comptabilité, le cycle du compte et le certificat sont prêts. » Injecté apr�
   attente ; il suit les réponses (`tvpBandeauMaj`). **« L’enregistrer »** (capsule teintée d'or, `tvpEnregistrer`) ouvre la
   fenêtre « Signaler un payout » **déjà remplie** (`signalerPayout(nom, pre)` d'`index.html` : `pre` = `{montant, date, tvp,
   titre, ok, texte}` ; elle rend le retrait, ou `null` si on annule) : le payout rejoint le compte (son cycle), la comptabilité
-  (le profit split, `cptaPayoutSync`) et la vitrine des certificats ; le retrait garde `tvp` (l'id de la proposition). Une
+  (le profit split, `cptaPayoutSync`) et la vitrine des certificats ; le retrait garde `tvp` (l'id de la proposition) ; sa ligne de comptabilité arrive **« En attente »** (`attente`, 26 octobre 2026 : demandé, pas encore sur le compte bancaire ; voir la note `compta`). Une
   fenêtre annulée laisse la proposition. **« Ce n’est pas un payout »** (`tvpNon`) : elle s'efface et ne revient pas. Un clic sur
   la notification (`notifAller('tvx-payout', compte, id)` → `tvpOuvrir`) ouvre la fiche et la fenêtre.
 - **À vérifier sur un vrai compte** : que `cashBalance.amount` baisse bien du montant d'un payout le jour où la firme le sort

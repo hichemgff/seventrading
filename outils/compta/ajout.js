@@ -16,8 +16,8 @@ var CPA_PDF='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
 var CPA_PDF_W='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 var CPA_OCR='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
 var CPA={ong:'rapide',mode:'dep',lot:[],lus:[],f:null,p:null,coller:{kind:'dep'},kind:'g',ocr:null,ouvert:false};
-var CPA_TYPES=[['achat','Achat d\'éval'],['reset','Reset'],['activation','Activation'],['abonnement','Abonnement'],['autre','Autre']];
-var CPA_TYPE_LIB={achat:'Achat',reset:'Reset',activation:'Activation du compte financé',abonnement:'Abonnement',autre:''};
+var CPA_TYPES=[['achat','Achat d\'éval'],['reset','Reset'],['activation','Activation'],['abonnement','Abonnement'],['rembourse','Remboursement'],['autre','Autre']];
+var CPA_TYPE_LIB={achat:'Achat',reset:'Reset',activation:'Activation du compte financé',abonnement:'Abonnement',rembourse:'Remboursement',autre:''};
 
 function cpaFormVide(){
   return {firme:'',plan:'',taille:0,qte:1,date:todayISO(),pu:'',type:'achat',mois:false,jusqua:todayISO().slice(0,7),compte:'',note:''};
@@ -97,7 +97,7 @@ function cpaOuvrir(ong,kind,mode){
   if(mode==='pay'||mode==='dep'){CPA.mode=mode;CPA.coller.kind=mode}
   var d0=CPA.kind==='m'&&typeof currentMonth!=='undefined'&&currentMonth!==todayISO().slice(0,7)?currentMonth+'-01':'';
   if(!CPA.f){CPA.f=cpaFormVide();if(d0)CPA.f.date=d0}
-  if(!CPA.p){CPA.p={firme:'',comptes:[],date:d0||todayISO(),brut:'',recu:'',note:'',split:'',rep:'chaque'}}
+  if(!CPA.p){CPA.p={firme:'',comptes:[],date:d0||todayISO(),brut:'',recu:'',note:'',split:'',rep:'chaque',att:0}}
   CPA.ong=ong||CPA.ong||'rapide';
   if(CPA.mode==='pay'&&CPA.ong==='comptes')CPA.ong='rapide';
   var ov=document.getElementById('cpa');
@@ -282,6 +282,11 @@ function cpaPayHTML(){
       +'<label class="cpa-champ cpa-sp"><span>Profit split <i>ta part</i></span><span class="cpa-pct"><input type="number" step="1" min="1" max="100" inputmode="decimal" value="'+esc(p.split)+'" placeholder="'+(cpaSplit(Object.assign({},p,{split:''})).v||100)+'" oninput="cpaPChamp(\'split\',this.value)" aria-label="Profit split"/></span></label>'
     +'</div>'
     +'<div class="cpa-split-l" data-slot="split">'+cpaSplitHTML(M,S)+'</div>'
+    // reçu sur ton compte, ou demandé et pas encore arrivé (26 octobre 2026) : il attend à part dans la comptabilité
+    +'<div class="cpa-bloc"><div class="cpa-lab">Statut</div><div class="cpa-seg cpa-att" role="radiogroup" aria-label="Statut du payout">'
+      +'<button type="button" role="radio" aria-checked="'+!p.att+'" class="'+(p.att?'':'on')+'" onclick="cpaPChamp(\'att\',0,1)">Reçu sur mon compte</button>'
+      +'<button type="button" role="radio" aria-checked="'+!!p.att+'" class="'+(p.att?'on':'')+'" onclick="cpaPChamp(\'att\',1,1)">En attente</button></div>'
+      +(p.att?'<p class="cpa-aide">Demandé à la firme, pas encore arrivé : il attend à part dans la comptabilité, jusqu’à ce que tu le passes en « Reçu ».</p>':'')+'</div>'
     +'<div class="cpa-ligne"><label class="cpa-champ"><span>Note <i>facultatif</i></span><input value="'+esc(p.note)+'" placeholder="Moyen de paiement, référence…" onchange="cpaPChamp(\'note\',this.value)"/></label></div>'
     +'<div class="cpa-recap"><div data-slot="recap">'+cpaPRecapHTML(M)+'</div>'
       +'<button type="button" class="cp-btn cp-or" data-slot="go" onclick="cpaPAjouter()">'+cpaIco('plus')+cpaPGoTxt(M)+'</button></div>'
@@ -364,7 +369,7 @@ function cpaPAjouter(){
     var G=cpaPGroupeDe(firme,noms), nomG=G?G.nom:noms.length+' comptes';
     var brutT=cpaCent(M.parts.reduce(function(a,x){return a+(x.brut>0?x.brut:0)},0));
     cpaPousser({kind:'pay',date:p.date||todayISO(),firme:firme,libelle:'Payout groupé · '+nomG,
-      qte:1,pu:M.recuE,brut:brutT,split:S.force&&!(brutT>0)?S.v:0,compte:nomG,comptes:noms,groupe:G?G.id:'',note:note,source:'Saisie rapide'});
+      qte:1,pu:M.recuE,brut:brutT,split:S.force&&!(brutT>0)?S.v:0,compte:nomG,comptes:noms,groupe:G?G.id:'',note:note,attente:!!p.att,source:'Saisie rapide'});
     p.brut='';p.recu='';p.note='';
     cpaGauche();
     cpaToast('Payout groupé ajouté au lot · '+noms.length+' comptes');
@@ -375,7 +380,7 @@ function cpaPAjouter(){
     // Le demandé n'est gardé que s'il a été saisi ; un profit split choisi à la main suit la ligne
     // (le registre recalcule alors le demandé depuis le reçu).
     cpaPousser({kind:'pay',date:p.date||todayISO(),firme:firme,libelle:'Payout'+(x.nom?' · '+x.nom:(F?' '+F.nom:'')),
-      qte:1,pu:x.recuE,brut:x.brut>0?x.brut:0,split:S.force&&!(x.brut>0)?S.v:0,compte:String(x.nom||'').trim(),note:[note,grp].filter(Boolean).join(' · '),source:'Saisie rapide'});
+      qte:1,pu:x.recuE,brut:x.brut>0?x.brut:0,split:S.force&&!(x.brut>0)?S.v:0,compte:String(x.nom||'').trim(),note:[note,grp].filter(Boolean).join(' · '),attente:!!p.att,source:'Saisie rapide'});
   });
   p.brut='';p.recu='';p.note='';
   cpaGauche();
@@ -424,13 +429,15 @@ function cpaRapideHTML(){
     +'</div>';
 }
 function cpaRecapHTML(lib,qte,pu,nbMois,total){
-  return '<b>'+(qte>1?qte+' × ':'')+esc(lib||'Dépense')+'</b><span>'+(pu?cpM(pu)+(qte>1?' l\'unité':''):'Prix à saisir')
-    +(nbMois>1?' · '+nbMois+' mois':'')+'</span><em>'+cpM(total)+'</em>';
+  var rb=CPA.f&&CPA.f.type==='rembourse';
+  return '<b>'+(qte>1?qte+' × ':'')+esc(lib||'Dépense')+'</b><span>'+(pu?cpM(pu)+(qte>1?' l\'unité':''):rb?'Montant remboursé à saisir':'Prix à saisir')
+    +(nbMois>1?' · '+nbMois+' mois':'')+'</span><em'+(rb&&total?' class="in"':'')+'>'+(rb&&total?'+':'')+cpM(total)+'</em>';
 }
 function cpaLibelle(f,F,plan){
   var nom=F?F.nom:String(f.firme||'').trim();
   var t=f.taille?' '+cpaK(f.taille):'';
   var p=plan&&cpCle(plan.nom)!==cpCle(nom)&&cpCle(nom).indexOf(cpCle(plan.nom))<0?' '+plan.nom:'';
+  if(f.type==='rembourse')return ('Remboursement · '+(nom+t+p).trim()).replace(/ · $/,'');
   var ty=f.type==='achat'?'':(CPA_TYPE_LIB[f.type]?' · '+CPA_TYPE_LIB[f.type]:'');
   return (nom+t+p+ty).trim();
 }
@@ -486,7 +493,7 @@ function cpaAjouterRapide(){
   var dates=f.mois?cpaMoisEntre(f.date,f.jusqua):[f.date||todayISO()];
   var lib=cpaLibelle(f,F,plan);
   cpaPousser({kind:'dep',date:dates[0],dates:dates.length>1?dates:null,firme:F?F.nom:String(f.firme||'').trim(),libelle:lib,qte:qte,pu:pu,
-    type:f.type,compte:String(f.compte||'').trim(),note:String(f.note||'').trim(),source:'Saisie rapide'});
+    type:f.type,rembourse:f.type==='rembourse',compte:String(f.compte||'').trim(),note:String(f.note||'').trim(),source:'Saisie rapide'});
   // On garde la firme, la formule et la date : l'achat suivant est souvent le même.
   f.qte=1; f.compte=''; f.note=''; f.mois=false;
   cpaGauche();
@@ -539,6 +546,7 @@ function cpaLigneHTML(g){
   if(g.compte)meta.push(g.compte+(g.comptes&&g.comptes.length>1&&g.compte.indexOf(' comptes')<0?' ('+g.comptes.length+' comptes)':''));
   if(g.kind==='pay'&&g.brut>0)meta.push('demandé '+cpM(g.brut));
   if(g.kind==='pay'&&!(g.brut>0)&&g.split>0)meta.push('split '+g.split+' %');
+  if(g.kind==='pay'&&g.attente)meta.push('en attente');
   if(g.source)meta.push(g.source);
   var edit=CPA.edit===g.id;
   return '<li class="cpa-it'+(Date.now()-(g.t||0)<600?' neuf':'')+(g.garde?'':' off')+(g.kind==='pay'?' pay':'')+(edit?' edit':'')+(g.manque?' manque':'')+'">'
@@ -547,7 +555,7 @@ function cpaLigneHTML(g){
       +(g.doublon?'<button type="button" class="cpa-dbl'+(g.garde?' garde':'')+'" onclick="cpaGarder(\''+g.id+'\')" data-tip="'+(g.garde?'Retirer du lot':'L\'ajouter quand même')+'">'+esc(g.doublon)+(g.garde?' · gardée':' · ignorée')+'</button>':'')
       +(g.manque?'<em class="cpa-manque">'+esc(g.manque)+'</em>':'')
     +'</div>'
-    +'<div class="cpa-it-m">'+(g.qte>1?'<i>×'+g.qte+'</i>':'')+'<b class="'+(tot?(g.kind==='pay'?'in':'out'):'')+'">'+(g.kind==='pay'&&tot?'+':'')+cpM(tot)+'</b></div>'
+    +'<div class="cpa-it-m">'+(g.qte>1?'<i>×'+g.qte+'</i>':'')+'<b class="'+(tot?(g.kind==='pay'?(g.attente?'att':'in'):g.rembourse?'in':'out'):'')+'">'+((g.kind==='pay'||g.rembourse)&&tot?'+':'')+cpM(tot)+'</b></div>'
     +'<div class="cpa-it-a"><button type="button" onclick="cpaEditer(\''+g.id+'\')" aria-label="Modifier" data-tip="Modifier">'+cpaIco('crayon')+'</button>'
       +'<button type="button" onclick="cpaRetirer(\''+g.id+'\')" aria-label="Retirer" data-tip="Retirer">×</button></div>'
     +(edit?cpaEditHTML(g):'')
@@ -598,6 +606,7 @@ async function cpaEnregistrer(){
     dates.forEach(function(d){
       if(g.kind==='pay'){
         var row={id:uid(),date:d,propfirm:g.firme||'',account:g.compte||'',amount:g.pu*g.qte,comment:com,recuSaisi:true};
+        if(g.attente)row.attente=true;
         if(Number(g.brut)>0)row.brut=Number(g.brut);
         else if(Number(g.split)>0)row.split=Number(g.split);
         if(Array.isArray(g.comptes)&&g.comptes.length>1){row.comptes=g.comptes.slice();if(g.groupe)row.groupe=g.groupe}
@@ -605,7 +614,8 @@ async function cpaEnregistrer(){
         try{if(typeof cptaBrutAuto==='function')cptaBrutAuto(data,row);if(typeof cptaLigneVersCompte==='function')cptaLigneVersCompte(data,row,true)}catch(_){}
       }else{
         for(var i=0;i<g.qte;i++){
-          var e={id:uid(),date:d,propfirm:g.firme||'',account:(i===0||g.qte===1)?(g.compte||''):'',price:g.pu,validated:false,paidOut:false,comment:com};
+          var e={id:uid(),date:d,propfirm:g.firme||'',account:(i===0||g.qte===1)?(g.compte||''):'',price:g.rembourse?-Math.abs(g.pu):g.pu,validated:false,paidOut:false,comment:com};
+          if(g.rembourse)e.rembourse=true;
           if(lot)e.lot=lot;
           A.expenses.push(e); nDep++; tot+=g.pu;
         }

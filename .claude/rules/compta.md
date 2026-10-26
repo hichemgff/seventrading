@@ -242,3 +242,49 @@ feuille noire ; `cpbImpressionFin`) ; le titre de la page devient « Bilan Minot
 proposé). « Lignes en CSV » = un fichier daté (« ; », le compte par son nom). `cpbDocHTML()` rend toutes les pages d'un bloc.
 Test : `bilan.mjs` (1440 900, 1024 768, 390 844, 360 740 ; le PDF dans `shots/bilan.pdf`, autant de feuilles A4 que de pages dans
 l'aperçu).
+
+### Payouts en attente, remboursements, tri des achats « à préciser » (26 octobre 2026)
+
+Demande de l'utilisateur (« ce qui m'intéresse c'est comptabilité ! qu'est-ce qu'on peut ajouter et améliorer pour que ça soit
+parfait », puis « ok vasy fais le » sur la liste proposée : les points 1, 3 et 4, « des chiffres justes »). Pas encore faits,
+proposés ensuite : le coût d'un compte financé, les dépenses par nature à l'écran, la rentabilité compte par compte, les dépenses
+hors prop firms, le plafond de dépenses du mois, la somme à mettre de côté pour les impôts, la facture attachée à chaque dépense,
+le montant reçu en euros.
+- **Un payout en attente** (`attente:true` sur la ligne de `accounting.payouts`, `cpAttente(r)`) : demandé à la firme, pas encore
+  arrivé sur le compte bancaire. **La comptabilité ne l'encaisse qu'une fois reçu** : `cpLignes` rend `pay` (les reçus, ce que
+  la page compte : pupitre, tuiles, firmes, graphiques, opérations du mois), `attP` (ceux de la période qui attendent) et `att`
+  (tous ceux qui attendent, toutes périodes : l'argent en route, c'est maintenant) ; le rail des mois et l'écart avec le mois
+  d'avant l'écartent aussi. Ailleurs, il compte déjà comme un payout (il est sorti du compte : le cycle, les objectifs, la
+  Communauté, l'index des comptes « Payé ») — **sauf l'argent réel des Statistiques** (`stats/argent.js` : « dans ta poche »).
+  - Le pupitre : la capsule **« En attente · $1,000 · 1 payout »** sous l'état (`.cp-att`, grise au texte orange, `cpAttenteVoir`
+    → le journal des payouts) ; les dernières opérations le montrent (« En attente » à l'orange).
+  - Le journal, onglet Payouts : le groupe **« En attente »** en tête (`.cpj-mb.cpj-att`), la ligne au statut « En attente » et au
+    montant orange (`X.cls='att'`), le sommaire « · 1 en attente · $1,000.00 » ; le compte de l'onglet les inclut.
+  - La feuille : **« Arrivé ? Reçu · En attente »** (`cpjAttenteHTML`, `cpjAttente`, champs `attente` et `recuLe` de `CPJ_CH.pay`,
+    posés sur la ligne par `cpjEnregistrer` sans passer par `rowAppliquer`) — en tête pour un payout qui attend (`CPJ.o.attente`),
+    après les montants sinon ; passer à « Reçu » propose la date du jour (« Reçu le », `recuLe`, facultatif).
+  - Le centre d'ajout : « Statut · Reçu sur mon compte · En attente » sous le profit split (`CPA.p.att`, gardé d'un payout à
+    l'autre) ; dans le lot « en attente » et le montant orange.
+  - **La synchro Tradovate** : un payout détecté (`signalerPayout` avec `pre.tvp`, `index.html`) arrive « En attente » ; la
+    fenêtre le dit.
+  - Le CSV des payouts : colonnes Statut et Reçu le. Le bilan : hors du résultat, une phrase « En attente de réception : … ».
+  - Le module Swing (`sw-argent.js`) compte les payouts en attente parmi les lignes sans mode.
+- **Un remboursement** (`rembourse:true`, prix **négatif**, `de` = l'id de la dépense remboursée) : de l'argent qu'une firme rend
+  (une évaluation remboursée, des frais rendus avec le premier payout). Il se déduit des dépenses partout (les sommes) ;
+  `cpNature` = `rembourse`. Dans la feuille d'une dépense : **« La firme l'a remboursée »** (`cpjRembourser` : le même montant,
+  daté du jour, son mode Scalping / Swing, puis sa feuille s'ouvre pour régler montant et date) ; la feuille d'un remboursement
+  dit « Remboursé » en positif (le signe se pose à l'enregistrement) et renvoie à sa dépense, la dépense dit « Remboursée :
+  +$50.00 le … ». Le journal : « +$50.00 » en vert, la pastille « Remboursement ». La saisie rapide : le type « Remboursement »
+  (libellé « Remboursement · Topstep 50K », +$80 en vert, `g.rembourse`). Le bilan : la nature « Remboursements », « en
+  déduction ». Les barres et les mini-barres ne descendent jamais sous zéro.
+- **La nature d'une dépense** (`cpNature`, `CP_NATURES`) : `achat`, `activation`, `reset`, `abonnement`, `rembourse`, lue sur la
+  ligne ou son libellé (« Apex 50K · Reset » de la saisie rapide). **Seul un achat est un compte acheté** (`cpAchat`) : un reset
+  ou un abonnement comptait comme un compte de plus, « à préciser » dans la réussite. Leur pastille dit leur nature
+  (`CP_NAT_SF`), leur feuille une phrase (`CPJ_NOTE`).
+- **Le tri des achats « à préciser »** (`cpq…`, état `CPQ`, fenêtre `#cpq` ; le préfixe `cpt` est celui des comptes) : dans la
+  tuile Réussite, « 28 à préciser › » (`.cp-reu-p`) ouvre une feuille, un achat à la fois, du plus récent (ceux de la période) :
+  la carte de l'achat (logo, libellé, firme, date, compte, prix, « lot de 5 »), **En cours · Validé · Cramé · Payé** (1 à 4 au
+  clavier ; l'issue déjà choisie marquée quand on revient), « Ou relie-le à un compte suivi » (`cpReliables`, la liste de
+  `cpRelierHTML` : son issue se lira seule), « Précédent » (←) et « Passer » (→), Échap ferme ; chaque choix s'enregistre tout
+  de suite ; au bout « C'est noté » et « Terminé ». La page se redessine à la fermeture, le focus revient à la tuile.
+- Test : `cpplus.mjs` (1440 900, 390 844 ; `JD_CLAIR=1`). `compta.mjs` lit les nouveaux champs de la feuille et du CSV.

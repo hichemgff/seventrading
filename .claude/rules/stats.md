@@ -90,7 +90,7 @@ sommaire**), **l'essentiel**, **le mot du coach**, **la carte des séances**, pu
     d'un membre qui a le swing laisse de côté les lignes du swing (`staFiltreMode(d,'scalping')` : une ligne d'aucun mode reste) ;
     absente en vue **Démo** (pas d'argent : `st2SommVu`, `st2Arg` rend null). À valider avec l'utilisateur : la place (juste après
     Résultat), le point mort lu sur l'argent réel depuis le début, la jumelle de « Depuis le début » (les 30 derniers jours face aux 30
-    d'avant), six firmes puis le reste replié. Test : `argent.mjs` (1440 900, 390 844).
+    d'avant), six firmes puis le reste replié. Un payout **en attente** (`attente`, demandé mais pas encore arrivé, note `compta`) n'y compte pas : il n'est pas encore dans ta poche (26 octobre 2026). Test : `argent.mjs` (1440 900, 390 844).
   - **Edge** : **l'équation de ton edge** (réussite × gain moyen − échec × perte moyenne = espérance ; le levier qui a le plus bougé ;
     l'équilibre en trois jauges — réussite, ratio, profit factor — par trade ou par journée) ; long ou short ; par instrument ; du
     brut au net (frais ; le détail : tes trades en chiffres).
