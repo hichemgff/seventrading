@@ -1225,9 +1225,9 @@ function cpIntrouvable(e){
 }
 function cpjStatutLi(r){
   var e=cpjEtat(r), x=e.x||{}, intr=e.k==='vide'?cpIntrouvable(r):'';
-  if(x.lie)return cpjLi(CP_SF[x.etat]||'checkmark_circle','Statut','<button type="button" class="cp-stp '+x.etat+' lie" onclick="cpjFiche(\''+esc(x.cle)+'\')" data-tip="'+esc('Lu sur le compte '+x.nom+' : ouvrir sa fiche')+'">'+(e.ic||'')+'<span>'+esc(e.lib)+'</span>'+(cpSf('chevron_right','cp-stp-l')||'')+'</button>',{sous:'Lu sur le compte'});
+  if(x.lie)return cpjLi(CP_SF[x.etat]||'checkmark_circle','Statut','<button type="button" class="cp-stp '+x.etat+' lie" onclick="cpjFiche(\''+esc(x.cle)+'\')" data-tip="'+esc('Lu sur le compte '+x.nom+' : ouvrir sa fiche')+'">'+(e.ic||'')+'<span>'+esc(e.lib)+'</span>'+(cpSf('chevron_right','cp-stp-l')||'')+'</button>',{sous:'Lu sur le compte',cls:'fixe'});
   return cpjLi(e.k==='vide'?'info_circle':(CP_SF[e.k]||'checkmark_circle'),'Statut','<button type="button" class="cp-stp '+e.k+'" onclick="cpStatutMenu(event,\''+r.id+'\')">'+(e.ic||'')+'<span>'+esc(e.lib)+'</span>'+(cpSf('chevron_down','cp-stp-l')||'')+'</button>',
-    {sous:intr?esc('« '+intr+' » n’est plus un compte suivi : relie-la'):e.k==='vide'?'Nomme le compte pour qu’il se lise seul':'Choisi à la main'});
+    {sous:intr?esc('« '+intr+' » n’est plus un compte suivi : relie-la'):e.k==='vide'?'Choisis son issue, ou relie-la à son compte':'Choisi à la main',cls:'fixe'});
 }
 function cpjFiche(cle){
   var go=function(){CPJ=null;cpjOv(false);cpjCoteMaj();cpStatutCompte(cle)};
@@ -1302,7 +1302,7 @@ function cpjAttenteHTML(){
     +'<button type="button" role="radio" aria-checked="'+!a+'" class="'+(a?'':'on')+'" onclick="cpjAttente(0)">Reçu</button>'
     +'<button type="button" role="radio" aria-checked="'+a+'" class="'+(a?'on':'')+'" onclick="cpjAttente(1)">En attente</button></span>';
   return '<div class="cpj-gr-t">Statut</div><div class="cpj-gr">'
-    +cpjLi(a?'clock':'checkmark_circle','Arrivé ?',seg)
+    +cpjLi(a?'clock':'checkmark_circle','Arrivé ?',seg,{cls:'fixe'})
     +(a?'':cpjLi('calendar','Reçu le',cpjIn('recuLe','date'),{for:'cpj-i-recuLe',sous:'Facultatif'}))+'</div>'
     +(a?'<p class="cpj-note cpj-att-n">Il n’entre pas encore dans « Encaissé ». Quand l’argent arrive, passe-le en « Reçu » et corrige le reçu s’il a changé (frais, taux).</p>':'');
 }

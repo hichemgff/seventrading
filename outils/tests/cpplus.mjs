@@ -195,6 +195,10 @@ const c=await etat('lien-c');
 await p.evaluate(()=>cpjOuvrir('exp','lien-c'));await att(400);
 const cs=await p.evaluate(s=>{const f=document.querySelector(s+' .cpj-f');return [...f.querySelectorAll('.cpj-li-l small')].map(x=>x.textContent).join('|')},sel);
 ok(c.k==='vide'&&/« TPT 2 » n’est plus un compte suivi : relie-la/.test(cs),'un compte introuvable : la feuille dit de relier la ligne');
+// la capsule du statut ne glisse jamais sur son libellé (bug rapporté le 27 octobre 2026 : la phrase passait dessous)
+const geo=await p.evaluate(s=>{const li=document.querySelector(s+' .cpj-li.fixe'), l=li.querySelector('.cpj-li-l').getBoundingClientRect(), b=li.querySelector('.cp-stp').getBoundingClientRect();
+  return {l:Math.round(l.right),b:Math.round(b.left),h:Math.round(li.getBoundingClientRect().height)}},sel);
+ok(geo.l<=geo.b+1,'le statut : la phrase passe à la ligne, la capsule ne la recouvre pas (texte jusqu’à '+geo.l+' px, capsule dès '+geo.b+' px)');
 await p.evaluate(()=>cpjFermer(true));
 const dd=await etat('lien-d');
 ok(dd.k==='valide','validé en challenge, cramé en financé : l’achat reste « Validé »');

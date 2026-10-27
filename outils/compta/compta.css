@@ -696,3 +696,7 @@ html.v2 :is(#cp-g,#cp-m) .cpj-st.att>span{color:var(--cpo)}
   .cpq-c kbd{display:none}
 }
 html.v2-calme #cpq .cpj-f{animation:none}
+/* une ligne de la feuille dont la valeur est un bouton (le statut, « Arrivé ? ») : le bouton garde sa taille, le libellé et
+   sa phrase passent à la ligne au lieu de glisser dessous (bug rapporté le 27 octobre 2026) */
+.cpj-li.fixe .cpj-li-v{flex:0 0 auto;max-width:none}
+.cpj-li.fixe .cpj-li-l{flex:1 1 auto}

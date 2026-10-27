@@ -309,4 +309,7 @@ le montant reçu en euros.
     suivi : relie-la ») et dans le tri (relier, ou choisir l'issue).
   - **Validé en challenge, cramé en financé** (question de l'utilisateur, même jour) : l'achat reste « Validé » (l'évaluation
     a été réussie ; « Payé » si le financé a versé avant de cramer) ; la réussite le compte validé.
-  - Test : `cpplus.mjs`, partie 4 (le renommage, le cas déjà cassé, l'introuvable, le financé cramé, la suppression).
+  - Dans la feuille, une ligne dont la valeur est un bouton (le statut, « Arrivé ? ») porte `fixe` : le bouton garde sa taille,
+    la phrase passe à la ligne (elle glissait sous la capsule « À préciser », capture de l'utilisateur, même jour) ; une ligne
+    sans compte dit « Choisis son issue, ou relie-la à son compte ».
+  - Test : `cpplus.mjs`, partie 4 (le renommage, le cas déjà cassé, l'introuvable, le financé cramé, la suppression). ; la capsule ne recouvre jamais sa phrase.
