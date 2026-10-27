@@ -126,7 +126,7 @@ function swaSansNb(kind){
   if(typeof cpLignes!=='function')return {e:0,p:0,n:0};
   var L=swaHors(function(){return cpLignes(kind)}), X=jdIndexComptes(), o={e:0,p:0};
   L.exp.forEach(function(r){if(jdLigneMode(r,X)==null)o.e++});
-  L.pay.forEach(function(r){if(jdLigneMode(r,X)==null)o.p++});
+  L.pay.concat(L.attP||[]).forEach(function(r){if(jdLigneMode(r,X)==null)o.p++});
   o.n=o.e+o.p;
   return o;
 }

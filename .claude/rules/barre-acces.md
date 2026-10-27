@@ -1,0 +1,168 @@
+---
+paths:
+  - "outils/dialogue/**"
+  - "outils/barre/**"
+  - "outils/auth/**"
+  - "outils/tests/popups.mjs"
+  - "outils/tests/barre.mjs"
+  - "outils/tests/acces.mjs"
+  - "outils/tests/og.mjs"
+---
+# Les messages de l'app, la barre du haut, l'avatar, le logo, l'écran d'accès et le préchargeur
+
+Note déplacée de CLAUDE.md le 26 octobre 2026, telle quelle. Elle se charge seule quand Claude lit ou modifie un fichier de ses chemins.
+
+### Les messages de l'app (`outils/dialogue/alerte.js` et `alerte.css`)
+
+Plus aucune boîte du navigateur pour un message : `window.alert` passe par
+`jdAlerte(msg | {titre, texte, type:'ok'|'err'|'info', liste, apres, ok})` (deux boutons dont un libellé ne tient pas dans sa
+moitié — « Refaire mon équation » — passent l'un sous l'autre, l'action en haut, comme une alerte d'iOS : `.jda-b.empile`), une plaque
+de verre (icône ronde vert / rouge / dorée, titre, texte, bouton d'or « Compris »,
+Entrée/Échap ferment), en file d'attente (une à la fois), au-dessus de tout (z-index 5000).
+Ton lu dans un message brut : « ✓ » = c'est fait, « ⚠ » ou un mot d'échec = un souci ;
+un premier paragraphe court devient le titre. Pour un nouveau message, appeler `jdAlerte`
+avec un vrai titre. **Confirmations et questions** : `confirm`/`prompt` (bloquants) ne
+s'utilisent plus — `await jdConfirmer({titre, texte, ok, annuler, danger})` → true/false (bouton
+rouge et focus sur « Annuler » si `danger`), `await jdDemander({titre, texte, etiquette, valeur, ph,
+long, max, requis, ok, danger})` → texte ou null ; la fonction appelante devient `async`. Cramer un
+compte = une seule fenêtre (confirmation + raison, gardée sur le compte : `blownReason`). Seuls restent natifs ceux
+de Before 30 et de l'import Notion (espace de Hichem, non modifié). Test : `popups.mjs` (et 390 844). Injecté par `python3 outils/comparateur/injecte.py`. Test : `csvdepot.mjs`.
+**CSV Tradovate déposé** : sur la zone de capture d'une séance, il va au carnet de cette
+séance (`shotFichier` → `tvFichier(l,i,null,true)` : une séance datée d'un autre jour garde
+sa date, le relevé va à la sienne) ; ailleurs sur la fiche, au carnet (`tvEstCsv`, dépôt
+sur `document`) ; hors de la fiche, un fichier lâché n'ouvre jamais le navigateur dessus.
+Un fichier de plusieurs séances posé sur une séance n'est plus refusé : chacune va à sa
+date (`tvImp.plusieurs`, dit dans l'aperçu). Un fichier illisible parmi d'autres : fenêtre
+maison qui le nomme, les autres passent.
+**Lecture du relevé** (`tvLire`) : séparateur deviné (virgule, point-virgule, tabulation, `|`),
+BOM et UTF-16 tolérés, en-tête cherché sur 50 lignes, noms de colonnes ramenés à une clé
+(`tvCle`, alias `TV_COLS` : « pnl », « P&L », « P/L », « Buy Price », « bought_timestamp »…),
+nombres à l'américaine ou à la française (`tvNum`), heures sur 12 (AM/PM) et dates ISO
+(`tvHorodate`). Un fichier refusé montre sa première ligne lue dans le message. Un export vide
+(Tradovate n'écrit que « undefined » quand le compte a été cramé : il ne laisse plus télécharger
+la journée) → fenêtre « Ce fichier est vide », qui le dit (séance à saisir à la main). Test : `tvformes.mjs`.
+**Le barème des commissions vient du comparateur** (demande de l'utilisateur, 14 octobre 2026 : Alpha Futures, Funded
+Futures Network et Phidias n'étaient pas au barème et retombaient sur 1,30 $ par contrat) : le CSV ne porte que le brut,
+les frais sont les **commissions de la firme dans le comparateur** (Admin → Comparateur, « Commissions » : aller-retour
+par contrat, frais de bourse compris), lues par `tvCommissions(f)` classe par classe et **contrat par contrat** — un prix
+après un contrat vaut pour lui et ceux qui le précèdent sans prix (« ES, NQ, RTY — YM : $5.76 », « ZT, ZF : $3.32 »,
+« QG ($2.52) »), une classe sans liste donne le contrat de son nom (« ZF (5-Year) ») ; une plage (« 6A–6S ») et l'EUREX
+(en euros) ne se devinent pas. Standard et micro = la classe qui nomme le NQ et le MNQ, sinon d'après le nom de la classe
+(« Contrats Standard / Micro » de TPT). Un trade paie le taux de sa racine (`sgRacine` : MNQZ6 → MNQ), sinon le standard
+ou le micro (`tvTauxB`). `tvFirme(nom)` : la firme du comparateur (`cpfPfTrouver` ; une fiche de Firestore sans
+commissions prend celles de `CPF_DEPART`), sinon **`TV_BAREME`**, gardé en secours et en mémoire (`tvFirmeAncienne`),
+sinon le taux du carnet (`tv.frais`, 1,30 $). Les neuf firmes de l'ancien barème ont les mêmes taux pour le NQ et le MNQ.
+La liste des firmes de la fiche (`#modal-propfirm`, `tvFirmeOptions`) est celle du comparateur (noms officiels) ; la
+liste des champs à saisir (`#propfirm-list`) reçoit les firmes qui y manquent (`tvListeFirmes`, sans réécrire les
+autres : les objectifs se rangent par firme d'après elle). Le détail de la séance et l'aperçu de l'import disent les taux
+de ses contrats (`tvBaremeTxt` : « Barème Alpha Futures — $1.32 le MNQ, $4.78 le NQ »).
+**Les séances suivent le barème** (`tvBaremeSuivre`, après chaque lecture du comparateur : `cpfCharger` pose `cpf.lu`
+et émet `jd-cpf-charge` ; `enterApp` lance la lecture pour tous les membres) : chaque carnet retient les taux qui ont
+écrit ses séances (`pd.tv.tx = {racine: taux}`, posé par `tvAppliquer` ; sans `tx`, ceux de l'ancien barème) ; quand
+le comparateur dit autre chose, une séance dont le P&L est encore celui de ces taux est réécrite aux nouveaux (statut
+compris) — une séance retouchée à la main ou aux frais corrigés (`fraisJour`) ne bouge pas, et rien ne s'écrit quand
+rien ne change (écriture muette). Le calendrier compte ses trades gagnants au même barème. Test : `bareme.mjs` (et 390 844).
+
+### La barre du haut : menu du compte et notifications (`outils/barre/`)
+Avant eux, **la bascule Scalping · Swing** (`#jdm`, voir « Les deux modes : Scalping et Swing »). Recherche, cloche et photo sont **trois boutons ronds de 36 px** (34 sur mobile ; la recherche n'a plus
+de champ « Rechercher… » ni ⌘K visible, bulle `data-tip`) ; le pseudo est en 14,5 px, photo 30 px (choix de
+l'utilisateur). **La bande défilante** (`.v2-tick`, `bandeau()` de `v5.js`, styles `v5.css`, 36 px), refaite en **ruban de cotes** (choix de l'utilisateur : plus de pastilles encadrées) : le prolongement de la barre du haut : **aucune démarcation** (choix de l'utilisateur — ni filet entre la barre et la bande, ni filet sous la bande ; même matière que la barre, au repos comme une fois la page défilée `v2-defile`, l'ombre douce passe sous la bande ; règles en fin de bloc « barre haute » de `v6.css`), fenêtre `.v2-tick-f` (fondu aux bords) où tout défile. **Le net réel** est la première cote, dessinée comme les comptes (plus de bloc fixe à gauche, choix de l'utilisateur) : le taureau `#jd-seal` pour logo (`.v2-tk-seau`), **cerclé de vert ou de rouge selon le signe** (or s'il est nul), « Net réel » en blanc comme les autres noms, petite courbe du net cumulé (payouts − dépenses dans l'ordre des dates), ▲/▼ et montant **vert ou rouge selon le signe** ; un clic ouvre la comptabilité (`data-vue`). Puis les comptes actifs, **sans cadre** : logo rond de 22 px cerclé de la couleur de sa phase (`--ph` : or challenge, vert financé, violet live ; sans logo, un point), nom, petite courbe des 15 dernières séances (`.v2-tk-sp`), ▲/▼ et P&L vert / rouge, % ; un petit losange d'or sépare deux comptes ; au survol, nom en or et lueur. **Peu de comptes** (la bande tient dans l'écran) : elle part du bord droit, traverse jusqu'à sortir à gauche et revient par la droite (`tickRegler`, classe `entre`, `--tw` = largeur de la bande, recalculée au redimensionnement) ; sinon deux copies en boucle sans couture. 45 px/s, pause au survol.
+**Mon profil** (`profilRendre`, styles en fin de `barre.css`) : fenêtre de 940 px — bandeau (photo 96 px avec
+bouton appareil photo, nom, e-mail, badges : membre depuis, Google / e-mail, profil public / privé, Admin),
+quatre chiffres cliquables (`profilChiffres` : comptes actifs, payouts, séances, challenges validés), sommaire
+à gauche (`profilAller`, suit la lecture) et sections : Identité (+ « Voir ma page Communauté »), Adresse
+e-mail (dernière connexion), Mot de passe, **Préférences** (fuseau du relevé Tradovate `profilFuseau` →
+`sgChoisirFuseau`, animations `profilAnim` → `jdAnimations`), **Mes données** (copie JSON `profilExporter`,
+Déconnexion). Mêmes identifiants qu'avant (`pf-pseudo`, `pf-mdp`… ; test `profil.mjs`).
+
+La photo et le pseudo (`#hud-moi-b`) ouvrent au survol (souris) ou au clic un menu
+`#hud-moi-pop` : « Mon profil » (`openSettings`) et « Déconnexion » (`moiSortir`).
+La cloche (`#hud-notif`, **pastille rouge** = non lues : le rouge des badges d'Apple `#FF453A`, chiffre blanc — plus d'or,
+choix de l'utilisateur ; `apple.mjs` l'exempte de la règle « le rouge ne dit qu'une perte ») ouvre `#hud-notif-pop` : demandes
+d'abonnement (Accepter/Refuser), nouveaux abonnés, likes et commentaires sur mes
+posts, signalements pour les admins — calculés depuis `public/`, `posts/`, `reports/`
+(`notifRafraichir`, après la connexion puis toutes les 5 min) — et **les annonces économiques** ; l'état vit dans
+`users/{uid}.notifs` (le premier relevé ne notifie rien).
+**Au style d'Apple** (choix de l'utilisateur, 14 octobre 2026 : « comme sur Apple, regarde la librairie… que ça apparaisse sur
+le côté en popup ») : une notification est une carte de verre (`notifItemHTML`, `ntfContenu`) — l'icône de l'app (le taureau
+`#jd-seal` sur le carré noir des icônes d'app, `ntfLogo`) ou la photo du trader (son avatar à sa teinte, une silhouette grise
+s'il n'a pas de profil public) avec le petit taureau en badge (`ntfIcone`), le titre en gras, l'heure à droite (« maintenant »,
+« il y a 5 min »), le texte ; la croix en haut à gauche au survol (`notifRetirer`, toujours là au doigt). Le centre
+(`.ntf-tete` « Notifications », « Tout effacer » en capsule) est un verre plus dense (94 %). **Les bulles** (`notifBulles` →
+`notifBulle`, conteneur `#ntf-banc`, `role=region`, `aria-live`) : chaque nouvelle notification arrive sur le côté droit, sous la
+barre et sa bande défilante (`--ntf-haut`), en glissant depuis le bord (la bannière de macOS ; au téléphone, sur toute la
+largeur sous la barre, elle descend comme sur iOS) ; six secondes (`NTF_DUREE`, retenue au survol et au focus), un glissé vers la
+droite (vers le haut au téléphone) ou sa croix la renvoie, un clic mène où elle dit ; trois au plus. Aucune bulle
+(`notifBullesPossibles`) pendant le Mode Trading, l'équation, le monde, l'onboarding, la visite guidée, une fenêtre ouverte
+(visible pour de bon : le centre d'ajout reste dans la page une fois fermé), ni quand le centre est ouvert — elles restent dans la
+cloche ; ouvrir la cloche range les bulles. Une demande d'abonnement neuve arrive aussi en bulle (`notif.demVus`).
+**Les annonces économiques** (demande de l'utilisateur : « ajouter les annonces, prévenir quand c'est le jour des news ») :
+les annonces **américaines à fort impact** de Forex Factory (`/api/agenda`, relu au plus toutes les 30 min, `ntfAgenda`, ou le
+cache du Mode Trading ; hors des semaines couvertes, les grandes dates de `MACRO_CAL` à 8 h 30 / 14 h de New York, `ntfNy`),
+vérifiées toutes les 30 s (`notifAnnonces`) : **le jour même** (« Jour d'annonces », dès la première visite d'un jour de bourse
+s'il reste une annonce au-delà du quart d'heure), **la veille au soir** dès 18 h (« Demain, jour d'annonces », le vendredi
+« Lundi… ») et **un quart d'heure avant** chaque annonce (« Annonce à 14:30 », celles d'une même minute ensemble, « Dans N
+min. » puis « C'est tombé. »), à l'heure de Paris (`ntfParis`) ; chacune une fois par compte (`notifs.nv` = {clé: instant},
+nettoyé après dix jours) ; un clic ouvre le Mode Trading. **Mon profil → Préférences** : interrupteur « Annonces économiques »
+(`profilNotifHTML`, `notifAnnoncesBascule` → `notifs.annonces = false`). Dans les tests, `base.mjs` sert un agenda vide par
+défaut (sinon le secours MACRO_CAL poserait une bulle sur ce qu'un test clique) ; un test pose sa route. Test : `barre.mjs`
+(et 390 844). Sources `barre.js` et
+`barre.css`, injectées par `python3 outils/comparateur/injecte.py`. Ne pas mettre
+« logout » dans un `onclick` de la barre (l'ancien thème vide ces boutons).
+Les écritures de suivi (notifications vues, relevé) passent par `notifSauver` :
+`window.jdSauverMuet` fait taire la pastille « Enregistré » des enveloppes de `saveUserData` (v3.js, v5.js).
+
+### L'avatar par défaut
+
+Sans photo, un membre a un avatar à **sa teinte** (`jdAvTeinte(uid)` / `jdAvStyle`, la même partout) :
+dégradé profond, reflet, initiales blanches (`.jd-av`, `barre.css`) — barre du haut (`data-ini` sur
+`.hud-stat`), menu du compte, Mon profil, Communauté (`sfAvatar`), admin (`adminAvatar`). Plus de disque doré.
+
+### Le logo et le nom
+
+Le symbole `#jd-seal` (webp 512 en `data:`, utilisé par la barre, le préchargeur, l'écran
+d'accès, le bilan, l'onboarding) est le **taureau à cornes en or** choisi par l'utilisateur,
+**sans aucune mention de sa source** (choix de l'utilisateur) ; favicon et apple-touch-icon en
+PNG 180 (carré noir arrondi). Le nom s'écrit **MINOTOR TRADING** dans **la police d'Apple** (choix de l'utilisateur) : `--v-brand` de `v2.css` = `-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter…` — le vrai SF Pro sur Mac / iPhone / iPad, **Inter** ailleurs (chargée dans `#jd-polices` ; SF Pro ne peut pas être hébergée : licence Apple). Même pile pour `.au-mot` (`auth.css`) et la marque des certificats (`VC_MARQUE`, `certificat.js`). **Couleurs : MINOTOR en blanc** (dégradé blanc → ivoire), **TRADING et les filets en or** — pas tout en or (choix de l'utilisateur). MINOTOR en grand (600, espacé), TRADING en petites capitales espacées, lettres en `<i>`, centré entre deux filets d'or (`.au-sous`, `.au-vl-mq-s` du préchargeur). **Partout le même logo** (choix de l'utilisateur) : barre du haut, préchargeur (le nom sous la lentille de verre, `.au-vl-mq`), écran d'accès, onboarding (`.ob-marque`), bilan pour le comptable (`.cpb-marque`, TRADING lettre à lettre en `<em>` entre deux filets), certificats, et l'image de partage `og.png` — régénérée par `node outils/tests/og.mjs` (taureau `#jd-seal` lu dans `index.html`). Michroma reste chargée pour les titres des certificats (PAYOUT, CERTIFICAT). **Espacement des lettres** : la couche `v2zero` d'`injecte.py` le remet à zéro partout ; seul ce que déclarent `v2.css` et `outils/apple/apple.css` passe (couche `v2fort` : les titres serrés d'Apple, le jour de la page de calendrier `.ap-date` en capitales) — un espacement voulu ailleurs (bilan, accès) se déclare donc dans `v2.css` (ou `apple.css`). Logo de la barre : 44 px (36 px sur mobile), **sans filet entre le logo et le nom** (choix de l'utilisateur), animé comme sur l’écran d’accès (`.hud-halo` d’or qui tourne, `.hud-reflet` masqué par `--au-logo`, flottement `hudFlotte` ; rien en mouvement réduit). **La barre du haut ne garde que MINOTOR** (choix de l'utilisateur, 16 octobre 2026 : « enlève le texte trading et laisse juste minotor, bien centré par rapport au logo » ; `.hud-subtitle` caché), rogné à la hauteur de ses capitales (`text-box`) et centré au pixel sur l'encre du taureau (1 px plus bas sur ordinateur : ses cornes montent l'encre du logo ; 3 px de marge dedans, sinon le dégradé coupe le bas des O et des R).
+
+### L'écran d'accès et le préchargeur (`outils/auth/`)
+
+`auth.css` et `auth.js`, injectés par `python3 outils/comparateur/injecte.py`.
+**Préchargeur** (`#boot-overlay.au-boot`, actif dès l'ouverture) : **« Verre liquide »**, la proposition C (choix de
+l'utilisateur parmi cinq, 15 octobre 2026 : « je suis pas fan de l'animation, on peut faire beaucoup mieux et dans le style
+d'Apple » puis « j'aime beaucoup le C » ; planche des cinq : l'artefact AGUsBJkczfo1VxdNoBym5U). Sur un fond noir franc, le nom
+(`.au-vl-mq` : MINOTOR blanc, TRADING en or entre deux filets d'or, police d'Apple) sort du flou ; **une lentille de verre**
+(`.au-vl-lens`, 140 px : reflet en haut, épaisseur sombre en bas, filet clair) paraît sur le M et le I, **glisse en grossissant
+le nom** (dedans, la même scène grossie 1,34 fois, `.au-vl-mag`), puis **monte au-dessus** avec un léger rebond, et **le
+taureau** (`--au-logo` en image) y paraît ; tant que le site se charge, **un filet de lumière fait le tour de l'arête** (un
+tour en 7 s). Repères : nom à 0,04 s, lentille à 0,16 s, glissé de 0,24 à 1,08 s, montée de 1,02 à 1,6 s, taureau à 1,06 s.
+**Rien d'autre que transform, opacity et filter ne bouge** (le navigateur joue tout hors du fil principal : l'intro reste
+fluide pendant que la page de plusieurs Mo se charge) : la lentille vient de la gauche par deux enveloppes (`.au-vl-lx`
+glisse, `.au-vl-ly` monte, chacune son rythme) et la scène grossie recule d'autant (`.au-vl-mx` / `.au-vl-my`, 1,34 fois le
+chemin, même rythme) ; l'arête tourne en `rotate` — **jamais de propriété personnalisée animée** (un `@property` global
+comme `--cx` casserait les autres modules), ni boucle image par image (plus de canvas ni de braises). Plus de message ni
+de ligne de chargement : `#au-etat` (`role=status`) ne parle qu'au lecteur d'écran (« Chargement de ton espace… », puis
+« Bienvenue »). `runBootSequence` le (re)lance (un élément qui réapparaît rejoue ses animations) ; `bootTerminer(fn)`
+déclenche la sortie quand l'intro a joué (`AU_MIN` 1,7 s ; 0,2 s en mouvement réduit) : la lentille s'ouvre et se floute
+(0,64 s), le nom s'efface (0,42 s), le fond noir s'efface de 0,22 à 0,84 s pendant que la vue se pose (`body.au-arrivee` :
+`.view.active` de 0,985 à 1) ; `fn` est appelé à cet instant (l'écran d'accès apparaît alors) ; une fin demandée pendant
+la sortie appelle `fn` tout de suite. Rangé (`hidden`) 0,9 s après. Filet à 12 s. Aucun son. Mouvement réduit : la lentille
+posée avec le taureau, un fondu à l'arrivée et au départ. L'espacement des lettres du nom est déclaré aussi dans `v2.css`
+(`.au-vl-mq-m` et ses lettres, `.au-vl-mq-s` et son `b`), sinon la couche `v2zero` l'effacerait. Le préfixe `au-v-` est
+pris par la vitrine de l'écran d'accès : celui du préchargeur est `au-vl-`.
+L'alpha du logo `#jd-seal` sert de masque à l'écran d'accès, à la barre et au mode boss (`--au-logo`, posé par un petit
+script juste après le préchargeur).
+`base.mjs` attend que le préchargeur ait fini avant de rendre la page aux tests.
+**Écran d'accès** (`#login-overlay.au-acces`, `data-tab`) : à gauche la marque
+(accroche avec « prop firms » en or ; vitrine `#au-vitrine` : carte de compte en verre
+inclinée en 3D qui suit la souris `--vx/--vy`, anneau vers l'objectif, chiffres qui
+défilent `auCompter`, jauge de drawdown, courbe ; trois pastilles à des profondeurs
+différentes ; logos des firmes du comparateur qui défilent `auVitrine`), à
+droite la carte de verre (onglets à pastille glissante, « Continuer avec Google »,
+champs à icône, œil du mot de passe `auOeil`, jauge `auForce`, bouton d'or à roue
+`authOccupe`). Une seule colonne sous 980 px. Les identifiants d'avant restent
+(`login-email`, `doLogin`, `doSignup`, `doReset`, `switchAuthTab`…).
+**Google** : `doGoogle` (`GoogleAuthProvider`, fenêtre puis redirection si bloquée,
+`getRedirectResult` pour les erreurs) ; un profil vide prend le prénom et le nom du
+compte Google (`enterApp`). À activer dans la console Firebase (Authentication →
+Sign-in method → Google) avec les domaines autorisés.

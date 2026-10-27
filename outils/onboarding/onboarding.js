@@ -1460,7 +1460,7 @@ async function obEcrire(){
       if(!c._ids||!obAchete(c))return;
       var lot=c._ids.length>1?(typeof uid==='function'?uid():obId('l')):'';
       c._ids.forEach(function(id){
-        var e={id:typeof uid==='function'?uid():obId('e'),date:c._ouv,propfirm:obNomFirme(c),account:typeof nomCompte==='function'?nomCompte(d.accounts[id]):id,
+        var e={id:typeof uid==='function'?uid():obId('e'),date:c._ouv,propfirm:obNomFirme(c),account:typeof nomCompte==='function'?nomCompte(d.accounts[id]):id,cle:id,
           price:Math.round(Number(c.prix)*100)/100,validated:false,paidOut:false,comment:c.cpf?'Achat · '+(c.cpf.formule||''):'Achat du compte'};
         if(lot)e.lot=lot;
         d.accounting.expenses.push(e);res.achats++;res.montant+=e.price;

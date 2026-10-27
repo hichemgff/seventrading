@@ -1,0 +1,237 @@
+/* ═════ Les adresses des sections (outils/adresses/adresses.js, préfixe adr, état ADR) ═════
+   Demande de l'utilisateur, 26 octobre 2026 : « donner une adresse à chaque section, c'est important ». Chaque écran de
+   l'appli a son adresse après le # (www.minotortrading.com/#statistiques, #compte/apex-50k, #guides/apex…) :
+   - le bouton retour du navigateur (ou le geste retour du téléphone) revient à l'écran d'avant au lieu de sortir du site ;
+   - un lien ouvre la section, après la connexion s'il le faut ; un rechargement la retrouve.
+   Le # plutôt qu'un chemin : les sections sont privées (Google ne doit pas les prendre pour des pages), et rien à régler
+   chez Vercel. Les pages publiques à venir (le comparateur, les guides, la page de vente) auront leurs vrais chemins.
+   Rien ne bouge avant la connexion : l'adresse d'un lien attend la fin d'enterApp. Le mouvement suit l'état de l'appli :
+   chaque fonction de navigation (enveloppée en tout dernier) demande une relecture, qui calcule l'adresse de ce qui est à
+   l'écran et la pose (une nouvelle entrée d'historique) si elle a changé. Revenir (un « Retour », la fermeture du Mode
+   Trading, de Ma stratégie, de Mon profil) recule dans l'historique quand l'entrée d'avant est déjà celle-là. */
+var ADR={pret:false,n:0,pile:[],t:0,remplacer:false,retour:'',recule:false,aller:false,vu:'',gele:false};
+var ADR_MARQUE='Minotor Trading';
+// Les vues du menu et leur adresse (Mes comptes : selon la phase ; une fiche, un groupe, les rubriques : à part).
+var ADR_VUES={home:'tableau-de-bord',risk:'discipline',riskday:'discipline',stats:'statistiques',calendar:'calendrier',goals:'objectifs',
+  empire:'empire','compta-global':'comptabilite','compta-mensuel':'comptabilite/mois',payout:'coffre-fort',comparateur:'comparateur',
+  sim:'cycles',learning:'learning',commu:'communaute',admin:'admin'};
+var ADR_PHASES={challenge:'challenges',funded:'finances',live:'live',demo:'demo'};
+var ADR_LRN={biblio:'bibliotheque',dico:'dictionnaire',ent:'entrainement'};
+var ADR_CM={explorer:'explorer',pass:'pass',classement:'classement',comparer:'comparer',profil:'profil',messages:'messages'};
+// Le titre de l'onglet du navigateur (et de l'entrée d'historique) : « Statistiques — Minotor Trading ».
+var ADR_TITRES={'tableau-de-bord':'Tableau de bord',challenges:'Challenges',finances:'Financés',live:'Live',demo:'Démo',discipline:'Discipline',
+  statistiques:'Statistiques','statistiques/marche':'Le marché',calendrier:'Calendrier',objectifs:'Objectifs',empire:'Empire',
+  comptabilite:'Comptabilité','comptabilite/mois':'Comptabilité, mois par mois','comptabilite/journal':'Comptabilité, le journal',
+  'coffre-fort':'Coffre-fort',comparateur:'Comparateur',guides:'Les guides des prop firms',cycles:'Cycles',learning:'Learning',
+  'learning/bibliotheque':'Learning, la bibliothèque','learning/dictionnaire':'Learning, le dictionnaire','learning/entrainement':'Learning, s’entraîner',
+  communaute:'Communauté','communaute/explorer':'Communauté, Explorer','communaute/pass':'Communauté, le Pass','communaute/classement':'Communauté, le Classement',
+  'communaute/comparer':'Communauté, Comparer','communaute/profil':'Communauté, mon profil','communaute/messages':'Communauté, les messages',
+  admin:'Admin','mode-trading':'Mode Trading','ma-strategie':'Ma stratégie','mon-profil':'Mon profil'};
+
+/* ── Lire ce qui est à l'écran ── */
+function adrSlug(s){return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'x'}
+// Chaque compte : son nom lisible (jamais son identifiant interne), unique (« apex-50k », « apex-50k-2 »…).
+function adrComptes(){
+  var d=(typeof getUserData==='function'&&getUserData())||{},A=d.accounts||{},cle={},slug={};
+  Object.keys(A).forEach(function(k){var b=adrSlug(typeof nomCompte==='function'?nomCompte(A[k]):k),s=b,i=2;while(slug[s])s=b+'-'+(i++);slug[s]=k;cle[k]=s});
+  return {cle:cle,slug:slug};
+}
+function adrGroupes(){
+  var d=(typeof getUserData==='function'&&getUserData())||{},cle={},slug={};
+  try{(typeof lkListe==='function'?lkListe(d):[]).forEach(function(l){var b=adrSlug(l.nom||l.id),s=b,i=2;while(slug[s])s=b+'-'+(i++);slug[s]=l.id;cle[l.id]=s})}catch(_){}
+  return {cle:cle,slug:slug};
+}
+// La vue affichée : celle que montre la page (au chargement, currentView dit « dashboard » alors que l'accueil est à l'écran).
+function adrVueActive(){var v=document.querySelector('.view.active');return v?v.id.replace(/^view-/,''):(typeof currentView!=='undefined'?currentView:'home')}
+function adrMT(){return typeof MT!=='undefined'&&!!MT.ouvert}
+function adrEQ(){return typeof EQ!=='undefined'&&!!EQ.ouvert}
+function adrProfil(){var o=document.getElementById('settings-overlay');return !!(o&&o.classList.contains('active'))}
+function adrVue(){
+  var v=adrVueActive();
+  if(v==='dashboard')return ADR_PHASES[typeof phaseVue==='function'?phaseVue():'challenge']||'challenges';
+  if(v==='account'){var k=typeof currentAccount!=='undefined'?currentAccount:null,c=adrComptes().cle[k];return c?'compte/'+c:null}
+  if(v==='lien'){var g=typeof lkCourant!=='undefined'?adrGroupes().cle[lkCourant]:null;return g?'groupe/'+g:null}
+  if(v==='stats')return typeof STM!=='undefined'&&STM.vue==='marche'?'statistiques/marche':'statistiques';
+  if(v==='compta-global')return typeof CP!=='undefined'&&CP.vue==='j'?'comptabilite/journal':'comptabilite';
+  if(v==='comparateur'&&typeof cpf!=='undefined'){
+    if(cpf.vue==='guides')return 'guides';
+    if(cpf.vue==='guide'&&cpf.guide)return 'guides/'+cpf.guide;
+    return 'comparateur';
+  }
+  if(v==='learning'&&typeof LRN!=='undefined'){
+    if(LRN.page&&LRN.page.id)return 'learning/'+(LRN.page.t==='parcours'?'parcours':'lecon')+'/'+LRN.page.id;
+    return ADR_LRN[LRN.onglet]?'learning/'+ADR_LRN[LRN.onglet]:'learning';
+  }
+  if(v==='commu'&&typeof soc!=='undefined')return ADR_CM[soc.onglet]?'communaute/'+ADR_CM[soc.onglet]:'communaute';
+  return ADR_VUES[v]||null;
+}
+// L'adresse de ce qui est à l'écran : Ma stratégie, puis Mon profil, puis le Mode Trading, par-dessus la vue.
+function adrCalcul(){
+  if(adrEQ())return 'ma-strategie';
+  if(adrProfil())return 'mon-profil';
+  if(adrMT())return 'mode-trading';
+  return adrVue();
+}
+function adrLire(){var h=String(location.hash||'').replace(/^#\/?/,'');try{return decodeURIComponent(h)}catch(_){return h}}
+function adrEnc(h){return '#'+String(h).split('/').map(encodeURIComponent).join('/')}
+function adrTitre(h){
+  if(adrMT())return;  // le Mode Trading tient son propre titre (le compte à rebours d'une annonce)
+  var s=h.split('/'),t=ADR_TITRES[h]||ADR_TITRES[s[0]];
+  try{
+    if(s[0]==='compte'){var d=getUserData(),k=adrComptes().slug[s[1]];if(k&&d.accounts[k])t=nomCompte(d.accounts[k])}
+    else if(s[0]==='groupe'){var l=lkParId(adrGroupes().slug[s[1]]);if(l)t=l.nom}
+    else if(s[0]==='guides'&&s[1]){var f=(cpfFirmes()||[]).find(function(x){return x.id===s[1]});if(f)t=f.nom}
+    else if(s[0]==='learning'&&s[2]){var x=s[1]==='parcours'?lrnParcoursDe(s[2]):lrnLecon(s[2]);if(x&&(x.t||x.nom))t=x.t||x.nom}
+  }catch(_){}
+  if(t)document.title=t+' — '+ADR_MARQUE;
+}
+
+/* ── Écrire l'adresse ── */
+function adrPlanifier(){if(!ADR.t)ADR.t=setTimeout(adrSuivre,0)}
+function adrSuivre(){
+  ADR.t=0;
+  if(!ADR.pret||ADR.recule)return;
+  // La visite guidée et l'onboarding montrent les vues l'une après l'autre : l'adresse ne bouge pas pendant qu'ils
+  // tournent, puis se remet à l'écran sur place (sans entrée d'historique de plus).
+  var de=document.documentElement;
+  if(de.classList.contains('tu-actif')||de.classList.contains('ob-actif')){ADR.gele=true;ADR.retour='';return}
+  var h=adrCalcul(),ret=ADR.retour,rem=ADR.remplacer||ADR.gele;ADR.retour='';ADR.remplacer=false;ADR.gele=false;
+  if(h==null)return;
+  adrTitre(h);
+  if(adrLire()===h){ADR.pile[ADR.n]=h;return}
+  if(ret&&!rem&&ADR.n>0&&ADR.pile[ADR.n-1]===h){
+    // Revenir à l'écran d'avant : on recule dans l'historique (le retour suivant ne rouvre pas ce qu'on vient de fermer).
+    ADR.recule=true;clearTimeout(ADR.tr);ADR.tr=setTimeout(function(){ADR.recule=false;adrPlanifier()},900);
+    history.back();return;
+  }
+  if(rem||ret==='ov'){history.replaceState({adr:ADR.n},'',adrEnc(h));ADR.pile[ADR.n]=h;return}
+  ADR.n++;history.pushState({adr:ADR.n},'',adrEnc(h));ADR.pile[ADR.n]=h;ADR.pile.length=ADR.n+1;
+}
+
+/* ── Aller à une adresse ── */
+function adrAller(h,o){
+  o=o||{};var s=String(h||'').split('/'),r=s[0]||'';
+  if(!r)return;
+  ADR.aller=true;
+  try{
+    // Ce qui est par-dessus et que l'adresse ne demande pas se ferme (Ma stratégie peut rester sur le Mode Trading).
+    if(r!=='ma-strategie'&&adrEQ())eqFermer();
+    if(r!=='mon-profil'&&adrProfil()&&typeof closeSettings==='function')closeSettings();
+    if(r!=='mode-trading'&&r!=='ma-strategie'&&adrMT())mtFermer();
+    if(r==='mode-trading'){if(!adrMT()&&typeof mtOuvrir==='function')mtOuvrir();return}
+    if(r==='ma-strategie'){if(!adrEQ()&&typeof eqOuvrir==='function')eqOuvrir();return}
+    if(r==='mon-profil'){if(!adrProfil()&&typeof openSettings==='function')openSettings();return}
+    if(adrVue()===h)return;
+    adrVers(r,s);
+  }catch(e){console.error('adresses :',e)}
+  finally{ADR.aller=false}
+}
+function adrVers(r,s){
+  var v=adrVueActive(),k;
+  var ph={challenges:'challenge',finances:'funded',live:'live',demo:'demo'}[r];
+  if(ph){openPhase(ph);return}
+  if(r==='compte'){
+    var d=getUserData();k=adrComptes().slug[s[1]];
+    if(!k||!d.accounts[k]){switchView('home');return}
+    applyPhase(typeof jdSectionDe==='function'?jdSectionDe(d.accounts[k]):(d.accounts[k].phase||'challenge'));
+    openAccountPage(k);return;
+  }
+  if(r==='groupe'){k=adrGroupes().slug[s[1]];if(k&&typeof lkOuvrir==='function'){lkOuvrir(k);return}switchView('home');return}
+  if(r==='statistiques'){
+    var m=s[1]==='marche'?'marche':'trades';
+    if(typeof STM!=='undefined'){if(v==='stats'){if(typeof stmVue==='function')stmVue(m);return}STM.vue=m}
+    switchView('stats');return;
+  }
+  if(r==='comptabilite'){
+    if(s[1]==='mois'){switchView('compta-mensuel');return}
+    if(typeof cpVue==='function'){cpVue(s[1]==='journal'?'j':'g');return}
+    switchView('compta-global');return;
+  }
+  if(r==='comparateur'||r==='guides'){
+    var vue=r==='comparateur'?'liste':s[1]?'guide':'guides',id=s[1]||null;
+    if(vue==='guide'&&!(typeof cpfFirmes==='function'&&cpfFirmes().some(function(f){return f.id===id})))vue='guides',id=null;
+    if(typeof cpf==='undefined'){switchView('comparateur');return}
+    // Comme cpfAller, sans recompter la visite d'un guide (le compteur anonyme de l'admin) quand on y revient.
+    cpf.vue=vue;if(id)cpf.guide=id;cpf.triPop=false;cpf.fiche='';cpf.aff=false;if(vue!=='liste')cpf.modal=false;
+    if(v==='comparateur'){renderComparateur();window.scrollTo(0,0);return}
+    switchView('comparateur');return;
+  }
+  if(r==='learning'){
+    if(typeof LRN==='undefined'){switchView('learning');return}
+    if(s[1]==='lecon'&&s[2]&&typeof lrnLecon==='function'&&lrnLecon(s[2])){lrnOuvrir(s[2]);return}
+    if(s[1]==='parcours'&&s[2]&&typeof lrnParcoursDe==='function'&&lrnParcoursDe(s[2])){lrnParcoursOuvrir(s[2]);return}
+    var o=Object.keys(ADR_LRN).find(function(x){return ADR_LRN[x]===s[1]})||'accueil';
+    if(v==='learning'){
+      if(LRN.page){
+        // Une leçon refermée par le retour : l'onglet revient à la hauteur où on l'avait quitté.
+        if(LRN.onglet!==o)LRN.onglet=o;
+        var y=LRN.pos[o]||0;LRN.page=null;LRN.lq=null;if(typeof lrnObsStop==='function')lrnObsStop();lrnRendre();window.scrollTo(0,y);return;
+      }
+      if(LRN.onglet!==o)lrnOnglet(o,{haut:true});return;
+    }
+    LRN.onglet=o;switchView('learning');return;
+  }
+  if(r==='communaute'){
+    var c=Object.keys(ADR_CM).find(function(x){return ADR_CM[x]===s[1]})||'fil';
+    if(typeof soc==='undefined'){switchView('commu');return}
+    if(v==='commu'){if(soc.onglet!==c)socOnglet(c);return}
+    soc.onglet=c;switchView('commu');return;
+  }
+  var vu=Object.keys(ADR_VUES).find(function(x){return ADR_VUES[x]===r});
+  if(vu&&vu!=='riskday'&&vu!=='compta-mensuel'){switchView(vu);return}
+  // Une adresse inconnue : on reste où l'on est (la relecture remet l'adresse de l'écran).
+}
+
+/* ── Le retour, l'avance, une adresse tapée à la main ── */
+function adrSurNav(){
+  var st=history.state;
+  if(st&&typeof st.adr==='number')ADR.n=st.adr;
+  else if(ADR.pret){ADR.n++;history.replaceState({adr:ADR.n},'',location.href)}  // une adresse tapée : une entrée nouvelle
+  var h=adrLire();
+  ADR.recule=false;clearTimeout(ADR.tr);
+  if(!ADR.pret)return;  // avant la connexion, l'adresse attend la fin d'enterApp
+  if(h===ADR.vu&&adrCalcul()===h){ADR.pile[ADR.n]=h;return}
+  ADR.vu=h;
+  if(h)adrAller(h);
+  ADR.pile[ADR.n]=h;
+  ADR.remplacer=true;adrPlanifier();
+}
+window.addEventListener('popstate',adrSurNav);
+window.addEventListener('hashchange',function(){if(adrLire()!==ADR.pile[ADR.n])adrSurNav()});
+
+/* ── Après la connexion : l'adresse du lien (ou du rechargement) s'ouvre ── */
+function adrDemarrer(){
+  if(window.amoBloque)return;
+  var lo=document.getElementById('login-overlay');if(lo&&lo.style.display!=='none')return;
+  var st=history.state;ADR.n=st&&typeof st.adr==='number'?st.adr:0;
+  if(!st||typeof st.adr!=='number')history.replaceState({adr:ADR.n},'',location.href);
+  ADR.pret=true;
+  var h=adrLire();ADR.vu=h;
+  // Un compte neuf passe d'abord par l'onboarding : l'adresse attend qu'il ait fini (puis suit l'écran).
+  if(h&&!document.documentElement.classList.contains('ob-actif'))adrAller(h,{initial:true});
+  ADR.remplacer=true;adrPlanifier();
+}
+
+/* ── Les fonctions de navigation, enveloppées (en tout dernier) ── */
+(function(){
+  function env(nom,retour){
+    var f=window[nom];if(typeof f!=='function'||f._adr)return;
+    var w=function(){
+      if(retour&&!ADR.aller)ADR.retour=retour;
+      var r=f.apply(this,arguments);
+      if(r&&typeof r.then==='function')r.then(adrPlanifier,adrPlanifier);else adrPlanifier();
+      return r;
+    };
+    w._adr=1;window[nom]=w;
+  }
+  ['switchView','applyPhase','openAccountPage','lkOuvrir','socOnglet','renderCommu','lrnOnglet','lrnOuvrir','lrnParcoursOuvrir','lrnRendre',
+   'cpVue','cpfAller','renderComparateur','stmVue','mtOuvrir','eqOuvrir','openSettings'].forEach(function(n){env(n)});
+  // Revenir : une fiche, un groupe, une leçon, la Communauté en plein écran (vers l'écran d'avant) ; ce qui se ferme par-dessus.
+  ['closeAccountPage','lkFermer','lrnFermerPage','cmxQuitter'].forEach(function(n){env(n,'vue')});
+  ['mtFermer','eqFermer','closeSettings'].forEach(function(n){env(n,'ov')});
+  var oE=window.enterApp;
+  if(typeof oE==='function'&&!oE._adr){
+    var wE=async function(){var r=await oE.apply(this,arguments);try{adrDemarrer()}catch(e){console.error('adresses :',e)}return r};
+    wE._adr=1;window.enterApp=wE;
+  }
+})();

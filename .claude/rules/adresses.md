@@ -1,0 +1,101 @@
+---
+paths:
+  - "outils/adresses/**"
+  - "outils/tests/adresses.mjs"
+---
+# Les adresses des sections (`outils/adresses/adresses.js`, préfixe `adr`, état `ADR`)
+
+Demande de l'utilisateur, 26 octobre 2026 : « je pense qu'on devrait donner une adresse à chaque section, c'est important ».
+Avant, l'adresse ne changeait jamais : le bouton retour du navigateur (ou le geste retour du téléphone) sortait du site, et on
+ne pouvait ni partager ni garder en favori une section. Injecté par `python3 -I outils/comparateur/injecte.py`, en tout dernier
+(il enveloppe la navigation de tous les modules).
+
+## Ce que fait le module
+
+- **Une adresse par écran, après le `#`** (`https://www.minotortrading.com/#statistiques`). Le `#` plutôt qu'un chemin : les
+  sections sont privées (inscription ou abonnement à venir), Google ne doit pas les prendre pour des pages, et rien n'est à
+  régler chez Vercel. Les pages publiques à venir (la page de vente, le comparateur, les guides) auront leurs vrais chemins :
+  voir la note `referencement`.
+- **Le retour revient à l'écran d'avant**, l'avance y retourne, une adresse tapée à la main s'ouvre.
+- **Un lien ou un rechargement rouvre la section, après la connexion** :
+  - avant la connexion, rien ne bouge (l'adresse attend, le titre reste celui de Google) ;
+  - `enterApp` enveloppé → `adrDemarrer` → `adrAller` ;
+  - un membre suspendu reste sur son écran ;
+  - un compte neuf passe d'abord par l'onboarding.
+- **Le titre de l'onglet** dit la section (« Statistiques — Minotor Trading », le nom d'un compte, d'une firme, d'une leçon),
+  seulement une fois connecté, et jamais pendant le Mode Trading (il tient son propre titre, le compte à rebours d'une annonce).
+
+## Les adresses
+
+| Écran | Adresse |
+|---|---|
+| Tableau de bord | `#tableau-de-bord` |
+| Mes comptes | `#challenges`, `#finances`, `#live`, `#demo` (selon `phaseVue()`) |
+| La fiche d'un compte | `#compte/apex-50k` : le nom du compte (`nomCompte`) en minuscules sans accents, unique (`-2`, `-3`…) — **jamais l'identifiant interne** |
+| Un groupe linké | `#groupe/copy-apex` |
+| Discipline, Calendrier, Objectifs, Empire, Coffre-fort, Cycles, Admin | `#discipline`, `#calendrier`, `#objectifs`, `#empire`, `#coffre-fort`, `#cycles`, `#admin` |
+| Statistiques | `#statistiques`, `#statistiques/marche` (`STM.vue`) |
+| Comptabilité | `#comptabilite`, `#comptabilite/journal` (`CP.vue`), `#comptabilite/mois` |
+| Comparateur | `#comparateur`, `#guides`, `#guides/<id de la firme>` (`cpf.vue`, `cpf.guide`) |
+| Learning | `#learning`, `#learning/bibliotheque`, `#learning/dictionnaire`, `#learning/entrainement`, `#learning/lecon/<id>`, `#learning/parcours/<id>` |
+| Communauté | `#communaute` (le Fil), `#communaute/explorer`, `/pass`, `/classement`, `/comparer`, `/profil`, `/messages` (`soc.onglet`) |
+| Par-dessus la vue | `#mode-trading`, `#ma-strategie` (aussi par-dessus le Mode Trading), `#mon-profil` |
+
+- Une adresse inconnue laisse l'écran tel quel : l'adresse redevient celle de l'écran.
+- Un compte qui n'existe plus, ou `#admin` pour un membre, mène au tableau de bord.
+
+## Comment
+
+- **L'adresse suit l'écran** : chaque fonction de navigation est enveloppée (`env`) et demande une relecture (`adrPlanifier`,
+  une seule par tour). `adrSuivre` calcule l'adresse de ce qui est à l'écran (`adrCalcul` : Ma stratégie, puis Mon profil, puis
+  le Mode Trading, sinon `adrVue`).
+  - La vue lue est celle que montre la page (`.view.active`) : au chargement, `currentView` dit « dashboard » alors que
+    l'accueil est à l'écran.
+  - Si l'adresse a changé, `adrSuivre` la pose : `history.pushState({adr:n})`, chaque entrée numérotée, et `ADR.pile[n]` garde
+    son adresse.
+- **Les fonctions enveloppées** :
+  - la navigation : `switchView`, `applyPhase`, `openAccountPage`, `lkOuvrir`, `socOnglet`, `renderCommu`, `lrnOnglet`,
+    `lrnOuvrir`, `lrnParcoursOuvrir`, `lrnRendre`, `cpVue`, `cpfAller`, `renderComparateur`, `stmVue`, `mtOuvrir`, `eqOuvrir`,
+    `openSettings` ;
+  - les retours (`'vue'`) : `closeAccountPage`, `lkFermer`, `lrnFermerPage`, `cmxQuitter` ;
+  - ce qui se ferme par-dessus (`'ov'`) : `mtFermer`, `eqFermer`, `closeSettings`.
+- **Revenir** (un « Retour », Échap qui ferme le Mode Trading…) : quand l'entrée d'avant a déjà cette adresse, `history.back()`
+  (`ADR.recule` jusqu'au `popstate`, 900 ms au plus). Sinon :
+  - après un retour de vue, une entrée de plus ;
+  - après une fermeture par-dessus, la même entrée remplacée.
+- **Le retour du navigateur** (`popstate`, et `hashchange` pour une adresse tapée) → `adrSurNav` → `adrAller` :
+  - ferme ce qui est par-dessus et que l'adresse ne demande pas ;
+  - puis pose l'écran : `adrVers`. Pour une fiche, `applyPhase(jdSectionDe(compte))` d'abord (`openModal` lit `acc[currentPhase]`),
+    puis `openAccountPage`.
+  - Idempotent : rien ne bouge si l'écran a déjà cette adresse. Le guide d'une firme rouvert par le retour ne recompte pas la
+    visite (`cpfCompter`).
+- **La visite guidée et l'onboarding** (`html.tu-actif`, `html.ob-actif`) changent de vue tout seuls : l'adresse ne bouge pas
+  pendant qu'ils tournent (`ADR.gele`), puis se remet à l'écran sur place, sans entrée de plus.
+- **Une nouvelle vue** (`view-xxx`) ou une nouvelle rubrique se donne une adresse ici :
+  - `ADR_VUES` (et son titre dans `ADR_TITRES`) ;
+  - son sous-état dans `adrVue` et `adrVers` ;
+  - sa fonction de navigation dans la liste des enveloppes ;
+  - `adresses.mjs` la vérifie.
+
+## Pas encore fait (à voir avec l'utilisateur)
+
+- **Ce qui s'ouvre par-dessus sans adresse** (une feuille, une fenêtre `jdAlerte`, la publication en grand de la Communauté, le
+  lecteur des Replays) : le retour du navigateur change l'écran dessous sans les fermer.
+- **Les sous-états fins n'ont pas d'adresse** :
+  - la période des Statistiques, le mois du Calendrier, une conversation des messages, le profil d'un autre trader ;
+  - les onglets de l'admin et la vue en 3D de l'Empire ;
+  - dans Mode Trading et Ma stratégie, leurs écrans intérieurs (le chemin, la fiche d'un voyant).
+
+Test : `adresses.mjs` (1440 900, 390 844), avec un Firestore simulé, connexion par le vrai `enterApp` :
+- l'adresse qui attend la connexion, puis la section ouverte et son titre ;
+- le menu, le retour et l'avance sur toute la tournée ;
+- les quatre phases ;
+- la fiche : son nom lisible, « Retour » qui recule, une adresse tapée (un autre compte, un live, un compte démo, un compte qui
+  n'existe pas) ;
+- un groupe linké ;
+- le Mode Trading (Échap, avance, retour), Ma stratégie par-dessus lui puis seule, Mon profil ;
+- les rubriques : le marché, la comptabilité, les guides, une leçon, la Communauté et sa sortie ;
+- une adresse inconnue, `#admin` pour un membre ;
+- la visite guidée (aucune entrée de plus) ;
+- un rechargement ;
+- un compte neuf (l'onboarding d'abord).

@@ -116,7 +116,7 @@ async function tvpEnregistrer(k,id){
   var d=getUserData(),acc=d&&d.accounts&&d.accounts[k];if(!acc||!acc.tvx)return;
   var P=(acc.tvx.retraits||[]).find(function(r){return r.id===id});if(!P||typeof signalerPayout!=='function')return;
   var ret=await signalerPayout(k,{montant:P.montant,date:P.td,tvp:P.id,titre:'Payout détecté',ok:'L’enregistrer',
-    texte:'Le solde du compte Tradovate a baissé de '+tvpUsd(P.montant)+' le '+tvpJour(P.td)+', sans trade.'});
+    texte:'Le solde du compte Tradovate a baissé de '+tvpUsd(P.montant)+' le '+tvpJour(P.td)+', sans trade. Il arrive « En attente » dans la comptabilité : passe-le en « Reçu » quand l’argent est sur ton compte.'});
   if(!ret)return;
   var d2=getUserData(),a2=d2.accounts[k],P2=a2&&a2.tvx&&(a2.tvx.retraits||[]).find(function(r){return r.id===id});
   if(P2){P2.etat='fait';P2.ret=ret.date;try{await saveUserData(d2)}catch(_){}}

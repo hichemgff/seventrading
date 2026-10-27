@@ -57,7 +57,7 @@ const id0=await p.evaluate(()=>{const b=document.querySelector('#cp-g .cp-ops .c
 await p.click('#cp-g .cp-ops .cpj-r');await p.waitForTimeout(400);
 const f0=await p.evaluate(()=>({ov:!!document.querySelector('#cpj-ov.on .cpj-f[role=dialog]'),t:(document.getElementById('cpj-f-t')||{}).textContent,focus:document.activeElement&&document.activeElement.id,
   champs:[...document.querySelectorAll('#cpj-ov .cpj-in')].map(i=>i.dataset.k).join(','),bloque:document.documentElement.classList.contains('cpj-bloque')}));
-ok(f0.ov&&f0.focus==='cpj-f-t'&&/^Payout · /.test(f0.t)&&f0.champs==='date,propfirm,account,amount,brut,split,comment'&&f0.bloque,'un clic sur une opération ouvre sa feuille par-dessus la page : « '+f0.t+' », '+f0.champs);
+ok(f0.ov&&f0.focus==='cpj-f-t'&&/^Payout · /.test(f0.t)&&f0.champs==='date,propfirm,account,amount,brut,split,recuLe,comment'&&f0.bloque,'un clic sur une opération ouvre sa feuille par-dessus la page : « '+f0.t+' », '+f0.champs);
 await p.keyboard.press('Escape');await p.waitForTimeout(300);
 const f1=await p.evaluate(id=>({ov:!!document.querySelector('#cpj-ov.on'),focus:document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.id===id}),id0);
 ok(!f1.ov&&f1.focus,'Échap ferme la feuille, le focus revient à sa ligne');
@@ -184,7 +184,7 @@ ok(/minotor-depenses-tout\.csv/.test(dlw.suggestedFilename()),'export CSV : '+dl
 await p.evaluate(()=>cpOnglet('g','pay'));await p.waitForTimeout(200);
 const [dlp]=await Promise.all([p.waitForEvent('download'),p.evaluate(()=>cpCsv('g'))]);
 const csvP=fs.readFileSync(await dlp.path(),'utf8'), nP=await p.evaluate(()=>getUserData().accounting.payouts.length);
-ok(/minotor-payouts-tout\.csv/.test(dlp.suggestedFilename())&&/^\uFEFF?Date;Prop firm;Compte;Demandé \(\$\);Reçu \(\$\);Frais \(\$\);Commentaire/.test(csvP)&&csvP.trim().split(/\r?\n/).length===nP+1&&!/;APE-\d+-[CF];/.test(csvP),
+ok(/minotor-payouts-tout\.csv/.test(dlp.suggestedFilename())&&/^\uFEFF?Date;Prop firm;Compte;Demandé \(\$\);Reçu \(\$\);Frais \(\$\);Statut;Reçu le;Commentaire/.test(csvP)&&csvP.trim().split(/\r?\n/).length===nP+1&&!/;APE-\d+-[CF];/.test(csvP),
   'le CSV des payouts : '+(csvP.trim().split(/\r?\n/).length-1)+' payouts sur '+nP+', comptes par leur nom');
 await p.evaluate(()=>cpOnglet('g','dep'));await p.waitForTimeout(200);
 // Le compte d'une ligne par son nom : jamais l'identifiant d'un compte suivi (« APE-18-C », d'un ancien import)

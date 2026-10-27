@@ -629,3 +629,74 @@ html.v2 .ch-tip u{font-size:11px!important;letter-spacing:0!important;text-trans
    au bout (le point du survol reste) ; le viseur gris plein d'Apple. */
 html.v2 :is(#cp-g,#cp-m) .ch-svg circle.ch-halo+circle{display:none!important}
 html.v2 :is(#cp-g,#cp-m) .ch-svg .ch-cross{stroke:#5A5A61!important}
+
+/* ─── Les payouts en attente, les remboursements (26 octobre 2026) ───
+   L'orange de ce qui attend : la capsule du pupitre, le statut et le montant d'un payout pas encore arrivé ; un remboursement
+   (de l'argent qui revient) en vert. */
+.cp-att{border:0;cursor:pointer;font-family:inherit;line-height:1.2;text-align:left;transition:background .18s}
+.cp-att>svg{width:13px;height:13px;flex:0 0 13px}
+.cp-att:hover{background:#3A3A3C}
+.cp-att:focus-visible{outline:2px solid rgba(255,255,255,.72);outline-offset:2px}
+html.v2 :is(#cp-g,#cp-m) .cpj-mt b.att,html.v2 #cpj-ov .cpj-mt b.att{color:var(--cpo)}
+html.v2 :is(#cp-g,#cp-m) .cpj-st.att>span{color:var(--cpo)}
+.cpj-ss.att,.cpj-som-att{color:var(--cpo)}
+.cpj-pos{color:var(--cpv-l);font-weight:600}
+.cpj-li .cpj-seg{flex:0 0 auto}
+.cpj-li .cpj-seg button{height:30px;padding:0 12px;font-size:13px}
+.cpj-att-n{color:rgba(235,235,245,.6)}
+.cpj-remb>span{color:rgba(235,235,245,.85)}
+/* « 28 à préciser » : un bouton qui ouvre le tri, dans la tuile Réussite */
+.cp-reu-p{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:4px;cursor:pointer;color:inherit;border-radius:6px;
+  text-decoration:underline;text-decoration-color:rgba(235,235,245,.3);text-underline-offset:3px}
+.cp-reu-p>svg{width:9px;height:9px;color:rgba(235,235,245,.5)}
+.cp-reu-p:hover{color:#fff;text-decoration-color:rgba(235,235,245,.7)}
+.cp-reu-p:focus-visible{outline:2px solid rgba(255,255,255,.72);outline-offset:2px}
+
+/* ─── Préciser les achats (cpq) : la même feuille de verre, par-dessus la page ; un achat à la fois ─── */
+#cpq{z-index:2400;--cp-piste:#2C2C2E;--cp-tuile:#3A3A3C;--cp-gris:#8E8E93;--cpv:#30D158;--cpv-l:#30D158;--cpr:#FF453A;--cpr-l:#FF453A;--cpo:#FF9F43;
+  --cp-mute:rgba(235,235,245,.6);--cp-mute2:rgba(235,235,245,.36)}
+#cpq .cpj-f{width:min(480px,100%);max-height:min(760px,calc(100vh - 48px));animation:cpa-monte .35s cubic-bezier(.32,.72,0,1);
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.015) 40%),rgba(26,26,28,.96);overscroll-behavior:contain}
+.cpq-ic{flex:0 0 44px;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:#3A3A3C;color:#fff}
+.cpq-ic>svg{width:22px;height:22px}
+.cpq-prog{padding:0 18px 12px}
+.cpq-prog .ap-pg{width:100%}
+.cpq-carte{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;padding:14px;border-radius:16px;background:#2C2C2E}
+.cpq-carte-t{display:grid;gap:2px;min-width:0}
+.cpq-carte-t b{font-size:15.5px;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cpq-carte-t small{font-size:13px;line-height:1.35;color:var(--cp-mute)}
+.cpq-carte em{font-style:normal;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;color:#fff}
+.cpq-choix{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cpq-c{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;min-height:54px;padding:10px 14px;border-radius:16px;background:#2C2C2E;
+  cursor:pointer;color:#fff;font-family:inherit;transition:background .15s}
+.cpq-c:hover{background:#3A3A3C}
+.cpq-c:focus-visible,.cpq-l:focus-visible{outline:2px solid rgba(255,255,255,.72);outline-offset:2px}
+.cpq-c.on{background:#48484A}
+.cpq-c-i{flex:0 0 30px;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:#3A3A3C}
+.cpq-c.on .cpq-c-i{background:#5C5C61}
+.cpq-c-i>svg{width:15px;height:15px;color:#fff;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.cpq-c b{flex:1;font-size:15px;font-weight:600}
+.cpq-c.valide b,.cpq-c.paye b{color:var(--cpv-l)}.cpq-c.crame b{color:var(--cpr-l)}
+.cpq-c kbd{font:600 11px/1 inherit;font-family:inherit;color:rgba(235,235,245,.4);border:1px solid rgba(235,235,245,.18);border-radius:6px;padding:3px 6px}
+.cpq-rel{display:flex;flex-wrap:wrap;gap:8px}
+.cpq-l{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 13px;border-radius:999px;background:#2C2C2E;
+  cursor:pointer;font-size:13.5px;font-weight:500;color:#fff;font-family:inherit}
+.cpq-l:hover{background:#3A3A3C}
+.cpq-l>svg{width:13px;height:13px;color:rgba(235,235,245,.6)}
+.cpq-l small{color:var(--cp-mute);font-size:12px}
+.cpq-f .cpj-gr-t small{font-weight:500;color:var(--cp-mute2);margin-left:6px}
+.cpq-fin{display:grid;justify-items:center;text-align:center;gap:8px;padding:26px 10px 16px}
+.cpq-fin-i{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:#3A3A3C;color:#fff}
+.cpq-fin-i>svg{width:24px;height:24px}
+.cpq-fin b{font-size:18px;font-weight:600}
+.cpq-fin>span:last-child{font-size:14px;line-height:1.45;color:var(--cp-mute);max-width:340px}
+@media (max-width:640px){
+  #cpq{align-items:flex-end;padding:0}
+  #cpq .cpj-f{width:100%;max-height:92vh;border-radius:28px 28px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+  .cpq-c kbd{display:none}
+}
+html.v2-calme #cpq .cpj-f{animation:none}
+/* une ligne de la feuille dont la valeur est un bouton (le statut, « Arrivé ? ») : le bouton garde sa taille, le libellé et
+   sa phrase passent à la ligne au lieu de glisser dessous (bug rapporté le 27 octobre 2026) */
+.cpj-li.fixe .cpj-li-v{flex:0 0 auto;max-width:none}
+.cpj-li.fixe .cpj-li-l{flex:1 1 auto}

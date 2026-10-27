@@ -55,6 +55,7 @@ function cpbUsd(v){var n=Number(v)||0;return (n<0?'−':'')+cpbNb(n)+'\u00a0$'}
 function cpbEur(v){var n=(Number(v)||0)/(CPB.taux||1.13345);return (n<0?'−':'')+cpbNb(n)+'\u00a0€'}
 /* La nature d'une dépense, d'après son libellé. */
 function cpbNature(e){
+  if(e&&(e.rembourse||Number(e.price)<0))return 'Remboursements';
   var c=typeof cpaSansAccent==='function'?cpaSansAccent(String(e.comment||'')).toLowerCase():String(e.comment||'').toLowerCase();
   if(/activation/.test(c))return 'Activations de comptes financés';
   if(/reset|reinitialisation/.test(c))return 'Resets';
@@ -66,7 +67,9 @@ function cpbDonnees(){
   var B=cpbBornes(), a=acctData(), data=getUserData()||{};
   var dans=function(r){var d=String(r.date||'').slice(0,10);return d>=B.de&&d<=B.a};
   var tri=function(x,y){return (x.date||'').localeCompare(y.date||'')};
-  var exp=a.expenses.filter(dans).sort(tri), pay=a.payouts.filter(dans).sort(tri);
+  // Un payout en attente (demandé, pas encore arrivé) n'est pas encore un revenu : il est dit à part, hors du résultat.
+  var exp=a.expenses.filter(dans).sort(tri), pay=a.payouts.filter(function(r){return dans(r)&&!r.attente}).sort(tri);
+  var att=a.payouts.filter(function(r){return dans(r)&&r.attente}).sort(tri);
   var S=typeof cpStats==='function'?cpStats(exp,pay):null;
   // Mois par mois, du premier au dernier mois de la période.
   var mois=[], k=B.de.slice(0,7), cum=0;
@@ -80,7 +83,7 @@ function cpbDonnees(){
   var docs=(data.vault||[]).filter(function(v){var d=String(v.date||'').slice(0,10);return d>=B.de&&d<=B.a}).sort(tri);
   var brut=0,approx=false;
   pay.forEach(function(r){var b=Number(r.brut)||0;if(!(b>0)){b=(typeof cptaBrutEstime==='function'?cptaBrutEstime(data,r):0)||Number(r.amount)||0;approx=true}brut+=b});
-  return {B:B,exp:exp,pay:pay,S:S,mois:mois,nat:nat,docs:docs,brut:brut,approx:approx};
+  return {B:B,exp:exp,pay:pay,att:att,S:S,mois:mois,nat:nat,docs:docs,brut:brut,approx:approx};
 }
 
 /* ─── La fenêtre : les réglages à gauche (listes des Réglages d'iOS), l'aperçu des pages à droite ─── */
@@ -355,6 +358,8 @@ function cpbPieces(D){
     '<tr><td>Part conservée par les prop firms et frais de retrait</td>'+n((D.approx?'≈ ':'')+cpbUsd(Math.max(0,D.brut-S.payout)))+'</tr>',
     '<tr><td>Comptes d’évaluation achetés · validés · ayant versé un payout</td>'+n(S.achats+' · '+S.val+' · '+S.paid)+'</tr>'],'','Synthèse');
   if(D.approx)bloc('<p class="cpb-nt">≈ : le montant demandé n’a pas été saisi pour tous les payouts ; il est estimé d’après le profit split de la formule.</p>','',6);
+  if(D.att.length){var mA=D.att.reduce(function(s,r){return s+(Number(r.amount)||0)},0);
+    bloc('<p class="cpb-nt">En attente de réception : '+cpPlur(D.att.length,'payout demandé','payouts demandés')+' pour '+cpbUsd(mA)+' (≈ '+cpbEur(mA)+'), pas encore arrivé'+(D.att.length>1?'s':'')+' sur le compte bancaire à la date du document : hors du résultat.</p>','',6)}
   // Mois par mois
   if(CPB.sec.mois&&D.mois.length){
     titre('Mois par mois');
@@ -378,8 +383,9 @@ function cpbPieces(D){
   if(CPB.sec.nature&&natK.length){
     titre('Dépenses par nature');
     tab('nat','<tr><th>Nature</th><th class="n">Opérations</th><th class="n">Montant</th><th class="n">En €</th><th>Part</th></tr>',
-      natK.sort(function(x,y){return D.nat[y].m-D.nat[x].m}).map(function(k){var v=D.nat[k], pc=S.spent?v.m/S.spent*100:0;
-        return '<tr><td>'+esc(k)+'</td>'+n(v.n)+n(cpbUsd(v.m))+n(cpbEur(v.m))+'<td class="cpb-part"><i style="--p:'+pc.toFixed(1)+'%"></i>'+Math.round(pc)+' %</td></tr>'}),'','Dépenses par nature');
+      natK.sort(function(x,y){return D.nat[y].m-D.nat[x].m}).map(function(k){var v=D.nat[k], pc=S.spent>0&&v.m>0?v.m/S.spent*100:0;
+        // les remboursements se déduisent des dépenses : pas de part
+        return '<tr><td>'+esc(k)+'</td>'+n(v.n)+n(cpbUsd(v.m))+n(cpbEur(v.m))+(v.m<0?'<td class="cpb-part">en déduction</td>':'<td class="cpb-part"><i style="--p:'+pc.toFixed(1)+'%"></i>'+Math.round(pc)+' %</td>')+'</tr>'}),'','Dépenses par nature');
   }
   // Le détail des dépenses
   if(CPB.sec.dep){

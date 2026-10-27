@@ -309,3 +309,7 @@ html.cpa-bloque #cpa-toast{bottom:92px}
 .cpa-ec-tout{margin-top:8px}
 @media (max-width:560px){.cpa-lus .cpa-ec li{grid-template-columns:minmax(0,1fr)}.cpa-ec li>.cp-btn,.cpa-ec-ok{grid-column:1;grid-row:auto;justify-self:start}}
 @media (pointer:coarse){.cpa-ec-b,.cpa-ec .cp-btn{min-height:40px}}
+/* un payout en attente : l'orange de ce qui attend (26 octobre 2026) */
+.cpa-it-m b.att{color:#FF9F43}
+.cpa-seg.cpa-att{display:flex;width:fit-content;max-width:100%;flex-wrap:wrap;margin:0}
+.cpa-att+.cpa-aide{margin:10px 0 0}

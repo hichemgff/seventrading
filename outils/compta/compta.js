@@ -35,8 +35,25 @@ function cpM(v,signe){
   return (n<0?'−':(signe&&n>0?'+':''))+t;
 }
 function cpNb(v,d){return (Number(v)||0).toLocaleString('fr-FR',{minimumFractionDigits:d||0,maximumFractionDigits:d||0})}
-/* Une dépense d'activation de financé n'est pas un compte acheté. */
-function cpAchat(e){return !/^activation/i.test(String(e.comment||'').trim())}
+/* La nature d'une dépense, lue sur la ligne ou son libellé (« Apex 50K · Reset ») : un achat d'évaluation, une activation
+   de financé, un reset, un abonnement qui revient chaque mois, ou un remboursement (`rembourse`, prix négatif : de l'argent
+   qui revient, 26 octobre 2026). Seul un achat est un compte acheté : le reste n'entre pas dans le taux de réussite (un
+   reset comptait comme un compte de plus, « à préciser »). */
+var CP_NATURES={activation:'Activation',reset:'Reset',abonnement:'Abonnement',rembourse:'Remboursement'};
+function cpNature(e){
+  if(!e)return 'achat';
+  if(e.rembourse||Number(e.price)<0)return 'rembourse';
+  var c=String(e.comment||'').trim();c=(typeof cpaSansAccent==='function'?cpaSansAccent(c):c).toLowerCase();
+  if(/^activation|\bactivation\b/.test(c))return 'activation';
+  if(/\breset\b|\breinitialisation\b/.test(c))return 'reset';
+  if(/\babonnement\b|\bsubscription\b/.test(c))return 'abonnement';
+  return 'achat';
+}
+function cpAchat(e){return cpNature(e)==='achat'}
+/* Un payout demandé à la firme mais pas encore arrivé sur ton compte (`attente`, 26 octobre 2026) : il est sorti du compte
+   (il compte ailleurs : le cycle, les objectifs), mais la comptabilité — et l'argent réel des Statistiques — ne l'encaissent
+   qu'une fois reçu ; il attend à part (« En attente »). */
+function cpAttente(r){return !!(r&&r.attente)}
 /* L'argent est réel : un compte démo (estDemo) n'a ni achat, ni payout, ni issue lue par une ligne. Les comptes d'un monde
    (m : le réel par défaut, 'demo', 'tout'), dans un objet de la forme de data.accounts. */
 function cpDemo(a){return typeof estDemo==='function'&&estDemo(a)}
@@ -74,7 +91,11 @@ function cpLignes(kind){
   }
   // Les lignes d'un même lot restent côte à côte.
   var tri=function(x,y){return (y.date||'').localeCompare(x.date||'')||cpGroupeCle(x).localeCompare(cpGroupeCle(y))};
-  return {exp:a.expenses.filter(garde).sort(tri), pay:a.payouts.filter(garde).sort(tri)};
+  // pay : les payouts reçus (ce que la page encaisse) ; attP : ceux de la période qui attendent ; att : tous ceux qui
+  // attendent, quelle que soit la période (l'argent en route, c'est maintenant).
+  var P=a.payouts.filter(garde).sort(tri);
+  return {exp:a.expenses.filter(garde).sort(tri), pay:P.filter(function(r){return !cpAttente(r)}), attP:P.filter(cpAttente),
+    att:a.payouts.filter(cpAttente).sort(tri)};
 }
 
 /* Ce qu'est devenu le compte d'une ligne d'achat : on le lit sur le compte
@@ -113,6 +134,88 @@ function cpIndexComptes(data,o){
   });
   return I;
 }
+/* Le lien d'une ligne à son compte (27 octobre 2026, bug rapporté par l'utilisateur : deux achats « À préciser » alors que
+   leurs comptes étaient validés). La ligne nommait son compte par son seul nom : renommer le compte (le champ du nom de sa
+   fiche) cassait le lien, et le statut ne se lisait plus. Maintenant la ligne garde aussi l'identifiant du compte (`cle`,
+   jamais à l'écran) et son nom suit celui du compte (cptaRenommer). Rattrapage à chaque rendu de la page (cptaVue ; il
+   n'écrit que s'il change quelque chose) :
+   1. une ligne qui a sa clé reprend le nom actuel de son compte (pas celle qui le nomme par son identifiant) ;
+   2. une ligne qui nomme un compte (son nom, ou son identifiant d'un ancien import) reçoit sa clé — le challenge et son
+      financé portent le même nom : l'achat est celui du challenge ;
+   3. un achat dont le nom ne correspond plus à aucun compte est relié au compte de la même firme ouvert le même jour (la
+      ligne posée par la création du compte), s'il est le seul et n'a pas déjà sa ligne. Les autres se relient à la main
+      (« Relier à un compte suivi », le tri des « à préciser »). */
+function cpRattraperLiens(data){
+  if(!data||!data.accounting||!Array.isArray(data.accounting.expenses))return false;
+  var A=cpComptesDuMonde(data,'reel'), E=data.accounting.expenses, ch=false, pris={};
+  var nm=function(k){return String(typeof nomCompte==='function'?nomCompte(A[k]):k).trim()};
+  var parNom={};Object.keys(A).forEach(function(k){if(!A[k])return;var l=nm(k).toLowerCase();(parNom[l]=parNom[l]||[]).push(k)});
+  E.forEach(function(e){
+    if(!e||!e.cle||!A[e.cle])return;
+    // (une ligne qui nomme son compte par son identifiant, d'un ancien import, le garde : l'écran montre le nom, cpjCompte)
+    pris[e.cle]=1;var n=nm(e.cle);if(e.account!==n&&!A[e.account]){e.account=n;ch=true}
+  });
+  E.forEach(function(e){
+    if(!e||(e.cle&&A[e.cle]))return;
+    var v=String(e.account||'').trim();if(!v)return;
+    var k=A[v]?v:null;
+    if(!k){
+      var L=parNom[v.toLowerCase()]||[];
+      if(L.length>1){var c=L.filter(function(x){return (A[x].phase||'challenge')!=='funded'});if(c.length===1)L=c}
+      if(L.length===1)k=L[0];
+    }
+    if(k){e.cle=k;pris[k]=1;ch=true}
+  });
+  E.forEach(function(e){
+    if(!e||(e.cle&&A[e.cle]))return;
+    var v=String(e.account||'').trim();
+    if(!v||A[v]||parNom[v.toLowerCase()]||!cpAchat(e)||!(Number(e.price)>0))return;
+    var f=cpCle(e.propfirm), d=String(e.date||'').slice(0,10);
+    var C=Object.keys(A).filter(function(k){
+      var a=A[k];if(!a||pris[k]||String(a.createdAt||'').slice(0,10)!==d)return false;
+      if(a.phase==='funded'&&a.sourceChallengeName&&A[a.sourceChallengeName])return false;   // un financé né d'un challenge ne s'achète pas
+      var F=typeof cpaFirmeDe==='function'?cpaFirmeDe(a.propFirm):null;
+      return cpCle(F?F.nom:a.propFirm)===f||cpCle(a.propFirm)===f;
+    });
+    if(C.length===1){e.cle=C[0];e.account=nm(C[0]);pris[C[0]]=1;ch=true}
+  });
+  return ch;
+}
+/* Un compte renommé (index.html, le champ du nom de sa fiche ; à chaque touche) : ses lignes le suivent. Une dépense par
+   sa clé, ou par l'ancien nom quand aucun autre compte ne le porte (elle reçoit alors sa clé) ; un payout quand il est lié
+   à ce compte (son retrait, cptaLiensDe), son nom et sa place dans un payout groupé. */
+function cptaRenommer(data,cle,avant){
+  var A=(data&&data.accounts)||{}, a=A[cle];if(!a||!data.accounting)return;
+  var nouveau=String(typeof nomCompte==='function'?nomCompte(a):cle).trim(), v=String(avant||'').trim().toLowerCase();
+  if(!v||nouveau===String(avant||'').trim())return;
+  var autre=Object.keys(A).some(function(k){return k!==cle&&A[k]&&String(nomCompte(A[k])).trim().toLowerCase()===v});
+  (data.accounting.expenses||[]).forEach(function(e){
+    if(!e)return;
+    if(e.cle===cle||(!e.cle&&!autre&&String(e.account||'').trim().toLowerCase()===v)){if(!A[e.account])e.account=nouveau;e.cle=cle}
+  });
+  (data.accounting.payouts||[]).forEach(function(r){
+    if(!r||typeof cptaLiensDe!=='function'||!cptaLiensDe(data,r.id).some(function(L){return L.a===a}))return;
+    if(String(r.account||'').trim().toLowerCase()===v)r.account=nouveau;
+    if(Array.isArray(r.comptes))r.comptes=r.comptes.map(function(n){return String(n).trim().toLowerCase()===v?nouveau:n});
+  });
+}
+/* Un compte qu'on supprime (index.html : removeAccount, deleteAccountPermanently, deletePassedChallenge) : ses lignes
+   d'achat gardent son issue — validé, cramé ou payé — comme choisie à la main (`statut`) ; sans compte à lire, elles
+   retombaient sur « À préciser ». Un statut déjà choisi reste ; un compte en cours ne fige rien. Une ligne qui le nomme
+   sans clé, quand un autre compte porte le même nom (le financé d'un challenge), garde ce compte-là. */
+function cptaFigerIssue(data,cle){
+  if(!data||!data.accounting||!data.accounts||!data.accounts[cle])return;
+  var o=cpIndexComptes(data)[String(cle).toLowerCase()];if(!o)return;
+  var k=o.paye?'paye':o.val?'valide':o.cram?'crame':'';if(!k)return;
+  var nm=String(typeof nomCompte==='function'?nomCompte(data.accounts[cle]):cle).trim().toLowerCase();
+  var autre=Object.keys(data.accounts).some(function(n){return n!==cle&&data.accounts[n]&&String(nomCompte(data.accounts[n])).trim().toLowerCase()===nm});
+  (data.accounting.expenses||[]).forEach(function(e){
+    if(!e||!cpAchat(e)||cpEtatManuel(e))return;
+    var v=String(e.account||'').trim().toLowerCase();
+    if(!(e.cle===cle||(!e.cle&&!autre&&(v===nm||v===String(cle).toLowerCase()))))return;
+    e.statut=k;e.validated=k==='valide'||k==='paye';e.paidOut=k==='paye';
+  });
+}
 /* Le statut d'une ligne d'achat : lu sur le compte qu'elle nomme (« lié »), sinon
    choisi à la main (`statut` : cours, valide, crame, paye ; les anciennes cases
    validated / paidOut en tiennent lieu). Sans rien : « à préciser ». */
@@ -121,7 +224,7 @@ function cpEtatManuel(e){
   return e.paidOut?'paye':e.validated?'valide':'';
 }
 function cpIssue(I,e){
-  var o=I[String(e.account||'').trim().toLowerCase()], etat, lie=!!o;
+  var o=(e.cle&&I[String(e.cle).toLowerCase()])||I[String(e.account||'').trim().toLowerCase()], etat, lie=!!o;
   if(o)etat=o.paye?'paye':o.val?'valide':o.cram?'crame':'cours';
   else etat=cpEtatManuel(e);
   var nPay=0,mPay=0;
@@ -141,7 +244,7 @@ function cpEtatIco(k){return cpSf(CP_SF[k])||'<svg viewBox="0 0 24 24" aria-hidd
    qui rapporte (Validé, Payé) est vert, celui d'un compte cramé rouge (choix de l'utilisateur, 13 octobre 2026 :
    « le vert doit être représenté que pour du gain ou positif »). */
 function cpStatutHTML(r){
-  if(!cpAchat(r))return '<span class="cp-stp act" data-tip="Frais d\'activation : pas un compte acheté">Activation</span>';
+  if(!cpAchat(r))return '<span class="cp-stp act" data-tip="'+esc(CP_NATURES[cpNature(r)])+' : pas un compte acheté">'+esc(CP_NATURES[cpNature(r)])+'</span>';
   var I=window.CP_IDX||(window.CP_IDX=cpIndexComptes(getUserData()||{})), x=cpIssue(I,r);
   var E=CP_ETATS[x.etat];
   if(E&&x.etat==='paye'&&x.nPay>0)E=[E[0]+(x.nPay>1?' ×'+x.nPay:''),E[1]];
@@ -197,10 +300,10 @@ function cpStatutFin(){var m=document.getElementById('cp-stm');if(m){if(m._fini)
 function cpStatutFocus(){var t=document.querySelector('#cpj-ov.on .cp-stp')||document.querySelector('#cpj-cote .cp-stp');if(t)try{t.focus({preventScroll:true})}catch(_){}}
 /* Les comptes suivis de la même firme qui n'ont pas encore leur ligne d'achat :
    relier la ligne à l'un d'eux fait suivre le statut tout seul. */
-function cpRelierHTML(r){
+function cpReliables(r){
   var data=getUserData()||{}, A=data.accounts||{}, k=cpCle(r.propfirm), pris={};
-  (data.accounting.expenses||[]).forEach(function(e){if(e.account)pris[String(e.account).trim().toLowerCase()]=1});
-  var L=Object.keys(A).filter(function(n){
+  (data.accounting.expenses||[]).forEach(function(e){if(e.account)pris[String(e.account).trim().toLowerCase()]=1;if(e.cle)pris[String(e.cle).toLowerCase()]=1});
+  return Object.keys(A).filter(function(n){
     var a=A[n];if(!a||cpDemo(a))return false;   // un compte démo n'a pas d'achat à relier
     if(a.phase==='funded'&&a.sourceChallengeName&&A[a.sourceChallengeName])return false;
     var nm=typeof nomCompte==='function'?nomCompte(a):n;
@@ -208,6 +311,9 @@ function cpRelierHTML(r){
     var F=typeof cpaFirmeDe==='function'?cpaFirmeDe(a.propFirm):null;
     return !k||k==='_'||cpCle(F?F.nom:a.propFirm)===k||cpCle(a.propFirm)===k;
   }).slice(0,6);
+}
+function cpRelierHTML(r){
+  var A=(getUserData()||{}).accounts||{}, L=cpReliables(r);
   if(!L.length)return '<p>Ancien compte non suivi dans l\'app : choisis son issue ici. Les comptes créés dans Challenges se mettent à jour tout seuls.</p>';
   return '<div class="cp-stm-t sep">Relier à un compte suivi</div>'+L.map(function(n){
     var a=A[n], nm=typeof nomCompte==='function'?nomCompte(a):n;
@@ -219,7 +325,7 @@ function cpRelier(id,cle){
   var r=acctData().expenses.find(function(e){return e.id===id}), a=((getUserData()||{}).accounts||{})[cle];
   cpStatutFin();
   if(!r||!a||cpDemo(a))return;
-  r.account=typeof nomCompte==='function'?nomCompte(a):cle;
+  r.account=typeof nomCompte==='function'?nomCompte(a):cle; r.cle=cle;
   delete r.statut;
   persist(); afterRowChange(); cpStatutFocus();
 }
@@ -343,6 +449,7 @@ function cptaVue(kind){
   // La vue d'ensemble et le journal partagent l'hôte de la vue globale : arrivée par le menu (ou la palette), la page
   // s'ouvre sur la vue d'ensemble ; un choix de la barre (cpVue) garde le journal.
   if(kind==='g'){if(window.cpEntree&&!CP._garder)CP.vue='g';CP._garder=0}
+  try{if(cpRattraperLiens(getUserData()))persist()}catch(e){console.error('compta, liens :',e)}
   var vj=kind==='g'&&CP.vue==='j', vk=kind==='m'?'m':vj?'j':'g';
   window.CP_IDX=cpIndexComptes(getUserData()||{});
   var st=CP[kind], L=cpLignes(kind), S=cpStats(L.exp,L.pay);
@@ -409,10 +516,14 @@ function cptaVue(kind){
   else if(S.net>0)etat='<span class="cp-etat ok">'+(S.spent?'Rentable · seuil dépassé de '+cpM(S.net):'Rentable')+'</span>';
   else if(!S.net)etat='<span class="cp-etat eq">À l’équilibre · les payouts couvrent les dépenses</span>';
   else etat='<span class="cp-etat ko">Encore '+cpM(-S.net)+' pour rentrer dans tes frais · '+Math.round(S.payout/S.spent*100)+' %</span>';
+  // L'argent en route : les payouts demandés qui ne sont pas encore arrivés (l'orange de ce qui attend) ; un clic les montre.
+  var mAtt=L.att.reduce(function(s,r){return s+(Number(r.amount)||0)},0);
+  if(L.att.length)etat+='<button type="button" class="cp-etat eq cp-att" onclick="cpAttenteVoir()" data-tip="Demandés à tes prop firms, pas encore arrivés sur ton compte : ils n’entrent pas dans « Encaissé »">'
+    +cpSf('clock')+'<span>En attente · '+cpM(mAtt)+' · '+cpPlur(L.att.length,'payout')+'</span></button>';
   var compare='';
   if(kind==='m'){
     var prev=(function(){var y=+currentMonth.slice(0,4),m=+currentMonth.slice(5,7)-1;if(m<1){m=12;y--}return y+'-'+String(m).padStart(2,'0')})();
-    var aa=acctData(), np=aa.payouts.filter(function(r){return monthKey(r.date)===prev}).reduce(function(s,r){return s+(Number(r.amount)||0)},0)
+    var aa=acctData(), np=aa.payouts.filter(function(r){return monthKey(r.date)===prev&&!cpAttente(r)}).reduce(function(s,r){return s+(Number(r.amount)||0)},0)
       -aa.expenses.filter(function(r){return monthKey(r.date)===prev}).reduce(function(s,r){return s+(Number(r.price)||0)},0);
     var dlt=S.net-np;
     if(np||S.net)compare='<span class="cp-cmp '+(dlt>=0?'ok':'ko')+'">'+(dlt>=0?'▲ ':'▼ ')+cpM(Math.abs(dlt))+' <small>vs '+esc(monthLabel(prev).split(' ')[0].toLowerCase())+'</small></span>';
@@ -440,7 +551,7 @@ function cptaVue(kind){
   var pf=S.demande>0?Math.round(S.frais/S.demande*100):0;
   // chaque tuile à sa propre échelle (comme les petits graphiques de Santé) : les dépenses, à l'échelle des payouts, n'étaient plus qu'un pointillé
   var der=B.b.slice(-12), mxp=Math.max(1,...der.map(function(x){return x.p})), mxd=Math.max(1,...der.map(function(x){return x.d}));
-  var mini=function(c){var mx=c==='in'?mxp:mxd;return '<span class="cp-mb" aria-hidden="true" data-carre>'+der.map(function(x,i){var v=c==='in'?x.p:x.d;return '<i class="'+(v?c:'z')+'" style="--h:'+(v?Math.max(8,v/mx*100):0).toFixed(0)+'%;--k:'+i+'"></i>'}).join('')+'</span>'};
+  var mini=function(c){var mx=c==='in'?mxp:mxd;return '<span class="cp-mb" aria-hidden="true" data-carre>'+der.map(function(x,i){var v=Math.max(0,c==='in'?x.p:x.d);return '<i class="'+(v?c:'z')+'" style="--h:'+(v?Math.max(8,v/mx*100):0).toFixed(0)+'%;--k:'+i+'"></i>'}).join('')+'</span>'};
   var tuile=function(cls,ico,lab,val,num,sub,extra){
     return '<div class="cp-tu '+cls+'" data-carre><div class="cp-tu-h"><span class="cp-tu-i">'+cpIco(ico)+'</span>'+lab+'</div>'
       +'<div class="cp-tu-v"'+(num!=null?' data-cpv="'+num+'"':'')+'>'+val+'</div><div class="cp-tu-s">'+sub+'</div>'+(extra||'')+'</div>';
@@ -457,7 +568,7 @@ function cptaVue(kind){
         +cpAnneau(pv,[{v:S.val,t:'pos'},{v:Math.max(0,fini-S.val),t:'neg'}],'<b>'+(fini>0?pv+' %':'—')+'</b>',fini>0?S.val+' validées, '+Math.max(0,fini-S.val)+' cramées':'Aucune évaluation terminée')+'</div>'
       +'<div class="cp-reu-t"><span><b>'+S.val+'</b> / '+fini+' éval validées</span>'
       +(S.cours?'<span><b>'+S.cours+'</b> en cours</span>':'')
-      +(S.sans?'<span><b>'+S.sans+'</b> à préciser</span>':'')
+      +(S.sans?'<button type="button" class="cp-reu-p" onclick="cpqOuvrir(\''+kind+'\')" data-tip="Choisis l’issue de chaque achat, un par un : ton taux de réussite devient exact"><b>'+S.sans+'</b> à préciser'+cpSf('chevron_right')+'</button>':'')
       +'<span><b>'+S.paid+'</b> / '+S.val+' financés payés'+(S.val?' · '+pp+' %':'')+'</span></div></div></div>'
     +'<div class="cp-tu part" data-carre'+(S.approx?' data-tip="Le demandé non saisi est estimé avec le profit split du comparateur"':'')+'><div class="cp-tu-h"><span class="cp-tu-i">'+cpIco('part')+'</span>Part des firmes</div>'
       +'<div class="cp-tu-v">'+(S.approx&&S.frais?'≈ ':'')+cpM(S.frais)+'</div>'
@@ -612,9 +723,10 @@ function cpCourbeHTML(B,kind){
 }
 /* Le code-barres : payouts au-dessus de zéro, dépenses en dessous, une colonne par mois (ou jour). */
 function cpCodeHTML(B){
+  // un mois de remboursements plus gros que ses dépenses n'a pas de barre en dessous (pas de barre à l'envers)
   var mx=Math.max(1,...B.b.map(function(x){return Math.max(x.p,x.d)}));
   return '<div class="cp-code" aria-hidden="true" data-carre>'+B.b.map(function(x,i){
-    return '<i data-k="'+x.k+'" style="--q:'+i+'"><b class="in" style="--h:'+(x.p?Math.max(5,x.p/mx*100):0).toFixed(0)+'%"></b><b class="out" style="--h:'+(x.d?Math.max(5,x.d/mx*100):0).toFixed(0)+'%"></b></i>'}).join('')+'</div>';
+    return '<i data-k="'+x.k+'" style="--q:'+i+'"><b class="in" style="--h:'+(x.p?Math.max(5,x.p/mx*100):0).toFixed(0)+'%"></b><b class="out" style="--h:'+(x.d>0?Math.max(5,x.d/mx*100):0).toFixed(0)+'%"></b></i>'}).join('')+'</div>';
 }
 /* Les liens : survoler la courbe ou une barre allume la colonne (la carte d'une firme ne suit plus la souris). */
 function cpLier(host){
@@ -658,9 +770,9 @@ function cpRailMois(){
   var tous=[], k=cles[0];
   while(k<=cles[cles.length-1]&&tous.length<240){tous.push(k);k=nextMonthKey(k)}
   var v=tous.map(function(m){
-    var p=a.payouts.filter(function(r){return monthKey(r.date)===m}).reduce(function(s,r){return s+(Number(r.amount)||0)},0);
+    var p=a.payouts.filter(function(r){return monthKey(r.date)===m&&!cpAttente(r)}).reduce(function(s,r){return s+(Number(r.amount)||0)},0);
     var d=a.expenses.filter(function(r){return monthKey(r.date)===m}).reduce(function(s,r){return s+(Number(r.price)||0)},0);
-    return {m:m,p:p,d:d};
+    return {m:m,p:p,d:Math.max(0,d)};
   });
   var mx=Math.max(1,...v.map(function(x){return Math.max(x.p,x.d)}));
   return '<nav class="cp-mois" aria-label="Choisir un mois"><div class="cp-mois-r">'+v.map(function(x,i){
@@ -713,11 +825,11 @@ function cpCsv(kind){
   var c=function(v){v=String(v==null?'':v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
   var n=function(v){return (Number(v)||0).toFixed(2).replace('.',',')};
   var lignes, I=window.CP_IDX=cpIndexComptes(getUserData()||{});
-  if(st.ong==='pay')lignes=[['Date','Prop firm','Compte','Demandé ($)','Reçu ($)','Frais ($)','Commentaire']].concat(L.pay.filter(f).map(function(r){
-    var b=Number(r.brut)||0;return [r.date,r.propfirm,cpjCompte(r.account),b?n(b):'',n(r.amount),b?n(b-(Number(r.amount)||0)):'',r.comment]}));
+  if(st.ong==='pay')lignes=[['Date','Prop firm','Compte','Demandé ($)','Reçu ($)','Frais ($)','Statut','Reçu le','Commentaire']].concat(L.attP.concat(L.pay).filter(f).map(function(r){
+    var b=Number(r.brut)||0;return [r.date,r.propfirm,cpjCompte(r.account),b?n(b):'',n(r.amount),b?n(b-(Number(r.amount)||0)):'',cpAttente(r)?'En attente':'Reçu',cpAttente(r)?'':r.recuLe||'',r.comment]}));
   else lignes=[['Date','Prop firm','Compte','Prix ($)','Statut','Commentaire']].concat(L.exp.filter(f).map(function(r){
     var x=cpAchat(r)?cpIssue(I,r):{etat:'act'};
-    return [r.date,r.propfirm,cpjCompte(r.account),n(r.price),x.etat==='act'?'Activation':x.etat?CP_ETATS[x.etat][0]+(x.lie?' (compte)':''):'',r.comment]}));
+    return [r.date,r.propfirm,cpjCompte(r.account),n(r.price),x.etat==='act'?CP_NATURES[cpNature(r)]:x.etat?CP_ETATS[x.etat][0]+(x.lie?' (compte)':''):'',r.comment]}));
   var txt='﻿'+lignes.map(function(l){return l.map(c).join(';')}).join('\r\n');
   var per=kind==='m'?currentMonth:(CP.g.per==='tout'?'tout':CP.g.per==='12'?'12-mois':CP.g.per);
   var lien=document.createElement('a');
@@ -778,8 +890,10 @@ function cpjCompte(v){
   return a&&cpDemo(a)&&typeof nomCompte==='function'?String(nomCompte(a)):v;
 }
 /* Ce qu'est devenu le compte d'une ligne d'achat (lu sur le compte, choisi à la main, ou à préciser). */
+var CP_NAT_SF={activation:'bolt',reset:'arrow_counterclockwise',abonnement:'arrow_2_circlepath',rembourse:'arrow_down_circle'};
 function cpjEtat(r){
-  if(!cpAchat(r))return {k:'act',lib:'Activation',ic:cpSf('bolt')};
+  var na=cpNature(r);
+  if(na!=='achat')return {k:'act',n:na,lib:CP_NATURES[na],ic:cpSf(CP_NAT_SF[na])};
   var I=window.CP_IDX||(window.CP_IDX=cpIndexComptes(getUserData()||{})), x=cpIssue(I,r);
   if(!x.etat)return {k:'vide',lib:'À préciser',x:x,ic:''};
   return {k:x.etat,lib:CP_ETATS[x.etat][0]+(x.etat==='paye'&&x.nPay>1?' ×'+x.nPay:''),x:x,ic:cpEtatIco(x.etat)};
@@ -804,13 +918,16 @@ function cpjInfos(u,o){
     X.sous.push(d);
     X.mt=(v>0?'+':'')+money(v); X.cls=v>0?'pos':'';
     if(b>0)X.mtS=(r.brutAuto?'≈ ':'')+'demandé '+money(b);
+    // pas encore arrivé : le montant et le statut à l'orange de ce qui attend
+    if(cpAttente(r)){X.cls='att';X.etat={k:'att',lib:'En attente',ic:cpSf('clock')}}
   }else{
     var c=String(r.comment||'').trim(), tot=u.rows.reduce(function(s,x){return s+(Number(x.price)||0)},0);
     X.titre=c||F||'Dépense';
     if(lot){var nm=u.rows.filter(function(x){return x.account}).length;X.sous.push(cpPlur(u.rows.length,nm===u.rows.length?'compte':'achat'))}
     else X.sous.push(cpjCompte(r.account)||'aucun compte');
     X.sous.push(d);
-    X.mt=(o.signe&&tot>0?'−':'')+money(tot);
+    // un remboursement : de l'argent qui revient, en vert
+    if(tot<0){X.mt='+'+money(-tot);X.cls='pos'}else X.mt=(o.signe&&tot>0?'−':'')+money(tot);
     if(lot){var pu=Number(r.price)||0;if(u.rows.every(function(x){return (Number(x.price)||0)===pu}))X.mtS=money(pu)+' chacun';X.pts=cpjPointsHTML(u.rows)}
     else X.etat=cpjEtat(r);
   }
@@ -833,9 +950,9 @@ function cpjLigneHTML(u,o){
 function cpjChev(){return cpSf('chevron_right','cp-lien-c')||'<span class="cp-lien-c" aria-hidden="true">›</span>'}
 /* Les dernières opérations (vue d'ensemble) ou celles du mois : dépenses et payouts mêlés, du plus récent. */
 function cpOpsHTML(kind,L){
-  var U=cpjUnites(L.exp,'exp',true).concat(cpjUnites(L.pay,'pay',false));
+  var U=cpjUnites(L.exp,'exp',true).concat(cpjUnites(L.pay.concat(L.attP),'pay',false));
   U.sort(function(x,y){return String(y.rows[0].date||'').localeCompare(String(x.rows[0].date||''))||(x.t===y.t?0:x.t==='pay'?-1:1)});
-  var max=kind==='m'?8:6, vus=U.slice(0,max), n=L.exp.length+L.pay.length;
+  var max=kind==='m'?8:6, vus=U.slice(0,max);
   var lien=kind==='m'?'<button type="button" class="cp-lien" onclick="cpJournalMois()">Tout le mois dans le journal'+cpjChev()+'</button>'
     :'<button type="button" class="cp-lien" onclick="cpVue(\'j\')">Tout le journal'+cpjChev()+'</button>';
   var tete='<div class="cp-st cp-ops-t"><h2>'+(kind==='m'?'Ce mois-ci':'Dernières opérations')+'</h2>'+lien+'</div>';
@@ -850,6 +967,8 @@ function cpOpsHTML(kind,L){
 }
 function cpFirmesTout(kind){CP.fTout[kind]=!CP.fTout[kind];cpRendre(kind);var b=document.querySelector('#cp-'+kind+' .cp-f-tout');if(b)try{b.focus({preventScroll:true})}catch(_){}}
 function cpJournalMois(){CP.g.per=currentMonth;CP.g.firme='';CP.g.q='';CP.g.n=25;cpVue('j')}
+/* La capsule « En attente » du pupitre : le journal des payouts, ceux qui attendent en tête. */
+function cpAttenteVoir(){CP.g.ong='pay';CP.g.firme='';CP.g.q='';CP.g.n=25;cpSauver();cpVue('j')}
 
 /* La vue Journal : la barre (dépenses ou payouts, recherche, firme, CSV), la liste, et la feuille à côté. */
 function cpJournalPageHTML(){
@@ -883,8 +1002,10 @@ function cpJournal(kind){
     if(!q)return true;
     return [r.propfirm,r.account,cpjCompte(r.account),r.comment,r.date,r.price,r.amount,r.brut].some(function(v){return String(v==null?'':v).toLowerCase().indexOf(q)>=0});
   };
-  var exp=L.exp.filter(filtre), pay=L.pay.filter(filtre), payO=st.ong==='pay';
-  host.querySelector('[data-slot=seg]').innerHTML=[['dep','Dépenses',exp.length],['pay','Payouts',pay.length]].map(function(o){
+  // Les payouts qui attendent : toutes périodes (l'argent en route, c'est maintenant), en tête de l'onglet Payouts.
+  var exp=L.exp.filter(filtre), pay=L.pay.filter(filtre), att=L.att.filter(filtre), payO=st.ong==='pay';
+  var mAtt=att.reduce(function(s,r){return s+(Number(r.amount)||0)},0);
+  host.querySelector('[data-slot=seg]').innerHTML=[['dep','Dépenses',exp.length],['pay','Payouts',pay.length+att.length]].map(function(o){
     return '<button type="button" role="tab" class="'+o[0]+(st.ong===o[0]?' on':'')+'" aria-selected="'+(st.ong===o[0])+'" onclick="cpOnglet(\'g\',\''+o[0]+'\')">'+o[1]+'<em>'+o[2]+'</em></button>';
   }).join('');
   // La firme : « Toutes les firmes » ouvre la liste des firmes de la période ; une firme choisie se retire d'un clic.
@@ -894,9 +1015,10 @@ function cpJournal(kind){
     +(st.firme?'<button type="button" class="cp-puce-x" onclick="cpFirme(\'g\',\'\')" aria-label="Retirer le filtre de la firme" data-tip="Retirer le filtre">'+(cpSf('xmark')||'×')+'</button>':'');
   var liste=payO?pay:exp, total=liste.reduce(function(s,r){return s+(Number(payO?r.amount:r.price)||0)},0);
   var filtreOn=!!(q||st.firme);
-  host.querySelector('[data-slot=som]').innerHTML='<b>'+cpPlur(liste.length,payO?'payout':'dépense')+'</b> · '+money(total)+(payO?' reçus':'')+' · '+esc(cpjPerTxt())+(st.firme?' · chez '+esc(nomF):'');
+  host.querySelector('[data-slot=som]').innerHTML='<b>'+cpPlur(liste.length,payO?'payout':'dépense')+'</b> · '+money(total)+(payO?' reçus':'')+' · '+esc(cpjPerTxt())+(st.firme?' · chez '+esc(nomF):'')
+    +(payO&&att.length?' · <span class="cpj-som-att">'+att.length+' en attente · '+money(mAtt)+'</span>':'');
   var corps=host.querySelector('[data-slot=corps]');
-  if(!liste.length){
+  if(!liste.length&&!(payO&&att.length)){
     var vb=function(on,t){return '<button type="button" class="cp-btn sm" onclick="'+on+'">'+t+'</button>'};
     corps.innerHTML='<div class="cp-j-vide" role="status"><span class="cp-j-vide-i">'+cpSf(filtreOn?'search':payO?'arrow_down_circle':'tray')+'</span>'
       +'<b>'+(filtreOn?'Aucune ligne ne correspond':payO?'Aucun payout sur cette période':'Aucune dépense sur cette période')+'</b>'
@@ -908,6 +1030,8 @@ function cpJournal(kind){
       +'</div></div>';
   }else{
     var U=cpjUnites(liste,payO?'pay':'exp',!payO), vus=U.slice(0,st.n), h='', mois=null;
+    if(payO&&att.length)h+='<div class="cpj-mb cpj-att"><div class="cpj-m" data-lx="non"><b>En attente</b><span>'+cpPlur(att.length,'payout')+' · '+money(mAtt)+'</span></div><div class="cpj-g">'
+      +cpjUnites(att,'pay',false).map(function(u){return cpjLigneHTML(u,{annee:true})}).join('')+'</div></div>';
     vus.forEach(function(u){
       var k=monthKey(u.rows[0].date);
       if(k!==mois){
@@ -973,7 +1097,7 @@ function cpjFirmeChoisir(k){
    le payout…). Fermer avec des changements demande si on les abandonne. Le statut et la suppression agissent tout
    de suite, comme avant. */
 var CPJ=null;
-var CPJ_CH={exp:['date','propfirm','account','price','comment'],pay:['date','propfirm','account','amount','split','brut','comment'],lot:['pu']};
+var CPJ_CH={exp:['date','propfirm','account','price','comment'],pay:['date','propfirm','account','amount','split','brut','comment','attente','recuLe'],lot:['pu']};
 function cpjRow(t,id){var a=acctData();return (t==='pay'?a.payouts:a.expenses).find(function(x){return x.id===id})||null}
 function cpjLotRows(ids){var a=acctData();return a.expenses.filter(function(e){return ids.indexOf(e.id)>=0})}
 function cpjValeurs(t,id,ids){
@@ -981,8 +1105,10 @@ function cpjValeurs(t,id,ids){
   var r=cpjRow(t,id);if(!r)return null;
   // Le compte par son nom (jamais l'identifiant d'un compte suivi) : laissé tel quel, rien ne change dans la ligne.
   var o={date:r.date||'',propfirm:r.propfirm||'',account:cpjCompte(r.account),comment:r.comment||''};
-  if(t==='pay'){o.amount=String(Number(r.amount)||0);o.brut=Number(r.brut)>0?String(Number(r.brut)):'';o.split=Number(r.split)>0?String(Number(r.split)):''}
-  else o.price=String(Number(r.price)||0);
+  if(t==='pay'){o.amount=String(Number(r.amount)||0);o.brut=Number(r.brut)>0?String(Number(r.brut)):'';o.split=Number(r.split)>0?String(Number(r.split)):'';
+    o.attente=cpAttente(r)?'1':'';o.recuLe=r.recuLe||''}
+  // un remboursement se règle en positif (ce qui revient) ; la ligne le garde en négatif
+  else o.price=String(cpNature(r)==='rembourse'?Math.abs(Number(r.price)||0):Number(r.price)||0);
   return o;
 }
 function cpjNum(f){return f==='price'||f==='amount'||f==='brut'||f==='split'||f==='pu'}
@@ -1088,11 +1214,20 @@ function cpjIn(f,type,o){
   return o.logo?'<span class="jd-fin cpj-fin"><span class="cpj-fin-l">'+(fLogo(v,'sm')||'')+'</span>'+inp+'</span>':inp;
 }
 /* Le statut dans la feuille : lu sur le compte (un clic ouvre sa fiche), choisi à la main ou à préciser (le menu). */
+/* Une ligne qui nomme un compte que l'app ne trouve plus (renommé avant le correctif du 27 octobre 2026, supprimé) : son
+   nom, pour dire qu'elle est à relier ; '' sinon. */
+function cpIntrouvable(e){
+  var v=String(e&&e.account||'').trim();if(!v)return '';
+  var I=window.CP_IDX||(window.CP_IDX=cpIndexComptes(getUserData()||{}));
+  if((e.cle&&I[String(e.cle).toLowerCase()])||I[v.toLowerCase()])return '';
+  var A=(getUserData()||{}).accounts||{};
+  return A[v]||Object.keys(A).some(function(k){return A[k]&&String(nomCompte(A[k])).trim().toLowerCase()===v.toLowerCase()})?'':v;
+}
 function cpjStatutLi(r){
-  var e=cpjEtat(r), x=e.x||{};
-  if(x.lie)return cpjLi(CP_SF[x.etat]||'checkmark_circle','Statut','<button type="button" class="cp-stp '+x.etat+' lie" onclick="cpjFiche(\''+esc(x.cle)+'\')" data-tip="'+esc('Lu sur le compte '+x.nom+' : ouvrir sa fiche')+'">'+(e.ic||'')+'<span>'+esc(e.lib)+'</span>'+(cpSf('chevron_right','cp-stp-l')||'')+'</button>',{sous:'Lu sur le compte'});
+  var e=cpjEtat(r), x=e.x||{}, intr=e.k==='vide'?cpIntrouvable(r):'';
+  if(x.lie)return cpjLi(CP_SF[x.etat]||'checkmark_circle','Statut','<button type="button" class="cp-stp '+x.etat+' lie" onclick="cpjFiche(\''+esc(x.cle)+'\')" data-tip="'+esc('Lu sur le compte '+x.nom+' : ouvrir sa fiche')+'">'+(e.ic||'')+'<span>'+esc(e.lib)+'</span>'+(cpSf('chevron_right','cp-stp-l')||'')+'</button>',{sous:'Lu sur le compte',cls:'fixe'});
   return cpjLi(e.k==='vide'?'info_circle':(CP_SF[e.k]||'checkmark_circle'),'Statut','<button type="button" class="cp-stp '+e.k+'" onclick="cpStatutMenu(event,\''+r.id+'\')">'+(e.ic||'')+'<span>'+esc(e.lib)+'</span>'+(cpSf('chevron_down','cp-stp-l')||'')+'</button>',
-    {sous:e.k==='vide'?'Nomme le compte pour qu’il se lise seul':'Choisi à la main'});
+    {sous:intr?esc('« '+intr+' » n’est plus un compte suivi : relie-la'):e.k==='vide'?'Choisis son issue, ou relie-la à son compte':'Choisi à la main',cls:'fixe'});
 }
 function cpjFiche(cle){
   var go=function(){CPJ=null;cpjOv(false);cpjCoteMaj();cpStatutCompte(cle)};
@@ -1114,25 +1249,34 @@ function cpjFeuilleHTML(ov){
   var att=' role="'+(ov?'dialog':'region')+'"'+(ov?' aria-modal="true"':'')+' aria-labelledby="cpj-f-t"';
   if(J.t==='lot')return cpjLotHTML(ov,att);
   var r=cpjRow(J.t,J.id);if(!r)return '';
-  var d=J.d, pay=J.t==='pay', F=String(d.propfirm||'').trim(), dl=cpjDateLongue(d.date);
+  var d=J.d, pay=J.t==='pay', F=String(d.propfirm||'').trim(), dl=cpjDateLongue(d.date), na=pay?'':cpNature(r), rb=na==='rembourse';
   var grp=pay&&typeof cptaGroupe==='function'&&cptaGroupe(r);
   var titre=pay?(grp?(String(r.comment||'').trim().split(' · split')[0]||'Payout groupé'):'Payout · '+(cpjCompte(d.account)||F||'—')):(String(d.comment||'').trim()||F||'Dépense');
-  var h='<div class="cpj-f'+(ov?' ov':'')+'"'+att+' data-lx="non">'+cpjTete(titre,(pay?'Payout':'Dépense')+(dl?' du '+dl:''),F,J.retour,0)+'<div class="cpj-f-c">';
+  var h='<div class="cpj-f'+(ov?' ov':'')+'"'+att+' data-lx="non">'+cpjTete(titre,(pay?'Payout':rb?'Remboursement':'Dépense')+(dl?' du '+dl:''),F,J.retour,0)+'<div class="cpj-f-c">';
   if(!pay){
     h+='<div class="cpj-gr-t">La dépense</div><div class="cpj-gr">'
       +cpjLi('calendar','Date',cpjIn('date','date'),{for:'cpj-i-date'})
       +cpjLi('building_2','Prop firm',cpjIn('propfirm','text',{list:'propfirm-list',logo:true}),{for:'cpj-i-propfirm'})
       +cpjLi('creditcard','Compte',cpjIn('account','text',{list:'account-list'}),{for:'cpj-i-account'})
-      +cpjLi('money_dollar_circle','Prix',cpjIn('price','usd'),{for:'cpj-i-price'})
+      +(rb?cpjLi('arrow_down_circle','Remboursé',cpjIn('price','usd'),{for:'cpj-i-price',sous:'Revient sur ton compte'})
+        :cpjLi('money_dollar_circle','Prix',cpjIn('price','usd'),{for:'cpj-i-price'}))
       +cpjLi('square_pencil','Libellé',cpjIn('comment','text',{ph:'Apex 50K, reset…'}),{for:'cpj-i-comment'})+'</div>';
     if(cpAchat(r))h+='<div class="cpj-gr-t">Statut</div><div class="cpj-gr">'+cpjStatutLi(r)+'</div>';
-    else h+='<p class="cpj-note">Frais d’activation : ce n’est pas un compte acheté, il n’entre pas dans le taux de réussite.</p>';
+    else h+='<p class="cpj-note">'+esc(CPJ_NOTE[na])+'</p>';
+    // Ce qu'une firme a rendu (le remboursement d'une évaluation, des frais rendus avec le premier payout) : la ligne
+    // d'origine et son remboursement se montrent l'un l'autre.
+    var de=rb&&r.de?cpjRow('exp',r.de):null, rmb=rb?[]:acctData().expenses.filter(function(x){return x.de===r.id&&cpNature(x)==='rembourse'});
+    if(de)h+='<button type="button" class="cpj-lot-l" onclick="cpjOuvrir(\'exp\',\''+esc(de.id)+'\')">'+cpSf('cart')+'<span>Remboursement de « '+esc(String(de.comment||'').trim()||de.propfirm||'Dépense')+' »</span>'+cpjChev()+'</button>';
+    rmb.forEach(function(x){h+='<button type="button" class="cpj-lot-l" onclick="cpjOuvrir(\'exp\',\''+esc(x.id)+'\')">'+cpSf('arrow_down_circle')+'<span>Remboursée : <b class="cpj-pos">+'+esc(money(Math.abs(Number(x.price)||0)))+'</b> le '+esc(cpjDateCourte(x.date,true))+'</span>'+cpjChev()+'</button>'});
+    if(!rb&&!rmb.length&&Number(r.price)>0)h+='<button type="button" class="cpj-lot-l cpj-remb" onclick="cpjRembourser()">'+cpSf('arrow_down_circle')+'<span>La firme l’a remboursée</span>'+cpjChev()+'</button>';
     var lk=Object.keys(CP_LOTS).find(function(k){return (CP_LOTS[k]||[]).indexOf(r.id)>=0&&CP_LOTS[k].length>1});
     if(lk&&!J.retour)h+='<button type="button" class="cpj-lot-l" onclick="cpjOuvrir(\'lot\',\''+lk+'\')">'+cpSf('rectangle_stack')+'<span>Fait partie d’un lot de '+CP_LOTS[lk].length+' achats</span>'+cpjChev()+'</button>';
   }else{
     var data=getUserData()||{}, est=Number(r.brut)>0?0:(data.accounting&&typeof cptaBrutEstime==='function'?cptaBrutEstime(data,r):0);
     var lu=Number(r.brut)>0&&Number(r.amount)>0?String(Math.round(Number(r.amount)/Number(r.brut)*1000)/10):'';
-    h+='<div class="cpj-gr-t">Le payout</div><div class="cpj-gr">'
+    // un payout qui attend : son statut en tête (c'est ce qu'on vient y changer) ; reçu, après les montants
+    var attO=!!J.o.attente;
+    h+=(attO?cpjAttenteHTML():'')+'<div class="cpj-gr-t">Le payout</div><div class="cpj-gr">'
       +cpjLi('calendar','Date',cpjIn('date','date'),{for:'cpj-i-date'})
       +cpjLi('building_2','Prop firm',cpjIn('propfirm','text',{list:'propfirm-list',logo:true}),{for:'cpj-i-propfirm'})
       +cpjLi('creditcard','Compte',cpjIn('account','text',{list:'account-list'}),{for:'cpj-i-account',sous:grp?'Payout groupé · '+esc(r.comptes.join(' · ')):''})+'</div>'
@@ -1141,9 +1285,59 @@ function cpjFeuilleHTML(ov){
       +cpjLi('arrow_up_circle','Demandé',cpjIn('brut','usd',{ph:est?'≈ '+est:'—',auto:!!r.brutAuto&&Number(r.brut)>0,tip:r.brutAuto?(Number(r.split)>0?'Calculé avec ton profit split ('+Number(r.split)+' %)':'Calculé avec le profit split du comparateur : modifie-le si le montant réel diffère'):''}),{for:'cpj-i-brut',sous:r.pu?'Le profit : ta part en sort, celle de la firme reste dans le compte':'Ce qui sort du compte'})
       +cpjLi('percent','Profit split',cpjIn('split','pct',{ph:lu||'—',man:Number(r.split)>0,tip:Number(r.split)>0?'Profit split saisi pour ce payout':'Lu dans le demandé et le reçu : tape le tien pour recalculer le demandé'}),{for:'cpj-i-split'})
       +'<div class="cpj-li ro"><span class="cpj-tu" aria-hidden="true">'+cpSf('minus')+'</span><span class="cpj-li-l">'+(r.pu?'Part de la firme<small>Demandé − reçu, restée dans le compte</small>':'Frais<small>Demandé − reçu</small>')+'</span><span class="cpj-li-v"><b id="cpj-frais">'+cpjFrais()+'</b></span></div></div>'
+      +(attO?'':cpjAttenteHTML())
       +'<div class="cpj-gr-t">Note</div><div class="cpj-gr">'+cpjLi('square_pencil','Commentaire',cpjIn('comment','text'),{for:'cpj-i-comment'})+'</div>';
   }
   return h+'</div>'+cpjPied('Supprimer')+'</div>';
+}
+var CPJ_NOTE={activation:'Frais d’activation : ce n’est pas un compte acheté, il n’entre pas dans le taux de réussite.',
+  reset:'Un reset : ce n’est pas un compte acheté, il n’entre pas dans le taux de réussite.',
+  abonnement:'Un abonnement : ce n’est pas un compte de plus, il n’entre pas dans le taux de réussite.',
+  rembourse:'Un remboursement : de l’argent que la firme t’a rendu. Il se déduit de tes dépenses.'};
+/* Le statut d'un payout (26 octobre 2026) : reçu sur ton compte, ou en attente (demandé, pas encore arrivé). Il se règle
+   dans la copie comme les autres champs ; passer à « Reçu » propose la date du jour comme date de réception. */
+function cpjAttenteHTML(){
+  var a=!!CPJ.d.attente;
+  var seg='<span class="cp-seg cpj-seg" role="radiogroup" aria-label="Statut du payout">'
+    +'<button type="button" role="radio" aria-checked="'+!a+'" class="'+(a?'':'on')+'" onclick="cpjAttente(0)">Reçu</button>'
+    +'<button type="button" role="radio" aria-checked="'+a+'" class="'+(a?'on':'')+'" onclick="cpjAttente(1)">En attente</button></span>';
+  return '<div class="cpj-gr-t">Statut</div><div class="cpj-gr">'
+    +cpjLi(a?'clock':'checkmark_circle','Arrivé ?',seg,{cls:'fixe'})
+    +(a?'':cpjLi('calendar','Reçu le',cpjIn('recuLe','date'),{for:'cpj-i-recuLe',sous:'Facultatif'}))+'</div>'
+    +(a?'<p class="cpj-note cpj-att-n">Il n’entre pas encore dans « Encaissé ». Quand l’argent arrive, passe-le en « Reçu » et corrige le reçu s’il a changé (frais, taux).</p>':'');
+}
+function cpjAttente(v){
+  if(!CPJ||CPJ.t!=='pay')return;
+  CPJ.d.attente=v?'1':'';
+  if(!v&&CPJ.o.attente&&!CPJ.d.recuLe)CPJ.d.recuLe=todayISO();
+  cpjRedessiner();
+  setTimeout(function(){var b=document.querySelector('#cpj-ov.on .cpj-seg [aria-checked=true]')||document.querySelector('#cpj-cote .cpj-seg [aria-checked=true]');if(b)try{b.focus({preventScroll:true})}catch(_){}},0);
+}
+/* La feuille ouverte, redessinée depuis sa copie (rien n'est enregistré). */
+function cpjRedessiner(){
+  if(!CPJ)return;
+  if(CPJ.col){cpjCoteMaj();return}
+  var ov=document.getElementById('cpj-ov');if(ov&&ov.classList.contains('on'))ov.innerHTML=cpjFeuilleHTML(true);
+}
+/* « La firme l'a remboursée » : une ligne de remboursement (le même montant, en négatif, datée du jour, liée par `de`), dont
+   la feuille s'ouvre pour régler le montant et la date. */
+function cpjRembourser(){
+  if(!CPJ||CPJ.t!=='exp')return;
+  var go=function(){
+    var r=cpjRow('exp',CPJ.id);if(!r)return;
+    var lib=String(r.comment||'').trim()||String(r.propfirm||'').trim()||'Dépense';
+    var n={id:uid(),date:todayISO(),propfirm:r.propfirm||'',account:r.account||'',price:-Math.abs(Number(r.price)||0),validated:false,paidOut:false,
+      comment:'Remboursement · '+lib,rembourse:true,de:r.id};
+    if(r.mode)n.mode=r.mode;   // le mode de la dépense (Scalping / Swing) : il se voit au même endroit
+    acctData().expenses.push(n);
+    persist();
+    CPJ=null;
+    afterRowChange();
+    cpjOuvrir('exp',n.id);
+    if(typeof cpaToast==='function')cpaToast('Remboursement ajouté · règle son montant et sa date');
+  };
+  if(cpjChanges().length){cpjAbandon().then(function(ok){if(ok)go()});return}
+  go();
 }
 /* Les frais du payout, d'après ce qui est tapé : le demandé (ou son estimation) moins le reçu. */
 function cpjFrais(){
@@ -1191,7 +1385,17 @@ function cpjEnregistrer(){
   if(J.t==='lot'){
     var p=Math.round((parseFloat(String(J.d.pu).replace(',','.'))||0)*100)/100;
     acctData().expenses.forEach(function(e){if(J.ids.indexOf(e.id)>=0)e.price=p});
-  }else CPJ_CH[J.t].forEach(function(f){if(ch.indexOf(f)>=0)rowAppliquer(J.t,J.id,f,J.d[f])});
+  }else{
+    var row=cpjRow(J.t,J.id), rb=J.t==='exp'&&row&&cpNature(row)==='rembourse';
+    CPJ_CH[J.t].forEach(function(f){
+      if(ch.indexOf(f)<0)return;
+      // le statut d'un payout n'a pas de conséquence sur les comptes : il se pose sur la ligne
+      if(f==='attente'){if(!row)return;if(J.d.attente)row.attente=true;else delete row.attente;return}
+      if(f==='recuLe'){if(!row)return;var v=String(J.d.recuLe||'').trim();if(/^\d{4}-\d{2}-\d{2}$/.test(v))row.recuLe=v;else delete row.recuLe;return}
+      if(f==='price'&&rb){rowAppliquer('exp',J.id,'price',-Math.abs(parseFloat(String(J.d.price).replace(',','.'))||0));return}
+      rowAppliquer(J.t,J.id,f,J.d[f]);
+    });
+  }
   persist();
   // La copie repart des valeurs enregistrées ; un lot dont le prix change garde ses dépenses (sa clé peut changer).
   var v=cpjValeurs(J.t,J.id,J.ids);if(v){J.o=v;J.d=Object.assign({},v)}
@@ -1239,3 +1443,104 @@ function cpjHauteur(){
 window.addEventListener('scroll',function(){if(!CPJ||!CPJ.col||cpjHauteur._r)return;cpjHauteur._r=requestAnimationFrame(function(){cpjHauteur._r=0;cpjHauteur()})},{passive:true});
 /* Sur un écran qui change de taille, la feuille passe de la colonne à la fenêtre (ou l'inverse). */
 window.addEventListener('resize',function(){clearTimeout(cpjMaj._t);cpjMaj._t=setTimeout(function(){if(CPJ){var c=cpjCol();if(c!==CPJ.col){if(c){CPJ.col=true;cpjOv(false);cpjCoteMaj();cpjMarquer()}else cpjMaj()}}},150)});
+
+/* ─── Préciser les achats (26 octobre 2026) ───
+   La tuile Réussite compte les achats dont l'issue manque (« 28 à préciser ») : ils sortent du taux de réussite. Un clic
+   ouvre ce tri, un achat à la fois, du plus récent : En cours, Validé, Cramé, Payé (1 à 4 au clavier), ou le relier à un
+   compte suivi de la même firme (son issue se lira seule) ; « Passer » le garde pour plus tard (→), « Précédent » revient
+   (←). Chaque choix s'enregistre tout de suite, comme le statut de la feuille. État : CPQ. */
+var CPQ=null;
+function cpqOuvrir(kind){
+  var L=cpLignes(kind==='m'?'m':'g'), I=cpIndexComptes(getUserData()||{});
+  var ids=L.exp.filter(function(e){return cpAchat(e)&&cpIssue(I,e).sans}).map(function(e){return e.id});
+  if(!ids.length)return;
+  CPQ={ids:ids,i:0,faits:{},avant:document.activeElement};
+  var ov=document.getElementById('cpq');
+  if(!ov){
+    ov=document.createElement('div');ov.id='cpq';ov.className='cpa-ov cpq-ov';ov.setAttribute('data-casse','non');
+    ov.addEventListener('mousedown',function(e){if(e.target===ov)cpqFermer()});
+    document.body.appendChild(ov);
+  }
+  ov.classList.add('on');document.documentElement.classList.add('cpa-bloque','cpj-bloque');
+  cpqRendre();
+}
+function cpqRow(){return CPQ&&acctData().expenses.find(function(e){return e.id===CPQ.ids[CPQ.i]})||null}
+function cpqRendre(){
+  var ov=document.getElementById('cpq');if(!ov||!CPQ)return;
+  // un achat effacé entre-temps (une autre fenêtre, la synchro) est passé
+  while(CPQ.i<CPQ.ids.length&&!cpqRow())CPQ.ids.splice(CPQ.i,1);
+  var n=CPQ.ids.length, fin=CPQ.i>=n, nf=Object.keys(CPQ.faits).length;
+  var tete='<header class="cpj-f-h"><span class="cpq-ic" aria-hidden="true">'+cpSf('checkmark_circle')+'</span>'
+    +'<div class="cpj-f-tt"><h2 id="cpq-t" tabindex="-1">Préciser tes achats</h2><small>'+(fin?cpPlur(nf,'achat précisé','achats précisés'):'Achat '+(CPQ.i+1)+' sur '+n)+'</small></div>'
+    +'<button type="button" class="cp-rond cpj-x" onclick="cpqFermer()" aria-label="Fermer" data-tip="Fermer">'+(cpSf('xmark')||'×')+'</button></header>'
+    +'<div class="cpq-prog" role="progressbar" aria-label="Avancement" aria-valuemin="0" aria-valuemax="'+n+'" aria-valuenow="'+Math.min(CPQ.i,n)+'">'+cpPiste(n?Math.min(CPQ.i,n)/n:1,'neu')+'</div>';
+  var h;
+  if(fin){
+    var reste=n-nf;
+    h='<div class="cpj-f-c"><div class="cpq-fin" role="status"><span class="cpq-fin-i">'+cpSf('checkmark')+'</span>'
+      +'<b>'+(nf?'C’est noté':'Rien de changé')+'</b><span>'+(nf?cpPlur(nf,'achat précisé','achats précisés')+' : ton taux de réussite en tient compte.':'Tu pourras y revenir depuis la tuile Réussite.')
+      +(reste>0?' '+cpPlur(reste,'achat passé','achats passés')+', toujours à préciser.':'')+'</span></div></div>'
+      +'<footer class="cpj-f-p">'+(n?'<button type="button" class="cp-btn" onclick="cpqPas(-1)">'+cpIco('g')+'Revenir</button>':'')
+      +'<button type="button" class="cp-btn cp-or" onclick="cpqFermer()">Terminé</button></footer>';
+  }else{
+    var r=cpqRow(), F=String(r.propfirm||'').trim(), lib=String(r.comment||'').trim()||F||'Achat', cur=CPQ.faits[r.id]||'';
+    var sous=[F&&F!==lib?F:'',cpjDateLongue(r.date),cpjCompte(r.account)||'aucun compte'].filter(Boolean).join(' · ');
+    var lotN=r.lot?acctData().expenses.filter(function(x){return x.lot===r.lot}).length:0;
+    var R=cpReliables(r), A=(getUserData()||{}).accounts||{};
+    h='<div class="cpj-f-c">'
+      +'<div class="cpq-carte"><span class="cpj-f-lg">'+(fLogo(F)||'<span class="jd-flogo vide"></span>')+'</span>'
+        +'<span class="cpq-carte-t"><b>'+esc(lib)+'</b><small>'+esc(sous)+(lotN>1?' · lot de '+lotN:'')+'</small></span>'
+        +'<em>'+esc(money(Number(r.price)||0))+'</em></div>'
+      +(cpIntrouvable(r)?'<p class="cpj-note cpq-intr">« '+esc(cpIntrouvable(r))+' » n’est plus un compte suivi (renommé ou supprimé) : relie l’achat à son compte ci-dessous, ou choisis son issue.</p>':'')
+      +'<div class="cpj-gr-t">Qu’est devenu ce compte ?</div>'
+      +'<div class="cpq-choix" role="group" aria-label="Issue du compte">'+['cours','valide','crame','paye'].map(function(k,i){
+        return '<button type="button" class="cpq-c '+k+(cur===k?' on':'')+'" aria-pressed="'+(cur===k)+'" onclick="cpqChoisir(\''+k+'\')">'
+          +'<span class="cpq-c-i">'+cpEtatIco(k)+'</span><b>'+CP_ETATS[k][0]+'</b><kbd aria-hidden="true">'+(i+1)+'</kbd></button>'}).join('')+'</div>'
+      +(R.length?'<div class="cpj-gr-t">Ou relie-le à un compte suivi <small>son issue se lira seule</small></div><div class="cpq-rel">'+R.map(function(c){
+          var a=A[c], nm=typeof nomCompte==='function'?nomCompte(a):c;
+          return '<button type="button" class="cpq-l" onclick="cpqRelier(\''+esc(c)+'\')">'+cpSf('link')+'<span>'+esc(nm)+'</span><small>'
+            +esc(a.state==='blown'?'cramé':a.state==='passed'||a.phase==='funded'?'validé':'en cours')+'</small></button>'}).join('')+'</div>':'')
+      +'</div>'
+      +'<footer class="cpj-f-p"><button type="button" class="cp-btn" onclick="cpqPas(-1)"'+(CPQ.i?'':' disabled')+'>'+cpIco('g')+'Précédent</button>'
+      +'<button type="button" class="cp-btn" onclick="cpqPas(1)">Passer'+cpIco('d')+'</button></footer>';
+  }
+  ov.innerHTML='<div class="cpj-f ov cpq-f" role="dialog" aria-modal="true" aria-labelledby="cpq-t" data-lx="non">'+tete+h+'</div>';
+  setTimeout(function(){var t=document.getElementById('cpq-t');if(t)try{t.focus({preventScroll:true})}catch(_){}},20);
+}
+function cpqChoisir(k){
+  var r=cpqRow();if(!r)return;
+  r.statut=k; r.validated=k==='valide'||k==='paye'; r.paidOut=k==='paye';
+  CPQ.faits[r.id]=k; CPQ.i++;
+  persist(); cpqRendre();
+}
+function cpqRelier(cle){
+  var r=cpqRow(), a=((getUserData()||{}).accounts||{})[cle];if(!r||!a||cpDemo(a))return;
+  r.account=typeof nomCompte==='function'?nomCompte(a):cle; r.cle=cle; delete r.statut;
+  CPQ.faits[r.id]='lien'; CPQ.i++;
+  persist(); cpqRendre();
+}
+function cpqPas(d){if(!CPQ)return;CPQ.i=Math.max(0,Math.min(CPQ.ids.length,CPQ.i+d));cpqRendre()}
+function cpqFermer(){
+  var ov=document.getElementById('cpq');if(ov){ov.classList.remove('on');ov.innerHTML=''}
+  document.documentElement.classList.remove('cpa-bloque','cpj-bloque');
+  var J=CPQ;CPQ=null;if(!J)return;
+  if(Object.keys(J.faits).length)afterRowChange();
+  var b=document.querySelector('.view.active .cp-reu-p')||document.querySelector('.view.active .cp-tu.reu')||J.avant;if(b&&b.isConnected)try{b.focus({preventScroll:true})}catch(_){}
+}
+/* Le clavier du tri : 1 à 4 choisissent, → passe, ← revient, Échap ferme ; Tab reste dedans. */
+document.addEventListener('keydown',function(e){
+  if(!CPQ||e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey)return;
+  var f=document.querySelector('#cpq.on .cpq-f');if(!f)return;
+  if(e.key==='Escape'){e.preventDefault();cpqFermer();return}
+  var fin=CPQ.i>=CPQ.ids.length;
+  if(!fin&&/^[1-4]$/.test(e.key)){e.preventDefault();cpqChoisir(['cours','valide','crame','paye'][+e.key-1]);return}
+  if(e.key==='ArrowRight'&&!fin){e.preventDefault();cpqPas(1);return}
+  if(e.key==='ArrowLeft'&&CPQ.i>0){e.preventDefault();cpqPas(-1);return}
+  if(e.key==='Tab'){
+    var B=[].slice.call(f.querySelectorAll('button:not([disabled]),[tabindex="-1"]')).filter(function(x){return x.offsetParent!==null&&x.tagName==='BUTTON'});
+    if(!B.length)return;
+    var i=B.indexOf(document.activeElement);
+    if(e.shiftKey&&i<=0){e.preventDefault();B[B.length-1].focus()}
+    else if(!e.shiftKey&&(i<0||i===B.length-1)){e.preventDefault();B[0].focus()}
+  }
+});
