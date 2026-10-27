@@ -158,6 +158,52 @@ await p.click('#cpq .cpj-f-p .cp-or');await att(1300);
 const t2=await p.evaluate(()=>({on:!!document.querySelector('#cpq.on'),reste:!!document.querySelector('#cp-g .cp-reu-p')}));
 ok(!t2.on&&!t2.reste,'tout est précisé : plus de « à préciser » dans la tuile');
 
+// ── 4. Le lien d'un achat à son compte (27 octobre 2026, bug rapporté : deux achats « À préciser » alors que leurs comptes
+//    étaient validés — renommer un compte cassait le lien de sa ligne d'achat) ──
+await p.evaluate(()=>{
+  const d=getUserData(), A=d.accounts, E=d.accounting.expenses;
+  const mod=Object.keys(A).find(k=>A[k]&&(A[k].phase||'challenge')==='challenge'&&!estDemo(A[k]));
+  const cl=(k,o)=>{A[k]=Object.assign(JSON.parse(JSON.stringify(A[mod])),o);delete A[k].sourceChallengeName};
+  // a) un challenge validé, sa ligne d'achat par son nom, puis renommé
+  cl('TPTA-C',{phase:'challenge',state:'passed',propFirm:'Take Profit Trader',displayName:'TPT 804915491',createdAt:'2026-10-09'});
+  E.push({id:'lien-a',date:'2026-10-09',propfirm:'Take Profit Trader',account:'TPT 804915491',price:90,comment:'Achat · Profit Trader'});
+  // b) le cas déjà cassé : un achat qui nomme un ancien nom, son compte ouvert le même jour sous un autre nom
+  cl('TPTB-C',{phase:'challenge',state:'passed',propFirm:'Take Profit Trader',displayName:'TPT Combine',createdAt:'2026-10-11'});
+  E.push({id:'lien-b',date:'2026-10-11',propfirm:'Take Profit Trader',account:'TPT ancien nom',price:79,comment:'Achat · Profit Trader'});
+  // c) un ancien nom sans compte ouvert ce jour-là : à relier à la main
+  E.push({id:'lien-c',date:'2026-10-01',propfirm:'Take Profit Trader',account:'TPT 2',price:79,comment:''});
+  // d) validé en challenge, cramé en financé (même nom)
+  cl('TPTD-C',{phase:'challenge',state:'passed',propFirm:'Take Profit Trader',displayName:'TPT Duo',createdAt:'2026-10-12'});
+  A['TPTD-F']=Object.assign(JSON.parse(JSON.stringify(A['TPTD-C'])),{phase:'funded',state:'blown',sourceChallengeName:'TPTD-C',funded:{days:[]}});
+  E.push({id:'lien-d',date:'2026-10-12',propfirm:'Take Profit Trader',account:'TPT Duo',price:90,comment:'Achat · Profit Trader'});
+  // e) un compte validé qu'on supprimera
+  cl('TPTE-C',{phase:'challenge',state:'passed',propFirm:'Take Profit Trader',displayName:'TPT Effacé',createdAt:'2026-10-13'});
+  E.push({id:'lien-e',date:'2026-10-13',propfirm:'Take Profit Trader',account:'TPT Effacé',price:90,comment:'Achat · Profit Trader'});
+  switchView('compta-global');cpVue('j');cpOnglet('g','dep');
+});await att(900);
+const etat=id=>p.evaluate(id=>{const e=getUserData().accounting.expenses.find(x=>x.id===id);window.CP_IDX=cpIndexComptes(getUserData());return {k:cpjEtat(e).k,cle:e.cle,acc:e.account,st:e.statut}},id);
+let a=await etat('lien-a');
+ok(a.k==='valide'&&a.cle==='TPTA-C','la ligne qui nomme le compte reçoit sa clé ; « Validé » lu sur le compte');
+await p.evaluate(()=>{openAccountPage('TPTA-C')});await att(600);
+await p.evaluate(()=>{const i=document.getElementById('modal-displayname');i.value='TPT 50K';i.dispatchEvent(new Event('input',{bubbles:true}));i.value='TPT 50K renommé';i.dispatchEvent(new Event('input',{bubbles:true}))});
+await p.evaluate(()=>{closeAccountPage&&closeAccountPage();switchView('compta-global');cpVue('j')});await att(800);
+a=await etat('lien-a');
+ok(a.k==='valide'&&a.acc==='TPT 50K renommé','le compte renommé : sa ligne suit son nom (« '+a.acc+' ») et reste « Validé »');
+const b=await etat('lien-b');
+ok(b.k==='valide'&&b.cle==='TPTB-C'&&b.acc==='TPT Combine','déjà cassé : l’achat retrouve le compte de la même firme ouvert le même jour (« '+b.acc+' »)');
+const c=await etat('lien-c');
+await p.evaluate(()=>cpjOuvrir('exp','lien-c'));await att(400);
+const cs=await p.evaluate(s=>{const f=document.querySelector(s+' .cpj-f');return [...f.querySelectorAll('.cpj-li-l small')].map(x=>x.textContent).join('|')},sel);
+ok(c.k==='vide'&&/« TPT 2 » n’est plus un compte suivi : relie-la/.test(cs),'un compte introuvable : la feuille dit de relier la ligne');
+await p.evaluate(()=>cpjFermer(true));
+const dd=await etat('lien-d');
+ok(dd.k==='valide','validé en challenge, cramé en financé : l’achat reste « Validé »');
+await p.evaluate(()=>{window.__rm=removeAccount('TPTE-C')});await p.waitForSelector('.jda-ov .jda-ok');await p.click('.jda-ov .jda-ok');await att(500);
+const e5=await p.evaluate(()=>{const e=getUserData().accounting.expenses.find(x=>x.id==='lien-e');return {st:e.statut,there:!!getUserData().accounts['TPTE-C']}});
+await p.evaluate(()=>{switchView('compta-global');cpVue('j')});await att(700);
+const e5b=await etat('lien-e');
+ok(!e5.there&&e5.st==='valide'&&e5b.k==='valide','un compte validé supprimé : sa ligne d’achat garde « Validé »');
+
 ok(natives===0,'aucune fenêtre native');
 console.log('erreurs :',errs.length?errs.slice(0,5).join(' | '):'aucune');
 ok(!errs.length,'aucune erreur');

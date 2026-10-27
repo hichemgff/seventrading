@@ -134,6 +134,88 @@ function cpIndexComptes(data,o){
   });
   return I;
 }
+/* Le lien d'une ligne à son compte (27 octobre 2026, bug rapporté par l'utilisateur : deux achats « À préciser » alors que
+   leurs comptes étaient validés). La ligne nommait son compte par son seul nom : renommer le compte (le champ du nom de sa
+   fiche) cassait le lien, et le statut ne se lisait plus. Maintenant la ligne garde aussi l'identifiant du compte (`cle`,
+   jamais à l'écran) et son nom suit celui du compte (cptaRenommer). Rattrapage à chaque rendu de la page (cptaVue ; il
+   n'écrit que s'il change quelque chose) :
+   1. une ligne qui a sa clé reprend le nom actuel de son compte (pas celle qui le nomme par son identifiant) ;
+   2. une ligne qui nomme un compte (son nom, ou son identifiant d'un ancien import) reçoit sa clé — le challenge et son
+      financé portent le même nom : l'achat est celui du challenge ;
+   3. un achat dont le nom ne correspond plus à aucun compte est relié au compte de la même firme ouvert le même jour (la
+      ligne posée par la création du compte), s'il est le seul et n'a pas déjà sa ligne. Les autres se relient à la main
+      (« Relier à un compte suivi », le tri des « à préciser »). */
+function cpRattraperLiens(data){
+  if(!data||!data.accounting||!Array.isArray(data.accounting.expenses))return false;
+  var A=cpComptesDuMonde(data,'reel'), E=data.accounting.expenses, ch=false, pris={};
+  var nm=function(k){return String(typeof nomCompte==='function'?nomCompte(A[k]):k).trim()};
+  var parNom={};Object.keys(A).forEach(function(k){if(!A[k])return;var l=nm(k).toLowerCase();(parNom[l]=parNom[l]||[]).push(k)});
+  E.forEach(function(e){
+    if(!e||!e.cle||!A[e.cle])return;
+    // (une ligne qui nomme son compte par son identifiant, d'un ancien import, le garde : l'écran montre le nom, cpjCompte)
+    pris[e.cle]=1;var n=nm(e.cle);if(e.account!==n&&!A[e.account]){e.account=n;ch=true}
+  });
+  E.forEach(function(e){
+    if(!e||(e.cle&&A[e.cle]))return;
+    var v=String(e.account||'').trim();if(!v)return;
+    var k=A[v]?v:null;
+    if(!k){
+      var L=parNom[v.toLowerCase()]||[];
+      if(L.length>1){var c=L.filter(function(x){return (A[x].phase||'challenge')!=='funded'});if(c.length===1)L=c}
+      if(L.length===1)k=L[0];
+    }
+    if(k){e.cle=k;pris[k]=1;ch=true}
+  });
+  E.forEach(function(e){
+    if(!e||(e.cle&&A[e.cle]))return;
+    var v=String(e.account||'').trim();
+    if(!v||A[v]||parNom[v.toLowerCase()]||!cpAchat(e)||!(Number(e.price)>0))return;
+    var f=cpCle(e.propfirm), d=String(e.date||'').slice(0,10);
+    var C=Object.keys(A).filter(function(k){
+      var a=A[k];if(!a||pris[k]||String(a.createdAt||'').slice(0,10)!==d)return false;
+      if(a.phase==='funded'&&a.sourceChallengeName&&A[a.sourceChallengeName])return false;   // un financé né d'un challenge ne s'achète pas
+      var F=typeof cpaFirmeDe==='function'?cpaFirmeDe(a.propFirm):null;
+      return cpCle(F?F.nom:a.propFirm)===f||cpCle(a.propFirm)===f;
+    });
+    if(C.length===1){e.cle=C[0];e.account=nm(C[0]);pris[C[0]]=1;ch=true}
+  });
+  return ch;
+}
+/* Un compte renommé (index.html, le champ du nom de sa fiche ; à chaque touche) : ses lignes le suivent. Une dépense par
+   sa clé, ou par l'ancien nom quand aucun autre compte ne le porte (elle reçoit alors sa clé) ; un payout quand il est lié
+   à ce compte (son retrait, cptaLiensDe), son nom et sa place dans un payout groupé. */
+function cptaRenommer(data,cle,avant){
+  var A=(data&&data.accounts)||{}, a=A[cle];if(!a||!data.accounting)return;
+  var nouveau=String(typeof nomCompte==='function'?nomCompte(a):cle).trim(), v=String(avant||'').trim().toLowerCase();
+  if(!v||nouveau===String(avant||'').trim())return;
+  var autre=Object.keys(A).some(function(k){return k!==cle&&A[k]&&String(nomCompte(A[k])).trim().toLowerCase()===v});
+  (data.accounting.expenses||[]).forEach(function(e){
+    if(!e)return;
+    if(e.cle===cle||(!e.cle&&!autre&&String(e.account||'').trim().toLowerCase()===v)){if(!A[e.account])e.account=nouveau;e.cle=cle}
+  });
+  (data.accounting.payouts||[]).forEach(function(r){
+    if(!r||typeof cptaLiensDe!=='function'||!cptaLiensDe(data,r.id).some(function(L){return L.a===a}))return;
+    if(String(r.account||'').trim().toLowerCase()===v)r.account=nouveau;
+    if(Array.isArray(r.comptes))r.comptes=r.comptes.map(function(n){return String(n).trim().toLowerCase()===v?nouveau:n});
+  });
+}
+/* Un compte qu'on supprime (index.html : removeAccount, deleteAccountPermanently, deletePassedChallenge) : ses lignes
+   d'achat gardent son issue — validé, cramé ou payé — comme choisie à la main (`statut`) ; sans compte à lire, elles
+   retombaient sur « À préciser ». Un statut déjà choisi reste ; un compte en cours ne fige rien. Une ligne qui le nomme
+   sans clé, quand un autre compte porte le même nom (le financé d'un challenge), garde ce compte-là. */
+function cptaFigerIssue(data,cle){
+  if(!data||!data.accounting||!data.accounts||!data.accounts[cle])return;
+  var o=cpIndexComptes(data)[String(cle).toLowerCase()];if(!o)return;
+  var k=o.paye?'paye':o.val?'valide':o.cram?'crame':'';if(!k)return;
+  var nm=String(typeof nomCompte==='function'?nomCompte(data.accounts[cle]):cle).trim().toLowerCase();
+  var autre=Object.keys(data.accounts).some(function(n){return n!==cle&&data.accounts[n]&&String(nomCompte(data.accounts[n])).trim().toLowerCase()===nm});
+  (data.accounting.expenses||[]).forEach(function(e){
+    if(!e||!cpAchat(e)||cpEtatManuel(e))return;
+    var v=String(e.account||'').trim().toLowerCase();
+    if(!(e.cle===cle||(!e.cle&&!autre&&(v===nm||v===String(cle).toLowerCase()))))return;
+    e.statut=k;e.validated=k==='valide'||k==='paye';e.paidOut=k==='paye';
+  });
+}
 /* Le statut d'une ligne d'achat : lu sur le compte qu'elle nomme (« lié »), sinon
    choisi à la main (`statut` : cours, valide, crame, paye ; les anciennes cases
    validated / paidOut en tiennent lieu). Sans rien : « à préciser ». */
@@ -142,7 +224,7 @@ function cpEtatManuel(e){
   return e.paidOut?'paye':e.validated?'valide':'';
 }
 function cpIssue(I,e){
-  var o=I[String(e.account||'').trim().toLowerCase()], etat, lie=!!o;
+  var o=(e.cle&&I[String(e.cle).toLowerCase()])||I[String(e.account||'').trim().toLowerCase()], etat, lie=!!o;
   if(o)etat=o.paye?'paye':o.val?'valide':o.cram?'crame':'cours';
   else etat=cpEtatManuel(e);
   var nPay=0,mPay=0;
@@ -220,7 +302,7 @@ function cpStatutFocus(){var t=document.querySelector('#cpj-ov.on .cp-stp')||doc
    relier la ligne à l'un d'eux fait suivre le statut tout seul. */
 function cpReliables(r){
   var data=getUserData()||{}, A=data.accounts||{}, k=cpCle(r.propfirm), pris={};
-  (data.accounting.expenses||[]).forEach(function(e){if(e.account)pris[String(e.account).trim().toLowerCase()]=1});
+  (data.accounting.expenses||[]).forEach(function(e){if(e.account)pris[String(e.account).trim().toLowerCase()]=1;if(e.cle)pris[String(e.cle).toLowerCase()]=1});
   return Object.keys(A).filter(function(n){
     var a=A[n];if(!a||cpDemo(a))return false;   // un compte démo n'a pas d'achat à relier
     if(a.phase==='funded'&&a.sourceChallengeName&&A[a.sourceChallengeName])return false;
@@ -243,7 +325,7 @@ function cpRelier(id,cle){
   var r=acctData().expenses.find(function(e){return e.id===id}), a=((getUserData()||{}).accounts||{})[cle];
   cpStatutFin();
   if(!r||!a||cpDemo(a))return;
-  r.account=typeof nomCompte==='function'?nomCompte(a):cle;
+  r.account=typeof nomCompte==='function'?nomCompte(a):cle; r.cle=cle;
   delete r.statut;
   persist(); afterRowChange(); cpStatutFocus();
 }
@@ -367,6 +449,7 @@ function cptaVue(kind){
   // La vue d'ensemble et le journal partagent l'hôte de la vue globale : arrivée par le menu (ou la palette), la page
   // s'ouvre sur la vue d'ensemble ; un choix de la barre (cpVue) garde le journal.
   if(kind==='g'){if(window.cpEntree&&!CP._garder)CP.vue='g';CP._garder=0}
+  try{if(cpRattraperLiens(getUserData()))persist()}catch(e){console.error('compta, liens :',e)}
   var vj=kind==='g'&&CP.vue==='j', vk=kind==='m'?'m':vj?'j':'g';
   window.CP_IDX=cpIndexComptes(getUserData()||{});
   var st=CP[kind], L=cpLignes(kind), S=cpStats(L.exp,L.pay);
@@ -1131,11 +1214,20 @@ function cpjIn(f,type,o){
   return o.logo?'<span class="jd-fin cpj-fin"><span class="cpj-fin-l">'+(fLogo(v,'sm')||'')+'</span>'+inp+'</span>':inp;
 }
 /* Le statut dans la feuille : lu sur le compte (un clic ouvre sa fiche), choisi à la main ou à préciser (le menu). */
+/* Une ligne qui nomme un compte que l'app ne trouve plus (renommé avant le correctif du 27 octobre 2026, supprimé) : son
+   nom, pour dire qu'elle est à relier ; '' sinon. */
+function cpIntrouvable(e){
+  var v=String(e&&e.account||'').trim();if(!v)return '';
+  var I=window.CP_IDX||(window.CP_IDX=cpIndexComptes(getUserData()||{}));
+  if((e.cle&&I[String(e.cle).toLowerCase()])||I[v.toLowerCase()])return '';
+  var A=(getUserData()||{}).accounts||{};
+  return A[v]||Object.keys(A).some(function(k){return A[k]&&String(nomCompte(A[k])).trim().toLowerCase()===v.toLowerCase()})?'':v;
+}
 function cpjStatutLi(r){
-  var e=cpjEtat(r), x=e.x||{};
+  var e=cpjEtat(r), x=e.x||{}, intr=e.k==='vide'?cpIntrouvable(r):'';
   if(x.lie)return cpjLi(CP_SF[x.etat]||'checkmark_circle','Statut','<button type="button" class="cp-stp '+x.etat+' lie" onclick="cpjFiche(\''+esc(x.cle)+'\')" data-tip="'+esc('Lu sur le compte '+x.nom+' : ouvrir sa fiche')+'">'+(e.ic||'')+'<span>'+esc(e.lib)+'</span>'+(cpSf('chevron_right','cp-stp-l')||'')+'</button>',{sous:'Lu sur le compte'});
   return cpjLi(e.k==='vide'?'info_circle':(CP_SF[e.k]||'checkmark_circle'),'Statut','<button type="button" class="cp-stp '+e.k+'" onclick="cpStatutMenu(event,\''+r.id+'\')">'+(e.ic||'')+'<span>'+esc(e.lib)+'</span>'+(cpSf('chevron_down','cp-stp-l')||'')+'</button>',
-    {sous:e.k==='vide'?'Nomme le compte pour qu’il se lise seul':'Choisi à la main'});
+    {sous:intr?esc('« '+intr+' » n’est plus un compte suivi : relie-la'):e.k==='vide'?'Nomme le compte pour qu’il se lise seul':'Choisi à la main'});
 }
 function cpjFiche(cle){
   var go=function(){CPJ=null;cpjOv(false);cpjCoteMaj();cpStatutCompte(cle)};
@@ -1399,6 +1491,7 @@ function cpqRendre(){
       +'<div class="cpq-carte"><span class="cpj-f-lg">'+(fLogo(F)||'<span class="jd-flogo vide"></span>')+'</span>'
         +'<span class="cpq-carte-t"><b>'+esc(lib)+'</b><small>'+esc(sous)+(lotN>1?' · lot de '+lotN:'')+'</small></span>'
         +'<em>'+esc(money(Number(r.price)||0))+'</em></div>'
+      +(cpIntrouvable(r)?'<p class="cpj-note cpq-intr">« '+esc(cpIntrouvable(r))+' » n’est plus un compte suivi (renommé ou supprimé) : relie l’achat à son compte ci-dessous, ou choisis son issue.</p>':'')
       +'<div class="cpj-gr-t">Qu’est devenu ce compte ?</div>'
       +'<div class="cpq-choix" role="group" aria-label="Issue du compte">'+['cours','valide','crame','paye'].map(function(k,i){
         return '<button type="button" class="cpq-c '+k+(cur===k?' on':'')+'" aria-pressed="'+(cur===k)+'" onclick="cpqChoisir(\''+k+'\')">'
@@ -1422,7 +1515,7 @@ function cpqChoisir(k){
 }
 function cpqRelier(cle){
   var r=cpqRow(), a=((getUserData()||{}).accounts||{})[cle];if(!r||!a||cpDemo(a))return;
-  r.account=typeof nomCompte==='function'?nomCompte(a):cle; delete r.statut;
+  r.account=typeof nomCompte==='function'?nomCompte(a):cle; r.cle=cle; delete r.statut;
   CPQ.faits[r.id]='lien'; CPQ.i++;
   persist(); cpqRendre();
 }

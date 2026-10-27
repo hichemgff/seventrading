@@ -288,3 +288,25 @@ le montant reçu en euros.
   `cpRelierHTML` : son issue se lira seule), « Précédent » (←) et « Passer » (→), Échap ferme ; chaque choix s'enregistre tout
   de suite ; au bout « C'est noté » et « Terminé ». La page se redessine à la fermeture, le focus revient à la tuile.
 - Test : `cpplus.mjs` (1440 900, 390 844 ; `JD_CLAIR=1`). `compta.mjs` lit les nouveaux champs de la feuille et du CSV.
+- **Le lien d'un achat à son compte** (bug rapporté par l'utilisateur, 27 octobre 2026, capture à l'appui : « Achat · Profit
+  Trader — TPT 804915491 — À préciser », « ses comptes ont été validés ») : une ligne nommait son compte par son seul nom ;
+  **renommer le compte** (le champ du nom de sa fiche, `modal-displayname` d'`index.html`) ne touchait pas la comptabilité, et
+  le statut ne se lisait plus. Maintenant :
+  - la ligne garde aussi l'**identifiant du compte** (`cle`, jamais à l'écran ; `cpIssue` le lit d'abord) : posé à la création
+    (l'assistant de création d'`index.html`, l'onboarding), en reliant (`cpRelier`, `cpqRelier`) et par le **rattrapage**
+    `cpRattraperLiens` à chaque rendu de la page (il n'écrit que s'il change quelque chose) : une ligne qui nomme un compte
+    reçoit sa clé (le challenge et son financé portent le même nom : l'achat est celui du challenge) ; une ligne qui a sa clé
+    reprend le nom du compte (pas celle qui le nomme par son identifiant, d'un ancien import : `compta.mjs` la veut telle
+    quelle) ; un achat dont le nom ne correspond plus à aucun compte est relié au compte de la même firme **ouvert le même
+    jour** (`createdAt` = la date de la ligne posée par la création), s'il est le seul sans ligne d'achat ;
+  - **renommer** un compte (`cptaRenommer(data, cle, avant)`, à chaque touche) fait suivre ses dépenses (par la clé, ou par
+    l'ancien nom quand aucun autre compte ne le porte) et ses payouts liés (`cptaLiensDe` : le nom, sa place dans un payout
+    groupé) ;
+  - **supprimer** un compte (`removeAccount`, `deleteAccountPermanently`, `deletePassedChallenge` — le challenge figé avant que
+    son financé parte, pour garder « Payé ») fige l'issue de ses lignes d'achat (`cptaFigerIssue` : validé, cramé ou payé,
+    comme choisie à la main ; un compte en cours ne fige rien, un statut déjà choisi reste) ;
+  - une ligne qui nomme un compte introuvable le dit (`cpIntrouvable`) : dans la feuille (« « TPT 2 » n'est plus un compte
+    suivi : relie-la ») et dans le tri (relier, ou choisir l'issue).
+  - **Validé en challenge, cramé en financé** (question de l'utilisateur, même jour) : l'achat reste « Validé » (l'évaluation
+    a été réussie ; « Payé » si le financé a versé avant de cramer) ; la réussite le compte validé.
+  - Test : `cpplus.mjs`, partie 4 (le renommage, le cas déjà cassé, l'introuvable, le financé cramé, la suppression).
