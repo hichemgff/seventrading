@@ -77,7 +77,7 @@ ok(cy.apexOk.etape==='dispo'&&cy.apexOk.ret===1500&&!cy.apexOk.manque,'Apex 50K 
 ok(cy.bul9.att===true&&cy.bul9.ret===0&&cy.bul9.lim==='jours'&&/encore 1 jour de trading/.test(cy.bul9.manque),'Bulenox Master : neuf jours sur dix → « encore 1 jour de trading » ('+JSON.stringify(cy.bul9)+')');
 ok(cy.bul10.ret===1500,'le dixième jour : retirable $'+cy.bul10.ret);
 ok(/delai/.test(cy.mffPro.manque)&&cy.mffPro.ret===0,'MFF Pro : tous les 14 jours → '+cy.mffPro.manque);
-ok(!cy.live.manque&&cy.live.ret===3000,'un live n’a pas de règle de la firme ($'+cy.live.ret+')');
+ok(!cy.live.manque&&cy.live.ret===2700,'un live n’a pas de règle de la firme : ta part (90 %) de tout le gain ($'+cy.live.ret+')');
 ok(/jours✗/.test(cy.topC.conds)&&/coherence✗/.test(cy.topC.conds),'Topstep XFA Consistency : trois jours et 40 % ('+cy.topC.conds+')');
 
 // ── 3. Un challenge ──

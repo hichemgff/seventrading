@@ -33432,12 +33432,16 @@ html.v2-calme .tvn-ov,html.v2-calme .tvn-ov *{transition:none!important;animatio
   font:600 13.5px/1 -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;cursor:pointer}
 .sau-btn:hover{background:rgba(255,255,255,.2);background:light-dark(rgba(0,0,0,.12),rgba(255,255,255,.2))}
 .sau-btn:disabled{opacity:.6;cursor:default}
-.sau-x{flex:0 0 32px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.12);background:light-dark(rgba(0,0,0,.072),rgba(255,255,255,.12));color:#F5F5F7;color:light-dark(#1D1D1F,#F5F5F7);font-size:18px;line-height:1;cursor:pointer}
+.sau-x{flex:0 0 32px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.12);background:light-dark(rgba(0,0,0,.072),rgba(255,255,255,.12));color:#F5F5F7;color:light-dark(#1D1D1F,#F5F5F7);font-size:18px;line-height:1;cursor:pointer;
+  display:grid;place-items:center;padding:0}
+.sau-x:hover{background:rgba(255,255,255,.2);background:light-dark(rgba(0,0,0,.12),rgba(255,255,255,.2))}
+.sau-x:focus-visible,.sau-btn:focus-visible{outline:2px solid rgba(235,235,245,.85);outline:2px solid light-dark(rgba(0,0,0,.637),rgba(235,235,245,.85));outline-offset:2px}
 @media (max-width:560px){
-  .sau-b{left:12px;right:12px;width:auto;transform:none;bottom:max(12px,env(safe-area-inset-bottom));flex-wrap:wrap;animation-name:sau-b-in-m}
+  /* Au téléphone : la pastille et le texte, « Réessayer » sur toute la largeur dessous, la croix dans le coin. */
+  .sau-b{left:12px;right:12px;width:auto;transform:none;bottom:max(12px,env(safe-area-inset-bottom));flex-wrap:wrap;animation-name:sau-b-in-m;padding-right:56px}
   .sau-b .sau-t{flex-basis:calc(100% - 42px)}
   .sau-btn{min-height:40px;width:100%}
-  .sau-x{width:40px;height:40px;flex-basis:40px}
+  .sau-x{position:absolute;top:8px;right:8px;width:40px;height:40px}
 }
 @keyframes sau-b-in-m{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.sau-b{animation:none}}
@@ -39848,6 +39852,8 @@ function ddVisible(a){return ESSAI_DD||estDemo(a)}
    Tout ce qui additionne des comptes ne lit que le réel par défaut ; une analyse passe 'demo' en vue « Démo ». */
 function jdMondeOk(a,m){return m==='tout'?true:m==='demo'?estDemo(a):!estDemo(a)}
 function argentDD(v){return (v<0?'−':'')+'$'+Math.abs(Math.round(v)).toLocaleString('en-US')}
+// Au cent près (un payout de 375,30 $ se dit 375.30, pas 375).
+function argentDD2(v){const n=Math.round(Math.abs(Number(v)||0)*100)/100;return ((Number(v)||0)<0?'−':'')+'$'+n.toLocaleString('en-US',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})}
 /* Les payouts retirés, séance par séance : ils sortent de la balance. */
 function payoutsTotal(pd){
   return ((pd&&pd.days)||[]).reduce(function(s,d){return s+(Number(d.payout)>0?Number(d.payout):0)},0)
@@ -39858,8 +39864,8 @@ function payoutsCompte(pd){return Array.isArray(pd&&pd.retraits)?pd.retraits:[]}
 /* Tous les payouts d'un compte, séances et compte, du plus récent au plus ancien. */
 function payoutsListe(pd){
   const l=[];
-  ((pd&&pd.days)||[]).forEach(function(d,i){if(Number(d.payout)>0)l.push({date:String(d.date||'').slice(0,10),montant:Number(d.payout),seance:i,split:Number(d.payoutSplit)||0,cpta:d.payoutCpta||''})});
-  payoutsCompte(pd).forEach(function(r,i){if(r&&r.achat)return;if(Number(r.montant)>0)l.push({date:String(r.date||'').slice(0,10),montant:Number(r.montant),compte:i,split:Number(r.split)||0,cpta:r.cpta||'',groupe:!!r.groupe})});
+  ((pd&&pd.days)||[]).forEach(function(d,i){if(Number(d.payout)>0)l.push({date:String(d.date||'').slice(0,10),montant:Number(d.payout),seance:i,split:Number(d.payoutSplit)||0,cpta:d.payoutCpta||'',part:!!d.payoutPart})});
+  payoutsCompte(pd).forEach(function(r,i){if(r&&r.achat)return;if(Number(r.montant)>0)l.push({date:String(r.date||'').slice(0,10),montant:Number(r.montant),compte:i,split:Number(r.split)||0,cpta:r.cpta||'',groupe:!!r.groupe,part:!!r.part})});
   return l.sort(function(a,b){return (b.date||'').localeCompare(a.date||'')});
 }
 /* Les sorties du solde qui ne sont pas des payouts : un achat réglé avec l'argent d'un financé (un nouveau compte, un
@@ -39958,6 +39964,27 @@ function splitSource(a){
   return tx.length?tx[0]:'';
 }
 function payoutNet(brut,split){return Math.round((Number(brut)||0)*(Number(split)||100))/100}
+/* « Ta part sort du compte » (demande de l'utilisateur, 27 octobre 2026 : « si j'ai fait 417 $ sur un live qui a un 90/10, il
+   faut retirer, si je signale un payout, seulement les 90 %, pas la totalité ; adapte à toutes les prop firms et à tous les
+   profit splits ») : un payout signalé depuis ce jour ne retire du compte que ta part du profit — c'est aussi ce que tu
+   reçois ; la part de la firme reste dans le solde. Il porte `part` (un retrait du compte), `payoutPart` (une séance), `pu`
+   (sa ligne de la comptabilité : Reçu = ta part, Demandé = le profit qu'elle consomme, Frais = la part de la firme). Les
+   payouts d'avant gardent leur sens : leur montant (brut) sortait du compte, ta part en était le montant × le split. */
+const PAYOUT_PART_DEPUIS='2026-10-27';
+function payoutEstPart(o){return !!(o&&(o.part||o.payoutPart))}
+// Ce que le trader a reçu d'un payout du compte (un retrait, une séance, ou une entrée de payoutsListe).
+function payoutPour(o){
+  if(!o)return 0;
+  const m=Number(o.montant!=null?o.montant:o.payout)||0;
+  if(payoutEstPart(o))return Math.round(m*100)/100;
+  return payoutNet(m,Number(o.split!=null?o.split:o.payoutSplit)||100);
+}
+// Le profit qu'un payout consomme : sa part ÷ le split (la part de la firme reste dans le compte), ou son montant d'avant.
+function payoutProfit(o){
+  if(!o)return 0;
+  const m=Number(o.montant!=null?o.montant:o.payout)||0, sp=Number(o.split!=null?o.split:o.payoutSplit)||100;
+  return payoutEstPart(o)?cptaBrut(m,sp):m;
+}
 /* Pose, met à jour ou efface la ligne de la comptabilité liée à `o`
    (un retrait du compte, ou une séance). */
 function cptaPayoutSync(data,nom,o,cle,montant,date,split,lib){
@@ -39982,9 +40009,12 @@ function cptaPayoutSync(data,nom,o,cle,montant,date,split,lib){
   row.date=date||todayISO();
   row.propfirm=a.propFirm||'';
   row.account=nomCompte(a);
-  row.brut=Math.round(montant*100)/100;delete row.brutAuto;
-  if(!row.recuSaisi)row.amount=payoutNet(montant,split);
-  row.comment=lib+(row.recuSaisi?'':' · split '+split+' %');
+  // Ta part sort du compte (payoutEstPart) : le reçu est ce montant, le demandé le profit qu'il consomme.
+  const part=payoutEstPart(o);
+  row.brut=part?cptaBrut(montant,split):Math.round(montant*100)/100;delete row.brutAuto;
+  if(part)row.pu=1;else delete row.pu;
+  if(!row.recuSaisi)row.amount=part?Math.round(montant*100)/100:payoutNet(montant,split);
+  row.comment=lib+(row.recuSaisi?'':part?(Number(split)<100?' · ta part, '+split+' % (celle de la firme reste dans le compte)':''):' · split '+split+' %');
 }
 /* ── Et dans l'autre sens : un payout saisi dans le registre de la comptabilité ──
    Une ligne qui nomme un compte financé (ou Live) sort aussi de son solde : elle
@@ -40036,7 +40066,8 @@ function cptaGroupeParts(data,row){
     const pd=C.a.funded||{days:[]};
     const rang=payoutsListe(pd).filter(function(x){return (x.date||'')<date&&!(x.cpta===row.id)}).length;
     const sp=Number(row.split)>0?Number(row.split):splitDefaut(C.a,rang);
-    const m=brut>0&&!row.brutAuto?cptaPart(brut,i,n):cptaBrut(cptaPart(net,i,n),sp);
+    // Ta part sort du compte (row.pu) : chaque compte perd sa part du reçu ; avant, sa part du demandé.
+    const m=row.pu?(net>0?cptaPart(net,i,n):payoutNet(cptaPart(brut,i,n),sp)):brut>0&&!row.brutAuto?cptaPart(brut,i,n):cptaBrut(cptaPart(net,i,n),sp);
     return {C:C,sp:sp,m:m,date:date};
   });
 }
@@ -40045,11 +40076,14 @@ function cptaGroupeVersComptes(data,row,geste){
   if(!geste&&Ls.length)return false;
   Ls.forEach(cptaDelier);
   if(!(Number(row.amount)>0||Number(row.brut)>0))return Ls.length>0;
+  // Un payout groupé neuf : ta part sort de chaque compte (un payout d'avant garde son sens).
+  if(!Ls.length&&(geste||String(row.date||'').slice(0,10)>=PAYOUT_PART_DEPUIS))row.pu=1;
   const P=cptaGroupeParts(data,row);
   P.forEach(function(x){
     const pd=x.C.a.funded||(x.C.a.funded={days:[]});
     if(!Array.isArray(pd.retraits))pd.retraits=[];
-    pd.retraits.push({date:x.date,montant:x.m,split:x.sp,cpta:row.id,manuel:true,groupe:true});
+    const rt={date:x.date,montant:x.m,split:x.sp,cpta:row.id,manuel:true,groupe:true};if(row.pu)rt.part=true;
+    pd.retraits.push(rt);
     x.C.a.payoutSorti=true;if(!x.C.a.payoutAt||x.date>x.C.a.payoutAt)x.C.a.payoutAt=x.date;
   });
   return P.length>0||Ls.length>0;
@@ -40057,7 +40091,7 @@ function cptaGroupeVersComptes(data,row,geste){
 function cptaDelier(L){
   if(!L)return;
   if(L.type==='r'){const l=L.pd.retraits;l.splice(l.indexOf(L.o),1)}
-  else{L.o.payout=0;delete L.o.payoutCpta;delete L.o.payoutSplit}
+  else{L.o.payout=0;delete L.o.payoutCpta;delete L.o.payoutSplit;delete L.o.payoutPart}
   if(!payoutsListe(L.pd).length){delete L.a.payoutSorti;delete L.a.payoutAt}
 }
 function cptaBrut(net,split){return Math.round((Number(net)||0)*10000/(Number(split)||100))/100}
@@ -40066,8 +40100,13 @@ function cptaBrut(net,split){return Math.round((Number(net)||0)*10000/(Number(sp
 function cptaBrutEstime(data,row){
   const net=Number(row.amount)||0;if(!(net>0))return 0;
   if(cptaGroupe(row)){
-    const P=cptaGroupeParts(data,Object.assign({},row,{brutAuto:true}));
-    if(P.length)return Math.round(P.reduce(function(s,x){return s+x.m},0)*100)/100;
+    // Le demandé d'un payout groupé = le profit que consomment les parts (chaque part ÷ son split) ; un même split pour tous :
+    // le reçu entier ÷ ce split (1 000 $, pas 3 × 333,33 $).
+    const P=cptaGroupeParts(data,Object.assign({},row,{brutAuto:true,pu:0}));
+    if(P.length){
+      if(P.every(function(x){return x.sp===P[0].sp}))return cptaBrut(net,P[0].sp);
+      return Math.round(P.reduce(function(s,x){return s+x.m},0)*100)/100;
+    }
   }
   const C=cptaCompteDe(data,row.account),a=C?C.a:{propFirm:row.propfirm||''};
   const cle=String(row.account||'').trim().toLowerCase(),d=String(row.date||'');
@@ -40088,10 +40127,11 @@ function cptaLigneVersCompte(data,row,geste){
   const date=String(row.date||'').slice(0,10)||todayISO();
   if(L){
     // Rattrapage : une ligne venue du compte montre ce qui en est sorti.
-    if(!geste){if(!(brut>0)&&!(L.type==='r'&&L.o.manuel)){row.brut=Number(L.type==='r'?L.o.montant:L.o.payout)||0;if(!(row.brut>0))delete row.brut}return false}
+    if(!geste){if(!(brut>0)&&!(L.type==='r'&&L.o.manuel)){row.brut=payoutProfit(L.o);if(!(row.brut>0))delete row.brut}return false}
     if(!C||C.a!==L.a||!(net>0||brut>0)){cptaDelier(L);return cptaLigneVersCompte(data,row,geste)}
     const sp=Number(L.type==='r'?L.o.split:L.o.payoutSplit)||splitDefaut(L.a,0);
-    const m=brut>0?brut:cptaBrut(net,sp);
+    // Ta part sort du compte : le compte perd le reçu ; un payout d'avant, le demandé.
+    const m=payoutEstPart(L.o)?(net>0?net:payoutNet(brut,sp)):brut>0?brut:cptaBrut(net,sp);
     if(L.type==='r'){L.o.montant=m;L.o.date=date}else L.o.payout=m;
     return true;
   }
@@ -40104,9 +40144,15 @@ function cptaLigneVersCompte(data,row,geste){
   if(d){d.payoutCpta=row.id;return true}
   const r=payoutsCompte(pd).find(function(x){return !x.achat&&Number(x.montant)>0&&libre(x.cpta)&&proche(x.date)&&pareil(Number(x.montant),Number(x.split)||100)});
   if(r){r.cpta=row.id;return true}
-  const rang=payoutsListe(pd).filter(function(x){return (x.date||'')<date}).length,sp=splitDefaut(C.a,rang);
+  const rang=payoutsListe(pd).filter(function(x){return (x.date||'')<date}).length,sp=Number(row.split)>0?Number(row.split):splitDefaut(C.a,rang);
   if(!Array.isArray(pd.retraits))pd.retraits=[];
-  pd.retraits.push({date:date,montant:brut>0?brut:cptaBrut(net,sp),split:sp,cpta:row.id,manuel:true});
+  // Un lien neuf (une ligne saisie dans la comptabilité, un payout du centre d'ajout) : ta part (le reçu) sort du compte, la
+  // part de la firme y reste. Une ligne d'autrefois rattrapée au chargement (datée d'avant ce changement) garde son sens :
+  // son demandé sort du compte.
+  if(geste||date>=PAYOUT_PART_DEPUIS){
+    row.pu=1;
+    pd.retraits.push({date:date,montant:net>0?Math.round(net*100)/100:payoutNet(brut,sp),split:sp,cpta:row.id,manuel:true,part:true});
+  }else pd.retraits.push({date:date,montant:brut>0?brut:cptaBrut(net,sp),split:sp,cpta:row.id,manuel:true});
   C.a.payoutSorti=true;if(!C.a.payoutAt||date>C.a.payoutAt)C.a.payoutAt=date;
   return true;
 }
@@ -40132,24 +40178,35 @@ async function signalerPayout(nom,pre){
   const pd0=a[a.phase||'funded'];
   const rang=payoutsListe(pd0).length, sp=splitDefaut(a,rang), st=splitSource(a);
   const lire=function(v){return parseFloat(String(v||'').replace(/\s/g,'').replace(',','.'))};
+  // Ta part sort du compte (payoutEstPart) : le montant est ton payout — ce que tu retires et reçois, ta part du profit ;
+  // la part de la firme reste dans le solde. Prérempli avec ce qui est retirable maintenant (fundedCycle : ta part du gain
+  // au-dessus du buffer, dans les règles de la firme) ; le profit split change, le montant prérempli suit.
+  let C0=null;try{C0=fundedCycle(a,pd0)}catch(_){C0=null}
+  const auto=function(p){if(!C0||!(C0.libre>0))return 0;const s0=(C0.s||1)*100;return Math.round(C0.libre*(p>0&&p<=100?p:s0)/s0*100)/100};
   const part=function(m,p){
-    return m>0&&p>0&&p<=100?'Tu touches '+argentDD(payoutNet(m,p))+' ('+p+' %) : ce montant rejoint la comptabilité comme payout.'
-      :'Le montant retiré sort du solde du compte ; ta part, après le profit split, rejoint la comptabilité.';
+    if(!(m>0))return 'Ton payout sort du solde du compte et rejoint ta comptabilité ; la part de la firme (le profit split) reste dans le solde.';
+    if(!(p>0&&p<=100)||p>=100)return 'Ton payout de '+argentDD2(m)+' sort du solde du compte et rejoint ta comptabilité.';
+    const pr=cptaBrut(m,p);
+    return 'Ton payout de '+argentDD2(m)+' sort du solde : c’est ta part ('+p+' %) d’un profit de '+argentDD2(pr)+'. La part de la firme ('+argentDD2(Math.round((pr-m)*100)/100)+', '+Math.round((100-p)*100)/100+' %) reste dans le solde du compte.';
   };
-  const pm=Number(pre.montant)>0?Math.round(Number(pre.montant)*100)/100:0, pd8=/^\d{4}-\d{2}-\d{2}$/.test(String(pre.date||''))?String(pre.date):todayISO();
+  const pm=Number(pre.montant)>0?Math.round(Number(pre.montant)*100)/100:auto(sp), pd8=/^\d{4}-\d{2}-\d{2}$/.test(String(pre.date||''))?String(pre.date):todayISO();
+  let tape=Number(pre.montant)>0;
   const r=await cpfDialogue({titre:pre.titre||'Signaler un payout',sous:nomCompte(a),
     texte:(pre.texte?pre.texte+' ':'')+part(pm,sp),
-    champs:[{k:'montant',l:'Montant retiré du compte ($)',ph:'ex. 1500',v:pm?String(pm):undefined},
+    champs:[{k:'montant',l:'Ton payout ($)',ph:'ex. 1500',v:pm?String(pm):undefined,aide:C0&&C0.libre>0&&!Number(pre.montant)?'Ce qui est retirable maintenant : ta part du profit, dans les règles de la firme.':'Ce que tu retires et reçois : ta part du profit.'},
       {k:'split',l:'Profit split (ta part, %)',v:String(sp),ph:'ex. 90',aide:st?'Chez '+(a.propFirm||'la firme')+' : '+st:'Aucun profit split connu pour cette firme : ajuste-le.'},
       {k:'date',l:'Date',v:new Date(pd8+'T00:00:00').toLocaleDateString('fr-FR'),ph:'jj/mm/aaaa'}],
     ok:pre.ok||'Signaler',
     surSaisie:function(el,ov){
-      const t=ov.querySelector('.cpf-dlg-t'),m=lire(ov.querySelector('[data-k="montant"]').value),p=lire(ov.querySelector('[data-k="split"]').value);
-      if(t)t.textContent=part(m,p);
+      const t=ov.querySelector('.cpf-dlg-t'),im=ov.querySelector('[data-k="montant"]'),p=lire(ov.querySelector('[data-k="split"]').value);
+      if(el===im)tape=true;
+      // Le profit split change et le montant vient de Minotor : il suit (ta part du même profit).
+      else if(el&&el.dataset&&el.dataset.k==='split'&&!tape){const v=auto(p);if(v>0)im.value=String(v)}
+      if(t)t.textContent=(pre.texte?pre.texte+' ':'')+part(lire(im.value),p);
     },
     verifier:function(v){
       const n=lire(v.montant), p=lire(v.split);
-      if(!(n>0))return 'Indique le montant retiré.';
+      if(!(n>0))return 'Indique ton payout.';
       if(!(p>0&&p<=100))return 'Le profit split est un pourcentage entre 1 et 100.';
       if(!isoSaisie(v.date))return 'Date attendue : jj/mm/aaaa.';
       return '';
@@ -40158,7 +40215,7 @@ async function signalerPayout(nom,pre){
   const pd=a[a.phase||'funded'];
   if(!Array.isArray(pd.retraits))pd.retraits=[];
   const iso=isoSaisie(r.date), n=Math.round(lire(r.montant)*100)/100, p=Math.round(lire(r.split)*100)/100;
-  const ret={date:iso,montant:n,split:p};
+  const ret={date:iso,montant:n,split:p,part:true};
   if(pre.tvp)ret.tvp=pre.tvp;
   pd.retraits.push(ret);
   // Un split différent de celui de la firme : il vaut pour les payouts suivants.
@@ -40733,6 +40790,12 @@ function fundedCycle(acc,pd,total){
   const po=payoutsTotal(pd), solde=size+total-po, gain=solde-size;
   const l=payoutsListe(pd), n=l.length+1, der=l.length?l[0].montant:0;
   const R=payoutRegle(acc), BC=bufferCompte(acc,R), B=BC.v, CAP=prCapPour(R.cap,n,der);
+  // Le profit split du prochain payout : ta part (s) du gain au-dessus du buffer est ce qui peut sortir du compte ; la part de
+  // la firme y reste (demande de l'utilisateur, 27 octobre 2026 : un live 90/10 à +417 $ ne retire que 375,30 $).
+  let s=1;try{const sp=typeof splitDefaut==='function'?Number(splitDefaut(acc,l.length)):100;if(sp>0&&sp<100)s=sp/100}catch(_){s=1}
+  // La part de la firme laissée dans le compte par les payouts d'avant (le profit qu'ils ont consommé moins ta part) : elle
+  // est dans le solde, pas à toi — le prochain retirable se compte sans elle.
+  const retenu=Math.round(l.reduce(function(t,x){return t+(x.part?Math.max(0,payoutProfit(x)-x.montant):0)},0)*100)/100, gainT=gain-retenu;
   // Un payout chaque jour dès le premier, sans buffer (le compte live PRO+ de Take Profit Trader) : tout gain au-dessus du
   // solde de départ se retire, sans palier à atteindre ; un buffer ou un payout visé saisis reprennent la main.
   const jour1=!!R.jour1&&!(B>0)&&!(Number(acc.payoutVise)>0);
@@ -40745,7 +40808,8 @@ function fundedCycle(acc,pd,total){
   else if(/apex/i.test(acc.propFirm||'')&&acc.apexPayoutLocked&&Number(acc.apexPayout)>B){P=Number(acc.apexPayout)-B;pSrc='saisi'}
   else if(R.min>0){P=R.min;pSrc='minimum'}
   else if(CAP.v>0){P=CAP.v;pSrc='plafond'}
-  else{P=der||B||objectifGlobal(pd,'funded')||1000;pSrc=der?'dernier':B?'buffer':'objectif'}
+  // Le dernier payout comme cible : ta part de ce payout (un payout d'avant le 27 octobre 2026 avait laissé sortir le profit).
+  else{const derP=l.length?payoutPour(l[0]):0;P=derP||B||objectifGlobal(pd,'funded')||1000;pSrc=derP?'dernier':B?'buffer':'objectif'}
   if(R.min>0&&P<R.min)P=R.min;
   if(!(P>0)&&!jour1)P=1000;
   // L'objectif de ce payout : le 1er sur le gain, les suivants sur le profit fait depuis le dernier retrait.
@@ -40753,7 +40817,7 @@ function fundedCycle(acc,pd,total){
   let depuis=gain;
   if(n>1&&obj>0){const dp=prDepuis(pd,l[0].date);depuis=dp==null?gain:dp}
   // Le gain à atteindre pour retirer le payout visé : le buffer gardé, la part du gain, l'objectif.
-  let need=B+P;
+  let need=B+P/s+retenu;
   if(R.pct>0)need=Math.max(need,P/R.pct);
   if(obj>0)need=Math.max(need,gain-depuis+obj);
   // Les séances du cycle (depuis le dernier payout), leur profit, la meilleure ; la cohérence : la meilleure journée ne
@@ -40765,10 +40829,10 @@ function fundedCycle(acc,pd,total){
   if(coh>0&&best>0)need=Math.max(need,gain-cP+best/coh);
   need=Math.round(need*100)/100;
   // Ce qui peut sortir maintenant.
-  const dessus=Math.max(0,gain-B);
-  let ret=dessus, lim='';
+  const dessus=Math.max(0,gainT-B);
+  let ret=Math.round(dessus*s*100)/100, lim=s<1&&dessus>0?'split':'';
   if(CAP.v>0&&ret>CAP.v){ret=CAP.v;lim='plafond'}
-  if(R.pct>0&&ret>R.pct*Math.max(0,gain)){ret=Math.max(0,R.pct*gain);lim='part'}
+  if(R.pct>0&&ret>R.pct*Math.max(0,gainT)){ret=Math.max(0,R.pct*gainT);lim='part'}
   if(obj>0&&depuis<obj){ret=0;lim='objectif'}
   else if(R.min>0&&ret>0&&ret<R.min){ret=0;lim='minimum'}
   // Les jours du cycle (la règle de la firme) : jours de trading, jours gagnants au-dessus du minimum, la cohérence, un
@@ -40794,17 +40858,17 @@ function fundedCycle(acc,pd,total){
   let r;
   const base=obj>0?Math.max(B,gain-depuis):B, attente=manque.some(function(c){return c.k!=='coherence'});
   // Chaque jour dès le premier : sans gain dans le compte, le payout attend le prochain (reste : la perte à reprendre).
-  if(jour1&&!(gain>0))r={etape:'payout',cible:size+Math.max(0,need),reste:Math.max(0,need-gain),pct:0};
+  if(jour1&&!(gainT>0))r={etape:'payout',cible:size+Math.max(0,need),reste:Math.max(0,need-gain),pct:0};
   else if(B>0&&gain<B)r={etape:'buffer',cible:size+B,reste:B-gain,pct:Math.max(0,gain)/B*100};
   else if(gain<need)r={etape:'payout',cible:size+need,reste:need-gain,pct:Math.max(0,gain-base)/Math.max(.01,need-base)*100};
   else if(attente)r={etape:'payout',cible:size+need,reste:0,pct:100,attente:true};   // l'argent est là, des jours manquent
   else r={etape:'dispo',cible:size+need,reste:0,pct:100};
   r.conds=conds;r.manque=manque;r.cJ={j:nJ,g:nG,best:best,cP:cP,coh:coh};r.attente=!!r.attente;
-  r.B=B;r.P=P;r.n=n;r.libre=ret;r.dessus=dessus;r.gain=gain;r.solde=solde;r.po=po;r.apex=false;r.bSrc=B>0?BC.src:'';
+  r.B=B;r.P=P;r.n=n;r.libre=ret;r.dessus=dessus;r.gain=gain;r.solde=solde;r.po=po;r.apex=false;r.bSrc=B>0?BC.src:'';r.s=s;r.retenu=retenu;
   r.R=R;r.capN=CAP;r.lim=lim;r.obj=obj;r.depuis=depuis;r.need=need;r.pSrc=pSrc;r.min=R.min;r.fini=R.nMax>0&&n>R.nMax;r.jour1=jour1;
   r.pct=Math.max(0,Math.min(100,r.pct));
   // Sur toute la course : du départ au payout visé.
-  r.pctTout=jour1?(gain>0?100:0):need>0?Math.max(0,Math.min(100,gain/need*100)):0;
+  r.pctTout=jour1?(gainT>0?100:0):need>0?Math.max(0,Math.min(100,gain/need*100)):0;
   return r;
 }
 /* La règle d'une évaluation (un challenge) dans le comparateur : les jours de trading minimum (`jours`) et la constance
@@ -41014,10 +41078,15 @@ function seanceChampsHTML(i,d){
       +'onchange="updateDay('+i+',\'ddReste\',this.value)"/></div>';
   }
   if(currentPhase==='funded'){
-    h+='<div class="day-field"><div class="day-field-label">Payout retiré sur cette séance ($)</div>'
+    // Ton payout (ta part du profit, après le profit split) : il sort du solde ; la part de la firme y reste. Un payout de
+    // séance d'avant (payoutPart absent) garde son sens : son montant sortait du compte, ta part en était un pourcentage.
+    const neuf=!(Number(d.payout)>0)||d.payoutPart;
+    h+='<div class="day-field"><div class="day-field-label">'+(neuf?'Ton payout sur cette séance ($)':'Payout retiré sur cette séance ($)')+'</div>'
       +'<input type="number" min="0" step="0.01" value="'+(Number(d.payout)>0?d.payout:'')+'" placeholder="0" '
       +'onchange="updateDay('+i+',\'payout\',this.value)"/>'
-      +(Number(d.payout)>0&&Number(d.payoutSplit)>0?'<div class="po-net">Ta part : '+argentDD(payoutNet(d.payout,d.payoutSplit))+' ('+d.payoutSplit+' %) · en comptabilité</div>':'')
+      +(Number(d.payout)>0&&Number(d.payoutSplit)>0?(d.payoutPart
+          ?(Number(d.payoutSplit)<100?'<div class="po-net">Ta part ('+d.payoutSplit+' %) d’un profit de '+argentDD2(payoutProfit(d))+' : la part de la firme reste dans le compte · en comptabilité</div>':'<div class="po-net">En comptabilité</div>')
+          :'<div class="po-net">Ta part : '+argentDD(payoutNet(d.payout,d.payoutSplit))+' ('+d.payoutSplit+' %) · en comptabilité</div>'):'')
       +'</div>';
   }
   return h;
@@ -41732,7 +41801,8 @@ function jdEcrireUser(ref,data){
   const e=String((currentUser&&currentUser.email)||'').trim().toLowerCase();
   if(B30_DOCS.indexOf(e)<0||!F.deleteField||!F.FieldPath)return F.setDoc(ref,jdPourEcrire(data));
   const copie=jdPourEcrire(Object.assign({},data)); delete copie.before30;
-  (window._jdCles||[]).forEach(function(k){if(!(k in copie))copie[k]=F.deleteField()});
+  // _z (les gros champs compressés, outils/sauvegarde/) : effacé quand rien n'est plus compressé, sinon il resterait périmé.
+  (window._jdCles||[]).concat(['_z']).forEach(function(k){if(!(k in copie))copie[k]=F.deleteField()});
   const cles=Object.keys(copie);
   return F.setDoc(ref,copie,{mergeFields:cles.map(function(k){return new F.FieldPath(k)})}).then(function(){
     window._jdCles=Object.keys(data).filter(function(k){return k!=='before30'});
@@ -43898,7 +43968,9 @@ function updateDay(idx,field,val,el){
         const rang=payoutsListe(acc[currentPhase]).filter(function(x){return x.seance!==idx}).length;
         day.payoutSplit=splitDefaut(acc,rang);
       }
-      if(!(day.payout>0))delete day.payoutSplit;
+      // Un payout neuf sur la séance : ta part sort du compte (payoutEstPart) ; un payout d'avant garde son sens.
+      if(day.payout>0&&!day.payoutCpta)day.payoutPart=true;
+      if(!(day.payout>0)){delete day.payoutSplit;delete day.payoutPart}
       cptaPayoutSync(data,currentAccount,day,'payoutCpta',day.payout||0,String(day.date||'').slice(0,10),day.payoutSplit,'Payout de la séance');
       // Le dernier payout effacé : la carte ne dit plus « Payout sorti » (comme retirerPayout).
       if(!(day.payout>0)&&!payoutsListe(acc[currentPhase]).length){delete acc.payoutSorti;delete acc.payoutAt}
@@ -62083,7 +62155,7 @@ function apSpark(L,o){
    4. Le bandeau (#sau-b) : tant qu'une écriture échoue, il reste en bas de l'écran, dit pourquoi et propose « Réessayer » ; à
       85 % de la limite, il prévient. Et « Récupérer depuis une copie » (Mon profil → Mes données) : un fichier « Télécharger »
       d'avant, dont Minotor n'ajoute que ce qui manque, sans rien retirer ni remplacer. */
-var SAU={seuil:450*1024, min:20, limite:1048576, alerte:.85, emb:{}, deb:{}, illisibles:{}, b30:0, taille:0,
+var SAU={seuil:450*1024, min:20, limite:1048576, alerte:.85, emb:{}, deb:{}, illisibles:{}, zch:{}, zIll:{}, zMin:8*1024, b30:0, taille:0, fermeKo:'',
   echec:null, garde:false, gardeAt:0, aEffacer:[], file:null, idb:null, tab:Math.random().toString(36).slice(2,10), vol:0, dernierVite:null,
   tailles:(typeof WeakMap==='function')?new WeakMap():null, ferme:false};
 
@@ -62140,8 +62212,8 @@ function sauCarnets(doc,fn){
 /* Emballe une copie (déjà propre) avant l'écriture : rien sous 450 Ko ; au-delà, chaque carnet d'au moins 20 trades. Un
    carnet qui porte encore sa chaîne (on n'a pas su la lire ici) n'est jamais touché. */
 function sauEmballer(doc){
-  if(!doc||typeof doc!=='object'||!doc.accounts||typeof doc.accounts!=='object'||!sauDispo())return doc;
-  if(sauTailleDoc(doc)>=SAU.seuil){
+  if(!doc||typeof doc!=='object'||!sauDispo())return doc;
+  if(doc.accounts&&typeof doc.accounts==='object'&&sauTailleDoc(doc)>=SAU.seuil){
     sauCarnets(doc,function(tv,cle){
       if(typeof tv.tz==='string')return;
       if(!Array.isArray(tv.trades)||tv.trades.length<SAU.min)return;
@@ -62149,13 +62221,81 @@ function sauEmballer(doc){
       catch(e){console.error('carnet non compressé ('+cle+') :',e)}
     });
   }
+  return sauEmballerChamps(doc);
+}
+/* Les gros champs (bug du 27 octobre 2026 : « Ton espace dépasse la taille maximale d'un document », alors que les carnets
+   étaient déjà compressés — le catalogue de Cycles, recopié du comparateur, pèse à lui seul ~300 Ko pour un trader qui a le
+   swing, et les équations, la Discipline, les positions grossissent chaque jour). Les carnets compressés, le document dépasse
+   encore 450 Ko : ses plus gros champs de premier niveau partent compressés, un à un, du plus gros au plus petit, jusqu'à
+   repasser sous le seuil — chacun en une chaîne de doc._z (`_z.catalogue` = « z1: » + son JSON compressé). Jamais : accounts
+   (l'admin y retire un compte, les carnets y sont déjà compressés), notifs et pass (écrits seuls, jdSauverChamps), before30,
+   ni la comptabilité du document de Hichem (le site Before 30 la lit). En mémoire, rien ne change. */
+var SAU_Z_NON={accounts:1,notifs:1,pass:1,before30:1,_v:1,_z:1,__email:1};
+function sauB30Doc(doc){
+  if(doc&&doc.before30!==undefined)return true;
+  if(SAU.b30>0)return true;
+  try{var e=String((typeof currentUser!=='undefined'&&currentUser&&currentUser.email)||'').trim().toLowerCase();return typeof B30_DOCS!=='undefined'&&B30_DOCS.indexOf(e)>=0}catch(_){return false}
+}
+// La chaîne d'un champ, gardée tant que son contenu ne change pas (une écriture par seconde ne recompresse rien).
+function sauZChamp(k,v){
+  var s=JSON.stringify(v), m=SAU.zch[k];
+  if(m&&m.s===s)return m.z;
+  var z='z1:'+sauB64(fflate.deflateSync(fflate.strToU8(s),{level:6}));
+  if(sauLireZ(z)!==s)throw new Error('champ '+k+' : la relecture ne redonne pas le même contenu');
+  SAU.zch[k]={s:s,z:z};
+  return z;
+}
+function sauEmballerChamps(doc){
+  if(!doc||typeof doc!=='object'||!sauDispo())return doc;
+  var t=sauTailleDoc(doc);
+  if(t<SAU.seuil)return doc;
+  var Z=(doc._z&&typeof doc._z==='object'&&!Array.isArray(doc._z))?doc._z:{}, b30=sauB30Doc(doc);
+  var L=Object.keys(doc).filter(function(k){
+    if(SAU_Z_NON[k]||(k==='accounting'&&b30)||typeof Z[k]==='string')return false;
+    var v=doc[k];return v!==null&&typeof v==='object';
+  }).map(function(k){return [k,sauTaille(doc[k])]}).filter(function(x){return x[1]>=SAU.zMin})
+    .sort(function(a,b){return b[1]-a[1]||(a[0]<b[0]?-1:1)});
+  for(var i=0;i<L.length&&t>=SAU.seuil;i++){
+    var k=L[i][0];
+    try{var z=sauZChamp(k,doc[k]);Z[k]=z;delete doc[k];t+=sauOctets(z)+1-L[i][1]}
+    catch(e){console.error('champ non compressé ('+k+') :',e)}
+  }
+  if(Object.keys(Z).length)doc._z=Z;else delete doc._z;
   return doc;
+}
+/* Un champ compressé et le même champ écrit en clair à côté (une version d'avant, pas rechargée) : le clair passe devant,
+   la chaîne apporte ce qui lui manque — objet par objet, une liste reste celle du clair. */
+function sauFusionZ(z,c){
+  if(!c||typeof c!=='object'||Array.isArray(c)||!z||typeof z!=='object'||Array.isArray(z))return c;
+  var o={};
+  Object.keys(z).forEach(function(k){o[k]=z[k]});
+  Object.keys(c).forEach(function(k){o[k]=(k in z)?sauFusionZ(z[k],c[k]):c[k]});
+  return o;
+}
+function sauDeballerChamps(doc){
+  var Z=doc._z;
+  if(!Z||typeof Z!=='object'||Array.isArray(Z)){if(Z!==undefined)delete doc._z;return}
+  Object.keys(Z).forEach(function(k){
+    var z=Z[k];
+    if(typeof z!=='string'){delete Z[k];return}
+    if(!sauDispo()){SAU.zIll[k]=1;return}
+    var s,v;
+    try{
+      var m=SAU.zch[k];
+      s=(m&&m.z===z)?m.s:sauLireZ(z);v=JSON.parse(s);
+    }catch(e){console.error('champ illisible ('+k+') :',e);SAU.zIll[k]=1;return}
+    if(doc[k]!==undefined&&doc[k]!==null)doc[k]=sauFusionZ(v,doc[k]);
+    else{doc[k]=v;SAU.zch[k]={s:s,z:z}}                   // la même chaîne repartira telle quelle
+    delete Z[k];delete SAU.zIll[k];
+  });
+  if(!Object.keys(Z).length)delete doc._z;
 }
 /* Déballe un document lu (snap.data() : un objet neuf à chaque lecture), en place. Une version d'avant qui a écrit des
    trades à côté de la chaîne : ils s'ajoutent (par identifiant). Une chaîne illisible reste telle quelle. */
 function sauDeballer(doc){
   if(!doc||typeof doc!=='object')return doc;
   if(doc.before30!==undefined){try{SAU.b30=sauTaille(doc.before30)+9}catch(_){}}
+  sauDeballerChamps(doc);
   sauCarnets(doc,function(tv,cle){
     if(typeof tv.tz!=='string')return;
     if(!sauDispo()){SAU.illisibles[cle]=1;return}
@@ -62388,8 +62528,17 @@ var SAU_TXT={
   donnee:'Le serveur a refusé une donnée de ton espace.',
   autre:'Le serveur a refusé l’écriture.'
 };
+/* La croix (demande de l'utilisateur, 27 octobre 2026 : « j'ai compris ce message, il faut que je puisse l'enlever ») : le
+   bandeau se range pour cet épisode — un échec masqué ne revient qu'avec une autre raison, ou un nouvel échec après une
+   écriture réussie ; « presque plein », pour la visite. Les écritures continuent de repartir, la copie de secours reste. */
+function sauCleEchec(E){return E?String(E.at)+'|'+E.r:''}
+function sauMasquer(){
+  if(SAU.echec)SAU.fermeKo=sauCleEchec(SAU.echec);else SAU.ferme=true;
+  sauBandeau();
+}
 function sauBandeau(){
   var b=document.getElementById('sau-b'), E=SAU.echec, P=!E&&SAU.taille>SAU.limite*SAU.alerte&&!SAU.ferme;
+  if(E&&SAU.fermeKo&&SAU.fermeKo===sauCleEchec(E))E=null;
   if(!E&&!P){if(b)b.hidden=true;return}
   if(!b){
     b=document.createElement('div');b.id='sau-b';b.className='sau-b';b.setAttribute('role','status');b.setAttribute('aria-live','polite');
@@ -62400,11 +62549,12 @@ function sauBandeau(){
     var garde=SAU.gardeAt?'Ils sont gardés sur cet appareil depuis '+sauHeure(SAU.gardeAt)+' : garde cette page ouverte ou reviens plus tard, rien ne se perd.'
       :'Garde cette page ouverte : Minotor les garde en mémoire.';
     h=ic+'<div class="sau-t"><b>Tes changements ne sont pas encore enregistrés</b><span data-tip="'+esc(E.msg||E.code)+'">'+esc(SAU_TXT[E.r]||SAU_TXT.autre)+' '+esc(garde)+'</span></div>'
-      +'<button type="button" class="sau-btn" onclick="sauReessayer()">Réessayer</button>';
+      +'<button type="button" class="sau-btn" onclick="sauReessayer()">Réessayer</button>'
+      +'<button type="button" class="sau-x" aria-label="Masquer ce message" onclick="sauMasquer()">×</button>';
     b.className='sau-b ko';
   }else{
     h=ic+'<div class="sau-t"><b>Ton espace est presque plein</b><span>'+esc(Math.round(SAU.taille/1024))+' Ko sur 1 024 Ko : les carnets de trades en prennent la plus grande part. Préviens-nous, on t’aide à faire de la place.</span></div>'
-      +'<button type="button" class="sau-x" aria-label="Fermer" onclick="SAU.ferme=true;sauBandeau()">×</button>';
+      +'<button type="button" class="sau-x" aria-label="Masquer ce message" onclick="sauMasquer()">×</button>';
     b.className='sau-b att';
   }
   if(b.innerHTML!==h)b.innerHTML=h;
@@ -68865,9 +69015,9 @@ function cpjFeuilleHTML(ov){
       +cpjLi('creditcard','Compte',cpjIn('account','text',{list:'account-list'}),{for:'cpj-i-account',sous:grp?'Payout groupé · '+esc(r.comptes.join(' · ')):''})+'</div>'
       +'<div class="cpj-gr-t">Les montants</div><div class="cpj-gr">'
       +cpjLi('arrow_down_circle','Reçu',cpjIn('amount','usd'),{for:'cpj-i-amount',sous:'Ce qui arrive vraiment'})
-      +cpjLi('arrow_up_circle','Demandé',cpjIn('brut','usd',{ph:est?'≈ '+est:'—',auto:!!r.brutAuto&&Number(r.brut)>0,tip:r.brutAuto?(Number(r.split)>0?'Calculé avec ton profit split ('+Number(r.split)+' %)':'Calculé avec le profit split du comparateur : modifie-le si le montant réel diffère'):''}),{for:'cpj-i-brut',sous:'Ce qui sort du compte'})
+      +cpjLi('arrow_up_circle','Demandé',cpjIn('brut','usd',{ph:est?'≈ '+est:'—',auto:!!r.brutAuto&&Number(r.brut)>0,tip:r.brutAuto?(Number(r.split)>0?'Calculé avec ton profit split ('+Number(r.split)+' %)':'Calculé avec le profit split du comparateur : modifie-le si le montant réel diffère'):''}),{for:'cpj-i-brut',sous:r.pu?'Le profit : ta part en sort, celle de la firme reste dans le compte':'Ce qui sort du compte'})
       +cpjLi('percent','Profit split',cpjIn('split','pct',{ph:lu||'—',man:Number(r.split)>0,tip:Number(r.split)>0?'Profit split saisi pour ce payout':'Lu dans le demandé et le reçu : tape le tien pour recalculer le demandé'}),{for:'cpj-i-split'})
-      +'<div class="cpj-li ro"><span class="cpj-tu" aria-hidden="true">'+cpSf('minus')+'</span><span class="cpj-li-l">Frais<small>Demandé − reçu</small></span><span class="cpj-li-v"><b id="cpj-frais">'+cpjFrais()+'</b></span></div></div>'
+      +'<div class="cpj-li ro"><span class="cpj-tu" aria-hidden="true">'+cpSf('minus')+'</span><span class="cpj-li-l">'+(r.pu?'Part de la firme<small>Demandé − reçu, restée dans le compte</small>':'Frais<small>Demandé − reçu</small>')+'</span><span class="cpj-li-v"><b id="cpj-frais">'+cpjFrais()+'</b></span></div></div>'
       +'<div class="cpj-gr-t">Note</div><div class="cpj-gr">'+cpjLi('square_pencil','Commentaire',cpjIn('comment','text'),{for:'cpj-i-comment'})+'</div>';
   }
   return h+'</div>'+cpjPied('Supprimer')+'</div>';
@@ -69237,7 +69387,8 @@ function cpaPayHTML(){
   var rep=plusieurs?'<div class="cpa-seg cpa-rep" role="group" aria-label="Montant">'
       +'<button type="button" class="'+(glob?'':'on')+'" aria-pressed="'+!glob+'" onclick="cpaPChamp(\'rep\',\'chaque\',1)">Même montant pour chaque compte</button>'
       +'<button type="button" class="'+(glob?'on':'')+'" aria-pressed="'+glob+'" onclick="cpaPChamp(\'rep\',\'global\',1)">Montant global du groupe</button></div>':'';
-  var sousB=glob?'au total':(plusieurs?'par compte':'sort du compte'), sousR=glob?'au total':(plusieurs?'par compte':'sur ton compte');
+  // Ta part sort du compte (le reçu) ; le demandé est le profit qu'elle consomme, la part de la firme reste dans le compte.
+  var sousB=glob?'au total':(plusieurs?'par compte':'le profit'), sousR=glob?'au total':(plusieurs?'par compte':'ta part, sort du compte');
   return '<div class="cpa-form" onkeydown="if(event.key===\'Enter\'&&event.target.tagName===\'INPUT\'){event.preventDefault();cpaPAjouter()}">'
     +'<div class="cpa-bloc"><div class="cpa-lab">Prop firm</div>'+logos
     +'<label class="cpa-champ cpa-autre"><span>ou une autre</span><input list="propfirm-list" autocomplete="off" value="'+esc(F?F.nom:p.firme)+'" placeholder="Nom de la prop firm" onchange="cpaPChamp(\'firme\',this.value,1)"/></label></div>'
@@ -69273,8 +69424,8 @@ function cpaSplitHTML(M,S){
     :(sps.length>1?'Profit split du comparateur, selon chaque compte ('+sps.join(' % / ')+' %)'
       :(S.src?'Profit split « '+esc(S.src)+' » du comparateur':'Profit split du comparateur, 100 % si inconnu'));
   return '<span class="cpa-split-p"><b>'+(sps.length>1&&!S.force?sps.join(' / '):M.sp)+' %</b> pour toi</span><span>'+src
-    +(frais>0?' · part de la firme et frais : <b class="neg">−'+cpM(frais)+'</b>':'')+'</span>'
-    +'<span class="cpa-aide-mini">Remplis le demandé ou le reçu : l\'autre se calcule. Change le profit split si ta firme t\'a versé une autre part.</span>';
+    +(frais>0?' · part de la firme : <b class="neg">−'+cpM(frais)+'</b> (elle reste dans le compte)':'')+'</span>'
+    +'<span class="cpa-aide-mini">Remplis le demandé (le profit) ou le reçu (ta part) : l\'autre se calcule. Ta part sort du compte, celle de la firme y reste. Change le profit split si ta firme t\'a versé une autre part.</span>';
 }
 function cpaPRecapHTML(M){
   var p=CPA.p, F=cpaFirmeDe(p.firme), L=cpaPComptes();
@@ -108592,7 +108743,9 @@ function cptRetSous(E,court){
   if(C.lim==='objectif')return 'objectif '+cptM(C.obj)+(court||C.n<2?'':' depuis le payout n°'+(C.n-1));
   if(C.lim==='minimum')return 'minimum '+cptM(C.min);
   // chaque jour dès le premier : tout le gain, chaque jour ; sans gain, le prochain (ou la perte à reprendre)
-  if(C.jour1)return C.libre>0?(court?'chaque jour':'chaque jour, sans buffer'):C.gain<0?cptM(-C.gain)+' à reprendre':'au prochain gain';
+  if(C.jour1)return C.libre>0?(court?'chaque jour':'chaque jour, sans buffer'+(C.s<1?' · ta part '+Math.round(C.s*100)+' %':'')):C.gain<0?cptM(-C.gain)+' à reprendre':'au prochain gain';
+  // ta part du profit (le profit split) : celle de la firme reste dans le compte
+  if(C.lim==='split')return 'ta part '+Math.round(C.s*100)+' %'+(court?'':' du profit');
   if(court)return E.nPay?'Payé ×'+E.nPay:(C.etape==='buffer'?'après le buffer':'maintenant');
   return C.B>0?'au-delà du buffer':'maintenant';
 }
@@ -108819,7 +108972,7 @@ function cptActionHTML(E,fiche){
   var n=cptJs(E.n), C=E.cyc;
   if(E.st==='active'){
     if(E.demo&&!(E.cible>0)&&!fiche&&typeof sjDepuisCarte==='function')return '<button type="button" class="cpt-act" aria-label="Saisir ma séance" onclick="event.stopPropagation();sjDepuisCarte(\''+n+'\')">'+cptIco('plus')+'<span>Saisir ma séance</span></button>';
-    if(C)return '<button type="button" class="cpt-act payout-btn'+(E.fait?' vif':'')+'" aria-label="Payout sorti" onclick="event.stopPropagation();signalerPayout(\''+n+'\')" data-tip="Signaler un payout : son montant sort du solde">'
+    if(C)return '<button type="button" class="cpt-act payout-btn'+(E.fait?' vif':'')+'" aria-label="Payout sorti" onclick="event.stopPropagation();signalerPayout(\''+n+'\')" data-tip="Signaler un payout : ta part du profit sort du solde">'
       +cptIco('usd')+'<span>Payout sorti</span></button>';
     return '<button type="button" class="cpt-act pass-btn'+(E.fait?' vif':'')+'" aria-label="Challenge passé" onclick="event.stopPropagation();markChallengePassed(\''+n+'\')">'+cptIco('ok')+'<span>Challenge passé</span></button>';
   }
@@ -111240,7 +111393,7 @@ async function cpdFormuleChoisir(v){
    la règle de payout de la firme, repliée (ouverte quand la formule est à choisir ou devinée) ; la liste des payouts. */
 function cpdManque(C){
   // chaque jour dès le premier (le live PRO+ de Take Profit Trader) : le prochain gain, ou la perte à reprendre
-  if(C.jour1&&!(C.gain>0))return C.gain<0?{v:-C.gain,t:'la perte à reprendre avant le prochain payout'}:{v:0,big:'Prochain gain',t:'chaque gain se retire, chaque jour'};
+  if(C.jour1&&!(C.gain-(C.retenu||0)>0))return C.gain<0?{v:-C.gain,t:'la perte à reprendre avant le prochain payout'}:{v:0,big:'Prochain gain',t:C.retenu>0?'ta part de chaque gain se retire, chaque jour ; celle de la firme reste dans le compte':'chaque gain se retire, chaque jour'};
   if(C.B>0&&C.gain<C.B)return {v:C.B-C.gain,t:'avant le buffer de '+argentDD(C.B)};
   if(C.lim==='objectif')return {v:Math.max(0,C.obj-C.depuis),t:'avant l’objectif de '+argentDD(C.obj)+(C.n>1?' depuis le dernier payout':'')};
   if(C.lim==='minimum')return {v:Math.max(0,C.min-C.dessus),t:'avant le minimum de '+argentDD(C.min)+' par demande'};
@@ -111260,7 +111413,7 @@ function cpdCondsHTML(C){
   var li=function(ok,t,em,v){return '<div class="ap-li cpd-co'+(ok?' ok':'')+'"><span class="cpd-co-i" aria-hidden="true">'+(ok?cpdIco('ok'):'')+'</span>'
     +'<span class="ap-li-t"><b>'+t+'</b>'+(em?'<em>'+em+'</em>':'')+'</span>'+(v!=null?'<span class="ap-li-v">'+v+'</span>':'')+'</div>'};
   if(C.B>0)L.push(li(C.gain>=C.B,'Le buffer de '+argentDD(C.B),C.bSrc==='saisi'?'saisi sur le compte : il reste dans le compte':'la règle de la firme : il reste dans le compte',C.gain>=C.B?null:'encore '+argentDD(C.B-C.gain)));
-  L.push(li(C.gain>=C.need,'Le payout n°'+C.n+' : '+argentDD(C.P),'un gain de '+argentDD(C.need)+' dans le compte'+(C.B>0?', buffer compris':''),null));
+  L.push(li(C.gain>=C.need,'Le payout n°'+C.n+' : '+argentDD(C.P),'un gain de '+argentDD(C.need)+' dans le compte'+(C.B>0?', buffer compris':'')+(C.s<1?' · ta part '+Math.round(C.s*100)+' % du profit, celle de la firme y reste':''),null));
   (C.conds||[]).forEach(function(c){
     // les jours : une case par jour exigé (cptJoursHTML), pleine quand il est fait, une bulle par case (date et résultat)
     if(c.k==='jours')L.push(li(c.ok,'Jours de trading','au moins '+j(c.req)+' dans le cycle',cpdJoursV(c)));
@@ -111314,7 +111467,8 @@ function cpdJour1HTML(a,pd,C){
   var li=function(ico,t,em,v,cls){return '<div class="ap-li'+(cls?' '+cls:'')+'"><span class="ap-tu" aria-hidden="true">'+cpdIco(ico)+'</span>'
     +'<span class="ap-li-t"><b>'+t+'</b>'+(em?'<em>'+em+'</em>':'')+'</span>'+(v!=null?'<span class="ap-li-v">'+v+'</span>':'')+'</div>'};
   var L=[];
-  L.push(li('rythme','Un payout chaque jour','dès le premier, sans buffer : tout gain au-dessus du solde de départ ('+cptM(Number(a.size)||0)+') se retire',dispo?'<span class="hausse">✓ '+cptM(C.libre)+'</span>':null));
+  var sp=typeof splitDefaut==='function'?splitDefaut(a,payoutsListe(pd).length):100;
+  L.push(li('rythme','Un payout chaque jour','dès le premier, sans buffer : '+(sp<100?'ta part ('+sp+' %) de ':'')+'tout gain au-dessus du solde de départ ('+cptM(Number(a.size)||0)+') se retire',dispo?'<span class="hausse">✓ '+cptM(C.libre)+'</span>':null));
   // Sans base de drawdown : la saisir ici (ddChoisirBase), celle de la firme pour cette taille en exemple.
   if(!D){
     var dd0=0;try{(((C.R||{}).f||{}).finances||[]).some(function(fm){var x=prTaille(fm,Number(a.size)||0);if(x&&Number(x.dd)>0){dd0=Number(x.dd);return true}return false})}catch(_){dd0=0}
@@ -111332,8 +111486,8 @@ function cpdJour1HTML(a,pd,C){
         '<span class="'+(ap<=0?'baisse':'')+'">'+cptM(Math.max(0,ap))+'</span><small> demain</small>',ap<=0?'cpd-j1-al':''));
     }
   }
-  var sp=typeof splitDefaut==='function'?splitDefaut(a,payoutsListe(pd).length):100;
-  if(dispo&&sp<100)L.push(li('couches','Ta part','profit split '+sp+'/'+(100-sp)+' : ce qui rejoint ta comptabilité',cptM(payoutNet(C.libre,sp))));
+  // Le profit split : ta part sort du compte (l'anneau, « à retirer ») ; celle de la firme reste dans le solde.
+  if(dispo&&sp<100)L.push(li('couches','La part de la firme','profit split '+sp+'/'+(100-sp)+' : elle reste dans le solde du compte',cptM(Math.max(0,C.dessus-C.libre))));
   var ry=D?(D.type==='eod'?'Un payout fait baisser ton solde, jamais le seuil : le seuil suit ta meilleure clôture. Si tu retires ta journée chaque jour, ton drawdown ne bouge que les jours où tu fais mieux que ta meilleure journée.'
       :'Un payout fait baisser ton solde, jamais le seuil : il grignote ton drawdown.')
     :'Chaque payout fait baisser ton solde, jamais le seuil : avec la base de ton drawdown, Minotor suit ce qu’il en reste.';
@@ -111356,7 +111510,7 @@ function cpdRetraitsHTML(nom){
       +'<label class="dd-base" data-tip="Le montant de payout que tu vises à chaque cycle ; vide = '+(C0.pSrc==='jour'?'tout le gain, chaque jour (la règle du compte live)':C0.pSrc==='minimum'?'le minimum d’une demande chez la firme (le payout s’ouvre dès qu’il peut sortir)':C0.pSrc==='plafond'?'le plafond de la firme':'celui de ton dernier payout')+'"><span>Payout visé</span><span class="jd-usd"><input type="number" min="0" step="50" inputmode="decimal" value="'+(Number(acc.payoutVise)||'')+'" placeholder="'+(C0.pSrc==='jour'?'Chaque jour':Math.round(C0.P))+'" aria-label="Payout visé" onchange="payoutViseChoisir(this.value)"/></span></label>');
   var pp='';try{pp=C0.jour1?cpdJour1HTML(acc,pd,C0):cpdProchainHTML(acc,pd,C0)}catch(e){console.warn('prochain payout',e)}
   var M=cpdManque(C0), peut=C0.libre>0;
-  var retSous=peut?(C0.lim?cptRetSous({cyc:C0,nPay:n})+(C0.lim==='plafond'||C0.lim==='part'?' · '+argentDD(C0.dessus)+' au-dessus du buffer':''):(bc>0?'buffer de '+argentDD(bc)+' à garder'+(regle?' · règle de la firme':''):'pas de buffer')):M.t;
+  var retSous=peut?(C0.lim?cptRetSous({cyc:C0,nPay:n})+(C0.lim==='plafond'||C0.lim==='part'?' · '+argentDD(C0.dessus)+' au-dessus du buffer':C0.lim==='split'?' · sur '+argentDD(C0.dessus)+(C0.B>0?' au-dessus du buffer':' de profit'):''):(bc>0?'buffer de '+argentDD(bc)+' à garder'+(regle?' · règle de la firme':''):'pas de buffer')):M.t;
   var ks='<div class="cpd-ks cpd-rt-ks">'
     +'<div class="dd-c"><span class="dd-l">Solde</span><b class="dd-v">'+argentDD(solde)+'</b><span class="dd-s">'+(po?'après '+argentDD(poP)+' retirés'+(deb?' et '+argentDD(deb)+' payés avec le solde':''):'aucun payout retiré')+'</span></div>'
     +'<div class="dd-c"><span class="dd-l">Payouts retirés</span><b class="dd-v">'+argentDD(poP)+'</b><span class="dd-s">'+(n?n+' payout'+(n>1?'s':''):'Signale-les sur la séance')+'</span></div>'
@@ -111370,7 +111524,8 @@ function cpdRetraitsHTML(nom){
       +'</div>'};
   var liste=l.length?'<div class="cpd-lab cpd-rt-lab">Les payouts <em>du plus récent au plus ancien</em></div><div class="po-liste cpd-rt-l">'+l.map(function(r,k){
       return ligne(r,k,'','Payout n°'+(n-k),cptE((r.date?fmtDay(r.date):'Sans date')+' · '+(r.seance!=null?'Séance '+(r.seance+1):r.groupe?'Payout groupé':'Sur le compte')),
-        '<span class="hausse">'+argentDD(r.montant)+'</span>'+(r.cpta&&r.split?'<small data-tip="Ta part après le profit split, en comptabilité">'+argentDD(payoutNet(r.montant,r.split))+' pour toi</small>':''),
+        '<span class="hausse">'+argentDD(r.montant)+'</span>'+(r.part?(r.split>0&&r.split<100?'<small data-tip="Ta part du profit (profit split '+r.split+' %) : c’est ce qui est sorti du compte et ce que tu as reçu ; la part de la firme est restée dans le solde">ta part · '+r.split+' %</small>':'')
+          :r.cpta&&r.split?'<small data-tip="Ta part après le profit split, en comptabilité">'+argentDD(payoutNet(r.montant,r.split))+' pour toi</small>':''),
         r.compte!=null,'Retirer ce payout');
     }).join('')+'</div>'
     :'<div class="cpd-vide cpd-rt-vide">Aucun payout pour l’instant : signale-le ici ou sur la séance où tu l’as demandé.</div>';
@@ -111389,7 +111544,7 @@ function cpdRetraitsHTML(nom){
   return '<section class="cpd cpd-rt" data-casse="non" data-carre>'+tete+pp+ks+rg+liste
     +'<div class="po-act"><button type="button" class="cpd-bt" onclick="signalerPayout(currentAccount)">'+cpdIco('plus')+'<span>Signaler un payout</span></button>'
     +'<button type="button" class="cpd-bt" onclick="payerAvecSolde(currentAccount)" data-tip="Un compte, un reset… payé avec l’argent du compte : le solde baisse, sans compter comme un payout">'+cpdIco('usd')+'<span>Payé avec le solde</span></button>'
-    +'<p class="dd-hint cpd-dd-ex">'+cpdIco('info')+'<span>Sur le compte, ou sur la séance où il a été demandé : son montant sort du solde du compte, et ta part (après le profit split) rejoint la comptabilité.</span></p></div></section>';
+    +'<p class="dd-hint cpd-dd-ex">'+cpdIco('info')+'<span>Sur le compte, ou sur la séance où il a été demandé : ton payout — ta part du profit, après le profit split — sort du solde du compte et rejoint la comptabilité ; la part de la firme reste dans le solde.</span></p></div></section>';
 }
 (function(){
   var oD=window.ddPanneauHTML, oR=window.retraitsPanneauHTML;

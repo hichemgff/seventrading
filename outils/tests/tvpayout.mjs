@@ -102,12 +102,12 @@ await p.click('#modal-hero .cvl.tvp .cvl-b.or');await p.waitForSelector('.cpf-dl
    m:o.querySelector('[data-k="montant"]').value,date:o.querySelector('[data-k="date"]').value,ok:o.querySelector('[data-ok]').textContent.trim(),txt:(o.querySelector('.cpf-dlg-t')||{}).textContent||''}});
  const fr=await p.evaluate(j=>new Date(j+'T00:00:00').toLocaleDateString('fr-FR'),J1);
  ok(/Payout détecté/.test(d.t)&&d.m==='1000'&&d.date===fr&&d.ok==='L’enregistrer','la fenêtre « Payout détecté » : $1000, le '+d.date+', « '+d.ok+' »');
- ok(/Tu touches/.test(d.txt),'… ta part après le profit split : « '+d.txt+' »');}
+ ok(/\$1,000/.test(d.txt)&&/sort du solde/.test(d.txt),'… ce qui est sorti, c’est ton payout (ta part) : « '+d.txt+' »');}
 await shot('fenetre');
 await p.click('.cpf-dlg [data-ok]');await pause(900);
 E=await etat();
 ok(E.payouts.some(x=>x.m===1000&&x.d===J1)&&E.brut.some(x=>x.m===1000&&x.tvp===E.ret[1].id),'le payout est sur le compte, à son jour, relié à la proposition (son cycle repart)');
-ok(E.cpta.some(r=>r.d===J1&&r.v>0&&r.v<=1000),'… dans la comptabilité, ta part après le profit split ('+E.cpta.map(r=>'$'+r.v).join(', ')+')');
+ok(E.cpta.some(r=>r.d===J1&&r.v===1000),'… dans la comptabilité, ce qui est sorti : ta part ('+E.cpta.map(r=>'$'+r.v).join(', ')+')');
 ok(E.ret[1].e==='fait'&&!E.notifs.some(x=>x.td===J1),'la proposition est faite, sa notification s’efface');
 B=await bandeau();
 ok(B&&/^Payout détecté : \$1,500/.test(B.t),'le bandeau passe à la proposition suivante : « '+(B&&B.t)+' »');

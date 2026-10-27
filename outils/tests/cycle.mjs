@@ -25,16 +25,18 @@ const lire=()=>p.evaluate(()=>{const c=document.querySelector('.account-card[dat
     fill:+c.dataset.pct,ring:c.querySelector('.cpt-md-n')?(c.querySelector('.cpt-md-n').dataset.v||c.querySelector('.cpt-md-n').textContent.trim())+' % '+((c.querySelector('.cpt-md-c em')||{}).textContent||''):'',h:c.offsetHeight,w:c.offsetWidth}});
 await poser(2754,[987],{buffer:1500});await p.waitForTimeout(900);
 let r=await lire();
-ok(r&&/Payout n°2/.test(r.cells[1])&&/27,487/.test(r.cells[1])&&/720/.test(r.cells[2]),'buffer passé, payout retiré : objectif « Payout n°2 » $27,487, reste $720 ('+r.cells.join(' | ')+')');
-ok(Math.round(r.fill)===27&&/^27 %/.test(r.ring),'la médaille suit le payout en cours : '+r.ring);
-ok(!r.boss,'pas de mode boss à 27 %');
-ok(/Buffer ✓/.test(r.meta)&&/Retirable \$267/.test(r.meta),'ligne du bas : '+r.meta);
+// Ta part sort du compte (27 octobre 2026) : TPT PRO est à 80/20 — le payout de 987 $ demande 987 ÷ 80 % = 1 233,75 $ de profit
+// au-dessus du buffer, et seuls 80 % de ce qui dépasse le buffer se retirent.
+ok(r&&/Payout n°2/.test(r.cells[1])&&/27,734/.test(r.cells[1])&&/967/.test(r.cells[2]),'buffer passé, payout retiré : objectif « Payout n°2 » $27,734, reste $967 ('+r.cells.join(' | ')+')');
+ok(Math.round(r.fill)===22&&/^22 %/.test(r.ring),'la médaille suit le payout en cours : '+r.ring);
+ok(!r.boss,'pas de mode boss à 22 %');
+ok(/Buffer ✓/.test(r.meta)&&/Retirable \$214/.test(r.meta),'ligne du bas : '+r.meta);
 await p.screenshot({path:S+'shots/cycle_payout.png',clip:await p.evaluate(()=>{const b=document.querySelector('.account-card[data-name="TPT-T"]').getBoundingClientRect();return {x:b.x-6,y:b.y-6,width:b.width+12,height:b.height+12}})});
 // Dans la dernière ligne droite : mode boss en dollars
 await poser(3300,[987],{buffer:1500});await p.waitForTimeout(700);r=await lire();
-ok(/Payout dans\s*\$174/.test(r.boss)&&!/%/.test(r.boss),'mode boss en route : « '+r.boss+' »');
+ok(/Payout dans\s*\$421/.test(r.boss)&&!/%/.test(r.boss),'mode boss en route : « '+r.boss+' »');
 // Payout disponible : l'anneau se valide, pas de mode boss
-await poser(3700,[987],{buffer:1500});await p.waitForTimeout(700);r=await lire();
+await poser(3800,[987],{buffer:1500});await p.waitForTimeout(700);r=await lire();
 ok(/^100 % payout prêt/.test(r.ring)&&/dispo/i.test(r.cells[2])&&!r.boss&&/Payout n°2 dispo/.test(r.meta),'payout disponible : médaille pleine « payout prêt », « '+r.meta+' », pas de mode boss '+JSON.stringify([r.ring,r.cells[2],r.boss]));
 // Après le retrait, le cycle repart vers le payout n°3
 await poser(3700,[987,1200],{buffer:1500});await p.waitForTimeout(700);r=await lire();
@@ -44,17 +46,17 @@ await poser(1300,[],{buffer:1500});await p.waitForTimeout(700);r=await lire();
 ok(/Buffer/.test(r.cells[1])&&/26,500/.test(r.cells[1])&&/Buffer dans\s*\$200/.test(r.boss),'avant le buffer : « '+r.cells[1]+' », boss « '+r.boss+' »');
 // Payout visé saisi
 await poser(2754,[987],{payoutVise:2000,buffer:1500});await p.waitForTimeout(700);r=await lire();
-ok(/28,500/.test(r.cells[1])&&/^13 %/.test(r.ring),'payout visé de $2,000 : objectif $28,500, médaille '+r.ring);
+ok(/29,000/.test(r.cells[1])&&/^11 %/.test(r.ring),'payout visé de $2,000 (à 80 %) : objectif $29,000, médaille '+r.ring);
 // Sans buffer saisi : la règle de la firme (comparateur) — Take Profit Trader PRO : buffer = drawdown, 1 500 $ sur un 25K
 await poser(1300,[]);await p.waitForTimeout(700);r=await lire();
 ok(/Buffer/.test(r.cells[1])&&/26,500/.test(r.cells[1]),'sans buffer saisi : la règle de TPT (buffer $1,500) ('+r.cells.join(' | ')+' · '+r.meta+')');
 // Le cas de l'utilisateur : +2 902 $, 987 $ retirés (609 + 378), solde 26 915 $ → retirable 415 $ (au-dessus des 1 500 $)
 await poser(2902,[609,378]);await p.waitForTimeout(700);r=await lire();
 const pv=await p.evaluate(()=>{const c=document.querySelector('.account-card[data-name="TPT-T"]');return (c.querySelector('.cpt-pl')||{}).textContent||''});
-ok(/26,915/.test(r.cells[0])&&r.cells.some(x=>/Retirable\s*\$415/.test(x))&&/1,915/.test(pv),'TPT 25K, solde $26,915 : retirable $415, anneau '+pv+' ('+r.cells.join(' | ')+')');
+ok(/26,915/.test(r.cells[0])&&r.cells.some(x=>/Retirable\s*\$332/.test(x))&&/1,915/.test(pv),'TPT 25K, solde $26,915 : retirable $332 (ta part, 80 % des $415 au-dessus du buffer), anneau '+pv+' ('+r.cells.join(' | ')+')');
 // 0 saisi : aucun buffer, choisi (aucune étape buffer)
 await poser(1300,[],{buffer:0});await p.waitForTimeout(700);r=await lire();
-ok(!/Buffer/.test(r.cells.join(' ')+r.meta+r.boss)&&/Payout n°1/.test(r.cells[1])&&/26,500/.test(r.cells[1]),'buffer à 0 : cap sur le payout n°1 ('+r.cells.join(' | ')+' · '+r.meta+')');
+ok(!/Buffer/.test(r.cells.join(' ')+r.meta+r.boss)&&/Payout n°1/.test(r.cells[1])&&/26,875/.test(r.cells[1]),'buffer à 0 : cap sur le payout n°1 (1 500 $ ÷ 80 %) ('+r.cells.join(' | ')+' · '+r.meta+')');
 await poser(973,[104],{buffer:0});await p.waitForTimeout(700);r=await lire();
 ok(!/Buffer/.test(r.cells.join(' ')+r.meta)&&/Payout n°2/.test(r.meta),'buffer à 0, après un payout : « '+r.meta+' » ('+r.cells.join(' | ')+')');
 // Une firme sans règle de buffer : rien

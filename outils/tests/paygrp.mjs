@@ -1,4 +1,5 @@
 // Payouts : plusieurs comptes (groupe linké), montant global réparti, profit split saisi (fenêtre et registre).
+// Ta part sort du compte (27 octobre 2026) : chaque compte perd sa part du reçu ; le demandé est le profit qu'elle consomme.
 //   node paygrp.mjs [largeur hauteur]
 import {ouvrir,S} from './base.mjs';
 const W=+(process.argv[2]||1440),H=+(process.argv[3]||900);
@@ -57,13 +58,14 @@ await p.click('#cpa .cpa-go');await p.waitForTimeout(700);
 const r=await p.evaluate(()=>{const d=getUserData();return d.accounting.payouts.map(x=>({a:x.account,n:x.amount,b:x.brut,sp:x.split||0,auto:!!x.brutAuto,liens:cptaLiensDe(d,x.id).length}))});
 ok(r.length===4&&r.every(x=>x.liens>=1),'4 payouts enregistrés (dont 2 groupés), chacun sorti de ses comptes : '+r.map(x=>x.a+':'+x.liens).join(' | '));
 const rg=r.find(x=>x.n===900);
-ok(rg&&rg.liens===3&&rg.b===1125&&rg.auto,'le payout groupé de 900 $ sort des 3 comptes (demandé 1125 estimé) : '+JSON.stringify(rg));
+const spG=await p.evaluate(()=>splitDefaut(getUserData().accounts['P11-F'],0));
+ok(rg&&rg.liens===3&&rg.b===Math.round(900*10000/spG)/100&&rg.auto,'le payout groupé de 900 $ sort des 3 comptes (demandé = le profit, '+spG+' % : '+Math.round(900*10000/spG)/100+') : '+JSON.stringify(rg));
 const parts=await p.evaluate(()=>['P11-F','P12-F','P13-F','P14-F'].map(k=>payoutsTotal(getUserData().accounts[k].funded)));
-ok(parts.join()==='875,2375,375,500','parts par compte (300 → 375 et 400 → 500 à 80 %) : '+parts.join(' / '));
+ok(parts.join()==='700,2000,300,400','parts par compte : chacun perd sa part du reçu (300 du groupe, 400 chacun) : '+parts.join(' / '));
 const r80=r.find(x=>x.n===800&&x.a==='TPT PRO+ 12');
 ok(r80&&r80.sp===80&&r80.b===1000&&r80.auto,'split 80 % gardé sur la ligne, demandé 1000 calculé : '+JSON.stringify(r80));
 const solde=await p.evaluate(()=>payoutsTotal(getUserData().accounts['P12-F'].funded));
-ok(solde===1000+1000+375,'le compte TPT PRO+ 12 voit sortir ses demandés (1000 + 1000 + sa part 375 du groupe) : '+solde);
+ok(solde===900+800+300,'le compte TPT PRO+ 12 voit sortir ses reçus (900 + 800 + sa part 300 du groupe) : '+solde);
 ok(await p.evaluate(()=>!cptaVersComptes(getUserData())),'au chargement, rien ne bouge (liens du groupe reconnus)');
 // 4. Le journal : la feuille d'un payout, son profit split (lu dans le demandé et le reçu, ou tapé)
 await p.evaluate(()=>{cpVue('j')});await p.waitForTimeout(600);
@@ -76,7 +78,7 @@ ok(await p.getAttribute(inp,'placeholder')==='90','split lu dans la feuille (dem
 await p.fill(inp,'75');await p.click('.cpj-f .cpj-ok');await p.waitForTimeout(400);
 const r4=await p.evaluate(id=>{const x=getUserData().accounting.payouts.find(r=>r.id===id);return {b:x.brut,sp:x.split,auto:!!x.brutAuto}},id);
 ok(r4.b===1200&&r4.sp===75&&r4.auto,'split 75 % saisi dans la feuille → demandé 1200 : '+JSON.stringify(r4));
-ok(await p.evaluate(()=>payoutsTotal(getUserData().accounts['P12-F'].funded))===1200+1000+375,'le compte suit le nouveau demandé');
+ok(await p.evaluate(()=>payoutsTotal(getUserData().accounts['P12-F'].funded))===900+800+300,'le compte ne bouge pas : il perd toujours le reçu');
 await p.screenshot({path:S+'shots/paygrp_registre_'+W+'.png'});
 await p.fill(inp,'');await p.click('.cpj-f .cpj-ok');await p.waitForTimeout(400);
 const r5=await p.evaluate(id=>{const d=getUserData();const x=d.accounting.payouts.find(r=>r.id===id);return {b:x.brut,sp:x.split,est:cptaBrutEstime(d,x)}},id);
@@ -91,7 +93,7 @@ const sous=await p.evaluate(()=>{const i=document.querySelector('.cpj-f [data-k=
 ok(/3 comptes/.test(pas)&&/TPT PRO\+ 13/.test(sous),'le payout groupé au journal : « '+pas+' » ; dans sa feuille : « '+sous+' »');
 await p.fill('.cpj-f [data-k=amount]','1200');await p.click('.cpj-f .cpj-ok');await p.waitForTimeout(400);
 const p5=await p.evaluate(()=>['P11-F','P12-F','P13-F'].map(k=>payoutsTotal(getUserData().accounts[k].funded)));
-ok(p5.join()==='1000,2625,500','reçu 1200 → 400 par compte, demandés recalculés : '+p5.join(' / '));
+ok(p5.join()==='800,2100,400','reçu 1200 → 400 par compte : '+p5.join(' / '));
 await p.evaluate(()=>cpjFermer(true));
 // Retirer la part d'un compte depuis la fiche : refusé, fenêtre maison
 await p.evaluate(()=>{currentAccount='P13-F'});
@@ -101,11 +103,11 @@ const dlg=await p.evaluate(()=>{const o=[...document.querySelectorAll('.modal-ov
 ok(/Payout groupé/.test(dlg),'retirer une part : fenêtre « Payout groupé »');
 await p.keyboard.press('Escape');await p.waitForTimeout(200);
 await p.evaluate(()=>{const b=[...document.querySelectorAll('.modal-overlay button')].find(b=>/Compris/.test(b.textContent)&&b.offsetParent);if(b)b.click()});await p.waitForTimeout(200);
-ok(await p.evaluate(()=>payoutsTotal(getUserData().accounts['P13-F'].funded))===500,'la part reste en place');
+ok(await p.evaluate(()=>payoutsTotal(getUserData().accounts['P13-F'].funded))===400,'la part reste en place');
 // Supprimer la ligne groupée : les 3 parts partent
 await p.evaluate(gid=>delRow('pay',gid),gid);await p.waitForTimeout(200);
 const p6=await p.evaluate(()=>['P11-F','P12-F','P13-F'].map(k=>payoutsTotal(getUserData().accounts[k].funded)));
-ok(p6.join()==='500,2125,0','ligne supprimée : les parts quittent les 3 comptes : '+p6.join(' / '));
+ok(p6.join()==='400,1700,0','ligne supprimée : les parts quittent les 3 comptes : '+p6.join(' / '));
 ok(natives===0,'aucune fenêtre native');
 console.log(errs.length?errs:'NO ERRORS');
 await fin();

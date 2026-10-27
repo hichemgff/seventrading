@@ -131,6 +131,17 @@ des cicatrices (et l'autopsie) et la section « Ton profil » (radar et signatur
     puis emballée) ce qu'on écrit. Un carnet illisible garde sa chaîne et n'est jamais réécrit ; des trades écrits à côté de la chaîne
     par une version d'avant s'ajoutent (par identifiant). Un document de 962 Ko en pèse ~310 au serveur. Une version d'avant ce
     correctif (un onglet pas rechargé) ne lit pas `tv.tz` : recharger tous les onglets après le déploiement.
+  - **Les gros champs compressés** (bug du 27 octobre 2026, capture de l'utilisateur : « Ton espace dépasse la taille maximale d'un
+    document (1 Mo) » alors que les carnets étaient déjà emballés — le catalogue de Cycles, des centaines de gammes du comparateur,
+    et d'autres champs qui grandissent) : une fois les carnets emballés, si le document dépasse encore 450 Ko, `sauEmballerChamps`
+    compresse les plus gros champs de premier niveau (8 Ko au moins, `SAU.zMin`) dans `doc._z[champ]` = « z1: » + le JSON compressé,
+    du plus gros au plus petit, jusqu'à repasser sous le seuil (chaque chaîne relue à l'identique, gardée tant que le champ ne change
+    pas, `SAU.zch`). Jamais `accounts` (ses carnets ont leur propre emballage), `notifs` et `pass` (écrits seuls par `updateDoc`,
+    `jdSauverChamps`), `before30` (lu par le site Before 30), ni `accounting` du document de Hichem (`sauB30Doc` : Before 30 le lit).
+    À la lecture (`sauDeballerChamps`, en tête de `sauDeballer`), chaque champ revient ; un champ écrit en clair à côté par une
+    version d'avant gagne sur la chaîne, la chaîne comble ce qui lui manque (`sauFusionZ`) ; une chaîne illisible reste (`SAU.zIll`).
+    L'écriture champ par champ (`jdEcrireUser`) efface un `_z` qui n'a plus lieu d'être. Dans le test, un catalogue de 1,7 Mo tient
+    dans un document de 440 Ko. Une version d'avant (un onglet pas rechargé) ne lit pas `_z` : recharger tous les onglets.
   - **La copie de secours** : une écriture refusée laisse une copie (données et base des fusions) dans IndexedDB `minotor-secours`
     (`sauGarder`) ; la page qui se cache ou se ferme pendant qu'une écriture attend, est en route (`sauDebut`, `SAU.vol`) ou a échoué
     en laisse une dans localStorage (`jd-secours:<uid>|<onglet>`, compressée, `sauGarderVite` : IndexedDB n'a pas le temps de finir
@@ -138,7 +149,10 @@ des cicatrices (et l'autopsie) et la section « Ton profil » (radar et signatur
     serveur a et repart ; une fenêtre le dit (« Tes changements sont revenus ») ; une copie que le serveur a déjà s'efface sans bruit,
     les autres après la première écriture réussie.
   - **Le bandeau** `#sau-b` (en bas de l'écran) tant qu'une écriture échoue : la raison, le message exact de Firestore dans sa bulle,
-    « Réessayer » ; à 85 % de la limite, « Ton espace est presque plein » (× le range pour la visite).
+    « Réessayer » et **× pour le masquer** (demande de l'utilisateur, 27 octobre 2026 : « j'ai compris ce message, il faut que je
+    puisse l'enlever » ; `sauMasquer`, `SAU.fermeKo` = l'échec masqué, `sauCleEchec` : il reste masqué pour cet échec, revient pour
+    un nouvel échec après une écriture réussie ou pour une autre raison ; au téléphone, dans le coin, 40 px) ; à 85 % de la limite,
+    « Ton espace est presque plein » (× le range pour la visite).
   - **« Récupérer depuis une copie »** (Mon profil → Mes données, sous « Télécharger ») : un fichier de copie dont Minotor n'ajoute que
     ce qui manque (comptes, séances, trades, lignes, équations, bilans ; une séance reprend sa place dans l'ordre des dates), sans rien
     retirer ni remplacer (`sauUnion`), après une fenêtre qui dit ce qu'elle apporte.
@@ -203,6 +217,33 @@ des cicatrices (et l'autopsie) et la section « Ton profil » (radar et signatur
   `signalerPayout` depuis le bouton « $ Payout sorti » d'une carte financée/live
   ou le panneau Retraits) ; ils sortent du solde (`payoutsTotal`) ;
   `acc.buffer` = marge avant retrait (`retraitsPanneauHTML`).
+  **Ta part sort du compte** (demande de l'utilisateur, 27 octobre 2026 : « si j'ai fait 417 dollars sur un live qui a un 90/10,
+  il faut retirer, si je décide de signaler un payout, seulement le 90 %, pas la totalité ; adapte à toutes les prop firms et à
+  tous les types de profit split ») : un payout signalé **est ta part du profit** (profit × split du prochain payout,
+  `splitDefaut` : saisi, sinon le comparateur, « 100 % puis 90/10 » selon le rang) ; **c'est elle qui sort du solde** et elle seule
+  rejoint la comptabilité ; **la part de la firme reste dans le solde** — sans être à toi : le retirable suivant se compte sans
+  elle. Un live 90/10 à +417 $ : « Signaler un payout » propose 375,30 $, le solde baisse de 375,30 $, 41,70 $ restent (la fenêtre
+  le dit : « Ton payout de $375.30 sort du solde : c'est ta part (90 %) d'un profit de $417. La part de la firme ($41.70, 10 %)
+  reste dans le solde du compte. » ; le champ suit le split tant qu'on n'a pas tapé de montant).
+  - **Les marques** : un retrait `part:true` (montant = ta part), une séance `payoutPart` (`d.payout` = ta part), une ligne du
+    registre `pu:1` (Reçu = ta part, celle qui sort du compte ; Demandé = le profit qu'elle consomme, ta part ÷ split ; « Part de la
+    firme » = demandé − reçu, restée dans le compte). `payoutEstPart(o)`, `payoutPour(o)` (ta part : le montant, ou pour un payout
+    d'avant montant × split), `payoutProfit(o)` (le profit consommé : ta part ÷ split, ou le montant d'avant). **Un payout d'avant
+    garde son sens** (le profit était sorti, ta part = montant × split) : seuls les nouveaux portent les marques ; au chargement, le
+    rattrapage d'une ligne du registre datée d'avant `PAYOUT_PART_DEPUIS` (« 2026-10-27 ») suit l'ancienne règle ; une ligne neuve
+    (un geste, ou datée de ce jour ou après) suit la nouvelle (`cptaLigneVersCompte`, `cptaGroupeVersComptes` : un payout groupé,
+    chaque compte perd sa part du reçu). Le demandé estimé d'un groupe = le reçu ÷ le split commun (`cptaBrutEstime`).
+  - **Le cycle** (`fundedCycle`) : `s` = le split du prochain payout (fraction) ; `retenu` = la part de la firme laissée par les
+    payouts `part` (dans le solde, pas à toi), `gainT` = gain − retenu ; **le retirable** = (gainT − buffer) × s (`C.lim` =
+    `split`, « ta part 90 % du profit » sous le retirable, `cptRetSous`), puis le plafond, la part du gain, le minimum ; **le gain à
+    atteindre** = buffer + payout visé ÷ s + retenu (le payout visé est ta part ; d'après le dernier payout, sa part, `payoutPour`) ;
+    `C.s`, `C.retenu`. Le live PRO+ (`jour1`) : « La part de la firme — profit split 90/10 : elle reste dans le solde du compte ».
+  - **À l'écran** : la fenêtre « Signaler un payout » (« Ton payout ($) », prérempli du retirable), la séance (« Ton payout sur cette
+    séance ($) », « Ta part (90 %) d'un profit de $… »), les Retraits de la fiche (« ta part · 90 % » sous un payout nouveau, « pour
+    toi » sous un payout d'avant), la feuille d'une ligne du journal (Demandé « Le profit : ta part en sort, celle de la firme reste
+    dans le compte », « Part de la firme »), le centre d'ajout (demandé = « le profit », reçu = « ta part, sort du compte »).
+  - Tests : `payoutpart.mjs` (1440 900, 390 844), et `cycle.mjs`, `buffers.mjs`, `livetpt.mjs`, `jours.mjs`, `payreg.mjs`,
+    `paygrp.mjs`, `cptapay.mjs`, `solde.mjs`, `tvpayout.mjs` mis au même modèle.
   **Cycle d'un financé / live** (`fundedCycle(acc,pd,total)`, carte, vue liste `v7.js`, accueil, fiche, équation) : sur
   le gain encore dans le compte (solde − départ, payouts retirés déduits) et sur **la règle de payout de la firme, lue en
   direct dans le comparateur** (`payoutRegle`, refaite le 14 octobre 2026 après la remarque d'un client sur « le calcul du
@@ -300,7 +341,7 @@ des cicatrices (et l'autopsie) et la section « Ton profil » (radar et signatur
   `dep` relie la sortie) ; annuler la sortie (×) rend le solde et le prix. Ligne neutre, montant en rouge. Test : `solde.mjs`.
   Chaque payout
   signalé rejoint **la comptabilité** (`cptaPayoutSync`) : ligne de
-  `accounting.payouts` = part du trader après le profit split (`splitDefaut` :
+  `accounting.payouts` = ta part (un payout nouveau : son montant, `pu:1` ; un payout d'avant : montant après le profit split, `splitDefaut` :
   split saisi `acc.split`, sinon celui du comparateur pour la formule ou la
   firme, « 100 % puis 90/10 » selon le rang ; 100 % si inconnu), donc trésor de
   l'accueil et stats. Lien par `cpta` (retrait) / `payoutCpta` + `payoutSplit`
@@ -309,9 +350,9 @@ des cicatrices (et l'autopsie) et la section « Ton profil » (radar et signatur
   **Dans l'autre sens** (`cptaLigneVersCompte`) : une ligne du registre des payouts
   qui nomme un compte financé/Live (`cptaCompteDe`) en sort aussi — elle devient un
   retrait `manuel` lié par `cpta`. Le registre a deux montants : **Demandé**
-  (`row.brut`, ce qui sort du compte, frais non déduits) et **Reçu** (`row.amount`,
-  ce qui arrive vraiment : la comptabilité ne compte que lui) ; colonne **Frais** =
-  demandé − reçu. Sans demandé saisi, il est **rempli d'après le profit split du
+  (`row.brut` : le profit — une ligne d'avant, ce qui sortait du compte) et **Reçu** (`row.amount`,
+  ce qui arrive vraiment, et depuis le 27 octobre 2026 ce qui sort du compte, `pu:1` : la comptabilité ne compte que lui) ; colonne **Frais** =
+  demandé − reçu (« Part de la firme » d'une ligne `pu`, restée dans le compte). Sans demandé saisi, il est **rempli d'après le profit split du
   comparateur** (`cptaBrutEstime`, `brutAuto`, petit « auto » doré et bulle) : il suit
   le reçu, le compte et la date ; un demandé tapé par le trader n'est plus jamais
   touché, l'effacer fait revenir l'estimation. Colonne **Profit split** : tapé
@@ -6914,7 +6955,8 @@ node strategies.mjs 1440 900 # les stratégies de l'équation : la bibliothèque
 node empire.mjs 1440 900  # la page de l'Empire au style d'Apple : menu, un seul hôte, niveau dans l'anneau d'XP / titre / XP du monde, tuiles justes (payouts en vert), ligne d'horizon en barres pleines (autant que la largeur en permet), listes dépliées / repliées (focus gardé), missions (« Y aller »), terres (nets = payouts − dépenses), chronique (pages de calendrier), aucun décor d'avant, clic = la fiche, « Entrer dans l'empire en 3D » → m3Ouvrir → mdOuvrir, mouvement réduit, ancien thème, compte neuf, rien ne déborde, cibles de 40 px (et 1280 800, 390 844, 360 740)
 node accueil.mjs          # accueil : bandeau intact, les repères (prix à la française, Entrée qui passe au champ suivant, ligne à moitié remplie signalée, idées, ↑, « +N », bulle du calcul, médaillon qui ouvre sa ligne, abandon confirmé, net négatif expliqué, gros multiple dans l'anneau), plus de bandeau arc-en-ciel, coffre, vitrine, comptes (médaille et graphique « cours et volume ») et taux, séances, mois en grand (et 390 844, 360 740)
 node cpfwiz.mjs           # création d'un compte depuis le comparateur (et 390 844)
-node sauvegarde.mjs 1440 900 # la sauvegarde : l'incident du 23 octobre rejoué (document de plus de 1 Mio refusé, bandeau, copie de secours, rechargement qui la ramène compressée), les carnets compressés relus à l'identique (accents, emoji), rien sous 450 Ko, les appareils d'avant et d'après, undefined, une chaîne illisible jamais réécrite, le document de Hichem (before30), la vue lecture seule de l'admin, « Récupérer depuis une copie », le bandeau presque plein, la taille stockée de l'admin, la page fermée pendant une écriture en route (localStorage), un changement fait pendant le trajet jamais annulé (et 390 844, JD_CLAIR=1)
+node payoutpart.mjs 1440 900 # ta part sort du compte : le moteur (un live TPT 90/10 à +417 $ → 375,30 $, un PRO à 80 %, Apex à 100 %), la fenêtre « Signaler un payout » (préremplie, suit le split, ses mots), la part de la firme gardée dans le solde et hors du retirable suivant, la comptabilité (reçu = ta part, demandé = le profit), une ligne du registre, un payout groupé, le rattrapage d'une ligne d'avant, le sens des payouts d'avant, un payout de séance, la carte et la fiche (et 390 844)
+node sauvegarde.mjs 1440 900 # la sauvegarde : les gros champs compressés (_z ; jamais accounts, notifs, pass, before30, ni accounting de Hichem ; une version d'avant qui écrit en clair à côté), le × du bandeau (masqué pour cet échec, revient pour un autre) ; l'incident du 23 octobre rejoué (document de plus de 1 Mio refusé, bandeau, copie de secours, rechargement qui la ramène compressée), les carnets compressés relus à l'identique (accents, emoji), rien sous 450 Ko, les appareils d'avant et d'après, undefined, une chaîne illisible jamais réécrite, le document de Hichem (before30), la vue lecture seule de l'admin, « Récupérer depuis une copie », le bandeau presque plein, la taille stockée de l'admin, la page fermée pendant une écriture en route (localStorage), un changement fait pendant le trajet jamais annulé (et 390 844, JD_CLAIR=1)
 JD_FIREBASE=<paquet firebase> node regles/sauvegarde.mjs 8099 # la sauvegarde avec le VRAI SDK 10.12.0 dans l'émulateur de Google : le refus au-delà de 1 Mio, la copie qui revient compressée, l'autre appareil, le document de Hichem, un changement fait pendant le trajet (DIAG=1 : chaque essai de transaction et chaque requête)
 node synchro.mjs 1440 900 # plusieurs onglets ou appareils : ce qu'écrit l'autre appareil arrive ici (séance, compte cramé), un onglet en retard n'efface plus rien (notification limitée à son champ, transaction qui relit et fusionne), le même compte des deux côtés, transaction rejouée, l'écho ignoré, la fiche ouverte (jamais pendant une saisie), refus dits une fois, relance hors ligne, écriture simple sans le SDK (et 390 844)
 node barre.mjs           # menu du compte et notifications au style d'Apple : pastille rouge, bulle sur le côté (photo et taureau en badge ; retenue au survol, partie après 6 s, croix, clic qui mène), annonces économiques sur un agenda simulé (un quart d'heure avant, jour d'annonces, seulement les américaines fortes), centre en cartes, croix d'une carte, interrupteur de Mon profil ; une écriture refusée par Firestore se voit, la dernière saisie part quand la page se ferme (et 390 844 : les bulles sous la barre, sur toute la largeur)

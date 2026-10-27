@@ -1,4 +1,4 @@
-// Le registre des payouts : demandé (sort du compte) / reçu (la comptabilité) / frais,
+// Le registre des payouts : demandé (le profit) / reçu (ta part : il sort du compte) / part de la firme,
 // et la liaison registre ↔ compte financé dans les deux sens.
 //   node payreg.mjs
 import {ouvrir,empireGros,S} from './base.mjs';
@@ -42,13 +42,15 @@ const r=await p.evaluate(()=>{
   return o;
 });
 console.log(JSON.stringify(r));
-ok(Math.abs(r.estime-Math.round(439*10000/r.sp)/100)<0.01,'reçu seul : le compte perd reçu ÷ split ('+r.estime+' $, split '+r.sp+' %)');
-ok(r.auto[1]&&r.auto[0]===r.estime,'reçu seul : le demandé est rempli d\'après le comparateur (auto)');
-ok(r.brut===600,'demandé saisi : le compte perd 600 $');
+// Ta part sort du compte (27 octobre 2026) : une ligne neuve fait perdre au compte le reçu (ta part) ; le demandé est le profit
+// qu'elle consomme (reçu ÷ split), la part de la firme reste dans le compte.
+ok(r.estime===439,'reçu seul : le compte perd le reçu, ta part ('+r.estime+' $, split '+r.sp+' %)');
+ok(r.auto[1]&&Math.abs(r.auto[0]-Math.round(439*10000/r.sp)/100)<0.01,'reçu seul : le demandé (le profit) est rempli d\'après le comparateur (auto)');
+ok(r.brut===439,'demandé saisi (600 $ de profit) : le compte perd toujours le reçu, 439 $');
 ok(r.garde[0]===600&&!r.garde[1],'demandé saisi : gardé quand le reçu change');
 ok(r.retourAuto[1]&&r.retourAuto[0]>0,'demandé effacé : l\'estimation revient');
-ok(r.apresRecu===600,'reçu modifié : le compte ne bouge pas');
-ok(r.retour1===0&&r.part2===600,'changement de compte : rendu au premier, retiré du second');
+ok(r.apresRecu===420,'reçu modifié : le compte suit le reçu (420 $)');
+ok(r.retour1===0&&r.part2===420,'changement de compte : rendu au premier, retiré du second');
 ok(r.supp2===0,'ligne supprimée : rendu au compte');
 ok(r.ligne[0]===1000&&r.ligne[1]===900,'payout du compte → ligne demandé 1000 / reçu 900');
 ok(r.recuGarde===871&&r.compteGarde===1000,'reçu saisi gardé, le compte garde le demandé');

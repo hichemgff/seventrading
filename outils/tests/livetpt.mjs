@@ -79,16 +79,17 @@ ok(M.j4.room===1550&&M.j4.seuil===48300&&M.j4.solde===49850,'jour 4 : −150 →
 ok(M.r3.room===1700&&M.r3.seuil===48300,'payouts signalés sur le compte, le même jour : '+M.r3.room);
 ok(M.sam.room===1700&&M.sam.seuil===48300&&M.sam.solde===50000,'un payout un jour sans séance : '+M.sam.room+' (seuil '+M.sam.seuil+')');
 ok(M.c0.etape==='payout'&&M.c0.libre===0&&M.c0.reste===0&&M.c0.jour1&&M.c0.n===3&&M.c0.B===0,'tout retiré : payout n°'+M.c0.n+' au prochain gain ('+JSON.stringify(M.c0)+')');
-ok(M.c1.etape==='dispo'&&M.c1.libre===250&&M.c1.need===0&&M.c1.pct===100,'une journée gardée : $'+M.c1.libre+' disponibles tout de suite');
+// Ta part sort du compte (27 octobre 2026) : sur un 90/10, 90 % du gain se retirent, la part de la firme reste dans le compte.
+ok(M.c1.etape==='dispo'&&M.c1.libre===225&&M.c1.need===0&&M.c1.pct===100,'une journée gardée : $'+M.c1.libre+' disponibles tout de suite (ta part des $250)');
 ok(M.c2.etape==='payout'&&M.c2.reste===150&&M.c2.libre===0,'après une perte : $'+M.c2.reste+' à reprendre');
-ok(M.c3.etape==='dispo'&&M.c3.libre===2600,'pas de buffer, pas de plafond : tout le gain ($'+M.c3.libre+')');
-ok(!M.cv.jour1&&M.cv.etape==='payout'&&M.cv.need===500,'un payout visé saisi reprend la main : '+JSON.stringify(M.cv));
+ok(M.c3.etape==='dispo'&&M.c3.libre===2340,'pas de buffer, pas de plafond : ta part de tout le gain ($'+M.c3.libre+')');
+ok(!M.cv.jour1&&M.cv.etape==='payout'&&Math.abs(M.cv.need-555.56)<.01,'un payout visé saisi reprend la main : '+JSON.stringify(M.cv));
 ok(M.auj.room===1950&&M.auj.apres===1700,'aujourd’hui +250 : '+M.auj.room+' maintenant, '+M.auj.apres+' demain si tout est retiré (pas mieux que 300 : le seuil reste)');
 ok(M.auj2===1600,'aujourd’hui +400 (mieux que 300) : '+M.auj2+' demain si tout est retiré');
 ok(M.veille===null,'la veille : pas de « drawdown touché » sur l’exemple');
 ok(M.veille2===null,'la veille : un payout du jour n’est plus une perte de trading');
 ok(M.ch.room===2500&&M.ch.seuil===48600,'un challenge EOD sans retrait : le plus haut de chaque clôture ('+JSON.stringify(M.ch)+')');
-ok(M.pro.B===2000&&!M.pro.live&&!M.pro.jour1&&M.pro.split===80&&M.pro.type==='trailing'&&M.pro.libre===600,'le financé PRO garde sa règle : '+JSON.stringify(M.pro));
+ok(M.pro.B===2000&&!M.pro.live&&!M.pro.jour1&&M.pro.split===80&&M.pro.type==='trailing'&&M.pro.libre===480,'le financé PRO garde sa règle : '+JSON.stringify(M.pro));
 ok(M.apex.live&&!M.apex.lr&&M.apex.B===0&&!M.apex.jour1&&M.apex.type==='eod','un live d’une autre firme : comme avant '+JSON.stringify(M.apex));
 
 // ── 2. À l'écran ──
@@ -117,8 +118,8 @@ ok(c&&/prochain gain/.test(c.md),'la médaille : '+(c&&c.md));
 await p.evaluate(()=>{const a=getUserData().accounts['TPT-L'];a.funded.days.push({date:todayISO(),pl:250,status:'validated'});renderAccounts()});
 await p.waitForTimeout(900);
 c=await carte();
-ok(c&&/Payout n°4 disponible/.test(c.bd)&&/\$250/.test(c.bd),'le bandeau : '+(c&&c.bd));
-ok(c&&/Retirable\s*\$250\s*chaque jour/.test(c.ks[2])&&/Drawdown\s*\$1,950/.test(c.ks[1]),'retirable et drawdown : '+(c&&c.ks.join(' | ')));
+ok(c&&/Payout n°4 disponible/.test(c.bd)&&/\$225/.test(c.bd),'le bandeau : '+(c&&c.bd));
+ok(c&&/Retirable\s*\$225\s*chaque jour/.test(c.ks[2])&&/Drawdown\s*\$1,950/.test(c.ks[1]),'retirable et drawdown : '+(c&&c.ks.join(' | ')));
 ok(c&&c.w===320&&c.h===599,'toujours 320 × 599');
 await (await p.$('.account-card[data-name="TPT-L"]')).screenshot({path:S+'shots/livetpt_carte.png'});
 // la fiche
@@ -133,8 +134,8 @@ const fi=await p.evaluate(()=>{
     ks:[...document.querySelectorAll('#modal-hero .cpt-k')].map(k=>k.textContent.replace(/\s+/g,' ').trim())};
 });
 ok(/Un payout chaque jour/.test(fi.pp)&&/Drawdown restant/.test(fi.pp)&&/\$1,950/.test(fi.pp),'la plaque Payouts : la règle et le drawdown');
-ok(/Si tu retires tes \$250 aujourd’hui/.test(fi.pp)&&/\$1,700 demain/.test(fi.pp),'ce qu’il resterait demain : '+(fi.pp.match(/Si tu retires[^$]*\$[\d,]+[^$]*\$[\d,]+ demain/)||[''])[0]);
-ok(/Ta part/.test(fi.pp)&&/\$225/.test(fi.pp),'ta part (90 %) : $225');
+ok(/Si tu retires tes \$225 aujourd’hui/.test(fi.pp)&&/\$1,725 demain/.test(fi.pp),'ce qu’il resterait demain : '+(fi.pp.match(/Si tu retires[^$]*\$[\d,]+[^$]*\$[\d,]+ demain/)||[''])[0]);
+ok(/La part de la firme[^$]*\$25(?![\d,])/.test(fi.pp)&&/reste dans le solde/.test(fi.pp),'la part de la firme (10 %) : $25, elle reste dans le solde');
 ok(/Ton drawdown · chaque payout le grignote/.test(fi.lab)&&/Il te reste\s*\$1,950/.test(fi.pc)&&/Seuil\s*\$48,300/.test(fi.pc),'le parcours devient le drawdown : '+fi.pc);
 ok(/Take Profit Trader · PRO\+/.test(fi.prb),'la règle repliée : '+fi.prb);
 ok(/Profit split\s*ta part de chaque payout\s*90\/10/.test(fi.pr)&&/Buffer\s*aucun : tout le gain se retire\s*Aucun/.test(fi.pr)&&/chaque jour, dès le premier/.test(fi.pr),'la règle : '+fi.pr.slice(0,240));
@@ -146,16 +147,17 @@ const h=await p.$('#modal-hero');if(h){await h.scrollIntoViewIfNeeded();await p.
 await p.evaluate(()=>{signalerPayout('TPT-L')});await p.waitForTimeout(500);
 const sp=await p.evaluate(()=>{const i=document.querySelector('.cpf-dlg input[data-k="split"]');return i?i.value:''});
 ok(sp==='90','« Signaler un payout » propose '+sp+' %');
-await p.fill('.cpf-dlg input[data-k="montant"]','250');
+const pre=await p.evaluate(()=>(document.querySelector('.cpf-dlg input[data-k="montant"]')||{}).value);
+ok(pre==='225','« Signaler un payout » propose ta part : $'+pre);
 await p.click('.cpf-dlg [data-ok]');await p.waitForTimeout(900);
 const apres=await p.evaluate(()=>{const d=getUserData(),a=d.accounts['TPT-L'],r=a.funded.retraits[0],row=(d.accounting.payouts||[]).find(x=>x.id===r.cpta),E=ddEtat(a,'funded'),C=fundedCycle(a,a.funded);
   return {split:r.split,recu:row&&row.amount,room:E.room,etape:C.etape,libre:C.libre,aSplit:a.split}});
 ok(apres.split===90&&apres.recu===225&&apres.aSplit===undefined,'le payout : 90 %, $'+apres.recu+' en comptabilité (pas de split forcé sur le compte)');
-ok(apres.room===1700&&apres.etape==='payout'&&apres.libre===0,'retiré aujourd’hui : '+apres.room+' de drawdown maintenant… (la clôture compte à minuit)');
+ok(apres.room===1725&&apres.etape==='payout'&&apres.libre===0,'retiré aujourd’hui : '+apres.room+' de drawdown maintenant… (la clôture compte à minuit)');
 // l'accueil : le drawdown du live
 await p.evaluate(()=>{closeAccountPage();switchView('home');if(typeof a2Filtre==='function')a2Filtre('live')});await p.waitForTimeout(1600);
 const acc=await p.evaluate(()=>{const b=[...document.querySelectorAll('#acc2 .a2-ca')].find(x=>/TPT 50K live/.test(x.textContent));return b?b.textContent.replace(/\s+/g,' ').trim():''});
-ok(/Drawdown\s*\$1,700/.test(acc),'l’accueil : '+(acc.match(/Drawdown\s*\$[\d,]+/)||['absent'])[0]);
+ok(/Drawdown\s*\$1,725/.test(acc),'l’accueil (après ta part de $225) : '+(acc.match(/Drawdown\s*\$[\d,]+/)||['absent'])[0]);
 
 // ── 3. Créer un compte live : l'assistant, la validation en Live, l'onboarding, le nouveau compte Tradovate ──
 // (remarque de l'utilisateur, 20 octobre 2026 : « rien n'a changé » — l'assistant montrait encore le PRO : trailing, buffer

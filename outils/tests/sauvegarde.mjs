@@ -357,6 +357,81 @@ ok(r.nIci===r.nSrv&&r.nIci===r.n0+25,'les 25 trades arrivés pendant le trajet r
 ok(/complétée en route/.test(r.n5ici||'')&&/complétée en route/.test(r.n5srv||''),'une note retouchée pendant le trajet garde sa dernière version ('+r.n5srv+')');
 await p.evaluate(()=>{window.fbTx.runTransaction=window.__vrai});
 
+// ═══ 13. Les gros champs compressés (bug du 27 octobre 2026 : le document dépassait 1 Mo alors que les carnets étaient
+// compressés — le catalogue de Cycles, recopié du comparateur, en prenait ~300 Ko et plus) ═══
+const CATA=`(n=>{const c={};for(let i=0;i<n;i++){const k='CPFFIRME'+i+'FORMULE'+(i%7);c[k]={nom:'Firme n°'+(i%40),gamme:'Formule '+(i%7)+' · évaluation',recurrent:i%3===0,remise:0,tva:0,
+  note:'Achat unique, coupon déjà déduit. Le reset se paie à part.',cpf:{f:'firme-'+(i%40),p:'formule-'+(i%7)},
+  offres:[25000,50000,100000,150000].map((t,j)=>({id:'o'+i+'-'+j,taille:t,prix:50+i%90+j*40,plein:89+j*55,reset:0,objectif:t*.06,perteMax:t*.04,prix5:0,activation:j*10}))}}return c})`;
+r=await p.evaluate(C=>{const cat=(new Function('return '+C))()(1200), small=(new Function('return '+C))()(10);
+  const big={accounts:{A:{challenge:{days:[],tv:{trades:__trades(30,5,1)}}}},catalogue:cat,notifs:{l:[1,2,3]},accounting:{expenses:[],payouts:[]},before30:undefined};
+  delete big.before30;
+  const clair=sauTaille(cat), w=sauPourEcrire(big), lu=jdLu(JSON.parse(JSON.stringify(w)));
+  const pt=sauPourEcrire({accounts:{},catalogue:small});
+  return {clair,tz:typeof (w._z&&w._z.catalogue)==='string',sans:!('catalogue' in w),taille:sauTailleDoc(w),egal:JSON.stringify(lu.catalogue)===JSON.stringify(cat),
+    plusZ:!('_z' in lu),notifs:Array.isArray(w.notifs&&w.notifs.l),petit:!('_z' in pt)&&!!pt.catalogue}},CATA);
+ok(r.tz&&r.sans,'au-delà de 450 Ko, le plus gros champ (le catalogue, '+Math.round(r.clair/1024)+' Ko en clair) part compressé dans _z');
+ok(r.taille<120*1024,'le document à écrire ne pèse plus que '+Math.round(r.taille/1024)+' Ko');
+ok(r.egal&&r.plusZ,'relu, le catalogue est identique et _z ne reste pas en mémoire');
+ok(r.notifs,'notifs (écrit seul par les notifications) reste en clair');
+ok(r.petit,'un petit document s’écrit en clair, sans _z');
+// Le document de Hichem : sa comptabilité (lue par le site Before 30) n'est jamais compressée.
+r=await p.evaluate(C=>{const cat=(new Function('return '+C))()(1200);
+  const x=sauPourEcrire({accounts:{},accounting:{expenses:Array.from({length:4000},(_,i)=>({id:'e'+i,date:'2026-10-01',propfirm:'Apex',price:149,comment:'Une dépense un peu longue pour peser'}))},catalogue:cat,before30:{pockets:[]}});
+  return {acc:Array.isArray(x.accounting&&x.accounting.expenses),cat:!!(x._z&&x._z.catalogue)}},CATA);
+ok(r.acc&&r.cat,'le document de Hichem (before30) : la comptabilité reste en clair, le catalogue part compressé');
+// En vrai : un catalogue énorme fait dépasser 1 Mio ; il part compressé, sans échec.
+await p.evaluate(()=>{const b=document.querySelector('.jda-ov .jda-ok');if(b)b.click()});await att(300);
+await p.evaluate(C=>{const d=getUserData();d.catalogue=(new Function('return '+C))()(2400);saveUserData(d)},CATA);
+await att(1600);
+r=await p.evaluate(C=>{const db=__fs.db['users/moi'], cat=(new Function('return '+C))()(2400);
+  return {z:!!(db._z&&typeof db._z.catalogue==='string'),clair:'catalogue' in db,taille:__fs.taille('users/moi'),echec:!!SAU.echec,
+    clairTaille:sauTaille(cat),egal:JSON.stringify(jdLu(JSON.parse(JSON.stringify(db))).catalogue)===JSON.stringify(cat)}},CATA);
+ok(r.z&&!r.clair&&!r.echec,'un catalogue de '+Math.round(r.clairTaille/1024)+' Ko : il part compressé, l’écriture réussit');
+ok(r.taille<700*1024&&r.egal,'le document stocké pèse '+Math.round(r.taille/1024)+' Ko ; relu, le catalogue est identique');
+r=await p.evaluate(async()=>{const x=await loadUserDataFromCloud('moi','eyniss.bouzned@gmail.com');return {n:Object.keys(x.catalogue||{}).length,z:'_z' in x}});
+ok(r.n===2400&&!r.z,'le chargement déballe le catalogue (2 400 gammes, plus de _z en mémoire)');
+// Une version d'avant (pas rechargée) écrit un catalogue en clair à côté de la chaîne : le clair passe devant, rien ne se perd.
+await p.evaluate(()=>__fs.autre(d=>{d.catalogue={CPFFIRME0FORMULE0:{nom:'Firme retouchée ailleurs',gamme:'Formule 0',offres:[]},NOUVELLE:{nom:'Ajoutée ailleurs',gamme:'X',offres:[]}}}));
+await att(700);
+r=await p.evaluate(()=>{const c=getUserData().catalogue;return {n:Object.keys(c).length,ret:c.CPFFIRME0FORMULE0&&c.CPFFIRME0FORMULE0.nom,nouv:!!c.NOUVELLE,autre:!!c.CPFFIRME5FORMULE5}});
+ok(r.n===2401&&r.ret==='Firme retouchée ailleurs'&&r.nouv&&r.autre,'un catalogue en clair à côté de la chaîne : le clair passe devant, la chaîne apporte le reste ('+r.n+' gammes)');
+await p.evaluate(()=>{const d=getUserData();d.accounts['APX-1-C'].note='après la fusion';saveUserData(d)});await att(1300);
+r=await p.evaluate(()=>{const db=__fs.db['users/moi'];return {clair:'catalogue' in db,z:!!(db._z&&db._z.catalogue),n:Object.keys(jdLu(JSON.parse(JSON.stringify(db))).catalogue).length}});
+ok(!r.clair&&r.z&&r.n===2401,'l’écriture suivante remet tout dans la chaîne ('+r.n+' gammes, plus rien en clair)');
+// Le document de Hichem s'écrit champ par champ : _z s'efface quand plus rien n'est compressé.
+r=await p.evaluate(async()=>{const vrai=currentUser;currentUser={uid:'moi',email:'hichemgff@gmail.com'};window._jdCles=Object.keys(getUserData());
+  try{const d=JSON.parse(JSON.stringify(getUserData()));d.catalogue={PETIT:{nom:'P',gamme:'G',offres:[]}};
+    await jdEcrireUser(window.fbFns.doc(window.fbDb,'users','moi'),d);
+    const db=__fs.db['users/moi'];return {z:'_z' in db,cat:db.catalogue&&Object.keys(db.catalogue).join()}}finally{currentUser=vrai}});
+ok(!r.z&&r.cat==='PETIT','le document de Hichem (champ par champ) : _z s’efface quand plus rien n’est compressé');
+await p.evaluate(()=>__fs.autre(d=>{}));await att(500);
+
+// ═══ 14. Le bandeau d'un échec se ferme (« j'ai compris ce message, il faut que je puisse l'enlever ») ═══
+await p.evaluate(()=>{__fs.refus=Object.assign(new Error('Document cannot be written because its size (1,100,000 bytes) exceeds the maximum allowed size of 1,048,576 bytes.'),{code:'invalid-argument'});
+  const d=getUserData();d.accounts['APX-2-C'].note='refusée';saveUserData(d)});
+await att(1300);
+await p.evaluate(()=>{document.querySelectorAll('.jda-ov .jda-ok').forEach(b=>b.click())});await att(500);
+r=await p.evaluate(()=>{const b=document.querySelector('#sau-b:not([hidden])'),x=b&&b.querySelector('.sau-x');
+  return {b:!!b,x:!!x,lab:x&&x.getAttribute('aria-label'),t:x&&x.getAttribute('title')}});
+ok(r.b&&r.x&&r.lab==='Masquer ce message'&&!r.t,'le bandeau de l’échec a sa croix « Masquer ce message »');
+if(W<=560){const bb=await p.evaluate(()=>{const b=document.querySelector('#sau-b').getBoundingClientRect(),x=document.querySelector('#sau-b .sau-x').getBoundingClientRect(),t=document.querySelector('#sau-b .sau-t').getBoundingClientRect();
+    return {l:b.left,r:b.right,xl:x.left,xr:x.right,xt:x.top,bt:b.top,xw:x.width,xh:x.height,tr:t.right}});
+  ok(bb.xl>=bb.l&&bb.xr<=bb.r&&bb.xt>=bb.bt&&bb.xw>=40&&bb.xh>=40&&bb.tr<=bb.xl+1,'au téléphone : la croix dans le coin, 40 px, sans toucher le texte ('+JSON.stringify(bb)+')')}
+await p.screenshot({path:'shots/sauvegarde_croix_'+W+'.png'});
+await p.click('#sau-b .sau-x');await att(300);
+ok(await p.evaluate(()=>!document.querySelector('#sau-b:not([hidden])')),'× : le bandeau se range');
+await p.evaluate(()=>{const d=getUserData();d.accounts['APX-2-C'].note='refusée encore';saveUserData(d)});await att(1300);
+r=await p.evaluate(()=>({b:!!document.querySelector('#sau-b:not([hidden])'),e:!!SAU.echec,c:SAU.garde}));
+ok(!r.b&&r.e&&r.c,'le même échec ne le fait pas revenir ; la copie de secours reste gardée');
+await p.evaluate(()=>{__fs.refus=null;const d=getUserData();d.accounts['APX-2-C'].note='passée';saveUserData(d)});await att(1300);
+r=await p.evaluate(()=>({e:!!SAU.echec,n:__fs.db['users/moi'].accounts['APX-2-C'].note}));
+ok(!r.e&&r.n==='passée','l’écriture suivante réussit : tout est au serveur');
+await p.evaluate(()=>{__fs.refus=Object.assign(new Error('Document cannot be written because its size (1,100,000 bytes) exceeds the maximum allowed size of 1,048,576 bytes.'),{code:'invalid-argument'});
+  const d=getUserData();d.accounts['APX-2-C'].note='nouvel échec';saveUserData(d)});
+await att(1300);
+ok(await p.evaluate(()=>!!document.querySelector('#sau-b:not([hidden]) .sau-x')),'un nouvel échec, plus tard : le bandeau revient');
+await p.evaluate(()=>{__fs.refus=null;const d=getUserData();d.accounts['APX-2-C'].note='fin';saveUserData(d)});await att(1300);
+
 ok(natives===0,'aucune boîte native ('+natives+')');
 const vraies=errs.filter(e=>!ATTENDUES.test(e));
 ok(!vraies.length,'aucune erreur JS ('+JSON.stringify(vraies).slice(0,400)+')');

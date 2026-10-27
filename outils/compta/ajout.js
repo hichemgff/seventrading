@@ -269,7 +269,8 @@ function cpaPayHTML(){
   var rep=plusieurs?'<div class="cpa-seg cpa-rep" role="group" aria-label="Montant">'
       +'<button type="button" class="'+(glob?'':'on')+'" aria-pressed="'+!glob+'" onclick="cpaPChamp(\'rep\',\'chaque\',1)">Même montant pour chaque compte</button>'
       +'<button type="button" class="'+(glob?'on':'')+'" aria-pressed="'+glob+'" onclick="cpaPChamp(\'rep\',\'global\',1)">Montant global du groupe</button></div>':'';
-  var sousB=glob?'au total':(plusieurs?'par compte':'sort du compte'), sousR=glob?'au total':(plusieurs?'par compte':'sur ton compte');
+  // Ta part sort du compte (le reçu) ; le demandé est le profit qu'elle consomme, la part de la firme reste dans le compte.
+  var sousB=glob?'au total':(plusieurs?'par compte':'le profit'), sousR=glob?'au total':(plusieurs?'par compte':'ta part, sort du compte');
   return '<div class="cpa-form" onkeydown="if(event.key===\'Enter\'&&event.target.tagName===\'INPUT\'){event.preventDefault();cpaPAjouter()}">'
     +'<div class="cpa-bloc"><div class="cpa-lab">Prop firm</div>'+logos
     +'<label class="cpa-champ cpa-autre"><span>ou une autre</span><input list="propfirm-list" autocomplete="off" value="'+esc(F?F.nom:p.firme)+'" placeholder="Nom de la prop firm" onchange="cpaPChamp(\'firme\',this.value,1)"/></label></div>'
@@ -305,8 +306,8 @@ function cpaSplitHTML(M,S){
     :(sps.length>1?'Profit split du comparateur, selon chaque compte ('+sps.join(' % / ')+' %)'
       :(S.src?'Profit split « '+esc(S.src)+' » du comparateur':'Profit split du comparateur, 100 % si inconnu'));
   return '<span class="cpa-split-p"><b>'+(sps.length>1&&!S.force?sps.join(' / '):M.sp)+' %</b> pour toi</span><span>'+src
-    +(frais>0?' · part de la firme et frais : <b class="neg">−'+cpM(frais)+'</b>':'')+'</span>'
-    +'<span class="cpa-aide-mini">Remplis le demandé ou le reçu : l\'autre se calcule. Change le profit split si ta firme t\'a versé une autre part.</span>';
+    +(frais>0?' · part de la firme : <b class="neg">−'+cpM(frais)+'</b> (elle reste dans le compte)':'')+'</span>'
+    +'<span class="cpa-aide-mini">Remplis le demandé (le profit) ou le reçu (ta part) : l\'autre se calcule. Ta part sort du compte, celle de la firme y reste. Change le profit split si ta firme t\'a versé une autre part.</span>';
 }
 function cpaPRecapHTML(M){
   var p=CPA.p, F=cpaFirmeDe(p.firme), L=cpaPComptes();

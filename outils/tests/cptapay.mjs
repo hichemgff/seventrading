@@ -1,4 +1,6 @@
-// Séances repliées par défaut (le journal de la fiche) ; payouts des comptes → comptabilité (après profit split).
+// Séances repliées par défaut (le journal de la fiche) ; payouts des comptes → comptabilité.
+// Ta part sort du compte (27 octobre 2026) : le payout signalé est ta part du profit ; c'est elle qui sort du solde et rejoint
+// la comptabilité ; la part de la firme reste dans le compte.
 import {ouvrir,S} from './base.mjs';
 const W=+process.argv[2]||1440, H=+process.argv[3]||900;
 const {p,errs,fin}=await ouvrir(8378,W,H,false);
@@ -35,27 +37,27 @@ const vSplit=await p.inputValue('.cpf-dlg [data-k="split"]');
 ok(Number(vSplit)===sp.d0,'split prérempli ('+vSplit+' %)');
 await p.fill('.cpf-dlg [data-k="split"]','90');
 await p.fill('.cpf-dlg [data-k="montant"]','1000');await p.waitForTimeout(100);
-ok(/900/.test(await p.textContent('.cpf-dlg .cpf-dlg-t')),'aperçu de la part : '+await p.textContent('.cpf-dlg .cpf-dlg-t'));
+{const t=await p.textContent('.cpf-dlg .cpf-dlg-t');ok(/\$1,000/.test(t)&&/\$1,111\.11/.test(t)&&/\$111\.11/.test(t),'aperçu : ta part, le profit et la part de la firme : '+t)}
 await p.waitForTimeout(600);await p.screenshot({path:S+'shots/cptapay_dlg_'+W+'.png'});
 await p.click('.cpf-dlg [data-ok]');await p.waitForTimeout(500);
 const c1=await p.evaluate(()=>{const d=getUserData();return {pay:d.accounting.payouts.map(r=>({date:r.date,firm:r.propfirm,acc:r.account,amount:r.amount,com:r.comment})),exp:d.accounting.expenses[0],
   ret:d.accounts['ACC-01-F'].funded.retraits,solde:payoutsTotal(d.accounts['ACC-01-F'].funded),split:d.accounts['ACC-01-F'].split}});
-ok(c1.pay.length===1&&c1.pay[0].amount===900&&c1.pay[0].acc==='Apex 50K'&&c1.pay[0].firm==='Apex Trader Funding'&&c1.pay[0].date===await p.evaluate(()=>todayISO()),'payout en comptabilité, net du split : '+JSON.stringify(c1.pay));
-ok(c1.ret[0].cpta&&c1.solde===1000,'le brut sort du solde du compte, lien gardé');
+ok(c1.pay.length===1&&c1.pay[0].amount===1000&&c1.pay[0].acc==='Apex 50K'&&c1.pay[0].firm==='Apex Trader Funding'&&c1.pay[0].date===await p.evaluate(()=>todayISO()),'payout en comptabilité, ta part : '+JSON.stringify(c1.pay));
+ok(c1.ret[0].cpta&&c1.ret[0].part===true&&c1.solde===1000,'ta part sort du solde du compte, lien gardé');
 ok(c1.exp.paidOut===true&&c1.exp.validated===true,'la ligne d\'achat du compte passe en « payout »');
 ok(sp.d0===90?c1.split===undefined:c1.split===90,'split saisi retenu pour la suite si différent de la firme ('+c1.split+')');
 await p.evaluate(()=>{const e=document.getElementById('acc-retraits')||document.querySelector('.po-liste');if(e)e.scrollIntoView({block:'center'})});await p.waitForTimeout(300);
 await p.screenshot({path:S+'shots/cptapay_fiche_'+W+'.png'});
-ok(await p.evaluate(()=>/pour toi/.test((document.querySelector('.po-l')||{}).textContent||'')),'la fiche montre la part du trader');
+ok(await p.evaluate(()=>/ta part · 90 %/.test((document.querySelector('.po-l')||{}).textContent||'')),'la fiche dit que c\'est ta part');
 // Payout d'une séance
 const inp='#modal-days input[onchange*="payout"]';
 await p.evaluate(()=>{jourPlis[jourCle+':0']=true;renderDays()});await p.waitForTimeout(300);
 await p.fill(inp,'500');await p.locator(inp).dispatchEvent('change');await p.waitForTimeout(400);
 const c2=await p.evaluate(()=>{const d=getUserData();const j=d.accounts['ACC-01-F'].funded.days[0];return {n:d.accounting.payouts.length,row:d.accounting.payouts.find(r=>r.id===j.payoutCpta),split:j.payoutSplit,iso:j.date}});
-ok(c2.n===2&&c2.row&&c2.row.amount===Math.round(500*c2.split)/100&&c2.row.date===c2.iso,'payout de séance en comptabilité : '+JSON.stringify(c2));
+ok(c2.n===2&&c2.row&&c2.row.amount===500&&c2.row.pu===1&&c2.row.brut===Math.round(500*10000/c2.split)/100&&c2.row.date===c2.iso,'payout de séance en comptabilité : '+JSON.stringify(c2));
 await p.fill(inp,'800');await p.locator(inp).dispatchEvent('change');await p.waitForTimeout(400);
 const c3=await p.evaluate(()=>{const d=getUserData();return d.accounting.payouts.map(r=>r.amount)});
-ok(c3.length===2&&c3.includes(Math.round(800*c2.split)/100),'modifier le montant met la ligne à jour : '+c3);
+ok(c3.length===2&&c3.includes(800),'modifier le montant met la ligne à jour : '+c3);
 await p.fill(inp,'');await p.locator(inp).dispatchEvent('change');await p.waitForTimeout(400);
 ok(await p.evaluate(()=>getUserData().accounting.payouts.length)===1,'vider le payout de la séance l\'enlève de la comptabilité');
 // Retirer le payout du compte

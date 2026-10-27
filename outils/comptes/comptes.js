@@ -339,7 +339,9 @@ function cptRetSous(E,court){
   if(C.lim==='objectif')return 'objectif '+cptM(C.obj)+(court||C.n<2?'':' depuis le payout n°'+(C.n-1));
   if(C.lim==='minimum')return 'minimum '+cptM(C.min);
   // chaque jour dès le premier : tout le gain, chaque jour ; sans gain, le prochain (ou la perte à reprendre)
-  if(C.jour1)return C.libre>0?(court?'chaque jour':'chaque jour, sans buffer'):C.gain<0?cptM(-C.gain)+' à reprendre':'au prochain gain';
+  if(C.jour1)return C.libre>0?(court?'chaque jour':'chaque jour, sans buffer'+(C.s<1?' · ta part '+Math.round(C.s*100)+' %':'')):C.gain<0?cptM(-C.gain)+' à reprendre':'au prochain gain';
+  // ta part du profit (le profit split) : celle de la firme reste dans le compte
+  if(C.lim==='split')return 'ta part '+Math.round(C.s*100)+' %'+(court?'':' du profit');
   if(court)return E.nPay?'Payé ×'+E.nPay:(C.etape==='buffer'?'après le buffer':'maintenant');
   return C.B>0?'au-delà du buffer':'maintenant';
 }
@@ -566,7 +568,7 @@ function cptActionHTML(E,fiche){
   var n=cptJs(E.n), C=E.cyc;
   if(E.st==='active'){
     if(E.demo&&!(E.cible>0)&&!fiche&&typeof sjDepuisCarte==='function')return '<button type="button" class="cpt-act" aria-label="Saisir ma séance" onclick="event.stopPropagation();sjDepuisCarte(\''+n+'\')">'+cptIco('plus')+'<span>Saisir ma séance</span></button>';
-    if(C)return '<button type="button" class="cpt-act payout-btn'+(E.fait?' vif':'')+'" aria-label="Payout sorti" onclick="event.stopPropagation();signalerPayout(\''+n+'\')" data-tip="Signaler un payout : son montant sort du solde">'
+    if(C)return '<button type="button" class="cpt-act payout-btn'+(E.fait?' vif':'')+'" aria-label="Payout sorti" onclick="event.stopPropagation();signalerPayout(\''+n+'\')" data-tip="Signaler un payout : ta part du profit sort du solde">'
       +cptIco('usd')+'<span>Payout sorti</span></button>';
     return '<button type="button" class="cpt-act pass-btn'+(E.fait?' vif':'')+'" aria-label="Challenge passé" onclick="event.stopPropagation();markChallengePassed(\''+n+'\')">'+cptIco('ok')+'<span>Challenge passé</span></button>';
   }

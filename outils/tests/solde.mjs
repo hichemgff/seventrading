@@ -1,6 +1,7 @@
 // Un financé TPT PRO 25K (le cas de l'utilisateur) : sans buffer saisi, la règle de la firme (buffer = drawdown,
 // 1 500 $) ; l'anneau montre le gain encore dans le compte ; « Payé avec le solde » : 90 $ sortent du solde sans
 // compter comme un payout, la dépense du compte acheté passe à 0 $ ; annuler la sortie remet tout.
+// Le retirable = ta part (80 %, le profit split du PRO) de ce qui dépasse le buffer (27 octobre 2026).
 //   node solde.mjs [1440 900]
 import {ouvrir,empireGros,S} from './base.mjs';
 const W=+(process.argv[2]||1440),H=+(process.argv[3]||900);
@@ -23,7 +24,7 @@ const etat=()=>p.evaluate(()=>{const d=getUserData(),a=d.accounts['TPT-T'],C=fun
     carte:(((document.querySelector('.account-card[data-name="TPT-T"] .cpt-pl')||{}).dataset||{}).v||'')}});
 let e=await etat();
 ok(e.B===1500&&e.src==='firme','sans buffer saisi : la règle de Take Profit Trader, buffer $'+e.B+' ('+e.src+')');
-ok(e.solde===26915&&e.libre===415&&e.n===3&&e.etape==='dispo','solde $26,915 : retirable $'+e.libre+' (au-dessus des $1,500), payout n°'+e.n+' '+e.etape);
+ok(e.solde===26915&&e.libre===332&&e.n===3&&e.etape==='dispo','solde $26,915 : retirable $'+e.libre+' (80 % des $415 au-dessus des $1,500), payout n°'+e.n+' '+e.etape);
 ok(e.carte==='1915','l’anneau de la carte : le gain dans le compte ($'+e.carte+')');
 const pays0=e.pays;
 // le menu ⋯ propose la sortie
@@ -41,7 +42,7 @@ const conf=await p.evaluate(()=>{const b=[...document.querySelectorAll('button')
 ok(conf,'la dépense correspondante est proposée (« Passer à 0 $ »)');
 await p.waitForTimeout(1300);
 e=await etat();
-ok(e.solde===26825&&e.libre===325&&e.etape==='payout','après la sortie : solde $'+e.solde+', retirable $'+e.libre+' ('+e.etape+')');
+ok(e.solde===26825&&e.libre===260&&e.etape==='payout','après la sortie : solde $'+e.solde+', retirable $'+e.libre+' ('+e.etape+')');
 ok(e.nPay===2&&e.n===3&&e.pays===pays0,'pas un payout : '+e.nPay+' payouts, prochain n°'+e.n+', comptabilité '+e.pays+' lignes');
 ok(e.prix===0&&e.lie,'la dépense du compte passe à $0 (liée)');
 const vu=await p.evaluate(()=>({der:(document.querySelector('#cpd-courbe .cpd-et.der')||{}).textContent||'',pl:(document.querySelector('#modal-hero .cpt-pl')||{}).textContent||'',
@@ -54,10 +55,10 @@ const z=await p.$('.cpd-rt');if(z)await z.screenshot({path:S+'shots/solde_retrai
 await p.evaluate(()=>document.querySelector('.cpd-rt .po-l.so .po-x').click());await p.waitForTimeout(400);
 await p.click('.cpf-dlg [data-ok]');await p.waitForTimeout(1100);
 e=await etat();
-ok(e.solde===26915&&e.libre===415&&e.prix===90&&!e.lie,'sortie annulée : solde $'+e.solde+', retirable $'+e.libre+', dépense $'+e.prix);
+ok(e.solde===26915&&e.libre===332&&e.prix===90&&!e.lie,'sortie annulée : solde $'+e.solde+', retirable $'+e.libre+', dépense $'+e.prix);
 // Buffer à 0 : aucun buffer, choisi ; vide : la règle revient
 await p.evaluate(async()=>{await bufferChoisir('0')});e=await etat();
-ok(e.B===0&&e.libre===1915,'buffer à 0 : aucun buffer, retirable $'+e.libre);
+ok(e.B===0&&e.libre===1532,'buffer à 0 : aucun buffer, retirable $'+e.libre+' (80 % du gain)');
 await p.evaluate(async()=>{await bufferChoisir('')});e=await etat();
 ok(e.B===1500&&e.src==='firme','champ vidé : la règle de la firme revient ($'+e.B+')');
 ok(natives===0,'aucune fenêtre native ('+natives+')');

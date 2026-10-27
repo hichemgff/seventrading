@@ -20,7 +20,7 @@
    4. Le bandeau (#sau-b) : tant qu'une écriture échoue, il reste en bas de l'écran, dit pourquoi et propose « Réessayer » ; à
       85 % de la limite, il prévient. Et « Récupérer depuis une copie » (Mon profil → Mes données) : un fichier « Télécharger »
       d'avant, dont Minotor n'ajoute que ce qui manque, sans rien retirer ni remplacer. */
-var SAU={seuil:450*1024, min:20, limite:1048576, alerte:.85, emb:{}, deb:{}, illisibles:{}, b30:0, taille:0,
+var SAU={seuil:450*1024, min:20, limite:1048576, alerte:.85, emb:{}, deb:{}, illisibles:{}, zch:{}, zIll:{}, zMin:8*1024, b30:0, taille:0, fermeKo:'',
   echec:null, garde:false, gardeAt:0, aEffacer:[], file:null, idb:null, tab:Math.random().toString(36).slice(2,10), vol:0, dernierVite:null,
   tailles:(typeof WeakMap==='function')?new WeakMap():null, ferme:false};
 
@@ -77,8 +77,8 @@ function sauCarnets(doc,fn){
 /* Emballe une copie (déjà propre) avant l'écriture : rien sous 450 Ko ; au-delà, chaque carnet d'au moins 20 trades. Un
    carnet qui porte encore sa chaîne (on n'a pas su la lire ici) n'est jamais touché. */
 function sauEmballer(doc){
-  if(!doc||typeof doc!=='object'||!doc.accounts||typeof doc.accounts!=='object'||!sauDispo())return doc;
-  if(sauTailleDoc(doc)>=SAU.seuil){
+  if(!doc||typeof doc!=='object'||!sauDispo())return doc;
+  if(doc.accounts&&typeof doc.accounts==='object'&&sauTailleDoc(doc)>=SAU.seuil){
     sauCarnets(doc,function(tv,cle){
       if(typeof tv.tz==='string')return;
       if(!Array.isArray(tv.trades)||tv.trades.length<SAU.min)return;
@@ -86,13 +86,81 @@ function sauEmballer(doc){
       catch(e){console.error('carnet non compressé ('+cle+') :',e)}
     });
   }
+  return sauEmballerChamps(doc);
+}
+/* Les gros champs (bug du 27 octobre 2026 : « Ton espace dépasse la taille maximale d'un document », alors que les carnets
+   étaient déjà compressés — le catalogue de Cycles, recopié du comparateur, pèse à lui seul ~300 Ko pour un trader qui a le
+   swing, et les équations, la Discipline, les positions grossissent chaque jour). Les carnets compressés, le document dépasse
+   encore 450 Ko : ses plus gros champs de premier niveau partent compressés, un à un, du plus gros au plus petit, jusqu'à
+   repasser sous le seuil — chacun en une chaîne de doc._z (`_z.catalogue` = « z1: » + son JSON compressé). Jamais : accounts
+   (l'admin y retire un compte, les carnets y sont déjà compressés), notifs et pass (écrits seuls, jdSauverChamps), before30,
+   ni la comptabilité du document de Hichem (le site Before 30 la lit). En mémoire, rien ne change. */
+var SAU_Z_NON={accounts:1,notifs:1,pass:1,before30:1,_v:1,_z:1,__email:1};
+function sauB30Doc(doc){
+  if(doc&&doc.before30!==undefined)return true;
+  if(SAU.b30>0)return true;
+  try{var e=String((typeof currentUser!=='undefined'&&currentUser&&currentUser.email)||'').trim().toLowerCase();return typeof B30_DOCS!=='undefined'&&B30_DOCS.indexOf(e)>=0}catch(_){return false}
+}
+// La chaîne d'un champ, gardée tant que son contenu ne change pas (une écriture par seconde ne recompresse rien).
+function sauZChamp(k,v){
+  var s=JSON.stringify(v), m=SAU.zch[k];
+  if(m&&m.s===s)return m.z;
+  var z='z1:'+sauB64(fflate.deflateSync(fflate.strToU8(s),{level:6}));
+  if(sauLireZ(z)!==s)throw new Error('champ '+k+' : la relecture ne redonne pas le même contenu');
+  SAU.zch[k]={s:s,z:z};
+  return z;
+}
+function sauEmballerChamps(doc){
+  if(!doc||typeof doc!=='object'||!sauDispo())return doc;
+  var t=sauTailleDoc(doc);
+  if(t<SAU.seuil)return doc;
+  var Z=(doc._z&&typeof doc._z==='object'&&!Array.isArray(doc._z))?doc._z:{}, b30=sauB30Doc(doc);
+  var L=Object.keys(doc).filter(function(k){
+    if(SAU_Z_NON[k]||(k==='accounting'&&b30)||typeof Z[k]==='string')return false;
+    var v=doc[k];return v!==null&&typeof v==='object';
+  }).map(function(k){return [k,sauTaille(doc[k])]}).filter(function(x){return x[1]>=SAU.zMin})
+    .sort(function(a,b){return b[1]-a[1]||(a[0]<b[0]?-1:1)});
+  for(var i=0;i<L.length&&t>=SAU.seuil;i++){
+    var k=L[i][0];
+    try{var z=sauZChamp(k,doc[k]);Z[k]=z;delete doc[k];t+=sauOctets(z)+1-L[i][1]}
+    catch(e){console.error('champ non compressé ('+k+') :',e)}
+  }
+  if(Object.keys(Z).length)doc._z=Z;else delete doc._z;
   return doc;
+}
+/* Un champ compressé et le même champ écrit en clair à côté (une version d'avant, pas rechargée) : le clair passe devant,
+   la chaîne apporte ce qui lui manque — objet par objet, une liste reste celle du clair. */
+function sauFusionZ(z,c){
+  if(!c||typeof c!=='object'||Array.isArray(c)||!z||typeof z!=='object'||Array.isArray(z))return c;
+  var o={};
+  Object.keys(z).forEach(function(k){o[k]=z[k]});
+  Object.keys(c).forEach(function(k){o[k]=(k in z)?sauFusionZ(z[k],c[k]):c[k]});
+  return o;
+}
+function sauDeballerChamps(doc){
+  var Z=doc._z;
+  if(!Z||typeof Z!=='object'||Array.isArray(Z)){if(Z!==undefined)delete doc._z;return}
+  Object.keys(Z).forEach(function(k){
+    var z=Z[k];
+    if(typeof z!=='string'){delete Z[k];return}
+    if(!sauDispo()){SAU.zIll[k]=1;return}
+    var s,v;
+    try{
+      var m=SAU.zch[k];
+      s=(m&&m.z===z)?m.s:sauLireZ(z);v=JSON.parse(s);
+    }catch(e){console.error('champ illisible ('+k+') :',e);SAU.zIll[k]=1;return}
+    if(doc[k]!==undefined&&doc[k]!==null)doc[k]=sauFusionZ(v,doc[k]);
+    else{doc[k]=v;SAU.zch[k]={s:s,z:z}}                   // la même chaîne repartira telle quelle
+    delete Z[k];delete SAU.zIll[k];
+  });
+  if(!Object.keys(Z).length)delete doc._z;
 }
 /* Déballe un document lu (snap.data() : un objet neuf à chaque lecture), en place. Une version d'avant qui a écrit des
    trades à côté de la chaîne : ils s'ajoutent (par identifiant). Une chaîne illisible reste telle quelle. */
 function sauDeballer(doc){
   if(!doc||typeof doc!=='object')return doc;
   if(doc.before30!==undefined){try{SAU.b30=sauTaille(doc.before30)+9}catch(_){}}
+  sauDeballerChamps(doc);
   sauCarnets(doc,function(tv,cle){
     if(typeof tv.tz!=='string')return;
     if(!sauDispo()){SAU.illisibles[cle]=1;return}
@@ -325,8 +393,17 @@ var SAU_TXT={
   donnee:'Le serveur a refusé une donnée de ton espace.',
   autre:'Le serveur a refusé l’écriture.'
 };
+/* La croix (demande de l'utilisateur, 27 octobre 2026 : « j'ai compris ce message, il faut que je puisse l'enlever ») : le
+   bandeau se range pour cet épisode — un échec masqué ne revient qu'avec une autre raison, ou un nouvel échec après une
+   écriture réussie ; « presque plein », pour la visite. Les écritures continuent de repartir, la copie de secours reste. */
+function sauCleEchec(E){return E?String(E.at)+'|'+E.r:''}
+function sauMasquer(){
+  if(SAU.echec)SAU.fermeKo=sauCleEchec(SAU.echec);else SAU.ferme=true;
+  sauBandeau();
+}
 function sauBandeau(){
   var b=document.getElementById('sau-b'), E=SAU.echec, P=!E&&SAU.taille>SAU.limite*SAU.alerte&&!SAU.ferme;
+  if(E&&SAU.fermeKo&&SAU.fermeKo===sauCleEchec(E))E=null;
   if(!E&&!P){if(b)b.hidden=true;return}
   if(!b){
     b=document.createElement('div');b.id='sau-b';b.className='sau-b';b.setAttribute('role','status');b.setAttribute('aria-live','polite');
@@ -337,11 +414,12 @@ function sauBandeau(){
     var garde=SAU.gardeAt?'Ils sont gardés sur cet appareil depuis '+sauHeure(SAU.gardeAt)+' : garde cette page ouverte ou reviens plus tard, rien ne se perd.'
       :'Garde cette page ouverte : Minotor les garde en mémoire.';
     h=ic+'<div class="sau-t"><b>Tes changements ne sont pas encore enregistrés</b><span data-tip="'+esc(E.msg||E.code)+'">'+esc(SAU_TXT[E.r]||SAU_TXT.autre)+' '+esc(garde)+'</span></div>'
-      +'<button type="button" class="sau-btn" onclick="sauReessayer()">Réessayer</button>';
+      +'<button type="button" class="sau-btn" onclick="sauReessayer()">Réessayer</button>'
+      +'<button type="button" class="sau-x" aria-label="Masquer ce message" onclick="sauMasquer()">×</button>';
     b.className='sau-b ko';
   }else{
     h=ic+'<div class="sau-t"><b>Ton espace est presque plein</b><span>'+esc(Math.round(SAU.taille/1024))+' Ko sur 1 024 Ko : les carnets de trades en prennent la plus grande part. Préviens-nous, on t’aide à faire de la place.</span></div>'
-      +'<button type="button" class="sau-x" aria-label="Fermer" onclick="SAU.ferme=true;sauBandeau()">×</button>';
+      +'<button type="button" class="sau-x" aria-label="Masquer ce message" onclick="sauMasquer()">×</button>';
     b.className='sau-b att';
   }
   if(b.innerHTML!==h)b.innerHTML=h;

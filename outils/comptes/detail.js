@@ -1277,7 +1277,7 @@ async function cpdFormuleChoisir(v){
    la règle de payout de la firme, repliée (ouverte quand la formule est à choisir ou devinée) ; la liste des payouts. */
 function cpdManque(C){
   // chaque jour dès le premier (le live PRO+ de Take Profit Trader) : le prochain gain, ou la perte à reprendre
-  if(C.jour1&&!(C.gain>0))return C.gain<0?{v:-C.gain,t:'la perte à reprendre avant le prochain payout'}:{v:0,big:'Prochain gain',t:'chaque gain se retire, chaque jour'};
+  if(C.jour1&&!(C.gain-(C.retenu||0)>0))return C.gain<0?{v:-C.gain,t:'la perte à reprendre avant le prochain payout'}:{v:0,big:'Prochain gain',t:C.retenu>0?'ta part de chaque gain se retire, chaque jour ; celle de la firme reste dans le compte':'chaque gain se retire, chaque jour'};
   if(C.B>0&&C.gain<C.B)return {v:C.B-C.gain,t:'avant le buffer de '+argentDD(C.B)};
   if(C.lim==='objectif')return {v:Math.max(0,C.obj-C.depuis),t:'avant l’objectif de '+argentDD(C.obj)+(C.n>1?' depuis le dernier payout':'')};
   if(C.lim==='minimum')return {v:Math.max(0,C.min-C.dessus),t:'avant le minimum de '+argentDD(C.min)+' par demande'};
@@ -1297,7 +1297,7 @@ function cpdCondsHTML(C){
   var li=function(ok,t,em,v){return '<div class="ap-li cpd-co'+(ok?' ok':'')+'"><span class="cpd-co-i" aria-hidden="true">'+(ok?cpdIco('ok'):'')+'</span>'
     +'<span class="ap-li-t"><b>'+t+'</b>'+(em?'<em>'+em+'</em>':'')+'</span>'+(v!=null?'<span class="ap-li-v">'+v+'</span>':'')+'</div>'};
   if(C.B>0)L.push(li(C.gain>=C.B,'Le buffer de '+argentDD(C.B),C.bSrc==='saisi'?'saisi sur le compte : il reste dans le compte':'la règle de la firme : il reste dans le compte',C.gain>=C.B?null:'encore '+argentDD(C.B-C.gain)));
-  L.push(li(C.gain>=C.need,'Le payout n°'+C.n+' : '+argentDD(C.P),'un gain de '+argentDD(C.need)+' dans le compte'+(C.B>0?', buffer compris':''),null));
+  L.push(li(C.gain>=C.need,'Le payout n°'+C.n+' : '+argentDD(C.P),'un gain de '+argentDD(C.need)+' dans le compte'+(C.B>0?', buffer compris':'')+(C.s<1?' · ta part '+Math.round(C.s*100)+' % du profit, celle de la firme y reste':''),null));
   (C.conds||[]).forEach(function(c){
     // les jours : une case par jour exigé (cptJoursHTML), pleine quand il est fait, une bulle par case (date et résultat)
     if(c.k==='jours')L.push(li(c.ok,'Jours de trading','au moins '+j(c.req)+' dans le cycle',cpdJoursV(c)));
@@ -1351,7 +1351,8 @@ function cpdJour1HTML(a,pd,C){
   var li=function(ico,t,em,v,cls){return '<div class="ap-li'+(cls?' '+cls:'')+'"><span class="ap-tu" aria-hidden="true">'+cpdIco(ico)+'</span>'
     +'<span class="ap-li-t"><b>'+t+'</b>'+(em?'<em>'+em+'</em>':'')+'</span>'+(v!=null?'<span class="ap-li-v">'+v+'</span>':'')+'</div>'};
   var L=[];
-  L.push(li('rythme','Un payout chaque jour','dès le premier, sans buffer : tout gain au-dessus du solde de départ ('+cptM(Number(a.size)||0)+') se retire',dispo?'<span class="hausse">✓ '+cptM(C.libre)+'</span>':null));
+  var sp=typeof splitDefaut==='function'?splitDefaut(a,payoutsListe(pd).length):100;
+  L.push(li('rythme','Un payout chaque jour','dès le premier, sans buffer : '+(sp<100?'ta part ('+sp+' %) de ':'')+'tout gain au-dessus du solde de départ ('+cptM(Number(a.size)||0)+') se retire',dispo?'<span class="hausse">✓ '+cptM(C.libre)+'</span>':null));
   // Sans base de drawdown : la saisir ici (ddChoisirBase), celle de la firme pour cette taille en exemple.
   if(!D){
     var dd0=0;try{(((C.R||{}).f||{}).finances||[]).some(function(fm){var x=prTaille(fm,Number(a.size)||0);if(x&&Number(x.dd)>0){dd0=Number(x.dd);return true}return false})}catch(_){dd0=0}
@@ -1369,8 +1370,8 @@ function cpdJour1HTML(a,pd,C){
         '<span class="'+(ap<=0?'baisse':'')+'">'+cptM(Math.max(0,ap))+'</span><small> demain</small>',ap<=0?'cpd-j1-al':''));
     }
   }
-  var sp=typeof splitDefaut==='function'?splitDefaut(a,payoutsListe(pd).length):100;
-  if(dispo&&sp<100)L.push(li('couches','Ta part','profit split '+sp+'/'+(100-sp)+' : ce qui rejoint ta comptabilité',cptM(payoutNet(C.libre,sp))));
+  // Le profit split : ta part sort du compte (l'anneau, « à retirer ») ; celle de la firme reste dans le solde.
+  if(dispo&&sp<100)L.push(li('couches','La part de la firme','profit split '+sp+'/'+(100-sp)+' : elle reste dans le solde du compte',cptM(Math.max(0,C.dessus-C.libre))));
   var ry=D?(D.type==='eod'?'Un payout fait baisser ton solde, jamais le seuil : le seuil suit ta meilleure clôture. Si tu retires ta journée chaque jour, ton drawdown ne bouge que les jours où tu fais mieux que ta meilleure journée.'
       :'Un payout fait baisser ton solde, jamais le seuil : il grignote ton drawdown.')
     :'Chaque payout fait baisser ton solde, jamais le seuil : avec la base de ton drawdown, Minotor suit ce qu’il en reste.';
@@ -1393,7 +1394,7 @@ function cpdRetraitsHTML(nom){
       +'<label class="dd-base" data-tip="Le montant de payout que tu vises à chaque cycle ; vide = '+(C0.pSrc==='jour'?'tout le gain, chaque jour (la règle du compte live)':C0.pSrc==='minimum'?'le minimum d’une demande chez la firme (le payout s’ouvre dès qu’il peut sortir)':C0.pSrc==='plafond'?'le plafond de la firme':'celui de ton dernier payout')+'"><span>Payout visé</span><span class="jd-usd"><input type="number" min="0" step="50" inputmode="decimal" value="'+(Number(acc.payoutVise)||'')+'" placeholder="'+(C0.pSrc==='jour'?'Chaque jour':Math.round(C0.P))+'" aria-label="Payout visé" onchange="payoutViseChoisir(this.value)"/></span></label>');
   var pp='';try{pp=C0.jour1?cpdJour1HTML(acc,pd,C0):cpdProchainHTML(acc,pd,C0)}catch(e){console.warn('prochain payout',e)}
   var M=cpdManque(C0), peut=C0.libre>0;
-  var retSous=peut?(C0.lim?cptRetSous({cyc:C0,nPay:n})+(C0.lim==='plafond'||C0.lim==='part'?' · '+argentDD(C0.dessus)+' au-dessus du buffer':''):(bc>0?'buffer de '+argentDD(bc)+' à garder'+(regle?' · règle de la firme':''):'pas de buffer')):M.t;
+  var retSous=peut?(C0.lim?cptRetSous({cyc:C0,nPay:n})+(C0.lim==='plafond'||C0.lim==='part'?' · '+argentDD(C0.dessus)+' au-dessus du buffer':C0.lim==='split'?' · sur '+argentDD(C0.dessus)+(C0.B>0?' au-dessus du buffer':' de profit'):''):(bc>0?'buffer de '+argentDD(bc)+' à garder'+(regle?' · règle de la firme':''):'pas de buffer')):M.t;
   var ks='<div class="cpd-ks cpd-rt-ks">'
     +'<div class="dd-c"><span class="dd-l">Solde</span><b class="dd-v">'+argentDD(solde)+'</b><span class="dd-s">'+(po?'après '+argentDD(poP)+' retirés'+(deb?' et '+argentDD(deb)+' payés avec le solde':''):'aucun payout retiré')+'</span></div>'
     +'<div class="dd-c"><span class="dd-l">Payouts retirés</span><b class="dd-v">'+argentDD(poP)+'</b><span class="dd-s">'+(n?n+' payout'+(n>1?'s':''):'Signale-les sur la séance')+'</span></div>'
@@ -1407,7 +1408,8 @@ function cpdRetraitsHTML(nom){
       +'</div>'};
   var liste=l.length?'<div class="cpd-lab cpd-rt-lab">Les payouts <em>du plus récent au plus ancien</em></div><div class="po-liste cpd-rt-l">'+l.map(function(r,k){
       return ligne(r,k,'','Payout n°'+(n-k),cptE((r.date?fmtDay(r.date):'Sans date')+' · '+(r.seance!=null?'Séance '+(r.seance+1):r.groupe?'Payout groupé':'Sur le compte')),
-        '<span class="hausse">'+argentDD(r.montant)+'</span>'+(r.cpta&&r.split?'<small data-tip="Ta part après le profit split, en comptabilité">'+argentDD(payoutNet(r.montant,r.split))+' pour toi</small>':''),
+        '<span class="hausse">'+argentDD(r.montant)+'</span>'+(r.part?(r.split>0&&r.split<100?'<small data-tip="Ta part du profit (profit split '+r.split+' %) : c’est ce qui est sorti du compte et ce que tu as reçu ; la part de la firme est restée dans le solde">ta part · '+r.split+' %</small>':'')
+          :r.cpta&&r.split?'<small data-tip="Ta part après le profit split, en comptabilité">'+argentDD(payoutNet(r.montant,r.split))+' pour toi</small>':''),
         r.compte!=null,'Retirer ce payout');
     }).join('')+'</div>'
     :'<div class="cpd-vide cpd-rt-vide">Aucun payout pour l’instant : signale-le ici ou sur la séance où tu l’as demandé.</div>';
@@ -1426,7 +1428,7 @@ function cpdRetraitsHTML(nom){
   return '<section class="cpd cpd-rt" data-casse="non" data-carre>'+tete+pp+ks+rg+liste
     +'<div class="po-act"><button type="button" class="cpd-bt" onclick="signalerPayout(currentAccount)">'+cpdIco('plus')+'<span>Signaler un payout</span></button>'
     +'<button type="button" class="cpd-bt" onclick="payerAvecSolde(currentAccount)" data-tip="Un compte, un reset… payé avec l’argent du compte : le solde baisse, sans compter comme un payout">'+cpdIco('usd')+'<span>Payé avec le solde</span></button>'
-    +'<p class="dd-hint cpd-dd-ex">'+cpdIco('info')+'<span>Sur le compte, ou sur la séance où il a été demandé : son montant sort du solde du compte, et ta part (après le profit split) rejoint la comptabilité.</span></p></div></section>';
+    +'<p class="dd-hint cpd-dd-ex">'+cpdIco('info')+'<span>Sur le compte, ou sur la séance où il a été demandé : ton payout — ta part du profit, après le profit split — sort du solde du compte et rejoint la comptabilité ; la part de la firme reste dans le solde.</span></p></div></section>';
 }
 (function(){
   var oD=window.ddPanneauHTML, oR=window.retraitsPanneauHTML;

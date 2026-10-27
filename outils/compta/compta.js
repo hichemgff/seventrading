@@ -1138,9 +1138,9 @@ function cpjFeuilleHTML(ov){
       +cpjLi('creditcard','Compte',cpjIn('account','text',{list:'account-list'}),{for:'cpj-i-account',sous:grp?'Payout groupé · '+esc(r.comptes.join(' · ')):''})+'</div>'
       +'<div class="cpj-gr-t">Les montants</div><div class="cpj-gr">'
       +cpjLi('arrow_down_circle','Reçu',cpjIn('amount','usd'),{for:'cpj-i-amount',sous:'Ce qui arrive vraiment'})
-      +cpjLi('arrow_up_circle','Demandé',cpjIn('brut','usd',{ph:est?'≈ '+est:'—',auto:!!r.brutAuto&&Number(r.brut)>0,tip:r.brutAuto?(Number(r.split)>0?'Calculé avec ton profit split ('+Number(r.split)+' %)':'Calculé avec le profit split du comparateur : modifie-le si le montant réel diffère'):''}),{for:'cpj-i-brut',sous:'Ce qui sort du compte'})
+      +cpjLi('arrow_up_circle','Demandé',cpjIn('brut','usd',{ph:est?'≈ '+est:'—',auto:!!r.brutAuto&&Number(r.brut)>0,tip:r.brutAuto?(Number(r.split)>0?'Calculé avec ton profit split ('+Number(r.split)+' %)':'Calculé avec le profit split du comparateur : modifie-le si le montant réel diffère'):''}),{for:'cpj-i-brut',sous:r.pu?'Le profit : ta part en sort, celle de la firme reste dans le compte':'Ce qui sort du compte'})
       +cpjLi('percent','Profit split',cpjIn('split','pct',{ph:lu||'—',man:Number(r.split)>0,tip:Number(r.split)>0?'Profit split saisi pour ce payout':'Lu dans le demandé et le reçu : tape le tien pour recalculer le demandé'}),{for:'cpj-i-split'})
-      +'<div class="cpj-li ro"><span class="cpj-tu" aria-hidden="true">'+cpSf('minus')+'</span><span class="cpj-li-l">Frais<small>Demandé − reçu</small></span><span class="cpj-li-v"><b id="cpj-frais">'+cpjFrais()+'</b></span></div></div>'
+      +'<div class="cpj-li ro"><span class="cpj-tu" aria-hidden="true">'+cpSf('minus')+'</span><span class="cpj-li-l">'+(r.pu?'Part de la firme<small>Demandé − reçu, restée dans le compte</small>':'Frais<small>Demandé − reçu</small>')+'</span><span class="cpj-li-v"><b id="cpj-frais">'+cpjFrais()+'</b></span></div></div>'
       +'<div class="cpj-gr-t">Note</div><div class="cpj-gr">'+cpjLi('square_pencil','Commentaire',cpjIn('comment','text'),{for:'cpj-i-comment'})+'</div>';
   }
   return h+'</div>'+cpjPied('Supprimer')+'</div>';
