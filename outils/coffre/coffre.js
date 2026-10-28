@@ -4,9 +4,8 @@
         l'objectif en anneau), les 12 derniers mois en grand, mois par mois, et
         la bande des instruments ; puis la vitrine (un certificat par payout,
         avec son sceau de preuve).
-     2. Les compartiments : une carte par prop firm — total, part du trésor,
-        12 mois en barres, record, moyenne, dépensé chez elle, net, ×ROI,
-        frais retenus, comptes payés, payouts justifiés.
+     2. Les compartiments : une ligne par prop firm (total, part du trésor,
+        justifiés) qui s'ouvre sur ses payouts et leurs preuves.
      3. Les justificatifs : les documents du coffre, rangés par mois, en
         cartes (aperçu, firme, montant, date, payout relié).
    Au style d'Apple (choix de l'utilisateur, 13 octobre 2026) : le vert ne dit qu'un gain, les barres et les pistes sont
@@ -330,48 +329,79 @@ function vtVitrineHTML(D,data){
 }
 function vtVitrine(s){var r=document.querySelector('#vt-host .vt-vit-r');if(r)r.scrollBy({left:s*Math.max(220,r.clientWidth*.8),behavior:'smooth'})}
 
-/* ─── 2. Les compartiments : une carte par prop firm ───
-   Au style d'Apple (choix de l'utilisateur : « ça aussi faut changer ») : plus de liseré à la couleur de la firme, de roue
-   qui tourne, de numéro en filigrane ni de plaque « Compartiment n° » — le logo tel quel, le nom, la part du trésor en
-   pastille grise, le total en vert (un gain), les 12 mois en barres pleines vertes, la grille des chiffres (le net en
-   vert ou en rouge), les comptes payés et la part justifiée en piste grise. */
+/* ─── 2. Les compartiments : une liste, une ligne par prop firm, qui s'ouvre sur ses payouts ───
+   Choix de l'utilisateur (28 octobre 2026, la proposition A de la planche « Les compartiments du coffre » : « va sur la
+   liste c'est mieux » ; les cartes d'avant « faisaient tache » : trop de chiffres, ceux de la comptabilité répétés, un
+   mini-graphique sans repères, du vert partout) : une seule plaque au gris d'Apple ; une ligne par firme — le logo, le nom,
+   « N payouts · dernier le … », la part du trésor (le chiffre et sa piste grise), les justifiés (le sceau, blanc quand
+   tout l'est), le total en vert, le chevron. Un clic ouvre son compartiment (un seul ouvert à la fois, le premier au
+   départ) : record, moyenne et comptes payés en pastilles grises, le lien vers son journal de la comptabilité (ce qu'elle
+   a coûté), puis ses payouts du plus récent au plus ancien — la date, le compte, le montant en blanc, et la preuve : la
+   lentille de la vitrine (clic = visionneuse) ou « Ajouter la preuve » (vtPreuve) ; six d'abord, puis « Voir les N
+   autres ». Dépensé, net et ×ROI restent à la comptabilité. */
+var VT_CP={ouvert:undefined,tout:{}}, VT_CP_N=6;
+function vtCpJour(iso,auj){return String(iso).slice(0,4)===String(auj).slice(0,4)?vtJM(iso):a2Jour(iso)}
 function vtFirmesHTML(D){
   if(!D.firmes.length)return '';
-  var fin=D.auj.slice(0,7), mois=[];for(var i=11;i>=0;i--)mois.push(vtMoinsMois(fin,i));
-  var cartes=D.firmes.map(function(o,i){
-    var pm={};o.pays.forEach(function(p){var k=p.date.slice(0,7);pm[k]=(pm[k]||0)+p.v});
-    var mx=Math.max.apply(null,mois.map(function(k){return pm[k]||0}).concat([1]));
-    // une colonne par mois (la bulle sur toute la hauteur), la barre au pied ; un mois sans payout n'a pas de barre
-    var barres=mois.map(function(k){var v=pm[k]||0, mm=+k.slice(5,7)-1;
-      return '<span class="vt-cp-c'+(v?'':' z')+'"'+vtTip('<div class="a2-tt-h"><b>'+A2_MOIS_L[mm]+' '+k.slice(0,4)+'</b></div><div>'+(v?a2M(v):'Aucun payout')+'</div>')+'>'
-        +(v?'<i style="--h:'+Math.max(8,v/mx*100).toFixed(1)+'%"></i>':'')+'</span>'}).join('');
-    var rec=o.pays.reduce(function(b,p){return !b||p.v>b.v?p:b},null), der=o.pays[o.pays.length-1];
-    var net=o.s-o.dep, roi=o.dep>0?o.s/o.dep:0;
-    var cpt=Object.keys(o.comptes).sort(function(a,b){return o.comptes[b]-o.comptes[a]});
-    var part=D.tot?Math.round(o.s/D.tot*100):0;
-    var k=function(dt,dd,cls){return '<div'+(cls?' class="'+cls+'"':'')+'><dt>'+dt+'</dt><dd>'+dd+'</dd></div>'};
-    return '<article class="vt-cp" style="--d:'+(i*60)+'ms;--r:'+i+'">'
-      +'<header class="vt-cp-id">'+(typeof fLogo==='function'?fLogo(o.f,'vt-cp-lg'):'')
-        +'<div><b>'+a2Firme(o.f)+'</b><span>'+a2Plur(o.n,'payout')+' · dernier le '+a2Jour(der.date)+'</span></div></header>'
-      +'<div class="vt-cp-tot"><b class="vt-compte" data-v="'+o.s.toFixed(2)+'">'+a2M(o.s)+'</b><span>encaissés</span>'
-        +'<span class="vt-cp-part ap-badge"'+vtTip('<div>'+part+' % de tout le trésor</div>')+'>'+part+' % du trésor</span></div>'
-      +'<div class="vt-cp-mo" data-carre role="img" aria-label="Payouts des 12 derniers mois">'+barres+'</div>'
-      +'<dl class="vt-cp-k">'
-        +k('Record',a2M(rec.v))
-        +k('Moyenne',a2M(o.s/o.n))
-        +k('Dépensé',o.dep?a2M(o.dep):'—')
-        +k('Net',(net>=0?'+':'−')+a2M(Math.abs(net)),net>=0?'pos':'neg')
-        +k('Pour 1 $ investi',roi?'×'+(Math.round(roi*10)/10).toLocaleString('fr-FR'):'—')
-        +(o.frais?k('Part retenue',a2M(o.frais)):k('Comptes payés',String(cpt.length||'—')))
-      +'</dl>'
-      +'<footer class="vt-cp-f">'
-        +'<div class="vt-cp-cpt">'+(cpt.length?cpt.slice(0,3).map(function(c){return '<span>'+a2E(c)+(o.comptes[c]>1?' <i>×'+o.comptes[c]+'</i>':'')+'</span>'}).join('')+(cpt.length>3?'<span class="plus">+'+(cpt.length-3)+'</span>':''):'<span class="vide">Compte non précisé</span>')+'</div>'
-        +'<div class="vt-cp-j"'+vtTip('<div>'+o.just+' payout'+(o.just>1?'s':'')+' sur '+o.n+' avec sa preuve dans le coffre</div>')+'>'
-          +'<span class="vt-cp-jt"><b>'+o.just+'</b>/'+o.n+' justifié'+(o.just>1?'s':'')+'</span>'+vtPisteHTML(o.n?o.just/o.n:0,'neu')+'</div>'
-      +'</footer></article>';
+  var ouv=VT_CP.ouvert===undefined?D.firmes[0].k:VT_CP.ouvert;
+  var nJ=D.pays.filter(function(p){return p.doc}).length;
+  var lignes=D.firmes.map(function(o,i){
+    var ouvert=ouv===o.k, tout=!!VT_CP.tout[o.k], der=o.pays[o.pays.length-1];
+    var rec=o.pays.reduce(function(b,p){return !b||p.v>b.v?p:b},null);
+    var part=D.tot?o.s/D.tot:0, nC=Object.keys(o.comptes).length, id='vt-cl-'+o.k;
+    var pays=o.pays.slice().reverse().map(function(p){
+      return '<li class="vt-cl-p"><time>'+vtCpJour(p.date,D.auj)+'</time>'
+        +'<span class="vt-cl-c">'+(p.c?'<span>'+a2E(p.c)+'</span>':'')+'</span>'
+        +'<b>'+a2M(p.v)+'</b>'
+        +'<span class="vt-cl-pv">'+(p.doc
+          ?'<em>Preuve rangée</em><button type="button" class="vt-sceau" onclick="vtOuvrir(\''+a2E(p.doc.id)+'\')" aria-label="Voir la preuve" data-tip="Voir la preuve">'+vtSym('checkmark_seal','sceau')+'</button>'
+          :'<button type="button" class="vt-cl-aj" onclick="vtPreuve(\''+a2E(p.id)+'\')" aria-label="Ajouter la preuve">'+vtIco('trombone')+'<span>Ajouter la preuve</span></button>')
+        +'</span></li>';
+    }).join('');
+    var badge=function(h){return '<span class="ap-badge">'+h+'</span>'};
+    return '<div class="vt-cl-f'+(ouvert?' ouvert':'')+(tout?' tout':'')+'" style="--r:'+i+'" data-k="'+a2E(o.k)+'" data-f="'+a2E(o.f)+'">'
+      +'<button type="button" class="vt-cl-r" aria-expanded="'+ouvert+'" aria-controls="'+a2E(id)+'" onclick="vtCpOuvrir(this)">'
+        +(typeof fLogo==='function'?fLogo(o.f,'vt-cp-lg'):'')
+        +'<span class="vt-cl-n"><b>'+a2Firme(o.f)+'</b><span>'+a2Plur(o.n,'payout')+'<i class="vt-cl-s1"> · dernier le '+vtCpJour(der.date,D.auj)+'</i>'
+          +'<i class="vt-cl-s2"> · '+(o.just===o.n?'tout est justifié':o.just+' / '+o.n+' justifié'+(o.just>1?'s':''))+'</i></span></span>'
+        +'<span class="vt-cl-pt"><span>'+Math.round(part*100)+' % du trésor</span>'+(typeof apProg==='function'?apProg(part,{t:'neu',h:4}):'')+'</span>'
+        +'<span class="vt-cl-j'+(o.just===o.n?' tout':'')+'">'+vtSym('checkmark_seal','sceau')
+          +(o.just===o.n?'Tout est justifié':o.just+' / '+o.n+' justifié'+(o.just>1?'s':''))+'</span>'
+        +'<b class="vt-cl-t vt-compte" data-v="'+o.s.toFixed(2)+'">'+a2M(o.s)+'</b>'
+        +'<span class="vt-cl-ch">'+vtSym('chevron_right')+'</span>'
+      +'</button>'
+      +'<div class="vt-cl-d" id="'+a2E(id)+'">'
+        +'<div class="vt-cl-cs">'+badge('Record <b>'+a2M(rec.v)+'</b>')+badge('Moyenne <b>'+a2M(o.s/o.n)+'</b>')
+          +(nC?badge('<b>'+nC+'</b> '+(nC>1?'comptes payés':'compte payé')):'')
+          +'<button type="button" class="vt-cl-lien" onclick="vtCpCompta(this)">Ce qu’elle t’a coûté : voir dans la Comptabilité ›</button></div>'
+        +'<ul class="vt-cl-ps">'+pays+'</ul>'
+        +(o.n>VT_CP_N?'<button type="button" class="vt-cl-lien vt-cl-plus" onclick="vtCpTout(this)">'+(tout?'Voir moins':'Voir les '+(o.n-VT_CP_N)+' autres payouts')+'</button>':'')
+      +'</div></div>';
   }).join('');
-  return '<section class="vt-s vt-cps"><header class="vt-h"><div><h2>Les compartiments</h2><p>Un coffre par prop firm : ce qu’elle t’a versé, ce qu’elle t’a coûté, et ce qui est justifié.</p></div></header>'
-    +'<div class="vt-cp-g">'+cartes+'</div></section>';
+  return '<section class="vt-s vt-cps"><header class="vt-h"><div><h2>Les compartiments</h2><p>Un coffre par prop firm : ses payouts, et la preuve de chacun.</p></div>'
+    +'<span class="ap-badge vt-cl-tj">'+nJ+' sur '+D.pays.length+' justifié'+(nJ>1?'s':'')+'</span></header>'
+    +'<div class="vt-cl">'+lignes+'</div></section>';
+}
+/* Ouvrir ou fermer un compartiment (un seul ouvert à la fois), sans redessiner la page ; le choix tient jusqu'au rechargement. */
+function vtCpOuvrir(b){
+  var f=b.closest('.vt-cl-f'), o=!f.classList.contains('ouvert');
+  f.parentNode.querySelectorAll('.vt-cl-f.ouvert').forEach(function(x){
+    if(x===f)return;x.classList.remove('ouvert');x.querySelector('.vt-cl-r').setAttribute('aria-expanded','false')});
+  f.classList.toggle('ouvert',o);b.setAttribute('aria-expanded',String(o));
+  VT_CP.ouvert=o?f.getAttribute('data-k'):null;
+}
+function vtCpTout(b){
+  var f=b.closest('.vt-cl-f'), t=!f.classList.contains('tout');
+  f.classList.toggle('tout',t);VT_CP.tout[f.getAttribute('data-k')]=t;
+  b.textContent=t?'Voir moins':'Voir les '+(f.querySelectorAll('.vt-cl-p').length-VT_CP_N)+' autres payouts';
+}
+/* Ce que la firme a coûté : son journal dans la comptabilité (cpFirme). */
+function vtCpCompta(b){
+  var f=b.closest('.vt-cl-f').getAttribute('data-f');
+  switchView('compta-global');
+  if(typeof cpFirme!=='function'||typeof CP==='undefined'||typeof cpCle!=='function')return;
+  if(CP.vue==='j')CP.g.firme='';
+  cpFirme('g',cpCle(f));
 }
 
 /* ─── 3. Les justificatifs ─── */
