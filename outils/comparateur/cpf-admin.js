@@ -676,10 +676,18 @@ function cpfAdmSwing(b){
     +cpfAdmChamp('Précision du swing (guide, fiche)',b+'.swing.note','area',{large:true,rows:2,ph:'Réduis ta position 10 minutes avant la clôture…'})
     +cpfAdmChamp('Pensée pour le swing seul',b+'.swingSeul','b',{txt:'Hors du comparateur du mode Scalping'});
 }
+/* Le score Minotor d'une formule (28 octobre 2026) : calculé par Minotor d'après les prix, les règles de l'évaluation et du
+   financé, et Trustpilot (cpfScoreCalc de cpf.js) — plus de note à la main ; il suit la fiche en cours de modification. */
+function cpfAdmScore(b){
+  var f=cpfAdm.edit, p=cpfAdmGet(f,b), S=((p&&p.tailles)||[]).map(function(l){return typeof cpfScoreCalc==='function'?cpfScoreCalc(f,p,l):null}).filter(Boolean);
+  var m=function(k){return S.reduce(function(a,x){return a+x[k]},0)/S.length}, r=Math.round;
+  var v=S.length?r(m('s'))+'/10 · prix '+r(m('prix'))+', règles '+r(m('regles'))+', confiance '+r(m('conf')):'Pas de score sans prix ni drawdown';
+  return '<label class="pf-champ">Score Minotor<input value="'+esc(v)+'" readonly tabindex="-1"><em>Calculé par Minotor d’après le prix, les règles de l’évaluation et du financé, et la note Trustpilot.</em></label>';
+}
 function cpfAdmEvals(){
   return cpfAdmPlans('evals',cpfAdm.pE,CPF_COLS_E,function(b){
     return cpfAdmChamp('Type',b+'.type','t',{sel:[['eval','Évaluation'],['direct','Direct (sans évaluation)']]})
-      +cpfAdmChamp('Note Minotor /10',b+'.note','n',{aide:'Vide = pas encore notée.'})
+      +cpfAdmScore(b)
       +cpfAdmChamp('Étapes de l’évaluation',b+'.etapes','n',{aide:'2 pour une évaluation en deux étapes (l’objectif de la 2e dans la grille).'})
       +cpfAdmChamp('Avis (affiché dans le guide)',b+'.avis','area',{large:true,rows:3})
       +cpfAdmSwing(b);

@@ -273,11 +273,11 @@ function swf2Avant(){
     if(!etait)SWF2.avant={preset:cpf.preset,ev:Object.assign({},cpf.tri.eval),fi:Object.assign({},cpf.tri.fin)};
     if(!etait&&cpf.preset&&cpf.preset!=='swing')cpf.preset='';
     // l'intention « Pour le swing » gardée d'une visite à l'autre range toujours par son tri (le swing)
-    cpf.tri.eval=cpf.preset==='swing'?{k:'swing',s:-1}:{k:'pop',s:-1};cpf.tri.fin={k:'pop',s:-1};cpf.nb=24;
+    cpf.tri.eval=cpf.preset==='swing'?{k:'swing',s:-1}:{k:'note',s:-1};cpf.tri.fin={k:'pop',s:-1};cpf.nb=24;
   }else if(!sw&&etait){
     var A=SWF2.avant||{};
     if(cpf.preset==='swing')cpf.preset=A.preset&&A.preset!=='swing'?A.preset:'';
-    if(cpf.tri.eval.k==='swing')cpf.tri.eval=A.ev&&A.ev.k!=='swing'?A.ev:{k:'pop',s:-1};
+    if(cpf.tri.eval.k==='swing')cpf.tri.eval=A.ev&&A.ev.k!=='swing'?A.ev:{k:'note',s:-1};
     if(cpf.tri.fin.k==='swing')cpf.tri.fin=A.fi&&A.fi.k!=='swing'?A.fi:{k:'pop',s:-1};
     cpf.nb=24;SWF2.avant=null;
   }
@@ -297,14 +297,14 @@ function swf2HeroHTML(on,base){
     var px=top?px0.filter(function(o){return top[o.f.id]}):px0, pour=px.filter(swf2Pour);
     var meil=px.slice().sort(swf2Cmp('eval'))[0];
     var cher=pour.slice().sort(function(a,b){return a.total-b.total||swf2Score(b,'eval')-swf2Score(a,'eval')})[0];
-    var note=pour.filter(function(o){return cpfNote(o)!=null}).sort(function(a,b){return cpfNote(b)-cpfNote(a)||a.total-b.total})[0];
+    var note=pour.filter(function(o){return cpfNote(o)!=null}).sort(function(a,b){return cpfScore(b)-cpfScore(a)||a.total-b.total})[0];
     var une=function(o,lib,val,tip){if(!o)return '';
       return '<button type="button" class="cpx-une-c swf2-une" onclick="cpxFiche(\''+cpfJs(o.id)+'\')" aria-label="'+swf2E(lib+' : '+o.p.nom+' '+swf2K(o.l.t)+' chez '+o.f.nom+'. '+tip)+'"><span class="cpx-une-l" data-tip="'+swf2E(tip)+'">'+lib+'</span>'
         +'<span class="cpx-une-m">'+cpfLogo(o.f,'sm')+'<span><b>'+swf2E(o.p.nom)+' · '+swf2K(o.l.t)+'</b><small>'+swf2E(o.f.nom)+'</small></span></span><strong>'+val+'</strong></button>'};
     cote='<div class="cpx-une">'
       +une(meil,'Le plus adapté au swing',meil?swf2Usd(meil.total,2):'',meil?'Le premier du tri « Adapté au swing » chez les dix prop firms les plus populaires : '+swf2Lecture(meil,'eval').resume+'.':'')
       +une(cher,'Le moins cher pour le swing',cher?swf2Usd(cher.total,2):'','Tout compris, chez les dix prop firms les plus populaires, '+parmi)
-      +une(note,'Le mieux noté pour le swing',note?(String(cpfNote(note)).replace('.',',')+'<small>/10</small>'):'','La note Minotor, chez les dix prop firms les plus populaires, '+parmi)
+      +une(note,'Le mieux noté pour le swing',note?(cpfNote(note)+'<small>/10</small>'):'','Le score Minotor, chez les dix prop firms les plus populaires, '+parmi)
     +'</div>';
   }else{
     var n=function(t){return base.filter(t).length};

@@ -39,25 +39,54 @@ let I=await info();
 ok(I.cartes===24&&+I.compte>100&&!I.debord,'éval en cartes : '+JSON.stringify(I));
 ok(await p.evaluate(()=>document.querySelectorAll('#cpf-host .cpx-une-c').length===3&&document.querySelectorAll('#cpf-host .cpx-int-c').length===4),'à la une (3) et intentions (4)');
 await shot('1-eval');
-// Le classement par défaut (24 octobre 2026) : la popularité — une offre de chaque firme à son tour, les plus populaires d'abord
-// (fréquentation PropFirmMatch et avis Trustpilot) ; « À la une » : la plus populaire, puis le moins cher et la plus forte remise
-// chez les dix prop firms les plus populaires ; DayTraders.com reste au comparateur, jamais en tête.
+// Le classement par défaut (28 octobre 2026) : le score Minotor — 35 % le prix, 35 % les règles, 30 % la confiance — en chiffre
+// entier dans l'anneau, du meilleur au moins bon ; au même chiffre, une offre de chaque firme à son tour (une firme déjà vue plus
+// haut passe après les autres). La popularité à part, en mot sous la firme. « À la une » : le meilleur score, puis le moins cher
+// et la plus forte remise chez les dix prop firms les plus populaires.
 const po=await p.evaluate(()=>{
-  const ids=[...document.querySelectorAll('#cpf-host .cpx-c-in')].map(e=>(/cpxFiche\('([^']+)'/.exec(e.getAttribute('onclick'))||[])[1]||'').map(x=>x.split('|')[0]);
-  const F=[...new Set(cpfOffres('eval').filter(o=>(!cpf.marche||cpfMarcheDe(o.f)===cpf.marche)).map(o=>o.f))], sc=f=>cpfPop(f), top=F.slice().sort((a,b)=>sc(b)-sc(a)).slice(0,10).map(f=>f.id);
-  const n1=[...new Set(ids)].length, prem=ids.slice(0,Math.min(n1,F.length));
-  const une=[...document.querySelectorAll('#cpf-host .cpx-une-c')].map(e=>[e.querySelector('.cpx-une-l').textContent,((/cpxFiche\('([^']+)'/.exec(e.getAttribute('onclick'))||[])[1]||'').split('|')[0]]);
+  const C=[...document.querySelectorAll('#cpf-host .cpx-c')];
+  const ids=C.map(c=>(/cpxFiche\('([^']+)'/.exec(c.querySelector('.cpx-c-in').getAttribute('onclick'))||[])[1]||'');
+  const L=cpfFiltrer(cpfOffres('eval'),'eval'), F=[...new Set(L.map(o=>o.f))], sc=f=>cpfPop(f), top=F.slice().sort((a,b)=>sc(b)-sc(a)).slice(0,10).map(f=>f.id);
+  const o=id=>cpfOffres('eval').find(x=>x.id===id), anneaux=C.map(c=>(c.querySelector('.cpf-ring b')||{}).textContent||'');
+  const notes=ids.map(id=>cpfNote(o(id))), firmes=ids.map(id=>id.split('|')[0]);
+  // au même chiffre, le tour de chaque offre chez sa firme (ses offres déjà montrées plus haut) ne redescend jamais
+  const tour=[], cnt={}; firmes.forEach(f=>{tour.push(cnt[f]||0);cnt[f]=(cnt[f]||0)+1});
+  const une=[...document.querySelectorAll('#cpf-host .cpx-une-c')].map(e=>[e.querySelector('.cpx-une-l').textContent,((/cpxFiche\('([^']+)'/.exec(e.getAttribute('onclick'))||[])[1]||'')]);
   return {tri:cpf.tri.eval.k+cpf.tri.eval.s,bouton:document.querySelector('#cpf-host .cpx-tri .cpx-b span').textContent,
-    distincts:new Set(prem).size===prem.length,ordre:prem.every((id,i)=>!i||sc(cpfFirme(prem[i-1]))>=sc(cpfFirme(id))),prem:prem.slice(0,5),
-    dt:ids.slice(0,10).indexOf('daytraders'),une,uneTop:une.every(x=>top.includes(x[1])),top:top.slice(0,5),
+    phrase:(document.querySelector('#cpf-host .cpx-n small')||{}).textContent,
+    entiers:anneaux.every(t=>/^\d+$/.test(t))&&anneaux.length===24,anneaux:anneaux.slice(0,8).join(' '),
+    decroit:notes.every((n,i)=>!i||n<=notes[i-1]),premier:ids[0]===cpfTrierScore(L,-1)[0].id,
+    distincts:notes.every((n,i)=>!i||notes[i-1]!==n||tour[i]>=tour[i-1]),prem:firmes.slice(0,6),
+    popu:C.every(c=>c.querySelector('.cpx-popu'))&&C.map(c=>c.querySelector('.cpx-popu span').textContent).every(t=>['Très connue','Connue','Peu connue'].includes(t)),
+    bulle:(C[0].querySelector('.cpf-ring')||{}).getAttribute?.('data-tip')||'',
+    une,uneUn:une[0]&&une[0][1]===ids[0],uneTop:une.slice(1).every(x=>top.includes(x[1].split('|')[0])),
     barre:(()=>{const b=document.querySelector('#cpf-host .cpx-bar'),k=[...b.children].map(x=>Math.round(x.getBoundingClientRect().top));return Math.max(...k)-Math.min(...k)})(),
     barreD:[...document.querySelector('#cpf-host .cpx-bar').children].map(x=>{const r=x.getBoundingClientRect();return x.className.split(' ')[0]+':'+Math.round(r.top)+'/'+Math.round(r.width)}).join(' ')};
 });
-ok(po.tri==='pop-1'&&po.bouton==='Popularité','le comparateur s’ouvre rangé par popularité (« '+po.bouton+' » sur le bouton du tri)');
-ok(po.distincts&&po.ordre,'les premières cartes : une offre de chaque firme, des plus populaires aux moins populaires ('+po.prem.join(', ')+')');
-ok(po.dt<0,'DayTraders.com n’est pas dans les dix premières cartes');
-ok(po.une.map(x=>x[0]).join('|').startsWith('La plus populaire|')&&po.uneTop,'« À la une » : la plus populaire, puis le moins cher et la plus forte remise chez les dix plus populaires ('+po.une.map(x=>x[0]+' → '+x[1]).join(' · ')+')');
-if(W>=1280)ok(po.barre<6,'la barre du comparateur tient sur une ligne avec « Popularité » ('+po.barre+(po.barre<6?'':' · '+po.barreD)+')');
+ok(po.tri==='note-1'&&po.bouton==='Score'&&/classés par score Minotor/.test(po.phrase),'le comparateur s’ouvre rangé par score Minotor (« '+po.bouton+' » sur le bouton du tri, « '+po.phrase+' »)');
+ok(po.entiers&&po.decroit&&po.premier,'les anneaux en chiffres entiers, du meilleur score au moins bon ('+po.anneaux+')');
+ok(po.distincts,'au même chiffre, une offre de chaque firme à son tour ('+po.prem.join(', ')+')');
+ok(po.popu&&/^Score Minotor \d+\/10 — prix \d+, règles \d+, confiance \d+$/.test(po.bulle),'la popularité en mot sur chaque carte, le score détaillé dans la bulle de l’anneau ('+po.bulle+')');
+ok(po.une.map(x=>x[0]).join('|').startsWith('Le meilleur score|')&&po.uneUn&&po.uneTop,'« À la une » : le meilleur score (la 1re carte), puis le moins cher et la plus forte remise chez les dix plus populaires ('+po.une.map(x=>x[0]+' → '+x[1].split('|')[0]).join(' · ')+')');
+if(W>=1280)ok(po.barre<6,'la barre du comparateur tient sur une ligne avec « Score » ('+po.barre+(po.barre<6?'':' · '+po.barreD)+')');
+// Le tri « Popularité » reste à un clic : une offre de chaque firme à son tour, les plus populaires d'abord ; DayTraders.com
+// n'est pas dans les dix premières.
+await p.click('#cpf-host .cpx-tri .cpx-b'); await p.waitForTimeout(150);
+await p.click('#cpf-host .cpx-pop button:has-text("Popularité")'); await p.waitForTimeout(250);
+const pp=await p.evaluate(()=>{
+  const ids=[...document.querySelectorAll('#cpf-host .cpx-c-in')].map(e=>(/cpxFiche\('([^']+)'/.exec(e.getAttribute('onclick'))||[])[1]||'').map(x=>x.split('|')[0]);
+  const F=[...new Set(cpfOffres('eval').filter(o=>(!cpf.marche||cpfMarcheDe(o.f)===cpf.marche)).map(o=>o.f))], sc=f=>cpfPop(f);
+  const n1=[...new Set(ids)].length, prem=ids.slice(0,Math.min(n1,F.length));
+  return {tri:cpf.tri.eval.k+cpf.tri.eval.s,distincts:new Set(prem).size===prem.length,ordre:prem.every((id,i)=>!i||sc(cpfFirme(prem[i-1]))>=sc(cpfFirme(id))),prem:prem.slice(0,5),dt:ids.slice(0,10).indexOf('daytraders')};
+});
+ok(pp.tri==='pop-1'&&pp.distincts&&pp.ordre&&pp.dt<0,'le tri « Popularité » : une offre de chaque firme, des plus populaires aux moins populaires, DayTraders.com hors des dix premières ('+pp.prem.join(', ')+')');
+// La fiche dit le score détaillé et la popularité
+await p.evaluate(()=>{cpf.tri.eval={k:'note',s:-1};cpxRe()}); await p.waitForTimeout(200);
+await p.click('#cpf-host .cpx-c-in >> nth=0'); await p.waitForTimeout(300);
+const fs=await p.evaluate(()=>{const e=document.querySelector('.cpx-sc');return e?{l:[...e.querySelectorAll('.cpx-sc-l b')].map(b=>b.textContent),n:[...e.querySelectorAll('.cpx-sc-l strong')].map(b=>b.textContent),popu:!!e.querySelector('.cpx-popu')}:null});
+ok(fs&&fs.l.join('|')==='Le prix|Les règles|La confiance'&&fs.n.every(t=>/^\d+\/10$/.test(t))&&fs.popu,'la fiche : le score Minotor en trois parts et la popularité ('+JSON.stringify(fs)+')');
+await shot('1b-fiche-score');
+await p.evaluate(()=>cpxFermer()); await p.waitForTimeout(200);
 // La fiche d'une offre
 await clic('#cpf-host .cpx-c-in >> nth=0'); await p.waitForTimeout(300);
 ok(await p.evaluate(()=>!!document.querySelector('#cpf-portail .cpx-dr .cpx-lec')&&document.querySelectorAll('#cpf-portail .cpx-kvs .cpf-kv').length>=10),'fiche : lecture Minotor et règles');
@@ -78,10 +107,10 @@ ok(+tr.compte<+I.compte&&+bu.compte<=+tr.compte&&+ta.compte<=+bu.compte,'filtres
 ok(await p.evaluate(()=>document.querySelectorAll('#cpf-host .cpx-act').length===3),'trois filtres actifs en pastilles');
 await p.click('#cpf-host .cpx-eff'); await p.waitForTimeout(250);
 ok((await info()).compte===I.compte,'Tout effacer');
-// Tri : note décroissante
+// Tri : score décroissant
 await p.click('#cpf-host .cpx-tri .cpx-b'); await p.waitForTimeout(150);
-await p.click('#cpf-host .cpx-pop button:has-text("Note")'); await p.waitForTimeout(250);
-ok(await p.evaluate(()=>{const n=[...document.querySelectorAll('#cpf-host .cpx-c .cpf-ring b')].map(b=>+b.textContent.replace(',','.'));return n.length>3&&n.every((x,i)=>!i||x<=n[i-1])}),'tri par note décroissante');
+await p.click('#cpf-host .cpx-pop button:has-text("Score Minotor")'); await p.waitForTimeout(250);
+ok(await p.evaluate(()=>{const n=[...document.querySelectorAll('#cpf-host .cpx-c .cpf-ring b')].map(b=>+b.textContent.replace(',','.'));return n.length>3&&n.every((x,i)=>!i||x<=n[i-1])}),'tri par score décroissant');
 // Vue liste
 await p.click('#cpf-host .cpx-vues button >> nth=1'); await p.waitForTimeout(250);
 ok(await p.evaluate(()=>document.querySelectorAll('#cpf-host .cpx-l:not(.cpx-l-h)').length===24),'vue liste');
@@ -138,7 +167,7 @@ await shot('10-admin');
 await p.evaluate(()=>cpfAdmOuvrir('tradeday')); await p.waitForTimeout(300);
 await p.click('#cpf-adm .cpf-adm-secs button:has-text("Évaluations")'); await p.waitForTimeout(300);
 await shot('11-admin-grille');
-// Modifier un prix, noter la formule, enregistrer (publie aussi les données de départ)
+// Modifier un prix, enregistrer (publie aussi les données de départ) ; le score Minotor de la formule est calculé, pas saisi
 // Aucune fenêtre du navigateur ne doit s'ouvrir : toutes sont dessinées par l'application.
 let natives=0; p.on('dialog',d=>{natives++;d.dismiss()});
 // Liste de choix maison : Type DD de la première taille → STATIC, puis retour à TRAIL
@@ -148,12 +177,12 @@ await p.click('#cpf-choix-pop button:has-text("STATIC")'); await p.waitForTimeou
 console.log('choix :',await p.evaluate(()=>cpfAdm.edit.evals[0].tailles[0].ddType));
 await p.click('#cpf-adm .cpf-adm-gr tbody tr:nth-child(1) .cpf-choix'); await p.click('#cpf-choix-pop button:has-text("TRAIL")'); await p.waitForTimeout(200);
 await p.fill('#cpf-adm .cpf-adm-gr tbody tr:nth-child(1) td:nth-child(2) input','99');
-await p.fill('#cpf-adm .pf-champ:has-text("Note Minotor") input','9');
+ok(await p.evaluate(()=>{const c=[...document.querySelectorAll('#cpf-adm .pf-champ')].find(e=>e.textContent.startsWith('Score Minotor')), i=c&&c.querySelector('input');return !!i&&i.readOnly&&/^\d+\/10 · prix \d+, règles \d+, confiance \d+$/.test(i.value)}),'admin : le score Minotor de la formule, calculé et en lecture seule');
 await p.click('#cpf-adm button:has-text("Enregistrer")'); await p.waitForTimeout(400);
 await shot('11c-admin-fenetre');
 await p.click('.cpf-dlg [data-ok]'); await p.waitForTimeout(800);
 console.log('enregistré :',await p.evaluate(()=>({msg:cpfAdm.msg,src:cpf.src,docs:Object.keys(__db).filter(k=>k.startsWith('firmes/')).length,histo:Object.keys(__db).filter(k=>k.startsWith('firmesHisto/')).length,
-  prix:__db['firmes/tradeday'].evals[0].tailles[0].prix,note:__db['firmes/tradeday'].evals[0].note})));
+  prix:__db['firmes/tradeday'].evals[0].tailles[0].prix})));
 await p.click('#cpf-adm .cpf-adm-secs button:has-text("Textes du guide")'); await p.waitForTimeout(300);
 await shot('12-admin-textes');
 await p.click('#cpf-adm .cpf-adm-secs button:has-text("Infos")'); await p.waitForTimeout(300);
@@ -162,7 +191,7 @@ await p.click('#cpf-adm .cpf-adm-secs button:has-text("Historique")'); await p.w
 console.log('historique :',await p.evaluate(()=>document.querySelectorAll('#cpf-adm .cpf-adm-tr.h').length+' version(s)'));
 // Le comparateur lit maintenant Firestore
 await p.evaluate(()=>{cpfAdm.edit=null;switchView('comparateur');cpfAller('liste')}); await p.waitForTimeout(400);
-console.log('comparateur après enregistrement :',await p.evaluate(()=>{const o=cpfOffres('eval').find(o=>o.f.id==='tradeday');return cpf.src+' · '+o.p.nom+' '+o.l.t+' = '+o.l.prix+' · note '+o.p.note}));
+console.log('comparateur après enregistrement :',await p.evaluate(()=>{const o=cpfOffres('eval').find(o=>o.f.id==='tradeday');return cpf.src+' · '+o.p.nom+' '+o.l.t+' = '+o.l.prix+' · score '+cpfNote(o)}));
 // Nouvelle firme : fenêtre maison avec nom → identifiant
 await p.evaluate(()=>{cpfAdm.edit=null;switchView('admin');cpfAdmOnglet('firmes')}); await p.waitForTimeout(300);
 await p.click('#cpf-adm button:has-text("+ Nouvelle firme")'); await p.waitForTimeout(300);

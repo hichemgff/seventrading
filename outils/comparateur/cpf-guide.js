@@ -65,8 +65,10 @@ function cpfStats(f){
   return {min:min,tailles:tailles,dd:dd,split:split,splits:cpfUniq(splits)};
 }
 
-/* La note Minotor d'une firme : la moyenne des notes de ses formules d'évaluation. */
-function cpfNoteFirme(f){var n=cpfE(f).map(function(p){return p.note}).filter(function(x){return x!=null&&x!==''}).map(Number);return n.length?Math.round(n.reduce(function(a,b){return a+b},0)/n.length*10)/10:null}
+/* Le score Minotor d'une firme, en chiffre entier : la moyenne des scores de ses formules d'évaluation (cpfScoreFirme de
+   cpf.js) ; celui d'une formule, la moyenne de ses tailles. */
+function cpfNoteFirme(f){var v=typeof cpfScoreFirme==='function'?cpfScoreFirme(f):null;return v==null?null:Math.round(v)}
+function cpfNoteFormule(f,p){var v=typeof cpfScoreFormule==='function'?cpfScoreFormule(f,p):null;return v==null?null:Math.round(v)}
 function cpfCouleur(f){return window.jdFirmeCouleur?jdFirmeCouleur(f.nom):'#D4AF37'}
 var CPF_GFILTRES=[['tout','Toutes'],['promo','Promo en cours'],['eod','Drawdown EOD'],['sansact','Sans activation'],['direct','Comptes directs']];
 // Les filtres de la bibliothèque : le marché d'abord (futures, forex et CFD, crypto : ceux des firmes du comparateur du mode).
@@ -80,14 +82,14 @@ function cpfGuidesHTML(){
   if(typeof cpfSwingInit==='function')cpfSwingInit();
   var GF=cpfGFiltres();if(!GF.some(function(x){return x[0]===cpf.gf}))cpf.gf='tout';
   var T=cpfFirmesMode(), F=T.filter(tests[cpf.gf]||tests.tout);
-  var cle={pop:function(f){return -cpfPop(f)},nom:function(f){return f.nom.toLowerCase()},prix:function(f){var m=cpfStats(f).min;return m?m.prix:1e9},note:function(f){var n=cpfNoteFirme(f);return n==null?99:-n}}[cpf.gt]||function(f){return f.nom};
+  var cle={pop:function(f){return -cpfPop(f)},nom:function(f){return f.nom.toLowerCase()},prix:function(f){var m=cpfStats(f).min;return m?m.prix:1e9},note:function(f){var n=cpfScoreFirme(f);return n==null?99:-n}}[cpf.gt]||function(f){return f.nom};
   F=F.slice().sort(function(a,b){var x=cle(a),y=cle(b);return x<y?-1:x>y?1:0});
   return '<div class="cpx-gl" data-casse="non">'
     +'<div class="cpx-hero cpx-gl-hero"><div class="cpx-hero-t"><span class="cpx-eye">Guides Minotor</span><h1>Chaque prop firm, lue <em>à la loupe</em>.</h1>'
       +'<p>'+(cpf.swing?'Les prop firms qui gardent ta position la nuit, en futures, en forex et en crypto : ':'Formules, drawdown, constance, payouts, frais et pays exclus : ')+T.length+' guides tirés des fiches que nous tenons à jour.</p></div></div>'
     +'<div class="cpx-gl-bar"><div class="cpx-chips">'+GF.map(function(x){var n=T.filter(tests[x[0]]).length;
         return '<button type="button" class="cpx-ch'+(cpf.gf===x[0]?' on':'')+'" aria-pressed="'+(cpf.gf===x[0])+'" onclick="cpf.gf=\''+x[0]+'\';renderComparateur()">'+esc(x[1])+'<i>'+n+'</i></button>'}).join('')+'</div>'
-      +'<div class="cpx-vues txt" role="group" aria-label="Trier les guides">'+[['pop','Popularité'],['nom','A → Z'],['prix','Prix d’entrée'],['note','Note']].map(function(x){
+      +'<div class="cpx-vues txt" role="group" aria-label="Trier les guides">'+[['note','Score Minotor'],['pop','Popularité'],['nom','A → Z'],['prix','Prix d’entrée']].map(function(x){
         return '<button type="button" class="'+(cpf.gt===x[0]?'on':'')+'" aria-pressed="'+(cpf.gt===x[0])+'" onclick="cpf.gt=\''+x[0]+'\';renderComparateur()">'+x[1]+'</button>'}).join('')+'</div></div>'
     +'<div class="cpx-gl-g">'+F.map(function(f){
       var s=cpfStats(f), pr=cpfPromoFirme(f), nE=cpfE(f).length, A=cpfPourContreAuto(f), g=cpfGuideTxt(f), pour=(g.pour&&g.pour[0])||A.pour[0]||'', note=cpfNoteFirme(f), m=cpfStatsMembres(f);
@@ -98,7 +100,7 @@ function cpfGuidesHTML(){
         +(pour?'<p class="cpx-gc-v">'+cpxIc('ok')+esc(pour)+'</p>':'')
         +'<div class="cpx-gc-s"><span><i>Dès</i><b>'+(s.min?cpfUSD(s.min.prix,s.min.prix%1?2:0):'—')+'</b></span>'
           +'<span><i>Formules</i><b>'+nE+'</b></span>'
-          +'<span><i>'+(m?'Réussite membres':note!=null?'Note Minotor':'Trustpilot')+'</i><b>'+(m?m.reussite+' %':note!=null?String(note).replace('.',',')+'<small>/10</small>':(f.trust&&f.trust.note?String(f.trust.note).replace('.',','):'—'))+'</b></span></div>'
+          +'<span><i>'+(m?'Réussite membres':note!=null?'Score Minotor':'Trustpilot')+'</i><b>'+(m?m.reussite+' %':note!=null?String(note).replace('.',',')+'<small>/10</small>':(f.trust&&f.trust.note?String(f.trust.note).replace('.',','):'—'))+'</b></span></div>'
         +'<div class="cpx-gc-f"><span class="cpx-gc-dd">'+s.dd.map(function(d){return '<i class="cpf-ddt dd-'+d.toLowerCase()+'">'+d+'</i>'}).join('')+'</span><span class="cpx-lien">Lire le guide '+cpxIc('fleche')+'</span></div>'
       +'</button>';
     }).join('')+'</div></div>';
@@ -175,7 +177,7 @@ function cpfFaqAuto(f){
 }
 
 /* ─── La page ───
-   Un bandeau vivant à la couleur de la firme (aurore, logo cerclé, note Minotor en anneau,
+   Un bandeau vivant à la couleur de la firme (aurore, logo cerclé, score Minotor en anneau,
    ticket du code promo), l'essentiel en six tuiles à icône dont les chiffres montent, une
    navigation qui suit la lecture, puis dix sections qui apparaissent au défilement, chacune
    avec ses graphiques : cartes des formules, tuiles par taille, drawdown dessiné, horloge de
@@ -227,7 +229,7 @@ function cpfGuideHTML(f){
   var dd=s.dd.length>1?'Au choix':(s.dd[0]||'—');
   var freq=cpfUniq([].concat.apply([],cpfFi(f).map(function(p){return p.tailles.map(function(l){return l.frequence})})))[0]||'';
   var nbT=cpfLignesE(f).length;
-  var anneau=note!=null?'<div class="cpx-gn">'+cpxAnneauSVG(note/10,46)+'<b>'+cpxCpt(note,false,note%1?1:0)+'<small>/10</small></b><span>Note Minotor</span></div>':'';
+  var anneau=note!=null?'<div class="cpx-gn">'+cpxAnneauSVG(note/10,46)+'<b>'+cpxCpt(note,false,0)+'<small>/10</small></b><span>Score Minotor</span></div>':'';
   var rem=pr?String(pr.remises[0]||'').replace(/^-/,'').replace(/^(\d+)\s*%/,'−$1 %'):'';
   var ticket='<div class="cpx-tk cpf-g-card-h'+(pr?'':' vide')+'">'+(pr
       ?'<div class="cpx-tk-g"><span class="cpf-lbl">Code promo</span><strong>'+esc(rem||'Promo')+'</strong><small>'+esc(pr.tout?'sur toute la gamme':'sur '+cpfListe(pr.plans))+'</small></div>'
@@ -332,7 +334,7 @@ function cpfSecEvals(f){
     var v=q.tailles.map(cpfPrix).filter(function(x){return x!=null}), a=v.length?Math.min.apply(null,v):null, b=v.length?Math.max.apply(null,v):null, m=q.tailles[0]||{};
     var cons=m.constance==null||m.constance>=100?'Sans constance':'Constance '+m.constance+' %';
     return '<button type="button" role="tab" aria-selected="'+(k===i)+'" class="cpx-fm-c'+(k===i?' on':'')+'" style="--pc:'+CPX_PC[k%6]+'" onclick="cpf.gPlan[\''+cpfJs(f.id)+'\']='+k+';cpfGuideMaj(\'evaluations\')">'
-      +'<span class="cpx-fm-h"><i class="cpf-pdot c'+(k%6)+'"></i><b>'+esc(q.nom)+'</b>'+(q.type==='direct'?'<em class="cpf-direct">Direct</em>':'')+(q.note!=null&&q.note!==''?'<span class="cpx-fm-n">'+String(q.note).replace('.',',')+'<small>/10</small></span>':'')+'</span>'
+      +'<span class="cpx-fm-h"><i class="cpf-pdot c'+(k%6)+'"></i><b>'+esc(q.nom)+'</b>'+(q.type==='direct'?'<em class="cpf-direct">Direct</em>':'')+(cpfNoteFormule(f,q)!=null?'<span class="cpx-fm-n">'+cpfNoteFormule(f,q)+'<small>/10</small></span>':'')+'</span>'
       +'<span class="cpx-fm-p"><small>dès</small><strong>'+(a!=null?cpxCpt(a,true):'—')+'</strong>'+(b!=null&&b!==a?'<small>à '+cpxPrixCourt(b)+'</small>':'')+'</span>'
       +'<span class="cpx-fm-r" aria-hidden="true"><i class="cpx-bw" style="left:'+(a!=null?(a-gmin)/span*100:0).toFixed(1)+'%;width:'+(a!=null?Math.max(3,(b-a)/span*100):0).toFixed(1)+'%"></i></span>'
       +'<span class="cpx-fm-t"><i class="cpf-ddt dd-'+esc(String(m.ddType||'').toLowerCase())+'">'+esc(m.ddType||'')+'</i><span>'+esc(cons)+'</span><span>'+(Number(m.activation)>0?'Activation '+cpfUSD(m.activation):'Sans activation')+'</span></span>'
@@ -541,16 +543,18 @@ function cpfSecVerdict(f){
   var g=cpfGuideTxt(f), A=cpfPourContreAuto(f);
   var pour=(g.pour&&g.pour.length)?g.pour:A.pour, contre=(g.contre&&g.contre.length)?g.contre:A.contre;
   var qui=g.pourQui?cpfTexte(g.pourQui):'<div class="cpx-qui cpx-st">'+cpfPourQuiAuto(f).map(function(x){return '<div><i>'+cpxGI('pour')+'</i><span>'+esc(x)+'</span></div>'}).join('')+'</div>';
-  var notes=cpfE(f).filter(function(p){return p.note!=null&&p.note!==''}).sort(function(a,b){return b.note-a.note});
+  // le score Minotor de chaque formule (cpfNoteFormule), du meilleur au moins bon ; l'avis écrit dans l'admin reste dessous
+  var notes=cpfE(f).map(function(p){return {nom:p.nom,avis:p.avis,s:cpfScoreFormule(f,p)}}).filter(function(p){return p.s!=null})
+    .sort(function(a,b){return b.s-a.s}).map(function(p){p.note=Math.round(p.s);return p});
   return cpfSec('verdict',8,'',
     '<div class="cpf-pc cpx-st"><div class="ok"><b><i>'+cpxGI('ok')+'</i>Points forts</b><ul>'+pour.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div>'
     +'<div class="bad"><b><i>'+cpxGI('x')+'</i>Points faibles</b><ul>'+(contre.length?contre.map(function(x){return '<li>'+esc(x)+'</li>'}).join(''):'<li>Rien de bloquant relevé dans les données.</li>')+'</ul></div></div>'
     +cpfMembresHTML(f)
     +'<h3>Pour qui</h3>'+qui
-    +'<h3>Nos notes, formule par formule</h3>'+(notes.length?'<div class="cpf-notes cpx-st">'+notes.map(function(p,i){
+    +'<h3>Nos scores, formule par formule</h3>'+(notes.length?'<div class="cpf-notes cpx-st">'+notes.map(function(p,i){
       var c=p.note>=8?'haut':p.note>=6?'moyen':'bas';
       return '<div class="'+c+'"><span class="cpx-nt">'+cpxAnneauSVG(p.note/10,22)+'<b>'+String(p.note).replace('.',',')+'</b></span><span><b>'+esc(p.nom)+(i===0&&notes.length>1?' <em>Notre préféré</em>':'')+'</b>'+(p.avis?'<p>'+esc(p.avis)+'</p>':'')+'<i class="'+c+' cpx-bw" style="width:'+(p.note*10)+'%"></i></span></div>'}).join('')+'</div>'
-      :'<p class="cpf-mu">Les notes Minotor de ces formules arrivent bientôt.</p>'));
+      :'<p class="cpf-mu">Les scores Minotor de ces formules arrivent bientôt.</p>'));
 }
 function cpfSecSavoir(f){
   var g=f.guide||{}, pr=cpfPromoFirme(f), P=f.paysInterdits||[];

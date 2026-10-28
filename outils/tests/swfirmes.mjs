@@ -115,7 +115,7 @@ const m2=await p.evaluate(()=>{
     firmesN:[...new Set(Tn.map(o=>o.f.id))].length,weN:Tn.filter(o=>nr(o)===2).length,
     fuN:[...new Set(Tn.filter(o=>cpfFutures(o.f)).map(o=>o.f.id))].length,fxN:[...new Set(Tn.filter(o=>cpfForex(o.f)).map(o=>o.f.id))].length,
     cxN:[...new Set(Tn.filter(o=>cpfCrypto(o.f)).map(o=>o.f.id))].length,
-    meilN:Tn.filter(o=>o.total!=null&&dansTop(o)).sort(tri)[0].id,ordrePopN:triPop(Tn,'eval').map(o=>o.id),topIds:topF,
+    meilN:Tn.filter(o=>o.total!=null&&dansTop(o)).sort(tri)[0].id,ordrePopN:triPop(Tn,'eval').map(o=>o.id),ordreScoreN:cpfTrierScore(Tn,-1).map(o=>o.id),notesN:cpfTrierScore(Tn,-1).map(o=>cpfNote(o)),topIds:topF,
     cherTopN:pourN.filter(o=>o.total!=null&&dansTop(o)).sort((a,b)=>a.total-b.total||sc(b)-sc(a))[0].id,
     noteTopN:pourN.some(o=>o.total!=null&&dansTop(o)&&cpfNote(o)!=null),
     premierNuit:T.slice().sort(tri).slice(0,Tn.length).every(nuit),
@@ -140,24 +140,24 @@ const c1=await p.evaluate(()=>({preset:cpf.preset,tri:cpf.tri.eval.k+cpf.tri.eva
   lec:document.querySelectorAll('#cpf-host .cpx-c .cpx-lec').length,pastilles:[...document.querySelectorAll('#cpf-host .cpx-c')].map(c=>c.querySelectorAll('.swf2-c .swf2-p').length),
   aria:document.querySelector('#cpf-host .cpx-c-in').getAttribute('aria-label'),
   barre:(()=>{const b=document.querySelector('#cpf-host .cpx-bar'),k=[...b.children].map(x=>Math.round(x.getBoundingClientRect().top));return Math.max(...k)-Math.min(...k)})()}));
-ok(c1.preset===''&&c1.tri==='pop-1/pop-1','entrer dans le comparateur en mode Swing range les deux onglets par popularité, comme en Scalping (« Adapté au swing » reste à un clic ; l’intention « Pour le swing » n’est pas choisie d’office : elle cacherait le forex)');
+ok(c1.preset===''&&c1.tri==='note-1/pop-1','entrer dans le comparateur en mode Swing range l’évaluation par score Minotor et le financé par popularité, comme en Scalping (« Adapté au swing » reste à un clic ; l’intention « Pour le swing » n’est pas choisie d’office : elle cacherait le forex)');
 ok(c1.cpfSw===true&&c1.bandeau,'le comparateur du Swing : seulement les formules qui gardent la nuit, et son bandeau');
 ok(c1.int[0]==='Pour le swing:'+m2.nPourN+':false'&&c1.int.length===5,'l’intention « Pour le swing » en tête des cinq ('+c1.int[0]+')');
 ok(+c1.n===m2.nN&&!c1.actif,'les '+c1.n+' comptes qui gardent la nuit (recalculés : '+m2.nN+'), sans intention choisie');
-ok(JSON.stringify(c1.ordre)===JSON.stringify(m2.ordrePopN.slice(0,c1.ordre.length)),'les cartes dans l’ordre de la popularité recalculée à part (1re : '+c1.ordre[0]+' ; les dix plus populaires : '+m2.topIds.join(', ')+')');
-ok(!c1.ordre.slice(0,10).some(id=>/^daytraders\|/.test(id)),'DayTraders.com n’est pas en tête du classement (gardé, mais pas mis en avant)');
+ok(JSON.stringify(c1.ordre)===JSON.stringify(m2.ordreScoreN.slice(0,c1.ordre.length))&&m2.notesN.every((n,i)=>!i||n==null||m2.notesN[i-1]==null||n<=m2.notesN[i-1]),'les cartes dans l’ordre du score Minotor, du meilleur au moins bon (1re : '+c1.ordre[0]+')');
+ok(!/^daytraders\|/.test(c1.ordre[0]),'DayTraders.com n’est pas la première carte (gardé, mais pas mis en avant)');
 ok(c1.une.join('|')==='Le plus adapté au swing|Le moins cher pour le swing'+(m2.noteTopN?'|Le mieux noté pour le swing':'')&&c1.uneId[0]===m2.meilN&&c1.uneId[1]===m2.cherTopN,'« À la une » dit le plus adapté au swing et le moins cher pour le swing, chez les dix prop firms les plus populaires ('+c1.une.join('|')+' · '+c1.uneId.join(', ')+' ; recalculés : '+m2.meilN+', '+m2.cherTopN+')');
 const parts=[[m2.fuN,'de futures'],[m2.fxN,'de forex et de CFD'],[m2.cxN,'de crypto']].filter(x=>x[0]);
 const chez=parts.length>1?m2.firmesN+' prop firms \\('+parts.map(x=>x[0]+' '+x[1]).join(', ')+'\\)':m2.firmesN+' prop firms '+(parts[0]?parts[0][1]:'de futures');
 ok(/swing/.test(c1.h1)&&!c1.nuit&&new RegExp('^'+m2.nN+' comptes d’évaluation chez '+chez+' gardent ta position d’un jour à l’autre \\('+m2.weN+' aussi le week-end\\), lus pour le swing').test(c1.hp.replace(/\s+/g,' ').trim()),
   'le bandeau dit ce que garde le comparateur : « '+c1.hp.replace(/\s+/g,' ').trim().slice(0,120)+'… »');
 ok(!c1.lec&&c1.pastilles.every(x=>x===5)&&/pour le swing : garde la nuit/.test(c1.aria)&&!c1.swl,'chaque carte : cinq pastilles à la place de la lecture Minotor (une seule ligne de la nuit) ; son nom accessible les dit');
-ok(c1.bouton==='Popularité'&&(mobile||c1.barre<6),'le tri par popularité : « Popularité » sur le bouton'+(mobile?'':', la barre tient sur une ligne ('+c1.barre+')'));
+ok(c1.bouton==='Score'&&(mobile||c1.barre<6),'le tri par score Minotor : « Score » sur le bouton'+(mobile?'':', la barre tient sur une ligne ('+c1.barre+')'));
 await shot('01_comparateur');
-// Le tri : le menu (« Adapté au swing » en tête, puis Popularité), « Adapté au swing » choisi (décroissant), puis croissant.
+// Le tri : le menu (« Adapté au swing » en tête, puis Score Minotor), « Adapté au swing » choisi (décroissant), puis croissant.
 await p.click('#cpf-host .cpx-tri .cpx-b');await pause(200);
 const t1=await p.evaluate(()=>[...document.querySelectorAll('#cpf-host .cpx-pop button')].map(b=>b.textContent));
-ok(/^Adapté au swing/.test(t1[0])&&/^Popularité/.test(t1[1])&&t1.length===8,'le menu des tris : « Adapté au swing » en tête, puis « Popularité » ('+t1.length+' tris)');
+ok(/^Adapté au swing/.test(t1[0])&&/^Score Minotor/.test(t1[1])&&/^Popularité/.test(t1[2])&&t1.length===8,'le menu des tris : « Adapté au swing » en tête, puis « Score Minotor » et « Popularité » ('+t1.length+' tris)');
 await p.click('#cpf-host .cpx-pop button:first-child');await pause(300);
 const t1b=await p.evaluate(()=>({k:cpf.tri.eval.k,s:cpf.tri.eval.s,n:document.querySelector('#cpf-host .cpx-n').textContent,bouton:document.querySelector('#cpf-host .cpx-tri .cpx-b span').textContent,
   ordre:[...document.querySelectorAll('#cpf-host .cpx-c-in')].map(e=>(/cpxFiche\('([^']+)'/.exec(e.getAttribute('onclick'))||[])[1])}));
@@ -203,7 +203,7 @@ await p.click('#cpf-host .cpx-c-in');await pause(500);
 const f1=await p.evaluate(()=>{const b=document.querySelector('#cpf-portail .cpx-dr-b'),h=[...b.querySelectorAll('h4')].map(x=>x.textContent);
   return {h:h.join('|'),lignes:[...b.querySelectorAll('.swf2-fi-r')].map(r=>r.querySelector('.swf2-fi-l').textContent+':'+r.querySelector('.swf2-pt').textContent),
     tab:[...b.querySelectorAll('.swf2-fi-r')].every(r=>r.tabIndex===0&&/:/.test(r.getAttribute('aria-label'))),haut:Math.min(...[...b.querySelectorAll('.swf2-fi-r')].map(r=>r.getBoundingClientRect().height))}});
-ok(/^Pour le swing\|La lecture Minotor\|Les règles\|La nuit et le week-end\|Le compte$/.test(f1.h)&&f1.lignes.length===5,'la fiche : « Pour le swing » (5 lignes) avant la lecture Minotor, les règles, la nuit et le week-end (le détail) et le compte');
+ok(/^Pour le swing\|La lecture Minotor\|Le score Minotor\|Les règles\|La nuit et le week-end\|Le compte$/.test(f1.h)&&f1.lignes.length===5,'la fiche : « Pour le swing » (5 lignes) avant la lecture Minotor, le score Minotor, les règles, la nuit et le week-end (le détail) et le compte');
 ok(/^La nuit et le week-end:Garde la nuit et le week-end$/.test(f1.lignes[0])&&f1.tab&&f1.haut>=40,'chaque ligne se lit au clavier (tabindex, nom accessible), 40 px au moins');
 await p.focus('#cpf-portail .swf2-fi-r');await p.keyboard.press('Tab');await p.keyboard.press('Shift+Tab');await pause(400);
 const f2=await p.evaluate(()=>{const t=document.querySelector('.cpf-tip.on');return {foc:document.activeElement.classList.contains('swf2-fi-r'),tip:t?t.textContent:''}});

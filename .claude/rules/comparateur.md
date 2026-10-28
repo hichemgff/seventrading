@@ -15,12 +15,40 @@ Note déplacée de CLAUDE.md le 26 octobre 2026, telle quelle. Elle se charge se
 ## Le comparateur de prop firms (menu Trading → Comparateur)
 
 - **Refait pour ne plus ressembler à mapropfirm.fr** (choix de l'utilisateur ; styles `outils/comparateur/cpx.css`, injecté après `cpf-pf.css`). Vue `comparateur` (`cpfListeHTML`) : bandeau « Trouve le compte qui te ressemble » et, en éval, **À la une** (la plus populaire, puis le moins cher et la plus forte remise chez les dix prop firms les plus populaires — voir « Le classement par popularité » ; en financé trois repères chiffrés) ; **intentions** (`CPF_PRESETS` + `CPX_INTENTS` : Petit budget, Les mieux notés, Sans constance, Pour débuter) ; **barre collante** `.cpx-bar` (Évaluation / Financé, rail des tailles `cpxTaille`, recherche (« Une firme… », de 118 px à toute la place qui reste : la barre tient sur une ligne à 1 440 px), tri en liste maison `CPX_TRIS` — **Popularité** par défaut, puis Prix, Note, Taille, Prop firm, Activation, « Objectif / drawdown » —, **Affiner**, cartes / liste `cpf.vueL`) — pas collante sur mobile ; ligne du nombre de comptes et des **filtres actifs** en pastilles retirables (`cpxActifsHTML`). Les offres en **cartes** (`cpxCarte`, 24 puis « Afficher plus », `cpf.nb`) : logo, formule, note, taille, prix et remise, objectif / drawdown / activation, et **la lecture Minotor** (`cpxLectureHTML` : objectif = N× le drawdown avec jauge verte / or / rouge, coût pour 1 000 $ de drawdown), code, « + Comparer » (`cpxSel`, A-D, barre de sélection puis **la fenêtre de comparaison** `cpfModalHTML`, « Face à face », refaite une deuxième fois à la demande de l'utilisateur : largeur selon le nombre de comptes, **notre choix** en tête (`.cpx-cw-ver` : médaille, compte meilleur sur le plus de critères — à égalité le moins cher, « Au coude à coude » —, ce qu'il gagne en mots), une **carte par compte** au dessin des offres (médaille du rang, lettre A-D, « Notre choix », logo, taille, prix et remise, « Meilleur sur N / M » en crans d'or, Voir la fiche, retirer `cpxRetirerCmp`), un rappel des comptes collé en haut une fois les cartes passées (`.cpx-cw-pin`, `cpxCwPin`), puis les critères par thème dans des **plaques de verre** à icône (Le prix, Les règles, La lecture Minotor, Le compte) : libellé au-dessus, un chiffre a sa **barre** (le meilleur en or avec ✓, « le plus bas / haut l'emporte »), une ligne identique pour tous tient en une valeur « pareil pour les N » ; « Seulement les différences » ; plein écran opaque et défilement horizontal à libellés fixes sur mobile ; `data-carre`) ; **le classement** : chaque carte porte son numéro dans le tri choisi (`cpxRangHTML`) — une **médaille ronde** frappée d'or / d'argent / de bronze sur le podium (anneau gravé, reflet), de verre sombre ensuite, posée sur le bord de la carte — aussi en première colonne de la liste ; en financé : profit split, drawdown, cohérence, news, fréquence, cap. Vue **liste** (`cpxLigne`, refaite) : une **bande de verre par offre**, comme une carte couchée (médaille, logo, formule et firme, tuile de taille, prix et remise, objectif, drawdown, activation, objectif / DD avec jauge, note, Comparer), lueur or / argent / bronze du podium, sur mobile médaille, nom · taille, prix et +. Un clic ouvre **la fiche** en panneau latéral (`cpfFicheHTML`, bas d'écran sur mobile) ; **Affiner** (`cpfAffinerHTML`) : tous les filtres de `cpfDefs` en pastilles avec leur nombre, budget max. Plus de tableau à colonnes ni de menus de filtres. **Guides** (`cpfGuidesHTML`) : bibliothèque, cartes à la couleur de la firme (`jdFirmeCouleur`, logo en filigrane), son meilleur point, Dès / Formules / note, filtres (`CPF_GFILTRES` : promo, EOD, sans activation, directs) et tri (**Popularité** par défaut, A → Z, prix, note `cpfNoteFirme`). **Page d'un guide** (`cpfGuideHTML`), refaite une deuxième fois, **plus visuelle et animée** (choix de l'utilisateur ; styles `outils/comparateur/cpx-guide.css`, injecté après `cpx.css`) : bandeau vivant à la couleur de la firme (aurore qui dérive et suit la souris `--mx/--my`, grille en perspective, logo cerclé d'un anneau qui tourne `.cpx-gh-logo`, note Minotor en anneau qui se remplit, **ticket du code promo** à encoches avec reflet `.cpx-tk`), **l'essentiel** en six tuiles à icône (`CPX_GI`, `cpxGI`), navigation à icônes collante qui suit la lecture, sections numérotées « 01 »… (`cpfSec`, titres en noms : En bref, Les formules, Les règles, Styles de trading, Plateformes, Frais et contrats, Le compte financé, Notre avis, Bon à savoir, Questions) : En bref = texte, tailles et **carte d'identité** (`.cpx-id`) ; Les formules = **une carte par formule** qui la choisit (`.cpx-fm`, dès / à, plage de prix, DD, constance, activation, note) puis **une tuile par taille** (`.cpx-tl` : prix, barres objectif / drawdown, ×, contrats, DLL) et le tableau complet replié (`.cpx-det`) ; Les règles = **le drawdown dessiné** (`cpxDDGraphe` : solde sur 4 séances et seuil de liquidation EOD en marches / trailing / statique, tracé animé), objectif / DD par formule, constance en anneaux, news / **horloge de clôture** (`.cpx-hor`) / comptes ; Styles = barre autorisés / sous condition / interdits et tuiles à pastille ; Plateformes en tuiles à logo ; contrats par taille en barres ; Le compte financé = **frise** à 4 étapes qui s'allument (`.cpx-fr`) et tuiles à icône ; Notre avis = points forts / faibles, pour qui, notes en anneaux ; Bon à savoir = promo, inactivité, support, pays ; FAQ en accordéon. **Animations** : chaque bloc `.cpx-rv` paraît au défilement (`cpxGuideAnim` : IntersectionObserver → `cpxVoir` → `.vu`), enfants en cascade (`.cpx-st`, `--i`), barres `.cpx-bw` et anneaux `.cpx-ar` qui se dessinent, chiffres qui montent (`cpxCpt` / `cpxCompter`) ; `cpfGuideMaj` (changement de formule) redessine sans fondu (`.deja`) ; sans `.cpx-anim` (mouvement réduit, aperçu de l'admin) tout est en place. Seuls les intitulés de la FAQ restent des questions.
-- **Le classement par popularité** (demande de l'utilisateur, 24 octobre 2026 : « refais le classement des prop firms, je ne sais
+- **Le score Minotor** (demande de l'utilisateur, 28 octobre 2026 : « pourquoi le classement est illogique, tu mets en 3e Apex
+  alors qu'il a une note de 4 », puis « trier au score Minotor et mettre aussi un score de popularité », « des chiffres pleins,
+  pas de virgule, sinon ça ferait moche sur le rond ») : **le tri par défaut des évaluations**, dans les deux modes (`cpf.tri.eval`
+  = `{k:'note', s:-1}` ; le financé reste rangé par popularité, il n'a pas de score), et des guides (`cpf.gt` = `note`).
+  - **Le calcul** (`cpfScoreCalc(f, p, l)` de `cpf.js`, gardé par taille dans `CPF_SC_CACHE`, recalculé le lendemain) : 35 % **le
+    prix** (ce que coûtent 1 000 $ de drawdown, activation et promo en cours comprises ; 40 $ ou moins → 10, 300 $ ou plus → 0, échelle
+    logarithmique ; un abonnement au mois compte pour un mois), 35 % **les règles** (55 % l'évaluation, `cpfScEval` : l'objectif de
+    toutes les étapes ÷ le drawdown — 1× → 10, 2× → 0 —, le type de drawdown — STATIC 10, EOD et BALANCE 7, TRAIL et INTRADAY 2 —, la
+    perte max du jour ÷ le drawdown, la constance — 50 % → 7 — ; 45 % le compte financé, `cpfScFin` : constance, fréquence des payouts,
+    plafond, split, drawdown, à la même taille ou la plus proche ; la formule financée du même id, sinon `CPF_SC_LIEN`, sinon toutes
+    celles de la firme), 30 % **la confiance** (`cpfScConf` : la note Trustpilot avec 300 avis à 4/5 ajoutés, 3/5 → 0, 5/5 → 10 ; une
+    note cachée compte pour 4/5, aucun avis pour 3,5/5). Une formule = la moyenne de ses tailles (`cpfScoreFormule`), une firme = la
+    moyenne de ses formules (`cpfScoreFirme`). Le prototype et le classement présentés à l'utilisateur : FTMO Futures 8,3, My Funded
+    Futures 7,5, Ylos 7,5… Apex 6,7 (11e), Topstep 5,5.
+  - **L'affichage** : `cpfNote(o)` = le score arrondi (l'anneau, les filtres « Score Minotor » 8-10 / 4-7 / 1-3, « Les mieux notés »
+    à 8 et plus, la comparaison) ; `cpfNoteFirme` / `cpfNoteFormule` (cpf-guide.js) arrondis pour les guides, Learning et Réinvestir ;
+    la bulle de l'anneau dit les trois parts (`cpxAnneau`) ; la fiche, « Le score Minotor » en trois barres pleines après la lecture
+    (`cpxScoreHTML`, `.cpx-sc`) ; « À la une » : « Le meilleur score » (le n° 1 du classement), puis le moins cher et la plus forte
+    remise chez les dix plus populaires ; l'admin montre le score calculé de chaque formule en lecture seule (`cpfAdmScore`, plus de
+    « Note Minotor » à saisir).
+  - **Le classement** (`cpfTrierScore`) : du meilleur score au moins bon ; au même chiffre entier, une offre de chaque firme à son
+    tour, et une firme déjà vue plus haut passe après les autres (`rg` compte ses offres déjà rangées) — un 8 ne passe jamais derrière
+    un 7. Le bouton du tri dit « Score » (le nom court, 3e élément de `CPX_TRIS` : la barre tient sur une ligne en Swing), le menu et
+    « classés par score Minotor » le nom entier (`cpxTriMin`). Les intentions Sans constance et Pour débuter rangent aussi par score.
+  - **La popularité à part** (`cpfPopMot` : Très connue ≥ 0,7, Connue ≥ 0,55, Peu connue ; `cpfPopRang` : son rang chez les firmes du
+    même marché) : trois barres grises et le mot sous la firme de chaque carte (`cpxPopuHTML`, `.cpx-popu`), les barres seules dans la
+    vue liste, une ligne de la fiche et de la comparaison ; elle n'entre pas dans le score. Le tri « Popularité » reste à un clic.
+  - Tests : `comparateur.mjs` (le tri par défaut, les anneaux entiers et décroissants, une firme à son tour, la bulle, À la une, la
+    fiche, le tri « Popularité », l'admin), `swfirmes.mjs` (l'ordre du score en Swing, le menu des tris).
+- **Le classement par popularité** (le tri « Popularité » depuis le 28 octobre 2026 ; avant, le tri par défaut — demande de l'utilisateur, 24 octobre 2026 : « refais le classement des prop firms, je ne sais
   pas pourquoi tu mets en avant Static », « il n'y a même pas FTMO », « laisse DayTraders mais n'abuse pas à le mettre en premier »
-  — le tri par prix d'avant mettait en tête la formule Static de DayTraders.com, un 25K à 40 $) : **le comparateur s'ouvre rangé par
-  popularité**, dans les deux modes et les deux onglets (`cpf.tri` = `{k:'pop', s:-1}`, décroissant : les plus populaires d'abord ;
-  « Popularité » en tête de `CPX_TRIS`, les autres tris à un clic ; les intentions Sans constance et Pour débuter rangent aussi par
-  popularité, Petit budget par prix, Les mieux notés par note).
+  — le tri par prix d'avant mettait en tête la formule Static de DayTraders.com, un 25K à 40 $) : le comparateur s'ouvrait rangé par
+  popularité ; il le reste pour l'onglet Financé (`cpf.tri.fin` = `{k:'pop', s:-1}`) et la liste des firmes d'un compte ; ailleurs,
+  « Popularité » est à un clic, après « Score Minotor ».
   - **La popularité d'une firme** (`cpfPop(f)`, de 0 à 1) : **sa fréquentation sur PropFirmMatch** (`f.pop`, le nombre relevé dans
     leurs listes le 24 octobre 2026 ; une fiche de Firestore sans `pop` prend celle des données de départ, `cpfPopDe`) et **ses avis
     vérifiés** (Trustpilot : `trust.avis`, pondéré par `trust.note` ÷ 5 ; une note cachée par Trustpilot compte pour 4 sur 5), à
@@ -30,11 +58,11 @@ Note déplacée de CLAUDE.md le 26 octobre 2026, telle quelle. Elle se charge se
     ainsi de suite — les premières cartes sont autant de firmes différentes, jamais vingt tailles d'une même firme ; chez une firme,
     ses formules dans leur ordre, chacune à la taille la plus proche du 50K d'abord. La médaille du rang (`cpxRangHTML`) dit « 1er au
     classement par popularité ».
-  - **À la une** (`cpxHeroHTML`) : « La plus populaire » (le n° 1 du classement), « Le moins cher » et « La plus forte remise »
+  - **À la une** (`cpxHeroHTML`) : « La plus populaire » (le n° 1 du classement ; « Le meilleur score » depuis le 28 octobre 2026), « Le moins cher » et « La plus forte remise »
     **chez les dix prop firms les plus populaires de la liste** (`cpfPopTop`, leur bulle le dit) — jamais une firme que personne ne
     connaît parce qu'elle vend un petit compte à 40 $ ; en Swing, de même (`swf2HeroHTML`).
-  - **Le bandeau du comparateur Swing** (`cpxSwingHTML`) range ses firmes et « Les N autres » par popularité ; **les guides** aussi
-    (`cpf.gt` = `pop` par défaut, « Popularité » en tête de leurs tris).
+  - **Le bandeau du comparateur Swing** (`cpxSwingHTML`) range ses firmes et « Les N autres » par popularité ; **les guides** aussi jusqu'au
+    28 octobre 2026 (depuis, `cpf.gt` = `note` : rangés par score Minotor, « Popularité » à un clic).
   - La barre tient sur une ligne avec « Popularité » (la recherche part de 118 px, son texte d'attente est « Une firme… »).
   - **Les listes de choix de la firme d'un compte** (le nouveau compte, l'onboarding, le centre d'ajout : `cpfFirmesCompte`) se rangent
     aussi par popularité — l'étape « Chez qui tu trades ? » de l'onboarding en montre 18 puis « Voir les N autres prop firms »
@@ -111,8 +139,8 @@ Note déplacée de CLAUDE.md le 26 octobre 2026, telle quelle. Elle se charge se
   `trust.note` nul, lien et nombre d'avis gardés — `releve_guides.py` le lit). Sources : `propfirms-data.csv` et
   `funded-data.csv` à la racine de mapropfirm.fr, `SANS_PROMO` de `/js/index.min.js`, codes de `/js/promos.js`,
   pages `/guides/<id>`.
-  Notes /10 : reprises de mapropfirm comme point de départ (note par formule,
-  `note` d'une taille seulement si elle diffère), à ajuster dans l'admin.
+  Notes /10 : reprises de mapropfirm comme point de départ (note par formule, `note` d'une taille seulement si elle diffère) —
+  **plus lues depuis le 28 octobre 2026** : le score Minotor les remplace (voir « Le score Minotor » ; les champs restent dans les données).
   **Les correctifs des règles** (`CPF_CORRECTIFS`, `cpfCorrectifs` de `cpf-admin.js`, appelé à la fin de `cpfCharger`) : une
   règle corrigée dans `firmes.json` qui doit aussi arriver dans Firestore (le relevé ne touche qu'aux prix et aux promos) se pose
   **une fois, par le premier admin qui ouvre l'app** (un petit guetteur charge le comparateur 6 s après la connexion d'un admin,

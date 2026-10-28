@@ -10,8 +10,8 @@
    outils/comparateur/injecte.py depuis firmes.json).
    Lecture : tout compte connecté. Écriture : l'admin seul (règles Firestore). */
 var cpf={d:null,src:'depart',err:'',charge:false,vue:'liste',onglet:'eval',f:{},prixMax:'',preset:'',
-  tri:{eval:{k:'pop',s:-1},fin:{k:'pop',s:-1}},sel:[],modal:false,diff:false,
-  guide:'',gPlan:{},gFin:{},q:'',vueL:'cartes',nb:24,fiche:'',aff:false,triPop:false,gf:'tout',gt:'pop',
+  tri:{eval:{k:'note',s:-1},fin:{k:'pop',s:-1}},sel:[],modal:false,diff:false,
+  guide:'',gPlan:{},gFin:{},q:'',vueL:'cartes',nb:24,fiche:'',aff:false,triPop:false,gf:'tout',gt:'note',
   swing:false,swingDe:'',swingWe:false,swingAutres:false,marche:''};
 
 function cpfDonnees(){return cpf.d||CPF_DEPART}
@@ -109,8 +109,8 @@ function cpfPromoActive(l){
   var f=cpfFinDate(l.fin); return !f||f>=cpfAujourdhui();
 }
 function cpfPrix(l){return cpfPromoActive(l)?Number(l.promo):(l.prix==null?null:Number(l.prix))}
-/* La note d'un compte : celle de sa taille si l'admin l'a précisée, sinon celle de la formule. */
-function cpfNote(o){var n=o.l&&o.l.note;return n!=null&&n!==''?+n:(o.p.note==null||o.p.note===''?null:+o.p.note)}
+/* La note d'un compte : son score Minotor en chiffre entier (cpfScore, plus bas), celui de l'anneau. */
+function cpfNote(o){var s=cpfScore(o);return s==null?null:Math.round(s)}
 function cpfTotal(l){var p=cpfPrix(l);return p==null?null:p+(Number(l.activation)||0)}
 
 /* ─── Catégories servant aux filtres ─── */
@@ -326,16 +326,16 @@ function cpfDefs(onglet){
     {k:'plats',l:'Plateforme',multi:true,o:plats,v:function(o){return o.l.plateformes||[]}},
     {k:'cons',l:'Constance',o:[['aucune','Aucune'],['souple','Souple'],['stricte','Stricte (≤ 25 %)']],v:function(o){return cpfConstanceCat(o.l)}},
     {k:'dll',l:'Daily Loss Limit',o:[['sans','Sans'],['avec','Avec']],v:function(o){return o.l.dll?'avec':'sans'}},
-    {k:'note',l:'Note',o:[['haute','Haute (8-10)'],['moyenne','Moyenne (4-7)'],['basse','Basse (1-3)']],v:function(o){return cpfNoteCat(cpfNote(o))}},
+    {k:'note',l:'Score Minotor',o:[['haute','Haut (8-10)'],['moyenne','Moyen (4-7)'],['basse','Bas (1-3)']],v:function(o){return cpfNoteCat(cpfNote(o))}},
     {k:'opt',l:'Options',multi:true,tous:true,o:[['bonds','Bonds autorisés'],['code','Code promo en cours']],
       v:function(o){var r=[];if(o.l.bonds)r.push('bonds');if(cpfPromoActive(o.l))r.push('code');return r}}
   ];
 }
 var CPF_PRESETS=[
   {k:'budget',l:'Budget (100 $)',t:function(o){return o.total!=null&&o.total<=100},tri:{k:'prix',s:1}},
-  {k:'notes',l:'Meilleures notes',t:function(o){return cpfNote(o)>=8},tri:{k:'note',s:-1}},
-  {k:'sanscons',l:'Sans constance',t:function(o){return cpfConstanceCat(o.l)==='aucune'},tri:{k:'pop',s:-1}},
-  {k:'debutant',l:'Débutant',t:function(o){return o.l.ddType==='EOD'&&cpfConstanceCat(o.l)==='aucune'&&!(Number(o.l.activation)>0)&&!o.l.dll},tri:{k:'pop',s:-1}}
+  {k:'notes',l:'Meilleurs scores',t:function(o){return cpfNote(o)>=8},tri:{k:'note',s:-1}},
+  {k:'sanscons',l:'Sans constance',t:function(o){return cpfConstanceCat(o.l)==='aucune'},tri:{k:'note',s:-1}},
+  {k:'debutant',l:'Débutant',t:function(o){return o.l.ddType==='EOD'&&cpfConstanceCat(o.l)==='aucune'&&!(Number(o.l.activation)>0)&&!o.l.dll},tri:{k:'note',s:-1}}
 ];
 function cpfPasse(def,val,o){
   var v=def.v(o);
@@ -403,9 +403,149 @@ function cpfTrierPop(L,onglet,s){
     return (rg[a.id]-rg[b.id])||(s<0?sc[b.f.id]-sc[a.f.id]:sc[a.f.id]-sc[b.f.id])||String(a.f.nom).localeCompare(b.f.nom)||(a.l.t-b.l.t);
   });
 }
+/* Le score Minotor d'une offre d'évaluation, sur 10 (demande de l'utilisateur, 28 octobre 2026 : « trier au score Minotor et
+   mettre aussi un score de popularité » — avant, la note reprise de mapropfirm, posée chez 12 firmes sur 77, à côté d'un
+   classement par popularité qui mettait Apex, notée 4, en 3e). Calculé des données de chaque offre, pour toutes les firmes :
+   - le prix (35 %) : ce que coûtent 1 000 $ de drawdown, activation comprise, promo en cours (40 $ ou moins → 10, 300 $ ou
+     plus → 0, sur une échelle logarithmique ; un abonnement au mois compte pour un mois) ;
+   - les règles (35 %) : l'évaluation (55 % : l'objectif rapporté au drawdown, le type de drawdown, la perte max du jour, la
+     constance) et son compte financé (45 % : la constance, la fréquence des payouts, le plafond, le split, le drawdown) ;
+   - la confiance (30 %) : la note Trustpilot, tirée vers 4/5 quand il y a peu d'avis (300 avis à 4/5 ajoutés) ; 3/5 → 0,
+     5/5 → 10 ; une note cachée par Trustpilot compte pour 4/5, une firme sans aucun avis pour 3,5/5.
+   L'anneau le dit en chiffre entier (cpfNote : « des chiffres pleins, pas de virgule, sur le rond ») ; le tri garde la
+   précision. Le score d'une formule est la moyenne de ses tailles, celui d'une firme la moyenne de ses formules. */
+function cpfScBorne(x,a,b){return Math.max(a,Math.min(b,x))}
+function cpfScDD(t){var v={STATIC:10,EOD:7,BALANCE:7,TRAIL:2,INTRADAY:2}[String(t||'').toUpperCase()];return v==null?6:v}
+// une constance de 50 % → 7, 40 % → 5,6, 30 % → 4,2, 20 % → 2,8 ; aucune → 10
+function cpfScConst(c){return c==null||c===''||+c>=100?10:cpfScBorne(+c/50*7,1,10)}
+function cpfScPct(t){t=String(t||'');if(/^\s*aucune/i.test(t)||!t.trim())return null;var m=t.match(/(\d+)\s*%/);return m?+m[1]:null}
+// la fréquence des payouts : à la demande → 10, tous les 14 jours → 6,75, tous les 30 jours → 2,75 ; des jours gagnants ou de
+// trading comptent pour 1,4 jour du calendrier
+function cpfScFreq(t){
+  t=String(t||'').toLowerCase();
+  if(/(à la demande|quotidien|daily|sans délai|chaque jour|tous les jours)/.test(t)&&!/^tous les \d+/.test(t))return 10;
+  var m=t.match(/(\d+)\s*jours?\s*(gagnants|qualifiants|de trading|min|ouvrés|tradés|profitables)/);
+  if(m)return cpfScBorne(10.25-.25*(+m[1]*1.4),2,10);
+  m=t.match(/(\d+)\s*jours?/);if(m)return cpfScBorne(10.25-.25*+m[1],2,10);
+  if(/semaine|hebdo/.test(t))return 8.5;if(/mois|mensuel/.test(t))return 3;
+  return 6;
+}
+// le plafond d'un payout : aucun → 10, sinon 2 + 3 × (plafond ÷ drawdown), entre 2 et 8
+function cpfScCap(t,dd){
+  t=String(t||'');if(/sans (plafond|cap)/i.test(t)||/^\s*\$?\d+\s*min/i.test(t))return 10;
+  var m=t.replace(/,/g,'').match(/\$\s?(\d+)/);return !m||!dd?6:cpfScBorne(2+3*(+m[1])/dd,2,8);
+}
+// le split : 80/20 → 6, 90/10 → 8, 100 % → 10
+function cpfScSplit(t){var s=String(t||''),m=s.match(/(\d+)\s*\/\s*\d+/),n=m?+m[1]:(m=s.match(/(\d+)\s*%/))?+m[1]:null;return n==null?6:cpfScBorne((n-50)/50*10,0,10)}
+function cpfScFin(x){return .25*cpfScConst(cpfScPct(x.coherence))+.2*cpfScFreq(x.frequence)+.2*cpfScCap(x.cap,x.dd)+.15*cpfScSplit(x.split)+.2*cpfScDD(x.ddType)}
+// Le compte financé d'une évaluation : la formule financée du même id, sinon celle de ce tableau, sinon toutes celles de la firme.
+var CPF_SC_LIEN={
+  apex:{'intraday-sans-activation':['intraday'],'eod-sans-activation':['eod']},
+  bulenox:{'qualification-trailing':['master-trailing'],'qualification-eod':['master-eod'],'momentum-trailing':['momentum-master-trailing'],'momentum-eod':['momentum-master-eod']},
+  ffn:{'standard-max-direct':['standard-max'],'steady-direct':['steady']},
+  lucid:{'pro-dll':['pro'],'pro-no-dll':['pro'],'flex-dll':['flex'],'flex-no-dll':['flex'],'daily-eod-dll':['daily-dll'],'daily-eod-no-dll':['daily-no-dll'],'daily-intraday-dll':['daily-dll'],'daily-intraday-no-dll':['daily-no-dll']},
+  mff:{builder:['builder-default-dd']},tpt:{'profit-trader':['pro']},
+  topstep:{topstep:['xfa-standard','xfa-consistency'],standard:['xfa-standard','xfa-consistency']},
+  tradeify:{select:['select-flex','select-daily']}
+};
+function cpfScFinances(f,p){
+  var Fi=f.finances||[], L=Fi.filter(function(q){return q.id===p.id}), m=CPF_SC_LIEN[f.id]&&CPF_SC_LIEN[f.id][p.id];
+  if(!L.length&&m)L=Fi.filter(function(q){return m.indexOf(q.id)>=0});
+  return L.length?L:Fi;
+}
+// les règles du financé à la même taille (sinon la plus proche), en moyenne
+function cpfScFinTaille(f,p,t){
+  var T=[];cpfScFinances(f,p).forEach(function(q){(q.tailles||[]).forEach(function(x){T.push(x)})});
+  if(!T.length)return null;
+  var e=function(x){return Math.abs(Math.log((+x.t||t)/t))}, b=T.reduce(function(a,x){return e(x)<e(a)?x:a});
+  var S=T.filter(function(x){return +x.t===+b.t}).map(cpfScFin);
+  return S.reduce(function(a,x){return a+x},0)/S.length;
+}
+function cpfScEval(p,l){
+  // l'objectif (toutes les étapes) rapporté au drawdown : 1× → 10, 1,5× → 5, 2× → 0 ; un compte direct n'en a pas
+  var obj=(+l.objectif||0)+(+l.objectif2||0)+(+l.objectif3||0);
+  var o=p.type==='direct'||!obj?10:cpfScBorne(10-(obj/l.dd-1)*10,0,10);
+  // la perte max du jour : aucune → 10, la moitié du drawdown → 5
+  var d=l.dll==null||l.dll===''?10:cpfScBorne(10*(+l.dll)/l.dd,0,10);
+  return .35*o+.25*cpfScDD(l.ddType)+.2*d+.2*cpfScConst(l.constance);
+}
+function cpfScConf(f){
+  var T=f.trust||{}, n=T.note!=null&&T.note!==''?+T.note:null, a=+T.avis||0;
+  if(n!=null&&!a)a=100;
+  var nb=n==null?(a?4:3.5):(a*n+300*4)/(a+300);
+  return cpfScBorne((nb-3)/2*10,0,10);
+}
+// Le calcul d'une taille : {s, prix, regles, conf}, ou null sans prix ni drawdown.
+function cpfScoreCalc(f,p,l){
+  var t=cpfTotal(l);
+  if(t==null||!(+l.dd>0))return null;
+  var prix=cpfScBorne(10*Math.log(300/Math.max(.01,t/l.dd*1000))/Math.log(300/40),0,10);
+  var ev=cpfScEval(p,l), fi=cpfScFinTaille(f,p,+l.t||50000), regles=fi==null?ev:.55*ev+.45*fi, conf=cpfScConf(f);
+  return {s:.35*prix+.35*regles+.3*conf,prix:prix,regles:regles,conf:conf};
+}
+// Gardé par taille (le comparateur le lit à chaque carte, filtre et tri) ; recalculé le lendemain (une promo finit).
+var CPF_SC_CACHE=typeof WeakMap==='function'?new WeakMap():null;
+function cpfScoreDe(f,p,l){
+  if(!f||!p||!l)return null;
+  var j=cpfAujourdhui(), c=CPF_SC_CACHE&&CPF_SC_CACHE.get(l);
+  if(c&&c.f===f&&c.p===p&&c.j===j)return c.v;
+  var v=cpfScoreCalc(f,p,l);
+  if(CPF_SC_CACHE)CPF_SC_CACHE.set(l,{f:f,p:p,j:j,v:v});
+  return v;
+}
+// Le score précis d'une offre (null pour une offre financée : le score est celui des évaluations).
+function cpfScore(o){
+  if(!o||!o.f||(o.f.evals||[]).indexOf(o.p)<0)return null;
+  var v=cpfScoreDe(o.f,o.p,o.l);return v?v.s:null;
+}
+function cpfScoreDetail(o){return o&&o.f&&(o.f.evals||[]).indexOf(o.p)>=0?cpfScoreDe(o.f,o.p,o.l):null}
+// Une formule : la moyenne de ses tailles ; une firme : la moyenne de ses formules.
+function cpfScoreFormule(f,p){
+  var S=((p&&p.tailles)||[]).map(function(l){var v=cpfScoreDe(f,p,l);return v?v.s:null}).filter(function(x){return x!=null});
+  return S.length?S.reduce(function(a,b){return a+b},0)/S.length:null;
+}
+function cpfScoreFirme(f){
+  var S=((f&&f.evals)||[]).map(function(p){return cpfScoreFormule(f,p)}).filter(function(x){return x!=null});
+  return S.length?S.reduce(function(a,b){return a+b},0)/S.length:null;
+}
+/* Le classement par score Minotor (le tri par défaut des évaluations) : du meilleur score au moins bon. Entre les offres au
+   même chiffre entier (celui de l'anneau), une offre de chaque firme à son tour, et une firme déjà vue plus haut passe après
+   celles qu'on n'a pas encore vues — les premières cartes ne sont jamais dix tailles d'une même firme, et un 8 ne passe
+   jamais derrière un 7. */
+function cpfTrierScore(L,s){
+  var sc={}, b={}, rg={}, G={}, pop={}, vu={}, m=s<0?-1:1;
+  L.forEach(function(o){var v=cpfScore(o);sc[o.id]=v==null?-1:v;b[o.id]=v==null?-1:Math.round(v);if(pop[o.f.id]==null)pop[o.f.id]=cpfPop(o.f);
+    (G[b[o.id]]=G[b[o.id]]||{})[o.f.id]=(G[b[o.id]][o.f.id]||[]).concat([o])});
+  // chiffre par chiffre, dans l'ordre du tri : le tour d'une offre chez sa firme compte ses offres déjà rangées plus haut
+  Object.keys(G).map(Number).sort(function(x,y){return m*(x-y)}).forEach(function(k){
+    Object.keys(G[k]).forEach(function(id){
+      var O=G[k][id].slice().sort(function(x,y){return m*(sc[x.id]-sc[y.id])}), n=vu[id]||0;
+      O.forEach(function(o,i){rg[o.id]=n+i});vu[id]=n+O.length;
+    });
+  });
+  return L.slice().sort(function(a,c){
+    if(b[a.id]<0||b[c.id]<0){if(b[a.id]!==b[c.id])return b[a.id]<0?1:-1}
+    return m*(b[a.id]-b[c.id])||(rg[a.id]-rg[c.id])||m*(sc[a.id]-sc[c.id])||(pop[c.f.id]-pop[a.f.id])||String(a.f.nom).localeCompare(c.f.nom)||(a.l.t-c.l.t);
+  });
+}
+/* La popularité en mot, à côté du score (la même que cpfPop : la fréquentation et les avis) : son rang chez les prop firms
+   du même marché. */
+function cpfPopMot(f){var x=cpfPop(f);return x>=.7?['Très connue',3]:x>=.55?['Connue',2]:['Peu connue',1]}
+function cpfPopRang(f){
+  var m=cpfMarcheDe(f), F=cpfFirmes().filter(function(x){return cpfMarcheDe(x)===m});
+  F.sort(function(a,b){return cpfPop(b)-cpfPop(a)||String(a.nom).localeCompare(b.nom)});
+  var i=F.findIndex(function(x){return x.id===f.id});
+  return i<0?null:{r:i+1,n:F.length,m:cpfMarcheNom(f)};
+}
+function cpxPopuHTML(f,court){
+  var w=cpfPopMot(f), r=cpfPopRang(f), de={'Futures':'de futures','Forex et CFD':'de forex et de CFD','Crypto':'de crypto'};
+  var tip='Popularité : '+w[0].toLowerCase()+(r?' — '+r.r+(r.r===1?'re':'e')+' des '+r.n+' prop firms '+(de[r.m]||''):'')+', d’après sa fréquentation et ses avis Trustpilot';
+  return '<em class="cpx-popu n'+w[1]+'" data-tip="'+esc(tip)+'"><i aria-hidden="true"><u></u><u></u><u></u></i>'+(court?'':'<span>'+w[0]+'</span>')+'</em>';
+}
 function cpfTrier(L,onglet){
   var t=cpf.tri[onglet], s=t.s;
   if(t.k==='pop')return cpfTrierPop(L,onglet,s);
+  if(t.k==='note')return cpfTrierScore(L,s);
   var cle={
     prix:function(o){return o.total==null?1e9:o.total}, note:function(o){var n=cpfNote(o);return n==null?-1:n},
     taille:function(o){return o.l.t}, firme:function(o){return o.f.nom.toLowerCase()+' '+o.p.nom.toLowerCase()},
@@ -437,12 +577,17 @@ function cpfDDHTML(type,dd){
   var t=String(type||'').toUpperCase();
   return '<span class="cpf-dd"><i class="cpf-ddt dd-'+esc(t.toLowerCase())+'">'+esc(t==='TRAIL'?'TRAIL':t)+'</i>'+(dd!=null?'<b>'+cpfUSD(dd)+'</b>':'')+'</span>';
 }
-function cpfAnneau(n,cls){
+function cpfAnneau(n,cls,tip){
   if(n==null||n===''){return '<span class="cpf-ring vide '+(cls||'')+'" data-tip="Pas encore noté">—</span>'}
   n=Math.max(0,Math.min(10,+n));
   var c=n>=8?'haut':n>=6?'moyen':'bas', C=2*Math.PI*15, o=C*(1-n/10);
-  return '<span class="cpf-ring '+c+' '+(cls||'')+'" data-tip="Note '+n+'/10"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="tr"/>'
+  return '<span class="cpf-ring '+c+' '+(cls||'')+'" data-tip="'+esc(tip||'Note '+n+'/10')+'"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="tr"/>'
     +'<circle cx="18" cy="18" r="15" class="fi" stroke-dasharray="'+C.toFixed(2)+'" stroke-dashoffset="'+o.toFixed(2)+'"/></svg><b>'+(n%1?n.toFixed(1):n)+'</b></span>';
+}
+// L'anneau d'une offre : son score Minotor en chiffre entier, et dans sa bulle ce qui le fait.
+function cpxAnneau(o,cls){
+  var d=cpfScoreDetail(o), r=function(x){return Math.round(x)};
+  return cpfAnneau(cpfNote(o),cls,d?'Score Minotor '+r(d.s)+'/10 — prix '+r(d.prix)+', règles '+r(d.regles)+', confiance '+r(d.conf):'');
 }
 /* Une remise relevée sans code public (codeCache) : le code arrive plus tard. */
 function cpfSansCode(l){return l&&l.codeCache?'Code à venir':'Sans code'}
@@ -596,17 +741,17 @@ function cpxMarcheDit(base){
 function cpxHeroHTML(on,base){
   var nF=cpfFirmes().length, cote='';
   if(on==='eval'){
-    // À la une : le n°1 du classement, puis le moins cher et la plus forte remise chez les dix prop firms les plus populaires
-    // (jamais une firme que personne ne connaît parce qu'elle vend un petit compte à 40 $).
+    // À la une : le n°1 du classement (le meilleur score Minotor), puis le moins cher et la plus forte remise chez les dix prop
+    // firms les plus populaires (jamais une firme que personne ne connaît parce qu'elle vend un petit compte à 40 $).
     var px=base.filter(function(o){return o.total!=null}), top=cpfPopTop(px,10), connus=px.filter(function(o){return top[o.f.id]});
-    var pop=cpfTrierPop(px,'eval',-1)[0];
+    var pop=cpfTrierScore(px,-1)[0];
     var cher=connus.slice().sort(function(a,b){return a.total-b.total})[0];
     var rem=connus.slice().sort(function(a,b){return cpxRemise(b.l)-cpxRemise(a.l)||a.total-b.total})[0];
     var une=function(o,lib,val,tip){if(!o)return '';
       return '<button type="button" class="cpx-une-c" onclick="cpxFiche(\''+cpfJs(o.id)+'\')"><span class="cpx-une-l"'+(tip?' data-tip="'+esc(tip)+'"':'')+'>'+lib+'</span>'
         +'<span class="cpx-une-m">'+cpfLogo(o.f,'sm')+'<span><b>'+esc(o.p.nom)+' · '+cpfK(o.l.t)+'</b><small>'+esc(o.f.nom)+'</small></span></span><strong>'+val+'</strong></button>'};
     cote='<div class="cpx-une">'
-      +une(pop,'La plus populaire',pop?cpfUSD(pop.total,2):'','La prop firm la plus suivie par les traders et la plus notée sur Trustpilot')
+      +une(pop,'Le meilleur score',pop&&cpfNote(pop)!=null?cpfNote(pop)+'<small>/10</small>':'','Le n° 1 du classement : le meilleur score Minotor (35 % le prix, 35 % les règles, 30 % la confiance)')
       +une(cher&&cher!==pop?cher:null,'Le moins cher',cpfUSD(cher&&cher.total,2),'Le compte le moins cher chez les dix prop firms les plus populaires')
       +(rem&&cpxRemise(rem.l)>0?une(rem,'La plus forte remise','−'+cpxRemise(rem.l)+' %','La plus forte remise chez les dix prop firms les plus populaires'):'')
     +'</div>';
@@ -633,7 +778,7 @@ function cpxHeroHTML(on,base){
     +cpxMarcheSegHTML(cpfOffres(on),'cpx-mk-sc')+'</div>'+cote+'</div>';
 }
 /* Les raccourcis : ce que le trader cherche, pas des filtres. */
-var CPX_INTENTS={budget:['Petit budget','Tout compris sous 100 $'],notes:['Les mieux notés','Note Minotor de 8/10 et plus'],
+var CPX_INTENTS={budget:['Petit budget','Tout compris sous 100 $'],notes:['Les mieux notés','Score Minotor de 8/10 et plus'],
   sanscons:['Sans constance','Aucune règle de régularité'],debutant:['Pour débuter','EOD, sans constance ni activation']};
 function cpxIntentsHTML(base){
   var bp=cpfFiltrer(base,'eval','preset');
@@ -696,10 +841,11 @@ function cpxSwSegTouche(e){
   cpfSwingWe(we);
   setTimeout(function(){var b=document.querySelector('#cpf-host .cpx-sw-we button.on');if(b)b.focus()},0);
 }
-var CPX_TRIS={eval:[['pop','Popularité'],['prix','Prix'],['note','Note'],['taille','Taille'],['firme','Prop firm'],['activation','Activation'],['ratio','Objectif / drawdown']],
+var CPX_TRIS={eval:[['note','Score Minotor','Score'],['pop','Popularité'],['prix','Prix'],['taille','Taille'],['firme','Prop firm'],['activation','Activation'],['ratio','Objectif / drawdown']],
   fin:[['pop','Popularité'],['firme','Prop firm'],['taille','Taille'],['split','Profit split'],['coh','Cohérence'],['dd','Drawdown'],['news','News']]};
 function cpxBarHTML(on,base,L){
-  var f=cpf.f[on]||{}, ta=f.tailles||[], t=cpf.tri[on], tri=CPX_TRIS[on], tl=(tri.find(function(x){return x[0]===t.k})||tri[0])[1];
+  // le bouton dit le nom court d'un tri quand il en a un (« Score » pour « Score Minotor » : la barre tient sur une ligne)
+  var f=cpf.f[on]||{}, ta=f.tailles||[], t=cpf.tri[on], tri=CPX_TRIS[on], te=tri.find(function(x){return x[0]===t.k})||tri[0], tl=te[1], tc=te[2]||tl;
   var tailles=cpxRailTailles(base,ta);
   var nAff=0;cpfDefs(on).forEach(function(d){var v=f[d.k];if(Array.isArray(v)?v.length:v)nAff++});if(on==='eval'&&parseFloat(cpf.prixMax)>0)nAff++;
   return '<div class="cpx-bar">'
@@ -711,7 +857,7 @@ function cpxBarHTML(on,base,L){
       +tailles.map(function(x){var o=ta.some(function(y){return +y===x});return '<button type="button" class="'+(o?'on':'')+'" onclick="cpxTaille('+x+')">'+cpfK(x)+'</button>'}).join('')
     +'</div>'
     +'<label class="cpf-search cpx-q"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg><input type="text" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Une firme…" value="'+esc(cpf.q)+'" oninput="cpfChercher(this.value)" aria-label="Chercher une firme ou une formule"></label>'
-    +'<div class="cpx-tri'+(cpf.triPop?' open':'')+'"><button type="button" class="cpx-b" aria-expanded="'+!!cpf.triPop+'" onclick="cpxTriPop(event)">'+cpxIc('tri')+'<span>'+esc(tl)+'</span><i>'+(t.s>0?'↑':'↓')+'</i></button>'
+    +'<div class="cpx-tri'+(cpf.triPop?' open':'')+'"><button type="button" class="cpx-b" aria-expanded="'+!!cpf.triPop+'"'+(tc!==tl?' aria-label="Trier : '+esc(cpxTriMin(tl))+'"':'')+' onclick="cpxTriPop(event)">'+cpxIc('tri')+'<span>'+esc(tc)+'</span><i>'+(t.s>0?'↑':'↓')+'</i></button>'
       +(cpf.triPop?'<div class="cpx-pop" role="menu" onclick="event.stopPropagation()">'+tri.map(function(x){
         var s=t.k===x[0];return '<button type="button" role="menuitem" class="'+(s?'on':'')+'" onclick="cpfTri(\''+x[0]+'\')">'+esc(x[1])+(s?'<i>'+(t.s>0?'croissant':'décroissant')+'</i>':'')+'</button>'}).join('')+'</div>':'')
     +'</div>'
@@ -736,23 +882,25 @@ function cpxActifsHTML(on,L){
   if(cpf.q.trim())P.push('<button type="button" class="cpx-act" onclick="cpf.q=\'\';cpxRe()"><span>Recherche</span>« '+esc(cpf.q.trim())+' »<i aria-hidden="true">×</i></button>');
   var t=cpf.tri[on], tl=(CPX_TRIS[on].find(function(x){return x[0]===t.k})||['',''])[1];
   // (plus d'interrupteur « Mode swing » : le comparateur suit le mode du tableau de bord, la bascule de la barre du haut)
-  return '<div class="cpx-actifs"><span class="cpx-n"><b>'+L.length+'</b> compte'+(L.length>1?'s':'')+'<small> · classés par '+esc(tl.toLowerCase())+'</small></span>'
+  return '<div class="cpx-actifs"><span class="cpx-n"><b>'+L.length+'</b> compte'+(L.length>1?'s':'')+'<small> · classés par '+esc(cpxTriMin(tl))+'</small></span>'
     +P.join('')+(P.length>1?'<button type="button" class="cpx-eff" onclick="cpfReset()">Tout effacer</button>':'')+'</div>';
 }
 
 /* ─── Une offre en carte ─── */
 /* Le rang d'une offre dans le classement du tri choisi : une médaille ronde, frappée d'or,
    d'argent ou de bronze sur le podium, de verre sombre ensuite. */
+// « Score Minotor » → « score Minotor » (le nom d'un tri dans une phrase)
+function cpxTriMin(t){t=String(t||'');return t.charAt(0).toLowerCase()+t.slice(1)}
 function cpxRangHTML(r,on){
   if(!r)return '';
-  var t=cpf.tri[on], tl=((CPX_TRIS[on].find(function(x){return x[0]===t.k})||['',''])[1]).toLowerCase();
+  var t=cpf.tri[on], tl=cpxTriMin((CPX_TRIS[on].find(function(x){return x[0]===t.k})||['',''])[1]);
   return '<span class="cpx-rang'+(r<=3?' p'+r:'')+(r>99?' long':'')+'" data-tip="'+r+(r===1?'er':'e')+' au classement par '+esc(tl)+'"><b>'+r+'</b></span>';
 }
 function cpxCarte(o,on,rang){
   var l=o.l, f=o.f, idx=cpf.sel.indexOf(o.id), id=cpfJs(o.id);
   var h='<div class="cpx-c'+(idx>=0?' sel':'')+(rang&&rang<=3?' podium':'')+'" role="listitem">'+cpxRangHTML(rang,on)+'<div class="cpx-c-in" tabindex="0" role="button" aria-label="'+esc(o.p.nom+' '+cpfK(l.t)+' chez '+f.nom)+'" onclick="cpxFiche(\''+id+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();cpxFiche(\''+id+'\')}">'
-    +'<div class="cpx-c-h">'+cpfLogo(f,'md')+'<span class="cpx-c-n"><b><span class="cpx-nm">'+esc(o.p.nom)+'</span>'+cpfPastillesFormule(o.p)+'</b><small>'+esc(f.nom)+cpfDrapeau(f.pays)+cpxMarcheMot(f)+'</small></span>'
-      +(on==='eval'?cpfAnneau(cpfNote(o)):'')+'</div>';
+    +'<div class="cpx-c-h">'+cpfLogo(f,'md')+'<span class="cpx-c-n"><b><span class="cpx-nm">'+esc(o.p.nom)+'</span>'+cpfPastillesFormule(o.p)+'</b><small>'+esc(f.nom)+cpfDrapeau(f.pays)+cpxMarcheMot(f)+'</small>'+cpxPopuHTML(f)+'</span>'
+      +(on==='eval'?cpxAnneau(o):'')+'</div>';
   if(on==='fin'){
     var coh=cpfCohCat(l.coherence), nw=cpfNewsCat(l.news);
     h+='<div class="cpx-c-p"><span class="cpx-t">'+cpfK(l.t)+'</span><div class="cpx-px"><b>'+esc(cpfSplitPastille(l.split)||'—')+'</b><small>profit split</small></div></div>'
@@ -803,7 +951,7 @@ function cpxNuitSecHTML(o){return cpf.swing?'<h4>La nuit et le week-end</h4>'+cp
 /* ─── Une offre en ligne (vue liste) : une bande de verre, comme une carte couchée ─── */
 function cpxLigneTete(on){
   var c=on==='fin'?['','Formule','Taille','Profit split','Drawdown','Cohérence','News','']
-    :['','Formule','Taille','Prix','Objectif','Drawdown','Activation','Objectif / DD','Note',''];
+    :['','Formule','Taille','Prix','Objectif','Drawdown','Activation','Objectif / DD','Score',''];
   return '<div class="cpx-l cpx-l-h" aria-hidden="true">'+c.map(function(x){return '<span>'+x+'</span>'}).join('')+'</div>';
 }
 function cpxLigne(o,on,rang){
@@ -812,7 +960,7 @@ function cpxLigne(o,on,rang){
   var ouvre=' tabindex="0" role="listitem" aria-label="'+esc(o.p.nom+' '+cpfK(l.t)+' chez '+f.nom)+'" onclick="cpxFiche(\''+id+'\')" onkeydown="if(event.key===\'Enter\'){cpxFiche(\''+id+'\')}"';
   var nom='<span class="cpx-l-r">'+cpxRangHTML(rang,on)+'</span>'
     +'<span class="cpx-l-f">'+cpfLogo(f,'md')+'<span><b><span class="cpx-nm">'+esc(o.p.nom)+'</span>'+cpfPastillesFormule(o.p)+'</b>'
-      +'<small>'+esc(f.nom)+cpfDrapeau(f.pays)+cpxMarcheMot(f)+'<i class="cpx-l-mt">'+cpfK(l.t)+'</i></small></span></span>'
+      +'<small>'+esc(f.nom)+cpfDrapeau(f.pays)+cpxPopuHTML(f,true)+cpxMarcheMot(f)+'<i class="cpx-l-mt">'+cpfK(l.t)+'</i></small></span></span>'
     +'<span class="cpx-l-t"><i class="cpx-t">'+cpfK(l.t)+'</i></span>';
   var dd='<span class="cpx-l-k"><b>'+(l.dd!=null?cpfUSD(l.dd):'—')+'</b><i class="cpf-ddt dd-'+esc(String(l.ddType||'').toLowerCase())+'">'+esc(l.ddType||'')+'</i></span>';
   if(on==='fin'){
@@ -830,12 +978,27 @@ function cpxLigne(o,on,rang){
     +'<span class="cpx-l-k"><b>'+(l.objectif!=null?cpfUSD(l.objectif):'—')+'</b>'+cpfObjSuite(l)+'</span>'+dd
     +'<span class="cpx-l-k"><b class="'+(act?'':'v')+'">'+(act?cpfUSD(l.activation):'Gratuite')+'</b></span>'
     +'<span class="cpx-l-lec">'+(r!=null?'<b>'+cpxNb(r)+'×</b><i class="cpx-lec-j '+niv+'" aria-hidden="true"><u style="width:'+w.toFixed(0)+'%"></u></i>':'<b class="mu">—</b>')+'</span>'
-    +'<span class="cpx-l-n">'+cpfAnneau(cpfNote(o))+'</span>'
+    +'<span class="cpx-l-n">'+cpxAnneau(o)+'</span>'
     +'<span class="cpx-l-a"><button type="button" class="cpx-cmp'+(idx>=0?' on':'')+'" aria-pressed="'+(idx>=0)+'" aria-label="Comparer" onclick="event.stopPropagation();cpxSel(\''+id+'\')">'+(idx>=0?'<i>'+'ABCD'[idx]+'</i><span>Comparé</span>':cpxIc('plus')+'<span>Comparer</span>')+'</button></span></div>';
 }
 /* ─── La fiche d'une offre (panneau latéral) ─── */
 function cpxFiche(id){cpf.fiche=id;cpf.aff=false;cpf.triPop=false;renderComparateur()}
 function cpxFermer(){cpf.fiche='';cpf.aff=false;renderComparateur()}
+/* Le score Minotor détaillé, dans la fiche : ses trois parts en barres, puis la popularité, à part (elle n'entre pas dans le
+   score). */
+function cpxScoreHTML(o){
+  var d=cpfScoreDetail(o);
+  if(!d)return '';
+  var r=function(x){return Math.round(x)}, rg=cpfPopRang(o.f);
+  var barre=function(lib,txt,v){var n=r(v),c=n>=8?'haut':n>=6?'moyen':'bas';
+    return '<div class="cpx-sc-l"><span><b>'+lib+'</b><small>'+txt+'</small></span><i class="cpx-sc-j '+c+'" aria-hidden="true"><u style="width:'+Math.max(4,v*10).toFixed(0)+'%"></u></i><strong>'+n+'<small>/10</small></strong></div>'};
+  return '<h4>Le score Minotor</h4><div class="cpx-sc">'
+    +barre('Le prix','ce que coûtent 1 000 $ de drawdown',d.prix)
+    +barre('Les règles','l’évaluation, puis le compte financé',d.regles)
+    +barre('La confiance','la note Trustpilot et son nombre d’avis',d.conf)
+    +'<p class="cpx-sc-p">'+cpxPopuHTML(o.f)+'<small>'+(rg?rg.r+(rg.r===1?'re':'e')+' des '+rg.n+' prop firms en popularité':'')+' — elle n’entre pas dans le score</small></p>'
+  +'</div>';
+}
 function cpfFicheHTML(){
   var o=cpfOffres(cpf.onglet).find(function(x){return x.id===cpf.fiche}); if(!o)return '';
   var l=o.l, f=o.f, id=cpfJs(o.id), idx=cpf.sel.indexOf(o.id), lien=cpfUrl(f.lien||f.site), corps='';
@@ -850,7 +1013,7 @@ function cpfFicheHTML(){
     corps='<div class="cpx-dr-px"><span class="cpx-t">'+cpfK(l.t)+'</span><b>'+(px!=null?cpfUSD(px,2):'—')+'</b>'
         +(cpfPromoActive(l)&&l.prix!=null?'<s>'+cpfUSD(l.prix)+'</s>':'')+(rem>0?'<em>−'+rem+' %</em>':'')
         +'<div class="cpx-dr-code">'+cpfCode(cpfPromoActive(l)?l.code:'',l.remise,l)+(cpfPromoActive(l)&&l.fin?'<small>jusqu’au '+esc(l.fin)+'</small>':'')+'</div></div>'
-      +'<h4>La lecture Minotor</h4>'+cpxLectureHTML(o,true)
+      +'<h4>La lecture Minotor</h4>'+cpxLectureHTML(o,true)+cpxScoreHTML(o)
       +(l.jours!=null?'<p class="cpx-dr-n">Validable en <b>'+l.jours+' jour'+(l.jours>1?'s':'')+'</b> de trading au plus tôt.</p>':'')
       +'<h4>Les règles</h4><div class="cpx-kvs">'
         +cpfKV(cpfObjectifs(l).length>1?'Objectifs ('+cpfObjectifs(l).length+' étapes)':'Objectif',cpfObjTxt(l))+cpfKV('Drawdown',(CPF_DD[l.ddType]||l.ddType||'')+(l.dd!=null?' · '+cpfUSD(l.dd):''))
@@ -865,7 +1028,7 @@ function cpfFicheHTML(){
   }
   return '<div class="cpx-ov" onclick="if(event.target===this)cpxFermer()"><aside class="cpx-dr" role="dialog" aria-modal="true" aria-label="'+esc(o.p.nom+' '+cpfK(l.t))+'">'
     +'<div class="cpx-dr-h">'+cpfLogo(f,'md')+'<span><small>'+esc(f.nom)+cpfDrapeau(f.pays)+'</small><b>'+esc(o.p.nom)+cpfPastillesFormule(o.p)+'</b></span>'
-      +(cpf.onglet==='eval'?cpfAnneau(cpfNote(o)):'')+'<button type="button" class="cpf-x" onclick="cpxFermer()" aria-label="Fermer">×</button></div>'
+      +(cpf.onglet==='eval'?cpxAnneau(o):'')+'<button type="button" class="cpf-x" onclick="cpxFermer()" aria-label="Fermer">×</button></div>'
     +'<div class="cpx-dr-b" data-garde="fiche">'+corps+'</div>'
     +'<div class="cpx-dr-f">'
       +(cpf.onglet==='eval'?'<button type="button" class="cpf-btn '+(idx>=0?'gold':'dark')+'" onclick="cpxSel(\''+id+'\')">'+(idx>=0?'Retirer de la comparaison':'Ajouter à la comparaison')+'</button>':'')
@@ -998,7 +1161,8 @@ function cpfModalHTML(){
     ['lecture','La lecture Minotor',[
       ['Objectif / drawdown',function(o){var r=cpxRatio(o.l);return r?cpxNb(r)+'×':'—'},function(o){return cpxRatio(o.l)},'min','l’objectif le plus facile'],
       ['Pour 1 000 $ de drawdown',function(o){return o.l.dd&&o.total!=null?cpfUSD(o.total/o.l.dd*1000,2):'—'},function(o){return o.l.dd&&o.total!=null?o.total/o.l.dd*1000:null},'min','le drawdown le moins cher'],
-      ['Note Minotor',function(o){var n=cpfNote(o);return n!=null?String(n).replace('.',',')+'/10':'—'},function(o){return cpfNote(o)},'max','la meilleure note']]],
+      ['Score Minotor',function(o){var n=cpfNote(o);return n!=null?n+'/10':'—'},function(o){return cpfNote(o)},'max','le meilleur score'],
+      ['Popularité',function(o){return cpfPopMot(o.f)[0]},function(o){return cpfPopMot(o.f)[1]},'max','la plus connue']]],
     ['compte','Le compte',[
       ['Plateformes',function(o){return (o.l.plateformes||[]).map(function(p){return cpfPlateforme(p).nom}).join(', ')||'—'}],
       ['Licence fournie',function(o){return o.l.licence||'—'}],
