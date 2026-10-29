@@ -133,8 +133,8 @@ function cmlStoryHTML(u){
   var moi=u===cmlUid(), doc=cmlDoc(u)||{}, noms=typeof sf!=='undefined'&&sf&&sf.noms||{};
   var nom=moi?'Ta séance':(doc.p||noms[u]||'Un trader'), del=Number(doc.del)||5;
   var av=typeof cmAv==='function'?cmAv(u,moi?(noms[u]||doc.p||'Moi'):nom,'l',false):'';
-  var lab=moi?'Tu es en direct : voir ce que voient tes abonnés, avec '+del+' minutes de différé'
-    :nom+' est en direct : voir sa séance, avec '+del+' minutes de différé';
+  var lab=moi?'Tu es en direct : voir ce que voient tes abonnés, avec '+del+' minutes de décalage'
+    :nom+' est en direct : voir sa séance, avec '+del+' minutes de décalage';
   return '<button type="button" class="cm-story cm-story-live" data-cml="'+cmlE(u)+'" onclick="cmlVoir(\''+cmlE(u)+'\')" role="listitem" aria-label="'+cmlE(lab)+'">'
     +'<span class="cm-ring cml-live">'+av+'<i class="cml-pastille" aria-hidden="true">EN DIRECT</i></span>'
     +'<b>'+cmlE(nom)+'</b><em class="cml-em">'+(doc.deb?'depuis '+cmlE(cmlHM(Number(doc.deb))):'en direct')+'</em></button>';
@@ -183,9 +183,9 @@ function cmlReglagesHTML(v){
   var R=cmlReg(), on=v?v('direct',R.on):R.on, del=String(v?v('directDel',String(R.del)):R.del), net=v?v('directNet',R.net):R.net;
   if(CML_DELAIS.indexOf(Number(del))<0)del='5';
   return '<div class="cm-e-live'+(on?' on':'')+'">'
-    +cmSwitch('sp-direct',!!on,'En direct pendant que tu trades','Un anneau « En direct » autour de ta photo : tes abonnés voient tes trades sur les bougies, avec du différé.')
+    +cmSwitch('sp-direct',!!on,'En direct pendant que tu trades','Un anneau « En direct » autour de ta photo : tes abonnés voient tes trades sur les bougies, avec quelques minutes de décalage.')
     +'<div class="cm-e-live-x">'
-      +'<div class="cm-champ cm-e-live-d"><span>Différé <em>Personne ne voit tes trades en temps réel</em></span>'
+      +'<div class="cm-champ cm-e-live-d"><span>Décalage <em>Personne ne voit tes trades en temps réel</em></span>'
         +cmSegHTML('sp-direct-del',del,[['5','5 min'],['10','10 min'],['15','15 min']],'cm-e-del')+'</div>'
       +cmSwitch('sp-direct-net',!!net,'Montrer mon net','Sinon, tes abonnés voient tes entrées et tes sorties en points, jamais le montant.')
     +'</div>'
@@ -263,15 +263,15 @@ function cmlRendre(maj){
   ov.innerHTML='<div class="cml-f" role="dialog" aria-modal="true" aria-labelledby="cml-t">'
     +'<header class="cml-tete">'+av+'<div><b id="cml-t">'+cmlE(nom)+'</b>'
       +'<em>'+(live?'<span class="cml-badge">EN DIRECT</span>':'<span class="cml-badge fini">Terminé</span>')
-        +(moi?' Ce que voient tes abonnés ·':'')+' Différé de '+cmlE(doc.del||5)+' min'+(doc.deb?' · depuis '+cmlHM(Number(doc.deb)):'')+'</em></div>'
+        +(moi?' Ce que voient tes abonnés ·':'')+' Décalé de '+cmlE(doc.del||5)+' min'+(doc.deb?' · depuis '+cmlHM(Number(doc.deb)):'')+'</em></div>'
       +'<button type="button" class="cml-x" onclick="cmlFermer()" aria-label="Fermer">'+(typeof jdSF==='function'&&typeof JD_SF!=='undefined'&&JD_SF.xmark?jdSF('xmark','cml-sf'):'×')+'</button></header>'
     +'<div class="sg sg-com cml-sg"><div class="sg-h"><b>'+cmlE(doc.sym||'—')+'</b><span class="sg-etat"></span></div><div class="sg-zone"><div class="sg-c"></div><div class="sg-tip" aria-hidden="true"></div></div></div>'
     +'<div class="cml-k">'
       +'<div><span>Trades</span><b>'+T.length+'</b><small>'+gain+' gagnant'+(gain>1?'s':'')+'</small></div>'
-      +'<div><span>'+(doc.net!=null?'Net de la séance':'Points')+'</span><b class="'+(v>0?'hausse':v<0?'baisse':'')+'">'+(doc.net!=null?cmlUsd(doc.net):cmlPts(pts))+'</b><small>'+(doc.net!=null?'avec le différé':'le net reste privé')+'</small></div>'
-      +'<div><span>Position</span><b>'+(P?(P.sens==='L'?'Long ':'Short ')+P.qty:'—')+'</b><small>'+(P?'depuis '+cmlHM(P.e*1000):live?'à plat, avec le différé':'')+'</small></div>'
+      +'<div><span>'+(doc.net!=null?'Net de la séance':'Points')+'</span><b class="'+(v>0?'hausse':v<0?'baisse':'')+'">'+(doc.net!=null?cmlUsd(doc.net):cmlPts(pts))+'</b><small>'+(doc.net!=null?'avec le décalage':'le net reste privé')+'</small></div>'
+      +'<div><span>Position</span><b>'+(P?(P.sens==='L'?'Long ':'Short ')+P.qty:'—')+'</b><small>'+(P?'depuis '+cmlHM(P.e*1000):live?'à plat, avec le décalage':'')+'</small></div>'
     +'</div>'
-    +'<p class="cml-pied"><span class="cml-maj">Mis à jour à '+cmlHM(Number(doc.maj)||Date.now())+'</span> · les trades arrivent avec '+cmlE(doc.del||5)+' minutes de différé : personne ne les voit en temps réel.</p>'
+    +'<p class="cml-pied"><span class="cml-maj">Mis à jour à '+cmlHM(Number(doc.maj)||Date.now())+'</span> · les trades arrivent avec '+cmlE(doc.del||5)+' minutes de décalage : personne ne les voit en temps réel.</p>'
   +'</div>';
   cmlGraphe(doc,T,P);
 }
@@ -287,7 +287,7 @@ async function cmlGraphe(doc,T,P){
   if(err){sgEtat(el,err,'ko');return}
   // Les bougies aussi s'arrêtent au différé.
   D=Object.assign({},D,{bougies:D.bougies.filter(function(b){return b[0]<=lim})});
-  if(!D.bougies.length){sgEtat(el,'Les bougies arrivent avec le différé','info');return}
+  if(!D.bougies.length){sgEtat(el,'Les bougies arrivent avec le décalage','info');return}
   sgEtat(el,'','');
   var L=T.slice();if(P)L.push({t:{sens:P.sens,qty:P.qty,ent:P.ent,sor:undefined},e:P.e,x:P.e,net:0,pos:1});
   if(CML.G){try{CML.G.chart.remove()}catch(_){}}

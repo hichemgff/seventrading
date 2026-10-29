@@ -820,6 +820,8 @@ function sfRailHTML(){
   const j=socJours(getUserData()||{},{sansSwing:true}), W=cmSemaine(j), nb=W.nb, nv=W.nv;
   const serie=sfSerie(j), moi=sfMoi();
   const likes=(soc.posts||[]).filter(function(p){return p.uid===moi}).reduce(function(s,p){return s+sfLikes(p).length},0);
+  // Le rail de droite (`.cm-rail-d`) : les demandes d'abonnement en tête, puis ta semaine, les payouts du mois, les traders à
+  // suivre. Le marché (marche.js) se pose devant lui : sur un grand écran, il part dans sa propre colonne, à gauche du fil.
   var h='<div class="cm-rail-dem">'+sfDemandesHTML()+'</div>'
     +cmRsHTML('cm-sem','Ta semaine','Ta semaine','<span>'+cmPl(nb,'séance')+(nb?' · '+nv+' verte'+(nv>1?'s':''):'')+'</span>',
       cmBarresHTML(W)
@@ -843,15 +845,21 @@ function sfRailHTML(){
   if(sugg.length)h+=cmRsHTML('cm-sugg','Traders à suivre','Traders à suivre','<button type="button" class="cm-lien" onclick="socOnglet(\'explorer\')">Explorer</button>',
     sugg.map(function(u){return '<div class="cm-ligne">'+cmAv(u.uid,u.pseudo,'s')+cmNomLien(u.uid,u.pseudo)
       +'<button type="button" class="cm-suivre" onclick="sfSuivre(\''+esc(u.uid)+'\')">Suivre</button></div>'}).join(''));
-  return h;
+  return '<div class="cm-rail-d">'+h+'</div>';
 }
 /* Le rail reste en vue en défilant : collé sous la barre du haut ; plus haut que l'écran, il se colle par le bas (il
    défile avec la page jusqu'à montrer sa fin, puis reste). */
-function cmRailCaler(){
+function cmRailCaler(haut){
   const r=document.querySelector('#soc-host .cm-fil-rail'); if(!r)return;
-  if(getComputedStyle(r).position!=='sticky'){r.style.top='';return}
-  const haut=112, h=r.offsetHeight, vh=window.innerHeight;
-  r.style.top=(h+haut+20>vh?Math.round(vh-h-20):haut)+'px';
+  if(!haut)haut=112;
+  // Sur un grand écran, le rail se partage en deux colonnes (le marché à gauche du fil, le reste à droite) : chacune se colle.
+  const L=getComputedStyle(r).display==='contents'?[].slice.call(r.querySelectorAll(':scope>.cmk-rail,:scope>.cm-rail-d')):[r];
+  const vh=window.innerHeight;
+  L.forEach(function(e){
+    if(getComputedStyle(e).position!=='sticky'){e.style.top='';return}
+    const h=e.offsetHeight;
+    e.style.top=(h+haut+20>vh?Math.round(vh-h-20):haut)+'px';
+  });
 }
 function sfAnimer(root){
   // L'arrivée des posts et des courbes, une fois par post : un post déjà vu revient tel quel quand le fil se redessine

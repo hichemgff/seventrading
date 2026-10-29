@@ -126,28 +126,29 @@ for(const [vue,sel,rail] of [['payout','#vt-host .vt-vits','.vt-vit-r'],['home',
 E=await p.evaluate(()=>{const t=document.createElement('div');t.id='md';document.body.appendChild(t);const r=getComputedStyle(t).colorScheme;t.remove();
   const u=document.createElement('div');u.id='vc-ov';document.body.appendChild(u);const q=getComputedStyle(u).colorScheme;u.remove();return [r,q]});
 ok(E[0]==='dark'&&E[1]==='dark','le monde de l\'Empire et la fenêtre du certificat restent sombres ('+E+')');
-// La carte du Nasdaq 100 du Mode Trading, sur les cours du relevé de mtbiblio : le dessin de TradingView tel quel (le cadre
-// noir, les sept crans, le texte blanc des cases) ; la salle autour, elle, est claire.
+// La carte du Nasdaq 100 du Mode Trading, sur les cours du relevé de mtbiblio : au design de Minotor (29 octobre 2026), elle
+// suit la salle claire — les paliers clairs de la carte des séances, le texte noir sur les trois plus pâles, blanc sur les autres.
 {
   const {createRequire}=await import('module'),req=createRequire(import.meta.url);
   const ndx=Object.assign({t:Date.now()},req('../../api/marche.js').ndxLire(JSON.parse(fs.readFileSync(new URL('./mt-biblio.json',import.meta.url),'utf8')).ndx));
   await p.route(/\/api\/marche\?/,r=>new URL(r.request().url()).searchParams.get('q')==='ndx'?r.fulfill({json:ndx}):r.fallback());
   await p.evaluate(()=>{scrollTo(0,0);MT.ndx={d:null,err:false,t:0,enCours:false};mtOuvrir()});
   await p.waitForFunction(()=>document.querySelector('#mt .mt-carte .mt-hm-t'),null,{timeout:9000}).catch(()=>{});
-  // Le pointeur à l'écart de la carte (au survol, un secteur passe au bleu et son en-tête au blanc, comme chez TradingView).
+  // Le pointeur à l'écart de la carte (au survol, l'en-tête d'un secteur passe à l'encre du libellé).
   await p.evaluate(()=>{const c=document.querySelector('#mt .mt-carte');if(c)c.scrollIntoView({block:'center'})});await p.mouse.move(1,H-2);await p.waitForTimeout(700);await geler(p);
   E=await p.evaluate(()=>{const c=document.querySelector('#mt .mt-carte:not(.mt-carte-att)');if(!c)return null;const g=x=>getComputedStyle(x);
     const t=[...c.querySelectorAll('.mt-hm-t')],ton=k=>{const e=c.querySelector('.mt-hm-t.c'+k);return e?g(e).backgroundColor:''};
     const h=[...c.querySelectorAll('.mt-hm-h')].find(x=>!x.parentElement.matches(':hover')),src=document.querySelector('#mt .mt-hm-src'),b=c.closest('.mt-b');
-    return {cs:g(c).colorScheme,bg:g(c).backgroundColor,bord:g(c).borderTopColor,n:t.length,blanc:t.filter(x=>g(x).color==='rgb(255, 255, 255)').length,
+    const enc=x=>{const k=+(x.className.match(/\bc(\d)\b/)||[0,-1])[1];return g(x).color===([2,3,4].includes(k)?'rgb(29, 29, 31)':'rgb(255, 255, 255)')};
+    return {cs:g(c).colorScheme,bg:g(c).backgroundColor,n:t.length,lisible:t.filter(enc).length,
       tons:[0,1,2,3,4,5,6].map(ton),h:h&&g(h).color,src:src&&g(src).color,plaque:b&&g(b).backgroundColor,salle:jdClair()}});
-  const TV=['rgb(242, 54, 69)','rgb(178, 40, 51)','rgb(128, 25, 34)','rgb(61, 61, 61)','rgb(26, 51, 38)','rgb(5, 102, 54)','rgb(8, 153, 80)'];
-  ok(E&&E.salle&&E.cs==='dark'&&E.bg==='rgb(0, 0, 0)'&&E.bord==='rgb(74, 74, 74)','en clair, la carte du Nasdaq 100 garde le cadre noir de TradingView ('+(E&&[E.cs,E.bg,E.bord].join(' · '))+')');
-  ok(E&&E.n>40&&E.blanc===E.n,'chaque case garde son symbole et sa variation en blanc ('+(E&&E.blanc+' / '+E.n)+')');
-  ok(E&&E.tons.every((x,i)=>!x||x===TV[i])&&E.tons.filter(Boolean).length>=5,'les sept crans de TradingView, inchangés ('+(E&&E.tons.filter(Boolean).length)+' crans présents)');
-  ok(E&&E.h==='rgb(219, 219, 219)','les en-têtes des secteurs au gris clair de TradingView ('+(E&&E.h)+')');
-  {const lum=s=>{const v=(s||'').match(/[\d.]+/g)||[0,0,0];const l=x=>{x/=255;return x<=.04045?x/12.92:Math.pow((x+.055)/1.055,2.4)};return .2126*l(+v[0])+.7152*l(+v[1])+.0722*l(+v[2])};
-    ok(E&&lum(E.plaque)>.6&&lum(E.src)<.2,'autour, le bloc suit la salle claire (plaque '+(E&&E.plaque)+', la ligne de la source '+(E&&E.src)+')')}
+  const CL=['rgb(215, 0, 21)','rgb(255, 59, 48)','rgb(251, 220, 217)','rgb(229, 229, 234)','rgb(214, 243, 223)','rgb(45, 164, 78)','rgb(31, 122, 53)'];
+  const lum=s=>{const v=(s||'').match(/[\d.]+/g)||[0,0,0];const l=x=>{x/=255;return x<=.04045?x/12.92:Math.pow((x+.055)/1.055,2.4)};return .2126*l(+v[0])+.7152*l(+v[1])+.0722*l(+v[2])};
+  ok(E&&E.salle&&E.cs==='light'&&E.bg==='rgba(0, 0, 0, 0)','en clair, la carte du Nasdaq 100 suit la salle ('+(E&&[E.cs,E.bg].join(' · '))+')');
+  ok(E&&E.n>40&&E.lisible===E.n,'chaque case garde un texte lisible : noir sur les paliers pâles, blanc sur les autres ('+(E&&E.lisible+' / '+E.n)+')');
+  ok(E&&E.tons.every((x,i)=>!x||x===CL[i])&&E.tons.filter(Boolean).length>=5,'les paliers clairs de la carte des séances ('+(E&&E.tons.filter(Boolean).length)+' paliers présents)');
+  ok(E&&lum(E.h)<.2,'les en-têtes des secteurs à l’encre secondaire du clair ('+(E&&E.h)+')');
+  ok(E&&lum(E.plaque)>.6&&lum(E.src)<.2,'autour, le bloc suit la salle claire (plaque '+(E&&E.plaque)+', la ligne de la source '+(E&&E.src)+')');
   await p.screenshot({path:S+'shots/clair_carte_'+W+'.png'});
   await p.evaluate(()=>{try{mtFermer()}catch(e){}});await p.unroute(/\/api\/marche\?/);await p.waitForTimeout(300);
 }

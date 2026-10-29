@@ -1394,11 +1394,11 @@ function eqContexte(){
     sym:MY.id,mk:MY,MX:MX,TT:TT,infos:cibles.map(function(n){return eqInfoCompte(n,k,TT)}).filter(Boolean),an:eqAnnoncesDe(k,MX),
     heures:eqHeuresFen(S.heures,MX,k),repli:M&&M.repli?M.repli:null};
 }
-// L'heure de la donnée de marché : « 08:31 (9 min de retard) », ou le jour quand elle date.
+// L'heure de la donnée de marché : « 08:31 », ou le jour quand elle date (son retard ne se dit plus, 29 octobre 2026).
 function eqHeureDonnee(C){
   var nq=C.nq||C.repli;if(!nq||!nq.maj)return '';
-  var ms=nq.maj*1000,ret=Math.round((C.now-ms)/60000),j=eqParts(ms,'Europe/Paris').iso;
-  return (j!==eqAuj()?eqDate(j,{weekday:'long'})+' ':'')+eqHM(ms)+(ret>=0&&ret<180?' ('+ret+' min de retard)':'');
+  var ms=nq.maj*1000,j=eqParts(ms,'Europe/Paris').iso;
+  return (j!==eqAuj()?eqDate(j,{weekday:'long'})+' ':'')+eqHM(ms);
 }
 /* Chaque paramètre automatique : {niv, val, src, tip, pq (le pourquoi, en texte), cle:{v, s} (la valeur
    clé et sa légende), det (le détail en HTML), t (l'heure de la donnée), cpt (par compte)}. */
@@ -1572,7 +1572,7 @@ function eqAutoPosition(C){
     +'<p class="eq-d-p">'+(hd?'Donnée de '+eqE(hd)+'. ':'')+'Les niveaux majeurs (en blanc) : plus haut et plus bas de la veille, de la nuit, de la semaine ; les chiffres ronds tous les '+P(R.rond)+'. À moins de '+P(C.S.posProx*R.atr)+' ('+eqNum(C.S.posProx,2)+' ATR) de l’un d’eux = extrême de zone ; entre '+C.S.posMilBas+' et '+C.S.posMilHaut+' % du range de la veille = milieu de range.</p>';
   return {niv:R.niv,val:C.sym+' '+eqPx(R.prix)+' · '+Math.round(R.pct*100)+' % du range',src:'Marché '+C.sym,t:nq&&nq.maj?nq.maj*1000:0,R:R,
     cle:{v:C.sym+' '+eqPx2(R.prix),s:R.proche?P(Math.abs(R.prix-R.proche.v))+' '+eqArt(R.proche,R.prix<R.proche.v?'sous':'au-dessus'):''},pq:pq,det:det,
-    tip:'Le prix du moment (différé de quelques minutes) face aux niveaux de la veille, de la nuit et de la semaine. Indication à confirmer sur ton graphique.'};
+    tip:'Le prix du moment face aux niveaux de la veille, de la nuit et de la semaine. Indication à confirmer sur ton graphique.'};
 }
 function eqAutoJour(C){
   // L'historique du monde de l'équation (le réel ; la démo quand elle ne regarde que des comptes démo) : séances, cramages.
@@ -2756,7 +2756,7 @@ function eqSrcHTML(fid){
   var T=(C.TT&&C.TT.T||[]).length,hd=eqHeureDonnee(C),L=[];
   if(fid==='marche'){var MX=C.MX||eqMarche(eqStrat().marche),mk=C.mk||MX;
     L.push(pil(S.marche.e==='ok'?'ok':S.marche.e==='repli'?'repli':S.marche.e==='err'?'err':'att','Marché',(C.sym||MX.id)+(hd?' · '+hd.replace(/\s*\(.*\)$/,''):''),S.marche.e==='repli'?'La source complète ne répond pas : volatilité et position seulement (cotes et niveaux du Mode Trading).'
-      :eqMaj1(MX.nom)+' ('+MX.id+(mk.id!==MX.id?', lu sur le '+mk.id:'')+') en séances et en 5 minutes, '+MX.vol.join(', ')+', pétrole, semis, taux, Asie, poids lourds, Fed. Cours différés de quelques minutes.'))}
+      :eqMaj1(MX.nom)+' ('+MX.id+(mk.id!==MX.id?', lu sur le '+mk.id:'')+') en séances et en 5 minutes, '+MX.vol.join(', ')+', pétrole, semis, taux, Asie, poids lourds, Fed.'))}
   if(fid==='moment'){
     // La source en clair dans la bulle ; sur la pastille, l'heure de la lecture seulement.
     L.push(pil(S.agenda.e==='ok'?'ok':S.agenda.e==='err'?'err':'att','Agenda macro',S.agenda.t?eqHM(S.agenda.t):'',S.agenda.e==='err'?'Le calendrier complet ne répond pas : repli sur les grandes dates du calendrier Minotor (CPI, PPI, NFP, FOMC).':'Les annonces américaines de la semaine (calendrier Minotor)'+(S.agenda.t?', lues à '+eqHM(S.agenda.t):'')+'.'));

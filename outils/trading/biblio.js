@@ -599,10 +599,10 @@ function mtBibPil(x,S,court){
   if(!S||!S.d){x.innerHTML='';return}
   if(S.err){x.innerHTML='<span class="mt-pil ambre" data-tip="Le dernier relevé n’a pas répondu : ce sont les données de '+mtHM(S.okT||S.t)+'">Source indisponible · '+mtHM(S.okT||S.t)+'</span>';return}
   var maj=S.d.maj||0,age=Date.now()-maj;
-  if(!maj||age<3*60e3){x.innerHTML='';return}
+  // Un cours de moins de 45 minutes ne se dit pas (plus aucune mention « différé », 29 octobre 2026) ; au-delà, son heure.
+  if(!maj||age<45*60e3){x.innerHTML='';return}
   var ajd=mtParts(maj,'Europe/Paris').iso===mtParts(Date.now(),'Europe/Paris').iso;
-  x.innerHTML=age<45*60e3?'<span class="mt-pil gris" data-tip="Cours différés (source gratuite)">Différé ~'+Math.round(age/60e3)+' min</span>'
-    :'<span class="mt-pil gris" data-tip="'+esc('Le dernier cours reçu : '+mtJourTxt(maj,{weekday:'long',day:'numeric',month:'long'})+' à '+mtHM(maj))+'">'
+  x.innerHTML='<span class="mt-pil gris" data-tip="'+esc('Le dernier cours reçu : '+mtJourTxt(maj,{weekday:'long',day:'numeric',month:'long'})+' à '+mtHM(maj))+'">'
       +(ajd?'Cours de '+mtHM(maj):'Cours du '+esc(mtJourTxt(maj,{day:'numeric',month:'short'})))+'</span>';
 }
 // Un rail de choix (période, style, vue…) : boutons radio maison, flèches du clavier.
@@ -688,7 +688,7 @@ function mtBibActif(el,x,I,E,b){
     +'<div class="mt-ac-h"><b class="mt-ac-p">'+fmt(d.p)+'</b><em class="'+sg+'">'+H.em+'</em><small>'+esc(C.lib)+'</small></div>'
     +'<div class="mt-g"><div class="mt-g-c"></div><div class="mt-g-leg"></div></div>'
     +'<div class="mt-ac-k">'+H.k+'</div>'
-    +mtBibSrc('Yahoo Finance · '+esc(d.s||sym)+(d.nom?' · '+esc(d.nom):'')+' · '+mtUniSrc(u,d.ancre)+' · heure de Paris · cours différés');
+    +mtBibSrc('Yahoo Finance · '+esc(d.s||sym)+(d.nom?' · '+esc(d.nom):'')+' · '+mtUniSrc(u,d.ancre)+' · heure de Paris');
   var coul=function(s){return s==='pos'?'#30D158':s==='neg'?'#FF453A':'#E6E8EE'};
   // Jour et Semaine : la variation, la ligne et les repères suivent la période affichée.
   var vue=intra?null:function(info){
@@ -847,7 +847,7 @@ function mtBibNdxMv(el,x,I,E,b){
   var R=d.rows.slice().sort(function(a,c){return c.pct-a.pct}),h=R.filter(function(z){return z.pct>0}).slice(0,6),ba=R.filter(function(z){return z.pct<0}).reverse().slice(0,6);
   el.innerHTML=tete+'<div class="mt-mv2"><div><div class="mt-st"><span>Les plus fortes hausses</span></div><ol class="mt-ndx">'+mtBibNdxL(h)+'</ol></div>'
     +'<div><div class="mt-st"><span>Les plus fortes baisses</span></div><ol class="mt-ndx">'+mtBibNdxL(ba)+'</ol></div></div>'
-    +mtBibSrc('Nasdaq · le Nasdaq 100 '+(d.date?'du '+esc(mtNdxDate(d.date)):'du jour')+' · cours différés · relu à '+mtHM(S.t));
+    +mtBibSrc('Nasdaq · le Nasdaq 100 '+(d.date?'du '+esc(mtNdxDate(d.date)):'du jour')+' · relu à '+mtHM(S.t));
 }
 // ── La largeur du Nasdaq 100 : combien montent, la répartition des variations, les dix plus grosses valeurs ──
 function mtBibNdxLg(el,x,I,E,b){
@@ -978,7 +978,7 @@ function mtBibListe(el,x,I,E,b){
   el.innerHTML=tete+'<ul class="mt-mo2">'+S.map(function(z){var d=z.S.d;if(!d)return '<li class="vide"><span><b>'+esc(z.s)+'</b><small>'+(z.S.err?'introuvable ou muet':'chargement…')+'</small></span></li>';var v=mtBibVar(d);
     return '<li><span><b>'+esc(z.s)+'</b><small>'+esc(d.nom||'')+'</small></span>'+mtSvgLigne(d.c,{w:120,h:26,coul:mtSigne(v)||'neutre',base:d.pc,survol:false,cls:'mt-mo2-sp'})
       +'<b>'+mtPx(d.p,d.p>=1000?2:d.p>=10?2:4)+'</b><em class="'+mtSigne(v)+'">'+mtPct(v)+'</em></li>'}).join('')+'</ul>'
-    +mtBibSrc('Yahoo · variation de la séance · cours différés');
+    +mtBibSrc('Yahoo · variation de la séance');
 }
 var MT_BT={actif:mtBibActif,rendement:mtBibRendement,courbe:mtBibCourbe,pente:mtBibPente,fedproba:mtBibFed,fedtraj:mtBibFed,macro:mtBibMacroBloc,pc:mtBibPc,fg:mtBibFg,
   terme:mtBibTerme,ndxmv:mtBibNdxMv,ndxlg:mtBibNdxLg,res100:mtBibRes,secteurs:mtBibSecteurs,monde:mtBibMonde,relatif:mtBibRelatif,correl:mtBibCorrel,liste:mtBibListe};

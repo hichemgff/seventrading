@@ -264,7 +264,7 @@ function exUneCarteHTML(x,i,n){
   if(x.k==='live'){
     var dc=typeof cmlDoc==='function'?cmlDoc(uid):null, depuis=dc&&dc.deb?new Date(Number(dc.deb)).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'';
     lab='En direct'; ic='direct'; h=esc(nom)+' trade en ce moment';
-    s='Sa séance en différé'+(dc&&dc.del?' de '+dc.del+' min':'')+(depuis?', depuis '+depuis:'')+'.';
+    s='Sa séance'+(dc&&dc.del?' avec '+dc.del+' min de décalage':' avec quelques minutes de décalage')+(depuis?', depuis '+depuis:'')+'.';
     ouvre='cmlVoir(\''+U+'\')';
     vis='<span class="cm-une-live"><span class="cm-une-lr cml-live">'+svBouclier(uid,nom,'xl')+'</span><i class="cml-pastille" aria-hidden="true">EN DIRECT</i></span>';
     act='<button type="button" class="cm-btn c" onclick="'+ouvre+'">'+cmI('direct')+'Voir sa séance</button>';

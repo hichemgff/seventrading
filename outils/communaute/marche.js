@@ -140,7 +140,7 @@ function cmkMarcheHTML(){
   }).join('')
     +(T.length>CMK_VUES?'<button type="button" class="cmk-plus" onclick="cmkTout()" aria-expanded="'+(CMK.tout?'true':'false')+'">'
       +(CMK.tout?'Moins de marchés':'Voir les '+reste+' autres')+cmI(CMK.tout?'haut':'droite')+'</button>':'');
-  return cmRsHTML('cmk-mk','Le marché','Le marché','<span data-tip="Cours différés de quelques minutes · un clic montre ce que la communauté en dit">Différé · '+cmkLu()+'</span>',lignes);
+  return cmRsHTML('cmk-mk','Le marché','Le marché','<span data-tip="Un clic sur un marché montre ce que la communauté en dit">Lu à '+cmkLu()+'</span>',lignes);
 }
 function cmkAnnoncesHTML(){
   var A=cmkAnnonces();if(!A.l.length)return '';
@@ -208,7 +208,7 @@ function cmkCommu(k){
 }
 function cmkTeteHTML(){
   var k=sf.tag.slice(1).toUpperCase(), q=CMK.c&&CMK.c[k], P=cmkPostsDe(k), T=cmkCommu(k), tot=T.l+T.s;
-  var px=q&&q.p!=null?'<div class="cmk-t-px"><b>'+cmkVal(k,q)+'</b><i class="cmk-pct '+cmkTonK(k,q.pct)+'">'+cmkPct(q.pct)+'</i><span>Différé · '+cmkLu()+'</span></div>':'';
+  var px=q&&q.p!=null?'<div class="cmk-t-px"><b>'+cmkVal(k,q)+'</b><i class="cmk-pct '+cmkTonK(k,q.pct)+'">'+cmkPct(q.pct)+'</i><span>Lu à '+cmkLu()+'</span></div>':'';
   var com=tot?'<div class="cmk-t-ls"><div class="cmk-t-ls-h"><b>'+cmPl(T.n,'trader')+' l’'+(T.n>1?'ont':'a')+' tradé aujourd’hui</b>'
         +'<span class="cm-pile">'+T.u.slice(0,4).map(function(u){return '<span class="cm-pile-a">'+cmAv(u,sf.noms[u],'xs',false)+'</span>'}).join('')+'</span></div>'
       +'<div class="cmk-t-bar" role="img" aria-label="'+T.l+' longs et '+T.s+' shorts"><i style="width:'+Math.round(T.l/tot*100)+'%"></i></div>'
@@ -270,7 +270,7 @@ function cmkMaj(){
   var r=document.querySelector('#soc-host .cm-fil-rail');
   if(r){
     var h=cmkRailHTML(), z=r.querySelector(':scope>.cmk-rail');
-    if(!z){z=document.createElement('div');z.className='cmk-rail';var dm=r.querySelector(':scope>.cm-rail-dem');r.insertBefore(z,dm?dm.nextSibling:r.firstChild)}
+    if(!z){z=document.createElement('div');z.className='cmk-rail';r.insertBefore(z,r.firstChild)}
     if(z.cmkSig===undefined)z.cmkSig=CMK.railH;
     if(z.cmkSig!==h){z.cmkSig=h;z.innerHTML=h;if(typeof cmRailCaler==='function')cmRailCaler()}
   }
@@ -304,11 +304,11 @@ function cmkMinute(){
     var k=sf.tag.slice(1).toUpperCase(), tag=sf.tag;sf.tag='';
     try{return bF.call(this,l).filter(function(p){return cmkCashDe(p).indexOf(k)>=0})}finally{sf.tag=tag}
   };
-  // Le rail : le marché, aujourd'hui et les tendances, juste après les demandes d'abonnement.
+  // Le rail : le marché, aujourd'hui et les tendances, juste après les demandes d'abonnement (`order` les met devant) ; sur un
+  // grand écran, ils prennent leur propre colonne, à gauche du fil (fil.css).
   var bRail=sfRailHTML;
   sfRailHTML=function(){
     var r=cmkRailHTML(), h=bRail.apply(this,arguments), z='<div class="cmk-rail">'+r+'</div>';CMK.railH=r;
-    try{var dem='<div class="cm-rail-dem">'+sfDemandesHTML()+'</div>';if(h.indexOf(dem)===0)return dem+z+h.slice(dem.length)}catch(_){}
     return z+h;
   };
   // Le Fil : la bande du téléphone, le rail, la carte d'un $cashtag, l'écoute des nouvelles publications.

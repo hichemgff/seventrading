@@ -22,7 +22,12 @@ Note déplacée de CLAUDE.md le 26 octobre 2026, telle quelle. Elle se charge se
   section « LE FIL, REFAIT » de `fil.css`, `publier.css`, `sw-commu.css`) : **la largeur du pupitre** (ses bords tombent sur ceux
   de `#cm-seuil`, plus de marge de chaque côté) — **la colonne du fil** s'étire (`minmax(0,1fr)`) et **le rail** est collé à sa droite
   dès 870 px de conteneur (300 px ; 330 dès 1 040 ; 360 dès 1 240 ; `cmRailCaler` : plus haut que l'écran, il se colle par le
-  bas) ; au téléphone (640 px et moins), les stories et la liste prennent toute la largeur, une publication n'a plus de plaque, un
+  bas) ; **sur un conteneur très large (1 480 px et plus, la Communauté en plein écran sur un grand écran), trois colonnes** (demande
+  de l'utilisateur, 29 octobre 2026, avec la pleine largeur, voir « Le plein écran ») : **le marché** (`.cmk-rail` : marché, aujourd'hui,
+  tendances) à gauche (300 px ; 330 dès 1 760), **le fil** au milieu, **le reste du rail** (`.cm-rail-d`, que rend désormais
+  `sfRailHTML` : demandes, ta semaine, payouts du mois, traders à suivre) à droite (340 ; 360) — `.cm-fil-rail` passe en
+  `display:contents`, chaque colonne est collante et calée à part par `cmRailCaler` ; en dessous, une seule colonne à droite comme
+  avant (`.cm-rail-d` en `display:contents`, les demandes d'abord par `order:-1`, puis le marché) ; au téléphone (640 px et moins), les stories et la liste prennent toute la largeur, une publication n'a plus de plaque, un
   filet la sépare de la suivante, son média touche les bords. **Les stories** (`.cm-st` > `.cm-stories`) : la photo de 64 px (58 au
   téléphone) dans un anneau gris de 2 px à 3 px d'elle (#8E8E93 pas vue, #3A3A3C vue), immobile, le nom en 12 px, le net seulement
   si le trader l'a choisi ; le rail s'efface aux bords (`cmStBords` : `a-g` / `a-d`) et a ses flèches de verre à la souris
@@ -232,7 +237,7 @@ Note déplacée de CLAUDE.md le 26 octobre 2026, telle quelle. Elle se charge se
     écran sombre `#0E0E10` (`.cm-une-v`, un clic fait la même chose que l'action) ; au-dessous de 860 px de conteneur, l'image
     au-dessus du texte. Chaque histoire une seule fois (`exUne`, les meilleures des 7 derniers jours, sinon des 30, jamais les
     tiennes ; score = likes × 2 + commentaires × 3 + repartages × 4 + notes × 2) : **en direct** (un trader que tu suis, `cmlListe` :
-    sa photo dans l'anneau rouge des badges `.cm-une-lr.cml-live` et « EN DIRECT », « Sa séance en différé de 5 min, depuis 15:59 »,
+    sa photo dans l'anneau rouge des badges `.cm-une-lr.cml-live` et « EN DIRECT », « Sa séance avec 5 min de décalage, depuis 15:59 »,
     « Voir sa séance » → `cmlVoir`), **la séance du jour** (refaite le 24 octobre 2026, capture de l'utilisateur : « il faut que tu me changes le
     design de ça » ; `exUneSeanceHTML`, voir plus bas), **le payout de la semaine** et **le challenge validé**
     (leur certificat entier), **le trader de la semaine** (le plus performant : sa photo sur la nappe de sa couverture, ses 4 semaines

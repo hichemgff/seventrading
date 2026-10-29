@@ -382,10 +382,8 @@ function cmxDefile(){
   var bC=cmRailCaler;
   cmRailCaler=function(){
     if(!CMX.on)return bC.apply(this,arguments);
-    var r=document.querySelector('#soc-host .cm-fil-rail');if(!r)return;
-    if(getComputedStyle(r).position!=='sticky'){r.style.top='';return}
-    var bar=document.getElementById('cmx-barre'),haut=(bar?Math.round(bar.getBoundingClientRect().height):64)+16,hr=r.offsetHeight,vh=window.innerHeight;
-    r.style.top=(hr+haut+20>vh?Math.round(vh-hr-20):haut)+'px';
+    var bar=document.getElementById('cmx-barre');
+    return bC.call(this,(bar?Math.round(bar.getBoundingClientRect().height):64)+16);
   };
   // La pastille de la cloche : celle de l'Activité la suit.
   if(typeof notifBadge==='function'){var bN=notifBadge;notifBadge=function(){var x=bN.apply(this,arguments);if(CMX.on)cmxBadges();return x}}

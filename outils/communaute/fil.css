@@ -87,6 +87,22 @@ html.sf-bloque{overflow:hidden}
 }
 @container cmfil (min-width:1040px){.cm-fil-g{grid-template-columns:minmax(0,1fr) 330px;gap:36px}}
 @container cmfil (min-width:1240px){.cm-fil-g{grid-template-columns:minmax(0,1fr) 360px;gap:40px}}
+/* Le rail en une colonne : le marché (`.cmk-rail`) et le reste (`.cm-rail-d`) s'effacent dans le rail, les demandes en tête. */
+.cm-rail-d{display:contents}
+.cm-fil-rail .cm-rail-dem{order:-1}
+/* Un grand écran (29 octobre 2026, la Communauté sur toute la largeur) : trois colonnes — le marché, aujourd'hui et les
+   tendances à gauche, le fil au centre, tes demandes, ta semaine, les payouts du mois et les traders à suivre à droite ; chaque
+   rail se colle sous la barre (cmRailCaler). */
+@container cmfil (min-width:1480px){
+  .cm-fil-g{grid-template-columns:300px minmax(0,1fr) 340px;gap:36px}
+  .cm-fil-main{grid-column:2;grid-row:1}
+  .cm-fil-rail{display:contents}
+  .cm-fil-rail>.cmk-rail,.cm-fil-rail>.cm-rail-d{display:flex;flex-direction:column;gap:22px;min-width:0;position:sticky;top:112px;grid-row:1}
+  .cm-fil-rail>.cmk-rail{grid-column:1}
+  .cm-fil-rail>.cm-rail-d{grid-column:3}
+  .cm-fil-rail .cm-rail-dem{order:0}
+}
+@container cmfil (min-width:1760px){.cm-fil-g{grid-template-columns:330px minmax(0,1fr) 360px;gap:44px}}
 .cm-rail-dem:empty{display:none}
 
 /* ─── Les stories ─── */

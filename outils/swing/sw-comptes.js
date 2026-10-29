@@ -210,7 +210,7 @@ function swcBandeHTML(E,X){
   else if(!E.cyc&&E.fait){cls='e-pret';b=cptBadge('Objectif atteint','pos');dd='valide le challenge'}
   else if(X.fer.length){b=cptBadge('À plat');dd='dernière clôture '+cptDate(X.fer[0].ferme.date)}
   else{cls='e-neuf';b=cptBadge('Prêt');dd='aucune position encore'}
-  if(n&&X.latN)fin='<b class="cpt-bd-m '+(X.lat>0?'hausse':X.lat<0?'baisse':'')+'" data-tip="Latent de tes positions ouvertes sur ce compte'+(X.est?' (cours estimé en direct)':' (cours différé d’environ 10 min)')+'">'+swcE(cptS(X.lat))+'</b>';
+  if(n&&X.latN)fin='<b class="cpt-bd-m '+(X.lat>0?'hausse':X.lat<0?'baisse':'')+'" data-tip="Latent de tes positions ouvertes sur ce compte'+(X.est?' (cours estimé en direct)':'')+'">'+swcE(cptS(X.lat))+'</b>';
   else if(!n&&E.cyc&&E.nPay)fin+=cptBadge('Payé ×'+E.nPay,'pos','cpt-chip');
   return '<div class="cpt-bd swc-bd '+cls+'"'+(tip?' data-tip="'+swcE(tip)+'"':'')+'>'+b+(dd?'<span class="cpt-bd-d">'+swcE(dd)+'</span>':'')+(fin?'<span class="cpt-bd-f">'+fin+'</span>':'')+'</div>';
 }
@@ -362,7 +362,7 @@ function swcSalle(data,tous,E,P){
   }
   // Les cinq instruments du swing : ce qui est ouvert, le latent, le risque au stop, le week-end, la nuit.
   ks.push(cptInstrHTML('Positions',String(nO),nO?'sur '+cO+' compte'+(cO>1?'s':''):'rien d’ouvert'));
-  ks.push('<div class="cpt-i swc-i-lat"><span class="cpt-i-t"><em>Latent</em><b class="'+(latN?(lat>0?'hausse':lat<0?'baisse':''):'')+'">'+(nO?(latN?cptS(lat):'…'):'—')+'</b><small>'+(nO?(est?'cours estimé en direct':'cours différé ~10 min'):'aucune position')+'</small></span></div>');
+  ks.push('<div class="cpt-i swc-i-lat"><span class="cpt-i-t"><em>Latent</em><b class="'+(latN?(lat>0?'hausse':lat<0?'baisse':''):'')+'">'+(nO?(latN?cptS(lat):'…'):'—')+'</b><small>'+(nO?(est?'cours estimé en direct':'au dernier cours'):'aucune position')+'</small></span></div>');
   ks.push(sans?'<div class="cpt-i r"><span class="cpt-i-t"><em>Risque au stop</em><b>Sans stop</b><small>'+(sans>1?sans+' positions':'1 position')+'</small></span></div>'
     :cptInstrHTML('Risque au stop',nO?cptM(ris):'—',pireQ?'<span data-tip="'+swcE('Le compte le plus exposé : '+E[pireQ.n].nom+' (le risque de ses stops face à son drawdown restant)')+'">'+Math.round(pireQ.q)+' % du drawdown restant</span>':nO?'si tous tes stops sautaient':'rien d’exposé','',pireQ&&pireQ.q>=50?'r':''));
   ks.push(cptInstrHTML('Le week-end',we.dedans?'Fermé':nO?(nO>1?nO+' exposées':'1 exposée'):'À plat',we.dedans?'rouvre dimanche à '+swHM(we.rouvre):'ferme vendredi à '+swHM(we.ferme)));

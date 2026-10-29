@@ -758,7 +758,7 @@ function stmSecHTML(id,kick,ico,titre,rep,corps){
     +corps+'</section>';
 }
 function stmPiedHTML(C){
-  return '<p class="stm-pied">'+stmIco('info_circle')+'<span>Les séances de clôture, différées, depuis le début de l’historique de la source. Une lecture du passé, jamais une prévision ni un conseil d’achat ou de vente.</span></p>';
+  return '<p class="stm-pied">'+stmIco('info_circle')+'<span>Les séances de clôture, depuis le début de l’historique de la source. Une lecture du passé, jamais une prévision ni un conseil d’achat ou de vente.</span></p>';
 }
 
 /* ══════════ 18. Les gestes ══════════ */

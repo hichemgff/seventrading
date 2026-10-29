@@ -22096,6 +22096,22 @@ html.sf-bloque{overflow:hidden}
 }
 @container cmfil (min-width:1040px){.cm-fil-g{grid-template-columns:minmax(0,1fr) 330px;gap:36px}}
 @container cmfil (min-width:1240px){.cm-fil-g{grid-template-columns:minmax(0,1fr) 360px;gap:40px}}
+/* Le rail en une colonne : le marché (`.cmk-rail`) et le reste (`.cm-rail-d`) s'effacent dans le rail, les demandes en tête. */
+.cm-rail-d{display:contents}
+.cm-fil-rail .cm-rail-dem{order:-1}
+/* Un grand écran (29 octobre 2026, la Communauté sur toute la largeur) : trois colonnes — le marché, aujourd'hui et les
+   tendances à gauche, le fil au centre, tes demandes, ta semaine, les payouts du mois et les traders à suivre à droite ; chaque
+   rail se colle sous la barre (cmRailCaler). */
+@container cmfil (min-width:1480px){
+  .cm-fil-g{grid-template-columns:300px minmax(0,1fr) 340px;gap:36px}
+  .cm-fil-main{grid-column:2;grid-row:1}
+  .cm-fil-rail{display:contents}
+  .cm-fil-rail>.cmk-rail,.cm-fil-rail>.cm-rail-d{display:flex;flex-direction:column;gap:22px;min-width:0;position:sticky;top:112px;grid-row:1}
+  .cm-fil-rail>.cmk-rail{grid-column:1}
+  .cm-fil-rail>.cm-rail-d{grid-column:3}
+  .cm-fil-rail .cm-rail-dem{order:0}
+}
+@container cmfil (min-width:1760px){.cm-fil-g{grid-template-columns:330px minmax(0,1fr) 360px;gap:44px}}
 .cm-rail-dem:empty{display:none}
 
 /* ─── Les stories ─── */
@@ -25067,6 +25083,10 @@ html.cml-actif{overflow:hidden}
 html.v2.cmx :is(body>.hud-bar,.v2-tick,.sidebar,.sidebar-scrim){display:none!important}
 html.v2.cmx .view{padding-left:0!important}
 html.v2.cmx #view-commu>.container{padding-top:22px!important}
+/* Toute la largeur de l'écran (demande de l'utilisateur, 29 octobre 2026 : « les bandes noires à droite et à gauche ne servent à
+   rien ») : plus de largeur maximale ; la marge suit l'écran, alignée sur la barre. */
+html.v2.cmx #view-commu>.container{max-width:none!important;width:auto!important;margin-left:0!important;margin-right:0!important;
+  padding-left:clamp(16px,1.7vw,36px)!important;padding-right:clamp(16px,1.7vw,36px)!important}
 html.v2.cmx{scroll-padding-top:84px}
 html.v2.cmx .v2-ile{top:76px}
 
@@ -25215,7 +25235,7 @@ html.cmx #cm-seuil .cm-s-phrase{margin:2px 0 0;max-width:min(56ch,calc(100% - 34
 html.cmx #cm-seuil .cm-s-haut{gap:0}
 html.cmx #cm-seuil .cm-s-instr{margin-top:18px}
 html.cmx #cm-seuil .cm-s-bas{padding-top:4px;padding-bottom:6px}
-html.cmx .cm-fil-rail{top:80px}
+html.cmx :is(.cm-fil-rail,.cm-fil-rail>.cmk-rail,.cm-fil-rail>.cm-rail-d){top:80px}
 html.cmx .cm-neuf{top:76px}
 
 /* ═══ L'ARRIVÉE ═══
@@ -35871,87 +35891,101 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
 .mt-lds li>em{font-style:normal;font-size:12.5px;font-weight:600;text-align:right}
 
 /* ── La carte thermique du Nasdaq 100 ──
-   Au dessin choisi par l'utilisateur (celui de la carte d'avant, sans logo) : un cadre noir au filet gris ; les secteurs et
-   leur en-tête « Secteur › » (13 px, gris clair) ; des cases nettes, séparées de 2 px, aux sept crans pleins, le symbole et la
-   variation en blanc ; la légende en bas à gauche ; au survol, le secteur en bleu et la bulle du bas. Les chiffres ne sont
-   pas à chasse fixe (le texte est mesuré au canevas pour tenir dans sa case). */
-.mt-carte{position:relative;height:460px;box-sizing:border-box;border:1px solid #4A4A4A;border:1px solid light-dark(#C7C7CC,#4A4A4A);border-radius:14px;overflow:hidden;background:#000;background:light-dark(#F2F2F7,#000);
-  display:flex;flex-direction:column;color:#DBDBDB;color:light-dark(#1D1D1F,#DBDBDB);font-variant-numeric:normal;line-height:normal;container:mtcarte/inline-size}
+   Au design de Minotor (demande de l'utilisateur, 29 octobre 2026) : posée à même le bloc, sans cadre ; en tête la largeur du
+   marché ou le secteur ouvert ; des cases arrondies à 2 px l'une de l'autre, les secteurs à 6 px, aux sept paliers pleins de la
+   carte des séances des Statistiques (le rouge et le vert d'Apple et leurs teintes sombres, le gris d'Apple à l'équilibre) ; le
+   symbole en demi-gras, la variation dessous ; au survol, la case cerclée de blanc, son secteur d'un anneau, la bulle de verre
+   du bas ; la légende, une capsule de sept segments. Les textes des cases sont mesurés au canevas pour tenir dans leur case. */
+.mt-carte{position:relative;height:460px;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;min-width:0;
+  color:#F5F5F7;color:light-dark(#1D1D1F,#F5F5F7);line-height:normal;container:mtcarte/inline-size}
 #mt.colonne .mt-carte{height:380px}
-.mt-carte.mt-carte-att{display:flex;align-items:center;justify-content:center;border-color:transparent;background:#0E0E10;background:light-dark(#FFFFFF,#0E0E10)}
-.mt-hm-fil{flex:0 0 36px;box-sizing:border-box;display:flex;align-items:center;gap:6px;padding:0 10px 0 4px;min-width:0;font-size:14px;line-height:16px}
+.mt-carte.mt-carte-att{align-items:center;justify-content:center}
+.mt-hm-tete{flex:none;display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;min-height:28px;min-width:0}
+.mt-hm-fil{display:flex;align-items:center;gap:6px;min-width:0;flex:0 1 auto}
 .mt-hm-fil[hidden]{display:none}
-.mt-hm-tous{all:unset;box-sizing:border-box;flex:none;display:inline-flex;align-items:center;height:24px;padding-right:2px;border-radius:6px;color:#3179F5;color:light-dark(#276FEB,#3179F5);cursor:pointer}
-.mt-hm-tous svg{width:24px;height:24px;flex:none}
-.mt-hm-tous:hover span{text-decoration:underline;text-underline-offset:2px}
+.mt-hm-tous{all:unset;box-sizing:border-box;flex:none;display:inline-flex;align-items:center;gap:1px;height:28px;padding:0 11px 0 5px;border-radius:14px;
+  background:#2C2C2E;background:light-dark(#E5E5EA,#2C2C2E);font-size:13.5px;font-weight:500;color:#F5F5F7;color:light-dark(#1D1D1F,#F5F5F7);cursor:pointer}
+.mt-hm-tous svg{width:17px;height:17px;flex:none}
+.mt-hm-tous:hover{background:#3A3A3C;background:light-dark(#D1D1D6,#3A3A3C)}
 .mt-hm-tous:focus-visible{outline:2px solid #fff;outline-offset:1px}
-.mt-hm-pt{flex:none;color:#8C8C8C;color:light-dark(#7D7D7F,#8C8C8C)}
-.mt-hm-sn{font-weight:400;color:#DBDBDB;color:light-dark(#1D1D1F,#DBDBDB);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.mt-hm{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;container:mthm/inline-size}
+.mt-hm-sn{font-size:15px;font-weight:600;color:#F5F5F7;color:light-dark(#1D1D1F,#F5F5F7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.mt-hm-larg{display:flex;align-items:center;gap:12px;min-width:0}
+.mt-hm-larg:empty{display:none}
+.mt-hm-lt{font-size:12.5px;color:#98989D;color:light-dark(#717173,#98989D);white-space:nowrap;font-variant-numeric:tabular-nums}
+.mt-hm-lt b{font-weight:600}
+.mt-hm-lt b.lh,.mt-hm-bi b.lh{color:#30D158;color:light-dark(#248A3D,#30D158)}.mt-hm-lt b.lb,.mt-hm-bi b.lb{color:#FF453A;color:light-dark(#D70015,#FF453A)}
+.mt-hm-lp{display:flex;gap:2px;width:120px;height:6px;flex:none}
+.mt-hm-lp i{display:block;min-width:2px;border-radius:3px}
+.mt-hm-lp i.lh{background:#30D158;background:light-dark(#34C759,#30D158)}.mt-hm-lp i.le{background:#636366;background:light-dark(#AEAEB2,#636366)}.mt-hm-lp i.lb{background:#FF453A;background:light-dark(#FF3B30,#FF453A)}
+@container mtcarte (max-width:400px){.mt-hm-lp{width:72px}}
+@container mtcarte (max-width:320px){.mt-hm-lp{display:none}}
+.mt-hm{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;border-radius:12px;container:mthm/inline-size}
 .mt-hm.agrandie{cursor:grab}
 .mt-hm.glisse{cursor:grabbing}
-.mt-hm.glisse .mt-hm-s:hover{background:none}
 .mt-hm-sc{position:absolute;left:0;top:0;will-change:transform}
-.mt-hm-s{position:absolute;box-sizing:border-box;border-radius:3px}
-.mt-hm-s:hover{background:#3179F5}
-.mt-hm-h{all:unset;box-sizing:border-box;position:absolute;left:0;top:0;right:0;height:19px;padding:0 4px 0 8px;display:flex;align-items:center;gap:7px;
-  font-size:13px;line-height:19px;color:#DBDBDB;color:light-dark(#1D1D1F,#DBDBDB);white-space:nowrap;overflow:hidden;cursor:pointer;border-radius:3px 3px 0 0}
+.mt-hm-s{position:absolute;box-sizing:border-box;border-radius:7px}
+.mt-hm-s:hover{outline:1.5px solid rgba(255,255,255,.34);outline:1.5px solid light-dark(rgba(0,0,0,.255),rgba(255,255,255,.34));outline-offset:1.5px}
+.mt-hm.glisse .mt-hm-s:hover,.mt-carte.ouvert .mt-hm-s:hover{outline:none}
+.mt-hm-h{all:unset;box-sizing:border-box;position:absolute;left:0;top:0;right:0;height:22px;padding:0 4px 0 3px;display:flex;align-items:center;gap:6px;
+  font-size:12px;font-weight:600;line-height:22px;color:#98989D;color:light-dark(#717173,#98989D);white-space:nowrap;overflow:hidden;cursor:pointer;border-radius:6px}
 .mt-hm-h svg{flex:none;width:5px;height:8px}
-.mt-hm-s:hover>.mt-hm-h{color:#fff;color:light-dark(#1D1D1F,#fff)}
+.mt-hm-s:hover>.mt-hm-h{color:#F5F5F7;color:light-dark(#1D1D1F,#F5F5F7)}
 .mt-hm-h:focus-visible{outline:2px solid #fff;outline-offset:-2px}
-.mt-hm-t{position:absolute;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;
-  color:#fff;color:light-dark(#1D1D1F,#fff);text-align:center;line-height:1.2;white-space:nowrap;cursor:pointer}
+.mt-hm-t{position:absolute;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;border-radius:6px;
+  color:#fff;color:light-dark(#1D1D1F,#fff);text-align:center;line-height:1.15;white-space:nowrap;cursor:pointer}
+.mt-hm-t.m{border-radius:3px}
+.mt-hm-t.p{border-radius:1.5px}
 .mt-carte.ouvert .mt-hm-t,.mt-hm.agrandie .mt-hm-t{cursor:inherit}
-.mt-hm-t b{font-weight:400}
-.mt-hm-t i{font-style:normal;margin-top:.25em}
-.mt-hm-t:hover{outline:1px solid #3179F5;outline-offset:-1px}
-.mt-hm-t.c0{background:#F23645}.mt-hm-t.c1{background:#B22833}.mt-hm-t.c2{background:#801922}.mt-hm-t.c3{background:#3D3D3D;background:light-dark(#D2D2D5,#3D3D3D)}
-.mt-hm-t.c4{background:#1A3326}.mt-hm-t.c5{background:#056636}.mt-hm-t.c6{background:#089950}
-/* La bulle du bas : le symbole, puis le prix, la capitalisation et la variation, chacun avec son libellé en capitales grises. */
-.mt-hm-b{position:absolute;left:50%;bottom:16px;z-index:3;transform:translateX(-50%);box-sizing:border-box;max-width:calc(100% - 24px);display:none;align-items:flex-start;gap:16px;
-  padding:12px 16px;border-radius:6px;background:#1F1F1F;background:light-dark(#FFFFFF,#1F1F1F);color:#fff;color:light-dark(#1D1D1F,#fff);font-size:14px;white-space:nowrap;pointer-events:none}
+.mt-hm-t b{font-weight:600}
+.mt-hm-t i{font-style:normal;font-weight:500;font-size:.86em;margin-top:.18em;color:rgba(255,255,255,.84);color:light-dark(rgba(60,60,67,.92),rgba(255,255,255,.84))}
+.mt-hm-t:hover{outline:2px solid #fff;outline-offset:-2px}
+/* Les sept paliers (ceux de la carte des séances : #st2 .st2-hc), pour les cases et la légende. */
+:is(.mt-hm-t,.mt-hm-li).c0{background:#FF453A;background:light-dark(#FF3B30,#FF453A)}:is(.mt-hm-t,.mt-hm-li).c1{background:#BB3932}:is(.mt-hm-t,.mt-hm-li).c2{background:#5C2826}
+:is(.mt-hm-t,.mt-hm-li).c3{background:#3A3A3C;background:light-dark(#D1D1D6,#3A3A3C)}
+:is(.mt-hm-t,.mt-hm-li).c4{background:#224F2E}:is(.mt-hm-t,.mt-hm-li).c5{background:#2A9B47}:is(.mt-hm-t,.mt-hm-li).c6{background:#30D158;background:light-dark(#34C759,#30D158)}
+/* La bulle du bas : une plaque de verre (le symbole et le nom, puis la variation, le prix et la capitalisation, libellés en gris). */
+.mt-hm-b{position:absolute;left:50%;bottom:12px;z-index:3;transform:translateX(-50%);box-sizing:border-box;max-width:calc(100% - 24px);display:none;align-items:center;gap:18px;
+  padding:10px 16px;border-radius:16px;background:rgba(30,30,32,.8);background:light-dark(rgba(255,255,255,.94),rgba(30,30,32,.8));-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8);
+  border:1px solid rgba(255,255,255,.12);border:1px solid light-dark(rgba(0,0,0,.09),rgba(255,255,255,.12));color:#F5F5F7;color:light-dark(#1D1D1F,#F5F5F7);white-space:nowrap;pointer-events:none}
 .mt-hm-b.on{display:flex}
-.mt-hm-bn{align-self:center;font-size:18px;font-weight:700;line-height:21px}
-.mt-hm-bi{display:flex;align-items:flex-start}
-.mt-hm-bi.prix{padding-left:10px}
-.mt-hm-bi>svg{width:28px;height:28px;flex:none;color:#DBDBDB;color:light-dark(#1D1D1F,#DBDBDB)}
-.mt-hm-bi>span{display:flex;flex-direction:column}
-.mt-hm-bi b{font-size:18px;font-weight:400;line-height:21px;margin-top:2px}
-.mt-hm-bi em{font-style:normal;font-size:11px;line-height:14px;margin-top:5px;color:#8C8C8C;color:light-dark(#7D7D7F,#8C8C8C)}
+.mt-hm-bt{display:flex;flex-direction:column;min-width:0;padding-right:18px;border-right:1px solid rgba(255,255,255,.12);border-right:1px solid light-dark(rgba(0,0,0,.09),rgba(255,255,255,.12))}
+.mt-hm-bn{font-size:17px;font-weight:700;line-height:20px}
+.mt-hm-bt small{font-size:12px;line-height:15px;color:#98989D;color:light-dark(#717173,#98989D);max-width:150px;overflow:hidden;text-overflow:ellipsis}
+.mt-hm-bi{display:flex;flex-direction:column}
+.mt-hm-bi em{font-style:normal;font-size:11px;line-height:14px;color:#98989D;color:light-dark(#717173,#98989D)}
+.mt-hm-bi b{font-size:15px;font-weight:600;line-height:19px;margin-top:1px;font-variant-numeric:tabular-nums}
 @container mthm (max-width:600px){
-  .mt-hm-b{gap:12px;padding:10px 12px;bottom:10px}
-  .mt-hm-bi>svg{display:none}
-  .mt-hm-bi.prix{padding-left:0}
-  .mt-hm-bn,.mt-hm-bi b{font-size:15px;line-height:18px}
-  .mt-hm-bi em{font-size:10px;line-height:12px;margin-top:3px}
+  .mt-hm-b{gap:14px;padding:9px 12px;bottom:10px}
+  .mt-hm-bt{padding-right:14px}
+  .mt-hm-bn{font-size:15px;line-height:18px}
+  .mt-hm-bi b{font-size:14px;line-height:18px}
 }
 @container mthm (max-width:430px){
   .mt-hm-b.on{display:grid;grid-template-columns:auto auto;gap:8px 18px}
+  .mt-hm-bt{padding-right:0;border-right:0}
 }
-/* + / − / recadrer : à droite, au milieu, au survol de la carte (pas au doigt). */
-.mt-hm-zm{position:absolute;right:16px;top:50%;z-index:2;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;opacity:0;pointer-events:none;transition:opacity .15s}
+/* + / − / recadrer : à droite, au milieu, au survol de la carte (pas au doigt) ; des capsules de verre. */
+.mt-hm-zm{position:absolute;right:12px;top:50%;z-index:2;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;opacity:0;pointer-events:none;transition:opacity .15s}
 .mt-hm:hover .mt-hm-zm,.mt-hm-zm:focus-within{opacity:1;pointer-events:auto}
-.mt-hm-zg{display:flex;flex-direction:column}
-.mt-hm-zb{all:unset;box-sizing:border-box;width:34px;height:34px;display:grid;place-items:center;border-radius:8px;background:#1F1F1F;background:light-dark(#FFFFFF,#1F1F1F);color:#DBDBDB;color:light-dark(#1D1D1F,#DBDBDB);cursor:pointer}
-.mt-hm-zg>.mt-hm-zb:first-child{border-radius:8px 8px 0 0}
-.mt-hm-zg>.mt-hm-zb:last-child{border-radius:0 0 8px 8px}
-.mt-hm-zb:hover{background:#2E2E2E;background:light-dark(#E5E5EA,#2E2E2E);color:#fff;color:light-dark(#1D1D1F,#fff)}
-.mt-hm-zb svg{width:28px;height:28px}
+.mt-hm-zg,.mt-hm-zm>.mt-hm-zb{background:rgba(30,30,32,.8);background:light-dark(rgba(255,255,255,.94),rgba(30,30,32,.8));-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);border:1px solid rgba(255,255,255,.12);border:1px solid light-dark(rgba(0,0,0,.09),rgba(255,255,255,.12))}
+.mt-hm-zg{display:flex;flex-direction:column;border-radius:18px;overflow:hidden}
+.mt-hm-zb{all:unset;box-sizing:border-box;width:34px;height:34px;display:grid;place-items:center;color:#F5F5F7;color:light-dark(#1D1D1F,#F5F5F7);cursor:pointer}
+.mt-hm-zm>.mt-hm-zb{border-radius:50%}
+.mt-hm-zg>.mt-hm-zb+.mt-hm-zb{border-top:1px solid rgba(255,255,255,.1);border-top:1px solid light-dark(rgba(0,0,0,.075),rgba(255,255,255,.1))}
+.mt-hm-zg>.mt-hm-zb:hover{background:rgba(255,255,255,.1);background:light-dark(rgba(0,0,0,.06),rgba(255,255,255,.1))}
+.mt-hm-zm>.mt-hm-zb:hover{background:rgba(58,58,60,.88);background:light-dark(rgba(58,58,60,.484),rgba(58,58,60,.88))}
+.mt-hm-zb svg{width:20px;height:20px}
 .mt-hm-zb:focus-visible{outline:2px solid #fff;outline-offset:-2px}
 @media (hover:none){.mt-hm-zm{display:none}}
-/* La légende : sept crans (un clic masque ou rend les valeurs du cran) ; masqué, son trait passe au gris sombre. */
-.mt-hm-lg{flex:0 0 42px;box-sizing:border-box;display:flex;gap:2px;padding:4px 6px;min-width:0}
-.mt-hm-li{all:unset;box-sizing:border-box;flex:0 1 55.4px;min-width:0;height:34px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;
-  padding:4px 0 0;border-radius:8px 8px 0 0;cursor:pointer}
-.mt-hm-li span{font-size:13px;line-height:18px;color:#DBDBDB;color:light-dark(#1D1D1F,#DBDBDB);white-space:nowrap}
-.mt-hm-li i{display:block;align-self:stretch;height:8px}
-.mt-hm-li:first-child i{border-radius:2px 0 0 2px}
-.mt-hm-li:last-child i{border-radius:0 2px 2px 0}
-.mt-hm-li:hover{background:#2E2E2E;background:light-dark(#E5E5EA,#2E2E2E)}
-.mt-hm-li.off span{color:#5E5E5E;color:light-dark(#ADADB0,#5E5E5E)}
-.mt-hm-li.off i{background:#252525!important;background:light-dark(#F3F3F6,#252525)!important}
-.mt-hm-li:focus-visible{outline:2px solid #fff;outline-offset:-2px}
-@container mtcarte (max-width:440px){.mt-hm-li span{font-size:11.5px}}
+/* La légende : sept segments d'une capsule, à la couleur de leur palier (le libellé en blanc) ; masqué, le segment passe au gris. */
+.mt-hm-lg{flex:none;display:flex;gap:2px;min-width:0;max-width:462px}
+.mt-hm-li{all:unset;box-sizing:border-box;flex:1 1 0;min-width:0;height:24px;display:flex;align-items:center;justify-content:center;padding:0 3px;border-radius:4px;color:#fff;color:light-dark(#1D1D1F,#fff);cursor:pointer}
+.mt-hm-li:first-child{border-radius:12px 4px 4px 12px}
+.mt-hm-li:last-child{border-radius:4px 12px 12px 4px}
+.mt-hm-li span{font-size:11.5px;font-weight:600;line-height:24px;white-space:nowrap;overflow:hidden}
+.mt-hm-li.off{background:transparent;color:#636366;color:light-dark(#A7A7AA,#636366);outline:1px solid #3A3A3C;outline:1px solid light-dark(#D1D1D6,#3A3A3C);outline-offset:-1px}
+.mt-hm-li:hover{outline:1.5px solid rgba(255,255,255,.6);outline:1.5px solid light-dark(rgba(0,0,0,.45),rgba(255,255,255,.6));outline-offset:-1.5px}
+.mt-hm-li:focus-visible{outline:2px solid #fff;outline-offset:1px}
 @container mtcarte (max-width:340px){.mt-hm-li span{font-size:10.5px}}
 .mt-hm-src{margin-top:8px}
 
@@ -36305,7 +36339,8 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
 
 /* ── La carte et le fil : déjà à la taille du bloc ; réduits, la source et la légende partent ── */
 @container mtb (max-height:420px){#mt .mt-b-fil.fixe .mt-fil-lgd,#mt .mt-b-carte.fixe .mt-hm-src{display:none}}
-@container mtb (max-height:280px){#mt .mt-b-carte.fixe .mt-hm-lg{display:none}}
+@container mtb (max-height:280px){#mt .mt-b-carte.fixe :is(.mt-hm-lg,.mt-hm-larg){display:none}
+  #mt .mt-b-carte.fixe .mt-carte:not(.ouvert)>.mt-hm-tete{display:none}}
 
 /* ── Mouvement réduit : rien ne bouge (l'éclat d'un bloc reste fixe le temps de le repérer) ── */
 html.v2-calme #mt *,html.v2-calme #mt *::before,html.v2-calme #mt *::after,html.v2-calme #mt,html.v2-calme #mt::after,html.v2-calme #mt-lance .mt-l-i::after{animation:none!important;transition:none!important}
@@ -38886,10 +38921,20 @@ html.v2.clair :is(.mtp-scene,.mt-bl,.mt-jr li,.mt-bc,.mt-nx-p,.mt-nx-sv li,.mt-b
 /* Les moments plein écran qui se regardent dans le noir, comme un film : la visionneuse des stories, le rejeu en plein
    écran de Comparer, le compte à rebours du Mode Trading, le lecteur des Replays et leurs affiches (des images). */
 html.v2.clair :is(#sf-story,#wow-cine,#mt-cine,#cm-rl,.cmr-t){--jd-cs:dark;color-scheme:dark;color:var(--v-ink,#fff)}
-/* La carte du Nasdaq 100 du Mode Trading : le dessin de TradingView, gardé tel quel par l'utilisateur (le cadre noir, les
-   sept crans pleins, le symbole et la variation en blanc) ; en clair, elle le garde, comme un écran posé dans la salle — ses
-   jumelles claires mettaient le texte en noir sur des cases rouge et vert foncé. La carte qui arrive, elle, suit la salle. */
-html.v2.clair .mt-carte:not(.mt-carte-att){--jd-cs:dark;color-scheme:dark}
+/* La carte du Nasdaq 100 du Mode Trading (au design de Minotor, 29 octobre 2026) suit la salle : ses paliers sont ceux de la
+   carte des séances en clair — les deux plus pâles et l'équilibre en texte noir, les autres en blanc — ; la case survolée
+   cerclée de noir ; un palier masqué de la légende, un segment vide au filet gris. */
+html.v2.clair :is(.mt-hm-t,.mt-hm-li).c0{background:#D70015!important;color:#FFFFFF!important}
+html.v2.clair :is(.mt-hm-t,.mt-hm-li).c1{background:#FF3B30!important;color:#FFFFFF!important}
+html.v2.clair :is(.mt-hm-t,.mt-hm-li).c2{background:#FBDCD9!important;color:#1D1D1F!important}
+html.v2.clair :is(.mt-hm-t,.mt-hm-li).c3{background:#E5E5EA!important;color:#1D1D1F!important}
+html.v2.clair :is(.mt-hm-t,.mt-hm-li).c4{background:#D6F3DF!important;color:#1D1D1F!important}
+html.v2.clair :is(.mt-hm-t,.mt-hm-li).c5{background:#2DA44E!important;color:#FFFFFF!important}
+html.v2.clair :is(.mt-hm-t,.mt-hm-li).c6{background:#1F7A35!important;color:#FFFFFF!important}
+html.v2.clair .mt-hm-t i{color:inherit!important;opacity:.8}
+html.v2.clair .mt-hm-t:hover{outline-color:#1D1D1F!important}
+html.v2.clair .mt-hm-li.off.off{background:transparent!important;color:#AEAEB2!important;outline-color:#D1D1D6!important}
+html.v2.clair .mt-hm-li:hover{outline-color:rgba(0,0,0,.45)!important}
 /* Le Pass de la Communauté : ses objets gardent leurs couleurs (comme une icône d'app garde son fond) — la carte de trader,
    les bannières (d'un profil, du podium, d'un aperçu), l'emblème d'une ligue, l'habillage d'un certificat, l'ouverture d'un
    coffre ; le reste du Pass suit l'apparence. */
@@ -81426,8 +81471,9 @@ function mtTkCote(x,q){
 }
 function mtTkDif(){
   var est=MT_TICK.some(function(x){return mtEst(x[0])});
-  return est?{t:'Direct estimé',tip:'NQ, ES et Dow estimés en direct d’après leur indice (à quelques points du vrai cours) ; les autres cours ont quelques minutes de retard'}
-    :{t:'Différé',tip:'Cours des futures et des indices avec quelques minutes de retard'};
+  // Rien n'est dit hors de l'estimé (choix de l'utilisateur, 29 octobre 2026 : plus aucune mention « différé » à l'écran).
+  return est?{est:true,t:'Direct estimé',tip:'NQ, ES et Dow estimés en direct d’après leur indice (à quelques points du vrai cours)'}
+    :{est:false,t:'',tip:''};
 }
 function mtBandeau(){
   var t=document.getElementById('mt-tick');if(!t||!MT.ouvert)return;
@@ -81439,7 +81485,7 @@ function mtBandeau(){
   }).join('');
   var D=mtTkDif();
   t.innerHTML='<div class="mt-tk-rail"><div class="mt-tk-l">'+items+'</div><div class="mt-tk-l" aria-hidden="true">'+items+'</div></div>'
-    +'<span class="mt-tk-dif'+(D.t==='Différé'?'':' est')+'" data-tip="'+D.tip+'">'+D.t+'</span>';
+    +'<span class="mt-tk-dif est" data-tip="'+D.tip+'"'+(D.est?'':' hidden')+'>'+D.t+'</span>';
 }
 /* Toutes les 5 s, l'estimé change : les cotes se mettent à jour à leur place, sans redessiner le bandeau (son défilement
    repartirait du début). */
@@ -81454,7 +81500,7 @@ function mtBandeauMaj(){
     el.classList.toggle('est',c.est);
   });
   var D=mtTkDif(),d=t.querySelector('.mt-tk-dif');
-  if(d){d.textContent=D.t;d.setAttribute('data-tip',D.tip);d.classList.toggle('est',D.t!=='Différé')}
+  if(d){d.textContent=D.t;d.setAttribute('data-tip',D.tip);d.hidden=!D.est}
 }
 
 /* ══════════ La grille et ses blocs ══════════
@@ -82702,10 +82748,9 @@ function mtLevels(n){
 function mtB_niveaux(el,x){
   var N=MT.niveaux.n;
   if(!N||!N.NQ){if(x)x.innerHTML='';el.innerHTML=mtAttente(MT.niveaux.err||!!N);return}
-  var der=Math.max.apply(null,Object.keys(N).map(function(k){return N[k].maj||0})),ret=der?Math.round((Date.now()-der*1000)/60000):0,est=mtEst('NQ');
-  // Pendant la séance de Wall Street, le prix est l'estimé en direct (les niveaux, eux, viennent du future différé).
-  if(x)x.innerHTML=est?'<span class="mt-pil mt-pil-dir" data-tip="Le NQ estimé d’après le Nasdaq 100, en direct : à quelques points du vrai cours. Les niveaux viennent du future, différé d’environ 10 min."><i aria-hidden="true"></i>Estimé en direct</span>'
-    :ret>=3?'<span class="mt-pil gris" data-tip="Les cours des futures arrivent avec du retard (source gratuite)">Différé ~'+ret+' min</span>':'';
+  var est=mtEst('NQ');
+  // Pendant la séance de Wall Street, le prix est l'estimé en direct (les niveaux, eux, viennent du future).
+  if(x)x.innerHTML=est?'<span class="mt-pil mt-pil-dir" data-tip="Le NQ estimé d’après le Nasdaq 100, en direct : à quelques points du vrai cours. Les niveaux viennent du future."><i aria-hidden="true"></i>Estimé en direct</span>':'';
   // Le NQ seul (choix de l'utilisateur : plus l'ES).
   el.innerHTML='<div class="mt-nivs">'+['NQ'].filter(function(k){return N[k]}).map(function(k){
     var n=N[k],L=mtLevels(n),p=mtPrixEst(k,n.prix);
@@ -82722,7 +82767,7 @@ function mtB_niveaux(el,x){
           +(s?'<li class="mt-niv-e" aria-hidden="true" style="--g:'+((r.p-s.p)/et*100).toFixed(2)+'"><span>'+mtPts(s.p-r.p).replace('−','')+' pts</span></li>':'');
       }).join('')+'</ol></div>';
   }).join('')+'</div>'
-  +'<p class="mt-src">'+(est?'Prix estimé en direct d’après le Nasdaq 100 (à quelques points du vrai cours) ; niveaux tirés du future, différé d’environ 10 min. ':'')
+  +'<p class="mt-src">'+(est?'Prix estimé en direct d’après le Nasdaq 100 (à quelques points du vrai cours) ; niveaux tirés du future. ':'')
     +'Heures de New York : veille = séance 15:30 → 22:00 (Paris), nuit = depuis la reprise de 00:00 (Paris).</p>';
 }
 
@@ -82809,7 +82854,7 @@ function mtFedTrajHTML(now){
 }
 function mtFedSrc(){
   return '<p class="mt-src mt-fed-src">Estimation Minotor d’après les contrats fed funds (méthode FedWatch) : un calcul à partir des prix, pas l’outil du CME, ni un conseil.'
-    +' Contrats différés d’environ 10 min'+(MT.fed.t?' · mis à jour à '+mtHM(MT.fed.t):'')+(MT.fed.err?' · <span class="ambre">dernier essai sans réponse</span>':'')+'.</p>';
+    +(MT.fed.t?' Mis à jour à '+mtHM(MT.fed.t)+(MT.fed.err?' · <span class="ambre">dernier essai sans réponse</span>':'')+'.':MT.fed.err?' <span class="ambre">Dernier essai sans réponse</span>.':'')+'</p>';
 }
 // La pastille : la prochaine décision et son compte à rebours.
 function mtFedPil(now){
@@ -82853,7 +82898,6 @@ function mtOblEtat(now){
   var jr=K.length?T[K.filter(function(k){return T[k[0]].src!=='tresor'}).concat(K)[0][0]].jour:'',age=now-maj;
   if(tres)return {txt:'Clôture du Trésor'+(jr?' du '+mtDateC(jr):''),court:'clôture du Trésor',tip:'La courbe officielle du Trésor américain, publiée en fin de journée',cls:'gris',k:'tresor'};
   if(age>3*3600e3)return {txt:'Marché fermé · '+mtDateC(jr,{weekday:'short',day:'numeric',month:'short'}),court:'marché fermé',tip:'Le marché des Treasuries ferme de 17 h à 18 h (New York), le week-end et les jours fériés : dernière séance '+mtDateC(jr,{weekday:'long',day:'numeric',month:'long'}),cls:'gris',k:'ferme'};
-  if(age>=3*60000)return {txt:'Différé ~'+Math.round(age/60000)+' min',court:'différé ~'+Math.round(age/60000)+' min',tip:'Rendements différés (source gratuite)',cls:'gris',k:'differe'};
   return {txt:'À '+mtHM(maj),court:'à '+mtHM(maj),tip:'Dernier rendement reçu à '+mtHM(maj),cls:'',k:'direct'};
 }
 /* La série d'une échéance pour un graphique, à son unité de temps : 5 min → 4 h, la séance (api/taux q=serie : Yahoo, ou
@@ -83078,14 +83122,17 @@ function mtB_lourds(el,x){
 }
 
 /* ══════════ La carte thermique du Nasdaq 100 ══════════
-   Dessinée par Minotor, au dessin choisi par l'utilisateur (18 octobre 2026 : celui de la carte d'avant, sans aucun logo) :
-   un cadre noir au filet gris ; les valeurs rangées par secteur, chacun sous son en-tête « Secteur › » (un clic l'ouvre en
-   grand, « ‹ Tous » ou Échap y ramène) ; la surface d'une case = la capitalisation, sa couleur = la variation du jour en
-   sept crans pleins (l'équilibre de −0,5 à +0,5 %, puis trois crans de chaque côté, au pas qui couvre 95 % des valeurs du
-   jour) ; le symbole et la variation en blanc, à la taille de la case, coupés en « ... » quand ils ne tiennent pas. Le
-   pavage « squarified » (Bruls, Huizing et van Wijk) : d'abord les secteurs, puis les valeurs dans chacun. Au survol, le
-   secteur s'éclaire en bleu et la bulle du bas dit le prix, la capitalisation et la variation ; la légende masque ou rend
-   un cran ; + / − / recadrer (et ⌘ ou Ctrl + molette, le pincement d'un pavé tactile) agrandissent la carte, qu'on fait
+   Au design de Minotor (demande de l'utilisateur, 29 octobre 2026 : « refais-moi la carte thermique du Nasdaq en t'appuyant
+   sur notre design à nous » ; elle remplace le dessin de TradingView du 18 octobre) : posée à même le bloc, sans cadre ; en
+   tête, la largeur du marché (hausses, baisses, et leur poids en barre pleine) ou le secteur ouvert (« ‹ Tous ») ; les valeurs
+   rangées par secteur, chacun sous son en-tête « Secteur › » (un clic l'ouvre en grand, « ‹ Tous » ou Échap y ramène) ; la
+   surface d'une case = la capitalisation, sa couleur = la variation du jour en sept paliers pleins, ceux de la carte des
+   séances des Statistiques (l'équilibre de −0,5 à +0,5 % au gris d'Apple, puis trois paliers de rouge et de vert, au pas qui
+   couvre 95 % des valeurs du jour) ; des cases arrondies, le symbole en demi-gras et la variation dessous, à la taille de la
+   case, coupés en « ... » quand ils ne tiennent pas. Le pavage « squarified » (Bruls, Huizing et van Wijk) : d'abord les
+   secteurs, puis les valeurs dans chacun. Au survol, la case cerclée de blanc, son secteur d'un anneau et la bulle de verre
+   du bas (le nom, la variation, le prix, la capitalisation) ; la légende, une capsule de sept segments, masque ou rend un
+   palier ; + / − / recadrer (et ⌘ ou Ctrl + molette, le pincement d'un pavé tactile) agrandissent la carte, qu'on fait
    glisser. La molette seule fait défiler la salle. Pas les petits logos des entreprises. */
 // Les secteurs (leur nom à l'écran) et le secteur de chaque valeur ; une valeur inconnue (un nouvel entrant) va dans « Divers ».
 var MT_HM_SECT={et:'Technologie électronique',ts:'Services technologiques',rt:'Commerce de détail',co:'Communications',
@@ -83131,8 +83178,8 @@ function mtHmValeurs(D){
   if(R.some(function(x){return x.s==='GOOGL'}))R=R.filter(function(x){return x.s!=='GOOG'});
   return R;
 }
-// Les sept crans (0 à 6 ; 3 = l'équilibre) et leurs couleurs ; le pas, le plus petit qui couvre 95 % des variations du jour.
-var MT_HM_TONS=['#F23645','#B22833','#801922','#3D3D3D','#1A3326','#056636','#089950'];
+// Les sept paliers (0 à 6 ; 3 = l'équilibre) : leurs couleurs sont dans trading.css (.c0 … .c6, et en clair dans clair.css) ;
+// le pas, le plus petit qui couvre 95 % des variations du jour.
 var MT_HM_PAS=[.5,1,1.5,2,2.5,3,4,5,7.5,10,15,20];
 function mtHmPas(R){
   var A=R.map(function(x){return Math.abs(x.pct)}).sort(function(a,b){return a-b}),q=A.length?A[Math.min(A.length-1,Math.floor(.95*A.length))]:0;
@@ -83145,12 +83192,13 @@ function mtHmPct(p,leg){
   var t=Math.abs(p).toLocaleString('fr-FR',leg?{maximumFractionDigits:2}:{minimumFractionDigits:2,maximumFractionDigits:2});
   return (p<0?'−':p>0&&!leg?'+':'')+t+'%';
 }
+// La capitalisation en milliards de dollars, comme on la dit en français (« 4 976 Md$ », « 394,8 Md$ »).
 function mtHmCap(c){
-  var U=[[1e12,'T'],[1e9,'B'],[1e6,'M'],[1e3,'K']];
-  for(var i=0;i<U.length;i++)if(c>=U[i][0])return (c/U[i][0]).toLocaleString('fr-FR',{maximumFractionDigits:2})+' '+U[i][1];
-  return String(Math.round(c));
+  if(c>=1e9){var m=c/1e9;return m.toLocaleString('fr-FR',{maximumFractionDigits:m>=1000?0:1})+' Md$'}
+  if(c>=1e6)return Math.round(c/1e6).toLocaleString('fr-FR')+' M$';
+  return Math.round(c).toLocaleString('fr-FR')+' $';
 }
-function mtHmPrix(p){return p>0?p.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2}):'—'}
+function mtHmPrix(p){return p>0?p.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' $':'—'}
 // Un texte à la largeur qu'il a : entier, sinon coupé en « ... » (au moins un caractère, sauf pour un en-tête : « ... » seul).
 function mtHmCtx(){if(!MT.hmCtx)MT.hmCtx=document.createElement('canvas').getContext('2d');return MT.hmCtx}
 function mtHmCoupe(ctx,t,max,min){
@@ -83160,13 +83208,11 @@ function mtHmCoupe(ctx,t,max,min){
   return '';
 }
 var MT_HM_SVG={
-  chev:'<svg viewBox="0 0 5 8" aria-hidden="true"><path d="M.7.7 4.2 4 .7 7.3" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  tous:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.2 6.6 8.8 12l5.4 5.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  plus:'<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 5.5v17M5.5 14h17" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>',
-  moins:'<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M5.5 14h17" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>',
-  cadre:'<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M6 6l5 5m0-4v4H7m15-5-5 5m0-4v4h4M6 22l5-5m0 4v-4H7m15 5-5-5m0 4v-4h4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  cap:'<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M7 12V7h5m4 0h5v5m0 4v5h-5m-4 0H7v-5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  var:'<svg viewBox="0 0 28 28" aria-hidden="true"><rect x="6" y="6" width="7" height="7" rx="1" fill="#F23645"/><rect x="15" y="6" width="7" height="7" rx="1" fill="#B22833"/><rect x="6" y="15" width="7" height="7" rx="1" fill="#056636"/><rect x="15" y="15" width="7" height="7" rx="1" fill="#089950"/></svg>'
+  chev:'<svg viewBox="0 0 5 8" aria-hidden="true"><path d="M.8.8 4.2 4 .8 7.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  tous:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  moins:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  cadre:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9.5V5h4.5M14.5 5H19v4.5M19 14.5V19h-4.5M9.5 19H5v-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 };
 function mtB_carte(el){
   var N=MT.ndx,D=N.d;
@@ -83181,29 +83227,42 @@ function mtB_carte(el){
   var resume=R.length+' valeurs : '+up+' en hausse, '+dn+' en baisse'+(h1?' ; plus forte hausse : '+(h1.n||h1.s)+' ('+mtHmPct(h1.pct)+')':'')+(b1&&b1!==h1?' ; plus forte baisse : '+(b1.n||b1.s)+' ('+mtHmPct(b1.pct)+')':'');
   var z=el.querySelector('.mt-hm');
   if(!z){
-    // data-carre : le filet des coins de v12.js laisse les cases nettes (il en ferait des pastilles) ; data-casse : les libellés
-    // en capitales de la bulle restent en capitales (la couche v2 efface aussi text-transform).
+    // data-carre : le filet des coins de v12.js laisse les cases à leur arrondi (il en ferait des pastilles) ; data-casse : le
+    // normaliseur de casse de la couche v2 laisse les symboles en capitales.
     el.innerHTML='<div class="mt-carte" data-carre data-casse="non">'
-        +'<div class="mt-hm-fil" hidden><button type="button" class="mt-hm-tous" data-mf="hm-tous" aria-label="Revenir à tous les secteurs" onclick="mtHmOuvrir(null)">'+MT_HM_SVG.tous+'<span>Tous</span></button>'
-          +'<span class="mt-hm-pt" aria-hidden="true">•</span><b class="mt-hm-sn"></b></div>'
+        +'<div class="mt-hm-tete">'
+          +'<div class="mt-hm-fil" hidden><button type="button" class="mt-hm-tous" data-mf="hm-tous" aria-label="Revenir à tous les secteurs" onclick="mtHmOuvrir(null)">'+MT_HM_SVG.tous+'<span>Tous</span></button>'
+            +'<b class="mt-hm-sn"></b></div>'
+          +'<div class="mt-hm-larg"></div></div>'
         +'<div class="mt-hm" role="group"><div class="mt-hm-sc"></div>'
           +'<div class="mt-hm-zm"><div class="mt-hm-zg"><button type="button" class="mt-hm-zb" data-mf="hm-zp" aria-label="Agrandir la carte" onclick="mtHmZoomer(1)">'+MT_HM_SVG.plus+'</button>'
             +'<button type="button" class="mt-hm-zb" data-mf="hm-zm" aria-label="Réduire la carte" onclick="mtHmZoomer(-1)">'+MT_HM_SVG.moins+'</button></div>'
             +'<button type="button" class="mt-hm-zb" data-mf="hm-zc" aria-label="Recadrer la carte" onclick="mtHmZoomer(0)">'+MT_HM_SVG.cadre+'</button></div>'
           +'<div class="mt-hm-b" aria-hidden="true"></div></div>'
-        +'<div class="mt-hm-lg" role="group" aria-label="Légende : les crans de variation (un clic masque ou rend un cran)"></div>'
+        +'<div class="mt-hm-lg" role="group" aria-label="Légende : les paliers de variation (un clic masque ou rend un palier)"></div>'
       +'</div>'
       +'<p class="mt-src mt-hm-src"></p>';
     z=el.querySelector('.mt-hm');
     mtHmLier(z);
   }
   z.setAttribute('aria-label','La carte du Nasdaq 100, par secteur. '+resume+'.');
-  el.querySelector('.mt-hm-src').textContent='Carte Minotor · couleur = variation du jour'+(N.t?' · mis à jour à '+mtHM(N.t):'')+(N.err?' · dernier essai sans réponse':'');
+  el.querySelector('.mt-hm-src').textContent='Carte Minotor · taille = capitalisation · couleur = variation du jour'+(N.t?' · mis à jour à '+mtHM(N.t):'')+(N.err?' · dernier essai sans réponse':'');
   MT.carteZ=z;
   mtCarteDessiner(z);
   if(!z._ro&&window.ResizeObserver){z._ro=new ResizeObserver(function(){mtCarteDessiner(z)});z._ro.observe(z)}
 }
-// L'état de la carte (le temps d'une ouverture de la salle) : le secteur ouvert, l'agrandissement et le glissé, les crans masqués.
+// La largeur du marché (de la carte entière ou du secteur ouvert) : les hausses et les baisses, puis leur poids — la part de
+// la capitalisation en hausse, stable et en baisse — en barre pleine (le vert et le rouge d'Apple, le gris à l'équilibre).
+function mtHmLargHTML(L){
+  var up=0,dn=0,cu=0,cd=0,cz=0;
+  L.forEach(function(x){if(x.pct>0){up++;cu+=x.cap}else if(x.pct<0){dn++;cd+=x.cap}else cz+=x.cap});
+  var tot=cu+cd+cz;if(!tot)return '';
+  var pc=function(v){return Math.round(v/tot*100)+' %'},seg=function(c,v){return v?'<i class="'+c+'" style="flex:'+(v/tot*100).toFixed(2)+' 1 0"></i>':''};
+  var tip='Le poids en hausse : '+pc(cu)+(cz?' · stable : '+pc(cz):'')+' · en baisse : '+pc(cd)+' (la part de la capitalisation)';
+  return '<span class="mt-hm-lt"><b class="lh">'+up+'</b> en hausse<span aria-hidden="true"> · </span><b class="lb">'+dn+'</b> en baisse</span>'
+    +'<span class="mt-hm-lp" role="img" aria-label="'+esc(tip)+'" data-tip="'+esc(tip)+'">'+seg('lh',cu)+seg('le',cz)+seg('lb',cd)+'</span>';
+}
+// L'état de la carte (le temps d'une ouverture de la salle) : le secteur ouvert, l'agrandissement et le glissé, les paliers masqués.
 function mtHmEtat(){if(!MT.carteV)MT.carteV={sect:null,k:1,ox:0,oy:0,cache:[]};return MT.carteV}
 function mtHmBorner(V,W,H){V.ox=Math.max(0,Math.min(W*V.k-W,V.ox));V.oy=Math.max(0,Math.min(H*V.k-H,V.oy))}
 function mtHmPose(z){var V=mtHmEtat(),sc=z.querySelector('.mt-hm-sc');if(sc)sc.style.transform='translate('+(-V.ox).toFixed(1)+'px,'+(-V.oy).toFixed(1)+'px)'}
@@ -83215,6 +83274,8 @@ function mtCarteDessiner(z,force){
   var fil=car.querySelector('.mt-hm-fil');
   if(fil){if(fil.hidden!==!V.sect)fil.hidden=!V.sect;if(V.sect)fil.querySelector('.mt-hm-sn').textContent=MT_HM_SECT[V.sect]||''}
   car.classList.toggle('ouvert',!!V.sect);
+  var lg=car.querySelector('.mt-hm-larg'),ls=MT.ndx.t+'|'+(V.sect||'')+'|'+R.length;
+  if(lg&&lg._sig!==ls){lg._sig=ls;lg.innerHTML=mtHmLargHTML(V.sect?R.filter(function(x){return mtHmSecteur(x.s)===V.sect}):R)}
   mtHmLegendeRendre(car,w);
   var W=z.clientWidth,H=z.clientHeight;if(W<40||H<40)return;
   mtHmBorner(V,W,H);
@@ -83227,30 +83288,33 @@ function mtCarteDessiner(z,force){
   var vis=R.filter(function(x){return V.cache.indexOf(mtHmCran(x.pct,w))<0});
   var n1=function(v){return v.toFixed(1)+'px'};
   // Une case : la police suit sa taille ; le symbole entier ou rien, la variation coupée en « −5,0... » au besoin ; une petite
-  // case garde le symbole seul, une minuscule ne dit rien (mais reste : chaque valeur a sa case, même d'un pixel).
+  // case garde le symbole seul, une minuscule ne dit rien (mais reste : chaque valeur a sa case, même d'un pixel). L'arrondi
+  // suit la taille (6 px, 3 px, puis presque net).
   var tuile=function(x,X,Y,TW,TH,dx,dy){
     TW=Math.max(0,TW);TH=Math.max(0,TH);
     var f=TH>=166&&TW>=120?24:TH>=128&&TW>=96?18:TH>=88&&TW>=70?14:TH>=56&&TW>=52?12:11;
-    var deux=f>11||TH>=30&&TW>=26,un=deux||TH>=14&&TW>=18,t='',p='';
-    if(un){ctx.font=f+'px '+fam;t=ctx.measureText(x.s).width<=TW-8?x.s:'';if(t&&deux)p=mtHmCoupe(ctx,mtHmPct(x.pct),TW-8,3)}
-    return '<div class="mt-hm-t c'+mtHmCran(x.pct,w)+'" data-s="'+esc(x.s)+'" aria-hidden="true" style="left:'+n1(X-dx)+';top:'+n1(Y-dy)+';width:'+n1(TW)+';height:'+n1(TH)+(t||p?';font-size:'+f+'px':'')+'">'
+    var deux=f>11||TH>=30&&TW>=26,un=deux||TH>=14&&TW>=18,t='',p='',m=Math.min(TW,TH);
+    if(un){ctx.font='600 '+f+'px '+fam;t=ctx.measureText(x.s).width<=TW-8?x.s:'';if(t&&deux){ctx.font='500 '+(f*.86).toFixed(2)+'px '+fam;p=mtHmCoupe(ctx,mtHmPct(x.pct),TW-8,3)}}
+    return '<div class="mt-hm-t c'+mtHmCran(x.pct,w)+(m>=36?'':m>=12?' m':' p')+'" data-s="'+esc(x.s)+'" aria-hidden="true" style="left:'+n1(X-dx)+';top:'+n1(Y-dy)+';width:'+n1(TW)+';height:'+n1(TH)+(t||p?';font-size:'+f+'px':'')+'">'
       +(t?'<b>'+esc(t)+'</b>':'')+(p?'<i>'+esc(p)+'</i>':'')+'</div>';
   };
   if(V.sect){
-    mtPaver(vis.filter(function(x){return mtHmSecteur(x.s)===V.sect}).map(function(x){return {v:x.cap,x:x}}),1,1,VW-2,VH-2)
+    mtPaver(vis.filter(function(x){return mtHmSecteur(x.s)===V.sect}).map(function(x){return {v:x.cap,x:x}}),-1,-1,VW+2,VH+2)
       .forEach(function(c){h+=tuile(c.o.x,c.x+1,c.y+1,c.w-2,c.h-2,0,0)});
   }else{
     var S={};
     vis.forEach(function(x){var k=mtHmSecteur(x.s);(S[k]=S[k]||{k:k,v:0,L:[]}).L.push({v:x.cap,x:x});S[k].v+=x.cap});
-    mtPaver(Object.keys(S).map(function(k){return S[k]}),2,2,VW-4,VH-4).forEach(function(r){
-      var G=r.o,nom=MT_HM_SECT[G.k]||G.k,lib='',tete=r.h>=28&&r.w>=10,cx=r.w>=8?3:0;
-      // L'en-tête (19 px) : le nom et son chevron, à la largeur du secteur (« Commerce de... › », puis « ... › ») ; trop étroit, la
+    // Les secteurs à 3 px du bord et à 6 px l'un de l'autre (la place de l'anneau du survol) ; leurs cases à 2 px l'une de l'autre.
+    mtPaver(Object.keys(S).map(function(k){return S[k]}),0,0,VW,VH).forEach(function(r){
+      var G=r.o,nom=MT_HM_SECT[G.k]||G.k,lib='',sx=r.x+3,sy=r.y+3,sw=r.w-6,sh=r.h-6,tete=sh>=28&&sw>=12;
+      if(sw<=0||sh<=0)return;
+      // L'en-tête (22 px) : le nom et son chevron, à la largeur du secteur (« Commerce de... › », puis « ... › ») ; trop étroit, la
       // place reste prise, sans nom ; un secteur trop bas n'a pas d'en-tête (ses cases prennent toute sa hauteur).
-      if(tete){ctx.font='13px '+fam;lib=mtHmCoupe(ctx,nom,r.w-22,0)}
-      h+='<div class="mt-hm-s" data-k="'+G.k+'" style="left:'+n1(r.x)+';top:'+n1(r.y)+';width:'+n1(r.w)+';height:'+n1(r.h)+'">'
+      if(tete){ctx.font='600 12px '+fam;lib=mtHmCoupe(ctx,nom,sw-18,0)}
+      h+='<div class="mt-hm-s" data-k="'+G.k+'" style="left:'+n1(sx)+';top:'+n1(sy)+';width:'+n1(sw)+';height:'+n1(sh)+'">'
         +(tete?'<button type="button" class="mt-hm-h" data-k="'+G.k+'" data-mf="hm-'+G.k+'" aria-label="'+esc(nom+' : '+G.L.length+' valeur'+(G.L.length>1?'s':'')+'. Ouvrir le secteur en grand')+'" onclick="mtHmOuvrir(this.dataset.k)">'
           +(lib?'<span>'+esc(lib)+'</span>'+MT_HM_SVG.chev:'')+'</button>':'');
-      mtPaver(G.L,r.x+cx,r.y+(tete?18:cx),r.w-2*cx,r.h-(tete?21:2*cx)).forEach(function(c){h+=tuile(c.o.x,c.x+1,c.y+1,c.w-2,c.h-2,r.x,r.y)});
+      mtPaver(G.L,sx-1,sy+(tete?21:-1),sw+2,sh-(tete?20:-2)).forEach(function(c){h+=tuile(c.o.x,c.x+1,c.y+1,c.w-2,c.h-2,sx,sy)});
       h+='</div>';
     });
   }
@@ -83260,7 +83324,8 @@ function mtCarteDessiner(z,force){
   if(z._bs){var bx=R.find(function(x){return x.s===z._bs});mtHmBulle(z,bx&&V.cache.indexOf(mtHmCran(bx.pct,w))<0&&(!V.sect||mtHmSecteur(bx.s)===V.sect)?bx:null,true)}
   if(mf&&document.activeElement!==ae){var n=z.querySelector('[data-mf="'+mf+'"]');if(n)try{n.focus({preventScroll:true})}catch(_){}}
 }
-// La légende : sept crans, chacun un bouton qui masque ou rend ses valeurs (la carte se repave sans elles).
+// La légende : une capsule de sept segments, chacun à la couleur de son palier et un bouton qui masque ou rend ses valeurs
+// (la carte se repave sans elles) ; masqué, le segment passe au gris.
 function mtHmLegendeRendre(car,w){
   var lg=car.querySelector('.mt-hm-lg');if(!lg)return;
   var V=mtHmEtat(),sig=w+'|'+V.cache.join(',');if(lg._sig===sig)return;lg._sig=sig;
@@ -83269,8 +83334,8 @@ function mtHmLegendeRendre(car,w){
   var lab=[-c[2],-c[1],-c[0],0,c[0],c[1],c[2]];
   var tip=['Moins de '+sg(-b[2]),sg(-b[2])+' à '+sg(-b[1]),sg(-b[1])+' à '+sg(-b[0]),sg(-b[0])+' à '+sg(b[0]),sg(b[0])+' à '+sg(b[1]),sg(b[1])+' à '+sg(b[2]),'Plus de '+sg(b[2])];
   lg.innerHTML=lab.map(function(v,i){var on=V.cache.indexOf(i)<0;
-    return '<button type="button" class="mt-hm-li'+(on?'':' off')+'" data-i="'+i+'" data-mf="hm-l'+i+'" aria-pressed="'+on+'" data-tip="'+esc(tip[i])+'" aria-label="'+esc(tip[i]+(on?' : affiché. Masquer ce cran':' : masqué. Afficher ce cran'))+'" onclick="mtHmLegende(this)">'
-      +'<span>'+mtHmPct(v,1)+'</span><i style="background:'+MT_HM_TONS[i]+'"></i></button>'}).join('');
+    return '<button type="button" class="mt-hm-li c'+i+(on?'':' off')+'" data-i="'+i+'" data-mf="hm-l'+i+'" aria-pressed="'+on+'" data-tip="'+esc(tip[i])+'" aria-label="'+esc(tip[i]+(on?' : affiché. Masquer ce palier':' : masqué. Afficher ce palier'))+'" onclick="mtHmLegende(this)">'
+      +'<span>'+mtHmPct(v,1)+'</span></button>'}).join('');
   if(af!=null){var n=lg.querySelector('[data-i="'+af+'"]');if(n)try{n.focus({preventScroll:true})}catch(_){}}
 }
 function mtHmLegende(b){
@@ -83279,17 +83344,18 @@ function mtHmLegende(b){
   V.cache.sort();
   var z=MT.carteZ;if(z&&z.isConnected)mtCarteDessiner(z,true);
 }
-// La bulle du bas : le symbole, le prix, la capitalisation et la variation de la case survolée (ou touchée).
+// La bulle du bas, en verre : le symbole et le nom, puis la variation (en vert ou en rouge), le prix et la capitalisation de la
+// case survolée (ou touchée).
 function mtHmVal(s){var D=MT.ndx.d;return D?mtHmValeurs(D).find(function(x){return x.s===s})||null:null}
 function mtHmBulle(z,x,rendre){
   var b=z.querySelector('.mt-hm-b');if(!b)return;
   if(!x){b.classList.remove('on');z._bs='';return}
   if(!rendre&&z._bs===x.s&&b.classList.contains('on'))return;
   z._bs=x.s;
-  b.innerHTML='<b class="mt-hm-bn">'+esc(x.s)+'</b>'
-    +'<span class="mt-hm-bi prix"><span><b>'+mtHmPrix(x.p)+'</b><em>PRIX</em></span></span>'
-    +'<span class="mt-hm-bi">'+MT_HM_SVG.cap+'<span><b>'+mtHmCap(x.cap)+'</b><em>CAPITALISATION BOURSIÈRE</em></span></span>'
-    +'<span class="mt-hm-bi">'+MT_HM_SVG.var+'<span><b>'+mtHmPct(x.pct)+'</b><em>VARIATION DU JOUR</em></span></span>';
+  b.innerHTML='<span class="mt-hm-bt"><b class="mt-hm-bn">'+esc(x.s)+'</b>'+(x.n&&x.n!==x.s?'<small>'+esc(x.n)+'</small>':'')+'</span>'
+    +'<span class="mt-hm-bi"><em>Variation</em><b class="'+(x.pct>0?'lh':x.pct<0?'lb':'')+'">'+mtHmPct(x.pct)+'</b></span>'
+    +'<span class="mt-hm-bi"><em>Prix</em><b>'+mtHmPrix(x.p)+'</b></span>'
+    +'<span class="mt-hm-bi"><em>Capitalisation</em><b>'+mtHmCap(x.cap)+'</b></span>';
   b.classList.add('on');
 }
 // Les gestes : survoler (la bulle), toucher (la bulle reste), cliquer une case (son secteur en grand), glisser la carte
@@ -83717,7 +83783,7 @@ function mtNivCroise(){
       var dir=prev<L&&q.p>=L?'haut':prev>L&&q.p<=L?'bas':'';if(!dir)return;
       mtAlerter({cle:'niv:'+k+':'+code+':'+dir+':'+Math.floor(now/1800000),b:'niveaux',ico:dir,
         titre:k+' passe '+(dir==='haut'?'au-dessus':'en dessous')+' '+mtDuNiveau(l[1]),
-        texte:code+' '+mtPx(L)+' · dernier cours '+mtPx(q.p)+(e?' · cours estimé en direct d’après le Nasdaq 100.':' · cours différé d’environ 10 min.')});
+        texte:code+' '+mtPx(L)+' · dernier cours '+mtPx(q.p)+(e?' · cours estimé en direct d’après le Nasdaq 100.':'.')});
     });
   });
 }
@@ -84225,7 +84291,7 @@ function mtAsEditHTML(){
     +'<div class="mt-as">'+sw('flash','Titres urgents en grand')+'<small>Un titre urgent du fil Minotor, ou avec tes mots, s’affiche en grand puis rejoint le fil.</small>'+rail('duree','Durée d’affichage',function(v){return v+' s'})+'</div>'
     +'<div class="mt-as">'+sw('flat','Avant ton heure de flat')+'<small>15, 5 et 1 minute avant l’heure de flat de chaque firme, et la zone news de tes comptes.</small></div>'
     +'<div class="mt-as">'+sw('jalons','Jalons de séance')+'<small>Ouverture, range d’ouverture, dernière heure, clôtures, et les annonces moyennes 2 min avant.</small></div>'
-    +'<div class="mt-as">'+sw('niv','Cassures de niveaux')+'<small>NQ et ES qui passent un niveau du jour. Cours différés d’environ 10 minutes.</small></div>'
+    +'<div class="mt-as">'+sw('niv','Cassures de niveaux')+'<small>NQ et ES qui passent un niveau du jour.</small></div>'
     +'<div class="mt-as"><b class="mt-as-t">'+mtIco('pause')+'Durée de la pause</b><small>Le bouton « Pause » de la barre du haut : respiration guidée, pas de trade de revanche.</small>'+rail('pause','Durée de la pause',function(v){return v+' min'})+'</div>'
     +'<div class="mt-as essai"><b class="mt-as-t">Essayer</b><small>Pour voir l’effet sans attendre une vraie annonce (rien de réel).</small>'
       +'<div class="mt-as-b"><button type="button" class="mt-bt" onclick="mtEssaiCine()">'+mtIco('chrono')+'<span>Le compte à rebours</span></button>'
@@ -84864,10 +84930,10 @@ function mtBibPil(x,S,court){
   if(!S||!S.d){x.innerHTML='';return}
   if(S.err){x.innerHTML='<span class="mt-pil ambre" data-tip="Le dernier relevé n’a pas répondu : ce sont les données de '+mtHM(S.okT||S.t)+'">Source indisponible · '+mtHM(S.okT||S.t)+'</span>';return}
   var maj=S.d.maj||0,age=Date.now()-maj;
-  if(!maj||age<3*60e3){x.innerHTML='';return}
+  // Un cours de moins de 45 minutes ne se dit pas (plus aucune mention « différé », 29 octobre 2026) ; au-delà, son heure.
+  if(!maj||age<45*60e3){x.innerHTML='';return}
   var ajd=mtParts(maj,'Europe/Paris').iso===mtParts(Date.now(),'Europe/Paris').iso;
-  x.innerHTML=age<45*60e3?'<span class="mt-pil gris" data-tip="Cours différés (source gratuite)">Différé ~'+Math.round(age/60e3)+' min</span>'
-    :'<span class="mt-pil gris" data-tip="'+esc('Le dernier cours reçu : '+mtJourTxt(maj,{weekday:'long',day:'numeric',month:'long'})+' à '+mtHM(maj))+'">'
+  x.innerHTML='<span class="mt-pil gris" data-tip="'+esc('Le dernier cours reçu : '+mtJourTxt(maj,{weekday:'long',day:'numeric',month:'long'})+' à '+mtHM(maj))+'">'
       +(ajd?'Cours de '+mtHM(maj):'Cours du '+esc(mtJourTxt(maj,{day:'numeric',month:'short'})))+'</span>';
 }
 // Un rail de choix (période, style, vue…) : boutons radio maison, flèches du clavier.
@@ -84953,7 +85019,7 @@ function mtBibActif(el,x,I,E,b){
     +'<div class="mt-ac-h"><b class="mt-ac-p">'+fmt(d.p)+'</b><em class="'+sg+'">'+H.em+'</em><small>'+esc(C.lib)+'</small></div>'
     +'<div class="mt-g"><div class="mt-g-c"></div><div class="mt-g-leg"></div></div>'
     +'<div class="mt-ac-k">'+H.k+'</div>'
-    +mtBibSrc('Yahoo Finance · '+esc(d.s||sym)+(d.nom?' · '+esc(d.nom):'')+' · '+mtUniSrc(u,d.ancre)+' · heure de Paris · cours différés');
+    +mtBibSrc('Yahoo Finance · '+esc(d.s||sym)+(d.nom?' · '+esc(d.nom):'')+' · '+mtUniSrc(u,d.ancre)+' · heure de Paris');
   var coul=function(s){return s==='pos'?'#30D158':s==='neg'?'#FF453A':'#E6E8EE'};
   // Jour et Semaine : la variation, la ligne et les repères suivent la période affichée.
   var vue=intra?null:function(info){
@@ -85112,7 +85178,7 @@ function mtBibNdxMv(el,x,I,E,b){
   var R=d.rows.slice().sort(function(a,c){return c.pct-a.pct}),h=R.filter(function(z){return z.pct>0}).slice(0,6),ba=R.filter(function(z){return z.pct<0}).reverse().slice(0,6);
   el.innerHTML=tete+'<div class="mt-mv2"><div><div class="mt-st"><span>Les plus fortes hausses</span></div><ol class="mt-ndx">'+mtBibNdxL(h)+'</ol></div>'
     +'<div><div class="mt-st"><span>Les plus fortes baisses</span></div><ol class="mt-ndx">'+mtBibNdxL(ba)+'</ol></div></div>'
-    +mtBibSrc('Nasdaq · le Nasdaq 100 '+(d.date?'du '+esc(mtNdxDate(d.date)):'du jour')+' · cours différés · relu à '+mtHM(S.t));
+    +mtBibSrc('Nasdaq · le Nasdaq 100 '+(d.date?'du '+esc(mtNdxDate(d.date)):'du jour')+' · relu à '+mtHM(S.t));
 }
 // ── La largeur du Nasdaq 100 : combien montent, la répartition des variations, les dix plus grosses valeurs ──
 function mtBibNdxLg(el,x,I,E,b){
@@ -85243,7 +85309,7 @@ function mtBibListe(el,x,I,E,b){
   el.innerHTML=tete+'<ul class="mt-mo2">'+S.map(function(z){var d=z.S.d;if(!d)return '<li class="vide"><span><b>'+esc(z.s)+'</b><small>'+(z.S.err?'introuvable ou muet':'chargement…')+'</small></span></li>';var v=mtBibVar(d);
     return '<li><span><b>'+esc(z.s)+'</b><small>'+esc(d.nom||'')+'</small></span>'+mtSvgLigne(d.c,{w:120,h:26,coul:mtSigne(v)||'neutre',base:d.pc,survol:false,cls:'mt-mo2-sp'})
       +'<b>'+mtPx(d.p,d.p>=1000?2:d.p>=10?2:4)+'</b><em class="'+mtSigne(v)+'">'+mtPct(v)+'</em></li>'}).join('')+'</ul>'
-    +mtBibSrc('Yahoo · variation de la séance · cours différés');
+    +mtBibSrc('Yahoo · variation de la séance');
 }
 var MT_BT={actif:mtBibActif,rendement:mtBibRendement,courbe:mtBibCourbe,pente:mtBibPente,fedproba:mtBibFed,fedtraj:mtBibFed,macro:mtBibMacroBloc,pc:mtBibPc,fg:mtBibFg,
   terme:mtBibTerme,ndxmv:mtBibNdxMv,ndxlg:mtBibNdxLg,res100:mtBibRes,secteurs:mtBibSecteurs,monde:mtBibMonde,relatif:mtBibRelatif,correl:mtBibCorrel,liste:mtBibListe};
@@ -88439,11 +88505,11 @@ function eqContexte(){
     sym:MY.id,mk:MY,MX:MX,TT:TT,infos:cibles.map(function(n){return eqInfoCompte(n,k,TT)}).filter(Boolean),an:eqAnnoncesDe(k,MX),
     heures:eqHeuresFen(S.heures,MX,k),repli:M&&M.repli?M.repli:null};
 }
-// L'heure de la donnée de marché : « 08:31 (9 min de retard) », ou le jour quand elle date.
+// L'heure de la donnée de marché : « 08:31 », ou le jour quand elle date (son retard ne se dit plus, 29 octobre 2026).
 function eqHeureDonnee(C){
   var nq=C.nq||C.repli;if(!nq||!nq.maj)return '';
-  var ms=nq.maj*1000,ret=Math.round((C.now-ms)/60000),j=eqParts(ms,'Europe/Paris').iso;
-  return (j!==eqAuj()?eqDate(j,{weekday:'long'})+' ':'')+eqHM(ms)+(ret>=0&&ret<180?' ('+ret+' min de retard)':'');
+  var ms=nq.maj*1000,j=eqParts(ms,'Europe/Paris').iso;
+  return (j!==eqAuj()?eqDate(j,{weekday:'long'})+' ':'')+eqHM(ms);
 }
 /* Chaque paramètre automatique : {niv, val, src, tip, pq (le pourquoi, en texte), cle:{v, s} (la valeur
    clé et sa légende), det (le détail en HTML), t (l'heure de la donnée), cpt (par compte)}. */
@@ -88617,7 +88683,7 @@ function eqAutoPosition(C){
     +'<p class="eq-d-p">'+(hd?'Donnée de '+eqE(hd)+'. ':'')+'Les niveaux majeurs (en blanc) : plus haut et plus bas de la veille, de la nuit, de la semaine ; les chiffres ronds tous les '+P(R.rond)+'. À moins de '+P(C.S.posProx*R.atr)+' ('+eqNum(C.S.posProx,2)+' ATR) de l’un d’eux = extrême de zone ; entre '+C.S.posMilBas+' et '+C.S.posMilHaut+' % du range de la veille = milieu de range.</p>';
   return {niv:R.niv,val:C.sym+' '+eqPx(R.prix)+' · '+Math.round(R.pct*100)+' % du range',src:'Marché '+C.sym,t:nq&&nq.maj?nq.maj*1000:0,R:R,
     cle:{v:C.sym+' '+eqPx2(R.prix),s:R.proche?P(Math.abs(R.prix-R.proche.v))+' '+eqArt(R.proche,R.prix<R.proche.v?'sous':'au-dessus'):''},pq:pq,det:det,
-    tip:'Le prix du moment (différé de quelques minutes) face aux niveaux de la veille, de la nuit et de la semaine. Indication à confirmer sur ton graphique.'};
+    tip:'Le prix du moment face aux niveaux de la veille, de la nuit et de la semaine. Indication à confirmer sur ton graphique.'};
 }
 function eqAutoJour(C){
   // L'historique du monde de l'équation (le réel ; la démo quand elle ne regarde que des comptes démo) : séances, cramages.
@@ -89801,7 +89867,7 @@ function eqSrcHTML(fid){
   var T=(C.TT&&C.TT.T||[]).length,hd=eqHeureDonnee(C),L=[];
   if(fid==='marche'){var MX=C.MX||eqMarche(eqStrat().marche),mk=C.mk||MX;
     L.push(pil(S.marche.e==='ok'?'ok':S.marche.e==='repli'?'repli':S.marche.e==='err'?'err':'att','Marché',(C.sym||MX.id)+(hd?' · '+hd.replace(/\s*\(.*\)$/,''):''),S.marche.e==='repli'?'La source complète ne répond pas : volatilité et position seulement (cotes et niveaux du Mode Trading).'
-      :eqMaj1(MX.nom)+' ('+MX.id+(mk.id!==MX.id?', lu sur le '+mk.id:'')+') en séances et en 5 minutes, '+MX.vol.join(', ')+', pétrole, semis, taux, Asie, poids lourds, Fed. Cours différés de quelques minutes.'))}
+      :eqMaj1(MX.nom)+' ('+MX.id+(mk.id!==MX.id?', lu sur le '+mk.id:'')+') en séances et en 5 minutes, '+MX.vol.join(', ')+', pétrole, semis, taux, Asie, poids lourds, Fed.'))}
   if(fid==='moment'){
     // La source en clair dans la bulle ; sur la pastille, l'heure de la lecture seulement.
     L.push(pil(S.agenda.e==='ok'?'ok':S.agenda.e==='err'?'err':'att','Agenda macro',S.agenda.t?eqHM(S.agenda.t):'',S.agenda.e==='err'?'Le calendrier complet ne répond pas : repli sur les grandes dates du calendrier Minotor (CPI, PPI, NFP, FOMC).':'Les annonces américaines de la semaine (calendrier Minotor)'+(S.agenda.t?', lues à '+eqHM(S.agenda.t):'')+'.'));
@@ -99641,6 +99707,8 @@ function sfRailHTML(){
   const j=socJours(getUserData()||{},{sansSwing:true}), W=cmSemaine(j), nb=W.nb, nv=W.nv;
   const serie=sfSerie(j), moi=sfMoi();
   const likes=(soc.posts||[]).filter(function(p){return p.uid===moi}).reduce(function(s,p){return s+sfLikes(p).length},0);
+  // Le rail de droite (`.cm-rail-d`) : les demandes d'abonnement en tête, puis ta semaine, les payouts du mois, les traders à
+  // suivre. Le marché (marche.js) se pose devant lui : sur un grand écran, il part dans sa propre colonne, à gauche du fil.
   var h='<div class="cm-rail-dem">'+sfDemandesHTML()+'</div>'
     +cmRsHTML('cm-sem','Ta semaine','Ta semaine','<span>'+cmPl(nb,'séance')+(nb?' · '+nv+' verte'+(nv>1?'s':''):'')+'</span>',
       cmBarresHTML(W)
@@ -99664,15 +99732,21 @@ function sfRailHTML(){
   if(sugg.length)h+=cmRsHTML('cm-sugg','Traders à suivre','Traders à suivre','<button type="button" class="cm-lien" onclick="socOnglet(\'explorer\')">Explorer</button>',
     sugg.map(function(u){return '<div class="cm-ligne">'+cmAv(u.uid,u.pseudo,'s')+cmNomLien(u.uid,u.pseudo)
       +'<button type="button" class="cm-suivre" onclick="sfSuivre(\''+esc(u.uid)+'\')">Suivre</button></div>'}).join(''));
-  return h;
+  return '<div class="cm-rail-d">'+h+'</div>';
 }
 /* Le rail reste en vue en défilant : collé sous la barre du haut ; plus haut que l'écran, il se colle par le bas (il
    défile avec la page jusqu'à montrer sa fin, puis reste). */
-function cmRailCaler(){
+function cmRailCaler(haut){
   const r=document.querySelector('#soc-host .cm-fil-rail'); if(!r)return;
-  if(getComputedStyle(r).position!=='sticky'){r.style.top='';return}
-  const haut=112, h=r.offsetHeight, vh=window.innerHeight;
-  r.style.top=(h+haut+20>vh?Math.round(vh-h-20):haut)+'px';
+  if(!haut)haut=112;
+  // Sur un grand écran, le rail se partage en deux colonnes (le marché à gauche du fil, le reste à droite) : chacune se colle.
+  const L=getComputedStyle(r).display==='contents'?[].slice.call(r.querySelectorAll(':scope>.cmk-rail,:scope>.cm-rail-d')):[r];
+  const vh=window.innerHeight;
+  L.forEach(function(e){
+    if(getComputedStyle(e).position!=='sticky'){e.style.top='';return}
+    const h=e.offsetHeight;
+    e.style.top=(h+haut+20>vh?Math.round(vh-h-20):haut)+'px';
+  });
 }
 function sfAnimer(root){
   // L'arrivée des posts et des courbes, une fois par post : un post déjà vu revient tel quel quand le fil se redessine
@@ -103946,7 +104020,7 @@ function exUneCarteHTML(x,i,n){
   if(x.k==='live'){
     var dc=typeof cmlDoc==='function'?cmlDoc(uid):null, depuis=dc&&dc.deb?new Date(Number(dc.deb)).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'';
     lab='En direct'; ic='direct'; h=esc(nom)+' trade en ce moment';
-    s='Sa séance en différé'+(dc&&dc.del?' de '+dc.del+' min':'')+(depuis?', depuis '+depuis:'')+'.';
+    s='Sa séance'+(dc&&dc.del?' avec '+dc.del+' min de décalage':' avec quelques minutes de décalage')+(depuis?', depuis '+depuis:'')+'.';
     ouvre='cmlVoir(\''+U+'\')';
     vis='<span class="cm-une-live"><span class="cm-une-lr cml-live">'+svBouclier(uid,nom,'xl')+'</span><i class="cml-pastille" aria-hidden="true">EN DIRECT</i></span>';
     act='<button type="button" class="cm-btn c" onclick="'+ouvre+'">'+cmI('direct')+'Voir sa séance</button>';
@@ -104812,8 +104886,8 @@ function cmlStoryHTML(u){
   var moi=u===cmlUid(), doc=cmlDoc(u)||{}, noms=typeof sf!=='undefined'&&sf&&sf.noms||{};
   var nom=moi?'Ta séance':(doc.p||noms[u]||'Un trader'), del=Number(doc.del)||5;
   var av=typeof cmAv==='function'?cmAv(u,moi?(noms[u]||doc.p||'Moi'):nom,'l',false):'';
-  var lab=moi?'Tu es en direct : voir ce que voient tes abonnés, avec '+del+' minutes de différé'
-    :nom+' est en direct : voir sa séance, avec '+del+' minutes de différé';
+  var lab=moi?'Tu es en direct : voir ce que voient tes abonnés, avec '+del+' minutes de décalage'
+    :nom+' est en direct : voir sa séance, avec '+del+' minutes de décalage';
   return '<button type="button" class="cm-story cm-story-live" data-cml="'+cmlE(u)+'" onclick="cmlVoir(\''+cmlE(u)+'\')" role="listitem" aria-label="'+cmlE(lab)+'">'
     +'<span class="cm-ring cml-live">'+av+'<i class="cml-pastille" aria-hidden="true">EN DIRECT</i></span>'
     +'<b>'+cmlE(nom)+'</b><em class="cml-em">'+(doc.deb?'depuis '+cmlE(cmlHM(Number(doc.deb))):'en direct')+'</em></button>';
@@ -104862,9 +104936,9 @@ function cmlReglagesHTML(v){
   var R=cmlReg(), on=v?v('direct',R.on):R.on, del=String(v?v('directDel',String(R.del)):R.del), net=v?v('directNet',R.net):R.net;
   if(CML_DELAIS.indexOf(Number(del))<0)del='5';
   return '<div class="cm-e-live'+(on?' on':'')+'">'
-    +cmSwitch('sp-direct',!!on,'En direct pendant que tu trades','Un anneau « En direct » autour de ta photo : tes abonnés voient tes trades sur les bougies, avec du différé.')
+    +cmSwitch('sp-direct',!!on,'En direct pendant que tu trades','Un anneau « En direct » autour de ta photo : tes abonnés voient tes trades sur les bougies, avec quelques minutes de décalage.')
     +'<div class="cm-e-live-x">'
-      +'<div class="cm-champ cm-e-live-d"><span>Différé <em>Personne ne voit tes trades en temps réel</em></span>'
+      +'<div class="cm-champ cm-e-live-d"><span>Décalage <em>Personne ne voit tes trades en temps réel</em></span>'
         +cmSegHTML('sp-direct-del',del,[['5','5 min'],['10','10 min'],['15','15 min']],'cm-e-del')+'</div>'
       +cmSwitch('sp-direct-net',!!net,'Montrer mon net','Sinon, tes abonnés voient tes entrées et tes sorties en points, jamais le montant.')
     +'</div>'
@@ -104942,15 +105016,15 @@ function cmlRendre(maj){
   ov.innerHTML='<div class="cml-f" role="dialog" aria-modal="true" aria-labelledby="cml-t">'
     +'<header class="cml-tete">'+av+'<div><b id="cml-t">'+cmlE(nom)+'</b>'
       +'<em>'+(live?'<span class="cml-badge">EN DIRECT</span>':'<span class="cml-badge fini">Terminé</span>')
-        +(moi?' Ce que voient tes abonnés ·':'')+' Différé de '+cmlE(doc.del||5)+' min'+(doc.deb?' · depuis '+cmlHM(Number(doc.deb)):'')+'</em></div>'
+        +(moi?' Ce que voient tes abonnés ·':'')+' Décalé de '+cmlE(doc.del||5)+' min'+(doc.deb?' · depuis '+cmlHM(Number(doc.deb)):'')+'</em></div>'
       +'<button type="button" class="cml-x" onclick="cmlFermer()" aria-label="Fermer">'+(typeof jdSF==='function'&&typeof JD_SF!=='undefined'&&JD_SF.xmark?jdSF('xmark','cml-sf'):'×')+'</button></header>'
     +'<div class="sg sg-com cml-sg"><div class="sg-h"><b>'+cmlE(doc.sym||'—')+'</b><span class="sg-etat"></span></div><div class="sg-zone"><div class="sg-c"></div><div class="sg-tip" aria-hidden="true"></div></div></div>'
     +'<div class="cml-k">'
       +'<div><span>Trades</span><b>'+T.length+'</b><small>'+gain+' gagnant'+(gain>1?'s':'')+'</small></div>'
-      +'<div><span>'+(doc.net!=null?'Net de la séance':'Points')+'</span><b class="'+(v>0?'hausse':v<0?'baisse':'')+'">'+(doc.net!=null?cmlUsd(doc.net):cmlPts(pts))+'</b><small>'+(doc.net!=null?'avec le différé':'le net reste privé')+'</small></div>'
-      +'<div><span>Position</span><b>'+(P?(P.sens==='L'?'Long ':'Short ')+P.qty:'—')+'</b><small>'+(P?'depuis '+cmlHM(P.e*1000):live?'à plat, avec le différé':'')+'</small></div>'
+      +'<div><span>'+(doc.net!=null?'Net de la séance':'Points')+'</span><b class="'+(v>0?'hausse':v<0?'baisse':'')+'">'+(doc.net!=null?cmlUsd(doc.net):cmlPts(pts))+'</b><small>'+(doc.net!=null?'avec le décalage':'le net reste privé')+'</small></div>'
+      +'<div><span>Position</span><b>'+(P?(P.sens==='L'?'Long ':'Short ')+P.qty:'—')+'</b><small>'+(P?'depuis '+cmlHM(P.e*1000):live?'à plat, avec le décalage':'')+'</small></div>'
     +'</div>'
-    +'<p class="cml-pied"><span class="cml-maj">Mis à jour à '+cmlHM(Number(doc.maj)||Date.now())+'</span> · les trades arrivent avec '+cmlE(doc.del||5)+' minutes de différé : personne ne les voit en temps réel.</p>'
+    +'<p class="cml-pied"><span class="cml-maj">Mis à jour à '+cmlHM(Number(doc.maj)||Date.now())+'</span> · les trades arrivent avec '+cmlE(doc.del||5)+' minutes de décalage : personne ne les voit en temps réel.</p>'
   +'</div>';
   cmlGraphe(doc,T,P);
 }
@@ -104966,7 +105040,7 @@ async function cmlGraphe(doc,T,P){
   if(err){sgEtat(el,err,'ko');return}
   // Les bougies aussi s'arrêtent au différé.
   D=Object.assign({},D,{bougies:D.bougies.filter(function(b){return b[0]<=lim})});
-  if(!D.bougies.length){sgEtat(el,'Les bougies arrivent avec le différé','info');return}
+  if(!D.bougies.length){sgEtat(el,'Les bougies arrivent avec le décalage','info');return}
   sgEtat(el,'','');
   var L=T.slice();if(P)L.push({t:{sens:P.sens,qty:P.qty,ent:P.ent,sor:undefined},e:P.e,x:P.e,net:0,pos:1});
   if(CML.G){try{CML.G.chart.remove()}catch(_){}}
@@ -105374,10 +105448,8 @@ function cmxDefile(){
   var bC=cmRailCaler;
   cmRailCaler=function(){
     if(!CMX.on)return bC.apply(this,arguments);
-    var r=document.querySelector('#soc-host .cm-fil-rail');if(!r)return;
-    if(getComputedStyle(r).position!=='sticky'){r.style.top='';return}
-    var bar=document.getElementById('cmx-barre'),haut=(bar?Math.round(bar.getBoundingClientRect().height):64)+16,hr=r.offsetHeight,vh=window.innerHeight;
-    r.style.top=(hr+haut+20>vh?Math.round(vh-hr-20):haut)+'px';
+    var bar=document.getElementById('cmx-barre');
+    return bC.call(this,(bar?Math.round(bar.getBoundingClientRect().height):64)+16);
   };
   // La pastille de la cloche : celle de l'Activité la suit.
   if(typeof notifBadge==='function'){var bN=notifBadge;notifBadge=function(){var x=bN.apply(this,arguments);if(CMX.on)cmxBadges();return x}}
@@ -106655,7 +106727,7 @@ function cmkMarcheHTML(){
   }).join('')
     +(T.length>CMK_VUES?'<button type="button" class="cmk-plus" onclick="cmkTout()" aria-expanded="'+(CMK.tout?'true':'false')+'">'
       +(CMK.tout?'Moins de marchés':'Voir les '+reste+' autres')+cmI(CMK.tout?'haut':'droite')+'</button>':'');
-  return cmRsHTML('cmk-mk','Le marché','Le marché','<span data-tip="Cours différés de quelques minutes · un clic montre ce que la communauté en dit">Différé · '+cmkLu()+'</span>',lignes);
+  return cmRsHTML('cmk-mk','Le marché','Le marché','<span data-tip="Un clic sur un marché montre ce que la communauté en dit">Lu à '+cmkLu()+'</span>',lignes);
 }
 function cmkAnnoncesHTML(){
   var A=cmkAnnonces();if(!A.l.length)return '';
@@ -106723,7 +106795,7 @@ function cmkCommu(k){
 }
 function cmkTeteHTML(){
   var k=sf.tag.slice(1).toUpperCase(), q=CMK.c&&CMK.c[k], P=cmkPostsDe(k), T=cmkCommu(k), tot=T.l+T.s;
-  var px=q&&q.p!=null?'<div class="cmk-t-px"><b>'+cmkVal(k,q)+'</b><i class="cmk-pct '+cmkTonK(k,q.pct)+'">'+cmkPct(q.pct)+'</i><span>Différé · '+cmkLu()+'</span></div>':'';
+  var px=q&&q.p!=null?'<div class="cmk-t-px"><b>'+cmkVal(k,q)+'</b><i class="cmk-pct '+cmkTonK(k,q.pct)+'">'+cmkPct(q.pct)+'</i><span>Lu à '+cmkLu()+'</span></div>':'';
   var com=tot?'<div class="cmk-t-ls"><div class="cmk-t-ls-h"><b>'+cmPl(T.n,'trader')+' l’'+(T.n>1?'ont':'a')+' tradé aujourd’hui</b>'
         +'<span class="cm-pile">'+T.u.slice(0,4).map(function(u){return '<span class="cm-pile-a">'+cmAv(u,sf.noms[u],'xs',false)+'</span>'}).join('')+'</span></div>'
       +'<div class="cmk-t-bar" role="img" aria-label="'+T.l+' longs et '+T.s+' shorts"><i style="width:'+Math.round(T.l/tot*100)+'%"></i></div>'
@@ -106785,7 +106857,7 @@ function cmkMaj(){
   var r=document.querySelector('#soc-host .cm-fil-rail');
   if(r){
     var h=cmkRailHTML(), z=r.querySelector(':scope>.cmk-rail');
-    if(!z){z=document.createElement('div');z.className='cmk-rail';var dm=r.querySelector(':scope>.cm-rail-dem');r.insertBefore(z,dm?dm.nextSibling:r.firstChild)}
+    if(!z){z=document.createElement('div');z.className='cmk-rail';r.insertBefore(z,r.firstChild)}
     if(z.cmkSig===undefined)z.cmkSig=CMK.railH;
     if(z.cmkSig!==h){z.cmkSig=h;z.innerHTML=h;if(typeof cmRailCaler==='function')cmRailCaler()}
   }
@@ -106819,11 +106891,11 @@ function cmkMinute(){
     var k=sf.tag.slice(1).toUpperCase(), tag=sf.tag;sf.tag='';
     try{return bF.call(this,l).filter(function(p){return cmkCashDe(p).indexOf(k)>=0})}finally{sf.tag=tag}
   };
-  // Le rail : le marché, aujourd'hui et les tendances, juste après les demandes d'abonnement.
+  // Le rail : le marché, aujourd'hui et les tendances, juste après les demandes d'abonnement (`order` les met devant) ; sur un
+  // grand écran, ils prennent leur propre colonne, à gauche du fil (fil.css).
   var bRail=sfRailHTML;
   sfRailHTML=function(){
     var r=cmkRailHTML(), h=bRail.apply(this,arguments), z='<div class="cmk-rail">'+r+'</div>';CMK.railH=r;
-    try{var dem='<div class="cm-rail-dem">'+sfDemandesHTML()+'</div>';if(h.indexOf(dem)===0)return dem+z+h.slice(dem.length)}catch(_){}
     return z+h;
   };
   // Le Fil : la bande du téléphone, le rail, la carte d'un $cashtag, l'écoute des nouvelles publications.
@@ -114494,7 +114566,6 @@ var DICO_TERMES=[
 {i:'atm',t:'Stratégie ATM',en:'ATM strategy',c:'outils',d:'Dans NinjaTrader, un modèle de stop et d’objectifs posés automatiquement à chaque entrée : une forme d’ordre bracket.',l:['bracket','ninjatrader','oco']},
 {i:'replay',t:'Replay de marché',en:'Market replay',c:'outils',d:'Rejouer une séance passée, tick par tick, pour s’entraîner comme en direct.',l:['simulation','routine']},
 {i:'simulation',t:'Compte de simulation',en:'Sim, paper trading',c:'outils',d:'Un compte fictif pour s’entraîner sans argent réel. Les exécutions y sont plus faciles qu’en réel : pas de vraie file d’attente, peu de glissement.',l:['replay','compte-finance','slippage'],a:'démo sim paper'},
-{i:'donnees-differees',t:'Données en différé',en:'Delayed data',c:'outils',d:'Des cours affichés avec un retard, souvent de 10 à 15 minutes, faute d’abonnement aux données en temps réel de la bourse. Inutilisables pour trader.',l:['latence','contrat-continu'],m:'mt',a:'différé delayed'},
 {i:'vps',t:'VPS',en:'Virtual private server',c:'outils',d:'Un ordinateur distant allumé en permanence, parfois près des serveurs de la bourse. Certaines prop firms interdisent de trader depuis un VPS : à vérifier.',l:['latence','copy-trading']},
 {i:'heatmap',t:'Heatmap de liquidité',en:'Liquidity heatmap',c:'outils',d:'Le carnet d’ordres dessiné en couleurs dans le temps (comme sur Bookmap) : on voit où les gros ordres attendent, et quand ils disparaissent.',l:['carnet','iceberg','absorption'],a:'bookmap'},
 {i:'csv',t:'Relevé CSV',en:'CSV export',c:'outils',d:'Le fichier texte de tes trades exporté par la plateforme : heure, prix, quantité, P&L. Minotor le lit pour remplir le carnet de chaque séance.',l:['tradovate','journal'],m:'chal',a:'export fichier'},
@@ -118030,7 +118101,6 @@ var LX_FORMES={
   'atm':['stratégie ATM'],
   'replay':['replay de marché','market replay'],
   'simulation':['compte de simulation','paper trading','compte démo'],
-  'donnees-differees':['données en différé','différé'],
   'vps':['=VPS'],
   'heatmap':['heatmap de liquidité','bookmap'],
   'csv':['relevé CSV','=CSV'],
@@ -124493,7 +124563,7 @@ function swSemaineHTML(mk,now,mo){
     +(W?'<div class="sw-porte-s">1 sur 10 &gt; '+swPct(W.p90,2,false)+'</div>':'')
     +(X.P.length?'<div class="sw-porte-p">'+swPlur(X.P.length,'position exposée','positions exposées')+'</div>':'')
     +'</div>';
-  var pied=J?'<p class="sw-sem-p"><span>'+SW_MK[mk].n+' ('+mk+') · bougies daily'+(c&&c.est?' · cours estimé en direct':' · cours différé d’environ 10 min')+'</span>'+(pc?'<span><i class="pc"></i>clôture de la semaine d’avant '+swPx(pc,mk)+'</span>':'')+'</p>'
+  var pied=J?'<p class="sw-sem-p"><span>'+SW_MK[mk].n+' ('+mk+') · bougies daily'+(c&&c.est?' · cours estimé en direct':'')+'</span>'+(pc?'<span><i class="pc"></i>clôture de la semaine d’avant '+swPx(pc,mk)+'</span>':'')+'</p>'
     :'<p class="sw-sem-p"><span>'+(swErr('j',mk)?'Les bougies du '+mk+' ne sont pas arrivées : source indisponible.':'Les bougies du '+mk+' arrivent…')+'</span></p>';
   return '<div class="sw-sem'+(we?' fini':'')+'" role="list" aria-label="La semaine en bougies du '+mk+'">'+col+porte+'</div>'+pied;
 }
@@ -124599,7 +124669,7 @@ function swPosCarteHTML(p,now,k,mo){
         // Dans la fiche d'un compte : sa part (le même nombre de contrats sur chaque compte), et le total de la position dessous.
         ?'<div class="sw-k"><span>Latent<span class="sw-kc"> · ce compte</span></span><b class="'+(pl1==null?'t-vide':swTon(pl1))+'">'+(pl1==null?'—':swUsd(pl1,true))+'</b><em>'+(R!=null?(R>0?'+':R<0?'−':'')+Math.abs(R).toFixed(1).replace('.',',')+' R':'R inconnu')+(pl!=null?' · <span class="sw-nw">'+swUsd(pl,true)+'</span> en tout':'')+'</em></div>'
         :'<div class="sw-k"><span>Latent</span><b class="'+(pl==null?'t-vide':swTon(pl))+'">'+(pl==null?'—':swUsd(pl,true))+'</b><em>'+(R!=null?(R>0?'+':R<0?'−':'')+Math.abs(R).toFixed(1).replace('.',',')+' R':'R inconnu')+'</em></div>')
-      +'<div class="sw-k"><span>Cours</span><b>'+(c?swPx(c.p,p.sym):'—')+'</b><em>'+(c?(c.est?'estimé en direct':I.fut?'différé ~10 min':'différé'):swErr('cotes')?'source indisponible':'arrive…')+'</em></div>'
+      +'<div class="sw-k"><span>Cours</span><b>'+(c?swPx(c.p,p.sym):'—')+'</b><em>'+(c?(c.est?'estimé en direct':'dernier cours'):swErr('cotes')?'source indisponible':'arrive…')+'</em></div>'
       +(un
         ?'<div class="sw-k"><span>'+(r1!=null&&r1<0?'Verrouillé':'Risque')+'<span class="sw-kc"> · ce compte</span></span><b class="'+(r1==null?'t-neg':r1<0?'t-pos':'')+'">'+(r1==null?'Sans stop':swUsd(Math.abs(r1)))+'</b><em>'+(r1==null?'perte non bornée':r1>0&&Ek&&Ek.room>0?Math.round(r1/Ek.room*100)+' % de son DD · <span class="sw-nw">'+swUsd(r1*n)+'</span> en tout':'<span class="sw-nw">'+swUsd(Math.abs(r1)*n)+'</span> sur '+n+' comptes')+'</em></div>'
         :'<div class="sw-k"><span>'+(r1!=null&&r1<0?'Verrouillé au stop':'Risque au stop')+'</span><b class="'+(r1==null?'t-neg':r1<0?'t-pos':'')+'">'+(r1==null?'Sans stop':swUsd(Math.abs(r1)*n))+'</b><em>'+(r1==null?'perte non bornée':pire&&r1>0?Math.round(pire.q*100)+' % du DD · '+swE(swNom(pire.k)):atr!=null?'stop à '+atr.toFixed(1).replace('.',',')+' ATR':n>1?swUsd(Math.abs(r1))+' par compte':'')+'</em></div>')
@@ -124706,7 +124776,7 @@ function swMkHTML(){
   var seg='<div class="sw-seg" role="radiogroup" aria-label="Le marché">'+SW_MK_ORDRE.map(function(k){var on=k===mk;
     return '<button type="button" role="radio" aria-checked="'+on+'" tabindex="'+(on?0:-1)+'" class="'+(on?'on':'')+'" data-sw="mk" data-mk="'+k+'" data-f="mk-'+k+'" data-tip="'+swE(SW_MK[k].n)+'">'+k+'</button>'}).join('')+'</div>';
   var tete=swTete('sw-mk','chart_bar','Le marché en daily',M.n+' · six mois de bougies daily, moyennes 20, 50 et 200 jours',seg,
-    'Les bougies daily du contrat continu (Yahoo, différé d’environ 10 minutes) et ce qu’elles disent : l’ATR, la semaine, le mois, l’année, les moyennes. Des faits, jamais un conseil.');
+    'Les bougies daily du contrat continu (Yahoo) et ce qu’elles disent : l’ATR, la semaine, le mois, l’année, les moyennes. Des faits, jamais un conseil.');
   var sig=mk+'|'+(J?J.D.length+':'+J.der.iso+':'+J.der.c:'')+'|'+(swErr('j',mk)?'e':'');
   var faits='';
   if(J){
@@ -124716,7 +124786,7 @@ function swMkHTML(){
     var mm=function(s){return s?swPct((px/s-1)*100,1):'—'};
     var ord=J.sma200&&J.sma20>J.sma50&&J.sma50>J.sma200?'haussière ordonnée (20 > 50 > 200)':J.sma200&&J.sma20<J.sma50&&J.sma50<J.sma200?'baissière ordonnée (20 < 50 < 200)':'sans ordre net';
     faits='<ul class="sw-fas">'
-      +ligne('chart_bar',mk+' maintenant',swPx(px,mk),vj!=null?'aujourd’hui '+swPct(vj,2):'',vj!=null?swTon(vj):'',c&&c.est?'Cours estimé en direct d’après l’indice':'Cours différé d’environ 10 minutes')
+      +ligne('chart_bar',mk+' maintenant',swPx(px,mk),vj!=null?'aujourd’hui '+swPct(vj,2):'',vj!=null?swTon(vj):'',c&&c.est?'Cours estimé en direct d’après l’indice':'Le dernier cours')
       +ligne('waveform_path_ecg','ATR 14 jours',swPts(J.atr,mk).replace(/^\+/,''),swPct(J.atr/px*100,2,false)+' du cours'+(J.atr50?' · ×'+(J.atr/J.atr50).toFixed(2).replace('.',',')+' la moyenne 50 j':''),'','L’amplitude moyenne d’une séance sur 14 jours (le vrai range, gaps compris)')
       +(J.sem?ligne('calendar','Range de la semaine',swPts(rg,mk).replace(/^\+/,''),pW!=null?Math.round(pW)+' % de l’ATR hebdo':'de '+swPx(J.sem.l,mk)+' à '+swPx(J.sem.h,mk),'','Plus haut '+swPx(J.sem.h,mk)+', plus bas '+swPx(J.sem.l,mk)+(W&&W.atr?' ; l’ATR hebdo (14 semaines) vaut '+swPts(W.atr,mk).replace(/^\+/,''):'')):'')
       +(J.semP?ligne('arrow_up_arrow_down','Semaine d’avant',swPx(J.semP.l,mk)+' – '+swPx(J.semP.h,mk),'clôture '+swPx(J.semP.c,mk),'','Le plus bas, le plus haut et la clôture de la semaine précédente : des niveaux que le marché regarde'):'')
@@ -125971,7 +126041,7 @@ function swcBandeHTML(E,X){
   else if(!E.cyc&&E.fait){cls='e-pret';b=cptBadge('Objectif atteint','pos');dd='valide le challenge'}
   else if(X.fer.length){b=cptBadge('À plat');dd='dernière clôture '+cptDate(X.fer[0].ferme.date)}
   else{cls='e-neuf';b=cptBadge('Prêt');dd='aucune position encore'}
-  if(n&&X.latN)fin='<b class="cpt-bd-m '+(X.lat>0?'hausse':X.lat<0?'baisse':'')+'" data-tip="Latent de tes positions ouvertes sur ce compte'+(X.est?' (cours estimé en direct)':' (cours différé d’environ 10 min)')+'">'+swcE(cptS(X.lat))+'</b>';
+  if(n&&X.latN)fin='<b class="cpt-bd-m '+(X.lat>0?'hausse':X.lat<0?'baisse':'')+'" data-tip="Latent de tes positions ouvertes sur ce compte'+(X.est?' (cours estimé en direct)':'')+'">'+swcE(cptS(X.lat))+'</b>';
   else if(!n&&E.cyc&&E.nPay)fin+=cptBadge('Payé ×'+E.nPay,'pos','cpt-chip');
   return '<div class="cpt-bd swc-bd '+cls+'"'+(tip?' data-tip="'+swcE(tip)+'"':'')+'>'+b+(dd?'<span class="cpt-bd-d">'+swcE(dd)+'</span>':'')+(fin?'<span class="cpt-bd-f">'+fin+'</span>':'')+'</div>';
 }
@@ -126123,7 +126193,7 @@ function swcSalle(data,tous,E,P){
   }
   // Les cinq instruments du swing : ce qui est ouvert, le latent, le risque au stop, le week-end, la nuit.
   ks.push(cptInstrHTML('Positions',String(nO),nO?'sur '+cO+' compte'+(cO>1?'s':''):'rien d’ouvert'));
-  ks.push('<div class="cpt-i swc-i-lat"><span class="cpt-i-t"><em>Latent</em><b class="'+(latN?(lat>0?'hausse':lat<0?'baisse':''):'')+'">'+(nO?(latN?cptS(lat):'…'):'—')+'</b><small>'+(nO?(est?'cours estimé en direct':'cours différé ~10 min'):'aucune position')+'</small></span></div>');
+  ks.push('<div class="cpt-i swc-i-lat"><span class="cpt-i-t"><em>Latent</em><b class="'+(latN?(lat>0?'hausse':lat<0?'baisse':''):'')+'">'+(nO?(latN?cptS(lat):'…'):'—')+'</b><small>'+(nO?(est?'cours estimé en direct':'au dernier cours'):'aucune position')+'</small></span></div>');
   ks.push(sans?'<div class="cpt-i r"><span class="cpt-i-t"><em>Risque au stop</em><b>Sans stop</b><small>'+(sans>1?sans+' positions':'1 position')+'</small></span></div>'
     :cptInstrHTML('Risque au stop',nO?cptM(ris):'—',pireQ?'<span data-tip="'+swcE('Le compte le plus exposé : '+E[pireQ.n].nom+' (le risque de ses stops face à son drawdown restant)')+'">'+Math.round(pireQ.q)+' % du drawdown restant</span>':nO?'si tous tes stops sautaient':'rien d’exposé','',pireQ&&pireQ.q>=50?'r':''));
   ks.push(cptInstrHTML('Le week-end',we.dedans?'Fermé':nO?(nO>1?nO+' exposées':'1 exposée'):'À plat',we.dedans?'rouvre dimanche à '+swHM(we.rouvre):'ferme vendredi à '+swHM(we.ferme)));
@@ -126348,7 +126418,7 @@ function swdHeroHTML(E){
         +'<span class="cpt-fh-lab">Solde du compte</span>'
         +'<b class="cpt-fh-solde" data-v="'+Math.round(E.solde)+'">'+cptM(E.solde)+'</b>'
         +'<span class="cpt-fh-pl"><b class="cpt-pl '+(pv>0?'hausse':pv<0?'baisse':'')+'" data-v="'+Math.round(pv)+'" data-tip="'+(C?'Gain encore dans le compte':'P&amp;L du challenge')+'">'+cptS(pv)+'</b><i>'+(plS>0?'+':plS<0?'−':'')+Math.abs(plS).toFixed(2).replace('.',',')+' %</i>'
-          +(lat!=null?'<i class="swd-lat '+(lat>0?'hausse':lat<0?'baisse':'')+'" data-tip="Le latent de tes positions ouvertes sur ce compte'+(X.est?' (cours estimé en direct)':' (cours différé d’environ 10 min)')+'">'+cptS(lat)+' latent</i><i>avec le latent '+cptM(E.solde+lat)+'</i>':'')
+          +(lat!=null?'<i class="swd-lat '+(lat>0?'hausse':lat<0?'baisse':'')+'" data-tip="Le latent de tes positions ouvertes sur ce compte'+(X.est?' (cours estimé en direct)':'')+'">'+cptS(lat)+' latent</i><i>avec le latent '+cptM(E.solde+lat)+'</i>':'')
           +'<i>départ '+cptM(E.size)+'</i>'+(E.poP>0?'<i>'+cptM(E.poP)+' retirés</i>':'')+'</span>'
         +'<div class="cpt-fh-ks" data-carre>'+ks+'</div>'
       +'</div>'
@@ -131376,7 +131446,7 @@ function swtPositionHTML(x,now){
   var cps=cs.length?cs.map(function(k){var f=String(A[k].propFirm||'');return '<span class="swt-cp'+(typeof estDemo==='function'&&estDemo(A[k])?' demo':'')+'">'+(typeof fLogo==='function'&&fLogo(f,'mt-lg')||'<i>'+swE(f.slice(0,2)||'?')+'</i>')+'<b>'+swE(swNom(k))+'</b>'+(typeof dmopPil==='function'?dmopPil(A[k]):'')+'</span>'}).join('')
     :'<span class="swt-cp hc">Hors compte Minotor</span>';
   var px=c?(c.est?'≈ ':'')+swPx(c.p,p.sym):'—';
-  var src=c?(c.est?'direct estimé':I.fut?'différé ~10 min':'différé'):(swErr('cotes')?'source indisponible':'le cours arrive…');
+  var src=c?(c.est?'direct estimé':'dernier cours'):(swErr('cotes')?'source indisponible':'le cours arrive…');
   var stK=x.st==null?{c:'swt-k-r',v:'Sans stop',s:'perte non bornée'}
     :x.tot!=null&&x.tot<=0?{c:'',v:swtDist(x),s:'stop '+swPx(x.st,p.sym)+' · '+(x.tot===0?'au point mort':'gain verrouillé')}
     :{c:x.fait!=null&&x.fait>=.8?'swt-k-r':x.fait!=null&&x.fait>=.5?'swt-k-o':'',v:swtDist(x),s:'stop '+swPx(x.st,p.sym)+(x.fait>0?' · '+Math.round(x.fait*100)+' % du chemin':'')};
@@ -131454,8 +131524,8 @@ function swtPositions(el,x){
   var now=Date.now(),X=swtLire(now),d=getUserData()||{},S=swS(d),A=d.accounts||{};
   var blc=document.getElementById('mt-b-comptes'),ae=document.activeElement,avait=!!(blc&&ae&&ae!==blc&&blc.contains(ae)),mf=avait&&ae.getAttribute('data-mf');
   if(x)x.innerHTML=!X.L.length?''
-    :X.est?'<span class="mt-pil mt-pil-dir" data-tip="Le NQ, l’ES et le Dow estimés en direct d’après leur indice : à quelques points du vrai cours. Les autres actifs restent différés."><i aria-hidden="true"></i>Estimé en direct</span>'
-    :'<span class="mt-pil gris" data-tip="Les cours des futures arrivent avec une dizaine de minutes de retard (source gratuite) ; pendant la séance de Wall Street, le NQ, l’ES et le Dow sont estimés en direct.">Différé ~10 min</span>';
+    :X.est?'<span class="mt-pil mt-pil-dir" data-tip="Le NQ, l’ES et le Dow estimés en direct d’après leur indice : à quelques points du vrai cours."><i aria-hidden="true"></i>Estimé en direct</span>'
+    :'';
   var h='';
   if(!X.L.length){
     var FS=swtFeuSem(now),rm=FS.feu?FS.rm:null;
@@ -137226,7 +137296,7 @@ function stmSecHTML(id,kick,ico,titre,rep,corps){
     +corps+'</section>';
 }
 function stmPiedHTML(C){
-  return '<p class="stm-pied">'+stmIco('info_circle')+'<span>Les séances de clôture, différées, depuis le début de l’historique de la source. Une lecture du passé, jamais une prévision ni un conseil d’achat ou de vente.</span></p>';
+  return '<p class="stm-pied">'+stmIco('info_circle')+'<span>Les séances de clôture, depuis le début de l’historique de la source. Une lecture du passé, jamais une prévision ni un conseil d’achat ou de vente.</span></p>';
 }
 
 /* ══════════ 18. Les gestes ══════════ */

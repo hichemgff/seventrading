@@ -874,12 +874,12 @@ const nv=await p.evaluate(()=>({nq:[...document.querySelectorAll('.mt-niv')[0].q
   bf:document.querySelector('.mt-bf-ph').textContent,bfc:getComputedStyle(document.querySelector('.mt-bf-ph')).color}));
 ok(nv.nq.join(',')==='PDH,ONH,Prix,PDC,ONL,PDL'&&nv.prix==='31,000.00','l’échelle des niveaux NQ : '+nv.nq.join(' › '));
 ok(await p.evaluate(()=>document.querySelectorAll('.mt-niv').length===1&&/^NQ/.test(document.querySelector('.mt-niv-h b').textContent)&&!/\bES\b/.test(document.querySelector('.mt-b-niveaux').textContent)),'les niveaux du jour : le NQ seul, plus l’ES');
-ok(/Différé ~1\d min/.test(nv.dif),'le retard des cours est dit : '+nv.dif);
+ok(nv.dif==='','les niveaux ne disent plus le retard des cours (plus aucune mention « différé ») : « '+nv.dif+' »');
 ok(nv.mv[0]==='±429 pts'&&/\+24 pts/.test(nv.mvp)&&/6 %/.test(nv.mvp),'mouvement attendu NQ : '+nv.mv[0]+' — '+nv.mvp);
 ok(nv.ld===8&&nv.proche===1&&nv.res.some(r=>/demain soir/.test(r)),'poids lourds : 8, Nvidia publie demain : '+nv.res.join(' · '));
 ok(/3 annonces à fort impact/.test(nv.bf)&&/±429 pts/.test(nv.bf)&&/^rgb\(255, 255, 255\)$/.test(nv.bfc),'le briefing, une phrase-titre neutre (blanche) : '+nv.bf);
 
-// ── La carte thermique du Nasdaq 100, dessinée par Minotor au dessin choisi par l'utilisateur (aucun logo, aucun widget) ──
+// ── La carte thermique du Nasdaq 100, au design de Minotor (aucun logo, aucun widget) ──
 await p.evaluate(()=>document.querySelector('.mt-b-carte').scrollIntoView({block:'center'}));
 await p.waitForFunction(()=>document.querySelectorAll('.mt-b-carte .mt-hm-t').length>90,null,{timeout:6000}).catch(()=>{});
 // Ce que la carte doit dire, calculé ici sur le relevé : GOOG compte dans GOOGL ; le pas des crans, le plus petit qui couvre
@@ -887,7 +887,7 @@ await p.waitForFunction(()=>document.querySelectorAll('.mt-b-carte .mt-hm-t').le
 const HMV=ndx.rows.filter(x=>x.s!=='GOOG'),HMA=HMV.map(x=>Math.abs(x.pct)).sort((a,b)=>a-b);
 const HMW=[.5,1,1.5,2,2.5,3,4,5,7.5,10,15,20].find(w=>.5+3*w>=HMA[Math.floor(.95*HMA.length)]);
 const hmCran=v=>{const a=Math.abs(v);if(a<=.5)return 3;const n=Math.min(3,Math.ceil((a-.5)/HMW-1e-9));return v>0?3+n:3-n};
-const HMT=['rgb(242, 54, 69)','rgb(178, 40, 51)','rgb(128, 25, 34)','rgb(61, 61, 61)','rgb(26, 51, 38)','rgb(5, 102, 54)','rgb(8, 153, 80)'];
+const HMT=['rgb(255, 69, 58)','rgb(187, 57, 50)','rgb(92, 40, 38)','rgb(58, 58, 60)','rgb(34, 79, 46)','rgb(42, 155, 71)','rgb(48, 209, 88)'];
 const hmFr=(v,leg)=>(v<0?'−':v>0&&!leg?'+':'')+Math.abs(v).toLocaleString('fr-FR',leg?{maximumFractionDigits:2}:{minimumFractionDigits:2,maximumFractionDigits:2})+'%';
 const hmLire=()=>p.evaluate(()=>{
   const z=document.querySelector('.mt-b-carte .mt-hm'),Z=z.getBoundingClientRect(),T=[...z.querySelectorAll('.mt-hm-t')],car=z.closest('.mt-carte');
@@ -897,11 +897,11 @@ const hmLire=()=>p.evaluate(()=>{
   return {n:T.length,syms:T.map(x=>x.dataset.s),dedans,aire:+aire.toFixed(3),zw:Z.width,
     secteurs:[...z.querySelectorAll('.mt-hm-h')].map(x=>x.getAttribute('aria-label').split(' :')[0]),
     entetes:[...z.querySelectorAll('.mt-hm-h span')].map(x=>x.textContent),
-    nvda:t('NVDA')?{txt:t('NVDA').innerText.replace(/\s+/g,' '),w:t('NVDA').getBoundingClientRect().width,fs:parseFloat(getComputedStyle(t('NVDA')).fontSize),c:getComputedStyle(t('NVDA')).color}:null,
+    nvda:t('NVDA')?{txt:t('NVDA').innerText.replace(/\s+/g,' '),w:t('NVDA').getBoundingClientRect().width,fs:parseFloat(getComputedStyle(t('NVDA')).fontSize),c:getComputedStyle(t('NVDA')).color,r:getComputedStyle(t('NVDA')).borderTopLeftRadius,fw:getComputedStyle(t('NVDA').querySelector('b')).fontWeight}:null,
     mu:t('MU')?t('MU').getBoundingClientRect().width:0,
     tons:Object.fromEntries(T.map(x=>[x.dataset.s,getComputedStyle(x).backgroundColor])),
-    leg:[...car.querySelectorAll('.mt-hm-li')].map(b=>({t:b.querySelector('span').textContent,c:getComputedStyle(b.querySelector('i')).backgroundColor,on:b.getAttribute('aria-pressed'),tip:b.dataset.tip})),
-    cadre:{bg:getComputedStyle(car).backgroundColor,bd:getComputedStyle(car).borderTopColor},
+    leg:[...car.querySelectorAll('.mt-hm-li')].map(b=>({t:b.querySelector('span').textContent,c:getComputedStyle(b).backgroundColor,on:b.getAttribute('aria-pressed'),tip:b.dataset.tip})),
+    cadre:{bg:getComputedStyle(car).backgroundColor,bd:getComputedStyle(car).borderTopWidth},larg:(car.querySelector('.mt-hm-lt')||{}).textContent||'',lp:[...car.querySelectorAll('.mt-hm-lp i')].map(i=>i.className+':'+getComputedStyle(i).backgroundColor),
     sc:{w:sc.getBoundingClientRect().width,tr:sc.style.transform},fil:fil&&!fil.hidden?fil.innerText.replace(/\s+/g,' '):null,
     label:z.getAttribute('aria-label'),src:(document.querySelector('.mt-b-carte .mt-hm-src')||{}).textContent||'',
     ae:document.activeElement&&(document.activeElement.className+'|'+(document.activeElement.dataset.k||'')),
@@ -910,39 +910,43 @@ const hmLire=()=>p.evaluate(()=>{
 let hm=await hmLire();
 ok(hm.n===100&&!hm.syms.includes('GOOG')&&hm.dedans&&hm.aire>.65&&!hm.autre&&!hm.ext&&!hm.titres,'la carte du Nasdaq 100 dessinée par Minotor : '+hm.n+' valeurs (Alphabet une fois), toutes dans la carte, '+Math.round(hm.aire*100)+' % de sa surface, ni logo, ni lien, ni widget d’un autre site');
 ok(['Technologie électronique','Services technologiques','Commerce de détail','Technologie de la santé'].every(x=>hm.secteurs.includes(x))&&hm.nvda&&hm.nvda.w>hm.mu
-  &&hm.entetes.some(x=>/\.\.\.$/.test(x))&&hm.cadre.bg==='rgb(0, 0, 0)'&&hm.cadre.bd==='rgb(74, 74, 74)',
-  'rangée par secteur, chacun sous son en-tête « Secteur › » (« '+hm.entetes.slice(0,3).join(' », « ')+' »…, coupé en « ... » quand il est étroit) ; la surface suit la capitalisation (NVDA '+Math.round(hm.nvda&&hm.nvda.w)+' px, MU '+Math.round(hm.mu)+' px) ; le cadre noir au filet gris');
+  &&hm.entetes.some(x=>/\.\.\.$/.test(x))&&hm.cadre.bg==='rgba(0, 0, 0, 0)'&&hm.cadre.bd==='0px'&&hm.nvda.r==='6px'
+  &&hm.larg==='46 en hausse · 54 en baisse'&&hm.lp.join()==='lh:rgb(48, 209, 88),lb:rgb(255, 69, 58)',
+  'rangée par secteur, chacun sous son en-tête « Secteur › » (« '+hm.entetes.slice(0,3).join(' », « ')+' »…, coupé en « ... » quand il est étroit) ; la surface suit la capitalisation (NVDA '+Math.round(hm.nvda&&hm.nvda.w)+' px, MU '+Math.round(hm.mu)+' px) ; à même le bloc, sans cadre, des cases arrondies ; en tête « '+hm.larg+' » et leur poids en barre pleine'+(hm.secteurs.includes('Technologie de la santé')&&hm.cadre.bg==='rgba(0, 0, 0, 0)'&&hm.nvda.r==='6px'&&hm.larg==='46 en hausse · 54 en baisse'?'':' — '+JSON.stringify({secteurs:hm.secteurs,cadre:hm.cadre,r:hm.nvda&&hm.nvda.r,larg:hm.larg,lp:hm.lp})));
 const tonsOk=HMV.every(x=>hm.tons[x.s]===HMT[hmCran(x.pct)]);
 const legAtt=[-(.5+2.5*HMW),-(.5+1.5*HMW),-(.5+.5*HMW),0,.5+.5*HMW,.5+1.5*HMW,.5+2.5*HMW].map(v=>hmFr(v,1));
 ok(tonsOk&&hm.leg.map(x=>x.t).join(' ')===legAtt.join(' ')&&hm.leg.every((x,i)=>x.c===HMT[i]&&x.on==='true')&&hm.leg[2].tip==='−'+hmFr(.5+HMW,1)+' à −0,5%'
-  &&/^NVDA −1,29%$/.test(hm.nvda.txt)&&hm.nvda.c==='rgb(255, 255, 255)',
-  'sept crans de couleur au pas de '+HMW+' % (Intel '+hmFr(-3.2)+' : '+hm.tons.INTC+') ; la légende « '+hm.leg.map(x=>x.t).join(' ')+' » ; la case de Nvidia : « '+(hm.nvda&&hm.nvda.txt)+' » en blanc ('+(hm.nvda&&hm.nvda.fs)+' px)');
-ok(/plus forte hausse : Shopify \(\+4,90%\)/.test(hm.label)&&/plus forte baisse : Lumentum \(−9,78%\)/.test(hm.label)&&/46 en hausse, 54 en baisse/.test(hm.label)&&/^Carte Minotor · couleur = variation du jour · mis à jour à \d\d:\d\d$/.test(hm.src),
+  &&/^NVDA −1,29%$/.test(hm.nvda.txt)&&hm.nvda.c==='rgb(255, 255, 255)'&&hm.nvda.fw==='600',
+  'sept paliers pleins (ceux de la carte des séances) au pas de '+HMW+' % (Intel '+hmFr(-3.2)+' : '+hm.tons.INTC+') ; la légende « '+hm.leg.map(x=>x.t).join(' ')+' » ; la case de Nvidia : « '+(hm.nvda&&hm.nvda.txt)+' » en blanc ('+(hm.nvda&&hm.nvda.fs)+' px)');
+ok(/plus forte hausse : Shopify \(\+4,90%\)/.test(hm.label)&&/plus forte baisse : Lumentum \(−9,78%\)/.test(hm.label)&&/46 en hausse, 54 en baisse/.test(hm.label)&&/^Carte Minotor · taille = capitalisation · couleur = variation du jour · mis à jour à \d\d:\d\d$/.test(hm.src),
   'la carte se lit au lecteur d’écran (« '+hm.label.slice(0,70)+'… ») ; dessous : « '+hm.src+' »');
-// Le survol d'une case : le secteur passe au bleu, la bulle du bas dit le prix, la capitalisation et la variation.
+// Le survol d'une case : la case cerclée de blanc, son secteur d'un anneau ; la bulle de verre du bas dit le nom, la variation, le prix
+// et la capitalisation.
 const hmCase=s=>p.evaluate(s=>{const e=document.querySelector('.mt-b-carte .mt-hm-t[data-s="'+s+'"]');if(!e)return null;const r=e.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+Math.min(r.height/3,24)}},s);
 let hc=await hmCase('NVDA');await p.mouse.move(hc.x,hc.y);await p.waitForTimeout(150);
 await p.waitForFunction(()=>{const b=document.querySelector('.mt-b-carte .mt-hm-b');return b&&b.classList.contains('on')&&getComputedStyle(document.querySelector('.mt-b-carte .mt-hm-zm')).opacity==='1'},null,{timeout:2500}).catch(()=>{});
 const hmBulle=()=>p.evaluate(()=>{const b=document.querySelector('.mt-b-carte .mt-hm-b'),Z=b.closest('.mt-hm').getBoundingClientRect(),r=b.getBoundingClientRect(),s=document.querySelector('.mt-b-carte .mt-hm-s[data-k="et"]');
-  return {on:b.classList.contains('on'),txt:b.innerText.replace(/\s+/g,' ').trim(),dedans:r.left>=Z.left-.5&&r.right<=Z.right+.5&&r.bottom<=Z.bottom+.5&&r.top>=Z.top-.5,bleu:s?getComputedStyle(s).backgroundColor:'',
+  return {on:b.classList.contains('on'),txt:b.innerText.replace(/\s+/g,' ').trim(),dedans:r.left>=Z.left-.5&&r.right<=Z.right+.5&&r.bottom<=Z.bottom+.5&&r.top>=Z.top-.5,anneau:s?getComputedStyle(s).outlineStyle+' '+getComputedStyle(s).outlineWidth:'',bf:getComputedStyle(b).backdropFilter,vc:(b.querySelector('.mt-hm-bi b.lb')||{}).className||'',
     zm:getComputedStyle(document.querySelector('.mt-b-carte .mt-hm-zm')).opacity}});
 let hb=await hmBulle();
-ok(hb.on&&hb.txt==='NVDA 226,32 PRIX 5,45 T CAPITALISATION BOURSIÈRE −1,29% VARIATION DU JOUR'&&hb.dedans&&hb.bleu==='rgb(49, 121, 245)'&&hb.zm==='1',
-  'au survol de Nvidia : son secteur en bleu, la bulle du bas « '+hb.txt+' », dans la carte ; + / − / recadrer paraissent'+(hb.on&&hb.dedans&&hb.bleu==='rgb(49, 121, 245)'&&hb.zm==='1'?'':' — '+JSON.stringify(hb)));
+await p.locator('.mt-b-carte').screenshot({path:S+'shots/mt_carte_'+W+'.png'});
+const NV=ndx.rows.find(x=>x.s==='NVDA'),hbAtt='NVDA '+NV.n+' Variation −1,29% Prix 226,32 $ Capitalisation '+Math.round(NV.cap/1e9).toLocaleString('fr-FR').replace(/\s/g,' ')+' Md$';
+ok(hb.on&&hb.txt===hbAtt&&hb.dedans&&/^solid /.test(hb.anneau)&&/blur/.test(hb.bf)&&hb.vc==='lb'&&hb.zm==='1',
+  'au survol de Nvidia : son secteur cerclé, la bulle de verre du bas « '+hb.txt+' » (la variation en rouge), dans la carte ; + / − / recadrer paraissent'+(hb.on&&hb.txt===hbAtt&&hb.dedans&&/^solid /.test(hb.anneau)&&hb.zm==='1'?'':' — '+JSON.stringify(hb)+' attendu « '+hbAtt+' »'));
 // La légende : un clic masque les valeurs d'un cran (la carte se repave sans elles), un second les rend.
 const nC2=HMV.filter(x=>hmCran(x.pct)===2).length;
 await p.evaluate(()=>document.querySelector('.mt-b-carte .mt-hm-li[data-i="2"]').click());await p.waitForTimeout(150);
 let hm2=await hmLire();
 await p.evaluate(()=>document.querySelector('.mt-b-carte .mt-hm-li[data-i="2"]').click());await p.waitForTimeout(150);
 let hm3=await hmLire();
-ok(nC2>5&&hm2.n===100-nC2&&hm2.leg[2].on==='false'&&hm2.leg[2].c==='rgb(37, 37, 37)'&&hm2.dedans&&hm2.aire>.6&&hm3.n===100&&hm3.leg[2].on==='true',
-  'la légende masque un cran ('+nC2+' valeurs en moins, la carte se repave : '+hm2.n+' cases, '+Math.round(hm2.aire*100)+' %) et le rend');
-// Un secteur en grand : « ‹ Tous • Secteur », ses seules valeurs, le focus sur « Tous » ; Échap revient, le focus sur l'en-tête.
+ok(nC2>5&&hm2.n===100-nC2&&hm2.leg[2].on==='false'&&hm2.leg[2].c==='rgba(0, 0, 0, 0)'&&hm2.dedans&&hm2.aire>.6&&hm3.n===100&&hm3.leg[2].on==='true',
+  'la légende masque un palier ('+nC2+' valeurs en moins, la carte se repave : '+hm2.n+' cases, '+Math.round(hm2.aire*100)+' %) et le rend');
+// Un secteur en grand : « ‹ Tous » puis le secteur, sa largeur en tête, ses seules valeurs, le focus sur « Tous » ; Échap revient, le focus sur l'en-tête.
 await p.evaluate(()=>document.querySelector('.mt-b-carte .mt-hm-h[data-k="et"]').click());await p.waitForTimeout(150);
 let hz=await hmLire();
 const ET=await p.evaluate(()=>MT_HM_VAL.et.split(' '));
-ok(hz.fil==='Tous • Technologie électronique'&&hz.n>=20&&hz.syms.every(s=>ET.includes(s))&&!hz.secteurs.length&&/mt-hm-tous/.test(hz.ae)&&hz.dedans&&hz.aire>.9,
-  'un clic sur l’en-tête ouvre le secteur en grand (« '+hz.fil+' », '+hz.n+' valeurs, le focus sur « Tous »)');
+ok(hz.fil==='Tous Technologie électronique'&&/^\d+ en hausse · \d+ en baisse$/.test(hz.larg)&&hz.larg!==hm.larg&&hz.n>=20&&hz.syms.every(s=>ET.includes(s))&&!hz.secteurs.length&&/mt-hm-tous/.test(hz.ae)&&hz.dedans&&hz.aire>.9,
+  'un clic sur l’en-tête ouvre le secteur en grand (« '+hz.fil+' », '+hz.n+' valeurs, « '+hz.larg+' », le focus sur « Tous »)');
 await p.keyboard.press('Escape');await p.waitForTimeout(150);
 hz=await hmLire();
 ok(hz.fil===null&&hz.n===100&&/mt-hm-h\|et$/.test(hz.ae)&&await p.evaluate(()=>MT.ouvert),'Échap ramène à tous les secteurs (le focus revient à l’en-tête), la salle reste ouverte'+(hz.fil===null&&/mt-hm-h\|et$/.test(hz.ae)?'':' — '+JSON.stringify({fil:hz.fil,n:hz.n,ae:hz.ae})));
@@ -950,12 +954,12 @@ await p.keyboard.press('Tab');await p.keyboard.press('Enter');await p.waitForTim
 hz=await hmLire();const k2=hz.fil;
 await p.evaluate(()=>{const b=document.querySelector('.mt-b-carte .mt-hm-tous');b.focus();b.click()});await p.waitForTimeout(150);
 const hz2=await hmLire();
-ok(/^Tous • /.test(k2||'')&&hz2.fil===null&&hz2.n===100,'au clavier : Tab puis Entrée ouvre le secteur suivant (« '+k2+' ») ; « ‹ Tous » ramène à la carte entière');
+ok(/^Tous /.test(k2||'')&&hz2.fil===null&&hz2.n===100,'au clavier : Tab puis Entrée ouvre le secteur suivant (« '+k2+' ») ; « ‹ Tous » ramène à la carte entière');
 // Une case cliquée ouvre son secteur ; + agrandit (la carte glisse sous la souris), recadrer revient ; ⌘ / Ctrl + molette agrandit.
 hc=await hmCase('MSFT');await p.mouse.click(hc.x,hc.y);await p.waitForTimeout(150);
 hz=await hmLire();
 await p.evaluate(()=>mtHmOuvrir(null));await p.waitForTimeout(100);
-ok(hz.fil==='Tous • Services technologiques','un clic sur une case ouvre son secteur (« '+hz.fil+' »)');
+ok(hz.fil==='Tous Services technologiques','un clic sur une case ouvre son secteur (« '+hz.fil+' »)');
 hc=await hmCase('NVDA');await p.mouse.move(hc.x,hc.y);
 await p.evaluate(()=>document.querySelector('.mt-b-carte .mt-hm-zb[data-mf="hm-zp"]').click());await p.waitForTimeout(150);
 let hk=await hmLire();
@@ -988,8 +992,8 @@ ok(tx.leg.join(' | ')==='Baisse 0 % | Statu quo 80 %−2 | Hausse 20 %+2'&&tx.di
 ok(tx.traj.length===8&&tx.pts===9&&/^28 oct\..*\+5 pb3,75 – 4,00 % · 80 %$/.test(tx.traj[0])&&/^9 déc\.\*.*\+27 pb4,00 – 4,25 % · 72 %$/.test(tx.traj[1]),'la trajectoire attendue, réunion par réunion : '+tx.traj.slice(0,3).join(' · ')+'…');
 ok(/^Estimation Minotor d’après les contrats fed funds \(méthode FedWatch\)/.test(tx.src)&&/pas l’outil du CME/.test(tx.src),'dit clairement : « '+tx.src.slice(0,90)+'… »');
 // Les obligations : MarketWatch (relevé du 9 octobre) pour 2, 10 et 30 ans ; le 3 mois et le 5 ans à la clôture du Trésor.
-ok(tx.obl.join(' | ')==='3 mois 4,250 % ▲ +2 pb | 2 ans 4,797 % ▲ +2,9 pb | 5 ans 5,020 % ▲ +3 pb | 10 ans 5,237 % ▲ +0,4 pb | 30 ans 5,602 % ▼ −0,6 pb'&&tx.sp===3&&/^Différé ~\d+ min$/.test(tx.etat),
-  'les obligations, un bloc à part : '+tx.obl.join(' · ')+', courbes du jour, retard dit (« '+tx.etat+' »)');
+ok(tx.obl.join(' | ')==='3 mois 4,250 % ▲ +2 pb | 2 ans 4,797 % ▲ +2,9 pb | 5 ans 5,020 % ▲ +3 pb | 10 ans 5,237 % ▲ +0,4 pb | 30 ans 5,602 % ▼ −0,6 pb'&&tx.sp===3&&/^À \d\d:\d\d$/.test(tx.etat),
+  'les obligations, un bloc à part : '+tx.obl.join(' · ')+', courbes du jour, l’heure des rendements (« '+tx.etat+' »)');
 ok(tx.graphe>0&&tx.courbe===3,'les obligations : le graphique (bougies de 5 min, d’office) et la courbe des taux (trois dates)');
 ok(tx.pentes.length===3&&/^Pente 2 – 10 anss’aplatit \(−2,5 pb\)\+44 pb$/.test(tx.pentes[0])&&/^Pente 10 – 30 anss’aplatit \(−1 pb\)\+36,5 pb$/.test(tx.pentes[1])&&!tx.inv,'les pentes : '+tx.pentes.join(' · '));
 ok(/^Fed le 28 oct\. : statu quo 80 % · 10 ans 5,237 % \(\+0,4 pb\)$/.test(tx.bf),'le briefing peut citer la Fed et le 10 ans : « '+tx.bf+' »');
@@ -1225,7 +1229,7 @@ await p.screenshot({path:S+'shots/mt_ouverture_'+W+'.png'});
 cotes.cotes.NQ=cote(31380,30976);
 await p.evaluate(()=>mtCotes());await p.waitForTimeout(300);await p.clock.runFor(300);
 const jn=await p.evaluate(()=>MTA.journal.filter(j=>/^NQ passe/.test(j.titre)).map(j=>j.titre+' — '+j.texte));
-ok(jn.some(t=>/NQ passe au-dessus du plus haut de la veille/.test(t)&&/PDH 31,369\.75/.test(t)&&/différé/.test(t)),'une cassure de niveau, cours différé dit : '+jn.join(' | '));
+ok(jn.some(t=>/NQ passe au-dessus du plus haut de la veille/.test(t)&&/PDH 31,369\.75/.test(t)&&!/différé/i.test(t)),'une cassure de niveau, sans « différé » : '+jn.join(' | '));
 cotes.cotes.NQ=cote(31000,30976);
 
 // ── Le direct estimé (séance de Wall Street) : NQ, ES et Dow d'après leur indice, toutes les 5 s ──
@@ -1255,7 +1259,7 @@ await p.locator('#mt-tick').screenshot({path:S+'shots/mt_direct_bandeau_'+W+'.pn
 // Un estimé de plus de 30 s ne sert plus : le cours différé revient, dit comme tel.
 await p.evaluate(()=>{MT.direct.t=Date.now()-60000;mtDirectMaj()});await p.waitForTimeout(150);
 const d3=await dirLire();
-ok(d3.pil.startsWith('Différé')&&d3.prix==='31,000.00'&&d3.dif==='Différé'&&!/\*/.test(d3.tk),'estimé trop vieux (source muette) : retour au cours différé, « '+d3.pil+' »');
+ok(d3.pil===''&&d3.prix==='31,000.00'&&d3.dif===''&&!/\*/.test(d3.tk),'estimé trop vieux (source muette) : retour au dernier cours, sans rien dire (« '+d3.pil+' »)');
 direct=null;await p.evaluate(()=>{MT.direct.d=null;mtDirectMaj()});
 
 // ── L'heure de flat : 15, 5 et 1 min avant ──

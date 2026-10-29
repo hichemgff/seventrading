@@ -281,7 +281,6 @@ var LX_FORMES={
   'atm':['stratégie ATM'],
   'replay':['replay de marché','market replay'],
   'simulation':['compte de simulation','paper trading','compte démo'],
-  'donnees-differees':['données en différé','différé'],
   'vps':['=VPS'],
   'heatmap':['heatmap de liquidité','bookmap'],
   'csv':['relevé CSV','=CSV'],

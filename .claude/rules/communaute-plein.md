@@ -37,7 +37,11 @@ wow ». Déployé directement (sans aperçu). Rien n'a changé dans les rubrique
   (`cmxClavier`, écouté en capture sur `window`) : un panneau de la barre se ferme ; sinon, rien d'autre d'ouvert (publication
   en grand, feuille, menu, story, liste, fenêtre de l'app, `cmxCouvert`) et pas dans un champ : une conversation se referme, puis
   la rubrique d'avant revient (`cmmEchap`), puis la Communauté se referme. Pas de plein écran pendant la visite guidée ni
-  l'onboarding, ni dans l'ancien thème. Le rail du Fil se colle sous la barre (`cmRailCaler` enveloppé) ; les bulles des
+  l'onboarding, ni dans l'ancien thème. **Toute la largeur de l'écran** (demande de l'utilisateur, 29 octobre 2026, capture à
+  l'appui : « il faut que ça prenne l'ensemble de la page, les bandes noires à droite et à gauche ne servent à rien ») :
+  `#view-commu>.container` perd ses 1 400 px (`plein.css`, marges de 16 à 36 px, `clamp(16px,1.7vw,36px)`) ; sur un grand écran le
+  Fil passe en trois colonnes (voir « Le Fil » dans `communaute-2`), les autres rubriques s'étirent. Le rail du Fil (ou chacune de
+  ses deux colonnes) se colle sous la barre (`cmRailCaler` enveloppé : la hauteur de `#cmx-barre` + 16 px) ; les bulles des
   notifications arrivent sous elle (`ntfBanc` enveloppé). Mouvement réduit : rien ne bouge (ni View Transition, ni arrivée).
 - **L'Activité** (le cœur de la barre, `cmxActivite`, comme sur Instagram) : les demandes d'abonnement à traiter (Accepter ·
   Refuser), puis les likes, les commentaires et les nouveaux abonnés (« Suivre en retour »), rangés **Nouveau · Aujourd'hui ·
@@ -95,7 +99,7 @@ wow ». Déployé directement (sans aperçu). Rien n'a changé dans les rubrique
     10 ans, or, pétrole, bitcoin (`CMK_COTES`) — le cours, la séance en petite courbe, la variation dans une pastille pleine
     (verte en hausse, rouge en baisse ; **la volatilité et le taux à 10 ans en gris** : leur hausse n'est ni un gain ni une perte,
     `CMK_NEUTRES`) ; six puis « Voir les 4 autres » ; les cotes différées de `api/marche?q=cotes`, celles du Mode Trading quand
-    elles sont plus fraîches ; « Différé · lu à 14:32 » (heure de Paris). **Au téléphone** (conteneur du Fil sous 870 px), une
+    elles sont plus fraîches ; « Lu à 14:32 » (heure de Paris ; plus de « Différé », 29 octobre 2026). **Au téléphone** (conteneur du Fil sous 870 px), une
     bande qui défile en tête du Fil (`cmkBandeHTML`) ;
   - **« Aujourd'hui »** : les annonces américaines fortes du jour (l'agenda, `cmkAnnonces` ; sinon celles du prochain jour de
     bourse), l'heure de Paris et le compte à rebours en orange, **« Commenter »** qui joint l'annonce au compositeur ;

@@ -23,7 +23,7 @@ compte la page `learning` (`ADM_PAGES`) et la fonction « Learning (leçons, car
 leçons lues, quiz des leçons). Des définitions et des méthodes décrites, **jamais un conseil d'achat ou de vente ni une promesse
 de gain** ; une règle de prop firm se dit « selon la firme ».
 - **Le pupitre** `.lrn-salle` (le verre du site ; le mot « LEARNING » géant, le seul de la page, `.lrn-s-mot` dans la liste des
-  mots géants d'`apple.css`) : « Learning · 63 leçons · 269 termes · 44 annonces », « La bibliothèque du trader » et sa phrase,
+  mots géants d'`apple.css`) : « Learning · 63 leçons · 268 termes · 44 annonces », « La bibliothèque du trader » et sa phrase,
   **la recherche de toute la bibliothèque** `#lrn-q` (combobox, jamais redessinée : elle garde la main ; la liste `#lrn-res`,
   options `lrn-r-N` rangées en groupes `.lrn-res-g` — Leçons, Dans le dictionnaire, Prop firms, Parcours — ; sans accents ni
   casse, le titre d'abord, `lrnChercher` / `lrnScoreL` ; flèches, Entrée, Échap ferme puis vide ; dans l'onglet Dictionnaire, elle
@@ -104,7 +104,7 @@ de gain** ; une règle de prop firm se dit « selon la firme ».
   du jour sont ceux de Learning.
   - **Les données** (`lexique.js`) : `DICO_CATS` (9 catégories, chacune à sa couleur d'identité — Prop firms azur `#74B2F8`,
     Risque magenta `#FD6CD4`, Ordres argent `#DCDFE5`, Futures bleu `#4F76E2`, Analyse violet `#A852F1`, Macro orange `#F87103`,
-    Statistiques lavande `#C2B5FD`, Psychologie rose `#FDBDD7`, Outils acier `#8990A3`), `DICO_TERMES` (**269 termes**, `{i, t,
+    Statistiques lavande `#C2B5FD`, Psychologie rose `#FDBDD7`, Outils acier `#8990A3`), `DICO_TERMES` (**268 termes** — « Données en différé » retirée le 29 octobre 2026, `{i, t,
     en, c, d, x, l, m, a}` : nom, nom anglais, catégorie, définition en 1 à 3 phrases, exemple chiffré, termes liés, endroit de
     Minotor, mots de recherche) et `DICO_MINOTOR` (clé → [libellé, ouverture]). Chiffres des contrats vérifiés (CME) : NQ 20 $ le
     point / 5 $ le tick de 0,25, MNQ 2 $ / 0,50 $, ES 50 $ / 12,50 $, MES 5 $ / 1,25 $, YM 5 $, RTY 5 $ le tick de 0,10, CL 10 $ le

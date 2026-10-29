@@ -501,8 +501,9 @@ function mtTkCote(x,q){
 }
 function mtTkDif(){
   var est=MT_TICK.some(function(x){return mtEst(x[0])});
-  return est?{t:'Direct estimé',tip:'NQ, ES et Dow estimés en direct d’après leur indice (à quelques points du vrai cours) ; les autres cours ont quelques minutes de retard'}
-    :{t:'Différé',tip:'Cours des futures et des indices avec quelques minutes de retard'};
+  // Rien n'est dit hors de l'estimé (choix de l'utilisateur, 29 octobre 2026 : plus aucune mention « différé » à l'écran).
+  return est?{est:true,t:'Direct estimé',tip:'NQ, ES et Dow estimés en direct d’après leur indice (à quelques points du vrai cours)'}
+    :{est:false,t:'',tip:''};
 }
 function mtBandeau(){
   var t=document.getElementById('mt-tick');if(!t||!MT.ouvert)return;
@@ -514,7 +515,7 @@ function mtBandeau(){
   }).join('');
   var D=mtTkDif();
   t.innerHTML='<div class="mt-tk-rail"><div class="mt-tk-l">'+items+'</div><div class="mt-tk-l" aria-hidden="true">'+items+'</div></div>'
-    +'<span class="mt-tk-dif'+(D.t==='Différé'?'':' est')+'" data-tip="'+D.tip+'">'+D.t+'</span>';
+    +'<span class="mt-tk-dif est" data-tip="'+D.tip+'"'+(D.est?'':' hidden')+'>'+D.t+'</span>';
 }
 /* Toutes les 5 s, l'estimé change : les cotes se mettent à jour à leur place, sans redessiner le bandeau (son défilement
    repartirait du début). */
@@ -529,7 +530,7 @@ function mtBandeauMaj(){
     el.classList.toggle('est',c.est);
   });
   var D=mtTkDif(),d=t.querySelector('.mt-tk-dif');
-  if(d){d.textContent=D.t;d.setAttribute('data-tip',D.tip);d.classList.toggle('est',D.t!=='Différé')}
+  if(d){d.textContent=D.t;d.setAttribute('data-tip',D.tip);d.hidden=!D.est}
 }
 
 /* ══════════ La grille et ses blocs ══════════
@@ -1777,10 +1778,9 @@ function mtLevels(n){
 function mtB_niveaux(el,x){
   var N=MT.niveaux.n;
   if(!N||!N.NQ){if(x)x.innerHTML='';el.innerHTML=mtAttente(MT.niveaux.err||!!N);return}
-  var der=Math.max.apply(null,Object.keys(N).map(function(k){return N[k].maj||0})),ret=der?Math.round((Date.now()-der*1000)/60000):0,est=mtEst('NQ');
-  // Pendant la séance de Wall Street, le prix est l'estimé en direct (les niveaux, eux, viennent du future différé).
-  if(x)x.innerHTML=est?'<span class="mt-pil mt-pil-dir" data-tip="Le NQ estimé d’après le Nasdaq 100, en direct : à quelques points du vrai cours. Les niveaux viennent du future, différé d’environ 10 min."><i aria-hidden="true"></i>Estimé en direct</span>'
-    :ret>=3?'<span class="mt-pil gris" data-tip="Les cours des futures arrivent avec du retard (source gratuite)">Différé ~'+ret+' min</span>':'';
+  var est=mtEst('NQ');
+  // Pendant la séance de Wall Street, le prix est l'estimé en direct (les niveaux, eux, viennent du future).
+  if(x)x.innerHTML=est?'<span class="mt-pil mt-pil-dir" data-tip="Le NQ estimé d’après le Nasdaq 100, en direct : à quelques points du vrai cours. Les niveaux viennent du future."><i aria-hidden="true"></i>Estimé en direct</span>':'';
   // Le NQ seul (choix de l'utilisateur : plus l'ES).
   el.innerHTML='<div class="mt-nivs">'+['NQ'].filter(function(k){return N[k]}).map(function(k){
     var n=N[k],L=mtLevels(n),p=mtPrixEst(k,n.prix);
@@ -1797,7 +1797,7 @@ function mtB_niveaux(el,x){
           +(s?'<li class="mt-niv-e" aria-hidden="true" style="--g:'+((r.p-s.p)/et*100).toFixed(2)+'"><span>'+mtPts(s.p-r.p).replace('−','')+' pts</span></li>':'');
       }).join('')+'</ol></div>';
   }).join('')+'</div>'
-  +'<p class="mt-src">'+(est?'Prix estimé en direct d’après le Nasdaq 100 (à quelques points du vrai cours) ; niveaux tirés du future, différé d’environ 10 min. ':'')
+  +'<p class="mt-src">'+(est?'Prix estimé en direct d’après le Nasdaq 100 (à quelques points du vrai cours) ; niveaux tirés du future. ':'')
     +'Heures de New York : veille = séance 15:30 → 22:00 (Paris), nuit = depuis la reprise de 00:00 (Paris).</p>';
 }
 
@@ -1884,7 +1884,7 @@ function mtFedTrajHTML(now){
 }
 function mtFedSrc(){
   return '<p class="mt-src mt-fed-src">Estimation Minotor d’après les contrats fed funds (méthode FedWatch) : un calcul à partir des prix, pas l’outil du CME, ni un conseil.'
-    +' Contrats différés d’environ 10 min'+(MT.fed.t?' · mis à jour à '+mtHM(MT.fed.t):'')+(MT.fed.err?' · <span class="ambre">dernier essai sans réponse</span>':'')+'.</p>';
+    +(MT.fed.t?' Mis à jour à '+mtHM(MT.fed.t)+(MT.fed.err?' · <span class="ambre">dernier essai sans réponse</span>':'')+'.':MT.fed.err?' <span class="ambre">Dernier essai sans réponse</span>.':'')+'</p>';
 }
 // La pastille : la prochaine décision et son compte à rebours.
 function mtFedPil(now){
@@ -1928,7 +1928,6 @@ function mtOblEtat(now){
   var jr=K.length?T[K.filter(function(k){return T[k[0]].src!=='tresor'}).concat(K)[0][0]].jour:'',age=now-maj;
   if(tres)return {txt:'Clôture du Trésor'+(jr?' du '+mtDateC(jr):''),court:'clôture du Trésor',tip:'La courbe officielle du Trésor américain, publiée en fin de journée',cls:'gris',k:'tresor'};
   if(age>3*3600e3)return {txt:'Marché fermé · '+mtDateC(jr,{weekday:'short',day:'numeric',month:'short'}),court:'marché fermé',tip:'Le marché des Treasuries ferme de 17 h à 18 h (New York), le week-end et les jours fériés : dernière séance '+mtDateC(jr,{weekday:'long',day:'numeric',month:'long'}),cls:'gris',k:'ferme'};
-  if(age>=3*60000)return {txt:'Différé ~'+Math.round(age/60000)+' min',court:'différé ~'+Math.round(age/60000)+' min',tip:'Rendements différés (source gratuite)',cls:'gris',k:'differe'};
   return {txt:'À '+mtHM(maj),court:'à '+mtHM(maj),tip:'Dernier rendement reçu à '+mtHM(maj),cls:'',k:'direct'};
 }
 /* La série d'une échéance pour un graphique, à son unité de temps : 5 min → 4 h, la séance (api/taux q=serie : Yahoo, ou
@@ -2153,14 +2152,17 @@ function mtB_lourds(el,x){
 }
 
 /* ══════════ La carte thermique du Nasdaq 100 ══════════
-   Dessinée par Minotor, au dessin choisi par l'utilisateur (18 octobre 2026 : celui de la carte d'avant, sans aucun logo) :
-   un cadre noir au filet gris ; les valeurs rangées par secteur, chacun sous son en-tête « Secteur › » (un clic l'ouvre en
-   grand, « ‹ Tous » ou Échap y ramène) ; la surface d'une case = la capitalisation, sa couleur = la variation du jour en
-   sept crans pleins (l'équilibre de −0,5 à +0,5 %, puis trois crans de chaque côté, au pas qui couvre 95 % des valeurs du
-   jour) ; le symbole et la variation en blanc, à la taille de la case, coupés en « ... » quand ils ne tiennent pas. Le
-   pavage « squarified » (Bruls, Huizing et van Wijk) : d'abord les secteurs, puis les valeurs dans chacun. Au survol, le
-   secteur s'éclaire en bleu et la bulle du bas dit le prix, la capitalisation et la variation ; la légende masque ou rend
-   un cran ; + / − / recadrer (et ⌘ ou Ctrl + molette, le pincement d'un pavé tactile) agrandissent la carte, qu'on fait
+   Au design de Minotor (demande de l'utilisateur, 29 octobre 2026 : « refais-moi la carte thermique du Nasdaq en t'appuyant
+   sur notre design à nous » ; elle remplace le dessin d’un autre site du 18 octobre) : posée à même le bloc, sans cadre ; en
+   tête, la largeur du marché (hausses, baisses, et leur poids en barre pleine) ou le secteur ouvert (« ‹ Tous ») ; les valeurs
+   rangées par secteur, chacun sous son en-tête « Secteur › » (un clic l'ouvre en grand, « ‹ Tous » ou Échap y ramène) ; la
+   surface d'une case = la capitalisation, sa couleur = la variation du jour en sept paliers pleins, ceux de la carte des
+   séances des Statistiques (l'équilibre de −0,5 à +0,5 % au gris d'Apple, puis trois paliers de rouge et de vert, au pas qui
+   couvre 95 % des valeurs du jour) ; des cases arrondies, le symbole en demi-gras et la variation dessous, à la taille de la
+   case, coupés en « ... » quand ils ne tiennent pas. Le pavage « squarified » (Bruls, Huizing et van Wijk) : d'abord les
+   secteurs, puis les valeurs dans chacun. Au survol, la case cerclée de blanc, son secteur d'un anneau et la bulle de verre
+   du bas (le nom, la variation, le prix, la capitalisation) ; la légende, une capsule de sept segments, masque ou rend un
+   palier ; + / − / recadrer (et ⌘ ou Ctrl + molette, le pincement d'un pavé tactile) agrandissent la carte, qu'on fait
    glisser. La molette seule fait défiler la salle. Pas les petits logos des entreprises. */
 // Les secteurs (leur nom à l'écran) et le secteur de chaque valeur ; une valeur inconnue (un nouvel entrant) va dans « Divers ».
 var MT_HM_SECT={et:'Technologie électronique',ts:'Services technologiques',rt:'Commerce de détail',co:'Communications',
@@ -2206,8 +2208,8 @@ function mtHmValeurs(D){
   if(R.some(function(x){return x.s==='GOOGL'}))R=R.filter(function(x){return x.s!=='GOOG'});
   return R;
 }
-// Les sept crans (0 à 6 ; 3 = l'équilibre) et leurs couleurs ; le pas, le plus petit qui couvre 95 % des variations du jour.
-var MT_HM_TONS=['#F23645','#B22833','#801922','#3D3D3D','#1A3326','#056636','#089950'];
+// Les sept paliers (0 à 6 ; 3 = l'équilibre) : leurs couleurs sont dans trading.css (.c0 … .c6, et en clair dans clair.css) ;
+// le pas, le plus petit qui couvre 95 % des variations du jour.
 var MT_HM_PAS=[.5,1,1.5,2,2.5,3,4,5,7.5,10,15,20];
 function mtHmPas(R){
   var A=R.map(function(x){return Math.abs(x.pct)}).sort(function(a,b){return a-b}),q=A.length?A[Math.min(A.length-1,Math.floor(.95*A.length))]:0;
@@ -2220,12 +2222,13 @@ function mtHmPct(p,leg){
   var t=Math.abs(p).toLocaleString('fr-FR',leg?{maximumFractionDigits:2}:{minimumFractionDigits:2,maximumFractionDigits:2});
   return (p<0?'−':p>0&&!leg?'+':'')+t+'%';
 }
+// La capitalisation en milliards de dollars, comme on la dit en français (« 4 976 Md$ », « 394,8 Md$ »).
 function mtHmCap(c){
-  var U=[[1e12,'T'],[1e9,'B'],[1e6,'M'],[1e3,'K']];
-  for(var i=0;i<U.length;i++)if(c>=U[i][0])return (c/U[i][0]).toLocaleString('fr-FR',{maximumFractionDigits:2})+' '+U[i][1];
-  return String(Math.round(c));
+  if(c>=1e9){var m=c/1e9;return m.toLocaleString('fr-FR',{maximumFractionDigits:m>=1000?0:1})+' Md$'}
+  if(c>=1e6)return Math.round(c/1e6).toLocaleString('fr-FR')+' M$';
+  return Math.round(c).toLocaleString('fr-FR')+' $';
 }
-function mtHmPrix(p){return p>0?p.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2}):'—'}
+function mtHmPrix(p){return p>0?p.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' $':'—'}
 // Un texte à la largeur qu'il a : entier, sinon coupé en « ... » (au moins un caractère, sauf pour un en-tête : « ... » seul).
 function mtHmCtx(){if(!MT.hmCtx)MT.hmCtx=document.createElement('canvas').getContext('2d');return MT.hmCtx}
 function mtHmCoupe(ctx,t,max,min){
@@ -2235,13 +2238,11 @@ function mtHmCoupe(ctx,t,max,min){
   return '';
 }
 var MT_HM_SVG={
-  chev:'<svg viewBox="0 0 5 8" aria-hidden="true"><path d="M.7.7 4.2 4 .7 7.3" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  tous:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.2 6.6 8.8 12l5.4 5.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  plus:'<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 5.5v17M5.5 14h17" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>',
-  moins:'<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M5.5 14h17" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>',
-  cadre:'<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M6 6l5 5m0-4v4H7m15-5-5 5m0-4v4h4M6 22l5-5m0 4v-4H7m15 5-5-5m0 4v-4h4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  cap:'<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M7 12V7h5m4 0h5v5m0 4v5h-5m-4 0H7v-5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  var:'<svg viewBox="0 0 28 28" aria-hidden="true"><rect x="6" y="6" width="7" height="7" rx="1" fill="#F23645"/><rect x="15" y="6" width="7" height="7" rx="1" fill="#B22833"/><rect x="6" y="15" width="7" height="7" rx="1" fill="#056636"/><rect x="15" y="15" width="7" height="7" rx="1" fill="#089950"/></svg>'
+  chev:'<svg viewBox="0 0 5 8" aria-hidden="true"><path d="M.8.8 4.2 4 .8 7.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  tous:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  moins:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  cadre:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9.5V5h4.5M14.5 5H19v4.5M19 14.5V19h-4.5M9.5 19H5v-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 };
 function mtB_carte(el){
   var N=MT.ndx,D=N.d;
@@ -2256,29 +2257,42 @@ function mtB_carte(el){
   var resume=R.length+' valeurs : '+up+' en hausse, '+dn+' en baisse'+(h1?' ; plus forte hausse : '+(h1.n||h1.s)+' ('+mtHmPct(h1.pct)+')':'')+(b1&&b1!==h1?' ; plus forte baisse : '+(b1.n||b1.s)+' ('+mtHmPct(b1.pct)+')':'');
   var z=el.querySelector('.mt-hm');
   if(!z){
-    // data-carre : le filet des coins de v12.js laisse les cases nettes (il en ferait des pastilles) ; data-casse : les libellés
-    // en capitales de la bulle restent en capitales (la couche v2 efface aussi text-transform).
+    // data-carre : le filet des coins de v12.js laisse les cases à leur arrondi (il en ferait des pastilles) ; data-casse : le
+    // normaliseur de casse de la couche v2 laisse les symboles en capitales.
     el.innerHTML='<div class="mt-carte" data-carre data-casse="non">'
-        +'<div class="mt-hm-fil" hidden><button type="button" class="mt-hm-tous" data-mf="hm-tous" aria-label="Revenir à tous les secteurs" onclick="mtHmOuvrir(null)">'+MT_HM_SVG.tous+'<span>Tous</span></button>'
-          +'<span class="mt-hm-pt" aria-hidden="true">•</span><b class="mt-hm-sn"></b></div>'
+        +'<div class="mt-hm-tete">'
+          +'<div class="mt-hm-fil" hidden><button type="button" class="mt-hm-tous" data-mf="hm-tous" aria-label="Revenir à tous les secteurs" onclick="mtHmOuvrir(null)">'+MT_HM_SVG.tous+'<span>Tous</span></button>'
+            +'<b class="mt-hm-sn"></b></div>'
+          +'<div class="mt-hm-larg"></div></div>'
         +'<div class="mt-hm" role="group"><div class="mt-hm-sc"></div>'
           +'<div class="mt-hm-zm"><div class="mt-hm-zg"><button type="button" class="mt-hm-zb" data-mf="hm-zp" aria-label="Agrandir la carte" onclick="mtHmZoomer(1)">'+MT_HM_SVG.plus+'</button>'
             +'<button type="button" class="mt-hm-zb" data-mf="hm-zm" aria-label="Réduire la carte" onclick="mtHmZoomer(-1)">'+MT_HM_SVG.moins+'</button></div>'
             +'<button type="button" class="mt-hm-zb" data-mf="hm-zc" aria-label="Recadrer la carte" onclick="mtHmZoomer(0)">'+MT_HM_SVG.cadre+'</button></div>'
           +'<div class="mt-hm-b" aria-hidden="true"></div></div>'
-        +'<div class="mt-hm-lg" role="group" aria-label="Légende : les crans de variation (un clic masque ou rend un cran)"></div>'
+        +'<div class="mt-hm-lg" role="group" aria-label="Légende : les paliers de variation (un clic masque ou rend un palier)"></div>'
       +'</div>'
       +'<p class="mt-src mt-hm-src"></p>';
     z=el.querySelector('.mt-hm');
     mtHmLier(z);
   }
   z.setAttribute('aria-label','La carte du Nasdaq 100, par secteur. '+resume+'.');
-  el.querySelector('.mt-hm-src').textContent='Carte Minotor · couleur = variation du jour'+(N.t?' · mis à jour à '+mtHM(N.t):'')+(N.err?' · dernier essai sans réponse':'');
+  el.querySelector('.mt-hm-src').textContent='Carte Minotor · taille = capitalisation · couleur = variation du jour'+(N.t?' · mis à jour à '+mtHM(N.t):'')+(N.err?' · dernier essai sans réponse':'');
   MT.carteZ=z;
   mtCarteDessiner(z);
   if(!z._ro&&window.ResizeObserver){z._ro=new ResizeObserver(function(){mtCarteDessiner(z)});z._ro.observe(z)}
 }
-// L'état de la carte (le temps d'une ouverture de la salle) : le secteur ouvert, l'agrandissement et le glissé, les crans masqués.
+// La largeur du marché (de la carte entière ou du secteur ouvert) : les hausses et les baisses, puis leur poids — la part de
+// la capitalisation en hausse, stable et en baisse — en barre pleine (le vert et le rouge d'Apple, le gris à l'équilibre).
+function mtHmLargHTML(L){
+  var up=0,dn=0,cu=0,cd=0,cz=0;
+  L.forEach(function(x){if(x.pct>0){up++;cu+=x.cap}else if(x.pct<0){dn++;cd+=x.cap}else cz+=x.cap});
+  var tot=cu+cd+cz;if(!tot)return '';
+  var pc=function(v){return Math.round(v/tot*100)+' %'},seg=function(c,v){return v?'<i class="'+c+'" style="flex:'+(v/tot*100).toFixed(2)+' 1 0"></i>':''};
+  var tip='Le poids en hausse : '+pc(cu)+(cz?' · stable : '+pc(cz):'')+' · en baisse : '+pc(cd)+' (la part de la capitalisation)';
+  return '<span class="mt-hm-lt"><b class="lh">'+up+'</b> en hausse<span aria-hidden="true"> · </span><b class="lb">'+dn+'</b> en baisse</span>'
+    +'<span class="mt-hm-lp" role="img" aria-label="'+esc(tip)+'" data-tip="'+esc(tip)+'">'+seg('lh',cu)+seg('le',cz)+seg('lb',cd)+'</span>';
+}
+// L'état de la carte (le temps d'une ouverture de la salle) : le secteur ouvert, l'agrandissement et le glissé, les paliers masqués.
 function mtHmEtat(){if(!MT.carteV)MT.carteV={sect:null,k:1,ox:0,oy:0,cache:[]};return MT.carteV}
 function mtHmBorner(V,W,H){V.ox=Math.max(0,Math.min(W*V.k-W,V.ox));V.oy=Math.max(0,Math.min(H*V.k-H,V.oy))}
 function mtHmPose(z){var V=mtHmEtat(),sc=z.querySelector('.mt-hm-sc');if(sc)sc.style.transform='translate('+(-V.ox).toFixed(1)+'px,'+(-V.oy).toFixed(1)+'px)'}
@@ -2290,6 +2304,8 @@ function mtCarteDessiner(z,force){
   var fil=car.querySelector('.mt-hm-fil');
   if(fil){if(fil.hidden!==!V.sect)fil.hidden=!V.sect;if(V.sect)fil.querySelector('.mt-hm-sn').textContent=MT_HM_SECT[V.sect]||''}
   car.classList.toggle('ouvert',!!V.sect);
+  var lg=car.querySelector('.mt-hm-larg'),ls=MT.ndx.t+'|'+(V.sect||'')+'|'+R.length;
+  if(lg&&lg._sig!==ls){lg._sig=ls;lg.innerHTML=mtHmLargHTML(V.sect?R.filter(function(x){return mtHmSecteur(x.s)===V.sect}):R)}
   mtHmLegendeRendre(car,w);
   var W=z.clientWidth,H=z.clientHeight;if(W<40||H<40)return;
   mtHmBorner(V,W,H);
@@ -2302,30 +2318,33 @@ function mtCarteDessiner(z,force){
   var vis=R.filter(function(x){return V.cache.indexOf(mtHmCran(x.pct,w))<0});
   var n1=function(v){return v.toFixed(1)+'px'};
   // Une case : la police suit sa taille ; le symbole entier ou rien, la variation coupée en « −5,0... » au besoin ; une petite
-  // case garde le symbole seul, une minuscule ne dit rien (mais reste : chaque valeur a sa case, même d'un pixel).
+  // case garde le symbole seul, une minuscule ne dit rien (mais reste : chaque valeur a sa case, même d'un pixel). L'arrondi
+  // suit la taille (6 px, 3 px, puis presque net).
   var tuile=function(x,X,Y,TW,TH,dx,dy){
     TW=Math.max(0,TW);TH=Math.max(0,TH);
     var f=TH>=166&&TW>=120?24:TH>=128&&TW>=96?18:TH>=88&&TW>=70?14:TH>=56&&TW>=52?12:11;
-    var deux=f>11||TH>=30&&TW>=26,un=deux||TH>=14&&TW>=18,t='',p='';
-    if(un){ctx.font=f+'px '+fam;t=ctx.measureText(x.s).width<=TW-8?x.s:'';if(t&&deux)p=mtHmCoupe(ctx,mtHmPct(x.pct),TW-8,3)}
-    return '<div class="mt-hm-t c'+mtHmCran(x.pct,w)+'" data-s="'+esc(x.s)+'" aria-hidden="true" style="left:'+n1(X-dx)+';top:'+n1(Y-dy)+';width:'+n1(TW)+';height:'+n1(TH)+(t||p?';font-size:'+f+'px':'')+'">'
+    var deux=f>11||TH>=30&&TW>=26,un=deux||TH>=14&&TW>=18,t='',p='',m=Math.min(TW,TH);
+    if(un){ctx.font='600 '+f+'px '+fam;t=ctx.measureText(x.s).width<=TW-8?x.s:'';if(t&&deux){ctx.font='500 '+(f*.86).toFixed(2)+'px '+fam;p=mtHmCoupe(ctx,mtHmPct(x.pct),TW-8,3)}}
+    return '<div class="mt-hm-t c'+mtHmCran(x.pct,w)+(m>=36?'':m>=12?' m':' p')+'" data-s="'+esc(x.s)+'" aria-hidden="true" style="left:'+n1(X-dx)+';top:'+n1(Y-dy)+';width:'+n1(TW)+';height:'+n1(TH)+(t||p?';font-size:'+f+'px':'')+'">'
       +(t?'<b>'+esc(t)+'</b>':'')+(p?'<i>'+esc(p)+'</i>':'')+'</div>';
   };
   if(V.sect){
-    mtPaver(vis.filter(function(x){return mtHmSecteur(x.s)===V.sect}).map(function(x){return {v:x.cap,x:x}}),1,1,VW-2,VH-2)
+    mtPaver(vis.filter(function(x){return mtHmSecteur(x.s)===V.sect}).map(function(x){return {v:x.cap,x:x}}),-1,-1,VW+2,VH+2)
       .forEach(function(c){h+=tuile(c.o.x,c.x+1,c.y+1,c.w-2,c.h-2,0,0)});
   }else{
     var S={};
     vis.forEach(function(x){var k=mtHmSecteur(x.s);(S[k]=S[k]||{k:k,v:0,L:[]}).L.push({v:x.cap,x:x});S[k].v+=x.cap});
-    mtPaver(Object.keys(S).map(function(k){return S[k]}),2,2,VW-4,VH-4).forEach(function(r){
-      var G=r.o,nom=MT_HM_SECT[G.k]||G.k,lib='',tete=r.h>=28&&r.w>=10,cx=r.w>=8?3:0;
-      // L'en-tête (19 px) : le nom et son chevron, à la largeur du secteur (« Commerce de... › », puis « ... › ») ; trop étroit, la
+    // Les secteurs à 3 px du bord et à 6 px l'un de l'autre (la place de l'anneau du survol) ; leurs cases à 2 px l'une de l'autre.
+    mtPaver(Object.keys(S).map(function(k){return S[k]}),0,0,VW,VH).forEach(function(r){
+      var G=r.o,nom=MT_HM_SECT[G.k]||G.k,lib='',sx=r.x+3,sy=r.y+3,sw=r.w-6,sh=r.h-6,tete=sh>=28&&sw>=12;
+      if(sw<=0||sh<=0)return;
+      // L'en-tête (22 px) : le nom et son chevron, à la largeur du secteur (« Commerce de... › », puis « ... › ») ; trop étroit, la
       // place reste prise, sans nom ; un secteur trop bas n'a pas d'en-tête (ses cases prennent toute sa hauteur).
-      if(tete){ctx.font='13px '+fam;lib=mtHmCoupe(ctx,nom,r.w-22,0)}
-      h+='<div class="mt-hm-s" data-k="'+G.k+'" style="left:'+n1(r.x)+';top:'+n1(r.y)+';width:'+n1(r.w)+';height:'+n1(r.h)+'">'
+      if(tete){ctx.font='600 12px '+fam;lib=mtHmCoupe(ctx,nom,sw-18,0)}
+      h+='<div class="mt-hm-s" data-k="'+G.k+'" style="left:'+n1(sx)+';top:'+n1(sy)+';width:'+n1(sw)+';height:'+n1(sh)+'">'
         +(tete?'<button type="button" class="mt-hm-h" data-k="'+G.k+'" data-mf="hm-'+G.k+'" aria-label="'+esc(nom+' : '+G.L.length+' valeur'+(G.L.length>1?'s':'')+'. Ouvrir le secteur en grand')+'" onclick="mtHmOuvrir(this.dataset.k)">'
           +(lib?'<span>'+esc(lib)+'</span>'+MT_HM_SVG.chev:'')+'</button>':'');
-      mtPaver(G.L,r.x+cx,r.y+(tete?18:cx),r.w-2*cx,r.h-(tete?21:2*cx)).forEach(function(c){h+=tuile(c.o.x,c.x+1,c.y+1,c.w-2,c.h-2,r.x,r.y)});
+      mtPaver(G.L,sx-1,sy+(tete?21:-1),sw+2,sh-(tete?20:-2)).forEach(function(c){h+=tuile(c.o.x,c.x+1,c.y+1,c.w-2,c.h-2,sx,sy)});
       h+='</div>';
     });
   }
@@ -2335,7 +2354,8 @@ function mtCarteDessiner(z,force){
   if(z._bs){var bx=R.find(function(x){return x.s===z._bs});mtHmBulle(z,bx&&V.cache.indexOf(mtHmCran(bx.pct,w))<0&&(!V.sect||mtHmSecteur(bx.s)===V.sect)?bx:null,true)}
   if(mf&&document.activeElement!==ae){var n=z.querySelector('[data-mf="'+mf+'"]');if(n)try{n.focus({preventScroll:true})}catch(_){}}
 }
-// La légende : sept crans, chacun un bouton qui masque ou rend ses valeurs (la carte se repave sans elles).
+// La légende : une capsule de sept segments, chacun à la couleur de son palier et un bouton qui masque ou rend ses valeurs
+// (la carte se repave sans elles) ; masqué, le segment passe au gris.
 function mtHmLegendeRendre(car,w){
   var lg=car.querySelector('.mt-hm-lg');if(!lg)return;
   var V=mtHmEtat(),sig=w+'|'+V.cache.join(',');if(lg._sig===sig)return;lg._sig=sig;
@@ -2344,8 +2364,8 @@ function mtHmLegendeRendre(car,w){
   var lab=[-c[2],-c[1],-c[0],0,c[0],c[1],c[2]];
   var tip=['Moins de '+sg(-b[2]),sg(-b[2])+' à '+sg(-b[1]),sg(-b[1])+' à '+sg(-b[0]),sg(-b[0])+' à '+sg(b[0]),sg(b[0])+' à '+sg(b[1]),sg(b[1])+' à '+sg(b[2]),'Plus de '+sg(b[2])];
   lg.innerHTML=lab.map(function(v,i){var on=V.cache.indexOf(i)<0;
-    return '<button type="button" class="mt-hm-li'+(on?'':' off')+'" data-i="'+i+'" data-mf="hm-l'+i+'" aria-pressed="'+on+'" data-tip="'+esc(tip[i])+'" aria-label="'+esc(tip[i]+(on?' : affiché. Masquer ce cran':' : masqué. Afficher ce cran'))+'" onclick="mtHmLegende(this)">'
-      +'<span>'+mtHmPct(v,1)+'</span><i style="background:'+MT_HM_TONS[i]+'"></i></button>'}).join('');
+    return '<button type="button" class="mt-hm-li c'+i+(on?'':' off')+'" data-i="'+i+'" data-mf="hm-l'+i+'" aria-pressed="'+on+'" data-tip="'+esc(tip[i])+'" aria-label="'+esc(tip[i]+(on?' : affiché. Masquer ce palier':' : masqué. Afficher ce palier'))+'" onclick="mtHmLegende(this)">'
+      +'<span>'+mtHmPct(v,1)+'</span></button>'}).join('');
   if(af!=null){var n=lg.querySelector('[data-i="'+af+'"]');if(n)try{n.focus({preventScroll:true})}catch(_){}}
 }
 function mtHmLegende(b){
@@ -2354,17 +2374,18 @@ function mtHmLegende(b){
   V.cache.sort();
   var z=MT.carteZ;if(z&&z.isConnected)mtCarteDessiner(z,true);
 }
-// La bulle du bas : le symbole, le prix, la capitalisation et la variation de la case survolée (ou touchée).
+// La bulle du bas, en verre : le symbole et le nom, puis la variation (en vert ou en rouge), le prix et la capitalisation de la
+// case survolée (ou touchée).
 function mtHmVal(s){var D=MT.ndx.d;return D?mtHmValeurs(D).find(function(x){return x.s===s})||null:null}
 function mtHmBulle(z,x,rendre){
   var b=z.querySelector('.mt-hm-b');if(!b)return;
   if(!x){b.classList.remove('on');z._bs='';return}
   if(!rendre&&z._bs===x.s&&b.classList.contains('on'))return;
   z._bs=x.s;
-  b.innerHTML='<b class="mt-hm-bn">'+esc(x.s)+'</b>'
-    +'<span class="mt-hm-bi prix"><span><b>'+mtHmPrix(x.p)+'</b><em>PRIX</em></span></span>'
-    +'<span class="mt-hm-bi">'+MT_HM_SVG.cap+'<span><b>'+mtHmCap(x.cap)+'</b><em>CAPITALISATION BOURSIÈRE</em></span></span>'
-    +'<span class="mt-hm-bi">'+MT_HM_SVG.var+'<span><b>'+mtHmPct(x.pct)+'</b><em>VARIATION DU JOUR</em></span></span>';
+  b.innerHTML='<span class="mt-hm-bt"><b class="mt-hm-bn">'+esc(x.s)+'</b>'+(x.n&&x.n!==x.s?'<small>'+esc(x.n)+'</small>':'')+'</span>'
+    +'<span class="mt-hm-bi"><em>Variation</em><b class="'+(x.pct>0?'lh':x.pct<0?'lb':'')+'">'+mtHmPct(x.pct)+'</b></span>'
+    +'<span class="mt-hm-bi"><em>Prix</em><b>'+mtHmPrix(x.p)+'</b></span>'
+    +'<span class="mt-hm-bi"><em>Capitalisation</em><b>'+mtHmCap(x.cap)+'</b></span>';
   b.classList.add('on');
 }
 // Les gestes : survoler (la bulle), toucher (la bulle reste), cliquer une case (son secteur en grand), glisser la carte

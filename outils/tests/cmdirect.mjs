@@ -124,8 +124,8 @@ const lives=(R||[]).filter(x=>x.live);
 ok(lives.length===2&&lives[0].u==='moi'&&lives[1].u==='u2','le rail : toi d’abord, puis Eyniss, en direct');
 ok(lives.every(x=>x.anneau===ROUGE&&x.pa==='EN DIRECT'&&x.paFond===ROUGE),'l’anneau au rouge des badges d’Apple, la pastille « EN DIRECT »');
 ok(lives.every(x=>x.paDedans&&x.paNom),'la pastille tient dans sa case, sans toucher au nom');
-ok(lives[0]&&lives[0].nom==='Ta séance'&&/ce que voient tes abonnés/.test(lives[0].lab)&&lives[1]&&lives[1].nom==='Eyniss'&&/^depuis \d\d:\d\d$/.test(lives[1].em)&&/5 minutes de différé/.test(lives[1].lab),
-  'chacun dit ce qu’il ouvre : « Ta séance » (ce que voient tes abonnés), « Eyniss · depuis '+(lives[1]&&lives[1].em.slice(7))+' » (5 minutes de différé)');
+ok(lives[0]&&lives[0].nom==='Ta séance'&&/ce que voient tes abonnés/.test(lives[0].lab)&&lives[1]&&lives[1].nom==='Eyniss'&&/^depuis \d\d:\d\d$/.test(lives[1].em)&&/5 minutes de décalage/.test(lives[1].lab),
+  'chacun dit ce qu’il ouvre : « Ta séance » (ce que voient tes abonnés), « Eyniss · depuis '+(lives[1]&&lives[1].em.slice(7))+' » (5 minutes de décalage)');
 ok(R.filter(x=>/Eyniss/.test(x.lab||'')).length===1&&!R.some(x=>/Ta séance, /.test(x.lab||''))&&!R.some(x=>x.nom==='Ta séance'&&!x.live),'son direct prend la place de sa story (et le tien de la tienne) : jamais deux fois');
 ok(!R.some(x=>x.live&&['u3','u4','u5'].includes(x.u)),'pas en direct : un trader qu’on ne suit pas, un direct muet depuis 5 min, un direct fini');
 ok(await p.evaluate(()=>!Object.keys(CML.vus).includes('u3')),'on ne lit que les traders qu’on suit');
@@ -143,7 +143,7 @@ const vue=()=>p.evaluate(()=>{const o=document.getElementById('cm-live');if(!o||
     x:(()=>{const b=o.querySelector('.cml-x').getBoundingClientRect();return Math.round(Math.min(b.width,b.height))})(),
     deb:f.scrollWidth>f.clientWidth+1,modal:f.getAttribute('aria-modal')}});
 let V=await vue();
-ok(V&&V.t==='Eyniss'&&V.badge==='EN DIRECT'&&/Différé de 5 min · depuis \d\d:\d\d/.test(V.em)&&V.modal==='true','la visionneuse : Eyniss, « EN DIRECT », « Différé de 5 min · depuis … »');
+ok(V&&V.t==='Eyniss'&&V.badge==='EN DIRECT'&&/Décalé de 5 min · depuis \d\d:\d\d/.test(V.em)&&!/différé/i.test(V.em)&&V.modal==='true','la visionneuse : Eyniss, « EN DIRECT », « Décalé de 5 min · depuis … » (jamais « différé »)');
 ok(V&&V.k[0].startsWith('Trades3')&&/^Points/.test(V.k[1])&&/le net reste privé/.test(V.k[1])&&/^PositionShort 1depuis/.test(V.k[2]),'trois trades, les points (le net reste privé), sa position (short 1)');
 const bq=bougies[bougies.length-1], lim=Math.floor(T0/1000)-300;
 const der=await p.evaluate(()=>{const G=CML.G;return G&&G.barres&&G.barres.length?G.barres[G.barres.length-1].time-G.off:null});
@@ -188,7 +188,7 @@ ok(Pf&&Pf.live&&/Tu es en direct/.test(Pf.lab),'ton profil : ta photo aussi, « 
 await p.evaluate(()=>{EX.tr='pop';soc.onglet='explorer';renderCommu()});await p.waitForTimeout(900);
 // À la une : un trader suivi en direct passe en premier (la photo dans l'anneau rouge, « Voir sa séance »)
 const une=await p.evaluate(()=>{const c=document.querySelector('.cm-une');return c&&{k:c.className,t:c.innerText.replace(/\s+/g,' '),lr:!!c.querySelector('.cm-une-lr.cml-live'),past:!!c.querySelector('.cml-pastille')}});
-ok(une&&/k-live/.test(une.k)&&/Eyniss trade en ce moment/.test(une.t)&&/différé de 5 min/.test(une.t)&&une.lr&&une.past,'Explorer, à la une : « '+(une&&une.t.slice(0,90))+' »');
+ok(une&&/k-live/.test(une.k)&&/Eyniss trade en ce moment/.test(une.t)&&/5 min de décalage/.test(une.t)&&!/différé/i.test(une.t)&&une.lr&&une.past,'Explorer, à la une : « '+(une&&une.t.slice(0,90))+' »');
 await p.evaluate(()=>document.querySelector('.cm-une.k-live .cm-une-a .cm-btn').click());await p.waitForTimeout(900);
 ok(await p.evaluate(()=>!!document.querySelector('#cm-live.on')||!!document.querySelector('#cm-live[open],#cm-live:not([hidden])')),'« Voir sa séance » : sa séance en direct');
 await p.keyboard.press('Escape');await p.waitForTimeout(300);

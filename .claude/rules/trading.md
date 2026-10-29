@@ -27,7 +27,13 @@ entre 861 et 1 080 px l'état passe sur une deuxième rangée de la barre (104 p
 il se coupe en « … » et sa bulle (`data-tip`) le dit en entier. **Les blocs se posent librement** (choix de l'utilisateur) : on les attrape par leur titre (ou la poignée qui apparaît en haut au survol) et on les pose où l'on veut — une ombre à la couleur du bloc tenu montre la place, les voisins se poussent et tout se tasse vers le haut (`mtTasser`) ; **les quatre bords et les quatre coins les redimensionnent** (`.mt-rz` n, s, e, w, ne, nw, se, sw ; rangées de 8 px, `MT_U` ; demande de l'utilisateur, 15 octobre 2026 : « agrandir ou réduire une section à gauche et en haut également ») — par la droite ou le bas comme avant ; **par la gauche, le bord droit reste** ; **le bord gauche ou droit est une séparation, comme une vue partagée d'Arc** (demande de l'utilisateur, 15 octobre 2026 : « quand y'a deux éléments côte à côte, l'élément qui s'agrandit fait réduire celui qui est collé et inversement ») : les blocs côte à côte (leurs rangées se font face sur plus que l'espace entre deux blocs, `mtFace`, `MT_FACE` = 2 rangées) **rétrécissent au lieu de descendre** ; un voisin à sa largeur minimale (3 colonnes) glisse et fait rétrécir les siens, en cascade ; quand toute la chaîne est au minimum, le bord s'arrête ; le bord qui recule, le voisin collé le suit et grandit, aussi loin que la place libérée est libre sur toute sa hauteur (sinon un vide reste, rien ne descend) ; **tiré par-dessus tout un voisin, celui-ci passe dessous** comme autrefois (sa largeur de départ, rangé après le bloc tenu) ; pendant le geste, les voisins suivent la séparation au pixel près, sans transition sur leur position (`.mt-suit`), puis se calent sur la grille au lâcher (`mtPartage(o, D, côté, bord, bord pour passer, n, forcer)` → `{e, pos, passes}`, calculé deux fois : en colonnes pour la grille, en fractions pour l'image `gl.vue` ; un voisin à hauteur libre se remesure pendant le geste) ; au clavier, Maj / Alt + Maj + ← → partagent aussi (`mtLargeurClavier`) et, bloqué, un appui de plus fait passer le voisin collé dessous ; **par le haut, le bas reste** et les blocs juste au-dessus, dans ses colonnes, raccourcissent d'autant (jamais sous leur hauteur minimale) ou rallongent quand on le repousse (`mtHaut`, `mtHautMin`, `mtDessus` lit les blocs à leur place du moment ; ils deviennent de hauteur fixe) ; un coin du haut fait rétrécir le voisin côte à côte et céder le bloc du dessus ; seul un bloc à peine plus haut, qui ne lui fait pas face, le fait passer sous lui ; le bord du haut est une bande fine au-dessus du titre, dont la poignée de déplacement garde le milieu ; le geste suit le pointeur même si la salle défile ; double-clic sur un bord ou un coin = la hauteur suit de nouveau le contenu (`auto`, remesurée par `mtSuivre` et un `ResizeObserver`) ; au clavier, la poignée : flèches = déplacer, Maj + flèches = taille par la droite et le bas, Alt + Maj + flèches = par la gauche et le haut ; Échap pendant un geste annule ; en Colonne, seuls le haut et le bas. Disposition par format `{blocs:[{b,x,y,w,h,auto}], caches}` (`mtDispoPropre` reprend l'ancienne en colonnes), positions écrites par `mtDisposer`. Sous 860 px, les blocs s'empilent. **Personnaliser** : masquer (les masqués attendent en pastilles à point de couleur), Verrouiller la disposition, bandeau des marchés, Rétablir ; sur mobile, monter / descendre. Plein écran (`requestFullscreen` sur la page entière, pour garder les fenêtres de l'app), Quitter
 (Échap). L'écran ne se met pas en veille (Wake Lock). **Alertes visuelles seulement** (pas de son) : cadre ambre
 à 5 min d'une annonce à fort impact (`html.mt-alerte-5`), rouge à 1 min (`mt-alerte-1`), compte à rebours dans
-le titre de l'onglet. Bandeau des marchés (NQ, ES, YM, RTY, VIX, dollar, 10 ans, or, pétrole, BTC, différés).
+le titre de l'onglet. Bandeau des marchés (NQ, ES, YM, RTY, VIX, dollar, 10 ans, or, pétrole, BTC ; quelques minutes de retard, que l'écran ne dit plus).
+**Plus de « différé » à l'écran** (demande de l'utilisateur, 29 octobre 2026 : « enlève la mention différé de partout sur le site ») :
+ni pastille « Différé ~N min » (niveaux, obligations, bibliothèque : hors séance « Marché fermé · … » ou « Clôture du Trésor du… »
+restent, en séance « À 14:32 » ; une série de moins de 45 min n'a plus de pastille), ni « cours différé » au pied des blocs, dans
+les cassures de l'assistant, le Swing ou la fiche du dictionnaire (`donnees-differees` retirée : 268 termes) ; le bandeau ne dit
+plus que « Direct estimé » (`mtTkDif`, caché hors séance). Le retard des données reste le même ; seul l'écran se tait. Le direct
+de la Communauté dit « décalage » (voir `tradovate`).
 **Le direct estimé** (demande de l'utilisateur : « les indices Nasdaq, ES en direct, pas en différé ») : les futures du CME
 n'arrivent gratuitement qu'avec 10 min de retard, et les montrer en direct aux membres demanderait la licence de diffusion du
 CME (~29 000 $ par an, plus un forfait par membre) — un abonnement TradingView est personnel et leurs conditions interdisent
@@ -41,7 +47,7 @@ au bout du bandeau (cotes mises à jour à leur place, `mtBandeauMaj` : le défi
 direct » (point à la couleur du bloc, `.mt-pil-dir`) et « Cours estimé en direct » dans les niveaux (les niveaux eux-mêmes
 restent tirés du future différé), le mouvement attendu (l'amplitude du jour s'étend au prix estimé), le briefing, les
 cassures de niveaux (« cours estimé en direct d'après le Nasdaq 100 » ; passer du différé à l'estimé n'est pas une cassure,
-`MTA.src`). Hors séance (nuit, session asiatique), le cours différé reste, dit comme avant. Ce n'est jamais un prix pour
+`MTA.src`). Hors séance (nuit, session asiatique), le cours différé reste, sans plus le dire. Ce n'est jamais un prix pour
 passer un ordre. La bibliothèque et l'équation gardent le cours différé.
 **Une couleur par bloc** (choix de l'utilisateur, « comme les firmes dans Cycles ») : `MT_BLOCS[b].c` (teinte) et `.cp`
 (force du contour), posés en `--mt-c` / `--mt-cp` par `mtCouleur(b)` sur le bloc, l'ombre de dépôt, la pastille d'un
@@ -61,7 +67,7 @@ couleurs (ambre / rouge des alertes, chiffre qui tombe ambre au-dessus / bleu cl
 le fond de la salle est neutre. Plus d'or que la marque et l'action principale (« Terminé », « Poser mes règles »).
 **Mise en page** : en-tête identique partout (tuile d'icône colorée de 34 px, titre 15 px qui garde sa ligne — la pastille
 passe dessous plutôt que de le couper —, sous-titre 12 px, **une seule** pastille d'état à droite `.mt-b-x` : « dans
-03:56 » ambre / rouge selon la phase, « Choisir · 3/39 », « 1/6 », filtre du fil, « Différé ~13 min », « 5 sur 8 en
+03:56 » ambre / rouge selon la phase, « Choisir · 3/39 », « 1/6 », filtre du fil, « Estimé en direct », « 5 sur 8 en
 hausse ») ; corps 13,5, méta 12, étiquettes 11,5, chiffres Geist alignés, espacements de 4 en 4 ; sous-parties
 `.mt-st` titrées dans la couleur du bloc avec un filet, séparées par des filets fins (plus de cartes dans les cartes) ;
 chaque bloc est un conteneur (`container-type`, `mtb`) : son contenu suit **sa** largeur (comptes en 2 × 2 sous 440 px,
@@ -154,34 +160,41 @@ dans l'original et la traduction (`mtFilMot`) ; le chiffre qui tombe (`mtResulta
 (`tr:0`) : le fil reste en anglais et le pied le dit) ; **les niveaux du jour** du **NQ seul** (choix de l'utilisateur : plus l'ES ; veille, nuit, ouverture, 30
 premières minutes, en échelle autour du prix, retard affiché ; les cassures de niveaux de l'assistant aussi) ; **le
 mouvement attendu** (VXN pour NQ, VIX pour ES : un écart-type sur la journée, part déjà faite) ; **les poids lourds du
-Nasdaq** (8 valeurs, résultats à venir) ; **la carte thermique du Nasdaq 100, dessinée par Minotor au dessin de TradingView,
-sans leur logo** (`mtB_carte` ; choix de l'utilisateur, 18 octobre 2026 : « la carte thermique, tu gardes le design de
-TradingView, juste tu enlèves leur logo » — leurs conditions interdisent de masquer le logo de leur widget, d'où la carte refaite
-à l'identique ; la carte « Minotor » de couleurs Apple d'avant est refusée, ne pas y revenir ; relevée sur leur widget, captures à
-l'appui) : `api/marche q=ndx` relu chaque minute par `mtNdx`, rien quand la carte est masquée ; **le cadre** noir au filet gris
-`#4A4A4A` ; **les secteurs de TradingView** (`MT_HM_SECT`, leurs noms français : Technologie électronique, Services
-technologiques, Commerce de détail, Communications… ; `MT_HM_VAL` : le secteur de chaque valeur, relevé sur leurs données — une
-valeur inconnue, un nouvel entrant, va dans « Divers » ; Alphabet une seule fois, GOOGL, `mtHmValeurs`) ; le pavage
-« squarified » `mtPaver`, d'abord les secteurs (2 px du bord) puis leurs valeurs ; chaque secteur sous son **en-tête** de 19 px
-« Technologie électronique › » (13 px, `#DBDBDB`, le chevron fin, coupé en « Commerce de... › » puis « ... › », la place gardée
-sans nom quand il est trop étroit ; un secteur trop bas n'en a pas), ses cases à 3 px de ses bords et 2 px l'une de l'autre,
-**nettes** (sans arrondi) ; **sept crans pleins** (`MT_HM_TONS` : `#F23645` `#B22833` `#801922`, l'équilibre `#3D3D3D` de −0,5 à
-+0,5 %, `#1A3326` `#056636` `#089950`) au pas `mtHmPas` (le plus petit de 0,5 / 1 / 1,5 / 2 / 2,5 / 3… qui couvre 95 % des
-variations du jour : −6,75 % … 6,75 % un jour agité, `mtHmCran`) ; **le symbole et la variation en blanc**, police de 24 / 18 /
-14 / 12 / 11 px selon la taille de la case (« NVDA », « −1,43% », la variation coupée en « −5,0... » au besoin, mesurée au
-canevas `mtHmCoupe`), une petite case garde le symbole seul — pas les petits logos des entreprises (leurs images) ; **la
-légende** en bas à gauche (`mtHmLegendeRendre`, sept boutons `aria-pressed`, l'intervalle dans la bulle `data-tip`) : un clic
-**masque un cran** (la carte se repave sans ses valeurs, `mtHmLegende`, `MT.carteV.cache`) ; **au survol**, le secteur en bleu
-`#3179F5` et la case cerclée de bleu, **la bulle du bas** (`mtHmBulle` : le symbole, « 214,13 PRIX », « 5,16 T CAPITALISATION
-BOURSIÈRE », « −1,43% VARIATION DU JOUR » — le texte en capitales dans `data-casse="non"` : la couche v2 efface text-transform) ;
-au doigt, la case touchée ; **un clic sur un en-tête (ou sur une case) ouvre le secteur en grand** (`mtHmOuvrir` : « ‹ Tous •
-Technologie électronique » en haut, ses seules valeurs ; « Tous » ou Échap, `mtHmEchap`, y ramènent, le focus revenant à
-l'en-tête) ; **+ / − / recadrer** à droite au survol (pas au doigt, `mtHmZoomer`) et ⌘ ou Ctrl + molette (le pincement d'un
-pavé tactile, `mtHmZoom` autour du pointeur, × 8 au plus) agrandissent la carte, qu'on fait glisser à la souris (la molette
-seule fait défiler la salle) ; état `MT.carteV = {sect, k, ox, oy, cache}`, remis à zéro à l'ouverture de la salle ; dessous
-« Carte Minotor · couleur = variation du jour · mis à jour à … » ; `role=group` et un résumé pour un lecteur d'écran (valeurs,
-hausses, baisses, plus forte hausse et baisse ; les cases `aria-hidden`, les en-têtes des boutons) ; redessinée quand le bloc
-change de taille, `ResizeObserver` ; réduit, la source puis la légende partent) ; **la Fed** et **les obligations US**, deux blocs à part (demande de l'utilisateur : « pour les obligations
+Nasdaq** (8 valeurs, résultats à venir) ; **la carte thermique du Nasdaq 100, au design de Minotor** (`mtB_carte` ; demande de l'utilisateur, 29 octobre 2026 : « refais-moi
+la carte thermique du Nasdaq sur Mode Trading en t'appuyant sur notre design à nous » — elle remplace le dessin de TradingView sans
+leur logo, choisi le 18 octobre ; ni logo, ni lien, ni widget d'un autre site) : `api/marche q=ndx` relu chaque minute par `mtNdx`,
+rien quand la carte est masquée ; **posée à même le bloc**, sans cadre (la carte est à bords arrondis de 12 px, rien d'autre) ;
+**en tête, la largeur du marché** (`.mt-hm-larg`, `mtHmLargHTML` : « 46 en hausse · 54 en baisse », les nombres en vert et en rouge,
+puis leur **poids** — la part de la capitalisation en hausse, stable et en baisse — en barre pleine de 120 px, la bulle le dit en
+pour cent ; celle du secteur ouvert quand il l'est) ; **les secteurs** (`MT_HM_SECT`, la classification relevée chez TradingView,
+noms français : Technologie électronique, Services technologiques, Commerce de détail, Communications… ; `MT_HM_VAL` : le secteur
+de chaque valeur — une valeur inconnue, un nouvel entrant, va dans « Divers » ; Alphabet une seule fois, GOOGL, `mtHmValeurs`) ;
+le pavage « squarified » `mtPaver`, d'abord les secteurs (à 3 px du bord et 6 px l'un de l'autre : la place de l'anneau du
+survol) puis leurs valeurs ; chaque secteur sous son **en-tête** de 22 px « Technologie électronique › » (12 px demi-gras, le gris
+secondaire d'Apple `#98989D`, blanc au survol ; coupé en « Commerce de... › » puis « ... › », la place gardée sans nom quand il est
+trop étroit ; un secteur trop bas n'en a pas) ; **des cases arrondies** (6 px, 3 px sous 36 px de côté, 1,5 px sous 12) à 2 px
+l'une de l'autre ; **sept paliers pleins, ceux de la carte des séances des Statistiques** (`.c0` … `.c6`, pour les cases et la
+légende : `#FF453A` `#BB3932` `#5C2826`, l'équilibre au gris d'Apple `#3A3A3C` de −0,5 à +0,5 %, `#224F2E` `#2A9B47` `#30D158` ; le
+gris plutôt que l'orange : ±0,5 % n'est pas un zéro, et l'orange dit ce qui attend dans la salle) au pas `mtHmPas` (le plus petit
+de 0,5 / 1 / 1,5 / 2 / 2,5 / 3… qui couvre 95 % des variations du jour : −6,75 % … 6,75 % un jour agité, `mtHmCran`) ; **le symbole
+en demi-gras blanc et la variation dessous** (500, 0,86 em, blanc à 84 %), police de 24 / 18 / 14 / 12 / 11 px selon la taille de
+la case (« NVDA », « −1,43% », la variation coupée en « −5,0... » au besoin, mesurée au canevas à sa graisse, `mtHmCoupe`), une
+petite case garde le symbole seul — pas les petits logos des entreprises ; **la légende** en bas (`mtHmLegendeRendre`) : **une
+capsule de sept segments** à la couleur de leur palier, le libellé dedans (« −4,25% » … « 4,25% »), sept boutons `aria-pressed`,
+l'intervalle dans la bulle `data-tip` ; un clic **masque un palier** (le segment se vide, filet gris ; la carte se repave sans ses
+valeurs, `mtHmLegende`, `MT.carteV.cache`) ; **au survol**, la case cerclée de blanc (2 px), son secteur d'un anneau clair, et **la
+bulle de verre du bas** (`mtHmBulle`, le verre d'Apple : flou de 24 px, 16 px de rayon) : le symbole et le nom (« NVDA · NVIDIA »),
+puis, libellés en gris, « Variation −1,29% » (en vert ou en rouge), « Prix 226,32 $ », « Capitalisation 5 454 Md$ » (`mtHmCap` :
+en milliards de dollars) ; au doigt, la case touchée ; **un clic sur un en-tête (ou sur une case) ouvre le secteur en grand**
+(`mtHmOuvrir` : en tête « ‹ Tous » — une capsule grise — et le nom du secteur, sa largeur à côté ; ses seules valeurs ; « Tous » ou
+Échap, `mtHmEchap`, y ramènent, le focus revenant à l'en-tête) ; **+ / − / recadrer** à droite au survol, en capsules de verre (pas
+au doigt, `mtHmZoomer`) et ⌘ ou Ctrl + molette (le pincement d'un pavé tactile, `mtHmZoom` autour du pointeur, × 8 au plus)
+agrandissent la carte, qu'on fait glisser à la souris (la molette seule fait défiler la salle) ; état `MT.carteV = {sect, k, ox,
+oy, cache}`, remis à zéro à l'ouverture de la salle ; dessous « Carte Minotor · taille = capitalisation · couleur = variation du
+jour · mis à jour à … » ; `role=group` et un résumé pour un lecteur d'écran (valeurs, hausses, baisses, plus forte hausse et
+baisse ; les cases `aria-hidden`, les en-têtes des boutons) ; redessinée quand le bloc change de taille, `ResizeObserver` ;
+réduit, la source puis la légende et la largeur partent ; **en clair**, elle suit la salle : les paliers clairs de la carte des
+séances (`clair.css` : `#D70015` `#FF3B30` `#FBDCD9`, `#E5E5EA`, `#D6F3DF` `#2DA44E` `#1F7A35` ; les plus pâles en texte noir) ; **la Fed** et **les obligations US**, deux blocs à part (demande de l'utilisateur : « pour les obligations
 US fais-moi une section à part ») —
 **la Fed** (`mtB_fed`, framboise ; `mtFedProbaHTML` et `mtFedTrajHTML`, repris par la bibliothèque) : fourchette actuelle et taux effectif, la prochaine réunion (décision à 14 h à New York, « avec projections »),
 l'issue la plus probable en grand et hier, baisse / statu quo / hausse en barre neutre (gris bleuté, blanc, couleur du bloc :
@@ -199,7 +212,7 @@ variation du jour, ou celle des bougies affichées en Jour et en Semaine ; `pref
 mois à 30 ans (`mtOblCourbeHTML` : la dernière clôture publiée en blanc, un mois plus tôt en tirets sépia, un an plus tôt en
 pointillés gris, les cinq échéances en séance en ronds creux ; au survol, les valeurs de l'échéance, `mtCbSurvol`) ; **les
 pentes** 2 – 10, 10 – 30 et 3 mois – 10 ans (niveau, « se pentifie » / « s'aplatit », historique d'un an en SVG maison avec
-le zéro, la part sous zéro éclairée d'ambre ; **courbe inversée** en ambre) ; retard dit en pastille (« Différé ~N min »,
+le zéro, la part sous zéro éclairée d'ambre ; **courbe inversée** en ambre) ; état dit en pastille (« À 14:32 » en séance,
 « Marché fermé · mar. 13 oct. », « Clôture du Trésor du 9 oct. ») et en pied (sources, dernière séance publiée). Redessiné
 seulement quand une donnée change (`MT.oblSig` : le graphique garde son réticule). Le briefing cite la Fed quand la réunion
 approche (`mtFedBrief`), le 10 ans quand il bouge et l'inversion (`mtOblBrief`), chacun dans sa couleur. Réglages dans `localStorage` `jd-mt`. Au doigt (sous 860 px) : cibles d'au moins 40 px ; focus clavier
@@ -264,12 +277,3 @@ wow, **tout visuel** (ni son ni vibration) :
   tenu à la main le fait attendre. Quand la place manque (au téléphone), la scène défile : ses parties ne se tassent jamais
   l'une sur l'autre (`.mtc-scene>*{flex-shrink:0}` ; une fois le chiffre tombé, la lecture « au-dessus / en dessous » s'efface au
   téléphone, son verdict suffit).
-- **Les titres urgents en grand** (`#mt-flash`, `mtFlash*`, étiquette « Urgent ») : un **nouveau** titre rouge du fil (`mtImportant` = `cle`)
-  ou qui contient les mots du trader (« Tes mots », dans l'orange du fil ; jamais une donnée US, le chrono s'en charge)
-  s'affiche en grand quelques secondes (8 s par défaut ; 5, 12, 20 s) ; un clic le ferme et il **rejoint le fil** (la plaque
-  vole jusqu'à sa ligne, qui s'allume : `li.flashe`, `MT.fil.flashes`, `data-id`) ; file d'attente (« +N à suivre »,
-  « Tout fermer », Échap = toute la file), jamais par-dessus le compte à rebours, la pause, l'équation ni l'explication ; la
-  pastille de son verdict dans l'en-tête et **« Comprendre »** (`mtFlashComprendre` : le titre rejoint le fil et son
-  explication s'ouvre ; pas sur un essai). **Aucun titre déjà
-  là à l'ouverture** : le premier relevé après `mtOuvrir` sert d'amorce (`MT.fil.amorce`) et un titre de plus de 10 min
-  ne s'affiche jamais.

@@ -28,10 +28,20 @@ html.v2.clair :is(.mtp-scene,.mt-bl,.mt-jr li,.mt-bc,.mt-nx-p,.mt-nx-sv li,.mt-b
 /* Les moments plein écran qui se regardent dans le noir, comme un film : la visionneuse des stories, le rejeu en plein
    écran de Comparer, le compte à rebours du Mode Trading, le lecteur des Replays et leurs affiches (des images). */
 html.v2.clair :is(#sf-story,#wow-cine,#mt-cine,#cm-rl,.cmr-t){--jd-cs:dark;color-scheme:dark;color:var(--v-ink,#fff)}
-/* La carte du Nasdaq 100 du Mode Trading : le dessin de TradingView, gardé tel quel par l'utilisateur (le cadre noir, les
-   sept crans pleins, le symbole et la variation en blanc) ; en clair, elle le garde, comme un écran posé dans la salle — ses
-   jumelles claires mettaient le texte en noir sur des cases rouge et vert foncé. La carte qui arrive, elle, suit la salle. */
-html.v2.clair .mt-carte:not(.mt-carte-att){--jd-cs:dark;color-scheme:dark}
+/* La carte du Nasdaq 100 du Mode Trading (au design de Minotor, 29 octobre 2026) suit la salle : ses paliers sont ceux de la
+   carte des séances en clair — les deux plus pâles et l'équilibre en texte noir, les autres en blanc — ; la case survolée
+   cerclée de noir ; un palier masqué de la légende, un segment vide au filet gris. */
+html.v2.clair :is(.mt-hm-t,.mt-hm-li).c0{background:#D70015!important;color:#FFFFFF!important}
+html.v2.clair :is(.mt-hm-t,.mt-hm-li).c1{background:#FF3B30!important;color:#FFFFFF!important}
+html.v2.clair :is(.mt-hm-t,.mt-hm-li).c2{background:#FBDCD9!important;color:#1D1D1F!important}
+html.v2.clair :is(.mt-hm-t,.mt-hm-li).c3{background:#E5E5EA!important;color:#1D1D1F!important}
+html.v2.clair :is(.mt-hm-t,.mt-hm-li).c4{background:#D6F3DF!important;color:#1D1D1F!important}
+html.v2.clair :is(.mt-hm-t,.mt-hm-li).c5{background:#2DA44E!important;color:#FFFFFF!important}
+html.v2.clair :is(.mt-hm-t,.mt-hm-li).c6{background:#1F7A35!important;color:#FFFFFF!important}
+html.v2.clair .mt-hm-t i{color:inherit!important;opacity:.8}
+html.v2.clair .mt-hm-t:hover{outline-color:#1D1D1F!important}
+html.v2.clair .mt-hm-li.off.off{background:transparent!important;color:#AEAEB2!important;outline-color:#D1D1D6!important}
+html.v2.clair .mt-hm-li:hover{outline-color:rgba(0,0,0,.45)!important}
 /* Le Pass de la Communauté : ses objets gardent leurs couleurs (comme une icône d'app garde son fond) — la carte de trader,
    les bannières (d'un profil, du podium, d'un aperçu), l'emblème d'une ligue, l'habillage d'un certificat, l'ouverture d'un
    coffre ; le reste du Pass suit l'apparence. */

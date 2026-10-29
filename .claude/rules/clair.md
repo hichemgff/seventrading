@@ -56,10 +56,10 @@ défaut et ne change pas d'un pixel** (le test le vérifie). L'ancien thème res
   pour le record, l'anneau de focus du clair ; le rail qui défile gagne en bas la place de cette ombre et la rend par sa marge, la
   page ne bouge pas ; capture de l'utilisateur, 19 octobre 2026 : en clair, le record était un dégradé d'or à moitié blanc au
   montant noir, les autres des cartes blanches), la porte du coffre (`.vt-cf2`), les moments plein écran qu'on
-  regarde dans le noir (`#sf-story`, `#wow-cine`, `#mt-cine`), **la carte du Nasdaq 100 du Mode Trading** (`.mt-carte`, hors
-  `.mt-carte-att` : le dessin de TradingView gardé tel quel par l'utilisateur — cadre noir, sept crans, texte blanc —, posé
-  comme un écran dans le bloc clair ; ses jumelles mettaient le texte des cases en noir sur le rouge et le vert foncés ; la
-  ligne de la source, dessous, suit la salle) ; **le papier du bilan** (`.cpb-doc`, `#cpb-print`) garde ses
+  regarde dans le noir (`#sf-story`, `#wow-cine`, `#mt-cine`) ; **la carte du Nasdaq 100 du Mode Trading**, au design de Minotor
+  depuis le 29 octobre 2026, **suit la salle** (elle restait sombre au dessin de TradingView) : ses sept paliers sont ceux de la carte
+  des séances en clair (`clair.css`, cases et légende ; le texte noir sur les trois plus pâles, blanc sur les autres — les jumelles
+  l'auraient mis en noir partout), la case survolée cerclée de noir ; **le papier du bilan** (`.cpb-doc`, `#cpb-print`) garde ses
   couleurs de page blanche dans les deux apparences (`SANS` : ses règles n'ont pas de jumelle) ; les teintes de blocs du
   Mode Trading mêlées au noir plutôt qu'au blanc (`--mt-ct`, `--mt-ci`) ; les pastilles des jours du calendrier sur le gris 5 ;
   **les logos des prop firms et des plateformes gardent leur tuile sombre** (`#1C1C1E`, comme une icône d'app garde son fond :

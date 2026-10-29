@@ -219,7 +219,7 @@ ok(vg&&vg.n>=99&&vg.n<=201&&!vg.mol&&vg.glisse&&vg.doigtH&&!vg.doigtV,'il s’ou
 ok(o.courbes==='a1,m1,der'&&o.vifs===5&&/Dernière clôture 9 oct\./.test(o.legende)&&/Il y a un mois 9 sept\./.test(o.legende)&&/Il y a un an 9 oct\. 2025/.test(o.legende)&&/En séance/.test(o.legende),
   'la courbe des taux : la dernière clôture, un mois et un an plus tôt, les cinq échéances en séance ('+o.legende+')');
 ok(o.pentes.length===3&&/Pente 2 – 10 ans/.test(o.pentes[0])&&/\+42,4 pb/.test(o.pentes[0])&&/Pente 3 mois – 10 ans/.test(o.pentes[2])&&o.sp===3&&!o.inv,'les pentes et leur historique d’un an : '+o.pentes.map(t=>t.replace(/\s+/g,' ')).join(' | '));
-ok(/MarketWatch/.test(o.src)&&/Trésor américain/.test(o.src)&&/9 oct\./.test(o.src)&&/^(Différé ~\d+ min|Marché fermé.*|À \d\d:\d\d)$/.test(o.pil),'le retard est dit : pastille « '+o.pil+' », source : '+o.src.slice(0,110)+'…');
+ok(/MarketWatch/.test(o.src)&&/Trésor américain/.test(o.src)&&/9 oct\./.test(o.src)&&/^(Marché fermé.*|À \d\d:\d\d|Clôture du Trésor.*)$/.test(o.pil),'l’heure des rendements, jamais « différé » : pastille « '+o.pil+' », source : '+o.src.slice(0,110)+'…');
 // Choisir une échéance (clic, puis clavier) et une période.
 await p.click('#mt-b-oblig .mt-obl-r[data-k="2"]');await p.waitForTimeout(200);
 await attendre(()=>document.querySelectorAll('#mt-ob-g canvas').length>0);

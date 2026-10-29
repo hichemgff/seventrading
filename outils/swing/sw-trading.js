@@ -187,7 +187,7 @@ function swtPositionHTML(x,now){
   var cps=cs.length?cs.map(function(k){var f=String(A[k].propFirm||'');return '<span class="swt-cp'+(typeof estDemo==='function'&&estDemo(A[k])?' demo':'')+'">'+(typeof fLogo==='function'&&fLogo(f,'mt-lg')||'<i>'+swE(f.slice(0,2)||'?')+'</i>')+'<b>'+swE(swNom(k))+'</b>'+(typeof dmopPil==='function'?dmopPil(A[k]):'')+'</span>'}).join('')
     :'<span class="swt-cp hc">Hors compte Minotor</span>';
   var px=c?(c.est?'≈ ':'')+swPx(c.p,p.sym):'—';
-  var src=c?(c.est?'direct estimé':I.fut?'différé ~10 min':'différé'):(swErr('cotes')?'source indisponible':'le cours arrive…');
+  var src=c?(c.est?'direct estimé':'dernier cours'):(swErr('cotes')?'source indisponible':'le cours arrive…');
   var stK=x.st==null?{c:'swt-k-r',v:'Sans stop',s:'perte non bornée'}
     :x.tot!=null&&x.tot<=0?{c:'',v:swtDist(x),s:'stop '+swPx(x.st,p.sym)+' · '+(x.tot===0?'au point mort':'gain verrouillé')}
     :{c:x.fait!=null&&x.fait>=.8?'swt-k-r':x.fait!=null&&x.fait>=.5?'swt-k-o':'',v:swtDist(x),s:'stop '+swPx(x.st,p.sym)+(x.fait>0?' · '+Math.round(x.fait*100)+' % du chemin':'')};
@@ -265,8 +265,8 @@ function swtPositions(el,x){
   var now=Date.now(),X=swtLire(now),d=getUserData()||{},S=swS(d),A=d.accounts||{};
   var blc=document.getElementById('mt-b-comptes'),ae=document.activeElement,avait=!!(blc&&ae&&ae!==blc&&blc.contains(ae)),mf=avait&&ae.getAttribute('data-mf');
   if(x)x.innerHTML=!X.L.length?''
-    :X.est?'<span class="mt-pil mt-pil-dir" data-tip="Le NQ, l’ES et le Dow estimés en direct d’après leur indice : à quelques points du vrai cours. Les autres actifs restent différés."><i aria-hidden="true"></i>Estimé en direct</span>'
-    :'<span class="mt-pil gris" data-tip="Les cours des futures arrivent avec une dizaine de minutes de retard (source gratuite) ; pendant la séance de Wall Street, le NQ, l’ES et le Dow sont estimés en direct.">Différé ~10 min</span>';
+    :X.est?'<span class="mt-pil mt-pil-dir" data-tip="Le NQ, l’ES et le Dow estimés en direct d’après leur indice : à quelques points du vrai cours."><i aria-hidden="true"></i>Estimé en direct</span>'
+    :'';
   var h='';
   if(!X.L.length){
     var FS=swtFeuSem(now),rm=FS.feu?FS.rm:null;

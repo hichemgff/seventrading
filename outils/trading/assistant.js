@@ -274,7 +274,7 @@ function mtNivCroise(){
       var dir=prev<L&&q.p>=L?'haut':prev>L&&q.p<=L?'bas':'';if(!dir)return;
       mtAlerter({cle:'niv:'+k+':'+code+':'+dir+':'+Math.floor(now/1800000),b:'niveaux',ico:dir,
         titre:k+' passe '+(dir==='haut'?'au-dessus':'en dessous')+' '+mtDuNiveau(l[1]),
-        texte:code+' '+mtPx(L)+' · dernier cours '+mtPx(q.p)+(e?' · cours estimé en direct d’après le Nasdaq 100.':' · cours différé d’environ 10 min.')});
+        texte:code+' '+mtPx(L)+' · dernier cours '+mtPx(q.p)+(e?' · cours estimé en direct d’après le Nasdaq 100.':'.')});
     });
   });
 }
@@ -782,7 +782,7 @@ function mtAsEditHTML(){
     +'<div class="mt-as">'+sw('flash','Titres urgents en grand')+'<small>Un titre urgent du fil Minotor, ou avec tes mots, s’affiche en grand puis rejoint le fil.</small>'+rail('duree','Durée d’affichage',function(v){return v+' s'})+'</div>'
     +'<div class="mt-as">'+sw('flat','Avant ton heure de flat')+'<small>15, 5 et 1 minute avant l’heure de flat de chaque firme, et la zone news de tes comptes.</small></div>'
     +'<div class="mt-as">'+sw('jalons','Jalons de séance')+'<small>Ouverture, range d’ouverture, dernière heure, clôtures, et les annonces moyennes 2 min avant.</small></div>'
-    +'<div class="mt-as">'+sw('niv','Cassures de niveaux')+'<small>NQ et ES qui passent un niveau du jour. Cours différés d’environ 10 minutes.</small></div>'
+    +'<div class="mt-as">'+sw('niv','Cassures de niveaux')+'<small>NQ et ES qui passent un niveau du jour.</small></div>'
     +'<div class="mt-as"><b class="mt-as-t">'+mtIco('pause')+'Durée de la pause</b><small>Le bouton « Pause » de la barre du haut : respiration guidée, pas de trade de revanche.</small>'+rail('pause','Durée de la pause',function(v){return v+' min'})+'</div>'
     +'<div class="mt-as essai"><b class="mt-as-t">Essayer</b><small>Pour voir l’effet sans attendre une vraie annonce (rien de réel).</small>'
       +'<div class="mt-as-b"><button type="button" class="mt-bt" onclick="mtEssaiCine()">'+mtIco('chrono')+'<span>Le compte à rebours</span></button>'

@@ -318,10 +318,12 @@ cinq secondes au moment d'un trade : au replay, ta voix est posée à l'instant 
 Une des idées de la synchro choisies par l'utilisateur (18 octobre 2026) : « Quand tu trades, un anneau « En direct » entoure ta
 photo, comme sur Instagram. Tes abonnés voient tes trades apparaître sur les bougies avec quelques minutes de différé, pour que
 personne ne te copie en temps réel. Le net n'apparaît que si tu le choisis, et tout reste au choix du trader. » Injecté après
-`explorer.*` (styles avant `responsive.css`).
+`explorer.*` (styles avant `responsive.css`). **À l'écran, ce retard s'appelle « décalage »** (demande de l'utilisateur, 29 octobre
+2026 : « enlève la mention différé de partout sur le site ») : « avec 5 minutes de décalage », le réglage « Décalage », « Décalé de
+5 min », « à plat, avec le décalage » ; la note garde « le différé » pour la mécanique (`del`).
 - **Au choix du trader** (Communauté → Mon profil → Modifier le profil → Confidentialité, sous « Ma story » : `cmlReglagesHTML`,
   lu par `cmlReglagesLire`, appliqué par `spEnregistrer` → `cmlApresReglages`) : « En direct pendant que tu trades » (éteint par
-  défaut), le différé (5 · 10 · 15 min, sélecteur segmenté) et « Montrer mon net » (éteint par défaut) n'apparaissent qu'une fois
+  défaut), le décalage (« Décalage » : 5 · 10 · 15 min, sélecteur segmenté) et « Montrer mon net » (éteint par défaut) n'apparaissent qu'une fois
   le direct allumé ; `data.social.direct = {on, del, net}` ; le brouillon de la feuille et « Abandonner les changements ? » les
   connaissent. Sans compte relié à Tradovate, la feuille dit que le direct suit la synchro.
 - **L'écriture** (l'onglet du trader : `cmlPublier`, à chaque position reçue — `jd-tvx-positions` —, après chaque relevé écrit —
@@ -350,10 +352,10 @@ personne ne te copie en temps réel. Le net n'apparaît que si tu le choisis, et
   qu'aucun champ n'a la main.
 - **La visionneuse** (`cmlVoir`, `#cm-live`, le verre épais d'Apple, dialogue modal, focus gardé, Échap rend le focus à l'anneau ;
   au téléphone, une feuille qui monte du bas) : la photo, le pseudo (« Ta séance en direct » pour toi, « Ce que voient tes
-  abonnés »), « EN DIRECT » ou « Terminé », « Différé de 5 min · depuis 14:50 » ; **ses trades sur les vraies bougies du contrat**
+  abonnés »), « EN DIRECT » ou « Terminé », « Décalé de 5 min · depuis 14:50 » ; **ses trades sur les vraies bougies du contrat**
   (`sgCharger` / `sgCreer` / `sgTradesPrimitive`, comme le graphique de la séance ; **les bougies aussi s'arrêtent au différé**),
   sa position ouverte (l'entrée seule) ; Trades et gagnants, le net (s'il le montre) sinon **les points** (« le net reste privé »),
-  la position (« Short 1 · depuis 15:31 », ou « à plat, avec le différé ») ; relue toutes les 30 s.
+  la position (« Short 1 · depuis 15:31 », ou « à plat, avec le décalage ») ; relue toutes les 30 s.
 - **À vérifier sur un vrai compte** : que les positions et les trades de la synchro arrivent assez vite pour qu'un direct de 5 min
   « vive » (le différé s'ajoute au retard de l'onglet Tradovate).
 - Test : `cmdirect.mjs` (1440 900, 390 844 ; Firestore simulé de `sfmock.mjs`, heure fixée, bougies simulées).

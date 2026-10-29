@@ -73,7 +73,7 @@ if(RAIL){
   ok(ym&&ym.pct==='−0,37 %'&&/baisse/.test(ym.ton),'le Dow : −0,37 % dans la pastille rouge');
   ok(vix&&/neutre/.test(vix.ton)&&!/hausse/.test(vix.ton),'le VIX qui monte reste gris (ni un gain ni une perte)');
   const hParis=await p.evaluate(()=>new Date(CMK.t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'}));
-  ok(M.lu==='Différé · '+hParis,'« Différé » et l’heure de Paris de la lecture ('+M.lu+')');
+  ok(M.lu==='Lu à '+hParis,'« Lu à » et l’heure de Paris de la lecture, jamais « différé » ('+M.lu+')');
   ok(/Voir les 4 autres/.test(M.plus),'« Voir les 4 autres »');
   await p.click('.cmk-plus');await pause(400);
   const M2=await p.evaluate(()=>({n:document.querySelectorAll('.cmk-rail .cmk-mk .cmk-l').length,t:document.querySelector('.cmk-plus').textContent,

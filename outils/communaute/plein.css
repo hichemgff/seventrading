@@ -12,6 +12,10 @@
 html.v2.cmx :is(body>.hud-bar,.v2-tick,.sidebar,.sidebar-scrim){display:none!important}
 html.v2.cmx .view{padding-left:0!important}
 html.v2.cmx #view-commu>.container{padding-top:22px!important}
+/* Toute la largeur de l'écran (demande de l'utilisateur, 29 octobre 2026 : « les bandes noires à droite et à gauche ne servent à
+   rien ») : plus de largeur maximale ; la marge suit l'écran, alignée sur la barre. */
+html.v2.cmx #view-commu>.container{max-width:none!important;width:auto!important;margin-left:0!important;margin-right:0!important;
+  padding-left:clamp(16px,1.7vw,36px)!important;padding-right:clamp(16px,1.7vw,36px)!important}
 html.v2.cmx{scroll-padding-top:84px}
 html.v2.cmx .v2-ile{top:76px}
 
@@ -160,7 +164,7 @@ html.cmx #cm-seuil .cm-s-phrase{margin:2px 0 0;max-width:min(56ch,calc(100% - 34
 html.cmx #cm-seuil .cm-s-haut{gap:0}
 html.cmx #cm-seuil .cm-s-instr{margin-top:18px}
 html.cmx #cm-seuil .cm-s-bas{padding-top:4px;padding-bottom:6px}
-html.cmx .cm-fil-rail{top:80px}
+html.cmx :is(.cm-fil-rail,.cm-fil-rail>.cmk-rail,.cm-fil-rail>.cm-rail-d){top:80px}
 html.cmx .cm-neuf{top:76px}
 
 /* ═══ L'ARRIVÉE ═══

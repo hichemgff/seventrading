@@ -915,7 +915,7 @@ function swSemaineHTML(mk,now,mo){
     +(W?'<div class="sw-porte-s">1 sur 10 &gt; '+swPct(W.p90,2,false)+'</div>':'')
     +(X.P.length?'<div class="sw-porte-p">'+swPlur(X.P.length,'position exposée','positions exposées')+'</div>':'')
     +'</div>';
-  var pied=J?'<p class="sw-sem-p"><span>'+SW_MK[mk].n+' ('+mk+') · bougies daily'+(c&&c.est?' · cours estimé en direct':' · cours différé d’environ 10 min')+'</span>'+(pc?'<span><i class="pc"></i>clôture de la semaine d’avant '+swPx(pc,mk)+'</span>':'')+'</p>'
+  var pied=J?'<p class="sw-sem-p"><span>'+SW_MK[mk].n+' ('+mk+') · bougies daily'+(c&&c.est?' · cours estimé en direct':'')+'</span>'+(pc?'<span><i class="pc"></i>clôture de la semaine d’avant '+swPx(pc,mk)+'</span>':'')+'</p>'
     :'<p class="sw-sem-p"><span>'+(swErr('j',mk)?'Les bougies du '+mk+' ne sont pas arrivées : source indisponible.':'Les bougies du '+mk+' arrivent…')+'</span></p>';
   return '<div class="sw-sem'+(we?' fini':'')+'" role="list" aria-label="La semaine en bougies du '+mk+'">'+col+porte+'</div>'+pied;
 }
@@ -1021,7 +1021,7 @@ function swPosCarteHTML(p,now,k,mo){
         // Dans la fiche d'un compte : sa part (le même nombre de contrats sur chaque compte), et le total de la position dessous.
         ?'<div class="sw-k"><span>Latent<span class="sw-kc"> · ce compte</span></span><b class="'+(pl1==null?'t-vide':swTon(pl1))+'">'+(pl1==null?'—':swUsd(pl1,true))+'</b><em>'+(R!=null?(R>0?'+':R<0?'−':'')+Math.abs(R).toFixed(1).replace('.',',')+' R':'R inconnu')+(pl!=null?' · <span class="sw-nw">'+swUsd(pl,true)+'</span> en tout':'')+'</em></div>'
         :'<div class="sw-k"><span>Latent</span><b class="'+(pl==null?'t-vide':swTon(pl))+'">'+(pl==null?'—':swUsd(pl,true))+'</b><em>'+(R!=null?(R>0?'+':R<0?'−':'')+Math.abs(R).toFixed(1).replace('.',',')+' R':'R inconnu')+'</em></div>')
-      +'<div class="sw-k"><span>Cours</span><b>'+(c?swPx(c.p,p.sym):'—')+'</b><em>'+(c?(c.est?'estimé en direct':I.fut?'différé ~10 min':'différé'):swErr('cotes')?'source indisponible':'arrive…')+'</em></div>'
+      +'<div class="sw-k"><span>Cours</span><b>'+(c?swPx(c.p,p.sym):'—')+'</b><em>'+(c?(c.est?'estimé en direct':'dernier cours'):swErr('cotes')?'source indisponible':'arrive…')+'</em></div>'
       +(un
         ?'<div class="sw-k"><span>'+(r1!=null&&r1<0?'Verrouillé':'Risque')+'<span class="sw-kc"> · ce compte</span></span><b class="'+(r1==null?'t-neg':r1<0?'t-pos':'')+'">'+(r1==null?'Sans stop':swUsd(Math.abs(r1)))+'</b><em>'+(r1==null?'perte non bornée':r1>0&&Ek&&Ek.room>0?Math.round(r1/Ek.room*100)+' % de son DD · <span class="sw-nw">'+swUsd(r1*n)+'</span> en tout':'<span class="sw-nw">'+swUsd(Math.abs(r1)*n)+'</span> sur '+n+' comptes')+'</em></div>'
         :'<div class="sw-k"><span>'+(r1!=null&&r1<0?'Verrouillé au stop':'Risque au stop')+'</span><b class="'+(r1==null?'t-neg':r1<0?'t-pos':'')+'">'+(r1==null?'Sans stop':swUsd(Math.abs(r1)*n))+'</b><em>'+(r1==null?'perte non bornée':pire&&r1>0?Math.round(pire.q*100)+' % du DD · '+swE(swNom(pire.k)):atr!=null?'stop à '+atr.toFixed(1).replace('.',',')+' ATR':n>1?swUsd(Math.abs(r1))+' par compte':'')+'</em></div>')
@@ -1128,7 +1128,7 @@ function swMkHTML(){
   var seg='<div class="sw-seg" role="radiogroup" aria-label="Le marché">'+SW_MK_ORDRE.map(function(k){var on=k===mk;
     return '<button type="button" role="radio" aria-checked="'+on+'" tabindex="'+(on?0:-1)+'" class="'+(on?'on':'')+'" data-sw="mk" data-mk="'+k+'" data-f="mk-'+k+'" data-tip="'+swE(SW_MK[k].n)+'">'+k+'</button>'}).join('')+'</div>';
   var tete=swTete('sw-mk','chart_bar','Le marché en daily',M.n+' · six mois de bougies daily, moyennes 20, 50 et 200 jours',seg,
-    'Les bougies daily du contrat continu (Yahoo, différé d’environ 10 minutes) et ce qu’elles disent : l’ATR, la semaine, le mois, l’année, les moyennes. Des faits, jamais un conseil.');
+    'Les bougies daily du contrat continu (Yahoo) et ce qu’elles disent : l’ATR, la semaine, le mois, l’année, les moyennes. Des faits, jamais un conseil.');
   var sig=mk+'|'+(J?J.D.length+':'+J.der.iso+':'+J.der.c:'')+'|'+(swErr('j',mk)?'e':'');
   var faits='';
   if(J){
@@ -1138,7 +1138,7 @@ function swMkHTML(){
     var mm=function(s){return s?swPct((px/s-1)*100,1):'—'};
     var ord=J.sma200&&J.sma20>J.sma50&&J.sma50>J.sma200?'haussière ordonnée (20 > 50 > 200)':J.sma200&&J.sma20<J.sma50&&J.sma50<J.sma200?'baissière ordonnée (20 < 50 < 200)':'sans ordre net';
     faits='<ul class="sw-fas">'
-      +ligne('chart_bar',mk+' maintenant',swPx(px,mk),vj!=null?'aujourd’hui '+swPct(vj,2):'',vj!=null?swTon(vj):'',c&&c.est?'Cours estimé en direct d’après l’indice':'Cours différé d’environ 10 minutes')
+      +ligne('chart_bar',mk+' maintenant',swPx(px,mk),vj!=null?'aujourd’hui '+swPct(vj,2):'',vj!=null?swTon(vj):'',c&&c.est?'Cours estimé en direct d’après l’indice':'Le dernier cours')
       +ligne('waveform_path_ecg','ATR 14 jours',swPts(J.atr,mk).replace(/^\+/,''),swPct(J.atr/px*100,2,false)+' du cours'+(J.atr50?' · ×'+(J.atr/J.atr50).toFixed(2).replace('.',',')+' la moyenne 50 j':''),'','L’amplitude moyenne d’une séance sur 14 jours (le vrai range, gaps compris)')
       +(J.sem?ligne('calendar','Range de la semaine',swPts(rg,mk).replace(/^\+/,''),pW!=null?Math.round(pW)+' % de l’ATR hebdo':'de '+swPx(J.sem.l,mk)+' à '+swPx(J.sem.h,mk),'','Plus haut '+swPx(J.sem.h,mk)+', plus bas '+swPx(J.sem.l,mk)+(W&&W.atr?' ; l’ATR hebdo (14 semaines) vaut '+swPts(W.atr,mk).replace(/^\+/,''):'')):'')
       +(J.semP?ligne('arrow_up_arrow_down','Semaine d’avant',swPx(J.semP.l,mk)+' – '+swPx(J.semP.h,mk),'clôture '+swPx(J.semP.c,mk),'','Le plus bas, le plus haut et la clôture de la semaine précédente : des niveaux que le marché regarde'):'')

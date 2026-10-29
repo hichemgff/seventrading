@@ -131,7 +131,7 @@ ok(cock.lat===lat.v,'le même latent que le cockpit du tableau de bord ('+cock.l
 let p1=pos(L,'p1'),p2=pos(L,'p2'),p3=pos(L,'p3'),p4=pos(L,'p4');
 ok(/Long/.test(p1.n)&&/1 contrat × 2 comptes · tenue 23 h 3\d/.test(p1.sub)&&p1.cps.join('|')==='Apex 50K #1|Apex 50K #2',
   'MNQ long : '+p1.sub+' · ses comptes '+p1.cps.join(', '));
-ok(kv(p1,'Entrée → cours').v==='29,391.25'&&/entrée 29,520.00 · différé ~10 min/.test(kv(p1,'Entrée → cours').s),'l’entrée et le cours (différé, dit) : '+kv(p1,'Entrée → cours').s);
+ok(kv(p1,'Entrée → cours').v==='29,391.25'&&/entrée 29,520.00 · dernier cours/.test(kv(p1,'Entrée → cours').s),'l’entrée et le dernier cours (jamais « différé ») : '+kv(p1,'Entrée → cours').s);
 ok(kv(p1,'Latent').v==='−$515'&&/swt-b/.test(kv(p1,'Latent').bc)&&/−0,3 R · −\$257.50 par compte/.test(kv(p1,'Latent').s),'son latent en rouge et son R : '+kv(p1,'Latent').v+' · '+kv(p1,'Latent').s);
 ok(kv(p1,'Stop').v==='341 pts'&&/stop 29,050.00 · 27 % du chemin/.test(kv(p1,'Stop').s),'la distance au stop et la part du chemin entrée → stop déjà faite : '+kv(p1,'Stop').v+' · '+kv(p1,'Stop').s);
 ok(kv(p1,'Risque au stop').v==='$1,880'&&/\d+ % du DD · Apex 50K #[12]/.test(kv(p1,'Risque au stop').s),'son risque au stop face au drawdown du compte le plus exposé : '+kv(p1,'Risque au stop').s);
@@ -154,7 +154,7 @@ ok(/^\$/.test(ck(cTop,'Drawdown').v)&&/avec le latent/.test(ck(cTop,'Drawdown').
   &&ck(cTop,'La nuit').v==='Hors règle'&&/à plat à 22:10 chez Topstep/.test(ck(cTop,'La nuit').s),
   'Topstep : drawdown avec le latent '+ck(cTop,'Drawdown').v+', risque '+ck(cTop,'Risque au stop').v+' ('+ck(cTop,'Risque au stop').s+'), la nuit : '+ck(cTop,'La nuit').v);
 ok(ck(cTpt,'Risque au stop').v==='$0'&&/gain verrouillé \$100/.test(ck(cTpt,'Risque au stop').s),'TPT : rien au stop, $100 verrouillés');
-ok(/Différé ~10 min/.test(L.pil),'la pastille du bloc dit que les cours sont différés');
+ok(!/différé/i.test(L.pil),'la pastille du bloc ne dit jamais « différé » (« '+L.pil+' »)');
 await p.evaluate(()=>{const b=document.getElementById('mt-b-comptes'),m=document.getElementById('mt');m.scrollTop+=b.getBoundingClientRect().top-90});await pause(200);
 await p.screenshot({path:S+'shots/swt_positions_'+W+'.png'});
 
@@ -214,7 +214,7 @@ ok(/Estimé en direct/.test(L.pil)&&kv(p1,'Entrée → cours').v==='≈ 29,450.0
 direct=null;await p.evaluate(()=>{MT.direct.d=null;MT.direct.t=0;if(SW.src.direct){SW.src.direct.d=null;SW.src.direct.t=0}mtDirectMaj()});
 await p.clock.resume();await pause(400);
 L=await lire();p1=pos(L,'p1');
-ok(kv(p1,'Entrée → cours').v==='29,391.25'&&/Différé/.test(L.pil),'sans estimation, le cours différé revient (dit)');
+ok(kv(p1,'Entrée → cours').v==='29,391.25'&&L.pil==='','sans estimation, le dernier cours revient, sans pastille');
 
 // ══════════ 6. Ta discipline : les règles du swing ══════════
 await calmer();await p.evaluate(()=>{mtEdition(true)});await pause(300);

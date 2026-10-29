@@ -43,7 +43,7 @@ function swdHeroHTML(E){
         +'<span class="cpt-fh-lab">Solde du compte</span>'
         +'<b class="cpt-fh-solde" data-v="'+Math.round(E.solde)+'">'+cptM(E.solde)+'</b>'
         +'<span class="cpt-fh-pl"><b class="cpt-pl '+(pv>0?'hausse':pv<0?'baisse':'')+'" data-v="'+Math.round(pv)+'" data-tip="'+(C?'Gain encore dans le compte':'P&amp;L du challenge')+'">'+cptS(pv)+'</b><i>'+(plS>0?'+':plS<0?'−':'')+Math.abs(plS).toFixed(2).replace('.',',')+' %</i>'
-          +(lat!=null?'<i class="swd-lat '+(lat>0?'hausse':lat<0?'baisse':'')+'" data-tip="Le latent de tes positions ouvertes sur ce compte'+(X.est?' (cours estimé en direct)':' (cours différé d’environ 10 min)')+'">'+cptS(lat)+' latent</i><i>avec le latent '+cptM(E.solde+lat)+'</i>':'')
+          +(lat!=null?'<i class="swd-lat '+(lat>0?'hausse':lat<0?'baisse':'')+'" data-tip="Le latent de tes positions ouvertes sur ce compte'+(X.est?' (cours estimé en direct)':'')+'">'+cptS(lat)+' latent</i><i>avec le latent '+cptM(E.solde+lat)+'</i>':'')
           +'<i>départ '+cptM(E.size)+'</i>'+(E.poP>0?'<i>'+cptM(E.poP)+' retirés</i>':'')+'</span>'
         +'<div class="cpt-fh-ks" data-carre>'+ks+'</div>'
       +'</div>'
