@@ -201,68 +201,163 @@ html.v2 #vt-host .vt-cl-cs .ap-badge b{font-weight:600;color:#fff}
 .vt-cl-aj:hover{background:#3A3A3C;color:#fff}
 .vt-cl-aj:focus-visible{outline:2px solid rgba(255,255,255,.6);outline-offset:2px}
 
-/* ─── Les justificatifs ─── */
-.vt-mo{display:flex;align-items:baseline;gap:10px;margin:18px 2px 10px}
-.vt-docs .vt-h+.vt-mo{margin-top:0}
-.vt-mo h3{margin:0;font-size:14px;font-weight:600;color:#fff}
-.vt-mo span{font-size:12.5px;color:var(--vt-l3)}
-.vt-dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
-/* la zone de dépôt : la seule bordure en pointillés permise ; plus de fente animée ni de lueur d'or */
-.vt-depot{all:unset;box-sizing:border-box;cursor:pointer;min-height:300px;border-radius:18px;padding:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;
-  border:1.5px dashed rgba(235,235,245,.22);background:rgba(118,118,128,.06);transition:border-color .2s,background .2s}
-html.v2 #vt-host .vt-depot{border-color:rgba(235,235,245,.22)!important;background:rgba(118,118,128,.06)!important}
-html.v2 #vt-host :is(.vt-depot:hover,.vt-depot:focus-visible),html.v2 #vt-host.vt-sur .vt-depot{border-color:rgba(235,235,245,.42)!important;background:rgba(118,118,128,.12)!important}
-.vt-depot-ic{width:48px;height:48px;flex:0 0 48px;border-radius:12px;display:grid;place-items:center;margin-bottom:4px;background:#3A3A3C;color:#FFFFFF}
-.vt-depot-ic svg{width:24px;height:24px}
-.vt-depot b{font-size:15px;font-weight:600;color:#fff}
-.vt-depot span{font-size:13px;color:var(--vt-l2);line-height:1.45;max-width:220px}
-.vt-depot em{font-style:normal;font-size:12px;color:var(--vt-l3)}
+/* ─── Les justificatifs : le dossier (une liste façon Fichiers) ───
+   (choix de l'utilisateur, 29 octobre 2026 : les propositions A et D de la planche « Les justificatifs du coffre ») — en
+   tête le filtre en sélecteur segmenté et une fine zone de dépôt ; une plaque au gris d'Apple par mois ; une ligne par
+   document : l'aperçu sur sa tuile, la firme et son logo, le fichier, la date, le montant en blanc, l'état en capsule grise
+   (le sceau pour une preuve ; en orange ce qui attend), ouvrir et ⋯ (la fiche). Plus de cartes à grand aperçu ni de champs
+   du navigateur. */
+.vt-seg{display:inline-flex;flex:0 0 auto;gap:2px;padding:2px;border-radius:9px;background:#1C1C1E}
+.vt-seg button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:30px;padding:0 12px;
+  border-radius:7px;font-size:13px;font-weight:600;color:rgba(235,235,245,.75);white-space:nowrap;transition:background .15s,color .15s}
+.vt-seg button i{font-style:normal;font-weight:500;color:rgba(235,235,245,.5)}
+.vt-seg button:hover{color:#fff}
+.vt-seg button.on{background:#636366;color:#fff}
+.vt-seg button:focus-visible{outline:2px solid rgba(255,255,255,.6);outline-offset:1px}
+.vt-seg.large{display:flex;background:#2C2C2E}
+.vt-seg.large button{flex:1}
+/* la zone de dépôt : la seule bordure en pointillés permise ; une fine barre */
+.vt-depot{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:center;gap:14px;min-height:60px;padding:10px 12px 10px 14px;margin-bottom:18px;
+  border-radius:14px;border:1.5px dashed rgba(235,235,245,.22);transition:border-color .2s,background .2s}
+html.v2 #vt-host .vt-depot{border-color:rgba(235,235,245,.22)!important;background:transparent!important}
+html.v2 #vt-host :is(.vt-depot:hover,.vt-depot:focus-visible),html.v2 #vt-host.vt-sur .vt-depot{border-color:rgba(235,235,245,.42)!important;background:rgba(118,118,128,.08)!important}
 .vt-depot:focus-visible{outline:2px solid rgba(255,255,255,.6);outline-offset:2px}
-.vt-dvide{grid-column:span 2;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:22px;border-radius:18px;background:var(--vt-fill)}
+.vt-depot-ic{width:36px;height:36px;flex:0 0 36px;border-radius:9px;display:grid;place-items:center;background:#2C2C2E;color:#FFFFFF}
+.vt-depot-ic svg{width:19px;height:19px}
+.vt-depot-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.vt-depot-t b{font-size:14px;font-weight:600;color:#fff}
+.vt-depot-t>span{font-size:12.5px;line-height:1.4;color:var(--vt-l2)}
+.vt-depot .t{display:none}
+.vt-depot-b{flex:0 0 auto;height:34px;line-height:34px;padding:0 14px;border-radius:999px;background:#2C2C2E;font-size:13px;font-weight:600;color:#fff;white-space:nowrap;transition:background .15s}
+.vt-depot:hover .vt-depot-b{background:#3A3A3C}
+.vt-mo{display:flex;align-items:baseline;gap:10px;margin:18px 4px 8px}
+.vt-docs .vt-depot+.vt-mo{margin-top:0}
+.vt-mo h3{margin:0;font-size:15px;font-weight:600;color:#fff}
+.vt-mo span{font-size:12.5px;color:var(--vt-l2)}
+.vt-dl{border-radius:14px;background:var(--vt-fill);overflow:hidden}
+.vt-doc{display:grid;grid-template-columns:64px minmax(0,1fr) 84px 96px 250px 72px;align-items:center;column-gap:16px;min-height:68px;padding:8px 14px 8px 10px;transition:background .15s}
+.vt-doc+.vt-doc{border-top:1px solid var(--vt-sep)}
+.vt-doc:hover{background:rgba(118,118,128,.08)}
+.vt-dth{all:unset;box-sizing:border-box;cursor:zoom-in;position:relative;width:64px;height:48px;border-radius:8px;overflow:hidden;background:#1C1C1E;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.vt-dth img{display:block;width:100%;height:100%;object-fit:cover;object-position:top center}
+.vt-dth:focus-visible{outline:2px solid rgba(255,255,255,.6);outline-offset:2px}
+.vt-th-ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--vt-l3)}
+.vt-th-ph svg{width:20px;height:20px}
+.vt-th-ph em{font-style:normal;font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--vt-l3)}
+.vt-dnm{display:flex;flex-direction:column;gap:3px;min-width:0}
+.vt-dfi{display:flex;align-items:center;gap:7px;min-width:0}
+.vt-dfi .vt-lg.jd-flogo,.vt-fi-ch .vt-lg.jd-flogo{width:18px!important;height:18px!important;flex:0 0 18px;border-radius:5px!important}
+.vt-dfi b{font-size:15px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vt-dfi.vide b{font-weight:500;color:var(--vt-l2)}
+.vt-dme{font-size:12.5px;color:var(--vt-l2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vt-doc time{font-size:13px;color:var(--vt-l2);white-space:nowrap}
+.vt-dmt{font-size:15px;font-weight:600;color:#fff;text-align:right;white-space:nowrap}
+.vt-det{display:flex;min-width:0}
+.vt-dcap{display:inline-flex;align-items:center;gap:6px;max-width:100%;height:26px;padding:0 11px;border-radius:999px;box-sizing:border-box;
+  background:#2C2C2E;font-size:12.5px;font-weight:500;color:rgba(235,235,245,.85);white-space:nowrap;overflow:hidden}
+.vt-dcap>span{overflow:hidden;text-overflow:ellipsis}
+.vt-dcap em{display:none;font-style:normal}
+.vt-dcap u{text-decoration:none}
+.vt-dcap svg{width:15px;height:15px;flex:0 0 15px;color:#fff}
+.vt-dcap.preuve{padding-left:8px}
+.vt-dcap.reste{background:#2B1D0E;color:#FF9F43;font-weight:600}
+.vt-dcap.reste i{width:6px;height:6px;flex:0 0 6px;border-radius:50%;background:#FF9F43}
+.vt-dac{display:flex;justify-content:flex-end;gap:6px}
+.vt-dac button{all:unset;box-sizing:border-box;cursor:pointer;width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+  background:#2C2C2E;color:rgba(235,235,245,.8);transition:background .15s,color .15s}
+.vt-dac button svg{width:15px;height:15px}
+.vt-dac button:hover{background:#3A3A3C;color:#fff}
+.vt-dac button:focus-visible{outline:2px solid rgba(255,255,255,.6);outline-offset:2px}
+.vt-dvide{display:flex;flex-direction:column;gap:6px;padding:22px;border-radius:14px;background:var(--vt-fill)}
 .vt-dvide b{font-size:14px;color:#fff}
-.vt-dvide span{font-size:13px;color:var(--vt-l2);line-height:1.5;max-width:420px}
-.vt-doc{position:relative;display:flex;flex-direction:column;min-width:0;border-radius:18px;overflow:hidden;background:var(--vt-fill);transition:background .2s}
-.vt-doc:hover{background:var(--vt-fill-h)}
-.vt-th{position:relative;height:160px;cursor:zoom-in;overflow:hidden;background:#1C1C1E}
-.vt-th img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
-.vt-th-ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--vt-l3)}
-.vt-th-ph svg{width:34px;height:34px}
-.vt-th-ph em{font-style:normal;font-size:11px;letter-spacing:.08em;color:var(--vt-l3)}
-/* l'étiquette (Justificatif, Preuve, Facture) : une capsule grise posée sur l'aperçu */
-.vt-ty{position:absolute;left:10px;top:10px;z-index:2;display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 10px;border-radius:999px;font-size:11.5px;font-weight:600;
-  color:rgba(235,235,245,.86);background:rgba(28,28,30,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-.vt-ty svg{width:13px;height:13px;flex:0 0 13px}
-.vt-acts{position:absolute;right:10px;top:10px;z-index:2;display:flex;gap:6px;opacity:0;transform:translateY(-4px);transition:opacity .2s,transform .2s}
-.vt-doc:hover .vt-acts,.vt-doc:focus-within .vt-acts{opacity:1;transform:none}
-.vt-acts button{all:unset;cursor:pointer;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;
-  background:rgba(28,28,30,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:background .2s,color .2s}
-.vt-acts button svg{width:15px;height:15px}
-.vt-acts button:hover{background:rgba(58,58,60,.96)}
-.vt-acts button.ko:hover{color:#FF453A}
-.vt-acts button:focus-visible{outline:2px solid rgba(255,255,255,.6);outline-offset:1px}
-.vt-db{display:flex;flex-direction:column;gap:8px;padding:12px 12px 13px}
-.vt-df{display:flex;align-items:center;gap:8px;min-width:0}
-.vt-dlg:empty{display:none}
-.vt-dlg .jd-flogo,.vt-lg.jd-flogo{width:24px!important;height:24px!important;border-radius:7px!important}
-#vt-host .vt-in{all:unset;box-sizing:border-box;min-width:0;width:100%;height:30px;padding:0 8px;border-radius:9px;font:inherit;font-size:13px;color:#fff;
-  border:1px solid transparent;background:transparent;transition:background .15s,border-color .15s}
-#vt-host .vt-in::placeholder{color:rgba(235,235,245,.3)}
-#vt-host .vt-in:hover{background:rgba(118,118,128,.14)}
-#vt-host .vt-in:focus{background:rgba(118,118,128,.24);border-color:rgba(255,255,255,.35)}
-#vt-host .vt-df .vt-in{font-weight:600;font-size:13.5px;padding-left:4px}
-.vt-dm{display:flex;align-items:center;gap:6px}
-.vt-amt{flex:1;min-width:0;display:flex;align-items:center;gap:2px;font-size:17px;font-weight:700;color:#fff}
-.vt-amt>span{padding-left:4px}
-#vt-host .vt-amt .vt-in{font-size:17px;font-weight:700;color:#fff;padding-left:2px;-moz-appearance:textfield}
-#vt-host .vt-amt .vt-in::-webkit-inner-spin-button,#vt-host .vt-amt .vt-in::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-#vt-host .vt-in.vt-date{width:auto;flex:0 0 auto;font-size:12px;color:var(--vt-l2);text-align:right}
-.vt-dn{display:flex;align-items:baseline;gap:8px;padding:0 4px;font-size:12px;color:var(--vt-l3);min-width:0}
-.vt-dn span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.vt-dn em{font-style:normal;flex:0 0 auto}
-/* le payout relié : une capsule grise (plus d'or) */
-.vt-lien{display:flex;align-items:center;gap:7px;margin:0 2px;padding:6px 10px;border-radius:10px;font-size:12px;color:rgba(235,235,245,.72);background:#2C2C2E}
-.vt-lien svg{width:14px;height:14px;flex:0 0 auto;color:#fff}
-.vt-lien span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vt-dvide span{font-size:13px;color:var(--vt-l2);line-height:1.5;max-width:520px}
+
+/* ─── La fiche d'un document : une fenêtre de verre sombre, l'aperçu à gauche, des choix maison à droite ───
+   le type en sélecteur segmenté, la prop firm en pastilles, le montant dans un champ maison, la date dans un petit
+   calendrier (le jour choisi plein, un point vert les jours d'un payout), le payout relié en liste à coche ; Enregistrer
+   en capsule teintée d'or, Supprimer en rouge. Sur le téléphone, elle monte du bas. */
+.vt-fi{position:fixed;inset:0;z-index:2990;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(4,4,6,.72);color:#EDEDED;
+  font-variant-numeric:tabular-nums;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:0;transition:opacity .2s}
+.vt-fi.on{opacity:1}
+.vt-fi-p{display:flex;flex-direction:column;width:min(880px,100%);max-height:100%;border-radius:22px;overflow:hidden;background:#1C1C1E;border:1px solid rgba(255,255,255,.1);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1);transform:translateY(10px) scale(.98);transition:transform .25s cubic-bezier(.16,1,.3,1)}
+.vt-fi.on .vt-fi-p{transform:none}
+.vt-fi-p:focus{outline:0}
+.vt-fi-p>header{display:flex;align-items:center;gap:14px;padding:16px 18px 14px 22px;border-bottom:1px solid #38383A}
+.vt-fi-p>header>div{flex:1;min-width:0}
+.vt-fi-p h2{margin:0;font-size:17px;font-weight:600;letter-spacing:-.01em;color:#fff}
+.vt-fi-p>header p{margin:2px 0 0;font-size:12.5px;color:rgba(235,235,245,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vt-fi-c{display:grid;grid-template-columns:300px minmax(0,1fr);gap:22px;min-height:0;padding:18px 22px;overflow:auto}
+.vt-fi-g{display:flex;flex-direction:column;gap:10px}
+.vt-fi-ap{position:relative;height:420px;border-radius:14px;background:#0E0E10;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.vt-fi-ap img{display:block;max-width:100%;max-height:100%;object-fit:contain}
+.vt-fi-ap .vt-th-ph svg{width:34px;height:34px}
+.vt-fi-ga{display:flex;gap:8px}
+.vt-fi-ga .vt-fi-b{flex:1}
+.vt-fi-b{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 16px;border-radius:999px;
+  background:#2C2C2E;font-size:13px;font-weight:600;color:#fff;white-space:nowrap;transition:background .15s}
+.vt-fi-b:hover{background:#3A3A3C}
+.vt-fi-b.ok{padding:0 18px;color:#F3DC8A;background:rgba(212,175,55,.16);border:1px solid rgba(212,175,55,.42)}
+.vt-fi-b.ok:hover{background:rgba(212,175,55,.24)}
+.vt-fi-d{display:flex;flex-direction:column;gap:14px;min-width:0}
+.vt-fi-s{display:flex;flex-direction:column;gap:7px;min-width:0}
+.vt-fi-l{font-size:12.5px;font-weight:600;color:rgba(235,235,245,.6)}
+.vt-fi-h{margin:0;font-size:12px;line-height:1.4;color:rgba(235,235,245,.6)}
+.vt-fi-f{display:flex;flex-wrap:wrap;gap:6px}
+.vt-fi-ch{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px 0 8px;border-radius:999px;
+  background:#2C2C2E;font-size:13px;font-weight:600;color:#fff;transition:background .15s}
+.vt-fi-ch:not(:has(.jd-flogo)){padding-left:12px}
+.vt-fi-ch:hover{background:#3A3A3C}
+.vt-fi-ch.on{background:#636366;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+.vt-fi-in{display:flex;align-items:center;gap:6px;height:44px;padding:0 12px;border-radius:10px;box-sizing:border-box;background:#2C2C2E}
+.vt-fi-in>span{font-size:15px;font-weight:600;color:rgba(235,235,245,.6)}
+.vt-fi-in input{all:unset;flex:1;min-width:0;font:inherit;font-size:15px;font-weight:600;color:#fff}
+.vt-fi-in input::placeholder{color:rgba(235,235,245,.35)}
+.vt-fi-in:focus-within{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.45)}
+.vt-fi-autre{flex:1 1 100%}
+.vt-fi-md{display:grid;grid-template-columns:210px minmax(0,1fr);gap:16px;align-items:start}
+.vt-fi-cal{border-radius:12px;background:#2C2C2E;padding:8px 10px 10px}
+.vt-fi-ct{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.vt-fi-ct b{font-size:13px;font-weight:600;color:#fff}
+.vt-fi-ct button{all:unset;cursor:pointer;width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:rgba(235,235,245,.7)}
+.vt-fi-ct button svg{width:12px;height:12px}
+.vt-fi-ct button:hover{background:#3A3A3C;color:#fff}
+.vt-fi-cs,.vt-fi-cg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center}
+.vt-fi-cs span{height:18px;line-height:18px;font-size:11px;font-weight:600;color:rgba(235,235,245,.45)}
+.vt-fi-j{all:unset;box-sizing:border-box;cursor:pointer;position:relative;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:12.5px;font-weight:500;color:rgba(235,235,245,.85)}
+.vt-fi-j:hover{background:#3A3A3C}
+.vt-fi-j.auj{font-weight:700;color:#fff}
+.vt-fi-j.on{background:#636366;color:#fff;font-weight:700}
+.vt-fi-j i{position:absolute;bottom:2px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#30D158}
+.vt-fi-os{border-radius:12px;background:#2C2C2E;overflow:hidden}
+.vt-fi-o{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px}
+.vt-fi-o+.vt-fi-o{border-top:1px solid #38383A}
+.vt-fi-o:hover{background:#3A3A3C}
+.vt-fi-o>span{flex:1;min-width:0;font-size:13.5px;font-weight:500;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vt-fi-o em{font-style:normal;height:20px;line-height:20px;padding:0 8px;border-radius:999px;background:#3A3A3C;font-size:11px;font-weight:600;color:rgba(235,235,245,.8);white-space:nowrap}
+.vt-fi-o i{width:18px;flex:0 0 18px;display:inline-flex;justify-content:center;color:#fff;visibility:hidden}
+.vt-fi-o i svg{width:15px;height:15px}
+.vt-fi-o.on i{visibility:visible}
+.vt-fi-lien{all:unset;cursor:pointer;align-self:flex-start;font-size:12.5px;font-weight:600;color:rgba(235,235,245,.6);transition:color .15s}
+.vt-fi-lien:hover{color:#fff}
+.vt-fi-p>footer{display:flex;align-items:center;gap:10px;padding:14px 22px 18px;border-top:1px solid #38383A}
+.vt-fi-p>footer>span{flex:1}
+.vt-fi-sup{all:unset;cursor:pointer;font-size:13px;font-weight:600;color:#FF453A}
+.vt-fi :is(button,a,input):focus-visible{outline:2px solid rgba(255,255,255,.6);outline-offset:2px}
+.vt-fi .vt-fi-in input:focus-visible{outline:0}
+@media (max-width:760px){
+  .vt-fi{padding:0;align-items:flex-end}
+  .vt-fi-p{width:100%;max-height:92vh;border-radius:22px 22px 0 0;border-bottom:0}
+  .vt-fi-c{grid-template-columns:1fr;gap:14px;padding:14px 16px}
+  .vt-fi-ap{height:200px}
+  .vt-fi-md{grid-template-columns:1fr}
+  .vt-fi-p>header{padding:14px 14px 12px 16px}
+  .vt-fi-p>footer{padding:12px 16px calc(16px + env(safe-area-inset-bottom))}
+  .vt-fi-sup span{display:none}
+}
+html.v2-calme .vt-fi,html.v2-calme .vt-fi-p{transition:none}
+@media (prefers-reduced-motion:reduce){.vt-fi,.vt-fi-p{transition:none}}
 
 /* Un fichier survole la page : la capsule de verre d'Apple */
 #vt-host.vt-sur::after{content:'Lâche pour ranger dans le coffre';position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:60;padding:12px 20px;border-radius:999px;
@@ -319,6 +414,9 @@ html.v2-calme #vt-host *,html.v2-calme #vt-host{animation:none!important;transit
 /* ─── Plus étroit ─── */
 @media (max-width:980px){
   .vt-tr-c{grid-template-columns:1fr}
+  .vt-doc{grid-template-columns:64px minmax(0,1fr) 90px minmax(0,220px) 72px}
+  .vt-doc time{display:none}
+  .vt-dcap em{display:inline}
   .vt-cl-r{grid-template-columns:40px minmax(0,1fr) 130px 100px 14px}
   .vt-cl-pt{display:none}
   .vt-cl-p{grid-template-columns:76px minmax(0,1fr) 90px auto}
@@ -352,17 +450,30 @@ html.v2-calme #vt-host *,html.v2-calme #vt-host{animation:none!important;transit
   .vt-cl-pv em{display:none}
   .vt-cl-aj{width:30px;height:30px;padding:0;justify-content:center;border-radius:50%}
   .vt-cl-aj span{display:none}
-  .vt-dg{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  .vt-depot{min-height:0;grid-column:1/-1;flex-direction:row;text-align:left;justify-content:flex-start;padding:16px}
-  .vt-depot-ic{margin:0;width:40px;height:40px;flex:0 0 40px;border-radius:10px}
-  .vt-depot-ic svg{width:21px;height:21px}
-  .vt-depot>span:not(.vt-depot-ic),.vt-depot em{display:none}
-  .vt-dvide{grid-column:1/-1}
-  .vt-th{height:120px}
-  .vt-acts{opacity:1;transform:none;top:auto;bottom:8px;right:8px;gap:4px}
-  .vt-acts button{width:28px;height:28px}
-  .vt-dm{flex-direction:column;align-items:stretch;gap:2px}
-  #vt-host .vt-in.vt-date{text-align:left;width:100%}
+  /* les justificatifs au téléphone : le filtre sur toute la largeur, « Ajouter une preuve ou une facture » ; une ligne
+     garde l'aperçu, la firme, l'état (et sa date) dessous, le montant et ⋯ */
+  .vt-docs .vt-h{flex-direction:column;align-items:stretch;gap:12px}
+  .vt-seg{display:flex}
+  .vt-seg button{flex:1;padding:0 6px;font-size:12.5px}
+  .vt-seg button i{display:none}
+  .vt-depot{min-height:56px;padding:8px 12px;margin-bottom:16px}
+  .vt-depot .o,.vt-depot-b{display:none}
+  .vt-depot .t{display:inline}
+  .vt-doc{grid-template-columns:52px minmax(0,1fr) auto 30px;grid-template-rows:auto auto;align-content:center;column-gap:12px;row-gap:3px;min-height:64px;padding:8px 10px 8px 8px}
+  .vt-dth{width:52px;height:42px;grid-column:1;grid-row:1/3}
+  .vt-dnm{grid-column:2;grid-row:1}
+  .vt-dme,.vt-doc time,.vt-dac .vt-dvoir{display:none}
+  .vt-dfi b{font-size:14px}
+  .vt-det{grid-column:2;grid-row:2}
+  .vt-dcap{height:auto;padding:0;border-radius:0;background:none!important;font-size:12px;color:var(--vt-l2)}
+  .vt-dcap.preuve{padding-left:0}
+  .vt-dcap.reste{color:#FF9F43}
+  .vt-dcap.reste i{display:none}
+  .vt-dcap em{display:inline}
+  .vt-dcap svg{width:13px;height:13px;flex-basis:13px}
+  .vt-dcap u{display:none}
+  .vt-dmt{grid-column:3;grid-row:1/3;font-size:14px}
+  .vt-dac{grid-column:4;grid-row:1/3}
   .vt-vue{padding:10px}
 }
 

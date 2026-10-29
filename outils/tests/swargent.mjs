@@ -298,7 +298,7 @@ const lireV=()=>p.evaluate(()=>{const h=document.getElementById('vt-host'),tx=s=
   const vit=[...h.querySelectorAll('.vt-vit-tabs button')].map(b=>b.textContent);
   const just=[...h.querySelectorAll('.vt-ks .vt-k.preuve dd')].map(x=>x.textContent).join('');
   return {seg:(h.querySelector('.swa-seg [aria-checked=true]')||{}).textContent,dit:tx('.swa-dit'),tot:tx('.vt-cf-c b'),an:tx('.vt-tr-n'),just,vit:vit.join('|'),
-    cps:[...h.querySelectorAll('.vt-cp-id b')].map(b=>b.textContent).join('|'),docs:h.querySelectorAll('.vt-doc').length,premier:h.firstElementChild&&h.firstElementChild.className}});
+    cps:[...h.querySelectorAll('.vt-cl-n b')].map(b=>b.textContent).join('|'),docs:h.querySelectorAll('.vt-doc').length,premier:h.firstElementChild&&h.firstElementChild.className}});
 let vv=await lireV();
 ok(vv.premier==='swa-vt'&&vv.seg==='Swing'&&vv.dit==='2 payouts sur 3','le coffre en mode Swing : la barre en tête, Swing par défaut (« '+vv.dit+' »)');
 ok(vv.tot===await p.evaluate(()=>a2M(1620))&&vv.an===vv.tot&&vv.just==='1 / 2','le trésor du swing : '+vv.tot+' (TPT 900 + Tradeify 720), justifiés '+vv.just);

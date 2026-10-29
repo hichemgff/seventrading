@@ -6,8 +6,8 @@
         avec son sceau de preuve).
      2. Les compartiments : une ligne par prop firm (total, part du trésor,
         justifiés) qui s'ouvre sur ses payouts et leurs preuves.
-     3. Les justificatifs : les documents du coffre, rangés par mois, en
-        cartes (aperçu, firme, montant, date, payout relié).
+     3. Les justificatifs : les documents du coffre, en liste rangée par mois
+        (aperçu, firme, montant, date, état), et la fiche de chacun (vtFiche).
    Au style d'Apple (choix de l'utilisateur, 13 octobre 2026) : le vert ne dit qu'un gain, les barres et les pistes sont
    pleines, les tuiles d'icône grises portent un symbole façon SF Symbols, plus de liseré, de roue qui tourne, de numéro
    en filigrane ni de frise (outils/apple/apple-ui.js : apProg, apBarres, apAnneau). La porte du coffre et la vitrine des
@@ -404,48 +404,287 @@ function vtCpCompta(b){
   cpFirme('g',cpCle(f));
 }
 
-/* ─── 3. Les justificatifs ─── */
+/* ─── 3. Les justificatifs : le dossier ───
+   Choix de l'utilisateur (29 octobre 2026, les propositions A et D de la planche « Les justificatifs du coffre », « vasy »
+   pour A + D ; avant, une carte par mois et, sur chaque carte, des champs du navigateur — la date à l'américaine et son
+   calendrier natif, la liste des firmes du navigateur) : une liste façon Fichiers, groupée par mois, et un filtre Tous /
+   Preuves / Factures / À compléter (VT_DF, gardé dans jd-vt-df) ; en tête, une fine zone de dépôt (la seule bordure en
+   pointillés) ; chaque ligne : l'aperçu (clic = visionneuse), la firme et son logo, le fichier, la date, le montant et son
+   état — « Preuve du payout du … » au sceau, « Facture », « Justificatif » (relié à aucun payout, d.payout = 'aucun') ou, en
+   orange, ce qui attend (« À compléter : … », « Aucun payout à ce montant ») —, puis ouvrir et ⋯ (la fiche, vtFiche). */
+var VT_DF='tous';
+try{VT_DF=localStorage.getItem('jd-vt-df')||'tous'}catch(_){}
+if(['tous','preuve','fac','reste'].indexOf(VT_DF)<0)VT_DF='tous';
+function vtDocsTri(data){return (data.vault||[]).slice().sort(function(a,b){return String(b.date||'').localeCompare(String(a.date||''))})}
+/* Changer de filtre ne redessine que les justificatifs (le reste de la page ne rejoue pas son arrivée). */
+function vtDfOnglet(k){
+  VT_DF=k;try{localStorage.setItem('jd-vt-df',k)}catch(_){}
+  var s=document.querySelector('#vt-host .vt-docs'), data=getUserData()||{};
+  if(!s){renderVault();return}
+  var docs=vtDocsTri(data);
+  s.outerHTML=vtDocsHTML(vtDonnees(data),docs);vtVignettes(docs);
+  var b=document.querySelector('#vt-host .vt-docs .vt-seg [aria-checked="true"]');if(b)b.focus();
+}
+/* Un sélecteur segmenté : ← → Début Fin passent d'un choix à l'autre. */
+function vtSegCle(e){
+  var l=Array.prototype.slice.call(e.currentTarget.querySelectorAll('button')), i=l.indexOf(document.activeElement);
+  if(i<0)return;
+  var j={ArrowLeft:i-1,ArrowRight:i+1,Home:0,End:l.length-1}[e.key];
+  if(j===undefined)return;
+  e.preventDefault();j=(j+l.length)%l.length;l[j].focus();l[j].click();
+}
+function vtDocFmt(d){
+  if(d.type==='application/pdf'||/\.pdf$/i.test(d.name||''))return 'PDF';
+  var t=String(d.type||'').split('/')[1]||String(d.name||'').split('.').pop()||'';
+  return t.replace(/^jpeg$/i,'jpg').toUpperCase().slice(0,5);
+}
+function vtDocEtat(d,p,auj){
+  if(d.doc==='facture')return {k:'fac',t:'Facture'};
+  if(p)return {k:'preuve',t:'Preuve<u> du payout</u> du '+vtCpJour(p.date,auj)};
+  if(d.payout==='aucun')return {k:'libre',t:'Justificatif'};
+  var m=[];if(!d.propfirm)m.push('la firme');if(!(Number(d.amount)>0))m.push('le montant');
+  // <u> : la précision, cachée au téléphone (« Preuve du 11 sept. », « À compléter · 3 oct. »)
+  return {k:'reste',t:m.length?'À compléter<u> : '+m.join(' et ')+'</u>':'Aucun payout à ce montant'};
+}
 function vtDocsHTML(D,docs){
   var total=docs.filter(function(d){return d.doc!=='facture'}).reduce(function(s,d){return s+(Number(d.amount)||0)},0);
   var bytes=docs.reduce(function(s,d){return s+(d.size||0)},0);
-  // La zone de dépôt (la seule bordure en pointillés permise) ; plus de fente animée (choix de l'utilisateur : rien qui tourne en boucle).
-  var ajout='<button type="button" class="vt-depot" onclick="document.getElementById(\'vault-file\').click()">'
-    +'<span class="vt-depot-ic">'+vtSym('tray_arrow_down','depot')+'</span><b>Déposer un document</b><span>Glisse tes certificats et preuves de virement n’importe où sur la page, ou clique ici.</span><em>Images et PDF · 10 Mo par fichier</em></button>';
-  var groupes={}, ordre=[];
-  docs.forEach(function(d){var k=String(d.date||d.added||'').slice(0,7)||'?';if(!groupes[k]){groupes[k]=[];ordre.push(k)}groupes[k].push(d)});
-  var cartes=function(l){return l.map(function(d){
-    var p=D.preuveDe[d.id], pdf=d.type==='application/pdf'||/\.pdf$/i.test(d.name||''), fac=d.doc==='facture';
-    var id=a2E(d.id);
-    return '<article class="vt-doc'+(fac?' fac':'')+'" data-id="'+id+'">'
-      +'<div class="vt-th" id="vt-th-'+id+'" onclick="vtOuvrir(\''+id+'\')">'
-        +(VT_TH[d.id]?'<img src="'+VT_TH[d.id]+'" alt=""/>':'<span class="vt-th-ph">'+(pdf?vtSym('doc_text','pdf'):vtSym('photo','image'))+'<em>'+(pdf?'PDF':'Image')+'</em></span>')
-        +'<span class="vt-ty'+(fac?' fac':p?' preuve':'')+'">'+(fac?'Facture':p?vtSym('checkmark_seal','sceau')+'Preuve':'Justificatif')+'</span>'
-        +'<div class="vt-acts" onclick="event.stopPropagation()">'
-          +'<button type="button" onclick="vtOuvrir(\''+id+'\')" aria-label="Ouvrir" data-tip="Ouvrir">'+vtSym('eye','oeil')+'</button>'
-          +(fac?'':'<button type="button" onclick="docToPayout(\''+id+'\')" aria-label="Créer la ligne dans le registre" data-tip="Créer la ligne dans le registre des payouts">'+vtSym('list_bullet','registre')+'</button>')
-          +'<button type="button" class="ko" onclick="delDoc(\''+id+'\')" aria-label="Supprimer" data-tip="Supprimer">'+vtSym('trash','poub')+'</button>'
-        +'</div></div>'
-      +'<div class="vt-db">'
-        +'<div class="vt-df"><span class="vt-dlg">'+(d.propfirm&&typeof fLogo==='function'?fLogo(d.propfirm,'vt-lg'):'')+'</span>'
-          +'<input class="vt-in" list="propfirm-list" value="'+a2E(d.propfirm)+'" placeholder="Prop firm" aria-label="Prop firm" onchange="editDoc(\''+id+'\',\'propfirm\',this.value,this)"/></div>'
-        +'<div class="vt-dm"><label class="vt-amt"><span>$</span><input class="vt-in num" type="number" step="0.01" value="'+(Number(d.amount)||'')+'" placeholder="0" aria-label="Montant" onchange="editDoc(\''+id+'\',\'amount\',this.value,this)"/></label>'
-          +'<input class="vt-in vt-date" type="date" value="'+a2E(d.date)+'" aria-label="Date" onchange="editDoc(\''+id+'\',\'date\',this.value,this)"/></div>'
-        +'<div class="vt-dn"><span>'+a2E(d.name)+'</span><em>'+vtTaille(d.size)+'</em></div>'
-        +(p?'<div class="vt-lien">'+vtSym('checkmark_seal','sceau')+'<span>Payout du '+a2Jour(p.date)+(p.c?' · '+a2E(p.c):'')+'</span></div>':'')
-      +'</div></article>';
+  var etat={};docs.forEach(function(d){etat[d.id]=vtDocEtat(d,D.preuveDe[d.id],D.auj)});
+  var f=VT_DF, nb=function(k){return docs.filter(function(d){return k==='tous'||etat[d.id].k===k}).length};
+  var seg=docs.length?'<div class="vt-seg" role="radiogroup" aria-label="Filtrer les justificatifs" onkeydown="vtSegCle(event)">'
+    +[['tous','Tous'],['preuve','Preuves'],['fac','Factures'],['reste','À compléter']].map(function(t){var on=f===t[0];
+      return '<button type="button" role="radio" aria-checked="'+on+'"'+(on?' class="on"':'')+' tabindex="'+(on?0:-1)+'" onclick="vtDfOnglet(\''+t[0]+'\')">'+t[1]+'<i>'+nb(t[0])+'</i></button>'}).join('')
+    +'</div>':'';
+  // La zone de dépôt (la seule bordure en pointillés permise) : une fine barre ; tout le bouton ouvre le choix des fichiers.
+  var depot='<button type="button" class="vt-depot" onclick="document.getElementById(\'vault-file\').click()">'
+    +'<span class="vt-depot-ic">'+vtSym('tray_arrow_down','depot')+'</span>'
+    +'<span class="vt-depot-t"><b><span class="o">Glisse tes certificats, virements et factures n’importe où sur la page</span><span class="t">Ajouter une preuve ou une facture</span></b>'
+    +'<span><span class="o">Images et PDF, 10 Mo par fichier. Chacun se relie tout seul au payout de la même firme et du même montant.</span><span class="t">Photo, capture d’écran ou PDF</span></span></span>'
+    +'<span class="vt-depot-b">Choisir des fichiers</span></button>';
+  var lignes=function(l){return l.map(function(d){
+    var e=etat[d.id], id=a2E(d.id), fmt=vtDocFmt(d), pdf=fmt==='PDF';
+    return '<div class="vt-doc" data-id="'+id+'">'
+      +'<button type="button" class="vt-dth" id="vt-th-'+id+'" onclick="vtOuvrir(\''+id+'\')" aria-label="Voir le document">'
+        +(VT_TH[d.id]?'<img src="'+VT_TH[d.id]+'" alt=""/>':'<span class="vt-th-ph">'+(pdf?vtSym('doc_text','pdf'):vtSym('photo','image'))+'</span>')+'</button>'
+      +'<span class="vt-dnm"><span class="vt-dfi'+(d.propfirm?'':' vide')+'">'+(d.propfirm&&typeof fLogo==='function'?fLogo(d.propfirm,'vt-lg'):'')
+        +(d.propfirm?'<b>'+a2Firme(d.propfirm)+'</b>':'<b data-lx="non">Prop firm à préciser</b>')+'</span>'
+        +'<span class="vt-dme">'+a2E(d.name)+' · '+fmt+' · '+vtTaille(d.size)+'</span></span>'
+      +'<time>'+(d.date?vtCpJour(d.date,D.auj):'—')+'</time>'
+      +'<b class="vt-dmt">'+(Number(d.amount)>0?a2M(Number(d.amount)):'—')+'</b>'
+      +'<span class="vt-det"><span class="vt-dcap '+e.k+'">'+(e.k==='preuve'?vtSym('checkmark_seal','sceau'):e.k==='reste'?'<i></i>':'')
+        +'<span>'+e.t+(e.k!=='preuve'&&d.date?'<em> · '+vtCpJour(d.date,D.auj)+'</em>':'')+'</span></span></span>'
+      +'<span class="vt-dac"><button type="button" class="vt-dvoir" onclick="vtOuvrir(\''+id+'\')" aria-label="Ouvrir" data-tip="Ouvrir">'+vtSym('eye','oeil')+'</button>'
+        +'<button type="button" onclick="vtFiche(\''+id+'\',this)" aria-label="Modifier, relier ou supprimer" data-tip="Modifier, relier ou supprimer">'+vtSym('ellipsis','plus')+'</button></span>'
+      +'</div>';
   }).join('')};
-  var corps=ordre.map(function(k,i){
+  var vus=docs.filter(function(d){return f==='tous'||etat[d.id].k===f});
+  var groupes={}, ordre=[];
+  vus.forEach(function(d){var k=String(d.date||d.added||'').slice(0,7)||'?';if(!groupes[k]){groupes[k]=[];ordre.push(k)}groupes[k].push(d)});
+  var corps=ordre.map(function(k){
     var l=groupes[k], s=l.filter(function(d){return d.doc!=='facture'}).reduce(function(a,d){return a+(Number(d.amount)||0)},0);
     var t=/^\d{4}-\d{2}$/.test(k)?A2_MOIS_L[+k.slice(5,7)-1]+' '+k.slice(0,4):'Sans date';
     return '<div class="vt-mo"><h3>'+t.charAt(0).toUpperCase()+t.slice(1)+'</h3><span>'+a2Plur(l.length,'document')+(s?' · '+a2M(s):'')+'</span></div>'
-      +'<div class="vt-dg">'+(i===0?ajout:'')+cartes(l)+'</div>';
+      +'<div class="vt-dl">'+lignes(l)+'</div>';
   }).join('');
-  if(!docs.length)corps='<div class="vt-dg">'+ajout+'<div class="vt-dvide"><b>Aucun document pour l’instant</b><span>Range ici tes certificats de payout et tes preuves de virement : chacun se relie tout seul au payout de la même firme et du même montant.</span></div></div>';
+  if(!docs.length)corps='<div class="vt-dvide"><b>Aucun document pour l’instant</b><span>Range ici tes certificats de payout, tes preuves de virement et tes factures : chacun se relie tout seul au payout de la même firme et du même montant.</span></div>';
+  else if(!vus.length)corps='<div class="vt-dvide"><b>'+(f==='reste'?'Rien à compléter':f==='fac'?'Aucune facture':'Aucune preuve pour l’instant')+'</b><span>'
+    +(f==='reste'?'Chaque document a sa firme, son montant et son payout.':'Les documents rangés ici apparaîtront dans ce filtre.')+'</span></div>';
   return '<section class="vt-s vt-docs"><header class="vt-h"><div><h2>Les justificatifs</h2><p>'
     +(docs.length?a2Plur(docs.length,'document')+' · '+a2M(total)+' justifiés · '+vtTaille(bytes)+' sur cet appareil':'Les preuves de tes payouts, gardées sur cet appareil.')+'</p></div>'
-    +'<div class="vt-h-act"><button type="button" class="vt-b" onclick="document.getElementById(\'vault-file\').click()">'+vtSym('tray_arrow_down','depot')+'Ajouter</button></div></header>'
-    +corps+'</section>';
+    +seg+'</header>'+depot+corps+'</section>';
 }
+
+/* ─── La fiche d'un document (la proposition D de la planche) : plus aucun champ du navigateur ───
+   Le type en sélecteur segmenté ; la prop firm en pastilles (ses logos, les firmes de tes payouts et de tes dépenses ;
+   « Autre » ouvre un champ texte) ; le montant dans un champ maison (1 745,50 comme 1,745.50) ; la date dans un petit
+   calendrier maison (lundi en tête, un point vert les jours d'un payout de la firme, les flèches du clavier bougent le
+   jour) ; « C'est la preuve de… » : les payouts de la firme, le même montant d'abord puis le plus proche en date (ceux
+   qu'un autre document justifie déjà sont écartés), « Aucun payout » (d.payout = 'aucun' : le lien automatique ne le reprend
+   plus) et, quand il manque, « Ce payout manque au registre : l'ajouter ». Tant qu'on ne touche pas au lien, il reste
+   automatique. Supprimer (delDoc), Annuler, Enregistrer (la capsule teintée d'or, la seule action principale). Échap ou
+   un clic à côté ferme sans enregistrer. */
+var VT_FI=null;
+function vtFiNombre(s){
+  s=String(s||'').replace(/[\s$  ]/g,'');
+  if(/^\d+,\d{1,2}$/.test(s)||/\.\d{3},\d{1,2}$/.test(s))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(/,/g,'');
+  var v=parseFloat(s);return isFinite(v)&&v>0?Math.round(v*100)/100:0;
+}
+function vtFiFirmes(data){
+  var a=data.accounting||{}, n={}, nom={};
+  (a.payouts||[]).forEach(function(r){var k=vtCle(r.propfirm);if(k){n[k]=(n[k]||0)+2;nom[k]=nom[k]||r.propfirm}});
+  (a.expenses||[]).forEach(function(r){var k=vtCle(r.propfirm);if(k){n[k]=(n[k]||0)+1;nom[k]=nom[k]||r.propfirm}});
+  return Object.keys(n).sort(function(x,y){return n[y]-n[x]}).slice(0,10).map(function(k){return nom[k]});
+}
+async function vtFiche(id,source){
+  var data=getUserData()||{}, d=(data.vault||[]).find(function(x){return x.id===id});
+  if(!d)return;
+  if(VT_FI)vtFiFermer();
+  var D=vtDonnees(data), p=D.preuveDe[id], blob=null;
+  try{blob=await vaultGet(id)}catch(e){}
+  var date=/^\d{4}-\d{2}-\d{2}$/.test(d.date||'')?d.date:todayISO(), fmt=vtDocFmt(d);
+  VT_FI={id:id,source:source||document.activeElement,D:D,type:d.doc==='facture'?'fac':'preuve',firme:d.propfirm||'',autre:false,
+    montant:Number(d.amount)>0?(Math.round(Number(d.amount)*100)/100).toFixed(2):'',date:date,cal:date.slice(0,7),
+    payout:d.payout||(p?p.id:''),auto:!d.payout,touche:false,url:blob?URL.createObjectURL(blob):'',firmes:vtFiFirmes(data)};
+  var F=VT_FI;
+  if(F.firme&&!F.firmes.some(function(x){return vtCle(x)===vtCle(F.firme)}))F.firmes.unshift(F.firme);
+  var ap=fmt!=='PDF'&&F.url?'<img src="'+F.url+'" alt="Aperçu du document"/>':VT_TH[id]?'<img src="'+VT_TH[id]+'" alt="Aperçu du document"/>'
+    :'<span class="vt-th-ph">'+vtSym(fmt==='PDF'?'doc_text':'photo',fmt==='PDF'?'pdf':'image')+'<em>'+fmt+'</em></span>';
+  // data-lx="non" : pas de définitions au survol dans un formulaire
+  var ov=document.createElement('div');ov.className='vt-fi';ov.setAttribute('data-casse','non');ov.setAttribute('data-lx','non');
+  ov.innerHTML='<div class="vt-fi-p" role="dialog" aria-modal="true" aria-labelledby="vt-fi-t" tabindex="-1">'
+    +'<header><div><h2 id="vt-fi-t">Le document</h2><p>'+a2E(d.name)+' · '+fmt+' · '+vtTaille(d.size)+(d.added?' · déposé le '+vtCpJour(d.added,D.auj):'')+'</p></div>'
+      +'<button type="button" class="vt-vue-x" aria-label="Fermer" onclick="vtFiFermer()">'+vtSym('xmark','fermer')+'</button></header>'
+    +'<div class="vt-fi-c">'
+      +'<div class="vt-fi-g"><div class="vt-fi-ap">'+ap+'</div><div class="vt-fi-ga">'
+        +'<button type="button" class="vt-fi-b" onclick="vtOuvrir(\''+a2E(id)+'\')">Voir en grand</button>'
+        +(F.url?'<a class="vt-fi-b" href="'+F.url+'" download="'+a2E(d.name)+'">Télécharger</a>':'')+'</div></div>'
+      +'<div class="vt-fi-d">'
+        +'<div class="vt-seg large" id="vt-fi-ty" role="radiogroup" aria-label="Type du document" onkeydown="vtSegCle(event)"></div>'
+        +'<div class="vt-fi-s"><span class="vt-fi-l" id="vt-fi-fl">Prop firm</span><div class="vt-fi-f" id="vt-fi-f" role="radiogroup" aria-labelledby="vt-fi-fl"></div></div>'
+        +'<div class="vt-fi-md">'
+          +'<div class="vt-fi-s"><label class="vt-fi-l" for="vt-fi-m" id="vt-fi-ml">Montant reçu</label>'
+            +'<div class="vt-fi-in"><span>$</span><input id="vt-fi-m" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00" value="'+a2E(F.montant)+'" oninput="vtFiSaisie(this.value)"/></div>'
+            +'<span class="vt-fi-h" id="vt-fi-mh"></span></div>'
+          +'<div class="vt-fi-s"><span class="vt-fi-l" id="vt-fi-dl">Date</span><div class="vt-fi-cal" id="vt-fi-cal"></div></div>'
+        +'</div>'
+        +'<div class="vt-fi-s" id="vt-fi-ls"></div>'
+      +'</div></div>'
+    +'<footer><button type="button" class="vt-fi-sup" onclick="vtFiSupprimer()">Supprimer<span> le document</span></button><span></span>'
+      +'<button type="button" class="vt-fi-b" onclick="vtFiFermer()">Annuler</button>'
+      +'<button type="button" class="vt-fi-b ok" onclick="vtFiEnregistrer()">Enregistrer</button></footer></div>';
+  ov.addEventListener('click',function(e){if(e.target===ov)vtFiFermer()});
+  F.touche_=function(e){
+    if(document.querySelector('.vt-vue'))return;   // la visionneuse, ouverte par-dessus, se ferme d'abord
+    if(e.key==='Escape'){e.stopPropagation();e.preventDefault();vtFiFermer();return}
+    if(e.key==='Tab'){
+      var l=Array.prototype.slice.call(ov.querySelectorAll('button:not([disabled]),a[href],input,[tabindex="0"]')).filter(function(x){return x.offsetParent!==null});
+      if(!l.length)return;
+      if(e.shiftKey&&document.activeElement===l[0]){e.preventDefault();l[l.length-1].focus()}
+      else if(!e.shiftKey&&document.activeElement===l[l.length-1]){e.preventDefault();l[0].focus()}
+    }
+  };
+  document.addEventListener('keydown',F.touche_,true);
+  F.ov=ov;document.body.appendChild(ov);
+  vtFiRendre();
+  requestAnimationFrame(function(){ov.classList.add('on');ov.querySelector('.vt-fi-p').focus()});
+}
+function vtFiFermer(){
+  var F=VT_FI;if(!F)return;VT_FI=null;
+  document.removeEventListener('keydown',F.touche_,true);
+  F.ov.classList.remove('on');setTimeout(function(){F.ov.remove();if(F.url)URL.revokeObjectURL(F.url)},200);
+  if(F.source&&F.source.isConnected)F.source.focus();
+}
+function vtFiRendre(){vtFiType();vtFiFirmesHTML();vtFiCal();vtFiLiens()}
+function vtFiType(){
+  var F=VT_FI, el=document.getElementById('vt-fi-ty');if(!F||!el)return;
+  el.innerHTML=[['preuve','Preuve d’un payout'],['fac','Facture']].map(function(t){var on=F.type===t[0];
+    return '<button type="button" role="radio" aria-checked="'+on+'"'+(on?' class="on"':'')+' tabindex="'+(on?0:-1)+'" onclick="vtFiSet(\'type\',\''+t[0]+'\')">'+t[1]+'</button>'}).join('');
+  var l=document.getElementById('vt-fi-ml'), h=document.getElementById('vt-fi-mh');
+  if(l)l.textContent=F.type==='fac'?'Montant payé':'Montant reçu';
+  if(h)h.textContent=F.type==='fac'?'Le montant de la facture, en dollars.':'Le montant écrit sur le document, en dollars : il sert à trouver le payout.';
+}
+function vtFiSet(k,v){
+  var F=VT_FI;if(!F)return;F[k]=v;
+  if(k==='type'){vtFiType();vtFiLiens();var b=document.querySelector('#vt-fi-ty [aria-checked="true"]');if(b)b.focus()}
+}
+function vtFiFirmesHTML(){
+  var F=VT_FI, el=document.getElementById('vt-fi-f');if(!F||!el)return;
+  var k=vtCle(F.firme), connue=F.firmes.some(function(x){return vtCle(x)===k});
+  el.innerHTML=F.firmes.map(function(n,i){var on=!F.autre&&!!k&&vtCle(n)===k;
+      return '<button type="button" role="radio" aria-checked="'+on+'" class="vt-fi-ch'+(on?' on':'')+'" onclick="vtFiFirme('+i+')">'+(typeof fLogo==='function'?fLogo(n,'vt-lg'):'')+'<span>'+a2Firme(n)+'</span></button>'}).join('')
+    +'<button type="button" role="radio" aria-checked="'+F.autre+'" class="vt-fi-ch'+(F.autre?' on':'')+'" onclick="vtFiFirme(-1)"><span>Autre</span></button>'
+    +(F.autre?'<div class="vt-fi-in vt-fi-autre"><input type="text" id="vt-fi-a" autocomplete="off" aria-label="Nom de la prop firm" placeholder="Nom de la prop firm" value="'+a2E(connue?'':F.firme)+'" oninput="vtFiAutre(this.value)"/></div>':'');
+}
+function vtFiFirme(i){
+  var F=VT_FI;if(!F)return;
+  if(i<0){F.autre=true;F.firme='';vtFiFirmesHTML();var a=document.getElementById('vt-fi-a');if(a)a.focus()}
+  else{F.autre=false;F.firme=F.firmes[i];vtFiFirmesHTML()}
+  vtFiCal();vtFiLiens();
+}
+function vtFiAutre(v){var F=VT_FI;if(!F)return;F.firme=String(v||'').trim();vtFiCal();vtFiLiens()}
+function vtFiSaisie(v){var F=VT_FI;if(!F)return;F.montant=v;vtFiLiens()}
+/* Le calendrier maison : lundi en tête, le jour choisi plein, aujourd'hui en gras, un point vert les jours d'un payout de la firme. */
+function vtFiCal(){
+  var F=VT_FI, el=document.getElementById('vt-fi-cal');if(!F||!el)return;
+  var y=+F.cal.slice(0,4), m=+F.cal.slice(5,7)-1, dec=(new Date(y,m,1,12).getDay()+6)%7, nj=new Date(y,m+1,0,12).getDate();
+  var k=vtCle(F.firme), auj=todayISO(), payes={};
+  if(k)F.D.pays.forEach(function(p){if(p.k===k&&p.date.slice(0,7)===F.cal)payes[+p.date.slice(8,10)]=1});
+  var jours='';for(var i=0;i<dec;i++)jours+='<span></span>';
+  for(var j=1;j<=nj;j++){
+    var iso=F.cal+'-'+String(j).padStart(2,'0'), on=iso===F.date;
+    jours+='<button type="button" class="vt-fi-j'+(on?' on':'')+(iso===auj?' auj':'')+'" data-j="'+iso+'" tabindex="'+(on?0:-1)+'" aria-pressed="'+on+'" aria-label="'+j+' '+A2_MOIS_L[m]+' '+y+(payes[j]?', un payout':'')+'" onclick="vtFiJour(\''+iso+'\')">'+j+(payes[j]?'<i></i>':'')+'</button>';
+  }
+  if(F.date.slice(0,7)!==F.cal)jours=jours.replace('tabindex="-1"','tabindex="0"');
+  var t=A2_MOIS_L[m]+' '+y;
+  el.innerHTML='<div class="vt-fi-ct"><button type="button" aria-label="Mois précédent" onclick="vtFiMois(-1)">'+vtSym('chevron_left')+'</button>'
+    +'<b aria-live="polite">'+t.charAt(0).toUpperCase()+t.slice(1)+'</b><button type="button" aria-label="Mois suivant" onclick="vtFiMois(1)">'+vtSym('chevron_right')+'</button></div>'
+    +'<div class="vt-fi-cs" aria-hidden="true"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>'
+    +'<div class="vt-fi-cg" role="group" aria-labelledby="vt-fi-dl" onkeydown="vtFiCalCle(event)">'+jours+'</div>';
+}
+function vtFiMois(n){var F=VT_FI;if(!F)return;F.cal=vtMoinsMois(F.cal,-n);vtFiCal()}
+function vtFiJour(iso){var F=VT_FI;if(!F)return;F.date=iso;F.cal=iso.slice(0,7);vtFiCal();vtFiLiens();var b=document.querySelector('#vt-fi-cal .vt-fi-j.on');if(b)b.focus()}
+function vtFiCalCle(e){
+  var F=VT_FI, n={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key];
+  if(!F||n===undefined)return;
+  e.preventDefault();
+  var b=document.activeElement&&document.activeElement.getAttribute('data-j')||F.date, d=new Date(b+'T12:00:00');
+  d.setDate(d.getDate()+n);
+  vtFiJour(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'));
+}
+/* « C'est la preuve de… » : les payouts de la firme, le même montant d'abord, puis le plus proche en date. */
+function vtFiCandidats(){
+  var F=VT_FI, k=vtCle(F.firme), v=vtFiNombre(F.montant), t=new Date(F.date+'T12:00:00').getTime();
+  var meme=function(p){return v>0&&(Math.abs(p.v-v)<=Math.max(1,p.v*.02)||(p.brut>0&&Math.abs(p.brut-v)<=Math.max(1,p.brut*.02)))};
+  var l=k?F.D.pays.filter(function(p){return p.k===k&&(!p.doc||p.doc.id===F.id)}).map(function(p){
+    return {p:p,meme:meme(p),e:Math.abs(new Date(p.date+'T12:00:00').getTime()-t)}}).sort(function(a,b){return (b.meme-a.meme)||(a.e-b.e)}).slice(0,4):[];
+  var sel=F.D.pays.find(function(p){return p.id===F.payout});
+  if(sel&&!l.some(function(c){return c.p===sel}))l.unshift({p:sel,meme:meme(sel),e:0});
+  return l;
+}
+function vtFiLiens(){
+  var F=VT_FI, el=document.getElementById('vt-fi-ls');if(!F||!el)return;
+  if(F.type==='fac'){el.innerHTML='<span class="vt-fi-l">Dans la comptabilité</span><p class="vt-fi-h">Une facture parle d’une dépense : elle ne justifie aucun payout.</p>';return}
+  var c=vtFiCandidats();
+  // tant qu'on n'a pas choisi, le lien reste automatique : le même montant, le plus proche en date
+  if(!F.touche&&F.auto){var a=c.filter(function(x){return x.meme})[0];F.payout=a?a.p.id:''}
+  var opt=function(val,txt,tag,on){return '<button type="button" role="radio" aria-checked="'+on+'" class="vt-fi-o'+(on?' on':'')+'" onclick="vtFiLien(\''+a2E(val)+'\')">'
+    +'<span>'+txt+'</span>'+(tag?'<em>'+tag+'</em>':'')+'<i aria-hidden="true">'+vtSym('checkmark')+'</i></button>'};
+  var rien=!F.payout||F.payout==='aucun';
+  var html=c.map(function(x){var p=x.p;return opt(p.id,'Payout du '+vtCpJour(p.date,F.D.auj)+(p.c?' · '+a2E(p.c):'')+' · '+a2M(p.v),x.meme?'même montant':'',F.payout===p.id)}).join('')
+    +opt('aucun',c.length?'Aucun de ces payouts':'Aucun payout pour l’instant','',rien);
+  var v=vtFiNombre(F.montant), manque=!!vtCle(F.firme)&&v>0&&!c.some(function(x){return x.meme});
+  el.innerHTML='<span class="vt-fi-l" id="vt-fi-ll">C’est la preuve de…</span>'
+    +(vtCle(F.firme)?'':'<p class="vt-fi-h">Choisis la prop firm pour voir ses payouts.</p>')
+    +'<div class="vt-fi-os" role="radiogroup" aria-labelledby="vt-fi-ll">'+html+'</div>'
+    +(manque?'<button type="button" class="vt-fi-lien" onclick="vtFiAjouterPayout()">Ce payout de '+a2M(v)+' manque au registre : l’ajouter</button>':'');
+}
+function vtFiLien(v){var F=VT_FI;if(!F)return;F.touche=true;F.payout=v;vtFiLiens();var b=document.querySelector('#vt-fi-ls .vt-fi-o.on');if(b)b.focus()}
+function vtFiAppliquer(d){
+  var F=VT_FI;
+  d.propfirm=String(F.firme||'').trim();d.amount=vtFiNombre(F.montant);d.date=F.date;
+  if(F.type==='fac'){d.doc='facture';delete d.payout}
+  else{delete d.doc;if(F.touche||!F.auto){if(F.payout)d.payout=F.payout;else delete d.payout}else delete d.payout}
+}
+async function vtFiEnregistrer(){
+  var F=VT_FI;if(!F)return;
+  var data=ensureAccountingShape(getUserData()), d=data.vault.find(function(x){return x.id===F.id});
+  if(d)vtFiAppliquer(d);
+  vtFiFermer();
+  if(!d)return;
+  await saveUserData(data);renderVault();
+}
+/* Le payout manque au registre : il y entre (comme « → Registre » d'autrefois, docToPayout) et le document s'y relie. */
+async function vtFiAjouterPayout(){
+  var F=VT_FI;if(!F)return;
+  var data=ensureAccountingShape(getUserData()), d=data.vault.find(function(x){return x.id===F.id});
+  if(!d){vtFiFermer();return}
+  var pid=uid();
+  data.accounting.payouts.push({id:pid,date:F.date,propfirm:String(F.firme||'').trim(),account:d.account||'',amount:vtFiNombre(F.montant),comment:'Justificatif : '+d.name});
+  F.touche=true;F.payout=pid;vtFiAppliquer(d);
+  vtFiFermer();
+  await saveUserData(data);renderVault();   // la ligne le dit : « Preuve du payout du … »
+}
+function vtFiSupprimer(){var F=VT_FI;if(!F)return;var id=F.id;vtFiFermer();delDoc(id)}
 
 /* Les aperçus : les images tout de suite, la première page des PDF avec pdf.js. */
 function vtScript(url){

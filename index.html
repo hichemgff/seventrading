@@ -16332,68 +16332,163 @@ html.v2 #vt-host .vt-cl-cs .ap-badge b{font-weight:600;color:#fff;color:light-da
 .vt-cl-aj:hover{background:#3A3A3C;background:light-dark(#D1D1D6,#3A3A3C);color:#fff;color:light-dark(#1D1D1F,#fff)}
 .vt-cl-aj:focus-visible{outline:2px solid rgba(255,255,255,.6);outline:2px solid light-dark(rgba(0,0,0,.45),rgba(255,255,255,.6));outline-offset:2px}
 
-/* ─── Les justificatifs ─── */
-.vt-mo{display:flex;align-items:baseline;gap:10px;margin:18px 2px 10px}
-.vt-docs .vt-h+.vt-mo{margin-top:0}
-.vt-mo h3{margin:0;font-size:14px;font-weight:600;color:#fff;color:light-dark(#1D1D1F,#fff)}
-.vt-mo span{font-size:12.5px;color:var(--vt-l3)}
-.vt-dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
-/* la zone de dépôt : la seule bordure en pointillés permise ; plus de fente animée ni de lueur d'or */
-.vt-depot{all:unset;box-sizing:border-box;cursor:pointer;min-height:300px;border-radius:18px;padding:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;
-  border:1.5px dashed rgba(235,235,245,.22);border:1.5px dashed light-dark(rgba(0,0,0,.165),rgba(235,235,245,.22));background:rgba(118,118,128,.06);background:light-dark(rgba(118,118,128,.033),rgba(118,118,128,.06));transition:border-color .2s,background .2s}
-html.v2 #vt-host .vt-depot{border-color:rgba(235,235,245,.22)!important;border-color:light-dark(rgba(0,0,0,.165),rgba(235,235,245,.22))!important;background:rgba(118,118,128,.06)!important;background:light-dark(rgba(118,118,128,.033),rgba(118,118,128,.06))!important}
-html.v2 #vt-host :is(.vt-depot:hover,.vt-depot:focus-visible),html.v2 #vt-host.vt-sur .vt-depot{border-color:rgba(235,235,245,.42)!important;border-color:light-dark(rgba(0,0,0,.315),rgba(235,235,245,.42))!important;background:rgba(118,118,128,.12)!important;background:light-dark(rgba(118,118,128,.066),rgba(118,118,128,.12))!important}
-.vt-depot-ic{width:48px;height:48px;flex:0 0 48px;border-radius:12px;display:grid;place-items:center;margin-bottom:4px;background:#3A3A3C;background:light-dark(#D1D1D6,#3A3A3C);color:#FFFFFF;color:light-dark(#1D1D1F,#FFFFFF)}
-.vt-depot-ic svg{width:24px;height:24px}
-.vt-depot b{font-size:15px;font-weight:600;color:#fff;color:light-dark(#1D1D1F,#fff)}
-.vt-depot span{font-size:13px;color:var(--vt-l2);line-height:1.45;max-width:220px}
-.vt-depot em{font-style:normal;font-size:12px;color:var(--vt-l3)}
+/* ─── Les justificatifs : le dossier (une liste façon Fichiers) ───
+   (choix de l'utilisateur, 29 octobre 2026 : les propositions A et D de la planche « Les justificatifs du coffre ») — en
+   tête le filtre en sélecteur segmenté et une fine zone de dépôt ; une plaque au gris d'Apple par mois ; une ligne par
+   document : l'aperçu sur sa tuile, la firme et son logo, le fichier, la date, le montant en blanc, l'état en capsule grise
+   (le sceau pour une preuve ; en orange ce qui attend), ouvrir et ⋯ (la fiche). Plus de cartes à grand aperçu ni de champs
+   du navigateur. */
+.vt-seg{display:inline-flex;flex:0 0 auto;gap:2px;padding:2px;border-radius:9px;background:#1C1C1E;background:light-dark(#FFFFFF,#1C1C1E)}
+.vt-seg button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:30px;padding:0 12px;
+  border-radius:7px;font-size:13px;font-weight:600;color:rgba(235,235,245,.75);color:light-dark(rgba(60,60,67,.885),rgba(235,235,245,.75));white-space:nowrap;transition:background .15s,color .15s}
+.vt-seg button i{font-style:normal;font-weight:500;color:rgba(235,235,245,.5);color:light-dark(rgba(60,60,67,.71),rgba(235,235,245,.5))}
+.vt-seg button:hover{color:#fff;color:light-dark(#1D1D1F,#fff)}
+.vt-seg button.on{background:#636366;background:light-dark(#AEAEB2,#636366);color:#fff;color:light-dark(#1D1D1F,#fff)}
+.vt-seg button:focus-visible{outline:2px solid rgba(255,255,255,.6);outline:2px solid light-dark(rgba(0,0,0,.45),rgba(255,255,255,.6));outline-offset:1px}
+.vt-seg.large{display:flex;background:#2C2C2E;background:light-dark(#E5E5EA,#2C2C2E)}
+.vt-seg.large button{flex:1}
+/* la zone de dépôt : la seule bordure en pointillés permise ; une fine barre */
+.vt-depot{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:center;gap:14px;min-height:60px;padding:10px 12px 10px 14px;margin-bottom:18px;
+  border-radius:14px;border:1.5px dashed rgba(235,235,245,.22);border:1.5px dashed light-dark(rgba(0,0,0,.165),rgba(235,235,245,.22));transition:border-color .2s,background .2s}
+html.v2 #vt-host .vt-depot{border-color:rgba(235,235,245,.22)!important;border-color:light-dark(rgba(0,0,0,.165),rgba(235,235,245,.22))!important;background:transparent!important}
+html.v2 #vt-host :is(.vt-depot:hover,.vt-depot:focus-visible),html.v2 #vt-host.vt-sur .vt-depot{border-color:rgba(235,235,245,.42)!important;border-color:light-dark(rgba(0,0,0,.315),rgba(235,235,245,.42))!important;background:rgba(118,118,128,.08)!important;background:light-dark(rgba(118,118,128,.044),rgba(118,118,128,.08))!important}
 .vt-depot:focus-visible{outline:2px solid rgba(255,255,255,.6);outline:2px solid light-dark(rgba(0,0,0,.45),rgba(255,255,255,.6));outline-offset:2px}
-.vt-dvide{grid-column:span 2;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:22px;border-radius:18px;background:var(--vt-fill)}
+.vt-depot-ic{width:36px;height:36px;flex:0 0 36px;border-radius:9px;display:grid;place-items:center;background:#2C2C2E;background:light-dark(#E5E5EA,#2C2C2E);color:#FFFFFF;color:light-dark(#1D1D1F,#FFFFFF)}
+.vt-depot-ic svg{width:19px;height:19px}
+.vt-depot-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.vt-depot-t b{font-size:14px;font-weight:600;color:#fff;color:light-dark(#1D1D1F,#fff)}
+.vt-depot-t>span{font-size:12.5px;line-height:1.4;color:var(--vt-l2)}
+.vt-depot .t{display:none}
+.vt-depot-b{flex:0 0 auto;height:34px;line-height:34px;padding:0 14px;border-radius:999px;background:#2C2C2E;background:light-dark(#E5E5EA,#2C2C2E);font-size:13px;font-weight:600;color:#fff;color:light-dark(#1D1D1F,#fff);white-space:nowrap;transition:background .15s}
+.vt-depot:hover .vt-depot-b{background:#3A3A3C;background:light-dark(#D1D1D6,#3A3A3C)}
+.vt-mo{display:flex;align-items:baseline;gap:10px;margin:18px 4px 8px}
+.vt-docs .vt-depot+.vt-mo{margin-top:0}
+.vt-mo h3{margin:0;font-size:15px;font-weight:600;color:#fff;color:light-dark(#1D1D1F,#fff)}
+.vt-mo span{font-size:12.5px;color:var(--vt-l2)}
+.vt-dl{border-radius:14px;background:var(--vt-fill);overflow:hidden}
+.vt-doc{display:grid;grid-template-columns:64px minmax(0,1fr) 84px 96px 250px 72px;align-items:center;column-gap:16px;min-height:68px;padding:8px 14px 8px 10px;transition:background .15s}
+.vt-doc+.vt-doc{border-top:1px solid var(--vt-sep)}
+.vt-doc:hover{background:rgba(118,118,128,.08);background:light-dark(rgba(118,118,128,.044),rgba(118,118,128,.08))}
+.vt-dth{all:unset;box-sizing:border-box;cursor:zoom-in;position:relative;width:64px;height:48px;border-radius:8px;overflow:hidden;background:#1C1C1E;background:light-dark(#FFFFFF,#1C1C1E);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px light-dark(rgba(0,0,0,.06),rgba(255,255,255,.08))}
+.vt-dth img{display:block;width:100%;height:100%;object-fit:cover;object-position:top center}
+.vt-dth:focus-visible{outline:2px solid rgba(255,255,255,.6);outline:2px solid light-dark(rgba(0,0,0,.45),rgba(255,255,255,.6));outline-offset:2px}
+.vt-th-ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--vt-l3)}
+.vt-th-ph svg{width:20px;height:20px}
+.vt-th-ph em{font-style:normal;font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--vt-l3)}
+.vt-dnm{display:flex;flex-direction:column;gap:3px;min-width:0}
+.vt-dfi{display:flex;align-items:center;gap:7px;min-width:0}
+.vt-dfi .vt-lg.jd-flogo,.vt-fi-ch .vt-lg.jd-flogo{width:18px!important;height:18px!important;flex:0 0 18px;border-radius:5px!important}
+.vt-dfi b{font-size:15px;font-weight:600;color:#fff;color:light-dark(#1D1D1F,#fff);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vt-dfi.vide b{font-weight:500;color:var(--vt-l2)}
+.vt-dme{font-size:12.5px;color:var(--vt-l2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vt-doc time{font-size:13px;color:var(--vt-l2);white-space:nowrap}
+.vt-dmt{font-size:15px;font-weight:600;color:#fff;color:light-dark(#1D1D1F,#fff);text-align:right;white-space:nowrap}
+.vt-det{display:flex;min-width:0}
+.vt-dcap{display:inline-flex;align-items:center;gap:6px;max-width:100%;height:26px;padding:0 11px;border-radius:999px;box-sizing:border-box;
+  background:#2C2C2E;background:light-dark(#E5E5EA,#2C2C2E);font-size:12.5px;font-weight:500;color:rgba(235,235,245,.85);color:light-dark(rgba(60,60,67,.92),rgba(235,235,245,.85));white-space:nowrap;overflow:hidden}
+.vt-dcap>span{overflow:hidden;text-overflow:ellipsis}
+.vt-dcap em{display:none;font-style:normal}
+.vt-dcap u{text-decoration:none}
+.vt-dcap svg{width:15px;height:15px;flex:0 0 15px;color:#fff;color:light-dark(#1D1D1F,#fff)}
+.vt-dcap.preuve{padding-left:8px}
+.vt-dcap.reste{background:#2B1D0E;background:light-dark(#FFFFFF,#2B1D0E);color:#FF9F43;color:light-dark(#C93400,#FF9F43);font-weight:600}
+.vt-dcap.reste i{width:6px;height:6px;flex:0 0 6px;border-radius:50%;background:#FF9F43;background:light-dark(#FF9500,#FF9F43)}
+.vt-dac{display:flex;justify-content:flex-end;gap:6px}
+.vt-dac button{all:unset;box-sizing:border-box;cursor:pointer;width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+  background:#2C2C2E;background:light-dark(#E5E5EA,#2C2C2E);color:rgba(235,235,245,.8);color:light-dark(rgba(60,60,67,.92),rgba(235,235,245,.8));transition:background .15s,color .15s}
+.vt-dac button svg{width:15px;height:15px}
+.vt-dac button:hover{background:#3A3A3C;background:light-dark(#D1D1D6,#3A3A3C);color:#fff;color:light-dark(#1D1D1F,#fff)}
+.vt-dac button:focus-visible{outline:2px solid rgba(255,255,255,.6);outline:2px solid light-dark(rgba(0,0,0,.45),rgba(255,255,255,.6));outline-offset:2px}
+.vt-dvide{display:flex;flex-direction:column;gap:6px;padding:22px;border-radius:14px;background:var(--vt-fill)}
 .vt-dvide b{font-size:14px;color:#fff;color:light-dark(#1D1D1F,#fff)}
-.vt-dvide span{font-size:13px;color:var(--vt-l2);line-height:1.5;max-width:420px}
-.vt-doc{position:relative;display:flex;flex-direction:column;min-width:0;border-radius:18px;overflow:hidden;background:var(--vt-fill);transition:background .2s}
-.vt-doc:hover{background:var(--vt-fill-h)}
-.vt-th{position:relative;height:160px;cursor:zoom-in;overflow:hidden;background:#1C1C1E;background:light-dark(#FFFFFF,#1C1C1E)}
-.vt-th img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
-.vt-th-ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--vt-l3)}
-.vt-th-ph svg{width:34px;height:34px}
-.vt-th-ph em{font-style:normal;font-size:11px;letter-spacing:.08em;color:var(--vt-l3)}
-/* l'étiquette (Justificatif, Preuve, Facture) : une capsule grise posée sur l'aperçu */
-.vt-ty{position:absolute;left:10px;top:10px;z-index:2;display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 10px;border-radius:999px;font-size:11.5px;font-weight:600;
-  color:rgba(235,235,245,.86);color:light-dark(rgba(60,60,67,.92),rgba(235,235,245,.86));background:rgba(28,28,30,.88);background:light-dark(rgba(255,255,255,.94),rgba(28,28,30,.88));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-.vt-ty svg{width:13px;height:13px;flex:0 0 13px}
-.vt-acts{position:absolute;right:10px;top:10px;z-index:2;display:flex;gap:6px;opacity:0;transform:translateY(-4px);transition:opacity .2s,transform .2s}
-.vt-doc:hover .vt-acts,.vt-doc:focus-within .vt-acts{opacity:1;transform:none}
-.vt-acts button{all:unset;cursor:pointer;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;color:light-dark(#1D1D1F,#fff);
-  background:rgba(28,28,30,.88);background:light-dark(rgba(255,255,255,.94),rgba(28,28,30,.88));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:background .2s,color .2s}
-.vt-acts button svg{width:15px;height:15px}
-.vt-acts button:hover{background:rgba(58,58,60,.96);background:light-dark(rgba(58,58,60,.528),rgba(58,58,60,.96))}
-.vt-acts button.ko:hover{color:#FF453A;color:light-dark(#D70015,#FF453A)}
-.vt-acts button:focus-visible{outline:2px solid rgba(255,255,255,.6);outline:2px solid light-dark(rgba(0,0,0,.45),rgba(255,255,255,.6));outline-offset:1px}
-.vt-db{display:flex;flex-direction:column;gap:8px;padding:12px 12px 13px}
-.vt-df{display:flex;align-items:center;gap:8px;min-width:0}
-.vt-dlg:empty{display:none}
-.vt-dlg .jd-flogo,.vt-lg.jd-flogo{width:24px!important;height:24px!important;border-radius:7px!important}
-#vt-host .vt-in{all:unset;box-sizing:border-box;min-width:0;width:100%;height:30px;padding:0 8px;border-radius:9px;font:inherit;font-size:13px;color:#fff;color:light-dark(#1D1D1F,#fff);
-  border:1px solid transparent;background:transparent;transition:background .15s,border-color .15s}
-#vt-host .vt-in::placeholder{color:rgba(235,235,245,.3);color:light-dark(rgba(60,60,67,.57),rgba(235,235,245,.3))}
-#vt-host .vt-in:hover{background:rgba(118,118,128,.14);background:light-dark(rgba(118,118,128,.077),rgba(118,118,128,.14))}
-#vt-host .vt-in:focus{background:rgba(118,118,128,.24);background:light-dark(rgba(118,118,128,.132),rgba(118,118,128,.24));border-color:rgba(255,255,255,.35);border-color:light-dark(rgba(0,0,0,.262),rgba(255,255,255,.35))}
-#vt-host .vt-df .vt-in{font-weight:600;font-size:13.5px;padding-left:4px}
-.vt-dm{display:flex;align-items:center;gap:6px}
-.vt-amt{flex:1;min-width:0;display:flex;align-items:center;gap:2px;font-size:17px;font-weight:700;color:#fff;color:light-dark(#1D1D1F,#fff)}
-.vt-amt>span{padding-left:4px}
-#vt-host .vt-amt .vt-in{font-size:17px;font-weight:700;color:#fff;color:light-dark(#1D1D1F,#fff);padding-left:2px;-moz-appearance:textfield}
-#vt-host .vt-amt .vt-in::-webkit-inner-spin-button,#vt-host .vt-amt .vt-in::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-#vt-host .vt-in.vt-date{width:auto;flex:0 0 auto;font-size:12px;color:var(--vt-l2);text-align:right}
-.vt-dn{display:flex;align-items:baseline;gap:8px;padding:0 4px;font-size:12px;color:var(--vt-l3);min-width:0}
-.vt-dn span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.vt-dn em{font-style:normal;flex:0 0 auto}
-/* le payout relié : une capsule grise (plus d'or) */
-.vt-lien{display:flex;align-items:center;gap:7px;margin:0 2px;padding:6px 10px;border-radius:10px;font-size:12px;color:rgba(235,235,245,.72);color:light-dark(rgba(60,60,67,.864),rgba(235,235,245,.72));background:#2C2C2E;background:light-dark(#E5E5EA,#2C2C2E)}
-.vt-lien svg{width:14px;height:14px;flex:0 0 auto;color:#fff;color:light-dark(#1D1D1F,#fff)}
-.vt-lien span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vt-dvide span{font-size:13px;color:var(--vt-l2);line-height:1.5;max-width:520px}
+
+/* ─── La fiche d'un document : une fenêtre de verre sombre, l'aperçu à gauche, des choix maison à droite ───
+   le type en sélecteur segmenté, la prop firm en pastilles, le montant dans un champ maison, la date dans un petit
+   calendrier (le jour choisi plein, un point vert les jours d'un payout), le payout relié en liste à coche ; Enregistrer
+   en capsule teintée d'or, Supprimer en rouge. Sur le téléphone, elle monte du bas. */
+.vt-fi{position:fixed;inset:0;z-index:2990;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(4,4,6,.72);background:light-dark(rgba(255,255,255,.9),rgba(4,4,6,.72));color:#EDEDED;color:light-dark(#1D1D1F,#EDEDED);
+  font-variant-numeric:tabular-nums;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:0;transition:opacity .2s}
+.vt-fi.on{opacity:1}
+.vt-fi-p{display:flex;flex-direction:column;width:min(880px,100%);max-height:100%;border-radius:22px;overflow:hidden;background:#1C1C1E;background:light-dark(#FFFFFF,#1C1C1E);border:1px solid rgba(255,255,255,.1);border:1px solid light-dark(rgba(0,0,0,.075),rgba(255,255,255,.1));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1);transform:translateY(10px) scale(.98);transition:transform .25s cubic-bezier(.16,1,.3,1)}
+.vt-fi.on .vt-fi-p{transform:none}
+.vt-fi-p:focus{outline:0}
+.vt-fi-p>header{display:flex;align-items:center;gap:14px;padding:16px 18px 14px 22px;border-bottom:1px solid #38383A;border-bottom:1px solid light-dark(#D1D1D6,#38383A)}
+.vt-fi-p>header>div{flex:1;min-width:0}
+.vt-fi-p h2{margin:0;font-size:17px;font-weight:600;letter-spacing:-.01em;color:#fff;color:light-dark(#1D1D1F,#fff)}
+.vt-fi-p>header p{margin:2px 0 0;font-size:12.5px;color:rgba(235,235,245,.6);color:light-dark(rgba(60,60,67,.78),rgba(235,235,245,.6));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vt-fi-c{display:grid;grid-template-columns:300px minmax(0,1fr);gap:22px;min-height:0;padding:18px 22px;overflow:auto}
+.vt-fi-g{display:flex;flex-direction:column;gap:10px}
+.vt-fi-ap{position:relative;height:420px;border-radius:14px;background:#0E0E10;background:light-dark(#FFFFFF,#0E0E10);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.vt-fi-ap img{display:block;max-width:100%;max-height:100%;object-fit:contain}
+.vt-fi-ap .vt-th-ph svg{width:34px;height:34px}
+.vt-fi-ga{display:flex;gap:8px}
+.vt-fi-ga .vt-fi-b{flex:1}
+.vt-fi-b{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 16px;border-radius:999px;
+  background:#2C2C2E;background:light-dark(#E5E5EA,#2C2C2E);font-size:13px;font-weight:600;color:#fff;color:light-dark(#1D1D1F,#fff);white-space:nowrap;transition:background .15s}
+.vt-fi-b:hover{background:#3A3A3C;background:light-dark(#D1D1D6,#3A3A3C)}
+.vt-fi-b.ok{padding:0 18px;color:#F3DC8A;color:light-dark(#846F15,#F3DC8A);background:rgba(212,175,55,.16);border:1px solid rgba(212,175,55,.42)}
+.vt-fi-b.ok:hover{background:rgba(212,175,55,.24)}
+.vt-fi-d{display:flex;flex-direction:column;gap:14px;min-width:0}
+.vt-fi-s{display:flex;flex-direction:column;gap:7px;min-width:0}
+.vt-fi-l{font-size:12.5px;font-weight:600;color:rgba(235,235,245,.6);color:light-dark(rgba(60,60,67,.78),rgba(235,235,245,.6))}
+.vt-fi-h{margin:0;font-size:12px;line-height:1.4;color:rgba(235,235,245,.6);color:light-dark(rgba(60,60,67,.78),rgba(235,235,245,.6))}
+.vt-fi-f{display:flex;flex-wrap:wrap;gap:6px}
+.vt-fi-ch{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px 0 8px;border-radius:999px;
+  background:#2C2C2E;background:light-dark(#E5E5EA,#2C2C2E);font-size:13px;font-weight:600;color:#fff;color:light-dark(#1D1D1F,#fff);transition:background .15s}
+.vt-fi-ch:not(:has(.jd-flogo)){padding-left:12px}
+.vt-fi-ch:hover{background:#3A3A3C;background:light-dark(#D1D1D6,#3A3A3C)}
+.vt-fi-ch.on{background:#636366;background:light-dark(#AEAEB2,#636366);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35);box-shadow:inset 0 0 0 1px light-dark(rgba(0,0,0,.262),rgba(255,255,255,.35))}
+.vt-fi-in{display:flex;align-items:center;gap:6px;height:44px;padding:0 12px;border-radius:10px;box-sizing:border-box;background:#2C2C2E;background:light-dark(#E5E5EA,#2C2C2E)}
+.vt-fi-in>span{font-size:15px;font-weight:600;color:rgba(235,235,245,.6);color:light-dark(rgba(60,60,67,.78),rgba(235,235,245,.6))}
+.vt-fi-in input{all:unset;flex:1;min-width:0;font:inherit;font-size:15px;font-weight:600;color:#fff;color:light-dark(#1D1D1F,#fff)}
+.vt-fi-in input::placeholder{color:rgba(235,235,245,.35);color:light-dark(rgba(60,60,67,.605),rgba(235,235,245,.35))}
+.vt-fi-in:focus-within{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.45);box-shadow:inset 0 0 0 1.5px light-dark(rgba(0,0,0,.338),rgba(255,255,255,.45))}
+.vt-fi-autre{flex:1 1 100%}
+.vt-fi-md{display:grid;grid-template-columns:210px minmax(0,1fr);gap:16px;align-items:start}
+.vt-fi-cal{border-radius:12px;background:#2C2C2E;background:light-dark(#E5E5EA,#2C2C2E);padding:8px 10px 10px}
+.vt-fi-ct{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.vt-fi-ct b{font-size:13px;font-weight:600;color:#fff;color:light-dark(#1D1D1F,#fff)}
+.vt-fi-ct button{all:unset;cursor:pointer;width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:rgba(235,235,245,.7);color:light-dark(rgba(60,60,67,.85),rgba(235,235,245,.7))}
+.vt-fi-ct button svg{width:12px;height:12px}
+.vt-fi-ct button:hover{background:#3A3A3C;background:light-dark(#D1D1D6,#3A3A3C);color:#fff;color:light-dark(#1D1D1F,#fff)}
+.vt-fi-cs,.vt-fi-cg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center}
+.vt-fi-cs span{height:18px;line-height:18px;font-size:11px;font-weight:600;color:rgba(235,235,245,.45);color:light-dark(rgba(60,60,67,.675),rgba(235,235,245,.45))}
+.vt-fi-j{all:unset;box-sizing:border-box;cursor:pointer;position:relative;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:12.5px;font-weight:500;color:rgba(235,235,245,.85);color:light-dark(rgba(60,60,67,.92),rgba(235,235,245,.85))}
+.vt-fi-j:hover{background:#3A3A3C;background:light-dark(#D1D1D6,#3A3A3C)}
+.vt-fi-j.auj{font-weight:700;color:#fff;color:light-dark(#1D1D1F,#fff)}
+.vt-fi-j.on{background:#636366;background:light-dark(#AEAEB2,#636366);color:#fff;color:light-dark(#1D1D1F,#fff);font-weight:700}
+.vt-fi-j i{position:absolute;bottom:2px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#30D158;background:light-dark(#34C759,#30D158)}
+.vt-fi-os{border-radius:12px;background:#2C2C2E;background:light-dark(#E5E5EA,#2C2C2E);overflow:hidden}
+.vt-fi-o{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px}
+.vt-fi-o+.vt-fi-o{border-top:1px solid #38383A;border-top:1px solid light-dark(#D1D1D6,#38383A)}
+.vt-fi-o:hover{background:#3A3A3C;background:light-dark(#D1D1D6,#3A3A3C)}
+.vt-fi-o>span{flex:1;min-width:0;font-size:13.5px;font-weight:500;color:#fff;color:light-dark(#1D1D1F,#fff);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vt-fi-o em{font-style:normal;height:20px;line-height:20px;padding:0 8px;border-radius:999px;background:#3A3A3C;background:light-dark(#D1D1D6,#3A3A3C);font-size:11px;font-weight:600;color:rgba(235,235,245,.8);color:light-dark(rgba(60,60,67,.92),rgba(235,235,245,.8));white-space:nowrap}
+.vt-fi-o i{width:18px;flex:0 0 18px;display:inline-flex;justify-content:center;color:#fff;color:light-dark(#1D1D1F,#fff);visibility:hidden}
+.vt-fi-o i svg{width:15px;height:15px}
+.vt-fi-o.on i{visibility:visible}
+.vt-fi-lien{all:unset;cursor:pointer;align-self:flex-start;font-size:12.5px;font-weight:600;color:rgba(235,235,245,.6);color:light-dark(rgba(60,60,67,.78),rgba(235,235,245,.6));transition:color .15s}
+.vt-fi-lien:hover{color:#fff;color:light-dark(#1D1D1F,#fff)}
+.vt-fi-p>footer{display:flex;align-items:center;gap:10px;padding:14px 22px 18px;border-top:1px solid #38383A;border-top:1px solid light-dark(#D1D1D6,#38383A)}
+.vt-fi-p>footer>span{flex:1}
+.vt-fi-sup{all:unset;cursor:pointer;font-size:13px;font-weight:600;color:#FF453A;color:light-dark(#D70015,#FF453A)}
+.vt-fi :is(button,a,input):focus-visible{outline:2px solid rgba(255,255,255,.6);outline:2px solid light-dark(rgba(0,0,0,.45),rgba(255,255,255,.6));outline-offset:2px}
+.vt-fi .vt-fi-in input:focus-visible{outline:0}
+@media (max-width:760px){
+  .vt-fi{padding:0;align-items:flex-end}
+  .vt-fi-p{width:100%;max-height:92vh;border-radius:22px 22px 0 0;border-bottom:0}
+  .vt-fi-c{grid-template-columns:1fr;gap:14px;padding:14px 16px}
+  .vt-fi-ap{height:200px}
+  .vt-fi-md{grid-template-columns:1fr}
+  .vt-fi-p>header{padding:14px 14px 12px 16px}
+  .vt-fi-p>footer{padding:12px 16px calc(16px + env(safe-area-inset-bottom))}
+  .vt-fi-sup span{display:none}
+}
+html.v2-calme .vt-fi,html.v2-calme .vt-fi-p{transition:none}
+@media (prefers-reduced-motion:reduce){.vt-fi,.vt-fi-p{transition:none}}
 
 /* Un fichier survole la page : la capsule de verre d'Apple */
 #vt-host.vt-sur::after{content:'Lâche pour ranger dans le coffre';position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:60;padding:12px 20px;border-radius:999px;
@@ -16450,6 +16545,9 @@ html.v2-calme #vt-host *,html.v2-calme #vt-host{animation:none!important;transit
 /* ─── Plus étroit ─── */
 @media (max-width:980px){
   .vt-tr-c{grid-template-columns:1fr}
+  .vt-doc{grid-template-columns:64px minmax(0,1fr) 90px minmax(0,220px) 72px}
+  .vt-doc time{display:none}
+  .vt-dcap em{display:inline}
   .vt-cl-r{grid-template-columns:40px minmax(0,1fr) 130px 100px 14px}
   .vt-cl-pt{display:none}
   .vt-cl-p{grid-template-columns:76px minmax(0,1fr) 90px auto}
@@ -16483,17 +16581,30 @@ html.v2-calme #vt-host *,html.v2-calme #vt-host{animation:none!important;transit
   .vt-cl-pv em{display:none}
   .vt-cl-aj{width:30px;height:30px;padding:0;justify-content:center;border-radius:50%}
   .vt-cl-aj span{display:none}
-  .vt-dg{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  .vt-depot{min-height:0;grid-column:1/-1;flex-direction:row;text-align:left;justify-content:flex-start;padding:16px}
-  .vt-depot-ic{margin:0;width:40px;height:40px;flex:0 0 40px;border-radius:10px}
-  .vt-depot-ic svg{width:21px;height:21px}
-  .vt-depot>span:not(.vt-depot-ic),.vt-depot em{display:none}
-  .vt-dvide{grid-column:1/-1}
-  .vt-th{height:120px}
-  .vt-acts{opacity:1;transform:none;top:auto;bottom:8px;right:8px;gap:4px}
-  .vt-acts button{width:28px;height:28px}
-  .vt-dm{flex-direction:column;align-items:stretch;gap:2px}
-  #vt-host .vt-in.vt-date{text-align:left;width:100%}
+  /* les justificatifs au téléphone : le filtre sur toute la largeur, « Ajouter une preuve ou une facture » ; une ligne
+     garde l'aperçu, la firme, l'état (et sa date) dessous, le montant et ⋯ */
+  .vt-docs .vt-h{flex-direction:column;align-items:stretch;gap:12px}
+  .vt-seg{display:flex}
+  .vt-seg button{flex:1;padding:0 6px;font-size:12.5px}
+  .vt-seg button i{display:none}
+  .vt-depot{min-height:56px;padding:8px 12px;margin-bottom:16px}
+  .vt-depot .o,.vt-depot-b{display:none}
+  .vt-depot .t{display:inline}
+  .vt-doc{grid-template-columns:52px minmax(0,1fr) auto 30px;grid-template-rows:auto auto;align-content:center;column-gap:12px;row-gap:3px;min-height:64px;padding:8px 10px 8px 8px}
+  .vt-dth{width:52px;height:42px;grid-column:1;grid-row:1/3}
+  .vt-dnm{grid-column:2;grid-row:1}
+  .vt-dme,.vt-doc time,.vt-dac .vt-dvoir{display:none}
+  .vt-dfi b{font-size:14px}
+  .vt-det{grid-column:2;grid-row:2}
+  .vt-dcap{height:auto;padding:0;border-radius:0;background:none!important;font-size:12px;color:var(--vt-l2)}
+  .vt-dcap.preuve{padding-left:0}
+  .vt-dcap.reste{color:#FF9F43;color:light-dark(#C93400,#FF9F43)}
+  .vt-dcap.reste i{display:none}
+  .vt-dcap em{display:inline}
+  .vt-dcap svg{width:13px;height:13px;flex-basis:13px}
+  .vt-dcap u{display:none}
+  .vt-dmt{grid-column:3;grid-row:1/3;font-size:14px}
+  .vt-dac{grid-column:4;grid-row:1/3}
   .vt-vue{padding:10px}
 }
 
@@ -75051,8 +75162,8 @@ function dsvNbtStats(cible){
         avec son sceau de preuve).
      2. Les compartiments : une ligne par prop firm (total, part du trésor,
         justifiés) qui s'ouvre sur ses payouts et leurs preuves.
-     3. Les justificatifs : les documents du coffre, rangés par mois, en
-        cartes (aperçu, firme, montant, date, payout relié).
+     3. Les justificatifs : les documents du coffre, en liste rangée par mois
+        (aperçu, firme, montant, date, état), et la fiche de chacun (vtFiche).
    Au style d'Apple (choix de l'utilisateur, 13 octobre 2026) : le vert ne dit qu'un gain, les barres et les pistes sont
    pleines, les tuiles d'icône grises portent un symbole façon SF Symbols, plus de liseré, de roue qui tourne, de numéro
    en filigrane ni de frise (outils/apple/apple-ui.js : apProg, apBarres, apAnneau). La porte du coffre et la vitrine des
@@ -75449,48 +75560,287 @@ function vtCpCompta(b){
   cpFirme('g',cpCle(f));
 }
 
-/* ─── 3. Les justificatifs ─── */
+/* ─── 3. Les justificatifs : le dossier ───
+   Choix de l'utilisateur (29 octobre 2026, les propositions A et D de la planche « Les justificatifs du coffre », « vasy »
+   pour A + D ; avant, une carte par mois et, sur chaque carte, des champs du navigateur — la date à l'américaine et son
+   calendrier natif, la liste des firmes du navigateur) : une liste façon Fichiers, groupée par mois, et un filtre Tous /
+   Preuves / Factures / À compléter (VT_DF, gardé dans jd-vt-df) ; en tête, une fine zone de dépôt (la seule bordure en
+   pointillés) ; chaque ligne : l'aperçu (clic = visionneuse), la firme et son logo, le fichier, la date, le montant et son
+   état — « Preuve du payout du … » au sceau, « Facture », « Justificatif » (relié à aucun payout, d.payout = 'aucun') ou, en
+   orange, ce qui attend (« À compléter : … », « Aucun payout à ce montant ») —, puis ouvrir et ⋯ (la fiche, vtFiche). */
+var VT_DF='tous';
+try{VT_DF=localStorage.getItem('jd-vt-df')||'tous'}catch(_){}
+if(['tous','preuve','fac','reste'].indexOf(VT_DF)<0)VT_DF='tous';
+function vtDocsTri(data){return (data.vault||[]).slice().sort(function(a,b){return String(b.date||'').localeCompare(String(a.date||''))})}
+/* Changer de filtre ne redessine que les justificatifs (le reste de la page ne rejoue pas son arrivée). */
+function vtDfOnglet(k){
+  VT_DF=k;try{localStorage.setItem('jd-vt-df',k)}catch(_){}
+  var s=document.querySelector('#vt-host .vt-docs'), data=getUserData()||{};
+  if(!s){renderVault();return}
+  var docs=vtDocsTri(data);
+  s.outerHTML=vtDocsHTML(vtDonnees(data),docs);vtVignettes(docs);
+  var b=document.querySelector('#vt-host .vt-docs .vt-seg [aria-checked="true"]');if(b)b.focus();
+}
+/* Un sélecteur segmenté : ← → Début Fin passent d'un choix à l'autre. */
+function vtSegCle(e){
+  var l=Array.prototype.slice.call(e.currentTarget.querySelectorAll('button')), i=l.indexOf(document.activeElement);
+  if(i<0)return;
+  var j={ArrowLeft:i-1,ArrowRight:i+1,Home:0,End:l.length-1}[e.key];
+  if(j===undefined)return;
+  e.preventDefault();j=(j+l.length)%l.length;l[j].focus();l[j].click();
+}
+function vtDocFmt(d){
+  if(d.type==='application/pdf'||/\.pdf$/i.test(d.name||''))return 'PDF';
+  var t=String(d.type||'').split('/')[1]||String(d.name||'').split('.').pop()||'';
+  return t.replace(/^jpeg$/i,'jpg').toUpperCase().slice(0,5);
+}
+function vtDocEtat(d,p,auj){
+  if(d.doc==='facture')return {k:'fac',t:'Facture'};
+  if(p)return {k:'preuve',t:'Preuve<u> du payout</u> du '+vtCpJour(p.date,auj)};
+  if(d.payout==='aucun')return {k:'libre',t:'Justificatif'};
+  var m=[];if(!d.propfirm)m.push('la firme');if(!(Number(d.amount)>0))m.push('le montant');
+  // <u> : la précision, cachée au téléphone (« Preuve du 11 sept. », « À compléter · 3 oct. »)
+  return {k:'reste',t:m.length?'À compléter<u> : '+m.join(' et ')+'</u>':'Aucun payout à ce montant'};
+}
 function vtDocsHTML(D,docs){
   var total=docs.filter(function(d){return d.doc!=='facture'}).reduce(function(s,d){return s+(Number(d.amount)||0)},0);
   var bytes=docs.reduce(function(s,d){return s+(d.size||0)},0);
-  // La zone de dépôt (la seule bordure en pointillés permise) ; plus de fente animée (choix de l'utilisateur : rien qui tourne en boucle).
-  var ajout='<button type="button" class="vt-depot" onclick="document.getElementById(\'vault-file\').click()">'
-    +'<span class="vt-depot-ic">'+vtSym('tray_arrow_down','depot')+'</span><b>Déposer un document</b><span>Glisse tes certificats et preuves de virement n’importe où sur la page, ou clique ici.</span><em>Images et PDF · 10 Mo par fichier</em></button>';
-  var groupes={}, ordre=[];
-  docs.forEach(function(d){var k=String(d.date||d.added||'').slice(0,7)||'?';if(!groupes[k]){groupes[k]=[];ordre.push(k)}groupes[k].push(d)});
-  var cartes=function(l){return l.map(function(d){
-    var p=D.preuveDe[d.id], pdf=d.type==='application/pdf'||/\.pdf$/i.test(d.name||''), fac=d.doc==='facture';
-    var id=a2E(d.id);
-    return '<article class="vt-doc'+(fac?' fac':'')+'" data-id="'+id+'">'
-      +'<div class="vt-th" id="vt-th-'+id+'" onclick="vtOuvrir(\''+id+'\')">'
-        +(VT_TH[d.id]?'<img src="'+VT_TH[d.id]+'" alt=""/>':'<span class="vt-th-ph">'+(pdf?vtSym('doc_text','pdf'):vtSym('photo','image'))+'<em>'+(pdf?'PDF':'Image')+'</em></span>')
-        +'<span class="vt-ty'+(fac?' fac':p?' preuve':'')+'">'+(fac?'Facture':p?vtSym('checkmark_seal','sceau')+'Preuve':'Justificatif')+'</span>'
-        +'<div class="vt-acts" onclick="event.stopPropagation()">'
-          +'<button type="button" onclick="vtOuvrir(\''+id+'\')" aria-label="Ouvrir" data-tip="Ouvrir">'+vtSym('eye','oeil')+'</button>'
-          +(fac?'':'<button type="button" onclick="docToPayout(\''+id+'\')" aria-label="Créer la ligne dans le registre" data-tip="Créer la ligne dans le registre des payouts">'+vtSym('list_bullet','registre')+'</button>')
-          +'<button type="button" class="ko" onclick="delDoc(\''+id+'\')" aria-label="Supprimer" data-tip="Supprimer">'+vtSym('trash','poub')+'</button>'
-        +'</div></div>'
-      +'<div class="vt-db">'
-        +'<div class="vt-df"><span class="vt-dlg">'+(d.propfirm&&typeof fLogo==='function'?fLogo(d.propfirm,'vt-lg'):'')+'</span>'
-          +'<input class="vt-in" list="propfirm-list" value="'+a2E(d.propfirm)+'" placeholder="Prop firm" aria-label="Prop firm" onchange="editDoc(\''+id+'\',\'propfirm\',this.value,this)"/></div>'
-        +'<div class="vt-dm"><label class="vt-amt"><span>$</span><input class="vt-in num" type="number" step="0.01" value="'+(Number(d.amount)||'')+'" placeholder="0" aria-label="Montant" onchange="editDoc(\''+id+'\',\'amount\',this.value,this)"/></label>'
-          +'<input class="vt-in vt-date" type="date" value="'+a2E(d.date)+'" aria-label="Date" onchange="editDoc(\''+id+'\',\'date\',this.value,this)"/></div>'
-        +'<div class="vt-dn"><span>'+a2E(d.name)+'</span><em>'+vtTaille(d.size)+'</em></div>'
-        +(p?'<div class="vt-lien">'+vtSym('checkmark_seal','sceau')+'<span>Payout du '+a2Jour(p.date)+(p.c?' · '+a2E(p.c):'')+'</span></div>':'')
-      +'</div></article>';
+  var etat={};docs.forEach(function(d){etat[d.id]=vtDocEtat(d,D.preuveDe[d.id],D.auj)});
+  var f=VT_DF, nb=function(k){return docs.filter(function(d){return k==='tous'||etat[d.id].k===k}).length};
+  var seg=docs.length?'<div class="vt-seg" role="radiogroup" aria-label="Filtrer les justificatifs" onkeydown="vtSegCle(event)">'
+    +[['tous','Tous'],['preuve','Preuves'],['fac','Factures'],['reste','À compléter']].map(function(t){var on=f===t[0];
+      return '<button type="button" role="radio" aria-checked="'+on+'"'+(on?' class="on"':'')+' tabindex="'+(on?0:-1)+'" onclick="vtDfOnglet(\''+t[0]+'\')">'+t[1]+'<i>'+nb(t[0])+'</i></button>'}).join('')
+    +'</div>':'';
+  // La zone de dépôt (la seule bordure en pointillés permise) : une fine barre ; tout le bouton ouvre le choix des fichiers.
+  var depot='<button type="button" class="vt-depot" onclick="document.getElementById(\'vault-file\').click()">'
+    +'<span class="vt-depot-ic">'+vtSym('tray_arrow_down','depot')+'</span>'
+    +'<span class="vt-depot-t"><b><span class="o">Glisse tes certificats, virements et factures n’importe où sur la page</span><span class="t">Ajouter une preuve ou une facture</span></b>'
+    +'<span><span class="o">Images et PDF, 10 Mo par fichier. Chacun se relie tout seul au payout de la même firme et du même montant.</span><span class="t">Photo, capture d’écran ou PDF</span></span></span>'
+    +'<span class="vt-depot-b">Choisir des fichiers</span></button>';
+  var lignes=function(l){return l.map(function(d){
+    var e=etat[d.id], id=a2E(d.id), fmt=vtDocFmt(d), pdf=fmt==='PDF';
+    return '<div class="vt-doc" data-id="'+id+'">'
+      +'<button type="button" class="vt-dth" id="vt-th-'+id+'" onclick="vtOuvrir(\''+id+'\')" aria-label="Voir le document">'
+        +(VT_TH[d.id]?'<img src="'+VT_TH[d.id]+'" alt=""/>':'<span class="vt-th-ph">'+(pdf?vtSym('doc_text','pdf'):vtSym('photo','image'))+'</span>')+'</button>'
+      +'<span class="vt-dnm"><span class="vt-dfi'+(d.propfirm?'':' vide')+'">'+(d.propfirm&&typeof fLogo==='function'?fLogo(d.propfirm,'vt-lg'):'')
+        +(d.propfirm?'<b>'+a2Firme(d.propfirm)+'</b>':'<b data-lx="non">Prop firm à préciser</b>')+'</span>'
+        +'<span class="vt-dme">'+a2E(d.name)+' · '+fmt+' · '+vtTaille(d.size)+'</span></span>'
+      +'<time>'+(d.date?vtCpJour(d.date,D.auj):'—')+'</time>'
+      +'<b class="vt-dmt">'+(Number(d.amount)>0?a2M(Number(d.amount)):'—')+'</b>'
+      +'<span class="vt-det"><span class="vt-dcap '+e.k+'">'+(e.k==='preuve'?vtSym('checkmark_seal','sceau'):e.k==='reste'?'<i></i>':'')
+        +'<span>'+e.t+(e.k!=='preuve'&&d.date?'<em> · '+vtCpJour(d.date,D.auj)+'</em>':'')+'</span></span></span>'
+      +'<span class="vt-dac"><button type="button" class="vt-dvoir" onclick="vtOuvrir(\''+id+'\')" aria-label="Ouvrir" data-tip="Ouvrir">'+vtSym('eye','oeil')+'</button>'
+        +'<button type="button" onclick="vtFiche(\''+id+'\',this)" aria-label="Modifier, relier ou supprimer" data-tip="Modifier, relier ou supprimer">'+vtSym('ellipsis','plus')+'</button></span>'
+      +'</div>';
   }).join('')};
-  var corps=ordre.map(function(k,i){
+  var vus=docs.filter(function(d){return f==='tous'||etat[d.id].k===f});
+  var groupes={}, ordre=[];
+  vus.forEach(function(d){var k=String(d.date||d.added||'').slice(0,7)||'?';if(!groupes[k]){groupes[k]=[];ordre.push(k)}groupes[k].push(d)});
+  var corps=ordre.map(function(k){
     var l=groupes[k], s=l.filter(function(d){return d.doc!=='facture'}).reduce(function(a,d){return a+(Number(d.amount)||0)},0);
     var t=/^\d{4}-\d{2}$/.test(k)?A2_MOIS_L[+k.slice(5,7)-1]+' '+k.slice(0,4):'Sans date';
     return '<div class="vt-mo"><h3>'+t.charAt(0).toUpperCase()+t.slice(1)+'</h3><span>'+a2Plur(l.length,'document')+(s?' · '+a2M(s):'')+'</span></div>'
-      +'<div class="vt-dg">'+(i===0?ajout:'')+cartes(l)+'</div>';
+      +'<div class="vt-dl">'+lignes(l)+'</div>';
   }).join('');
-  if(!docs.length)corps='<div class="vt-dg">'+ajout+'<div class="vt-dvide"><b>Aucun document pour l’instant</b><span>Range ici tes certificats de payout et tes preuves de virement : chacun se relie tout seul au payout de la même firme et du même montant.</span></div></div>';
+  if(!docs.length)corps='<div class="vt-dvide"><b>Aucun document pour l’instant</b><span>Range ici tes certificats de payout, tes preuves de virement et tes factures : chacun se relie tout seul au payout de la même firme et du même montant.</span></div>';
+  else if(!vus.length)corps='<div class="vt-dvide"><b>'+(f==='reste'?'Rien à compléter':f==='fac'?'Aucune facture':'Aucune preuve pour l’instant')+'</b><span>'
+    +(f==='reste'?'Chaque document a sa firme, son montant et son payout.':'Les documents rangés ici apparaîtront dans ce filtre.')+'</span></div>';
   return '<section class="vt-s vt-docs"><header class="vt-h"><div><h2>Les justificatifs</h2><p>'
     +(docs.length?a2Plur(docs.length,'document')+' · '+a2M(total)+' justifiés · '+vtTaille(bytes)+' sur cet appareil':'Les preuves de tes payouts, gardées sur cet appareil.')+'</p></div>'
-    +'<div class="vt-h-act"><button type="button" class="vt-b" onclick="document.getElementById(\'vault-file\').click()">'+vtSym('tray_arrow_down','depot')+'Ajouter</button></div></header>'
-    +corps+'</section>';
+    +seg+'</header>'+depot+corps+'</section>';
 }
+
+/* ─── La fiche d'un document (la proposition D de la planche) : plus aucun champ du navigateur ───
+   Le type en sélecteur segmenté ; la prop firm en pastilles (ses logos, les firmes de tes payouts et de tes dépenses ;
+   « Autre » ouvre un champ texte) ; le montant dans un champ maison (1 745,50 comme 1,745.50) ; la date dans un petit
+   calendrier maison (lundi en tête, un point vert les jours d'un payout de la firme, les flèches du clavier bougent le
+   jour) ; « C'est la preuve de… » : les payouts de la firme, le même montant d'abord puis le plus proche en date (ceux
+   qu'un autre document justifie déjà sont écartés), « Aucun payout » (d.payout = 'aucun' : le lien automatique ne le reprend
+   plus) et, quand il manque, « Ce payout manque au registre : l'ajouter ». Tant qu'on ne touche pas au lien, il reste
+   automatique. Supprimer (delDoc), Annuler, Enregistrer (la capsule teintée d'or, la seule action principale). Échap ou
+   un clic à côté ferme sans enregistrer. */
+var VT_FI=null;
+function vtFiNombre(s){
+  s=String(s||'').replace(/[\s$  ]/g,'');
+  if(/^\d+,\d{1,2}$/.test(s)||/\.\d{3},\d{1,2}$/.test(s))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(/,/g,'');
+  var v=parseFloat(s);return isFinite(v)&&v>0?Math.round(v*100)/100:0;
+}
+function vtFiFirmes(data){
+  var a=data.accounting||{}, n={}, nom={};
+  (a.payouts||[]).forEach(function(r){var k=vtCle(r.propfirm);if(k){n[k]=(n[k]||0)+2;nom[k]=nom[k]||r.propfirm}});
+  (a.expenses||[]).forEach(function(r){var k=vtCle(r.propfirm);if(k){n[k]=(n[k]||0)+1;nom[k]=nom[k]||r.propfirm}});
+  return Object.keys(n).sort(function(x,y){return n[y]-n[x]}).slice(0,10).map(function(k){return nom[k]});
+}
+async function vtFiche(id,source){
+  var data=getUserData()||{}, d=(data.vault||[]).find(function(x){return x.id===id});
+  if(!d)return;
+  if(VT_FI)vtFiFermer();
+  var D=vtDonnees(data), p=D.preuveDe[id], blob=null;
+  try{blob=await vaultGet(id)}catch(e){}
+  var date=/^\d{4}-\d{2}-\d{2}$/.test(d.date||'')?d.date:todayISO(), fmt=vtDocFmt(d);
+  VT_FI={id:id,source:source||document.activeElement,D:D,type:d.doc==='facture'?'fac':'preuve',firme:d.propfirm||'',autre:false,
+    montant:Number(d.amount)>0?(Math.round(Number(d.amount)*100)/100).toFixed(2):'',date:date,cal:date.slice(0,7),
+    payout:d.payout||(p?p.id:''),auto:!d.payout,touche:false,url:blob?URL.createObjectURL(blob):'',firmes:vtFiFirmes(data)};
+  var F=VT_FI;
+  if(F.firme&&!F.firmes.some(function(x){return vtCle(x)===vtCle(F.firme)}))F.firmes.unshift(F.firme);
+  var ap=fmt!=='PDF'&&F.url?'<img src="'+F.url+'" alt="Aperçu du document"/>':VT_TH[id]?'<img src="'+VT_TH[id]+'" alt="Aperçu du document"/>'
+    :'<span class="vt-th-ph">'+vtSym(fmt==='PDF'?'doc_text':'photo',fmt==='PDF'?'pdf':'image')+'<em>'+fmt+'</em></span>';
+  // data-lx="non" : pas de définitions au survol dans un formulaire
+  var ov=document.createElement('div');ov.className='vt-fi';ov.setAttribute('data-casse','non');ov.setAttribute('data-lx','non');
+  ov.innerHTML='<div class="vt-fi-p" role="dialog" aria-modal="true" aria-labelledby="vt-fi-t" tabindex="-1">'
+    +'<header><div><h2 id="vt-fi-t">Le document</h2><p>'+a2E(d.name)+' · '+fmt+' · '+vtTaille(d.size)+(d.added?' · déposé le '+vtCpJour(d.added,D.auj):'')+'</p></div>'
+      +'<button type="button" class="vt-vue-x" aria-label="Fermer" onclick="vtFiFermer()">'+vtSym('xmark','fermer')+'</button></header>'
+    +'<div class="vt-fi-c">'
+      +'<div class="vt-fi-g"><div class="vt-fi-ap">'+ap+'</div><div class="vt-fi-ga">'
+        +'<button type="button" class="vt-fi-b" onclick="vtOuvrir(\''+a2E(id)+'\')">Voir en grand</button>'
+        +(F.url?'<a class="vt-fi-b" href="'+F.url+'" download="'+a2E(d.name)+'">Télécharger</a>':'')+'</div></div>'
+      +'<div class="vt-fi-d">'
+        +'<div class="vt-seg large" id="vt-fi-ty" role="radiogroup" aria-label="Type du document" onkeydown="vtSegCle(event)"></div>'
+        +'<div class="vt-fi-s"><span class="vt-fi-l" id="vt-fi-fl">Prop firm</span><div class="vt-fi-f" id="vt-fi-f" role="radiogroup" aria-labelledby="vt-fi-fl"></div></div>'
+        +'<div class="vt-fi-md">'
+          +'<div class="vt-fi-s"><label class="vt-fi-l" for="vt-fi-m" id="vt-fi-ml">Montant reçu</label>'
+            +'<div class="vt-fi-in"><span>$</span><input id="vt-fi-m" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00" value="'+a2E(F.montant)+'" oninput="vtFiSaisie(this.value)"/></div>'
+            +'<span class="vt-fi-h" id="vt-fi-mh"></span></div>'
+          +'<div class="vt-fi-s"><span class="vt-fi-l" id="vt-fi-dl">Date</span><div class="vt-fi-cal" id="vt-fi-cal"></div></div>'
+        +'</div>'
+        +'<div class="vt-fi-s" id="vt-fi-ls"></div>'
+      +'</div></div>'
+    +'<footer><button type="button" class="vt-fi-sup" onclick="vtFiSupprimer()">Supprimer<span> le document</span></button><span></span>'
+      +'<button type="button" class="vt-fi-b" onclick="vtFiFermer()">Annuler</button>'
+      +'<button type="button" class="vt-fi-b ok" onclick="vtFiEnregistrer()">Enregistrer</button></footer></div>';
+  ov.addEventListener('click',function(e){if(e.target===ov)vtFiFermer()});
+  F.touche_=function(e){
+    if(document.querySelector('.vt-vue'))return;   // la visionneuse, ouverte par-dessus, se ferme d'abord
+    if(e.key==='Escape'){e.stopPropagation();e.preventDefault();vtFiFermer();return}
+    if(e.key==='Tab'){
+      var l=Array.prototype.slice.call(ov.querySelectorAll('button:not([disabled]),a[href],input,[tabindex="0"]')).filter(function(x){return x.offsetParent!==null});
+      if(!l.length)return;
+      if(e.shiftKey&&document.activeElement===l[0]){e.preventDefault();l[l.length-1].focus()}
+      else if(!e.shiftKey&&document.activeElement===l[l.length-1]){e.preventDefault();l[0].focus()}
+    }
+  };
+  document.addEventListener('keydown',F.touche_,true);
+  F.ov=ov;document.body.appendChild(ov);
+  vtFiRendre();
+  requestAnimationFrame(function(){ov.classList.add('on');ov.querySelector('.vt-fi-p').focus()});
+}
+function vtFiFermer(){
+  var F=VT_FI;if(!F)return;VT_FI=null;
+  document.removeEventListener('keydown',F.touche_,true);
+  F.ov.classList.remove('on');setTimeout(function(){F.ov.remove();if(F.url)URL.revokeObjectURL(F.url)},200);
+  if(F.source&&F.source.isConnected)F.source.focus();
+}
+function vtFiRendre(){vtFiType();vtFiFirmesHTML();vtFiCal();vtFiLiens()}
+function vtFiType(){
+  var F=VT_FI, el=document.getElementById('vt-fi-ty');if(!F||!el)return;
+  el.innerHTML=[['preuve','Preuve d’un payout'],['fac','Facture']].map(function(t){var on=F.type===t[0];
+    return '<button type="button" role="radio" aria-checked="'+on+'"'+(on?' class="on"':'')+' tabindex="'+(on?0:-1)+'" onclick="vtFiSet(\'type\',\''+t[0]+'\')">'+t[1]+'</button>'}).join('');
+  var l=document.getElementById('vt-fi-ml'), h=document.getElementById('vt-fi-mh');
+  if(l)l.textContent=F.type==='fac'?'Montant payé':'Montant reçu';
+  if(h)h.textContent=F.type==='fac'?'Le montant de la facture, en dollars.':'Le montant écrit sur le document, en dollars : il sert à trouver le payout.';
+}
+function vtFiSet(k,v){
+  var F=VT_FI;if(!F)return;F[k]=v;
+  if(k==='type'){vtFiType();vtFiLiens();var b=document.querySelector('#vt-fi-ty [aria-checked="true"]');if(b)b.focus()}
+}
+function vtFiFirmesHTML(){
+  var F=VT_FI, el=document.getElementById('vt-fi-f');if(!F||!el)return;
+  var k=vtCle(F.firme), connue=F.firmes.some(function(x){return vtCle(x)===k});
+  el.innerHTML=F.firmes.map(function(n,i){var on=!F.autre&&!!k&&vtCle(n)===k;
+      return '<button type="button" role="radio" aria-checked="'+on+'" class="vt-fi-ch'+(on?' on':'')+'" onclick="vtFiFirme('+i+')">'+(typeof fLogo==='function'?fLogo(n,'vt-lg'):'')+'<span>'+a2Firme(n)+'</span></button>'}).join('')
+    +'<button type="button" role="radio" aria-checked="'+F.autre+'" class="vt-fi-ch'+(F.autre?' on':'')+'" onclick="vtFiFirme(-1)"><span>Autre</span></button>'
+    +(F.autre?'<div class="vt-fi-in vt-fi-autre"><input type="text" id="vt-fi-a" autocomplete="off" aria-label="Nom de la prop firm" placeholder="Nom de la prop firm" value="'+a2E(connue?'':F.firme)+'" oninput="vtFiAutre(this.value)"/></div>':'');
+}
+function vtFiFirme(i){
+  var F=VT_FI;if(!F)return;
+  if(i<0){F.autre=true;F.firme='';vtFiFirmesHTML();var a=document.getElementById('vt-fi-a');if(a)a.focus()}
+  else{F.autre=false;F.firme=F.firmes[i];vtFiFirmesHTML()}
+  vtFiCal();vtFiLiens();
+}
+function vtFiAutre(v){var F=VT_FI;if(!F)return;F.firme=String(v||'').trim();vtFiCal();vtFiLiens()}
+function vtFiSaisie(v){var F=VT_FI;if(!F)return;F.montant=v;vtFiLiens()}
+/* Le calendrier maison : lundi en tête, le jour choisi plein, aujourd'hui en gras, un point vert les jours d'un payout de la firme. */
+function vtFiCal(){
+  var F=VT_FI, el=document.getElementById('vt-fi-cal');if(!F||!el)return;
+  var y=+F.cal.slice(0,4), m=+F.cal.slice(5,7)-1, dec=(new Date(y,m,1,12).getDay()+6)%7, nj=new Date(y,m+1,0,12).getDate();
+  var k=vtCle(F.firme), auj=todayISO(), payes={};
+  if(k)F.D.pays.forEach(function(p){if(p.k===k&&p.date.slice(0,7)===F.cal)payes[+p.date.slice(8,10)]=1});
+  var jours='';for(var i=0;i<dec;i++)jours+='<span></span>';
+  for(var j=1;j<=nj;j++){
+    var iso=F.cal+'-'+String(j).padStart(2,'0'), on=iso===F.date;
+    jours+='<button type="button" class="vt-fi-j'+(on?' on':'')+(iso===auj?' auj':'')+'" data-j="'+iso+'" tabindex="'+(on?0:-1)+'" aria-pressed="'+on+'" aria-label="'+j+' '+A2_MOIS_L[m]+' '+y+(payes[j]?', un payout':'')+'" onclick="vtFiJour(\''+iso+'\')">'+j+(payes[j]?'<i></i>':'')+'</button>';
+  }
+  if(F.date.slice(0,7)!==F.cal)jours=jours.replace('tabindex="-1"','tabindex="0"');
+  var t=A2_MOIS_L[m]+' '+y;
+  el.innerHTML='<div class="vt-fi-ct"><button type="button" aria-label="Mois précédent" onclick="vtFiMois(-1)">'+vtSym('chevron_left')+'</button>'
+    +'<b aria-live="polite">'+t.charAt(0).toUpperCase()+t.slice(1)+'</b><button type="button" aria-label="Mois suivant" onclick="vtFiMois(1)">'+vtSym('chevron_right')+'</button></div>'
+    +'<div class="vt-fi-cs" aria-hidden="true"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>'
+    +'<div class="vt-fi-cg" role="group" aria-labelledby="vt-fi-dl" onkeydown="vtFiCalCle(event)">'+jours+'</div>';
+}
+function vtFiMois(n){var F=VT_FI;if(!F)return;F.cal=vtMoinsMois(F.cal,-n);vtFiCal()}
+function vtFiJour(iso){var F=VT_FI;if(!F)return;F.date=iso;F.cal=iso.slice(0,7);vtFiCal();vtFiLiens();var b=document.querySelector('#vt-fi-cal .vt-fi-j.on');if(b)b.focus()}
+function vtFiCalCle(e){
+  var F=VT_FI, n={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key];
+  if(!F||n===undefined)return;
+  e.preventDefault();
+  var b=document.activeElement&&document.activeElement.getAttribute('data-j')||F.date, d=new Date(b+'T12:00:00');
+  d.setDate(d.getDate()+n);
+  vtFiJour(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'));
+}
+/* « C'est la preuve de… » : les payouts de la firme, le même montant d'abord, puis le plus proche en date. */
+function vtFiCandidats(){
+  var F=VT_FI, k=vtCle(F.firme), v=vtFiNombre(F.montant), t=new Date(F.date+'T12:00:00').getTime();
+  var meme=function(p){return v>0&&(Math.abs(p.v-v)<=Math.max(1,p.v*.02)||(p.brut>0&&Math.abs(p.brut-v)<=Math.max(1,p.brut*.02)))};
+  var l=k?F.D.pays.filter(function(p){return p.k===k&&(!p.doc||p.doc.id===F.id)}).map(function(p){
+    return {p:p,meme:meme(p),e:Math.abs(new Date(p.date+'T12:00:00').getTime()-t)}}).sort(function(a,b){return (b.meme-a.meme)||(a.e-b.e)}).slice(0,4):[];
+  var sel=F.D.pays.find(function(p){return p.id===F.payout});
+  if(sel&&!l.some(function(c){return c.p===sel}))l.unshift({p:sel,meme:meme(sel),e:0});
+  return l;
+}
+function vtFiLiens(){
+  var F=VT_FI, el=document.getElementById('vt-fi-ls');if(!F||!el)return;
+  if(F.type==='fac'){el.innerHTML='<span class="vt-fi-l">Dans la comptabilité</span><p class="vt-fi-h">Une facture parle d’une dépense : elle ne justifie aucun payout.</p>';return}
+  var c=vtFiCandidats();
+  // tant qu'on n'a pas choisi, le lien reste automatique : le même montant, le plus proche en date
+  if(!F.touche&&F.auto){var a=c.filter(function(x){return x.meme})[0];F.payout=a?a.p.id:''}
+  var opt=function(val,txt,tag,on){return '<button type="button" role="radio" aria-checked="'+on+'" class="vt-fi-o'+(on?' on':'')+'" onclick="vtFiLien(\''+a2E(val)+'\')">'
+    +'<span>'+txt+'</span>'+(tag?'<em>'+tag+'</em>':'')+'<i aria-hidden="true">'+vtSym('checkmark')+'</i></button>'};
+  var rien=!F.payout||F.payout==='aucun';
+  var html=c.map(function(x){var p=x.p;return opt(p.id,'Payout du '+vtCpJour(p.date,F.D.auj)+(p.c?' · '+a2E(p.c):'')+' · '+a2M(p.v),x.meme?'même montant':'',F.payout===p.id)}).join('')
+    +opt('aucun',c.length?'Aucun de ces payouts':'Aucun payout pour l’instant','',rien);
+  var v=vtFiNombre(F.montant), manque=!!vtCle(F.firme)&&v>0&&!c.some(function(x){return x.meme});
+  el.innerHTML='<span class="vt-fi-l" id="vt-fi-ll">C’est la preuve de…</span>'
+    +(vtCle(F.firme)?'':'<p class="vt-fi-h">Choisis la prop firm pour voir ses payouts.</p>')
+    +'<div class="vt-fi-os" role="radiogroup" aria-labelledby="vt-fi-ll">'+html+'</div>'
+    +(manque?'<button type="button" class="vt-fi-lien" onclick="vtFiAjouterPayout()">Ce payout de '+a2M(v)+' manque au registre : l’ajouter</button>':'');
+}
+function vtFiLien(v){var F=VT_FI;if(!F)return;F.touche=true;F.payout=v;vtFiLiens();var b=document.querySelector('#vt-fi-ls .vt-fi-o.on');if(b)b.focus()}
+function vtFiAppliquer(d){
+  var F=VT_FI;
+  d.propfirm=String(F.firme||'').trim();d.amount=vtFiNombre(F.montant);d.date=F.date;
+  if(F.type==='fac'){d.doc='facture';delete d.payout}
+  else{delete d.doc;if(F.touche||!F.auto){if(F.payout)d.payout=F.payout;else delete d.payout}else delete d.payout}
+}
+async function vtFiEnregistrer(){
+  var F=VT_FI;if(!F)return;
+  var data=ensureAccountingShape(getUserData()), d=data.vault.find(function(x){return x.id===F.id});
+  if(d)vtFiAppliquer(d);
+  vtFiFermer();
+  if(!d)return;
+  await saveUserData(data);renderVault();
+}
+/* Le payout manque au registre : il y entre (comme « → Registre » d'autrefois, docToPayout) et le document s'y relie. */
+async function vtFiAjouterPayout(){
+  var F=VT_FI;if(!F)return;
+  var data=ensureAccountingShape(getUserData()), d=data.vault.find(function(x){return x.id===F.id});
+  if(!d){vtFiFermer();return}
+  var pid=uid();
+  data.accounting.payouts.push({id:pid,date:F.date,propfirm:String(F.firme||'').trim(),account:d.account||'',amount:vtFiNombre(F.montant),comment:'Justificatif : '+d.name});
+  F.touche=true;F.payout=pid;vtFiAppliquer(d);
+  vtFiFermer();
+  await saveUserData(data);renderVault();   // la ligne le dit : « Preuve du payout du … »
+}
+function vtFiSupprimer(){var F=VT_FI;if(!F)return;var id=F.id;vtFiFermer();delDoc(id)}
 
 /* Les aperçus : les images tout de suite, la première page des PDF avec pdf.js. */
 function vtScript(url){
