@@ -931,7 +931,7 @@ html.v2 #soc-host .cc .cc-rec-c:focus-visible{outline-offset:3px!important;borde
 #soc-host .cc-hb .cc-hb-c:hover i.p{background:var(--cc-g)}
 #soc-host .cc-arrive .cc-hb-c i.p{animation:cc-barre .5s var(--cc-doux) both;animation-delay:calc(var(--j,0)*24ms + 420ms)}
 
-/* ═══ LE PODIUM, LES LIGUES, TA PLACE (le Classement de la Gloire, avec le Pass ; 23 octobre 2026) ═══
+/* ═══ LE PODIUM, LES LIGUES, TA PLACE (le Classement de la saison, aux points du Pass ; 23 octobre 2026) ═══
    Les trois premiers en cartes de trader : la bannière qu'ils portent (un objet du Pass, ses propres couleurs), un voile
    sombre qui la rend lisible, la photo dans son cadre et la médaille, le pseudo, le titre, la ligue, le nombre qui classe en
    grand et trois chiffres. Le champion au milieu, plus haut ; au téléphone, en tête. */

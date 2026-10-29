@@ -1,5 +1,5 @@
 // Communauté → le Classement, section par section (23 octobre 2026, la structure du classement de Lucid à notre matière) :
-// les trois choix (Gloire · Payouts · Challenges validés, la période, Tous · Mes abonnements), la période en chiffres, le champion,
+// les trois choix (Points · Payouts · Challenges validés, la période, Tous · Mes abonnements), la période en chiffres, le champion,
 // les 2e et 3e (médailles d'or, d'argent et de bronze, visibles), le classement complet, les records, ta place ; seuls les
 // payouts certifiés comptent (« Certifier » l'ajoute), les challenges validés publiés jour par jour (comptes réels) ;
 // aucun montant (ni $ ni €), profils privés exclus ; le clavier ; rien de natif, rien ne déborde.
@@ -22,7 +22,7 @@ await p.evaluate(()=>{
   const d=getUserData(), P=d.accounting.payouts.slice().sort((a,b)=>a.date<b.date?-1:1);
   d.vault=(d.vault||[]).concat(P.slice(0,-2).map((x,i)=>({id:'cert'+i,name:'certificat-'+i+'.pdf',type:'application/pdf',size:1000,added:x.date,date:x.date,propfirm:x.propfirm,account:x.account,amount:x.amount,payout:x.id,doc:'preuve'})));
   window.__nCert=P.length-2;
-  // Par défaut, le classement de la Gloire (le Pass) ; ce test lit d'abord celui des payouts.
+  // Par défaut, le classement de la saison, aux points (le Pass) ; ce test lit d'abord celui des payouts.
   window.__brdDefaut=(()=>{const b=soc.clBoard;soc.clBoard=undefined;const r=ccClBrd();soc.clBoard=b;return r})();
   switchView('commu');soc.onglet='classement';soc.clBoard='pay';soc.public=null;renderCommu();
 });
@@ -53,7 +53,7 @@ const lire=()=>p.evaluate(()=>{
     h2:(q('.cc-cl-tete h2')||{}).textContent};
 });
 const desc=l=>l.every((v,i)=>i===0||l[i-1]>=v);
-ok(await p.evaluate(()=>window.__brdDefaut)==='gloire','par défaut, le classement de la Gloire de la saison (le Pass)');
+ok(await p.evaluate(()=>window.__brdDefaut)==='gloire','par défaut, le classement de la saison, aux points (le Pass)');
 // 1. Depuis le début, aux payouts : la structure du classement de Lucid (les choix, la période en chiffres, le champion,
 // ses deux dauphins, le classement complet, les records)
 const a=await lire();
@@ -90,7 +90,7 @@ for(const brd of ['gloire','pay','chal'])for(const qui of ['tous','abos'])for(co
   if(!desc(r.vals)){ordres=false;console.log('  ordre :',brd,qui,x,r.vals)}
   if(r.per!=='per-'+x||r.brd!=='brd-'+brd||r.qui!=='qui-'+qui)seg=false;
 }
-ok(tous,'aucun montant : 3 classements (Gloire, payouts, challenges) × 2 portées × 4 périodes');
+ok(tous,'aucun montant : 3 classements (points, payouts, challenges) × 2 portées × 4 périodes');
 ok(ordres,'classement dans l’ordre partout');
 ok(seg,'les choix allumés (aria-checked) suivent');
 // 3. Les challenges validés : publiés jour par jour (comptes réels), le classement suit ; une période les filtre

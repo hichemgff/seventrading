@@ -238,7 +238,7 @@ await p.evaluate(()=>{const el=document.querySelector('#soc-host .cc-tr');el&&el
 await p.evaluate(K=>{
   const J=__db['public/u3'].stats.jours, ks=Object.keys(J).sort().reverse().slice(0,5);
   ks.forEach(i=>J[i].sv=1);
-  // le classement des payouts (la Gloire du Pass est celui qui s'ouvre par défaut)
+  // le classement des payouts (celui de la saison, aux points du Pass, s'ouvre par défaut)
   soc.onglet='classement';soc.clBoard='pay';soc.periode='tout';soc.public=null;renderCommu();
 },K);await pause(1800);
 {const c=await p.evaluate(()=>{const host=document.getElementById('soc-host'), o={};
