@@ -194,6 +194,9 @@ Note déplacée de CLAUDE.md le 26 octobre 2026, telle quelle. Elle se charge se
     Cycles (`cpfPfMensuel`). Tests : `cpfswing.mjs` (et 390 844) et `swfirmes.mjs`.
 - **La jauge « objectif / drawdown »** de la lecture Minotor : verte quand l'objectif est facile (≤ 1,25 × le drawdown), ambre
   moyenne, **rouge quand il est dur** (> 1,6 ×) — `vert.css` la passait toute en vert (18 octobre 2026), même à 3,3 × ; corrigé.
+- **Le coût du drawdown** de la lecture Minotor (demande de l'utilisateur, 30 octobre 2026 : « pour 1 000 $ de drawdown » se lisait
+  comme un calcul de drawdown) : « Coût du drawdown : $87.20 les 1 000 $ » (`cpxLectureHTML`), une bulle qui l'explique (le prix tout
+  compris divisé par le drawdown, pour comparer des tailles différentes) ; dans la comparaison, « Coût du drawdown (les 1 000 $) ».
 - **Sources** : `outils/comparateur/` (`cpf.css`, `cpf.js`, `cpf-guide.js`,
   `cpf-admin.js`, `firmes.json`). Après modification :
   `python3 outils/comparateur/injecte.py` (réécrit `<!--CPF-->…` et `<!--CPF-JS-->…`

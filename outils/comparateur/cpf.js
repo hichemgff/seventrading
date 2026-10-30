@@ -688,14 +688,16 @@ function cpxRe(){cpf.nb=24;renderComparateur()}
 function cpxRemise(l){var p=cpfPrix(l);return cpfPromoActive(l)&&l.prix&&p!=null?Math.round((1-p/l.prix)*100):0}
 function cpxRatio(l){return l.dd&&l.objectif?l.objectif/l.dd:null}
 function cpxNb(n){return (Math.round(n*10)/10).toLocaleString('fr-FR')}
-/* La lecture Minotor d'une offre : l'objectif rapporté au drawdown, et ce que coûte 1 000 $ de drawdown. */
+/* La lecture Minotor d'une offre : l'objectif rapporté au drawdown, et le coût du drawdown — le prix tout compris pour 1 000 $
+   de drawdown, dit comme un coût (demande de l'utilisateur, 30 octobre 2026 : « pour 1 000 $ de drawdown » se lisait comme un
+   calcul de drawdown, et sur un compte à 1 000 $ de drawdown il répète le prix). */
 function cpxLectureHTML(o,grand){
   var l=o.l, r=cpxRatio(l), cout=l.dd&&o.total!=null?o.total/l.dd*1000:null;
   if(!r&&cout==null)return '';
   var niv=r==null?'':r<=1.25?'facile':r<=1.6?'moyen':'dur', w=r==null?0:Math.max(8,Math.min(100,(r-.5)/2.5*100));
   return '<div class="cpx-lec'+(grand?' grand':'')+'">'
     +(r!=null?'<div class="cpx-lec-r"><span>Objectif <b>'+cpxNb(r)+'×</b> le drawdown</span><i class="cpx-lec-j '+niv+'" aria-hidden="true"><u style="width:'+w.toFixed(0)+'%"></u></i></div>':'')
-    +(cout!=null?'<div class="cpx-lec-c"><b>'+cpfUSD(cout,cout<100?2:0)+'</b> pour 1 000 $ de drawdown</div>':'')
+    +(cout!=null?'<div class="cpx-lec-c" data-tip="Le prix tout compris, activation incluse, divisé par le drawdown. Ça sert à comparer des comptes de tailles différentes : plus c’est bas, moins le drawdown te coûte cher.">Coût du drawdown : <b>'+cpfUSD(cout,cout<100?2:0)+'</b> les 1 000 $</div>':'')
   +'</div>';
 }
 
@@ -1160,7 +1162,7 @@ function cpfModalHTML(){
       ['Sizing',function(o){return o.l.sizing||'—'}]])],
     ['lecture','La lecture Minotor',[
       ['Objectif / drawdown',function(o){var r=cpxRatio(o.l);return r?cpxNb(r)+'×':'—'},function(o){return cpxRatio(o.l)},'min','l’objectif le plus facile'],
-      ['Pour 1 000 $ de drawdown',function(o){return o.l.dd&&o.total!=null?cpfUSD(o.total/o.l.dd*1000,2):'—'},function(o){return o.l.dd&&o.total!=null?o.total/o.l.dd*1000:null},'min','le drawdown le moins cher'],
+      ['Coût du drawdown (les 1 000 $)',function(o){return o.l.dd&&o.total!=null?cpfUSD(o.total/o.l.dd*1000,2):'—'},function(o){return o.l.dd&&o.total!=null?o.total/o.l.dd*1000:null},'min','le drawdown le moins cher'],
       ['Score Minotor',function(o){var n=cpfNote(o);return n!=null?n+'/10':'—'},function(o){return cpfNote(o)},'max','le meilleur score'],
       ['Popularité',function(o){return cpfPopMot(o.f)[0]},function(o){return cpfPopMot(o.f)[1]},'max','la plus connue']]],
     ['compte','Le compte',[
