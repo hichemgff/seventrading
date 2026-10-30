@@ -445,7 +445,7 @@ function cmxActVignette(pid){
     var d=pts.map(function(v,i){return (i?'L':'M')+(3+i/(pts.length-1)*(W-6)).toFixed(1)+' '+(H-6-(v-mn)/rg*(H-12)).toFixed(1)}).join(' ');
     return '<span class="cmx-av-vg courbe" aria-hidden="true"><svg viewBox="0 0 40 40"><path class="'+(pts[pts.length-1]>=0?'pos':'neg')+'" d="'+d+'"/></svg></span>';
   }
-  return '<span class="cmx-av-vg vide" aria-hidden="true">'+cmI(E.pay?'payout':E.chal?'check':E.ev?'globe':E.g?'bougies':'bulle')+'</span>';
+  return '<span class="cmx-av-vg vide" aria-hidden="true">'+cmI(E.pay||E.bil?'payout':E.chal?'check':E.ev?'globe':E.g?'bougies':'bulle')+'</span>';
 }
 function cmxActImages(z){
   z.querySelectorAll('img[data-cmx-pid]').forEach(async function(el){

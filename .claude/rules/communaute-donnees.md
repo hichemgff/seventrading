@@ -28,7 +28,7 @@ Note déplacée de CLAUDE.md le 26 octobre 2026, telle quelle. Elle se charge se
     2026) `cat` (seance | payout | challenge | macro | micro | analyse), `ni` (son nombre d'images), `g` (le graphique relié
     au compte : `{iso, k, cpt, f, sym, tz, n, net, t:['t0|t1|ent|sor|sens|qty|net|sec'], v}` — `v` = 1 : vérifiée ; il fait aussi son
     replay, voir « L'Instagram du trading »), `sd` (un sondage, 23 octobre 2026 : `{q, o:[deux à quatre réponses], fin}`), `pay` (`{id, f, c, v, d, n,
-    cert}`), `chal` (`{id, f, c, d, t, se, v}`), `ev` (une annonce ou une news : `{k, id, t, fr, j, h, pays, imp, pr, pc, v,
+    cert}`), `chal` (`{id, f, c, d, t, se, v}`), `bil` (le bilan du mois, 30 octobre 2026 : `{m, vue, pay, n, cert, f, dep, net}`, seulement ce que le trader montre — voir « Le bilan du mois »), `ev` (une annonce ou une news : `{k, id, t, fr, j, h, pays, imp, pr, pc, v,
     th, gl, urg}`), `rp` (un repartage : `{pid, uid, pseudo, cat}`) ; refusés par les règles, ils partent dans une enveloppe
     au bout du texte (`cmEnvTexte`, après `SF_MARQUE`, lue par `cmEnv`) que **l'ancienne version lit sans se tromper** (elle
     prend ce qui suit la marque pour une séance) : avec une séance, la séance au premier niveau et le reste dans `_v2` ; sans

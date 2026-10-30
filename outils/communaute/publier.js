@@ -73,7 +73,7 @@ function cmEnv(p){
       }
     }catch(_){}
   }
-  ['cat','g','pay','chal','ev','rp','ni','sd'].forEach(function(k){if(p[k]!=null)E[k]=p[k]});
+  ['cat','g','pay','chal','bil','ev','rp','ni','sd'].forEach(function(k){if(p[k]!=null)E[k]=p[k]});
   if(p.s&&typeof p.s==='object')E.s=p.s;
   CM_ENV.set(p,E);
   return E;
@@ -100,7 +100,7 @@ function cmCat(p){
   var E=cmEnv(p);
   if(E.rp&&E.rp.cat&&CM_CATS[E.rp.cat])return E.rp.cat;
   if(E.cat&&CM_CATS[E.cat])return E.cat;
-  if(E.pay)return 'payout';
+  if(E.pay||E.bil)return 'payout';
   if(E.chal)return 'challenge';
   if(E.s||E.g||p.type==='seance')return 'seance';
   if(E.ev)return 'macro';
@@ -1000,6 +1000,7 @@ function cmMediaHTML(p,o){
   if(E.g)h+='<div class="cm-media cm-media-g"'+dbl+'>'+cmGrapheHTML(p,o)+'</div>';
   else if(E.s)h+=o.mini?'<div class="cm-media">'+sfActiviteHTML(E.s,{h:96,vu:true,cpt:true})+'</div>':'<div class="cm-media"'+dbl+'>'+sfActiviteHTML(E.s,{vu:!!CM.vus[p.id]})+'</div>';
   if(E.ev)h+='<div class="cm-media cm-media-ev"'+dbl+'>'+cmEvHTML(E.ev,o)+'</div>';
+  if(E.bil)h+='<div class="cm-media cm-media-bil"'+dbl+'>'+cmBilHTML(E.bil,o)+'</div>';
   h+=cmCarrouselHTML(p,nom,o);
   if(E.sd&&typeof cmsSondageHTML==='function')h+='<div class="cm-media cm-media-sd">'+cmsSondageHTML(p,o)+'</div>';
   return h;
@@ -1025,10 +1026,12 @@ function cmJoindre(k){
   sf.att=k;
   if(k==='seance'){cmSeancePoser(sf.iso);sf.dans='seance'}
   else if(k==='payout'||k==='challenge')sf.dans='payout';
+  else if(k==='bilan'){sf.dans='payout';sf.bilM=cmBilDefaut(cmBilMois())}
   else if(k==='macro'){if(sf.dans!=='micro')sf.dans='macro';cmMacCharger()}
   else if(k==='sondage'){if(sf.dans!=='macro')sf.dans='micro';if(!sf.sd)sf.sd={q:'',o:['',''],d:'24h'}}
   sf.dansMain=false;
   renderCommu();
+  if(k==='bilan')cmBilRemplir();
 }
 function cmDetacher(silence){
   if(sf.certImg){var I=cmImgs(),i=I.indexOf(sf.certImg);if(i>=0)I.splice(i,1);sf.certImg=null}
@@ -1043,7 +1046,7 @@ function cmDansChoisir(v){sf.dans=sf.dans===v?'':v;sf.dansMain=true;
 function cmCatCompo(){
   var a=sf.att, d=sf.dans;
   if(a==='challenge')return 'challenge';
-  if(a==='payout')return 'payout';
+  if(a==='payout'||a==='bilan')return 'payout';
   if(d==='payout')return 'payout';
   if(d==='seance'||a==='seance')return 'seance';
   if(d==='micro')return 'micro';
@@ -1080,7 +1083,7 @@ function sfComposerHTML(){
       +chip('seance','Séance','courbe')
       +'<input type="file" id="soc-file" accept="image/*" multiple hidden onchange="cmImgsAjouter(this.files);this.value=\'\'"/>'
       +'<button type="button" class="cm-chip'+(I.length?' on':'')+'" aria-pressed="'+!!I.length+'" onclick="document.getElementById(\'soc-file\').click()">'+cmI('image')+'<span>Photos'+(I.length?' · '+I.length:'')+'</span></button>'
-      +chip('payout','Payout','payout')+chip('challenge','Challenge','check')+chip('macro','Actu macro','globe')
+      +chip('payout','Payout','payout')+chip('bilan','Bilan du mois','histo')+chip('challenge','Challenge','check')+chip('macro','Actu macro','globe')
       +(typeof cmsSondageEditHTML==='function'?chip('sondage','Sondage','sondage'):'')
     +'</div>'
     +'<div class="cm-compo-pied">'
@@ -1125,6 +1128,7 @@ function cmCompoPanneauHTML(){
   if(a==='seance')return cmSeancePickHTML();
   if(a==='payout')return cmPayPickHTML();
   if(a==='challenge')return cmChalPickHTML();
+  if(a==='bilan')return cmBilPickHTML();
   if(a==='macro')return cmMacPickHTML();
   if(a==='sondage'&&typeof cmsSondageEditHTML==='function')return cmsSondageEditHTML();
   return '';
@@ -1240,6 +1244,95 @@ function cmChalPayload(id){
   return {id:x.id,f:x.f,c:x.c,d:x.d,t:x.t||0,se:x.se||0,v:x.v||0};
 }
 
+/* ── Le bilan du mois (30 octobre 2026 ; demande de l'utilisateur : « dans Payouts, donne la possibilité de partager son
+   bilan du mois en payout total et en net ») : ce que la comptabilité dit d'un mois — les payouts reçus (jamais ceux qui
+   attendent : la règle de la comptabilité), les dépenses (un remboursement en moins), le net = payouts − dépenses. Le
+   trader choisit ce qu'il montre : les payouts et le net, les payouts seuls ou le net seul ; seul ce qu'il montre part
+   avec la publication (bil = {m, vue, pay, n, cert, f, dep, net}). Une comptabilité n'a jamais de ligne démo. ── */
+var CM_BIL_VUES=[['deux','Payouts et net'],['pay','Payouts'],['net','Net']];
+function cmBilMois(){
+  var d=getUserData()||{}, A=(typeof ensureAccountingShape==='function'?ensureAccountingShape(d).accounting:d.accounting)||{}, C=cmCertifies(d), M={};
+  var mois=function(r){var k=String(r&&r.date||'').slice(0,7);return /^\d{4}-\d{2}$/.test(k)?k:''};
+  var de=function(k){return M[k]||(M[k]={m:k,pay:0,dep:0,n:0,cert:0,nd:0,fv:{}})};
+  (A.payouts||[]).forEach(function(r){
+    var v=Number(r&&r.amount)||0, k=mois(r); if(!(v>0)||!k||r.attente)return;
+    var x=de(k), f=String(r.propfirm||'').trim(); x.pay+=v; x.n++; if(C[r.id])x.cert++; if(f)x.fv[f]=(x.fv[f]||0)+v;
+  });
+  (A.expenses||[]).forEach(function(e){var v=Number(e&&e.price)||0, k=mois(e); if(!v||!k)return; var x=de(k); x.dep+=v; x.nd++});
+  var auj=todayISO().slice(0,7), r2=function(v){return Math.round(v*100)/100};
+  return Object.keys(M).filter(function(k){return k<=auj}).sort().reverse().slice(0,12).map(function(k){
+    var x=M[k]; x.pay=r2(x.pay); x.dep=r2(x.dep); x.net=r2(x.pay-x.dep);
+    x.f=Object.keys(x.fv).sort(function(a,b){return x.fv[b]-x.fv[a]}); return x;
+  });
+}
+// Le mois proposé : celui-ci s'il a déjà un payout, sinon le dernier qui en a un, sinon le dernier qui a une ligne.
+// Le net, signé, au format des montants de la Communauté (« +$1,745 », « −$320 »).
+function cmBilSigne(v){v=Number(v)||0;return (v>0?'+':v<0?'−':'')+cmUsd(v)}
+function cmBilDefaut(L){var a=todayISO().slice(0,7), x=L.find(function(y){return y.m===a&&y.n})||L.find(function(y){return y.n})||L[0];return x?x.m:''}
+function cmBilNom(k,court){
+  var d=new Date(String(k||'')+'-15T12:00:00'); if(isNaN(d))return '';
+  var t=d.toLocaleDateString('fr-FR',court?{month:'short',year:d.getFullYear()!==new Date().getFullYear()?'2-digit':undefined}:{month:'long',year:'numeric'}).replace('.','');
+  return t.charAt(0).toUpperCase()+t.slice(1);
+}
+function cmBilPayload(){
+  var x=cmBilMois().find(function(y){return y.m===sf.bilM}); if(!x)return null;
+  var v=CM_BIL_VUES.some(function(z){return z[0]===sf.bilVue})?sf.bilVue:'deux', b={m:x.m,vue:v};
+  if(v!=='net'){b.pay=x.pay;b.n=x.n;b.cert=x.cert;b.f=x.f.slice(0,4)}
+  if(v!=='pay')b.net=x.net;
+  if(v==='deux')b.dep=x.dep;
+  return b;
+}
+// Le texte proposé (seulement dans un champ vide, ou qui n'a que le texte proposé d'avant).
+function cmBilTexte(b){
+  var m=cmBilNom(b.m).toLowerCase(), de=/^[aeiouyéèêàâîôû]/i.test(m)?'d’':'de ';
+  if(b.vue==='pay')return 'Mon bilan '+de+m+' : '+cmUsd(b.pay)+' de payouts reçus. #payout';
+  if(b.vue==='net')return 'Mon bilan '+de+m+' : '+cmBilSigne(b.net)+' net, payouts moins dépenses. #payout';
+  return 'Mon bilan '+de+m+' : '+cmUsd(b.pay)+' de payouts, '+cmBilSigne(b.net)+' net une fois mes dépenses retirées. #payout';
+}
+function cmBilRemplir(){
+  var t=document.getElementById('sf-ta'), b=cmBilPayload(); if(!t||!b)return;
+  var nv=cmBilTexte(b);
+  if(!t.value.trim()||t.value===sf.bilTxt){t.value=nv;sfGrandir(t);cmCompteur(t)}
+  sf.bilTxt=nv;
+}
+function cmBilChoisir(m){sf.att='bilan';sf.bilM=m;sf.dans='payout';renderCommu();cmBilRemplir()}
+function cmBilVue(v){sf.bilVue=v;renderCommu();cmBilRemplir()}
+function cmBilPickHTML(){
+  var L=cmBilMois();
+  if(!L.length)return '<div class="cm-pk"><p class="cm-pk-vide">'+cmI('histo')+'Ta comptabilité est encore vide : tes payouts et tes dépenses du mois feront ton bilan, prêt à partager.</p></div>';
+  if(!L.some(function(x){return x.m===sf.bilM}))sf.bilM=cmBilDefaut(L);
+  var vue=CM_BIL_VUES.some(function(z){return z[0]===sf.bilVue})?sf.bilVue:'deux', b=cmBilPayload(), pt=socProfil().partages||[];
+  return '<div class="cm-pk cm-pk-bil"><div class="cm-pk-t">'+cmI('histo')+'Ton bilan du mois <em>les payouts reçus et le net : payouts moins dépenses</em></div>'
+    +'<div class="cm-jours" role="group" aria-label="Le mois">'+L.map(function(x){var on=x.m===sf.bilM, dj=pt.indexOf('bil:'+x.m)>=0;
+      return '<button type="button" class="'+(on?'on':'')+'" aria-pressed="'+on+'" onclick="cmBilChoisir(\''+x.m+'\')"'+(dj?' data-tip="Déjà partagé"':'')+'>'+esc(cmBilNom(x.m,true))+(dj?' ·':'')+'</button>'}).join('')+'</div>'
+    +'<div class="cm-seg cm-pk-seg" role="radiogroup" aria-label="Ce que tu montres">'+CM_BIL_VUES.map(function(z){var on=vue===z[0];
+      return '<button type="button" role="radio" aria-checked="'+on+'" class="'+(on?'on':'')+'" onclick="cmBilVue(\''+z[0]+'\')">'+z[1]+'</button>'}).join('')+'</div>'
+    +(b?'<div class="cm-compo-apercu">'+cmBilHTML(b)+'</div>':'')
+    +'<p class="cm-pk-note">'+cmI('histo')+'<span>'+(vue==='pay'?'Seul le total de tes payouts part : tes dépenses et ton net restent privés.'
+      :vue==='net'?'Seul ton net part : ni le total de tes payouts ni tes dépenses.'
+      :'Tes payouts reçus, tes dépenses et ton net du mois, lus dans ta comptabilité.')+'</span></p>'
+  +'</div>';
+}
+/* La carte du bilan, dans la publication : le mois en grand, les payouts (vert : un gain), le net (vert ou rouge), la barre
+   payouts / dépenses (pleine, les dépenses en gris), les prop firms. Les montants portent data-montant : un trader les a
+   choisis pour la publication. */
+function cmBilHTML(b,o){
+  o=o||{}; if(!b||!b.m)return '';
+  var aP=b.pay!=null, aN=b.net!=null, aD=b.dep!=null, net=Number(b.net)||0, pay=Number(b.pay)||0, dep=Number(b.dep)||0;
+  var k='';
+  if(aP)k+='<div class="cm-bil-c"><span>Payouts reçus</span><b class="hausse">'+cmUsd(pay)+'</b><em>'+esc(cmPl(b.n||0,'payout')+(b.cert?' · dont '+b.cert+' certifié'+(b.cert>1?'s':''):''))+'</em></div>';
+  if(aN)k+='<div class="cm-bil-c"><span>Net du mois</span><b class="'+(net>0?'hausse':net<0?'baisse':'egal')+'">'+cmBilSigne(net)+'</b><em>'+(aD?'Dépenses : '+cmUsd(dep):'payouts moins dépenses')+'</em></div>';
+  var tot=pay+Math.max(0,dep), bar=aP&&aD&&tot>0?'<div class="cm-bil-bar" role="img" aria-label="'+esc('Payouts '+cmUsd(pay)+', dépenses '+cmUsd(dep))+'">'
+    +'<i class="p" style="flex:'+(pay/tot).toFixed(4)+' 1 0"></i>'+(dep>0?'<i class="d" style="flex:'+(dep/tot).toFixed(4)+' 1 0"></i>':'')+'</div>'
+    +'<div class="cm-bil-lg"><span><i class="p"></i>Payouts</span><span><i class="d"></i>Dépenses</span>'+(pay>0&&dep>0?'<span class="cm-bil-x">'+esc(cmUsd(Math.round(pay/dep*100)/100))+' pour 1 $ investi</span>':'')+'</div>':'';
+  var f=Array.isArray(b.f)&&b.f.length&&!o.mini?'<div class="cm-bil-f">'+b.f.slice(0,4).map(function(n){return '<span>'+(fLogo(n)||'')+esc(n)+'</span>'}).join('')+'</div>':'';
+  return '<div class="cm-bil'+(o.mini?' mini':'')+(aP&&aN?'':' un')+'" data-carre data-montant="bilan">'
+    +'<em class="cm-bil-sur">'+cmI('histo')+'<span>Bilan du mois</span></em>'
+    +'<b class="cm-bil-m">'+esc(cmBilNom(b.m))+'</b>'
+    +'<div class="cm-bil-k">'+k+'</div>'+bar+f
+  +'</div>';
+}
+
 /* ── Les annonces et les news (actu macro) : l'agenda (api/agenda) et le fil, ceux du Mode Trading. ── */
 async function cmMacCharger(force){
   if(CM.macCh)return; if(CM.mac&&!force&&Date.now()-CM.mac.t<10*60e3)return;
@@ -1312,11 +1405,11 @@ async function sfPublier(){
   var I=cmImgs().slice(0,CM_IMG_MAX), a=sf.att;
   var SC=cmSeanceCompo(), s=SC.s, g=SC.g;
   var pay=a==='payout'&&sf.payId?cmPayPayload(sf.payId):null, chal=a==='challenge'&&sf.chalId?cmChalPayload(sf.chalId):null;
-  var ev=a==='macro'?sf.ev:null;
+  var ev=a==='macro'?sf.ev:null, bil=a==='bilan'?cmBilPayload():null;
   // Un sondage : sa question et au moins deux réponses (vivant.js) ; il manque quelque chose, le champ le dit.
   var sd=null;
   if(a==='sondage'&&typeof cmsSondagePayload==='function'){sd=cmsSondagePayload();if(!sd)return}
-  if(!texte&&!I.length&&!s&&!g&&!pay&&!chal&&!ev&&!sd){if(ta){ta.focus();ta.classList.remove('cm-secoue');void ta.offsetWidth;ta.classList.add('cm-secoue')}return}
+  if(!texte&&!I.length&&!s&&!g&&!pay&&!chal&&!ev&&!sd&&!bil){if(ta){ta.focus();ta.classList.remove('cm-secoue');void ta.offsetWidth;ta.classList.add('cm-secoue')}return}
   if(soc.envoi||sf.certEnCours)return;
   soc.envoi=true; renderCommu();
   var F=window.fbFns, cat=cmCatCompo();
@@ -1324,7 +1417,7 @@ async function sfPublier(){
   var plus={cat:cat};
   if(I.length>1)plus.ni=I.length;
   if(s){plus.type='seance';plus.s=sfPourFirestore(s)}
-  if(g)plus.g=g; if(pay)plus.pay=pay; if(chal)plus.chal=chal; if(ev)plus.ev=ev; if(sd)plus.sd=sd;
+  if(g)plus.g=g; if(pay)plus.pay=pay; if(chal)plus.chal=chal; if(ev)plus.ev=ev; if(sd)plus.sd=sd; if(bil)plus.bil=bil;
   // Les traders tagués (@pseudo, mentions.js) : ils sont prévenus.
   var men=typeof cmnUids==='function'?cmnUids(texte):[];
   if(men.length)plus.men=men;
@@ -1344,14 +1437,14 @@ async function sfPublier(){
         catch(_){break}
       }
     }
-    if(pay||chal){
-      var d=getUserData(); d.social=Object.assign({pseudo:'',visible:false},d.social);
-      var pt=(d.social.partages||[]).filter(function(x){return x!==(pay?'pay:'+pay.id:'chal:'+chal.id)});
-      pt.unshift(pay?'pay:'+pay.id:'chal:'+chal.id); d.social.partages=pt.slice(0,200);
+    if(pay||chal||bil){
+      var d=getUserData(), cle=pay?'pay:'+pay.id:chal?'chal:'+chal.id:'bil:'+bil.m; d.social=Object.assign({pseudo:'',visible:false},d.social);
+      var pt=(d.social.partages||[]).filter(function(x){return x!==cle});
+      pt.unshift(cle); d.social.partages=pt.slice(0,200);
       saveUserData(d);
     }
     if(men.length&&typeof cmnNotifier==='function')cmnNotifier(men,{pid:ref.id,t:'post',ex:texte});
-    soc.imgs=[]; soc.img=null; sf.certImg=null; sf.att=null; sf.joindre=false; sf.payId=null; sf.chalId=null; sf.ev=null; sf.sd=null; sf.dans=''; sf.dansMain=false;
+    soc.imgs=[]; soc.img=null; sf.certImg=null; sf.att=null; sf.joindre=false; sf.payId=null; sf.chalId=null; sf.ev=null; sf.sd=null; sf.bilTxt=''; sf.dans=''; sf.dansMain=false;
     var t2=document.getElementById('sf-ta'); if(t2)t2.value='';
     sf.pubie=ref.id;
     if(sf.sec&&sf.sec!=='tout'&&sf.sec!==cmSecDe(cat))sf.sec=cmSecDe(cat);
@@ -1395,6 +1488,11 @@ function cmRacHTML(){
     var P=cmPayListe(), p=P.find(function(x){return !x.deja})||P[0], C=cmChalListe(), c=C.find(function(x){return !x.deja});
     if(p)h+=ligne('payout','Ton payout du '+esc(cmDateC(p.d))+(p.deja?' · déjà partagé':''),'<span data-montant="payout"><b class="pos">'+cmUsd(p.v)+'</b></span> · '+esc(p.f||'')+(p.cert?' · <em class="cm-cert ok">'+cmI('certif')+'Certifié</em>':' · <em class="cm-cert">Sans certificat</em>'),
       b('cmRacPayout(\''+esc(p.id)+'\')','payout','Partager')+(p.cert?'':b('cmCertAjouter(\''+esc(p.id)+'\')','certif','Certifier')));
+    // Le bilan du mois : celui-ci s'il a déjà un payout, sinon le dernier qui en a un.
+    var BL=cmBilMois(), bm=BL.find(function(x){return x.m===cmBilDefaut(BL)}), bdj=bm&&(socProfil().partages||[]).indexOf('bil:'+bm.m)>=0;
+    if(bm)h+=ligne('histo','Ton bilan '+(/^[aeiouyéèêàâîôû]/i.test(cmBilNom(bm.m))?'d’':'de ')+esc(cmBilNom(bm.m).toLowerCase())+(bdj?' · déjà partagé':''),
+      '<span data-montant="bilan"><b class="pos">'+cmUsd(bm.pay)+'</b> de payouts · <b class="'+tvCls(bm.net)+'">'+cmBilSigne(bm.net)+'</b> net</span>',
+      b('cmRacBilan(\''+bm.m+'\')','histo','Partager'));
     if(c)h+=ligne('check','Challenge validé · '+esc(c.c),esc([c.f,c.d?'le '+cmDateC(c.d):''].filter(Boolean).join(' · ')),b('cmRacChal(\''+esc(c.id)+'\')','check','Partager'));
     if(!p&&!c)h+=ligne('payout','Ton prochain payout se partage ici','Avec son certificat, dessiné tout seul : il comptera dans le classement.','');
   }else{
@@ -1408,6 +1506,7 @@ function cmRacHTML(){
 function cmRacSeance(j){cmDetacher(true);sf.att='seance';sf.gK=null;cmSeancePoser(j);sf.dans='seance';sf.dansMain=false;renderCommu();cmCompoVoir()}
 function cmRacPayout(id){cmDetacher(true);cmPayChoisir(id);setTimeout(cmCompoVoir,30)}
 function cmRacChal(id){cmDetacher(true);cmChalChoisir(id);setTimeout(cmCompoVoir,30)}
+function cmRacBilan(m){cmDetacher(true);sf.att='bilan';sf.bilM=m;sf.dans='payout';sf.dansMain=false;renderCommu();cmBilRemplir();cmCompoVoir()}
 function cmRacAnnonce(id){cmDetacher(true);cmMacChoisirA(id);cmCompoVoir()}
 function cmRacNews(){cmDetacher(true);sf.att='macro';sf.macOng='news';if(sf.dans!=='micro')sf.dans='macro';cmMacCharger();renderCommu();cmCompoVoir()}
 

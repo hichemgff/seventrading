@@ -232,7 +232,7 @@ ok(await p.evaluate(id=>!__db['posts/'+id]&&__db['posts/p1'].votes.moi.r!==true&
 // ═══ 7. Partager en un clic : un payout et son certificat ═══
 await p.evaluate(()=>cmSecChoisir('payouts'));await p.waitForTimeout(600);
 const r0=await p.evaluate(()=>[...document.querySelectorAll('.cm-rac-l')].map(l=>l.innerText.replace(/\s+/g,' ')));
-ok(r0.length===2&&/Ton payout du/.test(r0[0])&&/Certifié/.test(r0[0])&&/Challenge validé/.test(r0[1]),'le raccourci des payouts : « '+r0.join(' » / « ')+' »');
+ok(r0.length===3&&/Ton payout du/.test(r0[0])&&/Certifié/.test(r0[0])&&/Ton bilan d/.test(r0[1])&&/Challenge validé/.test(r0[2]),'le raccourci des payouts : « '+r0.join(' » / « ')+' »');
 await shot('raccourci');await controle('le raccourci des payouts');
 await p.evaluate(()=>document.querySelector('.cm-rac-l .cm-rac-b .cm-btn').click());
 await p.waitForFunction(()=>!sf.certEnCours&&!!document.querySelector('.cm-compo .cm-ci-cert'),null,{timeout:20000}).catch(()=>{});
@@ -251,6 +251,39 @@ await p.waitForFunction(()=>!sf.certEnCours&&!!document.querySelector('.cm-compo
 await p.click('.cm-compo .cm-publier');await p.waitForTimeout(1800);
 const pc=await dernier();
 ok(pc&&pc.cat==='challenge'&&pc.chal&&pc.chal.id&&pc.img===true,'un challenge validé, en un clic : catégorie challenge, le compte, son certificat');
+
+// ═══ 7 bis. Le bilan du mois : les payouts reçus et le net (30 octobre 2026 : « partager son bilan du mois en payout
+// total et en net ») ═══
+const B0=await p.evaluate(()=>{const L=cmBilMois(), m=cmBilDefaut(L), x=L.find(y=>y.m===m), A=getUserData().accounting;
+  // le calcul refait à part : les payouts reçus du mois (pas ceux qui attendent), ses dépenses
+  const pay=A.payouts.filter(r=>String(r.date).slice(0,7)===m&&!r.attente&&Number(r.amount)>0).reduce((t,r)=>t+Number(r.amount),0),
+    dep=A.expenses.filter(r=>String(r.date).slice(0,7)===m).reduce((t,r)=>t+(Number(r.price)||0),0);
+  return {m,pay:Math.round(pay*100)/100,dep:Math.round(dep*100)/100,x}});
+ok(B0.x&&B0.x.pay===B0.pay&&B0.x.dep===B0.dep&&B0.x.net===Math.round((B0.pay-B0.dep)*100)/100&&B0.pay>0,'le bilan de '+B0.m+' : '+B0.pay+' de payouts reçus, '+B0.dep+' de dépenses, net '+(B0.x&&B0.x.net));
+await p.evaluate(()=>[...document.querySelectorAll('.cm-rac-l')].find(l=>/Ton bilan/.test(l.innerText)).querySelector('.cm-btn').click());await p.waitForTimeout(800);
+let cb=await p.evaluate(()=>({att:sf.att,m:sf.bilM,ta:document.getElementById('sf-ta').value,mois:document.querySelectorAll('.cm-pk-bil .cm-jours button').length,
+  vues:[...document.querySelectorAll('.cm-pk-bil .cm-seg [role=radio]')].map(b=>b.innerText.trim()),ap:!!document.querySelector('.cm-compo-apercu .cm-bil[data-montant=bilan]'),
+  k:document.querySelectorAll('.cm-compo-apercu .cm-bil-c').length,bar:!!document.querySelector('.cm-compo-apercu .cm-bil-bar'),dans:(document.querySelector('.cm-compo-dans [aria-checked=true]')||{}).innerText,
+  puce:(document.querySelector('.cm-chips .cm-chip.on')||{}).innerText}));
+ok(cb.att==='bilan'&&cb.m===B0.m&&cb.mois>=1&&cb.vues.join('|')==='Payouts et net|Payouts|Net'&&cb.ap&&cb.k===2&&cb.bar&&/Payout/.test(cb.dans||'')&&/Bilan du mois/.test(cb.puce||'')&&/^Mon bilan/.test(cb.ta),
+  'un clic : le bilan joint (le mois, trois façons de le montrer, l’aperçu : payouts, net, la barre), « Dans : Payout », le texte prêt (« '+cb.ta.slice(0,70)+'… »)');
+await shot('bilan_compo');await controle('le compositeur, le bilan du mois');
+// « Payouts » : seul le total part (ni dépenses ni net), le texte suit ; « Net » : seul le net.
+await p.evaluate(()=>[...document.querySelectorAll('.cm-pk-bil .cm-seg [role=radio]')].find(b=>b.innerText.trim()==='Payouts').click());await p.waitForTimeout(400);
+cb=await p.evaluate(()=>({k:document.querySelectorAll('.cm-compo-apercu .cm-bil-c').length,net:/Net du mois/.test(document.querySelector('.cm-compo-apercu .cm-bil').innerText),ta:document.getElementById('sf-ta').value,pl:cmBilPayload()}));
+ok(cb.k===1&&!cb.net&&cb.pl.net==null&&cb.pl.dep==null&&cb.pl.pay===B0.pay&&/payouts reçus/.test(cb.ta),'« Payouts » : seul le total part, le texte suit');
+await p.evaluate(()=>[...document.querySelectorAll('.cm-pk-bil .cm-seg [role=radio]')].find(b=>b.innerText.trim()==='Net').click());await p.waitForTimeout(400);
+cb=await p.evaluate(()=>({pl:cmBilPayload(),txt:document.querySelector('.cm-compo-apercu .cm-bil').innerText}));
+ok(cb.pl.pay==null&&cb.pl.dep==null&&cb.pl.net===B0.x.net&&!/Payouts reçus/.test(cb.txt),'« Net » : seul le net part');
+await p.evaluate(()=>[...document.querySelectorAll('.cm-pk-bil .cm-seg [role=radio]')].find(b=>b.innerText.trim()==='Payouts et net').click());await p.waitForTimeout(400);
+await p.click('.cm-compo .cm-publier');await p.waitForTimeout(1800);
+const pb=await dernier();
+ok(pb&&pb.cat==='payout'&&pb.bil&&pb.bil.m===B0.m&&pb.bil.pay===B0.pay&&pb.bil.dep===B0.dep&&pb.bil.net===B0.x.net&&pb.bil.vue==='deux','publié : catégorie payout, le bilan ('+JSON.stringify(pb&&pb.bil)+')');
+const vb=await p.evaluate(id=>{const a=document.querySelector('#sf-p-'+id);return {la:!!a,carte:!!(a&&a.querySelector('.cm-media-bil .cm-bil[data-montant=bilan] .cm-bil-bar')),
+  pt:(getUserData().social.partages||[])[0],rac:document.querySelector('.cm-rac').innerText,tuile:cmTuileHTML(socPost(id))}},pb.id);
+ok(vb.la&&vb.carte&&vb.pt==='bil:'+B0.m&&/Ton bilan[^\n]*déjà partagé/.test(vb.rac),'il paraît dans le Fil (la carte du bilan), marqué partagé dans le raccourci');
+ok(/cm-tuile pay affiche bil/.test(vb.tuile)&&/data-montant="bilan"/.test(vb.tuile)&&/Bilan · /.test(vb.tuile),'sa tuile au mur : « Bilan · mois », le net en grand');
+await shot('bilan_post');await controle('le bilan publié');
 
 // ═══ 8. Partager sa séance : son graphique relié au compte ═══
 await p.evaluate(()=>cmSecChoisir('seances'));await p.waitForTimeout(600);
@@ -471,7 +504,7 @@ await p.evaluate(()=>{window.scrollTo(0,0);sfProfil(sfMoi())});await p.waitForTi
 const mp=await p.evaluate(()=>({t:document.querySelectorAll('#cm-ig-c .cm-tuile').length,pay:document.querySelectorAll('#cm-ig-c .cm-tuile.pay').length,
   n:document.querySelector('.cm-ig-n>button').innerText.replace(/\s+/g,' '),au:document.querySelectorAll('#cm-ig-c .cm-t-av').length}));
 ok(mp.au===0,'sur un mur, les tuiles ne redisent pas l’auteur ('+mp.au+')');
-ok(mp.t===7&&mp.pay>=2&&/^7 publications/.test(mp.n),'mon mur : mes 7 publications ('+mp.pay+' tuiles de payout), « '+mp.n+' »');
+ok(mp.t===8&&mp.pay>=3&&/^8 publications/.test(mp.n),'mon mur : mes 8 publications, le bilan du mois compris ('+mp.pay+' tuiles de payout), « '+mp.n+' »');
 await shot('profil');await controle('mon profil');
 ok(await p.evaluate(()=>!document.querySelector('#view-commu [title],#cm-pv [title],#cm-gv [title],#sf-prof [title]')),'aucune bulle title');
 ok(natives===0,'aucune boîte native');

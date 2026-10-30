@@ -239,13 +239,14 @@ function cmPouls(){
 function cmPoulsTxt(p,s){
   var E=cmEnv(p);
   if(E.rp)return 'a repartagé une publication';
+  if(E.bil)return 'a partagé son bilan du mois';
   if(E.pay)return 'a partagé un payout';
   if(E.chal)return 'a validé un challenge';
   if(s||E.g)return typeof cmVerifiee==='function'&&(cmVerifiee(E.g)||cmVerifiee(s))?'a publié une séance vérifiée':'a publié sa séance';
   if(E.ev)return 'a commenté une actu macro';
   return p.img?'a publié '+(cmNi(p)>1?'des images':'une image'):'a publié une analyse';
 }
-function cmPoulsIc(p,s){var E=cmEnv(p);return E.rp?'repartage':E.pay?'payout':E.chal?'check':E.g?'bougies':s?'courbe':E.ev?'globe':p.img?'image':'bulle'}
+function cmPoulsIc(p,s){var E=cmEnv(p);return E.rp?'repartage':E.pay||E.bil?'payout':E.chal?'check':E.g?'bougies':s?'courbe':E.ev?'globe':p.img?'image':'bulle'}
 function cmStory(uid){
   sfConstruireStories();
   const i=sf.stories.findIndex(function(x){return x.uid===uid});
@@ -1531,6 +1532,17 @@ function cmTuileHTML(p,o){
           +(pay?'<span class="cm-t-cert'+(x.cert?' ok':'')+'">'+(x.cert?cmI('certif')+'Certifié':'Sans certificat')+'</span>':'')
         +'</span>';
     }
+  }
+  // Le bilan du mois : le mois, le net (ou le total des payouts quand le net n'est pas montré), ce qu'il compte.
+  else if(Es.bil&&!src.img){
+    var Bl=Es.bil, aN=Bl.net!=null, v=aN?Number(Bl.net)||0:Number(Bl.pay)||0;
+    mt='bilan'; badge='histo'; cls='pay affiche bil';
+    quoi='bilan '+(typeof cmBilNom==='function'?cmBilNom(Bl.m).toLowerCase():Bl.m)+(Bl.pay!=null?', '+cmUsd(Bl.pay)+' de payouts':'')+(aN?', '+cmBilSigne(v)+' net':'');
+    corps='<span class="cm-t-lg">'+cmI('histo')+'</span>'
+      +'<span class="cm-t-bas"><em class="cm-t-k">Bilan · '+esc(typeof cmBilNom==='function'?cmBilNom(Bl.m):Bl.m)+'</em>'
+        +'<b class="cm-t-v '+(aN?tvCls(v):'pos')+'">'+(aN?cmBilSigne(v):cmUsd(v))+'</b>'
+        +'<em class="cm-t-m">'+(aN?(Bl.pay!=null?cmUsd(Bl.pay)+' de payouts · net':'Net du mois'):cmPl(Bl.n||0,'payout')+' reçu'+((Bl.n||0)>1?'s':''))+'</em>'
+      +'</span>';
   }
   else if(s||Es.g){
     var G=s?null:cmGStats(Es.g), net=s?Number(s.net)||0:G.net, iso=s?s.iso:Es.g.iso, nT=s?s.n:G.n, win=s?s.win:G.win;
