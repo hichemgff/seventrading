@@ -499,6 +499,23 @@ html.ps-ouv-on{overflow:hidden}
 @keyframes ps-obj{from{transform:translate(-50%,90px) scale(.3);opacity:0}to{transform:translateX(-50%);opacity:1}}
 @keyframes ps-dos{from{transform:rotateY(0)}to{transform:rotateY(-180deg)}}
 @keyframes ps-face{from{transform:rotateY(180deg)}to{transform:rotateY(0)}}
+/* L'ouverture en 3D (pass-3d.js, 30 octobre 2026) : le canevas couvre l'écran derrière la fenêtre ; le coffre en CSS se
+   retire ; la carte de l'objet paraît quand la relique éclate (--p3-rev), le texte et les boutons après (--p3-txt) ; un clic
+   pendant la scène passe au résultat (p3d-vite). Pendant le chargement de three (1,2 s au plus), la fenêtre attend (p3d-att). */
+.ps-ouv>.ps3-cv{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;z-index:0;animation:ps3-cv .45s ease both}
+@keyframes ps3-cv{from{opacity:0}to{opacity:1}}
+.ps-ouv:is(.p3d,.p3d-att)>.ps-ouv-b{position:relative;z-index:1}
+.ps-ouv.p3d-att>.ps-ouv-b{visibility:hidden}
+.ps-ouv.p3d :is(.ps-ouv-cof,.ps-ouv-lum,.ps-ouv-dos){display:none}
+.ps-ouv.p3d .ps-ouv-face{transform:none;border-color:color-mix(in srgb,var(--rc) 55%,transparent);background:rgba(18,18,20,.9)}
+.ps-ouv.joue.p3d .ps-ouv-face{animation:none}
+.ps-ouv.joue.p3d .ps-ouv-obj{animation:ps3-obj .7s cubic-bezier(.2,1.25,.3,1) var(--p3-rev,2.6s) both}
+.ps-ouv.joue.p3d :is(.ps-ouv-t,.ps-ouv-a){animation:ps-fondu .45s ease var(--p3-txt,3s) both}
+.ps-ouv.joue.p3d.p3d-vite .ps-ouv-obj{animation:ps3-obj-v .6s cubic-bezier(.2,1.25,.3,1) .5s both}
+.ps-ouv.joue.p3d.p3d-vite :is(.ps-ouv-t,.ps-ouv-a){animation:ps3-fondu-v .4s ease .8s both}
+@keyframes ps3-obj{0%{opacity:0;transform:translateX(-50%) scale(.3);filter:brightness(3) blur(8px)}55%{opacity:1;filter:brightness(1.5) blur(0)}100%{opacity:1;transform:translateX(-50%);filter:none}}
+@keyframes ps3-obj-v{0%{opacity:0;transform:translateX(-50%) scale(.3);filter:brightness(3) blur(8px)}55%{opacity:1;filter:brightness(1.5) blur(0)}100%{opacity:1;transform:translateX(-50%);filter:none}}
+@keyframes ps3-fondu-v{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
 /* ═══ LA CAPSULE DU PASS DANS LA BARRE DE LA COMMUNAUTÉ ═══ */
 .cmx-pass{position:relative;display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 12px 0 4px;border-radius:999px;border:0;cursor:pointer;

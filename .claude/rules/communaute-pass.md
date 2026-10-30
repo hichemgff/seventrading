@@ -1,6 +1,6 @@
 ---
 paths:
-  - "outils/communaute/{pass,pass-donnees,pass-cosmetiques,mentions}.*"
+  - "outils/communaute/{pass,pass-donnees,pass-cosmetiques,pass-3d,mentions}.*"
   - "outils/tests/pass.mjs"
   - "outils/tests/passdemo.mjs"
   - "outils/tests/mentions.mjs"
@@ -130,6 +130,40 @@ Orichalque, Diamant = Adamant ; Commun → Primordial comme ci-dessus).
     **Succès**, **Activité** (la Gloire jour par jour depuis le début de la saison, tes mouvements : `tx`, 60 au plus) ;
   - un message (`psToast`) dit ce qui arrive ; les chiffres comptent à l'arrivée ; rien ne bouge en mouvement réduit ; **pas de
     confettis** ni de son ; rien de natif, aucun `title`.
+- **L'ouverture d'un coffre en 3D** (`outils/communaute/pass-3d.js`, préfixe `ps3`, état `PS3` ; 30 octobre 2026, demande de
+  l'utilisateur : « l'animation de l'ouverture des coffres, fais-moi une vraie animation 3D de qualité, quelque chose avec un vrai
+  effet wow ») : une scène three.js r128 (chargée à la demande par `m3Charger` d'`index.html`, comme le monde, puis
+  `RoundedBoxGeometry` et `RoomEnvironment` ; `ps3Prechauffer`, appelé par l'onglet des coffres) **derrière la fenêtre**
+  `#ps-ouv` (le canevas `.ps3-cv`, `aria-hidden`, plein écran, opaque, noir).
+  - **Le coffre en volume** (`ps3Scene`, `PS3_COF`) : le corps (bois sombre ou obsidienne), les ferrures, la serrure, le couvercle
+    bombé qui pivote à l'arrière, le dessous du couvercle ; Hermès en bronze, Ploutos en argent, Midas en or, le Minotaure en
+    obsidienne avec deux cornes d'ivoire effilées (`TubeGeometry` resserrée) ; des filets lumineux sur les ferrures et la serrure.
+    Le sol noir, une ombre de contact douce, **le cercle des runes** (`ps3Runes` : la grecque, l'alphabet grec, un cadran) qui
+    s'allume et tourne, la lumière clé, un contre-jour à la couleur de la rareté.
+  - **Le minutage** (`ps3Image`, en secondes) : la chute et l'impact (0,55 ; le coffre se tasse, la poussière s'écarte, la caméra
+    tremble) ; **l'attente** (de 0,95 s pour Mortel à 2 s pour Primordial, `PS3_R`) — le coffre tremble de plus en plus, la
+    lumière fuit par la fente et ses filets s'allument, **un palier de couleur par battement** (Mortel, puis Héroïque, Titan… jusqu'à
+    la rareté tirée), le couvercle se soulève à chaque battement, la poussière de lumière tourne vers la fente, la caméra
+    s'approche ; **l'ouverture** — le couvercle saute (un ressort amorti), le dedans s'allume, la colonne de lumière et son cœur
+    montent (des `ShaderMaterial` additifs qui ruissellent), deux ondes courent au sol, l'éclat (bloom, exposition), la lumière
+    jaillit puis monte en continu dans la colonne ; Épique et au-dessus, des rayons qui tournent ; la caméra tourne doucement
+    (plus pour les grandes raretés) ; **la relique** (un cristal à facettes de la couleur de la rareté) sort, monte en tournant
+    jusqu'au centre de la carte HTML (rayon de la caméra et plan du coffre, `ps3Cadrer`) et éclate ; **la carte de l'objet** (le
+    HTML d'avant, sans son dos) paraît à cet instant (`--p3-rev`), le texte et les boutons après (`--p3-txt`), le focus ensuite.
+    Un doublon : seize pièces Δ jaillissent, tournent et rebondissent au sol.
+  - **Le cadrage** : le coffre se pose au pied de la scène HTML (`setViewOffset` vers le point `.ps-ouv-sc` − 122 px), sa largeur
+    suit l'écran (250 px au plus ; 62 % de la scène sous 600 px) ; recadré quand la fenêtre change de taille.
+  - **Le rendu** : ACES, `RoomEnvironment` en PMREM pour les métaux, le post-traitement en demi-flottants (`HalfFloatType` : en
+    8 bits, la lueur faisait des marches), `UnrealBloomPass`, puis une passe de sortie maison (sRGB et un tramage d'un 255e). Un seul
+    rendu pour toutes les ouvertures ; chaque scène est jetée à la fermeture (`ps3Arreter`).
+  - **Les gestes** : un clic (ou Entrée, Espace) pendant la scène passe au résultat (`ps3Passer` → `p3d-vite` : la carte en
+    0,6 s) ; un clic sur le fond ne ferme pas la fenêtre avant que le texte soit posé ; Échap ferme et arrête tout ; « Ouvrir un
+    autre » relance. **Sans WebGL, sans three (hors ligne, `PS3.ko`) ou en mouvement réduit : l'ouverture d'avant, en CSS** ; three
+    qui se charge encore à la première ouverture : la fenêtre attend 1,2 s au plus (`p3d-att`). Ni confettis, ni son.
+  - Le temps figé pour les captures : `PS3.tFixe = t` rejoue la scène de 0 à `t` par pas de 1/60 s.
+  - **À valider avec l'utilisateur** : les durées (l'attente selon la rareté), les paliers de couleur pendant l'attente (un indice
+    de ce qui sort), la relique de cristal, les rayons et la caméra qui tourne pour Épique et au-dessus, les pièces Δ d'un doublon,
+    le cercle des runes.
 - **Monter de niveau** (`psVerifierNiveau`, seulement après l'arrivée : le premier calcul ne notifie rien) : une notification dans la
   cloche et sa bulle (`t:'pass'` : « Niveau 11 · Tu passes au niveau 11 de la saison Le Labyrinthe (ligue Argent). Tes récompenses
   t'attendent dans le Pass. ») ; un clic ouvre le Pass (`notifAller('pass')`).

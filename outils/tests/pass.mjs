@@ -99,13 +99,25 @@ await shot('tout');
 
 /* ── 5. Les coffres : ouvrir, acheter ── */
 await p.click('#ps-t-coffres');await p.waitForTimeout(700);
+// l'onglet des coffres charge three (l'ouverture en 3D, pass-3d.js)
+await p.waitForFunction(()=>window.PS3&&(PS3.pret||PS3.ko),null,{timeout:20000}).catch(()=>{});
+ok(await p.evaluate(()=>PS3.pret&&!PS3.ko),'l’onglet des coffres prépare la 3D (three, le bloom, les extras)');
 const inv0=await p.evaluate(()=>Object.keys(psCalc().P.inv).length);
 const dr1=await p.evaluate(()=>psCalc().P.dr);
 await p.click('#ps .ps-cof .ps-cof-a .ps-b:not(.off)');await p.waitForTimeout(400);
 R=await p.evaluate(()=>{const o=document.getElementById('ps-ouv');return {on:o&&o.classList.contains('on'),role:o&&o.getAttribute('role'),modal:o&&o.getAttribute('aria-modal'),lab:o&&o.getAttribute('aria-labelledby'),fig:document.documentElement.classList.contains('ps-ouv-on')}});
 ok(R.on&&R.role==='dialog'&&R.modal==='true'&&R.lab==='ps-ouv-t'&&R.fig,'ouvrir un coffre : une fenêtre (dialog modal), la page figée');
 await shot('ouvre1');
-await p.waitForTimeout(2200);
+// La scène 3D : le canevas derrière la fenêtre, le coffre en CSS retiré, la carte qui attend que la relique éclate.
+R=await p.evaluate(()=>{const o=document.getElementById('ps-ouv'), ob=o.querySelector('.ps-ouv-obj');
+  return {p3d:o.classList.contains('p3d'),cv:!!o.querySelector(':scope>canvas.ps3-cv'),s:!!PS3.S,an:getComputedStyle(ob).animationName,del:parseFloat(getComputedStyle(ob).animationDelay),
+    rev:PS3.S&&PS3.S.tRev,cof:getComputedStyle(o.querySelector('.ps-ouv-cof')).display,cvh:o.querySelector('canvas.ps3-cv').getAttribute('aria-hidden')}});
+ok(R.p3d&&R.cv&&R.s&&R.an==='ps3-obj'&&Math.abs(R.del-R.rev)<.02&&R.cof==='none'&&R.cvh==='true','l’ouverture en 3D : la scène derrière la fenêtre, la carte paraît quand la relique éclate ('+(R.rev||0).toFixed(2)+' s)');
+// un clic pendant la scène passe au résultat : la carte tout de suite, puis le texte et le focus
+await p.evaluate(()=>{PS3.S.t0=performance.now()-1000});await p.mouse.click(40,40);await p.waitForTimeout(250);
+R=await p.evaluate(()=>{const o=document.getElementById('ps-ouv');return {vite:o.classList.contains('p3d-vite'),on:o.classList.contains('on'),an:getComputedStyle(o.querySelector('.ps-ouv-obj')).animationName}});
+ok(R.vite&&R.on&&R.an==='ps3-obj-v','un clic passe au résultat, la fenêtre reste ouverte');
+await p.waitForTimeout(1600);
 R=await p.evaluate(()=>({t:document.getElementById('ps-ouv-t').textContent,p:document.querySelector('#ps-ouv p').textContent,foc:document.activeElement&&document.activeElement.closest&&!!document.activeElement.closest('#ps-ouv'),
   inv:Object.keys(psCalc().P.inv).length,dr:psCalc().P.dr,vif:(document.getElementById('ps-vif')||{}).textContent}));
 ok(R.t&&(R.inv===inv0+1||R.dr>dr1),'le coffre donne un objet, ou des deltas pour un doublon ('+R.t+' · '+R.p+')');
@@ -118,6 +130,7 @@ ok(await p.evaluate(()=>!!document.activeElement.closest('#ps-ouv')),'Tab reste 
 await p.keyboard.press('Escape');await p.waitForTimeout(400);
 R=await p.evaluate(()=>({on:document.getElementById('ps-ouv').classList.contains('on'),fig:document.documentElement.classList.contains('ps-ouv-on'),foc:document.activeElement&&(document.activeElement.className||'')}));
 ok(!R.on&&!R.fig,'Échap ferme la fenêtre');
+ok(await p.evaluate(()=>!PS3.S&&!PS3.raf&&!document.querySelector('canvas.ps3-cv')),'la scène 3D s’arrête et quitte la page');
 // acheter un coffre d'Hermès (300 deltas)
 const dr2=await p.evaluate(()=>psCalc().P.dr), cb=await p.evaluate(()=>psCalc().P.co.bronze||0);
 if(dr2>=300){await p.evaluate(()=>{const c=[...document.querySelectorAll('#ps .ps-cof')].find(x=>/Hermès/.test(x.textContent));c.querySelector('.ps-cof-a .ps-b:last-child').click()});
@@ -246,6 +259,17 @@ ok(/31/.test(R.h2||'')&&/Stratège/.test(R.titre||'')&&/Un trade à la fois/.tes
 await p.evaluate(()=>{sf.svTab='trophees';renderCommu()});await p.waitForTimeout(1000);
 ok(await p.evaluate(()=>!!document.querySelector('.cm-ig-carte .ps-tc.ps-b-or')),'Trophées : sa carte de trader');
 await shot('profil');
+
+/* ── 15 bis. Sans three (hors ligne) : l'ouverture d'avant, en CSS ── */
+{const reste0=await p.evaluate(()=>Object.values(psCalc().P.co).reduce((a,b)=>a+b,0));
+ if(reste0>0){
+  await p.evaluate(()=>{window.__p3=PS3.pret;PS3.pret=false;PS3.ko=true;psOuvrir('coffres')});await p.waitForTimeout(900);
+  await p.click('#ps .ps-cof .ps-cof-a .ps-b:not(.off)');await p.waitForTimeout(300);
+  R=await p.evaluate(()=>{const o=document.getElementById('ps-ouv');return {joue:o.classList.contains('joue'),p3d:o.classList.contains('p3d'),cv:!!o.querySelector('canvas.ps3-cv'),an:getComputedStyle(o.querySelector('.ps-ouv-cof')).animationName}});
+  ok(R.joue&&!R.p3d&&!R.cv&&/ps-co-pose/.test(R.an),'sans three : l’ouverture d’avant (le coffre en CSS se pose)');
+  await p.keyboard.press('Escape');await p.waitForTimeout(300);
+  await p.evaluate(()=>{PS3.pret=window.__p3;PS3.ko=false});
+ }}
 
 /* ── 16. Le mouvement réduit : le coffre s'ouvre sans animation ── */
 await p.evaluate(()=>{document.documentElement.classList.add('v2-calme');psOuvrir('coffres')});await p.waitForTimeout(1200);

@@ -304,6 +304,8 @@ function psCoffreSVG(t,taille){
     +'<svg x="44" y="58" width="32" height="32" viewBox="0 0 120 120"><use href="#jd-seal" opacity=".85"/></svg></svg>';
 }
 function psCoffresHTML(C){
+  // l'ouverture en 3D (pass-3d.js) : three se charge pendant qu'on regarde ses coffres
+  if(typeof ps3Prechauffer==='function'&&!psCalmeU())setTimeout(ps3Prechauffer,0);
   var P=C.P;
   var carte=function(t){
     var K=PS_COFFRES[t], n=Number(P.co[t])||0, peut=P.dr>=K.prix;
@@ -522,14 +524,21 @@ function psAller(k){
 }
 
 /* ═══ OUVRIR UN COFFRE ═══
-   La page s'assombrit, le coffre se pose, son couvercle se lève, une lumière à la couleur de la rareté, l'objet monte et se
-   retourne ; puis sa rareté, son nom, « Nouveau » ou ce qu'il rapporte en deltas. Ni confettis, ni son. Échap ferme. */
+   En 3D (pass-3d.js, 30 octobre 2026) : le coffre tombe, tremble, la lumière fuit, il s'ouvre dans une colonne de lumière, une
+   relique monte et la carte de l'objet prend sa place ; un clic passe au résultat. Sans WebGL ou sans three, ou en mouvement
+   réduit, l'ouverture d'avant : la page s'assombrit, le coffre se pose, son couvercle se lève, une lumière à la couleur de la
+   rareté, l'objet monte et se retourne. Puis sa rareté, son nom, « Nouveau » ou ce qu'il rapporte en deltas. Ni confettis,
+   ni son. Échap ferme. */
 function psOuvrirClic(t,b){
   var r=psCoffreOuvrir(t);if(!r)return;
   PSU.ouvAvant=b||document.activeElement;
   var ov=document.getElementById('ps-ouv');
   if(!ov){ov=document.createElement('div');ov.id='ps-ouv';ov.className='ps-ouv';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-labelledby','ps-ouv-t');ov.setAttribute('data-casse','non');ov.setAttribute('data-lx','non');document.body.appendChild(ov);
-    ov.addEventListener('mousedown',function(e){if(e.target===ov)psOuvFermer()})}
+    ov.addEventListener('mousedown',function(e){
+      if(e.target.closest&&e.target.closest('.ps-ouv-a'))return;
+      if(psOuvPasser())return;
+      if(e.target===ov||e.target.classList.contains('ps3-cv'))psOuvFermer();
+    })}
   var o=psObjet(r.o), R=PS_RARE[o.r], P=psEtat(), reste=Number(P.co[t])||0, porter=!r.doublon&&o.t!=='cert';
   ov.style.setProperty('--rc',R.c);
   ov.innerHTML='<div class="ps-ouv-b r-'+o.r+'">'
@@ -545,20 +554,46 @@ function psOuvrirClic(t,b){
   +'</div>';
   document.documentElement.classList.add('ps-ouv-on');
   var to=document.getElementById('ps-toast');if(to)to.classList.remove('on');
-  ov.classList.remove('on','joue');void ov.offsetWidth;ov.classList.add('on');if(!psCalmeU())ov.classList.add('joue');
-  var f=ov.querySelector('.ps-ouv-a .ps-b');setTimeout(function(){if(f)f.focus({preventScroll:true})},psCalmeU()?0:1500);
+  ov.classList.remove('on','joue','p3d','p3d-vite','p3d-att');void ov.offsetWidth;ov.classList.add('on');
+  var cle=PSU.ouvN=(PSU.ouvN||0)+1;
+  var lancer=function(){
+    if(PSU.ouvN!==cle||!ov.classList.contains('on'))return;
+    ov.classList.remove('p3d-att');
+    var A=!psCalmeU()&&typeof ps3Jouer==='function'?ps3Jouer(ov,t,o,R,r):null;
+    if(A){ov.classList.add('p3d');ov.style.setProperty('--p3-rev',A.rev.toFixed(2)+'s');ov.style.setProperty('--p3-txt',A.txt.toFixed(2)+'s')}
+    if(!psCalmeU())ov.classList.add('joue');
+    psOuvFocus(psCalmeU()?0:A?A.txt*1000+200:1500);
+  };
+  // three se charge encore (la première ouverture) : la fenêtre attend 1,2 s au plus, puis l'ouverture d'avant.
+  var ch=!psCalmeU()&&typeof ps3Prechauffer==='function'&&!PS3.pret?ps3Prechauffer():null;
+  if(ch){ov.classList.add('p3d-att');var fait=false, go=function(){if(fait)return;fait=true;lancer()};ch.then(go,go);setTimeout(go,1200)}
+  else lancer();
   var vif=document.getElementById('ps-vif');if(!vif){vif=document.createElement('div');vif.id='ps-vif';vif.className='cm-sr';vif.setAttribute('aria-live','polite');document.body.appendChild(vif)}
   vif.textContent=PS_COFFRES[t].nom+' ouvert : '+o.nom+', '+R.nom+(r.doublon?', déjà à toi, '+r.dr+' deltas':', nouveau');
 }
+function psOuvFocus(ms){
+  var ov=document.getElementById('ps-ouv');clearTimeout(PSU.ouvF);
+  PSU.ouvF=setTimeout(function(){var f=ov&&ov.classList.contains('on')&&ov.querySelector('.ps-ouv-a .ps-b');if(f&&!ov.contains(document.activeElement))f.focus({preventScroll:true})},ms);
+}
+// Un clic (ou Entrée, Espace) pendant la scène 3D : on passe au résultat.
+function psOuvPasser(){
+  var ov=document.getElementById('ps-ouv');if(!ov||!ov.classList.contains('p3d')||typeof ps3Passer!=='function')return false;
+  var v=ps3Passer();if(!v)return false;if(v.rien)return true;
+  ov.classList.add('p3d-vite');psOuvFocus(v.txt*1000+200);
+  return true;
+}
 function psOuvFermer(enchaine){
   var ov=document.getElementById('ps-ouv');if(!ov)return;
-  ov.classList.remove('on','joue');
+  if(typeof ps3Arreter==='function')ps3Arreter();
+  clearTimeout(PSU.ouvF);PSU.ouvN=(PSU.ouvN||0)+1;
+  ov.classList.remove('on','joue','p3d','p3d-vite','p3d-att');
   if(!enchaine){document.documentElement.classList.remove('ps-ouv-on');var b=PSU.ouvAvant;if(b&&b.isConnected)b.focus({preventScroll:true});else psFocusSuivant()}
 }
 document.addEventListener('keydown',function(e){
   var ov=document.getElementById('ps-ouv');
   if(!ov||!ov.classList.contains('on'))return;
   if(e.key==='Escape'){e.preventDefault();e.stopPropagation();psOuvFermer();return}
+  if((e.key==='Enter'||e.key===' ')&&!ov.contains(document.activeElement)&&psOuvPasser()){e.preventDefault();return}
   if(e.key==='Tab'){var L=[].slice.call(ov.querySelectorAll('button'));if(!L.length)return;var i=L.indexOf(document.activeElement);
     if(e.shiftKey&&i<=0){e.preventDefault();L[L.length-1].focus()}else if(!e.shiftKey&&i===L.length-1){e.preventDefault();L[0].focus()}}
 },true);
