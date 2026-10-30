@@ -73,7 +73,7 @@ async function socPublier(){
   if(typeof spFirmesMoi==='function'){plus.firmes=spFirmesMoi();var dp=spDepuisMoi();if(dp)plus.depuis=dp}
   // Ses publications épinglées en tête de son mur (vivant.js), trois au plus.
   if(Array.isArray(P.epingles)&&P.epingles.length)plus.epingles=P.epingles.slice(0,3);
-  // Le Pass (pass-donnees.js) : son niveau, ses points de la saison, ce qu'il porte.
+  // Le Pass (pass-donnees.js) : son niveau, son alpha de la saison, ce qu'il porte.
   if(typeof psPublic==='function'){try{var ps=psPublic();if(ps)plus.pass=ps}catch(e){}}
   var neuf={};
   if(P.geoOn&&P.geo&&isFinite(P.geo.la)&&isFinite(P.geo.lo))neuf.geo={la:Math.round(P.geo.la*10)/10,lo:Math.round(P.geo.lo*10)/10};

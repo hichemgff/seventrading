@@ -1,30 +1,24 @@
 /* ══════════════════════════════════════════════════════════════════════
    LE PASS : LA PAGE (outils/communaute/pass.js, avec pass.css ; préfixe ps, état PSU)
-   La sixième rubrique de la Communauté, « Le Pass » (et sa capsule dans la barre de la Communauté en plein écran), dans un
-   univers de trading et de finance depuis le 29 octobre 2026 (« adapter ça au trading… orienté trading et finance ») :
-   · en tête, le bandeau des cotes de la Communauté (chaque trader coté cette saison, son cours et sa variation du jour,
-     qui défile), ta carte de trader en fiche de cotation (ton symbole « $PSEUDO », ton cours en points, sa variation, la
-     courbe de tes 30 jours ; à télécharger, à partager) et la saison : le niveau dans son emblème, la ligue (Micro cap →
-     Blue chip), les points vers le niveau suivant, ceux du jour et de la semaine, ta constance, tes ticks, et « Tout
-     réclamer » (la seule action principale) ;
-   · sept onglets : Saison (la piste à deux voies — évaluation et financée —, de 1 à 100, et les grandes récompenses),
-     Défis (du jour, de la semaine, du mois, les premiers pas), Lots (les ouvrir — un ordre qui s'exécute —, les acheter),
-     Bourse (l'indice, l'opportunité du jour, la sélection à la cote), Portefeuille (sa valeur à la cote, porter, vendre au
-     prix acheteur), Succès (les échelles) et Historique (la courbe de la saison, les points jour par jour, tes mouvements).
+   La sixième rubrique de la Communauté, « Le Pass » (et sa capsule dans la barre de la Communauté en plein écran) :
+   · en tête, ta carte de trader (la bannière, le cadre, le sceau du niveau, le titre, la citation ; à télécharger, à
+     partager) et la saison : le niveau dans son emblème, l'alpha vers le niveau suivant, la ligue, l'alpha du jour et
+     de la semaine, les fils d'Ariane, les deltas, et « Tout réclamer » (la seule action principale) ;
+   · sept onglets : Saison (la piste à deux voies, de 1 à 100, et les grandes récompenses), Défis (du jour, de la semaine,
+     du mois, les premiers pas), Coffres (les ouvrir, les acheter), Néo-Agora (la vitrine du jour), Trésor (porter, vendre),
+     Succès (les échelles) et Grand Livre (l'alpha jour par jour, tes mouvements).
    Rien de natif, aucun title ; les chiffres comptent à l'arrivée, rien ne bouge en mouvement réduit ; pas de confettis.
    ══════════════════════════════════════════════════════════════════════ */
 var PSU={onglet:'saison',col:'cadre',ag:'tout',tic:0,ouv:null,pisteX:null,arr:true,ppOuv:false};
-// Les identifiants d'autrefois restent (coffres, agora, collection, activite) : seuls les noms changent.
-var PS_ONGLETS=[['saison','Saison','piste'],['defis','Défis','defis'],['coffres','Lots','coffre'],['agora','Bourse','agora'],['collection','Portefeuille','collection'],['succes','Succès','trophee'],['activite','Historique','activite']];
+var PS_ONGLETS=[['saison','Saison','piste'],['defis','Défis','defis'],['coffres','Coffres','coffre'],['agora','Néo-Agora','agora'],['collection','Trésor','collection'],['succes','Succès','trophee'],['activite','Grand Livre','activite']];
 var PS_SF={soleil:'sun_max',discipline:'checkmark_shield',etoile:'star_fill',equation:'function',journal:'square_pencil',verifie:'checkmark_seal',
   payout:'money_dollar_circle',chal:'flag',plume:'square_pencil',bulle:'chat_bubble',coeur:'heart_fill',sondage:'chart_bar',suivre:'person_badge_plus',
-  abonne:'person_2',trophee:'rosette',coffre:'doc_text',collection:'briefcase',profil:'person_crop_circle',photo:'camera',cadre:'person_crop_circle',
-  agora:'graph_square',piste:'arrow_up_right',defis:'scope',activite:'chart_bar_square',verrou:'lock',coche:'checkmark',droite:'chevron_right',gauche:'chevron_left',
-  partager:'square_arrow_up',telecharger:'arrow_down_to_line',temps:'timer',flamme:'flame',podium:'chart_bar',eclat:'sparkles',fil:'checkmark_shield',croix:'xmark'};
+  abonne:'person_2',trophee:'rosette',coffre:'archivebox',collection:'square_stack_3d_up',profil:'person_crop_circle',photo:'camera',cadre:'person_crop_circle',
+  agora:'building_columns',piste:'sparkles',defis:'scope',activite:'list_bullet',verrou:'lock',coche:'checkmark',droite:'chevron_right',gauche:'chevron_left',
+  partager:'square_arrow_up',telecharger:'arrow_down_to_line',temps:'timer',flamme:'flame',podium:'chart_bar',eclat:'sparkles',fil:'link',croix:'xmark'};
 function psI(n,cls){
   if(n==='arobase')return '<svg class="ps-ic ps-ic-tr'+(cls?' '+cls:'')+'" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0zm0 0v1.5a2.5 2.5 0 0 0 5 0V12a9 9 0 1 0-3.5 7.1"/></svg>';
-  // Le tick, la monnaie du Pass : un jeton d'argent frappé d'une marche de cotation.
-  if(n==='drachme')return '<svg class="ps-ic ps-dr-ic'+(cls?' '+cls:'')+'" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" fill="#D1D1D6"/><circle cx="12" cy="12" r="7" fill="none" stroke="#8E8E93" stroke-width="1.2"/><path d="M7.4 15.4h3.1v-3.2h3v-3.4h3.1" fill="none" stroke="#1C1C1E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  if(n==='drachme')return '<svg class="ps-ic ps-dr-ic'+(cls?' '+cls:'')+'" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" fill="#E7C25A"/><circle cx="12" cy="12" r="7" fill="none" stroke="#8A6512" stroke-width="1.2"/><path d="M12 7.6l4 7.6H8z" fill="none" stroke="#5E4300" stroke-width="1.6" stroke-linejoin="round"/></svg>';
   var s=PS_SF[n];
   if(s&&typeof jdSF==='function')return jdSF(s,'ps-ic'+(cls?' '+cls:''));
   return typeof cmI==='function'?cmI(n):'';
@@ -32,7 +26,7 @@ function psI(n,cls){
 function psCalmeU(){return document.documentElement.classList.contains('v2-calme')||!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)}
 function psPl(n,s,p){return psNb(n)+' '+(Math.abs(n)>1?(p||s+'s'):s)}
 function psDr(n,cls){return '<span class="ps-dr'+(cls?' '+cls:'')+'">'+psI('drachme')+'<b>'+psNb(n)+'</b></span>'}
-function psGl(n){return '<span class="ps-gl"><b>+'+psNb(n)+'</b> pts</span>'}
+function psGl(n){return '<span class="ps-gl"><b>+'+psNb(n)+'</b> alpha</span>'}
 function psRecHTML(R){
   if(!R)return '';
   var out=[];
@@ -114,12 +108,11 @@ function psTabsTouche(e){
   if(j<0)return;e.preventDefault();j=(j+L.length)%L.length;L[j].focus();psOnglet(L[j].id.slice(5));
 }
 
-/* ═══ EN TÊTE : le bandeau des cotes, ta carte de trader et ta saison ═══ */
+/* ═══ EN TÊTE : ta carte de trader et ta saison ═══ */
 function psHeroHTML(C){
   var S=C.S, N=C.N, L=C.L, Ls=psLigueSuiv(N.n), R=psAReclamer(), moi=typeof sfMoi==='function'?sfMoi():'';
   var rang=psRangSemaine(C);
   return '<b class="ps-mot" aria-hidden="true" style="--n:'+S.mot.length+'">'+esc(S.mot)+'</b>'
-    +psTapeHTML(C)
     +'<div class="ps-h-g">'+psCarteDe(moi,'ps-tc-moi')
       +'<div class="ps-tc-act"><button type="button" class="ps-b" onclick="psCartePartager()">'+psI('partager')+'<span>Partager ma carte</span></button>'
       +'<button type="button" class="ps-b ps-rond" aria-label="Télécharger ma carte en image" data-tip="Télécharger ma carte en image" onclick="psCarteTelecharger()">'+psI('telecharger')+'</button></div></div>'
@@ -130,48 +123,25 @@ function psHeroHTML(C){
         +'<span class="ps-niv-t"><h2>Niveau <span data-ps-n="'+N.n+'">'+N.n+'</span></h2>'
           +'<span class="ps-lg"><i style="--c:'+L.c+'"></i>Ligue '+L.nom+(Ls?'<em> · ligue '+Ls.nom+' au niveau '+Ls.de+'</em>':'')+'</span></span>'
       +'</div>'
-      +'<div class="ps-xp" style="--c:'+L.c+'"><span class="ps-xp-l"><b data-ps-n="'+N.g+'">'+psNb(N.g)+'</b> points de la saison</span>'
+      +'<div class="ps-xp" style="--c:'+L.c+'"><span class="ps-xp-l"><b data-ps-n="'+N.g+'">'+psNb(N.g)+'</b> alpha de la saison</span>'
         +'<span class="ps-xp-r">'+(N.max?'Niveau maximal':psNb(N.reste)+' avant le niveau '+(N.n+1))+'</span>'
         +'<span class="ps-xp-p" role="progressbar" aria-label="Vers le niveau '+(N.n+1)+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(N.p*100)+'"><i style="--p:'+N.p.toFixed(4)+'"></i></span></div>'
       +'<div class="ps-ks">'
-        +psK('soleil','Aujourd’hui','+'+psNb(C.jour.g),'Les points gagnés aujourd’hui')
-        +psK('flamme','Cette semaine','+'+psNb(C.sem.g),(rang?'Tu es '+rang.txt+' de la semaine au classement de la saison':'Les points de la semaine, depuis lundi'),rang?'psRangVoir()':'')
-        +psK('fil','Constance',psNb(C.fils),'Tes bilans de Discipline de la saison : la voie financée les demande, comme la règle de constance d’une prop firm')
-        +'<span class="ps-k ps-k-dr" data-tip="Les ticks : la monnaie du Pass, pour les lots et la Bourse">'+psI('drachme')+'<span><b data-ps-dr="'+C.P.dr+'">'+psNb(C.P.dr)+'</b><em>Ticks</em></span></span>'
+        +psK('soleil','Aujourd’hui','+'+psNb(C.jour.g),'L’alpha gagné aujourd’hui')
+        +psK('flamme','Cette semaine','+'+psNb(C.sem.g),(rang?'Tu es '+rang.txt+' de la semaine dans le Classement de l’alpha':'L’alpha de la semaine, depuis lundi'),rang?'psRangVoir()':'')
+        +psK('fil','Fils d’Ariane',psNb(C.fils),'Tes bilans de Discipline de la saison : la voie d’Ariane les demande')
+        +'<span class="ps-k ps-k-dr" data-tip="Les deltas (Δ) : la monnaie du Pass, pour les coffres et la Néo-Agora">'+psI('drachme')+'<span><b data-ps-dr="'+C.P.dr+'">'+psNb(C.P.dr)+'</b><em>Deltas</em></span></span>'
       +'</div>'
       +(R.n?'<div class="ps-rec"><span class="ps-rec-t"><b>'+psPl(R.n,'récompense')+'</b> '+(R.n>1?'t’attendent':'t’attend')+'</span>'
           +'<button type="button" class="ps-b ps-or" onclick="psToutClic()">'+psI('eclat')+'<span>Tout réclamer</span></button></div>'
         :'<div class="ps-rec vide"><span class="ps-rec-t">'+psI('coche')+'Tout est réclamé · la prochaine récompense au niveau '+Math.min(PS_NMAX,N.n+1)+'</span></div>')
     +'</div>';
 }
-// Le bandeau des cotes : les traders de la Communauté cotés cette saison (toi compris), leur symbole, leur cours et leur
-// variation du jour, qui défile comme un ruban de Bourse (il s'arrête au survol et au focus ; immobile en mouvement
-// réduit, il défile alors à la main). Un clic ouvre le profil. Rien sans un autre trader coté.
-function psTapeL(C){
-  var L=(typeof soc!=='undefined'&&soc.public)||[], moi=typeof sfMoi==='function'?sfMoi():'', out=[];
-  L.forEach(function(u){if(!u||!u.uid||u.uid===moi||u.prive||!u.pass)return;var p=psLirePublic(u.pass);if(!p||!p.n)return;
-    out.push({uid:u.uid,nom:(typeof sf!=='undefined'&&sf.noms&&sf.noms[u.uid])||u.pseudo||'Trader',g:p.g,d:p.d,c:psLigue(p.n).c})});
-  if(!out.length)return [];
-  var P=typeof socProfil==='function'?socProfil():{};
-  out.push({uid:moi,nom:P.pseudo||'Toi',g:C.g,d:C.jour.g,c:C.L.c,moi:1});
-  return out.sort(function(a,b){return b.g-a.g}).slice(0,24);
-}
-function psTapePct(g,d){d=Math.max(0,Number(d)||0);var av=(Number(g)||0)-d;if(!d)return '0 %';if(av<=0)return '+'+psNb(d);return '+'+(d/av*100).toLocaleString('fr-FR',{maximumFractionDigits:1})+' %'}
-function psTapeHTML(C){
-  var L=psTapeL(C);if(!L.length)return '';
-  var it=function(x,cache){return '<button type="button" class="ps-tp-i'+(x.moi?' moi':'')+'"'+(cache?' tabindex="-1" aria-hidden="true"':'')
-    +' aria-label="'+esc((x.moi?'Toi':x.nom)+' : '+psNb(x.g)+' points, '+(x.d>0?'plus '+psNb(x.d)+' aujourd’hui':'inchangé aujourd’hui'))+'" onclick="psTapeVoir(\''+esc(x.uid)+'\')">'
-    +'<i style="--c:'+x.c+'" aria-hidden="true"></i><b>$'+esc(psTicker(x.nom))+'</b><span>'+psNb(x.g)+'</span><em class="'+(x.d>0?'hausse':'egal')+'">'+(x.d>0?'▲ ':'')+psTapePct(x.g,x.d)+'</em></button>'};
-  var a=L.map(function(x){return it(x)}).join(''), b=L.map(function(x){return it(x,1)}).join('');
-  return '<div class="ps-tape" role="group" aria-label="La cote de la Communauté : les traders cotés cette saison" style="--n:'+L.length+'">'
-    +'<span class="ps-tp-t" aria-hidden="true">'+psI('agora')+'Cote</span><div class="ps-tp-v"><div class="ps-tp-r">'+a+b+'</div></div></div>';
-}
-function psTapeVoir(uid){if(typeof sfProfil==='function'&&uid)sfProfil(uid)}
 function psK(ic,l,v,tip,clic){
   return '<'+(clic?'button type="button" onclick="'+clic+'"':'span')+' class="ps-k" data-tip="'+esc(tip)+'">'+psI(ic)+'<span><b>'+v+'</b><em>'+esc(l)+'</em></span></'+(clic?'button':'span')+'>';
 }
 function psJoursTxt(S){var n=psJoursRestants(S);return n>1?'encore '+n+' jours':n===1?'dernier jour':'terminée'}
-// Ta place au classement de la saison, cette semaine (des profils publics de la saison).
+// Ta place dans le Classement de l'alpha, cette semaine (des profils publics de la saison).
 function psRangSemaine(C){
   var L=(typeof soc!=='undefined'&&soc.public)||[];if(!L.length)return null;
   var moi=sfMoi(), mien=C.sem.g, mieux=0, n=0;
@@ -202,18 +172,18 @@ function psSaisonHTML(C){
   for(var n=1;n<=PS_NMAX;n++)cols+=psColHTML(C,n);
   var p=Math.max(0,Math.min(1,(C.N.n-1+C.N.p)/(PS_NMAX-1)));
   var piste='<div class="ps-pw">'
-    +'<div class="ps-pl" aria-hidden="true"><span class="ps-pl-v a">'+psI('piste')+'<b>Voie évaluation</b><em>Chaque niveau</em></span>'
-      +'<span class="ps-pl-v b">'+psI('fil')+'<b>Voie financée</b><em>'+psPl(C.fils,'bilan')+' de Discipline</em></span></div>'
+    +'<div class="ps-pl" aria-hidden="true"><span class="ps-pl-v a">'+psI('piste')+'<b>Voie du trader</b><em>Chaque niveau</em></span>'
+      +'<span class="ps-pl-v b">'+psI('fil')+'<b>Voie d’Ariane</b><em>'+psPl(C.fils,'fil')+' d’Ariane</em></span></div>'
     +'<div class="ps-pv"><button type="button" class="ps-b ps-rond ps-pg" aria-label="Niveaux précédents" onclick="psPisteDefiler(-1)">'+psI('gauche')+'</button>'
       +'<div class="ps-piste" id="ps-piste" role="list" tabindex="0" aria-label="La piste de la saison, du niveau 1 au niveau 100" onscroll="psPisteBords(this)" onkeydown="psPisteTouche(event)" style="--p:'+p.toFixed(4)+'">'
         +'<span class="ps-rail" aria-hidden="true"><i></i></span>'+cols+'</div>'
       +'<button type="button" class="ps-b ps-rond ps-pd" aria-label="Niveaux suivants" onclick="psPisteDefiler(1)">'+psI('droite')+'</button></div>'
     +'<div class="ps-p-bas"><button type="button" class="ps-lien" onclick="psPisteCaler(true,true)">'+psI('piste')+'Revenir à mon niveau</button>'
-      +'<span class="ps-p-note">'+psI('fil')+'Comme chez une prop firm, la voie financée s’ouvre à la constance : '+psFilRequis(10)+' bilans de Discipline dans la saison pour le niveau 10, '+psFilRequis(50)+' pour le 50.</span></div>'
+      +'<span class="ps-p-note">'+psI('fil')+'La voie d’Ariane demande des bilans de Discipline dans la saison : '+psFilRequis(10)+' pour le niveau 10, '+psFilRequis(50)+' pour le 50.</span></div>'
   +'</div>';
-  return psSec('La piste de la saison','Monte de niveau avec tes points : chaque niveau a sa récompense, et la voie financée la sienne.',piste,'ps-sec-piste')
+  return psSec('La piste de la saison','Monte de niveau avec ton alpha : chaque niveau a sa récompense, et la voie d’Ariane la sienne.',piste,'ps-sec-piste')
     +psSec('Les grandes récompenses','Seulement sur la piste de la saison '+esc(C.S.nom)+'.',psGrandesHTML(C),'ps-sec-gr')
-    +psSec('D’où viennent tes points','Rien ne demande de trader ni de gagner : ta cote monte avec tes habitudes.',psSourcesHTML(),'ps-sec-src');
+    +psSec('D’où vient ton alpha','Ton vrai alpha, c’est ta discipline : rien ne demande de trader ni de gagner.',psSourcesHTML(),'ps-sec-src');
 }
 function psColHTML(C,n){
   var etat=n<C.N.n?'passe':n===C.N.n?'ici':'loin';
@@ -224,13 +194,13 @@ function psColHTML(C,n){
 function psCaseHTML(C,n,v){
   var R=psRecompense(n,v), e=psCase(C,n,v), o=R.o?psObjet(R.o):null;
   var ap=o?psApercuHTML(R.o,'s'):R.co?psCoffreSVG(R.co,'s'):'<span class="ps-ap-dr">'+psI('drachme')+'</span>';
-  var lib=o?o.nom:R.co?PS_COFFRES[R.co].nom:psNb(R.dr)+' ticks';
+  var lib=o?o.nom:R.co?PS_COFFRES[R.co].nom:psNb(R.dr)+' deltas';
   var sous=o?'<span class="ps-cr"><i class="ps-rd" style="--c:'+PS_RARE[o.r].c+'"></i>'+PS_RARE[o.r].nom+'</span>':'';
   var pied=e==='fait'?'<span class="ps-cs fait">'+psI('coche')+'Réclamé</span>'
     :e==='pret'?'<button type="button" class="ps-b ps-recl" onclick="psReclamerClic('+n+',\''+v+'\',this)">Réclamer</button>'
-    :e==='ariane'?'<span class="ps-cs ar" data-tip="'+esc('La voie financée demande '+psFilRequis(n)+' bilans de Discipline dans la saison ; tu en as '+C.fils)+'">'+psI('fil')+C.fils+' / '+psFilRequis(n)+'</span>'
+    :e==='ariane'?'<span class="ps-cs ar" data-tip="'+esc('La voie d’Ariane demande '+psFilRequis(n)+' bilans de Discipline dans la saison ; tu en as '+C.fils)+'">'+psI('fil')+C.fils+' / '+psFilRequis(n)+'</span>'
     :'<span class="ps-cs vr">'+psI('verrou')+'Niveau '+n+'</span>';
-  return '<div class="ps-rc '+v+' e-'+e+(o?' r-'+o.r:'')+'" aria-label="'+esc((v==='b'?'Voie financée':'Voie évaluation')+', niveau '+n+' : '+lib+' — '+{fait:'réclamé',pret:'à réclamer',ariane:'il manque des bilans de Discipline',verrou:'pas encore atteint'}[e])+'">'
+  return '<div class="ps-rc '+v+' e-'+e+(o?' r-'+o.r:'')+'" aria-label="'+esc((v==='b'?'Voie d’Ariane':'Voie du trader')+', niveau '+n+' : '+lib+' — '+{fait:'réclamé',pret:'à réclamer',ariane:'il manque des bilans de Discipline',verrou:'pas encore atteint'}[e])+'">'
     +'<span class="ps-rc-ap">'+ap+'</span><span class="ps-rc-l">'+esc(lib)+'</span>'+sous+pied+'</div>';
 }
 function psGrandesHTML(C){
@@ -240,10 +210,10 @@ function psGrandesHTML(C){
   L.sort(function(a,b){return PS_RARE[psObjet(b.o).r].rang-PS_RARE[psObjet(a.o).r].rang||a.n-b.n});
   return '<div class="ps-gr">'+L.slice(0,8).map(function(x){
     var o=psObjet(x.o), e=psCase(C,x.n,x.v), a=C.P.inv[x.o];
-    return '<button type="button" class="ps-grc r-'+o.r+(a?' a':'')+'" onclick="psPisteAller('+x.n+')" aria-label="'+esc(o.nom+', '+PS_RARE[o.r].l+', niveau '+x.n+(x.v==='b'?' de la voie financée':'')+(a?' : à toi':''))+'">'
+    return '<button type="button" class="ps-grc r-'+o.r+(a?' a':'')+'" onclick="psPisteAller('+x.n+')" aria-label="'+esc(o.nom+', '+PS_RARE[o.r].nom+', niveau '+x.n+(x.v==='b'?' de la voie d’Ariane':'')+(a?' : à toi':''))+'">'
       +'<span class="ps-grc-ap">'+(o.t==='titre'||o.t==='citation'?'<span class="ps-ap-sym'+(o.t==='citation'?' ps-ap-q':'')+'" style="--c:'+PS_RARE[o.r].c+'" aria-hidden="true">'+(o.t==='citation'?'“':psI('trophee'))+'</span>':psApercuHTML(x.o,'m'))+'</span>'
       +'<span class="ps-grc-t"><span class="ps-cr"><i class="ps-rd" style="--c:'+PS_RARE[o.r].c+'"></i>'+PS_RARE[o.r].nom+' · '+PS_TYPE_NOM[o.t]+'</span><b>'+esc(o.nom)+'</b>'
-        +'<em>'+(a?psI('coche')+'À toi':e==='pret'?'À réclamer':(x.v==='b'?'Voie financée · ':'')+'Niveau '+x.n)+'</em></span></button>';
+        +'<em>'+(a?psI('coche')+'À toi':e==='pret'?'À réclamer':(x.v==='b'?'Voie d’Ariane · ':'')+'Niveau '+x.n)+'</em></span></button>';
   }).join('')+'</div>';
 }
 function psSourcesHTML(){
@@ -323,19 +293,15 @@ function psDefiMoisParticipants(M){
   return n?psPl(n,'trader')+' en route'+(f?' · '+f+' l’'+(f>1?'ont':'a')+' déjà fini':''):'';
 }
 
-/* ── Les lots : des tickets d'ordre ── */
-// Un lot : un ticket d'ordre, son bandeau à la couleur de sa taille (micro, mini, standard, bloc), ses lignes, ses bougies.
-var PS_LOT_C={bronze:['#E2A26C','#6B3F1C'],argent:['#E5E5EA','#636366'],or:['#FFE38A','#8A6512'],minotaure:['#9FB8FF','#2A3F8F']};
+/* ── Coffres ── */
 function psCoffreSVG(t,taille){
-  var c=PS_LOT_C[t]||['#AEAEB2','#3A3A3C'], g='psg-'+t+'-'+(taille||'m'), K=PS_COFFRES[t];
-  return '<svg class="ps-co ps-co-'+t+(taille?' t-'+taille:'')+'" viewBox="0 0 120 100" aria-hidden="true"><defs><linearGradient id="'+g+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+c[0]+'"/><stop offset="1" stop-color="'+c[1]+'"/></linearGradient></defs>'
-    +'<g class="ps-co-c"><rect x="16" y="10" width="88" height="80" rx="11" fill="#141416" stroke="url(#'+g+')" stroke-width="2"/>'
-    +'<path d="M16 21a11 11 0 0 1 11-11h66a11 11 0 0 1 11 11v8H16z" fill="url(#'+g+')"/>'
-    +'<text x="60" y="25.5" text-anchor="middle" font-family="-apple-system,Inter,sans-serif" font-size="10" font-weight="800" letter-spacing=".08em" fill="#0b0b0d">'+esc(((K&&K.court)||'').toUpperCase())+'</text>'
-    +'<rect x="26" y="40" width="34" height="5" rx="2.5" fill="#48484A"/><rect x="26" y="51" width="24" height="5" rx="2.5" fill="#3A3A3C"/><rect x="26" y="62" width="30" height="5" rx="2.5" fill="#3A3A3C"/>'
-    +'<g fill="#AEAEB2"><rect x="70" y="47" width="6" height="14" rx="1.2"/><rect x="72.4" y="42" width="1.2" height="24"/><rect x="81" y="41" width="6" height="12" rx="1.2"/><rect x="83.4" y="37" width="1.2" height="21"/><rect x="92" y="36" width="6" height="11" rx="1.2"/><rect x="94.4" y="32" width="1.2" height="19"/></g>'
-    +'<path d="M24 76h72" stroke="#3A3A3C" stroke-width="1.6" stroke-dasharray="3 3"/></g>'
-    +'<g class="ps-co-l"><circle cx="60" cy="83" r="3" fill="url(#'+g+')"/></g></svg>';
+  var c={bronze:['#E2A26C','#6B3F1C'],argent:['#E5E5EA','#636366'],or:['#FFE38A','#8A6512'],minotaure:['#FF8AD0','#5c0f3b']}[t]||['#AEAEB2','#3A3A3C'];
+  return '<svg class="ps-co ps-co-'+t+(taille?' t-'+taille:'')+'" viewBox="0 0 120 100" aria-hidden="true"><defs><linearGradient id="psg-'+t+'-'+(taille||'m')+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+c[0]+'"/><stop offset="1" stop-color="'+c[1]+'"/></linearGradient></defs>'
+    +'<g class="ps-co-c"><rect x="14" y="44" width="92" height="48" rx="8" fill="#141416"/><rect x="14" y="44" width="92" height="48" rx="8" fill="url(#psg-'+t+'-'+(taille||'m')+')" opacity=".9"/>'
+    +'<rect x="20" y="50" width="80" height="36" rx="5" fill="#0b0b0d" opacity=".55"/><path d="M14 60h92" stroke="#0b0b0d" stroke-opacity=".5" stroke-width="2"/></g>'
+    +'<g class="ps-co-l"><path d="M14 46c0-14 10-26 24-26h44c14 0 24 12 24 26z" fill="url(#psg-'+t+'-'+(taille||'m')+')"/><path d="M14 46h92" stroke="#0b0b0d" stroke-opacity=".55" stroke-width="2"/>'
+    +'<rect x="52" y="38" width="16" height="18" rx="4" fill="#0b0b0d" opacity=".85"/><circle cx="60" cy="47" r="3" fill="'+c[0]+'"/></g>'
+    +'<svg x="44" y="58" width="32" height="32" viewBox="0 0 120 120"><use href="#jd-seal" opacity=".85"/></svg></svg>';
 }
 function psCoffresHTML(C){
   var P=C.P;
@@ -344,66 +310,44 @@ function psCoffresHTML(C){
     var tir=Object.keys(K.tir).map(function(r){return '<li><i class="ps-rd" style="--c:'+PS_RARE[r].c+'"></i><span>'+PS_RARE[r].nom+'</span><b>'+K.tir[r]+' %</b></li>'}).join('');
     return '<div class="ps-cof c-'+t+(n?' a':'')+'"><span class="ps-cof-v">'+psCoffreSVG(t)+(n?'<em class="ps-cof-n" aria-label="'+n+' à ouvrir">×'+n+'</em>':'')+'</span>'
       +'<b class="ps-cof-t">'+esc(K.nom)+'</b>'
-      +'<ul class="ps-cof-tir" aria-label="Les notations qu’il peut contenir">'+tir+'</ul>'
+      +'<ul class="ps-cof-tir" aria-label="Ce qu’il peut contenir">'+tir+'</ul>'
       +'<span class="ps-cof-a">'
         +(n?'<button type="button" class="ps-b ps-recl" onclick="psOuvrirClic(\''+t+'\',this)">Ouvrir</button>':'')
-        +'<button type="button" class="ps-b'+(peut?'':' off')+'" onclick="psAcheterCoffreClic(\''+t+'\',this)"'+(peut?'':' aria-disabled="true" data-tip="'+esc('Il te manque '+psNb(K.prix-P.dr)+' ticks')+'"')+'>Acheter · '+psDr(K.prix)+'</button>'
+        +'<button type="button" class="ps-b'+(peut?'':' off')+'" onclick="psAcheterCoffreClic(\''+t+'\',this)"'+(peut?'':' aria-disabled="true" data-tip="'+esc('Il te manque '+psNb(K.prix-P.dr)+' deltas')+'"')+'>Acheter · '+psDr(K.prix)+'</button>'
       +'</span></div>';
   };
-  return psSec('Tes lots','Chacun s’exécute comme un ordre au marché et livre un objet, noté de BB à AAA — et parfois un cygne noir. Un objet que tu as déjà se vend au prix acheteur (40 % de sa cote).','<div class="ps-cofs">'+PS_COFFRES_ORDRE.map(carte).join('')+'</div>','ps-sec-cof',
+  return psSec('Tes coffres','Chacun cache un objet forgé dans le Labyrinthe. Un objet que tu as déjà se change en deltas (40 % de son prix).','<div class="ps-cofs">'+PS_COFFRES_ORDRE.map(carte).join('')+'</div>','ps-sec-cof',
       '<span class="ps-fin">'+psDr(P.dr)+'</span>')
     +psSec('Où les gagner','',
-      '<ul class="ps-src"><li><span class="ps-tu">'+psI('piste')+'</span><span class="ps-src-l">La piste de la saison</span><span class="ps-src-v"><em>micro, mini, standard, bloc</em></span></li>'
-      +'<li><span class="ps-tu">'+psI('defis')+'</span><span class="ps-src-l">Les trois défis du jour, de la semaine ; le défi du mois</span><span class="ps-src-v"><em>micro, mini, standard</em></span></li>'
-      +'<li><span class="ps-tu">'+psI('drachme')+'</span><span class="ps-src-l">Avec tes ticks</span><span class="ps-src-v"><em>de 300 à 5 000</em></span></li></ul>','ps-sec-src');
+      '<ul class="ps-src"><li><span class="ps-tu">'+psI('piste')+'</span><span class="ps-src-l">La piste de la saison</span><span class="ps-src-v"><em>Hermès, Ploutos, Midas, Minotaure</em></span></li>'
+      +'<li><span class="ps-tu">'+psI('defis')+'</span><span class="ps-src-l">Les trois défis du jour, de la semaine ; le défi du mois</span><span class="ps-src-v"><em>Hermès, Ploutos, Midas</em></span></li>'
+      +'<li><span class="ps-tu">'+psI('drachme')+'</span><span class="ps-src-l">Avec tes deltas</span><span class="ps-src-v"><em>de 300 à 5 000</em></span></li></ul>','ps-sec-src');
 }
 
-/* ── La Bourse : l'indice, l'opportunité du jour, la sélection à la cote ── */
+/* ── L'Agora ── */
 var PS_AG_F=[['tout','Tout'],['cadre','Cadres'],['banniere','Bannières'],['titre','Titres'],['citation','Citations'],['cert','Certificats']];
-// Une variation en capsule pleine, comme l'appli Bourse : verte en hausse, rouge en baisse, grise inchangée.
-function psVarHTML(v,cls){
-  var p=Math.round(v*1000)/10, k=p>0?'hausse':p<0?'baisse':'egal';
-  return '<span class="ps-vr '+k+(cls?' '+cls:'')+'">'+(p>0?'+':p<0?'−':'')+Math.abs(p).toLocaleString('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1})+' %</span>';
-}
-// Une petite courbe (30 jours) en trait plein ; sa couleur suit le sens de la période (vert, rouge, gris), sans aire.
-function psCourbeSVG(L,cls){
-  if(!L||L.length<2)return '';
-  var mn=Math.min.apply(null,L), mx=Math.max.apply(null,L), W=100, H=30, n=L.length-1, k=L[n]>L[0]?'hausse':L[n]<L[0]?'baisse':'egal';
-  var y=function(v){return mx>mn?H-2-(v-mn)/(mx-mn)*(H-4):H/2};
-  return '<svg class="ps-cb '+k+(cls?' '+cls:'')+'" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true"><polyline points="'+L.map(function(v,i){return (i/n*W).toFixed(1)+','+y(v).toFixed(1)}).join(' ')+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>';
-}
 function psAgoraHTML(C){
-  var A=psAgora(), P=C.P, U=psObjet(A.une), aU=!!P.inv[A.une], auj=psAuj();
-  var ix=psIndice(auj), ixH=[];for(var i=29;i>=0;i--)ixH.push(psIndice(psDec(auj,-i)));
-  var ixV=ixH[28]?(ix-ixH[28])/ixH[28]:0;
-  var tete='<div class="ps-ix"><span class="ps-ix-t"><span class="ps-sur">'+psI('agora')+'L’indice de la Bourse</span>'
-      +'<b>'+ix.toLocaleString('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1})+'</b>'+psVarHTML(ixV)
-      +'<em>La cote moyenne des objets face à leur prix de notation, base 1 000 · 30 jours</em></span>'
-    +'<span class="ps-ix-c" role="img" aria-label="'+esc('L’indice sur 30 jours, de '+ixH[0].toFixed(1)+' à '+ix.toFixed(1))+'">'+psCourbeSVG(ixH)+'</span></div>';
-  var cU=psCote(A.une);
+  var A=psAgora(), P=C.P, U=psObjet(A.une), aU=!!P.inv[A.une];
   var une='<div class="ps-une r-'+U.r+'"><span class="ps-une-ap">'+psApercuHTML(A.une,'l')+'</span>'
-    +'<span class="ps-une-t"><span class="ps-sur">'+psI('eclat')+'L’opportunité du jour</span>'
+    +'<span class="ps-une-t"><span class="ps-sur">'+psI('eclat')+'À la une aujourd’hui</span>'
       +'<span class="ps-cr"><i class="ps-rd" style="--c:'+PS_RARE[U.r].c+'"></i>'+PS_RARE[U.r].nom+' · '+PS_TYPE_NOM[U.t]+'</span><b>'+esc(U.nom)+'</b>'
-      +'<span class="ps-une-c">'+psCourbeSVG(psCoteSerie(A.une,30))+psVarHTML(psCoteVar(A.une))+'</span>'
-      +'<span class="ps-px"><s aria-label="'+esc('Cote : '+psNb(cU)+' ticks')+'">'+psNb(cU)+'</s>'+psDr(A.uneP)+'<em>−20 %</em></span>'
+      +'<span class="ps-px"><s>'+psNb(PS_RARE[U.r].prix)+'</s>'+psDr(A.uneP)+'<em>−20 %</em></span>'
       +psAchatBtn(A.une,A.uneP,aU,P)+'</span></div>';
   var L=A.items.filter(function(id){return PSU.ag==='tout'||psObjet(id).t===PSU.ag});
-  var seg='<div class="ps-seg" role="radiogroup" aria-label="Filtrer la Bourse" onkeydown="psSegTouche(event)">'+PS_AG_F.map(function(x){var on=PSU.ag===x[0];
+  var seg='<div class="ps-seg" role="radiogroup" aria-label="Filtrer la Néo-Agora" onkeydown="psSegTouche(event)">'+PS_AG_F.map(function(x){var on=PSU.ag===x[0];
     return '<button type="button" role="radio" aria-checked="'+on+'" tabindex="'+(on?0:-1)+'" class="'+(on?'on':'')+'" onclick="PSU.ag=\''+x[0]+'\';psOnglet(\'agora\')">'+x[1]+'</button>'}).join('')+'</div>';
-  var liste='<ul class="ps-wl" aria-label="La sélection du jour, à la cote">'+(L.length?L.map(function(id){var o=psObjet(id), a=!!P.inv[id], px=psPrixAgora(id);
-    return '<li class="ps-agc r-'+o.r+(a?' a':'')+'"><span class="ps-agc-ap">'+psApercuHTML(id,'s')+'</span>'
-      +'<span class="ps-wl-t"><b>'+esc(o.nom)+'</b><span class="ps-cr"><i class="ps-rd" style="--c:'+PS_RARE[o.r].c+'"></i>'+PS_RARE[o.r].nom+' · '+PS_TYPE_NOM[o.t]+'</span></span>'
-      +'<span class="ps-wl-c">'+psCourbeSVG(psCoteSerie(id,30))+'</span>'
-      +'<span class="ps-wl-p"><b>'+psNb(px)+'</b>'+psVarHTML(psCoteVar(id))+'</span>'
-      +psAchatBtn(id,px,a,P)+'</li>'}).join(''):'<li class="ps-vide-t">Rien de ce genre aujourd’hui : la sélection change à minuit.</li>')+'</ul>';
-  return psSec('La Bourse','La cote de chaque objet bouge chaque jour à minuit, la même pour toute la Communauté. On achète à la cote ; on revend au prix acheteur (40 %).',tete+une,'ps-sec-une',
-      '<span class="ps-fin">'+psI('temps')+'Nouvelle séance dans <time data-ps-fin="'+A.fin+'">'+psRebours(A.fin)+'</time></span>')
-    +psSec('La sélection du jour','Six valeurs à leur cote, en ticks.',seg+liste,'ps-sec-ag','<span class="ps-fin">'+psDr(P.dr)+'</span>');
+  var grille='<div class="ps-ag">'+(L.length?L.map(function(id){var o=psObjet(id), a=!!P.inv[id], px=psPrixAgora(id);
+    return '<div class="ps-agc r-'+o.r+(a?' a':'')+'"><span class="ps-agc-ap">'+psApercuHTML(id,'m')+'</span>'
+      +'<span class="ps-cr"><i class="ps-rd" style="--c:'+PS_RARE[o.r].c+'"></i>'+PS_RARE[o.r].nom+' · '+PS_TYPE_NOM[o.t]+'</span><b>'+esc(o.nom)+'</b>'
+      +psAchatBtn(id,px,a,P)+'</div>'}).join(''):'<p class="ps-vide-t">Rien de ce genre aujourd’hui : la vitrine change à minuit.</p>')+'</div>';
+  return psSec('La Néo-Agora','Le marché des dieux : la vitrine change chaque jour à minuit, la même pour toute la Communauté.',une,'ps-sec-une',
+      '<span class="ps-fin">'+psI('temps')+'Nouvelle vitrine dans <time data-ps-fin="'+A.fin+'">'+psRebours(A.fin)+'</time></span>')
+    +psSec('Dans la vitrine','',seg+grille,'ps-sec-ag','<span class="ps-fin">'+psDr(P.dr)+'</span>');
 }
 function psAchatBtn(id,px,a,P){
   if(a)return '<span class="ps-cs fait">'+psI('coche')+'À toi</span>';
   var peut=P.dr>=px;
-  return '<button type="button" class="ps-b'+(peut?'':' off')+'" onclick="psAcheterClic(\''+id+'\',this)"'+(peut?'':' aria-disabled="true" data-tip="'+esc('Il te manque '+psNb(px-P.dr)+' ticks')+'"')+' aria-label="'+esc('Acheter '+psObjet(id).nom+' pour '+psNb(px)+' ticks')+'">Acheter · '+psDr(px)+'</button>';
+  return '<button type="button" class="ps-b'+(peut?'':' off')+'" onclick="psAcheterClic(\''+id+'\',this)"'+(peut?'':' aria-disabled="true" data-tip="'+esc('Il te manque '+psNb(px-P.dr)+' deltas')+'"')+'>Acheter · '+psDr(px)+'</button>';
 }
 function psSegTouche(e){
   var g=e.currentTarget, L=[].slice.call(g.querySelectorAll('[role=radio]')), i=L.indexOf(document.activeElement);if(i<0)return;
@@ -412,9 +356,9 @@ function psSegTouche(e){
   requestAnimationFrame(function(){var g2=id?document.getElementById(id):document.querySelector('#ps .ps-seg');var b=g2&&g2.querySelectorAll('[role=radio]')[j];if(b)b.focus()});
 }
 
-/* ── Le portefeuille : sa valeur à la cote, porter, vendre au prix acheteur ── */
+/* ── La collection ── */
 function psCollectionHTML(C){
-  var P=C.P, moi=sfMoi(), auj=psAuj();
+  var P=C.P, moi=sfMoi();
   var seg='<div class="ps-seg" id="ps-col-seg" role="radiogroup" aria-label="Le genre d’objet" onkeydown="psSegTouche(event)">'+PS_TYPES.map(function(x){var on=PSU.col===x[0];
     var tous=Object.keys(PS_OBJ).filter(function(id){return PS_OBJ[id].t===x[0]}), a=tous.filter(function(id){return P.inv[id]}).length;
     return '<button type="button" role="radio" aria-checked="'+on+'" tabindex="'+(on?0:-1)+'" class="'+(on?'on':'')+'" onclick="PSU.col=\''+x[0]+'\';psOnglet(\'collection\')">'+x[2]+'<em>'+a+'/'+tous.length+'</em></button>'}).join('')+'</div>';
@@ -426,20 +370,12 @@ function psCollectionHTML(C){
   var grille='<div class="ps-obs">'+sans+ids.map(function(id){var o=PS_OBJ[id], a=!!P.inv[id], on=porte===id;
     return '<div class="ps-ob r-'+o.r+(a?' a':' non')+(on?' porte':'')+'"><span class="ps-ob-ap">'+psApercuHTML(id,'m')+(a?'':'<span class="ps-ob-v">'+psI('verrou')+'</span>')+'</span>'
       +'<span class="ps-cr"><i class="ps-rd" style="--c:'+PS_RARE[o.r].c+'"></i>'+PS_RARE[o.r].nom+'</span><b>'+esc(o.nom)+'</b>'
-      +'<span class="ps-ob-q" aria-label="'+esc('Cote du jour : '+psNb(psCote(id))+' ticks')+'">'+psNb(psCote(id))+psI('drachme')+psVarHTML(psCoteVar(id),'p')+'</span>'
       +(a?(on?'<span class="ps-cs fait">'+psI('coche')+'Porté</span>':'<span class="ps-ob-a"><button type="button" class="ps-b" onclick="psPorterClic(\''+id+'\',this)">Porter</button>'
-          +(!o.depart?'<button type="button" class="ps-lien" onclick="psVendreClic(\''+id+'\')" aria-label="Vendre '+esc(o.nom)+' au prix acheteur, '+psRemb(id)+' ticks">Vendre · '+psNb(psRemb(id))+'</button>':'')+'</span>')
+          +(!o.depart?'<button type="button" class="ps-lien" onclick="psVendreClic(\''+id+'\')" aria-label="Vendre '+esc(o.nom)+' pour '+psRemb(id)+' deltas">Vendre · '+psNb(psRemb(id))+'</button>':'')+'</span>')
         :'<em class="ps-ob-src">'+esc(psObjSource(id))+'</em>')+'</div>'}).join('')+'</div>';
   var tot=Object.keys(PS_OBJ).length, aT=Object.keys(P.inv).filter(function(id){return PS_OBJ[id]}).length;
-  // La valeur du portefeuille à la cote, sa variation du jour et sa courbe des 30 jours.
-  var V=[];for(var i=29;i>=0;i--)V.push(psValeur(P,psDec(auj,-i)));
-  var v=V[29], vV=V[28]?(v-V[28])/V[28]:0, nP=['c','b','t','q'].filter(function(k){return P.eq[k]&&P.inv[P.eq[k]]}).length;
-  var val='<div class="ps-ix ps-pfv"><span class="ps-ix-t"><span class="ps-sur">'+psI('collection')+'La valeur de ton portefeuille</span>'
-      +'<b>'+psNb(v)+'<em> ticks</em></b>'+psVarHTML(vV)
-      +'<em>'+psPl(aT,'objet')+' sur '+tot+' · '+(nP?nP+' porté'+(nP>1?'s':''):'rien de porté')+' · revendu, il rapporterait '+psNb(Math.round(v*.4))+' ticks (le prix acheteur)</em></span>'
-    +'<span class="ps-ix-c" role="img" aria-label="'+esc('La valeur du portefeuille sur 30 jours, de '+psNb(V[0])+' à '+psNb(v)+' ticks')+'">'+psCourbeSVG(V)+'</span></div>';
   return '<div class="ps-col-g"><div class="ps-col-m">'
-      +psSec('Ton portefeuille',psPl(aT,'objet')+' sur '+tot+' · ce que tu portes se voit partout dans la Communauté.',val+seg+grille,'ps-sec-col')
+      +psSec('Ton trésor',psPl(aT,'objet')+' sur '+tot+' · ce que tu portes se voit partout dans la Communauté.',seg+grille,'ps-sec-col')
     +'</div><aside class="ps-col-c" aria-label="Ta carte, telle que la voient les autres">'+psCarteDe(moi,'ps-tc-col')+'<p class="ps-col-c-n">Ta carte, telle que la voient les autres traders.</p></aside></div>';
 }
 
@@ -462,32 +398,30 @@ function psSuccesHTML(C){
   return '<div class="ps-suc-h"><div class="ps-suc-tot"><b>'+att+'<em> / '+tot+'</em></b><span>paliers atteints</span><span class="ps-pg"><i style="--p:'+(att/tot).toFixed(3)+'"></i></span>'
       +'<em class="ps-suc-tn">'+(att>pris?psPl(att-pris,'palier')+' à réclamer':'Tout est réclamé')+'</em></div>'+next
       +(aussi?'<div class="ps-aussi"><h4>Presque</h4><ul class="ps-dfl">'+aussi+'</ul></div>':'')+'</div>'
-    +psSec('Tous les succès','Sur toute ton histoire : chaque palier donne des ticks, et un lot dès le palier III.',grille,'ps-sec-suc');
+    +psSec('Tous les succès','Sur toute ton histoire : chaque palier donne des deltas, et un coffre dès le palier III.',grille,'ps-sec-suc');
 }
 
-/* ── L'historique : la courbe de la saison, les points jour par jour, tes mouvements ── */
-// La courbe de la saison : le cours cumulé (trait plein, à la couleur de ta ligue) et, dessous, les points de chaque jour en
-// barres pleines grises, comme le volume sous un graphique de cours ; le jour le plus fort en blanc.
-function psSaisonCourbeHTML(C){
-  var S=C.S, fin=C.jour.k<S.a?C.jour.k:S.a, J=[];for(var iso=S.de;iso<=fin;iso=psDec(iso,1))J.push({iso:iso,g:(C.jours[iso]||{}).g||0});
-  if(!J.length)return '';
-  var c=0;J.forEach(function(x){c+=x.g;x.c=c});
-  var W=640, H=200, hv=46, n=J.length, mx=Math.max(1,c), mxV=Math.max(1,Math.max.apply(null,J.map(function(x){return x.g}))), best=J.reduce(function(a,x){return x.g>a.g?x:a},J[0]);
-  var X=function(i){return n>1?i/(n-1)*W:W/2}, Y=function(v){return H-hv-12-v/mx*(H-hv-26)};
-  var bw=Math.max(1.5,Math.min(10,W/n*.62));
-  var bars=J.map(function(x,i){if(!x.g)return '';var h=Math.max(2,x.g/mxV*hv);return '<rect class="'+(x===best?'max':'')+'" x="'+(X(i)-bw/2).toFixed(1)+'" y="'+(H-h).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="'+Math.min(2,bw/2).toFixed(1)+'"/>'}).join('');
-  var ligne=J.map(function(x,i){return (i?'L':'M')+X(i).toFixed(1)+' '+Y(x.c).toFixed(1)}).join(' ');
-  var actifs=J.filter(function(x){return x.g>0}).length, d=new Date(best.iso+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
-  var lib='Ta saison : '+psNb(c)+' points en '+psPl(actifs,'jour actif','jours actifs')+(best.g?' ; le jour le plus fort, '+d+', +'+psNb(best.g)+' points':'');
-  return '<div class="ps-crb" style="--c:'+C.L.c+'"><div class="ps-crb-k">'
-      +'<span><b>'+psNb(c)+'</b><em>points de la saison</em></span>'
-      +'<span><b>'+psNb(actifs)+'</b><em>'+(actifs>1?'jours actifs':'jour actif')+'</em></span>'
-      +'<span><b>'+(actifs?psNb(Math.round(c/actifs)):'—')+'</b><em>par jour actif</em></span>'
-      +'<span><b>'+(best.g?'+'+psNb(best.g):'—')+'</b><em>'+(best.g?'le '+esc(d):'meilleur jour')+'</em></span></div>'
-    +'<svg class="ps-crb-g" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="'+esc(lib)+'">'
-      +'<path class="ps-crb-z" d="M0 '+(H-hv-12)+'H'+W+'" vector-effect="non-scaling-stroke"/><g class="ps-crb-v">'+bars+'</g>'
-      +'<path class="ps-crb-l" d="'+ligne+'" vector-effect="non-scaling-stroke"/></svg>'
-    +'<div class="ps-crb-x" aria-hidden="true"><span>'+esc(new Date(S.de+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'}))+'</span><span>'+esc(new Date(fin+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'}))+'</span></div></div>';
+/* ── L'activité (le Grand Livre) ── */
+// Les mouvements déjà écrits gardent leur libellé d'origine : il se refait ici avec les noms d'aujourd'hui (les objets et
+// les coffres par leur identifiant ; les anciens noms des coffres, des succès et des voies, ceux du mythe d'avant le
+// 29 octobre 2026 et ceux du marché des 29 et 30 octobre, se traduisent).
+var PS_TX_ANCIENS=[[/Coffre de bronze|Lot micro/g,'Coffre d’Hermès'],[/Coffre d’argent|Lot mini/g,'Coffre de Ploutos'],[/Coffre d’or|Lot standard/g,'Coffre de Midas'],
+  [/Bloc institutionnel/g,'Coffre du Minotaure'],[/premier lot/g,'premier coffre'],[/ à l’Agora| à la Bourse/g,' à la Néo-Agora'],
+  [/voie financée/g,'voie d’Ariane'],[/voie évaluation/g,'voie du trader']];
+var PS_TX_SUC={'Main de fer':'L’Égide','L’oracle':'L’Oracle quant','Le plan de trading':'L’Oracle quant','La tablette':'Les tablettes de Cnossos',
+  'Le journal':'Les tablettes de Cnossos','Vérifié':'L’œil d’Argus','La toison d’or':'Le toucher de Midas','Payday':'Le toucher de Midas',
+  'Thésée':'Les Travaux d’Héraclès','Financé':'Les Travaux d’Héraclès','La plume':'La voix d’Hermès','L’analyste':'La voix d’Hermès',
+  'L’agora':'Le Symposium','Le desk':'Le Symposium','Le meneur':'Le Colosse de Rhodes','Le leader':'Le Colosse de Rhodes','Le mentor':'Mentor',
+  'Le fidèle':'Pénélope','Toujours à l’ouverture':'Pénélope','Chasseur de trésors':'L’Argonaute','Les exécutions':'L’Argonaute',
+  'Le collectionneur':'Le trésor de Crésus','Le portefeuille':'Le trésor de Crésus','La constance':'Le fil d’Ariane'};
+function psTxLib(t){
+  var o=t.o&&psObjet(t.o), K=t.co&&PS_COFFRES[t.co];
+  if(t.k==='porte'&&o)return o.nom+' porté';
+  if(t.k==='vente'&&o)return o.nom+' vendu';
+  if(t.k==='achat')return o?o.nom+' acheté à la Néo-Agora':K?K.nom+' acheté':String(t.l||'');
+  if(t.k==='coffre'&&K)return K.nom+' ouvert';
+  var l=String(t.l||'');PS_TX_ANCIENS.forEach(function(x){l=l.replace(x[0],x[1])});
+  return l.replace(/^Succès : (.+) (I|II|III|IV|V)$/,function(m,n,p){return 'Succès : '+(PS_TX_SUC[n]||n)+' '+p});
 }
 function psActiviteHTML(C){
   var J=Object.keys(C.jours).sort().reverse().slice(0,30);
@@ -495,31 +429,15 @@ function psActiviteHTML(C){
     var x=C.jours[iso], d=new Date(iso+'T12:00:00');
     var page='<span class="ap-date" aria-hidden="true"><em>'+d.toLocaleDateString('fr-FR',{weekday:'short'}).replace('.','')+'</em><b>'+d.getDate()+'</b><i>'+d.toLocaleDateString('fr-FR',{month:'short'}).replace('.','')+'</i></span>';
     var det=Object.keys(x.det).sort(function(a,b){return x.det[b].g-x.det[a].g}).map(function(k){var S=PS_SRC[k];return '<span class="ps-act-c">'+psI(S.ic)+esc(S.l)+(x.det[k].n>1&&k!=='b'?' ×'+x.det[k].n:'')+'<b>+'+psNb(x.det[k].g)+'</b></span>'}).join('');
-    return '<li>'+page+'<span class="ps-act-t"><b>+'+psNb(x.g)+' pts</b><span class="ps-act-l">'+det+'</span></span></li>';
-  }).join('')+'</ol>':'<p class="ps-vide-t">Tes points de la saison s’écriront ici, jour après jour.</p>';
+    return '<li>'+page+'<span class="ps-act-t"><b>+'+psNb(x.g)+' alpha</b><span class="ps-act-l">'+det+'</span></span></li>';
+  }).join('')+'</ol>':'<p class="ps-vide-t">Ton alpha de la saison s’écrira ici, jour après jour.</p>';
   var tx=C.P.tx.slice(0,40).map(function(t){
     var ic=t.co?psCoffreSVG(t.co,'xs'):t.o?'<i class="ps-rd g" style="--c:'+psRareC(t.o)+'"></i>':psI(t.dr<0?'agora':'eclat');
-    var v=(t.dr?'<b class="'+(t.dr<0?'moins':'')+'">'+(t.dr>0?'+':'−')+psNb(Math.abs(t.dr))+'</b>'+psI('drachme'):'')+(t.g?'<b>+'+psNb(t.g)+' pts</b>':'');
+    var v=(t.dr?'<b class="'+(t.dr<0?'moins':'')+'">'+(t.dr>0?'+':'−')+psNb(Math.abs(t.dr))+'</b>'+psI('drachme'):'')+(t.g?'<b>+'+psNb(t.g)+' alpha</b>':'');
     return '<li><span class="ps-tu">'+ic+'</span><span class="ps-tx-t"><b>'+esc(psTxLib(t))+'</b><em>'+(t.o&&psObjet(t.o)?esc((t.db?'Déjà à toi : ':'')+psObjet(t.o).nom+' · '+psRareNom(t.o)):'')+(t.ts&&typeof sfTemps==='function'?(t.o?' · ':'')+esc(sfTemps(t.ts)):'')+'</em></span><span class="ps-tx-v">'+v+'</span></li>';
   }).join('');
-  return psSec('Ta courbe de saison','La saison '+esc(C.S.nom)+', jour après jour : ton cours et, dessous, les points de chaque jour.',psSaisonCourbeHTML(C),'ps-sec-crb')
-    +psSec('Tes points, jour par jour','Du plus récent.',jours,'ps-sec-act')
-    +psSec('Tes mouvements','Les récompenses, les lots, la Bourse.',tx?'<ul class="ps-tx">'+tx+'</ul>':'<p class="ps-vide-t">Rien encore.</p>','ps-sec-tx');
-}
-// Un mouvement, dit avec les mots d'aujourd'hui : ceux d'un objet ou d'un lot se refont sur leur nom ; les libellés écrits
-// avant le 29 octobre 2026 (le Pass au fil du mythe) se traduisent.
-var PS_TX_ANCIENS=[[/Coffre de bronze/g,'Lot micro'],[/Coffre d’argent/g,'Lot mini'],[/Coffre d’or/g,'Lot standard'],[/Coffre du Minotaure/g,'Bloc institutionnel'],
-  [/premier coffre/g,'premier lot'],[/ à l’Agora/g,' à la Bourse'],[/voie d’Ariane/g,'voie financée'],[/voie du trader/g,'voie évaluation'],
-  [/Le fil d’Ariane/g,'La constance'],[/L’oracle/g,'Le plan de trading'],[/La tablette/g,'Le journal'],[/La toison d’or/g,'Payday'],[/Thésée/g,'Financé'],
-  [/La plume/g,'L’analyste'],[/L’agora/g,'Le desk'],[/Le meneur/g,'Le leader'],[/Le fidèle/g,'Toujours à l’ouverture'],[/Chasseur de trésors/g,'Les exécutions'],
-  [/Le collectionneur/g,'Le portefeuille']];
-function psTxLib(t){
-  var o=t.o&&psObjet(t.o), K=t.co&&PS_COFFRES[t.co];
-  if(t.k==='porte'&&o)return o.nom+' porté';
-  if(t.k==='vente'&&o)return o.nom+' vendu';
-  if(t.k==='achat')return o?o.nom+' acheté à la Bourse':K?K.nom+' acheté':String(t.l||'');
-  if(t.k==='coffre'&&K)return K.nom+' ouvert';
-  var l=String(t.l||'');PS_TX_ANCIENS.forEach(function(x){l=l.replace(x[0],x[1])});return l;
+  return psSec('Ton alpha, jour par jour','La saison '+esc(C.S.nom)+', du plus récent.',jours,'ps-sec-act')
+    +psSec('Tes mouvements','Le Grand Livre : les récompenses, les coffres, la Néo-Agora.',tx?'<ul class="ps-tx">'+tx+'</ul>':'<p class="ps-vide-t">Rien encore.</p>','ps-sec-tx');
 }
 
 /* ═══ LES GESTES ═══ */
@@ -532,7 +450,7 @@ function psToast(o){
 }
 function psResultatTxt(r){
   if(!r)return '';
-  var p=[];if(r.g)p.push('+'+psNb(r.g)+' pts');if(r.dr)p.push('+'+psNb(r.dr)+' ticks'+(r.doublon?' (déjà à toi : vendu au prix acheteur)':''));
+  var p=[];if(r.g)p.push('+'+psNb(r.g)+' alpha');if(r.dr)p.push('+'+psNb(r.dr)+' deltas'+(r.doublon?' (déjà à toi)':''));
   if(r.co)p.push(PS_COFFRES[r.co].nom);if(r.o)p.push(psObjet(r.o).nom);
   if(r.bonus){var b=psResultatTxt(r.bonus);if(b)p.push(b)}
   return p.join(' · ');
@@ -546,7 +464,7 @@ function psApresGeste(focusSel){
 function psFocusSuivant(){var b=document.querySelector('#ps-corps button.ps-recl');if(b)b.focus({preventScroll:true});else{var t=document.getElementById('ps-t-'+PSU.onglet);if(t)t.focus({preventScroll:true})}}
 function psReclamerClic(n,v){
   var r=psReclamer(n,v);if(!r)return;
-  psToast({t:'Niveau '+n+(v==='b'?' · voie financée':''),b:esc(psResultatTxt(r)),ap:r.o?psApercuHTML(r.o,'s'):r.co?psCoffreSVG(r.co,'s'):psI('drachme')});
+  psToast({t:'Niveau '+n+(v==='b'?' · voie d’Ariane':''),b:esc(psResultatTxt(r)),ap:r.o?psApercuHTML(r.o,'s'):r.co?psCoffreSVG(r.co,'s'):psI('drachme')});
   psFocusSuivant();
 }
 function psDefiClic(q,id){
@@ -562,32 +480,32 @@ function psSucClic(id){
 }
 function psToutClic(){
   var av=psCalc().N.n, B=psToutReclamer();if(!B||!B.n)return;
-  var p=[];if(B.g)p.push('+'+psNb(B.g)+' pts');if(B.dr)p.push('+'+psNb(B.dr)+' ticks');
+  var p=[];if(B.g)p.push('+'+psNb(B.g)+' alpha');if(B.dr)p.push('+'+psNb(B.dr)+' deltas');
   Object.keys(B.co).forEach(function(k){p.push(B.co[k]+' × '+PS_COFFRES[k].nom)});
   if(B.o.length)p.push(psPl(B.o.length,'objet'));
   psToast({t:psPl(B.n,'récompense')+' '+(B.n>1?'réclamées':'réclamée'),b:esc(p.join(' · ')),ap:psI('eclat'),ms:3600});
-  var ap=psCalc().N.n;if(ap>av)setTimeout(function(){psToast({t:'Niveau '+ap,b:'Ta cote t’a fait monter : '+(ap-av>1?(ap-av)+' niveaux':'un niveau')+' de plus.',ap:'<span class="ps-em l-'+psLigue(ap).id+' t-s"><b>'+ap+'</b></span>'})},3700);
+  var ap=psCalc().N.n;if(ap>av)setTimeout(function(){psToast({t:'Niveau '+ap,b:'Ton alpha t’a fait monter : '+(ap-av>1?(ap-av)+' niveaux':'un niveau')+' de plus.',ap:'<span class="ps-em l-'+psLigue(ap).id+' t-s"><b>'+ap+'</b></span>'})},3700);
 }
 function psAcheterCoffreClic(t,b){
   if(b&&b.getAttribute('aria-disabled')==='true')return;
   var r=psCoffreAcheter(t);if(r.err)return;
-  psToast({t:PS_COFFRES[t].nom,b:'Dans tes lots : ouvre-le quand tu veux.',ap:psCoffreSVG(t,'s')});
+  psToast({t:PS_COFFRES[t].nom,b:'Dans tes coffres : ouvre-le quand tu veux.',ap:psCoffreSVG(t,'s')});
 }
 function psAcheterClic(id,b){
   if(b&&b.getAttribute('aria-disabled')==='true')return;
   var r=psAcheter(id);if(r.err)return;
   var o=psObjet(id);
-  psToast({t:o.nom,b:'Dans ton portefeuille · porte-le quand tu veux.',ap:psApercuHTML(id,'s')});
+  psToast({t:o.nom,b:'À toi · porte-le depuis ton trésor.',ap:psApercuHTML(id,'s')});
 }
 function psPorterClic(id){if(psEquiper(id)){var o=psObjet(id);psToast({t:o.nom,b:'Tu le portes maintenant, partout dans la Communauté.',ap:psApercuHTML(id,'s')})}}
 function psRetirerClic(type){psRetirer(type)}
 async function psVendreClic(id){
   var o=psObjet(id);if(!o)return;
-  var ok=typeof jdConfirmer==='function'?await jdConfirmer({titre:'Vendre '+o.nom+' ?',texte:'Au prix acheteur : tu reçois '+psNb(psRemb(id))+' ticks (40 % de sa cote du jour, '+psNb(psCote(id))+'). Pour le retrouver, il faudra le racheter à la Bourse ou le regagner.',ok:'Vendre',annuler:'Garder'}):true;
+  var ok=typeof jdConfirmer==='function'?await jdConfirmer({titre:'Vendre '+o.nom+' ?',texte:'Tu reçois '+psNb(psRemb(id))+' deltas. Pour le retrouver, il faudra le regagner.',ok:'Vendre',annuler:'Garder'}):true;
   if(!ok)return;
   var r=psVendre(id);
   if(r.err==='porte'){if(typeof jdAlerte==='function')jdAlerte({titre:'Tu le portes',texte:'Choisis un autre objet avant de vendre celui-ci.',type:'info'});return}
-  if(r.ok)psToast({t:o.nom+' vendu',b:'+'+psNb(r.dr)+' ticks, au prix acheteur',ap:psI('drachme')});
+  if(r.ok)psToast({t:o.nom+' vendu',b:'+'+psNb(r.dr)+' deltas',ap:psI('drachme')});
 }
 // Aller faire un défi.
 function psAller(k){
@@ -603,30 +521,23 @@ function psAller(k){
   if(k==='coffres'||k==='collection'){psOnglet(k);return}
 }
 
-/* ═══ OUVRIR UN LOT : un ordre qui s'exécute ═══
-   La page s'assombrit, le ticket d'ordre se pose (« Achat · 1 lot mini · au marché »), sa barre d'exécution se remplit,
-   « En attente… » devient « Exécuté », une lumière à la couleur de la notation, l'objet monte et se retourne ; puis sa
-   notation, son nom, « Nouveau » ou ce qu'il rapporte au prix acheteur. Ni confettis, ni son. Échap ferme. */
+/* ═══ OUVRIR UN COFFRE ═══
+   La page s'assombrit, le coffre se pose, son couvercle se lève, une lumière à la couleur de la rareté, l'objet monte et se
+   retourne ; puis sa rareté, son nom, « Nouveau » ou ce qu'il rapporte en deltas. Ni confettis, ni son. Échap ferme. */
 function psOuvrirClic(t,b){
   var r=psCoffreOuvrir(t);if(!r)return;
   PSU.ouvAvant=b||document.activeElement;
   var ov=document.getElementById('ps-ouv');
   if(!ov){ov=document.createElement('div');ov.id='ps-ouv';ov.className='ps-ouv';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-labelledby','ps-ouv-t');ov.setAttribute('data-casse','non');ov.setAttribute('data-lx','non');document.body.appendChild(ov);
     ov.addEventListener('mousedown',function(e){if(e.target===ov)psOuvFermer()})}
-  var o=psObjet(r.o), R=PS_RARE[o.r], K=PS_COFFRES[t], P=psEtat(), reste=Number(P.co[t])||0, porter=!r.doublon&&o.t!=='cert';
-  var hm=new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:'Europe/Paris'});
+  var o=psObjet(r.o), R=PS_RARE[o.r], P=psEtat(), reste=Number(P.co[t])||0, porter=!r.doublon&&o.t!=='cert';
   ov.style.setProperty('--rc',R.c);
   ov.innerHTML='<div class="ps-ouv-b r-'+o.r+'">'
-    +'<div class="ps-ouv-sc" aria-hidden="true"><span class="ps-ouv-lum"></span>'
-      +'<span class="ps-ouv-cof ps-tk c-'+t+'"><span class="ps-tk-h"><b>Ordre</b><em>Au marché · '+esc(hm)+'</em></span>'
-        +'<span class="ps-tk-l"><span>Achat</span><b>1 × '+esc(K.nom)+'</b></span>'
-        +'<span class="ps-tk-l"><span>Notation</span><b class="ps-tk-r"><i class="ps-rd" style="--c:'+R.c+'"></i>'+esc(R.nom)+'</b></span>'
-        +'<span class="ps-tk-bar"><i></i></span>'
-        +'<span class="ps-tk-st"><em class="att">En attente…</em><b class="ok">'+psI('coche')+'Exécuté</b></span></span>'
+    +'<div class="ps-ouv-sc" aria-hidden="true"><span class="ps-ouv-lum"></span><span class="ps-ouv-cof">'+psCoffreSVG(t,'l')+'</span>'
       +'<span class="ps-ouv-obj"><span class="ps-ouv-dos"><svg viewBox="0 0 120 120"><use href="#jd-seal"/></svg></span><span class="ps-ouv-face">'+psApercuHTML(r.o,'l')+'</span></span></div>'
-    +'<div class="ps-ouv-t"><span class="ps-cr"><i class="ps-rd" style="--c:'+R.c+'"></i>'+esc(R.l)+' · '+PS_TYPE_NOM[o.t]+'</span>'
+    +'<div class="ps-ouv-t"><span class="ps-cr"><i class="ps-rd" style="--c:'+R.c+'"></i>'+R.nom+' · '+PS_TYPE_NOM[o.t]+'</span>'
       +'<h2 id="ps-ouv-t">'+esc(o.nom)+'</h2>'
-      +'<p>'+(r.doublon?'Déjà dans ton portefeuille : vendu au prix acheteur, <b>+'+psNb(r.dr)+' ticks</b>.':'<b>Nouveau</b> dans ton portefeuille · cote du jour '+psNb(psCote(r.o))+' ticks.')+'</p></div>'
+      +'<p>'+(r.doublon?'Déjà dans ton trésor : il devient <b>'+psNb(r.dr)+' deltas</b>.':'<b>Nouveau</b> dans ton trésor.')+'</p></div>'
     +'<div class="ps-ouv-a">'
       +(porter?'<button type="button" class="ps-b ps-or" onclick="psPorterClic(\''+r.o+'\');psOuvFermer()">Le porter</button>':'')
       +(reste?'<button type="button" class="ps-b" onclick="psOuvFermer(true);psOuvrirClic(\''+t+'\')">Ouvrir un autre · '+reste+'</button>':'')
@@ -635,9 +546,9 @@ function psOuvrirClic(t,b){
   document.documentElement.classList.add('ps-ouv-on');
   var to=document.getElementById('ps-toast');if(to)to.classList.remove('on');
   ov.classList.remove('on','joue');void ov.offsetWidth;ov.classList.add('on');if(!psCalmeU())ov.classList.add('joue');
-  var f=ov.querySelector('.ps-ouv-a .ps-b');setTimeout(function(){if(f)f.focus({preventScroll:true})},psCalmeU()?0:2100);
+  var f=ov.querySelector('.ps-ouv-a .ps-b');setTimeout(function(){if(f)f.focus({preventScroll:true})},psCalmeU()?0:1500);
   var vif=document.getElementById('ps-vif');if(!vif){vif=document.createElement('div');vif.id='ps-vif';vif.className='cm-sr';vif.setAttribute('aria-live','polite');document.body.appendChild(vif)}
-  vif.textContent=K.nom+' exécuté : '+o.nom+', '+R.l+(r.doublon?', déjà à toi, vendu au prix acheteur, '+r.dr+' ticks':', nouveau');
+  vif.textContent=PS_COFFRES[t].nom+' ouvert : '+o.nom+', '+R.nom+(r.doublon?', déjà à toi, '+r.dr+' deltas':', nouveau');
 }
 function psOuvFermer(enchaine){
   var ov=document.getElementById('ps-ouv');if(!ov)return;
@@ -668,7 +579,7 @@ function psMajVue(){
   if(fid){var f=document.getElementById(fid);if(f&&f!==document.activeElement)f.focus({preventScroll:true})}
   if(Math.abs(window.scrollY-y)>2)window.scrollTo(0,y);
 }
-// Les chiffres qui comptent à l'arrivée (le niveau, les points, les ticks), et les ticks quand ils changent.
+// Les chiffres qui comptent à l'arrivée (le niveau, l'alpha, les deltas), et les deltas quand ils changent.
 function psCompteurs(neuf){
   if(psCalmeU())return;
   document.querySelectorAll('#ps [data-ps-dr]').forEach(function(el){
@@ -689,15 +600,15 @@ function psTicMaj(){
   // minuit : les défis et la vitrine changent
   if(PSU.jour&&PSU.jour!==psAuj()){PSU.jour=psAuj();PS.memo=null;psMajVue()}PSU.jour=psAuj();
 }
-// La capsule du Pass dans la barre de la Communauté (plein écran) : le sceau, les points vers le niveau suivant, ce qui attend.
+// La capsule du Pass dans la barre de la Communauté (plein écran) : le sceau, l'alpha vers le niveau suivant, ce qui attend.
 function psChipMaj(){
   var b=document.getElementById('cmx-b-pass');if(!b||!psPeut())return;
   var C=psCalc();if(!C)return;var R=psAReclamer();
-  // Ton niveau dans l'anneau des points, et tes ticks (comme l'en-tête du Prop Pass) ; le nombre à réclamer est sur l'onglet.
+  // Ton niveau dans l'anneau de l'alpha, et tes deltas (comme l'en-tête du Prop Pass) ; le nombre à réclamer est sur l'onglet.
   var h='<span class="ps-chip-an" style="--p:'+C.N.p.toFixed(3)+';--c:'+C.L.c+'" aria-hidden="true"><b>'+C.N.n+'</b></span><span class="ps-chip-t">'+psI('drachme')+'<b>'+psNb(C.P.dr)+'</b></span>'+(R.n?'<i class="ps-chip-p" aria-hidden="true"></i>':'');
   if(b.dataset.h!==h){b.innerHTML=h;b.dataset.h=h}
-  b.setAttribute('aria-label','Le Pass : niveau '+C.N.n+', ligue '+C.L.nom+', '+psPl(C.P.dr,'tick')+(R.n?', '+psPl(R.n,'récompense')+' à réclamer':''));
-  b.setAttribute('data-tip','Le Pass · niveau '+C.N.n+' · '+psPl(C.P.dr,'tick'));
+  b.setAttribute('aria-label','Le Pass : niveau '+C.N.n+', ligue '+C.L.nom+', '+psPl(C.P.dr,'delta')+(R.n?', '+psPl(R.n,'récompense')+' à réclamer':''));
+  b.setAttribute('data-tip','Le Pass · niveau '+C.N.n+' · '+psPl(C.P.dr,'delta'));
   b.classList.toggle('on',typeof soc!=='undefined'&&soc.onglet==='pass');
 }
 function psTabBadge(){

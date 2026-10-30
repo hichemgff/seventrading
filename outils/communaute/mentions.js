@@ -24,7 +24,7 @@ function cmnUids(t){
   });
   return out.slice(0,10);
 }
-// Prévenir les traders tagués (un mot chacun dans mentions/) ; les points du tag.
+// Prévenir les traders tagués (un mot chacun dans mentions/) ; l'alpha du tag.
 async function cmnNotifier(uids,o){
   if(!uids||!uids.length||typeof currentUser==='undefined'||!currentUser)return;
   var F=window.fbFns, P=typeof socProfil==='function'?socProfil():{}, ex=String(o.ex||'').replace(/\s+/g,' ').trim().slice(0,140);

@@ -23997,7 +23997,7 @@ html.v2 #soc-host .cc .cc-rec-c:focus-visible{outline-offset:3px!important;borde
 #soc-host .cc-hb .cc-hb-c:hover i.p{background:var(--cc-g)}
 #soc-host .cc-arrive .cc-hb-c i.p{animation:cc-barre .5s var(--cc-doux) both;animation-delay:calc(var(--j,0)*24ms + 420ms)}
 
-/* ═══ LE PODIUM, LES LIGUES, TA PLACE (le Classement de la saison, aux points du Pass ; 23 octobre 2026) ═══
+/* ═══ LE PODIUM, LES LIGUES, TA PLACE (le Classement de l'alpha, avec le Pass ; 23 octobre 2026) ═══
    Les trois premiers en cartes de trader : la bannière qu'ils portent (un objet du Pass, ses propres couleurs), un voile
    sombre qui la rend lisible, la photo dans son cadre et la médaille, le pseudo, le titre, la ligue, le nombre qui classe en
    grand et trois chiffres. Le champion au milieu, plus haut ; au téléphone, en tête. */
@@ -26088,11 +26088,10 @@ html.v2-calme :is(.cmr,.cmr-t) *{animation:none!important;transition:none!import
 html.v2-calme .cmr.on{animation:none}
 @media (prefers-reduced-motion:reduce){:is(.cmr,.cmr-t) *,.cmr.on{animation:none!important;transition:none!important}}
 /* ══════════════════════════════════════════════════════════════════════
-   LE PASS DE LA COMMUNAUTÉ (pass.js, pass-cosmetiques.js) — au style d'Apple, dans un univers de trading (29 octobre 2026)
+   LE PASS DE LA COMMUNAUTÉ (pass.js, pass-cosmetiques.js) — au style d'Apple
    Le verre du site, des tuiles grises au symbole blanc, des pastilles grises ; le vert pour ce qui est validé ; l'or pour la
-   seule action principale (« Tout réclamer ») et la marque ; la couleur de la ligue pour la cote qui monte ; la couleur
-   d'une notation dans son seul point ; le vert et le rouge pleins pour une variation qui monte ou qui baisse (la Bourse, le
-   portefeuille, le bandeau des cotes). Les objets (cadres, bannières, emblèmes) ont leurs propres couleurs : ce sont des objets.
+   seule action principale (« Tout réclamer ») et la marque ; la couleur de la ligue pour l'alpha qui monte ; la couleur
+   d'une rareté dans son seul point. Les objets (cadres, bannières, emblèmes) ont leurs propres couleurs : ce sont des objets.
    Rien ne tourne ni ne respire ; pas de confettis ; rien en mouvement réduit.
    ══════════════════════════════════════════════════════════════════════ */
 
@@ -26147,20 +26146,18 @@ html.v2 :is(.cm-ring,.cml-live,.cm-ig-av.story) .ps-cad{border-width:0!important
   radial-gradient(120% 120% at 85% 0%,rgba(143,208,255,.35),transparent 60%),linear-gradient(170deg,#06294f,#021428)}
 .ps-b-bougies{--ps-bg:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='96' viewBox='0 0 72 96'%3E%3Cg fill='%238E8E93' fill-opacity='.22'%3E%3Crect x='8' y='30' width='10' height='34'/%3E%3Crect x='12' y='18' width='2' height='58'/%3E%3Crect x='44' y='44' width='10' height='22'/%3E%3Crect x='48' y='34' width='2' height='42'/%3E%3C/g%3E%3C/svg%3E"),
   linear-gradient(160deg,#1c1c1f,#0a0a0c)}
-/* le carnet d'ordres : la profondeur de part et d'autre du prix ; le ruban de cotes : des lignes de cotes qui défilent */
-.ps-b-labyrinthe{--ps-bg:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='84' viewBox='0 0 120 84'%3E%3Cg fill='%23E7C25A' fill-opacity='.2'%3E%3Crect x='0' y='4' width='44' height='8' rx='2'/%3E%3Crect x='0' y='18' width='28' height='8' rx='2'/%3E%3Crect x='0' y='32' width='52' height='8' rx='2'/%3E%3Crect x='76' y='46' width='44' height='8' rx='2'/%3E%3Crect x='90' y='60' width='30' height='8' rx='2'/%3E%3Crect x='64' y='74' width='56' height='8' rx='2'/%3E%3C/g%3E%3C/svg%3E"),
+.ps-b-labyrinthe{--ps-bg:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23E7C25A' stroke-opacity='.3' stroke-width='1.6'%3E%3Cpath d='M6 6h52v52H6z M14 14h36v36H14z M22 22h20v20H22z M30 30h4v4h-4z M32 6v8 M32 50v8 M6 32h8 M50 32h8'/%3E%3C/g%3E%3C/svg%3E"),
   radial-gradient(120% 120% at 80% 0%,rgba(231,194,90,.25),transparent 60%),linear-gradient(160deg,#17120a,#050403)}
-.ps-b-meandre{--ps-bg:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='30' viewBox='0 0 96 30'%3E%3Cg fill='%23E7C25A' fill-opacity='.24'%3E%3Crect x='4' y='10' width='36' height='6' rx='2'/%3E%3Crect x='46' y='10' width='14' height='6' rx='2'/%3E%3Crect x='66' y='10' width='22' height='6' rx='2'/%3E%3C/g%3E%3C/svg%3E"),
+.ps-b-meandre{--ps-bg:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M0 36H34V4H8V28H26V12H16V20' fill='none' stroke='%23E7C25A' stroke-opacity='.3' stroke-width='2.4'/%3E%3C/svg%3E"),
   radial-gradient(120% 120% at 80% 0%,rgba(231,194,90,.22),transparent 60%),linear-gradient(160deg,#1d1709,#070604)}
 .ps-b-aurore{--ps-bg:radial-gradient(100% 90% at 90% 100%,rgba(242,192,122,.5),transparent 60%),linear-gradient(130deg,#2a145a,#7a2d6b 45%,#c76a4a 85%)}
-/* la volatilité : une ligne qui zigzague */
-.ps-b-pourpre{--ps-bg:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60' viewBox='0 0 120 60'%3E%3Cpath d='M0 40L14 22L26 34L40 10L54 44L68 26L80 36L94 14L108 30L120 22' fill='none' stroke='%23E2A6FF' stroke-opacity='.24' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E"),
+.ps-b-pourpre{--ps-bg:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M0 36H34V4H8V28H26V12H16V20' fill='none' stroke='%23F3DC8A' stroke-opacity='.2' stroke-width='2.2'/%3E%3C/svg%3E"),
   radial-gradient(120% 120% at 85% 0%,rgba(226,166,255,.35),transparent 60%),linear-gradient(160deg,#3D1060,#12041F)}
 .ps-b-or{--ps-bg:radial-gradient(90% 90% at 80% 10%,rgba(255,240,184,.55),transparent 55%),linear-gradient(135deg,#3a2a08,#9a7316 45%,#d8ab33 60%,#5a420c)}
 .ps-b-minotaure{--ps-bg:radial-gradient(90% 90% at 85% 0%,rgba(255,79,176,.45),transparent 60%),radial-gradient(80% 70% at 10% 100%,rgba(255,201,60,.25),transparent 60%),linear-gradient(160deg,#4a0f33,#120309)}
-/* un plus haut historique : une courbe qui monte jusqu'au coin */
-.ps-b-olympe{--ps-bg:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='200' viewBox='0 0 400 200' preserveAspectRatio='none'%3E%3Cpath d='M0 182L30 176L56 180L84 164L110 168L140 150L168 156L196 130L224 136L252 108L280 112L306 80L332 86L360 46L384 52L400 20' fill='none' stroke='white' stroke-opacity='.26' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% 100% no-repeat,
-  radial-gradient(60% 50% at 85% 10%,rgba(255,255,255,.22),transparent 70%),linear-gradient(170deg,#25324a,#0b1120)}
+.ps-b-olympe{--ps-bg:radial-gradient(60% 50% at 20% 30%,rgba(255,255,255,.22),transparent 70%),radial-gradient(50% 40% at 80% 20%,rgba(255,255,255,.18),transparent 70%),
+  radial-gradient(70% 60% at 60% 90%,rgba(189,227,255,.22),transparent 70%),linear-gradient(170deg,#25324a,#0b1120)}@supports (color:light-dark(#000,#fff)){.ps-b-olympe{--ps-bg:radial-gradient(60% 50% at 20% 30%,light-dark(rgba(0,0,0,.132),rgba(255,255,255,.22)),transparent 70%),radial-gradient(50% 40% at 80% 20%,light-dark(rgba(0,0,0,.108),rgba(255,255,255,.18)),transparent 70%),
+  radial-gradient(70% 60% at 60% 90%,rgba(189,227,255,.22),transparent 70%),linear-gradient(170deg,#25324a,light-dark(#FFFFFF,#0b1120))}}
 .ps-ban-x{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:-1;opacity:.16}
 .ps-ban-x svg{width:70%;max-width:340px;aspect-ratio:1}
 
@@ -26179,8 +26176,8 @@ html.v2 :is(.cm-ring,.cml-live,.cm-ig-av.story) .ps-cad{border-width:0!important
 .ps-em.l-argent{--em:linear-gradient(145deg,#FFFFFF,#C7CCD6 40%,#7C8494 75%,#E5E8EE);--em2:linear-gradient(325deg,#F4F6FA,#AEB4C0 45%,#8A92A1)}
 .ps-em.l-or{--em:linear-gradient(145deg,#FFF3C2,#E7C25A 40%,#8A6512 75%,#FFE38A);--em2:linear-gradient(325deg,#FFF0B8,#D4AF37 45%,#A27A1C)}
 .ps-em.l-platine{--em:linear-gradient(145deg,#F2FBFF,#A9C9D9 40%,#5D7F90 75%,#D8EEF7);--em2:linear-gradient(325deg,#E8F6FC,#9CBCCC 45%,#6E8FA0)}
-.ps-em.l-diamant{--em:linear-gradient(145deg,#F4EEFF,#B79CFF 40%,#5B3FB0 75%,#E2D6FF);--em2:linear-gradient(325deg,#EEE6FF,#A88CF2 45%,#6A4FC0)}
-.ps-em.l-minotaure{--em:linear-gradient(145deg,#D6E4FF,#3D7BFF 40%,#102A80 75%,#FFC93C);--em2:linear-gradient(325deg,#E0EAFF,#2F6BF0 45%,#16379A)}
+.ps-em.l-diamant{--em:linear-gradient(145deg,#F3F8FF,#8AB4FF 40%,#3B5FB0 75%,#CFE0FF);--em2:linear-gradient(325deg,#E6F0FF,#7FA6F2 45%,#4A6FC0)}
+.ps-em.l-minotaure{--em:linear-gradient(145deg,#FFD1EC,#FF4FB0 40%,#7A1F52 75%,#FFC93C);--em2:linear-gradient(325deg,#FFE0F2,#F0449F 45%,#9A2A68)}
 
 /* ═══ LA CARTE DE TRADER ═══ */
 .ps-tc{position:relative;display:flex;flex-direction:column;gap:14px;padding:22px;border-radius:28px;overflow:hidden;color:#fff;color:light-dark(#1D1D1F,#fff);min-width:0;
@@ -26197,27 +26194,15 @@ html.v2 :is(.cm-ring,.cml-live,.cm-ig-av.story) .ps-cad{border-width:0!important
 .ps-tc-em.l-argent{--em:linear-gradient(145deg,#FFFFFF,#C7CCD6 40%,#7C8494 75%,#E5E8EE)}
 .ps-tc-em.l-or{--em:linear-gradient(145deg,#FFF3C2,#E7C25A 40%,#8A6512 75%,#FFE38A)}
 .ps-tc-em.l-platine{--em:linear-gradient(145deg,#F2FBFF,#A9C9D9 40%,#5D7F90 75%,#D8EEF7)}
-.ps-tc-em.l-diamant{--em:linear-gradient(145deg,#F4EEFF,#B79CFF 40%,#5B3FB0 75%,#E2D6FF)}
-.ps-tc-em.l-minotaure{--em:linear-gradient(145deg,#D6E4FF,#3D7BFF 40%,#102A80 75%,#FFC93C)}
+.ps-tc-em.l-diamant{--em:linear-gradient(145deg,#F3F8FF,#8AB4FF 40%,#3B5FB0 75%,#CFE0FF)}
+.ps-tc-em.l-minotaure{--em:linear-gradient(145deg,#FFD1EC,#FF4FB0 40%,#7A1F52 75%,#FFC93C)}
 .ps-tc-id{display:flex;flex-direction:column;gap:5px;min-width:0}
 .ps-tc-ps{font:800 26px/1.08 -apple-system,"SF Pro Display",Inter,sans-serif;letter-spacing:-.025em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ps-tc-lg{display:inline-flex;align-items:center;gap:6px;font:600 12px/1.2 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.7);color:light-dark(rgba(60,60,67,.85),rgba(235,235,245,.7))}
 .ps-tc-lg>i{width:8px;height:8px;border-radius:2px;transform:rotate(45deg);background:var(--c)}
-/* la tête de la fiche : le symbole de cotation et la marque */
-.ps-tc-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:-4px}
-.ps-tc-tk{font:800 15px/1 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.02em;color:#fff;color:light-dark(#1D1D1F,#fff);padding:5px 9px;border-radius:8px;background:rgba(0,0,0,.42);background:light-dark(rgba(0,0,0,.12),rgba(0,0,0,.42))}
-/* le cours, sa variation du jour, la courbe des 30 jours, puis le niveau suivant */
-.ps-tc-xp{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center}
-.ps-tc-px{display:inline-flex;align-items:baseline;gap:5px;min-width:0}
-.ps-tc-px b{font:800 34px/1 -apple-system,"SF Pro Display",Inter,sans-serif;letter-spacing:-.03em;color:#fff;color:light-dark(#1D1D1F,#fff);font-variant-numeric:tabular-nums}
-.ps-tc-px em{font:600 14px/1 -apple-system,Inter,sans-serif;font-style:normal;color:rgba(235,235,245,.7);color:light-dark(rgba(60,60,67,.85),rgba(235,235,245,.7))}
-.ps-tc-var{justify-self:start;display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:7px;background:#3A3A3C;background:light-dark(#D1D1D6,#3A3A3C);color:#fff;color:light-dark(#1D1D1F,#fff);
-  font:700 12.5px/1 -apple-system,Inter,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
-.ps-tc-var.hausse{background:#30D158;background:light-dark(#34C759,#30D158)}
-.ps-tc-sp{grid-column:1/-1;position:relative;display:block;height:38px;color:#F2F2F7;color:light-dark(#1D1D1F,#F2F2F7)}
-.ps-tc-sp .ps-sp{display:block;width:100%;height:100%;overflow:visible}
-.ps-tc-sp em{position:absolute;left:0;top:-2px;font:600 10.5px/1 -apple-system,Inter,sans-serif;font-style:normal;letter-spacing:.06em;text-transform:uppercase;color:rgba(235,235,245,.5);color:light-dark(rgba(60,60,67,.71),rgba(235,235,245,.5))}
-.ps-tc-xp-t{font:600 12px/1.2 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.6);color:light-dark(rgba(60,60,67,.78),rgba(235,235,245,.6))}
+.ps-tc-xp{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center}
+.ps-tc-xp-t{font:600 12.5px/1.2 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.78);color:light-dark(rgba(60,60,67,.906),rgba(235,235,245,.78))}
+.ps-tc-xp-t b{color:#fff;color:light-dark(#1D1D1F,#fff);font-weight:750}
 .ps-tc-xp-s{font:500 12px/1.2 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.6);color:light-dark(rgba(60,60,67,.78),rgba(235,235,245,.6));justify-self:end}
 .ps-tc-xp-p{grid-column:1/-1;height:6px;border-radius:999px;background:rgba(0,0,0,.45);background:light-dark(rgba(255,255,255,.63),rgba(0,0,0,.45));overflow:hidden}
 .ps-tc-xp-p>i{display:block;height:100%;width:calc(var(--p)*100%);min-width:6px;border-radius:inherit;background:#F2F2F7}
@@ -26226,7 +26211,7 @@ html.v2 :is(.cm-ring,.cml-live,.cm-ig-av.story) .ps-cad{border-width:0!important
 .ps-tc-k b{font:750 19px/1.1 -apple-system,"SF Pro Display",Inter,sans-serif;font-variant-numeric:tabular-nums}
 .ps-tc-k em{font:500 11px/1.2 -apple-system,Inter,sans-serif;font-style:normal;color:rgba(235,235,245,.6);color:light-dark(rgba(60,60,67,.78),rgba(235,235,245,.6))}
 .ps-tc-q{font-size:16px}
-.ps-tc-m{display:inline-flex;align-items:center;gap:6px;font:650 10.5px/1 -apple-system,Inter,sans-serif;letter-spacing:.14em;color:rgba(255,255,255,.55);color:light-dark(rgba(60,60,67,.745),rgba(255,255,255,.55))}
+.ps-tc-m{position:absolute;top:16px;right:18px;display:inline-flex;align-items:center;gap:6px;font:650 10.5px/1 -apple-system,Inter,sans-serif;letter-spacing:.14em;color:rgba(255,255,255,.55);color:light-dark(rgba(60,60,67,.745),rgba(255,255,255,.55))}
 .ps-tc-m svg{width:18px;height:18px}
 .ps-tc-act{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 
@@ -26306,25 +26291,6 @@ button.ps-k:hover{background:rgba(255,255,255,.05);background:light-dark(rgba(0,
 .ps-rec-t b{color:#fff;color:light-dark(#1D1D1F,#fff)}
 .ps-rec.vide{justify-content:flex-start;background:none;padding:6px 2px}
 .ps-rec.vide .ps-ic{width:16px;height:16px;color:#30D158;color:light-dark(#248A3D,#30D158)}
-
-/* ── Le bandeau des cotes : un ruban de Bourse (les traders cotés cette saison) ── */
-.ps-tape{grid-column:1/-1;display:flex;align-items:center;gap:10px;height:42px;padding:0 6px 0 12px;border-radius:14px;background:rgba(0,0,0,.28);background:light-dark(rgba(0,0,0,.084),rgba(0,0,0,.28));min-width:0;overflow:hidden}
-.ps-tp-t{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;font:700 11px/1 -apple-system,Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:rgba(235,235,245,.62);color:light-dark(rgba(60,60,67,.794),rgba(235,235,245,.62))}
-.ps-tp-t .ps-ic{width:15px;height:15px}
-.ps-tp-v{position:relative;flex:1 1 auto;min-width:0;overflow:hidden;
-  -webkit-mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent)}
-.ps-tp-r{display:flex;width:max-content;animation:ps-tape calc(var(--n,8)*4.5s) linear infinite}
-.ps-tape:hover .ps-tp-r,.ps-tape:focus-within .ps-tp-r{animation-play-state:paused}
-@keyframes ps-tape{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-.ps-tp-i{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;margin-right:4px;border:0;border-radius:9px;background:none;color:#F2F2F7;color:light-dark(#1D1D1F,#F2F2F7);cursor:pointer;
-  font:600 13px/1 -apple-system,Inter,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
-.ps-tp-i:hover{background:rgba(255,255,255,.07);background:light-dark(rgba(0,0,0,.042),rgba(255,255,255,.07))}
-.ps-tp-i>i{width:7px;height:7px;border-radius:2px;transform:rotate(45deg);background:var(--c)}
-.ps-tp-i b{font:800 12.5px/1 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.02em}
-.ps-tp-i em{font-style:normal;font-weight:700}
-.ps-tp-i em.hausse{color:#30D158;color:light-dark(#248A3D,#30D158)}
-.ps-tp-i em.egal{color:rgba(235,235,245,.5);color:light-dark(rgba(60,60,67,.71),rgba(235,235,245,.5))}
-.ps-tp-i.moi b{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px}
 
 /* ── Les onglets ── */
 .ps-tabs{position:sticky;top:calc(var(--cmx-h,0px) + 8px);z-index:4;display:flex;gap:2px;padding:3px;border-radius:14px;background:rgba(118,118,128,.24);background:light-dark(rgba(118,118,128,.132),rgba(118,118,128,.24));
@@ -26471,10 +26437,6 @@ button.ps-k:hover{background:rgba(255,255,255,.05);background:light-dark(rgba(0,
 
 /* ── Les coffres ── */
 .ps-co{display:block;width:96px;height:80px;overflow:visible}
-.ps-co text{font-family:-apple-system,Inter,sans-serif}
-/* Les dessins du Pass (un ticket d'ordre, le jeton du tick, les courbes) ne prennent pas le trait des icônes de la Communauté
-   (.cm svg : stroke hérité) : seuls leurs traits voulus, posés en attributs, se tracent. */
-svg:is(.ps-co,.ps-dr-ic,.ps-sp,.ps-cb,.ps-crb-g){stroke:none!important}
 .ps-co.t-xs{width:28px;height:24px}.ps-co.t-s{width:58px;height:48px}.ps-co.t-l{width:180px;height:150px}
 .ps-cofs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .ps-cof{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 14px 14px;border-radius:22px;background:rgba(118,118,128,.12);background:light-dark(rgba(118,118,128,.066),rgba(118,118,128,.12));min-width:0;text-align:center}
@@ -26503,43 +26465,11 @@ svg:is(.ps-co,.ps-dr-ic,.ps-sp,.ps-cb,.ps-crb-g){stroke:none!important}
 .ps-seg button.on{background:#5C5C61;background:light-dark(#FFFFFF,#5C5C61);color:#fff;color:light-dark(#1D1D1F,#fff)}
 .ps-seg button em{font-style:normal;font-weight:500;color:rgba(235,235,245,.6);color:light-dark(rgba(60,60,67,.78),rgba(235,235,245,.6))}
 .ps-seg button.on em{color:rgba(255,255,255,.75);color:light-dark(rgba(60,60,67,.885),rgba(255,255,255,.75))}
-.ps-ob{display:flex;flex-direction:column;align-items:center;gap:7px;padding:14px 12px 12px;border-radius:20px;background:rgba(118,118,128,.12);background:light-dark(rgba(118,118,128,.066),rgba(118,118,128,.12));text-align:center;min-width:0}
-.ps-ob>b{font:650 14px/1.25 -apple-system,Inter,sans-serif;color:#fff;color:light-dark(#1D1D1F,#fff);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.ps-ob-ap{position:relative;display:grid;place-items:center;height:90px;width:100%}
-.ps-ob .ps-b{margin-top:auto}
-/* une variation en capsule pleine (l'appli Bourse) ; une petite courbe au trait plein */
-.ps-vr{display:inline-flex;align-items:center;justify-content:center;min-width:62px;height:26px;padding:0 8px;border-radius:7px;background:#3A3A3C;background:light-dark(#D1D1D6,#3A3A3C);color:#fff;color:light-dark(#1D1D1F,#fff);
-  font:700 13px/1 -apple-system,Inter,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
-.ps-vr.hausse{background:#30D158;background:light-dark(#34C759,#30D158)}.ps-vr.baisse{background:#FF453A;background:light-dark(#FF3B30,#FF453A)}
-.ps-vr.p{min-width:0;height:20px;padding:0 6px;border-radius:6px;font-size:11.5px}
-.ps-cb{display:block;width:100%;height:100%;overflow:visible;color:#8E8E93;color:light-dark(#7A7A7D,#8E8E93)}
-.ps-cb.hausse{color:#30D158;color:light-dark(#248A3D,#30D158)}.ps-cb.baisse{color:#FF453A;color:light-dark(#D70015,#FF453A)}
-/* l'indice de la Bourse et la valeur du portefeuille */
-.ps-ix{display:grid;grid-template-columns:minmax(0,1fr) minmax(160px,320px);align-items:center;gap:18px;padding:16px 18px;margin-bottom:16px;border-radius:20px;background:rgba(118,118,128,.12);background:light-dark(rgba(118,118,128,.066),rgba(118,118,128,.12))}
-.ps-ix-t{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px 12px;min-width:0}
-.ps-ix-t>.ps-sur{grid-column:1/-1}
-.ps-ix-t>b{font:800 34px/1 -apple-system,"SF Pro Display",Inter,sans-serif;letter-spacing:-.03em;color:#fff;color:light-dark(#1D1D1F,#fff);font-variant-numeric:tabular-nums;white-space:nowrap}
-.ps-ix-t>b em{font-size:16px;font-style:normal;color:rgba(235,235,245,.6);color:light-dark(rgba(60,60,67,.78),rgba(235,235,245,.6));letter-spacing:0}
-.ps-ix-t>.ps-vr{justify-self:start}
-.ps-ix-t>em{grid-column:1/-1;font:500 12.5px/1.35 -apple-system,Inter,sans-serif;font-style:normal;color:rgba(235,235,245,.58);color:light-dark(rgba(60,60,67,.766),rgba(235,235,245,.58))}
-.ps-ix-c{display:block;height:64px}
-/* l'opportunité du jour */
-.ps-une-c{display:inline-flex;align-items:center;gap:10px}
-.ps-une-c .ps-cb{width:120px;height:30px}
-/* la sélection du jour : une liste de cotation */
-.ps-wl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
-.ps-wl>.ps-agc{display:grid;grid-template-columns:64px minmax(0,1fr) 110px auto auto;align-items:center;gap:14px;padding:10px 2px;border-bottom:1px solid #2C2C2E;border-bottom:1px solid light-dark(#E5E5EA,#2C2C2E)}
-.ps-wl>.ps-agc:last-child{border-bottom:0}
-.ps-agc-ap{display:grid;place-items:center;height:52px}
-.ps-agc-ap .ps-ap-banniere.t-s{width:64px;height:42px}
-.ps-agc-ap :is(.ps-ap-titre,.ps-ap-citation){max-width:64px;padding:5px 6px;overflow:hidden}
-.ps-agc-ap :is(.ps-ap-titre,.ps-ap-citation) :is(.ps-titre,.ps-cit){font-size:9.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.ps-wl-t{display:flex;flex-direction:column;gap:4px;min-width:0}
-.ps-wl-t>b{font:650 15px/1.2 -apple-system,Inter,sans-serif;color:#fff;color:light-dark(#1D1D1F,#fff);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ps-wl-c{display:block;height:32px}
-.ps-wl-p{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
-.ps-wl-p>b{font:700 16px/1 -apple-system,"SF Pro Display",Inter,sans-serif;color:#fff;color:light-dark(#1D1D1F,#fff);font-variant-numeric:tabular-nums}
-.ps-wl .ps-vide-t{border:0}
+.ps-ag{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.ps-agc,.ps-ob{display:flex;flex-direction:column;align-items:center;gap:7px;padding:14px 12px 12px;border-radius:20px;background:rgba(118,118,128,.12);background:light-dark(rgba(118,118,128,.066),rgba(118,118,128,.12));text-align:center;min-width:0}
+.ps-agc>b,.ps-ob>b{font:650 14px/1.25 -apple-system,Inter,sans-serif;color:#fff;color:light-dark(#1D1D1F,#fff);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ps-agc-ap,.ps-ob-ap{position:relative;display:grid;place-items:center;height:90px;width:100%}
+.ps-agc .ps-b,.ps-ob .ps-b{margin-top:auto}
 
 /* ── La collection ── */
 .ps-col-g{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
@@ -26554,10 +26484,6 @@ svg:is(.ps-co,.ps-dr-ic,.ps-sp,.ps-cb,.ps-crb-g){stroke:none!important}
 .ps-ob-a{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:auto;width:100%}
 .ps-ob-a .ps-lien{font-size:12px;color:rgba(235,235,245,.6);color:light-dark(rgba(60,60,67,.78),rgba(235,235,245,.6));min-height:28px;padding:4px}
 .ps-ob-src{font:500 11.5px/1.3 -apple-system,Inter,sans-serif;font-style:normal;color:rgba(235,235,245,.5);color:light-dark(rgba(60,60,67,.71),rgba(235,235,245,.5));margin-top:auto}
-/* la cote d'un objet du portefeuille */
-.ps-ob-q{display:inline-flex;align-items:center;gap:4px;font:650 12.5px/1 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.85);color:light-dark(rgba(60,60,67,.92),rgba(235,235,245,.85));font-variant-numeric:tabular-nums}
-.ps-ob-q .ps-dr-ic{width:14px;height:14px}
-.ps-ob-q .ps-vr{margin-left:3px}
 .ps-ob.sans .ps-ob-ap{height:90px}
 
 /* ── Les succès ── */
@@ -26590,20 +26516,6 @@ svg:is(.ps-co,.ps-dr-ic,.ps-sp,.ps-cb,.ps-crb-g){stroke:none!important}
 .ps-suc-n{grid-column:1/-1;display:inline-flex;align-items:center;gap:4px;font:500 12px/1.2 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.6);color:light-dark(rgba(60,60,67,.78),rgba(235,235,245,.6))}
 .ps-suc-n .ps-ic{width:13px;height:13px;color:#30D158;color:light-dark(#248A3D,#30D158)}
 .ps-suc>.ps-recl{grid-column:1/-1;justify-self:start}
-
-/* ── L'historique : la courbe de la saison (le cours en trait plein, les points du jour en barres grises dessous) ── */
-.ps-crb{display:flex;flex-direction:column;gap:10px}
-.ps-crb-k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid #2C2C2E;border-bottom:1px solid light-dark(#E5E5EA,#2C2C2E);padding-bottom:12px}
-.ps-crb-k>span{display:flex;flex-direction:column;gap:3px;min-width:0;padding:0 10px}
-.ps-crb-k>span+span{border-left:1px solid #2C2C2E;border-left:1px solid light-dark(#E5E5EA,#2C2C2E)}
-.ps-crb-k b{font:750 22px/1 -apple-system,"SF Pro Display",Inter,sans-serif;color:#fff;color:light-dark(#1D1D1F,#fff);font-variant-numeric:tabular-nums;white-space:nowrap}
-.ps-crb-k em{font:500 12px/1.2 -apple-system,Inter,sans-serif;font-style:normal;color:rgba(235,235,245,.58);color:light-dark(rgba(60,60,67,.766),rgba(235,235,245,.58));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ps-crb-g{display:block;width:100%;height:200px;overflow:visible}
-.ps-crb-z{stroke:#2C2C2E;stroke:light-dark(#E5E5EA,#2C2C2E);stroke-width:1;fill:none}
-.ps-crb-v rect{fill:#3A3A3C;fill:light-dark(#D1D1D6,#3A3A3C);stroke:none!important}
-.ps-crb-v rect.max{fill:#8E8E93}
-.ps-crb-l{fill:none;stroke:var(--c,#F2F2F7);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}@supports (color:light-dark(#000,#fff)){.ps-crb-l{stroke:var(--c,light-dark(#1D1D1F,#F2F2F7))}}
-.ps-crb-x{display:flex;justify-content:space-between;font:500 11.5px/1 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.5);color:light-dark(rgba(60,60,67,.71),rgba(235,235,245,.5))}
 
 /* ── L'activité ── */
 .ps-act{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
@@ -26643,7 +26555,7 @@ svg:is(.ps-co,.ps-dr-ic,.ps-sp,.ps-cb,.ps-crb-g){stroke:none!important}
 .ps-ouv.on{opacity:1;visibility:visible;transition:opacity .3s}
 html.ps-ouv-on{overflow:hidden}
 .ps-ouv-b{display:flex;flex-direction:column;align-items:center;gap:16px;max-width:440px;text-align:center}
-.ps-ouv-sc{position:relative;width:320px;height:372px;max-width:calc(100vw - 40px)}
+.ps-ouv-sc{position:relative;width:320px;height:340px;max-width:calc(100vw - 40px)}
 .ps-ouv-lum{position:absolute;left:50%;top:-30px;width:340px;height:300px;margin-left:-170px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--rc) 50%,transparent) 0%,transparent 100%);opacity:.9}
 .ps-ouv-cof{position:absolute;left:50%;bottom:0;transform:translateX(-50%)}
 .ps-ouv-obj{position:absolute;left:50%;top:0;width:210px;height:176px;transform:translateX(-50%);perspective:800px}
@@ -26665,37 +26577,17 @@ html.ps-ouv-on{overflow:hidden}
 .ps-ouv-t p b{color:#fff;color:light-dark(#1D1D1F,#fff)}
 .ps-ouv-a{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .ps-ouv-a .ps-b{min-height:44px;padding:0 20px;font-size:15px}
-/* Le ticket d'ordre : son bandeau à la couleur de la taille du lot, l'ordre, la notation (dite une fois l'ordre exécuté),
-   la barre d'exécution, l'état. */
-.ps-tk{display:flex;flex-direction:column;gap:9px;width:270px;max-width:calc(100vw - 60px);padding:0 16px 14px;border-radius:18px;overflow:hidden;
-  background:#1C1C1E;background:light-dark(#FFFFFF,#1C1C1E);border:1px solid rgba(255,255,255,.12);border:1px solid light-dark(rgba(0,0,0,.09),rgba(255,255,255,.12));text-align:left;--tk:#E5E5EA}
-.ps-tk.c-bronze{--tk:#E2A26C}.ps-tk.c-or{--tk:#FFE38A}.ps-tk.c-minotaure{--tk:#9FB8FF}
-.ps-tk-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 -16px;padding:10px 16px;background:var(--tk);color:#0b0b0d}
-.ps-tk-h b{font:800 12px/1 -apple-system,Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase}
-.ps-tk-h em{font:650 11.5px/1 ui-monospace,"SF Mono",Menlo,monospace;font-style:normal}
-.ps-tk-l{display:flex;align-items:center;justify-content:space-between;gap:8px;font:500 13px/1.2 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.62);color:light-dark(rgba(60,60,67,.794),rgba(235,235,245,.62))}
-.ps-tk-l b{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:#fff;color:light-dark(#1D1D1F,#fff)}
-.ps-tk-bar{display:block;height:6px;border-radius:999px;background:#2C2C2E;background:light-dark(#E5E5EA,#2C2C2E);overflow:hidden}
-.ps-tk-bar>i{display:block;height:100%;width:100%;border-radius:inherit;background:#F2F2F7;transform-origin:left}
-.ps-tk-st{position:relative;display:flex;align-items:center;justify-content:flex-end;min-height:20px}
-.ps-tk-st .att{position:absolute;right:0;font:600 13px/1 -apple-system,Inter,sans-serif;font-style:normal;color:rgba(235,235,245,.6);color:light-dark(rgba(60,60,67,.78),rgba(235,235,245,.6));opacity:0}
-.ps-tk-st .ok{display:inline-flex;align-items:center;gap:5px;font:800 13px/1 -apple-system,Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#30D158;color:light-dark(#248A3D,#30D158)}
-.ps-tk-st .ok .ps-ic{width:15px;height:15px}
-/* Le mouvement : le ticket se pose, la barre d'exécution se remplit, « En attente… » devient « Exécuté », la notation se dit,
-   la lumière, l'objet monte et se retourne, puis le texte. */
-.ps-ouv.joue .ps-ouv-cof{animation:ps-co-pose .45s cubic-bezier(.2,1.3,.4,1) both}
-.ps-ouv.joue .ps-tk-bar>i{animation:ps-tk-bar .8s cubic-bezier(.4,0,.2,1) .45s both}
-.ps-ouv.joue .ps-tk-st .att{animation:ps-tk-att 1.45s linear both}
-.ps-ouv.joue :is(.ps-tk-st .ok,.ps-tk-r){animation:ps-tk-ok .3s cubic-bezier(.2,1.3,.4,1) 1.28s both}
-.ps-ouv.joue .ps-ouv-lum{animation:ps-lum .7s ease 1.35s both}
-.ps-ouv.joue .ps-ouv-obj{animation:ps-obj .7s cubic-bezier(.2,1.1,.3,1) 1.45s both}
-.ps-ouv.joue .ps-ouv-dos{animation:ps-dos .6s ease 1.85s both}
-.ps-ouv.joue .ps-ouv-face{animation:ps-face .6s ease 1.85s both}
-.ps-ouv.joue :is(.ps-ouv-t,.ps-ouv-a){animation:ps-fondu .4s ease 2.15s both}
-@keyframes ps-co-pose{from{transform:translate(-50%,40px) scale(.9);opacity:0}to{transform:translate(-50%,0);opacity:1}}
-@keyframes ps-tk-bar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-@keyframes ps-tk-att{0%,86%{opacity:1}100%{opacity:0}}
-@keyframes ps-tk-ok{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
+/* Le mouvement : le coffre se pose et frémit, le couvercle se lève, la lumière, l'objet monte et se retourne, puis le texte. */
+.ps-ouv.joue .ps-ouv-cof{animation:ps-co-pose .5s cubic-bezier(.2,1.3,.4,1) both,ps-co-fremit .5s ease .5s both}
+.ps-ouv.joue .ps-co-l{transform-box:fill-box;transform-origin:15% 100%;animation:ps-co-l .5s cubic-bezier(.3,1.4,.5,1) 1s both}
+.ps-ouv.joue .ps-ouv-lum{animation:ps-lum .7s ease 1.05s both}
+.ps-ouv.joue .ps-ouv-obj{animation:ps-obj .7s cubic-bezier(.2,1.1,.3,1) 1.15s both}
+.ps-ouv.joue .ps-ouv-dos{animation:ps-dos .6s ease 1.55s both}
+.ps-ouv.joue .ps-ouv-face{animation:ps-face .6s ease 1.55s both}
+.ps-ouv.joue :is(.ps-ouv-t,.ps-ouv-a){animation:ps-fondu .4s ease 1.9s both}
+@keyframes ps-co-pose{from{transform:translate(-50%,40px) scale(.8);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+@keyframes ps-co-fremit{0%,100%{rotate:0deg}25%{rotate:-2deg}50%{rotate:2deg}75%{rotate:-1deg}}
+@keyframes ps-co-l{from{transform:none}to{transform:translate(-4px,-18px) rotate(-24deg)}}
 @keyframes ps-lum{from{opacity:0;transform:scale(.4)}to{opacity:.9;transform:scale(1)}}
 @keyframes ps-obj{from{transform:translate(-50%,90px) scale(.3);opacity:0}to{transform:translateX(-50%);opacity:1}}
 @keyframes ps-dos{from{transform:rotateY(0)}to{transform:rotateY(-180deg)}}
@@ -26749,7 +26641,7 @@ html.v2 #view-commu .cm-ig-h.ps-ban{background:linear-gradient(180deg,rgba(0,0,0
   .ps-pl{display:none}
   .ps-pv>.ps-rond{display:none}
   .ps-piste{grid-auto-columns:116px}
-  .ps-rc.b::before{content:'Financée';position:absolute;top:6px;left:8px;font:700 9px/1 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.55);color:light-dark(rgba(60,60,67,.745),rgba(235,235,245,.55));letter-spacing:.06em;text-transform:uppercase}
+  .ps-rc.b::before{content:'Ariane';position:absolute;top:6px;left:8px;font:700 9px/1 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.55);color:light-dark(rgba(60,60,67,.745),rgba(235,235,245,.55));letter-spacing:.06em;text-transform:uppercase}
   .ps-df{grid-template-columns:auto minmax(0,1fr);row-gap:8px}
   .ps-df-r{grid-column:2;justify-content:flex-start}
   .ps-df>.ps-recl,.ps-df>.ps-cs,.ps-df>.ps-lien{grid-column:2;justify-self:start}
@@ -26768,18 +26660,6 @@ html.v2 #view-commu .cm-ig-h.ps-ban{background:linear-gradient(180deg,rgba(0,0,0
   .ps-b,.ps-lien{min-height:40px}
   .ps-recl{min-height:36px}
   .cmx-pass .ps-chip-t{display:none}
-  .ps-tape{height:40px;padding-left:10px}
-  .ps-tp-t{display:none}
-  .ps-ix{grid-template-columns:minmax(0,1fr);gap:12px;padding:14px}
-  .ps-ix-t>b{font-size:28px}
-  .ps-ix-c{height:52px}
-  .ps-wl>.ps-agc{grid-template-columns:52px minmax(0,1fr) auto;gap:6px 12px}
-  .ps-wl-c{display:none}
-  .ps-wl>.ps-agc>.ps-b,.ps-wl>.ps-agc>.ps-cs{grid-column:2/-1;justify-self:start}
-  .ps-crb-k{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px}
-  .ps-crb-k>span:nth-child(3){border-left:0}
-  .ps-crb-g{height:160px}
-  .ps-tc-px b{font-size:28px}
   .cmx-pass{padding:0 4px}
 }
 /* ═══ MOUVEMENT RÉDUIT ═══ */
@@ -99166,7 +99046,7 @@ function cmTabsBoutons(){
   const tab=function(t,l,i,c){return '<button type="button" role="tab" data-t="'+t+'" onclick="'
     +(t==='profil'?'sfProfil(sfMoi())':'socOnglet(\''+t+'\')')+'">'+cmI(i)+'<span class="cm-tab-l">'+l+'</span><span class="cm-tab-c" aria-hidden="true">'+c+'</span>'
     +(t==='profil'||t==='pass'?'<em class="cm-tab-n" hidden></em>':'')+'</button>'};
-  // Le Pass (pass.js) : la saison, les défis, les lots, la Bourse, le portefeuille, les succès.
+  // Le Pass (pass.js) : la saison, les défis, les coffres, la Néo-Agora, le trésor, les succès.
   return tab('fil','Le Fil','fil','Fil')+tab('explorer','Explorer','explorer','Explorer')+tab('pass','Le Pass','etincelle','Pass')+tab('classement','Classement','classement','Podium')
     +tab('comparer','Comparer <i class="cm-long">les séances</i>','comparer','Comparer')+tab('profil','Mon profil','profil','Profil');
 }
@@ -101899,7 +101779,7 @@ function scMonterTout(){
    depuis le début, stats.val). Des nombres seulement, aucun montant : à égalité, le montant des payouts départage, sans
    jamais être affiché. Les profils privés n'y sont pas. */
 var CC_PER=[['jour','Aujourd’hui','Jour'],['semaine','Cette semaine','Semaine'],['mois','Ce mois','Mois'],['tout','Depuis le début','Tout']];
-var CC_BRD=[['gloire','Points','Points'],['pay','Payouts','Payouts'],['chal','Challenges validés','Challenges']];
+var CC_BRD=[['gloire','Alpha','Alpha'],['pay','Payouts','Payouts'],['chal','Challenges validés','Challenges']];
 var CC_QUI=[['tous','Tous les traders','Tous'],['abos','Mes abonnements','Abonnements']];
 // Les symboles du Classement (apple-icones.js leur donne leur symbole façon SF Symbols par leur nom).
 Object.assign(CC_IC,{
@@ -101913,7 +101793,7 @@ Object.assign(CC_IC,{
   etincelle:'<svg class="cci" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l1.9 5.4 5.6 1.6-5.6 1.6L12 17.5l-1.9-5.4-5.6-1.6 5.6-1.6z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg>',
   haut:'<svg class="cci" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>'
 });
-/* Les points de la saison (le Pass, pass-donnees.js : publiés dans public/{uid}.pass) : le classement par défaut. */
+/* L'alpha de la saison (le Pass, pass-donnees.js : publiée dans public/{uid}.pass) : le classement par défaut. */
 function ccClBrd(){return soc.clBoard==='chal'?'chal':soc.clBoard==='pay'?'pay':typeof psLirePublic==='function'?'gloire':'pay'}
 function ccClGl(){return ccClBrd()==='gloire'}
 function ccClQui(){return soc.clQui==='abos'?'abos':'tous'}
@@ -101951,7 +101831,7 @@ function ccClListe(P){
       // depuis le début : les challenges validés de son profil (stats.val), au-delà des 400 jours publiés jour par jour
       if(u.stats.val!=null&&isFinite(Number(u.stats.val)))x.cv=Math.max(x.cv,Number(u.stats.val));
     }
-    // Le Pass : le niveau, la ligue, ce qu'il porte, les points de la période (la saison pour « depuis le début »).
+    // Le Pass : le niveau, la ligue, ce qu'il porte, l'alpha de la période (la saison pour « depuis le début »).
     var pp=null;try{pp=u.uid===moi&&typeof psDe==='function'?psDe(moi):(u.pass&&typeof psLirePublic==='function'?psLirePublic(u.pass):null)}catch(e){}
     x.n=pp&&pp.n||0;x.eq=(pp&&pp.eq)||{};x.fils=pp&&pp.f||0;
     x.gl=pp&&pp.n?Number({jour:pp.d,semaine:pp.w,mois:pp.m,tout:pp.g}[soc.periode]||0):0;
@@ -101992,8 +101872,8 @@ function ccClHistoHTML(x){
     return '<span class="cc-hb-c" data-tip="'+esc(ccMaj1(h.tip)+' : '+(h.n?h.n+' '+ccClUniteL(h.n):(brd==='chal'?'aucun challenge validé':'aucun payout certifié')))+'">'
       +'<i class="'+(h.n?'p':'z')+'" style="--h:'+(h.n/mx).toFixed(3)+';--j:'+i+'"></i><em>'+esc(h.l)+'</em></span>'}).join('')+'</span>';
 }
-function ccClUnite(x,brd){brd=brd||ccClBrd();return brd==='gloire'?'pts':brd==='chal'?(x.val>1?'challenges':'challenge'):(x.val>1?'payouts':'payout')}
-function ccClUniteL(n,brd){brd=brd||ccClBrd();return brd==='gloire'?(n>1?'points':'point'):brd==='chal'?(n>1?'challenges validés':'challenge validé'):(n>1?'payouts certifiés':'payout certifié')}
+function ccClUnite(x,brd){brd=brd||ccClBrd();return brd==='gloire'?'alpha':brd==='chal'?(x.val>1?'challenges':'challenge'):(x.val>1?'payouts':'payout')}
+function ccClUniteL(n,brd){brd=brd||ccClBrd();return brd==='gloire'?'alpha':brd==='chal'?(n>1?'challenges validés':'challenge validé'):(n>1?'payouts certifiés':'payout certifié')}
 function ccClDer(x){var b=ccClBrd();return b==='gloire'?'':b==='chal'?x.derCv:x.der}
 function ccClNb(n){return ccClGl()?Math.round(n).toLocaleString('fr-FR'):String(n)}
 // Une date proche, dite comme on la dit : « aujourd'hui », « hier », « il y a 3 jours », « le 12 oct. ».
@@ -102012,7 +101892,7 @@ function ccClSvHTML(x){
 // La phrase sous un nom : « certifiés · dernier il y a 2 jours » ou « validés · dernier hier ».
 function ccClSous(x){
   var brd=ccClBrd(), d=ccClDer(x), q=brd==='chal'?'validé':'certifié';
-  if(brd==='gloire')return x.n&&typeof psLigue==='function'?'ligue '+psLigue(x.n).nom+' · niveau '+x.n:'pas encore coté cette saison';
+  if(brd==='gloire')return x.n&&typeof psLigue==='function'?'ligue '+psLigue(x.n).nom+' · niveau '+x.n:'pas encore dans la saison';
   if(!d)return x.val?q+(x.val>1?'s':''):(brd==='chal'?'aucun challenge validé':'aucun payout certifié');
   return q+(x.val>1?'s':'')+' · dernier '+ccClQuand(d);
 }
@@ -102033,7 +101913,7 @@ function socClassementHTML(){
     :ccVideHTML(CC_IC.trophee,'Personne n’est encore dans le classement','Coche « Apparaître dans le classement » pour ouvrir le bal.',
       '<button type="button" class="cc-btn" onclick="ccPresOuvrir()">'+CC_IC.profil+'<span>Régler ma présence</span></button>');
   else if(!classes.length)vide=brd==='gloire'
-    ?ccVideHTML(CC_IC.etincelle||CC_IC.trophee,'Pas encore de points '+ccClPerLib(),'Un bilan de Discipline, une équation posée, une publication : ta cote monte avec tes habitudes.',
+    ?ccVideHTML(CC_IC.etincelle||CC_IC.trophee,'Pas encore d’alpha '+ccClPerLib(),'Un bilan de Discipline, une équation posée, une publication : ton alpha vient de tes habitudes.',
       '<button type="button" class="cc-btn" onclick="psOuvrir(\'defis\')">'+CC_IC.trophee+'<span>Ouvrir mon Pass</span></button>')
     :brd==='chal'
     ?ccVideHTML(CC_IC.check,'Pas encore de challenge validé '+ccClPerLib(),'Le champion arrive au premier challenge validé sur un compte réel.',perB)
@@ -102048,7 +101928,7 @@ function socClassementHTML(){
     +(autres.length?ccClSansHTML(autres):'')
     +(brd==='gloire'?ccRecordsGloireHTML(L):ccRecordsHTML())
     +'<p class="cc-cl-leg">'
-      +(brd==='gloire'?'<em>Les points de la saison récompensent les habitudes : le bilan de Discipline, l’équation du risque, les séances vérifiées et notées, la Communauté. Jamais un montant, jamais la prise de risque. </em>':'')
+      +(brd==='gloire'?'<em>L’alpha de la saison récompense les habitudes : le bilan de Discipline, l’équation du risque, les séances vérifiées et notées, la Communauté. Jamais un montant, jamais la prise de risque. </em>':'')
       +(L.some(function(x){return x.sv})?'<span class="cc-leg-sv">'+ccSceau()+'séances vérifiées : leurs trades viennent de Tradovate</span>':'')
       +'<em>Seuls les payouts qui ont le certificat de la prop firm, rangé dans le coffre-fort, comptent ; les challenges validés viennent des comptes réels, jamais d’un compte démo. '
       +'À égalité, le montant des payouts départage, sans jamais être affiché. Les profils privés n’apparaissent pas. Aucun montant n’est montré : seulement des nombres.</em></p>'
@@ -102062,9 +101942,9 @@ function ccClTeteHTML(P,L,classes,sans){
   var lib=function(x){return '<span class="l">'+x[1]+'</span><span class="c">'+x[2]+'</span>'};
   return '<section class="cc-tete cc-cl-tete">'
     +'<div class="cc-tete-h">'
-      +'<div class="cc-tete-t"><span class="cc-sur">Classement '+(brd==='gloire'?'de la saison · '+esc(ccSaisonTxt()):brd==='chal'?'des challenges validés':'des payouts')+'</span>'
+      +'<div class="cc-tete-t"><span class="cc-sur">Classement '+(brd==='gloire'?'de l’alpha · '+esc(ccSaisonTxt()):brd==='chal'?'des challenges validés':'des payouts')+'</span>'
         +'<h2>'+(brd==='gloire'?'Qui monte le plus haut':brd==='chal'?'Qui valide le plus de challenges':'Qui encaisse le plus de payouts')+'</h2>'
-        +'<p>'+esc((classes.length?ccS(classes.length,'trader')+' '+(classes.length>1?'classés':'classé'):'Classés')+(brd==='gloire'?' aux points':' au nombre de '+(brd==='chal'?'challenges validés':'payouts certifiés'))
+        +'<p>'+esc((classes.length?ccS(classes.length,'trader')+' '+(classes.length>1?'classés':'classé'):'Classés')+(brd==='gloire'?' à l’alpha':' au nombre de '+(brd==='chal'?'challenges validés':'payouts certifiés'))
           +' · '+ccClPerLib()+(qui==='abos'?' · tes abonnements':''))+'</p></div>'
       +ccClMoiHTML(moi,classes)
     +'</div>'
@@ -102089,7 +101969,7 @@ function ccClMoiHTML(moi,classes){
   var av='<span class="cc-moi-av">'+sfAvatar(moi.uid,moi.pseudo,'cc-av',false)+(moi.rang&&moi.rang<=3?ccMedHTML(moi.rang,'mini'):'')+'</span>';
   if(!moi.rang)return '<div class="cc-moi nc">'+av+'<span class="cc-moi-t"><b>Pas encore classé</b><em>'+esc((ccClBrd()==='chal'?'Aucun challenge validé ':'Aucun payout certifié ')+ccClPerLib()+(moi.sv?' · '+ccClSvTxt(moi):''))+'.</em></span></div>';
   var dev=moi.rang>1?classes.filter(function(x){return x.rang<moi.rang}).pop():null, ec=dev?Math.max(1,dev.val-moi.val+(ccClGl()?1:0)):0;
-  var ecT=dev?(ccClGl()?'+'+ccClNb(ec)+' pts pour passer devant '+dev.pseudo:ec+' '+ccClUniteL(ec)+' de plus pour rejoindre '+dev.pseudo):'';
+  var ecT=dev?(ccClGl()?'+'+ccClNb(ec)+' alpha pour passer devant '+dev.pseudo:ec+' '+ccClUniteL(ec)+' de plus pour rejoindre '+dev.pseudo):'';
   return '<button type="button" class="cc-moi" onclick="ccClVoirMoi()" aria-label="Ta place : '+esc(ccOrd(moi.rang))+' sur '+classes.length+(ecT?'. '+ecT:'')+'. Voir ta ligne">'+av
     +'<span class="cc-moi-r"><b>'+ccOrd(moi.rang)+'</b><small>sur '+classes.length+'</small></span>'
     +'<span class="cc-moi-t"><b>'+(moi.rang===1?'Tu es le champion':moi.rang<=3?'Tu es sur le podium':'Ta place')+'</b><em>'+esc(ccClNb(moi.val)+' '+ccClUniteL(moi.val)+(ccClDer(moi)?' · dernier '+ccClQuand(ccClDer(moi)):'')+(moi.sv?' · '+ccClSvTxt(moi):''))+'</em>'
@@ -102115,7 +101995,7 @@ function ccClSommeHTML(L){
     return '<section class="cc-som" aria-label="'+esc(tete+(qui==='abos'?' chez tes abonnements':' dans la Communauté'))+'">'
       +'<h3>'+esc(tete)+'<span>'+(qui==='abos'?'chez tes abonnements':'dans la Communauté')+'</span></h3>'
       +'<div class="cc-som-l">'
-        +c(CC_IC.etincelle||CC_IC.trophee,ccClNb(gT),'Points gagnés','Les points de la période, tous les traders classés réunis')
+        +c(CC_IC.etincelle||CC_IC.trophee,ccClNb(gT),'Alpha gagné','L’alpha de la période, tous les traders classés réunis')
         +c(CC_IC.trophee,moy||'—','niveau moyen','Le niveau moyen des traders de la saison')
         +c(CC_IC.verifie,nS,'séance'+(nS>1?'s':'')+' vérifiée'+(nS>1?'s':''),'Les séances dont les trades viennent de Tradovate, par la synchro de Minotor')
         +c(CC_IC.traders,act,'trader'+(act>1?'s':'')+' actif'+(act>1?'s':''),'Les traders qui ont tradé sur la période')
@@ -102202,7 +102082,7 @@ function ccDuoHTML(L){
    puis ses colonnes — le nombre qui classe en premier ; les colonnes partent du moins utile au plus utile quand la place
    manque (requête de conteneur cclb). */
 function ccClCols(){
-  if(ccClGl())return [['v','Points'],['niv','Niveau'],['nPay','Payouts'],['cv','Challenges'],['sv','Séances vérifiées']];
+  if(ccClGl())return [['v','Alpha'],['niv','Niveau'],['nPay','Payouts'],['cv','Challenges'],['sv','Séances vérifiées']];
   return ccClBrd()==='chal'
     ?[['v','Challenges'],['taux','Réussite','Ses challenges validés sur ses challenges terminés, depuis le début'],['nPay','Payouts'],['sv','Séances vérifiées'],['der','Dernier validé']]
     :[['v','Payouts'],['payJ','Jours de payout'],['cv','Challenges'],['sv','Séances vérifiées'],['der','Dernier payout']];
@@ -102242,9 +102122,9 @@ function ccClTableHTML(L){
 /* Sans payout (ou sans challenge validé) sur la période : à part, en pastilles (l'avatar et le pseudo). */
 function ccClSansHTML(autres){
   var brd=ccClBrd();
-  return '<section class="cc-cl-b nc" aria-label="Pas encore classés"><h3>'+esc((brd==='gloire'?'Sans points ':brd==='chal'?'Sans challenge validé ':'Sans payout certifié ')+ccClPerLib())+'<span>'+autres.length+'</span></h3><ol class="cc-cl-ol">'
+  return '<section class="cc-cl-b nc" aria-label="Pas encore classés"><h3>'+esc((brd==='gloire'?'Sans alpha ':brd==='chal'?'Sans challenge validé ':'Sans payout certifié ')+ccClPerLib())+'<span>'+autres.length+'</span></h3><ol class="cc-cl-ol">'
     +autres.map(function(x){return '<li><button type="button" class="cc-cl-p'+(x.moi?' moi':'')+'" data-uid="'+esc(x.uid)+'" onclick="sfProfil(\''+esc(x.uid)+'\')" aria-label="'
-      +esc(x.pseudo+' : '+(brd==='gloire'?'pas de points ':brd==='chal'?'aucun challenge validé ':'aucun payout certifié ')+ccClPerLib())+'">'+sfAvatar(x.uid,x.pseudo,'cc-av',false)
+      +esc(x.pseudo+' : '+(brd==='gloire'?'pas d’alpha ':brd==='chal'?'aucun challenge validé ':'aucun payout certifié ')+ccClPerLib())+'">'+sfAvatar(x.uid,x.pseudo,'cc-av',false)
       +'<span class="cc-cl-nom"><b>'+esc(x.pseudo)+'</b>'+(x.moi?'<em class="cc-toi">Toi</em>':'')+'</span></button></li>'}).join('')+'</ol></section>';
 }
 /* Les records de la Communauté, depuis le début (ou chez tes abonnements) : six catégories, chacune son détenteur. */
@@ -102297,11 +102177,11 @@ function ccRecordsHTML(){
 // (med1, med2, med3 : la classe globale « .m3 » est prise par le monde 3D — fixe, invisible — et cachait la médaille de bronze)
 function ccMedHTML(r,cls){return '<span class="cc-med med'+r+(cls?' '+cls:'')+'" aria-hidden="true"><b>'+r+'</b></span>'}
 
-/* ═══ LE CLASSEMENT DE LA SAISON (AUX POINTS), LE PODIUM, LES LIGUES (23 octobre 2026 ; aux points depuis le 29) ═══
+/* ═══ LE CLASSEMENT DE LA GLOIRE, LE PODIUM, LES LIGUES (23 octobre 2026) ═══
    Demande de l'utilisateur : « pour la partie classement, tu peux faire beaucoup mieux que ça, calque-toi sur Lucid en
    gardant notre design ». Le podium : les trois premiers en cartes de trader — la bannière qu'ils portent (le Pass), la
    photo dans son cadre et la médaille, le pseudo, le titre, la ligue et le niveau, le nombre qui les classe en grand et
-   leurs chiffres ; le champion au milieu, plus haut, avec ses barres et ses prop firms. Aux points : les ligues de la
+   leurs chiffres ; le champion au milieu, plus haut, avec ses barres et ses prop firms. Sur l'alpha : les ligues de la
    saison (combien de traders dans chacune, la tienne, ce qui te manque pour la suivante) et les records de la saison. */
 function ccSaisonTxt(){if(typeof psSaison!=='function')return '';var S=psSaison(),n=psJoursRestants(S);return 'Saison '+S.n+' · '+S.nom+(n>0?' · encore '+n+' j':'')}
 function ccTitreHTML(x){
@@ -102313,7 +102193,7 @@ function ccPodiumHTML(classes){
   var brd=ccClBrd();
   var carte=function(x,r){
     if(!x)return '<div class="cc-pod-c r'+r+' vide"><span class="cc-pod-av">'+ccMedHTML(r)+'</span><b class="cc-pod-ps">La '+ccOrd(r)+' place est libre</b><em class="cc-pod-l">'
-      +esc(brd==='gloire'?'Quelques points suffisent pour y monter.':brd==='chal'?'Un challenge validé suffit pour y monter.':'Un payout certifié suffit pour y monter.')+'</em></div>';
+      +esc(brd==='gloire'?'Un peu d’alpha suffit pour y monter.':brd==='chal'?'Un challenge validé suffit pour y monter.':'Un payout certifié suffit pour y monter.')+'</em></div>';
     var ban=x.eq&&x.eq.b&&typeof PS_OBJ!=='undefined'&&PS_OBJ[x.eq.b]?x.eq.b:'b-nuit', top=r===1, L0=x.n&&typeof psLigue==='function'?psLigue(x.n):null;
     return '<button type="button" class="cc-pod-c r'+r+' ps-ban ps-'+ban+(x.moi?' moi':'')+'" data-uid="'+esc(x.uid)+'" onclick="sfProfil(\''+esc(x.uid)+'\')" aria-label="'+esc((top?'Champion '+ccClPerDe()+', ':'')+ccClLib(x))+'">'
       +(typeof psBanX==='function'?psBanX(ban):'')
@@ -102348,9 +102228,9 @@ function ccRecordsGloireHTML(){
   var moi=currentUser&&currentUser.uid, qui=ccClQui();
   var P=ccClProfils().map(function(u){var p=u.uid===moi&&typeof psDe==='function'?psDe(moi):psLirePublic(u.pass);return p&&p.n?{uid:u.uid,pseudo:u.pseudo||'Trader',moi:u.uid===moi,n:p.n,w:p.w||0,f:p.f||0,g:p.g||0}:null}).filter(Boolean);
   var R=[{k:'n',ic:'trophee',t:'Le plus haut niveau',f:function(v){return 'Niveau '+v},u:''},
-    {k:'g',ic:'etincelle',t:'La plus haute cote de la saison',f:function(v){return ccClNbG(v)},u:'points'},
-    {k:'w',ic:'flamme',t:'La plus grosse semaine',f:function(v){return ccClNbG(v)},u:'points cette semaine'},
-    {k:'f',ic:'check',t:'La plus grande constance',f:function(v){return String(v)},u:'bilans de Discipline',tip:'Les bilans de Discipline faits dans la saison'}];
+    {k:'g',ic:'etincelle',t:'Le plus grand alpha de la saison',f:function(v){return ccClNbG(v)},u:'alpha'},
+    {k:'w',ic:'flamme',t:'La plus grosse semaine',f:function(v){return ccClNbG(v)},u:'alpha cette semaine'},
+    {k:'f',ic:'check',t:'Le plus de fils d’Ariane',f:function(v){return String(v)},u:'bilans de Discipline',tip:'Les bilans de Discipline faits dans la saison'}];
   return '<section class="cc-rec" aria-label="Les records de la saison">'
     +'<h3>Les records de la saison<span>'+(qui==='abos'?'de tes abonnements':'de la Communauté')+' · '+esc(ccSaisonTxt())+'</span></h3>'
     +'<div class="cc-rec-g">'+R.map(function(r,i){
@@ -103949,7 +103829,7 @@ async function socPublier(){
   if(typeof spFirmesMoi==='function'){plus.firmes=spFirmesMoi();var dp=spDepuisMoi();if(dp)plus.depuis=dp}
   // Ses publications épinglées en tête de son mur (vivant.js), trois au plus.
   if(Array.isArray(P.epingles)&&P.epingles.length)plus.epingles=P.epingles.slice(0,3);
-  // Le Pass (pass-donnees.js) : son niveau, ses points de la saison, ce qu'il porte.
+  // Le Pass (pass-donnees.js) : son niveau, son alpha de la saison, ce qu'il porte.
   if(typeof psPublic==='function'){try{var ps=psPublic();if(ps)plus.pass=ps}catch(e){}}
   var neuf={};
   if(P.geoOn&&P.geo&&isFinite(P.geo.la)&&isFinite(P.geo.lo))neuf.geo={la:Math.round(P.geo.la*10)/10,lo:Math.round(P.geo.lo*10)/10};
@@ -107754,41 +107634,37 @@ function cmrTouche(e){
    LE PASS DE LA COMMUNAUTÉ : LE MOTEUR (outils/communaute/pass-donnees.js, préfixe ps, état PS)
    Demande de l'utilisateur, 23 octobre 2026 (captures du Prop Pass de Lucid à l'appui) : « gamifier l'espace communauté
    comme l'a fait Lucid avec Prop Pass… l'espace communauté ultime, à mi-chemin entre Instagram, Strava et Lucid ;
-   n'enlève rien, améliore, innove ». Puis, le 29 octobre 2026 : « c'est top, mais il faut adapter ça au trading, fais-moi
-   quelque chose d'exceptionnel, orienté trading et finance » — le Pass quitte le mythe pour la Bourse.
-   · La saison (PS_SAISONS : des saisons de marché — la première, « L'Ouverture », du 1er octobre 2026 au 31 janvier 2027 :
-     ce que tes données disent d'octobre compte déjà) ; les points de la saison (ta cote) font le niveau (1 à 100 : le
-     niveau n demande 120 + 8n points de plus) et la ligue, à la manière des capitalisations (Micro cap, Small cap, Mid cap,
-     Large cap, Mega cap, Blue chip).
-   · Les points récompensent les habitudes, jamais la prise de risque : rien ne demande de trader, de gagner ni de prendre
-     plus de positions. Ce que Minotor lit dans tes données (le bilan de Discipline, une journée parfaite, l'équation posée,
-     une séance notée et commentée, une séance vérifiée, un payout certifié, un challenge validé — comptes réels) et ce que
-     tu fais dans la Communauté (publier, commenter, liker, noter, voter, suivre, taguer ; les likes et les abonnés reçus),
-     avec un plafond par jour (PS_SRC). Les ticks, la monnaie du Pass, viennent des récompenses ; ils achètent des lots et
-     des objets à la Bourse.
-   · La piste de la saison a deux voies, comme chez une prop firm : la voie évaluation (chaque niveau) et la voie financée,
-     qui s'ouvre à la constance — chaque récompense demande des bilans de Discipline dans la saison (60 % du niveau, arrondi
-     au-dessus).
+   n'enlève rien, améliore, innove ».
+   Mythologie × trading × futur (30 octobre 2026) : l'an 3000, la Bourse est un labyrinthe quantique, les dieux de
+   l'Olympe y tradent et le Minotaure en est le taureau. Les noms ont changé, le design et les identifiants non
+   (g = l'alpha, l'ancienne Gloire ; dr = les deltas, les anciennes drachmes).
+   · La saison (PS_SAISONS : trois mois — la première, « Le Labyrinthe quantique », du 1er octobre 2026 au
+     31 janvier 2027 : ce que tes données disent d'octobre compte déjà) ; l'alpha de la saison fait le niveau (1 à 100 : le niveau n demande 120 + 8n d'alpha de plus) et
+     la ligue (Bronze, Argent, Or, Orichalque, Adamant, Minotaure).
+   · L'alpha récompense les habitudes, jamais la prise de risque : rien ne demande de trader, de gagner ni de prendre plus
+     de positions. Ce que Minotor lit dans tes données (le bilan de Discipline, une journée parfaite, l'équation posée, une
+     séance notée et commentée, une séance vérifiée, un payout certifié, un challenge validé — comptes réels) et ce que tu
+     fais dans la Communauté (publier, commenter, liker, noter, voter, suivre, taguer ; les likes et les abonnés reçus), avec
+     un plafond par jour (PS_SRC). Les deltas (Δ), la monnaie du Pass, viennent des récompenses ; ils achètent des coffres et
+     des objets à la Néo-Agora.
+   · La piste de la saison a deux voies : la voie du trader (chaque niveau) et la voie d'Ariane, dont chaque récompense
+     demande des bilans de Discipline dans la saison (le fil d'Ariane : 60 % du niveau, arrondi au-dessus).
    · Les défis (trois du jour, trois de la semaine, le défi du mois, les premiers pas), les succès (des échelles de cinq
-     paliers, sur toute ton histoire), les lots (quatre, aux chances dites, notés comme des obligations : BB → AAA, et le
-     cygne noir), la Bourse (la cote de chaque objet bouge chaque jour à minuit, heure de Paris, la même pour tous ; la
-     sélection du jour), le portefeuille (cadres, bannières, titres, citations, habillages de certificat : pass-cosmetiques.js),
-     valorisé à la cote.
-   Les données : users/{uid}.pass, écrit seul (jdSauverChamps) ; public/{uid}.pass (psPublic : le niveau, les points de la
-   saison, du mois, de la semaine et du jour, la ligue, ce qui est porté) pour le Classement et les autres traders. Les
-   identifiants d'autrefois restent (g, dr, co, les ligues bronze → minotaure, les objets) : seuls les noms changent.
+     paliers, sur toute ton histoire), les coffres (Hermès, Ploutos, Midas, Minotaure, aux chances dites), la Néo-Agora (sa vitrine change chaque jour à
+     minuit, heure de Paris), le trésor (cadres, bannières, titres, citations, habillages de certificat : pass-cosmetiques.js).
+   Les données : users/{uid}.pass, écrit seul (jdSauverChamps) ; public/{uid}.pass (psPublic : le niveau, l'alpha de la
+   saison, du mois, de la semaine et du jour, la ligue, ce qui est porté) pour le Classement et les autres traders.
    ══════════════════════════════════════════════════════════════════════ */
 var PS={ver:0,memo:null,memoT:0,tS:0,tP:0,pubie:null,vus:{},ouvert:null,dem:false};
 
 /* ═══ LA SAISON ═══ */
-// Des saisons de marché (29 octobre 2026 : le Pass passe du mythe au trading).
 var PS_SAISONS=[
-  {id:'S1',n:1,nom:'L’Ouverture',de:'2026-10-01',a:'2027-01-31',mot:'Ouverture'},
-  {id:'S2',n:2,nom:'Le Breakout',de:'2027-02-01',a:'2027-04-30',mot:'Breakout'},
-  {id:'S3',n:3,nom:'Le Momentum',de:'2027-05-01',a:'2027-07-31',mot:'Momentum'},
-  {id:'S4',n:4,nom:'Le Bull Run',de:'2027-08-01',a:'2027-10-31',mot:'Bull run'}
+  {id:'S1',n:1,nom:'Le Labyrinthe quantique',de:'2026-10-01',a:'2027-01-31',mot:'Labyrinthe'},
+  {id:'S2',n:2,nom:'Opération Toison d’or',de:'2027-02-01',a:'2027-04-30',mot:'Toison'},
+  {id:'S3',n:3,nom:'L’Odyssée orbitale',de:'2027-05-01',a:'2027-07-31',mot:'Odyssée'},
+  {id:'S4',n:4,nom:'Olympe Exchange',de:'2027-08-01',a:'2027-10-31',mot:'Olympe'}
 ];
-var PS_SAISONS_NOMS=['Le Rallye','Le Squeeze','La Tendance','La Clôture'];
+var PS_SAISONS_NOMS=['Les Douze Travaux','Argo Prime','L’Oracle de Delphes','Cnossos 3000'];
 function psPad(n){return (n<10?'0':'')+n}
 function psIso(x){return x.getFullYear()+'-'+psPad(x.getMonth()+1)+'-'+psPad(x.getDate())}
 function psDec(iso,n){var x=new Date(iso+'T12:00:00');x.setDate(x.getDate()+n);return psIso(x)}
@@ -107812,7 +107688,7 @@ function psJoursRestants(S){return Math.max(0,psEcart(psAuj(),(S||psSaison()).a)
 
 /* ═══ LES NIVEAUX ET LES LIGUES ═══ */
 var PS_NMAX=100;
-// Les points qu'il faut pour atteindre le niveau n (le niveau 1 dès 0) : le passage du niveau k au suivant coûte 120 + 8k.
+// L'alpha qu'il faut pour atteindre le niveau n (le niveau 1 dès 0) : le passage du niveau k au suivant coûte 120 + 8k.
 function psSeuil(n){n=Math.max(1,Math.min(PS_NMAX,n|0));return 120*(n-1)+4*(n-1)*n}
 function psNiveau(g){
   g=Math.max(0,Math.round(Number(g)||0));
@@ -107820,20 +107696,19 @@ function psNiveau(g){
   var de=psSeuil(n), a=n<PS_NMAX?psSeuil(n+1):de;
   return {n:n,g:g,de:de,a:a,p:n<PS_NMAX?Math.max(0,Math.min(1,(g-de)/(a-de))):1,reste:Math.max(0,a-g),max:n>=PS_NMAX};
 }
-// Les ligues, à la manière des capitalisations boursières (les identifiants d'autrefois restent : public/{uid}.pass.l).
 var PS_LIGUES=[
-  {id:'bronze',nom:'Micro cap',de:1,c:'#C98A55'},
-  {id:'argent',nom:'Small cap',de:10,c:'#C7CCD6'},
-  {id:'or',nom:'Mid cap',de:25,c:'#E7C25A'},
-  {id:'platine',nom:'Large cap',de:45,c:'#A9C9D9'},
-  {id:'diamant',nom:'Mega cap',de:65,c:'#B79CFF'},
-  {id:'minotaure',nom:'Blue chip',de:85,c:'#3D7BFF'}
+  {id:'bronze',nom:'Bronze',de:1,c:'#C98A55'},
+  {id:'argent',nom:'Argent',de:10,c:'#C7CCD6'},
+  {id:'or',nom:'Or',de:25,c:'#E7C25A'},
+  {id:'platine',nom:'Orichalque',de:45,c:'#A9C9D9'},
+  {id:'diamant',nom:'Adamant',de:65,c:'#8AB4FF'},
+  {id:'minotaure',nom:'Minotaure',de:85,c:'#FF4FB0'}
 ];
 function psLigue(n){n=n|0;var L=PS_LIGUES[0];PS_LIGUES.forEach(function(x){if(n>=x.de)L=x});return L}
 function psLigueSuiv(n){var L=psLigue(n),i=PS_LIGUES.indexOf(L);return PS_LIGUES[i+1]||null}
 
-/* ═══ D'OÙ VIENNENT LES POINTS ═══
-   g : les points par unité, max : le plafond du jour (en points). Les sept premières sont lues dans tes données (comptes
+/* ═══ LES SOURCES DE L'ALPHA ═══
+   g : l'alpha par unité, max : le plafond du jour (en alpha). Les sept premières sont lues dans tes données (comptes
    réels), les autres comptées quand tu les fais (users/{uid}.pass.j[jour]) ; b = les bonus des défis et des succès. */
 var PS_SRC={
   vis:{l:'Visite du jour',g:20,max:20,ic:'soleil'},
@@ -107857,59 +107732,28 @@ var PS_SRC={
 };
 var PS_SRC_DONNEES=['dsc','dp','eq','jr','sv','pay','chal'];
 
-/* ═══ LA NOTATION ET LES LOTS ═══
-   La rareté d'un objet se dit comme la notation d'une obligation (BB → AAA), et au-delà de l'échelle, le cygne noir.
-   Les lots (les coffres d'autrefois : leurs identifiants restent) se nomment comme les tailles de contrat. */
+/* ═══ LA RARETÉ ET LES COFFRES ═══ */
 var PS_RARE={
-  commun:{nom:'BB',c:'#A1A1A6',prix:250,rang:1,l:'Notation BB'},
-  peucommun:{nom:'BBB',c:'#C98A55',prix:600,rang:2,l:'Notation BBB'},
-  rare:{nom:'A',c:'#3A9BFF',prix:1500,rang:3,l:'Notation A'},
-  epique:{nom:'AA',c:'#BF5AF2',prix:4000,rang:4,l:'Notation AA'},
-  legendaire:{nom:'AAA',c:'#FFC93C',prix:10000,rang:5,l:'Notation AAA'},
-  mythique:{nom:'Cygne noir',c:'#FF4FB0',prix:20000,rang:6,l:'Cygne noir : hors de l’échelle'}
+  commun:{nom:'Mortel',c:'#A1A1A6',prix:250,rang:1},
+  peucommun:{nom:'Héroïque',c:'#C98A55',prix:600,rang:2},
+  rare:{nom:'Titan',c:'#3A9BFF',prix:1500,rang:3},
+  epique:{nom:'Olympien',c:'#BF5AF2',prix:4000,rang:4},
+  legendaire:{nom:'Divin',c:'#FFC93C',prix:10000,rang:5},
+  mythique:{nom:'Primordial',c:'#FF4FB0',prix:20000,rang:6}
 };
 var PS_COFFRES={
-  bronze:{id:'bronze',nom:'Lot micro',court:'Micro',prix:300,tir:{commun:70,peucommun:25,rare:5}},
-  argent:{id:'argent',nom:'Lot mini',court:'Mini',prix:800,tir:{commun:35,peucommun:40,rare:20,epique:5}},
-  or:{id:'or',nom:'Lot standard',court:'Standard',prix:2000,tir:{peucommun:30,rare:45,epique:20,legendaire:5}},
-  minotaure:{id:'minotaure',nom:'Bloc institutionnel',court:'Bloc',prix:5000,tir:{rare:40,epique:40,legendaire:18,mythique:2}}
+  bronze:{id:'bronze',nom:'Coffre d’Hermès',prix:300,tir:{commun:70,peucommun:25,rare:5}},
+  argent:{id:'argent',nom:'Coffre de Ploutos',prix:800,tir:{commun:35,peucommun:40,rare:20,epique:5}},
+  or:{id:'or',nom:'Coffre de Midas',prix:2000,tir:{peucommun:30,rare:45,epique:20,legendaire:5}},
+  minotaure:{id:'minotaure',nom:'Coffre du Minotaure',prix:5000,tir:{rare:40,epique:40,legendaire:18,mythique:2}}
 };
 var PS_COFFRES_ORDRE=['bronze','argent','or','minotaure'];
+// Un objet qu'on a déjà : il se change en deltas (40 % de son prix).
+function psRemb(id){var o=psObjet(id),r=o&&PS_RARE[o.r];return r?Math.round(r.prix*.4/10)*10:0}
 function psObjet(id){return (typeof PS_OBJ!=='undefined'&&PS_OBJ[id])||null}
 
-/* ═══ LA COTE DES OBJETS ═══
-   Chaque objet a sa cote du jour, en ticks, la même pour toute la Communauté : le prix de sa notation, suivi d'une marche
-   au hasard tirée jour après jour (un rappel vers la moyenne, ±25 % au plus) depuis le 1er septembre 2026. On achète à la
-   cote ; on revend au prix acheteur, 40 % de la cote (l'écart couvre tout aller-retour : il n'y a rien à gagner à
-   spéculer, la cote ne fait que donner de la vie à la Bourse). Un objet qu'on a déjà, tiré d'un lot ou gagné, se vend au
-   prix acheteur. */
-var PS_COTE_DE='2026-09-01', PS_COTE_M={};
-function psCoteLog(id,iso){
-  var n=psEcart(PS_COTE_DE,iso);if(n<=0)return 0;
-  var M=PS_COTE_M[id]||(PS_COTE_M[id]=[0]);
-  while(M.length<=n){var k=M.length, e=(psRng(psHash('cote|'+id+'|'+k))()-.5)*.09;M.push(Math.max(-.25,Math.min(.25,M[k-1]*.9+e)))}
-  return M[n];
-}
-function psCote(id,iso){var o=psObjet(id),r=o&&PS_RARE[o.r];if(!r)return 0;return Math.max(1,Math.round(r.prix*Math.exp(psCoteLog(id,iso||psAuj()))))}
-// La variation du jour (face à la cote de la veille), en fraction.
-function psCoteVar(id,iso){iso=iso||psAuj();var a=psCote(id,psDec(iso,-1)),b=psCote(id,iso);return a?(b-a)/a:0}
-// Les cotes des n derniers jours, du plus ancien à aujourd'hui.
-function psCoteSerie(id,n,iso){iso=iso||psAuj();var L=[];for(var i=n-1;i>=0;i--)L.push(psCote(id,psDec(iso,-i)));return L}
-// Le prix acheteur : 40 % de la cote.
-function psRemb(id){return Math.round(psCote(id)*.4)}
-// Les objets cotés à la Bourse (ni ceux de la piste, ni ceux du départ, ni un cygne noir).
-function psCotes(){return Object.keys(PS_OBJ||{}).filter(function(id){var o=PS_OBJ[id];return !o.excl&&!o.depart&&o.r!=='mythique'})}
-// L'indice de la Bourse : la moyenne des cotes face à leur prix de notation, base 1 000.
-function psIndice(iso){
-  iso=iso||psAuj();var L=psCotes();if(!L.length)return 1000;
-  var s=0;L.forEach(function(id){s+=psCote(id,iso)/PS_RARE[PS_OBJ[id].r].prix});
-  return 1000*s/L.length;
-}
-// La valeur d'un portefeuille à la cote d'un jour (tous les objets possédés).
-function psValeur(P,iso){var s=0;Object.keys((P&&P.inv)||{}).forEach(function(id){if(psObjet(id))s+=psCote(id,iso)});return s}
-
 /* ═══ L'ÉTAT : users/{uid}.pass ═══
-   {v, j:{jour:{source:nombre}}, jk:{iso, k:[clés du jour déjà comptées]}, tot:{source:nombre depuis le début}, dr (les ticks),
+   {v, j:{jour:{source:nombre}}, jk:{iso, k:[clés du jour déjà comptées]}, tot:{source:nombre depuis le début}, dr (deltas),
    inv:{objet:1}, eq:{c,b,t,q,k}, co:{coffre:nombre}, rec:{saison:{a:[niveaux], b:[niveaux]}}, def:{j,s,m,pp}, suc:{id:palier},
    f:[traders suivis déjà comptés], ab:[abonnés déjà comptés], tx:[mouvements], vu:{s, n}, hist:{saison:{n,g}}} */
 var PS_DEPART={inv:['c-verre','b-nuit','t-apprenti','q-plan','k-labyrinthe'],dr:200,co:{bronze:1}};
@@ -107999,7 +107843,7 @@ function psDonnees(d){
   return PS.don;
 }
 
-/* ═══ LE CALCUL : les points de la saison (ta cote), jour par jour ═══ */
+/* ═══ LE CALCUL : l'alpha de la saison, jour par jour ═══ */
 function psGloireJour(J,X){
   var det={}, g=0;
   Object.keys(PS_SRC).forEach(function(k){
@@ -108027,9 +107871,6 @@ function psCalc(){
   PS.memoT=Date.now();
   return PS.memo;
 }
-
-// Les points gagnés chacun des 30 derniers jours, du plus ancien à aujourd'hui (la courbe de la carte de trader).
-function psHist30(C){var L=[];for(var i=29;i>=0;i--){var x=C.jours[psDec(C.jour.k,-i)];L.push(x?x.g:0)}return L}
 
 /* ═══ COMPTER CE QUE TU FAIS ═══
    src : la source (PS_SRC) ; cle : un geste qui ne compte qu'une fois dans la journée (liker la même publication, la noter) ;
@@ -108061,11 +107902,11 @@ function psVisite(){
   var P=psEtat(), auj=psAuj();
   if(!(P.j[auj]&&P.j[auj].vis))psCompter('vis');
 }
-// Les points d'un bonus (un défi), ajoutés au jour.
+// L'alpha d'un bonus (un défi), ajouté au jour.
 function psBonus(P,g){if(!g)return;var auj=psAuj(), J=P.j[auj]=P.j[auj]||{};J.b=(Number(J.b)||0)+g}
 
 /* ═══ DONNER, DÉPENSER ═══
-   R = {dr, g, co:'or', o:'objet'} : des ticks, des points, un lot, un objet (déjà à toi : vendu au prix acheteur). */
+   R = {dr, g, co:'or', o:'objet'} : des deltas, de l'alpha, un coffre, un objet (déjà à toi : 40 % de son prix). */
 function psDonner(P,R,lib,k){
   if(!R)return {};
   var out={};
@@ -108081,9 +107922,8 @@ function psDonner(P,R,lib,k){
 }
 
 /* ═══ LA PISTE DE LA SAISON ═══
-   Voie évaluation (a) : chaque niveau ; voie financée (b) : la même, plus riche, si tu as fait assez de bilans de
-   Discipline dans la saison (psFilRequis : la constance, comme la règle d'une prop firm). Les objets de la saison n'existent
-   que sur la piste (excl dans le catalogue). */
+   Voie du trader (a) : chaque niveau ; voie d'Ariane (b) : la même, plus riche, si tu as fait assez de bilans de
+   Discipline dans la saison (psFilRequis). Les objets de la saison n'existent que sur la piste (excl dans le catalogue). */
 var PS_PISTE_A={10:{o:'c-ardoise'},20:{o:'q-trade'},25:{o:'b-labyrinthe'},30:{o:'t-hoplite'},40:{o:'c-acier'},50:{o:'c-labyrinthe'},
   60:{o:'q-ego'},70:{o:'b-marbre'},75:{o:'t-maitre'},80:{o:'c-egee'},90:{o:'t-stratege'},100:{o:'c-minotaure'}};
 var PS_PISTE_B={10:{o:'c-fil'},20:{co:'minotaure'},30:{o:'b-meandre'},40:{o:'k-pourpre'},50:{o:'t-thesee'},60:{co:'minotaure'},
@@ -108103,7 +107943,7 @@ function psRecompense(n,v){
   return {dr:Math.round((60+n*2)/10)*10};
 }
 function psRecS(P,S){S=S||psSaison();var r=P.rec[S.id];if(!r||typeof r!=='object')r=P.rec[S.id]={a:[],b:[]};if(!Array.isArray(r.a))r.a=[];if(!Array.isArray(r.b))r.b=[];return r}
-// L'état d'une case : verrou (niveau pas atteint), ariane (la voie financée : il manque des bilans), pret (à réclamer), fait.
+// L'état d'une case : verrou (niveau pas atteint), ariane (il manque des bilans), pret (à réclamer), fait.
 function psCase(C,n,v){
   var r=psRecS(C.P,C.S);
   if((v==='b'?r.b:r.a).indexOf(n)>=0)return 'fait';
@@ -108115,7 +107955,7 @@ function psReclamer(n,v,muet){
   if(!psPeut())return null;
   var C=psCalc();if(!C||psCase(C,n,v)!=='pret')return null;
   var r=psRecS(C.P,C.S);(v==='b'?r.b:r.a).push(n);
-  var out=psDonner(C.P,psRecompense(n,v),'Niveau '+n+(v==='b'?' · voie financée':' · voie évaluation'),'piste');
+  var out=psDonner(C.P,psRecompense(n,v),'Niveau '+n+(v==='b'?' · voie d’Ariane':' · voie du trader'),'piste');
   if(!muet)psChange();
   return out;
 }
@@ -108148,8 +107988,8 @@ var PS_DEF_SEM=[
   {id:'s-nt5',t:'Cinq séances notées',q:5,src:'nt',ic:'etoile',aller:'fil'}
 ];
 var PS_DEF_MOIS=[
-  {id:'m-dsc',t:'Vingt bilans du soir',q:20,src:'dsc',ic:'discipline',aller:'dsc',d:'Ta constance, tenue tout le mois.'},
-  {id:'m-eq',t:'Quinze équations posées',q:15,src:'eq',ic:'equation',aller:'eq',d:'Ton plan posé avant chaque séance.'},
+  {id:'m-dsc',t:'Vingt bilans du soir',q:20,src:'dsc',ic:'discipline',aller:'dsc',d:'Le fil d’Ariane, tenu tout le mois.'},
+  {id:'m-eq',t:'Quinze équations posées',q:15,src:'eq',ic:'equation',aller:'eq',d:'L’oracle quant consulté avant chaque séance.'},
   {id:'m-dp',t:'Dix journées parfaites',q:10,src:'dp',ic:'etoile',aller:'dsc',d:'Toutes tes règles, tenues dix fois.'},
   {id:'m-pub',t:'Douze publications',q:12,src:'pub',ic:'plume',aller:'pub',d:'Raconte ton mois au Fil.'}
 ];
@@ -108180,7 +108020,7 @@ var PS_PP=[
   {id:'pp-eq',t:'Pose ton équation du risque',dr:150,ic:'equation',aller:'eq',ok:function(C){return C.D.vie.oracle>=1}},
   {id:'pp-cert',t:'Certifie un payout au coffre-fort',dr:300,ic:'payout',aller:'cert',ok:function(C){return C.D.vie.payout>=1}},
   {id:'pp-tvx',t:'Relie un compte à Tradovate',dr:300,ic:'verifie',aller:'tvx',ok:function(){var d=getUserData()||{};return Object.keys(d.accounts||{}).some(function(k){var a=d.accounts[k];return a&&a.tvx&&a.tvx.id})}},
-  {id:'pp-coffre',t:'Ouvre ton premier lot',dr:50,ic:'coffre',aller:'coffres',ok:function(C){return (C.P.tot.coffres||0)>=1}},
+  {id:'pp-coffre',t:'Ouvre ton premier coffre',dr:50,ic:'coffre',aller:'coffres',ok:function(C){return (C.P.tot.coffres||0)>=1}},
   {id:'pp-cadre',t:'Porte un cadre autour de ta photo',dr:50,ic:'cadre',aller:'collection',ok:function(C){return !!C.P.eq.c}}
 ];
 function psMesPosts(){var moi=typeof sfMoi==='function'?sfMoi():'';return ((typeof soc!=='undefined'&&soc.posts)||[]).filter(function(p){return p&&p.uid===moi}).length}
@@ -108215,7 +108055,7 @@ function psDefiReclamer(quand,id,muet){
     var x=L.find(function(z){return z.x.id===id});if(!x||!x.fait||x.pris)return null;
     St.ok.push(id);
     out=psDonner(P,quand==='sem'?PS_DEF_R.sem:PS_DEF_R.jour,(quand==='sem'?'Défi de la semaine : ':'Défi du jour : ')+x.x.t,'defi');
-    // Les trois du jour (de la semaine) relevés : le lot en plus.
+    // Les trois du jour (de la semaine) relevés : le coffre en plus.
     if(!St.tout&&L.every(function(z){return z.pris||z.x.id===id})){St.tout=1;var b=psDonner(P,quand==='sem'?PS_DEF_R.semTout:PS_DEF_R.jourTout,quand==='sem'?'Les trois défis de la semaine':'Les trois défis du jour','defi');out.bonus=b}
   }
   if(!muet)psChange();
@@ -108223,26 +108063,26 @@ function psDefiReclamer(quand,id,muet){
 }
 
 /* ═══ LES SUCCÈS ═══
-   Des échelles de cinq paliers, sur toute ton histoire : chaque palier donne des ticks (et un lot dès le palier III). */
+   Des échelles de cinq paliers, sur toute ton histoire : chaque palier donne des deltas, et un coffre dès le palier III. */
 var PS_PALIERS=['I','II','III','IV','V'];
-// Un succès récompense toute l'histoire : des ticks et, dès le palier III, un lot — jamais des points, qui restent ceux de
-// la saison (un trader d'expérience ne prend pas la tête du classement de la saison le premier jour).
+// Un succès récompense toute l'histoire : des deltas et, dès le palier III, un coffre — jamais d'alpha, qui reste
+// celle de la saison (un trader d'expérience ne prend pas la tête du classement de la saison le premier jour).
 var PS_SUC_R={dr:[100,250,600,1500,4000],co:['','','argent','or','minotaure']};
 var PS_SUC=[
-  {id:'fil',t:'La constance',u:['bilan du soir','bilans du soir'],ic:'discipline',p:[1,7,30,100,365],v:function(C){return C.D.vie.fil}},
-  {id:'parfait',t:'Main de fer',u:['journée parfaite','journées parfaites'],ic:'etoile',p:[1,5,20,60,200],v:function(C){return C.D.vie.parfait}},
-  {id:'oracle',t:'Le plan de trading',u:['équation posée','équations posées'],ic:'equation',p:[1,10,40,120,300],v:function(C){return C.D.vie.oracle}},
-  {id:'journal',t:'Le journal',u:['séance notée et commentée','séances notées et commentées'],ic:'journal',p:[1,10,40,120,300],v:function(C){return C.D.vie.journal}},
-  {id:'verif',t:'Vérifié',u:['séance vérifiée','séances vérifiées'],ic:'verifie',p:[1,10,40,120,300],v:function(C){return C.D.vie.verif}},
-  {id:'payout',t:'Payday',u:['payout certifié','payouts certifiés'],ic:'payout',p:[1,3,10,25,60],v:function(C){return C.D.vie.payout}},
-  {id:'chal',t:'Financé',u:['challenge validé','challenges validés'],ic:'chal',p:[1,3,8,20,50],v:function(C){return C.D.vie.chal}},
-  {id:'plume',t:'L’analyste',u:['publication','publications'],ic:'plume',p:[1,10,40,120,300],v:function(C){return Math.max(C.P.tot.pub||0,psMesPosts())}},
-  {id:'agora',t:'Le desk',u:['commentaire','commentaires'],ic:'bulle',p:[1,20,100,300,1000],v:function(C){return C.P.tot.com||0}},
-  {id:'meneur',t:'Le leader',u:['abonné','abonnés'],ic:'abonne',p:[1,10,50,200,1000],v:function(C){return Math.max(C.P.tot.abMax||0,psAbonnes())}},
-  {id:'mentor',t:'Le mentor',u:['like reçu','likes reçus'],ic:'coeur',p:[10,50,200,1000,5000],v:function(C){return Math.max(C.P.tot.lr||0,psLikesRecus())}},
-  {id:'fidele',t:'Toujours à l’ouverture',u:['jour de présence','jours de présence'],ic:'soleil',p:[7,30,90,180,365],v:function(C){return C.P.tot.vis||0}},
-  {id:'coffres',t:'Les exécutions',u:['lot ouvert','lots ouverts'],ic:'coffre',p:[1,10,30,80,200],v:function(C){return C.P.tot.coffres||0}},
-  {id:'collec',t:'Le portefeuille',u:['objet','objets'],ic:'collection',p:[5,15,30,50,80],v:function(C){return Object.keys(C.P.inv).length}}
+  {id:'fil',t:'Le fil d’Ariane',u:['bilan du soir','bilans du soir'],ic:'discipline',p:[1,7,30,100,365],v:function(C){return C.D.vie.fil}},
+  {id:'parfait',t:'L’Égide',u:['journée parfaite','journées parfaites'],ic:'etoile',p:[1,5,20,60,200],v:function(C){return C.D.vie.parfait}},
+  {id:'oracle',t:'L’Oracle quant',u:['équation posée','équations posées'],ic:'equation',p:[1,10,40,120,300],v:function(C){return C.D.vie.oracle}},
+  {id:'journal',t:'Les tablettes de Cnossos',u:['séance notée et commentée','séances notées et commentées'],ic:'journal',p:[1,10,40,120,300],v:function(C){return C.D.vie.journal}},
+  {id:'verif',t:'L’œil d’Argus',u:['séance vérifiée','séances vérifiées'],ic:'verifie',p:[1,10,40,120,300],v:function(C){return C.D.vie.verif}},
+  {id:'payout',t:'Le toucher de Midas',u:['payout certifié','payouts certifiés'],ic:'payout',p:[1,3,10,25,60],v:function(C){return C.D.vie.payout}},
+  {id:'chal',t:'Les Travaux d’Héraclès',u:['challenge validé','challenges validés'],ic:'chal',p:[1,3,8,20,50],v:function(C){return C.D.vie.chal}},
+  {id:'plume',t:'La voix d’Hermès',u:['publication','publications'],ic:'plume',p:[1,10,40,120,300],v:function(C){return Math.max(C.P.tot.pub||0,psMesPosts())}},
+  {id:'agora',t:'Le Symposium',u:['commentaire','commentaires'],ic:'bulle',p:[1,20,100,300,1000],v:function(C){return C.P.tot.com||0}},
+  {id:'meneur',t:'Le Colosse de Rhodes',u:['abonné','abonnés'],ic:'abonne',p:[1,10,50,200,1000],v:function(C){return Math.max(C.P.tot.abMax||0,psAbonnes())}},
+  {id:'mentor',t:'Mentor',u:['like reçu','likes reçus'],ic:'coeur',p:[10,50,200,1000,5000],v:function(C){return Math.max(C.P.tot.lr||0,psLikesRecus())}},
+  {id:'fidele',t:'Pénélope',u:['jour de visite','jours de visite'],ic:'soleil',p:[7,30,90,180,365],v:function(C){return C.P.tot.vis||0}},
+  {id:'coffres',t:'L’Argonaute',u:['coffre ouvert','coffres ouverts'],ic:'coffre',p:[1,10,30,80,200],v:function(C){return C.P.tot.coffres||0}},
+  {id:'collec',t:'Le trésor de Crésus',u:['objet','objets'],ic:'collection',p:[5,15,30,50,80],v:function(C){return Object.keys(C.P.inv).length}}
 ];
 function psAbonnes(){
   var moi=typeof sfMoi==='function'?sfMoi():'', L=(typeof soc!=='undefined'&&soc.public)||(typeof notif!=='undefined'&&notif.pub)||[];
@@ -108299,7 +108139,7 @@ function psToutReclamer(){
   return B;
 }
 
-/* ═══ LES LOTS (les coffres d'autrefois) ═══ */
+/* ═══ LES COFFRES ═══ */
 function psHasard(){try{var a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]/4294967296}catch(e){return Math.random()}}
 function psTirRarete(T){var tot=0,k;for(k in T)tot+=T[k];var x=psHasard()*tot;for(k in T){x-=T[k];if(x<0)return k}return Object.keys(T)[0]}
 function psCoffreAcheter(t){
@@ -108326,19 +108166,18 @@ function psCoffreOuvrir(t){
   return {o:id,r:rar,doublon:dbl,dr:rb,t:t};
 }
 
-/* ═══ LA BOURSE : la sélection du jour (la même pour tous, elle change à minuit, heure de Paris) ═══
-   L'opportunité du jour (une notation A ou plus, à −20 % de sa cote) et six autres valeurs, à leur cote. */
+/* ═══ L'AGORA : la vitrine du jour (la même pour tous, elle change à minuit, heure de Paris) ═══ */
 function psAgora(iso){
   iso=iso||psAuj();
-  var r=psRng(psHash('agora'+iso)), L=psCotes();
+  var r=psRng(psHash('agora'+iso)), L=Object.keys(PS_OBJ||{}).filter(function(id){var o=PS_OBJ[id];return !o.excl&&!o.depart&&o.r!=='mythique'});
   var une=L.filter(function(id){return PS_RARE[PS_OBJ[id].r].rang>=3});
   var u=une[Math.floor(r()*une.length)];
   var reste=L.filter(function(id){return id!==u});
   var autres=[];while(autres.length<6&&reste.length)autres.push(reste.splice(Math.floor(r()*reste.length),1)[0]);
   autres.sort(function(a,b){return PS_RARE[PS_OBJ[b].r].rang-PS_RARE[PS_OBJ[a].r].rang});
-  return {une:u,uneP:Math.round(psCote(u,iso)*.8),items:autres,fin:psDec(iso,1)};
+  return {une:u,uneP:Math.round(PS_RARE[PS_OBJ[u].r].prix*.8/10)*10,items:autres,fin:psDec(iso,1)};
 }
-function psPrixAgora(id){var A=psAgora();if(id===A.une)return A.uneP;return psCote(id)}
+function psPrixAgora(id){var A=psAgora();if(id===A.une)return A.uneP;var o=psObjet(id);return o?PS_RARE[o.r].prix:0}
 function psAcheter(id){
   if(!psPeut())return {err:'connexion'};
   var A=psAgora();if(id!==A.une&&A.items.indexOf(id)<0)return {err:'absent'};
@@ -108346,12 +108185,12 @@ function psAcheter(id){
   if(P.inv[id])return {err:'deja'};
   if(P.dr<prix)return {err:'dr',manque:prix-P.dr};
   P.dr-=prix;P.inv[id]=1;P.tot.achats=(P.tot.achats||0)+1;
-  psTx(P,{k:'achat',l:o.nom+' acheté à la Bourse',dr:-prix,o:id});
+  psTx(P,{k:'achat',l:o.nom+' acheté à la Néo-Agora',dr:-prix,o:id});
   psChange(true);
   return {ok:1};
 }
 
-/* ═══ LE PORTEFEUILLE (la collection) : porter, retirer, vendre ═══ */
+/* ═══ LA COLLECTION : porter, retirer, vendre ═══ */
 var PS_TYPES=[['cadre','c','Cadres'],['banniere','b','Bannières'],['titre','t','Titres'],['citation','q','Citations'],['cert','k','Certificats']];
 function psFente(type){var x=PS_TYPES.find(function(z){return z[0]===type});return x?x[1]:''}
 function psEquiper(id){
@@ -108409,7 +108248,7 @@ function psPublic(){
   var C=psCalc();if(!C)return null;
   var P=C.P, eq={};['c','b','t','q','k'].forEach(function(f){if(P.eq[f]&&P.inv[P.eq[f]])eq[f]=P.eq[f]});
   var D=psDefis(), dm=D?{k:C.mois.k,v:D.mois.v,q:D.mois.q}:null;
-  var o={s:C.S.id,n:C.N.n,g:C.g,l:C.L.id,w:{k:C.sem.k,g:C.sem.g},m:{k:C.mois.k,g:C.mois.g},d:{k:C.jour.k,g:C.jour.g},f:C.fils,eq:eq,h:psHist30(C),hk:C.jour.k};
+  var o={s:C.S.id,n:C.N.n,g:C.g,l:C.L.id,w:{k:C.sem.k,g:C.sem.g},m:{k:C.mois.k,g:C.mois.g},d:{k:C.jour.k,g:C.jour.g},f:C.fils,eq:eq};
   if(dm)o.dm=dm;
   return o;
 }
@@ -108427,13 +108266,13 @@ async function psPublier(){
     var u=(typeof soc!=='undefined'&&soc.public||[]).find(function(x){return x&&x.uid===currentUser.uid});if(u)u.pass=o}
   catch(e){if(e&&e.code!=='not-found')console.warn('pass, publication :',e&&(e.code||e.message))}
 }
-/* Le Pass d'un autre trader (son profil public) : le niveau et les points de la saison en cours ; ce qu'il porte, quelle
-   que soit la saison. Pour soi, le calcul d'ici (plus frais). */
+/* Le Pass d'un autre trader (son profil public) : le niveau et l'alpha de la saison en cours ; ce qu'il porte, quelle que
+   soit la saison. Pour soi, le calcul d'ici (plus frais). */
 function psDe(uid){
   if(!uid)return null;
   var moi=typeof sfMoi==='function'?sfMoi():(typeof currentUser!=='undefined'&&currentUser&&currentUser.uid);
   if(uid===moi&&psPeut()){var C=psCalc();if(C){var P=C.P,eq={};['c','b','t','q','k'].forEach(function(f){if(P.eq[f]&&P.inv[P.eq[f]])eq[f]=P.eq[f]});
-    return {n:C.N.n,g:C.g,l:C.L.id,eq:eq,moi:1,d:C.jour.g,w:C.sem.g,m:C.mois.g,f:C.fils,h:psHist30(C)}}}
+    return {n:C.N.n,g:C.g,l:C.L.id,eq:eq,moi:1,d:C.jour.g,w:C.sem.g,m:C.mois.g,f:C.fils}}}
   var L=(typeof soc!=='undefined'&&soc.public)||(typeof notif!=='undefined'&&notif.pub)||[];
   if(PS.idxL!==L){PS.idxL=L;PS.idx={};L.forEach(function(u){if(u&&u.uid)PS.idx[u.uid]=u})}
   var u=PS.idx[uid];if(!u||!u.pass||typeof u.pass!=='object')return null;
@@ -108443,11 +108282,8 @@ function psLirePublic(x){
   if(!x||typeof x!=='object')return null;
   var S=psSaison(), eq={};
   if(x.eq&&typeof x.eq==='object')['c','b','t','q','k'].forEach(function(f){var id=x.eq[f];if(typeof id==='string'&&psObjet(id))eq[f]=id});
-  var cur=x.s===S.id, n=cur?Math.max(1,Math.min(PS_NMAX,Number(x.n)||1)):0, h=null;
-  // ses 30 derniers jours, publiés au jour hk : décalés jusqu'à aujourd'hui (les jours d'après, rien de connu)
-  if(cur&&Array.isArray(x.h)&&typeof x.hk==='string'){var dec=psEcart(x.hk,psAuj());
-    if(dec>=0&&dec<30){h=x.h.slice(-30).map(function(v){v=Number(v);return isFinite(v)&&v>0?v:0});while(h.length<30)h.unshift(0);h=h.slice(dec);while(h.length<30)h.push(0)}}
-  return {n:n,g:cur?Math.max(0,Number(x.g)||0):0,l:cur?psLigue(n).id:'',eq:eq,h:h,
+  var cur=x.s===S.id, n=cur?Math.max(1,Math.min(PS_NMAX,Number(x.n)||1)):0;
+  return {n:n,g:cur?Math.max(0,Number(x.g)||0):0,l:cur?psLigue(n).id:'',eq:eq,
     w:cur&&x.w&&x.w.k===psLundi(psAuj())?Number(x.w.g)||0:0,m:cur&&x.m&&x.m.k===psAuj().slice(0,7)?Number(x.m.g)||0:0,
     d:cur&&x.d&&x.d.k===psAuj()?Number(x.d.g)||0:0,f:cur?Number(x.f)||0:0,dm:x.dm&&x.dm.k===psAuj().slice(0,7)?x.dm:null};
 }
@@ -108505,95 +108341,92 @@ function psLirePublic(x){
 })();
 /* ══════════════════════════════════════════════════════════════════════
    LE PASS : LES OBJETS ET LA CARTE DE TRADER (outils/communaute/pass-cosmetiques.js)
-   Ce qu'on gagne sur la piste, dans les lots et à la Bourse, et qu'on porte dans la Communauté — un univers de trading
-   depuis le 29 octobre 2026 (demande de l'utilisateur : « adapter ça au trading… orienté trading et finance ») :
+   Ce qu'on gagne sur la piste, dans les coffres et à la Néo-Agora, et qu'on porte dans la Communauté (mythologie × trading × futur) :
    · les cadres, autour de la photo, partout où elle paraît (le Fil, les commentaires, le profil, le Classement, Explorer) ;
-   · les bannières, le fond de la carte de trader et de l'en-tête du profil (le carnet d'ordres, le ruban de cotes, les
-     bougies japonaises, la volatilité, le palais Brongniart, le Taureau…) ;
+   · les bannières, le fond de la carte de trader et de l'en-tête du profil ;
    · les titres, sous le pseudo (le profil, le Classement, la carte) ; les citations, sur le profil et la carte ;
    · les habillages de certificat : la matière des certificats de payout et de challenge validé que le trader dessine
      (le labyrinthe, la lentille et la lueur ; le montant reste vert, le record reste en or).
-   Six notations (PS_RARE : BB, BBB, A, AA, AAA, le cygne noir) ; excl = seulement sur la piste de la saison ; depart = donnés
-   au départ. Les identifiants d'autrefois restent (ils sont dans les inventaires) : seuls les noms changent. Le sceau du
-   niveau (une capsule grise, le point à la couleur de la ligue, le niveau) suit le pseudo dans le Fil et le Classement.
+   Six raretés (PS_RARE : Mortel, Héroïque, Titan, Olympien, Divin, Primordial) ; excl = seulement sur la piste de la saison ; depart = donnés au départ. Le sceau du niveau
+   (une capsule grise, le point à la couleur de la ligue, le niveau) suit le pseudo dans le Fil et le Classement.
    ══════════════════════════════════════════════════════════════════════ */
 var PS_OBJ={
   // Les cadres
-  'c-verre':{t:'cadre',nom:'Verre',r:'commun',depart:1},
-  'c-ardoise':{t:'cadre',nom:'Graphite',r:'commun',excl:'A10'},
-  'c-nuit':{t:'cadre',nom:'Session de nuit',r:'commun'},
-  'c-acier':{t:'cadre',nom:'Acier',r:'peucommun',excl:'A40'},
-  'c-marbre':{t:'cadre',nom:'Marbre de la Bourse',r:'peucommun'},
+  'c-verre':{t:'cadre',nom:'Verre holographique',r:'commun',depart:1},
+  'c-ardoise':{t:'cadre',nom:'Ardoise d’hoplite',r:'commun',excl:'A10'},
+  'c-nuit':{t:'cadre',nom:'Nyx, session de nuit',r:'commun'},
+  'c-acier':{t:'cadre',nom:'Acier d’Héphaïstos',r:'peucommun',excl:'A40'},
+  'c-marbre':{t:'cadre',nom:'Marbre du parquet',r:'peucommun'},
   'c-bronze':{t:'cadre',nom:'Taureau de bronze',r:'peucommun'},
-  'c-egee':{t:'cadre',nom:'Bleu liquidité',r:'rare',excl:'A80'},
-  'c-meandre':{t:'cadre',nom:'Ruban de cotes',r:'rare'},
-  'c-fil':{t:'cadre',nom:'Ligne de tendance',r:'rare',excl:'B10'},
-  'c-aurore':{t:'cadre',nom:'Pré-ouverture',r:'epique'},
-  'c-pourpre':{t:'cadre',nom:'Volatilité',r:'epique'},
-  'c-obsidienne':{t:'cadre',nom:'Dark pool',r:'epique'},
-  'c-labyrinthe':{t:'cadre',nom:'Carnet d’ordres',r:'legendaire',excl:'A50'},
-  'c-or':{t:'cadre',nom:'Lingot',r:'legendaire'},
-  'c-minotaure':{t:'cadre',nom:'Bull market',r:'mythique',excl:'A100'},
-  'c-olympe':{t:'cadre',nom:'All-time high',r:'mythique'},
+  'c-egee':{t:'cadre',nom:'Égée liquide',r:'rare',excl:'A80'},
+  'c-meandre':{t:'cadre',nom:'Méandre de néon',r:'rare'},
+  'c-fil':{t:'cadre',nom:'Fil d’or optique',r:'rare',excl:'B10'},
+  'c-aurore':{t:'cadre',nom:'Éos, pré-ouverture',r:'epique'},
+  'c-pourpre':{t:'cadre',nom:'Pourpre de Tyr',r:'epique'},
+  'c-obsidienne':{t:'cadre',nom:'Obsidienne dark pool',r:'epique'},
+  'c-labyrinthe':{t:'cadre',nom:'Labyrinthe quantique',r:'legendaire',excl:'A50'},
+  'c-or':{t:'cadre',nom:'Lingot de Mycènes',r:'legendaire'},
+  'c-minotaure':{t:'cadre',nom:'Cyber-Minotaure',r:'mythique',excl:'A100'},
+  'c-olympe':{t:'cadre',nom:'Olympe Exchange',r:'mythique'},
   // Les bannières
-  'b-nuit':{t:'banniere',nom:'Session de nuit',r:'commun',depart:1},
-  'b-ardoise':{t:'banniere',nom:'Graphite',r:'commun'},
-  'b-sable':{t:'banniere',nom:'Or noir',r:'commun'},
-  'b-marbre':{t:'banniere',nom:'Palais Brongniart',r:'peucommun',excl:'A70'},
-  'b-aube':{t:'banniere',nom:'Ouverture de Londres',r:'peucommun'},
-  'b-egee':{t:'banniere',nom:'Liquidité',r:'rare'},
-  'b-bougies':{t:'banniere',nom:'Bougies japonaises',r:'rare'},
-  'b-labyrinthe':{t:'banniere',nom:'Carnet d’ordres',r:'epique',excl:'A25'},
-  'b-meandre':{t:'banniere',nom:'Ruban de cotes',r:'epique',excl:'B30'},
-  'b-aurore':{t:'banniere',nom:'Pré-ouverture',r:'epique'},
-  'b-pourpre':{t:'banniere',nom:'Volatilité',r:'legendaire'},
-  'b-or':{t:'banniere',nom:'Réserve d’or',r:'legendaire',excl:'B70'},
-  'b-minotaure':{t:'banniere',nom:'Le Taureau',r:'mythique',excl:'B100'},
-  'b-olympe':{t:'banniere',nom:'All-time high',r:'mythique'},
+  'b-nuit':{t:'banniere',nom:'Nuit sur le Nasdaq',r:'commun',depart:1},
+  'b-ardoise':{t:'banniere',nom:'Ardoise du desk',r:'commun'},
+  'b-sable':{t:'banniere',nom:'Crète 3000',r:'commun'},
+  'b-marbre':{t:'banniere',nom:'Marbre du parquet',r:'peucommun',excl:'A70'},
+  'b-aube':{t:'banniere',nom:'Pré-marché sur l’Égée',r:'peucommun'},
+  'b-egee':{t:'banniere',nom:'Égée de liquidité',r:'rare'},
+  'b-bougies':{t:'banniere',nom:'Les bougies de Delphes',r:'rare'},
+  'b-labyrinthe':{t:'banniere',nom:'Labyrinthe du carnet',r:'epique',excl:'A25'},
+  'b-meandre':{t:'banniere',nom:'Méandre de néon',r:'epique',excl:'B30'},
+  'b-aurore':{t:'banniere',nom:'Éos, l’ouverture',r:'epique'},
+  'b-pourpre':{t:'banniere',nom:'Comptoir de Tyr',r:'legendaire'},
+  'b-or':{t:'banniere',nom:'Feuille d’or de Midas',r:'legendaire',excl:'B70'},
+  'b-minotaure':{t:'banniere',nom:'Minotaure haussier',r:'mythique',excl:'B100'},
+  'b-olympe':{t:'banniere',nom:'Olympe orbital',r:'mythique'},
   // Les titres
-  't-apprenti':{t:'titre',nom:'Trader en évaluation',r:'commun',depart:1},
-  't-hoplite':{t:'titre',nom:'Scalpeur',r:'commun',excl:'A30'},
-  't-scalpeur':{t:'titre',nom:'Scalpeur de l’ouverture',r:'peucommun'},
-  't-veilleur':{t:'titre',nom:'Veilleur des annonces',r:'peucommun'},
+  't-apprenti':{t:'titre',nom:'Apprenti du Labyrinthe',r:'commun',depart:1},
+  't-hoplite':{t:'titre',nom:'Hoplite du carnet',r:'commun',excl:'A30'},
+  't-scalpeur':{t:'titre',nom:'Scalpeur d’Éos',r:'peucommun'},
+  't-veilleur':{t:'titre',nom:'Sentinelle des annonces',r:'peucommun'},
   't-stoique':{t:'titre',nom:'Stoïque',r:'peucommun'},
-  't-argonaute':{t:'titre',nom:'Swing trader',r:'rare'},
-  't-gardien':{t:'titre',nom:'Gardien du plan',r:'rare'},
-  't-stratege':{t:'titre',nom:'Stratège',r:'rare',excl:'A90'},
-  't-patient':{t:'titre',nom:'Sniper',r:'rare'},
-  't-discipline':{t:'titre',nom:'Main de fer',r:'epique'},
-  't-oracle':{t:'titre',nom:'Lecteur de tape',r:'epique'},
-  't-thesee':{t:'titre',nom:'Trader financé',r:'legendaire',excl:'B50'},
-  't-maitre':{t:'titre',nom:'Maître du risque',r:'legendaire',excl:'A75'},
-  't-heros':{t:'titre',nom:'Pilier du desk',r:'legendaire'},
-  't-minotaure':{t:'titre',nom:'Market maker',r:'mythique'},
+  't-argonaute':{t:'titre',nom:'Argonaute du Nasdaq',r:'rare'},
+  't-gardien':{t:'titre',nom:'Gardien du fil',r:'rare'},
+  't-stratege':{t:'titre',nom:'Stratège quant',r:'rare',excl:'A90'},
+  't-patient':{t:'titre',nom:'Patience d’Ulysse',r:'rare'},
+  't-discipline':{t:'titre',nom:'Main d’Héphaïstos',r:'epique'},
+  't-oracle':{t:'titre',nom:'Oracle de l’order flow',r:'epique'},
+  't-thesee':{t:'titre',nom:'Thésée, tueur de drawdown',r:'legendaire',excl:'B50'},
+  't-maitre':{t:'titre',nom:'Maître du Labyrinthe',r:'legendaire',excl:'A75'},
+  't-heros':{t:'titre',nom:'Héros de la Néo-Agora',r:'legendaire'},
+  't-minotaure':{t:'titre',nom:'Minotaure de Wall Street',r:'mythique'},
   // Les citations
   'q-plan':{t:'citation',nom:'Le plan d’abord, le trade ensuite.',r:'commun',depart:1},
   'q-trade':{t:'citation',nom:'Un trade à la fois.',r:'commun',excl:'A20'},
   'q-stop':{t:'citation',nom:'Mon stop est ma liberté.',r:'commun'},
-  'q-ego':{t:'citation',nom:'Le marché se moque de mon ego.',r:'peucommun',excl:'A60'},
-  'q-patience':{t:'citation',nom:'La patience paie mieux que l’impulsion.',r:'peucommun'},
-  'q-fil':{t:'citation',nom:'Je tiens mon plan.',r:'rare'},
-  'q-calme':{t:'citation',nom:'Le calme est ma meilleure position.',r:'rare'},
+  'q-ego':{t:'citation',nom:'Le marché se moque de l’ego des dieux.',r:'peucommun',excl:'A60'},
+  'q-patience':{t:'citation',nom:'Ulysse a attendu dix ans. J’attends mon setup.',r:'peucommun'},
+  'q-fil':{t:'citation',nom:'Je tiens le fil.',r:'rare'},
+  'q-calme':{t:'citation',nom:'Icare n’avait pas de stop.',r:'rare'},
   'q-process':{t:'citation',nom:'Je juge mon process, pas mon P&L.',r:'epique'},
-  'q-temps':{t:'citation',nom:'Le temps est l’allié du discipliné.',r:'epique'},
-  'q-labyrinthe':{t:'citation',nom:'Le marché sera encore là demain.',r:'legendaire',excl:'B90'},
+  'q-temps':{t:'citation',nom:'Chronos travaille pour le discipliné.',r:'epique'},
+  'q-labyrinthe':{t:'citation',nom:'Chaque labyrinthe a une sortie : mon plan.',r:'legendaire',excl:'B90'},
   // Les habillages de certificat
   'k-labyrinthe':{t:'cert',nom:'Labyrinthe vert',r:'commun',depart:1},
   'k-bronze':{t:'cert',nom:'Taureau de bronze',r:'peucommun'},
-  'k-marbre':{t:'cert',nom:'Marbre de la Bourse',r:'rare'},
-  'k-egee':{t:'cert',nom:'Bleu liquidité',r:'rare'},
-  'k-obsidienne':{t:'cert',nom:'Dark pool',r:'epique'},
-  'k-pourpre':{t:'cert',nom:'Volatilité',r:'epique',excl:'B40'},
-  'k-minotaure':{t:'cert',nom:'Bull market',r:'legendaire'}
+  'k-marbre':{t:'cert',nom:'Marbre du parquet',r:'rare'},
+  'k-egee':{t:'cert',nom:'Égée liquide',r:'rare'},
+  'k-obsidienne':{t:'cert',nom:'Obsidienne dark pool',r:'epique'},
+  'k-pourpre':{t:'cert',nom:'Pourpre de Tyr',r:'epique',excl:'B40'},
+  'k-minotaure':{t:'cert',nom:'Cyber-Minotaure',r:'legendaire'}
 };
 var PS_TYPE_NOM={cadre:'Cadre',banniere:'Bannière',titre:'Titre',citation:'Citation',cert:'Certificat'};
-// D'où vient un objet de la saison (la piste) ; les autres : les lots et la Bourse.
+// D'où vient un objet de la saison (la piste) ; les autres : les coffres et la Néo-Agora.
 function psObjSource(id){
   var o=psObjet(id);if(!o)return '';
   if(o.depart)return 'Donné au départ';
-  if(o.excl){var v=o.excl.charAt(0),n=o.excl.slice(1);return 'Piste de la saison · niveau '+n+(v==='B'?', voie financée':'')}
-  if(o.r==='mythique')return 'Bloc institutionnel';
-  return 'Lots et Bourse';
+  if(o.excl){var v=o.excl.charAt(0),n=o.excl.slice(1);return 'Piste de la saison · niveau '+n+(v==='B'?', voie d’Ariane':'')}
+  if(o.r==='mythique')return 'Coffre du Minotaure';
+  return 'Coffres et Néo-Agora';
 }
 // Les couleurs d'un cadre (le dessin de la carte de trader en image).
 var PS_CADRE_CV={
@@ -108604,8 +108437,7 @@ var PS_CADRE_CV={
   'c-labyrinthe':['#F3DC8A','#3A2A08','#E7C25A','#2A1E06'],'c-or':['#FFF3C2','#C9971F','#FFE38A','#8A6512'],'c-minotaure':['#FF4FB0','#FFC93C','#FF8AD0','#7A1F52'],
   'c-olympe':['#FFFFFF','#BDE3FF','#FFE38A','#E2A6FF']
 };
-// Les bannières en image : le fond, la lueur, le motif (le carnet d'ordres, le ruban de cotes, les bougies, la volatilité,
-// la courbe d'un plus haut historique, le taureau).
+// Les bannières en image : le fond, la lueur, le motif (lignes du labyrinthe, méandre, bougies, taureau).
 var PS_BAN_CV={
   'b-nuit':{f:['#141833','#07080f'],l:'rgba(110,123,255,.35)'},
   'b-ardoise':{f:['#2C2C2E','#0E0E10'],l:'rgba(255,255,255,.08)'},
@@ -108614,13 +108446,13 @@ var PS_BAN_CV={
   'b-aube':{f:['#1a1430','#a8603f'],l:'rgba(242,184,128,.35)'},
   'b-egee':{f:['#06294f','#021428'],l:'rgba(143,208,255,.35)',m:'vagues'},
   'b-bougies':{f:['#1c1c1f','#0a0a0c'],l:'rgba(255,255,255,.08)',m:'bougies'},
-  'b-labyrinthe':{f:['#17120a','#050403'],l:'rgba(231,194,90,.28)',m:'carnet'},
-  'b-meandre':{f:['#1d1709','#070604'],l:'rgba(231,194,90,.26)',m:'ruban'},
+  'b-labyrinthe':{f:['#17120a','#050403'],l:'rgba(231,194,90,.28)',m:'labyrinthe'},
+  'b-meandre':{f:['#1d1709','#070604'],l:'rgba(231,194,90,.26)',m:'meandre'},
   'b-aurore':{f:['#2a145a','#d9734a'],l:'rgba(242,192,122,.35)'},
-  'b-pourpre':{f:['#3D1060','#12041F'],l:'rgba(226,166,255,.32)',m:'zigzag'},
+  'b-pourpre':{f:['#3D1060','#12041F'],l:'rgba(226,166,255,.32)',m:'meandre'},
   'b-or':{f:['#3a2a08','#c9971f'],l:'rgba(255,240,184,.45)'},
   'b-minotaure':{f:['#4a0f33','#120309'],l:'rgba(255,79,176,.4)',m:'taureau'},
-  'b-olympe':{f:['#25324a','#0b1120'],l:'rgba(255,255,255,.4)',m:'ath'}
+  'b-olympe':{f:['#25324a','#0b1120'],l:'rgba(255,255,255,.4)',m:'nuages'}
 };
 // Les habillages de certificat : la matière (le labyrinthe, la lentille, la lueur) ; le montant reste vert, le record en or.
 var PS_SKIN={
@@ -108660,7 +108492,7 @@ function psCadrer(h,uid){
   return h.replace('class="','class="ps-cad ps-'+c+' ');
 }
 
-/* ═══ L'APERÇU D'UN OBJET (le portefeuille, la Bourse, la piste, un lot exécuté) ═══ */
+/* ═══ L'APERÇU D'UN OBJET (le trésor, la Néo-Agora, la piste, un coffre ouvert) ═══ */
 function psAvMoi(cls){
   var moi=typeof sfMoi==='function'?sfMoi():'';
   var P=typeof socProfil==='function'?socProfil():{};
@@ -108681,7 +108513,7 @@ function psApercuHTML(id,taille){
   return '';
 }
 function psCadrerForce(h,id){return h.replace('class="','class="ps-cad ps-'+id+' ')}
-// Le taureau en filigrane de la bannière de la ligue Blue chip.
+// Le taureau en filigrane de la bannière du Minotaure.
 function psBanX(id){return id==='b-minotaure'?'<span class="ps-ban-x" aria-hidden="true"><svg viewBox="0 0 120 120"><use href="#jd-seal"/></svg></span>':''}
 // Le labyrinthe crétois des aperçus de certificat (un symbole SVG posé une fois dans la page).
 function psSymboles(){
@@ -108695,55 +108527,28 @@ function psSymboles(){
   document.body.appendChild(s);
 }
 
-/* ═══ LA CARTE DE TRADER : une fiche de cotation ═══
-   o : {uid, pseudo, n, l, g, d, h, eq, k:[[libellé, valeur]], moi, cls}. La bannière en fond ; en tête le symbole de
-   cotation du trader (« $EYNISS ») et la marque ; la photo dans son cadre et l'emblème du niveau, le pseudo, le titre, la
-   ligue ; le cours (ses points de la saison) et sa variation du jour, la courbe de ses 30 derniers jours ; le niveau
-   suivant ; quatre chiffres (jamais un montant) ; la citation. */
-// Le symbole de cotation d'un trader : son pseudo en capitales, sans accents ni signes, six caractères au plus.
-function psTicker(nom){var t=String(nom||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);return t||'MNT'}
-// La variation du jour d'un cours : « +120 · +10,3 % » (les points ne descendent jamais : au pire, inchangé).
-function psVarTxt(g,d){
-  d=Math.max(0,Number(d)||0);if(!d)return 'Inchangé';
-  var av=Math.max(0,(Number(g)||0)-d);
-  return '+'+psNb(d)+(av>0?' · +'+(d/av*100).toLocaleString('fr-FR',{maximumFractionDigits:d/av>=.1?0:1})+' %':'');
-}
-// La courbe des 30 derniers jours (h : les points gagnés chaque jour, du plus ancien à aujourd'hui ; g : le cours du jour),
-// en trait plein, sans aire ; le point du jour au bout.
-function psSparkSVG(h,g,cls){
-  if(!Array.isArray(h)||!h.length)return '';
-  var tot=h.reduce(function(a,v){return a+(Number(v)||0)},0), c=Math.max(0,(Number(g)||0)-tot), L=[c];
-  h.forEach(function(v){c+=Number(v)||0;L.push(c)});
-  var mn=L[0], mx=L[L.length-1], W=120, H=32, n=L.length-1;
-  var y=function(v){return mx>mn?H-3-(v-mn)/(mx-mn)*(H-8):H/2};
-  var pts=L.map(function(v,i){return (i/n*W).toFixed(1)+','+y(v).toFixed(1)}).join(' ');
-  return '<svg class="ps-sp'+(cls?' '+cls:'')+'" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true">'
-    +'<polyline points="'+pts+'" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>'
-    +'<circle cx="'+W+'" cy="'+y(L[n]).toFixed(1)+'" r="3" fill="currentColor"/></svg>';
-}
+/* ═══ LA CARTE DE TRADER ═══
+   o : {uid, pseudo, n, l, g, eq, k:[[libellé, valeur]], moi, cls}. La bannière en fond, la photo dans son cadre et le sceau
+   du niveau, le pseudo, le titre, la ligue et la saison ; l'alpha vers le niveau suivant ; quatre chiffres ; la citation. */
 function psCarteHTML(o){
   o=o||{};var eq=o.eq||{}, n=o.n|0, L=n?psLigue(n):null, ban=eq.b&&PS_OBJ[eq.b]?eq.b:'b-nuit', S=psSaison();
   var av=psAvBrut(o.uid,o.pseudo||'?','xl');
   if(eq.c&&PS_OBJ[eq.c])av=psCadrerForce(av,eq.c);
-  var N=o.N||(o.g!=null?psNiveau(o.g):null), tq=eq.t&&PS_OBJ[eq.t], qq=eq.q&&PS_OBJ[eq.q], d=Math.max(0,Number(o.d)||0), tk=psTicker(o.pseudo);
+  var N=o.N||(o.g!=null?psNiveau(o.g):null), tq=eq.t&&PS_OBJ[eq.t], qq=eq.q&&PS_OBJ[eq.q];
   return '<div class="ps-tc ps-ban ps-'+ban+(o.cls?' '+o.cls:'')+'" data-carre data-lx="non" data-casse="non">'
     +psBanX(ban)
-    +'<div class="ps-tc-top"><span class="ps-tc-tk" aria-label="'+esc('Symbole de cotation : '+tk)+'">$'+esc(tk)+'</span>'
-      +'<span class="ps-tc-m" aria-hidden="true"><svg viewBox="0 0 120 120"><use href="#jd-seal"/></svg>MINOTOR</span></div>'
     +'<div class="ps-tc-h">'
       +'<span class="ps-tc-av">'+av+(n?'<span class="ps-tc-em l-'+L.id+'" aria-hidden="true"><b>'+n+'</b></span>':'')+'</span>'
       +'<span class="ps-tc-id"><b class="ps-tc-ps">'+esc(o.pseudo||'Trader')+'</b>'
         +(tq?'<span class="ps-titre" data-r="'+tq.r+'"><i style="--c:'+PS_RARE[tq.r].c+'"></i>'+esc(tq.nom)+'</span>':'')
-        +(n?'<span class="ps-tc-lg"><i style="--c:'+L.c+'"></i>Ligue '+L.nom+' · Niveau '+n+'</span>':'<span class="ps-tc-lg">Pas encore coté cette saison</span>')+'</span>'
+        +(n?'<span class="ps-tc-lg"><i style="--c:'+L.c+'"></i>Ligue '+L.nom+' · Niveau '+n+'</span>':'<span class="ps-tc-lg">Pas encore dans la saison</span>')+'</span>'
     +'</div>'
-    +(N?'<div class="ps-tc-xp">'
-        +'<span class="ps-tc-px" aria-label="'+esc('Cours de la saison '+S.nom+' : '+psNb(N.g)+' points, '+psVarTxt(N.g,d).replace('+','plus ')+' aujourd’hui')+'"><b>'+psNb(N.g)+'</b><em>pts</em></span>'
-        +'<span class="ps-tc-var'+(d>0?' hausse':'')+'" aria-hidden="true">'+(d>0?'▲ ':'')+psVarTxt(N.g,d)+'</span>'
-        +(o.h&&o.h.length?'<span class="ps-tc-sp" aria-hidden="true">'+psSparkSVG(o.h,N.g)+'<em>30 jours</em></span>':'')
-        +'<span class="ps-tc-xp-p" role="img" aria-label="'+(N.max?'Niveau maximal':'Niveau '+(N.n+1)+' dans '+psNb(N.reste)+' points')+'"><i style="--p:'+N.p.toFixed(3)+'"></i></span>'
-        +'<span class="ps-tc-xp-t">'+esc(S.nom)+'</span><span class="ps-tc-xp-s">'+(N.max?'Niveau maximal':'Niveau '+(N.n+1)+' dans '+psNb(N.reste)+' pts')+'</span></div>':'')
+    +(N?'<div class="ps-tc-xp"><span class="ps-tc-xp-t"><b>'+psNb(N.g)+'</b> alpha · '+esc(S.nom)+'</span>'
+      +'<span class="ps-tc-xp-p" role="img" aria-label="'+(N.max?'Niveau maximal':'Niveau '+(N.n+1)+' dans '+psNb(N.reste)+' alpha')+'"><i style="--p:'+N.p.toFixed(3)+'"></i></span>'
+      +'<span class="ps-tc-xp-s">'+(N.max?'Niveau maximal':'Niveau '+(N.n+1)+' dans '+psNb(N.reste))+'</span></div>':'')
     +((o.k||[]).length?'<div class="ps-tc-k">'+o.k.map(function(x){return '<span><b>'+esc(String(x[1]))+'</b><em>'+esc(x[0])+'</em></span>'}).join('')+'</div>':'')
     +(qq?'<q class="ps-cit ps-tc-q">'+esc(qq.nom)+'</q>':'')
+    +'<span class="ps-tc-m" aria-hidden="true"><svg viewBox="0 0 120 120"><use href="#jd-seal"/></svg>MINOTOR</span>'
   +'</div>';
 }
 function psNb(n){return Math.round(Number(n)||0).toLocaleString('fr-FR')}
@@ -108754,12 +108559,12 @@ function psCarteDe(uid,cls){
   var st=u.stats||{}, k=[];
   if(p&&p.moi&&typeof psCalc==='function'){
     var C=psCalc(), d=getUserData()||{}, s=typeof socStats==='function'?socStats(d):{};st=s;
-    k=[['Payouts certifiés',s.nPay||0],['Challenges validés',s.val||0],['Bilans tenus',C.fils],['Séances vérifiées',C.D.vie.verif]];
-    return psCarteHTML({uid:uid,pseudo:nom,n:C.N.n,N:C.N,d:C.jour.g,h:psHist30(C),eq:p.eq,k:k,moi:1,cls:cls});
+    k=[['Payouts certifiés',s.nPay||0],['Challenges validés',s.val||0],['Fils d’Ariane',C.fils],['Séances vérifiées',C.D.vie.verif]];
+    return psCarteHTML({uid:uid,pseudo:nom,n:C.N.n,N:C.N,eq:p.eq,k:k,moi:1,cls:cls});
   }
   var sv=0;Object.keys(st.jours||{}).forEach(function(i){if(Number((st.jours[i]||{}).sv)>0)sv++});
-  k=[['Payouts certifiés',Number(st.nPay)||0],['Challenges validés',Number(st.val)||0],['Bilans tenus',p?p.f||0:0],['Séances vérifiées',sv]];
-  return psCarteHTML({uid:uid,pseudo:nom,n:p?p.n:0,g:p&&p.n?p.g:null,d:p?p.d:0,h:p&&p.n?p.h:null,eq:p?p.eq:{},k:k,cls:cls});
+  k=[['Payouts certifiés',Number(st.nPay)||0],['Challenges validés',Number(st.val)||0],['Fils d’Ariane',p?p.f||0:0],['Séances vérifiées',sv]];
+  return psCarteHTML({uid:uid,pseudo:nom,n:p?p.n:0,g:p&&p.n?p.g:null,eq:p?p.eq:{},k:k,cls:cls});
 }
 
 /* ═══ LA CARTE EN IMAGE (1080 × 1350) : la télécharger, la partager ═══ */
@@ -108781,9 +108586,7 @@ async function psCarteImage(uid){
   if(bull)x.drawImage(bull,80,78,68,68);
   x.fillStyle='#FFFFFF';x.font='600 30px -apple-system, Inter, sans-serif';x.textBaseline='alphabetic';x.fillText('MINOTOR',164,118);
   x.fillStyle='rgba(243,220,138,.85)';x.font='600 14px -apple-system, Inter, sans-serif';x.fillText('TRADING',166,142);
-  // le symbole de cotation, la saison
-  x.textAlign='right';x.fillStyle='#FFFFFF';x.font='800 40px ui-monospace, "SF Mono", Menlo, monospace';x.fillText('$'+psTicker(nom),W-80,120);
-  x.fillStyle='rgba(255,255,255,.62)';x.font='600 22px -apple-system, Inter, sans-serif';x.fillText('Saison '+S.n+' · '+S.nom,W-80,154);x.textAlign='left';
+  x.textAlign='right';x.fillStyle='rgba(255,255,255,.7)';x.font='600 22px -apple-system, Inter, sans-serif';x.fillText('Saison '+S.n+' · '+S.nom,W-80,118);x.textAlign='left';
   // la photo et son cadre
   var cx=W/2, cy=470, R=170;
   var Cc=PS_CADRE_CV[eq.c];
@@ -108803,30 +108606,14 @@ async function psCarteImage(uid){
   var t=nom;while(x.measureText(t).width>W-160&&t.length>3)t=t.slice(0,-1);x.fillText(t,cx,cy+R+128);
   var tq=eq.t&&PS_OBJ[eq.t];
   if(tq){x.font='600 34px -apple-system, Inter, sans-serif';x.fillStyle='rgba(235,235,245,.78)';x.fillText(tq.nom,cx,cy+R+180)}
-  if(L){x.font='600 26px -apple-system, Inter, sans-serif';x.fillStyle=L.c;x.fillText('LIGUE '+L.nom.toUpperCase()+' · NIVEAU '+p.n,cx,cy+R+(tq?228:180))}
-  // le cours (les points de la saison), sa variation du jour et la courbe des 30 jours ; puis le niveau suivant
-  if(N){
-    var d=C?C.jour.g:Math.max(0,Number(p.d)||0), hh=C?psHist30(C):p.h;
-    x.textAlign='left';x.font='800 72px -apple-system, "SF Pro Display", Inter, sans-serif';x.fillStyle='#FFFFFF';
-    var px=psNb(N.g), wpx=x.measureText(px).width;x.font='600 30px -apple-system, Inter, sans-serif';var wpt=x.measureText(' pts').width;
-    var vt=(d>0?'▲ ':'')+psVarTxt(N.g,d)+(d>0?' aujourd’hui':'');var wv=x.measureText(vt).width+36, tw=wpx+wpt+28+wv, x0=cx-tw/2;
-    x.font='800 72px -apple-system, "SF Pro Display", Inter, sans-serif';x.fillText(px,x0,958);
-    x.font='600 30px -apple-system, Inter, sans-serif';x.fillStyle='rgba(235,235,245,.7)';x.fillText(' pts',x0+wpx,958);
-    var vx=x0+wpx+wpt+28;x.fillStyle=d>0?'#30D158':'#3A3A3C';psCvRR(x,vx,918,wv,48,24);x.fill();
-    x.fillStyle=d>0?'#0b0b0d':'#FFFFFF';x.font='700 26px -apple-system, Inter, sans-serif';x.fillText(vt,vx+18,951);
-    if(Array.isArray(hh)&&hh.length){
-      var tot=hh.reduce(function(a,v){return a+(Number(v)||0)},0), c0=Math.max(0,N.g-tot), Lc=[c0];hh.forEach(function(v){c0+=Number(v)||0;Lc.push(c0)});
-      var mn=Lc[0], mx=Lc[Lc.length-1], sx=140, sw=W-280, sy=995, sh=60;
-      x.strokeStyle='rgba(255,255,255,.92)';x.lineWidth=5;x.lineJoin='round';x.lineCap='round';x.beginPath();
-      Lc.forEach(function(v,i){var X=sx+i/(Lc.length-1)*sw, Y=mx>mn?sy+sh-(v-mn)/(mx-mn)*sh:sy+sh/2;x[i?'lineTo':'moveTo'](X,Y)});x.stroke();
-    }
-    var bx=140,by=1088,bw=W-280;x.fillStyle='#2C2C2E';psCvRR(x,bx,by,bw,14,7);x.fill();x.fillStyle=L?L.c:'#FFFFFF';psCvRR(x,bx,by,Math.max(14,bw*N.p),14,7);x.fill();
-    x.textAlign='center';x.font='600 24px -apple-system, Inter, sans-serif';x.fillStyle='rgba(235,235,245,.7)';x.fillText(N.max?'Niveau maximal':'Niveau '+(N.n+1)+' dans '+psNb(N.reste)+' pts',cx,by+50);
-  }
+  if(L){x.font='600 26px -apple-system, Inter, sans-serif';x.fillStyle=L.c;x.fillText('Ligue '+L.nom.toUpperCase()+' · NIVEAU '+p.n,cx,cy+R+(tq?228:180))}
+  // l'alpha vers le niveau suivant
+  if(N){var bx=140,by=1010,bw=W-280;x.fillStyle='#2C2C2E';psCvRR(x,bx,by,bw,16,8);x.fill();x.fillStyle='#FFFFFF';psCvRR(x,bx,by,Math.max(16,bw*N.p),16,8);x.fill();
+    x.font='600 24px -apple-system, Inter, sans-serif';x.fillStyle='rgba(235,235,245,.7)';x.fillText(psNb(N.g)+' alpha · '+(N.max?'niveau maximal':'niveau '+(N.n+1)+' dans '+psNb(N.reste)),cx,by+56)}
   // la citation
   var qq=eq.q&&PS_OBJ[eq.q];
-  if(qq){x.textAlign='center';x.font='italic 500 40px "Cormorant Garamond", Georgia, serif';x.fillStyle='rgba(255,255,255,.88)';x.fillText('« '+qq.nom+' »',cx,1210)}
-  x.textAlign='center';x.font='600 22px -apple-system, Inter, sans-serif';x.fillStyle='rgba(255,255,255,.55)';x.fillText('minotortrading.com',cx,H-60);
+  if(qq){x.font='italic 500 40px "Cormorant Garamond", Georgia, serif';x.fillStyle='rgba(255,255,255,.88)';x.fillText('« '+qq.nom+' »',cx,1170)}
+  x.font='600 22px -apple-system, Inter, sans-serif';x.fillStyle='rgba(255,255,255,.55)';x.fillText('minotortrading.com',cx,H-70);
   x.textAlign='left';
   return cv;
 }
@@ -108839,14 +108626,9 @@ function psCvEmbleme(x,cx,cy,r,L,n){
 }
 function psCvMotif(x,m,W,H,bull){
   if(!m)return;x.save();
-  // le carnet d'ordres : des barres de profondeur de part et d'autre du prix
-  if(m==='carnet'){x.fillStyle='rgba(231,194,90,.16)';for(var ry=40,ri=0;ry<H;ry+=34,ri++){var lw=80+((ri*97)%420);x.fillRect(ri%2?W-lw:0,ry,lw,20)}}
-  // le ruban de cotes : des lignes de cotes qui défilent
-  else if(m==='ruban'){x.fillStyle='rgba(231,194,90,.18)';for(var ty=30,ti=0;ty<H;ty+=46,ti++)for(var tx=(ti%3)*-40;tx<W;tx+=120){x.fillRect(tx,ty,58,10);x.fillRect(tx+66,ty,22,10)}}
-  // la volatilité : une ligne qui zigzague
-  else if(m==='zigzag'){x.strokeStyle='rgba(226,166,255,.2)';x.lineWidth=4;for(var zy=120;zy<H;zy+=220){x.beginPath();for(var zx=0,zi=0;zx<=W+60;zx+=60,zi++)x[zi?'lineTo':'moveTo'](zx,zy+((zi*53)%5-2)*26);x.stroke()}}
-  // un plus haut historique : une courbe qui monte jusqu'au coin
-  else if(m==='ath'){x.strokeStyle='rgba(255,255,255,.22)';x.lineWidth=5;x.beginPath();for(var ax=0;ax<=W;ax+=36){var ay=H*.88-Math.pow(ax/W,1.6)*H*.7+((ax/36)%3-1)*18;x[ax?'lineTo':'moveTo'](ax,ay)}x.stroke()}
+  if(m==='labyrinthe'||m==='meandre'){x.strokeStyle='rgba(231,194,90,.22)';x.lineWidth=3;var s=m==='meandre'?60:96;
+    for(var yy=0;yy<H;yy+=s)for(var xx=0;xx<W;xx+=s){x.beginPath();if(m==='meandre'){x.moveTo(xx,yy+s-8);x.lineTo(xx+s-8,yy+s-8);x.lineTo(xx+s-8,yy+8);x.lineTo(xx+12,yy+8);x.lineTo(xx+12,yy+s-24);x.lineTo(xx+s-24,yy+s-24);x.lineTo(xx+s-24,yy+24)}
+      else{x.strokeRect(xx+8,yy+8,s-16,s-16);x.strokeRect(xx+24,yy+24,s-48,s-48);x.moveTo(xx+s/2,yy+8);x.lineTo(xx+s/2,yy+24)}x.stroke()}}
   else if(m==='bougies'){for(var i=0;i<26;i++){var bx=i*44+10, h=60+((i*37)%90), by=150+((i*53)%300);x.fillStyle='rgba(142,142,147,.22)';x.fillRect(bx,by,16,h);x.fillRect(bx+7,by-24,2,h+48)}}
   else if(m==='vagues'){x.strokeStyle='rgba(143,208,255,.14)';x.lineWidth=2;for(var r=40;r<W*1.4;r+=26){x.beginPath();x.arc(W/2,H*1.15,r,Math.PI,2*Math.PI);x.stroke()}}
   else if(m==='veines'){x.strokeStyle='rgba(255,255,255,.12)';x.lineWidth=2;for(var k=0;k<7;k++){x.beginPath();x.moveTo(-50,k*200);x.bezierCurveTo(300,k*200+120,700,k*200-140,W+50,k*200+60);x.stroke()}}
@@ -108887,31 +108669,25 @@ async function psCartePartager(uid){
 })();
 /* ══════════════════════════════════════════════════════════════════════
    LE PASS : LA PAGE (outils/communaute/pass.js, avec pass.css ; préfixe ps, état PSU)
-   La sixième rubrique de la Communauté, « Le Pass » (et sa capsule dans la barre de la Communauté en plein écran), dans un
-   univers de trading et de finance depuis le 29 octobre 2026 (« adapter ça au trading… orienté trading et finance ») :
-   · en tête, le bandeau des cotes de la Communauté (chaque trader coté cette saison, son cours et sa variation du jour,
-     qui défile), ta carte de trader en fiche de cotation (ton symbole « $PSEUDO », ton cours en points, sa variation, la
-     courbe de tes 30 jours ; à télécharger, à partager) et la saison : le niveau dans son emblème, la ligue (Micro cap →
-     Blue chip), les points vers le niveau suivant, ceux du jour et de la semaine, ta constance, tes ticks, et « Tout
-     réclamer » (la seule action principale) ;
-   · sept onglets : Saison (la piste à deux voies — évaluation et financée —, de 1 à 100, et les grandes récompenses),
-     Défis (du jour, de la semaine, du mois, les premiers pas), Lots (les ouvrir — un ordre qui s'exécute —, les acheter),
-     Bourse (l'indice, l'opportunité du jour, la sélection à la cote), Portefeuille (sa valeur à la cote, porter, vendre au
-     prix acheteur), Succès (les échelles) et Historique (la courbe de la saison, les points jour par jour, tes mouvements).
+   La sixième rubrique de la Communauté, « Le Pass » (et sa capsule dans la barre de la Communauté en plein écran) :
+   · en tête, ta carte de trader (la bannière, le cadre, le sceau du niveau, le titre, la citation ; à télécharger, à
+     partager) et la saison : le niveau dans son emblème, l'alpha vers le niveau suivant, la ligue, l'alpha du jour et
+     de la semaine, les fils d'Ariane, les deltas, et « Tout réclamer » (la seule action principale) ;
+   · sept onglets : Saison (la piste à deux voies, de 1 à 100, et les grandes récompenses), Défis (du jour, de la semaine,
+     du mois, les premiers pas), Coffres (les ouvrir, les acheter), Néo-Agora (la vitrine du jour), Trésor (porter, vendre),
+     Succès (les échelles) et Grand Livre (l'alpha jour par jour, tes mouvements).
    Rien de natif, aucun title ; les chiffres comptent à l'arrivée, rien ne bouge en mouvement réduit ; pas de confettis.
    ══════════════════════════════════════════════════════════════════════ */
 var PSU={onglet:'saison',col:'cadre',ag:'tout',tic:0,ouv:null,pisteX:null,arr:true,ppOuv:false};
-// Les identifiants d'autrefois restent (coffres, agora, collection, activite) : seuls les noms changent.
-var PS_ONGLETS=[['saison','Saison','piste'],['defis','Défis','defis'],['coffres','Lots','coffre'],['agora','Bourse','agora'],['collection','Portefeuille','collection'],['succes','Succès','trophee'],['activite','Historique','activite']];
+var PS_ONGLETS=[['saison','Saison','piste'],['defis','Défis','defis'],['coffres','Coffres','coffre'],['agora','Néo-Agora','agora'],['collection','Trésor','collection'],['succes','Succès','trophee'],['activite','Grand Livre','activite']];
 var PS_SF={soleil:'sun_max',discipline:'checkmark_shield',etoile:'star_fill',equation:'function',journal:'square_pencil',verifie:'checkmark_seal',
   payout:'money_dollar_circle',chal:'flag',plume:'square_pencil',bulle:'chat_bubble',coeur:'heart_fill',sondage:'chart_bar',suivre:'person_badge_plus',
-  abonne:'person_2',trophee:'rosette',coffre:'doc_text',collection:'briefcase',profil:'person_crop_circle',photo:'camera',cadre:'person_crop_circle',
-  agora:'graph_square',piste:'arrow_up_right',defis:'scope',activite:'chart_bar_square',verrou:'lock',coche:'checkmark',droite:'chevron_right',gauche:'chevron_left',
-  partager:'square_arrow_up',telecharger:'arrow_down_to_line',temps:'timer',flamme:'flame',podium:'chart_bar',eclat:'sparkles',fil:'checkmark_shield',croix:'xmark'};
+  abonne:'person_2',trophee:'rosette',coffre:'archivebox',collection:'square_stack_3d_up',profil:'person_crop_circle',photo:'camera',cadre:'person_crop_circle',
+  agora:'building_columns',piste:'sparkles',defis:'scope',activite:'list_bullet',verrou:'lock',coche:'checkmark',droite:'chevron_right',gauche:'chevron_left',
+  partager:'square_arrow_up',telecharger:'arrow_down_to_line',temps:'timer',flamme:'flame',podium:'chart_bar',eclat:'sparkles',fil:'link',croix:'xmark'};
 function psI(n,cls){
   if(n==='arobase')return '<svg class="ps-ic ps-ic-tr'+(cls?' '+cls:'')+'" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0zm0 0v1.5a2.5 2.5 0 0 0 5 0V12a9 9 0 1 0-3.5 7.1"/></svg>';
-  // Le tick, la monnaie du Pass : un jeton d'argent frappé d'une marche de cotation.
-  if(n==='drachme')return '<svg class="ps-ic ps-dr-ic'+(cls?' '+cls:'')+'" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" fill="#D1D1D6"/><circle cx="12" cy="12" r="7" fill="none" stroke="#8E8E93" stroke-width="1.2"/><path d="M7.4 15.4h3.1v-3.2h3v-3.4h3.1" fill="none" stroke="#1C1C1E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  if(n==='drachme')return '<svg class="ps-ic ps-dr-ic'+(cls?' '+cls:'')+'" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" fill="#E7C25A"/><circle cx="12" cy="12" r="7" fill="none" stroke="#8A6512" stroke-width="1.2"/><path d="M12 7.6l4 7.6H8z" fill="none" stroke="#5E4300" stroke-width="1.6" stroke-linejoin="round"/></svg>';
   var s=PS_SF[n];
   if(s&&typeof jdSF==='function')return jdSF(s,'ps-ic'+(cls?' '+cls:''));
   return typeof cmI==='function'?cmI(n):'';
@@ -108919,7 +108695,7 @@ function psI(n,cls){
 function psCalmeU(){return document.documentElement.classList.contains('v2-calme')||!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)}
 function psPl(n,s,p){return psNb(n)+' '+(Math.abs(n)>1?(p||s+'s'):s)}
 function psDr(n,cls){return '<span class="ps-dr'+(cls?' '+cls:'')+'">'+psI('drachme')+'<b>'+psNb(n)+'</b></span>'}
-function psGl(n){return '<span class="ps-gl"><b>+'+psNb(n)+'</b> pts</span>'}
+function psGl(n){return '<span class="ps-gl"><b>+'+psNb(n)+'</b> alpha</span>'}
 function psRecHTML(R){
   if(!R)return '';
   var out=[];
@@ -109001,12 +108777,11 @@ function psTabsTouche(e){
   if(j<0)return;e.preventDefault();j=(j+L.length)%L.length;L[j].focus();psOnglet(L[j].id.slice(5));
 }
 
-/* ═══ EN TÊTE : le bandeau des cotes, ta carte de trader et ta saison ═══ */
+/* ═══ EN TÊTE : ta carte de trader et ta saison ═══ */
 function psHeroHTML(C){
   var S=C.S, N=C.N, L=C.L, Ls=psLigueSuiv(N.n), R=psAReclamer(), moi=typeof sfMoi==='function'?sfMoi():'';
   var rang=psRangSemaine(C);
   return '<b class="ps-mot" aria-hidden="true" style="--n:'+S.mot.length+'">'+esc(S.mot)+'</b>'
-    +psTapeHTML(C)
     +'<div class="ps-h-g">'+psCarteDe(moi,'ps-tc-moi')
       +'<div class="ps-tc-act"><button type="button" class="ps-b" onclick="psCartePartager()">'+psI('partager')+'<span>Partager ma carte</span></button>'
       +'<button type="button" class="ps-b ps-rond" aria-label="Télécharger ma carte en image" data-tip="Télécharger ma carte en image" onclick="psCarteTelecharger()">'+psI('telecharger')+'</button></div></div>'
@@ -109017,48 +108792,25 @@ function psHeroHTML(C){
         +'<span class="ps-niv-t"><h2>Niveau <span data-ps-n="'+N.n+'">'+N.n+'</span></h2>'
           +'<span class="ps-lg"><i style="--c:'+L.c+'"></i>Ligue '+L.nom+(Ls?'<em> · ligue '+Ls.nom+' au niveau '+Ls.de+'</em>':'')+'</span></span>'
       +'</div>'
-      +'<div class="ps-xp" style="--c:'+L.c+'"><span class="ps-xp-l"><b data-ps-n="'+N.g+'">'+psNb(N.g)+'</b> points de la saison</span>'
+      +'<div class="ps-xp" style="--c:'+L.c+'"><span class="ps-xp-l"><b data-ps-n="'+N.g+'">'+psNb(N.g)+'</b> alpha de la saison</span>'
         +'<span class="ps-xp-r">'+(N.max?'Niveau maximal':psNb(N.reste)+' avant le niveau '+(N.n+1))+'</span>'
         +'<span class="ps-xp-p" role="progressbar" aria-label="Vers le niveau '+(N.n+1)+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(N.p*100)+'"><i style="--p:'+N.p.toFixed(4)+'"></i></span></div>'
       +'<div class="ps-ks">'
-        +psK('soleil','Aujourd’hui','+'+psNb(C.jour.g),'Les points gagnés aujourd’hui')
-        +psK('flamme','Cette semaine','+'+psNb(C.sem.g),(rang?'Tu es '+rang.txt+' de la semaine au classement de la saison':'Les points de la semaine, depuis lundi'),rang?'psRangVoir()':'')
-        +psK('fil','Constance',psNb(C.fils),'Tes bilans de Discipline de la saison : la voie financée les demande, comme la règle de constance d’une prop firm')
-        +'<span class="ps-k ps-k-dr" data-tip="Les ticks : la monnaie du Pass, pour les lots et la Bourse">'+psI('drachme')+'<span><b data-ps-dr="'+C.P.dr+'">'+psNb(C.P.dr)+'</b><em>Ticks</em></span></span>'
+        +psK('soleil','Aujourd’hui','+'+psNb(C.jour.g),'L’alpha gagné aujourd’hui')
+        +psK('flamme','Cette semaine','+'+psNb(C.sem.g),(rang?'Tu es '+rang.txt+' de la semaine dans le Classement de l’alpha':'L’alpha de la semaine, depuis lundi'),rang?'psRangVoir()':'')
+        +psK('fil','Fils d’Ariane',psNb(C.fils),'Tes bilans de Discipline de la saison : la voie d’Ariane les demande')
+        +'<span class="ps-k ps-k-dr" data-tip="Les deltas (Δ) : la monnaie du Pass, pour les coffres et la Néo-Agora">'+psI('drachme')+'<span><b data-ps-dr="'+C.P.dr+'">'+psNb(C.P.dr)+'</b><em>Deltas</em></span></span>'
       +'</div>'
       +(R.n?'<div class="ps-rec"><span class="ps-rec-t"><b>'+psPl(R.n,'récompense')+'</b> '+(R.n>1?'t’attendent':'t’attend')+'</span>'
           +'<button type="button" class="ps-b ps-or" onclick="psToutClic()">'+psI('eclat')+'<span>Tout réclamer</span></button></div>'
         :'<div class="ps-rec vide"><span class="ps-rec-t">'+psI('coche')+'Tout est réclamé · la prochaine récompense au niveau '+Math.min(PS_NMAX,N.n+1)+'</span></div>')
     +'</div>';
 }
-// Le bandeau des cotes : les traders de la Communauté cotés cette saison (toi compris), leur symbole, leur cours et leur
-// variation du jour, qui défile comme un ruban de Bourse (il s'arrête au survol et au focus ; immobile en mouvement
-// réduit, il défile alors à la main). Un clic ouvre le profil. Rien sans un autre trader coté.
-function psTapeL(C){
-  var L=(typeof soc!=='undefined'&&soc.public)||[], moi=typeof sfMoi==='function'?sfMoi():'', out=[];
-  L.forEach(function(u){if(!u||!u.uid||u.uid===moi||u.prive||!u.pass)return;var p=psLirePublic(u.pass);if(!p||!p.n)return;
-    out.push({uid:u.uid,nom:(typeof sf!=='undefined'&&sf.noms&&sf.noms[u.uid])||u.pseudo||'Trader',g:p.g,d:p.d,c:psLigue(p.n).c})});
-  if(!out.length)return [];
-  var P=typeof socProfil==='function'?socProfil():{};
-  out.push({uid:moi,nom:P.pseudo||'Toi',g:C.g,d:C.jour.g,c:C.L.c,moi:1});
-  return out.sort(function(a,b){return b.g-a.g}).slice(0,24);
-}
-function psTapePct(g,d){d=Math.max(0,Number(d)||0);var av=(Number(g)||0)-d;if(!d)return '0 %';if(av<=0)return '+'+psNb(d);return '+'+(d/av*100).toLocaleString('fr-FR',{maximumFractionDigits:1})+' %'}
-function psTapeHTML(C){
-  var L=psTapeL(C);if(!L.length)return '';
-  var it=function(x,cache){return '<button type="button" class="ps-tp-i'+(x.moi?' moi':'')+'"'+(cache?' tabindex="-1" aria-hidden="true"':'')
-    +' aria-label="'+esc((x.moi?'Toi':x.nom)+' : '+psNb(x.g)+' points, '+(x.d>0?'plus '+psNb(x.d)+' aujourd’hui':'inchangé aujourd’hui'))+'" onclick="psTapeVoir(\''+esc(x.uid)+'\')">'
-    +'<i style="--c:'+x.c+'" aria-hidden="true"></i><b>$'+esc(psTicker(x.nom))+'</b><span>'+psNb(x.g)+'</span><em class="'+(x.d>0?'hausse':'egal')+'">'+(x.d>0?'▲ ':'')+psTapePct(x.g,x.d)+'</em></button>'};
-  var a=L.map(function(x){return it(x)}).join(''), b=L.map(function(x){return it(x,1)}).join('');
-  return '<div class="ps-tape" role="group" aria-label="La cote de la Communauté : les traders cotés cette saison" style="--n:'+L.length+'">'
-    +'<span class="ps-tp-t" aria-hidden="true">'+psI('agora')+'Cote</span><div class="ps-tp-v"><div class="ps-tp-r">'+a+b+'</div></div></div>';
-}
-function psTapeVoir(uid){if(typeof sfProfil==='function'&&uid)sfProfil(uid)}
 function psK(ic,l,v,tip,clic){
   return '<'+(clic?'button type="button" onclick="'+clic+'"':'span')+' class="ps-k" data-tip="'+esc(tip)+'">'+psI(ic)+'<span><b>'+v+'</b><em>'+esc(l)+'</em></span></'+(clic?'button':'span')+'>';
 }
 function psJoursTxt(S){var n=psJoursRestants(S);return n>1?'encore '+n+' jours':n===1?'dernier jour':'terminée'}
-// Ta place au classement de la saison, cette semaine (des profils publics de la saison).
+// Ta place dans le Classement de l'alpha, cette semaine (des profils publics de la saison).
 function psRangSemaine(C){
   var L=(typeof soc!=='undefined'&&soc.public)||[];if(!L.length)return null;
   var moi=sfMoi(), mien=C.sem.g, mieux=0, n=0;
@@ -109089,18 +108841,18 @@ function psSaisonHTML(C){
   for(var n=1;n<=PS_NMAX;n++)cols+=psColHTML(C,n);
   var p=Math.max(0,Math.min(1,(C.N.n-1+C.N.p)/(PS_NMAX-1)));
   var piste='<div class="ps-pw">'
-    +'<div class="ps-pl" aria-hidden="true"><span class="ps-pl-v a">'+psI('piste')+'<b>Voie évaluation</b><em>Chaque niveau</em></span>'
-      +'<span class="ps-pl-v b">'+psI('fil')+'<b>Voie financée</b><em>'+psPl(C.fils,'bilan')+' de Discipline</em></span></div>'
+    +'<div class="ps-pl" aria-hidden="true"><span class="ps-pl-v a">'+psI('piste')+'<b>Voie du trader</b><em>Chaque niveau</em></span>'
+      +'<span class="ps-pl-v b">'+psI('fil')+'<b>Voie d’Ariane</b><em>'+psPl(C.fils,'fil')+' d’Ariane</em></span></div>'
     +'<div class="ps-pv"><button type="button" class="ps-b ps-rond ps-pg" aria-label="Niveaux précédents" onclick="psPisteDefiler(-1)">'+psI('gauche')+'</button>'
       +'<div class="ps-piste" id="ps-piste" role="list" tabindex="0" aria-label="La piste de la saison, du niveau 1 au niveau 100" onscroll="psPisteBords(this)" onkeydown="psPisteTouche(event)" style="--p:'+p.toFixed(4)+'">'
         +'<span class="ps-rail" aria-hidden="true"><i></i></span>'+cols+'</div>'
       +'<button type="button" class="ps-b ps-rond ps-pd" aria-label="Niveaux suivants" onclick="psPisteDefiler(1)">'+psI('droite')+'</button></div>'
     +'<div class="ps-p-bas"><button type="button" class="ps-lien" onclick="psPisteCaler(true,true)">'+psI('piste')+'Revenir à mon niveau</button>'
-      +'<span class="ps-p-note">'+psI('fil')+'Comme chez une prop firm, la voie financée s’ouvre à la constance : '+psFilRequis(10)+' bilans de Discipline dans la saison pour le niveau 10, '+psFilRequis(50)+' pour le 50.</span></div>'
+      +'<span class="ps-p-note">'+psI('fil')+'La voie d’Ariane demande des bilans de Discipline dans la saison : '+psFilRequis(10)+' pour le niveau 10, '+psFilRequis(50)+' pour le 50.</span></div>'
   +'</div>';
-  return psSec('La piste de la saison','Monte de niveau avec tes points : chaque niveau a sa récompense, et la voie financée la sienne.',piste,'ps-sec-piste')
+  return psSec('La piste de la saison','Monte de niveau avec ton alpha : chaque niveau a sa récompense, et la voie d’Ariane la sienne.',piste,'ps-sec-piste')
     +psSec('Les grandes récompenses','Seulement sur la piste de la saison '+esc(C.S.nom)+'.',psGrandesHTML(C),'ps-sec-gr')
-    +psSec('D’où viennent tes points','Rien ne demande de trader ni de gagner : ta cote monte avec tes habitudes.',psSourcesHTML(),'ps-sec-src');
+    +psSec('D’où vient ton alpha','Ton vrai alpha, c’est ta discipline : rien ne demande de trader ni de gagner.',psSourcesHTML(),'ps-sec-src');
 }
 function psColHTML(C,n){
   var etat=n<C.N.n?'passe':n===C.N.n?'ici':'loin';
@@ -109111,13 +108863,13 @@ function psColHTML(C,n){
 function psCaseHTML(C,n,v){
   var R=psRecompense(n,v), e=psCase(C,n,v), o=R.o?psObjet(R.o):null;
   var ap=o?psApercuHTML(R.o,'s'):R.co?psCoffreSVG(R.co,'s'):'<span class="ps-ap-dr">'+psI('drachme')+'</span>';
-  var lib=o?o.nom:R.co?PS_COFFRES[R.co].nom:psNb(R.dr)+' ticks';
+  var lib=o?o.nom:R.co?PS_COFFRES[R.co].nom:psNb(R.dr)+' deltas';
   var sous=o?'<span class="ps-cr"><i class="ps-rd" style="--c:'+PS_RARE[o.r].c+'"></i>'+PS_RARE[o.r].nom+'</span>':'';
   var pied=e==='fait'?'<span class="ps-cs fait">'+psI('coche')+'Réclamé</span>'
     :e==='pret'?'<button type="button" class="ps-b ps-recl" onclick="psReclamerClic('+n+',\''+v+'\',this)">Réclamer</button>'
-    :e==='ariane'?'<span class="ps-cs ar" data-tip="'+esc('La voie financée demande '+psFilRequis(n)+' bilans de Discipline dans la saison ; tu en as '+C.fils)+'">'+psI('fil')+C.fils+' / '+psFilRequis(n)+'</span>'
+    :e==='ariane'?'<span class="ps-cs ar" data-tip="'+esc('La voie d’Ariane demande '+psFilRequis(n)+' bilans de Discipline dans la saison ; tu en as '+C.fils)+'">'+psI('fil')+C.fils+' / '+psFilRequis(n)+'</span>'
     :'<span class="ps-cs vr">'+psI('verrou')+'Niveau '+n+'</span>';
-  return '<div class="ps-rc '+v+' e-'+e+(o?' r-'+o.r:'')+'" aria-label="'+esc((v==='b'?'Voie financée':'Voie évaluation')+', niveau '+n+' : '+lib+' — '+{fait:'réclamé',pret:'à réclamer',ariane:'il manque des bilans de Discipline',verrou:'pas encore atteint'}[e])+'">'
+  return '<div class="ps-rc '+v+' e-'+e+(o?' r-'+o.r:'')+'" aria-label="'+esc((v==='b'?'Voie d’Ariane':'Voie du trader')+', niveau '+n+' : '+lib+' — '+{fait:'réclamé',pret:'à réclamer',ariane:'il manque des bilans de Discipline',verrou:'pas encore atteint'}[e])+'">'
     +'<span class="ps-rc-ap">'+ap+'</span><span class="ps-rc-l">'+esc(lib)+'</span>'+sous+pied+'</div>';
 }
 function psGrandesHTML(C){
@@ -109127,10 +108879,10 @@ function psGrandesHTML(C){
   L.sort(function(a,b){return PS_RARE[psObjet(b.o).r].rang-PS_RARE[psObjet(a.o).r].rang||a.n-b.n});
   return '<div class="ps-gr">'+L.slice(0,8).map(function(x){
     var o=psObjet(x.o), e=psCase(C,x.n,x.v), a=C.P.inv[x.o];
-    return '<button type="button" class="ps-grc r-'+o.r+(a?' a':'')+'" onclick="psPisteAller('+x.n+')" aria-label="'+esc(o.nom+', '+PS_RARE[o.r].l+', niveau '+x.n+(x.v==='b'?' de la voie financée':'')+(a?' : à toi':''))+'">'
+    return '<button type="button" class="ps-grc r-'+o.r+(a?' a':'')+'" onclick="psPisteAller('+x.n+')" aria-label="'+esc(o.nom+', '+PS_RARE[o.r].nom+', niveau '+x.n+(x.v==='b'?' de la voie d’Ariane':'')+(a?' : à toi':''))+'">'
       +'<span class="ps-grc-ap">'+(o.t==='titre'||o.t==='citation'?'<span class="ps-ap-sym'+(o.t==='citation'?' ps-ap-q':'')+'" style="--c:'+PS_RARE[o.r].c+'" aria-hidden="true">'+(o.t==='citation'?'“':psI('trophee'))+'</span>':psApercuHTML(x.o,'m'))+'</span>'
       +'<span class="ps-grc-t"><span class="ps-cr"><i class="ps-rd" style="--c:'+PS_RARE[o.r].c+'"></i>'+PS_RARE[o.r].nom+' · '+PS_TYPE_NOM[o.t]+'</span><b>'+esc(o.nom)+'</b>'
-        +'<em>'+(a?psI('coche')+'À toi':e==='pret'?'À réclamer':(x.v==='b'?'Voie financée · ':'')+'Niveau '+x.n)+'</em></span></button>';
+        +'<em>'+(a?psI('coche')+'À toi':e==='pret'?'À réclamer':(x.v==='b'?'Voie d’Ariane · ':'')+'Niveau '+x.n)+'</em></span></button>';
   }).join('')+'</div>';
 }
 function psSourcesHTML(){
@@ -109210,19 +108962,15 @@ function psDefiMoisParticipants(M){
   return n?psPl(n,'trader')+' en route'+(f?' · '+f+' l’'+(f>1?'ont':'a')+' déjà fini':''):'';
 }
 
-/* ── Les lots : des tickets d'ordre ── */
-// Un lot : un ticket d'ordre, son bandeau à la couleur de sa taille (micro, mini, standard, bloc), ses lignes, ses bougies.
-var PS_LOT_C={bronze:['#E2A26C','#6B3F1C'],argent:['#E5E5EA','#636366'],or:['#FFE38A','#8A6512'],minotaure:['#9FB8FF','#2A3F8F']};
+/* ── Coffres ── */
 function psCoffreSVG(t,taille){
-  var c=PS_LOT_C[t]||['#AEAEB2','#3A3A3C'], g='psg-'+t+'-'+(taille||'m'), K=PS_COFFRES[t];
-  return '<svg class="ps-co ps-co-'+t+(taille?' t-'+taille:'')+'" viewBox="0 0 120 100" aria-hidden="true"><defs><linearGradient id="'+g+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+c[0]+'"/><stop offset="1" stop-color="'+c[1]+'"/></linearGradient></defs>'
-    +'<g class="ps-co-c"><rect x="16" y="10" width="88" height="80" rx="11" fill="#141416" stroke="url(#'+g+')" stroke-width="2"/>'
-    +'<path d="M16 21a11 11 0 0 1 11-11h66a11 11 0 0 1 11 11v8H16z" fill="url(#'+g+')"/>'
-    +'<text x="60" y="25.5" text-anchor="middle" font-family="-apple-system,Inter,sans-serif" font-size="10" font-weight="800" letter-spacing=".08em" fill="#0b0b0d">'+esc(((K&&K.court)||'').toUpperCase())+'</text>'
-    +'<rect x="26" y="40" width="34" height="5" rx="2.5" fill="#48484A"/><rect x="26" y="51" width="24" height="5" rx="2.5" fill="#3A3A3C"/><rect x="26" y="62" width="30" height="5" rx="2.5" fill="#3A3A3C"/>'
-    +'<g fill="#AEAEB2"><rect x="70" y="47" width="6" height="14" rx="1.2"/><rect x="72.4" y="42" width="1.2" height="24"/><rect x="81" y="41" width="6" height="12" rx="1.2"/><rect x="83.4" y="37" width="1.2" height="21"/><rect x="92" y="36" width="6" height="11" rx="1.2"/><rect x="94.4" y="32" width="1.2" height="19"/></g>'
-    +'<path d="M24 76h72" stroke="#3A3A3C" stroke-width="1.6" stroke-dasharray="3 3"/></g>'
-    +'<g class="ps-co-l"><circle cx="60" cy="83" r="3" fill="url(#'+g+')"/></g></svg>';
+  var c={bronze:['#E2A26C','#6B3F1C'],argent:['#E5E5EA','#636366'],or:['#FFE38A','#8A6512'],minotaure:['#FF8AD0','#5c0f3b']}[t]||['#AEAEB2','#3A3A3C'];
+  return '<svg class="ps-co ps-co-'+t+(taille?' t-'+taille:'')+'" viewBox="0 0 120 100" aria-hidden="true"><defs><linearGradient id="psg-'+t+'-'+(taille||'m')+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+c[0]+'"/><stop offset="1" stop-color="'+c[1]+'"/></linearGradient></defs>'
+    +'<g class="ps-co-c"><rect x="14" y="44" width="92" height="48" rx="8" fill="#141416"/><rect x="14" y="44" width="92" height="48" rx="8" fill="url(#psg-'+t+'-'+(taille||'m')+')" opacity=".9"/>'
+    +'<rect x="20" y="50" width="80" height="36" rx="5" fill="#0b0b0d" opacity=".55"/><path d="M14 60h92" stroke="#0b0b0d" stroke-opacity=".5" stroke-width="2"/></g>'
+    +'<g class="ps-co-l"><path d="M14 46c0-14 10-26 24-26h44c14 0 24 12 24 26z" fill="url(#psg-'+t+'-'+(taille||'m')+')"/><path d="M14 46h92" stroke="#0b0b0d" stroke-opacity=".55" stroke-width="2"/>'
+    +'<rect x="52" y="38" width="16" height="18" rx="4" fill="#0b0b0d" opacity=".85"/><circle cx="60" cy="47" r="3" fill="'+c[0]+'"/></g>'
+    +'<svg x="44" y="58" width="32" height="32" viewBox="0 0 120 120"><use href="#jd-seal" opacity=".85"/></svg></svg>';
 }
 function psCoffresHTML(C){
   var P=C.P;
@@ -109231,66 +108979,44 @@ function psCoffresHTML(C){
     var tir=Object.keys(K.tir).map(function(r){return '<li><i class="ps-rd" style="--c:'+PS_RARE[r].c+'"></i><span>'+PS_RARE[r].nom+'</span><b>'+K.tir[r]+' %</b></li>'}).join('');
     return '<div class="ps-cof c-'+t+(n?' a':'')+'"><span class="ps-cof-v">'+psCoffreSVG(t)+(n?'<em class="ps-cof-n" aria-label="'+n+' à ouvrir">×'+n+'</em>':'')+'</span>'
       +'<b class="ps-cof-t">'+esc(K.nom)+'</b>'
-      +'<ul class="ps-cof-tir" aria-label="Les notations qu’il peut contenir">'+tir+'</ul>'
+      +'<ul class="ps-cof-tir" aria-label="Ce qu’il peut contenir">'+tir+'</ul>'
       +'<span class="ps-cof-a">'
         +(n?'<button type="button" class="ps-b ps-recl" onclick="psOuvrirClic(\''+t+'\',this)">Ouvrir</button>':'')
-        +'<button type="button" class="ps-b'+(peut?'':' off')+'" onclick="psAcheterCoffreClic(\''+t+'\',this)"'+(peut?'':' aria-disabled="true" data-tip="'+esc('Il te manque '+psNb(K.prix-P.dr)+' ticks')+'"')+'>Acheter · '+psDr(K.prix)+'</button>'
+        +'<button type="button" class="ps-b'+(peut?'':' off')+'" onclick="psAcheterCoffreClic(\''+t+'\',this)"'+(peut?'':' aria-disabled="true" data-tip="'+esc('Il te manque '+psNb(K.prix-P.dr)+' deltas')+'"')+'>Acheter · '+psDr(K.prix)+'</button>'
       +'</span></div>';
   };
-  return psSec('Tes lots','Chacun s’exécute comme un ordre au marché et livre un objet, noté de BB à AAA — et parfois un cygne noir. Un objet que tu as déjà se vend au prix acheteur (40 % de sa cote).','<div class="ps-cofs">'+PS_COFFRES_ORDRE.map(carte).join('')+'</div>','ps-sec-cof',
+  return psSec('Tes coffres','Chacun cache un objet forgé dans le Labyrinthe. Un objet que tu as déjà se change en deltas (40 % de son prix).','<div class="ps-cofs">'+PS_COFFRES_ORDRE.map(carte).join('')+'</div>','ps-sec-cof',
       '<span class="ps-fin">'+psDr(P.dr)+'</span>')
     +psSec('Où les gagner','',
-      '<ul class="ps-src"><li><span class="ps-tu">'+psI('piste')+'</span><span class="ps-src-l">La piste de la saison</span><span class="ps-src-v"><em>micro, mini, standard, bloc</em></span></li>'
-      +'<li><span class="ps-tu">'+psI('defis')+'</span><span class="ps-src-l">Les trois défis du jour, de la semaine ; le défi du mois</span><span class="ps-src-v"><em>micro, mini, standard</em></span></li>'
-      +'<li><span class="ps-tu">'+psI('drachme')+'</span><span class="ps-src-l">Avec tes ticks</span><span class="ps-src-v"><em>de 300 à 5 000</em></span></li></ul>','ps-sec-src');
+      '<ul class="ps-src"><li><span class="ps-tu">'+psI('piste')+'</span><span class="ps-src-l">La piste de la saison</span><span class="ps-src-v"><em>Hermès, Ploutos, Midas, Minotaure</em></span></li>'
+      +'<li><span class="ps-tu">'+psI('defis')+'</span><span class="ps-src-l">Les trois défis du jour, de la semaine ; le défi du mois</span><span class="ps-src-v"><em>Hermès, Ploutos, Midas</em></span></li>'
+      +'<li><span class="ps-tu">'+psI('drachme')+'</span><span class="ps-src-l">Avec tes deltas</span><span class="ps-src-v"><em>de 300 à 5 000</em></span></li></ul>','ps-sec-src');
 }
 
-/* ── La Bourse : l'indice, l'opportunité du jour, la sélection à la cote ── */
+/* ── L'Agora ── */
 var PS_AG_F=[['tout','Tout'],['cadre','Cadres'],['banniere','Bannières'],['titre','Titres'],['citation','Citations'],['cert','Certificats']];
-// Une variation en capsule pleine, comme l'appli Bourse : verte en hausse, rouge en baisse, grise inchangée.
-function psVarHTML(v,cls){
-  var p=Math.round(v*1000)/10, k=p>0?'hausse':p<0?'baisse':'egal';
-  return '<span class="ps-vr '+k+(cls?' '+cls:'')+'">'+(p>0?'+':p<0?'−':'')+Math.abs(p).toLocaleString('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1})+' %</span>';
-}
-// Une petite courbe (30 jours) en trait plein ; sa couleur suit le sens de la période (vert, rouge, gris), sans aire.
-function psCourbeSVG(L,cls){
-  if(!L||L.length<2)return '';
-  var mn=Math.min.apply(null,L), mx=Math.max.apply(null,L), W=100, H=30, n=L.length-1, k=L[n]>L[0]?'hausse':L[n]<L[0]?'baisse':'egal';
-  var y=function(v){return mx>mn?H-2-(v-mn)/(mx-mn)*(H-4):H/2};
-  return '<svg class="ps-cb '+k+(cls?' '+cls:'')+'" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true"><polyline points="'+L.map(function(v,i){return (i/n*W).toFixed(1)+','+y(v).toFixed(1)}).join(' ')+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>';
-}
 function psAgoraHTML(C){
-  var A=psAgora(), P=C.P, U=psObjet(A.une), aU=!!P.inv[A.une], auj=psAuj();
-  var ix=psIndice(auj), ixH=[];for(var i=29;i>=0;i--)ixH.push(psIndice(psDec(auj,-i)));
-  var ixV=ixH[28]?(ix-ixH[28])/ixH[28]:0;
-  var tete='<div class="ps-ix"><span class="ps-ix-t"><span class="ps-sur">'+psI('agora')+'L’indice de la Bourse</span>'
-      +'<b>'+ix.toLocaleString('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1})+'</b>'+psVarHTML(ixV)
-      +'<em>La cote moyenne des objets face à leur prix de notation, base 1 000 · 30 jours</em></span>'
-    +'<span class="ps-ix-c" role="img" aria-label="'+esc('L’indice sur 30 jours, de '+ixH[0].toFixed(1)+' à '+ix.toFixed(1))+'">'+psCourbeSVG(ixH)+'</span></div>';
-  var cU=psCote(A.une);
+  var A=psAgora(), P=C.P, U=psObjet(A.une), aU=!!P.inv[A.une];
   var une='<div class="ps-une r-'+U.r+'"><span class="ps-une-ap">'+psApercuHTML(A.une,'l')+'</span>'
-    +'<span class="ps-une-t"><span class="ps-sur">'+psI('eclat')+'L’opportunité du jour</span>'
+    +'<span class="ps-une-t"><span class="ps-sur">'+psI('eclat')+'À la une aujourd’hui</span>'
       +'<span class="ps-cr"><i class="ps-rd" style="--c:'+PS_RARE[U.r].c+'"></i>'+PS_RARE[U.r].nom+' · '+PS_TYPE_NOM[U.t]+'</span><b>'+esc(U.nom)+'</b>'
-      +'<span class="ps-une-c">'+psCourbeSVG(psCoteSerie(A.une,30))+psVarHTML(psCoteVar(A.une))+'</span>'
-      +'<span class="ps-px"><s aria-label="'+esc('Cote : '+psNb(cU)+' ticks')+'">'+psNb(cU)+'</s>'+psDr(A.uneP)+'<em>−20 %</em></span>'
+      +'<span class="ps-px"><s>'+psNb(PS_RARE[U.r].prix)+'</s>'+psDr(A.uneP)+'<em>−20 %</em></span>'
       +psAchatBtn(A.une,A.uneP,aU,P)+'</span></div>';
   var L=A.items.filter(function(id){return PSU.ag==='tout'||psObjet(id).t===PSU.ag});
-  var seg='<div class="ps-seg" role="radiogroup" aria-label="Filtrer la Bourse" onkeydown="psSegTouche(event)">'+PS_AG_F.map(function(x){var on=PSU.ag===x[0];
+  var seg='<div class="ps-seg" role="radiogroup" aria-label="Filtrer la Néo-Agora" onkeydown="psSegTouche(event)">'+PS_AG_F.map(function(x){var on=PSU.ag===x[0];
     return '<button type="button" role="radio" aria-checked="'+on+'" tabindex="'+(on?0:-1)+'" class="'+(on?'on':'')+'" onclick="PSU.ag=\''+x[0]+'\';psOnglet(\'agora\')">'+x[1]+'</button>'}).join('')+'</div>';
-  var liste='<ul class="ps-wl" aria-label="La sélection du jour, à la cote">'+(L.length?L.map(function(id){var o=psObjet(id), a=!!P.inv[id], px=psPrixAgora(id);
-    return '<li class="ps-agc r-'+o.r+(a?' a':'')+'"><span class="ps-agc-ap">'+psApercuHTML(id,'s')+'</span>'
-      +'<span class="ps-wl-t"><b>'+esc(o.nom)+'</b><span class="ps-cr"><i class="ps-rd" style="--c:'+PS_RARE[o.r].c+'"></i>'+PS_RARE[o.r].nom+' · '+PS_TYPE_NOM[o.t]+'</span></span>'
-      +'<span class="ps-wl-c">'+psCourbeSVG(psCoteSerie(id,30))+'</span>'
-      +'<span class="ps-wl-p"><b>'+psNb(px)+'</b>'+psVarHTML(psCoteVar(id))+'</span>'
-      +psAchatBtn(id,px,a,P)+'</li>'}).join(''):'<li class="ps-vide-t">Rien de ce genre aujourd’hui : la sélection change à minuit.</li>')+'</ul>';
-  return psSec('La Bourse','La cote de chaque objet bouge chaque jour à minuit, la même pour toute la Communauté. On achète à la cote ; on revend au prix acheteur (40 %).',tete+une,'ps-sec-une',
-      '<span class="ps-fin">'+psI('temps')+'Nouvelle séance dans <time data-ps-fin="'+A.fin+'">'+psRebours(A.fin)+'</time></span>')
-    +psSec('La sélection du jour','Six valeurs à leur cote, en ticks.',seg+liste,'ps-sec-ag','<span class="ps-fin">'+psDr(P.dr)+'</span>');
+  var grille='<div class="ps-ag">'+(L.length?L.map(function(id){var o=psObjet(id), a=!!P.inv[id], px=psPrixAgora(id);
+    return '<div class="ps-agc r-'+o.r+(a?' a':'')+'"><span class="ps-agc-ap">'+psApercuHTML(id,'m')+'</span>'
+      +'<span class="ps-cr"><i class="ps-rd" style="--c:'+PS_RARE[o.r].c+'"></i>'+PS_RARE[o.r].nom+' · '+PS_TYPE_NOM[o.t]+'</span><b>'+esc(o.nom)+'</b>'
+      +psAchatBtn(id,px,a,P)+'</div>'}).join(''):'<p class="ps-vide-t">Rien de ce genre aujourd’hui : la vitrine change à minuit.</p>')+'</div>';
+  return psSec('La Néo-Agora','Le marché des dieux : la vitrine change chaque jour à minuit, la même pour toute la Communauté.',une,'ps-sec-une',
+      '<span class="ps-fin">'+psI('temps')+'Nouvelle vitrine dans <time data-ps-fin="'+A.fin+'">'+psRebours(A.fin)+'</time></span>')
+    +psSec('Dans la vitrine','',seg+grille,'ps-sec-ag','<span class="ps-fin">'+psDr(P.dr)+'</span>');
 }
 function psAchatBtn(id,px,a,P){
   if(a)return '<span class="ps-cs fait">'+psI('coche')+'À toi</span>';
   var peut=P.dr>=px;
-  return '<button type="button" class="ps-b'+(peut?'':' off')+'" onclick="psAcheterClic(\''+id+'\',this)"'+(peut?'':' aria-disabled="true" data-tip="'+esc('Il te manque '+psNb(px-P.dr)+' ticks')+'"')+' aria-label="'+esc('Acheter '+psObjet(id).nom+' pour '+psNb(px)+' ticks')+'">Acheter · '+psDr(px)+'</button>';
+  return '<button type="button" class="ps-b'+(peut?'':' off')+'" onclick="psAcheterClic(\''+id+'\',this)"'+(peut?'':' aria-disabled="true" data-tip="'+esc('Il te manque '+psNb(px-P.dr)+' deltas')+'"')+'>Acheter · '+psDr(px)+'</button>';
 }
 function psSegTouche(e){
   var g=e.currentTarget, L=[].slice.call(g.querySelectorAll('[role=radio]')), i=L.indexOf(document.activeElement);if(i<0)return;
@@ -109299,9 +109025,9 @@ function psSegTouche(e){
   requestAnimationFrame(function(){var g2=id?document.getElementById(id):document.querySelector('#ps .ps-seg');var b=g2&&g2.querySelectorAll('[role=radio]')[j];if(b)b.focus()});
 }
 
-/* ── Le portefeuille : sa valeur à la cote, porter, vendre au prix acheteur ── */
+/* ── La collection ── */
 function psCollectionHTML(C){
-  var P=C.P, moi=sfMoi(), auj=psAuj();
+  var P=C.P, moi=sfMoi();
   var seg='<div class="ps-seg" id="ps-col-seg" role="radiogroup" aria-label="Le genre d’objet" onkeydown="psSegTouche(event)">'+PS_TYPES.map(function(x){var on=PSU.col===x[0];
     var tous=Object.keys(PS_OBJ).filter(function(id){return PS_OBJ[id].t===x[0]}), a=tous.filter(function(id){return P.inv[id]}).length;
     return '<button type="button" role="radio" aria-checked="'+on+'" tabindex="'+(on?0:-1)+'" class="'+(on?'on':'')+'" onclick="PSU.col=\''+x[0]+'\';psOnglet(\'collection\')">'+x[2]+'<em>'+a+'/'+tous.length+'</em></button>'}).join('')+'</div>';
@@ -109313,20 +109039,12 @@ function psCollectionHTML(C){
   var grille='<div class="ps-obs">'+sans+ids.map(function(id){var o=PS_OBJ[id], a=!!P.inv[id], on=porte===id;
     return '<div class="ps-ob r-'+o.r+(a?' a':' non')+(on?' porte':'')+'"><span class="ps-ob-ap">'+psApercuHTML(id,'m')+(a?'':'<span class="ps-ob-v">'+psI('verrou')+'</span>')+'</span>'
       +'<span class="ps-cr"><i class="ps-rd" style="--c:'+PS_RARE[o.r].c+'"></i>'+PS_RARE[o.r].nom+'</span><b>'+esc(o.nom)+'</b>'
-      +'<span class="ps-ob-q" aria-label="'+esc('Cote du jour : '+psNb(psCote(id))+' ticks')+'">'+psNb(psCote(id))+psI('drachme')+psVarHTML(psCoteVar(id),'p')+'</span>'
       +(a?(on?'<span class="ps-cs fait">'+psI('coche')+'Porté</span>':'<span class="ps-ob-a"><button type="button" class="ps-b" onclick="psPorterClic(\''+id+'\',this)">Porter</button>'
-          +(!o.depart?'<button type="button" class="ps-lien" onclick="psVendreClic(\''+id+'\')" aria-label="Vendre '+esc(o.nom)+' au prix acheteur, '+psRemb(id)+' ticks">Vendre · '+psNb(psRemb(id))+'</button>':'')+'</span>')
+          +(!o.depart?'<button type="button" class="ps-lien" onclick="psVendreClic(\''+id+'\')" aria-label="Vendre '+esc(o.nom)+' pour '+psRemb(id)+' deltas">Vendre · '+psNb(psRemb(id))+'</button>':'')+'</span>')
         :'<em class="ps-ob-src">'+esc(psObjSource(id))+'</em>')+'</div>'}).join('')+'</div>';
   var tot=Object.keys(PS_OBJ).length, aT=Object.keys(P.inv).filter(function(id){return PS_OBJ[id]}).length;
-  // La valeur du portefeuille à la cote, sa variation du jour et sa courbe des 30 jours.
-  var V=[];for(var i=29;i>=0;i--)V.push(psValeur(P,psDec(auj,-i)));
-  var v=V[29], vV=V[28]?(v-V[28])/V[28]:0, nP=['c','b','t','q'].filter(function(k){return P.eq[k]&&P.inv[P.eq[k]]}).length;
-  var val='<div class="ps-ix ps-pfv"><span class="ps-ix-t"><span class="ps-sur">'+psI('collection')+'La valeur de ton portefeuille</span>'
-      +'<b>'+psNb(v)+'<em> ticks</em></b>'+psVarHTML(vV)
-      +'<em>'+psPl(aT,'objet')+' sur '+tot+' · '+(nP?nP+' porté'+(nP>1?'s':''):'rien de porté')+' · revendu, il rapporterait '+psNb(Math.round(v*.4))+' ticks (le prix acheteur)</em></span>'
-    +'<span class="ps-ix-c" role="img" aria-label="'+esc('La valeur du portefeuille sur 30 jours, de '+psNb(V[0])+' à '+psNb(v)+' ticks')+'">'+psCourbeSVG(V)+'</span></div>';
   return '<div class="ps-col-g"><div class="ps-col-m">'
-      +psSec('Ton portefeuille',psPl(aT,'objet')+' sur '+tot+' · ce que tu portes se voit partout dans la Communauté.',val+seg+grille,'ps-sec-col')
+      +psSec('Ton trésor',psPl(aT,'objet')+' sur '+tot+' · ce que tu portes se voit partout dans la Communauté.',seg+grille,'ps-sec-col')
     +'</div><aside class="ps-col-c" aria-label="Ta carte, telle que la voient les autres">'+psCarteDe(moi,'ps-tc-col')+'<p class="ps-col-c-n">Ta carte, telle que la voient les autres traders.</p></aside></div>';
 }
 
@@ -109349,32 +109067,30 @@ function psSuccesHTML(C){
   return '<div class="ps-suc-h"><div class="ps-suc-tot"><b>'+att+'<em> / '+tot+'</em></b><span>paliers atteints</span><span class="ps-pg"><i style="--p:'+(att/tot).toFixed(3)+'"></i></span>'
       +'<em class="ps-suc-tn">'+(att>pris?psPl(att-pris,'palier')+' à réclamer':'Tout est réclamé')+'</em></div>'+next
       +(aussi?'<div class="ps-aussi"><h4>Presque</h4><ul class="ps-dfl">'+aussi+'</ul></div>':'')+'</div>'
-    +psSec('Tous les succès','Sur toute ton histoire : chaque palier donne des ticks, et un lot dès le palier III.',grille,'ps-sec-suc');
+    +psSec('Tous les succès','Sur toute ton histoire : chaque palier donne des deltas, et un coffre dès le palier III.',grille,'ps-sec-suc');
 }
 
-/* ── L'historique : la courbe de la saison, les points jour par jour, tes mouvements ── */
-// La courbe de la saison : le cours cumulé (trait plein, à la couleur de ta ligue) et, dessous, les points de chaque jour en
-// barres pleines grises, comme le volume sous un graphique de cours ; le jour le plus fort en blanc.
-function psSaisonCourbeHTML(C){
-  var S=C.S, fin=C.jour.k<S.a?C.jour.k:S.a, J=[];for(var iso=S.de;iso<=fin;iso=psDec(iso,1))J.push({iso:iso,g:(C.jours[iso]||{}).g||0});
-  if(!J.length)return '';
-  var c=0;J.forEach(function(x){c+=x.g;x.c=c});
-  var W=640, H=200, hv=46, n=J.length, mx=Math.max(1,c), mxV=Math.max(1,Math.max.apply(null,J.map(function(x){return x.g}))), best=J.reduce(function(a,x){return x.g>a.g?x:a},J[0]);
-  var X=function(i){return n>1?i/(n-1)*W:W/2}, Y=function(v){return H-hv-12-v/mx*(H-hv-26)};
-  var bw=Math.max(1.5,Math.min(10,W/n*.62));
-  var bars=J.map(function(x,i){if(!x.g)return '';var h=Math.max(2,x.g/mxV*hv);return '<rect class="'+(x===best?'max':'')+'" x="'+(X(i)-bw/2).toFixed(1)+'" y="'+(H-h).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="'+Math.min(2,bw/2).toFixed(1)+'"/>'}).join('');
-  var ligne=J.map(function(x,i){return (i?'L':'M')+X(i).toFixed(1)+' '+Y(x.c).toFixed(1)}).join(' ');
-  var actifs=J.filter(function(x){return x.g>0}).length, d=new Date(best.iso+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
-  var lib='Ta saison : '+psNb(c)+' points en '+psPl(actifs,'jour actif','jours actifs')+(best.g?' ; le jour le plus fort, '+d+', +'+psNb(best.g)+' points':'');
-  return '<div class="ps-crb" style="--c:'+C.L.c+'"><div class="ps-crb-k">'
-      +'<span><b>'+psNb(c)+'</b><em>points de la saison</em></span>'
-      +'<span><b>'+psNb(actifs)+'</b><em>'+(actifs>1?'jours actifs':'jour actif')+'</em></span>'
-      +'<span><b>'+(actifs?psNb(Math.round(c/actifs)):'—')+'</b><em>par jour actif</em></span>'
-      +'<span><b>'+(best.g?'+'+psNb(best.g):'—')+'</b><em>'+(best.g?'le '+esc(d):'meilleur jour')+'</em></span></div>'
-    +'<svg class="ps-crb-g" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="'+esc(lib)+'">'
-      +'<path class="ps-crb-z" d="M0 '+(H-hv-12)+'H'+W+'" vector-effect="non-scaling-stroke"/><g class="ps-crb-v">'+bars+'</g>'
-      +'<path class="ps-crb-l" d="'+ligne+'" vector-effect="non-scaling-stroke"/></svg>'
-    +'<div class="ps-crb-x" aria-hidden="true"><span>'+esc(new Date(S.de+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'}))+'</span><span>'+esc(new Date(fin+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'}))+'</span></div></div>';
+/* ── L'activité (le Grand Livre) ── */
+// Les mouvements déjà écrits gardent leur libellé d'origine : il se refait ici avec les noms d'aujourd'hui (les objets et
+// les coffres par leur identifiant ; les anciens noms des coffres, des succès et des voies, ceux du mythe d'avant le
+// 29 octobre 2026 et ceux du marché des 29 et 30 octobre, se traduisent).
+var PS_TX_ANCIENS=[[/Coffre de bronze|Lot micro/g,'Coffre d’Hermès'],[/Coffre d’argent|Lot mini/g,'Coffre de Ploutos'],[/Coffre d’or|Lot standard/g,'Coffre de Midas'],
+  [/Bloc institutionnel/g,'Coffre du Minotaure'],[/premier lot/g,'premier coffre'],[/ à l’Agora| à la Bourse/g,' à la Néo-Agora'],
+  [/voie financée/g,'voie d’Ariane'],[/voie évaluation/g,'voie du trader']];
+var PS_TX_SUC={'Main de fer':'L’Égide','L’oracle':'L’Oracle quant','Le plan de trading':'L’Oracle quant','La tablette':'Les tablettes de Cnossos',
+  'Le journal':'Les tablettes de Cnossos','Vérifié':'L’œil d’Argus','La toison d’or':'Le toucher de Midas','Payday':'Le toucher de Midas',
+  'Thésée':'Les Travaux d’Héraclès','Financé':'Les Travaux d’Héraclès','La plume':'La voix d’Hermès','L’analyste':'La voix d’Hermès',
+  'L’agora':'Le Symposium','Le desk':'Le Symposium','Le meneur':'Le Colosse de Rhodes','Le leader':'Le Colosse de Rhodes','Le mentor':'Mentor',
+  'Le fidèle':'Pénélope','Toujours à l’ouverture':'Pénélope','Chasseur de trésors':'L’Argonaute','Les exécutions':'L’Argonaute',
+  'Le collectionneur':'Le trésor de Crésus','Le portefeuille':'Le trésor de Crésus','La constance':'Le fil d’Ariane'};
+function psTxLib(t){
+  var o=t.o&&psObjet(t.o), K=t.co&&PS_COFFRES[t.co];
+  if(t.k==='porte'&&o)return o.nom+' porté';
+  if(t.k==='vente'&&o)return o.nom+' vendu';
+  if(t.k==='achat')return o?o.nom+' acheté à la Néo-Agora':K?K.nom+' acheté':String(t.l||'');
+  if(t.k==='coffre'&&K)return K.nom+' ouvert';
+  var l=String(t.l||'');PS_TX_ANCIENS.forEach(function(x){l=l.replace(x[0],x[1])});
+  return l.replace(/^Succès : (.+) (I|II|III|IV|V)$/,function(m,n,p){return 'Succès : '+(PS_TX_SUC[n]||n)+' '+p});
 }
 function psActiviteHTML(C){
   var J=Object.keys(C.jours).sort().reverse().slice(0,30);
@@ -109382,31 +109098,15 @@ function psActiviteHTML(C){
     var x=C.jours[iso], d=new Date(iso+'T12:00:00');
     var page='<span class="ap-date" aria-hidden="true"><em>'+d.toLocaleDateString('fr-FR',{weekday:'short'}).replace('.','')+'</em><b>'+d.getDate()+'</b><i>'+d.toLocaleDateString('fr-FR',{month:'short'}).replace('.','')+'</i></span>';
     var det=Object.keys(x.det).sort(function(a,b){return x.det[b].g-x.det[a].g}).map(function(k){var S=PS_SRC[k];return '<span class="ps-act-c">'+psI(S.ic)+esc(S.l)+(x.det[k].n>1&&k!=='b'?' ×'+x.det[k].n:'')+'<b>+'+psNb(x.det[k].g)+'</b></span>'}).join('');
-    return '<li>'+page+'<span class="ps-act-t"><b>+'+psNb(x.g)+' pts</b><span class="ps-act-l">'+det+'</span></span></li>';
-  }).join('')+'</ol>':'<p class="ps-vide-t">Tes points de la saison s’écriront ici, jour après jour.</p>';
+    return '<li>'+page+'<span class="ps-act-t"><b>+'+psNb(x.g)+' alpha</b><span class="ps-act-l">'+det+'</span></span></li>';
+  }).join('')+'</ol>':'<p class="ps-vide-t">Ton alpha de la saison s’écrira ici, jour après jour.</p>';
   var tx=C.P.tx.slice(0,40).map(function(t){
     var ic=t.co?psCoffreSVG(t.co,'xs'):t.o?'<i class="ps-rd g" style="--c:'+psRareC(t.o)+'"></i>':psI(t.dr<0?'agora':'eclat');
-    var v=(t.dr?'<b class="'+(t.dr<0?'moins':'')+'">'+(t.dr>0?'+':'−')+psNb(Math.abs(t.dr))+'</b>'+psI('drachme'):'')+(t.g?'<b>+'+psNb(t.g)+' pts</b>':'');
+    var v=(t.dr?'<b class="'+(t.dr<0?'moins':'')+'">'+(t.dr>0?'+':'−')+psNb(Math.abs(t.dr))+'</b>'+psI('drachme'):'')+(t.g?'<b>+'+psNb(t.g)+' alpha</b>':'');
     return '<li><span class="ps-tu">'+ic+'</span><span class="ps-tx-t"><b>'+esc(psTxLib(t))+'</b><em>'+(t.o&&psObjet(t.o)?esc((t.db?'Déjà à toi : ':'')+psObjet(t.o).nom+' · '+psRareNom(t.o)):'')+(t.ts&&typeof sfTemps==='function'?(t.o?' · ':'')+esc(sfTemps(t.ts)):'')+'</em></span><span class="ps-tx-v">'+v+'</span></li>';
   }).join('');
-  return psSec('Ta courbe de saison','La saison '+esc(C.S.nom)+', jour après jour : ton cours et, dessous, les points de chaque jour.',psSaisonCourbeHTML(C),'ps-sec-crb')
-    +psSec('Tes points, jour par jour','Du plus récent.',jours,'ps-sec-act')
-    +psSec('Tes mouvements','Les récompenses, les lots, la Bourse.',tx?'<ul class="ps-tx">'+tx+'</ul>':'<p class="ps-vide-t">Rien encore.</p>','ps-sec-tx');
-}
-// Un mouvement, dit avec les mots d'aujourd'hui : ceux d'un objet ou d'un lot se refont sur leur nom ; les libellés écrits
-// avant le 29 octobre 2026 (le Pass au fil du mythe) se traduisent.
-var PS_TX_ANCIENS=[[/Coffre de bronze/g,'Lot micro'],[/Coffre d’argent/g,'Lot mini'],[/Coffre d’or/g,'Lot standard'],[/Coffre du Minotaure/g,'Bloc institutionnel'],
-  [/premier coffre/g,'premier lot'],[/ à l’Agora/g,' à la Bourse'],[/voie d’Ariane/g,'voie financée'],[/voie du trader/g,'voie évaluation'],
-  [/Le fil d’Ariane/g,'La constance'],[/L’oracle/g,'Le plan de trading'],[/La tablette/g,'Le journal'],[/La toison d’or/g,'Payday'],[/Thésée/g,'Financé'],
-  [/La plume/g,'L’analyste'],[/L’agora/g,'Le desk'],[/Le meneur/g,'Le leader'],[/Le fidèle/g,'Toujours à l’ouverture'],[/Chasseur de trésors/g,'Les exécutions'],
-  [/Le collectionneur/g,'Le portefeuille']];
-function psTxLib(t){
-  var o=t.o&&psObjet(t.o), K=t.co&&PS_COFFRES[t.co];
-  if(t.k==='porte'&&o)return o.nom+' porté';
-  if(t.k==='vente'&&o)return o.nom+' vendu';
-  if(t.k==='achat')return o?o.nom+' acheté à la Bourse':K?K.nom+' acheté':String(t.l||'');
-  if(t.k==='coffre'&&K)return K.nom+' ouvert';
-  var l=String(t.l||'');PS_TX_ANCIENS.forEach(function(x){l=l.replace(x[0],x[1])});return l;
+  return psSec('Ton alpha, jour par jour','La saison '+esc(C.S.nom)+', du plus récent.',jours,'ps-sec-act')
+    +psSec('Tes mouvements','Le Grand Livre : les récompenses, les coffres, la Néo-Agora.',tx?'<ul class="ps-tx">'+tx+'</ul>':'<p class="ps-vide-t">Rien encore.</p>','ps-sec-tx');
 }
 
 /* ═══ LES GESTES ═══ */
@@ -109419,7 +109119,7 @@ function psToast(o){
 }
 function psResultatTxt(r){
   if(!r)return '';
-  var p=[];if(r.g)p.push('+'+psNb(r.g)+' pts');if(r.dr)p.push('+'+psNb(r.dr)+' ticks'+(r.doublon?' (déjà à toi : vendu au prix acheteur)':''));
+  var p=[];if(r.g)p.push('+'+psNb(r.g)+' alpha');if(r.dr)p.push('+'+psNb(r.dr)+' deltas'+(r.doublon?' (déjà à toi)':''));
   if(r.co)p.push(PS_COFFRES[r.co].nom);if(r.o)p.push(psObjet(r.o).nom);
   if(r.bonus){var b=psResultatTxt(r.bonus);if(b)p.push(b)}
   return p.join(' · ');
@@ -109433,7 +109133,7 @@ function psApresGeste(focusSel){
 function psFocusSuivant(){var b=document.querySelector('#ps-corps button.ps-recl');if(b)b.focus({preventScroll:true});else{var t=document.getElementById('ps-t-'+PSU.onglet);if(t)t.focus({preventScroll:true})}}
 function psReclamerClic(n,v){
   var r=psReclamer(n,v);if(!r)return;
-  psToast({t:'Niveau '+n+(v==='b'?' · voie financée':''),b:esc(psResultatTxt(r)),ap:r.o?psApercuHTML(r.o,'s'):r.co?psCoffreSVG(r.co,'s'):psI('drachme')});
+  psToast({t:'Niveau '+n+(v==='b'?' · voie d’Ariane':''),b:esc(psResultatTxt(r)),ap:r.o?psApercuHTML(r.o,'s'):r.co?psCoffreSVG(r.co,'s'):psI('drachme')});
   psFocusSuivant();
 }
 function psDefiClic(q,id){
@@ -109449,32 +109149,32 @@ function psSucClic(id){
 }
 function psToutClic(){
   var av=psCalc().N.n, B=psToutReclamer();if(!B||!B.n)return;
-  var p=[];if(B.g)p.push('+'+psNb(B.g)+' pts');if(B.dr)p.push('+'+psNb(B.dr)+' ticks');
+  var p=[];if(B.g)p.push('+'+psNb(B.g)+' alpha');if(B.dr)p.push('+'+psNb(B.dr)+' deltas');
   Object.keys(B.co).forEach(function(k){p.push(B.co[k]+' × '+PS_COFFRES[k].nom)});
   if(B.o.length)p.push(psPl(B.o.length,'objet'));
   psToast({t:psPl(B.n,'récompense')+' '+(B.n>1?'réclamées':'réclamée'),b:esc(p.join(' · ')),ap:psI('eclat'),ms:3600});
-  var ap=psCalc().N.n;if(ap>av)setTimeout(function(){psToast({t:'Niveau '+ap,b:'Ta cote t’a fait monter : '+(ap-av>1?(ap-av)+' niveaux':'un niveau')+' de plus.',ap:'<span class="ps-em l-'+psLigue(ap).id+' t-s"><b>'+ap+'</b></span>'})},3700);
+  var ap=psCalc().N.n;if(ap>av)setTimeout(function(){psToast({t:'Niveau '+ap,b:'Ton alpha t’a fait monter : '+(ap-av>1?(ap-av)+' niveaux':'un niveau')+' de plus.',ap:'<span class="ps-em l-'+psLigue(ap).id+' t-s"><b>'+ap+'</b></span>'})},3700);
 }
 function psAcheterCoffreClic(t,b){
   if(b&&b.getAttribute('aria-disabled')==='true')return;
   var r=psCoffreAcheter(t);if(r.err)return;
-  psToast({t:PS_COFFRES[t].nom,b:'Dans tes lots : ouvre-le quand tu veux.',ap:psCoffreSVG(t,'s')});
+  psToast({t:PS_COFFRES[t].nom,b:'Dans tes coffres : ouvre-le quand tu veux.',ap:psCoffreSVG(t,'s')});
 }
 function psAcheterClic(id,b){
   if(b&&b.getAttribute('aria-disabled')==='true')return;
   var r=psAcheter(id);if(r.err)return;
   var o=psObjet(id);
-  psToast({t:o.nom,b:'Dans ton portefeuille · porte-le quand tu veux.',ap:psApercuHTML(id,'s')});
+  psToast({t:o.nom,b:'À toi · porte-le depuis ton trésor.',ap:psApercuHTML(id,'s')});
 }
 function psPorterClic(id){if(psEquiper(id)){var o=psObjet(id);psToast({t:o.nom,b:'Tu le portes maintenant, partout dans la Communauté.',ap:psApercuHTML(id,'s')})}}
 function psRetirerClic(type){psRetirer(type)}
 async function psVendreClic(id){
   var o=psObjet(id);if(!o)return;
-  var ok=typeof jdConfirmer==='function'?await jdConfirmer({titre:'Vendre '+o.nom+' ?',texte:'Au prix acheteur : tu reçois '+psNb(psRemb(id))+' ticks (40 % de sa cote du jour, '+psNb(psCote(id))+'). Pour le retrouver, il faudra le racheter à la Bourse ou le regagner.',ok:'Vendre',annuler:'Garder'}):true;
+  var ok=typeof jdConfirmer==='function'?await jdConfirmer({titre:'Vendre '+o.nom+' ?',texte:'Tu reçois '+psNb(psRemb(id))+' deltas. Pour le retrouver, il faudra le regagner.',ok:'Vendre',annuler:'Garder'}):true;
   if(!ok)return;
   var r=psVendre(id);
   if(r.err==='porte'){if(typeof jdAlerte==='function')jdAlerte({titre:'Tu le portes',texte:'Choisis un autre objet avant de vendre celui-ci.',type:'info'});return}
-  if(r.ok)psToast({t:o.nom+' vendu',b:'+'+psNb(r.dr)+' ticks, au prix acheteur',ap:psI('drachme')});
+  if(r.ok)psToast({t:o.nom+' vendu',b:'+'+psNb(r.dr)+' deltas',ap:psI('drachme')});
 }
 // Aller faire un défi.
 function psAller(k){
@@ -109490,30 +109190,23 @@ function psAller(k){
   if(k==='coffres'||k==='collection'){psOnglet(k);return}
 }
 
-/* ═══ OUVRIR UN LOT : un ordre qui s'exécute ═══
-   La page s'assombrit, le ticket d'ordre se pose (« Achat · 1 lot mini · au marché »), sa barre d'exécution se remplit,
-   « En attente… » devient « Exécuté », une lumière à la couleur de la notation, l'objet monte et se retourne ; puis sa
-   notation, son nom, « Nouveau » ou ce qu'il rapporte au prix acheteur. Ni confettis, ni son. Échap ferme. */
+/* ═══ OUVRIR UN COFFRE ═══
+   La page s'assombrit, le coffre se pose, son couvercle se lève, une lumière à la couleur de la rareté, l'objet monte et se
+   retourne ; puis sa rareté, son nom, « Nouveau » ou ce qu'il rapporte en deltas. Ni confettis, ni son. Échap ferme. */
 function psOuvrirClic(t,b){
   var r=psCoffreOuvrir(t);if(!r)return;
   PSU.ouvAvant=b||document.activeElement;
   var ov=document.getElementById('ps-ouv');
   if(!ov){ov=document.createElement('div');ov.id='ps-ouv';ov.className='ps-ouv';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-labelledby','ps-ouv-t');ov.setAttribute('data-casse','non');ov.setAttribute('data-lx','non');document.body.appendChild(ov);
     ov.addEventListener('mousedown',function(e){if(e.target===ov)psOuvFermer()})}
-  var o=psObjet(r.o), R=PS_RARE[o.r], K=PS_COFFRES[t], P=psEtat(), reste=Number(P.co[t])||0, porter=!r.doublon&&o.t!=='cert';
-  var hm=new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:'Europe/Paris'});
+  var o=psObjet(r.o), R=PS_RARE[o.r], P=psEtat(), reste=Number(P.co[t])||0, porter=!r.doublon&&o.t!=='cert';
   ov.style.setProperty('--rc',R.c);
   ov.innerHTML='<div class="ps-ouv-b r-'+o.r+'">'
-    +'<div class="ps-ouv-sc" aria-hidden="true"><span class="ps-ouv-lum"></span>'
-      +'<span class="ps-ouv-cof ps-tk c-'+t+'"><span class="ps-tk-h"><b>Ordre</b><em>Au marché · '+esc(hm)+'</em></span>'
-        +'<span class="ps-tk-l"><span>Achat</span><b>1 × '+esc(K.nom)+'</b></span>'
-        +'<span class="ps-tk-l"><span>Notation</span><b class="ps-tk-r"><i class="ps-rd" style="--c:'+R.c+'"></i>'+esc(R.nom)+'</b></span>'
-        +'<span class="ps-tk-bar"><i></i></span>'
-        +'<span class="ps-tk-st"><em class="att">En attente…</em><b class="ok">'+psI('coche')+'Exécuté</b></span></span>'
+    +'<div class="ps-ouv-sc" aria-hidden="true"><span class="ps-ouv-lum"></span><span class="ps-ouv-cof">'+psCoffreSVG(t,'l')+'</span>'
       +'<span class="ps-ouv-obj"><span class="ps-ouv-dos"><svg viewBox="0 0 120 120"><use href="#jd-seal"/></svg></span><span class="ps-ouv-face">'+psApercuHTML(r.o,'l')+'</span></span></div>'
-    +'<div class="ps-ouv-t"><span class="ps-cr"><i class="ps-rd" style="--c:'+R.c+'"></i>'+esc(R.l)+' · '+PS_TYPE_NOM[o.t]+'</span>'
+    +'<div class="ps-ouv-t"><span class="ps-cr"><i class="ps-rd" style="--c:'+R.c+'"></i>'+R.nom+' · '+PS_TYPE_NOM[o.t]+'</span>'
       +'<h2 id="ps-ouv-t">'+esc(o.nom)+'</h2>'
-      +'<p>'+(r.doublon?'Déjà dans ton portefeuille : vendu au prix acheteur, <b>+'+psNb(r.dr)+' ticks</b>.':'<b>Nouveau</b> dans ton portefeuille · cote du jour '+psNb(psCote(r.o))+' ticks.')+'</p></div>'
+      +'<p>'+(r.doublon?'Déjà dans ton trésor : il devient <b>'+psNb(r.dr)+' deltas</b>.':'<b>Nouveau</b> dans ton trésor.')+'</p></div>'
     +'<div class="ps-ouv-a">'
       +(porter?'<button type="button" class="ps-b ps-or" onclick="psPorterClic(\''+r.o+'\');psOuvFermer()">Le porter</button>':'')
       +(reste?'<button type="button" class="ps-b" onclick="psOuvFermer(true);psOuvrirClic(\''+t+'\')">Ouvrir un autre · '+reste+'</button>':'')
@@ -109522,9 +109215,9 @@ function psOuvrirClic(t,b){
   document.documentElement.classList.add('ps-ouv-on');
   var to=document.getElementById('ps-toast');if(to)to.classList.remove('on');
   ov.classList.remove('on','joue');void ov.offsetWidth;ov.classList.add('on');if(!psCalmeU())ov.classList.add('joue');
-  var f=ov.querySelector('.ps-ouv-a .ps-b');setTimeout(function(){if(f)f.focus({preventScroll:true})},psCalmeU()?0:2100);
+  var f=ov.querySelector('.ps-ouv-a .ps-b');setTimeout(function(){if(f)f.focus({preventScroll:true})},psCalmeU()?0:1500);
   var vif=document.getElementById('ps-vif');if(!vif){vif=document.createElement('div');vif.id='ps-vif';vif.className='cm-sr';vif.setAttribute('aria-live','polite');document.body.appendChild(vif)}
-  vif.textContent=K.nom+' exécuté : '+o.nom+', '+R.l+(r.doublon?', déjà à toi, vendu au prix acheteur, '+r.dr+' ticks':', nouveau');
+  vif.textContent=PS_COFFRES[t].nom+' ouvert : '+o.nom+', '+R.nom+(r.doublon?', déjà à toi, '+r.dr+' deltas':', nouveau');
 }
 function psOuvFermer(enchaine){
   var ov=document.getElementById('ps-ouv');if(!ov)return;
@@ -109555,7 +109248,7 @@ function psMajVue(){
   if(fid){var f=document.getElementById(fid);if(f&&f!==document.activeElement)f.focus({preventScroll:true})}
   if(Math.abs(window.scrollY-y)>2)window.scrollTo(0,y);
 }
-// Les chiffres qui comptent à l'arrivée (le niveau, les points, les ticks), et les ticks quand ils changent.
+// Les chiffres qui comptent à l'arrivée (le niveau, l'alpha, les deltas), et les deltas quand ils changent.
 function psCompteurs(neuf){
   if(psCalmeU())return;
   document.querySelectorAll('#ps [data-ps-dr]').forEach(function(el){
@@ -109576,15 +109269,15 @@ function psTicMaj(){
   // minuit : les défis et la vitrine changent
   if(PSU.jour&&PSU.jour!==psAuj()){PSU.jour=psAuj();PS.memo=null;psMajVue()}PSU.jour=psAuj();
 }
-// La capsule du Pass dans la barre de la Communauté (plein écran) : le sceau, les points vers le niveau suivant, ce qui attend.
+// La capsule du Pass dans la barre de la Communauté (plein écran) : le sceau, l'alpha vers le niveau suivant, ce qui attend.
 function psChipMaj(){
   var b=document.getElementById('cmx-b-pass');if(!b||!psPeut())return;
   var C=psCalc();if(!C)return;var R=psAReclamer();
-  // Ton niveau dans l'anneau des points, et tes ticks (comme l'en-tête du Prop Pass) ; le nombre à réclamer est sur l'onglet.
+  // Ton niveau dans l'anneau de l'alpha, et tes deltas (comme l'en-tête du Prop Pass) ; le nombre à réclamer est sur l'onglet.
   var h='<span class="ps-chip-an" style="--p:'+C.N.p.toFixed(3)+';--c:'+C.L.c+'" aria-hidden="true"><b>'+C.N.n+'</b></span><span class="ps-chip-t">'+psI('drachme')+'<b>'+psNb(C.P.dr)+'</b></span>'+(R.n?'<i class="ps-chip-p" aria-hidden="true"></i>':'');
   if(b.dataset.h!==h){b.innerHTML=h;b.dataset.h=h}
-  b.setAttribute('aria-label','Le Pass : niveau '+C.N.n+', ligue '+C.L.nom+', '+psPl(C.P.dr,'tick')+(R.n?', '+psPl(R.n,'récompense')+' à réclamer':''));
-  b.setAttribute('data-tip','Le Pass · niveau '+C.N.n+' · '+psPl(C.P.dr,'tick'));
+  b.setAttribute('aria-label','Le Pass : niveau '+C.N.n+', ligue '+C.L.nom+', '+psPl(C.P.dr,'delta')+(R.n?', '+psPl(R.n,'récompense')+' à réclamer':''));
+  b.setAttribute('data-tip','Le Pass · niveau '+C.N.n+' · '+psPl(C.P.dr,'delta'));
   b.classList.toggle('on',typeof soc!=='undefined'&&soc.onglet==='pass');
 }
 function psTabBadge(){
@@ -109637,7 +109330,7 @@ function cmnUids(t){
   });
   return out.slice(0,10);
 }
-// Prévenir les traders tagués (un mot chacun dans mentions/) ; les points du tag.
+// Prévenir les traders tagués (un mot chacun dans mentions/) ; l'alpha du tag.
 async function cmnNotifier(uids,o){
   if(!uids||!uids.length||typeof currentUser==='undefined'||!currentUser)return;
   var F=window.fbFns, P=typeof socProfil==='function'?socProfil():{}, ex=String(o.ex||'').replace(/\s+/g,' ').trim().slice(0,140);

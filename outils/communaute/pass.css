@@ -1,9 +1,8 @@
 /* ══════════════════════════════════════════════════════════════════════
-   LE PASS DE LA COMMUNAUTÉ (pass.js, pass-cosmetiques.js) — au style d'Apple, dans un univers de trading (29 octobre 2026)
+   LE PASS DE LA COMMUNAUTÉ (pass.js, pass-cosmetiques.js) — au style d'Apple
    Le verre du site, des tuiles grises au symbole blanc, des pastilles grises ; le vert pour ce qui est validé ; l'or pour la
-   seule action principale (« Tout réclamer ») et la marque ; la couleur de la ligue pour la cote qui monte ; la couleur
-   d'une notation dans son seul point ; le vert et le rouge pleins pour une variation qui monte ou qui baisse (la Bourse, le
-   portefeuille, le bandeau des cotes). Les objets (cadres, bannières, emblèmes) ont leurs propres couleurs : ce sont des objets.
+   seule action principale (« Tout réclamer ») et la marque ; la couleur de la ligue pour l'alpha qui monte ; la couleur
+   d'une rareté dans son seul point. Les objets (cadres, bannières, emblèmes) ont leurs propres couleurs : ce sont des objets.
    Rien ne tourne ni ne respire ; pas de confettis ; rien en mouvement réduit.
    ══════════════════════════════════════════════════════════════════════ */
 
@@ -55,20 +54,17 @@ html.v2 :is(.cm-ring,.cml-live,.cm-ig-av.story) .ps-cad{border-width:0!important
   radial-gradient(120% 120% at 85% 0%,rgba(143,208,255,.35),transparent 60%),linear-gradient(170deg,#06294f,#021428)}
 .ps-b-bougies{--ps-bg:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='96' viewBox='0 0 72 96'%3E%3Cg fill='%238E8E93' fill-opacity='.22'%3E%3Crect x='8' y='30' width='10' height='34'/%3E%3Crect x='12' y='18' width='2' height='58'/%3E%3Crect x='44' y='44' width='10' height='22'/%3E%3Crect x='48' y='34' width='2' height='42'/%3E%3C/g%3E%3C/svg%3E"),
   linear-gradient(160deg,#1c1c1f,#0a0a0c)}
-/* le carnet d'ordres : la profondeur de part et d'autre du prix ; le ruban de cotes : des lignes de cotes qui défilent */
-.ps-b-labyrinthe{--ps-bg:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='84' viewBox='0 0 120 84'%3E%3Cg fill='%23E7C25A' fill-opacity='.2'%3E%3Crect x='0' y='4' width='44' height='8' rx='2'/%3E%3Crect x='0' y='18' width='28' height='8' rx='2'/%3E%3Crect x='0' y='32' width='52' height='8' rx='2'/%3E%3Crect x='76' y='46' width='44' height='8' rx='2'/%3E%3Crect x='90' y='60' width='30' height='8' rx='2'/%3E%3Crect x='64' y='74' width='56' height='8' rx='2'/%3E%3C/g%3E%3C/svg%3E"),
+.ps-b-labyrinthe{--ps-bg:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23E7C25A' stroke-opacity='.3' stroke-width='1.6'%3E%3Cpath d='M6 6h52v52H6z M14 14h36v36H14z M22 22h20v20H22z M30 30h4v4h-4z M32 6v8 M32 50v8 M6 32h8 M50 32h8'/%3E%3C/g%3E%3C/svg%3E"),
   radial-gradient(120% 120% at 80% 0%,rgba(231,194,90,.25),transparent 60%),linear-gradient(160deg,#17120a,#050403)}
-.ps-b-meandre{--ps-bg:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='30' viewBox='0 0 96 30'%3E%3Cg fill='%23E7C25A' fill-opacity='.24'%3E%3Crect x='4' y='10' width='36' height='6' rx='2'/%3E%3Crect x='46' y='10' width='14' height='6' rx='2'/%3E%3Crect x='66' y='10' width='22' height='6' rx='2'/%3E%3C/g%3E%3C/svg%3E"),
+.ps-b-meandre{--ps-bg:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M0 36H34V4H8V28H26V12H16V20' fill='none' stroke='%23E7C25A' stroke-opacity='.3' stroke-width='2.4'/%3E%3C/svg%3E"),
   radial-gradient(120% 120% at 80% 0%,rgba(231,194,90,.22),transparent 60%),linear-gradient(160deg,#1d1709,#070604)}
 .ps-b-aurore{--ps-bg:radial-gradient(100% 90% at 90% 100%,rgba(242,192,122,.5),transparent 60%),linear-gradient(130deg,#2a145a,#7a2d6b 45%,#c76a4a 85%)}
-/* la volatilité : une ligne qui zigzague */
-.ps-b-pourpre{--ps-bg:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60' viewBox='0 0 120 60'%3E%3Cpath d='M0 40L14 22L26 34L40 10L54 44L68 26L80 36L94 14L108 30L120 22' fill='none' stroke='%23E2A6FF' stroke-opacity='.24' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E"),
+.ps-b-pourpre{--ps-bg:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M0 36H34V4H8V28H26V12H16V20' fill='none' stroke='%23F3DC8A' stroke-opacity='.2' stroke-width='2.2'/%3E%3C/svg%3E"),
   radial-gradient(120% 120% at 85% 0%,rgba(226,166,255,.35),transparent 60%),linear-gradient(160deg,#3D1060,#12041F)}
 .ps-b-or{--ps-bg:radial-gradient(90% 90% at 80% 10%,rgba(255,240,184,.55),transparent 55%),linear-gradient(135deg,#3a2a08,#9a7316 45%,#d8ab33 60%,#5a420c)}
 .ps-b-minotaure{--ps-bg:radial-gradient(90% 90% at 85% 0%,rgba(255,79,176,.45),transparent 60%),radial-gradient(80% 70% at 10% 100%,rgba(255,201,60,.25),transparent 60%),linear-gradient(160deg,#4a0f33,#120309)}
-/* un plus haut historique : une courbe qui monte jusqu'au coin */
-.ps-b-olympe{--ps-bg:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='200' viewBox='0 0 400 200' preserveAspectRatio='none'%3E%3Cpath d='M0 182L30 176L56 180L84 164L110 168L140 150L168 156L196 130L224 136L252 108L280 112L306 80L332 86L360 46L384 52L400 20' fill='none' stroke='white' stroke-opacity='.26' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% 100% no-repeat,
-  radial-gradient(60% 50% at 85% 10%,rgba(255,255,255,.22),transparent 70%),linear-gradient(170deg,#25324a,#0b1120)}
+.ps-b-olympe{--ps-bg:radial-gradient(60% 50% at 20% 30%,rgba(255,255,255,.22),transparent 70%),radial-gradient(50% 40% at 80% 20%,rgba(255,255,255,.18),transparent 70%),
+  radial-gradient(70% 60% at 60% 90%,rgba(189,227,255,.22),transparent 70%),linear-gradient(170deg,#25324a,#0b1120)}
 .ps-ban-x{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:-1;opacity:.16}
 .ps-ban-x svg{width:70%;max-width:340px;aspect-ratio:1}
 
@@ -87,8 +83,8 @@ html.v2 :is(.cm-ring,.cml-live,.cm-ig-av.story) .ps-cad{border-width:0!important
 .ps-em.l-argent{--em:linear-gradient(145deg,#FFFFFF,#C7CCD6 40%,#7C8494 75%,#E5E8EE);--em2:linear-gradient(325deg,#F4F6FA,#AEB4C0 45%,#8A92A1)}
 .ps-em.l-or{--em:linear-gradient(145deg,#FFF3C2,#E7C25A 40%,#8A6512 75%,#FFE38A);--em2:linear-gradient(325deg,#FFF0B8,#D4AF37 45%,#A27A1C)}
 .ps-em.l-platine{--em:linear-gradient(145deg,#F2FBFF,#A9C9D9 40%,#5D7F90 75%,#D8EEF7);--em2:linear-gradient(325deg,#E8F6FC,#9CBCCC 45%,#6E8FA0)}
-.ps-em.l-diamant{--em:linear-gradient(145deg,#F4EEFF,#B79CFF 40%,#5B3FB0 75%,#E2D6FF);--em2:linear-gradient(325deg,#EEE6FF,#A88CF2 45%,#6A4FC0)}
-.ps-em.l-minotaure{--em:linear-gradient(145deg,#D6E4FF,#3D7BFF 40%,#102A80 75%,#FFC93C);--em2:linear-gradient(325deg,#E0EAFF,#2F6BF0 45%,#16379A)}
+.ps-em.l-diamant{--em:linear-gradient(145deg,#F3F8FF,#8AB4FF 40%,#3B5FB0 75%,#CFE0FF);--em2:linear-gradient(325deg,#E6F0FF,#7FA6F2 45%,#4A6FC0)}
+.ps-em.l-minotaure{--em:linear-gradient(145deg,#FFD1EC,#FF4FB0 40%,#7A1F52 75%,#FFC93C);--em2:linear-gradient(325deg,#FFE0F2,#F0449F 45%,#9A2A68)}
 
 /* ═══ LA CARTE DE TRADER ═══ */
 .ps-tc{position:relative;display:flex;flex-direction:column;gap:14px;padding:22px;border-radius:28px;overflow:hidden;color:#fff;min-width:0;
@@ -105,27 +101,15 @@ html.v2 :is(.cm-ring,.cml-live,.cm-ig-av.story) .ps-cad{border-width:0!important
 .ps-tc-em.l-argent{--em:linear-gradient(145deg,#FFFFFF,#C7CCD6 40%,#7C8494 75%,#E5E8EE)}
 .ps-tc-em.l-or{--em:linear-gradient(145deg,#FFF3C2,#E7C25A 40%,#8A6512 75%,#FFE38A)}
 .ps-tc-em.l-platine{--em:linear-gradient(145deg,#F2FBFF,#A9C9D9 40%,#5D7F90 75%,#D8EEF7)}
-.ps-tc-em.l-diamant{--em:linear-gradient(145deg,#F4EEFF,#B79CFF 40%,#5B3FB0 75%,#E2D6FF)}
-.ps-tc-em.l-minotaure{--em:linear-gradient(145deg,#D6E4FF,#3D7BFF 40%,#102A80 75%,#FFC93C)}
+.ps-tc-em.l-diamant{--em:linear-gradient(145deg,#F3F8FF,#8AB4FF 40%,#3B5FB0 75%,#CFE0FF)}
+.ps-tc-em.l-minotaure{--em:linear-gradient(145deg,#FFD1EC,#FF4FB0 40%,#7A1F52 75%,#FFC93C)}
 .ps-tc-id{display:flex;flex-direction:column;gap:5px;min-width:0}
 .ps-tc-ps{font:800 26px/1.08 -apple-system,"SF Pro Display",Inter,sans-serif;letter-spacing:-.025em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ps-tc-lg{display:inline-flex;align-items:center;gap:6px;font:600 12px/1.2 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.7)}
 .ps-tc-lg>i{width:8px;height:8px;border-radius:2px;transform:rotate(45deg);background:var(--c)}
-/* la tête de la fiche : le symbole de cotation et la marque */
-.ps-tc-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:-4px}
-.ps-tc-tk{font:800 15px/1 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.02em;color:#fff;padding:5px 9px;border-radius:8px;background:rgba(0,0,0,.42)}
-/* le cours, sa variation du jour, la courbe des 30 jours, puis le niveau suivant */
-.ps-tc-xp{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center}
-.ps-tc-px{display:inline-flex;align-items:baseline;gap:5px;min-width:0}
-.ps-tc-px b{font:800 34px/1 -apple-system,"SF Pro Display",Inter,sans-serif;letter-spacing:-.03em;color:#fff;font-variant-numeric:tabular-nums}
-.ps-tc-px em{font:600 14px/1 -apple-system,Inter,sans-serif;font-style:normal;color:rgba(235,235,245,.7)}
-.ps-tc-var{justify-self:start;display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:7px;background:#3A3A3C;color:#fff;
-  font:700 12.5px/1 -apple-system,Inter,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
-.ps-tc-var.hausse{background:#30D158}
-.ps-tc-sp{grid-column:1/-1;position:relative;display:block;height:38px;color:#F2F2F7}
-.ps-tc-sp .ps-sp{display:block;width:100%;height:100%;overflow:visible}
-.ps-tc-sp em{position:absolute;left:0;top:-2px;font:600 10.5px/1 -apple-system,Inter,sans-serif;font-style:normal;letter-spacing:.06em;text-transform:uppercase;color:rgba(235,235,245,.5)}
-.ps-tc-xp-t{font:600 12px/1.2 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.6)}
+.ps-tc-xp{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center}
+.ps-tc-xp-t{font:600 12.5px/1.2 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.78)}
+.ps-tc-xp-t b{color:#fff;font-weight:750}
 .ps-tc-xp-s{font:500 12px/1.2 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.6);justify-self:end}
 .ps-tc-xp-p{grid-column:1/-1;height:6px;border-radius:999px;background:rgba(0,0,0,.45);overflow:hidden}
 .ps-tc-xp-p>i{display:block;height:100%;width:calc(var(--p)*100%);min-width:6px;border-radius:inherit;background:#F2F2F7}
@@ -134,7 +118,7 @@ html.v2 :is(.cm-ring,.cml-live,.cm-ig-av.story) .ps-cad{border-width:0!important
 .ps-tc-k b{font:750 19px/1.1 -apple-system,"SF Pro Display",Inter,sans-serif;font-variant-numeric:tabular-nums}
 .ps-tc-k em{font:500 11px/1.2 -apple-system,Inter,sans-serif;font-style:normal;color:rgba(235,235,245,.6)}
 .ps-tc-q{font-size:16px}
-.ps-tc-m{display:inline-flex;align-items:center;gap:6px;font:650 10.5px/1 -apple-system,Inter,sans-serif;letter-spacing:.14em;color:rgba(255,255,255,.55)}
+.ps-tc-m{position:absolute;top:16px;right:18px;display:inline-flex;align-items:center;gap:6px;font:650 10.5px/1 -apple-system,Inter,sans-serif;letter-spacing:.14em;color:rgba(255,255,255,.55)}
 .ps-tc-m svg{width:18px;height:18px}
 .ps-tc-act{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 
@@ -214,25 +198,6 @@ button.ps-k:hover{background:rgba(255,255,255,.05)}
 .ps-rec-t b{color:#fff}
 .ps-rec.vide{justify-content:flex-start;background:none;padding:6px 2px}
 .ps-rec.vide .ps-ic{width:16px;height:16px;color:#30D158}
-
-/* ── Le bandeau des cotes : un ruban de Bourse (les traders cotés cette saison) ── */
-.ps-tape{grid-column:1/-1;display:flex;align-items:center;gap:10px;height:42px;padding:0 6px 0 12px;border-radius:14px;background:rgba(0,0,0,.28);min-width:0;overflow:hidden}
-.ps-tp-t{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;font:700 11px/1 -apple-system,Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:rgba(235,235,245,.62)}
-.ps-tp-t .ps-ic{width:15px;height:15px}
-.ps-tp-v{position:relative;flex:1 1 auto;min-width:0;overflow:hidden;
-  -webkit-mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent)}
-.ps-tp-r{display:flex;width:max-content;animation:ps-tape calc(var(--n,8)*4.5s) linear infinite}
-.ps-tape:hover .ps-tp-r,.ps-tape:focus-within .ps-tp-r{animation-play-state:paused}
-@keyframes ps-tape{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-.ps-tp-i{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;margin-right:4px;border:0;border-radius:9px;background:none;color:#F2F2F7;cursor:pointer;
-  font:600 13px/1 -apple-system,Inter,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
-.ps-tp-i:hover{background:rgba(255,255,255,.07)}
-.ps-tp-i>i{width:7px;height:7px;border-radius:2px;transform:rotate(45deg);background:var(--c)}
-.ps-tp-i b{font:800 12.5px/1 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.02em}
-.ps-tp-i em{font-style:normal;font-weight:700}
-.ps-tp-i em.hausse{color:#30D158}
-.ps-tp-i em.egal{color:rgba(235,235,245,.5)}
-.ps-tp-i.moi b{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px}
 
 /* ── Les onglets ── */
 .ps-tabs{position:sticky;top:calc(var(--cmx-h,0px) + 8px);z-index:4;display:flex;gap:2px;padding:3px;border-radius:14px;background:rgba(118,118,128,.24);
@@ -379,10 +344,6 @@ button.ps-k:hover{background:rgba(255,255,255,.05)}
 
 /* ── Les coffres ── */
 .ps-co{display:block;width:96px;height:80px;overflow:visible}
-.ps-co text{font-family:-apple-system,Inter,sans-serif}
-/* Les dessins du Pass (un ticket d'ordre, le jeton du tick, les courbes) ne prennent pas le trait des icônes de la Communauté
-   (.cm svg : stroke hérité) : seuls leurs traits voulus, posés en attributs, se tracent. */
-svg:is(.ps-co,.ps-dr-ic,.ps-sp,.ps-cb,.ps-crb-g){stroke:none!important}
 .ps-co.t-xs{width:28px;height:24px}.ps-co.t-s{width:58px;height:48px}.ps-co.t-l{width:180px;height:150px}
 .ps-cofs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .ps-cof{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 14px 14px;border-radius:22px;background:rgba(118,118,128,.12);min-width:0;text-align:center}
@@ -411,43 +372,11 @@ svg:is(.ps-co,.ps-dr-ic,.ps-sp,.ps-cb,.ps-crb-g){stroke:none!important}
 .ps-seg button.on{background:#5C5C61;color:#fff}
 .ps-seg button em{font-style:normal;font-weight:500;color:rgba(235,235,245,.6)}
 .ps-seg button.on em{color:rgba(255,255,255,.75)}
-.ps-ob{display:flex;flex-direction:column;align-items:center;gap:7px;padding:14px 12px 12px;border-radius:20px;background:rgba(118,118,128,.12);text-align:center;min-width:0}
-.ps-ob>b{font:650 14px/1.25 -apple-system,Inter,sans-serif;color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.ps-ob-ap{position:relative;display:grid;place-items:center;height:90px;width:100%}
-.ps-ob .ps-b{margin-top:auto}
-/* une variation en capsule pleine (l'appli Bourse) ; une petite courbe au trait plein */
-.ps-vr{display:inline-flex;align-items:center;justify-content:center;min-width:62px;height:26px;padding:0 8px;border-radius:7px;background:#3A3A3C;color:#fff;
-  font:700 13px/1 -apple-system,Inter,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
-.ps-vr.hausse{background:#30D158}.ps-vr.baisse{background:#FF453A}
-.ps-vr.p{min-width:0;height:20px;padding:0 6px;border-radius:6px;font-size:11.5px}
-.ps-cb{display:block;width:100%;height:100%;overflow:visible;color:#8E8E93}
-.ps-cb.hausse{color:#30D158}.ps-cb.baisse{color:#FF453A}
-/* l'indice de la Bourse et la valeur du portefeuille */
-.ps-ix{display:grid;grid-template-columns:minmax(0,1fr) minmax(160px,320px);align-items:center;gap:18px;padding:16px 18px;margin-bottom:16px;border-radius:20px;background:rgba(118,118,128,.12)}
-.ps-ix-t{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px 12px;min-width:0}
-.ps-ix-t>.ps-sur{grid-column:1/-1}
-.ps-ix-t>b{font:800 34px/1 -apple-system,"SF Pro Display",Inter,sans-serif;letter-spacing:-.03em;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
-.ps-ix-t>b em{font-size:16px;font-style:normal;color:rgba(235,235,245,.6);letter-spacing:0}
-.ps-ix-t>.ps-vr{justify-self:start}
-.ps-ix-t>em{grid-column:1/-1;font:500 12.5px/1.35 -apple-system,Inter,sans-serif;font-style:normal;color:rgba(235,235,245,.58)}
-.ps-ix-c{display:block;height:64px}
-/* l'opportunité du jour */
-.ps-une-c{display:inline-flex;align-items:center;gap:10px}
-.ps-une-c .ps-cb{width:120px;height:30px}
-/* la sélection du jour : une liste de cotation */
-.ps-wl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
-.ps-wl>.ps-agc{display:grid;grid-template-columns:64px minmax(0,1fr) 110px auto auto;align-items:center;gap:14px;padding:10px 2px;border-bottom:1px solid #2C2C2E}
-.ps-wl>.ps-agc:last-child{border-bottom:0}
-.ps-agc-ap{display:grid;place-items:center;height:52px}
-.ps-agc-ap .ps-ap-banniere.t-s{width:64px;height:42px}
-.ps-agc-ap :is(.ps-ap-titre,.ps-ap-citation){max-width:64px;padding:5px 6px;overflow:hidden}
-.ps-agc-ap :is(.ps-ap-titre,.ps-ap-citation) :is(.ps-titre,.ps-cit){font-size:9.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.ps-wl-t{display:flex;flex-direction:column;gap:4px;min-width:0}
-.ps-wl-t>b{font:650 15px/1.2 -apple-system,Inter,sans-serif;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ps-wl-c{display:block;height:32px}
-.ps-wl-p{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
-.ps-wl-p>b{font:700 16px/1 -apple-system,"SF Pro Display",Inter,sans-serif;color:#fff;font-variant-numeric:tabular-nums}
-.ps-wl .ps-vide-t{border:0}
+.ps-ag{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.ps-agc,.ps-ob{display:flex;flex-direction:column;align-items:center;gap:7px;padding:14px 12px 12px;border-radius:20px;background:rgba(118,118,128,.12);text-align:center;min-width:0}
+.ps-agc>b,.ps-ob>b{font:650 14px/1.25 -apple-system,Inter,sans-serif;color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ps-agc-ap,.ps-ob-ap{position:relative;display:grid;place-items:center;height:90px;width:100%}
+.ps-agc .ps-b,.ps-ob .ps-b{margin-top:auto}
 
 /* ── La collection ── */
 .ps-col-g{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
@@ -462,10 +391,6 @@ svg:is(.ps-co,.ps-dr-ic,.ps-sp,.ps-cb,.ps-crb-g){stroke:none!important}
 .ps-ob-a{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:auto;width:100%}
 .ps-ob-a .ps-lien{font-size:12px;color:rgba(235,235,245,.6);min-height:28px;padding:4px}
 .ps-ob-src{font:500 11.5px/1.3 -apple-system,Inter,sans-serif;font-style:normal;color:rgba(235,235,245,.5);margin-top:auto}
-/* la cote d'un objet du portefeuille */
-.ps-ob-q{display:inline-flex;align-items:center;gap:4px;font:650 12.5px/1 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.85);font-variant-numeric:tabular-nums}
-.ps-ob-q .ps-dr-ic{width:14px;height:14px}
-.ps-ob-q .ps-vr{margin-left:3px}
 .ps-ob.sans .ps-ob-ap{height:90px}
 
 /* ── Les succès ── */
@@ -498,20 +423,6 @@ svg:is(.ps-co,.ps-dr-ic,.ps-sp,.ps-cb,.ps-crb-g){stroke:none!important}
 .ps-suc-n{grid-column:1/-1;display:inline-flex;align-items:center;gap:4px;font:500 12px/1.2 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.6)}
 .ps-suc-n .ps-ic{width:13px;height:13px;color:#30D158}
 .ps-suc>.ps-recl{grid-column:1/-1;justify-self:start}
-
-/* ── L'historique : la courbe de la saison (le cours en trait plein, les points du jour en barres grises dessous) ── */
-.ps-crb{display:flex;flex-direction:column;gap:10px}
-.ps-crb-k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid #2C2C2E;padding-bottom:12px}
-.ps-crb-k>span{display:flex;flex-direction:column;gap:3px;min-width:0;padding:0 10px}
-.ps-crb-k>span+span{border-left:1px solid #2C2C2E}
-.ps-crb-k b{font:750 22px/1 -apple-system,"SF Pro Display",Inter,sans-serif;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
-.ps-crb-k em{font:500 12px/1.2 -apple-system,Inter,sans-serif;font-style:normal;color:rgba(235,235,245,.58);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ps-crb-g{display:block;width:100%;height:200px;overflow:visible}
-.ps-crb-z{stroke:#2C2C2E;stroke-width:1;fill:none}
-.ps-crb-v rect{fill:#3A3A3C;stroke:none!important}
-.ps-crb-v rect.max{fill:#8E8E93}
-.ps-crb-l{fill:none;stroke:var(--c,#F2F2F7);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
-.ps-crb-x{display:flex;justify-content:space-between;font:500 11.5px/1 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.5)}
 
 /* ── L'activité ── */
 .ps-act{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
@@ -551,7 +462,7 @@ svg:is(.ps-co,.ps-dr-ic,.ps-sp,.ps-cb,.ps-crb-g){stroke:none!important}
 .ps-ouv.on{opacity:1;visibility:visible;transition:opacity .3s}
 html.ps-ouv-on{overflow:hidden}
 .ps-ouv-b{display:flex;flex-direction:column;align-items:center;gap:16px;max-width:440px;text-align:center}
-.ps-ouv-sc{position:relative;width:320px;height:372px;max-width:calc(100vw - 40px)}
+.ps-ouv-sc{position:relative;width:320px;height:340px;max-width:calc(100vw - 40px)}
 .ps-ouv-lum{position:absolute;left:50%;top:-30px;width:340px;height:300px;margin-left:-170px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--rc) 50%,transparent) 0%,transparent 100%);opacity:.9}
 .ps-ouv-cof{position:absolute;left:50%;bottom:0;transform:translateX(-50%)}
 .ps-ouv-obj{position:absolute;left:50%;top:0;width:210px;height:176px;transform:translateX(-50%);perspective:800px}
@@ -573,37 +484,17 @@ html.ps-ouv-on{overflow:hidden}
 .ps-ouv-t p b{color:#fff}
 .ps-ouv-a{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .ps-ouv-a .ps-b{min-height:44px;padding:0 20px;font-size:15px}
-/* Le ticket d'ordre : son bandeau à la couleur de la taille du lot, l'ordre, la notation (dite une fois l'ordre exécuté),
-   la barre d'exécution, l'état. */
-.ps-tk{display:flex;flex-direction:column;gap:9px;width:270px;max-width:calc(100vw - 60px);padding:0 16px 14px;border-radius:18px;overflow:hidden;
-  background:#1C1C1E;border:1px solid rgba(255,255,255,.12);text-align:left;--tk:#E5E5EA}
-.ps-tk.c-bronze{--tk:#E2A26C}.ps-tk.c-or{--tk:#FFE38A}.ps-tk.c-minotaure{--tk:#9FB8FF}
-.ps-tk-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 -16px;padding:10px 16px;background:var(--tk);color:#0b0b0d}
-.ps-tk-h b{font:800 12px/1 -apple-system,Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase}
-.ps-tk-h em{font:650 11.5px/1 ui-monospace,"SF Mono",Menlo,monospace;font-style:normal}
-.ps-tk-l{display:flex;align-items:center;justify-content:space-between;gap:8px;font:500 13px/1.2 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.62)}
-.ps-tk-l b{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:#fff}
-.ps-tk-bar{display:block;height:6px;border-radius:999px;background:#2C2C2E;overflow:hidden}
-.ps-tk-bar>i{display:block;height:100%;width:100%;border-radius:inherit;background:#F2F2F7;transform-origin:left}
-.ps-tk-st{position:relative;display:flex;align-items:center;justify-content:flex-end;min-height:20px}
-.ps-tk-st .att{position:absolute;right:0;font:600 13px/1 -apple-system,Inter,sans-serif;font-style:normal;color:rgba(235,235,245,.6);opacity:0}
-.ps-tk-st .ok{display:inline-flex;align-items:center;gap:5px;font:800 13px/1 -apple-system,Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#30D158}
-.ps-tk-st .ok .ps-ic{width:15px;height:15px}
-/* Le mouvement : le ticket se pose, la barre d'exécution se remplit, « En attente… » devient « Exécuté », la notation se dit,
-   la lumière, l'objet monte et se retourne, puis le texte. */
-.ps-ouv.joue .ps-ouv-cof{animation:ps-co-pose .45s cubic-bezier(.2,1.3,.4,1) both}
-.ps-ouv.joue .ps-tk-bar>i{animation:ps-tk-bar .8s cubic-bezier(.4,0,.2,1) .45s both}
-.ps-ouv.joue .ps-tk-st .att{animation:ps-tk-att 1.45s linear both}
-.ps-ouv.joue :is(.ps-tk-st .ok,.ps-tk-r){animation:ps-tk-ok .3s cubic-bezier(.2,1.3,.4,1) 1.28s both}
-.ps-ouv.joue .ps-ouv-lum{animation:ps-lum .7s ease 1.35s both}
-.ps-ouv.joue .ps-ouv-obj{animation:ps-obj .7s cubic-bezier(.2,1.1,.3,1) 1.45s both}
-.ps-ouv.joue .ps-ouv-dos{animation:ps-dos .6s ease 1.85s both}
-.ps-ouv.joue .ps-ouv-face{animation:ps-face .6s ease 1.85s both}
-.ps-ouv.joue :is(.ps-ouv-t,.ps-ouv-a){animation:ps-fondu .4s ease 2.15s both}
-@keyframes ps-co-pose{from{transform:translate(-50%,40px) scale(.9);opacity:0}to{transform:translate(-50%,0);opacity:1}}
-@keyframes ps-tk-bar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-@keyframes ps-tk-att{0%,86%{opacity:1}100%{opacity:0}}
-@keyframes ps-tk-ok{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
+/* Le mouvement : le coffre se pose et frémit, le couvercle se lève, la lumière, l'objet monte et se retourne, puis le texte. */
+.ps-ouv.joue .ps-ouv-cof{animation:ps-co-pose .5s cubic-bezier(.2,1.3,.4,1) both,ps-co-fremit .5s ease .5s both}
+.ps-ouv.joue .ps-co-l{transform-box:fill-box;transform-origin:15% 100%;animation:ps-co-l .5s cubic-bezier(.3,1.4,.5,1) 1s both}
+.ps-ouv.joue .ps-ouv-lum{animation:ps-lum .7s ease 1.05s both}
+.ps-ouv.joue .ps-ouv-obj{animation:ps-obj .7s cubic-bezier(.2,1.1,.3,1) 1.15s both}
+.ps-ouv.joue .ps-ouv-dos{animation:ps-dos .6s ease 1.55s both}
+.ps-ouv.joue .ps-ouv-face{animation:ps-face .6s ease 1.55s both}
+.ps-ouv.joue :is(.ps-ouv-t,.ps-ouv-a){animation:ps-fondu .4s ease 1.9s both}
+@keyframes ps-co-pose{from{transform:translate(-50%,40px) scale(.8);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+@keyframes ps-co-fremit{0%,100%{rotate:0deg}25%{rotate:-2deg}50%{rotate:2deg}75%{rotate:-1deg}}
+@keyframes ps-co-l{from{transform:none}to{transform:translate(-4px,-18px) rotate(-24deg)}}
 @keyframes ps-lum{from{opacity:0;transform:scale(.4)}to{opacity:.9;transform:scale(1)}}
 @keyframes ps-obj{from{transform:translate(-50%,90px) scale(.3);opacity:0}to{transform:translateX(-50%);opacity:1}}
 @keyframes ps-dos{from{transform:rotateY(0)}to{transform:rotateY(-180deg)}}
@@ -657,7 +548,7 @@ html.v2 #view-commu .cm-ig-h.ps-ban{background:linear-gradient(180deg,rgba(0,0,0
   .ps-pl{display:none}
   .ps-pv>.ps-rond{display:none}
   .ps-piste{grid-auto-columns:116px}
-  .ps-rc.b::before{content:'Financée';position:absolute;top:6px;left:8px;font:700 9px/1 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.55);letter-spacing:.06em;text-transform:uppercase}
+  .ps-rc.b::before{content:'Ariane';position:absolute;top:6px;left:8px;font:700 9px/1 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.55);letter-spacing:.06em;text-transform:uppercase}
   .ps-df{grid-template-columns:auto minmax(0,1fr);row-gap:8px}
   .ps-df-r{grid-column:2;justify-content:flex-start}
   .ps-df>.ps-recl,.ps-df>.ps-cs,.ps-df>.ps-lien{grid-column:2;justify-self:start}
@@ -676,18 +567,6 @@ html.v2 #view-commu .cm-ig-h.ps-ban{background:linear-gradient(180deg,rgba(0,0,0
   .ps-b,.ps-lien{min-height:40px}
   .ps-recl{min-height:36px}
   .cmx-pass .ps-chip-t{display:none}
-  .ps-tape{height:40px;padding-left:10px}
-  .ps-tp-t{display:none}
-  .ps-ix{grid-template-columns:minmax(0,1fr);gap:12px;padding:14px}
-  .ps-ix-t>b{font-size:28px}
-  .ps-ix-c{height:52px}
-  .ps-wl>.ps-agc{grid-template-columns:52px minmax(0,1fr) auto;gap:6px 12px}
-  .ps-wl-c{display:none}
-  .ps-wl>.ps-agc>.ps-b,.ps-wl>.ps-agc>.ps-cs{grid-column:2/-1;justify-self:start}
-  .ps-crb-k{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px}
-  .ps-crb-k>span:nth-child(3){border-left:0}
-  .ps-crb-g{height:160px}
-  .ps-tc-px b{font-size:28px}
   .cmx-pass{padding:0 4px}
 }
 /* ═══ MOUVEMENT RÉDUIT ═══ */

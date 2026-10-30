@@ -2,41 +2,37 @@
    LE PASS DE LA COMMUNAUTÉ : LE MOTEUR (outils/communaute/pass-donnees.js, préfixe ps, état PS)
    Demande de l'utilisateur, 23 octobre 2026 (captures du Prop Pass de Lucid à l'appui) : « gamifier l'espace communauté
    comme l'a fait Lucid avec Prop Pass… l'espace communauté ultime, à mi-chemin entre Instagram, Strava et Lucid ;
-   n'enlève rien, améliore, innove ». Puis, le 29 octobre 2026 : « c'est top, mais il faut adapter ça au trading, fais-moi
-   quelque chose d'exceptionnel, orienté trading et finance » — le Pass quitte le mythe pour la Bourse.
-   · La saison (PS_SAISONS : des saisons de marché — la première, « L'Ouverture », du 1er octobre 2026 au 31 janvier 2027 :
-     ce que tes données disent d'octobre compte déjà) ; les points de la saison (ta cote) font le niveau (1 à 100 : le
-     niveau n demande 120 + 8n points de plus) et la ligue, à la manière des capitalisations (Micro cap, Small cap, Mid cap,
-     Large cap, Mega cap, Blue chip).
-   · Les points récompensent les habitudes, jamais la prise de risque : rien ne demande de trader, de gagner ni de prendre
-     plus de positions. Ce que Minotor lit dans tes données (le bilan de Discipline, une journée parfaite, l'équation posée,
-     une séance notée et commentée, une séance vérifiée, un payout certifié, un challenge validé — comptes réels) et ce que
-     tu fais dans la Communauté (publier, commenter, liker, noter, voter, suivre, taguer ; les likes et les abonnés reçus),
-     avec un plafond par jour (PS_SRC). Les ticks, la monnaie du Pass, viennent des récompenses ; ils achètent des lots et
-     des objets à la Bourse.
-   · La piste de la saison a deux voies, comme chez une prop firm : la voie évaluation (chaque niveau) et la voie financée,
-     qui s'ouvre à la constance — chaque récompense demande des bilans de Discipline dans la saison (60 % du niveau, arrondi
-     au-dessus).
+   n'enlève rien, améliore, innove ».
+   Mythologie × trading × futur (30 octobre 2026) : l'an 3000, la Bourse est un labyrinthe quantique, les dieux de
+   l'Olympe y tradent et le Minotaure en est le taureau. Les noms ont changé, le design et les identifiants non
+   (g = l'alpha, l'ancienne Gloire ; dr = les deltas, les anciennes drachmes).
+   · La saison (PS_SAISONS : trois mois — la première, « Le Labyrinthe quantique », du 1er octobre 2026 au
+     31 janvier 2027 : ce que tes données disent d'octobre compte déjà) ; l'alpha de la saison fait le niveau (1 à 100 : le niveau n demande 120 + 8n d'alpha de plus) et
+     la ligue (Bronze, Argent, Or, Orichalque, Adamant, Minotaure).
+   · L'alpha récompense les habitudes, jamais la prise de risque : rien ne demande de trader, de gagner ni de prendre plus
+     de positions. Ce que Minotor lit dans tes données (le bilan de Discipline, une journée parfaite, l'équation posée, une
+     séance notée et commentée, une séance vérifiée, un payout certifié, un challenge validé — comptes réels) et ce que tu
+     fais dans la Communauté (publier, commenter, liker, noter, voter, suivre, taguer ; les likes et les abonnés reçus), avec
+     un plafond par jour (PS_SRC). Les deltas (Δ), la monnaie du Pass, viennent des récompenses ; ils achètent des coffres et
+     des objets à la Néo-Agora.
+   · La piste de la saison a deux voies : la voie du trader (chaque niveau) et la voie d'Ariane, dont chaque récompense
+     demande des bilans de Discipline dans la saison (le fil d'Ariane : 60 % du niveau, arrondi au-dessus).
    · Les défis (trois du jour, trois de la semaine, le défi du mois, les premiers pas), les succès (des échelles de cinq
-     paliers, sur toute ton histoire), les lots (quatre, aux chances dites, notés comme des obligations : BB → AAA, et le
-     cygne noir), la Bourse (la cote de chaque objet bouge chaque jour à minuit, heure de Paris, la même pour tous ; la
-     sélection du jour), le portefeuille (cadres, bannières, titres, citations, habillages de certificat : pass-cosmetiques.js),
-     valorisé à la cote.
-   Les données : users/{uid}.pass, écrit seul (jdSauverChamps) ; public/{uid}.pass (psPublic : le niveau, les points de la
-   saison, du mois, de la semaine et du jour, la ligue, ce qui est porté) pour le Classement et les autres traders. Les
-   identifiants d'autrefois restent (g, dr, co, les ligues bronze → minotaure, les objets) : seuls les noms changent.
+     paliers, sur toute ton histoire), les coffres (Hermès, Ploutos, Midas, Minotaure, aux chances dites), la Néo-Agora (sa vitrine change chaque jour à
+     minuit, heure de Paris), le trésor (cadres, bannières, titres, citations, habillages de certificat : pass-cosmetiques.js).
+   Les données : users/{uid}.pass, écrit seul (jdSauverChamps) ; public/{uid}.pass (psPublic : le niveau, l'alpha de la
+   saison, du mois, de la semaine et du jour, la ligue, ce qui est porté) pour le Classement et les autres traders.
    ══════════════════════════════════════════════════════════════════════ */
 var PS={ver:0,memo:null,memoT:0,tS:0,tP:0,pubie:null,vus:{},ouvert:null,dem:false};
 
 /* ═══ LA SAISON ═══ */
-// Des saisons de marché (29 octobre 2026 : le Pass passe du mythe au trading).
 var PS_SAISONS=[
-  {id:'S1',n:1,nom:'L’Ouverture',de:'2026-10-01',a:'2027-01-31',mot:'Ouverture'},
-  {id:'S2',n:2,nom:'Le Breakout',de:'2027-02-01',a:'2027-04-30',mot:'Breakout'},
-  {id:'S3',n:3,nom:'Le Momentum',de:'2027-05-01',a:'2027-07-31',mot:'Momentum'},
-  {id:'S4',n:4,nom:'Le Bull Run',de:'2027-08-01',a:'2027-10-31',mot:'Bull run'}
+  {id:'S1',n:1,nom:'Le Labyrinthe quantique',de:'2026-10-01',a:'2027-01-31',mot:'Labyrinthe'},
+  {id:'S2',n:2,nom:'Opération Toison d’or',de:'2027-02-01',a:'2027-04-30',mot:'Toison'},
+  {id:'S3',n:3,nom:'L’Odyssée orbitale',de:'2027-05-01',a:'2027-07-31',mot:'Odyssée'},
+  {id:'S4',n:4,nom:'Olympe Exchange',de:'2027-08-01',a:'2027-10-31',mot:'Olympe'}
 ];
-var PS_SAISONS_NOMS=['Le Rallye','Le Squeeze','La Tendance','La Clôture'];
+var PS_SAISONS_NOMS=['Les Douze Travaux','Argo Prime','L’Oracle de Delphes','Cnossos 3000'];
 function psPad(n){return (n<10?'0':'')+n}
 function psIso(x){return x.getFullYear()+'-'+psPad(x.getMonth()+1)+'-'+psPad(x.getDate())}
 function psDec(iso,n){var x=new Date(iso+'T12:00:00');x.setDate(x.getDate()+n);return psIso(x)}
@@ -60,7 +56,7 @@ function psJoursRestants(S){return Math.max(0,psEcart(psAuj(),(S||psSaison()).a)
 
 /* ═══ LES NIVEAUX ET LES LIGUES ═══ */
 var PS_NMAX=100;
-// Les points qu'il faut pour atteindre le niveau n (le niveau 1 dès 0) : le passage du niveau k au suivant coûte 120 + 8k.
+// L'alpha qu'il faut pour atteindre le niveau n (le niveau 1 dès 0) : le passage du niveau k au suivant coûte 120 + 8k.
 function psSeuil(n){n=Math.max(1,Math.min(PS_NMAX,n|0));return 120*(n-1)+4*(n-1)*n}
 function psNiveau(g){
   g=Math.max(0,Math.round(Number(g)||0));
@@ -68,20 +64,19 @@ function psNiveau(g){
   var de=psSeuil(n), a=n<PS_NMAX?psSeuil(n+1):de;
   return {n:n,g:g,de:de,a:a,p:n<PS_NMAX?Math.max(0,Math.min(1,(g-de)/(a-de))):1,reste:Math.max(0,a-g),max:n>=PS_NMAX};
 }
-// Les ligues, à la manière des capitalisations boursières (les identifiants d'autrefois restent : public/{uid}.pass.l).
 var PS_LIGUES=[
-  {id:'bronze',nom:'Micro cap',de:1,c:'#C98A55'},
-  {id:'argent',nom:'Small cap',de:10,c:'#C7CCD6'},
-  {id:'or',nom:'Mid cap',de:25,c:'#E7C25A'},
-  {id:'platine',nom:'Large cap',de:45,c:'#A9C9D9'},
-  {id:'diamant',nom:'Mega cap',de:65,c:'#B79CFF'},
-  {id:'minotaure',nom:'Blue chip',de:85,c:'#3D7BFF'}
+  {id:'bronze',nom:'Bronze',de:1,c:'#C98A55'},
+  {id:'argent',nom:'Argent',de:10,c:'#C7CCD6'},
+  {id:'or',nom:'Or',de:25,c:'#E7C25A'},
+  {id:'platine',nom:'Orichalque',de:45,c:'#A9C9D9'},
+  {id:'diamant',nom:'Adamant',de:65,c:'#8AB4FF'},
+  {id:'minotaure',nom:'Minotaure',de:85,c:'#FF4FB0'}
 ];
 function psLigue(n){n=n|0;var L=PS_LIGUES[0];PS_LIGUES.forEach(function(x){if(n>=x.de)L=x});return L}
 function psLigueSuiv(n){var L=psLigue(n),i=PS_LIGUES.indexOf(L);return PS_LIGUES[i+1]||null}
 
-/* ═══ D'OÙ VIENNENT LES POINTS ═══
-   g : les points par unité, max : le plafond du jour (en points). Les sept premières sont lues dans tes données (comptes
+/* ═══ LES SOURCES DE L'ALPHA ═══
+   g : l'alpha par unité, max : le plafond du jour (en alpha). Les sept premières sont lues dans tes données (comptes
    réels), les autres comptées quand tu les fais (users/{uid}.pass.j[jour]) ; b = les bonus des défis et des succès. */
 var PS_SRC={
   vis:{l:'Visite du jour',g:20,max:20,ic:'soleil'},
@@ -105,59 +100,28 @@ var PS_SRC={
 };
 var PS_SRC_DONNEES=['dsc','dp','eq','jr','sv','pay','chal'];
 
-/* ═══ LA NOTATION ET LES LOTS ═══
-   La rareté d'un objet se dit comme la notation d'une obligation (BB → AAA), et au-delà de l'échelle, le cygne noir.
-   Les lots (les coffres d'autrefois : leurs identifiants restent) se nomment comme les tailles de contrat. */
+/* ═══ LA RARETÉ ET LES COFFRES ═══ */
 var PS_RARE={
-  commun:{nom:'BB',c:'#A1A1A6',prix:250,rang:1,l:'Notation BB'},
-  peucommun:{nom:'BBB',c:'#C98A55',prix:600,rang:2,l:'Notation BBB'},
-  rare:{nom:'A',c:'#3A9BFF',prix:1500,rang:3,l:'Notation A'},
-  epique:{nom:'AA',c:'#BF5AF2',prix:4000,rang:4,l:'Notation AA'},
-  legendaire:{nom:'AAA',c:'#FFC93C',prix:10000,rang:5,l:'Notation AAA'},
-  mythique:{nom:'Cygne noir',c:'#FF4FB0',prix:20000,rang:6,l:'Cygne noir : hors de l’échelle'}
+  commun:{nom:'Mortel',c:'#A1A1A6',prix:250,rang:1},
+  peucommun:{nom:'Héroïque',c:'#C98A55',prix:600,rang:2},
+  rare:{nom:'Titan',c:'#3A9BFF',prix:1500,rang:3},
+  epique:{nom:'Olympien',c:'#BF5AF2',prix:4000,rang:4},
+  legendaire:{nom:'Divin',c:'#FFC93C',prix:10000,rang:5},
+  mythique:{nom:'Primordial',c:'#FF4FB0',prix:20000,rang:6}
 };
 var PS_COFFRES={
-  bronze:{id:'bronze',nom:'Lot micro',court:'Micro',prix:300,tir:{commun:70,peucommun:25,rare:5}},
-  argent:{id:'argent',nom:'Lot mini',court:'Mini',prix:800,tir:{commun:35,peucommun:40,rare:20,epique:5}},
-  or:{id:'or',nom:'Lot standard',court:'Standard',prix:2000,tir:{peucommun:30,rare:45,epique:20,legendaire:5}},
-  minotaure:{id:'minotaure',nom:'Bloc institutionnel',court:'Bloc',prix:5000,tir:{rare:40,epique:40,legendaire:18,mythique:2}}
+  bronze:{id:'bronze',nom:'Coffre d’Hermès',prix:300,tir:{commun:70,peucommun:25,rare:5}},
+  argent:{id:'argent',nom:'Coffre de Ploutos',prix:800,tir:{commun:35,peucommun:40,rare:20,epique:5}},
+  or:{id:'or',nom:'Coffre de Midas',prix:2000,tir:{peucommun:30,rare:45,epique:20,legendaire:5}},
+  minotaure:{id:'minotaure',nom:'Coffre du Minotaure',prix:5000,tir:{rare:40,epique:40,legendaire:18,mythique:2}}
 };
 var PS_COFFRES_ORDRE=['bronze','argent','or','minotaure'];
+// Un objet qu'on a déjà : il se change en deltas (40 % de son prix).
+function psRemb(id){var o=psObjet(id),r=o&&PS_RARE[o.r];return r?Math.round(r.prix*.4/10)*10:0}
 function psObjet(id){return (typeof PS_OBJ!=='undefined'&&PS_OBJ[id])||null}
 
-/* ═══ LA COTE DES OBJETS ═══
-   Chaque objet a sa cote du jour, en ticks, la même pour toute la Communauté : le prix de sa notation, suivi d'une marche
-   au hasard tirée jour après jour (un rappel vers la moyenne, ±25 % au plus) depuis le 1er septembre 2026. On achète à la
-   cote ; on revend au prix acheteur, 40 % de la cote (l'écart couvre tout aller-retour : il n'y a rien à gagner à
-   spéculer, la cote ne fait que donner de la vie à la Bourse). Un objet qu'on a déjà, tiré d'un lot ou gagné, se vend au
-   prix acheteur. */
-var PS_COTE_DE='2026-09-01', PS_COTE_M={};
-function psCoteLog(id,iso){
-  var n=psEcart(PS_COTE_DE,iso);if(n<=0)return 0;
-  var M=PS_COTE_M[id]||(PS_COTE_M[id]=[0]);
-  while(M.length<=n){var k=M.length, e=(psRng(psHash('cote|'+id+'|'+k))()-.5)*.09;M.push(Math.max(-.25,Math.min(.25,M[k-1]*.9+e)))}
-  return M[n];
-}
-function psCote(id,iso){var o=psObjet(id),r=o&&PS_RARE[o.r];if(!r)return 0;return Math.max(1,Math.round(r.prix*Math.exp(psCoteLog(id,iso||psAuj()))))}
-// La variation du jour (face à la cote de la veille), en fraction.
-function psCoteVar(id,iso){iso=iso||psAuj();var a=psCote(id,psDec(iso,-1)),b=psCote(id,iso);return a?(b-a)/a:0}
-// Les cotes des n derniers jours, du plus ancien à aujourd'hui.
-function psCoteSerie(id,n,iso){iso=iso||psAuj();var L=[];for(var i=n-1;i>=0;i--)L.push(psCote(id,psDec(iso,-i)));return L}
-// Le prix acheteur : 40 % de la cote.
-function psRemb(id){return Math.round(psCote(id)*.4)}
-// Les objets cotés à la Bourse (ni ceux de la piste, ni ceux du départ, ni un cygne noir).
-function psCotes(){return Object.keys(PS_OBJ||{}).filter(function(id){var o=PS_OBJ[id];return !o.excl&&!o.depart&&o.r!=='mythique'})}
-// L'indice de la Bourse : la moyenne des cotes face à leur prix de notation, base 1 000.
-function psIndice(iso){
-  iso=iso||psAuj();var L=psCotes();if(!L.length)return 1000;
-  var s=0;L.forEach(function(id){s+=psCote(id,iso)/PS_RARE[PS_OBJ[id].r].prix});
-  return 1000*s/L.length;
-}
-// La valeur d'un portefeuille à la cote d'un jour (tous les objets possédés).
-function psValeur(P,iso){var s=0;Object.keys((P&&P.inv)||{}).forEach(function(id){if(psObjet(id))s+=psCote(id,iso)});return s}
-
 /* ═══ L'ÉTAT : users/{uid}.pass ═══
-   {v, j:{jour:{source:nombre}}, jk:{iso, k:[clés du jour déjà comptées]}, tot:{source:nombre depuis le début}, dr (les ticks),
+   {v, j:{jour:{source:nombre}}, jk:{iso, k:[clés du jour déjà comptées]}, tot:{source:nombre depuis le début}, dr (deltas),
    inv:{objet:1}, eq:{c,b,t,q,k}, co:{coffre:nombre}, rec:{saison:{a:[niveaux], b:[niveaux]}}, def:{j,s,m,pp}, suc:{id:palier},
    f:[traders suivis déjà comptés], ab:[abonnés déjà comptés], tx:[mouvements], vu:{s, n}, hist:{saison:{n,g}}} */
 var PS_DEPART={inv:['c-verre','b-nuit','t-apprenti','q-plan','k-labyrinthe'],dr:200,co:{bronze:1}};
@@ -247,7 +211,7 @@ function psDonnees(d){
   return PS.don;
 }
 
-/* ═══ LE CALCUL : les points de la saison (ta cote), jour par jour ═══ */
+/* ═══ LE CALCUL : l'alpha de la saison, jour par jour ═══ */
 function psGloireJour(J,X){
   var det={}, g=0;
   Object.keys(PS_SRC).forEach(function(k){
@@ -275,9 +239,6 @@ function psCalc(){
   PS.memoT=Date.now();
   return PS.memo;
 }
-
-// Les points gagnés chacun des 30 derniers jours, du plus ancien à aujourd'hui (la courbe de la carte de trader).
-function psHist30(C){var L=[];for(var i=29;i>=0;i--){var x=C.jours[psDec(C.jour.k,-i)];L.push(x?x.g:0)}return L}
 
 /* ═══ COMPTER CE QUE TU FAIS ═══
    src : la source (PS_SRC) ; cle : un geste qui ne compte qu'une fois dans la journée (liker la même publication, la noter) ;
@@ -309,11 +270,11 @@ function psVisite(){
   var P=psEtat(), auj=psAuj();
   if(!(P.j[auj]&&P.j[auj].vis))psCompter('vis');
 }
-// Les points d'un bonus (un défi), ajoutés au jour.
+// L'alpha d'un bonus (un défi), ajouté au jour.
 function psBonus(P,g){if(!g)return;var auj=psAuj(), J=P.j[auj]=P.j[auj]||{};J.b=(Number(J.b)||0)+g}
 
 /* ═══ DONNER, DÉPENSER ═══
-   R = {dr, g, co:'or', o:'objet'} : des ticks, des points, un lot, un objet (déjà à toi : vendu au prix acheteur). */
+   R = {dr, g, co:'or', o:'objet'} : des deltas, de l'alpha, un coffre, un objet (déjà à toi : 40 % de son prix). */
 function psDonner(P,R,lib,k){
   if(!R)return {};
   var out={};
@@ -329,9 +290,8 @@ function psDonner(P,R,lib,k){
 }
 
 /* ═══ LA PISTE DE LA SAISON ═══
-   Voie évaluation (a) : chaque niveau ; voie financée (b) : la même, plus riche, si tu as fait assez de bilans de
-   Discipline dans la saison (psFilRequis : la constance, comme la règle d'une prop firm). Les objets de la saison n'existent
-   que sur la piste (excl dans le catalogue). */
+   Voie du trader (a) : chaque niveau ; voie d'Ariane (b) : la même, plus riche, si tu as fait assez de bilans de
+   Discipline dans la saison (psFilRequis). Les objets de la saison n'existent que sur la piste (excl dans le catalogue). */
 var PS_PISTE_A={10:{o:'c-ardoise'},20:{o:'q-trade'},25:{o:'b-labyrinthe'},30:{o:'t-hoplite'},40:{o:'c-acier'},50:{o:'c-labyrinthe'},
   60:{o:'q-ego'},70:{o:'b-marbre'},75:{o:'t-maitre'},80:{o:'c-egee'},90:{o:'t-stratege'},100:{o:'c-minotaure'}};
 var PS_PISTE_B={10:{o:'c-fil'},20:{co:'minotaure'},30:{o:'b-meandre'},40:{o:'k-pourpre'},50:{o:'t-thesee'},60:{co:'minotaure'},
@@ -351,7 +311,7 @@ function psRecompense(n,v){
   return {dr:Math.round((60+n*2)/10)*10};
 }
 function psRecS(P,S){S=S||psSaison();var r=P.rec[S.id];if(!r||typeof r!=='object')r=P.rec[S.id]={a:[],b:[]};if(!Array.isArray(r.a))r.a=[];if(!Array.isArray(r.b))r.b=[];return r}
-// L'état d'une case : verrou (niveau pas atteint), ariane (la voie financée : il manque des bilans), pret (à réclamer), fait.
+// L'état d'une case : verrou (niveau pas atteint), ariane (il manque des bilans), pret (à réclamer), fait.
 function psCase(C,n,v){
   var r=psRecS(C.P,C.S);
   if((v==='b'?r.b:r.a).indexOf(n)>=0)return 'fait';
@@ -363,7 +323,7 @@ function psReclamer(n,v,muet){
   if(!psPeut())return null;
   var C=psCalc();if(!C||psCase(C,n,v)!=='pret')return null;
   var r=psRecS(C.P,C.S);(v==='b'?r.b:r.a).push(n);
-  var out=psDonner(C.P,psRecompense(n,v),'Niveau '+n+(v==='b'?' · voie financée':' · voie évaluation'),'piste');
+  var out=psDonner(C.P,psRecompense(n,v),'Niveau '+n+(v==='b'?' · voie d’Ariane':' · voie du trader'),'piste');
   if(!muet)psChange();
   return out;
 }
@@ -396,8 +356,8 @@ var PS_DEF_SEM=[
   {id:'s-nt5',t:'Cinq séances notées',q:5,src:'nt',ic:'etoile',aller:'fil'}
 ];
 var PS_DEF_MOIS=[
-  {id:'m-dsc',t:'Vingt bilans du soir',q:20,src:'dsc',ic:'discipline',aller:'dsc',d:'Ta constance, tenue tout le mois.'},
-  {id:'m-eq',t:'Quinze équations posées',q:15,src:'eq',ic:'equation',aller:'eq',d:'Ton plan posé avant chaque séance.'},
+  {id:'m-dsc',t:'Vingt bilans du soir',q:20,src:'dsc',ic:'discipline',aller:'dsc',d:'Le fil d’Ariane, tenu tout le mois.'},
+  {id:'m-eq',t:'Quinze équations posées',q:15,src:'eq',ic:'equation',aller:'eq',d:'L’oracle quant consulté avant chaque séance.'},
   {id:'m-dp',t:'Dix journées parfaites',q:10,src:'dp',ic:'etoile',aller:'dsc',d:'Toutes tes règles, tenues dix fois.'},
   {id:'m-pub',t:'Douze publications',q:12,src:'pub',ic:'plume',aller:'pub',d:'Raconte ton mois au Fil.'}
 ];
@@ -428,7 +388,7 @@ var PS_PP=[
   {id:'pp-eq',t:'Pose ton équation du risque',dr:150,ic:'equation',aller:'eq',ok:function(C){return C.D.vie.oracle>=1}},
   {id:'pp-cert',t:'Certifie un payout au coffre-fort',dr:300,ic:'payout',aller:'cert',ok:function(C){return C.D.vie.payout>=1}},
   {id:'pp-tvx',t:'Relie un compte à Tradovate',dr:300,ic:'verifie',aller:'tvx',ok:function(){var d=getUserData()||{};return Object.keys(d.accounts||{}).some(function(k){var a=d.accounts[k];return a&&a.tvx&&a.tvx.id})}},
-  {id:'pp-coffre',t:'Ouvre ton premier lot',dr:50,ic:'coffre',aller:'coffres',ok:function(C){return (C.P.tot.coffres||0)>=1}},
+  {id:'pp-coffre',t:'Ouvre ton premier coffre',dr:50,ic:'coffre',aller:'coffres',ok:function(C){return (C.P.tot.coffres||0)>=1}},
   {id:'pp-cadre',t:'Porte un cadre autour de ta photo',dr:50,ic:'cadre',aller:'collection',ok:function(C){return !!C.P.eq.c}}
 ];
 function psMesPosts(){var moi=typeof sfMoi==='function'?sfMoi():'';return ((typeof soc!=='undefined'&&soc.posts)||[]).filter(function(p){return p&&p.uid===moi}).length}
@@ -463,7 +423,7 @@ function psDefiReclamer(quand,id,muet){
     var x=L.find(function(z){return z.x.id===id});if(!x||!x.fait||x.pris)return null;
     St.ok.push(id);
     out=psDonner(P,quand==='sem'?PS_DEF_R.sem:PS_DEF_R.jour,(quand==='sem'?'Défi de la semaine : ':'Défi du jour : ')+x.x.t,'defi');
-    // Les trois du jour (de la semaine) relevés : le lot en plus.
+    // Les trois du jour (de la semaine) relevés : le coffre en plus.
     if(!St.tout&&L.every(function(z){return z.pris||z.x.id===id})){St.tout=1;var b=psDonner(P,quand==='sem'?PS_DEF_R.semTout:PS_DEF_R.jourTout,quand==='sem'?'Les trois défis de la semaine':'Les trois défis du jour','defi');out.bonus=b}
   }
   if(!muet)psChange();
@@ -471,26 +431,26 @@ function psDefiReclamer(quand,id,muet){
 }
 
 /* ═══ LES SUCCÈS ═══
-   Des échelles de cinq paliers, sur toute ton histoire : chaque palier donne des ticks (et un lot dès le palier III). */
+   Des échelles de cinq paliers, sur toute ton histoire : chaque palier donne des deltas, et un coffre dès le palier III. */
 var PS_PALIERS=['I','II','III','IV','V'];
-// Un succès récompense toute l'histoire : des ticks et, dès le palier III, un lot — jamais des points, qui restent ceux de
-// la saison (un trader d'expérience ne prend pas la tête du classement de la saison le premier jour).
+// Un succès récompense toute l'histoire : des deltas et, dès le palier III, un coffre — jamais d'alpha, qui reste
+// celle de la saison (un trader d'expérience ne prend pas la tête du classement de la saison le premier jour).
 var PS_SUC_R={dr:[100,250,600,1500,4000],co:['','','argent','or','minotaure']};
 var PS_SUC=[
-  {id:'fil',t:'La constance',u:['bilan du soir','bilans du soir'],ic:'discipline',p:[1,7,30,100,365],v:function(C){return C.D.vie.fil}},
-  {id:'parfait',t:'Main de fer',u:['journée parfaite','journées parfaites'],ic:'etoile',p:[1,5,20,60,200],v:function(C){return C.D.vie.parfait}},
-  {id:'oracle',t:'Le plan de trading',u:['équation posée','équations posées'],ic:'equation',p:[1,10,40,120,300],v:function(C){return C.D.vie.oracle}},
-  {id:'journal',t:'Le journal',u:['séance notée et commentée','séances notées et commentées'],ic:'journal',p:[1,10,40,120,300],v:function(C){return C.D.vie.journal}},
-  {id:'verif',t:'Vérifié',u:['séance vérifiée','séances vérifiées'],ic:'verifie',p:[1,10,40,120,300],v:function(C){return C.D.vie.verif}},
-  {id:'payout',t:'Payday',u:['payout certifié','payouts certifiés'],ic:'payout',p:[1,3,10,25,60],v:function(C){return C.D.vie.payout}},
-  {id:'chal',t:'Financé',u:['challenge validé','challenges validés'],ic:'chal',p:[1,3,8,20,50],v:function(C){return C.D.vie.chal}},
-  {id:'plume',t:'L’analyste',u:['publication','publications'],ic:'plume',p:[1,10,40,120,300],v:function(C){return Math.max(C.P.tot.pub||0,psMesPosts())}},
-  {id:'agora',t:'Le desk',u:['commentaire','commentaires'],ic:'bulle',p:[1,20,100,300,1000],v:function(C){return C.P.tot.com||0}},
-  {id:'meneur',t:'Le leader',u:['abonné','abonnés'],ic:'abonne',p:[1,10,50,200,1000],v:function(C){return Math.max(C.P.tot.abMax||0,psAbonnes())}},
-  {id:'mentor',t:'Le mentor',u:['like reçu','likes reçus'],ic:'coeur',p:[10,50,200,1000,5000],v:function(C){return Math.max(C.P.tot.lr||0,psLikesRecus())}},
-  {id:'fidele',t:'Toujours à l’ouverture',u:['jour de présence','jours de présence'],ic:'soleil',p:[7,30,90,180,365],v:function(C){return C.P.tot.vis||0}},
-  {id:'coffres',t:'Les exécutions',u:['lot ouvert','lots ouverts'],ic:'coffre',p:[1,10,30,80,200],v:function(C){return C.P.tot.coffres||0}},
-  {id:'collec',t:'Le portefeuille',u:['objet','objets'],ic:'collection',p:[5,15,30,50,80],v:function(C){return Object.keys(C.P.inv).length}}
+  {id:'fil',t:'Le fil d’Ariane',u:['bilan du soir','bilans du soir'],ic:'discipline',p:[1,7,30,100,365],v:function(C){return C.D.vie.fil}},
+  {id:'parfait',t:'L’Égide',u:['journée parfaite','journées parfaites'],ic:'etoile',p:[1,5,20,60,200],v:function(C){return C.D.vie.parfait}},
+  {id:'oracle',t:'L’Oracle quant',u:['équation posée','équations posées'],ic:'equation',p:[1,10,40,120,300],v:function(C){return C.D.vie.oracle}},
+  {id:'journal',t:'Les tablettes de Cnossos',u:['séance notée et commentée','séances notées et commentées'],ic:'journal',p:[1,10,40,120,300],v:function(C){return C.D.vie.journal}},
+  {id:'verif',t:'L’œil d’Argus',u:['séance vérifiée','séances vérifiées'],ic:'verifie',p:[1,10,40,120,300],v:function(C){return C.D.vie.verif}},
+  {id:'payout',t:'Le toucher de Midas',u:['payout certifié','payouts certifiés'],ic:'payout',p:[1,3,10,25,60],v:function(C){return C.D.vie.payout}},
+  {id:'chal',t:'Les Travaux d’Héraclès',u:['challenge validé','challenges validés'],ic:'chal',p:[1,3,8,20,50],v:function(C){return C.D.vie.chal}},
+  {id:'plume',t:'La voix d’Hermès',u:['publication','publications'],ic:'plume',p:[1,10,40,120,300],v:function(C){return Math.max(C.P.tot.pub||0,psMesPosts())}},
+  {id:'agora',t:'Le Symposium',u:['commentaire','commentaires'],ic:'bulle',p:[1,20,100,300,1000],v:function(C){return C.P.tot.com||0}},
+  {id:'meneur',t:'Le Colosse de Rhodes',u:['abonné','abonnés'],ic:'abonne',p:[1,10,50,200,1000],v:function(C){return Math.max(C.P.tot.abMax||0,psAbonnes())}},
+  {id:'mentor',t:'Mentor',u:['like reçu','likes reçus'],ic:'coeur',p:[10,50,200,1000,5000],v:function(C){return Math.max(C.P.tot.lr||0,psLikesRecus())}},
+  {id:'fidele',t:'Pénélope',u:['jour de visite','jours de visite'],ic:'soleil',p:[7,30,90,180,365],v:function(C){return C.P.tot.vis||0}},
+  {id:'coffres',t:'L’Argonaute',u:['coffre ouvert','coffres ouverts'],ic:'coffre',p:[1,10,30,80,200],v:function(C){return C.P.tot.coffres||0}},
+  {id:'collec',t:'Le trésor de Crésus',u:['objet','objets'],ic:'collection',p:[5,15,30,50,80],v:function(C){return Object.keys(C.P.inv).length}}
 ];
 function psAbonnes(){
   var moi=typeof sfMoi==='function'?sfMoi():'', L=(typeof soc!=='undefined'&&soc.public)||(typeof notif!=='undefined'&&notif.pub)||[];
@@ -547,7 +507,7 @@ function psToutReclamer(){
   return B;
 }
 
-/* ═══ LES LOTS (les coffres d'autrefois) ═══ */
+/* ═══ LES COFFRES ═══ */
 function psHasard(){try{var a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]/4294967296}catch(e){return Math.random()}}
 function psTirRarete(T){var tot=0,k;for(k in T)tot+=T[k];var x=psHasard()*tot;for(k in T){x-=T[k];if(x<0)return k}return Object.keys(T)[0]}
 function psCoffreAcheter(t){
@@ -574,19 +534,18 @@ function psCoffreOuvrir(t){
   return {o:id,r:rar,doublon:dbl,dr:rb,t:t};
 }
 
-/* ═══ LA BOURSE : la sélection du jour (la même pour tous, elle change à minuit, heure de Paris) ═══
-   L'opportunité du jour (une notation A ou plus, à −20 % de sa cote) et six autres valeurs, à leur cote. */
+/* ═══ L'AGORA : la vitrine du jour (la même pour tous, elle change à minuit, heure de Paris) ═══ */
 function psAgora(iso){
   iso=iso||psAuj();
-  var r=psRng(psHash('agora'+iso)), L=psCotes();
+  var r=psRng(psHash('agora'+iso)), L=Object.keys(PS_OBJ||{}).filter(function(id){var o=PS_OBJ[id];return !o.excl&&!o.depart&&o.r!=='mythique'});
   var une=L.filter(function(id){return PS_RARE[PS_OBJ[id].r].rang>=3});
   var u=une[Math.floor(r()*une.length)];
   var reste=L.filter(function(id){return id!==u});
   var autres=[];while(autres.length<6&&reste.length)autres.push(reste.splice(Math.floor(r()*reste.length),1)[0]);
   autres.sort(function(a,b){return PS_RARE[PS_OBJ[b].r].rang-PS_RARE[PS_OBJ[a].r].rang});
-  return {une:u,uneP:Math.round(psCote(u,iso)*.8),items:autres,fin:psDec(iso,1)};
+  return {une:u,uneP:Math.round(PS_RARE[PS_OBJ[u].r].prix*.8/10)*10,items:autres,fin:psDec(iso,1)};
 }
-function psPrixAgora(id){var A=psAgora();if(id===A.une)return A.uneP;return psCote(id)}
+function psPrixAgora(id){var A=psAgora();if(id===A.une)return A.uneP;var o=psObjet(id);return o?PS_RARE[o.r].prix:0}
 function psAcheter(id){
   if(!psPeut())return {err:'connexion'};
   var A=psAgora();if(id!==A.une&&A.items.indexOf(id)<0)return {err:'absent'};
@@ -594,12 +553,12 @@ function psAcheter(id){
   if(P.inv[id])return {err:'deja'};
   if(P.dr<prix)return {err:'dr',manque:prix-P.dr};
   P.dr-=prix;P.inv[id]=1;P.tot.achats=(P.tot.achats||0)+1;
-  psTx(P,{k:'achat',l:o.nom+' acheté à la Bourse',dr:-prix,o:id});
+  psTx(P,{k:'achat',l:o.nom+' acheté à la Néo-Agora',dr:-prix,o:id});
   psChange(true);
   return {ok:1};
 }
 
-/* ═══ LE PORTEFEUILLE (la collection) : porter, retirer, vendre ═══ */
+/* ═══ LA COLLECTION : porter, retirer, vendre ═══ */
 var PS_TYPES=[['cadre','c','Cadres'],['banniere','b','Bannières'],['titre','t','Titres'],['citation','q','Citations'],['cert','k','Certificats']];
 function psFente(type){var x=PS_TYPES.find(function(z){return z[0]===type});return x?x[1]:''}
 function psEquiper(id){
@@ -657,7 +616,7 @@ function psPublic(){
   var C=psCalc();if(!C)return null;
   var P=C.P, eq={};['c','b','t','q','k'].forEach(function(f){if(P.eq[f]&&P.inv[P.eq[f]])eq[f]=P.eq[f]});
   var D=psDefis(), dm=D?{k:C.mois.k,v:D.mois.v,q:D.mois.q}:null;
-  var o={s:C.S.id,n:C.N.n,g:C.g,l:C.L.id,w:{k:C.sem.k,g:C.sem.g},m:{k:C.mois.k,g:C.mois.g},d:{k:C.jour.k,g:C.jour.g},f:C.fils,eq:eq,h:psHist30(C),hk:C.jour.k};
+  var o={s:C.S.id,n:C.N.n,g:C.g,l:C.L.id,w:{k:C.sem.k,g:C.sem.g},m:{k:C.mois.k,g:C.mois.g},d:{k:C.jour.k,g:C.jour.g},f:C.fils,eq:eq};
   if(dm)o.dm=dm;
   return o;
 }
@@ -675,13 +634,13 @@ async function psPublier(){
     var u=(typeof soc!=='undefined'&&soc.public||[]).find(function(x){return x&&x.uid===currentUser.uid});if(u)u.pass=o}
   catch(e){if(e&&e.code!=='not-found')console.warn('pass, publication :',e&&(e.code||e.message))}
 }
-/* Le Pass d'un autre trader (son profil public) : le niveau et les points de la saison en cours ; ce qu'il porte, quelle
-   que soit la saison. Pour soi, le calcul d'ici (plus frais). */
+/* Le Pass d'un autre trader (son profil public) : le niveau et l'alpha de la saison en cours ; ce qu'il porte, quelle que
+   soit la saison. Pour soi, le calcul d'ici (plus frais). */
 function psDe(uid){
   if(!uid)return null;
   var moi=typeof sfMoi==='function'?sfMoi():(typeof currentUser!=='undefined'&&currentUser&&currentUser.uid);
   if(uid===moi&&psPeut()){var C=psCalc();if(C){var P=C.P,eq={};['c','b','t','q','k'].forEach(function(f){if(P.eq[f]&&P.inv[P.eq[f]])eq[f]=P.eq[f]});
-    return {n:C.N.n,g:C.g,l:C.L.id,eq:eq,moi:1,d:C.jour.g,w:C.sem.g,m:C.mois.g,f:C.fils,h:psHist30(C)}}}
+    return {n:C.N.n,g:C.g,l:C.L.id,eq:eq,moi:1,d:C.jour.g,w:C.sem.g,m:C.mois.g,f:C.fils}}}
   var L=(typeof soc!=='undefined'&&soc.public)||(typeof notif!=='undefined'&&notif.pub)||[];
   if(PS.idxL!==L){PS.idxL=L;PS.idx={};L.forEach(function(u){if(u&&u.uid)PS.idx[u.uid]=u})}
   var u=PS.idx[uid];if(!u||!u.pass||typeof u.pass!=='object')return null;
@@ -691,11 +650,8 @@ function psLirePublic(x){
   if(!x||typeof x!=='object')return null;
   var S=psSaison(), eq={};
   if(x.eq&&typeof x.eq==='object')['c','b','t','q','k'].forEach(function(f){var id=x.eq[f];if(typeof id==='string'&&psObjet(id))eq[f]=id});
-  var cur=x.s===S.id, n=cur?Math.max(1,Math.min(PS_NMAX,Number(x.n)||1)):0, h=null;
-  // ses 30 derniers jours, publiés au jour hk : décalés jusqu'à aujourd'hui (les jours d'après, rien de connu)
-  if(cur&&Array.isArray(x.h)&&typeof x.hk==='string'){var dec=psEcart(x.hk,psAuj());
-    if(dec>=0&&dec<30){h=x.h.slice(-30).map(function(v){v=Number(v);return isFinite(v)&&v>0?v:0});while(h.length<30)h.unshift(0);h=h.slice(dec);while(h.length<30)h.push(0)}}
-  return {n:n,g:cur?Math.max(0,Number(x.g)||0):0,l:cur?psLigue(n).id:'',eq:eq,h:h,
+  var cur=x.s===S.id, n=cur?Math.max(1,Math.min(PS_NMAX,Number(x.n)||1)):0;
+  return {n:n,g:cur?Math.max(0,Number(x.g)||0):0,l:cur?psLigue(n).id:'',eq:eq,
     w:cur&&x.w&&x.w.k===psLundi(psAuj())?Number(x.w.g)||0:0,m:cur&&x.m&&x.m.k===psAuj().slice(0,7)?Number(x.m.g)||0:0,
     d:cur&&x.d&&x.d.k===psAuj()?Number(x.d.g)||0:0,f:cur?Number(x.f)||0:0,dm:x.dm&&x.dm.k===psAuj().slice(0,7)?x.dm:null};
 }

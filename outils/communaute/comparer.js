@@ -751,7 +751,7 @@ function scMonterTout(){
    depuis le début, stats.val). Des nombres seulement, aucun montant : à égalité, le montant des payouts départage, sans
    jamais être affiché. Les profils privés n'y sont pas. */
 var CC_PER=[['jour','Aujourd’hui','Jour'],['semaine','Cette semaine','Semaine'],['mois','Ce mois','Mois'],['tout','Depuis le début','Tout']];
-var CC_BRD=[['gloire','Points','Points'],['pay','Payouts','Payouts'],['chal','Challenges validés','Challenges']];
+var CC_BRD=[['gloire','Alpha','Alpha'],['pay','Payouts','Payouts'],['chal','Challenges validés','Challenges']];
 var CC_QUI=[['tous','Tous les traders','Tous'],['abos','Mes abonnements','Abonnements']];
 // Les symboles du Classement (apple-icones.js leur donne leur symbole façon SF Symbols par leur nom).
 Object.assign(CC_IC,{
@@ -765,7 +765,7 @@ Object.assign(CC_IC,{
   etincelle:'<svg class="cci" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l1.9 5.4 5.6 1.6-5.6 1.6L12 17.5l-1.9-5.4-5.6-1.6 5.6-1.6z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg>',
   haut:'<svg class="cci" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>'
 });
-/* Les points de la saison (le Pass, pass-donnees.js : publiés dans public/{uid}.pass) : le classement par défaut. */
+/* L'alpha de la saison (le Pass, pass-donnees.js : publiée dans public/{uid}.pass) : le classement par défaut. */
 function ccClBrd(){return soc.clBoard==='chal'?'chal':soc.clBoard==='pay'?'pay':typeof psLirePublic==='function'?'gloire':'pay'}
 function ccClGl(){return ccClBrd()==='gloire'}
 function ccClQui(){return soc.clQui==='abos'?'abos':'tous'}
@@ -803,7 +803,7 @@ function ccClListe(P){
       // depuis le début : les challenges validés de son profil (stats.val), au-delà des 400 jours publiés jour par jour
       if(u.stats.val!=null&&isFinite(Number(u.stats.val)))x.cv=Math.max(x.cv,Number(u.stats.val));
     }
-    // Le Pass : le niveau, la ligue, ce qu'il porte, les points de la période (la saison pour « depuis le début »).
+    // Le Pass : le niveau, la ligue, ce qu'il porte, l'alpha de la période (la saison pour « depuis le début »).
     var pp=null;try{pp=u.uid===moi&&typeof psDe==='function'?psDe(moi):(u.pass&&typeof psLirePublic==='function'?psLirePublic(u.pass):null)}catch(e){}
     x.n=pp&&pp.n||0;x.eq=(pp&&pp.eq)||{};x.fils=pp&&pp.f||0;
     x.gl=pp&&pp.n?Number({jour:pp.d,semaine:pp.w,mois:pp.m,tout:pp.g}[soc.periode]||0):0;
@@ -844,8 +844,8 @@ function ccClHistoHTML(x){
     return '<span class="cc-hb-c" data-tip="'+esc(ccMaj1(h.tip)+' : '+(h.n?h.n+' '+ccClUniteL(h.n):(brd==='chal'?'aucun challenge validé':'aucun payout certifié')))+'">'
       +'<i class="'+(h.n?'p':'z')+'" style="--h:'+(h.n/mx).toFixed(3)+';--j:'+i+'"></i><em>'+esc(h.l)+'</em></span>'}).join('')+'</span>';
 }
-function ccClUnite(x,brd){brd=brd||ccClBrd();return brd==='gloire'?'pts':brd==='chal'?(x.val>1?'challenges':'challenge'):(x.val>1?'payouts':'payout')}
-function ccClUniteL(n,brd){brd=brd||ccClBrd();return brd==='gloire'?(n>1?'points':'point'):brd==='chal'?(n>1?'challenges validés':'challenge validé'):(n>1?'payouts certifiés':'payout certifié')}
+function ccClUnite(x,brd){brd=brd||ccClBrd();return brd==='gloire'?'alpha':brd==='chal'?(x.val>1?'challenges':'challenge'):(x.val>1?'payouts':'payout')}
+function ccClUniteL(n,brd){brd=brd||ccClBrd();return brd==='gloire'?'alpha':brd==='chal'?(n>1?'challenges validés':'challenge validé'):(n>1?'payouts certifiés':'payout certifié')}
 function ccClDer(x){var b=ccClBrd();return b==='gloire'?'':b==='chal'?x.derCv:x.der}
 function ccClNb(n){return ccClGl()?Math.round(n).toLocaleString('fr-FR'):String(n)}
 // Une date proche, dite comme on la dit : « aujourd'hui », « hier », « il y a 3 jours », « le 12 oct. ».
@@ -864,7 +864,7 @@ function ccClSvHTML(x){
 // La phrase sous un nom : « certifiés · dernier il y a 2 jours » ou « validés · dernier hier ».
 function ccClSous(x){
   var brd=ccClBrd(), d=ccClDer(x), q=brd==='chal'?'validé':'certifié';
-  if(brd==='gloire')return x.n&&typeof psLigue==='function'?'ligue '+psLigue(x.n).nom+' · niveau '+x.n:'pas encore coté cette saison';
+  if(brd==='gloire')return x.n&&typeof psLigue==='function'?'ligue '+psLigue(x.n).nom+' · niveau '+x.n:'pas encore dans la saison';
   if(!d)return x.val?q+(x.val>1?'s':''):(brd==='chal'?'aucun challenge validé':'aucun payout certifié');
   return q+(x.val>1?'s':'')+' · dernier '+ccClQuand(d);
 }
@@ -885,7 +885,7 @@ function socClassementHTML(){
     :ccVideHTML(CC_IC.trophee,'Personne n’est encore dans le classement','Coche « Apparaître dans le classement » pour ouvrir le bal.',
       '<button type="button" class="cc-btn" onclick="ccPresOuvrir()">'+CC_IC.profil+'<span>Régler ma présence</span></button>');
   else if(!classes.length)vide=brd==='gloire'
-    ?ccVideHTML(CC_IC.etincelle||CC_IC.trophee,'Pas encore de points '+ccClPerLib(),'Un bilan de Discipline, une équation posée, une publication : ta cote monte avec tes habitudes.',
+    ?ccVideHTML(CC_IC.etincelle||CC_IC.trophee,'Pas encore d’alpha '+ccClPerLib(),'Un bilan de Discipline, une équation posée, une publication : ton alpha vient de tes habitudes.',
       '<button type="button" class="cc-btn" onclick="psOuvrir(\'defis\')">'+CC_IC.trophee+'<span>Ouvrir mon Pass</span></button>')
     :brd==='chal'
     ?ccVideHTML(CC_IC.check,'Pas encore de challenge validé '+ccClPerLib(),'Le champion arrive au premier challenge validé sur un compte réel.',perB)
@@ -900,7 +900,7 @@ function socClassementHTML(){
     +(autres.length?ccClSansHTML(autres):'')
     +(brd==='gloire'?ccRecordsGloireHTML(L):ccRecordsHTML())
     +'<p class="cc-cl-leg">'
-      +(brd==='gloire'?'<em>Les points de la saison récompensent les habitudes : le bilan de Discipline, l’équation du risque, les séances vérifiées et notées, la Communauté. Jamais un montant, jamais la prise de risque. </em>':'')
+      +(brd==='gloire'?'<em>L’alpha de la saison récompense les habitudes : le bilan de Discipline, l’équation du risque, les séances vérifiées et notées, la Communauté. Jamais un montant, jamais la prise de risque. </em>':'')
       +(L.some(function(x){return x.sv})?'<span class="cc-leg-sv">'+ccSceau()+'séances vérifiées : leurs trades viennent de Tradovate</span>':'')
       +'<em>Seuls les payouts qui ont le certificat de la prop firm, rangé dans le coffre-fort, comptent ; les challenges validés viennent des comptes réels, jamais d’un compte démo. '
       +'À égalité, le montant des payouts départage, sans jamais être affiché. Les profils privés n’apparaissent pas. Aucun montant n’est montré : seulement des nombres.</em></p>'
@@ -914,9 +914,9 @@ function ccClTeteHTML(P,L,classes,sans){
   var lib=function(x){return '<span class="l">'+x[1]+'</span><span class="c">'+x[2]+'</span>'};
   return '<section class="cc-tete cc-cl-tete">'
     +'<div class="cc-tete-h">'
-      +'<div class="cc-tete-t"><span class="cc-sur">Classement '+(brd==='gloire'?'de la saison · '+esc(ccSaisonTxt()):brd==='chal'?'des challenges validés':'des payouts')+'</span>'
+      +'<div class="cc-tete-t"><span class="cc-sur">Classement '+(brd==='gloire'?'de l’alpha · '+esc(ccSaisonTxt()):brd==='chal'?'des challenges validés':'des payouts')+'</span>'
         +'<h2>'+(brd==='gloire'?'Qui monte le plus haut':brd==='chal'?'Qui valide le plus de challenges':'Qui encaisse le plus de payouts')+'</h2>'
-        +'<p>'+esc((classes.length?ccS(classes.length,'trader')+' '+(classes.length>1?'classés':'classé'):'Classés')+(brd==='gloire'?' aux points':' au nombre de '+(brd==='chal'?'challenges validés':'payouts certifiés'))
+        +'<p>'+esc((classes.length?ccS(classes.length,'trader')+' '+(classes.length>1?'classés':'classé'):'Classés')+(brd==='gloire'?' à l’alpha':' au nombre de '+(brd==='chal'?'challenges validés':'payouts certifiés'))
           +' · '+ccClPerLib()+(qui==='abos'?' · tes abonnements':''))+'</p></div>'
       +ccClMoiHTML(moi,classes)
     +'</div>'
@@ -941,7 +941,7 @@ function ccClMoiHTML(moi,classes){
   var av='<span class="cc-moi-av">'+sfAvatar(moi.uid,moi.pseudo,'cc-av',false)+(moi.rang&&moi.rang<=3?ccMedHTML(moi.rang,'mini'):'')+'</span>';
   if(!moi.rang)return '<div class="cc-moi nc">'+av+'<span class="cc-moi-t"><b>Pas encore classé</b><em>'+esc((ccClBrd()==='chal'?'Aucun challenge validé ':'Aucun payout certifié ')+ccClPerLib()+(moi.sv?' · '+ccClSvTxt(moi):''))+'.</em></span></div>';
   var dev=moi.rang>1?classes.filter(function(x){return x.rang<moi.rang}).pop():null, ec=dev?Math.max(1,dev.val-moi.val+(ccClGl()?1:0)):0;
-  var ecT=dev?(ccClGl()?'+'+ccClNb(ec)+' pts pour passer devant '+dev.pseudo:ec+' '+ccClUniteL(ec)+' de plus pour rejoindre '+dev.pseudo):'';
+  var ecT=dev?(ccClGl()?'+'+ccClNb(ec)+' alpha pour passer devant '+dev.pseudo:ec+' '+ccClUniteL(ec)+' de plus pour rejoindre '+dev.pseudo):'';
   return '<button type="button" class="cc-moi" onclick="ccClVoirMoi()" aria-label="Ta place : '+esc(ccOrd(moi.rang))+' sur '+classes.length+(ecT?'. '+ecT:'')+'. Voir ta ligne">'+av
     +'<span class="cc-moi-r"><b>'+ccOrd(moi.rang)+'</b><small>sur '+classes.length+'</small></span>'
     +'<span class="cc-moi-t"><b>'+(moi.rang===1?'Tu es le champion':moi.rang<=3?'Tu es sur le podium':'Ta place')+'</b><em>'+esc(ccClNb(moi.val)+' '+ccClUniteL(moi.val)+(ccClDer(moi)?' · dernier '+ccClQuand(ccClDer(moi)):'')+(moi.sv?' · '+ccClSvTxt(moi):''))+'</em>'
@@ -967,7 +967,7 @@ function ccClSommeHTML(L){
     return '<section class="cc-som" aria-label="'+esc(tete+(qui==='abos'?' chez tes abonnements':' dans la Communauté'))+'">'
       +'<h3>'+esc(tete)+'<span>'+(qui==='abos'?'chez tes abonnements':'dans la Communauté')+'</span></h3>'
       +'<div class="cc-som-l">'
-        +c(CC_IC.etincelle||CC_IC.trophee,ccClNb(gT),'Points gagnés','Les points de la période, tous les traders classés réunis')
+        +c(CC_IC.etincelle||CC_IC.trophee,ccClNb(gT),'Alpha gagné','L’alpha de la période, tous les traders classés réunis')
         +c(CC_IC.trophee,moy||'—','niveau moyen','Le niveau moyen des traders de la saison')
         +c(CC_IC.verifie,nS,'séance'+(nS>1?'s':'')+' vérifiée'+(nS>1?'s':''),'Les séances dont les trades viennent de Tradovate, par la synchro de Minotor')
         +c(CC_IC.traders,act,'trader'+(act>1?'s':'')+' actif'+(act>1?'s':''),'Les traders qui ont tradé sur la période')
@@ -1054,7 +1054,7 @@ function ccDuoHTML(L){
    puis ses colonnes — le nombre qui classe en premier ; les colonnes partent du moins utile au plus utile quand la place
    manque (requête de conteneur cclb). */
 function ccClCols(){
-  if(ccClGl())return [['v','Points'],['niv','Niveau'],['nPay','Payouts'],['cv','Challenges'],['sv','Séances vérifiées']];
+  if(ccClGl())return [['v','Alpha'],['niv','Niveau'],['nPay','Payouts'],['cv','Challenges'],['sv','Séances vérifiées']];
   return ccClBrd()==='chal'
     ?[['v','Challenges'],['taux','Réussite','Ses challenges validés sur ses challenges terminés, depuis le début'],['nPay','Payouts'],['sv','Séances vérifiées'],['der','Dernier validé']]
     :[['v','Payouts'],['payJ','Jours de payout'],['cv','Challenges'],['sv','Séances vérifiées'],['der','Dernier payout']];
@@ -1094,9 +1094,9 @@ function ccClTableHTML(L){
 /* Sans payout (ou sans challenge validé) sur la période : à part, en pastilles (l'avatar et le pseudo). */
 function ccClSansHTML(autres){
   var brd=ccClBrd();
-  return '<section class="cc-cl-b nc" aria-label="Pas encore classés"><h3>'+esc((brd==='gloire'?'Sans points ':brd==='chal'?'Sans challenge validé ':'Sans payout certifié ')+ccClPerLib())+'<span>'+autres.length+'</span></h3><ol class="cc-cl-ol">'
+  return '<section class="cc-cl-b nc" aria-label="Pas encore classés"><h3>'+esc((brd==='gloire'?'Sans alpha ':brd==='chal'?'Sans challenge validé ':'Sans payout certifié ')+ccClPerLib())+'<span>'+autres.length+'</span></h3><ol class="cc-cl-ol">'
     +autres.map(function(x){return '<li><button type="button" class="cc-cl-p'+(x.moi?' moi':'')+'" data-uid="'+esc(x.uid)+'" onclick="sfProfil(\''+esc(x.uid)+'\')" aria-label="'
-      +esc(x.pseudo+' : '+(brd==='gloire'?'pas de points ':brd==='chal'?'aucun challenge validé ':'aucun payout certifié ')+ccClPerLib())+'">'+sfAvatar(x.uid,x.pseudo,'cc-av',false)
+      +esc(x.pseudo+' : '+(brd==='gloire'?'pas d’alpha ':brd==='chal'?'aucun challenge validé ':'aucun payout certifié ')+ccClPerLib())+'">'+sfAvatar(x.uid,x.pseudo,'cc-av',false)
       +'<span class="cc-cl-nom"><b>'+esc(x.pseudo)+'</b>'+(x.moi?'<em class="cc-toi">Toi</em>':'')+'</span></button></li>'}).join('')+'</ol></section>';
 }
 /* Les records de la Communauté, depuis le début (ou chez tes abonnements) : six catégories, chacune son détenteur. */
@@ -1149,11 +1149,11 @@ function ccRecordsHTML(){
 // (med1, med2, med3 : la classe globale « .m3 » est prise par le monde 3D — fixe, invisible — et cachait la médaille de bronze)
 function ccMedHTML(r,cls){return '<span class="cc-med med'+r+(cls?' '+cls:'')+'" aria-hidden="true"><b>'+r+'</b></span>'}
 
-/* ═══ LE CLASSEMENT DE LA SAISON (AUX POINTS), LE PODIUM, LES LIGUES (23 octobre 2026 ; aux points depuis le 29) ═══
+/* ═══ LE CLASSEMENT DE LA GLOIRE, LE PODIUM, LES LIGUES (23 octobre 2026) ═══
    Demande de l'utilisateur : « pour la partie classement, tu peux faire beaucoup mieux que ça, calque-toi sur Lucid en
    gardant notre design ». Le podium : les trois premiers en cartes de trader — la bannière qu'ils portent (le Pass), la
    photo dans son cadre et la médaille, le pseudo, le titre, la ligue et le niveau, le nombre qui les classe en grand et
-   leurs chiffres ; le champion au milieu, plus haut, avec ses barres et ses prop firms. Aux points : les ligues de la
+   leurs chiffres ; le champion au milieu, plus haut, avec ses barres et ses prop firms. Sur l'alpha : les ligues de la
    saison (combien de traders dans chacune, la tienne, ce qui te manque pour la suivante) et les records de la saison. */
 function ccSaisonTxt(){if(typeof psSaison!=='function')return '';var S=psSaison(),n=psJoursRestants(S);return 'Saison '+S.n+' · '+S.nom+(n>0?' · encore '+n+' j':'')}
 function ccTitreHTML(x){
@@ -1165,7 +1165,7 @@ function ccPodiumHTML(classes){
   var brd=ccClBrd();
   var carte=function(x,r){
     if(!x)return '<div class="cc-pod-c r'+r+' vide"><span class="cc-pod-av">'+ccMedHTML(r)+'</span><b class="cc-pod-ps">La '+ccOrd(r)+' place est libre</b><em class="cc-pod-l">'
-      +esc(brd==='gloire'?'Quelques points suffisent pour y monter.':brd==='chal'?'Un challenge validé suffit pour y monter.':'Un payout certifié suffit pour y monter.')+'</em></div>';
+      +esc(brd==='gloire'?'Un peu d’alpha suffit pour y monter.':brd==='chal'?'Un challenge validé suffit pour y monter.':'Un payout certifié suffit pour y monter.')+'</em></div>';
     var ban=x.eq&&x.eq.b&&typeof PS_OBJ!=='undefined'&&PS_OBJ[x.eq.b]?x.eq.b:'b-nuit', top=r===1, L0=x.n&&typeof psLigue==='function'?psLigue(x.n):null;
     return '<button type="button" class="cc-pod-c r'+r+' ps-ban ps-'+ban+(x.moi?' moi':'')+'" data-uid="'+esc(x.uid)+'" onclick="sfProfil(\''+esc(x.uid)+'\')" aria-label="'+esc((top?'Champion '+ccClPerDe()+', ':'')+ccClLib(x))+'">'
       +(typeof psBanX==='function'?psBanX(ban):'')
@@ -1200,9 +1200,9 @@ function ccRecordsGloireHTML(){
   var moi=currentUser&&currentUser.uid, qui=ccClQui();
   var P=ccClProfils().map(function(u){var p=u.uid===moi&&typeof psDe==='function'?psDe(moi):psLirePublic(u.pass);return p&&p.n?{uid:u.uid,pseudo:u.pseudo||'Trader',moi:u.uid===moi,n:p.n,w:p.w||0,f:p.f||0,g:p.g||0}:null}).filter(Boolean);
   var R=[{k:'n',ic:'trophee',t:'Le plus haut niveau',f:function(v){return 'Niveau '+v},u:''},
-    {k:'g',ic:'etincelle',t:'La plus haute cote de la saison',f:function(v){return ccClNbG(v)},u:'points'},
-    {k:'w',ic:'flamme',t:'La plus grosse semaine',f:function(v){return ccClNbG(v)},u:'points cette semaine'},
-    {k:'f',ic:'check',t:'La plus grande constance',f:function(v){return String(v)},u:'bilans de Discipline',tip:'Les bilans de Discipline faits dans la saison'}];
+    {k:'g',ic:'etincelle',t:'Le plus grand alpha de la saison',f:function(v){return ccClNbG(v)},u:'alpha'},
+    {k:'w',ic:'flamme',t:'La plus grosse semaine',f:function(v){return ccClNbG(v)},u:'alpha cette semaine'},
+    {k:'f',ic:'check',t:'Le plus de fils d’Ariane',f:function(v){return String(v)},u:'bilans de Discipline',tip:'Les bilans de Discipline faits dans la saison'}];
   return '<section class="cc-rec" aria-label="Les records de la saison">'
     +'<h3>Les records de la saison<span>'+(qui==='abos'?'de tes abonnements':'de la Communauté')+' · '+esc(ccSaisonTxt())+'</span></h3>'
     +'<div class="cc-rec-g">'+R.map(function(r,i){

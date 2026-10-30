@@ -1,94 +1,91 @@
 /* ══════════════════════════════════════════════════════════════════════
    LE PASS : LES OBJETS ET LA CARTE DE TRADER (outils/communaute/pass-cosmetiques.js)
-   Ce qu'on gagne sur la piste, dans les lots et à la Bourse, et qu'on porte dans la Communauté — un univers de trading
-   depuis le 29 octobre 2026 (demande de l'utilisateur : « adapter ça au trading… orienté trading et finance ») :
+   Ce qu'on gagne sur la piste, dans les coffres et à la Néo-Agora, et qu'on porte dans la Communauté (mythologie × trading × futur) :
    · les cadres, autour de la photo, partout où elle paraît (le Fil, les commentaires, le profil, le Classement, Explorer) ;
-   · les bannières, le fond de la carte de trader et de l'en-tête du profil (le carnet d'ordres, le ruban de cotes, les
-     bougies japonaises, la volatilité, le palais Brongniart, le Taureau…) ;
+   · les bannières, le fond de la carte de trader et de l'en-tête du profil ;
    · les titres, sous le pseudo (le profil, le Classement, la carte) ; les citations, sur le profil et la carte ;
    · les habillages de certificat : la matière des certificats de payout et de challenge validé que le trader dessine
      (le labyrinthe, la lentille et la lueur ; le montant reste vert, le record reste en or).
-   Six notations (PS_RARE : BB, BBB, A, AA, AAA, le cygne noir) ; excl = seulement sur la piste de la saison ; depart = donnés
-   au départ. Les identifiants d'autrefois restent (ils sont dans les inventaires) : seuls les noms changent. Le sceau du
-   niveau (une capsule grise, le point à la couleur de la ligue, le niveau) suit le pseudo dans le Fil et le Classement.
+   Six raretés (PS_RARE : Mortel, Héroïque, Titan, Olympien, Divin, Primordial) ; excl = seulement sur la piste de la saison ; depart = donnés au départ. Le sceau du niveau
+   (une capsule grise, le point à la couleur de la ligue, le niveau) suit le pseudo dans le Fil et le Classement.
    ══════════════════════════════════════════════════════════════════════ */
 var PS_OBJ={
   // Les cadres
-  'c-verre':{t:'cadre',nom:'Verre',r:'commun',depart:1},
-  'c-ardoise':{t:'cadre',nom:'Graphite',r:'commun',excl:'A10'},
-  'c-nuit':{t:'cadre',nom:'Session de nuit',r:'commun'},
-  'c-acier':{t:'cadre',nom:'Acier',r:'peucommun',excl:'A40'},
-  'c-marbre':{t:'cadre',nom:'Marbre de la Bourse',r:'peucommun'},
+  'c-verre':{t:'cadre',nom:'Verre holographique',r:'commun',depart:1},
+  'c-ardoise':{t:'cadre',nom:'Ardoise d’hoplite',r:'commun',excl:'A10'},
+  'c-nuit':{t:'cadre',nom:'Nyx, session de nuit',r:'commun'},
+  'c-acier':{t:'cadre',nom:'Acier d’Héphaïstos',r:'peucommun',excl:'A40'},
+  'c-marbre':{t:'cadre',nom:'Marbre du parquet',r:'peucommun'},
   'c-bronze':{t:'cadre',nom:'Taureau de bronze',r:'peucommun'},
-  'c-egee':{t:'cadre',nom:'Bleu liquidité',r:'rare',excl:'A80'},
-  'c-meandre':{t:'cadre',nom:'Ruban de cotes',r:'rare'},
-  'c-fil':{t:'cadre',nom:'Ligne de tendance',r:'rare',excl:'B10'},
-  'c-aurore':{t:'cadre',nom:'Pré-ouverture',r:'epique'},
-  'c-pourpre':{t:'cadre',nom:'Volatilité',r:'epique'},
-  'c-obsidienne':{t:'cadre',nom:'Dark pool',r:'epique'},
-  'c-labyrinthe':{t:'cadre',nom:'Carnet d’ordres',r:'legendaire',excl:'A50'},
-  'c-or':{t:'cadre',nom:'Lingot',r:'legendaire'},
-  'c-minotaure':{t:'cadre',nom:'Bull market',r:'mythique',excl:'A100'},
-  'c-olympe':{t:'cadre',nom:'All-time high',r:'mythique'},
+  'c-egee':{t:'cadre',nom:'Égée liquide',r:'rare',excl:'A80'},
+  'c-meandre':{t:'cadre',nom:'Méandre de néon',r:'rare'},
+  'c-fil':{t:'cadre',nom:'Fil d’or optique',r:'rare',excl:'B10'},
+  'c-aurore':{t:'cadre',nom:'Éos, pré-ouverture',r:'epique'},
+  'c-pourpre':{t:'cadre',nom:'Pourpre de Tyr',r:'epique'},
+  'c-obsidienne':{t:'cadre',nom:'Obsidienne dark pool',r:'epique'},
+  'c-labyrinthe':{t:'cadre',nom:'Labyrinthe quantique',r:'legendaire',excl:'A50'},
+  'c-or':{t:'cadre',nom:'Lingot de Mycènes',r:'legendaire'},
+  'c-minotaure':{t:'cadre',nom:'Cyber-Minotaure',r:'mythique',excl:'A100'},
+  'c-olympe':{t:'cadre',nom:'Olympe Exchange',r:'mythique'},
   // Les bannières
-  'b-nuit':{t:'banniere',nom:'Session de nuit',r:'commun',depart:1},
-  'b-ardoise':{t:'banniere',nom:'Graphite',r:'commun'},
-  'b-sable':{t:'banniere',nom:'Or noir',r:'commun'},
-  'b-marbre':{t:'banniere',nom:'Palais Brongniart',r:'peucommun',excl:'A70'},
-  'b-aube':{t:'banniere',nom:'Ouverture de Londres',r:'peucommun'},
-  'b-egee':{t:'banniere',nom:'Liquidité',r:'rare'},
-  'b-bougies':{t:'banniere',nom:'Bougies japonaises',r:'rare'},
-  'b-labyrinthe':{t:'banniere',nom:'Carnet d’ordres',r:'epique',excl:'A25'},
-  'b-meandre':{t:'banniere',nom:'Ruban de cotes',r:'epique',excl:'B30'},
-  'b-aurore':{t:'banniere',nom:'Pré-ouverture',r:'epique'},
-  'b-pourpre':{t:'banniere',nom:'Volatilité',r:'legendaire'},
-  'b-or':{t:'banniere',nom:'Réserve d’or',r:'legendaire',excl:'B70'},
-  'b-minotaure':{t:'banniere',nom:'Le Taureau',r:'mythique',excl:'B100'},
-  'b-olympe':{t:'banniere',nom:'All-time high',r:'mythique'},
+  'b-nuit':{t:'banniere',nom:'Nuit sur le Nasdaq',r:'commun',depart:1},
+  'b-ardoise':{t:'banniere',nom:'Ardoise du desk',r:'commun'},
+  'b-sable':{t:'banniere',nom:'Crète 3000',r:'commun'},
+  'b-marbre':{t:'banniere',nom:'Marbre du parquet',r:'peucommun',excl:'A70'},
+  'b-aube':{t:'banniere',nom:'Pré-marché sur l’Égée',r:'peucommun'},
+  'b-egee':{t:'banniere',nom:'Égée de liquidité',r:'rare'},
+  'b-bougies':{t:'banniere',nom:'Les bougies de Delphes',r:'rare'},
+  'b-labyrinthe':{t:'banniere',nom:'Labyrinthe du carnet',r:'epique',excl:'A25'},
+  'b-meandre':{t:'banniere',nom:'Méandre de néon',r:'epique',excl:'B30'},
+  'b-aurore':{t:'banniere',nom:'Éos, l’ouverture',r:'epique'},
+  'b-pourpre':{t:'banniere',nom:'Comptoir de Tyr',r:'legendaire'},
+  'b-or':{t:'banniere',nom:'Feuille d’or de Midas',r:'legendaire',excl:'B70'},
+  'b-minotaure':{t:'banniere',nom:'Minotaure haussier',r:'mythique',excl:'B100'},
+  'b-olympe':{t:'banniere',nom:'Olympe orbital',r:'mythique'},
   // Les titres
-  't-apprenti':{t:'titre',nom:'Trader en évaluation',r:'commun',depart:1},
-  't-hoplite':{t:'titre',nom:'Scalpeur',r:'commun',excl:'A30'},
-  't-scalpeur':{t:'titre',nom:'Scalpeur de l’ouverture',r:'peucommun'},
-  't-veilleur':{t:'titre',nom:'Veilleur des annonces',r:'peucommun'},
+  't-apprenti':{t:'titre',nom:'Apprenti du Labyrinthe',r:'commun',depart:1},
+  't-hoplite':{t:'titre',nom:'Hoplite du carnet',r:'commun',excl:'A30'},
+  't-scalpeur':{t:'titre',nom:'Scalpeur d’Éos',r:'peucommun'},
+  't-veilleur':{t:'titre',nom:'Sentinelle des annonces',r:'peucommun'},
   't-stoique':{t:'titre',nom:'Stoïque',r:'peucommun'},
-  't-argonaute':{t:'titre',nom:'Swing trader',r:'rare'},
-  't-gardien':{t:'titre',nom:'Gardien du plan',r:'rare'},
-  't-stratege':{t:'titre',nom:'Stratège',r:'rare',excl:'A90'},
-  't-patient':{t:'titre',nom:'Sniper',r:'rare'},
-  't-discipline':{t:'titre',nom:'Main de fer',r:'epique'},
-  't-oracle':{t:'titre',nom:'Lecteur de tape',r:'epique'},
-  't-thesee':{t:'titre',nom:'Trader financé',r:'legendaire',excl:'B50'},
-  't-maitre':{t:'titre',nom:'Maître du risque',r:'legendaire',excl:'A75'},
-  't-heros':{t:'titre',nom:'Pilier du desk',r:'legendaire'},
-  't-minotaure':{t:'titre',nom:'Market maker',r:'mythique'},
+  't-argonaute':{t:'titre',nom:'Argonaute du Nasdaq',r:'rare'},
+  't-gardien':{t:'titre',nom:'Gardien du fil',r:'rare'},
+  't-stratege':{t:'titre',nom:'Stratège quant',r:'rare',excl:'A90'},
+  't-patient':{t:'titre',nom:'Patience d’Ulysse',r:'rare'},
+  't-discipline':{t:'titre',nom:'Main d’Héphaïstos',r:'epique'},
+  't-oracle':{t:'titre',nom:'Oracle de l’order flow',r:'epique'},
+  't-thesee':{t:'titre',nom:'Thésée, tueur de drawdown',r:'legendaire',excl:'B50'},
+  't-maitre':{t:'titre',nom:'Maître du Labyrinthe',r:'legendaire',excl:'A75'},
+  't-heros':{t:'titre',nom:'Héros de la Néo-Agora',r:'legendaire'},
+  't-minotaure':{t:'titre',nom:'Minotaure de Wall Street',r:'mythique'},
   // Les citations
   'q-plan':{t:'citation',nom:'Le plan d’abord, le trade ensuite.',r:'commun',depart:1},
   'q-trade':{t:'citation',nom:'Un trade à la fois.',r:'commun',excl:'A20'},
   'q-stop':{t:'citation',nom:'Mon stop est ma liberté.',r:'commun'},
-  'q-ego':{t:'citation',nom:'Le marché se moque de mon ego.',r:'peucommun',excl:'A60'},
-  'q-patience':{t:'citation',nom:'La patience paie mieux que l’impulsion.',r:'peucommun'},
-  'q-fil':{t:'citation',nom:'Je tiens mon plan.',r:'rare'},
-  'q-calme':{t:'citation',nom:'Le calme est ma meilleure position.',r:'rare'},
+  'q-ego':{t:'citation',nom:'Le marché se moque de l’ego des dieux.',r:'peucommun',excl:'A60'},
+  'q-patience':{t:'citation',nom:'Ulysse a attendu dix ans. J’attends mon setup.',r:'peucommun'},
+  'q-fil':{t:'citation',nom:'Je tiens le fil.',r:'rare'},
+  'q-calme':{t:'citation',nom:'Icare n’avait pas de stop.',r:'rare'},
   'q-process':{t:'citation',nom:'Je juge mon process, pas mon P&L.',r:'epique'},
-  'q-temps':{t:'citation',nom:'Le temps est l’allié du discipliné.',r:'epique'},
-  'q-labyrinthe':{t:'citation',nom:'Le marché sera encore là demain.',r:'legendaire',excl:'B90'},
+  'q-temps':{t:'citation',nom:'Chronos travaille pour le discipliné.',r:'epique'},
+  'q-labyrinthe':{t:'citation',nom:'Chaque labyrinthe a une sortie : mon plan.',r:'legendaire',excl:'B90'},
   // Les habillages de certificat
   'k-labyrinthe':{t:'cert',nom:'Labyrinthe vert',r:'commun',depart:1},
   'k-bronze':{t:'cert',nom:'Taureau de bronze',r:'peucommun'},
-  'k-marbre':{t:'cert',nom:'Marbre de la Bourse',r:'rare'},
-  'k-egee':{t:'cert',nom:'Bleu liquidité',r:'rare'},
-  'k-obsidienne':{t:'cert',nom:'Dark pool',r:'epique'},
-  'k-pourpre':{t:'cert',nom:'Volatilité',r:'epique',excl:'B40'},
-  'k-minotaure':{t:'cert',nom:'Bull market',r:'legendaire'}
+  'k-marbre':{t:'cert',nom:'Marbre du parquet',r:'rare'},
+  'k-egee':{t:'cert',nom:'Égée liquide',r:'rare'},
+  'k-obsidienne':{t:'cert',nom:'Obsidienne dark pool',r:'epique'},
+  'k-pourpre':{t:'cert',nom:'Pourpre de Tyr',r:'epique',excl:'B40'},
+  'k-minotaure':{t:'cert',nom:'Cyber-Minotaure',r:'legendaire'}
 };
 var PS_TYPE_NOM={cadre:'Cadre',banniere:'Bannière',titre:'Titre',citation:'Citation',cert:'Certificat'};
-// D'où vient un objet de la saison (la piste) ; les autres : les lots et la Bourse.
+// D'où vient un objet de la saison (la piste) ; les autres : les coffres et la Néo-Agora.
 function psObjSource(id){
   var o=psObjet(id);if(!o)return '';
   if(o.depart)return 'Donné au départ';
-  if(o.excl){var v=o.excl.charAt(0),n=o.excl.slice(1);return 'Piste de la saison · niveau '+n+(v==='B'?', voie financée':'')}
-  if(o.r==='mythique')return 'Bloc institutionnel';
-  return 'Lots et Bourse';
+  if(o.excl){var v=o.excl.charAt(0),n=o.excl.slice(1);return 'Piste de la saison · niveau '+n+(v==='B'?', voie d’Ariane':'')}
+  if(o.r==='mythique')return 'Coffre du Minotaure';
+  return 'Coffres et Néo-Agora';
 }
 // Les couleurs d'un cadre (le dessin de la carte de trader en image).
 var PS_CADRE_CV={
@@ -99,8 +96,7 @@ var PS_CADRE_CV={
   'c-labyrinthe':['#F3DC8A','#3A2A08','#E7C25A','#2A1E06'],'c-or':['#FFF3C2','#C9971F','#FFE38A','#8A6512'],'c-minotaure':['#FF4FB0','#FFC93C','#FF8AD0','#7A1F52'],
   'c-olympe':['#FFFFFF','#BDE3FF','#FFE38A','#E2A6FF']
 };
-// Les bannières en image : le fond, la lueur, le motif (le carnet d'ordres, le ruban de cotes, les bougies, la volatilité,
-// la courbe d'un plus haut historique, le taureau).
+// Les bannières en image : le fond, la lueur, le motif (lignes du labyrinthe, méandre, bougies, taureau).
 var PS_BAN_CV={
   'b-nuit':{f:['#141833','#07080f'],l:'rgba(110,123,255,.35)'},
   'b-ardoise':{f:['#2C2C2E','#0E0E10'],l:'rgba(255,255,255,.08)'},
@@ -109,13 +105,13 @@ var PS_BAN_CV={
   'b-aube':{f:['#1a1430','#a8603f'],l:'rgba(242,184,128,.35)'},
   'b-egee':{f:['#06294f','#021428'],l:'rgba(143,208,255,.35)',m:'vagues'},
   'b-bougies':{f:['#1c1c1f','#0a0a0c'],l:'rgba(255,255,255,.08)',m:'bougies'},
-  'b-labyrinthe':{f:['#17120a','#050403'],l:'rgba(231,194,90,.28)',m:'carnet'},
-  'b-meandre':{f:['#1d1709','#070604'],l:'rgba(231,194,90,.26)',m:'ruban'},
+  'b-labyrinthe':{f:['#17120a','#050403'],l:'rgba(231,194,90,.28)',m:'labyrinthe'},
+  'b-meandre':{f:['#1d1709','#070604'],l:'rgba(231,194,90,.26)',m:'meandre'},
   'b-aurore':{f:['#2a145a','#d9734a'],l:'rgba(242,192,122,.35)'},
-  'b-pourpre':{f:['#3D1060','#12041F'],l:'rgba(226,166,255,.32)',m:'zigzag'},
+  'b-pourpre':{f:['#3D1060','#12041F'],l:'rgba(226,166,255,.32)',m:'meandre'},
   'b-or':{f:['#3a2a08','#c9971f'],l:'rgba(255,240,184,.45)'},
   'b-minotaure':{f:['#4a0f33','#120309'],l:'rgba(255,79,176,.4)',m:'taureau'},
-  'b-olympe':{f:['#25324a','#0b1120'],l:'rgba(255,255,255,.4)',m:'ath'}
+  'b-olympe':{f:['#25324a','#0b1120'],l:'rgba(255,255,255,.4)',m:'nuages'}
 };
 // Les habillages de certificat : la matière (le labyrinthe, la lentille, la lueur) ; le montant reste vert, le record en or.
 var PS_SKIN={
@@ -155,7 +151,7 @@ function psCadrer(h,uid){
   return h.replace('class="','class="ps-cad ps-'+c+' ');
 }
 
-/* ═══ L'APERÇU D'UN OBJET (le portefeuille, la Bourse, la piste, un lot exécuté) ═══ */
+/* ═══ L'APERÇU D'UN OBJET (le trésor, la Néo-Agora, la piste, un coffre ouvert) ═══ */
 function psAvMoi(cls){
   var moi=typeof sfMoi==='function'?sfMoi():'';
   var P=typeof socProfil==='function'?socProfil():{};
@@ -176,7 +172,7 @@ function psApercuHTML(id,taille){
   return '';
 }
 function psCadrerForce(h,id){return h.replace('class="','class="ps-cad ps-'+id+' ')}
-// Le taureau en filigrane de la bannière de la ligue Blue chip.
+// Le taureau en filigrane de la bannière du Minotaure.
 function psBanX(id){return id==='b-minotaure'?'<span class="ps-ban-x" aria-hidden="true"><svg viewBox="0 0 120 120"><use href="#jd-seal"/></svg></span>':''}
 // Le labyrinthe crétois des aperçus de certificat (un symbole SVG posé une fois dans la page).
 function psSymboles(){
@@ -190,55 +186,28 @@ function psSymboles(){
   document.body.appendChild(s);
 }
 
-/* ═══ LA CARTE DE TRADER : une fiche de cotation ═══
-   o : {uid, pseudo, n, l, g, d, h, eq, k:[[libellé, valeur]], moi, cls}. La bannière en fond ; en tête le symbole de
-   cotation du trader (« $EYNISS ») et la marque ; la photo dans son cadre et l'emblème du niveau, le pseudo, le titre, la
-   ligue ; le cours (ses points de la saison) et sa variation du jour, la courbe de ses 30 derniers jours ; le niveau
-   suivant ; quatre chiffres (jamais un montant) ; la citation. */
-// Le symbole de cotation d'un trader : son pseudo en capitales, sans accents ni signes, six caractères au plus.
-function psTicker(nom){var t=String(nom||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);return t||'MNT'}
-// La variation du jour d'un cours : « +120 · +10,3 % » (les points ne descendent jamais : au pire, inchangé).
-function psVarTxt(g,d){
-  d=Math.max(0,Number(d)||0);if(!d)return 'Inchangé';
-  var av=Math.max(0,(Number(g)||0)-d);
-  return '+'+psNb(d)+(av>0?' · +'+(d/av*100).toLocaleString('fr-FR',{maximumFractionDigits:d/av>=.1?0:1})+' %':'');
-}
-// La courbe des 30 derniers jours (h : les points gagnés chaque jour, du plus ancien à aujourd'hui ; g : le cours du jour),
-// en trait plein, sans aire ; le point du jour au bout.
-function psSparkSVG(h,g,cls){
-  if(!Array.isArray(h)||!h.length)return '';
-  var tot=h.reduce(function(a,v){return a+(Number(v)||0)},0), c=Math.max(0,(Number(g)||0)-tot), L=[c];
-  h.forEach(function(v){c+=Number(v)||0;L.push(c)});
-  var mn=L[0], mx=L[L.length-1], W=120, H=32, n=L.length-1;
-  var y=function(v){return mx>mn?H-3-(v-mn)/(mx-mn)*(H-8):H/2};
-  var pts=L.map(function(v,i){return (i/n*W).toFixed(1)+','+y(v).toFixed(1)}).join(' ');
-  return '<svg class="ps-sp'+(cls?' '+cls:'')+'" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true">'
-    +'<polyline points="'+pts+'" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>'
-    +'<circle cx="'+W+'" cy="'+y(L[n]).toFixed(1)+'" r="3" fill="currentColor"/></svg>';
-}
+/* ═══ LA CARTE DE TRADER ═══
+   o : {uid, pseudo, n, l, g, eq, k:[[libellé, valeur]], moi, cls}. La bannière en fond, la photo dans son cadre et le sceau
+   du niveau, le pseudo, le titre, la ligue et la saison ; l'alpha vers le niveau suivant ; quatre chiffres ; la citation. */
 function psCarteHTML(o){
   o=o||{};var eq=o.eq||{}, n=o.n|0, L=n?psLigue(n):null, ban=eq.b&&PS_OBJ[eq.b]?eq.b:'b-nuit', S=psSaison();
   var av=psAvBrut(o.uid,o.pseudo||'?','xl');
   if(eq.c&&PS_OBJ[eq.c])av=psCadrerForce(av,eq.c);
-  var N=o.N||(o.g!=null?psNiveau(o.g):null), tq=eq.t&&PS_OBJ[eq.t], qq=eq.q&&PS_OBJ[eq.q], d=Math.max(0,Number(o.d)||0), tk=psTicker(o.pseudo);
+  var N=o.N||(o.g!=null?psNiveau(o.g):null), tq=eq.t&&PS_OBJ[eq.t], qq=eq.q&&PS_OBJ[eq.q];
   return '<div class="ps-tc ps-ban ps-'+ban+(o.cls?' '+o.cls:'')+'" data-carre data-lx="non" data-casse="non">'
     +psBanX(ban)
-    +'<div class="ps-tc-top"><span class="ps-tc-tk" aria-label="'+esc('Symbole de cotation : '+tk)+'">$'+esc(tk)+'</span>'
-      +'<span class="ps-tc-m" aria-hidden="true"><svg viewBox="0 0 120 120"><use href="#jd-seal"/></svg>MINOTOR</span></div>'
     +'<div class="ps-tc-h">'
       +'<span class="ps-tc-av">'+av+(n?'<span class="ps-tc-em l-'+L.id+'" aria-hidden="true"><b>'+n+'</b></span>':'')+'</span>'
       +'<span class="ps-tc-id"><b class="ps-tc-ps">'+esc(o.pseudo||'Trader')+'</b>'
         +(tq?'<span class="ps-titre" data-r="'+tq.r+'"><i style="--c:'+PS_RARE[tq.r].c+'"></i>'+esc(tq.nom)+'</span>':'')
-        +(n?'<span class="ps-tc-lg"><i style="--c:'+L.c+'"></i>Ligue '+L.nom+' · Niveau '+n+'</span>':'<span class="ps-tc-lg">Pas encore coté cette saison</span>')+'</span>'
+        +(n?'<span class="ps-tc-lg"><i style="--c:'+L.c+'"></i>Ligue '+L.nom+' · Niveau '+n+'</span>':'<span class="ps-tc-lg">Pas encore dans la saison</span>')+'</span>'
     +'</div>'
-    +(N?'<div class="ps-tc-xp">'
-        +'<span class="ps-tc-px" aria-label="'+esc('Cours de la saison '+S.nom+' : '+psNb(N.g)+' points, '+psVarTxt(N.g,d).replace('+','plus ')+' aujourd’hui')+'"><b>'+psNb(N.g)+'</b><em>pts</em></span>'
-        +'<span class="ps-tc-var'+(d>0?' hausse':'')+'" aria-hidden="true">'+(d>0?'▲ ':'')+psVarTxt(N.g,d)+'</span>'
-        +(o.h&&o.h.length?'<span class="ps-tc-sp" aria-hidden="true">'+psSparkSVG(o.h,N.g)+'<em>30 jours</em></span>':'')
-        +'<span class="ps-tc-xp-p" role="img" aria-label="'+(N.max?'Niveau maximal':'Niveau '+(N.n+1)+' dans '+psNb(N.reste)+' points')+'"><i style="--p:'+N.p.toFixed(3)+'"></i></span>'
-        +'<span class="ps-tc-xp-t">'+esc(S.nom)+'</span><span class="ps-tc-xp-s">'+(N.max?'Niveau maximal':'Niveau '+(N.n+1)+' dans '+psNb(N.reste)+' pts')+'</span></div>':'')
+    +(N?'<div class="ps-tc-xp"><span class="ps-tc-xp-t"><b>'+psNb(N.g)+'</b> alpha · '+esc(S.nom)+'</span>'
+      +'<span class="ps-tc-xp-p" role="img" aria-label="'+(N.max?'Niveau maximal':'Niveau '+(N.n+1)+' dans '+psNb(N.reste)+' alpha')+'"><i style="--p:'+N.p.toFixed(3)+'"></i></span>'
+      +'<span class="ps-tc-xp-s">'+(N.max?'Niveau maximal':'Niveau '+(N.n+1)+' dans '+psNb(N.reste))+'</span></div>':'')
     +((o.k||[]).length?'<div class="ps-tc-k">'+o.k.map(function(x){return '<span><b>'+esc(String(x[1]))+'</b><em>'+esc(x[0])+'</em></span>'}).join('')+'</div>':'')
     +(qq?'<q class="ps-cit ps-tc-q">'+esc(qq.nom)+'</q>':'')
+    +'<span class="ps-tc-m" aria-hidden="true"><svg viewBox="0 0 120 120"><use href="#jd-seal"/></svg>MINOTOR</span>'
   +'</div>';
 }
 function psNb(n){return Math.round(Number(n)||0).toLocaleString('fr-FR')}
@@ -249,12 +218,12 @@ function psCarteDe(uid,cls){
   var st=u.stats||{}, k=[];
   if(p&&p.moi&&typeof psCalc==='function'){
     var C=psCalc(), d=getUserData()||{}, s=typeof socStats==='function'?socStats(d):{};st=s;
-    k=[['Payouts certifiés',s.nPay||0],['Challenges validés',s.val||0],['Bilans tenus',C.fils],['Séances vérifiées',C.D.vie.verif]];
-    return psCarteHTML({uid:uid,pseudo:nom,n:C.N.n,N:C.N,d:C.jour.g,h:psHist30(C),eq:p.eq,k:k,moi:1,cls:cls});
+    k=[['Payouts certifiés',s.nPay||0],['Challenges validés',s.val||0],['Fils d’Ariane',C.fils],['Séances vérifiées',C.D.vie.verif]];
+    return psCarteHTML({uid:uid,pseudo:nom,n:C.N.n,N:C.N,eq:p.eq,k:k,moi:1,cls:cls});
   }
   var sv=0;Object.keys(st.jours||{}).forEach(function(i){if(Number((st.jours[i]||{}).sv)>0)sv++});
-  k=[['Payouts certifiés',Number(st.nPay)||0],['Challenges validés',Number(st.val)||0],['Bilans tenus',p?p.f||0:0],['Séances vérifiées',sv]];
-  return psCarteHTML({uid:uid,pseudo:nom,n:p?p.n:0,g:p&&p.n?p.g:null,d:p?p.d:0,h:p&&p.n?p.h:null,eq:p?p.eq:{},k:k,cls:cls});
+  k=[['Payouts certifiés',Number(st.nPay)||0],['Challenges validés',Number(st.val)||0],['Fils d’Ariane',p?p.f||0:0],['Séances vérifiées',sv]];
+  return psCarteHTML({uid:uid,pseudo:nom,n:p?p.n:0,g:p&&p.n?p.g:null,eq:p?p.eq:{},k:k,cls:cls});
 }
 
 /* ═══ LA CARTE EN IMAGE (1080 × 1350) : la télécharger, la partager ═══ */
@@ -276,9 +245,7 @@ async function psCarteImage(uid){
   if(bull)x.drawImage(bull,80,78,68,68);
   x.fillStyle='#FFFFFF';x.font='600 30px -apple-system, Inter, sans-serif';x.textBaseline='alphabetic';x.fillText('MINOTOR',164,118);
   x.fillStyle='rgba(243,220,138,.85)';x.font='600 14px -apple-system, Inter, sans-serif';x.fillText('TRADING',166,142);
-  // le symbole de cotation, la saison
-  x.textAlign='right';x.fillStyle='#FFFFFF';x.font='800 40px ui-monospace, "SF Mono", Menlo, monospace';x.fillText('$'+psTicker(nom),W-80,120);
-  x.fillStyle='rgba(255,255,255,.62)';x.font='600 22px -apple-system, Inter, sans-serif';x.fillText('Saison '+S.n+' · '+S.nom,W-80,154);x.textAlign='left';
+  x.textAlign='right';x.fillStyle='rgba(255,255,255,.7)';x.font='600 22px -apple-system, Inter, sans-serif';x.fillText('Saison '+S.n+' · '+S.nom,W-80,118);x.textAlign='left';
   // la photo et son cadre
   var cx=W/2, cy=470, R=170;
   var Cc=PS_CADRE_CV[eq.c];
@@ -298,30 +265,14 @@ async function psCarteImage(uid){
   var t=nom;while(x.measureText(t).width>W-160&&t.length>3)t=t.slice(0,-1);x.fillText(t,cx,cy+R+128);
   var tq=eq.t&&PS_OBJ[eq.t];
   if(tq){x.font='600 34px -apple-system, Inter, sans-serif';x.fillStyle='rgba(235,235,245,.78)';x.fillText(tq.nom,cx,cy+R+180)}
-  if(L){x.font='600 26px -apple-system, Inter, sans-serif';x.fillStyle=L.c;x.fillText('LIGUE '+L.nom.toUpperCase()+' · NIVEAU '+p.n,cx,cy+R+(tq?228:180))}
-  // le cours (les points de la saison), sa variation du jour et la courbe des 30 jours ; puis le niveau suivant
-  if(N){
-    var d=C?C.jour.g:Math.max(0,Number(p.d)||0), hh=C?psHist30(C):p.h;
-    x.textAlign='left';x.font='800 72px -apple-system, "SF Pro Display", Inter, sans-serif';x.fillStyle='#FFFFFF';
-    var px=psNb(N.g), wpx=x.measureText(px).width;x.font='600 30px -apple-system, Inter, sans-serif';var wpt=x.measureText(' pts').width;
-    var vt=(d>0?'▲ ':'')+psVarTxt(N.g,d)+(d>0?' aujourd’hui':'');var wv=x.measureText(vt).width+36, tw=wpx+wpt+28+wv, x0=cx-tw/2;
-    x.font='800 72px -apple-system, "SF Pro Display", Inter, sans-serif';x.fillText(px,x0,958);
-    x.font='600 30px -apple-system, Inter, sans-serif';x.fillStyle='rgba(235,235,245,.7)';x.fillText(' pts',x0+wpx,958);
-    var vx=x0+wpx+wpt+28;x.fillStyle=d>0?'#30D158':'#3A3A3C';psCvRR(x,vx,918,wv,48,24);x.fill();
-    x.fillStyle=d>0?'#0b0b0d':'#FFFFFF';x.font='700 26px -apple-system, Inter, sans-serif';x.fillText(vt,vx+18,951);
-    if(Array.isArray(hh)&&hh.length){
-      var tot=hh.reduce(function(a,v){return a+(Number(v)||0)},0), c0=Math.max(0,N.g-tot), Lc=[c0];hh.forEach(function(v){c0+=Number(v)||0;Lc.push(c0)});
-      var mn=Lc[0], mx=Lc[Lc.length-1], sx=140, sw=W-280, sy=995, sh=60;
-      x.strokeStyle='rgba(255,255,255,.92)';x.lineWidth=5;x.lineJoin='round';x.lineCap='round';x.beginPath();
-      Lc.forEach(function(v,i){var X=sx+i/(Lc.length-1)*sw, Y=mx>mn?sy+sh-(v-mn)/(mx-mn)*sh:sy+sh/2;x[i?'lineTo':'moveTo'](X,Y)});x.stroke();
-    }
-    var bx=140,by=1088,bw=W-280;x.fillStyle='#2C2C2E';psCvRR(x,bx,by,bw,14,7);x.fill();x.fillStyle=L?L.c:'#FFFFFF';psCvRR(x,bx,by,Math.max(14,bw*N.p),14,7);x.fill();
-    x.textAlign='center';x.font='600 24px -apple-system, Inter, sans-serif';x.fillStyle='rgba(235,235,245,.7)';x.fillText(N.max?'Niveau maximal':'Niveau '+(N.n+1)+' dans '+psNb(N.reste)+' pts',cx,by+50);
-  }
+  if(L){x.font='600 26px -apple-system, Inter, sans-serif';x.fillStyle=L.c;x.fillText('Ligue '+L.nom.toUpperCase()+' · NIVEAU '+p.n,cx,cy+R+(tq?228:180))}
+  // l'alpha vers le niveau suivant
+  if(N){var bx=140,by=1010,bw=W-280;x.fillStyle='#2C2C2E';psCvRR(x,bx,by,bw,16,8);x.fill();x.fillStyle='#FFFFFF';psCvRR(x,bx,by,Math.max(16,bw*N.p),16,8);x.fill();
+    x.font='600 24px -apple-system, Inter, sans-serif';x.fillStyle='rgba(235,235,245,.7)';x.fillText(psNb(N.g)+' alpha · '+(N.max?'niveau maximal':'niveau '+(N.n+1)+' dans '+psNb(N.reste)),cx,by+56)}
   // la citation
   var qq=eq.q&&PS_OBJ[eq.q];
-  if(qq){x.textAlign='center';x.font='italic 500 40px "Cormorant Garamond", Georgia, serif';x.fillStyle='rgba(255,255,255,.88)';x.fillText('« '+qq.nom+' »',cx,1210)}
-  x.textAlign='center';x.font='600 22px -apple-system, Inter, sans-serif';x.fillStyle='rgba(255,255,255,.55)';x.fillText('minotortrading.com',cx,H-60);
+  if(qq){x.font='italic 500 40px "Cormorant Garamond", Georgia, serif';x.fillStyle='rgba(255,255,255,.88)';x.fillText('« '+qq.nom+' »',cx,1170)}
+  x.font='600 22px -apple-system, Inter, sans-serif';x.fillStyle='rgba(255,255,255,.55)';x.fillText('minotortrading.com',cx,H-70);
   x.textAlign='left';
   return cv;
 }
@@ -334,14 +285,9 @@ function psCvEmbleme(x,cx,cy,r,L,n){
 }
 function psCvMotif(x,m,W,H,bull){
   if(!m)return;x.save();
-  // le carnet d'ordres : des barres de profondeur de part et d'autre du prix
-  if(m==='carnet'){x.fillStyle='rgba(231,194,90,.16)';for(var ry=40,ri=0;ry<H;ry+=34,ri++){var lw=80+((ri*97)%420);x.fillRect(ri%2?W-lw:0,ry,lw,20)}}
-  // le ruban de cotes : des lignes de cotes qui défilent
-  else if(m==='ruban'){x.fillStyle='rgba(231,194,90,.18)';for(var ty=30,ti=0;ty<H;ty+=46,ti++)for(var tx=(ti%3)*-40;tx<W;tx+=120){x.fillRect(tx,ty,58,10);x.fillRect(tx+66,ty,22,10)}}
-  // la volatilité : une ligne qui zigzague
-  else if(m==='zigzag'){x.strokeStyle='rgba(226,166,255,.2)';x.lineWidth=4;for(var zy=120;zy<H;zy+=220){x.beginPath();for(var zx=0,zi=0;zx<=W+60;zx+=60,zi++)x[zi?'lineTo':'moveTo'](zx,zy+((zi*53)%5-2)*26);x.stroke()}}
-  // un plus haut historique : une courbe qui monte jusqu'au coin
-  else if(m==='ath'){x.strokeStyle='rgba(255,255,255,.22)';x.lineWidth=5;x.beginPath();for(var ax=0;ax<=W;ax+=36){var ay=H*.88-Math.pow(ax/W,1.6)*H*.7+((ax/36)%3-1)*18;x[ax?'lineTo':'moveTo'](ax,ay)}x.stroke()}
+  if(m==='labyrinthe'||m==='meandre'){x.strokeStyle='rgba(231,194,90,.22)';x.lineWidth=3;var s=m==='meandre'?60:96;
+    for(var yy=0;yy<H;yy+=s)for(var xx=0;xx<W;xx+=s){x.beginPath();if(m==='meandre'){x.moveTo(xx,yy+s-8);x.lineTo(xx+s-8,yy+s-8);x.lineTo(xx+s-8,yy+8);x.lineTo(xx+12,yy+8);x.lineTo(xx+12,yy+s-24);x.lineTo(xx+s-24,yy+s-24);x.lineTo(xx+s-24,yy+24)}
+      else{x.strokeRect(xx+8,yy+8,s-16,s-16);x.strokeRect(xx+24,yy+24,s-48,s-48);x.moveTo(xx+s/2,yy+8);x.lineTo(xx+s/2,yy+24)}x.stroke()}}
   else if(m==='bougies'){for(var i=0;i<26;i++){var bx=i*44+10, h=60+((i*37)%90), by=150+((i*53)%300);x.fillStyle='rgba(142,142,147,.22)';x.fillRect(bx,by,16,h);x.fillRect(bx+7,by-24,2,h+48)}}
   else if(m==='vagues'){x.strokeStyle='rgba(143,208,255,.14)';x.lineWidth=2;for(var r=40;r<W*1.4;r+=26){x.beginPath();x.arc(W/2,H*1.15,r,Math.PI,2*Math.PI);x.stroke()}}
   else if(m==='veines'){x.strokeStyle='rgba(255,255,255,.12)';x.lineWidth=2;for(var k=0;k<7;k++){x.beginPath();x.moveTo(-50,k*200);x.bezierCurveTo(300,k*200+120,700,k*200-140,W+50,k*200+60);x.stroke()}}

@@ -33,68 +33,68 @@ Note déplacée de CLAUDE.md le 26 octobre 2026, telle quelle. Elle se charge se
   Lucid à l'appui : « faire quelque chose comme ce qu'a fait Lucid, ne prends pas leur design, on garde notre design à nous, mais je
   parle de comment les sections sont faites ; un classement par payout, également les challenges validés, par jour, par mois et all
   time » ; l'ancien podium à marches et la bande des jours `ccBandeHTML` sont retirés ; puis, le même jour, « calque-toi sur Lucid
-  en gardant notre design » avec le Prop Pass : la Gloire — les points de la saison depuis le 29 octobre 2026, le Pass passé à
-  l'univers du trading — et le podium de cartes, voir plus bas). **Trois classements** : **les points
+  en gardant notre design » avec le Prop Pass : la Gloire — **l'alpha** depuis le 30 octobre 2026, seuls les intitulés du Pass
+  ayant changé — et le podium de cartes, voir plus bas). **Trois classements** : **la Gloire
   de la saison** (le Pass, **par défaut** — `ccClBrd` rend `gloire` tant que le trader n'en a pas choisi un autre ; voir « Le Pass de la
   Communauté »), **les payouts certifiés** (le rang = leur nombre, `stats.jours[…].pn`, un ancien profil sans `pn` compte un payout par jour ; à égalité le
   montant, jamais affiché) et **les challenges validés** (`stats.jours[jour].cv` = les challenges validés ce jour-là, comptes réels
   seulement, au jour de `passedAt`, posé par `socJours` de `publier.js` ; depuis le début, le plus grand de leur somme et de
   `stats.val` ; à égalité, les payouts puis leur montant). **Aucun montant** : des nombres seulement ; profils privés et membres qui
   ne veulent pas apparaître exclus ; seuls les payouts qui ont leur certificat comptent (`cmCertifies`). Un clic ouvre la page profil.
-  - **La tête** (`ccClTeteHTML`) : « Classement de la saison · Saison 1 · L'Ouverture · encore N j » / « des payouts » / « des
+  - **La tête** (`ccClTeteHTML`) : « Classement de l'alpha · Saison 1 · Le Labyrinthe quantique · encore N j » / « des payouts » / « des
     challenges validés », « Qui monte le plus haut » / « Qui encaisse le plus de payouts » / « Qui valide le plus de challenges »,
-    « N traders classés aux points / au nombre de … · période » ; à côté **« Ta place »** (`ccClMoiHTML` : ton
-    avatar et sa mini-médaille sur le podium, ton rang en grand, « sur N », « Tu es le champion » / « sur le podium », ce qui te classe ; sur les points, ce
-    qui te manque pour passer devant celui d'avant, `.cc-moi-ec` : « +3 431 pts pour passer devant Eyniss » ;
+    « N traders classés à l'alpha / au nombre de … · période » ; à côté **« Ta place »** (`ccClMoiHTML` : ton
+    avatar et sa mini-médaille sur le podium, ton rang en grand, « sur N », « Tu es le champion » / « sur le podium », ce qui te classe ; sur la Gloire, ce
+    qui te manque pour passer devant celui d'avant, `.cc-moi-ec` : « +3 431 alpha pour passer devant Eyniss » ;
     un clic amène à ta ligne du classement complet, qui s'allume, `ccClVoirMoi` ; sinon la raison, ou « Pas encore classé ») ; dessous
-    **trois choix en sélecteurs segmentés** (`role=radiogroup`, ← → Début Fin `ccSegTouche`) : **le classement** (Points · Payouts ·
+    **trois choix en sélecteurs segmentés** (`role=radiogroup`, ← → Début Fin `ccSegTouche`) : **le classement** (Alpha · Payouts ·
     Challenges validés, `soc.clBoard` = `gloire` | `pay` | `chal`, `CC_BRD`), **la période** (Aujourd'hui · Cette semaine · Ce mois ·
-    Depuis le début — « La saison » sur les points —, `soc.periode`, `CC_PER`) et **qui** (Tous les traders · Mes abonnements, `soc.clQui` = `tous` | `abos`, `CC_QUI` : ceux que tu suis
+    Depuis le début — « La saison » sur la Gloire —, `soc.periode`, `CC_PER`) et **qui** (Tous les traders · Mes abonnements, `soc.clQui` = `tous` | `abos`, `CC_QUI` : ceux que tu suis
     et toi) ; au téléphone, les noms courts (Payouts · Challenges, Jour · Semaine · Mois · Tout, Tous · Abonnements). Sur les payouts,
     « N payouts sans certificat ne comptent pas · Certifier › » (`.cc-cert` → `cmCertFeuille`).
   - **La période en chiffres** (`ccClSommeHTML`, `.cc-som`) : payouts certifiés, challenges validés, séances vérifiées, traders actifs
-    (« dans la Communauté » ou « chez tes abonnements »), le symbole sur sa tuile grise, la bulle dit ce qui est compté ; sur les points
-    (« Toute la saison ») : les points gagnés, le niveau moyen, les séances vérifiées, les traders actifs.
+    (« dans la Communauté » ou « chez tes abonnements »), le symbole sur sa tuile grise, la bulle dit ce qui est compté ; sur la Gloire
+    (« Toute la saison ») : la Gloire gagnée, le niveau moyen, les séances vérifiées, les traders actifs.
   - **Le podium** (`ccPodiumHTML`, `.cc-pod`, une carte `.cc-pod-c.r1` / `.r2` / `.r3` ; à la manière du Prop Pass de Lucid,
     23 octobre 2026 — il remplace la carte du champion et les deux dauphins d'avant : `ccChampionHTML` et `ccDuoHTML` restent, plus
     appelés ; ce n'est pas l'ancien podium à marches) : les trois premiers côte à côte, **le champion au milieu, plus haut** (920 px et
     moins : le champion sur toute la largeur, puis les deux autres ; 520 px et moins, l'un sous l'autre), chaque carte **sur la
-    bannière que le trader porte** (`ps-ban ps-b-…` et un voile sombre `::after` ; la bannière « Le Taureau » de la ligue Blue chip, son taureau `psBanX`) :
+    bannière que le trader porte** (`ps-ban ps-b-…` et un voile sombre `::after` ; la bannière du Minotaure, son taureau `psBanX`) :
     « Champion de la saison / du jour… » ou « 2e place », sa photo dans son cadre et la médaille d'or, d'argent ou de bronze, son
     pseudo (« Toi »), son titre (`ccTitreHTML`), sa ligue et son niveau, **le nombre qui le classe en très grand**, trois chiffres
-    (`ccClStatsHTML` : sur les points, niveau, ligue, payouts certifiés ; sinon jours de payout, dernier payout, challenges validés,
+    (`ccClStatsHTML` : sur la Gloire, niveau, ligue, payouts certifiés ; sinon jours de payout, dernier payout, challenges validés,
     séances vérifiées — ou dernier validé, réussite, payouts certifiés, séances vérifiées ; **jamais de jours verts** : choix de
     l'utilisateur du 18 octobre 2026 toujours en vigueur), pour le champion **ses payouts certifiés (ou challenges validés) en barres**
     (`ccClHistoHTML`, `.cc-hb` : jour par jour sur la semaine ou le mois, mois par mois sur 12 mois depuis le début ; rien pour
-    aujourd'hui ni sur les points ; un jour avec en vert plein, sans en petit trait gris, `ccClHisto`) et ses prop firms
-    (`ccClFirmesHTML`), ses séances vérifiées, « Voir le profil » ; une place libre le dit (« La 2e place est libre · Quelques points suffisent
+    aujourd'hui ni sur la Gloire ; un jour avec en vert plein, sans en petit trait gris, `ccClHisto`) et ses prop firms
+    (`ccClFirmesHTML`), ses séances vérifiées, « Voir le profil » ; une place libre le dit (« La 2e place est libre · Un peu d'alpha
     / Un payout certifié suffit pour y monter »). En mode clair, les cartes gardent leur sombre (`clair.css`, sous `#soc-host` : la
     carte est un bouton remis à zéro par `all:unset`, qui remettait le schéma de couleurs à clair).
-  - **Les ligues de la saison** (les points seulement, `ccLiguesHTML`, `.cc-lg`) : une carte par ligue (Micro cap, Small cap, Mid cap,
-    Large cap, Mega cap, Blue chip ; six colonnes, trois puis deux au téléphone) — son emblème (`.ps-em`) et le niveau où elle commence, « Niveau
-    10 à 24 », combien de traders y sont ; la tienne éclairée et marquée « Toi », « Encore 14 niveaux pour la ligue Mid cap » en titre.
+  - **Les ligues de la saison** (l'alpha seulement, `ccLiguesHTML`, `.cc-lg`) : une carte par ligue (Bronze, Argent, Or, Orichalque,
+    Adamant, Minotaure ; six colonnes, trois puis deux au téléphone) — son emblème (`.ps-em`) et le niveau où elle commence, « Niveau
+    10 à 24 », combien de traders y sont ; la tienne éclairée et marquée « Toi », « Encore 14 niveaux pour la ligue Or » en titre.
   - **Le classement complet** (`ccClTableHTML`, `.cc-cl-tab`, conteneur `cclb`) : un tableau à la Numbers — rang (la médaille pour les
     trois premiers), photo dans son cadre, pseudo (« Toi », le sceau des séances vérifiées, le sceau du niveau du Pass) et
-    « certifiés · dernier il y a 2 jours » (sur les points, son titre), puis **cinq colonnes de nombres** (`ccClCols` : Payouts, Jours
+    « certifiés · dernier il y a 2 jours » (sur la Gloire, son titre), puis **cinq colonnes de nombres** (`ccClCols` : Payouts, Jours
     de payout, Challenges, Séances vérifiées, Dernier payout — ou Challenges, Réussite, Payouts, Séances vérifiées, Dernier validé —
-    ou, sur les points, Points, Niveau (le sceau), Payouts, Challenges, Séances vérifiées), qui partent de la moins utile à 1 000 px (le dernier, déjà dit sous le
+    ou, sur la Gloire, Gloire, Niveau (le sceau), Payouts, Challenges, Séances vérifiées), qui partent de la moins utile à 1 000 px (le dernier, déjà dit sous le
     pseudo), 860 et 720 px ; au téléphone (600 px), le rang, la photo, le pseudo et sa ligne, le nombre et son unité ; 20 lignes puis « Afficher les N
     suivants » (`CC.clTout`), ta ligne toujours en vue (après « … »), surlignée en gris. **Les sans-payout** (ou sans challenge validé)
     de la période à part, en pastilles (`ccClSansHTML`).
   - **Les records** (`ccRecordsHTML`, `CC_REC`, `ccClRecords` ; depuis le début, de la Communauté ou de tes abonnements) : six cartes —
     le plus de payouts certifiés, le plus de payouts en un jour (et le jour), le plus de challenges validés, **le challenge validé le
     plus vite** (le moins de séances tradées : `stats.cvSe`, posé par `socStats` de `publier.js`), le plus de mois avec un payout
-    certifié, le plus de séances vérifiées — chacune son détenteur (photo, pseudo, « +N » à égalité) ou « À prendre ». Sur les
-    points, **les records de la saison** (`ccRecordsGloireHTML`) : le plus haut niveau, la plus haute cote de la saison (ses points),
-    la plus grosse semaine (points cette semaine), la plus grande constance (les bilans de Discipline de la saison).
+    certifié, le plus de séances vérifiées — chacune son détenteur (photo, pseudo, « +N » à égalité) ou « À prendre ». Sur la
+    Gloire, **les records de la saison** (`ccRecordsGloireHTML`) : le plus haut niveau, le plus grand alpha de la saison, la plus
+    grosse semaine, le plus de fils d'Ariane (les bilans de Discipline de la saison).
   - **La médaille** (`ccMedHTML`, `.cc-med.med1` / `med2` / `med3` — jamais `.m3`, classe globale du monde 3D qui la cachait —) :
     frappée d'or, d'argent ou de bronze, l'un des rares ors permis, sans lueur ; `.mini` dans les lignes et « Ta place ».
   - **États vides** (une tuile et une action : « Régler ma présence », « Trouver des traders » pour tes abonnements, « Voir depuis le
     début », « Certifier mes payouts ») ; le chargement, un squelette immobile ; **l'arrivée, une fois** (les cartes montent, la
     médaille se pose, les barres poussent, les lignes en cascade ; rien en mouvement réduit) ; la légende du bas dit ce qui compte
-    (certificats, comptes réels, à égalité le montant sans jamais l'afficher, aucun montant montré ; sur les points : « Les points de
-    la saison récompensent les habitudes… Jamais un montant, jamais la prise de risque »).
-  Test : `sccl.mjs` (1440 900, 390 844 ; aussi 1280 800, 360 740 : les points par défaut, les trois choix, le podium — le champion et ses
+    (certificats, comptes réels, à égalité le montant sans jamais l'afficher, aucun montant montré ; sur l'alpha : « L'alpha de la
+    saison récompense les habitudes… Jamais un montant, jamais la prise de risque »).
+  Test : `sccl.mjs` (1440 900, 390 844 ; aussi 1280 800, 360 740 : la Gloire par défaut, les trois choix, le podium — le champion et ses
   12 mois, les 2e et 3e et leurs médailles visibles —, le classement complet dans l'ordre, Ta place et sa ligne qui s'allume, la
   période en chiffres, les records ; aucun montant sur 3 classements × 2 portées × 4 périodes ; les challenges validés publiés jour par jour et le plus vite en N
   séances ; Mes abonnements ; le clavier ; « Certifier » qui fait compter un payout ; hors du classement, la raison ; rien de natif,
@@ -102,7 +102,7 @@ Note déplacée de CLAUDE.md le 26 octobre 2026, telle quelle. Elle se charge se
   - **À valider avec l'utilisateur** : « Depuis le début » ouvert par défaut ; « Mes abonnements » comme troisième choix ; les cinq
     colonnes du tableau et l'ordre où elles partent ; les six records (dont « le challenge validé le plus vite » en séances) ; la
     période en chiffres (traders actifs = ceux qui ont tradé) ; à égalité de challenges validés, les payouts puis leur montant ; la
-    saison aux points ouverte par défaut, le podium sur les bannières, les quatre records de la saison, les ligues.
+    Gloire ouverte par défaut, le podium sur les bannières, les quatre records de la saison, les ligues.
 - **Les payouts certifiés** (`cmCertifies` de `publier.js`) : un payout de la comptabilité dont **le certificat de la prop firm**
   (sa preuve, PDF ou capture) est dans le coffre-fort — relié au payout (`d.payout`), sinon un justificatif de la même firme au même
   montant (2 % près, reçu ou demandé), le plus proche en date (la règle du sceau de la vitrine). **Seuls eux comptent dans la
