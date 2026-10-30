@@ -16275,37 +16275,49 @@ html.v2 :is(#vt-host,#acc2) .vt-salle .vt-k.roi.ko dd{color:#FF453A!important;co
     linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.14) 50%,rgba(255,255,255,.3)) border-box}
 .vt-sceau:focus-visible{outline:2px solid rgba(255,255,255,.7);outline:2px solid light-dark(rgba(0,0,0,.525),rgba(255,255,255,.7));outline-offset:2px}
 
-/* ─── Les compartiments : une liste au gris d'Apple, une ligne par prop firm qui s'ouvre sur ses payouts ───
-   (choix de l'utilisateur, 28 octobre 2026 : la liste de la planche plutôt que les cartes, qui « faisaient tache ») — le
-   logo sur sa tuile, le nom et « N payouts · dernier le … », la part du trésor (le chiffre et sa piste grise pleine), les
-   justifiés (le sceau gris, blanc quand tout est justifié), le total en vert, le chevron qui tourne à l'ouverture ;
-   dedans, les pastilles grises, le lien vers la comptabilité, les payouts sur un creux sombre, la preuve en lentille de la
-   vitrine ou « Ajouter la preuve » en capsule grise. Plus de cartes, de mini-graphique ni de grille de chiffres. */
-.vt-cl{border-radius:16px;background:var(--vt-fill);overflow:hidden}
-.vt-cl-f{position:relative}
-.vt-cl-f+.vt-cl-f::before{content:'';position:absolute;top:0;left:74px;right:0;height:1px;background:var(--vt-sep)}
-.vt-cl-r{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:40px minmax(0,1fr) 190px 150px 110px 14px;
-  align-items:center;column-gap:18px;padding:12px 18px 12px 16px;cursor:pointer;transition:background .15s}
-.vt-cl-r:hover{background:rgba(118,118,128,.08);background:light-dark(rgba(118,118,128,.044),rgba(118,118,128,.08))}
-.vt-cl-r:focus-visible{outline:2px solid rgba(255,255,255,.6);outline:2px solid light-dark(rgba(0,0,0,.45),rgba(255,255,255,.6));outline-offset:-2px;border-radius:16px}
-.vt-cp-lg.jd-flogo,.vt-cp-lg{width:40px!important;height:40px!important;border-radius:10px!important;flex:0 0 40px;background:#1C1C1E!important;background:light-dark(#FFFFFF,#1C1C1E)!important;border:0!important}
-.vt-cp-lg img{padding:7px!important}
-.vt-cl-n{display:flex;flex-direction:column;gap:2px;min-width:0}
-.vt-cl-n b{font-size:15px;font-weight:600;letter-spacing:-.01em;color:#fff;color:light-dark(#1D1D1F,#fff);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* ─── Les compartiments : des cousines des certificats de la vitrine ───
+   (choix de l'utilisateur, 30 octobre 2026 : la famille 1 de la planche « Les cartes du coffre ») — la forme des certificats
+   (le cadre intérieur à 5 px, l'en-tête logo + nom et sa petite mention à droite, le grand montant), dans un verre gris
+   neutre : la matière certificat (lueur et liseré verts) reste aux certificats. Le total en vert (un gain), une lentille par
+   payout (le verre vide ; plein, au sceau, quand la preuve est rangée : la lentille de la vitrine), le chevron. Ouverte, la
+   carte prend toute la largeur : les pastilles, le lien vers la comptabilité, les payouts sur un creux sombre. */
+.vt-cl{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));grid-auto-flow:row dense;gap:14px}
+.vt-cl-f{position:relative;min-width:0;border-radius:16px;overflow:hidden;
+  background:radial-gradient(120% 100% at 0 0,rgba(255,255,255,.07),transparent 60%),linear-gradient(160deg,#1A1A1D,#0E0E10 72%);background:radial-gradient(120% 100% at 0 0,rgba(255,255,255,.07),transparent 60%),linear-gradient(160deg,light-dark(#FFFFFF,#1A1A1D),light-dark(#FFFFFF,#0E0E10) 72%);
+  border:1px solid rgba(255,255,255,.12);border:1px solid light-dark(rgba(0,0,0,.09),rgba(255,255,255,.12));transition:border-color .2s}
+.vt-cl-f::before{content:'';position:absolute;inset:5px;border-radius:12px;border:1px solid rgba(255,255,255,.05);border:1px solid light-dark(rgba(0,0,0,.038),rgba(255,255,255,.05));pointer-events:none}
+.vt-cl-f:not(.ouvert):hover{border-color:rgba(255,255,255,.22);border-color:light-dark(rgba(0,0,0,.165),rgba(255,255,255,.22))}
+.vt-cl-f.ouvert{grid-column:1/-1}
+.vt-cl-r{all:unset;box-sizing:border-box;position:relative;width:100%;min-height:198px;display:flex;flex-direction:column;padding:15px 17px 14px;cursor:pointer}
+.vt-cl-f.ouvert .vt-cl-r{min-height:0}
+.vt-cl-r:focus-visible{outline:2px solid rgba(255,255,255,.6);outline:2px solid light-dark(rgba(0,0,0,.45),rgba(255,255,255,.6));outline-offset:-3px;border-radius:16px}
+.vt-cl-h{display:flex;align-items:center;gap:8px;min-width:0}
+.vt-cl-r .vt-cp-lg.jd-flogo,.vt-cl-r .vt-cp-lg{width:22px!important;height:22px!important;flex:0 0 22px;border-radius:6px!important;background:#1C1C1E!important;background:light-dark(#FFFFFF,#1C1C1E)!important;border:0!important}
+.vt-cl-r .vt-cp-lg img{padding:3px!important}
+.vt-cl-n{flex:1;min-width:0}
+.vt-cl-n b{display:block;font-size:14px;font-weight:600;color:#fff;color:light-dark(#1D1D1F,#fff);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vt-cl-n b .jd-flogo{display:none}
-.vt-cl-n>span{font-size:12.5px;color:var(--vt-l2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.vt-cl-n i{font-style:normal}
-.vt-cl-s2{display:none}
-.vt-cl-pt{display:flex;flex-direction:column;gap:7px;min-width:0}
-.vt-cl-pt>span:first-child{font-size:12px;color:var(--vt-l2);white-space:nowrap}
-.vt-cl-j{display:flex;align-items:center;gap:7px;min-width:0;font-size:12.5px;color:var(--vt-l2);white-space:nowrap}
-.vt-cl-j svg{width:17px;height:17px;flex:0 0 17px;color:rgba(235,235,245,.4);color:light-dark(rgba(60,60,67,.64),rgba(235,235,245,.4))}
-.vt-cl-j.tout svg{color:#fff;color:light-dark(#1D1D1F,#fff)}
-html.v2 #vt-host .vt-cl-t{font-size:17px;font-weight:600;letter-spacing:-.01em;text-align:right;white-space:nowrap;color:#30D158!important;color:light-dark(#248A3D,#30D158)!important;background:none!important}
-.vt-cl-ch{display:flex;justify-content:flex-end;color:rgba(235,235,245,.35);color:light-dark(rgba(60,60,67,.605),rgba(235,235,245,.35));transition:transform .2s}
-.vt-cl-ch svg{width:13px;height:13px}
-.vt-cl-f.ouvert .vt-cl-ch{transform:rotate(90deg)}
-.vt-cl-d{display:none;flex-direction:column;gap:12px;padding:4px 18px 18px 74px}
+.vt-cl-h>em{flex:0 0 auto;font-style:normal;font-size:11px;font-weight:600;letter-spacing:.04em;color:rgba(235,235,245,.5);color:light-dark(rgba(60,60,67,.71),rgba(235,235,245,.5))}
+html.v2 #vt-host .vt-cl-t{margin-top:20px;font-size:32px;font-weight:700;letter-spacing:-.025em;line-height:1;white-space:nowrap;color:#30D158!important;color:light-dark(#248A3D,#30D158)!important;background:none!important}
+.vt-cl-s{margin-top:6px;font-size:12.5px;color:var(--vt-l2)}
+.vt-cl-b{margin-top:auto;padding-top:14px;display:flex;align-items:center;gap:10px;border-top:1px solid rgba(255,255,255,.07);border-top:1px solid light-dark(rgba(0,0,0,.053),rgba(255,255,255,.07))}
+.vt-cl-f.ouvert .vt-cl-b{margin-top:16px}
+.vt-cl-ls{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:3px}
+.vt-ln{width:15px;height:15px;border-radius:50%;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;
+  border:1px solid rgba(255,255,255,.16);border:1px solid light-dark(rgba(0,0,0,.12),rgba(255,255,255,.16));background:rgba(255,255,255,.04);background:light-dark(rgba(0,0,0,.03),rgba(255,255,255,.04))}
+.vt-ln.j{border-color:transparent;color:#fff;color:light-dark(#1D1D1F,#fff);
+  background:radial-gradient(64% 30% at 50% 15%,rgba(255,255,255,.3),rgba(255,255,255,0) 72%) padding-box,radial-gradient(circle at 50% 30%,#1d5233,#03100a 80%) padding-box,
+    linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,255,255,.14) 50%,rgba(255,255,255,.4)) border-box;background:radial-gradient(64% 30% at 50% 15%,rgba(255,255,255,.3),rgba(255,255,255,0) 72%) padding-box,radial-gradient(circle at 50% 30%,#1d5233,light-dark(#FFFFFF,#03100a) 80%) padding-box,
+    linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,255,255,.14) 50%,rgba(255,255,255,.4)) border-box}
+.vt-ln svg{width:8px;height:8px}
+.vt-cl-ls em{font-style:normal;font-size:11px;color:rgba(235,235,245,.5);color:light-dark(rgba(60,60,67,.71),rgba(235,235,245,.5))}
+.vt-cl-j{font-size:12px;color:var(--vt-l2);white-space:nowrap}
+.vt-cl-j b{font-weight:600;color:#fff;color:light-dark(#1D1D1F,#fff)}
+.vt-cl-ch{display:inline-flex;color:rgba(235,235,245,.45);color:light-dark(rgba(60,60,67,.675),rgba(235,235,245,.45));transition:transform .2s,color .15s}
+.vt-cl-ch svg{width:12px;height:12px}
+.vt-cl-f.ouvert .vt-cl-ch{transform:rotate(180deg)}
+.vt-cl-r:hover .vt-cl-ch{color:#fff;color:light-dark(#1D1D1F,#fff)}
+.vt-cl-d{position:relative;display:none;flex-direction:column;gap:12px;padding:0 17px 17px}
 .vt-cl-f.ouvert .vt-cl-d{display:flex}
 .vt-cl-cs{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 html.v2 #vt-host .vt-cl-cs .ap-badge b{font-weight:600;color:#fff;color:light-dark(#1D1D1F,#fff)}
@@ -16314,7 +16326,7 @@ html.v2 #vt-host .vt-cl-cs .ap-badge b{font-weight:600;color:#fff;color:light-da
 .vt-cl-lien:hover{color:#fff;color:light-dark(#1D1D1F,#fff)}
 .vt-cl-lien:focus-visible{outline:2px solid rgba(255,255,255,.6);outline:2px solid light-dark(rgba(0,0,0,.45),rgba(255,255,255,.6));outline-offset:2px;border-radius:4px}
 .vt-cl-plus{align-self:flex-start;font-size:13px;font-weight:600}
-.vt-cl-ps{list-style:none;margin:0;padding:0;border-radius:12px;background:rgba(0,0,0,.28);background:light-dark(rgba(0,0,0,.084),rgba(0,0,0,.28));overflow:hidden}
+.vt-cl-ps{list-style:none;margin:0;padding:0;border-radius:12px;background:rgba(0,0,0,.35);background:light-dark(rgba(0,0,0,.105),rgba(0,0,0,.35));overflow:hidden}
 .vt-cl-p{display:grid;grid-template-columns:84px minmax(0,1fr) 100px 190px;align-items:center;column-gap:16px;min-height:54px;padding:0 14px}
 .vt-cl-p+.vt-cl-p{border-top:1px solid #2C2C2E;border-top:1px solid light-dark(#E5E5EA,#2C2C2E)}
 .vt-cl-f:not(.tout) .vt-cl-p:nth-child(n+7){display:none}
@@ -16332,12 +16344,11 @@ html.v2 #vt-host .vt-cl-cs .ap-badge b{font-weight:600;color:#fff;color:light-da
 .vt-cl-aj:hover{background:#3A3A3C;background:light-dark(#D1D1D6,#3A3A3C);color:#fff;color:light-dark(#1D1D1F,#fff)}
 .vt-cl-aj:focus-visible{outline:2px solid rgba(255,255,255,.6);outline:2px solid light-dark(rgba(0,0,0,.45),rgba(255,255,255,.6));outline-offset:2px}
 
-/* ─── Les justificatifs : le dossier (une liste façon Fichiers) ───
-   (choix de l'utilisateur, 29 octobre 2026 : les propositions A et D de la planche « Les justificatifs du coffre ») — en
-   tête le filtre en sélecteur segmenté et une fine zone de dépôt ; une plaque au gris d'Apple par mois ; une ligne par
-   document : l'aperçu sur sa tuile, la firme et son logo, le fichier, la date, le montant en blanc, l'état en capsule grise
-   (le sceau pour une preuve ; en orange ce qui attend), ouvrir et ⋯ (la fiche). Plus de cartes à grand aperçu ni de champs
-   du navigateur. */
+/* ─── Les justificatifs : des cartes cousines des certificats de la vitrine ───
+   (choix de l'utilisateur, 30 octobre 2026 : la famille 1 de la planche « Les cartes du coffre ») — en tête le filtre en
+   sélecteur segmenté ; une grille : la tuile de dépôt (la seule bordure en pointillés), puis une carte par document au verre
+   gris neutre : l'aperçu dans son cadre, le logo et la firme, l'état en petite mention (orange : ce qui attend), le montant
+   en blanc, la date et la lentille de la vitrine pour une preuve. Un clic ouvre la fiche. */
 .vt-seg{display:inline-flex;flex:0 0 auto;gap:2px;padding:2px;border-radius:9px;background:#1C1C1E;background:light-dark(#FFFFFF,#1C1C1E)}
 .vt-seg button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:30px;padding:0 12px;
   border-radius:7px;font-size:13px;font-weight:600;color:rgba(235,235,245,.75);color:light-dark(rgba(60,60,67,.885),rgba(235,235,245,.75));white-space:nowrap;transition:background .15s,color .15s}
@@ -16347,59 +16358,42 @@ html.v2 #vt-host .vt-cl-cs .ap-badge b{font-weight:600;color:#fff;color:light-da
 .vt-seg button:focus-visible{outline:2px solid rgba(255,255,255,.6);outline:2px solid light-dark(rgba(0,0,0,.45),rgba(255,255,255,.6));outline-offset:1px}
 .vt-seg.large{display:flex;background:#2C2C2E;background:light-dark(#E5E5EA,#2C2C2E)}
 .vt-seg.large button{flex:1}
-/* la zone de dépôt : la seule bordure en pointillés permise ; une fine barre */
-.vt-depot{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:center;gap:14px;min-height:60px;padding:10px 12px 10px 14px;margin-bottom:18px;
-  border-radius:14px;border:1.5px dashed rgba(235,235,245,.22);border:1.5px dashed light-dark(rgba(0,0,0,.165),rgba(235,235,245,.22));transition:border-color .2s,background .2s}
+.vt-dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+/* la tuile de dépôt : la seule bordure en pointillés permise */
+.vt-depot{all:unset;box-sizing:border-box;cursor:pointer;min-height:236px;border-radius:16px;padding:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:8px;text-align:center;border:1.5px dashed rgba(235,235,245,.22);border:1.5px dashed light-dark(rgba(0,0,0,.165),rgba(235,235,245,.22));transition:border-color .2s,background .2s}
 html.v2 #vt-host .vt-depot{border-color:rgba(235,235,245,.22)!important;border-color:light-dark(rgba(0,0,0,.165),rgba(235,235,245,.22))!important;background:transparent!important}
 html.v2 #vt-host :is(.vt-depot:hover,.vt-depot:focus-visible),html.v2 #vt-host.vt-sur .vt-depot{border-color:rgba(235,235,245,.42)!important;border-color:light-dark(rgba(0,0,0,.315),rgba(235,235,245,.42))!important;background:rgba(118,118,128,.08)!important;background:light-dark(rgba(118,118,128,.044),rgba(118,118,128,.08))!important}
 .vt-depot:focus-visible{outline:2px solid rgba(255,255,255,.6);outline:2px solid light-dark(rgba(0,0,0,.45),rgba(255,255,255,.6));outline-offset:2px}
-.vt-depot-ic{width:36px;height:36px;flex:0 0 36px;border-radius:9px;display:grid;place-items:center;background:#2C2C2E;background:light-dark(#E5E5EA,#2C2C2E);color:#FFFFFF;color:light-dark(#1D1D1F,#FFFFFF)}
-.vt-depot-ic svg{width:19px;height:19px}
-.vt-depot-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.vt-depot-t b{font-size:14px;font-weight:600;color:#fff;color:light-dark(#1D1D1F,#fff)}
-.vt-depot-t>span{font-size:12.5px;line-height:1.4;color:var(--vt-l2)}
+.vt-depot-ic{width:40px;height:40px;flex:0 0 40px;border-radius:10px;display:grid;place-items:center;background:#2C2C2E;background:light-dark(#E5E5EA,#2C2C2E);color:#FFFFFF;color:light-dark(#1D1D1F,#FFFFFF)}
+.vt-depot-ic svg{width:20px;height:20px}
+.vt-depot>b{font-size:14px;font-weight:600;color:#fff;color:light-dark(#1D1D1F,#fff)}
+.vt-depot>span:last-child{font-size:12px;line-height:1.4;color:var(--vt-l2);max-width:200px}
 .vt-depot .t{display:none}
-.vt-depot-b{flex:0 0 auto;height:34px;line-height:34px;padding:0 14px;border-radius:999px;background:#2C2C2E;background:light-dark(#E5E5EA,#2C2C2E);font-size:13px;font-weight:600;color:#fff;color:light-dark(#1D1D1F,#fff);white-space:nowrap;transition:background .15s}
-.vt-depot:hover .vt-depot-b{background:#3A3A3C;background:light-dark(#D1D1D6,#3A3A3C)}
-.vt-mo{display:flex;align-items:baseline;gap:10px;margin:18px 4px 8px}
-.vt-docs .vt-depot+.vt-mo{margin-top:0}
-.vt-mo h3{margin:0;font-size:15px;font-weight:600;color:#fff;color:light-dark(#1D1D1F,#fff)}
-.vt-mo span{font-size:12.5px;color:var(--vt-l2)}
-.vt-dl{border-radius:14px;background:var(--vt-fill);overflow:hidden}
-.vt-doc{display:grid;grid-template-columns:64px minmax(0,1fr) 84px 96px 250px 72px;align-items:center;column-gap:16px;min-height:68px;padding:8px 14px 8px 10px;transition:background .15s}
-.vt-doc+.vt-doc{border-top:1px solid var(--vt-sep)}
-.vt-doc:hover{background:rgba(118,118,128,.08);background:light-dark(rgba(118,118,128,.044),rgba(118,118,128,.08))}
-.vt-dth{all:unset;box-sizing:border-box;cursor:zoom-in;position:relative;width:64px;height:48px;border-radius:8px;overflow:hidden;background:#1C1C1E;background:light-dark(#FFFFFF,#1C1C1E);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px light-dark(rgba(0,0,0,.06),rgba(255,255,255,.08))}
+.vt-doc{all:unset;box-sizing:border-box;cursor:pointer;position:relative;min-width:0;min-height:236px;display:flex;flex-direction:column;padding:8px 8px 12px;border-radius:16px;overflow:hidden;
+  background:radial-gradient(120% 100% at 0 0,rgba(255,255,255,.07),transparent 60%),linear-gradient(160deg,#1A1A1D,#0E0E10 72%);background:radial-gradient(120% 100% at 0 0,rgba(255,255,255,.07),transparent 60%),linear-gradient(160deg,light-dark(#FFFFFF,#1A1A1D),light-dark(#FFFFFF,#0E0E10) 72%);
+  border:1px solid rgba(255,255,255,.12);border:1px solid light-dark(rgba(0,0,0,.09),rgba(255,255,255,.12));transition:border-color .2s}
+.vt-doc:hover{border-color:rgba(255,255,255,.22);border-color:light-dark(rgba(0,0,0,.165),rgba(255,255,255,.22))}
+.vt-doc:focus-visible{outline:2px solid rgba(255,255,255,.6);outline:2px solid light-dark(rgba(0,0,0,.45),rgba(255,255,255,.6));outline-offset:2px}
+.vt-dth{position:relative;display:block;height:116px;border-radius:11px;overflow:hidden;background:#0E0E10;background:light-dark(#FFFFFF,#0E0E10);border:1px solid rgba(255,255,255,.06);border:1px solid light-dark(rgba(0,0,0,.045),rgba(255,255,255,.06))}
 .vt-dth img{display:block;width:100%;height:100%;object-fit:cover;object-position:top center}
-.vt-dth:focus-visible{outline:2px solid rgba(255,255,255,.6);outline:2px solid light-dark(rgba(0,0,0,.45),rgba(255,255,255,.6));outline-offset:2px}
 .vt-th-ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--vt-l3)}
-.vt-th-ph svg{width:20px;height:20px}
+.vt-th-ph svg{width:24px;height:24px}
 .vt-th-ph em{font-style:normal;font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--vt-l3)}
-.vt-dnm{display:flex;flex-direction:column;gap:3px;min-width:0}
-.vt-dfi{display:flex;align-items:center;gap:7px;min-width:0}
-.vt-dfi .vt-lg.jd-flogo,.vt-fi-ch .vt-lg.jd-flogo{width:18px!important;height:18px!important;flex:0 0 18px;border-radius:5px!important}
-.vt-dfi b{font-size:15px;font-weight:600;color:#fff;color:light-dark(#1D1D1F,#fff);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.vt-dfi.vide b{font-weight:500;color:var(--vt-l2)}
-.vt-dme{font-size:12.5px;color:var(--vt-l2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.vt-doc time{font-size:13px;color:var(--vt-l2);white-space:nowrap}
-.vt-dmt{font-size:15px;font-weight:600;color:#fff;color:light-dark(#1D1D1F,#fff);text-align:right;white-space:nowrap}
-.vt-det{display:flex;min-width:0}
-.vt-dcap{display:inline-flex;align-items:center;gap:6px;max-width:100%;height:26px;padding:0 11px;border-radius:999px;box-sizing:border-box;
-  background:#2C2C2E;background:light-dark(#E5E5EA,#2C2C2E);font-size:12.5px;font-weight:500;color:rgba(235,235,245,.85);color:light-dark(rgba(60,60,67,.92),rgba(235,235,245,.85));white-space:nowrap;overflow:hidden}
-.vt-dcap>span{overflow:hidden;text-overflow:ellipsis}
-.vt-dcap em{display:none;font-style:normal}
-.vt-dcap u{text-decoration:none}
-.vt-dcap svg{width:15px;height:15px;flex:0 0 15px;color:#fff;color:light-dark(#1D1D1F,#fff)}
-.vt-dcap.preuve{padding-left:8px}
-.vt-dcap.reste{background:#2B1D0E;background:light-dark(#FFFFFF,#2B1D0E);color:#FF9F43;color:light-dark(#C93400,#FF9F43);font-weight:600}
-.vt-dcap.reste i{width:6px;height:6px;flex:0 0 6px;border-radius:50%;background:#FF9F43;background:light-dark(#FF9500,#FF9F43)}
-.vt-dac{display:flex;justify-content:flex-end;gap:6px}
-.vt-dac button{all:unset;box-sizing:border-box;cursor:pointer;width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
-  background:#2C2C2E;background:light-dark(#E5E5EA,#2C2C2E);color:rgba(235,235,245,.8);color:light-dark(rgba(60,60,67,.92),rgba(235,235,245,.8));transition:background .15s,color .15s}
-.vt-dac button svg{width:15px;height:15px}
-.vt-dac button:hover{background:#3A3A3C;background:light-dark(#D1D1D6,#3A3A3C);color:#fff;color:light-dark(#1D1D1F,#fff)}
-.vt-dac button:focus-visible{outline:2px solid rgba(255,255,255,.6);outline:2px solid light-dark(rgba(0,0,0,.45),rgba(255,255,255,.6));outline-offset:2px}
-.vt-dvide{display:flex;flex-direction:column;gap:6px;padding:22px;border-radius:14px;background:var(--vt-fill)}
+.vt-dpdf{position:absolute;left:7px;bottom:7px;height:19px;line-height:19px;padding:0 7px;border-radius:6px;background:#1C1C1E;background:light-dark(#FFFFFF,#1C1C1E);font-style:normal;font-size:10.5px;font-weight:700;color:rgba(235,235,245,.85);color:light-dark(rgba(60,60,67,.92),rgba(235,235,245,.85))}
+.vt-dh{display:flex;align-items:center;gap:7px;min-width:0;padding:11px 6px 0}
+.vt-dh .vt-lg.jd-flogo,.vt-fi-ch .vt-lg.jd-flogo{width:16px!important;height:16px!important;flex:0 0 16px;border-radius:4px!important}
+.vt-fi-ch .vt-lg.jd-flogo{width:18px!important;height:18px!important;flex-basis:18px;border-radius:5px!important}
+.vt-dfi{flex:1;min-width:0;font-size:12.5px;font-weight:600;color:#fff;color:light-dark(#1D1D1F,#fff);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vt-dfi.vide{font-weight:500;color:var(--vt-l2)}
+.vt-det{flex:0 0 auto;font-style:normal;font-size:10.5px;font-weight:600;letter-spacing:.04em;color:rgba(235,235,245,.5);color:light-dark(rgba(60,60,67,.71),rgba(235,235,245,.5));white-space:nowrap}
+.vt-det.reste{color:#FF9F43;color:light-dark(#C93400,#FF9F43)}
+.vt-dmt{padding:8px 6px 0;font-size:22px;font-weight:700;letter-spacing:-.02em;line-height:1.1;color:#fff;color:light-dark(#1D1D1F,#fff)}
+.vt-df{margin-top:auto;padding:6px 6px 0;display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:28px}
+.vt-df time{font-size:11.5px;color:rgba(235,235,245,.5);color:light-dark(rgba(60,60,67,.71),rgba(235,235,245,.5))}
+.vt-doc .vt-sceau{position:relative;right:auto;bottom:auto;width:28px;height:28px;flex:0 0 28px;pointer-events:none}
+.vt-doc .vt-sceau svg{width:15px;height:15px}
+.vt-dvide{grid-column:span 2;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:22px;border-radius:16px;background:var(--vt-fill)}
 .vt-dvide b{font-size:14px;color:#fff;color:light-dark(#1D1D1F,#fff)}
 .vt-dvide span{font-size:13px;color:var(--vt-l2);line-height:1.5;max-width:520px}
 
@@ -16545,11 +16539,7 @@ html.v2-calme #vt-host *,html.v2-calme #vt-host{animation:none!important;transit
 /* ─── Plus étroit ─── */
 @media (max-width:980px){
   .vt-tr-c{grid-template-columns:1fr}
-  .vt-doc{grid-template-columns:64px minmax(0,1fr) 90px minmax(0,220px) 72px}
-  .vt-doc time{display:none}
-  .vt-dcap em{display:inline}
   .vt-cl-r{grid-template-columns:40px minmax(0,1fr) 130px 100px 14px}
-  .vt-cl-pt{display:none}
   .vt-cl-p{grid-template-columns:76px minmax(0,1fr) 90px auto}
   .vt-cl-pv em{display:none}
   .vt-cf{max-width:340px}
@@ -16558,18 +16548,11 @@ html.v2-calme #vt-host *,html.v2-calme #vt-host{animation:none!important;transit
   .vt-s{padding:18px 14px 18px;border-radius:18px}
   .vt-h{flex-wrap:wrap}
   .vt-vit-r{grid-auto-columns:78%}
-  /* les compartiments au téléphone : la ligne garde le logo, le nom, « N payouts · J / N justifiés », le total et le
-     chevron ; un payout ouvert met le compte au-dessus de sa date, la preuve en bouton rond */
-  .vt-cl{border-radius:14px}
-  .vt-cl-f+.vt-cl-f::before{left:60px}
-  .vt-cl-r{grid-template-columns:34px minmax(0,1fr) auto 12px;column-gap:12px;min-height:62px;padding:10px 14px 10px 12px}
-  .vt-cl-r .vt-cp-lg.jd-flogo,.vt-cl-r .vt-cp-lg{width:34px!important;height:34px!important;flex-basis:34px;border-radius:9px!important}
-  .vt-cl-r .vt-cp-lg img{padding:6px!important}
-  .vt-cl-pt,.vt-cl-j,.vt-cl-s1{display:none}
-  .vt-cl-s2{display:inline}
-  .vt-cl-n>span{font-size:12px}
-  html.v2 #vt-host .vt-cl-t{font-size:16px}
-  .vt-cl-ch svg{width:12px;height:12px}
+  /* les compartiments au téléphone : une carte par ligne ; ouverte, un payout met le compte au-dessus de sa date, la
+     preuve en bouton rond */
+  .vt-cl{grid-template-columns:1fr;gap:12px}
+  .vt-cl-r{min-height:0;padding:14px 15px 13px}
+  html.v2 #vt-host .vt-cl-t{margin-top:16px;font-size:30px}
   .vt-cl-d{padding:0 12px 14px;gap:10px}
   .vt-cl-cs .vt-cl-lien{margin-left:0}
   .vt-cl-p{grid-template-columns:minmax(0,1fr) auto 30px;grid-template-rows:auto auto;column-gap:12px;row-gap:2px;min-height:56px;padding:9px 10px 9px 12px;align-content:center}
@@ -16581,30 +16564,21 @@ html.v2-calme #vt-host *,html.v2-calme #vt-host{animation:none!important;transit
   .vt-cl-pv em{display:none}
   .vt-cl-aj{width:30px;height:30px;padding:0;justify-content:center;border-radius:50%}
   .vt-cl-aj span{display:none}
-  /* les justificatifs au téléphone : le filtre sur toute la largeur, « Ajouter une preuve ou une facture » ; une ligne
-     garde l'aperçu, la firme, l'état (et sa date) dessous, le montant et ⋯ */
+  /* les justificatifs au téléphone : le filtre sur toute la largeur, deux cartes par ligne, « Ajouter » */
   .vt-docs .vt-h{flex-direction:column;align-items:stretch;gap:12px}
   .vt-seg{display:flex}
   .vt-seg button{flex:1;padding:0 6px;font-size:12.5px}
   .vt-seg button i{display:none}
-  .vt-depot{min-height:56px;padding:8px 12px;margin-bottom:16px}
-  .vt-depot .o,.vt-depot-b{display:none}
+  .vt-dg{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .vt-depot,.vt-doc{min-height:214px}
+  .vt-depot .o{display:none}
   .vt-depot .t{display:inline}
-  .vt-doc{grid-template-columns:52px minmax(0,1fr) auto 30px;grid-template-rows:auto auto;align-content:center;column-gap:12px;row-gap:3px;min-height:64px;padding:8px 10px 8px 8px}
-  .vt-dth{width:52px;height:42px;grid-column:1;grid-row:1/3}
-  .vt-dnm{grid-column:2;grid-row:1}
-  .vt-dme,.vt-doc time,.vt-dac .vt-dvoir{display:none}
-  .vt-dfi b{font-size:14px}
-  .vt-det{grid-column:2;grid-row:2}
-  .vt-dcap{height:auto;padding:0;border-radius:0;background:none!important;font-size:12px;color:var(--vt-l2)}
-  .vt-dcap.preuve{padding-left:0}
-  .vt-dcap.reste{color:#FF9F43;color:light-dark(#C93400,#FF9F43)}
-  .vt-dcap.reste i{display:none}
-  .vt-dcap em{display:inline}
-  .vt-dcap svg{width:13px;height:13px;flex-basis:13px}
-  .vt-dcap u{display:none}
-  .vt-dmt{grid-column:3;grid-row:1/3;font-size:14px}
-  .vt-dac{grid-column:4;grid-row:1/3}
+  .vt-doc{padding:7px 7px 11px}
+  .vt-dth{height:104px;border-radius:10px}
+  .vt-dh{padding:10px 5px 0}
+  .vt-dmt{padding:6px 5px 0;font-size:19px}
+  .vt-df{padding:4px 5px 0}
+  .vt-dvide{grid-column:1/-1}
   .vt-vue{padding:10px}
 }
 
@@ -75652,26 +75626,33 @@ function vtVitrineHTML(D,data){
 }
 function vtVitrine(s){var r=document.querySelector('#vt-host .vt-vit-r');if(r)r.scrollBy({left:s*Math.max(220,r.clientWidth*.8),behavior:'smooth'})}
 
-/* ─── 2. Les compartiments : une liste, une ligne par prop firm, qui s'ouvre sur ses payouts ───
-   Choix de l'utilisateur (28 octobre 2026, la proposition A de la planche « Les compartiments du coffre » : « va sur la
-   liste c'est mieux » ; les cartes d'avant « faisaient tache » : trop de chiffres, ceux de la comptabilité répétés, un
-   mini-graphique sans repères, du vert partout) : une seule plaque au gris d'Apple ; une ligne par firme — le logo, le nom,
-   « N payouts · dernier le … », la part du trésor (le chiffre et sa piste grise), les justifiés (le sceau, blanc quand
-   tout l'est), le total en vert, le chevron. Un clic ouvre son compartiment (un seul ouvert à la fois, le premier au
-   départ) : record, moyenne et comptes payés en pastilles grises, le lien vers son journal de la comptabilité (ce qu'elle
-   a coûté), puis ses payouts du plus récent au plus ancien — la date, le compte, le montant en blanc, et la preuve : la
-   lentille de la vitrine (clic = visionneuse) ou « Ajouter la preuve » (vtPreuve) ; six d'abord, puis « Voir les N
-   autres ». Dépensé, net et ×ROI restent à la comptabilité. */
-var VT_CP={ouvert:undefined,tout:{}}, VT_CP_N=6;
+/* ─── 2. Les compartiments : une carte par prop firm, cousine des certificats de la vitrine ───
+   Choix de l'utilisateur (30 octobre 2026 : « en card c'est mieux », la liste « casse le design de la section » ; « que ça se
+   marie bien avec le reste de la section » ; puis « vasy avec la 1 » — la famille 1 de la planche « Les cartes du coffre »,
+   « les cousines de la vitrine ») : la forme des certificats de la vitrine (le cadre intérieur, l'en-tête logo + nom, le grand
+   montant), dans un verre gris neutre — la matière certificat (lueur et liseré verts) reste aux certificats. Une carte par
+   firme : le logo, le nom, « 46 % du trésor », le total en vert, « N payouts · dernier le … », puis **une lentille par payout**
+   (les 12 derniers — ou 11 et « +N » —, du plus ancien au plus récent ; pleine, au sceau, quand sa preuve est rangée — la lentille de la vitrine),
+   « J / N » et le chevron. Un clic ouvre la carte sur toute la largeur (une seule ouverte, aucune au départ) : record,
+   moyenne et comptes payés, le lien vers son journal de la comptabilité (ce qu'elle a coûté), puis ses payouts du plus récent
+   au plus ancien — la date, le compte, le montant en blanc, la preuve : la lentille (clic = visionneuse) ou « Ajouter la
+   preuve » (vtPreuve) ; six d'abord, puis « Voir les N autres ». Avant : la liste (28-30 octobre), et avant elle des cartes
+   qui « faisaient tache » (trop de chiffres, ceux de la comptabilité répétés, un mini-graphique sans repères). Dépensé, net et
+   ×ROI restent à la comptabilité. */
+var VT_CP={ouvert:null,tout:{}}, VT_CP_N=6, VT_CP_L=12;
 function vtCpJour(iso,auj){return String(iso).slice(0,4)===String(auj).slice(0,4)?vtJM(iso):a2Jour(iso)}
 function vtFirmesHTML(D){
   if(!D.firmes.length)return '';
-  var ouv=VT_CP.ouvert===undefined?D.firmes[0].k:VT_CP.ouvert;
+  var ouv=VT_CP.ouvert;
   var nJ=D.pays.filter(function(p){return p.doc}).length;
-  var lignes=D.firmes.map(function(o,i){
+  var cartes=D.firmes.map(function(o,i){
     var ouvert=ouv===o.k, tout=!!VT_CP.tout[o.k], der=o.pays[o.pays.length-1];
     var rec=o.pays.reduce(function(b,p){return !b||p.v>b.v?p:b},null);
-    var part=D.tot?o.s/D.tot:0, nC=Object.keys(o.comptes).length, id='vt-cl-'+o.k;
+    var part=D.tot?Math.round(o.s/D.tot*100):0, nC=Object.keys(o.comptes).length, id='vt-cl-'+o.k;
+    // une ligne de lentilles au plus : les 12 derniers payouts, ou les 11 derniers et « +N »
+    var nl=o.n>VT_CP_L?VT_CP_L-1:o.n;
+    var lent=o.pays.slice(-nl).map(function(p){return '<i class="vt-ln'+(p.doc?' j':'')+'">'+(p.doc?vtSym('checkmark'):'')+'</i>'}).join('')
+      +(o.n>nl?'<em>+'+(o.n-nl)+'</em>':'');
     var pays=o.pays.slice().reverse().map(function(p){
       return '<li class="vt-cl-p"><time>'+vtCpJour(p.date,D.auj)+'</time>'
         +'<span class="vt-cl-c">'+(p.c?'<span>'+a2E(p.c)+'</span>':'')+'</span>'
@@ -75684,14 +75665,12 @@ function vtFirmesHTML(D){
     var badge=function(h){return '<span class="ap-badge">'+h+'</span>'};
     return '<div class="vt-cl-f'+(ouvert?' ouvert':'')+(tout?' tout':'')+'" style="--r:'+i+'" data-k="'+a2E(o.k)+'" data-f="'+a2E(o.f)+'">'
       +'<button type="button" class="vt-cl-r" aria-expanded="'+ouvert+'" aria-controls="'+a2E(id)+'" onclick="vtCpOuvrir(this)">'
-        +(typeof fLogo==='function'?fLogo(o.f,'vt-cp-lg'):'')
-        +'<span class="vt-cl-n"><b>'+a2Firme(o.f)+'</b><span>'+a2Plur(o.n,'payout')+'<i class="vt-cl-s1"> · dernier le '+vtCpJour(der.date,D.auj)+'</i>'
-          +'<i class="vt-cl-s2"> · '+(o.just===o.n?'tout est justifié':o.just+' / '+o.n+' justifié'+(o.just>1?'s':''))+'</i></span></span>'
-        +'<span class="vt-cl-pt"><span>'+Math.round(part*100)+' % du trésor</span>'+(typeof apProg==='function'?apProg(part,{t:'neu',h:4}):'')+'</span>'
-        +'<span class="vt-cl-j'+(o.just===o.n?' tout':'')+'">'+vtSym('checkmark_seal','sceau')
-          +(o.just===o.n?'Tout est justifié':o.just+' / '+o.n+' justifié'+(o.just>1?'s':''))+'</span>'
+        +'<span class="vt-cl-h">'+(typeof fLogo==='function'?fLogo(o.f,'vt-cp-lg'):'')
+          +'<span class="vt-cl-n"><b>'+a2Firme(o.f)+'</b></span><em>'+part+' % du trésor</em></span>'
         +'<b class="vt-cl-t vt-compte" data-v="'+o.s.toFixed(2)+'">'+a2M(o.s)+'</b>'
-        +'<span class="vt-cl-ch">'+vtSym('chevron_right')+'</span>'
+        +'<span class="vt-cl-s">'+a2Plur(o.n,'payout')+' · dernier le '+vtCpJour(der.date,D.auj)+'</span>'
+        +'<span class="vt-cl-b"><span class="vt-cl-ls" role="img" aria-label="'+o.just+' payout'+(o.just>1?'s':'')+' sur '+o.n+' avec sa preuve">'+lent+'</span>'
+          +'<span class="vt-cl-j"><b>'+o.just+'</b> / '+o.n+'</span><span class="vt-cl-ch">'+vtSym('chevron_down')+'</span></span>'
       +'</button>'
       +'<div class="vt-cl-d" id="'+a2E(id)+'">'
         +'<div class="vt-cl-cs">'+badge('Record <b>'+a2M(rec.v)+'</b>')+badge('Moyenne <b>'+a2M(o.s/o.n)+'</b>')
@@ -75701,9 +75680,9 @@ function vtFirmesHTML(D){
         +(o.n>VT_CP_N?'<button type="button" class="vt-cl-lien vt-cl-plus" onclick="vtCpTout(this)">'+(tout?'Voir moins':'Voir les '+(o.n-VT_CP_N)+' autres payouts')+'</button>':'')
       +'</div></div>';
   }).join('');
-  return '<section class="vt-s vt-cps"><header class="vt-h"><div><h2>Les compartiments</h2><p>Un coffre par prop firm : ses payouts, et la preuve de chacun.</p></div>'
+  return '<section class="vt-s vt-cps"><header class="vt-h"><div><h2>Les compartiments</h2><p>Un coffre par prop firm : ce qu’elle t’a versé, et une lentille par payout — pleine quand sa preuve est rangée.</p></div>'
     +'<span class="ap-badge vt-cl-tj">'+nJ+' sur '+D.pays.length+' justifié'+(nJ>1?'s':'')+'</span></header>'
-    +'<div class="vt-cl">'+lignes+'</div></section>';
+    +'<div class="vt-cl">'+cartes+'</div></section>';
 }
 /* Ouvrir ou fermer un compartiment (un seul ouvert à la fois), sans redessiner la page ; le choix tient jusqu'au rechargement. */
 function vtCpOuvrir(b){
@@ -75712,6 +75691,8 @@ function vtCpOuvrir(b){
     if(x===f)return;x.classList.remove('ouvert');x.querySelector('.vt-cl-r').setAttribute('aria-expanded','false')});
   f.classList.toggle('ouvert',o);b.setAttribute('aria-expanded',String(o));
   VT_CP.ouvert=o?f.getAttribute('data-k'):null;
+  // ouverte, la carte prend toute la largeur (et peut changer de rang) : elle reste sous les yeux
+  if(o&&f.scrollIntoView)f.scrollIntoView({block:'nearest',behavior:document.documentElement.classList.contains('v2-calme')?'auto':'smooth'});
 }
 function vtCpTout(b){
   var f=b.closest('.vt-cl-f'), t=!f.classList.contains('tout');
@@ -75727,14 +75708,14 @@ function vtCpCompta(b){
   cpFirme('g',cpCle(f));
 }
 
-/* ─── 3. Les justificatifs : le dossier ───
-   Choix de l'utilisateur (29 octobre 2026, les propositions A et D de la planche « Les justificatifs du coffre », « vasy »
-   pour A + D ; avant, une carte par mois et, sur chaque carte, des champs du navigateur — la date à l'américaine et son
-   calendrier natif, la liste des firmes du navigateur) : une liste façon Fichiers, groupée par mois, et un filtre Tous /
-   Preuves / Factures / À compléter (VT_DF, gardé dans jd-vt-df) ; en tête, une fine zone de dépôt (la seule bordure en
-   pointillés) ; chaque ligne : l'aperçu (clic = visionneuse), la firme et son logo, le fichier, la date, le montant et son
-   état — « Preuve du payout du … » au sceau, « Facture », « Justificatif » (relié à aucun payout, d.payout = 'aucun') ou, en
-   orange, ce qui attend (« À compléter : … », « Aucun payout à ce montant ») —, puis ouvrir et ⋯ (la fiche, vtFiche). */
+/* ─── 3. Les justificatifs : une carte par document, cousine des certificats de la vitrine ───
+   Choix de l'utilisateur (30 octobre 2026 : « en card », la famille 1 de la planche « Les cartes du coffre » ; avant, le
+   dossier en liste du 29 octobre, et avant lui une carte par mois avec des champs du navigateur) : le filtre Tous / Preuves /
+   Factures / À compléter (VT_DF, gardé dans jd-vt-df) ; une grille de cartes au verre gris neutre, la tuile de dépôt en tête
+   (la seule bordure en pointillés) ; chaque carte : l'aperçu (PDF rendus par pdf.js), le logo et la firme, l'état en petite
+   mention (« Preuve », « Facture », « Justificatif », en orange « À compléter » ou « Sans payout » ; la phrase entière en
+   bulle), le montant en blanc, la date et, pour une preuve, la lentille de la vitrine. Un clic ouvre la fiche (vtFiche) :
+   « Voir en grand » y mène à la visionneuse. */
 var VT_DF='tous';
 try{VT_DF=localStorage.getItem('jd-vt-df')||'tous'}catch(_){}
 if(['tous','preuve','fac','reste'].indexOf(VT_DF)<0)VT_DF='tous';
@@ -75778,43 +75759,33 @@ function vtDocsHTML(D,docs){
     +[['tous','Tous'],['preuve','Preuves'],['fac','Factures'],['reste','À compléter']].map(function(t){var on=f===t[0];
       return '<button type="button" role="radio" aria-checked="'+on+'"'+(on?' class="on"':'')+' tabindex="'+(on?0:-1)+'" onclick="vtDfOnglet(\''+t[0]+'\')">'+t[1]+'<i>'+nb(t[0])+'</i></button>'}).join('')
     +'</div>':'';
-  // La zone de dépôt (la seule bordure en pointillés permise) : une fine barre ; tout le bouton ouvre le choix des fichiers.
+  // La tuile de dépôt (la seule bordure en pointillés permise), en tête de la grille ; elle ouvre le choix des fichiers.
   var depot='<button type="button" class="vt-depot" onclick="document.getElementById(\'vault-file\').click()">'
-    +'<span class="vt-depot-ic">'+vtSym('tray_arrow_down','depot')+'</span>'
-    +'<span class="vt-depot-t"><b><span class="o">Glisse tes certificats, virements et factures n’importe où sur la page</span><span class="t">Ajouter une preuve ou une facture</span></b>'
-    +'<span><span class="o">Images et PDF, 10 Mo par fichier. Chacun se relie tout seul au payout de la même firme et du même montant.</span><span class="t">Photo, capture d’écran ou PDF</span></span></span>'
-    +'<span class="vt-depot-b">Choisir des fichiers</span></button>';
-  var lignes=function(l){return l.map(function(d){
-    var e=etat[d.id], id=a2E(d.id), fmt=vtDocFmt(d), pdf=fmt==='PDF';
-    return '<div class="vt-doc" data-id="'+id+'">'
-      +'<button type="button" class="vt-dth" id="vt-th-'+id+'" onclick="vtOuvrir(\''+id+'\')" aria-label="Voir le document">'
-        +(VT_TH[d.id]?'<img src="'+VT_TH[d.id]+'" alt=""/>':'<span class="vt-th-ph">'+(pdf?vtSym('doc_text','pdf'):vtSym('photo','image'))+'</span>')+'</button>'
-      +'<span class="vt-dnm"><span class="vt-dfi'+(d.propfirm?'':' vide')+'">'+(d.propfirm&&typeof fLogo==='function'?fLogo(d.propfirm,'vt-lg'):'')
-        +(d.propfirm?'<b>'+a2Firme(d.propfirm)+'</b>':'<b data-lx="non">Prop firm à préciser</b>')+'</span>'
-        +'<span class="vt-dme">'+a2E(d.name)+' · '+fmt+' · '+vtTaille(d.size)+'</span></span>'
-      +'<time>'+(d.date?vtCpJour(d.date,D.auj):'—')+'</time>'
-      +'<b class="vt-dmt">'+(Number(d.amount)>0?a2M(Number(d.amount)):'—')+'</b>'
-      +'<span class="vt-det"><span class="vt-dcap '+e.k+'">'+(e.k==='preuve'?vtSym('checkmark_seal','sceau'):e.k==='reste'?'<i></i>':'')
-        +'<span>'+e.t+(e.k!=='preuve'&&d.date?'<em> · '+vtCpJour(d.date,D.auj)+'</em>':'')+'</span></span></span>'
-      +'<span class="vt-dac"><button type="button" class="vt-dvoir" onclick="vtOuvrir(\''+id+'\')" aria-label="Ouvrir" data-tip="Ouvrir">'+vtSym('eye','oeil')+'</button>'
-        +'<button type="button" onclick="vtFiche(\''+id+'\',this)" aria-label="Modifier, relier ou supprimer" data-tip="Modifier, relier ou supprimer">'+vtSym('ellipsis','plus')+'</button></span>'
-      +'</div>';
+    +'<span class="vt-depot-ic">'+vtSym('tray_arrow_down','depot')+'</span><b><span class="o">Déposer</span><span class="t">Ajouter</span></b>'
+    +'<span><span class="o">un certificat, un virement ou une facture — ou glisse-le n’importe où sur la page</span><span class="t">photo, capture ou PDF</span></span></button>';
+  var cartes=function(l){return l.map(function(d){
+    var e=etat[d.id], id=a2E(d.id), fmt=vtDocFmt(d), pdf=fmt==='PDF', plein=e.t.replace(/<\/?u>/g,'');
+    var court=e.k==='preuve'?'Preuve':e.k==='fac'?'Facture':e.k==='libre'?'Justificatif':/^À compléter/.test(plein)?'À compléter':'Sans payout';
+    var m=Number(d.amount)>0?a2M(Number(d.amount)):'—', j=d.date?vtCpJour(d.date,D.auj):'';
+    return '<button type="button" class="vt-doc" data-id="'+id+'" data-etat="'+e.k+'" onclick="vtFiche(\''+id+'\',this)" aria-label="'
+        +a2E((d.propfirm?a2FirmeTxt(d.propfirm):'Prop firm à préciser')+', '+m+(j?', '+j:'')+' — '+plein+'. Ouvrir la fiche')+'">'
+      +'<span class="vt-dth" id="vt-th-'+id+'">'+(VT_TH[d.id]?'<img src="'+VT_TH[d.id]+'" alt=""/>':'<span class="vt-th-ph">'+(pdf?vtSym('doc_text','pdf'):vtSym('photo','image'))+'</span>')
+        +(pdf?'<em class="vt-dpdf">PDF</em>':'')+'</span>'
+      +'<span class="vt-dh">'+(d.propfirm&&typeof fLogo==='function'?fLogo(d.propfirm,'vt-lg'):'')
+        +'<span class="vt-dfi'+(d.propfirm?'':' vide')+'">'+(d.propfirm?a2Firme(d.propfirm):'Prop firm à préciser')+'</span>'
+        +'<em class="vt-det '+e.k+'" data-tip="'+a2E(plein)+'">'+court+'</em></span>'
+      +'<b class="vt-dmt">'+m+'</b>'
+      +'<span class="vt-df"><time>'+j+'</time>'+(e.k==='preuve'?'<span class="vt-sceau" aria-hidden="true">'+vtSym('checkmark_seal','sceau')+'</span>':'')+'</span>'
+      +'</button>';
   }).join('')};
   var vus=docs.filter(function(d){return f==='tous'||etat[d.id].k===f});
-  var groupes={}, ordre=[];
-  vus.forEach(function(d){var k=String(d.date||d.added||'').slice(0,7)||'?';if(!groupes[k]){groupes[k]=[];ordre.push(k)}groupes[k].push(d)});
-  var corps=ordre.map(function(k){
-    var l=groupes[k], s=l.filter(function(d){return d.doc!=='facture'}).reduce(function(a,d){return a+(Number(d.amount)||0)},0);
-    var t=/^\d{4}-\d{2}$/.test(k)?A2_MOIS_L[+k.slice(5,7)-1]+' '+k.slice(0,4):'Sans date';
-    return '<div class="vt-mo"><h3>'+t.charAt(0).toUpperCase()+t.slice(1)+'</h3><span>'+a2Plur(l.length,'document')+(s?' · '+a2M(s):'')+'</span></div>'
-      +'<div class="vt-dl">'+lignes(l)+'</div>';
-  }).join('');
-  if(!docs.length)corps='<div class="vt-dvide"><b>Aucun document pour l’instant</b><span>Range ici tes certificats de payout, tes preuves de virement et tes factures : chacun se relie tout seul au payout de la même firme et du même montant.</span></div>';
-  else if(!vus.length)corps='<div class="vt-dvide"><b>'+(f==='reste'?'Rien à compléter':f==='fac'?'Aucune facture':'Aucune preuve pour l’instant')+'</b><span>'
+  var vide='';
+  if(!docs.length)vide='<div class="vt-dvide"><b>Aucun document pour l’instant</b><span>Range ici tes certificats de payout, tes preuves de virement et tes factures : chacun se relie tout seul au payout de la même firme et du même montant.</span></div>';
+  else if(!vus.length)vide='<div class="vt-dvide"><b>'+(f==='reste'?'Rien à compléter':f==='fac'?'Aucune facture':'Aucune preuve pour l’instant')+'</b><span>'
     +(f==='reste'?'Chaque document a sa firme, son montant et son payout.':'Les documents rangés ici apparaîtront dans ce filtre.')+'</span></div>';
   return '<section class="vt-s vt-docs"><header class="vt-h"><div><h2>Les justificatifs</h2><p>'
     +(docs.length?a2Plur(docs.length,'document')+' · '+a2M(total)+' justifiés · '+vtTaille(bytes)+' sur cet appareil':'Les preuves de tes payouts, gardées sur cet appareil.')+'</p></div>'
-    +seg+'</header>'+depot+corps+'</section>';
+    +seg+'</header><div class="vt-dg">'+depot+cartes(vus)+vide+'</div></section>';
 }
 
 /* ─── La fiche d'un document (la proposition D de la planche) : plus aucun champ du navigateur ───

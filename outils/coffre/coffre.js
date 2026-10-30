@@ -329,26 +329,33 @@ function vtVitrineHTML(D,data){
 }
 function vtVitrine(s){var r=document.querySelector('#vt-host .vt-vit-r');if(r)r.scrollBy({left:s*Math.max(220,r.clientWidth*.8),behavior:'smooth'})}
 
-/* ─── 2. Les compartiments : une liste, une ligne par prop firm, qui s'ouvre sur ses payouts ───
-   Choix de l'utilisateur (28 octobre 2026, la proposition A de la planche « Les compartiments du coffre » : « va sur la
-   liste c'est mieux » ; les cartes d'avant « faisaient tache » : trop de chiffres, ceux de la comptabilité répétés, un
-   mini-graphique sans repères, du vert partout) : une seule plaque au gris d'Apple ; une ligne par firme — le logo, le nom,
-   « N payouts · dernier le … », la part du trésor (le chiffre et sa piste grise), les justifiés (le sceau, blanc quand
-   tout l'est), le total en vert, le chevron. Un clic ouvre son compartiment (un seul ouvert à la fois, le premier au
-   départ) : record, moyenne et comptes payés en pastilles grises, le lien vers son journal de la comptabilité (ce qu'elle
-   a coûté), puis ses payouts du plus récent au plus ancien — la date, le compte, le montant en blanc, et la preuve : la
-   lentille de la vitrine (clic = visionneuse) ou « Ajouter la preuve » (vtPreuve) ; six d'abord, puis « Voir les N
-   autres ». Dépensé, net et ×ROI restent à la comptabilité. */
-var VT_CP={ouvert:undefined,tout:{}}, VT_CP_N=6;
+/* ─── 2. Les compartiments : une carte par prop firm, cousine des certificats de la vitrine ───
+   Choix de l'utilisateur (30 octobre 2026 : « en card c'est mieux », la liste « casse le design de la section » ; « que ça se
+   marie bien avec le reste de la section » ; puis « vasy avec la 1 » — la famille 1 de la planche « Les cartes du coffre »,
+   « les cousines de la vitrine ») : la forme des certificats de la vitrine (le cadre intérieur, l'en-tête logo + nom, le grand
+   montant), dans un verre gris neutre — la matière certificat (lueur et liseré verts) reste aux certificats. Une carte par
+   firme : le logo, le nom, « 46 % du trésor », le total en vert, « N payouts · dernier le … », puis **une lentille par payout**
+   (les 12 derniers — ou 11 et « +N » —, du plus ancien au plus récent ; pleine, au sceau, quand sa preuve est rangée — la lentille de la vitrine),
+   « J / N » et le chevron. Un clic ouvre la carte sur toute la largeur (une seule ouverte, aucune au départ) : record,
+   moyenne et comptes payés, le lien vers son journal de la comptabilité (ce qu'elle a coûté), puis ses payouts du plus récent
+   au plus ancien — la date, le compte, le montant en blanc, la preuve : la lentille (clic = visionneuse) ou « Ajouter la
+   preuve » (vtPreuve) ; six d'abord, puis « Voir les N autres ». Avant : la liste (28-30 octobre), et avant elle des cartes
+   qui « faisaient tache » (trop de chiffres, ceux de la comptabilité répétés, un mini-graphique sans repères). Dépensé, net et
+   ×ROI restent à la comptabilité. */
+var VT_CP={ouvert:null,tout:{}}, VT_CP_N=6, VT_CP_L=12;
 function vtCpJour(iso,auj){return String(iso).slice(0,4)===String(auj).slice(0,4)?vtJM(iso):a2Jour(iso)}
 function vtFirmesHTML(D){
   if(!D.firmes.length)return '';
-  var ouv=VT_CP.ouvert===undefined?D.firmes[0].k:VT_CP.ouvert;
+  var ouv=VT_CP.ouvert;
   var nJ=D.pays.filter(function(p){return p.doc}).length;
-  var lignes=D.firmes.map(function(o,i){
+  var cartes=D.firmes.map(function(o,i){
     var ouvert=ouv===o.k, tout=!!VT_CP.tout[o.k], der=o.pays[o.pays.length-1];
     var rec=o.pays.reduce(function(b,p){return !b||p.v>b.v?p:b},null);
-    var part=D.tot?o.s/D.tot:0, nC=Object.keys(o.comptes).length, id='vt-cl-'+o.k;
+    var part=D.tot?Math.round(o.s/D.tot*100):0, nC=Object.keys(o.comptes).length, id='vt-cl-'+o.k;
+    // une ligne de lentilles au plus : les 12 derniers payouts, ou les 11 derniers et « +N »
+    var nl=o.n>VT_CP_L?VT_CP_L-1:o.n;
+    var lent=o.pays.slice(-nl).map(function(p){return '<i class="vt-ln'+(p.doc?' j':'')+'">'+(p.doc?vtSym('checkmark'):'')+'</i>'}).join('')
+      +(o.n>nl?'<em>+'+(o.n-nl)+'</em>':'');
     var pays=o.pays.slice().reverse().map(function(p){
       return '<li class="vt-cl-p"><time>'+vtCpJour(p.date,D.auj)+'</time>'
         +'<span class="vt-cl-c">'+(p.c?'<span>'+a2E(p.c)+'</span>':'')+'</span>'
@@ -361,14 +368,12 @@ function vtFirmesHTML(D){
     var badge=function(h){return '<span class="ap-badge">'+h+'</span>'};
     return '<div class="vt-cl-f'+(ouvert?' ouvert':'')+(tout?' tout':'')+'" style="--r:'+i+'" data-k="'+a2E(o.k)+'" data-f="'+a2E(o.f)+'">'
       +'<button type="button" class="vt-cl-r" aria-expanded="'+ouvert+'" aria-controls="'+a2E(id)+'" onclick="vtCpOuvrir(this)">'
-        +(typeof fLogo==='function'?fLogo(o.f,'vt-cp-lg'):'')
-        +'<span class="vt-cl-n"><b>'+a2Firme(o.f)+'</b><span>'+a2Plur(o.n,'payout')+'<i class="vt-cl-s1"> · dernier le '+vtCpJour(der.date,D.auj)+'</i>'
-          +'<i class="vt-cl-s2"> · '+(o.just===o.n?'tout est justifié':o.just+' / '+o.n+' justifié'+(o.just>1?'s':''))+'</i></span></span>'
-        +'<span class="vt-cl-pt"><span>'+Math.round(part*100)+' % du trésor</span>'+(typeof apProg==='function'?apProg(part,{t:'neu',h:4}):'')+'</span>'
-        +'<span class="vt-cl-j'+(o.just===o.n?' tout':'')+'">'+vtSym('checkmark_seal','sceau')
-          +(o.just===o.n?'Tout est justifié':o.just+' / '+o.n+' justifié'+(o.just>1?'s':''))+'</span>'
+        +'<span class="vt-cl-h">'+(typeof fLogo==='function'?fLogo(o.f,'vt-cp-lg'):'')
+          +'<span class="vt-cl-n"><b>'+a2Firme(o.f)+'</b></span><em>'+part+' % du trésor</em></span>'
         +'<b class="vt-cl-t vt-compte" data-v="'+o.s.toFixed(2)+'">'+a2M(o.s)+'</b>'
-        +'<span class="vt-cl-ch">'+vtSym('chevron_right')+'</span>'
+        +'<span class="vt-cl-s">'+a2Plur(o.n,'payout')+' · dernier le '+vtCpJour(der.date,D.auj)+'</span>'
+        +'<span class="vt-cl-b"><span class="vt-cl-ls" role="img" aria-label="'+o.just+' payout'+(o.just>1?'s':'')+' sur '+o.n+' avec sa preuve">'+lent+'</span>'
+          +'<span class="vt-cl-j"><b>'+o.just+'</b> / '+o.n+'</span><span class="vt-cl-ch">'+vtSym('chevron_down')+'</span></span>'
       +'</button>'
       +'<div class="vt-cl-d" id="'+a2E(id)+'">'
         +'<div class="vt-cl-cs">'+badge('Record <b>'+a2M(rec.v)+'</b>')+badge('Moyenne <b>'+a2M(o.s/o.n)+'</b>')
@@ -378,9 +383,9 @@ function vtFirmesHTML(D){
         +(o.n>VT_CP_N?'<button type="button" class="vt-cl-lien vt-cl-plus" onclick="vtCpTout(this)">'+(tout?'Voir moins':'Voir les '+(o.n-VT_CP_N)+' autres payouts')+'</button>':'')
       +'</div></div>';
   }).join('');
-  return '<section class="vt-s vt-cps"><header class="vt-h"><div><h2>Les compartiments</h2><p>Un coffre par prop firm : ses payouts, et la preuve de chacun.</p></div>'
+  return '<section class="vt-s vt-cps"><header class="vt-h"><div><h2>Les compartiments</h2><p>Un coffre par prop firm : ce qu’elle t’a versé, et une lentille par payout — pleine quand sa preuve est rangée.</p></div>'
     +'<span class="ap-badge vt-cl-tj">'+nJ+' sur '+D.pays.length+' justifié'+(nJ>1?'s':'')+'</span></header>'
-    +'<div class="vt-cl">'+lignes+'</div></section>';
+    +'<div class="vt-cl">'+cartes+'</div></section>';
 }
 /* Ouvrir ou fermer un compartiment (un seul ouvert à la fois), sans redessiner la page ; le choix tient jusqu'au rechargement. */
 function vtCpOuvrir(b){
@@ -389,6 +394,8 @@ function vtCpOuvrir(b){
     if(x===f)return;x.classList.remove('ouvert');x.querySelector('.vt-cl-r').setAttribute('aria-expanded','false')});
   f.classList.toggle('ouvert',o);b.setAttribute('aria-expanded',String(o));
   VT_CP.ouvert=o?f.getAttribute('data-k'):null;
+  // ouverte, la carte prend toute la largeur (et peut changer de rang) : elle reste sous les yeux
+  if(o&&f.scrollIntoView)f.scrollIntoView({block:'nearest',behavior:document.documentElement.classList.contains('v2-calme')?'auto':'smooth'});
 }
 function vtCpTout(b){
   var f=b.closest('.vt-cl-f'), t=!f.classList.contains('tout');
@@ -404,14 +411,14 @@ function vtCpCompta(b){
   cpFirme('g',cpCle(f));
 }
 
-/* ─── 3. Les justificatifs : le dossier ───
-   Choix de l'utilisateur (29 octobre 2026, les propositions A et D de la planche « Les justificatifs du coffre », « vasy »
-   pour A + D ; avant, une carte par mois et, sur chaque carte, des champs du navigateur — la date à l'américaine et son
-   calendrier natif, la liste des firmes du navigateur) : une liste façon Fichiers, groupée par mois, et un filtre Tous /
-   Preuves / Factures / À compléter (VT_DF, gardé dans jd-vt-df) ; en tête, une fine zone de dépôt (la seule bordure en
-   pointillés) ; chaque ligne : l'aperçu (clic = visionneuse), la firme et son logo, le fichier, la date, le montant et son
-   état — « Preuve du payout du … » au sceau, « Facture », « Justificatif » (relié à aucun payout, d.payout = 'aucun') ou, en
-   orange, ce qui attend (« À compléter : … », « Aucun payout à ce montant ») —, puis ouvrir et ⋯ (la fiche, vtFiche). */
+/* ─── 3. Les justificatifs : une carte par document, cousine des certificats de la vitrine ───
+   Choix de l'utilisateur (30 octobre 2026 : « en card », la famille 1 de la planche « Les cartes du coffre » ; avant, le
+   dossier en liste du 29 octobre, et avant lui une carte par mois avec des champs du navigateur) : le filtre Tous / Preuves /
+   Factures / À compléter (VT_DF, gardé dans jd-vt-df) ; une grille de cartes au verre gris neutre, la tuile de dépôt en tête
+   (la seule bordure en pointillés) ; chaque carte : l'aperçu (PDF rendus par pdf.js), le logo et la firme, l'état en petite
+   mention (« Preuve », « Facture », « Justificatif », en orange « À compléter » ou « Sans payout » ; la phrase entière en
+   bulle), le montant en blanc, la date et, pour une preuve, la lentille de la vitrine. Un clic ouvre la fiche (vtFiche) :
+   « Voir en grand » y mène à la visionneuse. */
 var VT_DF='tous';
 try{VT_DF=localStorage.getItem('jd-vt-df')||'tous'}catch(_){}
 if(['tous','preuve','fac','reste'].indexOf(VT_DF)<0)VT_DF='tous';
@@ -455,43 +462,33 @@ function vtDocsHTML(D,docs){
     +[['tous','Tous'],['preuve','Preuves'],['fac','Factures'],['reste','À compléter']].map(function(t){var on=f===t[0];
       return '<button type="button" role="radio" aria-checked="'+on+'"'+(on?' class="on"':'')+' tabindex="'+(on?0:-1)+'" onclick="vtDfOnglet(\''+t[0]+'\')">'+t[1]+'<i>'+nb(t[0])+'</i></button>'}).join('')
     +'</div>':'';
-  // La zone de dépôt (la seule bordure en pointillés permise) : une fine barre ; tout le bouton ouvre le choix des fichiers.
+  // La tuile de dépôt (la seule bordure en pointillés permise), en tête de la grille ; elle ouvre le choix des fichiers.
   var depot='<button type="button" class="vt-depot" onclick="document.getElementById(\'vault-file\').click()">'
-    +'<span class="vt-depot-ic">'+vtSym('tray_arrow_down','depot')+'</span>'
-    +'<span class="vt-depot-t"><b><span class="o">Glisse tes certificats, virements et factures n’importe où sur la page</span><span class="t">Ajouter une preuve ou une facture</span></b>'
-    +'<span><span class="o">Images et PDF, 10 Mo par fichier. Chacun se relie tout seul au payout de la même firme et du même montant.</span><span class="t">Photo, capture d’écran ou PDF</span></span></span>'
-    +'<span class="vt-depot-b">Choisir des fichiers</span></button>';
-  var lignes=function(l){return l.map(function(d){
-    var e=etat[d.id], id=a2E(d.id), fmt=vtDocFmt(d), pdf=fmt==='PDF';
-    return '<div class="vt-doc" data-id="'+id+'">'
-      +'<button type="button" class="vt-dth" id="vt-th-'+id+'" onclick="vtOuvrir(\''+id+'\')" aria-label="Voir le document">'
-        +(VT_TH[d.id]?'<img src="'+VT_TH[d.id]+'" alt=""/>':'<span class="vt-th-ph">'+(pdf?vtSym('doc_text','pdf'):vtSym('photo','image'))+'</span>')+'</button>'
-      +'<span class="vt-dnm"><span class="vt-dfi'+(d.propfirm?'':' vide')+'">'+(d.propfirm&&typeof fLogo==='function'?fLogo(d.propfirm,'vt-lg'):'')
-        +(d.propfirm?'<b>'+a2Firme(d.propfirm)+'</b>':'<b data-lx="non">Prop firm à préciser</b>')+'</span>'
-        +'<span class="vt-dme">'+a2E(d.name)+' · '+fmt+' · '+vtTaille(d.size)+'</span></span>'
-      +'<time>'+(d.date?vtCpJour(d.date,D.auj):'—')+'</time>'
-      +'<b class="vt-dmt">'+(Number(d.amount)>0?a2M(Number(d.amount)):'—')+'</b>'
-      +'<span class="vt-det"><span class="vt-dcap '+e.k+'">'+(e.k==='preuve'?vtSym('checkmark_seal','sceau'):e.k==='reste'?'<i></i>':'')
-        +'<span>'+e.t+(e.k!=='preuve'&&d.date?'<em> · '+vtCpJour(d.date,D.auj)+'</em>':'')+'</span></span></span>'
-      +'<span class="vt-dac"><button type="button" class="vt-dvoir" onclick="vtOuvrir(\''+id+'\')" aria-label="Ouvrir" data-tip="Ouvrir">'+vtSym('eye','oeil')+'</button>'
-        +'<button type="button" onclick="vtFiche(\''+id+'\',this)" aria-label="Modifier, relier ou supprimer" data-tip="Modifier, relier ou supprimer">'+vtSym('ellipsis','plus')+'</button></span>'
-      +'</div>';
+    +'<span class="vt-depot-ic">'+vtSym('tray_arrow_down','depot')+'</span><b><span class="o">Déposer</span><span class="t">Ajouter</span></b>'
+    +'<span><span class="o">un certificat, un virement ou une facture — ou glisse-le n’importe où sur la page</span><span class="t">photo, capture ou PDF</span></span></button>';
+  var cartes=function(l){return l.map(function(d){
+    var e=etat[d.id], id=a2E(d.id), fmt=vtDocFmt(d), pdf=fmt==='PDF', plein=e.t.replace(/<\/?u>/g,'');
+    var court=e.k==='preuve'?'Preuve':e.k==='fac'?'Facture':e.k==='libre'?'Justificatif':/^À compléter/.test(plein)?'À compléter':'Sans payout';
+    var m=Number(d.amount)>0?a2M(Number(d.amount)):'—', j=d.date?vtCpJour(d.date,D.auj):'';
+    return '<button type="button" class="vt-doc" data-id="'+id+'" data-etat="'+e.k+'" onclick="vtFiche(\''+id+'\',this)" aria-label="'
+        +a2E((d.propfirm?a2FirmeTxt(d.propfirm):'Prop firm à préciser')+', '+m+(j?', '+j:'')+' — '+plein+'. Ouvrir la fiche')+'">'
+      +'<span class="vt-dth" id="vt-th-'+id+'">'+(VT_TH[d.id]?'<img src="'+VT_TH[d.id]+'" alt=""/>':'<span class="vt-th-ph">'+(pdf?vtSym('doc_text','pdf'):vtSym('photo','image'))+'</span>')
+        +(pdf?'<em class="vt-dpdf">PDF</em>':'')+'</span>'
+      +'<span class="vt-dh">'+(d.propfirm&&typeof fLogo==='function'?fLogo(d.propfirm,'vt-lg'):'')
+        +'<span class="vt-dfi'+(d.propfirm?'':' vide')+'">'+(d.propfirm?a2Firme(d.propfirm):'Prop firm à préciser')+'</span>'
+        +'<em class="vt-det '+e.k+'" data-tip="'+a2E(plein)+'">'+court+'</em></span>'
+      +'<b class="vt-dmt">'+m+'</b>'
+      +'<span class="vt-df"><time>'+j+'</time>'+(e.k==='preuve'?'<span class="vt-sceau" aria-hidden="true">'+vtSym('checkmark_seal','sceau')+'</span>':'')+'</span>'
+      +'</button>';
   }).join('')};
   var vus=docs.filter(function(d){return f==='tous'||etat[d.id].k===f});
-  var groupes={}, ordre=[];
-  vus.forEach(function(d){var k=String(d.date||d.added||'').slice(0,7)||'?';if(!groupes[k]){groupes[k]=[];ordre.push(k)}groupes[k].push(d)});
-  var corps=ordre.map(function(k){
-    var l=groupes[k], s=l.filter(function(d){return d.doc!=='facture'}).reduce(function(a,d){return a+(Number(d.amount)||0)},0);
-    var t=/^\d{4}-\d{2}$/.test(k)?A2_MOIS_L[+k.slice(5,7)-1]+' '+k.slice(0,4):'Sans date';
-    return '<div class="vt-mo"><h3>'+t.charAt(0).toUpperCase()+t.slice(1)+'</h3><span>'+a2Plur(l.length,'document')+(s?' · '+a2M(s):'')+'</span></div>'
-      +'<div class="vt-dl">'+lignes(l)+'</div>';
-  }).join('');
-  if(!docs.length)corps='<div class="vt-dvide"><b>Aucun document pour l’instant</b><span>Range ici tes certificats de payout, tes preuves de virement et tes factures : chacun se relie tout seul au payout de la même firme et du même montant.</span></div>';
-  else if(!vus.length)corps='<div class="vt-dvide"><b>'+(f==='reste'?'Rien à compléter':f==='fac'?'Aucune facture':'Aucune preuve pour l’instant')+'</b><span>'
+  var vide='';
+  if(!docs.length)vide='<div class="vt-dvide"><b>Aucun document pour l’instant</b><span>Range ici tes certificats de payout, tes preuves de virement et tes factures : chacun se relie tout seul au payout de la même firme et du même montant.</span></div>';
+  else if(!vus.length)vide='<div class="vt-dvide"><b>'+(f==='reste'?'Rien à compléter':f==='fac'?'Aucune facture':'Aucune preuve pour l’instant')+'</b><span>'
     +(f==='reste'?'Chaque document a sa firme, son montant et son payout.':'Les documents rangés ici apparaîtront dans ce filtre.')+'</span></div>';
   return '<section class="vt-s vt-docs"><header class="vt-h"><div><h2>Les justificatifs</h2><p>'
     +(docs.length?a2Plur(docs.length,'document')+' · '+a2M(total)+' justifiés · '+vtTaille(bytes)+' sur cet appareil':'Les preuves de tes payouts, gardées sur cet appareil.')+'</p></div>'
-    +seg+'</header>'+depot+corps+'</section>';
+    +seg+'</header><div class="vt-dg">'+depot+cartes(vus)+vide+'</div></section>';
 }
 
 /* ─── La fiche d'un document (la proposition D de la planche) : plus aucun champ du navigateur ───
