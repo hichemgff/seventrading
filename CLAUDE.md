@@ -116,8 +116,8 @@ note : `outils/<zone>/**` et les tests de la zone).
 | `swing`, `swing-sections`, `-2` | les deux modes Scalping / Swing, le cockpit, les comptes en Swing, chaque section en Swing |
 | `demo` | les comptes démo (rien ne se mêle au réel) |
 | `communaute`, `-2`, `-3` | la Communauté : socle, Comparer, Classement, Fil, Explorer, profils, mur |
-| `communaute-donnees` | collections Firestore de la Communauté et règles publiées (privé, annuaire, vocaux, direct, conversations) |
-| `communaute-plein`, `communaute-replays`, `communaute-pass` | plein écran, messages, marché ; Replays, sondages, le rythme des rejeux ; le Pass et @mentions |
+| `communaute-donnees` | collections Firestore de la Communauté et règles publiées (privé, annuaire, vocaux, direct, conversations ; le marché des traders et les clés du Pass) |
+| `communaute-plein`, `communaute-replays`, `communaute-pass`, `-2`, `-3`, `-4` | plein écran, messages, marché ; Replays, sondages, le rythme des rejeux ; le Pass et @mentions — le Pass inspiré du Prop Pass de Lucid (plaque, piste, coffres 3D et clés secrètes, Trésor, « Ma carte », marché des traders, travaux, insignes, fin de saison) |
 | `comparateur`, `-2` | le comparateur de prop firms, ses données, guides, correctifs Firestore, marchés, popularité |
 | `propfirms-cycles` | logos des firmes, création d'un compte depuis le comparateur, Cycles, Réinvestir |
 | `trading`, `-2`, `-3`, `trading-cartes` | le Mode Trading, l'assistant, les news expliquées, la bibliothèque, les fonctions `api/` du marché ; la carte thermique (le Nasdaq 100 et six autres marchés, les logos des entreprises) |
@@ -137,8 +137,8 @@ note : `outils/<zone>/**` et les tests de la zone).
 
 ## L'essentiel de l'architecture
 
-- **Un seul fichier** `index.html` (~14 Mo : HTML, CSS, JS), servi tel quel par Vercel, sans build ; identifiants et commentaires
-  en français. Il frôle les 15 Mo que lit Googlebot (14,68 Mo le 26 octobre 2026) : le dépasser est accepté jusqu'à la
+- **Un seul fichier** `index.html` (~15,6 Mo : HTML, CSS, JS), servi tel quel par Vercel, sans build ; identifiants et commentaires
+  en français. Il dépasse les 15 Mo que lit Googlebot (15,6 Mo le 31 octobre 2026, avec le Pass) : c'est accepté jusqu'à la
   finalisation du SaaS (seuls des proches testent), puis public et appli se séparent avec la page de vente (note `referencement`). **Ne jamais le lire en entier** : `Grep`, puis une lecture par morceaux.
 - **Les modules** vivent dans `outils/<zone>/` et sont injectés dans `index.html` : `python3 -I outils/comparateur/injecte.py`
   (presque tout) et `python3 -I outils/design/injecte.py` (la couche v2, `outils/design/`) ; les deux finissent par
