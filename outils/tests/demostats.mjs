@@ -151,7 +151,7 @@ ok(D1.vue==='demo'&&D1.ls&&D1.ls.stats==='demo','un clic sur « Démo » : la pa
 ok(D1.focus&&D1.coche==='false·true','le focus reste sur le choix fait');
 ok(D1.pil==='Démo'&&D1.pilTip,'le pupitre le dit : la pastille « Démo » (sa bulle)');
 ok(D1.net===ATT.net,'le net des comptes démo : $'+D1.net+' (attendu $'+ATT.net+')');
-ok(/12 journées/.test(D1.cov)&&/20 séances · 5 comptes/.test(D1.cov)&&/15 trades/.test(D1.cov)&&/comptes linkés/.test(D1.cov),'la couverture : 12 journées, 20 séances · 5 comptes, 15 trades, des comptes linkés ('+D1.cov+')');
+ok(/12 jours tradés/.test(D1.cov)&&/20 séances sur 5 comptes/.test(D1.cov)&&/15 trades relevés/.test(D1.cov)&&/comptes linkés/.test(D1.cov),'la couverture : 12 jours tradés, 20 séances sur 5 comptes, 15 trades relevés, des comptes linkés ('+D1.cov+')');
 await shot('demo');
 const RD=await tour('st2',RUB,'st2Onglet');
 const txtD=RUB.map(r=>RD[r].txt).join(' ');
@@ -275,7 +275,7 @@ await ouvrirStats();
 const SE=await p.evaluate(()=>({vue:jdMondeVue('stats'),coche:(document.querySelector('#st2 .jd-monde[data-page="stats"] [aria-checked="true"]')||{}).textContent,
   net:+((document.querySelector('#st2-verdict .st2-net')||{}).dataset||{}).v,cov:((document.querySelector('#st2-verdict .st2-cov')||{}).textContent||'').replace(/\s+/g,' ')}));
 ok(SE.vue==='demo'&&SE.coche==='Démo','un membre qui n’a que des comptes démo : « Démo » d’office');
-ok(SE.net===720&&/5 journées/.test(SE.cov)&&/2 comptes/.test(SE.cov),'DM_SEUL : $'+SE.net+' sur 5 journées, 2 comptes ('+SE.cov+')');
+ok(SE.net===720&&/5 jours tradés/.test(SE.cov)&&/2 comptes/.test(SE.cov),'DM_SEUL : $'+SE.net+' sur 5 jours tradés, 2 comptes ('+SE.cov+')');
 await shot('seul');
 await p.locator('#st2 .jd-monde[data-page="stats"] button',{hasText:'Réel'}).click();await pause(700);
 const SR=await p.evaluate(()=>({vierge:!!document.getElementById('st2-vierge'),sel:!!document.querySelector('#st2-vierge .jd-monde[data-page="stats"]'),

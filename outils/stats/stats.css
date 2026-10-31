@@ -181,6 +181,10 @@ html.v2 #st2 .st2-nav button.on :is(span,em,i,small){color:inherit!important;bac
 #st2 .st2-cov{display:flex;flex-wrap:wrap;gap:6px 14px;margin:4px 0 0;font-size:12px;color:var(--st2-mu)}
 #st2 .st2-cov span{display:inline-flex;align-items:center;gap:6px;min-width:0}
 #st2 .st2-cov svg{width:14px;height:14px;color:rgba(235,235,245,.45)}
+/* (étape 1 de la refonte) le nombre de trades d'avant, en gris dans la couverture ; la ligne grise au-dessus du verdict
+   en « Depuis le début » */
+#st2 .st2-cov .st2-cov-av{font-style:normal;color:rgba(235,235,245,.45)}
+#st2 p.st2-ve-l{margin:8px 0 -4px;font-size:12px;font-weight:600;color:var(--st2-mu)}
 #st2 .st2-cov .st2-cop{cursor:default}
 #st2 .st2-s-d{display:flex;flex-direction:column;gap:10px;min-width:0}
 /* la légende : une petite capsule pleine à la couleur du trait, le fantôme en tirets gris */
@@ -281,6 +285,9 @@ html.v2 #st2 .st2-nav button.on :is(span,em,i,small){color:inherit!important;bac
    le reste en capsules de verre. */
 #st2 .st2-faire{position:relative;min-width:0}
 #st2 .st2-faire-g{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px}
+/* Sans force qui passe, « À garder » disparaît : « À faire » prend toute la largeur. La piste d'un historique court. */
+#st2 .st2-faire-g.st2-faire-1{grid-template-columns:minmax(0,1fr)}
+#st2 .st2-ct-f .st2-ct-pg{width:min(280px,100%)}
 #st2 .st2-ct{position:relative;display:flex;flex-direction:column;gap:8px;min-width:0;padding:16px 18px 16px;border-radius:20px;overflow:hidden;isolation:isolate;
   background:var(--st2-enc-f);border:1px solid var(--st2-enc-b);transition:background .25s,border-color .25s}
 #st2 .st2-ct:hover{background:rgba(255,255,255,.05)}
@@ -395,6 +402,11 @@ html.v2 #st2 .st2-nav button.on :is(span,em,i,small){color:inherit!important;bac
 #st2 .st2-mp-c{margin:6px 0 12px;font-size:13px;line-height:1.55;color:rgba(237,237,240,.75)}
 #st2 .st2-mp-x{margin:12px 0 6px;font-size:12.5px;line-height:1.5;color:var(--st2-mu)}
 #st2 .st2-mp-x b{font-weight:650;white-space:nowrap}
+/* La dernière ligne d'un découpage des trades relevés : « = −$1,121 sur tes trades relevés ». */
+#st2 p.st2-tot{margin:12px 0 0;font-size:12.5px;line-height:1.5;color:var(--st2-mu);cursor:default;border-radius:8px;outline:none}
+#st2 p.st2-tot:focus-visible{outline:2px solid rgba(255,255,255,.6)}
+#st2 p.st2-tot b{font-weight:650}
+#st2 .st2-cas-eq{margin:10px 0 0;font-size:12.5px;color:var(--st2-mu)}
 #st2 .st2-vide-c{min-height:150px}
 /* une rubrique sans rien à lire : un encart gris d'Apple (plus de cadre en pointillés) */
 #st2 .st2-vide-r{min-height:0;padding:26px 16px;gap:8px;text-align:center;border:0;border-radius:20px;margin-top:16px;background:rgba(118,118,128,.08)}
@@ -487,7 +499,7 @@ html.v2 #st2 .st2-nav button.on :is(span,em,i,small){color:inherit!important;bac
 #st2 .st2-uw-b.dense{gap:1px}
 #st2 .st2-uw-b>i{--uw:#FF453A;position:relative;flex:1 1 0;min-width:0;outline:none;border-radius:3px}
 #st2 .st2-uw-b>i.b{cursor:default}
-#st2 .st2-uw-b>i.b::before{content:'';position:absolute;left:12%;right:12%;max-width:18px;margin:0 auto;top:0;height:var(--h);border-radius:1.5px 1.5px 4px 4px;background:var(--uw);transform-origin:50% 0;transition:background .15s}
+#st2 .st2-uw-b>i.b::before{content:'';position:absolute;left:12%;right:12%;max-width:18px;margin:0 auto;top:0;height:max(4px,var(--h));border-radius:1.5px 1.5px 4px 4px;background:var(--uw);transform-origin:50% 0;transition:background .15s}
 #st2 .st2-uw-b:has(>i.b:hover)>i.b:not(:hover){--uw:var(--st2-rh)}
 #st2 .st2-uw-b>i.b:focus-visible{background:rgba(255,255,255,.05)}
 #st2 .st2-uw-ax{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;font-size:11px;color:var(--st2-mu2)}
@@ -686,6 +698,9 @@ html.v2 #st2 .st2-nav button.on :is(span,em,i,small){color:inherit!important;bac
 #st2 .st2-err-a{font-size:12.5px;line-height:1.45;color:rgba(237,237,240,.86)}
 #st2 .st2-err-v{grid-area:v;display:flex;flex-direction:column;align-items:flex-end;text-align:right;min-width:0}
 #st2 .st2-err-v b{font-size:22px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+/* « À surveiller · pas encore net » : des lignes grises, sans règle. */
+#st2 .st2-err-l.surv .st2-err-v b{color:rgba(235,235,245,.6)}
+#st2 .st2-err-l.surv .st2-err-t{color:rgba(235,235,245,.78)}
 #st2 .st2-err-v em{font-style:normal;font-size:11px;line-height:1.35;color:var(--st2-mu);max-width:200px}
 #st2 .st2-err-b{grid-area:b;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 #st2 .st2-err-pied{margin-top:8px}

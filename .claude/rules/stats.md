@@ -14,7 +14,8 @@ Note déplacée de CLAUDE.md le 26 octobre 2026, telle quelle. Elle se charge se
 `stats` n'a qu'un hôte `#st2` (`data-casse="non"`), dessiné par `st2Rendre` (appelé par `renderStats`) ; tout le code est préfixé
 `st2`. Les calculs passent une fois par rendu par `st2Donnees(data)` (`D`) : période `D.B` (`st2Bornes`), séances `D.S` / `D.S0` /
 `D.Sall`, journées `D.J` (tous comptes additionnés à une date), trades `D.Tc` (toutes les copies : l'argent) et `D.T` (une décision
-par trade : les comportements ; rang et revanche marqués par `st2Marquer`, `D.mq`), edge `D.EJ` / `D.ET` (`st2Edge` : réussite,
+par trade, `st2Decisions` : des objets légers neufs à chaque rendu, dont l'argent additionne les copies — voir « Des chiffres qui
+se rejoignent » ; rang et revanche marqués par `st2Marquer`, `D.mq`), edge `D.EJ` / `D.ET` (`st2Edge` : réussite,
 échec `tauxP`, gain et perte moyens, ratio, **équilibre** `seuil` = 100 / (1 + ratio), profit factor, espérance, recul, séries,
 concentration `top1` / `top3` / `n80`), constats `D.cts`, firmes `D.F`. **La période pilote toute la page** (rail 30 jours · Ce mois ·
 3 mois · Cette année · Depuis le début, et « Un mois » : fenêtre maison `.st2-pop`, une case grise par mois, son net en vert ou en
@@ -50,16 +51,20 @@ sommaire**), **l'essentiel**, **le mot du coach**, **la carte des séances**, pu
   calendrier** (`data-kal`) ; les flèches vont d'une case à l'autre (`st2CarteTouche`, `role=grid`, tabindex itinérant : ← → dans
   l'ordre de lecture, ↑ ↓ la même colonne, Début, Fin). Au-delà de 30 semaines, les 26 dernières et « Voir les N semaines
   d'avant » (`ST2.carteTout`, `st2CarteTout`). Au téléphone, la lettre du jour (`ST2_JC`), les montants courts, des cases de 40 px.
-- **L'essentiel** (`#st2-verdict.st2-salle`, le pupitre) : le net qui compte, son écart à la jumelle, « Tu progresses / recules /
-  tiens ton niveau » (ce qui a le plus bougé : dans sa bulle), la couverture, la courbe du cumul (jumelle en fantôme, viseur) et le code-barres
+- **L'essentiel** (`#st2-verdict.st2-salle`, le pupitre) : le net qui compte, son écart à la jumelle, le titre du verdict
+  (`st2Verdict`, voir « Des chiffres qui se rejoignent » ; sa phrase et ce qui a le plus bougé : dans sa bulle), la couverture, la courbe du cumul (jumelle en fantôme, viseur) et le code-barres
   des journées ; dessous **quatre chiffres clés** (`st2KsHTML`, par trade dès qu'il y a des relevés, sinon par journée) :
   **l'espérance**, **le profit factor** (« Pour 1 $ perdu, tu gagnes $X »), **les trades gagnants face à l'équilibre** que demande
   ton ratio gain / perte (dans l'anneau d'Activité), **le plus gros recul** et le temps pour le rattraper (`st2Recul`) — chacun
   avec son écart à la jumelle, sa phrase dans sa bulle ; sous le seuil d'échantillon, la phrase reste en vue et dit « à
   confirmer », sans couleur. Au téléphone : le net et son verdict, les quatre chiffres, puis la courbe.
-- **Le mot du coach** (`#st2-faire`, `st2FaireHTML`) : **À faire à ta prochaine séance** (le geste qui vise la fuite n°1, ce
-  qu'elle coûte, sa règle — d'où il vient : dans la bulle du chiffre ; « Ajouter à ma Discipline » → `st2Regle` → `jdConfirmer`, la règle rejoint `risk.regles` — la seule action
-  dorée ; « Toutes tes erreurs ») et **À garder** (la force n°1). `st2CoachMaj` les redessine après un ajout.
+- **Le mot du coach** (`#st2-faire`, `st2FaireHTML`) : **À faire à ta prochaine séance** — seulement pour une erreur qui passe
+  `st2Tient` (sa pastille « Solide · 79 trades » / « À confirmer · 14 jours », le geste, son chiffre et ce à quoi il se compare —
+  d'où il vient : dans la bulle du chiffre —, sa règle, « Ajouter à ma Discipline » → `st2Regle` → `jdConfirmer`, la règle rejoint
+  `risk.regles` — la seule action dorée —, « Voir la preuve ») ; sinon, sans action dorée, les états de « Des chiffres qui se
+  rejoignent » ; **À garder** (la force n°1, seulement si elle passe ; sinon la carte disparaît et « À faire » prend toute la
+  largeur, `.st2-faire-1`). `st2CoachMaj` les redessine après un ajout. « Garde ta recette » (la signature des meilleures séances,
+  `st2Sig`, `st2Signature`) est retirée : une sélection sur le résultat.
 - **Une rubrique** (`st2Rub`) : « Rubrique N sur 6 » (pour un lecteur d'écran), la question en titre, **la réponse en une phrase** (`p.st2-rep`), des **blocs**
   (`st2BlocHTML`, `article.st2-bloc`) qui **commencent par leur conclusion** (`p.st2-lec`), avec leur échantillon (« N trades · à
   confirmer » sous 30 trades, 20 journées ou séances : `st2EchHTML`, `ST2_SEUIL` ; une ligne sous son seuil reste grise, « trop
@@ -98,9 +103,9 @@ sommaire**), **l'essentiel**, **le mot du coach**, **la carte des séances**, pu
     Discipline** (`st2HorDsc` : les trades pris dans tes fenêtres — la fiche du compte, sinon les règles « Trader uniquement de …
     à … » —, dedans face à dehors ; « Régler mes horaires ») ; les jours de la semaine ; les jours d'annonce face aux jours calmes.
   - **Erreurs** : **le classement** (`st2ListeBloc` : fuites et pistes de la plus chère à la moins chère, preuve, geste, « Ajouter
-    cette règle », « Voir le détail » qui mène au bloc du constat et l'allume, `st2Flash` ; puis ce qui marche, à
+    cette règle », « Voir la preuve » qui mène au bloc du constat et l'allume, `st2Flash` ; puis ce qui marche, à
     garder) ; **combien de trades par séance** (`st2Surtrading` : le résultat d'une séance selon son nombre de trades — 1, 2 à 3,
-    4 à 6, 7 à 10, plus de 10, trois séances au moins par groupe — et le rang du trade) ; après une perte (revanche, à froid,
+    4 à 6, 7 à 10, plus de 10, huit séances au moins par groupe, la pire face à la meilleure par `st2Tient` — et le rang du trade) ; après une perte (revanche, à froid,
     lendemain d'une journée rouge) ; **tes perdants durent-ils plus longtemps** (`st2Durees`) ; **ta taille** (`st2Tailles` : par
     nombre de contrats, et la taille qui grossit juste après une perte) ; **ta perte max du jour** (`st2Dll` : la part du
     `dailyLoss` du compte prise au pire point réalisé de chaque séance, frôlée dès 80 %, atteinte à 100 %) ; quand tu tiens tes
@@ -111,9 +116,10 @@ sommaire**), **l'essentiel**, **le mot du coach**, **la carte des séances**, pu
     dans le comparateur, `st2RegleConstance` — constance d'une évaluation, cohérence d'un financé —, sinon les repères usuels
     30 / 40 / 50 % « selon la firme ») ; combien de temps tient un compte ; par taille ; par prop firm.
 - **Le coach** (`st2Coach`) : des constats chiffrés (fuite, force, piste), chacun avec sa rubrique et son bloc (`rub`, `bloc`), son
-  échantillon minimal (`seuil`), « solide » à 30 cas ; dont la taille qui grossit après une perte, les trades hors de tes horaires,
-  la perte max du jour frôlée. Le gros chiffre d'un constat dit la même chose que son titre (`fig`). Rien de prédit (ni Monte Carlo,
-  ni chances de passer), aucun conseil d'achat ou de vente, pas d'entonnoir, plus de section « Ton profil ».
+  niveau (`niveau` : `solide`, `confirmer`, `surveiller` — `st2Tient`, voir « Des chiffres qui se rejoignent »), son nombre de cas
+  et leur unité (`n`, `u`) ; `D.cts` = `{fuites, forces, pistes, surv, tous}`, `D.lec` garde chaque comparaison pour les blocs. Le
+  gros chiffre d'un constat dit la même chose que son titre (`fig`). Rien de prédit (ni Monte Carlo, ni chances de passer), aucun
+  conseil d'achat ou de vente, pas d'entonnoir, plus de section « Ton profil ».
 **La forme simplifiée, sans rien enlever** (choix de l'utilisateur, 16 octobre 2026, après l'équation et la Discipline :
 « maintenant tu vas faire la même chose pour statistiques ») : en vue, les chiffres, les états, les graphiques, une conclusion
 courte par bloc et les actions ; ce qui explique ou redit passe dans une **bulle** (`st2Tip` → `data-st` : au survol, au toucher —
@@ -191,3 +197,61 @@ insécable. Le cœur des anneaux d'issue reste dans le disque libre sous l'arc (
 `#st2-vierge` (avec « Mes trades · Le marché » : le marché se lit même sans un trade). **En clair** (`clair.css`), les paliers de la
 carte : les pâles au chiffre noir, les forts pleins au chiffre blanc (`#2DA44E`, `#1F7A35` ; `#FF3B30`, `#D70015`). Rien en
 mouvement réduit. Injecté par `python3 outils/comparateur/injecte.py`. Test : `stats2.mjs` (1440 900, 390 844, 360 740).
+
+### Des chiffres qui se rejoignent et des conclusions qui tiennent (refonte, étape 1 — 31 octobre 2026)
+
+Demande de l'utilisateur : « améliorer considérablement la partie statistiques […] plus digeste, plus intuitive, plus
+compréhensible […] exceptionnelle ». Le cahier des charges de la refonte (dix étapes) ; l'étape 1 change le moteur et les phrases,
+pas l'ordre ni les blocs.
+- **Un P&L de référence** : la somme de tes séances, tous comptes, jour par jour (`D.EJ.net`, de `statsCalc` → `parJour`). La règle
+  de comptage d'une séance d'un compte, `st2SeanceCompte(x, B, auj)` (datée, jusqu'à aujourd'hui, dans la période, jamais une séance
+  swing en Scalping), sert à `st2Issues` (Tes comptes et Par prop firm : leur somme = le pupitre), `st2Dll`, `st2Rapproche` et
+  `st2SeancesSaisies`.
+- **Un trade = une décision, son argent = toutes ses copies** : `st2DecCle(t, G)` (la clé, extraite de `st2Trades` qui l'utilise),
+  `st2Decisions(Tc, G)` → des objets légers (`net`, `brut`, `frais` de toutes les copies, `net1` la première, `copies`, `n1` = net /
+  copies, `_sk` la séance) ; `D.T`, `D.T0`, `D.Tall` (à la demande ; le rapport de la semaine lit ses deux semaines, `D.TcAll`) ;
+  **la mémoire de `st2Trades` (`window._st2T`) n'est plus jamais modifiée**. `D.RT` = `st2ChiffresTrades(D.T)` (sur `net` et `qty`) ;
+  `D.R` (les copies, `tvStats`) inchangé. Une séance (`st2Seances`) vaut l'argent d'un compte (`Σ net1`) ; la taille se lit par
+  contrat (`net1 / qty`). `D.G` : les groupes linkés (`st2Groupes`).
+- **Le rapprochement** `D.rap = st2Rapproche(D)` : `{ref, trades, sansReleve:{n, net}, ecart}` — ref = tes trades relevés + l'écart
+  entre tes séances et leurs relevés + les séances sans relevé (lues dans les jours des comptes). « Du brut au net » l'écrit en chaîne
+  (Brut (avant frais) → Frais → Tes trades relevés → Écart… → Séances sans relevé (N) → P&L de la période, les maillons nuls absents) ;
+  long ou short et par instrument finissent par « = −$X sur tes trades relevés » (`st2TotalTradesHTML`) quand leur total diffère.
+- **Les conclusions qui tiennent** : `st2Tient(a, b, o)` compare un groupe à sa base valeur par valeur (`o.u` : trade, jour, séance,
+  contrat ; `o.k` : parmi combien de groupes il a été choisi ; `o.v` : la valeur) → `{na, nb, ma, mb, d, se, z, seuil, niveau}` ;
+  `z = d / se` (variances d'échantillon, `se` ≥ 0,01 ; sans base, face à zéro) ; seuil de Bonferroni `st2ZSeuil(k)` (1 → 2 ; 2-3 → 2,4 ;
+  4-5 → 2,6 ; 6-10 → 2,8 ; 11-24 → 3,1 ; 25-48 → 3,3 ; 49+ → 3,5) ; l'écart minimal (max($1 ; 10 %) par trade, $10 par jour ou séance,
+  $0.50 par contrat) ; 10 trades sur 5 séances (8 jours, 8 séances) dans chaque groupe ; la robustesse (sans le cas le plus éloigné de
+  la base, l'écart tient) ; des décisions copiées se testent aussi sur `n1` (le niveau le plus faible reste). `solide` : 30 cas de chaque
+  côté et |z| ≥ seuil + 0,5 ; `confirmer` : |z| ≥ seuil ; `surveiller` : |z| ≥ 1. **Sans `solide` ni `confirmer`, aucune cause** : la
+  phrase décrit (« Juste après une perte : … ; l'écart n'est pas net », « Tu trades surtout le MNQ (86 %) : son résultat est celui de ton
+  trading », « Par contrat, ta taille ne change pas nettement ton résultat », « Sur tes 5 jours d'annonce : … ») ; plus jamais « c'est la
+  revanche qui coûte », « ta meilleure taille », « te réussissent » sous 8 jours, « Arrête-toi à » quand le 1er trade perd, « Le MNQ te
+  coûte » à plus de 80 %. Les critères, conclusion par conclusion (revanche face aux trades à froid ; place du trade k = 1 à 5 ;
+  instrument ; taille et taille qui grossit par contrat ; annonces ; jour de la semaine, k = les jours présents ; hors horaires ; règle
+  d'arrêt, k = ses heures essayées, `st2Arret().kc` ; meilleure fenêtre d'une heure ; trades par séance, k = les paires de tranches ;
+  lendemain d'un jour rouge ; jours parfaits ; ta note ; plusieurs comptes le même jour, séance par séance ; long ou short) : §5.2 du
+  cahier. Le chiffre d'une erreur : `Σ a` quand la règle supprime ses trades (après le k-ième, après l'heure d'arrêt, hors horaires),
+  sinon l'excès sur la base `(ma − mb) × na` (« −$991 · de plus que tes trades à froid ») ; le rang : |chiffre| × min(1, n / 30).
+- **Le classement** (`st2ListeBloc`) : les seules erreurs qui passent, puis « À surveiller · pas encore net » (trois lignes grises au plus,
+  sans règle), puis ce qui marche. **Le mot du coach sans erreur qui passe**, dans cet ordre : ta façon de trader perd nettement
+  (`D.lec.edge`, 30 trades, z ≥ 2 : « c'est l'ensemble de ta façon de trader qui perd » et « Voir ton edge ») ; une habitude à surveiller
+  (son chiffre « · pas encore net ») ; aucun relevé (« Ouvrir mes comptes ») ; un historique court (« Tes habitudes se liront à 30
+  trades » et sa piste `apProg`, ou 20 jours) ; rien ne se détache.
+- **Le verdict** `st2Verdict(D)` se juge sur les chiffres posés sous lui, dans l'unité des tuiles : l'écart du P&L (un fait, max($50,
+  5 %)) et l'écart par trade (une affirmation : `st2Tient` entre la période et sa jumelle) → « Tu progresses. », « Tu recules. », « Tu
+  tiens ton niveau. », « Mieux par trade, moins bien au total. », « Mieux au total, moins bien par trade. » ; sans jumelle (ou moins de 5
+  jours avant) « Tu gagnes. » / « Tu perds. » / « À l'équilibre. » et la pastille « Rien à comparer » ; en « Depuis le début », la même
+  table sur tes 30 derniers jours (la ligne grise « Sur tes 30 derniers jours », `.st2-ve-l`). Sa phrase (les valeurs de la tuile 1 et
+  son « avant », au caractère près) et ce qui a le plus bougé (aux libellés des tuiles, `st2KLab`) : dans sa bulle. La couverture :
+  « 21 jours tradés · 50 séances sur 4 comptes · 208 trades relevés sur 42 séances (39 avant) ». La plus grosse baisse se compare aux
+  jours d'avant (`st2Base(D,'J')`) ; sa bulle : d'où à où, les jours sous ton plus haut, le sommet, ce qu'il reste à reprendre.
+- Les réponses de Edge (« Pas encore : un trade te coûte $5.39 en moyenne. »), Horaires (la meilleure et la pire heure de 10 trades au
+  moins, ou la règle d'arrêt qui passe), Erreurs (« Ton erreur la plus chère : … (−$991). ») et Comptes (depuis le début, puis la
+  période, `D.Fall`) ; leurs questions : « Ma façon de trader gagne-t-elle ? », « Quelles erreurs me coûtent ? », « Où en sont mes
+  comptes ? ».
+- Tests (`stats2.mjs`) : `st2Tient` sur des listes faites à la main, chaque critère sur un D construit, `st2Decisions` face à
+  `st2Trades` et la mémoire intacte, les contrôles 1 à 5, 7 et 9 du cahier, le verdict (deux jeux construits), les phrases interdites
+  (aussi à chaque période), un motif qui passe (40 trades de revanche à −$25, sur 8 séances : le compte `ST-E-C`, une firme hors du
+  barème), une séance swing et une séance sans relevé dans les données ; un second jeu où tout perd également.
+
