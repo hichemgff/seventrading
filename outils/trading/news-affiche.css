@@ -1,0 +1,39 @@
+/* ══════════════════════════════════════════════════════════════════
+   LE SENS CALIBRÉ ET LE MARCHÉ QUI TRANCHE (news-affiche.js) — injecté juste après news.css
+   · « Sens incertain » : la pastille d'Apple de news.css (capsule #2C2C2E, texte blanc), le symbole ⇕ en gris d'Apple
+     (#AEAEB2 : ni le ● neutre #8E8E93, ni le ◆ orange du double tranchant) ; la carte de la plaque comme « Selon le
+     chiffre » (le libellé blanc, jamais coloré).
+   · La marque du marché dans le fil : discrète — une petite capsule grise (la plus sombre sur une ligne rouge, comme la
+     pastille), « Marché » en gris secondaire, le ▲ vert ou le ▼ rouge pleins.
+   · La ligne du marché en tête du verdict : une case grise de la plaque (celle de la réaction observée), le symbole dans
+     sa pastille ronde, la variation en vert ou en rouge pleins. Aucune bordure ni lueur de couleur, aucun dégradé.
+   Le mode clair : outils/apple/clair.css.
+   ══════════════════════════════════════════════════════════════════ */
+#mt{--nx-inc:#AEAEB2}
+#mt .mt-nx-v.inc,#mt .mt-nx-vd.inc{--v:var(--nx-inc)}
+.mt-nx-vd.inc .mt-nx-vt b{color:#F2F2F4}
+
+/* ── La marque du marché, après la pastille « Sens incertain » du fil ── */
+#mt .mt-nx-a-mk{--v:var(--nx-neu);display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 7px 0 6px;border-radius:999px;box-sizing:border-box;flex:0 0 auto;
+  font-size:11px;font-weight:600;line-height:1;color:#AEAEB2;white-space:nowrap;vertical-align:middle;background:var(--nx-pil);border:0}
+#mt .mt-nx-a-mk svg{width:9px;height:9px;flex:0 0 9px;fill:var(--v)}
+#mt .mt-nx-a-mk.fav{--v:var(--nx-fav)}
+#mt .mt-nx-a-mk.def{--v:var(--nx-def)}
+#mt .mt-fil li.fj-rouge .mt-nx-a-mk{background:#1C1C1E}
+
+/* ── La ligne du marché, en tête du verdict de la plaque ── */
+.mt-nx-a-tr{--v:var(--nx-neu);display:flex;align-items:flex-start;gap:10px;margin:4px 0 8px;padding:10px 14px;border-radius:16px;background:var(--nx-case);border:0;
+  font-size:13.5px;line-height:1.45;color:#E6E6E9;overflow-wrap:anywhere}
+.mt-nx-a-tr.fav{--v:var(--nx-fav)}
+.mt-nx-a-tr.def{--v:var(--nx-def)}
+.mt-nx-a-g{flex:0 0 22px;width:22px;height:22px;margin-top:-1px;border-radius:50%;display:grid;place-items:center;background:var(--nx-pil)}
+.mt-nx-a-g svg{width:10px;height:10px;fill:var(--v)}
+.mt-nx-a-tr b{font-weight:650;color:#F2F2F4}
+.mt-nx-a-tr em{font-style:normal;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mt-nx-a-tr em.hausse{color:var(--nx-fav)}
+.mt-nx-a-tr em.baisse{color:var(--nx-def)}
+/* Le marché à l'inverse du sens affiché : dit franchement, sans couleur de plus. */
+.mt-nx-a-tr.inv b{color:#fff}
+@media (max-width:560px){
+  .mt-nx-a-tr{font-size:13px;padding:10px 12px}
+}

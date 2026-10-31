@@ -8,6 +8,7 @@ paths:
   - "outils/tests/mtdonnees.mjs"
   - "outils/tests/mtfab.mjs"
   - "outils/tests/mtnews.mjs"
+  - "outils/tests/mtnewsaff.mjs"
   - "outils/tests/mt-news*.json"
 ---
 # Le Mode Trading : les news expliquées (partie 3 sur 4)
@@ -222,3 +223,57 @@ rate cut » lu « colombe », « Supreme Court strikes down Trump's tariffs » l
   Learning (`MT_NX_IND2`) ; « Ce qu'en dit le fil ». **Restent à valider avec l'utilisateur** : la table des indicateurs (sens,
   ampleurs, écarts habituels), le lexique (mots, poids, seuil d'« Important »), l'activation de l'IA (la clé, son coût) ; les
   conditions d'usage du RSS de FinancialJuice et de Google Traduction avant d'ouvrir à tous.
+
+**Le sens calibré et le marché qui tranche** (`outils/trading/news-affiche.js` et `news-affiche.css`, injectés juste après
+`news.*` ; préfixe `mtNxA`, réglages `MT_NX_A` ; demande de l'utilisateur, 31 octobre 2026 : « je n'utiliserai pas l'API de Claude
+pour les news, mais améliore ça quand même, trouve un moyen ») — sans IA ni service payant, deux garde-fous posés sur l'affichage ;
+le moteur (`mtNxLire`, `mtNxLireEvt`, `mtNxLecture`) ne change pas. Les fonctions d'affichage de `news.js` sont enveloppées, chacune
+appelle l'ancienne une seule fois : `mtNxPilHTML`, `mtNxMetaHTML`, `mtNxContenu`, `mtNxHTML`, `mtNxDire`, `mtNxMaj`.
+- **Le sens calibré** : un verdict (▲ ▼ ● ◆) ne s'affiche que dans les catégories où le moteur est juste **au moins 95 % du temps
+  sur au moins 10 titres neufs** (`MT_NX_A.regle`, `juste`, `minCas`). Catégorie = la nature (`mtNxANature` : « chiffre » — un chiffre
+  publié, une annonce du calendrier, des résultats chiffrés, une décision de la Fed lue par sa formule, « comme prévu » ou « contre
+  toute attente » ; « fed » — communiqué, compte rendu, projections, une décision suivie d'un message ; « prose » — le reste) × la
+  fiabilité de `mtNxFiab` (sûre, probable, incertaine). **La mesure** (`outils/tests/mt-news-neufs.json` : les 150 titres et annonces
+  des deux tours de l'équipe rouge, écrits et étiquetés avant de passer dans le moteur de la production, bd258f5) : chiffre sûre
+  20/20, probable 16/16 → leur sens reste ; prose sûre 4/9 (5 à l'envers), probable 41/57 (12 à l'envers), incertaine 22/47 ; message
+  de la Fed 1/1 (trop peu) → « Sens incertain ». La batterie de réglage (`mt-news-cas.json`) est juste à 100 % partout : elle ne
+  mesure pas la fiabilité (la « Lecture sûre » d'un titre en prose : 150/150 sur la batterie, 4/9 sur des titres neufs). Sur les cas
+  neufs : 36 sens affichés, 36 justes, aucun à l'envers ; 114 sur 150 en « Sens incertain » ; sur les vrais titres du fil
+  (`mt-news.json`), 47 des 51 titres à pastille — seuls les chiffres et les résultats gardent leur sens. **Rouvrir une catégorie** :
+  seulement sur la mesure d'un nouveau jeu de titres neufs ; un cas qui entre dans la batterie n'est plus neuf (la mesure figée de
+  `mt-news-neufs.json` reste celle qui compte) ; `mtnewsaff.mjs` signale une catégorie fermée qui passerait le seuil.
+- **« Sens incertain »** : la pastille d'Apple, le symbole ⇕ gris (`#AEAEB2`, `MT_NX_A.glyphe`, celui de « Selon le chiffre » : ni le
+  ● neutre ni le ◆ orange), le texte blanc, la bulle « Pour le Nasdaq : sens incertain, ce titre peut se lire dans les deux sens · … » —
+  dans le fil, le briefing, le titre en grand, « Ce qu'en dit le fil » et la plaque ; les scénarios du compte à rebours (`{verdict}`
+  seul) et une lecture de l'IA (inactive, jamais mesurée) gardent le leur. Lecteur d'écran : « Explication : sens incertain pour le
+  Nasdaq, ce titre peut se lire dans les deux sens. »
+- **La plaque d'un titre au sens incertain** : la carte « Sens incertain » (« Ce titre peut se lire dans les deux sens. », « Titre en
+  prose : Minotor n'en tranche pas le sens », sa bulle dit la règle des 95 %) et l'ampleur habituelle ; **aucun mécanisme** (il
+  suivait le sens) ; « Ce qui s'est passé » dit le sujet sans le ton (`mtNxASujet` : « Logan, de la Fed, s'exprime sur la suite de sa
+  politique. » ; jamais « hors des États-Unis », que le moteur devine à l'absence d'un mot américain — « Commerce opens Section 232… »
+  est américain : « le titre ne nomme pas les États-Unis ») ; « La réaction habituelle » donne **les deux lectures** (`mtNxALectures`,
+  `MT_NX_A.deux` : « S'il est lu « colombe » » ▲, « S'il est lu « faucon » » ▼, avec les réactions habituelles de `MT_NX_TX` lues sans le
+  ton, jamais un chiffre inventé ; aucune pour un titre sans lien avec le Nasdaq, un titre qui décrit le marché, une pression
+  politique, des investissements) ; les nuances qui parlaient d'un sens partent.
+- **Le marché tranche** (`mtNxATranche`) : la réaction du NQ dans le quart d'heure qui suit un titre, une annonce tombée ou une annonce
+  de la Fed passée — **une seule série** de bougies de 5 min en mémoire pour tout le fil (`MTNX.rx['NQ=F']`, `api/serie`, celle de la
+  réaction observée), demandée seulement quand une lecture en a besoin, toutes les deux minutes au plus (marché fermé, celle qui est là
+  suffit). Du début de la bougie du titre à la fin de la troisième (« dans le quart d'heure après 14:32 ») ou au dernier cours
+  (« depuis 14:32 ») ; **nette** au-delà de max(0,20 %, 2,5 × σ × √3), σ = l'écart habituel d'une bougie (1,4826 × la médiane des
+  écarts), le plus grand de celui des 3 heures d'avant et de celui de la même heure (± 30 min) les jours d'avant (l'ouverture de Wall
+  Street, une heure d'annonces). **Mesuré** sur le NQ du 14 au 19 octobre 2026 (896 quarts d'heure) : 3 % des quarts d'heure ordinaires
+  paraissent nets (5 % pendant la séance de Wall Street, 2 % hors séance) ; le seuil d'abord envisagé, 2 × l'écart d'une bougie, en
+  voyait 18 % (33 % en séance) ; σ ≈ 0,09 % par bougie en séance, 0,045 % hors séance ; les plus fortes réactions d'un mois : 0,45 à
+  0,85 % en 15 min. Rien pendant les 3 premières minutes ni après 24 h, rien sans bougie à l'instant du titre (marché fermé, pause des
+  futures), rien quand la source se tait. **La plaque**, en tête du verdict (`.mt-nx-a-tr`) : « Le marché l'a lu : ▼ plutôt
+  défavorable · NQ −0,60 % dans le quart d'heure après 15:35 » ; à l'inverse d'un sens affiché, « Le marché l'a lu à l'inverse : … » ;
+  le quart d'heure passé sous le seuil, « Le marché n'a pas tranché · …, dans son bruit habituel » ; pour un titre au sens incertain, la
+  carte dit « le marché, lui, a tranché » et sa lecture porte « Lu ainsi par le marché ». **Le fil** : une petite capsule « ▼ Marché »
+  (`.mt-nx-a-mk`, sa bulle dit la réaction) après la pastille « Sens incertain » ; `mtNxMaj` redessine le fil quand la série arrive.
+  Jamais « différé » ni « retard », jamais un conseil, toujours « plutôt ». Le clair : `clair.css` (bloc « Le sens calibré »).
+- **Tests** : `mtnewsaff.mjs` (la mesure refaite, la règle, les pastilles, les deux lectures, le marché qui tranche sur des bougies
+  fabriquées, la page à l'horloge de Playwright) ; `mtrade.mjs` lit « Sens incertain » sur les titres en prose du fil, du briefing, du
+  titre en grand et de la plaque de Trump (le mécanisme en capsules se vérifie sur celle du CPI).
+- **À valider avec l'utilisateur** : la règle (95 % sur au moins 10 cas neufs ; 92 % des titres à pastille du fil disent « Sens
+  incertain ») ; le seuil du marché ; la capsule « Marché » du fil ; l'IA hors de la règle (à mesurer avant de l'activer) ; la
+  Communauté (`cmMacNews`, `publier.js`) montre encore le verdict brut du moteur.
