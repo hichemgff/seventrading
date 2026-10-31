@@ -64,7 +64,8 @@ OKLab 0,086 avec la Fed, contour 3,06:1), **poids lourds bleu
 disposition par défaut sous 18 ; ni vert des gains, ni rouge des pertes, ni ambre / or, ni turquoise ; teintes à ≥ 4,5:1
 sur la plaque, contours réglés bloc par bloc à ~3,1:1. Le texte courant reste blanc / gris ; les états gardent leurs
 couleurs (ambre / rouge des alertes, chiffre qui tombe ambre au-dessus / bleu clair en dessous, vert / rouge des P&L) ;
-le fond de la salle est neutre. Plus d'or que la marque et l'action principale (« Terminé », « Poser mes règles »).
+**exception voulue** (31 octobre 2026) : l'impact des annonces du calendrier en rouge `#FF453A` / orange `#FF9F0A` / jaune
+`#FFD60A`, en barres de niveau (« Le calendrier : les pays et l'impact », `trading-2`) ; le fond de la salle est neutre. Plus d'or que la marque et l'action principale (« Terminé », « Poser mes règles »).
 **Mise en page** : en-tête identique partout (tuile d'icône colorée de 34 px, titre 15 px qui garde sa ligne — la pastille
 passe dessous plutôt que de le couper —, sous-titre 12 px, **une seule** pastille d'état à droite `.mt-b-x` : « dans
 03:56 » ambre / rouge selon la phase, « Choisir · 3/39 », « 1/6 », filtre du fil, « Estimé en direct », « 5 sur 8 en
@@ -120,8 +121,7 @@ Factory la publie ; au-delà, les quinze jours suivants qui ont une grande annon
 les jours de la semaine choisie en pastilles L M M J V avec la date (`mtCalJours` : un samedi / dimanche seulement s'il a
 des annonces avec tes filtres), un point rouge par annonce forte, aujourd'hui par défaut (`MT.cal.jour`, remis à zéro à
 l'ouverture), ‹ › et le clavier (← →, Début, Fin ; `role=tablist`) ; **les rangées « Pays » et « Impact », toujours visibles**
-(31 octobre 2026, plus de bouton « Filtres » : voir « Le calendrier : les pays et l'impact » dans `trading-2` — `pref.cal = {dev,
-imp}`, `mtCalPropre`, les États-Unis seuls par défaut, « Tous », le dernier retiré = tous) ; la liste en tableau aligné (chaque ligne est un bouton qui ouvre l'explication de
+(31 octobre 2026 : « Le calendrier : les pays et l'impact », `trading-2`) ; la liste en tableau aligné (chaque ligne est un bouton qui ouvre l'explication de
 l'annonce, `.mt-cal-t` → `mtNxCal`, ‹ › entre les annonces du jour montré ; heure de Paris, l'impact en barres rouge / orange / jaune, le drapeau et le code du pays, annonce et glose
 française — `MT_GLOSE` couvre aussi les annonces faibles et les autres banques centrales —, Réel / Prévu / Préc. ; Réel
 seulement quand un chiffre est tombé ou qu'une annonce de la dernière demi-heure attend le sien), le filet **« Maintenant »**

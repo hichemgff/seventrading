@@ -201,7 +201,7 @@ bibliothèque, les 36 types dans la salle, réglages, sources muettes, clavier, 
   (`.mt-cal-imp`) : Fort · Moyen · Faible · Férié, chacun son glyphe, sa couleur dite en bulle (« Rouge : fort impact, les
   annonces qui font le plus bouger le marché », « Orange : impact moyen », « Jaune : impact faible », « Gris : jour férié »),
   lu « Impact fort »… Les États-Unis seuls par défaut, comme avant ; « Tous » ; le dernier pays retiré = tous ; le dernier
-  impact reste.
+  impact reste. Gardé dans `pref.cal = {dev, imp}` (`jd-mt`, `mtCalPropre` : une devise inconnue tombe, une liste vide = tous).
 - **Les drapeaux**, dessinés par Minotor (18 × 12, simplifiés pour se lire de 16 à 20 px, aucune image d'un autre site), en
   `<img class="mt-drap" alt="">` d'une adresse `data:` calculée une fois (`MT_DRAP_URI`, `mtDrapeau`) : jamais un emoji (Windows
   ne les dessine pas), une image que les gardes du style laissent (`v12.js`, `vert.mjs`, `orplein.mjs`) ; une devise inconnue a
@@ -213,14 +213,15 @@ bibliothèque, les 36 types dans la salle, réglages, sources muettes, clavier, 
   euro · tous impacts · 8 annonces ce jour-là. » (`mtCalResume`, `mtCalDit`).
 - **Une rangée qui ne tient pas défile** au doigt (`scroll-snap` de proximité) ; ce qui dépasse s'efface en fondu (`d-g` /
   `d-d`, `mtCalRailBords`) ; elle **garde sa place** d'un redessin à l'autre (`MT.cal.cpx`, `mtCalRail` ; `mtCalRailsPoser`
-  à l'image qui suit chaque dessin du chrono, avant qu'elle soit peinte, avec la liste — `mtCalPlacer` — et à son
-  `ResizeObserver` ; la première fois, le premier pays choisi se voit ; une rangée pas encore à sa largeur attend). **À la souris** (une molette ne fait pas défiler en largeur), au survol, une flèche de verre de
-  chaque côté où il reste des pastilles (`.mt-cal-fl`, `mtCalDefiler` : les deux tiers de la largeur, sans glisser en mouvement
-  réduit ; ni arrêt de Tab ni lecteur d'écran, le clavier a ses flèches ; rien au doigt). Le nom des rangées à gauche dès
-  520 px de bloc ; tous les pays en vue dès ~860 px ; **sur une seule ligne dès 1 240 px** (mesuré : 793 px de pays, 308
-  d'impact ; avant, la rangée des pays aurait défilé pour gagner 40 px de haut).
+  juste après chaque dessin du chrono, puis avec la liste — `mtCalPlacer` — et à son `ResizeObserver` ; la première fois, le
+  premier pays choisi se voit ; une rangée pas encore à sa largeur attend). **À la souris** (une molette ne fait pas défiler
+  en largeur), au survol, une flèche de verre de chaque côté où il reste des pastilles (`.mt-cal-fl`, `mtCalDefiler` : les deux
+  tiers de la largeur, sans glisser en mouvement réduit ; ni arrêt de Tab ni lecteur d'écran, le clavier a ses flèches ; rien
+  au doigt). Le nom des rangées à gauche dès 520 px de bloc ; tous les pays en vue dès ~860 px ; **sur une seule ligne dès
+  1 240 px** (mesuré : 793 px de pays, 308 d'impact ; avant, la rangée des pays aurait défilé pour gagner 40 px de haut).
 - **La liste** : en-tête « Heure · · Pays · Annonce · Réel · Prévu · Préc. » ; chaque ligne, le glyphe de l'impact
-  (`.mt-cal-i`), le drapeau et le code (`.mt-cal-d`, son texte reste le code ; le drapeau seul sous 440 px de bloc ; au-dessus
+  (`.mt-cal-i`), le drapeau et le code (`.mt-cal-d`, son texte reste le code ; une colonne de 56 px, où « Monde » se lit en
+  entier à côté du globe ; le drapeau seul sous 440 px de bloc ; au-dessus
   du bouton de la ligne pour que sa bulle — le pays et sa monnaie — se lise, un clic dessus ouvre l'annonce, `mtCalLigne`), et
   pour le lecteur d'écran « · impact fort · États-Unis » à la fin du bouton (`.mt-sr` : « CPI m/m » reste le début de son
   texte). Le titre dit le jour : « Mercredi 14 oct. · 9 annonces ». Les annonces passées gardent glyphe et drapeau à 50 %.

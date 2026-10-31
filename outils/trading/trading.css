@@ -518,9 +518,10 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
 /* Le drapeau (une image : jamais un emoji) et le globe de « Monde ». */
 .mt-drap{display:block;width:18px;height:12px;border-radius:2.5px;flex:none;outline:.5px solid rgba(255,255,255,.22);outline-offset:-.5px}
 .mt-glo{display:block;width:16px;height:16px;margin:0 1px;flex:none;fill:none;stroke:var(--mt-mu);stroke-width:1.6}
-/* La liste du jour : un tableau aligné ; la colonne « Réel » n'apparaît qu'une fois des chiffres tombés. */
-.mt-cal{--cal:44px 14px 52px minmax(0,1fr) 54px 54px 54px}
-.mt-cal:not(.avec-reel){--cal:44px 14px 52px minmax(0,1fr) 54px 54px}
+/* La liste du jour : un tableau aligné ; la colonne « Réel » n'apparaît qu'une fois des chiffres tombés. La colonne du pays
+   (56 px) tient le drapeau et son code, et le globe avec « Monde » en entier (32 px de texte à côté des 21 du globe). */
+.mt-cal{--cal:44px 14px 56px minmax(0,1fr) 54px 54px 54px}
+.mt-cal:not(.avec-reel){--cal:44px 14px 56px minmax(0,1fr) 54px 54px}
 .mt-cal:not(.avec-reel) .rl{display:none}
 .mt-cal-th,.mt-cal li{display:grid;grid-template-columns:var(--cal);align-items:center;column-gap:9px}
 .mt-cal-th{padding:0 8px 6px;font-size:11px;color:var(--mt-mu2)}

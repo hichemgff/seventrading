@@ -1144,9 +1144,11 @@ function mtB_chrono(el,x){
   // Puis le calendrier complet (api/agenda), jour par jour (il remplace « Aujourd'hui » et « Ensuite »).
   h+=mtCalHTML(now,N);
   el.innerHTML=h;
+  // Les rangées « Pays » et « Impact » reprennent tout de suite où le trader les avait fait défiler, sans saut visible (la
+  // mise en page qu'il faut pour cela, mtSuivre la demande de toute façon juste après pour un bloc à hauteur libre).
+  mtCalRailsPoser(el);
   // La liste se place à l'image suivante, avant d'être peinte (sans forcer la mise en page de toute la salle à chaque
-  // redessin) ; quand le bloc change de taille (un geste, une transition), elle se recale avec lui. Les rangées « Pays » et
-  // « Impact » aussi (mtCalPlacer → mtCalRailsPoser) : elles reprennent où le trader les avait fait défiler, sans saut visible.
+  // redessin) ; quand le bloc change de taille (un geste, une transition), elle se recale avec lui (les rangées aussi).
   if(!el._mtCal){el._mtCal=true;requestAnimationFrame(function(){el._mtCal=false;mtCalPlacer(el)})}
   if(!el._mtRo&&window.ResizeObserver){el._mtRo=new ResizeObserver(function(){mtCalPlacer(el)});el._mtRo.observe(el)}
 }

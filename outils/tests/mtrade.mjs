@@ -503,6 +503,9 @@ await p.click('.mt-cj-d[data-j="2026-10-14"]');await p.waitForTimeout(80);
 // Les rangées « Pays » et « Impact », toujours visibles (demande de l'utilisateur, 31 octobre 2026 : « améliorer le filtrage par
 // pays qu'il soit plus visible », « mettre le niveau d'importance rouge, orange ou jaune ») ; plus de bouton « Filtres » ni de panneau.
 const clairC=process.env.JD_CLAIR==='1',sansZw=s=>String(s||'').replace(/\u200b/g,'');
+// L'horloge est figée le temps de ces vérifications (elle repart à la fin) : sur une machine chargée, elles ne mangent pas les
+// trois minutes qui restent avant le compte à rebours du CPI (sinon il passerait devant les clics). Un instant à venir, même lent.
+for(const m of [1500,6000,20000]){try{await p.clock.pauseAt(await p.evaluate(()=>Date.now())+m);break}catch(e){if(!/past/i.test(e.message)||m===20000)throw e}}
 let rgC=await rangees();k1=await cal();
 ok(rgC.pays&&rgC.imp&&!rgC.vieux&&JSON.stringify(rgC.barres)==='["Pays des annonces","Impact des annonces"]'&&k1.calTitre==='Mercredi 14 oct. · 7 annonces',
   'les rangées « Pays » et « Impact » se voient sans un clic, en barres d’outils ; plus de bouton « Filtres » ni de panneau ; le titre dit le jour (« '+k1.calTitre+' »)');
@@ -539,8 +542,8 @@ ok(lgC.length===7&&lgC.every(x=>x.g==='mt-imp '+x.cls&&x.d==='USD'&&x.img&&x.cac
 // même, comme le reste de la ligne ; Échap la ferme et rend le focus à la ligne.
 const plaque=()=>p.evaluate(()=>{const o=document.getElementById('mt-nx'),pl=o&&!o.hidden&&o.querySelector('.mt-nx-p');
   return {vu:!!pl&&pl.getClientRects().length>0,foc:(document.activeElement&&document.activeElement.className)||''}});
-await p.click('#mt-b-chrono .mt-cal li.prochain .mt-cal-d');await p.waitForTimeout(450);
-const pq1=await plaque();await p.keyboard.press('Escape');await p.waitForTimeout(400);const pq2=await plaque();
+await p.click('#mt-b-chrono .mt-cal li.prochain .mt-cal-d');await p.clock.runFor(450);await p.waitForTimeout(100);
+const pq1=await plaque();await p.keyboard.press('Escape');await p.clock.runFor(400);await p.waitForTimeout(100);const pq2=await plaque();
 ok(pq1.vu&&!pq2.vu&&/\bmt-cal-t\b/.test(pq2.foc),'un clic sur le drapeau d’une ligne ouvre son explication ; Échap la ferme et rend le focus à la ligne');
 await p.click('.mt-cal-chip[data-mf="cal-d-EUR"]');await p.waitForTimeout(80);k1=await cal();rgC=await rangees();
 ok(k1.lignes.some(l=>/^11:00 EUR ECB President Speaks ·passe$/.test(l))&&!k1.lignes.some(l=>/GBP/.test(l))&&JSON.stringify(k1.pref.dev)==='["USD","EUR"]'
@@ -588,7 +591,7 @@ if(!mobile){
 if(mobile){const cc=await p.evaluate(()=>[...document.querySelectorAll('#mt .mt-cal-chip,#mt .mt-cj-d,#mt .mt-cj-fl')].filter(e=>e.getClientRects().length)
   .map(e=>{const r=e.getBoundingClientRect();return Math.round(r.width)+'×'+Math.round(r.height)}).filter(t=>t.split('×').some(v=>+v<40)));
   ok(!cc.length,'au doigt, les jours, les flèches et les pastilles des pays et de l’impact font au moins 40 px'+(cc.length?' : '+cc.join(', '):''))}
-await p.evaluate(()=>{document.querySelector('#mt-b-chrono .mt-cal-rail[data-r="p"]').scrollLeft=0});await p.waitForTimeout(200);
+await p.evaluate(()=>{document.querySelector('#mt-b-chrono .mt-cal-rail[data-r="p"]').scrollLeft=0});await p.waitForTimeout(200);await p.clock.runFor(100);
 await p.screenshot({path:S+'shots/mt_calendrier_'+W+'.png',clip:await p.evaluate(()=>{const b=document.querySelector('.mt-b-chrono').getBoundingClientRect(),c=document.querySelector('.mt-cal-st').getBoundingClientRect();
   return {x:b.x,y:Math.max(0,c.y-12),width:b.width,height:Math.min(b.bottom,innerHeight)-Math.max(0,c.y-12)}})});
 await p.evaluate(()=>{mtPref().cal.dev=['CNY'];mtGarder();mtRendreBloc('chrono')});k1=await cal();rgC=await rangees();
@@ -597,6 +600,7 @@ ok(/Aucune annonce avec tes filtres/.test(k1.vide)&&/9 annonces masquées/.test(
 await p.click('.mt-cal-vide .mt-lien[data-mf="cal-tout"]');await p.waitForTimeout(80);k1=await cal();
 ok(k1.pref.dev===null&&k1.lignes.length>=10&&sansZw(k1.vif)==='Calendrier : Tous les pays · tous impacts · 9 annonces ce jour-là.','« Tout afficher » : '+k1.lignes.length+' lignes');
 await p.evaluate(()=>{mtPref().cal={dev:['USD'],imp:['High','Medium','Low','Holiday']};mtGarder();mtRendreBloc('chrono')});
+await p.clock.resume();
 await p.evaluate(()=>{document.getElementById('mt').scrollTop=0});
 
 // ── Imminent (≤ 1 min) : l'horloge s'arrête à 50 s de l'annonce, puis avance pas à pas ──
@@ -1215,6 +1219,11 @@ if(!mobile){
     return {w:Math.round(g.width),n:B.length,memes:B.every(r=>Math.abs(r.left-B[0].left)<1&&Math.abs(r.width-B[0].width)<1),f:JSON.parse(localStorage.getItem('jd-mt')).format,
       e:getComputedStyle(document.querySelector('.mt-rz.e')).display}});
   ok(co.memes&&co.w<=560&&co.n===9&&co.f==='colonne'&&co.e==='none','format Colonne : une colonne de '+co.w+' px, '+co.n+' blocs, seule la hauteur se règle');
+  // Le calendrier assez large pour les codes des pays : chacun se lit en entier à côté de son drapeau, « Monde » (le globe des
+  // réunions du FMI, pays « All ») compris.
+  const cdC=await p.evaluate(()=>[...document.querySelectorAll('#mt-b-chrono .mt-cal li .mt-cal-d code')].filter(c=>c.getClientRects().length).map(c=>({t:c.textContent,ok:c.scrollWidth<=c.clientWidth})));
+  ok(cdC.length>=5&&cdC.some(c=>c.t==='Monde')&&cdC.every(c=>c.ok),'en Colonne, le code de chaque pays se lit en entier à côté de son drapeau, « Monde » compris ('
+    +[...new Set(cdC.map(c=>c.t+(c.ok?'':' coupé')))].join(', ')+')');
   await p.screenshot({path:S+'shots/mt_colonne_'+W+'.png'});
   await p.click('.mt-rail button:has-text("Mur")');await p.waitForTimeout(250);
 }
