@@ -662,6 +662,9 @@ function mtNxResultats(t){
 // du marché sur la Fed, l'indépendance de la Fed, les investissements d'un géant.
 var MT_NX_DECISION=/(?:^|:\s*)(?:the\s+)?(?:us\s+)?(?:fed|fomc|federal reserve)\s+(?:unexpectedly\s+|surprisingly\s+)?(cuts|holds|raises|keeps|leaves|lowers|hikes|cut|held|raised|kept|left|lowered|hiked)\b[^.]{0,40}\b(?:rates?|steady|unchanged|bps?|basis points)/i;
 var MT_NX_ATTENDU=/\b(?:as expected|in line with (?:expectations|forecasts)|widely expected|as anticipated)\b/i;
+// Garder les taux, une pause, attendre : « faucon » quand le marché attend des baisses (ou ne sait pas), sans surprise quand
+// il attend un statu quo, « colombe » quand la Fed penche vers une hausse (c'est alors ne pas monter les taux).
+var MT_NX_TIENT=/\b(?:signals? (?:a )?pause|pause ahead|on hold for|positioned to wait|can afford to (?:be patient|wait)|(?:favou?r(?:s|ed)?|support(?:s|ed)?|prefer(?:s|red)?|back(?:s|ed)?|argued for) (?:holding|keeping|leaving) (?:interest |policy )?(?:rates? )?(?:steady|unchanged|on hold))\b/i;
 // Une décision qui surprend (« unexpectedly », « more than expected ») : le plus gros mouvement possible un jour de Fed.
 var MT_NX_SURPRISE=/\b(?:unexpected(?:ly)?|surprise[sd]?|surprisingly|(?:more|bigger|larger|deeper) than expected)\b/i;
 var MT_NX_RECAP=/\b(?:steady|flat|mixed|little changed|subdued)\b[^.]{0,30}\bahead of\b|\bahead of\b[^.]{0,30}(?:speech|remarks|testimony|decision|meeting|data|report|cpi|payrolls)/i;
@@ -795,12 +798,16 @@ function mtNxLire(en,fr,o){
   if(A.theme==='inflation'&&A.ton&&A.ton!=='double'&&!A.niv&&!A.excl&&!A.amorti&&!L.horsUS)A.niv='important';
   // j) Une condition (« if », « unless ») : l'effet reste limité tant qu'elle n'est pas remplie.
   if(L.cond&&A.ton)A.ampleur=mtNxAmpPlus(A.ampleur,-1);
+  // k) Garder les taux, une pause, attendre (et rien d'autre de « faucon ») : selon le contexte de la Fed.
+  if(A.theme==='fed'&&L.type!=='decision'&&!L.pression&&(R.k==='inflation'||R.k==='equilibre')&&A.verdict==='defavorable'&&D&&!D.p&&D.n<=1&&!D.contraste
+    &&MT_NX_TIENT.test(en)&&!/\b(?:cuts?|cutting|easing|reductions?)\b/i.test(en)){L.tient=R.k;L.pen=true;A.verdict=R.k==='inflation'?'favorable':'neutre';A.ton=A.verdict==='neutre'?'':A.verdict}
   // La fiabilité : sûre (une formule nette, sans négation ni « mais »), probable, incertaine (aucun signal, un titre exclu).
   if(L.type==='theme'||L.type==='decision'||L.type==='discours'||L.type==='marche'){
     var nS=D?D.p+D.n:0;
     L.conf=!A.ton||A.excl?'basse':L.neg||L.contraste||L.cond||(D&&D.p&&D.n)?'moyenne':(A.theme==='fed'||nS>=2)?'haute':'moyenne';
     if((L.indep&&L.conf==='basse')||(L.type==='decision'&&L.conf==='haute'))L.conf='moyenne';
     if(L.type==='decision'&&L.surp&&A.ton&&!L.contraste)L.conf='haute';
+    if(L.tient)L.conf='moyenne';
     if(L.type==='theme'&&A.theme==='fed'&&A.qui)L.type='discours';
   }
   return A;
@@ -871,6 +878,7 @@ var MT_NX_TX={
       if(L.pression)return A.qui+(L.pTon==='favorable'?' presse la Fed de baisser ses taux':L.pTon==='defavorable'?' s’en prend à la politique de la Fed':' parle de la Fed')+' : ce n’est pas la Fed qui parle, et c’est elle qui décide.';
       if(L.nomme)return mtNxSelon(A,{favorable:'Une nomination à la Fed jugée plutôt « colombe » : des baisses de taux plus probables.',defavorable:'Une nomination à la Fed jugée plutôt « faucon » : moins de baisses de taux.',
         neutre:'Une nomination à la Fed : le marché la lit selon le profil du candidat, plutôt « colombe » ou plutôt « faucon ».'});
+      if(L.tient)return (q?q+' : ':'')+(L.tient==='inflation'?'garder les taux inchangés plutôt que de les monter — un signal plutôt « colombe » quand la Fed penche vers une hausse.':'garder les taux inchangés — ce que le marché attend déjà.');
       if(L.dec&&L.surp)return 'La Fed '+MT_NX_DEC[L.dec]+' ses taux'+(/(?:more|bigger|larger|deeper) than expected/i.test(A.t||'')?' plus que prévu':', contre toute attente')
         +mtNxSelon(A,{favorable:' : une surprise « colombe ».',defavorable:' : une surprise « faucon ».',neutre:'.'});
       if(L.dec)return 'La Fed '+MT_NX_DEC[L.dec]+' ses taux'+(L.deja?', comme prévu.':'.')+(L.deja?'':mtNxSelon(A,{favorable:' Le message penche vers d’autres baisses.',defavorable:' Le message penche vers une pause, voire un tour de vis.',double:' Le message part dans les deux sens.',neutre:''}));
@@ -1022,7 +1030,7 @@ function mtNxEt(L){return typeof mtEt==='function'?mtEt(L):L.join(', ')}
    est toujours « Nasdaq », dans le sens du verdict. Aucun mécanisme pour un verdict neutre (sauf une décision attendue). */
 var MT_NX_CH={
   'fed-faucon':[['Baisses de taux moins probables'],['Rendement à 2 ans',1]],'fed-colombe':[['Baisses de taux plus proches'],['Rendement à 2 ans',-1]],
-  'fed-deja':[['Décision attendue'],['Ton du communiqué']],'fed-indep':[['Indépendance de la Fed contestée'],['Dollar',-1],['Taux longs',1]],'fed-indep-non':[['Menace sur la Fed écartée'],['Taux longs',-1]],
+  'fed-deja':[['Décision attendue'],['Ton du communiqué']],'fed-indep':[['Indépendance de la Fed contestée'],['Dollar',-1],['Taux longs',1]],'fed-indep-non':[['Menace sur la Fed écartée'],['Taux longs',-1]],'fed-tient':[['Hausse de taux moins probable'],['Rendement à 2 ans',-1]],
   'prix+':[['Inflation',1],['Fed plus ferme'],['Rendements',1]],'prix-':[['Inflation',-1],['Baisses de taux plus proches'],['Rendements',-1]],
   'act+d':[['Économie',1],['Fed plus ferme'],['Rendements',1]],'act+f':[['Économie',1],['Profits',1]],'act+b':[['Économie',1],['Profits',1],['Rendements',1]],
   'act-f':[['Économie',-1],['Rendements',-1]],'act-d':[['Économie',-1],['Peur du ralentissement',1]],'act-b':[['Économie',-1],['Rendements',-1],['Peur du ralentissement',1]],
@@ -1047,6 +1055,7 @@ function mtNxChaineK(A){
   if(v==='neutre')return '';
   if(L.indep)return 'fed-indep';
   if(L.indepNon)return 'fed-indep-non';
+  if(L.tient)return 'fed-tient';
   // Des résultats d'entreprise lus dans un titre (L.res) ; le A.res d'une annonce du calendrier est son chiffre publié.
   if(L.res)return v==='double'?'res=':f?'res+':'res-';
   if(L.capex)return 'capex';
@@ -1170,6 +1179,8 @@ function mtNxNuances(A,o){
   if(L.neg)add('La tournure compte : « '+L.neg+' » dit l’inverse de ce que ses mots-clés laissent penser.');
   if(L.contraste)add('Le titre dit deux choses : le marché retient d’habitude ce qui vient après le « mais ».');
   if(L.cond)add('C’est conditionnel : l’effet reste limité tant que la condition n’est pas remplie.');
+  if(L.tient)add(L.tient==='inflation'?'La Fed penche vers une hausse de taux d’après les contrats fed funds : garder les taux inchangés, c’est ne pas les monter — plutôt « colombe » aujourd’hui.'
+    :'Le marché attend déjà un statu quo d’après les contrats fed funds : garder les taux inchangés ne le surprend pas.');
   if(R.k&&I&&I.type==='activite'&&(L.pen||A.verdict==='double'||A.avant))add(R.txt);
   if(S&&S.force==='légère')add('Une surprise légère : le marché peut l’ignorer, surtout si d’autres chiffres sortent à la même minute.');
   if(o.voisins&&o.voisins.n)add(o.voisins.n>1?o.voisins.n+' autres chiffres sont sortis à la même minute : '+(o.voisins.top?'le marché regarde d’abord '+o.voisins.top+'.':'celui-ci est le plus suivi.')

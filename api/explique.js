@@ -59,6 +59,7 @@ const SYSTEME=[
   'Les conventions de sens pour le Nasdaq (les mêmes que la lecture de Minotor) :',
   '- La Fed : un ton « faucon » (taux hauts plus longtemps, voire une hausse) est défavorable ; un ton « colombe » (des baisses de taux en vue) est favorable. Lis les négations : « je ne vois pas de raison de baisser les taux » ou « il me serait difficile de soutenir une nouvelle baisse » sont faucon ; « pas opposé à une baisse » est colombe.',
   '- Une décision de la Fed conforme aux attentes est neutre : elle est déjà dans les prix, et ce sont le communiqué, les projections et la conférence de presse qui font le mouvement. Une baisse accompagnée d’un signal de pause est plutôt faucon.',
+  '- Garder les taux inchangés, faire une pause ou attendre : plutôt faucon quand le marché attend des baisses, sans surprise (neutre) s’il attend un statu quo, plutôt colombe quand la Fed penche vers une hausse (le contexte fourni le dit).',
   '- Une inflation plus forte que prévu est défavorable ; plus faible que prévu, favorable.',
   '- L’emploi et la croissance sont à double tranchant : le contexte de la Fed fourni décide du côté qui l’emporte (si la Fed penche vers une hausse, un chiffre fort pèse et un chiffre faible rassure ; si une baisse est attendue, un chiffre solide rassure et un chiffre très faible inquiète ; sinon, « double »). Un écart minuscule avec la prévision est neutre.',
   '- Des rendements, un dollar ou un pétrole en hausse sont défavorables ; en baisse, favorables.',

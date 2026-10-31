@@ -128,7 +128,10 @@ rate cut » lu « colombe », « Supreme Court strikes down Trump's tariffs » l
 - **La sonde de fin de chantier** (31 octobre 2026 : ~130 titres et 80 annonces jamais vus passés dans le moteur ; chaque erreur
   est devenue un cas `S1`–`S22` ou `C18` de la batterie) : une négation **après** le signal (« rate cuts won't fix… », « further
   easing would not be appropriate », « a further reduction is far from assured ») → faucon, comme « only one cut », « favored
-  holding rates steady », « positioned to wait », « keep inflation elevated » ; « risks to employment have shifted to the
+  holding rates steady », « positioned to wait », « keep inflation elevated » (garder les taux, une pause, attendre — `MT_NX_TIENT` —
+  suivent le contexte de la Fed : faucon quand le marché attend des baisses ou ne sait pas, neutre quand il attend un statu quo,
+  **colombe quand la Fed penche vers une hausse** — « Hausse de taux moins probable › Rendement à 2 ans ▼ › Nasdaq ▲ », lecture
+  probable selon le contexte de la Fed) ; « risks to employment have shifted to the
   downside », « not worried about inflation », « rates can come down » → colombe ; **une décision qui surprend**
   (`MT_NX_SURPRISE` : « unexpectedly », « more than expected ») → lecture sûre, « La Fed relève ses taux, contre toute attente :
   une surprise « faucon » » (toute décision : ampleur forte) ; « FOMC Minutes: », « Fed Statement: » nommés en français
@@ -248,7 +251,7 @@ rate cut » lu « colombe », « Supreme Court strikes down Trump's tariffs » l
   expliqué (une fois pour tous les membres pendant 24 h) ; leviers : effort `low`, un modèle plus léger, l’IA seulement quand la
   lecture à règles n'est pas « sûre ».
 - **Tests** : `mtnews.mjs` (sans navigateur : la batterie `mt-news-cas.json` — 198 titres, 18 annonces, écrits à la main, 100 % des
-  attentes, aucun verdict à l'envers —, les 16 cas du contexte de la Fed, 12 tournures de la Fed, la pression politique, la menace
+  attentes, aucun verdict à l'envers —, les 22 cas du contexte de la Fed, 12 tournures de la Fed, la pression politique, la menace
   écartée, une nomination, les unités, 9 formats de résultats, l'anglais seul = avec la traduction, la cohérence des textes sur ~500
   lectures — dont un chiffre tombé jamais lu comme des résultats —, les vrais titres de `mt-news.json`, les champs de Learning, la
   réaction observée sur des bougies fabriquées) ; `mtrade.mjs` (la plaque v2, « Comprendre ce chiffre » et son mécanisme, l'IA v2

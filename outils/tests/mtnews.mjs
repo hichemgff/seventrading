@@ -4,7 +4,8 @@
 //   node mtnews.mjs
 // Ce qu'il vérifie :
 //  · la batterie mt-news-cas.json (198 titres, 18 annonces, écrits à la main) : 100 % des attentes, aucun verdict à l'envers ;
-//  · les 16 cas du contexte de la Fed (une Fed qui penche vers une hausse, une baisse attendue, un statu quo, inconnu) ;
+//  · les 22 cas du contexte de la Fed (une Fed qui penche vers une hausse, une baisse attendue, un statu quo, inconnu ; les chiffres
+//    et « garder les taux inchangés », « colombe » quand la Fed penche vers une hausse) ;
 //  · les tournures de la Fed (négations, doubles négations, « mais », conditions), la pression politique sur la Fed (un
 //    responsable politique n'est pas la Fed), une nomination, qui parle des droits de douane ;
 //  · un chiffre publié (annonce tombée) jamais lu comme des résultats d'entreprise ;
@@ -63,7 +64,7 @@ ok(!ko.length&&!opp,'la batterie : '+(n-ko.length)+' cas sur '+n+' justes, '+opp
 // ══════════ 2. Le contexte de la Fed : le verdict d'un chiffre à double tranchant ══════════
 const kr=[];let nr=0;
 J.regimes.forEach(R=>{regime(R.k);R.cas.forEach(c=>{nr++;const A=lire(c.t);if(A.verdict!==c.v)kr.push('['+(R.k||'inconnu')+'] '+c.t.slice(0,58)+' → '+A.verdict+' (attendu '+c.v+')')})});
-ok(!kr.length&&nr===16,'le contexte de la Fed : '+(nr-kr.length)+' cas sur '+nr+(kr.length?' — '+kr.join(' | '):''));
+ok(!kr.length&&nr===22,'le contexte de la Fed : '+(nr-kr.length)+' cas sur '+nr+(kr.length?' — '+kr.join(' | '):''));
 regime('inflation');
 {const A=lire('US Non Farm Payrolls Actual 254K (Forecast 140K, Previous 159K)'),L=lec(A),R=ctx.mtNxRegime();
   ok(R.k==='inflation'&&/55 %/.test(R.txt)&&/contrats fed funds/.test(R.txt)&&A.verdict==='defavorable'&&/selon le contexte de la Fed/.test(L.cf.t)&&L.cf.k==='moyenne'&&L.nu.some(x=>x===R.txt),
