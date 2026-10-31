@@ -81,6 +81,9 @@ des cicatrices (et l'autopsie) et la section « Ton profil » (radar et signatur
 - **Le panel de testeurs simulés** (`founder/testeurs/`, 14 octobre 2026) ne compte pas comme des retours d'utilisateurs : ne pas
   s'en servir pour fixer les priorités ni le citer comme tel (choix de l'utilisateur, 26 octobre 2026 : « c'est erroné, ne prends
   pas en compte ça »). Les vrais retours viennent de lui et de ses proches qui testent.
+- **L'Empire est masqué, pas retiré** (31 octobre 2026 : « masque empire pour l'instant mais ne l'efface surtout pas ») : capsule
+  grise « Bientôt » au menu, panneau « Bientôt disponible » par toutes les portes (menu, ⌘K, G puis E, `#empire`, le monde 3D) ; ne
+  rien en effacer ni le rouvrir sans l'utilisateur ; un seul interrupteur, `EMP_DISPO` (`outils/empire/bientot.js`) — note `empire`.
 - Taux de change par défaut : 1 € = 1,13345 $US (`B30_TAUX_DEFAUT`).
 - Heure de référence : **Paris** (`parisNow()`, `todayISO()`). Une date seule (`AAAA-MM-JJ`) ne passe jamais telle
   quelle à `new Date()` (lue en UTC, elle recule d'un jour à l'ouest de Greenwich) ; les dates écrites
@@ -113,7 +116,7 @@ note : `outils/<zone>/**` et les tests de la zone).
 | `demo` | les comptes démo (rien ne se mêle au réel) |
 | `communaute`, `-2`, `-3` | la Communauté : socle, Comparer, Classement, Fil, Explorer, profils, mur |
 | `communaute-donnees` | collections Firestore de la Communauté et règles publiées (privé, annuaire, vocaux, direct, conversations) |
-| `communaute-plein`, `communaute-replays`, `communaute-pass` | plein écran, messages, marché ; Replays, sondages ; le Pass et @mentions |
+| `communaute-plein`, `communaute-replays`, `communaute-pass` | plein écran, messages, marché ; Replays, sondages, le rythme des rejeux ; le Pass et @mentions |
 | `comparateur`, `-2` | le comparateur de prop firms, ses données, guides, correctifs Firestore, marchés, popularité |
 | `propfirms-cycles` | logos des firmes, création d'un compte depuis le comparateur, Cycles, Réinvestir |
 | `trading`, `-2` | le Mode Trading, l'assistant, les news expliquées, la bibliothèque, les fonctions `api/` du marché |
@@ -122,7 +125,7 @@ note : `outils/<zone>/**` et les tests de la zone).
 | `compta` | la comptabilité, le centre d'ajout, la lecture des captures (OCR), le bilan |
 | `stats`, `stats-marche` | les Statistiques (une seule page, l'argent réel) ; « Le marché » et le marché lu pour ta stratégie |
 | `coffre`, `calendrier`, `objectifs`, `discipline`, `accueil` | chaque section, une note |
-| `empire`, `monde` | la page de l'Empire ; le monde 3D grec |
+| `empire`, `monde` | la page de l'Empire (fermée pour l'instant : « Bientôt disponible », `EMP_DISPO`) ; le monde 3D grec |
 | `learning` | Learning, le dictionnaire, le survol des termes |
 | `admin` | l'admin, le suivi (`presence/`, `evenements/`), suspendre ou supprimer un membre (`api/membre.js`) |
 | `barre-acces`, `onboarding` | messages maison, barre du haut, notifications, logo, accès, préchargeur ; onboarding, visite guidée |
@@ -182,8 +185,8 @@ note : `outils/<zone>/**` et les tests de la zone).
 - **Économiser les tokens** : des sorties courtes (`2>&1 | tail -30`, les échecs seulement), une capture regardée seulement quand
   le visuel est en jeu, la page de production hachée sans être affichée, pas de grosse page web dans le contexte, peu de
   sous-agents (chacun repart de zéro avec ce fichier).
-- `base.mjs` sert la page avec des données fictives, attend le préchargeur, coupe le moment du certificat (`JD_MOMENT=false`) et
-  sert un agenda vide. Deux files de tests lancées en même temps se décalent par `JD_PORT` d'au moins 1 000.
+- `base.mjs` sert la page avec des données fictives, attend le préchargeur, coupe le moment du certificat (`JD_MOMENT=false`), garde
+  l'Empire ouvert (`JD_EMPIRE=0` : fermé comme en production, `empbientot.mjs`) et sert un agenda vide. Deux files de tests lancées en même temps se décalent par `JD_PORT` d'au moins 1 000.
 - `seance.mjs` et `obj.mjs` supposent un jour de semaine ; sous charge, un échec d'horloge se relance seul avant d'être cru.
   Jamais `pkill -f` pour arrêter un serveur ou un émulateur : son numéro de processus.
 
