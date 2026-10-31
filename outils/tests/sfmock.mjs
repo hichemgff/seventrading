@@ -100,7 +100,7 @@ export async function communaute(p,opts={}){
         if(!o)throw mkRefus();
         if(op==='delete'){if((o.vend===u&&o.etat==='retire')||((o.vend===u||o.ach===u)&&o.etat==='vendu'&&o.ra===true&&o.rv===true))return;throw mkRefus()}
         if(m.etat==='vendu'){const res=!!(o.res&&now<o.res.fin), pour=res&&o.res.a===u;
-          if(o.etat!=='ouvert'||o.vend===u||!(now<o.exp)||!seul(['etat','ach','aps','vendu','pxv'])||m.ach!==u||!Number.isInteger(m.vendu)
+          if(o.etat!=='ouvert'||o.vend===u||!(now<o.exp)||!seul(['etat','ach','aps','vendu','pxv'])||m.ach!==u||!Number.isInteger(m.vendu)||typeof m.aps!=='string'||m.aps.length>40
             ||!(pour?m.pxv===o.res.px:(!res&&m.pxv===o.px)))throw mkRefus();return}
         if(seul(['ra'])&&m.ra===true&&o.etat==='vendu'&&o.ach===u)return;
         if(seul(['rv'])&&m.rv===true&&o.etat==='vendu'&&o.vend===u)return;

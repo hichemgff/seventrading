@@ -248,8 +248,9 @@ semaine d'avant), `k` et, pour le lot 3, `eq.a`, `eq.p`, `eq.m` (QuantKid : a-cy
   Pass relu après l'attente** : `P.cles[code] = ms`, `psDonner(P, récompense, 'Clé secrète MOT-XXXXX', 'cle')`, `psChange(true)`,
   **`psSauverVite()`**. `permission-denied` → « Les clés secrètes ne sont pas encore ouvertes. » ; le réseau → « La clé n'a pas pu
   être vérifiée. Réessaie dans un instant. »
-- **La récompense assainie** (`pskRecompense`) : des deltas (20 000 au plus), des coffres connus (5 au plus), un objet du catalogue ;
-  **jamais d'alpha** ; rien de valable → « Cette clé n'ouvre plus rien. »
+- **La récompense assainie** (`pskRecompense`) : des deltas (20 000 au plus), des coffres connus (5 au plus), un objet **échangeable**
+  (`pskObjetOk` : ni de départ, ni de la piste, ni du treizième travail — le panneau d'admin ne propose que ceux-là, relecture de
+  l'intégration) ; **jamais d'alpha** ; rien de valable → « Cette clé n'ouvre plus rien. »
 - Réussie : « Clé déverrouillée · Coffre de Midas » (le message et `psToast`) ; **un coffre reçu** : « Ouvrir maintenant » et le
   panneau passe à ce coffre. Les messages ne sont ni rouges ni verts (une coche ou une croix grise).
 - **Au doigt** (640 px et moins) : le champ et « Déverrouiller » à 44 px, le texte du champ en 16 px (iOS n'agrandit pas la page),

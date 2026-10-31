@@ -322,7 +322,54 @@ await page('vitrine');
 R=await p.evaluate(()=>{const A=psAgora(),P=psEtat();const it=A.items.find(id=>!psPossede(P,id)&&psPrixAgora(id)<=P.dr);if(!it)return {n:document.querySelectorAll('#ps .ps-agc').length,ok:true};
   const r=psAcheter(it);return {n:document.querySelectorAll('#ps .ps-agc').length,ok:!!r.ok&&psEtat().inv[it]===1}});
 ok(R.n===6&&R.ok,'sans règle : la vitrine des dieux marche (six objets, acheter)');
+// Sans règle, rien ne mène à une page fermée : l'aperçu du Trésor garde « Vendre à la Néo-Agora » sans « Mettre en vente au
+// marché », « Trouver d'autres avatars › » ouvre le trésor des avatars ; « Le marchand d'Hermès » attend (« Le marché ouvre
+// bientôt », sans « Y aller ») et le treizième travail se juge sur les onze autres (rendu aux douze quand le marché ouvre).
+// (l'aperçu lui-même, pscApercuPanneau : à l'ordinateur dans sa colonne, au téléphone dans la feuille du bas)
+R=await p.evaluate(()=>{PSM.ko='regle';PSU.col='cadre';PSU.rar='tout';PSU.miens=false;PSU.vu='c-bronze';psOnglet('collection');
+  const a=document.createElement('div');a.innerHTML=pscApercuPanneau('c-bronze','');
+  return {b:[...a.querySelectorAll('button')].map(b=>b.textContent.trim()),peut:psmPeutVendre('c-bronze'),ouv:psmVendreOuvrir('c-bronze'),o:PSU.onglet}});
+ok(R.b.some(t=>/^Vendre à la Néo-Agora/.test(t))&&!R.b.some(t=>/Mettre en vente au marché/.test(t))&&!R.peut&&R.ouv===false&&R.o==='collection',
+  'sans règle, l’aperçu du Trésor : « Vendre à la Néo-Agora », jamais « Mettre en vente au marché » (une page fermée)');
+await p.evaluate(()=>{PSC.ouv='a';psOnglet('carte')});await p.waitForTimeout(500);
+await p.evaluate(()=>{const b=[...document.querySelectorAll('#ps .psc-plus')].find(e=>e.getClientRects().length);if(b)b.click()});await p.waitForTimeout(600);
+R=await p.evaluate(()=>({o:PSU.onglet,col:PSU.col,ag2:PSU.ag2}));
+ok(R.o==='collection'&&R.col==='avatar','sans règle, « Trouver d’autres avatars › » ouvre le trésor des avatars, pas le marché fermé ('+R.o+', '+R.col+')');
+await p.evaluate(()=>psOnglet('defis'));await p.waitForTimeout(600);
+R=await p.evaluate(()=>{const C=psCalc(), s=psSai(C.P,C.S), sv=JSON.stringify(s), j=psDec(C.S.de,2), jv=C.P.j[j];
+  // les échanges d'avant (une vente, des achats) ont fait le marchand : sa saison remise à zéro le temps du contrôle
+  s.mk=0;PS.ver++;PS.memo=null;psOnglet('defis');
+  const li=document.querySelector('#ps .ps-trv[data-tr="tr-marchand"]'), r={att:li?li.textContent:'',aller:!!(li&&li.querySelector('.ps-lien')),ferme:psMarcheFerme()};
+  C.P.j[j]=Object.assign({},jv,{dsc:40,eq:30,dp:20,vis:60,pub:15,com:60,lk:200,nt:30});Object.assign(s,{co:15,dj:60,sw:8,mk:0});PS.ver++;PS.memo=null;
+  let L=psTravaux();r.t13={v:L[12].v,q:L[12].q,fait:L[12].fait};
+  psOnglet('defis');const l=document.querySelector('#ps .ps-trv[data-tr="tr-13"]');r.l13=l?l.textContent.replace(/\s+/g,' '):'';r.recl=!!(l&&l.querySelector('.ps-recl'));
+  PSM.ko='';PS.ver++;PS.memo=null;L=psTravaux();r.ouv={v:L[12].v,q:L[12].q,fait:L[12].fait,att:!!L.find(e=>e.x.id==='tr-marchand').attend};
+  PSM.ko='regle';
+  if(jv===undefined)delete C.P.j[j];else C.P.j[j]=jv;Object.assign(s,JSON.parse(sv));PS.ver++;PS.memo=null;psOnglet('defis');
+  return r});
+ok(/Le marché ouvre bientôt/.test(R.att)&&!R.aller&&R.ferme,'sans règle, « Le marchand d’Hermès » attend : « Le marché ouvre bientôt », sans « Y aller › »'+(R.ferme?'':' — marché vu ouvert')+(R.aller?' — encore « Y aller »':'')+' ('+sp(R.att)+')');
+ok(R.t13.q===11&&R.t13.v===11&&R.t13.fait&&/Les onze travaux ouverts de la saison/.test(R.l13)&&/11 \/ 11/.test(R.l13)&&R.recl,'… et le treizième se juge sur les onze autres : « 11 / 11 », « Réclamer »');
+ok(R.ouv.q===12&&R.ouv.v===11&&!R.ouv.fait&&!R.ouv.att,'le marché ouvert : le marchand compte de nouveau, le treizième attend les douze');
+await shot('ferme-travaux');
+// La bascule se voit sans autre geste : le règlement apprend l'absence des règles (le Pass se redessine, l'onglet Défis compris),
+// puis leur publication (le marchand compte de nouveau, « Y aller »).
+R=await p.evaluate(async()=>{const C=psCalc(), s=psSai(C.P,C.S), mk0=s.mk;s.mk=0;PSM.ko='';PS.ver++;PS.memo=null;psOnglet('defis');
+  const ligne=()=>{const li=document.querySelector('#ps .ps-trv[data-tr="tr-marchand"]');return {att:!!(li&&li.querySelector('.ps-trv-att')),aller:!!(li&&li.querySelector('.ps-lien'))}};
+  const r={avant:ligne()};
+  PSM.regle=null;await psmRegler(true);r.ferme=ligne();r.ko=PSM.ko;
+  window.__marcheKo=false;PSM.regle=null;await psmRegler(true);r.ouvert=ligne();r.ko2=PSM.ko;
+  window.__marcheKo=true;s.mk=mk0;PSM.ko='regle';PS.ver++;PS.memo=null;psOnglet('defis');return r});
+ok(R.avant.aller&&R.ferme.att&&!R.ferme.aller&&R.ko==='regle'&&R.ouvert.aller&&!R.ouvert.att&&R.ko2==='',
+  'le règlement apprend l’absence des règles, puis leur publication : l’onglet Défis se redessine seul (« Le marché ouvre bientôt », puis « Y aller »)');
 await p.evaluate(()=>{window.__marcheKo=false;PSM.ko='';PSM.koOff=''});
+// Deux notifications différentes du Pass, venues de deux appareils, restent deux (ntfSig : l'insigne, l'offre, la vente) ; la même,
+// relevée par les deux, n'en fait qu'une.
+R=await p.evaluate(()=>{const t=Date.now(), n=(id,x)=>Object.assign({id,t:'pass',ts:t},x), ids=o=>((o&&o.liste)||[]).map(x=>x.id).sort().join(',');
+  const a=ntfFusion({liste:[n('ici-w3',{quoi:'insigne',ins:'w3:2026-10-19'})]},{liste:[n('la-m3',{quoi:'insigne',ins:'m3:2026-09',ts:t-60000})]},{liste:[]});
+  const b=ntfFusion({liste:[n('ici-o1',{quoi:'mk-offre',oid:'of-1',lid:'l1',px:250})]},{liste:[n('la-o2',{quoi:'mk-offre',oid:'of-2',lid:'l2',px:300,ts:t-60000})]},{liste:[]});
+  const c=ntfFusion({liste:[n('ici-o1',{quoi:'mk-offre',oid:'of-1',lid:'l1',px:250})]},{liste:[n('la-o1',{quoi:'mk-offre',oid:'of-1',lid:'l1',px:250,ts:t-60000})]},{liste:[]});
+  return {a:ids(a),b:ids(b),c:ids(c)}});
+ok(R.a==='ici-w3,la-m3'&&R.b==='ici-o1,la-o2'&&R.c==='ici-o1','deux appareils : deux insignes, deux offres restent deux ; la même offre relevée par les deux n’en fait qu’une ('+R.a+' | '+R.b+' | '+R.c+')');
 
 /* ── 9. L'interface : le clavier, la recherche, les genres, le tri ── */
 await page('vitrine');

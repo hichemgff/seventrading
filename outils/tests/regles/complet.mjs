@@ -2,7 +2,7 @@
 // 2026, plus les messages privés, plus les mentions du 23 octobre 2026, plus la suspension d'un membre du 25 octobre 2026)
 // dans l'émulateur Firestore de Google : les 50 scénarios des conversations, 18 sur les mentions et le Pass publié, 35 sur
 // la suspension d'un membre et ce que les admins effacent, puis 28 contrôles des règles d'avant (131 en tout) ; depuis le
-// 31 octobre 2026, le Pass : 75 sur le marché des traders (marche, marcheOffres) et 23 sur les clés secrètes (passCles), soit 229.
+// 31 octobre 2026, le Pass : 77 sur le marché des traders (marche, marcheOffres) et 23 sur les clés secrètes (passCles), soit 231.
 // Le jar cloud-firestore-emulator et @firebase/rules-unit-testing
 // s'installent hors du dépôt, comme pour conversations.mjs :
 //   java -jar cloud-firestore-emulator-v1.19.8.jar --host=127.0.0.1 --port=8095   puis   node complet.mjs 8095 [fichier]
@@ -219,6 +219,8 @@ await t('acheter moins cher que le prix',assertFails(updateDoc(doc(B,'marche','a
 await t('acheter en changeant le prix',assertFails(updateDoc(doc(B,'marche','alice-1'),achat('bob','Bob',100,{px:100}))));
 await t('acheter et se dire réglé du même coup',assertFails(updateDoc(doc(B,'marche','alice-1'),achat('bob','Bob',12000,{ra:true}))));
 await t('un membre suspendu n’achète pas',assertFails(updateDoc(doc(SUS,'marche','alice-1'),achat('zoe','Zoe',12000))));
+await t('acheter avec un pseudo de 41 caractères',assertFails(updateDoc(doc(B,'marche','alice-1'),achat('bob','B'.repeat(41),12000))));
+await t('acheter avec un pseudo qui n’est pas un texte',assertFails(updateDoc(doc(B,'marche','alice-1'),achat('bob',{x:'B'.repeat(5000)},12000))));
 await t('acheter au prix affiché',assertSucceeds(updateDoc(doc(B,'marche','alice-1'),achat('bob','Bob',12000))));
 await t('l’acheter une deuxième fois (déjà vendue)',assertFails(updateDoc(doc(C,'marche','alice-1'),achat('carol','Carol',12000))));
 await t('acheter une annonce expirée',assertFails(updateDoc(doc(B,'marche','alice-exp'),achat('bob','Bob',12000))));

@@ -1,8 +1,10 @@
 ---
 paths:
-  - "outils/communaute/{pass,pass-donnees,pass-cosmetiques,pass-3d,mentions}.*"
+  - "outils/communaute/{pass,pass-donnees,pass-cosmetiques,pass-3d,pass-marche,pass-carte,pass-cles,mentions}.*"
   - "outils/tests/pass.mjs"
   - "outils/tests/passdemo.mjs"
+  - "outils/tests/passmarche.mjs"
+  - "outils/tests/passcles.mjs"
   - "outils/tests/mentions.mjs"
 ---
 # Le Pass de la Communauté et taguer un trader

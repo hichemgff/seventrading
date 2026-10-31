@@ -168,7 +168,8 @@ notifications également » ; un lecteur en avait relevé 18, chacun rejoué par
   (`ntfSortirVue`, dans le `onclick` de `ntfAllerJS` et dans `notifRepondre`) : une mention, le Pass, le swing et un message sont
   menés par leur module avant `notifAller` ;
 - deux appareils qui relèvent le même événement en même temps (chacun son identifiant, l'instant y entre) : la fusion n'en garde
-  qu'un (`ntfSig`, `ntfSansDoublon` : un like, un abonné, un commentaire, un signalement, le niveau du Pass, une position sans stop,
+  qu'un (`ntfSig`, `ntfSansDoublon` : un like, un abonné, un commentaire, un signalement, le niveau du Pass — un insigne, une vente ou une offre du marché par son
+  identifiant (`ins`, `lid`, `oid` : deux différents ne se confondent plus) —, une position sans stop,
   à un quart d'heure près) — l'écriture d'un bloc d'autrefois n'en laissait qu'un ;
 - une position publiée en Swing est suivie aussitôt (`swmPublier` → `notifPostNeuf`) : sans elle, ses premiers likes n'étaient
   qu'une photo.

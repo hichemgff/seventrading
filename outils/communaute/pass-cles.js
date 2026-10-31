@@ -2,8 +2,8 @@
    LE PASS : LES CLÉS SECRÈTES (outils/communaute/pass-cles.js, préfixe psk, état PSK)
    Le « Have a secret key? » du Prop Pass de Lucid, au langage de Minotor (31 octobre 2026, lot 2 du Pass) : une clé
    (« ARIANE-7KQ2X ») que les deux admins créent pour un live, un concours, un ami. Elle donne des deltas (20 000 au plus),
-   des coffres (5 au plus) ou un objet — jamais de l'alpha, qui reste celui de la saison —, à un nombre de traders choisi,
-   jusqu'à une date.
+   des coffres (5 au plus) ou un objet échangeable (jamais un objet de départ, de la piste ni du treizième travail :
+   pskObjetOk) — jamais de l'alpha, qui reste celui de la saison —, à un nombre de traders choisi, jusqu'à une date.
    · passCles/{code} = {r:{dr} | {co, n} | {o}, max, n, fin (ms), pris:{uid: ms}, cree, par, note} : un membre la lit par son
      code (jamais la liste) et l'utilise une fois, en transaction (n + 1 et pris.<lui>), avant sa fin, tant qu'il en reste.
      Ce que dit le document n'est jamais pris tel quel : la récompense est assainie (pskRecompense).
@@ -38,14 +38,17 @@ function pskAffiche(c){
   for(var i=0;i<PSK_MOTS.length;i++){var w=PSK_MOTS[i];if(c.indexOf(w)===0&&c.length===w.length+5)return w+'-'+c.slice(w.length)}
   return c;
 }
-// La récompense d'une clé, assainie : des deltas (20 000 au plus), des coffres connus (5 au plus), un objet du catalogue ;
-// jamais d'alpha. Rien de valable : null.
+// Un objet qu'une clé peut donner : un objet échangeable du catalogue. Ceux de départ, de la piste de la saison (excl) et du
+// treizième travail restent à ceux qui les gagnent — ni clé, ni coffre, ni Néo-Agora, ni marché (comme psmEchangeable).
+function pskObjetOk(id){var o=typeof id==='string'?psObjet(id):null;return !!(o&&!o.excl&&!o.depart)}
+// La récompense d'une clé, assainie : des deltas (20 000 au plus), des coffres connus (5 au plus), un objet échangeable ;
+// jamais d'alpha. Rien de valable : null (une clé vers un objet de la piste : « Cette clé n'ouvre plus rien »).
 function pskRecompense(r){
   if(!r||typeof r!=='object'||Array.isArray(r))return null;
   var R={}, dr=Math.floor(Number(r.dr)), n=Math.floor(Number(r.n));
   if(isFinite(dr)&&dr>0)R.dr=Math.min(PSK_DR_MAX,dr);
   if(typeof r.co==='string'&&Object.prototype.hasOwnProperty.call(PS_COFFRES,r.co)){R.co=r.co;R.n=Math.max(1,Math.min(PSK_CO_MAX,isFinite(n)?n:1))}
-  if(typeof r.o==='string'&&psObjet(r.o))R.o=r.o;
+  if(pskObjetOk(r.o))R.o=r.o;
   return R.dr||R.co||R.o?R:null;
 }
 function pskRecLib(R){
@@ -188,13 +191,13 @@ function pskAdminHTML(){
   +'</section>';
 }
 function pskCoffreCourt(t){return {bronze:'Hermès',argent:'Ploutos',or:'Midas',minotaure:'Minotaure'}[t]||t}
-// Le choix d'un objet : une liste maison (radiogroup), filtrée par un champ.
+// Le choix d'un objet : une liste maison (radiogroup), filtrée par un champ ; seulement les objets échangeables (pskObjetOk).
 function pskObjetsHTML(){
   var A=PSK.adm, q=String(A.q||'').trim().toLowerCase();
-  var L=Object.keys(PS_OBJ||{}).filter(function(id){var o=PS_OBJ[id];return !q||o.nom.toLowerCase().indexOf(q)>=0||(PS_RARE[o.r]&&PS_RARE[o.r].nom.toLowerCase().indexOf(q)===0)})
+  var L=Object.keys(PS_OBJ||{}).filter(function(id){var o=PS_OBJ[id];return pskObjetOk(id)&&(!q||o.nom.toLowerCase().indexOf(q)>=0||(PS_RARE[o.r]&&PS_RARE[o.r].nom.toLowerCase().indexOf(q)===0))})
     .sort(function(a,b){return PS_RARE[PS_OBJ[b].r].rang-PS_RARE[PS_OBJ[a].r].rang||PS_OBJ[a].nom.localeCompare(PS_OBJ[b].nom,'fr')});
   // l'objet choisi reste visible : un filtre qui l'écarte choisit le premier de ce qu'il montre
-  if(A.o&&!psObjet(A.o))A.o='';
+  if(A.o&&!pskObjetOk(A.o))A.o='';
   if(L.length&&L.indexOf(A.o)<0)A.o=L[0];
   return '<input id="psk-q" class="psk-q" type="text" autocomplete="off" placeholder="Chercher un objet" aria-label="Chercher un objet" value="'+esc(A.q)+'" oninput="PSK.adm.q=this.value;pskObjetsMaj()">'
     +'<div class="psk-objs" id="psk-objs" role="radiogroup" aria-label="Quel objet" onkeydown="psSegTouche(event)">'+(L.length?L.map(function(id){var o=PS_OBJ[id], on=id===A.o;
@@ -261,7 +264,7 @@ async function pskCreer(){
   var A=PSK.adm, r=null;
   if(A.genre==='dr'){var dr=pskEntier(A.dr,1,PSK_DR_MAX);if(dr==null){pskAdmMsg('Des deltas : un nombre de 1 à '+psNb(PSK_DR_MAX)+'.','non');return}r={dr:dr}}
   else if(A.genre==='co'){var n=pskEntier(A.n,1,PSK_CO_MAX);if(!PS_COFFRES[A.co]||n==null){pskAdmMsg('Des coffres : de 1 à '+PSK_CO_MAX+'.','non');return}r={co:A.co,n:n}}
-  else{if(!psObjet(A.o)){pskAdmMsg('Choisis un objet.','non');return}r={o:A.o}}
+  else{if(!pskObjetOk(A.o)){pskAdmMsg('Choisis un objet.','non');return}r={o:A.o}}
   var max=pskEntier(A.max,1,PSK_MAX);if(max==null){pskAdmMsg('Combien de traders : un nombre de 1 à '+psNb(PSK_MAX)+'.','non');return}
   var val=PSK_DUREES.some(function(x){return x[0]===A.val})?A.val:30;
   var F=window.fbFns, db=window.fbDb;if(!F||!F.doc||!F.getDoc||!F.setDoc){pskAdmMsg(PSK_MSG.reseau,'non');return}

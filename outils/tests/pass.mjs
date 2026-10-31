@@ -395,6 +395,11 @@ ok(R.on&&R.t==='La saison 1 se referme'&&R.vu&&R.part,'un clic la rouvre : le bi
 await p.keyboard.press('Escape');await p.waitForTimeout(400);
 R=await p.evaluate(()=>{const a=document.activeElement;return {on:document.getElementById('ps-fin').classList.contains('on'),foc:!!(a&&(a.classList.contains('ps-tx-bil')||a.id==='ps-t-activite'))}});
 ok(!R.on&&R.foc,'Échap la ferme, le focus revient au Grand Livre');
+// 70 mouvements plus tard (des coffres, des clés, le marché…) : la ligne de la fin de saison reste au Grand Livre, après les 40
+// derniers, avec son « Revoir le bilan » (psTx la garde au-delà des 60) — c'est le seul chemin vers la feuille et son image.
+R=await p.evaluate(()=>{const P=psEtat();for(let i=0;i<70;i++)psTx(P,{k:'essai',l:'Essai '+i,dr:1});PS.ver++;PS.memo=null;psOnglet('activite');
+  return {n:P.tx.length,fin:P.tx.findIndex(t=>t.k==='fin'),b:document.querySelectorAll('#ps .ps-tx li.fin .ps-tx-bil').length,li:document.querySelectorAll('#ps .ps-tx>li').length}});
+ok(R.n===61&&R.fin===60&&R.b===1&&R.li===41,'70 mouvements plus tard : la fin de saison reste au Grand Livre (après les 40 derniers), « Revoir le bilan » aussi ('+R.n+' lignes, la fin au rang '+R.fin+')');
 // Après une absence d'une saison entière (la 2 passée sans venir) : « Ce qui commence » et la capsule disent la saison en cours.
 R=await p.evaluate(()=>{const s1=Object.assign({},PS_SAISONS[1]), s2=Object.assign({},PS_SAISONS[2]);
   PS_SAISONS[1].de=psDec(psAuj(),-30);PS_SAISONS[1].a=psDec(psAuj(),-1);PS_SAISONS[2].de=psAuj();
@@ -842,12 +847,14 @@ R=await p.evaluate(()=>({tabs:[...document.querySelectorAll('#ps-tabs [role=tab]
   carte:!!document.querySelector('#psc-carte .ps-tc'),sel:document.getElementById('ps-t-carte').getAttribute('aria-selected'),
   rg:(document.querySelector('#psc-o-a [role=radiogroup]')||{getAttribute(){}}).getAttribute('aria-label'),ops:[...document.querySelectorAll('#psc-o-a [role=radio]')].map(b=>b.dataset.id).join(','),
   ex:document.getElementById('psc-r-a').getAttribute('aria-expanded'),ps:(document.querySelector('#psc-r-pseudo .psc-row-v')||{}).textContent,
+  psw:(v=>v?v.scrollWidth-v.clientWidth:-1)(document.querySelector('#psc-r-pseudo .psc-row-v')),
   // l'ordre attendu : « Ta photo », puis les avatars possédés (un coffre ouvert plus haut a pu en donner un autre), du plus rare au moins rare
   att:','+Object.keys(PS_OBJ).filter(id=>PS_OBJ[id].t==='avatar'&&psCalc().P.inv[id]).sort((a,b)=>PS_RARE[PS_OBJ[b].r].rang-PS_RARE[PS_OBJ[a].r].rang||(PS_OBJ[a].nom<PS_OBJ[b].nom?-1:1)).join(',')}));
 ok(R.tabs==='saison,defis,coffres,agora,collection,carte,succes,activite'&&R.sel==='true','huit onglets : « Ma carte » entre Trésor et Succès');
 ok(R.rows==='pseudo,a,c,b,p,t,q,m,ch,in'&&R.carte,'Ma carte : dix sections (pseudo, avatar, cadre, bannière, typographie, titre, citation, ambiance, quatre chiffres, insignes) et ta carte en grand');
 ok(R.ex==='true'&&R.ops===R.att&&/,a-foudre,.*a-lune,.*a-taureau/.test(R.ops)&&/avatar/.test(R.rg||''),'la section Avatar dépliée : « Ta photo », puis tes avatars du plus rare au moins rare ('+R.ops.slice(1)+')');
 ok(R.ps==='TomJedusor','le pseudo, réglé dans Ta présence ('+R.ps+')');
+ok(R.psw===0,'le pseudo s’affiche en entier (à 360 px, il n’était plus que « To… » ; '+R.psw+' px cachés)');
 // La barre des huit onglets : aucun nom coupé ; elle tient dans la largeur, ou elle défile et l'onglet ouvert vient en vue (une
 // adresse, une notification) ; au clavier, Fin puis Début.
 {const barre=async()=>p.evaluate(()=>{const t=document.getElementById('ps-tabs'), rt=t.getBoundingClientRect(), on=t.querySelector('[aria-selected="true"]'), rb=on.getBoundingClientRect();
