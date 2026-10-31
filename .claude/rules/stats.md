@@ -21,7 +21,7 @@ concentration `top1` / `top3` / `n80`), constats `D.cts`, firmes `D.F`. **La pé
 3 mois · Cette année · Depuis le début, et « Un mois » : fenêtre maison `.st2-pop`, une case grise par mois, son net en vert ou en
 rouge) et se compare à sa **période jumelle** (les 30 jours d'avant, le mois d'avant à la même date… ; en « Depuis le début », tes 30
 derniers jours contre les 30 d'avant : `D.tend`, `st2Base`). État dans `ST2` (`localStorage` `jd-st2` : période, rubrique ouverte
-`rub`, détails dépliés `det`, pas de la courbe…).
+`rub`, détails dépliés et rangs ouverts `det`, pas de la courbe…).
 **Une seule page qui défile** (choix de l'utilisateur, 25 octobre 2026 : « on n'y comprend rien, il faut appuyer sur des
 flèches pour aller à l'étape suivante, j'aime pas du tout ; se rapprocher de la section statistiques d'avant le changement, en
 améliorant la navigation » — **plus d'onglets ni de flèches d'une rubrique à l'autre** : ne pas y revenir). **La nouvelle
@@ -65,7 +65,8 @@ dans la carte.
 - **Une rubrique** (`st2Rub`) : la question en titre, son nom au-dessus, **la réponse en une phrase** (`p.st2-rep`), des **blocs**
   (`st2BlocHTML`, `article.st2-bloc`) qui **commencent par leur conclusion** (`p.st2-lec`), avec leur échantillon (« N trades · à
   confirmer » sous 30 trades, 20 journées ou séances : `st2EchHTML`, `ST2_SEUIL` ; une ligne sous son seuil reste grise, « trop
-  peu »), leur graphique, et **le détail qui se déplie** (`st2DetHTML`, `aria-expanded`, gardé dans `ST2.det`).
+  peu »), leur graphique, et **le détail qui se déplie** (`st2DetHTML`, `aria-expanded`, gardé dans `ST2.det`) ; les lectures
+  secondaires et celles du « Pourquoi ? » en **rangs repliés** (voir « Les trois niveaux »).
   - **Comptes** (« Où en sont mes comptes ? ») : tes comptes un par un ; ce que deviennent tes comptes (anneaux d'Activité) et ta
     perte max du jour, côte à côte ; par prop firm ; **la règle de constance** (`st2Constance` : la part de la meilleure journée
     dans le gain de chaque compte en cours, depuis l'ouverture pour un challenge, depuis le dernier payout pour un financé ; la règle
@@ -287,3 +288,53 @@ déplacé. Les classes nouvelles ne sont émises que par « Mes trades » (`st2-
 - Tests : `stats2.mjs` (l'ordre unique, le registre des ids retirés, le sommaire de sept parties, le pupitre complété, la carte et
   Ta semaine — `rapSem`, ‹ ›, le total d'une semaine au clic et au clavier —, Tes comptes, les contrôles 1, 5 et 6 à l'écran, la
   ligne `MESURE` partie par partie et pour la page), `argent.mjs`, `demostats.mjs`.
+
+### Les trois niveaux : les rangs repliés et les vides (refonte, étape 3 — 31 octobre 2026)
+
+En vue, ce qu'on regarde chaque jour (l'essentiel, le coach) et chaque semaine (la carte, tes comptes, ton argent réel) ; le
+« Pourquoi ? » garde sa question et sa réponse en vue, sa preuve se déplie d'un geste. Les classes sont propres à `#st2`
+(`st2-repli`, `st2-rg-*`, `st2-rgs`, `st2-pq-s`, `st2-vides`, `st2-duo-rg`) : le Swing (`swsBlocHTML`) n'a aucun rang.
+- **Le rang replié** (`st2BlocHTML({…, replie:true})` → `st2RangHTML`) : `article.st2-bloc.st2-repli` garde son id ; `div.st2-bl-h` >
+  `h3 > button.st2-rg-b[data-rang]` (l'icône, le titre, le chevron `.st2-rg-ch` ; `aria-expanded`, `aria-controls` vers `#<id>-c`) ;
+  **à côté du bouton, jamais dedans**, le ⓘ (`span.st2-tt-t.st2-pq-s`, `role=img`, « … : explication », la bulle de `lecX` ;
+  `st2Pq`, `info_circle`, `#8E8E93`) et la pastille d'échantillon ; **la réponse** `p.st2-lec`, enfant direct, en vue (140 caractères
+  au plus : les deux moyennes comparées passent dans la bulle du ⓘ et dans `.st2-sr`) ; le corps `div.st2-rg-c` (`hidden` fermé, il
+  reste dans la page : rien n'est perdu ; `o.droite` et le détail y vont, sans second repli, `.st2-rg-det`). Fermé par défaut ;
+  ouvert, gardé dans `ST2.det` sous **l'id entier** (`'st2-b-nb'` ; les détails gardent leurs clés courtes), donc après
+  `renderStats`, `st2BlocMaj` et `st2RubMaj`. `st2RangBascule(id)` : le bouton (souris, Entrée, Espace) ou un clic n'importe où sur
+  le rang fermé (hors du ⓘ, de la pastille et de ce qui se clique) ; `st2RangOuvrir(id)` : **« Voir la preuve »** (`st2Flash`)
+  ouvre le rang visé avant d'y descendre et de l'allumer. Le bouton s'étend sur la rangée de l'en-tête (`::after`) sous le ⓘ et
+  la pastille ; fermé, le rang s'éclaire au survol ; ouvert à la main, son corps paraît en fondu (rien en mouvement réduit). Le
+  focus revient au bouton après un rendu (`st2FocusCle`, `data-rang`).
+- **Deux par rangée dès 1 100 px** (`st2RangsHTML` → `.st2-rgs`, une colonne en dessous ; même hauteur par rangée tant qu'aucun
+  n'est ouvert, `:has(>.ouv)`) ; un rang ouvert reste dans sa colonne (`container: st2rg` : les deux listes de « Combien de trades
+  par séance ? » passent l'une sous l'autre). Horaires : les jours d'annonce à côté de tes horaires (`.st2-duo.st2-duo-rg`, alignés
+  en haut ; une colonne sous 1 100 px). Au doigt, le bouton et le ⓘ font 40 px ; au téléphone, le rang fait 56 px au moins et sa
+  réponse (13 px) tient en deux lignes à 390 px (à 360, « Jour après jour » en prend trois).
+- **Les rangs** : la carte — Ta régularité ; Comptes — la règle de constance (**en vue** seulement si un compte en cours est
+  au-dessus de sa règle ou à moins de 5 points, `st2ConstAlerte` : « Apex 50K : ton meilleur jour pèse 27 % de ton gain (règle
+  Apex : 30 %). » ; repliée : « Aucun compte en cours au-dessus de sa règle. »),
+  combien de temps tient un compte, par taille ; Argent réel — jour après jour, où va ton argent (`staCorpsSt2` ; la courbe à
+  184 px dans sa colonne) ; Horaires — les jours d'annonce ; Erreurs — les sept lectures (nombre de trades, après une perte,
+  durées, taille, règles tenues, note, plusieurs comptes).
+- **Les lectures vides** (cahier §9.1) ne se dessinent plus : le bloc rend `st2Vide(V, nom, pourquoi, geste)` dans la liste `V` de sa
+  partie, et la partie finit par **une ligne grise** (`st2VidesHTML(V)` → `.st2-vides`) : « Pas encore de lecture : la règle de
+  constance (aucun gain à juger), combien de temps tient un compte (aucun compte tombé), tes comptes par taille (une seule
+  taille). » ; un geste y reste (« Régler mes horaires », « Ouvrir la Discipline »). Vides : la régularité (moins de 5 jours),
+  la perte max du jour (aucune réglée, ou aucune séance sur un compte qui en a une ; « Ce que deviennent tes comptes » prend alors
+  la largeur), la constance (aucun gain à juger, aucun compte en cours), la durée de vie (aucun compte tombé), par taille (aucune
+  ou une seule), tes horaires de la Discipline (aucun réglé), les jours d'annonce (aucun sur la période), après une perte (ni
+  trade ni lendemain), tes règles (moins de 3 bilans du soir), ta note (moins de 5 séances notées), plusieurs comptes (jamais
+  deux le même jour, s'il y en a plusieurs ; sinon rien), où va ton argent (aucune dépense).
+- **Plus serré** pour tenir la page : **Ta semaine** en bande à l'ordinateur (l'en-tête en `display:contents` dans la grille du
+  bloc : son nom, « Semaine du … », ‹ › et « Partager » sur une ligne, ses trois chiffres dessous ; sans carte autour) ; le
+  classement des erreurs, la valeur et son unité à droite des deux rangées (`"n c v" "n b v"`) ; les lignes de « un par un » à
+  46 px ; la plaque de la carte sans la marge de sa grille (`section.st2-carte`). `.st2-grille` n'est plus.
+- **Mesure** (données de `stats2.mjs`, rangs fermés) : à 1 440, la page passe de 8 785 à 6 940 px, 13 blocs ouverts, 12 graphiques
+  en vue, 7 845 caractères (9 993) ; au téléphone, 11 105 px à 390. Le cahier vise 6 500 à 1 440 à la fin de la refonte.
+- Tests : `stats2.mjs` (`RANGS`, `VIDES`, `__ouvrir(id, ferme)` qui ouvre les rangs de la partie, `__fermer()` ; chaque rang — son
+  bouton, sa réponse en vue, son corps caché, rien de focusable dans le bouton, son ⓘ à côté —, deux par rangée, le clic, le
+  clavier, l'état gardé, « Voir la preuve » qui ouvre et allume, aucun texte de bloc vide, la ligne grise ; la bulle d'un titre lue
+  par `:scope>.st2-bl-h .st2-tt-t` ; `MESURE` avec `ouverts` et `graphiques` : 7 000 px, 16 blocs ouverts et 18 graphiques au plus
+  à 1 440), `argent.mjs` (les deux rangs ; la courbe ouverte avant son viseur), `apple.mjs`, `vert.mjs` et `coins.mjs` (l'état
+  « stats rangs » : tous les rangs ouverts), `clair.mjs` (« stats-rangs »).

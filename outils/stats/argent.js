@@ -225,7 +225,10 @@ function staCorpsSt2(A,X,ligne,avant){
     return ks+'<div class="a2-vide st2-vide-r">'+st2Ico('cal')+'<b>Aucun payout ni aucune dépense '+B.sur+'</b><span>Depuis le début, ton argent réel est à '+st2M(A.tot.net,true)+'.</span>'
       +'<div class="st2-vide-b"><button type="button" class="a2-btn" data-per="tout">Depuis le début</button><button type="button" class="a2-btn" onclick="switchView(\'compta-global\')">Ouvrir la comptabilité</button></div></div>';
   }
-  return ks+'<div class="st2-blocs">'+staPayoutsBloc(A,X)+'<div class="st2-duo">'+staRentaBloc(A,X)+staNatureBloc(A,X)+'</div></div>';
+  // (refonte, étape 3 : « Jour après jour » et « Où va ton argent » en rangs repliés, côte à côte dès 1 100 px ; une lecture
+  // sans rien à mesurer ne se dessine pas, la ligne grise la nomme)
+  var V=[];
+  return ks+'<div class="st2-blocs">'+staPayoutsBloc(A,X)+st2RangsHTML([staRentaBloc(A,X),staNatureBloc(A,X,V)])+st2VidesHTML(V)+'</div>';
 }
 
 /* 1. Ta rentabilité, jour après jour : le net de tout ton argent réel (depuis le début), en marches — l'argent arrive et
@@ -242,7 +245,7 @@ function staRentaBloc(A,X){
   var lecX=[st?'La courbe part de zéro '+(B.de?'au premier jour de la période':'à ton premier mouvement')+', puis suit chaque payout et chaque dépense : où en est ton argent réel '+B.sur+'.'
       :'La courbe part de ce que valait ton argent réel avant la période ('+st2M(A.avant.net,true)+'), puis suit chaque payout et chaque dépense. Zéro : tes payouts ont remboursé tes dépenses.',
     'Dessous, le net de chaque jour : un payout au-dessus de zéro, une dépense en dessous.'];
-  return (X.bloc||st2BlocHTML)({id:X.pre+'-b-renta',ico:'courbe',titre:st?'Jour après jour':'Ta rentabilité, jour après jour',lec:lec,lecX:lecX,corps:staCourbeHTML(A,X),cls:'sta-renta'});
+  return (X.bloc||st2BlocHTML)({id:X.pre+'-b-renta',ico:'courbe',titre:st?'Jour après jour':'Ta rentabilité, jour après jour',lec:lec,lecX:lecX,corps:staCourbeHTML(A,X),cls:'sta-renta',replie:st});
 }
 function staCourbeHTML(A,X){
   var B=A.B, Jp=A.jours, W=1000, H=240, H2=72;
@@ -365,8 +368,10 @@ function staPayoutsBloc(A,X){
 }
 
 /* 4. Où va ton argent : les dépenses par nature (la part de chacune en piste), et ce que sont devenus les comptes achetés. */
-function staNatureBloc(A,X){
+function staNatureBloc(A,X,V){
   var B=A.B, L=A.natures, tot=A.dep||1;
+  // (« Mes trades », refonte, étape 3 : sans dépense, rien à dessiner — la ligne grise d'Argent réel la nomme)
+  if(!L.length&&X.pre==='st2')return st2Vide(V,'où va ton argent','aucune dépense '+B.sur);
   if(!L.length)return (X.bloc||st2BlocHTML)({id:X.pre+'-b-nature',ico:'depense',titre:'Où va ton argent',lec:'Aucune dépense '+B.sur+'.',corps:''});
   var rows=L.map(function(x,i){
     var p=x.v/tot;
@@ -378,7 +383,7 @@ function staNatureBloc(A,X){
   var Ac=A.achats, note='';
   if(Ac&&Ac.n)note='<em class="st2-note">'+a2Plur(Ac.n,'compte acheté','comptes achetés')+' '+B.sur+' : '+[Ac.val?a2Plur(Ac.val,'validé'):'',Ac.paid?a2Plur(Ac.paid,'payé'):'',Ac.cram?a2Plur(Ac.cram,'cramé'):'',Ac.cours?Ac.cours+' en cours':''].filter(Boolean).join(', ')+'.</em>';
   var t0=L[0];
-  return (X.bloc||st2BlocHTML)({id:X.pre+'-b-nature',ico:'depense',titre:'Où va ton argent',
+  return (X.bloc||st2BlocHTML)({id:X.pre+'-b-nature',ico:'depense',titre:'Où va ton argent',replie:X.pre==='st2',
     lec:'<b>'+a2E(t0.lib)+'</b> : '+st2Pct(t0.v/tot*100)+' de tes dépenses ('+st2M(t0.v)+').',
     lecX:'Chaque dépense est rangée d’après son libellé dans la comptabilité (activation, reset, abonnement, plateforme ; sinon un achat d’évaluation).',
     corps:'<div class="sta-ns">'+rows+'</div>'+note});

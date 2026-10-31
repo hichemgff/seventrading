@@ -363,8 +363,6 @@ html.v2 #st2 .st2-nav button.on :is(span,em,i,small){color:inherit!important;bac
 #st2 .st2-blocs{display:flex;flex-direction:column;gap:14px;margin-top:18px;min-width:0}
 #st2 .st2-duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch;min-width:0}
 #st2 .st2-duo.seul{grid-template-columns:minmax(0,1fr)}
-#st2 .st2-grille{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start;min-width:0}
-#st2 .st2-grille>.large{grid-column:1/-1}
 #st2 .st2-enc{position:relative;background:var(--st2-enc-f);border:1px solid var(--st2-enc-b);border-radius:20px;padding:18px 18px 16px;min-width:0}
 #st2 .st2-puits{background:none;border:0}
 #st2 .st2-bl-h{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;min-width:0}
@@ -641,7 +639,7 @@ html.v2 #st2 .st2-nav button.on :is(span,em,i,small){color:inherit!important;bac
 /* le classement : une liste groupée d'Apple — un bloc arrondi, des lignes séparées par un filet, le rang dans un disque
    gris, la règle et le détail en capsules de verre */
 #st2 .st2-err{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;border-radius:16px;overflow:hidden;background:var(--st2-enc-f);border:1px solid var(--st2-enc-b)}
-#st2 .st2-err-l{position:relative;display:grid;grid-template-columns:32px minmax(0,1fr) auto;grid-template-areas:"n c v" "n b b";gap:6px 14px;align-items:start;padding:13px 14px;background:none;border:0}
+#st2 .st2-err-l{position:relative;display:grid;grid-template-columns:32px minmax(0,1fr) auto;grid-template-areas:"n c v" "n b v";gap:6px 14px;align-items:start;padding:12px 14px;background:none;border:0}
 #st2 .st2-err-l+.st2-err-l::before{content:'';position:absolute;top:0;right:0;left:60px;height:1px;background:#38383A;transform:scaleY(.5);transform-origin:top;pointer-events:none}
 #st2 .st2-err-n{grid-area:n;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#FFFFFF;background:var(--st2-tuile);border:0}
 #st2 .st2-err-n svg{width:16px;height:16px}
@@ -657,7 +655,7 @@ html.v2 #st2 .st2-nav button.on :is(span,em,i,small){color:inherit!important;bac
 #st2 .st2-err-v em{font-style:normal;font-size:11px;line-height:1.35;color:var(--st2-mu);max-width:200px}
 #st2 .st2-err-b{grid-area:b;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 #st2 .st2-err-pied{margin-top:8px}
-#st2 h4.st2-err-h{margin:16px 0 8px}
+#st2 h4.st2-err-h{margin:12px 0 6px}
 /* les durées : deux pistes pleines, les gagnants en vert, les perdants en rouge */
 #st2 .st2-hb{display:flex;flex-direction:column;gap:8px;margin:0 0 14px}
 #st2 .st2-hb-l{display:grid;grid-template-columns:70px minmax(0,1fr) max-content;gap:10px;align-items:center;font-size:12.5px;color:var(--st2-tx)}
@@ -859,9 +857,9 @@ html.v2 #st2[data-casse] .st2-flash{box-shadow:var(--lg-arete,inset 0 1px 0 rgba
 #st2.st2-entree .st2-faire-g>.st2-ct:nth-child(2){animation-delay:.68s}
 #st2.st2-entree .st2-vi-e li{animation:st2-entre .6s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(.3s + var(--q,0)*90ms)}
 /* La rubrique : son contenu s'anime quand elle paraît (.vu), une fois (.fini l'arrête) */
-#st2 .st2-pl.vu:not(.fini) .st2-blocs>*,#st2 .st2-pl.vu:not(.fini) :is(.st2-duo,.st2-grille)>*{animation:st2-entre .6s cubic-bezier(.16,1,.3,1) both;animation-delay:.12s}
-#st2 .st2-pl.vu:not(.fini) .st2-blocs>:nth-child(2),#st2 .st2-pl.vu:not(.fini) :is(.st2-duo,.st2-grille)>:nth-child(2){animation-delay:.2s}
-#st2 .st2-pl.vu:not(.fini) .st2-blocs>:nth-child(n+3),#st2 .st2-pl.vu:not(.fini) :is(.st2-duo,.st2-grille)>:nth-child(n+3){animation-delay:.28s}
+#st2 .st2-pl.vu:not(.fini) .st2-blocs>*,#st2 .st2-pl.vu:not(.fini) :is(.st2-duo,.st2-rgs)>*{animation:st2-entre .6s cubic-bezier(.16,1,.3,1) both;animation-delay:.12s}
+#st2 .st2-pl.vu:not(.fini) .st2-blocs>:nth-child(2),#st2 .st2-pl.vu:not(.fini) :is(.st2-duo,.st2-rgs)>:nth-child(2){animation-delay:.2s}
+#st2 .st2-pl.vu:not(.fini) .st2-blocs>:nth-child(n+3),#st2 .st2-pl.vu:not(.fini) :is(.st2-duo,.st2-rgs)>:nth-child(n+3){animation-delay:.28s}
 #st2 .st2-pl.vu:not(.fini) .st2-co-l{stroke-dasharray:1;stroke-dashoffset:1;animation:st2-trait 1.3s cubic-bezier(.45,0,.2,1) .15s forwards}
 #st2 .st2-pl.vu:not(.fini) :is(.st2-co-rec,.st2-co-rec-h,.st2-co-lab){animation:st2-fondu .8s ease .55s both}
 #st2 .st2-pl.vu:not(.fini) .st2-bars rect{transform-box:fill-box;animation:st2-barre .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d,0ms) + .1s)}
@@ -919,7 +917,7 @@ html.v2-calme #st2 :is(.st2-sc .ligne,.st2-co-l){stroke-dasharray:none!important
   #st2 .st2-eq-t{flex:1 1 150px}
 }
 @media (max-width:980px){
-  #st2 .st2-duo,#st2 .st2-grille,#st2 .st2-duo2{grid-template-columns:minmax(0,1fr)}
+  #st2 .st2-duo,#st2 .st2-duo2{grid-template-columns:minmax(0,1fr)}
   #st2 .st2-faire-g{grid-template-columns:minmax(0,1fr)}
 }
 /* au doigt : des cibles d'au moins 40 px */
@@ -1045,6 +1043,8 @@ html.v2-calme #st2 :is(.st2-sc .ligne,.st2-co-l){stroke-dasharray:none!important
    Une case par jour : quatre paliers de vert et de rouge pleins (le vert et le rouge d'Apple mêlés au noir de la plaque :
    des couleurs opaques, jamais une transparence), l'orange d'une journée à l'équilibre, le gris d'un jour sans séance. */
 #st2 .st2-carte{display:flex;flex-direction:column;gap:12px;margin-top:16px;min-width:0;container-type:inline-size;container-name:st2h}
+/* (la règle du dessus vise la grille ; la plaque de la carte porte la même classe : elle garde l'écart des autres parties) */
+#st2 section.st2-carte{margin-top:0}
 #st2 .st2-hg{display:grid;grid-template-columns:64px repeat(var(--c),minmax(0,1fr)) minmax(112px,max-content);gap:6px;min-width:0}
 #st2 .st2-hr,#st2 .st2-hmo{display:contents}
 #st2 .st2-hmo>span{grid-column:1/-1;padding:10px 2px 2px;font-size:11.5px;font-weight:650;letter-spacing:.05em;text-transform:uppercase;color:rgba(235,235,245,.5)}
@@ -1165,8 +1165,18 @@ html.v2-calme #st2 :is(.st2-sc .ligne,.st2-co-l){stroke-dasharray:none!important
 /* Ta semaine : une bande compacte sous la carte */
 #st2 .st2-sem-b .st2-se-nav{margin-right:4px}
 #st2 .st2-sem-b dl.st2-se-k2{margin-top:10px}
-#st2 .st2-sem-b dl.st2-se-k2>div{padding:10px 14px 11px}
+#st2 .st2-sem-b dl.st2-se-k2>div{padding:8px 14px 9px}
 #st2 .st2-sem-b dl.st2-se-k2>div>dd{font-size:19px}
+/* Ta semaine (refonte, étape 3) : à l'ordinateur, une bande — son nom, la semaine montrée, ‹ › et « Partager » sur une ligne,
+   ses trois chiffres dessous. L'en-tête s'efface dans la grille du bloc (display:contents) : l'ordre du document ne change pas. */
+@media (min-width:861px){
+  #st2 .st2-sem-b{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:14px;align-items:center;padding:0;background:none;border:0;border-radius:0}
+  #st2 .st2-sem-b>.st2-bl-h{display:contents}
+  #st2 .st2-sem-b>.st2-bl-h>h3{grid-column:1;grid-row:1}
+  #st2 .st2-sem-b>p.st2-lec{grid-column:2;grid-row:1;margin:0;color:rgba(237,237,240,.72)}
+  #st2 .st2-sem-b>.st2-bl-h>.st2-bl-d{grid-column:3;grid-row:1}
+  #st2 .st2-sem-b>:is(dl.st2-se-k2,.st2-mini-p){grid-column:1/-1;grid-row:2}
+}
 /* Ta régularité : trois lignes, sans bande */
 #st2 ul.st2-rg-l{margin:12px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px}
 #st2 ul.st2-rg-l>li{font-size:13px;line-height:1.5;color:rgba(237,237,240,.78)}
@@ -1176,7 +1186,7 @@ html.v2-calme #st2 :is(.st2-sc .ligne,.st2-co-l){stroke-dasharray:none!important
 #st2 .st2-pcs{display:flex;flex-direction:column;gap:10px;margin-top:10px}
 #st2 h4.st2-pc-h{display:flex;align-items:center;gap:7px;margin:0 0 5px 4px;font-size:11.5px;font-weight:650;letter-spacing:.05em;text-transform:uppercase;color:rgba(235,235,245,.5)}
 #st2 ul.st2-pc-l{margin:0;padding:0;list-style:none;border-radius:16px;overflow:hidden;background:#141416;border:1px solid var(--st2-enc-b)}
-#st2 li.st2-pc-r{display:grid;grid-template-columns:32px minmax(0,1fr) auto auto auto;align-items:center;gap:12px;min-height:50px;padding:8px 14px}
+#st2 li.st2-pc-r{display:grid;grid-template-columns:32px minmax(0,1fr) auto auto auto;align-items:center;gap:12px;min-height:46px;padding:6px 14px}
 #st2 li.st2-pc-r+li.st2-pc-r{border-top:1px solid var(--st2-filet)}
 #st2 .st2-pc-n{display:flex;flex-direction:column;gap:2px;min-width:0}
 #st2 .st2-pc-n>b{font-size:14px;font-weight:650;color:#F4F4F6;overflow-wrap:anywhere}
@@ -1259,8 +1269,8 @@ html.v2-calme #st2 :is(.st2-sc .ligne,.st2-co-l){stroke-dasharray:none!important
   #st2 .st2-eqm-r>b{font-size:22px}
 }
 /* Jour après jour (Argent réel), à côté de « Où va ton argent » : une courbe plus basse, à la proportion de sa colonne */
-#st2 .st2-duo>.sta-renta .sta-gr{height:184px}
-#st2 .st2-duo>.sta-renta .sta-bz{height:52px}
+#st2 .st2-rgs>.sta-renta .sta-gr{height:184px}
+#st2 .st2-rgs>.sta-renta .sta-bz{height:52px}
 /* Du brut au net : la chaîne sur une ligne à l'ordinateur (des maillons plus serrés) ; le meilleur et le pire trade dessous */
 @media (min-width:1181px){
   #st2 #st2-b-frais .st2-cas-n{gap:10px}
@@ -1271,3 +1281,61 @@ html.v2-calme #st2 :is(.st2-sc .ligne,.st2-co-l){stroke-dasharray:none!important
 }
 /* Du brut au net : le meilleur et le pire trade, sous la chaîne */
 #st2 dl.st2-fr-bp{margin-top:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* ══ Les trois niveaux (refonte, étape 3) : le rang replié ══
+   Une lecture du niveau 3 (« Pourquoi ? ») ou une lecture secondaire du niveau 2 : sa question en bouton — l'icône, le titre,
+   le chevron —, à côté le ⓘ de son explication et sa pastille d'échantillon, sa réponse en vue, son corps replié. Le bouton
+   s'étend sur toute la rangée de l'en-tête (::after) sans couvrir le ⓘ ni la pastille ; fermé, tout le rang s'ouvre d'un clic
+   (st2Brancher). Deux rangs par rangée dès 1 100 px (.st2-rgs) ; un rang ouvert reste dans sa colonne. Des classes que seul
+   #st2 émet (st2-repli, st2-rg-*, st2-rgs, st2-pq-s, st2-vides, st2-duo-rg) : le Swing ne les reçoit jamais. */
+#st2 .st2-rgs{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:stretch;min-width:0}
+#st2 .st2-rgs:has(>.ouv){align-items:start}
+@media (min-width:1100px){
+  #st2 .st2-rgs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #st2 .st2-rgs>:only-child{grid-column:1/-1}
+}
+#st2 .st2-duo.st2-duo-rg{align-items:start}
+@media (max-width:1099px){#st2 .st2-duo.st2-duo-rg{grid-template-columns:minmax(0,1fr)}}
+#st2 .st2-repli{padding:11px 18px 12px;container:st2rg/inline-size;transition:background-color .2s ease}
+#st2 .st2-repli:not(.ouv){cursor:pointer}
+#st2 .st2-repli:not(.ouv):hover{background:rgba(255,255,255,.06)}
+#st2 .st2-repli>.st2-bl-h{position:relative;padding-right:30px;min-height:22px}
+#st2 .st2-repli>.st2-bl-h>h3{flex:0 1 auto;max-width:calc(100% - 32px)}
+#st2 .st2-repli>.st2-bl-h>:not(h3){position:relative;z-index:1}
+#st2 .st2-rg-b{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:9px;min-width:0;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;line-height:inherit;border-radius:8px}
+#st2 .st2-rg-t{min-width:0}
+#st2 .st2-rg-b::after{content:'';position:absolute;inset:-11px -18px -4px;border-radius:20px 20px 10px 10px}
+#st2 .st2-rg-b:focus-visible{outline:none}
+#st2 .st2-rg-b:focus-visible::after{outline:2px solid rgba(255,255,255,.72);outline-offset:-2px}
+#st2 .st2-rg-ch{position:absolute;right:6px;top:5px;width:8px;height:8px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;color:rgba(235,235,245,.5);
+  transform:rotate(45deg);transition:transform .25s cubic-bezier(.3,1.4,.5,1),color .2s}
+#st2 .st2-rg-b[aria-expanded="true"] .st2-rg-ch{transform:translateY(4px) rotate(-135deg)}
+#st2 .st2-repli:hover .st2-rg-ch,#st2 .st2-rg-b:focus-visible .st2-rg-ch{color:#F4F4F6}
+#st2 .st2-repli>p.st2-lec{margin:4px 0 0;line-height:1.45}
+#st2 .st2-repli>.st2-rg-c{margin-top:16px}
+#st2 .st2-repli.st2-rg-in>.st2-rg-c{animation:st2-entre .45s cubic-bezier(.16,1,.3,1) both}
+#st2 .st2-rg-d{margin:0 0 10px auto}
+#st2 .st2-rg-det{margin-top:12px}
+/* le ⓘ d'un rang, à côté de son bouton : il porte la bulle de l'explication */
+#st2 .st2-pq-s{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-left:-4px;border-radius:50%;color:#8E8E93;cursor:help;outline:none;flex:0 0 auto}
+#st2 .st2-pq-s:hover{color:#C7C7CC}
+#st2 .st2-pq-s:focus-visible{outline:2px solid rgba(255,255,255,.72);outline-offset:1px}
+#st2 svg.st2-pq{width:15px;height:15px;flex:0 0 15px}
+/* un rang ouvert dans une colonne étroite : ses deux listes l'une sous l'autre */
+@container st2rg (max-width:720px){#st2 .st2-repli .st2-duo2{grid-template-columns:minmax(0,1fr)}}
+/* la ligne grise : ce qui n'a pas encore de quoi se lire, et son geste quand il en a un */
+#st2 .st2-vides{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:0 6px}
+#st2 .st2-vides>p{margin:0;flex:1 1 320px;min-width:0;font-size:13px;line-height:1.5;color:var(--st2-mu)}
+#st2 .st2-vides-b{display:flex;flex-wrap:wrap;gap:8px}
+/* au doigt : des cibles de 40 px ; au téléphone, la rangée sur toute la largeur, 56 px au moins */
+@media (max-width:860px){
+  #st2 .st2-rg-b{min-height:40px}
+  #st2 .st2-repli>.st2-bl-h{min-height:40px}
+  #st2 .st2-rg-ch{top:14px}
+  #st2 .st2-pq-s{width:40px;height:40px;margin:-9px -9px -9px -13px}
+}
+@media (max-width:640px){
+  #st2 .st2-repli{padding:8px 12px 12px;min-height:56px}
+  #st2 .st2-rg-b::after{inset:-8px -12px -4px}
+  #st2 .st2-repli>p.st2-lec{margin-top:2px;font-size:13px;line-height:1.42}
+}

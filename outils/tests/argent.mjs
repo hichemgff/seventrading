@@ -57,6 +57,9 @@ const R=await p.evaluate(()=>{const s=document.getElementById('st2-argent');if(!
     sr:(rp.querySelector('.st2-sr')||{}).textContent||'',k,ordre,pup:st2M(D.EJ.net,true),t:D.EJ.net,poche:(document.querySelector('#st2-verdict .st2-poche b')||{}).textContent||'',
     hors:!s.querySelector('#st2-b-poche,#st2-b-firmes-a')&&!document.getElementById('st2-b-firmes-a'),
     blocs:[...s.querySelectorAll('.st2-bloc')].map(b=>b.id).join(),renta:(document.querySelector('#st2-b-renta p.st2-lec')||{}).textContent||'',
+    // (refonte, étape 3) « Jour après jour » et « Où va ton argent » : des rangs repliés, fermés, leur réponse en vue
+    rangs:['st2-b-renta','st2-b-nature'].every(id=>{const a=document.getElementById(id), b=a&&a.querySelector(':scope>.st2-bl-h>h3>button.st2-rg-b');
+      return !!b&&a.classList.contains('st2-repli')&&b.getAttribute('aria-expanded')==='false'&&document.getElementById(b.getAttribute('aria-controls')).hidden&&a.querySelector(':scope>p.st2-lec').getBoundingClientRect().height>0}),
     pmTxt:st2JourA(st2Dec(todayISO(),-35)),
     nav:(document.querySelector('#st2 .st2-nav [data-nav="argent"]')||{getAttribute:()=>''}).getAttribute('aria-label'),
     lien:!!s.querySelector('.st2-pl-d button[onclick*="compta-global"]')}});
@@ -70,6 +73,7 @@ ok(R&&R.k.map(x=>x.l).join('|')==='Sur tes comptes|Payouts reçus|Dépenses|Dans
 ok(R&&nb(R.poche)==='+$515','Payouts − Dépenses = Dans ta poche, au pupitre aussi ('+(R&&R.poche)+')');
 ok(R&&R.blocs==='st2-b-payouts,st2-b-renta,st2-b-nature'&&R.hors,'ses blocs : '+(R&&R.blocs)+' ; ni « Ton trading et ta poche » ni un second « Par prop firm » (il est dans Tes comptes)');
 ok(R&&R.renta.includes(R.pmTxt)&&R.renta.includes('+$865'),'jour après jour : « '+(R&&nb(R.renta))+' »');
+ok(R&&R.rangs,'« Jour après jour » et « Où va ton argent » : des rangs repliés, fermés à l’arrivée, leur réponse en vue');
 ok(R&&R.nav==='Argent réel : +$515 dans ta poche','le sommaire dit sa réponse (« '+(R&&R.nav)+' »)');
 ok(R&&R.lien,'« Comptabilité » ouvre la comptabilité');
 // Le sommaire y mène.
@@ -79,8 +83,8 @@ const sous=await p.evaluate(()=>{const s=document.getElementById('st2-argent');r
 ok(sous.top>=sous.bas&&sous.top<=sous.bas+40&&sous.on==='argent','le sommaire amène la rubrique sous la barre, son pouce s’y pose');
 await cap('rubrique','#st2-argent');
 
-// 2. La courbe : la souris et le clavier (les jours qui ont bougé ; ta rentabilité à ce jour).
-await p.evaluate(()=>document.querySelector('#st2-argent .sta-gr').scrollIntoView({block:'center'}));await p.waitForTimeout(400);
+// 2. La courbe : la souris et le clavier (les jours qui ont bougé ; ta rentabilité à ce jour). Son rang s'ouvre d'abord.
+await p.evaluate(()=>{document.querySelector('#st2-b-renta .st2-rg-b').click();document.querySelector('#st2-argent .sta-gr').scrollIntoView({block:'center'})});await p.waitForTimeout(400);
 const g=await p.$('#st2-argent .sta-gr'), bb=await g.boundingBox();
 await p.mouse.move(bb.x+bb.width*.97,bb.y+bb.height/2);await p.waitForTimeout(250);
 const t1=await p.evaluate(()=>{const t=document.getElementById('st2-tt');return t.classList.contains('on')?t.innerText:''});
@@ -125,7 +129,7 @@ await p.evaluate(()=>{const d=getUserData(), a=todayISO(), j=n=>st2Dec(a,n);
   d.accounting.payouts=[{id:'p1',date:j(-3),propfirm:'Apex',account:'',amount:2000,brut:2222},{id:'p2',date:j(-1),propfirm:'Topstep',account:'',amount:300,brut:0}];
   window._st2T=null;ST2.det={};renderStats()});
 await p.waitForTimeout(900);
-await p.evaluate(()=>{document.querySelectorAll('#st2-argent [data-det][aria-expanded="false"]').forEach(b=>b.click());const b=document.querySelector('#st2-b-firmes .st2-pf-plus');if(b&&b.getAttribute('aria-expanded')==='false')b.click();document.getElementById('st2-argent').scrollIntoView()});await p.waitForTimeout(500);
+await p.evaluate(()=>{document.querySelectorAll('#st2-argent [data-det][aria-expanded="false"]').forEach(b=>b.click());document.querySelectorAll('#st2-argent .st2-repli:not(.ouv)').forEach(a=>st2RangOuvrir(a.id));const b=document.querySelector('#st2-b-firmes .st2-pf-plus');if(b&&b.getAttribute('aria-expanded')==='false')b.click();document.getElementById('st2-argent').scrollIntoView()});await p.waitForTimeout(500);
 const Q=await p.evaluate(()=>{const s=document.getElementById('st2-argent');
   const deb=[...s.querySelectorAll('*')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&(r.right>innerWidth+1||r.left<-1)&&!e.closest('.st2-sr')}).map(e=>String(e.className&&e.className.baseVal!==undefined?e.className.baseVal:e.className).slice(0,30));
   const petits=[...s.querySelectorAll('button')].filter(b=>b.offsetParent&&!b.closest('[hidden]')).filter(b=>{const r=b.getBoundingClientRect();return r.height<39.5||r.width<39.5}).map(b=>b.textContent.trim().slice(0,20)+' '+Math.round(b.getBoundingClientRect().height));

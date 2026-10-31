@@ -1,7 +1,9 @@
 // Statistiques (outils/stats/), refaites pour l'ergonomie : l'en-tête, la barre collée (la période, le sommaire), l'essentiel
 // en quatre chiffres clés (le pupitre), le mot du coach (À faire / À garder), la carte des séances, puis cinq rubriques l'une
 // sous l'autre (Comptes, Argent réel, Edge, Horaires, Erreurs : la nouvelle ordonnance, refonte, étape 2) — une question
-// chacune, sa réponse en une phrase, des blocs qui commencent par leur conclusion, le détail qui se déplie.
+// chacune, sa réponse en une phrase, des blocs qui commencent par leur conclusion, le détail qui se déplie ; les trois niveaux
+// (refonte, étape 3) : les lectures secondaires et celles du « Pourquoi ? » en rangs repliés (la question et la réponse en vue),
+// les lectures sans rien à mesurer nommées dans la ligne grise de leur partie.
 // Les statistiques du trader de prop firm se vérifient d'abord sur des données construites à la main
 // (espérance, profit factor, équilibre, quartiles, recul et temps pour le rattraper, sur-trading, durées,
 // taille après une perte, perte max du jour, horaires de la Discipline, règle de constance), puis à l'écran ;
@@ -23,12 +25,17 @@ const cap=async(nom,sel)=>{
 };
 // La nouvelle ordonnance (refonte, étape 2) : Tes comptes juste après la carte ; « Résultat » fondu dans le pupitre et la carte.
 const RUBS=['comptes','argent','edge','quand','erreurs'];
-// Les blocs attendus de chaque rubrique avec les données du test (et ceux de la carte des séances, à part).
-const BLOCS={comptes:['st2-b-parcompte','st2-b-issues','st2-b-dll','st2-b-const','st2-b-firmes'],
+// Les blocs attendus de chaque rubrique avec les données du test (et ceux de la carte des séances, à part) : seulement ceux qui
+// ont de quoi mesurer (refonte, étape 3). Les autres ne se dessinent pas : la ligne grise de leur partie les nomme (VIDES).
+const BLOCS={comptes:['st2-b-parcompte','st2-b-issues','st2-b-dll','st2-b-firmes'],
   argent:['st2-b-payouts','st2-b-renta','st2-b-nature'],edge:['st2-b-equation','st2-b-ls','st2-b-instr','st2-b-frais'],
   quand:['st2-b-horloge','st2-b-hor','st2-b-annonces'],
   erreurs:['st2-b-liste','st2-b-nb','st2-b-perte','st2-b-duree','st2-b-taille','st2-b-disc','st2-b-note','st2-b-paral']};
 const BLOCS_CARTE=['st2-b-regu','st2-semaine'];
+const VIDES={comptes:[['st2-b-const','la règle de constance (aucun gain à juger)'],['st2-b-vie','combien de temps tient un compte (aucun compte tombé)'],['st2-b-tailles','tes comptes par taille (une seule taille)']]};
+// Les rangs repliés (refonte, étape 3 : le niveau 3 et les lectures secondaires du niveau 2), avec les données du test.
+const RANGS={carte:['st2-b-regu'],argent:['st2-b-renta','st2-b-nature'],quand:['st2-b-annonces'],
+  erreurs:['st2-b-nb','st2-b-perte','st2-b-duree','st2-b-taille','st2-b-disc','st2-b-note','st2-b-paral']};
 // Les ids retirés de « Mes trades » (le registre du cahier) : ils ne reviennent pas.
 const RETIRES=['st2-gain','st2-b-courbe','st2-b-recul','st2-b-jours','st2-b-poche','st2-b-firmes-a'];
 await empireGros(p);
@@ -89,7 +96,11 @@ await p.evaluate(()=>{
   userDataCache=d;
   // Ouvrir une rubrique pour la mesurer : elle paraît tout de suite, ses entrées jouées. Le texte d'un morceau de HTML.
   window.__txt=h=>{const t=document.createElement('div');t.innerHTML=h;return t.textContent};
-  window.__ouvrir=id=>{st2Onglet(id);document.querySelectorAll('#st2 .st2-pl').forEach(e=>e.classList.add('vu','fini'));document.getAnimations().forEach(a=>{try{a.finish()}catch(e){}})};
+  // (refonte, étape 3 : elle ouvre aussi les rangs repliés de la partie, pour en lire les contrôles ; ferme=true les laisse fermés)
+  window.__ouvrir=(id,ferme)=>{st2Onglet(id);document.querySelectorAll('#st2 .st2-pl').forEach(e=>e.classList.add('vu','fini'));
+    if(!ferme)document.querySelectorAll('#st2-'+id+' .st2-repli:not(.ouv)').forEach(a=>st2RangOuvrir(a.id));
+    document.getAnimations().forEach(a=>{try{a.finish()}catch(e){}})};
+  window.__fermer=()=>document.querySelectorAll('#st2 .st2-repli.ouv').forEach(a=>st2RangBascule(a.id));
 });
 const allerStats=async()=>{await p.evaluate(()=>{window.scrollTo(0,0);switchView('stats')});await p.waitForTimeout(2800)};
 
@@ -585,6 +596,61 @@ ok(rc.h2==='Ta carte des séances'&&rc.sur==='Comment se passent mes jours ?'&&n
 ok(BLOCS_CARTE.every(b=>rc.ids.includes(b)),'ses blocs : '+rc.ids.join(', '));
 await cap('carte','#st2-carte');
 
+// 7 ter. Les trois niveaux (refonte, étape 3) : les rangs repliés — la question en bouton, la réponse en vue, le corps replié —,
+// deux par rangée dès 1 100 px ; un clic les ouvre (gardé), le clavier aussi ; les lectures sans rien à mesurer ne se dessinent
+// pas et la ligne grise de leur partie les nomme.
+await p.evaluate(()=>{window.__fermer();window.scrollTo(0,0)});await p.waitForTimeout(150);
+const RG=await p.evaluate(()=>{
+  const vu=e=>{if(!e||e.closest('.st2-sr,[hidden]'))return false;const r=e.getBoundingClientRect();return r.width>1&&r.height>1};
+  const vis=el=>{const L=[];const w=n=>{for(const k of n.childNodes){if(k.nodeType===3){const t=k.textContent.trim();if(t)L.push(t)}else if(k.nodeType===1){if(k.classList.contains('st2-sr')||k.hidden)continue;w(k)}}};w(el);return L.join(' ').replace(/\s+/g,' ')};
+  const pb=[], par={};let lmax=0;
+  document.querySelectorAll('#st2 .st2-repli').forEach(a=>{
+    const sec=a.closest('section[id^="st2-"]'), rub=sec?sec.id.replace(/^st2-/,''):'?';(par[rub]=par[rub]||[]).push(a.id);
+    const b=a.querySelector(':scope>.st2-bl-h>h3>button.st2-rg-b'), c=b&&document.getElementById(b.getAttribute('aria-controls')), P=a.querySelector(':scope>p.st2-lec');
+    if(!b){pb.push(a.id+' : pas de h3 > button');return}
+    if(b.getAttribute('aria-expanded')!=='false')pb.push(a.id+' : ouvert par défaut');
+    if(!c||!c.hidden||c.parentElement!==a)pb.push(a.id+' : corps pas caché');
+    if(b.querySelector('p,button,a,input,[tabindex]'))pb.push(a.id+' : un p ou un élément focusable dans le bouton');
+    const t=P?vis(P):'';lmax=Math.max(lmax,t.length);if(!P||!vu(P)||t.length<10||t.length>140)pb.push(a.id+' : réponse '+(P?t.length+' c.':'absente'));
+    // au téléphone (390), la réponse tient en deux lignes au plus
+    if(P&&innerWidth>360&&innerWidth<=640){const l=Math.round(P.getBoundingClientRect().height/(parseFloat(getComputedStyle(P).lineHeight)||20));if(l>2)pb.push(a.id+' : réponse sur '+l+' lignes')}
+    const pq=a.querySelector(':scope>.st2-bl-h .st2-tt-t');if(pq&&(pq.closest('h3')||pq.tabIndex!==0))pb.push(a.id+' : le ⓘ dans le titre ou pas focusable');
+  });
+  // deux rangs par rangée dès 1 100 px : les deux premiers des erreurs côte à côte (un par rangée en dessous)
+  const e=[...document.querySelectorAll('#st2-erreurs .st2-rgs>.st2-repli')].map(x=>x.getBoundingClientRect());
+  return {pb,par,lmax,deux:e.length>1&&Math.abs(e[0].top-e[1].top)<1&&e[1].left>e[0].right,un:e.length>1&&e[1].top>=e[0].bottom-1}});
+ok(!RG.pb.length,'chaque rang replié : h3 > button (aria-expanded="false", aria-controls), sa réponse en vue ('+RG.lmax+' caractères au plus, 140 permis), son corps caché, ni p ni élément focusable dans le bouton, son ⓘ à côté'+(RG.pb.length?' : '+RG.pb.slice(0,6).join(' | '):''));
+ok(Object.keys(RANGS).every(k=>JSON.stringify(RG.par[k]||[])===JSON.stringify(RANGS[k]))&&Object.keys(RG.par).every(k=>RANGS[k]),'les rangs repliés de chaque partie : '+Object.keys(RG.par).map(k=>k+' '+RG.par[k].map(x=>x.replace(/^st2-b-/,'')).join(', ')).join(' · '));
+ok(W>=1100?RG.deux:RG.un,W>=1100?'deux rangs par rangée dès 1 100 px':'sous 1 100 px, un rang par rangée');
+// Un clic ouvre un rang ; l'état survit à un nouveau rendu ; un second clic le referme ; fermé, tout le rang est une cible.
+const rc1=await p.evaluate(async()=>{const a=document.getElementById('st2-b-perte'), b=a.querySelector('.st2-rg-b');
+  a.scrollIntoView({block:'center'});await new Promise(r=>setTimeout(r,120));
+  b.click();const c=document.getElementById(b.getAttribute('aria-controls'));
+  const o1={e:b.getAttribute('aria-expanded'),vis:!c.hidden&&c.getBoundingClientRect().height>40,m:!!JSON.parse(localStorage['jd-st2']).det['st2-b-perte']};
+  window.stEntree=0;renderStats();await new Promise(r=>setTimeout(r,80));
+  const a2=document.getElementById('st2-b-perte'), b2=a2.querySelector('.st2-rg-b');
+  const o2={e:b2.getAttribute('aria-expanded'),ouv:a2.classList.contains('ouv'),vis:!document.getElementById(b2.getAttribute('aria-controls')).hidden};
+  b2.click();const o3={e:b2.getAttribute('aria-expanded'),cache:document.getElementById(b2.getAttribute('aria-controls')).hidden,m:!JSON.parse(localStorage['jd-st2']).det['st2-b-perte']};
+  a2.querySelector(':scope>p.st2-lec').click();const o4=b2.getAttribute('aria-expanded');b2.click();
+  return {o1,o2,o3,o4}});
+ok(rc1.o1.e==='true'&&rc1.o1.vis&&rc1.o1.m,'un clic ouvre le rang « Après une perte » (aria-expanded, son corps, gardé dans ST2.det sous son id)');
+ok(rc1.o2.e==='true'&&rc1.o2.ouv&&rc1.o2.vis,'un nouveau rendu (renderStats) le garde ouvert');
+ok(rc1.o3.e==='false'&&rc1.o3.cache&&rc1.o3.m&&rc1.o4==='true','un second clic le referme ; fermé, un clic sur sa réponse l’ouvre');
+await p.evaluate(()=>{const b=document.querySelector('#st2-b-duree .st2-rg-b');b.scrollIntoView({block:'center'});b.focus()});
+await p.keyboard.press('Enter');await p.waitForTimeout(80);
+const kb=await p.evaluate(()=>{const b=document.querySelector('#st2-b-duree .st2-rg-b');return {e:b.getAttribute('aria-expanded'),f:document.activeElement===b}});
+await p.keyboard.press(' ');await p.waitForTimeout(80);
+const kb2=await p.evaluate(()=>document.querySelector('#st2-b-duree .st2-rg-b').getAttribute('aria-expanded'));
+ok(kb.e==='true'&&kb.f&&kb2==='false','au clavier, Entrée ouvre un rang, Espace le referme, le focus reste sur son bouton');
+await cap('rangs','#st2-erreurs .st2-rgs');
+// Les lectures vides : aucune ne se dessine, la ligne grise de leur partie les nomme.
+const vd=await p.evaluate(VIDES=>{const h=document.getElementById('st2');
+  const r={};Object.keys(VIDES).forEach(k=>{const s=document.getElementById('st2-'+k), l=s&&s.querySelector('.st2-vides>p'), t=l?l.textContent.replace(/\s+/g,' '):'';
+    r[k]={ligne:t,absents:VIDES[k].every(x=>!document.getElementById(x[0])),noms:VIDES[k].every(x=>t.includes(x[1])),der:!!s&&s.querySelector('.st2-blocs').lastElementChild.classList.contains('st2-vides')}});
+  return {r,vide:[...new Set(h.innerText.match(/rien à mesurer|Aucun compte tombé|n’a encore de gain à juger|Aucune perte max du jour réglée|Trop peu de bilans du soir/g)||[])]}},VIDES);
+ok(!vd.vide.length,'aucun bloc vide en vue (« rien à mesurer », « Aucun compte tombé », « n’a encore de gain à juger »…)'+(vd.vide.length?' : '+vd.vide.join(' | '):''));
+ok(Object.values(vd.r).every(o=>o.absents&&o.noms&&o.der),'les lectures sans rien à mesurer ne se dessinent pas ; la partie finit par une ligne grise qui les nomme : « '+(vd.r.comptes||{}).ligne+' »');
+
 // 8. Les statistiques à l'écran suivent le moteur.
 await p.evaluate(()=>window.__ouvrir('carte'));await p.waitForTimeout(200);
 const vg=await p.evaluate(()=>{const D=window._st2D, E=D.EJ, Q=st2Quart(D.J.map(j=>j.v)), s=document.getElementById('st2-carte'), J=D.J, C=st2CarteDonnees(D);
@@ -765,12 +831,14 @@ ok(fs.restent,'restent en vue : le net, son écart, le verdict, la couverture, l
 // Rubrique par rubrique : la conclusion courte en vue ; ce qui l'explique dans la bulle du titre du bloc (et lu par un
 // lecteur d'écran) ; ce qui redit les chiffres d'à côté, lu par un lecteur d'écran seulement.
 const fsR={}, MESURE={};
+// (la mesure : tous les rangs repliés fermés, comme à l'arrivée)
+await p.evaluate(()=>window.__fermer());
 for(const id of ['verdict','faire','carte'].concat(RUBS)){
-  await p.evaluate(id=>{window.__ouvrir(id);window.scrollTo(0,0)},id);await p.waitForTimeout(150);
+  await p.evaluate(id=>{window.__ouvrir(id,true);window.scrollTo(0,0)},id);await p.waitForTimeout(150);
   fsR[id]=await p.evaluate(id=>{
     const s=document.getElementById('st2-'+id), out={pb:[],tips:0,lecMax:0,lecMaxTxt:''};
     s.querySelectorAll('.st2-bloc').forEach(b=>{
-      const P=b.querySelector(':scope>p.st2-lec'), tt=b.querySelector(':scope>.st2-bl-h h3 .st2-tt-t');
+      const P=b.querySelector(':scope>p.st2-lec'), tt=b.querySelector(':scope>.st2-bl-h .st2-tt-t');
       const lecT=P?P.textContent.replace(/\s+/g,' '):'';
       if(tt){out.tips++;
         if(tt.tabIndex!==0)out.pb.push(b.id+' : titre à bulle non focusable');
@@ -795,14 +863,23 @@ for(const id of ['verdict','faire','carte'].concat(RUBS)){
     return out},id);
   MESURE[id]={texte:fsR[id].vis,hauteur:fsR[id].h,bulles:fsR[id].tips,conclusion:fsR[id].lecMax};
 }
-MESURE.page=await p.evaluate(()=>({texte:window.__vis(document.getElementById('st2')).length,hauteur:document.documentElement.scrollHeight}));
+// La page entière : son texte en vue, sa hauteur, les blocs ouverts (un rang fermé ne compte pas), les graphiques en vue (un
+// graphique dessiné en HTML — courbe, code-barres, carte, listes, barres, anneaux — ou un SVG de 40 × 24 px au moins).
+MESURE.page=await p.evaluate(()=>{const h=document.getElementById('st2'), cache=e=>!!e.closest('[hidden],.st2-sr')||!e.getClientRects().length;
+  const G='.st2-sc,.st2-cb,.st2-hg,.st2-dvs,.st2-dll,.st2-dg,.st2-ls-b,.st2-hb,.st2-ring,.sta-gr,.sta-ns,.st2-css,.st2-an2,.st2-plage';
+  const html=[...h.querySelectorAll(G)].filter(e=>!cache(e)&&!e.parentElement.closest(G));
+  const svg=[...h.querySelectorAll('svg')].filter(s=>!s.parentElement.closest('svg')&&!s.closest(G)&&!cache(s)&&(r=>r.width>=40&&r.height>=24)(s.getBoundingClientRect()));
+  return {texte:window.__vis(h).length,hauteur:document.documentElement.scrollHeight,
+    ouverts:[...h.querySelectorAll('.st2-bloc')].filter(b=>!cache(b)&&!(b.classList.contains('st2-repli')&&!b.classList.contains('ouv'))).length,graphiques:html.length+svg.length}});
 const pbs=Object.entries(fsR).flatMap(([id,o])=>o.pb.map(x=>id+' › '+x));
 ok(!pbs.length,'chaque bloc : sa conclusion en vue, ce qui l’explique dans la bulle de son titre et lu par un lecteur d’écran ; preuves des erreurs, vertes des jours, comptes cramés des annonces dans leur bulle'+(pbs.length?' : '+pbs.slice(0,6).join(' | '):''));
 const lecMax=Math.max(...Object.values(fsR).map(o=>o.lecMax));
 ok(lecMax<=200,'chaque conclusion en vue tient en une ou deux lignes (la plus longue : '+lecMax+' caractères)'+(lecMax>200?' : '+Object.values(fsR).find(o=>o.lecMax===lecMax).lecMaxTxt:''));
 console.log('MESURE',JSON.stringify(MESURE));
-// (refonte, étape 2 : la page tient en 8 500 px à 1 440 — les rangs repliés de l'étape 3 la raccourciront encore)
-if(W===1440)ok(MESURE.page.hauteur<=8500,'la page à 1 440 : '+MESURE.page.hauteur+' px (8 500 au plus à cette étape)');
+// (refonte, étape 3 : à 1 440, la page tient en 7 000 px, 16 blocs ouverts et 18 graphiques en vue au plus — le cahier vise
+// 6 500 px à la fin de la refonte)
+if(W===1440)ok(MESURE.page.hauteur<=7000&&MESURE.page.ouverts<=16&&MESURE.page.graphiques<=18,'la page à 1 440 : '+MESURE.page.hauteur+' px (7 000 au plus), '
+  +MESURE.page.ouverts+' blocs ouverts (16 au plus), '+MESURE.page.graphiques+' graphiques en vue (18 au plus)');
 // Au clavier et au toucher, la bulle d'un titre de bloc s'ouvre.
 await p.evaluate(()=>{window.__ouvrir('carte');window.scrollTo(0,0)});await p.waitForTimeout(150);
 const bt=await p.evaluate(async()=>{const t=document.querySelector('#st2-b-regu .st2-bl-h .st2-tt-t');if(!t)return {t:false};
@@ -837,13 +914,17 @@ await p.evaluate(()=>window.scrollTo(0,0));await p.waitForTimeout(200);
 const vp0=await p.evaluate(()=>{const b=document.querySelector('#st2-faire .st2-ct.faire .st2-ct-lien[data-aller]');if(!b)return null;b.click();return {rub:b.getAttribute('data-rub'),bloc:b.getAttribute('data-aller'),txt:b.textContent.trim()}});
 await posee();
 // (la place du bloc dans la mise en page, sans le glissement de son entrée : st2DocY)
-const l1=vp0&&await p.evaluate(b=>{const s=document.getElementById(b);return {top:s?st2DocY(s)-scrollY:-1,bas:st2DockBas(),flash:!!s&&s.classList.contains('st2-flash')}},vp0.bloc);
-ok(!!vp0&&vp0.txt==='Voir la preuve'&&l1.top>=l1.bas&&l1.top<=l1.bas+40&&(await navOn())===vp0.rub,'« Voir la preuve » de « À faire » amène son bloc sous la barre'+(vp0?' ('+vp0.bloc+', '+Math.round(l1.top)+' / '+Math.round(l1.bas)+')':''));
-const l2=await p.evaluate(async()=>{const b=[...document.querySelectorAll('#st2-b-liste .st2-ct-lien[data-rub]')].find(x=>x.getAttribute('data-rub')!=='erreurs');if(!b)return null;
-  const rub=b.getAttribute('data-rub'),bloc=b.getAttribute('data-aller');b.click();await new Promise(r=>setTimeout(r,200));
-  const s=document.getElementById(bloc);return {rub,bloc,ok:!!s&&s.classList.contains('st2-flash')&&!!s.closest('#st2-'+rub)}});
+const l1=vp0&&await p.evaluate(b=>{const s=document.getElementById(b);return {top:s?st2DocY(s)-scrollY:-1,bas:st2DockBas(),flash:!!s&&s.classList.contains('st2-flash'),
+  ouv:!!s&&(!s.classList.contains('st2-repli')||s.classList.contains('ouv')&&!s.querySelector(':scope>.st2-rg-c').hidden)}},vp0.bloc);
+ok(!!vp0&&vp0.txt==='Voir la preuve'&&l1.top>=l1.bas&&l1.top<=l1.bas+40&&l1.ouv&&(await navOn())===vp0.rub,'« Voir la preuve » de « À faire » ouvre son bloc et l’amène sous la barre'+(vp0?' ('+vp0.bloc+', '+Math.round(l1.top)+' / '+Math.round(l1.bas)+')':''));
+// (refonte, étape 3) Celui d'une erreur, et celui d'une erreur lue dans une autre partie : le rang visé s'ouvre, puis s'allume.
+const l2=await p.evaluate(async()=>{const L=[...document.querySelectorAll('#st2-b-liste .st2-ct-lien[data-rub]')], r=[];
+  for(const b of [L.find(x=>x.getAttribute('data-rub')!=='erreurs'),L.find(x=>x.getAttribute('data-rub')==='erreurs')].filter(Boolean)){
+    window.__fermer();const rub=b.getAttribute('data-rub'),bloc=b.getAttribute('data-aller');b.click();await new Promise(q=>setTimeout(q,200));
+    const s=document.getElementById(bloc);r.push({rub,bloc,ok:!!s&&s.classList.contains('st2-flash')&&!!s.closest('#st2-'+rub)&&(!s.classList.contains('st2-repli')||s.classList.contains('ouv')&&!s.querySelector(':scope>.st2-rg-c').hidden)})}
+  window.__fermer();return r});
 await posee();
-ok(!l2||l2.ok,'« Voir le détail » d’une erreur va à son bloc et l’allume'+(l2?' ('+l2.rub+' › '+l2.bloc+')':''));
+ok(l2.length>0&&l2.every(x=>x.ok),'« Voir la preuve » d’une erreur ouvre son bloc (un rang replié s’ouvre), y va et l’allume'+(l2.length?' ('+l2.map(x=>x.rub+' › '+x.bloc).join(', ')+')':''));
 // (le retour en haut, puis le clic : dans la même tâche, Chromium garde le défilement instantané et perd le défilement doux)
 await p.evaluate(()=>window.scrollTo(0,0));await p.waitForTimeout(150);
 await p.evaluate(()=>document.querySelector('#st2 .st2-nav [data-nav="carte"]').click());await posee();
@@ -1216,14 +1297,14 @@ await p.evaluate(()=>{const d=getUserData(), j=k=>{const t=parisNow();t.setDate(
     challenge:{target:3000,days:Object.keys(jr).sort().map(dt=>Object.assign(emptyDay(),{date:dt,pl:Math.round(jr[dt]*100)/100,status:'validated',validated:true})),tv:{frais:1.3,trades:tr,fraisJour:{}}},funded:{target:250,days:[]}};
   window._st2T=null;renderStats()});await p.waitForTimeout(250);
 const pe=await p.evaluate(()=>{const v=document.getElementById('st2-verdict');const lec=[...v.querySelectorAll('.st2-ks4 .st2-k-l')].map(e=>e.textContent);
-  const tab=document.querySelector('#st2 .st2-nav [data-nav="edge"]');const regu=document.querySelector('#st2-b-regu p.st2-lec').textContent;
+  const tab=document.querySelector('#st2 .st2-nav [data-nav="edge"]');const regu=(document.getElementById('st2-b-regu')?'présente':'')+((document.querySelector('#st2-carte .st2-vides>p')||{}).textContent||'');
   st2Onglet('erreurs');const rep=document.querySelector('#st2-erreurs p.st2-rep').textContent;st2Onglet('edge');const eq=document.querySelector('#st2-b-equation p.st2-lec').textContent;
   return {lec,lab:tab.getAttribute('aria-label'),regu,rep,eq,faire:document.querySelector('#st2-faire .st2-ct.faire').textContent,ech:!!document.querySelector('#st2-b-equation .st2-ech'),
     pg:!!document.querySelector('#st2-faire .st2-ct.faire .ap-pg'),or:document.querySelectorAll('#st2-faire .st2-or').length,
     vert:!!v.querySelector('.st2-ks4 .st2-k-l :is(.st2-up,.st2-dn)'),ton:document.getElementById('st2-edge').classList.contains('t-vide')}});
 ok(/^Trop peu de trades pour conclure \(6\)/.test(pe.lec[0])&&/sur 6 trades : à confirmer\.$/.test(pe.lec[1])&&/sur 6 trades : à confirmer\.$/.test(pe.lec[2])&&!pe.vert,'6 trades : l’essentiel ne conclut pas (« '+pe.lec[0]+' », « '+pe.lec[1]+' »), aucune lecture en couleur');
 ok(/trop tôt pour juger/.test(pe.lab)&&/^(Pour ne plus perdre|Ta marge|Tu gagnes avec|Pile à l’équilibre|Aucun trade)/.test(pe.eq.trim())&&pe.ech&&pe.ton,'le sommaire, Edge : « '+pe.lab+' », la rubrique au ton neutre, l’équation « à confirmer » (elle dit ce qui s’est passé : « '+pe.eq.trim()+' »)');
-ok(/Trop peu de jours tradés pour lire ta régularité \(2\)/.test(pe.regu),'2 jours tradés : la régularité ne se lit pas');
+ok(/^Pas encore de lecture : ta régularité \(2 jours tradés, il en faut 5\)\.$/.test(pe.regu.replace(/\s+/g,' ')),'2 jours tradés : la régularité ne se dessine pas, la ligne grise de la carte la nomme (« '+pe.regu.replace(/\s+/g,' ')+' »)');
 ok(/Tes erreurs se liront à 30 trades \(6 pour l’instant\)/.test(pe.rep)&&/Tes habitudes se liront à 30 trades/.test(pe.faire)&&/6 sur 30/.test(pe.faire)&&!/Garde ta recette/.test(pe.faire)&&pe.pg&&!pe.or,'sous 30 trades : « Tes erreurs se liront à 30 trades », « Tes habitudes se liront à 30 trades » et sa piste « 6 sur 30 », sans action dorée');
 await cap('petit','#st2-verdict');
 // Un second jeu (refonte, étape 1) : tout perd également — aucune habitude ne se détache ; le mot du coach dit que c'est la
