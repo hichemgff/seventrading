@@ -179,7 +179,8 @@ service cloud.firestore {
       }
     }
     // Pass : les clés secrètes (31 octobre 2026) — les admins les créent ; un membre lit une clé par son code (jamais la liste) et
-    // l'utilise une fois, avant sa fin, tant qu'il en reste : n + 1 et sa propre clé dans pris, rien d'autre.
+    // l'utilise une fois, avant sa fin, tant qu'il en reste : n + 1 et sa propre clé dans pris (une heure), rien d'autre. Sa clé
+    // doit y entrer : sans elle, un membre comptait des usages sans s'inscrire et épuisait la clé d'un live.
     match /passCles/{code} {
       allow get: if connecte();
       allow list, delete: if admin();
@@ -193,7 +194,8 @@ service cloud.firestore {
         && resource.data.n < resource.data.max && request.resource.data.n == resource.data.n + 1
         && request.time.toMillis() < resource.data.fin
         && !(request.auth.uid in resource.data.pris)
-        && request.resource.data.pris.diff(resource.data.pris).affectedKeys().hasOnly([request.auth.uid]));
+        && request.resource.data.pris.diff(resource.data.pris).affectedKeys() == [request.auth.uid].toSet()
+        && request.resource.data.pris[request.auth.uid] is int);
     }
     // Pass : fin des clés secrètes
   }

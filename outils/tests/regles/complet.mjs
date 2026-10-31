@@ -2,7 +2,7 @@
 // 2026, plus les messages privés, plus les mentions du 23 octobre 2026, plus la suspension d'un membre du 25 octobre 2026)
 // dans l'émulateur Firestore de Google : les 50 scénarios des conversations, 18 sur les mentions et le Pass publié, 35 sur
 // la suspension d'un membre et ce que les admins effacent, puis 28 contrôles des règles d'avant (131 en tout) ; depuis le
-// 31 octobre 2026, 21 sur les clés secrètes du Pass (passCles), soit 152. Le jar cloud-firestore-emulator et @firebase/rules-unit-testing
+// 31 octobre 2026, 23 sur les clés secrètes du Pass (passCles), soit 154. Le jar cloud-firestore-emulator et @firebase/rules-unit-testing
 // s'installent hors du dépôt, comme pour conversations.mjs :
 //   java -jar cloud-firestore-emulator-v1.19.8.jar --host=127.0.0.1 --port=8095   puis   node complet.mjs 8095 [fichier]
 // Pour arrêter l'émulateur : son numéro de processus (pas pkill -f : le motif tue le shell).
@@ -181,7 +181,7 @@ await t('un membre n’efface pas la place d’un autre',assertFails(deleteDoc(d
 await t('un admin efface ses records (defis)',assertSucceeds(deleteDoc(doc(ADM,'defis','alice'))));
 await t('un membre n’efface pas les records d’un autre',assertFails(deleteDoc(doc(C,'defis','alice'))));
 const nSus=ok+ko-nAvant2;
-// Pass : les clés secrètes (31 octobre 2026, outils/communaute/pass-cles.js) — 21 scénarios : un admin crée, liste, prolonge, efface ;
+// Pass : les clés secrètes (31 octobre 2026, outils/communaute/pass-cles.js) — 23 scénarios : un admin crée, liste, prolonge, efface ;
 // un membre lit une clé par son code (jamais la liste) et l'utilise une fois, avant sa fin, tant qu'il en reste ; rien d'autre.
 const nAvantCles=ok+ko;
 console.log('— Le Pass : les clés secrètes (passCles)');
@@ -191,6 +191,7 @@ console.log('— Le Pass : les clés secrètes (passCles)');
     await setDoc(doc(d,'suspensions','fabien'),{etat:'suspendu',le:now,par:'hichemgff@gmail.com',raison:'x',fin:0});
     await setDoc(doc(d,'passCles','VIEILLE'),{r:{dr:500},max:10,n:0,fin:now-1000,pris:{},cree:now-J,par:'hichemgff@gmail.com',note:''});
     await setDoc(doc(d,'passCles','PLEINE'),{r:{dr:500},max:1,n:1,fin:now+J,pris:{zed:now},cree:now,par:'hichemgff@gmail.com',note:''});
+    await setDoc(doc(d,'passCles','LIVE3'),{r:{co:'minotaure',n:5},max:3,n:0,fin:now+J,pris:{},cree:now,par:'hichemgff@gmail.com',note:''});
   });
   const cle=(x)=>Object.assign({r:{co:'or',n:1},max:50,n:0,fin:now+30*J,pris:{},cree:now,par:'hichemgff@gmail.com',note:'Live du 31 octobre'},x||{});
   await t('un admin crée une clé',assertSucceeds(setDoc(doc(ADM,'passCles','ARIANE7KQ'),cle())));
@@ -208,6 +209,10 @@ console.log('— Le Pass : les clés secrètes (passCles)');
   await t('l’utiliser au nom d’un autre',assertFails(updateDoc(doc(C,'passCles','ARIANE7KQ'),{n:2,'pris.zoe':now})));
   await t('compter deux usages d’un coup',assertFails(updateDoc(doc(C,'passCles','ARIANE7KQ'),{n:3,'pris.carol':now})));
   await t('changer sa récompense',assertFails(updateDoc(doc(C,'passCles','ARIANE7KQ'),{n:2,'pris.carol':now,r:{dr:999999}})));
+  // relecture du 31 octobre 2026 : sans sa propre clé dans pris, un membre comptait des usages jusqu'à épuiser la clé d'un live ;
+  // une chaîne d'un mégaoctet dans pris remplissait le document (plus personne ne s'y inscrivait)
+  await t('compter un usage sans s’inscrire',assertFails(updateDoc(doc(C,'passCles','ARIANE7KQ'),{n:2})));
+  await t('s’inscrire avec autre chose qu’une heure',assertFails(updateDoc(doc(C,'passCles','LIVE3'),{n:1,'pris.carol':'x'.repeat(2000)})));
   await t('une clé finie',assertFails(updateDoc(doc(C,'passCles','VIEILLE'),{n:1,'pris.carol':now})));
   await t('une clé épuisée',assertFails(updateDoc(doc(C,'passCles','PLEINE'),{n:2,'pris.carol':now})));
   await t('un membre suspendu',assertFails(updateDoc(doc(FAB,'passCles','ARIANE7KQ'),{n:2,'pris.fabien':now})));

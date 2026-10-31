@@ -77,8 +77,11 @@ Note déplacée de CLAUDE.md le 26 octobre 2026, telle quelle. Elle se charge se
 ### Règle Firestore des clés secrètes du Pass (« passCles », à publier dans la console, 31 octobre 2026)
 
 Sans elle, « Une clé secrète ? » dit « Les clés secrètes ne sont pas encore ouvertes. », le panneau d'admin le dit aussi, et rien
-d'autre ne change. Dans `outils/tests/regles/firestore.rules` (bloc « // Pass : les clés secrètes », après les conversations) et ses 21
-scénarios dans `regles/complet.mjs` (152 sur 152 dans l'émulateur v1.22.0).
+d'autre ne change. Dans `outils/tests/regles/firestore.rules` (bloc « // Pass : les clés secrètes », après les conversations) et ses 23
+scénarios dans `regles/complet.mjs` (154 sur 154 dans l'émulateur v1.22.0). Un membre doit s'inscrire dans `pris` — sa clé et
+seulement elle, avec une heure (relecture du 31 octobre 2026 : avec `hasOnly`, un `pris` inchangé passait, et n'importe quel membre
+comptait des usages sans s'inscrire jusqu'à épuiser la clé d'un live ; une chaîne d'un mégaoctet dans `pris` remplissait le
+document).
 
 ```
 match /passCles/{code} {
@@ -94,7 +97,8 @@ match /passCles/{code} {
     && resource.data.n < resource.data.max && request.resource.data.n == resource.data.n + 1
     && request.time.toMillis() < resource.data.fin
     && !(request.auth.uid in resource.data.pris)
-    && request.resource.data.pris.diff(resource.data.pris).affectedKeys().hasOnly([request.auth.uid]));
+    && request.resource.data.pris.diff(resource.data.pris).affectedKeys() == [request.auth.uid].toSet()
+    && request.resource.data.pris[request.auth.uid] is int);
 }
 ```
 

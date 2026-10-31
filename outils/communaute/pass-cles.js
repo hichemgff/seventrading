@@ -161,8 +161,9 @@ function pskSegHTML(id,lab,L,v,cle){
 }
 function pskAdminHTML(){
   if(!pskAdmin())return '';
-  // la liste se relit à chaque visite de l'onglet, au plus une fois par minute (les usages des traders)
-  if(!PSK.charge&&!PSK.ko&&(PSK.liste===null||Date.now()-(PSK.listeT||0)>6e4))setTimeout(pskAdmCharger,0);
+  // la liste se relit à chaque visite de l'onglet, au plus une fois par minute (les usages des traders) ; une lecture ratée (le
+  // réseau, la règle pas encore publiée) se retente aussi, une minute après (sinon il fallait recharger la page)
+  if(!PSK.charge&&(PSK.ko?Date.now()-(PSK.koT||0)>6e4:(PSK.liste===null||Date.now()-(PSK.listeT||0)>6e4)))setTimeout(pskAdmCharger,0);
   var A=PSK.adm, ch;
   if(A.genre==='dr')ch='<label class="pf-champ psk-ch">Combien de deltas<input id="psk-dr" type="text" inputmode="numeric" autocomplete="off" value="'+esc(A.dr)+'" oninput="PSK.adm.dr=this.value" aria-describedby="psk-dr-a"><em id="psk-dr-a">De 1 à '+psNb(PSK_DR_MAX)+'.</em></label>';
   else if(A.genre==='co')ch='<div class="pf-champ psk-ch"><span id="psk-co-l">Quel coffre</span>'+pskSegHTML('psk-co','Quel coffre',PS_COFFRES_ORDRE.map(function(t){return [t,pskCoffreCourt(t)]}),A.co,'co')+'</div>'
@@ -212,7 +213,8 @@ function pskAdmPoser(k,v){
   if(gid){var g=document.getElementById(gid), b=g&&g.querySelector('[aria-checked=true]');if(b)b.focus({preventScroll:true})}
 }
 function pskListeHTML(){
-  if(PSK.ko)return '<p class="psk-vide">'+esc(PSK.ko==='regle'?'Les clés secrètes ne sont pas encore ouvertes : publie la règle « passCles » dans la console Firebase.':'La liste des clés n’a pas pu se lire.')+'</p>';
+  if(PSK.ko)return '<p class="psk-vide">'+esc(PSK.ko==='regle'?'Les clés secrètes ne sont pas encore ouvertes : publie la règle « passCles » dans la console Firebase.':'La liste des clés n’a pas pu se lire.')+'</p>'
+    +'<button type="button" class="settings-btn psk-relire" onclick="pskAdmRelire()">Réessayer</button>';
   if(PSK.liste===null)return '<p class="psk-vide">Les clés se lisent…</p>';
   if(!PSK.liste.length)return '<p class="psk-vide">Aucune clé pour l’instant.</p>';
   var now=Date.now();
@@ -227,15 +229,24 @@ function pskListeHTML(){
 function pskListePoser(){var z=document.getElementById('psk-liste');if(z)z.innerHTML=pskListeHTML()}
 async function pskAdmCharger(){
   if(!pskAdmin()||PSK.charge)return;
-  var F=window.fbFns, db=window.fbDb;if(!F||!F.getDocs||!F.collection)return;
+  var F=window.fbFns, db=window.fbDb;if(!F||!F.getDocs||!F.collection){PSK.ko='reseau';PSK.koT=Date.now();pskListePoser();return}
   PSK.charge=true;
   try{
     var s=await F.getDocs(F.collection(db,'passCles')), L=[];
     s.forEach(function(x){var d=x.data()||{};L.push(Object.assign({id:x.id},d))});
     L.sort(function(a,b){return (Number(b.cree)||0)-(Number(a.cree)||0)});
     PSK.liste=L;PSK.ko='';PSK.listeT=Date.now();
-  }catch(e){PSK.ko=pskErr(e);PSK.liste=null}
+  }catch(e){PSK.ko=pskErr(e);PSK.koT=Date.now();PSK.liste=null}
   PSK.charge=false;pskListePoser();
+}
+// « Réessayer » sous une liste qui n'a pas pu se lire : tout de suite, sans attendre la minute ; le focus reste dans la liste
+async function pskAdmRelire(){
+  if(PSK.charge)return;
+  var a=document.activeElement, dedans=!!(a&&a.closest&&a.closest('#psk-liste'));
+  PSK.ko='';PSK.liste=null;pskListePoser();
+  await pskAdmCharger();
+  a=document.activeElement;
+  if(dedans&&(!a||a===document.body)){var f=document.querySelector('#psk-liste button')||document.getElementById('psk-creer');if(f)f.focus({preventScroll:true})}
 }
 function pskEntier(v,a,b){var x=String(v==null?'':v).replace(/[\s  ]/g,'');if(!/^\d+$/.test(x))return null;var n=Number(x);return n>=a&&n<=b?n:null}
 // Un code tiré au sort : un mot du mythe et cinq lettres ou chiffres (sans 0, O, 1, I), par crypto.

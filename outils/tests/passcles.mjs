@@ -58,7 +58,38 @@ ok(R.f&&R.lab==='ps-cle-in'&&/Une clé secrète \?/.test(R.labT||'')&&R.ph==='AR
   'le champ « Une clé secrète ? » (étiquette, ARIANE-7KQ2X, 16 caractères, « Déverrouiller », un message lu)');
 if(mobile){R=await p.evaluate(()=>{const r=document.getElementById('ps-cofr').getBoundingClientRect(), f=document.getElementById('ps-cle').getBoundingClientRect();return f.top>=r.bottom-1});ok(R,'au téléphone, la clé sous la rangée des coffres')}
 else{R=await p.evaluate(()=>{const r=document.getElementById('ps-cofr').getBoundingClientRect(), f=document.getElementById('ps-cle').getBoundingClientRect();return f.left>=r.right-1&&f.top<r.bottom});ok(R,'au bureau, la clé à droite de la rangée des coffres')}
+// sans 3D (ici PS3.ko), la vitrine est un dessin : elle ne promet pas de tourner (relecture du lot 2)
+R=await p.evaluate(()=>{const h=document.getElementById('ps-cofd-v');return {ti:h.getAttribute('tabindex'),d:h.getAttribute('aria-describedby'),lab:h.getAttribute('aria-label'),
+  aide:!!document.getElementById('ps-cofd-aide'),cur:getComputedStyle(h).cursor,ta:getComputedStyle(h).touchAction}});
+ok(R.ti===null&&R.d===null&&!R.aide&&!/en 3D/.test(R.lab||'')&&/^Le coffre d/.test(R.lab||'')&&R.cur!=='grab'&&R.ta!=='pan-y','sans 3D, la vitrine est un dessin : ni au clavier, ni « en 3D », ni « Glisse… », ni la main (« '+R.lab+' », '+R.cur+')');
 await controle('l’onglet des coffres');
+
+/* ── 1 bis. La page redessinée pendant qu'on écrit sa clé (relecture du lot 2) ── */
+// une synchro, minuit : le champ est refait et reprend son curseur — au bout du mot, ou au milieu
+await p.click('#ps-cle-in');await p.keyboard.type('ARIA');
+await p.evaluate(()=>{window.__inp=document.getElementById('ps-cle-in');document.getElementById('ps-corps').dataset.h='';psMajVue()});
+await p.keyboard.type('NE-7KQ2X');
+R=await p.evaluate(()=>({v:document.getElementById('ps-cle-in').value,f:document.activeElement&&document.activeElement.id,refait:document.getElementById('ps-cle-in')!==window.__inp}));
+ok(R.refait&&R.v==='ARIANE-7KQ2X'&&R.f==='ps-cle-in','la page redessinée pendant qu’on écrit : le champ refait reprend son curseur, au bout (« '+R.v+' »)');
+await p.fill('#ps-cle-in','ARIANE7KQ2X');await p.keyboard.press('Home');for(let i=0;i<6;i++)await p.keyboard.press('ArrowRight');
+await p.evaluate(()=>{document.getElementById('ps-corps').dataset.h='';psMajVue()});
+await p.keyboard.type('-');
+R=await p.evaluate(()=>document.getElementById('ps-cle-in').value);
+ok(R==='ARIANE-7KQ2X','… et au milieu du mot (« '+R+' »)');
+// les portraits 3D arrivent pendant qu'on écrit : posés à la place des dessins, sans refaire la page ni le champ
+await p.fill('#ps-cle-in','');await p.keyboard.type('ARIA');
+R=await p.evaluate(()=>{const c=document.getElementById('ps-corps'), i=document.getElementById('ps-cle-in');
+  c.dataset.h=psCorpsHTML(psCalc());
+  // un portrait (une image d'un pixel), tel que ps3Portraits les laisse dans PS3.portraits
+  window.__ppu=window.ps3PortraitUrl;window.ps3PortraitUrl=t=>t==='bronze'?'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7':'';
+  psPortraitsPoser();
+  return {meme:document.getElementById('ps-cle-in')===i,img:c.querySelectorAll('img.ps-co-bronze.ps-co-3d').length,svg:c.querySelectorAll('svg.ps-co-bronze').length,h:c.dataset.h===psCorpsHTML(psCalc())}});
+await p.keyboard.type('NE-7KQ2X');
+let v2=await p.evaluate(()=>document.getElementById('ps-cle-in').value);
+ok(R.meme&&R.img>=1&&R.svg===0&&v2==='ARIANE-7KQ2X','les portraits 3D arrivent pendant qu’on écrit : posés à la place des dessins ('+R.img+'), le champ n’est pas refait (« '+v2+' »)');
+ok(R.h,'… et l’empreinte de la page les suit : le prochain dessin ne refait rien pour eux');
+await p.evaluate(()=>{window.ps3PortraitUrl=window.__ppu;document.getElementById('ps-corps').dataset.h='';psMajVue()});
+await p.fill('#ps-cle-in','');
 
 /* ── 2. Les cinq cas qui ne donnent rien ── */
 let E0=await etat();
@@ -84,6 +115,9 @@ ok(R.n===4&&R.moi,'au serveur, en transaction : n + 1 (3 → 4) et pris.moi');
 ok(/Clé déverrouillée · Coffre de Midas/.test(R.toast||'')&&/^Clé déverrouillée · Coffre de Midas/.test(R.m),'le message : « Clé déverrouillée · Coffre de Midas »');
 ok(R.ouv&&R.cof==='or'&&R.pan,'« Ouvrir maintenant », et le panneau passe au coffre de Midas');
 ok(R.v===''&&R.g===E0.g,'le champ se vide ; aucun alpha');
+R=await p.evaluate(()=>{const h=s=>Math.round(document.querySelector(s).getBoundingClientRect().height);return {ouv:h('#ps-cle-m .ps-cle-ouv'),inp:h('#ps-cle-in'),b:h('#ps-cle-b'),fs:parseFloat(getComputedStyle(document.getElementById('ps-cle-in')).fontSize)}});
+if(mobile)ok(R.inp>=44&&R.b>=44&&R.ouv>=40&&R.fs>=16,'au doigt : la clé et « Déverrouiller » à 44 px, « Ouvrir maintenant » à 40 ('+R.inp+', '+R.b+', '+R.ouv+' px ; le texte en '+R.fs+' px : iOS n’agrandit pas la page)');
+else ok(R.ouv>=36&&R.inp>=38&&R.b>=38,'« Ouvrir maintenant » : 36 px au moins ('+R.ouv+' px)');
 await shot('midas');
 await p.click('#ps-cle-m .ps-cle-ouv');await p.waitForTimeout(500);
 R=await p.evaluate(()=>{const o=document.getElementById('ps-ouv');return {on:!!o&&o.classList.contains('on'),co:psEtat().co.or||0}});
@@ -152,6 +186,12 @@ ok(R.d&&Object.keys(R.d).sort().join()==='cree,fin,max,n,note,par,pris,r'&&R.d.n
 await p.focus('#psk-genre [aria-checked=true]');await p.keyboard.press('ArrowLeft');await p.waitForTimeout(250);
 R=await p.evaluate(()=>({g:PSK.adm.genre,f:document.activeElement&&document.activeElement.closest('#psk-genre')&&document.activeElement.textContent,dr:!!document.getElementById('psk-dr')}));
 ok(R.g==='dr'&&R.f==='Deltas'&&R.dr,'← dans « Ce qu’elle donne » : Deltas, le focus reste, le champ des deltas paraît');
+// un champ de l'admin, la page redessinée pendant qu'on écrit (relecture du lot 2 : « 12 », un dessin, « 34 » donnaient « 3412 »)
+await p.fill('#psk-dr','');await p.keyboard.type('12');
+await p.evaluate(()=>{document.getElementById('ps-corps').dataset.h='';psMajVue()});
+await p.keyboard.type('34');
+R=await p.evaluate(()=>({v:document.getElementById('psk-dr').value,f:document.activeElement&&document.activeElement.id}));
+ok(R.v==='1234'&&R.f==='psk-dr','un champ de l’admin, la page redessinée pendant qu’on écrit : le curseur reste (« '+R.v+' »)');
 await p.fill('#psk-dr','30000');await p.click('#psk-creer');await p.waitForTimeout(300);
 R=await p.evaluate(()=>({m:document.getElementById('psk-msg').textContent,n:Object.keys(__db).filter(k=>k.startsWith('passCles/')).length}));
 ok(/Des deltas : un nombre de 1 à 20\s000/.test(R.m)&&R.n===n0+1,'30 000 deltas : refusé (« '+R.m+' »), rien n’est créé ('+R.n+' clés, '+(n0+1)+' attendues)');
@@ -193,6 +233,12 @@ ok(/publie la règle « passCles »/.test(R||''),'sans la règle, la liste le di
 await p.click('#psk-creer');await p.waitForTimeout(400);
 R=await p.evaluate(()=>document.getElementById('psk-msg').textContent);
 ok(/n’est pas publiée/.test(R),'… la création aussi (« '+R+' »)');
+// la règle publiée entre-temps : « Réessayer » relit la liste tout de suite (sans recharger la page), le focus reste dans le panneau
+await p.evaluate(()=>{window.__passClesKo=false});
+await p.click('#psk-liste .psk-relire');
+await p.waitForFunction(()=>!PSK.ko&&PSK.liste!==null&&!PSK.charge,null,{timeout:6000}).catch(()=>{});await p.waitForTimeout(250);
+R=await p.evaluate(()=>({n:document.querySelectorAll('#psk-adm .psk-li').length,f:!!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#psk-adm'))}));
+ok(R.n>0&&R.f,'« Réessayer » : la liste revient ('+R.n+' clés), le focus reste dans le panneau');
 await p.evaluate(()=>{window.__passClesKo=false;currentUser.email='tom@jedusor.fr';psOnglet('coffres')});await p.waitForTimeout(300);
 ok(await p.evaluate(()=>!document.getElementById('psk-adm')),'redevenu membre : plus de panneau');
 

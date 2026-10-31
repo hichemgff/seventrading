@@ -654,7 +654,9 @@ function ps3Vitrine(hote,t){
   };
   var gl=null;
   var bas=function(e){if(e.button>0)return;V.arreter();gl={x:e.clientX,t:performance.now(),v:0,id:e.pointerId};try{V.hote.setPointerCapture(e.pointerId)}catch(_){}};
-  var bouge=function(e){if(!gl||e.pointerId!==gl.id)return;var dx=e.clientX-gl.x, now=performance.now(), dt=Math.max(1,now-gl.t);gl.x=e.clientX;gl.t=now;
+  // une souris sans son bouton n'entraîne rien : un geste dont on a perdu la fin (relâché hors de la vitrine) s'arrête là
+  var bouge=function(e){if(!gl||e.pointerId!==gl.id)return;if(e.pointerType==='mouse'&&!(e.buttons&1)){gl=null;return}
+    var dx=e.clientX-gl.x, now=performance.now(), dt=Math.max(1,now-gl.t);gl.x=e.clientX;gl.t=now;
     var da=dx/Math.max(220,V.hote.clientWidth)*Math.PI*1.25;gl.v=da/dt*16.7;if(da)V.poser(V.ang+da)};
   var haut=function(e){if(!gl||e.pointerId!==gl.id)return;var v=gl.v;gl=null;try{V.hote.releasePointerCapture(e.pointerId)}catch(_){}V.elan(v)};
   var touche=function(e){
@@ -663,15 +665,22 @@ function ps3Vitrine(hote,t){
     if(k==='Home'){e.preventDefault();V.aller(0)}
   };
   var ro=window.ResizeObserver?new ResizeObserver(function(){V.rendre()}):null;
-  V.delier=function(){var h=V.hote;if(!h)return;
+  // délier l'hôte (la page redessinée, la vitrine jetée) : le geste en cours et son élan s'arrêtent avec lui — sa capture partie avec
+  // l'ancien hôte, sa fin n'arriverait jamais (relecture du lot 2 : le coffre tournait ensuite au simple survol) ; l'hôte redevient
+  // un dessin (ni focalisable, ni « en 3D », ni décrit par une aide qui ne vaut que pour la 3D)
+  V.delier=function(){var h=V.hote;gl=null;V.arreter();if(!h)return;
     h.removeEventListener('pointerdown',bas);h.removeEventListener('pointermove',bouge);h.removeEventListener('pointerup',haut);h.removeEventListener('pointercancel',haut);
-    h.removeEventListener('keydown',touche);if(ro)ro.disconnect();h.classList.remove('v3d');V.hote=null};
-  // montrer dans un hôte (le même canevas suit l'hôte quand la page se redessine)
+    h.removeEventListener('lostpointercapture',haut);h.removeEventListener('keydown',touche);if(ro)ro.disconnect();h.classList.remove('v3d');
+    h.removeAttribute('tabindex');h.removeAttribute('aria-describedby');if(h.dataset.l2d)h.setAttribute('aria-label',h.dataset.l2d);
+    V.hote=null};
+  // montrer dans un hôte (le même canevas suit l'hôte quand la page se redessine) : il devient l'objet qu'on fait tourner — au
+  // clavier, « en 3D », décrit par son aide (data-l3d, data-aide, posés par la page)
   V.montrer=function(h){
     if(V.mort||!h)return;
     if(V.hote!==h){V.delier();V.hote=h;V.w=V.h=0;V.vu=0;
       h.addEventListener('pointerdown',bas);h.addEventListener('pointermove',bouge);h.addEventListener('pointerup',haut);h.addEventListener('pointercancel',haut);
-      h.addEventListener('keydown',touche);if(ro)ro.observe(h)}
+      h.addEventListener('lostpointercapture',haut);h.addEventListener('keydown',touche);if(ro)ro.observe(h);
+      h.tabIndex=0;if(h.dataset.aide&&document.getElementById(h.dataset.aide))h.setAttribute('aria-describedby',h.dataset.aide);if(h.dataset.l3d)h.setAttribute('aria-label',h.dataset.l3d)}
     if(E.r.domElement.parentNode!==h){h.appendChild(E.r.domElement);V.rendre(true)}else V.rendre();
   };
   V.detruire=function(){

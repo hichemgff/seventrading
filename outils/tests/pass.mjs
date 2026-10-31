@@ -254,9 +254,9 @@ const t1=cofs[(i0+1)%4];
 ok(R.cur===t1&&R.foc==='ps-cofc-'+t1&&new RegExp('c-'+t1).test(R.pan)&&R.vt===t1,'→ : le coffre suivant ('+R.h3+'), le panneau suit, le focus reste sur la rangée');
 await p.keyboard.press('End');await p.waitForTimeout(300);
 R=await p.evaluate(()=>({cur:PSU.cof,foc:document.activeElement.id,h3:document.querySelector('#ps-cofd .ps-cofd-t').textContent,sur:document.querySelector('#ps-cofd .ps-sur').textContent,ph:document.querySelector('#ps-cofd .ps-cofd-p').textContent,
-  lab:document.getElementById('ps-cofd-v').getAttribute('aria-label')}));
+  lab:document.getElementById('ps-cofd-v').getAttribute('aria-label'),v3d:document.getElementById('ps-cofd-v').classList.contains('v3d')}));
 ok(R.cur==='minotaure'&&R.foc==='ps-cofc-minotaure'&&R.h3==='Coffre du Minotaure','Fin : le coffre du Minotaure');
-ok(R.sur==='Le Minotaure · le gardien du Labyrinthe'&&R.ph==='Le cœur du Labyrinthe : le seul coffre qui peut donner un Primordial.'&&R.lab==='Le coffre du Minotaure en 3D','son dieu, sa phrase, la vitrine nommée');
+ok(R.sur==='Le Minotaure · le gardien du Labyrinthe'&&R.ph==='Le cœur du Labyrinthe : le seul coffre qui peut donner un Primordial.'&&R.lab===(R.v3d?'Le coffre du Minotaure en 3D':'Le coffre du Minotaure'),'son dieu, sa phrase, la vitrine nommée (« '+R.lab+' »)');
 await p.keyboard.press('Home');await p.waitForTimeout(300);
 R=await p.evaluate(()=>({cur:PSU.cof,h3:document.querySelector('#ps-cofd .ps-cofd-t').textContent,sur:document.querySelector('#ps-cofd .ps-sur').textContent,ph:document.querySelector('#ps-cofd .ps-cofd-p').textContent,
   ach:document.getElementById('ps-cofd-ach'),ouv:(document.getElementById('ps-cofd-ouv')||{}).textContent,n:Number(psCalc().P.co.bronze)||0,dr:psCalc().P.dr}));
@@ -280,9 +280,12 @@ R=await p.evaluate(()=>{const f=window.psHasard, P=psCalc().P;P.co.minotaure=(Nu
 ok(R.r==='rare'&&R.o===R.att,'le tirage d’un coffre lit la même liste que la page ('+R.o+')');
 await p.evaluate(()=>psCofChoisir('bronze'));await p.waitForTimeout(300);
 // la vitrine : le coffre en 3D qu'on fait tourner à la main (ou son repli sans WebGL)
-R=await p.evaluate(()=>{const h=document.getElementById('ps-cofd-v'), a=document.getElementById(h.getAttribute('aria-describedby'));
-  return {ko:!!PS3.ko,cv:!!h.querySelector('canvas.ps3-vit'),v3d:h.classList.contains('v3d'),role:h.getAttribute('role'),ti:h.tabIndex,aide:a&&a.textContent,t:PS3.vit&&PS3.vit.t,svg:!!h.querySelector('.ps-co'),n:PS3.vit&&PS3.vit.n,ang:PS3.vit&&PS3.vit.ang}});
-ok(R.role==='img'&&R.ti===0&&/Glisse, ou utilise ← et →, pour le faire tourner/.test(R.aide||''),'la vitrine : une image au clavier (tabindex 0), « Glisse, ou utilise ← et →, pour le faire tourner »');
+R=await p.evaluate(()=>{const h=document.getElementById('ps-cofd-v'), d=h.getAttribute('aria-describedby'), a=d&&document.getElementById(d), x=document.getElementById('ps-cofd-aide');
+  return {ko:!!PS3.ko,cv:!!h.querySelector('canvas.ps3-vit'),v3d:h.classList.contains('v3d'),role:h.getAttribute('role'),ti:h.getAttribute('tabindex'),aide:a&&a.textContent,t:PS3.vit&&PS3.vit.t,svg:!!h.querySelector('.ps-co'),n:PS3.vit&&PS3.vit.n,ang:PS3.vit&&PS3.vit.ang,
+    lab:h.getAttribute('aria-label'),cur:getComputedStyle(h).cursor,aideVue:!!x&&getComputedStyle(x).visibility==='visible'}});
+// la vitrine ne promet de tourner que quand la 3D y est (relecture du lot 2) : au clavier, « en 3D », décrite par son aide, la main
+if(R.v3d)ok(R.role==='img'&&R.ti==='0'&&/Glisse, ou utilise ← et →, pour le faire tourner/.test(R.aide||'')&&R.aideVue&&R.lab==='Le coffre d’Hermès en 3D'&&R.cur==='grab','la vitrine en 3D : une image au clavier (tabindex 0), « Le coffre d’Hermès en 3D », « Glisse, ou utilise ← et →, pour le faire tourner », la main');
+else ok(R.role==='img'&&R.ti===null&&!R.aide&&!R.aideVue&&R.lab==='Le coffre d’Hermès'&&R.cur!=='grab','sans 3D, la vitrine est un dessin : ni au clavier, ni « en 3D », ni l’aide, ni la main');
 if(!R.ko){
   ok(R.cv&&R.v3d&&R.t==='bronze','la vitrine en 3D : le canevas du coffre choisi dans le panneau');
   const a0=R.ang;
@@ -298,6 +301,18 @@ if(!R.ko){
   ok(R.ang>.3,'glisser vers la droite la fait tourner ('+(R.ang*180/Math.PI).toFixed(0)+'°)');
   await p.waitForTimeout(1200);
   ok(await p.evaluate(n=>PS3.vit.n===n&&!PS3.vit.raf,R.n),'rien ne tourne tout seul : plus aucune image dessinée après le geste');
+  // un geste coupé par la page redessinée (une synchro), relâché hors de la vitrine : rien ne reste accroché — un simple survol,
+  // sans bouton, ne fait plus tourner le coffre (relecture du lot 2 : l'état du geste survivait à l'ancien hôte)
+  {const r=await p.evaluate(()=>{const b=document.getElementById('ps-cofd-v').getBoundingClientRect();return {x:b.left+b.width/2,y:b.top+b.height/2,top:b.top,bas:b.bottom,h:innerHeight}});
+   await p.mouse.move(r.x,r.y);await p.mouse.down();await p.mouse.move(r.x+30,r.y,{steps:3});
+   await p.evaluate(()=>{window.__hote=document.getElementById('ps-cofd-v');document.getElementById('ps-corps').dataset.h='';psMajVue()});
+   await p.mouse.move(r.x,r.bas+40<r.h?r.bas+40:Math.max(4,r.top-40),{steps:2});await p.mouse.up();await fini();
+   const a1=await p.evaluate(()=>PS3.vit.ang);
+   const r2=await p.evaluate(()=>{const b=document.getElementById('ps-cofd-v').getBoundingClientRect();return {x:b.left+b.width/2,y:b.top+b.height/2}});
+   await p.mouse.move(r2.x-60,r2.y);await p.mouse.move(r2.x+60,r2.y,{steps:6});await p.waitForTimeout(300);await fini();
+   const G=await p.evaluate(()=>({ang:PS3.vit.ang,neuf:document.getElementById('ps-cofd-v')!==window.__hote,v3d:!!document.querySelector('#ps-cofd-v.v3d canvas.ps3-vit')}));
+   ok(G.neuf&&G.v3d&&Math.abs(G.ang-a1)<1e-6,'un geste coupé par la page redessinée : la vitrine suit le nouvel hôte, et un simple survol ne fait plus tourner le coffre ('+(a1*180/Math.PI).toFixed(0)+'° → '+(G.ang*180/Math.PI).toFixed(0)+'°)');
+  }
   // un autre coffre : une autre scène dans le même rendu
   await p.evaluate(()=>psCofChoisir('or'));await p.waitForTimeout(500);
   ok(await p.evaluate(()=>PS3.vit&&PS3.vit.t==='or'&&!!document.querySelector('#ps-cofd-v.v3d canvas.ps3-vit')),'un autre coffre : sa vitrine (Midas)');
@@ -554,7 +569,8 @@ await shot('profil');
  if(reste0>0){
   await p.evaluate(()=>{window.__p3=PS3.pret;PS3.pret=false;PS3.ko=true;psOuvrir('coffres')});await p.waitForTimeout(900);
   await p.evaluate(()=>psCofChoisir(PS_COFFRES_ORDRE.find(k=>Number(psCalc().P.co[k])>0)));await p.waitForTimeout(200);
-  ok(await p.evaluate(()=>!PS3.vit&&!document.querySelector('canvas.ps3-vit')&&!!document.querySelector('#ps-cofd-v .ps-co')),'sans three : la vitrine montre le coffre en image');
+  ok(await p.evaluate(()=>{const h=document.getElementById('ps-cofd-v');return !PS3.vit&&!document.querySelector('canvas.ps3-vit')&&!!h.querySelector('.ps-co')
+    &&!h.hasAttribute('tabindex')&&!h.hasAttribute('aria-describedby')&&!document.getElementById('ps-cofd-aide')&&!/en 3D/.test(h.getAttribute('aria-label')||'')}),'sans three : la vitrine montre le coffre en image, sans rien promettre (ni au clavier, ni « en 3D », ni l’aide)');
   await p.click('#ps-cofd-ouv');await p.waitForTimeout(300);
   R=await p.evaluate(()=>{const o=document.getElementById('ps-ouv');return {joue:o.classList.contains('joue'),p3d:o.classList.contains('p3d'),cv:!!o.querySelector('canvas.ps3-cv'),an:getComputedStyle(o.querySelector('.ps-ouv-cof')).animationName}});
   ok(R.joue&&!R.p3d&&!R.cv&&/ps-co-pose/.test(R.an),'sans three : l’ouverture d’avant (le coffre en CSS se pose)');

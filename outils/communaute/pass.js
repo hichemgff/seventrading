@@ -516,12 +516,14 @@ function psCofDetailHTML(C,t){
           +'<span class="ps-cofo-ap" aria-hidden="true">'+psCofApHTML(id)+'</span>'
           +'<span class="ps-cofo-t" aria-hidden="true"><b>'+esc(o.nom)+'</b><em>'+esc(PS_TYPE_NOM[o.t]||'')+' · '+psPct(z.c)+'</em></span>'
           +'<span class="ps-cofo-e" aria-hidden="true">'+(a?psI('coche')+'À toi':psI('verrou'))+'</span></li>'}).join('')+'</ul></section>'}).join('');
-  var lib='Le '+K.nom.replace(/^Coffre /,'coffre ')+' en 3D';
+  // la vitrine n'est qu'un dessin tant que la 3D n'y est pas : c'est elle (pass-3d.js, V.montrer) qui la rend focalisable, la dit
+  // « en 3D » et la décrit par son aide ; sans 3D possible (three injoignable, pas de WebGL), l'aide n'est même pas écrite
+  var lib='Le '+K.nom.replace(/^Coffre /,'coffre '), sans3d=typeof PS3!=='undefined'&&(PS3.ko||PS3.gl===false);
   return '<div class="ps-cofd c-'+t+'" id="ps-cofd">'
     +'<div class="ps-cofd-a">'
-      +'<div class="ps-cofd-v" id="ps-cofd-v" data-t="'+t+'" tabindex="0" role="img" aria-label="'+esc(lib)+'" aria-describedby="ps-cofd-aide">'
+      +'<div class="ps-cofd-v" id="ps-cofd-v" data-t="'+t+'" role="img" aria-label="'+esc(lib)+'" data-l2d="'+esc(lib)+'" data-l3d="'+esc(lib+' en 3D')+'"'+(sans3d?'':' data-aide="ps-cofd-aide"')+'>'
         +'<span class="ps-cofd-r" aria-hidden="true">'+psCoffreVisuel(t,'l')+'</span></div>'
-      +'<p class="ps-cofd-aide" id="ps-cofd-aide">'+psI('gauche')+'Glisse, ou utilise ← et →, pour le faire tourner'+psI('droite')+'</p>'
+      +(sans3d?'':'<p class="ps-cofd-aide" id="ps-cofd-aide">'+psI('gauche')+'Glisse, ou utilise ← et →, pour le faire tourner'+psI('droite')+'</p>')
       +'<span class="ps-sur">'+esc(D.d+' · '+D.r)+'</span>'
       +'<h3 class="ps-cofd-t" aria-live="polite">'+esc(K.nom)+'</h3>'
       +'<p class="ps-cofd-p">'+esc(D.p)+'</p>'
@@ -547,7 +549,7 @@ function psCoffresHTML(C){
       '<ul class="ps-src"><li><span class="ps-tu">'+psI('piste')+'</span><span class="ps-src-l">La piste de la saison</span><span class="ps-src-v"><em>Hermès, Ploutos, Midas, Minotaure</em></span></li>'
       +'<li><span class="ps-tu">'+psI('defis')+'</span><span class="ps-src-l">Les trois défis du jour, de la semaine ; le défi du mois</span><span class="ps-src-v"><em>Hermès, Ploutos, Midas</em></span></li>'
       +'<li><span class="ps-tu">'+psI('drachme')+'</span><span class="ps-src-l">Avec tes deltas</span><span class="ps-src-v"><em>de 300 à 5 000</em></span></li>'
-      +'<li><span class="ps-tu">'+psI('verrou')+'</span><span class="ps-src-l">Une clé secrète, d’un live ou d’un concours</span><span class="ps-src-v"><em>dans « Une clé secrète ? »</em></span></li></ul>','ps-sec-src')
+      +'<li><span class="ps-tu">'+psI('verrou')+'</span><span class="ps-src-l">Une clé secrète, d’un live ou d’un concours</span><span class="ps-src-v"><em>dans « Une clé secrète ? »</em></span></li></ul>','ps-sec-src')
     +(typeof pskAdminHTML==='function'?pskAdminHTML():'');
 }
 // Choisir un coffre : la rangée et le panneau suivent (la vitrine change de coffre) ; le focus reste sur la rangée.
@@ -575,8 +577,6 @@ function psCofTouche(e){
    que dans l'onglet des coffres, la vitrine et son rendu s'en vont. */
 function psCofApres(){
   if(PSU.onglet!=='coffres'||!document.getElementById('ps')){psCofQuitter();return}
-  // la page redessinée pendant qu'on écrit sa clé : le curseur reste au bout du mot
-  var f=document.getElementById('ps-cle-in');if(f&&f===document.activeElement&&f.setSelectionRange)try{f.setSelectionRange(f.value.length,f.value.length)}catch(e){}
   var h=document.getElementById('ps-cofd-v');if(!h)return;
   var t=h.dataset.t, V=typeof PS3!=='undefined'?PS3.vit:null;
   if(typeof ps3Vitrine==='function'&&PS3.pret){
@@ -597,8 +597,28 @@ function psPortraitsLancer(){
   setTimeout(function(){
     // l'onglet quitté entre-temps : rien ne se fait (la prochaine visite de l'onglet reprendra)
     if(PSU.onglet!=='coffres'||!document.getElementById('ps-cofd-v')){PSU.portr=0;return}
-    if(!ps3Portraits(function(){if(typeof psMajVue==='function')psMajVue()},function(){PSU.portr=0}))PSU.portr=0;
+    if(!ps3Portraits(psPortraitsPoser,function(){PSU.portr=0}))PSU.portr=0;
   },400);
+}
+/* Les portraits faits : posés à la place des dessins, sans redessiner la page — la clé qu'on écrit et le coffre qu'on fait tourner
+   continuent (relecture du lot 2 : la page redessinée à leur arrivée refaisait le champ, le curseur revenait au début, et coupait le
+   geste sur la vitrine). Les empreintes des blocs (dataset.h) suivent la même substitution : le prochain dessin ne refait que ce
+   qui a vraiment changé. */
+function psPortraitsPoser(){
+  var p=document.getElementById('ps');if(!p||typeof ps3PortraitUrl!=='function')return;
+  var paires=[], dU=ps3PortraitUrl('delta');
+  PS_COFFRES_ORDRE.forEach(function(t){if(ps3PortraitUrl(t))['xs','s','m','l'].forEach(function(ta){paires.push([psCoffreSVG(t,ta),psCoffreVisuel(t,ta)])})});
+  if(dU)paires.push(['<span class="ps-ap-dr">'+psI('drachme')+'</span>','<span class="ps-ap-dr">'+psDeltaVisuel()+'</span>']);
+  if(!paires.length)return;
+  p.querySelectorAll('svg.ps-co').forEach(function(s){
+    var c=s.getAttribute('class')||'', m=/(?:^|\s)ps-co-(\w+)(?:\s|$)/.exec(c), ta=/(?:^|\s)t-(\w+)(?:\s|$)/.exec(c);
+    if(!m||!PS_COFFRES[m[1]]||!ps3PortraitUrl(m[1])||s.closest('.ps-ouv'))return;
+    var x=document.createElement('div');x.innerHTML=psCoffreVisuel(m[1],ta?ta[1]:undefined);
+    if(x.firstChild)s.parentNode.replaceChild(x.firstChild,s);
+  });
+  if(dU)p.querySelectorAll('.ps-ap-dr').forEach(function(z){if(!z.querySelector('img'))z.innerHTML=psDeltaVisuel()});
+  ['ps-salle','ps-plq','ps-corps'].forEach(function(id){var z=document.getElementById(id);if(!z||!z.dataset.h)return;
+    var h=z.dataset.h;paires.forEach(function(q){if(h.indexOf(q[0])>=0)h=h.split(q[0]).join(q[1])});z.dataset.h=h});
 }
 /* ── L'Agora ── */
 var PS_AG_F=[['tout','Tout'],['cadre','Cadres'],['banniere','Bannières'],['titre','Titres'],['citation','Citations'],['cert','Certificats']];
@@ -887,13 +907,15 @@ function psMajVue(){
   var p=document.getElementById('ps');if(!p)return;
   // Une saisie en cours (rien ici) ou une fenêtre ouverte : on attend.
   var C=psCalc();if(!C)return;
-  var y=window.scrollY, foc=document.activeElement, fid=foc&&foc.id;
+  var y=window.scrollY, foc=document.activeElement, fid=foc&&foc.id, sel=null;
+  // un champ où l'on écrit (la clé, les champs de l'admin) : refait, il reprend aussi son curseur (sinon il revenait au début)
+  try{if(foc&&typeof foc.selectionStart==='number')sel=[foc.selectionStart,foc.selectionEnd,foc.selectionDirection||'none']}catch(e){}
   var s=document.getElementById('ps-salle');if(s){var h=psHeroHTML(C);if(s.dataset.h!==h){s.innerHTML=h;s.dataset.h=h}}
   var q=document.getElementById('ps-plq');if(q){var hq=psPlaqueHTML(C);if(q.dataset.h!==hq){q.innerHTML=hq;q.dataset.h=hq}}
   var t=document.getElementById('ps-tabs');if(t)t.innerHTML=psTabsHTML();
   var c=document.getElementById('ps-corps');if(c){var hc=psCorpsHTML(C);if(c.dataset.h!==hc){c.innerHTML=hc;c.dataset.h=hc;psPisteCaler(false);psCofApres()}}
   psCompteurs(false);
-  if(fid){var f=document.getElementById(fid);if(f&&f!==document.activeElement)f.focus({preventScroll:true})}
+  if(fid){var f=document.getElementById(fid);if(f&&f!==document.activeElement){f.focus({preventScroll:true});if(sel&&f.setSelectionRange)try{f.setSelectionRange(sel[0],sel[1],sel[2])}catch(e){}}}
   if(Math.abs(window.scrollY-y)>2)window.scrollTo(0,y);
 }
 // Les chiffres qui comptent à l'arrivée (le niveau, l'alpha, les deltas), et les deltas quand ils changent.

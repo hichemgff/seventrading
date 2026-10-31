@@ -172,8 +172,9 @@ semaine d'avant), `k` et, pour le lot 3, `eq.a`, `eq.p`, `eq.m` (QuantKid : a-cy
   badges) en haut à gauche. Au téléphone, elle défile (cartes de 150 px aimantées ; le coffre choisi vient dans l'écran, `psCofVoir`).
   `PSU.cof` = le coffre choisi ; d'abord le premier possédé, sinon Hermès (`psCofCourant`). Choisir ne redessine que le panneau.
 - **« Une clé secrète ? »** à droite de la rangée (dessous à 980 px et moins) : voir « Les clés secrètes ».
-- **Le panneau** (`#ps-cofd`, deux colonnes dès 981 px) : à gauche **la vitrine** (`#ps-cofd-v`, `role=img` « Le coffre d'Hermès en
-  3D », `tabindex=0`, décrite par « Glisse, ou utilise ← et →, pour le faire tourner »), le dieu en `.ps-sur` (`PS_COF_DIEU` : « Hermès ·
+- **Le panneau** (`#ps-cofd`, deux colonnes dès 981 px) : à gauche **la vitrine** (`#ps-cofd-v`, `role=img` ; la 3D posée, « Le coffre
+  d'Hermès en 3D », `tabindex=0`, décrite par « Glisse, ou utilise ← et →, pour le faire tourner », la main ; sans 3D, un dessin qui
+  ne promet rien — voir « La vitrine et les portraits 3D »), le dieu en `.ps-sur` (`PS_COF_DIEU` : « Hermès ·
   le dieu du commerce », « Ploutos · le dieu de la richesse », « Midas · le roi qui changeait tout en or », « Le Minotaure · le
   gardien du Labyrinthe »), le nom (`h3`, `aria-live`), **la phrase** du coffre, « Ouvrir · ×N » (`ps-recl`, `psOuvrirClic` inchangé,
   s'il y en a) et « Acheter · Δ 300 » (`aria-disabled`, « Il te manque N deltas »). À droite, **« Ce qu'il peut contenir »** : une ligne
@@ -200,6 +201,14 @@ semaine d'avant), `k` et, pour le lot 3, `eq.a`, `eq.p`, `eq.m` (QuantKid : a-cy
   redessinée garde le canevas (`montrer(h)`), **quitter l'onglet** — un autre onglet, une autre rubrique, une autre vue — jette la
   vitrine et son rendu (`ps3VitrineFin` par `psCofQuitter` : `psCofApres` hors de l'onglet, `psTicMaj` quand le Pass n'est plus là).
   Un contexte WebGL perdu : la vitrine rend la main au dessin.
+- **L'hôte ne promet de tourner qu'avec la 3D** (relecture du lot 2 : sans 3D, l'aide, la main, `tabindex` et « en 3D » restaient) :
+  la page l'écrit en dessin (`aria-label` « Le coffre d'Hermès », `data-l2d`, `data-l3d`, `data-aide`) ; **`V.montrer`** lui pose
+  `tabindex=0`, `aria-describedby` (l'aide) et « … en 3D », **`V.delier`** les retire. La main (`cursor:grab`) et `touch-action:pan-y`
+  seulement sous `.v3d` ; l'aide cachée (`visibility:hidden`, sans décaler la page) tant que la 3D n'est pas posée, et pas écrite
+  du tout quand elle ne viendra pas (`PS3.ko`, `PS3.gl === false`).
+- **Un geste coupé** (la page redessinée pendant qu'on glisse : la capture du pointeur part avec l'ancien hôte, sa fin n'arrive
+  jamais) : `V.delier` remet le geste à zéro et arrête l'élan ; `lostpointercapture` finit un geste comme `pointerup` ; une souris
+  sans son bouton n'entraîne rien (relecture du lot 2 : le coffre tournait ensuite au simple survol).
 - **Sans WebGL ou sans three (`PS3.ko`) : le portrait, sinon le dessin** (`.ps-cofd-r`, caché quand la 3D est posée, `.v3d`). three se
   charge à l'onglet Coffres (`psCofApres` → `ps3Prechauffer`), même en mouvement réduit (la vitrine ne bouge pas seule) ; l'ouverture,
   elle, reste en CSS en mouvement réduit.
@@ -208,7 +217,13 @@ semaine d'avant), `k` et, pour le lot 3, `eq.a`, `eq.p`, `eq.m` (QuantKid : a-cy
   double densité, lus dans la même tâche ; la vitrine reprend sa taille) — un seul contexte WebGL, un seul environnement. Un par moment
   libre (`requestIdleCallback`) quand l'onglet Coffres s'ouvre ; gardés dans `PS3.portraits` (des adresses `blob:` courtes) et
   **`sessionStorage`** (`ps3-portrait-v1-<t>`, l'image webp ; **jamais `localStorage`**, qui garde les copies de secours de la
-  sauvegarde) ; faits, la page se redessine (`psMajVue`).
+  sauvegarde) ; faits, **ils se posent à la place des dessins, sans redessiner la page** (`psPortraitsPoser` : les `svg.ps-co-<t>` de
+  `#ps` et la pièce Δ des `.ps-ap-dr` ; la même substitution dans les empreintes `dataset.h` de `#ps-salle`, `#ps-plq` et `#ps-corps`,
+  pour que le prochain `psMajVue` ne refasse rien pour eux). Relecture du lot 2 : le `psMajVue` d'avant, à leur arrivée — quelques
+  secondes après l'ouverture de l'onglet, quand on recopie la clé d'un live —, refaisait le champ de la clé (le curseur revenait au
+  début : « ARIA » puis « NE-7KQ2X » donnaient « NE-7KQ2XARIA ») et coupait le geste sur la vitrine.
+- **`psMajVue` garde le curseur** d'un champ qu'il refait (la clé, les champs de l'admin ; une synchro, minuit) : `selectionStart`,
+  `selectionEnd` et `selectionDirection` notés avant, remis après le focus.
 - **`psCoffreVisuel(t, taille)`** pose le portrait (`img.ps-co.ps-co-<t>.ps-co-3d`, aux tailles du dessin) partout où un coffre se
   montre — la piste, la rangée et le panneau, les messages (`psToast`), le Grand Livre, les bonus des défis — ; sinon `psCoffreSVG`.
   **`psDeltaVisuel()`** de même pour la pièce Δ de la piste. L'ouverture d'avant (en CSS) garde son dessin animé.
@@ -235,6 +250,9 @@ semaine d'avant), `k` et, pour le lot 3, `eq.a`, `eq.p`, `eq.m` (QuantKid : a-cy
   **jamais d'alpha** ; rien de valable → « Cette clé n'ouvre plus rien. »
 - Réussie : « Clé déverrouillée · Coffre de Midas » (le message et `psToast`) ; **un coffre reçu** : « Ouvrir maintenant » et le
   panneau passe à ce coffre. Les messages ne sont ni rouges ni verts (une coche ou une croix grise).
+- **Au doigt** (640 px et moins) : le champ et « Déverrouiller » à 44 px, le texte du champ en 16 px (iOS n'agrandit pas la page),
+  « Ouvrir maintenant » à 40 px (36 sur ordinateur). « Où les gagner » écrit « dans « Une clé secrète ? » » avec des espaces
+  insécables (le « » » ne part plus seul à la ligne).
 - **Le panneau d'admin** (`pskAdminHTML`, seulement si `adminAutorise()`, en bas de l'onglet ; les composants de Mon profil :
   `settings-section`, `pf-champ`, `settings-btn` — aucun or : « Tout réclamer » reste la seule capsule d'or) : « Les clés secrètes ·
   admin », **« Ce qu'elle donne »** (Deltas · Coffre · Objet ; le champ des deltas, le coffre et combien, ou l'objet — une liste maison
@@ -243,7 +261,13 @@ semaine d'avant), `k` et, pour le lot 3, `eq.a`, `eq.p`, `eq.m` (QuantKid : a-cy
   MIDAS, ICARE, THESEE, ARGOS, DELPHES, OLYMPE, CNOSSOS, PLOUTOS — et cinq caractères de `PSK_ALPHA` tirés par `crypto` ; un `getDoc`
   d'abord, pour ne jamais écraser une clé ; `{r, max, n: 0, fin, pris: {}, cree, par: l'e-mail, note}`), la clé créée et « Copier » ;
   **la liste** (`list` réservé aux admins : « MIDAS-AAAAA · Coffre de Midas · 4 / 50 · jusqu'au 30 nov. », sa note, « Copier »,
-  « Supprimer » par `jdConfirmer`). Sans la règle, la liste et la création le disent.
+  « Supprimer » par `jdConfirmer`). Sans la règle, la liste et la création le disent. **Une liste qui n'a pas pu se lire** (le
+  réseau, la règle) se relit à la visite suivante, une minute après (`PSK.koT`), ou tout de suite par « Réessayer » (`pskAdmRelire`,
+  le focus reste dans le panneau) — avant, il fallait recharger la page.
+- **La règle `passCles`** (relecture du 31 octobre 2026) : un membre doit s'y inscrire — sa clé dans `pris`, et seulement elle
+  (`affectedKeys() == [request.auth.uid].toSet()`), avec une heure (`is int`). Sans cela, n'importe quel membre comptait des usages
+  sans s'inscrire (`{n: n + 1}` seul, trois fois) et épuisait la clé d'un live, ou remplissait le document d'une chaîne d'un
+  mégaoctet (plus personne ne s'y inscrivait).
 
 ### Tests (lot 2)
 
@@ -256,14 +280,20 @@ semaine d'avant), `k` et, pour le lot 3, `eq.a`, `eq.p`, `eq.m` (QuantKid : a-cy
   machine très chargée, une capture qui dépasse 30 s (la scène 3D en cours) est dite et le test continue (`shot`), et « Tout
   réclamer » de la plaque se touche là où elle est (`mouse.click` : un clic de Playwright faisait d'abord défiler la page jusqu'à la
   place d'origine de la barre collante, le pupitre revenait et la plaque partait).
-- `passcles.mjs` (1440 900, 390 844, `JD_CLAIR=1` ; la 3D coupée, `PS3.ko`) : le champ, les cinq cas, une clé mal formée, un coffre
-  (`n + 1`, `pris.moi`, `P.cles`, `psSauverVite`, « Ouvrir maintenant », le panneau), déjà utilisée (aucune transaction), déjà prise
-  au serveur (rendue, une fois), assainie (20 000, 5, jamais d'alpha), un objet et le Grand Livre, sans la règle puis avec ; l'admin
+- `pass.mjs`, depuis la relecture : la vitrine en 3D (`tabindex`, « en 3D », l'aide, la main) ou le dessin qui ne promet rien ; un
+  geste coupé par la page redessinée et relâché hors de la vitrine, puis un survol sans bouton qui ne fait plus tourner le coffre ;
+  sans three, la vitrine sans `tabindex`, sans aide, sans « en 3D ».
+- `passcles.mjs` (1440 900, 390 844, `JD_CLAIR=1` ; la 3D coupée, `PS3.ko`) : la vitrine en dessin (rien de promis), **la page
+  redessinée pendant qu'on écrit** (le curseur reste au bout, au milieu du mot, et dans un champ de l'admin), **les portraits
+  posés pendant qu'on écrit** (le même champ, l'empreinte qui suit), les cibles au doigt (44 et 40 px, 16 px de texte), le champ,
+  les cinq cas, une clé mal formée, un coffre (`n + 1`, `pris.moi`, `P.cles`, `psSauverVite`, « Ouvrir maintenant », le panneau),
+  déjà utilisée (aucune transaction), déjà prise au serveur (rendue, une fois), assainie (20 000, 5, jamais d'alpha), un objet et le Grand Livre, sans la règle puis avec ; l'admin
   (seulement pour un admin, créer — le code, le document conforme à la règle —, le clavier, 30 000 deltas refusés, 7 jours, un objet
-  cherché, copier, supprimer par la fenêtre de l'app, sans la règle).
+  cherché, copier, supprimer par la fenêtre de l'app, sans la règle, « Réessayer » une fois la règle publiée).
 - `sfmock.mjs` : le bloc « // runTransaction (Pass) » (une transaction en mémoire ; `window.__passClesKo`). La règle `passCles` et ses
-  21 scénarios : `regles/firestore.rules` et `regles/complet.mjs`, blocs « // Pass : les clés secrètes » (152 sur 152 dans l'émulateur
-  v1.22.0, le 31 octobre 2026).
+  23 scénarios : `regles/firestore.rules` et `regles/complet.mjs`, blocs « // Pass : les clés secrètes » (154 sur 154 dans l'émulateur
+  v1.22.0, le 31 octobre 2026 ; « compter un usage sans s'inscrire » et « s'inscrire avec autre chose qu'une heure » échouent avec
+  la règle d'avant).
 
 ### À valider avec l'utilisateur (lot 2)
 

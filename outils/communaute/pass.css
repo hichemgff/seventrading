@@ -477,13 +477,16 @@ html.v2-calme #ps .ps-barre::before{transition:none}
 .ps-cle-m:empty{display:none}
 .ps-cle-m .ps-ic{width:14px;height:14px}
 .ps-cle-m.ok,.ps-cle-m.non{color:#F2F2F7}
-.ps-cle-m .ps-cle-ouv{min-height:30px;padding:0 12px;font-size:12.5px}
+.ps-cle-m .ps-cle-ouv{min-height:36px;padding:0 14px;font-size:12.5px}
 /* Le panneau du coffre choisi */
 .ps-cofd{display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);gap:26px;margin-top:18px;padding-top:18px;border-top:1px solid #38383A}
 .ps-cofd-a{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-width:0}
 .ps-cofd-v{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:6/5;border-radius:22px;background:#0E0E10;overflow:hidden;
-  touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;outline-offset:3px}
-.ps-cofd-v:active{cursor:grabbing}
+  user-select:none;-webkit-user-select:none;outline-offset:3px}
+/* la main et l'aide seulement quand le coffre tourne vraiment (la 3D posée, .v3d) : sans elle, la vitrine est un dessin */
+.ps-cofd-v.v3d{touch-action:pan-y;cursor:grab}
+.ps-cofd-v.v3d:active{cursor:grabbing}
+.ps-cofd-v:not(.v3d)+.ps-cofd-aide{visibility:hidden}
 .ps-cofd-r{display:grid;place-items:center;transition:opacity .25s}
 .ps-cofd-r .ps-co{width:min(240px,62%);height:auto;aspect-ratio:6/5}
 .ps-cofd-v.v3d .ps-cofd-r{opacity:0}
@@ -811,6 +814,11 @@ html.v2 #view-commu .cm-ig-h.ps-ban{background:linear-gradient(180deg,rgba(0,0,0
   .ps-cofo{padding:10px 6px 9px}
   .psk-grille{grid-template-columns:minmax(0,1fr)}
   .psk-objs{grid-template-columns:minmax(0,1fr)}
+  /* la clé au doigt : 44 px (16 px de texte : iOS n'agrandit pas la page ; #ps passe devant la taille des champs de la v2), « Ouvrir
+     maintenant » 40 */
+  #ps .ps-cle-in{height:44px;font-size:16px}
+  .ps-cle-l .ps-b{min-height:44px}
+  .ps-cle-m .ps-cle-ouv{min-height:40px}
   .ps-tc{padding:18px;border-radius:24px}
   .ps-tc-av .cm-av{width:76px;height:76px;font-size:24px}
   .ps-tc-ps{font-size:22px}
