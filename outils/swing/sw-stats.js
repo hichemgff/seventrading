@@ -931,12 +931,13 @@ function swsCodeHTML(D){
 // Les quatre chiffres clés : l'espérance en R, le profit factor, la réussite face à l'équilibre, le plus gros recul.
 function swsKsHTML(D){
   var S=D.S, c=D.c, c0=D.c0, B=D.B, tout=B.code==='tout', court=D.court, peu=S.n<SWS_SEUIL, cache=!peu;
-  var ligne=function(cle,sens,pl,rd,fmt,f){
+  // (mode : la règle des écarts de « Mes trades », cahier §8 — 'argent' pour l'espérance en R, des multiples du risque)
+  var ligne=function(cle,sens,pl,rd,fmt,f,mode){
     var cur=c?c[cle]:null, prev=c0?c0[cle]:null;
     if(cle==='dd'){cur=c?-c.dd:null;prev=c0?-c0.dd:null}
     var d=st2DeltaR(cur,prev,sens,pl,rd,court);
-    if(!tout)return st2DeltaHTML(d,fmt)+'<span class="st2-av"> · avant '+(c0?f(c0):'—')+'</span>';
-    return '<span class="st2-dl-p">30 derniers jours :</span> '+(c?'<b>'+f(c)+'</b> '+st2DeltaHTML(d,fmt):'aucune position');
+    if(!tout)return st2DeltaHTML(d,fmt,mode)+'<span class="st2-av"> · avant '+(c0?f(c0):'—')+'</span>';
+    return '<span class="st2-dl-p">30 derniers jours :</span> '+(c?'<b>'+f(c)+'</b> '+st2DeltaHTML(d,fmt,mode):'aucune position');
   };
   var avant=tout?'<em>Depuis le début. La ligne du dessous : tes 30 derniers jours, comparés aux 30 d’avant.</em>'
     :'<em>'+(c0?st2Cap(B.prec.lib)+' : '+a2Plur(c0.n,'position')+'.':'Rien sur '+(B.prec?B.prec.lib:'la période d’avant')+'.')+'</em>';
@@ -949,7 +950,7 @@ function swsKsHTML(D){
     :es>0.005?'Une position te rapporte <b class="st2-up">'+swsR(es)+'</b> en moyenne, en multiples de son risque de départ'+aConf
     :es<-0.005?'Une position te coûte <b class="st2-dn">'+swsRa(es)+'</b> en moyenne, en multiples de son risque de départ'+aConf:'Tes positions s’équilibrent en R'+aConf;
   var k1=st2Cel('esp','esper','Espérance en R',es==null?'<b>—</b>':'<b class="st2-compte '+swsRCls(es)+'" data-v="'+es.toFixed(3)+'" data-f="r">'+swsR(es)+'</b>',
-    ligne('esp',1,0.1,rd1,fR,function(x){return swsR(x.esp)}),'','',
+    ligne('esp',1,0.1,rd1,fR,function(x){return swsR(x.esp)},'argent'),'','',
     '<div class="a2-tt-h"><b>Espérance en R</b></div><div>La moyenne des R de tes positions : le résultat de chacune divisé par ce qu’elle risquait au départ (de l’entrée au stop de départ). '+(S.nR<S.n?(S.n-S.nR)+' position'+(S.n-S.nR>1?'s':'')+' sans stop n’'+(S.n-S.nR>1?'ont':'a')+' pas de R.':'')+'</div>'+avant,lec1,cache&&es!=null);
   // 2. Le profit factor
   var pf=S.pf, pfC=pf==null?'':pf===Infinity||pf>1.0001?'st2-up':pf<0.9999?'st2-dn':'st2-eq';
@@ -1362,20 +1363,21 @@ function swsRubEdge(D){
 function swsEquationBloc(D){
   var S=D.S, c=D.c, c0=D.c0, tout=D.B.code==='tout', n=S.n;
   if(!S.nR)return swsBlocHTML({id:'sws-b-equation',ico:'esper',titre:'L’équation de ton edge',lec:'Aucune position avec un stop au départ : ton edge en R ne se lit pas encore.'});
-  var dJ=function(cle,sens,pl,rd,fmt){if(tout&&!c)return '';var d=st2DeltaR(c?c[cle]:null,c0?c0[cle]:null,sens,pl,rd,D.court);return st2DeltaHTML(d,fmt)};
+  // (mode, cahier §8 : 'neutre' pour les termes de l'équation — la perte moyenne s'y écrit en positif —, 'argent' pour son résultat)
+  var dJ=function(cle,sens,pl,rd,fmt,mode){if(tout&&!c)return '';var d=st2DeltaR(c?c[cle]:null,c0?c0[cle]:null,sens,pl,rd,D.court);return st2DeltaHTML(d,fmt,mode)};
   var fR=function(d){return (d>0?'+':'−')+swsRa(d)}, rd1=function(v){return Math.round(v*10)/10};
   var terme=function(lab,val,cls,dl,tip){return '<div class="st2-eq-t"'+swsTip(tip)+' tabindex="0"><em>'+lab+'</em><b class="'+(cls||'')+'">'+val+'</b><span class="st2-dl">'+(dl?st2Nw(dl):'&nbsp;')+'</span></div>'};
   var z=S.nR-S.nRG-S.nRP;
   var eq='<div class="st2-eqn" role="group" aria-label="'+a2E('Espérance : '+st2Pct(S.pG)+' × '+swsRa(S.gR)+' − '+st2Pct(S.pP)+' × '+swsRa(S.pR)+' = '+swsR(S.esp)+' par position')+'">'
-    +terme('Au-dessus de 0 R',st2Pct(S.pG),'',dJ('pG',1,2,ST2_RD.pct,ST2_F.pct),'<div class="a2-tt-h"><b>Au-dessus de 0 R</b></div><div>'+S.nRG+' position'+(S.nRG>1?'s':'')+' sur '+S.nR+' finissent au-dessus de leur prix d’entrée.</div>')
+    +terme('Au-dessus de 0 R',st2Pct(S.pG),'',dJ('pG',1,2,ST2_RD.pct,ST2_F.pct,'neutre'),'<div class="a2-tt-h"><b>Au-dessus de 0 R</b></div><div>'+S.nRG+' position'+(S.nRG>1?'s':'')+' sur '+S.nR+' finissent au-dessus de leur prix d’entrée.</div>')
     +'<i class="st2-eq-o" aria-hidden="true">×</i>'
-    +terme('Gain moyen',S.gR!=null?swsRa(S.gR):'—','st2-up',dJ('gR',1,0.1,rd1,fR),'<div class="a2-tt-h"><b>Gain moyen</b></div><div>Ce que rapporte en moyenne une position gagnante, en multiples de son risque de départ.</div>')
+    +terme('Gain moyen',S.gR!=null?swsRa(S.gR):'—','st2-up',dJ('gR',1,0.1,rd1,fR,'neutre'),'<div class="a2-tt-h"><b>Gain moyen</b></div><div>Ce que rapporte en moyenne une position gagnante, en multiples de son risque de départ.</div>')
     +'<i class="st2-eq-o" aria-hidden="true">−</i>'
-    +terme('Sous 0 R',st2Pct(S.pP),'',dJ('pP',-1,2,ST2_RD.pct,ST2_F.pct),'<div class="a2-tt-h"><b>Sous 0 R</b></div><div>'+S.nRP+' position'+(S.nRP>1?'s':'')+' sur '+S.nR+(z?' ('+z+' à 0 R, d’aucun côté)':'')+'.</div>')
+    +terme('Sous 0 R',st2Pct(S.pP),'',dJ('pP',-1,2,ST2_RD.pct,ST2_F.pct,'neutre'),'<div class="a2-tt-h"><b>Sous 0 R</b></div><div>'+S.nRP+' position'+(S.nRP>1?'s':'')+' sur '+S.nR+(z?' ('+z+' à 0 R, d’aucun côté)':'')+'.</div>')
     +'<i class="st2-eq-o" aria-hidden="true">×</i>'
-    +terme('Perte moyenne',S.pR!=null?swsRa(S.pR):'—','st2-dn',dJ('pR',-1,0.1,rd1,fR),'<div class="a2-tt-h"><b>Perte moyenne</b></div><div>Ce que coûte en moyenne une position perdante, en multiples de son risque de départ. Plus bas, c’est mieux : −1 R, c’est le stop de départ.</div>')
+    +terme('Perte moyenne',S.pR!=null?swsRa(S.pR):'—','st2-dn',dJ('pR',-1,0.1,rd1,fR,'neutre'),'<div class="a2-tt-h"><b>Perte moyenne</b></div><div>Ce que coûte en moyenne une position perdante, en multiples de son risque de départ. Plus bas, c’est mieux : −1 R, c’est le stop de départ.</div>')
     +'<i class="st2-eq-o eg" aria-hidden="true">=</i>'
-    +'<div class="st2-eq-t st2-eq-r"'+swsTip('<div class="a2-tt-h"><b>Espérance</b></div><div>La moyenne des R de tes positions : ce que vaut une position, en multiples de ce qu’elle risquait.</div>')+' tabindex="0"><em>Espérance</em><b class="'+swsRCls(S.esp)+'">'+swsR(S.esp)+'</b><span class="st2-dl">'+(dJ('esp',1,0.1,rd1,fR)||'&nbsp;')+'</span></div>'
+    +'<div class="st2-eq-t st2-eq-r"'+swsTip('<div class="a2-tt-h"><b>Espérance</b></div><div>La moyenne des R de tes positions : ce que vaut une position, en multiples de ce qu’elle risquait.</div>')+' tabindex="0"><em>Espérance</em><b class="'+swsRCls(S.esp)+'">'+swsR(S.esp)+'</b><span class="st2-dl">'+(dJ('esp',1,0.1,rd1,fR,'argent')||'&nbsp;')+'</span></div>'
     +'</div>';
   var lec, lecX=[];
   if(S.eq==null)lec=S.pR==null?'Aucune position sous 0 R '+D.B.sur+' : tout ce qui est gagné reste.':'Aucune position au-dessus de 0 R '+D.B.sur+'.';

@@ -51,10 +51,13 @@ ok(M.firmes==='Topstep:600-0,Apex Trader Funding:0-85','par prop firm, du meille
 ok(M.frais===150&&M.demande===750,'la part des firmes : demandé $750 − reçu $600 = $150');
 
 const R=await p.evaluate(()=>{const s=document.getElementById('st2-argent');if(!s)return null;
-  const k=[...s.querySelectorAll('.st2-rub-ks>.st2-k')].map(c=>({l:c.querySelector('dt').textContent.trim(),v:c.querySelector('dd').textContent.trim(),e:(c.querySelector('.st2-k-s')||{}).textContent||''}));
+  const k=[...s.querySelectorAll('.st2-rub-ks>.st2-k')].map(c=>({l:c.querySelector('dt').textContent.trim(),v:c.querySelector('dd').textContent.trim(),e:(c.querySelector('.st2-k-s')||{}).textContent||'',
+    dl:(c.querySelector('.st2-dl')||{}).textContent||'',dlc:(c.querySelector('.st2-dl i')||{}).className||''}));
+  // (refonte, étape 4) les figures de « Tes payouts » : leur nom, leur valeur, leur étiquette
+  const fp=[...s.querySelectorAll('#st2-b-payouts .sta-mini>div')].map(c=>({l:c.querySelector('dt').textContent.trim(),v:c.querySelector('dd').textContent.trim(),e:(c.querySelector(':scope>span')||{}).textContent||''}));
   const ordre=[...document.querySelectorAll('#st2>section.st2-rubq')].map(x=>x.id).join(), D=window._st2D, rp=s.querySelector('p.st2-rep');
   return {h2:s.querySelector('h2').textContent,sur:(s.querySelector('.st2-pl-sur')||{}).textContent,rep:rp.textContent,vu:(rp.querySelector('[aria-hidden="true"]')||rp).textContent,
-    sr:(rp.querySelector('.st2-sr')||{}).textContent||'',k,ordre,pup:st2M(D.EJ.net,true),t:D.EJ.net,poche:(document.querySelector('#st2-verdict .st2-poche b')||{}).textContent||'',
+    sr:(rp.querySelector('.st2-sr')||{}).textContent||'',k,fp,ordre,pup:st2M(D.EJ.net,true),t:D.EJ.net,poche:(document.querySelector('#st2-verdict .st2-poche b')||{}).textContent||'',
     hors:!s.querySelector('#st2-b-poche,#st2-b-firmes-a')&&!document.getElementById('st2-b-firmes-a'),
     blocs:[...s.querySelectorAll('.st2-bloc')].map(b=>b.id).join(),renta:(document.querySelector('#st2-b-renta p.st2-lec')||{}).textContent||'',
     // (refonte, étape 3) « Jour après jour » et « Où va ton argent » : des rangs repliés, fermés, leur réponse en vue
@@ -71,6 +74,13 @@ ok(R&&new RegExp('^Oui : \\+\\$515 dans ta poche'+(R.t<-0.005?', même si tes s�
 ok(R&&R.k.map(x=>x.l).join('|')==='Sur tes comptes|Payouts reçus|Dépenses|Dans ta poche'&&nb(R.k[0].v)===nb(R.pup)&&nb(R.k[1].v)==='+$600'&&nb(R.k[2].v)==='−$85'&&nb(R.k[3].v)==='+$515'&&/^\$7\.06 reçus pour 1 \$ dépensé$/.test(nb(R.k[3].e)),
   'quatre chiffres qui se rejoignent : '+(R&&R.k.map(x=>x.l+' '+nb(x.v)).join(' · '))+' ; « Sur tes comptes » = le P&L du pupitre');
 ok(R&&nb(R.poche)==='+$515','Payouts − Dépenses = Dans ta poche, au pupitre aussi ('+(R&&R.poche)+')');
+// (refonte, étape 4 — cahier §4.2, §4.3 et §8) L'écart de « Dans ta poche » prend la couleur de son signe, « avant : … » ; les
+// figures de « Tes payouts » en mots simples, chacune avec son étiquette (32 caractères au plus).
+ok(R&&nb(R.k[3].dl)==='▼ −$335 · avant : +$850'&&/st2-dn/.test(R.k[3].dlc),'l’écart de « Dans ta poche » : « '+(R&&nb(R.k[3].dl))+' » en rouge (de l’argent en moins)');
+const FP=R?Object.fromEntries(R.fp.map(x=>[x.l,x])):{};
+ok(R&&R.fp.map(x=>x.l).join('|')==='Payouts|Moyenne|Le plus gros|Rythme|Le dernier|Gardé par les firmes'&&nb(FP['Le dernier'].v)==='il y a 5 jours'&&/^(tous les \d+ jours|chaque jour|—)$/.test(nb(FP['Rythme'].v))
+  &&nb(FP['Gardé par les firmes'].v)==='−$150'&&nb(FP['Gardé par les firmes'].e)==='20 % de ce que tu as demandé'&&R.fp.every(x=>{const e=nb(x.e);return e&&e.length<=32}),
+  'Tes payouts : '+(R&&R.fp.map(x=>x.l+' '+nb(x.v)+' ('+nb(x.e)+')').join(' · ')));
 ok(R&&R.blocs==='st2-b-payouts,st2-b-renta,st2-b-nature'&&R.hors,'ses blocs : '+(R&&R.blocs)+' ; ni « Ton trading et ta poche » ni un second « Par prop firm » (il est dans Tes comptes)');
 ok(R&&R.renta.includes(R.pmTxt)&&R.renta.includes('+$865'),'jour après jour : « '+(R&&nb(R.renta))+' »');
 ok(R&&R.rangs,'« Jour après jour » et « Où va ton argent » : des rangs repliés, fermés à l’arrivée, leur réponse en vue');

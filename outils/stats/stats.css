@@ -60,6 +60,8 @@
 #st2 .st2-sep{font-style:normal;color:var(--st2-mu2);font-weight:400}
 #st2 .st2-dl i,#st2 i.st2-up,#st2 i.st2-dn{font-style:normal;font-weight:650;white-space:nowrap}
 #st2 i.st2-eg{font-style:normal;color:var(--st2-mu);font-weight:600}
+/* (refonte, étape 4) Un écart sans dollar — points, profit factor, ratio, nombre — est gris : son sens se lit au libellé. */
+#st2 i.st2-ng{font-style:normal;font-weight:650;white-space:nowrap;color:#8E8E93}
 #st2 i.st2-nv{font-style:normal;display:inline-flex;align-items:center;height:18px;padding:0 7px;border-radius:999px;font-size:10.5px;font-weight:600;color:rgba(235,235,245,.72);background:#2C2C2E;border:0}
 #st2 .st2-dl-p{color:var(--st2-mu)}
 #st2 .st2-note{display:block;margin-top:12px;font-style:normal;font-size:11.5px;line-height:1.5;color:var(--st2-mu2)}
@@ -258,6 +260,8 @@ html.v2 #st2 .st2-nav button.on :is(span,em,i,small){color:inherit!important;bac
 #st2 .st2-ks .st2-dl b{font-weight:650;color:var(--st2-tx);white-space:nowrap}
 #st2 .st2-ks .st2-av{color:rgba(237,237,240,.45);font-weight:500}
 #st2 .st2-ks>div>span{font-size:11.5px;line-height:1.4;color:rgba(237,237,240,.5)}
+/* (refonte, étape 4) l'étiquette d'un chiffre clé, son nom en mots simples, juste sous sa valeur : un cran plus lisible */
+#st2 .st2-ks>div>span.st2-k-e{font-size:12px;color:rgba(235,235,245,.62)}
 #st2 .st2-ks>div>p.st2-k-l{margin:4px 0 0;font-size:12.5px;line-height:1.45;color:rgba(237,237,240,.78)}
 #st2 .st2-k-l b{font-weight:650}
 #st2 .st2-salle>.st2-ks4>div{padding:18px 20px 18px}
@@ -1072,8 +1076,7 @@ html.v2-calme #st2 :is(.st2-sc .ligne,.st2-co-l){stroke-dasharray:none!important
 #st2 .st2-hn>b:not(.st2-up):not(.st2-dn):not(.st2-eq){color:rgba(235,235,245,.42)}
 #st2 .st2-hjs{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
 #st2 .st2-hj{font-style:normal;display:inline-flex;align-items:center;height:18px;padding:0 7px;border-radius:999px;font-size:10.5px;font-weight:650;background:#2C2C2E;color:rgba(235,235,245,.75);white-space:nowrap}
-#st2 .st2-hj.pay,#st2 .st2-hj.val{color:#30D158}
-#st2 .st2-hj.cra{color:#FF453A}
+/* (refonte, étape 4 — cahier §8 : le vert et le rouge ne disent que de l'argent) un payout, un validé, un cramé : des mots, en gris */
 /* la ligne « Par jour » : les journées vertes et rouges de chaque jour de la semaine, et leur net */
 #st2 .st2-hp>*{margin-top:6px;padding-top:8px;border-top:1px solid var(--st2-filet)}
 #st2 .st2-hpc{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:default;border-radius:8px}

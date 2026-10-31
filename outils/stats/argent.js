@@ -172,11 +172,15 @@ function staCorps(A,X){
   if(A.vide)return '<div class="a2-vide st2-vide-r">'+st2Ico('argent')+'<b>Ta comptabilité est vide</b><span>Ajoute tes achats de comptes et tes payouts : ce que le trading te rapporte vraiment se lira ici, jour après jour.</span>'
     +'<div class="st2-vide-b"><button type="button" class="a2-btn st2-or" onclick="switchView(\'compta-global\')">Ouvrir la comptabilité'+a2Ico('fleche')+'</button></div></div>';
   // Les quatre chiffres
-  var tout=B.code==='tout', c=A.c, c0=A.c0;
+  var tout=B.code==='tout', c=A.c, c0=A.c0, s2=X.pre==='st2';
+  // L'écart de chaque chiffre (cahier §8) : sur la valeur telle qu'elle s'affiche — une dépense est un coût, écrit en
+  // négatif : son écart se calcule sur −dep (une dépense qui grossit donne ▼ rouge ; le Swing la partage, voulu). « Mes
+  // trades » écrit « avant : … » et « rien avant » (cahier §4.2) ; le Swing garde ses mots.
   var ligne=function(cle,sens,pl,f){
-    var cur=c?c[cle]:null, prev=c0?c0[cle]:null, dl=st2Delta(cur==null?null:st2R(cur),prev==null?null:st2R(prev),sens,pl);
-    if(!tout)return st2DeltaHTML(dl,ST2_F.usd)+'<span class="st2-av"> · avant '+(c0?f(c0):'—')+'</span>';
-    return '<span class="st2-dl-p">30 derniers jours :</span> '+(c&&c.n?'<b>'+f(c)+'</b> '+st2DeltaHTML(dl,ST2_F.usd):'aucun mouvement');
+    var v=function(x){return x?(cle==='dep'?-x.dep:x[cle]):null}, cur=v(c), prev=v(c0), dl=st2Delta(cur==null?null:st2R(cur),prev==null?null:st2R(prev),sens,pl);
+    if(!tout){if(s2&&dl.etat==='nouveau')return '<span class="st2-av">rien avant</span>';
+      return st2DeltaHTML(dl,ST2_F.usd)+'<span class="st2-av"> · avant'+(s2?' : ':' ')+(c0?f(c0):'—')+'</span>'}
+    return '<span class="st2-dl-p">30 derniers jours :</span> '+(c&&c.n?'<b>'+f(c)+'</b> '+(s2&&dl.etat==='nouveau'?'<span class="st2-av">· rien avant</span>':st2DeltaHTML(dl,ST2_F.usd)):'aucun mouvement');
   };
   var avant=tout?'<em>Depuis le début. La ligne du dessous : tes 30 derniers jours, comparés aux 30 d’avant.</em>'
     :'<em>'+(c0&&c0.n?st2Cap(B.prec.lib)+' : '+st2M(c0.pay)+' reçus, '+st2M(c0.dep)+' dépensés.':'Aucun mouvement sur '+(B.prec?B.prec.lib:'la période d’avant')+'.')+'</em>';
@@ -189,7 +193,7 @@ function staCorps(A,X){
     ligne('pay',1,25,function(x){return st2M(x.pay)}),A.nP?a2Plur(A.nP,'payout')+' · moyenne '+st2M(A.pMoy):'aucun payout','',
     '<div class="a2-tt-h"><b>Payouts reçus</b></div><div>Ce qui est vraiment arrivé (le reçu de chaque payout, après le profit split et les frais de la firme), '+B.sur+'.</div>'+avant);
   var k3=cel('dep','depense','Dépenses','<b class="'+(A.dep>0?'st2-dn':'')+'">'+(A.dep>0?st2M(-A.dep):'$0')+'</b>',
-    ligne('dep',-1,25,function(x){return st2M(x.dep)}),A.nD?a2Plur(A.nD,'dépense'):'aucune dépense','',
+    ligne('dep',1,25,function(x){return x.dep>0?st2M(-x.dep):'$0'}),A.nD?a2Plur(A.nD,'dépense'):'aucune dépense','',
     '<div class="a2-tt-h"><b>Dépenses</b></div><div>Tes achats de comptes, resets, activations et abonnements, '+B.sur+'.</div>'+avant);
   var pist=typeof apProg==='function'?apProg(r1==null?(A.pay?1:0):Math.min(1,r1),{t:r1==null||r1>=1?'pos':'neu',cls:'sta-k-pg'}):'';
   var k4=cel('roi','balance','Pour 1 $ dépensé',r1==null?'<b>—</b>':'<b class="'+(r1>=1?'st2-up':'st2-dn')+'">'+st2M(r1)+'</b><small>reçus</small>','',
@@ -219,7 +223,7 @@ function staCorpsSt2(A,X,ligne,avant){
     '<div class="a2-tt-h"><b>Dépenses</b></div><div>Ce que tu as mis de ta poche, '+B.sur+' : achats de comptes, resets, activations, abonnements.</div>');
   var k4=cel('net','argent','Dans ta poche','<b class="st2-compte '+st2Sgn(net)+'" data-v="'+net.toFixed(2)+'" data-f="usds">'+st2M(net,true)+'</b>',
     ligne('net',1,50,function(x){return st2M(x.net,true)}),r1!=null?st2M(r1)+' reçus pour 1 $ dépensé':A.dep>0?'aucun payout':A.pay>0?'aucune dépense':'aucun mouvement','',
-    '<div class="a2-tt-h"><b>Dans ta poche · '+st2M(net,true)+'</b></div><div>Tes payouts reçus ('+st2M(A.pay)+') moins tes dépenses ('+st2M(A.dep)+'), '+B.sur+' : l’argent qui est vraiment entré et sorti, d’après ta comptabilité.</div>'+avant);
+    '<div class="a2-tt-h"><b>Dans ta poche · '+st2M(net,true)+'</b></div><div>Tes payouts reçus ('+st2M(A.pay)+') moins tes dépenses ('+st2M(A.dep)+'), '+B.sur+' : l’argent qui est vraiment entré et sorti, d’après ta comptabilité.</div>'+avant,'',false,true);
   var ks=(X.ks||st2RubKs)([k1,k2,k3,k4]);
   if(!A.n){
     return ks+'<div class="a2-vide st2-vide-r">'+st2Ico('cal')+'<b>Aucun payout ni aucune dépense '+B.sur+'</b><span>Depuis le début, ton argent réel est à '+st2M(A.tot.net,true)+'.</span>'
@@ -354,14 +358,19 @@ function staPayoutsBloc(A,X){
   var mx=A.pMax, mxf=mx?String(mx.propfirm||'').trim():'';
   var R=A.rythme, dn=A.dernier, ilya=dn?Math.max(0,Math.round(st2Num(A.auj)-st2Num(staIso(dn)))):null;
   var pf=A.demande>0?A.frais/A.demande*100:null;
+  // « Mes trades » (refonte, étape 4 — cahier §4.2 et §4.3) : chaque figure porte une étiquette en mots simples (32 caractères
+  // au plus) ; « Rythme : tous les 7 jours », « Le dernier : il y a 4 jours », « Gardé par les firmes ». Le Swing garde ses mots.
+  var s2=X.pre==='st2', jl=function(n){return s2?a2Plur(n,'jour'):n+' j'};
+  var mxL=mx?st2JourA(staIso(mx))+(mxf?' · '+a2FirmeTxt(mxf):''):'';if(s2&&mxL.length>32)mxL=st2JourA(staIso(mx));
   var dl='<dl class="st2-mini sta-mini">'
     +tu('Payouts','<b>'+A.nP+'</b>',st2M(A.pay)+' reçus','<div class="a2-tt-h"><b>Payouts</b></div><div>'+a2Plur(A.nP,'payout')+' '+B.sur+'.</div>')
     +tu('Moyenne','<b class="st2-up">'+st2M(A.pMoy)+'</b>','par payout','<div class="a2-tt-h"><b>Moyenne</b></div><div>'+st2M(A.pay)+' / '+A.nP+'.</div>')
-    +tu('Le plus gros','<b class="st2-up">'+st2M(Number(mx.amount)||0)+'</b>',st2JourA(staIso(mx))+(mxf?' · '+a2FirmeTxt(mxf):''),'<div class="a2-tt-h">'+(mxf?a2Logo(mxf):'')+'<b>Le plus gros · '+st2M(Number(mx.amount)||0)+'</b></div><div>'+st2Jour(staIso(mx))+' · '+a2E(staLib(mx,1))+'.</div>')
-    +tu('Rythme',R?'<b>'+(R.j<1.5?'chaque jour':'tous les '+Math.round(R.j)+' j')+'</b>':'<b>—</b>',R?(R.tout?'depuis le début':'écart médian'):'un seul payout','<div class="a2-tt-h"><b>Rythme</b></div><div>'+(R?'L’écart médian entre deux dates de payout, sur '+a2Plur(R.n,'payout')+(R.tout?' depuis le début (un seul '+B.sur+')':'')+'.':'Il faut deux payouts pour un rythme.')+'</div>')
-    +tu('Le dernier','<b>'+(ilya===0?'aujourd’hui':ilya===1?'hier':'il y a '+ilya+' j')+'</b>',dn?st2JourA(staIso(dn)):'','<div class="a2-tt-h"><b>Le dernier</b></div><div>'+(dn?st2M(Number(dn.amount)||0)+' le '+st2Jour(staIso(dn))+'.':'—')+'</div>')
-    +tu('Part des firmes',pf!=null?'<b class="'+(A.frais>0.005?'st2-dn':'')+'">'+(A.frais>0.005?st2M(-A.frais):'$0')+'</b>':'<b>—</b>',pf!=null?st2Pct(pf)+' du demandé'+(A.approx?' · estimé':''):'',
-      '<div class="a2-tt-h"><b>Part des firmes</b></div><div>Le demandé ('+st2M(A.demande)+') moins le reçu ('+st2M(A.pay)+') : le profit split et les frais de la firme.'+(A.approx?' Un demandé manquant est estimé d’après le profit split du comparateur.':'')+'</div>')
+    +tu('Le plus gros','<b class="st2-up">'+st2M(Number(mx.amount)||0)+'</b>',mxL,'<div class="a2-tt-h">'+(mxf?a2Logo(mxf):'')+'<b>Le plus gros · '+st2M(Number(mx.amount)||0)+'</b></div><div>'+st2Jour(staIso(mx))+' · '+a2E(staLib(mx,1))+'.</div>')
+    +tu('Rythme',R?'<b>'+(R.j<1.5?'chaque jour':'tous les '+jl(Math.round(R.j)))+'</b>':'<b>—</b>',R?(R.tout?'depuis le début':s2?'entre deux payouts':'écart médian'):'un seul payout','<div class="a2-tt-h"><b>Rythme</b></div><div>'+(R?'L’écart médian entre deux dates de payout, sur '+a2Plur(R.n,'payout')+(R.tout?' depuis le début (un seul '+B.sur+')':'')+'.':'Il faut deux payouts pour un rythme.')+'</div>')
+    +tu('Le dernier','<b>'+(ilya===0?'aujourd’hui':ilya===1?'hier':'il y a '+jl(ilya))+'</b>',dn?st2JourA(staIso(dn)):'','<div class="a2-tt-h"><b>Le dernier</b></div><div>'+(dn?st2M(Number(dn.amount)||0)+' le '+st2Jour(staIso(dn))+'.':'—')+'</div>')
+    +tu(s2?'Gardé par les firmes':'Part des firmes',pf!=null?'<b class="'+(A.frais>0.005?'st2-dn':'')+'">'+(A.frais>0.005?st2M(-A.frais):'$0')+'</b>':'<b>—</b>',
+      pf!=null?(s2?(A.approx?'≈ ':'')+st2Pct(pf)+' de ce que tu as demandé':st2Pct(pf)+' du demandé'+(A.approx?' · estimé':'')):'',
+      '<div class="a2-tt-h"><b>'+(s2?'Gardé par les firmes':'Part des firmes')+'</b></div><div>Le demandé ('+st2M(A.demande)+') moins le reçu ('+st2M(A.pay)+') : le profit split et les frais de la firme.'+(A.approx?' Un demandé manquant est estimé d’après le profit split du comparateur.':'')+'</div>')
     +'</dl>';
   var lec='<b>'+a2Plur(A.nP,'payout')+'</b> '+B.sur+', <b class="st2-up">'+st2M(A.pMoy)+'</b> en moyenne'+(R?', '+(R.j<1.5?'chaque jour':'tous les '+Math.round(R.j)+' jours')+(R.tout?' depuis le début':''):'')+'.';
   return (X.bloc||st2BlocHTML)({id:X.pre+'-b-payouts',ico:'recu',titre:'Tes payouts',lec:lec,corps:dl});

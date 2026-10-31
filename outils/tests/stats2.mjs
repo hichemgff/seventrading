@@ -373,7 +373,7 @@ ok(RAP.tot===2,'long ou short et par instrument finissent par « = … sur tes t
 // couverture dit « (N avant) » ; chaque chiffre clé compare sa valeur à la même base que lui (contrôle 9).
 const VP=await p.evaluate(()=>{const D=window._st2D, v=document.getElementById('st2-verdict'), t=v.querySelector('h2.st2-ve-v .st2-tt-t');
   const tip=t?window.__txt(ST2_TIPS[+t.getAttribute('data-st')]):'', k1=v.querySelector('dl.st2-ks4>.st2-k');
-  const val=((k1.querySelector('dd b')||{}).textContent||'').trim(), av=((k1.querySelector('.st2-av')||{}).textContent||'').replace(/^.*avant\s*/,'').trim(), V=st2Verdict(D);
+  const val=((k1.querySelector('dd b')||{}).textContent||'').trim(), av=((k1.querySelector('.st2-av')||{}).textContent||'').replace(/^.*avant\s*:?\s*/,'').trim(), V=st2Verdict(D);
   return {titre:v.querySelector('h2.st2-ve-v').textContent,attendu:V.titre,val,av,cite:V.rien||V.dE==='impossible'||(!!val&&!!av&&tip.includes(val)&&tip.includes(av)),
     cov:!D.T0.length||v.querySelector('.st2-cov').textContent.includes('('+D.T0.length+' avant)'),mieux:!/Mieux par|moins bien par/.test(V.titre)||st2Passe(V.Re)}});
 ok(VP.titre===VP.attendu&&VP.cite&&VP.cov&&VP.mieux,'contrôle 4 : le verdict « '+VP.titre+' » ; sa bulle cite la tuile 1 ('+VP.val+') et son « avant » ('+VP.av+') au caractère près ; la couverture dit « (N avant) »');
@@ -415,7 +415,8 @@ ok(await p.evaluate(()=>['mvHTML','cstHTML','murHTML','autopsieOuvrir','statsMoi
 const org=await p.evaluate(()=>{const h=document.getElementById('st2');
   return {casse:h.getAttribute('data-casse'),enf:[...h.children].map(e=>e.id||e.className.split(' ')[0]),h1:document.querySelectorAll('#view-stats h1').length,
     rubs:[...h.querySelectorAll(':scope>section.st2-rubq')].map(s=>s.id),onglets:h.querySelectorAll('[role=tab]:not(.a2-rail [role=tab]),[role=tabpanel],#st2-rub,.st2-rub-pied').length,
-    h2:[...document.querySelectorAll('#st2 section')].every(s=>{const t=document.getElementById(s.getAttribute('aria-labelledby'));return t&&t.tagName==='H2'})}});
+    // (le nom d'une section : son h2 — l'essentiel y ajoute sa question, « Où j’en suis ? », lue avant lui)
+    h2:[...document.querySelectorAll('#st2 section')].every(s=>{const ids=(s.getAttribute('aria-labelledby')||'').split(' '), t=document.getElementById(ids[ids.length-1]);return t&&t.tagName==='H2'})}});
 const ORDRE='st2-tete,st2-dock,st2-verdict,st2-faire,st2-carte,'+RUBS.map(r=>'st2-'+r).join();
 ok(org.casse==='non'&&org.enf.join()===ORDRE,'dans l’ordre : l’en-tête, la barre, l’essentiel, le mot du coach, la carte des séances, Tes comptes, Ton argent réel, Ton edge, Tes horaires, Tes erreurs ('+org.enf.join(', ')+')');
 ok(org.rubs.join()===RUBS.map(r=>'st2-'+r).join()&&org.onglets===0,'les cinq rubriques dans la page, l’une sous l’autre : ni onglet, ni panneau, ni flèche');
@@ -455,16 +456,23 @@ await cap('essentiel','#st2-verdict');
 const ks=await p.evaluate(()=>{const D=window._st2D, v=document.getElementById('st2-verdict'), E=D.ET, E0=D.ET0;
   const cel=[...v.querySelectorAll('dl.st2-ks4>.st2-k')];
   const b=c=>{const x=c.querySelector('dd b');return x?x.textContent.trim():''};
+  // (refonte, étape 4 : leurs noms en mots simples, une étiquette sous chaque valeur — « 51 % pour ne pas perdre » —, « avant : … »)
   return {lab:cel.map(c=>c.querySelector('dt').textContent.trim()),val:cel.map(b),lec:cel.map(c=>(c.querySelector('.st2-k-l')||{}).textContent||''),
-    dl:cel.map(c=>(c.querySelector('.st2-dl')||{}).textContent||''),eq:(cel[2]&&cel[2].querySelector('dd small')||{}).textContent||'',
-    att:[st2M(E.esper,true),st2Pf(E.pf),st2Pct(E.taux),st2M(-D.EJ.dd)],seuil:'équilibre '+st2Pct(E.seuil),avant:'avant '+st2M(E0.esper,true),
+    dl:cel.map(c=>(c.querySelector('.st2-dl')||{}).textContent||''),eq:(cel[2]&&cel[2].querySelector('.st2-k-s')||{}).textContent||'',
+    etq:cel.map(c=>{const e=c.querySelector(':scope>.st2-k-s.st2-k-e');return e?{t:e.textContent.replace(/\s+/g,' ').trim(),avantEcart:!!e.nextElementSibling&&e.nextElementSibling.matches('.st2-dl')}:null}),
+    att:[st2M(E.esper,true),st2Pf(E.pf),st2Pct(E.taux),st2M(-D.EJ.dd)],seuil:st2Pct(E.seuil)+' pour ne pas perdre',avant:'avant : '+st2M(E0.esper,true),e2:st2M(E.pf)+' gagnés pour 1 $ perdu',
     n:E.n,esper:E.esper,pf:E.pf,lecAtt:(E.esper<0?'Un trade te coûte '+st2M(-E.esper):'Un trade te rapporte '+st2M(E.esper))+' en moyenne, sur '+E.n+' trades.'}});
-ok(ks.lab.join('|')==='Espérance par trade|Profit factor|Trades gagnants|Plus gros recul','quatre chiffres clés : '+ks.lab.join(' · '));
+ok(ks.lab.join('|')==='Un trade en moyenne|Profit factor|Trades gagnants|Plus grosse baisse','quatre chiffres clés : '+ks.lab.join(' · '));
+ok(ks.etq.every(e=>e&&e.t&&e.t.length<=32&&!/\.$/.test(e.t)&&e.avantEcart)&&ks.etq[0].t===(ks.esper<0?'ce que te coûte un trade':'ce que te rapporte un trade')&&ks.etq[1].t===ks.e2&&/^(il reste \$[\d,.]+ à reprendre|reprise en \d+ jours?|aucune baisse)$/.test(ks.etq[3].t),
+  'chacun porte, sous sa valeur et avant son écart, une étiquette en mots simples (32 caractères au plus) : '+ks.etq.map(e=>e&&e.t).join(' · '));
 ok(JSON.stringify(ks.val)===JSON.stringify(ks.att)&&ks.eq.replace(/\s/g,' ')===ks.seuil.replace(/\s/g,' '),'leurs valeurs suivent le moteur : '+ks.val.join(' · ')+' ('+ks.eq+')');
 ok(ks.lec.every(t=>t.trim().length>12)&&ks.lec[0].replace(/\s/g,' ')===ks.lecAtt.replace(/\s/g,' '),'chacun a sa phrase : « '+ks.lec[0]+' »');
-ok(/Pour 1 \$ perdu, tu (ne gagnes que|gagnes) \$\d/.test(ks.lec[1])&&/(point|équilibre)/.test(ks.lec[2])&&/(repris|reprendre|Aucune baisse)/.test(ks.lec[3])&&/sous ton plus haut|Aucune baisse/.test(ks.lec[3]),'profit factor en dollars, réussite face à l’équilibre, la plus grosse baisse : d’où à où, les jours sous ton plus haut, ce qu’il reste à reprendre');
-ok(ks.dl.every(t=>/(▲|▼|= stable|nouveau|trop court|—)/.test(t))&&ks.dl[0].replace(/\s/g,' ').includes(ks.avant.replace(/\s/g,' ')),'chaque chiffre se compare à la période jumelle ('+ks.dl[0].trim()+')');
-ok(await p.evaluate(()=>[...document.querySelectorAll('#st2-verdict .st2-k i.st2-up')].every(i=>/^▲/.test(i.textContent)||/^▼/.test(i.textContent))&&[...document.querySelectorAll('#st2-verdict .st2-k i')].every(i=>!/(▲|▼)/.test(i.textContent)||/st2-(up|dn)/.test(i.className))),'les flèches portent la couleur du « mieux » (vert) ou du « moins bien » (rouge)');
+ok(/Pour 1 \$ perdu, tu (ne gagnes que|gagnes) \$\d/.test(ks.lec[1])&&/(point|pour ne pas perdre|ce qu’il te faut)/.test(ks.lec[2])&&/(repris|reprendre|Aucune baisse)/.test(ks.lec[3])&&/sous ton plus haut|Aucune baisse/.test(ks.lec[3]),'profit factor en dollars, réussite face à l’équilibre, la plus grosse baisse : d’où à où, les jours sous ton plus haut, ce qu’il reste à reprendre');
+ok(ks.dl.every(t=>/^(▲|▼|= stable)/.test(t.trim())&&/ · avant : /.test(t))&&ks.dl[0].replace(/\s/g,' ').includes(ks.avant.replace(/\s/g,' ')),'chaque chiffre se compare à la période jumelle, « avant : … » ('+ks.dl[0].trim()+')');
+// (refonte, étape 4 — cahier §8) La flèche dit le sens ; un écart en dollars prend la couleur de son signe (vert ▲ +, rouge ▼ −),
+// un écart sans dollar est gris (st2-ng) : « Profit factor ▲ +0,16 », « Trades gagnants ▲ +14 pts ».
+ok(await p.evaluate(()=>[...document.querySelectorAll('#st2-verdict .st2-k i')].filter(i=>/^[▲▼]/.test(i.textContent)).every(i=>/\$/.test(i.textContent)?(/st2-up/.test(i.className)&&/^▲ \+\$/.test(i.textContent)||/st2-dn/.test(i.className)&&/^▼ −\$/.test(i.textContent)):/st2-ng/.test(i.className))
+  &&[...document.querySelectorAll('#st2-verdict .st2-kc-pf .st2-dl i,#st2-verdict .st2-kc-reu .st2-dl i')].every(i=>!/st2-(up|dn)/.test(i.className))),'les écarts du pupitre : en dollars, la couleur de leur signe ; le profit factor et les trades gagnants, en gris');
 // Le pupitre : le net, son écart, sa phrase, la courbe et le code-barres.
 const pu=await p.evaluate(()=>{const v=document.getElementById('st2-verdict'),D=window._st2D,E=D.EJ,E0=D.EJ0,Sr=D._sr;
   const net=v.querySelector('.st2-net'),chip=v.querySelector('.st2-s-cmp'),c=getComputedStyle(net).color;
@@ -687,15 +695,15 @@ const ve=await p.evaluate(()=>{const D=window._st2D, E=D.ET, eq=document.querySe
     lec:document.querySelector('#st2-b-equation p.st2-lec').textContent,seuil:st2Pct(E.seuil),ja:document.querySelectorAll('#st2-edge .st2-ja,#st2-edge .st2-jas').length,
     rail:!!document.querySelector('#st2-edge .st2-edm,#st2-edge [onclick*="st2EdgeMode"]')}});
 ok(ve.P.length===2&&ve.g&&ve.p&&ve.r===ve.att&&ve.somme,'l’équation de ton edge, en mots : '+ve.P.map(x=>x.t+' ('+x.ap+')').join(' − ')+' = '+ve.r+' par trade ; la ligne tombe juste');
-ok(nb(ve.lec).includes(nb(ve.seuil))&&/^(Pour ne plus perdre : .+ de trades gagnants avec ces montants, ou un gain moyen de \$[\d.,]+ avec .+ de gagnants\.|Ta marge : |Tu gagnes avec |Pile à l’équilibre)/.test(nb(ve.lec))&&!ve.ja&&!ve.rail,
+ok(nb(ve.lec).includes(nb(ve.seuil))&&/^(Pour ne plus perdre : .+ de trades gagnants avec ces montants, ou un gain moyen de \$[\d.,]+ avec .+ de gagnants\.|Ta marge : |Tu gagnes avec |Pile ce qu’il te faut)/.test(nb(ve.lec))&&!ve.ja&&!ve.rail,
   'ses leviers : « '+nb(ve.lec).trim()+' » ; ni jauges, ni « Par trade · Par journée »');
 await p.evaluate(()=>window.__ouvrir('quand'));await p.waitForTimeout(200);
 const vq=await p.evaluate(()=>{const D=window._st2D, HD=st2HorDsc(D), T=D.T;
   const ins=T.filter(t=>t.pSec>=15.5*3600&&t.pSec<17.5*3600).length;
   return {ins:HD.ins.length,att:ins,hors:HD.hors.length,attH:T.length-ins,sans:HD.sans,lec:document.querySelector('#st2-b-hor p.st2-lec').textContent,pc:st2Pct(ins/T.length*100),
-    tz:(document.querySelector('#st2-quand .st2-tz')||{}).textContent||''}});
+    tz:(document.querySelector('#st2-quand .st2-tz')||{}).textContent||'',tzTip:(e=>e?ST2_TIPS[+e.getAttribute('data-st')]||'':'')(document.querySelector('#st2-quand .st2-tz'))}});
 ok(vq.ins===vq.att&&vq.hors===vq.attH&&vq.sans===0&&nb(vq.lec).includes(nb(vq.pc)),'horaires de la Discipline : '+vq.ins+' trades dans 15:30 → 17:30 (heure de Paris), '+vq.hors+' dehors — « '+vq.lec.slice(0,60)+'… »');
-ok(/Chicago/.test(vq.tz),'pastille « relevé en heure de Chicago »');
+ok(vq.tz.trim()==='heures de Paris'&&/heure de Chicago/.test(vq.tzTip),'pastille « heures de Paris », la conversion depuis l’heure de Chicago dans sa bulle');
 // L'horloge, les jours de la semaine : zéro net, graduations, barres à l'échelle et posées sur le zéro.
 const dg=await p.evaluate(()=>{
   const out={};
@@ -804,6 +812,48 @@ const FS_JS=()=>{
     else if(k.nodeType===1){if(k.classList.contains('st2-sr')||k.hidden)continue;const c=getComputedStyle(k);if(c.display==='none'||c.visibility==='hidden')continue;w(k)}}};w(el);return L.join(' ')};
 };
 await p.evaluate(FS_JS);
+await p.evaluate(()=>{
+// (refonte, étape 4) Les mots et les couleurs de « Mes trades », sur l'état affiché : le texte en vue (sans ce que lit
+// seulement un lecteur d'écran), ses mots interdits ; chaque écart (une flèche, ou « = stable ») ; les textes verts ou rouges.
+window.__mc=()=>{
+  const h=document.getElementById('st2');if(!h)return {mots:[],mauv:[],col:[],n:0,etq:[]};
+  const L=[];const w=n=>{for(const k of n.childNodes){if(k.nodeType===3){const t=k.textContent.trim();if(t)L.push(t)}
+    else if(k.nodeType===1){if(k.classList.contains('st2-sr')||k.hidden)continue;const c=getComputedStyle(k);if(c.display==='none'||c.visibility==='hidden')continue;w(k)}}};w(h);
+  const txt=L.join(' ⏎ '), mots=[];
+  ['journées?','espérance','plus gros recul','fuites?','cumul','médiane','paliers?','réussite','échec','tranches?','clip','ta meilleure taille','par journée'].forEach(m=>{
+    const re=new RegExp('(?<![\\p{L}])'+m+'(?![\\p{L}])','giu');let x;while((x=re.exec(txt)))mots.push(m+' ⟶ …'+txt.slice(Math.max(0,x.index-36),x.index+36).replace(/ ⏎ /g,' | ')+'…')});
+  ['/trade','/séance'].forEach(m=>{const i=txt.indexOf(m);if(i>=0)mots.push(m+' ⟶ …'+txt.slice(Math.max(0,i-36),i+36).replace(/ ⏎ /g,' | ')+'…')});
+  const vu=e=>{if(e.closest('.st2-sr,[hidden]'))return false;const r=e.getBoundingClientRect();return r.width>0&&r.height>0};
+  const dl=[...h.querySelectorAll('i.st2-up,i.st2-dn,i.st2-eg,i.st2-ng,i.st2-nv')].filter(vu).filter(i=>/^([▲▼]|= stable)/.test(i.textContent.trim()));
+  const mauv=[];dl.forEach(i=>{const t=i.textContent.replace(/\s+/g,' ').trim(), c=i.className, usd=/\$/.test(t);
+    if(/st2-(up|dn)/.test(c)){if(!usd)mauv.push('écart en couleur sans dollar : '+t);else if((/st2-up/.test(c)&&!/^▲ \+\$/.test(t))||(/st2-dn/.test(c)&&!/^▼ −\$/.test(t)))mauv.push('le signe ne suit pas la couleur : '+c+' '+t)}
+    else if(/^[▲▼]/.test(t)&&!/st2-ng/.test(c))mauv.push('écart sans dollar hors st2-ng : '+c+' '+t);
+    else if(/^[▲▼]/.test(t)&&usd)mauv.push('écart en dollars gris : '+t)});
+  const G='rgb(48, 209, 88)', R='rgb(255, 69, 58)', col=[];
+  h.querySelectorAll('*').forEach(e=>{if(!vu(e))return;const own=[...e.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();if(!own)return;
+    const c=getComputedStyle(e).color;if(c!==G&&c!==R)return;if(/\$/.test(e.textContent))return;
+    if(e.closest('.st2-kc-pf dd'))return;
+    col.push((c===G?'vert ':'rouge ')+e.tagName.toLowerCase()+'.'+String(e.className).replace(/\s+/g,'.')+' «'+e.textContent.trim().slice(0,40)+'» @'+((e.closest('[id]')||{}).id||''))});
+  const etq=[...h.querySelectorAll('#st2-verdict .st2-ks4>.st2-k,#st2-carte .st2-rub-ks>.st2-k,#st2-semaine .st2-k,#st2-argent .st2-rub-ks>.st2-k,#st2-b-payouts .sta-mini>div')].filter(vu).map(k=>{
+    const s=k.querySelector(':scope>.st2-k-s')||k.querySelector(':scope>span'), t=s?s.textContent.replace(/\s+/g,' ').trim():'', lab=(k.querySelector('dt')||{}).textContent||'';
+    return {lab:lab.trim(),t,ok:!!t&&t.length<=32&&(!/\.$/.test(t)||/(^|\s)\p{L}{2,5}\.$/u.test(t))}});
+  return {mots,mauv,col,n:dl.length,etq,lab:[...h.querySelectorAll('#st2-verdict .st2-ks4 dt')].map(e=>e.textContent.trim()).join('|')};
+};
+});
+// Les mots et les couleurs sur l'état affiché, tous les rangs et tous les détails ouverts (puis refermés comme ils étaient).
+const motsCouleurs=async nom=>{
+  await p.evaluate(async()=>{window.__mcF=[...document.querySelectorAll('#st2 .st2-repli:not(.ouv)')].map(a=>a.id);window.__mcD=[];
+    document.querySelectorAll('#st2 .st2-pl').forEach(e=>e.classList.add('vu','fini'));window.__mcF.forEach(id=>st2RangOuvrir(id));
+    for(let i=0;i<6;i++){const b=[...document.querySelectorAll('#st2 [data-det][aria-expanded="false"]')];if(!b.length)break;b.forEach(x=>{window.__mcD.push(x.getAttribute('data-det'));try{x.click()}catch(e){}});await new Promise(r=>setTimeout(r,120))}
+    document.getAnimations().forEach(a=>{try{a.finish()}catch(e){}})});
+  await p.waitForTimeout(300);
+  const R=await p.evaluate(()=>window.__mc());
+  await p.evaluate(()=>{(window.__mcD||[]).forEach(k=>{const b=document.querySelector('#st2 [data-det="'+k+'"][aria-expanded="true"]');if(b)b.click()});
+    (window.__mcF||[]).forEach(id=>{const a=document.getElementById(id);if(a&&a.classList.contains('ouv'))st2RangBascule(id)})});
+  ok(!R.mots.length,'les mots ('+nom+') : ni journée, espérance, plus gros recul, fuite, cumul, médiane, paliers, réussite, échec, tranche, clip, « ta meilleure taille », « par journée », /trade ni /séance en vue'+(R.mots.length?' : '+R.mots.slice(0,4).join(' | '):''));
+  ok(!R.mauv.length&&!R.col.length,'les couleurs ('+nom+', '+R.n+' écarts) : un écart en dollars prend la couleur de son signe, un écart sans dollar est gris ; aucun texte vert ou rouge sans montant (hors profit factor)'+(R.mauv.length||R.col.length?' : '+R.mauv.concat(R.col).slice(0,4).join(' | '):''));
+  ok(R.etq.length>=4&&R.etq.every(e=>e.ok),'les étiquettes ('+nom+') : '+R.etq.length+' chiffres clés, chacun nommé en mots simples sous sa valeur (32 caractères au plus, sans point final)'+(R.etq.every(e=>e.ok)?'':' : '+R.etq.filter(e=>!e.ok).map(e=>e.lab+' « '+e.t+' »').join(' | ')));
+  return R};
 const fs=await p.evaluate(()=>{
   const nb=s=>String(s).replace(/\s+/g,' ').trim(), vu=window.__vu, tip=window.__tip;
   const v=document.getElementById('st2-verdict'), fa=document.getElementById('st2-faire');
@@ -1268,6 +1318,27 @@ const gros=await p.evaluate(()=>{const d=getUserData(),A=d.accounts,src=A['ST-A-
 console.log('gros carnet :',gros.n,'trades · rendu à froid',gros.froid.toFixed(0),'ms · à chaud',gros.chaud.toFixed(0),'ms');
 ok(gros.chaud<200,'gros carnet ('+gros.n+' trades) : rendu en '+gros.chaud.toFixed(0)+' ms');
 
+// 25 bis. Les mots et les couleurs (refonte, étape 4 — cahier §4 et §8) : le vocabulaire fixe en vue, une étiquette sous
+// chaque chiffre clé, la règle unique des écarts ; la question de chaque partie.
+await p.evaluate(()=>{st2Per('30j')});await p.waitForTimeout(300);
+await motsCouleurs('30 jours');
+await p.evaluate(()=>{st2Per('tout')});await p.waitForTimeout(300);
+await motsCouleurs('depuis le début');
+await p.evaluate(()=>{st2Per('30j')});await p.waitForTimeout(300);
+const QS={verdict:'Où j’en suis ?',faire:'Le mot du coach : que faire à ma prochaine séance ?',carte:'Comment se passent mes jours ?',comptes:'Où en sont mes comptes ?',
+  argent:'Qu’est-ce qui arrive vraiment dans ma poche ?',edge:'Ma façon de trader gagne-t-elle ?',quand:'Quand je gagne, quand je perds ?',erreurs:'Quelles erreurs me coûtent ?'};
+const qs=await p.evaluate(Q=>{const r={};Object.keys(Q).forEach(id=>{const s=document.getElementById('st2-'+id);
+    r[id]=!!s&&[...s.querySelectorAll('h2,h3,p,span,div,em')].some(e=>e.textContent.replace(/\s+/g,' ').trim()===Q[id])});
+  r.rubs=ST2_RUBS.map(x=>x.q).join('|');r.nom=(document.getElementById('st2-verdict').getAttribute('aria-labelledby')||'');return r},QS);
+ok(Object.keys(QS).every(id=>qs[id])&&qs.rubs===['comptes','argent','edge','quand','erreurs'].map(id=>QS[id]).join('|')&&qs.nom==='st2-verdict-q st2-verdict-t',
+  'la question de chaque partie (cahier §2.0) : '+Object.keys(QS).filter(id=>qs[id]).length+' sur '+Object.keys(QS).length+(Object.keys(QS).every(id=>qs[id])?'':' — manquent : '+Object.keys(QS).filter(id=>!qs[id]).join(', ')));
+// Le texte partagé de « Ta semaine » (rapPartager) : les mots de la page — jours tradés, meilleur jour, meilleur quart d'heure.
+const rp=await p.evaluate(async()=>{const o={ps:window.socProfil,cf:window.jdConfirmer};let txt='';
+  window.socProfil=()=>({pseudo:'test'});window.jdConfirmer=async x=>{txt=x.texte;return false};
+  try{await rapPartager()}catch(e){txt='ERREUR '+e.message}
+  window.socProfil=o.ps;window.jdConfirmer=o.cf;return txt.replace(/\s+/g,' ')});
+ok(/^📊 Ma semaine du .+ P&L : [−+-]?\$[\d,.]+ sur \d+ jours? tradés? \(/.test(rp)&&!/séance|Tranche|gagnés/.test(rp)&&(!/pire :/.test(rp)||/Meilleur jour : /.test(rp)),'le texte partagé : « P&L : … sur N jours tradés », « Meilleur jour », « Meilleur quart d’heure » ('+rp.slice(0,90)+'…)');
+
 // 26. Les états vides et les petits échantillons.
 const sauve=await p.evaluate(()=>JSON.stringify(getUserData()));
 await p.evaluate(()=>{localStorage.setItem('jd-st2',JSON.stringify({per:'2020-01'}));ST2.per='2020-01';renderStats()});await p.waitForTimeout(300);
@@ -1282,11 +1353,12 @@ await p.evaluate(()=>{const d=getUserData();Object.values(d.accounts).forEach(a=
 const st=await p.evaluate(()=>{const lab=[...document.querySelectorAll('#st2-verdict .st2-ks4 dt')].map(e=>e.textContent.trim());st2Onglet('edge');
   const e=document.getElementById('st2-edge').textContent;st2Onglet('quand');const q=document.getElementById('st2-quand').textContent;st2Onglet('erreurs');const r=document.getElementById('st2-erreurs');
   return {lab,e,q,r:r.textContent,dll:!!document.querySelector('#st2-comptes #st2-b-dll'),nb:!!r.querySelector('#st2-b-nb')}});
-ok(st.lab[0]==='Espérance par journée'&&st.lab[2]==='Journées vertes','sans relevés : l’essentiel se lit par journée ('+st.lab.join(' · ')+')');
+ok(st.lab[0]==='Un jour en moyenne'&&st.lab[2]==='Jours verts','sans relevés : l’essentiel se lit par jour ('+st.lab.join(' · ')+')');
 ok(/Tes trades n’ont pas encore parlé/.test(st.e)&&/Tes trades n’ont pas encore parlé/.test(st.q)&&/Tes trades n’ont pas encore parlé/.test(st.r)&&st.dll&&!st.nb,'sans relevés : edge, horaires et erreurs disent ce que les relevés allumeraient ; la perte max du jour (dans Tes comptes) se lit quand même');
 // Sans relevé, la carte ne garde que le meilleur et le pire jour (le pupitre lit déjà les jours : jamais deux fois le même chiffre).
 ok(await p.evaluate(()=>[...document.querySelectorAll('#st2-carte .st2-rub-ks dt')].map(e=>e.textContent.trim()).join('|')==='Meilleur jour|Pire jour'),'sans relevés : la carte garde « Meilleur jour » et « Pire jour »');
 await cap('sans_trades','#st2-erreurs');
+await motsCouleurs('sans relevés');
 // Un petit échantillon : 6 trades sur 2 journées.
 await p.evaluate(s=>{userDataCache=JSON.parse(s);window._st2T=null},sauve);
 await p.evaluate(()=>{const d=getUserData(), j=k=>{const t=parisNow();t.setDate(t.getDate()-k);return isoDay(t)};
@@ -1303,10 +1375,11 @@ const pe=await p.evaluate(()=>{const v=document.getElementById('st2-verdict');co
     pg:!!document.querySelector('#st2-faire .st2-ct.faire .ap-pg'),or:document.querySelectorAll('#st2-faire .st2-or').length,
     vert:!!v.querySelector('.st2-ks4 .st2-k-l :is(.st2-up,.st2-dn)'),ton:document.getElementById('st2-edge').classList.contains('t-vide')}});
 ok(/^Trop peu de trades pour conclure \(6\)/.test(pe.lec[0])&&/sur 6 trades : à confirmer\.$/.test(pe.lec[1])&&/sur 6 trades : à confirmer\.$/.test(pe.lec[2])&&!pe.vert,'6 trades : l’essentiel ne conclut pas (« '+pe.lec[0]+' », « '+pe.lec[1]+' »), aucune lecture en couleur');
-ok(/trop tôt pour juger/.test(pe.lab)&&/^(Pour ne plus perdre|Ta marge|Tu gagnes avec|Pile à l’équilibre|Aucun trade)/.test(pe.eq.trim())&&pe.ech&&pe.ton,'le sommaire, Edge : « '+pe.lab+' », la rubrique au ton neutre, l’équation « à confirmer » (elle dit ce qui s’est passé : « '+pe.eq.trim()+' »)');
+ok(/trop tôt pour juger/.test(pe.lab)&&/^(Pour ne plus perdre|Ta marge|Tu gagnes avec|Pile ce qu’il te faut|Aucun trade)/.test(pe.eq.trim())&&pe.ech&&pe.ton,'le sommaire, Edge : « '+pe.lab+' », la rubrique au ton neutre, l’équation « à confirmer » (elle dit ce qui s’est passé : « '+pe.eq.trim()+' »)');
 ok(/^Pas encore de lecture : ta régularité \(2 jours tradés, il en faut 5\)\.$/.test(pe.regu.replace(/\s+/g,' ')),'2 jours tradés : la régularité ne se dessine pas, la ligne grise de la carte la nomme (« '+pe.regu.replace(/\s+/g,' ')+' »)');
 ok(/Tes erreurs se liront à 30 trades \(6 pour l’instant\)/.test(pe.rep)&&/Tes habitudes se liront à 30 trades/.test(pe.faire)&&/6 sur 30/.test(pe.faire)&&!/Garde ta recette/.test(pe.faire)&&pe.pg&&!pe.or,'sous 30 trades : « Tes erreurs se liront à 30 trades », « Tes habitudes se liront à 30 trades » et sa piste « 6 sur 30 », sans action dorée');
 await cap('petit','#st2-verdict');
+await motsCouleurs('6 trades');
 // Un second jeu (refonte, étape 1) : tout perd également — aucune habitude ne se détache ; le mot du coach dit que c'est la
 // façon de trader qui perd, « Voir ton edge », sans action dorée ni carte « À garder ».
 await p.evaluate(()=>{const d=getUserData(), j=k=>{const t=parisNow();t.setDate(t.getDate()-k);return isoDay(t)};
@@ -1325,6 +1398,7 @@ const eg=await p.evaluate(()=>{const D=window._st2D, fa=document.getElementById(
 ok(eg.perd&&eg.lien&&eg.or===0&&eg.f===0,'tout perd également : « c’est l’ensemble de ta façon de trader qui perd », « Voir ton edge », aucune action dorée'+(eg.perd&&eg.lien&&eg.or===0&&eg.f===0?'':' '+JSON.stringify(eg)));
 ok(/^Aucune habitude ne te coûte nettement plus que tes autres trades/.test(eg.rep),'Tes erreurs : « '+eg.rep+' »');
 await cap('coach_perd','#st2-faire');
+await motsCouleurs('tout perd également');
 // Les données du test sans le motif de revanche : aucune habitude ne passe ; « À surveiller » si l'une approche, sans action dorée.
 await p.evaluate(s=>{userDataCache=JSON.parse(s);delete userDataCache.accounts['ST-E-C'];window._st2T=null;renderStats()},sauve);await p.waitForTimeout(250);
 const sv=await p.evaluate(()=>{const D=window._st2D, K=D.cts, fa=document.getElementById('st2-faire'), E=D.lec.edge;

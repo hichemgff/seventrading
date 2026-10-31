@@ -6,6 +6,7 @@ paths:
 # Les statistiques
 
 Note déplacée de CLAUDE.md le 26 octobre 2026, telle quelle. Elle se charge seule quand Claude lit ou modifie un fichier de ses chemins.
+La suite (la refonte, à partir de l'étape 4 : les mots et les couleurs) est dans la note `stats-2`, mêmes chemins.
 
 ### Les statistiques (`outils/stats/stats.js` et `stats.css`)
 

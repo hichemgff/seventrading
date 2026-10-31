@@ -232,7 +232,7 @@ var LX_FORMES={
   'esperance':['espérance','expectancy'],
   'gain-moyen':['gain moyen','perte moyenne','average win','average loss'],
   'ratio-gain-perte':['ratio gain / perte','payoff ratio'],
-  'drawdown-perf':['plus gros recul'],
+  'drawdown-perf':['plus gros recul','plus grosse baisse'],
   'run-up':['run-up','run up'],
   'courbe-equite':['courbe d\'équité','equity curve','P&L cumulé'],
   'sharpe':['ratio de Sharpe','sharpe'],
