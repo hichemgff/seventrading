@@ -380,8 +380,9 @@ function exUneHM(t){
   try{if(!EX_UNE_HMF)EX_UNE_HMF=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit'});return EX_UNE_HMF.format(new Date(t*1000))}
   catch(_){return ''}
 }
-// La géométrie du dessin des bougies (celle de cmVgSvg : les bougies regroupées par k quand la séance est longue) : d'un
-// instant à son abscisse, et d'une abscisse à son instant.
+// La géométrie du dessin des bougies (la même géométrie que cmVgSvg : les bougies regroupées par k quand la séance est
+// longue ; les prix des bougies et des trades, 7 % de marge) : d'un instant à son abscisse, d'une abscisse à son instant,
+// et d'un prix à son ordonnée (Y(v, h, hk) : hk, la part de la hauteur des bougies, .66 sur l'écran d'« À la une »).
 function exUneGeo(M,w){
   var B=M.B, k=Math.max(1,Math.ceil(B.length/Math.max(12,Math.floor(w/5)))), S=[];
   for(var i=0;i<B.length;i+=k)S.push(B[i][0]);
@@ -389,7 +390,12 @@ function exUneGeo(M,w){
   var X=function(t){var l=0,r=n-1,j=-1;while(l<=r){var mi=(l+r)>>1;if(S[mi]<=t){j=mi;l=mi+1}else r=mi-1}
     return j<0?0:Math.min(w,(j+Math.max(0,Math.min(1,(t-S[j])/pk)))*cw)};
   var T=function(x){var j=Math.max(0,Math.min(n-1,Math.floor(x/cw)));return S[j]+Math.max(0,Math.min(1,x/cw-j))*pk};
-  return {X:X,T:T,t0:S[0],t1:S[n-1]+pk};
+  var lo=Infinity, hi=-Infinity;
+  B.forEach(function(b){if(b[3]<lo)lo=b[3];if(b[2]>hi)hi=b[2]});
+  M.T.forEach(function(x){lo=Math.min(lo,x.ent,x.sor);hi=Math.max(hi,x.ent,x.sor)});
+  var pad=(hi-lo)*.07||1; lo-=pad; hi+=pad;
+  var Y=function(v,h,hk){return (hi-v)/(hi-lo)*h*(hk||.66)};
+  return {X:X,T:T,Y:Y,t0:S[0],t1:S[n-1]+pk};
 }
 // Le P&L de la séance à un instant : la somme des trades sortis avant lui, et leur nombre.
 function exUneCum(M,t){var v=0,n=0;for(var i=1;i<M.cum.length;i++){if(M.cum[i].t<=t){v=M.cum[i].n;n=i}else break}return {v:v,n:n}}
@@ -407,14 +413,17 @@ function exUneMarchesSvg(P,w,h){
   return '<svg class="cm-vg-s cm-unes-mc" viewBox="0 0 '+f(w)+' '+f(h)+'" preserveAspectRatio="none" focusable="false" aria-hidden="true">'
     +'<g class="bd"><path class="z" d="M0 '+f(z)+'H'+f(w)+'"/><path class="bg" d="'+pg+'"/><path class="br" d="'+pr+'"/></g></svg>';
 }
-// Pose l'écran d'une carte à sa taille (sans rien rejouer).
+// Pose l'écran d'une carte à sa taille (sans rien rejouer). Un rejeu en cours continue (31 octobre 2026 : au téléphone, l'écran
+// qui changeait de taille le coupait au 3e ou 4e trade) : sa boucle relit les calques, la bulle et la géométrie à chaque image.
 function exUnePoser(e){
   var cv=e.querySelector('.cm-unes-cv'); if(!cv)return false;
   var r=cv.getBoundingClientRect(), w=r.width, h=r.height; if(w<40||h<40)return false;
-  exUneStop(e);
+  var enCours=!!e._raf; if(!enCours)exUneStop(e);
   var Q=e._Q, M=e._M, ax='';
+  e._geo=null;
   if(M){
     var o={hk:.66,b0:.72}, G=exUneGeo(M,w);
+    e._geo=G;
     cv.innerHTML='<span class="cm-unes-l f">'+cmVgSvg(M,w,h,true,o)+'</span><span class="cm-unes-l v">'+cmVgSvg(M,w,h,true,o)+'</span>'
       +'<span class="cm-unes-bl" style="top:72%">P&amp;L de la séance</span><span class="cm-unes-tete"><b></b></span>';
     e._G={x:function(x){var t=G.T(x), C=exUneCum(M,t);return {v:C.v,n:C.n,hm:exUneHM(t)}}};
@@ -432,15 +441,26 @@ function exUnePoser(e){
   e._w=w; e._ar=(h/w).toFixed(3);
   var a=e.querySelector('.cm-unes-ax'); if(a)a.innerHTML=ax;
   // pas encore rejouée pendant la visite : la séance attend en gris que sa carte soit montrée
-  var c=e.closest('.cm-une'); if(c&&!cmCalme()&&!EX_UNE_RJ[c.dataset.pid])e.classList.add('att');
+  var c=e.closest('.cm-une'); if(!enCours&&c&&!cmCalme()&&!EX_UNE_RJ[c.dataset.pid])e.classList.add('att');
   e.classList.add('pret');
+  // le rejeu en cours se redessine tout de suite sur l'écran neuf
+  if(enCours&&e._rj)exUneImage(e,e._rj.tau);
   return true;
 }
 // Ce que dit l'écran : le net (sa couleur suit son signe ; avant le premier trade, il n'est ni vert ni rouge) et sa ligne.
+// Avec un texte, la ligne l'écrit telle quelle (la ligne d'un trade, exUneRecit, repartira d'un nœud neuf) ; sans, seul le
+// net change.
 function exUneAff(e,v,n,txt){
   var b=e.querySelector('.cm-unes-n'), r=e.querySelector('.cm-unes-r'), s=tvSigne(v), t=n?(v>0?'hausse':v<0?'baisse':'egal'):'nul';
   if(b){if(b.textContent!==s)b.textContent=s;if(b.dataset.t!==t){b.dataset.t=t;b.className='cm-unes-n '+t}}
-  if(r&&r.textContent!==txt)r.textContent=txt;
+  if(r&&txt!=null){if(r._k!=null||r.firstElementChild||r.textContent!==txt)r.textContent=txt;r._k=null;r._h=null}
+}
+// La ligne d'un trade pendant le rejeu (31 octobre 2026 : « il faut notifier TOUS les trades ») : un nœud neuf par événement,
+// qui paraît ; le même événement ne change que son texte (« Avant le premier trade · 13:55 » suit la tête de lecture).
+function exUneRecit(e,html,cle){
+  var r=e.querySelector('.cm-unes-r'); if(!r)return;
+  if(r._k!==cle){r._k=cle;r._h=html;r.innerHTML='<span class="cm-unes-ev">'+html+'</span>';return}
+  if(r._h!==html){r._h=html;var s=r.firstElementChild;if(s)s.innerHTML=html;else r.innerHTML='<span class="cm-unes-ev">'+html+'</span>'}
 }
 function exUneFinal(e){var Q=e._Q;if(Q)exUneAff(e,Q.net,Q.n||1,exUneFin0(Q))}
 function exUneTete(e,x,hm){
@@ -453,30 +473,96 @@ function exUneTete(e,x,hm){
 }
 function exUneStop(e){
   if(e._raf){cancelAnimationFrame(e._raf);e._raf=0}
+  e._rj=null; e._rjSurvol=false;
   e.classList.remove('joue','scrub','att');
   var v=e.querySelector('.cm-unes-l.v'); if(v)v.style.clipPath='';
+  var bu=e.querySelector('.cm-unes-bu'); if(bu)bu.remove();
+  // le carrousel reprend son défilement là où il en était
+  var S=e.closest('.cm-xp-une'); if(S)S.classList.remove('rejoue');
   exUneFinal(e);
 }
-// La séance se rejoue : la tête de lecture balaie l'écran, la séance prend sa couleur derrière elle, le net suit.
+// Les réglages du rythme de la séance du jour (voir « LE RYTHME D'UN REJEU » de publier.js ; à valider avec l'utilisateur) :
+// de 3 à 20 s ; une entrée 0,2 s, une sortie 0,7 s.
+var EX_UNE_RY={intro:.35,fin:.35,croisiere:2.6,entree:.2,sortie:.7,gapMin:.08,gapMax:.6,min:3,max:20,plancherE:.1,plancherS:.42,creep:.003};
+// La séance se rejoue, au rythme de ses trades (31 octobre 2026 : « le replay est trop rapide ; il faut notifier TOUS les
+// trades ») : la tête de lecture balaie l'écran, la séance prend sa couleur derrière elle, le net suit ; la ligne dit chaque
+// entrée et chaque sortie, la bulle du résultat se pose à la sortie. Le rejeu attend quand l'onglet est caché, que la section
+// sort de l'écran, que sa carte n'est plus celle du moment, qu'une vue passe par-dessus ou que la souris lit l'écran ; le
+// carrousel attend la fin du rejeu (.rejoue) pour passer à la carte suivante.
 function exUneJouer(e){
   if(!e._G||!e._w||cmCalme())return;
   exUneStop(e);
-  var Q=e._Q, w=e._w, vif=e.querySelector('.cm-unes-l.v'), D=Math.round(Math.max(2600,Math.min(4200,1800+(Q.n||0)*45))), t0=0;
-  var tot=Q.n||0, part=e._M?e._M.cum.length-1:tot;
-  if(vif)vif.style.clipPath='inset(-4px '+w.toFixed(1)+'px -4px -4px)';
-  exUneAff(e,0,0,'Avant le premier trade');
-  e.classList.add('joue');
+  var Q=e._Q, M=e._M, G=M?e._geo:null, c=e.closest('.cm-une'), S=e.closest('.cm-xp-une'), T, L, R, P0=null;
+  if(M&&G){T=M.T.map(function(x,i){return {e:x.e,x:x.x,net:x.net,k:i+1}});L=G.t0;R=G.t1}
+  else{
+    // sans bougies : les marches de la courbe de la séance (une sortie par marche)
+    P0=Q.pts.length>1?Q.pts:[0,Q.net];
+    T=P0.slice(1).map(function(v,i){return {e:i+1,x:i+1,net:Math.round((v-P0[i])*100)/100,k:i+1}});L=0;R=P0.length-1;
+  }
+  var P=cmRythme(T,Object.assign({L:L,R:R},EX_UNE_RY));
+  e._rj={P:P,tau:0,der:0,R:R,n:T.length,P0:P0,avecB:!!(M&&G)}; e._rjVus=[];
+  e.classList.add('joue'); if(S)S.classList.add('rejoue');
   var pas=function(now){
-    if(!e.isConnected){e._raf=0;return}
-    if(!t0)t0=now;
-    var k=Math.min(1,(now-t0)/D), x=w*(k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2)*.94+w*.06*k, s=e._G.x(Math.min(w,x));
-    vif.style.clipPath='inset(-4px '+Math.max(0,w-x).toFixed(1)+'px -4px -4px)';
-    exUneTete(e,Math.min(w,x),s.hm);
-    exUneAff(e,s.v,s.n,s.n?'Trade '+Math.min(s.n,part)+' sur '+(tot||part)+(s.hm?' · '+s.hm:''):'Avant le premier trade'+(s.hm?' · '+s.hm:''));
-    if(k<1)e._raf=requestAnimationFrame(pas);
-    else{e._raf=0;exUneStop(e)}
+    e._raf=0;
+    var R0=e._rj; if(!R0||R0.P!==P)return;
+    if(!e.isConnected){e._rj=null;return}
+    var dt=R0.der?Math.min(.25,Math.max(0,(now-R0.der)/1000)):0; R0.der=now;
+    var attend=document.hidden||(S&&S.classList.contains('hors'))||(c&&!c.classList.contains('on'))
+      ||!!document.querySelector('#cm-pv.on,#cm-gv.on,#cm-rl.on,#sf-story.on')||e._rjSurvol;
+    if(!attend)R0.tau=Math.min(P.D,R0.tau+dt);
+    // sous la souris, le survol lit le P&L : le rejeu ne redessine rien ; à l'arrêt, rien ne se redessine pour rien
+    if(!e._rjSurvol&&(R0.tau!==R0.tauD||R0.sale))exUneImage(e,R0.tau);
+    if(R0.tau<P.D){e._raf=requestAnimationFrame(pas);return}
+    exUneStop(e);
   };
+  exUneImage(e,0);
   e._raf=requestAnimationFrame(pas);
+}
+// L'image du rejeu à l'instant τ : la séance colorée jusqu'à la tête de lecture, son heure, le net de l'instant, la ligne du
+// trade (« Trade 16 sur 31 · 15:26 · entrée long 1 », « Trade 16 sur 31 · 15:28 · +$12.00 ») et la bulle du dernier trade
+// sorti. Les calques sont relus à chaque image (l'écran se repose quand il change de taille).
+function exUneImage(e,tau){
+  var R0=e._rj, cv=e.querySelector('.cm-unes-cv'), w=e._w; if(!R0||!cv||!w)return;
+  R0.tauD=tau; R0.sale=false;
+  var P=R0.P, M=e._M, G=e._geo, avecB=R0.avecB&&!!G, Et=P.etat(tau), u=Et.u, h=cv.clientHeight;
+  var x=avecB?Math.min(w,G.X(u)):Math.min(w,Math.max(0,u/Math.max(1,R0.R)*w));
+  var hmDe=function(t){return avecB?exUneHM(t):(e._Q&&e._Q.d0!=null&&e._Q.d1!=null&&R0.R?sfHM(e._Q.d0+(e._Q.d1-e._Q.d0)*Math.max(0,Math.min(1,t/R0.R))):'')};
+  var hm=hmDe(u), vif=e.querySelector('.cm-unes-l.v'), clip='inset(-4px '+Math.max(0,w-x).toFixed(1)+'px -4px -4px)';
+  if(vif&&vif.style.clipPath!==clip)vif.style.clipPath=clip;
+  exUneTete(e,x,hm);
+  var C;
+  if(avecB)C=exUneCum(M,u);
+  else{C={v:0,n:0};P.ev.forEach(function(v){if(v.u<=u)(v.ks||[v.k]).forEach(function(k){C.n++})});C.v=R0.P0[Math.min(R0.P0.length-1,C.n)]||0}
+  exUneAff(e,C.v,C.n);
+  // la ligne du trade : un nœud neuf par événement
+  var v=Et.ev, n=R0.n;
+  if(!v)exUneRecit(e,esc('Avant le premier trade'+(hm?' · '+hm:'')),'avant');
+  else{
+    var ks=v.ks||[v.k], kd=ks[ks.length-1], t=avecB?M.T[kd-1]:null, lib=v.ks?cmRjGroupe(v.ks):'Trade '+v.k+' sur '+n, cle=(v.ks?'g':v.q)+v.k;
+    if(v.q==='e'&&t)exUneRecit(e,esc(lib+' · '+exUneHM(t.e)+' · entrée '+(t.sens==='S'?'short':'long')+(t.qty?' '+t.qty:'')),cle);
+    else{var hx=t?exUneHM(t.x):hmDe(v.u);
+      exUneRecit(e,esc(lib+(hx?' · '+hx:''))+' · <b class="'+cmRjTon(v.net)+'">'+esc(tvSigne(v.net))+'</b>',cle)}
+    if(e._rjVus&&e._rjVus[e._rjVus.length-1]!==cle)e._rjVus.push(cle);
+  }
+  // la bulle du dernier trade sorti, posée à sa sortie (au prix de sa sortie ; sans bougies, sur la marche de la courbe)
+  var xe=Et.xj>=0?P.ev[Et.xj]:null, bu=cv.querySelector('.cm-unes-bu');
+  if(!xe||!h){if(bu)bu.remove();return}
+  if(!bu){bu=document.createElement('span');bu.className='cm-unes-bu';bu.setAttribute('aria-hidden','true');cv.appendChild(bu)}
+  if(bu._k!==xe.k){bu._k=xe.k;bu.textContent=cmCourt(xe.net);bu.className='cm-unes-bu '+cmRjTon(xe.net);
+    // la bulle neuve rebondit (une sortie de plus : l'animation repart)
+    bu.style.animation='none';void bu.offsetWidth;bu.style.animation='';bu._w=0}
+  var bw=bu._w||(bu._w=bu.offsetWidth)||44, bx, by;
+  if(avecB){var xk=xe.ks||[xe.k], tx=M.T[xk[xk.length-1]-1]; if(!tx)return;
+    bx=G.X(tx.x)+8; by=Math.max(16,Math.min(h*.66-22,G.Y(tx.sor,h,.66)-30))}
+  else{var j=Math.min(R0.P0.length-1,xe.u), Ym=exUneYm(R0.P0,h);
+    bx=j/Math.max(1,R0.R)*w+8; by=Math.max(4,Math.min(h-26,Ym(R0.P0[j])-30))}
+  var l=Math.max(0,Math.min(w-bw,bx)).toFixed(1)+'px', tp=by.toFixed(1)+'px';
+  if(bu.style.left!==l)bu.style.left=l; if(bu.style.top!==tp)bu.style.top=tp;
+}
+// L'ordonnée d'une valeur de la courbe en marches (exUneMarchesSvg) : la même échelle.
+function exUneYm(P,h){
+  var mn=0,mx=0;P.forEach(function(v){if(v<mn)mn=v;if(v>mx)mx=v});
+  var rg=(mx-mn)||1; return function(v){return h*.08+(mx-v)/rg*h*.84};
 }
 // La carte du moment est une séance, visible, pas encore rejouée pendant la visite : elle se rejoue.
 function exUneQuand(S){
@@ -491,18 +577,29 @@ function exUneRejouer(btn){
   if(cmCalme()){exUneStop(e);return}
   exUneJouer(e);
 }
-// La souris sur l'écran : le P&L de la séance à cet instant, comme l'appli Bourse ; en partant, le net de la séance.
+// La souris sur l'écran : le P&L de la séance à cet instant, comme l'appli Bourse ; en partant, le net de la séance. Pendant
+// un rejeu, le rejeu attend sous la souris (e._rjSurvol) et reprend son dessin quand elle part.
 function exUneSurvol(ev){
-  var e=ev.currentTarget; if(ev.pointerType!=='mouse'||!e._G||e._raf)return;
+  var e=ev.currentTarget; if(ev.pointerType!=='mouse'||!e._G)return;
   var cv=e.querySelector('.cm-unes-cv'), r=cv&&cv.getBoundingClientRect(); if(!r||!r.width)return;
   var x=ev.clientX-r.left;
   if(x<0||x>r.width||ev.clientY<r.top||ev.clientY>r.bottom){exUneSortie(ev);return}
+  // pendant un rejeu, seulement une souris qui bouge (la page qui défile sous une souris immobile ne l'arrête pas)
+  if(e._raf){if(!e._rjSurvol&&!(ev.movementX||ev.movementY))return;e._rjSurvol=true}
   var s=e._G.x(x);
   e.classList.add('scrub');
   exUneTete(e,x,s.hm);
   exUneAff(e,s.v,s.n,(s.hm?'À '+s.hm+' · ':'')+(s.n?'après '+cmPl(s.n,'trade'):'avant le premier trade'));
 }
-function exUneSortie(ev){var e=ev.currentTarget;if(!e||e._raf||!e.classList.contains('scrub'))return;e.classList.remove('scrub');exUneFinal(e)}
+function exUneSortie(ev){
+  var e=ev.currentTarget; if(!e)return;
+  e._rjSurvol=false;
+  if(!e.classList.contains('scrub'))return;
+  e.classList.remove('scrub');
+  // pendant un rejeu, sa boucle redessine l'instant du rejeu à l'image suivante
+  if(e._raf&&e._rj)e._rj.sale=true;
+  if(!e._raf)exUneFinal(e);
+}
 // Les écrans des cartes séance : lus (le même relevé que la vignette de la séance), posés, suivis quand leur taille change.
 function exUneEcrans(S){
   S.querySelectorAll('.cm-une.k-seance').forEach(function(c){

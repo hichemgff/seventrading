@@ -165,6 +165,12 @@ await p.keyboard.press('Escape');await p.waitForTimeout(300);
 ok(await p.evaluate(()=>!document.getElementById('soc-lb').classList.contains('on')),'Échap ferme la visionneuse');
 
 // ═══ 4. Le graphique relié au compte, en grand ═══
+// le journal du rejeu, tenu par un MutationObserver (31 octobre 2026 : « ça le notifie qu'une seule fois, il faut notifier TOUS
+// les trades ») : chaque net et chaque récit montrés, dans l'ordre
+await p.evaluate(()=>{window.__gj={n:[],m:[]};const g=document.querySelector('#sf-p-p10 .cm-g');
+  const lire=()=>{const n=g.querySelector('.cm-g-net').textContent,m=g.querySelector('.cm-g-mo').textContent;
+    if(__gj.n[__gj.n.length-1]!==n)__gj.n.push(n);if(m&&__gj.m[__gj.m.length-1]!==m)__gj.m.push(m)};
+  new MutationObserver(lire).observe(g,{subtree:true,childList:true,characterData:true})});
 await p.evaluate(()=>document.querySelector('#sf-p-p10 .cm-g').scrollIntoView({block:'center'}));
 await p.waitForFunction(()=>!!document.querySelector('#sf-p-p10 .sg-c canvas'),null,{timeout:12000}).catch(()=>{});
 const g0=await p.evaluate(()=>({cv:!!document.querySelector('#sf-p-p10 .sg-c canvas'),h:Math.round(document.querySelector('#sf-p-p10 .sg-zone').getBoundingClientRect().height)}));
@@ -174,12 +180,14 @@ ok(g0.cv&&g0.h>=220&&g0.h<=310&&bougies.length>0,'le graphique se monte quand on
 await p.waitForFunction(()=>{const g=document.querySelector('#sf-p-p10 .cm-g');return g&&(g.classList.contains('rj-joue')||g.classList.contains('rj-fin'))},null,{timeout:8000}).catch(()=>{});
 const rj0=await p.evaluate(()=>{const g=document.querySelector('#sf-p-p10 .cm-g'),G=document.querySelector('#sf-p-p10 .sg[data-cmg]')._cmG;
   return {cls:g.className,eq:!!(G&&G.eq),eqN:G&&G.eqD?G.eqD.length:0,net:g.querySelector('.cm-g-net').textContent}});
-const vus=[];
-for(let i=0;i<14;i++){vus.push(await p.evaluate(()=>{const g=document.querySelector('#sf-p-p10 .cm-g');return {n:g.querySelector('.cm-g-net').textContent,m:g.querySelector('.cm-g-mo').textContent,c:g.className}}));await p.waitForTimeout(260)}
-const nets=[...new Set(vus.map(v=>v.n))], recits=[...new Set(vus.map(v=>v.m).filter(Boolean))];
+await p.waitForFunction(()=>/rj-fin/.test(document.querySelector('#sf-p-p10 .cm-g').className),null,{timeout:20000}).catch(()=>{});
+const vus=await p.evaluate(()=>({n:__gj.n,m:__gj.m,c:document.querySelector('#sf-p-p10 .cm-g').className,f:document.querySelector('#sf-p-p10 .cm-g-net').textContent}));
+const nets=[...new Set(vus.n)], recits=[...new Set(vus.m)];
 ok(rj0.eq&&rj0.eqN>0&&/rj-ok/.test(rj0.cls),'la courbe du P&L de la séance sous les bougies ('+rj0.eqN+' points)');
-ok(nets.length>=3&&recits.some(r=>/Trade \d sur 3/.test(r))&&/rj-fin/.test(vus[vus.length-1].c),'la séance se rejoue : le net compte ('+nets.slice(0,5).join(' → ')+'…), le récit (« '+recits.slice(0,3).join(' » · « ')+' »)');
-ok(vus[vus.length-1].n==='+$154.00','à la fin, le net de la séance (« '+vus[vus.length-1].n+' »)');
+ok(nets.length>=3&&/rj-fin/.test(vus.c),'la séance se rejoue : le net compte ('+nets.slice(0,5).join(' → ')+'…)');
+// chaque trade a son récit — c'est la régression de « notifié une seule fois »
+ok([1,2,3].every(k=>recits.some(r=>new RegExp('Trade '+k+' sur 3 · [+-]\\$').test(r))),'chaque trade est notifié : « '+recits.join(' » · « ')+' »');
+ok(vus.f==='+$154.00','à la fin, le net de la séance (« '+vus.f+' »)');
 {const z=await p.evaluate(()=>{const r=document.querySelector('#sf-p-p10 .sg-zone').getBoundingClientRect();return {x:r.left+r.width*.5,y:r.top+r.height*.35}});
  await p.mouse.move(z.x-30,z.y);await p.mouse.move(z.x,z.y,{steps:4});await p.waitForTimeout(300);
  const sc=await p.evaluate(()=>{const g=document.querySelector('#sf-p-p10 .cm-g');return {n:g.querySelector('.cm-g-net').textContent,m:g.querySelector('.cm-g-mo').textContent}});
@@ -191,7 +199,7 @@ ok(vus[vus.length-1].n==='+$154.00','à la fin, le net de la séance (« '+vus[v
  await p.click('#sf-p-p10 .cm-g-rj');await p.waitForTimeout(500);
  const r2=await p.evaluate(()=>({c:document.querySelector('#sf-p-p10 .cm-g').className,n:document.querySelector('#sf-p-p10 .cm-g-net').textContent}));
  ok(/rj-joue/.test(r2.c)&&r2.n!=='+$154.00','« Rejouer » : la séance repart ('+r2.n+')');
- await p.waitForFunction(()=>/rj-fin/.test(document.querySelector('#sf-p-p10 .cm-g').className),null,{timeout:8000}).catch(()=>{});}
+ await p.waitForFunction(()=>/rj-fin/.test(document.querySelector('#sf-p-p10 .cm-g').className),null,{timeout:20000}).catch(()=>{});}
 await shot('graphique');
 await p.click('#sf-p-p10 .cm-g-ag');await p.waitForTimeout(1500);
 const g1=await p.evaluate(()=>({on:!!document.querySelector('#cm-gv.on'),cv:!!document.querySelector('#cm-gv .sg-c canvas'),h:Math.round(document.querySelector('#cm-gv .sg-zone').getBoundingClientRect().height),
@@ -409,7 +417,10 @@ ok(await p.evaluate(()=>!!document.querySelector('.cm-une.k-seance .cm-unes-e[da
 await shot('explorer');await controle('Explorer');
 // À la une : le défilement seul, la pause, la main prise.
 await p.evaluate(()=>document.querySelector('.cm-xp-une').scrollIntoView({block:'center'}));await p.mouse.move(2,2);
-await p.waitForTimeout(1900);
+// la séance du jour finit d'abord son rejeu (31 octobre 2026 : il attendait hors de l'écran, et le carrousel attend la fin du
+// rejeu), puis la carte suivante vient seule
+await p.waitForFunction(()=>!document.querySelector('.cm-xp-une').classList.contains('rejoue'),null,{timeout:30000}).catch(()=>{});
+await p.waitForFunction(()=>EX.une===1,null,{timeout:10000}).catch(()=>{});
 ok(await p.evaluate(()=>EX.une===1&&document.querySelectorAll('.cm-xp-une-pt')[1].getAttribute('aria-current')==='true'),'À la une : la carte suivante vient seule');
 await p.click('.cm-xp-une-p');await p.waitForTimeout(2000);
 ok(await p.evaluate(()=>EX.une===1&&/Reprendre/.test(document.querySelector('.cm-xp-une-p').getAttribute('aria-label'))),'en pause, elle ne bouge plus (« Reprendre le défilement »)');
