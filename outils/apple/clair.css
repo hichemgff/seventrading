@@ -107,9 +107,21 @@ html.v2.clair :is(.sidebar,#jdc#jdc#jdc#jdc#jdc){background:rgba(255,255,255,.76
 html.v2.clair :is(.v2-nav-ind,#jdc#jdc#jdc#jdc#jdc){background:rgba(0,0,0,.065)!important;box-shadow:none!important}
 /* Les plaques qui n'avaient pas d'ombre en sombre (leur teinte suffisait) : la même que les autres */
 html.v2.clair :is(.ap-gr-b,.dc2-c,.cpx-c,.emp-k,.cp-f,.vt-s,.dsc-salle,.dsc-carte,.dsc-pl,.cm-seuil,.dc2-salle,.lrn-salle,.lrn-c,.lrn-pcc,.lrn-rep,.lrn-ks,.lrn-qzl,.lrn-nx,.lrn-auj-c,.cpx-une-c,.cpx-int-c,.emp-hero,
-  .cp-passe,.cp-salle,.cpj-g,.dc2-coin-h,.dc2-plq,.a2-s.vt-salle,.a2-s.a2-mois-s,.mt-b,#eq-haut-s,.eq-bloc,.eq-avis2,.eq-cj-l,.eq-vo,#jdc#jdc#jdc#jdc#jdc){box-shadow:var(--jd-ombre)!important}
+  .cp-passe,.cp-salle,.cpj-g,.dc2-coin-h,.dc2-plq,.a2-s.vt-salle,.a2-s.a2-mois-s,.mt-b,#eq-haut-s,.eq-bloc,.eq-avis2,.eq-pl-tab,.eq-dep,.eq-vo,#jdc#jdc#jdc#jdc#jdc){box-shadow:var(--jd-ombre)!important}
 /* Les plaques dont le voile de lumière devenait un voile gris : blanches */
-html.v2.clair :is(.a2-s.vt-salle,.a2-s.a2-mois-s,.vt-s,.st2-barre,.cpx-bar,.eq-bloc,#eq-haut-s,.eq-avis2,.eq-cj-l,.eq-vo,.lrn-auj-c,#jdc#jdc#jdc#jdc#jdc){background-color:#FFFFFF!important;background-image:none!important}
+html.v2.clair :is(.a2-s.vt-salle,.a2-s.a2-mois-s,.vt-s,.st2-barre,.cpx-bar,.eq-bloc,#eq-haut-s,.eq-avis2,.eq-pl-tab,.eq-dep,.eq-vo,.lrn-auj-c,#jdc#jdc#jdc#jdc#jdc){background-color:#FFFFFF!important;background-image:none!important}
+/* Ton plan du jour (31 octobre 2026) : ses réponses, des tuiles du gris du fond groupé dans la plaque blanche du haut ; la ligne
+   « Tous tes comptes » d'un gris plus léger ; les − / + en boutons blancs à petite ombre ; la carte d'aide et l'accueil de Ta
+   stratégie en gris groupé. */
+html.v2.clair :is(#eq .eq-rp,#jdc#jdc#jdc#jdc#jdc){background:#F2F2F7!important;border-color:transparent!important}
+html.v2.clair :is(#eq button.eq-rp:hover,#jdc#jdc#jdc#jdc#jdc){background:#EBEBF0!important}
+html.v2.clair :is(#eq .eq-rp-go,#jdc#jdc#jdc#jdc#jdc){background:#FFFFFF!important;box-shadow:0 1px 2px rgba(0,0,0,.06),0 2px 6px -2px rgba(0,0,0,.08)!important}
+html.v2.clair :is(#eq .eq-pl-r.tous,#jdc#jdc#jdc#jdc#jdc){background:#F7F7FA!important}
+html.v2.clair :is(#eq .eq-cp-v button,#eq .eq-pl-dep,#eq .eq-cj-rep,#jdc#jdc#jdc#jdc#jdc){background:#FFFFFF!important;box-shadow:0 0 0 .5px rgba(0,0,0,.08),0 1px 3px rgba(0,0,0,.1)!important}
+html.v2.clair :is(#eq .eq-cp-v button:disabled,#jdc#jdc#jdc#jdc#jdc){box-shadow:0 0 0 .5px rgba(0,0,0,.06)!important}
+html.v2.clair :is(#eq .eq-pl-att.man,#eq .eq-cp-att.man,#jdc#jdc#jdc#jdc#jdc){border-color:#1D1D1F!important}
+html.v2.clair :is(#eq .eq-pl-aide,#eq .eq-cfg-intro li,#jdc#jdc#jdc#jdc#jdc){background:#FFFFFF!important;border-color:transparent!important;box-shadow:var(--jd-ombre)!important}
+html.v2.clair :is(#eq .eq-dep-ro,#jdc#jdc#jdc#jdc#jdc){background:#F2F2F7!important}
 /* Learning : ce qui est posé à même la page (les blocs d'une leçon, les listes de l'accueil et de la bibliothèque) est une
    plaque blanche à l'ombre douce ; une tuile dans une plaque blanche (le pupitre) garde le gris du fond groupé */
 html.v2.clair :is(.lrn-ray-b,.lrn-rv,.lrn-f,.lrn-go,.lrn-pc-b,.lrn-ex,.lrn-note,.lrn-tab-w,.lrn-ar,.lrn-duo-c,.lrn-calc-c:not(.res),.lrn-dd,#jdc#jdc#jdc#jdc#jdc){background:#FFFFFF!important;box-shadow:var(--jd-ombre)!important}
@@ -200,7 +212,7 @@ html.v2.clair :is(.cm-xp-mo>.cm-tuile,#jdc#jdc#jdc#jdc#jdc){background:#F2F2F7!i
    pastilles choisies d'Apple Musique. Le jour d'une séance, l'actif et les comptes d'une position, ta forme, un repère du
    stress test, le départ d'une stratégie, la branche de l'avis, le jour de Comparer, aujourd'hui dans le calendrier et dans
    les cinq semaines de la Discipline. */
-html.v2.clair :is(.sj-ov .sj-j[aria-checked=true],.swf-ti.on,.swf-c.on,:is(#sw,.swd) .sw-fo.on,:is(#sw,.swd) .sw-pr.on,#eq .eq-cr-d.on,.eq-avv-br i.on,
+html.v2.clair :is(.sj-ov .sj-j[aria-checked=true],.swf-ti.on,.swf-c.on,:is(#sw,.swd) .sw-fo.on,:is(#sw,.swd) .sw-pr.on,#eq .eq-cr-d.on,.eq-avv-br i.on,.eq-rp-br i.on,
   #soc-host .cc-j.on,:is(#kal,#kal-home) .kal-j.auj .kal-j-n,#dsc .dsc-mj.auj b,#jdc#jdc#jdc#jdc#jdc){
   background:#1D1D1F!important;background-image:none!important;color:#FFFFFF!important;box-shadow:none!important}
 html.v2.clair :is(.sj-ov .sj-j[aria-checked=true],.swf-ti.on,.swf-c.on,:is(#sw,.swd) .sw-fo.on,:is(#sw,.swd) .sw-pr.on,#eq .eq-cr-d.on,#soc-host .cc-j.on,#jdc#jdc#jdc#jdc#jdc) :is(b,strong,span:not([class*=lg]):not([class*=logo]),small,em,i:not(.jd-flogo)){

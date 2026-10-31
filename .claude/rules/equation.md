@@ -5,6 +5,7 @@ paths:
   - "outils/tests/equation.mjs"
   - "outils/tests/strategies.mjs"
   - "outils/tests/planreel.mjs"
+  - "outils/tests/eqplan.mjs"
 ---
 # L'équation du risque et ses stratégies (partie 1 sur 2)
 
@@ -304,7 +305,7 @@ un morceau manquant est nommé dans `manque`, 502 seulement si tout manque. Le c
   « journée au stop · 1 micro max (conseil : aucune entrée) · attends T2 (ton choix · conseil : aucune entrée) »). La tuile : « Attends T2 → T4 », une pastille neutre
   « Conseil » au lieu des trois niveaux ; chaque compte « Attends T2 » (`.eq-cp-att`) et ses raisons en court (« arbre T1 ·
   prudence : +1 ») ; le détail : l'image de l'arbre et les raisons compte par compte. Son voyant est marqué « i » (« un
-  conseil », jamais une couleur de niveau) ; le haut la montre en pastille (« attends T2 → T4 », `.eq-hpp`) ; le sommaire
+  conseil », jamais une couleur de niveau) ; le haut la montre dans « Ton entrée » (« Attends T2 → T4 », `.eq-rp`) ; le sommaire
   note « Tes comptes » sur le clip seul (« 2/2 ») ; l'avis dit « attends T2 », le report « Attends T2 » (« Aucune entrée ·
   journée au stop »), le chemin la rappelle (« Compris », 1 2 3 sans effet). Plus de pastilles T1 – T4 ni d'alerte de branche.
 - **Contexte macro** (`eqCalcMacro`, composantes en couleurs pleines) : annonces du jour (chiffre tombé), pétrole (± 3 %
