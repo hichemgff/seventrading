@@ -53,6 +53,13 @@ html.v2.clair #soc-host .cc-pod-c:not(.vide){--jd-cs:dark;color-scheme:dark;colo
 html.v2.clair #ps .ps-barre::before{background:linear-gradient(180deg,#EBEBF0 calc(100% - 18px),rgba(235,235,240,0))}
 html.v2.clair #ps .ps-plq{background:rgba(255,255,255,.9);border:1px solid rgba(60,60,67,.12)}
 html.v2.clair #ps .ps-plq-av{--jd-cs:dark;color-scheme:dark}
+/* Le Pass, lot 3 (31 octobre 2026) : un avatar, l'aperçu d'une ambiance et l'aperçu du vrai certificat gardent leurs couleurs (des
+   objets) ; la nappe d'une ambiance dans le haut de ton Pass et ta plaque se fait plus légère sur le clair ; le pouce de
+   l'interrupteur « Seulement les miens » prend la petite ombre d'iOS. */
+html.v2.clair :is(.ps-avt,.ps-ap-ambiance,.psc-ap-cert){--jd-cs:dark;color-scheme:dark;color:var(--v-ink,#fff)}
+html.v2.clair .ps-salle.ps-amb::before{opacity:.22}
+html.v2.clair .ps-plq.ps-amb::before{opacity:.18}
+html.v2.clair .ps-sw-t>i{box-shadow:0 0 0 .5px rgba(0,0,0,.04),0 3px 8px rgba(0,0,0,.15),0 3px 1px rgba(0,0,0,.06)!important}
 /* Les pastilles des jours du calendrier (payout, dépense, jalon) : le gris 5 d'Apple, pour que leur montant vert ou
    rouge se lise sur le clair. */
 html.v2.clair :is(#kal,#kal-home) .kal-j-ic i{background:#E5E5EA!important}

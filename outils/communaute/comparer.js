@@ -1171,7 +1171,7 @@ function ccPodiumHTML(classes){
       +(typeof psBanX==='function'?psBanX(ban):'')
       +'<span class="cc-pod-k">'+(top?CC_IC.trophee+'<span>Champion '+esc(ccClPerDe())+'</span>':'<span>'+ccOrd(r)+' place</span>')+'</span>'
       +'<span class="cc-pod-av">'+sfAvatar(x.uid,x.pseudo,'cc-av',false)+ccMedHTML(r)+'</span>'
-      +'<span class="cc-pod-id"><b class="cc-pod-ps">'+esc(x.pseudo)+'</b>'+(x.moi?'<em class="cc-toi">Toi</em>':'')+'</span>'
+      +'<span class="cc-pod-id"><b class="cc-pod-ps'+(typeof psPolCls==='function'?psPolCls(x.uid):'')+'">'+esc(x.pseudo)+'</b>'+(x.moi?'<em class="cc-toi">Toi</em>':'')+'</span>'
       +ccTitreHTML(x)
       +(L0?'<span class="cc-pod-lg"><i style="--c:'+L0.c+'"></i>Ligue '+L0.nom+' · niveau '+x.n+'</span>':'')
       +'<span class="cc-pod-v"><b>'+ccClNb(x.val)+'</b><em>'+esc(ccClUniteL(x.val))+'</em></span>'

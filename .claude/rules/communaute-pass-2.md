@@ -161,3 +161,137 @@ semaine d'avant), `k` et, pour le lot 3, `eq.a`, `eq.p`, `eq.m` (QuantKid : a-cy
 - « Voie d'Ariane ouverte jusqu'au niveau N » ; la récolte d'alpha (trois défis du jour, deux premiers pas) ; la bulle « Rien ne se
   perd » de « Tout réclamer ».
 - Au téléphone, « Tout réclamer » en rond de 40 px dans la plaque.
+
+## Lot 3 — Le trésor en grand, les avatars, les typographies, les ambiances et « Ma carte » (31 octobre 2026)
+
+### Les trois nouvelles familles (`pass-cosmetiques.js`)
+
+- **Les avatars** (`t:'avatar'`, emplacement `a` ; `PS_AV` : le glyphe — un symbole blanc de `jdSF`, ou le sceau du taureau — et
+  les couleurs du fond pour l'image ; le fond lui-même est en CSS, `.ps-a-…{--av-bg}`), douze : Taureau de Minotor (Mortel, départ,
+  le sceau), Sablier de Chronos, Feu de Prométhée (Mortel), Lune d'Artémis, Soleil d'Apollon, Boussole d'Ulysse (Héroïque), Œil
+  d'Argus, Foudre de Zeus (Titan), L'Égide, Marteau d'Héphaïstos (Olympien), Oracle de Delphes (Divin), Cyber-Minotaure
+  (Primordial : le sceau sur une grille néon). **Un avatar porté remplace la photo partout dans la Communauté** (le Fil, les
+  commentaires, le profil, le Classement, Explorer, la liste des @, la plaque, « Côte à côte ») : les enveloppes de `cmAv` et de
+  `sfAvatar` passent par **`psHabiller`** (un seul `psEqDe` : l'avatar, `psAvatarForce` — la balise d'origine, image ou initiales,
+  devient une pastille aux mêmes classes et aux mêmes attributs, son clic compris : `jd-av ps-avt ps-a-…` —, puis le cadre).
+  `psAvBrut` le pose aussi ; **`psAvNu`** donne la photo nue (la carte pose elle-même ce qu'elle montre). « Ta photo » (retirer) la
+  rend, ou les initiales. **« Modifier le profil »** montre la vraie photo (celle qu'on change) et une ligne dit que l'avatar du
+  Pass la remplace dans la Communauté (`psEditPhoto`, `spEditer` enveloppée).
+- **Les typographies** (`t:'police'`, `p` ; `PS_POL` : la famille, la graisse, l'italique, `k` le facteur de taille), neuf :
+  Système (Mortel, départ), Hoplite (Oswald 600, Mortel), Terminal (JetBrains Mono 700) et Inscription (Cinzel 700, Héroïque),
+  Quantique (Space Grotesk 700) et Néon de Cnossos (Orbitron 700, Titan), Olympe (Playfair Display italique 800, Olympien), Oracle
+  (Cinzel Decorative 700, Divin), Cyber-Minotaure (Monoton, Primordial). **Google Fonts à la demande** (`psPoliceCharger` : une
+  balise `link[data-ps-pol]` par police, `display=swap`, et une promesse que l'image de la carte attend ; hors ligne : le système).
+  **Seulement le pseudo** de la carte de trader (`.ps-tc-ps`), de la plaque (`.ps-plq-ps`), du podium (`.cc-pod-ps`, `comparer.js`,
+  `psPolCls`) et de l'en-tête du profil — sans toucher `fil.js` : `psSceauDe(uid)` pose `data-pol` sur le sceau (ou un repère caché
+  sans niveau) et `.cm-ig-l1 h2:has(>[data-pol="p-…"])` prend la police (la série garde celle du système) ; **jamais le Fil** (le
+  sceau d'un pseudo du Fil, `cls` `mini`, n'en porte pas). Classe `.ps-pol.ps-p-…`, `--pol-k` (une police large se fait plus
+  petite). **Piège** : apple.css impose la police système partout (`html.v2 :is(body *, #ap#ap#ap#ap) { font-family … !important }`)
+  — les règles des typographies passent donc par `html.v2 :is(…, #ap#ap#ap#ap#ap)` (les citations en Cormorant Garamond, elles,
+  s'y perdent depuis toujours : pas touché).
+- **Les ambiances** (`t:'ambiance'`, `m` ; `PS_AMB` et les classes `.ps-m-…`, en **triplets r,g,b** que le mode clair ne retouche
+  pas : `--amb-a` l'accent, `--amb-l` (et `--amb-l2`) la lueur, `--amb-n1` / `--amb-n2` la nappe), huit : Nuit de l'Olympe (Mortel,
+  départ), Aube d'Éos (Mortel), Égée profonde et Marbre du Parthénon (Héroïque), Forge d'Héphaïstos et Pourpre de Tyr (Titan), Or de
+  Midas (Olympien), Néon de Cnossos (Divin : bleu électrique et magenta). **Ce qu'elle habille, et seulement cela** : ta carte de
+  trader (l'accent de la barre d'alpha et du filet des chiffres, `.ps-tc.ps-amb`), **le haut de TON Pass** (`.ps-salle.ps-amb::before`,
+  une nappe sous le mot géant, à .55 ; .22 en clair), **ta plaque** (une lueur à gauche ; `psAmbMaj` suit ce que tu portes) et tes
+  images partagées (la carte : la nappe et l'accent ; le bilan de saison du lot 5 : `PS_AMB`, `psAmbDe`). Jamais le vert ni le rouge
+  d'Apple (le test le vérifie), jamais l'or de l'action principale ni un écran de l'app.
+- `PS_TYPES` a huit genres ; `PS_TYPE_NOM` ; `psRetirer` (a, p, m : plus rien de porté) ; la vitrine de la Néo-Agora se filtre aussi
+  par avatar, typographie et ambiance (`PS_AG_F`) ; les familles entrent dans les tirages des coffres et la vitrine (les chances par
+  objet baissent un peu ; prix et chances par rareté inchangés). **La version 2 donne désormais les trois objets de départ** (le
+  catalogue les connaît : un Pass v1 les reçoit une fois, un Pass neuf naît avec — vérifié par `pass.mjs`). `psObjSource` connaît
+  `excl:'T13'` (« Le treizième travail de la saison », lot 5). Le 14e premier pas : **« Personnalise ta carte (avatar ou
+  typographie) »** (`pp-carte`, 80 Δ, `aller:'carte'` ; fait quand tu portes un avatar ou une typographie autre que Système).
+
+### La carte de trader, en entier
+
+- Son avatar, la typographie du pseudo, l'accent de l'ambiance, **« Mes quatre chiffres »** (`eq.ch` ; `psChiffresCles` : un à quatre
+  parmi `PS_CHIFFRES`, ceux de départ sinon ; `psChiffresVal` : pour soi le calcul d'ici — `socStats` gardé tant que le calcul du Pass
+  est le même, `psStatsMoi` —, pour un autre son profil public et `pass.k` ; jamais un montant ; `.ps-tc-k` sur une à quatre
+  colonnes) et **ses insignes** (`eq.in`, trois au plus : `.ps-tc-in`, un médaillon gris au symbole blanc et le point d'or, d'argent,
+  de bronze ou de la ligue ; `psInsNom` : « Champion de la semaine du 19 oct. », « Podium du mois d'octobre 2026 », « Ligue Or · saison
+  1 » — le lot 5 peut les remplacer).
+- **`psCarteDe(uid, cls, sur)`** : `sur = {f, id}` montre un objet **sans le porter** (l'aperçu du trésor, le survol de « Ma carte » ;
+  `id` vide = sans).
+- **L'image** (`psCarteImage`) : l'avatar avec son fond et son glyphe (`psCvAvatar` ; le taureau : son image), le pseudo dans sa
+  typographie (attendue), la nappe et l'accent de l'ambiance.
+
+### Le trésor en grand (`psCollectionHTML` de `pass.js` ; l'aperçu dans `pass-carte.js`)
+
+- La grille reste ; en plus, **un filtre de rareté** (`.ps-seg` radiogroup « Toutes · Mortel · … · Primordial », `PSU.rar`), un
+  **interrupteur maison « Seulement les miens »** (un bouton `role=switch`, `.ps-sw` au dessin d'iOS : rien de natif, `PSU.miens`)
+  et les trois nouveaux genres (« Sans » : « Ta photo » pour un avatar, « Sans ambiance » ; pas de « Sans » pour la typographie,
+  Système est sa base). Un filtre ou l'interrupteur qui redessine l'onglet garde le focus (`psOnglet` le rend par l'identifiant).
+- **La vignette de chaque carte est un bouton** (« Voir Pourpre de Tyr en grand », `aria-pressed`, `#ps-ob-v-<id>`, `.ps-ob.vu` cerclé
+  de gris ; `pscVoir`) ; porter et vendre restent des boutons à part.
+- **La colonne « Aperçu »** (`#psc-apc`, collée sous la barre du Pass ; `pscApercuPanneau(id)`, `PSU.vu`) : l'objet **en situation** —
+  un cadre sur ta photo de 160 px et dans une ligne du Fil ; une bannière, un titre, une citation, un avatar, une typographie ou une
+  ambiance **sur ta carte entière** ; un habillage **sur TON VRAI certificat** (ci-dessous) —, puis la rareté et le genre, le nom en
+  grand, « Tu le portes · … » / « À toi · … » / « Pas encore à toi », et les gestes : **Porter** ou **Retirer** (un seul identifiant,
+  `psc-ap-g1` : le focus y reste), **« Vendre à la Néo-Agora · Δ 240 »** (`psVendreClic`, inchangé : 40 %), **« Mettre en vente au
+  marché »** seulement si `psmVendreOuvrir` existe (lot 4 ; `psmEchangeable` si elle existe, sinon ni départ ni exclusif) ; pour un
+  objet qu'on n'a pas, **« Où le trouver »** (`psObjSource`), « À la Néo-Agora aujourd'hui · Δ … › » s'il est dans la vitrine, et
+  « N annonces au marché dès Δ … › » si `psmEnVente(id)` existe (lot 4). Un lecteur d'écran entend l'aperçu (`#psc-vif`).
+- **Jusqu'à 980 px (le téléphone), une feuille du bas** (`pscFeuille`, `cmCalqueOuvrir`) avec le même aperçu ; Échap ou la croix
+  rendent le focus à la vignette (`CM.feuilleRetour` recalé après chaque dessin, `pscApres`) ; la feuille suit ce qui change
+  (`pscFeuilleMaj`).
+- **L'aperçu du vrai certificat** (`pscCertSource`, `pscCertDessiner`, `pscCertPoser`) : `vcDessiner` dessine le certificat de **ton
+  dernier payout**, sinon de **ton dernier challenge validé**, sinon **un exemple** (« Exemple » sur l'image — firme, compte et numéro
+  « EXEMPLE », jamais un vrai — et dans l'aperçu), `record:false` (l'or du record cacherait l'habillage), l'habillage passé **dans
+  `C.psK`** (l'enveloppe de `vcTon` l'accepte même sans le posséder ; un état global aurait habillé un certificat dessiné ailleurs au
+  même moment) ; 150 ms d'attente entre deux dessins, les quatre derniers gardés (un canevas 1 080 × 1 350 posé tel quel) ; « Ton
+  dernier payout, avec cet habillage. » et « Pour tes prochains certificats : ceux déjà publiés gardent leur habillage. »
+
+### « Ma carte » (`pass-carte.js`, préfixe `psc`, état `PSC` ; huitième onglet, entre Trésor et Succès)
+
+- **À gauche, une liste groupée d'iOS en dix sections** (`PSC_SEC`, `.psc-row` : la tuile, le libellé, ce que tu portes, le chevron,
+  `aria-expanded`) : **Pseudo** (« Modifier dans Ta présence » → `psAller('presence')` : le pseudo n'est pas unique dans Minotor),
+  **Avatar**, **Cadre**, **Bannière**, **Typographie**, **Titre**, **Citation**, **Ambiance**, **Mes quatre chiffres**, **Insignes** ;
+  **une section ouverte à la fois** (Avatar d'office, `PSC.ouv`).
+- **Une section d'objets dépliée** : une rangée qui défile (`.psc-opts`), en `radiogroup` — « Sans » s'il a un sens, puis ce que tu
+  possèdes de ce genre, du plus rare au moins rare ; **le survol ou le focus montre l'objet sur ta carte sans le porter**
+  (`pscSurvol` : « Aperçu · Lune d'Artémis · un clic pour le porter » ; rien pour ce que tu portes déjà) ; ← → ↑ ↓ Début Fin
+  parcourent (le focus itinérant), **un clic ou Entrée le porte** (`pscPorter` → `psEquiper` / `psRetirer`, un message le dit) ; en
+  bout de rangée, **« Trouver d'autres avatars › »** (`pscTrouver` : `psmChercher(genre)` si le marché des traders est là, sinon le
+  trésor de ce genre, tous ses objets et où les trouver).
+- **« Mes quatre chiffres »** : huit bascules (`aria-pressed`, le rang où tu l'as choisi) ; **quatre au plus** (au-delà
+  `aria-disabled` et la bulle « Quatre au plus : retire-en un d'abord »), **un au moins** (« Garde au moins un chiffre ») ; `eq.ch`
+  dans l'ordre choisi. **Insignes** : ceux que tu as gagnés (`P.ins`), **trois au plus** sur ta carte (`eq.in`) ; sans insigne :
+  « Termine une semaine dans le top 10 du Classement de l'alpha pour gagner ton premier insigne. »
+- **À droite, ta carte en grand**, collée sous la barre du Pass (`top: calc(var(--ps-pile) + 14px)`), « Partager ma carte » et
+  « Télécharger » ; jusqu'à 980 px, la carte en haut (non collée), puis les sections.
+
+### Pour les lots suivants (lot 3)
+
+- Lot 4 : `psmVendreOuvrir(id)`, `psmEchangeable(id)`, `psmEnVente(id)` → `{n, min}`, `psmChercher(genre)` — chacun pris seulement s'il
+  existe.
+- Lot 5 : `psInsNom`, `psInsCouleur`, `psInsMiniHTML(id, nu)` ; `PS_AMB` et `psAmbDe(uid)` pour l'image du bilan de saison ;
+  `psObjSource` et `T13`.
+- Lot 6 (adresses) : l'onglet `carte` attend son adresse (`#communaute/pass/carte`).
+
+### Tests (lot 3)
+
+`pass.mjs` (1440 900, 390 844, `JD_CLAIR=1`), sections « 12 ter » et « 12 quater » : huit genres et 12 / 9 / 8 objets, les trois
+objets de départ (v2), le filtre de rareté (et au clavier), « Seulement les miens » (role=switch, le focus reste), la vignette-bouton,
+l'aperçu d'une bannière (sur ta carte, « Où le trouver ») et d'un cadre (160 px, la ligne du Fil), « Vendre à la Néo-Agora »,
+« Mettre en vente au marché » seulement avec `psmVendreOuvrir`, **l'aperçu du certificat = un canevas de 1 080 × 1 350 dessiné par
+`vcDessiner`** (et l'habillage qui le change : Pourpre de Tyr ≠ Labyrinthe vert ; l'exemple sans payout ni challenge), au téléphone
+la feuille du bas (Échap rend le focus) ; « Ma carte » : huit onglets dans l'ordre, dix sections, survoler sans porter, porter un
+avatar (**le Fil — `#soc-host .ps-avt.ps-a-…` —, ta plaque, ta carte, `psPublic().eq.a`**), au clavier (→, Début, Fin, Entrée), une
+section à la fois, **une typographie** (ta carte et ta plaque en Cinzel, la balise Google Fonts, `eq.p` publié), **une ambiance** (ta
+carte, le haut du Pass à .55 / .22, ta plaque ; jamais le vert ni le rouge), **quatre chiffres au plus** (un au moins, l'ordre, le
+Pass publié), un insigne sur la carte ; jamais de typographie ni d'ambiance dans le Fil ; **le profil de QuantKid** (passdemo :
+l'en-tête en Monoton, son avatar Cyber-Minotaure, sa carte des Trophées) ; le podium (sa typographie, son avatar) ; la carte en image ;
+le 14e premier pas. Le clic de « Tout réclamer » de la plaque est un vrai clic à l'endroit de la capsule (le « scroll into view » de
+Playwright, sur un élément collé, faisait remonter la page : le pupitre revenait, la plaque partait — l'échec venait d'avant ce lot).
+`mentions.mjs` et `cminsta.mjs` passent les avatars (`cmAv`, `sfAvatar`).
+
+### À valider avec l'utilisateur (lot 3)
+
+- Les 29 objets, leurs noms et leurs raretés (l'avatar, la typographie et l'ambiance de départ pour tous) ; les dessins des avatars.
+- Les polices chargées chez Google Fonts à la demande (une requête vers Google à la première typographie vue).
+- L'avatar qui remplace la photo partout dans la Communauté, et la ligne qui le dit dans « Modifier le profil ».
+- La nappe d'une ambiance dans le haut de ton Pass et ta plaque (elle frôle la règle « sans lueur » ; limitée au Pass et à la carte).
+- L'onglet « Ma carte » : dix sections, une ouverte à la fois (Avatar d'office), le survol qui montre sans porter ; la feuille du bas
+  jusqu'à 980 px ; l'exemple de certificat quand il n'y a ni payout ni challenge validé.
