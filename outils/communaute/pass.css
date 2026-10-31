@@ -544,6 +544,10 @@ html.v2-calme #ps .ps-barre::before{transition:none}
   background:var(--ap-plaque,rgba(30,30,33,.86));-webkit-backdrop-filter:blur(36px) saturate(180%);backdrop-filter:blur(36px) saturate(180%);
   border:1px solid rgba(255,255,255,.1);color:#fff;opacity:0;transform:translate(-50%,16px) scale(.97);pointer-events:none;transition:opacity .28s,transform .38s cubic-bezier(.2,1.2,.4,1)}
 .ps-toast.on{opacity:1;transform:translate(-50%,0) scale(1)}
+/* Le message garde sa largeur (left:50% la réduisait à la moitié de l'écran : un nom d'objet tenait sur trois lignes au
+   téléphone) et, dans la Communauté en plein écran au téléphone, il se pose au-dessus de la barre d'onglets du bas. */
+.ps-toast{width:max-content}
+@media (max-width:900px){html.v2.cmx .ps-toast{bottom:calc(84px + env(safe-area-inset-bottom))}}
 .ps-toast-ap{flex:0 0 auto;display:grid;place-items:center;min-width:44px;height:44px}
 .ps-toast-ap .ps-ic{width:30px;height:30px}
 .ps-toast-ap .cm-av{width:40px;height:40px}
@@ -714,6 +718,166 @@ html.v2 #view-commu .cm-ig-h.ps-ban{background:linear-gradient(180deg,rgba(0,0,0
   .ps-recl{min-height:36px}
   .cmx-pass .ps-chip-t{display:none}
   .cmx-pass{padding:0 4px}
+}
+/* ═══ LE MARCHÉ DES TRADERS (pass-marche.js, 31 octobre 2026) ═══
+   Dans la Néo-Agora, à côté de la vitrine des dieux : le langage du Pass (verre, tuiles grises, la rareté dans son seul point de
+   couleur, des capsules grises — l'or reste à « Tout réclamer ») ; ni ligne de cotation, ni ticket d'ordre. */
+.psm-nav{margin:0}
+.psm-nav button{flex:1 1 auto;gap:5px}
+.psm-nav .psm-nc{display:none}
+.psm-nav .ps-tn{color:#fff;font-weight:700;margin-left:2px}
+.psm-page{display:flex;flex-direction:column;gap:18px;min-width:0}
+.psm-att .ps-vide-t{padding:6px 4px}
+/* la recherche, les genres, le tri */
+.psm-q{position:relative;display:flex;align-items:center;margin-bottom:12px}
+.psm-q>.ps-ic,.psm-q>svg{position:absolute;left:17px;width:18px;height:18px;color:rgba(235,235,245,.55);pointer-events:none;fill:none;stroke:currentColor;stroke-width:2}
+#ps .psm-q input{width:100%;height:46px;padding:0 18px 0 46px;border-radius:999px;border:0;background:rgba(118,118,128,.24);color:#fff;font:500 15px/1 -apple-system,Inter,sans-serif;outline:none;box-sizing:border-box}
+#ps .psm-q input:focus-visible{background:rgba(118,118,128,.32);outline:2px solid rgba(235,235,245,.55);outline-offset:2px}
+#ps .psm-q input::placeholder{color:rgba(235,235,245,.5)}
+#ps .psm-q input::-webkit-search-cancel-button,#ps .psm-q input::-webkit-search-decoration{-webkit-appearance:none;appearance:none}
+.psm-genres{margin-bottom:10px}
+.psm-tri-l{display:flex;align-items:center;gap:12px;min-width:0}
+.psm-tri-l>span{flex:0 0 auto;font:600 12.5px/1 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.6)}
+.psm-tri{flex:1 1 auto;margin:0;min-width:0}
+.psm-n{margin:12px 2px 0;font:500 12.5px/1.3 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.55)}
+.psm-n:empty{display:none}
+.psm-res{display:flex;flex-direction:column;gap:18px;min-width:0}
+/* à la une du marché */
+.psm-une .ps-une-t{gap:9px}
+.psm-par{display:inline-flex;align-items:center;flex-wrap:wrap;gap:8px;font:500 13.5px/1.3 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.62)}
+.psm-par .cm-av{width:30px;height:30px;font-size:11px;cursor:pointer}
+.psm-par .cm-nom{font:650 14px/1.2 -apple-system,Inter,sans-serif;color:#fff;cursor:pointer}
+.psm-px .ps-dr{font-size:22px;gap:6px}
+.psm-px .ps-dr .ps-ic{width:24px;height:24px}
+.psm-ref,.psm-fin{display:inline-flex;align-items:center;gap:6px;font:500 13px/1.3 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.6)}
+.psm-ref .ps-dr{font-size:13px;color:rgba(235,235,245,.8)}
+.psm-ref .ps-dr .ps-ic{width:14px;height:14px}
+.psm-fin .ps-ic{width:15px;height:15px}
+.psm-une-a{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:4px}
+/* les listes : les meilleures affaires, mes ventes, les offres */
+.psm-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.psm-li{display:grid;grid-template-columns:56px minmax(0,1fr) auto;align-items:center;gap:14px;padding:11px 0;border-bottom:1px solid #2C2C2E}
+.psm-li:last-child{border-bottom:0}
+.psm-v{display:grid;place-items:center;width:56px;height:56px;border-radius:14px;background:rgba(118,118,128,.14);overflow:hidden}
+.psm-v .ps-ap-banniere.t-s{width:52px;height:34px;border-radius:8px}
+.psm-v .ps-ap-cadre.t-s .cm-av{width:40px;height:40px;font-size:14px}
+.psm-v .ps-ap-cert .ps-ap-k{width:36px;height:46px}
+.psm-v .ps-ap-sym{width:40px;height:40px;border-radius:12px;background:#2C2C2E;color:rgba(235,235,245,.85)}
+.psm-v .ps-ap-sym .ps-ic{width:20px;height:20px}
+.psm-v-q{font:700 34px/1 "Cormorant Garamond",Georgia,serif;padding-top:10px}
+.psm-li-t{display:flex;flex-direction:column;gap:4px;min-width:0}
+.psm-li-t>b{font:650 15px/1.25 -apple-system,Inter,sans-serif;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.psm-li-t>b .ps-dr{font-size:15px}
+.psm-li-t>em{display:block;font:500 12.5px/1.35 -apple-system,Inter,sans-serif;font-style:normal;color:rgba(235,235,245,.58)}
+.psm-li-t>em .ps-rd{margin-right:5px;vertical-align:1px}
+.psm-li-d{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px 10px}
+.psm-li-px{display:inline-flex;align-items:center;gap:8px}
+.psm-li-px em,.psm-a-px em{font:700 11.5px/1 -apple-system,Inter,sans-serif;font-style:normal;padding:4px 7px;border-radius:999px;background:#2C2C2E;color:#fff}
+.psm-plus{display:inline-flex;align-items:center;font:700 14px/1 -apple-system,Inter,sans-serif;color:#fff}
+.psm-lien-o{display:inline;min-height:0;padding:0;font-size:12.5px;color:rgba(235,235,245,.85);text-decoration:underline;text-underline-offset:2px}
+.psm-of-q{font-weight:700}
+.psm-of.refusee .psm-li-t>b,.psm-of.annulee .psm-li-t>b{color:rgba(235,235,245,.6)}
+/* toutes les annonces : les cartes du Pass */
+.psm-c{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.psm-a{gap:6px}
+.psm-a.moi{background:rgba(118,118,128,.2)}
+.psm-a-v{display:inline-flex;align-items:center;justify-content:center;gap:6px;max-width:100%;font:500 12px/1.2 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.65)}
+.psm-a-v>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.psm-a-v .cm-av{flex:0 0 auto;cursor:pointer}
+.psm-a-px{display:inline-flex;align-items:center;gap:8px;margin-top:2px}
+.psm-a-px .ps-dr{font-size:15.5px}
+.psm-a-b{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:auto;padding-top:4px;width:100%}
+.psm-a .ps-cs{white-space:normal;text-align:center;justify-content:center}
+.psm-a .ps-lien{font-size:12.5px;min-height:30px;padding:4px}
+.psm-a .ps-ap-citation .ps-cit{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.psm-of-att{color:rgba(235,235,245,.75)}
+.psm-vide{display:flex;flex-direction:column;align-items:center;gap:14px;padding:10px 0 6px;text-align:center}
+.psm-vide .ps-vide-t{padding:4px}
+/* vendre : tes objets à gauche, ton prix à droite (collé sous la barre du Pass) */
+.psm-vg{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,380px);gap:18px;align-items:start}
+.psm-vg-m{min-width:0;display:flex;flex-direction:column;gap:18px}
+.psm-vg-f{position:sticky;top:calc(var(--ps-pile,0px) + 14px);min-width:0}
+.psm-obs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.psm-obs>li{display:flex;min-width:0}
+.psm-ob{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 10px;border-radius:18px;border:1px solid transparent;background:rgba(118,118,128,.12);
+  color:#fff;cursor:pointer;text-align:center;min-width:0;font:inherit;transition:background .2s,transform .18s cubic-bezier(.3,1.4,.5,1)}
+.psm-ob:hover{background:rgba(118,118,128,.2)}
+.psm-ob:active{transform:scale(.97)}
+.psm-ob.on{background:rgba(118,118,128,.34);border-color:rgba(235,235,245,.55)}
+.psm-ob.porte .psm-ob-ap>.ps-ap{filter:saturate(.75)}
+.psm-ob-ap{display:grid;place-items:center;height:76px;width:100%}
+.psm-ob>b{font:650 13px/1.25 -apple-system,Inter,sans-serif;color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.psm-ob .ps-ap-citation .ps-cit{font-size:12px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.psm-ob-px .ps-dr{font-size:12.5px;color:rgba(235,235,245,.7)}
+.psm-ob-px .ps-dr .ps-ic{width:14px;height:14px}
+.psm-note{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;margin:0 0 14px;padding:12px 14px;border-radius:16px;background:rgba(118,118,128,.16);
+  font:500 13.5px/1.4 -apple-system,Inter,sans-serif;color:#F2F2F7}
+.psm-note>span{flex:1 1 220px;min-width:0}
+.psm-note>.ps-ic{width:18px;height:18px;color:rgba(235,235,245,.75)}
+.psm-lie{display:flex;align-items:center;gap:7px;margin:14px 2px 0;font:500 12.5px/1.35 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.55)}
+.psm-lie .ps-ic{width:14px;height:14px;flex:0 0 auto}
+.psm-f{display:flex;flex-direction:column;gap:12px}
+.psm-f-h{display:flex;align-items:center;gap:14px}
+.psm-f-ap{display:grid;place-items:center;flex:0 0 auto;width:112px;height:104px;border-radius:18px;background:rgba(118,118,128,.12);overflow:hidden}
+.psm-f-ap .ps-ap-cadre.t-l .cm-av{width:76px;height:76px;font-size:24px}
+.psm-f-ap .ps-ap-banniere.t-l{width:100px;height:62px;border-radius:12px}
+.psm-f-ap .ps-ap-cert.t-l .ps-ap-k{width:62px;height:78px}
+.psm-f-ap .ps-ap-titre.t-l .ps-titre{font-size:13px}
+.psm-f-ap .ps-ap-citation.t-l .ps-cit{font-size:13px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.psm-f-ap :is(.ps-ap-titre,.ps-ap-citation){max-width:104px;padding:6px 7px}
+.psm-f-t{display:flex;flex-direction:column;gap:5px;min-width:0}
+.psm-f-t>b{font:750 19px/1.2 -apple-system,"SF Pro Display",Inter,sans-serif;letter-spacing:-.01em;color:#fff}
+.psm-f-ref{display:inline-flex;align-items:center;gap:6px;font:500 13px/1.3 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.62)}
+.psm-f-ref .ps-dr{font-size:13px;color:#fff}
+.psm-f-l{font:600 13px/1.2 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.7)}
+.psm-pxr{display:flex;align-items:center;gap:10px}
+.psm-pxr .ps-rond{flex:0 0 auto;width:44px;min-height:44px;font-size:22px;font-weight:500}
+.psm-pxc{position:relative;flex:1 1 auto;display:flex;align-items:center;min-width:0}
+.psm-pxc>.ps-ic{position:absolute;left:14px;width:22px;height:22px;pointer-events:none}
+#ps .psm-pxc input{width:100%;height:48px;padding:0 14px 0 44px;border-radius:14px;border:0;background:rgba(118,118,128,.24);color:#fff;
+  font:700 22px/1 -apple-system,"SF Pro Display",Inter,sans-serif;font-variant-numeric:tabular-nums;outline:none;box-sizing:border-box;text-align:left}
+#ps .psm-pxc input:focus-visible{outline:2px solid rgba(235,235,245,.55);outline-offset:2px}
+#ps .psm-pxc input[aria-invalid=true]{outline:2px solid #FF9F43;outline-offset:2px}
+.psm-pxp{display:flex;flex-wrap:wrap;gap:8px}
+.psm-pxp .ps-b{min-height:32px;padding:0 13px;font-size:12.5px}
+.psm-calc{margin:2px 0 0;padding:4px 14px;border-radius:16px;background:rgba(118,118,128,.12)}
+.psm-calc>div{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #2C2C2E}
+.psm-calc>div:last-child{border-bottom:0}
+.psm-calc dt{font:500 13.5px/1.3 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.7)}
+.psm-calc dd{margin:0;display:inline-flex;align-items:center;gap:2px;font:600 14px/1 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.8)}
+.psm-calc .tot dt{color:#fff;font-weight:650}
+.psm-calc .tot .ps-dr{font-size:17px;color:#fff}
+.psm-f-d{margin:0;font:500 12.5px/1.4 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.55)}
+.psm-err{margin:0;font:600 13px/1.35 -apple-system,Inter,sans-serif;color:#FF9F43}
+.psm-err:empty{display:none}
+.psm-go{align-self:flex-start;min-height:40px;padding:0 20px;font-size:14px}
+.psm-go[aria-disabled=true]{color:rgba(235,235,245,.42);cursor:default}
+.psm-go[aria-busy=true]{opacity:.6}
+/* le marché pas encore ouvert (sans les règles Firestore) */
+.psm-ferme{display:flex;align-items:flex-start;gap:16px}
+.psm-ferme-t{display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-width:0}
+.psm-ferme-t>p{margin:0;font:500 14.5px/1.45 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.75)}
+.psm-adm{display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border-radius:12px;background:#2C2C2E;font:600 13px/1.3 -apple-system,Inter,sans-serif!important;color:#F2F2F7!important}
+.psm-adm .ps-ic{width:15px;height:15px}
+@media (max-width:980px){
+  .psm-vg{grid-template-columns:minmax(0,1fr)}
+  .psm-vg-f{position:static}
+}
+@media (max-width:640px){
+  .psm-nav .psm-nl{display:none}
+  .psm-nav .psm-nc{display:inline}
+  .psm-nav button{padding:0 9px}
+  .psm-tri-l>span{display:none}
+  .psm-c{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .psm-a{padding:12px 8px 10px}
+  .psm-a .ps-agc-ap{height:80px}
+  .psm-li{grid-template-columns:48px minmax(0,1fr);gap:12px;row-gap:8px}
+  .psm-v{width:48px;height:48px;border-radius:12px}
+  .psm-li-d{grid-column:2;justify-content:flex-start}
+  .psm-obs{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .psm-f-ap{width:96px;height:92px}
+  .psm-go{align-self:stretch;min-height:44px}
+  .psm-ferme{flex-direction:column}
 }
 /* ═══ MOUVEMENT RÉDUIT ═══ */
 html.v2-calme .ps *,html.v2-calme .ps-ouv *{animation:none!important;transition:none!important}

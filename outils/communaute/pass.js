@@ -192,10 +192,12 @@ function psOuvrir(t){
 function psTabsHTML(){
   var R=psAReclamer(), n={saison:R.piste,defis:R.def,succes:R.suc}, P=psEtat(), co=Object.keys(P.co).reduce(function(a,k){return a+(Number(P.co[k])||0)},0);
   n.coffres=co;
+  // le marché des traders (pass-marche.js) : les offres reçues, et tes offres acceptées
+  if(typeof psmBadge==='function')n.agora=psmBadge();
   return PS_ONGLETS.map(function(x){
     var on=x[0]===PSU.onglet, b=n[x[0]]||0;
     return '<button type="button" role="tab" id="ps-t-'+x[0]+'" aria-selected="'+on+'" tabindex="'+(on?0:-1)+'" class="'+(on?'on':'')+'" aria-controls="ps-corps" onclick="psOnglet(\''+x[0]+'\')"'
-      +(b?' aria-label="'+esc(x[1]+', '+b+(x[0]==='coffres'?' à ouvrir':' à réclamer'))+'"':'')+'>'+psI(x[2])+'<span>'+x[1]+'</span>'+(b?'<em class="ps-tn">'+(b>9?'9+':b)+'</em>':'')+'</button>';
+      +(b?' aria-label="'+esc(x[1]+', '+b+(x[0]==='coffres'?' à ouvrir':x[0]==='agora'?(b>1?' offres à voir':' offre à voir'):' à réclamer'))+'"':'')+'>'+psI(x[2])+'<span>'+x[1]+'</span>'+(b?'<em class="ps-tn">'+(b>9?'9+':b)+'</em>':'')+'</button>';
   }).join('');
 }
 function psTabsTouche(e){

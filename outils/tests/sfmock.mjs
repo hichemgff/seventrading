@@ -74,6 +74,88 @@ export async function communaute(p,opts={}){
           const f=ch[ch.length-1];if(v&&v.__del){delete t[f];return}t[f]=v&&v.__inc!=null?(t[f]||0)+v.__inc:JSON.parse(JSON.stringify(v))});
         window.__ecrits=(window.__ecrits||[]).concat({path:d.path,m:JSON.parse(JSON.stringify(m))});relancer()}
     });
+    // runTransaction (Pass) — le marché des traders (outils/communaute/pass-marche.js, 31 octobre 2026) ; des ajouts seulement :
+    // · F.runTransaction(db, fn) : tx.get / update / set / delete en mémoire, appliqués après fn (tout ou rien) ; comme Firestore,
+    //   un document lu qui a changé avant l'écriture relance fn (window.__txAvant : l'écriture d'un autre trader juste avant) ;
+    // · les règles du marché simulées (comme regles/firestore.rules) : lire une annonce fermée ou absente dont on n'est pas,
+    //   acheter une annonce qui n'est plus ouverte (expirée, réservée à un autre, au mauvais prix), retirer celle d'un autre,
+    //   ra / rv au nom de l'autre, effacer avant d'être réglé, lister sans filtre : permission-denied ;
+    // · window.__marcheKo : les règles marche, marcheOffres et passCles absentes (permission-denied sur tout).
+    const mkKo=p=>!!window.__marcheKo&&/^(marche|marcheOffres|passCles)(\/|$)/.test(p||'');
+    const mkRefus=()=>{const e=new Error('Missing or insufficient permissions.');e.code='permission-denied';return e};
+    const mkMoi=()=>(typeof currentUser!=='undefined'&&currentUser&&currentUser.uid)||'';
+    const mkLire=p=>{const u=mkMoi(), v=db[p];
+      if(/^marche\/[^/]+$/.test(p)&&!(v&&(v.etat==='ouvert'||v.vend===u||v.ach===u)))throw mkRefus();
+      if(/^marcheOffres\/[^/]+$/.test(p)&&!(v&&(v.de===u||v.a===u)))throw mkRefus()};
+    const mkLister=q=>{const p=q.path||'', u=mkMoi(), W=(q.o||[]).filter(o=>o.t==='w'&&o.op==='==');
+      if(p==='marche'&&!W.some(o=>(o.f==='etat'&&o.v==='ouvert')||((o.f==='vend'||o.f==='ach')&&o.v===u)))throw mkRefus();
+      if(p==='marcheOffres'&&!W.some(o=>(o.f==='de'||o.f==='a')&&o.v===u))throw mkRefus()};
+    const mkEcrire=(op,p,m)=>{
+      const u=mkMoi(), now=Date.now(), o=db[p], ks=Object.keys(m||{}), seul=L=>ks.every(k=>L.indexOf(k)>=0);
+      if(/^marche\/[^/]+$/.test(p)){
+        if(op==='set'){if(o||m.vend!==u||m.etat!=='ouvert'||!Number.isInteger(m.px)||m.px<10||m.px>100000||!(m.exp>now)||m.exp>now+691200000
+          ||!seul(['v','vend','vps','o','t','r','px','cree','exp','etat']))throw mkRefus();return}
+        if(!o)throw mkRefus();
+        if(op==='delete'){if((o.vend===u&&o.etat==='retire')||((o.vend===u||o.ach===u)&&o.etat==='vendu'&&o.ra===true&&o.rv===true))return;throw mkRefus()}
+        if(m.etat==='vendu'){const res=!!(o.res&&now<o.res.fin), pour=res&&o.res.a===u;
+          if(o.etat!=='ouvert'||o.vend===u||!(now<o.exp)||!seul(['etat','ach','aps','vendu','pxv'])||m.ach!==u||!Number.isInteger(m.vendu)
+            ||!(pour?m.pxv===o.res.px:(!res&&m.pxv===o.px)))throw mkRefus();return}
+        if(seul(['ra'])&&m.ra===true&&o.etat==='vendu'&&o.ach===u)return;
+        if(seul(['rv'])&&m.rv===true&&o.etat==='vendu'&&o.vend===u)return;
+        if(seul(['etat'])&&m.etat==='retire'&&o.etat==='ouvert'&&o.vend===u)return;
+        if(seul(['res'])&&o.etat==='ouvert'&&o.vend===u&&m.res){const of=db['marcheOffres/'+m.res.oid];
+          if(of&&of.etat==='acceptee'&&of.lid===p.slice(7)&&of.de===m.res.a&&of.px===m.res.px&&m.res.fin<=now+90000000)return}
+        throw mkRefus();
+      }
+      if(/^marcheOffres\/[^/]+$/.test(p)){
+        if(op==='set'){const L=db['marche/'+m.lid];
+          if(o||m.de!==u||m.a===u||m.etat!=='ouverte'||!Number.isInteger(m.px)||m.px<10||!L||L.etat!=='ouvert'||L.vend!==m.a||!(m.px<L.px))throw mkRefus();return}
+        if(!o)throw mkRefus();
+        if(op==='delete'){if(o.de===u||o.a===u)return;throw mkRefus()}
+        if(seul(['etat'])&&o.etat==='ouverte'&&((o.a===u&&(m.etat==='acceptee'||m.etat==='refusee'))||(o.de===u&&m.etat==='annulee')))return;
+        throw mkRefus();
+      }
+    };
+    const mkBase={getDoc:F.getDoc,getDocs:F.getDocs,setDoc:F.setDoc,updateDoc:F.updateDoc,deleteDoc:F.deleteDoc,onSnapshot:F.onSnapshot};
+    const mkChemin=p=>/^(marche|marcheOffres|passCles)(\/|$)/.test(p||'');
+    F.getDoc=async d=>{if(!mkChemin(d.path))return mkBase.getDoc(d);if(mkKo(d.path))throw mkRefus();mkLire(d.path);
+      const v=db[d.path]===undefined?undefined:JSON.parse(JSON.stringify(db[d.path]));return {exists:()=>!!v,data:()=>v,id:d.id}};
+    F.getDocs=async q=>{if(mkChemin(q.path)){if(mkKo(q.path))throw mkRefus();mkLister(q)}return mkBase.getDocs(q)};
+    F.setDoc=async(d,v)=>{if(mkChemin(d.path)){if(mkKo(d.path))throw mkRefus();mkEcrire('set',d.path,v)}return mkBase.setDoc(d,v)};
+    F.updateDoc=async(d,m)=>{if(mkChemin(d.path)){if(mkKo(d.path))throw mkRefus();mkEcrire('update',d.path,m)}return mkBase.updateDoc(d,m)};
+    F.deleteDoc=async d=>{if(mkChemin(d.path)){if(mkKo(d.path))throw mkRefus();mkEcrire('delete',d.path,{})}return mkBase.deleteDoc(d)};
+    // L'écoute du marché : un refus va dans err (comme le SDK), jamais dans une promesse sans gardien.
+    F.onSnapshot=(ref,next,err)=>{
+      if(!mkChemin(ref&&ref.path))return mkBase.onSnapshot(ref,next,err);
+      const L={ref,next,err,on:true};ecoutes.push(L);
+      L.tirer=()=>{if(!L.on)return;
+        const fin=e=>{L.on=false;if(err)err(e)};
+        if(ref.id&&ref.path.split('/').length%2===0){F.getDoc(ref).then(s=>{if(L.on)next(s)},fin);return}
+        F.getDocs(ref.o?ref:{path:ref.path,o:[]}).then(s=>{if(L.on)next(s)},fin)};
+      setTimeout(L.tirer,0);
+      return ()=>{L.on=false};
+    };
+    F.runTransaction=async(_,fn)=>{
+      for(let essai=0;essai<5;essai++){
+        const lus={}, ecr=[];
+        const tx={
+          get:async d=>{if(mkChemin(d.path)){if(mkKo(d.path))throw mkRefus();mkLire(d.path)}
+            const v=db[d.path];lus[d.path]=JSON.stringify(v===undefined?null:v);
+            return {exists:()=>!!v,data:()=>v?JSON.parse(JSON.stringify(v)):undefined,id:d.id}},
+          update(d,m){ecr.push(['u',d,m]);return tx},set(d,v){ecr.push(['s',d,v]);return tx},delete(d){ecr.push(['d',d]);return tx}
+        };
+        const r=await fn(tx);
+        if(window.__txAvant){const f=window.__txAvant;window.__txAvant=null;await f()}
+        if(Object.keys(lus).some(k=>JSON.stringify(db[k]===undefined?null:db[k])!==lus[k]))continue;
+        const avant={};ecr.forEach(x=>{const k=x[1].path;if(!(k in avant))avant[k]=db[k]===undefined?undefined:JSON.parse(JSON.stringify(db[k]))});
+        try{for(const [k,d,v] of ecr){if(k==='u')await F.updateDoc(d,v);else if(k==='s')await F.setDoc(d,v);else await F.deleteDoc(d)}}
+        catch(e){Object.keys(avant).forEach(k=>{if(avant[k]===undefined)delete db[k];else db[k]=avant[k]});relancer();throw e}
+        window.__tx=(window.__tx||0)+1;
+        return r;
+      }
+      const e=new Error('Transaction aborted');e.code='aborted';throw e;
+    };
+    // fin runTransaction (Pass)
     window.__db=db;
     currentUser={uid:'moi',email:'tom@jedusor.fr'};
     window.fbAuth={currentUser:null};
