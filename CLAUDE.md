@@ -120,7 +120,7 @@ note : `outils/<zone>/**` et les tests de la zone).
 | `communaute-plein`, `communaute-replays`, `communaute-pass`, `-2`, `-3`, `-4` | plein écran, messages, marché ; Replays, sondages, le rythme des rejeux ; le Pass et @mentions — le Pass inspiré du Prop Pass de Lucid (plaque, piste, coffres 3D et clés secrètes, Trésor, « Ma carte », marché des traders, travaux, insignes, fin de saison) |
 | `comparateur`, `-2` | le comparateur de prop firms, ses données, guides, correctifs Firestore, marchés, popularité |
 | `propfirms-cycles` | logos des firmes, création d'un compte depuis le comparateur, Cycles, Réinvestir |
-| `trading`, `-2`, `-3`, `trading-cartes` | le Mode Trading, l'assistant, les news expliquées, la bibliothèque, les fonctions `api/` du marché ; la carte thermique (le Nasdaq 100 et six autres marchés, les logos des entreprises) |
+| `trading`, `-2`, `-3`, `-4`, `trading-cartes` | le Mode Trading, l'assistant, les news expliquées, la bibliothèque, les fonctions `api/` du marché ; la carte thermique (le Nasdaq 100 et six autres marchés, les logos des entreprises) |
 | `equation`, `-2` | l'équation du risque et ses stratégies |
 | `tradovate`, `-2` | la synchro Tradovate (extension), séances vérifiées, nouveau compte, payout détecté, horloge, voix, direct |
 | `compta` | la comptabilité, le centre d'ajout, la lecture des captures (OCR), le bilan |

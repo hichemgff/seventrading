@@ -10,7 +10,7 @@ paths:
   - "outils/tests/mtnews.mjs"
   - "outils/tests/mt-news*.json"
 ---
-# Le Mode Trading : les news expliquées (partie 3 sur 3)
+# Le Mode Trading : les news expliquées (partie 3 sur 4)
 
 Déplacée de la partie 2 (`trading-2.md`) le 31 octobre 2026, telle quelle, pour que chaque partie reste sous 40 000 caractères.
 
@@ -45,10 +45,8 @@ rate cut » lu « colombe », « Supreme Court strikes down Trump's tariffs » l
   « le marché » des actions (`contre`).
 - **L'anglais d'abord** : le ton se lit sur le titre original seul (`mtNxLireTheme`) ; la traduction ne sert qu'à trouver un thème
   quand l'anglais n'en donne aucun, jamais pour un chiffre — un mot perdu ou ajouté par la traduction automatique ne change plus
-  la pastille. **Les négations** (`mtNxTon(T, txt)` → `{p, n, neg, contraste, cond}`) : un signal précédé, dans les sept mots
-  avant lui coupés au dernier « : », « ; » ou « , », d'une négation (`MT_NX_NEG` : not, don't, never, without, against, oppose,
-  difficult, hard, reluctant, uneasy, premature, limited, « bar for »…) change de sens ; une double négation (`MT_NX_NEG2` : « not
-  opposed », « wouldn't rule out », « open to »…) le garde ; après « but / however / although » les signaux comptent double ; une
+  la pastille. **Les négations** (`mtNxTon(T, txt)` → `{p, n, neg, contraste, cond}`) se comptent dans la proposition qui précède le
+  signal (`mtNxPortee`, `mtNxNegs`) : voir « La red team n° 1 » (note `trading-4`) ; après « but / however / although » les signaux comptent double ; une
   condition (« if », « unless ») baisse l'ampleur d'un cran. La tournure lue est gardée (`A.lec.neg`) et dite par la plaque.
 - **Les formules lues en entier** : la décision de la Fed (`MT_NX_DECISION`) « comme prévu » (ou à plus de 70 % la veille d'après
   les contrats, `mtNxVeille`) → neutre, déjà dans les prix, ampleur forte, toujours importante ; une baisse « but signals a pause »
@@ -74,8 +72,8 @@ rate cut » lu « colombe », « Supreme Court strikes down Trump's tariffs » l
 - **La sonde de fin de chantier** (31 octobre 2026 : 123 titres et 79 annonces jamais vus passés dans le moteur ; chaque erreur
   est devenue un cas `S1`–`S22` ou `C18` de la batterie) : une négation **après** le signal (« rate cuts won't fix… », « further
   easing would not be appropriate », « a further reduction is far from assured ») → faucon, comme « only one cut », « favored
-  holding rates steady », « positioned to wait », « keep inflation elevated » (garder les taux, une pause, attendre — `MT_NX_TIENT` —
-  suivent le contexte de la Fed : faucon quand le marché attend des baisses ou ne sait pas, neutre quand il attend un statu quo,
+  holding rates steady », « positioned to wait », « keep inflation elevated » (garder les taux, une pause, attendre — des signaux faibles, `MT_NX_FAIBLE`,
+  quand ils sont seuls — suivent le contexte de la Fed : faucon quand le marché attend des baisses ou ne sait pas, neutre quand il attend un statu quo,
   **colombe quand la Fed penche vers une hausse** — « Hausse de taux moins probable › Rendement à 2 ans ▼ › Nasdaq ▲ », lecture
   probable selon le contexte de la Fed) ; « risks to employment have shifted to the
   downside », « not worried about inflation », « rates can come down » → colombe ; **une décision qui surprend**
@@ -92,8 +90,8 @@ rate cut » lu « colombe », « Supreme Court strikes down Trump's tariffs » l
   justes / à l'envers, base d81b127 → v2 → maintenant, mesurés avant correction :
   H2 59/13 → 72/8 → 84/5 sur 100, H3 32/10 → 38/9 → 41/8 sur 62, H4 31/8 → 35/7 → 42/3 sur 63 ; le reste, surtout des « neutre »).
   **Les verbes qui renversent le sens** : un verbe qui lève (`MT_NX_LEVE` : halts, lifts, ends, eases…)
-  dans les 3 mots avant un signal de `MT_NX_LEVE_OBJ` (frappes, interdiction, droits de douane, QT, baisses,
-  trêve…) le renverse, sauf un verbe de `MT_NX_LEVE_STOP` entre eux ; le passif aussi ; un apaisement
+  compté en remontant depuis un signal de `MT_NX_LEVE_OBJ` (frappes, interdiction, droits de douane, QT, baisses,
+  trêve… ; `mtNxLeves`, voir « La red team n° 1 ») le renverse ; le passif aussi ; un apaisement
   suivi d'un échec (« talks collapse », `MT_NX_ECHEC`) ; une négation et un renversement s'annulent ; jamais un point de marché.
   `A.lec.inv` : « Lecture probable · tournure lue ». Un prix se lit dans la
   proposition principale (`MT_NX_SUB`) ; le VIX qui monte pèse ; une décision suivie d'un message suit le message ;
@@ -207,11 +205,15 @@ rate cut » lu « colombe », « Supreme Court strikes down Trump's tariffs » l
   (`MTNX.iaKo`). La clé n'est jamais écrite dans une réponse ni dans un journal. **Coût estimé** (à valider) : 0,02 à 0,045 $ par titre
   expliqué (une fois pour tous les membres pendant 24 h) ; leviers : effort `low`, un modèle plus léger, l’IA seulement quand la
   lecture à règles n'est pas « sûre ».
-- **Tests** : `mtnews.mjs` (sans navigateur : la batterie `mt-news-cas.json` — 633 titres, 18 annonces, écrits à la main, 100 % des
-  attentes, aucun verdict à l'envers —, les 22 cas du contexte de la Fed, 12 tournures de la Fed, la pression politique, la menace
-  écartée, une nomination, les unités, 9 formats de résultats, l'anglais seul = avec la traduction, la cohérence des textes sur ~500
-  lectures — dont un chiffre tombé jamais lu comme des résultats —, les vrais titres de `mt-news.json`, les champs de Learning, la
-  réaction observée sur des bougies fabriquées) ; `mtrade.mjs` (la plaque v2, « Comprendre ce chiffre » et son mécanisme, l'IA v2
+- **Les red teams n° 1 et n° 2** (31 octobre 2026 : les négations comptées, les reculs en chaîne, les mots masqués, la fiabilité
+  resserrée, leurs mesures et leurs limites) : la partie 4 de cette note (`trading-4.md`).
+- **Tests** : `mtnews.mjs` (sans navigateur : la batterie `mt-news-cas.json` — 1 601 titres, 34 annonces, écrits à la main, 100 % des
+  attentes, aucun verdict à l'envers —, les 32 cas du contexte de la Fed, 12 tournures de la Fed, la pression politique, la menace
+  écartée, une nomination, les unités, 9 formats de résultats, l'anglais seul = avec la traduction (411 titres), les textes des red
+  teams n° 1 et n° 2 (liquidités, adjudication, grève, acteur sous-entendu des droits de douane, coûts, barre, « mais » non lu ;
+  jamais « Lecture sûre » avec plus d'un mot de contenu non lu), la cohérence des textes sur 1 995 lectures — dont un chiffre tombé
+  jamais lu comme des résultats —, les vrais titres de `mt-news.json`, les champs de Learning, la réaction observée sur des bougies
+  fabriquées) ; `mtrade.mjs` (la plaque v2, « Comprendre ce chiffre » et son mécanisme, l'IA v2
   simulée, `api/explique` v2 sans réseau).
 - **Choix validés par le chef de projet le 31 octobre 2026** (à confirmer avec l'utilisateur) : le verdict d'un chiffre d'activité
   selon le contexte de la Fed (« Lecture probable · selon le contexte de la Fed » ; inconnu ou statu quo : « À double tranchant ») ;
