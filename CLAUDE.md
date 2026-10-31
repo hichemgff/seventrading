@@ -129,7 +129,7 @@ note : `outils/<zone>/**` et les tests de la zone).
 | `design`, `apple`, `clair` | couche v2, menu, contrôles maison, responsive ; le style Apple et les couleurs ; le mode clair |
 | `adresses` | l'adresse de chaque écran après le `#`, le retour du navigateur, les liens et le rechargement |
 | `referencement` | ce que Google voit du site, ce qui sera public (le comparateur et ses guides, la page de vente), le poids d'`index.html` |
-| `before30`, `founder`, `tests`, `-2` | le site Before 30 ; le pack Founder et le panel de testeurs ; le catalogue des tests |
+| `before30`, `founder`, `tests`, `-2`, `-3` | le site Before 30 ; le pack Founder et le panel de testeurs ; le catalogue des tests |
 
 ## L'essentiel de l'architecture
 
