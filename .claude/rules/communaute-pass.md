@@ -207,7 +207,15 @@ Orichalque, Diamant = Adamant ; Commun → Primordial comme ci-dessus).
   commentaire), sa bulle, et l'Activité de la Communauté ; un clic ouvre la publication en grand, le commentaire allumé
   (`cmnVoirCom`, `.cmn-vise`). **Sans la règle « mentions »** (refus `permission-denied` : `CMN.ko = 'regle'`), une publication qui te
   tague se voit quand même (la cloche lit `men` dans les publications qu'elle relève) ; un commentaire, seulement avec la règle.
-  Taguer rapporte un peu de Gloire (`tag`).
+  Taguer rapporte un peu de Gloire (`tag`). **Le relevé** (31 octobre 2026, bugs des notifications) : un à la fois (`CMN.vol` ; un
+  relevé demandé pendant un autre repart après — deux relevés en même temps posaient la même mention deux fois, en deux bulles),
+  les notifications relues après l'attente (un instantané d'un autre appareil a pu les remplacer), jamais deux fois le même
+  identifiant ; la photo (`notifs.menInit`) attend que les publications et les mots aient été lus au serveur (ou la règle
+  absente) ; les mots, seulement après une première lecture réussie (`notifs.menLu` : une lecture ratée au premier relevé faisait
+  arriver d'un coup toutes les mentions du mois) ; un mot déjà retenu depuis un jour s'efface (la lecture, sans ordre, n'en prend
+  que 50 : passé 50 mots gardés, une mention neuve pouvait n'être jamais lue) ; le texte cité, sans l'enveloppe d'une publication
+  (`cmnTexte`, `cmnPropre`) ; sans la règle, les publications qui te taguent sont cherchées aussi hors des 80 dernières de la
+  Communauté (`where('men','array-contains', moi)`, `limit(50)`), leur première lecture une photo (`notifs.menPo`). Test : `notifs.mjs`.
 - Test : `mentions.mjs` (1440 900, 390 844 : la liste — combobox, au clavier, à la souris, Tab, Échap, un pseudo inconnu —, le lien
   vers le profil, `men` et `mentions/` d'une publication et d'un commentaire, la cloche et sa bulle, relire sans doubler, l'Activité,
   un clic qui ouvre la publication, sans la règle ; au téléphone, la liste sur toute la largeur).

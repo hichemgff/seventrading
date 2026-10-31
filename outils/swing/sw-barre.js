@@ -257,6 +257,7 @@ function swnSansStop(d,N,P,now,neuf,o){
    passant en mode Swing. */
 function swnVeiller(){
   if(typeof currentUser==='undefined'||!currentUser||typeof getUserData!=='function'||typeof notifEtat!=='function')return;
+  if(typeof adminVueActive==='function'&&adminVueActive())return;   // la vue lecture seule d'un membre (admin)
   if(!swnSwing())return;
   var d=getUserData();if(!d)return;
   var N=notifEtat(d);if(N.swing===false)return;

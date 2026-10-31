@@ -50,7 +50,9 @@ const INSTALLER=(etat)=>{
       F.tx++;
       for(let essai=0;essai<5;essai++){
         const lus={};let ecrit=null;
-        const t={async get(r){lus[r.path]=JSON.stringify(db[r.path]);return snap(r.path)},set(r,v){verifier(r.path,v);ecrit=[r.path,clone(v)]}};
+        // set (l'écriture entière) et update (un champ : les notifications, jdNotifsEcrire), comme le vrai SDK.
+        const t={async get(r){lus[r.path]=JSON.stringify(db[r.path]);return snap(r.path)},set(r,v){verifier(r.path,v);ecrit=[r.path,clone(v)]},
+          update(r,v){verifier(r.path,v);const d=clone(db[r.path])||{};appliquer(d,v);ecrit=[r.path,d]}};
         const res=await fn(t);
         if(Object.keys(lus).some(k=>JSON.stringify(db[k])!==lus[k]))continue;
         if(F.refus)throw F.refus;

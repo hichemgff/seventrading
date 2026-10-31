@@ -1,7 +1,8 @@
 // Plusieurs onglets ou appareils sur le même compte (bug du 14 octobre 2026 : « j'ai ajouté ma séance et indiqué que mon
 // compte est cramé, mais ça me supprime ma séance et remet le compte en cours après quelques minutes »). Un Firestore
 // simulé, fidèle sur ce qui compte ici : transactions rejouées quand le document a changé, écoute (onSnapshot), écriture
-// d'un champ (updateDoc, increment) ; « l'autre appareil » écrit directement dans la base.
+// d'un champ (updateDoc, increment, et l'update d'une transaction : les notifications) ; « l'autre appareil » écrit directement
+// dans la base.
 //   node synchro.mjs [largeur hauteur]
 import {ouvrir,S} from './base.mjs';
 const W=+(process.argv[2]||1440), H=+(process.argv[3]||900);
@@ -22,12 +23,14 @@ await p.evaluate(()=>{
     async runTransaction(_,fn){
       F.tx++;
       for(let essai=0;essai<5;essai++){
-        const lus={};let ecrit=null;
-        const t={async get(r){lus[r.path]=JSON.stringify(db[r.path]);await new Promise(z=>setTimeout(z,F.lent||0));return snap(r.path)},set(r,v){ecrit=[r.path,clone(v)]}};
+        const lus={};let ecrit=null,champ=false;
+        // set (l'écriture entière, jdEcrire) et update (un champ : les notifications, jdNotifsEcrire), comme le vrai SDK.
+        const t={async get(r){lus[r.path]=JSON.stringify(db[r.path]);await new Promise(z=>setTimeout(z,F.lent||0));return snap(r.path)},set(r,v){ecrit=[r.path,clone(v)]},
+          update(r,v){const d=clone(db[r.path])||{};appliquer(d,v);ecrit=[r.path,d];champ=true}};
         const res=await fn(t);
         if(Object.keys(lus).some(k=>JSON.stringify(db[k])!==lus[k])){F.rejoue++;continue}
         if(F.refus){const e=F.refus;throw e}
-        if(ecrit){db[ecrit[0]]=ecrit[1];F.ecr++;notifier(ecrit[0])}
+        if(ecrit){db[ecrit[0]]=ecrit[1];F.ecr++;if(champ)F.maj++;notifier(ecrit[0])}
         return res;
       }
       throw Object.assign(new Error('Transaction aborted'),{code:'aborted'});

@@ -47,8 +47,13 @@ wow ». Déployé directement (sans aperçu). Rien n'a changé dans les rubrique
   Refuser), puis les likes, les commentaires et les nouveaux abonnés (« Suivre en retour »), rangés **Nouveau · Aujourd'hui ·
   Cette semaine · Plus tôt**, la vignette de la publication à droite (son image, sinon la courbe de sa séance, sinon le symbole de
   ce qu'elle est) ; un clic l'ouvre en grand (ou le profil). Les mêmes données que la cloche de l'app (`users/{uid}.notifs`) :
-  ouvrir l'Activité, c'est tout avoir vu (`cmxActOuvrir` : la pastille s'éteint, les bulles se rangent). Les annonces
-  économiques, les débriefs et les comptes restent à la cloche : ici, la vie sociale.
+  ouvrir l'Activité, c'est avoir vu ce qu'elle montre (`cmxActOuvrir` : sa pastille s'éteint, les bulles se rangent). Les annonces
+  économiques, les débriefs et les comptes restent à la cloche : ici, la vie sociale. **Depuis le 31 octobre 2026** (bug : sa
+  pastille comptait les notifications de la cloche qu'elle ne montre pas, et l'ouvrir les marquait lues) : sa pastille ne compte
+  que la vie sociale et les demandes (`cmxActNonLues`) ; l'ouvrir pose son propre seuil (`notifs.vuAct`, `cmxActVu`) — les
+  annonces, les comptes et les débriefs gardent leur pastille dans la cloche — ; ce qui arrive pendant qu'elle est ouverte est vu à
+  sa fermeture (`cmxActFermer`, `CMX.actTs`) ; elle ne se redessine que si elle change et garde la ligne du focus (le clavier, un
+  lecteur d'écran) ; aucune bulle tant qu'un panneau de la barre est ouvert (`CMX.ouvert`). Test : `notifs.mjs`.
 - **Les messages privés** (`messages.js` / `messages.css`, préfixe `cmm`, état `CMM`), comme ceux d'Instagram et d'iMessage — la
   rubrique `messages` (`soc.onglet`, pas d'onglet dans la piste : on y entre par l'avion de la barre, « Message » d'un profil ou
   la bulle d'un message reçu) :
@@ -78,6 +83,10 @@ wow ». Déployé directement (sans aperçu). Rien n'a changé dans les rubrique
       (`CMM.mServ`, pas le cache), et seulement s'il manque depuis 6 s (`CMM_PERDU_MS` : un autre appareil du même trader reçoit
       la conversation un instant avant le message) ; retirer son dernier message écrit la boîte d'abord (`dernier.r`), puis le
       retire (`CMM.retires`) : jamais « Pas arrivé » ;
+    - **l'écoute des conversations** (la boîte, la pastille, les bulles d'un message : `cmmDemarrer`) qui tombe sur une erreur
+      passagère repart seule (31 octobre 2026 : `cmmErreur`, 5 s, 15 s, 30 s, puis chaque minute, `CMM.essais`, `CMM.tR`, et
+      dès l'événement `online`) — avant, seulement en revenant dans la Communauté ; sans la règle (refus), rien ne repart.
+      Test : `notifs.mjs` ;
     - **l'écoute qui échoue repart d'elle-même** (`cmmEcouteEchec`, `CMM_RELANCES` : 0,7 s, 1,8 s, 4,5 s, 10 s, 25 s ; une
       génération `CMM.mGen` écarte les réponses d'une écoute d'avant) : rien pendant la première relance, « Nouvel essai en
       cours… » ensuite, puis **un bandeau sous le fil** (`cmmAlerteHTML`, `.cmm-alerte` : « Ces messages ne se lisent pas pour

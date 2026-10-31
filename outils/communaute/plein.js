@@ -203,7 +203,7 @@ function cmxPastille(id,n,lib,base){
   var b=e.parentNode;if(b&&b.setAttribute)b.setAttribute('aria-label',base+(n?', '+n+' '+lib+(n>1?'s':''):''));
 }
 function cmxBadges(){
-  var na=typeof notifNonLues==='function'?notifNonLues():0;
+  var na=cmxActNonLues();
   cmxPastille('cmx-n-act',na,'nouveauté','Activité');
   var nm=typeof cmmNonLus==='function'?cmmNonLus():0;
   cmxPastille('cmx-n-msg',nm,'conversation non lue','Messages');
@@ -238,6 +238,7 @@ function cmxPanneau(k){
     if(z)z.hidden=x!==k;
   });
   if(!k){
+    if(av==='act')cmxActFermer();
     pan.hidden=true;pan.classList.remove('on');CMX.actVu=null;
     if(av==='rech'&&typeof sfChercherFermer==='function')sfChercherFermer();
     var rb=CMX.retour;CMX.retour=null;
@@ -396,26 +397,46 @@ function cmxDefile(){
    Le cœur de la barre (comme sur Instagram) : les demandes d'abonnement à traiter, puis tes nouveautés — les likes, les
    commentaires, les nouveaux abonnés (« Suivre en retour ») — rangées Nouveau, Aujourd'hui, Cette semaine, Plus tôt, la
    vignette de la publication à droite ; un clic l'ouvre en grand (ou ouvre le profil). Les mêmes données que la cloche
-   de l'app (users/{uid}.notifs, barre.js) : ouvrir l'activité, c'est tout avoir vu (la pastille s'éteint). Les annonces
-   économiques, les débriefs et les comptes restent à la cloche de l'app : ici, la vie sociale. */
+   de l'app (users/{uid}.notifs, barre.js) : ouvrir l'activité, c'est avoir vu ce qu'elle montre (notifs.vuAct : sa pastille
+   s'éteint, et la cloche ne compte plus ces notifications). Les annonces économiques, les débriefs et les comptes restent à la
+   cloche de l'app, avec leur pastille : ici, la vie sociale. */
 var CMX_ACT_T={abonne:1,respect:1,com:1,signal:1};
+// Les données de la cloche (la vue lecture seule d'un membre garde celles de l'admin : ntfD, barre.js).
+function cmxActD(){return typeof ntfD==='function'?ntfD():(typeof getUserData==='function'&&getUserData())}
+// Ce que l'Activité montre et qui n'est pas vu : la vie sociale seule (bug du 31 octobre 2026 : sa pastille comptait les
+// annonces, les comptes, les débriefs… qu'elle ne montre pas), et les demandes à traiter.
+function cmxActVu(N){return Math.max(Number(N.vu)||0,Number(N.vuAct)||0)}
+function cmxActMontre(x){return !!(x&&CMX_ACT_T[x.t]&&(x.t!=='signal'||(typeof adminAutorise==='function'&&adminAutorise())))}
+function cmxActNonLues(){
+  var d=cmxActD();if(!d||typeof notifEtat!=='function')return 0;
+  var N=notifEtat(d),vu=cmxActVu(N);
+  return N.liste.filter(function(x){return cmxActMontre(x)&&x.ts>vu}).length+((typeof notif!=='undefined'&&notif.dem)||[]).length;
+}
 function cmxActOuvrir(){
-  var d=typeof getUserData==='function'&&getUserData();if(!d||typeof notifEtat!=='function')return;
+  var d=cmxActD();if(!d||typeof notifEtat!=='function')return;
   var N=notifEtat(d);
-  CMX.actVu=N.vu;
-  N.vu=Date.now();
+  CMX.actVu=cmxActVu(N);CMX.actTs=0;
+  // Ouvrir l'Activité, c'est avoir vu ce qu'elle montre (notifs.vuAct) — pas le reste de la cloche, qui garde sa pastille.
+  N.vuAct=Math.max(Number(N.vuAct)||0,Date.now());
   if(typeof notifSauver==='function')notifSauver(d);
   if(typeof notifBadge==='function')notifBadge();
   document.querySelectorAll('#ntf-banc .ntf-bul').forEach(function(b){if(typeof ntfBulleFermer==='function')ntfBulleFermer(b)});
   if(typeof notifRafraichir==='function')notifRafraichir();
 }
+// Ce qui est arrivé pendant que l'Activité était ouverte, et qu'elle a montré, est vu à sa fermeture (cmxPanneau).
+function cmxActFermer(){
+  var t=CMX.actTs||0;CMX.actTs=0;if(!t)return;
+  var d=cmxActD();if(!d||typeof notifEtat!=='function')return;
+  var N=notifEtat(d);if(t>(Number(N.vuAct)||0)){N.vuAct=t;if(typeof notifSauver==='function')notifSauver(d);if(typeof notifBadge==='function')notifBadge()}
+}
 function cmxActivite(){
   var z=document.getElementById('cmx-pan-act');if(!z)return;
-  var d=typeof getUserData==='function'&&getUserData();
+  var d=cmxActD();
   if(!d||typeof notifEtat!=='function'){z.innerHTML='';return}
-  var N=notifEtat(d), vu=CMX.actVu!=null?CMX.actVu:N.vu, now=Date.now();
+  var N=notifEtat(d), vu=CMX.actVu!=null?CMX.actVu:cmxActVu(N), now=Date.now();
   var dem=(typeof notif!=='undefined'&&notif.dem)||[];
-  var L=N.liste.filter(function(x){return x&&CMX_ACT_T[x.t]&&(x.t!=='signal'||(typeof adminAutorise==='function'&&adminAutorise()))});
+  var L=N.liste.filter(cmxActMontre);
+  if(CMX.ouvert==='act')L.forEach(function(x){if(x.ts>(CMX.actTs||0))CMX.actTs=x.ts});
   var minuit=new Date(todayISO()+'T00:00:00').getTime(), sem=minuit-6*864e5;
   var grp={neuf:[],auj:[],sem:[],tot:[]};
   L.forEach(function(x){var t=x.ts||0;(t>vu?grp.neuf:t>=minuit?grp.auj:t>=sem?grp.sem:grp.tot).push(x)});
@@ -426,8 +447,20 @@ function cmxActivite(){
   });
   if(!dem.length&&!L.length)h+='<div class="cmx-act-vide"><span class="cmx-act-vi">'+cmI('coeur')+'</span><b>Rien de neuf pour l’instant</b>'
     +'<span>Les likes, les commentaires et tes nouveaux abonnés arriveront ici.</span></div>';
-  z.innerHTML=h;
+  // Rien n'a changé : rien ne se redessine. Sinon, le focus du clavier (ou du lecteur d'écran) reste sur la même ligne
+  // (bug du 31 octobre 2026 : chaque relevé le faisait tomber sur la page).
+  if(z.__h===h&&z.childNodes.length)return;
+  var a=document.activeElement, F=null;
+  if(a&&a!==z&&z.contains(a)){var it=a.closest('.cmx-ai'),b0=it&&it.querySelector('.cmx-ai-b');
+    F={k:b0?b0.getAttribute('onclick'):'',c:a.classList.contains('cmx-ai-ok')?'.cmx-ai-ok':a.classList.contains('cmx-ai-non')?'.cmx-ai-non':a.classList.contains('cmx-pan-x')?'.cmx-pan-x':'.cmx-ai-b',
+      i:[].indexOf.call(z.querySelectorAll('.cmx-ai'),it)}}
+  z.innerHTML=h;z.__h=h;
   cmxActImages(z);
+  if(F){var el=null;
+    if(F.c==='.cmx-pan-x')el=z.querySelector('.cmx-pan-x');
+    else{var L2=[].slice.call(z.querySelectorAll('.cmx-ai')),m=L2.find(function(e){var x=e.querySelector('.cmx-ai-b');return x&&F.k&&x.getAttribute('onclick')===F.k});
+      m=m||L2[Math.min(Math.max(F.i,0),L2.length-1)];el=m&&(m.querySelector(F.c)||m.querySelector('.cmx-ai-b'))}
+    el=el||z.querySelector('.cmx-pan-x');if(el)try{el.focus({preventScroll:true})}catch(_){}}
 }
 function cmxActNom(uid){return (typeof sf!=='undefined'&&sf.noms&&sf.noms[uid])||(typeof notifNom==='function'?notifNom(uid):'Un trader')}
 function cmxActPost(pid){

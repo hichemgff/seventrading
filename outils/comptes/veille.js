@@ -144,9 +144,15 @@ function cvlNon(k,cle){
 
 /* ── Quand des trades arrivent : une notification par proposition nouvelle ── */
 function cvlVeiller(){
+  if(typeof adminVueActive==='function'&&adminVueActive())return;   // la vue lecture seule d'un membre (admin)
   var data=getUserData();if(!data||!data.accounts||typeof notifEtat!=='function')return;
   var N=notifEtat(data);N.nv=N.nv&&typeof N.nv==='object'?N.nv:{};
-  var neuf=[];
+  var neuf=[], menage=false;
+  // Ses clés « une fois » (« cv:<compte>|… ») sont à lui seul : la cloche ne les efface plus (bug du 31 octobre 2026, la même
+  // proposition revenait dix jours après). Il retire celles d'un compte qui n'est plus en cours, ou qui n'existe plus.
+  Object.keys(N.nv).forEach(function(c){if(c.indexOf('cv:')!==0)return;
+    var actif=Object.keys(data.accounts).some(function(k){var a=data.accounts[k];return a&&(a.state||'active')==='active'&&c.indexOf('cv:'+k+'|')===0});
+    if(!actif){delete N.nv[c];menage=true}});
   Object.keys(data.accounts).forEach(function(k){
     var P=null;try{P=cvlLire(k)}catch(_){P=null}
     if(!P)return;
@@ -154,7 +160,7 @@ function cvlVeiller(){
     N.nv[cle]=Date.now();
     neuf.push({id:'cv-'+k+'-'+P.cle,t:'compte',k:k,quoi:P.t,date:P.date,hm:P.s!=null?cvlHM(P.s):'',nom:typeof nomDe==='function'?nomDe(k):k,ts:Date.now()});
   });
-  if(!neuf.length)return;
+  if(!neuf.length){if(menage&&typeof notifSauver==='function')notifSauver(data);return}
   N.liste=neuf.concat(N.liste||[]).slice(0,40);
   if(typeof notifSauver==='function')notifSauver(data);
   if(typeof notifBadge==='function')notifBadge();

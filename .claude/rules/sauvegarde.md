@@ -3,6 +3,7 @@ paths:
   - "outils/sauvegarde/**"
   - "outils/tests/sauvegarde.mjs"
   - "outils/tests/synchro.mjs"
+  - "outils/tests/notifs.mjs"
   - "outils/tests/regles/sauvegarde.mjs"
 ---
 # Les données d'un membre, l'écriture dans Firestore et la sauvegarde
@@ -35,6 +36,22 @@ Note déplacée de CLAUDE.md le 26 octobre 2026, telle quelle. Elle se charge se
   dans `window.fbTx` : un test qui simule `window.fbFns.doc` retombe sur l'écriture simple d'autrefois (`jdEcrireUser`). En production
   depuis le 15 octobre 2026 : un onglet ouvert avant ce correctif garde l'ancien code jusqu'à son rechargement. Test : `synchro.mjs` (Firestore simulé : transactions
   rejouées, écoute, updateDoc ; l'autre appareil, l'onglet en retard, le même compte des deux côtés, la fiche ouverte, les refus).
+  **Les notifications** (31 octobre 2026, le n° 13 des bugs des notifications) : `jdSauverChamps` n'écrit plus le champ `notifs`
+  d'un bloc à l'aveugle (`updateDoc` : un appareil hors ligne qui ouvrait sa cloche mettait sa liste entière en file dans le SDK ;
+  au retour du réseau, elle effaçait ce que l'autre appareil avait fait entre-temps — « Tout effacer », une croix — et la
+  notification qui y était arrivée, et « vu » reculait). **Une transaction** (`jdNotifsEcrire`) relit le champ et le fusionne à
+  trois voies (`ntfFusion` de `outils/barre/barre.js` : la liste par identifiant, les abonnés et les mentions vues en ensembles —
+  ajouté d'un côté, ça reste ; retiré d'un côté, ça part —, « vu » et « vuAct » le plus récent, les clés « une fois » et les
+  publications suivies clé par clé) ; une seule à la fois (`JD_NTF` : une demande pendant le trajet repart après) ; hors ligne,
+  elle échoue sans bruit (ni bandeau ni copie : rien n'attend dans la file du SDK) et repart au retour du réseau (l'événement
+  `online`, la première nouvelle du serveur dans `jdSyncRecu`, sinon 5 s, 15 s, 30 s, puis chaque minute) ; refusée autrement,
+  l'écriture entière s'en charge, comme avant. La base suit ce que la transaction a écrit, figé dans la transaction. `jdFusion`
+  confie à `ntfFusion` un champ `notifs` changé des deux côtés (l'écoute, `jdEcrire`, la restauration d'une copie) ; un instantané
+  qui ne change que les notifications ne redessine plus la page (la cloche suit seule). Le champ ne garde rien en mémoire sans
+  l'écrire (une heure de relevé gardée ainsi faisait croire à une copie de secours qu'elle avait des changements à rendre). Les
+  Firestore simulés de `synchro.mjs` et `sauvegarde.mjs` ont l'`update` d'une transaction, comme le vrai SDK. Test : `notifs.mjs`
+  (deux appareils sur un même Firestore simulé : l'un hors ligne ouvre sa cloche, l'autre fait « Tout effacer », le premier revient ;
+  une notification arrivée sur l'autre pendant ce temps reste ; « vu » ne recule jamais).
   Un document plafonne à 1 Mo : les carnets (`pd.tv.trades`, ~160 octets par trade, copiés dans chaque
   compte d'un groupe linké) y vivent aussi.
 - **La sauvegarde : rien ne se perd** (`outils/sauvegarde/`, bug du 23 octobre 2026 rapporté par l'utilisateur pour le compte de
