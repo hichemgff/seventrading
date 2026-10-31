@@ -10,7 +10,7 @@ paths:
   - "outils/tests/mtnews.mjs"
   - "outils/tests/mt-news*.json"
 ---
-# Le Mode Trading, son assistant, les news expliquées, la bibliothèque (partie 1 sur 2)
+# Le Mode Trading, son assistant, les news expliquées, la bibliothèque (partie 1 sur 3)
 
 Note déplacée de CLAUDE.md le 26 octobre 2026, telle quelle. Elle se charge seule quand Claude lit ou modifie un fichier de ses chemins.
 
