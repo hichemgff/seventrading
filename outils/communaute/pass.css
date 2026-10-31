@@ -792,6 +792,8 @@ html.ps-fin-on{overflow:hidden}
 .ps-fs-a .ps-b{min-height:44px;padding:0 18px;font-size:15px}
 html.v2 .ps-fs .ps-b.ps-or{background:var(--ov-fond),var(--ov-teinte);color:var(--ov-txt);box-shadow:var(--ov-arete)!important}
 html.v2 .ps-fs .ps-b.ps-or:hover{background:var(--ov-fond-h),var(--ov-teinte);color:var(--ov-txt-h)}
+/* « Revoir le bilan » : sous la ligne de la fin de saison au Grand Livre (le lien du Pass, aligné sur le texte) */
+.ps-tx .ps-tx-bil{align-self:flex-start;padding:4px 0}
 @media (max-width:640px){
   .ps-ins-g{grid-template-columns:minmax(0,1fr)}
   #soc-host .cc-cl-nom .cc-cl-ins .ps-ins-i:nth-child(n+2){display:none}

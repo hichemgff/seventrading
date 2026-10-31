@@ -286,6 +286,33 @@ const f0=await p.evaluate(()=>{const C=psCalc(), P=C.P, r=psRecS(P,C.S), s=psSai
   const trv=psTravauxDe(Cf).filter(e=>e.fait&&!e.pris).length, suc=psSuccesDe(Cf).filter(e=>e.pret).reduce((t,e)=>t+e.atteint-e.pris,0);PS.finEnCours=0;
   return {piste,trv,suc,dr:P.dr,tx:P.tx.length,vuS:P.vu.s,ins:Object.keys(P.ins).length}});
 ok(f0.piste>=3&&f0.trv>=1&&f0.suc>=1&&f0.vuS==='S1','avant la fin : '+f0.piste+' cases de la piste, '+f0.trv+' travail, '+f0.suc+' paliers de succès attendent');
+/* Une fin de saison qui échoue en route (une erreur au premier travail, après la piste et les défis) : la saison 1 reste ouverte
+   (P.vu), psVerifierNiveau ne la fait plus passer à la 2, et le calcul suivant la reprend ; à l'arrivée, exactement l'état que donne
+   une fin sans erreur — rien de perdu, rien de donné deux fois. Ensuite, l'état d'avant la fin est rendu (la suite le reprend). */
+R=await p.evaluate(()=>{
+  const d=getUserData(), avant=JSON.parse(JSON.stringify(d.pass)), A=psSaisonId('S1');
+  // l'état, sans ce qui tient à l'instant ou à l'ordre (le Grand Livre, l'heure des insignes, le détail du bilan)
+  const canon=x=>Array.isArray(x)?(x.every(v=>v===null||typeof v!=='object')?x.slice().sort():x.map(canon)):x&&typeof x==='object'?Object.keys(x).sort().reduce((o,k)=>(o[k]=canon(x[k]),o),{}):x;
+  const etat=P=>{const c=JSON.parse(JSON.stringify(P));delete c.tx;c.ins=Object.keys(c.ins||{}).sort();Object.keys(c.sai||{}).forEach(s=>{const f=c.sai[s]&&c.sai[s].fin;if(f)c.sai[s].fin={n:f.n,g:f.g,l:f.l,f:f.f}});return JSON.stringify(canon(c))};
+  const reprendre=()=>{d.pass=JSON.parse(JSON.stringify(avant));PS.ver++;PS.memo=null;PS.don=null;PS.deMoi=null};
+  reprendre();psCalc();const ref=etat(psEtat()), refFin=!!(psEtat().sai.S1&&psEtat().sai.S1.fin);
+  reprendre();const vrai=psTravailReclamer, err=console.error;let n=0, r1=null, r2=null, r3=null;
+  window.psTravailReclamer=function(){if(++n===1)throw new Error('essai : une erreur en route');return vrai.apply(this,arguments)};
+  console.error=()=>{};
+  try{
+    psCalc();const P1=psEtat();r1={vu:P1.vu.s,fin:!!(P1.sai.S1&&P1.sai.S1.fin),donne:JSON.stringify(P1.rec)!==JSON.stringify(avant.rec)};
+    psVerifierNiveau();r2={vu:psEtat().vu.s,hist:JSON.stringify(psEtat().hist||{})===JSON.stringify(avant.hist||{})};
+    PS.ver++;PS.memo=null;psCalc();const P3=psEtat();
+    PS.finEnCours=1;const Cf=psCalcSaison(A);let reste=0;for(let k=1;k<=Cf.N.n;k++)['a','b'].forEach(v=>{if(psCase(Cf,k,v)==='pret')reste++});
+    r3={vu:P3.vu.s,fin:!!(P3.sai.S1&&P3.sai.S1.fin),reste,tr:psTravauxDe(Cf).filter(e=>e.fait&&!e.pris).length,suc:psSuccesDe(Cf).filter(e=>e.pret).length,
+      meme:etat(P3)===ref,lignes:P3.tx.filter(t=>t.k==='fin').length};
+  }finally{PS.finEnCours=0;window.psTravailReclamer=vrai;console.error=err}
+  reprendre();
+  return {n,refFin,r1,r2,r3};
+});
+ok(R.refFin&&R.n>=2&&R.r1.vu==='S1'&&!R.r1.fin&&R.r1.donne&&R.r2.vu==='S1'&&R.r2.hist,'une fin de saison qui échoue en route (la piste déjà remise) : la saison 1 reste ouverte, psVerifierNiveau ne la fait pas passer');
+ok(R.r3&&R.r3.vu==='S2'&&R.r3.fin&&R.r3.reste===0&&R.r3.tr===0&&R.r3.suc===0&&R.r3.lignes===1,'le calcul suivant la referme : plus rien à réclamer dans la saison 1, une ligne au Grand Livre');
+ok(R.r3&&R.r3.meme,'à l’arrivée, exactement l’état d’une fin sans erreur : rien de perdu, rien de donné deux fois');
 R=await p.evaluate(()=>{const C=psCalc(), P=C.P, A=psSaisonId('S1'), f=P.sai.S1&&P.sai.S1.fin, Cf=psCalcSaison(A);
   let reste=0;for(let n=1;n<=Cf.N.n;n++)['a','b'].forEach(v=>{if(psCase(Cf,n,v)==='pret')reste++});
   const t=P.tx.find(x=>x.k==='fin');
@@ -310,6 +337,14 @@ ok(R&&/Le Labyrinthe quantique/.test(R.txt)&&R.em&&/Niveau \d+/.test(R.txt)&&/Li
 ok(R&&/Rien ne se perd/.test(R.txt)&&/t’a été remis : \d+ récompenses/.test(R.desc||'')&&R.ins>=1,'ce qui a été remis (« '+(R&&R.desc)+' ») et l’insigne de la saison');
 ok(R&&/Ce qui commence : Saison 2 · Opération Toison d’or/.test(R.txt)&&!/[$€]/.test(R.txt),'ce qui commence : la saison 2 ; jamais un montant');
 ok(R&&R.ors.length===1&&/^Commencer la saison 2$/.test(R.ors[0])&&R.foc==='Commencer la saison 2'&&/Partager mon bilan de saison/.test(R.txt)&&R.vu,'« Partager mon bilan de saison », et « Commencer la saison 2 » (la capsule d’or, le focus)');
+// Les bulles de la cloche : celles d'avant (la relique, donnée par la fin de saison) s'en vont quand la feuille s'ouvre, et aucune
+// n'arrive par-dessus tant qu'elle est ouverte (la notification reste dans la cloche) ; la relique s'y dit « Fin de saison ».
+R=await p.evaluate(()=>{const N0=notifEtat(getUserData()).liste.length, lg=Object.keys(psEtat().ins).find(k=>/^lg:[a-z]+:S1$/.test(k)), b0=document.querySelectorAll('#ntf-banc .ntf-bul:not(.sort)').length;
+  psNotifier({id:'ps-i-essai-'+Date.now(),t:'pass',quoi:'insigne',ins:lg,ts:Date.now()});
+  const c=ntfContenu({t:'pass',quoi:'insigne',ins:lg});
+  return {b0,p:notifBullesPossibles(),b:document.querySelectorAll('#ntf-banc .ntf-bul:not(.sort)').length,l:notifEtat(getUserData()).liste.length-N0,c:{t:c.t,b:c.b.replace(/<[^>]+>/g,''),a:c.a.join(',')}}});
+ok(R.b0===0&&R.b===0&&!R.p&&R.l===1,'la feuille ouverte : aucune bulle de la cloche par-dessus (celles d’avant s’en vont, une nouvelle reste dans la cloche)');
+ok(R.c.t==='Fin de saison'&&/^La saison 1 se referme : ta relique de la ligue \S+ et ton bilan de saison t’attendent dans le Pass\.$/.test(R.c.b)&&R.c.a==='pass,saison','la relique dans la cloche : « '+R.c.t+' · '+R.c.b+' » (jamais une place du Classement)');
 await shot('fin');
 R=await p.evaluate(()=>({t:document.querySelectorAll('#ps-fin [title]').length,nat:document.querySelectorAll('#ps-fin select,#ps-fin input').length}));
 const dfin=await deborde('#ps-fin *');
@@ -319,10 +354,30 @@ ok(await p.evaluate(()=>!!(document.activeElement&&document.activeElement.closes
 const img=await p.evaluate(async()=>{const c=await psSaisonImage('S1');return c?{w:c.width,h:c.height}:null});
 ok(img&&img.w===1080&&img.h===1350,'le bilan de saison en image : 1080 × 1350');
 await p.keyboard.press('Escape');await p.waitForTimeout(400);
-R=await p.evaluate(()=>({on:document.getElementById('ps-fin').classList.contains('on'),fig:document.documentElement.classList.contains('ps-fin-on'),foc:!!(document.activeElement&&document.activeElement!==document.body)}));
-ok(!R.on&&!R.fig&&R.foc,'Échap la ferme, le focus revient');
+R=await p.evaluate(()=>({on:document.getElementById('ps-fin').classList.contains('on'),fig:document.documentElement.classList.contains('ps-fin-on'),foc:!!(document.activeElement&&document.activeElement!==document.body),bp:notifBullesPossibles()}));
+ok(!R.on&&!R.fig&&R.foc&&R.bp,'Échap la ferme, le focus revient (et les bulles de la cloche reviennent)');
 await p.evaluate(()=>{soc.onglet='pass';renderCommu()});await p.waitForTimeout(900);
 ok(await p.evaluate(()=>!document.getElementById('ps-fin').classList.contains('on')),'rouvrir le Pass : la feuille ne revient pas (une seule fois)');
+// « Revoir le bilan » : la ligne de la fin de saison au Grand Livre rouvre la feuille, autant de fois qu'on veut (vu ne change pas).
+await p.evaluate(()=>psOnglet('activite'));await p.waitForTimeout(700);
+R=await p.evaluate(()=>{const b=document.querySelector('#ps .ps-tx li.fin .ps-tx-bil');if(!b)return null;b.scrollIntoView({block:'center'});
+  return {t:b.textContent,lab:b.getAttribute('aria-label'),vu:psEtat().sai.S1.fin.vu,n:document.querySelectorAll('#ps .ps-tx-bil').length}});
+ok(R&&/^Revoir le bilan/.test(R.t)&&R.lab==='Revoir le bilan de la saison 1'&&R.n===1,'au Grand Livre, la ligne de la fin de saison : « Revoir le bilan »');
+await shot('revoir');
+{const vu0=R&&R.vu;await p.waitForTimeout(250);await p.click('#ps .ps-tx li.fin .ps-tx-bil');await p.waitForTimeout(700);
+ R=await p.evaluate(vu0=>({on:document.getElementById('ps-fin').classList.contains('on'),t:(document.getElementById('ps-fs-t')||{}).textContent,vu:psEtat().sai.S1.fin.vu===vu0,
+   part:/Partager mon bilan de saison/.test(document.getElementById('ps-fin').innerText)}),vu0);}
+ok(R.on&&R.t==='La saison 1 se referme'&&R.vu&&R.part,'un clic la rouvre : le bilan et « Partager mon bilan de saison » se revoient');
+await p.keyboard.press('Escape');await p.waitForTimeout(400);
+R=await p.evaluate(()=>{const a=document.activeElement;return {on:document.getElementById('ps-fin').classList.contains('on'),foc:!!(a&&(a.classList.contains('ps-tx-bil')||a.id==='ps-t-activite'))}});
+ok(!R.on&&R.foc,'Échap la ferme, le focus revient au Grand Livre');
+// Après une absence d'une saison entière (la 2 passée sans venir) : « Ce qui commence » et la capsule disent la saison en cours.
+R=await p.evaluate(()=>{const s1=Object.assign({},PS_SAISONS[1]), s2=Object.assign({},PS_SAISONS[2]);
+  PS_SAISONS[1].de=psDec(psAuj(),-30);PS_SAISONS[1].a=psDec(psAuj(),-1);PS_SAISONS[2].de=psAuj();
+  const div=document.createElement('div');div.innerHTML=psFinHTML(psSaisonId('S1'),psEtat());
+  const r={cur:psSaison().id,suiv:(div.querySelector('.ps-fs-suiv')||{}).textContent,or:(div.querySelector('.ps-or')||{}).textContent};
+  Object.assign(PS_SAISONS[1],s1);Object.assign(PS_SAISONS[2],s2);PS.ver++;PS.memo=null;return r});
+ok(R.cur==='S3'&&/^Ce qui commence : Saison 3 · /.test(R.suiv||'')&&R.or==='Commencer la saison 3','après une absence : « '+R.suiv+' », « '+R.or+' »');
 // La saison 1 rendue telle qu'avant (la suite du test la reprend).
 await p.evaluate(()=>{const d=getUserData();PS_SAISONS.forEach((s,i)=>Object.assign(s,window.__p5.sais[i]));d.pass=window.__p5.pass;d.notifs=window.__p5.notifs;PS.dem=window.__p5.dem;PS.insFile=[];
   clearTimeout(PS.tP);PS.ver++;PS.memo=null;PS.don=null;PS.deMoi=null;document.querySelectorAll('#ntf-banc>*').forEach(e=>e.remove());psOuvrir('saison');window.scrollTo(0,0)});

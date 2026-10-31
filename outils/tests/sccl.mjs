@@ -203,6 +203,16 @@ ok(ch.secs.indexOf('cc-chp')===ch.secs.indexOf('cc-lg')+1,'après les ligues de 
  ok(moi&&moi.ins===1&&/^Top 10 de la semaine du /.test(moi.tip[0]||'')&&autres.every(x=>x.ins===0),'ton insigne dans ta ligne ; sans insigne, rien');}
 ok(!/[$€]/.test(ch.txt),'aucun montant avec les champions et les insignes');
 await p.screenshot({path:S+'shots/sccl_champions_'+W+'.png',fullPage:true});
+// Deux traders se sont crus champions de la même semaine (chacun se classe d'après le dernier Pass publié des autres, qui peut avoir
+// du retard) : une seule carte, celle de qui a le plus d'alpha sur la semaine ; à égalité, les deux. Puis le Pass publié rendu.
+{const deux=await p.evaluate(async lw=>{const u3=__db['public/u3'].pass, sv=JSON.stringify(u3);
+   const voir=async()=>{soc.public=null;renderCommu();await new Promise(r=>setTimeout(r,1800));return [...document.querySelectorAll('#soc-host .cc-chp-c')].map(c=>(c.querySelector('.cc-chp-n b')||{}).textContent)};
+   u3.ins=['w1:'+lw];const a=await voir();
+   u3.wp=Object.assign({},u3.wp,{g:__db['public/u6'].pass.wp.g});const b=await voir();
+   Object.assign(u3,JSON.parse(sv));const c=await voir();
+   return {a,b,c}},lw);
+ ok(deux.a.join(',')==='QuantKid'&&deux.b.length===2&&deux.b.indexOf('QuantKid')>=0&&deux.b.indexOf('SniperNQ')>=0&&deux.c.join(',')==='QuantKid',
+   'deux champions de la même semaine : une seule carte, le plus d’alpha ('+deux.a.join(', ')+') ; à égalité, les deux ('+deux.b.join(', ')+')');}
 {let tous=true;for(const qui of ['tous','abos'])for(const x of ['jour','semaine','mois','tout']){
   await p.evaluate(([q,x])=>{soc.clBoard='gloire';soc.clQui=q;soc.periode=x;renderCommu()},[qui,x]);await p.waitForTimeout(80);
   if(/[$€]/.test(await p.evaluate(()=>document.getElementById('soc-host').innerText))){tous=false;console.log('  montant :',qui,x)}}

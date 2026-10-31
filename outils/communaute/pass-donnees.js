@@ -832,6 +832,11 @@ function psVerifierNiveau(){
   var C=psCalc();if(!C)return;
   var P=C.P, vu=P.vu;
   if(vu.s!==C.S.id){
+    // Une saison finie que la fin de saison n'a pas encore refermée (psFinale a échoué, ou ne pouvait pas encore tourner) :
+    // P.vu reste sur elle, ses jours ne s'élaguent pas, et le calcul suivant (le mémo expiré, PS.ver++) relance psFinale. Ce qui
+    // a déjà été remis est marqué au fur et à mesure : rien n'est donné deux fois, rien ne se perd.
+    var A0=vu.s?psSaisonId(vu.s):null, f0=A0&&P.sai&&P.sai[vu.s]&&P.sai[vu.s].fin;
+    if(A0&&A0.a<C.S.de&&!(f0&&typeof f0==='object'))return;
     // une saison qui finit : on garde son niveau (la fin de saison, psFinale, a d'habitude déjà écrit son bilan)
     if(vu.s&&vu.n&&!P.hist[vu.s])P.hist[vu.s]={n:vu.n,g:vu.g||0};
     P.vu={s:C.S.id,n:C.N.n,g:C.g};psSauver();return;

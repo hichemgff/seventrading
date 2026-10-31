@@ -638,9 +638,13 @@ function psActiviteHTML(C){
     var fin=t.k==='fin', ins=t.k==='insigne'&&t.ins&&psInsInfo(t.ins);
     var ic=ins?psInsMedHTML(t.ins,'mini'):fin?psI('eclat'):t.co?psCoffreSVG(t.co,'xs'):t.o?'<i class="ps-rd g" style="--c:'+psRareC(t.o)+'"></i>':psI(t.dr<0?'agora':'eclat');
     var v=(t.dr?'<b class="'+(t.dr<0?'moins':'')+'">'+(t.dr>0?'+':'−')+psNb(Math.abs(t.dr))+'</b>'+psI('drachme'):'')+(t.g?'<b>+'+psNb(t.g)+' alpha</b>':'');
-    // la fin de saison : ce qui a été remis, en une ligne (« 12 récompenses · 2 coffres · 1 objet »)
+    // la fin de saison : ce qui a été remis, en une ligne (« 12 récompenses · 2 coffres · 1 objet »), et le bilan à revoir
+    // (la feuille ne s'ouvre d'office qu'une fois : « Partager mon bilan de saison » reste ici)
     var sous=fin?psFinTxSous(t):(t.o&&psObjet(t.o)?(t.db?'Déjà à toi : ':'')+psObjet(t.o).nom+' · '+psRareNom(t.o):'');
-    return '<li'+(fin?' class="fin"':'')+'><span class="ps-tu">'+ic+'</span><span class="ps-tx-t"><b>'+esc(psTxLib(t))+'</b><em>'+esc(sous)+(t.ts&&typeof sfTemps==='function'?(sous?' · ':'')+esc(sfTemps(t.ts)):'')+'</em></span><span class="ps-tx-v">'+v+'</span></li>';
+    var bil=fin&&psSaisonId(t.s)&&C.P.sai&&C.P.sai[t.s]&&C.P.sai[t.s].fin&&typeof C.P.sai[t.s].fin==='object';
+    return '<li'+(fin?' class="fin"':'')+'><span class="ps-tu">'+ic+'</span><span class="ps-tx-t"><b>'+esc(psTxLib(t))+'</b><em>'+esc(sous)+(t.ts&&typeof sfTemps==='function'?(sous?' · ':'')+esc(sfTemps(t.ts)):'')+'</em>'
+      +(bil?'<button type="button" class="ps-lien ps-tx-bil" onclick="psFinRevoir(\''+t.s+'\')" aria-label="'+esc('Revoir le bilan de la saison '+psSaisonId(t.s).n)+'">Revoir le bilan'+psI('droite')+'</button>':'')
+      +'</span><span class="ps-tx-v">'+v+'</span></li>';
   }).join('');
   return psSec('Ton alpha, jour par jour','La saison '+esc(C.S.nom)+', du plus récent.',jours,'ps-sec-act')
     +psSec('Tes mouvements','Le Grand Livre : les récompenses, les coffres, la Néo-Agora.',tx?'<ul class="ps-tx">'+tx+'</ul>':'<p class="ps-vide-t">Rien encore.</p>','ps-sec-tx');
@@ -821,17 +825,19 @@ function psFinTxSous(t){
   var o=Array.isArray(t.os)?t.os.length:0;if(o)p.push(psPl(o,'objet'));
   return p.length?p.join(' · '):'Tout était déjà réclamé';
 }
-// La saison finie dont le bilan n'a pas encore été montré (la plus récente).
+// La saison finie la plus récente, si son bilan n'a pas encore été montré. Seulement elle : après une absence, le bilan d'une
+// saison plus ancienne ne vient pas après coup (il se revoit au Grand Livre, « Revoir le bilan »).
 function psFinEnAttente(P){
   P=P||(psPeut()?psEtat():null);if(!P||!P.sai)return null;
   var S=psSaison(), A=null;
-  Object.keys(P.sai).forEach(function(id){var x=P.sai[id], f=x&&x.fin;if(!f||typeof f!=='object'||f.vu)return;var s=psSaisonId(id);if(!s||s.a>=S.de)return;if(!A||s.n>A.n)A=s});
-  return A;
+  Object.keys(P.sai).forEach(function(id){var x=P.sai[id], f=x&&x.fin;if(!f||typeof f!=='object')return;var s=psSaisonId(id);if(!s||s.a>=S.de)return;if(!A||s.n>A.n)A=s});
+  return A&&!P.sai[A.id].fin.vu?A:null;
 }
 // Les insignes d'une saison : la relique de sa ligue finale, sa place.
 function psFinInsignes(P,A){var re=new RegExp('^(s(1|3|10)|lg:[a-z]+):'+A.id+'$');return psInsListe(P,60).filter(function(id){return re.test(id)}).sort(function(a,b){return a.charAt(0)===b.charAt(0)?0:a.charAt(0)==='s'?-1:1})}
 function psFinHTML(A,P){
-  var f=P.sai[A.id].fin, n=psEntier(f.n,PS_NMAX)||1, L=psLigue(n), B=f.rem||{}, S2=psSaison(psDec(A.a,1));
+  // ce qui commence : la saison en cours (après une absence d'une saison entière ou plus, ce n'est pas celle qui suivait)
+  var f=P.sai[A.id].fin, n=psEntier(f.n,PS_NMAX)||1, L=psLigue(n), B=f.rem||{}, S2=psSaison();
   var place=f.r>0&&f.nb>0?'<li><b>'+(f.r===1?'1er':f.r+'e')+'</b><em>sur '+psPl(f.nb,'trader')+'</em></li>':'';
   var rch=[];
   if(B.g)rch.push(psGl(B.g));if(B.dr)rch.push(psDr(B.dr,'p'));
@@ -863,9 +869,12 @@ function psFinOuvrir(A){
     ov.addEventListener('mousedown',function(e){if(e.target===ov)psFinFermer()})}
   PSU.finAvant=document.activeElement;PSU.finS=A.id;
   ov.innerHTML=psFinHTML(A,P);
-  // montrée une fois
-  P.sai[A.id].fin.vu=Date.now();psSauver();
+  // montrée une fois d'office (revue ensuite depuis le Grand Livre : rien à réécrire)
+  if(!P.sai[A.id].fin.vu){P.sai[A.id].fin.vu=Date.now();psSauver()}
   document.documentElement.classList.add('ps-fin-on');
+  // une bulle de la cloche arrivée juste avant ne reste pas par-dessus la feuille (elle reste dans la cloche ; d'autres n'arrivent
+  // pas tant qu'elle est ouverte : notifBullesPossibles, plus bas)
+  try{document.querySelectorAll('#ntf-banc .ntf-bul').forEach(function(b){if(typeof ntfBulleFermer==='function')ntfBulleFermer(b);else b.remove()})}catch(e){}
   ov.classList.remove('on');void ov.offsetWidth;ov.classList.add('on');
   var b=ov.querySelector('.ps-fs-a .ps-or');if(b)b.focus({preventScroll:true});
   return true;
@@ -879,6 +888,8 @@ function psFinFermer(commencer){
   }
   var b=PSU.finAvant;if(b&&b.isConnected&&b!==document.body)b.focus({preventScroll:true});else{var t2=document.getElementById('ps-t-'+PSU.onglet);if(t2)t2.focus({preventScroll:true})}
 }
+// « Revoir le bilan » (la ligne de la fin de saison au Grand Livre) : la même feuille, autant de fois qu'on veut.
+function psFinRevoir(sid){var A=psSaisonId(sid), o=document.getElementById('ps-ouv');if(!A||(o&&o.classList.contains('on')))return false;return psFinOuvrir(A)}
 // À l'ouverture du Pass : le bilan d'une saison finie, s'il n'a pas encore été montré (et rien d'autre par-dessus).
 function psFinPeutOuvrir(){
   var o=document.getElementById('ps-ouv'), f=document.getElementById('ps-fin');
@@ -1035,9 +1046,14 @@ function psTabBadge(){
   // Une notification du Pass (le niveau qui monte, un insigne gagné) : ce qu'elle dit, où elle mène.
   if(typeof ntfContenu==='function'){var bC=ntfContenu;ntfContenu=function(x){
     if(x&&x.t==='pass'&&x.quoi==='insigne'){var I=typeof psInsInfo==='function'?psInsInfo(x.ins):null;
+      // la relique de la ligue finale n'est pas une place du Classement : elle dit la fin de la saison
+      if(I&&I.k==='lg')return {t:'Fin de saison',b:'La saison '+esc(I.per.replace(/^Saison /,''))+' se referme : ta <b>'+esc(I.titre.charAt(0).toLowerCase()+I.titre.slice(1))+'</b> et ton bilan de saison t’attendent dans le Pass.',a:['pass','saison']};
       return {t:'Insigne',b:'<b>'+esc(I?I.nom:'Un insigne')+'</b> dans le Classement de l’alpha. Ton insigne t’attend dans le Pass, avec tes succès.',a:['pass','succes']}}
     if(x&&x.t==='pass'){var L=psLigue(x.n||1);return {t:'Niveau '+(x.n||''),b:'Tu passes au <b>niveau '+(x.n||'')+'</b> de la saison '+esc(psSaison().nom)+' (ligue '+L.nom+'). Tes récompenses t’attendent dans le Pass.',a:['pass']}}
     return bC.apply(this,arguments)}}
+  // La feuille de fin de saison ouverte : aucune bulle par-dessus (elle ne couvre pas son haut ; la notification reste dans la
+  // cloche), comme pour les autres fenêtres de l'app.
+  if(typeof notifBullesPossibles==='function'){var bNB=notifBullesPossibles;notifBullesPossibles=function(){if(document.documentElement.classList.contains('ps-fin-on'))return false;return bNB.apply(this,arguments)}}
   if(typeof notifAller==='function'){var bA=notifAller;notifAller=function(type,id){if(type==='pass'){if(typeof notifFermer==='function')notifFermer();
     psOuvrir(id&&PS_ONGLETS.some(function(o){return o[0]===id})?id:'saison');return}return bA.apply(this,arguments)}}
   // Mon profil (la Communauté) : la carte de trader, à côté de l'Aperçu.

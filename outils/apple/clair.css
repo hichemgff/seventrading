@@ -53,6 +53,9 @@ html.v2.clair #soc-host .cc-pod-c:not(.vide){--jd-cs:dark;color-scheme:dark;colo
 html.v2.clair #ps .ps-barre::before{background:linear-gradient(180deg,#EBEBF0 calc(100% - 18px),rgba(235,235,240,0))}
 html.v2.clair #ps .ps-plq{background:rgba(255,255,255,.9);border:1px solid rgba(60,60,67,.12)}
 html.v2.clair #ps .ps-plq-av{--jd-cs:dark;color-scheme:dark}
+/* La feuille de fin de saison (« La saison 1 se referme ») : le voile des fenêtres de l'app en clair (.modal-overlay) — sa jumelle
+   blanche posait la feuille blanche sur une page blanche, qu'un filet seul séparait. */
+html.v2.clair .ps-fs{background:rgba(0,0,0,.405)}
 /* Les pastilles des jours du calendrier (payout, dépense, jalon) : le gris 5 d'Apple, pour que leur montant vert ou
    rouge se lise sur le clair. */
 html.v2.clair :is(#kal,#kal-home) .kal-j-ic i{background:#E5E5EA!important}

@@ -1029,13 +1029,20 @@ function ccClInsHTML(x){
    Jamais un montant ; rien s'il n'y a personne. */
 function ccChampionsHTML(){
   if(typeof psInsInfo!=='function'||typeof psLirePublic!=='function'||typeof psAuj!=='function')return '';
-  var moi=currentUser&&currentUser.uid, auj=psAuj(), lw=psDec(psLundi(auj),-7), mp=psMoisAvant(auj).k;
+  var moi=currentUser&&currentUser.uid, auj=psAuj(), lw=psDec(psLundi(auj),-7), MA=psMoisAvant(auj), mp=MA.k;
   var L=(soc.public||[]).filter(function(u){return u&&u.uid&&u.visible&&u.stats&&!u.prive}), C=[];
   ['w1:'+lw,'m1:'+mp].forEach(function(id){
-    var n=0;L.forEach(function(u){
-      if(n>=3)return;var p=null;try{p=u.uid===moi&&typeof psDe==='function'?psDe(moi):(u.pass?psLirePublic(u.pass):null)}catch(e){}
-      if(p&&(p.ins||[]).indexOf(id)>=0){n++;C.push({uid:u.uid,pseudo:u.pseudo||'Trader',moi:u.uid===moi,id:id})}
+    // Chacun se classe seul, d'après le dernier Pass publié des autres : un trader dont la publication avait du retard a pu se
+    // croire 1er. Un seul champion par période : celui qui a le plus d'alpha sur elle (les ex aequo restent ensemble).
+    var w=id.charAt(0)==='w', T=[];
+    L.forEach(function(u){
+      var p=null;try{p=u.uid===moi&&typeof psDe==='function'?psDe(moi):(u.pass?psLirePublic(u.pass):null)}catch(e){}
+      if(!p||(p.ins||[]).indexOf(id)<0)return;
+      var g=0;try{g=u.uid===moi?(w?psAlphaEntre(lw,psDec(lw,6)):psAlphaEntre(MA.de,MA.a)):psInsAlphaDe(u.pass,w?'w':'m',w?lw:mp)}catch(e){}
+      T.push({uid:u.uid,pseudo:u.pseudo||'Trader',moi:u.uid===moi,id:id,g:g});
     });
+    var max=T.reduce(function(m,c){return Math.max(m,c.g)},0);
+    T.filter(function(c){return c.g===max}).slice(0,3).forEach(function(c){C.push(c)});
   });
   if(!C.length)return '';
   return '<section class="cc-chp" aria-label="Les champions de l’alpha"><h3>Les champions de l’alpha<span>La semaine dernière et le mois dernier</span></h3>'
