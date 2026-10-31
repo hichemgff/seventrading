@@ -3,11 +3,15 @@
 // concernant les news, beaucoup d'erreurs […] il faut être très bon là-dessus ».
 //   node mtnews.mjs
 // Ce qu'il vérifie :
-//  · la batterie mt-news-cas.json (633 titres, 18 annonces, écrits à la main) : 100 % des attentes, aucun verdict à l’envers —
-//    dont V1–V101, les titres de la revue du 31 octobre 2026 (verbes qui renversent le sens, Fed, VIX), et H1- à H4-, quatre jeux
-//    de titres neufs écrits avant de passer dans le moteur (mesures : voir la note trading-2, « La revue du 31 octobre ») ;
+//  · la batterie mt-news-cas.json (1 128 titres, 29 annonces, écrits à la main) : 100 % des attentes, aucun verdict à l’envers —
+//    dont V1–V101, les titres de la revue du 31 octobre 2026 (verbes qui renversent le sens, Fed, VIX), H1- à H4-, quatre jeux
+//    de titres neufs écrits avant de passer dans le moteur, RT1- (la red team n° 1 : 80 cas et 40 paraphrases de ses motifs) et
+//    H5- à H8-, quatre jeux neufs écrits pendant sa correction (mesures : voir la note trading-2) ; une annonce peut imposer le
+//    contexte de la Fed (k), un titre dire ce qu'il accepte dans le contexte « inflation » (vInf) ;
+//  · jamais « Lecture sûre » quand le moteur a lu une négation, un renversement, un « mais », un frein ou une condition ;
+//  · la red team n° 1 : les textes (une hausse écartée n'ouvre pas la porte aux baisses, un rendez-vous n'a encore rien dit…) ;
 //  · les verbes qui renversent le sens (« halts strikes », « talks collapse », « ends QT »), le VIX, la Fed devant la justice ;
-//  · les 22 cas du contexte de la Fed (une Fed qui penche vers une hausse, une baisse attendue, un statu quo, inconnu ; les chiffres
+//  · les 26 cas du contexte de la Fed (une Fed qui penche vers une hausse, une baisse attendue, un statu quo, inconnu ; les chiffres
 //    et « garder les taux inchangés », « colombe » quand la Fed penche vers une hausse) ;
 //  · les tournures de la Fed (négations, doubles négations, « mais », conditions), la pression politique sur la Fed (un
 //    responsable politique n'est pas la Fed), une nomination, qui parle des droits de douane ;
@@ -54,7 +58,8 @@ J.fil.forEach(c=>{n++;const A=lire(c.t,c.f,c.r),e=c.exp||{},pb=[];
   if(e.amp&&!e.amp.includes(A.ampleur))pb.push('ampleur '+A.ampleur);
   if(e.coherent){const L=lec(A);if((/peu d’effet/i.test(L.nq)&&A.verdict!=='neutre')||(/plutôt défavorable/i.test(L.nq)&&A.verdict!=='defavorable'))pb.push('texte « '+L.nq+' » / '+A.verdict)}
   if(pb.length)ko.push(c.id+' '+c.t.slice(0,60)+' → '+pb.join(', '))});
-J.cal.forEach(c=>{n++;const e=Object.assign({id:'cal-'+c.id,ts:Date.now()+(c.r?-600e3:3600e3)},c.e),A=evt(e,c.r),x=c.exp||{},pb=[],L=lec(A);
+J.fil.filter(c=>c.vInf).forEach(c=>{regime('inflation');const A=lire(c.t,c.f,c.r);regime('');if(!c.vInf.includes(A.verdict)){ko.push(c.id+' [inflation] → '+A.verdict);if(inverse(A.verdict,c.vInf))opp++}});
+J.cal.forEach(c=>{n++;regime(c.k||'');const e=Object.assign({id:'cal-'+c.id,ts:Date.now()+(c.r?-600e3:3600e3)},c.e),A=evt(e,c.r),x=c.exp||{},pb=[],L=lec(A);regime('');
   if(x.v&&!x.v.includes(A.verdict)){pb.push('verdict '+A.verdict);if(inverse(A.verdict,x.v))opp++}
   if(x.ind&&(!A.ind||A.ind.k!==x.ind))pb.push('indicateur '+(A.ind&&A.ind.k));
   if(x.amp&&!x.amp.includes(A.ampleur))pb.push('ampleur '+A.ampleur);
@@ -67,7 +72,7 @@ ok(!ko.length&&!opp,'la batterie : '+(n-ko.length)+' cas sur '+n+' justes, '+opp
 // ══════════ 2. Le contexte de la Fed : le verdict d'un chiffre à double tranchant ══════════
 const kr=[];let nr=0;
 J.regimes.forEach(R=>{regime(R.k);R.cas.forEach(c=>{nr++;const A=lire(c.t);if(A.verdict!==c.v)kr.push('['+(R.k||'inconnu')+'] '+c.t.slice(0,58)+' → '+A.verdict+' (attendu '+c.v+')')})});
-ok(!kr.length&&nr===22,'le contexte de la Fed : '+(nr-kr.length)+' cas sur '+nr+(kr.length?' — '+kr.join(' | '):''));
+ok(!kr.length&&nr===26,'le contexte de la Fed : '+(nr-kr.length)+' cas sur '+nr+(kr.length?' — '+kr.join(' | '):''));
 regime('inflation');
 {const A=lire('US Non Farm Payrolls Actual 254K (Forecast 140K, Previous 159K)'),L=lec(A),R=ctx.mtNxRegime();
   ok(R.k==='inflation'&&/55 %/.test(R.txt)&&/contrats fed funds/.test(R.txt)&&A.verdict==='defavorable'&&/selon le contexte de la Fed/.test(L.cf.t)&&L.cf.k==='moyenne'&&L.nu.some(x=>x===R.txt),
@@ -131,6 +136,22 @@ ok(!kt.length,'les tournures de la Fed : '+(TOUR.length-kt.length)+' sur '+TOUR.
     k=X('Fed cuts rates by 25 bps, Powell says December cut not a foregone conclusion');
   ok(p.A.verdict==='defavorable'&&q.A.verdict==='defavorable'&&!q.A.lec.neg&&k.A.verdict==='defavorable'&&/pause/.test(k.L.sens)&&m.A.verdict==='defavorable'&&m.L.cf.k!=='haute'&&/^Le marché recule après Powell/.test(m.L.sens),
     '« not a foregone conclusion », « doesn’t think policy is restrictive », une baisse suivie d’un message faucon : défavorables ; un verdict lu dans le mouvement du marché n’est jamais « sûr » (« '+m.L.sens+' »)');}
+
+// ══════════ 3 ter. La red team n° 1 (31 octobre 2026) : la fiabilité, les textes ══════════
+{const nbs=x=>String(x).replace(/[\u00a0\u202f]/g,' ');regime('');const sur=J.fil.filter(c=>{const A=lire(c.t,c.f,c.r),L=A.lec;return L.conf==='haute'&&(L.neg||L.inv||L.contraste||L.cond||L.renie||L.frein)}).map(c=>c.id);
+  ok(!sur.length,'jamais « Lecture sûre » après une négation, un renversement, un « mais », un frein ou une condition'+(sur.length?' — '+sur.join(', '):''));
+  const X=t=>{const A=lire(t);return {A,L:lec(A)}},j=X("Fed's Jefferson: I don't see the need to raise rates at this point."),k=X("Fed's Collins: Another cut isn't off the table, but the bar is high"),
+    p=X("Fed's Powell to speak on economic outlook at 12:30 ET"),c=X('Commerce opens Section 232 investigation into semiconductor imports'),r=X('Kremlin: Putin backs away from pledge to halt strikes on energy sites'),
+    s=X('Stocks hold steady ahead of Nvidia earnings'),h=X('$AAPL Apple Q4 Earnings'),m=X('Microsoft to slow or pause some early-stage data center projects $MSFT'),a=X('Microsoft Q1 Azure Growth 39% vs. Est. 37% $MSFT'),
+    b=X('PBoC cuts reserve requirement ratio by 50 bps to support growth'),d=X('Bessent: Treasury could exhaust extraordinary measures by mid-August'),f=X('Fed trims rates by a quarter point');
+  ok(j.A.verdict==='favorable'&&/une hausse de taux s’éloigne/.test(j.L.sens)&&j.L.mc[0].t==='Hausse de taux moins probable'&&k.A.verdict==='defavorable'&&/les baisses de taux s’éloignent/.test(k.L.sens)&&k.L.nu.some(x=>/the bar is high/.test(x))
+    &&!/baisses de taux/.test(j.L.sens),'une hausse écartée n’ouvre pas la porte aux baisses (« '+j.L.sens+' ») ; un frein après le « mais » (« '+k.L.sens+' »)');
+  ok(p.A.verdict==='neutre'&&p.A.ampleur==='faible'&&p.A.niv!=='important'&&/rien n’est encore dit/.test(p.L.sens)&&h.A.niv!=='important'&&/pas encore les chiffres/.test(h.L.sens)&&/point de séance/.test(s.L.sens)&&s.A.theme==='marche',
+    'un rendez-vous n’a encore rien dit (« '+p.L.sens+' ») ; un en-tête de résultats sans chiffre (« '+h.L.sens+' ») ; « ahead of Nvidia earnings » est un point de séance');
+  ok(c.A.verdict==='defavorable'&&/enquête commerciale américaine \(Section 232\)/.test(c.L.sens)&&r.A.verdict==='defavorable'&&/apaisement promis est abandonné/.test(r.L.sens)&&d.A.theme==='budget'&&d.A.verdict==='defavorable'
+    &&m.A.verdict==='defavorable'&&m.L.mc&&m.L.mc[0].t==='Dépenses d’IA'&&m.L.mc[0].d===-1&&/croissance d’Azure de 39 % contre 37 % attendus \(\+2 points\)/.test(nbs(a.L.sens))&&b.A.verdict==='favorable'&&b.A.ampleur==='faible'&&/soutient son économie/.test(b.L.sens)
+    &&/Une baisse soutient d’habitude le Nasdaq/.test(f.L.sens)&&!/message/.test(f.L.sens),
+    'les textes : une enquête américaine, un apaisement abandonné, le plafond de la dette, des investissements d’IA freinés, une marge en points, la Chine qui soutient son économie, une décision sans message');}
 
 // ══════════ 4. Les unités et l'écart écrit à la française ══════════
 const nb=s=>String(s).replace(/[  ]/g,' ');
