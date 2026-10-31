@@ -156,7 +156,10 @@ Note déplacée de CLAUDE.md le 26 octobre 2026, telle quelle. Elle se charge se
     facture). Aucune n'entre dans le barème d'un relevé Tradovate, la synchro Tradovate ni le monde. Deux firmes distinctes du
     comparateur ne se rangent jamais l'une sous l'autre par leur nom (`firmRoot` d'`index.html`, `firmCpfId` : « Tradeify 247 »
     n'est pas « Tradeify », ni « The5ers Futures » « The5ers » — dans Cycles, les Statistiques, les Objectifs, la comptabilité) ;
-    « Funded Next » et « FundedNext » (la firme de CFD) ont la même clé de nom : là, seul `acc.cpf.f` les distingue.
+    « Funded Next » et « FundedNext » (la firme de CFD) ont la même clé de nom : là, seul `acc.cpf.f` les distingue. Depuis le
+    31 octobre 2026, chaque section range par **la firme canonique** (`jdFirmeCanon` d'`index.html` → `cpfPfCanon` : la lecture de
+    `cpfPfTrouver` qui ne devine jamais entre deux firmes, sa clé `firmKey(id)` et son nom officiel ; voir « Une prop firm, un
+    nom » dans `propfirms-cycles.md`).
   - **Les guides** : la bibliothèque suit le mode (`cpfGFiltres` : les pastilles des marchés de ses firmes — Futures, Forex et CFD,
     Crypto —, sur Futures en ouvrant le Scalping, `cpf.gf` ; le guide d'une firme hors du mode n'a pas « Ses comptes dans le
     comparateur ») ; en Scalping, les textes de la firme pour le scalping (`cpfGuideTxt`, voir plus haut) ; un texte des données qui

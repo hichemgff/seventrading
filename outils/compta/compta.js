@@ -64,6 +64,12 @@ function cpComptesDuMonde(data,m){
   return o;
 }
 function cpCle(nom){var k=typeof firmKey==='function'?firmKey(nom):String(nom||'').toUpperCase();return k||'_'}
+/* La firme d'une ligne, pour ranger par firme (les cartes « Par prop firm », le filtre et le menu du journal, les lots, le lien
+   d'un achat à son compte) : la firme canonique d'index.html (jdFirmeCanon) — « Lucid », « LUCID TRADING » et « Lucid Trading »
+   ne font qu'une, sous la clé de la firme du comparateur et son nom officiel ; un nom inconnu, sa clé à plat (cpCle) et son
+   orthographe, comme avant. cpCle reste la clé à plat d'un texte (la lecture des captures et des factures, ajout.js). */
+function cpFirmeCle(nom){var k=typeof jdFirmeCle==='function'?jdFirmeCle(nom):'';return k||cpCle(nom)}
+function cpFirmeNom(nom){var t=String(nom==null?'':nom).trim();if(!t)return '';return (typeof jdFirmeTexte==='function'?jdFirmeTexte(t):'')||t}
 function cpPlur(n,s,p){return n+' '+(n>1?(p||s+'s'):s)}
 function cpMoisCourt(k){
   var d=new Date(k+'-01T00:00:00');
@@ -170,12 +176,12 @@ function cpRattraperLiens(data){
     if(!e||(e.cle&&A[e.cle]))return;
     var v=String(e.account||'').trim();
     if(!v||A[v]||parNom[v.toLowerCase()]||!cpAchat(e)||!(Number(e.price)>0))return;
-    var f=cpCle(e.propfirm), d=String(e.date||'').slice(0,10);
+    var f=cpFirmeCle(e.propfirm), d=String(e.date||'').slice(0,10);
     var C=Object.keys(A).filter(function(k){
       var a=A[k];if(!a||pris[k]||String(a.createdAt||'').slice(0,10)!==d)return false;
       if(a.phase==='funded'&&a.sourceChallengeName&&A[a.sourceChallengeName])return false;   // un financé né d'un challenge ne s'achète pas
       var F=typeof cpaFirmeDe==='function'?cpaFirmeDe(a.propFirm):null;
-      return cpCle(F?F.nom:a.propFirm)===f||cpCle(a.propFirm)===f;
+      return cpFirmeCle(F?F.nom:a.propFirm)===f||cpFirmeCle(a.propFirm)===f;
     });
     if(C.length===1){e.cle=C[0];e.account=nm(C[0]);pris[C[0]]=1;ch=true}
   });
@@ -301,7 +307,7 @@ function cpStatutFocus(){var t=document.querySelector('#cpj-ov.on .cp-stp')||doc
 /* Les comptes suivis de la même firme qui n'ont pas encore leur ligne d'achat :
    relier la ligne à l'un d'eux fait suivre le statut tout seul. */
 function cpReliables(r){
-  var data=getUserData()||{}, A=data.accounts||{}, k=cpCle(r.propfirm), pris={};
+  var data=getUserData()||{}, A=data.accounts||{}, k=cpFirmeCle(r.propfirm), pris={};
   (data.accounting.expenses||[]).forEach(function(e){if(e.account)pris[String(e.account).trim().toLowerCase()]=1;if(e.cle)pris[String(e.cle).toLowerCase()]=1});
   return Object.keys(A).filter(function(n){
     var a=A[n];if(!a||cpDemo(a))return false;   // un compte démo n'a pas d'achat à relier
@@ -309,7 +315,7 @@ function cpReliables(r){
     var nm=typeof nomCompte==='function'?nomCompte(a):n;
     if(pris[String(nm).toLowerCase()]||pris[n.toLowerCase()])return false;
     var F=typeof cpaFirmeDe==='function'?cpaFirmeDe(a.propFirm):null;
-    return !k||k==='_'||cpCle(F?F.nom:a.propFirm)===k||cpCle(a.propFirm)===k;
+    return !k||k==='_'||cpFirmeCle(F?F.nom:a.propFirm)===k||cpFirmeCle(a.propFirm)===k;
   }).slice(0,6);
 }
 function cpRelierHTML(r){
@@ -343,8 +349,8 @@ function cpStats(exp,pay){
   var data=getUserData()||{}, I=cpIndexComptes(data);
   var S={spent:0,payout:0,achats:0,val:0,paid:0,cours:0,cram:0,sans:0,nPay:pay.length,demande:0,approx:false,firmes:{}};
   var F=function(nom){
-    var k=cpCle(nom);
-    return S.firmes[k]||(S.firmes[k]={cle:k,nom:String(nom||'').trim(),spent:0,payout:0,achats:0,val:0,paid:0,nPay:0});
+    var k=cpFirmeCle(nom);
+    return S.firmes[k]||(S.firmes[k]={cle:k,nom:cpFirmeNom(nom),spent:0,payout:0,achats:0,val:0,paid:0,nPay:0});
   };
   exp.forEach(function(e){
     var f=F(e.propfirm), v=Number(e.price)||0;
@@ -757,7 +763,7 @@ function cpLier(host){
 function cpGroupeCle(r){
   if(r.lot)return 'L'+r.lot;
   if(r.price==null)return '';
-  return 'A'+(r.date||'')+'|'+cpCle(r.propfirm)+'|'+(Number(r.price)||0)+'|'+String(r.comment||'').trim().toLowerCase();
+  return 'A'+(r.date||'')+'|'+cpFirmeCle(r.propfirm)+'|'+(Number(r.price)||0)+'|'+String(r.comment||'').trim().toLowerCase();
 }
 var CP_LOTS={};
 
@@ -819,17 +825,17 @@ function cpPlus(kind,n){CP[kind].n=n?CP[kind].n+n:1e6;cpJournal(kind)}
 function cpCsv(kind){
   var st=CP[kind], L=cpLignes(kind), q=String(st.q||'').trim().toLowerCase();
   var f=function(r){
-    if(st.firme&&cpCle(r.propfirm)!==st.firme)return false;
-    return !q||[r.propfirm,r.account,cpjCompte(r.account),r.comment,r.date,r.price,r.amount,r.brut].some(function(v){return String(v==null?'':v).toLowerCase().indexOf(q)>=0});
+    if(st.firme&&cpFirmeCle(r.propfirm)!==st.firme)return false;
+    return !q||[r.propfirm,cpFirmeNom(r.propfirm),r.account,cpjCompte(r.account),r.comment,r.date,r.price,r.amount,r.brut].some(function(v){return String(v==null?'':v).toLowerCase().indexOf(q)>=0});
   };
   var c=function(v){v=String(v==null?'':v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
   var n=function(v){return (Number(v)||0).toFixed(2).replace('.',',')};
   var lignes, I=window.CP_IDX=cpIndexComptes(getUserData()||{});
   if(st.ong==='pay')lignes=[['Date','Prop firm','Compte','Demandé ($)','Reçu ($)','Frais ($)','Statut','Reçu le','Commentaire']].concat(L.attP.concat(L.pay).filter(f).map(function(r){
-    var b=Number(r.brut)||0;return [r.date,r.propfirm,cpjCompte(r.account),b?n(b):'',n(r.amount),b?n(b-(Number(r.amount)||0)):'',cpAttente(r)?'En attente':'Reçu',cpAttente(r)?'':r.recuLe||'',r.comment]}));
+    var b=Number(r.brut)||0;return [r.date,cpFirmeNom(r.propfirm),cpjCompte(r.account),b?n(b):'',n(r.amount),b?n(b-(Number(r.amount)||0)):'',cpAttente(r)?'En attente':'Reçu',cpAttente(r)?'':r.recuLe||'',r.comment]}));
   else lignes=[['Date','Prop firm','Compte','Prix ($)','Statut','Commentaire']].concat(L.exp.filter(f).map(function(r){
     var x=cpAchat(r)?cpIssue(I,r):{etat:'act'};
-    return [r.date,r.propfirm,cpjCompte(r.account),n(r.price),x.etat==='act'?CP_NATURES[cpNature(r)]:x.etat?CP_ETATS[x.etat][0]+(x.lie?' (compte)':''):'',r.comment]}));
+    return [r.date,cpFirmeNom(r.propfirm),cpjCompte(r.account),n(r.price),x.etat==='act'?CP_NATURES[cpNature(r)]:x.etat?CP_ETATS[x.etat][0]+(x.lie?' (compte)':''):'',r.comment]}));
   var txt='﻿'+lignes.map(function(l){return l.map(c).join(';')}).join('\r\n');
   var per=kind==='m'?currentMonth:(CP.g.per==='tout'?'tout':CP.g.per==='12'?'12-mois':CP.g.per);
   var lien=document.createElement('a');
@@ -910,7 +916,7 @@ function cpjPointsHTML(rows){
 /* Le titre, la ligne du dessous et le montant d'une unité. */
 function cpjInfos(u,o){
   o=o||{};
-  var r=u.rows[0], lot=u.rows.length>1, F=String(r.propfirm||'').trim(), d=cpjDateCourte(r.date,o.annee), X={sous:[],mtS:'',etat:null,pts:''};
+  var r=u.rows[0], lot=u.rows.length>1, F=cpFirmeNom(r.propfirm), d=cpjDateCourte(r.date,o.annee), X={sous:[],mtS:'',etat:null,pts:''};
   if(u.t==='pay'){
     var grp=typeof cptaGroupe==='function'&&cptaGroupe(r), v=Number(r.amount)||0, b=Number(r.brut)||0;
     X.titre=grp?(String(r.comment||'').trim().split(' · split')[0]||'Payout groupé'):'Payout · '+(cpjCompte(r.account)||F||'—');
@@ -998,9 +1004,9 @@ function cpJournal(kind){
   var st=CP.g, L=cpLignes('g');
   var q=String(st.q||'').trim().toLowerCase();
   var filtre=function(r){
-    if(st.firme&&cpCle(r.propfirm)!==st.firme)return false;
+    if(st.firme&&cpFirmeCle(r.propfirm)!==st.firme)return false;
     if(!q)return true;
-    return [r.propfirm,r.account,cpjCompte(r.account),r.comment,r.date,r.price,r.amount,r.brut].some(function(v){return String(v==null?'':v).toLowerCase().indexOf(q)>=0});
+    return [r.propfirm,cpFirmeNom(r.propfirm),r.account,cpjCompte(r.account),r.comment,r.date,r.price,r.amount,r.brut].some(function(v){return String(v==null?'':v).toLowerCase().indexOf(q)>=0});
   };
   // Les payouts qui attendent : toutes périodes (l'argent en route, c'est maintenant), en tête de l'onglet Payouts.
   var exp=L.exp.filter(filtre), pay=L.pay.filter(filtre), att=L.att.filter(filtre), payO=st.ong==='pay';
@@ -1009,7 +1015,7 @@ function cpJournal(kind){
     return '<button type="button" role="tab" class="'+o[0]+(st.ong===o[0]?' on':'')+'" aria-selected="'+(st.ong===o[0])+'" onclick="cpOnglet(\'g\',\''+o[0]+'\')">'+o[1]+'<em>'+o[2]+'</em></button>';
   }).join('');
   // La firme : « Toutes les firmes » ouvre la liste des firmes de la période ; une firme choisie se retire d'un clic.
-  var nomF=st.firme?((L.exp.concat(L.pay).find(function(r){return cpCle(r.propfirm)===st.firme})||{}).propfirm||'Sans prop firm'):'';
+  var nomF=st.firme?(cpFirmeNom((L.exp.concat(L.pay).find(function(r){return cpFirmeCle(r.propfirm)===st.firme})||{}).propfirm)||'Sans prop firm'):'';
   host.querySelector('[data-slot=puce]').innerHTML='<button type="button" class="cp-btn sm cpj-fb'+(st.firme?' on':'')+'" aria-haspopup="menu" onclick="cpjFirmeMenu(event)">'
       +(st.firme?(fLogo(nomF,'sm')||'')+esc(nomF):cpSf('building_2')+'Toutes les firmes')+(cpSf('chevron_down','cpj-fb-c')||'')+'</button>'
     +(st.firme?'<button type="button" class="cp-puce-x" onclick="cpFirme(\'g\',\'\')" aria-label="Retirer le filtre de la firme" data-tip="Retirer le filtre">'+(cpSf('xmark')||'×')+'</button>':'');
@@ -1055,7 +1061,7 @@ function cpjFirmeMenu(ev){
   ev.stopPropagation();
   var vieux=document.getElementById('cp-stm');if(vieux){var meme=vieux.dataset.id==='firmes';if(vieux._fini)vieux._fini();else vieux.remove();if(meme)return}
   var L=cpLignes('g'), F={};
-  L.exp.concat(L.pay).forEach(function(r){var k=cpCle(r.propfirm);if(!F[k])F[k]={k:k,nom:String(r.propfirm||'').trim()||'Sans prop firm',n:0};F[k].n++});
+  L.exp.concat(L.pay).forEach(function(r){var k=cpFirmeCle(r.propfirm);if(!F[k])F[k]={k:k,nom:cpFirmeNom(r.propfirm)||'Sans prop firm',n:0};F[k].n++});
   var liste=Object.keys(F).map(function(k){return F[k]}).sort(function(a,b){return b.n-a.n||a.nom.localeCompare(b.nom)});
   var m=document.createElement('div');
   m.id='cp-stm';m.className='cp-stm cpj-fm';m.dataset.id='firmes';m.setAttribute('role','menu');m.setAttribute('data-casse','non');
@@ -1251,7 +1257,7 @@ function cpjFeuilleHTML(ov){
   var r=cpjRow(J.t,J.id);if(!r)return '';
   var d=J.d, pay=J.t==='pay', F=String(d.propfirm||'').trim(), dl=cpjDateLongue(d.date), na=pay?'':cpNature(r), rb=na==='rembourse';
   var grp=pay&&typeof cptaGroupe==='function'&&cptaGroupe(r);
-  var titre=pay?(grp?(String(r.comment||'').trim().split(' · split')[0]||'Payout groupé'):'Payout · '+(cpjCompte(d.account)||F||'—')):(String(d.comment||'').trim()||F||'Dépense');
+  var Fn=cpFirmeNom(F), titre=pay?(grp?(String(r.comment||'').trim().split(' · split')[0]||'Payout groupé'):'Payout · '+(cpjCompte(d.account)||Fn||'—')):(String(d.comment||'').trim()||Fn||'Dépense');
   var h='<div class="cpj-f'+(ov?' ov':'')+'"'+att+' data-lx="non">'+cpjTete(titre,(pay?'Payout':rb?'Remboursement':'Dépense')+(dl?' du '+dl:''),F,J.retour,0)+'<div class="cpj-f-c">';
   if(!pay){
     h+='<div class="cpj-gr-t">La dépense</div><div class="cpj-gr">'
@@ -1351,7 +1357,7 @@ function cpjFrais(){
 function cpjLotHTML(ov,att){
   var J=CPJ, R=cpjLotRows(J.ids||[]);if(!R.length)return '';
   var r=R[0], F=String(r.propfirm||'').trim(), tot=R.reduce(function(s,x){return s+(Number(x.price)||0)},0), dl=cpjDateLongue(r.date);
-  var titre=String(r.comment||'').trim()||F||'Lot';
+  var titre=String(r.comment||'').trim()||cpFirmeNom(F)||'Lot';
   var pu=parseFloat(String(J.d.pu).replace(',','.'));
   var h='<div class="cpj-f'+(ov?' ov':'')+'"'+att+' data-lx="non">'+cpjTete(titre,cpPlur(R.length,'dépense')+(dl?' du '+dl:''),F,null,R.length)+'<div class="cpj-f-c">'
     +'<div class="cpj-gr-t">Le lot</div><div class="cpj-gr">'
@@ -1483,7 +1489,7 @@ function cpqRendre(){
       +'<footer class="cpj-f-p">'+(n?'<button type="button" class="cp-btn" onclick="cpqPas(-1)">'+cpIco('g')+'Revenir</button>':'')
       +'<button type="button" class="cp-btn cp-or" onclick="cpqFermer()">Terminé</button></footer>';
   }else{
-    var r=cpqRow(), F=String(r.propfirm||'').trim(), lib=String(r.comment||'').trim()||F||'Achat', cur=CPQ.faits[r.id]||'';
+    var r=cpqRow(), F=cpFirmeNom(r.propfirm), lib=String(r.comment||'').trim()||F||'Achat', cur=CPQ.faits[r.id]||'';
     var sous=[F&&F!==lib?F:'',cpjDateLongue(r.date),cpjCompte(r.account)||'aucun compte'].filter(Boolean).join(' · ');
     var lotN=r.lot?acctData().expenses.filter(function(x){return x.lot===r.lot}).length:0;
     var R=cpReliables(r), A=(getUserData()||{}).accounts||{};

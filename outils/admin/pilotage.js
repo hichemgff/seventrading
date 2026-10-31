@@ -158,6 +158,16 @@ function admNorm(s){return String(s||'').toLowerCase().normalize('NFD').replace(
 var admAlias={tpt:'tpt',takeprofit:'tpt',mff:'mff',ffn:'ffn',fn:'fundednext',fundednext:'fundednext',alpha:'alpha',apex:'apex',lucid:'lucid',topstep:'topstep',tradeify:'tradeify',tradeday:'tradeday',bulenox:'bulenox',phidias:'phidias'};
 function admFirme(nom){
   var n=admNorm(nom); if(!n)return {id:'_',nom:'Sans firme'};
+  // La firme canonique d'index.html (jdFirmeCanon → cpfPfCanon) : « Lucid » et « Lucid Trading » ne font qu'une, et deux firmes
+  // distinctes ne se confondent plus (la lecture d'avant, qui prenait la première firme dont le nom commence par le texte, rangeait
+  // « The5ers » chez The5ers Futures, « Tradeify 247 » chez Tradeify, « FTMO Futures » chez FTMO). Un nom qu'elle ne connaît pas :
+  // les surnoms de l'admin (« FN »), sinon à part, comme avant.
+  if(typeof jdFirmeCanon==='function'){
+    var C=jdFirmeCanon(nom);if(C.f)return {id:C.f.id,nom:C.f.nom,f:C.f};
+    var F0=(cpfDonnees().firmes||[]);
+    for(var k0 in admAlias)if(n.indexOf(k0)===0){var g0=F0.find(function(x){return x.id===admAlias[k0]});if(g0)return {id:g0.id,nom:g0.nom,f:g0}}
+    return {id:'x-'+n,nom:String(nom).trim()};
+  }
   var F=(cpfDonnees().firmes||[]);
   for(var i=0;i<F.length;i++){var f=F[i],fn=admNorm(f.nom);if(n===fn||n===f.id||fn.indexOf(n)===0||n.indexOf(fn)===0)return {id:f.id,nom:f.nom,f:f}}
   for(var k in admAlias)if(n.indexOf(k)===0){var g=F.find(function(x){return x.id===admAlias[k]});if(g)return {id:g.id,nom:g.nom,f:g}}

@@ -103,10 +103,12 @@ function staDonnees(d,B,auj,o){
   A.S=S;
   var F={};
   if(S&&Array.isArray(S.liste))S.liste.forEach(function(x){if(x.spent||x.payout)F[x.cle]={nom:x.nom,pay:x.payout,dep:x.spent,nP:x.nPay,nD:0}});
-  else{A.P.forEach(function(r){var nm=String(r.propfirm||'').trim(), c=nm.toLowerCase(), x=F[c]=F[c]||{nom:nm,pay:0,dep:0,nP:0,nD:0};x.pay+=Number(r.amount)||0;x.nP++});
-    A.E.forEach(function(r){var nm=String(r.propfirm||'').trim(), c=nm.toLowerCase(), x=F[c]=F[c]||{nom:nm,pay:0,dep:0,nP:0,nD:0};x.dep+=Number(r.price)||0})}
+  else{var fc=function(nm){return typeof jdFirmeCle==='function'?(jdFirmeCle(nm)||'_'):nm.toLowerCase()}, fn=function(nm){return typeof jdFirmeTexte==='function'?jdFirmeTexte(nm):nm};
+    A.P.forEach(function(r){var nm=String(r.propfirm||'').trim(), c=fc(nm), x=F[c]=F[c]||{nom:fn(nm),pay:0,dep:0,nP:0,nD:0};x.pay+=Number(r.amount)||0;x.nP++});
+    A.E.forEach(function(r){var nm=String(r.propfirm||'').trim(), c=fc(nm), x=F[c]=F[c]||{nom:fn(nm),pay:0,dep:0,nP:0,nD:0};x.dep+=Number(r.price)||0})}
   // (le nombre de dépenses d'une firme : compté ici, cpStats ne le garde pas)
-  var cleDe=typeof cpCle==='function'?cpCle:function(n){return String(n||'').trim().toLowerCase()};
+  var cleDe=S&&Array.isArray(S.liste)?(typeof cpFirmeCle==='function'?cpFirmeCle:cpCle)
+    :function(n){var t=String(n||'').trim();return typeof jdFirmeCle==='function'?(jdFirmeCle(t)||'_'):t.toLowerCase()};
   A.E.forEach(function(r){var x=F[cleDe(r.propfirm)];if(x)x.nD++});
   A.firmes=Object.keys(F).map(function(k2){var x=F[k2];x.net=x.pay-x.dep;return x}).sort(function(x,y){return y.net-x.net||y.dep-x.dep});
   // Les payouts : la moyenne, le plus gros, le rythme (l'écart médian entre deux dates de payout, sur la période, sinon sur

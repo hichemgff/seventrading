@@ -254,11 +254,12 @@ const ui=await p.evaluate(()=>({trc:[...document.querySelectorAll('#rv-plan .rv-
   pq:[...document.querySelectorAll('#rv-plan .rv-pq li')].map(l=>l.textContent),perm:[...document.querySelectorAll('#rv-perm .rv-pf')].map(r=>r.querySelector('.rv-pf-t b').textContent+'|'+r.querySelector('.rv-v').textContent),
   phrase:document.querySelector('#rv-plan .cy2-st-t em').textContent,cta:(document.querySelector('#rv-plan .rv-cta .cy2-b1')||{}).textContent}));
 ok(ui.trc.length===3&&/^Tranche 1\|Maintenant\|/.test(ui.trc[0])&&/^Tranche 2\|Vers le /.test(ui.trc[1]),'à l’écran : '+ui.trc.join(' · '));
-ok(ui.pq.some(t=>/Apex : tu y as validé 4 challenges sur 6 terminés et reçu \$2,700 pour \$338\.20 dépensés/.test(t))&&ui.pq.some(t=>/Écartée pour l’instant : Top Step — 0 validé sur 4 terminés · \$600 dépensés, aucun payout/.test(t))
+// (les firmes sous leur nom officiel au comparateur : « Apex » se lit « Apex Trader Funding », « Top Step » « Topstep », firmes.mjs)
+ok(ui.pq.some(t=>/Apex Trader Funding : tu y as validé 4 challenges sur 6 terminés et reçu \$2,700 pour \$338\.20 dépensés/.test(t))&&ui.pq.some(t=>/Écartée pour l’instant : Topstep — 0 validé sur 4 terminés · \$600 dépensés, aucun payout/.test(t))
   &&ui.pq.some(t=>/médiane sur 12/.test(t))&&ui.pq.some(t=>/Réserve de 20/.test(t))&&ui.pq.some(t=>/ta taille habituelle \(10 challenges\)/.test(t))&&ui.pq.some(t=>/\$25K à \$[\d.]+ · ta taille chez Bulenox/.test(t)),
   'pourquoi ce plan, en chiffres : la firme qui réussit, celle qui échoue, la taille (habituelle, ou celle de la firme), le rythme, la réserve');
 ok(/^Engage \$[\d.,]+ en 3 tranches/.test(ui.phrase)&&/surtout chez Apex/.test(ui.phrase)&&/Créer les 3 tranches/.test(ui.cta),'la phrase du plan : « '+ui.phrase+' »');
-ok(ui.perm[0]==='Apex|À privilégier'&&ui.perm.some(r=>r==='Top Step|À écarter'),'ce que tes payouts te permettent : '+ui.perm.join(' · '));
+ok(ui.perm[0]==='Apex Trader Funding|À privilégier'&&ui.perm.some(r=>r==='Topstep|À écarter'),'ce que tes payouts te permettent : '+ui.perm.join(' · '));
 await shot('plan');
 // réglages du plan : 2 tranches, réserve de 30 %
 await p.click('#rv-plan [data-cy="rv:nt:2"]');await pause(600);

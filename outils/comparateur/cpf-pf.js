@@ -65,6 +65,40 @@ function cpfPfTrouver(nom){
   for(var h=0;h<F.length;h++){if(cpfPfNorm(F[h].nom).indexOf(n)===0)return F[h]}
   return surnom(0);
 }
+/* La firme canonique d'un nom saisi, celle qui sert à regrouper (jdFirmeCanon d'index.html ; demande de l'utilisateur, 31 octobre
+   2026 : « toutes les dépenses Lucid, intègre-les dans Lucid Trading, car c'est la même prop firm, ça fausse les calculs »).
+   La lecture de cpfPfTrouver, sans jamais deviner entre deux firmes : un nom regroupé à tort réunirait deux firmes distinctes.
+   Le nom exact ou l'identifiant (« LUCID » : lucid ; « THE5ERSFUTURES » : the5ers-futures) ; puis le nom de firme le plus long
+   qui ouvre le texte (« Lucid Trading Flex », « FTMO Futures 100K » : FTMO Futures, pas FTMO), sauf un surnom plus long qui passe
+   devant (« FundedNext CFD ») ; puis LA firme dont le nom commence par le texte, quatre caractères au moins (« Lucid » : Lucid
+   Trading ; « Take Profit » : Take Profit Trader) ; puis les surnoms, le plus long d'abord (« Alpha Capital », « MFFU », « TPT »).
+   « Top » (Topstep, Top One Futures, Top One Trader), « Blue », « Funded », « The Trading » : aucune — le nom reste à part, à sa
+   clé à plat. « Funded Next » et « FundedNext » (la firme de CFD) ont le même nom à plat : la première, comme partout. */
+var CPF_PF_ALIAS_K=null;
+function cpfPfCanon(nom){
+  var n=cpfPfNorm(nom); if(!n)return null;
+  var F=cpfDonnees().firmes||[];
+  for(var e=0;e<F.length;e++){if(n===cpfPfNorm(F[e].nom)||n===cpfPfNorm(F[e].id))return F[e]}
+  var best=null, bl=0;
+  for(var i=0;i<F.length;i++){var fn=cpfPfNorm(F[i].nom);if(fn&&n.indexOf(fn)===0&&fn.length>bl){best=F[i];bl=fn.length}}
+  if(!CPF_PF_ALIAS_K||CPF_PF_ALIAS_K.n!==Object.keys(CPF_PF_ALIAS).length){
+    CPF_PF_ALIAS_K=Object.keys(CPF_PF_ALIAS).sort(function(a,b){return b.length-a.length});CPF_PF_ALIAS_K.n=CPF_PF_ALIAS_K.length}
+  var K=CPF_PF_ALIAS_K;
+  var surnom=function(min){
+    for(var q=0;q<K.length;q++)if(K[q].length>min&&n.indexOf(K[q])===0){
+      var ids=[].concat(CPF_PF_ALIAS[K[q]]);
+      for(var x=0;x<ids.length;x++)for(var j=0;j<F.length;j++)if(F[j].id===ids[x])return F[j];
+    }
+    return null;
+  };
+  if(best)return surnom(bl)||best;
+  if(n.length>=4){
+    var seule=null, nb=0;
+    for(var h=0;h<F.length;h++){if(cpfPfNorm(F[h].nom).indexOf(n)===0){nb++;seule=F[h]}}
+    if(nb===1)return seule;
+  }
+  return surnom(0);
+}
 function cpfPfPlan(l){
   if(!l||!l.f)return null;
   var f=(cpfDonnees().firmes||[]).find(function(x){return x.id===l.f}); if(!f)return null;

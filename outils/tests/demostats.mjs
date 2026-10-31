@@ -172,7 +172,8 @@ const C1=await p.evaluate(()=>{const r=document.getElementById('st2-comptes');
     pf,compta:[...r.querySelectorAll('button')].some(b=>/Comptabilité/.test(b.textContent)),fi:/Financés payés/.test(r.textContent),
     leg:(document.querySelector('#st2-comptes .st2-pf-leg')||{}).textContent||''}});
 ok(/Validés en démo/.test(C1.iss)&&/1 validé · 1 cramé · 3 en cours/.test(C1.iss)&&/50\s?%/.test(C1.iss)&&!C1.fi,'Démo, ce que deviennent tes comptes démo : 1 validé, 1 cramé, 3 en cours, 50 % (ni financés ni payouts)');
-ok(C1.pf.includes('Apex')&&C1.pf.includes('Topstep')&&C1.pf.includes('Sans prop firm')&&C1.pf.length===3,'Démo, par prop firm : Apex, Topstep, Sans prop firm ('+C1.pf.join(', ')+')');
+// (chaque firme sous son nom officiel au comparateur : « Apex » se lit « Apex Trader Funding », firmes.mjs)
+ok(C1.pf.includes('Apex Trader Funding')&&C1.pf.includes('Topstep')&&C1.pf.includes('Sans prop firm')&&C1.pf.length===3,'Démo, par prop firm : Apex Trader Funding, Topstep, Sans prop firm ('+C1.pf.join(', ')+')');
 ok(!C1.compta&&/validés/.test(C1.leg)&&/cramés/.test(C1.leg),'Démo, les comptes : pas de bouton « Comptabilité », la légende validés · cramés · en cours');
 await p.evaluate(()=>{const r=document.getElementById('st2-comptes');if(r)window.scrollTo(0,r.getBoundingClientRect().top+scrollY-150)});await pause(300);
 await shot('demo_comptes');

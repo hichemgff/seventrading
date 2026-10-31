@@ -186,10 +186,10 @@ function cpaGauche(){
 function cpaDemo(a){return typeof estDemo==='function'&&estDemo(a)}
 /* ─── Saisie rapide d'un payout : firme, compte financé, demandé et reçu ─── */
 function cpaComptesFinances(firme){
-  var A=(getUserData()||{}).accounts||{}, k=firme?cpCle(firme):'';
+  var K=typeof cpFirmeCle==='function'?cpFirmeCle:cpCle, A=(getUserData()||{}).accounts||{}, k=firme?K(firme):'';
   return Object.keys(A).filter(function(n){var a=A[n];return a&&a.phase==='funded'&&!cpaDemo(a)})
     .map(function(n){var a=A[n], F=cpaFirmeDe(a.propFirm);return {cle:n,nom:typeof nomCompte==='function'?nomCompte(a):n,firme:F?F.nom:(a.propFirm||''),live:!!a.live,crame:a.state==='blown'}})
-    .filter(function(c){return !k||cpCle(c.firme)===k})
+    .filter(function(c){return !k||K(c.firme)===k})
     .sort(function(x,y){return (x.crame-y.crame)||(y.live-x.live)||x.nom.localeCompare(y.nom)});
 }
 /* Le profit split d'un compte (rang = payouts déjà enregistrés avant cette date).
@@ -509,7 +509,7 @@ function cpaPousser(g){
   return g;
 }
 function cpaDoublon(g){
-  var a=acctData(), k=cpCle(g.firme);
+  var K=typeof cpFirmeCle==='function'?cpFirmeCle:cpCle, a=acctData(), k=K(g.firme);
   if(g.ref){
     var ref=String(g.ref).toLowerCase();
     if(a.expenses.concat(a.payouts).some(function(r){return String(r.comment||'').toLowerCase().indexOf(ref)>=0}))return 'Facture déjà enregistrée';
@@ -517,8 +517,8 @@ function cpaDoublon(g){
   var date=g.date;
   if(g.kind==='pay'){
     if(a.payouts.some(function(r){return r.date===date&&Math.abs((Number(r.amount)||0)-g.pu*g.qte)<0.01}))return 'Même payout déjà enregistré';
-  }else if(g.pu>0&&a.expenses.some(function(r){return r.date===date&&Math.abs((Number(r.price)||0)-g.pu)<0.01&&(!k||k==='_'||cpCle(r.propfirm)===k)}))return 'Même dépense déjà dans ta compta';
-  if(CPA.lot.some(function(x){return x.kind===g.kind&&x.date===date&&Math.abs(x.pu-g.pu)<0.01&&cpCle(x.firme)===k&&x.qte===g.qte&&g.source!=='Saisie rapide'&&!(g.lect&&x.lect===g.lect)&&x.id!==g.id}))return 'Déjà dans le lot';
+  }else if(g.pu>0&&a.expenses.some(function(r){return r.date===date&&Math.abs((Number(r.price)||0)-g.pu)<0.01&&(!k||k==='_'||K(r.propfirm)===k)}))return 'Même dépense déjà dans ta compta';
+  if(CPA.lot.some(function(x){return x.kind===g.kind&&x.date===date&&Math.abs(x.pu-g.pu)<0.01&&K(x.firme)===k&&x.qte===g.qte&&g.source!=='Saisie rapide'&&!(g.lect&&x.lect===g.lect)&&x.id!==g.id}))return 'Déjà dans le lot';
   return '';
 }
 function cpaTotalLot(){

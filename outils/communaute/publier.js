@@ -137,7 +137,7 @@ function cmCompteNom(d,k){
    sinon un justificatif de la même firme au même montant (2 % près), le plus proche en date — la règle du sceau
    de la vitrine (vtDonnees). Seuls ces payouts comptent dans la Communauté. Le fichier reste sur l'appareil : la
    Communauté ne voit que « certifié ». */
-function cmFirmeCle(f){return String(typeof a2FirmeTxt==='function'?a2FirmeTxt(f):f||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
+function cmFirmeCle(f){if(typeof jdFirmeCle==='function')return jdFirmeCle(f);return String(typeof a2FirmeTxt==='function'?a2FirmeTxt(f):f||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
 function cmCertifies(d){
   d=d||getUserData()||{};
   var pays=((d.accounting&&d.accounting.payouts)||[]).filter(function(r){return r&&Number(r.amount)>0})
@@ -1258,7 +1258,7 @@ function cmBilMois(){
   var de=function(k){return M[k]||(M[k]={m:k,pay:0,dep:0,n:0,cert:0,nd:0,fv:{}})};
   (A.payouts||[]).forEach(function(r){
     var v=Number(r&&r.amount)||0, k=mois(r); if(!(v>0)||!k||r.attente)return;
-    var x=de(k), f=String(r.propfirm||'').trim(); x.pay+=v; x.n++; if(C[r.id])x.cert++; if(f)x.fv[f]=(x.fv[f]||0)+v;
+    var x=de(k), f=String(r.propfirm||'').trim(); x.pay+=v; x.n++; if(C[r.id])x.cert++; if(f&&typeof jdFirmeTexte==='function')f=jdFirmeTexte(f); if(f)x.fv[f]=(x.fv[f]||0)+v;
   });
   (A.expenses||[]).forEach(function(e){var v=Number(e&&e.price)||0, k=mois(e); if(!v||!k)return; var x=de(k); x.dep+=v; x.nd++});
   var auj=todayISO().slice(0,7), r2=function(v){return Math.round(v*100)/100};

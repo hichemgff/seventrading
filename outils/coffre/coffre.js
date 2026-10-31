@@ -24,7 +24,7 @@ function vtTip(html){VT_TIPS.push(html);return ' data-vt="'+(VT_TIPS.length-1)+'
 var VT_TH={};          // vignettes déjà faites (id → url)
 var VT_PDF='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
 var VT_PDF_W='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-function vtCle(f){return String(typeof a2FirmeTxt==='function'?a2FirmeTxt(f):f||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
+function vtCle(f){if(typeof jdFirmeCle==='function')return jdFirmeCle(f);return String(typeof a2FirmeTxt==='function'?a2FirmeTxt(f):f||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
 /* Un symbole façon SF Symbols (outils/apple/symboles.js), sinon le tracé d'autrefois (vtIco). */
 function vtSym(sf,n){return typeof jdSF==='function'&&typeof JD_SF==='object'&&JD_SF&&JD_SF[sf]?jdSF(sf):vtIco(n||sf)}
 /* « 3 août » : le jour et le mois, sans l'année. */
@@ -408,7 +408,7 @@ function vtCpCompta(b){
   switchView('compta-global');
   if(typeof cpFirme!=='function'||typeof CP==='undefined'||typeof cpCle!=='function')return;
   if(CP.vue==='j')CP.g.firme='';
-  cpFirme('g',cpCle(f));
+  cpFirme('g',typeof cpFirmeCle==='function'?cpFirmeCle(f):cpCle(f));
 }
 
 /* ─── 3. Les justificatifs : une carte par document, cousine des certificats de la vitrine ───
@@ -508,8 +508,9 @@ function vtFiNombre(s){
 }
 function vtFiFirmes(data){
   var a=data.accounting||{}, n={}, nom={};
-  (a.payouts||[]).forEach(function(r){var k=vtCle(r.propfirm);if(k){n[k]=(n[k]||0)+2;nom[k]=nom[k]||r.propfirm}});
-  (a.expenses||[]).forEach(function(r){var k=vtCle(r.propfirm);if(k){n[k]=(n[k]||0)+1;nom[k]=nom[k]||r.propfirm}});
+  var off=function(f){return typeof jdFirmeTexte==='function'?jdFirmeTexte(f):String(f||'').trim()};
+  (a.payouts||[]).forEach(function(r){var k=vtCle(r.propfirm);if(k){n[k]=(n[k]||0)+2;nom[k]=nom[k]||off(r.propfirm)}});
+  (a.expenses||[]).forEach(function(r){var k=vtCle(r.propfirm);if(k){n[k]=(n[k]||0)+1;nom[k]=nom[k]||off(r.propfirm)}});
   return Object.keys(n).sort(function(x,y){return n[y]-n[x]}).slice(0,10).map(function(k){return nom[k]});
 }
 async function vtFiche(id,source){

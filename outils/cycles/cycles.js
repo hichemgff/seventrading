@@ -88,12 +88,20 @@ function cy2LogoNom(nom,cls){
   return L||'<span class="jd-flogo '+cls+' cy2-sig" style="'+cy2Teinte(nom)+'">'+cy2E(cy2Sigle(nom))+'</span>';
 }
 
+/* La firme d'une gamme du catalogue : celle de sa formule au comparateur, sinon la firme canonique de son nom (jdFirmeCanon
+   d'index.html : « Lucid » du catalogue d'origine se lit « Lucid Trading », comme sa carte) ; une firme inconnue, son nom. */
+function cy2Firme(f){
+  var c=f&&f.cpf, F=c&&c.f&&typeof cpfFirme==='function'?cpfFirme(c.f):null, nom=String((f&&f.nom)||'').trim()||'?';
+  if(F)return {cle:typeof firmKey==='function'?firmKey(F.id):F.id,nom:String(F.nom||'').trim()||nom};
+  var C=typeof jdFirmeCanon==='function'?jdFirmeCanon(nom):null;
+  return C&&C.id?{cle:C.cle,nom:C.nom}:{cle:'n:'+nom,nom:nom};
+}
 /* ── Ce que la page lit ── */
 function cy2ParFirme(K){
   var m={}, l=[];
   K.lignes.forEach(function(x){
-    var n=x.f.nom||'?';
-    if(!m[n]){m[n]={nom:n,comptes:0,total:0,gammes:[],lignes:[]};l.push(m[n])}
+    var Fi=cy2Firme(x.f), n=Fi.cle;
+    if(!m[n]){m[n]={nom:Fi.nom,comptes:0,total:0,gammes:[],lignes:[]};l.push(m[n])}
     var F=m[n];F.comptes+=x.l.n;F.total+=x.total;F.lignes.push(x);
     if(x.f.gamme&&F.gammes.indexOf(x.f.gamme)<0)F.gammes.push(x.f.gamme);
   });
@@ -291,13 +299,14 @@ function cy2LigneHTML(x,i,C){
   var part=C.net>0?x.total/C.net*100:0;
   // sa part du cycle : la piste d'Apple, grise (un coût n'est ni un gain ni une perte)
   var piste=typeof apProg==='function'?apProg(part/100,{t:'neu',h:6}):'<span></span>';
+  var fN=cy2Firme(x.f).nom;   // la firme sous son nom officiel, comme sa carte
   return '<div class="cy2-li" style="'+cy2Teinte(x.f.nom)+';--k:'+i+'" data-cy-l="'+cy2E(x.l.firm+'|'+x.l.offre)+'">'
     +'<span class="cy2-li-lg">'+cy2LogoNom(x.f.nom,'cy2-lg')+'</span>'
-    +'<div class="cy2-li-n"><b>'+cy2E(x.f.nom)+'</b><span>'+(x.f.gamme?cy2E(x.f.gamme)+' · ':'')+cy2K(x.o.taille)+'</span></div>'
+    +'<div class="cy2-li-n"><b>'+cy2E(fN)+'</b><span>'+(x.f.gamme?cy2E(x.f.gamme)+' · ':'')+cy2K(x.o.taille)+'</span></div>'
     +'<div class="cy2-li-pa" aria-hidden="true">'+piste+'<em>'+cy2Pct(part)+' du cycle</em></div>'
-    +cy2QteHTML(cle,x.l.n,'simQte(\''+k+'\',\''+o+'\',-1)','simQte(\''+k+'\',\''+o+'\',1)','Comptes '+x.f.nom+' '+cy2K(x.o.taille),'')
+    +cy2QteHTML(cle,x.l.n,'simQte(\''+k+'\',\''+o+'\',-1)','simQte(\''+k+'\',\''+o+'\',1)','Comptes '+fN+' '+cy2K(x.o.taille),'')
     +'<div class="cy2-li-p"><b>'+simFmt(x.total)+'</b><span>'+det.join(' · ')+'</span></div>'
-    +'<button type="button" class="cy2-x" aria-label="Retirer '+cy2E(x.f.nom+' '+cy2K(x.o.taille))+' du panier" data-tip="Retirer du panier" '
+    +'<button type="button" class="cy2-x" aria-label="Retirer '+cy2E(fN+' '+cy2K(x.o.taille))+' du panier" data-tip="Retirer du panier" '
       +'onclick="simQte(\''+k+'\',\''+o+'\',-99)" data-cy="'+cy2E(cle)+':x">'+cy2Ico('x')+'</button>'
   +'</div>';
 }
