@@ -14,7 +14,9 @@ paths:
 
 Suite de la partie 3 (`trading-3.md`, mêmes chemins) : les deux tours d'une équipe rouge indépendante du 31 octobre 2026 (des titres
 neufs, étiquetés avant de passer dans le moteur), et les règles générales qui en sont sorties. Depuis le 31 octobre au soir, le sens
-affiché est calibré par la mesure (partie 3, « Le sens calibré et le marché qui tranche ») : ces mesures en sont la raison.
+affiché est calibré par la mesure (partie 3, « Le sens calibré et le marché qui tranche ») : ces mesures en sont la raison. Leurs
+cas sont depuis dans la batterie de réglage : ils ne mesurent plus rien ; la mesure qui compte est celle du jeu scellé
+(`mt-news-scelle.json`, partie 3), jamais utilisé pour régler le moteur.
 
 - **La red team n° 1** (31 octobre 2026) : 80 titres et annonces neufs `RT1-01`–`RT1-80`, étiquetés avant de passer dans le moteur ; 40 paraphrases de ses motifs `RT1-M01`–`M40` ; puis quatre jeux neufs `H5`–`H8` écrits avant de passer dans le moteur. Mesure de départ : 58/80 justes, 7 à l'envers, dont un « Lecture sûre » (« Haven't seen enough inflation progress yet to back another cut » lu « colombe ») ; les paraphrases à 6/40. Corrigé par des règles générales (commit 7cf3ea7) :
   - **La portée d'une négation** (`mtNxPortee`) : la proposition avant le signal, 12 mots au plus. Elle est coupée à la ponctuation, aux conjonctions (`MT_NX_BORNE` : but, if, and, as, after, because, unless, until…) et aux verbes qui supposent le fait acquis (« warned of », « comment on », « say about »).

@@ -1,19 +1,22 @@
 /* ══════════════════════════════════════════════════════════════════
-   LE SENS CALIBRÉ ET LE MARCHÉ QUI TRANCHE (news-affiche.js) — injecté juste après news.css
-   · « Sens incertain » : la pastille d'Apple de news.css (capsule #2C2C2E, texte blanc), le symbole ⇕ en gris d'Apple
+   LE SENS MESURÉ ET LE MARCHÉ QUI TRANCHE (news-affiche.js) — injecté juste après news.css
+   · « Non tranché » : la pastille d'Apple de news.css (capsule #2C2C2E, texte blanc), le symbole ⇕ en gris d'Apple
      (#AEAEB2 : ni le ● neutre #8E8E93, ni le ◆ orange du double tranchant) ; la carte de la plaque comme « Selon le
-     chiffre » (le libellé blanc, jamais coloré).
-   · La marque du marché dans le fil : discrète — une petite capsule grise (la plus sombre sur une ligne rouge, comme la
-     pastille), « Marché » en gris secondaire, le ▲ vert ou le ▼ rouge pleins.
+     chiffre » (le libellé blanc, jamais coloré) ; dessous, pourquoi en clair, puis ce qui a été mesuré (la ligne grise
+     de la fiabilité, lisible sans survol).
+   · La marque du marché dans le fil (un titre non tranché, une réaction nette et seule) : discrète — une petite
+     capsule grise (la plus sombre sur une ligne rouge, comme la pastille), « Marché » en gris secondaire, le ▲ vert ou
+     le ▼ rouge pleins.
    · La ligne du marché en tête du verdict : une case grise de la plaque (celle de la réaction observée), le symbole dans
-     sa pastille ronde, la variation en vert ou en rouge pleins. Aucune bordure ni lueur de couleur, aucun dégradé.
+     sa pastille ronde, la variation en vert ou en rouge pleins ; « Impossible d'isoler ce titre » (une autre nouvelle
+     dans le quart d'heure) garde le ● gris. Aucune bordure ni lueur de couleur, aucun dégradé.
    Le mode clair : outils/apple/clair.css.
    ══════════════════════════════════════════════════════════════════ */
 #mt{--nx-inc:#AEAEB2}
 #mt .mt-nx-v.inc,#mt .mt-nx-vd.inc{--v:var(--nx-inc)}
 .mt-nx-vd.inc .mt-nx-vt b{color:#F2F2F4}
 
-/* ── La marque du marché, après la pastille « Sens incertain » du fil ── */
+/* ── La marque du marché, après la pastille « Non tranché » du fil ── */
 #mt .mt-nx-a-mk{--v:var(--nx-neu);display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 7px 0 6px;border-radius:999px;box-sizing:border-box;flex:0 0 auto;
   font-size:11px;font-weight:600;line-height:1;color:#AEAEB2;white-space:nowrap;vertical-align:middle;background:var(--nx-pil);border:0}
 #mt .mt-nx-a-mk svg{width:9px;height:9px;flex:0 0 9px;fill:var(--v)}

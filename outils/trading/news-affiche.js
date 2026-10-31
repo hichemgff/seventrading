@@ -1,42 +1,78 @@
 /* ══════════════════════════════════════════════════════════════════
-   LES NEWS EXPLIQUÉES : LE SENS CALIBRÉ ET LE MARCHÉ QUI TRANCHE (news-affiche.js, injecté juste après news.js)
+   LES NEWS EXPLIQUÉES : LE SENS MESURÉ ET LE MARCHÉ QUI TRANCHE (news-affiche.js, injecté juste après news.js)
    Demande de l'utilisateur, 31 octobre 2026 : « il faut améliorer CONSIDÉRABLEMENT les explications concernant les news,
    beaucoup d'erreurs […] », puis « je n'utiliserai pas l'API de Claude pour les news, mais améliore ça quand même, trouve
    un moyen ». Sans IA ni service payant, deux garde-fous posés sur l'affichage — le moteur (mtNxLire, mtNxLireEvt,
    mtNxLecture) ne change pas :
-   · Le sens calibré : un verdict (▲ ▼ ● ◆) ne s'affiche que dans les catégories — sa nature (un chiffre, une annonce,
-     des résultats chiffrés ou une décision de la Fed lue par sa formule / un message de la Fed / un titre en prose) et sa
-     fiabilité (sûre, probable, incertaine) — où le moteur est juste au moins 95 % du temps sur des titres NEUFS, et sur
-     au moins 10 cas. Ailleurs, la pastille dit « Sens incertain » (⇕ gris, ni le ● neutre ni le ◆ double tranchant) et la
-     plaque donne les deux lectures. La mesure (outils/tests/mt-news-neufs.json, 31 octobre 2026 : 150 titres et annonces
-     de l'équipe rouge, écrits et étiquetés avant de passer dans le moteur de la production) : chiffres et annonces, sûre
-     20 sur 20, probable 16 sur 16 — leur sens reste ; titres en prose, sûre 4 sur 9, probable 41 sur 57, incertaine 22
-     sur 47 — « Sens incertain » ; messages de la Fed, un seul cas neuf — fermé tant qu'il n'est pas mesuré. Sur la
-     batterie (mt-news-cas.json, écrite pour régler le moteur), tout est juste : elle ne dit rien de sa fiabilité.
+   · Le sens mesuré : un verdict (▲ ▼ ● ◆) ne s'affiche que pour les genres de titres où le moteur a été mesuré juste sur
+     un jeu scellé — 200 titres et annonces écrits et étiquetés à l'aveugle par une équipe indépendante, jamais utilisés pour
+     régler le moteur (outils/tests/mt-news-scelle.json) : au moins 15 cas, au moins 95 % de lectures acceptables, aucun sens
+     à l'envers (MT_NX_A.regle, posée sur MT_NX_A.mesure ; outils/tests/mtnewsaff.mjs refait la mesure à chaque lancement et
+     échoue si une catégorie ouverte passe sous la règle). La catégorie : la nature du titre telle que le moteur la voit
+     (mtNxANature), puis la nature × la fiabilité de la lecture (sûre, probable, incertaine). Le jeu scellé suppose le
+     contexte de la Fed inconnu : un chiffre dont le contexte a décidé le sens (« selon le contexte de la Fed ») n'a jamais
+     été mesuré et ne tranche pas. Ailleurs, la pastille dit « Non tranché » (⇕ gris) : c'est la lecture de Minotor qui
+     n'est pas assez sûre, jamais le titre qui serait ambigu ; la plaque dit ce qui a été mesuré pour ce genre de titre et
+     donne les deux lectures (« S'il est lu… »).
    · Le marché tranche : la réaction du NQ dans le quart d'heure qui suit le titre (une seule série de bougies de 5 min
      en mémoire, celle que lit déjà la réaction observée — api/serie, MTNX.rx — sert à tout le fil). Elle est nette
      au-delà de max(0,20 %, 2,5 × l'écart habituel d'une bougie × √3), l'écart habituel étant le plus grand de celui des
-     trois heures d'avant et de celui de la même heure les jours d'avant (mesuré sur le NQ du 14 au 19 octobre 2026 :
-     ainsi, 3 % des quarts d'heure ordinaires paraissent « nets », 5 % pendant la séance de Wall Street ; le seuil de
-     départ envisagé, 2 × l'écart d'une bougie, en aurait vu 18 % et 33 %). Rien pendant les 3 premières minutes, rien
-     après 24 h, rien quand le marché était fermé à l'instant du titre ou que la source se tait. La plaque le dit en tête
-     (« Le marché l'a lu : ▲ plutôt favorable · NQ +0,42 % dans le quart d'heure après 14:32 », « … à l'inverse »,
-     « Le marché n'a pas tranché ») ; dans le fil, un titre au sens incertain reçoit une petite marque (« ▲ Marché »).
-     Une lecture du marché, toujours « plutôt », jamais un conseil.
+     trois heures d'avant et de celui de la même heure de New York les jours d'avant (mesuré sur le NQ du 14 au 19 octobre
+     2026 : 3 % des quarts d'heure ordinaires paraissent « nets », 5 % pendant la séance de Wall Street). La fenêtre part du
+     début de la bougie du titre, ou de la suivante s'il tombe après sa 3e minute. Elle ne prête jamais à un titre le
+     mouvement d'une autre nouvelle : une grande annonce américaine ou de la Fed tombée entre un quart d'heure avant et la
+     fin de la fenêtre, un autre titre urgent (ou un chiffre, des résultats importants) du fil entre 5 minutes avant et la
+     fin — la plaque dit alors « Impossible d'isoler ce titre », sans marque ni lecture retenue. Rien pendant les 3
+     premières minutes, rien après 24 h, rien quand le marché était fermé ou que la source se tait. Une lecture du marché,
+     toujours « plutôt », jamais un conseil.
    Les fonctions d'affichage de news.js sont enveloppées, chacune appelle l'ancienne une seule fois : mtNxPilHTML (le fil,
    le briefing, le titre en grand, le compte à rebours, « Ce qu'en dit le fil »), mtNxMetaHTML (la marque du marché),
    mtNxContenu et mtNxHTML (la plaque), mtNxDire (le lecteur d'écran), mtNxMaj (le fil se redessine quand la série
    arrive). Une lecture de l'IA (inactive : aucune clé) garde son sens : elle n'a jamais été mesurée.
    ══════════════════════════════════════════════════════════════════ */
 var MT_NX_A={
-  // La règle d'affichage, « nature|fiabilité » → le sens s'affiche (voir la mesure plus haut, et mtnewsaff.mjs qui la refait).
-  regle:{'chiffre|haute':true,'chiffre|moyenne':true},
-  juste:.95,minCas:10,
-  // Le marché qui tranche : la série (NQ), le pas des bougies, la fenêtre (3 bougies = 15 min), le seuil, l'attente.
-  rx:{sym:'NQ=F',nom:'NQ',pas:3e5,fen:3,mult:2.5,plancher:.2,attente:18e4,age:864e5,recent:36,min:12,recharge:12e4},
+  // La règle d'affichage : une nature (toutes fiabilités) ou une « nature|fiabilité » → le sens s'affiche. Posée sur la
+  // mesure du jeu scellé (plus bas) ; mtnewsaff.mjs vérifie à chaque lancement qu'elle tient avec le moteur du moment.
+  regle:{chiffre:true,annonce:true,etranger:true,'chiffre|haute':true},
+  juste:.95,minCas:15,
+  // La mesure figée du jeu scellé (31 octobre 2026, moteur fusionné ; outils/tests/mt-news-neufs.json) : [lectures
+  // acceptables, cas, sens à l'envers], par nature et par nature|fiabilité. 197 cas : 3 des 200, identiques à des cas de
+  // la batterie de réglage écrits avant, n'en font pas partie.
+  mesure:{
+    annonce:[15,15,0],'annonce|haute':[11,11,0],'annonce|moyenne':[4,4,0],
+    bruit:[4,5,0],'bruit|basse':[4,5,0],
+    'budget-ia':[4,5,0],'budget-ia|basse':[0,1,0],'budget-ia|moyenne':[4,4,0],
+    chiffre:[28,29,0],'chiffre|basse':[1,1,0],'chiffre|haute':[15,15,0],'chiffre|moyenne':[12,13,0],
+    commerce:[12,13,1],'commerce|basse':[1,1,0],'commerce|moyenne':[11,12,1],
+    entreprises:[6,9,0],'entreprises|basse':[3,4,0],'entreprises|moyenne':[3,5,0],
+    etranger:[17,17,0],'etranger|basse':[4,4,0],'etranger|haute':[4,4,0],'etranger|moyenne':[9,9,0],
+    'fed-decision':[10,13,1],'fed-decision|basse':[1,3,0],'fed-decision|haute':[2,3,1],'fed-decision|moyenne':[7,7,0],
+    fed:[32,38,3],'fed|basse':[9,9,0],'fed|haute':[2,2,0],'fed|moyenne':[21,27,3],
+    geo:[7,8,0],'geo|moyenne':[7,8,0],
+    macro:[9,12,0],'macro|basse':[6,9,0],'macro|moyenne':[3,3,0],
+    marche:[10,11,0],'marche|basse':[1,1,0],'marche|moyenne':[9,10,0],
+    resultats:[14,22,2],'resultats|haute':[14,22,2]},
+  // Le nom de chaque nature (la plaque, les bulles).
+  noms:{chiffre:'Chiffres américains publiés',annonce:'Annonces du calendrier','fed-decision':'Décisions et communiqués de la Fed',fed:'Propos de la Fed',
+    resultats:'Résultats d’entreprise chiffrés',entreprises:'Nouvelles d’entreprise',etranger:'Nouvelles de l’étranger',commerce:'Commerce et droits de douane',
+    geo:'Géopolitique',macro:'Économie américaine en prose',marche:'Le marché (taux, dollar, pétrole, crédit)','budget-ia':'Budget, régulation et IA',bruit:'Autres titres'},
+  // Ce que dit la carte « Non tranché », par nature (court, dans les mots d'un desk).
+  sous:{fed:'Minotor ne tranche pas le ton de la Fed : sa lecture n’y est pas assez sûre.',
+    'fed-decision':'Minotor ne tranche pas : c’est souvent le message qui accompagne la décision qui compte.',
+    resultats:'Minotor ne tranche pas : la prévision et la réaction de l’action décident d’habitude.',
+    macro:'Minotor ne tranche pas un chiffre écrit en prose : sa lecture n’y est pas assez sûre.',
+    marche:'Ce titre décrit le marché : Minotor ne tranche pas.',
+    defaut:'Minotor ne tranche pas le sens de ce genre de titre : sa lecture n’y est pas assez sûre.'},
+  lib:'Non tranché',
+  // Les communiqués et comptes rendus de la Fed (le nom que leur donne mtNxQui).
+  inst:/^(?:Le communiqué de la Fed|Le compte rendu de la Fed|Les projections de la Fed|Le Livre beige de la Fed)$/,
+  // Le marché qui tranche : la série (NQ), le pas des bougies, la fenêtre (3 bougies = 15 min), le seuil, l'attente ;
+  // debut : un titre tombé après la 3e minute de sa bougie compte depuis la suivante ; avant / avantT : jusqu'où, avant le
+  // titre, une grande annonce / un autre titre urgent se mêlent à sa lecture ; meme : la même publication (2 min).
+  rx:{sym:'NQ=F',nom:'NQ',pas:3e5,fen:3,mult:2.5,plancher:.2,attente:18e4,age:864e5,recent:36,min:12,recharge:12e4,debut:18e4,avant:9e5,avantT:3e5,meme:12e4},
   // ⇕ gris : « monte ou baisse », le glyphe de « Selon le chiffre / le ton » de la plaque.
   glyphe:'<path d="M6 1.4l3.2 3.9H2.8zM6 10.6L2.8 6.7h6.4z"/>',
-  // Les deux lectures d'un titre au sens incertain, par thème : ce qui le rendrait plutôt favorable, puis plutôt défavorable.
+  // Les deux lectures d'un titre non tranché, par thème : ce qui le rendrait plutôt favorable, puis plutôt défavorable.
   deux:{
     fed:['S’il est lu « colombe »','S’il est lu « faucon »'],
     taux:['Si les rendements baissent','S’ils montent'],
@@ -55,43 +91,94 @@ var MT_NX_A={
     credit:['Si les craintes retombent','Si les tensions se propagent'],
     ia:['Si les dépenses d’IA accélèrent','Si elles ralentissent']
   },
-  // La bulle de la fiabilité : pourquoi Minotor ne tranche pas.
-  pourquoi:'Sur des titres neufs, le moteur de Minotor se trompe trop souvent de sens sur ce genre de titre (une tournure, une négation, un mot-clé trompeur) : il ne tranche le sens que là où il est juste au moins 95 fois sur 100 — les chiffres, les annonces, les résultats chiffrés et les décisions de la Fed.'
+  // Des résultats chiffrés : le trimestre est connu, c'est l'accueil qui tranche.
+  pub:['Si le marché salue la publication','S’il la sanctionne'],
+  // Un chiffre d'activité lu selon le contexte de la Fed : plus fort que prévu, ou plus faible.
+  pen:{fort:['S’il rassure sur l’économie','S’il fait craindre l’inflation'],faible:['S’il éloigne une hausse de taux','S’il fait craindre un ralentissement']}
 };
 
-/* ══════════ Le sens calibré ══════════ */
-// La nature d'une lecture, comme la mesure la range : « chiffre » (un chiffre publié, une annonce du calendrier, des
-// résultats chiffrés, une décision de la Fed lue par sa formule — « comme prévu », « contre toute attente »), « fed » (un
-// message de la Fed : communiqué, compte rendu, projections, une décision suivie d'un message) ou « prose ».
+/* ══════════ Le sens mesuré ══════════ */
+// La nature d'une lecture, telle que le moteur la voit (la relecture du 31 octobre : ne plus mêler un chiffre américain,
+// des résultats, une décision de la Fed et un chiffre étranger).
 function mtNxANature(A){
-  if(!A)return 'prose';
-  if(A.kind==='cal')return 'chiffre';
-  var L=A.lec||{};
-  if(L.type==='chiffre'||L.type==='resultats')return 'chiffre';
-  if(L.type==='decision'){var f=L.dec==='baisse'?'favorable':L.dec==='hausse'?'defavorable':'';
-    return (L.deja&&A.verdict==='neutre')||(L.surp&&f&&A.verdict===f)?'chiffre':'fed'}
-  if(/^(?:Le communiqué de la Fed|Le compte rendu de la Fed|Les projections de la Fed|Le Livre beige de la Fed)$/.test(A.qui||''))return 'fed';
-  return 'prose';
+  if(!A)return 'bruit';
+  var L=A.lec||{},th=A.theme,us=A.pays==='USD';
+  if(A.kind==='cal')return us?'annonce':'etranger';
+  if(L.type==='chiffre')return us?'chiffre':'etranger';
+  if(L.type==='resultats')return 'resultats';
+  if(L.type==='decision'||MT_NX_A.inst.test(A.qui||''))return 'fed-decision';
+  if(th==='fed')return 'fed';
+  if(L.capex||th==='budget'||th==='ia')return 'budget-ia';
+  if(L.horsUS&&th!=='douane'&&th!=='geo')return 'etranger';
+  if(th==='douane'||th==='chine')return 'commerce';
+  if(th==='geo')return 'geo';
+  if(/^(?:inflation|emploi|croissance|immobilier)$/.test(th))return 'macro';
+  if(/^(?:lourds|semis|resultats)$/.test(th))return 'entreprises';
+  if(L.type==='adj'||/^(?:marche|taux|dollar|credit|petrole)$/.test(th))return 'marche';
+  return 'bruit';
 }
-// La fiabilité, la clé de mtNxFiab : haute (« Lecture sûre »), moyenne (« probable »), basse (« incertaine »).
+// La fiabilité, la clé de mtNxFiab : haute (« Lecture sûre »), moyenne (« probable »), basse (« incertaine ») ; « contexte »
+// quand le contexte de la Fed a décidé le sens (jamais mesuré : le jeu scellé suppose ce contexte inconnu).
 function mtNxAFiab(A){var c=A&&A.lec&&A.lec.conf;return c==='haute'||c==='moyenne'?c:'basse'}
-function mtNxACat(A){return mtNxANature(A)+'|'+mtNxAFiab(A)}
-// Le sens s'affiche-t-il ? Une pastille de scénario ({verdict} seul, le compte à rebours) et une lecture de l'IA gardent le leur.
-function mtNxASensVu(A){return !A||!A.lec||A.src==='ia'||!!MT_NX_A.regle[mtNxACat(A)]}
+function mtNxACat(A){var L=A&&A.lec||{};return mtNxANature(A)+'|'+(L.pen?'contexte':mtNxAFiab(A))}
+// Le sens s'affiche-t-il ? Un scénario ({verdict} seul : le compte à rebours), une annonce avant son chiffre (« Selon le
+// chiffre ») ou de la Fed (« Selon le ton ») et une lecture de l'IA gardent le leur.
+function mtNxASensVu(A){
+  if(!A||!A.lec||A.src==='ia'||(A.kind==='cal'&&!A.res))return true;
+  var c=mtNxACat(A),k=c.split('|');
+  return !!MT_NX_A.regle[c]||(k[1]!=='contexte'&&!!MT_NX_A.regle[k[0]]);
+}
 function mtNxAIncertain(A){return !!A&&!mtNxASensVu(A)}
+function mtNxAContexte(A){var L=A&&A.lec||{},N=mtNxANature(A);return !!L.pen&&(N==='chiffre'||N==='annonce')}
 function mtNxAGlyphe(){return '<svg class="" viewBox="0 0 12 12" aria-hidden="true">'+MT_NX_A.glyphe+'</svg>'}
+function mtNxAMin(s){s=String(s||'');return s.charAt(0).toLowerCase()+s.slice(1)}
+// Ce qui a été mesuré : « 28 lus justes sur 29 titres de test, aucun à l'envers » (la nature entière).
+function mtNxAFait(k,long){
+  var m=MT_NX_A.mesure[k];
+  if(!m||!m[1])return 'jamais mesuré sur des titres de test';
+  return long?'sur '+m[1]+' titre'+(m[1]>1?'s':'')+' de test, écrits à l’aveugle et jamais utilisés pour régler le moteur, '+m[0]+' lu'+(m[0]>1?'s':'')+' juste'+(m[0]>1?'s':'')+(m[2]?', '+m[2]+' à l’envers':', aucun à l’envers')
+    :m[0]+' lu'+(m[0]>1?'s':'')+' juste'+(m[0]>1?'s':'')+' sur '+m[1]+' titre'+(m[1]>1?'s':'')+' de test'+(m[2]?', '+m[2]+' à l’envers':'');
+}
+// La ligne visible de la carte « Non tranché » : le genre de titre et ce qui a été mesuré.
+function mtNxAFaitTxt(A){
+  if(mtNxAContexte(A))return 'Chiffre d’activité lu selon le contexte de la Fed · jamais mesuré sur des titres de test';
+  var N=mtNxANature(A);return (MT_NX_A.noms[N]||MT_NX_A.noms.bruit)+' · '+mtNxAFait(N);
+}
+// Pourquoi Minotor ne tranche pas, en une incise (la bulle de la pastille, le lecteur d'écran).
+function mtNxAPourquoi(A){
+  if(mtNxAContexte(A))return 'un chiffre d’activité lu selon le contexte de la Fed, jamais mesuré';
+  return mtNxAMin(MT_NX_A.noms[mtNxANature(A)]||MT_NX_A.noms.bruit)+' : sa lecture n’y est pas assez sûre';
+}
+// La règle, dite avec ce qui a été mesuré (la bulle de la ligne de la carte).
+function mtNxARegleTxt(){
+  var R=MT_NX_A.regle,L=Object.keys(R).filter(function(k){return R[k]&&k.indexOf('|')<0}).map(function(k){var m=MT_NX_A.mesure[k]||[0,0];
+    return mtNxAMin(MT_NX_A.noms[k]||k)+' ('+m[0]+' sur '+m[1]+')'});
+  return 'Minotor ne tranche le sens que pour les genres de titres où, sur au moins '+MT_NX_A.minCas+' titres de test écrits à l’aveugle et jamais utilisés pour régler son moteur, sa lecture a été acceptable au moins '
+    +Math.round(MT_NX_A.juste*100)+' fois sur 100 sans un seul sens à l’envers'+(L.length?' : '+(typeof mtEt==='function'?mtEt(L):L.join(', ')):'')+'. Ailleurs, il ne tranche pas : le titre, ses deux lectures et la réaction du marché disent le reste.';
+}
 
 /* ══════════ Le marché tranche : le NQ dans le quart d'heure qui suit ══════════ */
 // L'instant d'une lecture : un titre du fil, ou une annonce passée dont le chiffre est tombé (ou une annonce de la Fed passée).
 function mtNxAT0(A){if(!A)return 0;if(A.kind==='cal'){var e=A.e;return e&&e.ts&&(A.res||A.selonTon)&&e.ts<=Date.now()?e.ts:0}return A.d||0}
+// La minute du jour à New York (le décalage horaire gardé par heure : il ne change qu'à 2 h, heure de New York, deux fois l'an).
+function mtNxANy(ms){
+  var h=Math.floor(ms/36e5),C=MTNX.aNy||(MTNX.aNy={}),o=C[h];
+  if(o==null){o=-300;
+    try{var p={};(MTNX.aNyF||(MTNX.aNyF=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})))
+      .formatToParts(new Date(h*36e5)).forEach(function(x){p[x.type]=x.value});
+      o=Math.round((Date.UTC(+p.year,+p.month-1,+p.day,(+p.hour)%24,+p.minute)-h*36e5)/6e4)}catch(_){}
+    C[h]=o}
+  return ((Math.floor(ms/6e4)+o)%1440+1440)%1440;
+}
 // L'écart habituel d'une bougie (en %, robuste : 1,4826 × la médiane des écarts) : le plus grand de celui des trois heures
-// d'avant et de celui de la même heure (± 30 min) les jours d'avant — l'ouverture de Wall Street, une heure d'annonces.
+// d'avant et de celui de la même heure de New York (± 30 min) les jours d'avant — l'ouverture de Wall Street, une heure
+// d'annonces, y compris la semaine où New York change d'heure.
 function mtNxASigma(B,i){
   var R=MT_NX_A.rx,ec=function(j){var o=B[j][1],c=B[j][4];return o>0&&isFinite(c)?Math.abs((c-o)/o*100):null};
   var med=function(L){L=L.filter(function(x){return x!=null}).sort(function(a,b){return a-b});var n=L.length;return n<R.min?null:1.4826*(n%2?L[(n-1)/2]:(L[n/2-1]+L[n/2])/2)};
-  var a=[],h=[],t=B[i][0],j;
+  var a=[],h=[],t=B[i][0],m0=mtNxANy(t),j,d;
   for(j=Math.max(0,i-R.recent);j<i;j++)a.push(ec(j));
-  for(j=0;j<i;j++){if(B[j][0]>t-432e5)break;var d=(t-B[j][0])%864e5;if(d<=18e5||d>=864e5-18e5)h.push(ec(j))}
+  for(j=0;j<i;j++){if(B[j][0]>t-432e5)break;d=Math.abs(mtNxANy(B[j][0])-m0);if(Math.min(d,1440-d)<=30)h.push(ec(j))}
   var s=[med(a),med(h)].filter(function(x){return x!=null});
   return s.length?Math.max.apply(null,s):null;
 }
@@ -99,17 +186,18 @@ function mtNxASigma(B,i){
 // quart d'heure du titre —, toutes les deux minutes au plus (la réaction observée la redemande à sa façon) ; marché fermé,
 // une série déjà là suffit.
 function mtNxACharger(now,t0){
-  var R=MT_NX_A.rx,c=MTNX.rx[R.sym],b=c&&c.d&&c.d.b;
+  var R=MT_NX_A.rx,c=MTNX.rx[R.sym],b=c&&c.d&&c.d.b,r=t0%R.pas,fin=t0-r+(r>=R.debut?R.pas:0)+R.fen*R.pas;
   if(typeof mtNxRxCharger!=='function'||typeof mtGet!=='function')return;
   if(c&&(c.enCours||now-c.t<R.recharge))return;
-  if(b&&b.length&&b[b.length-1][0]>=t0+R.fen*R.pas)return;
+  if(b&&b.length&&b[b.length-1][0]>=fin)return;
   var M=typeof mtMarche==='function'?mtMarche(now):null;
   if(c&&c.d&&M&&(M.etat==='ferme'||M.etat==='pause'))return;
   mtNxRxCharger(R.sym);
 }
-/* La lecture du marché : {t0, pct, seuil, sigma, n (bougies lues), complet (le quart d'heure est passé), net, sens} ;
-   null trop tôt (3 premières minutes), trop tard (24 h), sans bougie à l'instant du titre (marché fermé) ou sans série. */
-function mtNxATranche(A){
+/* La lecture du marché seule : {t0, deb, fin (la fenêtre), pct, seuil, sigma, n (bougies lues), complet (le quart d'heure
+   est passé), net, sens} ; null trop tôt (3 premières minutes), trop tard (24 h), sans bougie à l'instant du titre (marché
+   fermé) ou sans série. Une même série et un même instant donnent la même lecture : gardée avec la série. */
+function mtNxAMarche(A){
   var R=MT_NX_A.rx,t0=mtNxAT0(A),now=Date.now();
   if(!t0||t0>now||now-t0<R.attente||now-t0>R.age)return null;
   mtNxACharger(now,t0);
@@ -117,40 +205,91 @@ function mtNxATranche(A){
   var B=c.d.b,i=-1,j;
   for(j=B.length-1;j>=0;j--)if(B[j][0]<=t0){if(t0<B[j][0]+R.pas)i=j;break}
   if(i<0)return null;
-  var fin=B[i][0]+R.fen*R.pas,z=i;
+  // Tombé après la 3e minute de sa bougie : la fenêtre part de la suivante (pas trois minutes d'avant le titre).
+  if(t0-B[i][0]>=R.debut){if(i+1<B.length&&B[i+1][0]===B[i][0]+R.pas)i++;else return null}
+  var deb=B[i][0],fin=deb+R.fen*R.pas,z=i;
   while(z+1<B.length&&B[z+1][0]===B[z][0]+R.pas&&B[z+1][0]<fin)z++;
   var complet=z<B.length-1||B[B.length-1][0]>=fin||(+c.d.maj||0)>=fin;
   var o0=B[i][1],cl=B[z][4];if(!(o0>0)||!isFinite(cl))return null;
-  // Une même série et un même instant donnent la même lecture : gardée avec la série (le fil se redessine toutes les 30 s).
   var M=c.d.aTr||(c.d.aTr={});if(M[t0])return M[t0];
   var s=mtNxASigma(B,i);if(s==null)return null;
   var pct=(cl-o0)/o0*100,seuil=Math.max(R.plancher,R.mult*s*Math.sqrt(R.fen));
-  return (M[t0]={t0:t0,pct:pct,seuil:seuil,sigma:s,n:z-i+1,complet:complet,net:Math.abs(pct)>=seuil,sens:pct>0?'favorable':'defavorable',nom:R.nom});
+  return (M[t0]={t0:t0,deb:deb,fin:fin,pct:pct,seuil:seuil,sigma:s,n:z-i+1,complet:complet,net:Math.abs(pct)>=seuil,sens:pct>0?'favorable':'defavorable',nom:R.nom});
 }
+// La famille d'une publication (deux lignes d'une même publication ne se mêlent pas : le CPI du fil et celui du calendrier,
+// le CPI et le CPI sous-jacent, les emplois et le chômage, la décision de la Fed et son communiqué).
+function mtNxAFam(A){
+  if(!A)return '';var L=A.lec||{};
+  if(L.type==='decision'||MT_NX_A.inst.test(A.qui||''))return 'fed';
+  return A.ind&&(L.type==='chiffre'||A.kind==='cal')?A.ind.fam||'':'';
+}
+/* Une autre nouvelle mêlée à la fenêtre du titre : une grande annonce américaine (impact fort, ou une annonce de la Fed)
+   tombée entre un quart d'heure avant le titre et la fin de la fenêtre ; un autre titre urgent du fil (ou un chiffre, des
+   résultats importants) entre 5 minutes avant et la fin. Pas la même nouvelle : la même annonce, la même publication (la
+   même famille à 2 minutes près), le même orateur (son discours au calendrier, ses autres titres). → {ts, avec} ou null. */
+function mtNxAMelee(A,X){
+  var R=MT_NX_A.rx,t0=X.t0,b=X.fin,now=Date.now(),fam=mtNxAFam(A),q=A.qui&&!MT_NX_A.inst.test(A.qui)?A.qui:'',chair=!!(A.lec&&A.lec.chair),best=null;
+  var meme=function(ts,f){return !!fam&&f===fam&&Math.abs(ts-t0)<=R.meme};
+  var prendre=function(ts,txt){if(!best||Math.abs(ts-t0)<Math.abs(best.ts-t0))best={ts:ts,avec:txt}};
+  var E=[];try{E=typeof mtCalEvts==='function'?mtCalEvts()||[]:[]}catch(_){E=[]}
+  E.forEach(function(e){
+    if(!e||!e.ts||e.ts<t0-R.avant||e.ts>b||e.ts>now||e.pays!=='USD')return;
+    if(A.kind==='cal'&&A.e&&e.id===A.e.id)return;
+    var I=typeof mtNxInd==='function'?mtNxInd(e.titre):null,fed=!!I&&I.fam==='fed';
+    if(!(e.impact==='High'||(fed&&e.impact==='Medium')))return;
+    if(meme(e.ts,I?I.fam:''))return;
+    if(fed&&q&&(e.titre||'').toLowerCase().indexOf(q.toLowerCase())>=0)return;
+    if(fed&&chair&&/press conf|chair|powell|warsh/i.test(e.titre||''))return;
+    prendre(e.ts,(I&&I.type!=='fed_evt'?'l’annonce « '+I.n+' »':I&&I.k==='fed_discours'?'un discours de la Fed':I?'une annonce de la Fed':'l’annonce « '+(typeof mtNomCourt==='function'?mtNomCourt(e):e.titre)+' »')+' de '+mtHM(e.ts));
+  });
+  ((typeof MT==='object'&&MT.fil&&MT.fil.titres)||[]).forEach(function(t){
+    if(!t||!t.d||t.d<t0-R.avantT||t.d>b||t.d>now||(A.kind!=='cal'&&t.id===A.id))return;
+    var B2=typeof mtNxAnalyse==='function'?mtNxAnalyse(t):null;if(!B2)return;var L2=B2.lec||{};
+    if(B2.niv!=='urgent'&&!(B2.niv==='important'&&(L2.type==='chiffre'||L2.type==='resultats')))return;
+    if(q&&B2.qui===q)return;
+    if(meme(t.d,mtNxAFam(B2)))return;
+    var T=MT_NX_TH[B2.theme];
+    prendre(t.d,L2.type==='chiffre'&&B2.ind?'le chiffre « '+B2.ind.n+' » de '+mtHM(t.d)
+      :'un titre '+(B2.niv==='urgent'?'urgent':'important')+' de '+mtHM(t.d)+(T&&B2.theme!=='autre'?' ('+mtNxAMin(T.n)+')':''));
+  });
+  return best;
+}
+// La lecture du marché pour un titre : celle de sa fenêtre, et ce qui s'y mêle quand elle est nette.
+function mtNxATranche(A){
+  var X=mtNxAMarche(A);if(!X)return null;
+  if(X.net){var m=mtNxAMelee(A,X);if(m)return Object.assign({},X,{melee:m})}
+  return X;
+}
+// Le marché a-t-il tranché ce titre ? Net, et rien d'autre ne s'y mêle.
+function mtNxALu(X){return !!X&&!!X.net&&!X.melee}
 // « dans le quart d'heure après 14:32 » (le quart d'heure passé), « depuis 14:32 » (il court encore) ; l'heure ne part jamais
 // seule à la ligne (espace insécable).
-function mtNxAQuand(X){return (X.complet?'dans le quart d’heure après\u00a0':'depuis\u00a0')+mtHM(X.t0)}
+function mtNxAQuand(X){return (X.complet?'dans le quart d’heure après ':'depuis ')+mtHM(X.t0)}
 function mtNxAPct(x){return typeof mtPct==='function'?mtPct(x):(x>0?'+':x<0?'−':'')+Math.abs(x).toFixed(2).replace('.',',')+' %'}
 function mtNxASeuilTxt(X){return Math.round(X.seuil*100)/100+''}
-// La marque du fil : « ▲ Marché », discrète, après la pastille « Sens incertain ».
+// « Le marché l'a lu : plutôt défavorable · NQ −0,60 % dans le quart d'heure après 15:35 » (la marque, le lecteur d'écran).
+function mtNxALuTxt(X){return 'Le marché l’a lu : '+MT_NX_V[X.sens].n.toLowerCase()+' · '+X.nom+' '+mtNxAPct(X.pct)+' '+mtNxAQuand(X)}
+// La marque du fil : « ▲ Marché », discrète, après la pastille « Non tranché » ; sa réaction en entier pour le lecteur d'écran.
 function mtNxAMarqueHTML(X){
-  var V=MT_NX_V[X.sens],t='Le marché l’a lu : '+V.n.toLowerCase();
-  return '<span class="mt-nx-a-mk '+V.cls+'" data-tip="'+esc(t+' · '+X.nom+' '+mtNxAPct(X.pct)+' '+mtNxAQuand(X))+'">'+mtNxGlyphe(X.sens)
-    +'<span class="mt-sr">'+esc(t)+'</span><span aria-hidden="true">Marché</span></span>';
+  var V=MT_NX_V[X.sens],t=mtNxALuTxt(X);
+  return '<span class="mt-nx-a-mk '+V.cls+'" data-tip="'+esc(t)+'">'+mtNxGlyphe(X.sens)
+    +'<span class="mt-sr">'+esc(t.replace(' · ',', '))+'</span><span aria-hidden="true">Marché</span></span>';
 }
 // La ligne en tête de la plaque.
 function mtNxATrHTML(A,O){
-  var X=O.tr,pc='<em class="'+(X.pct>0?'hausse':X.pct<0?'baisse':'')+'">'+esc(mtNxAPct(X.pct))+'</em>';
-  var tip=esc('Le NQ, du début de la bougie de 5 min du titre à '+(X.complet?'la fin du quart d’heure':'son dernier cours')+', comparé à son bruit habituel à cette heure (seuil : ±'
-    +mtNxASeuilTxt(X).replace('.',',')+' %) : d’autres nouvelles ont pu compter. Une lecture du marché, pas un conseil d’achat ou de vente.');
+  var X=O.tr,pc='<em class="'+(X.pct>0?'hausse':X.pct<0?'baisse':'')+'">'+esc(mtNxAPct(X.pct))+'</em>',ce=A.kind==='cal'?'cette annonce':'ce titre';
+  var tip=esc('Le NQ, du début de la bougie de 5 min du titre (de la suivante quand il tombe en fin de bougie) à '+(X.complet?'la fin du quart d’heure':'son dernier cours')
+    +', comparé à son bruit habituel à cette heure (seuil : ±'+mtNxASeuilTxt(X).replace('.',',')+' %)'+(X.melee?'':' : d’autres nouvelles ont pu compter')+'. Une lecture du marché, pas un conseil d’achat ou de vente.');
   if(!X.net)return X.complet?'<p class="mt-nx-a-tr neu" data-a="egal" data-tip="'+tip+'"><span class="mt-nx-a-g" aria-hidden="true">'+mtNxGlyphe('neutre')+'</span>'
     +'<span><b>Le marché n’a pas tranché</b> · '+esc(X.nom)+' '+pc+' '+esc(mtNxAQuand(X))+', dans son bruit habituel</span></p>':'';
+  if(X.melee)return '<p class="mt-nx-a-tr neu" data-a="melee" data-tip="'+tip+'"><span class="mt-nx-a-g" aria-hidden="true">'+mtNxGlyphe('neutre')+'</span>'
+    +'<span><b>Impossible d’isoler '+ce+'</b> · le marché a bougé avec '+esc(X.melee.avec)+' · '+esc(X.nom)+' '+pc+' '+esc(mtNxAQuand(X))+'</span></p>';
   var V=MT_NX_V[X.sens],inv=!O.inc&&((A.verdict==='favorable'&&X.sens==='defavorable')||(A.verdict==='defavorable'&&X.sens==='favorable'));
   return '<p class="mt-nx-a-tr '+V.cls+(inv?' inv':'')+'" data-a="'+(inv?'inverse':'net')+'" data-tip="'+tip+'"><span class="mt-nx-a-g" aria-hidden="true">'+mtNxGlyphe(X.sens)+'</span>'
     +'<span><b>'+(inv?'Le marché l’a lu à l’inverse':'Le marché l’a lu')+' : '+esc(V.n.toLowerCase())+'</b> · '+esc(X.nom)+' '+pc+' '+esc(mtNxAQuand(X))+'</span></p>';
 }
 
-/* ══════════ La plaque d'un titre au sens incertain ══════════ */
+/* ══════════ La plaque d'un titre non tranché ══════════ */
 // Ce qui s'est passé, sans le ton : le sujet seul (le texte de news.js quand il ne dit que le sujet).
 function mtNxASujet(A){
   var L=A.lec||{},X=MT_NX_TX[A.theme]||MT_NX_TX.autre,t=A.t||'',fp=/^(?:the\s+)?fed'?s\s+([A-Z][\w'’-]+)\b/i.exec(t),q=A.qui||(fp?fp[1]:''),fed=L.fedPre||(!A.qui&&!!fp);
@@ -164,6 +303,7 @@ function mtNxASujet(A){
       if(L.indep||L.indepNon)return 'L’indépendance de la Fed est au cœur de ce titre : le renvoi d’un de ses membres, évoqué, menacé ou écarté.';
       if(L.dec)return 'La Fed '+MT_NX_DEC[L.dec]+' ses taux ; le message qui accompagne la décision compte autant qu’elle.';
       if(L.paris)return 'Le marché revoit ses paris sur la Fed.';
+      if(MT_NX_A.inst.test(A.qui||''))return A.qui+' : ce qu’elle dit de la suite de sa politique.';
       if(/dot plot|projections/i.test(t))return 'Les projections de la Fed (le « dot plot ») sont au cœur de ce titre.';
       if(MT_NX_QT.test(t))return 'La réduction du bilan de la Fed (le « QT ») est au cœur de ce titre.';
       return L.chair?q+' (président de la Fed) s’exprime sur la suite de sa politique.':q&&fed?q+', de la Fed, s’exprime sur la suite de sa politique.':q?q+' s’exprime sur la politique de la Fed.':'Un titre sur la Fed et la suite de sa politique.';
@@ -183,12 +323,11 @@ function mtNxASujet(A){
 }
 // Les deux lectures : [{t, v:'favorable', x}, {t, v:'defavorable', x}], les réactions habituelles de news.js (MT_NX_TX) lues
 // sans le ton du titre ; aucune pour un titre sans lien avec le Nasdaq, un titre qui décrit le marché lui-même, une pression
-// politique ou des investissements (déjà à double tranchant). « Hors des États-Unis » n'est jamais affirmé (le moteur le
-// devine à l'absence d'un mot américain : « Commerce opens Section 232 investigation… » est bien américain) : le titre « ne
-// les nomme pas ».
+// politique ou des investissements (déjà à double tranchant). Des résultats chiffrés : salués ou sanctionnés.
 function mtNxALectures(A){
   var L=A.lec||{},X=MT_NX_TX[A.theme],T=MT_NX_A.deux[A.theme];
   if(!X||!T||L.pression||L.capex)return null;
+  if(L.type==='resultats')T=MT_NX_A.pub;
   var ef={},ed={};
   if(A.theme==='fed'){
     if(L.indep||L.indepNon){T=['Si la menace sur son indépendance s’éloigne','Si son indépendance est mise en cause'];ef={indepNon:true};ed={indep:true}}
@@ -201,19 +340,34 @@ function mtNxALectures(A){
   if(!a||!b||a===b)return null;
   return [{t:T[0].replace('{S}',A.soc||'l’entreprise'),v:'favorable',x:a},{t:T[1],v:'defavorable',x:b}];
 }
-// Ce que devient la lecture en mots d'un titre au sens incertain : le sujet seul, les deux lectures à la place de la réaction
-// habituelle, aucun mécanisme (il suivait le sens), les nuances qui ne parlent pas d'un sens.
+// Les deux lectures d'un chiffre d'activité lu selon le contexte de la Fed : ce qu'il fait quand le marché craint surtout
+// l'inflation, ou surtout un ralentissement (les textes de news.js, MT_NX_PEN).
+function mtNxALecturesCtx(A){
+  var f=!!(A.lec&&A.lec.fort),P=MT_NX_A.pen[f?'fort':'faible'],a=MT_NX_PEN[f?'croissance+f':'inflation-f'],b=MT_NX_PEN[f?'inflation+d':'croissance-d'];
+  return a&&b?[{t:P[0],v:'favorable',x:a},{t:P[1],v:'defavorable',x:b}]:null;
+}
+// Ce que devient la lecture en mots d'un titre non tranché : le sujet seul, les deux lectures à la place de la réaction
+// habituelle, aucun mécanisme (il suivait le sens), seulement les nuances qui ne lisent pas un sens (pas « la tournure dit
+// l'inverse de ses mots-clés », « une barre à franchir » : c'est la lecture que Minotor ne tranche pas).
 function mtNxADeuxSens(A,O){
-  var N=mtNxANature(A),L=A.lec||{},X=MT_NX_TX[A.theme]||MT_NX_TX.autre,lu=O.tr&&O.tr.net;
+  var N=mtNxANature(A),L=A.lec||{},X=MT_NX_TX[A.theme]||MT_NX_TX.autre,lu=mtNxALu(O.tr),D;
   O.mc=null;O.forces=null;
-  O.nu=(O.nu||[]).filter(function(x){return !/^Le marché réagit à l’inverse de l’habitude|garder les taux inchangés/.test(x)});
-  if(N==='chiffre')return O;   // un chiffre sans prévision ni indicateur connu : ses textes ne parlent d'aucun sens
-  O.sens=mtNxASujet(A);
-  var D=mtNxALectures(A),neu=function(){var f=X.nq&&X.nq.neutre;try{return typeof f==='function'?f(A):f||''}catch(_){return ''}};
-  if(D){O.scen=D.map(function(d){return Object.assign({},d,{on:!!lu&&d.v===O.tr.sens})});
-    O.nq=(lu?'Le titre seul peut se lire dans les deux sens ; le marché a retenu la lecture marquée.'
-      :'Ce titre peut se lire dans les deux sens. D’habitude, le marché tranche dans le quart d’heure qui suit : Minotor le dit en haut de l’explication dès que sa réaction est nette.')
-      +(L.horsUS?' Le titre ne nomme pas les États-Unis : une nouvelle d’un autre pays bouge d’habitude peu le Nasdaq.':'')}
+  O.nu=(O.nu||[]).filter(function(x){return !/^Le marché réagit à l’inverse de l’habitude|garder les taux inchangés|^La tournure compte|^La condition est exigeante/.test(x)});
+  var suite=lu?' ; ici, il a retenu la lecture marquée.'
+    :'. D’habitude, il tranche dans le quart d’heure : Minotor le dit en haut de l’explication quand sa réaction est nette et que rien d’autre ne s’y mêle.';
+  if(mtNxAContexte(A)){
+    // Le contexte de la Fed : ses probabilités restent, son penchant (jamais mesuré) part.
+    if(A.R&&A.R.txt)O.nu=O.nu.map(function(x){return x===A.R.txt?A.R.txt.split(' : ')[0]+'.':x});
+    D=mtNxALecturesCtx(A);
+    O.scen=D?D.map(function(d){return Object.assign({},d,{on:lu&&d.v===O.tr.sens})}):null;
+    O.nq='Selon ce que le marché craint le plus, ce chiffre pèse sur le Nasdaq ou le soutient'+suite;
+    return O;
+  }
+  if(N!=='resultats')O.sens=mtNxASujet(A);   // des résultats : leurs chiffres, tels quels
+  D=mtNxALectures(A);
+  var neu=function(){var f=X.nq&&X.nq.neutre;try{return typeof f==='function'?f(A):f||''}catch(_){return ''}};
+  if(D){O.scen=D.map(function(d){return Object.assign({},d,{on:lu&&d.v===O.tr.sens})});
+    O.nq='Selon la façon dont le marché le lit'+suite+(L.horsUS?' Le titre ne nomme pas les États-Unis.':'')}
   else{O.scen=null;
     O.nq=A.theme==='marche'?'Ce titre décrit le marché lui-même, sans toujours dire pourquoi : les titres juste avant, dans le fil, le disent souvent.'
       :(L.capex||A.theme==='immobilier')&&X.nq.double?(typeof X.nq.double==='function'?X.nq.double(A):X.nq.double)
@@ -221,17 +375,26 @@ function mtNxADeuxSens(A,O){
       :'Minotor n’y voit pas de lien direct avec le Nasdaq : d’habitude, peu d’effet, sauf si la suite le relie à la Fed, aux taux ou aux grandes valeurs.'}
   return O;
 }
-// La carte du verdict d'un titre au sens incertain (à la place de celle de news.js ; l'ampleur habituelle reste).
+// Un sens affiché et un quart d'heure qui l'a suivi : la plaque ne se contredit pas (« Le marché l'a lu » en tête, plus
+// « réagit à l'inverse de l'habitude » plus bas) — ce qui s'est passé depuis se dit comme tel.
+function mtNxAAccord(A,O){
+  var X=O.tr;
+  if(!X||!X.complet||!mtNxALu(X)||(A.verdict!=='favorable'&&A.verdict!=='defavorable')||X.sens!==A.verdict)return O;
+  O.nu=(O.nu||[]).map(function(x){return /^Le marché réagit à l’inverse de l’habitude/.test(x)?'Depuis, le marché est reparti dans l’autre sens.':x});
+  return O;
+}
+// La carte du verdict d'un titre non tranché (à la place de celle de news.js ; l'ampleur habituelle reste) : pourquoi, en
+// clair, et ce qui a été mesuré pour ce genre de titre (lisible au doigt et au clavier, pas seulement au survol).
 function mtNxACarteHTML(A,O,carte){
-  var amp=(/<div class="mt-nx-va">[\s\S]*?<\/div>/.exec(carte)||[''])[0],N=mtNxANature(A),L=A.lec||{},lu=O.tr&&O.tr.net;
-  var sous=lu?'Le titre seul peut se lire dans les deux sens ; le marché, lui, a tranché.'
-    :N==='chiffre'?'Sans prévision ou sans indicateur connu, la surprise ne se mesure pas.'
-    :A.theme==='autre'?'Minotor n’y voit pas de lien direct avec le Nasdaq.'
+  var amp=(/<div class="mt-nx-va">[\s\S]*?<\/div>/.exec(carte)||[''])[0],N=mtNxANature(A),L=A.lec||{},X=O.tr;
+  var sous=mtNxALu(X)?'Minotor ne tranche pas ; le marché, lui, a tranché.'
+    :X&&X.net&&X.melee?'Minotor ne tranche pas, et le marché a bougé avec d’autres nouvelles.'
+    :mtNxAContexte(A)?'Selon ce que le marché craint le plus, ce chiffre pèse ou soutient.'
+    :A.theme==='autre'&&!O.scen?'Minotor n’y voit pas de lien direct avec le Nasdaq.'
     :L.pression?'Ce n’est pas la Fed qui parle : son effet se lit dans la suite.'
-    :'Ce titre peut se lire dans les deux sens.';
-  var cf=N==='prose'?'Titre en prose : Minotor n’en tranche pas le sens':N==='fed'?'Message de la Fed : Minotor n’en tranche pas le sens':'Lecture incertaine';
+    :MT_NX_A.sous[N]||MT_NX_A.sous.defaut;
   return '<div class="mt-nx-vd inc" id="mt-nx-vd"><span class="mt-nx-vg" aria-hidden="true"><svg viewBox="0 0 12 12">'+MT_NX_A.glyphe+'</svg></span>'
-    +'<div class="mt-nx-vt"><em>Pour le Nasdaq</em><b>Sens incertain</b><span>'+esc(sous)+'</span><span class="mt-nx-cf" data-tip="'+esc(MT_NX_A.pourquoi)+'">'+esc(cf)+'</span></div>'+amp+'</div>';
+    +'<div class="mt-nx-vt"><em>Pour le Nasdaq</em><b>'+esc(MT_NX_A.lib)+'</b><span>'+esc(sous)+'</span><span class="mt-nx-cf" data-tip="'+esc(mtNxARegleTxt())+'">'+esc(mtNxAFaitTxt(A))+'</span></div>'+amp+'</div>';
 }
 // La fin d'un élément (la balise fermante qui équilibre celle de l'indice i) dans du HTML de la plaque.
 function mtNxAFin(h,i,tag){
@@ -242,35 +405,32 @@ function mtNxAFin(h,i,tag){
 
 /* ══════════ Les enveloppes (chacune appelle l'ancienne une seule fois) ══════════ */
 var mtNxAPil0=mtNxPilHTML,mtNxAMeta0=mtNxMetaHTML,mtNxAContenu0=mtNxContenu,mtNxAHTML0=mtNxHTML,mtNxADire0=mtNxDire,mtNxAMaj0=mtNxMaj;
-// La pastille : « Sens incertain » hors des catégories mesurées justes ; sinon celle de news.js.
+// La pastille : « Non tranché » hors des catégories mesurées justes ; sinon celle de news.js.
 mtNxPilHTML=function(A,o){
   if(!mtNxAIncertain(A))return mtNxAPil0(A,o);
-  o=o||{};
-  var h=mtNxAPil0({verdict:'neutre',ampleur:A.ampleur,theme:A.theme},o),g=mtNxAGlyphe();
-  var r=h.replace(/^<span class="mt-nx-v neu"/,'<span class="mt-nx-v inc"').replace(/<svg[^>]*>[\s\S]*?<\/svg>/,g).replace(/<span>[^<]*<\/span><\/span>$/,'<span>Sens incertain</span></span>')
-    .replace('Pour le Nasdaq : neutre','Pour le Nasdaq : sens incertain, ce titre peut se lire dans les deux sens');
-  if(/^<span class="mt-nx-v inc"/.test(r)&&r.indexOf('<span>Sens incertain</span>')>0&&r.indexOf(MT_NX_A.glyphe)>0)return r;
-  var T=MT_NX_TH[A.theme];
-  return '<span class="mt-nx-v inc"'+(o.sansTip?'':' data-tip="'+esc('Pour le Nasdaq : sens incertain, ce titre peut se lire dans les deux sens'+(T&&A.theme!=='autre'?' · '+T.n:''))+'"')+'>'+g
-    +(o.sansSr?'':'<span class="mt-sr">Pour le Nasdaq : </span>')+'<span>Sens incertain</span></span>';
+  o=o||{};var T=MT_NX_TH[A.theme];
+  var tip='Pour le Nasdaq : non tranché par Minotor ('+mtNxAPourquoi(A)+')'+(A.ampleur?' · ampleur habituelle '+A.ampleur:'')+(T&&A.theme!=='autre'?' · '+T.n:'')+(o.clic?' · un clic sur le titre pour comprendre':'');
+  return '<span class="mt-nx-v inc"'+(o.sansTip?'':' data-tip="'+esc(tip)+'"')+'>'+mtNxAGlyphe()
+    +(o.sansSr?'':'<span class="mt-sr">Pour le Nasdaq : </span>')+'<span>'+esc(MT_NX_A.lib)+'</span></span>';
 };
-// Sous un titre du fil : la marque du marché après la pastille « Sens incertain », une fois sa réaction nette.
+// Sous un titre du fil : la marque du marché après la pastille « Non tranché », une fois sa réaction nette et seule.
 mtNxMetaHTML=function(A){
   var h=mtNxAMeta0(A),i=h?h.indexOf('<span class="mt-nx-v inc"'):-1;
   if(i<0||!mtNxAIncertain(A))return h;
-  var X=mtNxATranche(A);if(!X||!X.net)return h;
+  var X=mtNxATranche(A);if(!mtNxALu(X))return h;
   var j=mtNxAFin(h,i,'span');
   return j>0?h.slice(0,j)+mtNxAMarqueHTML(X)+h.slice(j):h;
 };
-// Le contenu de la plaque : la lecture du marché, et les deux lectures d'un titre au sens incertain.
+// Le contenu de la plaque : la lecture du marché, les deux lectures d'un titre non tranché, l'accord d'un sens affiché.
 mtNxContenu=function(A){
   var O=mtNxAContenu0(A);
   O.tr=mtNxATranche(A);O.inc=mtNxAIncertain(A);
-  if(O.inc)mtNxADeuxSens(A,O);
+  if(O.inc)mtNxADeuxSens(A,O);else mtNxAAccord(A,O);
   MTNX.aO=O;
   return O;
 };
-// La plaque : la ligne du marché en tête du verdict, la carte « Sens incertain ».
+// La plaque : la ligne du marché en tête du verdict, la carte « Non tranché » ; d'un sens affiché, la bulle de sa fiabilité
+// dit ce qui a été mesuré pour ce genre de titre.
 mtNxHTML=function(A){
   MTNX.aO=null;
   var h=mtNxAHTML0(A),O=MTNX.aO;
@@ -279,16 +439,18 @@ mtNxHTML=function(A){
   if(d<0||f<0)return h;
   var carte=h.slice(d,f);
   if(O.inc)carte=mtNxACarteHTML(A,O,carte);
+  else if(A&&A.lec&&A.src!=='ia'&&!(A.kind==='cal'&&!A.res)){var N=mtNxANature(A);
+    carte=carte.replace('<span class="mt-nx-cf">','<span class="mt-nx-cf" data-tip="'+esc((MT_NX_A.noms[N]||N)+' : '+mtNxAFait(N,true)+'.')+'">')}
   h=h.slice(0,d)+(O.tr?mtNxATrHTML(A,O):'')+carte+h.slice(f);
-  if(O.inc&&O.tr&&O.tr.net)h=h.replace('<span class="mt-nx-ici">C’est le cas</span>','<span class="mt-nx-ici">Lu ainsi par le marché</span>');
+  if(O.inc&&mtNxALu(O.tr))h=h.replace('<span class="mt-nx-ici">C’est le cas</span>','<span class="mt-nx-ici">Lu ainsi par le marché</span>');
   return h;
 };
-// Le lecteur d'écran : « Explication : sens incertain pour le Nasdaq… ».
+// Le lecteur d'écran : « Explication : non tranché par Minotor pour le Nasdaq (…) ; le marché l'a lu… ».
 mtNxDire=function(A){
   var s=mtNxADire0(A);
   if(!mtNxAIncertain(A))return s;
   var X=mtNxATranche(A);
-  return 'Explication : sens incertain pour le Nasdaq, ce titre peut se lire dans les deux sens'+(X&&X.net?' ; le marché l’a lu '+MT_NX_V[X.sens].n.toLowerCase():'')+'.';
+  return 'Explication : non tranché par Minotor pour le Nasdaq ('+mtNxAPourquoi(A)+')'+(mtNxALu(X)?' ; '+mtNxAMin(mtNxALuTxt(X).replace(' · ',', ')):'')+'.';
 };
 // Quand la série du NQ arrive (ou change), le fil se redessine : ses marques suivent.
 mtNxMaj=function(){
