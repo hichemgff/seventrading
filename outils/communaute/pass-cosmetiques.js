@@ -58,6 +58,8 @@ var PS_OBJ={
   't-maitre':{t:'titre',nom:'Maître du Labyrinthe',r:'legendaire',excl:'A75'},
   't-heros':{t:'titre',nom:'Héros de la Néo-Agora',r:'legendaire'},
   't-minotaure':{t:'titre',nom:'Minotaure de Wall Street',r:'mythique'},
+  // le titre du treizième travail de la saison (les douze faits) : ni coffre, ni Néo-Agora
+  't-heracles':{t:'titre',nom:'Héraclès du Labyrinthe',r:'mythique',excl:'T13'},
   // Les citations
   'q-plan':{t:'citation',nom:'Le plan d’abord, le trade ensuite.',r:'commun',depart:1},
   'q-trade':{t:'citation',nom:'Un trade à la fois.',r:'commun',excl:'A20'},
@@ -83,6 +85,7 @@ var PS_TYPE_NOM={cadre:'Cadre',banniere:'Bannière',titre:'Titre',citation:'Cita
 function psObjSource(id){
   var o=psObjet(id);if(!o)return '';
   if(o.depart)return 'Donné au départ';
+  if(o.excl==='T13')return 'Le treizième travail de la saison';
   if(o.excl){var v=o.excl.charAt(0),n=o.excl.slice(1);return 'Piste de la saison · niveau '+n+(v==='B'?', voie d’Ariane':'')}
   if(o.r==='mythique')return 'Coffre du Minotaure';
   return 'Coffres et Néo-Agora';

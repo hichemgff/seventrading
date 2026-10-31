@@ -162,6 +162,12 @@ svg.ps-ic-tr path{fill:none!important;stroke:currentColor;stroke-width:2.2;strok
 .ps-sur .ps-ic{width:15px;height:15px}
 .ps-sur time{color:rgba(235,235,245,.5);font-weight:550}
 .ps-sur time::before{content:'· '}
+/* la saison du pupitre : « encore N jours · jusqu'au 31 janvier 2027 » (une date de fin, jamais un compte à rebours) */
+.ps-sur.ps-sur-s{flex-wrap:wrap;row-gap:3px}
+/* la voie d'Ariane ouverte (le « Premium unlocked » de Lucid, gagné par la Discipline) */
+.ps-ar{display:inline-flex;align-items:center;gap:6px;margin-top:2px;font:600 13px/1.3 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.62);cursor:default;width:max-content;max-width:100%}
+.ps-ar.ouv{color:#F2F2F7}
+.ps-ar .ps-ic{width:15px;height:15px;color:rgba(235,235,245,.75)}
 .ps-vide-t{color:rgba(235,235,245,.6);font:500 14px/1.45 -apple-system,Inter,sans-serif;padding:18px 4px}
 
 /* ── Le pupitre : ta carte et ta saison ── */
@@ -210,6 +216,45 @@ button.ps-k:hover{background:rgba(255,255,255,.05)}
 .ps-tabs button .ps-ic{width:16px;height:16px}
 .ps-tabs button.on{background:#5C5C61;color:#fff}
 .ps-tn{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#FF453A;color:#fff;font:700 11px/1 -apple-system,Inter,sans-serif;font-style:normal}
+
+/* ── La barre collante (31 octobre 2026) : les onglets, et ta plaque au-dessus d'eux quand le pupitre est parti ──
+   Elle se colle sous la barre de la Communauté (--cmx-h, posée par psCmxH : avant, les onglets passaient dessous). La place de la
+   plaque est gardée au-dessus des onglets collés : quand elle paraît, rien ne bouge dans la page. */
+#ps{--ps-plq-place:54px}
+.ps-barre{position:sticky;top:calc(var(--cmx-h,0px) + 8px + var(--ps-plq-place));z-index:5}
+.ps-barre>.ps-tabs{position:relative;top:auto;z-index:auto}
+/* collée, la barre a son étagère, du bas de la barre de la Communauté au bas des onglets : la page qui défile s'efface dessous
+   (comme sous le bord d'une barre d'iOS) au lieu de passer entre la plaque et les onglets */
+.ps-barre::before{content:'';position:absolute;z-index:-1;left:-10px;right:-10px;top:calc(-8px - var(--ps-plq-place));bottom:-18px;pointer-events:none;
+  background:linear-gradient(180deg,#000 calc(100% - 18px),rgba(0,0,0,0));opacity:0;transition:opacity .2s ease}
+#ps.colle .ps-barre::before{opacity:1}
+html.v2-calme #ps .ps-barre::before{transition:none}
+@media (prefers-reduced-motion:reduce){#ps .ps-barre::before{transition:none}}
+/* collées, la plaque et les onglets passent au-dessus de la page qui défile : le verre des onglets sur un fond épais (comme la
+   barre de la Communauté), pour qu'on lise toujours ce qu'ils disent */
+.ps-plq{position:absolute;left:0;right:0;bottom:calc(100% + 6px);height:48px;display:flex;align-items:center;gap:12px;padding:0 6px 0 8px;border-radius:14px;
+  background:linear-gradient(rgba(118,118,128,.24),rgba(118,118,128,.24)),rgba(14,14,16,.82);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);color:#fff;
+  font:600 13px/1 -apple-system,Inter,sans-serif;white-space:nowrap;min-width:0;animation:ps-plq .2s ease both}
+#ps.colle .ps-barre>.ps-tabs{background:linear-gradient(rgba(118,118,128,.24),rgba(118,118,128,.24)),rgba(14,14,16,.82)}
+.ps-plq[hidden]{display:none}
+.ps-plq.part{animation:ps-plq-part .17s ease both;pointer-events:none}
+@keyframes ps-plq{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@keyframes ps-plq-part{from{opacity:1}to{opacity:0;transform:translateY(-6px)}}
+.ps-plq-av{flex:0 0 auto;display:grid;place-items:center}
+.ps-plq-av .cm-av{width:32px;height:32px;font-size:12px}
+.ps-plq-ps{flex:0 1 auto;min-width:0;max-width:220px;overflow:hidden;text-overflow:ellipsis;font:700 15px/1.15 -apple-system,"SF Pro Display",Inter,sans-serif;letter-spacing:-.01em}
+.ps-plq-lv{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;color:rgba(235,235,245,.88)}
+.ps-plq-lv>i{width:8px;height:8px;border-radius:2px;transform:rotate(45deg);background:var(--c)}
+.ps-plq-lv em{font-style:normal;color:rgba(235,235,245,.6)}
+.ps-plq-xp{flex:0 1 160px;min-width:40px;height:6px;border-radius:999px;background:#2C2C2E;overflow:hidden}
+.ps-plq-xp>i{display:block;height:100%;width:calc(var(--p)*100%);min-width:6px;border-radius:inherit;background:var(--c)}
+.ps-plq-g{flex:0 0 auto;font:750 14px/1 -apple-system,"SF Pro Display",Inter,sans-serif;font-variant-numeric:tabular-nums}
+.ps-plq-dr{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;font:700 14px/1 -apple-system,Inter,sans-serif;font-variant-numeric:tabular-nums}
+.ps-plq-dr .ps-ic{width:18px;height:18px}
+.ps-plq-fin{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;margin-left:auto;padding-left:6px;font:500 12.5px/1 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.55)}
+.ps-plq-tout{flex:0 0 auto;min-height:36px;margin-left:6px}
+.ps-plq-tout em{font-style:normal;font-variant-numeric:tabular-nums;opacity:.85}
+.ps-plq>:last-child:not(.ps-plq-tout){margin-right:10px}
 .ps-corps{display:flex;flex-direction:column;gap:18px;min-width:0}
 .ps-change{animation:ps-fondu .28s ease both}
 @keyframes ps-fondu{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -222,40 +267,71 @@ button.ps-k:hover{background:rgba(255,255,255,.05)}
 .ps-fin{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font:600 12.5px/1.2 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.7);font-variant-numeric:tabular-nums}
 .ps-fin .ps-ic{width:15px;height:15px}
 
-/* ── La piste ── */
-.ps-pw{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px 12px}
-.ps-pl{display:grid;grid-template-rows:40px 1fr 1fr;gap:8px;padding-top:0}
+/* ── La piste en grand (31 octobre 2026, à la manière du Prop Pass de Lucid) : des colonnes de 196 px ; en haut la voie du trader
+   (de grandes cartes), au milieu l'épine (le nœud du niveau, la ligne de progression, l'alpha qu'il demande), en bas la voie
+   d'Ariane. Les étiquettes des voies (.ps-pl) suivent les mêmes lignes. ── */
+.ps-pw{--ps-cw:196px;--ps-cg:12px;--ps-ra:236px;--ps-re:64px;--ps-rb:200px;--ps-apa:104px;--ps-apb:76px;
+  display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px 12px}
+.ps-pl{display:grid;grid-template-rows:var(--ps-ra) var(--ps-re) var(--ps-rb);gap:0;padding-top:0}
 .ps-pl-v{display:flex;flex-direction:column;justify-content:center;gap:3px;padding:10px 12px;border-radius:16px;background:rgba(118,118,128,.12)}
-.ps-pl-v.a{grid-row:2}.ps-pl-v.b{grid-row:3}
+.ps-pl-v.a{grid-row:1}.ps-pl-v.b{grid-row:3}
 .ps-pl-v .ps-ic{width:18px;height:18px;color:#fff}
 .ps-pl-v b{font:700 13.5px/1.2 -apple-system,Inter,sans-serif;color:#fff}
 .ps-pl-v em{font:500 12px/1.2 -apple-system,Inter,sans-serif;font-style:normal;color:rgba(235,235,245,.6)}
 .ps-pv{position:relative;display:flex;align-items:stretch;gap:6px;min-width:0}
 .ps-pv>.ps-rond{align-self:center;flex:0 0 auto}
-.ps-piste{position:relative;flex:1 1 auto;min-width:0;display:grid;grid-auto-flow:column;grid-auto-columns:128px;gap:10px;overflow-x:auto;overscroll-behavior-x:contain;
+.ps-piste{position:relative;flex:1 1 auto;min-width:0;display:grid;grid-auto-flow:column;grid-auto-columns:var(--ps-cw);gap:var(--ps-cg);overflow-x:auto;overscroll-behavior-x:contain;
   scroll-snap-type:x proximity;scrollbar-width:thin;padding-bottom:8px;
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent)}
 .ps-piste:not(.a-g){-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent)}
 .ps-piste:not(.a-d){-webkit-mask-image:linear-gradient(90deg,transparent,#000 22px);mask-image:linear-gradient(90deg,transparent,#000 22px)}
 .ps-piste:not(.a-g):not(.a-d){-webkit-mask-image:none;mask-image:none}
 .ps-rail{display:none}
-.ps-col{position:relative;display:grid;grid-template-rows:40px 1fr 1fr;gap:8px;scroll-snap-align:start;border-radius:18px}
-.ps-col::before{content:'';position:absolute;top:18.5px;left:-5px;right:-5px;height:3px;background:#2C2C2E;z-index:0}
-.ps-col.passe::before{background:var(--lc)}
-.ps-col.ici::before{background:linear-gradient(90deg,var(--lc) 50%,#2C2C2E 50%)}
+.ps-col{position:relative;display:grid;grid-template-rows:var(--ps-ra) var(--ps-re) var(--ps-rb);gap:0;scroll-snap-align:start;border-radius:20px}
+.ps-col>.ps-rc.a{grid-row:1}.ps-col>.ps-ep{grid-row:2}.ps-col>.ps-rc.b{grid-row:3}
+/* la ligne de chaque niveau : à la couleur de sa ligue (Bronze du 1 au 9, Argent du 10 au 24…) une fois passé */
+.ps-col.l-bronze{--lc:#C98A55}.ps-col.l-argent{--lc:#C7CCD6}.ps-col.l-or{--lc:#E7C25A}.ps-col.l-platine{--lc:#A9C9D9}.ps-col.l-diamant{--lc:#8AB4FF}.ps-col.l-minotaure{--lc:#FF4FB0}
 .ps-col.vise{animation:ps-vise 1.6s ease both}
 @keyframes ps-vise{0%,100%{background:transparent}30%{background:rgba(255,255,255,.08)}}
-.ps-nd{position:relative;z-index:1;justify-self:center;display:inline-grid;place-items:center;width:32px;height:32px;margin-top:4px;border-radius:50%;
-  background:#1C1C1E;color:rgba(235,235,245,.6);font:700 12.5px/1 -apple-system,Inter,sans-serif;font-variant-numeric:tabular-nums;border:2px solid #2C2C2E}
+/* l'épine : la ligne de progression passe en son milieu, le nœud dessus, l'alpha demandé dessous */
+.ps-ep{position:relative;display:grid;place-items:center}
+.ps-ep::before{content:'';position:absolute;top:50%;left:calc(var(--ps-cg)/-2);right:calc(var(--ps-cg)/-2);height:3px;margin-top:-1.5px;background:#2C2C2E;z-index:0}
+.ps-col.passe .ps-ep::before{background:var(--lc)}
+.ps-col.ici .ps-ep::before{background:linear-gradient(90deg,var(--lc) 50%,#2C2C2E 50%)}
+.ps-nd{position:relative;z-index:1;display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;
+  background:#1C1C1E;color:rgba(235,235,245,.6);font:700 13px/1 -apple-system,Inter,sans-serif;font-variant-numeric:tabular-nums;border:2px solid #2C2C2E}
 .ps-col.passe .ps-nd{background:var(--lc);border-color:var(--lc);color:#0b0b0d}
-.ps-col.passe .ps-nd .ps-ic{width:15px;height:15px}
-.ps-col.ici .ps-nd{background:#0b0b0d;border-color:var(--lc);color:#fff;width:36px;height:36px;margin-top:2px}
-.ps-rc{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;min-height:150px;padding:12px 8px 10px;border-radius:18px;
-  background:rgba(118,118,128,.12);text-align:center;min-width:0}
+.ps-col.passe .ps-nd .ps-ic{width:16px;height:16px}
+.ps-col.ici .ps-nd{background:#0b0b0d;border:3px solid var(--lc);color:#fff;width:40px;height:40px;font-size:14.5px}
+.ps-nd-s{position:absolute;left:0;right:0;bottom:1px;z-index:1;text-align:center;font:600 11.5px/1 -apple-system,Inter,sans-serif;font-style:normal;
+  color:rgba(235,235,245,.55);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* une carte de récompense : l'aperçu en grand, le genre, le nom, la rareté (son seul point de couleur), l'état */
+.ps-rc{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;min-height:0;padding:10px 10px 10px;border-radius:20px;
+  background:rgba(118,118,128,.12);text-align:center;min-width:0;overflow:hidden}
 .ps-rc.b{background:rgba(118,118,128,.085)}
-.ps-rc-ap{display:grid;place-items:center;height:54px}
-.ps-rc-l{font:650 12.5px/1.2 -apple-system,Inter,sans-serif;color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ps-rc-ap{position:relative;display:grid;place-items:center;flex:0 0 auto;width:100%;height:var(--ps-apa)}
+.ps-rc.b .ps-rc-ap{height:var(--ps-apb)}
+.ps-rc-k{margin-top:4px;font:600 11px/1.2 -apple-system,Inter,sans-serif;letter-spacing:.01em;color:rgba(235,235,245,.5)}
+.ps-rc-l{font:700 14px/1.2 -apple-system,"SF Pro Display",Inter,sans-serif;letter-spacing:-.005em;color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ps-rc.b .ps-rc-l{font-size:13px}
 .ps-rc .ps-cr{font-size:11px}
+/* les aperçus agrandis (la voie du trader, puis celle d'Ariane) */
+.ps-rc .ps-co{width:120px;height:100px}
+.ps-rc.b .ps-co{width:88px;height:74px}
+.ps-rc .ps-ap-dr .ps-dr-ic{width:64px;height:64px}
+.ps-rc.b .ps-ap-dr .ps-dr-ic{width:52px;height:52px}
+.ps-rc .ps-ap-cadre .cm-av{width:72px;height:72px;font-size:24px}
+.ps-rc.b .ps-ap-cadre .cm-av{width:56px;height:56px;font-size:19px}
+.ps-rc .ps-ap-banniere{width:132px;height:84px;border-radius:16px}
+.ps-rc.b .ps-ap-banniere{width:104px;height:64px;border-radius:13px}
+.ps-rc .ps-ap-banniere .ps-ap-ban-av .cm-av{width:28px;height:28px;font-size:10px}
+.ps-rc.b .ps-ap-banniere .ps-ap-ban-av .cm-av{width:22px;height:22px;font-size:8px}
+.ps-rc .ps-ap-cert .ps-ap-k{width:66px;height:82px;border-radius:11px}
+.ps-rc.b .ps-ap-cert .ps-ap-k{width:50px;height:62px;border-radius:9px}
+.ps-rc .ps-ap-cert .ps-ap-k>b{font-size:13px}
+.ps-rc .ps-ap-titre .ps-titre{font-size:13.5px}
+.ps-rc .ps-ap-citation .ps-cit{font-size:15px;line-height:1.22;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.ps-rc.b .ps-ap-citation .ps-cit{font-size:13px;-webkit-line-clamp:3}
 .ps-rc .ps-cs,.ps-rc .ps-recl{margin-top:auto}
 .ps-rc.e-pret{background:rgba(118,118,128,.24)}
 .ps-rc.e-pret::after{content:'';position:absolute;top:9px;right:9px;width:8px;height:8px;border-radius:50%;background:#FF453A}
@@ -269,6 +345,25 @@ button.ps-k:hover{background:rgba(255,255,255,.05)}
 .ps-p-bas{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 16px;grid-column:1/-1}
 .ps-p-note{display:inline-flex;align-items:center;gap:6px;font:500 12.5px/1.35 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.58)}
 .ps-p-note .ps-ic{width:14px;height:14px}
+
+/* ── Ta récolte d'alpha (l'« Aura Farm » de Lucid) : une liste d'iOS, un rond qui se coche, le titre barré une fois réclamé ── */
+.ps-rk-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.ps-rk{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:14px;padding:12px 2px;border-bottom:1px solid #2C2C2E}
+.ps-rk:last-child{border-bottom:0}
+.ps-rk-o{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:2px solid #48484A;color:#fff;flex:0 0 auto;box-sizing:border-box}
+.ps-rk.fait .ps-rk-o{background:#30D158;border-color:#30D158}
+.ps-rk-o .ps-ic{width:14px;height:14px}
+.ps-rk-t{display:flex;flex-direction:column;gap:4px;min-width:0}
+.ps-rk-t b{font:650 15px/1.25 -apple-system,Inter,sans-serif;color:#fff}
+.ps-rk.pris .ps-rk-t b{color:rgba(235,235,245,.5);text-decoration:line-through;text-decoration-color:rgba(235,235,245,.4)}
+.ps-rk-t em{font:500 12.5px/1.2 -apple-system,Inter,sans-serif;font-style:normal;color:rgba(235,235,245,.6);font-variant-numeric:tabular-nums}
+.ps-rk.fait .ps-rk-t em{color:#30D158}
+.ps-rk-r{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.ps-rk.pris .ps-rk-r{opacity:.55}
+.ps-rk-pied{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 18px;margin-top:8px;padding-top:10px;border-top:1px solid #2C2C2E}
+.ps-rk-note{flex:1 1 320px;font:500 12.5px/1.35 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.55);text-align:right}
+/* le trésor : sa carte reste collée sous la barre du Pass (plaque et onglets) */
+#ps .ps-col-c{top:calc(var(--ps-pile,70px) + 14px)}
 .ps-gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
 .ps-grc{display:flex;align-items:center;gap:12px;padding:12px;border-radius:18px;border:0;background:rgba(118,118,128,.12);color:inherit;text-align:left;cursor:pointer;min-width:0}
 .ps-grc:hover{background:rgba(118,118,128,.2)}
@@ -547,6 +642,9 @@ html.v2 #view-commu .cm-ig-h.ps-ban{background:linear-gradient(180deg,rgba(0,0,0
 @media (max-width:900px){#cmx-b-pass{display:none!important}}
 /* ═══ AU TÉLÉPHONE ═══ */
 @media (max-width:980px){
+  .ps-pw{--ps-cw:168px}
+  .ps-plq-fin{display:none}
+  .ps-plq-tout{margin-left:auto}
   .ps-salle{grid-template-columns:minmax(0,1fr)}
   .ps-col-g{grid-template-columns:minmax(0,1fr)}
   .ps-col-c{position:static;order:-1}
@@ -563,11 +661,42 @@ html.v2 #view-commu .cm-ig-h.ps-ban{background:linear-gradient(180deg,rgba(0,0,0
   .ps-rec{flex-direction:column;align-items:stretch}
   .ps-rec .ps-or{min-height:44px}
   .ps-sec{padding:16px;border-radius:22px}
-  .ps-pw{grid-template-columns:minmax(0,1fr)}
+  .ps-pw{grid-template-columns:minmax(0,1fr);--ps-cw:148px;--ps-cg:10px;--ps-ra:208px;--ps-re:56px;--ps-rb:184px;--ps-apa:80px;--ps-apb:62px}
   .ps-pl{display:none}
   .ps-pv>.ps-rond{display:none}
-  .ps-piste{grid-auto-columns:116px}
-  .ps-rc.b::before{content:'Ariane';position:absolute;top:6px;left:8px;font:700 9px/1 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.55);letter-spacing:.06em;text-transform:uppercase}
+  .ps-rc.b::before{content:'Ariane';position:absolute;top:8px;left:10px;font:700 9px/1 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.55);letter-spacing:.06em;text-transform:uppercase}
+  .ps-rc{padding:10px 8px}
+  .ps-rc-l{font-size:13px}
+  .ps-rc .ps-co{width:92px;height:77px}
+  .ps-rc.b .ps-co{width:72px;height:60px}
+  .ps-rc .ps-ap-dr .ps-dr-ic{width:54px;height:54px}
+  .ps-rc.b .ps-ap-dr .ps-dr-ic{width:44px;height:44px}
+  .ps-rc .ps-ap-cadre .cm-av{width:60px;height:60px;font-size:20px}
+  .ps-rc.b .ps-ap-cadre .cm-av{width:48px;height:48px;font-size:16px}
+  .ps-rc .ps-ap-banniere{width:118px;height:72px;border-radius:14px}
+  .ps-rc.b .ps-ap-banniere{width:96px;height:58px;border-radius:12px}
+  .ps-rc .ps-ap-cert .ps-ap-k{width:56px;height:70px}
+  .ps-rc.b .ps-ap-cert .ps-ap-k{width:44px;height:55px}
+  .ps-rc .ps-ap-citation .ps-cit{font-size:13px;-webkit-line-clamp:3}
+  .ps-rc.b .ps-ap-citation .ps-cit{font-size:12px}
+  .ps-rc .ps-ap-titre .ps-titre{font-size:12px}
+  /* la saison du pupitre : la date de fin sur sa ligne */
+  .ps-sur-s time{flex-basis:100%;padding-left:21px}
+  .ps-sur-s time::before{content:none}
+  /* la plaque : 44 px, sans pseudo ni date ; « Tout réclamer » devient un rond */
+  #ps{--ps-plq-place:50px}
+  .ps-plq{height:44px;gap:9px;padding:0 4px 0 6px}
+  .ps-plq-ps,.ps-plq-lv em,.ps-plq-fin{display:none}
+  .ps-plq-xp{flex:1 1 56px;min-width:28px;max-width:72px}
+  .ps-plq-dr{margin-left:auto}
+  .ps-plq-tout{width:40px;min-height:40px;padding:0;margin-left:2px}
+  .ps-plq-tout>span,.ps-plq-tout>em{display:none}
+  .ps-plq-tout .ps-ic{width:18px;height:18px}
+  /* la récolte : la récompense et le geste sous le titre */
+  .ps-rk{grid-template-columns:auto minmax(0,1fr);row-gap:8px}
+  .ps-rk-r{grid-column:2;justify-content:flex-start}
+  .ps-rk>.ps-recl,.ps-rk>.ps-lien{grid-column:2;justify-self:start}
+  .ps-rk-note{text-align:left}
   .ps-df{grid-template-columns:auto minmax(0,1fr);row-gap:8px}
   .ps-df-r{grid-column:2;justify-content:flex-start}
   .ps-df>.ps-recl,.ps-df>.ps-cs,.ps-df>.ps-lien{grid-column:2;justify-self:start}
@@ -589,6 +718,100 @@ html.v2 #view-commu .cm-ig-h.ps-ban{background:linear-gradient(180deg,rgba(0,0,0
   .cmx-pass .ps-chip-t{display:none}
   .cmx-pass{padding:0 4px}
 }
+/* ═══ LOT 5 : LES TRAVAUX DE LA SAISON, LES INSIGNES, LA FIN DE SAISON (31 octobre 2026) ═══ */
+/* ── Les travaux de la saison (l'onglet Défis) : les lignes des défis ; le treizième à part, sur sa tuile ── */
+.ps-tr13{margin-top:8px}
+.ps-trv.t13{padding:12px;border-radius:18px;background:rgba(118,118,128,.12);border-bottom:0}
+.ps-trv.t13 .ps-df-t b{font-size:16px}
+.ps-trv.t13 .ps-tu.g .ps-ic{width:22px;height:22px}
+.ps-trv .ps-df-r .ps-rch,.ps-trv .ps-df-r .ps-gl{white-space:nowrap}
+/* ── Les insignes : un médaillon gris, son symbole blanc, le point de sa rareté ── */
+.ps-ins-g{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.ps-ins{display:flex;align-items:center;gap:12px;min-width:0;padding:12px 14px;border-radius:18px;background:rgba(118,118,128,.12)}
+.ps-ins-m{position:relative;display:inline-grid;place-items:center;width:48px;height:48px;border-radius:50%;background:#3A3A3C;color:#fff;flex:0 0 auto}
+.ps-ins-m>.ps-ic{width:24px;height:24px}
+.ps-ins-m>.ps-rd{position:absolute;right:-1px;bottom:-1px;width:14px;height:14px;box-sizing:border-box;border:2.5px solid #1C1C1E}
+.ps-ins-m.mini{width:20px;height:20px}
+.ps-ins-m.mini>.ps-ic{width:11px;height:11px}
+.ps-ins-m.mini>.ps-rd{width:8px;height:8px;border-width:1.5px;right:-2px;bottom:-2px}
+.ps-ins-m.vide{background:#2C2C2E;color:rgba(235,235,245,.42)}
+.ps-ins-m.vide>.ps-rd{display:none}
+.ps-ins-i{display:inline-flex;flex:0 0 auto}
+.ps-ins-t{display:flex;flex-direction:column;gap:3px;min-width:0}
+.ps-ins-t b{font:700 14px/1.25 -apple-system,Inter,sans-serif;color:#fff}
+.ps-ins-t em{font:500 12.5px/1.25 -apple-system,Inter,sans-serif;font-style:normal;color:rgba(235,235,245,.62)}
+.ps-ins-vide{display:flex;align-items:center;gap:14px;margin:0;font:500 14px/1.45 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.7)}
+/* le Grand Livre : un insigne, la fin d'une saison */
+.ps-tx .ps-tu .ps-ins-m.mini{width:26px;height:26px;background:#48484A}
+.ps-tx .ps-tu .ps-ins-m.mini>.ps-ic{width:14px;height:14px}
+/* ── Le Classement de l'alpha : les insignes après le pseudo, « Les champions de l'alpha » ── */
+#soc-host .cc-cl-nom .cc-cl-ins{display:inline-flex;align-items:center;gap:4px;flex:0 0 auto}
+#soc-host .cc-chp{display:flex;flex-direction:column;gap:12px;min-width:0}
+#soc-host .cc-chp h3{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin:0;font-family:var(--cc-disp);font-size:22px;font-weight:700;letter-spacing:-.02em;color:#fff}
+#soc-host .cc-chp h3 span{font-size:14px;font-weight:500;letter-spacing:0;color:var(--cc-mute)}
+#soc-host .cc-chp-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px}
+#soc-host .cc-chp-c{all:unset;box-sizing:border-box;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;min-width:0;padding:14px 16px;border-radius:22px;cursor:pointer;
+  background:var(--cc-verre);border:1px solid rgba(255,255,255,.085);transition:transform .22s cubic-bezier(.3,1.3,.5,1),background .2s;-webkit-tap-highlight-color:transparent}
+#soc-host .cc-chp-c:hover{background:linear-gradient(rgba(255,255,255,.04),rgba(255,255,255,.04)),var(--cc-verre)}
+#soc-host .cc-chp-c:active{transform:scale(.985)}
+html.v2 #soc-host .cc .cc-chp-c:focus-visible{outline-offset:3px!important;border-radius:22px}
+#soc-host .cc-chp-av{position:relative;display:inline-grid;flex:0 0 auto}
+#soc-host .cc-chp-av .sf-av{width:52px;height:52px;font-size:17px;box-shadow:none}
+#soc-host .cc-chp-av .ps-ins-m.pastille{position:absolute;right:-6px;bottom:-6px;width:26px;height:26px;box-sizing:border-box;border:2.5px solid #141416}
+#soc-host .cc-chp-av .ps-ins-m.pastille>.ps-ic{width:13px;height:13px}
+#soc-host .cc-chp-av .ps-ins-m.pastille>.ps-rd{display:none}
+#soc-host .cc-chp-t{display:flex;flex-direction:column;gap:4px;min-width:0}
+#soc-host .cc-chp-n{display:flex;align-items:center;gap:8px;min-width:0}
+#soc-host .cc-chp-n b{min-width:0;font-size:16px;font-weight:700;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#soc-host .cc-chp-t>em{font-style:normal;font-size:13px;line-height:1.3;color:var(--cc-mute)}
+#soc-host .cc-chp-c .cc-cl-ch{color:var(--cc-mute)}
+/* ── La fin de saison : « La saison 1 se referme » (une fenêtre de verre ; au téléphone, une feuille du bas) ── */
+.ps-fs{position:fixed;inset:0;z-index:5100;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.62);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+  opacity:0;visibility:hidden;transition:opacity .28s,visibility 0s .28s}
+.ps-fs.on{opacity:1;visibility:visible;transition:opacity .28s}
+html.ps-fin-on{overflow:hidden}
+.ps-fs-b{position:relative;display:flex;flex-direction:column;gap:16px;width:min(560px,100%);max-height:calc(100dvh - 40px);overflow:auto;overscroll-behavior:contain;padding:26px 26px 22px;border-radius:30px;
+  background:rgba(28,28,30,.96);border:1px solid rgba(255,255,255,.1);color:#fff;transform:translateY(14px);transition:transform .34s cubic-bezier(.2,.9,.3,1)}
+.ps-fs.on .ps-fs-b{transform:none}
+.ps-fs-b h2{margin:-6px 0 0;font:800 30px/1.1 -apple-system,"SF Pro Display",Inter,sans-serif;letter-spacing:-.03em;color:#fff}
+.ps-fs-niv{display:flex;align-items:center;gap:16px}
+.ps-fs-niv .ps-em{--s:76px}
+.ps-fs-niv-t{display:flex;flex-direction:column;gap:6px;min-width:0}
+.ps-fs-niv-t>b{font:800 26px/1.1 -apple-system,"SF Pro Display",Inter,sans-serif;letter-spacing:-.02em;color:#fff}
+.ps-fs-k{list-style:none;margin:0;padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border-top:1px solid #38383A;border-bottom:1px solid #38383A}
+.ps-fs-k li{display:flex;flex-direction:column;gap:5px;min-width:0;padding:12px 12px 12px 0}
+.ps-fs-k li+li{padding-left:12px;border-left:1px solid #38383A}
+.ps-fs-k b{font:800 24px/1 -apple-system,"SF Pro Display",Inter,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:#fff}
+.ps-fs-k em{font:500 12.5px/1.25 -apple-system,Inter,sans-serif;font-style:normal;color:rgba(235,235,245,.62)}
+.ps-fs-sec{display:flex;flex-direction:column;gap:10px}
+.ps-fs-sec h3{margin:0;font:750 17px/1.2 -apple-system,"SF Pro Display",Inter,sans-serif;color:#fff}
+.ps-fs-p{margin:0;font:500 14px/1.4 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.78)}
+.ps-fs-rch{display:flex;flex-wrap:wrap;gap:6px}
+.ps-fs .ps-ins-g{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+.ps-fs-suiv{display:flex;align-items:flex-start;gap:8px;margin:0;font:500 14px/1.4 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.78)}
+.ps-fs-suiv b{color:#fff;font-weight:650}
+.ps-fs-suiv .ps-ic{width:16px;height:16px;margin-top:2px}
+.ps-fs-a{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:2px}
+.ps-fs-a .ps-b{min-height:44px;padding:0 18px;font-size:15px}
+html.v2 .ps-fs .ps-b.ps-or{background:var(--ov-fond),var(--ov-teinte);color:var(--ov-txt);box-shadow:var(--ov-arete)!important}
+html.v2 .ps-fs .ps-b.ps-or:hover{background:var(--ov-fond-h),var(--ov-teinte);color:var(--ov-txt-h)}
+/* « Revoir le bilan » : sous la ligne de la fin de saison au Grand Livre (le lien du Pass, aligné sur le texte) */
+.ps-tx .ps-tx-bil{align-self:flex-start;padding:4px 0}
+@media (max-width:640px){
+  .ps-ins-g{grid-template-columns:minmax(0,1fr)}
+  #soc-host .cc-cl-nom .cc-cl-ins .ps-ins-i:nth-child(n+2){display:none}
+  #soc-host .cc-chp-g{grid-template-columns:minmax(0,1fr)}
+  .ps-fs{place-items:end stretch;padding:0}
+  .ps-fs-b{width:100%;max-height:92dvh;border-radius:26px 26px 0 0;padding:22px 16px calc(16px + env(safe-area-inset-bottom,0px));transform:translateY(40px)}
+  .ps-fs-b h2{font-size:26px}
+  .ps-fs-niv .ps-em{--s:64px}
+  .ps-fs-k b{font-size:21px}
+  .ps-fs-a{flex-direction:column-reverse}
+  .ps-fs-a .ps-b{width:100%}
+}
+html.v2-calme .ps-fs,html.v2-calme .ps-fs *{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){.ps-fs,.ps-fs *{animation:none!important;transition:none!important}}
+
 /* ═══ MOUVEMENT RÉDUIT ═══ */
 html.v2-calme .ps *,html.v2-calme .ps-ouv *{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){.ps *,.ps-ouv *,.ps-toast{animation:none!important;transition:none!important}}

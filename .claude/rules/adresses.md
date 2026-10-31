@@ -39,6 +39,7 @@ ne pouvait ni partager ni garder en favori une section. Injecté par `python3 -I
 | Comparateur | `#comparateur`, `#guides`, `#guides/<id de la firme>` (`cpf.vue`, `cpf.guide`) |
 | Learning | `#learning`, `#learning/bibliotheque`, `#learning/dictionnaire`, `#learning/entrainement`, `#learning/lecon/<id>`, `#learning/parcours/<id>` |
 | Communauté | `#communaute` (le Fil), `#communaute/explorer`, `/pass`, `/classement`, `/comparer`, `/profil`, `/messages` (`soc.onglet`) |
+| Le Pass | `#communaute/pass` (la saison), `/pass/defis`, `/pass/coffres`, `/pass/agora`, `/pass/tresor`, `/pass/succes`, `/pass/grand-livre` (`PSU.onglet`, `ADR_PS`) ; `/pass/carte` si l'onglet « Ma carte » existe ; `/pass/agora/marche`, `/vendre`, `/ventes`, `/offres` si le marché des traders existe (`PSU.ag2`, `ADR_PS_AG`) |
 | Par-dessus la vue | `#mode-trading`, `#ma-strategie` (aussi par-dessus le Mode Trading), `#mon-profil` |
 
 - Une adresse inconnue laisse l'écran tel quel : l'adresse redevient celle de l'écran.
@@ -58,7 +59,8 @@ ne pouvait ni partager ni garder en favori une section. Injecté par `python3 -I
 - **Les fonctions enveloppées** :
   - la navigation : `switchView`, `applyPhase`, `openAccountPage`, `lkOuvrir`, `socOnglet`, `renderCommu`, `lrnOnglet`,
     `lrnOuvrir`, `lrnParcoursOuvrir`, `lrnRendre`, `cpVue`, `cpfAller`, `renderComparateur`, `stmVue`, `mtOuvrir`, `eqOuvrir`,
-    `openSettings` ;
+    `openSettings`, `psOnglet` et `psmSous` (les onglets du Pass et les pages du marché des traders, 31 octobre 2026 : `adrPass` dit
+    l'adresse, `adrVersPass` y va — avant d'ouvrir le Pass, ou sur place) ;
   - les retours (`'vue'`) : `closeAccountPage`, `lkFermer`, `lrnFermerPage`, `cmxQuitter` ;
   - ce qui se ferme par-dessus (`'ov'`) : `mtFermer`, `eqFermer`, `closeSettings`.
 - **Revenir** (un « Retour », Échap qui ferme le Mode Trading…) : quand l'entrée d'avant a déjà cette adresse, `history.back()`
@@ -97,6 +99,8 @@ Test : `adresses.mjs` (1440 900, 390 844), avec un Firestore simulé, connexion 
 - un groupe linké ;
 - le Mode Trading (Échap, avance, retour), Ma stratégie par-dessus lui puis seule, Mon profil ;
 - les rubriques : le marché, la comptabilité, les guides, une leçon, la Communauté et sa sortie ;
+- le Pass et ses onglets (l'adresse et le titre, le retour, l'avance, une adresse tapée, sans marché ni « Ma carte »), un rechargement
+  sur `#communaute/pass/coffres` ;
 - une adresse inconnue, `#admin` pour un membre ;
 - la visite guidée (aucune entrée de plus) ;
 - un rechargement ;
