@@ -7,6 +7,8 @@ paths:
   - "outils/tests/mtbiblio.mjs"
   - "outils/tests/mtdonnees.mjs"
   - "outils/tests/mtfab.mjs"
+  - "outils/tests/mtnews.mjs"
+  - "outils/tests/mt-news*.json"
 ---
 # Le Mode Trading, son assistant, les news expliquées, la bibliothèque (partie 1 sur 2)
 
@@ -228,7 +230,8 @@ wow, **tout visuel** (ni son ni vibration) :
   défaut ; 15 s, 45 s, 1 min, 2 min), la salle s'assombrit (voile flou, deux bandes de cinéma, trait de lumière) et un cadran
   géant prend le centre : les secondes (un battement par seconde, rouge sous 10 s, plus fort sous 3), un anneau qui se vide
   et 60 crans qui s'éteignent (ambre au-delà d'une minute), l'annonce et sa glose, **ce qu'elle fait d'habitude au Nasdaq**
-  (`mtNxCineNqHTML` : « Pour le Nasdaq · au-dessus des attentes ▼ plutôt défavorable · en dessous ▲ plutôt favorable »),
+  (`mtNxCineNqHTML` : « Pour le Nasdaq · au-dessus des attentes ▼ plutôt défavorable · en dessous ▲ plutôt favorable » ;
+  « ton ferme ▼ · ton accommodant ▲ » pour la Fed),
   prévu / précédent, la règle news des
   firmes des comptes en séance (`mtZones`, `mtZoneRegle` : « Alpha Zero 50K : sois flat de 14:28 à 14:32 (±2 min) ») et
   **ta stratégie** de l'équation pour les annonces (`mtStrategie` : tu coupes autour, flat de … à … / taille réduite /

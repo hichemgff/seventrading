@@ -7,6 +7,8 @@ paths:
   - "outils/tests/mtbiblio.mjs"
   - "outils/tests/mtdonnees.mjs"
   - "outils/tests/mtfab.mjs"
+  - "outils/tests/mtnews.mjs"
+  - "outils/tests/mt-news*.json"
 ---
 # Le Mode Trading, son assistant, les news expliquées, la bibliothèque (partie 2 sur 2)
 
@@ -70,61 +72,197 @@ Note déplacée de CLAUDE.md le 26 octobre 2026, telle quelle. Elle se charge se
 demande de l'utilisateur, 13 octobre 2026 : « expliquer les news importantes quand elles sortent, qu'on puisse cliquer dessus et
 avoir une explication et également savoir si c'est positif ou négatif pour le Nasdaq, et les news importantes également mais pas
 urgentes ») — **une lecture des réactions habituelles du marché, jamais une prévision ni un conseil d'achat ou de vente** (la
-plaque le dit en pied ; jamais « achète » ni « vends ») :
-- **Le moteur** (`mtNxLire(en, fr, {rouge})` pour un titre, `mtNxLireEvt(e, r)` pour une annonce de l'agenda et son chiffre ;
-  sans rien de la page, testé sur de vrais titres) : **le lexique** `MT_NX_THEMES` — 19 thèmes (la Fed, taux et obligations,
-  inflation, emploi, croissance et consommation, droits de douane, Chine, géopolitique, poids lourds du Nasdaq, semi-conducteurs,
-  résultats d'entreprises, pétrole et énergie, dollar, le marché, budget américain, banques et crédit, intelligence artificielle,
-  immobilier, actualité), chacun avec ses mots **anglais et français** (le fil peut être traduit ; mots entiers, sans casse ni
-  accents, `mtNxRe`), son poids, sa couleur (celle d'un bloc de la salle), son ampleur habituelle, ses signaux de ton
-  (`plus` / `moins` : « rate cut » soutient, « tariffs » pèse…), ce qui l'affaiblit (`contre` : une obligation allemande pour
-  les taux américains…) et ses mouvements (`MT_NX_MV` : « Nasdaq futures drop
-  0.6% ») ; `MT_NX_EXCL` (11 motifs jamais importants : échéances d'options, fixing du yuan, adjudications de bons à court terme,
-  fins de discours, récapitulatifs de séance, statistiques de la CFTC…) ; `MT_NX_AMORTIS`
-  (avis de banques et d'analystes, agences de notation, sources étrangères : comptent moins). **Important = score ≥ 3**, jamais un
-  titre exclu ; un rouge de FinancialJuice reste **urgent** quoi qu'il arrive. **Les chiffres américains** (« Actual … (Forecast
-  …, Previous …) », `mtNxChiffre`) passent par **la table des indicateurs** `MT_NX_IND` (44 : CPI et sous-jacent, PPI, PCE,
-  salaires, ECI, NFP, ADP, chômage, inscriptions, JOLTS, ventes au détail, PIB, ISM et PMI, confiance, immobilier, décision de
-  la Fed, stocks de pétrole…) : ce que c'est, pourquoi ça compte, **le sens habituel pour le Nasdaq** d'un chiffre au-dessus / en dessous des
-  attentes (`haut` / `bas` ; un chiffre à double tranchant — emploi, croissance — le dit : « l'économie tient, mais les baisses
-  de taux s'éloignent »), la surprise calculée (`mtNxSurprise` : écart en points ou en %, nette / forte selon le pas de
-  l'indicateur ; `inv` pour le chômage). Une donnée US publiée est « Importante » si son ampleur habituelle n'est pas faible ou
-  si sa surprise est forte, sinon seulement « Donnée US ».
+plaque le dit en pied ; jamais « achète » ni « vends »). **Le moteur v2** (demande de l'utilisateur, 31 octobre 2026 : « il faut
+améliorer CONSIDÉRABLEMENT les explications concernant les news, beaucoup d'erreurs beaucoup de choses qui ne sont pas bonnes il
+faut être très bon là-dessus car c'est quelque chose qui est très utilisé par les users ») : l'analyse du jour avait trouvé 47
+lectures fausses sur 107 cas réalistes (dont 10 verdicts à l'envers : « Fed's Logan: would find it difficult to support another
+rate cut » lu « colombe », « Supreme Court strikes down Trump's tariffs » lu comme une frappe, 275 000 inscriptions au chômage
+« favorables »…) ; **l'IA n'est pas active en production** (aucune `ANTHROPIC_API_KEY` sur Vercel, relevé le 31 octobre 2026 :
+`api/explique` répond `{ia:false, raison:'cle'}`) — tous les membres voient la lecture à règles, d'où la refonte :
+- **Le lexique** `MT_NX_THEMES` — 19 thèmes (la Fed, taux et obligations, inflation, emploi, croissance et consommation, droits de
+  douane, Chine, géopolitique, poids lourds du Nasdaq, semi-conducteurs, résultats d'entreprises, pétrole et énergie, dollar, le
+  marché, budget américain, banques et crédit, intelligence artificielle, immobilier, actualité), chacun avec ses mots anglais et
+  français (mots entiers, sans casse ni accents, `mtNxRe`), son poids, sa couleur (celle d'un bloc de la salle), son ampleur
+  habituelle, ses signaux de ton (`plus` / `moins`), ce qui l'affaiblit (`contre`) et ses mouvements (`MT_NX_MV`) ;
+  `MT_NX_EXCL` (jamais importants : échéances d'options, fixing du yuan, fins de discours, récapitulatifs…) ; `MT_NX_AMORTIS`
+  (avis de banques, agences de notation, sources étrangères : comptent moins). **Important = score ≥ 3**, jamais un titre exclu ;
+  un rouge de la source reste **urgent** quoi qu'il arrive. Ajouts v2 : les formules de la Fed (« justify a cut », « labor market is
+  weak », « downside risks to employment », « room for a further adjustment », « bets on a cut », « front-load » ; côté faucon
+  « cutting rates could cause persistent inflation », « not yet time to declare victory », « signals a pause », « fewer cuts »,
+  « … down from two », « fire Powell », « pare cut bets », « policy should stay restrictive », « remains elevated », « pausing rate
+  cuts », « inflation risks tilted to the upside » ; côté colombe aussi « favored further cuts », « signals two cuts », « downside
+  risks have risen », « supported the cut », « wants lower interest rates ») ; les droits de douane annulés (« strikes down »,
+  « rules against », « unlawful », « tariffs … come down » ; la géopolitique ne lit plus « strikes down » comme une frappe), relevés
+  (« will go to 50% »), les représailles (« countermeasures ») ; les licences d'exportation de puces ; « above 0.3% forecast » /
+  « cooler than expected » ; les adjudications (« 10-year auction », « stops through » / « tails ») ; les pertes sur prêts des
+  banques régionales et le VIX au-dessus d'un seuil (importants) ; l'or, le pétrole, la crypto ou une devise à un record ne sont pas
+  « le marché » des actions (`contre`).
+- **L'anglais d'abord** : le ton se lit sur le titre original seul (`mtNxLireTheme`) ; la traduction ne sert qu'à trouver un thème
+  quand l'anglais n'en donne aucun, jamais pour un chiffre — un mot perdu ou ajouté par la traduction automatique ne change plus
+  la pastille. **Les négations** (`mtNxTon(T, txt)` → `{p, n, neg, contraste, cond}`) : un signal précédé, dans les sept mots
+  avant lui coupés au dernier « : », « ; » ou « , », d'une négation (`MT_NX_NEG` : not, don't, never, without, against, oppose,
+  difficult, hard, reluctant, uneasy, premature, limited, « bar for »…) change de sens ; une double négation (`MT_NX_NEG2` : « not
+  opposed », « wouldn't rule out », « open to »…) le garde ; après « but / however / although » les signaux comptent double ; une
+  condition (« if », « unless ») baisse l'ampleur d'un cran. La tournure lue est gardée (`A.lec.neg`) et dite par la plaque.
+- **Les formules lues en entier** : la décision de la Fed (`MT_NX_DECISION`) « comme prévu » (ou à plus de 70 % la veille d'après
+  les contrats, `mtNxVeille`) → neutre, déjà dans les prix, ampleur forte, toujours importante ; une baisse « but signals a pause »
+  → faucon ; **celui qui parle** (`mtNxQui` : le début du titre avant les deux-points, sans « Fed's », « Fed Chair »… — « Fed's
+  Logan: » → Logan, « Trump: » → Trump, ou « X says … ») : un responsable de la Fed qui prend nettement position est important, le
+  président de la Fed monte l'ampleur ; **l'indépendance de la Fed** mise en cause (« fire Powell », « fires Fed Governor Cook »)
+  → défavorable et important, la menace écartée (« no plans to fire Powell », « won't fire » ; « don't rule out » la garde) →
+  favorable, « Menace sur la Fed écartée › Taux longs ▼ › Nasdaq ▲ » ; **un responsable politique** en tête du titre (Trump, Bessent, Hassett, la Maison-Blanche… `MT_NX_POL`) qui parle des taux ou de
+  la Fed → une pression, pas le ton de la Fed : neutre, ampleur faible, jamais important (« Trump presse la Fed de baisser ses
+  taux : ce n'est pas la Fed qui parle, et c'est elle qui décide. ») ; une nomination à la Fed (`MT_NX_NOMME`) garde sa lecture
+  (« Une nomination à la Fed : le marché la lit selon le profil du candidat… ») ; **les paris
+  du marché** (« traders raise bets on a December cut ») → thème Fed, importants ; les droits de douane entre deux autres pays →
+  ampleur faible, jamais importants ; les récapitulatifs (« steady ahead of Powell's speech ») jamais importants ; un titre
+  d'inflation américaine au signal net, important. **Les résultats d'entreprises** (`mtNxResultats`) : « Revenue $57.01B vs. Est.
+  $54.92B », « versus consensus », « v. Exp. », « (est. …) », plusieurs métriques (la prévision l'emporte, puis le chiffre d'affaires ;
+  deux sens opposés → à double tranchant) ; en ligne sous la moitié du seuil (1 % du chiffre d'affaires, 2 % du bénéfice par
+  action) ; ampleur selon le poids dans le Nasdaq 100 (`MT_NX_SOC`). **Les investissements d'un géant** (capex relevé) : à double
+  tranchant. `A.qui` = celui qui parle (un membre du gouvernement, `MT_NX_GOUV`, est nommé dans un titre de droits de douane :
+  « Trump évoque de nouveaux droits de douane… » ; ces noms comptent aussi pour les États-Unis, `MT_NX_US`), `A.soc` = l'entreprise
+  (sa cote dans « À surveiller »). **Piège** : `A.res` est le chiffre publié d'une annonce (`kind:'cal'`) ou les résultats lus dans
+  un titre ; les résultats se testent par `A.lec.res`, jamais par `A.res` (sinon un CPI tombé avait le mécanisme « Résultats
+  décevants › L'action › Nasdaq », corrigé le 31 octobre 2026, test `mtnews.mjs`).
+- **La sonde de fin de chantier** (31 octobre 2026 : 123 titres et 79 annonces jamais vus passés dans le moteur ; chaque erreur
+  est devenue un cas `S1`–`S22` ou `C18` de la batterie) : une négation **après** le signal (« rate cuts won't fix… », « further
+  easing would not be appropriate », « a further reduction is far from assured ») → faucon, comme « only one cut », « favored
+  holding rates steady », « positioned to wait », « keep inflation elevated » (garder les taux, une pause, attendre — `MT_NX_TIENT` —
+  suivent le contexte de la Fed : faucon quand le marché attend des baisses ou ne sait pas, neutre quand il attend un statu quo,
+  **colombe quand la Fed penche vers une hausse** — « Hausse de taux moins probable › Rendement à 2 ans ▼ › Nasdaq ▲ », lecture
+  probable selon le contexte de la Fed) ; « risks to employment have shifted to the
+  downside », « not worried about inflation », « rates can come down » → colombe ; **une décision qui surprend**
+  (`MT_NX_SURPRISE` : « unexpectedly », « more than expected ») → lecture sûre, « La Fed relève ses taux, contre toute attente :
+  une surprise « faucon » » (toute décision : ampleur forte) ; « FOMC Minutes: », « Fed Statement: » nommés en français
+  (`MT_NX_INST` : « Le compte rendu de la Fed… ») ; **la Banque du Japon** qui monte ses taux (« Bank of Japan raises rates », « BoJ's
+  Ueda: will raise rates ») → défavorable (yen ▲, carry trade dénoué) ; **la prévision d'une entreprise** « Sees Q4 Revenue $65.00B,
+  Plus or Minus 2%, Est. $61.98B » (troisième forme de `MT_NX_RES` ; « sees / guides » = la guidance) ; des résultats en ligne
+  ont leur réaction (« bougent peu l'action ») ; des droits de douane **entre deux autres pays → neutre** ; des droits sur un
+  produit ou par décret (« chip tariffs », « executive order on … tariffs ») → défavorable (« executive order » n'est plus une
+  commande de puces) ; le vice-président de la Fed (supervision) n'a pas l'ampleur du président. Sur les 261 titres de
+  `mt-news.json`, un seul change (la Banque du Japon, ampleur moyenne).
+- **Les chiffres américains** (« Actual … (Forecast …, Previous …[, Revision …]) », `mtNxChiffre`, révision gardée) passent par **la
+  table des indicateurs** `MT_NX_IND` (44, les fiches « Annonces » de Learning : `k`, `n`, `quoi`, `pq`, `fam`, `haut`, `bas`,
+  `tH`, `tB`, `amp` gardés) et, avant elle, **`MT_NX_IND2`** (huit nouveaux, hors de Learning sans accord : coûts salariaux
+  unitaires, inscriptions continues, emplois d'un secteur, dépenses et revenus des ménages, commandes à l'industrie, dépenses de
+  construction, enquêtes régionales) ; le NFP n'attrape plus la productivité. Chaque indicateur a un **type** (`prix` : CPI, PCE,
+  PPI, salaires, ECI, prix payés, attentes d'inflation, prix à l'import, prix du PIB, ULC ; `activite` : emploi et croissance ;
+  `fed` : la décision ; `fed_evt` : la Fed parle ; `taux` : une adjudication ; `neutre` : stocks de pétrole, balance commerciale,
+  stocks, budget, TIC, livre beige, productivité) et **un écart habituel** `sd` (valeurs de départ, à valider : CPI et sous-jacent
+  0,1 pt, PPI 0,25, PCE 0,08, salaires 0,1, NFP 60 000, ADP 45 000, chômage 0,1, inscriptions 12 000, continues 30 000, JOLTS
+  400 000, ventes au détail 0,5, PIB 0,6, ISM 1,5 / 2, Michigan 2,5, pétrole 3,5 M…). **La surprise** (`mtNxSurprise`) se compte
+  en écarts habituels, dans les unités du chiffre (% en points, nombres en valeurs : 1.97M contre 1.93M = +40 000) : **conforme
+  sous 0,3** (« dans le bruit habituel » : neutre), légère sous 0,8, nette sous 1,5, forte au-delà ; **seuils critiques** (une
+  surprise forte quel que soit l'écart) : un PIB ou des créations d'emplois négatifs, un chômage en hausse de 0,2 point sur le mois
+  d'avant, 300 000 inscriptions ou plus. **Le verdict** (`mtNxVerdictChiffre` → `{v, amp, conf, pen}`) : prix, Fed, taux → plus
+  haut = plutôt défavorable ; neutre → neutre ; un indicateur d'ampleur faible reste neutre sur une surprise légère ;
+  **l'activité suit le contexte de la Fed** (`mtNxRegime` → `{k, txt, cle}`, lu dans les contrats fed funds du bloc de la Fed :
+  une Fed qui penche vers une hausse — ≥ 30 % et plus probable qu'une baisse — → un chiffre fort pèse, un faible rassure sauf s'il
+  s'effondre ; une baisse attendue — ≥ 50 % — → un chiffre solide rassure, un très faible inquiète ; un statu quo → à double
+  tranchant, sauf un chiffre bien plus fort ; contexte inconnu — la Communauté, le test sans page — → **à double tranchant**) ;
+  **les inscriptions au chômage et JOLTS sont à double tranchant comme le NFP et le chômage** (fin de « plus d'inscriptions =
+  favorable »). Une donnée US est « Importante » si son ampleur n'est pas faible ou sa surprise forte (jamais un indicateur neutre),
+  sinon « Donnée US ». La signature du cache de `mtNxAnalyse` porte la clé du contexte : une pastille peut changer quand les
+  données de la Fed arrivent.
+- **Les annonces du calendrier** (`mtNxLireEvt(e, r)`) : avant le chiffre, **deux scénarios** (`mtNxScenarios` : un prix au-dessus
+  des attentes plutôt défavorable / en dessous plutôt favorable ; l'activité selon le contexte de la Fed, « · selon le contexte de la
+  Fed ») — « Selon le chiffre » quand ils diffèrent ; **une annonce de la Fed** (communiqué, projections, conférence, compte rendu,
+  discours) se lit **« Selon le ton »** (verdict neutre : la Communauté garde ses quatre valeurs ; ampleur forte pour le communiqué,
+  les projections, la conférence et le président, moyenne pour le compte rendu et un membre ; ton ferme ▼ / accommodant ▲ ; « le
+  premier mouvement suit le communiqué (son heure de Paris), un second, parfois inverse, suit la conférence de presse ») ; le discours du
+  président américain (ampleur moyenne : droits de douane, la Fed, la géopolitique) et du secrétaire au Trésor (faible) ont leurs
+  textes ; hors des États-Unis l'ampleur est faible (sauf une décision de la Banque du Japon) et « Pourquoi ça compte » dépend de la
+  devise.
+- **Les textes, cohérents par construction** (`mtNxLecture(A, o)`, sans rien de la page : le test la fait tourner) : la réaction
+  habituelle vient du verdict (`MT_NX_TX[thème].nq[verdict]`, et pour un chiffre `tH` / `tB` ou, quand le contexte de la Fed a
+  tranché, `MT_NX_PEN`) — elle ne peut plus contredire la pastille ; « peu d'effet » seulement avec une ampleur faible ou moyenne ;
+  **le titre d'un chiffre en français** (`mtNxTitreChiffre` : « Inflation (CPI) : 0,4 % sur un mois, au-dessus des attentes
+  (0,3 %) », nombres à la française `mtNxFr` — 275K → 275 000, 57.01B → 57,01 Md —, la période, le nom précis d'une série de
+  l'immobilier ; un chiffre étranger connu de la table : « Allemagne · Inflation (CPI) : … ») et **ce qui s'est passé**
+  (`mtNxPasse` : « Les inscriptions au chômage à 275 000 (bien au-dessus des attentes) : le marché du travail se détend plus vite que
+  prévu », puis « Ce que c'est : … ») ; un titre sans chiffre nomme son sujet (« Logan se montre plutôt « faucon » … », « Un tribunal
+  annule des droits de douane américains », « Nvidia publie un chiffre d'affaires de 57,01 Md $ contre 54,92 Md $ attendus
+  (+3,8 %) », « La Fed baisse ses taux, comme prévu »…) ; **le mécanisme** (`MT_NX_CH`, `mtNxChaine` : 2 à 4 étapes, la dernière
+  toujours « Nasdaq » dans le sens du verdict — « Inflation ▲ › Fed plus ferme › Rendements ▲ › Nasdaq ▼ », « Baisses de taux moins
+  probables › Rendement à 2 ans ▲ › Nasdaq ▼ » ; aucun pour un verdict neutre, sauf une décision attendue) ; **la fiabilité**
+  (`mtNxFiab`, à la place de « Lu dans le ton … ») : « Lecture sûre » (une formule nette, un prix avec sa prévision, une décision
+  attendue, des résultats lus), « Lecture probable » (une négation, un « mais », une condition, le contexte de la Fed, un seul
+  signal), « Lecture incertaine — lis le titre en entier » (aucun signal), suivie de « · selon le contexte de la Fed », « · tournure
+  négative lue », « · résultats lus dans le titre » ; **ce qui peut changer la donne** (`mtNxNuances`, trois lignes au plus, par
+  priorité : le marché qui réagit à l'inverse, déjà dans les prix, la tournure, le « mais », la condition, la phrase du contexte de la
+  Fed, une surprise légère, les chiffres sortis à la même minute — « le marché regarde d'abord l'inflation sous-jacente » —, une
+  révision, une source amortie, le piège de l'indicateur `I.piege`, les résultats, le thème `MT_NX_TH_PG`).
 - **Le verdict pour le Nasdaq** (`MT_NX_V`) : **plutôt favorable** (▲, le vert d'Apple : positif), **plutôt défavorable** (▼,
-  rouge), **neutre** (●, gris d'Apple), **à double tranchant** (◆, orange) ; « Selon le chiffre » pour une annonce à venir (les
-  deux scénarios côte à côte). **La pastille** `.mt-nx-v` (`mtNxPilHTML`) : la pastille d'Apple (capsule `#2C2C2E`, sans
-  bordure), le symbole à la couleur du verdict, le texte blanc, la bulle « Pour le Nasdaq : … » ; dans le fil, le briefing, le
-  titre en grand, le compte à rebours.
+  rouge), **neutre** (●, gris d'Apple), **à double tranchant** (◆, orange). **La pastille** `.mt-nx-v` (`mtNxPilHTML`) : la
+  pastille d'Apple (capsule `#2C2C2E`, sans bordure), le symbole à la couleur du verdict, le texte blanc, la bulle « Pour le
+  Nasdaq : … » ; dans le fil, le briefing, le titre en grand, le compte à rebours (`mtNxCineNqHTML` : « au-dessus des attentes ▼ ·
+  en dessous ▲ » et « aujourd'hui » quand le contexte de la Fed a tranché ; « ton ferme ▼ · ton accommodant ▲ » pour la Fed).
 - **La plaque d'explication** (`#mt-nx`, z-index 29 dans `#mt` : sous les bulles, les titres en grand, la pause et le compte à
   rebours ; `mtNxOuvrir`, `mtNxFermer`, `mtNxRendre`) — ouverte par un titre du fil, une annonce du calendrier, « Comprendre ce
-  chiffre » du chrono, « Comprendre » d'un titre en grand ou du compte à rebours : dialogue modal (la salle `inert`, le focus
-  gardé dedans, Échap ferme et rend le focus à ce qui l'a ouverte, ← → ou ‹ › passent au titre ou à l'annonce voisins, « 3 / 11 »),
-  voile flou sur la salle ; **au style d'Apple** (le Mode Trading garde ses couleurs de blocs) : la feuille de verre épais (flou
-  de 36 px, 32 px de rayon, filet clair, aucune bordure ni lueur de couleur), la couleur du thème seulement dans les tuiles
-  d'icône, des cases grises sans bordure, les titres de section en gris ; **au téléphone, une feuille en bas d'écran** (poignée,
-  cibles de 40 px). Contenu : le niveau (Urgent en rouge FinancialJuice, Important, Donnée US, Annonce · impact), le thème,
-  l'heure ; le titre en français et l'original (« VO ») ; **le verdict en grand** et l'ampleur habituelle (faible / moyenne /
-  forte) ; pour un chiffre, réel / prévu / précédent et la surprise (au-dessus en ambre, en dessous en bleu clair, comme le
-  chrono) ; **Ce que ça veut dire** (ou « Ce que c'est »), **Pourquoi ça compte**, **Pour le Nasdaq** (« D'habitude… » ; les
-  deux scénarios, les forces en jeu d'un chiffre à double tranchant, ce que les contrats fed funds attendent `mtNxRegime`), **À
-  surveiller ensuite** (`mtNxSurv` : la prochaine annonce du thème dans l'agenda, la réunion de la Fed et sa probabilité, les
-  rendements, la cote de l'entreprise et ses résultats, le pétrole, le dollar, le VIX, le NQ — chacune mène à son bloc,
-  `mtNxAller`) ; en pied, d'où vient la lecture (« Lecture Minotor (règles) » ou « enrichie par l'IA (Claude) ») et
-  l'avertissement — plus de lien vers la source (18 octobre 2026) ; l'original anglais d'une annonce est marqué « VO ». Le contenu se redessine quand le fil, la traduction, l'IA ou
-  les cours changent, sans toucher au focus ni au défilement (le voile et la plaque ne rejouent pas leur entrée).
-- **L'IA, optionnelle** (`api/explique.js`, `mtNxIA`) : seulement si **`ANTHROPIC_API_KEY`** est posée dans les variables
-  d'environnement du projet Vercel (Settings → Environment Variables, puis un redéploiement) ; modèle `claude-opus-5-5`
-  (`MINOTOR_IA_MODELE` pour en choisir un autre), appel HTTP direct à l'API Messages (pas de dépendance npm : les fonctions du
-  projet n'en ont aucune), sortie JSON contrôlée par un schéma (`output_config.format`, effort bas, 4 000 jetons au plus, 20 s
-  au plus ; `vercel.json` donne 30 s à la fonction), relue (`valider` : textes, verdict, ampleur, thème) et **écartée si elle
-  ressemble à un conseil** (« achète », « vends », « il faut acheter »… : `conseil`) ; demandée **au clic seulement**, d'après
-  l'identifiant du titre (le serveur relit le titre dans le RSS de FinancialJuice : personne ne peut lui faire expliquer autre
-  chose), gardée 24 h en mémoire et au CDN (`s-maxage=86400`). Sans clé : `{ia:false, raison:'cle'}`, la salle ne la redemande
-  plus de la séance (`MTNX.iaKo`) ; en cas d'échec, l'explication à règles reste. La clé n'est jamais écrite dans une réponse ni
-  dans un journal.
-- **À valider avec l'utilisateur** : la table des indicateurs (sens habituels et ampleurs), le lexique (thèmes, mots, poids,
-  seuil d'« Important »), les exclusions et les sources amorties ; l'activation de l'IA (la clé, son coût) ; les conditions
-  d'usage du RSS de FinancialJuice et de Google Traduction avant d'ouvrir à tous.
+  chiffre » du chrono, « Comprendre » d'un titre en grand ou du compte à rebours : dialogue modal (la salle `inert`, le focus gardé
+  dedans, Échap ferme et rend le focus à ce qui l'a ouverte, ← → ou ‹ › passent au titre ou à l'annonce voisins, « 3 / 11 »), voile
+  flou ; **au style d'Apple** : la feuille de verre épais (flou de 36 px, 32 px de rayon, filet clair, aucune bordure ni lueur de
+  couleur), la couleur du thème seulement dans les tuiles d'icône ; **au téléphone, une feuille en bas d'écran** (cibles de 40 px).
+  **La plaque v2**, de haut en bas : l'en-tête (le niveau — Urgent, Important, Donnée US, ou l'annonce et **ses barres d'impact
+  rouge / orange / jaune** du calendrier, `mtImpGlyphe(mtImpK(e))` s'il existe, sinon le point d'avant —, le thème, l'heure) ; le
+  titre en français (une annonce de la Fed : son nom précis, « Communiqué de la Fed », « Compte rendu de la Fed »…) et la VO ; **la carte du verdict** (glyphe, « Pour le Nasdaq », le verdict ou « Selon le chiffre » / « Selon le
+  ton », la fiabilité `.mt-nx-cf`, l'ampleur) ; **le mécanisme en capsules** (`<ol class="mt-nx-mc" aria-label="Le mécanisme
+  habituel">`, une étape par capsule grise, un chevron caché aux lecteurs d'écran entre deux (dessiné dans la marge de la capsule d'avant : il reste au bout de la ligne quand elles passent à la ligne), ▲ ▼ ● gris — un taux qui monte n'est
+  ni un gain ni une perte —, « en hausse / en baisse / stable » pour un lecteur d'écran, la capsule « Nasdaq » à la couleur et au
+  glyphe du verdict (● neutre, ◆ à double tranchant ; `MT_NX_DG`) ; une
+  ligne à 1 440, deux à 390, rien ne déborde) ; la tuile du chiffre (réel / prévu / précédent, la surprise dans ses unités) ; les
+  sections **Ce qui s'est passé** (« Ce que c'est » pour une annonce à venir), **Pourquoi ça compte**, **La réaction habituelle**
+  (avec les scénarios, les forces d'un chiffre à double tranchant ou « Selon le ton »), **Ce qui peut changer la donne** (puces),
+  **Ce qu'en dit le fil** (sous une annonce passée : jusqu'à quatre titres du fil de la même famille, de 1 min avant à 1 h 30 après,
+  chacun un bouton — heure, titre, pastille, `data-nx="rl0…"` — qui ouvre son explication dans la même plaque, ‹ › de l'un à l'autre,
+  `mtNxLies`, `mtNxLie`) et **À surveiller ensuite** (`mtNxSurv`, qui mène aux blocs, `mtNxAller`) ; en pied, d'où vient la lecture
+  (bulle : « Le moteur de Minotor lit le titre original (thèmes, négations, chiffres, résultats) avec la table des indicateurs et le
+  contexte de la Fed… ») et l'avertissement. Un lecteur d'écran entend « Explication : plutôt défavorable pour le Nasdaq, lecture
+  sûre. » (`mtNxDire`). Le contenu se redessine quand le fil, la traduction, l'IA, les cours ou la réaction changent, sans toucher au
+  focus ni au défilement. Le mode clair : `clair.css` (capsules grises au texte noir, ▲ ▼ ● gris foncés, la fiabilité et les nuances
+  à l'encre du clair) ; les barres d'impact gardent le style de `mtImpGlyphe` (trading.js), la plaque ne fait que les poser.
+- **La réaction observée** (phase 2, validée le 31 octobre 2026 ; `mtNxReaction`, sans fonction serveur nouvelle) : pour un titre ou
+  une annonce passée de moins de 6 h, en tête de « À surveiller ensuite » — « Depuis le titre (14:32) : Nasdaq 100 +0,42 % · 10 ans
+  ▲ +3 pb · à 14:47 » (le Nasdaq 100 pendant la séance de Wall Street, sinon le NQ ; `api/serie?s=^NDX|NQ=F&i=5m`, gardé 60 s dans
+  `MTNX.rx` ; de la bougie de 5 min qui contient l'instant au dernier cours ; le 10 ans du bloc des obligations) ; la variation du
+  prix en vert ou rouge pleins, le taux en gris ; trop tôt : « Réaction pas encore mesurable : reviens dans quelques minutes. » ;
+  source muette ou marché fermé : rien ; **jamais « différé » ni « retard »**. Un Nasdaq qui a bougé de plus de 0,3 % à l'inverse du
+  verdict ajoute la nuance « Le marché réagit à l'inverse de l'habitude : d'autres nouvelles comptent peut-être davantage. »
+- **L'IA v2, prête, inactive tant que la clé manque** (`api/explique.js`, `mtNxIA`) : seulement si **`ANTHROPIC_API_KEY`** est posée
+  dans les variables d'environnement du projet Vercel (Settings → Environment Variables, puis un redéploiement) ; la salle demande
+  `/api/explique?id=…&reg=inflation|croissance|equilibre` (le contexte de la Fed ; validé, sinon 400) **au clic seulement**, abandonne
+  à 28 s ; le serveur relit le titre, son détail et **les titres juste avant** (six au plus sur 30 min, du plus récent au plus ancien)
+  dans le flux — personne ne peut lui faire expliquer autre chose. Le modèle par défaut est écrit dans `api/explique.js` (`MINOTOR_IA_MODELE` pour un autre), effort `medium`
+  (`MINOTOR_IA_EFFORT`), 6 000 jetons au plus (la réflexion comprise), 25 s au plus (`vercel.json` : 30 s), **la consigne figée mise
+  en cache** (`system` en tableau avec `cache_control`, plus de 512 jetons, sans heure ; les mêmes conventions de sens que le moteur),
+  `fallbacks: "default"` (en-tête `server-side-fallback-2026-07-01`, pas pour Haiku), `anthropic-version: 2023-06-01`, appel HTTP
+  direct (aucune dépendance npm). **Le schéma v2** (12 champs requis, `additionalProperties:false`) : `titre_fr`, `theme`, `verdict`,
+  `confiance`, `ampleur`, `en_bref`, `mecanisme` [{etape, sens}], `pourquoi`, `reaction`, `nuance`, `surveiller`,
+  `deja_dans_les_prix`. **Relue** (`valider`) : champs et valeurs, apostrophes ’, longueurs, « D'habitude, » ajouté au besoin, le
+  mécanisme de 2 à 4 étapes qui finit sur « Nasdaq » (ajouté s'il manque ; à l'envers du verdict → `incoherent`), un texte qui
+  contredit le verdict → `incoherent`, **un nombre (%, pb, Md, M, K, milliards, millions) absent du titre, du détail et du contexte →
+  `chiffre`** (sauf 2 %, 25 pb, 50 pb), un conseil (« achète », « entre short », « place ton stop », « sors de ta position »…) →
+  `conseil` ; un refus est gardé une heure. Mémoire par titre et par contexte (24 h, 500 au plus) et CDN (`s-maxage=86400`, l'adresse
+  porte le contexte). La salle lit les deux formes (v1 : `sens` → `en_bref`, `raisonnement` → `reaction` ; `mtNxIANorme`) ; l'IA
+  remplace le verdict, l'ampleur, le thème, la fiabilité, le mécanisme et les textes, sa nuance en tête (« déjà dans les prix » si elle
+  le dit) ; les chiffres restent ceux du fil. Sans clé : `{ia:false, raison:'cle'}`, plus rien n'est demandé de la séance
+  (`MTNX.iaKo`). La clé n'est jamais écrite dans une réponse ni dans un journal. **Coût estimé** (à valider) : 0,02 à 0,045 $ par titre
+  expliqué (une fois pour tous les membres pendant 24 h) ; leviers : effort `low`, un modèle plus léger, l’IA seulement quand la
+  lecture à règles n'est pas « sûre ».
+- **Tests** : `mtnews.mjs` (sans navigateur : la batterie `mt-news-cas.json` — 198 titres, 18 annonces, écrits à la main, 100 % des
+  attentes, aucun verdict à l'envers —, les 22 cas du contexte de la Fed, 12 tournures de la Fed, la pression politique, la menace
+  écartée, une nomination, les unités, 9 formats de résultats, l'anglais seul = avec la traduction, la cohérence des textes sur ~500
+  lectures — dont un chiffre tombé jamais lu comme des résultats —, les vrais titres de `mt-news.json`, les champs de Learning, la
+  réaction observée sur des bougies fabriquées) ; `mtrade.mjs` (la plaque v2, « Comprendre ce chiffre » et son mécanisme, l'IA v2
+  simulée, `api/explique` v2 sans réseau).
+- **Choix validés par le chef de projet le 31 octobre 2026** (à confirmer avec l'utilisateur) : le verdict d'un chiffre d'activité
+  selon le contexte de la Fed (« Lecture probable · selon le contexte de la Fed » ; inconnu ou statu quo : « À double tranchant ») ;
+  inscriptions et JOLTS à double tranchant ; les seuils de surprise en écarts habituels et la table des `sd` ; le ton sur l'anglais
+  seul ; la plaque v2 ; l'IA v2 écrite et prête (activer : poser la clé) ; la réaction observée ; les nouveaux indicateurs hors de
+  Learning (`MT_NX_IND2`) ; « Ce qu'en dit le fil ». **Restent à valider avec l'utilisateur** : la table des indicateurs (sens,
+  ampleurs, écarts habituels), le lexique (mots, poids, seuil d'« Important »), l'activation de l'IA (la clé, son coût) ; les
+  conditions d'usage du RSS de FinancialJuice et de Google Traduction avant d'ouvrir à tous.
 
 **La bibliothèque** (`outils/trading/biblio.js` et `biblio.css`, préfixe `mtBib`, état `MTB` ; demande de l'utilisateur :
 « une bibliothèque ultra complète sur l'ensemble du trading… des graphiques ») — le bouton « Bibliothèque » de la barre (à
