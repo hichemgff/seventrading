@@ -254,7 +254,8 @@ const vues=()=>p.evaluate(()=>[...document.querySelectorAll('#sim-cartes .cy2-f'
 const Q1=await p.evaluate(()=>({n:document.getElementById('cy2-pf-n').textContent,tg:document.querySelector('[data-cy="pf:autres"]').hidden,x:!document.querySelector('[data-cy="pf:qx"]').hidden,
   f:document.activeElement&&document.activeElement.getAttribute('data-cy'),role:document.querySelector('[data-cy="pf:q"]').getAttribute('role'),gt:document.querySelector('#cy2-pf-gt em').textContent}));
 const V1=await vues();
-ok(V1.join()==='Lucid'&&Q1.n==='1 prop firm'&&Q1.tg&&Q1.x&&Q1.f==='pf:q'&&Q1.role==='searchbox'&&Q1.gt==='1 trouvée','rechercher « luc » : Lucid seule (« '+Q1.gt+' »), « 1 prop firm » annoncé, la bande cachée, × pour effacer, le focus reste au champ');
+// (la firme sous son nom officiel au comparateur : « Lucid » se lit « Lucid Trading », firmes.mjs)
+ok(V1.join()==='Lucid Trading'&&Q1.n==='1 prop firm'&&Q1.tg&&Q1.x&&Q1.f==='pf:q'&&Q1.role==='searchbox'&&Q1.gt==='1 trouvée','rechercher « luc » : Lucid seule (« '+Q1.gt+' »), « 1 prop firm » annoncé, la bande cachée, × pour effacer, le focus reste au champ');
 await shot('recherche',false);
 await p.keyboard.press('Escape');await p.waitForTimeout(350);
 const V2=await vues(), Q2=await p.evaluate(()=>({v:document.querySelector('[data-cy="pf:q"]').value,f:document.activeElement&&document.activeElement.getAttribute('data-cy'),tg:document.querySelector('[data-cy="pf:autres"]').hidden,
