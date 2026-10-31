@@ -80,7 +80,7 @@ function psRendre(h){
 }
 function psApres(neuf){
   psCmxH();
-  psTabsCaler();
+  psTabsCaler();psSegCaler();
   if(typeof pscApres==='function')pscApres();
   psPlqSuivre();
   psPisteCaler(neuf);
@@ -199,7 +199,7 @@ function psOnglet(t){
     document.getElementById('ps-tabs').innerHTML=psTabsHTML();psTabsCaler();
     var c=document.getElementById('ps-corps');c.setAttribute('aria-labelledby','ps-t-'+t);c.innerHTML=psCorpsHTML(C);
     if(!psCalmeU()){c.classList.remove('ps-change');void c.offsetWidth;c.classList.add('ps-change')}
-    psPisteCaler(true);psTicMaj();psCofApres();
+    psPisteCaler(true);psTicMaj();psCofApres();psSegCaler();
     if(typeof pscApres==='function')pscApres();
     var b=document.getElementById('ps-t-'+t);if(b&&dansTabs)b.focus({preventScroll:true});
     if(fCorps){var fe=document.getElementById(fCorps);if(fe)fe.focus({preventScroll:true})}
@@ -231,10 +231,18 @@ function psTabsHTML(){
 // Les huit onglets défilent quand la barre est plus étroite qu'eux (le téléphone) : l'onglet ouvert revient en vue, au milieu de
 // sa bande — une adresse, une notification, « Ma carte » depuis un premier pas —, sans faire défiler la page (pas de scrollIntoView).
 function psTabsCaler(){
-  var t=document.getElementById('ps-tabs'), b=t&&t.querySelector('[aria-selected="true"]');if(!b||t.scrollWidth<=t.clientWidth+1)return;
+  var t=document.getElementById('ps-tabs');psBandeCaler(t,t&&t.querySelector('[aria-selected="true"]'));
+}
+function psBandeCaler(t,b){
+  if(!t||!b||t.scrollWidth<=t.clientWidth+1)return;
   var rt=t.getBoundingClientRect(), rb=b.getBoundingClientRect();
   if(rb.left>=rt.left+2&&rb.right<=rt.right-2)return;
   t.scrollLeft+=rb.left-rt.left-(t.clientWidth-rb.width)/2;
+}
+// De même pour les choix qui défilent dans un onglet (le genre et la rareté du trésor, la sous-navigation de la Néo-Agora…) : le choix
+// coché revient en vue (« Trouver d'autres avatars › » ouvre le trésor sur les avatars, au bout de la bande au téléphone).
+function psSegCaler(){
+  document.querySelectorAll('#ps-corps .ps-seg').forEach(function(g){psBandeCaler(g,g.querySelector('[aria-checked="true"],[aria-selected="true"]'))});
 }
 function psTabsTouche(e){
   var L=[].slice.call(document.querySelectorAll('#ps-tabs [role=tab]')), i=L.indexOf(document.activeElement);if(i<0)return;
@@ -1195,7 +1203,7 @@ function psMajVue(){
   var s=document.getElementById('ps-salle');if(s){var h=psHeroHTML(C);if(s.dataset.h!==h){s.innerHTML=h;s.dataset.h=h}}
   var q=document.getElementById('ps-plq');if(q){var hq=psPlaqueHTML(C);if(q.dataset.h!==hq){q.innerHTML=hq;q.dataset.h=hq}}
   var t=document.getElementById('ps-tabs');if(t){t.innerHTML=psTabsHTML();psTabsCaler()}
-  var c=document.getElementById('ps-corps');if(c){var hc=psCorpsHTML(C);if(c.dataset.h!==hc){c.innerHTML=hc;c.dataset.h=hc;psPisteCaler(false);psCofApres()}}
+  var c=document.getElementById('ps-corps');if(c){var hc=psCorpsHTML(C);if(c.dataset.h!==hc){c.innerHTML=hc;c.dataset.h=hc;psPisteCaler(false);psCofApres();psSegCaler()}}
   psAmbMaj();
   if(typeof pscApres==='function')pscApres();
   psCompteurs(false);

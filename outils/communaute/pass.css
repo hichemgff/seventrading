@@ -1357,7 +1357,8 @@ html.v2 :is(#ps,#sf-prof) .psc-ap-t h3[tabindex="-1"]:is(:focus,:focus-visible){
   .ps-tr-f{flex-wrap:wrap;gap:8px}
   .ps-tr-f>.ps-seg{flex-basis:100%}
   .ps-tr-f>.ps-sw{margin-left:auto}
-  .ps-tc-k[style*="--n:3"],.ps-tc-k[style*="--n:2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+  /* trois chiffres (la carte de départ sans la synchro Tradovate : .k3) restent sur une ligne, comme en production ; deux, deux */
+  .ps-tc-k[style*="--n:2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
   .psc-row{min-height:54px;padding:10px 12px}
   .psc-it+.psc-it::before{left:58px}
   .psc-o{padding:0 12px 12px}
