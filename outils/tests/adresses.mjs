@@ -178,6 +178,50 @@ await ev(()=>socOnglet('explorer'),600);e=await E();
 ok(e.h==='#communaute/explorer','Explorer ('+e.h+')');
 await retour();e=await E();
 ok(e.h==='#communaute'&&await p.evaluate(()=>soc.onglet)==='fil','retour : le Fil ('+e.h+')');
+// Le Pass et ses onglets (31 octobre 2026) : #communaute/pass (la saison), /coffres, /tresor, /grand-livre… ; le retour, l'avance,
+// une adresse tapée ; /agora/marche seulement avec le marché des traders, /carte seulement avec l'onglet « Ma carte ».
+await ev(()=>socOnglet('pass'),1000);e=await E();
+ok(e.h==='#communaute/pass'&&await p.evaluate(()=>PSU.onglet)==='saison'&&e.t==='Communauté, le Pass — Minotor Trading','le Pass : la saison ('+e.h+' · '+e.t+')');
+await ev(()=>psOnglet('coffres'),700);e=await E();
+ok(e.h==='#communaute/pass/coffres'&&e.t==='Communauté, le Pass, les coffres — Minotor Trading','les coffres du Pass : '+e.h+' · '+e.t);
+await ev(()=>psOnglet('collection'),700);e=await E();
+ok(e.h==='#communaute/pass/tresor'&&e.t==='Communauté, le Pass, le trésor — Minotor Trading','le trésor du Pass : '+e.h);
+await retour();e=await E();
+ok(e.h==='#communaute/pass/coffres'&&await p.evaluate(()=>PSU.onglet==='coffres'&&!!document.querySelector('#ps-t-coffres[aria-selected="true"]')),'retour : les coffres ('+e.h+')');
+await retour();e=await E();
+ok(e.h==='#communaute/pass'&&await p.evaluate(()=>PSU.onglet==='saison'&&!!document.querySelector('#ps-t-saison[aria-selected="true"]')),'retour : la saison ('+e.h+')');
+await avance();e=await E();
+ok(e.h==='#communaute/pass/coffres'&&await p.evaluate(()=>PSU.onglet)==='coffres','avance : les coffres ('+e.h+')');
+await taper('#communaute/pass/grand-livre');e=await E();
+ok(e.h==='#communaute/pass/grand-livre'&&await p.evaluate(()=>PSU.onglet)==='activite'&&e.t==='Communauté, le Pass, le Grand Livre — Minotor Trading','une adresse tapée : le Grand Livre ('+e.h+')');
+await taper('#communaute/pass/defis');e=await E();
+ok(e.h==='#communaute/pass/defis'&&await p.evaluate(()=>PSU.onglet)==='defis','les défis ('+e.h+')');
+if(await p.evaluate(()=>typeof PSU!=='undefined'&&'ag2' in PSU)){
+  await taper('#communaute/pass/agora/marche');e=await E();
+  ok(e.h==='#communaute/pass/agora/marche'&&await p.evaluate(()=>PSU.onglet==='agora'&&PSU.ag2==='marche')&&e.t==='Communauté, le Pass, le marché des traders — Minotor Trading','le marché des traders : '+e.h);
+  // Les pages du marché (psmPage) : chacune son adresse ; le retour revient à la page d'avant ; la vitrine des dieux garde
+  // l'adresse de la Néo-Agora.
+  await ev(()=>psmPage('vendre'),700);e=await E();
+  ok(e.h==='#communaute/pass/agora/vendre'&&e.t==='Communauté, le Pass, vendre au marché — Minotor Trading','vendre au marché : '+e.h+' · '+e.t);
+  await ev(()=>psmPage('offres'),700);e=await E();
+  ok(e.h==='#communaute/pass/agora/offres','les offres : '+e.h);
+  await retour();e=await E();
+  ok(e.h==='#communaute/pass/agora/vendre'&&await p.evaluate(()=>PSU.onglet==='agora'&&PSU.ag2==='vendre'&&!!document.querySelector('#psm-t-vendre[aria-selected="true"]')),'retour : vendre ('+e.h+')');
+  await retour();e=await E();
+  ok(e.h==='#communaute/pass/agora/marche'&&await p.evaluate(()=>PSU.ag2==='marche'&&!!document.querySelector('#psm-t-marche[aria-selected="true"]')),'retour : le marché ('+e.h+')');
+  await ev(()=>psmPage('vitrine'),700);e=await E();
+  ok(e.h==='#communaute/pass/agora'&&await p.evaluate(()=>PSU.ag2==='vitrine'),'la vitrine des dieux : la Néo-Agora ('+e.h+')');
+  await ev(()=>psOnglet('collection'),700);e=await E();
+  await retour();e=await E();
+  ok(e.h==='#communaute/pass/agora'&&await p.evaluate(()=>PSU.onglet==='agora'&&PSU.ag2==='vitrine'),'retour du trésor : la vitrine ('+e.h+')');
+}else{
+  await taper('#communaute/pass/agora/marche');e=await E();
+  ok(e.h==='#communaute/pass/agora'&&await p.evaluate(()=>PSU.onglet)==='agora','sans le marché des traders : la Néo-Agora ('+e.h+')');
+}
+{const carte=await p.evaluate(()=>PS_ONGLETS.some(x=>x[0]==='carte'));
+ await taper('#communaute/pass/carte');e=await E();
+ ok(carte?e.h==='#communaute/pass/carte'&&await p.evaluate(()=>PSU.onglet)==='carte':e.h==='#communaute/pass'&&await p.evaluate(()=>PSU.onglet)==='saison',carte?'Ma carte : '+e.h:'sans l’onglet « Ma carte » : la saison ('+e.h+')');}
+await ev(()=>socOnglet('fil'),700);
 await ev(()=>cmxQuitter(),1200);e=await E();
 ok(e.h===avantCm&&e.v==='view-learning','quitter la Communauté ramène où l\'on était ('+e.h+')');
 
@@ -209,6 +253,20 @@ await connecter();e=await E();
 ok(e.v==='view-learning'&&e.h==='#learning/dictionnaire'&&await p.evaluate(()=>LRN.onglet)==='dico','rechargé : Learning rouvre le dictionnaire ('+e.h+')');
 await menu('[data-view="stats"]');await retour();e=await E();
 ok(e.h==='#learning/dictionnaire','après un rechargement, le retour marche encore ('+e.h+')');
+// Un rechargement sur un onglet du Pass le retrouve.
+await taper('#communaute/pass/coffres');
+await p.reload();await att(900);
+await p.waitForFunction(()=>{const o=document.getElementById('boot-overlay');return !o||o.classList.contains('hidden')},null,{timeout:16000}).catch(()=>{});
+await connecter();await att(900);e=await E();
+ok(e.v==='view-commu'&&e.h==='#communaute/pass/coffres'&&await p.evaluate(()=>soc.onglet==='pass'&&PSU.onglet==='coffres'&&!!document.querySelector('#ps-t-coffres[aria-selected="true"]')),'rechargé : le Pass rouvre ses coffres ('+e.h+')');
+// …et le marché des traders, sur sa page.
+if(await p.evaluate(()=>typeof psmPage==='function')){
+  await taper('#communaute/pass/agora/marche');
+  await p.reload();await att(900);
+  await p.waitForFunction(()=>{const o=document.getElementById('boot-overlay');return !o||o.classList.contains('hidden')},null,{timeout:16000}).catch(()=>{});
+  await connecter();await att(900);e=await E();
+  ok(e.v==='view-commu'&&e.h==='#communaute/pass/agora/marche'&&await p.evaluate(()=>soc.onglet==='pass'&&PSU.onglet==='agora'&&PSU.ag2==='marche'&&!!document.querySelector('#psm-t-marche[aria-selected="true"]')),'rechargé : le Pass rouvre le marché des traders ('+e.h+')');
+}
 await taper('#statistiques');
 await p.reload();await att(900);
 await p.waitForFunction(()=>{const o=document.getElementById('boot-overlay');return !o||o.classList.contains('hidden')},null,{timeout:16000}).catch(()=>{});

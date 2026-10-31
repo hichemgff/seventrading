@@ -54,10 +54,26 @@ html.v2.clair .mt-hm-lgo{outline:1px solid rgba(0,0,0,.1);outline-offset:-1px}
 html.v2.clair #mt .mt-hm-mk button.on{box-shadow:0 0 0 .5px rgba(0,0,0,.04),0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04)!important}
 /* Le Pass de la Communauté : ses objets gardent leurs couleurs (comme une icône d'app garde son fond) — la carte de trader,
    les bannières (d'un profil, du podium, d'un aperçu), l'emblème d'une ligue, l'habillage d'un certificat, l'ouverture d'un
-   coffre ; le reste du Pass suit l'apparence. */
-html.v2.clair :is(.ps-tc,.ps-ban,.ps-ouv,.ps-em,.ps-ap-cert,.cc-pod-c:not(.vide)){--jd-cs:dark;color-scheme:dark;color:var(--v-ink,#fff)}
+   coffre, la vitrine du coffre choisi (une scène 3D sombre) et les portraits 3D des coffres ; le reste du Pass suit l'apparence. */
+html.v2.clair :is(.ps-tc,.ps-ban,.ps-ouv,.ps-em,.ps-ap-cert,.ps-cofd-v,.ps-co-3d,.cc-pod-c:not(.vide)){--jd-cs:dark;color-scheme:dark;color:var(--v-ink,#fff)}
 /* Une carte du podium du Classement est un bouton remis à zéro (all:unset, sous #soc-host) : elle reprend le sombre plus fort. */
 html.v2.clair #soc-host .cc-pod-c:not(.vide){--jd-cs:dark;color-scheme:dark;color:var(--v-ink,#fff)}
+/* La barre collante du Pass (31 octobre 2026) : son étagère prend le gris de la page claire ; ta plaque suit l'apparence — le
+   verre blanc et un filet —, ta photo et son cadre gardent leurs couleurs (des objets). */
+html.v2.clair #ps .ps-barre::before{background:linear-gradient(180deg,#EBEBF0 calc(100% - 18px),rgba(235,235,240,0))}
+html.v2.clair #ps .ps-plq{background:rgba(255,255,255,.9);border:1px solid rgba(60,60,67,.12)}
+html.v2.clair #ps .ps-plq-av{--jd-cs:dark;color-scheme:dark}
+/* Le Pass, lot 3 (31 octobre 2026) : un avatar, l'aperçu d'une ambiance et l'aperçu du vrai certificat gardent leurs couleurs (des
+   objets) ; la nappe d'une ambiance dans le haut de ton Pass, ta plaque et son aperçu se fait plus légère sur le clair ; le pouce de
+   l'interrupteur « Seulement les miens » prend la petite ombre d'iOS. */
+html.v2.clair :is(.ps-avt,.ps-ap-ambiance,.psc-ap-cert){--jd-cs:dark;color-scheme:dark;color:var(--v-ink,#fff)}
+html.v2.clair .ps-salle.ps-amb::before{opacity:.22}
+html.v2.clair .ps-plq.ps-amb::before{opacity:.18}
+html.v2.clair .psc-ap-amb::before{opacity:.22}
+html.v2.clair .ps-sw-t>i{box-shadow:0 0 0 .5px rgba(0,0,0,.04),0 3px 8px rgba(0,0,0,.15),0 3px 1px rgba(0,0,0,.06)!important}
+/* La feuille de fin de saison (« La saison 1 se referme ») : le voile des fenêtres de l'app en clair (.modal-overlay) — sa jumelle
+   blanche posait la feuille blanche sur une page blanche, qu'un filet seul séparait. */
+html.v2.clair .ps-fs{background:rgba(0,0,0,.405)}
 /* Les pastilles des jours du calendrier (payout, dépense, jalon) : le gris 5 d'Apple, pour que leur montant vert ou
    rouge se lise sur le clair. */
 html.v2.clair :is(#kal,#kal-home) .kal-j-ic i{background:#E5E5EA!important}

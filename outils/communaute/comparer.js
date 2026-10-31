@@ -810,6 +810,8 @@ function ccClListe(P){
     // Le Pass : le niveau, la ligue, ce qu'il porte, l'alpha de la période (la saison pour « depuis le début »).
     var pp=null;try{pp=u.uid===moi&&typeof psDe==='function'?psDe(moi):(u.pass&&typeof psLirePublic==='function'?psLirePublic(u.pass):null)}catch(e){}
     x.n=pp&&pp.n||0;x.eq=(pp&&pp.eq)||{};x.fils=pp&&pp.f||0;
+    // ses insignes (le Classement de l'alpha) : ceux qu'il montre (eq.in), sinon ses trois derniers
+    x.ins=pp?((Array.isArray(x.eq.in)&&x.eq.in.length?x.eq.in:(Array.isArray(pp.ins)?pp.ins:[])).slice(0,3)):[];
     x.gl=pp&&pp.n?Number({jour:pp.d,semaine:pp.w,mois:pp.m,tout:pp.g}[soc.periode]||0):0;
     x.val=brd==='chal'?x.cv:brd==='gloire'?x.gl:x.nPay;
     x.histo=brd==='gloire'?[]:ccClHisto(J,P,brd);
@@ -900,6 +902,7 @@ function socClassementHTML(){
     +(L.length?ccClSommeHTML(L):'')
     +(vide||ccPodiumHTML(classes))
     +(brd==='gloire'&&L.length?ccLiguesHTML(L):'')
+    +(brd==='gloire'?ccChampionsHTML():'')
     +(classes.length?ccClTableHTML(classes):'')
     +(autres.length?ccClSansHTML(autres):'')
     +(brd==='gloire'?ccRecordsGloireHTML(L):ccRecordsHTML())
@@ -1017,7 +1020,41 @@ function ccClStatsHTML(x,n){
 }
 function ccClLib(x){
   return ccOrd(x.rang)+' : '+x.pseudo+', '+x.val+' '+ccClUniteL(x.val)+' '+ccClPerLib()
-    +ccClStats(x).map(function(s){return ', '+s[0].toLowerCase()+' : '+s[1]}).join('')+(x.sv?', '+ccClSvTxt(x)+' par Tradovate':'')+'. Voir le profil';
+    +ccClStats(x).map(function(s){return ', '+s[0].toLowerCase()+' : '+s[1]}).join('')+(x.sv?', '+ccClSvTxt(x)+' par Tradovate':'')
+    +(ccClGl()&&(x.ins||[]).length&&typeof psInsNom==='function'?', insignes : '+x.ins.map(psInsNom).filter(Boolean).join(', ').replace(/\.$/,''):'')+'. Voir le profil';
+}
+// Ses insignes après le pseudo (le Classement de l'alpha seulement) : trois médaillons au plus, et leur bulle.
+function ccClInsHTML(x){
+  if(!ccClGl()||!(x.ins||[]).length||typeof psInsIcoHTML!=='function')return '';
+  return '<span class="cc-cl-ins">'+x.ins.map(psInsIcoHTML).join('')+'</span>';
+}
+/* Les champions de l'alpha : le champion de la semaine dernière et celui du mois dernier (leur insigne, lu dans leur Pass publié :
+   public.pass.ins ; le tien, dans ton calcul). Sa photo dans son cadre, son pseudo, « Champion de la semaine du 19 oct. ».
+   Jamais un montant ; rien s'il n'y a personne. */
+function ccChampionsHTML(){
+  if(typeof psInsInfo!=='function'||typeof psLirePublic!=='function'||typeof psAuj!=='function')return '';
+  var moi=currentUser&&currentUser.uid, auj=psAuj(), lw=psDec(psLundi(auj),-7), MA=psMoisAvant(auj), mp=MA.k;
+  var L=(soc.public||[]).filter(function(u){return u&&u.uid&&u.visible&&u.stats&&!u.prive}), C=[];
+  ['w1:'+lw,'m1:'+mp].forEach(function(id){
+    // Chacun se classe seul, d'après le dernier Pass publié des autres : un trader dont la publication avait du retard a pu se
+    // croire 1er. Un seul champion par période : celui qui a le plus d'alpha sur elle (les ex aequo restent ensemble).
+    var w=id.charAt(0)==='w', T=[];
+    L.forEach(function(u){
+      var p=null;try{p=u.uid===moi&&typeof psDe==='function'?psDe(moi):(u.pass?psLirePublic(u.pass):null)}catch(e){}
+      if(!p||(p.ins||[]).indexOf(id)<0)return;
+      var g=0;try{g=u.uid===moi?(w?psAlphaEntre(lw,psDec(lw,6)):psAlphaEntre(MA.de,MA.a)):psInsAlphaDe(u.pass,w?'w':'m',w?lw:mp)}catch(e){}
+      T.push({uid:u.uid,pseudo:u.pseudo||'Trader',moi:u.uid===moi,id:id,g:g});
+    });
+    var max=T.reduce(function(m,c){return Math.max(m,c.g)},0);
+    T.filter(function(c){return c.g===max}).slice(0,3).forEach(function(c){C.push(c)});
+  });
+  if(!C.length)return '';
+  return '<section class="cc-chp" aria-label="Les champions de l’alpha"><h3>Les champions de l’alpha<span>La semaine dernière et le mois dernier</span></h3>'
+    +'<div class="cc-chp-g">'+C.map(function(c,i){var I=psInsInfo(c.id);
+      return '<button type="button" class="cc-chp-c'+(c.moi?' moi':'')+'" style="--i:'+i+'" data-uid="'+esc(c.uid)+'" onclick="sfProfil(\''+esc(c.uid)+'\')" aria-label="'+esc(c.pseudo+', '+(I.nom.charAt(0).toLowerCase()+I.nom.slice(1)).replace(/\.$/,'')+'. Voir le profil')+'">'
+        +'<span class="cc-chp-av">'+sfAvatar(c.uid,c.pseudo,'cc-av',false)+(typeof psInsMedHTML==='function'?psInsMedHTML(c.id,'pastille'):'')+'</span>'
+        +'<span class="cc-chp-t"><span class="cc-chp-n"><b>'+esc(c.pseudo)+'</b>'+(c.moi?'<em class="cc-toi">Toi</em>':'')+'</span><em>'+esc(I.nom)+'</em></span>'
+        +'<span class="cc-cl-ch" aria-hidden="true">'+CC_IC.droite+'</span></button>'}).join('')+'</div></section>';
 }
 /* Le champion : une grande carte de verre — sa photo et la médaille d'or, son pseudo, le nombre qui le classe en très grand,
    ses chiffres, les jours de la période en barres (un jour de payout ou de validation en vert) et ses prop firms. */
@@ -1076,7 +1113,7 @@ function ccClLigneHTML(x,i){
   return '<li style="--i:'+Math.min(i||0,12)+'"><button type="button" class="cc-cl-l'+(x.moi?' moi':'')+'" data-uid="'+esc(x.uid)+'" onclick="sfProfil(\''+esc(x.uid)+'\')" aria-label="'+esc(ccClLib(x))+'">'
     +'<span class="cc-cl-rg">'+(x.rang<=3?ccMedHTML(x.rang,'mini'):x.rang)+'</span>'
     +sfAvatar(x.uid,x.pseudo,'cc-av',false)
-    +'<span class="cc-cl-who"><span class="cc-cl-nom"><b>'+esc(x.pseudo)+'</b>'+(x.moi?'<em class="cc-toi">Toi</em>':'')+(x.n&&!ccClGl()&&typeof psSceauHTML==='function'?psSceauHTML(x.n,'mini'):'')
+    +'<span class="cc-cl-who"><span class="cc-cl-nom"><b>'+esc(x.pseudo)+'</b>'+(x.moi?'<em class="cc-toi">Toi</em>':'')+(x.n&&!ccClGl()&&typeof psSceauHTML==='function'?psSceauHTML(x.n,'mini'):'')+ccClInsHTML(x)
       +(x.sv?'<span class="cc-cl-se" data-tip="'+esc(ccClSvTxt(x)+' : leurs trades viennent de Tradovate, par la synchro de Minotor')+'">'+ccClSvHTML(x)+'</span>':'')+'</span>'
       +'<span class="cc-cl-j"><span class="l">'+esc(ccClSous(x))+'</span><span class="c">'+esc(ccClSousC(x))+'</span>'+ccTitreHTML(x)+'</span></span>'
     +C.map(function(c,k){return '<span class="cc-cl-c k'+k+' c-'+c[0]+'">'+ccClCell(x,c[0])+(k===0?'<em>'+esc(ccClUnite(x))+'</em>':'')+'</span>'}).join('')
@@ -1176,7 +1213,7 @@ function ccPodiumHTML(classes){
       +(typeof psBanX==='function'?psBanX(ban):'')
       +'<span class="cc-pod-k">'+(top?CC_IC.trophee+'<span>Champion '+esc(ccClPerDe())+'</span>':'<span>'+ccOrd(r)+' place</span>')+'</span>'
       +'<span class="cc-pod-av">'+sfAvatar(x.uid,x.pseudo,'cc-av',false)+ccMedHTML(r)+'</span>'
-      +'<span class="cc-pod-id"><b class="cc-pod-ps">'+esc(x.pseudo)+'</b>'+(x.moi?'<em class="cc-toi">Toi</em>':'')+'</span>'
+      +'<span class="cc-pod-id"><b class="cc-pod-ps'+(typeof psPolCls==='function'?psPolCls(x.uid):'')+'">'+esc(x.pseudo)+'</b>'+(x.moi?'<em class="cc-toi">Toi</em>':'')+'</span>'
       +ccTitreHTML(x)
       +(L0?'<span class="cc-pod-lg"><i style="--c:'+L0.c+'"></i>Ligue '+L0.nom+' · niveau '+x.n+'</span>':'')
       +'<span class="cc-pod-v"><b>'+ccClNb(x.val)+'</b><em>'+esc(ccClUniteL(x.val))+'</em></span>'

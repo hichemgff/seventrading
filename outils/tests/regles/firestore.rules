@@ -178,5 +178,96 @@ service cloud.firestore {
         allow delete: if connecte() && resource.data.uid == request.auth.uid;
       }
     }
+    // Pass : le marché des traders (31 octobre 2026 ; outils/communaute/pass-marche.js) — marche et marcheOffres
+    // Le Pass : le marché des traders (marche/{lid}). Une annonce = un objet que son vendeur a retiré de son trésor (le
+    // dépôt) ; elle se vend une fois, au prix affiché ou au prix d'une offre acceptée (réservé 24 h à son auteur) ; chacun
+    // règle son propre document d'après elle (l'acheteur reçoit l'objet, le vendeur ses deltas), puis le dit (ra, rv).
+    // Une annonce fermée ne se lit plus que par ses deux traders ; personne ne change un prix.
+    function mkReservee() {
+      return 'res' in resource.data && request.time.toMillis() < resource.data.res.fin;
+    }
+    function mkPourMoi() {
+      return mkReservee() && resource.data.res.a == request.auth.uid;
+    }
+    match /marche/{lid} {
+      allow get, list: if connecte() && (resource.data.etat == 'ouvert'
+        || resource.data.vend == request.auth.uid || resource.data.get('ach', '') == request.auth.uid);
+      allow create: if connecte() && !suspendu()
+        && request.resource.data.keys().hasOnly(['v','vend','vps','o','t','r','px','cree','exp','etat'])
+        && request.resource.data.vend == request.auth.uid
+        && request.resource.data.etat == 'ouvert'
+        && request.resource.data.o is string && request.resource.data.o.size() > 0 && request.resource.data.o.size() <= 40
+        && request.resource.data.vps is string && request.resource.data.vps.size() <= 40
+        && request.resource.data.px is int && request.resource.data.px >= 10 && request.resource.data.px <= 100000
+        && request.resource.data.exp is int && request.resource.data.exp > request.time.toMillis()
+        && request.resource.data.exp <= request.time.toMillis() + 691200000;
+      allow update: if connecte() && (
+        (resource.data.etat == 'ouvert' && resource.data.vend != request.auth.uid && !suspendu()
+          && request.time.toMillis() < resource.data.exp
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['etat','ach','aps','vendu','pxv'])
+          && request.resource.data.etat == 'vendu' && request.resource.data.ach == request.auth.uid
+          && request.resource.data.vendu is int
+          && ((mkPourMoi() && request.resource.data.pxv == resource.data.res.px)
+            || (!mkReservee() && request.resource.data.pxv == resource.data.px)))
+        || (resource.data.etat == 'vendu' && resource.data.ach == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ra']) && request.resource.data.ra == true)
+        || (resource.data.vend == request.auth.uid && resource.data.etat == 'ouvert'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['etat']) && request.resource.data.etat == 'retire')
+        || (resource.data.vend == request.auth.uid && resource.data.etat == 'vendu'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rv']) && request.resource.data.rv == true)
+        || (resource.data.vend == request.auth.uid && resource.data.etat == 'ouvert' && !suspendu()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['res'])
+          && request.resource.data.res.keys().hasOnly(['a','px','fin','oid'])
+          && request.resource.data.res.fin is int && request.resource.data.res.fin <= request.time.toMillis() + 90000000
+          && getAfter(/databases/$(database)/documents/marcheOffres/$(request.resource.data.res.oid)).data.etat == 'acceptee'
+          && get(/databases/$(database)/documents/marcheOffres/$(request.resource.data.res.oid)).data.lid == lid
+          && get(/databases/$(database)/documents/marcheOffres/$(request.resource.data.res.oid)).data.de == request.resource.data.res.a
+          && get(/databases/$(database)/documents/marcheOffres/$(request.resource.data.res.oid)).data.px == request.resource.data.res.px)
+      );
+      allow delete: if connecte() && (admin()
+        || (resource.data.vend == request.auth.uid && resource.data.etat == 'retire')
+        || ((resource.data.vend == request.auth.uid || resource.data.get('ach', '') == request.auth.uid)
+          && resource.data.etat == 'vendu' && resource.data.get('ra', false) == true && resource.data.get('rv', false) == true));
+    }
+    // Les offres du marché : moins que le prix affiché d'une annonce ouverte d'un autre ; le vendeur l'accepte (et réserve
+    // l'annonce à son auteur) ou la refuse ; l'auteur la retire. Seuls ces deux traders la lisent.
+    match /marcheOffres/{oid} {
+      allow get, list: if connecte() && (resource.data.de == request.auth.uid || resource.data.a == request.auth.uid);
+      allow create: if connecte() && !suspendu()
+        && request.resource.data.keys().hasOnly(['de','dps','a','lid','o','px','cree','etat'])
+        && request.resource.data.de == request.auth.uid && request.resource.data.a != request.auth.uid
+        && request.resource.data.etat == 'ouverte'
+        && request.resource.data.dps is string && request.resource.data.dps.size() <= 40
+        && request.resource.data.px is int && request.resource.data.px >= 10
+        && get(/databases/$(database)/documents/marche/$(request.resource.data.lid)).data.etat == 'ouvert'
+        && get(/databases/$(database)/documents/marche/$(request.resource.data.lid)).data.vend == request.resource.data.a
+        && request.resource.data.px < get(/databases/$(database)/documents/marche/$(request.resource.data.lid)).data.px;
+      allow update: if connecte() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['etat'])
+        && resource.data.etat == 'ouverte'
+        && ((resource.data.a == request.auth.uid && request.resource.data.etat in ['acceptee','refusee'])
+          || (resource.data.de == request.auth.uid && request.resource.data.etat == 'annulee'));
+      allow delete: if connecte() && (admin() || resource.data.de == request.auth.uid || resource.data.a == request.auth.uid);
+    }
+    // fin Pass : le marché des traders
+    // Pass : les clés secrètes (31 octobre 2026) — les admins les créent ; un membre lit une clé par son code (jamais la liste) et
+    // l'utilise une fois, avant sa fin, tant qu'il en reste : n + 1 et sa propre clé dans pris (une heure), rien d'autre. Sa clé
+    // doit y entrer : sans elle, un membre comptait des usages sans s'inscrire et épuisait la clé d'un live.
+    match /passCles/{code} {
+      allow get: if connecte();
+      allow list, delete: if admin();
+      allow create: if admin()
+        && request.resource.data.keys().hasOnly(['r','max','n','fin','pris','cree','par','note'])
+        && request.resource.data.n == 0 && request.resource.data.pris.size() == 0
+        && request.resource.data.max is int && request.resource.data.max >= 1 && request.resource.data.max <= 10000
+        && request.resource.data.fin is int;
+      allow update: if admin() || (connecte() && !suspendu()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['n','pris'])
+        && resource.data.n < resource.data.max && request.resource.data.n == resource.data.n + 1
+        && request.time.toMillis() < resource.data.fin
+        && !(request.auth.uid in resource.data.pris)
+        && request.resource.data.pris.diff(resource.data.pris).affectedKeys() == [request.auth.uid].toSet()
+        && request.resource.data.pris[request.auth.uid] is int);
+    }
+    // Pass : fin des clés secrètes
   }
 }
