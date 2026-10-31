@@ -382,6 +382,22 @@ ok(!past.length,'à toutes les tailles, la pastille de l’en-tête reste dans l
 // Agrandis, les blocs à élément principal n'ont plus de grand vide en bas.
 const ELAS=['chrono','niveaux','mouvement','lourds','briefing','fed','oblig','carte','fil'];
 ok(ELAS.every(b=>R[b].grand.vide<=40&&R[b].haut.vide<=40),'agrandis (grand et haut), aucun grand vide sous le contenu : '+ELAS.map(b=>b+' '+R[b].grand.vide+'/'+R[b].haut.vide).join(', '));
+// La carte thermique à ses quatre tailles, avec les logos des entreprises (des monogrammes ici : aucun logo n'est servi) et le
+// sélecteur des marchés (31 octobre 2026) : chaque logo dans sa case, le sélecteur dans le bloc, rien ne déborde ; dans un bloc
+// trop bas, le sélecteur part (le titre du bloc dit le marché).
+{
+  const KT={};
+  for(const t of Object.keys(T)){
+    await poser('carte',...T[t]);
+    KT[t]=await p.evaluate(()=>{const b=document.getElementById('mt-b-carte'),B=b.getBoundingClientRect(),w=b.querySelector('.mt-hm-mk-w');
+      const L=[...b.querySelectorAll('.mt-hm-t .mt-hm-lgo')],hors=L.filter(i=>{const q=i.getBoundingClientRect(),r=i.closest('.mt-hm-t').getBoundingClientRect();return q.left<r.left-.5||q.right>r.right+.5||q.top<r.top-.5||q.bottom>r.bottom+.5});
+      const vu=!!w&&getComputedStyle(w).display!=='none',wr=w&&w.getBoundingClientRect(),c=b.querySelector('.mt-b-c');
+      return {n:L.length,hors:hors.length,rail:vu,dans:!vu||(wr.left>=B.left-1&&wr.right<=B.right+1&&wr.top>=B.top-1&&wr.bottom<=B.bottom+1),larg:c.scrollWidth-c.clientWidth}});
+  }
+  ok(Object.keys(T).every(t=>KT[t].n>0&&!KT[t].hors&&KT[t].dans&&KT[t].larg<=0),'la carte à ses quatre tailles : des logos dans leurs cases ('+Object.keys(T).map(t=>t+' '+KT[t].n).join(', ')+'), le sélecteur des marchés dans le bloc, rien ne déborde'
+    +(Object.keys(T).every(t=>!KT[t].hors&&KT[t].dans&&KT[t].larg<=0)?'':' — '+JSON.stringify(KT)));
+  ok(KT.grand.rail&&KT.haut.rail&&!KT.petit.rail&&!KT.bas.rail,'le sélecteur des marchés en tête de la carte, parti dans un bloc trop bas ('+Object.keys(T).map(t=>t+' '+(KT[t].rail?'oui':'non')).join(', ')+')');
+}
 
 // ── Le chrono ──
 // L'horloge de la page avance aussi en temps réel : les gestes d'avant ont pu mener au CPI de 14:30. La grande carte se

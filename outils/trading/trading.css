@@ -871,6 +871,25 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
    du bas ; la légende, une capsule de sept segments. Les textes des cases sont mesurés au canevas pour tenir dans leur case. */
 .mt-carte{position:relative;height:460px;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;min-width:0;
   color:#F5F5F7;line-height:normal;container:mtcarte/inline-size}
+/* Le marché de la carte (31 octobre 2026) : en tête, un sélecteur segmenté d'Apple (la piste grise, le pouce gris, comme les
+   unités de temps de la bibliothèque) ; il défile au doigt quand la place manque, ses bords qui cachent un marché en fondu ; le
+   nom court dans un bloc étroit, le nom entier dans un bloc large. */
+.mt-hm-mk-w{flex:none;display:flex;min-width:0;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin:-3px -4px 9px;padding:3px 4px}
+.mt-hm-mk-w::-webkit-scrollbar{display:none}
+.mt-hm-mk-w.d-d{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.mt-hm-mk-w.d-g{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px);mask-image:linear-gradient(90deg,transparent,#000 28px)}
+.mt-hm-mk-w.d-g.d-d{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
+#mt .mt-hm-mk{flex:none;background:rgba(118,118,128,.24);border-color:transparent}
+#mt .mt-hm-mk button{height:26px;padding:0 10px;font-size:12.5px;color:rgba(235,235,245,.86);font-weight:500;transition:background .25s cubic-bezier(.2,.8,.2,1),color .2s}
+#mt .mt-hm-mk button:hover:not(.on){background:rgba(255,255,255,.05);color:#fff}
+#mt .mt-hm-mk button.on{background:#5C5C61;color:#fff;font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 .5px rgba(255,255,255,.06)}
+.mt-hm-mk button .l{display:none}
+@container mtb (min-width:560px){.mt-hm-mk button .c{display:none}.mt-hm-mk button .l{display:inline}}
+/* Au doigt : 40 px de haut et de large au moins ; serrés, les sept marchés tiennent sur la largeur d'un téléphone (390 px). */
+@media (max-width:860px){#mt .mt-hm-mk button{height:40px;min-width:40px;padding:0 6px;justify-content:center}}
+/* La séance de la place, en tête de la légende (« Séance de Séoul fermée · variation de la dernière séance · rouvre lundi à 01:00 »). */
+.mt-hm-se{display:block;color:var(--mt-mu)}
+.mt-hm-se:empty{display:none}
 #mt.colonne .mt-carte{height:380px}
 .mt-carte.mt-carte-att{align-items:center;justify-content:center}
 .mt-hm-tete{flex:none;display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;min-height:28px;min-width:0}
@@ -883,6 +902,11 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
 .mt-hm-tous:focus-visible{outline:2px solid #fff;outline-offset:1px}
 .mt-hm-sn{font-size:15px;font-weight:600;color:#F5F5F7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .mt-hm-larg{display:flex;align-items:center;gap:12px;min-width:0}
+/* L'état de la séance de la place, au bout de la ligne (31 octobre 2026) : une capsule grise (« Ouvert », « En pause »,
+   « Fermé ») ; sa phrase entière dans la bulle et dans la légende. */
+.mt-hm-st{margin-left:auto;flex:none;display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:11px;background:#2C2C2E;
+  font-size:11.5px;font-weight:500;color:rgba(235,235,245,.78);white-space:nowrap}
+.mt-hm-st:empty{display:none}
 .mt-hm-larg:empty{display:none}
 .mt-hm-lt{font-size:12.5px;color:#98989D;white-space:nowrap;font-variant-numeric:tabular-nums}
 .mt-hm-lt b{font-weight:600}
@@ -912,16 +936,27 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
 .mt-hm-t b{font-weight:600}
 .mt-hm-t i{font-style:normal;font-weight:500;font-size:.86em;margin-top:.18em;color:rgba(255,255,255,.84)}
 .mt-hm-t:hover{outline:2px solid #fff;outline-offset:-2px}
+/* Les logos des entreprises (31 octobre 2026) : une pastille ronde blanche, le logo dedans (à 8 % du bord) ; un monogramme gris
+   quand il manque ; au-dessus du symbole, à sa gauche (.mt-hm-l1) ou seul dans la case. Il paraît en fondu la première fois
+   seulement (un logo déjà chargé arrive avec .ok) ; le mouvement réduit coupe le fondu (html.v2-calme #mt *). */
+.mt-hm-lgo{display:block;flex:none;box-sizing:border-box;width:var(--d);height:var(--d);margin:0 0 calc(var(--d)*.16);padding:calc(var(--d)*.08);border-radius:50%;
+  background:#fff;object-fit:contain;opacity:0;transition:opacity .2s;pointer-events:none;-webkit-user-drag:none;-webkit-user-select:none;user-select:none}
+.mt-hm-lgo.ok{opacity:1}
+.mt-hm-lgo.mono{padding:0}
+.mt-hm-t>.mt-hm-lgo:only-child,.mt-hm-l1>.mt-hm-lgo{margin:0}
+.mt-hm-l1{display:flex;align-items:center;gap:4px;min-width:0;max-width:100%}
 /* Les sept paliers (ceux de la carte des séances : #st2 .st2-hc), pour les cases et la légende. */
 :is(.mt-hm-t,.mt-hm-li).c0{background:#FF453A}:is(.mt-hm-t,.mt-hm-li).c1{background:#BB3932}:is(.mt-hm-t,.mt-hm-li).c2{background:#5C2826}
 :is(.mt-hm-t,.mt-hm-li).c3{background:#3A3A3C}
 :is(.mt-hm-t,.mt-hm-li).c4{background:#224F2E}:is(.mt-hm-t,.mt-hm-li).c5{background:#2A9B47}:is(.mt-hm-t,.mt-hm-li).c6{background:#30D158}
 /* La bulle du bas : une plaque de verre (le symbole et le nom, puis la variation, le prix et la capitalisation, libellés en gris). */
-.mt-hm-b{position:absolute;left:50%;bottom:12px;z-index:3;transform:translateX(-50%);box-sizing:border-box;max-width:calc(100% - 24px);display:none;align-items:center;gap:18px;
+.mt-hm-b{position:absolute;left:50%;bottom:12px;z-index:3;transform:translateX(-50%);box-sizing:border-box;width:max-content;max-width:calc(100% - 24px);display:none;align-items:center;gap:18px;
   padding:10px 16px;border-radius:16px;background:rgba(30,30,32,.8);-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8);
   border:1px solid rgba(255,255,255,.12);color:#F5F5F7;white-space:nowrap;pointer-events:none}
 .mt-hm-b.on{display:flex}
-.mt-hm-bt{display:flex;flex-direction:column;min-width:0;padding-right:18px;border-right:1px solid rgba(255,255,255,.12)}
+.mt-hm-bt{display:flex;align-items:center;gap:10px;min-width:0;padding-right:18px;border-right:1px solid rgba(255,255,255,.12)}
+.mt-hm-bx{display:flex;flex-direction:column;min-width:0}
+.mt-hm-bt>.mt-hm-lgo{margin:0}
 .mt-hm-bn{font-size:17px;font-weight:700;line-height:20px}
 .mt-hm-bt small{font-size:12px;line-height:15px;color:#98989D;max-width:150px;overflow:hidden;text-overflow:ellipsis}
 .mt-hm-bi{display:flex;flex-direction:column}
@@ -930,6 +965,7 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
 @container mthm (max-width:600px){
   .mt-hm-b{gap:14px;padding:9px 12px;bottom:10px}
   .mt-hm-bt{padding-right:14px}
+  .mt-hm-bt>.mt-hm-lgo{width:28px;height:28px}
   .mt-hm-bn{font-size:15px;line-height:18px}
   .mt-hm-bi b{font-size:14px;line-height:18px}
 }
@@ -937,6 +973,8 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
   .mt-hm-b.on{display:grid;grid-template-columns:auto auto;gap:8px 18px}
   .mt-hm-bt{padding-right:0;border-right:0}
 }
+@container mthm (max-width:430px){.mt-hm-bt>.mt-hm-lgo{width:26px;height:26px}}
+@container mthm (max-width:300px){.mt-hm-bt>.mt-hm-lgo{display:none}}
 /* + / − / recadrer : à droite, au milieu, au survol de la carte (pas au doigt) ; des capsules de verre. */
 .mt-hm-zm{position:absolute;right:12px;top:50%;z-index:2;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;opacity:0;pointer-events:none;transition:opacity .15s}
 .mt-hm:hover .mt-hm-zm,.mt-hm-zm:focus-within{opacity:1;pointer-events:auto}
@@ -1331,8 +1369,10 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
 @container mtb (max-width:779px) and (max-height:340px){#mt .mt-b-fed.fixe .mt-fed-b{display:none}}
 @container mtb (min-width:780px) and (max-height:300px){#mt .mt-b-fed.fixe .mt-fed-3l{display:none}}
 
-/* ── La carte et le fil : déjà à la taille du bloc ; réduits, la source et la légende partent ── */
+/* ── La carte et le fil : déjà à la taille du bloc ; réduits, la source et la légende partent (puis, la carte, le sélecteur
+   des marchés : le titre du bloc et la pastille de la séance restent) ── */
 @container mtb (max-height:420px){#mt .mt-b-fil.fixe .mt-fil-lgd,#mt .mt-b-carte.fixe .mt-hm-src{display:none}}
+@container mtb (max-height:300px){#mt .mt-b-carte.fixe .mt-hm-mk-w{display:none}}
 @container mtb (max-height:280px){#mt .mt-b-carte.fixe :is(.mt-hm-lg,.mt-hm-larg){display:none}
   #mt .mt-b-carte.fixe .mt-carte:not(.ouvert)>.mt-hm-tete{display:none}}
 

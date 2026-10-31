@@ -2,7 +2,7 @@
 // mt-releve.json : le calendrier Forex Factory de la semaine, la fourchette de la Fed (Fed de New York), quinze contrats
 // fed funds (Yahoo), les rendements à 2, 10 et 30 ans (séries des graphiques de MarketWatch) et la courbe du Trésor —
 // relevés le 12 octobre 2026 ; mt-fomc.htm : les panneaux 2026 et 2027 de la page officielle du FOMC.
-import fs from 'fs';import {createRequire} from 'module';
+import fs from 'fs';import zlib from 'zlib';import {createRequire} from 'module';
 import {yahooChart,yahooSpark,marketwatch,UNITES_YAHOO} from './mtfab.mjs';
 const ICI=new URL('.',import.meta.url).pathname;
 const require=createRequire(import.meta.url);
@@ -39,6 +39,41 @@ export async function api(fichier,query,sans){
   return {st,corps,cache:H['Cache-Control']||''};
 }
 export const taux=()=>require('../../api/taux.js');
+
+/* Les logos des entreprises et les cartes des autres marchés (api/marche q=logo, q=carte), sans réseau.
+   pngPlein(w, h, rgb) : un PNG d'une couleur, sans bibliothèque (IHDR, IDAT zlib, IEND et leurs CRC32).
+   apiMarche(query, sources) : appelle api/marche.js avec un fetch simulé — sources(url, options) rend {status, corps (Buffer,
+   texte ou objet), entetes} ou une promesse (une source qui ne répond pas : elle attend options.signal) ; le module garde ses
+   mémoires d'un appel à l'autre (_remettre les vide). Renvoie {st, H (les en-têtes), corps (le JSON), bin (l'image), vus (les URL
+   demandées)}. */
+const CRC_T=(()=>{const T=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;T[n]=c>>>0}return T})();
+const crc32=b=>{let c=0xFFFFFFFF;for(const x of b)c=CRC_T[(c^x)&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
+const blocPng=(t,d)=>{const L=Buffer.alloc(4);L.writeUInt32BE(d.length);const td=Buffer.concat([Buffer.from(t,'latin1'),d]);const C=Buffer.alloc(4);C.writeUInt32BE(crc32(td));return Buffer.concat([L,td,C])};
+export function pngPlein(w,h,rgb=[255,255,255]){
+  const ih=Buffer.alloc(13);ih.writeUInt32BE(w,0);ih.writeUInt32BE(h,4);ih[8]=8;ih[9]=2;
+  const ligne=Buffer.alloc(1+w*3);for(let x=0;x<w;x++){ligne[1+x*3]=rgb[0];ligne[2+x*3]=rgb[1];ligne[3+x*3]=rgb[2]}
+  return Buffer.concat([Buffer.from([0x89,0x50,0x4E,0x47,0x0D,0x0A,0x1A,0x0A]),blocPng('IHDR',ih),blocPng('IDAT',zlib.deflateSync(Buffer.concat(Array.from({length:h},()=>ligne)))),blocPng('IEND',Buffer.alloc(0))]);
+}
+export const marcheMod=()=>require('../../api/marche.js');
+export async function apiMarche(query,sources){
+  const f0=globalThis.fetch,vus=[];
+  globalThis.fetch=async(u,o)=>{u=String(u);vus.push(u);
+    const r=await sources(u,o||{});
+    const c=r.corps==null?'':r.corps,b=Buffer.isBuffer(c)?c:Buffer.from(typeof c==='string'?c:JSON.stringify(c)),E=r.entetes||{};
+    return {ok:r.status>=200&&r.status<300,status:r.status,headers:{get:k=>E[String(k).toLowerCase()]!=null?String(E[String(k).toLowerCase()]):null},
+      arrayBuffer:async()=>b.buffer.slice(b.byteOffset,b.byteOffset+b.length),json:async()=>JSON.parse(b.toString('utf8')),text:async()=>b.toString('utf8')};
+  };
+  const H={};let st=0,corps=null,bin=null;
+  try{
+    await marcheMod()({query:query||{},url:'/api/marche?'+new URLSearchParams(query||{})},
+      {setHeader:(k,v)=>{H[k]=v},status:c=>{st=c;return {json:o=>{corps=o},send:b=>{bin=b}}}});
+  }finally{globalThis.fetch=f0}
+  return {st,H,corps,bin,vus};
+}
+// Une source qui ne répond pas : elle attend que son délai (options.signal) la coupe. (Le délai d'AbortSignal.timeout ne retient
+// pas Node : une minuterie à part le fait, et dit l'échec si rien ne coupe la source au bout de 15 s.)
+export const muette=o=>new Promise((_,ko)=>{const s=o&&o.signal,garde=setTimeout(()=>ko(new Error('jamais coupée')),15000);
+  const fin=()=>{clearTimeout(garde);ko(new Error('abort'))};if(!s)return;if(s.aborted)return fin();s.addEventListener('abort',fin)});
 
 /* La bibliothèque du Mode Trading (api/serie.js, api/macro.js, api/marche.js ?q=ndx|resultats100, api/taux.js
    ?q=oblig|histo) sur des relevés réels du 13 octobre 2026 (mt-biblio.json) : Yahoo (graphiques et « spark »),

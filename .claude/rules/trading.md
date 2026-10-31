@@ -160,41 +160,8 @@ dans l'original et la traduction (`mtFilMot`) ; le chiffre qui tombe (`mtResulta
 (`tr:0`) : le fil reste en anglais et le pied le dit) ; **les niveaux du jour** du **NQ seul** (choix de l'utilisateur : plus l'ES ; veille, nuit, ouverture, 30
 premières minutes, en échelle autour du prix, retard affiché ; les cassures de niveaux de l'assistant aussi) ; **le
 mouvement attendu** (VXN pour NQ, VIX pour ES : un écart-type sur la journée, part déjà faite) ; **les poids lourds du
-Nasdaq** (8 valeurs, résultats à venir) ; **la carte thermique du Nasdaq 100, au design de Minotor** (`mtB_carte` ; demande de l'utilisateur, 29 octobre 2026 : « refais-moi
-la carte thermique du Nasdaq sur Mode Trading en t'appuyant sur notre design à nous » — elle remplace le dessin de TradingView sans
-leur logo, choisi le 18 octobre ; ni logo, ni lien, ni widget d'un autre site) : `api/marche q=ndx` relu chaque minute par `mtNdx`,
-rien quand la carte est masquée ; **posée à même le bloc**, sans cadre (la carte est à bords arrondis de 12 px, rien d'autre) ;
-**en tête, la largeur du marché** (`.mt-hm-larg`, `mtHmLargHTML` : « 46 en hausse · 54 en baisse », les nombres en vert et en rouge,
-puis leur **poids** — la part de la capitalisation en hausse, stable et en baisse — en barre pleine de 120 px, la bulle le dit en
-pour cent ; celle du secteur ouvert quand il l'est) ; **les secteurs** (`MT_HM_SECT`, la classification relevée chez TradingView,
-noms français : Technologie électronique, Services technologiques, Commerce de détail, Communications… ; `MT_HM_VAL` : le secteur
-de chaque valeur — une valeur inconnue, un nouvel entrant, va dans « Divers » ; Alphabet une seule fois, GOOGL, `mtHmValeurs`) ;
-le pavage « squarified » `mtPaver`, d'abord les secteurs (à 3 px du bord et 6 px l'un de l'autre : la place de l'anneau du
-survol) puis leurs valeurs ; chaque secteur sous son **en-tête** de 22 px « Technologie électronique › » (12 px demi-gras, le gris
-secondaire d'Apple `#98989D`, blanc au survol ; coupé en « Commerce de... › » puis « ... › », la place gardée sans nom quand il est
-trop étroit ; un secteur trop bas n'en a pas) ; **des cases arrondies** (6 px, 3 px sous 36 px de côté, 1,5 px sous 12) à 2 px
-l'une de l'autre ; **sept paliers pleins, ceux de la carte des séances des Statistiques** (`.c0` … `.c6`, pour les cases et la
-légende : `#FF453A` `#BB3932` `#5C2826`, l'équilibre au gris d'Apple `#3A3A3C` de −0,5 à +0,5 %, `#224F2E` `#2A9B47` `#30D158` ; le
-gris plutôt que l'orange : ±0,5 % n'est pas un zéro, et l'orange dit ce qui attend dans la salle) au pas `mtHmPas` (le plus petit
-de 0,5 / 1 / 1,5 / 2 / 2,5 / 3… qui couvre 95 % des variations du jour : −6,75 % … 6,75 % un jour agité, `mtHmCran`) ; **le symbole
-en demi-gras blanc et la variation dessous** (500, 0,86 em, blanc à 84 %), police de 24 / 18 / 14 / 12 / 11 px selon la taille de
-la case (« NVDA », « −1,43% », la variation coupée en « −5,0... » au besoin, mesurée au canevas à sa graisse, `mtHmCoupe`), une
-petite case garde le symbole seul — pas les petits logos des entreprises ; **la légende** en bas (`mtHmLegendeRendre`) : **une
-capsule de sept segments** à la couleur de leur palier, le libellé dedans (« −4,25% » … « 4,25% »), sept boutons `aria-pressed`,
-l'intervalle dans la bulle `data-tip` ; un clic **masque un palier** (le segment se vide, filet gris ; la carte se repave sans ses
-valeurs, `mtHmLegende`, `MT.carteV.cache`) ; **au survol**, la case cerclée de blanc (2 px), son secteur d'un anneau clair, et **la
-bulle de verre du bas** (`mtHmBulle`, le verre d'Apple : flou de 24 px, 16 px de rayon) : le symbole et le nom (« NVDA · NVIDIA »),
-puis, libellés en gris, « Variation −1,29% » (en vert ou en rouge), « Prix 226,32 $ », « Capitalisation 5 454 Md$ » (`mtHmCap` :
-en milliards de dollars) ; au doigt, la case touchée ; **un clic sur un en-tête (ou sur une case) ouvre le secteur en grand**
-(`mtHmOuvrir` : en tête « ‹ Tous » — une capsule grise — et le nom du secteur, sa largeur à côté ; ses seules valeurs ; « Tous » ou
-Échap, `mtHmEchap`, y ramènent, le focus revenant à l'en-tête) ; **+ / − / recadrer** à droite au survol, en capsules de verre (pas
-au doigt, `mtHmZoomer`) et ⌘ ou Ctrl + molette (le pincement d'un pavé tactile, `mtHmZoom` autour du pointeur, × 8 au plus)
-agrandissent la carte, qu'on fait glisser à la souris (la molette seule fait défiler la salle) ; état `MT.carteV = {sect, k, ox,
-oy, cache}`, remis à zéro à l'ouverture de la salle ; dessous « Carte Minotor · taille = capitalisation · couleur = variation du
-jour · mis à jour à … » ; `role=group` et un résumé pour un lecteur d'écran (valeurs, hausses, baisses, plus forte hausse et
-baisse ; les cases `aria-hidden`, les en-têtes des boutons) ; redessinée quand le bloc change de taille, `ResizeObserver` ;
-réduit, la source puis la légende et la largeur partent ; **en clair**, elle suit la salle : les paliers clairs de la carte des
-séances (`clair.css` : `#D70015` `#FF3B30` `#FBDCD9`, `#E5E5EA`, `#D6F3DF` `#2DA44E` `#1F7A35` ; les plus pâles en texte noir) ; **la Fed** et **les obligations US**, deux blocs à part (demande de l'utilisateur : « pour les obligations
+Nasdaq** (8 valeurs, résultats à venir) ; **la carte thermique** (`mtB_carte`, au design de Minotor : le Nasdaq 100 et six autres marchés, les logos
+des entreprises — note `trading-cartes`) ; **la Fed** et **les obligations US**, deux blocs à part (demande de l'utilisateur : « pour les obligations
 US fais-moi une section à part ») —
 **la Fed** (`mtB_fed`, framboise ; `mtFedProbaHTML` et `mtFedTrajHTML`, repris par la bibliothèque) : fourchette actuelle et taux effectif, la prochaine réunion (décision à 14 h à New York, « avec projections »),
 l'issue la plus probable en grand et hier, baisse / statu quo / hausse en barre neutre (gris bleuté, blanc, couleur du bloc :

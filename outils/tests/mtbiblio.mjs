@@ -406,6 +406,11 @@ ok(/Dernière · août 2026/.test(R.cpi.t)&&/\+0,4 %/.test(R.cpi.t)&&/Prochaine/
 ok(/\+29 000/.test(R.nfp.t)&&/Pour le NQ/.test(R.nfp.t)&&/jeu\. 15 oct\./.test(R.inscrits.t),'le NFP en emplois créés ('+R.nfp.t.slice(0,80)+'…), les inscriptions et leur prochain jeudi');
 ok(/0,91/.test(R.pc.t)&&/Peur|Neutre|Avidité/.test(R.fg.t)&&/46/.test(R.fg.t),'put / call ('+R.pc.t.slice(0,60)+') et Peur et avidité ('+R.fg.t.slice(0,60)+')');
 ok(/47 en hausse/.test(R.ndxmv.t+R.ndxlg.t)&&/en hausse/.test(R.ndxlg.t)&&/ASML/.test(R.res100.t),'le Nasdaq 100 : hausses et baisses, largeur, résultats ('+R.res100.t.slice(0,60)+'…)');
+// Les dix plus grosses valeurs de « La largeur du Nasdaq 100 » portent le logo de leur entreprise (31 octobre 2026 ; ici des
+// monogrammes : aucun logo n'est servi) ; leur texte et leur bulle ne changent pas.
+const lgB=await p.evaluate(k=>{const T=[...document.querySelectorAll('#mt-c-'+k+' .mt-la-t>span')];return {n:T.length,lg:T.filter(t=>t.firstElementChild&&t.firstElementChild.matches('img.mt-hm-lgo[alt=""]')).length,
+  txt:T.map(t=>t.innerText.replace(/\s+/g,' ').trim()).join(' | '),tip:T.every(t=>/ : /.test(t.dataset.tip||'')&&!t.hasAttribute('title'))}},cles[TYPES.indexOf('ndxlg')]);
+ok(lgB.n===10&&lgB.lg===10&&/^NVDA −1,3 %/.test(lgB.txt)&&lgB.tip,'les dix plus grosses valeurs du Nasdaq 100, chacune avec le logo de son entreprise au-dessus de son symbole (« '+lgB.txt.slice(0,48)+'… »)');
 ok(R.terme.svg>=2&&/contango|Inversée|En contango/i.test(R.terme.t),'la structure par terme du VIX : '+R.terme.t.slice(0,80));
 ok(/Technologie/.test(R.secteurs.t)&&/Nikkei|DAX/.test(R.monde.t),'les secteurs et le tour du monde');
 ok(/le NQ et le 10 ans/.test(R.correl.t),'la corrélation glissante : '+R.correl.t.slice(0,100));
