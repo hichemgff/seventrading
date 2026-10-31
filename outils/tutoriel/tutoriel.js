@@ -77,7 +77,7 @@ function tuEtapes(){
       texte:'Tes règles, pour tous tes comptes ou compte par compte. Coche ce que tu as tenu : une série de jours parfaits se construit. « Configurer » pour en ajouter.'},
     {id:'progression',ch:'Ma progression',illu:'progression',menu:true,cible:function(){return tuGroupe('Ma progression')},pos:'droite',
       titre:'Ta progression',
-      liste:[['stats','Statistiques','ton edge, tes meilleures heures, le mot du coach'],['calendrier','Calendrier','chaque journée en vert ou en rouge'],['drapeau','Objectifs','tes cibles de la semaine et du mois'],['couronne','Empire','tes prop firms en îles, tes comptes en cités']]},
+      liste:[['stats','Statistiques','ton edge, tes meilleures heures, le mot du coach'],['calendrier','Calendrier','chaque journée en vert ou en rouge'],['drapeau','Objectifs','tes cibles de la semaine et du mois'],['couronne','Empire',typeof empDispo==='function'&&!empDispo()?'bientôt disponible':'tes prop firms en îles, tes comptes en cités']]},
     {id:'calendrier',ch:'Ma progression',illu:'calendrier',vue:'calendar',cible:function(){return document.querySelector('#kal .kal-salle')||document.querySelector('#kal .kal-grille')||document.getElementById('kal')},nav:'#sidebar .nav-item[data-view="calendar"]',pos:'bas',
       titre:'Ton mois, jour par jour',
       texte:'Le P&L de chaque séance en vert ou en rouge, tes payouts, tes dépenses et les annonces qui font bouger le marché. Un clic ouvre la journée.'},

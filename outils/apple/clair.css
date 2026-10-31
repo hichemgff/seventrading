@@ -310,3 +310,5 @@ html.v2.clair :is(#stm .stm-tu.on,.stm-vue>button.on,#stm .stm-per>button.on,#st
 html.v2.clair :is(#stm .stm-tu.on .stm-tu-n,#jdc#jdc#jdc#jdc#jdc){color:rgba(60,60,67,.7)!important}
 html.v2.clair :is(#stm .stm-tu.on .stm-tu-v.stm-up,#jdc#jdc#jdc#jdc#jdc){color:#248A3D!important}
 html.v2.clair :is(#stm .stm-tu.on .stm-tu-v.stm-dn,#jdc#jdc#jdc#jdc#jdc){color:#D70015!important}
+/* L'Empire fermé (outils/empire/bientot.*) : la carte « Bientôt disponible » prend l'ombre douce des plaques, comme la carte héros */
+html.v2.clair :is(#emp-bientot .ebt-carte,#jdc#jdc#jdc#jdc#jdc){box-shadow:var(--jd-ombre)!important}

@@ -64,9 +64,11 @@ css = css.replace(_resp, (AP / 'dico.css').read_text(encoding='utf-8') + (AP / '
 js = js + (AP / 'lexique.js').read_text(encoding='utf-8') + ''.join((AP / (f + '.js')).read_text(encoding='utf-8') for f in LECONS) + (AP / 'dico.js').read_text(encoding='utf-8') + (AP / 'learning.js').read_text(encoding='utf-8') + (AP / 'survol.js').read_text(encoding='utf-8')
 # La page de l'Empire (outils/empire/) : le pupitre et ses plaques. Styles avant responsive.css, code après les
 # comptes (il lit cptEtat) et le monde (mdFaits, mdNiveau, mdOr, MD_SKINS, mdmListe) ; il remplace renderEmpire.
+# Puis l'Empire fermé (bientot.* : le panneau « Bientôt disponible », la capsule du menu ; l'interrupteur EMP_DISPO) :
+# juste après empire.js, dont il enveloppe renderEmpire et empRendre.
 EM = ICI.parent / 'empire'
-css = css.replace(_resp, (EM / 'empire.css').read_text(encoding='utf-8') + _resp, 1)
-js = js + (EM / 'empire.js').read_text(encoding='utf-8')
+css = css.replace(_resp, ''.join((EM / f).read_text(encoding='utf-8') for f in ('empire.css', 'bientot.css')) + _resp, 1)
+js = js + ''.join((EM / f).read_text(encoding='utf-8') for f in ('empire.js', 'bientot.js'))
 # Les cycles d'achat (outils/cycles/) : la page « Cycles » (vue sim) en salle de contrôle — le pupitre, le panier, les
 # cartes des prop firms, le plan. Styles avant responsive.css (donc avant or-verre / or-rare / vert), code après les
 # autres modules : il remplace renderSim dans le nouveau design (l'ancien thème garde le sien).
