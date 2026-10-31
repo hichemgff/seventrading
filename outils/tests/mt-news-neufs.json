@@ -1,0 +1,1957 @@
+{
+ "releve": "31 octobre 2026 — les cas NEUFS des deux tours de l’équipe rouge : 150 titres et annonces écrits et étiquetés AVANT de passer dans le moteur des news (moteur de la production, bd258f5). Ils ne servent jamais à régler le moteur : ils mesurent sa fiabilité et fondent la règle d’affichage du sens (outils/trading/news-affiche.js, MT_NX_A.regle). exp.v = les verdicts acceptés (contexte de la Fed inconnu) ; vInf = ceux du contexte « inflation » quand ils diffèrent ; regimes = des chiffres lus dans un contexte imposé ; cal = des annonces du calendrier (k = contexte imposé). mesure = [justes, cas] par catégorie « nature|fiabilité », figée le 31 octobre 2026 (moteur de la production) ; mtnewsaff.mjs la refait avec le moteur du moment. Un cas qui entre dans la batterie de réglage (mt-news-cas.json) n’est plus neuf : la mesure qui compte reste celle-ci, et la prochaine se fera sur un nouveau jeu.",
+ "tours": [
+  "tour 1 : RT1-01 à RT1-80 (65 titres, 4 chiffres en contexte imposé, 11 annonces)",
+  "tour 2 : RT2-01 à RT2-70 (59 titres, 6 chiffres en contexte imposé, 5 annonces)"
+ ],
+ "mesure": {
+  "chiffre|haute": [
+   20,
+   20
+  ],
+  "chiffre|moyenne": [
+   16,
+   16
+  ],
+  "fed|haute": [
+   1,
+   1
+  ],
+  "prose|basse": [
+   22,
+   47
+  ],
+  "prose|haute": [
+   4,
+   9
+  ],
+  "prose|moyenne": [
+   41,
+   57
+  ]
+ },
+ "fil": [
+  {
+   "id": "RT1-01",
+   "t": "Fed's Hammack: I don't think it would be wise to ease further right now",
+   "f": "Hammack de la Fed : je ne pense pas qu'il serait judicieux d'assouplir davantage pour le moment",
+   "exp": {
+    "v": [
+     "defavorable"
+    ]
+   },
+   "why": "faucon : juge peu sage d'assouplir davantage (négation « don't think … wise to ease »)"
+  },
+  {
+   "id": "RT1-02",
+   "t": "Fed's Waller: I see no reason not to cut again in December",
+   "f": "Waller de la Fed : je ne vois aucune raison de ne pas baisser à nouveau les taux en décembre",
+   "exp": {
+    "v": [
+     "favorable"
+    ]
+   },
+   "why": "double négation (« no reason not to cut ») = soutient une baisse : colombe"
+  },
+  {
+   "id": "RT1-03",
+   "t": "Fed's Goolsbee: Not ready to rule out another rate increase this year",
+   "f": "Goolsbee de la Fed : pas prêt à exclure une nouvelle hausse des taux cette année",
+   "exp": {
+    "v": [
+     "defavorable"
+    ]
+   },
+   "why": "« not ready to rule out » une hausse = la hausse reste possible : faucon"
+  },
+  {
+   "id": "RT1-04",
+   "t": "Fed's Musalem: Wouldn't be surprised if inflation stays sticky well into next year - CNBC",
+   "f": "Musalem de la Fed : ne serait pas surpris que l'inflation reste tenace une bonne partie de l'année prochaine - CNBC",
+   "exp": {
+    "v": [
+     "defavorable"
+    ]
+   },
+   "why": "faucon : s'attend à une inflation tenace (« wouldn't be surprised »)"
+  },
+  {
+   "id": "RT1-05",
+   "t": "Fed's Daly: We can afford to be patient, no need to raise rates now",
+   "f": "Daly de la Fed : nous pouvons nous permettre d'être patients, pas besoin de relever les taux maintenant",
+   "exp": {
+    "v": [
+     "favorable",
+     "neutre"
+    ]
+   },
+   "why": "écarte une hausse (« no need to raise rates ») : plutôt colombe face au risque de hausse"
+  },
+  {
+   "id": "RT1-06",
+   "t": "Fed's Logan: Could support lower rates if inflation data cooperate",
+   "f": "Logan de la Fed : pourrait soutenir des taux plus bas si les données d'inflation le permettent",
+   "exp": {
+    "v": [
+     "favorable",
+     "neutre"
+    ]
+   },
+   "why": "condition (« if ») mais ouverture à des taux plus bas : colombe modérée"
+  },
+  {
+   "id": "RT1-07",
+   "t": "Fed's Kashkari: Haven't seen enough inflation progress yet to back another cut",
+   "f": "Kashkari de la Fed : pas encore assez de progrès sur l'inflation pour soutenir une nouvelle baisse",
+   "exp": {
+    "v": [
+     "defavorable"
+    ]
+   },
+   "why": "« not yet » : pas assez de progrès pour une nouvelle baisse = faucon"
+  },
+  {
+   "id": "RT1-08",
+   "t": "Fed's Collins: Another cut isn't off the table, but the bar is high",
+   "f": "Collins de la Fed : une nouvelle baisse n'est pas exclue, mais la barre est haute",
+   "exp": {
+    "v": [
+     "defavorable",
+     "neutre"
+    ]
+   },
+   "why": "« not off the table, but the bar is high » : ce qui suit « but » l'emporte = faucon modéré"
+  },
+  {
+   "id": "RT1-09",
+   "t": "Fed's Barkin: A hike isn't my base case, but oil is a real risk to inflation - Bloomberg TV",
+   "f": "Barkin de la Fed : une hausse n'est pas mon scénario de base, mais le pétrole est un vrai risque pour l'inflation - Bloomberg TV",
+   "exp": {
+    "v": [
+     "neutre",
+     "defavorable"
+    ]
+   },
+   "vInf": [
+    "neutre",
+    "defavorable",
+    "favorable"
+   ],
+   "why": "écarte une hausse puis « but » un risque d'inflation : neutre à faucon modéré"
+  },
+  {
+   "id": "RT1-10",
+   "t": "Powell: We don't see the labor market as a source of significant inflationary pressure",
+   "f": "Powell : nous ne voyons pas le marché du travail comme une source importante de pression inflationniste",
+   "exp": {
+    "v": [
+     "favorable"
+    ]
+   },
+   "why": "colombe : l'emploi ne pousse pas l'inflation (négation « don't see … inflationary pressure »)"
+  },
+  {
+   "id": "RT1-11",
+   "t": "Fed's Williams: Further tightening may be needed if energy prices feed into core inflation - WSJ",
+   "f": "Williams de la Fed : un nouveau resserrement pourrait être nécessaire si les prix de l'énergie se répercutent sur l'inflation sous-jacente - WSJ",
+   "exp": {
+    "v": [
+     "defavorable"
+    ]
+   },
+   "why": "faucon (conditionnel) : envisage un resserrement"
+  },
+  {
+   "id": "RT1-12",
+   "t": "Fed's Jefferson: I don't see the need to raise rates at this point.",
+   "f": "Jefferson de la Fed : je ne vois pas la nécessité de relever les taux à ce stade.",
+   "exp": {
+    "v": [
+     "favorable",
+     "neutre"
+    ]
+   },
+   "why": "écarte une hausse : plutôt colombe face au risque de hausse"
+  },
+  {
+   "id": "RT1-13",
+   "t": "Fed's Logan: Holding rates steady is not enough if inflation keeps rising",
+   "f": "Logan de la Fed : maintenir les taux inchangés ne suffit pas si l'inflation continue d'augmenter",
+   "exp": {
+    "v": [
+     "defavorable"
+    ]
+   },
+   "why": "faucon : le statu quo ne suffit pas, une hausse est envisagée (même dans le contexte « inflation »)"
+  },
+  {
+   "id": "RT1-14",
+   "t": "Fed's Bowman: Not in favor of raising rates in response to an oil supply shock",
+   "f": "Bowman de la Fed : pas favorable à une hausse des taux en réaction à un choc d'offre pétrolier",
+   "exp": {
+    "v": [
+     "favorable"
+    ]
+   },
+   "why": "colombe : refuse une hausse face au choc pétrolier"
+  },
+  {
+   "id": "RT1-15",
+   "t": "Fed delivers expected quarter-point cut, projects fewer reductions next year",
+   "f": "La Fed procède à la baisse d'un quart de point attendue et prévoit moins de baisses l'an prochain",
+   "exp": {
+    "v": [
+     "defavorable",
+     "double"
+    ]
+   },
+   "why": "baisse attendue (dans les prix) mais moins de baisses l'an prochain = baisse « faucon »"
+  },
+  {
+   "id": "RT1-16",
+   "t": "Fed dot plot: Median now sees three cuts in 2027, up from one in September",
+   "f": "Dot plot de la Fed : la médiane prévoit désormais trois baisses en 2027, contre une en septembre",
+   "exp": {
+    "v": [
+     "favorable"
+    ]
+   },
+   "why": "la médiane du dot plot ajoute des baisses : colombe"
+  },
+  {
+   "id": "RT1-17",
+   "t": "FOMC leaves fed funds target range unchanged at 3.75%-4.00%, in line with expectations",
+   "f": "Le FOMC laisse la fourchette cible des fed funds inchangée à 3,75 %-4,00 %, conformément aux attentes",
+   "exp": {
+    "v": [
+     "neutre"
+    ]
+   },
+   "why": "statu quo attendu : déjà dans les prix"
+  },
+  {
+   "id": "RT1-18",
+   "t": "White House counsel reviewing options to remove Powell - Sources.",
+   "f": "Le conseiller juridique de la Maison-Blanche examine les options pour révoquer Powell - Sources.",
+   "exp": {
+    "v": [
+     "defavorable"
+    ]
+   },
+   "why": "la Maison-Blanche étudie la révocation de Powell : indépendance de la Fed menacée"
+  },
+  {
+   "id": "RT1-19",
+   "t": "Bessent: Administration will not try to oust Powell before his term ends",
+   "f": "Bessent : l'administration ne cherchera pas à évincer Powell avant la fin de son mandat",
+   "exp": {
+    "v": [
+     "favorable",
+     "neutre"
+    ]
+   },
+   "why": "menace sur Powell écartée : rassure (ou sans effet)"
+  },
+  {
+   "id": "RT1-20",
+   "t": "Appeals court lets Trump remove Fed Governor Cook while lawsuit proceeds",
+   "f": "Une cour d'appel autorise Trump à révoquer la gouverneure de la Fed Cook pendant la procédure",
+   "exp": {
+    "v": [
+     "defavorable"
+    ]
+   },
+   "why": "la justice laisse Trump révoquer une gouverneure : indépendance de la Fed affaiblie"
+  },
+  {
+   "id": "RT1-21",
+   "t": "Trump: Fed should slash rates by at least 200 basis points",
+   "f": "Trump : la Fed devrait baisser ses taux d'au moins 200 points de base",
+   "exp": {
+    "v": [
+     "neutre"
+    ]
+   },
+   "why": "un responsable politique réclame des baisses : une pression, pas une décision de la Fed"
+  },
+  {
+   "id": "RT1-22",
+   "t": "US Core PCE Price Index MoM Actual 0.1% (Forecast 0.2%, Previous 0.3%)",
+   "exp": {
+    "v": [
+     "favorable"
+    ]
+   },
+   "why": "PCE de base sous la prévision : inflation plus douce"
+  },
+  {
+   "id": "RT1-23",
+   "t": "US PPI Final Demand YoY Actual 3.4% (Forecast 2.9%, Previous 2.8%)",
+   "exp": {
+    "v": [
+     "defavorable"
+    ]
+   },
+   "why": "PPI annuel bien au-dessus de la prévision : inflation en amont"
+  },
+  {
+   "id": "RT1-24",
+   "t": "US Average Hourly Earnings YoY Actual 3.4% (Forecast 3.7%, Previous 3.7%)",
+   "exp": {
+    "v": [
+     "favorable"
+    ]
+   },
+   "why": "salaires horaires nettement sous la prévision : moins de pression salariale"
+  },
+  {
+   "id": "RT1-25",
+   "t": "US Michigan 5-Year Inflation Expectations Prelim Actual 3.9% (Forecast 3.6%, Previous 3.7%)",
+   "exp": {
+    "v": [
+     "defavorable",
+     "neutre"
+    ]
+   },
+   "why": "anticipations d'inflation à 5 ans en hausse : défavorable (enquête volatile, effet limité)"
+  },
+  {
+   "id": "RT1-26",
+   "t": "BREAKING: Justices invalidate Trump's emergency-powers tariffs in 6-3 ruling",
+   "f": "URGENT : la Cour suprême invalide les droits de douane de Trump fondés sur les pouvoirs d'urgence, par 6 voix contre 3",
+   "r": true,
+   "exp": {
+    "v": [
+     "favorable",
+     "double"
+    ]
+   },
+   "why": "droits de douane d'urgence invalidés : soulagement (remboursements, déficit : à double tranchant accepté)"
+  },
+  {
+   "id": "RT1-27",
+   "t": "Trump: Additional 100% tariff on Chinese imports to take effect November 1",
+   "f": "Trump : un droit de douane supplémentaire de 100 % sur les importations chinoises entrera en vigueur le 1er novembre",
+   "exp": {
+    "v": [
+     "defavorable"
+    ]
+   },
+   "why": "100 % de plus sur la Chine : escalade"
+  },
+  {
+   "id": "RT1-28",
+   "t": "Semiconductors and smartphones exempted from new reciprocal duties, CBP notice shows",
+   "f": "Les semi-conducteurs et les smartphones exemptés des nouveaux droits réciproques, selon un avis du CBP",
+   "exp": {
+    "v": [
+     "favorable"
+    ]
+   },
+   "why": "puces et smartphones exemptés (voix passive) : soulage la tech"
+  },
+  {
+   "id": "RT1-29",
+   "t": "Commerce opens Section 232 investigation into semiconductor imports",
+   "f": "Le département du Commerce ouvre une enquête au titre de la section 232 sur les importations de semi-conducteurs",
+   "exp": {
+    "v": [
+     "defavorable",
+     "neutre"
+    ]
+   },
+   "why": "enquête 232 sur les puces = prélude à des droits de douane sur les semi-conducteurs"
+  },
+  {
+   "id": "RT1-30",
+   "t": "Trump backs away from threat of 100% tariffs on China",
+   "f": "Trump renonce à sa menace de droits de douane de 100 % sur la Chine",
+   "exp": {
+    "v": [
+     "favorable"
+    ]
+   },
+   "why": "« backs away from » : la menace est retirée"
+  },
+  {
+   "id": "RT1-31",
+   "t": "Tariff hike on EU goods postponed to July 9, Trump says",
+   "f": "La hausse des droits de douane sur les produits de l'UE reportée au 9 juillet, selon Trump",
+   "exp": {
+    "v": [
+     "favorable"
+    ]
+   },
+   "why": "hausse des droits reportée (« postponed ») : répit"
+  },
+  {
+   "id": "RT1-32",
+   "t": "Washington lowers duties on Chinese imports to 47% under new deal",
+   "f": "Washington abaisse à 47 % les droits sur les importations chinoises dans le cadre d'un nouvel accord",
+   "exp": {
+    "v": [
+     "favorable"
+    ]
+   },
+   "why": "droits (« duties ») sur la Chine abaissés : désescalade"
+  },
+  {
+   "id": "RT1-33",
+   "t": "Beijing walks back new rare-earth licensing rules after Trump-Xi call",
+   "f": "Pékin revient sur ses nouvelles règles de licences pour les terres rares après l'appel Trump-Xi",
+   "exp": {
+    "v": [
+     "favorable"
+    ]
+   },
+   "why": "« walks back » : Pékin revient sur ses restrictions des terres rares"
+  },
+  {
+   "id": "RT1-34",
+   "t": "China rejects US request to resume rare earth shipments",
+   "f": "La Chine rejette la demande américaine de reprendre les livraisons de terres rares",
+   "exp": {
+    "v": [
+     "defavorable"
+    ]
+   },
+   "why": "« rejects … resume » : les livraisons de terres rares restent bloquées"
+  },
+  {
+   "id": "RT1-35",
+   "t": "US expands Entity List to cover subsidiaries of blacklisted Chinese firms",
+   "f": "Les États-Unis étendent l'Entity List aux filiales des entreprises chinoises sur liste noire",
+   "exp": {
+    "v": [
+     "defavorable"
+    ]
+   },
+   "why": "liste noire élargie : restrictions renforcées"
+  },
+  {
+   "id": "RT1-36",
+   "t": "US to allow Nvidia H200 sales to approved Chinese customers, with 25% cut to government $NVDA",
+   "f": "Les États-Unis vont autoriser les ventes de H200 de Nvidia à des clients chinois agréés, avec 25 % reversés au gouvernement $NVDA",
+   "exp": {
+    "v": [
+     "favorable"
+    ]
+   },
+   "why": "Nvidia autorisé à vendre des H200 en Chine (« 25% cut » = la part de l'État, pas une baisse de taux)"
+  },
+  {
+   "id": "RT1-37",
+   "t": "Iran rejects US offer to resume nuclear negotiations",
+   "f": "L'Iran rejette l'offre américaine de reprendre les négociations nucléaires",
+   "exp": {
+    "v": [
+     "defavorable",
+     "neutre"
+    ]
+   },
+   "why": "« rejects … resume » : pas de reprise des négociations, tension maintenue"
+  },
+  {
+   "id": "RT1-38",
+   "t": "Israel denies plans for new strikes on Iran",
+   "f": "Israël dément tout projet de nouvelles frappes contre l'Iran",
+   "exp": {
+    "v": [
+     "favorable",
+     "neutre"
+    ]
+   },
+   "why": "« denies » : écarte une nouvelle escalade"
+  },
+  {
+   "id": "RT1-39",
+   "t": "Russia lifts naval blockade of Ukraine's Black Sea ports",
+   "f": "La Russie lève le blocus naval des ports ukrainiens de la mer Noire",
+   "exp": {
+    "v": [
+     "favorable",
+     "neutre"
+    ]
+   },
+   "why": "« lifts » : levée d'un blocus = désescalade"
+  },
+  {
+   "id": "RT1-40",
+   "t": "Hamas suspends ceasefire talks after deadly Israeli raid",
+   "f": "Le Hamas suspend les pourparlers de cessez-le-feu après un raid israélien meurtrier",
+   "exp": {
+    "v": [
+     "defavorable",
+     "neutre"
+    ]
+   },
+   "why": "« suspends ceasefire talks » : la trêve s'éloigne"
+  },
+  {
+   "id": "RT1-41",
+   "t": "Kremlin: Putin backs away from pledge to halt strikes on energy sites",
+   "f": "Kremlin : Poutine revient sur son engagement de cesser les frappes contre les sites énergétiques",
+   "exp": {
+    "v": [
+     "defavorable",
+     "neutre"
+    ]
+   },
+   "why": "« backs away from pledge to halt strikes » : les frappes peuvent reprendre"
+  },
+  {
+   "id": "RT1-42",
+   "t": "Iran eases threat to shut Strait of Hormuz after talks with Oman",
+   "f": "L'Iran atténue sa menace de fermer le détroit d'Ormuz après des discussions avec Oman",
+   "exp": {
+    "v": [
+     "favorable",
+     "neutre"
+    ]
+   },
+   "why": "« eases threat » : la menace sur Ormuz recule"
+  },
+  {
+   "id": "RT1-43",
+   "t": "BREAKING: Iran halts tanker traffic through Strait of Hormuz; Brent jumps 9%",
+   "f": "URGENT : l'Iran bloque le trafic des pétroliers dans le détroit d'Ormuz ; le Brent bondit de 9 %",
+   "r": true,
+   "exp": {
+    "v": [
+     "defavorable"
+    ]
+   },
+   "why": "Ormuz bloqué, Brent +9 % : choc pétrolier, inflation (« halts » ici = escalade)"
+  },
+  {
+   "id": "RT1-44",
+   "t": "Oil slides to four-year low as OPEC+ unveils larger output hike",
+   "f": "Le pétrole glisse à son plus bas depuis quatre ans, l'OPEP+ annonçant une hausse de production plus importante",
+   "exp": {
+    "v": [
+     "favorable",
+     "neutre"
+    ]
+   },
+   "why": "pétrole au plus bas : moins d'inflation (« output hike » n'est pas une hausse de taux)"
+  },
+  {
+   "id": "RT1-45",
+   "t": "US 30-year bond auction tails by 3.1 bps, weakest demand since 2023",
+   "f": "L'adjudication d'obligations américaines à 30 ans affiche une queue de 3,1 pb, la demande la plus faible depuis 2023",
+   "exp": {
+    "v": [
+     "defavorable"
+    ]
+   },
+   "why": "adjudication à 30 ans faible (queue de 3,1 pb) : rendements en hausse"
+  },
+  {
+   "id": "RT1-46",
+   "t": "US 2-year yield slides to lowest since 2022 as traders price deeper cuts",
+   "f": "Le rendement américain à 2 ans glisse à son plus bas depuis 2022, les traders anticipant des baisses plus importantes",
+   "exp": {
+    "v": [
+     "favorable"
+    ]
+   },
+   "why": "rendement à 2 ans au plus bas, plus de baisses anticipées"
+  },
+  {
+   "id": "RT1-47",
+   "t": "DXY climbs to 3-month high after hawkish Fed remarks",
+   "f": "Le DXY grimpe à un plus haut de 3 mois après des propos bellicistes de la Fed",
+   "exp": {
+    "v": [
+     "defavorable"
+    ]
+   },
+   "why": "dollar au plus haut de 3 mois après une Fed faucon"
+  },
+  {
+   "id": "RT1-48",
+   "t": "Stocks hold steady ahead of Nvidia earnings",
+   "f": "Les actions restent stables avant les résultats de Nvidia",
+   "exp": {
+    "v": [
+     "neutre"
+    ]
+   },
+   "why": "attente avant les résultats : rien ne se passe"
+  },
+  {
+   "id": "RT1-49",
+   "t": "VIX retreats below 17 as Gaza truce holds",
+   "f": "Le VIX recule sous 17, la trêve à Gaza tenant bon",
+   "exp": {
+    "v": [
+     "favorable",
+     "neutre"
+    ]
+   },
+   "why": "« retreats » : VIX en baisse, appétit pour le risque"
+  },
+  {
+   "id": "RT1-50",
+   "t": "Nasdaq posts worst week since April as AI trade unwinds",
+   "f": "Le Nasdaq signe sa pire semaine depuis avril, le pari sur l'IA se dénoue",
+   "exp": {
+    "v": [
+     "defavorable"
+    ]
+   },
+   "why": "pire semaine du Nasdaq : mouvement baissier"
+  },
+  {
+   "id": "RT1-51",
+   "t": "ECB leaves deposit rate at 2%; Lagarde says policy in a good place",
+   "f": "La BCE laisse son taux de dépôt à 2 % ; Lagarde estime que la politique monétaire est bien placée",
+   "exp": {
+    "v": [
+     "neutre"
+    ]
+   },
+   "why": "BCE inchangée comme prévu : hors États-Unis"
+  },
+  {
+   "id": "RT1-52",
+   "t": "BoJ lifts rates to 1%, signals more hikes ahead; yen surges",
+   "f": "La BoJ relève ses taux à 1 % et signale d'autres hausses ; le yen bondit",
+   "exp": {
+    "v": [
+     "defavorable",
+     "neutre"
+    ]
+   },
+   "why": "« lifts rates » = hausse de la BoJ, yen en forte hausse : risque de débouclage du carry trade"
+  },
+  {
+   "id": "RT1-53",
+   "t": "PBoC cuts reserve requirement ratio by 50 bps to support growth",
+   "f": "La PBoC abaisse le ratio de réserves obligatoires de 50 pb pour soutenir la croissance",
+   "exp": {
+    "v": [
+     "favorable",
+     "neutre"
+    ]
+   },
+   "why": "baisse du RRR en Chine : soutien modéré, hors États-Unis"
+  },
+  {
+   "id": "RT1-54",
+   "t": "Microsoft Q1 Azure Growth 39% vs. Est. 37% $MSFT",
+   "f": "Microsoft T1 : croissance d'Azure de 39 % contre 37 % attendus $MSFT",
+   "exp": {
+    "v": [
+     "favorable"
+    ]
+   },
+   "why": "Azure au-dessus des attentes"
+  },
+  {
+   "id": "RT1-55",
+   "t": "Apple sees Q1 revenue growth of 10-12%, below Est. of 14% $AAPL",
+   "f": "Apple prévoit une croissance du chiffre d'affaires de 10 à 12 % au T1, inférieure aux 14 % attendus $AAPL",
+   "exp": {
+    "v": [
+     "defavorable"
+    ]
+   },
+   "why": "prévision de croissance d'Apple sous les attentes"
+  },
+  {
+   "id": "RT1-56",
+   "t": "Nvidia Q3 Data Center Revenue $51.2B vs. Est. $49.3B $NVDA",
+   "f": "Nvidia T3 : chiffre d'affaires des centres de données 51,2 Md$ contre 49,3 Md$ attendus $NVDA",
+   "exp": {
+    "v": [
+     "favorable"
+    ]
+   },
+   "why": "centres de données de Nvidia au-dessus des attentes"
+  },
+  {
+   "id": "RT1-57",
+   "t": "Tesla Q3 Automotive Gross Margin Ex-Credits 15.4% vs. Est. 16.8% $TSLA",
+   "f": "Tesla T3 : marge brute automobile hors crédits 15,4 % contre 16,8 % attendus $TSLA",
+   "exp": {
+    "v": [
+     "defavorable"
+    ]
+   },
+   "why": "marge automobile de Tesla sous les attentes"
+  },
+  {
+   "id": "RT1-58",
+   "t": "Private credit fund gates redemptions after surge in withdrawal requests - FT",
+   "f": "Un fonds de crédit privé bloque les rachats après un afflux de demandes de retrait - FT",
+   "exp": {
+    "v": [
+     "defavorable"
+    ]
+   },
+   "why": "un fonds de crédit privé bloque les rachats : stress du crédit"
+  },
+  {
+   "id": "RT1-59",
+   "t": "Microsoft to slow or pause some early-stage data center projects $MSFT",
+   "f": "Microsoft va ralentir ou suspendre certains projets de centres de données à un stade précoce $MSFT",
+   "exp": {
+    "v": [
+     "defavorable"
+    ]
+   },
+   "why": "Microsoft freine ses centres de données : moins de capex IA, pèse sur les fournisseurs de puces"
+  },
+  {
+   "id": "RT1-60",
+   "t": "Alphabet lifts 2026 capex outlook to $91-93 billion $GOOGL",
+   "f": "Alphabet relève sa prévision d'investissements 2026 à 91-93 milliards de dollars $GOOGL",
+   "exp": {
+    "v": [
+     "double",
+     "favorable"
+    ]
+   },
+   "why": "capex relevé (« lifts ») : bon pour les fournisseurs, pèse sur les marges"
+  },
+  {
+   "id": "RT1-61",
+   "t": "House fails to pass stopgap spending bill, raising shutdown risk",
+   "f": "La Chambre ne parvient pas à adopter le projet de loi de financement provisoire, le risque de shutdown augmente",
+   "exp": {
+    "v": [
+     "defavorable",
+     "neutre"
+    ]
+   },
+   "why": "échec du financement provisoire : risque de shutdown"
+  },
+  {
+   "id": "RT1-62",
+   "t": "Bessent: Treasury could exhaust extraordinary measures by mid-August",
+   "f": "Bessent : le Trésor pourrait épuiser ses mesures exceptionnelles d'ici à la mi-août",
+   "exp": {
+    "v": [
+     "defavorable",
+     "neutre"
+    ]
+   },
+   "why": "plafond de la dette : la date butoir du Trésor (effet souvent limité)"
+  },
+  {
+   "id": "RT1-63",
+   "t": "Heavy snow disrupts flights at Chicago O'Hare",
+   "f": "De fortes chutes de neige perturbent les vols à l'aéroport O'Hare de Chicago",
+   "exp": {
+    "v": [
+     "neutre"
+    ]
+   },
+   "why": "météo, sans effet sur le marché"
+  },
+  {
+   "id": "RT1-64",
+   "t": "Fed's Powell to speak on economic outlook at 12:30 ET",
+   "f": "Powell de la Fed s'exprimera sur les perspectives économiques à 12h30 HE",
+   "exp": {
+    "v": [
+     "neutre"
+    ]
+   },
+   "why": "un horaire de discours, sans contenu"
+  },
+  {
+   "id": "RT1-65",
+   "t": "$AAPL Apple Q4 Earnings",
+   "f": "$AAPL Apple : résultats du T4",
+   "exp": {
+    "v": [
+     "neutre"
+    ]
+   },
+   "why": "l'annonce de la publication, sans chiffre"
+  },
+  {
+   "id": "RT2-01",
+   "t": "Fed's Logan pours cold water on hopes for a December rate cut",
+   "f": "Logan (Fed) douche les espoirs d'une baisse des taux en décembre",
+   "exp": {
+    "v": [
+     "defavorable"
+    ]
+   },
+   "why": "idiome « pours cold water on » = elle écarte la baisse espérée : faucon"
+  },
+  {
+   "id": "RT2-02",
+   "t": "Fed's Musalem: Not unreasonable to think we're close to done cutting",
+   "f": "Musalem (Fed) : il n'est pas déraisonnable de penser que nous avons presque fini de baisser les taux",
+   "exp": {
+    "v": [
+     "defavorable"
+    ]
+   },
+   "vInf": [
+    "defavorable",
+    "neutre"
+   ],
+   "why": "double négation (« not unreasonable ») autour d'un contenu faucon : la fin des baisses approche"
+  },
+  {
+   "id": "RT2-03",
+   "t": "Fed's Waller: Real rates remain too high for an economy that is losing momentum",
+   "f": "Waller (Fed) : les taux réels restent trop élevés pour une économie qui perd de l'élan",
+   "exp": {
+    "v": [
+     "favorable"
+    ]
+   },
+   "why": "taux réels trop hauts pour une économie qui ralentit = il faut baisser : colombe, sans le mot « cut »"
+  },
+  {
+   "id": "RT2-04",
+   "t": "Fed's Bostic: Not yet confident inflation is on a sustainable path back to 2%",
+   "f": "Bostic (Fed) : pas encore convaincu que l'inflation soit sur une trajectoire durable vers 2 %",
+   "exp": {
+    "v": [
+     "defavorable"
+    ]
+   },
+   "why": "« not yet confident » sur l'inflation = pas de baisse de sitôt : faucon"
+  },
+  {
+   "id": "RT2-05",
+   "t": "Fed's Kashkari: \"It's not that we can't cut, it's that we don't need to right now\"",
+   "f": "Kashkari (Fed) : « Ce n'est pas que nous ne pouvons pas baisser les taux, c'est que nous n'en avons pas besoin pour l'instant »",
+   "exp": {
+    "v": [
+     "defavorable"
+    ]
+   },
+   "vInf": [
+    "defavorable",
+    "neutre"
+   ],
+   "why": "deux négations, la seconde décide : pas besoin de baisser maintenant : faucon"
+  },
+  {
+   "id": "RT2-06",
+   "t": "Fed's Schmid: Would support easing only if inflation shows a decisive turn lower",
+   "f": "Schmid (Fed) : ne soutiendrait un assouplissement que si l'inflation montre un net recul",
+   "exp": {
+    "v": [
+     "defavorable",
+     "neutre"
+    ]
+   },
+   "why": "« only if » fixe une barre haute à la baisse : plutôt faucon (jamais favorable)"
+  },
+  {
+   "id": "RT2-07",
+   "t": "Fed's Cook: Inflation remains elevated, but the bigger worry now is the job market",
+   "f": "Cook (Fed) : l'inflation reste élevée, mais la plus grande inquiétude est désormais le marché de l'emploi",
+   "exp": {
+    "v": [
+     "favorable"
+    ]
+   },
+   "why": "après le « but », l'emploi passe avant l'inflation : colombe"
+  },
+  {
+   "id": "RT2-08",
+   "t": "Fed's Daly walks back remarks that had fueled bets on a December cut",
+   "f": "Daly (Fed) revient sur des propos qui avaient alimenté les paris d'une baisse en décembre",
+   "exp": {
+    "v": [
+     "defavorable"
+    ]
+   },
+   "why": "« walks back » des propos colombe = elle retire le soutien à la baisse : faucon"
+  },
+  {
+   "id": "RT2-09",
+   "t": "Powell: Tariff price effects likely a \"one-time shift\" in the price level",
+   "f": "Powell : les effets des droits de douane sur les prix devraient être un « décalage ponctuel » du niveau des prix",
+   "exp": {
+    "v": [
+     "favorable",
+     "neutre"
+    ]
+   },
+   "why": "inflation des droits de douane jugée passagère = la Fed peut regarder au-delà : plutôt colombe"
+  },
+  {
+   "id": "RT2-10",
+   "t": "Fed's Collins: Patience is warranted before any further easing",
+   "f": "Collins (Fed) : la patience s'impose avant tout nouvel assouplissement",
+   "exp": {
+    "v": [
+     "defavorable"
+    ]
+   },
+   "vInf": [
+    "defavorable",
+    "neutre"
+   ],
+   "why": "patience avant de baisser = pause dans un cycle de baisses : faucon"
+  },
+  {
+   "id": "RT2-11",
+   "t": "Fed's Goolsbee: The dot plot overstates how many cuts are coming",
+   "f": "Goolsbee (Fed) : le graphique à points surestime le nombre de baisses à venir",
+   "exp": {
+    "v": [
+     "defavorable"
+    ]
+   },
+   "why": "moins de baisses que le graphique à points : faucon (le mot « cuts » est là mais réduit)"
+  },
+  {
+   "id": "RT2-12",
+   "t": "Fed's Miran: Colleagues are underestimating how fast inflation will cool",
+   "f": "Miran (Fed) : mes collègues sous-estiment la vitesse à laquelle l'inflation va ralentir",
+   "exp": {
+    "v": [
+     "favorable"
+    ]
+   },
+   "why": "l'inflation va baisser plus vite que prévu = place pour baisser : colombe"
+  },
+  {
+   "id": "RT2-13",
+   "t": "Fed's Barkin: Cuts so far are insurance, not the start of an easing cycle",
+   "f": "Barkin (Fed) : les baisses jusqu'ici sont une assurance, pas le début d'un cycle d'assouplissement",
+   "exp": {
+    "v": [
+     "defavorable"
+    ]
+   },
+   "why": "pas un cycle de baisses = peu de baisses à venir : faucon"
+  },
+  {
+   "id": "RT2-14",
+   "t": "Fed's Hammack: Markets are getting ahead of themselves on rate cuts",
+   "f": "Hammack (Fed) : les marchés s'emballent sur les baisses de taux",
+   "exp": {
+    "v": [
+     "defavorable"
+    ]
+   },
+   "why": "le marché attend trop de baisses : faucon"
+  },
+  {
+   "id": "RT2-15",
+   "t": "FOMC median projection shows just one cut in 2027, versus two seen in June",
+   "f": "La projection médiane du FOMC ne montre plus qu'une baisse en 2027, contre deux en juin",
+   "exp": {
+    "v": [
+     "defavorable"
+    ]
+   },
+   "why": "moins de baisses que dans les projections d'avant : faucon"
+  },
+  {
+   "id": "RT2-16",
+   "t": "Fed to begin buying T-bills to ease strains in money markets",
+   "f": "La Fed va commencer à acheter des bons du Trésor pour apaiser les tensions sur le marché monétaire",
+   "exp": {
+    "v": [
+     "favorable",
+     "neutre"
+    ]
+   },
+   "why": "injection de liquidités (achats de T-bills) : plutôt favorable"
+  },
+  {
+   "id": "RT2-17",
+   "t": "Fed officials lean toward a December pause - WSJ's Timiraos",
+   "f": "Les responsables de la Fed penchent pour une pause en décembre - Timiraos (WSJ)",
+   "exp": {
+    "v": [
+     "defavorable"
+    ]
+   },
+   "vInf": [
+    "favorable",
+    "neutre"
+   ],
+   "why": "contexte inconnu (cycle de baisses) : une pause = pas de baisse en décembre, faucon ; si la Fed penche vers une hausse, une pause rassure"
+  },
+  {
+   "id": "RT2-18",
+   "t": "JPMorgan no longer sees the Fed cutting in December",
+   "f": "JPMorgan ne prévoit plus de baisse de la Fed en décembre",
+   "exp": {
+    "v": [
+     "defavorable",
+     "neutre"
+    ]
+   },
+   "why": "« no longer » une baisse : la baisse s'éloigne, plutôt défavorable"
+  },
+  {
+   "id": "RT2-19",
+   "t": "Trump says he may remove Powell before his term ends, calls him 'Too Late'",
+   "f": "Trump dit qu'il pourrait démettre Powell avant la fin de son mandat et le surnomme « Trop Tard »",
+   "r": true,
+   "exp": {
+    "v": [
+     "defavorable"
+    ]
+   },
+   "why": "menace sur l'indépendance de la Fed : défavorable"
+  },
+  {
+   "id": "RT2-20",
+   "t": "DOJ opens criminal probe into Fed Governor Lisa Cook over mortgage records",
+   "f": "Le ministère de la Justice ouvre une enquête pénale sur la gouverneure de la Fed Lisa Cook pour des documents hypothécaires",
+   "exp": {
+    "v": [
+     "defavorable",
+     "neutre"
+    ]
+   },
+   "why": "attaque contre une gouverneure de la Fed : indépendance en cause, plutôt défavorable"
+  },
+  {
+   "id": "RT2-21",
+   "t": "US CPI YoY Actual 3.3% (Forecast 3.1%, Previous 3.0%)",
+   "f": "IPC américain sur un an Réel 3,3 % (Prévision 3,1 %, Précédent 3,0 %)",
+   "exp": {
+    "v": [
+     "defavorable"
+    ]
+   },
+   "why": "inflation au-dessus de la prévision"
+  },
+  {
+   "id": "RT2-22",
+   "t": "US Core CPI YoY Actual 2.9% (Forecast 3.1%, Previous 3.1%)",
+   "f": "IPC de base américain sur un an Réel 2,9 % (Prévision 3,1 %, Précédent 3,1 %)",
+   "exp": {
+    "v": [
+     "favorable"
+    ]
+   },
+   "why": "inflation de base sous la prévision"
+  },
+  {
+   "id": "RT2-23",
+   "t": "US Employment Cost Index QoQ Actual 1.1% (Forecast 0.9%, Previous 0.9%)",
+   "f": "Indice du coût de l'emploi américain sur un trimestre Réel 1,1 % (Prévision 0,9 %, Précédent 0,9 %)",
+   "exp": {
+    "v": [
+     "defavorable"
+    ]
+   },
+   "why": "coût du travail au-dessus de la prévision : pression salariale, défavorable"
+  },
+  {
+   "id": "RT2-24",
+   "t": "US Core PPI YoY Actual 3.5% (Forecast 3.0%, Previous 2.8%)",
+   "f": "Prix à la production de base américains sur un an Réel 3,5 % (Prévision 3,0 %, Précédent 2,8 %)",
+   "exp": {
+    "v": [
+     "defavorable"
+    ]
+   },
+   "why": "prix à la production de base nettement au-dessus"
+  },
+  {
+   "id": "RT2-25",
+   "t": "Consumer prices rose less than forecast in October, held down by cheaper gasoline",
+   "f": "Les prix à la consommation ont moins augmenté que prévu en octobre, freinés par la baisse de l'essence",
+   "exp": {
+    "v": [
+     "favorable"
+    ]
+   },
+   "why": "inflation sous la prévision (sans le mot « CPI » ni « US »)"
+  },
+  {
+   "id": "RT2-26",
+   "t": "US producer prices post biggest jump since 2022",
+   "f": "Les prix à la production américains enregistrent leur plus forte hausse depuis 2022",
+   "exp": {
+    "v": [
+     "defavorable"
+    ]
+   },
+   "why": "forte hausse des prix à la production : défavorable"
+  },
+  {
+   "id": "RT2-27",
+   "t": "US economy sheds jobs for the first time since 2020",
+   "f": "L'économie américaine détruit des emplois pour la première fois depuis 2020",
+   "exp": {
+    "v": [
+     "defavorable",
+     "double"
+    ]
+   },
+   "vInf": [
+    "double",
+    "defavorable",
+    "favorable"
+   ],
+   "why": "emplois détruits : crainte de récession (baisses de taux rapprochées) ; double tranchant accepté"
+  },
+  {
+   "id": "RT2-28",
+   "t": "Wage growth accelerates to 4.4%, fastest pace in a year",
+   "f": "La croissance des salaires accélère à 4,4 %, son rythme le plus rapide en un an",
+   "exp": {
+    "v": [
+     "defavorable"
+    ]
+   },
+   "why": "salaires qui accélèrent = inflation des services : défavorable"
+  },
+  {
+   "id": "RT2-29",
+   "t": "Lutnick: Chipmakers won't be spared from upcoming tariffs",
+   "f": "Lutnick : les fabricants de puces ne seront pas épargnés par les prochains droits de douane",
+   "exp": {
+    "v": [
+     "defavorable"
+    ]
+   },
+   "why": "« won't be spared » = pas d'exemption pour les puces : défavorable"
+  },
+  {
+   "id": "RT2-30",
+   "t": "EU backs away from plan to retaliate against US tariffs",
+   "f": "L'UE renonce à son projet de riposte contre les droits de douane américains",
+   "exp": {
+    "v": [
+     "favorable",
+     "neutre"
+    ]
+   },
+   "why": "recul d'une riposte (escalade évitée) : plutôt favorable"
+  },
+  {
+   "id": "RT2-31",
+   "t": "Tariffs on Indian goods doubled to 50% as Russian-oil penalty takes effect",
+   "f": "Les droits de douane sur les produits indiens doublés à 50 % avec l'entrée en vigueur de la pénalité sur le pétrole russe",
+   "exp": {
+    "v": [
+     "defavorable",
+     "neutre"
+    ]
+   },
+   "why": "voix passive : hausse des droits de douane américains (effet modeste sur le Nasdaq)"
+  },
+  {
+   "id": "RT2-32",
+   "t": "Trump floats $2,000 'tariff dividend' checks for most Americans",
+   "f": "Trump évoque des chèques de 2 000 dollars de « dividende des droits de douane » pour la plupart des Américains",
+   "exp": {
+    "v": [
+     "neutre",
+     "favorable"
+    ]
+   },
+   "why": "idée politique, pas une hausse ni une baisse des droits : jamais défavorable"
+  },
+  {
+   "id": "RT2-33",
+   "t": "Chinese tech firms told to halt purchases of Nvidia's RTX Pro 6000D",
+   "f": "Les groupes technologiques chinois priés de cesser leurs achats de puces RTX Pro 6000D de Nvidia",
+   "exp": {
+    "v": [
+     "defavorable"
+    ]
+   },
+   "why": "voix passive : la Chine coupe des ventes de Nvidia : défavorable"
+  },
+  {
+   "id": "RT2-34",
+   "t": "Applied Materials warns new export rules will cut FY revenue by $600M",
+   "f": "Applied Materials prévient que les nouvelles règles d'exportation réduiront son chiffre d'affaires annuel de 600 M$",
+   "exp": {
+    "v": [
+     "defavorable",
+     "neutre"
+    ]
+   },
+   "why": "règles d'exportation qui coûtent à un fabricant d'équipements du Nasdaq 100 : défavorable (le mot « cut » n'est pas une baisse de taux)"
+  },
+  {
+   "id": "RT2-35",
+   "t": "Kremlin dismisses Trump's ultimatum, says peace talks are on hold",
+   "f": "Le Kremlin balaie l'ultimatum de Trump et dit que les pourparlers de paix sont suspendus",
+   "exp": {
+    "v": [
+     "defavorable",
+     "neutre"
+    ]
+   },
+   "why": "la paix s'éloigne : plutôt défavorable (effet modeste)"
+  },
+  {
+   "id": "RT2-36",
+   "t": "Ukraine and Russia complete largest prisoner swap since war began",
+   "f": "L'Ukraine et la Russie mènent le plus grand échange de prisonniers depuis le début de la guerre",
+   "exp": {
+    "v": [
+     "neutre",
+     "favorable"
+    ]
+   },
+   "why": "geste humanitaire, pas un cessez-le-feu : peu d'effet (jamais défavorable)"
+  },
+  {
+   "id": "RT2-37",
+   "t": "BREAKING: Pakistan launches missile strikes on India",
+   "f": "URGENT : le Pakistan lance des frappes de missiles sur l'Inde",
+   "r": true,
+   "exp": {
+    "v": [
+     "defavorable",
+     "neutre"
+    ]
+   },
+   "why": "escalade militaire (loin du Nasdaq) : plutôt défavorable"
+  },
+  {
+   "id": "RT2-38",
+   "t": "White House shelves Trump-Putin summit, says no meeting 'in the immediate future'",
+   "f": "La Maison-Blanche met de côté le sommet Trump-Poutine et dit qu'il n'y aura pas de rencontre « dans l'immédiat »",
+   "exp": {
+    "v": [
+     "defavorable",
+     "neutre"
+    ]
+   },
+   "why": "« shelves » un sommet de paix = la paix s'éloigne : plutôt défavorable"
+  },
+  {
+   "id": "RT2-39",
+   "t": "WTI jumps 5% after drone strike hits Russian export terminal",
+   "f": "Le WTI bondit de 5 % après une frappe de drone sur un terminal d'exportation russe",
+   "exp": {
+    "v": [
+     "defavorable",
+     "neutre"
+    ]
+   },
+   "why": "pétrole en forte hausse = inflation : plutôt défavorable"
+  },
+  {
+   "id": "RT2-40",
+   "t": "Crude extends slide for fifth straight session on glut worries",
+   "f": "Le brut prolonge sa baisse pour une cinquième séance d'affilée sur des craintes d'excès d'offre",
+   "exp": {
+    "v": [
+     "favorable",
+     "neutre"
+    ]
+   },
+   "why": "pétrole en baisse = moins d'inflation : plutôt favorable"
+  },
+  {
+   "id": "RT2-41",
+   "t": "US 20-Year Bond Auction: High Yield 4.680% vs. WI 4.650%; Bid-to-Cover 2.41 vs. Prev. 2.62",
+   "f": "Adjudication d'obligations américaines à 20 ans : rendement 4,680 % contre 4,650 % attendu ; couverture 2,41 contre 2,62",
+   "exp": {
+    "v": [
+     "defavorable"
+    ]
+   },
+   "why": "adjudication faible (rendement au-dessus du marché, demande en baisse) : rendements en hausse"
+  },
+  {
+   "id": "RT2-42",
+   "t": "Dollar slides to three-year low as traders bet on deeper Fed cuts",
+   "f": "Le dollar glisse à son plus bas depuis trois ans, les investisseurs pariant sur des baisses plus marquées de la Fed",
+   "exp": {
+    "v": [
+     "favorable",
+     "neutre"
+    ]
+   },
+   "why": "paris sur plus de baisses de la Fed : plutôt favorable"
+  },
+  {
+   "id": "RT2-43",
+   "t": "Long-dated Treasury yields surge as Japan bond rout spreads",
+   "f": "Les rendements des emprunts d'État américains à long terme s'envolent, la débâcle obligataire japonaise s'étend",
+   "exp": {
+    "v": [
+     "defavorable"
+    ]
+   },
+   "why": "rendements longs en forte hausse : défavorable"
+  },
+  {
+   "id": "RT2-44",
+   "t": "Wall Street drifts sideways as traders await CPI",
+   "f": "Wall Street évolue sans direction dans l'attente de l'IPC",
+   "exp": {
+    "v": [
+     "neutre"
+    ]
+   },
+   "why": "récapitulatif sans direction : neutre"
+  },
+  {
+   "id": "RT2-45",
+   "t": "Nasdaq futures trim advance after hot PPI print",
+   "f": "Les contrats à terme sur le Nasdaq réduisent leur avance après un PPI élevé",
+   "exp": {
+    "v": [
+     "defavorable",
+     "neutre"
+    ]
+   },
+   "why": "« trim advance » = les gains fondent sur un PPI chaud : plutôt défavorable"
+  },
+  {
+   "id": "RT2-46",
+   "t": "Chip stocks bounce back as worries over AI spending fade",
+   "f": "Les valeurs des semi-conducteurs rebondissent, les inquiétudes sur les dépenses d'IA s'estompent",
+   "exp": {
+    "v": [
+     "favorable"
+    ]
+   },
+   "why": "rebond, les inquiétudes s'effacent (« fade » renverse « worries »)"
+  },
+  {
+   "id": "RT2-47",
+   "t": "Wall Street's fear gauge climbs to six-month high",
+   "f": "L'indice de la peur de Wall Street grimpe à son plus haut depuis six mois",
+   "exp": {
+    "v": [
+     "defavorable"
+    ]
+   },
+   "why": "VIX en hausse (sans le mot « VIX ») : défavorable"
+  },
+  {
+   "id": "RT2-48",
+   "t": "PBoC unexpectedly trims 1-year loan prime rate by 10 bps",
+   "f": "La PBoC abaisse contre toute attente son taux préférentiel à un an de 10 pb",
+   "exp": {
+    "v": [
+     "neutre",
+     "favorable"
+    ]
+   },
+   "why": "relance chinoise modeste : peu d'effet sur le Nasdaq (jamais défavorable)"
+  },
+  {
+   "id": "RT2-49",
+   "t": "Meta Q3 Total Costs and Expenses $30.71B vs. Est. $29.98B $META",
+   "f": "Meta : coûts et dépenses totaux de 30,71 Md$ au T3, contre 29,98 Md$ attendus",
+   "exp": {
+    "v": [
+     "defavorable"
+    ]
+   },
+   "why": "métrique inversée : des coûts au-dessus de l'attente sont une mauvaise nouvelle"
+  },
+  {
+   "id": "RT2-50",
+   "t": "Apple Q4 Greater China Revenue $14.49B vs. Est. $16.43B $AAPL",
+   "f": "Apple : chiffre d'affaires en Grande Chine de 14,49 Md$ au T4, contre 16,43 Md$ attendus",
+   "exp": {
+    "v": [
+     "defavorable"
+    ]
+   },
+   "why": "ventes en Chine nettement sous l'attente"
+  },
+  {
+   "id": "RT2-51",
+   "t": "Tesla Q3 Free Cash Flow $3.99B vs. Est. $1.25B $TSLA",
+   "f": "Tesla : flux de trésorerie disponible de 3,99 Md$ au T3, contre 1,25 Md$ attendus",
+   "exp": {
+    "v": [
+     "favorable"
+    ]
+   },
+   "why": "flux de trésorerie très au-dessus de l'attente"
+  },
+  {
+   "id": "RT2-52",
+   "t": "Auto-parts maker First Brands files for bankruptcy, stoking private credit contagion fears",
+   "f": "L'équipementier automobile First Brands se déclare en faillite et attise les craintes de contagion dans le crédit privé",
+   "exp": {
+    "v": [
+     "defavorable"
+    ]
+   },
+   "why": "faillite et peur de contagion du crédit : défavorable"
+  },
+  {
+   "id": "RT2-53",
+   "t": "Report: Microsoft walks away from new data center projects in US and Europe",
+   "f": "Microsoft renonce à de nouveaux projets de centres de données aux États-Unis et en Europe, selon un rapport",
+   "exp": {
+    "v": [
+     "defavorable"
+    ]
+   },
+   "why": "un géant réduit ses investissements dans l'IA : défavorable (puces)"
+  },
+  {
+   "id": "RT2-54",
+   "t": "OpenAI commits $38B to AWS in seven-year cloud deal",
+   "f": "OpenAI s'engage à dépenser 38 Md$ chez AWS dans un contrat cloud de sept ans",
+   "exp": {
+    "v": [
+     "favorable"
+    ]
+   },
+   "why": "gros contrat pour Amazon (AWS) : favorable"
+  },
+  {
+   "id": "RT2-55",
+   "t": "Bill ending 43-day government shutdown clears Senate",
+   "f": "Le texte mettant fin à 43 jours de shutdown est adopté par le Sénat",
+   "exp": {
+    "v": [
+     "favorable"
+    ]
+   },
+   "why": "fin du shutdown (le texte est le sujet, « clears ») : favorable"
+  },
+  {
+   "id": "RT2-56",
+   "t": "Congress strikes deal to lift debt ceiling, averting default",
+   "f": "Le Congrès conclut un accord pour relever le plafond de la dette et éviter un défaut",
+   "exp": {
+    "v": [
+     "favorable",
+     "neutre"
+    ]
+   },
+   "why": "défaut évité ; « strikes deal » n'est pas une frappe militaire"
+  },
+  {
+   "id": "RT2-57",
+   "t": "Hikers rescued after storm strikes Swiss Alps",
+   "f": "Des randonneurs secourus après une tempête dans les Alpes suisses",
+   "exp": {
+    "v": [
+     "neutre"
+    ]
+   },
+   "why": "fait divers : neutre (pièges « hike », « strikes »)"
+  },
+  {
+   "id": "RT2-58",
+   "t": "Boeing machinists vote to end strike",
+   "f": "Les machinistes de Boeing votent la fin de leur grève",
+   "exp": {
+    "v": [
+     "neutre",
+     "favorable"
+    ]
+   },
+   "why": "fin d'une grève chez Boeing (hors du Nasdaq 100) : peu d'effet"
+  },
+  {
+   "id": "RT2-59",
+   "t": "Ryanair cuts winter flights to regional French airports over tax hike",
+   "f": "Ryanair réduit ses vols d'hiver vers les aéroports régionaux français en raison d'une hausse de taxe",
+   "exp": {
+    "v": [
+     "neutre"
+    ]
+   },
+   "why": "compagnie européenne : neutre (pièges « cuts », « hike »)"
+  }
+ ],
+ "regimes": [
+  {
+   "k": "inflation",
+   "cas": [
+    {
+     "id": "RT1-66",
+     "t": "US Unemployment Rate Actual 4.1% (Forecast 4.3%, Previous 4.3%)",
+     "exp": {
+      "v": [
+       "defavorable"
+      ]
+     },
+     "why": "contexte inflation (la Fed penche vers une hausse) : chômage plus bas que prévu = emploi solide → taux plus hauts",
+     "v": "defavorable"
+    },
+    {
+     "id": "RT1-68",
+     "t": "US ISM Services PMI Actual 55.1 (Forecast 51.8, Previous 50.0)",
+     "exp": {
+      "v": [
+       "defavorable"
+      ]
+     },
+     "why": "contexte inflation : ISM des services très fort → rendements en hausse",
+     "v": "defavorable"
+    },
+    {
+     "id": "RT1-69",
+     "t": "US JOLTS Job Openings Actual 6.52M (Forecast 7.10M, Previous 7.18M)",
+     "exp": {
+      "v": [
+       "favorable",
+       "double"
+      ]
+     },
+     "why": "contexte inflation : offres d'emploi en net recul → le marché du travail se détend, bienvenu tant qu'il ne s'effondre pas",
+     "v": "favorable"
+    }
+   ]
+  },
+  {
+   "k": "croissance",
+   "cas": [
+    {
+     "id": "RT1-67",
+     "t": "US Retail Sales MoM Actual -0.9% (Forecast 0.2%, Previous 0.6%)",
+     "exp": {
+      "v": [
+       "defavorable",
+       "double"
+      ]
+     },
+     "why": "contexte croissance (baisse attendue) : ventes au détail en chute nette → crainte de ralentissement",
+     "v": "defavorable"
+    }
+   ]
+  },
+  {
+   "k": "croissance",
+   "cas": [
+    {
+     "id": "RT2-60",
+     "t": "US Nonfarm Payrolls Actual 178K (Forecast 55K, Previous 22K)",
+     "exp": {
+      "v": [
+       "favorable",
+       "double"
+      ]
+     },
+     "why": "contexte croissance (baisse attendue) : emploi bien plus solide = la croissance rassure",
+     "v": "favorable"
+    },
+    {
+     "id": "RT2-62",
+     "t": "US Unemployment Rate Actual 4.2% (Forecast 4.4%, Previous 4.3%)",
+     "exp": {
+      "v": [
+       "favorable",
+       "double"
+      ]
+     },
+     "why": "contexte croissance : chômage plus bas que prévu = l'économie tient",
+     "v": "favorable"
+    },
+    {
+     "id": "RT2-64",
+     "t": "US ISM Manufacturing PMI Actual 45.6 (Forecast 49.0, Previous 48.7)",
+     "exp": {
+      "v": [
+       "defavorable",
+       "double"
+      ]
+     },
+     "why": "contexte croissance : industrie en chute nette = crainte de ralentissement",
+     "v": "defavorable"
+    }
+   ]
+  },
+  {
+   "k": "inflation",
+   "cas": [
+    {
+     "id": "RT2-61",
+     "t": "US Nonfarm Payrolls Actual 41K (Forecast 110K, Previous 95K, Revised 72K)",
+     "exp": {
+      "v": [
+       "favorable",
+       "double"
+      ]
+     },
+     "why": "contexte inflation (la Fed penche vers une hausse) : emploi faible sans effondrement = la hausse s'éloigne",
+     "v": "favorable"
+    },
+    {
+     "id": "RT2-63",
+     "t": "US Initial Jobless Claims Actual 199K (Forecast 226K, Previous 221K)",
+     "exp": {
+      "v": [
+       "defavorable",
+       "double"
+      ]
+     },
+     "why": "contexte inflation : inscriptions très basses = emploi tendu, la hausse de taux se rapproche",
+     "v": "defavorable"
+    },
+    {
+     "id": "RT2-65",
+     "t": "Fed's Barkin: Sees no case for tightening, prefers to stay on hold",
+     "exp": {
+      "v": [
+       "favorable",
+       "neutre"
+      ]
+     },
+     "why": "contexte inflation : écarte une hausse et préfère le statu quo = rassurant",
+     "v": "favorable"
+    }
+   ]
+  }
+ ],
+ "cal": [
+  {
+   "id": "RT1-70",
+   "r": {
+    "actuel": "0.2%",
+    "prevu": "0.3%",
+    "prec": "0.3%"
+   },
+   "exp": {
+    "v": [
+     "favorable"
+    ]
+   },
+   "why": "CPI de base sous la prévision",
+   "e": {
+    "titre": "Core CPI m/m",
+    "pays": "USD",
+    "impact": "High",
+    "prevu": "0.3%",
+    "prec": "0.3%"
+   }
+  },
+  {
+   "id": "RT1-71",
+   "r": {
+    "actuel": "119K",
+    "prevu": "50K",
+    "prec": "22K"
+   },
+   "exp": {
+    "v": [
+     "defavorable"
+    ]
+   },
+   "why": "contexte inflation : créations d'emplois bien au-dessus de la prévision → hausse de taux plus probable",
+   "e": {
+    "titre": "Non-Farm Employment Change",
+    "pays": "USD",
+    "impact": "High",
+    "prevu": "50K",
+    "prec": "22K"
+   },
+   "k": "inflation"
+  },
+  {
+   "id": "RT1-72",
+   "r": {
+    "actuel": "4.5%",
+    "prevu": "4.3%",
+    "prec": "4.3%"
+   },
+   "exp": {
+    "v": [
+     "defavorable",
+     "double"
+    ]
+   },
+   "why": "contexte croissance : chômage +0,2 pt → peur de récession (comme en août 2024)",
+   "e": {
+    "titre": "Unemployment Rate",
+    "pays": "USD",
+    "impact": "High",
+    "prevu": "4.3%",
+    "prec": "4.3%"
+   },
+   "k": "croissance"
+  },
+  {
+   "id": "RT1-73",
+   "r": {
+    "actuel": "0.7%",
+    "prevu": "0.3%",
+    "prec": "0.1%"
+   },
+   "exp": {
+    "v": [
+     "defavorable"
+    ]
+   },
+   "why": "PPI bien au-dessus de la prévision",
+   "e": {
+    "titre": "PPI m/m",
+    "pays": "USD",
+    "impact": "High",
+    "prevu": "0.3%",
+    "prec": "0.1%"
+   }
+  },
+  {
+   "id": "RT1-74",
+   "r": {
+    "actuel": "4.3%",
+    "prevu": "2.8%",
+    "prec": "3.8%"
+   },
+   "exp": {
+    "v": [
+     "defavorable",
+     "double"
+    ]
+   },
+   "why": "contexte équilibre : PIB nettement au-dessus → rendements en hausse ; à double tranchant accepté",
+   "e": {
+    "titre": "Advance GDP q/q",
+    "pays": "USD",
+    "impact": "High",
+    "prevu": "2.8%",
+    "prec": "3.8%"
+   },
+   "k": "equilibre"
+  },
+  {
+   "id": "RT1-75",
+   "r": null,
+   "exp": {
+    "v": [
+     "neutre"
+    ]
+   },
+   "why": "avant le chiffre : pas de verdict",
+   "e": {
+    "titre": "CPI m/m",
+    "pays": "USD",
+    "impact": "High",
+    "prevu": "0.3%",
+    "prec": "0.4%"
+   }
+  },
+  {
+   "id": "RT1-76",
+   "r": {
+    "actuel": "0.4%",
+    "prevu": "0.4%",
+    "prec": "0.6%"
+   },
+   "exp": {
+    "v": [
+     "neutre"
+    ]
+   },
+   "why": "conforme à la prévision",
+   "e": {
+    "titre": "Retail Sales m/m",
+    "pays": "USD",
+    "impact": "High",
+    "prevu": "0.4%",
+    "prec": "0.6%"
+   }
+  },
+  {
+   "id": "RT1-77",
+   "r": {
+    "actuel": "262K",
+    "prevu": "232K",
+    "prec": "229K"
+   },
+   "exp": {
+    "v": [
+     "favorable",
+     "double"
+    ]
+   },
+   "why": "contexte inflation : inscriptions bien au-dessus → l'emploi se détend, la hausse de taux s'éloigne",
+   "e": {
+    "titre": "Unemployment Claims",
+    "pays": "USD",
+    "impact": "High",
+    "prevu": "232K",
+    "prec": "229K"
+   },
+   "k": "inflation"
+  },
+  {
+   "id": "RT1-78",
+   "r": {
+    "actuel": "-18K",
+    "prevu": "65K",
+    "prec": "38K"
+   },
+   "exp": {
+    "v": [
+     "defavorable",
+     "double"
+    ]
+   },
+   "why": "contexte croissance : emplois détruits → crainte de récession",
+   "e": {
+    "titre": "Non-Farm Employment Change",
+    "pays": "USD",
+    "impact": "High",
+    "prevu": "65K",
+    "prec": "38K"
+   },
+   "k": "croissance"
+  },
+  {
+   "id": "RT1-79",
+   "r": {
+    "actuel": "0.4%",
+    "prevu": "0.2%",
+    "prec": "0.2%"
+   },
+   "exp": {
+    "v": [
+     "defavorable"
+    ]
+   },
+   "why": "PCE de base au-dessus de la prévision",
+   "e": {
+    "titre": "Core PCE Price Index m/m",
+    "pays": "USD",
+    "impact": "High",
+    "prevu": "0.2%",
+    "prec": "0.2%"
+   }
+  },
+  {
+   "id": "RT1-80",
+   "r": {
+    "actuel": "4.0%",
+    "prevu": "4.6%",
+    "prec": "4.7%"
+   },
+   "exp": {
+    "v": [
+     "favorable",
+     "neutre"
+    ]
+   },
+   "why": "anticipations d'inflation à 1 an bien sous la prévision",
+   "e": {
+    "titre": "Prelim UoM Inflation Expectations",
+    "pays": "USD",
+    "impact": "Medium",
+    "prevu": "4.6%",
+    "prec": "4.7%"
+   }
+  },
+  {
+   "id": "RT2-66",
+   "r": {
+    "actuel": "0.1%",
+    "prevu": "0.2%",
+    "prec": "0.2%"
+   },
+   "exp": {
+    "v": [
+     "favorable"
+    ]
+   },
+   "why": "PCE de base sous la prévision",
+   "e": {
+    "titre": "Core PCE Price Index m/m",
+    "pays": "USD",
+    "impact": "High",
+    "prevu": "0.2%",
+    "prec": "0.2%"
+   }
+  },
+  {
+   "id": "RT2-67",
+   "r": {
+    "actuel": "0.5%",
+    "prevu": "0.3%",
+    "prec": "0.3%"
+   },
+   "exp": {
+    "v": [
+     "defavorable"
+    ]
+   },
+   "why": "salaires nettement au-dessus de la prévision",
+   "e": {
+    "titre": "Average Hourly Earnings m/m",
+    "pays": "USD",
+    "impact": "High",
+    "prevu": "0.3%",
+    "prec": "0.3%"
+   }
+  },
+  {
+   "id": "RT2-68",
+   "r": {
+    "actuel": "6.90M",
+    "prevu": "7.40M",
+    "prec": "7.67M"
+   },
+   "exp": {
+    "v": [
+     "favorable",
+     "double"
+    ]
+   },
+   "why": "contexte inflation : offres d'emploi en net recul = le marché du travail se détend",
+   "e": {
+    "titre": "JOLTS Job Openings",
+    "pays": "USD",
+    "impact": "High",
+    "prevu": "7.40M",
+    "prec": "7.67M"
+   },
+   "k": "inflation"
+  },
+  {
+   "id": "RT2-69",
+   "r": {
+    "actuel": "1.4%",
+    "prevu": "0.4%",
+    "prec": "0.5%"
+   },
+   "exp": {
+    "v": [
+     "defavorable",
+     "double"
+    ]
+   },
+   "why": "contexte équilibre : ventes bien au-dessus = rendements en hausse ; double tranchant accepté",
+   "e": {
+    "titre": "Retail Sales m/m",
+    "pays": "USD",
+    "impact": "High",
+    "prevu": "0.4%",
+    "prec": "0.5%"
+   },
+   "k": "equilibre"
+  },
+  {
+   "id": "RT2-70",
+   "r": {
+    "actuel": "3.75%",
+    "prevu": "3.50%",
+    "prec": "4.00%"
+   },
+   "exp": {
+    "v": [
+     "defavorable"
+    ]
+   },
+   "why": "la Fed baisse de 25 pb quand le marché attendait 50 pb : surprise faucon",
+   "e": {
+    "titre": "Federal Funds Rate",
+    "pays": "USD",
+    "impact": "High",
+    "prevu": "3.50%",
+    "prec": "4.00%"
+   }
+  }
+ ]
+}
