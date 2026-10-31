@@ -41,13 +41,22 @@ function pscCarteHTML(C){
   var P=C.P, moi=sfMoi();
   var liste='<ul class="psc-list" aria-label="Ce que porte ta carte">'+PSC_SEC.map(function(s){return pscRowHTML(s,P)}).join('')+'</ul>';
   return '<div class="psc-g" id="psc">'
-    +'<div class="psc-l">'+psSec('Ma carte','Ce que voient les autres traders : ton profil, le Classement, tes images. Survole un objet pour le voir sur ta carte, un clic pour le porter.',liste,'psc-sec')+'</div>'
+    +'<div class="psc-l">'+psSec('Ma carte','Ce que voient les autres traders : ton profil, le Classement, tes images. '+pscConsigne(),liste,'psc-sec')+'</div>'
     +'<aside class="psc-c" aria-label="Ta carte de trader"><div class="psc-carte" id="psc-carte">'+psCarteDe(moi,'psc-tc')+'</div>'
       +'<div class="ps-tc-act"><button type="button" class="ps-b" onclick="psCartePartager()">'+psI('partager')+'<span>Partager ma carte</span></button>'
       +'<button type="button" class="ps-b ps-rond" aria-label="Télécharger ma carte en image" data-tip="Télécharger ma carte en image" onclick="psCarteTelecharger()">'+psI('telecharger')+'</button></div>'
       +'<p class="psc-c-n">Ton avatar remplace ta photo partout dans la Communauté ; ta typographie, ton pseudo sur ta carte, ta plaque, le podium et ton profil.</p></aside>'
   +'</div>';
 }
+// La consigne : à la souris, survoler montre et un clic porte ; au doigt (rien ne se survole), toucher porte et la carte le montre
+// (jusqu'à 980 px, elle est en haut).
+function pscConsigne(){
+  var mm=function(q){return !!(window.matchMedia&&matchMedia(q).matches)};
+  return mm('(hover:none)')?'Touche un objet pour le porter : ta carte'+(mm('(max-width:980px)')?', en haut,':'')+' le montre.'
+    :'Survole un objet pour le voir sur ta carte, un clic pour le porter.';
+}
+// L'aperçu d'une ambiance : la carte dans sa nappe (celle du haut de ton Pass), pas seulement l'accent de sa barre.
+function pscAmbEnv(h,id){return id&&typeof PS_AMB!=='undefined'&&PS_AMB[id]?'<div class="psc-ap-amb ps-'+id+'">'+h+'</div>':h}
 // La valeur d'une section : ce que tu portes (ou « Sans »).
 function pscValeur(s,P){
   if(s.f==='pseudo'){var S=typeof socProfil==='function'?socProfil():{};return S.pseudo||'À choisir'}
@@ -126,7 +135,7 @@ function pscSurvol(f,id){
   PSC.sv=sv;
   var el=document.getElementById('psc-carte');if(!el)return;
   var o=sv&&sv.id?psObjet(sv.id):null, s=sv?pscSec(sv.f):null;
-  el.innerHTML=psCarteDe(sfMoi(),'psc-tc'+(sv?' psc-sv':''),sv)
+  el.innerHTML=pscAmbEnv(psCarteDe(sfMoi(),'psc-tc'+(sv?' psc-sv':''),sv),sv&&sv.f==='m'?sv.id:'')
     +(sv?'<span class="psc-sv-n">'+esc('Aperçu · '+(o?o.nom:(s&&PS_SANS[s.t])||'Sans')+' · un clic pour le porter')+'</span>':'');
 }
 function pscSortie(e){var g=e.currentTarget;if(!e.relatedTarget||!g.contains(e.relatedTarget))pscSurvol()}
@@ -143,11 +152,19 @@ function pscPorter(f,id){
   PSC.sv=null;
   if(!id){
     var P=psEtat();if(!P.eq[f])return;
-    psRetirer(s.t);psToast({t:PS_SANS[s.t]||'Retiré',b:PSC_SANS_MSG[s.t]||'',ap:psI('coche')});return;
+    psRetirer(s.t);psToast({t:PS_SANS[s.t]||'Retiré',b:PSC_SANS_MSG[s.t]||'',ap:psI('coche')});pscMontrer();return;
   }
   var o=psObjet(id);if(!o)return;
-  if(psPorte(psEtat(),f)===id&&psEtat().eq[f]===id)return;
-  if(psEquiper(id))psToast({t:o.nom,b:(typeof PS_PORTE_MSG!=='undefined'&&PS_PORTE_MSG[o.t])||'Tu le portes maintenant, partout dans la Communauté.',ap:psApercuHTML(id,'s')});
+  // ce que tu portes déjà, même sans l'avoir choisi (Système, la bannière de départ) : rien ne s'écrit, rien ne se publie
+  var cur=psPorte(psEtat(),f)||(s.t==='banniere'?'b-nuit':'');if(cur===id)return;
+  if(psEquiper(id)){psToast({t:o.nom,b:(typeof PS_PORTE_MSG!=='undefined'&&PS_PORTE_MSG[o.t])||'Tu le portes maintenant, partout dans la Communauté.',ap:psApercuHTML(id,'s')});pscMontrer()}
+}
+// Jusqu'à 980 px, ta carte est en haut, souvent hors de vue quand tu choisis : elle revient sous la barre du Pass pour te montrer
+// ce que tu portes (#psc-carte garde la place de la barre : scroll-margin-top).
+function pscMontrer(){
+  if(!(window.matchMedia&&matchMedia('(max-width:980px)').matches))return;
+  var c=document.getElementById('psc-carte');if(!c)return;
+  try{c.scrollIntoView({block:'nearest',behavior:psCalmeU()?'auto':'smooth'})}catch(_){}
 }
 function pscChiffre(k){
   if(!psPeut()||!psChOk(k))return;
@@ -180,14 +197,14 @@ function pscApercuPanneau(id,s){
     +'<span class="psc-ap-li" aria-hidden="true"><i></i><i></i></span></div>';
   else if(o.t==='cert')sc='<div class="psc-ap-cert att" data-k="'+id+'" role="img" aria-label="'+esc('Ton certificat avec l’habillage '+o.nom)+'"><span class="psc-ap-att">Le certificat se dessine…</span></div>'
     +'<p class="psc-ap-src"></p><p class="psc-ap-n">Pour tes prochains certificats : ceux déjà publiés gardent leur habillage.</p>';
-  else sc='<div class="psc-ap-tc">'+psCarteDe(moi,'psc-tc-ap',{f:f,id:id})+'</div>';
+  else sc='<div class="psc-ap-tc">'+pscAmbEnv(psCarteDe(moi,'psc-tc-ap',{f:f,id:id}),o.t==='ambiance'?id:'')+'</div>';
   var G=[];
   if(a){
     if(on){G.push('<span class="ps-cs fait">'+psI('coche')+'Porté</span>');
       var base=(o.t==='cert'&&id==='k-labyrinthe')||(o.t==='police'&&id==='p-systeme');
       if(!base)G.push('<button type="button" class="ps-b" id="psc-ap-g1'+x+'" onclick="pscRetirer(\''+o.t+'\')">Retirer</button>')}
     else G.push('<button type="button" class="ps-b" id="psc-ap-g1'+x+'" onclick="psPorterClic(\''+id+'\')">Porter</button>');
-    if(!o.depart&&!on)G.push('<button type="button" class="ps-b" id="psc-ap-ven'+x+'" onclick="psVendreClic(\''+id+'\')" aria-label="'+esc('Vendre '+o.nom+' à la Néo-Agora pour '+psRemb(id)+' deltas')+'">Vendre à la Néo-Agora · '+psDr(psRemb(id))+'</button>');
+    if(!o.depart&&!on)G.push('<button type="button" class="ps-b" id="psc-ap-ven'+x+'" onclick="pscVendre(\''+id+'\',\''+s+'\')" aria-label="'+esc('Vendre '+o.nom+' à la Néo-Agora pour '+psRemb(id)+' deltas')+'">Vendre à la Néo-Agora · '+psDr(psRemb(id))+'</button>');
     var ech=typeof psmEchangeable==='function'?psmEchangeable(id):(!o.depart&&!o.excl);
     if(typeof psmVendreOuvrir==='function'&&ech&&!on)G.push('<button type="button" class="ps-b" id="psc-ap-mk'+x+'" onclick="pscMettreEnVente(\''+id+'\')">Mettre en vente au marché</button>');
   }else{
@@ -201,6 +218,16 @@ function pscApercuPanneau(id,s){
     +'<div class="psc-ap-t"><span class="ps-cr"><i class="ps-rd" style="--c:'+R.c+'" aria-hidden="true"></i>'+R.nom+' · '+esc(PS_TYPE_NOM[o.t]||'')+'</span>'
       +'<h3 id="psc-ap-h'+x+'">'+esc(o.nom)+'</h3><em>'+(a?(on?'Tu le portes':'À toi')+' · '+esc(psObjSource(id)):'Pas encore à toi')+'</em></div>'
     +'<div class="psc-ap-a">'+G.join('')+'</div></div>';
+}
+// Vendre depuis l'aperçu : le bouton s'en va avec l'objet ; le focus va au titre de l'aperçu (sinon à la vignette), jamais au corps
+// de la page. Gardé (« Garder ») : le bouton est toujours là, le focus y est revenu.
+async function pscVendre(id,s){
+  var x=s?'-'+s:'';
+  await psVendreClic(id);
+  if(document.getElementById('psc-ap-ven'+x))return;
+  var L=[document.getElementById('psc-ap-h'+x),document.getElementById('ps-ob-v-'+id)];
+  for(var i=0;i<L.length;i++){var h=L[i];if(!h||!h.getClientRects().length)continue;
+    if(h.tagName==='H3')h.tabIndex=-1;h.focus({preventScroll:true});if(document.activeElement===h)return}
 }
 function pscRetirer(t){psRetirer(t);psToast({t:PS_SANS[t]||'Retiré',b:PSC_SANS_MSG[t]||'Ton habillage de départ revient.',ap:psI('coche')})}
 function pscMettreEnVente(id){if(typeof spFermer==='function'&&document.querySelector('#sf-prof.on .psc-sheet'))spFermer(true);if(typeof psmVendreOuvrir==='function')psmVendreOuvrir(id)}

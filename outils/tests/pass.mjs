@@ -14,7 +14,9 @@
 // du vrai certificat en 1 080 × 1 350, la feuille du bas au téléphone) ; les avatars (le Fil, ta plaque, ton Pass publié), les
 // typographies (ta carte, ta plaque, le podium et l'en-tête d'un profil — jamais le Fil), les ambiances (ta carte, le haut de ton
 // Pass, ta plaque — jamais le vert ni le rouge) ; « Ma carte » (dix sections, survoler sans porter, porter, au clavier, quatre
-// chiffres au plus, trois insignes au plus) ; le 14e premier pas.
+// chiffres au plus, trois insignes au plus) ; le 14e premier pas. Relecture du lot 3 : les genres et les raretés du trésor tiennent à
+// 1 280 et 1 024 px, Or de Midas loin de l’or de l’action, le message de « Porter » centré en trois lignes au plus, le pseudo
+// typographié au téléphone, l’aperçu d’une ambiance dans sa nappe, la consigne au doigt, recliquer « Système », vendre depuis l’aperçu.
 //   node pass.mjs [largeur hauteur]   (1440 900 ; aussi 390 844 ; JD_CLAIR=1 : en clair)
 import {ouvrir,empireGros,S} from './base.mjs';
 import {communaute} from './sfmock.mjs';
@@ -433,6 +435,20 @@ ok(R.dep,'les trois objets de départ (Taureau de Minotor, Système, Nuit de l�
 ok(R.rar==='Toutes,Mortel,Héroïque,Titan,Olympien,Divin,Primordial'&&R.sw==='switch'&&R.swc==='false','le filtre de rareté et l’interrupteur maison « Seulement les miens » (role=switch, rien de natif)');
 ok(R.vign>0&&/^Voir .+ en grand$/.test(R.aria||'')&&/^(true|false)$/.test(R.pr||''),'chaque vignette est un bouton (« '+R.aria+' », aria-pressed)');
 ok(R.agf==='avatar,police,ambiance','la vitrine de la Néo-Agora se filtre aussi par avatar, typographie, ambiance');
+// Au-dessus du téléphone, les genres et les raretés passent à la ligne (relecture du 31 octobre 2026 : ils défilaient sans barre ni
+// indice, hors d'atteinte d'une molette) : à 1 280 et 1 024 px, chacun tient dans la boîte visible de son groupe.
+if(!mobile){
+  for(const [w,h] of [[1280,800],[1024,768]]){
+    await p.setViewportSize({width:w,height:h});await p.waitForTimeout(500);
+    await p.evaluate(()=>{PSU.col='cadre';PSU.rar='tout';PSU.miens=false;PSU.vu='';psOnglet('collection')});await p.waitForTimeout(400);
+    R=await p.evaluate(()=>['ps-col-seg','ps-col-rar'].flatMap(g=>{const e=document.getElementById(g), r=e.getBoundingClientRect();
+      return [...e.querySelectorAll('[role=radio]')].filter(b=>{const q=b.getBoundingClientRect();return q.left<r.left-1||q.right>r.right+1||q.top<r.top-1||q.bottom>r.bottom+1||b.scrollWidth>b.clientWidth+1})
+        .map(b=>b.textContent.trim()).concat(e.scrollWidth-e.clientWidth>1?['(le groupe défile)']:[])}));
+    ok(R.length===0,'à '+w+' px, chaque genre et chaque rareté du trésor se voit'+(R.length?' (hors de vue : '+R.join(', ')+')':''));
+  }
+  await p.setViewportSize({width:W,height:H});await p.waitForTimeout(600);
+  await p.evaluate(()=>{PSU.col='cadre';PSU.rar='tout';PSU.miens=false;PSU.vu='';psOnglet('collection')});await p.waitForTimeout(400);
+}
 // la rareté : Olympien
 await p.click('#ps-col-rar [role=radio]:nth-child(5)');await p.waitForTimeout(400);
 R=await p.evaluate(()=>({r:[...document.querySelectorAll('#ps .ps-ob[data-id]')].map(c=>(c.className.match(/\br-(\w+)/)||[])[1]),sans:!!document.querySelector('#ps .ps-ob.sans'),on:PSU.rar,
@@ -478,6 +494,21 @@ R=await p.evaluate(()=>{const P=psCalc().P, id=Object.keys(P.inv).find(i=>PS_OBJ
   const b=document.querySelector('#psc-apc [onclick^="pscMettreEnVente"]');if(b)b.click();const r={id,b:!!b,mk:window.__mk};delete window.psmVendreOuvrir;delete window.__mk;return r});
 ok(!R||(R.b&&R.mk===R.id),'avec le marché (lot 4), « Mettre en vente au marché » appelle psmVendreOuvrir('+(R&&R.id)+')');
 await p.click('#ps-t-collection');await p.waitForTimeout(300);
+// Vendre depuis l'aperçu (relecture du 31 octobre 2026) : l'objet part, le focus va au titre de l'aperçu, jamais au corps de la page.
+await p.evaluate(()=>{psCalc().P.inv['t-minotaure']=1;PS.ver++;PS.memo=null});
+id3=await voir('titre',()=>'t-minotaure');
+await p.focus(AP+' [id^="psc-ap-ven"]');await p.keyboard.press('Enter');await p.waitForTimeout(600);
+await p.evaluate(()=>{const b=[...document.querySelectorAll('.jda button')].find(x=>x.textContent.trim()==='Vendre');if(b)b.focus()});
+await p.keyboard.press('Enter');await p.waitForTimeout(900);
+R=await p.evaluate(()=>{const a=document.activeElement;return {inv:!!psCalc().P.inv['t-minotaure'],foc:a&&a.id,anneau:a&&getComputedStyle(a).outlineStyle}});
+ok(!R.inv&&/^psc-ap-h(-sh)?$/.test(R.foc||'')&&R.anneau==='none','« Vendre à la Néo-Agora » depuis l’aperçu : l’objet part, le focus va au titre de l’aperçu ('+R.foc+')');
+await fermer();
+// L'aperçu d'une ambiance : ta carte entière dans sa nappe (l'accent seul de la barre d'alpha ne la montrait presque pas)
+id3=await voir('ambiance',()=>'m-tyr');
+R=await p.evaluate(AP=>{const e=document.querySelector(AP+' .psc-ap-amb.ps-m-tyr'), c=e&&e.querySelector('.ps-tc.ps-m-tyr');return {e:!!e,c:!!c,op:e?parseFloat(getComputedStyle(e,'::before').opacity):0}},AP);
+ok(R.e&&R.c&&Math.abs(R.op-(clair?.22:.55))<.01,'l’aperçu d’une ambiance : ta carte dans sa nappe (Pourpre de Tyr, à '+R.op+')');
+await shot('tresor_ambiance');
+await fermer();
 // L'aperçu d'un habillage : le VRAI certificat (vcDessiner, 1 080 × 1 350), avec l'habillage, même sans le posséder
 id3=await voir('cert',()=>'k-pourpre');
 await p.waitForFunction(AP=>{const c=document.querySelector(AP+' .psc-ap-cert canvas');return !!c&&c.width===1080&&c.height===1350},AP,{timeout:20000}).catch(()=>{});
@@ -511,6 +542,10 @@ ok(R.tabs==='saison,defis,coffres,agora,collection,carte,succes,activite'&&R.sel
 ok(R.rows==='pseudo,a,c,b,p,t,q,m,ch,in'&&R.carte,'Ma carte : dix sections (pseudo, avatar, cadre, bannière, typographie, titre, citation, ambiance, quatre chiffres, insignes) et ta carte en grand');
 ok(R.ex==='true'&&R.ops===R.att&&/,a-foudre,.*a-lune,.*a-taureau/.test(R.ops)&&/avatar/.test(R.rg||''),'la section Avatar dépliée : « Ta photo », puis tes avatars du plus rare au moins rare ('+R.ops.slice(1)+')');
 ok(R.ps==='TomJedusor','le pseudo, réglé dans Ta présence ('+R.ps+')');
+R=await p.evaluate(()=>{const mm=window.matchMedia;let t='';
+  window.matchMedia=q=>({matches:/hover:\s*none/.test(q)||(/max-width:\s*980px/.test(q)&&innerWidth<=980),media:q,addListener(){},removeListener(){},addEventListener(){},removeEventListener(){}});
+  try{t=pscConsigne()}finally{window.matchMedia=mm}return {t,txt:(document.querySelector('#ps .psc-sec')||{}).textContent||''}});
+ok(/^Touche un objet pour le porter : ta carte(, en haut,)? le montre\.$/.test(R.t)&&/Survole un objet pour le voir sur ta carte/.test(R.txt),'la consigne : à la souris « Survole… », au doigt « '+R.t+' »');
 await shot('macarte');
 await p.hover('#psc-op-a-a-lune');await p.waitForTimeout(300);
 R=await p.evaluate(()=>({carte:!!document.querySelector('#psc-carte .ps-tc .ps-avt.ps-a-lune'),porte:psCalc().P.eq.a||'',note:(document.querySelector('#psc-carte .psc-sv-n')||{}).textContent}));
@@ -523,6 +558,17 @@ ok(R.eq==='a-lune'&&R.pub==='a-lune'&&/Lune d’Artémis/.test(R.toast||'')&&R.c
 ok(R.plq&&R.salle&&R.v==='Lune d’Artémis','ton avatar sur ta plaque et sur ta carte du pupitre ; la section le dit');
 ok(R.pp,'le premier pas « Personnalise ta carte » est fait');
 ok(R.foc==='psc-op-a-a-lune','le focus reste sur l’option choisie');
+// le message de « Porter » (relecture du 31 octobre 2026) : centré, à sa largeur (pas coincé dans la moitié droite de l'écran),
+// trois lignes au plus
+const message=async()=>p.evaluate(()=>{const t=document.querySelector('#ps-toast.on'), s=t&&t.querySelector('.ps-toast-t>span');if(!s)return null;
+  const r=t.getBoundingClientRect();return {l:Math.round(s.getBoundingClientRect().height/parseFloat(getComputedStyle(s).lineHeight)),w:Math.round(r.width),g:Math.round(r.left),d:Math.round(innerWidth-r.right)}});
+let M=await message();
+ok(M&&M.l<=3&&Math.abs(M.g-M.d)<=2&&(!mobile||M.w>=300),'le message d’un avatar : '+(M&&M.l)+' ligne(s), centré, '+(M&&M.w)+' px');
+if(mobile){
+  await p.waitForFunction(()=>{const r=document.getElementById('psc-carte').getBoundingClientRect();return r.bottom>150&&r.top<innerHeight-80},null,{timeout:4000}).catch(()=>{});
+  R=await p.evaluate(()=>{const r=document.getElementById('psc-carte').getBoundingClientRect();return {t:Math.round(r.top),b:Math.round(r.bottom)}});
+  ok(R.b>150&&R.t<844-80,'au téléphone, porter ramène ta carte à l’écran ('+R.t+'…'+R.b+')');
+}
 // au clavier, la souris ailleurs (sinon la rangée qui défile sous elle la survole)
 await p.mouse.move(4,500);await p.waitForTimeout(150);
 const suiv=await p.evaluate(()=>{const L=[...document.querySelectorAll('#psc-o-a [role=radio]')], i=L.indexOf(document.activeElement);return L[i+1]?L[i+1].dataset.id:''});
@@ -549,17 +595,40 @@ R=await p.evaluate(async()=>{try{await document.fonts.load('700 30px "Cinzel"')}
 ok(R.ouv==='true'&&R.a==='false','une section à la fois : Typographie s’ouvre, Avatar se replie');
 ok(/ps-pol ps-p-inscription/.test(R.cls||'')&&/Cinzel/.test(R.ff||'')&&/ps-p-inscription/.test(R.plq||''),'une typographie : le pseudo de ta carte et de ta plaque (Cinzel)');
 ok(R.link&&R.pub==='p-inscription','… chargée à la demande (Google Fonts, une balise), et dans ton Pass publié');
+M=await message();
+ok(M&&M.l<=3,'le message d’une typographie : '+(M&&M.l)+' ligne(s) (la vignette compacte)');
+R=await p.evaluate(()=>{const e=document.querySelector('#ps-salle .ps-tc-ps'), cs=getComputedStyle(e);return {fs:parseFloat(cs.fontSize),k:parseFloat(cs.getPropertyValue('--pol-k'))||1}});
+ok(Math.abs(R.fs-(mobile?22:26)*R.k)<.6,'le pseudo typographié de ta carte du pupitre : '+(mobile?22:26)+' px × '+R.k+' ('+R.fs+' px)');
+// recliquer « Système » quand rien n'est choisi (Système porté d'office) : rien ne s'écrit ni ne se publie, aucun message
+R=await p.evaluate(()=>{const P=psEtat(), av=P.eq.p;delete P.eq.p;PS.ver++;PS.memo=null;pscCorps();const t=document.getElementById('ps-toast');if(t)t.classList.remove('on');
+  const b=document.getElementById('psc-op-p-p-systeme'), chk=b&&b.getAttribute('aria-checked'), v=PS.ver;if(b)b.click();
+  const r={chk,eq:P.eq.p||'',v:PS.ver-v,toast:!!document.querySelector('#ps-toast.on')};P.eq.p=av;PS.ver++;PS.memo=null;pscCorps();return r});
+ok(R.chk==='true'&&!R.eq&&R.v===0&&!R.toast,'recliquer « Système », déjà porté : rien ne s’écrit ni ne se publie, aucun message');
 // l'ambiance : ta carte, le haut de ton Pass, ta plaque
 await p.click('#psc-r-m');await p.waitForTimeout(300);
 await p.click('#psc-op-m-m-cnossos');await p.waitForTimeout(600);
+M=await message();
 R=await p.evaluate(()=>{const s=document.getElementById('ps-salle'), q=document.getElementById('ps-plq'), tc=document.querySelector('#psc-carte .ps-tc'), bar=tc&&tc.querySelector('.ps-tc-xp-p>i');
   return {s:s.className,q:q.className,tc:tc&&tc.className,bar:bar&&getComputedStyle(bar).backgroundColor,op:parseFloat(getComputedStyle(s,'::before').opacity),
-    jamais:Object.keys(PS_AMB).every(k=>['48,209,88','255,69,58'].indexOf(PS_AMB[k].a)<0&&['48,209,88','255,69,58'].indexOf(PS_AMB[k].l)<0),
+    // jamais le vert ni le rouge d'Apple, ni l'or de l'action (#F3DC8A, le texte et le fond de la capsule d'or) : à plus de 40 de chacun
+    jamais:(()=>{const T=['48,209,88','255,69,58','243,220,138','241,219,148','222,186,82','212,175,55'].map(x=>x.split(',').map(Number));
+      return Object.keys(PS_AMB).every(k=>['a','l','l2'].every(c=>{const v=PS_AMB[k][c];if(!v)return true;const q=v.split(',').map(Number);return T.every(t=>Math.hypot(q[0]-t[0],q[1]-t[1],q[2]-t[2])>40)}))})(),
+    // les couleurs du CSS (.ps-m-…, l'écran) et de PS_AMB (les images) sont les mêmes
+    meme:Object.keys(PS_AMB).every(k=>{const e=document.createElement('i');e.className='ps-'+k;document.body.appendChild(e);const cs=getComputedStyle(e), n=x=>x.replace(/\s/g,'');
+      const r=n(cs.getPropertyValue('--amb-a'))===PS_AMB[k].a&&n(cs.getPropertyValue('--amb-l'))===PS_AMB[k].l;e.remove();return r}),
     ail:document.querySelectorAll('#ps-corps .ps-amb:not(.ps-tc):not(.ps-ap-ambiance)').length}});
 ok(/ps-amb ps-m-cnossos/.test(R.s)&&/ps-amb ps-m-cnossos/.test(R.q)&&/ps-amb ps-m-cnossos/.test(R.tc||''),'une ambiance : ta carte, le haut de ton Pass et ta plaque');
 ok(R.bar==='rgb(77, 163, 255)'&&Math.abs(R.op-(clair?.22:.55))<.01,'… l’accent de la barre d’alpha de ta carte (bleu électrique), la nappe du haut du Pass à '+R.op);
-ok(R.jamais&&R.ail===0,'jamais le vert ni le rouge d’Apple ; rien d’autre ne prend l’ambiance');
+ok(R.jamais&&R.meme&&R.ail===0,'jamais le vert, le rouge ni l’or de l’action (à plus de 40 de chacun ; le CSS et PS_AMB disent les mêmes couleurs) ; rien d’autre ne prend l’ambiance');
+ok(M&&M.l<=3,'le message d’une ambiance : '+(M&&M.l)+' ligne(s)');
 await shot('macarte_porte');
+// survoler une autre ambiance : ta carte dans sa nappe (celle du haut du Pass), la carte garde sa taille et sa place ; rien n'est porté
+const c0=await p.evaluate(()=>{const r=document.querySelector('#psc-carte .ps-tc').getBoundingClientRect();return [Math.round(r.left),Math.round(r.width),Math.round(r.height)].join(',')});
+await p.hover('#psc-op-m-m-olympe');await p.waitForTimeout(300);
+R=await p.evaluate(()=>{const e=document.querySelector('#psc-carte>.psc-ap-amb.ps-m-olympe'), r=document.querySelector('#psc-carte .ps-tc').getBoundingClientRect();
+  return {e:!!e,op:e?parseFloat(getComputedStyle(e,'::before').opacity):0,c:[Math.round(r.left),Math.round(r.width),Math.round(r.height)].join(','),eq:psCalc().P.eq.m}});
+ok(R.e&&Math.abs(R.op-(clair?.22:.55))<.01&&R.c===c0&&R.eq==='m-cnossos','survoler une ambiance la montre dans sa nappe autour de ta carte ('+R.op+'), la carte garde sa taille ; rien n’est porté');
+await p.mouse.move(4,500);await p.waitForTimeout(200);
 // « Mes quatre chiffres » : quatre au plus, une au moins, dans l'ordre choisi
 await p.click('#psc-r-ch');await p.waitForTimeout(300);
 R=await p.evaluate(()=>({on:[...document.querySelectorAll('#ps .psc-chb.on')].map(b=>b.id.slice(7)).join(','),dis:document.querySelectorAll('#ps .psc-ch .psc-chb[aria-disabled="true"]').length,n:document.querySelectorAll('#ps .psc-ch .psc-chb').length,

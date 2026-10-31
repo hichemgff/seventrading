@@ -540,7 +540,7 @@ html.v2-calme #ps .ps-barre::before{transition:none}
 .ps-tx-v b.moins{color:rgba(235,235,245,.7)}
 
 /* ═══ LE MESSAGE D'UNE RÉCOMPENSE (comme le HUD d'iOS) ═══ */
-.ps-toast{position:fixed;left:50%;bottom:28px;z-index:5200;display:flex;align-items:center;gap:12px;max-width:min(92vw,460px);padding:12px 18px 12px 12px;border-radius:22px;
+.ps-toast{position:fixed;left:50%;bottom:28px;z-index:5200;display:flex;align-items:center;gap:12px;width:max-content;max-width:min(92vw,460px);padding:12px 18px 12px 12px;border-radius:22px;
   background:var(--ap-plaque,rgba(30,30,33,.86));-webkit-backdrop-filter:blur(36px) saturate(180%);backdrop-filter:blur(36px) saturate(180%);
   border:1px solid rgba(255,255,255,.1);color:#fff;opacity:0;transform:translate(-50%,16px) scale(.97);pointer-events:none;transition:opacity .28s,transform .38s cubic-bezier(.2,1.2,.4,1)}
 .ps-toast.on{opacity:1;transform:translate(-50%,0) scale(1)}
@@ -550,6 +550,9 @@ html.v2-calme #ps .ps-barre::before{transition:none}
 .ps-toast-t{display:flex;flex-direction:column;gap:3px;min-width:0}
 .ps-toast-t b{font:700 15px/1.2 -apple-system,Inter,sans-serif}
 .ps-toast-t span{font:500 13px/1.3 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.75)}
+/* la vignette d'une typographie, plus compacte dans le message : au téléphone, le texte garde sa place */
+.ps-toast-ap .ps-ap-police.t-s{padding:6px 8px}
+.ps-toast-ap .ps-ap-police.t-s .ps-ap-pol{max-width:64px;font-size:calc(14px*var(--pol-k,1))}
 
 /* ═══ OUVRIR UN COFFRE ═══ */
 .ps-ouv{position:fixed;inset:0;z-index:5100;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.74);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);
@@ -787,7 +790,7 @@ html.v2 :is(.cm-ig-l1 h2:has(>[data-pol="p-cyber"]),#ap#ap#ap#ap#ap){--pol-k:.8;
 .ps-m-marbre{--amb-a:232,220,196;--amb-l:236,232,222;--amb-n1:74,72,68;--amb-n2:31,30,28}
 .ps-m-forge{--amb-a:255,170,112;--amb-l:255,124,48;--amb-n1:58,26,8;--amb-n2:18,8,4}
 .ps-m-tyr{--amb-a:199,125,255;--amb-l:176,96,255;--amb-n1:61,16,96;--amb-n2:18,4,31}
-.ps-m-midas{--amb-a:243,220,138;--amb-l:255,206,92;--amb-n1:58,42,8;--amb-n2:18,13,3}
+.ps-m-midas{--amb-a:236,230,212;--amb-l:196,160,120;--amb-n1:58,42,8;--amb-n2:18,13,3}
 .ps-m-cnossos{--amb-a:77,163,255;--amb-l:255,79,216;--amb-l2:77,163,255;--amb-n1:10,26,92;--amb-n2:42,8,56}
 .ps-tc.ps-amb .ps-tc-xp-p>i{background:rgb(var(--amb-a))}
 .ps-tc.ps-amb .ps-tc-k{border-top-color:rgba(var(--amb-a),.42)}
@@ -833,6 +836,12 @@ html.v2 :is(.cm-ig-l1 h2:has(>[data-pol="p-cyber"]),#ap#ap#ap#ap#ap){--pol-k:.8;
 .ps-tr-f>.ps-seg{flex:1 1 auto;margin-bottom:0;min-width:0}
 .ps-seg-r button{font-size:12.5px;padding:0 10px}
 .ps-seg-r .ps-rd{width:7px;height:7px}
+/* au-dessus du téléphone, les genres et les raretés passent à la ligne au lieu de défiler : rien de caché qu'une molette ne
+   pourrait atteindre ; au téléphone, le défilement au doigt reste */
+@media (min-width:641px){#ps-col-seg,#ps-col-rar{flex-wrap:wrap;row-gap:2px}}
+/* les huit genres : deux rangées de quatre plutôt qu'un genre seul sur sa ligne (ils tiennent sur une rangée au-delà) */
+@media (min-width:641px) and (max-width:1400px){#ps-col-seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (min-width:641px) and (max-width:1300px){.ps-tr-f{flex-wrap:wrap}.ps-tr-f>.ps-seg{flex-basis:100%}.ps-tr-f>.ps-sw{margin-left:auto}}
 /* l'interrupteur maison : un bouton role=switch (rien de natif), au dessin de ceux d'iOS */
 .ps-sw{flex:0 0 auto;display:inline-flex;align-items:center;gap:10px;min-height:36px;padding:0 2px;border:0;background:none;color:rgba(235,235,245,.85);font:600 13px/1.2 -apple-system,Inter,sans-serif;cursor:pointer;white-space:nowrap}
 .ps-sw-t{position:relative;flex:0 0 auto;width:50px;height:24px;border-radius:999px;background:#39393D;transition:background .25s}
@@ -855,8 +864,20 @@ button.ps-ob-ap:focus-visible{outline:2px solid rgba(255,255,255,.85);outline-of
 .psc-ap-tc .ps-tc-av .cm-av{width:76px;height:76px;font-size:24px}
 .psc-ap-tc .ps-tc-ps{font-size:22px}
 .psc-ap-tc .ps-tc-ps.ps-pol{font-size:calc(22px*var(--pol-k))}
+/* l'aperçu d'une ambiance (le trésor, le survol de « Ma carte ») : ta carte dans sa nappe, celle du haut de ton Pass (.55 ; .22 en
+   clair) — l'accent seul ne la montrait presque pas */
+.psc-ap-amb{position:relative;isolation:isolate;padding:14px;border-radius:30px}
+.psc-ap-amb::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;opacity:.55;
+  background:radial-gradient(70% 95% at 8% 0%,rgba(var(--amb-l),.62),transparent 62%),radial-gradient(60% 80% at 100% 100%,rgba(var(--amb-l2,var(--amb-l)),.26),transparent 66%),
+    linear-gradient(165deg,rgba(var(--amb-n1),.9),rgba(var(--amb-n2),0) 72%)}
+/* dans « Ma carte », la nappe déborde autour de la carte : au survol, la carte garde sa taille et sa place ; dans la colonne du
+   trésor, elle déborde sur les côtés (dans la marge du panneau) : la carte garde la largeur des autres aperçus */
+#psc-carte>.psc-ap-amb{margin:-14px}
+#psc-apc .psc-ap-amb{margin:0 -14px}
 .psc-ap-t{display:flex;flex-direction:column;gap:4px;min-width:0}
 .psc-ap-t h3{margin:0;font:800 24px/1.12 -apple-system,"SF Pro Display",Inter,sans-serif;letter-spacing:-.025em;color:#fff;overflow-wrap:anywhere}
+/* après « Vendre à la Néo-Agora », le focus va au titre de l'aperçu (un repère, pas une commande : pas d'anneau) */
+html.v2 :is(#ps,#sf-prof) .psc-ap-t h3[tabindex="-1"]:is(:focus,:focus-visible){outline:none!important}
 .psc-ap-t em{font:500 12.5px/1.35 -apple-system,Inter,sans-serif;font-style:normal;color:rgba(235,235,245,.6)}
 .psc-ap-a{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .psc-ap-a .ps-cs{margin-right:2px}
@@ -892,6 +913,7 @@ button.ps-ob-ap:focus-visible{outline:2px solid rgba(255,255,255,.85);outline-of
 /* ═══ « MA CARTE » : une liste groupée d'iOS à gauche, ta carte en grand à droite (collée sous la barre du Pass) ═══ */
 .psc-g{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:18px;align-items:start}
 .psc-c{position:sticky;top:calc(var(--ps-pile,70px) + 14px);display:flex;flex-direction:column;gap:8px;min-width:0}
+#psc-carte{scroll-margin-top:calc(var(--ps-pile,70px) + 12px)}
 .psc-c .ps-tc-act{margin-top:2px;justify-content:center}
 .psc-c-n{margin:0;font:500 12.5px/1.4 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.55);text-align:center}
 .psc-sv-n{display:block;margin-top:8px;text-align:center;font:600 12.5px/1.2 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.72)}
@@ -946,6 +968,7 @@ button.ps-ob-ap:focus-visible{outline:2px solid rgba(255,255,255,.85);outline-of
   .psc-c{position:static;order:-1}
 }
 @media (max-width:640px){
+  .ps-tc-ps.ps-pol{font-size:calc(22px*var(--pol-k))}
   .ps-tr-f{flex-wrap:wrap;gap:8px}
   .ps-tr-f>.ps-seg{flex-basis:100%}
   .ps-tr-f>.ps-sw{margin-left:auto}

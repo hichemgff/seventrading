@@ -196,7 +196,10 @@ semaine d'avant), `k` et, pour le lot 3, `eq.a`, `eq.p`, `eq.m` (QuantKid : a-cy
   trader (l'accent de la barre d'alpha et du filet des chiffres, `.ps-tc.ps-amb`), **le haut de TON Pass** (`.ps-salle.ps-amb::before`,
   une nappe sous le mot géant, à .55 ; .22 en clair), **ta plaque** (une lueur à gauche ; `psAmbMaj` suit ce que tu portes) et tes
   images partagées (la carte : la nappe et l'accent ; le bilan de saison du lot 5 : `PS_AMB`, `psAmbDe`). Jamais le vert ni le rouge
-  d'Apple (le test le vérifie), jamais l'or de l'action principale ni un écran de l'app.
+  d'Apple, jamais l'or de l'action principale (#F3DC8A, le texte #F1DB94 et le fond de la capsule d'or) ni un écran de l'app : le test
+  veut chaque accent et chaque lueur à plus de 40 (distance RVB) de chacun, et les mêmes valeurs dans `PS_AMB` et les classes
+  `.ps-m-…`. **Or de Midas** est un or blanc (accent 236,230,212) et un vieil or sourd (lueur 196,160,120) : sa première teinte était
+  l'or de la marque, une barre d'or plein à côté de « Tout réclamer » (relecture du 31 octobre 2026).
 - `PS_TYPES` a huit genres ; `PS_TYPE_NOM` ; `psRetirer` (a, p, m : plus rien de porté) ; la vitrine de la Néo-Agora se filtre aussi
   par avatar, typographie et ambiance (`PS_AG_F`) ; les familles entrent dans les tirages des coffres et la vitrine (les chances par
   objet baissent un peu ; prix et chances par rareté inchangés). **La version 2 donne désormais les trois objets de départ** (le
@@ -223,6 +226,10 @@ semaine d'avant), `k` et, pour le lot 3, `eq.a`, `eq.p`, `eq.m` (QuantKid : a-cy
   **interrupteur maison « Seulement les miens »** (un bouton `role=switch`, `.ps-sw` au dessin d'iOS : rien de natif, `PSU.miens`)
   et les trois nouveaux genres (« Sans » : « Ta photo » pour un avatar, « Sans ambiance » ; pas de « Sans » pour la typographie,
   Système est sa base). Un filtre ou l'interrupteur qui redessine l'onglet garde le focus (`psOnglet` le rend par l'identifiant).
+  **Au-dessus du téléphone (641 px et plus), les genres et les raretés passent à la ligne au lieu de défiler** (ils étaient coupés
+  dès 1 280 px, sans barre ni indice, hors d'atteinte d'une molette) : jusqu'à 1 400 px, les huit genres en deux rangées de quatre
+  (`#ps-col-seg` en grille) ; jusqu'à 1 300 px, la rareté prend toute la ligne et l'interrupteur passe dessous, à droite ; au
+  téléphone, le défilement au doigt reste. La vitrine de la Néo-Agora (neuf filtres) tient à toutes ces largeurs, inchangée.
 - **La vignette de chaque carte est un bouton** (« Voir Pourpre de Tyr en grand », `aria-pressed`, `#ps-ob-v-<id>`, `.ps-ob.vu` cerclé
   de gris ; `pscVoir`) ; porter et vendre restent des boutons à part.
 - **La colonne « Aperçu »** (`#psc-apc`, collée sous la barre du Pass ; `pscApercuPanneau(id)`, `PSU.vu`) : l'objet **en situation** —
@@ -233,6 +240,11 @@ semaine d'avant), `k` et, pour le lot 3, `eq.a`, `eq.p`, `eq.m` (QuantKid : a-cy
   marché »** seulement si `psmVendreOuvrir` existe (lot 4 ; `psmEchangeable` si elle existe, sinon ni départ ni exclusif) ; pour un
   objet qu'on n'a pas, **« Où le trouver »** (`psObjSource`), « À la Néo-Agora aujourd'hui · Δ … › » s'il est dans la vitrine, et
   « N annonces au marché dès Δ … › » si `psmEnVente(id)` existe (lot 4). Un lecteur d'écran entend l'aperçu (`#psc-vif`).
+  **Une ambiance se montre dans sa nappe** (`pscAmbEnv` : `.psc-ap-amb.ps-m-…`, la nappe du haut de ton Pass à .55, .22 en clair —
+  l'accent seul de la barre d'alpha ne la montrait presque pas ; dans la colonne, la nappe déborde sur les côtés pour que la carte
+  garde la largeur des autres aperçus). **« Vendre à la Néo-Agora »** passe par `pscVendre` : le bouton s'en va avec l'objet, le focus
+  va au titre de l'aperçu (`#psc-ap-h`, `-sh` dans la feuille ; `tabindex=-1`, sans anneau), sinon à la vignette — jamais au corps de
+  la page ; « Garder » le laisse sur le bouton.
 - **Jusqu'à 980 px (le téléphone), une feuille du bas** (`pscFeuille`, `cmCalqueOuvrir`) avec le même aperçu ; Échap ou la croix
   rendent le focus à la vignette (`CM.feuilleRetour` recalé après chaque dessin, `pscApres`) ; la feuille suit ce qui change
   (`pscFeuilleMaj`).
@@ -252,7 +264,9 @@ semaine d'avant), `k` et, pour le lot 3, `eq.a`, `eq.p`, `eq.m` (QuantKid : a-cy
 - **Une section d'objets dépliée** : une rangée qui défile (`.psc-opts`), en `radiogroup` — « Sans » s'il a un sens, puis ce que tu
   possèdes de ce genre, du plus rare au moins rare ; **le survol ou le focus montre l'objet sur ta carte sans le porter**
   (`pscSurvol` : « Aperçu · Lune d'Artémis · un clic pour le porter » ; rien pour ce que tu portes déjà) ; ← → ↑ ↓ Début Fin
-  parcourent (le focus itinérant), **un clic ou Entrée le porte** (`pscPorter` → `psEquiper` / `psRetirer`, un message le dit) ; en
+  parcourent (le focus itinérant), **un clic ou Entrée le porte** (`pscPorter` → `psEquiper` / `psRetirer`, un message le dit ; ce
+  que tu portes déjà, même d'office — Système, la bannière de départ —, ne s'écrit ni ne se publie) ; le survol d'une ambiance montre
+  sa nappe autour de ta carte (`#psc-carte>.psc-ap-amb`, en marges négatives : la carte garde sa taille et sa place) ; en
   bout de rangée, **« Trouver d'autres avatars › »** (`pscTrouver` : `psmChercher(genre)` si le marché des traders est là, sinon le
   trésor de ce genre, tous ses objets et où les trouver).
 - **« Mes quatre chiffres »** : huit bascules (`aria-pressed`, le rang où tu l'as choisi) ; **quatre au plus** (au-delà
@@ -260,7 +274,14 @@ semaine d'avant), `k` et, pour le lot 3, `eq.a`, `eq.p`, `eq.m` (QuantKid : a-cy
   dans l'ordre choisi. **Insignes** : ceux que tu as gagnés (`P.ins`), **trois au plus** sur ta carte (`eq.in`) ; sans insigne :
   « Termine une semaine dans le top 10 du Classement de l'alpha pour gagner ton premier insigne. »
 - **À droite, ta carte en grand**, collée sous la barre du Pass (`top: calc(var(--ps-pile) + 14px)`), « Partager ma carte » et
-  « Télécharger » ; jusqu'à 980 px, la carte en haut (non collée), puis les sections.
+  « Télécharger » ; jusqu'à 980 px, la carte en haut (non collée), puis les sections — **porter ou retirer y ramène la carte sous
+  la barre du Pass** (`pscMontrer` : `scrollIntoView`, `scroll-margin-top` à la hauteur de la barre ; au téléphone, on portait sans
+  voir sa carte). **La consigne suit l'appareil** (`pscConsigne`) : à la souris, « Survole un objet pour le voir sur ta carte, un clic
+  pour le porter » ; au doigt (`hover:none`), « Touche un objet pour le porter : ta carte, en haut, le montre » (« en haut »
+  seulement jusqu'à 980 px).
+- **Le message de « Porter »** (`psToast`) prend la largeur de son texte (`width:max-content`, borné à 92vw et 460 px : placé à
+  `left:50%`, il était coincé dans la moitié droite de l'écran, 195 px au téléphone, neuf lignes par-dessus le pupitre) ; la vignette
+  d'une typographie y est plus compacte. Au téléphone, le pseudo typographié de la carte suit sa taille (22 px × `--pol-k`, pas 26).
 
 ### Pour les lots suivants (lot 3)
 
@@ -285,7 +306,12 @@ Pass publié), un insigne sur la carte ; jamais de typographie ni d'ambiance dan
 l'en-tête en Monoton, son avatar Cyber-Minotaure, sa carte des Trophées) ; le podium (sa typographie, son avatar) ; la carte en image ;
 le 14e premier pas. Le clic de « Tout réclamer » de la plaque est un vrai clic à l'endroit de la capsule (le « scroll into view » de
 Playwright, sur un élément collé, faisait remonter la page : le pupitre revenait, la plaque partait — l'échec venait d'avant ce lot).
-`mentions.mjs` et `cminsta.mjs` passent les avatars (`cmAv`, `sfAvatar`).
+`mentions.mjs` et `cminsta.mjs` passent les avatars (`cmAv`, `sfAvatar`). Après la relecture (31 octobre 2026), `pass.mjs` vérifie
+aussi : à 1 280 × 800 et 1 024 × 768, chaque genre et chaque rareté du trésor dans la boîte visible de son groupe ; les ambiances à
+plus de 40 du vert, du rouge et des ors de l'action, le CSS et `PS_AMB` d'accord ; le message d'un avatar, d'une typographie et d'une
+ambiance centré, en trois lignes au plus ; le pseudo typographié de la carte (26 px × k, 22 au téléphone) ; recliquer « Système »
+(rien ne s'écrit) ; l'aperçu d'une ambiance dans sa nappe (le trésor) et son survol (la carte garde sa taille) ; vendre depuis
+l'aperçu (le focus au titre) ; la consigne au doigt ; au téléphone, la carte qui revient après « Porter ».
 
 ### À valider avec l'utilisateur (lot 3)
 
