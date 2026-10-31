@@ -141,7 +141,10 @@ réinvestir » (`#rv`, rendus dans `#sim-recap` ; `rvLier(recap)`) et « Tous te
   tes prop firms) : 5 101 px à 1 440, 9 566 à 390.
 - Garder les points d'accroche du module Swing (`sw-firmes.js`) : `cy2CartesHTML(D)`, `cy2CarteHTML(g,i,C,PARC)`, les chaînes
   `<div class="cy2-f-of">`, `<div class="cy2-f-vide">`, « compte(s) en cours</span> », et le premier `</h2>` du plan et de « Où
-  réinvestir ». Tests : `cycles.mjs` (1440 900, 1280 800, 390 844, 360 740, `JD_CLAIR=1`) et `reinvest.mjs`.
+  réinvestir ». Tests : `cycles.mjs` (1440 900, 1280 800, 390 844, 360 740, `JD_CLAIR=1`) et `reinvest.mjs`. Sur une machine très
+  chargée (31 octobre 2026, charge 48 sur 4 cœurs), un rendu de la page a pris 12 s et le défilement doux du sommaire n'a pas démarré
+  avant 2 s (sonde : un seul `scrollTo` demandé, aucun défilement concurrent) : `cycles.mjs` attend l'état voulu (10 s au plus) plutôt
+  qu'un délai fixe, et la capture de la page entière n'y est plus fatale.
 **La caisse** (d'avant la page Cycles d'aujourd'hui, qui ne la montre plus ; le code reste : `simCaisseHTML`, styles `.spn` en fin de `outils/design/v8.css`) :
 en haut de la page, un seul panneau de verre sous le titre « Ton panier » — les cycles en pilules sur une ligne dans un rail en pilule (rayons emboîtés ; `v6.css` impose 28 px aux `.cyc-tabs`, surchargé par `:is(#jd-v12,…)`)
 (`simCyclesHTML`, mêmes `.cyc-t` déplaçables, Renommer / Supprimer en icônes), à gauche les lignes

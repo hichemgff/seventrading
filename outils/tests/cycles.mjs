@@ -36,6 +36,9 @@ const reglesMaison=()=>p.evaluate(()=>{const v=document.getElementById('view-sim
     petits:innerWidth<860?[...v.querySelectorAll('button,a[href]')].filter(vis).filter(b=>{const r=b.getBoundingClientRect();return r.height<39.5||r.width<39.5}).map(b=>(b.className||b.tagName)+' '+Math.round(b.getBoundingClientRect().width)+'×'+Math.round(b.getBoundingClientRect().height)).slice(0,6):[]}});
 const C=()=>p.evaluate(()=>{const K=panierCalc();return {net:K.net,brut:K.brut,ht:K.ht,tva:K.tva,comptes:K.comptes,lignes:K.lignes.length,mois:K.P.mois,nom:K.P.nom,id:K.P.id,
   firmes:[...new Set(K.lignes.map(x=>x.f.nom))].length,fmt:simFmt(K.net)}});
+// le défilement doux du sommaire peut tarder à partir sur une machine très chargée (sonde du 31 octobre 2026 : un seul scrollTo
+// demandé, aucun défilement concurrent, rien d'animé pendant 2 s) : on attend que la partie visée arrive sous la barre, 10 s au plus
+const arrivee=id=>attendre(i=>{const e=document.getElementById(i);return !!e&&Math.abs(e.getBoundingClientRect().top-cy2DockBas())<=34},id,10000);
 const cur=()=>p.evaluate(()=>{const b=document.querySelector('#cy2-dock [aria-current="true"]');return b?b.getAttribute('data-nav'):''});
 
 await empireGros(p);
@@ -75,6 +78,7 @@ ok(arr.contents==='contents'&&arr.place&&arr.pos==='sticky','la barre collante :
 ok(arr.nav==='Les parties de la page'&&arr.somm.join(' · ')==='Ton cycle · Prop firms · Ta cagnotte · Tous tes cycles'&&arr.ctrl,'le sommaire (aria-label et aria-controls) : '+arr.somm.join(' · '));
 ok(arr.regions,'deux régions polies (#cy2-annonce, #cy2-pf-n) posées hors des hôtes redessinés');
 await p.waitForTimeout(3200);
+await attendre(()=>{const d=document.getElementById('cy2-dock'), t=d&&d.querySelector('.cy2-dock-tot');return !!t&&d.classList.contains('cy2-tot-vu')&&getComputedStyle(t).visibility==='hidden'},null,6000);
 const ord=await p.evaluate(()=>{const y=s=>{const e=document.querySelector(s);return e?Math.round(e.getBoundingClientRect().top+scrollY):NaN};
   const d=document.getElementById('cy2-dock'), b=document.querySelector('#cy2-dock [aria-current="true"]');
   return {ys:['#cy2-salle','#cy2-pf-h','#sim-cartes','#rv','#cy2-plan'].map(y),haut:Math.round(document.getElementById('cy2-salle').getBoundingClientRect().top),H:innerHeight,
@@ -226,6 +230,7 @@ ok(PF.h&&PF.b&&PF.b.exp==='false'&&PF.b.ctrl==='cy2-pf-autres'&&PF.b.t==='Les au
 // la recherche
 await p.evaluate(()=>document.getElementById('cy2-pf-h').scrollIntoView({block:'center'}));await p.waitForTimeout(300);
 await p.click('#cy2-pf-h [data-cy="pf:q"]');await p.keyboard.type('luc');await p.waitForTimeout(700);
+await attendre(()=>document.getElementById('cy2-pf-n').textContent==='1 prop firm',null,5000);
 const vues=()=>p.evaluate(()=>[...document.querySelectorAll('#sim-cartes .cy2-f')].filter(c=>c.offsetParent&&!c.hidden).map(c=>c.dataset.cyF));
 const Q1=await p.evaluate(()=>({n:document.getElementById('cy2-pf-n').textContent,tg:document.querySelector('[data-cy="pf:autres"]').hidden,x:!document.querySelector('[data-cy="pf:qx"]').hidden,
   f:document.activeElement&&document.activeElement.getAttribute('data-cy'),role:document.querySelector('[data-cy="pf:q"]').getAttribute('role'),gt:document.querySelector('#cy2-pf-gt em').textContent}));
@@ -237,6 +242,7 @@ const V2=await vues(), Q2=await p.evaluate(()=>({v:document.querySelector('[data
   gt:document.querySelector('#cy2-pf-gt em').textContent}));
 ok(Q2.v===''&&Q2.f==='pf:q'&&!Q2.tg&&V2.length===PF.tes.length&&Q2.gt===PF.tes.length+' firmes','Échap efface : tout revient ('+V2.length+' cartes, la bande des autres)');
 await p.keyboard.type('zzz');await p.waitForTimeout(700);
+await attendre(()=>document.getElementById('cy2-pf-n').textContent==='Aucune prop firm',null,5000);
 const Q3=await p.evaluate(()=>{const r=document.querySelector('#sim-cartes .cy2-pf-rien');return {rien:!!r&&!r.hidden&&!!r.offsetParent,t:r?r.textContent.replace(/\s+/g,' '):'',n:document.getElementById('cy2-pf-n').textContent,cpf:!!(r&&r.querySelector('[data-cy="pf:cpf"]'))}});
 ok(Q3.rien&&/Aucune prop firm ne s’appelle « zzz »/.test(Q3.t)&&Q3.n==='Aucune prop firm'&&Q3.cpf&&!(await vues()).length,'« zzz » : « Aucune prop firm ne s’appelle « zzz » », le comparateur proposé');
 await p.click('[data-cy="pf:qx"]');await p.waitForTimeout(350);
@@ -322,15 +328,15 @@ await p.click('#sim-cartes .cy2-f[data-cy-f="'+ch+'"] .cy2-q.grand button.m');aw
 ok((await C()).lignes===c8.lignes,'− : la ligne repart');
 
 // 9. Le sommaire : « Ta cagnotte » y mène, le pouce suit ; en haut, « Ton cycle »
-await p.click('#cy2-dock [data-nav="cagnotte"]');await p.waitForTimeout(1500);await posee();
+await p.click('#cy2-dock [data-nav="cagnotte"]');await p.waitForTimeout(1500);await arrivee('rv');await posee();
 const N1=await p.evaluate(()=>({rv:document.getElementById('rv').getBoundingClientRect().top,bas:cy2DockBas()}));
 ok(Math.abs(N1.rv-N1.bas)<=30,'« Ta cagnotte » amène la cagnotte sous la barre ('+Math.round(N1.rv)+' px, la barre finit à '+Math.round(N1.bas)+')');
 ok(await cur()==='cagnotte','le pouce passe sur « Ta cagnotte » (aria-current)');
-await p.click('#cy2-dock [data-nav="tous"]');await p.waitForTimeout(1500);await posee();
+await p.click('#cy2-dock [data-nav="tous"]');await p.waitForTimeout(1500);await attendre(()=>document.getElementById('cy2-plan').getBoundingClientRect().top<innerHeight,null,10000);await posee();
 ok(await cur()==='tous'&&await p.evaluate(()=>document.getElementById('cy2-plan').getBoundingClientRect().top<innerHeight),'« Tous tes cycles » y mène');
 await p.evaluate(()=>scrollTo(0,0));await p.waitForTimeout(700);await posee();
 ok(await cur()==='cycle','revenu en haut, le sommaire repasse sur « Ton cycle »');
-await p.click('#cy2-dock [data-nav="firmes"]');await p.waitForTimeout(1500);await posee();
+await p.click('#cy2-dock [data-nav="firmes"]');await p.waitForTimeout(1500);await arrivee('cy2-pf-h');await posee();
 const N2=await p.evaluate(()=>({t:document.getElementById('cy2-pf-h').getBoundingClientRect().top,bas:cy2DockBas()}));
 ok(Math.abs(N2.t-N2.bas)<=30&&await cur()==='firmes','« Prop firms » amène le titre des prop firms sous la barre');
 await p.evaluate(()=>scrollTo(0,0));await p.waitForTimeout(600);await posee();
@@ -374,7 +380,9 @@ const TR=await p.evaluate(()=>{const s=document.getElementById('cy2-plan'), r=s.
 ok(TR.l&&TR.st==='À lancer'&&TR.date&&TR.fa&&TR.fc&&!TR.cv,'une tranche : sous la ligne de son cycle, sa date, « À lancer », « C’est acheté » et « Clore » ('+TR.t+')');
 await p.evaluate(()=>document.getElementById('cy2-plan').scrollIntoView({block:'center'}));await p.waitForTimeout(400);
 await shot('plan',false);
-await p.click('#cy2-plan [data-cy="pl:c2"]');await p.waitForTimeout(1800);await posee();
+await p.click('#cy2-plan [data-cy="pl:c2"]');await p.waitForTimeout(1800);
+// le défilement doux remonte de 9 000 px : sous une forte charge il peut durer, on attend qu'il arrive (8 s au plus) avant de mesurer
+await attendre(()=>{const s=document.getElementById('cy2-salle');return !!s&&Math.abs(s.getBoundingClientRect().top-cy2DockBas())<=34},null,8000);await posee();
 const CV=await p.evaluate(()=>{const s=document.getElementById('cy2-salle'), cv=s.querySelector('.rv-couv.cag'), D=cy2Donnees(), X=rvCalc(D), o=X.T.liste.find(z=>z.c.id==='c2');
   const sw=s.querySelector('[data-cy="rv:cag"]');
   return {nom:panierCalc().P.nom,cag:!!cv,b:cv?cv.querySelector('.rv-couv-ht b').textContent:'',em:cv?cv.querySelector('.rv-couv-ht em').textContent:'',st:cv?(cv.querySelector('.rv-st')||{}).textContent:'',
@@ -410,7 +418,8 @@ await p.evaluate(()=>scrollTo(0,0));await p.waitForTimeout(300);
 await p.evaluate(()=>document.querySelector('#cy2-salle .cyc-act .cyc-ic').click());
 await p.waitForSelector('.jda-ov:not(.sort) .jda-in');await p.waitForTimeout(150);
 await p.fill('.jda-in','Vague d’octobre');await p.keyboard.press('Enter');
-const ren=await attendre(()=>{const m=document.querySelector('#cy2-salle .cy2-s-mot');return !!m&&m.textContent==='Vague d’octobre'&&getUserData().cycles.liste[0].nom==='Vague d’octobre'});
+const ren=await attendre(()=>{const m=document.querySelector('#cy2-salle .cy2-s-mot'), b=document.querySelector('#cy2-dock .cy2-dock-tot b');
+  return !!m&&m.textContent==='Vague d’octobre'&&getUserData().cycles.liste[0].nom==='Vague d’octobre'&&!!b&&b.textContent==='Vague d’octobre'},null,12000);
 ok(ren&&await p.evaluate(()=>document.querySelector('#cy2-dock .cy2-dock-tot b').textContent==='Vague d’octobre'),'renommer : fenêtre maison, le nom, le mot géant et la barre suivent');
 await p.evaluate(()=>{const b=document.querySelector('#cy2-salle .cyc-tabs .cyc-t:last-child');b.click()});await p.waitForTimeout(500);
 await p.evaluate(()=>document.querySelector('#cy2-salle .cyc-act .cyc-ic.ko').click());
@@ -434,7 +443,7 @@ const vide=await p.evaluate(()=>({vide:!!document.querySelector('#cy2-salle.t-vi
 ok(vide.vide&&vide.titre==='Ton panier est vide'&&!vide.pan&&vide.pas===3&&vide.n===0,'panier vide : le pupitre le dit, trois gestes');
 ok(!vide.add&&!vide.couv&&vide.dv==='vide','ni « L’addition » ni « Qui le paie » à zéro ; la barre dit « vide »');
 await p.evaluate(()=>document.querySelector('#cy2-salle .cy2-b1').click());
-await p.waitForTimeout(1500);await posee();
+await p.waitForTimeout(1500);await arrivee('cy2-pf-h');await posee();
 const go=await p.evaluate(()=>({t:Math.round(document.getElementById('cy2-pf-h').getBoundingClientRect().top),bas:Math.round(cy2DockBas()),f:document.activeElement&&document.activeElement.getAttribute('data-cy')}));
 ok(/Voir les prop firms/.test(vide.go)&&Math.abs(go.t-go.bas)<=34&&go.f!=='pf:q','« Voir les prop firms » mène aux cartes, sous la barre (titre à '+go.t+' px), sans ouvrir le clavier');
 await p.evaluate(()=>scrollTo(0,0));await p.waitForTimeout(400);
