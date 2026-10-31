@@ -24,7 +24,7 @@
    ══════════════════════════════════════════════════════════════════ */
 var MT={ouvert:false,pref:null,edition:false,choix:false,phase:'',tick:0,minute:0,timers:[],wake:null,titre:'',
   fil:{titres:null,vus:null,neufs:{},rouges:{},err:false,t:0,amorce:false,enCours:false,flashes:{},fr:{},trKo:false},agenda:{evts:null,faibles:null,sem:null,err:false,t:0},cotes:{c:null,err:false,t:0},
-  niveaux:{n:null,err:false,t:0},direct:{d:null,err:false,t:0,enCours:false,sig:''},resultats:{r:null,t:0},fed:{d:null,err:false,t:0},oblig:{d:null,err:false,t:0},histo:{},oblU:{},ndx:{d:null,err:false,t:0,enCours:false},cal:{jour:null,pos:null,posJ:null,filtres:false,J:[],sel:''},grCles:{},
+  niveaux:{n:null,err:false,t:0},direct:{d:null,err:false,t:0,enCours:false,sig:''},resultats:{r:null,t:0},fed:{d:null,err:false,t:0},oblig:{d:null,err:false,t:0},histo:{},oblU:{},ndx:{d:null,err:false,t:0,enCours:false},cal:{jour:null,pos:null,posJ:null,J:[],sel:'',n:0,cpx:{},pf:{}},grCles:{},
   cartePosee:'',prise:null,glisse:null,etroit:false,ro:null,cw:0};
 var MT_CLE='jd-mt';
 /* Chaque bloc a sa couleur d'identité (c), comme chaque firme a la sienne dans Cycles : contour, liseré du haut,
@@ -100,7 +100,9 @@ var MT_ICO={
   chaine:'<path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/>',
   agenda:'<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
   obligation:'<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 16l3-3.5 2.5 2 3-4"/><path d="M8 7.5h6"/>',
-  livre:'<path d="M4.5 19V5a2 2 0 0 1 2-2h13v14h-13a2 2 0 0 0-2 2 2 2 0 0 0 2 2h13v-4"/><path d="M8.5 7h7M8.5 10.5h5"/>'
+  livre:'<path d="M4.5 19V5a2 2 0 0 1 2-2h13v14h-13a2 2 0 0 0-2 2 2 2 0 0 0 2 2h13v-4"/><path d="M8.5 7h7M8.5 10.5h5"/>',
+  // Le globe : « Tous » les pays du calendrier, et les annonces qui concernent le monde entier (réunions du FMI…).
+  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>'
 };
 function mtIco(k){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(MT_ICO[k]||'')+'</svg>'}
 
@@ -346,7 +348,7 @@ function mtOuvrir(){
   var el=document.getElementById('mt');
   if(!el){el=document.createElement('div');el.id='mt';el.setAttribute('data-casse','non');el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Mode Trading');document.body.appendChild(el)}
   MT.ouvert=true;MT.edition=false;MT.choix=false;MT.phase='';MT.cartePosee='';MT.titre=document.title;
-  MT.fil.amorce=false;MT.cal.jour=null;MT.cal.pos=MT.cal.posJ=null;MT.cal.filtres=false;MT.carteV=null;
+  MT.fil.amorce=false;MT.cal.jour=null;MT.cal.pos=MT.cal.posJ=null;MT.cal.pf={};MT.carteV=null;
   if(typeof mtAssistantOuvrir==='function')mtAssistantOuvrir();
   document.documentElement.classList.add('mt-actif');
   mtCharpente();
@@ -405,7 +407,6 @@ function mtClavier(e){
   if(typeof mtBibEchap==='function'&&mtBibEchap()){e.preventDefault();e.stopPropagation();return}
   // La carte du Nasdaq 100 : un secteur ouvert en grand revient à tous les secteurs (le focus est dans la carte).
   if(typeof mtHmEchap==='function'&&mtHmEchap()){e.preventDefault();e.stopPropagation();return}
-  if(MT.cal.filtres){MT.cal.filtres=false;mtRendreBloc('chrono');var fb=document.querySelector('#mt [data-mf="cal-f"]');if(fb)try{fb.focus({preventScroll:true})}catch(_){}e.preventDefault();return}
   if(MT.choix){MT.choix=false;mtRendreBloc('comptes');e.preventDefault();return}
   if(MT.edition){mtEdition(false);e.preventDefault();return}
   if(document.fullscreenElement)return;
@@ -1143,8 +1144,11 @@ function mtB_chrono(el,x){
   // Puis le calendrier complet (api/agenda), jour par jour (il remplace « Aujourd'hui » et « Ensuite »).
   h+=mtCalHTML(now,N);
   el.innerHTML=h;
+  // Les rangées « Pays » et « Impact » reprennent tout de suite où le trader les avait fait défiler, sans saut visible (la
+  // mise en page qu'il faut pour cela, mtSuivre la demande de toute façon juste après pour un bloc à hauteur libre).
+  mtCalRailsPoser(el);
   // La liste se place à l'image suivante, avant d'être peinte (sans forcer la mise en page de toute la salle à chaque
-  // redessin) ; quand le bloc change de taille (un geste, une transition), elle se recale avec lui.
+  // redessin) ; quand le bloc change de taille (un geste, une transition), elle se recale avec lui (les rangées aussi).
   if(!el._mtCal){el._mtCal=true;requestAnimationFrame(function(){el._mtCal=false;mtCalPlacer(el)})}
   if(!el._mtRo&&window.ResizeObserver){el._mtRo=new ResizeObserver(function(){mtCalPlacer(el)});el._mtRo.observe(el)}
 }
@@ -1152,6 +1156,7 @@ function mtB_chrono(el,x){
    « Maintenant », l'annonce d'avant au-dessus) et la suit au fil des redessins ; dès que le trader la fait défiler
    lui-même, elle reste où il l'a mise pour ce jour-là (un redessin du fil, toutes les 30 s, ne la remonte plus). */
 function mtCalPlacer(el){
+  mtCalRailsPoser(el);
   var ul=el&&el.querySelector('.mt-cal ul');if(!ul)return;
   var max=ul.scrollHeight-ul.clientHeight;
   if(max>1){
@@ -1175,13 +1180,67 @@ function mtCalDefile(ul){
 /* ══════════ Le calendrier économique, jour par jour (api/agenda) ══════════
    Dans le bloc du chrono, sous la pièce maîtresse : toutes les annonces de la semaine (et de la suivante quand
    l'agenda la publie), toutes devises, tous impacts. Les jours en pastilles (L M M J V avec la date ;
-   aujourd'hui par défaut ; ‹ › et les flèches du clavier), des filtres d'impact et de devises (USD par défaut,
-   gardés dans pref.cal), heure de Paris, la ligne « maintenant », les annonces passées éteintes, la prochaine mise
-   en avant avec son compte à rebours ; prévu, précédent et réel (lu dans le fil (api/fil), mtResultat).
-   Au-delà de ce que l'agenda a publié, la semaine suivante montre les grandes annonces américaines du
-   calendrier de Minotor (MACRO_CAL). */
-var MT_DEVISES=['USD','EUR','GBP','JPY','CAD','AUD','NZD','CHF','CNY'];
-var MT_IMPACTS=[['High','Fort','fort'],['Medium','Moyen','moyen'],['Low','Faible','faible'],['Holiday','Férié','ferie']];
+   aujourd'hui par défaut ; ‹ › et les flèches du clavier), puis deux rangées toujours visibles (demande de
+   l'utilisateur, 31 octobre 2026 : « améliorer le filtrage par pays qu'il soit plus visible ») — « Pays » : Tous,
+   puis neuf pays, chacun avec son drapeau dessiné par Minotor, son code et le nombre de ses annonces du jour ;
+   « Impact » : Fort · Moyen · Faible · Férié —, les États-Unis seuls par défaut, gardés dans pref.cal. Puis la
+   liste, heure de Paris : l'impact en barres de niveau (« le niveau d'importance rouge, orange ou jaune » : 3
+   barres rouges, 2 orange, 1 jaune ; le férié en page de calendrier grise), le pays, la ligne « maintenant », les
+   annonces passées éteintes, la prochaine mise en avant avec son compte à rebours ; prévu, précédent et réel (lu
+   dans le fil (api/fil), mtResultat). Le filtre ne vaut que pour la liste : le chrono, le compte à rebours, le
+   briefing et les bulles restent sur les annonces américaines (mtEvts). Au-delà de ce que l'agenda a publié, la
+   semaine suivante montre les grandes annonces américaines du calendrier de Minotor (MACRO_CAL). */
+/* Les drapeaux, dessinés par Minotor (18 × 12, simplifiés pour se lire de 16 à 20 px ; aucune image d'un autre
+   site) et posés en <img> : jamais un emoji, que Windows ne dessine pas en drapeau. */
+function mtEtoile(cx,cy,r,f,s){
+  var p=[];
+  for(var i=0;i<10;i++){var a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.42:r;p.push((cx+q*Math.cos(a)).toFixed(2)+' '+(cy+q*Math.sin(a)).toFixed(2))}
+  return '<path d="M'+p.join('L')+'Z" fill="'+f+'"'+(s?' stroke="'+s+'" stroke-width=".35" stroke-linejoin="round"':'')+'/>';
+}
+var MT_DRAP_UJ='<path d="M0 0h18v12H0z" fill="#012169"/><path d="M0 0l18 12M18 0L0 12" stroke="#fff" stroke-width="2.6"/><path d="M0 0l18 12M18 0L0 12" stroke="#C8102E" stroke-width="1"/>'
+  +'<path d="M9 0v12M0 6h18" stroke="#fff" stroke-width="4"/><path d="M9 0v12M0 6h18" stroke="#C8102E" stroke-width="2.4"/>';
+/* Les pays du calendrier, dans l'ordre des rangées : [devise, pays, monnaie, drapeau]. */
+var MT_PAYS_CAL=[
+  ['USD','États-Unis','dollar','<path d="M0 0h18v12H0z" fill="#fff"/><path d="M0 0h18v1.72H0zM0 3.43h18v1.71H0zM0 6.86h18v1.71H0zM0 10.28h18V12H0z" fill="#B22234"/><path d="M0 0h8v6.86H0z" fill="#3C3B6E"/>'
+    +'<g fill="#fff"><circle cx="1.6" cy="1.5" r=".45"/><circle cx="4" cy="1.5" r=".45"/><circle cx="6.4" cy="1.5" r=".45"/><circle cx="2.8" cy="3.4" r=".45"/><circle cx="5.2" cy="3.4" r=".45"/>'
+    +'<circle cx="1.6" cy="5.3" r=".45"/><circle cx="4" cy="5.3" r=".45"/><circle cx="6.4" cy="5.3" r=".45"/></g>'],
+  ['EUR','Zone euro','euro','<path d="M0 0h18v12H0z" fill="#003399"/>'+[0,1,2,3,4,5,6,7,8,9,10,11].map(function(i){var a=i*Math.PI/6;return mtEtoile(9+3.7*Math.cos(a),6+3.7*Math.sin(a),.75,'#FFCC00')}).join('')],
+  ['GBP','Royaume-Uni','livre sterling',MT_DRAP_UJ],
+  ['JPY','Japon','yen','<path d="M0 0h18v12H0z" fill="#fff"/><circle cx="9" cy="6" r="3.6" fill="#BC002D"/>'],
+  ['CNY','Chine','yuan','<path d="M0 0h18v12H0z" fill="#DE2910"/>'+mtEtoile(3.4,3.2,2.1,'#FFDE00')+[[6.6,1.3],[7.8,2.7],[7.8,4.5],[6.6,5.9]].map(function(c){return mtEtoile(c[0],c[1],.75,'#FFDE00')}).join('')],
+  ['CAD','Canada','dollar canadien','<path d="M0 0h18v12H0z" fill="#fff"/><path d="M0 0h4.5v12H0zM13.5 0H18v12h-4.5z" fill="#D80621"/>'
+    +'<path d="M9 2.1l.75 1.45.85-.35-.35 2.05 1.15-1.05.3.75 1.2-.25-.4 1.35.55.3L11.1 8.1l.3.75-2.05-.3V10h-.7V8.55l-2.05.3.3-.75L4.95 6.35l.55-.3-.4-1.35 1.2.25.3-.75 1.15 1.05-.35-2.05.85.35z" fill="#D80621"/>'],
+  ['CHF','Suisse','franc suisse','<path d="M0 0h18v12H0z" fill="#DA291C"/><path d="M7.9 2.2h2.2v2.7h2.7v2.2h-2.7v2.7H7.9V7.1H5.2V4.9h2.7z" fill="#fff"/>'],
+  ['AUD','Australie','dollar australien','<path d="M0 0h18v12H0z" fill="#012169"/><g transform="scale(.5)">'+MT_DRAP_UJ+'</g>'+mtEtoile(4.5,9.2,1.35,'#fff')
+    +[[13.6,2.4,.75],[11.4,5.6,.75],[15.6,5,.75],[13.6,9.9,.8],[14.7,7.1,.45]].map(function(c){return mtEtoile(c[0],c[1],c[2],'#fff')}).join('')],
+  ['NZD','Nouvelle-Zélande','dollar néo-zélandais','<path d="M0 0h18v12H0z" fill="#012169"/><g transform="scale(.5)">'+MT_DRAP_UJ+'</g>'
+    +[[13.6,2.6,.95],[11.6,5.7,.85],[15.6,5.2,.8],[13.6,9.6,1]].map(function(c){return mtEtoile(c[0],c[1],c[2],'#CC142B','#fff')}).join('')]
+];
+var MT_DEVISES=MT_PAYS_CAL.map(function(x){return x[0]});
+var MT_PAYS_DE={};MT_PAYS_CAL.forEach(function(x){MT_PAYS_DE[x[0]]=x});
+// Chaque drapeau en adresse data: (calculée une fois) ; une devise inconnue prend un drapeau gris neutre.
+var MT_DRAP_URI={};
+MT_PAYS_CAL.concat([['?','','','<path d="M0 0h18v12H0z" fill="#8E8E93"/>']]).forEach(function(x){
+  MT_DRAP_URI[x[0]]='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 12">'+x[3]+'</svg>')});
+function mtDrapeau(c){return '<img class="mt-drap" alt="" draggable="false" src="'+(MT_DRAP_URI[c]||MT_DRAP_URI['?'])+'">'}
+// Une annonce de tous les pays (pays « All » : réunions du FMI…) : « Monde », avec le globe.
+function mtPaysNom(c){return c==='All'?'Monde':MT_PAYS_DE[c]?MT_PAYS_DE[c][1]:String(c||'')}
+function mtCalMarque(c){return c==='All'?'<svg class="mt-glo" viewBox="0 0 24 24" aria-hidden="true">'+MT_ICO.globe+'</svg>':mtDrapeau(c)}
+/* L'impact d'une annonce (k = mtImpK(e)) en barres de niveau, comme un signal : 3 barres rouges (fort), 2 orange
+   (moyen), 1 jaune (faible) ; le férié, une page de calendrier grise. La couleur n'est jamais seule à le dire : le nombre
+   de barres le dit aussi, et le lecteur d'écran entend « impact fort » (mtImpMot). Aussi dans la plaque d'explication
+   d'une annonce (news.js). */
+var MT_IMP_BARRES=[[0,7,5],[5.4,3.5,8.5],[10.8,0,12]];
+function mtImpGlyphe(k){
+  if(k==='Holiday')return '<svg class="mt-imp ferie" viewBox="0 0 14 12" aria-hidden="true"><rect x="1.5" y="1.5" width="11" height="9.5" rx="2"/><path d="M1.5 5h11"/></svg>';
+  var n=k==='High'?3:k==='Medium'?2:1;
+  return '<svg class="mt-imp '+(n===3?'fort':n===2?'moyen':'faible')+'" viewBox="0 0 14 12" aria-hidden="true">'
+    +MT_IMP_BARRES.map(function(b,i){return '<rect x="'+b[0]+'" y="'+b[1]+'" width="3.2" height="'+b[2]+'" rx="1"'+(i<n?' class="on"':'')+'/>'}).join('')+'</svg>';
+}
+function mtImpMot(k){return k==='High'?'impact fort':k==='Medium'?'impact moyen':k==='Holiday'?'jour férié':'impact faible'}
+// [clé de l'agenda, libellé de la pastille, classe, bulle, nom lu par un lecteur d'écran].
+var MT_IMPACTS=[['High','Fort','fort','Rouge : fort impact, les annonces qui font le plus bouger le marché','Impact fort'],['Medium','Moyen','moyen','Orange : impact moyen','Impact moyen'],
+  ['Low','Faible','faible','Jaune : impact faible','Impact faible'],['Holiday','Férié','ferie','Gris : jour férié','Jours fériés']];
 var MT_JOURS_C=['D','L','M','M','J','V','S'];
 function mtCalPropre(c){
   c=c&&typeof c==='object'?c:{};
@@ -1217,9 +1276,40 @@ function mtCalSel(J,auj){
   if(J.indexOf(auj)>=0)return auj;
   return J.filter(function(d){return d>auj})[0]||J[J.length-1]||auj;
 }
+// Ce que montre le calendrier, en mots (lu par un lecteur d'écran) : « États-Unis et zone euro · tous impacts », « Tous les pays · fort, moyen ».
 function mtCalResume(F){
-  var d=!F.dev?'Toutes devises':F.dev.join(', '),i=F.imp.length===MT_IMPACTS.length?'tous impacts':MT_IMPACTS.filter(function(x){return F.imp.indexOf(x[0])>=0}).map(function(x){return x[1].toLowerCase()}).join(', ');
+  var P=!F.dev?['Tous les pays']:F.dev.map(function(c,i){var n=mtPaysNom(c);return i&&n==='Zone euro'?'zone euro':n});
+  var d=P.length<2?P.join(''):P.slice(0,-1).join(', ')+' et '+P[P.length-1];
+  var i=F.imp.length===MT_IMPACTS.length?'tous impacts':MT_IMPACTS.filter(function(x){return F.imp.indexOf(x[0])>=0}).map(function(x){return x[1].toLowerCase()}).join(', ');
   return d+' · '+i;
+}
+function mtCalNb(n){return n?n+' annonce'+(n>1?'s':'')+' ce jour-là':'aucune annonce ce jour-là'}
+/* Les rangées « Pays » et « Impact », toujours visibles : chacune une barre d'outils (un seul arrêt de Tab, ← → Début Fin
+   d'un bouton à l'autre sans rien choisir, Espace ou Entrée choisit), qui défile au doigt quand la place manque. Un pays dit
+   le nombre de ses annonces du jour (avec le filtre d'impact) ; sans annonce, il pâlit et reste cliquable. */
+function mtCalFltHTML(D,F){
+  var garde=function(e){return F.imp.indexOf(mtImpK(e))>=0};
+  var nb=function(c){return D.filter(function(e){return garde(e)&&(c==='*'||e.pays===c)}).length};
+  var barre=function(r,nom,lbl,B){
+    // Le seul arrêt de Tab de la barre : le dernier bouton de la barre qui a eu le focus (MT.cal.pf, une mémoire par barre,
+    // oubliée à l'ouverture de la salle), sinon le premier choisi, sinon le premier.
+    var k=B.findIndex(function(b){return b.mf===MT.cal.pf[r]});if(k<0)k=B.findIndex(function(b){return b.on});if(k<0)k=0;
+    return '<div class="mt-cal-'+(r==='p'?'pays':'imp')+'" role="toolbar" aria-label="'+lbl+'" onkeydown="mtCalBarreTouche(event)">'
+      +'<span class="mt-cal-lbl" aria-hidden="true">'+nom+'</span><div class="mt-cal-rail" data-r="'+r+'" onscroll="mtCalRail(this)">'
+      +B.map(function(b,x){return '<button type="button" class="mt-chip mt-cal-chip'+(b.on?' on':'')+(b.vide?' vide':'')+'" aria-pressed="'+b.on+'" data-mf="'+b.mf+'" tabindex="'+(x===k?0:-1)+'"'
+        +' onfocus="MT.cal.pf.'+r+'=this.dataset.mf" data-tip="'+esc(b.tip)+'" aria-label="'+esc(b.aria)+'" onclick="'+b.clic+'">'+b.h+'</button>'}).join('')
+      // À la souris (une molette ne fait pas défiler en largeur) : une flèche de verre de chaque côté où il reste des pastilles.
+      // Le clavier passe par les flèches de la barre : elles n'ont pas d'arrêt de Tab et le lecteur d'écran les ignore.
+      +'</div><span class="mt-cal-fl g" aria-hidden="true" onclick="mtCalDefiler(this,-1)">'+mtIco('gauche')+'</span><span class="mt-cal-fl d" aria-hidden="true" onclick="mtCalDefiler(this,1)">'+mtIco('droite')+'</span></div>';
+  };
+  var n0=nb('*');
+  var P=[{mf:'cal-d-tout',on:!F.dev,tip:'Les annonces de tous les pays',aria:'Tous les pays : '+mtCalNb(n0),clic:"mtCalDevise('*')",
+    h:'<svg viewBox="0 0 24 24" aria-hidden="true">'+MT_ICO.globe+'</svg><span>Tous</span>'+(n0?'<em>'+n0+'</em>':'')}].concat(MT_PAYS_CAL.map(function(x){
+      var c=x[0],n=nb(c);
+      return {mf:'cal-d-'+c,on:!!F.dev&&F.dev.indexOf(c)>=0,vide:!n,tip:x[1]+' · '+x[2],aria:x[1]+' ('+c+') : '+mtCalNb(n),clic:"mtCalDevise('"+c+"')",
+        h:mtDrapeau(c)+'<b>'+c+'</b>'+(n?'<em>'+n+'</em>':'')}}));
+  var I=MT_IMPACTS.map(function(x){return {mf:'cal-i-'+x[0],on:F.imp.indexOf(x[0])>=0,tip:x[3],aria:x[4],clic:"mtCalImpact('"+x[0]+"')",h:mtImpGlyphe(x[0])+'<span>'+x[1]+'</span>'}});
+  return '<div class="mt-cal-flt" data-carre>'+barre('p','Pays','Pays des annonces',P)+barre('i','Impact','Impact des annonces',I)+'</div>';
 }
 function mtCalHTML(now,N){
   var P=mtPref(),F=P.cal,A=MT.agenda,auj=mtParts(now,'Europe/Paris').iso;
@@ -1230,10 +1320,13 @@ function mtCalHTML(now,N){
   var D=deJour(sel),G=D.filter(function(e){return mtCalGarde(e,F)}).sort(function(a,b){
     var fa=a.impact==='Holiday',fb=b.impact==='Holiday';if(fa!==fb)return fa?-1:1;
     return a.ts-b.ts||rang[mtImpK(a)]-rang[mtImpK(b)]||(a.pays===b.pays?0:a.pays==='USD'?-1:b.pays==='USD'?1:String(a.pays).localeCompare(b.pays))});
+  MT.cal.n=G.length;
   var jtxt=function(d,o){return new Date(d+'T12:00:00Z').toLocaleDateString('fr-FR',Object.assign({timeZone:'UTC'},o))};
   // Les jours de la semaine du jour choisi, en pastilles : la lettre, la date, un point par annonce forte (avec tes filtres).
   var lun=mtLundi(sel),S=J.filter(function(d){return mtLundi(d)===lun}),i=J.indexOf(sel);
-  var h='<div class="mt-st mt-cal-st">'+mtIco('agenda')+'<span>Le calendrier</span><em>'+(G.length?G.length+' annonce'+(G.length>1?'s':''):'')+'</em></div>'
+  // Le titre dit le jour montré et ce qu'il compte : « Mercredi 14 oct. · 9 annonces ».
+  var dj=jtxt(sel,{weekday:'long',day:'numeric',month:'short'});dj=dj.charAt(0).toUpperCase()+dj.slice(1);
+  var h='<div class="mt-st mt-cal-st">'+mtIco('agenda')+'<span>Le calendrier</span><em>'+esc(dj)+(G.length?' · '+G.length+' annonce'+(G.length>1?'s':''):'')+'</em></div>'
     +'<div class="mt-cj"><button type="button" class="mt-cj-fl" data-mf="cal-prec" onclick="mtCalDecaler(-1)" aria-label="Jour précédent"'+(i<=0?' disabled':'')+'>'+mtIco('gauche')+'</button>'
     +'<div class="mt-cj-l" role="tablist" aria-label="Jours du calendrier" onkeydown="mtCalClavier(event)">'+S.map(function(d){
       var Ev=deJour(d).filter(function(e){return mtCalGarde(e,F)}),f=Ev.filter(function(e){return e.impact==='High'}).length,on=d===sel;
@@ -1242,17 +1335,9 @@ function mtCalHTML(now,N){
         +'<small>'+MT_JOURS_C[mtWd(d)]+'</small><b>'+(+d.slice(8,10))+'</b><i class="mt-cj-p" aria-hidden="true">'+(f?new Array(Math.min(f,3)+1).join('<i></i>'):'')+'</i></button>';
     }).join('')+'</div>'
     +'<button type="button" class="mt-cj-fl" data-mf="cal-suiv" onclick="mtCalDecaler(1)" aria-label="Jour suivant"'+(i>=J.length-1?' disabled':'')+'>'+mtIco('droite')+'</button></div>';
-  // Les filtres : un bouton qui dit ce qui est montré, et le panneau des pastilles.
-  h+='<div class="mt-cf"><button type="button" class="mt-cf-b'+(MT.cal.filtres?' on':'')+'" data-mf="cal-f" aria-expanded="'+MT.cal.filtres+'" aria-controls="mt-cf-p" onclick="mtCalFiltres()">'
-      +mtIco('filtre')+'<span>Filtres</span><em>'+esc(mtCalResume(F))+'</em>'+mtIco(MT.cal.filtres?'haut':'bas')+'</button>'
-    +'<span class="mt-cf-j">'+esc(jtxt(sel,{weekday:'long',day:'numeric',month:'long'}))+'</span></div>';
-  if(MT.cal.filtres)h+='<div class="mt-cf-p" id="mt-cf-p" role="group" aria-label="Filtres du calendrier">'
-    +'<div class="mt-cf-g"><span>Impact</span><div>'+MT_IMPACTS.map(function(x){var on=F.imp.indexOf(x[0])>=0;
-      return '<button type="button" class="mt-chip mt-cf-c'+(on?' on':'')+'" aria-pressed="'+on+'" data-mf="cal-i-'+x[0]+'" onclick="mtCalImpact(\''+x[0]+'\')"><i class="mt-pt '+x[2]+'" aria-hidden="true"></i>'+x[1]+'</button>'}).join('')+'</div></div>'
-    +'<div class="mt-cf-g"><span>Devises</span><div><button type="button" class="mt-chip mt-cf-c'+(!F.dev?' on':'')+'" aria-pressed="'+!F.dev+'" data-mf="cal-d-tout" onclick="mtCalDevise(\'*\')">Toutes</button>'
-      +MT_DEVISES.map(function(d){var on=!!F.dev&&F.dev.indexOf(d)>=0;
-      return '<button type="button" class="mt-chip mt-cf-c dev'+(on?' on':'')+'" aria-pressed="'+on+'" data-mf="cal-d-'+d+'" onclick="mtCalDevise(\''+d+'\')">'+d+'</button>'}).join('')+'</div></div></div>';
-  // La liste du jour : heure (Paris), impact, devise, annonce et sa glose, réel / prévu / précédent.
+  // Les rangées « Pays » et « Impact », toujours visibles.
+  h+=mtCalFltHTML(D,F);
+  // La liste du jour : heure (Paris), impact, pays, annonce et sa glose, réel / prévu / précédent.
   var ajd=sel===auj,passes=G.filter(function(e){return e.ts<=now&&e.impact!=='Holiday'&&!e.macro});
   var R={};passes.forEach(function(e){var r=mtResultat(e);if(r)R[e.id]=r});
   var reel=Object.keys(R).length>0||passes.some(function(e){return now-e.ts<30*60000&&(e.prevu||e.prec)});
@@ -1260,13 +1345,17 @@ function mtCalHTML(now,N){
   var num=function(v,c){return '<em class="mt-cal-v'+(c?' '+c:'')+'">'+(v?esc(v):'')+'</em>'};
   var ligne=function(e){
     var fe=e.impact==='Holiday',passe=!fe&&e.ts<=now,r=R[e.id]||null,gl=mtGlose(e.titre),pr=proch&&e.ts===proch.ts,dd=e.ts-now,cpt=pr&&e===proch;
-    var pays=e.pays==='All'?'Tous':e.pays;
+    var k=mtImpK(e),pn=mtPaysNom(e.pays),pd=MT_PAYS_DE[e.pays];
     return '<li class="'+mtImpact(e)+(passe?' passe':'')+(pr?' prochain':'')+(N&&N.ts===e.ts&&!fe?' cible':'')+(e.macro?' macro':'')+'">'
       +'<time>'+(fe?'<span class="mt-cal-fe">Férié</span>':mtHM(e.ts))+(cpt?'<small '+(dd<3600e3?'data-mt-chrono="'+e.ts+'">'+mtChrono(dd):'data-mt-dans="'+e.ts+'">'+mtDuree(dd))+'</small>':'')+'</time>'
-      +'<i class="mt-cal-i" aria-hidden="true"></i><code class="mt-cal-d" aria-label="'+esc(pays)+'">'+esc(pays)+'</code>'
+      // L'impact en barres de niveau, puis le drapeau et le code du pays (son nom et sa monnaie dans la bulle) ; tous deux dits
+      // au lecteur d'écran à la fin de l'annonce (.mt-sr). Un clic sur le drapeau ouvre l'annonce, comme le reste de la ligne.
+      +'<span class="mt-cal-i" aria-hidden="true">'+mtImpGlyphe(k)+'</span>'
+      +'<span class="mt-cal-d" aria-hidden="true" data-tip="'+esc(e.pays==='All'?'Monde · toutes les devises':pd?pd[1]+' · '+pd[2]:pn)+'" onclick="mtCalLigne(this)">'+mtCalMarque(e.pays)
+        +'<code>'+esc(e.pays==='All'?'Monde':e.pays)+'</code></span>'
       // Un clic sur l'annonce l'explique (news.js) : ce que c'est, ce qu'elle fait d'habitude au Nasdaq, le chiffre une fois tombé.
       +(typeof mtNxCal==='function'?'<button type="button" class="mt-cal-t" data-id="'+esc(e.id)+'" data-mf="cal-t-'+esc(e.id)+'" aria-haspopup="dialog" onclick="mtNxCal(this.dataset.id)">':'<span class="mt-cal-t">')
-        +'<b>'+esc(e.titre)+'</b>'+(gl?'<small>'+esc(gl)+'</small>':'')+(typeof mtNxCal==='function'?'</button>':'</span>')
+        +'<b>'+esc(e.titre)+'</b>'+(gl?'<small>'+esc(gl)+'</small>':'')+'<span class="mt-sr"> · '+mtImpMot(k)+(pn?' · '+esc(pn):'')+'</span>'+(typeof mtNxCal==='function'?'</button>':'</span>')
       +(r?'<em class="mt-cal-r rl '+r.ecart+'" data-tip="'+({haut:'Au-dessus des attentes',bas:'En dessous des attentes',egal:'Conforme aux attentes'}[r.ecart]||'Publié')+'">'+esc(r.actuel)+'</em>'
         :num(passe&&ajd&&(e.prevu||e.prec)&&now-e.ts<30*60000?'…':'','rl'))
       +num(r&&r.prevu||e.prevu,'pv')+num(r&&r.prec||e.prec,'pr')+'</li>';
@@ -1278,7 +1367,7 @@ function mtCalHTML(now,N){
       lis.push(ligne(e));
     });
     if(!posee&&ajd)lis.push(mtCalMaintenant(now));
-    h+='<div class="mt-cal'+(reel?' avec-reel':'')+'" data-carre><div class="mt-cal-th" aria-hidden="true"><span>Heure</span><span></span><span>Devise</span><span>Annonce</span><span class="rl">Réel</span><span class="pv">Prévu</span><span class="pr">Préc.</span></div>'
+    h+='<div class="mt-cal'+(reel?' avec-reel':'')+'" data-carre><div class="mt-cal-th" aria-hidden="true"><span>Heure</span><span></span><span>Pays</span><span>Annonce</span><span class="rl">Réel</span><span class="pv">Prévu</span><span class="pr">Préc.</span></div>'
       +'<ul aria-label="'+esc('Annonces du '+jtxt(sel,{weekday:'long',day:'numeric',month:'long'}))+'" onscroll="mtCalDefile(this)">'+lis.join('')+'</ul></div>';
   }else{
     var cache=D.length-G.length,suite=J.slice(i+1).find(function(d){return deJour(d).some(function(e){return mtCalGarde(e,F)})});
@@ -1308,23 +1397,66 @@ function mtCalClavier(e){
   MT.cal.jour=J[k];mtRendreBloc('chrono');
   var b=document.querySelector('#mt-b-chrono .mt-cj-d[data-j="'+J[k]+'"]');if(b)try{b.focus({preventScroll:true})}catch(_){}
 }
-function mtCalFiltres(){MT.cal.filtres=!MT.cal.filtres;mtRendreBloc('chrono')}
+// Un impact : chaque pastille s'ajoute ou se retire (la dernière reste : jamais une liste vide).
 function mtCalImpact(k){
   var F=mtPref().cal,i=F.imp.indexOf(k);
   if(i>=0){if(F.imp.length>1)F.imp.splice(i,1)}else F.imp.push(k);
   F.imp=MT_IMPACTS.map(function(x){return x[0]}).filter(function(x){return F.imp.indexOf(x)>=0});
-  mtGarder();mtRendreBloc('chrono');
+  mtGarder();mtRendreBloc('chrono');mtCalDit();
 }
-// Une devise : « Toutes » les montre toutes ; sinon chaque pastille s'ajoute ou se retire (la dernière retirée = toutes).
+// Un pays : « Tous » les montre tous ; sinon chaque pastille s'ajoute ou se retire (la dernière retirée = tous).
 function mtCalDevise(d){
   var F=mtPref().cal;
   if(d==='*')F.dev=null;
   else if(!F.dev)F.dev=[d];
   else{var i=F.dev.indexOf(d);if(i>=0)F.dev.splice(i,1);else F.dev.push(d);if(!F.dev.length)F.dev=null}
   if(F.dev)F.dev=MT_DEVISES.filter(function(x){return F.dev.indexOf(x)>=0});
-  mtGarder();mtRendreBloc('chrono');
+  mtGarder();mtRendreBloc('chrono');mtCalDit();
 }
-function mtCalTout(){var P=mtPref();P.cal={dev:null,imp:MT_IMPACTS.map(function(x){return x[0]})};mtGarder();mtRendreBloc('chrono')}
+function mtCalTout(){var P=mtPref();P.cal={dev:null,imp:MT_IMPACTS.map(function(x){return x[0]})};mtGarder();mtRendreBloc('chrono');mtCalDit()}
+// Après un choix, le lecteur d'écran entend ce que montre le calendrier (#mt-vif-p, assistant.js).
+function mtCalDit(){if(typeof mtVif==='function')mtVif('Calendrier : '+mtCalResume(mtPref().cal)+' · '+mtCalNb(MT.cal.n)+'.')}
+// Au clavier, dans une rangée : ← → Début Fin passent d'un bouton à l'autre sans rien choisir (Espace ou Entrée choisit) ;
+// le bouton atteint devient le seul arrêt de Tab de la rangée et se montre (hors du fondu du bord : scroll-padding).
+function mtCalBarreTouche(e){
+  var k=e.key;if(k!=='ArrowLeft'&&k!=='ArrowRight'&&k!=='Home'&&k!=='End')return;
+  var L=[].slice.call(e.currentTarget.querySelectorAll('.mt-cal-chip')),i=L.indexOf(document.activeElement);if(i<0)return;
+  e.preventDefault();
+  var j=k==='ArrowRight'?Math.min(L.length-1,i+1):k==='ArrowLeft'?Math.max(0,i-1):k==='Home'?0:L.length-1;
+  if(j===i)return;
+  L.forEach(function(b,x){b.tabIndex=x===j?0:-1});
+  try{L[j].focus({preventScroll:true})}catch(_){}
+  try{L[j].scrollIntoView({block:'nearest',inline:'nearest'})}catch(_){}
+}
+/* Une rangée qui défile garde sa place d'un redessin à l'autre (MT.cal.cpx, le temps de la visite) ; ce qui dépasse
+   à gauche ou à droite s'efface en fondu (d-g / d-d). */
+function mtCalRail(r){MT.cal.cpx[r.dataset.r]=r.scrollLeft;mtCalRailBords(r)}
+// Une flèche de verre : la rangée avance des deux tiers de sa largeur (sans glisser en mouvement réduit).
+function mtCalDefiler(s,d){
+  var r=s.parentNode&&s.parentNode.querySelector('.mt-cal-rail');if(!r)return;
+  var calme=document.documentElement.classList.contains('v2-calme')||!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+  try{r.scrollBy({left:d*Math.max(80,Math.round(r.clientWidth*.66)),behavior:calme?'auto':'smooth'})}catch(_){r.scrollLeft+=d*Math.max(80,Math.round(r.clientWidth*.66))}
+}
+function mtCalRailBords(r){var max=r.scrollWidth-r.clientWidth;r.classList.toggle('d-g',max>1&&r.scrollLeft>1);r.classList.toggle('d-d',max>1&&r.scrollLeft<max-1)}
+// Après un redessin (ou quand le bloc change de taille) : chaque rangée reprend sa place ; la première fois, le premier
+// pays choisi se voit (juste assez défilé, hors du fondu). Une rangée cachée (un bloc trop bas) ou pas encore à sa largeur
+// (la salle qui se monte) attend le prochain passage (le ResizeObserver du bloc, mtCalPlacer).
+function mtCalRailsPoser(el){
+  if(!el)return;
+  [].forEach.call(el.querySelectorAll('.mt-cal-rail'),function(r){
+    if(r.clientWidth<120)return;
+    var k=r.dataset.r,max=Math.max(0,r.scrollWidth-r.clientWidth),x=MT.cal.cpx[k];
+    if(x==null){
+      var on=r.querySelector('.mt-cal-chip.on'),a=on?on.getBoundingClientRect().left-r.getBoundingClientRect().left+r.scrollLeft:0,b=on?a+on.offsetWidth:0;
+      x=MT.cal.cpx[k]=Math.max(0,Math.min(max,b>r.clientWidth-24?Math.round(b+24-r.clientWidth):0));
+    }
+    x=Math.max(0,Math.min(max,x));
+    if(Math.abs(r.scrollLeft-x)>=1)r.scrollLeft=x;
+    mtCalRailBords(r);
+  });
+}
+// Le drapeau d'une ligne a sa bulle (le pays et sa monnaie) ; un clic dessus ouvre l'annonce, comme le reste de la ligne.
+function mtCalLigne(s){var b=s.parentNode&&s.parentNode.querySelector('button.mt-cal-t');if(b){try{b.focus({preventScroll:true})}catch(_){}b.click()}}
 
 /* ══════════ Tes comptes en séance ══════════ */
 function mtCompte(n){var A=(getUserData()||{}).accounts||{};return A[n]||null}

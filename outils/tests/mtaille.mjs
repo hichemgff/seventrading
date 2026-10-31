@@ -277,9 +277,12 @@ await retablir();B0=await boites();
 await bord('fed','n',0,-120,()=>p.keyboard.press('Escape'));
 B1=await boites();
 ok(JSON.stringify(B0)===JSON.stringify(B1),'Échap pendant le geste : rien n’a bougé');
-// Le coin haut-gauche : le voisin côte à côte (plus haut) rétrécit, le bloc du dessus cède la place.
+// Le coin haut-gauche : le voisin côte à côte (plus haut) rétrécit, le bloc du dessus cède la place. Le geste monte d'au plus
+// 60 px sans passer le bas des niveaux, au-dessus du mouvement dans la colonne que les poids lourds prennent à gauche : la hauteur
+// du chrono, en tête de cette colonne, suit son contenu (ses rangées Pays et Impact, 31 octobre 2026) ; plus haut, les niveaux
+// céderaient aussi une rangée et le mouvement remonterait d'autant — un autre geste que celui-ci.
 B0=await boites();G0=await grille();
-await bord('lourds','nw',-118,-60);
+await bord('lourds','nw',-118,-Math.max(8,Math.min(60,(G0.lourds.y-G0.niveaux.y-G0.niveaux.h)*8-4)));
 B1=await boites();G1=await grille();
 ok(G1.lourds.x===G0.lourds.x-1&&G1.lourds.x+G1.lourds.w===G0.lourds.x+G0.lourds.w&&G1.lourds.y<G0.lourds.y&&G1.mouvement.w===G0.mouvement.w-1&&G1.mouvement.y===G0.mouvement.y&&G1.discipline.h<G0.discipline.h&&!chevauche(B1),
   'le coin haut-gauche des poids lourds : ils gagnent une colonne et montent ('+G0.lourds.y+' → '+G1.lourds.y+') ; le mouvement, côte à côte, rétrécit sans descendre ; la discipline, au-dessus, cède '+(G0.discipline.h-G1.discipline.h)+' rangées');
@@ -521,19 +524,27 @@ await p.keyboard.press('Enter');await tic(400);
 r2=await red();
 ok(r2.dt==='false'&&!r2.det&&r2.focus,'au clavier, Entrée le replie (focus gardé)');
 await capture('chrono','reduite');
-// Posée à la main : le calendrier reste en vue là où la grande carte le cachait ; rien ne déborde, nulle part.
+// Posée à la main : le calendrier reste en vue là où la grande carte le cachait ; rien ne déborde, nulle part. Ses rangées « Pays »
+// et « Impact » (31 octobre 2026) partent par paliers : le titre et « Impact » d'abord (moins de trois lignes à la liste), puis
+// « Pays » (moins de deux), puis le calendrier (pas une ligne entière) — seuils mesurés, trading.css.
 const tailles=[[3,20],[3,28],[3,44],[3,60],[4,20],[4,44],[4,48],[4,66],[6,54],[8,48],[12,18],[12,36],[12,40],[12,60],[8,100]],TR=[];
 for(const [w,h] of tailles){
   await poser('chrono',w,h);
-  const m=await mes('chrono','.mt-ch','.mt-ch-c','.mt-ch-t b','.mt-cal','.mt-cal li:not(.mt-cal-now)','.mt-ch-a','.mt-ch-c','.mt-ch-m','.mt-cal-st','.mt-cf');
+  const m=await mes('chrono','.mt-ch','.mt-ch-c','.mt-ch-t b','.mt-cal','.mt-cal li:not(.mt-cal-now)','.mt-ch-a','.mt-ch-c','.mt-ch-m','.mt-cal-st','.mt-cal-flt','.mt-cal-pays','.mt-cal-imp');
   TR.push({w,h,m,l:await liste()});
 }
-const tx=TR.map(x=>x.w+'×'+x.h+' '+x.m.w+'×'+x.m.h+' carte '+un(x.m,0).h+(un(x.m,3).vu?' cal '+(x.l?x.l.lignes:0)+(un(x.m,8).vu?' avec titre':''):'')+' déb '+x.m.deb+' vide '+x.m.vide);
+const tx=TR.map(x=>x.w+'×'+x.h+' '+x.m.w+'×'+x.m.h+' carte '+un(x.m,0).h+(un(x.m,3).vu?' cal '+(x.l?x.l.lignes:0)+(un(x.m,8).vu?' avec titre':'')+(un(x.m,10).vu?' + pays':'')+(un(x.m,11).vu?' + impact':''):'')+' déb '+x.m.deb+' vide '+x.m.vide);
 ok(TR.every(x=>x.m.deb<=2&&x.m.vide<=40&&un(x.m,1).vu&&un(x.m,1).dans&&un(x.m,2).vu&&un(x.m,2).dans),'carte réduite posée à la main : l’annonce et le compte à rebours toujours en vue, rien ne déborde, pas de grand vide ('+tx.join(' · ')+')');
 const at=(w,h)=>TR.find(x=>x.w===w&&x.h===h);
 ok(['4,44','3,44','12,40','6,54','8,48'].every(k=>{const x=at(...k.split(',').map(Number));return un(x.m,3).vu&&x.l&&x.l.lignes>=2&&!un(x.m,8).vu})
-  &&at(4,66).l.lignes>=4&&un(at(4,66).m,8).vu&&un(at(4,66).m,9).vu&&at(12,60).l.lignes>=3&&at(8,100).l.lignes>=7,
-  'le calendrier reste en vue dès 336 px de haut (304 dans un bloc large ; la grande carte le cachait sous 958 px), son titre et ses filtres quand ils laissent trois lignes à la liste');
+  &&at(4,66).l.lignes>=4&&un(at(4,66).m,10).vu&&at(12,60).l.lignes>=3&&at(8,100).l.lignes>=7&&[8,9,10,11].every(i=>un(at(8,100).m,i).vu),
+  'le calendrier reste en vue dès 336 px de haut (304 dans un bloc large ; la grande carte le cachait sous 958 px), avec son titre et ses rangées Pays et Impact dans un grand bloc');
+// Chaque palier tient sa promesse. Dans un bloc très large (12 colonnes), « Pays » et « Impact » partagent une ligne : « Impact » ne
+// part qu'avec elle.
+const palier=x=>{const cal=un(x.m,3).vu,titre=un(x.m,8).vu,flt=un(x.m,9).vu,pays=un(x.m,10).vu,imp=un(x.m,11).vu,n=x.l?x.l.lignes:0;
+  return !cal?!flt&&!titre:n>=1&&flt===pays&&(!pays||n>=2&&un(x.m,10).dans)&&(!titre||n>=3)&&(x.w===12?imp===pays:imp===titre)};
+ok(TR.every(palier),'chaque palier tient sa promesse : le titre et « Impact » seulement avec trois lignes ou plus à la liste, « Pays » avec deux ou plus, le calendrier avec une ligne au moins'
+  +(TR.every(palier)?'':' — en défaut : '+TR.filter(x=>!palier(x)).map(x=>x.w+'×'+x.h).join(', ')));
 ok(!un(at(3,28).m,3).vu&&!un(at(12,36).m,3).vu&&un(at(3,28).m,7).vu,'un bloc bas garde la carte seule, ses deux lignes');
 ok(['3,20','4,20','12,18'].every(k=>{const x=at(...k.split(',').map(Number));return !un(x.m,7).vu&&!un(x.m,5).vu}),'un bloc tout petit : la carte n’a plus que sa première ligne, l’annonce et son compte à rebours ('+['3,20','4,20','12,18'].map(k=>un(at(...k.split(',').map(Number)).m,0).h+' px').join(', ')+')');
 const W12=at(12,60).m;
