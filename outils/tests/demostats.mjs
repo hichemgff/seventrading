@@ -41,6 +41,8 @@ const lire=host=>p.evaluate(host=>{
   const h=document.getElementById(host);if(!h)return null;
   const c=h.cloneNode(true);
   c.querySelectorAll('.jd-monde').forEach(e=>e.remove());
+  // (au téléphone, le bouton de la rangée collée du Swing nomme la partie qu'on lit : c'est la lecture, pas le contenu — étape 9)
+  c.querySelectorAll('.sws-dk-somm').forEach(e=>e.remove());
   c.querySelectorAll('.st2-b2').forEach(w=>w.replaceWith(...w.childNodes));
   c.querySelectorAll('.st2-tete-m').forEach(e=>e.classList.remove('st2-tete-m'));
   return {txt:c.textContent.replace(/\s+/g,' ').trim(),v:[...c.querySelectorAll('[data-v]')].map(e=>e.dataset.v).join(','),
