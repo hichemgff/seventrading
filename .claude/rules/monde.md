@@ -11,6 +11,10 @@ paths:
 
 Note déplacée de CLAUDE.md le 26 octobre 2026, telle quelle. Elle se charge seule quand Claude lit ou modifie un fichier de ses chemins.
 
+**Fermé pour l'instant, rien d'effacé** (demande de l'utilisateur, 31 octobre 2026) : tant qu'`EMP_DISPO` est faux
+(`outils/empire/bientot.js`, note `empire`), `m3Ouvrir` et `mdOuvrir` n'ouvrent pas le monde (on arrive sur le panneau « Bientôt
+disponible » de la vue Empire) ; ses tests tournent avec l'Empire ouvert (`base.mjs` pose `window.JD_EMPIRE=true`).
+
 ### Le monde Minotor, le jeu de l'Empire (`outils/monde/`)
 
 Avec le nouveau design, « Entrer dans l'empire en 3D » (`m3Ouvrir`) ouvre **un nouveau monde** (`mdOuvrir`, `#md`, z-index 2150) ;

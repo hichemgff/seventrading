@@ -379,7 +379,7 @@ for(const [nom,js] of etats){
       const eteint=im.some(z=>z.a<=.02)||/transparent/.test(s.backgroundImage);
       if(!fond.length&&maxA<=.2&&eteint)return;      // une lueur qui s'éteint (coin, halo)
       if(!fond.length&&maxA<=.3&&eteint&&/^radial-gradient/.test(s.backgroundImage))return;   // la lueur de coin du certificat (radiale, qui s'éteint)
-      if(!grad.length&&fond.length&&fond.every(z=>z.pl)&&(pe||e.closest('.cpd-et,.cpt-tg,.sw-ld-p,.cmk-pct')||![...e.childNodes].some(n=>n.nodeType===3&&n.nodeValue.trim())))return;   // un graphique en couleur pleine
+      if(!grad.length&&fond.length&&fond.every(z=>z.pl)&&(pe||e.closest('.cpd-et,.cpt-tg,.sw-ld-p,.cmk-pct,.cm-unes-bu')||![...e.childNodes].some(n=>n.nodeType===3&&n.nodeValue.trim())))return;   // un graphique en couleur pleine (et ses étiquettes au chiffre blanc : la dernière valeur, la bulle du résultat d'un trade pendant un rejeu)
       if(e.closest('.vt-cp-bar'))return;                // les barres d'un compartiment du coffre, à la couleur de sa firme (une identité)
       const pc=stops(s.backgroundColor)[0], net=pc&&pc.c===VISE&&pc.a>=.5&&!grad.length;   // un point plein : pâle (vu par « pale ») ou profond (.55, jamais plus vif que le liseré)
       if(net&&(Math.min(q.width,q.height)<=8||(q.width<=10&&q.height<=10)||(q.width<=7&&q.height<=16)||(q.width<=14&&q.height<=14&&/50%|99/.test(s.borderTopLeftRadius))))return;   // un trait, un point nets (comme un chiffre)

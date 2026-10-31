@@ -1,5 +1,5 @@
 // Les Replays (23 octobre 2026, « que ce soit l'Instagram du trading ») : chaque séance publiée avec son graphique se rejoue
-// en vertical, en 15 secondes (le moteur de « Ta story »). La rangée du Fil (après la deuxième publication, dans Tout et
+// en vertical, au rythme de ses trades (15 à 45 s depuis le 31 octobre 2026 ; le moteur de « Ta story »). La rangée du Fil (après la deuxième publication, dans Tout et
 // Séances), celle d'Explorer (sous « À la une »), l'onglet Replays d'un profil, et le lecteur plein écran #cm-rl : une
 // séance par écran, ↑ ↓ et la molette, la lecture en boucle, la pause au clic, le like au double-clic, ← → et la barre qu'on
 // fait glisser, commenter (la publication en grand par-dessus), enregistrer, suivre, l'auteur, Échap, le focus gardé ; le
@@ -44,6 +44,8 @@ await p.evaluate(()=>{
   switchView('commu');soc.onglet='fil';soc.posts=null;soc.public=null;soc.partage=null;renderCommu();
 });
 await p.waitForTimeout(2600);
+// la vitesse du lecteur est une préférence de l'appareil : on part de ×1
+await p.evaluate(()=>{try{localStorage.removeItem('jd-cmr-vitesse')}catch(e){}CMR.vit=1});
 await poserControles(p,'.cm-xp,#cm-rl.on,#cm-pv.on');
 const controle=controleur(p,ok,mobile);
 
@@ -111,6 +113,10 @@ ok(R.pret&&!R.pause&&R.t>.3,'la séance se joue d’elle-même ('+(R.t||0).toFix
 ok(R.bloque,'la page derrière est figée');
 ok(!R.title,'aucune bulle title');
 ok(R.canvas&&Math.abs(R.canvas.h/R.canvas.w-16/9)<.02&&/Replay de la séance de SniperNQ .* : 5 trades, \d+ % gagnants, [+−-]\$.* de net/.test(R.canvas.lab),'l’image : verticale, et dite pour un lecteur d’écran');
+// la vitesse (31 octobre 2026) : ×0,5 · ×1 · ×2 dans l'en-tête, ×1 par défaut
+R=await p.evaluate(()=>{const g=document.querySelector('#cm-rl .cmr-tete .cmr-vit');return g?{role:g.getAttribute('role'),lab:g.getAttribute('aria-label'),
+  b:[...g.querySelectorAll('button')].map(b=>b.textContent+(b.getAttribute('aria-checked')==='true'?'*':'')+(b.tabIndex===0?'0':''))}:null});
+ok(R&&R.role==='radiogroup'&&R.lab==='Vitesse du replay'&&R.b.join(' ')==='×0,5 ×1*0 ×2','la vitesse dans l’en-tête : ×1 coché par défaut ('+(R&&R.b.join(' '))+')');
 await shot('lecteur');
 await controle('le lecteur');
 const t1=await p.evaluate(()=>CMR.t);await p.waitForTimeout(1200);const t2=await p.evaluate(()=>CMR.t);
@@ -138,8 +144,8 @@ ok(Math.abs(await p.evaluate(()=>CMR.t)-Math.max(0,ta-1.5))<.02,'← recule');
 // la barre se fait glisser
 const bar=await p.evaluate(()=>{const r=document.querySelector('#cm-rl .cmr-s.on .cmr-bar').getBoundingClientRect();return {x:r.left,y:r.top+r.height-3,w:r.width}});
 await p.mouse.move(bar.x+bar.w*.2,bar.y);await p.mouse.down();await p.mouse.move(bar.x+bar.w*.75,bar.y,{steps:5});await p.mouse.up();
-R=await p.evaluate(()=>({t:CMR.t,v:document.querySelector('#cm-rl .cmr-s.on .cmr-bar').getAttribute('aria-valuenow')}));
-ok(Math.abs(R.t-15*.75)<.4&&R.v==='11','la barre se fait glisser ('+R.t.toFixed(2)+' s, aria-valuenow '+R.v+')');
+R=await p.evaluate(()=>({t:CMR.t,D:cmrDuree(CMR.M[CMR.l[CMR.i]]),v:document.querySelector('#cm-rl .cmr-s.on .cmr-bar').getAttribute('aria-valuenow')}));
+ok(Math.abs(R.t-R.D*.75)<.4+R.D*.02&&R.v===String(Math.round(R.t)),'la barre se fait glisser ('+R.t.toFixed(2)+' s sur '+R.D.toFixed(1)+' s, aria-valuenow '+R.v+')');
 await p.keyboard.press(' ');await p.waitForTimeout(300);
 ok(await p.evaluate(()=>!CMR.pause),'Espace relance la lecture');
 // le double-clic like
@@ -268,8 +274,8 @@ ok(/rgba?\(\s*(?:[0-3]?\d),/.test(R.bg)&&R.nom==='rgb(255, 255, 255)','le noir d
 await p.emulateMedia({reducedMotion:'reduce'});
 await p.evaluate(()=>document.querySelector('#soc-host .cm-xp .cmr-t[data-pid="r2"]').click());
 await p.waitForTimeout(1000);
-R=await p.evaluate(()=>({pause:CMR.pause,t:CMR.t,cls:document.querySelector('#cm-rl .cmr-s.on').classList.contains('pause'),lab:document.querySelector('#cm-rl .cmr-s.on .cmr-jeu').getAttribute('aria-label')}));
-ok(R.pause&&R.t>12.5&&R.cls&&R.lab==='Lire le replay','en mouvement réduit : l’image du résultat, en pause ('+R.t.toFixed(1)+' s)');
+R=await p.evaluate(()=>({pause:CMR.pause,t:CMR.t,D:cmrDuree(CMR.M[CMR.l[CMR.i]]),cls:document.querySelector('#cm-rl .cmr-s.on').classList.contains('pause'),lab:document.querySelector('#cm-rl .cmr-s.on .cmr-jeu').getAttribute('aria-label')}));
+ok(R.pause&&R.t>R.D-2.5&&R.cls&&R.lab==='Lire le replay','en mouvement réduit : l’image du résultat, en pause ('+R.t.toFixed(1)+' s sur '+R.D.toFixed(1)+' s)');
 await shot('calme');
 await p.click('#cm-rl .cmr-s.on .cmr-jeu',{position:{x:80,y:300}});await p.waitForTimeout(800);
 R=await p.evaluate(()=>({pause:CMR.pause,t:CMR.t}));

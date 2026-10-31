@@ -665,7 +665,7 @@ function cmVerifieeHTML(x,court){
 /* Les graphiques se montent quand on les voit (un relevé de bougies chacun). Une publication ouverte en grand (#cm-pv) a sa
    propre clé : elle ne retire pas le graphique de la même publication restée dans la page derrière. */
 function cmGMonterTout(root){
-  Object.keys(CM.g).forEach(function(k){var G=CM.g[k];if(G&&G.hote&&!G.hote.isConnected){try{G.chart.remove()}catch(_){}delete CM.g[k]}});
+  Object.keys(CM.g).forEach(function(k){var G=CM.g[k];if(G&&G.hote&&!G.hote.isConnected){cmGRjArret(G);if(G.rjObs){G.rjObs.disconnect();G.rjObs=null}try{G.chart.remove()}catch(_){}delete CM.g[k]}});
   var els=(root||document).querySelectorAll('.sg[data-cmg]');
   if(!els.length)return;
   var monter=function(el){
@@ -691,7 +691,7 @@ async function cmGMonter(el,g,cle,o){
   if(!el.isConnected)return;
   var err=sgErreur(D); if(err){cmGRepli(el,g,err);return}
   sgEtat(el,D.tf!==tf?'Affiché en '+D.tf+' : le '+tf+' n’existe plus pour cette date':'',D.tf!==tf?'info':'');
-  var av=CM.g[cle]; if(av){try{if(av.rj&&av.rj.raf)cancelAnimationFrame(av.rj.raf);av.chart.remove()}catch(_){}}
+  var av=CM.g[cle]; if(av){try{cmGRjArret(av);if(av.rjObs){av.rjObs.disconnect();av.rjObs=null}av.chart.remove()}catch(_){}}
   var G=sgCreer(el.querySelector('.sg-c'),el.querySelector('.sg-tip'),D,T,de,a,function(x){
     var t=x.t;
     return '<div><b>'+(t.sens==='L'?'Long':'Short')+' '+t.qty+' '+esc(racine)+'</b> <span class="'+(x.net>=0?'up':'down')+'">'+tvSigne(x.net)+'</span>'
@@ -706,16 +706,114 @@ async function cmGMonter(el,g,cle,o){
   G.cle=cle; G.T=T; G.de=de; G.a=a; G.el=el; G.g=g;
   try{cmGEnrichir(G)}catch(e){console.error('le graphique publié :',e)}
 }
-/* ═══ LA SÉANCE QUI SE REJOUE (23 octobre 2026 : « fais-moi un truc meilleur avec un effet wow ») ═══
+/* ═══ LE RYTHME D'UN REJEU (31 octobre 2026, demande de l'utilisateur : « le replay est trop rapide, le faire plus lent ; le
+   problème des chiffres sur le replay, ça le notifie qu'une seule fois, il faut notifier TOUS les trades ») ═══
+   Un rejeu ne déroule plus la séance à vitesse constante (une séance de trois heures en 3 ou 10 secondes : les trades
+   serrés passaient en un éclair, et les derniers seuls se lisaient). Le temps du rejeu τ (secondes) mène à l'instant de la
+   séance u (secondes UTC) par une courbe faite de morceaux droits : les heures creuses passent vite (un écart entre deux
+   trades prend de o.gapMin à o.gapMax), et la séance ralentit à chaque trade — son entrée a son temps (o.entree), sa sortie
+   le sien (o.sortie), le temps de lire son numéro et son résultat. Aucun trade n'est sauté. Une très longue séance se
+   resserre d'abord (les écarts au plus court, puis les temps des trades jusqu'à leurs planchers), puis ne garde que les
+   sorties, puis regroupe les sorties par deux, trois… (« Trades 41 à 43 ») : jamais plus de o.max secondes. Une courte
+   séance s'étire (ses trajets, pas ses trades) jusqu'à o.min secondes : rien ne défile plus vite qu'avant.
+   Il sert aux trois rejeux de la Communauté : le lecteur des Replays (replays.js, CMR_RY), la séance d'une publication du
+   Fil (CM_RJ, plus bas) et la séance du jour d'Explorer (explorer.js, EX_UNE_RY). Pas au rejeu de Comparer (rpJouer, piloté
+   par le trader) ni à « Ta story » (story.js).
+   T : les trades [{e, x, net, k}] (secondes UTC ; k = leur numéro, dans l'ordre des entrées, à partir de 1).
+   o : {L, R (la fenêtre de la séance), intro, fin (le trajet de L au premier trade, du dernier à R), croisiere (le trajet
+   de toute la fenêtre, s'il était fait d'un seul écart), entree, sortie, gapMin, gapMax, min, max, plancherE, plancherS,
+   creep}.
+   Rend {D, ev:[{q:'e'|'x', k, ks?, nets?, net, u, tau, b}], u(τ), etat(τ) → {u, j, ev, age, xj}, avecE, mode, grp}. */
+function cmRythme(T,o){
+  var L=o.L, R=Math.max(o.L,o.R), span=Math.max(1,R-L), ev=[];
+  (T||[]).forEach(function(t,i){
+    if(!isFinite(t.e))return;
+    var k=t.k||i+1, x=isFinite(t.x)?Math.max(t.e,t.x):t.e;
+    // un trade d'une seconde ou moins (ou sans durée) n'a que sa sortie
+    if(x-t.e>=1)ev.push({q:'e',k:k,u:t.e,net:Number(t.net)||0});
+    ev.push({q:'x',k:k,u:x,net:Number(t.net)||0});
+  });
+  // à la même seconde, une sortie passe avant une entrée (un retournement), puis l'ordre des numéros
+  ev.sort(function(a,b){return a.u-b.u||(a.q==='x'?0:1)-(b.q==='x'?0:1)||a.k-b.k});
+  var ecart=function(g){return g>0?Math.max(o.gapMin,Math.min(o.gapMax,g*o.croisiere/span)):0};
+  var court=function(g){return g>0?o.gapMin:0};
+  // be / bx : le temps d'une entrée / d'une sortie ; ga : le temps d'un écart ; grp > 0 : les sorties seules (plus
+  // d'entrées), regroupées par paquets de grp (1 = chacune la sienne) ; k : l'allongement des trajets d'une courte séance.
+  var plan=function(be,bx,ga,grp,k){
+    k=k||1;
+    var E;
+    if(grp){
+      var xs=ev.filter(function(v){return v.q==='x'}); E=[];
+      for(var i=0;i<xs.length;i+=grp){
+        var g=xs.slice(i,i+grp);
+        E.push(g.length>1?{q:'x',k:g[0].k,ks:g.map(function(v){return v.k}),nets:g.map(function(v){return v.net}),
+          u:g[g.length-1].u,net:Math.round(g.reduce(function(s,v){return s+v.net},0)*100)/100}:Object.assign({},g[0]));
+      }
+    }else E=ev.map(function(v){return Object.assign({},v)});
+    var tau=0, P=[[0,L]], u=L;
+    if(E.length&&E[0].u>L){tau+=o.intro*k;u=E[0].u;P.push([tau,u])}
+    E.forEach(function(v,j){
+      var nx=E[j+1], b=v.q==='x'?bx:be;
+      if(v.u>u){tau+=ga(v.u-u)*k;u=v.u;P.push([tau,u])}
+      v.tau=tau; v.b=b;
+      // pendant le temps du trade, la séance avance à peine (elle ralentit, elle ne s'arrête pas net)
+      if(b>0){tau+=b;u=v.u+Math.min(nx?Math.max(0,nx.u-v.u)*.25:0,span*o.creep);P.push([tau,u])}
+    });
+    if(R>u){tau+=o.fin*k;P.push([tau,R])}
+    return {E:E,P:P,D:tau,grp:grp||0,b:E.reduce(function(s,v){return s+v.b},0)};
+  };
+  var r=plan(o.entree,o.sortie,ecart,0);
+  // une courte séance : ses trajets s'allongent jusqu'à o.min (ses trades gardent leur temps)
+  if(o.min&&r.D<o.min&&r.D>r.b)r=plan(o.entree,o.sortie,ecart,0,(o.min-r.b)/(r.D-r.b));
+  if(r.D>o.max+1e-6)r=plan(o.entree,o.sortie,court,0);
+  if(r.D>o.max+1e-6){
+    var sb=r.E.reduce(function(s,v){return s+v.b},0), f=Math.max(0,(o.max-(r.D-sb))/sb);
+    r=plan(Math.max(o.plancherE,o.entree*f),Math.max(o.plancherS,o.sortie*f),court,0);
+  }
+  for(var grp=1;r.D>o.max+1e-6&&grp<=40;grp++){
+    var vide=plan(0,0,court,grp), n=vide.E.length||1;
+    r=plan(0,Math.max(o.plancherS,Math.min(o.sortie,(o.max-vide.D)/n)),court,grp);
+  }
+  var P=r.P, E=r.E, xj=[], dx=-1, avecE={};
+  E.forEach(function(v,j){if(v.q==='x')dx=j;else avecE[v.k]=1;xj.push(dx)});
+  var uDe=function(t){
+    if(!(t>0))return P[0][1]; if(t>=r.D)return P[P.length-1][1];
+    var a=0,b=P.length-1; while(b-a>1){var m=(a+b)>>1;if(P[m][0]<=t)a=m;else b=m}
+    var p=P[a],q=P[b]; return q[0]>p[0]?p[1]+(q[1]-p[1])*(t-p[0])/(q[0]-p[0]):q[1];
+  };
+  var etat=function(t){
+    var a=-1,lo=0,hi=E.length-1; while(lo<=hi){var m=(lo+hi)>>1;if(E[m].tau<=t){a=m;lo=m+1}else hi=m-1}
+    return {u:uDe(t),j:a,ev:a>=0?E[a]:null,age:a>=0?t-E[a].tau:0,xj:a>=0?xj[a]:-1};
+  };
+  return {D:r.D,ev:E,u:uDe,etat:etat,avecE:avecE,grp:r.grp,mode:!r.grp?'complet':r.grp>1?'groupes':'sorties'};
+}
+// Le ton d'un résultat (jamais les classes globales pos / neg, en !important) : vert, rouge, orange à zéro.
+function cmRjTon(v){return v>0?'hausse':v<0?'baisse':'egal'}
+// Des trades regroupés (une très longue séance) : « Trades 41 et 42 », « Trades 41 à 43 », sinon « Trades 41, 43 et 44 ».
+function cmRjGroupe(ks){
+  ks=(ks||[]).slice().sort(function(a,b){return a-b});
+  if(ks.length<2)return 'Trade '+(ks[0]||'');
+  if(ks.length===2)return 'Trades '+ks[0]+' et '+ks[1];
+  var suite=ks.every(function(k,i){return !i||k===ks[i-1]+1});
+  return 'Trades '+(suite?ks[0]+' à '+ks[ks.length-1]:ks.slice(0,-1).join(', ')+' et '+ks[ks.length-1]);
+}
+
+/* ═══ LA SÉANCE QUI SE REJOUE (23 octobre 2026 : « fais-moi un truc meilleur avec un effet wow » ; au rythme de ses trades
+   depuis le 31 octobre 2026, voir « LE RYTHME D'UN REJEU ») ═══
    Comme le survol d'un parcours sur Strava ou le tracé d'une appli de Bourse : quand la publication paraît, sa séance se
-   rejoue une fois, en un peu moins de trois secondes — les bougies se posent de gauche à droite derrière une tête de
-   lecture et son heure, chaque trade entre puis sort à son heure, la courbe du P&L de la séance (sous les bougies) monte ou
-   descend marche après marche, et le net, en grand, compte avec elle ; à côté, le récit dit le trade qui vient de sortir.
-   Ensuite, comme dans l'appli Bourse, la souris (ou le doigt) sur le graphique fait lire le P&L à cet instant, et
-   « Rejouer » (dans l'en-tête ; dans la vue en grand, sous l'en-tête) la relance. Une fois par publication et par visite
-   (CM.rjVus). Rien en mouvement réduit : la séance posée telle quelle. Les échelles restent figées pendant le rejeu : rien
-   ne bouge que ce qui arrive. */
-var CM_RJ={dur:2900,avant:.14,apres:.92};
+   rejoue une fois, au rythme de ses trades (3 à 20 s) — les bougies se posent de gauche à droite derrière une tête de
+   lecture et son heure, chaque trade entre puis sort à son heure (la séance ralentit pour lui), la courbe du P&L de la
+   séance (sous les bougies) monte ou descend marche après marche, et le net, en grand, compte avec elle ; à côté, le récit
+   dit chaque entrée et chaque sortie, ré-animé à chaque trade, et la bulle du résultat se pose sur le graphique à la sortie
+   du trade. Le rejeu attend quand la publication sort de l'écran, quand une fenêtre passe par-dessus et quand la souris lit
+   le graphique ; une publication redessinée reprend là où elle en était. Ensuite, comme dans l'appli Bourse, la souris (ou
+   le doigt) sur le graphique fait lire le P&L à cet instant, et « Rejouer » (dans l'en-tête ; dans la vue en grand, sous
+   l'en-tête) la relance. Une fois par publication et par visite (CM.rjVus : l'instant du rejeu en cours, puis 'fin'). Rien
+   en mouvement réduit : la séance posée telle quelle. Les échelles restent figées pendant le rejeu : rien ne bouge que ce
+   qui arrive. */
+// Les réglages du Fil (à valider avec l'utilisateur) : de 3 à 20 s ; une entrée 0,22 s, une sortie 0,75 s ; le récit et
+// la bulle restent 2,2 s après la fin.
+var CM_RJ={intro:.45,fin:.45,croisiere:3,entree:.22,sortie:.75,gapMin:.1,gapMax:.7,min:3,max:20,plancherE:.1,plancherS:.42,creep:.003,reste:2.2};
 CM.rjVus=CM.rjVus||{};
 function cmGHM(G,u){return new Date((u+G.off)*1000).toISOString().slice(11,16)}
 // L'heure (Paris) d'un instant UTC en secondes, et l'index de la dernière bougie commencée à cet instant.
@@ -766,53 +864,129 @@ function cmGEnrichir(G){
   G.tete=cmGTete(G); G.serie.attachPrimitive(G.tete);
   // Lire le P&L à un instant, comme dans l'appli Bourse.
   G.chart.subscribeCrosshairMove(function(p){cmGScrub(G,p)});
+  // La souris sur le graphique pendant un rejeu : le rejeu attend (le survol lit le P&L), et reprend quand elle part. Seulement
+  // une souris qui bouge : une page qui défile sous une souris immobile ne l'arrête pas.
+  // (un graphique remonté sur la même place — une autre unité de temps — reprend ces gestes pour lui)
+  if(el._cmgSv){el.removeEventListener('pointermove',el._cmgSv[0]);el.removeEventListener('pointerleave',el._cmgSv[1])}
+  el._cmgSv=[function(e){if(e.pointerType==='mouse'&&(e.movementX||e.movementY))G.rjSurvol=true},
+    function(e){if(e.pointerType!=='mouse')return;G.rjSurvol=false;
+      // pendant un rejeu, la boucle redessine son état à l'image suivante (le net de l'instant, le récit du trade)
+      if(G.rj&&G.rj.en)G.scrub=false}];
+  el.addEventListener('pointermove',el._cmgSv[0]); el.addEventListener('pointerleave',el._cmgSv[1]);
   el._cmG=G;
   if(carte)carte.classList.add('rj-ok');
-  // La séance se rejoue une fois, quand elle paraît (pas dans la vue en grand : on l'y relance d'un geste).
-  var auto=!/^gv:/.test(G.cle)&&!cmCalme()&&!CM.rjVus[G.cle];
+  // La séance se rejoue une fois, quand elle paraît (pas dans la vue en grand : on l'y relance d'un geste). Une publication
+  // redessinée pendant son rejeu (CM.rjVus garde son instant) reprend là où elle en était.
+  var vu=CM.rjVus[G.cle], auto=!/^gv:/.test(G.cle)&&!cmCalme()&&vu!=='fin';
   if(!auto)return;
-  CM.rjVus[G.cle]=1;
+  var depuis=typeof vu==='number'&&isFinite(vu)?vu:0;
+  CM.rjVus[G.cle]=depuis;
   cmGRjPreparer(G);
-  if(!('IntersectionObserver' in window)){cmGRejouer(G);return}
-  var ob=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting&&en.intersectionRatio>=.5){ob.disconnect();G.rjObs=null;if(G.el.isConnected)cmGRejouer(G)}})},{threshold:[.5,.75]});
+  if(!('IntersectionObserver' in window)){cmGRejouer(G,depuis);return}
+  var ob=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting&&en.intersectionRatio>=.5){ob.disconnect();G.rjObs=null;if(G.el.isConnected)cmGRejouer(G,depuis)}})},{threshold:[.5,.75]});
   G.rjObs=ob; ob.observe(el);
 }
-// La tête de lecture : une primitive de la série des bougies (un filet gris plein et l'heure dans une capsule).
+// La tête de lecture et la bulle du résultat : une primitive de la série des bougies (un filet gris plein et l'heure dans
+// une capsule ; la bulle « +$12 » posée à la sortie du dernier trade sorti, au prix de sa sortie, pleine au ton du
+// résultat — le texte blanc, jamais du noir sur du vert —, à l'écart de la capsule de l'heure et au-dessus de la courbe
+// du P&L).
 function cmGTete(G){
-  var ch=null, maj=null, u=null;
+  var ch=null, se=null, maj=null, u=null, bu=null;
+  // l'abscisse d'un instant : sa bougie, puis la part écoulée de la bougie (comme sgTradesPrimitive)
+  var xDe=function(t){
+    var k=cmGIdx(G,t); if(k<0||!ch)return null;
+    var ts=ch.timeScale(), x0=ts.logicalToCoordinate(k); if(x0==null)return null;
+    var fr=Math.max(0,Math.min(1,(t+G.off-G.barres[k].time)/G.pas));
+    return x0+(fr-.5)*ts.options().barSpacing;
+  };
   var rendu={draw:function(target){
-    if(u==null||!ch)return;
+    if(!ch||(u==null&&!bu))return;
     target.useMediaCoordinateSpace(function(o){
-      var k=cmGIdx(G,u); if(k<0)return;
-      var ts=ch.timeScale(), x0=ts.logicalToCoordinate(k); if(x0==null)return;
-      var fr=Math.max(0,Math.min(1,(u+G.off-G.barres[k].time)/G.pas)), x=x0+(fr-.5)*ts.options().barSpacing;
       var c=o.context, W=o.mediaSize.width, H=o.mediaSize.height, clair=typeof jdClair==='function'&&jdClair();
-      c.save();
-      c.fillStyle='#8E8E93'; c.fillRect(Math.round(x)-.5,0,1,H);
-      var txt=cmGHM(G,u); c.font='600 11px -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif';
-      var w=Math.ceil(c.measureText(txt).width)+14, bx=Math.max(2,Math.min(W-w-2,x-w/2)), by=6, bh=20;
-      // La capsule de l'heure, au gris d'Apple (le gris 5 en mode clair : un canevas n'a pas de jumelle claire).
-      c.fillStyle=clair?'#E5E5EA':'#3A3A3C'; c.beginPath();
-      if(c.roundRect)c.roundRect(bx,by,w,bh,10);else c.rect(bx,by,w,bh);
-      c.fill(); c.fillStyle=clair?'#1D1D1F':'#FFFFFF'; c.textBaseline='middle'; c.fillText(txt,bx+7,by+bh/2+.5);
-      c.restore();
+      var F='-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif';
+      var x=u!=null?xDe(u):null;
+      if(x!=null){
+        c.save();
+        c.fillStyle='#8E8E93'; c.fillRect(Math.round(x)-.5,0,1,H);
+        var txt=cmGHM(G,u); c.font='600 11px '+F;
+        var w=Math.ceil(c.measureText(txt).width)+14, bx=Math.max(2,Math.min(W-w-2,x-w/2)), by=6, bh=20;
+        // La capsule de l'heure, au gris d'Apple (le gris 5 en mode clair : un canevas n'a pas de jumelle claire).
+        c.fillStyle=clair?'#E5E5EA':'#3A3A3C'; c.beginPath();
+        if(c.roundRect)c.roundRect(bx,by,w,bh,10);else c.rect(bx,by,w,bh);
+        c.fill(); c.fillStyle=clair?'#1D1D1F':'#FFFFFF'; c.textBaseline='middle'; c.fillText(txt,bx+7,by+bh/2+.5);
+        c.restore();
+      }
+      var xb=bu&&se?xDe(bu.u):null, yb=xb!=null?se.priceToCoordinate(bu.p):null;
+      if(xb!=null&&yb!=null&&bu.a>0){
+        c.save(); c.globalAlpha=Math.min(1,bu.a); c.font='700 12px '+F;
+        var bw=Math.ceil(c.measureText(bu.txt).width)+16, bh2=22, px=xb+9, py=yb-bh2-8;
+        if(px+bw>W-2)px=xb-9-bw;
+        px=Math.max(2,px);
+        if(py<32)py=yb+10;
+        // sous la capsule de l'heure (de 6 à 26 px), au-dessus de la courbe du P&L (les bougies s'arrêtent à 72 %)
+        py=Math.max(32,Math.min(H*.72-bh2,py));
+        // en clair, les variantes accessibles d'Apple : le blanc y garde un contraste de 4,5:1
+        c.fillStyle=bu.v>0?(clair?'#248A3D':'#30D158'):bu.v<0?(clair?'#D70015':'#FF453A'):(clair?'#C93400':'#FF9F43');
+        c.beginPath(); if(c.roundRect)c.roundRect(px,py,bw,bh2,11);else c.rect(px,py,bw,bh2); c.fill();
+        c.fillStyle='#FFFFFF'; c.textBaseline='middle'; c.fillText(bu.txt,px+8,py+bh2/2+.5);
+        c.restore();
+      }
     });
   }};
-  return {attached:function(p){ch=p.chart;maj=p.requestUpdate},detached:function(){ch=null;maj=null},
+  return {attached:function(p){ch=p.chart;se=p.series;maj=p.requestUpdate},detached:function(){ch=null;se=null;maj=null},
     paneViews:function(){return [{zOrder:function(){return 'top'},renderer:function(){return rendu}}]},
-    poser:function(v){if(v!==u){u=v;if(maj)maj()}}};
+    poser:function(v){if(v!==u){u=v;if(maj)try{maj()}catch(_){}}},
+    // la bulle : {u (la sortie), p (son prix), txt, v (le résultat), a (son opacité), k (le trade)} ; null la retire
+    bulle:function(b){
+      // (un graphique retiré entre-temps ne se redessine plus : la bibliothèque le dit « disposed »)
+      if(!b){if(bu){bu=null;if(maj)try{maj()}catch(_){}}return}
+      var a=Math.round(Math.max(0,Math.min(1,b.a))*100)/100;
+      if(bu&&bu.u===b.u&&bu.p===b.p&&bu.txt===b.txt&&bu.v===b.v&&bu.a===a&&bu.k===b.k)return;
+      bu={u:b.u,p:b.p,txt:String(b.txt),v:Number(b.v)||0,a:a,k:b.k}; if(maj)try{maj()}catch(_){}
+    },
+    bulleEtat:function(){return bu?Object.assign({},bu):null}};
 }
 // Le net et le récit, au-dessus du graphique (dans la vue en grand, dans son en-tête).
 function cmGNetEl(G){var c=G.el.closest('.cm-g,.cm-gv-c');return c?{n:c.querySelector('.cm-g-net,.cm-gv-net'),m:c.querySelector('.cm-g-mo')}:{}}
 function cmGNetPoser(G,v,cls){
   var N=cmGNetEl(G); if(!N.n)return;
-  N.n.textContent=tvSigne(v);
+  var s=tvSigne(v); if(N.n.textContent!==s)N.n.textContent=s;
   N.n.classList.toggle('pos',cls==='pos');N.n.classList.toggle('neg',cls==='neg');N.n.classList.toggle('nul',cls==='nul');
 }
-function cmGRecit(G,html){
+// Le récit (31 octobre 2026 : « ça le notifie qu'une seule fois, il faut notifier TOUS les trades ») : chaque événement — une
+// entrée, une sortie, des trades regroupés — pose un nœud neuf, dont l'animation joue donc à chaque trade ; le même événement
+// ne change que son texte. Le survol l'appelle sans clé (« à 10:15 après 2 trades » : le texte suit la souris sans rejouer).
+function cmGRecit(G,html,cle){
   var N=cmGNetEl(G); if(!N.m)return;
-  if(N.m._h===html)return; N.m._h=html;
-  N.m.innerHTML=html||''; N.m.classList.toggle('on',!!html);
+  // toggle et non add / remove : appelé à chaque image, il ne réécrit pas la classe quand rien ne change
+  if(!html){if(N.m._k!=null||N.m.firstChild)N.m.innerHTML='';N.m._k=null;N.m._h=null;N.m.classList.toggle('on',false);return}
+  cle=String(cle||'s');
+  if(cle!==N.m._k){N.m.innerHTML='<span class="cm-g-ev '+cle.charAt(0)+'">'+html+'</span>';N.m._k=cle;N.m._h=html}
+  else if(N.m._h!==html){var s=N.m.firstElementChild;if(s)s.innerHTML=html;else N.m.innerHTML='<span class="cm-g-ev '+cle.charAt(0)+'">'+html+'</span>';N.m._h=html}
+  N.m.classList.toggle('on',true);
+}
+// Ce qui passe par-dessus une publication du Fil (une autre publication en grand, la vue en grand d'un graphique, le lecteur
+// des Replays, une story, une feuille, la visionneuse, une alerte) : son rejeu attend.
+function cmGCouvert(G){
+  var L=document.querySelectorAll('#cm-pv.on,#cm-gv.on,#cm-rl.on,#sf-story.on,.cm-ov.on,#soc-lb.on,#sf-prof.on,.jda-ov');
+  for(var i=0;i<L.length;i++)if(!L[i].contains(G.el))return true;
+  return false;
+}
+// La notification de chaque trade : le récit (« 10:10 Trade 3 sur 7 · entrée long 1 », puis « 10:13 Trade 3 sur 7 · +$12.00 »)
+// et la bulle du résultat, posée à la sortie et gardée jusqu'à la sortie suivante.
+function cmGRjNotifier(G,E,n){
+  var R=G.rj, P=R&&R.P, v=E&&E.ev; if(!P)return;
+  if(!v){cmGRecit(G,'');G.tete.bulle(null);return}
+  var ks=v.ks||[v.k], t=G.T[ks[ks.length-1]-1]; if(!t)return;
+  var lib=v.ks?cmRjGroupe(v.ks):'Trade '+v.k+' sur '+n, cle=(v.ks?'g':v.q)+v.k;
+  if(v.q==='e')cmGRecit(G,'<em>'+cmGHM(G,t.e)+'</em> '+lib+' · entrée '+(t.t.sens==='S'?'short':'long')+' '+(Number(t.t.qty)||1),cle);
+  else cmGRecit(G,'<em>'+cmGHM(G,t.x)+'</em> '+lib+' · <b class="'+cmRjTon(v.net)+'">'+tvSigne(v.net)+'</b>',cle);
+  if(G.rjVus&&G.rjVus[G.rjVus.length-1]!==cle)G.rjVus.push(cle);
+  var xe=E.xj>=0?P.ev[E.xj]:null;
+  if(!xe){G.tete.bulle(null);return}
+  var xk=xe.ks||[xe.k], tx=G.T[xk[xk.length-1]-1]; if(!tx)return;
+  G.tete.bulle({u:tx.x,p:tx.t.sor,txt:cmCourt(xe.net),v:xe.net,a:Math.min(1,Math.max(0,(R.tau-xe.tau)/.18)),k:xe.k});
+  if(G.rjBulles&&G.rjBulles[G.rjBulles.length-1]!==xe.k)G.rjBulles.push(xe.k);
 }
 // La séance jusqu'à l'instant u (secondes UTC ; null = toute la séance) : bougies et courbe posées, trades déjà entrés,
 // cadrage gardé.
@@ -828,21 +1002,23 @@ function cmGRjMontrer(G,u){
   G.tete.poser(u);
 }
 function cmGRjPreparer(G){
-  if(G.rj&&G.rj.raf)cancelAnimationFrame(G.rj.raf);
-  G.rj={raf:0,aff:0};
+  cmGRjArret(G);
+  G.rj={raf:0,aff:0,en:false};
   G.rjN=-1; G.rjEq=null;
   var carte=G.el.closest('.cm-g,.cm-gv-c'); if(carte){carte.classList.add('rj-att');carte.classList.remove('rj-fin')}
   cmGRjMontrer(G,G.L);
-  cmGNetPoser(G,0,'nul'); cmGRecit(G,'');
+  cmGNetPoser(G,0,'nul'); cmGRecit(G,''); if(G.tete)G.tete.bulle(null);
 }
-// L'instant du rejeu à la part p (0 → 1) de sa durée : un peu de l'avant de la séance, la séance, un peu de l'après.
-function cmGRjT(G,p){
-  var a=CM_RJ.avant, b=CM_RJ.apres;
-  if(p<=a)return G.L+(G.de-G.L)*(p/a);
-  if(p<=b)return G.de+(G.a-G.de)*((p-a)/(b-a));
-  return G.a+(G.R-G.a)*((p-b)/(1-b));
+// Arrête un rejeu en cours (sa boucle et le guet de l'écran), sans rien redessiner.
+function cmGRjArret(G){
+  if(!G)return;
+  if(G.rj){if(G.rj.raf)cancelAnimationFrame(G.rj.raf);G.rj.raf=0;G.rj.en=false}
+  if(G.rjIO){try{G.rjIO.disconnect()}catch(_){}G.rjIO=null}
 }
-function cmGRejouer(G){
+// La séance se rejoue depuis l'instant « depuis » du rejeu (0 : le début ; une publication redessinée reprend où elle en
+// était), au rythme de ses trades (cmRythme, CM_RJ). Le temps n'avance que si la publication est à l'écran (un quart au
+// moins), que l'onglet est au premier plan, que rien ne passe par-dessus et que la souris ne lit pas le graphique.
+function cmGRejouer(G,depuis){
   if(!G||!G.el||!G.el.isConnected)return;
   if(!G.statique){
     // Dans la vue en grand, on a pu zoomer : le rejeu balaie ce qui est à l'écran.
@@ -850,44 +1026,75 @@ function cmGRejouer(G){
     if(vr){G.L=Math.min(G.de,Number(vr.from)-G.off);G.R=Math.max(G.a,Number(vr.to)-G.off)}
   }
   cmGRjPreparer(G);
-  var t0=performance.now(), dur=Math.min(4200,CM_RJ.dur+Math.max(0,G.T.length-6)*120);
+  var n=G.T.length, P=cmRythme(G.T.map(function(x,i){return {e:x.e,x:x.x,net:x.net,k:i+1}}),Object.assign({L:G.L,R:G.R},CM_RJ));
+  var R=G.rj; R.P=P; R.tau=Math.max(0,Math.min(P.D,Number(depuis)||0)); R.der=0; R.en=true; R.no=(G.rjNo=(G.rjNo||0)+1);
+  // le rejeu prend l'affichage (un survol d'avant ne compte plus)
+  G.scrub=false;
+  // les journaux des tests : chaque événement montré (e1, x1… ; g41 pour des trades regroupés), chaque bulle posée
+  G.rjVus=[]; G.rjBulles=[];
   var carte=G.el.closest('.cm-g,.cm-gv-c'); if(carte)carte.classList.add('rj-joue');
-  var pas=function(now){
-    if(!G.el.isConnected){G.rj.raf=0;return}
-    var p=Math.min(1,(now-t0)/dur), u=cmGRjT(G,p);
-    cmGRjMontrer(G,u);
+  // hors de l'écran (moins d'un quart visible), le rejeu attend ; la boucle s'arrête et reprend quand il revient
+  G.rjVu=true;
+  if('IntersectionObserver' in window){
+    G.rjIO=new IntersectionObserver(function(es){es.forEach(function(en){
+      G.rjVu=en.isIntersecting&&en.intersectionRatio>=.25;
+      if(G.rjVu&&R===G.rj&&R.en&&!R.raf&&G.el.isConnected){R.der=0;R.raf=requestAnimationFrame(pas)}
+    })},{threshold:[0,.25]});
+    G.rjIO.observe(G.el);
+  }
+  var image=function(){
+    var E=P.etat(R.tau);
+    cmGRjMontrer(G,E.u);
     // Le net compte vers le réalisé de l'instant (il roule, il ne saute pas).
-    var C=cmGCum(G,u), R=G.rj;
+    var C=cmGCum(G,E.u);
     R.aff+=(C.v-R.aff)*.2; if(Math.abs(C.v-R.aff)<.5)R.aff=C.v;
     cmGNetPoser(G,Math.round(R.aff*100)/100,C.n?(R.aff>0?'pos':R.aff<0?'neg':'nul'):'nul');
-    // Le récit : le dernier trade sorti, sinon l'entrée en cours.
-    var sorti=C.n?G.X[C.n-1]:null, entre=G.T.filter(function(x){return x.e<=u&&x.x>u}).sort(function(a,b){return b.e-a.e})[0];
-    if(entre&&(!sorti||entre.e>sorti.x))cmGRecit(G,'<em>'+cmGHM(G,entre.e)+'</em> Entrée · '+(entre.t.sens==='S'?'short':'long')+' '+entre.t.qty);
-    else if(sorti)cmGRecit(G,'<em>'+cmGHM(G,sorti.x)+'</em> Trade '+C.n+' sur '+G.X.length+' · <b class="'+(sorti.net>=0?'pos':'neg')+'">'+tvSigne(sorti.net)+'</b>');
-    if(p<1){G.rj.raf=requestAnimationFrame(pas);return}
+    cmGRjNotifier(G,E,n);
+    CM.rjVus[G.cle]=R.tau;
+  };
+  var pas=function(now){
+    R.raf=0;
+    if(R!==G.rj||!R.en)return;
+    if(!G.el.isConnected){cmGRjArret(G);return}
+    if(!G.rjVu){R.der=0;return}
+    var dt=R.der?Math.min(.25,Math.max(0,(now-R.der)/1000)):0; R.der=now;
+    if(!G.rjSurvol&&!document.hidden&&!cmGCouvert(G))R.tau=Math.min(P.D,R.tau+dt);
+    // sous la souris, le survol lit le P&L : le rejeu ne redessine rien
+    if(!G.rjSurvol)image();
+    if(R.tau<P.D){R.raf=requestAnimationFrame(pas);return}
     cmGRjFinir(G);
   };
-  G.rj.raf=requestAnimationFrame(pas);
+  image();
+  R.raf=requestAnimationFrame(pas);
 }
 function cmGRjFinir(G){
-  if(G.rj){if(G.rj.raf)cancelAnimationFrame(G.rj.raf);G.rj.raf=0}
+  cmGRjArret(G);
+  CM.rjVus[G.cle]='fin';
   G.rjN=-1; cmGRjMontrer(G,null); G.tete.poser(null);
   var fin=cmGStats(G.g).net;
-  cmGNetPoser(G,fin,fin>=0?'pos':'neg');
+  if(!G.scrub)cmGNetPoser(G,fin,fin>=0?'pos':'neg');
   var carte=G.el.closest('.cm-g,.cm-gv-c');
   if(carte){carte.classList.remove('rj-att','rj-joue');carte.classList.add('rj-fin')}
-  setTimeout(function(){if((!G.rj||!G.rj.raf)&&!G.scrub)cmGRecit(G,'')},1600);
+  // le récit du dernier trade et sa bulle restent un instant, puis s'effacent (sauf si un autre rejeu a commencé)
+  var no=G.rjNo;
+  setTimeout(function(){
+    // pas un graphique retiré entre-temps (le Fil redessiné, la vue en grand fermée), ni un rejeu qui a repris
+    if(!G.el.isConnected||CM.g[G.cle]!==G||G.rjNo!==no||(G.rj&&G.rj.en))return;
+    G.tete.bulle(null);
+    if(!G.scrub)cmGRecit(G,'');
+  },CM_RJ.reste*1000);
 }
 function cmGRejouerBtn(b){
   var c=b.closest('.cm-g,.cm-gv-c'), el=c&&c.querySelector('.sg[data-cmg]'), G=el&&el._cmG; if(!G)return;
   if(G.rjObs){G.rjObs.disconnect();G.rjObs=null}
-  cmGRejouer(G);
+  cmGRejouer(G,0);
 }
 // La souris (ou le doigt) sur le graphique : le P&L de la séance à cet instant, comme l'appli Bourse ; en partant, le net.
+// Pendant un rejeu, seulement sous la souris (le rejeu attend) ; quand elle part, la boucle reprend son dessin.
 function cmGScrub(G,p){
-  if(!G.el.isConnected||(G.rj&&G.rj.raf))return;
+  if(!G.el.isConnected||(G.rj&&G.rj.en&&!G.rjSurvol))return;
   if(!p||p.time==null||!p.point){
-    if(G.scrub){G.scrub=false;var f=cmGStats(G.g).net;cmGNetPoser(G,f,f>=0?'pos':'neg');cmGRecit(G,'')}
+    if(G.scrub){G.scrub=false;if(G.rj&&G.rj.en)return;var f=cmGStats(G.g).net;cmGNetPoser(G,f,f>=0?'pos':'neg');cmGRecit(G,'')}
     return;
   }
   var u=Number(p.time)-G.off+G.pas, C=cmGCum(G,u);
@@ -948,7 +1155,7 @@ function cmGTouche(e){
 function cmGFermer(){
   var el=document.getElementById('cm-gv'); if(!el)return;
   el.classList.remove('on');
-  Object.keys(CM.g).forEach(function(k){if(k.indexOf('gv:')===0){try{var G=CM.g[k];if(G.rj&&G.rj.raf)cancelAnimationFrame(G.rj.raf);G.chart.remove()}catch(_){}delete CM.g[k]}});
+  Object.keys(CM.g).forEach(function(k){if(k.indexOf('gv:')===0){try{var G=CM.g[k];cmGRjArret(G);G.chart.remove()}catch(_){}delete CM.g[k]}});
   el.innerHTML='';
   if(!document.querySelector('#cm-pv.on,#sf-prof.on,#sf-story.on'))document.documentElement.classList.remove('sf-bloque');
   document.removeEventListener('keydown',cmGTouche,true);
@@ -1566,7 +1773,7 @@ function cmPostTouche(e){
 function cmPostFermer(){
   var el=document.getElementById('cm-pv'); if(!el)return;
   el.classList.remove('on'); el.innerHTML='';
-  Object.keys(CM.g).forEach(function(k){var G=CM.g[k];if(G&&G.hote&&!G.hote.isConnected){try{G.chart.remove()}catch(_){}delete CM.g[k]}});
+  Object.keys(CM.g).forEach(function(k){var G=CM.g[k];if(G&&G.hote&&!G.hote.isConnected){cmGRjArret(G);if(G.rjObs){G.rjObs.disconnect();G.rjObs=null}try{G.chart.remove()}catch(_){}delete CM.g[k]}});
   var der=CM.pv&&CM.pv.pid; CM.pv=null;
   if(!document.querySelector('#cm-gv.on,#sf-prof.on,#sf-story.on,#cm-rl.on'))document.documentElement.classList.remove('sf-bloque');
   document.removeEventListener('keydown',cmPostTouche,true);

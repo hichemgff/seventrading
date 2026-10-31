@@ -1,8 +1,9 @@
 // Explorer → « À la une » : la séance du jour refaite (24 octobre 2026, capture de l'utilisateur : « il faut que tu me
 // changes le design de ça »). La fiche à gauche (titre, trader, compte, quatre chiffres, Voir la séance, Rejouer, likes),
 // l'écran à droite : le net en grand, les vraies bougies du contrat avec les entrées et les sorties, la courbe du P&L en
-// marches, les heures de Paris ; la séance se rejoue une fois quand sa carte est montrée (le net suit, marche après marche),
-// puis la souris lit le P&L à chaque instant. Sans bougies : la courbe en marches. Rien ne bouge en mouvement réduit.
+// marches, les heures de Paris ; la séance se rejoue une fois quand sa carte est montrée (le net suit, marche après marche ;
+// depuis le 31 octobre 2026, au rythme de ses trades — jusqu'à 20 s — et chaque trade nommé : ses 31 trades), puis la souris
+// lit le P&L à chaque instant. Sans bougies : la courbe en marches. Rien ne bouge en mouvement réduit.
 //   node cmune.mjs [largeur hauteur]   (1440 900 ; aussi 390 844)
 import {ouvrir,empireGros,S} from './base.mjs';
 import {communaute} from './sfmock.mjs';
@@ -24,10 +25,12 @@ await p.route('**/api/bougies**',r=>{
   r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({sym,tf,demande:tf,bougies:B})});
 });
 await empireGros(p);await communaute(p,{});
-await p.evaluate(()=>{window.__rj=[];window.__rjMi=null;
+await p.evaluate(()=>{window.__rj=[];window.__rjMi=null;window.__rjK=new Set();
   new MutationObserver(()=>{const e=document.querySelector('.cm-une.k-seance .cm-unes-e');if(!e||!e.classList.contains('joue'))return;
     const n=e.querySelector('.cm-unes-n').textContent, r=e.querySelector('.cm-unes-r').textContent;
     if(__rj[__rj.length-1]!==n)__rj.push(n);
+    // chaque trade nommé (31 octobre 2026 : « il faut notifier TOUS les trades »)
+    const k=/Trade (\d+) sur 31/.exec(r);if(k)__rjK.add(+k[1]);
     if(!__rjMi&&/Trade (1\d) sur 31/.test(r))__rjMi={r,t:(e.querySelector('.cm-unes-tete b')||{}).textContent,clip:e.querySelector('.cm-unes-l.v').style.clipPath};
   }).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class']})});
 const iso=await p.evaluate(PX=>{
@@ -77,9 +80,10 @@ const E0=await p.evaluate(()=>{const e=document.querySelector('.cm-une.k-seance 
 ok(E0.pret&&E0.k>200&&E0.tr>100&&E0.tri>100&&E0.bd>20&&E0.fk>200&&bougies.some(x=>/^MNQ /.test(x)),'l’écran : les bougies du MNQ, les trades (traits et triangles), la courbe du P&L, la séance en gris derrière ('+JSON.stringify({k:E0.k,tr:E0.tr,tri:E0.tri,bd:E0.bd})+')');
 ok(E0.ax.length>=2&&E0.ax.every(x=>/^\d\d:\d\d$/.test(x))&&E0.ax.includes('15:00'),'les heures de Paris sous l’écran : '+E0.ax.join(' · '));
 // la séance se rejoue : le net suit, marche après marche, puis revient à celui de la séance
-await p.waitForFunction(()=>{const e=document.querySelector('.cm-une.k-seance .cm-unes-e');return window.__rjMi&&e&&!e.classList.contains('joue')},null,{timeout:12000}).catch(()=>{});
-const RJ=await p.evaluate(()=>({n:__rj,mi:__rjMi}));
+await p.waitForFunction(()=>{const e=document.querySelector('.cm-une.k-seance .cm-unes-e');return window.__rjMi&&e&&!e.classList.contains('joue')},null,{timeout:30000}).catch(()=>{});
+const RJ=await p.evaluate(()=>({n:__rj,mi:__rjMi,k:[...__rjK].sort((a,b)=>a-b)}));
 ok(RJ.n.length>=6&&RJ.n[0]==='$0.00','la séance se rejoue : '+RJ.n.slice(0,7).join(' → ')+'… ('+RJ.n.length+' marches)');
+ok(RJ.k.length===31&&RJ.k[0]===1&&RJ.k[30]===31,'chaque trade est nommé pendant le rejeu : '+RJ.k.length+' sur 31'+(RJ.k.length<31?' (manquent : '+Array.from({length:31},(_,i)=>i+1).filter(i=>!RJ.k.includes(i)).join(', ')+')':''));
 const mi=RJ.mi;
 ok(mi&&/inset\(/.test(mi.clip)&&/^\d\d:\d\d$/.test(mi.t)&&/Trade \d+ sur 31 · \d\d:\d\d/.test(mi.r),'pendant le rejeu : la tête de lecture et son heure ('+(mi&&mi.t)+'), « '+(mi&&mi.r)+' », la séance colorée derrière elle');
 const E1=await p.evaluate(()=>{const e=document.querySelector('.cm-une.k-seance .cm-unes-e');return {j:e.classList.contains('joue'),att:e.classList.contains('att'),n:e.querySelector('.cm-unes-n').textContent,c:e.querySelector('.cm-unes-n').className,r:e.querySelector('.cm-unes-r').textContent,clip:e.querySelector('.cm-unes-l.v').style.clipPath}});
@@ -103,7 +107,8 @@ if(!mobile){
 }
 await p.click('.cm-une.k-seance .cm-unes-rj');await p.waitForTimeout(1500);await shot('rejeu');
 ok(await p.evaluate(()=>document.querySelector('.cm-une.k-seance .cm-unes-e').classList.contains('joue')),'« Rejouer la séance » : elle se rejoue');
-await p.waitForTimeout(4500);
+await p.mouse.move(2,2);
+await p.waitForFunction(()=>!document.querySelector('.cm-une.k-seance .cm-unes-e').classList.contains('joue'),null,{timeout:30000}).catch(()=>{});
 ok(await p.evaluate(f=>{const e=document.querySelector('.cm-une.k-seance .cm-unes-e');return !e.classList.contains('joue')&&e.querySelector('.cm-unes-n').textContent===f},fin20),'puis le net de la séance revient');
 // un clic sur l'écran ouvre la publication en grand
 await p.click('.cm-une.k-seance .cm-unes-v');await p.waitForTimeout(1200);

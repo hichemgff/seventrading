@@ -163,11 +163,18 @@
 /* l'écran : le net en grand, puis la séance (les bougies, ses trades, la courbe du P&L en marches), les heures dessous */
 .cm-une-v.cm-unes-v{display:block}
 .cm-unes-e{position:relative;display:flex;flex-direction:column;height:100%;min-height:0;padding:24px 0 12px}
-.cm-unes-h{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;padding:0 24px;min-height:44px}
+/* le net et la ligne du trade sur une seule ligne : la ligne cède (points de suspension), l'écran ne change jamais de hauteur
+   pendant un rejeu (31 octobre 2026 : au téléphone, la ligne passait à la ligne et le rejeu s'arrêtait au 3e ou 4e trade) */
+.cm-unes-h{display:flex;align-items:baseline;flex-wrap:nowrap;gap:4px 12px;padding:0 24px;min-height:44px}
 .cm-unes-n{font-family:var(--ap-display,-apple-system,BlinkMacSystemFont,'SF Pro Display',Inter,system-ui,sans-serif);font-size:44px;line-height:1;font-weight:700;letter-spacing:-.02em;
   font-variant-numeric:tabular-nums;color:#fff}
 .cm-unes-n.hausse{color:#30D158}.cm-unes-n.baisse{color:#FF453A}.cm-unes-n.egal{color:#FF9F43}
-.cm-unes-r{font-style:normal;font-size:13.5px;font-weight:600;color:var(--cm-mu);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cm-unes-r{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;font-style:normal;font-size:13.5px;font-weight:600;color:var(--cm-mu);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* chaque trade a sa ligne, qui paraît (un nœud neuf par entrée et par sortie) ; le résultat à sa couleur */
+.cm-unes-r>.cm-unes-ev{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom;animation:cm-unes-ev .3s var(--cm-doux) both}
+.cm-unes-r b{font-weight:700}
+.cm-unes-r b.hausse{color:#30D158}.cm-unes-r b.baisse{color:#FF453A}.cm-unes-r b.egal{color:#FF9F43}
+@keyframes cm-unes-ev{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 .cm-unes-z{position:relative;flex:1 1 auto;min-height:150px;margin:16px 0 0;padding:0 18px}
 .cm-unes-cv{position:relative;display:block;width:100%;height:100%}
 .cm-unes-l{position:absolute;inset:0;display:block}
@@ -186,6 +193,13 @@
 .cm-unes-tete>b{position:absolute;left:0;top:0;height:20px;padding:0 8px;border-radius:999px;background:#3A3A3C;color:#fff;font-size:11.5px;line-height:20px;font-weight:650;
   font-variant-numeric:tabular-nums;white-space:nowrap}
 .cm-unes-e:is(.joue,.scrub) .cm-unes-tete{opacity:1}
+/* la bulle du résultat du dernier trade sorti, posée à sa sortie : pleine au ton du résultat, le texte blanc (jamais du noir
+   sur du vert) ; elle rebondit à chaque nouvelle sortie et part avec le rejeu */
+.cm-unes-bu{position:absolute;left:0;top:0;z-index:2;height:22px;padding:0 8px;border-radius:999px;color:#fff;font-size:12px;line-height:22px;font-weight:700;
+  font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none;animation:cm-unes-bu .32s var(--cm-ressort) both}
+.cm-unes-bu.hausse{background:#30D158}.cm-unes-bu.baisse{background:#FF453A}.cm-unes-bu.egal{background:#FF9F43}
+.cm-unes-e:not(.joue) .cm-unes-bu{display:none}
+@keyframes cm-unes-bu{from{opacity:0;transform:scale(.8)}}
 .cm-unes-ax{position:relative;display:block;height:15px;margin:8px 18px 0}
 .cm-unes-ax>i{position:absolute;top:0;transform:translateX(-50%);font-style:normal;font-size:11px;line-height:15px;font-weight:600;color:#8E8E93;font-variant-numeric:tabular-nums;white-space:nowrap}
 .cm-unes-ax>i.g{left:0;transform:none}.cm-unes-ax>i.d{right:0;left:auto;transform:none}
@@ -219,7 +233,8 @@
 .cm-xp-une-pt>i{position:absolute;left:7px;top:50%;width:0;height:8px;margin-top:-4px;border-radius:999px;background:#AEAEB2;pointer-events:none}
 .cm-xp-une-pt.on>i{width:32px}
 .cm-xp-une.auto .cm-xp-une-pt.on>i{animation:cm-une-av var(--d,8s) linear both}
-.cm-xp-une.auto:is(:hover,:focus-within,.pause,.hors) .cm-xp-une-pt.on>i{animation-play-state:paused}
+/* … et pendant le rejeu de la séance du jour (.rejoue) : le point se fige, puis reprend où il en était */
+.cm-xp-une.auto:is(:hover,:focus-within,.pause,.hors,.rejoue) .cm-xp-une-pt.on>i{animation-play-state:paused}
 @keyframes cm-une-av{from{width:0}to{width:32px}}
 /* le chargement : deux cartes grises, immobiles */
 .cm-xp-une-sq{display:flex;gap:16px;overflow:hidden}
@@ -347,6 +362,9 @@
   .cm-xp-une-sq>i{height:520px}
 }
 @container cmxp (max-width:640px){
+  /* au téléphone, la ligne du trade toujours sous le net : la hauteur de l'écran ne change plus */
+  .cm-unes-h{display:grid;grid-template-columns:minmax(0,1fr);row-gap:6px}
+  .cm-unes-r{min-height:18px}
   .cm-xp-h h3{font-size:20px}
   .cm-unes-k{grid-template-columns:repeat(2,minmax(0,1fr));justify-content:stretch;row-gap:12px}
   .cm-unes-c:nth-child(3){padding-left:0;border-left:0}
@@ -405,4 +423,5 @@
 }
 html.v2-calme .cm-xp-res.entre>*{animation:none}
 html.v2-calme .cm-unes-e.att .cm-unes-l.v{clip-path:none}
-@media (prefers-reduced-motion:reduce){.cm-xp-res.entre>*{animation:none}.cm-xp-r{scroll-behavior:auto}.cm-unes-e.att .cm-unes-l.v{clip-path:none}}
+html.v2-calme :is(.cm-unes-r>.cm-unes-ev,.cm-unes-bu){animation:none}
+@media (prefers-reduced-motion:reduce){.cm-xp-res.entre>*{animation:none}.cm-xp-r{scroll-behavior:auto}.cm-unes-e.att .cm-unes-l.v{clip-path:none}:is(.cm-unes-r>.cm-unes-ev,.cm-unes-bu){animation:none}}

@@ -60,7 +60,8 @@ effacé ; `socPublier()`. Règles passées : la Discipline garde ses règles de 
 `.tu-lien` éclaire l'entrée du menu de la page montrée ; une bulle de verre (`.tu-bulle`, dialogue modal, focus gardé dedans,
 l'app `inert`) avec une petite scène animée par étape (`tuIllu`, aussi utilisées par la bienvenue de l'onboarding), titre, texte,
 progression, Précédent / Suivant, « Passer la visite ». Vingt et une étapes (`tuEtapes`) : bienvenue, le menu, Tableau de bord, Mes
-comptes (puis une carte de compte, ou « Ajouter compte »), Ma journée (puis la Discipline), Ma progression (puis le calendrier),
+comptes (puis une carte de compte, ou « Ajouter compte »), Ma journée (puis la Discipline), Ma progression (sa ligne « Empire » dit
+« bientôt disponible » tant que l'Empire est fermé, 31 octobre 2026, note `empire` ; puis le calendrier),
 Mon argent (puis la comptabilité), Prop firms (puis le comparateur), Communauté (l'entrée du menu, puis **le pupitre en direct** `#cm-seuil` de la vue ouverte : instruments sans montant et les quatre rubriques), la recherche ⌘K,
 les notifications, le menu du compte, la bande défilante (ou ce qu'elle montrera), les raccourcis, la fin (« Ajouter mon premier
 compte », « Poser l'équation du risque », « Ouvrir le comparateur », « Régler ma Discipline »). Elle ouvre la vue à montrer et

@@ -159,6 +159,17 @@ html.v2 :is(#soc-host,#cm-pv,#sf-prof) .cm-g .sg.sg-com.cm-g-sg .sg-zone{height:
 .cm-g-mo.on{opacity:1;transform:none}
 .cm-g-mo em{font-style:normal;font-weight:600;color:#fff;font-variant-numeric:tabular-nums;margin-right:2px}
 .cm-g-mo b{font-weight:600;font-variant-numeric:tabular-nums}
+/* Chaque trade a sa notification (31 octobre 2026 : « il faut notifier TOUS les trades ») : chaque entrée, chaque sortie pose
+   un nœud neuf qui paraît (le résultat d'une sortie rebondit un peu) ; le résultat à sa couleur (vert, rouge, orange à zéro).
+   Au téléphone, l'heure est dans la capsule de la tête de lecture : le récit la laisse, le résultat n'est jamais coupé. */
+.cm-g-mo>.cm-g-ev{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom;animation:cm-g-ev .3s var(--cm-doux) both}
+.cm-g-ev:is(.x,.g)>b{display:inline-block;animation:cm-g-pop .38s var(--cm-ressort) both}
+.cm-g-mo b.hausse{color:#30D158}.cm-g-mo b.baisse{color:#FF453A}.cm-g-mo b.egal{color:#FF9F43}
+@keyframes cm-g-ev{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes cm-g-pop{from{transform:scale(.82)}}
+@media (max-width:420px){.cm-g-ev:is(.e,.x,.g)>em{display:none}}
+html.v2-calme .cm-g-mo>.cm-g-ev,html.v2-calme .cm-g-ev>b{animation:none}
+@media (prefers-reduced-motion:reduce){.cm-g-mo>.cm-g-ev,.cm-g-ev>b{animation:none}}
 /* « Rejouer » dans l'en-tête, à côté d'« Agrandir » : seulement quand les bougies sont là, jamais en mouvement réduit. */
 .cm-g-rj{flex:0 0 auto;margin:-4px 0 0;background:transparent;display:none}
 .cm-g-rj:hover{background:rgba(255,255,255,.08)}
@@ -205,7 +216,8 @@ html.v2-calme .cm-g-rj{display:none!important}
 .cm-gv-rj{display:none}
 .cm-gv-c.rj-ok .cm-gv-rj{display:inline-flex}
 .cm-gv-rj svg{width:15px;height:15px}
-@media (max-width:560px){.cm-gv-h>.cm-g-mo{display:none}}
+/* au téléphone, le récit passe sous l'en-tête (sa place est gardée : le graphique ne saute pas quand il paraît) */
+@media (max-width:560px){.cm-gv-h{flex-wrap:wrap}.cm-gv-h>.cm-gv-ti{flex-basis:0}.cm-gv-h>.cm-g-mo{display:block;order:9;flex:1 0 100%;max-width:none;text-align:left}.cm-gv-c.rj-ok .cm-gv-h>.cm-g-mo{min-height:17px}}
 html.v2-calme .cm-gv-rj{display:none!important}
 @media (prefers-reduced-motion:reduce){.cm-gv-rj{display:none!important}}
 .cm-gv-h>.cm-rond{flex:0 0 auto}
