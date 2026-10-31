@@ -353,6 +353,10 @@ html.v2.clair :is(#st2 .st2-hc.p3,#stm .stm-mc.p3,#jdc#jdc#jdc#jdc#jdc){backgrou
 html.v2.clair :is(#st2 .st2-hc.p4,#stm .stm-mc.p4,#jdc#jdc#jdc#jdc#jdc){background:#D70015!important;color:#FFFFFF!important}
 html.v2.clair :is(#st2 .st2-hc.z,#stm .stm-mc.z,#jdc#jdc#jdc#jdc#jdc){background:#FFB340!important;color:#1D1D1F!important}
 html.v2.clair :is(#st2 .st2-hc :is(b,span),#stm .stm-mc>span,#jdc#jdc#jdc#jdc#jdc){color:inherit!important}
+/* le total de la semaine montrée dans « Ta semaine » (refonte des statistiques, étape 2) : une capsule à peine grise, pour
+   que son montant vert ou rouge se lise ; le survol, plus pâle encore */
+html.v2.clair :is(#st2 button.st2-hsem.on,#jdc#jdc#jdc#jdc#jdc){background:#E5E5EA!important}
+html.v2.clair :is(#st2 button.st2-hsem:not(.on):hover,#jdc#jdc#jdc#jdc#jdc){background:#F2F2F7!important}
 html.v2.clair :is(#stm .stm-mc.cours,#jdc#jdc#jdc#jdc#jdc){outline-color:#1D1D1F!important}
 html.v2.clair :is(#stm .stm-cb-a,#jdc#jdc#jdc#jdc#jdc){fill:#F7ABA4!important}
 html.v2.clair :is(#stm .stm-tu.on,.stm-vue>button.on,#stm .stm-per>button.on,#stm .stm-nav-pil,#jdc#jdc#jdc#jdc#jdc){background:#FFFFFF!important;color:#1D1D1F!important;

@@ -12,6 +12,8 @@ const ferme=()=>p.evaluate(()=>{document.querySelectorAll('.modal-overlay.active
 const etats=[];
 const vues=['home','dashboard','goals','learning','dico','compta-global','compta-mensuel','stats','sim','payout','risk','calendar','empire','macro','commu','comparateur','admin'];
 vues.forEach(v=>etats.push(['vue '+v,`switchView('${v}')`]));
+// (Statistiques, refonte, étape 3 : les rangs repliés ouverts, leur corps compris)
+etats.push(['stats rangs',"switchView('stats');document.querySelectorAll('#st2 .st2-repli').forEach(function(a){st2RangOuvrir(a.id)})"]);
 etats.push(['compta journal',"switchView('compta-global');cpVue('j')"],['compta feuille',"switchView('compta-global');cpVue('j');var r=document.querySelector('#cp-j-g .cpj-r');r&&cpjOuvrir(r.dataset.t,r.dataset.id)"]);
 etats.push(['funded',"openPhase('funded')"],['challenge',"openPhase('challenge')"]);
 etats.push(['page compte',"openAccountPage(Object.keys(getUserData().accounts)[0])"]);

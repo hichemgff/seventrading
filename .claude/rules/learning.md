@@ -151,7 +151,7 @@ de gain** ; une règle de prop firm se dit « selon la firme ».
   « perte max du jour »), identifiée à sa place dans le texte (`lxIdDe`, expressions collantes `y`) ; un terme n'est souligné qu'une
   fois dans un même texte (la bulle vient sur chacune de ses occurrences). **Jamais souligné** (`LX_HORS`) : champs, boutons, liens,
   `nav` (le menu), la barre du haut, la bande défilante, la palette, l'aide, les notifications, ce qui a déjà sa bulle (`data-tip`,
-  `data-st`, `data-a2`), les listes et calendriers maison, `aria-hidden` (les mots géants), `inert`, les rôles interactifs, le
+  `data-st`, `data-a2`), un terme que les Statistiques soulignent déjà (`data-def`, note `stats-2`), les listes et calendriers maison, `aria-hidden` (les mots géants), `inert`, les rôles interactifs, le
   dictionnaire lui-même et Learning (`#view-learning`, `#lrn` : ses leçons lient déjà leurs termes), l'admin, le monde, l'accès,
   le bilan et les certificats. Seulement à la souris (`hover:hover` et
   `pointer:fine`) et dans le nouveau design : rien au doigt, rien dans l'ancien thème. **Mon profil → Préférences** : « Définitions au

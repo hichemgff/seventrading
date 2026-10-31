@@ -6,6 +6,7 @@ paths:
 # Les statistiques
 
 Note déplacée de CLAUDE.md le 26 octobre 2026, telle quelle. Elle se charge seule quand Claude lit ou modifie un fichier de ses chemins.
+La suite (la refonte, à partir de l'étape 4 : les mots et les couleurs) est dans la note `stats-2`, mêmes chemins.
 
 ### Les statistiques (`outils/stats/stats.js` et `stats.css`)
 
@@ -21,121 +22,106 @@ concentration `top1` / `top3` / `n80`), constats `D.cts`, firmes `D.F`. **La pé
 3 mois · Cette année · Depuis le début, et « Un mois » : fenêtre maison `.st2-pop`, une case grise par mois, son net en vert ou en
 rouge) et se compare à sa **période jumelle** (les 30 jours d'avant, le mois d'avant à la même date… ; en « Depuis le début », tes 30
 derniers jours contre les 30 d'avant : `D.tend`, `st2Base`). État dans `ST2` (`localStorage` `jd-st2` : période, rubrique ouverte
-`rub`, détails dépliés `det`, pas de la courbe…).
+`rub`, détails dépliés et rangs ouverts `det`, pas de la courbe…).
 **Une seule page qui défile** (choix de l'utilisateur, 25 octobre 2026 : « on n'y comprend rien, il faut appuyer sur des
 flèches pour aller à l'étape suivante, j'aime pas du tout ; se rapprocher de la section statistiques d'avant le changement, en
-améliorant la navigation » — **plus d'onglets ni de flèches d'une rubrique à l'autre** : ne pas y revenir). De haut en bas : la
-barre collante (le titre, **« Mes trades · Le marché »** — voir « Le marché, dans les Statistiques » —, la période et **le
-sommaire**), **l'essentiel**, **le mot du coach**, **la carte des séances**, puis **les six rubriques l'une sous l'autre**.
-- **Le sommaire** (`ST2_SOMM` : L'essentiel, Carte des séances, puis les six rubriques — Argent réel seulement hors de la vue
-  Démo, `st2SommVu` ; `st2NavHTML`, dans le sélecteur
-  segmenté d'Apple, `[data-nav]`, `aria-current`) : **un clic mène à sa partie** (`st2Onglet` → `st2Aller` : la page défile
-  jusqu'à elle sous la barre, `st2DocY` — sa place sans ses décalages d'entrée ; une plaque pas encore parue paraît d'emblée),
-  et **le pouce suit la lecture** (`st2Suivre`, au défilement : la dernière partie dont le haut est passé sous la barre ; en bas
-  de page, la dernière ; le mot du coach compte dans « L'essentiel », `st2SommDeEl`) ; après un clic, le pouce reste sur la partie
-  visée le temps du défilement doux (`ST2_NAVV`, lu sur `performance.now()` : l'horloge figée des tests ne le bloque pas). La
-  réponse de chaque rubrique (`st2RubVerdict`) se lit dans son libellé accessible (« Edge : négatif, −$5.31 par trade ») et en tête
-  de la rubrique ; son ton (`t-pos`, `t-neg`, `t-nul`, `t-vide`) reste sur la plaque. Un réglage ne redessine que sa rubrique
-  (`st2RubMaj`), un bloc que lui-même (`st2BlocMaj`). Au téléphone : le nom court (`.st2-nav-c` : Essentiel, Carte, Résultat…),
-  le rail défile, la partie lue au milieu.
-- **La carte des séances** (`#st2-carte`, `st2CarteSecHTML`, `st2CarteDonnees` ; la carte thermique d'avant le cockpit, **revenue
-  à la demande de l'utilisateur** : « tu as enlevé la carte thermique qui était la meilleure chose des statistiques, remets-la ») :
-  sa réponse (les semaines, les journées vertes et rouges, la meilleure et la pire semaine, ton meilleur jour), puis **une ligne par
-  semaine** (le lundi qui l'ouvre, le nom du mois quand il change), **une case par jour de bourse** (le samedi et le dimanche
-  seulement s'ils ont une séance), **son net** (tous comptes additionnés) en couleur pleine — quatre paliers de vert (`g1`…`g4`),
-  quatre de rouge (`p1`…`p4`), tirés des quartiles des journées non nulles de la période (une journée énorme n'écrase pas les
-  autres), l'orange d'une journée à l'équilibre (`z`), une case grise sans séance —, un petit point aux jours de jalon (payout,
-  validé, cramé) ; au bout de chaque ligne, le net de la semaine et ses jalons en pastilles ; en bas, **jour par jour**, les
-  journées vertes et rouges et leur net ; la légende (les paliers et leurs montants, « 1 payout · 1 validé · 1 cramé »). La bulle
-  d'une case : le jour, son net, ses séances, ses trades, ses comptes, ses jalons. **Un clic (ou Entrée) ouvre le jour dans le
-  calendrier** (`data-kal`) ; les flèches vont d'une case à l'autre (`st2CarteTouche`, `role=grid`, tabindex itinérant : ← → dans
-  l'ordre de lecture, ↑ ↓ la même colonne, Début, Fin). Au-delà de 30 semaines, les 26 dernières et « Voir les N semaines
-  d'avant » (`ST2.carteTout`, `st2CarteTout`). Au téléphone, la lettre du jour (`ST2_JC`), les montants courts, des cases de 40 px.
-- **L'essentiel** (`#st2-verdict.st2-salle`, le pupitre) : le net qui compte, son écart à la jumelle, le titre du verdict
-  (`st2Verdict`, voir « Des chiffres qui se rejoignent » ; sa phrase et ce qui a le plus bougé : dans sa bulle), la couverture, la courbe du cumul (jumelle en fantôme, viseur) et le code-barres
-  des journées ; dessous **quatre chiffres clés** (`st2KsHTML`, par trade dès qu'il y a des relevés, sinon par journée) :
-  **l'espérance**, **le profit factor** (« Pour 1 $ perdu, tu gagnes $X »), **les trades gagnants face à l'équilibre** que demande
-  ton ratio gain / perte (dans l'anneau d'Activité), **le plus gros recul** et le temps pour le rattraper (`st2Recul`) — chacun
-  avec son écart à la jumelle, sa phrase dans sa bulle ; sous le seuil d'échantillon, la phrase reste en vue et dit « à
-  confirmer », sans couleur. Au téléphone : le net et son verdict, les quatre chiffres, puis la courbe.
-- **Le mot du coach** (`#st2-faire`, `st2FaireHTML`) : **À faire à ta prochaine séance** — seulement pour une erreur qui passe
-  `st2Tient` (sa pastille « Solide · 79 trades » / « À confirmer · 14 jours », le geste, son chiffre et ce à quoi il se compare —
-  d'où il vient : dans la bulle du chiffre —, sa règle, « Ajouter à ma Discipline » → `st2Regle` → `jdConfirmer`, la règle rejoint
-  `risk.regles` — la seule action dorée —, « Voir la preuve ») ; sinon, sans action dorée, les états de « Des chiffres qui se
-  rejoignent » ; **À garder** (la force n°1, seulement si elle passe ; sinon la carte disparaît et « À faire » prend toute la
-  largeur, `.st2-faire-1`). `st2CoachMaj` les redessine après un ajout. « Garde ta recette » (la signature des meilleures séances,
-  `st2Sig`, `st2Signature`) est retirée : une sélection sur le résultat.
-- **Une rubrique** (`st2Rub`) : « Rubrique N sur 6 » (pour un lecteur d'écran), la question en titre, **la réponse en une phrase** (`p.st2-rep`), des **blocs**
+améliorant la navigation » — **plus d'onglets ni de flèches d'une rubrique à l'autre** : ne pas y revenir). **La nouvelle
+ordonnance** (refonte, étape 2, 31 octobre 2026 — voir plus bas) : de haut en bas, à toutes les largeurs, l'en-tête (`st2-tete`),
+la barre collée (`st2-dock`), **l'essentiel**, **le mot du coach**, **la carte des séances**, puis **les cinq rubriques** l'une sous
+l'autre — Comptes, Argent réel, Edge, Horaires, Erreurs (`ST2_RUBS`). « Résultat » n'existe plus : ses chiffres sont au pupitre et
+dans la carte.
+- **Le sommaire** (`ST2_SOMM`, sept parties : L'essentiel, Carte des séances, Comptes, Argent réel, Edge, Horaires, Erreurs — six
+  en Démo, sans Argent réel, `st2SommVu` ; `st2NavHTML`, dans le sélecteur segmenté d'Apple, `[data-nav]`, `aria-current`) : **un
+  clic mène à sa partie** (`st2Onglet` → `st2Aller` : la page défile jusqu'à elle sous la barre, `st2DocY` — sa place sans ses
+  décalages d'entrée ; une plaque pas encore parue paraît d'emblée), et **le pouce suit la lecture** (`st2Suivre`, au défilement :
+  la dernière partie dont le haut est passé sous la barre ; en bas de page, la dernière ; le mot du coach compte dans
+  « L'essentiel », `st2SommDeEl`) ; après un clic, le pouce reste sur la partie visée le temps du défilement doux (`ST2_NAVV`, lu
+  sur `performance.now()`). Chaque partie dit sa réponse courte dans son libellé accessible (`st2RubVerdict(D, id).court` — aussi
+  pour `verdict` : « −$2,780 · tu recules », et `carte` : « pire semaine −$1,026 ») et sa réponse en tête de la partie ; son ton
+  (`t-pos`, `t-neg`, `t-nul`, `t-vide`) reste sur la plaque. Un réglage ne redessine que sa rubrique (`st2RubMaj`), un bloc que
+  lui-même (`st2BlocMaj`). Au téléphone : le nom court (`.st2-nav-c`), le rail défile, la partie lue au milieu.
+- **La carte des séances** (`#st2-carte`, `st2CarteSecHTML`, `st2CarteDonnees` mémorisée dans `D._cd` ; la carte thermique d'avant
+  le cockpit, **revenue à la demande de l'utilisateur** : « tu as enlevé la carte thermique qui était la meilleure chose des
+  statistiques, remets-la ») : son nom en titre, sa question au-dessus (« Comment se passent mes jours ? »), sa réponse (la
+  meilleure et la pire semaine ; le jour de la semaine seulement s'il passe, `jour+`) ; **ses chiffres** (repris de Résultat : Jours
+  verts, Jour moyen, Meilleur jour, Pire jour — sans relevé, seulement le meilleur et le pire jour : le pupitre lit déjà les jours) ;
+  **une ligne par semaine** (le lundi qui l'ouvre, le nom du mois quand il change), **une case par jour de bourse** (le samedi et le
+  dimanche seulement s'ils ont une séance), **son net** (tous comptes additionnés) en couleur pleine et son montant court, au
+  téléphone aussi — quatre paliers de vert (`g1`…`g4`), quatre de rouge (`p1`…`p4`), tirés des quartiles des journées non nulles,
+  l'orange d'une journée à l'équilibre (`z`), une case grise sans séance —, un petit point aux jours de jalon ; au bout de chaque
+  ligne, **le total de la semaine, un bouton** (`button.st2-hsem[data-sem]`, dans la navigation de la grille au clavier : il la
+  montre dans « Ta semaine », sa ligne s'éclaire, `.st2-hr.on`) et ses jalons en pastilles ; **« Par jour de la semaine »** (une
+  rangée nommée : le net de chaque colonne et « 0 vert · 4 rouges » ; au téléphone, le net seul) ; la légende (neuf pastilles et
+  leurs bornes en clair ; « • un payout, un compte validé ou cramé ce jour-là » une fois, s'il y a des jalons) ; **Ta semaine** ;
+  **Ta régularité**. Un clic sur une case (ou Entrée) ouvre le jour dans le calendrier (`data-kal`) ; les flèches vont d'une case à
+  l'autre (`st2CarteTouche`, `role=grid`, tabindex itinérant). Au-delà de 30 semaines, les 26 dernières et « Voir les N semaines
+  d'avant » (`ST2.carteTout`, `st2CarteTout`).
+- **L'essentiel** (`#st2-verdict.st2-salle`, le pupitre) : l'étiquette « P&L de trading · 30 derniers jours », le P&L de tes
+  séances, son écart à la jumelle et sa valeur d'avant (« ▼ −$2,450 face aux 30 jours d'avant (−$330) »), le titre du verdict et
+  **« Dans ta poche »** côte à côte, la couverture (sa bulle : « Recalculé à chaque saisie · heures de Paris »), le mot géant ; la
+  courbe du cumul (jumelle en fantôme, viseur, **la plus grosse baisse marquée**) et le code-barres des journées ; dessous **quatre
+  chiffres clés** (`st2KsHTML`, voir « Des chiffres qui se rejoignent »). Au téléphone : le P&L et son verdict, les quatre chiffres,
+  puis la courbe.
+- **Le mot du coach** (`#st2-faire`, `st2FaireHTML`) : voir « Des chiffres qui se rejoignent ».
+- **Une rubrique** (`st2Rub`) : la question en titre, son nom au-dessus, **la réponse en une phrase** (`p.st2-rep`), des **blocs**
   (`st2BlocHTML`, `article.st2-bloc`) qui **commencent par leur conclusion** (`p.st2-lec`), avec leur échantillon (« N trades · à
   confirmer » sous 30 trades, 20 journées ou séances : `st2EchHTML`, `ST2_SEUIL` ; une ligne sous son seuil reste grise, « trop
-  peu »), leur graphique, et **le détail qui se déplie** (`st2DetHTML`, `aria-expanded`, gardé dans `ST2.det`).
-  - **Résultat** : journées vertes, journée moyenne et médiane, meilleure, pire ; ta courbe (cumul, journées, semaines, mois) ;
-    **ton plus gros recul** (du sommet au creux, rattrapé en N journées ou ce qu'il reste à reprendre, la courbe sous l'eau) ;
-    **ta régularité** (une journée sur deux entre Q1 et Q3, la médiane, l'écart-type : `st2Quart` ; ce que pèse la meilleure
-    journée ; les séries) ; le rapport de la semaine (indépendant de la période, `rapSem`, Partager → `rapPartager`).
+  peu »), leur graphique, et **le détail qui se déplie** (`st2DetHTML`, `aria-expanded`, gardé dans `ST2.det`) ; les lectures
+  secondaires et celles du « Pourquoi ? » en **rangs repliés** (voir « Les trois niveaux »).
+  - **Comptes** (« Où en sont mes comptes ? ») : tes comptes un par un ; ce que deviennent tes comptes (anneaux d'Activité) et ta
+    perte max du jour, côte à côte ; par prop firm ; **la règle de constance** (`st2Constance` : la part de la meilleure journée
+    dans le gain de chaque compte en cours, depuis l'ouverture pour un challenge, depuis le dernier payout pour un financé ; la règle
+    du comparateur, `st2RegleConstance`, sinon les repères 30 / 40 / 50 % « selon la firme ») ; combien de temps tient un compte et
+    par taille, côte à côte. **Ta perte max du jour** (`st2Dll`) : la part du `dailyLoss` du compte prise au pire point réalisé de
+    chaque séance, frôlée dès 80 %, atteinte à 100 %.
   - **Argent réel** (`outils/stats/argent.js` et `argent.css`, préfixe `sta` ; demande de l'utilisateur, 25 octobre 2026 : « ça serait
-    bien d'intégrer sur la partie mes trades une partie sur l'argent réel aussi ») — « Est-ce que le trading me rapporte vraiment ? » :
+    bien d'intégrer sur la partie mes trades une partie sur l'argent réel aussi ») — « Qu'est-ce qui arrive vraiment dans ma poche ? » :
     l'argent qui est vraiment entré et sorti de ta poche sur la période, **payouts reçus − dépenses** de la comptabilité (le reçu
     `amount` des payouts, le prix `price` des dépenses ; rien au-delà d'aujourd'hui), face à sa jumelle. `staDonnees(d, B, auj, {f,
     part, trading, quoi})` : la période et sa jumelle, ce qui précède la période (`avant`), le net depuis le début (`tot`), chaque jour
-    et son cumul, **le point mort** (`pm` : le dernier jour où ton argent réel est repassé au-dessus de zéro, ou ce qu'il manque),
-    les natures des dépenses (`cpbNature` du bilan : comptes, resets, activations…), `cpStats` de la comptabilité (achats, validés,
-    payés, cramés ; demandé, frais des firmes), les prop firms (reçu et dépensé, rangées par net), le payout moyen et le plus gros,
-    le rythme (l'écart médian entre deux payouts), le dernier. **La réponse** (`staVerdict`) : « Oui : +$X dans ta poche sur les 30
-    derniers jours ($Y reçus, $Z dépensés) », « Pas encore : tes dépenses dépassent tes payouts de $X », « À l'équilibre », la
-    comptabilité vide ou une période sans mouvement (et le net depuis le début). **Quatre chiffres** (Dans ta poche, Payouts reçus,
-    Dépenses, Pour 1 $ dépensé et sa piste) puis **cinq blocs** : **ta rentabilité, jour après jour** (`staCourbeHTML` : la courbe en
-    marches de l'argent réel cumulé depuis le début, découpée au signe — verte au-dessus de zéro, rouge en dessous, `jdDecoupeSigne` —,
-    les barres pleines du net de chaque jour, un viseur à la souris et au clavier — ← → Début Fin, `staLier` — dont la bulle dit le jour,
-    chaque payout et chaque dépense par son libellé, `staLib`, jamais un identifiant de compte, et la rentabilité à cet instant),
-    **ton trading et ta poche** (le net des séances — des positions en Swing — face aux payouts, aux dépenses et à ce qui reste
-    vraiment), **tes payouts** (nombre, moyenne, le plus gros, rythme, le dernier, la part des firmes = demandé − reçu), **où va ton
-    argent** (les dépenses par nature et leur part, en pistes rouges pleines), **par prop firm** (logo, reçu face à dépensé en balance,
-    six puis « Les N autres prop firms »). « Comptabilité » à côté du titre ouvre la comptabilité. **Le mode** : la page du Scalping
-    d'un membre qui a le swing laisse de côté les lignes du swing (`staFiltreMode(d,'scalping')` : une ligne d'aucun mode reste) ;
-    absente en vue **Démo** (pas d'argent : `st2SommVu`, `st2Arg` rend null). À valider avec l'utilisateur : la place (juste après
-    Résultat), le point mort lu sur l'argent réel depuis le début, la jumelle de « Depuis le début » (les 30 derniers jours face aux 30
-    d'avant), six firmes puis le reste replié. Un payout **en attente** (`attente`, demandé mais pas encore arrivé, note `compta`) n'y compte pas : il n'est pas encore dans ta poche (26 octobre 2026). Test : `argent.mjs` (1440 900, 390 844).
-  - **Edge** : **l'équation de ton edge** (réussite × gain moyen − échec × perte moyenne = espérance ; le levier qui a le plus bougé ;
-    l'équilibre en trois jauges — réussite, ratio, profit factor — par trade ou par journée) ; long ou short ; par instrument ; du
-    brut au net (frais ; le détail : tes trades en chiffres).
+    et son cumul, **le point mort** (`pm`), les natures des dépenses (`cpbNature`), `cpStats` de la comptabilité, les prop firms (reçu
+    et dépensé), le payout moyen et le plus gros, le rythme, le dernier. Dans « Mes trades » (`staCorps(A, {pre:'st2'})` →
+    `staCorpsSt2`) : **quatre chiffres qui se rejoignent** — Sur tes comptes (le P&L du pupitre, « reste sur tes comptes »), Payouts
+    reçus, Dépenses, Dans ta poche (son écart, « $X reçus pour 1 $ dépensé ») —, **tes payouts**, **jour après jour** (la courbe
+    **recalée sur la période** : elle part de 0, son viseur dit « Depuis le 2 oct. : +$515 », `STA_LAB`), **où va ton argent**.
+    **La réponse** (`staVerdict(A, {pre:'st2'})` → `staVerdictSt2`) réconcilie ta poche et tes séances en peu de mots (« Oui : +$984
+    dans ta poche, même si tes séances perdent sur tes comptes. ») ; la phrase entière, avec ses montants, pour un lecteur d'écran.
+    « Ton trading et ta poche » et le « Par prop firm » de l'argent (`#st2-b-poche`, `#st2-b-firmes-a`) ne sont plus dans « Mes
+    trades » : **le Swing (`#sws`) garde la forme d'avant** (`staCorps(A, {pre:'sws'})`, `staVerdict(A)`). Le mode : la page du
+    Scalping d'un membre qui a le swing laisse de côté les lignes du swing (`staFiltreMode(d,'scalping')`) ; absente en vue **Démo**
+    (`st2SommVu`, `st2Arg` rend null). Un payout **en attente** (`attente`) n'y compte pas. Test : `argent.mjs` (1440 900, 390 844).
+  - **Edge** (« Ma façon de trader gagne-t-elle ? ») : **l'équation de ton edge écrite en mots** ; long ou short et par instrument,
+    côte à côte ; du brut au net (le rapprochement, le meilleur et le pire trade en vue ; le détail : tes trades en chiffres). L'edge se
+    lit par trade dès qu'il y a des relevés, sinon par jour (`st2Unite`) : plus de sélecteur.
   - **Horaires** (heure de Paris) : l'horloge de tes gains (15 min / 1 h, règle d'arrêt `st2Arret`) ; **tes horaires de la
     Discipline** (`st2HorDsc` : les trades pris dans tes fenêtres — la fiche du compte, sinon les règles « Trader uniquement de …
-    à … » —, dedans face à dehors ; « Régler mes horaires ») ; les jours de la semaine ; les jours d'annonce face aux jours calmes.
-  - **Erreurs** : **le classement** (`st2ListeBloc` : fuites et pistes de la plus chère à la moins chère, preuve, geste, « Ajouter
-    cette règle », « Voir la preuve » qui mène au bloc du constat et l'allume, `st2Flash` ; puis ce qui marche, à
-    garder) ; **combien de trades par séance** (`st2Surtrading` : le résultat d'une séance selon son nombre de trades — 1, 2 à 3,
-    4 à 6, 7 à 10, plus de 10, huit séances au moins par groupe, la pire face à la meilleure par `st2Tient` — et le rang du trade) ; après une perte (revanche, à froid,
-    lendemain d'une journée rouge) ; **tes perdants durent-ils plus longtemps** (`st2Durees`) ; **ta taille** (`st2Tailles` : par
-    nombre de contrats, et la taille qui grossit juste après une perte) ; **ta perte max du jour** (`st2Dll` : la part du
-    `dailyLoss` du compte prise au pire point réalisé de chaque séance, frôlée dès 80 %, atteinte à 100 %) ; quand tu tiens tes
-    règles ; ta note ; plusieurs comptes le même jour.
-  - **Comptes** : ce que deviennent tes comptes (anneaux d'Activité Challenge / Financé / Live : taux sur les comptes terminés,
-    sinon « N en cours ») ; **la règle de constance** (`st2Constance` : la part de la meilleure journée dans le gain de chaque
-    compte en cours de la période, depuis l'ouverture pour un challenge, depuis le dernier payout pour un financé ; la règle lue
-    dans le comparateur, `st2RegleConstance` — constance d'une évaluation, cohérence d'un financé —, sinon les repères usuels
-    30 / 40 / 50 % « selon la firme ») ; combien de temps tient un compte ; par taille ; par prop firm.
-- **Le coach** (`st2Coach`) : des constats chiffrés (fuite, force, piste), chacun avec sa rubrique et son bloc (`rub`, `bloc`), son
-  niveau (`niveau` : `solide`, `confirmer`, `surveiller` — `st2Tient`, voir « Des chiffres qui se rejoignent »), son nombre de cas
-  et leur unité (`n`, `u`) ; `D.cts` = `{fuites, forces, pistes, surv, tous}`, `D.lec` garde chaque comparaison pour les blocs. Le
-  gros chiffre d'un constat dit la même chose que son titre (`fig`). Rien de prédit (ni Monte Carlo, ni chances de passer), aucun
-  conseil d'achat ou de vente, pas d'entonnoir, plus de section « Ton profil ».
+    à … » —, dedans face à dehors ; « Régler mes horaires ») et les jours d'annonce face aux jours calmes, côte à côte. Les jours de
+    la semaine sont la rangée « Par jour de la semaine » de la carte (`st2JoursLots` reste : le constat `jour` et la réponse sans
+    relevé s'en servent).
+  - **Erreurs** (« Quelles erreurs me coûtent ? ») : **le classement** (`st2ListeBloc` : les erreurs qui passent, de la plus chère à
+    la moins chère, preuve, geste, « Ajouter cette règle », « Voir la preuve » qui mène au bloc du constat et l'allume, `st2Flash` ;
+    « À surveiller » ; ce qui marche, à garder) ; **combien de trades par séance** (`st2Surtrading`) et la place du trade ; après une
+    perte (revanche, à froid, lendemain d'un jour rouge) ; **tes perdants durent-ils plus longtemps** (`st2Durees`) ; **ta taille**
+    (`st2Tailles`) ; quand tu tiens tes règles ; ta note ; plusieurs comptes le même jour.
+- **Le coach** (`st2Coach`) : des constats chiffrés (fuite, force, piste), chacun avec sa rubrique et son bloc (`rub`, `bloc` : `jour`,
+  `jour+` → la carte ; `concentration` → `st2-b-regu` ; `dll` → Comptes), son niveau (`st2Tient`), son nombre de cas et leur unité ;
+  `D.cts` = `{fuites, forces, pistes, surv, tous}`, `D.lec` garde chaque comparaison pour les blocs. Rien de prédit, aucun conseil
+  d'achat ou de vente, plus de section « Ton profil ».
 **La forme simplifiée, sans rien enlever** (choix de l'utilisateur, 16 octobre 2026, après l'équation et la Discipline :
 « maintenant tu vas faire la même chose pour statistiques ») : en vue, les chiffres, les états, les graphiques, une conclusion
 courte par bloc et les actions ; ce qui explique ou redit passe dans une **bulle** (`st2Tip` → `data-st` : au survol, au toucher —
-au-dessus de l'élément, 3,2 s — et au clavier : l'élément est focusable, `.st2-tt-t`) et reste lu par un lecteur d'écran
-(`.st2-sr`). La couverture de la barre (« 21 journées · 208 trades · heures de Paris ») dans la bulle « À jour » ; la phrase du
-verdict dans la bulle du verdict ; la lecture de chaque chiffre clé dans sa bulle, sous son titre (`st2Cel(…, cache)`,
+au-dessus de l'élément, sans minuterie (étape 5, note `stats-2`) — et au clavier : l'élément est focusable, `.st2-tt-t`) et reste lu par un lecteur d'écran
+(`.st2-sr`). « Recalculé à chaque saisie · heures de Paris » dans la bulle de la couverture du pupitre (la pastille « À jour » n'est
+plus) ; la phrase du verdict dans la bulle du verdict ; la lecture de chaque chiffre clé dans sa bulle, sous son titre (`st2Cel(…, cache)`,
 `.st2-tt-l`) ; dans « À faire », **le chiffre de la fuite** (`st2CtFig(f, [d'où il vient])` : « −$1,042 au-delà du 1er trade »)
 remplace la phrase « Elle vise ta fuite n°1 … », passée dans sa bulle ; dans « À garder », ce que mesure le chiffre et sa preuve
 dans la bulle du chiffre ; « N autres sont classées ci-dessous » pour un lecteur d'écran. **Les blocs** (`st2BlocHTML` : `o.lecX` =
 ce qui explique — comment c'est compté, comment le lire, ce qui a bougé —, dans la bulle du titre du bloc et lu par un lecteur
 d'écran ; `o.lecSr` = ce qui redit les chiffres posés juste dessous, pour un lecteur d'écran seulement) : la courbe en barres
-(« Chaque barre est … »), le recul (« −$1,612 · Pas encore rattrapé : il reste … » ; d'où à où et la descente dans la bulle), la
-régularité (ce que pèsent les plus grosses journées : en tête de son détail), le rapport de la semaine (la semaine en vue ;
-« quelle que soit la période » dans la bulle), l'équation de ton edge (« Il te manque 11 points pour être à l'équilibre (61 %) » ;
-le raisonnement et le levier qui a bougé dans la bulle), long ou short, l'horloge (la règle d'arrêt), tes horaires, les jours de
-la semaine (sous chaque barre, le jour et son net ; la part de vertes dans la bulle de la colonne), les annonces (le compte cramé
+(« Chaque barre est … »), la régularité (le jour moyen et l'écart-type dans la bulle), ta semaine (la semaine en vue ; ses dates
+et comment elle suit la période dans la bulle), l'équation de ton edge (les leviers en vue ; le ratio et le levier qui a bougé dans
+la bulle), long ou short, l'horloge (la règle d'arrêt), tes horaires, « Par jour de la semaine » (ses jours verts et rouges aussi
+dans la bulle de chaque colonne), les annonces (le compte cramé
 dans la bulle de la colonne), le classement des erreurs (son mode d'emploi dans la bulle du titre, **la preuve de chaque erreur
 dans la bulle de son titre** ; le geste « À faire », le chiffre, les badges et les actions restent), le sur-trading (la moyenne
 de trades par séance), la revanche (sa définition), les durées, la perte max du jour, la Discipline (la date du relevé), la note,
@@ -166,11 +152,10 @@ d'icône grise, le gros chiffre vert ou rouge **seulement** s'il dit un gain (+$
 **une seule action dorée**, « Ajouter à ma Discipline » de la carte « À faire » ; dans le classement des erreurs, « Ajouter cette
 règle » est une capsule de verre. **Les listes** (le classement des erreurs, la règle de constance, les prop firms) : **des listes
 groupées d'Apple** (un bloc arrondi, des lignes séparées par un filet), le rang dans un disque gris. **Les graphiques** : le plus
-gros recul de la courbe = un filet gris au niveau du sommet (`.st2-co-rec-h`) puis un trait rouge plein jusqu'au creux
-(`.st2-co-rec`), son montant en capsule grise ; sous l'eau, des barres rouges pleines ; la régularité en traits pleins (un par
-journée) sur une bande grise, la moitié centrale en capsule `#2C2C2E`, la médiane ; la perte max du jour en barres pleines (grises,
+grosse baisse sur la courbe du pupitre = un filet gris au niveau du sommet (`.st2-co-rec-h`) puis un trait rouge plein jusqu'au
+creux (`.st2-co-rec`) ; la perte max du jour en barres pleines (grises,
 orange dès 80 %, rouges à 100 %) sous deux repères en filets gris pleins (plus de pointillés colorés) ; **les graphiques
-divergents** (`st2DivHTML`, `st2Echelle` : horloge, jours de la semaine, rapport de la semaine) en barres pleines aux coins de 4 px
+divergents** (`st2DivHTML`, `st2Echelle` : l'horloge) en barres pleines aux coins de 4 px
 (1,5 px contre le zéro), **ni cercle d'or sur la meilleure colonne, ni cercle rouge sur la pire** (son jour en gras blanc), rien
 pour une colonne vide, aujourd'hui à peine éclairé ; l'horloge : la règle d'arrêt en trait gris plein `#8E8E93` et pastille grise ;
 les lignes divergentes en demi-pistes opaques autour du centre (`.st2-dv-p` > `.cg` les pertes, `.cd` les gains ; une ligne
@@ -180,7 +165,7 @@ orange). **Tes comptes** : **anneaux d'Activité** (`st2AnneauHTML` → `apAnnea
 centre en blanc ; sans compte terminé, la piste seule et « N en cours » ; sans compte, « Aucun … ») ; la durée de vie en piste de
 8 px, la plage des comptes tombés en capsule rouge pleine (6 % au moins), une encoche à la médiane ; « où tombe un challenge » en
 piste d'Apple neutre (`apProg`, `.st2-pos-pg`) ; les firmes : validés `#248A3D` / payés `#30D158` / cramés `#FF453A` / en cours
-`#636366`. « Partager » (rapport de la semaine) est une capsule de verre. Page vierge : le fantôme en gris. Les règles
+`#636366`. « Partager » (Ta semaine) est une capsule de verre. Page vierge : le fantôme en gris. Les règles
 d'`or-rare.css` qui visaient les anciennes formes sont neutralisées dans `stats.css` (bloc « 13 bis », `html.v2 #st2[data-casse] …`).
 `statsCalc(per)` prend la période en argument (`{de,a}`) ; **l'Empire l'appelle sans argument** (toute l'histoire). **Dédoublonnage**
 (`st2Trades`, mémorisé ; `saveUserData` vide la mémoire, `window._st2T=null`) : un CSV importé depuis un groupe linké est copié dans
@@ -255,3 +240,102 @@ pas l'ordre ni les blocs.
   (aussi à chaque période), un motif qui passe (40 trades de revanche à −$25, sur 8 séances : le compte `ST-E-C`, une firme hors du
   barème), une séance swing et une séance sans relevé dans les données ; un second jeu où tout perd également.
 
+
+### La nouvelle ordonnance (refonte, étape 2 — 31 octobre 2026)
+
+L'ordre du cahier (§2.0), sans les rangs repliés (étape 3), les mots écrits directement à ceux du cahier pour ce qui est créé ou
+déplacé. Les classes nouvelles ne sont émises que par « Mes trades » (`st2-tete-d`, `st2-dk2`, `st2-dk-a`, `st2-s-mot.bas`,
+`st2-poche`, `st2-ve-r`, `st2-hsem`, `st2-hpt`, `st2-hleg-c|p|b|pt`, `st2-se-k2`, `st2-rg-l`, `st2-pc-…`, `st2-iss-per`, `st2-pf2-…`,
+`st2-eqm…`, `st2-fr-bp`) : `swstats.mjs` passe sans retouche, le Swing ne change pas.
+- **L'en-tête et la barre** (`st2BarreHTML`) : à l'ordinateur, `header.st2-tete.st2-tete-d` (le titre, « Mes trades · Le marché »,
+  « Réel · Démo » à droite ; il ne colle pas) et `div.st2-dock.st2-dk2` (rangée A `.st2-dk-a` : la période et « Un mois » ; rangée B :
+  le sommaire ; 104 px collée). Au téléphone, l'en-tête d'avant (sans « À jour ») et le dock à deux rails (l'étape 7 le refait).
+  **« À jour » n'est plus** : « Recalculé à chaque saisie · heures de Paris » dans la bulle de la couverture.
+- **Le pupitre** : « P&L de trading · 30 derniers jours », l'écart et sa valeur d'avant ; le verdict et **« Dans ta poche »**
+  (`button.st2-poche[data-aller="st2-argent"]`, `st2Arg(D).net` ; ni en Démo, ni sans comptabilité, ni sans payout ni dépense sur
+  la période) côte à côte (`.st2-ve-r`) ; **le mot géant `.bas`** dans `.st2-s-c`, en bas de la colonne de gauche, coupé par le bord
+  (sa taille suit `--n`, son nombre de lettres ; caché au téléphone et dans un pupitre d'une colonne) ; **la plus grosse baisse
+  marquée sur la courbe** (`st2SalleCourbeHTML` : jour par jour, celle de `st2Recul` ; par semaine ou par mois, celle de la courbe
+  dessinée ; `D._recM`) et sa légende ; la légende « Les 30 derniers jours, cumulés ».
+- **La carte** (voir plus haut) : `st2RubVerdict(D,'carte')` (les semaines), les chiffres de Résultat, le total des semaines en
+  boutons, « Par jour de la semaine », les bornes de la légende, **Ta semaine** (`#st2-semaine`, `st2SemaineBloc` : `st2SemListe` —
+  les lundis des semaines de la période qui ont une séance —, `st2SemLundi` — la dernière par défaut, ou celle choisie, `ST2_SEM`,
+  tant que la période ne change pas —, `st2Sem(±1)`, `st2SemChoisir(lundi)` ; elle pose **`rapSem`** (`st2SemDec`), que lit
+  `rapPartager` ; « Partager » ni en Démo ; plus de barres jour par jour ni de « Cette semaine ») et **Ta régularité**
+  (`st2ReguBloc` : « La moitié de tes jours finit entre … », la médiane en mots, les séries, la concentration ; plus de bande).
+  En clair, le total de la semaine montrée est une capsule `#E5E5EA` (`clair.css` : sur le gris 4, son vert tombait à 2,9:1).
+- **Tes comptes** (après la carte) : **un par un** (`st2ParCompteBloc`, `#st2-b-parcompte` : les comptes de `D.F` — les séances de
+  `st2SeanceCompte`, leur somme = le pupitre —, par phase puis par P&L, huit puis « Voir les N autres comptes », `ST2.cptTout` ;
+  « Fiche » → `st2Fiche` : `applyPhase(jdSectionDe(a))`, `openAccountPage`) ; **ce que deviennent tes comptes** (`st2IssuesBloc` :
+  une période sans compte terminé lit `D.Fall` — la pastille « Depuis le début », la ligne de la période `.st2-iss-per`) **et ta
+  perte max du jour**, côte à côte ; **par prop firm** (`st2FirmesBloc`, deux colonnes : le P&L de trading de `D.F.firmes` et
+  l'argent réel de `st2Arg(D).firmes` réunis par `firmGroupOf` — une firme qui n'a que de l'argent a sa ligne — ; le seul bloc par
+  firme de la page ; en Démo, `st2FirmesDemoBloc`) ; la constance ; la durée de vie et par taille.
+- **Argent réel** : voir plus haut (`staCorpsSt2`, `staVerdictSt2`, la courbe recalée ; « Jour après jour » plus basse à côté de
+  « Où va ton argent »).
+- **Edge** : `st2EquationBloc(D)` (plus de `mode` ni de jauges : « 35 % de trades gagnants × gain moyen $25.73 » (+$9.13) − « 65 %
+  de trades perdants × perte moyenne $26.72 » (−$17.24) = −$8.11 par trade ; l'apport perdant se déduit des deux autres tels qu'ils
+  s'affichent ; en colonne sous 861 px) ; ses leviers en conclusion (« Pour ne plus perdre : 51 % de trades gagnants avec ces
+  montants, ou un gain moyen de $48.60 avec 35 % de gagnants. » ; un edge positif : « Ta marge : N points au-dessus des X % qu'il
+  te faut. ») ; le ratio et le levier qui a bougé dans la bulle. **Du brut au net** : le meilleur et le pire trade en vue
+  (`dl.st2-fr-bp`) ; « Tes trades en chiffres » : jours tradés, contrats, contrats par trade, durée, séries, la dispersion de tes
+  trades et ce qui fait tes gains. La chaîne tient sur une ligne dès 1 181 px.
+- **Horaires** sans « Les jours de la semaine » ; **Erreurs** sans la perte max du jour. Les constats repointés (cahier §5.4).
+- Retirés (après `Grep`) : `st2RubGain`, `st2CourbeBloc`, `st2CumulHTML`, `st2BarresHTML`, `st2Viseurs`, `st2Equity`,
+  `st2ReculBloc`, `st2JoursBloc`, `st2EdgeMode`, `st2Pas` (et `ST2.pas`, `ST2.edge`). `st2JaugeHTML` reste (le Swing). Leur CSS
+  aussi (22 classes qu'aucun module n'émet plus : le recul `st2-uw…`, la bande de régularité `st2-rg-z|q|m|0|ax`, l'ancienne
+  semaine `st2-se`, `st2-se-t|c|gr`, `st2-se7`, les jalons `st2-jal`, `st2-jals`, `st2-k-pips`, `st2-rp`, `st2-rub-pied`, `st2-hpv`,
+  `st2-part-w`, `st2-co-gh`) ; les variables `--st2-rp` et `--st2-rg` restent.
+- Tests : `stats2.mjs` (l'ordre unique, le registre des ids retirés, le sommaire de sept parties, le pupitre complété, la carte et
+  Ta semaine — `rapSem`, ‹ ›, le total d'une semaine au clic et au clavier —, Tes comptes, les contrôles 1, 5 et 6 à l'écran, la
+  ligne `MESURE` partie par partie et pour la page), `argent.mjs`, `demostats.mjs`.
+
+### Les trois niveaux : les rangs repliés et les vides (refonte, étape 3 — 31 octobre 2026)
+
+En vue, ce qu'on regarde chaque jour (l'essentiel, le coach) et chaque semaine (la carte, tes comptes, ton argent réel) ; le
+« Pourquoi ? » garde sa question et sa réponse en vue, sa preuve se déplie d'un geste. Les classes sont propres à `#st2`
+(`st2-repli`, `st2-rg-*`, `st2-rgs`, `st2-pq-s`, `st2-vides`, `st2-duo-rg`) : le Swing (`swsBlocHTML`) n'a aucun rang.
+- **Le rang replié** (`st2BlocHTML({…, replie:true})` → `st2RangHTML`) : `article.st2-bloc.st2-repli` garde son id ; `div.st2-bl-h` >
+  `h3 > button.st2-rg-b[data-rang]` (l'icône, le titre, le chevron `.st2-rg-ch` ; `aria-expanded`, `aria-controls` vers `#<id>-c`) ;
+  **à côté du bouton, jamais dedans**, le ⓘ (`span.st2-tt-t.st2-pq-s`, `role=img`, « … : explication », la bulle de `lecX` ;
+  `st2Pq`, `info_circle`, `#8E8E93`) et la pastille d'échantillon ; **la réponse** `p.st2-lec`, enfant direct, en vue (140 caractères
+  au plus : les deux moyennes comparées passent dans la bulle du ⓘ et dans `.st2-sr`) ; le corps `div.st2-rg-c` (`hidden` fermé, il
+  reste dans la page : rien n'est perdu ; `o.droite` et le détail y vont, sans second repli, `.st2-rg-det`). Fermé par défaut ;
+  ouvert, gardé dans `ST2.det` sous **l'id entier** (`'st2-b-nb'` ; les détails gardent leurs clés courtes), donc après
+  `renderStats`, `st2BlocMaj` et `st2RubMaj`. `st2RangBascule(id)` : le bouton (souris, Entrée, Espace) ou un clic n'importe où sur
+  le rang fermé (hors du ⓘ, de la pastille et de ce qui se clique) ; `st2RangOuvrir(id)` : **« Voir la preuve »** (`st2Flash`)
+  ouvre le rang visé avant d'y descendre et de l'allumer. Le bouton s'étend sur la rangée de l'en-tête (`::after`) sous le ⓘ et
+  la pastille ; fermé, le rang s'éclaire au survol ; ouvert à la main, son corps paraît en fondu (rien en mouvement réduit). Le
+  focus revient au bouton après un rendu (`st2FocusCle`, `data-rang`).
+- **Deux par rangée dès 1 100 px** (`st2RangsHTML` → `.st2-rgs`, une colonne en dessous ; même hauteur par rangée tant qu'aucun
+  n'est ouvert, `:has(>.ouv)`) ; un rang ouvert reste dans sa colonne (`container: st2rg` : les deux listes de « Combien de trades
+  par séance ? » passent l'une sous l'autre). Horaires : les jours d'annonce à côté de tes horaires (`.st2-duo.st2-duo-rg`, alignés
+  en haut ; une colonne sous 1 100 px). Au doigt, le bouton et le ⓘ font 40 px ; au téléphone, le rang fait 56 px au moins et sa
+  réponse (13 px) tient en deux lignes à 390 px (à 360, « Jour après jour » en prend trois).
+- **Les rangs** : la carte — Ta régularité ; Comptes — la règle de constance (**en vue** seulement si un compte en cours est
+  au-dessus de sa règle ou à moins de 5 points, `st2ConstAlerte` : « Apex 50K : ton meilleur jour pèse 27 % de ton gain (règle
+  Apex : 30 %). » ; repliée : « Aucun compte en cours au-dessus de sa règle. »),
+  combien de temps tient un compte, par taille ; Argent réel — jour après jour, où va ton argent (`staCorpsSt2` ; la courbe à
+  184 px dans sa colonne) ; Horaires — les jours d'annonce ; Erreurs — les sept lectures (nombre de trades, après une perte,
+  durées, taille, règles tenues, note, plusieurs comptes).
+- **Les lectures vides** (cahier §9.1) ne se dessinent plus : le bloc rend `st2Vide(V, nom, pourquoi, geste)` dans la liste `V` de sa
+  partie, et la partie finit par **une ligne grise** (`st2VidesHTML(V)` → `.st2-vides`) : « Pas encore de lecture : la règle de
+  constance (aucun gain à juger), combien de temps tient un compte (aucun compte tombé), tes comptes par taille (une seule
+  taille). » ; un geste y reste (« Régler mes horaires », « Ouvrir la Discipline »). Vides : la régularité (moins de 5 jours),
+  la perte max du jour (aucune réglée, ou aucune séance sur un compte qui en a une ; « Ce que deviennent tes comptes » prend alors
+  la largeur), la constance (aucun gain à juger, aucun compte en cours), la durée de vie (aucun compte tombé), par taille (aucune
+  ou une seule), tes horaires de la Discipline (aucun réglé), les jours d'annonce (aucun sur la période), après une perte (ni
+  trade ni lendemain), tes règles (moins de 3 bilans du soir), ta note (moins de 5 séances notées), plusieurs comptes (jamais
+  deux le même jour, s'il y en a plusieurs ; sinon rien), où va ton argent (aucune dépense).
+- **Plus serré** pour tenir la page : **Ta semaine** en bande à l'ordinateur (l'en-tête en `display:contents` dans la grille du
+  bloc : son nom, « Semaine du … », ‹ › et « Partager » sur une ligne, ses trois chiffres dessous ; sans carte autour) ; le
+  classement des erreurs, la valeur et son unité à droite des deux rangées (`"n c v" "n b v"`) ; les lignes de « un par un » à
+  46 px ; la plaque de la carte sans la marge de sa grille (`section.st2-carte`). `.st2-grille` n'est plus.
+- **Mesure** (données de `stats2.mjs`, rangs fermés) : à 1 440, la page passe de 8 785 à 6 940 px, 13 blocs ouverts, 12 graphiques
+  en vue, 7 845 caractères (9 993) ; au téléphone, 11 105 px à 390. Le cahier vise 6 500 à 1 440 à la fin de la refonte.
+- Tests : `stats2.mjs` (`RANGS`, `VIDES`, `__ouvrir(id, ferme)` qui ouvre les rangs de la partie, `__fermer()` ; chaque rang — son
+  bouton, sa réponse en vue, son corps caché, rien de focusable dans le bouton, son ⓘ à côté —, deux par rangée, le clic, le
+  clavier, l'état gardé, « Voir la preuve » qui ouvre et allume, aucun texte de bloc vide, la ligne grise ; la bulle d'un titre lue
+  par `:scope>.st2-bl-h .st2-tt-t` ; `MESURE` avec `ouverts` et `graphiques` : 7 000 px, 16 blocs ouverts et 18 graphiques au plus
+  à 1 440), `argent.mjs` (les deux rangs ; la courbe ouverte avant son viseur), `apple.mjs`, `vert.mjs` et `coins.mjs` (l'état
+  « stats rangs » : tous les rangs ouverts), `clair.mjs` (« stats-rangs »).
