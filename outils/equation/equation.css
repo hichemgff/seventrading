@@ -585,6 +585,13 @@ html.eq-actif,html.eq-actif body{overflow:hidden!important}
 .eq-dep-t svg,.eq-dep-p svg{width:16px;height:16px;flex:0 0 auto;margin-top:2px}
 .eq-dep-p{font-size:12px;color:var(--e-mu2)}
 .eq-dep-g{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px 28px;align-items:start}
+/* (une stratégie sans arbre : ta taille normale seule, sur une colonne à la mesure d'une liste) */
+.eq-dep-g.seul{grid-template-columns:minmax(0,1fr)}
+.eq-dep-g.seul>.eq-dep-s{max-width:680px}
+/* (une colonne sous 1 000 px : côte à côte, la liste et l'arbre y coupaient les noms — « Tradeday 5… » trois fois ; et un nom
+   passe à la ligne plutôt que d'être coupé : ce qui distingue « #1 » de « #2 » est à la fin) */
+@media (max-width:1000px){.eq-dep-g{grid-template-columns:minmax(0,1fr)}}
+.eq-dep-l .eq-cj-n b{white-space:normal;overflow-wrap:break-word}
 .eq-dep-s{display:grid;gap:8px;min-width:0;align-content:start}
 .eq-dep-s h3{margin:0;font-size:15px;font-weight:650;letter-spacing:-.01em;color:#fff}
 .eq-dep-s>p{margin:0;font-size:12.5px;line-height:1.45;color:var(--e-mu)}
@@ -805,6 +812,9 @@ html.eq-actif,html.eq-actif body{overflow:hidden!important}
 #eq .eq-cp-r{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;padding:0;color:var(--e-iv);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12)}
 #eq .eq-cp-r:hover{color:#fff;background:rgba(255,255,255,.1)}
 #eq .eq-cp-r svg{width:12px;height:12px}
+/* La place de ↺ gardée quand il n'y a rien à rendre (EQ_RV : la ligne Tous, les groupes du chemin, ton point de départ) : un
+   bouton fantôme de la même taille que ↺, invisible. */
+#eq .eq-cp-v>.eq-cp-rv{visibility:hidden;pointer-events:none}
 .eq-cp-d{grid-area:d;width:10px;height:10px;border-radius:50%;background:transparent;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)!important}
 .eq-cp-d.n0{background:var(--e-r);box-shadow:none!important}.eq-cp-d.n1{background:var(--e-a);box-shadow:none!important}.eq-cp-d.n2{background:var(--e-v);box-shadow:none!important}
 .eq-cp-s{grid-area:s;font-size:11.5px;line-height:1.4;color:var(--e-mu2)}
@@ -1521,7 +1531,8 @@ html.eq-actif,html.eq-actif body{overflow:hidden!important}
   .eq-hd{gap:18px}
 }
 @media (max-width:1180px){
-  .eq-haut{grid-template-columns:minmax(0,1fr);grid-template-areas:'hv' 'hd' 'rp'}
+  /* (sur une colonne, les réponses avant le score et les actions : l'ordre de la page, comme au téléphone) */
+  .eq-haut{grid-template-columns:minmax(0,1fr);grid-template-areas:'hv' 'rp' 'hd'}
   .eq-rps{grid-template-columns:repeat(2,minmax(0,1fr))}
   .eq-hd{justify-content:flex-start}
   .eq-hd-a{width:auto;flex:1 1 auto;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
@@ -1553,6 +1564,19 @@ html.eq-actif,html.eq-actif body{overflow:hidden!important}
   .eq-pl-gm{margin-left:4px}
   #eq .eq-pl-gm>.eq-pl-r{padding:10px 0 10px 12px}
 }
+/* La ligne « Tous tes comptes » d'un petit téléphone tient sur une ligne avec ↺ — sa place est gardée (EQ_RV) : un réglage sur
+   un compte ne la fait jamais grandir, rien ne saute sous le doigt. Ses unités se taisent (les comptes dessous les disent),
+   « Attends » aussi (« Entrée » le dit). */
+@media (max-width:430px){
+  #eq .eq-pl-r.tous .eq-cp-v>span:not(.eq-pl-att),#eq .eq-pl-r.tous .eq-pl-attm{display:none}
+  #eq .eq-pl-r.tous .eq-pl-att{min-width:0;padding:0 9px}
+}
+/* (sous 355 px, même ainsi la ligne ne tiendrait plus à côté du titre : le titre de chaque réglage passe au-dessus, les réglages
+   prennent toute la largeur de la carte et tiennent sur une ligne, ↺ compris) */
+@media (max-width:355px){
+  #eq .eq-pl-r>.eq-pl-c{grid-template-columns:minmax(0,1fr);row-gap:6px}
+  #eq .eq-pl-c>:not(.eq-pl-l){grid-column:1}
+}
 @media (max-width:860px){
   #eq{scroll-padding-top:112px}
   .eq-top{grid-template-columns:minmax(0,1fr) auto;height:56px;padding:0 16px;gap:10px}
@@ -1567,7 +1591,6 @@ html.eq-actif,html.eq-actif body{overflow:hidden!important}
   .eq-vos-bar{margin-bottom:-10px}
   .eq-vos-bar>.eq-srcs{justify-content:flex-start}
   .eq-dep{padding:16px 14px}
-  .eq-dep-g{grid-template-columns:minmax(0,1fr)}
   .eq-avv-g{grid-template-columns:minmax(0,1fr);grid-template-areas:'lec' 'cpt' 'jour'}
   .eq-avv-ch>span:not(.eq-avv-i),.eq-avv-ch em{white-space:normal}
   #eq .eq-avv-ch{border-radius:18px;text-align:left}
