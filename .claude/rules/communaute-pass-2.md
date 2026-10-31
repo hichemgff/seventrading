@@ -214,8 +214,9 @@ semaine d'avant), `k` et, pour le lot 3, `eq.a`, `eq.p`, `eq.m` (QuantKid : a-cy
   **`psDeltaVisuel()`** de même pour la pièce Δ de la piste. L'ouverture d'avant (en CSS) garde son dessin animé.
 - **Rendu logiciel** (SwiftShader, llvmpipe : `PS3.logiciel`, lu par `ps3Webgl`) : la vitrine sans multiéchantillonnage, en simple
   densité et sans l'environnement préfiltré (`RoomEnvironment` en PMREM : ses passes de flou bloquaient la page des dizaines de
-  secondes sans carte graphique ; un ciel plus clair le remplace dans `ps3Studio`), les portraits en simple densité. L'ouverture
-  n'a pas changé (son rendu garde son environnement).
+  secondes sans carte graphique ; un ciel plus clair le remplace dans `ps3Studio`, et les métaux gardent un peu de couleur diffuse,
+  `ps3SansEnv`, sinon ils paraîtraient noirs), les portraits en simple densité (faits en 9 s au lieu de 110 sur la machine de
+  test chargée). L'ouverture n'a pas changé (son rendu garde son environnement).
 
 ### Les clés secrètes (`outils/communaute/pass-cles.js`, préfixe `psk`, état `PSK` ; injecté après `pass-3d.js`)
 

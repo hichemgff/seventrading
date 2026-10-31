@@ -517,7 +517,7 @@ function ps3MoteurJeter(r,env){
 function ps3Studio(sc,rim){
   var T=THREE;
   sc.add(new T.HemisphereLight(0x9fb0ff,0x000000,.14));
-  if(!sc.environment)sc.add(new T.HemisphereLight(0xe6ecff,0x2a2522,.9));
+  if(!sc.environment)sc.add(new T.HemisphereLight(0xe6ecff,0x2a2522,.6));
   var cle=new T.SpotLight(0xfff3e0,2.8,30,.34,.85,1.4);cle.position.set(3.2,8.5,6);cle.target.position.set(0,.7,0);sc.add(cle);sc.add(cle.target);
   var contre=new T.SpotLight(rim||0xb8c6ff,2.2,24,.36,.9,1.2);contre.position.set(-3.5,5.5,-6);contre.target.position.set(0,1,0);sc.add(contre);sc.add(contre.target);
   var face=new T.PointLight(0xffe7c7,.4,20,2);face.position.set(0,1.6,5);sc.add(face);
@@ -551,6 +551,13 @@ function ps3Cadre(cam,B,az,el,marge){
   }
   cam.position.copy(cible).addScaledVector(dir,d);cam.lookAt(cible);cam.updateProjectionMatrix();cam.updateMatrixWorld();
 }
+// Sans environnement préfiltré (le rendu logiciel), un métal pur ne refléterait rien (il paraîtrait noir) : il garde un peu de
+// couleur diffuse, pour que le bronze, l'argent et l'or se lisent sous la lumière de studio.
+function ps3SansEnv(obj){
+  var vus=[];
+  obj.traverse(function(o){var m=o.material;(Array.isArray(m)?m:m?[m]:[]).forEach(function(x){
+    if(vus.indexOf(x)>=0||x.type!=='MeshStandardMaterial'||!(x.metalness>=.9))return;vus.push(x);x.metalness=.45;x.roughness=Math.max(.32,x.roughness)})});
+}
 function ps3Jeter(sc,tex){
   sc.traverse(function(o){if(o.geometry)o.geometry.dispose();var m=o.material;if(m)(Array.isArray(m)?m:[m]).forEach(function(x){x.dispose()})});
   (tex||[]).forEach(function(x){try{x.dispose()}catch(e){}});
@@ -561,6 +568,7 @@ function ps3Portrait(t,R){
   if(R.env)sc.environment=R.env;
   if(t==='delta'){var D=ps3PieceDelta();obj=D.g;tex=tex.concat(D.tex);obj.rotation.set(-.12,-.62,0);obj.position.y=1.05}
   else{var K=ps3Coffre(T,PS3_COF[t]||PS3_COF.bronze,new T.Color(0xffffff));obj=K.cof}
+  if(!R.env)ps3SansEnv(obj);
   sc.add(obj);
   if(t!=='delta')tex.push(ps3Ombre(sc,3.9,2.8));
   ps3Studio(sc);
@@ -605,6 +613,7 @@ function ps3Vitrine(hote,t){
   var sc=new T.Scene();if(E.env)sc.environment=E.env;
   var K=ps3Coffre(T,PS3_COF[t],col);
   K.filet.color.copy(col).multiplyScalar(.5);
+  if(!E.env)ps3SansEnv(K.cof);
   var piv=new T.Group();piv.add(K.cof);sc.add(piv);
   var tex=[ps3Ombre(sc,3.9,2.8)];
   ps3Studio(sc);
