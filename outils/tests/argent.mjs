@@ -1,5 +1,7 @@
-// L'argent réel dans les Statistiques (outils/stats/argent.js) : la rubrique « Est-ce que le trading me rapporte
-// vraiment ? » de « Mes trades » et de « Mes positions » (mode Swing). Les chiffres sur une comptabilité construite à la
+// L'argent réel dans les Statistiques (outils/stats/argent.js) : la rubrique « Qu'est-ce qui arrive vraiment dans ma poche ? »
+// de « Mes trades » (refonte, étape 2 : quatre chiffres qui se rejoignent, la courbe recalée sur la période, « Dans ta poche »
+// au pupitre, Par prop firm dans Tes comptes) et « Est-ce que le trading me rapporte vraiment ? » de « Mes positions » (mode
+// Swing). Les chiffres sur une comptabilité construite à la
 // main (recalculés ici), la jumelle, la courbe et son viseur (souris, clavier), les blocs, le sommaire, la comptabilité
 // vide, la vue Démo (absente), le mode Swing (les lignes du swing, le filtre d'un compte), rien de natif, rien ne déborde.
 // node argent.mjs 1440 900   (et 390 844)
@@ -49,21 +51,25 @@ ok(M.firmes==='Topstep:600-0,Apex Trader Funding:0-85','par prop firm, du meille
 ok(M.frais===150&&M.demande===750,'la part des firmes : demandé $750 − reçu $600 = $150');
 
 const R=await p.evaluate(()=>{const s=document.getElementById('st2-argent');if(!s)return null;
-  const k=[...s.querySelectorAll('.st2-rub-ks>.st2-k')].map(c=>({l:c.querySelector('dt').textContent.trim(),v:c.querySelector('dd').textContent.trim()}));
-  const ordre=[...document.querySelectorAll('#st2>section.st2-rubq')].map(x=>x.id).join();
-  return {h2:s.querySelector('h2').textContent,sur:(s.querySelector('.st2-pl-sur')||{}).textContent,rep:s.querySelector('p.st2-rep').textContent,k,ordre,
+  const k=[...s.querySelectorAll('.st2-rub-ks>.st2-k')].map(c=>({l:c.querySelector('dt').textContent.trim(),v:c.querySelector('dd').textContent.trim(),e:(c.querySelector('.st2-k-s')||{}).textContent||''}));
+  const ordre=[...document.querySelectorAll('#st2>section.st2-rubq')].map(x=>x.id).join(), D=window._st2D, rp=s.querySelector('p.st2-rep');
+  return {h2:s.querySelector('h2').textContent,sur:(s.querySelector('.st2-pl-sur')||{}).textContent,rep:rp.textContent,vu:(rp.querySelector('[aria-hidden="true"]')||rp).textContent,
+    sr:(rp.querySelector('.st2-sr')||{}).textContent||'',k,ordre,pup:st2M(D.EJ.net,true),t:D.EJ.net,poche:(document.querySelector('#st2-verdict .st2-poche b')||{}).textContent||'',
+    hors:!s.querySelector('#st2-b-poche,#st2-b-firmes-a')&&!document.getElementById('st2-b-firmes-a'),
     blocs:[...s.querySelectorAll('.st2-bloc')].map(b=>b.id).join(),renta:(document.querySelector('#st2-b-renta p.st2-lec')||{}).textContent||'',
     pmTxt:st2JourA(st2Dec(todayISO(),-35)),
     nav:(document.querySelector('#st2 .st2-nav [data-nav="argent"]')||{getAttribute:()=>''}).getAttribute('aria-label'),
     lien:!!s.querySelector('.st2-pl-d button[onclick*="compta-global"]')}});
 ok(!!R,'la rubrique « Argent réel » est dans la page');
-ok(R&&R.ordre==='st2-gain,st2-argent,st2-edge,st2-quand,st2-erreurs,st2-comptes','juste après « Résultat » ('+(R&&R.ordre)+')');
-ok(R&&R.h2==='Est-ce que le trading me rapporte vraiment ?'&&R.sur==='Argent réel','sa question en titre, « Argent réel » au-dessus');
-ok(R&&/^Oui : \+\$515 dans ta poche sur les 30 derniers jours \(\$600 reçus, \$85 dépensés\)\. C’est \$335 de moins qu’aux 30 jours d’avant\.$/.test(nb(R.rep)),'sa réponse : « '+(R&&nb(R.rep))+' »');
-ok(R&&R.k.map(x=>x.l).join('|')==='Dans ta poche|Payouts reçus|Dépenses|Pour 1 $ dépensé'&&nb(R.k[0].v)==='+$515'&&nb(R.k[1].v)==='$600'&&nb(R.k[2].v)==='−$85'&&/^\$7\.06/.test(nb(R.k[3].v)),
-  'quatre chiffres : '+(R&&R.k.map(x=>x.l+' '+nb(x.v)).join(' · ')));
-ok(R&&R.blocs==='st2-b-renta,st2-b-poche,st2-b-payouts,st2-b-nature,st2-b-firmes-a','ses blocs : '+(R&&R.blocs));
-ok(R&&R.renta.includes(R.pmTxt)&&R.renta.includes('+$865'),'ta rentabilité : « '+(R&&nb(R.renta))+' »');
+ok(R&&R.ordre==='st2-comptes,st2-argent,st2-edge,st2-quand,st2-erreurs','juste après « Tes comptes » ('+(R&&R.ordre)+')');
+ok(R&&R.h2==='Qu’est-ce qui arrive vraiment dans ma poche ?'&&R.sur==='Argent réel','sa question en titre, « Argent réel » au-dessus');
+ok(R&&new RegExp('^Oui : \\+\\$515 dans ta poche'+(R.t<-0.005?', même si tes séances perdent sur tes comptes':'')+'\\.$').test(nb(R.vu))&&/\(\$600 de payouts, \$85 de dépenses\)/.test(nb(R.sr))&&!/de moins qu’aux/.test(R.rep),
+  'sa réponse, courte : « '+(R&&nb(R.vu))+' » (la phrase entière pour un lecteur d’écran : « '+(R&&nb(R.sr))+' »)');
+ok(R&&R.k.map(x=>x.l).join('|')==='Sur tes comptes|Payouts reçus|Dépenses|Dans ta poche'&&nb(R.k[0].v)===nb(R.pup)&&nb(R.k[1].v)==='+$600'&&nb(R.k[2].v)==='−$85'&&nb(R.k[3].v)==='+$515'&&/^\$7\.06 reçus pour 1 \$ dépensé$/.test(nb(R.k[3].e)),
+  'quatre chiffres qui se rejoignent : '+(R&&R.k.map(x=>x.l+' '+nb(x.v)).join(' · '))+' ; « Sur tes comptes » = le P&L du pupitre');
+ok(R&&nb(R.poche)==='+$515','Payouts − Dépenses = Dans ta poche, au pupitre aussi ('+(R&&R.poche)+')');
+ok(R&&R.blocs==='st2-b-payouts,st2-b-renta,st2-b-nature'&&R.hors,'ses blocs : '+(R&&R.blocs)+' ; ni « Ton trading et ta poche » ni un second « Par prop firm » (il est dans Tes comptes)');
+ok(R&&R.renta.includes(R.pmTxt)&&R.renta.includes('+$865'),'jour après jour : « '+(R&&nb(R.renta))+' »');
 ok(R&&R.nav==='Argent réel : +$515 dans ta poche','le sommaire dit sa réponse (« '+(R&&R.nav)+' »)');
 ok(R&&R.lien,'« Comptabilité » ouvre la comptabilité');
 // Le sommaire y mène.
@@ -78,17 +84,19 @@ await p.evaluate(()=>document.querySelector('#st2-argent .sta-gr').scrollIntoVie
 const g=await p.$('#st2-argent .sta-gr'), bb=await g.boundingBox();
 await p.mouse.move(bb.x+bb.width*.97,bb.y+bb.height/2);await p.waitForTimeout(250);
 const t1=await p.evaluate(()=>{const t=document.getElementById('st2-tt');return t.classList.contains('on')?t.innerText:''});
-ok(/Ta rentabilité : \+\$865/.test(t1)&&/\+\$600/.test(t1),'au survol : le jour, ce qui est entré, ta rentabilité ('+nb(t1)+')');
+ok(/Depuis le .+ : \+\$515/.test(t1)&&/\+\$600/.test(t1),'au survol : le jour, ce qui est entré, où en est ton argent réel depuis le début de la période ('+nb(t1)+')');
 await p.mouse.move(5,5);
 await p.evaluate(()=>document.querySelector('#st2-argent .sta-gr').focus());await p.waitForTimeout(80);
 await p.keyboard.press('ArrowLeft');await p.waitForTimeout(80);
 const t2=await p.evaluate(()=>{const t=document.getElementById('st2-tt');return t.classList.contains('on')?t.innerText:''});
-ok(/Activation du compte financé/.test(t2)&&/−\$85/.test(t2)&&/\+\$265/.test(t2),'au clavier, ← : le jour d’avant ('+nb(t2)+')');
+ok(/Activation du compte financé/.test(t2)&&/Depuis le .+ : −\$85/.test(t2),'au clavier, ← : le jour d’avant ('+nb(t2)+')');
 await p.keyboard.press('Home');await p.waitForTimeout(80);
-ok(await p.evaluate(()=>/Ta rentabilité : \+\$265/.test(document.getElementById('st2-tt').innerText)),'Début : le premier jour de la période');
-const gl=await p.evaluate(()=>{const g=document.querySelector('#st2-argent .sta-gr');return {role:g.getAttribute('role'),lab:g.getAttribute('aria-label'),tab:g.tabIndex,
-  vert:!!document.querySelector('#st2-argent .st2-co-l.hausse'),barres:[...document.querySelectorAll('#st2-argent .sta-b rect')].map(r=>r.getAttribute('class')).join()}});
-ok(gl.role==='img'&&/\+\$865/.test(gl.lab)&&gl.tab===0,'la courbe : une image décrite pour un lecteur d’écran, focusable');
+ok(await p.evaluate(()=>/Depuis le .+ : −\$85/.test(document.getElementById('st2-tt').innerText)),'Début : le premier jour de la période');
+const gl=await p.evaluate(()=>{const g=document.querySelector('#st2-argent .sta-gr'), A=st2Arg(window._st2D), V=window.STA_VIS.st2;return {role:g.getAttribute('role'),lab:g.getAttribute('aria-label'),tab:g.tabIndex,
+  vert:!!document.querySelector('#st2-argent .st2-co-l.hausse'),barres:[...document.querySelectorAll('#st2-argent .sta-b rect')].map(r=>r.getAttribute('class')).join(),
+  zero:!!V&&V.length===A.jours.length&&Math.abs(V[0].cum-A.jours[0].v)<0.01&&Math.abs(V[V.length-1].cum-A.net)<0.01,titre:(document.querySelector('#st2-b-renta h3')||{}).textContent||''}});
+ok(gl.role==='img'&&/^Ton argent réel sur les 30 derniers jours : \+\$515/.test(gl.lab)&&gl.tab===0,'la courbe : une image décrite pour un lecteur d’écran, focusable');
+ok(gl.zero&&/Jour après jour/.test(gl.titre),'« Jour après jour » : la courbe recalée sur la période part de 0 et finit à « Dans ta poche »');
 ok(gl.vert&&gl.barres==='n,p','au-dessus de zéro en vert ; dessous, une barre par jour (la dépense en rouge, le payout en vert)');
 await p.evaluate(()=>document.activeElement.blur());
 
@@ -96,15 +104,15 @@ await p.evaluate(()=>document.activeElement.blur());
 await p.evaluate(()=>st2Per('tout'));await p.waitForTimeout(900);
 const T=await p.evaluate(()=>{const s=document.getElementById('st2-argent');return {rep:s.querySelector('p.st2-rep').textContent,
   k:[...s.querySelectorAll('.st2-rub-ks>.st2-k dd')].map(x=>x.textContent.trim()),dl:(s.querySelector('.st2-rub-ks .st2-dl')||{}).textContent||''}});
-ok(/^Oui : \+\$865 dans ta poche sur toute ton histoire \(\$1,600 reçus, \$735 dépensés\)\./.test(nb(T.rep))&&nb(T.k[0])==='+$865','depuis le début : +$865 ('+nb(T.rep)+')');
+ok(/^Oui : \+\$865 dans ta poche/.test(nb(T.rep))&&/\(\$1,600 de payouts, \$735 de dépenses\)/.test(nb(T.rep))&&nb(T.k[3])==='+$865','depuis le début : +$865 ('+nb(T.rep)+')');
 ok(/30 derniers jours : \+\$515/.test(nb(T.dl)),'la ligne du dessous : tes 30 derniers jours ('+nb(T.dl)+')');
 
 // 4. Une période sans mouvement, puis une comptabilité vide.
 await p.evaluate(()=>{const d=getUserData();d.accounting.payouts=d.accounting.payouts.filter(r=>r.id!=='p2');d.accounting.expenses=d.accounting.expenses.filter(r=>r.id!=='e3');window._st2T=null;st2Per('30j')});
 await p.waitForTimeout(900);
-const V1=await p.evaluate(()=>{const s=document.getElementById('st2-argent');return {rep:s.querySelector('p.st2-rep').textContent,vide:(s.querySelector('.st2-vide-r b')||{}).textContent||'',
+const V1=await p.evaluate(()=>{const s=document.getElementById('st2-argent');return {poche:!!document.querySelector('#st2-verdict .st2-poche'),rep:s.querySelector('p.st2-rep').textContent,vide:(s.querySelector('.st2-vide-r b')||{}).textContent||'',
   bt:[...s.querySelectorAll('.st2-vide-r button')].map(b=>b.textContent.trim()).join('|')}});
-ok(/^Aucun payout ni aucune dépense sur les 30 derniers jours\. Depuis le début : \+\$350 dans ta poche\.$/.test(nb(V1.rep))&&/Depuis le début/.test(V1.bt),'rien sur la période : la réponse le dit, « Depuis le début » à un clic');
+ok(/^Aucun payout ni dépense sur les 30 derniers jours\. Depuis le début : \+\$350 dans ta poche\.$/.test(nb(V1.rep))&&/Depuis le début/.test(V1.bt)&&!V1.poche,'rien sur la période : la réponse le dit, « Depuis le début » à un clic ; pas de « Dans ta poche » au pupitre');
 await p.evaluate(()=>{const d=getUserData();d.accounting.payouts=[];d.accounting.expenses=[];window._st2T=null;renderStats()});await p.waitForTimeout(700);
 const V2=await p.evaluate(()=>{const s=document.getElementById('st2-argent');return {rep:s.querySelector('p.st2-rep').textContent,b:(s.querySelector('.st2-vide-r b')||{}).textContent||''}});
 ok(/^Ta comptabilité est vide/.test(V2.rep)&&V2.b==='Ta comptabilité est vide','comptabilité vide : « '+V2.b+' »');
@@ -117,18 +125,19 @@ await p.evaluate(()=>{const d=getUserData(), a=todayISO(), j=n=>st2Dec(a,n);
   d.accounting.payouts=[{id:'p1',date:j(-3),propfirm:'Apex',account:'',amount:2000,brut:2222},{id:'p2',date:j(-1),propfirm:'Topstep',account:'',amount:300,brut:0}];
   window._st2T=null;ST2.det={};renderStats()});
 await p.waitForTimeout(900);
-await p.evaluate(()=>{document.querySelectorAll('#st2-argent [data-det][aria-expanded="false"]').forEach(b=>b.click());document.getElementById('st2-argent').scrollIntoView()});await p.waitForTimeout(500);
+await p.evaluate(()=>{document.querySelectorAll('#st2-argent [data-det][aria-expanded="false"]').forEach(b=>b.click());const b=document.querySelector('#st2-b-firmes .st2-pf-plus');if(b&&b.getAttribute('aria-expanded')==='false')b.click();document.getElementById('st2-argent').scrollIntoView()});await p.waitForTimeout(500);
 const Q=await p.evaluate(()=>{const s=document.getElementById('st2-argent');
   const deb=[...s.querySelectorAll('*')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&(r.right>innerWidth+1||r.left<-1)&&!e.closest('.st2-sr')}).map(e=>String(e.className&&e.className.baseVal!==undefined?e.className.baseVal:e.className).slice(0,30));
   const petits=[...s.querySelectorAll('button')].filter(b=>b.offsetParent&&!b.closest('[hidden]')).filter(b=>{const r=b.getBoundingClientRect();return r.height<39.5||r.width<39.5}).map(b=>b.textContent.trim().slice(0,20)+' '+Math.round(b.getBoundingClientRect().height));
   return {deb:deb.slice(0,6),petits,natif:!!s.querySelector('select,input,textarea,[title]'),sx:document.documentElement.scrollWidth>document.documentElement.clientWidth+1,
-    autres:(s.querySelector('#st2-d-sta-firmes')||{hidden:true}).hidden===false&&s.querySelectorAll('#st2-d-sta-firmes .sta-f').length,
+    autres:(()=>{const F=document.getElementById('st2-b-firmes'), n=F?F.querySelectorAll('.st2-pf2-r').length:0, pl=F&&F.querySelector('.st2-pf-plus');
+      return !!F&&F.querySelectorAll('.st2-pf2-a b').length===n&&n>6&&!!pl&&/Replier/.test(pl.textContent)?n-6:0})(),
     nat:[...s.querySelectorAll('.sta-n .sta-n-l>span')].map(x=>x.textContent).join('|'),
     ids:/[A-Z]{3}-\d+-[CF]/.test(s.innerText)}});
 ok(!Q.deb.length&&!Q.sx,'rien ne déborde à '+W+' px'+(Q.deb.length?' : '+Q.deb.join(' ; '):''));
 ok(!Q.natif&&!natives.length,'rien de natif, aucun title');
 if(doigt)ok(!Q.petits.length,'au doigt, cibles d’au moins 40 px'+(Q.petits.length?' : '+Q.petits.join(' | '):''));
-ok(Q.autres===5,'par prop firm : 6, puis « Les 5 autres prop firms » dépliées');
+ok(Q.autres>=5,'par prop firm (dans Tes comptes) : 6, puis « Les '+Q.autres+' autres prop firms » dépliées, chacune avec son argent réel');
 ok(/Achats d’évaluations/.test(Q.nat)&&/Resets/.test(Q.nat)&&/Abonnements/.test(Q.nat),'les natures : '+Q.nat);
 ok(!Q.ids,'jamais l’identifiant interne d’un compte');
 await cap('plein','#st2-argent');
@@ -139,7 +148,7 @@ await p.evaluate(()=>{const d=getUserData(), A=d.accounts, k=Object.keys(A).find
   jdMondeChoisir('stats','demo')});
 await p.waitForTimeout(900);
 const Dm=await p.evaluate(()=>({sec:!!document.getElementById('st2-argent'),nav:[...document.querySelectorAll('#st2 .st2-nav [data-nav]')].map(b=>b.getAttribute('data-nav')).join()}));
-ok(!Dm.sec&&!/argent/.test(Dm.nav),'en démo : ni la rubrique, ni son entrée du sommaire ('+Dm.nav+')');
+ok(!Dm.sec&&!/argent/.test(Dm.nav)&&Dm.nav==='verdict,carte,comptes,edge,quand,erreurs','en démo : ni la rubrique, ni son entrée du sommaire — six parties ('+Dm.nav+')');
 await p.evaluate(()=>jdMondeChoisir('stats','reel'));await p.waitForTimeout(700);
 ok(await p.evaluate(()=>!!document.getElementById('st2-argent')),'de retour en Réel : la rubrique revient');
 

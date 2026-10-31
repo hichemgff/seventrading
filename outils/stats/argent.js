@@ -1,7 +1,11 @@
 /* ─── L'argent réel, dans les Statistiques ───
    Demande de l'utilisateur (25 octobre 2026) : « ça serait bien d'intégrer sur la partie mes trades une partie sur
-   l'argent réel aussi ». Une rubrique de « Mes trades » (#st2, juste après « Résultat ») et de « Mes positions » (#sws, en
-   mode Swing) : « Est-ce que le trading me rapporte vraiment ? ». L'argent réel, c'est la comptabilité : les payouts
+   l'argent réel aussi ». Une rubrique de « Mes trades » (#st2, juste après Tes comptes : « Qu'est-ce qui arrive vraiment dans
+   ma poche ? ») et de « Mes positions » (#sws, en mode Swing : « Est-ce que le trading me rapporte vraiment ? »). Dans « Mes
+   trades » (refonte, étape 2 : staCorpsSt2, staVerdictSt2), quatre chiffres qui se rejoignent — sur tes comptes, payouts
+   reçus, dépenses, dans ta poche —, tes payouts, jour après jour (la courbe recalée sur la période), où va ton argent ; « ton
+   trading et ta poche » s'y fond et « par prop firm » rejoint Tes comptes. Le Swing garde la forme ci-dessous. L'argent réel,
+   c'est la comptabilité : les payouts
    reçus (le reçu, `amount`) moins les dépenses (`price` : comptes, resets, activations, abonnements…), sur la période de
    la page, comparés à sa jumelle (« Depuis le début » : tes 30 derniers jours face aux 30 d'avant).
      - quatre chiffres : dans ta poche, payouts reçus, dépenses, pour 1 $ dépensé ;
@@ -124,10 +128,11 @@ function staDonnees(d,B,auj,o){
   return A;
 }
 
-/* ─── La réponse de la rubrique : {ton, rep, court} ─── */
-function staVerdict(A){
+/* ─── La réponse de la rubrique : {ton, rep, court} ─── X : {pre} (la page qui l'accueille) */
+function staVerdict(A,X){
   var B=A.B;
   if(A.vide)return {ton:'vide',rep:'Ta comptabilité est vide : tes payouts et tes dépenses diront ici ce que le trading te rapporte vraiment.',court:'comptabilité vide'};
+  if(X&&X.pre==='st2')return staVerdictSt2(A);
   if(!A.n)return {ton:'vide',rep:'Aucun payout ni aucune dépense '+B.sur+'. Depuis le début : <b class="'+st2Sgn(A.tot.net)+'">'+st2M(A.tot.net,true)+'</b> dans ta poche.',court:'rien '+B.sur};
   var cmp='', c=A.c, c0=A.c0, tout=B.code==='tout';
   if(tout&&c&&!c.n)cmp=' Aucun payout ni aucune dépense ces 30 derniers jours.';
@@ -140,6 +145,23 @@ function staVerdict(A){
   if(A.net>0.005)return {ton:'pos',rep:'<b>Oui</b> : <b class="st2-up">'+st2M(A.net,true)+'</b> dans ta poche '+B.sur+mv+cmp,court:st2M(A.net,true)+' dans ta poche'};
   if(A.net<-0.005)return {ton:'neg',rep:'<b>Pas '+(tout?'encore':'sur cette période')+'</b> : tes dépenses dépassent tes payouts de <b class="st2-dn">'+st2M(-A.net)+'</b>'+mv+cmp,court:st2M(A.net,true)+' de ta poche'};
   return {ton:'nul',rep:'<b>À l’équilibre</b> : tes payouts couvrent tout juste tes dépenses '+B.sur+mv+cmp,court:'à l’équilibre'};
+}
+
+/* La réponse de « Mes trades » (refonte, étape 2) : elle réconcilie ta poche et tes séances, en peu de mots — ses montants
+   sont dans les quatre chiffres juste dessous (la phrase entière, avec eux, pour un lecteur d'écran) ; l'écart à la période
+   d'avant n'y est plus : c'est celui de « Dans ta poche ». */
+function staVerdictSt2(A){
+  var B=A.B, t=Number(A.trading)||0, m=st2M(A.net,true), P='<b class="'+st2Sgn(A.net)+'">'+m+'</b>', vu, sr, ton, court;
+  if(!A.n)return {ton:'vide',rep:'Aucun payout ni dépense '+B.sur+'. Depuis le début : <b class="'+st2Sgn(A.tot.net)+'">'+st2M(A.tot.net,true)+'</b> dans ta poche.',court:'rien '+B.sur};
+  var mv=' ('+st2M(A.pay)+' de payouts, '+st2M(A.dep)+' de dépenses)', ts=st2M(t,true);
+  if(A.net>0.005){ton='pos';court=m+' dans ta poche';
+    if(t<-0.005){vu='<b>Oui</b> : '+P+' dans ta poche, même si tes séances perdent sur tes comptes.';sr='Oui : '+m+' dans ta poche'+mv+', même si tes séances font '+ts+' sur tes comptes.'}
+    else{vu='<b>Oui</b> : '+P+' dans ta poche.';sr='Oui : '+m+' dans ta poche'+mv+'.'}}
+  else if(A.net<-0.005){ton='neg';court=m+' de ta poche';
+    if(t>0.005){vu='<b>Pas encore</b> : '+P+' de ta poche ; ce que tu gagnes sur tes comptes ne sort qu’au payout.';sr='Pas encore : '+m+' de ta poche'+mv+' ; tes séances font '+ts+' sur tes comptes, et ce que tu y gagnes ne sort qu’au payout.'}
+    else{vu='<b>Non</b> : '+P+' de ta poche.';sr='Non : '+m+' de ta poche'+mv+(t<-0.005?' ; tes séances font '+ts+' sur tes comptes.':'.')}}
+  else{ton='nul';court='à l’équilibre';vu='<b>À l’équilibre</b> : tes payouts couvrent tout juste tes dépenses.';sr='À l’équilibre'+mv+'.'}
+  return {ton:ton,rep:'<span aria-hidden="true">'+vu+'</span><span class="st2-sr">'+sr+'</span>',court:court};
 }
 
 /* ─── Le corps de la rubrique ───
@@ -158,6 +180,7 @@ function staCorps(A,X){
   };
   var avant=tout?'<em>Depuis le début. La ligne du dessous : tes 30 derniers jours, comparés aux 30 d’avant.</em>'
     :'<em>'+(c0&&c0.n?st2Cap(B.prec.lib)+' : '+st2M(c0.pay)+' reçus, '+st2M(c0.dep)+' dépensés.':'Aucun mouvement sur '+(B.prec?B.prec.lib:'la période d’avant')+'.')+'</em>';
+  if(X.pre==='st2')return staCorpsSt2(A,X,ligne,avant);
   var net=A.net, r1=A.dep>0?A.pay/A.dep:null;
   var k1=cel('net','argent','Dans ta poche','<b class="st2-compte '+st2Sgn(net)+'" data-v="'+net.toFixed(2)+'" data-f="usds">'+st2M(net,true)+'</b>',
     ligne('net',1,50,function(x){return st2M(x.net,true)}),'reçus − dépensés','',
@@ -182,6 +205,29 @@ function staCorps(A,X){
     +'<div class="st2-duo">'+staNatureBloc(A,X)+staFirmesBloc(A,X)+'</div></div>';
 }
 
+/* « Mes trades » (refonte, étape 2) : quatre chiffres qui se rejoignent — sur tes comptes (le P&L de tes séances, celui du
+   pupitre : il reste sur les comptes), payouts reçus, dépenses, dans ta poche (payouts − dépenses, son écart à la période
+   d'avant, « $X reçus pour 1 $ dépensé ») —, puis tes payouts, jour après jour (la courbe recalée sur la période) et où va ton
+   argent. « Ton trading et ta poche » s'y fond ; « Par prop firm » rejoint Tes comptes (le seul bloc par firme de la page). */
+function staCorpsSt2(A,X,ligne,avant){
+  var B=A.B, cel=X.cel||st2Cel, t=Number(A.trading)||0, net=A.net, r1=A.dep>0&&A.pay>0?A.pay/A.dep:null;
+  var k1=cel('cpt','pile','Sur tes comptes','<b class="'+st2Sgn(t)+'">'+st2M(t,true)+'</b>','','reste sur tes comptes','',
+    '<div class="a2-tt-h"><b>Sur tes comptes · '+st2M(t,true)+'</b></div><div>Le P&amp;L de tes séances '+B.sur+', celui de l’essentiel : il reste sur tes comptes tant qu’un payout ne le retire pas.</div>');
+  var k2=cel('pay','recu','Payouts reçus','<b class="'+(A.pay>0?'st2-up':'')+'">'+(A.pay>0?'+':'')+st2M(A.pay)+'</b>','',A.nP?a2Plur(A.nP,'payout'):'aucun payout','',
+    '<div class="a2-tt-h"><b>Payouts reçus</b></div><div>Ce qui est vraiment arrivé dans ta poche, '+B.sur+' : le reçu de chaque payout, après le profit split et les frais de la firme.</div>');
+  var k3=cel('dep','depense','Dépenses','<b class="'+(A.dep>0?'st2-dn':'')+'">'+(A.dep>0?st2M(-A.dep):'$0')+'</b>','',A.nD?a2Plur(A.nD,'dépense'):'aucune dépense','',
+    '<div class="a2-tt-h"><b>Dépenses</b></div><div>Ce que tu as mis de ta poche, '+B.sur+' : achats de comptes, resets, activations, abonnements.</div>');
+  var k4=cel('net','argent','Dans ta poche','<b class="st2-compte '+st2Sgn(net)+'" data-v="'+net.toFixed(2)+'" data-f="usds">'+st2M(net,true)+'</b>',
+    ligne('net',1,50,function(x){return st2M(x.net,true)}),r1!=null?st2M(r1)+' reçus pour 1 $ dépensé':A.dep>0?'aucun payout':A.pay>0?'aucune dépense':'aucun mouvement','',
+    '<div class="a2-tt-h"><b>Dans ta poche · '+st2M(net,true)+'</b></div><div>Tes payouts reçus ('+st2M(A.pay)+') moins tes dépenses ('+st2M(A.dep)+'), '+B.sur+' : l’argent qui est vraiment entré et sorti, d’après ta comptabilité.</div>'+avant);
+  var ks=(X.ks||st2RubKs)([k1,k2,k3,k4]);
+  if(!A.n){
+    return ks+'<div class="a2-vide st2-vide-r">'+st2Ico('cal')+'<b>Aucun payout ni aucune dépense '+B.sur+'</b><span>Depuis le début, ton argent réel est à '+st2M(A.tot.net,true)+'.</span>'
+      +'<div class="st2-vide-b"><button type="button" class="a2-btn" data-per="tout">Depuis le début</button><button type="button" class="a2-btn" onclick="switchView(\'compta-global\')">Ouvrir la comptabilité</button></div></div>';
+  }
+  return ks+'<div class="st2-blocs">'+staPayoutsBloc(A,X)+'<div class="st2-duo">'+staRentaBloc(A,X)+staNatureBloc(A,X)+'</div></div>';
+}
+
 /* 1. Ta rentabilité, jour après jour : le net de tout ton argent réel (depuis le début), en marches — l'argent arrive et
    part d'un coup —, verte au-dessus de zéro, rouge en dessous ; dessous, le net de chaque jour en barres pleines. */
 function staRentaBloc(A,X){
@@ -190,9 +236,13 @@ function staRentaBloc(A,X){
   if(pm.jamais)lec='Tes payouts ont toujours couvert tes dépenses : <b class="'+st2Sgn(fin)+'">'+st2M(fin,true)+'</b> depuis le début.';
   else if(pm.date)lec='Tes payouts ont remboursé toutes tes dépenses le <b>'+st2JourA(pm.date)+'</b> ; depuis le début : <b class="'+st2Sgn(fin)+'">'+st2M(fin,true)+'</b>.';
   else lec='Il te reste <b class="st2-dn">'+st2M(pm.manque)+'</b> de dépenses à rembourser par tes payouts.';
-  var lecX=['La courbe part de ce que valait ton argent réel avant la période ('+st2M(A.avant.net,true)+'), puis suit chaque payout et chaque dépense. Zéro : tes payouts ont remboursé tes dépenses.',
+  // « Mes trades » (refonte, étape 2) : la courbe recalée sur la période — elle part de zéro à son premier jour et suit ce
+  // qui entre et sort (l'échelle suit ces montants) ; la réponse garde ta rentabilité depuis le début.
+  var st=X.pre==='st2';
+  var lecX=[st?'La courbe part de zéro '+(B.de?'au premier jour de la période':'à ton premier mouvement')+', puis suit chaque payout et chaque dépense : où en est ton argent réel '+B.sur+'.'
+      :'La courbe part de ce que valait ton argent réel avant la période ('+st2M(A.avant.net,true)+'), puis suit chaque payout et chaque dépense. Zéro : tes payouts ont remboursé tes dépenses.',
     'Dessous, le net de chaque jour : un payout au-dessus de zéro, une dépense en dessous.'];
-  return (X.bloc||st2BlocHTML)({id:X.pre+'-b-renta',ico:'courbe',titre:'Ta rentabilité, jour après jour',lec:lec,lecX:lecX,corps:staCourbeHTML(A,X),cls:'sta-renta'});
+  return (X.bloc||st2BlocHTML)({id:X.pre+'-b-renta',ico:'courbe',titre:st?'Jour après jour':'Ta rentabilité, jour après jour',lec:lec,lecX:lecX,corps:staCourbeHTML(A,X),cls:'sta-renta'});
 }
 function staCourbeHTML(A,X){
   var B=A.B, Jp=A.jours, W=1000, H=240, H2=72;
@@ -200,8 +250,9 @@ function staCourbeHTML(A,X){
   if(a<de)a=de;
   var x0=st2Num(de)-1, x1=Math.max(st2Num(a),x0+1);
   var X0=function(iso){return (st2Num(iso)-x0)/(x1-x0)*W};
-  var v0=A.avant.net, P=[[X0(st2Dec(de,-1)),v0]], cur=v0, vals=[v0,0];
-  Jp.forEach(function(j){var x=X0(j.iso);P.push([x,cur]);P.push([x,j.cum]);cur=j.cum;vals.push(j.cum)});
+  // (recalée sur la période pour « Mes trades » : la base est ce que valait ton argent réel avant elle)
+  var st=X.pre==='st2', base=st?A.avant.net:0, v0=A.avant.net-base, P=[[X0(st2Dec(de,-1)),v0]], cur=v0, vals=[v0,0];
+  Jp.forEach(function(j){var x=X0(j.iso), cj=j.cum-base;P.push([x,cur]);P.push([x,cj]);cur=cj;vals.push(cj)});
   P.push([W,cur]);
   var mn=Math.min.apply(null,vals), mx=Math.max.apply(null,vals), pad=(mx-mn||Math.max(1,Math.abs(mx)))*.12;mn-=pad;mx+=pad;
   var Y=function(v){return H-(v-mn)/(mx-mn)*H}, y0=Y(0);
@@ -224,10 +275,11 @@ function staCourbeHTML(A,X){
   }).join('');
   var sb='<svg class="sta-b" viewBox="0 0 '+W+' '+H2+'" preserveAspectRatio="none" aria-hidden="true" data-carre><line x1="0" x2="'+W+'" y1="'+m+'" y2="'+m+'" class="st2-co-0" vector-effect="non-scaling-stroke"/>'+bars+'</svg>';
   // Le viseur : un point par jour qui a bougé.
-  var pts=Jp.map(function(j){return {x:X0(j.iso)/W,y:Y(j.cum)/H,iso:j.iso,pay:j.pay,dep:j.dep,v:j.v,cum:j.cum,pL:j.pL,dL:j.dL}});
+  var pts=Jp.map(function(j){return {x:X0(j.iso)/W,y:Y(j.cum-base)/H,iso:j.iso,pay:j.pay,dep:j.dep,v:j.v,cum:j.cum-base,pL:j.pL,dL:j.dL}});
+  window.STA_LAB=window.STA_LAB||{};window.STA_LAB[X.pre]=st?(B.de?'Depuis le '+st2JourA(B.de):'Depuis le début'):'Ta rentabilité';
   window.STA_VIS=window.STA_VIS||{};window.STA_VIS[X.pre]=pts;
-  var aria='Ta rentabilité depuis le début : '+st2M(A.tot.net,true)+' ; '+B.sur+', '+a2Plur(A.nP,'payout')+' reçu'+(A.nP>1?'s':'')+' ('+st2M(A.pay)+') et '+a2Plur(A.nD,'dépense')+' ('+st2M(A.dep)+'). Flèches gauche et droite : un jour après l’autre.';
-  var leg='<div class="st2-co-leg" aria-hidden="true"><span class="l '+st2Sens(A.tot.net)+'"><i></i>Ta rentabilité depuis le début</span><span class="sta-lg-p"><i></i>Payout</span><span class="sta-lg-n"><i></i>Dépense</span></div>';
+  var aria=(st?'Ton argent réel '+B.sur+' : '+st2M(A.net,true):'Ta rentabilité depuis le début : '+st2M(A.tot.net,true))+' ; '+B.sur+', '+a2Plur(A.nP,'payout')+' reçu'+(A.nP>1?'s':'')+' ('+st2M(A.pay)+') et '+a2Plur(A.nD,'dépense')+' ('+st2M(A.dep)+'). Flèches gauche et droite : un jour après l’autre.';
+  var leg='<div class="st2-co-leg" aria-hidden="true"><span class="l '+st2Sens(st?A.net:A.tot.net)+'"><i></i>'+(st?'Ton argent réel '+B.sur:'Ta rentabilité depuis le début')+'</span><span class="sta-lg-p"><i></i>Payout</span><span class="sta-lg-n"><i></i>Dépense</span></div>';
   return '<div class="sta-gr" data-sta="'+X.pre+'" data-carre tabindex="0" role="img" aria-label="'+a2E(aria)+'">'+gr.gy
     +'<div class="st2-co-z">'+svg+'<div class="st2-vis" aria-hidden="true"><i class="l"></i><i class="p"></i></div></div></div>'
     +'<div class="sta-bz">'+sb+'</div>'
@@ -251,7 +303,7 @@ function staLier(h){
       var t=tip();if(!t)return;
       t.innerHTML='<div class="a2-tt-h"><b>'+st2Jour(q.iso)+'</b></div>'
         +(q.pL.length?lignes(q.pL,'amount',1):'')+(q.dL.length?lignes(q.dL,'price',-1):'')
-        +'<div class="sta-tt-c">Ta rentabilité : <b class="'+st2Sgn(q.cum)+'">'+st2M(q.cum,true)+'</b></div>';
+        +'<div class="sta-tt-c">'+((window.STA_LAB&&window.STA_LAB[pre])||'Ta rentabilité')+' : <b class="'+st2Sgn(q.cum)+'">'+st2M(q.cum,true)+'</b></div>';
       t.classList.add('on');
       var tr=t.getBoundingClientRect(), x=(cx!=null?cx:r.left+q.x*r.width)+14, y=(cy!=null?cy:r.top+q.y*r.height)-tr.height-12;
       if(x+tr.width>innerWidth-8)x=x-tr.width-28;if(y<8)y=(cy!=null?cy:r.top+q.y*r.height)+18;
