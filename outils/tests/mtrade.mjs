@@ -940,7 +940,7 @@ ok(!nf.vu&&nf.id==='f4'&&nf.mt&&!nf.inerte,'Échap ferme la plaque : le focus re
 await filVoir('f6');await p.focus('.mt-fil-t[data-id="f6"]');await p.keyboard.press('Enter');await p.waitForTimeout(400);
 nx=await nxLire();
 const nbsp=x=>String(x||'').replace(/[\u00a0\u202f]/g,' ');
-ok(nx.vu&&nx.niv==='Important'&&nx.thm==='Inflation'&&nx.ch.join('|')==='Réel0.4%|Prévu0.3%|Précédent0.4%'&&/Au-dessus des attentes · \+0,1 pt · surprise nette/.test(nbsp(nx.sur))&&nx.v==='Plutôt défavorable'
+ok(nx.vu&&nx.niv==='Important'&&nx.thm==='Inflation'&&nbsp(nx.ch.join('|'))==='Réel0,4 %|Prévu0,3 %|Précédent0,4 %'&&/Au-dessus des attentes · \+0,1 pt · surprise nette/.test(nbsp(nx.sur))&&nx.v==='Plutôt défavorable'
   &&nbsp(nx.titre)==='Inflation (CPI) : 0,4 % sur un mois, au-dessus des attentes (0,3 %)'&&nx.h3[0]==='Ce qui s’est passé'&&/la pression sur les prix est plus forte que prévu/.test(nx.p[0])&&/^Ce que c’est : .*ménages/.test(nx.p[1])&&/rendements/.test(nx.p[3])
   &&/^Lecture sûre/.test(nx.cf)&&nx.mc.join(' › ')==='Inflation › Fed plus ferme › Rendements › Nasdaq',
   'au clavier (Entrée), un chiffre publié : « '+nbsp(nx.titre)+' », réel / prévu / précédent, « '+nbsp(nx.sur)+' », '+nx.v+', « '+nx.cf+' », « '+nx.mc.join(' › ')+' »');
@@ -966,7 +966,7 @@ await voirCal();
 const cpiId=await p.evaluate(()=>{const b=[...document.querySelectorAll('#mt-b-chrono .mt-cal-t')].find(b=>/^CPI m\/m/.test(b.textContent));return b?b.dataset.id:''});
 await p.click('#mt-b-chrono .mt-cal-t[data-id="'+cpiId+'"]');await p.waitForTimeout(400);
 nx=await nxLire();
-ok(nx.vu&&/Annonce · impact fort/.test(nx.niv)&&/^Inflation \(CPI\) : 0,4 % sur un mois, au-dessus des attentes/.test(nbsp(nx.titre))&&/CPI m\/m · USD/.test(nx.vo)&&nx.ch[0]==='Réel0.4%'&&nx.v==='Plutôt défavorable'&&/^\d+ \/ \d+$/.test(nx.pos)&&!nx.lien,
+ok(nx.vu&&/Annonce · impact fort/.test(nx.niv)&&/^Inflation \(CPI\) : 0,4 % sur un mois, au-dessus des attentes/.test(nbsp(nx.titre))&&/CPI m\/m · USD/.test(nx.vo)&&nbsp(nx.ch[0])==='Réel0,4 %'&&nx.v==='Plutôt défavorable'&&/^\d+ \/ \d+$/.test(nx.pos)&&!nx.lien,
   'un clic sur une annonce du calendrier, une fois tombée : ce que c’est, le réel lu dans le fil, '+nx.v+' ('+nx.pos+')');
 await nxFermer();
 const fc0=await p.evaluate(()=>(document.activeElement&&document.activeElement.getAttribute('data-mf'))||'');
@@ -975,7 +975,7 @@ await p.click('.mt-cj-d[data-j="2026-10-15"]');await p.waitForTimeout(120);
 const ppiId=await p.evaluate(()=>{const b=[...document.querySelectorAll('#mt-b-chrono .mt-cal-t')].find(b=>/^PPI m\/m/.test(b.textContent));return b?b.dataset.id:''});
 await p.click('#mt-b-chrono .mt-cal-t[data-id="'+ppiId+'"]');await p.waitForTimeout(400);
 nx=await nxLire();
-ok(nx.v==='Selon le chiffre'&&nx.sc.length===2&&/\bdef\b/.test(nx.sc[0])&&/Plutôt défavorable/.test(nx.sc[0])&&/\bfav\b/.test(nx.sc[1])&&/Plutôt favorable/.test(nx.sc[1])&&nx.ch[1]==='Prévu0.2%'&&/à 14:30/.test(nx.ch[0]),
+ok(nx.v==='Selon le chiffre'&&nx.sc.length===2&&/\bdef\b/.test(nx.sc[0])&&/Plutôt défavorable/.test(nx.sc[0])&&/\bfav\b/.test(nx.sc[1])&&/Plutôt favorable/.test(nx.sc[1])&&nbsp(nx.ch[1])==='Prévu0,2 %'&&/à 14:30/.test(nx.ch[0]),
   'une annonce à venir (PPI) : « selon le chiffre » — au-dessus des attentes plutôt défavorable, en dessous plutôt favorable ; prévu 0.2%');
 await p.screenshot({path:S+'shots/mt_news_annonce_'+W+'.png'});
 await nxFermer();
@@ -1519,7 +1519,7 @@ k=await cine();
 ok(k.vu&&k.etat==='chiffre'&&/^Pour le Nasdaq\s*Plutôt défavorable$/.test(k.nqv)&&k.cpr,'l’essai du compte à rebours : le chiffre tombé, son verdict pour le Nasdaq et « Comprendre ce chiffre »');
 await p.click('#mt-cine .mtc-cpr');await p.clock.runFor(1200);await p.waitForTimeout(150);
 k=await cine();let nxc=await nxLire();
-ok(!k.vu&&nxc.vu&&/^Inflation \(CPI\) : 0,4 % sur un mois, au-dessus des attentes \(0,3 %\)$/.test(String(nxc.titre||'').replace(/[\u00a0\u202f]/g,' '))&&nxc.ch[0]==='Réel0.4%'&&nxc.v==='Plutôt défavorable'&&nxc.mc.join(' › ')==='Inflation › Fed plus ferme › Rendements › Nasdaq'&&!(nxc.nu||[]).some(t=>/trimestre suivant/.test(t))&&nxc.focus&&!nxc.pos,'« Comprendre ce chiffre » : la salle revient et l’explication du chiffre s’ouvre ('+nxc.v+', « '+nxc.mc.join(' › ')+' », jamais lu comme des résultats d’entreprise)');
+ok(!k.vu&&nxc.vu&&/^Inflation \(CPI\) : 0,4 % sur un mois, au-dessus des attentes \(0,3 %\)$/.test(String(nxc.titre||'').replace(/[\u00a0\u202f]/g,' '))&&nbsp(nxc.ch[0])==='Réel0,4 %'&&nxc.v==='Plutôt défavorable'&&nxc.mc.join(' › ')==='Inflation › Fed plus ferme › Rendements › Nasdaq'&&!(nxc.nu||[]).some(t=>/trimestre suivant/.test(t))&&nxc.focus&&!nxc.pos,'« Comprendre ce chiffre » : la salle revient et l’explication du chiffre s’ouvre ('+nxc.v+', « '+nxc.mc.join(' › ')+' », jamais lu comme des résultats d’entreprise)');
 await p.screenshot({path:S+'shots/mt_news_cine_'+W+'.png'});
 await p.keyboard.press('Escape');await p.clock.runFor(500);await p.waitForTimeout(100);
 ok(!(await nxLire()).vu&&await p.evaluate(()=>document.getElementById('mt').classList.contains('on')),'Échap la ferme, la salle reste ouverte');
