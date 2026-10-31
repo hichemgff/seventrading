@@ -43,6 +43,8 @@ ne pouvait ni partager ni garder en favori une section. Injecté par `python3 -I
 
 - Une adresse inconnue laisse l'écran tel quel : l'adresse redevient celle de l'écran.
 - Un compte qui n'existe plus, ou `#admin` pour un membre, mène au tableau de bord.
+- `#empire` montre le panneau « Bientôt disponible » tant que l'Empire est fermé (31 octobre 2026, note `empire`) : même adresse,
+  même titre, le retour du navigateur inchangé (`JD_EMPIRE=0 node adresses.mjs 1440 900`).
 
 ## Comment
 

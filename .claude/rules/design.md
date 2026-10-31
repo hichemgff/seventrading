@@ -22,7 +22,8 @@ Note déplacée de CLAUDE.md le 26 octobre 2026, telle quelle. Elle se charge se
   **Le menu est rangé par titres** (choix de l'utilisateur, sans titres repliables ni pastilles en plus) : Tableau de bord ;
   **Mes comptes** (Challenges, Financés, Live, Démo — voir « Les comptes démo ») ; **Ma journée** (Ma stratégie — `data-view="equation"`,
   `closeSidebar();ouvrirRituel()` —, Mode Trading, Discipline) ; **Ma progression** (Statistiques, Calendrier, Objectifs,
-  Empire) ; **Mon argent** (Comptabilité — la vue `compta-global`, anciennement « Vue globale » ; « Mois par mois »,
+  Empire — avec la capsule grise « Bientôt » tant qu'il est fermé, 31 octobre 2026, note `empire`) ;
+  **Mon argent** (Comptabilité — la vue `compta-global`, anciennement « Vue globale » ; « Mois par mois »,
   `compta-mensuel`, n'a plus d'entrée de menu : c'est une vue de la page, choix de l'utilisateur, 16 octobre 2026 —,
   Coffre-fort) ; **Prop firms** (Comparateur, Cycles) ; puis **Learning** (`data-view="learning"`, la bibliothèque du trader, le dictionnaire dedans : voir « Learning ») et Communauté, seules, et Admin comme avant (plus d'entrée
   Before 30 : un ancien lien `switchView('before30')` ramène à l'accueil). Icônes du

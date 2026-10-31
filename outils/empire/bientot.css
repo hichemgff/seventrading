@@ -1,0 +1,68 @@
+/* ═══ MINOTOR — L'EMPIRE, BIENTÔT DISPONIBLE (outils/empire/bientot.js, hôte #emp-bientot) ═══
+   Le panneau qui remplace la page tant que l'Empire est fermé (html.emp-ferme) : l'en-tête d'Apple de la page (grand titre,
+   phrase grise), une carte de verre sombre (la tuile d'icône grise, la pastille grise, le titre, le texte, l'action
+   principale en capsule teintée d'or et la capsule de verre), puis une liste groupée d'iOS. Aucun vert ni rouge (rien
+   n'est un gain ni une perte), aucune lueur, aucun liseré, aucun mot géant. Le menu : la capsule grise « Bientôt ». */
+html.emp-ferme #view-empire>.container>:not(#emp-bientot){display:none!important}
+html:not(.emp-ferme) #emp-bientot{display:none!important}
+#emp-bientot{container:ebtc/inline-size;color:#FFFFFF;min-width:0;padding-bottom:12px}
+#emp-bientot *{box-sizing:border-box}
+#emp-bientot .ebt-sf{width:18px;height:18px;flex:0 0 auto;display:block}
+#emp-bientot .ebt-tete{margin:2px 0 22px;padding:0 4px}
+#emp-bientot .ebt-tete h1{margin:0;font-size:34px;line-height:1.12;font-weight:700;color:#FFFFFF}
+#emp-bientot .ebt-tete p{margin:6px 0 0;font-size:15px;line-height:1.45;color:rgba(235,235,245,.6)}
+#emp-bientot .ebt-carte{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:28px;row-gap:20px;
+  padding:28px;border-radius:26px;background:var(--lg-teinte,rgba(20,20,22,.6));background-image:var(--lg-voile);border:1px solid var(--lg-filet,rgba(255,255,255,.085));
+  -webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%)}
+#emp-bientot .ebt-ic{width:96px;height:96px;border-radius:24px;display:grid;place-items:center;background:#3A3A3C;color:#FFFFFF}
+#emp-bientot .ebt-ic .ebt-sf{width:44px;height:44px}
+#emp-bientot .ebt-t{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0}
+#emp-bientot .ebt-badge .ebt-sf{width:13px;height:13px}
+#emp-bientot .ebt-t h2{margin:2px 0 0;font-size:28px;line-height:1.15;font-weight:700;color:#FFFFFF}
+#emp-bientot .ebt-t p{margin:0;font-size:15px;line-height:1.5;color:rgba(235,235,245,.6);max-width:560px}
+#emp-bientot .ebt-t p.ebt-s{font-size:13px;color:rgba(235,235,245,.5)}
+#emp-bientot .ebt-act{display:flex;flex-direction:column;align-items:stretch;gap:10px;min-width:236px}
+html.v2 #emp-bientot :is(.ebt-b1,.ebt-b2){all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;min-height:44px;
+  padding:0 20px;border-radius:999px;cursor:pointer;font-size:15px;font-weight:600;white-space:nowrap;
+  transition:background .2s,color .2s,transform .25s var(--ap-ressort,cubic-bezier(.34,1.36,.64,1))}
+html.v2 #emp-bientot .ebt-b1{background:var(--ov-fond),var(--ov-teinte)!important;color:var(--ov-txt)!important;box-shadow:var(--ov-arete)!important}
+html.v2 #emp-bientot .ebt-b1:hover{background:var(--ov-fond-h),var(--ov-teinte)!important;color:var(--ov-txt-h)!important}
+html.v2 #emp-bientot :is(.ebt-b1,.ebt-b2):active{transform:scale(.97)}
+html.v2 #emp-bientot :is(.ebt-b1,.ebt-b2):focus-visible{outline:2px solid rgba(255,255,255,.72)!important;outline-offset:2px!important}
+#emp-bientot .ebt-gr{margin:30px 0 0}
+#emp-bientot .ebt-li{min-height:58px}
+/* le texte des lignes passe à la ligne plutôt que d'être coupé (au téléphone surtout, ou avec un texte agrandi) */
+#emp-bientot .ebt-li .ap-li-t>:is(b,em){white-space:normal!important;overflow:visible!important}
+#emp-bientot .ebt-li .ap-li-t>em{line-height:1.35}
+/* la tablette : les actions passent sous le texte, côte à côte */
+@container ebtc (max-width:760px){
+  #emp-bientot .ebt-carte{grid-template-columns:auto minmax(0,1fr)}
+  #emp-bientot .ebt-act{grid-column:1/-1;flex-direction:row;min-width:0}
+  #emp-bientot .ebt-act>*{flex:1 1 0}
+}
+/* le téléphone : une seule colonne */
+@container ebtc (max-width:520px){
+  #emp-bientot .ebt-carte{grid-template-columns:minmax(0,1fr);padding:22px 20px;row-gap:16px}
+  #emp-bientot .ebt-ic{width:64px;height:64px;border-radius:16px}
+  #emp-bientot .ebt-ic .ebt-sf{width:32px;height:32px}
+  #emp-bientot .ebt-t h2{font-size:24px}
+  #emp-bientot .ebt-act{flex-direction:column}
+  html.v2 #emp-bientot :is(.ebt-b1,.ebt-b2){white-space:normal;text-align:center}
+}
+/* l'ancien thème (localStorage jdUI = v1) : le même panneau, lisible sans les pièces du socle d'Apple (scopées sous html.v2) */
+html:not(.v2) #emp-bientot{font-family:inherit}
+html:not(.v2) #emp-bientot .ebt-badge{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:999px;background:#2C2C2E;color:rgba(235,235,245,.72);font-size:12px;font-weight:600}
+html:not(.v2) #emp-bientot :is(.ebt-b1,.ebt-b2){display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border-radius:999px;border:0;cursor:pointer;font:inherit;font-size:15px;font-weight:600;white-space:nowrap}
+html:not(.v2) #emp-bientot .ebt-b1{background:rgba(212,175,55,.2);color:#F1DB94}
+html:not(.v2) #emp-bientot .ebt-b2{background:rgba(255,255,255,.08);color:#FFFFFF}
+html:not(.v2) #emp-bientot .ebt-gr .ap-gr-t{padding:0 18px 7px;font-size:13px;color:rgba(235,235,245,.6)}
+html:not(.v2) #emp-bientot .ebt-gr .ap-gr-b{border-radius:22px;border:1px solid rgba(255,255,255,.085);background:rgba(20,20,22,.6)}
+html:not(.v2) #emp-bientot .ebt-li{display:flex;align-items:center;gap:14px;padding:9px 16px}
+html:not(.v2) #emp-bientot .ebt-li .ap-tu{flex:0 0 30px;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:#3A3A3C}
+html:not(.v2) #emp-bientot .ebt-li .ap-li-t{display:flex;flex-direction:column;gap:2px}
+html:not(.v2) #emp-bientot .ebt-li .ap-li-t>em{font-style:normal;font-size:13px;color:rgba(235,235,245,.6)}
+/* le menu : la capsule grise « Bientôt » (la pastille des badges du menu, en police de texte) */
+html.v2 .sidebar .nav-item .nav-badge.ebt-nav{font-family:var(--v-sans,inherit)!important;font-size:11px!important;font-weight:600!important;letter-spacing:0!important;max-width:none}
+/* l'aide des raccourcis (?) : la même capsule à côté d'« Empire » */
+.v2-aide-t .ebt-aide{flex:0 0 auto;display:inline-flex;align-items:center;height:18px;padding:0 7px;border-radius:999px;font-style:normal;font-size:11px;font-weight:600;
+  background:rgba(118,118,128,.24);color:rgba(235,235,245,.7)}
