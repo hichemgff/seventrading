@@ -18,6 +18,15 @@ Note déplacée de CLAUDE.md le 26 octobre 2026, telle quelle. Elle se charge se
     dm}` — voir « Le Pass de la Communauté »),
     bio, ville, tags, couverture, firmes, `suivis`, et `geo` = `{la, lo}` arrondis à 0,1° seulement si le membre a choisi
     d'apparaître dans « Autour de moi » ; pour un profil privé : `prive:true`, `autorises` (abonnés acceptés), rien d'autre.
+  - `public/{uid}.pass`, version 2 (31 octobre 2026, voir « Le Pass de la Communauté (partie 2) ») : en plus, `eq.a`, `eq.p`, `eq.m`
+    (l'avatar, la typographie, l'ambiance portés), `eq.in` (trois insignes au plus), `eq.ch` (quatre chiffres au plus), `k:{dj, su, no}`
+    (défis du jour de la saison, paliers de succès pris, objets possédés), `wp:{k, g}` et `mp:{k, g}` (l'alpha de la semaine et du mois
+    d'avant), `sp:{s, n, g, l}` (la saison d'avant), `ins` (les 24 derniers insignes) — relus en les vérifiant (`psLirePublic`). La
+    règle de `public/{uid}` ne limite pas ses champs : rien à publier dans la console pour eux.
+  - `users/{uid}.pass`, version 2 (`v:2`) : en plus, `mk` et `mkVu` (le marché des traders), `cles` (les clés secrètes utilisées),
+    `sai:{saison:{dj, ds, dm, sw, co, mk, tr}}` (les compteurs de la saison), `ins:{insigne:ms}` et `insVu` (les insignes),
+    `tot.defJ`, `tot.defS`, `tot.defM` (les défis réclamés à vie) ; trois objets de départ de plus (`a-taureau`, `p-systeme`,
+    `m-olympe`, jamais portés d'office) ; une clé inconnue n'y est jamais effacée.
   - `partage/{uid}` — trades par jour (chaînes `t0|t1|ent|sor|sens|qty|net|sec|compte|contrat|fuseau|v`,
     contrat = racine `sgRacine` (MNQ…), fuseau du relevé du trader `P`/`NY`/`C`/`U` ; `v` = `1` quand le trade vient de
     Tradovate par la synchro (absent sinon : les lecteurs d'autrefois s'arrêtent au 11e) ;

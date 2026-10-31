@@ -118,13 +118,20 @@ var PS_COFFRES={
 var PS_COFFRES_ORDRE=['bronze','argent','or','minotaure'];
 // Un objet qu'on a déjà : il se change en deltas (40 % de son prix).
 function psRemb(id){var o=psObjet(id),r=o&&PS_RARE[o.r];return r?Math.round(r.prix*.4/10)*10:0}
-function psObjet(id){return (typeof PS_OBJ!=='undefined'&&PS_OBJ[id])||null}
+// Un objet du catalogue (seulement ses propres clés : « constructor » ou « __proto__ », lus dans un document d'un autre, ne sont pas des objets).
+function psObjet(id){return typeof PS_OBJ!=='undefined'&&typeof id==='string'&&Object.prototype.hasOwnProperty.call(PS_OBJ,id)?PS_OBJ[id]:null}
 
 /* ═══ L'ÉTAT : users/{uid}.pass ═══
    {v, j:{jour:{source:nombre}}, jk:{iso, k:[clés du jour déjà comptées]}, tot:{source:nombre depuis le début}, dr (deltas),
-   inv:{objet:1}, eq:{c,b,t,q,k}, co:{coffre:nombre}, rec:{saison:{a:[niveaux], b:[niveaux]}}, def:{j,s,m,pp}, suc:{id:palier},
-   f:[traders suivis déjà comptés], ab:[abonnés déjà comptés], tx:[mouvements], vu:{s, n}, hist:{saison:{n,g}}} */
+   inv:{objet:1}, eq:{c,b,t,q,k, a,p,m (avatar, typographie, ambiance), in:[insignes portés], ch:[quatre chiffres]},
+   co:{coffre:nombre}, rec:{saison:{a:[niveaux], b:[niveaux]}}, def:{j,s,m,pp}, suc:{id:palier},
+   f:[traders suivis déjà comptés], ab:[abonnés déjà comptés], tx:[mouvements], vu:{s, n}, hist:{saison:{n,g}},
+   mk:{annonce:trace} et mkVu:{} (le marché des traders), cles:{code:ms} (les clés secrètes), sai:{saison:{dj,ds,dm,sw,co,mk,tr}}
+   (les compteurs de la saison), ins:{insigne:ms} et insVu:{} (les insignes du Classement)}.
+   Une clé qu'on ne connaît pas n'est jamais effacée (un appareil plus récent a pu l'écrire). */
 var PS_DEPART={inv:['c-verre','b-nuit','t-apprenti','q-plan','k-labyrinthe'],dr:200,co:{bronze:1}};
+// Les objets de départ de la version 2 (un avatar, une typographie, une ambiance), donnés une fois à chacun, jamais portés d'office.
+var PS_DEPART2=['a-taureau','p-systeme','m-olympe'];
 function psEtat(d){
   d=d||(typeof getUserData==='function'&&getUserData());
   if(!d)return null;
@@ -134,21 +141,71 @@ function psEtat(d){
     PS_DEPART.inv.forEach(function(id){P.inv[id]=1});
     P.tx.unshift({ts:Date.now(),k:'bienvenue',l:'Bienvenue dans le Pass',dr:PS_DEPART.dr,co:'bronze'});
     P.neuf=1;
+    // Un Pass neuf naît en version 2 : ses objets de départ sont déjà dans le cadeau de bienvenue.
+    if(psDepart2Prets()){PS_DEPART2.forEach(function(id){P.inv[id]=1});P.v=2}
   }
-  ['j','tot','inv','eq','co','rec','def','suc','vu','hist'].forEach(function(k){if(!P[k]||typeof P[k]!=='object'||Array.isArray(P[k]))P[k]={}});
+  ['j','tot','inv','eq','co','rec','def','suc','vu','hist','mk','mkVu','cles','sai','ins','insVu'].forEach(function(k){if(!P[k]||typeof P[k]!=='object'||Array.isArray(P[k]))P[k]={}});
   ['f','ab','tx'].forEach(function(k){if(!Array.isArray(P[k]))P[k]=[]});
   if(typeof P.dr!=='number'||!isFinite(P.dr))P.dr=0;
+  if(!(Number(P.v)>=2))psDepartV2(P);
   return P;
+}
+// Les trois objets de départ existent-ils déjà dans le catalogue (le lot des avatars, typographies et ambiances) ?
+function psDepart2Prets(){return PS_DEPART2.every(function(id){return !!psObjet(id)})}
+/* La version 2 du Pass : une seule fois, les objets de départ qui manquent (rien de porté d'office), un mouvement au Grand
+   Livre, P.v = 2. Tant que le catalogue ne les connaît pas, rien ne se donne et la version attend (jamais un objet inconnu). */
+function psDepartV2(P){
+  if(!P||Number(P.v)>=2||!psDepart2Prets())return false;
+  var don=PS_DEPART2.filter(function(id){return !P.inv[id]});
+  don.forEach(function(id){P.inv[id]=1});
+  if(don.length)psTx(P,{k:'depart2',l:'De nouveaux objets de départ : un avatar, une typographie, une ambiance'});
+  P.v=2;
+  if(psPeut())psSauver();
+  return true;
+}
+/* Les compteurs de la saison (users/{uid}.pass.sai[saison]) : défis du jour (dj), de la semaine (ds), du mois (dm), semaines aux
+   trois défis (sw), coffres ouverts (co), échanges au marché (mk), travaux réclamés (tr). */
+function psSai(P,S){
+  S=S||psSaison();if(!P)return null;
+  if(!P.sai||typeof P.sai!=='object'||Array.isArray(P.sai))P.sai={};
+  var x=P.sai[S.id];if(!x||typeof x!=='object'||Array.isArray(x))x=P.sai[S.id]={};
+  ['dj','ds','dm','sw','co','mk'].forEach(function(k){if(typeof x[k]!=='number'||!isFinite(x[k])||x[k]<0)x[k]=0});
+  if(!Array.isArray(x.tr))x.tr=[];
+  return x;
+}
+/* Posséder un objet : dans le trésor, ou déposé au marché des traders (une annonce en route ou ouverte : il revient si elle ne se
+   vend pas). Un doublon se compte ainsi partout (un coffre, la Néo-Agora, une récompense). */
+function psPossede(P,id){
+  if(!P||typeof id!=='string'||!id)return false;
+  if(P.inv&&Object.prototype.hasOwnProperty.call(P.inv,id)&&P.inv[id])return true;
+  var M=P.mk;if(!M||typeof M!=='object')return false;
+  for(var k in M){if(!Object.prototype.hasOwnProperty.call(M,k))continue;var m=M[k];
+    if(m&&typeof m==='object'&&m.k==='v'&&m.o===id&&(m.e==='envoi'||m.e==='ouvert'))return true}
+  return false;
+}
+// Le nombre d'objets possédés (le trésor et ce qui est déposé au marché), chacun une fois.
+function psNbObjets(P){
+  if(!P)return 0;
+  var vu={}, n=0;
+  Object.keys(P.inv||{}).forEach(function(id){if(P.inv[id]&&!vu[id]){vu[id]=1;n++}});
+  var M=P.mk&&typeof P.mk==='object'?P.mk:{};
+  Object.keys(M).forEach(function(k){var m=M[k];if(m&&m.k==='v'&&typeof m.o==='string'&&(m.e==='envoi'||m.e==='ouvert')&&!vu[m.o]){vu[m.o]=1;n++}});
+  return n;
 }
 function psPeut(){return !!(typeof currentUser!=='undefined'&&currentUser&&typeof getUserData==='function'&&getUserData()&&!(typeof adminVueActive==='function'&&adminVueActive()))}
 // L'écriture : seulement le champ pass (comme les notifications), 1,2 s après le dernier geste.
 function psSauver(){
   clearTimeout(PS.tS);
-  PS.tS=setTimeout(function(){
-    var d=getUserData();if(!d||!d.pass||!psPeut())return;
-    if(typeof jdSauverChamps==='function'&&jdSauverChamps(d,{pass:d.pass}))return;
-    window.jdSauverMuet=1;try{saveUserData(d)}catch(e){}finally{window.jdSauverMuet=0}
-  },1200);
+  PS.tS=setTimeout(psSauverVite,1200);
+}
+/* L'écriture tout de suite (un dépôt au marché, une clé secrète : ce qui doit partir avant le geste suivant) : la même que
+   psSauver, sans attendre ; celle qui attendait n'a plus lieu d'être. Rend true quand une écriture est partie. */
+function psSauverVite(){
+  clearTimeout(PS.tS);PS.tS=0;
+  var d=typeof getUserData==='function'&&getUserData();if(!d||!d.pass||!psPeut())return false;
+  if(typeof jdSauverChamps==='function'&&jdSauverChamps(d,{pass:d.pass}))return true;
+  window.jdSauverMuet=1;try{saveUserData(d)}catch(e){}finally{window.jdSauverMuet=0}
+  return true;
 }
 function psTx(P,o){o.ts=o.ts||Date.now();P.tx.unshift(o);if(P.tx.length>60)P.tx=P.tx.slice(0,60)}
 // Après un changement : le calcul se refait, l'écriture part, le Pass et sa pastille se redessinent, la publication suit.
@@ -239,6 +296,18 @@ function psCalc(){
   PS.memoT=Date.now();
   return PS.memo;
 }
+/* L'alpha gagné entre deux jours (compris), sans tenir compte de la saison : la semaine dernière, le mois dernier (les insignes
+   du Classement, la publication). Le même calcul que la saison, jour par jour. */
+function psAlphaEntre(de,a){
+  var d=typeof getUserData==='function'&&getUserData();
+  var re=/^\d{4}-\d{2}-\d{2}$/;if(!d||!re.test(de||'')||!re.test(a||'')||a<de)return 0;
+  if(psEcart(de,a)>400)de=psDec(a,-400);
+  var P=psEtat(d), D=psDonnees(d), g=0;
+  for(var iso=de;iso<=a;iso=psDec(iso,1))g+=psGloireJour(P.j[iso],D.jours[iso]).g;
+  return g;
+}
+// Le mois d'avant (« 2026-09 » pour un jour d'octobre) et ses bornes.
+function psMoisAvant(iso){var m=psDec((iso||psAuj()).slice(0,7)+'-01',-1).slice(0,7);return {k:m,de:m+'-01',a:psDec(psDec(m+'-01',32).slice(0,7)+'-01',-1)}}
 
 /* ═══ COMPTER CE QUE TU FAIS ═══
    src : la source (PS_SRC) ; cle : un geste qui ne compte qu'une fois dans la journée (liker la même publication, la noter) ;
@@ -259,9 +328,10 @@ function psCompter(src,cle,n){
   var apres=psCalc();
   return apres&&avant?apres.g-avant.g:0;
 }
-// Les jours d'avant la saison ne servent plus à rien : on ne garde que la saison (et sa semaine d'avant).
+// Les jours d'avant la saison ne servent plus à rien : on ne garde que la saison et sa semaine d'avant, et le mois d'avant en
+// entier (l'alpha du mois dernier se publie : les insignes du Classement).
 function psElaguer(P){
-  var lim=psDec(psSaison().de,-7);
+  var lim=psDec(psSaison().de,-7), m=psMoisAvant().de;if(m<lim)lim=m;
   Object.keys(P.j).forEach(function(iso){if(iso<lim)delete P.j[iso]});
 }
 // La visite du jour (une fois par jour, dès que l'app est ouverte).
@@ -282,7 +352,7 @@ function psDonner(P,R,lib,k){
   if(R.g){psBonus(P,R.g);out.g=R.g}
   if(R.co){P.co[R.co]=(Number(P.co[R.co])||0)+(R.n||1);out.co=R.co}
   if(R.o){
-    if(P.inv[R.o]){var rb=psRemb(R.o);P.dr+=rb;out.doublon=R.o;out.dr=(out.dr||0)+rb}
+    if(psPossede(P,R.o)){var rb=psRemb(R.o);P.dr+=rb;out.doublon=R.o;out.dr=(out.dr||0)+rb}
     else{P.inv[R.o]=1;out.o=R.o}
   }
   psTx(P,{k:k||'rec',l:lib||'Récompense',dr:out.dr||0,g:out.g||0,co:out.co||'',o:out.o||out.doublon||'',db:out.doublon?1:0});
@@ -410,6 +480,8 @@ function psDefiReclamer(quand,id,muet){
   if(!psPeut())return null;
   var D=psDefis();if(!D)return null;
   var C=psCalc(), P=C.P, out=null;
+  // Les compteurs : à vie (tot.defJ, defS, defM : le succès des défis) et de la saison (psSai : les travaux de la saison).
+  var sai=psSai(P,C.S), plus=function(k){P.tot[k]=(Number(P.tot[k])||0)+1};
   if(quand==='pp'){
     var e=D.pp.find(function(z){return z.x.id===id});if(!e||!e.fait||e.pris)return null;
     P.def.pp=Array.isArray(P.def.pp)?P.def.pp:[];P.def.pp.push(id);
@@ -418,13 +490,16 @@ function psDefiReclamer(quand,id,muet){
     if(!D.mois.fait||D.mois.pris)return null;
     psDefSt(P,'m',C.mois.k).ok.push(D.mois.x.id);
     out=psDonner(P,PS_DEF_R.mois,'Défi du mois : '+D.mois.x.t,'defi');
+    plus('defM');sai.dm++;
   }else{
     var L=quand==='sem'?D.sem:D.jour, St=quand==='sem'?psDefSt(P,'s',C.sem.k):psDefSt(P,'j',C.jour.k);
     var x=L.find(function(z){return z.x.id===id});if(!x||!x.fait||x.pris)return null;
     St.ok.push(id);
     out=psDonner(P,quand==='sem'?PS_DEF_R.sem:PS_DEF_R.jour,(quand==='sem'?'Défi de la semaine : ':'Défi du jour : ')+x.x.t,'defi');
+    if(quand==='sem'){plus('defS');sai.ds++}else{plus('defJ');sai.dj++}
     // Les trois du jour (de la semaine) relevés : le coffre en plus.
-    if(!St.tout&&L.every(function(z){return z.pris||z.x.id===id})){St.tout=1;var b=psDonner(P,quand==='sem'?PS_DEF_R.semTout:PS_DEF_R.jourTout,quand==='sem'?'Les trois défis de la semaine':'Les trois défis du jour','defi');out.bonus=b}
+    if(!St.tout&&L.every(function(z){return z.pris||z.x.id===id})){St.tout=1;var b=psDonner(P,quand==='sem'?PS_DEF_R.semTout:PS_DEF_R.jourTout,quand==='sem'?'Les trois défis de la semaine':'Les trois défis du jour','defi');out.bonus=b;
+      if(quand==='sem')sai.sw++}
   }
   if(!muet)psChange();
   return out;
@@ -450,7 +525,7 @@ var PS_SUC=[
   {id:'mentor',t:'Mentor',u:['like reçu','likes reçus'],ic:'coeur',p:[10,50,200,1000,5000],v:function(C){return Math.max(C.P.tot.lr||0,psLikesRecus())}},
   {id:'fidele',t:'Pénélope',u:['jour de visite','jours de visite'],ic:'soleil',p:[7,30,90,180,365],v:function(C){return C.P.tot.vis||0}},
   {id:'coffres',t:'L’Argonaute',u:['coffre ouvert','coffres ouverts'],ic:'coffre',p:[1,10,30,80,200],v:function(C){return C.P.tot.coffres||0}},
-  {id:'collec',t:'Le trésor de Crésus',u:['objet','objets'],ic:'collection',p:[5,15,30,50,80],v:function(C){return Object.keys(C.P.inv).length}}
+  {id:'collec',t:'Le trésor de Crésus',u:['objet','objets'],ic:'collection',p:[5,15,30,50,80],v:function(C){return psNbObjets(C.P)}}
 ];
 function psAbonnes(){
   var moi=typeof sfMoi==='function'?sfMoi():'', L=(typeof soc!=='undefined'&&soc.public)||(typeof notif!=='undefined'&&notif.pub)||[];
@@ -526,8 +601,8 @@ function psCoffreOuvrir(t){
   if(!pool.length)pool=Object.keys(PS_OBJ||{}).filter(function(id){return PS_OBJ[id].r===rar});
   var id=pool[Math.floor(psHasard()*pool.length)];
   P.co[t]=Number(P.co[t])-1;if(!P.co[t])delete P.co[t];
-  P.tot.coffres=(P.tot.coffres||0)+1;
-  var dbl=!!P.inv[id], rb=dbl?psRemb(id):0;
+  P.tot.coffres=(P.tot.coffres||0)+1;psSai(P).co++;
+  var dbl=psPossede(P,id), rb=dbl?psRemb(id):0;
   if(dbl)P.dr+=rb;else P.inv[id]=1;
   psTx(P,{k:'coffre',l:K.nom+' ouvert',o:id,dr:rb,db:dbl?1:0,co:t});
   psChange(true);
@@ -550,7 +625,7 @@ function psAcheter(id){
   if(!psPeut())return {err:'connexion'};
   var A=psAgora();if(id!==A.une&&A.items.indexOf(id)<0)return {err:'absent'};
   var P=psEtat(), prix=psPrixAgora(id), o=psObjet(id);if(!o)return {err:'absent'};
-  if(P.inv[id])return {err:'deja'};
+  if(psPossede(P,id))return {err:'deja'};
   if(P.dr<prix)return {err:'dr',manque:prix-P.dr};
   P.dr-=prix;P.inv[id]=1;P.tot.achats=(P.tot.achats||0)+1;
   psTx(P,{k:'achat',l:o.nom+' acheté à la Néo-Agora',dr:-prix,o:id});
@@ -611,13 +686,62 @@ function psNotifier(x){
   }catch(e){}
 }
 
-/* ═══ CE QUE VOIENT LES AUTRES : public/{uid}.pass ═══ */
+/* ═══ CE QUE VOIENT LES AUTRES : public/{uid}.pass ═══
+   {s, n, g, l, w:{k,g}, m:{k,g}, d:{k,g}, f, eq, dm} et, depuis la version 2 :
+   · eq porte aussi a (avatar), p (typographie), m (ambiance), in (trois insignes au plus), ch (quatre chiffres au plus) ;
+   · k:{dj (défis du jour relevés dans la saison), su (paliers de succès pris), no (objets possédés)} — les chiffres de la carte ;
+   · wp:{k (le lundi d'avant), g}, mp:{k (le mois d'avant), g}, sp:{s, n, g, l} (la saison d'avant) — les insignes du Classement ;
+   · ins : les 24 derniers insignes gagnés.
+   Tout se relit en le vérifiant (psLirePublic) : un objet du bon genre, un insigne au bon format, un chiffre connu. */
+// Les emplacements de ce qu'on porte et le genre d'objet de chacun.
+var PS_EQ_T={c:'cadre',b:'banniere',t:'titre',q:'citation',k:'cert',a:'avatar',p:'police',m:'ambiance'};
+// « Mes quatre chiffres » de la carte de trader (eq.ch, quatre au plus ; jamais un montant) et ceux d'une carte qui n'en a pas choisi.
+var PS_CHIFFRES={pay:'Payouts certifiés',chal:'Challenges validés',fil:'Fils d’Ariane',sv:'Séances vérifiées',dj:'Défis relevés',su:'Paliers de succès',no:'Objets du trésor',ins:'Insignes'};
+var PS_CHIFFRES_DEF=['pay','chal','fil','sv'];
+// Un insigne du Classement de l'alpha : w1:2026-10-19 (la semaine), m3:2026-10 (le mois), s10:S1 (la saison), lg:or:S1 (la ligue finale).
+var PS_INS_RE=/^(?:(?:w|m)(?:1|3|10):\d{4}-\d{2}(?:-\d{2})?|s(?:1|3|10):S\d{1,4}|lg:[a-z]{2,16}:S\d{1,4})$/;
+function psInsOk(id){return typeof id==='string'&&id.length<=32&&PS_INS_RE.test(id)}
+function psChOk(k){return typeof k==='string'&&Object.prototype.hasOwnProperty.call(PS_CHIFFRES,k)}
+function psEntier(x,max){x=Math.round(Number(x)||0);return Math.max(0,Math.min(max||1e9,x))}
+// Ce que P porte, prêt à publier : chaque emplacement avec un objet à lui et du bon genre ; ses insignes ; ses chiffres.
+function psEqPublic(P){
+  var eq={};if(!P||!P.eq)return eq;
+  Object.keys(PS_EQ_T).forEach(function(f){var id=P.eq[f], o=psObjet(id);if(o&&o.t===PS_EQ_T[f]&&P.inv[id])eq[f]=id});
+  var ins=Array.isArray(P.eq.in)?P.eq.in.filter(function(x,i,a){return psInsOk(x)&&P.ins&&P.ins[x]&&a.indexOf(x)===i}).slice(0,3):[];
+  if(ins.length)eq.in=ins;
+  var ch=Array.isArray(P.eq.ch)?P.eq.ch.filter(function(x,i,a){return psChOk(x)&&a.indexOf(x)===i}).slice(0,4):[];
+  if(ch.length)eq.ch=ch;
+  return eq;
+}
+// Les insignes de P, du plus récent au plus ancien (24 au plus).
+function psInsListe(P,max){
+  var I=(P&&P.ins&&typeof P.ins==='object')?P.ins:{};
+  return Object.keys(I).filter(psInsOk).sort(function(a,b){return (Number(I[b])||0)-(Number(I[a])||0)||(a<b?-1:1)}).slice(0,max||24);
+}
+// Les chiffres de la carte qu'on ne lit pas ailleurs : défis du jour de la saison, paliers de succès, objets.
+function psChiffresK(P,S){
+  var su=0;Object.keys(P.suc||{}).forEach(function(id){su+=psEntier(P.suc[id],5)});
+  return {dj:psSai(P,S).dj,su:su,no:psNbObjets(P)};
+}
+// La saison d'avant et ce qu'elle a laissé (P.hist) ; rien pour la première saison.
+function psSaisonAvant(S){S=S||psSaison();var A=psSaison(psDec(S.de,-1));return A&&A.id!==S.id?A:null}
+function psSp(P,S){
+  var A=psSaisonAvant(S), h=A&&P.hist&&P.hist[A.id];if(!h||!(Number(h.n)>0))return null;
+  var n=psEntier(h.n,PS_NMAX)||1;
+  return {s:A.id,n:n,g:psEntier(h.g),l:psLigue(n).id};
+}
 function psPublic(){
   var C=psCalc();if(!C)return null;
-  var P=C.P, eq={};['c','b','t','q','k'].forEach(function(f){if(P.eq[f]&&P.inv[P.eq[f]])eq[f]=P.eq[f]});
+  var P=C.P, eq=psEqPublic(P);
   var D=psDefis(), dm=D?{k:C.mois.k,v:D.mois.v,q:D.mois.q}:null;
   var o={s:C.S.id,n:C.N.n,g:C.g,l:C.L.id,w:{k:C.sem.k,g:C.sem.g},m:{k:C.mois.k,g:C.mois.g},d:{k:C.jour.k,g:C.jour.g},f:C.fils,eq:eq};
   if(dm)o.dm=dm;
+  o.k=psChiffresK(P,C.S);
+  var lw=psDec(C.sem.k,-7), MA=psMoisAvant(C.jour.k);
+  o.wp={k:lw,g:psAlphaEntre(lw,psDec(C.sem.k,-1))};
+  o.mp={k:MA.k,g:psAlphaEntre(MA.de,MA.a)};
+  var sp=psSp(P,C.S);if(sp)o.sp=sp;
+  var ins=psInsListe(P,24);if(ins.length)o.ins=ins;
   return o;
 }
 // La publication : seulement ce champ de public/{uid} (updateDoc), un quart de minute après le dernier changement.
@@ -639,21 +763,40 @@ async function psPublier(){
 function psDe(uid){
   if(!uid)return null;
   var moi=typeof sfMoi==='function'?sfMoi():(typeof currentUser!=='undefined'&&currentUser&&currentUser.uid);
-  if(uid===moi&&psPeut()){var C=psCalc();if(C){var P=C.P,eq={};['c','b','t','q','k'].forEach(function(f){if(P.eq[f]&&P.inv[P.eq[f]])eq[f]=P.eq[f]});
-    return {n:C.N.n,g:C.g,l:C.L.id,eq:eq,moi:1,d:C.jour.g,w:C.sem.g,m:C.mois.g,f:C.fils}}}
+  if(uid===moi&&psPeut()){var C=psCalc();if(C){
+    // Appelé pour chaque photo (le cadre qu'on porte) : gardé tant que le calcul est le même. L'alpha de la semaine et du
+    // mois d'avant (wp, mp) ne se calcule pas ici : psAlphaEntre.
+    if(PS.deMoi&&PS.deMoiC===C)return PS.deMoi;
+    var P=C.P;
+    PS.deMoiC=C;
+    return PS.deMoi={n:C.N.n,g:C.g,l:C.L.id,eq:psEqPublic(P),moi:1,d:C.jour.g,w:C.sem.g,m:C.mois.g,f:C.fils,
+      k:psChiffresK(P,C.S),sp:psSp(P,C.S),ins:psInsListe(P,24)}}}
   var L=(typeof soc!=='undefined'&&soc.public)||(typeof notif!=='undefined'&&notif.pub)||[];
   if(PS.idxL!==L){PS.idxL=L;PS.idx={};L.forEach(function(u){if(u&&u.uid)PS.idx[u.uid]=u})}
   var u=PS.idx[uid];if(!u||!u.pass||typeof u.pass!=='object')return null;
   return psLirePublic(u.pass);
 }
+/* Le Pass publié d'un autre trader, vérifié champ par champ : le niveau et l'alpha seulement pour la saison en cours ; ce qu'il
+   porte, ses chiffres (k), ses insignes et l'alpha de la semaine, du mois et de la saison d'avant (wp, mp, sp), d'une saison à
+   l'autre. Rien d'inconnu ne passe (un objet du mauvais genre, un insigne mal formé, un chiffre qui n'existe pas). */
 function psLirePublic(x){
   if(!x||typeof x!=='object')return null;
-  var S=psSaison(), eq={};
-  if(x.eq&&typeof x.eq==='object')['c','b','t','q','k'].forEach(function(f){var id=x.eq[f];if(typeof id==='string'&&psObjet(id))eq[f]=id});
+  var S=psSaison(), eq={}, X=x.eq&&typeof x.eq==='object'&&!Array.isArray(x.eq)?x.eq:{};
+  Object.keys(PS_EQ_T).forEach(function(f){var id=X[f], o=psObjet(id);if(o&&o.t===PS_EQ_T[f])eq[f]=id});
+  if(Array.isArray(X.in)){var ins=X.in.filter(function(z,i,a){return psInsOk(z)&&a.indexOf(z)===i}).slice(0,3);if(ins.length)eq.in=ins}
+  if(Array.isArray(X.ch)){var ch=X.ch.filter(function(z,i,a){return psChOk(z)&&a.indexOf(z)===i}).slice(0,4);if(ch.length)eq.ch=ch}
   var cur=x.s===S.id, n=cur?Math.max(1,Math.min(PS_NMAX,Number(x.n)||1)):0;
-  return {n:n,g:cur?Math.max(0,Number(x.g)||0):0,l:cur?psLigue(n).id:'',eq:eq,
+  var o={n:n,g:cur?Math.max(0,Number(x.g)||0):0,l:cur?psLigue(n).id:'',eq:eq,
     w:cur&&x.w&&x.w.k===psLundi(psAuj())?Number(x.w.g)||0:0,m:cur&&x.m&&x.m.k===psAuj().slice(0,7)?Number(x.m.g)||0:0,
     d:cur&&x.d&&x.d.k===psAuj()?Number(x.d.g)||0:0,f:cur?Number(x.f)||0:0,dm:x.dm&&x.dm.k===psAuj().slice(0,7)?x.dm:null};
+  var K=x.k&&typeof x.k==='object'?x.k:null;
+  o.k=K?{dj:psEntier(K.dj,1e6),su:psEntier(K.su,1e4),no:psEntier(K.no,1e4)}:null;
+  o.wp=x.wp&&typeof x.wp==='object'&&/^\d{4}-\d{2}-\d{2}$/.test(String(x.wp.k||''))?{k:x.wp.k,g:psEntier(x.wp.g)}:null;
+  o.mp=x.mp&&typeof x.mp==='object'&&/^\d{4}-(0[1-9]|1[0-2])$/.test(String(x.mp.k||''))?{k:x.mp.k,g:psEntier(x.mp.g)}:null;
+  var sp=x.sp&&typeof x.sp==='object'?x.sp:null, spn=sp?psEntier(sp.n,PS_NMAX):0;
+  o.sp=sp&&/^S\d{1,4}$/.test(String(sp.s||''))&&spn>0?{s:sp.s,n:spn,g:psEntier(sp.g),l:psLigue(spn).id}:null;
+  o.ins=Array.isArray(x.ins)?x.ins.filter(function(z,i,a){return psInsOk(z)&&a.indexOf(z)===i}).slice(0,24):[];
+  return o;
 }
 
 /* ═══ LES CROCHETS : ce que tu fais dans la Communauté ═══ */

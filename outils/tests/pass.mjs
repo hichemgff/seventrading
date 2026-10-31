@@ -6,7 +6,11 @@
 // notification d'un niveau, la carte de trader (l'image 1080 × 1350), ce que portent les autres (le Fil, un profil), le
 // Classement de l'alpha (podium, ligues,
 // ta place, aucun montant), le clavier, le mouvement réduit, rien de natif ni qui déborde.
-//   node pass.mjs [largeur hauteur]   (1440 900 ; aussi 390 844)
+// Depuis le 31 octobre 2026 (le Pass inspiré du Prop Pass de Lucid, lot 1) : la saison en grand — « encore N jours » et la date
+// de fin, jamais un compte à rebours ; la voie d'Ariane ouverte ; la piste en grand (colonnes de 196 px, l'épine, « 1 848 α ») ;
+// la récolte d'alpha ; la barre collante sous la barre de la Communauté (le bug des onglets) et ta plaque de trader ; les
+// fondations (l'état v2 et ses objets de départ, psSai, psPossede, psSauverVite, psAlphaEntre, psPublic / psLirePublic vérifiés).
+//   node pass.mjs [largeur hauteur]   (1440 900 ; aussi 390 844 ; JD_CLAIR=1 : en clair)
 import {ouvrir,empireGros,S} from './base.mjs';
 import {communaute} from './sfmock.mjs';
 import {passDemo} from './passdemo.mjs';
@@ -56,6 +60,18 @@ ok(R.n===11&&R.l==='argent'&&/Niveau 11/.test(R.h2),'niveau 11, ligue Argent');
 ok(/Ligue Argent · ligue Or au niveau 25/.test(R.lg),'la ligue et la suivante ('+R.lg+')');
 ok(+R.xp===Math.round((1690-1640)/(1848-1640)*100),'la barre vers le niveau 12 ('+R.xp+' %)');
 ok(R.fils===16&&R.dr===200,'16 fils d’Ariane, 200 deltas de bienvenue');
+// La saison en grand (31 octobre 2026) : « encore N jours » et la date de fin — jamais un compte à rebours ; la voie d'Ariane
+// ouverte jusqu'au niveau que tes bilans permettent ; « Tout réclamer » dit que rien ne se perd.
+R=await p.evaluate(()=>{const t=document.querySelector('#ps .ps-sur-s time'), a=document.querySelector('#ps .ps-ar'), b=document.querySelector('#ps .ps-rec .ps-or');
+  return {t:t&&t.textContent,dt:t&&t.getAttribute('datetime'),ar:a&&a.querySelector('span').textContent,tip:a&&a.getAttribute('data-tip'),sr:a&&a.textContent,
+    jq:[0,1,3,5,16,59,60,200].map(psArianeJusqua),z:psArianeHTML({fils:0}),c:psArianeHTML({fils:60}),bt:b&&b.getAttribute('data-tip')}});
+ok(new RegExp('^encore '+await p.evaluate(()=>psJoursRestants())+' jours · jusqu’au 31 janvier 2027$').test(R.t||'')&&R.dt==='2027-01-31','la saison : « '+R.t+' » (la date de fin)');
+await p.waitForTimeout(1200);
+ok(await p.evaluate(t=>document.querySelector('#ps .ps-sur-s time').textContent===t&&!/\d\s*(s|min|h)\b/.test(t),R.t),'pas de compte à rebours : le texte ne bouge pas, ni heures ni secondes');
+ok(R.ar==='Voie d’Ariane ouverte jusqu’au niveau 26'&&R.tip==='Tes bilans de Discipline ouvrent la voie d’Ariane : 3 bilans pour 5 niveaux'&&/3 bilans pour 5 niveaux/.test(R.sr),'« '+R.ar+' » (16 fils), sa bulle, lue par un lecteur d’écran');
+ok(R.jq.join(',')==='0,1,5,8,26,98,100,100','la voie d’Ariane ouverte : 0, 1, 3, 5, 16, 59, 60, 200 fils → '+R.jq.join(', '));
+ok(/s’ouvre au premier bilan de Discipline/.test(R.z)&&/ouverte jusqu’au bout/.test(R.c),'sans bilan, « s’ouvre au premier bilan » ; à 60 fils, « jusqu’au bout »');
+ok(/^Rien ne se perd : ce que tu n’as pas réclamé t’est remis à la fin de la saison$/.test(R.bt||''),'« Tout réclamer » : rien ne se perd (sa bulle)');
 await shot('saison');
 await controle('la saison');
 
@@ -83,6 +99,89 @@ const sl1=await p.evaluate(()=>document.getElementById('ps-piste').scrollLeft);
 await p.keyboard.press('Home');await p.waitForTimeout(700);
 const sl2=await p.evaluate(()=>document.getElementById('ps-piste').scrollLeft);
 ok(sl1>sl0&&sl2<sl1,'Fin et Début font défiler la piste ('+Math.round(sl0)+' → '+Math.round(sl1)+' → '+Math.round(sl2)+')');
+// La piste en grand (31 octobre 2026, à la manière du Prop Pass de Lucid) : des colonnes de 196 px (148 au téléphone), la voie du
+// trader en haut, l'épine au milieu (le nœud, la ligne, l'alpha demandé), la voie d'Ariane en bas ; les étiquettes alignées.
+await p.evaluate(()=>psPisteCaler(true));await p.waitForTimeout(200);
+R=await p.evaluate(()=>{const c=n=>document.querySelector('#ps-piste .ps-col[data-n="'+n+'"]'), r=e=>e?e.getBoundingClientRect():{};
+  const c12=c(12), a=r(c12.querySelector('.ps-rc.a')), ep=r(c12.querySelector('.ps-ep')), b=r(c12.querySelector('.ps-rc.b')), nd=r(c12.querySelector('.ps-nd'));
+  const la=document.querySelector('#ps .ps-pl-v.a'), lb=document.querySelector('#ps .ps-pl-v.b'), vis=e=>!!e&&e.getClientRects().length>0;
+  const ligne=getComputedStyle(c12.querySelector('.ps-ep'),'::before');
+  return {w:Math.round(r(c12).width),ordre:a.bottom<=ep.top+1&&ep.bottom<=b.top+1,centre:Math.abs((nd.top+nd.bottom)/2-(ep.top+ep.height/2))<=2,
+    seuil:(c12.querySelector('.ps-nd-s')||{}).textContent,sr:(c12.querySelector('.ps-ep .cm-sr')||{}).textContent,
+    seuils:[...document.querySelectorAll('#ps-piste .ps-col')].filter(x=>x.querySelector('.ps-nd-s')).map(x=>+x.dataset.n),
+    ici:Math.round(r(c(11).querySelector('.ps-nd')).width),passe:!!c(10).querySelector('.ps-nd svg'),lc:[c(9).className,c(10).className,c(30).className,c(50).className,c(70).className,c(90).className].map(s=>(s.match(/l-(\w+)/)||[])[1]).join(','),
+    ligne:ligne.backgroundColor,ap:Math.round(r(c12.querySelector('.ps-rc.a .ps-rc-ap')).height),apb:Math.round(r(c12.querySelector('.ps-rc.b .ps-rc-ap')).height),
+    k:[1,2,10,12].map(n=>c(n).querySelector('.ps-rc.a .ps-rc-k').textContent).join(','),kb:c(20).querySelector('.ps-rc.b .ps-rc-k').textContent,
+    alA:vis(la)?Math.abs(r(la).top-a.top)<=1&&Math.abs(r(la).bottom-a.bottom)<=1:null,alB:vis(lb)?Math.abs(r(lb).top-b.top)<=1&&Math.abs(r(lb).bottom-b.bottom)<=1:null,
+    visuel:/ps-co ps-co-bronze/.test(psCoffreVisuel('bronze','m'))&&!!c(12).querySelector('.ps-rc.a .ps-co.ps-co-bronze')}});
+ok(R.w===(mobile?148:196),'des colonnes de '+R.w+' px');
+ok(R.ordre&&R.centre,'la voie du trader en haut, l’épine au milieu (le nœud sur la ligne), la voie d’Ariane en bas');
+ok(/^1\s848\sα$/.test(R.seuil||'')&&/^1\s848 alpha de la saison pour le niveau 12$/.test(R.sr||''),'sous le niveau 12, « '+R.seuil+' » (et pour un lecteur d’écran : « '+R.sr+' »)');
+ok(R.seuils.length===89&&R.seuils[0]===12&&R.seuils.indexOf(11)<0,'un seuil sous chaque niveau à venir, pas sous ceux atteints ('+R.seuils.length+')');
+ok(R.ici===40&&R.passe,'le niveau atteint : un anneau de 40 px ; ceux d’avant, cochés');
+ok(R.lc==='bronze,argent,or,platine,diamant,minotaure','chaque niveau à la couleur de sa ligue (9, 10, 30, 50, 70, 90 : '+R.lc+')');
+ok(R.ap===(mobile?80:104)&&R.apb===(mobile?62:76),'les aperçus en grand : '+R.ap+' px sur la voie du trader, '+R.apb+' px sur celle d’Ariane');
+ok(R.k==='Coffre,Deltas,Cadre,Coffre'&&R.kb==='Coffre','le genre de chaque récompense ('+R.k+' · '+R.kb+')');
+ok(mobile?(R.alA===null&&R.alB===null):(R.alA&&R.alB),mobile?'au téléphone, les étiquettes des voies laissent leur place':'les étiquettes des deux voies alignées sur leurs cartes');
+ok(R.visuel,'le visuel d’un coffre passe par psCoffreVisuel (le dessin d’aujourd’hui)');
+// La récolte d'alpha (l'« Aura Farm » de Lucid) : les trois défis du jour, puis deux premiers pas qui restent.
+R=await p.evaluate(()=>{const L=[...document.querySelectorAll('#ps .ps-sec-rk .ps-rk')], D=psDefis();
+  return {n:L.length,t:L.map(x=>x.querySelector('.ps-rk-t b').textContent),j:D.jour.map(e=>e.x.t),pp:D.pp.filter(e=>!e.pris).map(e=>e.x.t),
+    st:L.map(x=>x.querySelector('.ps-rk-t em').textContent),gestes:L.map(x=>(x.querySelector('.ps-recl,.ps-lien')||{}).textContent||''),
+    rond:L.filter(x=>x.classList.contains('fait')).every(x=>!!x.querySelector('.ps-rk-o svg')),pied:!!document.querySelector('#ps .ps-rk-pied .ps-lien'),
+    note:(document.querySelector('#ps .ps-rk-note')||{}).textContent}});
+ok(R.n>=3&&R.n<=5&&R.t.slice(0,3).join('|')===R.j.join('|'),'ta récolte d’alpha : les trois défis du jour ('+R.t.slice(0,3).join(' · ')+')');
+ok(R.t.slice(3).every(t=>R.pp.indexOf(t)>=0)&&R.n-3<=2,'puis deux premiers pas qui restent ('+R.t.slice(3).join(' · ')+')');
+ok(R.st.every(s=>/^(Fait · ajouté à ton alpha|Fait · à réclamer|À faire|\d+ \/ \d+)$/.test(s))&&R.gestes.every(g=>/^(Réclamer|Y aller|)$/.test(g.trim())),'chaque ligne dit où elle en est et son geste ('+R.st.join(' · ')+')');
+ok(R.rond&&R.pied&&/compte quand tu ouvres l’app/.test(R.note||''),'le rond coché d’un défi fait, « Tous les défis », la note');
+const rk=await p.evaluate(()=>{const b=document.querySelector('#ps .ps-rk-l .ps-recl');if(!b)return null;const li=b.closest('.ps-rk');return {t:li.querySelector('.ps-rk-t b').textContent,dr:psCalc().P.dr}});
+if(rk){await p.click('#ps .ps-rk-l .ps-recl');await p.waitForTimeout(500);
+  R=await p.evaluate(t=>({dr:psCalc().P.dr,foc:!!(document.activeElement&&document.activeElement.closest('.ps-sec-rk')),
+    pp:PS_PP.some(x=>x.t===t),reste:[...document.querySelectorAll('#ps .ps-rk-t b')].some(x=>x.textContent===t),toast:(document.querySelector('#ps-toast.on')||{}).textContent}),rk.t);
+  ok(R.dr>rk.dr&&R.foc&&/Premier pas|Défi relevé/.test(R.toast||''),'réclamer depuis la récolte : la récompense arrive, le focus reste dans la récolte ('+rk.t+')');
+  if(R.pp)ok(!R.reste,'un premier pas réclamé laisse sa place au suivant');}
+await p.click('#ps .ps-rk-pied .ps-lien');await p.waitForTimeout(400);
+ok(await p.evaluate(()=>PSU.onglet==='defis'),'« Tous les défis » ouvre l’onglet des défis');
+await p.click('#ps-t-saison');await p.evaluate(()=>window.scrollTo(0,0));await p.waitForTimeout(600);
+await shot('piste');
+
+/* ── 3 bis. La barre collante : sous la barre de la Communauté, jamais dessous ; ta plaque de trader ── */
+// Bug du 31 octobre 2026 : en plein écran, les onglets collants passaient sous la barre de la Communauté.
+R=await p.evaluate(()=>({h:document.getElementById('ps-plq').hidden,colle:document.getElementById('ps').classList.contains('colle'),inert:document.getElementById('ps-plq').hasAttribute('inert')}));
+ok(R.h&&!R.colle&&R.inert,'en haut de la page, ta plaque est cachée (le pupitre est là)');
+await p.evaluate(()=>window.scrollTo(0,900));await p.waitForTimeout(700);
+const t900=await p.evaluate(()=>{const t=document.getElementById('ps-tabs').getBoundingClientRect(), e=document.elementFromPoint(t.left+t.width/2,t.top+t.height/2);
+  return {dans:!!(e&&e.closest('#ps-tabs')),top:Math.round(t.top),bar:Math.round(document.getElementById('cmx-barre').getBoundingClientRect().bottom)}});
+ok(t900.dans&&t900.top>=t900.bar,'après un défilement de 900 px, les onglets restent sous la barre de la Communauté (en haut à '+t900.top+' px, la barre finit à '+t900.bar+' px)');
+// (au téléphone, le pupitre est plus long : on descend jusqu'à ce qu'il soit passé)
+await p.evaluate(()=>{const s=document.getElementById('ps-salle');window.scrollTo(0,Math.max(900,Math.ceil(s.getBoundingClientRect().bottom+scrollY)+160))});await p.waitForTimeout(700);
+R=await p.evaluate(()=>{const bar=document.getElementById('cmx-barre').getBoundingClientRect(), t=document.getElementById('ps-tabs').getBoundingClientRect(), q=document.getElementById('ps-plq'), qr=q.getBoundingClientRect();
+  const dans=(r,sel)=>{const e=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return !!(e&&e.closest(sel))};
+  const ors=[...document.querySelectorAll('#ps .ps-or')].filter(b=>{const r=b.getBoundingClientRect();return r.width>0&&r.bottom>bar.bottom&&r.top<innerHeight&&getComputedStyle(b).visibility!=='hidden'});
+  const enfants=[...q.children].filter(e=>e.getBoundingClientRect().width>0);
+  return {cmx:Math.round(bar.bottom),tabs:Math.round(t.top),dansTabs:dans(t,'#ps-tabs'),plq:!q.hidden&&!q.hasAttribute('inert'),colle:document.getElementById('ps').classList.contains('colle'),
+    pTop:Math.round(qr.top),pBas:Math.round(qr.bottom),pH:Math.round(qr.height),dansPlq:dans(qr,'#ps-plq'),ors:ors.length,orPlq:ors.length===1&&!!ors[0].closest('#ps-plq'),
+    uneLigne:enfants.every(e=>{const r=e.getBoundingClientRect();return r.top>=qr.top-1&&r.bottom<=qr.bottom+1}),sw:q.scrollWidth-q.clientWidth,
+    ps:(q.querySelector('.ps-plq-ps')||{}).textContent,psVis:!!q.querySelector('.ps-plq-ps')&&getComputedStyle(q.querySelector('.ps-plq-ps')).display!=='none',
+    lv:(q.querySelector('.ps-plq-lv .cm-sr')||{}).textContent,xp:(q.querySelector('.ps-plq-xp')||{getAttribute(){}}).getAttribute('aria-label'),
+    dr:(q.querySelector('.ps-plq-dr b')||{}).textContent,fin:q.querySelector('.ps-plq-fin')&&getComputedStyle(q.querySelector('.ps-plq-fin')).display!=='none'?q.querySelector('.ps-plq-fin').textContent:'',
+    tout:(q.querySelector('#ps-plq-tout')||{getAttribute(){}}).getAttribute('aria-label'),toutW:Math.round(((q.querySelector('#ps-plq-tout')||{getBoundingClientRect(){return {}}}).getBoundingClientRect()).width||0),
+    n:psAReclamer().n,g:psCalc().N.g,P:psCalc().P.dr}});
+ok(R.dansTabs&&R.tabs>=R.cmx,'plus bas encore, les onglets restent sous la barre ('+R.tabs+' px)');
+ok(R.plq&&R.colle&&R.dansPlq&&R.pTop>=R.cmx&&R.pBas<=R.tabs,'ta plaque paraît au-dessus des onglets, rien ne la recouvre ('+R.pTop+' → '+R.pBas+' px)');
+ok(R.pH===(mobile?44:48)&&R.uneLigne&&R.sw<=0,'la plaque tient sur une ligne de '+R.pH+' px');
+ok(R.ors===1&&R.orPlq,'une seule capsule d’or à l’écran : « Tout réclamer » de la plaque');
+ok(new RegExp('^Tout réclamer : '+R.n+' récompenses$').test(R.tout||''),'« '+R.tout+' »');
+ok(R.lv==='Niveau 11, ligue Argent'&&/^1\s690 alpha · niveau 12 dans 158$/.test(R.xp||''),'ton niveau, ta ligue, l’alpha vers le niveau suivant ('+R.xp+')');
+ok(+String(R.dr).replace(/\s/g,'')===R.P,'tes deltas ('+R.dr+')');
+if(mobile)ok(!R.psVis&&!R.fin&&R.toutW===40,'au téléphone : ni pseudo ni date, « Tout réclamer » en rond de 40 px');
+else ok(R.psVis&&R.ps==='TomJedusor'&&/^Saison 1 · jusqu’au 31 janv\. 2027$/.test(R.fin),'ton pseudo et la fin de la saison (« '+R.fin+' », une date, jamais un décompte)');
+await shot('colle');
+await controle('la barre collante');
+await p.evaluate(()=>window.scrollTo(0,0));await p.waitForTimeout(600);
+R=await p.evaluate(()=>({h:document.getElementById('ps-plq').hidden,colle:document.getElementById('ps').classList.contains('colle'),y:scrollY,
+  s:Math.round(document.getElementById('ps-salle').getBoundingClientRect().bottom)}));
+ok(R.h&&!R.colle,'revenu en haut, la plaque s’en va (le pupitre est revenu)'+(R.h&&!R.colle?'':' '+JSON.stringify(R)));
 
 /* ── 4. Tout réclamer ── */
 // Les défis de la semaine sont tirés au sort chaque lundi : l'alpha attendu se lit dans les défis faits, pas encore pris.
@@ -96,6 +195,21 @@ ok(/réclamées/.test(R.toast||''),'un message résume ce qui est reçu');
 const nCo=Object.values(R.co).reduce((a,b)=>a+b,0);
 ok(nCo>0,'des coffres à ouvrir ('+JSON.stringify(R.co)+')');
 await shot('tout');
+// Les compteurs de la saison (psSai) suivent les défis réclamés : du jour, de la semaine, du mois, les semaines aux trois défis.
+R=await p.evaluate(()=>{const C=psCalc(), D=psDefis(), s=psSai(C.P,C.S);
+  return {s:Object.assign({},s,{tr:s.tr.length}),dj:D.jour.filter(e=>e.pris).length,ds:D.sem.filter(e=>e.pris).length,dm:D.mois.pris?1:0,sw:D.semToutPris?1:0,
+    t:[C.P.tot.defJ||0,C.P.tot.defS||0,C.P.tot.defM||0]}});
+ok(R.s.dj===R.dj&&R.s.ds===R.ds&&R.s.dm===R.dm&&R.s.sw===R.sw&&R.t[0]===R.dj&&R.t[1]===R.ds&&R.t[2]===R.dm,'les compteurs de la saison suivent les défis réclamés ('+JSON.stringify(R.s)+')');
+// « Tout réclamer » de la plaque : le même geste ; quand la capsule s'en va, le focus reste dans la barre (l'onglet ouvert).
+await p.evaluate(()=>{const C=psCalc(), r=psRecS(C.P,C.S);r.a=r.a.filter(n=>n!==1);PS.ver++;PS.memo=null;psMajVue()});
+await p.evaluate(()=>{const s=document.getElementById('ps-salle');window.scrollTo(0,Math.max(900,Math.ceil(s.getBoundingClientRect().bottom+scrollY)+160))});await p.waitForTimeout(700);
+R=await p.evaluate(()=>({n:psAReclamer().n,b:(document.getElementById('ps-plq-tout')||{getAttribute(){}}).getAttribute('aria-label')}));
+ok(R.n===1&&R.b==='Tout réclamer : 1 récompense','une récompense de plus : la plaque le dit (« '+R.b+' »)');
+await p.click('#ps-plq-tout');await p.waitForTimeout(700);
+R=await p.evaluate(()=>({n:psAReclamer().n,cap:!!document.getElementById('ps-plq-tout'),foc:document.activeElement&&document.activeElement.id,o:PSU.onglet,toast:(document.querySelector('#ps-toast.on')||{}).textContent}));
+ok(R.n===0&&!R.cap&&/réclamée/.test(R.toast||''),'« Tout réclamer » de la plaque : plus rien n’attend, la capsule s’en va');
+ok(R.foc==='ps-t-'+R.o,'le focus reste dans la barre (l’onglet ouvert)');
+await p.evaluate(()=>window.scrollTo(0,0));await p.waitForTimeout(400);
 
 /* ── 5. Les coffres : ouvrir, acheter ── */
 await p.click('#ps-t-coffres');await p.waitForTimeout(700);
@@ -104,6 +218,7 @@ await p.waitForFunction(()=>window.PS3&&(PS3.pret||PS3.ko),null,{timeout:20000})
 ok(await p.evaluate(()=>PS3.pret&&!PS3.ko),'l’onglet des coffres prépare la 3D (three, le bloom, les extras)');
 const inv0=await p.evaluate(()=>Object.keys(psCalc().P.inv).length);
 const dr1=await p.evaluate(()=>psCalc().P.dr);
+const co0=await p.evaluate(()=>psSai(psCalc().P).co);
 await p.click('#ps .ps-cof .ps-cof-a .ps-b:not(.off)');await p.waitForTimeout(400);
 R=await p.evaluate(()=>{const o=document.getElementById('ps-ouv');return {on:o&&o.classList.contains('on'),role:o&&o.getAttribute('role'),modal:o&&o.getAttribute('aria-modal'),lab:o&&o.getAttribute('aria-labelledby'),fig:document.documentElement.classList.contains('ps-ouv-on')}});
 ok(R.on&&R.role==='dialog'&&R.modal==='true'&&R.lab==='ps-ouv-t'&&R.fig,'ouvrir un coffre : une fenêtre (dialog modal), la page figée');
@@ -121,6 +236,7 @@ await p.waitForTimeout(1600);
 R=await p.evaluate(()=>({t:document.getElementById('ps-ouv-t').textContent,p:document.querySelector('#ps-ouv p').textContent,foc:document.activeElement&&document.activeElement.closest&&!!document.activeElement.closest('#ps-ouv'),
   inv:Object.keys(psCalc().P.inv).length,dr:psCalc().P.dr,vif:(document.getElementById('ps-vif')||{}).textContent}));
 ok(R.t&&(R.inv===inv0+1||R.dr>dr1),'le coffre donne un objet, ou des deltas pour un doublon ('+R.t+' · '+R.p+')');
+ok(await p.evaluate(c=>psSai(psCalc().P).co===c+1,co0),'le coffre ouvert compte dans la saison (psSai : '+(co0+1)+')');
 ok(R.foc,'le focus est dans la fenêtre');
 ok(/ouvert : /.test(R.vif||''),'un lecteur d’écran l’entend ('+R.vif+')');
 await shot('ouvre2');
@@ -225,6 +341,71 @@ ok(R&&R.n===11&&R.de===9&&/Niveau 11/.test(R.c.t+' '+R.c.b),'monter de niveau ar
 /* ── 12. La carte de trader : l'image ── */
 R=await p.evaluate(async()=>{const c=await psCarteImage(sfMoi());return c?{w:c.width,h:c.height}:null});
 ok(R&&R.w===1080&&R.h===1350,'la carte de trader en image : 1080 × 1350');
+
+/* ── 12 bis. Les fondations du Pass (version 2, 31 octobre 2026) ── */
+// L'état : les nouvelles clés normalisées, une clé inconnue jamais effacée.
+R=await p.evaluate(()=>{const P=psEtat();const av={mk:P.mk,ins:P.ins,sai:P.sai};P.mk=[];P.ins='x';P.sai=null;P.zz={garde:1};psEtat();
+  const r={mk:P.mk&&!Array.isArray(P.mk)&&typeof P.mk==='object',ins:!!P.ins&&typeof P.ins==='object',sai:!!P.sai&&typeof P.sai==='object',cles:typeof P.cles==='object',mkVu:typeof P.mkVu==='object',insVu:typeof P.insVu==='object',zz:P.zz&&P.zz.garde===1};
+  delete P.zz;P.mk=av.mk;P.ins=av.ins;P.sai=av.sai;return r});
+ok(Object.values(R).every(Boolean),'l’état : mk, mkVu, cles, sai, ins, insVu normalisés, une clé inconnue gardée');
+// La version 2 : les trois objets de départ (un avatar, une typographie, une ambiance), une seule fois, jamais portés d'office ;
+// tant que le catalogue ne les connaît pas, rien ne se donne.
+R=await p.evaluate(()=>{const P=psEtat(), ids=['a-taureau','p-systeme','m-olympe'], T=['avatar','police','ambiance'], ajout=[];
+  const sauve=JSON.parse(JSON.stringify(P)), tx=x=>P.tx.filter(t=>t.k==='depart2').length, r={};
+  const absents=ids.filter(id=>!psObjet(id));
+  if(absents.length){P.v=1;ids.forEach(id=>delete P.inv[id]);psEtat();r.attend=P.v===1&&ids.every(id=>!P.inv[id])&&tx()===0}else r.attend=true;
+  ids.forEach((id,i)=>{if(!psObjet(id)){PS_OBJ[id]={t:T[i],nom:'Essai '+id,r:'commun',depart:1};ajout.push(id)}});
+  P.v=1;ids.forEach(id=>delete P.inv[id]);const n0=tx();
+  psEtat();r.v=P.v;r.inv=ids.every(id=>P.inv[id]===1);r.une=tx()===n0+1;
+  psEtat();psEtat();r.encore=tx()===n0+1;r.porte=['a','p','m'].every(f=>!P.eq[f]);
+  r.lib=(P.tx.find(t=>t.k==='depart2')||{}).l;
+  // un Pass neuf naît en version 2, ses objets de départ dans le cadeau de bienvenue, sans ce mouvement
+  const d={};psEtat(d);r.neuf=d.pass.v===2&&ids.every(id=>d.pass.inv[id])&&!d.pass.tx.some(t=>t.k==='depart2');
+  ajout.forEach(id=>delete PS_OBJ[id]);Object.keys(P).forEach(k=>delete P[k]);Object.assign(P,sauve);PS.ver++;PS.memo=null;
+  return r});
+ok(R.attend,'sans les objets de départ au catalogue, rien d’inconnu ne se donne (la version attend)');
+ok(R.v===2&&R.inv&&R.une&&R.encore&&R.porte,'P.v = 2 : les trois objets de départ, une seule fois, rien de porté d’office');
+ok(R.lib==='De nouveaux objets de départ : un avatar, une typographie, une ambiance'&&R.neuf,'le Grand Livre le dit ; un Pass neuf les a dès la bienvenue');
+// Posséder : le trésor ou un dépôt au marché ; un doublon se compte partout.
+R=await p.evaluate(()=>{const P=psEtat(), id=Object.keys(PS_OBJ).find(i=>!P.inv[i]&&!PS_OBJ[i].depart&&!PS_OBJ[i].excl), dr=P.dr, n0=psNbObjets(P);
+  P.mk={'moi-essai':{k:'v',o:id,px:1000,ts:Date.now(),e:'ouvert'}};
+  const r={pos:psPossede(P,id),nb:psNbObjets(P)===n0+1,btn:/À toi/.test(psAchatBtn(id,100,false,P))};
+  const out=psDonner(P,{o:id},'Essai','essai');r.dbl=out.doublon===id&&!P.inv[id]&&P.dr===dr+psRemb(id);
+  P.mk['moi-essai'].e='paye';r.paye=!psPossede(P,id);r.proto=!psPossede(P,'constructor')&&psObjet('constructor')===null&&psObjet('__proto__')===null;
+  P.dr=dr;P.mk={};P.tx=P.tx.filter(t=>t.k!=='essai');return r});
+ok(R.pos&&R.nb&&R.btn&&R.dbl&&R.paye&&R.proto,'posséder : le trésor ou un dépôt au marché (doublon, « À toi », le trésor de Crésus) ; rien de « constructor »');
+// L'écriture tout de suite : sans attendre 1,2 s, une seule fois.
+R=await p.evaluate(async()=>{let n=0;const b=window.saveUserData, j=window.jdSauverChamps;window.saveUserData=function(){n++;return b.apply(this,arguments)};window.jdSauverChamps=function(){return false};
+  psSauver();const ok1=psSauverVite()===true&&n===1;await new Promise(r=>setTimeout(r,1500));const r={vite:ok1,une:n===1};window.saveUserData=b;window.jdSauverChamps=j;return r});
+ok(R.vite&&R.une,'psSauverVite : l’écriture part tout de suite, celle qui attendait n’a plus lieu');
+// L'alpha entre deux jours : celui de la saison se retrouve ; les jours d'avant la saison comptent ; le mois d'avant est gardé.
+R=await p.evaluate(()=>{const C=psCalc(), P=C.P, a=psAlphaEntre(C.S.de,C.jour.k), MA=psMoisAvant(C.jour.k);
+  const g0=psAlphaEntre(MA.de,MA.a);P.j[psDec(MA.de,1)]={lk:3};P.j['2020-01-02']={lk:3};psElaguer(P);
+  const r={saison:a===C.g,mois:psAlphaEntre(MA.de,MA.a)===g0+6,garde:!!P.j[psDec(MA.de,1)],part:!P.j['2020-01-02'],vide:psAlphaEntre('2026-10-31','2026-10-01')===0&&psAlphaEntre('x','y')===0,ma:MA};
+  delete P.j[psDec(MA.de,1)];return r});
+ok(R.saison&&R.mois&&R.garde&&R.part&&R.vide,'psAlphaEntre : l’alpha de la saison se retrouve, le mois d’avant ('+R.ma.k+') reste jusqu’à sa publication');
+// Ce que voient les autres : les chiffres, la semaine et le mois d'avant, les insignes, ce qu'on porte — vérifiés.
+R=await p.evaluate(()=>{const C=psCalc(), P=C.P, sv={eq:JSON.parse(JSON.stringify(P.eq)),ins:P.ins};
+  P.ins={['w1:'+psDec(C.sem.k,-7)]:Date.now()-1000,'s3:S1':Date.now(),'faux':Date.now()};P.eq.in=['w1:'+psDec(C.sem.k,-7),'faux','s3:S1','w1:'+psDec(C.sem.k,-7),'m1:2026-09'];
+  P.eq.ch=['pay','fil','constructor','pay','dj','su','no'];P.eq.a='a-inconnu';PS.ver++;PS.memo=null;
+  const o=psPublic(), lw=psDec(C.sem.k,-7), MA=psMoisAvant(C.jour.k);
+  const r={k:o.k&&typeof o.k.dj==='number'&&o.k.su===Object.values(P.suc).reduce((a,b)=>a+(+b||0),0)&&o.k.no===psNbObjets(P),
+    wp:o.wp&&o.wp.k===lw&&o.wp.g===psAlphaEntre(lw,psDec(C.sem.k,-1)),mp:o.mp&&o.mp.k===MA.k&&o.mp.g===psAlphaEntre(MA.de,MA.a),sp:!('sp' in o),
+    ins:JSON.stringify(o.ins),in:JSON.stringify(o.eq.in),ch:JSON.stringify(o.eq.ch),a:!('a' in o.eq),moi:JSON.stringify(psDe(sfMoi()).eq.ch)};
+  P.eq=sv.eq;P.ins=sv.ins;PS.ver++;PS.memo=null;return r});
+ok(R.k&&R.wp&&R.mp&&R.sp,'psPublic : les chiffres (k), la semaine et le mois d’avant (wp, mp) ; pas de saison d’avant en saison 1');
+ok(R.ins==='["s3:S1","w1:'+await p.evaluate(()=>psDec(psLundi(psAuj()),-7))+'"]'&&R.in==='["w1:'+await p.evaluate(()=>psDec(psLundi(psAuj()),-7))+'","s3:S1"]','les insignes publiés : bien formés, gagnés, trois au plus portés ('+R.ins+' · '+R.in+')');
+ok(R.ch==='["pay","fil","dj","su"]'&&R.moi===R.ch&&R.a,'les quatre chiffres : connus, sans doublon, quatre au plus ; un objet inconnu n’est pas publié');
+R=await p.evaluate(()=>{const x={s:'S0',n:50,g:9999,eq:{c:'c-or',b:'c-verre',k:'constructor',a:'a-inconnu',in:['w3:2026-10-19','<b>',1,'lg:or:S1','m10:2026-09','w1:2026-10-12'],ch:['ins','no','zz','dj','su','fil']},
+    k:{dj:-4,su:'7',no:1e9},wp:{k:'2026-10-19',g:-5},mp:{k:'2026-13',g:4},sp:{s:'S1',n:140,g:12000},ins:Array.from({length:30},(_,i)=>'w10:2026-'+String(1+i%9).padStart(2,'0')+'-0'+(1+i%9))};
+  const o=psLirePublic(x);return {n:o.n,eq:JSON.stringify(o.eq),k:JSON.stringify(o.k),wp:JSON.stringify(o.wp),mp:o.mp,sp:JSON.stringify(o.sp),ins:o.ins.length,
+    u6:psDe('u6'),u3:psDe('u3')}});
+ok(R.n===0&&R.eq==='{"c":"c-or","in":["w3:2026-10-19","lg:or:S1","m10:2026-09"],"ch":["ins","no","dj","su"]}','psLirePublic : un objet du mauvais genre ou inconnu, un insigne mal formé, un chiffre inconnu ne passent pas ('+R.eq+')');
+ok(R.k==='{"dj":0,"su":7,"no":10000}'&&R.wp==='{"k":"2026-10-19","g":0}'&&R.mp===null&&R.sp==='{"s":"S1","n":100,"g":12000,"l":"minotaure"}'&&R.ins===9,'les chiffres bornés, wp, mp et sp vérifiés, les insignes sans doublon (24 au plus) — même d’une autre saison');
+const lw=await p.evaluate(()=>psDec(psLundi(psAuj()),-7));
+ok(R.u6&&JSON.stringify(R.u6.ins)==='["w1:'+lw+'"]'&&R.u6.wp&&R.u6.wp.g===1600&&R.u6.wp.k===lw&&R.u6.mp&&R.u6.mp.g===6400&&R.u6.k&&R.u6.k.dj===32,'le Pass de QuantKid (passdemo) : champion de la semaine d’avant, son alpha de la semaine et du mois d’avant');
+ok(await p.evaluate(()=>{const a=psDe('u6').eq;return (psObjet('a-cyber')?a.a==='a-cyber'&&a.p==='p-cyber'&&a.m==='m-cnossos':!a.a&&!a.p&&!a.m)&&(psObjet('p-inscription')?psDe('u3').eq.p==='p-inscription':!psDe('u3').eq.p)}),
+  'son avatar, sa typographie, son ambiance : lus quand le catalogue les connaît, sinon écartés');
 
 /* ── 13. Le clavier dans les onglets ── */
 await p.click('#ps-t-saison');await p.waitForTimeout(500);

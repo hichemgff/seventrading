@@ -59,18 +59,114 @@ function psRendre(h){
   var neuf=!document.getElementById('ps');
   h.innerHTML='<div class="ps'+(neuf&&PSU.arr&&!psCalmeU()?' ps-arrive':'')+'" id="ps" data-casse="non" data-lx="non" data-o="'+PSU.onglet+'">'
     +'<section class="ps-salle" id="ps-salle" aria-label="Ton Pass">'+psHeroHTML(C)+'</section>'
-    +'<nav class="ps-tabs" id="ps-tabs" role="tablist" aria-label="Le Pass" onkeydown="psTabsTouche(event)">'+psTabsHTML()+'</nav>'
+    // La barre collante : ta plaque (quand le pupitre est parti) au-dessus des onglets.
+    +'<div class="ps-barre" id="ps-barre">'
+      +'<div class="ps-plq" id="ps-plq" role="region" aria-label="Ta plaque de trader" hidden inert>'+psPlaqueHTML(C)+'</div>'
+      +'<nav class="ps-tabs" id="ps-tabs" role="tablist" aria-label="Le Pass" onkeydown="psTabsTouche(event)">'+psTabsHTML()+'</nav>'
+    +'</div>'
     +'<div class="ps-corps" id="ps-corps" role="tabpanel" aria-labelledby="ps-t-'+PSU.onglet+'">'+psCorpsHTML(C)+'</div>'
   +'</div>';
   psApres(neuf);
   PSU.arr=false;
 }
 function psApres(neuf){
+  psCmxH();
+  psPlqSuivre();
   psPisteCaler(neuf);
   psCompteurs(neuf);
   psTicDemarrer();
   psChipMaj();
 }
+
+/* ═══ LA BARRE COLLANTE : sous la barre de la Communauté, jamais dessous ═══
+   Bug du 31 octobre 2026 : en plein écran, les onglets collants du Pass passaient sous la barre de la Communauté (--cmx-h n'était
+   défini nulle part). La hauteur de ce qui est collé en haut de l'écran (la barre de la Communauté en plein écran ; sinon la barre
+   de l'app et sa bande défilante) est posée sur #ps : --cmx-h ; --ps-pile dit où finit la barre du Pass (plaque et onglets). */
+function psBarreHaut(){
+  var m=0;
+  [document.getElementById('cmx-barre'),document.querySelector('body>.hud-bar'),document.querySelector('.v2-tick')].forEach(function(b){
+    if(!b)return;var cs=getComputedStyle(b);
+    if(cs.display==='none'||cs.visibility==='hidden'||(cs.position!=='sticky'&&cs.position!=='fixed'))return;
+    var t=parseFloat(cs.top);if(!isFinite(t))return;
+    var r=b.getBoundingClientRect();if(!r.height)return;
+    m=Math.max(m,t+r.height);
+  });
+  return Math.max(0,Math.round(m));
+}
+// Rend true quand la hauteur a changé (la plaque recale alors son observateur).
+function psCmxH(){
+  var ps=document.getElementById('ps');if(!ps)return false;
+  var v=psBarreHaut(), tabs=document.getElementById('ps-tabs');
+  ps.style.setProperty('--cmx-h',v+'px');
+  var place=parseFloat(getComputedStyle(ps).getPropertyValue('--ps-plq-place'))||0;
+  ps.style.setProperty('--ps-pile',Math.round(v+8+place+(tabs?tabs.offsetHeight:42))+'px');
+  var cle=v+'|'+place, ch=PSU.cmxCle!==cle;PSU.cmxCle=cle;PSU.cmxH=v;
+  if(!PSU.cmxEcoute){PSU.cmxEcoute=1;
+    var f=function(){clearTimeout(PSU.tCmx);PSU.tCmx=setTimeout(function(){if(document.getElementById('ps')&&psCmxH())psPlqSuivre()},90)};
+    window.addEventListener('resize',f,{passive:true});window.addEventListener('orientationchange',f)}
+  return ch;
+}
+
+/* ═══ TA PLAQUE DE TRADER (comme celle du Prop Pass de Lucid, au langage de Minotor) ═══
+   Quand le pupitre est passé sous la barre, ta plaque se colle au-dessus des onglets : ta photo dans son cadre, ton pseudo, ton
+   niveau et ta ligue, l'alpha vers le niveau suivant, tes deltas, la fin de la saison (une date, jamais un décompte) et, s'il
+   reste des récompenses, « Tout réclamer » — la seule capsule d'or à l'écran (celle du pupitre est alors partie). Elle se pose
+   dans la place gardée au-dessus des onglets collés : rien d'autre ne bouge. */
+function psPlaqueHTML(C){
+  var N=C.N, L=C.L, R=psAReclamer(), moi=typeof sfMoi==='function'?sfMoi():'', P=C.P;
+  var nom=(typeof socProfil==='function'&&socProfil().pseudo)||(typeof sf!=='undefined'&&sf.noms&&sf.noms[moi])||'Toi';
+  var av=typeof cmAv==='function'?cmAv(moi,nom,'s',false):'';
+  var xp=N.max?'Niveau maximal · '+psNb(N.g)+' alpha':psNb(N.g)+' alpha · niveau '+(N.n+1)+' dans '+psNb(N.reste);
+  return '<span class="ps-plq-av" aria-hidden="true">'+av+'</span>'
+    +'<b class="ps-plq-ps">'+esc(nom)+'</b>'
+    +'<span class="ps-plq-lv"><i style="--c:'+L.c+'" aria-hidden="true"></i><span aria-hidden="true">Niv. '+N.n+'</span><em aria-hidden="true"> · '+L.nom+'</em><span class="cm-sr">Niveau '+N.n+', ligue '+L.nom+'</span></span>'
+    +'<span class="ps-plq-xp" role="img" aria-label="'+esc(xp)+'" style="--c:'+L.c+'"><i style="--p:'+N.p.toFixed(4)+'"></i></span>'
+    +'<b class="ps-plq-g" aria-hidden="true">'+psNb(N.g)+' α</b>'
+    +'<span class="ps-plq-dr">'+psI('drachme')+'<b>'+psNb(P.dr)+'</b><span class="cm-sr"> deltas</span></span>'
+    +'<span class="ps-plq-fin">Saison '+C.S.n+' · jusqu’au '+esc(psDateCourte(C.S.a))+'</span>'
+    +(R.n?'<button type="button" class="ps-b ps-or ps-plq-tout" id="ps-plq-tout" onclick="psPlqTout()" aria-label="'+esc('Tout réclamer : '+psPl(R.n,'récompense'))+'" data-tip="'+esc(PS_RIEN_SE_PERD)+'">'
+      +psI('eclat')+'<span>Tout réclamer</span><em> · '+psNb(R.n)+'</em></button>':'');
+}
+var PS_RIEN_SE_PERD='Rien ne se perd : ce que tu n’as pas réclamé t’est remis à la fin de la saison';
+// « Tout réclamer » de la plaque : le même geste que celui du pupitre ; le focus reste dans la barre quand la capsule s'en va.
+function psPlqTout(){
+  psToutClic();
+  var b=document.getElementById('ps-plq-tout');
+  if(!b){var t=document.getElementById('ps-t-'+PSU.onglet);if(t)t.focus({preventScroll:true})}
+}
+// La plaque paraît quand les onglets se collent (le pupitre est passé sous la barre) et s'en va quand il revient.
+function psPlqSuivre(){
+  if(PSU.plqIO){try{PSU.plqIO.disconnect()}catch(e){}PSU.plqIO=null}
+  var ps=document.getElementById('ps'), salle=document.getElementById('ps-salle');if(!ps||!salle)return;
+  if(typeof IntersectionObserver!=='function'){psPlqMontrer(false);return}
+  var cs=getComputedStyle(ps), place=parseFloat(cs.getPropertyValue('--ps-plq-place'))||0, gap=parseFloat(cs.rowGap)||0;
+  // les onglets se collent quand le bas du pupitre passe cette ligne (la hauteur de la barre, la place de la plaque, l'écart)
+  var ligne=Math.max(0,Math.round((PSU.cmxH||0)+8+place-gap));
+  PSU.plqIO=new IntersectionObserver(function(L){
+    var e=L[L.length-1];if(!e)return;
+    psPlqMontrer(!e.isIntersecting&&e.boundingClientRect.bottom<=ligne+1);
+  },{rootMargin:'-'+ligne+'px 0px 0px 0px',threshold:0});
+  PSU.plqIO.observe(salle);
+}
+function psPlqMontrer(on){
+  var ps=document.getElementById('ps'), q=document.getElementById('ps-plq');if(!ps||!q)return;
+  clearTimeout(PSU.tPlq);
+  if(on){
+    q.classList.remove('part');
+    if(q.hidden){q.hidden=false;q.inert=false;q.removeAttribute('inert')}
+    ps.classList.add('colle');return;
+  }
+  ps.classList.remove('colle');
+  if(q.hidden)return;
+  // le focus ne reste pas dans une plaque qui s'en va
+  if(q.contains(document.activeElement)){var t=document.getElementById('ps-t-'+PSU.onglet);if(t)t.focus({preventScroll:true})}
+  var cache=function(){q.hidden=true;q.inert=true;q.setAttribute('inert','');q.classList.remove('part')};
+  if(psCalmeU())return cache();
+  q.classList.add('part');PSU.tPlq=setTimeout(cache,170);
+}
+// Le dernier jour d'une saison, en court : « 31 janv. 2027 ».
+function psDateCourte(iso){var d=new Date(iso+'T12:00:00');return (d.getDate()===1?'1er':d.getDate())+' '+d.toLocaleDateString('fr-FR',{month:'short'})+' '+d.getFullYear()}
+function psDateLongue(iso){var d=new Date(iso+'T12:00:00');return (d.getDate()===1?'1er':d.getDate())+' '+d.toLocaleDateString('fr-FR',{month:'long'})+' '+d.getFullYear()}
 function psOnglet(t){
   if(!PS_ONGLETS.some(function(x){return x[0]===t}))t='saison';
   PSU.onglet=t;
@@ -117,11 +213,13 @@ function psHeroHTML(C){
       +'<div class="ps-tc-act"><button type="button" class="ps-b" onclick="psCartePartager()">'+psI('partager')+'<span>Partager ma carte</span></button>'
       +'<button type="button" class="ps-b ps-rond" aria-label="Télécharger ma carte en image" data-tip="Télécharger ma carte en image" onclick="psCarteTelecharger()">'+psI('telecharger')+'</button></div></div>'
     +'<div class="ps-h-d">'
-      +'<span class="ps-sur">'+psI('piste')+'Saison '+S.n+' · '+esc(S.nom)+'<time data-ps-fin="saison">'+esc(psJoursTxt(S))+'</time></span>'
+      // la saison : « encore N jours » et sa date de fin (une date, jamais un compte à rebours)
+      +'<span class="ps-sur ps-sur-s">'+psI('piste')+'<span>Saison '+S.n+' · '+esc(S.nom)+'</span><time data-ps-fin="saison" datetime="'+S.a+'">'+esc(psJoursTxt(S))+' · jusqu’au '+esc(psDateLongue(S.a))+'</time></span>'
       +'<div class="ps-niv">'
         +'<span class="ps-em l-'+L.id+'" aria-hidden="true"><b data-ps-n="'+N.n+'">'+N.n+'</b></span>'
         +'<span class="ps-niv-t"><h2>Niveau <span data-ps-n="'+N.n+'">'+N.n+'</span></h2>'
-          +'<span class="ps-lg"><i style="--c:'+L.c+'"></i>Ligue '+L.nom+(Ls?'<em> · ligue '+Ls.nom+' au niveau '+Ls.de+'</em>':'')+'</span></span>'
+          +'<span class="ps-lg"><i style="--c:'+L.c+'"></i>Ligue '+L.nom+(Ls?'<em> · ligue '+Ls.nom+' au niveau '+Ls.de+'</em>':'')+'</span>'
+          +psArianeHTML(C)+'</span>'
       +'</div>'
       +'<div class="ps-xp" style="--c:'+L.c+'"><span class="ps-xp-l"><b data-ps-n="'+N.g+'">'+psNb(N.g)+'</b> alpha de la saison</span>'
         +'<span class="ps-xp-r">'+(N.max?'Niveau maximal':psNb(N.reste)+' avant le niveau '+(N.n+1))+'</span>'
@@ -133,7 +231,7 @@ function psHeroHTML(C){
         +'<span class="ps-k ps-k-dr" data-tip="Les deltas (Δ) : la monnaie du Pass, pour les coffres et la Néo-Agora">'+psI('drachme')+'<span><b data-ps-dr="'+C.P.dr+'">'+psNb(C.P.dr)+'</b><em>Deltas</em></span></span>'
       +'</div>'
       +(R.n?'<div class="ps-rec"><span class="ps-rec-t"><b>'+psPl(R.n,'récompense')+'</b> '+(R.n>1?'t’attendent':'t’attend')+'</span>'
-          +'<button type="button" class="ps-b ps-or" onclick="psToutClic()">'+psI('eclat')+'<span>Tout réclamer</span></button></div>'
+          +'<button type="button" class="ps-b ps-or" onclick="psToutClic()" data-tip="'+esc(PS_RIEN_SE_PERD)+'">'+psI('eclat')+'<span>Tout réclamer</span></button></div>'
         :'<div class="ps-rec vide"><span class="ps-rec-t">'+psI('coche')+'Tout est réclamé · la prochaine récompense au niveau '+Math.min(PS_NMAX,N.n+1)+'</span></div>')
     +'</div>';
 }
@@ -141,6 +239,19 @@ function psK(ic,l,v,tip,clic){
   return '<'+(clic?'button type="button" onclick="'+clic+'"':'span')+' class="ps-k" data-tip="'+esc(tip)+'">'+psI(ic)+'<span><b>'+v+'</b><em>'+esc(l)+'</em></span></'+(clic?'button':'span')+'>';
 }
 function psJoursTxt(S){var n=psJoursRestants(S);return n>1?'encore '+n+' jours':n===1?'dernier jour':'terminée'}
+/* La voie d'Ariane ouverte (l'équivalent du « Premium unlocked » de Lucid, gagné par la Discipline, jamais payé) : le plus haut
+   niveau dont la récompense d'Ariane est à portée de tes bilans de la saison (psFilRequis : 3 bilans pour 5 niveaux). */
+function psArianeJusqua(fils){
+  fils=Math.max(0,Math.floor(Number(fils)||0));
+  for(var n=PS_NMAX;n>=1;n--)if(psFilRequis(n)<=fils)return n;
+  return 0;
+}
+function psArianeHTML(C){
+  var n=psArianeJusqua(C.fils);
+  var t=n>=PS_NMAX?'Voie d’Ariane ouverte jusqu’au bout':n>0?'Voie d’Ariane ouverte jusqu’au niveau '+n:'La voie d’Ariane s’ouvre au premier bilan de Discipline';
+  var tip='Tes bilans de Discipline ouvrent la voie d’Ariane : 3 bilans pour 5 niveaux';
+  return '<span class="ps-ar'+(n?' ouv':'')+'" data-n="'+n+'" data-tip="'+esc(tip)+'">'+psI('fil')+'<span>'+esc(t)+'</span><span class="cm-sr"> · '+esc(tip)+'</span></span>';
+}
 // Ta place dans le Classement de l'alpha, cette semaine (des profils publics de la saison).
 function psRangSemaine(C){
   var L=(typeof soc!=='undefined'&&soc.public)||[];if(!L.length)return null;
@@ -182,26 +293,56 @@ function psSaisonHTML(C){
       +'<span class="ps-p-note">'+psI('fil')+'La voie d’Ariane demande des bilans de Discipline dans la saison : '+psFilRequis(10)+' pour le niveau 10, '+psFilRequis(50)+' pour le 50.</span></div>'
   +'</div>';
   return psSec('La piste de la saison','Monte de niveau avec ton alpha : chaque niveau a sa récompense, et la voie d’Ariane la sienne.',piste,'ps-sec-piste')
+    +psSec('Ta récolte d’alpha','Les défis du jour et tes premiers pas : tout ce que tu fais ici compte dans ta saison.',psRecolteHTML(C),'ps-sec-rk')
     +psSec('Les grandes récompenses','Seulement sur la piste de la saison '+esc(C.S.nom)+'.',psGrandesHTML(C),'ps-sec-gr')
     +psSec('D’où vient ton alpha','Ton vrai alpha, c’est ta discipline : rien ne demande de trader ni de gagner.',psSourcesHTML(),'ps-sec-src');
 }
+/* Une colonne de la piste en grand : la voie du trader en haut, l'épine au milieu (le nœud du niveau, à la couleur de la ligue du
+   niveau une fois passé ; sous chaque niveau à venir, l'alpha de la saison qu'il demande), la voie d'Ariane en bas. */
 function psColHTML(C,n){
-  var etat=n<C.N.n?'passe':n===C.N.n?'ici':'loin';
-  return '<div class="ps-col '+etat+'" role="listitem" data-n="'+n+'" aria-label="Niveau '+n+'">'
-    +'<span class="ps-nd" aria-hidden="true">'+(n<C.N.n?psI('coche'):'<b>'+n+'</b>')+'</span>'
-    +psCaseHTML(C,n,'a')+psCaseHTML(C,n,'b')+'</div>';
+  var etat=n<C.N.n?'passe':n===C.N.n?'ici':'loin', s=psSeuil(n);
+  var seuil=n>C.N.n?'<em class="ps-nd-s" aria-hidden="true">'+psNb(s)+' α</em><span class="cm-sr">'+psNb(s)+' alpha de la saison pour le niveau '+n+'</span>':'';
+  return '<div class="ps-col '+etat+' l-'+psLigue(n).id+'" role="listitem" data-n="'+n+'" aria-label="Niveau '+n+'">'
+    +psCaseHTML(C,n,'a')
+    +'<span class="ps-ep"><span class="ps-nd" aria-hidden="true">'+(n<C.N.n?psI('coche'):'<b>'+n+'</b>')+'</span>'+seuil+'</span>'
+    +psCaseHTML(C,n,'b')+'</div>';
 }
+// Le visuel d'un coffre (la piste, les récompenses, les messages) : le dessin d'aujourd'hui ; le portrait en 3D s'y branchera.
+function psCoffreVisuel(t,taille){return psCoffreSVG(t,taille)}
 function psCaseHTML(C,n,v){
   var R=psRecompense(n,v), e=psCase(C,n,v), o=R.o?psObjet(R.o):null;
-  var ap=o?psApercuHTML(R.o,'s'):R.co?psCoffreSVG(R.co,'s'):'<span class="ps-ap-dr">'+psI('drachme')+'</span>';
+  var ap=o?psApercuHTML(R.o,'m'):R.co?psCoffreVisuel(R.co,'m'):'<span class="ps-ap-dr">'+psI('drachme')+'</span>';
   var lib=o?o.nom:R.co?PS_COFFRES[R.co].nom:psNb(R.dr)+' deltas';
+  var genre=o?(PS_TYPE_NOM[o.t]||''):R.co?'Coffre':'Deltas';
   var sous=o?'<span class="ps-cr"><i class="ps-rd" style="--c:'+PS_RARE[o.r].c+'"></i>'+PS_RARE[o.r].nom+'</span>':'';
   var pied=e==='fait'?'<span class="ps-cs fait">'+psI('coche')+'Réclamé</span>'
     :e==='pret'?'<button type="button" class="ps-b ps-recl" onclick="psReclamerClic('+n+',\''+v+'\',this)">Réclamer</button>'
     :e==='ariane'?'<span class="ps-cs ar" data-tip="'+esc('La voie d’Ariane demande '+psFilRequis(n)+' bilans de Discipline dans la saison ; tu en as '+C.fils)+'">'+psI('fil')+C.fils+' / '+psFilRequis(n)+'</span>'
     :'<span class="ps-cs vr">'+psI('verrou')+'Niveau '+n+'</span>';
-  return '<div class="ps-rc '+v+' e-'+e+(o?' r-'+o.r:'')+'" aria-label="'+esc((v==='b'?'Voie d’Ariane':'Voie du trader')+', niveau '+n+' : '+lib+' — '+{fait:'réclamé',pret:'à réclamer',ariane:'il manque des bilans de Discipline',verrou:'pas encore atteint'}[e])+'">'
-    +'<span class="ps-rc-ap">'+ap+'</span><span class="ps-rc-l">'+esc(lib)+'</span>'+sous+pied+'</div>';
+  return '<div class="ps-rc '+v+' e-'+e+(o?' r-'+o.r:R.co?' k-co':' k-dr')+'" aria-label="'+esc((v==='b'?'Voie d’Ariane':'Voie du trader')+', niveau '+n+' : '+lib+' — '+{fait:'réclamé',pret:'à réclamer',ariane:'il manque des bilans de Discipline',verrou:'pas encore atteint'}[e])+'">'
+    +'<span class="ps-rc-ap">'+ap+'</span><span class="ps-rc-k">'+esc(genre)+'</span><span class="ps-rc-l">'+esc(lib)+'</span>'+sous+pied+'</div>';
+}
+/* ── Ta récolte d'alpha (l'« Aura Farm » de Lucid) : les trois défis du jour, puis deux premiers pas qui restent ; chacun se
+   réclame ici ou mène là où il se fait. ── */
+function psRecolteHTML(C){
+  var D=psDefis();if(!D)return '';
+  var L=D.jour.map(function(e){return {e:e,q:'jour'}});
+  var pp=D.pp.filter(function(e){return !e.pris});
+  pp.sort(function(a,b){return (b.fait?1:0)-(a.fait?1:0)});
+  pp.slice(0,2).forEach(function(e){L.push({e:e,q:'pp'})});
+  var ligne=function(z){
+    var e=z.e, x=e.x, pp=z.q==='pp', R=pp?null:PS_DEF_R.jour;
+    var etat=e.pris?'Fait · ajouté à ton alpha':e.fait?'Fait · à réclamer':pp?'À faire':e.v+' / '+e.q;
+    var rec=pp?psDr(x.dr,'p'):psRecHTML(R);
+    var act=e.pris?'':e.fait?'<button type="button" class="ps-b ps-recl" onclick="psRkClic(\''+z.q+'\',\''+x.id+'\')" aria-label="'+esc('Réclamer : '+x.t)+'">Réclamer</button>'
+      :'<button type="button" class="ps-lien" onclick="psAller(\''+x.aller+'\')" aria-label="'+esc('Y aller : '+x.t)+'">Y aller'+psI('droite')+'</button>';
+    return '<li class="ps-rk'+(e.fait?' fait':'')+(e.pris?' pris':'')+'"><span class="ps-rk-o" aria-hidden="true">'+(e.fait?psI('coche'):'')+'</span>'
+      +'<span class="ps-rk-t"><b>'+esc(x.t)+'</b><em>'+esc(etat)+'</em></span>'
+      +'<span class="ps-rk-r">'+rec+'</span>'+act+'</li>';
+  };
+  return '<ul class="ps-rk-l">'+L.map(ligne).join('')+'</ul>'
+    +'<div class="ps-rk-pied"><button type="button" class="ps-lien" onclick="psOnglet(\'defis\')">Tous les défis'+psI('droite')+'</button>'
+      +'<span class="ps-rk-note">Ce que Minotor lit dans tes données compte quand tu ouvres l’app ; tes gestes dans la Communauté comptent tout de suite.</span></div>';
 }
 function psGrandesHTML(C){
   var L=[];
@@ -347,7 +488,7 @@ function psAgoraHTML(C){
     +psSec('Dans la vitrine','',seg+grille,'ps-sec-ag','<span class="ps-fin">'+psDr(P.dr)+'</span>');
 }
 function psAchatBtn(id,px,a,P){
-  if(a)return '<span class="ps-cs fait">'+psI('coche')+'À toi</span>';
+  if(a||psPossede(P,id))return '<span class="ps-cs fait">'+psI('coche')+'À toi</span>';
   var peut=P.dr>=px;
   return '<button type="button" class="ps-b'+(peut?'':' off')+'" onclick="psAcheterClic(\''+id+'\',this)"'+(peut?'':' aria-disabled="true" data-tip="'+esc('Il te manque '+psNb(px-P.dr)+' deltas')+'"')+'>Acheter · '+psDr(px)+'</button>';
 }
@@ -473,6 +614,13 @@ function psDefiClic(q,id){
   var r=psDefiReclamer(q,id);if(!r)return;
   psToast({t:'Défi relevé',b:esc(psResultatTxt(r)),ap:psI('defis')});
   psFocusSuivant();
+}
+// Réclamer depuis la récolte d'alpha : le focus reste dans la récolte (le suivant à réclamer, sinon « Tous les défis »).
+function psRkClic(q,id){
+  var r=psDefiReclamer(q,id);if(!r)return;
+  psToast({t:q==='pp'?'Premier pas':'Défi relevé',b:esc(psResultatTxt(r)),ap:psI('defis')});
+  var b=document.querySelector('#ps-corps .ps-rk-l button.ps-recl')||document.querySelector('#ps-corps .ps-rk-pied .ps-lien');
+  if(b)b.focus({preventScroll:true});else psFocusSuivant();
 }
 function psSucClic(id){
   var r=psSucReclamer(id);if(!r)return;
@@ -608,6 +756,7 @@ function psMajVue(){
   var C=psCalc();if(!C)return;
   var y=window.scrollY, foc=document.activeElement, fid=foc&&foc.id;
   var s=document.getElementById('ps-salle');if(s){var h=psHeroHTML(C);if(s.dataset.h!==h){s.innerHTML=h;s.dataset.h=h}}
+  var q=document.getElementById('ps-plq');if(q){var hq=psPlaqueHTML(C);if(q.dataset.h!==hq){q.innerHTML=hq;q.dataset.h=hq}}
   var t=document.getElementById('ps-tabs');if(t)t.innerHTML=psTabsHTML();
   var c=document.getElementById('ps-corps');if(c){var hc=psCorpsHTML(C);if(c.dataset.h!==hc){c.innerHTML=hc;c.dataset.h=hc;psPisteCaler(false)}}
   psCompteurs(false);
@@ -663,6 +812,9 @@ function psTabBadge(){
     return r}}
   // La pastille de la rubrique et la capsule suivent chaque rendu de la Communauté.
   if(typeof cmTabsMaj==='function'){var bT=cmTabsMaj;cmTabsMaj=function(){var r=bT.apply(this,arguments);try{psTabBadge();psChipMaj()}catch(e){}return r}}
+  // La Communauté entre en plein écran ou en sort (sa barre remplace celle de l'app) : la barre du Pass se recale dessous.
+  ['cmxEntrer','cmxSortir'].forEach(function(f){var b=window[f];if(typeof b!=='function')return;
+    window[f]=function(){var r=b.apply(this,arguments);try{if(document.getElementById('ps')&&psCmxH())psPlqSuivre()}catch(e){}return r}});
   // Une notification du Pass (le niveau qui monte) : ce qu'elle dit, où elle mène.
   if(typeof ntfContenu==='function'){var bC=ntfContenu;ntfContenu=function(x){
     if(x&&x.t==='pass'){var L=psLigue(x.n||1);return {t:'Niveau '+(x.n||''),b:'Tu passes au <b>niveau '+(x.n||'')+'</b> de la saison '+esc(psSaison().nom)+' (ligue '+L.nom+'). Tes récompenses t’attendent dans le Pass.',a:['pass']}}
