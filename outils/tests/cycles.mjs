@@ -419,7 +419,7 @@ await p.evaluate(()=>document.querySelector('#cy2-salle .cyc-act .cyc-ic').click
 await p.waitForSelector('.jda-ov:not(.sort) .jda-in');await p.waitForTimeout(150);
 await p.fill('.jda-in','Vague d’octobre');await p.keyboard.press('Enter');
 const ren=await attendre(()=>{const m=document.querySelector('#cy2-salle .cy2-s-mot'), b=document.querySelector('#cy2-dock .cy2-dock-tot b');
-  return !!m&&m.textContent==='Vague d’octobre'&&getUserData().cycles.liste[0].nom==='Vague d’octobre'&&!!b&&b.textContent==='Vague d’octobre'},null,12000);
+  return !!m&&m.textContent==='Vague d’octobre'&&getUserData().cycles.liste[0].nom==='Vague d’octobre'&&!!b&&b.textContent==='Vague d’octobre'},null,30000);   // un rendu à 1 440 a pris 12 s sous une charge de 48
 ok(ren&&await p.evaluate(()=>document.querySelector('#cy2-dock .cy2-dock-tot b').textContent==='Vague d’octobre'),'renommer : fenêtre maison, le nom, le mot géant et la barre suivent');
 await p.evaluate(()=>{const b=document.querySelector('#cy2-salle .cyc-tabs .cyc-t:last-child');b.click()});await p.waitForTimeout(500);
 await p.evaluate(()=>document.querySelector('#cy2-salle .cyc-act .cyc-ic.ko').click());
