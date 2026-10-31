@@ -93,7 +93,7 @@ marché**. Rien d'autre ne change à son dessin (pavage, paliers, légende, sect
 
 ### La séance de la place, à l'heure de Paris
 `mtHmSeance(M, now, D)` (le fuseau et les séances de la place, `M.s` en minutes locales ; Tokyo s'arrête de 11:30 à 12:30) →
-ouverte, en pause, avant l'ouverture, fermée, fériée ; un jour férié américain se lit dans l'agenda (`mtFerieUS`) et se dit de
+ouverte, en pause, avant l'ouverture, fermée, fériée ; un jour férié américain se lit dans la table de la bourse puis l'agenda (`mtFerieUS`) et se dit de
 minuit à la clôture, heures de New York — à Paris, c'est le même jour : « Séance de New York fermée aujourd'hui (jour férié) ·
 rouvre demain à 15:30 » ; le soir, la séance est simplement fermée —, ailleurs, cinq minutes après l'ouverture, quand la séance du
 moment de la source (`reg`, Yahoo `currentTradingPeriod.regular`) n'est pas celle du jour. Dit **en tête de la carte** (la capsule grise `.mt-hm-st` « Ouvert » / « En pause » / « Fermé » — des mots courts : au téléphone, elle tient sur la ligne de la largeur du marché —, sa phrase en bulle) et
@@ -148,10 +148,11 @@ séance, « de la dernière séance » hors séance) ; et dans le résumé du le
   navigateur, une nouvelle adresse les contourne) ; `/api/marche?q=carte&m=sp500`, `dow`, `kospi`, `nikkei`, `dax`, `cac`
   (attendu : 200, 80 / 30 / 40 valeurs, des capitalisations plausibles ; pour le S&P 500, comparer ses 80 avec une carte du
   S&P de référence — Marvell, 233 Md$ au relevé, n'est pas candidate : vérifier s'il est entré dans l'indice).
-- **Un jour férié de l'agenda qui n'en est pas un pour la bourse** (hors de cette zone : `mtFerieUS`, partagé avec la barre de la
-  salle, `mtMarche`) : l'agenda donne « Bank Holiday » USD le 12 octobre 2026 (Columbus Day, relevé `mt-releve.json`) — et sans
-  doute le 11 novembre (Veterans Day) —, jours où Wall Street est ouverte ; la salle et la carte les disent fériés. À corriger avec
-  le calendrier de la bourse américaine (`SW_FERIES`, `swing.js`) ou en écartant ces deux jours.
+- **Un jour férié de l'agenda qui n'en est pas un pour la bourse** (corrigé le 31 octobre 2026 ; `mtFerieUS`, partagé avec la barre de
+  la salle, `mtMarche`) : l'agenda donne « Bank Holiday » USD à Columbus Day (2e lundi d'octobre, relevé `mt-releve.json` du 12 octobre
+  2026) et au Veterans Day (11 novembre, ou le jour chômé), jours où Wall Street et les futures du CME tradent : `mtFerieBanques(iso)`
+  les écarte. `mtFerieUS` dit d'abord la table de la bourse américaine (`SW_FERIES`, `swing.js` : Vendredi saint compris), puis
+  l'agenda ; la salle et la carte ne les disent plus fériés.
 
 ### Tests
 `mtlogo.mjs` (Node seul, sans réseau : le pipeline des logos — PNG, en-têtes, GOOG, refus d'un 16 px, d'une page HTML, d'un SVG,

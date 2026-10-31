@@ -470,7 +470,16 @@ function mtBarre(){
 function mtFormat(f){var P=mtPref();if(P.format===f)return;P.format=f;mtGarder();MT.cartePosee='';var el=document.getElementById('mt');el.classList.remove('mur','colonne');el.classList.add(f);mtBarre();mtGrille();if(MT.edition)mtEditRendre()}
 
 /* L'état du marché américain (futures du CME et Wall Street), en heure de New York. */
+// Columbus Day (2e lundi d'octobre) et Veterans Day (11 novembre, ou le jour chômé) : l'agenda les donne en « Bank Holiday »
+// américain, mais ils ne ferment que les banques et les obligations ; Wall Street et les futures du CME tradent normalement.
+function mtFerieBanques(iso){
+  var m=+iso.slice(5,7),d=+iso.slice(8,10),w=mtWd(iso);
+  return (m===10&&w===1&&d>=8&&d<=14)||(m===11&&(d===11||(d===10&&w===5)||(d===12&&w===1)));
+}
+// Un jour férié de la bourse américaine : la table de la bourse (SW_FERIES, swing.js), sinon un jour férié américain de l'agenda.
 function mtFerieUS(iso){
+  if(typeof SW_FERIES!=='undefined'&&SW_FERIES&&SW_FERIES[iso])return true;
+  if(mtFerieBanques(iso))return false;
   return ((MT.agenda.evts)||[]).some(function(e){return e.impact==='Holiday'&&e.pays==='USD'&&mtParts(e.ts,'America/New_York').iso===iso});
 }
 function mtProchaineOuverture(iso){
