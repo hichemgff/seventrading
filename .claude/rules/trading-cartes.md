@@ -90,7 +90,7 @@ marché**. Rien d'autre ne change à son dessin (pavage, paliers, légende, sect
 `mtHmSeance(M, now, D)` (le fuseau et les séances de la place, `M.s` en minutes locales ; Tokyo s'arrête de 11:30 à 12:30) →
 ouverte, en pause, avant l'ouverture, fermée, fériée ; un jour férié américain se lit dans l'agenda (`mtFerieUS`), ailleurs, cinq
 minutes après l'ouverture, quand la séance du moment de la source (`reg`, Yahoo `currentTradingPeriod.regular`) n'est pas celle du
-jour. Dit **en tête de la carte** (la capsule grise `.mt-hm-st` « En séance » / « En pause » / « Fermé », sa phrase en bulle) et
+jour. Dit **en tête de la carte** (la capsule grise `.mt-hm-st` « Ouvert » / « En pause » / « Fermé » — des mots courts : au téléphone, elle tient sur la ligne de la largeur du marché —, sa phrase en bulle) et
 **dans la légende** (`.mt-hm-se` : « Séance de Séoul fermée · rouvre lundi à 01:00 », « Séance de Tokyo en pause · reprend à
 05:30 », « Séance de Paris ouverte · ferme à 17:30 » ; puis la source `.mt-hm-sl`, « couleur = variation du jour » pendant la
 séance, « de la dernière séance » hors séance) ; et dans le résumé du lecteur d'écran. Toutes les heures à Paris (`mtHmQuand` :

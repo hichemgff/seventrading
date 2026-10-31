@@ -927,7 +927,7 @@ ok(tonsOk&&hm.leg.map(x=>x.t).join(' ')===legAtt.join(' ')&&hm.leg.every((x,i)=>
   'sept paliers pleins (ceux de la carte des séances) au pas de '+HMW+' % (Intel '+hmFr(-3.2)+' : '+hm.tons.INTC+') ; la légende « '+hm.leg.map(x=>x.t).join(' ')+' » ; la case de Nvidia : « '+(hm.nvda&&hm.nvda.txt)+' » en blanc ('+(hm.nvda&&hm.nvda.fs)+' px)');
 ok(/plus forte hausse : Shopify \(\+4,90%\)/.test(hm.label)&&/plus forte baisse : Lumentum \(−9,78%\)/.test(hm.label)&&/46 en hausse, 54 en baisse/.test(hm.label)&&/Séance de New York/.test(hm.label)
   &&/^Carte Minotor · taille = capitalisation · couleur = variation (du jour|de la dernière séance) · mis à jour à \d\d:\d\d$/.test(hm.src)
-  &&/^Séance de New York (fermée · (ouvre|rouvre) (\S+ )?à \d\d:\d\d|ouverte · ferme à \d\d:\d\d)$/.test(hm.se)&&/^(Fermé|En séance)$/.test(hm.st),
+  &&/^Séance de New York (fermée · (ouvre|rouvre) (\S+ )?à \d\d:\d\d|ouverte · ferme à \d\d:\d\d)$/.test(hm.se)&&/^(Fermé|Ouvert)$/.test(hm.st),
   'la carte se lit au lecteur d’écran (« '+hm.label.slice(0,70)+'… ») ; dessous, la séance de New York à l’heure de Paris (« '+hm.se+' », « '+hm.st+' » en tête) et la source : « '+hm.src+' »');
 // Les logos des entreprises (31 octobre 2026) : servis par Minotor (api/marche q=logo), dans une pastille ronde blanche — au-dessus du
 // symbole dans une grande case, à sa gauche dans une case large et basse, seuls dans une petite case — ; un logo qui manque devient un

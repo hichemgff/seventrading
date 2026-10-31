@@ -2373,7 +2373,7 @@ function mtHmQuand(ms,now){
 // jour pendant la séance, celle de la dernière séance quand la place est fermée.
 function mtHmSeanceTxt(M,se,now){
   var q=mtHmQuand(se.a,now),de='Séance de '+M.v;
-  if(se.etat==='ouvert')return {pil:'En séance',ph:de+' ouverte · '+(se.midi?'pause ':'ferme ')+q,coul:'variation du jour'};
+  if(se.etat==='ouvert')return {pil:'Ouvert',ph:de+' ouverte · '+(se.midi?'pause ':'ferme ')+q,coul:'variation du jour'};
   if(se.etat==='pause')return {pil:'En pause',ph:de+' en pause · reprend '+q,coul:'variation du jour'};
   return {pil:'Fermé',ph:de+' fermée'+(se.etat==='ferie'?' aujourd’hui (jour férié)':'')+' · '+(se.etat==='avant'?'ouvre ':'rouvre ')+q,coul:'variation de la dernière séance'};
 }
@@ -2405,7 +2405,9 @@ function mtB_carte(el){
   if(!mk){el.innerHTML=mtHmMkHTML(M.k);mk=el.firstChild;mtHmMkPoser(mk)}else mtHmMkMaj(mk,M.k);
   var se=mtHmSeance(M,now,D),st=mtHmSeanceTxt(M,se,now);
   mtHmTitre();
-  var corps=function(h){while(mk.nextSibling)el.removeChild(mk.nextSibling);mk.insertAdjacentHTML('afterend',h)};
+  // Le corps de la carte, sous le sélecteur (une carte qu'on retire ne suit plus la taille du bloc).
+  var corps=function(h){var z0=el.querySelector('.mt-hm');if(z0&&z0._ro){z0._ro.disconnect();z0._ro=null}
+    while(mk.nextSibling)el.removeChild(mk.nextSibling);mk.insertAdjacentHTML('afterend',h)};
   if(!D){
     if(!N.enCours&&(!N.t||now-N.t>20000))mtNdx();
     corps(N.err?mtVide('Carte '+M.du+' indisponible pour l’instant','Les cours '+M.du+' ne répondent pas. Nouvel essai dans une minute.'):'<div class="mt-carte mt-carte-att" role="status">'+mtVide('La carte arrive…',M.qui+', leur poids et leur variation du jour.')+'</div>');

@@ -873,7 +873,7 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
 .mt-hm-tous:focus-visible{outline:2px solid #fff;outline-offset:1px}
 .mt-hm-sn{font-size:15px;font-weight:600;color:#F5F5F7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .mt-hm-larg{display:flex;align-items:center;gap:12px;min-width:0}
-/* L'état de la séance de la place, au bout de la ligne (31 octobre 2026) : une capsule grise (« En séance », « En pause »,
+/* L'état de la séance de la place, au bout de la ligne (31 octobre 2026) : une capsule grise (« Ouvert », « En pause »,
    « Fermé ») ; sa phrase entière dans la bulle et dans la légende. */
 .mt-hm-st{margin-left:auto;flex:none;display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:11px;background:#2C2C2E;
   font-size:11.5px;font-weight:500;color:rgba(235,235,245,.78);white-space:nowrap}

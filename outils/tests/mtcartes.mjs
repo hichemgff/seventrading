@@ -99,7 +99,7 @@ L=await lire();
 const SAM=L.et.find(x=>x.s==='005930.KS');
 ok(L.n===40&&SAM&&/^Samsung [+−]\d+,\d\d%$/.test(SAM.txt)&&L.secteurs.includes('Technologie électronique')&&L.secteurs.includes('Finance')&&!L.et.some(x=>/\.KS/.test(x.txt)),
   'ses quarante plus grosses valeurs, rangées par secteur, chaque case à son nom court (« '+(SAM&&SAM.txt)+' » plutôt que 005930.KS)');
-ok(L.st==='En séance'&&L.se==='Séance de Séoul ouverte · ferme à 08:30'&&/couleur = variation du jour/.test(L.src)&&/La carte du Kospi, par secteur\. 40 valeurs/.test(L.carteLbl),'Séoul en séance à 12:15 : « '+L.st+' », « '+L.se+' » (heure de Paris)');
+ok(L.st==='Ouvert'&&L.se==='Séance de Séoul ouverte · ferme à 08:30'&&/couleur = variation du jour/.test(L.src)&&/La carte du Kospi, par secteur\. 40 valeurs/.test(L.carteLbl),'Séoul en séance à 12:15 : « '+L.st+' », « '+L.se+' » (heure de Paris)');
 await p.waitForFunction(()=>{const I=[...document.querySelectorAll('#mt-b-carte .mt-hm-t .mt-hm-lgo')];return I.length>5&&I.every(i=>i.complete)},null,{timeout:6000}).catch(()=>{});await tic(400);
 const LG=await p.evaluate(()=>[...document.querySelectorAll('#mt-b-carte .mt-hm-t .mt-hm-lgo')].map(i=>({s:i.closest('.mt-hm-t').dataset.s,src:i.getAttribute('src'),ok:i.classList.contains('ok'),mono:i.classList.contains('mono'),alt:i.getAttribute('alt')})));
 ok(LG.length>=8&&LG.filter(x=>!x.mono).every(x=>x.src==='/api/marche?q=logo&s='+x.s+'&v=1'&&x.ok&&x.alt==='')&&LG.find(x=>x.s==='005930.KS'&&!x.mono)&&(!LG.find(x=>x.s==='000270.KS')||LG.find(x=>x.s==='000270.KS').mono),
