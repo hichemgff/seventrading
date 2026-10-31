@@ -363,6 +363,7 @@ async function cmRepartagerOk(oid){
     }
     await cmVoter(oid,function(v){v.r=true},true);
     spFermer(true); sfToast('Repartagée'); sf.pubie=ref.id;
+    if(typeof notifPostNeuf==='function')notifPostNeuf(ref.id);   // la cloche suit tout de suite ses likes (barre.js)
   }catch(e){jdAlerte({titre:'Repartage impossible',texte:e.code==='permission-denied'?'Les règles Firestore de la Communauté ne sont pas encore publiées.':e.message,type:'err'})}
   soc.envoi=false;
   cmApresPublier();
@@ -1656,6 +1657,7 @@ async function sfPublier(){
     soc.imgs=[]; soc.img=null; sf.certImg=null; sf.att=null; sf.joindre=false; sf.payId=null; sf.chalId=null; sf.ev=null; sf.sd=null; sf.bilTxt=''; sf.dans=''; sf.dansMain=false;
     var t2=document.getElementById('sf-ta'); if(t2)t2.value='';
     sf.pubie=ref.id;
+    if(typeof notifPostNeuf==='function')notifPostNeuf(ref.id);   // la cloche suit tout de suite ses likes (barre.js)
     if(sf.sec&&sf.sec!=='tout'&&sf.sec!==cmSecDe(cat))sf.sec=cmSecDe(cat);
     if(sf.filtre==='favoris')sf.filtre='tous';
   }catch(e){jdAlerte({titre:'Publication impossible',texte:e.code==='permission-denied'?'Les règles Firestore de la Communauté ne sont pas encore publiées.':'Ta publication n’a pas pu être enregistrée. Réessaie dans un instant.'+(e.message?' (Détail : '+e.message+')':''),type:'err'})}

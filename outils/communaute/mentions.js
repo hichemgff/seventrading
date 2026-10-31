@@ -11,7 +11,7 @@
      l'Activité de la Communauté) le dit : « X t'a mentionné ». Sans la règle, une publication qui te tague se voit quand même
      (la cloche lit men dans les publications qu'elle relève) ; un commentaire, seulement avec la règle.
    ══════════════════════════════════════════════════════════════════════ */
-var CMN={champ:null,q:'',deb:0,L:[],i:0,ko:'',lu:0};
+var CMN={champ:null,q:'',deb:0,L:[],i:0,ko:'',lu:0,vol:null,encore:false};
 var CMN_CHAMPS='#sf-ta,.cm-ajout input,#cm-rp-t';
 // Les traders tagués dans un texte : les pseudos connus (pas soi), dix au plus.
 function cmnUids(t){
@@ -152,34 +152,81 @@ window.addEventListener('scroll',function(){if(cmnOuvert())cmnPlacer()},true);
 /* ═══ ÊTRE TAGUÉ : la cloche et l'Activité ═══
    Après chaque relevé de la cloche : les publications relevées qui te taguent (men, ou « @tonpseudo » dans le texte), et les
    mots de mentions/ ; le premier relevé prend la photo sans rien annoncer (comme la cloche). */
-async function cmnRelever(){
+// Un relevé à la fois (bug du 31 octobre 2026 : la cloche ouverte pendant le relevé des 5 minutes lançait deux relevés en
+// même temps, et la même mention arrivait deux fois, en deux bulles) ; un relevé demandé pendant qu'un autre lit repart après.
+function cmnRelever(){
+  if(CMN.vol){CMN.encore=true;return CMN.vol}
+  CMN.vol=(async function(){try{do{CMN.encore=false;await cmnRelever1()}while(CMN.encore)}finally{CMN.vol=null}})();
+  return CMN.vol;
+}
+// Le texte seul d'une publication, sans son enveloppe (SF_MARQUE et le JSON : publier.js).
+function cmnTexte(p){return typeof sfTexte==='function'?sfTexte(p):String((p&&p.texte)||'')}
+// L'heure d'une mention : celle de sa publication, écrite par l'horloge de son auteur — jamais après maintenant (en avance,
+// elle restait « non lue » et, une fois vue, faisait passer pour lu tout ce qui arrivait jusqu'à son heure).
+function cmnTs(t){var n=Date.now(),v=Number(t);return v>0?Math.min(v,n):n}
+function cmnPropre(t){return typeof ntfPropre==='function'?ntfPropre(t):String(t||'').replace(/\s+/g,' ').trim()}
+async function cmnRelever1(){
   if(typeof currentUser==='undefined'||!currentUser||typeof getUserData!=='function'||!getUserData()||typeof notifEtat!=='function')return;
-  var d=getUserData(), N=notifEtat(d), moi=currentUser.uid, P=typeof socProfil==='function'?socProfil():{}, ps=typeof sfNorm==='function'?sfNorm(P.pseudo||''):'';
-  var vus=Array.isArray(N.men)?N.men:[], neuf=[], cles=[];
-  var ajouter=function(k,x){cles.push(k);if(vus.indexOf(k)<0&&N.menInit)neuf.push(x)};
+  if(typeof adminVueActive==='function'&&adminVueActive())return;   // la vue lecture seule d'un membre (admin)
+  var moi=currentUser.uid, P=typeof socProfil==='function'?socProfil():{}, ps=typeof sfNorm==='function'?sfNorm(P.pseudo||''):'';
+  // Les publications relevées qui te taguent (men, ou « @tonpseudo » dans leur texte, sans l'enveloppe).
+  var trouves=[];
   ((typeof notif!=='undefined'&&notif.posts)||[]).forEach(function(p){
     if(!p||p.uid===moi)return;
-    var men=Array.isArray(p.men)?p.men:[], t=String(p.texte||'');
+    var men=Array.isArray(p.men)?p.men:[], t=cmnTexte(p);
     var dans=men.indexOf(moi)>=0||(ps.length>=2&&new RegExp('(^|[\\s(])@'+ps.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\wÀ-ÿ])','i').test(typeof sfNorm==='function'?sfNorm(t):t));
-    if(dans)ajouter('post:'+p.id,{id:'mn-p-'+p.id,t:'mention',k:'post',uid:p.uid,pid:p.id,ex:String(t).replace(/\s+/g,' ').trim().slice(0,90),ts:Number(p.cree)||Date.now()});
+    if(dans)trouves.push({k:'post:'+p.id,x:{id:'mn-p-'+p.id,t:'mention',k:'post',uid:p.uid,pid:p.id,ex:cmnPropre(t).slice(0,90),ts:cmnTs(p.cree)}});
   });
-  var F=window.fbFns;
+  // Les mots de mentions/ (une lecture du cache, hors ligne, ne compte pas).
+  var F=window.fbFns, lu=false, docs=[];
   if(CMN.ko!=='regle'&&F&&F.query&&F.where){
     try{
       var s=await F.getDocs(F.query(F.collection(window.fbDb,'mentions'),F.where('a','==',moi),F.limit(50)));
-      var vieux=Date.now()-30*864e5;
-      s.forEach(function(x){
-        var m=x.data()||{};if(!m.pid)return;
-        if(Number(m.cree)<vieux){F.deleteDoc(F.doc(window.fbDb,'mentions',x.id)).catch(function(){});return}
-        var k=m.t==='com'?'com:'+(m.cid||x.id):'post:'+m.pid;
-        if(cles.indexOf(k)>=0)return;
-        ajouter(k,{id:'mn-'+x.id,t:'mention',k:m.t==='com'?'com':'post',uid:m.de,pid:m.pid,cid:m.cid||'',ps:m.ps||'',ex:String(m.ex||'').slice(0,90),ts:Number(m.cree)||Date.now()});
-      });
+      if(!(s&&s.metadata&&s.metadata.fromCache)){lu=true;s.forEach(function(x){docs.push({id:x.id,m:x.data()||{}})})}
     }catch(e){if(e&&e.code==='permission-denied')CMN.ko='regle'}
   }
+  // Sans la règle « mentions » : les publications qui te taguent sont cherchées aussi hors des 80 dernières de la Communauté
+  // (where men array-contains moi ; la cloche ne lisait qu'elles) ; leur première lecture est une photo (notifs.menPo).
+  var parPosts=[], luPosts=false;
+  if(CMN.ko==='regle'&&F&&F.query&&F.where){
+    try{
+      var sp=await F.getDocs(F.query(F.collection(window.fbDb,'posts'),F.where('men','array-contains',moi),F.limit(50)));
+      if(!(sp&&sp.metadata&&sp.metadata.fromCache)){luPosts=true;sp.forEach(function(x){var p=Object.assign({id:x.id},x.data()||{});if(p.uid!==moi)parPosts.push(p)})}
+    }catch(e){}
+  }
+  // Après l'attente, les notifications de maintenant (un instantané d'un autre appareil a pu les remplacer entre-temps).
+  if(!currentUser||currentUser.uid!==moi||(typeof adminVueActive==='function'&&adminVueActive())||!getUserData())return;
+  var d=getUserData(), N=notifEtat(d), now=Date.now();
+  var vus=Array.isArray(N.men)?N.men:[], neuf=[], cles=[];
+  // La photo d'abord : rien ne s'annonce avant elle (menInit) ; les mots de mentions/, seulement après une première lecture
+  // réussie (menLu) — une lecture ratée au premier relevé faisait arriver d'un coup toutes les mentions du mois.
+  var annoncer=!!N.menInit, motsVus=!!N.menLu;
+  var ajouter=function(k,x,mot){cles.push(k);if(vus.indexOf(k)<0&&annoncer&&(!mot||motsVus))neuf.push(x)};
+  trouves.forEach(function(t){ajouter(t.k,t.x,false)});
+  var photoPo=luPosts&&!N.menPo;
+  parPosts.forEach(function(p){
+    var k='post:'+p.id;if(cles.indexOf(k)>=0)return;
+    var x={id:'mn-p-'+p.id,t:'mention',k:'post',uid:p.uid,pid:p.id,ex:cmnPropre(cmnTexte(p)).slice(0,90),ts:cmnTs(p.cree)};
+    if(photoPo)cles.push(k);else ajouter(k,x,false);
+  });
+  var vieux=now-30*864e5, retenu=now-864e5;
+  docs.forEach(function(o){
+    var m=o.m;if(!m.pid)return;
+    var k=m.t==='com'?'com:'+(m.cid||o.id):'post:'+m.pid;
+    // Un mot de plus d'un mois, ou déjà retenu depuis un jour : effacé (sans ordre, la lecture n'en prend que 50 — passé 50
+    // mots gardés, une mention neuve pouvait n'être jamais lue).
+    if(Number(m.cree)<vieux||(vus.indexOf(k)>=0&&Number(m.cree)<retenu)){F.deleteDoc(F.doc(window.fbDb,'mentions',o.id)).catch(function(){});if(Number(m.cree)<vieux)return}
+    if(cles.indexOf(k)>=0)return;
+    ajouter(k,{id:'mn-'+o.id,t:'mention',k:m.t==='com'?'com':'post',uid:m.de,pid:m.pid,cid:m.cid||'',ps:m.ps||'',ex:cmnPropre(m.ex).slice(0,90),ts:cmnTs(m.cree)},true);
+  });
   var tous=vus.concat(cles.filter(function(k){return vus.indexOf(k)<0})).slice(-300);
-  var change=!N.menInit||tous.length!==vus.length;
-  N.men=tous;N.menInit=true;
+  var change=tous.join('\n')!==vus.join('\n');
+  N.men=tous;
+  if(lu&&!N.menLu){N.menLu=now;change=true}
+  if(luPosts&&!N.menPo){N.menPo=now;change=true}
+  // La photo est prise quand les publications ont été lues au serveur et les mots aussi (ou la règle absente : les publications seules).
+  if(!N.menInit&&typeof notif!=='undefined'&&notif.ok&&notif.ok.posts&&(lu||CMN.ko==='regle')){N.menInit=true;change=true}
+  neuf=neuf.filter(function(x){return !N.liste.some(function(y){return y&&y.id===x.id})});
   if(neuf.length){N.liste=neuf.concat(N.liste).slice(0,40)}
   if(change||neuf.length){if(typeof notifSauver==='function')notifSauver(d)}
   if(neuf.length){if(typeof notifBadge==='function')notifBadge();if(typeof notif!=='undefined'&&notif.ouvert&&typeof notifRendre==='function')notifRendre();
@@ -189,8 +236,8 @@ async function cmnRelever(){
   if(typeof notifRafraichir==='function'){var bN=notifRafraichir;notifRafraichir=async function(){var r=await bN.apply(this,arguments);try{await cmnRelever()}catch(e){}return r}}
   // Ce que dit une mention, où elle mène (la publication en grand, ses commentaires), et la photo de qui t'a tagué.
   if(typeof ntfContenu==='function'){var bC=ntfContenu;ntfContenu=function(x){
-    if(x&&x.t==='mention'){var nom=x.ps||(typeof notifNom==='function'?notifNom(x.uid):'Un trader');
-      return {t:'Mention',b:'<b>'+esc(nom)+'</b> t’a mentionné dans '+(x.k==='com'?'un commentaire':'une publication')+(x.ex?' : « '+esc(x.ex)+' »':'')+'.',a:['mention',x.pid,x.cid||'']}}
+    if(x&&x.t==='mention'){var nom=x.ps||(typeof notifNom==='function'?notifNom(x.uid):'Un trader'), ex=cmnPropre(x.ex);
+      return {t:'Mention',b:'<b>'+esc(nom)+'</b> t’a mentionné dans '+(x.k==='com'?'un commentaire':'une publication')+(ex?' : « '+esc(ex)+' »':'')+'.',a:['mention',x.pid,x.cid||'']}}
     return bC.apply(this,arguments)}}
   if(typeof ntfIcone==='function'){var bI=ntfIcone;ntfIcone=function(x){if(x&&x.t==='mention')return bI({t:'abonne',uid:x.uid});return bI.apply(this,arguments)}}
   if(typeof notifAller==='function'){var bA=notifAller;notifAller=function(type,pid,cid){
@@ -203,9 +250,9 @@ async function cmnRelever(){
   if(typeof CMX_ACT_T!=='undefined')CMX_ACT_T.mention=1;
   if(typeof cmxActItemHTML==='function'){var bX=cmxActItemHTML;cmxActItemHTML=function(x,vu){
     if(!x||x.t!=='mention')return bX.apply(this,arguments);
-    var nom=typeof cmxActNom==='function'?cmxActNom(x.uid):(x.ps||'Un trader'), quand='<time>'+(x.ts&&typeof cmQuandHTML==='function'?cmQuandHTML(x.ts):'')+'</time>';
+    var nom=typeof cmxActNom==='function'?cmxActNom(x.uid):(x.ps||'Un trader'), quand='<time>'+(x.ts&&typeof cmQuandHTML==='function'?cmQuandHTML(x.ts):'')+'</time>', ex=cmnPropre(x.ex);
     return '<div class="cmx-ai'+(x.ts>vu?' neuf':'')+'"><button type="button" class="cmx-ai-b" onclick="cmxPanneau(\'\');notifAller(\'mention\',\''+esc(x.pid)+'\',\''+esc(x.cid||'')+'\')">'+cmAv(x.uid,nom,'m',false)
-      +'<span class="cmx-ai-tx"><b>'+esc(nom)+'</b> t’a mentionné dans '+(x.k==='com'?'un commentaire':'une publication')+(x.ex?' : « '+esc(x.ex)+' »':'')+'. '+quand+'</span></button>'
+      +'<span class="cmx-ai-tx"><b>'+esc(nom)+'</b> t’a mentionné dans '+(x.k==='com'?'un commentaire':'une publication')+(ex?' : « '+esc(ex)+' »':'')+'. '+quand+'</span></button>'
       +(typeof cmxActVignette==='function'?cmxActVignette(x.pid):'')+'</div>';
   }}
 })();

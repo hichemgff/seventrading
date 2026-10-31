@@ -67,6 +67,9 @@ function tvnSF(n,c){return typeof jdSF==='function'&&typeof JD_SF==='object'&&JD
 /* ── La proposition : la cloche (et sa bulle), une fois par compte ── */
 function tvnProposer(cle,c){
   if(!tvnVoir())return true;   // (vrai : sync.js n'a pas de bulle à montrer à la place)
+  // La vue lecture seule d'un membre (admin) : rien chez lui ; sa clé n'est pas posée, la proposition reviendra au prochain
+  // chargement de la page (sync.js ne la redemande pas d'ici là : proposeFait).
+  if(typeof adminVueActive==='function'&&adminVueActive())return true;
   var data=typeof getUserData==='function'?getUserData():null;
   if(!data||typeof notifEtat!=='function')return false;
   var N=notifEtat(data);N.nv=N.nv&&typeof N.nv==='object'?N.nv:{};

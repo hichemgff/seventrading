@@ -175,17 +175,25 @@ function dbfVeiller(k,iso){
 }
 function dbfFin(k,iso){
   if(!(typeof tvxAutorise==='function'&&tvxAutorise()))return;
+  if(typeof adminVueActive==='function'&&adminVueActive())return;   // la vue lecture seule d'un membre (admin)
   var data=getUserData();if(!data||!data.accounts||!data.accounts[k])return;
   var cle=k+'|'+iso;if(DBF.vus[cle])return;
+  // Déjà notifiée (notifs.nv, « db:<compte>|<jour> ») : même effacée de la cloche puis la page rechargée, elle ne revient pas
+  // (bug du 31 octobre 2026 : seule la mémoire de la page la retenait).
+  var Nv=data.notifs&&data.notifs.nv;if(Nv&&Nv['db:'+cle]){DBF.vus[cle]=1;return}
   var acc=data.accounts[k],ph=(acc.phase||'challenge')==='funded'?'funded':'challenge',pd=acc[ph],i=-1;
   (pd&&pd.days||[]).forEach(function(d,j){if(!d.sw&&String(d.date||'').slice(0,10)===iso)i=j});
   if(i<0)return;
   var B=dbfDe(k,ph,i);if(!B)return;
   DBF.vus[cle]=1;
   if(typeof notifEtat!=='function')return;
-  var N=notifEtat(data),id='db-'+k+'-'+iso;
-  if(N.liste.some(function(x){return x.id===id}))return;
-  var x={id:id,t:'debrief',k:k,ph:ph,iso:iso,nom:typeof nomDe==='function'?nomDe(k):k,n:B.s.n,net:Math.round(B.s.net),ts:Date.now()};
+  var N=notifEtat(data),id='db-'+k+'-'+iso,now=Date.now();
+  N.nv=N.nv&&typeof N.nv==='object'?N.nv:{};
+  if(N.liste.some(function(x){return x.id===id})){N.nv['db:'+cle]=N.nv['db:'+cle]||now;return}
+  var x={id:id,t:'debrief',k:k,ph:ph,iso:iso,nom:typeof nomDe==='function'?nomDe(k):k,n:B.s.n,net:Math.round(B.s.net),ts:now};
+  // Ses clés à lui seul : celles de plus de trois jours s'en vont (une séance ne finit qu'une fois, le jour même).
+  Object.keys(N.nv).forEach(function(c){if(c.indexOf('db:')===0&&now-N.nv[c]>3*864e5)delete N.nv[c]});
+  N.nv['db:'+cle]=now;
   N.liste=[x].concat(N.liste).slice(0,40);
   if(typeof notifSauver==='function')notifSauver(data);
   if(typeof notifBadge==='function')notifBadge();

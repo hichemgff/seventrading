@@ -173,7 +173,8 @@ et l'admin (carte en lecture seule quand `data` n'est pas `getUserData()` : ni m
   fait : « Séance complète »). Rien n'est écrit sans ton geste : le débrief se recalcule à chaque dessin. **La fin de séance**
   (la synchro Tradovate, `sync.js` → `dbfVeiller` à chaque lot rangé : 20 minutes sans nouveau trade sur ce compte, `DBF_FIN` ;
   pas pour un relevé de plus de deux jours) : une notification « Ta séance est prête » dans la cloche (`t:'debrief'`,
-  `ntfContenu` et `notifAller('debrief', compte, jour)` de `barre.js`, une seule par séance, `DBF.vus`), dont un clic ouvre la
+  `ntfContenu` et `notifAller('debrief', compte, jour)` de `barre.js`, une seule par séance, `DBF.vus` et `notifs.nv` — « db: », trois
+  jours : effacée de la cloche puis la page rechargée, elle ne revient plus, 31 octobre 2026), dont un clic ouvre la
   fiche, la séance dépliée et son débrief (`dbfOuvrir`). Jamais les classes `.pos` / `.neg` (globales en `!important`) :
   `hausse` / `baisse` / `egal`, `e-ora`. Test : `debrief.mjs` (1440 900, 390 844).
 - **Ta séance en story** (`story.js` / `story.css`, préfixe `sty`, état `STY` ; une des idées de la synchro Tradovate choisies
@@ -220,7 +221,9 @@ et l'admin (carte en lecture seule quand `data` n'est pas `getUserData()` : ni m
   `cvlNon` écarte la proposition pour ce jour-là (`acc.veille.non`, elle ne revient plus). **La carte** de Mes comptes le dit
   dans son bandeau (« Drawdown touché ? le 15 oct. à 15:51 », la pastille au texte orange : un avertissement ; toujours 320 ×
   599). **Quand des trades arrivent** (`tvAppliquer` enveloppé → `cvlVeiller`) : une notification par proposition nouvelle
-  (`t:'compte'`, « Objectif atteint » / « Drawdown touché ? », une seule par compte et par jour : `notifs.nv`), qui ouvre la
+  (`t:'compte'`, « Objectif atteint » / « Drawdown touché ? », une seule par compte et par jour : `notifs.nv`, clés « cv: » que
+  la veille retire elle-même quand le compte n'est plus en cours — la cloche les effaçait au bout de dix jours et la proposition
+  revenait, bug du 31 octobre 2026 ; rien pendant la vue lecture seule d'un membre), qui ouvre la
   fiche (`notifAller('compte', k)` → `cvlOuvrir`). Test : `veille.mjs` (1440 900, 390 844).
 - **La fiche** (`fiche.js`, à la place de `ficheHero` ; même contrat : `#modal-hero`, `#modal-kpi`, puis `ficheChart`) :
   plus de grand panneau ni d'en-tête « CHALLENGE DETAIL » ; **le pupitre** (`cptFicheHeroHTML` : nom, état en pastille ou

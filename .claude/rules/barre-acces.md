@@ -5,6 +5,7 @@ paths:
   - "outils/auth/**"
   - "outils/tests/popups.mjs"
   - "outils/tests/barre.mjs"
+  - "outils/tests/notifs.mjs"
   - "outils/tests/acces.mjs"
   - "outils/tests/og.mjs"
 ---
@@ -102,8 +103,8 @@ cache du Mode Trading ; hors des semaines couvertes, les grandes dates de `MACRO
 vérifiées toutes les 30 s (`notifAnnonces`) : **le jour même** (« Jour d'annonces », dès la première visite d'un jour de bourse
 s'il reste une annonce au-delà du quart d'heure), **la veille au soir** dès 18 h (« Demain, jour d'annonces », le vendredi
 « Lundi… ») et **un quart d'heure avant** chaque annonce (« Annonce à 14:30 », celles d'une même minute ensemble, « Dans N
-min. » puis « C'est tombé. »), à l'heure de Paris (`ntfParis`) ; chacune une fois par compte (`notifs.nv` = {clé: instant},
-nettoyé après dix jours) ; un clic ouvre le Mode Trading. **Mon profil → Préférences** : interrupteur « Annonces économiques »
+min. » puis « C'est tombé. »), à l'heure de Paris (`ntfParis`) ; chacune une fois par compte (`notifs.nv` = {clé: instant} ;
+ses clés « a: », « j: », « d: » nettoyées après dix jours) ; un clic ouvre le Mode Trading. **Mon profil → Préférences** : interrupteur « Annonces économiques »
 (`profilNotifHTML`, `notifAnnoncesBascule` → `notifs.annonces = false`). Dans les tests, `base.mjs` sert un agenda vide par
 défaut (sinon le secours MACRO_CAL poserait une bulle sur ce qu'un test clique) ; un test pose sa route. Test : `barre.mjs`
 (et 390 844). Sources `barre.js` et
@@ -111,6 +112,67 @@ défaut (sinon le secours MACRO_CAL poserait une bulle sur ce qu'un test clique)
 « logout » dans un `onclick` de la barre (l'ancien thème vide ces boutons).
 Les écritures de suivi (notifications vues, relevé) passent par `notifSauver` :
 `window.jdSauverMuet` fait taire la pastille « Enregistré » des enveloppes de `saveUserData` (v3.js, v5.js).
+**Les bugs des notifications corrigés le 31 octobre 2026** (demande de l'utilisateur : « règle tout les bugs concernant les
+notifications également » ; un lecteur en avait relevé 18, chacun rejoué par `notifs.mjs`) :
+- **Une lecture qui compte vient du serveur** (`ntfLireListe`) : hors ligne, `getDocs` rend le cache (souvent vide,
+  `metadata.fromCache`) — un échec, comme une lecture ratée ; `notif.ok` dit ce qui a été lu au serveur (`pub`, `posts`, `mien`,
+  `rep`) et le reste n'est ni comparé ni remplacé (une liste d'abonnés vidée faisait revenir chaque abonné en « Nouvel abonné »).
+  La photo du premier relevé (`notifs.init`) attend que les abonnés et les publications aient été lus ; celle des signalements,
+  leur première lecture.
+- **Les likes et les commentaires** : ses propres publications sont lues aussi (`where('uid','==', moi)`, `limit(100)` : la requête
+  du mur, sans index composé), avec les 80 dernières de la Communauté ; une publication qu'on ne suivait pas est une photo (ses
+  likes d'avant ne s'annoncent pas) ; une publication qu'on publie est suivie aussitôt (`notifPostNeuf`, appelée par `publier.js` et
+  `rapPartager`) ; `notifs.posts` perd les publications effacées (quand toutes ont été lues). Un commentaire neuf : les derniers
+  sont lus (`ntfComsRecents`, `orderBy('cree','desc')`) et ceux du trader ne lui sont pas annoncés (répondre sous sa propre
+  publication) ; les signalements sont retenus par identifiant (`notifs.repv` ; un traité et un nouveau entre deux relevés
+  laissaient le nombre égal).
+- **Le texte** : jamais l'enveloppe JSON d'une publication (`ntfPropre`, `sfTexte` ; sans texte, « ta séance », « ton payout », « ton
+  challenge » ou « ta publication », d'après `cmCat` ; `ntfEx` nettoie celles déjà rangées).
+- **Ce qui est vu** : ce que le centre ouvert a montré est vu à sa fermeture (`notif.tsVu` ; la pastille restait allumée) ; le
+  niveau du Pass s'y affiche aussitôt ; l'Activité de la Communauté a son propre seuil, pour la vie sociale seule (`notifs.vuAct`,
+  `ntfSocial`, `ntfSeuil` : voir « L'Activité »). Une demande traitée ailleurs que dans la cloche (`sfRepondre`) la quitte aussitôt
+  (`notifDemRetirer`).
+- **Un clic sur un like ou un commentaire** ouvre la publication par `cmPostOuvrir` (dans le fil affiché, on y va ; sinon en grand ;
+  pas chargée, elle se lit) : le Fil sur une autre section ou un filtre ne la montrait pas.
+- **Les heures** : « hier » seulement pour la veille à Paris (`ntfJours`), sinon « il y a N j » ; celles du centre ouvert avancent
+  (`ntfHeures`, toutes les 30 s, `<time data-ts>`) ; une bulle dit l'heure de sa notification (une mention, celle de sa publication).
+- **Les bulles** : aucune par-dessus une fenêtre ouverte — toute fenêtre `aria-modal` visible (l'opacité de ses parents comptée,
+  `ntfFenetreOuverte`, `ntfBloque`), en plus de la liste d'avant — ni sur un panneau de la Communauté ouvert (`CMX.ouvert`) ; une
+  bulle déjà là se range quand l'un d'eux (ou un mode : l'équation, le monde…) s'ouvre (`ntfGuetter`, toutes les 0,4 s tant qu'une
+  bulle est là). **Au doigt** : au téléphone la bulle garde le glissé (`touch-action:none` : laissé au navigateur, il défilait la
+  page) ; la fin du geste se lit au dernier mouvement (le `pointercancel` de Chrome a des coordonnées à 0 : tout glissé vertical la
+  renvoyait, même vers le bas) ; ni le `:hover` collé après un toucher ni le focus qu'un toucher donne au bouton ne la retiennent
+  (seul un focus venu du clavier, `ntfClavier`) — elle restait affichée.
+- **Les clés « une fois »** (`notifs.nv`) : chacun les siennes — la cloche ne nettoie que « a: », « j: » et « d: » (elle effaçait
+  aussi celles des autres modules : un nouveau compte Tradovate, un compte à valider, une position sans stop revenaient dix jours
+  après) ; « cv: » (`veille.js`) part avec un compte qui n'est plus en cours ; « db: » (`debrief.js` : une séance déjà notifiée, même
+  effacée de la cloche puis la page rechargée) au bout de trois jours ; « sw: » comme avant ; « tvn: » et « tvp: » restent.
+- **La vue lecture seule d'un membre (admin)** : rien ne se relève ni ne s'annonce (`ntfVueAdmin` : `notifRafraichir`,
+  `notifAnnonces`, `cmnRelever`, `swnVeiller`, `cvlVeiller`, `dbfFin`, `tvnProposer`, `tvpNotifier`, `psNotifier`) ; la cloche montre
+  les notifications de l'admin (`ntfD` : `adminVueOriginal.ud`), ses écritures attendent la fin de la vue (`notif.differe`) ; un clic
+  sur une notification quitte la vue.
+- **Deux appareils** : la pastille et le centre ouvert suivent ce qu'un autre appareil change (`jd-sync-recu`, `jd-notifs-recu`) ;
+  le champ `notifs` s'écrit par une transaction qui le fusionne avec celui du serveur (`jdNotifsEcrire`, `ntfFusion` : voir la note
+  `sauvegarde`).
+- **Le focus du clavier** : la cloche ouverte au clavier le donne à son titre (`#ntf-titre`, `tabindex=-1`, sans contour) ; après
+  une croix, « Tout effacer », Accepter ou Refuser, il passe à la carte voisine (`ntfFocus`), plus au haut de la page.
+- La synchro Tradovate réservée à Hichem : ses notifications restées chez un autre membre se taisaient déjà (`tvxNotifPropre`,
+  `sync.js`) — vérifié, rien à changer. Le mode clair des notifications, et les changements d'heure (Europe le 25 octobre,
+  États-Unis le 1er novembre 2026 : `ntfNy`, `ntfParis`) : vérifiés, justes.
+**La relecture des correctifs** (même jour, une revue en adversaire ; dix contrôles de plus dans `notifs.mjs`) :
+- l'Activité lit aussi l'extrait d'une notification rangée avant le correctif sans son enveloppe (`cmxActEx` → `ntfEx`) ; un extrait
+  coupé au milieu de la marque se coupe à son séparateur invisible (`ntfPropre`) ;
+- « vu » ne prend jamais une heure d'après maintenant (`notif.tsVu`, `CMX.actTs`, l'heure d'une mention `cmnTs`) : une mention
+  porte l'heure de l'horloge de son auteur — en avance, une fois vue, elle faisait passer pour lu tout ce qui arrivait jusque-là ;
+- pendant la vue lecture seule d'un membre, un clic sur une carte du centre, Accepter ou Refuser quittent d'abord la vue
+  (`ntfSortirVue`, dans le `onclick` de `ntfAllerJS` et dans `notifRepondre`) : une mention, le Pass, le swing et un message sont
+  menés par leur module avant `notifAller` ;
+- deux appareils qui relèvent le même événement en même temps (chacun son identifiant, l'instant y entre) : la fusion n'en garde
+  qu'un (`ntfSig`, `ntfSansDoublon` : un like, un abonné, un commentaire, un signalement, le niveau du Pass, une position sans stop,
+  à un quart d'heure près) — l'écriture d'un bloc d'autrefois n'en laissait qu'un ;
+- une position publiée en Swing est suivie aussitôt (`swmPublier` → `notifPostNeuf`) : sans elle, ses premiers likes n'étaient
+  qu'une photo.
+Test : `notifs.mjs` (1440 900, 390 844, `JD_CLAIR=1` ; ses captures `shots/notifs-*`).
 
 ### L'avatar par défaut
 

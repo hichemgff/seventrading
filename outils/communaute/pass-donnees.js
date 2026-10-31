@@ -608,9 +608,12 @@ function psVerifierNiveau(){
 function psNotifier(x){
   try{
     if(typeof notifEtat!=='function'||typeof getUserData!=='function')return;
+    if(typeof adminVueActive==='function'&&adminVueActive())return;   // la vue lecture seule d'un membre (admin) : rien chez lui
     var d=getUserData(), N=notifEtat(d);N.liste=[x].concat(N.liste).slice(0,40);
     if(typeof notifSauver==='function')notifSauver(d);
     if(typeof notifBadge==='function')notifBadge();
+    // La cloche ouverte la montre tout de suite (sinon elle restait « non lue » après la fermeture, sans avoir été vue).
+    if(typeof notif!=='undefined'&&notif.ouvert&&typeof notifRendre==='function')notifRendre();
     if(typeof notifBulles==='function')notifBulles([x]);
     if(typeof cmxBadges==='function')cmxBadges();
   }catch(e){}

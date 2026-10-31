@@ -129,7 +129,10 @@ function cmmDemarrer(){
     tirer();CMM.poll=setInterval(function(){if(!document.hidden&&CMM.on)tirer()},30000);
   }
 }
+// (Le nombre d'essais, CMM.essais, n'est remis à zéro que par une écoute qui reçoit, ou la déconnexion : cmmDemarrer passe
+// par ici à chaque nouvel essai, et le délai restait de 5 s.)
 function cmmArreter(){
+  clearTimeout(CMM.tR);
   if(CMM.stop)try{CMM.stop()}catch(_){}
   CMM.stop=null;clearInterval(CMM.poll);CMM.poll=0;
   cmmTaire();
@@ -145,10 +148,16 @@ function cmmErreur(e){
   // On réessaiera en revenant dans la Communauté (la règle publiée entre-temps, le réseau revenu).
   CMM.on=false;
   if(code&&code!=='permission-denied')console.warn('Messages :',code);
+  // Une erreur passagère (le réseau, le serveur) : l'écoute repart seule, de plus en plus tard — 5 s, 15 s, 30 s, puis chaque
+  // minute — et dès le retour du réseau (bug du 31 octobre 2026 : d'ici le retour dans la Communauté, plus aucune bulle de
+  // message, plus de pastille). Sans la règle (refus), rien ne repart.
+  if(CMM.ko==='reseau'){clearTimeout(CMM.tR);var dl=[5000,15000,30000][CMM.essais||0]||60000;CMM.essais=(CMM.essais||0)+1;
+    CMM.tR=setTimeout(function(){if(!CMM.on&&CMM.ko==='reseau'&&typeof currentUser!=='undefined'&&currentUser)cmmDemarrer()},dl)}
   cmmMaj();
 }
 function cmmRecevoir(snap){
   var m=cmmMoi();if(!m||m!==CMM.uid)return;
+  CMM.essais=0;
   var L={}, neufs=[];
   snap.forEach(function(d){
     var c=Object.assign({id:d.id},d.data()||{});
@@ -992,7 +1001,9 @@ async function cmmPartagerEnvoyer(){
   // L'écoute démarre à la connexion (la pastille du menu, les bulles), s'arrête à la déconnexion.
   if(typeof enterApp==='function'){var bE=enterApp;enterApp=function(){
     var r=bE.apply(this,arguments);setTimeout(function(){if(currentUser)cmmDemarrer()},2500);return r}}
-  if(typeof logout==='function'){var bL=logout;logout=function(){cmmArreter();return bL.apply(this,arguments)}}
+  if(typeof logout==='function'){var bL=logout;logout=function(){cmmArreter();CMM.essais=0;return bL.apply(this,arguments)}}
+  // Le réseau revenu : l'écoute tombée sur une erreur passagère repart tout de suite.
+  window.addEventListener('online',function(){if(!CMM.on&&CMM.ko==='reseau'&&typeof currentUser!=='undefined'&&currentUser){clearTimeout(CMM.tR);cmmDemarrer()}});
   // Quitter la rubrique : « écrit… » s'efface, l'écoute de la conversation s'arrête, la page reprend sa forme.
   var bR=renderCommu;
   renderCommu=function(){

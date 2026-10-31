@@ -242,7 +242,8 @@ function swnWeekend(d,N,P,now,neuf){
   N.nv['sw:w:'+W.ferme]=now;
 }
 // Une fois par position ouverte sans stop (celles qui arrivent ensemble : une seule notification). La clé d'une position qui
-// reste sans stop est rafraîchie au bout de cinq jours : la cloche efface celles de plus de dix jours.
+// reste sans stop est rafraîchie au bout de cinq jours : la veille efface ses clés de plus de dix jours (swnVeiller ; la cloche ne
+// touche plus qu'aux siennes depuis le 31 octobre 2026).
 function swnSansStop(d,N,P,now,neuf,o){
   var S=P.filter(function(p){return p&&p.id&&!swNum(+p.stop)}),nouv=[];
   S.forEach(function(p){var k='sw:s:'+p.id;if(!N.nv[k])nouv.push(p);else if(now-N.nv[k]>5*864e5){N.nv[k]=now;o.ecrire=true}});
@@ -257,6 +258,7 @@ function swnSansStop(d,N,P,now,neuf,o){
    passant en mode Swing. */
 function swnVeiller(){
   if(typeof currentUser==='undefined'||!currentUser||typeof getUserData!=='function'||typeof notifEtat!=='function')return;
+  if(typeof adminVueActive==='function'&&adminVueActive())return;   // la vue lecture seule d'un membre (admin)
   if(!swnSwing())return;
   var d=getUserData();if(!d)return;
   var N=notifEtat(d);if(N.swing===false)return;

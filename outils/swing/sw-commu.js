@@ -412,6 +412,7 @@ async function swmPublier(){
     soc.imgs=[]; soc.img=null; sf.certImg=null; sf.att=null; sf.joindre=false; sf.payId=null; sf.chalId=null; sf.ev=null; sf.dans=''; sf.dansMain=false; sf.spId=null; SWM.pkTout=false;
     var t2=document.getElementById('sf-ta'); if(t2)t2.value='';
     sf.pubie=ref.id;
+    if(typeof notifPostNeuf==='function')notifPostNeuf(ref.id);   // la cloche suit tout de suite ses likes (outils/barre/barre.js)
     if(sf.sec&&sf.sec!=='tout'&&sf.sec!==cmSecDe(cat))sf.sec=cmSecDe(cat);
     if(sf.filtre==='favoris')sf.filtre='tous';
   }catch(e){jdAlerte({titre:'Publication impossible',texte:e.code==='permission-denied'?'Les règles Firestore de la Communauté ne sont pas encore publiées.':'Ta publication n’a pas pu être enregistrée. Réessaie dans un instant.'+(e.message?' (Détail : '+e.message+')':''),type:'err'})}

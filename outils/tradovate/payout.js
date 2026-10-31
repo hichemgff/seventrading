@@ -80,6 +80,7 @@ function tvpSoldes(nom,L){
 }
 function tvpNotifier(nom,P){
   if(!tvpVoir())return;
+  if(typeof adminVueActive==='function'&&adminVueActive())return;   // la vue lecture seule d'un membre (admin)
   var data=getUserData();if(!data||typeof notifEtat!=='function')return;
   var N=notifEtat(data);N.nv=N.nv&&typeof N.nv==='object'?N.nv:{};
   var cle='tvp:'+nom+'|'+P.id;if(N.nv[cle])return;
