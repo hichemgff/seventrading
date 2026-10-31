@@ -168,6 +168,10 @@ function eqIco(k){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(EQ_ICO[
 function eqE(s){return typeof esc==='function'?esc(s):String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function eqAuj(){return typeof todayISO==='function'?todayISO():new Date().toISOString().slice(0,10)}
 function eqDecale(iso,n){var d=new Date(iso+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
+// La journée de l'équation, dite depuis aujourd'hui : « aujourd’hui », « demain », « hier », sinon « ce jour-là ».
+function eqCeJour(k){var a=eqAuj();k=k||EQ.k;return k===a?'aujourd’hui':k===eqDecale(a,1)?'demain':k===eqDecale(a,-1)?'hier':'ce jour-là'}
+// « de » devant un nom, élidé devant une voyelle ou un h : « Taille normale d’Apex EOD 50K », « de Tradeday 50K #1 ».
+function eqDe(n){n=String(n==null?'':n);return (/^[aeiouhàâäéèêëîïôöùûüœæ]/i.test(n)?'d’':'de ')+n}
 function eqDow(iso){return new Date(String(iso).slice(0,10)+'T12:00:00Z').getUTCDay()}
 function eqDate(iso,o){return new Date(iso+'T12:00:00Z').toLocaleDateString('fr-FR',Object.assign({timeZone:'UTC'},o||{weekday:'long',day:'numeric',month:'long'}))}
 function eqPlur(n,s,p){return n+' '+(n>1?(p||s+'s'):s)}
@@ -2249,8 +2253,29 @@ function eqDecaler(n){eqAller(eqDecale(EQ.k,n))}
 var EQ_MQ=window.matchMedia?matchMedia('(max-width:860px)'):null;
 function eqMob(){return !!(EQ_MQ&&EQ_MQ.matches)}
 if(EQ_MQ){var eqMqSuit=function(){if(EQ.ouvert)eqRendre()};if(EQ_MQ.addEventListener)EQ_MQ.addEventListener('change',eqMqSuit);else if(EQ_MQ.addListener)EQ_MQ.addListener(eqMqSuit)}
+/* Une valeur tapée, puis Tab ou un clic ailleurs (31 octobre 2026) : le change part pendant que le focus s'en va — le navigateur
+   l'a déjà rendu à <body>. Rendre à cet instant remplacerait le contrôle qui prend le focus ou le clic : le focus tombait sur
+   <body>, le clic sur un autre − / + était perdu. La saisie s'écrit donc tout de suite (eqCptSet, eqTailleSet…), le rendu attend
+   la fin du geste : la souris relevée, son clic passé (pointerup) ; sinon la fin de la tâche — Tab : le focus est arrivé (eqRendre
+   le retrouve par son data-f) ; un doigt : son clic part avec le mousedown. Entrée garde le focus dans le champ : rendu aussitôt. */
+var EQ_GESTE={chg:null,bas:false};
+document.addEventListener('change',function(e){if(!EQ.ouvert)return;var c=e.target;EQ_GESTE.chg=c;setTimeout(function(){if(EQ_GESTE.chg===c)EQ_GESTE.chg=null},0)},true);
+document.addEventListener('change',function(e){if(EQ_GESTE.chg===e.target)EQ_GESTE.chg=null});
+document.addEventListener('pointerdown',function(e){EQ_GESTE.bas=e.button===0&&e.pointerType!=='touch'},true);
+function eqGesteFin(){if(!EQ_GESTE.bas)return;EQ_GESTE.bas=false;if(EQ.rDiff)setTimeout(eqRendreDiff,0)}
+['pointerup','pointercancel','keydown'].forEach(function(t){document.addEventListener(t,eqGesteFin,true)});
+window.addEventListener('blur',eqGesteFin);
+function eqRendreTenu(el,quoi){
+  var c=EQ_GESTE.chg;if(!c||!el||c===document.activeElement||!el.contains(c)||(c.tagName!=='INPUT'&&c.tagName!=='TEXTAREA'))return false;
+  if(EQ.rDiff!=='tout')EQ.rDiff=quoi;
+  if(!EQ_GESTE.bas)setTimeout(eqRendreDiff,0);
+  return true;
+}
+function eqRendreDiff(){var q=EQ.rDiff;if(!q)return;EQ.rDiff=null;if(q==='cfg')eqCfgMaj();else eqRendre()}
 function eqRendre(){
   var el=document.getElementById('eq');if(!el||!EQ.ouvert)return;
+  if(eqRendreTenu(el,'tout'))return;
+  EQ.rDiff=null;
   // Le focus revient à son équivalent (data-f) après le rendu.
   var a=document.activeElement,fo=a&&el.contains(a)?a.getAttribute('data-f'):null,sel=null;
   if(fo&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT'))try{sel=[a.selectionStart,a.selectionEnd]}catch(_){}
@@ -2574,7 +2599,7 @@ function eqReponsesHTML(S,mode){
   var F={},ordre=[];I.forEach(function(i){var t=eqFenTxt(i);if(F[t]==null){F[t]=0;ordre.push(t)}F[t]++});
   var fen=ordre.length?ordre.reduce(function(a,t){return F[t]>F[a]?t:a},ordre[0]):eqFenDef().t;
   var Mc=A.macro&&A.macro.R,pl=Mc&&Mc.plans&&Mc.plans.filter(function(x){return !auj||x.ts>Date.now()-15*60e3})[0];
-  var s1=ordre.length>1?'selon le compte':'tes heures',s2=pl?pl.nom+' '+pl.hm+' · '+eqAnnCourt(pl):EQ.src.agenda.e==='ok'?'pas d’annonce forte aujourd’hui':'';
+  var s1=ordre.length>1?'selon le compte':'tes heures',s2=pl?pl.nom+' '+pl.hm+' · '+eqAnnCourt(pl):EQ.src.agenda.e==='ok'?'pas d’annonce forte '+eqCeJour():'';
   T.push({k:'fen',i:'horloge',t:'Ta fenêtre',v:fen||'—',s:[s1].concat(s2?[s2]:[]),go:'Voir',vo:pl?'macro':'heure',
     lab:'Ta fenêtre : '+(fen||'—')+', '+s1+(s2?'. '+(pl?pl.nom+' à '+pl.hm+' : '+eqAnnCourt(pl):s2):'')+'. Voir sa fiche.'});
   var vide=!eqActifs().length?'<div class="eq-rp vide"><b>Aucun compte actif</b><small>Ta taille et ton entrée se calculent compte par compte.</small></div>':'';
@@ -2589,11 +2614,13 @@ function eqReponsesHTML(S,mode){
         +'<span class="eq-rp-go" aria-hidden="true">'+eqIco(x.vo?'fleche':'crayon')+x.go+'</span></button>'}).join('')+vide+'</div>';
 }
 // Un clic sur une réponse : « Ton plan, compte par compte » vient sous la barre, le focus sur la case de la première ligne ; la
-// colonne s'éclaire un instant (pas en mouvement réduit). La pastille du feu reste allumée dans le sommaire.
+// colonne s'éclaire un instant (pas en mouvement réduit). La pastille du feu reste allumée dans le sommaire. Au doigt, le focus
+// va au premier − / + plutôt qu'au champ : le clavier du téléphone ne s'ouvre pas, le geste attendu est − / +.
+function eqDoigt(){return !!(window.matchMedia&&matchMedia('(pointer:coarse)').matches)}
 function eqPlanVoir(col){
   var s=document.getElementById('eq-cj-s');if(!s)return;
   try{s.scrollIntoView({block:'start',behavior:eqCalme()?'auto':'smooth'})}catch(_){s.scrollIntoView(true)}
-  var c=s.querySelector('.eq-pl-r:not(.tous) [data-col="'+col+'"]'),b=c&&(c.querySelector('input')||c.querySelector('button:not([disabled])'));
+  var c=s.querySelector('.eq-pl-r:not(.tous) [data-col="'+col+'"]'),b=c&&((!eqDoigt()&&c.querySelector('input'))||c.querySelector('button:not([disabled])'));
   if(b)try{b.focus({preventScroll:true})}catch(_){}
   EQ.navOn=EQ.navLock='eq-haut-s';eqNavMaj();
   if(!eqCalme()){var k='eq-pl-flash-'+col;s.classList.add(k);clearTimeout(EQ.tFlashPl);EQ.tFlashPl=setTimeout(function(){var x=document.getElementById('eq-cj-s');if(x)x.classList.remove(k)},1200)}
@@ -2667,9 +2694,10 @@ function eqHautHTML(){
         +(S.parForme?'<p class="eq-retenu forme">'+eqIco('coeur')+'<span>Ta forme ('+eqE(EQ_FORME_P.opts[S.forme].toLowerCase())+') '+(S.forme===0?'met la journée au stop : aucune entrée.':'limite le feu à la prudence : demi-taille au plus.')+'</span></p>'
           :S.retenu?'<p class="eq-retenu">'+eqIco('alerte')+'<span>La journée seule (sans ton clip'+(S.nNotes===10?' ni ta branche':'')+') est '+(S.feu==='stop'?'au stop':'en prudence')+' : le feu ne peut pas être plus clément, même avec une petite taille.</span></p>':'')
       +'</div></div>'
-    +'<div class="eq-hd">'+eqScoreAnneauHTML(S,112)+'<div class="eq-hd-a">'+actions+'</div></div>'
-    // Les réponses du plan (une fiche écrite avant la refonte, sur 24, n'en a pas).
+    // Les réponses du plan (une fiche écrite avant la refonte, sur 24, n'en a pas) avant le score et les actions : on lit son
+    // plan, puis on le valide — l'ordre du clavier et d'un lecteur d'écran ; sur ordinateur, la grille les place dessous.
     +(S.v1?'':eqReponsesHTML(S))
+    +'<div class="eq-hd">'+eqScoreAnneauHTML(S,112)+'<div class="eq-hd-a">'+actions+'</div></div>'
   +'</section>';
 }
 /* « Pourquoi ce feu » : la bande au-dessus des voyants — la stratégie de la fiche, « Comment c'est noté » (les trois feux, le
@@ -2978,7 +3006,7 @@ function eqPlLigneHTML(u,cols,PR,lg){
   var pr=pp?eqPlanReelLigne(pp,PR.auj,{selon:selon}):'';
   if(u.g){
     var g=u.g,gi=g.gi,ouv=!!EQ.grOuv[eqGrCle('plan',g.id)],reg='eq-plg-'+gi;
-    var mb=ouv?'<div class="eq-pl-gm" id="'+reg+'" role="group" aria-label="'+eqE('Les '+noms.length+' comptes de '+g.nom)+'">'+noms.map(function(nom){var q=I.findIndex(function(i){return i.nom===nom});
+    var mb=ouv?'<div class="eq-pl-gm" id="'+reg+'" role="group" aria-label="'+eqE('Les '+noms.length+' comptes '+eqDe(g.nom))+'">'+noms.map(function(nom){var q=I.findIndex(function(i){return i.nom===nom});
         if(q<0)return '';var i=I[q],a=acc[nom]||{};
         return '<div class="eq-pl-r mb" role="group" aria-label="'+eqE(eqNomCompte(nom)+', '+(EQ_PH[i.sect]||''))+'"><span class="eq-cj-lg"><i>'+((typeof fLogo==='function'&&fLogo(a.propFirm||'','sm'))||eqE(String(eqNomCompte(nom)).slice(0,1)))+'</i></span>'
           +'<span class="eq-cj-n"><b>'+eqE(eqNomCompte(nom))+'</b><small>'+(i.sect==='demo'?eqDemoPil():eqE(EQ_PH[i.type]||''))+'</small></span>'
@@ -3002,6 +3030,8 @@ function eqLotLigneHTML(cols,n){
     +cols.map(function(c){return '<div class="eq-pl-c" data-col="'+c+'"><span class="eq-pl-l" aria-hidden="true">'+EQ_PL_COL[c].l+'</span>'+eqLotCtlHTML(EQ_PL_COL[c].id,'tous','pl')+'</div>'}).join('')
     +'<i aria-hidden="true"></i></div>';
 }
+// La place de ↺ quand il n'y a rien à rendre : un bouton fantôme de la même taille, ni vu, ni lu, ni atteint au clavier.
+var EQ_RV='<button type="button" class="eq-cp-rv" tabindex="-1" aria-hidden="true" disabled></button>';
 /* Le réglage d'un lot de comptes (EQ.lots[cle] : 'tous' — tous les comptes du plan —, ou 'ch-j' — un groupe de conseil du
    chemin). Dans le chemin (pre 'ch'), pas de champ : Entrée y passe à l'étape suivante. */
 function eqLotCtlHTML(id,cle,pre){
@@ -3010,19 +3040,22 @@ function eqLotCtlHTML(id,cle,pre){
   var qui=nb>1?(tous?'de tes ':'de ces ')+nb+' comptes':'de ce compte',chacun=nb>1?(tous?'sur chacun de tes ':'sur chacun de ces ')+nb+' comptes':'sur ce compte';
   var man=noms.some(function(n){var x=eqCptVal(id,n);return x&&x.man});
   var bt=function(t,d,lab,dis){return '<button type="button" data-f="'+df+t+(d<0?'-m':'-p')+'" data-l="'+ce+'" onclick="eqLotPas(\''+id+'\',this.dataset.l,'+d+')" aria-label="'+eqE(lab)+'" data-tip="'+eqE(lab)+'"'+(dis?' disabled':'')+'>'+eqIco(d<0?'moins':'plus')+'</button>'};
-  var ret=function(t){return man?'<button type="button" class="eq-cp-r" data-f="'+df+t+'-r" data-l="'+ce+'" onclick="eqLotRetour(\''+id+'\',this.dataset.l)" aria-label="'+eqE('Revenir au conseil '+qui)+'" data-tip="Revenir au conseil de chacun">'+eqIco('retablir')+'</button>':''};
+  // ↺ garde sa place quand il n'y a rien à rendre (EQ_RV) : un réglage sur un compte ne fait ni grandir la ligne Tous, ni
+  // glisser les − / + d'un groupe du chemin (alignés à droite).
+  var ret=function(t){return man?'<button type="button" class="eq-cp-r" data-f="'+df+t+'-r" data-l="'+ce+'" onclick="eqLotRetour(\''+id+'\',this.dataset.l)" aria-label="'+eqE('Revenir au conseil '+qui)+'" data-tip="Revenir au conseil de chacun">'+eqIco('retablir')+'</button>':EQ_RV};
   var cap=function(t){return '<span class="eq-pl-att">'+t+'</span>'};
   if(id==='clipsize'){
     var ct=A.ct,ctS=ct==='micro'?'micro':ct==='mini'?'mini':'contrat',V=R.map(function(r){return r.clip||0}),a=Math.min.apply(null,V),b=Math.max.apply(null,V),eg=a===b;
     var champ=ch?cap(eqE(eg?(a?eqClipU(a,ct):'aucune entrée'):a+'–'+eqClipU(b,ct)))
       :'<input type="text" inputmode="numeric" data-f="'+df+'cl" data-l="'+ce+'" data-k="lot" data-id="clipsize" value="'+(eg?a:'')+'" placeholder="'+(eg?'—':a+'–'+b)+'" onchange="eqLotVal(\'clipsize\',this.dataset.l,this.value)" onkeydown="eqFleche(event,this)"'
-        +' aria-label="'+eqE('Taille du jour '+qui+', en '+eqClipMot(2,ct)+(eg?'':' (aujourd’hui de '+a+' à '+b+')'))+'"/>';
+        +' aria-label="'+eqE('Taille du jour '+qui+', en '+eqClipMot(2,ct)+(eg?'':' ('+eqCeJour()+' de '+a+' à '+b+')'))+'"/>';
     return '<div class="eq-cp-v">'+bt('cl',-1,'Un '+ctS+' de moins '+chacun,b<=0)+champ+bt('cl',1,'Un '+ctS+' de plus '+chacun,a>=999)+(ch?'':'<span>'+eqClipMot(b,ct)+'</span>')+ret('cl')+'</div>';
   }
   if(id==='branche'){
     var non=R.filter(function(r){return !r.stop}),ts=non.map(function(r){return r.au?5:r.conseil}),tx=function(t){return t>4?'T4+':'T'+t};
     var mn=non.length?Math.min.apply(null,ts):0,mx=non.length?Math.max.apply(null,ts):0;
-    var lab=non.length?'Attends <b>'+eqE(mn===mx?tx(mn):tx(mn)+' → '+tx(mx))+'</b>':'Aucune entrée';
+    // (« Attends » se tait dans la ligne Tous d'un petit téléphone : « Entrée » le dit déjà, et la ligne tient alors avec ↺)
+    var lab=non.length?'<span class="eq-pl-attm">Attends </span><b>'+eqE(mn===mx?tx(mn):tx(mn)+' → '+tx(mx))+'</b>':'Aucune entrée';
     return '<div class="eq-cp-v eq-cp-br">'+bt('br',-1,(non.length?'Une séquence plus tôt ':'Choisir quand même une branche ')+chacun,non.length&&mx<=1)
       +'<span class="eq-pl-att'+(man?' man':'')+(non.length?'':' stop')+'">'+lab+'</span>'+bt('br',1,'Une séquence plus tard '+chacun,!non.length||mn>=5)+ret('br')+'</div>';
   }
@@ -3031,7 +3064,7 @@ function eqLotCtlHTML(id,cle,pre){
     var Sx=R.map(function(r){return r.seuil||0}),sa=Math.min.apply(null,Sx),sb=Math.max.apply(null,Sx),eg2=sa===sb;
     var champ2=ch?cap(eqE(eg2?eqPts(sa,mk):PN(sa)+'–'+eqPts(sb,mk)))
       :'<input type="text" inputmode="decimal" data-f="'+df+'am" data-l="'+ce+'" data-k="lot" data-id="amplitude" value="'+(eg2?eqE(PN(sa)):'')+'" placeholder="'+(eg2?'—':eqE(PN(sa)+'–'+PN(sb)))+'" onchange="eqLotVal(\'amplitude\',this.dataset.l,this.value)" onkeydown="eqFleche(event,this)"'
-        +' aria-label="'+eqE('Amplitude '+qui+', en '+un+(eg2?'':' (aujourd’hui de '+PN(sa)+' à '+PN(sb)+')'))+'"/>';
+        +' aria-label="'+eqE('Amplitude '+qui+', en '+un+(eg2?'':' ('+eqCeJour()+' de '+PN(sa)+' à '+PN(sb)+')'))+'"/>';
     return '<div class="eq-cp-v">'+bt('am',-1,'Moins '+pd+' '+chacun,sb<=p)+champ2+bt('am',1,'Plus '+pd+' '+chacun,false)+(ch?'':'<span>'+eqUnite(mk)+'</span>')+ret('am')+'</div>';
   }
   return '';
@@ -3066,7 +3099,7 @@ function eqArbreChoixHTML(a,types,pre,clic){
 }
 /* « Ton point de départ » (31 octobre 2026) : ce dont Minotor part chaque matin, réglé une fois et gardé dans Ta stratégie — ta
    taille normale, compte par compte (eqProfil.taille ; un compte dont la Discipline fixe la taille reste en lecture seule), et
-   l'arbre (la séquence à attendre d'office, par type de compte présent). Les − / + du plan ne valent que pour aujourd'hui. */
+   l'arbre (la séquence à attendre d'office, par type de compte présent). Les − / + du plan ne valent que pour sa journée. */
 function eqDepartHTML(){
   var C=EQ.ctx||{},I=C.infos||[],d=getUserData()||{},P=eqProfilEff(d),Pv=eqProfil(d),T=Pv&&Pv.taille&&typeof Pv.taille==='object'?Pv.taille:{},ct=eqContrat(P),acc=d.accounts||{};
   var max=8,ouv=!!EQ.depPlus,L=ouv||I.length<=max?I:I.slice(0,max);
@@ -3076,11 +3109,11 @@ function eqDepartHTML(){
     var tete='<span class="eq-cj-lg"><i>'+((typeof fLogo==='function'&&fLogo(a.propFirm||'','sm'))||eqE(String(nm).slice(0,1)))+'</i></span><span class="eq-cj-n"><b>'+eqE(nm)+'</b><small>'+(i.sect==='demo'?eqDemoPil():eqE(EQ_PH[i.type]||''))+'</small></span>';
     if(i.baseSrc==='Ta discipline')return '<div class="eq-dep-l ro" role="group" aria-label="'+eqE(nm)+'">'+tete+'<span class="eq-dep-ro" data-tip="Ta Discipline fixe sa taille : elle se règle dans la Discipline.">'+eqE(eqClipU(i.base,ct))+' · fixée par ta Discipline</span></div>';
     return '<div class="eq-dep-l" role="group" aria-label="'+eqE(nm)+'">'+tete+'<div class="eq-cp-v">'
-        +'<button type="button" data-f="dep-tn-'+q+'-m" data-n="'+ne+'" onclick="eqTaillePas(this.dataset.n,-1)" aria-label="'+eqE('Taille normale de '+nm+' : '+eqClipU(Math.max(1,n-1),ct))+'"'+(n<=1?' disabled':'')+'>'+eqIco('moins')+'</button>'
-        +'<input type="text" inputmode="numeric" data-f="dep-tn-'+q+'" data-n="'+ne+'" data-k="dep" value="'+n+'" onchange="eqTailleVal(this.dataset.n,this.value)" onkeydown="eqFleche(event,this)" aria-label="'+eqE('Taille normale de '+nm+', en '+eqClipMot(2,ct))+'"/>'
-        +'<button type="button" data-f="dep-tn-'+q+'-p" data-n="'+ne+'" onclick="eqTaillePas(this.dataset.n,1)" aria-label="'+eqE('Taille normale de '+nm+' : '+eqClipU(Math.min(999,n+1),ct))+'"'+(n>=999?' disabled':'')+'>'+eqIco('plus')+'</button>'
+        +'<button type="button" data-f="dep-tn-'+q+'-m" data-n="'+ne+'" onclick="eqTaillePas(this.dataset.n,-1)" aria-label="'+eqE('Taille normale '+eqDe(nm)+' : '+eqClipU(Math.max(1,n-1),ct))+'"'+(n<=1?' disabled':'')+'>'+eqIco('moins')+'</button>'
+        +'<input type="text" inputmode="numeric" data-f="dep-tn-'+q+'" data-n="'+ne+'" data-k="dep" value="'+n+'" onchange="eqTailleVal(this.dataset.n,this.value)" onkeydown="eqFleche(event,this)" aria-label="'+eqE('Taille normale '+eqDe(nm)+', en '+eqClipMot(2,ct))+'"/>'
+        +'<button type="button" data-f="dep-tn-'+q+'-p" data-n="'+ne+'" onclick="eqTaillePas(this.dataset.n,1)" aria-label="'+eqE('Taille normale '+eqDe(nm)+' : '+eqClipU(Math.min(999,n+1),ct))+'"'+(n>=999?' disabled':'')+'>'+eqIco('plus')+'</button>'
         +'<span>'+eqClipMot(n,ct)+'</span>'
-        +(T[i.nom]?'<button type="button" class="eq-cp-r" data-f="dep-tn-'+q+'-r" data-n="'+ne+'" onclick="eqTailleSet(this.dataset.n,null)" aria-label="Revenir à la taille de ton compte" data-tip="Revenir à la taille de ton compte">'+eqIco('retablir')+'</button>':'')+'</div>'
+        +(T[i.nom]?'<button type="button" class="eq-cp-r" data-f="dep-tn-'+q+'-r" data-n="'+ne+'" onclick="eqTailleSet(this.dataset.n,null)" aria-label="Revenir à la taille de ton compte" data-tip="Revenir à la taille de ton compte">'+eqIco('retablir')+'</button>':EQ_RV)+'</div>'
       +'<em class="eq-dep-src'+(i.baseSrc==='Ta stratégie'?' ici':'')+'">'+eqE(SRC[i.baseSrc]||eqBaseMot(i.baseSrc))+'</em></div>';
   }).join('');
   var plus=I.length>max?'<button type="button" class="eq-cp-plusl" data-f="dep-plus" aria-expanded="'+ouv+'" onclick="eqDepPlusBascule()">'+(ouv?eqIco('moins')+'Replier':eqIco('plus')+'+ '+eqPlur(I.length-max,'compte'))+'</button>':'';
@@ -3091,8 +3124,8 @@ function eqDepartHTML(){
       +'<div class="eq-arb-ls">'+eqArbreChoixHTML(eqArbreNet(P.arbre),types,'dep','eqArbreChoisir')+'</div>'
       +(manq?'<button type="button" class="eq-lien" data-f="dep-strat" onclick="eqStratOuvrir()">'+eqIco('reglage')+'Les autres types : dans Ta stratégie</button>':'')+'</section>';
   }
-  return '<p class="eq-dep-t">'+eqIco('info')+'<span>Chaque matin, Minotor part de là, puis réduit selon le compte et la journée. Les − / + du plan ne valent que pour aujourd’hui.</span></p>'
-    +'<div class="eq-dep-g"><section class="eq-dep-s" aria-labelledby="eq-dep-th"><h3 id="eq-dep-th">Ta taille normale</h3><p>Ta taille sur un jour sans prudence, compte par compte.</p>'
+  return '<p class="eq-dep-t">'+eqIco('info')+'<span>Chaque matin, Minotor part de là, puis réduit selon le compte et la journée. Les − / + du plan ne valent que pour '+eqCeJour()+'.</span></p>'
+    +'<div class="eq-dep-g'+(arbre?'':' seul')+'"><section class="eq-dep-s" aria-labelledby="eq-dep-th"><h3 id="eq-dep-th">Ta taille normale</h3><p>Ta taille sur un jour sans prudence, compte par compte.</p>'
       +'<div class="eq-dep-ls">'+(lignes||'<p class="eq-cp-vide">Aucun compte visé.</p>')+'</div>'+plus+'</section>'+arbre+'</div>'
     +'<p class="eq-dep-p">'+eqIco('ok')+'Gardé dans Ta stratégie.</p>';
 }
@@ -3104,7 +3137,7 @@ function eqDepartVoir(){
   EQ.voir=null;EQ.voirRetour=null;EQ.mode='tab';EQ.chRev=false;EQ.depOuv=true;eqRendre();
   var z=document.getElementById('eq-dep');if(!z)return;
   try{z.scrollIntoView({block:'start',behavior:'auto'})}catch(_){}
-  var b=z.querySelector('input:not([disabled]),button:not([disabled])');if(b)try{b.focus({preventScroll:true})}catch(_){}
+  var b=z.querySelector(eqDoigt()?'button:not([disabled])':'input:not([disabled]),button:not([disabled])');if(b)try{b.focus({preventScroll:true})}catch(_){}
 }
 function eqComptesJourHTML(){
   var C=EQ.ctx||{},I=C.infos||[],acc=(getUserData()||{}).accounts||{},A=EQ.auto;if(!eqActifs().length)return '';
@@ -3356,7 +3389,7 @@ function eqCtlCompteHTML(id,info,q,pre){
     var x=eqCptVal('amplitude',nom),man=x&&x.man,v=r?r.seuil:(man?x.val:''),mk=C.mk||eqMk(),un=mk.u==='ticks'?'ticks':'points',pd=eqPts(eqAmpPasDe(mk),mk),p0=eqAmpPasDe(mk);
     var vm=r?Math.max(p0,eqArr(Math.round((r.seuil-p0)/p0)*p0,mk.tick)):null,vp=r?eqArr(Math.round((r.seuil+p0)/p0)*p0,mk.tick):null;
     ctl='<div class="eq-cp-v"><button type="button" data-f="'+f('am-'+q+'-m')+'" data-n="'+ne+'" onclick="eqAmpPas(this.dataset.n,-1)" aria-label="'+(pl&&vm!=null?eqE('Moins '+pd+' : '+eqPts(vm,mk)):'Moins '+eqE(pd))+'"'+tip('Moins '+pd)+'>'+eqIco('moins')+'</button>'
-      +'<input type="text" inputmode="decimal" data-f="'+f('am-'+q)+'" data-n="'+ne+'" data-k="cpt" data-id="amplitude" value="'+eqE(v===''?'':eqPts(v,mk,{nu:true}).replace(/\s/g,''))+'" placeholder="—" onchange="eqAmpVal(this.dataset.n,this.value)" onkeydown="eqFleche(event,this)" aria-label="Seuil d’amplitude de '+na+' en '+un+'"/>'
+      +'<input type="text" inputmode="decimal" data-f="'+f('am-'+q)+'" data-n="'+ne+'" data-k="cpt" data-id="amplitude" value="'+eqE(v===''?'':eqPts(v,mk,{nu:true}).replace(/\s/g,''))+'" placeholder="—" onchange="eqAmpVal(this.dataset.n,this.value)" onkeydown="eqFleche(event,this)" aria-label="Seuil d’amplitude '+eqDe(na)+' en '+un+'"/>'
       +'<button type="button" data-f="'+f('am-'+q+'-p')+'" data-n="'+ne+'" onclick="eqAmpPas(this.dataset.n,1)" aria-label="'+(pl&&vp!=null?eqE('Plus '+pd+' : '+eqPts(vp,mk)):'Plus '+eqE(pd))+'"'+tip('Plus '+pd)+'>'+eqIco('plus')+'</button><span>'+eqUnite(mk)+'</span>'
       +(man?'<button type="button" class="eq-cp-r" data-f="'+f('am-'+q+'-r')+'" data-n="'+ne+'" onclick="eqCptRetour(\'amplitude\',this.dataset.n)" aria-label="Revenir au seuil conseillé" data-tip="Revenir au seuil conseillé'+(r?' ('+eqPts(r.auto,mk)+')':'')+'">'+eqIco('retablir')+'</button>':'')+'</div>';
     // Le calcul de son seuil (« base 60 × semaine normale 1,04 × live 1,2 »), ou ta saisie face au conseil.
@@ -3366,7 +3399,7 @@ function eqCtlCompteHTML(id,info,q,pre){
     var y=eqCptVal('clipsize',nom),manC=y&&y.man;
     var ctU=A&&A.ct,ctS=ctU==='micro'?'micro':ctU==='mini'?'mini':'contrat',c0=r?r.clip:0;
     ctl='<div class="eq-cp-v"><button type="button" data-f="'+f('cl-'+q+'-m')+'" data-n="'+ne+'" onclick="eqClipPas(this.dataset.n,-1)" aria-label="'+(pl&&r?eqE('Un '+ctS+' de moins : '+(c0>1?eqClipU(c0-1,ctU):'aucune entrée')):'Un '+ctS+' de moins')+'"'+(pl&&r&&c0<=0?' disabled':'')+tip('Un '+ctS+' de moins')+'>'+eqIco('moins')+'</button>'
-      +'<input type="text" inputmode="numeric" data-f="'+f('cl-'+q)+'" data-n="'+ne+'" data-k="cpt" data-id="clipsize" value="'+eqE(r?r.clip:(manC?y.val:''))+'" placeholder="—" onchange="eqClipVal(this.dataset.n,this.value)" onkeydown="eqFleche(event,this)" aria-label="'+(pl?'Taille du jour de '+na+', en '+eqE(eqClipMot(2,ctU)):'Clip size du jour de '+na)+'"/>'
+      +'<input type="text" inputmode="numeric" data-f="'+f('cl-'+q)+'" data-n="'+ne+'" data-k="cpt" data-id="clipsize" value="'+eqE(r?r.clip:(manC?y.val:''))+'" placeholder="—" onchange="eqClipVal(this.dataset.n,this.value)" onkeydown="eqFleche(event,this)" aria-label="'+(pl?'Taille du jour '+eqDe(na)+', en '+eqE(eqClipMot(2,ctU)):'Clip size du jour '+eqDe(na))+'"/>'
       +'<button type="button" data-f="'+f('cl-'+q+'-p')+'" data-n="'+ne+'" onclick="eqClipPas(this.dataset.n,1)" aria-label="'+(pl&&r?eqE('Un '+ctS+' de plus : '+eqClipU(c0+1,ctU)):'Un '+ctS+' de plus')+'"'+tip('Un '+ctS+' de plus')+'>'+eqIco('plus')+'</button><span>'+eqClipMot(r?r.clip:1,ctU)+'</span>'
       +(manC?'<button type="button" class="eq-cp-r" data-f="'+f('cl-'+q+'-r')+'" data-n="'+ne+'" onclick="eqCptRetour(\'clipsize\',this.dataset.n)" aria-label="Revenir au conseil" data-tip="Revenir au conseil'+(r?' ('+r.conseil+')':'')+'">'+eqIco('retablir')+'</button>':'')+'</div>';
     fort=!!manC;
@@ -3466,7 +3499,7 @@ function eqGrLigneHTML(id,g){
     +'<b>'+eqE(g.nom)+'</b>'+(g.demo?eqDemoPil():'')+'<em class="eq-gr-nb">'+eqIco('lien')+n+' comptes</em><span class="eq-gr-ch">'+eqIco('chevron')+'</span></button>';
   var x=eqGrCtl(id,g),nvT=eqEstConseil(id,EQ.f)?'Conseil':nv==null?'à régler':eqP(id).opts[nv]+(nvs.length>1?' (le plus faible du groupe)':''),xf=/^Ta saisie/.test(x.dit||'');
   if(x.dit&&!xf)tete=tete.replace('<button type="button" class="eq-cp-n eq-gr-h"','<button type="button" class="eq-cp-n eq-gr-h" data-tip="'+eqE(x.dit)+'"');
-  var mb='<div class="eq-gr-m" id="'+reg+'" role="group" aria-label="'+eqE('Les '+n+' comptes de '+g.nom)+'"'+(ouv?'':' hidden')+'>'
+  var mb='<div class="eq-gr-m" id="'+reg+'" role="group" aria-label="'+eqE('Les '+n+' comptes '+eqDe(g.nom))+'"'+(ouv?'':' hidden')+'>'
     +(ouv?g.m.map(function(nom){var q=I.findIndex(function(i){return i.nom===nom});return q<0?'':eqCpLigneHTML(id,I[q],q)}).join(''):'')+'</div>';
   return '<div class="eq-cp grp'+(nv!=null?' n'+nv:'')+(ouv?' ouvert':'')+'"><div class="eq-cp-in">'+tete+x.ctl
     +'<i class="eq-cp-d'+(nv!=null?' n'+nv:'')+'" role="img" aria-label="'+eqE(nvT)+'" data-tip="'+eqE(nvT)+'"></i>'
@@ -3841,6 +3874,8 @@ function eqCfgFocus(){setTimeout(function(){var h=document.querySelector('#eq .e
 // Redessiner la stratégie seule (le tableau derrière ne bouge pas) ; le focus revient à son équivalent.
 function eqCfgMaj(){
   var z=document.getElementById('eq-cfg');if(!z||!EQ.cfg){eqRendre();return}
+  if(eqRendreTenu(document.getElementById('eq'),'cfg'))return;   // (une valeur tapée, puis Tab ou un clic : voir eqRendreTenu)
+  if(EQ.rDiff==='cfg')EQ.rDiff=null;
   var a=document.activeElement,fo=a&&z.contains(a)?a.getAttribute('data-f'):null,sc=z.scrollTop;
   z.outerHTML=eqCfgHTML();
   var z2=document.getElementById('eq-cfg');if(z2)z2.scrollTop=sc;
@@ -4294,7 +4329,7 @@ function eqTailleSet(nom,n){
   eqProfilEcrire(function(P){ct=eqContrat(P);var T=P.taille&&typeof P.taille==='object'?P.taille:{};
     if(v==null)delete T[nom];else T[nom]={n:v,ct:ct||null};
     if(Object.keys(T).length)P.taille=T;else delete P.taille});
-  var t=v==null?'Retour à la taille de ton compte':'Taille normale de '+eqNomCompte(nom)+' : '+eqClipU(v,ct)+' · gardée dans Ta stratégie';
+  var t=v==null?'Retour à la taille de ton compte':'Taille normale '+eqDe(eqNomCompte(nom))+' : '+eqClipU(v,ct)+' · gardée dans Ta stratégie';
   eqToast(t);eqDire(t);
 }
 function eqTaillePas(nom,d){
@@ -4385,7 +4420,7 @@ function eqHeureAjout(nom,q){
   if(!eqHhOK(de)||!eqHhOK(a)||de===a){eqToast('Indique une heure de début et une heure de fin');return}
   if(typeof compteFiche!=='function')return;
   eqFenAjouter([nom],de,a);
-  EQ.hAjout=null;eqToucher();eqRendre();eqToast('Horaires de '+eqNomCompte(nom)+' : '+de+' → '+a+' (aussi dans ta Discipline)');
+  EQ.hAjout=null;eqToucher();eqRendre();eqToast('Horaires '+eqDe(eqNomCompte(nom))+' : '+de+' → '+a+' (aussi dans ta Discipline)');
 }
 function eqHeureSuppr(nom,de,a){
   var F=typeof compteFiche==='function'?compteFiche(nom):null;if(!F)return;
@@ -4400,7 +4435,7 @@ function eqGrHeureAjout(gid){
   if(!eqHhOK(de)||!eqHhOK(a)||de===a){eqToast('Indique une heure de début et une heure de fin');return}
   if(typeof compteFiche!=='function')return;
   eqFenAjouter(g.m,de,a);
-  EQ.hAjoutG=null;eqToucher();eqRendre();eqToast('Horaires des '+g.m.length+' comptes de '+g.nom+' : '+de+' → '+a+' (aussi dans ta Discipline)');
+  EQ.hAjoutG=null;eqToucher();eqRendre();eqToast('Horaires des '+g.m.length+' comptes '+eqDe(g.nom)+' : '+de+' → '+a+' (aussi dans ta Discipline)');
 }
 function eqGrHeureSuppr(gid,de,a){
   var g=eqGrDe(gid);if(!g||typeof compteFiche!=='function')return;

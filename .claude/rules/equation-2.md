@@ -215,11 +215,16 @@ risqué, ni stop conseillé, ni chances de réussite.
   « Aucune entrée · + pour choisir quand même »), **Ton entrée** (« Attends T2 → T4 » — jamais coupé autour d'une flèche —, la piste T1 T4 en gris `.eq-rp-br`, « selon
   le compte · plus tard = plus sûr » ; seulement pour une stratégie à arbre), **Ton amplitude** (« 65 → 75 pts » ou « ≥ 65 pts »),
   **Ta fenêtre** (la plus fréquente des comptes, « selon le compte » ou « tes heures », la prochaine annonce forte « CPI et Core CPI
-  14:30 · à plat 14:25 → 14:45 » ; « Voir » ouvre la fiche Contexte macro, sinon Heure). Taille, entrée, amplitude : « Régler »
-  → `eqPlanVoir(col)` (le plan sous la barre, le focus sur la case de la première ligne, la colonne qui s'éclaire 1,2 s,
+  14:30 · à plat 14:25 → 14:45 », sinon « pas d'annonce forte aujourd'hui » — « demain », « hier », « ce jour-là » : `eqCeJour`, comme
+  tout ce que le plan dit de sa journée ; « Voir » ouvre la fiche Contexte macro, sinon Heure). Taille, entrée, amplitude : « Régler »
+  → `eqPlanVoir(col)` (le plan sous la barre, le focus sur la case de la première ligne — au doigt, `eqDoigt` (`pointer: coarse`),
+  sur son premier − / + : le clavier du téléphone ne s'ouvre pas, idem `eqDepartVoir` —, la colonne qui s'éclaire 1,2 s,
   `eq-pl-flash-<col>`, pas en mouvement réduit) ; depuis la fin du chemin, `eqPlanDepuisFin`. Tant que ta forme n'est pas dite,
   elles sont là avec « Avant ta forme : ton plan peut encore se réduire. » (`.eq-rps-att`) ; sans compte actif, « Aucun compte
   actif ». Leur libellé accessible dit tout. Pas de − / + dans le haut (un seul contrôle par réglage : les `data-f` restent uniques).
+  Dans la page, elles viennent **avant** le score et les actions (l'ordre du clavier et d'un lecteur d'écran : ta forme, les
+  réponses, « Valider mon plan », « Choisir mes comptes », « Refaire ») ; sur ordinateur la grille les met dessous (`'hv hd' 'rp
+  rp'`), sous 1 180 px elles passent avant le score (`'hv' 'rp' 'hd'`), comme au téléphone.
 - **Où va le plan** (`eqHdTexteHTML`, sous « Valider mon plan ») : « Il ira sur tes 6 comptes et dans ta Discipline. » (tous tes
   comptes réels actifs), « Il ira sur 3 comptes… », « Aucun compte visé : il reste gardé pour la journée. », puis « Choisir mes
   comptes » ; sans compte actif, « Il reste gardé pour la journée. ». **Visés d'office : tous les comptes réels actifs**
@@ -240,7 +245,18 @@ risqué, ni stop conseillé, ni chances de réussite.
   son nom déplie ses comptes dans la ligne (`eqGrBascule('plan', …)`, `.eq-pl-gm`). Au clavier : ↑ ↓ dans un champ font − / +
   (`eqFleche`) ; chaque changement s'entend (`eqDireReglage` → `#eq-vif`) ; le focus reste (`data-f`). Sous 1 100 px, chaque
   ligne devient une carte : le titre de la colonne à gauche (`.eq-pl-l`, 72 px), les réglages tous alignés juste après (les −
-  l'un sous l'autre ; ↺ passe à la ligne s'il manque de place), ce qui demande l'attention dessous.
+  l'un sous l'autre ; le ↺ d'un compte paraît après le contrôle touché, à la ligne s'il manque de place : rien ne bouge sous le
+  doigt), ce qui demande l'attention dessous. **La ligne Tous garde la place de son ↺** (`EQ_RV`, un bouton fantôme invisible,
+  `.eq-cp-rv`, aussi aux groupes du chemin et au point de départ) : un réglage sur un compte ne la fait jamais grandir ; sous
+  430 px, ses unités et « Attends » se taisent (`.eq-pl-attm`) pour qu'elle tienne sur une ligne ; sous 355 px, le titre de chaque
+  réglage passe au-dessus et les réglages prennent toute la carte (remarque de la revue, 31 octobre 2026 : la première saisie
+  faisait sauter toute la liste de 46 px sous le doigt). Test : les + d'Apex immobiles à 390 et 360.
+- **Une valeur tapée, puis Tab ou un clic ailleurs** : le change part pendant que le focus s'en va (le navigateur l'a déjà rendu à
+  `<body>`) ; rendre à cet instant remplaçait le contrôle visé — le focus tombait sur la page, le clic sur un autre − / + (ou sur
+  « Valider mon plan », « Continuer » de Ta stratégie) était perdu. La saisie s'écrit tout de suite, **le rendu attend la fin du
+  geste** (`EQ_GESTE`, `eqRendreTenu` dans `eqRendre` et `eqCfgMaj`, `eqRendreDiff`) : la souris relevée (`pointerup`, après son
+  clic), sinon la fin de la tâche (Tab : le focus est arrivé, `eqRendre` le retrouve par son `data-f` ; un doigt : son clic part
+  avec le mousedown). Entrée garde le focus dans le champ : rendu aussitôt.
 - **La ligne « Tous tes comptes »** (`eqLotLigneHTML`, `eqLotCtlHTML(id, 'tous', 'pl')`, `EQ.lots.tous`) : − / + décalent chaque
   compte d'un cran **à partir de sa valeur** (`eqLotPas` : un live reste plus petit qu'un challenge ; un jour de stop, « − »
   choisit quand même la branche), une valeur tapée pose **la même pour tous** (`eqLotVal` ; vide = ↺), ↺ rend son conseil à
@@ -254,8 +270,10 @@ risqué, ni stop conseillé, ni chances de réussite.
   Discipline ») — **elle passe avant le clip du compte** (`eqInfoCompte` : la Discipline, puis la taille normale — ramenée au
   contrat, un mini = dix micros, `eqTailleNormale` —, puis `acc.clipSize`, puis le carnet ; `baseSrc` « Ta stratégie », dite
   « ta taille normale » dans le calcul). **Ton arbre** (`eqArbreChoixHTML(…, 'dep', 'eqArbreChoisir')`, les types de comptes
-  présents ; « Les autres types : dans Ta stratégie »). Messages : « Taille normale de Apex 50K : 3 micros · gardée dans Ta
-  stratégie », « Ton arbre : challenge en T2 · gardé dans Ta stratégie ». Les − / + du plan ne valent que pour aujourd'hui.
+  présents ; « Les autres types : dans Ta stratégie » ; sans arbre — ORB… —, la taille seule sur une colonne, `.eq-dep-g.seul`).
+  Une colonne sous 1 000 px, les noms passent à la ligne plutôt que d'être coupés. Messages : « Taille normale d'Apex 50K : 3 micros
+  · gardée dans Ta stratégie » (« de », « d' » devant une voyelle ou un h : `eqDe` — plan, fiches, point de départ, groupes,
+  horaires), « Ton arbre : challenge en T2 · gardé dans Ta stratégie ». Les − / + du plan ne valent que pour sa journée.
 - **La carte d'aide**, une seule fois (`eqAideHTML`, aujourd'hui, avec des comptes actifs ; `data.eqProfil.guide` = l'heure de
   « Compris », `eqAideFin` ; « Valider mon plan » la pose aussi) : « Ton plan est prêt. Règle ta taille et ton entrée ici avec −
   et + : ça vaut pour aujourd'hui. Pour les jours suivants, règle ton point de départ (taille normale, arbre). »
@@ -267,7 +285,7 @@ risqué, ni stop conseillé, ni chances de réussite.
   taille face au conseil ; à corriger si besoin. ») passe sous les comptes ; clip size et branche montrent 6 comptes, puis « + N
   comptes » (3 ailleurs) ; « Ton point de départ : taille normale et arbre ». Au chemin, chaque groupe de conseil du clip size, de
   la branche et de l'amplitude a ses − / + (`eqLotCtlHTML(id, 'ch-'+j, 'ch')`, sans champ : Entrée passe à l'étape ; ← → dans une case y
-  restent). Les petites lignes des voyants (`eqVoDet`) : le jour « +$273 en moyenne · −1 : CPI », le retracement « marché
+  restent ; ↺ garde sa place : les − / + des groupes restent alignés, le + touché ne glisse pas). Les petites lignes des voyants (`eqVoDet`) : le jour « +$273 en moyenne · −1 : CPI », le retracement « marché
   directionnel », « en rotation » ou « mixte ».
 - **Le style** : les − / + ronds de verre partout (`.eq-cp-v button`, champs aux gris d'Apple) ; la capsule de la branche
   (`.eq-cp-att`, `.eq-pl-att`) et les lignes du récapitulatif de Ta stratégie en gris, sans contour à la couleur de la famille ;

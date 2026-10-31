@@ -6,7 +6,8 @@
 // départ » (ta taille normale, gardée dans Ta stratégie, et l'arbre) ; « Pourquoi ce feu » au-dessus des voyants ; l'accueil de
 // la première fois ; la carte d'aide, une seule fois ; les comptes visés d'office (tous tes comptes réels, rien ne part avant
 // « Valider mon plan ») ; le chemin (− / + d'un groupe de comptes, les réponses au bout) ; 36 comptes ; ni natif ni title ; rien
-// qui déborde ; des cibles de 40 px au doigt ; le mouvement réduit.
+// qui déborde ; des cibles de 40 px au doigt ; le mouvement réduit. Après la revue : une valeur tapée puis Tab ou un clic (le focus
+// passe, le clic aussi), rien ne saute sous le doigt, l'ordre du clavier du haut, « Régler » au doigt, un autre jour, « d’ ».
 //   node eqplan.mjs [1440 900]   (et 1280 800, 390 844, 360 740 ; JD_CLAIR=1 en mode clair)
 // Les fonctions Vercel sont simulées ; l'heure est figée au mercredi 14 octobre 2026, 08:40 à Paris (un CPI à 14:30) ; le jeu
 // de données reprend celui d'equation.mjs (six comptes : Apex — sa Discipline fixe le clip à 2 et la fenêtre 15:30 → 18:00 —,
@@ -125,6 +126,9 @@ ok(T.entree&&nb(T.entree.v)==='Attends T2 → T4'&&T.entree.br==='T1,*T2,*T3,*T4
 ok(T.ampl&&nb(T.ampl.v)==='65 → 75 pts'&&nb(T.ampl.s[0])==='le mouvement à attendre avant d’entrer','ton amplitude : « '+(T.ampl&&nb(T.ampl.v))+' »');
 ok(T.fen&&nb(T.fen.v)==='15:30 → 17:30'&&nb(T.fen.s[0])==='selon le compte'&&/^CPI et Core CPI 14:30 · à plat 14:25 → 14:45$/.test(nb(T.fen.s[1]))&&T.fen.go==='Voir','ta fenêtre : « '+(T.fen&&nb(T.fen.v))+' » — '+(T.fen&&nb(T.fen.s.join(' | '))));
 ok(Object.values(T).every(x=>/\. (Régler compte par compte|Voir sa fiche)\.$/.test(x.lab))&&/^Ta taille : 1 micro au plus, conseil du jour sur 6 comptes\. Régler compte par compte\.$/.test(nb(T.taille.lab)),'chaque réponse est un bouton qui se dit en entier (« '+nb(T.taille.lab)+' »)');
+// Au clavier, le haut se lit dans l'ordre : les quatre réponses, puis « Valider mon plan », « Choisir mes comptes », « Refaire ».
+await p.focus('#eq-haut-s [data-f="h-haut"]');const tabs=[];for(let i=0;i<7;i++){await p.keyboard.press('Tab');tabs.push(await p.evaluate(()=>document.activeElement.getAttribute('data-f')))}
+ok(tabs.join(',')==='rp-taille,rp-entree,rp-ampl,rp-fen,go,h-rep,refaire','au clavier, le haut dans l’ordre du plan : '+tabs.join(' > '));
 await shot('forme');
 
 // ══════════ 3. Un clic sur une réponse : le plan, la bonne case ══════════
@@ -136,6 +140,12 @@ const v3=await p.evaluate(()=>{const s=document.getElementById('eq-cj-s'),t=docu
 ok(v3.dans&&v3.f==='pl-cl-0'&&v3.nav==='eq-haut-s'&&v3.haut>=-4&&v3.haut<=40,'« Régler » ta taille : le plan vient sous la barre ('+v3.haut+' px), le focus dans la taille du premier compte ('+v3.f+')');
 await p.click('#eq-haut-s [data-f="rp-entree"]');await pause(400);
 ok(await p.evaluate(()=>!!document.activeElement.closest('.eq-pl-r:not(.tous) [data-col="entree"]')),'« Régler » ton entrée : le focus dans l’entrée du premier compte');
+// Au doigt (pointer: coarse), « Régler » ta taille met le focus sur un − / + : le clavier du téléphone ne s'ouvre pas.
+const cdp=await p.context().newCDPSession(p);await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});await pause(200);
+await p.evaluate(()=>{document.getElementById('eq').scrollTop=0});await pause(100);await p.click('#eq-haut-s [data-f="rp-taille"]');await pause(400);
+const vd=await p.evaluate(()=>({c:matchMedia('(pointer:coarse)').matches,t:document.activeElement.tagName,f:document.activeElement.getAttribute('data-f')}));
+await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:false});await pause(200);
+ok(vd.c&&vd.t==='BUTTON'&&/^pl-cl-0-[mp]$/.test(vd.f||''),'au doigt, « Régler » ta taille : le focus sur un − / + du premier compte ('+vd.f+'), pas dans le champ');
 
 // ══════════ 4. Ton plan, compte par compte ══════════
 const pl=await p.evaluate(()=>{const s=document.getElementById('eq-cj-s'),tab=s.querySelector('.eq-pl-tab');
@@ -181,6 +191,16 @@ await p.click('#eq-cj-s [data-f="pl-am-0-r"]');await pause(150);
 await p.focus('#eq-cj-s [data-f="pl-cl-1"]');await p.keyboard.press('ArrowUp');await pause(200);
 ok((await cpt('TD-1','clipsize')||{}).val===2,'↑ dans la taille d’un Tradeday : 2 micros');
 await p.click('#eq-cj-s [data-f="pl-cl-1-r"]');await pause(150);
+// Une valeur tapée, puis Tab : le focus passe au contrôle suivant (le rendu attend qu'il y soit) ; puis une valeur tapée et un
+// clic direct sur le + d'un autre compte : les deux passent (le rendu attend que la souris soit relevée).
+await p.fill('#eq-cj-s [data-f="pl-cl-1"]','4');await p.keyboard.press('Tab');await pause(250);
+const sg=await p.evaluate(()=>({f:document.activeElement.getAttribute('data-f'),dans:!!document.activeElement.closest('#eq-cj-s'),v:document.querySelector('#eq-cj-s [data-f="pl-cl-1"]').value}));
+ok(sg.f==='pl-cl-1-p'&&sg.dans&&sg.v==='4'&&(await cpt('TD-1','clipsize')||{}).val===4,'une taille tapée puis Tab : Tradeday #1 à 4 micros, le focus sur son + ('+sg.f+'), jamais sur la page');
+await p.fill('#eq-cj-s [data-f="pl-cl-0"]','3');await p.click('#eq-cj-s [data-f="pl-cl-1-p"]');await pause(250);
+ok((await cpt('MT-APEX','clipsize')||{}).val===3&&(await cpt('TD-1','clipsize')||{}).val===5&&await focusF()==='pl-cl-1-p','une taille tapée puis un clic sur le + d’un autre compte : Apex à 3, Tradeday #1 à 5 (le clic n’est plus perdu)');
+await p.fill('#eq-cj-s [data-f="lot-tous-am"]','70');await p.keyboard.press('Tab');await pause(250);
+ok(await focusF()==='lot-tous-am-p'&&await p.evaluate(()=>Object.values(EQ.auto.amplitude.cpt).every(r=>r.seuil===70)),'la ligne Tous : une amplitude tapée puis Tab, 70 pts pour chacun, le focus sur son +');
+await p.click('#eq-cj-s [data-f="lot-tous-am-r"]');await pause(150);await p.click('#eq-cj-s [data-f="lot-tous-cl-r"]');await pause(150);
 await shot('plan');
 
 // ══════════ 5. « Tous tes comptes » : un cran sur chacun, une valeur pour tous ══════════
@@ -213,6 +233,13 @@ const d0=await p.evaluate(()=>{const nb=s=>String(s==null?'':s).replace(/[\u00A0
     ro:[...z.querySelectorAll('.eq-dep-l.ro')].map(l=>nb(l.textContent)),n:z.querySelectorAll('.eq-dep-l').length,arb:z.querySelectorAll('.eq-arb-p [role="radio"]').length}});
 ok(d0.ex==='true'&&d0.ctrl==='eq-dep'&&d0.vu&&d0.role==='region'&&/Chaque matin, Minotor part de là/.test(d0.t)&&/Gardé dans Ta stratégie/.test(d0.t),'« Ton point de départ » s’ouvre (aria-expanded, région)');
 ok(d0.n===6&&d0.ro.length===1&&/^Apex EOD 50K.*2 micros · fixée par ta Discipline$/.test(d0.ro[0])&&d0.arb===12,'une ligne par compte ; Apex en lecture seule (« '+d0.ro[0]+' ») ; l’arbre de trois types (12 choix)');
+const de6=await p.evaluate(()=>({dep:[...document.querySelectorAll('#eq-dep [data-k="dep"]')].map(i=>i.getAttribute('aria-label')).find(l=>/Alpha/.test(l))||'',pl:document.querySelector('#eq-cj-s [data-f="pl-cl-0"]').getAttribute('aria-label')}));
+ok(de6.dep==='Taille normale d’Alpha Zero 50K, en micros'&&de6.pl==='Taille du jour d’Apex EOD 50K, en micros','« d’ » devant une voyelle : « '+de6.dep+' », « '+de6.pl+' »');
+const coupes=()=>p.evaluate(()=>({cols:getComputedStyle(document.querySelector('#eq-dep .eq-dep-g')).gridTemplateColumns.split(' ').length,n:[...document.querySelectorAll('#eq-dep .eq-dep-l .eq-cj-n b')].filter(b=>b.scrollWidth>b.clientWidth+1).length}));
+const dc=await coupes();ok(!dc.n,'« Ton point de départ » : aucun nom de compte coupé');
+if(W>1100){await p.setViewportSize({width:940,height:H});await pause(300);const d940=await coupes();await p.setViewportSize({width:W,height:H});await pause(300);
+  ok(d940.cols===1&&!d940.n,'à 940 px, « Ton point de départ » sur une colonne, aucun nom coupé')}
+ok(await p.evaluate(()=>{const b=EQ.auto.branche;EQ.auto.branche=null;const h=eqDepartHTML();EQ.auto.branche=b;return /class="eq-dep-g seul"/.test(h)&&!/eq-dep-s ar/.test(h)}),'une stratégie sans arbre : ta taille normale seule, sur une colonne');
 await p.click('#eq-dep [data-f="dep-tn-1-p"]');await pause(250);
 let P1=await p.evaluate(()=>JSON.parse(JSON.stringify(getUserData().eqProfil.taille||null)));
 let td1=await p.evaluate(()=>({nb:0,c:EQ.auto.clipsize.cpt['TD-1'].conseil,b:EQ.auto.clipsize.cpt['TD-1'].base,src:EQ.ctx.infos.find(i=>i.nom==='TD-1').baseSrc,
@@ -226,6 +253,9 @@ const tdL=await ligne('Tradeday 50K #1');
 ok(tdL&&tdL.taille.v==='2'&&/taille normale/.test(tdL.taille.tip),'le plan suit (2 micros), la bulle dit « ta taille normale »');
 await p.click('#eq-dep [data-f="dep-tn-1-r"]');await pause(250);
 ok(await p.evaluate(()=>!getUserData().eqProfil.taille&&EQ.auto.clipsize.cpt['TD-1'].conseil===1),'↺ : la taille normale s’efface, retour au carnet');
+await p.fill('#eq-dep [data-f="dep-tn-2"]','5');await p.keyboard.press('Tab');await pause(300);
+ok(await focusF()==='dep-tn-2-p'&&await p.evaluate(()=>(getUserData().eqProfil.taille||{})['TD-2']&&getUserData().eqProfil.taille['TD-2'].n===5),'une taille normale tapée puis Tab : gardée (5 micros), le focus sur son +');
+await p.click('#eq-dep [data-f="dep-tn-2-r"]');await pause(250);
 // L'arbre : T2 pour les challenges.
 await p.click('#eq-dep [data-f="dep-arb-challenge-2"]');await pause(250);
 const ar=await p.evaluate(()=>({a:JSON.stringify(getUserData().eqProfil.arbre),apex:EQ.auto.branche.cpt['MT-APEX'].conseil,td:EQ.auto.branche.cpt['TD-2'].conseil,f:document.activeElement.getAttribute('data-f'),
@@ -270,8 +300,9 @@ const ch=await p.evaluate(()=>({dit:document.querySelector('#eq .eq-ch-d').textC
   dep:!!document.querySelector('#eq [data-f="ch-dep"]'),vo:!!document.querySelector('#eq [data-f="ch-vo-clipsize"]')}));
 ok(/− et \+ la règlent, la note suit/.test(ch.dit)&&ch.ctl>=1&&!ch.inp&&ch.dep&&ch.vo,'le chemin, à la taille : chaque groupe de comptes a son − / + (sans champ), « Régler compte par compte » et « Ton point de départ »');
 await shot('chemin_clip');
-await p.click('#eq [data-f="lot-ch-0-cl-p"]');await pause(250);
-ok(await p.evaluate(()=>Object.values(EQ.auto.clipsize.cpt).every(r=>r.clip===2&&r.man)&&EQ.mode==='pas'),'+ dans le chemin : chaque compte du groupe d’un micro (2), on reste à l’étape');
+const chX=()=>p.evaluate(()=>{const b=document.querySelector('#eq [data-f="lot-ch-0-cl-p"]');return b?Math.round(b.getBoundingClientRect().left):null});const chX0=await chX();
+await p.click('#eq [data-f="lot-ch-0-cl-p"]');await pause(250);const chX1=await chX();
+ok(await p.evaluate(()=>Object.values(EQ.auto.clipsize.cpt).every(r=>r.clip===2&&r.man)&&EQ.mode==='pas')&&chX1===chX0,'+ dans le chemin : chaque compte du groupe d’un micro (2), on reste à l’étape ; le + ne bouge pas ('+chX0+' → '+chX1+' px : ↺ a sa place)');
 await p.keyboard.press('ArrowRight');await pause(150);
 ok(await p.evaluate(()=>eqCheminEtapes()[EQ.pas]==='clipsize'),'→ sur un − / + du chemin ne change pas d’étape');
 await p.click('#eq [data-f="lot-ch-0-cl-r"]');await pause(200);
@@ -309,6 +340,15 @@ if(mobile){
   // « Ton point de départ » et « Reporter sur N comptes » se lisent en entier (ni coupés, ni sur deux lignes).
   const act=await p.evaluate(()=>[...document.querySelectorAll('#eq-cj-s .eq-pl-act>button>span')].map(s=>({t:s.textContent,coupe:s.scrollWidth>s.clientWidth+1,h:Math.round(s.getBoundingClientRect().height)})));
   ok(act.length===2&&act.every(x=>!x.coupe&&x.h<=22),'au téléphone, « Ton point de départ » et « '+(act[1]&&act[1].t)+' » en entier'+(act.some(x=>x.coupe||x.h>22)?' : '+JSON.stringify(act):''));
+  // Un + ne fait rien sauter sous le doigt : ↺ garde sa place dans la ligne Tous, qui ne grandit pas (ni à l'aller, ni au retour).
+  const pos=f=>p.evaluate(f=>{const b=document.querySelector('#eq [data-f="'+f+'"]'),e=document.getElementById('eq'),r=b.getBoundingClientRect();
+    return {x:Math.round(r.left),y:Math.round(r.top+e.scrollTop),tous:Math.round(document.querySelector('#eq-cj-s .eq-pl-r.tous').getBoundingClientRect().height)}},f);
+  const meme=(a,b)=>a.x===b.x&&a.y===b.y&&a.tous===b.tous;
+  await p.evaluate(()=>document.querySelector('#eq [data-f="pl-cl-0-p"]').scrollIntoView({block:'center'}));await pause(150);
+  const j0=await pos('pl-cl-0-p');await p.click('#eq [data-f="pl-cl-0-p"]');await pause(200);const j1=await pos('pl-cl-0-p');
+  const k0=await pos('pl-br-0-p');await p.click('#eq [data-f="pl-br-0-p"]');await pause(200);const k1=await pos('pl-br-0-p');
+  await p.click('#eq [data-f="pl-br-0-r"]');await pause(200);await p.click('#eq [data-f="pl-cl-0-r"]');await pause(200);const j2=await pos('pl-cl-0-p');
+  ok(meme(j0,j1)&&meme(k0,k1)&&meme(j0,j2),'au téléphone, un + sur la taille ou l’entrée d’Apex ne fait rien sauter (son + et la ligne Tous immobiles : '+[j0,j1,j2].map(o=>o.y+'/'+o.tous).join(' → ')+'), ↺ non plus');
 }
 if(carte){const cc=await p.evaluate(()=>{const r=document.querySelector('#eq-cj-s .eq-cj-l>.eq-cj-r'),l=r.querySelector('.eq-pl-l');return {th:getComputedStyle(document.querySelector('#eq .eq-pl-th')).display,l:l&&getComputedStyle(l).display}});
   ok(cc.th==='none'&&cc.l!=='none','sous 1 100 px : le plan en cartes, chaque réglage dit son nom');
@@ -318,6 +358,14 @@ if(carte){const cc=await p.evaluate(()=>{const r=document.querySelector('#eq-cj-
     return x.length?Math.max(...x)-Math.min(...x):99}));
   ok(al.every(e=>e<=1),'en cartes, les − de chaque carte l’un sous l’autre (écarts '+al.join(' et ')+' px)')}
 await p.evaluate(()=>{const s=document.getElementById('eq-cj-s');s.scrollIntoView({block:'start'})});await pause(200);await shot('plan_cartes');
+
+// Un autre jour, le plan ne dit pas « aujourd’hui » : demain (« ne valent que pour demain »), vendredi 16 (« ce jour-là »).
+const autreJour=async n=>{await p.evaluate(n=>eqAller(eqDecale(eqAuj(),n)),n);await pause(300);await p.clock.runFor(1500);await pause(300);
+  return p.evaluate(()=>{EQ.depOuv=true;eqRendre();return {fen:[...document.querySelectorAll('#eq-haut-s [data-f="rp-fen"] .eq-rp-s')].map(x=>x.textContent).join(' | '),dep:(document.querySelector('#eq-dep .eq-dep-t')||{}).textContent||''}})};
+const dj1=await autreJour(1),dj2=await autreJour(2);
+await p.evaluate(()=>{EQ.depOuv=false;eqAller(eqAuj())});await pause(300);await p.clock.runFor(1500);await pause(300);
+ok(/ne valent que pour demain\./.test(dj1.dep)&&/pas d’annonce forte ce jour-là/.test(dj2.fen)&&/ne valent que pour ce jour-là\./.test(dj2.dep)&&!/aujourd’hui/.test(dj1.fen+dj1.dep+dj2.fen+dj2.dep),
+  'un autre jour : « '+nb(dj1.dep).replace(/^.*Les/,'Les')+' » ; vendredi 16 : « '+nb(dj2.fen)+' »');
 
 // ══════════ 14. Le mouvement réduit ══════════
 await p.emulateMedia({reducedMotion:'reduce'});await pause(100);
