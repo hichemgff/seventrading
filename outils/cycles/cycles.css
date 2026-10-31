@@ -538,6 +538,8 @@ html.v2-calme #view-sim *,html.v2-calme #view-sim *::before,html.v2-calme #view-
   .cy2-tete h1{font-size:28px}
   /* la barre tient sur une rangée : le sommaire aux noms courts (il défile s'il le faut), le montant seul du cycle */
   html.v2 #view-sim .cy2-dock-b{gap:6px;padding:5px;border-radius:24px}
+  /* le voile de la barre collée couvre l'écran d'un bord à l'autre (comme celui des Statistiques au téléphone) */
+  html.v2 #view-sim .cy2-dock::before{-webkit-mask-image:none;mask-image:none}
   .cy2-somm-l{display:none}
   .cy2-somm-c{display:inline}
   html.v2 #view-sim .cy2-somm button{padding:0 11px;font-size:13px}

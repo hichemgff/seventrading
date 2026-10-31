@@ -101,12 +101,14 @@ réinvestir » (`#rv`, rendus dans `#sim-recap` ; `rvLier(recap)`) et « Tous te
   total (brut − remise + resets + activations + TVA = net) ; ce qui vaut zéro en une ligne grise. `cy2KsHTML`, `cy2ColonnesHTML` et
   leurs règles sont retirés du code : **ne pas remettre en vue « Tout le plan » ni les six instruments**.
 - **Les prop firms** : **« Tes prop firms »** ouvertes (`cy2TesDe` : celles du cycle affiché, celles où le membre a des comptes
-  réels, celles du plan proposé ; un membre neuf, **« Les mieux notées »**, les trois meilleures notes du comparateur), **figées pendant
+  réels, celles du plan proposé quand il propose des tranches — sans cagnotte, `P.choix` garde une firme en vue sans rien proposer :
+  elle ne compte pas ; un membre neuf, **« Les mieux notées »**, les trois meilleures notes du comparateur), **figées pendant
   la visite** (`CY2.tes`, clé = la visite, le cycle affiché, le mode : une firme ne saute jamais d'un groupe à l'autre sous le doigt ;
   recalculées à l'arrivée, au changement de cycle ou de mode) ; **« Les autres prop firms »** repliées derrière une bande de verre
   (`pf:autres`, quelques logos en avant-goût) ; chaque groupe dans l'ordre de `simGroupes`. **La recherche** « Rechercher une prop
   firm » (une capsule comme celle du comparateur : `cy2Cherche` / `cy2Filtrer`, le nom et les formules — `data-cy-g` — sans accents ;
-  rien n'est redessiné ; Échap et × l'effacent ; pendant une recherche les deux groupes montrent leurs cartes trouvées ; rien →
+  rien n'est redessiné ; Échap et × l'effacent ; pendant une recherche les deux groupes montrent leurs cartes trouvées et leurs
+  titres disent « N trouvées » ; rien →
   « Aucune prop firm ne s'appelle « … » » et « Le comparateur », qui reprend la recherche). **Toutes les cartes restent dans la page**
   (un groupe replié n'est que `hidden` : `pftout`, `pfcpf`, `swfirmes`, `demoargent` les lisent, la lecture Swing reste dans chaque
   carte) ; `:is(.cy2-f,.cy2-pf-g,.cy2-dis,…)[hidden]{display:none!important}`, sans quoi les `display` de la page battent le `hidden`.

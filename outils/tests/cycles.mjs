@@ -16,7 +16,10 @@ const W=+process.argv[2]||1440, H=+process.argv[3]||900, CLAIR=process.env.JD_CL
 const {p,errs,fin}=await ouvrir(8590+(W%7),W,H,false);
 let natives=0;p.on('dialog',d=>{natives++;d.dismiss()});
 const ok=(c,m)=>{console.log((c?'OK   ':'ÉCHEC ')+m);if(!c)process.exitCode=1};
-const shot=(n,full=true)=>p.screenshot({path:S+'shots/cy2_'+n+'_'+W+(CLAIR?'_clair':'')+'.png',fullPage:full});
+// une capture n'est pas un contrôle : sous une forte charge, la page entière à 1 440 (10 000 px de haut, flous compris) peut dépasser
+// le délai — on le dit, et les contrôles qui suivent s'exécutent quand même
+const shot=(n,full=true)=>p.screenshot({path:S+'shots/cy2_'+n+'_'+W+(CLAIR?'_clair':'')+'.png',fullPage:full,timeout:full?90000:30000})
+  .catch(e=>console.log('(capture '+n+' non prise : '+String(e.message).split('\n')[0]+')'));
 const attendre=(f,arg,ms=5000)=>p.waitForFunction(f,arg,{timeout:ms}).then(()=>true).catch(()=>false);
 // le défilement doit être posé avant de mesurer (une machine chargée peut encore défiler)
 const posee=()=>p.evaluate(()=>new Promise(r=>{let y=scrollY,n=0,k=0;const t=setInterval(()=>{if(scrollY===y)n++;else{n=0;y=scrollY}if(n>=3||++k>40){clearInterval(t);r()}},100)}));
@@ -225,13 +228,14 @@ await p.evaluate(()=>document.getElementById('cy2-pf-h').scrollIntoView({block:'
 await p.click('#cy2-pf-h [data-cy="pf:q"]');await p.keyboard.type('luc');await p.waitForTimeout(700);
 const vues=()=>p.evaluate(()=>[...document.querySelectorAll('#sim-cartes .cy2-f')].filter(c=>c.offsetParent&&!c.hidden).map(c=>c.dataset.cyF));
 const Q1=await p.evaluate(()=>({n:document.getElementById('cy2-pf-n').textContent,tg:document.querySelector('[data-cy="pf:autres"]').hidden,x:!document.querySelector('[data-cy="pf:qx"]').hidden,
-  f:document.activeElement&&document.activeElement.getAttribute('data-cy'),role:document.querySelector('[data-cy="pf:q"]').getAttribute('role')}));
+  f:document.activeElement&&document.activeElement.getAttribute('data-cy'),role:document.querySelector('[data-cy="pf:q"]').getAttribute('role'),gt:document.querySelector('#cy2-pf-gt em').textContent}));
 const V1=await vues();
-ok(V1.join()==='Lucid'&&Q1.n==='1 prop firm'&&Q1.tg&&Q1.x&&Q1.f==='pf:q'&&Q1.role==='searchbox','rechercher « luc » : Lucid seule, « 1 prop firm » annoncé, la bande cachée, × pour effacer, le focus reste au champ');
+ok(V1.join()==='Lucid'&&Q1.n==='1 prop firm'&&Q1.tg&&Q1.x&&Q1.f==='pf:q'&&Q1.role==='searchbox'&&Q1.gt==='1 trouvée','rechercher « luc » : Lucid seule (« '+Q1.gt+' »), « 1 prop firm » annoncé, la bande cachée, × pour effacer, le focus reste au champ');
 await shot('recherche',false);
 await p.keyboard.press('Escape');await p.waitForTimeout(350);
-const V2=await vues(), Q2=await p.evaluate(()=>({v:document.querySelector('[data-cy="pf:q"]').value,f:document.activeElement&&document.activeElement.getAttribute('data-cy'),tg:document.querySelector('[data-cy="pf:autres"]').hidden}));
-ok(Q2.v===''&&Q2.f==='pf:q'&&!Q2.tg&&V2.length===PF.tes.length,'Échap efface : tout revient ('+V2.length+' cartes, la bande des autres)');
+const V2=await vues(), Q2=await p.evaluate(()=>({v:document.querySelector('[data-cy="pf:q"]').value,f:document.activeElement&&document.activeElement.getAttribute('data-cy'),tg:document.querySelector('[data-cy="pf:autres"]').hidden,
+  gt:document.querySelector('#cy2-pf-gt em').textContent}));
+ok(Q2.v===''&&Q2.f==='pf:q'&&!Q2.tg&&V2.length===PF.tes.length&&Q2.gt===PF.tes.length+' firmes','Échap efface : tout revient ('+V2.length+' cartes, la bande des autres)');
 await p.keyboard.type('zzz');await p.waitForTimeout(700);
 const Q3=await p.evaluate(()=>{const r=document.querySelector('#sim-cartes .cy2-pf-rien');return {rien:!!r&&!r.hidden&&!!r.offsetParent,t:r?r.textContent.replace(/\s+/g,' '):'',n:document.getElementById('cy2-pf-n').textContent,cpf:!!(r&&r.querySelector('[data-cy="pf:cpf"]'))}});
 ok(Q3.rien&&/Aucune prop firm ne s’appelle « zzz »/.test(Q3.t)&&Q3.n==='Aucune prop firm'&&Q3.cpf&&!(await vues()).length,'« zzz » : « Aucune prop firm ne s’appelle « zzz » », le comparateur proposé');

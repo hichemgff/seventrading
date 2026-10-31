@@ -559,6 +559,9 @@ function cy2Filtrer(){
     if(ok){n++;if(gT&&gT.contains(c))nT++;else nA++}
   });
   var cherche=mots.length>0, set=function(e,h){if(e&&e.hidden!==h)e.hidden=h};
+  // le titre de « Tes prop firms » compte ce qui répond pendant une recherche (comme celui des autres), ses firmes sinon
+  var emT=tT&&tT.querySelector('em'), tT_=cherche?nT+' trouvée'+(nT>1?'s':''):cy2Pl(gT?gT.querySelectorAll('.cy2-f').length:0,'firme');
+  if(emT&&emT.textContent!==tT_)emT.textContent=tT_;
   if(cherche){
     set(gT,!nT);set(tT,!nT);set(gA,!nA);set(tg,true);
     set(tA,!nA||!gT);if(tA&&!tA.hidden){var em=tA.querySelector('em');if(em)em.textContent=nA+' trouvée'+(nA>1?'s':'')}
