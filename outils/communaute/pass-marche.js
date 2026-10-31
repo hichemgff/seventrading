@@ -26,9 +26,11 @@ var PSM_PAGES=[['vitrine','La vitrine des dieux','Vitrine'],['marche','Le march�
 var PSM_GENRES=[['tout','Tout'],['cadre','Cadres'],['banniere','Bannières'],['titre','Titres'],['citation','Citations'],['cert','Certificats'],
   ['avatar','Avatars'],['police','Typographies'],['ambiance','Ambiances']];
 var PSM_GENRE_NOM={cadre:'Cadre',banniere:'Bannière',titre:'Titre',citation:'Citation',cert:'Certificat',avatar:'Avatar',police:'Typographie',ambiance:'Ambiance'};
-var PSM_TRIS=[['rares','Les plus rares'],['prix','Les moins chers'],['recents','Les plus récents']];
+// Les tris : [clé, nom, nom court du téléphone].
+var PSM_TRIS=[['rares','Les plus rares','Rares'],['prix','Les moins chers','Moins chers'],['recents','Les plus récents','Récents']];
+// geste : un geste en cours par annonce (l:lid) ou par offre (o:oid) — un double clic n'ouvre pas deux fenêtres.
 var PSM={sess:'',ko:'',koOff:'',liste:null,ecoute:null,mes:null,achats:null,offR:null,offE:null,resE:{},lu:0,regle:null,t:0,essais:0,tRetry:0,
-  enVol:{},q:'',genre:'tout',tri:'rares',choix:'',px:{},sig:'',badge:0};
+  enVol:{},q:'',genre:'tout',tri:'rares',choix:'',px:{},sig:'',badge:0,geste:{}};
 // Un tirage par chargement de page : une trace d'une autre session a atteint le serveur (elle a été relue).
 PSM.sess=(function(){try{var a=new Uint32Array(2);crypto.getRandomValues(a);return a[0].toString(36)+a[1].toString(36)}catch(e){return Math.random().toString(36).slice(2,12)}})();
 if(typeof PSU!=='undefined'&&!PSU.ag2)PSU.ag2='vitrine';
@@ -80,6 +82,8 @@ function psmQuand(ms){
   var j=psmJourP(ms), auj=psmJourP(Date.now()), dem=psmJourP(Date.now()+864e5);
   return (j===auj?'aujourd’hui':j===dem?'demain':'le '+psmDate(ms))+' à '+psmHeure(ms);
 }
+// La fin d'une réservation, après « jusqu'à » : « 14:32 » le jour même, sinon « demain à 9:05 » (jamais l'heure seule d'un autre jour).
+function psmJusqua(ms){return psmJourP(ms)===psmJourP(Date.now())?psmHeure(ms):psmQuand(ms)}
 function psmNorm(s){return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase()}
 
 /* ═══ LES TRACES (users/{uid}.pass.mk) ═══
@@ -276,6 +280,7 @@ async function psmOffrir(L,px){
   if(L.res&&Date.now()<L.res.fin)return {err:'reservee'};
   if(psPossede(P,L.o))return {err:'deja'};
   px=Math.round(Number(px));var B=psmBornes(L.o);
+  if(!psmOffrable(L))return {err:'plancher'};
   if(!(px>=B.min&&px<L.px))return {err:'bornes',min:B.min,max:L.px-1};
   if(P.dr<px)return {err:'dr',manque:px-P.dr};
   var E=(PSM.offE||[]).filter(function(O){return O.etat==='ouverte'});
@@ -486,6 +491,11 @@ function psmSansRegle(){
 }
 
 /* ═══ L'ÉCOUTE DU MARCHÉ : les annonces ouvertes, en direct, seulement tant que la page est à l'écran ═══ */
+// La Néo-Agora et sa page du marché sont-elles à l'écran ? Une vue quittée par le menu reste dans la page, cachée : la présence
+// de #psm-page ne suffit pas, la vue, la rubrique et l'onglet comptent.
+function psmSurAgora(){return PSM_ON&&typeof currentView!=='undefined'&&currentView==='commu'&&typeof soc!=='undefined'&&soc.onglet==='pass'
+  &&typeof PSU!=='undefined'&&PSU.onglet==='agora'&&!!document.getElementById('psm-page')}
+function psmSurMarche(){return psmSurAgora()&&PSU.ag2==='marche'}
 function psmEcouter(){
   if(PSM.ecoute||!PSM_ON)return;
   var F=psmF(), db=psmDb();if(!F.onSnapshot||!F.query||!F.where||!F.collection||!db)return;
@@ -493,8 +503,9 @@ function psmEcouter(){
     PSM.ecoute=F.onSnapshot(F.query(F.collection(db,'marche'),F.where('etat','==','ouvert'),F.limit(200)),function(s){
       var l=[];s.forEach(function(x){var L=psmLire(x.id,x.data());if(L)l.push(L)});
       PSM.liste=l;
-      if(PSM.ko==='regle'){PSM.ko='';psmVueMaj()}else psmListeMaj();
-      if(!document.getElementById('psm-page'))psmTaire();
+      var ko=PSM.ko==='regle';if(ko)PSM.ko='';
+      if(!psmSurMarche()){psmTaire();return}   // la page n'est plus à l'écran : rien à redessiner, l'écoute s'arrête
+      if(ko)psmVueMaj();else psmListeMaj();
     },function(e){
       PSM.ecoute=null;
       if(psmRefus(e)){PSM.ko='regle';if(PSM.liste===null)PSM.liste=[];psmVueMaj()}
@@ -504,17 +515,50 @@ function psmEcouter(){
 function psmTaire(){if(PSM.ecoute){try{PSM.ecoute()}catch(e){}PSM.ecoute=null}}
 // Après chaque rendu de la Néo-Agora : l'écoute suit la page, le règlement se relance (20 s au moins entre deux).
 function psmApres(){
-  var sur=PSM_ON&&typeof currentView!=='undefined'&&currentView==='commu'&&typeof soc!=='undefined'&&soc.onglet==='pass'&&PSU.onglet==='agora'&&!!document.getElementById('psm-page');
-  if(sur&&PSU.ag2==='marche')psmEcouter();else psmTaire();
-  if(sur&&PSU.ag2!=='vitrine')psmRegler(20000);
+  if(psmSurMarche())psmEcouter();else psmTaire();
+  if(psmSurAgora()&&PSU.ag2!=='vitrine')psmRegler(20000);
+  psmSegCaler();
+}
+// Au téléphone, une bande de choix plus large que l'écran (les genres, le tri) : après un rendu, le choix coché revient en vue,
+// au milieu de sa bande (sans scrollIntoView, qui ferait défiler la page).
+function psmSegCaler(){
+  ['psm-genres','psm-tri'].forEach(function(id){var g=document.getElementById(id), on=g&&g.querySelector('[aria-checked=true]');if(!on||g.scrollWidth<=g.clientWidth+1)return;
+    var rg=g.getBoundingClientRect(), rb=on.getBoundingClientRect();g.scrollLeft+=rb.left-rg.left-(g.clientWidth-rb.width)/2});
 }
 function psmVueMaj(){try{if(typeof psMajVue==='function')psMajVue()}catch(e){}}
 // Les annonces qui changent : seulement les résultats (la recherche garde le focus et le curseur).
 function psmListeMaj(){
   var r=document.getElementById('psm-res');if(!r)return;
   var C=psCalc();if(!C)return;
+  var d=psmFocusLu();
   r.innerHTML=psmResHTML(C);
   var n=document.getElementById('psm-n');if(n)n.textContent=psmCompteTxt();
+  psmFocusRendu(d);
+}
+// Le focus d'un bouton redessiné (une annonce qui change en direct, un geste fini) : le même bouton de la même carte, sinon la
+// carte (son premier bouton, ou son état — « À toi » — qui reçoit le focus), sinon la carte venue à sa place ; jamais un champ.
+function psmCle(el){return el.hasAttribute('data-lid')?'l:'+el.getAttribute('data-lid'):'o:'+el.getAttribute('data-oid')}
+function psmFocusLu(){
+  var a=document.activeElement, pg=document.getElementById('psm-page');if(!a||!pg||!pg.contains(a)||a.matches('input,textarea'))return null;
+  var sec=a.closest('.ps-sec'), it=a.closest('[data-lid],[data-oid]'), its=sec?[].slice.call(sec.querySelectorAll('[data-lid],[data-oid]')):[];
+  return {sec:sec&&(String(sec.className).match(/psm-sec-[\w-]+/)||[])[0]||'',k:it?psmCle(it):'',n:its.indexOf(it),oc:a.getAttribute('onclick')||'',id:a.id||''};
+}
+function psmFocusRendu(d){
+  if(!d)return;var a=document.activeElement;if(a&&a!==document.body&&a!==document.documentElement)return;  // le focus est resté en place
+  var el=d.id?document.getElementById(d.id):null, sec=d.sec?document.querySelector('#psm-page .'+d.sec):null;
+  if(!el&&sec){
+    var its=[].slice.call(sec.querySelectorAll('[data-lid],[data-oid]')), it=d.k&&its.find(function(x){return psmCle(x)===d.k})||(d.n>=0&&its.length?its[Math.min(d.n,its.length-1)]:null), dans=it||sec;
+    el=d.oc&&[].slice.call(dans.querySelectorAll('[onclick]')).find(function(x){return x.getAttribute('onclick')===d.oc})||dans.querySelector('button')||dans.querySelector('[role=link][tabindex]');
+    if(!el&&it){el=it.querySelector('.ps-cs');if(el)el.setAttribute('tabindex','-1')}
+  }
+  if(el)try{el.focus({preventScroll:true})}catch(e){}
+}
+// Un geste à la fois par annonce (l:lid) ou par offre (o:oid), jusqu'à sa fin : un double clic n'ouvre pas deux fenêtres. À la
+// fin, le focus revient au bouton du geste (ou à ce qui l'a remplacé) s'il est tombé — la fenêtre de confirmation le rend au bouton
+// d'avant, que le direct a pu redessiner pendant qu'elle était ouverte.
+async function psmUnGeste(k,fn){
+  if(PSM.geste[k])return;PSM.geste[k]=1;var d=null;try{d=psmFocusLu()}catch(e){}
+  try{return await fn()}finally{delete PSM.geste[k];try{psmFocusRendu(d)}catch(e){}}
 }
 
 /* ═══ LA PAGE : la sous-navigation de la Néo-Agora ═══ */
@@ -577,14 +621,16 @@ function psmGenresVus(){
   if(!L.some(function(g){return g[0]===PSM.genre}))PSM.genre='tout';
   return L;
 }
+// Un choix [clé, nom, nom court] : au téléphone, le nom court (le nom entier reste celui que lit un lecteur d'écran).
 function psmSegHTML(id,lab,L,val,fn){
   return '<div class="ps-seg '+id+'" id="'+id+'" role="radiogroup" aria-label="'+esc(lab)+'" onkeydown="psSegTouche(event)">'+L.map(function(x){var on=val===x[0];
-    return '<button type="button" role="radio" aria-checked="'+on+'" tabindex="'+(on?0:-1)+'" class="'+(on?'on':'')+'" onclick="'+fn+'(\''+x[0]+'\')">'+x[1]+'</button>'}).join('')+'</div>';
+    return '<button type="button" role="radio" aria-checked="'+on+'" tabindex="'+(on?0:-1)+'" class="'+(on?'on':'')+'" onclick="'+fn+'(\''+x[0]+'\')"'
+      +(x[2]?' aria-label="'+esc(x[1])+'"><span class="psm-nl">'+x[1]+'</span><span class="psm-nc">'+x[2]+'</span>':'>'+x[1])+'</button>'}).join('')+'</div>';
 }
 function psmMarcheHTML(C){
-  var P=C.P;
+  var P=C.P, court=typeof matchMedia==='function'&&matchMedia('(max-width:640px)').matches;   // au téléphone, un texte indicatif qui tient
   return psSec('Le marché des traders','Ce que la Communauté met en vente, au prix de chacun. À chaque vente, la dîme d’Hermès (10 %) part en fumée.',
-      '<div class="psm-q" role="search">'+psI('loupe')+'<input id="psm-q" type="search" autocomplete="off" spellcheck="false" placeholder="Chercher un objet, un trader, une rareté" aria-label="Chercher un objet, un trader, une rareté" aria-controls="psm-res" value="'+esc(PSM.q)+'" oninput="psmChercher(this.value)"></div>'
+      '<div class="psm-q" role="search">'+psI('loupe')+'<input id="psm-q" type="search" autocomplete="off" spellcheck="false" placeholder="'+(court?'Objet, trader, rareté':'Chercher un objet, un trader, une rareté')+'" aria-label="Chercher un objet, un trader, une rareté" aria-controls="psm-res" value="'+esc(PSM.q)+'" oninput="psmChercher(this.value)"></div>'
       +psmSegHTML('psm-genres','Le genre d’objet',psmGenresVus(),PSM.genre,'psmGenre')
       +'<div class="psm-tri-l"><span aria-hidden="true">Trier</span>'+psmSegHTML('psm-tri','Trier les annonces',PSM_TRIS,PSM.tri,'psmTri')+'</div>'
       +'<p class="psm-n" id="psm-n" role="status">'+psmCompteTxt()+'</p>',
@@ -620,7 +666,9 @@ function psmResHTML(C){
     '<div class="psm-vide"><button type="button" class="ps-b" onclick="psmToutVoir()">Tout afficher</button></div>','psm-sec-vide');
   var achetables=L.filter(function(x){return x.vend!==moi&&!psmReserveAutre(x,moi)});
   var une=achetables.slice().sort(function(a,b){return psmScore(b)-psmScore(a)||b.cree-a.cree})[0];
-  var aff=achetables.filter(function(x){return x!==une}).sort(function(a,b){return a.px/psmRef(a.o)-b.px/psmRef(b.o)||b.cree-a.cree}).slice(0,3);
+  // les meilleures affaires : seulement sous le prix de la Néo-Agora (aucune, la section se tait)
+  var rel=function(x){return psmPrixPour(x,moi)/psmRef(x.o)};
+  var aff=achetables.filter(function(x){return x!==une&&rel(x)<1}).sort(function(a,b){return rel(a)-rel(b)||b.cree-a.cree}).slice(0,3);
   return (une?psmUneHTML(une,P):'')
     +(aff.length?psSec('Les meilleures affaires','Les prix les plus bas face à la Néo-Agora.','<ul class="psm-l psm-af">'+aff.map(function(x){return psmAffHTML(x,P)}).join('')+'</ul>','psm-sec-af'):'')
     +psSec('Toutes les annonces','','<div class="psm-c">'+L.map(function(x){return psmCarteHTML(x,P)}).join('')+'</div>','psm-sec-tout',
@@ -640,7 +688,7 @@ function psmUneHTML(L,P){
 }
 function psmAffHTML(L,P){
   var o=psObjet(L.o), R=PS_RARE[o.r], prix=psmPrixPour(L,psmMoi()), pct=psmPct(prix,psmRef(L.o));
-  return '<li class="psm-li"><span class="psm-v">'+psmVignette(L.o)+'</span>'
+  return '<li class="psm-li" data-lid="'+esc(L.id)+'"><span class="psm-v">'+psmVignette(L.o)+'</span>'
     +'<span class="psm-li-t"><b>'+esc(o.nom)+'</b><em><i class="ps-rd" style="--c:'+R.c+'"></i>'+R.nom+' · '+psmGenreNom(o.t)+' · '+esc(L.vps)+'</em></span>'
     +'<span class="psm-li-d"><span class="psm-li-px">'+psDr(prix)+(pct?'<em>'+pct+'</em>':'')+'</span>'+psmAchatBtn(L,P)+'</span></li>';
 }
@@ -655,15 +703,18 @@ function psmCarteHTML(L,P){
 function psmAchatBtn(L,P,grand){
   var moi=psmMoi(), o=psObjet(L.o);
   if(L.vend===moi)return '<span class="ps-cs ar">'+psI('agora')+'Ta mise en vente</span>';
-  if(psmReserveAutre(L,moi))return '<span class="ps-cs">'+psI('verrou')+'Réservé jusqu’à '+(psmJourP(L.res.fin)===psmJourP(Date.now())?'':psmDate(L.res.fin)+', ')+psmHeure(L.res.fin)+'</span>';
+  if(psmReserveAutre(L,moi))return '<span class="ps-cs">'+psI('verrou')+'Réservé jusqu’à '+psmJusqua(L.res.fin)+'</span>';
   if(psPossede(P,L.o))return '<span class="ps-cs fait">'+psI('coche')+'À toi</span>';
   var prix=psmPrixPour(L,moi), peut=P.dr>=prix, pour=psmPourMoi(L,moi);
   return '<button type="button" class="ps-b ps-recl'+(peut?'':' off')+'" onclick="psmAcheterClic(\''+esc(L.id)+'\',this)" aria-label="'+esc('Acheter '+o.nom+' à '+L.vps+' pour '+psNb(prix)+' deltas'+(pour?', le prix de ton offre':''))+'"'
     +(peut?'':' aria-disabled="true" data-tip="'+esc('Il te manque '+psNb(prix-P.dr)+' deltas')+'"')+'>'+(pour?'Ton prix · ':'')+'Acheter'+(grand?' · '+psDr(prix):'')+'</button>';
 }
+// « Faire une offre » : pas sur sa propre annonce, un objet déjà à soi, une annonce réservée, ni une annonce à son prix plancher
+// (une offre doit être plus basse que le prix demandé, et pas sous le plancher : il n'en reste aucune).
+function psmOffrable(L){return L.px>psmBornes(L.o).min}
 function psmOffreBtn(L,P,petit){
   var moi=psmMoi();
-  if(L.vend===moi||psPossede(P,L.o)||(L.res&&Date.now()<L.res.fin)||PSM.koOff==='regle')return '';
+  if(L.vend===moi||psPossede(P,L.o)||(L.res&&Date.now()<L.res.fin)||PSM.koOff==='regle'||!psmOffrable(L))return '';
   var O=(PSM.offE||[]).find(function(x){return x.lid===L.id&&x.etat==='ouverte'});
   if(O)return '<span class="ps-cs psm-of-att">Ton offre · '+psDr(O.px)+'</span>';
   return '<button type="button" class="'+(petit?'ps-lien':'ps-b')+'" onclick="psmOffrirClic(\''+esc(L.id)+'\')" aria-label="'+esc('Faire une offre pour '+psObjet(L.o).nom)+'">Faire une offre</button>';
@@ -780,12 +831,12 @@ function psmVentesHTML(C){
   var achats=L.filter(function(m){return m.k==='a'&&m.e!=='rendu'}).sort(parT);
   // le genre d'abord : deux objets peuvent porter le même nom (un cadre et un habillage « Marbre du parquet »)
   var ligne=function(m,sous,droite){var o=psObjet(m.o);
-    return '<li class="psm-li"><span class="psm-v">'+psmVignette(m.o)+'</span><span class="psm-li-t"><b>'+esc(o.nom)+'</b><em>'+psmGenreNom(o.t)+' · '+sous+'</em></span><span class="psm-li-d">'+droite+'</span></li>'};
+    return '<li class="psm-li" data-lid="'+esc(m.lid)+'"><span class="psm-v">'+psmVignette(m.o)+'</span><span class="psm-li-t"><b>'+esc(o.nom)+'</b><em>'+psmGenreNom(o.t)+' · '+sous+'</em></span><span class="psm-li-d">'+droite+'</span></li>'};
   var sEnV=enV.length?'<ul class="psm-l">'+enV.map(function(m){
       var A=(PSM.mes||[]).find(function(x){return x.id===m.lid}), res=A&&A.res&&now<A.res.fin?A.res:null, o=psObjet(m.o);
       var nO=(PSM.offR||[]).filter(function(x){return x.lid===m.lid&&x.etat==='ouverte'}).length;
       var sous=m.e==='envoi'?'En route vers le marché…':'Jusqu’au '+psmDate(A?A.exp:(m.ts||now)+PSM_JOURS*864e5)
-        +(res?' · réservé à '+esc(psmNom(res.a))+' à Δ '+psNb(res.px)+' jusqu’à '+psmQuand(res.fin):'')
+        +(res?' · réservé à '+esc(psmNom(res.a))+' à Δ '+psNb(res.px)+' jusqu’à '+psmJusqua(res.fin):'')
         +(nO?' · <button type="button" class="ps-lien psm-lien-o" onclick="psmPage(\'offres\')">'+psPl(nO,'offre')+'</button>':'');
       return ligne(m,sous,psDr(m.px)+(m.e==='ouvert'?'<button type="button" class="ps-b" onclick="psmRetirerClic(\''+esc(m.lid)+'\')" aria-label="'+esc('Retirer '+o.nom+' du marché')+'">Retirer</button>':''));
     }).join('')+'</ul>'
@@ -799,7 +850,7 @@ function psmVentesHTML(C){
       return ligne(m,m.e==='envoi'?'Achat en cours…':'Acheté à '+esc(m.q||'un trader')+' · '+psmDate(m.tf||m.tc||now),psDr(m.px||0))}).join('')+'</ul>','psm-sec-ac');
   return out;
 }
-async function psmRetirerClic(lid){
+function psmRetirerClic(lid){return psmUnGeste('l:'+lid,async function(){
   var m=psmTrace(psEtat(),lid);if(!m)return;var o=psObjet(m.o)||{nom:'cet objet'};
   var ok=typeof jdConfirmer==='function'?await jdConfirmer({titre:'Retirer '+o.nom+' du marché ?',texte:'Il revient tout de suite dans ton trésor. Les offres reçues pour lui sont refusées.',ok:'Retirer',annuler:'Le laisser en vente'}):true;
   if(!ok)return;
@@ -808,7 +859,7 @@ async function psmRetirerClic(lid){
   else if(r.err==='parti')psToast({t:'Trop tard',b:esc(o.nom)+' vient de partir : tes deltas arrivent.',ap:psI('drachme')});
   else if(r.err==='reseau')psToast({t:'Pas retiré',b:'Vérifie ta connexion, puis réessaie.',ap:psI('agora')});
   psmVueMaj();
-}
+})}
 
 /* ── Les offres ── */
 function psmOffresHTML(C){
@@ -818,12 +869,12 @@ function psmOffresHTML(C){
   var parC=function(a,b){return b.cree-a.cree};
   var R=(PSM.offR||[]).filter(function(x){return x.a===moi&&psObjet(x.o)&&(x.etat==='ouverte'||now-x.cree<7*864e5)}).sort(parC);
   var E=(PSM.offE||[]).filter(function(x){return x.de===moi&&psObjet(x.o)&&(x.etat==='ouverte'||now-x.cree<7*864e5)}).sort(parC);
-  var ligne=function(x,titre,sous,droite){return '<li class="psm-li psm-of '+x.etat+'"><span class="psm-v">'+psmVignette(x.o)+'</span><span class="psm-li-t"><b>'+titre+'</b><em>'+sous+'</em></span><span class="psm-li-d">'+droite+'</span></li>'};
+  var ligne=function(x,titre,sous,droite){return '<li class="psm-li psm-of '+x.etat+'" data-oid="'+esc(x.id)+'"><span class="psm-v">'+psmVignette(x.o)+'</span><span class="psm-li-t"><b>'+titre+'</b><em>'+sous+'</em></span><span class="psm-li-d">'+droite+'</span></li>'};
   var demande=function(lid){var m=psmTrace(P,lid);return m&&m.k==='v'?m.px:0};
   var sR=R.length?'<ul class="psm-l">'+R.map(function(x){var o=psObjet(x.o), d=demande(x.lid), A=(PSM.mes||[]).find(function(L){return L.id===x.lid});
       var dr=x.etat==='ouverte'?'<button type="button" class="ps-b ps-recl" onclick="psmAccepterClic(\''+esc(x.id)+'\',this)" aria-label="'+esc('Accepter l’offre de '+x.dps+' : '+psNb(x.px)+' deltas pour '+o.nom)+'">Accepter</button>'
           +'<button type="button" class="ps-lien" onclick="psmRefuserClic(\''+esc(x.id)+'\')" aria-label="'+esc('Refuser l’offre de '+x.dps)+'">Refuser</button>'
-        :x.etat==='acceptee'?'<span class="ps-cs fait">'+psI('coche')+'Acceptée'+(A&&A.res&&A.res.oid===x.id&&now<A.res.fin?' · réservé jusqu’à '+psmHeure(A.res.fin):'')+'</span>'
+        :x.etat==='acceptee'?'<span class="ps-cs fait">'+psI('coche')+'Acceptée'+(A&&A.res&&A.res.oid===x.id&&now<A.res.fin?' · réservé jusqu’à '+psmJusqua(A.res.fin):'')+'</span>'
         :'<span class="ps-cs">'+(x.etat==='annulee'?'Retirée':'Refusée')+'</span>';
       return ligne(x,'<span class="psm-of-q">'+esc(x.dps)+'</span> propose '+psDr(x.px),'pour '+esc(o.nom)+(d?' · tu demandes Δ '+psNb(d):'')+' · '+psmDate(x.cree),dr)}).join('')+'</ul>'
     :'<p class="ps-vide-t">Aucune offre reçue. Quand un trader propose un prix pour un de tes objets en vente, tu l’acceptes ou tu la refuses ici.</p>';
@@ -835,7 +886,7 @@ function psmOffresHTML(C){
           +(peut?'':' aria-disabled="true" data-tip="'+esc('Il te manque '+psNb(r.res.px-P.dr)+' deltas')+'"')+'>Acheter maintenant</button>'}
       else if(x.etat==='acceptee')dr='<span class="ps-cs">Réservation finie</span>';
       else dr='<span class="ps-cs">'+(x.etat==='annulee'?'Retirée':'Refusée')+'</span>';
-      var sous='pour '+esc(o.nom)+' · à '+esc(psmNom(x.a))+(x.etat==='acceptee'&&r&&psmPourMoi(r,moi)?' · réservé pour toi jusqu’à '+psmQuand(r.res.fin):' · '+psmDate(x.cree));
+      var sous='pour '+esc(o.nom)+' · à '+esc(psmNom(x.a))+(x.etat==='acceptee'&&r&&psmPourMoi(r,moi)?' · réservé pour toi jusqu’à '+psmJusqua(r.res.fin):' · '+psmDate(x.cree));
       return ligne(x,'Ton offre · '+psDr(x.px),sous,dr)}).join('')+'</ul>'
     :'<p class="ps-vide-t">Aucune offre envoyée. Sur une annonce, « Faire une offre » propose ton prix au vendeur : s’il accepte, l’objet t’est réservé 24 h.</p>';
   return psSec('Reçues','Accepter réserve l’objet 24 h à son auteur, à son prix ; les autres offres sur lui sont refusées.',sR,'psm-sec-or',
@@ -850,10 +901,8 @@ async function psmAnnonceFraiche(lid){
   var x=PSM.ecoute?(PSM.liste||[]).find(function(L){return L.id===lid}):null;if(x)return x;
   return await psmLireAnnonce(lid)||psmAnnonce(lid);
 }
-async function psmAcheterClic(lid,b){
-  if(b&&b.dataset.occ)return;
-  if(b)b.dataset.occ='1';
-  var L;try{L=await psmAnnonceFraiche(lid)}finally{if(b)delete b.dataset.occ}
+function psmAcheterClic(lid,b){return psmUnGeste('l:'+lid,async function(){
+  var L=await psmAnnonceFraiche(lid);
   var P=psEtat(), moi=psmMoi();
   if(!L||!psmVisible(L)){psToast({t:'Plus en vente',b:'Cette annonce vient de se fermer.',ap:psI('agora')});psmVueMaj();return}
   var o=psObjet(L.o), prix=psmPrixPour(L,moi);
@@ -869,13 +918,14 @@ async function psmAcheterClic(lid,b){
   if(r.err==='incertain'){psToast({t:'On vérifie ton achat',b:'La connexion a sauté : rien ne se perd, ton achat se règle dès qu’elle revient.',ap:psI('agora'),ms:4200});return}
   if(r.err==='dr'){psToast({t:'Il te manque '+psNb(r.manque)+' deltas',b:'Les défis, la piste et les succès en rapportent.',ap:psI('drachme')});return}
   if(r.err==='deja'){psToast({t:'Déjà à toi',b:esc(o.nom)+' est dans ton trésor.',ap:psApercuHTML(L.o,'s')});return}
-  if(r.err==='reservee'){psToast({t:'Réservé',b:'Un autre trader a la main sur cet objet jusqu’à '+psmQuand(L.res.fin)+'.',ap:psI('verrou')});return}
+  if(r.err==='reservee'){psToast({t:'Réservé',b:'Un autre trader a la main sur cet objet jusqu’à '+psmJusqua(L.res.fin)+'.',ap:psI('verrou')});return}
   if(r.err==='reseau'){psToast({t:'Pas acheté',b:'Vérifie ta connexion, puis réessaie.',ap:psI('agora')})}
-}
-async function psmOffrirClic(lid){
+})}
+function psmOffrirClic(lid){return psmUnGeste('l:'+lid,async function(){
   var L=await psmAnnonceFraiche(lid), P=psEtat();
   if(!L||!psmVisible(L)){psToast({t:'Plus en vente',b:'Cette annonce vient de se fermer.',ap:psI('agora')});psmVueMaj();return}
   var o=psObjet(L.o), B=psmBornes(L.o), sug=Math.max(B.min,Math.round(L.px*.85/10)*10);if(sug>=L.px)sug=B.min;
+  if(!psmOffrable(L)){psToast({t:'Déjà à son prix le plus bas',b:esc(o.nom)+' est à Δ '+psNb(L.px)+' : on ne peut pas proposer moins.',ap:psApercuHTML(L.o,'s')});psmVueMaj();return}
   if(typeof jdDemander!=='function')return;
   var v=await jdDemander({titre:'Ta proposition pour '+o.nom,texte:'Le vendeur demande Δ '+psNb(L.px)+'. S’il accepte, l’objet t’est réservé 24 h à ton prix.',
     type:'number',etiquette:'Ton prix en deltas',valeur:String(sug),ph:String(sug),ok:'Envoyer l’offre',annuler:'Annuler',requis:true});
@@ -885,32 +935,33 @@ async function psmOffrirClic(lid){
   if(r.ok){psToast({t:'Offre envoyée',b:esc(L.vps)+' la voit : s’il accepte, '+esc(o.nom)+' t’est réservé 24 h à Δ '+psNb(px)+'.',ap:psApercuHTML(L.o,'s')});psmVueMaj();return}
   var t={bornes:'Propose entre Δ '+psNb(B.min)+' et Δ '+psNb(L.px-1)+'.',dr:'Il te manque '+psNb(r.manque||0)+' deltas pour ce prix.',double:'Tu as déjà une offre en attente pour cet objet.',
     max:'Tu as déjà '+PSM_OFFRES+' offres en attente : retires-en une dans « Offres ».',deja:'Cet objet est déjà dans ton trésor.',reservee:'Cet objet est réservé à un autre trader pour l’instant.',
-    parti:'Cette annonce vient de se fermer.',regle:'Les offres ne sont pas encore ouvertes.',reseau:'L’offre n’est pas partie : vérifie ta connexion.'}[r.err]||'L’offre n’est pas partie.';
+    parti:'Cette annonce vient de se fermer.',regle:'Les offres ne sont pas encore ouvertes.',reseau:'L’offre n’est pas partie : vérifie ta connexion.',
+    plancher:'Cet objet est déjà à son prix le plus bas.'}[r.err]||'L’offre n’est pas partie.';
   if(typeof jdAlerte==='function')jdAlerte({titre:'Offre non envoyée',texte:t,type:'info'});
-}
-async function psmAccepterClic(oid,b){
+})}
+function psmAccepterClic(oid,b){return psmUnGeste('o:'+oid,async function(){
   var x=(PSM.offR||[]).find(function(O){return O.id===oid});if(!x)return;var o=psObjet(x.o)||{nom:'cet objet'};
   var ok=typeof jdConfirmer==='function'?await jdConfirmer({titre:'Accepter l’offre de '+x.dps+' ?',
     texte:o.nom+' lui est réservé 24 h à '+psNb(x.px)+' deltas : s’il l’achète, tu reçois '+psNb(psmNet(x.px))+' deltas (après la dîme d’Hermès). Les autres offres sur cet objet sont refusées.',ok:'Accepter',annuler:'Pas maintenant'}):true;
   if(!ok)return;
   if(b){b.setAttribute('aria-busy','true')}
   var r=await psmAccepter(oid);
-  if(r.ok)psToast({t:'Offre acceptée',b:esc(o.nom)+' est réservé à '+esc(x.dps)+' jusqu’à '+psmQuand(Date.now()+PSM_RES)+'.',ap:psApercuHTML(x.o,'s')});
+  if(r.ok)psToast({t:'Offre acceptée',b:esc(o.nom)+' est réservé à '+esc(x.dps)+' jusqu’à '+psmJusqua(Date.now()+PSM_RES)+'.',ap:psApercuHTML(x.o,'s')});
   else psToast({t:'Offre non acceptée',b:{vendue:'L’objet n’est plus en vente.',reservee:'L’objet est déjà réservé à un autre trader.',partie:'Cette offre n’est plus ouverte.'}[r.err]||'Vérifie ta connexion, puis réessaie.',ap:psI('agora')});
   await psmRegler(true);psmVueMaj();
-}
-async function psmRefuserClic(oid){
+})}
+function psmRefuserClic(oid){return psmUnGeste('o:'+oid,async function(){
   var x=(PSM.offR||[]).find(function(O){return O.id===oid});if(!x)return;
   if(await psmOffreEtat(oid,'refusee')){x.etat='refusee';psToast({t:'Offre refusée',b:esc(x.dps)+' le saura.',ap:psI('agora')})}
   else psToast({t:'Pas refusée',b:'Vérifie ta connexion, puis réessaie.',ap:psI('agora')});
   psmVueMaj();
-}
-async function psmRetirerOffreClic(oid){
+})}
+function psmRetirerOffreClic(oid){return psmUnGeste('o:'+oid,async function(){
   var x=(PSM.offE||[]).find(function(O){return O.id===oid});if(!x)return;
   if(await psmOffreEtat(oid,'annulee')){x.etat='annulee';psToast({t:'Offre retirée',b:'Elle ne compte plus.',ap:psI('agora')})}
   else psToast({t:'Pas retirée',b:'Vérifie ta connexion, puis réessaie.',ap:psI('agora')});
   psmVueMaj();
-}
+})}
 // Ouvrir « Vendre » avec un objet déjà choisi (le Trésor l'appelle).
 function psmVendreOuvrir(id){
   if(!PSM_ON)return false;
@@ -933,7 +984,13 @@ function psmVendreOuvrir(id){
   // Les onglets du Pass et son rendu : l'écoute du marché suit la page ; à l'ouverture du Pass, le règlement.
   if(typeof psOnglet==='function'){var bO=psOnglet;psOnglet=function(){var r=bO.apply(this,arguments);try{psmApres()}catch(e){}return r}}
   if(typeof psRendre==='function'){var bR=psRendre;psRendre=function(){var r=bR.apply(this,arguments);try{psmApres();psmRegler()}catch(e){}return r}}
-  if(typeof psTicMaj==='function'){var bT=psTicMaj;psTicMaj=function(){var r=bT.apply(this,arguments);try{if(PSM.ecoute&&!document.getElementById('psm-page'))psmTaire()}catch(e){}return r}}
+  if(typeof psTicMaj==='function'){var bT=psTicMaj;psTicMaj=function(){var r=bT.apply(this,arguments);try{if(PSM.ecoute&&!psmSurMarche())psmTaire()}catch(e){}return r}}
+  // Quitter la Communauté par le menu (sa vue reste dans la page, cachée) ou se déconnecter : l'écoute s'arrête tout de suite.
+  if(typeof switchView==='function'){var bS=switchView;window.switchView=function(v){var r=bS.apply(this,arguments);try{if(PSM.ecoute&&(v!=='commu'||!psmSurMarche()))psmTaire()}catch(e){}return r}}
+  if(typeof logout==='function'){var bX=logout;logout=function(){try{psmTaire()}catch(e){}return bX.apply(this,arguments)}}
+  // La vue du Pass redessinée (un geste fini, un règlement, un changement du Pass) : le focus d'un bouton du marché ne tombe pas,
+  // le genre et le tri choisis restent en vue dans leur bande.
+  if(typeof psMajVue==='function'){var bM=psMajVue;psMajVue=function(){var d=null;try{d=psmFocusLu()}catch(e){}var r=bM.apply(this,arguments);try{psmFocusRendu(d);psmSegCaler()}catch(e){}return r}}
   // Le Grand Livre : les mouvements du marché, l'objet par son identifiant (son nom d'aujourd'hui).
   if(typeof psTxLib==='function'){var bL=psTxLib;psTxLib=function(t){
     if(t&&typeof t.k==='string'&&t.k.indexOf('mk-')===0){var o=t.o&&psObjet(t.o);if(o){

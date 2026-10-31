@@ -497,8 +497,8 @@ function psAchatBtn(id,px,a,P){
 function psSegTouche(e){
   var g=e.currentTarget, L=[].slice.call(g.querySelectorAll('[role=radio]')), i=L.indexOf(document.activeElement);if(i<0)return;
   var j=e.key==='ArrowRight'?i+1:e.key==='ArrowLeft'?i-1:e.key==='Home'?0:e.key==='End'?L.length-1:-1;if(j<0)return;
-  e.preventDefault();j=(j+L.length)%L.length;var id=g.id;L[j].click();
-  requestAnimationFrame(function(){var g2=id?document.getElementById(id):document.querySelector('#ps .ps-seg');var b=g2&&g2.querySelectorAll('[role=radio]')[j];if(b)b.focus()});
+  e.preventDefault();j=(j+L.length)%L.length;var id=g.id, lab=g.getAttribute('aria-label');L[j].click();
+  requestAnimationFrame(function(){var g2=id?document.getElementById(id):[].slice.call(document.querySelectorAll('#ps [role=radiogroup]')).find(function(x){return x.getAttribute('aria-label')===lab});var b=g2&&g2.querySelectorAll('[role=radio]')[j];if(b)b.focus()});
 }
 
 /* ── La collection ── */
@@ -588,7 +588,7 @@ function psActiviteHTML(C){
 /* ═══ LES GESTES ═══ */
 function psToast(o){
   var el=document.getElementById('ps-toast');
-  if(!el){el=document.createElement('div');el.id='ps-toast';el.className='ps-toast';el.setAttribute('role','status');el.setAttribute('aria-live','polite');el.setAttribute('data-casse','non');document.body.appendChild(el)}
+  if(!el){el=document.createElement('div');el.id='ps-toast';el.className='ps-toast';el.setAttribute('role','status');el.setAttribute('aria-live','polite');el.setAttribute('data-casse','non');el.setAttribute('data-lx','non');document.body.appendChild(el)}
   el.innerHTML=(o.ap?'<span class="ps-toast-ap">'+o.ap+'</span>':'')+'<span class="ps-toast-t"><b>'+esc(o.t||'')+'</b>'+(o.b?'<span>'+o.b+'</span>':'')+'</span>';
   el.classList.remove('on');void el.offsetWidth;el.classList.add('on');
   clearTimeout(el._t);el._t=setTimeout(function(){el.classList.remove('on')},o.ms||2800);

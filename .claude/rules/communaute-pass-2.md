@@ -171,8 +171,10 @@ grises, la rareté dans son seul point, des capsules grises (l'or reste à « To
 ### La sous-navigation de la Néo-Agora
 - `psAgoraHTML` enveloppé : `#psm-nav` (`.ps-seg`, `role=tablist`, ← → Début Fin : `psmNavTouche`, `psmPage(k)`, `PSU.ag2`) —
   **La vitrine des dieux** (par défaut : la page d'avant, telle quelle) · **Le marché des traders** · **Vendre** · **Mes ventes** ·
-  **Offres** ; au téléphone, les noms courts (Vitrine · Marché · Vendre · Ventes · Offres ; le nom entier en `aria-label`). La page
-  dans `#psm-page` (`role=tabpanel`).
+  **Offres** ; au téléphone, les noms courts (Vitrine · Marché · Vendre · Ventes · Offres ; le nom entier en `aria-label`), plus
+  serrés à 380 px et moins (à 360 px, la pastille sortait de la bande). La page dans `#psm-page` (`role=tabpanel`).
+- La sous-navigation est un `.ps-seg` placé **avant** le filtre de la vitrine : `psSegTouche` (`pass.js`) retrouve un groupe sans id
+  par son `aria-label` (plus « le premier `.ps-seg` » : ← → sur le filtre envoyaient le focus sur `body`, relecture du lot 4).
 - **La pastille rouge** (`psmBadge`) : les offres reçues ouvertes et tes offres acceptées depuis moins de 24 h — sur « Offres » et
   sur l'onglet Néo-Agora du Pass (`psTabsHTML` : `n.agora`, « Néo-Agora, 2 offres à voir ») ; rien tant que le marché est fermé.
 
@@ -211,6 +213,10 @@ grises, la rareté dans son seul point, des capsules grises (l'or reste à « To
   ouverte, pas expirée, au même prix) ; reçu (l'objet — déjà à toi : 40 % de son prix —, `recu`, « … acheté à Y ») ou, sur un échec
   certain, les deltas rendus (« Quelqu'un l'a acheté juste avant toi : tes deltas te sont rendus. ») ; une issue incertaine (le
   réseau) garde la trace : le règlement tranche d'après l'annonce. « Il te manque N deltas » : le bouton grisé, sa bulle, un message.
+- **Un geste à la fois** (`psmUnGeste`, `PSM.geste` : `l:` + l'annonce pour acheter, faire une offre, retirer ; `o:` + l'offre pour
+  accepter, refuser, retirer la sienne), tenu jusqu'à la fin du geste : un double clic n'ouvre pas deux fenêtres (avant, la seconde
+  attendait en file et disait « Déjà à toi »). À la fin, le focus revient au bouton du geste s'il est tombé (la fenêtre le rend au
+  bouton d'avant, que le direct a pu redessiner pendant qu'elle était ouverte).
 - **Retirer** (« Mes ventes », `jdConfirmer`) : `etat:'retire'`, l'objet revient (`rendu`, « … revenu dans ton trésor »), les offres
   reçues pour lui sont refusées, l'annonce s'efface.
 
@@ -237,7 +243,9 @@ grises, la rareté dans son seul point, des capsules grises (l'or reste à « To
 ### Les offres
 - **Faire une offre** (`psmOffrirClic` → `jdDemander` « Ta proposition pour X », « Le vendeur demande Δ N. S'il accepte, l'objet
   t'est réservé 24 h à ton prix. », « Ton prix en deltas », « Envoyer l'offre » → `psmOffrir`) : moins que le prix affiché, pas sous
-  40 % de la référence, pas plus que tes deltas, une par annonce, dix en attente au plus ; aucun delta bloqué.
+  40 % de la référence, pas plus que tes deltas, une par annonce, dix en attente au plus ; aucun delta bloqué. **Pas sur une annonce
+  à son prix plancher** (`psmOffrable` : aucune offre n'y est possible — ni le bouton, ni l'offre, `err:'plancher'` ; le geste le dit
+  sans fenêtre : « Déjà à son prix le plus bas »).
 - **Accepter** (`psmAccepter`, une transaction : l'offre `acceptee`, l'annonce `res` = son auteur, son prix, 24 h) ; les autres
   offres sur elle → `refusee` ; **refuser** ; l'auteur **retire** la sienne (`annulee`). Une offre sur une annonce qui n'est plus en
   vente est refusée par le règlement du vendeur ; les offres closes depuis plus de 7 jours s'effacent.
@@ -249,15 +257,29 @@ grises, la rareté dans son seul point, des capsules grises (l'or reste à « To
 ### Les pages
 - **Le marché des traders** : la recherche (`#psm-q`, sans accents ni casse : l'objet, le trader, la rareté, le genre ; le champ
   garde la main, seuls les résultats se redessinent, `psmListeMaj`), les genres (ceux du catalogue : avatars, typographies et
-  ambiances paraîtront avec le lot 3), le tri (Les plus rares · Les moins chers · Les plus récents), le compte (`role=status`) ;
+  ambiances paraîtront avec le lot 3), le tri (Les plus rares · Les moins chers · Les plus récents ; au téléphone Rares · Moins chers ·
+  Récents, le nom entier en `aria-label`), le compte (`role=status`) ; au téléphone, le texte indicatif court « Objet, trader,
+  rareté » (choisi au rendu, `matchMedia` 640 px) et, après chaque rendu (`psmApres`, `psMajVue` enveloppé), le genre et le tri
+  choisis recentrés dans leur bande (`psmSegCaler`, sans `scrollIntoView`) ;
   **« À la une du marché »** (score = rang × 1 000 + référence / prix × 100, puis la plus récente ; jamais la tienne ni une réservée à
-  un autre) : l'aperçu en grand, le nom, « Mis en vente par » sa photo dans son cadre et son pseudo (le profil), le prix, « Acheter »
+  un autre) : l'aperçu en grand, le nom, « Mis en vente par » sa photo dans son cadre et son pseudo (le profil ; un pseudo de 40
+  caractères se coupe d'une ellipse), le prix, « Acheter »
   et « Faire une offre », « Prix à la Néo-Agora », « En vente jusqu'au 5 nov. » ; **« Les meilleures affaires »** (trois, les prix
-  les plus bas face à la référence) ; **« Toutes les annonces »** (les cartes `.ps-agc.psm-a`, deux colonnes au téléphone). La liste
-  vit en direct (`onSnapshot` des annonces ouvertes, 200 au plus) **seulement tant que la page est à l'écran** (`psmEcouter`,
-  `psmTaire`) ; une annonce ne se montre que valide (objet connu et échangeable, prix dans ses bornes, pas expirée).
+  les plus bas face à la référence, **seulement sous elle** ; aucune : la section se tait) ; **« Toutes les annonces »** (les cartes
+  `.ps-agc.psm-a`, deux colonnes au téléphone). La liste vit en direct (`onSnapshot` des annonces ouvertes, 200 au plus) **seulement
+  tant que la page est à l'écran** (`psmEcouter`, `psmTaire`) : `psmSurMarche()` = le marché ouvert, la vue `commu`, la rubrique
+  `pass`, l'onglet `agora`, la page `marche` et `#psm-page` — **une vue quittée par le menu reste dans la page, cachée** : sa présence
+  ne suffit pas (relecture du lot 4 : l'écoute survivait, lectures facturées et rendus cachés) ; le rappel de l'écoute, `psmApres`,
+  `psTicMaj` et `switchView` (enveloppé : quitter la Communauté coupe tout de suite) s'en servent, `logout` aussi. Une annonce ne se
+  montre que valide (objet connu et échangeable, prix dans ses bornes, pas expirée).
+- **Le focus ne tombe pas** quand un bouton est redessiné (une annonce qui change en direct, `psmListeMaj` ; la vue redessinée,
+  `psMajVue` enveloppé ; la fin d'un geste) : `psmFocusLu` retient la section, la carte (`data-lid`, ou `data-oid` pour une offre) et
+  le bouton (son `onclick`) ; `psmFocusRendu` rend le même bouton, sinon le premier de la carte, sinon son état (« À toi », qui reçoit
+  `tabindex=-1`), sinon la carte venue à sa place — jamais un champ, et rien si le focus est resté ailleurs.
 - **Jamais un compte à rebours** (décision 1 ; la spécification disait « Encore 5 j ») : des dates à l'heure de Paris — « En vente
-  jusqu'au 5 nov. », « Réservé jusqu'à 14:32 », « réservé pour toi jusqu'à demain à 10:06 ».
+  jusqu'au 5 nov. », « Réservé jusqu'à 14:32 », « réservé pour toi jusqu'à demain à 10:06 ». La fin d'une réservation dit son jour
+  quand ce n'est pas aujourd'hui (`psmJusqua` : l'heure seule le jour même, sinon « demain à … » ; la carte, Reçues, Envoyées, Mes
+  ventes et les messages — avant, Reçues disait « jusqu'à 15:58 » pour le lendemain).
 - **Mes ventes** (chaque ligne dit le genre d'abord : un cadre et un habillage portent le même nom « Marbre du parquet ») : En vente
   (« Retirer », la réservation et les offres), Vendus (« Cadre · Vendu à Eyniss · 31 oct. », +le net), Revenus dans ton trésor, Mes
   achats. **Offres** : Reçues (Accepter / Refuser) et Envoyées (En attente · Retirer ; Acceptée · Acheter maintenant).
@@ -270,7 +292,8 @@ grises, la rareté dans son seul point, des capsules grises (l'or reste à « To
 - **Le mode clair** : les jumelles de `clair.py` suffisent (les aperçus d'objets gardent leurs couleurs par les règles du lot 1).
 - **Le message du Pass** (`psToast`, `.ps-toast`) garde sa largeur (`width:max-content` : avec `left:50%`, il se tassait sur la moitié
   de l'écran, un nom d'objet sur trois lignes au téléphone) et, dans la Communauté en plein écran à 900 px et moins, se pose
-  au-dessus de la barre d'onglets du bas.
+  au-dessus de la barre d'onglets du bas. Il porte `data-lx="non"` (le dictionnaire soulignait « Pré-marché » dans un nom d'objet et
+  le « ES » de « Marco.ES ») et coupe un pseudo de 40 caractères sans espace (`overflow-wrap:anywhere`).
 
 ### Les règles Firestore (à publier)
 `marche` et `marcheOffres` sont dans `outils/tests/regles/firestore.rules` (bloc « Pass : le marché des traders », juste après les
@@ -278,13 +301,18 @@ conversations) et passées dans l'émulateur par `regles/complet.mjs` : **206 sc
 l'analyste, et les 131 d'avant). **L'utilisateur publie le fichier complet dans la console Firebase** ; d'ici là, le repli.
 
 ### Tests (lot 4)
-`passmarche.mjs` (1440 900, 390 844, `JD_CLAIR=1`) : la sous-navigation et la vitrine inchangée ; vendre (les objets liés absents, le
+`passmarche.mjs` (1440 900, 390 844, 360 740, `JD_CLAIR=1`) : la sous-navigation et la vitrine inchangée (son filtre au clavier, le
+focus suit) ; vendre (les objets liés absents, le
 porté et « Le retirer », les bornes, le formulaire, le profil privé, l'annonce et ses dix champs, 7 jours, cinq au plus) ; la vente
 réglée (la dîme, la notification, aucun double crédit, `rv` à la session suivante, l'annonce effacée) ; acheter (la fenêtre, la
 transaction, `ra` à la session suivante, la course perdue, déjà à toi, les deltas qui manquent) ; la reprise après une coupure ;
 retirer, l'annonce expirée, « Mes ventes » ; les offres (faire, refus au prix affiché et en double, acceptée → notifiée, un tiers
 refusé, acheter au prix de l'offre, reçues → notifiées une fois, la pastille, accepter, refuser, retirer) ; sans règle ; l'interface
-(le clavier, « À la une », la recherche, les genres, le tri, un identifiant piégé jamais lu) ; rien de natif, aucun `title`, rien qui
+(le clavier, « À la une », la recherche, les genres, le tri, un identifiant piégé jamais lu) ; après la relecture : un double clic
+(Acheter, Retirer, Accepter) n'ouvre qu'une fenêtre, l'écoute coupée par le menu et rebranchée au retour, le focus gardé (direct,
+redessin, « À toi »), les meilleures affaires sous la référence, le prix plancher, un pseudo de 40 caractères, la bande des genres et
+le tri au téléphone, le texte indicatif qui tient, « réservé jusqu'à demain à … », la sous-navigation et sa pastille à 360 px, le
+message hors du dictionnaire ; rien de natif, aucun `title`, rien qui
 déborde, aucun montant en dollars (le « $ » dessiné dans l'aperçu d'un habillage de certificat n'en est pas un), aucune erreur. Le groupe des clés secrètes de la spécification est au lot 2. `sfmock.mjs` gagne `runTransaction` (bloc « runTransaction
 (Pass) » : les écritures après la fonction, tout ou rien, la fonction relancée si un document lu a changé — `window.__txAvant` —, les
 règles du marché simulées, `window.__marcheKo`) ; `passdemo.mjs`, `o.marche` (quatre annonces ; « Égée liquide » de la spécification

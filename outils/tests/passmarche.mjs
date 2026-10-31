@@ -4,7 +4,9 @@
 // rv seulement depuis une session suivante, l'annonce effacée une fois réglée des deux côtés), acheter (la réserve, la
 // transaction, la course perdue, déjà à toi, les deltas qui manquent), la reprise après une coupure, retirer et l'annonce
 // expirée, les offres (faire, la réservation de 24 h, acheter au prix de l'offre, un tiers refusé, accepter, refuser, retirer),
-// le repli sans les règles Firestore, l'interface (le clavier, la recherche, les genres, le tri, rien de natif, rien qui déborde).
+// le repli sans les règles Firestore, l'interface (le clavier, la recherche, les genres, le tri, rien de natif, rien qui déborde) ;
+// depuis la relecture : le filtre de la vitrine au clavier, un geste à la fois (double clic), l'écoute coupée par le menu, le focus
+// gardé, les meilleures affaires, le prix plancher, un pseudo long, les bandes au téléphone, la fin d'une réservation, 360 px.
 // Les clés secrètes (le groupe 7 de la spécification) sont du lot 2 (pass-cles.js).
 //   node passmarche.mjs [largeur hauteur]   (1440 900 ; aussi 390 844 ; JD_CLAIR=1 : en clair)
 import {ouvrir,empireGros,S} from './base.mjs';
@@ -51,6 +53,14 @@ let R=await p.evaluate(()=>({tabs:[...document.querySelectorAll('#psm-nav [role=
   agc:document.querySelectorAll('#ps .ps-agc').length,sp:(document.querySelector('#ps .ps-une .ps-px em')||{}).textContent,pan:(document.getElementById('psm-page')||{}).getAttribute&&document.getElementById('psm-page').getAttribute('role')}));
 ok(R.tabs.length===5&&/^La vitrine des dieux/.test(R.tabs[0])&&/^Le marché des traders/.test(R.tabs[1])&&R.tabs[2]==='Vendre'&&R.tabs[3]==='Mes ventes'&&/^Offres/.test(R.tabs[4]),'la sous-navigation : vitrine, marché, vendre, mes ventes, offres ('+R.tabs.join(' | ')+')');
 ok(R.sel==='psm-t-vitrine'&&R.agc===6&&R.sp==='−20 %'&&R.pan==='tabpanel','la vitrine des dieux par défaut, inchangée (six objets, la une à −20 %)');
+// le filtre de la vitrine au clavier : la sous-navigation (un .ps-seg sans radios) est avant lui, le focus suit quand même
+await p.evaluate(()=>{const g=[...document.querySelectorAll('#ps [role=radiogroup]')].find(x=>x.getAttribute('aria-label')==='Filtrer la Néo-Agora');g.querySelector('[aria-checked=true]').focus()});
+await p.keyboard.press('ArrowRight');await p.waitForTimeout(350);
+R=await p.evaluate(()=>({ag:PSU.ag,f:(document.activeElement||{}).textContent,dans:!!(document.activeElement&&document.activeElement.closest('[aria-label="Filtrer la Néo-Agora"]'))}));
+await p.keyboard.press('ArrowRight');await p.waitForTimeout(350);
+let R0=await p.evaluate(()=>({ag:PSU.ag,f:(document.activeElement||{}).textContent}));
+await p.evaluate(()=>{PSU.ag='tout';psOnglet('agora')});
+ok(R.ag==='cadre'&&R.f==='Cadres'&&R.dans&&R0.ag==='banniere'&&R0.f==='Bannières','le filtre de la vitrine au clavier, sous la sous-navigation : → Cadres puis → Bannières, le focus suit ('+R.f+', '+R0.f+')');
 
 /* ── 1. Vendre : le dépôt, puis l'annonce ── */
 await page('vendre');
@@ -120,10 +130,14 @@ ok(!(await db('marche/'+L1)),'réglée des deux côtés (ra et rv) : l’annonce
 await page('marche');
 await p.waitForFunction(()=>PSM.liste&&document.querySelectorAll('#ps .psm-a').length>0,null,{timeout:6000}).catch(()=>{});
 E0=await etat();
-await p.evaluate(()=>document.querySelector('#ps .psm-a[data-lid="u3-egee"] .psm-a-b .ps-recl').click());
+// un double clic (40 ms) : une seule fenêtre, rien en file, aucune seconde fenêtre après la réponse
+await p.evaluate(()=>{const b=document.querySelector('#ps .psm-a[data-lid="u3-egee"] .psm-a-b .ps-recl');b.click();setTimeout(()=>b.click(),40)});
 let dlg=await fenetre();
+R=await p.evaluate(()=>({ov:document.querySelectorAll('.jda-ov').length,file:JDA.file.length}));
 ok(/Acheter Égée de liquidité \?/.test(dlg)&&/Tu paies 1 200 deltas à SniperNQ\. L’objet entre dans ton trésor\./.test(sp(dlg)),'acheter demande confirmation dans une fenêtre de l’app (« Tu paies 1 200 deltas à SniperNQ »)');
 await repondre('Acheter');await p.waitForTimeout(500);
+R0=await p.evaluate(()=>({ov:document.querySelectorAll('.jda-ov').length,file:JDA.file.length}));
+ok(R.ov===1&&R.file===0&&R0.ov===0&&R0.file===0,'un double clic sur « Acheter » n’ouvre qu’une fenêtre (aucune en file, aucune après)');
 const T3=await trace('b-egee');const A3=await db('marche/u3-egee');
 R=await p.evaluate(()=>({dr:psEtat().dr,inv:psEtat().inv['b-egee'],tx:psTxLib(psEtat().tx[0]),txdr:psEtat().tx[0].dr,am:psEtat().tot.achatsM}));
 ok(R.dr===E0.dr-1200&&R.inv===1&&T3&&T3.k==='a'&&T3.e==='recu','acheté : 1 200 deltas débités, l’objet dans le trésor, la trace « recu »');
@@ -179,8 +193,9 @@ ok(R.d[0]===1&&R.d[1]==='recu','reprise : l’achat abouti sans trace → l’ob
 /* ── 5. Retirer ; l'annonce expirée ── */
 await page('ventes');
 const Ta=await trace('b-aube');
-await p.evaluate(lid=>document.querySelector('#ps [onclick*="psmRetirerClic(\''+lid+'\')"]').click(),Ta.lid);
-dlg=await fenetre();ok(/Retirer .* du marché \?/.test(dlg),'retirer demande confirmation');
+await p.evaluate(lid=>{const b=document.querySelector('#ps [onclick*="psmRetirerClic(\''+lid+'\')"]');b.click();b.click()},Ta.lid);
+dlg=await fenetre();R=await p.evaluate(()=>({ov:document.querySelectorAll('.jda-ov').length,file:JDA.file.length}));
+ok(/Retirer .* du marché \?/.test(dlg)&&R.ov===1&&R.file===0,'retirer demande confirmation (une seule fenêtre au double clic)');
 await repondre('Retirer');await p.waitForTimeout(500);
 R=await p.evaluate(lid=>({inv:psEtat().inv['b-aube'],e:psEtat().mk[lid].e,tx:psTxLib(psEtat().tx[0])}),Ta.lid);
 ok(R.inv===1&&R.e==='rendu'&&/revenu dans ton trésor$/.test(R.tx)&&!(await db('marche/'+Ta.lid)),'retirer : l’objet revient, l’annonce s’efface, le Grand Livre le dit');
@@ -235,13 +250,21 @@ await regler();R=await p.evaluate(()=>notifEtat(getUserData()).liste.filter(y=>y
 ok(R===3,'relire ne les redit pas (P.mkVu)');
 await page('offres');
 await shot('offres');
-await p.evaluate(()=>document.querySelector('#ps [onclick*="psmAccepterClic(\'of-u2\'"]').click());
-dlg=await fenetre();ok(/Accepter l’offre de Eyniss \?/.test(dlg)&&/réservé 24 h à 250 deltas/.test(sp(dlg)),'accepter demande confirmation (réservé 24 h à son prix)');
+// la sous-navigation tient dans sa largeur (360 px compris), la pastille des offres en vue
+R=await p.evaluate(()=>{const n=document.getElementById('psm-nav'), b=n.querySelector('.ps-tn'), rn=n.getBoundingClientRect(), rb=b&&b.getBoundingClientRect();
+  return {sw:n.scrollWidth,cw:n.clientWidth,b:b&&b.textContent,vu:!!rb&&rb.left>=rn.left-1&&rb.right<=rn.right+1}});
+ok(R.sw<=R.cw+1&&R.vu,'la sous-navigation tient dans sa largeur ('+R.sw+' ≤ '+R.cw+'), la pastille des offres (« '+R.b+' ») en vue');
+await p.evaluate(()=>{const b=document.querySelector('#ps [onclick*="psmAccepterClic(\'of-u2\'"]');b.click();b.click()});
+dlg=await fenetre();R=await p.evaluate(()=>({ov:document.querySelectorAll('.jda-ov').length,file:JDA.file.length}));
+ok(/Accepter l’offre de Eyniss \?/.test(dlg)&&/réservé 24 h à 250 deltas/.test(sp(dlg))&&R.ov===1&&R.file===0,'accepter demande confirmation (réservé 24 h à son prix ; une seule fenêtre au double clic)');
 await repondre('Accepter');await p.waitForTimeout(600);
 R=await p.evaluate(()=>({o2:__db['marcheOffres/of-u2'].etat,o4:__db['marcheOffres/of-u4'].etat,res:__db['marche/moi-sans'].res}));
 ok(R.o2==='acceptee'&&R.res&&R.res.a==='u2'&&R.res.px===250&&R.res.oid==='of-u2'&&Math.abs(R.res.fin-Date.now()-864e5)<6e4,'accepter : l’offre « acceptee », l’annonce réservée 24 h à son auteur, à son prix');
 ok(R.o4==='refusee','… et les autres offres sur cet objet refusées');
 await page('offres');
+// la fin de la réservation dit son jour : demain (accepter réserve 24 h), jamais l'heure seule
+R=await p.evaluate(()=>(document.querySelector('#ps .psm-sec-or [data-oid="of-u2"]')||{}).textContent||'');
+ok(/Acceptée · réservé jusqu’à demain à \d\d:\d\d/.test(sp(R)),'« Reçues » : l’offre acceptée, « réservé jusqu’à demain à … » (le jour de la fin)');
 await p.evaluate(()=>document.querySelector('#ps [onclick*="psmRefuserClic(\'of-u7\')"]').click());await p.waitForTimeout(500);
 ok((await db('marcheOffres/of-u7')).etat==='refusee','refuser une offre');
 R=await p.evaluate(async()=>{const now=Date.now();__db['marche/u2-aurore']={v:1,vend:'u2',vps:'Eyniss',o:'b-aurore',t:'banniere',r:'epique',px:5000,cree:now,exp:now+6*864e5,etat:'ouvert'};
@@ -290,6 +313,61 @@ R=await p.evaluate(()=>({une:(document.querySelector('#ps .psm-une .ps-une-t>b')
   btn:!!document.querySelector('#ps .psm-une .ps-recl'),of:!!document.querySelector('#ps .psm-une [onclick*="psmOffrirClic"]'),ref:(document.querySelector('#ps .psm-une .psm-ref')||{}).textContent||'',
   fin:(document.querySelector('#ps .psm-une .psm-fin')||{}).textContent||'',or:document.querySelectorAll('#ps .psm-page .ps-or').length}));
 ok(R.une&&/Mis en vente par/.test(R.par)&&R.btn&&R.of===R.ofAttendu&&/Prix à la Néo-Agora/.test(R.ref)&&/En vente jusqu’au/.test(R.fin)&&R.or===0,'« À la une du marché » : le nom, le vendeur, le prix, Acheter (gris) et Faire une offre, le prix de la Néo-Agora, la date de fin (jamais un décompte)');
+// l'écoute en direct, seulement tant que la page du marché est à l'écran : quitter la Communauté par le menu la coupe (sa vue
+// reste dans la page, cachée : rien n'arrive plus en coulisse), y revenir la rebranche
+R=await p.evaluate(async()=>{const att=ms=>new Promise(r=>setTimeout(r,ms)), a=!!PSM.ecoute;switchView('dashboard');const b=!!PSM.ecoute;await att(300);
+  const n0=(PSM.liste||[]).length, now=Date.now();__db['marche/u7-menu']={v:1,vend:'u7',vps:'Yasmine_F',o:'b-aube',t:'banniere',r:'peucommun',px:600,cree:now,exp:now+5*864e5,etat:'ouvert'};
+  window.__relancer();await att(400);const n1=(PSM.liste||[]).length;delete __db['marche/u7-menu'];window.__relancer();
+  switchView('commu');await att(700);if(PSU.ag2!=='marche'||!document.getElementById('psm-res')){PSU.ag2='marche';psOuvrir('agora')}await att(500);
+  return {a,b,n0,n1,c:!!PSM.ecoute}});
+ok(R.a&&!R.b&&R.n1===R.n0&&R.c,'l’écoute en direct s’arrête quand on quitte la Communauté par le menu (rien n’arrive en coulisse) et reprend au retour');
+await p.waitForFunction(()=>document.querySelector('#ps .psm-a[data-lid="u2-aurore"] .ps-recl'),null,{timeout:5000}).catch(()=>{});
+// le focus ne tombe pas : le même « Acheter » après une annonce changée en direct et après un redessin de la vue ; l'état de la
+// carte (« À toi ») quand l'objet devient le tien ; « Acheter » de nouveau quand il ne l'est plus
+R=await p.evaluate(async()=>{const att=ms=>new Promise(r=>setTimeout(r,ms)), b=document.querySelector('#ps .psm-a[data-lid="u2-aurore"] .ps-recl');if(!b)return null;
+  const oc=b.getAttribute('onclick'), f=()=>document.activeElement&&document.activeElement.getAttribute('onclick');b.focus();
+  __db['marche/u4-egee'].vps='LeaScalp2';window.__relancer();await att(450);const a1=f(), neuf=document.activeElement!==b;
+  __db['marche/u4-egee'].vps='LeaScalp';window.__relancer();await att(450);
+  const P=psEtat();P.dr+=10;psChange(true);const a2=f();
+  P.inv['b-aurore']=1;psChange(true);const c=document.activeElement, a3=!!(c&&c.closest('.psm-a[data-lid="u2-aurore"]')&&/À toi/.test(c.textContent));
+  delete P.inv['b-aurore'];P.dr-=10;psChange(true);const a4=f();
+  return {oc,a1,neuf,a2,a3,a4}});
+ok(R&&R.neuf&&R.a1===R.oc&&R.a2===R.oc&&R.a3&&R.a4===R.oc,'le focus ne tombe pas : le même « Acheter » après une annonce changée en direct et après un redessin, « À toi » quand l’objet devient le tien'+(R?'':' (pas de bouton)'));
+// « Les meilleures affaires » : seulement sous le prix de la Néo-Agora (Éos, l'ouverture, à 5 000 pour 4 000, n'y est pas)
+R=await p.evaluate(()=>{const moi=psmMoi();return [...document.querySelectorAll('#ps .psm-sec-af .psm-li')].map(li=>{const L=psmLire(li.dataset.lid,__db['marche/'+li.dataset.lid]);
+  return {lid:li.dataset.lid,r:L?psmPrixPour(L,moi)/psmRef(L.o):9}})});
+ok(R.length>=1&&R.every(x=>x.r<1)&&!R.some(x=>x.lid==='u2-aurore'),'« Les meilleures affaires » : seulement sous le prix de la Néo-Agora ('+R.map(x=>x.lid+' '+Math.round(x.r*100)+' %').join(', ')+')');
+// une annonce à son prix plancher : aucune offre possible — pas de « Faire une offre », l'offre refusée, le geste le dit sans fenêtre
+R=await p.evaluate(async()=>{const P=psEtat(), id=Object.keys(PS_OBJ).find(k=>psmEchangeable(k)&&!psPossede(P,k)&&!/aurore|obsidienne/.test(k)), B=psmBornes(id), now=Date.now();
+  __db['marche/u4-plancher']={v:1,vend:'u4',vps:'LeaScalp',o:id,t:PS_OBJ[id].t,r:PS_OBJ[id].r,px:B.min,cree:now,exp:now+5*864e5,etat:'ouvert'};
+  window.__relancer();await new Promise(r=>setTimeout(r,400));
+  const c=document.querySelector('#ps .psm-a[data-lid="u4-plancher"]'), of=document.querySelectorAll('#ps [onclick*="psmOffrirClic(\'u4-plancher\'"]').length;
+  const r=await psmOffrir(psmLire('u4-plancher',__db['marche/u4-plancher']),B.min);
+  await psmOffrirClic('u4-plancher');const t=(document.getElementById('ps-toast')||{}).textContent||'', ov=document.querySelectorAll('.jda-ov').length;
+  delete __db['marche/u4-plancher'];window.__relancer();await new Promise(r=>setTimeout(r,300));return {id,c:!!c,of,r:r.err,t,ov}});
+ok(R.c&&R.of===0&&R.r==='plancher'&&/Déjà à son prix le plus bas/.test(R.t)&&R.ov===0,'une annonce à son prix plancher ('+R.id+') : pas de « Faire une offre », l’offre refusée, le geste le dit sans fenêtre');
+// un pseudo long (40 caractères sans espace) à la une, dans les affaires et sur sa carte : coupé, rien ne sort de l'écran
+await p.evaluate(async()=>{const now=Date.now();__db['marche/u9-long']={v:1,vend:'u9',vps:'W'.repeat(40),o:'b-pourpre',t:'banniere',r:'legendaire',px:9000,cree:now,exp:now+5*864e5,etat:'ouvert'};
+  __db['marche/u9-long2']={v:1,vend:'u9',vps:'W'.repeat(40),o:'t-patient',t:'titre',r:'rare',px:900,cree:now,exp:now+5*864e5,etat:'ouvert'};
+  window.__relancer();await new Promise(r=>setTimeout(r,450))});
+R=await p.evaluate(()=>({une:(document.querySelector('#ps .psm-une')||{dataset:{}}).dataset.lid,af:!!document.querySelector('#ps .psm-sec-af [data-lid="u9-long2"]')}));
+let D=await deborde('#ps *');
+ok(R.une==='u9-long'&&R.af&&!D,'un pseudo de 40 caractères à la une, dans les affaires et sur sa carte : rien ne sort de l’écran'+(D?' ('+D+')':''));
+await p.evaluate(()=>{const t=document.getElementById('ps-toast');if(t)t.classList.remove('on');const u=document.querySelector('#ps .psm-sec-une');if(u)scrollTo(0,u.getBoundingClientRect().top+scrollY-130)});
+await p.waitForTimeout(350);await p.screenshot({path:S+'shots/passmarche_long_'+W+clair+'.png'});
+await p.evaluate(async()=>{delete __db['marche/u9-long'];delete __db['marche/u9-long2'];window.__relancer();await new Promise(r=>setTimeout(r,350))});
+// les bandes de choix (au téléphone, plus larges que l'écran) : le genre choisi au bout reste en vue ; le tri tient ; le texte
+// indicatif de la recherche tient dans son champ
+R=await p.evaluate(async()=>{const g=document.getElementById('psm-genres'), bs=[...g.querySelectorAll('[role=radio]')];bs[bs.length-1].click();await new Promise(r=>setTimeout(r,250));
+  const g2=document.getElementById('psm-genres'), on=g2.querySelector('[aria-checked=true]'), rg=g2.getBoundingClientRect(), rb=on.getBoundingClientRect();
+  const t=document.getElementById('psm-tri'), rt=t.getBoundingClientRect(), coupe=[...t.querySelectorAll('[role=radio]')].filter(b=>{const r=b.getBoundingClientRect();return r.right>rt.right+1||r.left<rt.left-1}).map(b=>b.textContent);
+  const q=document.getElementById('psm-q'), cs=getComputedStyle(q), cx=document.createElement('canvas').getContext('2d');cx.font=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;
+  const ph=cx.measureText(q.placeholder).width, dispo=q.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+  const lab=on.textContent, sl=g2.scrollLeft+'/'+(g2.scrollWidth-g2.clientWidth);psmGenre('tout');return {lab,sl,vu:rb.left>=rg.left-1&&rb.right<=rg.right+1,coupe,ph:Math.round(ph),dispo:Math.round(dispo),q:q.placeholder}});
+ok(R.vu&&!R.coupe.length&&R.ph<=R.dispo,'les bandes de choix : le genre choisi au bout (« '+R.lab+' ») reste en vue'+(R.vu?'':' (bande à '+R.sl+')')+', le tri tient'+(R.coupe.length?' (coupé : '+R.coupe.join(', ')+')':'')+', « '+R.q+' » tient ('+R.ph+' ≤ '+R.dispo+')');
+// le message du Pass : pas de définitions du dictionnaire dans un nom d'objet ou un pseudo (« Pré-marché », « Marco.ES »)
+R=await p.evaluate(()=>{psToast({t:'Pré-marché sur l’Égée',b:'À toi · acheté à Marco.ES.'});return (document.getElementById('ps-toast')||{getAttribute:()=>''}).getAttribute('data-lx')});
+ok(R==='non','le message du Pass échappe au dictionnaire (data-lx="non")');
 await p.click('#psm-q');await p.keyboard.type('ÉGÉE',{delay:30});await p.waitForTimeout(300);
 R=await p.evaluate(()=>({l:[...document.querySelectorAll('#ps .psm-c .psm-a')].map(a=>a.dataset.lid),f:document.activeElement&&document.activeElement.id,n:document.getElementById('psm-n').textContent}));
 ok(R.l.length===1&&R.l[0]==='u4-egee'&&R.f==='psm-q'&&/1 annonce sur/.test(sp(R.n)),'la recherche, sans accents ni casse (« ÉGÉE » : '+R.l.join(',')+'), le champ garde la main');
