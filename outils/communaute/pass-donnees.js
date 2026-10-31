@@ -566,7 +566,7 @@ var PS_TRAVAUX=[
   {id:'tr-banquet',t:'Le banquet',d:'200 likes donnés',q:200,src:'lk',ic:'coeur',aller:'fil',r:{g:600,dr:200}},
   {id:'tr-juges',t:'Les juges du Labyrinthe',d:'30 séances d’autres traders notées',q:30,src:'nt',ic:'etoile',aller:'fil',r:{g:600,dr:200}},
   {id:'tr-argonaute',t:'L’Argonaute',d:'15 coffres ouverts',q:15,sai:'co',ic:'coffre',aller:'coffres',r:{g:600,dr:300}},
-  {id:'tr-marchand',t:'Le marchand d’Hermès',d:'3 échanges au marché des traders',q:3,sai:'mk',ic:'agora',aller:'agora',r:{g:600,dr:300}},
+  {id:'tr-marchand',t:'Le marchand d’Hermès',d:'3 échanges au marché des traders',q:3,sai:'mk',ic:'agora',aller:'marche',r:{g:600,dr:300}},
   {id:'tr-quotidiens',t:'Les travaux quotidiens',d:'60 défis du jour relevés',q:60,sai:'dj',ic:'defis',aller:'',r:{g:1500,dr:600,co:'or'}},
   {id:'tr-ulysse',t:'Les semaines d’Ulysse',d:'Les trois défis de la semaine, 8 semaines',q:8,sai:'sw',ic:'flamme',aller:'',r:{g:2000,dr:800,co:'minotaure'}}
 ];

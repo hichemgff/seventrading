@@ -197,7 +197,8 @@ d'autre ; 14 succès et 13 premiers pas (15 et 14 avec la synchro).
 - « Trouver d'autres avatars › » (Ma carte) : `psmTrouver(genre)`, le marché filtré (sans le marché, le trésor de ce genre).
 - « Mettre en vente au marché » suit `psmPeutVendre` (rien quand `PSM_ON` est à false).
 - « Le marchand d'Hermès » (lot 5) compte `sai.mk` : le lot 4 l'incrémente une fois par échange abouti — une vente réglée (la trace
-  passe à `paye`), un achat reçu (`psmRecevoir`) —, jamais au règlement suivant.
+  passe à `paye`), un achat reçu (`psmRecevoir`) —, jamais au règlement suivant ; son « Y aller › » ouvre le marché lui-même
+  (`aller:'marche'`, `psAller` → `psmPage('marche')`, la Néo-Agora sans le marché).
 
 ### Les coffres (lot 2) avec les autres lots
 
@@ -211,7 +212,11 @@ propose « Ouvrir maintenant ».
   (`/agora/marche`, `/vendre`, `/ventes`, `/offres`) : les pages passent par **`psmPage`** (le lot 5 attendait un `psmSous` qui
   n'existe pas) ; le retour revient de page en page ; sans le marché, la Néo-Agora garde son adresse.
 - **La barre des huit onglets** tient à 1 440, 1 280 et 1 024 px ; au téléphone elle défile, et **l'onglet ouvert revient en vue** au
-  milieu de sa bande (`psTabsCaler` : une adresse, une notification, un premier pas), sans faire défiler la page.
+  milieu de sa bande (`psTabsCaler` : une adresse, une notification, un premier pas), sans faire défiler la page ; de même pour les
+  choix qui défilent dans un onglet — le genre et la rareté du trésor, la sous-navigation de la Néo-Agora (`psSegCaler`,
+  `psBandeCaler`).
+- **La carte de départ sans la synchro** (trois chiffres, `.k3`) garde ses trois chiffres sur une ligne au téléphone, comme en
+  production (la règle du lot 3, pour `--n:3`, les mettait sur deux lignes).
 - **Échap pendant qu'une fenêtre du Pass s'ouvre** (le coffre, la feuille de fin de saison) : le clavier de la Communauté en plein
   écran (`plein.js`, sur `window`, avant celui du Pass) ne voyait pas une fenêtre à son premier fondu ; il quittait la Communauté et
   laissait l'ouverture ouverte, la page figée sur une vue cachée (reproduit sous charge). `cmxCouvert` est enveloppée (`pass.js`) :
@@ -222,8 +227,10 @@ propose « Ouvrir maintenant ».
 `sfmock.mjs` : une seule simulation de `runTransaction` pour le marché et les clés (`window.__marcheKo`, `window.__passClesKo`).
 `regles/firestore.rules` : les blocs `marche`, `marcheOffres`, `passCles` ; `regles/complet.mjs` : 229 scénarios (75 du marché, 23 des
 clés). `pass.mjs` : la barre des onglets (aucun nom coupé, l'onglet ouvert en vue, Fin et Début), Échap juste après « Ouvrir », les
-chiffres sans la synchro et avec, « Trouver d'autres avatars » vers le marché ; `passmarche.mjs` : « En vente » dans le Trésor et
-« 1 annonce au marché dès Δ 1 200 » ; `adresses.mjs` : les pages du marché, le retour, un rechargement sur le marché.
+chiffres sans la synchro et avec, « Trouver d'autres avatars » vers le marché ; `passmarche.mjs` : « En vente » dans le Trésor,
+« 1 annonce au marché dès Δ 1 200 », « Le marchand d'Hermès » (une vente et un achat comptés une fois chacun, son « Y aller › ») ;
+`adresses.mjs` : les pages du marché, le retour, un rechargement sur le marché. Hors des tests, la barre des onglets a été mesurée à
+1 280, 1 024 et 360 px (rien de coupé, l'onglet ouvert en vue, la sous-navigation de la Néo-Agora nette).
 
 ### À valider avec l'utilisateur (intégration)
 

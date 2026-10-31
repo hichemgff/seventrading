@@ -129,6 +129,10 @@ await p.evaluate(()=>{PSM.genre='tout';PSU.vu=''});
 
 /* ── 2. La vente réglée : la dîme d'Hermès, aucun double crédit, rv à la session suivante ── */
 const L1=T1.lid;
+// « Le marchand d'Hermès » (un travail de la saison, lot 5) compte les échanges aboutis : psSai(P).mk, une fois par vente réglée et
+// par achat reçu, jamais au règlement suivant.
+const mk=async()=>p.evaluate(()=>{const C=psCalc();return {sai:psSai(C.P,C.S).mk,trv:(psTravauxDe(C).find(e=>e.x.id==='tr-marchand')||{}).v}});
+const MK0=await mk();
 await p.evaluate(lid=>{Object.assign(__db['marche/'+lid],{etat:'vendu',ach:'u2',aps:'Eyniss',vendu:Date.now(),pxv:1500})},L1);
 let E0=await etat();
 await regler();
@@ -145,6 +149,7 @@ R=await p.evaluate(lid=>({rv:(__db['marche/'+lid]||{}).rv,e:psEtat().mk[lid].e})
 ok(R.rv===true&&R.e==='fini','un « rechargement » (une autre session) : rv:true écrit, la trace « fini »');
 await p.evaluate(lid=>{__db['marche/'+lid].ra=true},L1);await regler();
 ok(!(await db('marche/'+L1)),'réglée des deux côtés (ra et rv) : l’annonce s’efface');
+{const M=await mk();ok(M.sai===MK0.sai+1&&M.trv===Math.min(3,M.sai),'« Le marchand d’Hermès » : la vente compte une fois ('+MK0.sai+' → '+M.sai+'), même après trois règlements');}
 
 /* ── 3. Acheter ── */
 await page('marche');
@@ -167,6 +172,11 @@ await regler();ok(!(await db('marche/u3-egee')).ra,'ra attend une session suivan
 await regler('session-3');
 R=await p.evaluate(()=>({ra:__db['marche/u3-egee'].ra,e:psEtat().mk['u3-egee'].e}));
 ok(R.ra===true&&R.e==='fini','la session suivante : ra:true écrit, la trace « fini »');
+{const M=await mk();ok(M.sai===MK0.sai+2&&M.trv===Math.min(3,M.sai),'« Le marchand d’Hermès » : l’achat compte une fois aussi ('+M.sai+' échanges)');}
+// son « Y aller › » (l'onglet Défis) mène au marché des traders lui-même
+R=await p.evaluate(()=>{PSU.ag2='vitrine';psOnglet('defis');const b=[...document.querySelectorAll('#ps .ps-trv')].find(li=>/Le marchand d’Hermès/.test(li.textContent)), a=b&&[...b.querySelectorAll('button')].find(x=>/Y aller/.test(x.textContent));
+  if(a)a.click();return {a:!!a,o:PSU.onglet,ag:PSU.ag2}});
+ok(R.a&&R.o==='agora'&&R.ag==='marche','« Le marchand d’Hermès » : « Y aller › » ouvre le marché des traders');
 // la course perdue : un autre trader l'achète entre la lecture et l'écriture
 await page('marche');
 E0=await etat();

@@ -953,6 +953,8 @@ function psAller(k){
   if(k==='cert'){if(typeof switchView==='function')switchView('payout');return}
   if(k==='tvx'){if(typeof openSettings==='function')openSettings();return}
   if(k==='coffres'||k==='collection'||k==='agora'||k==='defis'||k==='carte'){psOnglet(k);return}
+  // « Le marchand d'Hermès » : le marché des traders lui-même (pass-marche.js), sinon la Néo-Agora
+  if(k==='marche'){if(typeof psmPage==='function'&&typeof PSM_ON!=='undefined'&&PSM_ON)psmPage('marche');else psOnglet('agora');return}
 }
 
 /* ═══ OUVRIR UN COFFRE ═══
