@@ -61,6 +61,12 @@ for(const s of ['','../../etc','<script>','AAAAAAAAAAAAAAAAAAAA']){r=await logo(
 let n0=0;r=await logo('NVDA');n0=r.vus.length;t('en mémoire : NVDA ne redemande rien',r.st===200&&n0===0,r.vus);
 const t0=Date.now();r=await logo('LENT');const dt=Date.now()-t0;
 t('une source qui ne répond pas est coupée au bout de 2,5 s, la suivante sert ('+dt+' ms)',r.st===200&&M.dims(r.bin).w===72&&dt>=2300&&dt<4000,{st:r.st,dt});
+// Des sources qui refusent (les adresses de Vercel bloquées : 403, ou 401) : une panne, réessayée au bout de 5 min — jamais un
+// « introuvable » gardé une semaine au CDN.
+M._remettre();r=await apiMarche({q:'logo',s:'BLOQ'},()=>({status:403,corps:'<html>Forbidden</html>'}));
+t('toutes les sources refusent (403 : les adresses de Vercel bloquées) → 502, gardé 5 min',r.st===502&&/s-maxage=300/.test(r.H['Cache-Control'])&&r.corps.erreur==='Source indisponible',{st:r.st,H:r.H});
+M._remettre();r=await apiMarche({q:'logo',s:'BLOQ'},u=>/parqet/.test(u)?{status:401,corps:''}:r404);
+t('une source introuvable, l’autre qui refuse (401) → 502 aussi',r.st===502,{st:r.st});
 process.env.LOGO_DEV_TOKEN='sk-secret-ne-pas-montrer-123';M._remettre();
 r=await logo('AAPL');
 t('avec LOGO_DEV_TOKEN, logo.dev passe en premier',r.st===200&&/img\.logo\.dev\/ticker\/AAPL/.test(r.vus.filter(u=>!/ZZQXJ9|zzqxj9/.test(u))[0]||''),r.vus);
@@ -87,6 +93,8 @@ function yahoo(u,o){
 }
 const carte=m=>apiMarche({q:'carte',m},yahoo);
 r=await apiMarche({q:'carte',m:'ftse'},yahoo);t('un marché inconnu → 400 (la liste des marchés)',r.st===400&&/kospi/.test(r.corps.erreur),r.corps);
+{const P=[];for(const m of ['constructor','__proto__','toString','hasOwnProperty']){const x=await apiMarche({q:'carte',m},yahoo);P.push(m+' '+x.st+(x.vus.length?' lu':''))}
+  t('les noms du prototype (constructor, __proto__, toString…) ne sont pas des marchés → 400, rien de lu',P.every(x=>/ 400$/.test(x)),P)}
 const attendu=k=>{const T=M.MARCHES[k];return T.L.map(x=>{const c=cours(x[0]);return {s:x[0],cap:Math.round(c.p*x[4]*1e6),pct:Math.round((c.p-c.pc)/c.pc*1e6)/1e4}}).sort((a,b)=>b.cap-a.cap).slice(0,T.max)};
 r=await carte('kospi');
 const K=attendu('kospi'),rk=r.corps&&r.corps.rows||[];
@@ -118,7 +126,12 @@ const tables=Object.keys(M.MARCHES).map(k=>[k,M.MARCHES[k].L]);
 t('les tables : chaque valeur une fois, un symbole de la source (.KS, .T, .DE, .PA — ArcelorMittal .AS, Euronext Amsterdam), une étiquette, un nom, des actions, un site',
   tables.every(([k,L])=>new Set(L.map(x=>x[0])).size===L.length&&L.every(x=>/^[A-Z0-9][A-Z0-9.\-]{0,14}$/.test(x[0])&&x[1]&&x[2]&&x[4]>0&&/\./.test(x[5])))
   &&M.MARCHES.kospi.L.every(x=>/\.KS$/.test(x[0]))&&M.MARCHES.nikkei.L.every(x=>/\.T$/.test(x[0]))&&M.MARCHES.dax.L.every(x=>/\.DE$/.test(x[0]))&&M.MARCHES.cac.L.every(x=>/\.(PA|AS)$/.test(x[0]))
-  &&M.MARCHES.dow.L.length===30&&M.MARCHES.dax.L.length===40&&M.MARCHES.cac.L.length===40);
+  &&M.MARCHES.dow.L.length===30&&M.MARCHES.dax.L.length===40&&M.MARCHES.cac.L.length===40
+  &&tables.every(([k,L])=>L.every(x=>/^(et|ts|rt|co|cd|ht|pm|cs|cn|cm|ut|pi|tr|is|ds|fi|em|hs|nm|di)$/.test(x[3]))));
+// Le S&P 500 : les grandes valeurs qui peuvent entrer dans les 80 sont candidates (le tri du jour garde les 80 plus grosses).
+{const sp=new Set(M.MARCHES.sp500.L.map(x=>x[0])),V='INTU ADBE BX APP MDT HOOD CME ICE MMC HON IBKR WELL PLD DDOG'.split(' '),manque=V.filter(x=>!sp.has(x));
+  t('le S&P 500 : '+M.MARCHES.sp500.L.length+' candidates pour 80 places, dont Intuit, Adobe, Blackstone, AppLovin, Medtronic, Robinhood, CME, ICE, Marsh McLennan, Honeywell',
+    !manque.length&&M.MARCHES.sp500.L.length>=120,manque)}
 t('chaque valeur des tables a son site pour le logo de secours ('+Object.keys(M.LOGO_DOM).length+' sites)',tables.every(([k,L])=>L.every(x=>M.LOGO_DOM[x[0]]===x[5]||M.LOGO_DOM[x[0]])));
 M._remettre();SPARK_MUET=true;
 const t1=Date.now();r=await carte('cac');const dt1=Date.now()-t1;

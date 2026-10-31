@@ -844,8 +844,9 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
   color:#F5F5F7;line-height:normal;container:mtcarte/inline-size}
 /* Le marché de la carte (31 octobre 2026) : en tête, un sélecteur segmenté d'Apple (la piste grise, le pouce gris, comme les
    unités de temps de la bibliothèque) ; il défile au doigt quand la place manque, ses bords qui cachent un marché en fondu ; le
-   nom court dans un bloc étroit, le nom entier dans un bloc large. */
-.mt-hm-mk-w{flex:none;display:flex;min-width:0;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin:-3px -4px 9px;padding:3px 4px}
+   nom court dans un bloc étroit, le nom entier dans un bloc large. Position relative : les boutons se mesurent dans le sélecteur
+   (mtHmMkPoser garde le marché choisi en vue). */
+.mt-hm-mk-w{position:relative;flex:none;display:flex;min-width:0;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin:-3px -4px 9px;padding:3px 4px}
 .mt-hm-mk-w::-webkit-scrollbar{display:none}
 .mt-hm-mk-w.d-d{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 .mt-hm-mk-w.d-g{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px);mask-image:linear-gradient(90deg,transparent,#000 28px)}
