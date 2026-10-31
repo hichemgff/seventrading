@@ -351,6 +351,16 @@ ok(/Le marché ouvre bientôt/.test(R.att)&&!R.aller&&R.ferme,'sans règle, « L
 ok(R.t13.q===11&&R.t13.v===11&&R.t13.fait&&/Les onze travaux ouverts de la saison/.test(R.l13)&&/11 \/ 11/.test(R.l13)&&R.recl,'… et le treizième se juge sur les onze autres : « 11 / 11 », « Réclamer »');
 ok(R.ouv.q===12&&R.ouv.v===11&&!R.ouv.fait&&!R.ouv.att,'le marché ouvert : le marchand compte de nouveau, le treizième attend les douze');
 await shot('ferme-travaux');
+// La bascule se voit sans autre geste : le règlement apprend l'absence des règles (le Pass se redessine, l'onglet Défis compris),
+// puis leur publication (le marchand compte de nouveau, « Y aller »).
+R=await p.evaluate(async()=>{const C=psCalc(), s=psSai(C.P,C.S), mk0=s.mk;s.mk=0;PSM.ko='';PS.ver++;PS.memo=null;psOnglet('defis');
+  const ligne=()=>{const li=document.querySelector('#ps .ps-trv[data-tr="tr-marchand"]');return {att:!!(li&&li.querySelector('.ps-trv-att')),aller:!!(li&&li.querySelector('.ps-lien'))}};
+  const r={avant:ligne()};
+  PSM.regle=null;await psmRegler(true);r.ferme=ligne();r.ko=PSM.ko;
+  window.__marcheKo=false;PSM.regle=null;await psmRegler(true);r.ouvert=ligne();r.ko2=PSM.ko;
+  window.__marcheKo=true;s.mk=mk0;PSM.ko='regle';PS.ver++;PS.memo=null;psOnglet('defis');return r});
+ok(R.avant.aller&&R.ferme.att&&!R.ferme.aller&&R.ko==='regle'&&R.ouvert.aller&&!R.ouvert.att&&R.ko2==='',
+  'le règlement apprend l’absence des règles, puis leur publication : l’onglet Défis se redessine seul (« Le marché ouvre bientôt », puis « Y aller »)');
 await p.evaluate(()=>{window.__marcheKo=false;PSM.ko='';PSM.koOff=''});
 // Deux notifications différentes du Pass, venues de deux appareils, restent deux (ntfSig : l'insigne, l'offre, la vente) ; la même,
 // relevée par les deux, n'en fait qu'une.

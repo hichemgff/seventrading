@@ -358,11 +358,13 @@ async function psmCourse(){
     var l=[];s.forEach(function(x){l.push({id:x.id,d:x.data()})});return {l:l,cache:!!(s.metadata&&s.metadata.fromCache)}})};
   var A,O=null;
   try{A=await Promise.all([lire('marche','vend'),lire('marche','ach')])}
-  catch(e){if(psmRefus(e)){var av=PSM.ko;PSM.ko='regle';psmSansRegle();if(av!=='regle'&&PSU.onglet==='agora')psmVueMaj();return false}throw e}
+  // les règles absentes, appris maintenant : le Pass se redessine quel que soit l'onglet (le marchand d'Hermès attend, le Trésor ne
+  // propose plus le marché, la capsule compte le treizième sur onze)
+  catch(e){if(psmRefus(e)){var av=PSM.ko;PSM.ko='regle';psmSansRegle();if(av!=='regle')psmVueMaj();return false}throw e}
   try{O=await Promise.all([lire('marcheOffres','a'),lire('marcheOffres','de')]);PSM.koOff=''}
   catch(e){if(psmRefus(e))PSM.koOff='regle';O=null}
   if(!psPeut()||psmMoi()!==moi)return false;   // déconnecté pendant la lecture
-  PSM.ko='';
+  var rouvert=PSM.ko==='regle';PSM.ko='';   // les règles publiées entre-temps : le Pass se redessine (le marchand compte de nouveau)
   var mes=A[0].l.map(function(x){return psmLire(x.id,x.d)}).filter(Boolean), ach=A[1].l.map(function(x){return psmLire(x.id,x.d)}).filter(Boolean);
   PSM.mes=mes;PSM.achats=ach;PSM.lu=Date.now();
   if(O){PSM.offR=O[0].l.map(function(x){return psmOffreLire(x.id,x.d)}).filter(Boolean);PSM.offE=O[1].l.map(function(x){return psmOffreLire(x.id,x.d)}).filter(Boolean)}
@@ -460,7 +462,7 @@ async function psmCourse(){
   for(var i=0;i<apres.length;i++){try{await apres[i]()}catch(e){if(!psmRefus(e))console.warn('marché des traders :',e&&(e.code||e.message))}}
   // la page ne se redessine que si ce qu'elle montre a changé (la Néo-Agora, la pastille de son onglet)
   var sig=JSON.stringify([PSM.ko,PSM.koOff,PSM.mes,PSM.achats,PSM.offR,PSM.offE,Object.keys(PSM.resE)]), b=psmBadge();
-  if((PSU.onglet==='agora'&&sig!==PSM.sig)||b!==PSM.badge||apres.length)psmVueMaj();
+  if((PSU.onglet==='agora'&&sig!==PSM.sig)||b!==PSM.badge||apres.length||rouvert)psmVueMaj();
   PSM.sig=sig;PSM.badge=b;
   return true;
 }
@@ -534,7 +536,7 @@ function psmSonder(){
     var l=[];s.forEach(function(x){var L=psmLire(x.id,x.data());if(L)l.push(L)});
     PSM.liste=l;
     if(typeof PSU!=='undefined'&&PSU.onglet==='collection')psmVueMaj();
-  },function(e){if(psmRefus(e)){PSM.ko='regle';if(typeof PSU!=='undefined'&&PSU.onglet==='collection')psmVueMaj()}}).then(function(){PSM.sonde=0});   // sans règle : le Trésor ne propose plus le marché
+  },function(e){if(psmRefus(e)){var av=PSM.ko;PSM.ko='regle';if(av!=='regle')psmVueMaj()}}).then(function(){PSM.sonde=0});   // sans règle : le Trésor ne propose plus le marché
 }
 // « Trouver d'autres avatars › » (« Ma carte », l'aperçu du Trésor) : le marché des traders, filtré sur ce genre. Le marché
 // coupé ou sans ses règles : false (pscTrouver ouvre alors le trésor de ce genre, jamais une page fermée).

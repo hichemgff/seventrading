@@ -250,7 +250,9 @@ chiffres sans la synchro et avec, « Trouver d'autres avatars » vers le marché
     saison ») — sinon le titre Primordial restait hors d'atteinte sans que l'écran le dise ; le marché ouvert, il redemande les douze.
     La fin de saison (`psFinale`) passe par `psTravauxDe` : elle suit la même règle ;
   - l'aperçu du Trésor ne propose plus « Mettre en vente au marché » (`psmPeutVendre`), et `psmTrouver` / `psmVendreOuvrir`
-    renvoient false : « Trouver d'autres avatars › » ouvre le trésor de ce genre.
+    renvoient false : « Trouver d'autres avatars › » ouvre le trésor de ce genre ;
+  - la bascule se voit sans autre geste : le règlement (`psmCourse`) ou la lecture du Trésor (`psmSonder`) qui apprend l'absence des
+    règles, puis leur publication, redessine le Pass quel que soit l'onglet (la capsule compte aussi le treizième).
 - **La cloche** (`ntfSig`, `barre.js`) : la signature d'une notification du Pass prend l'insigne, la vente ou l'offre (`ins`, `lid`,
   `oid`) — deux insignes ou deux offres venus de deux appareils se confondaient, l'un était effacé pour les deux.
 - **La règle `marche`** : l'achat borne `aps` (un texte, 40 caractères au plus, comme `vps`) ; `sfmock.mjs` aussi.
@@ -261,7 +263,7 @@ chiffres sans la synchro et avec, « Trouver d'autres avatars » vers le marché
   rien). La ligne du pseudo donne la place à la valeur (`.psc-it[data-f="pseudo"]` : l'intitulé `flex:1 1 0`, sa sous-ligne passe à
   la ligne) ; les autres lignes gardent leur intitulé entier et leur valeur coupée (« … »), comme une liste d'iOS.
 - Tests : `passcles.mjs` (le panneau, la création refusée, une clé vers Héraclès), `passmarche.mjs` (sans règle : l'aperçu du Trésor,
-  « Trouver d'autres avatars », le marchand et le treizième ; la cloche de deux appareils), `pass.mjs` (le pseudo entier, la fin de
+  « Trouver d'autres avatars », le marchand et le treizième, la bascule redessinée seule ; la cloche de deux appareils), `pass.mjs` (le pseudo entier, la fin de
   saison au Grand Livre après 70 mouvements), `complet.mjs` (231).
 
 ### À valider avec l'utilisateur (intégration)
