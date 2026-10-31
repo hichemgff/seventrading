@@ -180,9 +180,11 @@ function pscInsigne(id){
   if(i>=0)on.splice(i,1);else{if(on.length>=3)return;on.push(id)}
   P.eq.in=on;psChange(true);
 }
-// « Trouver d'autres … » : le marché des traders filtré s'il est là (lot 4), sinon le trésor de ce genre (tous ses objets, où les trouver).
+// « Trouver d'autres … » : le marché des traders filtré sur ce genre (pass-marche.js), sinon le trésor de ce genre (tous ses objets,
+// où les trouver). Depuis la feuille du bas (le téléphone), elle se ferme d'abord.
 function pscTrouver(t){
-  if(typeof psmChercher==='function'){psmChercher(t);return}
+  if(typeof spFermer==='function'&&document.querySelector('#sf-prof.on .psc-sheet'))spFermer(true);
+  if(typeof psmTrouver==='function'&&psmTrouver(t))return;
   PSU.col=t;PSU.rar='tout';PSU.miens=false;PSU.vu='';psOnglet('collection');
   var b=document.getElementById('ps-t-collection');if(b)b.focus({preventScroll:true});
 }
@@ -192,6 +194,7 @@ function pscTrouver(t){
 function pscApercuPanneau(id,s){
   var o=psObjet(id);if(!o)return '<p class="ps-vide-t">Choisis un objet pour le voir en grand.</p>';
   s=s||'';var P=psEtat(), moi=sfMoi(), a=!!P.inv[id], f=psFente(o.t), on=psPorte(P,f)===id, R=PS_RARE[o.r], x=s?'-'+s:'';
+  var dep=!a&&typeof psmDepot==='function'?psmDepot(P,id):null;
   var sc;
   if(o.t==='cadre')sc='<div class="psc-ap-cadre"><span class="psc-ap-ph">'+psCadrerForce(psAvMoi('xl'),id)+'</span>'
     +'<span class="psc-ap-pub" aria-hidden="true">'+psCadrerForce(psAvMoi('m'),id)+'<span class="psc-ap-pub-t"><b>'+esc(psPseudoMoi())+'</b>'+psSceauDe(moi,'mini')+'<em>à l’instant · Séance</em></span></span>'
@@ -206,18 +209,22 @@ function pscApercuPanneau(id,s){
       if(!base)G.push('<button type="button" class="ps-b" id="psc-ap-g1'+x+'" onclick="pscRetirer(\''+o.t+'\')">Retirer</button>')}
     else G.push('<button type="button" class="ps-b" id="psc-ap-g1'+x+'" onclick="psPorterClic(\''+id+'\')">Porter</button>');
     if(!o.depart&&!on)G.push('<button type="button" class="ps-b" id="psc-ap-ven'+x+'" onclick="pscVendre(\''+id+'\',\''+s+'\')" aria-label="'+esc('Vendre '+o.nom+' à la Néo-Agora pour '+psRemb(id)+' deltas')+'">Vendre à la Néo-Agora · '+psDr(psRemb(id))+'</button>');
-    var ech=typeof psmEchangeable==='function'?psmEchangeable(id):(!o.depart&&!o.excl);
-    if(typeof psmVendreOuvrir==='function'&&ech&&!on)G.push('<button type="button" class="ps-b" id="psc-ap-mk'+x+'" onclick="pscMettreEnVente(\''+id+'\')">Mettre en vente au marché</button>');
+    // le marché des traders (pass-marche.js) : un objet échangeable, pas porté, tant que le marché est ouvert (PSM_ON)
+    if(typeof psmPeutVendre==='function'&&typeof psmVendreOuvrir==='function'&&psmPeutVendre(id)&&!on)G.push('<button type="button" class="ps-b" id="psc-ap-mk'+x+'" onclick="pscMettreEnVente(\''+id+'\')">Mettre en vente au marché</button>');
+  }else if(dep){
+    // déposé au marché des traders : il revient dans ton trésor si tu le retires (ou au bout de 7 jours)
+    G.push('<span class="psc-ap-ou"><b>En vente au marché des traders · '+psDr(dep.px)+'</b><em>Il revient dans ton trésor si tu le retires, ou au bout de 7 jours.</em></span>');
+    G.push('<button type="button" class="ps-lien" id="psc-ap-mv'+x+'" onclick="pscVentes()">Mes ventes'+psI('droite')+'</button>');
   }else{
     var A=psAgora(), vit=A.une===id||A.items.indexOf(id)>=0;
     G.push('<span class="psc-ap-ou"><b>Où le trouver</b><em>'+esc(psObjSource(id))+'</em></span>');
     if(vit)G.push('<button type="button" class="ps-lien" id="psc-ap-ag'+x+'" onclick="pscAgora()">À la Néo-Agora aujourd’hui · '+psDr(psPrixAgora(id))+psI('droite')+'</button>');
-    if(typeof psmEnVente==='function'){var M=null;try{M=psmEnVente(id)}catch(e){}
+    if(typeof psmAnnoncesDe==='function'){var M=null;try{M=psmAnnoncesDe(id)}catch(e){}
       if(M&&M.n)G.push('<button type="button" class="ps-lien" id="psc-ap-mv'+x+'" onclick="pscTrouver(\''+o.t+'\')">'+esc(psPl(M.n,'annonce')+' au marché dès')+' '+psDr(M.min)+psI('droite')+'</button>')}
   }
   return '<div class="psc-ap" data-id="'+id+'"><span class="ps-sur">'+psI('eclat')+'Aperçu</span>'+sc
     +'<div class="psc-ap-t"><span class="ps-cr"><i class="ps-rd" style="--c:'+R.c+'" aria-hidden="true"></i>'+R.nom+' · '+esc(PS_TYPE_NOM[o.t]||'')+'</span>'
-      +'<h3 id="psc-ap-h'+x+'">'+esc(o.nom)+'</h3><em>'+(a?(on?'Tu le portes':'À toi')+' · '+esc(psObjSource(id)):'Pas encore à toi')+'</em></div>'
+      +'<h3 id="psc-ap-h'+x+'">'+esc(o.nom)+'</h3><em>'+(a?(on?'Tu le portes':'À toi')+' · '+esc(psObjSource(id)):dep?'À toi · en vente au marché':'Pas encore à toi')+'</em></div>'
     +'<div class="psc-ap-a">'+G.join('')+'</div></div>';
 }
 // Vendre depuis l'aperçu : le bouton s'en va avec l'objet ; le focus va au titre de l'aperçu (sinon à la vignette), jamais au corps
@@ -232,6 +239,7 @@ async function pscVendre(id,s){
 }
 function pscRetirer(t){psRetirer(t);psToast({t:PS_SANS[t]||'Retiré',b:PSC_SANS_MSG[t]||'Ton habillage de départ revient.',ap:psI('coche')})}
 function pscMettreEnVente(id){if(typeof spFermer==='function'&&document.querySelector('#sf-prof.on .psc-sheet'))spFermer(true);if(typeof psmVendreOuvrir==='function')psmVendreOuvrir(id)}
+function pscVentes(){if(typeof spFermer==='function'&&document.querySelector('#sf-prof.on .psc-sheet'))spFermer(true);if(typeof psmPage==='function')psmPage('ventes')}
 function pscAgora(){if(typeof spFermer==='function'&&document.querySelector('#sf-prof.on .psc-sheet'))spFermer(true);psOnglet('agora')}
 // Une vignette du trésor : l'objet en grand dans la colonne ; au téléphone (et jusqu'à 980 px), dans une feuille du bas.
 function pscVoir(id,btn){

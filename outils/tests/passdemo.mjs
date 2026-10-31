@@ -38,6 +38,20 @@ export async function passDemo(p,o={}){
     Object.keys(P).forEach(u=>{const x=P[u], doc=__db['public/'+u];if(!doc)return;
       doc.pass={s:psSaison(auj).id,n:x.n,g:x.g,l:psLigue(x.n).id,w:{k:lun,g:x.w},m:{k:mois,g:x.m},d:{k:auj,g:x.d},f:x.f,eq:x.eq,dm:{k:mois,v:Math.min(20,x.f),q:20},
         wp:{k:lw,g:x.wp},mp:{k:mp,g:x.mp},ins:x.ins||[],k:{dj:Math.round(x.f*1.5),su:Math.round(x.n/4),no:5+Math.round(x.n/3)}}});
+    // o.marche : le marché des traders (pass-marche.js) — quatre annonces ouvertes dans __db (marche/{lid}) : SniperNQ vend
+    // « Égée de liquidité » (1 200) et « Patience d'Ulysse » (1 500), Marco.ES « Comptoir de Tyr » (9 000), QuantKid
+    // « Obsidienne dark pool » (3 500), réservée 24 h à moi à 3 000 (mon offre acceptée, marcheOffres/of-moi-u6). La spécification
+    // proposait « Égée liquide » (c-egee) : un cadre de la piste, qui ne s'échange pas — la bannière b-egee le remplace.
+    if(o.marche){
+      const now=Date.now(), J=864e5, H=36e5;
+      const an=(lid,x)=>{__db['marche/'+lid]=Object.assign({v:1,cree:now-2*H,exp:now+5*J,etat:'ouvert'},x)};
+      an('u3-egee',{vend:'u3',vps:'SniperNQ',o:'b-egee',t:'banniere',r:'rare',px:1200,cree:now-26*H,exp:now+6*J-26*H});
+      an('u3-patient',{vend:'u3',vps:'SniperNQ',o:'t-patient',t:'titre',r:'rare',px:1500,cree:now-5*H,exp:now+7*J-5*H});
+      an('u5-pourpre',{vend:'u5',vps:'Marco.ES',o:'b-pourpre',t:'banniere',r:'legendaire',px:9000,cree:now-50*H,exp:now+5*J});
+      an('u6-obsidienne',{vend:'u6',vps:'QuantKid',o:'k-obsidienne',t:'cert',r:'epique',px:3500,cree:now-8*H,exp:now+6*J,
+        res:{a:'moi',px:3000,fin:now+20*H,oid:'of-moi-u6'}});
+      __db['marcheOffres/of-moi-u6']={de:'moi',dps:'TomJedusor',a:'u6',lid:'u6-obsidienne',o:'k-obsidienne',px:3000,cree:now-4*H,etat:'acceptee'};
+    }
     if(typeof PS!=='undefined'){PS.ver++;PS.memo=null;PS.don=null}
     soc.public=null;
   },o);

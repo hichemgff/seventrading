@@ -217,10 +217,12 @@ function psOuvrir(t){
 function psTabsHTML(){
   var R=psAReclamer(), n={saison:R.piste,defis:R.def,succes:R.suc}, P=psEtat(), co=Object.keys(P.co).reduce(function(a,k){return a+(Number(P.co[k])||0)},0);
   n.coffres=co;
+  // le marché des traders (pass-marche.js) : les offres reçues, et tes offres acceptées
+  if(typeof psmBadge==='function')n.agora=psmBadge();
   return PS_ONGLETS.map(function(x){
     var on=x[0]===PSU.onglet, b=n[x[0]]||0;
     return '<button type="button" role="tab" id="ps-t-'+x[0]+'" aria-selected="'+on+'" tabindex="'+(on?0:-1)+'" class="'+(on?'on':'')+'" aria-controls="ps-corps" onclick="psOnglet(\''+x[0]+'\')"'
-      +(b?' aria-label="'+esc(x[1]+', '+b+(x[0]==='coffres'?' à ouvrir':' à réclamer'))+'"':'')+'>'+psI(x[2])+'<span>'+x[1]+'</span>'+(b?'<em class="ps-tn">'+(b>9?'9+':b)+'</em>':'')+'</button>';
+      +(b?' aria-label="'+esc(x[1]+', '+b+(x[0]==='coffres'?' à ouvrir':x[0]==='agora'?(b>1?' offres à voir':' offre à voir'):' à réclamer'))+'"':'')+'>'+psI(x[2])+'<span>'+x[1]+'</span>'+(b?'<em class="ps-tn">'+(b>9?'9+':b)+'</em>':'')+'</button>';
   }).join('');
 }
 function psTabsTouche(e){
@@ -551,8 +553,8 @@ function psAchatBtn(id,px,a,P){
 function psSegTouche(e){
   var g=e.currentTarget, L=[].slice.call(g.querySelectorAll('[role=radio]')), i=L.indexOf(document.activeElement);if(i<0)return;
   var j=e.key==='ArrowRight'?i+1:e.key==='ArrowLeft'?i-1:e.key==='Home'?0:e.key==='End'?L.length-1:-1;if(j<0)return;
-  e.preventDefault();j=(j+L.length)%L.length;var id=g.id;L[j].click();
-  requestAnimationFrame(function(){var g2=id?document.getElementById(id):document.querySelector('#ps .ps-seg');var b=g2&&g2.querySelectorAll('[role=radio]')[j];if(b)b.focus()});
+  e.preventDefault();j=(j+L.length)%L.length;var id=g.id, lab=g.getAttribute('aria-label');L[j].click();
+  requestAnimationFrame(function(){var g2=id?document.getElementById(id):[].slice.call(document.querySelectorAll('#ps [role=radiogroup]')).find(function(x){return x.getAttribute('aria-label')===lab});var b=g2&&g2.querySelectorAll('[role=radio]')[j];if(b)b.focus()});
 }
 
 /* ── Le trésor (la collection), en grand : par genre et par rareté, « Seulement les miens » ; la vignette d'un objet le montre en
@@ -568,15 +570,17 @@ function psCollectionHTML(C){
   if(!PS_TYPES.some(function(x){return x[0]===PSU.col}))PSU.col='cadre';
   if(!PS_RAR_F.some(function(x){return x[0]===PSU.rar}))PSU.rar='tout';
   var seg='<div class="ps-seg" id="ps-col-seg" role="radiogroup" aria-label="Le genre d’objet" onkeydown="psSegTouche(event)">'+PS_TYPES.map(function(x){var on=PSU.col===x[0];
-    var tous=Object.keys(PS_OBJ).filter(function(id){return PS_OBJ[id].t===x[0]}), a=tous.filter(function(id){return P.inv[id]}).length;
+    var tous=Object.keys(PS_OBJ).filter(function(id){return PS_OBJ[id].t===x[0]}), a=tous.filter(function(id){return psPossede(P,id)}).length;
     return '<button type="button" role="radio" id="ps-col-t-'+x[0]+'" aria-checked="'+on+'" tabindex="'+(on?0:-1)+'" class="'+(on?'on':'')+'" onclick="PSU.col=\''+x[0]+'\';PSU.vu=\'\';psOnglet(\'collection\')">'+x[2]+'<em>'+a+'/'+tous.length+'</em></button>'}).join('')+'</div>';
   var rar='<div class="ps-seg ps-seg-r" id="ps-col-rar" role="radiogroup" aria-label="La rareté" onkeydown="psSegTouche(event)">'+PS_RAR_F.map(function(x){var on=PSU.rar===x[0];
     return '<button type="button" role="radio" id="ps-col-r-'+x[0]+'" aria-checked="'+on+'" tabindex="'+(on?0:-1)+'" class="'+(on?'on':'')+'" onclick="PSU.rar=\''+x[0]+'\';psOnglet(\'collection\')">'
       +(x[0]!=='tout'?'<i class="ps-rd" style="--c:'+PS_RARE[x[0]].c+'" aria-hidden="true"></i>':'')+x[1]+'</button>'}).join('')+'</div>';
   var sw='<button type="button" class="ps-sw" id="ps-col-miens" role="switch" aria-checked="'+!!PSU.miens+'" onclick="psMiensClic()"><span class="ps-sw-l">Seulement les miens</span><span class="ps-sw-t" aria-hidden="true"><i></i></span></button>';
   var f=psFente(PSU.col), porte=psPorte(P,f);
+  // un objet déposé au marché des traders (pass-marche.js) reste à toi tant qu'il n'est pas vendu : « En vente », pas un cadenas
+  var depot=function(id){return !P.inv[id]&&typeof psmDepot==='function'?psmDepot(P,id):null};
   var tous=Object.keys(PS_OBJ).filter(function(id){return PS_OBJ[id].t===PSU.col});
-  var ids=tous.filter(function(id){return (PSU.rar==='tout'||PS_OBJ[id].r===PSU.rar)&&(!PSU.miens||P.inv[id])})
+  var ids=tous.filter(function(id){return (PSU.rar==='tout'||PS_OBJ[id].r===PSU.rar)&&(!PSU.miens||P.inv[id]||depot(id))})
     .sort(function(a,b){return (P.inv[b]?1:0)-(P.inv[a]?1:0)||PS_RARE[PS_OBJ[a].r].rang-PS_RARE[PS_OBJ[b].r].rang});
   // l'objet montré en grand : celui qu'on a choisi, sinon celui qu'on porte, sinon le premier de la grille
   var vu=PSU.vu&&PS_OBJ[PSU.vu]&&PS_OBJ[PSU.vu].t===PSU.col?PSU.vu:(porte&&PS_OBJ[porte]&&PS_OBJ[porte].t===PSU.col?porte:(ids[0]||tous[0]||''));
@@ -585,15 +589,16 @@ function psCollectionHTML(C){
       +(PSU.col==='cadre'?'<span class="ps-ap ps-ap-cadre t-m">'+psAvMoi('l')+'</span>':PSU.col==='avatar'?'<span class="ps-ap ps-ap-cadre t-m">'+psAvNu(moi,psPseudoMoi(),'l')+'</span>':'<span class="ps-ap-vide">'+psI('croix')+'</span>')+'</span>'
     +'<b>'+sl+'</b>'
     +(!P.eq[f]?'<span class="ps-cs fait">'+psI('coche')+'Porté</span>':'<button type="button" class="ps-b" onclick="psRetirerClic(\''+PSU.col+'\')">Choisir</button>')+'</div>':'';
-  var grille=ids.length||sans?'<div class="ps-obs">'+sans+ids.map(function(id){var o=PS_OBJ[id], a=!!P.inv[id], on=porte===id;
-    return '<div class="ps-ob r-'+o.r+(a?' a':' non')+(on?' porte':'')+(id===vu?' vu':'')+'" data-id="'+id+'">'
-      +'<button type="button" class="ps-ob-ap" id="ps-ob-v-'+id+'" aria-pressed="'+(id===vu)+'" aria-label="'+esc('Voir '+o.nom+' en grand')+'" onclick="pscVoir(\''+id+'\',this)">'+psApercuHTML(id,'m')+(a?'':'<span class="ps-ob-v">'+psI('verrou')+'</span>')+'</button>'
+  var grille=ids.length||sans?'<div class="ps-obs">'+sans+ids.map(function(id){var o=PS_OBJ[id], a=!!P.inv[id], on=porte===id, dep=depot(id);
+    return '<div class="ps-ob r-'+o.r+(a||dep?' a':' non')+(dep?' dep':'')+(on?' porte':'')+(id===vu?' vu':'')+'" data-id="'+id+'">'
+      +'<button type="button" class="ps-ob-ap" id="ps-ob-v-'+id+'" aria-pressed="'+(id===vu)+'" aria-label="'+esc('Voir '+o.nom+' en grand')+'" onclick="pscVoir(\''+id+'\',this)">'+psApercuHTML(id,'m')+(a?'':dep?'<span class="ps-ob-v">'+psI('agora')+'</span>':'<span class="ps-ob-v">'+psI('verrou')+'</span>')+'</button>'
       +'<span class="ps-cr"><i class="ps-rd" style="--c:'+PS_RARE[o.r].c+'"></i>'+PS_RARE[o.r].nom+'</span><b>'+esc(o.nom)+'</b>'
-      +(a?(on?'<span class="ps-cs fait">'+psI('coche')+'Porté</span>':'<span class="ps-ob-a"><button type="button" class="ps-b" onclick="psPorterClic(\''+id+'\',this)">Porter</button>'
+      +(dep?'<span class="ps-ob-a"><em class="ps-ob-src">En vente · '+psDr(dep.px)+'</em><button type="button" class="ps-lien" onclick="psmPage(\'ventes\')">Mes ventes</button></span>':'')
+      +(dep?'':a?(on?'<span class="ps-cs fait">'+psI('coche')+'Porté</span>':'<span class="ps-ob-a"><button type="button" class="ps-b" onclick="psPorterClic(\''+id+'\',this)">Porter</button>'
           +(!o.depart?'<button type="button" class="ps-lien" onclick="psVendreClic(\''+id+'\')" aria-label="Vendre '+esc(o.nom)+' pour '+psRemb(id)+' deltas">Vendre · '+psNb(psRemb(id))+'</button>':'')+'</span>')
         :'<em class="ps-ob-src">'+esc(psObjSource(id))+'</em>')+'</div>'}).join('')+'</div>'
     :'<p class="ps-vide-t ps-tr-vide">'+(PSU.miens?'Tu n’as encore aucun objet de ce genre'+(PSU.rar!=='tout'?' de cette rareté':'')+' : les coffres et la Néo-Agora en ont.':'Aucun objet de cette rareté dans ce genre.')+'</p>';
-  var tot=Object.keys(PS_OBJ).length, aT=Object.keys(P.inv).filter(function(id){return PS_OBJ[id]}).length;
+  var tot=Object.keys(PS_OBJ).length, aT=Object.keys(PS_OBJ).filter(function(id){return psPossede(P,id)}).length;
   return '<div class="ps-col-g"><div class="ps-col-m">'
       +psSec('Ton trésor',psPl(aT,'objet')+' sur '+tot+' · ce que tu portes se voit partout dans la Communauté.',seg+'<div class="ps-tr-f">'+rar+sw+'</div>'+grille,'ps-sec-col')
     +'</div><aside class="ps-col-c psc-apc" id="psc-apc" aria-label="Aperçu">'+(typeof pscApercuPanneau==='function'?pscApercuPanneau(vu):'')+'</aside></div>';
@@ -692,7 +697,7 @@ function psActiviteHTML(C){
 /* ═══ LES GESTES ═══ */
 function psToast(o){
   var el=document.getElementById('ps-toast');
-  if(!el){el=document.createElement('div');el.id='ps-toast';el.className='ps-toast';el.setAttribute('role','status');el.setAttribute('aria-live','polite');el.setAttribute('data-casse','non');document.body.appendChild(el)}
+  if(!el){el=document.createElement('div');el.id='ps-toast';el.className='ps-toast';el.setAttribute('role','status');el.setAttribute('aria-live','polite');el.setAttribute('data-casse','non');el.setAttribute('data-lx','non');document.body.appendChild(el)}
   el.innerHTML=(o.ap?'<span class="ps-toast-ap">'+o.ap+'</span>':'')+'<span class="ps-toast-t"><b>'+esc(o.t||'')+'</b>'+(o.b?'<span>'+o.b+'</span>':'')+'</span>';
   el.classList.remove('on');void el.offsetWidth;el.classList.add('on');
   clearTimeout(el._t);el._t=setTimeout(function(){el.classList.remove('on')},o.ms||2800);

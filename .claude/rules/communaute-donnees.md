@@ -31,6 +31,14 @@ Note déplacée de CLAUDE.md le 26 octobre 2026, telle quelle. Elle se charge se
     g, l, f, r, nb, rem, ins, ts, vu}` — ce qui a été remis d'office, montré une fois), `hist[saison]` = `{n, g, l, f, r, nb}`, `insVu` =
     `{w (lundi), m (mois), s (saison)}` : les périodes déjà jugées pour les insignes ; au Grand Livre (`tx`), les mouvements `travail`,
     `insigne` (`ins`) et `fin` (`s`, `sn`, `n`, `cos`, `os`). Rien à publier dans la console.
+  - `marche/{lid}` — le marché des traders du Pass (31 octobre 2026, voir « Le Pass de la Communauté (partie 2) », lot 4) : une
+    annonce = `{v:1, vend, vps, o, t, r, px (entier de 10 à 100 000), cree, exp (+7 j), etat:'ouvert'|'vendu'|'retire'}`, puis `ach,
+    aps, vendu, pxv` (la vente, par une transaction), `ra` / `rv` (l'acheteur / le vendeur s'est réglé) et `res:{a, px, fin, oid}` (une
+    offre acceptée, 24 h) ; lue par `where('etat','==','ouvert')` (200), `where('vend','==', moi)`, `where('ach','==', moi)` — aucun
+    index composé, le tri côté client. Une annonce fermée ne se lit plus que par ses deux traders.
+  - `marcheOffres/{oid}` — `{de, dps, a, lid, o, px, cree, etat:'ouverte'|'acceptee'|'refusee'|'annulee'}` ; lue par
+    `where('a','==', moi)` et `where('de','==', moi)`. `users/{uid}.pass.mk[lid]` = la trace de chaque dépôt et de chaque achat
+    (`{k, o, px, ts, e, s, tc, q, n, tf, db}`), `mkVu` les offres déjà dites.
   - `partage/{uid}` — trades par jour (chaînes `t0|t1|ent|sor|sens|qty|net|sec|compte|contrat|fuseau|v`,
     contrat = racine `sgRacine` (MNQ…), fuseau du relevé du trader `P`/`NY`/`C`/`U` ; `v` = `1` quand le trade vient de
     Tradovate par la synchro (absent sinon : les lecteurs d'autrefois s'arrêtent au 11e) ;
@@ -199,3 +207,15 @@ match /conversations/{cid} {
   }
 }
 ```
+
+### Règles Firestore du marché des traders (« marche », « marcheOffres », à publier, 31 octobre 2026)
+
+Sans elles, le marché le dit (« Le marché des traders n'est pas encore ouvert », `PSM.ko = 'regle'`), une mise en vente rend
+l'objet tout de suite, et la vitrine des dieux comme tout le reste du Pass marchent. Ce qu'elles garantissent : une annonce se crée
+au nom de son vendeur, ouverte, au prix entier de 10 à 100 000, pour 8 jours au plus, ses dix champs seulement ; elle se vend une
+fois (un autre que le vendeur, pas suspendu, avant `exp`, au prix affiché ou, réservée, à celui de l'offre acceptée pour son seul
+auteur) ; chacun dit seulement son propre règlement (`ra` l'acheteur, `rv` le vendeur) ; le vendeur la retire tant qu'elle est
+ouverte ; elle s'efface retirée, ou réglée des deux côtés (ou par un admin) ; personne ne change un prix. Une offre : moins que le prix
+d'une annonce ouverte d'un autre, lue par ses deux traders seulement ; le vendeur l'accepte (avec la réservation de l'annonce, dans la
+même écriture : `getAfter`) ou la refuse ; l'auteur la retire. Le texte est dans `outils/tests/regles/firestore.rules` (bloc « Pass :
+le marché des traders », après les conversations), passé dans l'émulateur par `complet.mjs` : 206 scénarios (75 pour le marché).

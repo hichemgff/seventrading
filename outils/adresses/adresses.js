@@ -83,7 +83,7 @@ function adrPass(){
   var h='communaute/pass';if(typeof PSU==='undefined')return h;
   var o=ADR_PS[PSU.onglet];if(!o)return h;
   h+='/'+o;
-  if(PSU.onglet==='agora'&&typeof PSU.ag2==='string'&&ADR_PS_AG[PSU.ag2])h+='/'+ADR_PS_AG[PSU.ag2];
+  if(PSU.onglet==='agora'&&typeof PSU.ag2==='string'&&ADR_PS_AG[PSU.ag2]&&(typeof PSM_ON==='undefined'||PSM_ON))h+='/'+ADR_PS_AG[PSU.ag2];
   return h;
 }
 // Aller à un onglet du Pass (et à une page du marché des traders) : avant d'ouvrir le Pass, ou sur place s'il est à l'écran.
@@ -92,8 +92,8 @@ function adrVersPass(s,v){
   if(typeof PS_ONGLETS!=='undefined'&&!PS_ONGLETS.some(function(x){return x[0]===o}))o='saison';
   var ag=o==='agora'&&('ag2' in PSU)?(Object.keys(ADR_PS_AG).find(function(x){return ADR_PS_AG[x]===s[3]})||'vitrine'):null;
   if(v==='commu'&&soc.onglet==='pass'&&document.getElementById('ps')){
-    if(ag!=null&&PSU.ag2!==ag){
-      if(typeof psmSous==='function'){if(PSU.onglet!==o)psOnglet(o);psmSous(ag)}
+    if(ag!=null&&(PSU.ag2!==ag||PSU.onglet!==o)){
+      if(typeof psmPage==='function')psmPage(ag);   // la page du marché (pass-marche.js) : elle ouvre la Néo-Agora
       else{PSU.ag2=ag;psOnglet(o)}
     }else if(PSU.onglet!==o)psOnglet(o);
     return;
@@ -263,7 +263,7 @@ function adrDemarrer(){
     w._adr=1;window[nom]=w;
   }
   ['switchView','applyPhase','openAccountPage','lkOuvrir','socOnglet','renderCommu','lrnOnglet','lrnOuvrir','lrnParcoursOuvrir','lrnRendre',
-   'cpVue','cpfAller','renderComparateur','stmVue','mtOuvrir','eqOuvrir','openSettings','psOnglet','psmSous'].forEach(function(n){env(n)});
+   'cpVue','cpfAller','renderComparateur','stmVue','mtOuvrir','eqOuvrir','openSettings','psOnglet','psmPage'].forEach(function(n){env(n)});
   // Revenir : une fiche, un groupe, une leçon, la Communauté en plein écran (vers l'écran d'avant) ; ce qui se ferme par-dessus.
   ['closeAccountPage','lkFermer','lrnFermerPage','cmxQuitter'].forEach(function(n){env(n,'vue')});
   ['mtFermer','eqFermer','closeSettings'].forEach(function(n){env(n,'ov')});
