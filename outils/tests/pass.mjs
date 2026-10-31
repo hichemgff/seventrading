@@ -727,6 +727,24 @@ ok(R.tabs==='saison,defis,coffres,agora,collection,carte,succes,activite'&&R.sel
 ok(R.rows==='pseudo,a,c,b,p,t,q,m,ch,in'&&R.carte,'Ma carte : dix sections (pseudo, avatar, cadre, bannière, typographie, titre, citation, ambiance, quatre chiffres, insignes) et ta carte en grand');
 ok(R.ex==='true'&&R.ops===R.att&&/,a-foudre,.*a-lune,.*a-taureau/.test(R.ops)&&/avatar/.test(R.rg||''),'la section Avatar dépliée : « Ta photo », puis tes avatars du plus rare au moins rare ('+R.ops.slice(1)+')');
 ok(R.ps==='TomJedusor','le pseudo, réglé dans Ta présence ('+R.ps+')');
+// La barre des huit onglets : aucun nom coupé ; elle tient dans la largeur, ou elle défile et l'onglet ouvert vient en vue (une
+// adresse, une notification) ; au clavier, Fin puis Début.
+{const barre=async()=>p.evaluate(()=>{const t=document.getElementById('ps-tabs'), rt=t.getBoundingClientRect(), on=t.querySelector('[aria-selected="true"]'), rb=on.getBoundingClientRect();
+   return {coupe:[...t.querySelectorAll('[role=tab]')].filter(b=>{const s=b.querySelector('span');return b.scrollWidth>b.clientWidth+1||(s&&s.scrollWidth>s.clientWidth+1)}).map(b=>b.id).join(','),
+     tient:t.scrollWidth<=t.clientWidth+1,vu:rb.left>=rt.left-1&&rb.right<=rt.right+1,on:on.id,
+     sortie:document.documentElement.scrollWidth>document.documentElement.clientWidth+1}});
+ await p.evaluate(()=>psOnglet('activite'));await p.waitForTimeout(500);
+ let B=await barre();
+ ok(!B.coupe&&!B.sortie&&B.on==='ps-t-activite'&&B.vu,'la barre des onglets ('+W+' px) : '+(B.tient?'les huit tiennent':'elle défile, le Grand Livre ouvert vient en vue')+(B.coupe?' — coupés : '+B.coupe:''));
+ await p.evaluate(()=>psOnglet('saison'));await p.waitForTimeout(500);B=await barre();
+ ok(B.on==='ps-t-saison'&&B.vu,'puis la Saison revient en vue');
+ await p.focus('#ps-t-saison');await p.keyboard.press('End');await p.waitForTimeout(500);
+ R=await p.evaluate(()=>({o:PSU.onglet,f:document.activeElement&&document.activeElement.id}));B=await barre();
+ ok(R.o==='activite'&&R.f==='ps-t-activite'&&B.vu,'Fin : le Grand Livre, le focus et la vue suivent');
+ await p.keyboard.press('Home');await p.waitForTimeout(500);
+ R=await p.evaluate(()=>({o:PSU.onglet,f:document.activeElement&&document.activeElement.id}));B=await barre();
+ ok(R.o==='saison'&&R.f==='ps-t-saison'&&B.vu,'Début : la Saison');
+ await p.evaluate(()=>psOnglet('carte'));await p.waitForTimeout(500);}
 R=await p.evaluate(()=>{const mm=window.matchMedia;let t='';
   window.matchMedia=q=>({matches:/hover:\s*none/.test(q)||(/max-width:\s*980px/.test(q)&&innerWidth<=980),media:q,addListener(){},removeListener(){},addEventListener(){},removeEventListener(){}});
   try{t=pscConsigne()}finally{window.matchMedia=mm}return {t,txt:(document.querySelector('#ps .psc-sec')||{}).textContent||''}});
@@ -768,8 +786,16 @@ await p.keyboard.press('Enter');await p.waitForTimeout(600);
 ok(!!der&&await p.evaluate(d=>psCalc().P.eq.a===d,der),'Fin, puis Entrée porte l’avatar choisi au clavier ('+der+')');
 await p.evaluate(()=>pscPorter('a','a-lune'));await p.waitForTimeout(400);
 // « Trouver d'autres avatars › » : le marché des traders s'il est là (lot 4), sinon le trésor de ce genre
-await p.click('#psc-o-a .psc-plus');await p.waitForTimeout(500);
-ok(await p.evaluate(()=>PSU.onglet==='collection'&&PSU.col==='avatar'&&!PSU.miens&&document.querySelectorAll('#ps .ps-ob[data-id]').length===12),'« Trouver d’autres avatars » ouvre le trésor des avatars (les douze, où les trouver)');
+await p.click('#psc-o-a .psc-plus');await p.waitForTimeout(700);
+R=await p.evaluate(()=>({o:PSU.onglet,ag:PSU.ag2,g:typeof PSM!=='undefined'&&PSM.genre,q:typeof PSM!=='undefined'&&PSM.q,on:(document.querySelector('#psm-genres [aria-checked=true]')||{}).textContent,
+  t:!!document.querySelector('#psm-t-marche[aria-selected=true]'),marche:typeof psmTrouver==='function',col:PSU.col,n:document.querySelectorAll('#ps .ps-ob[data-id]').length}));
+ok(R.marche?R.o==='agora'&&R.ag==='marche'&&R.g==='avatar'&&R.q===''&&R.t&&R.on==='Avatars':R.o==='collection'&&R.col==='avatar'&&R.n===12,
+  R.marche?'« Trouver d’autres avatars » ouvre le marché des traders, sur les avatars':'« Trouver d’autres avatars » ouvre le trésor des avatars (les douze, où les trouver)');
+// sans le marché (pass-marche.js absent) : le trésor de ce genre
+R=await p.evaluate(()=>{const f=window.psmTrouver;window.psmTrouver=undefined;try{pscTrouver('avatar')}finally{window.psmTrouver=f}
+  return {o:PSU.onglet,col:PSU.col,n:document.querySelectorAll('#ps .ps-ob[data-id]').length,miens:PSU.miens}});
+ok(R.o==='collection'&&R.col==='avatar'&&!R.miens&&R.n===12,'sans le marché : le trésor des avatars (les douze, où les trouver)');
+if(await p.evaluate(()=>typeof PSM!=='undefined')){await p.evaluate(()=>{PSM.genre='tout';PSU.ag2='vitrine'})}
 await p.click('#ps-t-carte');await p.waitForTimeout(500);
 // la typographie : ta carte et ta plaque, chargée à la demande
 await p.click('#psc-r-p');await p.waitForTimeout(300);

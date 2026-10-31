@@ -79,6 +79,7 @@ function psRendre(h){
 }
 function psApres(neuf){
   psCmxH();
+  psTabsCaler();
   if(typeof pscApres==='function')pscApres();
   psPlqSuivre();
   psPisteCaler(neuf);
@@ -193,7 +194,7 @@ function psOnglet(t){
     var dansTabs=!!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#ps-tabs'));
     // un bouton du corps qui redessine son onglet (un filtre du trésor, « Seulement les miens ») garde le focus
     var fCorps=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#ps-corps')?document.activeElement.id:'';
-    document.getElementById('ps-tabs').innerHTML=psTabsHTML();
+    document.getElementById('ps-tabs').innerHTML=psTabsHTML();psTabsCaler();
     var c=document.getElementById('ps-corps');c.setAttribute('aria-labelledby','ps-t-'+t);c.innerHTML=psCorpsHTML(C);
     if(!psCalmeU()){c.classList.remove('ps-change');void c.offsetWidth;c.classList.add('ps-change')}
     psPisteCaler(true);psTicMaj();
@@ -224,6 +225,14 @@ function psTabsHTML(){
     return '<button type="button" role="tab" id="ps-t-'+x[0]+'" aria-selected="'+on+'" tabindex="'+(on?0:-1)+'" class="'+(on?'on':'')+'" aria-controls="ps-corps" onclick="psOnglet(\''+x[0]+'\')"'
       +(b?' aria-label="'+esc(x[1]+', '+b+(x[0]==='coffres'?' à ouvrir':x[0]==='agora'?(b>1?' offres à voir':' offre à voir'):' à réclamer'))+'"':'')+'>'+psI(x[2])+'<span>'+x[1]+'</span>'+(b?'<em class="ps-tn">'+(b>9?'9+':b)+'</em>':'')+'</button>';
   }).join('');
+}
+// Les huit onglets défilent quand la barre est plus étroite qu'eux (le téléphone) : l'onglet ouvert revient en vue, au milieu de
+// sa bande — une adresse, une notification, « Ma carte » depuis un premier pas —, sans faire défiler la page (pas de scrollIntoView).
+function psTabsCaler(){
+  var t=document.getElementById('ps-tabs'), b=t&&t.querySelector('[aria-selected="true"]');if(!b||t.scrollWidth<=t.clientWidth+1)return;
+  var rt=t.getBoundingClientRect(), rb=b.getBoundingClientRect();
+  if(rb.left>=rt.left+2&&rb.right<=rt.right-2)return;
+  t.scrollLeft+=rb.left-rt.left-(t.clientWidth-rb.width)/2;
 }
 function psTabsTouche(e){
   var L=[].slice.call(document.querySelectorAll('#ps-tabs [role=tab]')), i=L.indexOf(document.activeElement);if(i<0)return;
@@ -1029,7 +1038,7 @@ function psMajVue(){
   var y=window.scrollY, foc=document.activeElement, fid=foc&&foc.id;
   var s=document.getElementById('ps-salle');if(s){var h=psHeroHTML(C);if(s.dataset.h!==h){s.innerHTML=h;s.dataset.h=h}}
   var q=document.getElementById('ps-plq');if(q){var hq=psPlaqueHTML(C);if(q.dataset.h!==hq){q.innerHTML=hq;q.dataset.h=hq}}
-  var t=document.getElementById('ps-tabs');if(t)t.innerHTML=psTabsHTML();
+  var t=document.getElementById('ps-tabs');if(t){t.innerHTML=psTabsHTML();psTabsCaler()}
   var c=document.getElementById('ps-corps');if(c){var hc=psCorpsHTML(C);if(c.dataset.h!==hc){c.innerHTML=hc;c.dataset.h=hc;psPisteCaler(false)}}
   psAmbMaj();
   if(typeof pscApres==='function')pscApres();

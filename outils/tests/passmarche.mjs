@@ -106,6 +106,26 @@ R=await p.evaluate(async()=>{const r=[];for(const [id,px] of [['b-aube',600],['t
   const six=await psmVendre('c-bronze',600);PSU.ag2='vendre';psOnglet('agora');return {r,six,n:psmEnVente(psEtat()).length,note:(document.querySelector('#ps .psm-sec-v .psm-note')||{}).textContent||''}});
 ok(R.r.join('')==='1111'&&R.n===5&&R.six.err==='max'&&/Tu as déjà 5 objets en vente/.test(R.note),'cinq annonces au plus (la sixième refusée, la page le dit)');
 await controle('vendre');
+// Le Trésor (pass-carte.js) : un objet déposé au marché reste à toi — « En vente · Δ 1 500 » et « Mes ventes », jamais un cadenas ni
+// « Pas encore à toi » ; il compte dans « Seulement les miens » (psmDepot). Un objet qu'on n'a pas dit ce que le marché en a
+// (psmAnnoncesDe, la liste lue quand le Trésor s'ouvre) et « Trouver d'autres » ouvre le marché sur son genre.
+await p.evaluate(()=>{PSU.col='citation';PSU.rar='tout';PSU.miens=false;PSU.vu='q-calme';psOnglet('collection')});await p.waitForTimeout(900);
+R=await p.evaluate(()=>{const c=document.querySelector('#ps .ps-ob[data-id="q-calme"]');
+  const r={dep:!!c&&c.classList.contains('dep')&&!c.classList.contains('non'),txt:c?c.textContent:'',lien:!!(c&&c.querySelector('button.ps-lien[onclick*="psmPage"]')),
+    verrou:!!(c&&c.querySelector('.ps-ob-v .ps-ic')&&/lock/.test(c.querySelector('.ps-ob-v').innerHTML)),ap:(document.querySelector('#psc-apc .psc-ap-t em')||{}).textContent||'',
+    mv:(document.querySelector('#psc-apc #psc-ap-mv')||{}).textContent||'',ou:(document.querySelector('#psc-apc .psc-ap-ou b')||{}).textContent||''};
+  PSU.miens=true;psOnglet('collection');r.miens=!!document.querySelector('#ps .ps-ob[data-id="q-calme"]');PSU.miens=false;psOnglet('collection');return r});
+ok(R.dep&&/En vente/.test(R.txt)&&/1\s500/.test(R.txt)&&R.lien&&!/Pas encore/.test(R.ap)&&/en vente au marché/.test(R.ap)&&/Mes ventes/.test(R.mv)&&/En vente au marché des traders/.test(R.ou)&&R.miens,
+  'le Trésor : l’objet déposé reste à toi (« En vente · Δ 1 500 », « Mes ventes ») et compte dans « Seulement les miens »');
+await p.evaluate(()=>document.querySelector('#ps .ps-ob[data-id="q-calme"] button.ps-lien').click());await p.waitForTimeout(500);
+ok(await p.evaluate(()=>PSU.onglet==='agora'&&PSU.ag2==='ventes'),'« Mes ventes » depuis le Trésor');
+await p.evaluate(()=>{PSM.sondeT=0;PSM.liste=null;PSU.col='banniere';PSU.vu='b-egee';psOnglet('collection')});
+await p.waitForFunction(()=>Array.isArray(PSM.liste),null,{timeout:6000}).catch(()=>{});await p.waitForTimeout(600);
+R=await p.evaluate(()=>({mv:(document.querySelector('#psc-apc #psc-ap-mv')||{}).textContent||'',a:psEtat().inv['b-egee']?1:0,M:JSON.stringify(psmAnnoncesDe('b-egee'))}));
+ok(!R.a&&/1 annonce au marché dès/.test(R.mv)&&/1\s200/.test(R.mv)&&R.M==='{"n":1,"min":1200}','un objet qu’on n’a pas : « 1 annonce au marché dès Δ 1 200 » (la liste lue quand le Trésor s’ouvre)');
+await p.evaluate(()=>document.querySelector('#psc-apc #psc-ap-mv').click());await p.waitForTimeout(700);
+ok(await p.evaluate(()=>PSU.onglet==='agora'&&PSU.ag2==='marche'&&PSM.genre==='banniere'),'un clic : le marché des traders, sur les bannières');
+await p.evaluate(()=>{PSM.genre='tout';PSU.vu=''});
 
 /* ── 2. La vente réglée : la dîme d'Hermès, aucun double crédit, rv à la session suivante ── */
 const L1=T1.lid;

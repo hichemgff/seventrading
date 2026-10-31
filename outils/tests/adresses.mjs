@@ -199,6 +199,21 @@ ok(e.h==='#communaute/pass/defis'&&await p.evaluate(()=>PSU.onglet)==='defis','l
 if(await p.evaluate(()=>typeof PSU!=='undefined'&&'ag2' in PSU)){
   await taper('#communaute/pass/agora/marche');e=await E();
   ok(e.h==='#communaute/pass/agora/marche'&&await p.evaluate(()=>PSU.onglet==='agora'&&PSU.ag2==='marche')&&e.t==='Communauté, le Pass, le marché des traders — Minotor Trading','le marché des traders : '+e.h);
+  // Les pages du marché (psmPage) : chacune son adresse ; le retour revient à la page d'avant ; la vitrine des dieux garde
+  // l'adresse de la Néo-Agora.
+  await ev(()=>psmPage('vendre'),700);e=await E();
+  ok(e.h==='#communaute/pass/agora/vendre'&&e.t==='Communauté, le Pass, vendre au marché — Minotor Trading','vendre au marché : '+e.h+' · '+e.t);
+  await ev(()=>psmPage('offres'),700);e=await E();
+  ok(e.h==='#communaute/pass/agora/offres','les offres : '+e.h);
+  await retour();e=await E();
+  ok(e.h==='#communaute/pass/agora/vendre'&&await p.evaluate(()=>PSU.onglet==='agora'&&PSU.ag2==='vendre'&&!!document.querySelector('#psm-t-vendre[aria-selected="true"]')),'retour : vendre ('+e.h+')');
+  await retour();e=await E();
+  ok(e.h==='#communaute/pass/agora/marche'&&await p.evaluate(()=>PSU.ag2==='marche'&&!!document.querySelector('#psm-t-marche[aria-selected="true"]')),'retour : le marché ('+e.h+')');
+  await ev(()=>psmPage('vitrine'),700);e=await E();
+  ok(e.h==='#communaute/pass/agora'&&await p.evaluate(()=>PSU.ag2==='vitrine'),'la vitrine des dieux : la Néo-Agora ('+e.h+')');
+  await ev(()=>psOnglet('collection'),700);e=await E();
+  await retour();e=await E();
+  ok(e.h==='#communaute/pass/agora'&&await p.evaluate(()=>PSU.onglet==='agora'&&PSU.ag2==='vitrine'),'retour du trésor : la vitrine ('+e.h+')');
 }else{
   await taper('#communaute/pass/agora/marche');e=await E();
   ok(e.h==='#communaute/pass/agora'&&await p.evaluate(()=>PSU.onglet)==='agora','sans le marché des traders : la Néo-Agora ('+e.h+')');
@@ -244,6 +259,14 @@ await p.reload();await att(900);
 await p.waitForFunction(()=>{const o=document.getElementById('boot-overlay');return !o||o.classList.contains('hidden')},null,{timeout:16000}).catch(()=>{});
 await connecter();await att(900);e=await E();
 ok(e.v==='view-commu'&&e.h==='#communaute/pass/coffres'&&await p.evaluate(()=>soc.onglet==='pass'&&PSU.onglet==='coffres'&&!!document.querySelector('#ps-t-coffres[aria-selected="true"]')),'rechargé : le Pass rouvre ses coffres ('+e.h+')');
+// …et le marché des traders, sur sa page.
+if(await p.evaluate(()=>typeof psmPage==='function')){
+  await taper('#communaute/pass/agora/marche');
+  await p.reload();await att(900);
+  await p.waitForFunction(()=>{const o=document.getElementById('boot-overlay');return !o||o.classList.contains('hidden')},null,{timeout:16000}).catch(()=>{});
+  await connecter();await att(900);e=await E();
+  ok(e.v==='view-commu'&&e.h==='#communaute/pass/agora/marche'&&await p.evaluate(()=>soc.onglet==='pass'&&PSU.onglet==='agora'&&PSU.ag2==='marche'&&!!document.querySelector('#psm-t-marche[aria-selected="true"]')),'rechargé : le Pass rouvre le marché des traders ('+e.h+')');
+}
 await taper('#statistiques');
 await p.reload();await att(900);
 await p.waitForFunction(()=>{const o=document.getElementById('boot-overlay');return !o||o.classList.contains('hidden')},null,{timeout:16000}).catch(()=>{});
