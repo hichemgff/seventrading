@@ -44,8 +44,8 @@ html.v2.clair .mt-hm-li.off.off{background:transparent!important;color:#AEAEB2!i
 html.v2.clair .mt-hm-li:hover{outline-color:rgba(0,0,0,.45)!important}
 /* Le Pass de la Communauté : ses objets gardent leurs couleurs (comme une icône d'app garde son fond) — la carte de trader,
    les bannières (d'un profil, du podium, d'un aperçu), l'emblème d'une ligue, l'habillage d'un certificat, l'ouverture d'un
-   coffre ; le reste du Pass suit l'apparence. */
-html.v2.clair :is(.ps-tc,.ps-ban,.ps-ouv,.ps-em,.ps-ap-cert,.cc-pod-c:not(.vide)){--jd-cs:dark;color-scheme:dark;color:var(--v-ink,#fff)}
+   coffre, la vitrine du coffre choisi (une scène 3D sombre) et les portraits 3D des coffres ; le reste du Pass suit l'apparence. */
+html.v2.clair :is(.ps-tc,.ps-ban,.ps-ouv,.ps-em,.ps-ap-cert,.ps-cofd-v,.ps-co-3d,.cc-pod-c:not(.vide)){--jd-cs:dark;color-scheme:dark;color:var(--v-ink,#fff)}
 /* Une carte du podium du Classement est un bouton remis à zéro (all:unset, sous #soc-host) : elle reprend le sombre plus fort. */
 html.v2.clair #soc-host .cc-pod-c:not(.vide){--jd-cs:dark;color-scheme:dark;color:var(--v-ink,#fff)}
 /* La barre collante du Pass (31 octobre 2026) : son étagère prend le gris de la page claire ; ta plaque suit l'apparence — le

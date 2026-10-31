@@ -594,11 +594,17 @@ function psCoffreAcheter(t){
   psChange(true);
   return {ok:1};
 }
+// Les objets qu'une rareté peut donner dans un coffre (ni ceux de la piste, ni ceux de départ) : le tirage et la page des coffres
+// (« Ce qu'il peut contenir », la chance de chaque objet) lisent la même liste.
+function psCoffrePool(rar){
+  var pool=Object.keys(PS_OBJ||{}).filter(function(id){var o=PS_OBJ[id];return o.r===rar&&!o.excl&&!o.depart});
+  if(!pool.length)pool=Object.keys(PS_OBJ||{}).filter(function(id){return PS_OBJ[id].r===rar});
+  return pool;
+}
 function psCoffreOuvrir(t){
   if(!psPeut())return null;
   var K=PS_COFFRES[t], P=psEtat();if(!K||!(Number(P.co[t])>0))return null;
-  var rar=psTirRarete(K.tir), pool=Object.keys(PS_OBJ||{}).filter(function(id){var o=PS_OBJ[id];return o.r===rar&&!o.excl&&!o.depart});
-  if(!pool.length)pool=Object.keys(PS_OBJ||{}).filter(function(id){return PS_OBJ[id].r===rar});
+  var rar=psTirRarete(K.tir), pool=psCoffrePool(rar);
   var id=pool[Math.floor(psHasard()*pool.length)];
   P.co[t]=Number(P.co[t])-1;if(!P.co[t])delete P.co[t];
   P.tot.coffres=(P.tot.coffres||0)+1;psSai(P).co++;

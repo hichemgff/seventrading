@@ -4,6 +4,7 @@ paths:
   - "outils/tests/pass.mjs"
   - "outils/tests/passdemo.mjs"
   - "outils/tests/passmarche.mjs"
+  - "outils/tests/passcles.mjs"
   - "outils/tests/mentions.mjs"
 ---
 # Le Pass de la Communauté (partie 2) : le Pass inspiré du Prop Pass de Lucid
@@ -129,7 +130,7 @@ P5 (les travaux, les insignes, la fin de saison). Chaque lot ajoute sa section i
 
 ### Pour les lots suivants
 
-- Lot 2 : remplacer le corps de `psCoffreVisuel` (le portrait 3D) ; les coffres de la piste y passent déjà.
+- Lot 2 : fait (ci-dessous).
 - Lot 3 : ajouter à `PS_OBJ` les objets de `PS_DEPART2` (la version 2 se donnera d'elle-même), les genres `avatar`, `police`,
   `ambiance` (`PS_EQ_T` les attend dans `eq.a`, `eq.p`, `eq.m`), `PS_CHIFFRES` pour « Mes quatre chiffres » ; la typographie du pseudo
   de la plaque (`.ps-plq-ps`) ; une colonne collante sous la barre du Pass : `top: calc(var(--ps-pile) + 14px)`.
@@ -161,3 +162,108 @@ semaine d'avant), `k` et, pour le lot 3, `eq.a`, `eq.p`, `eq.m` (QuantKid : a-cy
 - « Voie d'Ariane ouverte jusqu'au niveau N » ; la récolte d'alpha (trois défis du jour, deux premiers pas) ; la bulle « Rien ne se
   perd » de « Tout réclamer ».
 - Au téléphone, « Tout réclamer » en rond de 40 px dans la plaque.
+
+## Lot 2 — Les coffres en grand, le coffre 3D, la clé secrète (31 octobre 2026)
+
+### La page des coffres (`pass.js` : `psCoffresHTML`, `psCofDetailHTML`, `psCofChoisir`, `psCofTouche`, `psCofApres`)
+
+- **La rangée** (`#ps-cofr`, `role=radiogroup` « Choisir un coffre » ; quatre `.ps-cofc` `role=radio`, focus itinérant, ← → ↑ ↓ Début
+  Fin) : le portrait du coffre, son nom, son dieu, **la pastille de prix** en haut à droite (`psDr`), le **×N rouge** (le rouge des
+  badges) en haut à gauche. Au téléphone, elle défile (cartes de 150 px aimantées ; le coffre choisi vient dans l'écran, `psCofVoir`).
+  `PSU.cof` = le coffre choisi ; d'abord le premier possédé, sinon Hermès (`psCofCourant`). Choisir ne redessine que le panneau.
+- **« Une clé secrète ? »** à droite de la rangée (dessous à 980 px et moins) : voir « Les clés secrètes ».
+- **Le panneau** (`#ps-cofd`, deux colonnes dès 981 px) : à gauche **la vitrine** (`#ps-cofd-v`, `role=img` « Le coffre d'Hermès en
+  3D », `tabindex=0`, décrite par « Glisse, ou utilise ← et →, pour le faire tourner »), le dieu en `.ps-sur` (`PS_COF_DIEU` : « Hermès ·
+  le dieu du commerce », « Ploutos · le dieu de la richesse », « Midas · le roi qui changeait tout en or », « Le Minotaure · le
+  gardien du Labyrinthe »), le nom (`h3`, `aria-live`), **la phrase** du coffre, « Ouvrir · ×N » (`ps-recl`, `psOuvrirClic` inchangé,
+  s'il y en a) et « Acheter · Δ 300 » (`aria-disabled`, « Il te manque N deltas »). À droite, **« Ce qu'il peut contenir »** : une ligne
+  par rareté (point coloré, nom, barre grise #8E8E93 sur #2C2C2E, « 70 % »), puis par rareté « 70 % · 4 objets · 17,5 % chacun » et
+  **chaque objet en tuile** (l'aperçu `psApercuHTML(id,'s')`, un titre ou une citation par son symbole, `psCofApHTML` ; son genre, sa
+  chance ; « À toi » coché, sinon atténué avec le cadenas) ; la note « Un objet que tu as déjà se change en deltas (40 % de son prix). ».
+  **Pas de « ? » comme chez Lucid : Minotor montre tout.** « Où les gagner » reste (et nomme la clé secrète).
+- **Les chances** : celles des raretés, `PS_COFFRES[t].tir` (inchangées, 100 % par coffre) ; celle d'un objet = la chance de sa rareté ÷
+  le nombre d'objets de **`psCoffrePool(r)`** (`pass-donnees.js`, sortie de `psCoffreOuvrir` : **le tirage et la page lisent la même
+  liste** — ni les objets de la piste, `excl`, ni ceux de départ). Format `psPct` (« 70 % », « 3,1 % », « 0,42 % »). Les familles du
+  lot 3 s'y ajoutent d'elles-mêmes (les chances par objet baissent).
+
+### La vitrine et les portraits 3D (`pass-3d.js`)
+
+- **`ps3Coffre(T, M, col)`** : le coffre en volume, sorti de `ps3Scene` (→ `{cof, piv, filet, fond, fuite}`) ; **l'ouverture n'a pas
+  changé** (même coffre, même scène, même minutage ; `pass.mjs` vérifie `tRev`, `p3d`, `ps3-obj`).
+- **La vitrine** (`ps3Vitrine(hôte, t)` → `{t, ang, tourner(da), aller(a), montrer(h), detruire()}`, `PS3.vit`) : le coffre choisi dans
+  une scène sombre (#0E0E10, sombre aussi en clair), la lumière de studio (`ps3Studio` : celle de l'ouverture, sans sa couleur), ses
+  filets doux à la couleur de la plus haute rareté qu'il peut donner (`ps3Meilleure`), une ombre de contact ; la caméra cadre le
+  cylindre qui tient le coffre sous tous ses angles (`ps3Cadre`). **Rien ne tourne seul** : le doigt ou la souris (pointer events,
+  `touch-action:pan-y` : la page défile toujours au doigt), ← → de 15° (180 ms), Début = de face ; l'élan d'un geste s'éteint en une
+  seconde, **aucun en mouvement réduit**. **Une image n'est dessinée que quand l'angle, la taille ou l'hôte changent**
+  (`V.rendre(force)`). Un seul rendu (`PS3.vr`, `ps3VitMoteur` et son `RoomEnvironment`) : un autre coffre refait la scène, la page
+  redessinée garde le canevas (`montrer(h)`), **quitter l'onglet** — un autre onglet, une autre rubrique, une autre vue — jette la
+  vitrine et son rendu (`ps3VitrineFin` par `psCofQuitter` : `psCofApres` hors de l'onglet, `psTicMaj` quand le Pass n'est plus là).
+  Un contexte WebGL perdu : la vitrine rend la main au dessin.
+- **Sans WebGL ou sans three (`PS3.ko`) : le portrait, sinon le dessin** (`.ps-cofd-r`, caché quand la 3D est posée, `.v3d`). three se
+  charge à l'onglet Coffres (`psCofApres` → `ps3Prechauffer`), même en mouvement réduit (la vitrine ne bouge pas seule) ; l'ouverture,
+  elle, reste en CSS en mouvement réduit.
+- **Les portraits** (`ps3Portraits` → `ps3Portrait(t, E)`) : les quatre coffres fermés et la pièce Δ (`ps3PieceDelta`, la face de
+  `ps3Delta(512)`), de trois quarts (az 0,6, él. 0,32), filets éteints, fond transparent, **dans le rendu de la vitrine** (360 × 300 en
+  double densité, lus dans la même tâche ; la vitrine reprend sa taille) — un seul contexte WebGL, un seul environnement. Un par moment
+  libre (`requestIdleCallback`) quand l'onglet Coffres s'ouvre ; gardés dans `PS3.portraits` (des adresses `blob:` courtes) et
+  **`sessionStorage`** (`ps3-portrait-v1-<t>`, l'image webp ; **jamais `localStorage`**, qui garde les copies de secours de la
+  sauvegarde) ; faits, la page se redessine (`psMajVue`).
+- **`psCoffreVisuel(t, taille)`** pose le portrait (`img.ps-co.ps-co-<t>.ps-co-3d`, aux tailles du dessin) partout où un coffre se
+  montre — la piste, la rangée et le panneau, les messages (`psToast`), le Grand Livre, les bonus des défis — ; sinon `psCoffreSVG`.
+  **`psDeltaVisuel()`** de même pour la pièce Δ de la piste. L'ouverture d'avant (en CSS) garde son dessin animé.
+- **Rendu logiciel** (SwiftShader, llvmpipe : `PS3.logiciel`, lu par `ps3Webgl`) : la vitrine sans multiéchantillonnage et en simple
+  densité, les portraits en simple densité (sans carte graphique, chaque image coûtait des secondes).
+
+### Les clés secrètes (`outils/communaute/pass-cles.js`, préfixe `psk`, état `PSK` ; injecté après `pass-3d.js`)
+
+- Le « Have a secret key? » de Lucid : **« Une clé secrète ? »** (`#ps-cle` : `<label for>`, `#ps-cle-in` — `autocomplete=off`,
+  `autocapitalize=characters`, `spellcheck=false`, 16 caractères, « ARIANE-7KQ2X » —, « Déverrouiller », le message `role=status`). Le
+  code (`pskNorme`) : 6 à 16 lettres et chiffres, tirets et espaces retirés, en capitales ; à l'écran « MOT-XXXXX » (`pskAffiche`).
+- **`pskCle(code)`** : déjà dans ton Pass (`P.cles[code]`) → « Tu as déjà utilisé cette clé. », sans rien lire ; sinon **une
+  transaction** sur `passCles/{code}` (`pskRun` : celle de `fbTx` quand `fbFns.doc === fbTx.doc`, sinon `fbFns.runTransaction`, le
+  simulateur) — inexistante (ou mal formée, sans lecture) → « Cette clé n'existe pas. Vérifie les lettres. » ; **déjà prise par toi au
+  serveur** mais inconnue de ton Pass (une écriture perdue) → **sa récompense t'est rendue**, sans usage de plus ; finie → « Cette clé a
+  expiré le 12 novembre. » (Paris) ; épuisée → « Cette clé a déjà servi à tout le monde. » ; sinon `n + 1` et `pris.<moi>`. Puis, **le
+  Pass relu après l'attente** : `P.cles[code] = ms`, `psDonner(P, récompense, 'Clé secrète MOT-XXXXX', 'cle')`, `psChange(true)`,
+  **`psSauverVite()`**. `permission-denied` → « Les clés secrètes ne sont pas encore ouvertes. » ; le réseau → « La clé n'a pas pu
+  être vérifiée. Réessaie dans un instant. »
+- **La récompense assainie** (`pskRecompense`) : des deltas (20 000 au plus), des coffres connus (5 au plus), un objet du catalogue ;
+  **jamais d'alpha** ; rien de valable → « Cette clé n'ouvre plus rien. »
+- Réussie : « Clé déverrouillée · Coffre de Midas » (le message et `psToast`) ; **un coffre reçu** : « Ouvrir maintenant » et le
+  panneau passe à ce coffre. Les messages ne sont ni rouges ni verts (une coche ou une croix grise).
+- **Le panneau d'admin** (`pskAdminHTML`, seulement si `adminAutorise()`, en bas de l'onglet ; les composants de Mon profil :
+  `settings-section`, `pf-champ`, `settings-btn` — aucun or : « Tout réclamer » reste la seule capsule d'or) : « Les clés secrètes ·
+  admin », **« Ce qu'elle donne »** (Deltas · Coffre · Objet ; le champ des deltas, le coffre et combien, ou l'objet — une liste maison
+  `role=radiogroup` filtrée par « Chercher un objet »), « Combien de traders » (1 à 10 000), « Valable » (1 · 7 · 30 · 90 jours depuis
+  la création ; pas de champ date), « Note » (80 caractères), « Créer la clé » (`pskCreer` : un mot de `PSK_MOTS` — ARIANE, HERMES,
+  MIDAS, ICARE, THESEE, ARGOS, DELPHES, OLYMPE, CNOSSOS, PLOUTOS — et cinq caractères de `PSK_ALPHA` tirés par `crypto` ; un `getDoc`
+  d'abord, pour ne jamais écraser une clé ; `{r, max, n: 0, fin, pris: {}, cree, par: l'e-mail, note}`), la clé créée et « Copier » ;
+  **la liste** (`list` réservé aux admins : « MIDAS-AAAAA · Coffre de Midas · 4 / 50 · jusqu'au 30 nov. », sa note, « Copier »,
+  « Supprimer » par `jdConfirmer`). Sans la règle, la liste et la création le disent.
+
+### Tests (lot 2)
+
+- `pass.mjs` (1440 900, 390 844, `JD_CLAIR=1`), en plus : la rangée (radiogroup, prix, ×N, un seul arrêt du clavier, → Fin Début et le
+  panneau qui suit), le dieu, la phrase, « Ouvrir · ×N », **les chances de chaque rareté font 100 % et celle de chaque objet est celle
+  du tirage** (les quatre coffres ; un hasard figé à 0 tire le premier objet de `psCoffrePool`), la note du doublon, **la vitrine** (le
+  canevas, ← 15°, Début, glisser, plus aucune image après le geste, un autre coffre, partie avec l'onglet) **ou son repli** sans three,
+  **les portraits** (la rangée, sessionStorage, jamais localStorage), l'ouverture en 3D inchangée — le geste qui ouvre passe par
+  `click()` dans la page (il prépare la scène 3D : sur une machine très chargée, plus que les 30 s d'un clic de Playwright).
+- `passcles.mjs` (1440 900, 390 844, `JD_CLAIR=1` ; la 3D coupée, `PS3.ko`) : le champ, les cinq cas, une clé mal formée, un coffre
+  (`n + 1`, `pris.moi`, `P.cles`, `psSauverVite`, « Ouvrir maintenant », le panneau), déjà utilisée (aucune transaction), déjà prise
+  au serveur (rendue, une fois), assainie (20 000, 5, jamais d'alpha), un objet et le Grand Livre, sans la règle puis avec ; l'admin
+  (seulement pour un admin, créer — le code, le document conforme à la règle —, le clavier, 30 000 deltas refusés, 7 jours, un objet
+  cherché, copier, supprimer par la fenêtre de l'app, sans la règle).
+- `sfmock.mjs` : le bloc « // runTransaction (Pass) » (une transaction en mémoire ; `window.__passClesKo`). La règle `passCles` et ses
+  21 scénarios : `regles/firestore.rules` et `regles/complet.mjs`, blocs « // Pass : les clés secrètes » (152 sur 152 dans l'émulateur
+  v1.22.0, le 31 octobre 2026).
+
+### À valider avec l'utilisateur (lot 2)
+
+- La page des coffres : la rangée, le panneau à deux colonnes, **tout le contenu montré** (chaque objet et sa chance) au lieu des « ? ».
+- La vitrine qu'on fait tourner (ses filets à la couleur de la plus haute rareté du coffre) ; les portraits 3D partout.
+- Les clés secrètes : créées par les deux admins ; 20 000 deltas, 5 coffres ou un objet au plus, jamais d'alpha ; le format
+  « ARIANE-7KQ2X » ; la durée comptée depuis la création ; une clé déjà prise au serveur et perdue dans le Pass, rendue.
+- **La règle `passCles` à publier dans la console** (le fichier complet `outils/tests/regles/firestore.rules`) : sans elle, « Les clés
+  secrètes ne sont pas encore ouvertes. » et le panneau d'admin le dit.

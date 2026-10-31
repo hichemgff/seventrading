@@ -74,6 +74,22 @@ export async function communaute(p,opts={}){
           const f=ch[ch.length-1];if(v&&v.__del){delete t[f];return}t[f]=v&&v.__inc!=null?(t[f]||0)+v.__inc:JSON.parse(JSON.stringify(v))});
         window.__ecrits=(window.__ecrits||[]).concat({path:d.path,m:JSON.parse(JSON.stringify(m))});relancer()}
     });
+    // runTransaction (Pass) — les clés secrètes du Pass (pass-cles.js) : une transaction en mémoire (tx.get lit le document ;
+    // tx.update, tx.set, tx.delete s'appliquent après la fonction, par updateDoc, setDoc, deleteDoc, comme un commit) ;
+    // window.__passClesKo : la règle « passCles » absente (permission-denied à chaque lecture ou écriture de passCles).
+    const passKo=c=>!!window.__passClesKo&&/^passCles(\/|$)/.test(c||'');
+    const refusPass=()=>{const e=new Error('denied');e.code='permission-denied';return e};
+    ['getDoc','getDocs','setDoc','updateDoc','deleteDoc'].forEach(k=>{const f=F[k];F[k]=async(r,...a)=>{if(passKo(r&&r.path))throw refusPass();return f(r,...a)}});
+    F.runTransaction=async(_db,fn)=>{
+      const W=[];
+      const tx={async get(d){if(passKo(d.path))throw refusPass();const v=db[d.path];return {exists:()=>!!v,data:()=>v?JSON.parse(JSON.stringify(v)):undefined,id:d.id}},
+        update(d,m){W.push(['u',d,m]);return tx},set(d,v){W.push(['s',d,v]);return tx},delete(d){W.push(['d',d]);return tx}};
+      const r=await fn(tx);
+      for(const [k,d,v] of W){if(k==='u')await F.updateDoc(d,v);else if(k==='s')await F.setDoc(d,v);else await F.deleteDoc(d)}
+      window.__tx=(window.__tx||0)+1;
+      return r;
+    };
+    // runTransaction (Pass) — fin
     window.__db=db;
     currentUser={uid:'moi',email:'tom@jedusor.fr'};
     window.fbAuth={currentUser:null};

@@ -37,7 +37,12 @@ var PS3_EXTRAS=['geometries/RoundedBoxGeometry','environments/RoomEnvironment'];
 /* ── Charger three (une fois) : le cœur et le post-traitement de m3Charger, puis nos trois extras ── */
 function ps3Webgl(){
   if(PS3.gl!=null)return PS3.gl;
-  try{var c=document.createElement('canvas');PS3.gl=!!(window.WebGLRenderingContext&&(c.getContext('webgl2')||c.getContext('webgl')))}catch(_){PS3.gl=false}
+  try{var c=document.createElement('canvas'), g=c.getContext('webgl2')||c.getContext('webgl');PS3.gl=!!(window.WebGLRenderingContext&&g);
+    // un rendu logiciel (sans carte graphique : SwiftShader, llvmpipe) : la vitrine et les portraits se font plus légers
+    if(g){var x=g.getExtension('WEBGL_debug_renderer_info'), n=String(g.getParameter(x?x.UNMASKED_RENDERER_WEBGL:g.RENDERER)||'');
+      PS3.logiciel=/swiftshader|llvmpipe|software|basic render/i.test(n);
+      var l=g.getExtension('WEBGL_lose_context');if(l)l.loseContext()}
+  }catch(_){PS3.gl=false}
   return PS3.gl;
 }
 function ps3Prechauffer(){
@@ -104,8 +109,8 @@ function ps3Runes(){
   x.lineWidth=2;for(var k=0;k<120;k++){x.save();x.rotate(k/120*Math.PI*2);x.beginPath();x.moveTo(0,-N*.27);x.lineTo(0,-N*.27+(k%5?8:18));x.stroke();x.restore()}
   return new THREE.CanvasTexture(c);
 }
-function ps3Delta(){
-  var c=document.createElement('canvas');c.width=c.height=128;var x=c.getContext('2d');
+function ps3Delta(N){
+  N=N||128;var c=document.createElement('canvas');c.width=c.height=N;var x=c.getContext('2d');x.scale(N/128,N/128);
   x.fillStyle='#E7C25A';x.fillRect(0,0,128,128);
   x.strokeStyle='#8A6512';x.lineWidth=7;x.beginPath();x.arc(64,64,52,0,Math.PI*2);x.stroke();
   x.lineWidth=9;x.lineJoin='round';x.strokeStyle='#5E4300';x.beginPath();x.moveTo(64,30);x.lineTo(96,90);x.lineTo(32,90);x.closePath();x.stroke();
@@ -119,52 +124,10 @@ function ps3Scene(t,rar,doublon){
   var sc=S.sc;sc.background=new T.Color(0x000000);sc.fog=new T.FogExp2(0x000000,.07);
   if(PS3.env)sc.environment=PS3.env;
   var lueur=ps3Lueur();S.tex.push(lueur);
-  var rb=function(w,h,d,r){return T.RoundedBoxGeometry?new T.RoundedBoxGeometry(w,h,d,3,r):new T.BoxGeometry(w,h,d)};
   var mat=function(o){return new T.MeshStandardMaterial(o)};
-  var bois=mat({color:M.corps,roughness:Math.max(.45,M.bois),metalness:.1,envMapIntensity:.25});
-  var metal=mat({color:M.metal,roughness:M.rugo,metalness:1,envMapIntensity:.85});
-  var filet=new T.MeshBasicMaterial({color:col.clone().multiplyScalar(0),toneMapped:false});
-  S.filet=filet;
-  // Le coffre : le corps, ses ferrures, la serrure ; le couvercle bombé tourne autour de sa charnière (à l'arrière).
-  var cof=new T.Group();S.cof=cof;sc.add(cof);
-  var corps=new T.Mesh(rb(2.4,1.2,1.5,.07),bois);corps.position.y=.6;cof.add(corps);
-  var bandes=[[-.86,0],[.86,0]];
-  bandes.forEach(function(b){var m=new T.Mesh(rb(.18,1.24,1.55,.03),metal);m.position.set(b[0],.6,0);cof.add(m);
-    var f=new T.Mesh(new T.PlaneGeometry(.035,.95),filet);f.position.set(b[0],.6,.778);cof.add(f)});
-  var bas=new T.Mesh(rb(2.48,.13,1.58,.03),metal);bas.position.y=.065;cof.add(bas);
-  var haut=new T.Mesh(rb(2.46,.11,1.56,.03),metal);haut.position.y=1.15;cof.add(haut);
-  var fh=new T.Mesh(new T.PlaneGeometry(2.2,.025),filet);fh.position.set(0,1.15,.786);cof.add(fh);
-  [[-1.16,-.71],[1.16,-.71],[-1.16,.71],[1.16,.71]].forEach(function(p){var m=new T.Mesh(rb(.16,1.26,.16,.03),metal);m.position.set(p[0],.6,p[1]);cof.add(m)});
-  var serr=new T.Mesh(rb(.38,.46,.09,.03),metal);serr.position.set(0,.98,.79);cof.add(serr);
-  var trou=new T.Mesh(new T.CircleGeometry(.055,24),filet);trou.position.set(0,1.0,.84);cof.add(trou);
-  var fente=new T.Mesh(new T.PlaneGeometry(.035,.1),filet);fente.position.set(0,.93,.84);cof.add(fente);
-  // L'intérieur : un puits de lumière (le fond s'allume à l'ouverture).
-  var fond=new T.Mesh(new T.PlaneGeometry(2.2,1.3),new T.MeshBasicMaterial({color:col.clone().multiplyScalar(0),toneMapped:false}));
-  fond.rotation.x=-Math.PI/2;fond.position.y=1.08;cof.add(fond);S.fond=fond;
-  // La fente : la lumière qui fuit entre le corps et le couvercle.
-  var fuite=new T.Mesh(new T.BoxGeometry(2.36,.03,1.46),new T.MeshBasicMaterial({color:col.clone().multiplyScalar(0),toneMapped:false}));
-  fuite.position.y=1.215;cof.add(fuite);S.fuite=fuite;
-  // Le couvercle : un demi-cylindre aplati, ses ferrures, son moraillon ; le groupe pivote à l'arrière.
-  var piv=new T.Group();piv.position.set(0,1.2,-.75);cof.add(piv);S.piv=piv;
-  var dome=new T.CylinderGeometry(.75,.75,2.4,48,1,false,0,Math.PI);dome.rotateZ(Math.PI/2);dome.scale(1,.72,1);
-  var cv=new T.Mesh(dome,bois);cv.position.z=.75;piv.add(cv);
-  bandes.forEach(function(b){var g=new T.CylinderGeometry(.775,.775,.18,48,1,false,0,Math.PI);g.rotateZ(Math.PI/2);g.scale(1,.72,1);
-    var m=new T.Mesh(g,metal);m.position.set(b[0],0,.75);piv.add(m)});
-  var bord=new T.Mesh(rb(2.46,.1,1.56,.03),metal);bord.position.set(0,.05,.75);piv.add(bord);
-  var mor=new T.Mesh(rb(.22,.3,.08,.03),metal);mor.position.set(0,-.02,1.53);piv.add(mor);
-  var fc=new T.Mesh(new T.PlaneGeometry(2.2,.022),filet);fc.position.set(0,.05,1.535);piv.add(fc);
-  // le dessous du couvercle : un panneau sombre (on le voit une fois le coffre ouvert), éclairé par le dedans
-  var dessous=new T.Mesh(new T.PlaneGeometry(2.34,1.44),mat({color:0x0d0c10,roughness:.7,metalness:.2,envMapIntensity:.2}));
-  dessous.rotation.x=Math.PI/2;dessous.position.set(0,0,.75);piv.add(dessous);
-  // Le Minotaure : deux cornes d'or, effilées, qui s'écartent du couvercle.
-  if(M.cornes)[-1,1].forEach(function(s){
-    var cb=new T.CatmullRomCurve3([new T.Vector3(s*.75,.32,.75),new T.Vector3(s*1.12,.55,.78),new T.Vector3(s*1.32,.98,.86),new T.Vector3(s*1.22,1.38,.95)]);
-    var g=new T.TubeGeometry(cb,40,.11,14,false), P=g.attributes.position, n=40;
-    for(var i=0;i<=n;i++){var c=cb.getPointAt(i/n), k=1-.88*i/n;for(var j=0;j<=14;j++){var a=i*15+j;P.setXYZ(a,c.x+(P.getX(a)-c.x)*k,c.y+(P.getY(a)-c.y)*k,c.z+(P.getZ(a)-c.z)*k)}}
-    g.computeVertexNormals();
-    var m=new T.Mesh(g,mat({color:0xEDE3CF,roughness:.35,metalness:.3,envMapIntensity:.9}));piv.add(m);
-  });
-  cof.traverse(function(o){if(o.isMesh&&o.material!==filet&&o.material.type!=='MeshBasicMaterial'){o.castShadow=true;o.receiveShadow=true}});
+  // Le coffre (ps3Coffre : le même pour l'ouverture, la vitrine et les portraits).
+  var K=ps3Coffre(T,M,col);
+  S.filet=K.filet;S.cof=K.cof;S.fond=K.fond;S.fuite=K.fuite;S.piv=K.piv;sc.add(K.cof);
   // Le sol : sombre, presque miroir ; sa lueur à la couleur de la rareté.
   var sol=new T.Mesh(new T.CircleGeometry(60,64),mat({color:0x070708,roughness:.82,metalness:0,envMapIntensity:.06}));
   sol.rotation.x=-Math.PI/2;sc.add(sol);
@@ -225,6 +188,58 @@ function ps3Scene(t,rar,doublon){
       S.pieces.push({m:pc,p:new T.Vector3(0,1.25,0),v:new T.Vector3(Math.cos(an)*vr,4.2+Math.random()*2.4,Math.sin(an)*vr*.8+.6),w:new T.Vector3(Math.random()*14-7,Math.random()*6-3,Math.random()*14-7),pose:false})}
   }
   return S;
+}
+/* Le coffre en volume : le corps, ses ferrures, la serrure ; l'intérieur (le puits de lumière) et la fente ; le couvercle bombé
+   qui tourne autour de sa charnière (à l'arrière) ; les cornes du Minotaure. Les filets lumineux ont leur matière (éteinte au
+   départ, à la couleur col) : l'ouverture les allume battement après battement ; la vitrine les pose doux, les portraits les
+   laissent éteints. */
+function ps3Coffre(T,M,col){
+  var rb=function(w,h,d,r){return T.RoundedBoxGeometry?new T.RoundedBoxGeometry(w,h,d,3,r):new T.BoxGeometry(w,h,d)};
+  var mat=function(o){return new T.MeshStandardMaterial(o)};
+  var bois=mat({color:M.corps,roughness:Math.max(.45,M.bois),metalness:.1,envMapIntensity:.25});
+  var metal=mat({color:M.metal,roughness:M.rugo,metalness:1,envMapIntensity:.85});
+  var filet=new T.MeshBasicMaterial({color:col.clone().multiplyScalar(0),toneMapped:false});
+  // Le coffre : le corps, ses ferrures, la serrure ; le couvercle bombé tourne autour de sa charnière (à l'arrière).
+  var cof=new T.Group();
+  var corps=new T.Mesh(rb(2.4,1.2,1.5,.07),bois);corps.position.y=.6;cof.add(corps);
+  var bandes=[[-.86,0],[.86,0]];
+  bandes.forEach(function(b){var m=new T.Mesh(rb(.18,1.24,1.55,.03),metal);m.position.set(b[0],.6,0);cof.add(m);
+    var f=new T.Mesh(new T.PlaneGeometry(.035,.95),filet);f.position.set(b[0],.6,.778);cof.add(f)});
+  var bas=new T.Mesh(rb(2.48,.13,1.58,.03),metal);bas.position.y=.065;cof.add(bas);
+  var haut=new T.Mesh(rb(2.46,.11,1.56,.03),metal);haut.position.y=1.15;cof.add(haut);
+  var fh=new T.Mesh(new T.PlaneGeometry(2.2,.025),filet);fh.position.set(0,1.15,.786);cof.add(fh);
+  [[-1.16,-.71],[1.16,-.71],[-1.16,.71],[1.16,.71]].forEach(function(p){var m=new T.Mesh(rb(.16,1.26,.16,.03),metal);m.position.set(p[0],.6,p[1]);cof.add(m)});
+  var serr=new T.Mesh(rb(.38,.46,.09,.03),metal);serr.position.set(0,.98,.79);cof.add(serr);
+  var trou=new T.Mesh(new T.CircleGeometry(.055,24),filet);trou.position.set(0,1.0,.84);cof.add(trou);
+  var fente=new T.Mesh(new T.PlaneGeometry(.035,.1),filet);fente.position.set(0,.93,.84);cof.add(fente);
+  // L'intérieur : un puits de lumière (le fond s'allume à l'ouverture).
+  var fond=new T.Mesh(new T.PlaneGeometry(2.2,1.3),new T.MeshBasicMaterial({color:col.clone().multiplyScalar(0),toneMapped:false}));
+  fond.rotation.x=-Math.PI/2;fond.position.y=1.08;cof.add(fond);
+  // La fente : la lumière qui fuit entre le corps et le couvercle.
+  var fuite=new T.Mesh(new T.BoxGeometry(2.36,.03,1.46),new T.MeshBasicMaterial({color:col.clone().multiplyScalar(0),toneMapped:false}));
+  fuite.position.y=1.215;cof.add(fuite);
+  // Le couvercle : un demi-cylindre aplati, ses ferrures, son moraillon ; le groupe pivote à l'arrière.
+  var piv=new T.Group();piv.position.set(0,1.2,-.75);cof.add(piv);
+  var dome=new T.CylinderGeometry(.75,.75,2.4,48,1,false,0,Math.PI);dome.rotateZ(Math.PI/2);dome.scale(1,.72,1);
+  var cv=new T.Mesh(dome,bois);cv.position.z=.75;piv.add(cv);
+  bandes.forEach(function(b){var g=new T.CylinderGeometry(.775,.775,.18,48,1,false,0,Math.PI);g.rotateZ(Math.PI/2);g.scale(1,.72,1);
+    var m=new T.Mesh(g,metal);m.position.set(b[0],0,.75);piv.add(m)});
+  var bord=new T.Mesh(rb(2.46,.1,1.56,.03),metal);bord.position.set(0,.05,.75);piv.add(bord);
+  var mor=new T.Mesh(rb(.22,.3,.08,.03),metal);mor.position.set(0,-.02,1.53);piv.add(mor);
+  var fc=new T.Mesh(new T.PlaneGeometry(2.2,.022),filet);fc.position.set(0,.05,1.535);piv.add(fc);
+  // le dessous du couvercle : un panneau sombre (on le voit une fois le coffre ouvert), éclairé par le dedans
+  var dessous=new T.Mesh(new T.PlaneGeometry(2.34,1.44),mat({color:0x0d0c10,roughness:.7,metalness:.2,envMapIntensity:.2}));
+  dessous.rotation.x=Math.PI/2;dessous.position.set(0,0,.75);piv.add(dessous);
+  // Le Minotaure : deux cornes d'or, effilées, qui s'écartent du couvercle.
+  if(M.cornes)[-1,1].forEach(function(s){
+    var cb=new T.CatmullRomCurve3([new T.Vector3(s*.75,.32,.75),new T.Vector3(s*1.12,.55,.78),new T.Vector3(s*1.32,.98,.86),new T.Vector3(s*1.22,1.38,.95)]);
+    var g=new T.TubeGeometry(cb,40,.11,14,false), P=g.attributes.position, n=40;
+    for(var i=0;i<=n;i++){var c=cb.getPointAt(i/n), k=1-.88*i/n;for(var j=0;j<=14;j++){var a=i*15+j;P.setXYZ(a,c.x+(P.getX(a)-c.x)*k,c.y+(P.getY(a)-c.y)*k,c.z+(P.getZ(a)-c.z)*k)}}
+    g.computeVertexNormals();
+    var m=new T.Mesh(g,mat({color:0xEDE3CF,roughness:.35,metalness:.3,envMapIntensity:.9}));piv.add(m);
+  });
+  cof.traverse(function(o){if(o.isMesh&&o.material!==filet&&o.material.type!=='MeshBasicMaterial'){o.castShadow=true;o.receiveShadow=true}});
+  return {cof:cof,piv:piv,filet:filet,fond:fond,fuite:fuite};
 }
 // Des grains de lumière (points ronds et doux, additifs) : leurs positions vivent dans un tableau mis à jour à chaque image.
 function ps3Grains(sc,n,col){
@@ -429,4 +444,235 @@ function ps3Lumiere(S,t,dt,ouvert,u){
   }
   L.o.material.uniforms.c.value.copy(S.vue);
   L.g.attributes.position.needsUpdate=true;L.g.attributes.al.needsUpdate=true;L.g.attributes.sz.needsUpdate=true;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   LES PORTRAITS ET LA VITRINE (le Pass inspiré du Prop Pass de Lucid, lot 2, 31 octobre 2026)
+   · Les portraits (ps3Portrait) : chaque coffre fermé, et la pièce Δ, dessinés une fois en 3D, vus de trois quarts, filets
+     éteints, sous une lumière de studio, sur un fond transparent, dans un petit rendu à part jeté ensuite : une image gardée
+     pour la visite (PS3.portraits et sessionStorage — jamais localStorage, qui garde les copies de secours de la sauvegarde).
+     psCoffreVisuel (pass.js) la pose partout où un coffre se montre (la piste, les coffres, les messages, le Grand Livre) ;
+     sans elle, le dessin d'avant. Ils se font quand l'onglet Coffres s'ouvre, quand le navigateur est libre.
+   · La vitrine (ps3Vitrine) : le coffre choisi, en 3D, dans le panneau de l'onglet Coffres. On le fait tourner au doigt, à la
+     souris ou au clavier (← → de 15°, Début : de face) ; rien ne tourne tout seul — l'élan d'un geste s'éteint vite, et pas
+     du tout en mouvement réduit. Une image n'est dessinée que quand l'angle (ou la taille) change. Jetée en changeant de coffre ;
+     son rendu, en quittant l'onglet (ps3VitrineFin).
+   ══════════════════════════════════════════════════════════════════════ */
+var PS3_PORTRAIT_CLE='ps3-portrait-v1-';
+var PS3_PORTRAITS=['bronze','argent','or','minotaure','delta'];
+// La plus haute rareté qu'un coffre peut donner (les filets de la vitrine en prennent la couleur, doucement).
+function ps3Meilleure(t){
+  var K=typeof PS_COFFRES!=='undefined'&&PS_COFFRES[t], m='commun';
+  if(K)PS3_ORDRE.forEach(function(r){if(K.tir[r])m=r});
+  return m;
+}
+// Un portrait déjà fait (cette visite, ou plus tôt dans l'onglet : sessionStorage) : l'adresse de son image, sinon ''.
+function ps3PortraitUrl(t){
+  var P=PS3.portraits||(PS3.portraits={});
+  if(P[t])return P[t].url||'';
+  if(P[t]===false)return '';
+  var d=null;try{d=sessionStorage.getItem(PS3_PORTRAIT_CLE+t)}catch(e){}
+  var u=d&&/^data:image\/(webp|png);base64,[A-Za-z0-9+\/=]+$/.test(d)?ps3BlobUrl(d):'';
+  P[t]=u?{url:u}:false;
+  return u;
+}
+// Une image en data: devient une adresse blob: (courte : la piste montre des dizaines de coffres, la page compare ses chaînes).
+function ps3BlobUrl(d){
+  try{var i=d.indexOf(','), type=d.slice(5,d.indexOf(';')), b=atob(d.slice(i+1)), u=new Uint8Array(b.length);
+    for(var k=0;k<b.length;k++)u[k]=b.charCodeAt(k);
+    return URL.createObjectURL(new Blob([u],{type:type}))}catch(e){return ''}
+}
+function ps3Repos(f){if(window.requestIdleCallback)requestIdleCallback(f,{timeout:1600});else setTimeout(f,140)}
+/* Les portraits qui manquent, un par moment libre, dans le rendu de la vitrine (un seul contexte WebGL, un seul environnement) ;
+   fini() quand il y en a de nouveaux (la page les pose alors). L'onglet quitté en route : la suite attend la prochaine fois. */
+function ps3Portraits(fini,apres){
+  if(PS3.pf||PS3.pko||!PS3.pret||!ps3Webgl()||!window.THREE)return false;
+  // ceux qui manquent (un portrait déjà tenté et raté ne se refait pas pendant la visite)
+  var manque=PS3_PORTRAITS.filter(function(t){return !ps3PortraitUrl(t)&&!(PS3.portraits[t]&&typeof PS3.portraits[t]==='object')});
+  if(!manque.length)return false;
+  try{ps3VitMoteur()}catch(e){console.error('pass 3d, portraits :',e);PS3.pko=1;return false}
+  PS3.pf=1;var neufs=0;
+  var etape=function(){
+    var E=PS3.vr, t=E&&manque.shift();
+    if(t){try{if(ps3Portrait(t,E))neufs++}catch(e){console.error('pass 3d, portrait :',e);PS3.pko=1;manque=[]}}
+    if(E&&manque.length){ps3Repos(etape);return}
+    PS3.pf=0;
+    if(neufs&&typeof fini==='function')try{fini()}catch(e){console.error('pass 3d :',e)}
+    if(typeof apres==='function')apres();
+  };
+  ps3Repos(etape);
+  return true;
+}
+function ps3Env(r){
+  var T=THREE;if(!T.RoomEnvironment)return null;
+  var pm=new T.PMREMGenerator(r), e=pm.fromScene(new T.RoomEnvironment(),.04).texture;pm.dispose();return e;
+}
+function ps3MoteurJeter(r,env){
+  try{if(env)env.dispose()}catch(e){}
+  try{r.dispose();if(r.forceContextLoss)r.forceContextLoss()}catch(e){}
+  var cv=r&&r.domElement;if(cv&&cv.parentNode)cv.parentNode.removeChild(cv);
+}
+// La lumière de studio (les portraits et la vitrine), celle de l'ouverture sans sa couleur : un ciel très bas, la clé chaude en
+// douche, un contre-jour froid, un appoint de face — le bois reste sombre, le métal brille.
+function ps3Studio(sc,rim){
+  var T=THREE;
+  sc.add(new T.HemisphereLight(0x9fb0ff,0x000000,.14));
+  var cle=new T.SpotLight(0xfff3e0,2.8,30,.34,.85,1.4);cle.position.set(3.2,8.5,6);cle.target.position.set(0,.7,0);sc.add(cle);sc.add(cle.target);
+  var contre=new T.SpotLight(rim||0xb8c6ff,2.2,24,.36,.9,1.2);contre.position.set(-3.5,5.5,-6);contre.target.position.set(0,1,0);sc.add(contre);sc.add(contre.target);
+  var face=new T.PointLight(0xffe7c7,.4,20,2);face.position.set(0,1.6,5);sc.add(face);
+}
+// L'ombre de contact (une tache noire et douce sous l'objet).
+function ps3Ombre(sc,l,p){
+  var T=THREE, lu=ps3Lueur(), o=new T.Mesh(new T.PlaneGeometry(l,p),new T.MeshBasicMaterial({map:lu,color:0x000000,transparent:true,opacity:.7,depthWrite:false}));
+  o.rotation.x=-Math.PI/2;o.position.y=.01;sc.add(o);return lu;
+}
+// La pièce Δ en volume : la tranche d'or et ses deux faces frappées.
+function ps3PieceDelta(){
+  var T=THREE, g=new T.Group(), tx=ps3Delta(512);
+  var or=new T.MeshStandardMaterial({color:0xE7C25A,roughness:.22,metalness:1,envMapIntensity:1.2});
+  var c=new T.Mesh(new T.CylinderGeometry(1,1,.16,72),or);c.rotation.x=Math.PI/2;g.add(c);
+  var mf=new T.MeshStandardMaterial({map:tx,roughness:.32,metalness:.85,envMapIntensity:1.1});
+  [1,-1].forEach(function(s){var f=new T.Mesh(new T.CircleGeometry(.985,72),mf);f.position.z=s*.081;if(s<0)f.rotation.y=Math.PI;g.add(f)});
+  return {g:g,tex:[tx]};
+}
+/* Cadrer la caméra : vue depuis (az, el), elle recule jusqu'à ce que la boîte B (ses huit coins) tienne dans la marge, centrée. */
+function ps3Cadre(cam,B,az,el,marge){
+  var T=THREE, P=[], c=B.getCenter(new T.Vector3());
+  for(var i=0;i<8;i++)P.push(new T.Vector3(i&1?B.max.x:B.min.x,i&2?B.max.y:B.min.y,i&4?B.max.z:B.min.z));
+  var dir=new T.Vector3(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)), d=7, cible=c.clone();
+  for(var k=0;k<6;k++){
+    cam.position.copy(cible).addScaledVector(dir,d);cam.lookAt(cible);cam.updateProjectionMatrix();cam.updateMatrixWorld();
+    var mx=-9,nx=9,my=-9,ny=9;
+    P.forEach(function(p){var q=p.clone().project(cam);mx=Math.max(mx,q.x);nx=Math.min(nx,q.x);my=Math.max(my,q.y);ny=Math.min(ny,q.y)});
+    var h=Math.tan(cam.fov*Math.PI/360)*d, w=h*cam.aspect;
+    cible.addScaledVector(new T.Vector3().setFromMatrixColumn(cam.matrixWorld,0),(mx+nx)/2*w).addScaledVector(new T.Vector3().setFromMatrixColumn(cam.matrixWorld,1),(my+ny)/2*h);
+    d*=Math.max((mx-nx)/2,(my-ny)/2)/marge;
+  }
+  cam.position.copy(cible).addScaledVector(dir,d);cam.lookAt(cible);cam.updateProjectionMatrix();cam.updateMatrixWorld();
+}
+function ps3Jeter(sc,tex){
+  sc.traverse(function(o){if(o.geometry)o.geometry.dispose();var m=o.material;if(m)(Array.isArray(m)?m:[m]).forEach(function(x){x.dispose()})});
+  (tex||[]).forEach(function(x){try{x.dispose()}catch(e){}});
+}
+// Un portrait : la scène, une image, puis la scène jetée.
+function ps3Portrait(t,R){
+  var T=THREE, sc=new T.Scene(), tex=[], obj, cam=new T.PerspectiveCamera(28,1.2,.1,80);
+  if(R.env)sc.environment=R.env;
+  if(t==='delta'){var D=ps3PieceDelta();obj=D.g;tex=tex.concat(D.tex);obj.rotation.set(-.12,-.62,0);obj.position.y=1.05}
+  else{var K=ps3Coffre(T,PS3_COF[t]||PS3_COF.bronze,new T.Color(0xffffff));obj=K.cof}
+  sc.add(obj);
+  if(t!=='delta')tex.push(ps3Ombre(sc,3.9,2.8));
+  ps3Studio(sc);
+  obj.updateMatrixWorld(true);
+  var B=new T.Box3().setFromObject(obj);if(t!=='delta')B.min.y=0;
+  ps3Cadre(cam,B,t==='delta'?.05:.6,t==='delta'?.12:.32,.86);
+  // le portrait (360 × 300, en double densité) se lit dans la même tâche que son rendu ; la vitrine reprend aussitôt sa taille
+  var r=R.r, pr=r.getPixelRatio(), V=PS3.vit, d='';
+  r.setPixelRatio(PS3.logiciel?1:2);r.setSize(360,300,false);r.setClearColor(0x000000,0);
+  r.render(sc,cam);
+  try{d=r.domElement.toDataURL('image/webp',.86)}catch(e){}
+  r.setPixelRatio(pr);
+  if(V&&!V.mort&&V.w&&V.h){r.setSize(V.w,V.h,false);V.rendre(true)}
+  ps3Jeter(sc,tex);
+  // une image ratée (un canevas vide, un navigateur qui ne l'encode pas) : le dessin d'avant reste, pour la visite
+  if(!/^data:image\/(webp|png);base64,/.test(d)){PS3.portraits[t]={url:''};return false}
+  try{sessionStorage.setItem(PS3_PORTRAIT_CLE+t,d)}catch(e){}
+  var u=ps3BlobUrl(d);PS3.portraits[t]={url:u};
+  return !!u;
+}
+
+/* ── La vitrine ── */
+function ps3VitMoteur(){
+  if(PS3.vr)return PS3.vr;
+  var T=THREE, r=new T.WebGLRenderer({antialias:!PS3.logiciel,alpha:true});
+  r.setPixelRatio(PS3.logiciel?1:Math.min(window.devicePixelRatio||1,2));r.setClearColor(0x000000,0);
+  r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1;r.outputEncoding=T.sRGBEncoding;
+  var cv=r.domElement;cv.className='ps3-vit';cv.setAttribute('aria-hidden','true');
+  var E={r:r,env:ps3Env(r)};
+  // un contexte perdu (trop de 3D ouverte ailleurs) : la vitrine rend la main au portrait
+  cv.addEventListener('webglcontextlost',function(e){e.preventDefault();if(PS3.vr===E){PS3.vr=null;var V=PS3.vit;if(V)V.detruire()}},false);
+  PS3.vr=E;return E;
+}
+function ps3Vitrine(hote,t){
+  if(!hote||!PS3.pret||!ps3Webgl()||!window.THREE||!PS3_COF[t])return null;
+  var T=THREE, E;
+  try{E=ps3VitMoteur()}catch(e){console.error('pass 3d, vitrine :',e);return null}
+  if(PS3.vit)PS3.vit.detruire();
+  var col=new T.Color((PS_RARE[ps3Meilleure(t)]||PS_RARE.commun).c);
+  var sc=new T.Scene();if(E.env)sc.environment=E.env;
+  var K=ps3Coffre(T,PS3_COF[t],col);
+  K.filet.color.copy(col).multiplyScalar(.5);
+  var piv=new T.Group();piv.add(K.cof);sc.add(piv);
+  var tex=[ps3Ombre(sc,3.9,2.8)];
+  ps3Studio(sc);
+  var cam=new T.PerspectiveCamera(28,1.2,.1,80);
+  // la boîte qui tient le coffre sous tous ses angles (un cylindre autour de son axe)
+  K.cof.updateMatrixWorld(true);
+  var b=new T.Box3().setFromObject(K.cof), R=0;
+  [[b.min.x,b.min.z],[b.max.x,b.min.z],[b.min.x,b.max.z],[b.max.x,b.max.z]].forEach(function(p){R=Math.max(R,Math.hypot(p[0],p[1]))});
+  var B=new T.Box3(new T.Vector3(-R,0,-R),new T.Vector3(R,b.max.y,R));
+  var V={t:t,ang:-.6,n:0,mort:false,hote:null,w:0,h:0};
+  V.rendre=function(force){
+    if(V.mort||!V.hote||PS3.vr!==E)return;
+    var w=Math.max(1,Math.round(V.hote.clientWidth)), h=Math.max(1,Math.round(V.hote.clientHeight));
+    if(w!==V.w||h!==V.h){V.w=w;V.h=h;E.r.setSize(w,h,false);cam.aspect=w/h;ps3Cadre(cam,B,0,.3,.9);force=true}
+    if(!force)return;
+    piv.rotation.y=V.ang;E.r.render(sc,cam);V.n++;
+    if(!V.vu){V.vu=1;V.hote.classList.add('v3d')}
+  };
+  V.poser=function(a){V.ang=a;V.rendre(true)};
+  V.calme=function(){return typeof psCalmeU==='function'&&psCalmeU()};
+  V.arreter=function(){if(V.raf)cancelAnimationFrame(V.raf);V.raf=0};
+  // tourner de da (radians) : en 180 ms (rien en mouvement réduit)
+  V.tourner=function(da){V.aller(V.cible!=null&&V.raf?V.cible+da:V.ang+da)};
+  V.aller=function(a){
+    V.arreter();V.cible=a;
+    if(V.calme()){V.poser(a);V.cible=null;return}
+    var a0=V.ang, t0=performance.now();
+    var f=function(now){var k=Math.min(1,(now-t0)/180), e=1-Math.pow(1-k,3);V.poser(a0+(a-a0)*e);if(k<1)V.raf=requestAnimationFrame(f);else{V.raf=0;V.cible=null}};
+    V.raf=requestAnimationFrame(f);
+  };
+  // l'élan d'un geste : il s'éteint en une seconde au plus ; aucun en mouvement réduit
+  V.elan=function(v){
+    V.arreter();if(V.calme()||Math.abs(v)<.002)return;
+    var t0=performance.now(), prec=t0;
+    var f=function(now){var dt=Math.min(3,(now-prec)/16.7);prec=now;v*=Math.pow(.9,dt);V.poser(V.ang+v*dt);
+      if(Math.abs(v)>.0008&&now-t0<1100)V.raf=requestAnimationFrame(f);else V.raf=0};
+    V.raf=requestAnimationFrame(f);
+  };
+  var gl=null;
+  var bas=function(e){if(e.button>0)return;V.arreter();gl={x:e.clientX,t:performance.now(),v:0,id:e.pointerId};try{V.hote.setPointerCapture(e.pointerId)}catch(_){}};
+  var bouge=function(e){if(!gl||e.pointerId!==gl.id)return;var dx=e.clientX-gl.x, now=performance.now(), dt=Math.max(1,now-gl.t);gl.x=e.clientX;gl.t=now;
+    var da=dx/Math.max(220,V.hote.clientWidth)*Math.PI*1.25;gl.v=da/dt*16.7;if(da)V.poser(V.ang+da)};
+  var haut=function(e){if(!gl||e.pointerId!==gl.id)return;var v=gl.v;gl=null;try{V.hote.releasePointerCapture(e.pointerId)}catch(_){}V.elan(v)};
+  var touche=function(e){
+    var k=e.key, d=k==='ArrowLeft'?-1:k==='ArrowRight'?1:0;
+    if(d){e.preventDefault();V.tourner(d*Math.PI/12);return}
+    if(k==='Home'){e.preventDefault();V.aller(0)}
+  };
+  var ro=window.ResizeObserver?new ResizeObserver(function(){V.rendre()}):null;
+  V.delier=function(){var h=V.hote;if(!h)return;
+    h.removeEventListener('pointerdown',bas);h.removeEventListener('pointermove',bouge);h.removeEventListener('pointerup',haut);h.removeEventListener('pointercancel',haut);
+    h.removeEventListener('keydown',touche);if(ro)ro.disconnect();h.classList.remove('v3d');V.hote=null};
+  // montrer dans un hôte (le même canevas suit l'hôte quand la page se redessine)
+  V.montrer=function(h){
+    if(V.mort||!h)return;
+    if(V.hote!==h){V.delier();V.hote=h;V.w=V.h=0;V.vu=0;
+      h.addEventListener('pointerdown',bas);h.addEventListener('pointermove',bouge);h.addEventListener('pointerup',haut);h.addEventListener('pointercancel',haut);
+      h.addEventListener('keydown',touche);if(ro)ro.observe(h)}
+    if(E.r.domElement.parentNode!==h){h.appendChild(E.r.domElement);V.rendre(true)}else V.rendre();
+  };
+  V.detruire=function(){
+    if(V.mort)return;V.mort=true;V.arreter();V.delier();
+    var cv=E.r.domElement;if(cv.parentNode)cv.parentNode.removeChild(cv);
+    ps3Jeter(sc,tex);if(PS3.vit===V)PS3.vit=null;
+  };
+  PS3.vit=V;
+  V.montrer(hote);
+  return V;
+}
+// Quitter l'onglet des coffres : la vitrine et son rendu s'en vont.
+function ps3VitrineFin(){
+  if(PS3.vit)PS3.vit.detruire();
+  var E=PS3.vr;PS3.vr=null;if(E)ps3MoteurJeter(E.r,E.env);
 }
