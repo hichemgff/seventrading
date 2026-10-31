@@ -14,7 +14,7 @@
 // « Payout par payout », « Les chiffres », « Régler le plan » et « Scinder ou fusionner » en lignes repliables (fermées, gardées
 // sur l'appareil : jd-rv) ; « Coussin » (l'ancienne réserve), « Où réinvestir » (×N possibles), « Tes achats » ; un seul
 // « Créer » doré, un « Créer » par tranche à partir de deux ; l'état des tranches dans « Tous tes cycles » (#cy2-plan) et
-// « Qui le paie » (la jauge, l'interrupteur « Payé par ta cagnotte ») dans le pupitre du cycle.
+// « Qui le paie » (la jauge, l'interrupteur « Réserver dans ta cagnotte ») dans le pupitre du cycle.
 //   node reinvest.mjs            (1440 × 900)
 //   node reinvest.mjs 390 844    (téléphone ; aussi 360 740)
 import {ouvrir,S} from './base.mjs';
@@ -332,7 +332,7 @@ await shot('tranches',false);
 const trf=await p.evaluate(()=>{const q=s=>document.querySelector(s);return {tip:__tip('#rv-tr [data-cy="rv:outils"]'),sr:__cache(q('#rv-tr-c-d')),srT:__n((q('#rv-tr-c-d')||{}).textContent),
   ca:__tip('#cy2-salle .rv-couv .rv-ca-t b'),caSr:__cache(q('#cy2-salle .rv-couv .rv-ca-t em.cy2-sr')),caT:__n((q('#cy2-salle .rv-couv .rv-ca-t em')||{}).textContent),vu:__vis(document.getElementById('rv-tr'))}});
 ok(/^Une vague à la fois/.test(trf.tip)&&trf.sr&&trf.tip===trf.srT&&!trf.vu.includes('Une vague à la fois'),'« Scinder ou fusionner » : la phrase d’autrefois de « Tes tranches » dans la bulle de sa ligne');
-ok(trf.ca&&trf.ca===trf.caT&&trf.caSr,'« Payé par ta cagnotte », au pied de « Qui le paie » : sa phrase dans la bulle de son titre (« '+trf.ca+' »)');
+ok(trf.ca&&trf.ca===trf.caT&&trf.caSr,'« Réserver dans ta cagnotte », au pied de « Qui le paie » : sa phrase dans la bulle de son titre (« '+trf.ca+' »)');
 
 // 8. Les achats lus dans la comptabilité, « C'est acheté », clore
 const prix1=await p.evaluate(()=>{const d=getUserData(), c=d.cycles.liste[0], l=c.lignes[0], o=d.catalogue[l.firm].offres.find(o=>o.id===l.offre), K=panierCalc(c), x=K.lignes[0];
@@ -385,16 +385,16 @@ await p.evaluate(async()=>{await simCycleAjouter();const d=getUserData(), k=Obje
 const e0=(await X()).engage;
 await p.click('#cy2-salle [data-cy="rv:cag"]');await pause(700);
 let mc=await p.evaluate(()=>{const c=simP(getUserData());return {rv:c.rv,net:panierCalc().net,sw:document.querySelector('#cy2-salle .rv-couv .rv-sw').getAttribute('aria-checked')}});
-ok(mc.rv&&mc.rv.cagnotte===true&&mc.sw==='true'&&proche((await X()).engage,e0+mc.net),'« payé par ta cagnotte » sur un cycle composé à la main : ses '+mc.net+' $ y sont réservés');
+ok(mc.rv&&mc.rv.cagnotte===true&&mc.sw==='true'&&proche((await X()).engage,e0+mc.net),'« Réserver dans ta cagnotte » sur un cycle composé à la main : ses '+mc.net+' $ y sont réservés');
 await p.click('#cy2-salle [data-cy="rv:cag"]');await pause(700);
 mc=await p.evaluate(()=>({rv:simP(getUserData()).rv}));
 ok(!mc.rv&&proche((await X()).engage,e0),'et désactivé : il redevient un cycle simple');
 // « Qui le paie » : la cagnotte libre face au cycle — le cas que disent les données
 const couv=await p.evaluate(()=>{const D=cy2Donnees(), X=rvCalc(D), cv=document.querySelector('#cy2-salle .rv-couv'), libre=Math.max(0,X.L.bal-X.T.engage), net=D.C.net;
-  const cas=libre>=net?'entier':libre>0?'part':X.L.premier?'sec':'aucune', t=cv?__vis(cv):'';
+  const cas=libre>=net?'entier':libre>0?'part':!X.L.premier?'aucune':X.L.bal>0?'reservee':'sec', t=cv?__vis(cv):'';
   return {cas,t,barre:!!(cv&&cv.querySelector('.rv-couv-b[aria-hidden="true"] i')),
     ok:{entier:/^Qui le paie ?Ta cagnotte le paie en entier ?il en prendrait \d+ % · \$[\d,.]+ restent libres/.test(t),part:/Ta cagnotte ?\$[\d,.]+ ?De ta poche ?\$[\d,.]+/.test(t),
-      sec:/Ta cagnotte est à sec ?De ta poche ?\$[\d,.]+/.test(t),aucune:/Pas encore de cagnotte ?De ta poche/.test(t)}}});
+      sec:/Ta cagnotte est à sec ?De ta poche ?\$[\d,.]+/.test(t),reservee:/Ta cagnotte est déjà réservée ?De ta poche ?\$[\d,.]+/.test(t),aucune:/Pas encore de cagnotte ?De ta poche/.test(t)}}});
 ok(couv.ok[couv.cas]&&couv.barre,'« Qui le paie » dans le pupitre du cycle (cas « '+couv.cas+' ») : « '+couv.t.slice(0,110)+' »');
 
 // 10. Les données gardées

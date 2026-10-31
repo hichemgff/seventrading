@@ -141,24 +141,35 @@ réinvestir » (`#rv`, rendus dans `#sim-recap` ; `rvLier(recap)`) et « Tous te
   `.cy2-on` pour qu'elle colle sur toute la page — **ne jamais lire la boîte de `#sim-hero` (0 × 0) ni lui donner fond, marge ou
   padding** ; l'ancien thème le retrouve (`cy2Nettoyer`). Le verre de la barre des Statistiques ; collée, un voile opaque
   (`.cy2-colle`). Le sommaire `CY2_PARTIES` « Ton cycle · Prop firms · Ta cagnotte · Tous tes cycles » (« Tous » avec deux cycles ou
-  plus ; au téléphone les noms courts « Cycle · Firmes · Cagnotte · Tous », le nom long dans l'`aria-label`) : le pouce gris suit la
-  lecture comme celui des Statistiques (`cy2Suivre`, `cy2SommMarquer`, `aria-current`), un clic y mène (`cy2Aller` : la partie
-  marquée tout de suite, le défilement s'arrête sous la barre). Le total du cycle (`.cy2-dock-tot` : nom, comptes, montant en blanc,
-  jamais d'or) compte et s'allume quand il change ; il **se range** (`.cy2-tot-vu`) tant que le grand total du pupitre se voit : jamais
-  deux fois à l'écran. Les parties visées s'arrêtent sous la barre (`scroll-margin-top`, aussi pour les `scrollIntoView` d'ailleurs).
+  plus ; au téléphone les noms courts « Cycle · Firmes · Cagnotte · Tous » ; **le nom de chaque partie est le libellé qu'on voit** —
+  ni `aria-label` ni libellé caché aux lecteurs d'écran : « Firmes » ne se lisait pas dans « Prop firms », WCAG 2.5.3, revue du 31
+  octobre 2026) : le pouce gris suit la lecture comme celui des Statistiques (`cy2Suivre`, `cy2SommMarquer`, `aria-current`), un clic
+  y mène (`cy2Aller` : la partie marquée tout de suite, le défilement s'arrête sous la barre). Le total du cycle (`.cy2-dock-tot` : nom,
+  comptes, montant en blanc, jamais d'or ; **à 900 px et moins, son montant seul**, son `aria-label` dit le reste — de 641 à ~780 px, le
+  total entier coupait « Tous tes cycles » dans le sommaire, que `cycles.mjs` mesure de 641 à 1 024 px) compte et s'allume quand il
+  change ; il **se range** (`.cy2-tot-vu`) tant que le grand total du pupitre se voit : jamais deux fois à l'écran. Les parties visées s'arrêtent sous la barre (`scroll-margin-top`, aussi pour les `scrollIntoView` d'ailleurs).
   Pas d'adresse nouvelle (`#cycles` reste). Un lecteur d'écran entend le total qui change (`#cy2-annonce`) et le nombre de prop firms
   trouvées (`#cy2-pf-n`) : deux régions polies posées une fois dans `#view-sim`, hors des hôtes redessinés.
 - **Le pupitre répond d'abord** : le total, ≈ en € et la durée des abonnements − / + à côté (« · sur 2 mois »), « N comptes chez M
   prop firms », l'économie des codes, « Ajouter des comptes » ; les pastilles des cycles gardent leur seul montant. À droite **« Qui le
   paie »** (`rvCouvHTML`, une carte grise : la barre pleine — ce que la cagnotte libre couvre en gris, ce qui sort de ta poche en
   orange — et sa légende chiffrée : « Ta cagnotte le paie en entier » (« il en prendrait 52 % · $X restent libres »), « Ta cagnotte $X
-  · De ta poche $Y », « Ta cagnotte est à sec », « Pas encore de cagnotte » ; pour un cycle payé par la cagnotte, « Réservé dans ta
-  cagnotte », « Tranche 1 · maintenant · 0 sur 4 acheté », son état et ses gestes `cv:fa:<id>` / `cv:fc:<id>` — préfixe `cv:` pour ne
-  pas doubler ceux de « Tous tes cycles » ; au pied, l'interrupteur « Payé par ta cagnotte » `rv:cag`, venu de « Tes tranches »), puis
+  · De ta poche $Y », « Ta cagnotte est à sec », « Ta cagnotte est déjà réservée » (de l'argent dedans, tout réservé pour des
+  tranches), « Pas encore de cagnotte » (`rvSecTxt`) ; pour une tranche (un cycle réservé dans la cagnotte), « Réservé dans ta
+  cagnotte », « Tranche 1 · maintenant · 0 sur 4 acheté », « $X réservés », son état et ses gestes `cv:fa:<id>` / `cv:fc:<id>` —
+  préfixe `cv:` pour ne pas doubler ceux de « Tous tes cycles ». **« Réservé » ne vaut que pour ce que la cagnotte couvre vraiment**
+  (revue du 31 octobre 2026 : une tranche disait « Réservé dans ta cagnotte · $254.70 réservés » avec une cagnotte à 0 $) : `rvCalc`
+  pose sur chaque tranche `o.couvert` et `o.poche` — la cagnotte les paie dans l'ordre des tranches, la plus proche d'abord ; la somme
+  des parts couvertes fait min(disponible, réservé) ; ce qu'elle ne couvre pas passe dans la même barre et la même légende que pour un
+  cycle simple (« Ta cagnotte $X · De ta poche $Y » ; titre « Ta cagnotte est à sec », « … est déjà réservée » ou « Pas encore de
+  cagnotte » quand elle ne couvre rien), et la ligne de la tranche dans « Tous tes cycles » le dit aussi (« $X réservés dans ta
+  cagnotte · $Y de ta poche »). Au pied, l'interrupteur **« Réserver dans ta cagnotte »** `rv:cag` (venu de « Tes tranches » ;
+  « Payé par ta cagnotte » jusqu'à la revue : éteint, il contredisait « Ta cagnotte le paie en entier » juste au-dessus — il ne décide
+  pas qui paie, toute dépense de prop firm puise déjà dans la cagnotte, `rvLivre` ; il réserve), puis
   **« Où va l'argent »** (`cy2CompoHTML` : la barre des firmes en segments pleins gris, une puce par firme — logo, nom, part —, six au
   plus puis « +N autres firmes » ; le détail dans la bulle et pour un lecteur d'écran ; au survol, son segment s'allume). En bas,
   **« L'addition »** (ligne repliable `dis:add`, `cy2AdditionHTML`) : un ticket qui tombe juste, en `dl` — les comptes (au prix public
-  moins les codes promo, l'économie en vert), la remise, les resets, les activations (« 1 sur 5 » et sa piste), hors taxes et TVA, le
+  moins les codes promo, l'économie en vert, insécable : « −$989.70 » ne se coupe jamais entre le signe et le montant), la remise, les resets, les activations (« 1 sur 5 » et sa piste), hors taxes et TVA, le
   total (brut − remise + resets + activations + TVA = net) ; ce qui vaut zéro en une ligne grise. `cy2KsHTML`, `cy2ColonnesHTML` et
   leurs règles sont retirés du code : **ne pas remettre en vue « Tout le plan » ni les six instruments**.
 - **Les prop firms** : **« Tes prop firms »** ouvertes (`cy2TesDe` : celles du cycle affiché, celles où le membre a des comptes
@@ -182,8 +193,10 @@ réinvestir » (`#rv`, rendus dans `#sim-recap` ; `rvLier(recap)`) et « Tous te
   et pq). Fermées par défaut, sauf « Les autres » quand « Tes prop firms » est vide et « Régler le plan » sans cagnotte ou pendant une
   simulation.
 - **Tous tes cycles** (deux cycles ou plus) : **le seul tableau des cycles** — une ligne par cycle (Affiché / Ouvrir `pl:<id>`, logos
-  ×N, comptes, remise, piste, total ; le pied fait la somme) et, sous chaque tranche, son état (`rvTrancheLigneHTML` : sa page de
-  calendrier, `RV_STAT`, ce qui en est acheté et ce qui reste réservé, « C'est acheté » `rv:fa:<id>`, Clore / Rouvrir `rv:fc:<id>`).
+  ×N, comptes, remise, piste, total ; le pied « Total » fait la somme — « Tous tes cycles » y redisait le titre et passait sur deux
+  lignes au téléphone ; sous 390 px, il devient une ligne de liste d'iOS : « Total » et le montant, les cycles et les comptes dessous)
+  et, sous chaque tranche, son état (`rvTrancheLigneHTML(o,X)` : sa page de calendrier, `RV_STAT`, ce qui en est acheté, ce qui reste
+  réservé — ce que la cagnotte couvre, le reste « de ta poche » —, « C'est acheté » `rv:fa:<id>`, Clore / Rouvrir `rv:fc:<id>`).
 - **Les mots** (un par chose) : **Coussin** (l'ancienne « Réserve » du plan, qui se confondait avec « Réservé » des tranches ; les
   valeurs, `rvReserve` et `data.reinvest.reserve` ne changent pas), **Où réinvestir** (« Ce que tes payouts te permettent » ; ×N
   « possibles », la bulle dit que c'est ce que paierait toute la somme et que le plan, lui, répartit), **Tes achats** (« Ton rythme
@@ -199,7 +212,7 @@ réinvestir » (`#rv`, rendus dans `#sim-recap` ; `rvLier(recap)`) et « Tous te
   du haut (de 3 221 à 319 au téléphone), « Ajouter des comptes » de 2 161 à 575 px (651 au téléphone) ; au premier écran à 1 440, 15
   chiffres dans le pupitre (28 avec le haut du panier ; 30 avant, tous sur la cagnotte) ; la barre collante, 54 px (56 au téléphone) ;
   le texte en vue de la cagnotte et des conseils, de 3 032 à 1 216 caractères. Sur les données de `cycles.mjs` (`empireGros`, 7 de
-  tes prop firms) : 5 101 px à 1 440, 9 566 à 390.
+  tes prop firms) : 5 101 px à 1 440, 9 566 à 390 (9 551 après la revue : le pied « Total » tient sur une ligne).
 - Garder les points d'accroche du module Swing (`sw-firmes.js`) : `cy2CartesHTML(D)`, `cy2CarteHTML(g,i,C,PARC)`, les chaînes
   `<div class="cy2-f-of">`, `<div class="cy2-f-vide">`, « compte(s) en cours</span> », et le premier `</h2>` du plan et de « Où
   réinvestir ». Tests : `cycles.mjs` (1440 900, 1280 800, 390 844, 360 740, `JD_CLAIR=1`) et `reinvest.mjs`. Sur une machine très
@@ -281,7 +294,8 @@ curseur au pouce gris clair (le blanc n'est pas un accent), tuiles d'icône gris
   après, vaut un compte acheté (`rvTranchesCalc` : celles marquées pour la tranche d'abord, chaque dépense une seule fois) ;
   ce qui reste à acheter reste **réservé** dans la cagnotte. **Scinder** le cycle affiché en 2 à 4 tranches (aperçu au coût
   réel, avec le surcoût quand le pack ne joue plus), **Fusionner** des cycles (aperçu ; le nom d'avant la scission revient),
-  l'interrupteur maison « Payé par ta cagnotte » sur n'importe quel cycle (au pied de « Qui le paie »).
+  l'interrupteur maison « Réserver dans ta cagnotte » sur n'importe quel cycle (au pied de « Qui le paie » ; « Payé par ta cagnotte »
+  jusqu'au 31 octobre 2026).
 - **Données** : `data.reinvest = {v:1, pct, parPayout:{id du payout: part}, depuis, reserve, tranches, maj}` — sans réglage
   rien n'est écrit (30 % affiché « part par défaut ») ; un cycle du plan, scindé ou payé par la cagnotte porte `rv = {grp, t,
   quand, cree, cagnotte, fait}` ; une dépense créée par « C'est acheté », `rv` = l'id de son cycle.
@@ -295,7 +309,7 @@ curseur au pouce gris clair (le blanc n'est pas un accent), tuiles d'icône gris
   engager » reste en vue) et les faits de chaque firme (« 3 validés sur 6 terminés · … ») dans celle de son verdict ; la phrase du plan
   coupée après sa première phrase (la réserve et ce qui reste libre, redits au pied du plan, pour un lecteur d'écran) ; la raison de
   « Base prudente » dans sa pastille ; les phrases du grand livre, de « Tes tranches » (aujourd'hui dans la bulle de « Scinder ou
-  fusionner ») et de « payé par ta cagnotte » (au pied de « Qui le paie ») dans celles de leurs titres ; la raison du surcoût d'une scission dans sa bulle (« Scindé, le cycle coûte $X de plus » reste). **« Pourquoi ce
+  fusionner ») et de « Réserver dans ta cagnotte » (au pied de « Qui le paie ») dans celles de leurs titres ; la raison du surcoût d'une scission dans sa bulle (« Scindé, le cycle coûte $X de plus » reste). **« Pourquoi ce
   plan » se replie** (`RV.pq`, `rvPqBascule`, gardé dans `jd-rv` avec le plan replié) : un bouton (« 7 raisons », leurs symboles et
   logos en rang, chevron, `aria-expanded`) ; la liste reste dans la page, `hidden`. Texte en vue de la cagnotte et des conseils :
   5 305 → 3 032 caractères.
