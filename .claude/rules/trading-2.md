@@ -125,7 +125,7 @@ rate cut » lu « colombe », « Supreme Court strikes down Trump's tariffs » l
   (sa cote dans « À surveiller »). **Piège** : `A.res` est le chiffre publié d'une annonce (`kind:'cal'`) ou les résultats lus dans
   un titre ; les résultats se testent par `A.lec.res`, jamais par `A.res` (sinon un CPI tombé avait le mécanisme « Résultats
   décevants › L'action › Nasdaq », corrigé le 31 octobre 2026, test `mtnews.mjs`).
-- **La sonde de fin de chantier** (31 octobre 2026 : ~130 titres et 80 annonces jamais vus passés dans le moteur ; chaque erreur
+- **La sonde de fin de chantier** (31 octobre 2026 : 123 titres et 79 annonces jamais vus passés dans le moteur ; chaque erreur
   est devenue un cas `S1`–`S22` ou `C18` de la batterie) : une négation **après** le signal (« rate cuts won't fix… », « further
   easing would not be appropriate », « a further reduction is far from assured ») → faucon, comme « only one cut », « favored
   holding rates steady », « positioned to wait », « keep inflation elevated » (garder les taux, une pause, attendre — `MT_NX_TIENT` —

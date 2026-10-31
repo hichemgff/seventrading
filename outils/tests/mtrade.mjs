@@ -899,8 +899,8 @@ ok(await p.evaluate(()=>(document.activeElement&&document.activeElement.getAttri
 // Une annonce de la Fed (le communiqué) : « selon le ton », ses deux scénarios, une ampleur forte, jamais « peu d'effet ».
 await p.evaluate(()=>mtNxOuvrir({k:'cine',id:'fomc-essai',e:{id:'fomc-essai',titre:'FOMC Statement',pays:'USD',ts:Date.now()+86400e3,impact:'High',prevu:'',prec:''},r:null},{liste:[]}));
 await p.waitForTimeout(400);nx=await nxLire();
-ok(nx.v==='Selon le ton'&&nx.sc.length===2&&/faucon/.test(nx.sc[0])&&/\bdef\b/.test(nx.sc[0])&&/colombe/.test(nx.sc[1])&&/\bfav\b/.test(nx.sc[1])&&nx.amp==='Forte'&&!nx.p.some(x=>/peu d’effet/.test(x))&&/communiqué/.test(nx.p.join(' '))&&!nx.mc.length,
-  'une annonce de la Fed (communiqué) : « selon le ton » (faucon ▼ / colombe ▲), ampleur forte, jamais « peu d’effet »');
+ok(nx.v==='Selon le ton'&&nx.sc.length===2&&/faucon/.test(nx.sc[0])&&/\bdef\b/.test(nx.sc[0])&&/colombe/.test(nx.sc[1])&&/\bfav\b/.test(nx.sc[1])&&nx.amp==='Forte'&&!nx.p.some(x=>/peu d’effet/.test(x))&&/communiqué/.test(nx.p.join(' '))&&!nx.mc.length&&nx.titre==='Communiqué de la Fed',
+  'une annonce de la Fed (« '+nx.titre+' ») : « selon le ton » (faucon ▼ / colombe ▲), ampleur forte, jamais « peu d’effet »');
 await nxFermer();
 // « Ce qu'en dit le fil » : sous le CPI tombé, les titres du fil liés (le CPI sous-jacent, le Nasdaq qui recule…), chacun ouvre son explication.
 await p.evaluate(()=>{const e=mtEvts().find(x=>/^CPI m\/m/.test(x.titre));if(e)mtNxOuvrir({k:'cal',id:e.id},{liste:[e.id]})});await p.waitForTimeout(400);
