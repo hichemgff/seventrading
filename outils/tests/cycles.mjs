@@ -69,20 +69,23 @@ const arr=await p.evaluate(()=>{const q=s=>document.querySelector(s), v=q('#view
     v1:[...document.querySelectorAll('#view-sim .sim-v1')].every(e=>getComputedStyle(e).display==='none')&&!q('#view-sim .spn,#view-sim .pf2,#view-sim .sim-tot'),
     contents:getComputedStyle(hero).display,pos:dock?getComputedStyle(dock).position:'',
     place:!!dock&&dock.parentElement===hero&&!!dock.previousElementSibling&&dock.previousElementSibling.classList.contains('cy2-tete'),
-    nav:nav?nav.getAttribute('aria-label'):'',somm:bs.map(b=>b.getAttribute('aria-label')),ctrl:bs.every(b=>!!document.getElementById(b.getAttribute('aria-controls'))),
+    nav:nav?nav.getAttribute('aria-label'):'',somm:bs.map(b=>(b.querySelector('.cy2-somm-l')||{}).textContent),ctrl:bs.every(b=>!!document.getElementById(b.getAttribute('aria-controls'))),
+    // le nom de chaque partie est le libellé qu'on voit (WCAG 2.5.3) : ni aria-label, ni libellé caché aux lecteurs d'écran
+    vus:bs.map(b=>b.innerText.trim()),nomVu:bs.every(b=>!b.hasAttribute('aria-label')&&!b.querySelector('[aria-hidden]')),
     regions:['cy2-annonce','cy2-pf-n'].every(id=>{const a=document.getElementById(id);return a&&a.getAttribute('aria-live')==='polite'&&!a.closest('#sim-hero,#sim-cartes,#sim-recap')})}});
 ok(arr.vue==='sim'&&arr.on&&arr.salle,'le menu ouvre Cycles : le pupitre #cy2-salle (data-casse="non") dans #sim-hero');
 ok(arr.titres&&arr.v1,'les titres d’origine et le rendu d’autrefois sont cachés (.sim-v1, plus de .spn ni de .pf2)');
 ok(arr.anim,'l’arrivée s’anime (cy2-anim)');
 ok(arr.contents==='contents'&&arr.place&&arr.pos==='sticky','la barre collante : #cy2-dock juste après l’en-tête, dans #sim-hero en display:contents, position sticky');
-ok(arr.nav==='Les parties de la page'&&arr.somm.join(' · ')==='Ton cycle · Prop firms · Ta cagnotte · Tous tes cycles'&&arr.ctrl,'le sommaire (aria-label et aria-controls) : '+arr.somm.join(' · '));
+ok(arr.nav==='Les parties de la page'&&arr.somm.join(' · ')==='Ton cycle · Prop firms · Ta cagnotte · Tous tes cycles'&&arr.ctrl,'le sommaire (noms longs, aria-controls) : '+arr.somm.join(' · '));
+ok(arr.nomVu&&arr.vus.join(' · ')===(W<=640?'Cycle · Firmes · Cagnotte · Tous':arr.somm.join(' · ')),'le nom de chaque partie est le libellé vu, sans aria-label : '+arr.vus.join(' · '));
 ok(arr.regions,'deux régions polies (#cy2-annonce, #cy2-pf-n) posées hors des hôtes redessinés');
 await p.waitForTimeout(3200);
 await attendre(()=>{const d=document.getElementById('cy2-dock'), t=d&&d.querySelector('.cy2-dock-tot');return !!t&&d.classList.contains('cy2-tot-vu')&&getComputedStyle(t).visibility==='hidden'},null,6000);
 const ord=await p.evaluate(()=>{const y=s=>{const e=document.querySelector(s);return e?Math.round(e.getBoundingClientRect().top+scrollY):NaN};
   const d=document.getElementById('cy2-dock'), b=document.querySelector('#cy2-dock [aria-current="true"]');
   return {ys:['#cy2-salle','#cy2-pf-h','#sim-cartes','#rv','#cy2-plan'].map(y),haut:Math.round(document.getElementById('cy2-salle').getBoundingClientRect().top),H:innerHeight,
-    cur:b?b.getAttribute('aria-label'):'',totVu:d.classList.contains('cy2-tot-vu'),totVis:getComputedStyle(d.querySelector('.cy2-dock-tot')).visibility,
+    cur:b?(b.querySelector('.cy2-somm-l')||{}).textContent:'',totVu:d.classList.contains('cy2-tot-vu'),totVis:getComputedStyle(d.querySelector('.cy2-dock-tot')).visibility,
     dockH:d.querySelector('.cy2-dock-b').offsetHeight}});
 ok(ord.ys.every((v,i,a)=>!i||v>a[i-1]),'l’ordre : le cycle, les prop firms, leurs cartes, la cagnotte, tous tes cycles '+JSON.stringify(ord.ys));
 ok(ord.haut<ord.H*.45,'le pupitre du cycle au premier écran (haut à '+ord.haut+' px, < 45 % de '+ord.H+')');
@@ -90,6 +93,19 @@ ok(ord.cur==='Ton cycle','le sommaire marque « Ton cycle » (aria-current)');
 ok(ord.totVu&&ord.totVis==='hidden','le total de la barre se range tant que le grand total du pupitre se voit (jamais deux fois à l’écran)');
 if(W<860)ok(ord.dockH<=64,'au téléphone, la barre tient sur une rangée ('+ord.dockH+' px)');
 await shot('haut',false);
+// La barre d'une tablette à une fenêtre étroite (641 à 1 024 px ; passes à l'ordinateur) : le sommaire garde ses noms longs en
+// entier — rien de coupé dans son défilement, que le contrôle « rien ne déborde » ne voit pas — et la barre tient sur une rangée
+if(W>=1280){
+  const LG=[];
+  for(const w of [1024,900,768,700,641]){
+    await p.setViewportSize({width:w,height:H});await p.waitForTimeout(400);
+    LG.push(await p.evaluate(w=>{const d=document.getElementById('cy2-dock'), n=d.querySelector('.cy2-somm');
+      return {w,sw:n.scrollWidth,cw:n.clientWidth,h:d.querySelector('.cy2-dock-b').offsetHeight,noms:[...n.querySelectorAll('[data-nav]')].map(b=>b.innerText.trim()).join(' · ')}},w));
+  }
+  await p.setViewportSize({width:W,height:H});await p.evaluate(()=>scrollTo(0,0));await p.waitForTimeout(500);
+  await attendre(()=>document.getElementById('cy2-dock').classList.contains('cy2-tot-vu'),null,6000);
+  ok(LG.every(x=>x.sw<=x.cw+1&&x.h<=64&&x.noms==='Ton cycle · Prop firms · Ta cagnotte · Tous tes cycles'),'de 641 à 1 024 px, le sommaire tient en entier sur une rangée '+LG.map(x=>x.w+':'+x.sw+'/'+x.cw).join(' '));
+}
 
 // 2. MESURE : la hauteur de la page, les chiffres du premier écran
 const ME=await p.evaluate(()=>{const v=document.getElementById('view-sim'), nums=[], numsP=[];
@@ -175,12 +191,15 @@ ok(m1.m===3&&m1.t==='3 mois'&&(await C()).mois===2,'abonnements − / + à côt�
 // 5. Qui le paie : le cycle face à la cagnotte
 const QP=await p.evaluate(()=>{const D=cy2Donnees(), X=rvCalc(D), cv=document.querySelector('#cy2-salle .rv-couv'), sw=document.querySelector('#cy2-salle [data-cy="rv:cag"]');
   const libre=Math.max(0,X.L.bal-X.T.engage), net=D.C.net, cag=!!(D.C.P.rv&&D.C.P.rv.cagnotte!==false);
-  const cas=cag?'cag':libre>=net?'entier':libre>0?'part':X.L.premier?'sec':'aucune';
+  const cas=cag?'cag':libre>=net?'entier':libre>0?'part':!X.L.premier?'aucune':X.L.bal>0?'reservee':'sec';
   const t=cv?cv.textContent.replace(/[\s\u00A0]+/g,' '):'';
-  return {cas,t,barre:!!(cv&&cv.querySelector('.rv-couv-b[aria-hidden="true"]')),sw:sw&&{role:sw.getAttribute('role'),ch:sw.getAttribute('aria-checked')},
-    att:{entier:/Ta cagnotte le paie en entier/.test(t)&&/restent libres/.test(t),part:/Ta cagnotte \$/.test(t)&&/De ta poche \$/.test(t),sec:/Ta cagnotte est à sec/.test(t),aucune:/Pas encore de cagnotte/.test(t),cag:/(Réservé dans|Payé par) ta cagnotte/.test(t)}}});
+  return {cas,t,barre:!!(cv&&cv.querySelector('.rv-couv-b[aria-hidden="true"]')),sw:sw&&{role:sw.getAttribute('role'),ch:sw.getAttribute('aria-checked'),nom:sw.getAttribute('aria-label'),
+      lab:(cv.querySelector('.rv-ca-t b')||{}).textContent},
+    att:{entier:/Ta cagnotte le paie en entier/.test(t)&&/restent libres/.test(t),part:/Ta cagnotte \$/.test(t)&&/De ta poche \$/.test(t),sec:/Ta cagnotte est à sec/.test(t),
+      reservee:/Ta cagnotte est déjà réservée/.test(t),aucune:/Pas encore de cagnotte/.test(t),cag:/(Réservé dans|Payé par) ta cagnotte/.test(t)}}});
 ok(QP.att[QP.cas]&&(QP.cas==='cag'||QP.barre),'« Qui le paie » dit le cas des données (« '+QP.cas+' ») : '+QP.t.slice(0,110));
-ok(QP.sw&&QP.sw.role==='switch'&&QP.sw.ch==='false','l’interrupteur « Payé par ta cagnotte » est dans le pupitre (role=switch, éteint)');
+// l'interrupteur dit ce qu'il fait — il réserve, il ne décide pas qui paie : jamais « Payé par ta cagnotte » éteint sous « Ta cagnotte le paie en entier »
+ok(QP.sw&&QP.sw.role==='switch'&&QP.sw.ch==='false'&&QP.sw.nom==='Réserver dans ta cagnotte'&&QP.sw.lab===QP.sw.nom,'l’interrupteur « Réserver dans ta cagnotte » est dans le pupitre (role=switch, éteint, son nom = son libellé)');
 
 // 6. L'addition : repliée, ouverte au clic et à Entrée, un ticket qui tombe juste
 const A0=await p.evaluate(()=>{const b=document.querySelector('#cy2-salle [data-cy="dis:add"]');return b&&{exp:b.getAttribute('aria-expanded'),ctrl:b.getAttribute('aria-controls'),h:document.getElementById('cy2-add').hidden,em:b.querySelector('em').textContent}});
@@ -391,6 +410,37 @@ const CV=await p.evaluate(()=>{const s=document.getElementById('cy2-salle'), cv=
 ok(CV.nom==='Cycle 2'&&CV.cag&&CV.b===(CV.eng>0?'Réservé dans ta cagnotte':'Payé par ta cagnotte')&&/^Tranche 1 · maintenant · \d+ sur \d+ achetés?$/.test(CV.em)&&CV.st==='À lancer','« Ouvrir » : le pupitre de la tranche dit « '+CV.b+' » (« '+CV.em+' », '+CV.st+')');
 ok(CV.fa&&CV.fc&&CV.sw==='true','ses gestes dans le pupitre (cv:fa, cv:fc), l’interrupteur allumé');
 ok(Math.abs(CV.haut-CV.bas)<=34,'la page remonte au pupitre, sous la barre ('+Math.round(CV.haut)+' px)');
+// Une tranche que la cagnotte ne couvre pas, ou en partie : « Réservé » ne vaut que pour ce qu'elle couvre, le reste sort de ta
+// poche (en orange, comme pour un cycle simple) — dans le pupitre et sous sa ligne de « Tous tes cycles »
+const B0=await p.evaluate(()=>JSON.stringify({e:getUserData().accounting.expenses,p:getUserData().accounting.payouts}));
+const TITRES={part:'Réservé dans ta cagnotte',sec:'Ta cagnotte est à sec',aucune:'Pas encore de cagnotte',retour:'Réservé dans ta cagnotte'};
+const couvTr=async cas=>{
+  await p.evaluate(([cas,B0])=>simPersist(d=>{const B=JSON.parse(B0);d.accounting.expenses=B.e;d.accounting.payouts=B.p;
+    const X=rvCalc({data:d}), bal=X.L.bal, e=X.T.liste.find(o=>o.c.id==='c2').engage;
+    // une grosse dépense chez une autre firme vide la cagnotte, en partie (il en reste la moitié de la tranche) ou en entier
+    const v=cas==='part'?bal-e/2:cas==='sec'?bal+50000:0;
+    if(v>0)d.accounting.expenses.push({id:'t-gros',date:todayISO(),propfirm:'Autre firme',account:'',price:Math.round(v*100)/100,validated:false,paidOut:false,comment:'Achat'});
+    if(cas==='aucune')d.accounting.payouts=[];}),[cas,B0]);
+  // le titre attendu, et la part « De ta poche » présente (à moitié, à sec, sans payout) ou absente (la cagnotte rendue)
+  await attendre(([t,po])=>{const cv=document.querySelector('#cy2-salle .rv-couv.cag'), b=cv&&cv.querySelector('.rv-couv-ht b');
+    return !!b&&b.textContent===t&&!!cv.querySelector('.rv-couv-k.poche')===po},[TITRES[cas],cas!=='retour'],10000);
+  return p.evaluate(()=>{const cv=document.querySelector('#cy2-salle .rv-couv.cag'), o=rvCalc(cy2Donnees()).T.liste.find(z=>z.c.id==='c2');
+    const num=x=>parseFloat(String(x).replace(/[^\d.]/g,'')), k=c=>{const e=cv&&cv.querySelector('.rv-couv-k.'+c+' b');return e?num(e.textContent):null};
+    return {b:cv?cv.querySelector('.rv-couv-ht b').textContent:'',s:cv?(cv.querySelector('.rv-couv-s')||{}).textContent||'':'',cag:k('cag'),poche:k('poche'),eng:o.engage,
+      barre:!!(cv&&cv.querySelector('.rv-couv-b[aria-hidden="true"] i.poche')),ligne:(document.querySelector('#cy2-plan .cy2-pl-r.tr .rv-fn-t')||{}).textContent||''}});
+};
+const pres=(a,b)=>a!=null&&b!=null&&Math.abs(a-b)<=.02;
+let TC=await couvTr('part');
+ok(TC.b==='Réservé dans ta cagnotte'&&pres(TC.cag,TC.eng/2)&&pres(TC.cag+TC.poche,TC.eng)&&TC.barre&&!TC.s&&/ · \$[\d,.]+ réservés dans ta cagnotte · \$[\d,.]+ de ta poche$/.test(TC.ligne),
+  'une tranche que la cagnotte couvre à moitié : « Ta cagnotte » '+TC.cag+' $ et « De ta poche » '+TC.poche+' $ (« '+TC.ligne+' »)');
+TC=await couvTr('sec');
+ok(TC.b==='Ta cagnotte est à sec'&&TC.cag===null&&pres(TC.poche,TC.eng)&&TC.barre&&!/réservés/.test(TC.s)&&/ · ta cagnotte est à sec · \$[\d,.]+ de ta poche$/.test(TC.ligne),
+  'une tranche et une cagnotte à sec : « Ta cagnotte est à sec », « De ta poche » '+TC.poche+' $, plus de « réservés » (« '+TC.ligne+' »)');
+TC=await couvTr('aucune');
+ok(TC.b==='Pas encore de cagnotte'&&pres(TC.poche,TC.eng)&&TC.barre&&!/réservés/.test(TC.s)&&/ · pas encore de cagnotte · \$[\d,.]+ de ta poche$/.test(TC.ligne),
+  'une tranche sans aucun payout : « Pas encore de cagnotte », « De ta poche » '+TC.poche+' $');
+TC=await couvTr('retour');
+ok(TC.b==='Réservé dans ta cagnotte'&&/^\$[\d,.]+ réservés$/.test(TC.s.trim())&&TC.poche===null&&!TC.barre,'la cagnotte rendue : « Réservé dans ta cagnotte », « '+TC.s.trim()+' »');
 await p.evaluate(()=>simPersist(d=>{delete d.cycles.liste[1].rv}));await p.waitForTimeout(500);
 await p.evaluate(()=>simCycleAller(getUserData().cycles.liste[0].id));await p.waitForTimeout(800);
 ok((await C()).nom==='Cycle 1'&&await p.evaluate(()=>!document.querySelector('#cy2-plan .cy2-pl-tr')),'la tranche retirée, retour au cycle 1');

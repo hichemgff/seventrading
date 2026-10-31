@@ -5,7 +5,8 @@
    (composer), puis Ta cagnotte → Tous tes cycles (financer, étaler). Avec le nouveau design, renderSim dessine ici :
    - l'en-tête de la page, puis la barre collante #cy2-dock (posée dans #sim-hero, qui s'efface en display:contents pour
      qu'elle colle sur toute la page) : le sommaire « Ton cycle · Prop firms · Ta cagnotte · Tous tes cycles » (le pouce gris
-     suit la lecture, un clic y mène ; comme celui des Statistiques) et le total du cycle, toujours en vue ;
+     suit la lecture, un clic y mène ; comme celui des Statistiques ; le nom de chaque partie est son libellé vu) et le total
+     du cycle (rangé tant que le grand total du pupitre se voit ; son montant seul à 900 px et moins) ;
    - le pupitre #cy2-salle : les cycles en sélecteur segmenté (les mêmes .cyc-tabs .cyc-t qu'avant : glisser-déposer,
      Alt+← →, Renommer, Supprimer ; chaque pastille garde son seul montant), la réponse d'abord — ce que coûte le cycle en
      grand, ≈ en euros et la durée des abonnements − / + à côté, « N comptes chez M prop firms », l'économie des codes —,
@@ -193,8 +194,9 @@ function cy2DockHTML(D){
   var lab=nom+' : '+(vide?'vide':cy2Pl(C.comptes,'compte')+', '+simFmt(C.net))+' — revenir au cycle';
   return '<div class="cy2-dock" id="cy2-dock" data-casse="non"><div class="cy2-dock-b">'
     +'<nav class="cy2-somm" aria-label="Les parties de la page"><i class="cy2-somm-pil" aria-hidden="true"></i>'
-      +P.map(function(p){return '<button type="button" data-nav="'+p[0]+'" aria-controls="'+p[1]+'" aria-label="'+cy2E(p[2])+'" onclick="cy2Aller(\''+p[1]+'\')" data-cy="nav:'+p[0]+'">'
-        +'<span class="cy2-somm-l">'+cy2E(p[2])+'</span><span class="cy2-somm-c" aria-hidden="true">'+cy2E(p[3])+'</span></button>'}).join('')
+      // le nom de chaque partie est le libellé qu'on voit (le long, ou le court au téléphone : display:none retire l'autre)
+      +P.map(function(p){return '<button type="button" data-nav="'+p[0]+'" aria-controls="'+p[1]+'" onclick="cy2Aller(\''+p[1]+'\')" data-cy="nav:'+p[0]+'">'
+        +'<span class="cy2-somm-l">'+cy2E(p[2])+'</span><span class="cy2-somm-c">'+cy2E(p[3])+'</span></button>'}).join('')
     +'</nav>'
     +'<button type="button" class="cy2-dock-tot" onclick="cy2Aller(\'cy2-salle\')" data-cy="dock:tot" aria-label="'+cy2E(lab)+'">'
       +'<b>'+cy2E(nom)+'</b>'+(vide?'':'<em>'+cy2Pl(C.comptes,'compte')+'</em>')
@@ -595,7 +597,7 @@ function cy2PlanHTML(D){
       // ce que le cycle coûte face au plus cher : la piste d'Apple, grise
       +(typeof apProg==='function'?apProg(mx>0?x.K.net/mx:0,{t:'neu',h:6,cls:'cy2-pl-b'}):'<span class="cy2-pl-b"></span>')
       +'<b class="cy2-pl-v">'+simFmt(x.K.net)+'</b>'
-      +(o&&typeof rvTrancheLigneHTML==='function'?rvTrancheLigneHTML(o):'')
+      +(o&&typeof rvTrancheLigneHTML==='function'?rvTrancheLigneHTML(o,X):'')
     +'</div>';
   }).join('');
   var tip='Chaque cycle garde ses comptes de son côté : seule cette liste les additionne. Une tranche est un cycle créé par le plan proposé, payé par ta cagnotte.';
@@ -604,7 +606,7 @@ function cy2PlanHTML(D){
       +'<em class="cy2-sr">'+cy2E(tip)+'</em></div></header>'
     +'<div class="cy2-pl-th" aria-hidden="true"><span>Cycle</span><span>Ce qu’il contient</span><span>Comptes</span><span>Remise</span><span></span><span>Total</span></div>'
     +'<div class="cy2-pl-l">'+lignes+'</div>'
-    +'<footer class="cy2-pl-t"><span>Tous tes cycles</span><em>'+cy2Pl(D.plan.length,'cycle')+' · '+cy2Pl(cpt,'compte')+'</em><b>'+simFmt(tot)+'</b></footer>'
+    +'<footer class="cy2-pl-t"><span>Total</span><em>'+cy2Pl(D.plan.length,'cycle')+' · '+cy2Pl(cpt,'compte')+'</em><b>'+simFmt(tot)+'</b></footer>'
   +'</section>';
 }
 // Ouvrir un cycle depuis « Tous tes cycles » : il s'affiche, et la page remonte à son pupitre.

@@ -227,7 +227,7 @@ html.v2 #view-sim .cy2-ouvre{animation:cy2-ouvre .38s var(--cy-doux) backwards}
 .cy2-add-r dt{min-width:0;font-size:14px;font-weight:500;color:#FFFFFF}
 .cy2-add-s{display:block;margin-top:3px;font-size:12px;font-weight:400;line-height:1.45;color:var(--cy-mu2);font-variant-numeric:tabular-nums}
 /* ce que les codes promo font économiser : le vert d'un gain, sur le chiffre seul */
-.cy2-add-s b.cy2-add-eco{color:#30D158;font-weight:600}
+.cy2-add-s b.cy2-add-eco{color:#30D158;font-weight:600;white-space:nowrap}
 .cy2-add-r dd{flex:0 0 auto;margin:0;font-size:15px;font-weight:600;color:#FFFFFF;font-variant-numeric:tabular-nums;white-space:nowrap}
 .cy2-add-r .cy2-add-pg{display:block;max-width:180px;margin-top:8px}
 .cy2-add-r.ht :is(dt,dd){color:var(--cy-mu)}
@@ -504,6 +504,12 @@ html.v2-calme #view-sim *,html.v2-calme #view-sim *::before,html.v2-calme #view-
   .cy2-s-haut{grid-template-columns:minmax(0,1fr);gap:24px;min-height:0}
   .cy2-s-mot{top:30%}
 }
+@media (max-width:900px){
+  /* d'une tablette à une fenêtre étroite : le sommaire garde ses noms longs en entier, le total du cycle passe à son montant
+     seul (son aria-label dit le nom et les comptes) ; au-delà, les 439 px du sommaire et le total entier tiennent ensemble */
+  html.v2 #view-sim .cy2-dock-tot{max-width:none}
+  .cy2-dock-tot :is(b,em){display:none}
+}
 @media (max-width:860px){
   /* au doigt : les boutons du sommaire, du total, de la recherche et des tranches à 40 px au moins */
   html.v2 #view-sim :is(.cy2-somm button,.cy2-dock-tot){height:40px}
@@ -536,15 +542,14 @@ html.v2-calme #view-sim *,html.v2-calme #view-sim *::before,html.v2-calme #view-
 }
 @media (max-width:640px){
   .cy2-tete h1{font-size:28px}
-  /* la barre tient sur une rangée : le sommaire aux noms courts (il défile s'il le faut), le montant seul du cycle */
+  /* la barre tient sur une rangée : le sommaire aux noms courts (il défile s'il le faut), le montant seul du cycle (dès 900 px) */
   html.v2 #view-sim .cy2-dock-b{gap:6px;padding:5px;border-radius:24px}
   /* le voile de la barre collée couvre l'écran d'un bord à l'autre (comme celui des Statistiques au téléphone) */
   html.v2 #view-sim .cy2-dock::before{-webkit-mask-image:none;mask-image:none}
   .cy2-somm-l{display:none}
   .cy2-somm-c{display:inline}
   html.v2 #view-sim .cy2-somm button{padding:0 11px;font-size:13px}
-  html.v2 #view-sim .cy2-dock-tot{max-width:none;padding:0 13px}
-  .cy2-dock-tot :is(b,em){display:none}
+  html.v2 #view-sim .cy2-dock-tot{padding:0 13px}
   html.v2 #view-sim .cy2-salle,html.v2 #view-sim .cy2-pl{border-radius:22px}
   .cy2-s-rail{padding:12px}
   .cy2-s-haut{padding:20px 16px 18px}
@@ -577,7 +582,14 @@ html.v2-calme #view-sim *,html.v2-calme #view-sim *::before,html.v2-calme #view-
   .cy2-tls{min-height:0}
   .cy2-f-pu b{font-size:27px}
   .cy2-pl{padding:18px 14px 0}
-  .cy2-pl-t{margin:8px -14px 0;padding:14px 18px}
+  /* le pied « Total » tient sur une ligne (390 px) ; plus étroit, ce qui ne tient pas passe à la ligne entier, jamais coupé */
+  .cy2-pl-t{margin:8px -14px 0;padding:14px 18px;flex-wrap:wrap;row-gap:4px}
+  .cy2-pl-t em{white-space:nowrap}
+}
+@media (max-width:389px){
+  /* sous 390 px, le pied comme une ligne de liste d'iOS : « Total » et le montant, les cycles et les comptes dessous */
+  .cy2-pl-t{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:3px}
+  .cy2-pl-t em{grid-column:1/-1;grid-row:2}
 }
 @media (pointer:coarse){
   html.v2 #view-sim .cy2-salle .cyc-tabs .cyc-t{height:40px}

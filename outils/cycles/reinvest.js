@@ -32,12 +32,12 @@
    titre), le rythme réel (son instrument), « un clic sur la part… » (« Payout par payout »), la phrase de « Ce que tes
    payouts te permettent » (son titre ; la somme à engager reste) et les faits de chaque firme (son verdict), la fin de la
    phrase du plan (la réserve et ce qui reste libre, redits au pied du plan), la raison de « Base prudente » (la pastille),
-   les phrases du grand livre, de « Tes tranches » et de « payé par ta cagnotte » (leurs titres), la raison du surcoût
+   les phrases du grand livre, de « Tes tranches » et de « Réserver dans ta cagnotte » (leurs titres), la raison du surcoût
    d'une scission (le surcoût reste). « Pourquoi ce plan » se replie (RV.pq, gardé dans jd-rv avec le plan replié) : un
    bouton dit combien de raisons il y a et montre leurs symboles ; la liste reste dans la page (hidden).
    La page digeste (31 octobre 2026, avec le reste de la page Cycles) : la cagnotte passe au second chapitre, après les prop
    firms (rvHautHTML dans #sim-recap) ; « Qui le paie » (ta cagnotte, ta poche) répond dans le pupitre du cycle (rvCouvHTML,
-   avec l'interrupteur « Payé par ta cagnotte ») ; « Payout par payout », « Les chiffres » et « Régler le plan » deviennent des
+   avec l'interrupteur « Réserver dans ta cagnotte ») ; « Payout par payout », « Les chiffres » et « Régler le plan » deviennent des
    lignes repliables, « Tes tranches » se répartit — « Scinder ou fusionner » replié sous le panier (rvTranchesHTML), l'état de
    chaque tranche dans « Tous tes cycles » (rvTrancheLigneHTML) et dans le pupitre d'une tranche ; les mots ne se confondent
    plus : « Coussin » (l'ancienne réserve du plan) face à « Réservé » (les tranches), « Où réinvestir », « Tes achats ». Les
@@ -567,6 +567,10 @@ function rvCalc(D){
   var X={d:d,R:R,F:F};
   X.L=rvLivre(d,R);X.Hs=rvHisto(d,F);X.O=rvOptions(d,F);X.T=rvTranchesCalc(d,F);X.P=rvPlanCalc(d,X);
   X.reel=X.L.recu>0?X.L.dep/X.L.recu*100:null;
+  // ce que la cagnotte couvre vraiment de chaque tranche réservée (« Qui le paie », « Tous tes cycles ») : elle les paie dans
+  // l'ordre des tranches, la plus proche d'abord ; ce qu'elle ne couvre pas (à sec, déjà réservée, pas encore de payout)
+  // sortira de ta poche. La somme des parts couvertes fait min(disponible, réservé).
+  var bal=X.L.bal;X.T.liste.forEach(function(o){var c=rvR2(Math.max(0,Math.min(o.engage,bal)));o.couvert=c;o.poche=rvR2(o.engage-c);bal=rvR2(bal-c)});
   if(D)D._rv=X;
   return X;
 }
@@ -970,7 +974,7 @@ function rvPlanHTML(X){
 /* ── Scinder ou fusionner (31 octobre 2026 : ce qui reste de « Tes tranches » sous le panier) ──
    Une ligne repliable, fermée par défaut : scinder le cycle affiché en 2 à 4 tranches, fusionner des cycles. Le reste de
    « Tes tranches » a sa place ailleurs : l'état de chaque tranche dans « Tous tes cycles » (rvTrancheLigneHTML) et dans le
-   pupitre d'une tranche (rvCouvHTML), « Payé par ta cagnotte » dans le pupitre, « Ouvrir » sur la ligne de son cycle. La
+   pupitre d'une tranche (rvCouvHTML), « Réserver dans ta cagnotte » dans le pupitre, « Ouvrir » sur la ligne de son cycle. La
    section n'existe que s'il y a de quoi scinder (deux comptes dans le cycle affiché) ou fusionner (deux cycles). */
 function rvTranchesHTML(D){
   if(!cy2V2())return '';
@@ -1019,13 +1023,22 @@ function rvTranchesHTML(D){
   +'</section>';
 }
 /* L'état d'une tranche, sous la ligne de son cycle dans « Tous tes cycles » : sa page de calendrier, son état (RV_STAT), ce qui
-   en est acheté et ce qui reste réservé dans la cagnotte, « C'est acheté » et « Clore » / « Rouvrir ». */
+   en est acheté et ce qui reste réservé dans la cagnotte — seulement ce qu'elle couvre (o.couvert, rvCalc) : le reste est dit
+   « de ta poche » —, « C'est acheté » et « Clore » / « Rouvrir ». */
 var RV_STAT={prevue:'Prévue',lancer:'À lancer',partielle:'En cours d’achat',achetee:'Achetée',close:'Close',vide:'Vide'};
-function rvTrancheLigneHTML(o){
+// Pourquoi la cagnotte ne couvre rien : pas encore de payout, tout déjà réservé pour d'autres tranches, ou rien dedans.
+function rvSecTxt(L){return !L.premier?'Pas encore de cagnotte':L.bal>0?'Ta cagnotte est déjà réservée':'Ta cagnotte est à sec'}
+function rvTrancheLigneHTML(o,X){
   if(!o||!o.c||!o.c.rv)return '';
   var c=o.c, id=rvJs(c.id);
   var faits=o.units?o.ach+' sur '+o.units+' acheté'+(o.ach>1?'s':''):'aucun compte';
-  var t=[rvQuand(rvIso(c.rv.quand)).toLowerCase(),faits,o.cag?(o.engage>0?rvF(o.engage)+' réservés dans ta cagnotte':'payée par ta cagnotte'):'hors cagnotte'].join(' · ');
+  var cag='payée par ta cagnotte';
+  if(o.engage>0){
+    var dans=X&&X.L&&o.couvert!=null?o.couvert:o.engage, po=rvR2(o.engage-dans);
+    cag=dans>0?rvF(dans)+' réservés dans ta cagnotte':rvSecTxt(X.L).replace(/^./,function(m){return m.toLowerCase()});
+    if(po>0)cag+=' · '+rvF(po)+' de ta poche';
+  }
+  var t=[rvQuand(rvIso(c.rv.quand)).toLowerCase(),faits,o.cag?cag:'hors cagnotte'].join(' · ');
   return '<div class="cy2-pl-tr s-'+o.statut+'">'
     +rvDateTuile(c.rv.quand)
     +'<span class="rv-st s-'+o.statut+'">'+(o.statut==='achetee'?rvSym('checkmark'):'')+RV_STAT[o.statut]+'</span>'
@@ -1061,9 +1074,11 @@ function rvCoutCycle(P,lignes){
 
 /* ── Qui le paie : le cycle face à la cagnotte, dans le pupitre du cycle (31 octobre 2026) ──
    Une carte grise : ce que la cagnotte libre couvre du cycle (gris) et ce qui sortira de ta poche (orange : ce qui attend),
-   en barre pleine et en légende chiffrée ; pour un cycle payé par la cagnotte (une tranche), ce qui y est réservé, son état,
-   « C'est acheté » et « Clore ». En pied, l'interrupteur « Payé par ta cagnotte » (venu de « Tes tranches »). La phrase qui
-   explique la cagnotte est dans la bulle du titre et lue par un lecteur d'écran. */
+   en barre pleine et en légende chiffrée ; pour une tranche (un cycle réservé dans la cagnotte), ce qui y est réservé — ce
+   qu'elle couvre vraiment (o.couvert, rvCalc) ; à sec, déjà réservée pour d'autres tranches ou sans payout, le reste passe
+   en orange, « De ta poche » —, son état, « C'est acheté » et « Clore ». En pied, l'interrupteur « Réserver dans ta
+   cagnotte » (venu de « Tes tranches ») : il ne décide pas qui paie (toute dépense de prop firm puise déjà dans la cagnotte,
+   rvLivre), il réserve. La phrase qui explique la cagnotte est dans la bulle du titre et lue par un lecteur d'écran. */
 function rvCouvHTML(D){
   var C=D.C;if(!C.lignes.length)return '';
   var X=rvCalc(D), c=C.P, L=X.L;
@@ -1071,19 +1086,28 @@ function rvCouvHTML(D){
   var tete='<span class="cy2-lab cy2-tt" data-tip="'+rvE(dit)+'">Qui le paie</span><span class="cy2-sr">'+rvE(dit)+'</span>';
   var cag=!!(c.rv&&c.rv.cagnotte!==false);
   var caT=cag?'Ses comptes non achetés y restent réservés : le plan proposé ne les compte pas deux fois.':'Activé, ses comptes non achetés sont réservés dans ta cagnotte jusqu’à leur achat.';
-  var sw='<div class="rv-ca"><div class="rv-ca-t"><b class="cy2-tt" data-tip="'+rvE(caT)+'">Payé par ta cagnotte</b><em class="cy2-sr">'+rvE(caT)+'</em></div>'
-    +'<button type="button" class="rv-sw'+(cag?' on':'')+'" role="switch" aria-checked="'+cag+'" aria-label="Payé par ta cagnotte" onclick="rvCagnotte(\''+rvJs(c.id)+'\','+(!cag)+')"'+(C.lignes.length?'':' disabled')+' data-cy="rv:cag"><i></i></button></div>';
+  var sw='<div class="rv-ca"><div class="rv-ca-t"><b class="cy2-tt" data-tip="'+rvE(caT)+'">Réserver dans ta cagnotte</b><em class="cy2-sr">'+rvE(caT)+'</em></div>'
+    +'<button type="button" class="rv-sw'+(cag?' on':'')+'" role="switch" aria-checked="'+cag+'" aria-label="Réserver dans ta cagnotte" onclick="rvCagnotte(\''+rvJs(c.id)+'\','+(!cag)+')"'+(C.lignes.length?'':' disabled')+' data-cy="rv:cag"><i></i></button></div>';
+  // la barre pleine (ce que la cagnotte couvre en gris, ta poche en orange) et les clés de sa légende
+  var barre=function(de,po){return '<span class="rv-couv-b" aria-hidden="true">'+(de>0?'<i class="cag" style="flex:'+de.toFixed(2)+'"></i>':'')+(po>0?'<i class="poche" style="flex:'+po.toFixed(2)+'"></i>':'')+'</span>'};
+  var k=function(cls,lab,v){return '<span class="rv-couv-k '+cls+'"><i aria-hidden="true"></i><em>'+lab+'</em>'+(v!=null?'<b>'+rvF(v)+'</b>':'')+'</span>'};
   if(cag){
-    // un cycle payé par la cagnotte : ce qui y est réservé, son état, ses gestes (préfixe cv: — ceux de « Tous tes cycles » sont rv:)
+    // une tranche : ce qui y est réservé, son état, ses gestes (préfixe cv: — ceux de « Tous tes cycles » sont rv:)
     var o=X.T.liste.find(function(z){return z.c.id===c.id});
     var u=o?o.units:C.comptes, a=o?o.ach:0, eng=o?o.engage:0, st=o?o.statut:'lancer', id=rvJs(c.id);
+    // « Réservé » ne vaut que pour ce que la cagnotte couvre ; le reste sortira de ta poche
+    var dans=o&&o.couvert!=null?o.couvert:eng, po=rvR2(eng-dans);
+    var titre=eng>0?(dans>0?'Réservé dans ta cagnotte':rvSecTxt(L)):L.premier?'Payé par ta cagnotte':rvSecTxt(L);
+    var etat=po>0?barre(dans,po)+'<span class="rv-couv-l">'+(dans>0?k('cag','Ta cagnotte',dans):'')+k('poche','De ta poche',po)+'</span>'
+      :eng>0?'<span class="rv-couv-s"><b>'+rvF(eng)+'</b> réservés</span>'
+      :L.premier?'<span class="rv-couv-s">payée par ta cagnotte</span>':'';
     var ligne=(c.rv.t?'Tranche '+c.rv.t+' · ':'')+rvQuand(rvIso(c.rv.quand)).toLowerCase()+' · '+a+' sur '+u+' acheté'+(a>1?'s':'');
     return '<div class="rv-couv cag">'+tete
       +'<div class="rv-couv-h"><span class="rv-couv-i" aria-hidden="true">'+rvIco('cagnotte')+'</span>'
-        +'<span class="rv-couv-ht"><b>'+(eng>0?'Réservé dans ta cagnotte':'Payé par ta cagnotte')+'</b><em>'+rvE(ligne)+'</em></span>'
+        +'<span class="rv-couv-ht"><b>'+titre+'</b><em>'+rvE(ligne)+'</em></span>'
         +'<span class="rv-st s-'+st+'">'+(st==='achetee'?rvSym('checkmark'):'')+(RV_STAT[st]||'')+'</span></div>'
       +(typeof apProg==='function'&&u?apProg(u?a/u:0,{t:'neu',h:6,cls:'rv-couv-pg'}):'')
-      +'<span class="rv-couv-s">'+(eng>0?'<b>'+rvF(eng)+'</b> réservés':'payée par ta cagnotte')+'</span>'
+      +etat
       +((o&&!c.rv.fait&&o.units>o.ach)||(o&&o.statut!=='achetee'&&o.units)?'<div class="rv-couv-a">'
         +(o&&!c.rv.fait&&o.units>o.ach?'<button type="button" class="cy2-b2" onclick="rvAcheter(\''+id+'\')" data-cy="cv:fa:'+rvE(c.id)+'">'+rvIco('compta')+'<span>C’est acheté</span></button>':'')
         +(o&&o.statut!=='achetee'&&o.units?'<button type="button" class="cy2-b2" onclick="rvClore(\''+id+'\')" data-cy="cv:fc:'+rvE(c.id)+'">'+rvIco(c.rv.fait?'retour':'clore')+'<span>'+(c.rv.fait?'Rouvrir':'Clore')+'</span></button>':'')
@@ -1092,15 +1116,13 @@ function rvCouvHTML(D){
   }
   // ce que la cagnotte libre couvre, ce qui sort de ta poche
   var libre=rvR2(Math.max(0,L.bal-X.T.engage)), net=C.net, parCag=rvR2(Math.min(net,libre)), poche=rvR2(Math.max(0,net-parCag));
-  var barre='<span class="rv-couv-b" aria-hidden="true">'+(parCag>0?'<i class="cag" style="flex:'+parCag.toFixed(2)+'"></i>':'')+(poche>0?'<i class="poche" style="flex:'+poche.toFixed(2)+'"></i>':'')+'</span>';
-  var k=function(cls,lab,v){return '<span class="rv-couv-k '+cls+'"><i aria-hidden="true"></i><em>'+lab+'</em>'+(v!=null?'<b>'+rvF(v)+'</b>':'')+'</span>'};
   var leg;
   if(net<=0)leg='';
   else if(libre>=net)leg='<span class="rv-couv-t">Ta cagnotte le paie en entier</span>'
     +'<span class="rv-couv-s">il en prendrait '+rvPc(net/libre*100)+' · <b>'+rvF(rvR2(libre-net))+'</b> restent libres</span>';
   else if(libre>0)leg='<span class="rv-couv-l">'+k('cag','Ta cagnotte',parCag)+k('poche','De ta poche',poche)+'</span>';
-  else leg='<span class="rv-couv-l">'+k('cag vide',L.premier?'Ta cagnotte est à sec':'Pas encore de cagnotte',null)+k('poche','De ta poche',poche)+'</span>';
-  return '<div class="rv-couv">'+tete+barre+leg+sw+'</div>';
+  else leg='<span class="rv-couv-l">'+k('cag vide',rvSecTxt(L),null)+k('poche','De ta poche',poche)+'</span>';
+  return '<div class="rv-couv">'+tete+barre(parCag,poche)+leg+sw+'</div>';
 }
 
 /* ── Le haut de la page : la cagnotte, le grand livre, le plan et ce que les payouts permettent ── */
