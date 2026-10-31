@@ -207,6 +207,7 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['etat','ach','aps','vendu','pxv'])
           && request.resource.data.etat == 'vendu' && request.resource.data.ach == request.auth.uid
           && request.resource.data.vendu is int
+          && request.resource.data.aps is string && request.resource.data.aps.size() <= 40
           && ((mkPourMoi() && request.resource.data.pxv == resource.data.res.px)
             || (!mkReservee() && request.resource.data.pxv == resource.data.px)))
         || (resource.data.etat == 'vendu' && resource.data.ach == request.auth.uid

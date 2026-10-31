@@ -33,7 +33,8 @@ Note déplacée de CLAUDE.md le 26 octobre 2026, telle quelle. Elle se charge se
     `insigne` (`ins`) et `fin` (`s`, `sn`, `n`, `cos`, `os`). Rien à publier dans la console.
   - `marche/{lid}` — le marché des traders du Pass (31 octobre 2026, voir « Le Pass de la Communauté (partie 3) », lot 4) : une
     annonce = `{v:1, vend, vps, o, t, r, px (entier de 10 à 100 000), cree, exp (+7 j), etat:'ouvert'|'vendu'|'retire'}`, puis `ach,
-    aps, vendu, pxv` (la vente, par une transaction), `ra` / `rv` (l'acheteur / le vendeur s'est réglé) et `res:{a, px, fin, oid}` (une
+    aps, vendu, pxv` (la vente, par une transaction ; `aps`, le pseudo de l'acheteur, un texte de 40 caractères au plus
+    comme `vps`), `ra` / `rv` (l'acheteur / le vendeur s'est réglé) et `res:{a, px, fin, oid}` (une
     offre acceptée, 24 h) ; lue par `where('etat','==','ouvert')` (200), `where('vend','==', moi)`, `where('ach','==', moi)` — aucun
     index composé, le tri côté client. Une annonce fermée ne se lit plus que par ses deux traders.
   - `marcheOffres/{oid}` — `{de, dps, a, lid, o, px, cree, etat:'ouverte'|'acceptee'|'refusee'|'annulee'}` ; lue par

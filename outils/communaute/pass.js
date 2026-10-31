@@ -488,12 +488,14 @@ function psTravauxHTML(C){
   var S=C.S, douze=L.filter(function(e){return !e.treize}), faits=douze.filter(function(e){return e.fait}).length;
   var ligne=function(e){
     var x=e.x, R=x.r, t13=!!e.treize;
+    // le marché des traders fermé : « Le marchand d'Hermès » attend son ouverture (aucun « Y aller » vers une page fermée)
     var act=e.pris?'<span class="ps-cs fait">'+psI('coche')+'Réclamé</span>'
       :e.fait?'<button type="button" class="ps-b ps-recl" onclick="psTravailClic(\''+x.id+'\')" aria-label="'+esc('Réclamer : '+x.t)+'">Réclamer</button>'
+      :e.attend?'<span class="ps-cs ps-trv-att">'+psI('temps')+'Le marché ouvre bientôt</span>'
       :x.aller?'<button type="button" class="ps-lien" onclick="psAller(\''+x.aller+'\')" aria-label="'+esc('Y aller : '+x.t)+'">Y aller'+psI('droite')+'</button>':'';
-    return '<li class="ps-df ps-trv'+(e.fait?' fait':'')+(e.pris?' pris':'')+(t13?' t13':'')+'" data-tr="'+x.id+'">'
+    return '<li class="ps-df ps-trv'+(e.fait?' fait':'')+(e.pris?' pris':'')+(e.attend?' attend':'')+(t13?' t13':'')+'" data-tr="'+x.id+'">'
       +'<span class="ps-tu'+(t13?' g':'')+'">'+psI(x.ic)+'</span>'
-      +'<span class="ps-df-t"><b>'+esc(x.t)+'</b><em>'+esc(x.d)+'</em>'
+      +'<span class="ps-df-t"><b>'+esc(x.t)+'</b><em>'+esc(e.d||x.d)+'</em>'
         +'<span class="ps-df-p"><span class="ps-pg'+(e.fait?' ok':'')+'" role="img" aria-label="'+esc(psNb(e.v)+' sur '+psNb(e.q))+'"><i style="--p:'+Math.min(1,e.v/e.q).toFixed(3)+'"></i></span><em aria-hidden="true">'+psNb(e.v)+' / '+psNb(e.q)+'</em></span></span>'
       +'<span class="ps-df-r">'+psRecHTML(R)+'</span>'+act+'</li>';
   };
@@ -849,7 +851,8 @@ function psActiviteHTML(C){
     var det=Object.keys(x.det).sort(function(a,b){return x.det[b].g-x.det[a].g}).map(function(k){var S=PS_SRC[k];return '<span class="ps-act-c">'+psI(S.ic)+esc(S.l)+(x.det[k].n>1&&k!=='b'?' ×'+x.det[k].n:'')+'<b>+'+psNb(x.det[k].g)+'</b></span>'}).join('');
     return '<li>'+page+'<span class="ps-act-t"><b>+'+psNb(x.g)+' alpha</b><span class="ps-act-l">'+det+'</span></span></li>';
   }).join('')+'</ol>':'<p class="ps-vide-t">Ton alpha de la saison s’écrira ici, jour après jour.</p>';
-  var tx=C.P.tx.slice(0,40).map(function(t){
+  // les 40 derniers mouvements, puis les fins de saison plus anciennes (leur « Revoir le bilan » reste, psTx les garde)
+  var tx=C.P.tx.slice(0,40).concat(C.P.tx.slice(40).filter(function(t){return !!t&&t.k==='fin'})).map(function(t){
     var fin=t.k==='fin', ins=t.k==='insigne'&&t.ins&&psInsInfo(t.ins);
     var ic=ins?psInsMedHTML(t.ins,'mini'):fin?psI('eclat'):t.co?psCoffreVisuel(t.co,'xs'):t.o?'<i class="ps-rd g" style="--c:'+psRareC(t.o)+'"></i>':psI(t.dr<0?'agora':'eclat');
     var v=(t.dr?'<b class="'+(t.dr<0?'moins':'')+'">'+(t.dr>0?'+':'−')+psNb(Math.abs(t.dr))+'</b>'+psI('drachme'):'')+(t.g?'<b>+'+psNb(t.g)+' alpha</b>':'');

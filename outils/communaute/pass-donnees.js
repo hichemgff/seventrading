@@ -223,7 +223,10 @@ function psSauverVite(){
   window.jdSauverMuet=1;try{saveUserData(d)}catch(e){}finally{window.jdSauverMuet=0}
   return true;
 }
-function psTx(P,o){o.ts=o.ts||Date.now();P.tx.unshift(o);if(P.tx.length>60)P.tx=P.tx.slice(0,60)}
+/* Le Grand Livre : les 60 derniers mouvements, plus les lignes des fins de saison au-delà (12 au plus) — leur « Revoir le bilan »
+   est le seul chemin vers la feuille de fin de saison et son image, il ne s'en va pas avec les mouvements suivants. */
+function psTx(P,o){o.ts=o.ts||Date.now();P.tx.unshift(o);
+  if(P.tx.length>60){var f=0;P.tx=P.tx.filter(function(t,i){return i<60||(!!t&&t.k==='fin'&&++f<=12)})}}
 // Après un changement : le calcul se refait, l'écriture part, le Pass et sa pastille se redessinent, la publication suit.
 function psChange(sans){
   PS.ver++;PS.memo=null;
@@ -555,7 +558,8 @@ function psDefiReclamer(quand,id,muet){
    Douze travaux, comme Héraclès, comptés sur toute la saison (ce que Minotor lit dans tes données et ce que tu fais, ou les
    compteurs de la saison psSai), puis « Le treizième travail » (les douze faits) : le titre Primordial « Héraclès du
    Labyrinthe ». L'alpha d'un travail va à la saison, au jour où il est réclamé. Jamais un travail qui demande de trader ou de
-   gagner. « Le marchand d'Hermès » lit les échanges au marché des traders (psSai(P).mk) : sans marché, il attend. */
+   gagner. « Le marchand d'Hermès » lit les échanges au marché des traders (psSai(P).mk) : sans marché (psMarcheFerme), il
+   attend (« Le marché ouvre bientôt », sans « Y aller ») et le treizième se juge sur les onze autres. */
 var PS_TRAVAUX=[
   {id:'tr-fil',t:'Le fil tendu',d:'40 bilans du soir',q:40,src:'dsc',ic:'discipline',aller:'dsc',r:{g:1200,dr:500,co:'argent'}},
   {id:'tr-oracle',t:'L’oracle consulté',d:'30 équations du risque posées',q:30,src:'eq',ic:'equation',aller:'eq',r:{g:1000,dr:400}},
@@ -578,16 +582,24 @@ function psSaisonTotaux(C){
   for(var iso=S.de;iso<=a;iso=psDec(iso,1)){add(C.P.j[iso]);add(C.D.jours[iso])}
   C._totK=C.jour.k;return C._tot=T;
 }
+// Le marché des traders fermé : coupé (PSM_ON à false, ou pass-marche.js absent), ou ses règles Firestore pas encore publiées
+// (PSM.ko, que le règlement de l'arrivée apprend). « Le marchand d'Hermès » attend alors son ouverture.
+function psMarcheFerme(){return typeof PSM_ON==='undefined'||!PSM_ON||(typeof PSM!=='undefined'&&!!PSM&&PSM.ko==='regle')}
 // Les travaux d'un calcul (la saison en cours, ou une saison finie) : où chacun en est, fait, réclamé ; le treizième en dernier.
+// Un travail qui attend (le marchand, le marché fermé, pas encore fait : attend) ne compte pas pour le treizième, qui se juge
+// alors sur les onze autres — sinon le titre Primordial resterait hors d'atteinte tant que le marché n'ouvre pas.
 function psTravauxDe(C){
   if(!C)return null;
-  var sai=psSai(C.P,C.S), T=psSaisonTotaux(C);
+  var sai=psSai(C.P,C.S), T=psSaisonTotaux(C), ferme=psMarcheFerme();
   var L=PS_TRAVAUX.map(function(x){
-    var v=x.sai?(Number(sai[x.sai])||0):(T[x.src]||0);
-    return {x:x,v:Math.min(v,x.q),q:x.q,fait:v>=x.q,pris:sai.tr.indexOf(x.id)>=0};
+    var v=x.sai?(Number(sai[x.sai])||0):(T[x.src]||0), e={x:x,v:Math.min(v,x.q),q:x.q,fait:v>=x.q,pris:sai.tr.indexOf(x.id)>=0};
+    if(x.sai==='mk'&&ferme&&!e.fait)e.attend=1;
+    return e;
   });
-  var nf=L.filter(function(e){return e.fait}).length;
-  L.push({x:PS_TRAVAIL_13,v:nf,q:PS_TRAVAIL_13.q,fait:nf>=PS_TRAVAUX.length,pris:sai.tr.indexOf(PS_TRAVAIL_13.id)>=0,treize:1});
+  var O=L.filter(function(e){return !e.attend}), nf=O.filter(function(e){return e.fait}).length;
+  var t13={x:PS_TRAVAIL_13,v:nf,q:O.length,fait:nf>=O.length,pris:sai.tr.indexOf(PS_TRAVAIL_13.id)>=0,treize:1};
+  if(O.length<PS_TRAVAUX.length)t13.d=(O.length===11?'Les onze':'Les '+O.length)+' travaux ouverts de la saison';
+  L.push(t13);
   return L;
 }
 function psTravaux(){var C=psCalc();return C?psTravauxDe(C):null}

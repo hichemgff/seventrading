@@ -55,7 +55,8 @@ function psmRef(id){var o=psObjet(id);return o&&PS_RARE[o.r]?PS_RARE[o.r].prix:0
 function psmBornes(id){var r=psmRef(id);return {ref:r,min:Math.round(r*.4/10)*10,max:Math.round(r*3/10)*10}}
 // Les objets de départ, de la piste et des travaux restent liés au trader.
 function psmEchangeable(id){var o=psObjet(id);return !!(o&&!o.depart&&!o.excl)}
-function psmPeutVendre(id){return PSM_ON&&psmEchangeable(id)}
+// Sans les règles Firestore (PSM.ko) comme marché coupé : rien ne propose d'y vendre (le Trésor garde la vente à la Néo-Agora).
+function psmPeutVendre(id){return PSM_ON&&PSM.ko!=='regle'&&psmEchangeable(id)}
 function psmDime(px){return Math.round(px*PSM_DIME)}
 function psmNet(px){return px-psmDime(px)}
 function psmGenreNom(t){return (typeof PS_TYPE_NOM!=='undefined'&&PS_TYPE_NOM[t])||PSM_GENRE_NOM[t]||''}
@@ -533,11 +534,12 @@ function psmSonder(){
     var l=[];s.forEach(function(x){var L=psmLire(x.id,x.data());if(L)l.push(L)});
     PSM.liste=l;
     if(typeof PSU!=='undefined'&&PSU.onglet==='collection')psmVueMaj();
-  },function(e){if(psmRefus(e))PSM.ko='regle'}).then(function(){PSM.sonde=0});
+  },function(e){if(psmRefus(e)){PSM.ko='regle';if(typeof PSU!=='undefined'&&PSU.onglet==='collection')psmVueMaj()}}).then(function(){PSM.sonde=0});   // sans règle : le Trésor ne propose plus le marché
 }
-// « Trouver d'autres avatars › » (« Ma carte », l'aperçu du Trésor) : le marché des traders, filtré sur ce genre.
+// « Trouver d'autres avatars › » (« Ma carte », l'aperçu du Trésor) : le marché des traders, filtré sur ce genre. Le marché
+// coupé ou sans ses règles : false (pscTrouver ouvre alors le trésor de ce genre, jamais une page fermée).
 function psmTrouver(genre){
-  if(!PSM_ON)return false;
+  if(!PSM_ON||PSM.ko==='regle')return false;
   PSM.genre=PSM_GENRES.some(function(g){return g[0]===genre})?genre:'tout';PSM.q='';PSU.ag2='marche';
   var dans=typeof currentView!=='undefined'&&currentView==='commu'&&typeof soc!=='undefined'&&soc.onglet==='pass'&&!!document.getElementById('ps');
   if(dans)psOnglet('agora');else psOuvrir('agora');
@@ -995,9 +997,9 @@ function psmRetirerOffreClic(oid){return psmUnGeste('o:'+oid,async function(){
   else psToast({t:'Pas retirée',b:'Vérifie ta connexion, puis réessaie.',ap:psI('agora')});
   psmVueMaj();
 })}
-// Ouvrir « Vendre » avec un objet déjà choisi (le Trésor l'appelle).
+// Ouvrir « Vendre » avec un objet déjà choisi (le Trésor l'appelle) ; rien quand le marché est coupé ou sans ses règles.
 function psmVendreOuvrir(id){
-  if(!PSM_ON)return false;
+  if(!PSM_ON||PSM.ko==='regle')return false;
   PSU.ag2='vendre';PSM.choix=id&&psmEchangeable(id)?id:'';
   var dans=typeof currentView!=='undefined'&&currentView==='commu'&&typeof soc!=='undefined'&&soc.onglet==='pass'&&!!document.getElementById('ps');
   if(dans)psOnglet('agora');else psOuvrir('agora');

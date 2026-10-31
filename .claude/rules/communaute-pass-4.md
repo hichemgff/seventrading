@@ -22,11 +22,13 @@ tête de la partie 2.
   → 1 500 α · Δ 600 · Coffre de Midas) · Pénélope (60 jours de visite → 800 α · Δ 300) · La voix d'Hermès (15 publications → 800 ·
   300) · Le Symposium (60 commentaires → 800 · 300) · Le banquet (200 likes donnés → 600 · 200) · Les juges du Labyrinthe (30
   séances d'autres traders notées → 600 · 200) · L'Argonaute (15 coffres ouverts, `sai.co` → 600 · 300) · Le marchand d'Hermès (3
-  échanges au marché des traders, `sai.mk` → 600 · 300 ; **le lot 4 l'incrémente : sans marché, il reste à 0**) · Les travaux
-  quotidiens (60 défis du jour relevés, `sai.dj` → 1 500 · 600 · Midas) · Les semaines d'Ulysse (les trois défis de la semaine, 8
-  semaines, `sai.sw` → 2 000 · 800 · Coffre du Minotaure). Environ 12 000 α en tout. Jamais un travail qui demande de trader ou de gagner.
-- **« Le treizième travail »** (les douze faits) : le titre Primordial **« Héraclès du Labyrinthe »** (`t-heracles`, `excl:'T13'` : ni
-  coffre ni Néo-Agora ; `psObjSource` : « Le treizième travail de la saison ») et Δ 1 500 (déjà à toi : 40 % de son prix).
+  échanges au marché des traders, `sai.mk` → 600 · 300 ; **le lot 4 l'incrémente ; le marché fermé, il attend** : voir « La relecture
+  de l'intégration ») · Les travaux quotidiens (60 défis du jour relevés, `sai.dj` → 1 500 · 600 · Midas) · Les semaines d'Ulysse (les
+  trois défis de la semaine, 8 semaines, `sai.sw` → 2 000 · 800 · Coffre du Minotaure). Environ 12 000 α en tout. Jamais un travail qui
+  demande de trader ou de gagner.
+- **« Le treizième travail »** (les douze faits ; les onze autres tant que le marché des traders est fermé) : le titre Primordial
+  **« Héraclès du Labyrinthe »** (`t-heracles`, `excl:'T13'` : ni coffre ni Néo-Agora ; `psObjSource` : « Le treizième travail de la
+  saison ») et Δ 1 500 (déjà à toi : 40 % de son prix).
 - **Réclamer** (`psTravailReclamer(id)`, `psTravailClic`) : `psDonner` — l'alpha va au jour, c'est l'alpha de la saison — et
   `P.sai[saison].tr` ; compté par `psAReclamer` (dans `def`, et à part dans `tr`) ; **« Tout réclamer » les reprend** (les douze, puis le
   treizième) et **va jusqu'au bout** : `psToutReclamer` tourne par tours (12 au plus), un niveau gagné en route par l'alpha d'un défi ou
@@ -194,8 +196,9 @@ d'autre ; 14 succès et 13 premiers pas (15 et 14 avec la synchro).
 - L'aperçu d'un objet qu'on n'a pas : **« 3 annonces au marché dès Δ 1 200 › »** (`psmAnnoncesDe`, sur la dernière liste du marché ;
   hors du marché, une lecture des annonces ouvertes quand le Trésor s'ouvre, au plus toutes les 5 minutes : `psmSonder`) ; un clic
   ouvre le marché sur son genre.
-- « Trouver d'autres avatars › » (Ma carte) : `psmTrouver(genre)`, le marché filtré (sans le marché, le trésor de ce genre).
-- « Mettre en vente au marché » suit `psmPeutVendre` (rien quand `PSM_ON` est à false).
+- « Trouver d'autres avatars › » (Ma carte) : `psmTrouver(genre)`, le marché filtré (sans le marché ou sans ses règles, le trésor de
+  ce genre).
+- « Mettre en vente au marché » suit `psmPeutVendre` (rien quand `PSM_ON` est à false ou que les règles manquent, `PSM.ko`).
 - « Le marchand d'Hermès » (lot 5) compte `sai.mk` : le lot 4 l'incrémente une fois par échange abouti — une vente réglée (la trace
   passe à `paye`), un achat reçu (`psmRecevoir`) —, jamais au règlement suivant ; son « Y aller › » ouvre le marché lui-même
   (`aller:'marche'`, `psAller` → `psmPage('marche')`, la Néo-Agora sans le marché).
@@ -225,14 +228,45 @@ propose « Ouvrir maintenant ».
 ### Les tests de l'intégration
 
 `sfmock.mjs` : une seule simulation de `runTransaction` pour le marché et les clés (`window.__marcheKo`, `window.__passClesKo`).
-`regles/firestore.rules` : les blocs `marche`, `marcheOffres`, `passCles` ; `regles/complet.mjs` : 229 scénarios (75 du marché, 23 des
+`regles/firestore.rules` : les blocs `marche`, `marcheOffres`, `passCles` ; `regles/complet.mjs` : 231 scénarios (77 du marché, 23 des
 clés). `pass.mjs` : la barre des onglets (aucun nom coupé, l'onglet ouvert en vue, Fin et Début), Échap juste après « Ouvrir », les
 chiffres sans la synchro et avec, « Trouver d'autres avatars » vers le marché ; `passmarche.mjs` : « En vente » dans le Trésor,
 « 1 annonce au marché dès Δ 1 200 », « Le marchand d'Hermès » (une vente et un achat comptés une fois chacun, son « Y aller › ») ;
 `adresses.mjs` : les pages du marché, le retour, un rechargement sur le marché. Hors des tests, la barre des onglets a été mesurée à
 1 280, 1 024 et 360 px (rien de coupé, l'onglet ouvert en vue, la sous-navigation de la Néo-Agora nette).
 
+### La relecture de l'intégration (31 octobre 2026)
+
+- **Les clés secrètes ne donnent qu'un objet échangeable** (`pskObjetOk`, `pass-cles.js`) : le panneau d'admin proposait tout le
+  catalogue, trié par rareté, et cochait d'office **Cyber-Minotaure** (le niveau 100 de la piste) — un clic, et 50 traders (jusqu'à
+  10 000) recevaient un objet de la saison ou **Héraclès du Labyrinthe** (le treizième travail). Le panneau ne montre plus que les
+  objets ni de départ, ni de la piste, ni des travaux ; `pskCreer` les refuse (« Choisis un objet. ») ; `pskRecompense` aussi : une
+  clé déjà créée vers un tel objet répond « Cette clé n'ouvre plus rien. » (rien n'est donné ni compté).
+- **Le marché des traders fermé** (`psMarcheFerme` : `PSM_ON` à false, ou les règles pas encore publiées, `PSM.ko === 'regle'`, que
+  le règlement de l'arrivée apprend) — l'état de la production tant que l'utilisateur n'a pas publié les règles (décision 5) :
+  - « Le marchand d'Hermès » **attend** : « Le marché ouvre bientôt » (`.ps-cs.ps-trv-att`, l'horloge), plus de « Y aller › » vers
+    une page fermée ; fait avant la fermeture, il compte comme les autres ;
+  - **le treizième travail se juge sur les onze autres** (`psTravauxDe` : `attend`, `q` 11, « Les onze travaux ouverts de la
+    saison ») — sinon le titre Primordial restait hors d'atteinte sans que l'écran le dise ; le marché ouvert, il redemande les douze.
+    La fin de saison (`psFinale`) passe par `psTravauxDe` : elle suit la même règle ;
+  - l'aperçu du Trésor ne propose plus « Mettre en vente au marché » (`psmPeutVendre`), et `psmTrouver` / `psmVendreOuvrir`
+    renvoient false : « Trouver d'autres avatars › » ouvre le trésor de ce genre.
+- **La cloche** (`ntfSig`, `barre.js`) : la signature d'une notification du Pass prend l'insigne, la vente ou l'offre (`ins`, `lid`,
+  `oid`) — deux insignes ou deux offres venus de deux appareils se confondaient, l'un était effacé pour les deux.
+- **La règle `marche`** : l'achat borne `aps` (un texte, 40 caractères au plus, comme `vps`) ; `sfmock.mjs` aussi.
+- **« Revoir le bilan »** ne s'en va plus : `psTx` garde les lignes des fins de saison au-delà des 60 mouvements (12 au plus) et le
+  Grand Livre les montre après les 40 derniers — « Tout réclamer » sur une quarantaine de récompenses suffisait à faire disparaître le
+  seul chemin vers la feuille et son image.
+- **Ma carte au téléphone** : à 360 px, le pseudo n'était plus que « To… » (l'intitulé et « Modifier dans Ta présence » ne cédaient
+  rien). La ligne du pseudo donne la place à la valeur (`.psc-it[data-f="pseudo"]` : l'intitulé `flex:1 1 0`, sa sous-ligne passe à
+  la ligne) ; les autres lignes gardent leur intitulé entier et leur valeur coupée (« … »), comme une liste d'iOS.
+- Tests : `passcles.mjs` (le panneau, la création refusée, une clé vers Héraclès), `passmarche.mjs` (sans règle : l'aperçu du Trésor,
+  « Trouver d'autres avatars », le marchand et le treizième ; la cloche de deux appareils), `pass.mjs` (le pseudo entier, la fin de
+  saison au Grand Livre après 70 mouvements), `complet.mjs` (231).
+
 ### À valider avec l'utilisateur (intégration)
 
 - Un objet déposé au marché, « En vente » dans le Trésor ; « N annonces au marché dès Δ … » dans l'aperçu d'un objet qu'on n'a pas.
 - Publier le fichier complet des règles (`marche`, `marcheOffres`, `passCles`) : `outils/tests/regles/firestore.rules`.
+- Tant que le marché est fermé, le treizième travail se juge sur les onze autres (il avait demandé « douze travaux ») : le plus
+  simple reste de publier les règles avant le déploiement.

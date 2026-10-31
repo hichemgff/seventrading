@@ -1311,6 +1311,10 @@ html.v2 :is(#ps,#sf-prof) .psc-ap-t h3[tabindex="-1"]:is(:focus,:focus-visible){
 .psc-row-l{flex:0 0 auto;display:flex;flex-direction:column;gap:2px;font:600 15px/1.2 -apple-system,Inter,sans-serif;color:#fff}
 .psc-row-l em{font:500 12px/1.2 -apple-system,Inter,sans-serif;font-style:normal;color:rgba(235,235,245,.55)}
 .psc-row-v{flex:1 1 auto;min-width:0;text-align:right;font:500 14px/1.25 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.6);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Le pseudo : l'intitulé cède la place (sa sous-ligne « Modifier dans Ta présence » passe à la ligne) et le pseudo s'affiche en
+   entier tant qu'il tient — à 360 px, il n'était plus que « To… » */
+.psc-it[data-f="pseudo"] .psc-row-l{flex:1 1 0}
+.psc-it[data-f="pseudo"] .psc-row-v{flex:0 1 auto}
 .psc-chev{width:14px;height:14px;color:rgba(235,235,245,.45);transition:transform .2s ease}
 .psc-row[aria-expanded="true"] .psc-chev{transform:rotate(90deg)}
 .psc-o{padding:0 14px 14px}

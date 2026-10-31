@@ -1,7 +1,7 @@
 // Les clés secrètes du Pass (outils/communaute/pass-cles.js ; 31 octobre 2026, lot 2 du Pass inspiré du Prop Pass de Lucid : le
 // « Have a secret key? » au langage de Minotor) : le champ « Une clé secrète ? » de l'onglet Coffres et ses cinq cas (une clé qui
 // n'existe pas, déjà utilisée, épuisée, expirée, sans la règle Firestore) ; une clé qui donne un coffre (« Ouvrir maintenant », le
-// panneau passe à ce coffre), des deltas, un objet ; la récompense assainie (jamais d'alpha, 20 000 deltas et 5 coffres au plus) ;
+// panneau passe à ce coffre), des deltas, un objet (échangeable : jamais un objet de la piste, du treizième travail ni de départ) ; la récompense assainie (jamais d'alpha, 20 000 deltas et 5 coffres au plus) ;
 // une clé déjà prise au serveur que le Pass ne connaît pas (sa récompense rendue) ; la transaction (n + 1, pris.<moi>) ; le panneau
 // d'admin seulement pour un admin (créer — le code, le document conforme à la règle —, valider, la liste, copier, supprimer avec la
 // fenêtre de l'app, sans la règle) ; rien de natif, aucun title, rien ne déborde, le mode clair.
@@ -20,7 +20,9 @@ await p.evaluate(()=>{
   const now=Date.now(), J=864e5, k=(r,x)=>Object.assign({r,max:50,n:0,fin:now+30*J,pris:{},cree:now-J,par:'hichemgff@gmail.com',note:''},x||{});
   __db['passCles/MIDASAAAAA']=k({co:'or',n:1},{n:3});
   __db['passCles/HERMES2DR34']=k({dr:1500},{max:10});
-  __db['passCles/ICAREOBJ23']=k({o:'c-egee'});
+  __db['passCles/ICAREOBJ23']=k({o:'k-egee'});
+  // un objet de la piste (le titre du treizième travail) : une clé ne le donne jamais (pskObjetOk)
+  __db['passCles/ARGOSPISTE']=k({o:'t-heracles'});
   __db['passCles/ARGOSFINIE']=k({dr:500},{fin:now-J});
   __db['passCles/OLYMPEPLEIN']=k({dr:500},{max:2,n:2,pris:{u2:now-J,u3:now-J}});
   __db['passCles/THESEERENDU']=k({dr:700},{max:5,n:1,pris:{moi:now-J}});
@@ -150,6 +152,11 @@ R=await cle('icare obj23');E=await etat();
 ok(E.inv===E0.inv+1||E.dr>E0.dr,'une clé qui donne un objet (Égée liquide) : dans ton trésor ('+R.m+')');
 R=await p.evaluate(()=>psEtat().tx.slice(0,6).map(t=>psTxLib(t)));
 ok(R.some(l=>/^Clé secrète ICARE-OBJ23$/.test(l)),'le Grand Livre : « Clé secrète ICARE-OBJ23 »');
+// une clé vers un objet qui reste à ceux qui le gagnent (la piste, le treizième travail, le départ) : elle n'ouvre rien
+E0=await etat();
+R=await cle('ARGOS-PISTE');E=await etat();
+ok(R.m==='Cette clé n’ouvre plus rien.'&&E.inv===E0.inv&&E.dr===E0.dr&&!E.cles.ARGOSPISTE&&await p.evaluate(()=>__db['passCles/ARGOSPISTE'].n===0&&!psEtat().inv['t-heracles']),
+  'une clé vers « Héraclès du Labyrinthe » (le treizième travail) : « Cette clé n’ouvre plus rien. », rien n’est donné ni compté');
 
 /* ── 7. Sans la règle « passCles » ── */
 await p.evaluate(()=>{window.__passClesKo=true});
@@ -169,7 +176,7 @@ R=await p.evaluate(()=>{const a=document.getElementById('psk-adm');return {a:!!a
   ch:a?a.querySelectorAll('.pf-champ').length:0,b:a?[...a.querySelectorAll('.settings-btn')].map(x=>x.textContent):[],n:a?a.querySelectorAll('.psk-li').length:0,
   l:(a&&a.querySelector('.psk-li')||{}).textContent||'',seg:a?a.querySelectorAll('[role=radiogroup]').length:0,gold:a?a.querySelectorAll('.settings-btn-primary').length:0}});
 ok(R.a&&R.ss&&R.t==='Les clés secrètes · admin'&&R.ch>=4&&R.seg>=3,'un admin : « Les clés secrètes · admin », les composants de Mon profil (settings-section, pf-champ), trois sélecteurs');
-ok(R.n===8,'la liste des clés ('+R.n+')');
+ok(R.n===9,'la liste des clés ('+R.n+')');
 R=await p.evaluate(()=>[...document.querySelectorAll('#psk-adm .psk-li')].map(x=>x.textContent).find(t=>/MIDAS-AAAAA/.test(t))||'');
 ok(/MIDAS-AAAAA.*Coffre de Midas · 4 \/ 50 · jusqu’au /.test(R),'une ligne : « '+R.replace(/CopierSupprimer$/,'')+' »');
 ok(await p.evaluate(()=>[...document.querySelectorAll('#ps .ps-or,#ps .settings-btn-primary')].filter(e=>{if(!e.getClientRects().length||e.closest('[hidden]'))return false;const r=e.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight}).length)<=1,'une seule capsule d’or à l’écran (« Tout réclamer »)');
@@ -200,8 +207,15 @@ await p.click('#psk-val [role=radio]:nth-child(2)');await p.waitForTimeout(200);
 await p.click('#psk-creer');await p.waitForFunction(()=>!PSK.admOcc,null,{timeout:6000}).catch(()=>{});await p.waitForTimeout(300);
 R=await p.evaluate(()=>{const c=PSK.cree, d=c&&__db['passCles/'+c.id];return {r:d&&JSON.stringify(d.r),max:d&&d.max,fin:d&&d.fin,now:Date.now()}});
 ok(R.r==='{"dr":2500}'&&R.max===3&&Math.abs(R.fin-(R.now+7*864e5))<180e3,'2 500 deltas, 3 traders, 7 jours : la clé le dit');
-// un objet, cherché par son nom
+// un objet : seulement les objets échangeables (ni la piste, ni le treizième travail, ni le départ), cherché par son nom
 await p.click('#psk-genre [role=radio]:nth-child(3)');await p.waitForTimeout(250);
+R=await p.evaluate(()=>{const ids=[...document.querySelectorAll('#psk-objs [role=radio]')].map(b=>((b.getAttribute('onclick')||'').match(/'o','([^']+)'/)||[])[1]);
+  const lie=id=>!PS_OBJ[id]||!!PS_OBJ[id].excl||!!PS_OBJ[id].depart;
+  return {n:ids.length,att:Object.keys(PS_OBJ).filter(id=>!lie(id)).length,lies:ids.filter(lie),def:PSK.adm.o,defLie:lie(PSK.adm.o),coche:((document.querySelector('#psk-objs [aria-checked=true]')||{}).textContent||'')}});
+ok(R.n===R.att&&!R.lies.length&&R.def&&!R.defLie&&R.def!=='c-minotaure'&&R.def!=='t-heracles',
+  'le panneau ne propose que les objets échangeables ('+R.n+') : ni Cyber-Minotaure de la piste, ni Héraclès du Labyrinthe, ni un objet de départ (coché : '+R.coche+')');
+R=await p.evaluate(async()=>{const nb=()=>Object.keys(__db).filter(k=>k.startsWith('passCles/')).length, n0=nb();PSK.adm.o='t-heracles';await pskCreer();return {m:PSK.admMsg,n:nb()-n0}});
+ok(R.m==='Choisis un objet.'&&R.n===0,'créer une clé vers un objet de la piste : refusé (« '+R.m+' »), rien n’est créé');
 await p.fill('#psk-q','égée');await p.waitForTimeout(200);
 R=await p.evaluate(()=>[...document.querySelectorAll('#psk-objs [role=radio]')].map(b=>b.querySelector('b').textContent));
 ok(R.length>=1&&R.every(t=>/égée/i.test(t)),'chercher un objet : « égée » ('+R.join(', ')+')');
