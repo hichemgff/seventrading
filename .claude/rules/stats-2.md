@@ -58,3 +58,51 @@ Suite de la note `stats` (pleine : 40 000 caractères), mêmes chemins : elle se
   trades et quand tout perd — `__mc`, tous les rangs et détails ouverts puis refermés ; les écarts du pupitre ; la question de
   chaque partie ; le texte partagé), `argent.mjs` (l'écart de « Dans ta poche », les figures de Tes payouts), `swstats.mjs`
   (11 ter : la règle des écarts du Swing, les dépenses sur −dep).
+
+### Les deux signes et le geste des bulles (refonte, étape 5 — 31 octobre 2026)
+
+Cahier §4.4 : **le souligné en pointillés** (`.st2-def`) = « une définition derrière ce mot » ; **le ⓘ** (`st2Pq`, `info_circle`,
+gris `#8E8E93`, 15 px, `aria-hidden`) = « une explication derrière ce titre ». Classes que seul `#st2` émet (le Swing les recevra à son
+étape 9 : `st2CtFig(c, plus, pq)` ne pose le ⓘ que pour « Mes trades »).
+- **`ST2_DEF`** (`stats.js`) : un terme par id — `t` (en gras dans sa bulle), `d` (sa définition, 160 caractères au plus), `lx` (sa fiche
+  de `lexique.js`, '' sans fiche : `seance`, `poche`), `f` (ses formes en vue, pour la passe). Les termes du cahier, plus `moyennej`
+  (« Un jour en moyenne ») ; `r` attend le Swing. `st2DefLigne(id, nu)` : la ligne de définition d'une bulle (`.st2-tt-d` ; « **Terme**
+  : … » quand le titre de la bulle est un autre mot) ; `st2DefFiche`, `st2DefCible(el)` (la première fiche d'une cible).
+- **Où va le souligné.** Une cible qui a déjà sa bulle (tuile, ligne, colonne, anneau) : seul son libellé se souligne (`.st2-def`
+  sans rôle ni tabindex, `data-def`), sa bulle devient celle de la définition (le terme, sa définition, puis la lecture) —
+  `st2Cel(…, def)` (12e paramètre, un id ou une liste : les quatre chiffres du pupitre, « Jours verts » de la carte, « Payouts
+  reçus » et « Dans ta poche » + « pour 1 $ dépensé » d'Argent réel ; au-delà de 280 caractères, ce qui suit la lecture part) ; la
+  couverture du pupitre (« séances », « trades relevés », sa bulle les définit en court). Ailleurs, **la passe `st2Souligner`**,
+  après chaque rendu (`st2Rendre`, `st2BlocMaj`, `st2RubMaj`, `st2CarteTout`) : dans chaque partie (le mot du coach compte dans
+  « L'essentiel », `ST2_DEF_AVEC`), la première occurrence en vue de chaque terme, dans l'ordre de lecture — un span autonome dans
+  une réponse ou une conclusion (`st2-def-a`, `role=button`, `tabindex=0`, « Profit factor : définition », sa bulle), ou le libellé
+  d'une cible, sa définition fondue sous le titre de sa bulle (`st2DefFondre` ; plus de 280 caractères : l'occurrence suivante). Ce
+  qu'un rang fermé ou un détail cache se lit après ce qui est en vue. **Jamais** dans un titre (h1–h6), un bouton, un lien, une
+  pastille (`.ap-badge`, `.st2-court`), une case de la carte, un graphique, ce qui ne se lit pas (`aria-hidden`, `.st2-sr`) ni une
+  cible d'explication (`.st2-tt-t`) : `ST2_DEF_HORS`. Les pastilles « Solide / À confirmer / À surveiller » (`st2CtFiable`) gardent
+  leur forme : leur bulle donne la définition `fiable` et leur fiche (`data-def`).
+- **Le ⓘ**, dans le span `.st2-tt-t` qui porte la bulle : le titre d'un bloc qui a une explication (`lecX`), le titre du verdict, le
+  chiffre du coach (d'où il vient), le titre d'une erreur du classement (sa preuve) ; un rang garde le sien à côté de son bouton.
+- **Le geste** (`st2Brancher`, une seule bulle `#st2-tt`) : à la souris, le survol (`pointermove` de la souris seulement : les
+  `mousemove` d'émulation d'un toucher ne déplacent plus la bulle) et un clic sur le mot souligné (ou la pastille) ouvre sa fiche ;
+  **au doigt, plus aucune minuterie** — la bulle reste ouverte, se ferme au toucher ailleurs (dans la page ou hors d'elle), au
+  défilement ou à Échap ; toucher encore le même élément ouvre sa fiche (ou le jour, pour la carte et le code-barres) ; au clavier,
+  le focus ouvre la bulle, Entrée ouvre la fiche (Espace aussi sur un terme autonome), Échap la ferme, Tab passe au suivant. La bulle
+  d'un terme qui a sa fiche le dit selon le geste : « Clic sur le mot », « Touche encore », « Entrée : sa fiche du dictionnaire ».
+  `dicoOuvrir(lx, el)` : le focus revient à l'élément quand la fiche se ferme. La bulle d'un viseur (la courbe) se ferme aussi au
+  défilement, sauf au clavier. Une touche du clavier efface le « dernier toucher » (le focus qui suit n'est pas celui d'un doigt).
+- **Aucune bulle de plus de 280 caractères** (`ST2_TIPS`) : la bulle d'un chiffre clé ne redit plus « avant : … » en vue (elle le dit
+  quand l'écart se tait, ou en « Depuis le début ») ; « il reste … à reprendre » est l'étiquette de la plus grosse baisse ; la ligne
+  d'une prop firm ne redit plus ses comptes ; la règle d'arrêt, plus courte. « 17 financés payés » (le pluriel de l'anneau).
+- `outils/apprendre/survol.js` : `LX_HORS` ajoute `[data-def]` — jamais deux soulignés l'un sur l'autre ; le survol garde, à la
+  souris, les autres termes du lexique (« challenges », « financés »… : même dessin, même sens).
+- **Mesure** (données de `stats2.mjs`, rangs fermés, à 1 440) : 6 943 px, 13 blocs ouverts, 12 graphiques, 7 900 caractères (rien de
+  plus en vue) ; 32 termes soulignés, 19 ⓘ ; 31 bulles de lecture restent sans signe (tuiles, lignes, maillons de « Du brut au net »,
+  colonnes : le critère final du cahier, « aucune bulle sans signe », est à trancher à l'étape 10).
+- Tests : `stats2.mjs` (8 ter — à l'arrivée : chaque terme en vue souligné une fois par partie, chaque explication avec son ⓘ, les
+  soulignés bien formés, rien de focusable dans un bouton, les bulles ≤ 280 caractères, les quatre libellés du pupitre en pointillés
+  calculés, plus de `setTimeout` dans `st2Brancher`, `LX_HORS` ; au doigt : la bulle encore là après 5,2 s, le second toucher →
+  `dicoOuvrir('profit-factor')` (un espion), toucher ailleurs, hors de la page, défiler ; au clavier : focus, Échap, Entrée, Espace ;
+  la vraie fiche et le focus rendu ; à la souris : la bulle, le curseur d'aide, le clic ; `__signes` dans « les mots et les
+  couleurs », à chaque état, tous les rangs ouverts ; `MESURE` : `soulignes`, `pq`, `sansSigne`), `lexique.mjs` (8 bis : aucun
+  souligné du survol dans un `[data-def]` de la page des statistiques).

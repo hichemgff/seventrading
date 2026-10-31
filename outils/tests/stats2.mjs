@@ -3,7 +3,9 @@
 // sous l'autre (Comptes, Argent réel, Edge, Horaires, Erreurs : la nouvelle ordonnance, refonte, étape 2) — une question
 // chacune, sa réponse en une phrase, des blocs qui commencent par leur conclusion, le détail qui se déplie ; les trois niveaux
 // (refonte, étape 3) : les lectures secondaires et celles du « Pourquoi ? » en rangs repliés (la question et la réponse en vue),
-// les lectures sans rien à mesurer nommées dans la ligne grise de leur partie.
+// les lectures sans rien à mesurer nommées dans la ligne grise de leur partie ; les deux signes (refonte, étape 5) : le souligné
+// en pointillés des termes du jargon (une définition, une fois par partie) et le ⓘ des explications, la bulle au doigt sans
+// minuterie (toucher encore : la fiche du dictionnaire), au clavier et à la souris, 280 caractères au plus.
 // Les statistiques du trader de prop firm se vérifient d'abord sur des données construites à la main
 // (espérance, profit factor, équilibre, quartiles, recul et temps pour le rattraper, sur-trading, durées,
 // taille après une perte, perte max du jour, horaires de la Discipline, règle de constance), puis à l'écran ;
@@ -467,7 +469,8 @@ ok(ks.etq.every(e=>e&&e.t&&e.t.length<=32&&!/\.$/.test(e.t)&&e.avantEcart)&&ks.e
   'chacun porte, sous sa valeur et avant son écart, une étiquette en mots simples (32 caractères au plus) : '+ks.etq.map(e=>e&&e.t).join(' · '));
 ok(JSON.stringify(ks.val)===JSON.stringify(ks.att)&&ks.eq.replace(/\s/g,' ')===ks.seuil.replace(/\s/g,' '),'leurs valeurs suivent le moteur : '+ks.val.join(' · ')+' ('+ks.eq+')');
 ok(ks.lec.every(t=>t.trim().length>12)&&ks.lec[0].replace(/\s/g,' ')===ks.lecAtt.replace(/\s/g,' '),'chacun a sa phrase : « '+ks.lec[0]+' »');
-ok(/Pour 1 \$ perdu, tu (ne gagnes que|gagnes) \$\d/.test(ks.lec[1])&&/(point|pour ne pas perdre|ce qu’il te faut)/.test(ks.lec[2])&&/(repris|reprendre|Aucune baisse)/.test(ks.lec[3])&&/sous ton plus haut|Aucune baisse/.test(ks.lec[3]),'profit factor en dollars, réussite face à l’équilibre, la plus grosse baisse : d’où à où, les jours sous ton plus haut, ce qu’il reste à reprendre');
+// (refonte, étape 5 : ce qu'il reste à reprendre est l'étiquette en vue de la plus grosse baisse ; sa bulle dit d'où à où)
+ok(/Pour 1 \$ perdu, tu (ne gagnes que|gagnes) \$\d/.test(ks.lec[1])&&/(point|pour ne pas perdre|ce qu’il te faut)/.test(ks.lec[2])&&/sous ton plus haut|Aucune baisse/.test(ks.lec[3])&&!/reprendre/.test(ks.lec[3]),'profit factor en dollars, réussite face à l’équilibre, la plus grosse baisse : d’où à où, les jours sous ton plus haut (ce qu’il reste à reprendre : son étiquette)');
 ok(ks.dl.every(t=>/^(▲|▼|= stable)/.test(t.trim())&&/ · avant : /.test(t))&&ks.dl[0].replace(/\s/g,' ').includes(ks.avant.replace(/\s/g,' ')),'chaque chiffre se compare à la période jumelle, « avant : … » ('+ks.dl[0].trim()+')');
 // (refonte, étape 4 — cahier §8) La flèche dit le sens ; un écart en dollars prend la couleur de son signe (vert ▲ +, rouge ▼ −),
 // un écart sans dollar est gris (st2-ng) : « Profit factor ▲ +0,16 », « Trades gagnants ▲ +14 pts ».
@@ -839,6 +842,49 @@ window.__mc=()=>{
     return {lab:lab.trim(),t,ok:!!t&&t.length<=32&&(!/\.$/.test(t)||/(^|\s)\p{L}{2,5}\.$/u.test(t))}});
   return {mots,mauv,col,n:dl.length,etq,lab:[...h.querySelectorAll('#st2-verdict .st2-ks4 dt')].map(e=>e.textContent.trim()).join('|')};
 };
+// (refonte, étape 5 — cahier §4.4) Les deux signes sur l'état affiché. Chaque terme de ST2_DEF lu en vue (hors des titres, des
+// boutons, des pastilles, de ce qui ne se lit pas et des cibles d'explication) a son souligné dans sa partie (le mot du coach
+// compte dans « L'essentiel ») ; chaque bulle d'explication a son ⓘ (la couverture : ses mots soulignés) ; un souligné calculé
+// en pointillés, jamais dans un bouton, autonome (role=button, tabindex, « … : définition », sa bulle) ou libellé d'une cible
+// qui a déjà sa bulle ; aucune bulle de plus de 280 caractères.
+window.__signes=()=>{
+  const h=document.getElementById('st2'), out={termes:[],pq:[],def:[],tips:[],n:0,npq:0};if(!h)return out;
+  // (en vue : rendu sur plus de 2 px — un libellé masqué pour l'œil, lu par un lecteur d'écran, n'est pas en vue)
+  const vu=e=>{if(e.closest('.st2-sr,[hidden]'))return false;const r=e.getBoundingClientRect();if(r.width<=2||r.height<=2)return false;const c=getComputedStyle(e);return c.visibility!=='hidden'};
+  const HORS='h1,h2,h3,h4,h5,h6,button,a,nav,svg,[role="button"]:not(.st2-def),[role="tab"],[role="tooltip"],[aria-hidden="true"],.st2-sr,[hidden],.ap-badge,.st2-court,.st2-fi,.st2-hj,.st2-hg,.st2-sc,.st2-cb,.st2-s-mot,.st2-tt-t:not(.st2-cov)';
+  const G=[['st2-verdict','st2-faire'],['st2-carte'],['st2-comptes'],['st2-argent'],['st2-edge'],['st2-quand'],['st2-erreurs']];
+  const ids=Object.keys(ST2_DEF).filter(k=>ST2_DEF[k].f);
+  G.forEach(g=>{const P=g.map(i=>document.getElementById(i)).filter(Boolean);if(!P.length)return;
+    const soul={};P.forEach(x=>x.querySelectorAll('.st2-def[data-def]').forEach(e=>{if(vu(e))soul[e.getAttribute('data-def')]=1}));
+    const lus={};
+    P.forEach(x=>{const w=document.createTreeWalker(x,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){const el=n.parentElement;if(!el||el.closest(HORS)||!n.data.trim()||!vu(el))continue;
+      ids.forEach(id=>{const re=new RegExp('(?<![\\p{L}])(?:'+ST2_DEF[id].f+')(?![\\p{L}])','iu');if(re.test(n.data)&&!lus[id])lus[id]=n.data.trim().slice(0,50)})}});
+    Object.keys(lus).forEach(id=>{if(!soul[id])out.termes.push(g[0].replace('st2-','')+' › '+id+' « '+lus[id]+' »')});
+  });
+  // le ⓘ : chaque cible d'explication en vue (le titre d'un bloc, le verdict, le chiffre du coach, le titre d'une erreur)
+  h.querySelectorAll('.st2-tt-t[data-st]').forEach(t=>{if(!vu(t))return;
+    if(t.classList.contains('st2-pq-s')){if(!t.querySelector('svg.st2-pq'))out.pq.push('ⓘ vide : '+t.getAttribute('aria-label'));return}
+    if(t.classList.contains('st2-cov')){if(!t.querySelector('.st2-def'))out.pq.push('la couverture sans ses mots soulignés');return}
+    const q=t.querySelector(':scope>svg.st2-pq');if(!q){out.pq.push('sans ⓘ : « '+t.textContent.trim().slice(0,40)+' »');return}
+    const c=getComputedStyle(q), r=q.getBoundingClientRect();out.npq++;
+    if(c.color!=='rgb(142, 142, 147)'||Math.round(r.width)!==15||q.getAttribute('aria-hidden')!=='true')out.pq.push('ⓘ mal dessiné : '+c.color+' '+r.width+' px « '+t.textContent.trim().slice(0,30)+' »')});
+  // le titre d'un bloc qui a une explication : son ⓘ dans son .st2-tt-t (ou à côté du bouton d'un rang)
+  h.querySelectorAll('.st2-bloc').forEach(b=>{if(!vu(b))return;const x=b.querySelector(':scope>.st2-bl-h .st2-tt-t');
+    if(x&&!x.querySelector('svg.st2-pq'))out.pq.push(b.id+' : explication sans ⓘ')});
+  // les soulignés
+  h.querySelectorAll('.st2-def').forEach(d=>{const c=getComputedStyle(d), id=d.getAttribute('data-def');
+    if(vu(d)){out.n++;if(!c.textDecorationLine.includes('underline')||c.textDecorationStyle!=='dotted')out.def.push('souligné non pointillé : « '+d.textContent+' »')}
+    if(!ST2_DEF[id])out.def.push('terme inconnu : '+id);
+    if(d.closest('button')||d.parentElement.closest('[role="button"],a'))out.def.push('souligné dans un bouton : « '+d.textContent+' »');
+    if(d.querySelector('.st2-def,[tabindex],button,a'))out.def.push('un souligné dans un souligné : « '+d.textContent+' »');
+    if(d.getAttribute('role')==='button'){if(d.tabIndex!==0||!d.hasAttribute('data-st')||d.getAttribute('aria-label')!==ST2_DEF[id].t.replace(/&amp;/g,'&')+' : définition')out.def.push('terme autonome mal formé : « '+d.textContent+' »')}
+    else if(d.hasAttribute('tabindex')||!d.parentElement.closest('[data-st]'))out.def.push('libellé souligné hors d’une cible à bulle : « '+d.textContent+' »')});
+  // jamais un élément focusable dans un bouton
+  h.querySelectorAll('button [tabindex],button a,button button,button [data-st]').forEach(e=>out.def.push('focusable dans un bouton : '+e.tagName+'.'+e.className));
+  // les bulles : 280 caractères au plus (le texte d'une bulle, sans le geste qu'elle indique)
+  ST2_TIPS.forEach((t,i)=>{const d=document.createElement('div');d.innerHTML=t;const x=d.textContent.replace(/\s+/g,' ').trim();if(x.length>280)out.tips.push(x.length+' « '+x.slice(0,60)+'… »')});
+  return out;
+};
 });
 // Les mots et les couleurs sur l'état affiché, tous les rangs et tous les détails ouverts (puis refermés comme ils étaient).
 const motsCouleurs=async nom=>{
@@ -847,12 +893,16 @@ const motsCouleurs=async nom=>{
     for(let i=0;i<6;i++){const b=[...document.querySelectorAll('#st2 [data-det][aria-expanded="false"]')];if(!b.length)break;b.forEach(x=>{window.__mcD.push(x.getAttribute('data-det'));try{x.click()}catch(e){}});await new Promise(r=>setTimeout(r,120))}
     document.getAnimations().forEach(a=>{try{a.finish()}catch(e){}})});
   await p.waitForTimeout(300);
-  const R=await p.evaluate(()=>window.__mc());
+  const R=await p.evaluate(()=>window.__mc()), SG=await p.evaluate(()=>window.__signes());
   await p.evaluate(()=>{(window.__mcD||[]).forEach(k=>{const b=document.querySelector('#st2 [data-det="'+k+'"][aria-expanded="true"]');if(b)b.click()});
     (window.__mcF||[]).forEach(id=>{const a=document.getElementById(id);if(a&&a.classList.contains('ouv'))st2RangBascule(id)})});
   ok(!R.mots.length,'les mots ('+nom+') : ni journée, espérance, plus gros recul, fuite, cumul, médiane, paliers, réussite, échec, tranche, clip, « ta meilleure taille », « par journée », /trade ni /séance en vue'+(R.mots.length?' : '+R.mots.slice(0,4).join(' | '):''));
   ok(!R.mauv.length&&!R.col.length,'les couleurs ('+nom+', '+R.n+' écarts) : un écart en dollars prend la couleur de son signe, un écart sans dollar est gris ; aucun texte vert ou rouge sans montant (hors profit factor)'+(R.mauv.length||R.col.length?' : '+R.mauv.concat(R.col).slice(0,4).join(' | '):''));
   ok(R.etq.length>=4&&R.etq.every(e=>e.ok),'les étiquettes ('+nom+') : '+R.etq.length+' chiffres clés, chacun nommé en mots simples sous sa valeur (32 caractères au plus, sans point final)'+(R.etq.every(e=>e.ok)?'':' : '+R.etq.filter(e=>!e.ok).map(e=>e.lab+' « '+e.t+' »').join(' | ')));
+  // (refonte, étape 5) les deux signes, tous les rangs et les détails ouverts
+  ok(!SG.termes.length,'les soulignés ('+nom+', '+SG.n+' en vue) : chaque terme du jargon en vue a sa définition, une fois par partie'+(SG.termes.length?' : '+SG.termes.slice(0,5).join(' | '):''));
+  ok(!SG.pq.length&&!SG.def.length,'les deux signes ('+nom+') : chaque bulle d’explication a son ⓘ ('+SG.npq+'), chaque souligné est bien formé, jamais dans un bouton'+(SG.pq.length||SG.def.length?' : '+SG.pq.concat(SG.def).slice(0,5).join(' | '):''));
+  ok(!SG.tips.length,'les bulles ('+nom+') : 280 caractères au plus'+(SG.tips.length?' : '+SG.tips.slice(0,3).join(' | '):''));
   return R};
 const fs=await p.evaluate(()=>{
   const nb=s=>String(s).replace(/\s+/g,' ').trim(), vu=window.__vu, tip=window.__tip;
@@ -920,7 +970,12 @@ MESURE.page=await p.evaluate(()=>{const h=document.getElementById('st2'), cache=
   const html=[...h.querySelectorAll(G)].filter(e=>!cache(e)&&!e.parentElement.closest(G));
   const svg=[...h.querySelectorAll('svg')].filter(s=>!s.parentElement.closest('svg')&&!s.closest(G)&&!cache(s)&&(r=>r.width>=40&&r.height>=24)(s.getBoundingClientRect()));
   return {texte:window.__vis(h).length,hauteur:document.documentElement.scrollHeight,
-    ouverts:[...h.querySelectorAll('.st2-bloc')].filter(b=>!cache(b)&&!(b.classList.contains('st2-repli')&&!b.classList.contains('ouv'))).length,graphiques:html.length+svg.length}});
+    ouverts:[...h.querySelectorAll('.st2-bloc')].filter(b=>!cache(b)&&!(b.classList.contains('st2-repli')&&!b.classList.contains('ouv'))).length,graphiques:html.length+svg.length,
+    // (refonte, étape 5) les deux signes en vue : les termes soulignés, les ⓘ ; et, pour mémoire, les bulles sans aucun signe
+    // (hors des graphiques, des cases, des boutons et des pastilles : une tuile, une ligne, une colonne sans terme du jargon)
+    ...(()=>{const v=e=>!cache(e)&&(r=>r.width>2&&r.height>2)(e.getBoundingClientRect());
+      return {soulignes:[...h.querySelectorAll('.st2-def')].filter(v).length,pq:[...h.querySelectorAll('svg.st2-pq')].filter(v).length,
+        sansSigne:[...h.querySelectorAll('[data-st]')].filter(e=>v(e)&&!e.matches('.st2-def,.ap-badge,button,[role="button"]')&&!e.closest(G)&&!e.querySelector('.st2-def,svg.st2-pq')).length}})()}});
 const pbs=Object.entries(fsR).flatMap(([id,o])=>o.pb.map(x=>id+' › '+x));
 ok(!pbs.length,'chaque bloc : sa conclusion en vue, ce qui l’explique dans la bulle de son titre et lu par un lecteur d’écran ; preuves des erreurs, vertes des jours, comptes cramés des annonces dans leur bulle'+(pbs.length?' : '+pbs.slice(0,6).join(' | '):''));
 const lecMax=Math.max(...Object.values(fsR).map(o=>o.lecMax));
@@ -939,7 +994,92 @@ const bt=await p.evaluate(async()=>{const t=document.querySelector('#st2-b-regu 
   await new Promise(r=>setTimeout(r,80));const doigt=tt.classList.contains('on')&&/écart-type/.test(tt.textContent);
   return {t:true,clav,doigt}});
 ok(bt.t&&bt.clav&&bt.doigt,'la bulle d’un titre de bloc (Ta régularité) s’ouvre au clavier (focus) et au toucher');
-await p.waitForTimeout(3400);
+// (plus de minuterie au doigt : Échap la ferme)
+await p.keyboard.press('Escape');await p.waitForTimeout(100);
+
+// 8 ter. Les deux signes (refonte, étape 5 — cahier §4.4) : le souligné en pointillés (une définition derrière ce mot) et le ⓘ
+// (une explication derrière ce titre), à l'arrivée (rangs fermés) ; le geste au doigt (plus de minuterie, toucher ailleurs ou
+// défiler la ferme, toucher encore ouvre la fiche du dictionnaire), au clavier (focus, Entrée, Échap) et à la souris.
+await p.evaluate(()=>{window.__fermer();window.scrollTo(0,0)});await p.waitForTimeout(150);
+const s5sg=await p.evaluate(()=>window.__signes());
+ok(!s5sg.termes.length&&s5sg.n>=12,'les soulignés à l’arrivée ('+s5sg.n+' en vue) : chaque terme du jargon en vue a sa définition, une fois par partie'+(s5sg.termes.length?' : '+s5sg.termes.slice(0,5).join(' | '):''));
+ok(!s5sg.pq.length&&!s5sg.def.length&&s5sg.npq>=8,'le ⓘ de chaque bulle d’explication ('+s5sg.npq+', gris, 15 px), des soulignés bien formés, rien de focusable dans un bouton'+(s5sg.pq.length||s5sg.def.length?' : '+s5sg.pq.concat(s5sg.def).slice(0,5).join(' | '):''));
+ok(!s5sg.tips.length,'aucune bulle de plus de 280 caractères'+(s5sg.tips.length?' : '+s5sg.tips.slice(0,3).join(' | '):''));
+const s5kd=await p.evaluate(()=>{const v=document.getElementById('st2-verdict');
+  const dt=[...v.querySelectorAll('dl.st2-ks4 dt')].map(x=>{const d=x.querySelector('.st2-def');if(!d)return '';const c=getComputedStyle(d);
+    return c.textDecorationLine.includes('underline')&&c.textDecorationStyle==='dotted'&&c.textUnderlineOffset==='3px'?d.getAttribute('data-def'):''});
+  const vt=v.querySelector('h2.st2-ve-v .st2-tt-t'), q=vt&&vt.querySelector(':scope>svg.st2-pq');
+  return {dt,ve:!!q&&q.getAttribute('aria-hidden')==='true'&&getComputedStyle(q).color==='rgb(142, 142, 147)',min:!/setTimeout/.test(String(st2Brancher)),
+    hors:typeof LX_HORS==='string'&&/\[data-def\]/.test(LX_HORS)}});
+ok(s5kd.dt.length===4&&s5kd.dt.every(Boolean),'chaque chiffre clé du pupitre : son libellé souligné en pointillés (calculé : '+s5kd.dt.join(', ')+')');
+ok(s5kd.ve,'le titre du verdict porte son ⓘ, dans le span qui porte sa bulle');
+ok(s5kd.min,'plus aucune minuterie de bulle au doigt (st2Brancher n’a plus de setTimeout)');
+ok(s5kd.hors,'le dictionnaire au survol ne souligne jamais un terme que les statistiques soulignent déjà (LX_HORS : [data-def])');
+// Au doigt : la bulle reste ouverte (5,2 s), toucher encore le même terme ouvre sa fiche du dictionnaire (un espion) ;
+// toucher ailleurs, hors de la page ou défiler la ferme.
+const s5dg=await p.evaluate(async()=>{
+  const pause=ms=>new Promise(r=>setTimeout(r,ms)), tt=document.getElementById('st2-tt'), on=()=>tt.classList.contains('on');
+  const appels=[], vrai=window.dicoOuvrir;window.dicoOuvrir=id=>{appels.push(id)};
+  const tape=el=>{const r=el.getBoundingClientRect(), x=r.left+Math.min(18,r.width/2), y=r.top+Math.min(10,r.height/2);
+    el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerType:'touch',clientX:x,clientY:y}));
+    el.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:x,clientY:y}))};
+  const k=document.querySelector('#st2-verdict .st2-kc-pf');k.scrollIntoView({block:'center'});await pause(300);
+  tape(k);await pause(80);
+  const un={on:on(),def:/Tes gains divisés par tes pertes/.test(tt.textContent),touche:/Touche encore : sa fiche du dictionnaire/.test(tt.textContent),appels:appels.length};
+  await pause(5200);const reste=on();
+  tape(k);await pause(80);const deux={appels:appels.slice(),ferme:!on()};
+  tape(k);await pause(60);const r1=on();
+  tape(document.querySelector('#st2-verdict .st2-s-lab')||document.getElementById('st2-verdict'));await pause(60);const ailleurs=!on();
+  tape(k);await pause(60);const r2=on();
+  (document.getElementById('sidebar')||document.body).dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerType:'touch'}));await pause(60);const dehors=!on();
+  tape(k);await pause(60);const r3=on();
+  window.scrollBy(0,40);await pause(250);const defile=!on();
+  // un terme autonome dans une réponse : un toucher, sa bulle ; un second, sa fiche
+  const a=[...document.querySelectorAll('#st2-comptes .st2-def[role="button"]')].find(e=>ST2_DEF[e.getAttribute('data-def')].lx&&e.getClientRects().length);
+  a.scrollIntoView({block:'center'});await pause(300);appels.length=0;
+  tape(a);await pause(80);const a1={on:on(),def:tt.textContent.includes(ST2_DEF[a.getAttribute('data-def')].d.replace(/&amp;/g,'&')),appels:appels.length};
+  tape(a);await pause(80);const a2=appels.slice();
+  window.dicoOuvrir=vrai;
+  return {un,reste,deux,r1,ailleurs,r2,dehors,r3,defile,a1,a2,aId:ST2_DEF[a.getAttribute('data-def')].lx}});
+ok(s5dg.un.on&&s5dg.un.def&&s5dg.un.touche&&!s5dg.un.appels&&s5dg.reste,'au doigt : un toucher sur un chiffre clé ouvre sa bulle (sa définition, « Touche encore : sa fiche du dictionnaire »), encore ouverte après 5,2 s');
+ok(s5dg.deux.appels.join()==='profit-factor'&&s5dg.deux.ferme,'toucher encore le même chiffre ouvre sa fiche du dictionnaire (dicoOuvrir(« profit-factor »)), la bulle se range');
+ok(s5dg.r1&&s5dg.ailleurs&&s5dg.r2&&s5dg.dehors&&s5dg.r3&&s5dg.defile,'toucher ailleurs dans la page, hors de la page, ou défiler ferme la bulle '+JSON.stringify([s5dg.r1,s5dg.ailleurs,s5dg.r2,s5dg.dehors,s5dg.r3,s5dg.defile]));
+ok(s5dg.a1.on&&s5dg.a1.def&&!s5dg.a1.appels&&s5dg.a2.join()===s5dg.aId,'un terme souligné dans une réponse : un toucher, sa définition ; un second, sa fiche (« '+s5dg.aId+' »)');
+// Au clavier : le focus ouvre la bulle (« Entrée : sa fiche du dictionnaire »), Échap la ferme, Entrée ouvre la fiche ; Espace
+// sur un terme autonome aussi.
+await p.evaluate(()=>{const k=document.querySelector('#st2-verdict .st2-kc-pf');k.scrollIntoView({block:'center'});window.__appels=[];window.__dico=window.dicoOuvrir;window.dicoOuvrir=id=>window.__appels.push(id)});
+await p.waitForTimeout(250);await p.keyboard.press('Shift');await p.evaluate(()=>document.querySelector('#st2-verdict .st2-kc-pf').focus());await p.waitForTimeout(120);
+const s5kb1=await p.evaluate(()=>{const t=document.getElementById('st2-tt');return {on:t.classList.contains('on'),def:/Tes gains divisés par tes pertes/.test(t.textContent),entree:/Entrée : sa fiche du dictionnaire/.test(t.textContent)}});
+await p.keyboard.press('Escape');await p.waitForTimeout(100);
+const s5kb2=await p.evaluate(()=>!document.getElementById('st2-tt').classList.contains('on')&&document.activeElement===document.querySelector('#st2-verdict .st2-kc-pf'));
+await p.keyboard.press('Enter');await p.waitForTimeout(120);
+const s5kb3=await p.evaluate(()=>window.__appels.slice());
+await p.evaluate(()=>{window.__appels.length=0;const a=[...document.querySelectorAll('#st2-comptes .st2-def[role="button"]')].find(e=>ST2_DEF[e.getAttribute('data-def')].lx&&e.getClientRects().length);a.scrollIntoView({block:'center'});a.focus();window.__aId=ST2_DEF[a.getAttribute('data-def')].lx});
+await p.waitForTimeout(150);await p.keyboard.press(' ');await p.waitForTimeout(120);
+const s5kb4=await p.evaluate(()=>({a:window.__appels.slice(),id:window.__aId}));
+await p.evaluate(()=>{window.dicoOuvrir=window.__dico});
+ok(s5kb1.on&&s5kb1.def&&s5kb1.entree&&s5kb2,'au clavier : le focus ouvre la bulle d’un chiffre clé (« Entrée : sa fiche du dictionnaire »), Échap la ferme');
+ok(s5kb3.join()==='profit-factor'&&s5kb4.a.join()===s5kb4.id,'Entrée ouvre sa fiche (« profit-factor ») ; Espace sur un terme souligné, la sienne (« '+s5kb4.id+' »)');
+// La vraie fiche : Entrée l'ouvre, Échap la ferme et rend le focus au chiffre.
+await p.evaluate(()=>{const k=document.querySelector('#st2-verdict .st2-kc-pf');k.scrollIntoView({block:'center'});k.focus()});await p.waitForTimeout(150);
+await p.keyboard.press('Enter');await p.waitForTimeout(500);
+const s5fi=await p.evaluate(()=>({on:!!document.querySelector('#dc2-fiche.on'),t:(document.querySelector('#dc2-p-t')||{}).textContent||''}));
+await p.keyboard.press('Escape');await p.waitForTimeout(400);
+const s5fi2=await p.evaluate(()=>({ferme:!document.querySelector('#dc2-fiche.on'),focus:document.activeElement===document.querySelector('#st2-verdict .st2-kc-pf')}));
+ok(s5fi.on&&/Profit factor/i.test(s5fi.t)&&s5fi2.ferme&&s5fi2.focus,'la fiche du dictionnaire s’ouvre (« '+s5fi.t+' »), Échap la ferme et rend le focus au chiffre');
+await p.keyboard.press('Escape');
+// À la souris : le survol ouvre la bulle (« Clic sur le mot »), un clic sur le mot souligné ouvre la fiche.
+if(W>640){
+  const ms=await p.evaluate(()=>{const d=document.querySelector('#st2-verdict .st2-kc-pf dt .st2-def');d.scrollIntoView({block:'center'});window.__appels=[];window.__dico=window.dicoOuvrir;window.dicoOuvrir=id=>window.__appels.push(id);return true});
+  await p.waitForTimeout(250);
+  const pd=await p.evaluate(()=>{const r=document.querySelector('#st2-verdict .st2-kc-pf dt .st2-def').getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}});
+  await p.mouse.move(pd.x,pd.y);await p.waitForTimeout(150);
+  const m1=await p.evaluate(()=>{const t=document.getElementById('st2-tt');return {on:t.classList.contains('on'),clic:/Clic sur le mot : sa fiche du dictionnaire/.test(t.textContent),cur:getComputedStyle(document.querySelector('#st2-verdict .st2-kc-pf dt .st2-def')).cursor}});
+  await p.mouse.click(pd.x,pd.y);await p.waitForTimeout(150);
+  const m2=await p.evaluate(()=>{const a=window.__appels.slice();window.dicoOuvrir=window.__dico;return a});
+  ok(m1.on&&m1.clic&&m1.cur==='help'&&m2.join()==='profit-factor','à la souris : le survol ouvre la bulle (« Clic sur le mot »), le curseur d’aide ; un clic sur le mot ouvre sa fiche');
+  await p.mouse.move(2,H-2);
+}
 
 // 9. Le détail se déplie (souris et clavier), et se souvient.
 await p.evaluate(()=>window.__ouvrir('edge'));await p.waitForTimeout(200);

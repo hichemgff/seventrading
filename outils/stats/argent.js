@@ -217,13 +217,16 @@ function staCorpsSt2(A,X,ligne,avant){
   var B=A.B, cel=X.cel||st2Cel, t=Number(A.trading)||0, net=A.net, r1=A.dep>0&&A.pay>0?A.pay/A.dep:null;
   var k1=cel('cpt','pile','Sur tes comptes','<b class="'+st2Sgn(t)+'">'+st2M(t,true)+'</b>','','reste sur tes comptes','',
     '<div class="a2-tt-h"><b>Sur tes comptes · '+st2M(t,true)+'</b></div><div>Le P&amp;L de tes séances '+B.sur+', celui de l’essentiel : il reste sur tes comptes tant qu’un payout ne le retire pas.</div>');
+  // (refonte, étape 5 — cahier §4.4) « Payouts reçus » et « Dans ta poche » (et son « pour 1 $ dépensé ») : leur terme souligné,
+  // leur bulle devient celle de la définition, puis la lecture pour ce trader ; la période d'avant, déjà en vue, en sort.
   var k2=cel('pay','recu','Payouts reçus','<b class="'+(A.pay>0?'st2-up':'')+'">'+(A.pay>0?'+':'')+st2M(A.pay)+'</b>','',A.nP?a2Plur(A.nP,'payout'):'aucun payout','',
-    '<div class="a2-tt-h"><b>Payouts reçus</b></div><div>Ce qui est vraiment arrivé dans ta poche, '+B.sur+' : le reçu de chaque payout, après le profit split et les frais de la firme.</div>');
+    '<div class="a2-tt-h"><b>Payouts reçus</b></div><div>Ce qui est vraiment arrivé dans ta poche, '+B.sur+' : le reçu de chaque payout, après le profit split et les frais de la firme.</div>','',false,false,'payout');
   var k3=cel('dep','depense','Dépenses','<b class="'+(A.dep>0?'st2-dn':'')+'">'+(A.dep>0?st2M(-A.dep):'$0')+'</b>','',A.nD?a2Plur(A.nD,'dépense'):'aucune dépense','',
     '<div class="a2-tt-h"><b>Dépenses</b></div><div>Ce que tu as mis de ta poche, '+B.sur+' : achats de comptes, resets, activations, abonnements.</div>');
   var k4=cel('net','argent','Dans ta poche','<b class="st2-compte '+st2Sgn(net)+'" data-v="'+net.toFixed(2)+'" data-f="usds">'+st2M(net,true)+'</b>',
-    ligne('net',1,50,function(x){return st2M(x.net,true)}),r1!=null?st2M(r1)+' reçus pour 1 $ dépensé':A.dep>0?'aucun payout':A.pay>0?'aucune dépense':'aucun mouvement','',
-    '<div class="a2-tt-h"><b>Dans ta poche · '+st2M(net,true)+'</b></div><div>Tes payouts reçus ('+st2M(A.pay)+') moins tes dépenses ('+st2M(A.dep)+'), '+B.sur+' : l’argent qui est vraiment entré et sorti, d’après ta comptabilité.</div>'+avant,'',false,true);
+    ligne('net',1,50,function(x){return st2M(x.net,true)}),r1!=null?st2M(r1)+' reçus '+st2Def('roi','pour 1 $ dépensé',true):A.dep>0?'aucun payout':A.pay>0?'aucune dépense':'aucun mouvement','',
+    '<div class="a2-tt-h"><b>Dans ta poche · '+st2M(net,true)+'</b></div><div>'+st2M(A.pay)+' reçus − '+st2M(A.dep)+' dépensés, '+B.sur+', d’après ta comptabilité.</div>'+(B.code==='tout'?avant:''),'',false,true,
+    ['poche'].concat(r1!=null?['roi']:[]));
   var ks=(X.ks||st2RubKs)([k1,k2,k3,k4]);
   if(!A.n){
     return ks+'<div class="a2-vide st2-vide-r">'+st2Ico('cal')+'<b>Aucun payout ni aucune dépense '+B.sur+'</b><span>Depuis le début, ton argent réel est à '+st2M(A.tot.net,true)+'.</span>'

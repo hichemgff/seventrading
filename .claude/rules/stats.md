@@ -110,7 +110,7 @@ dans la carte.
 **La forme simplifiée, sans rien enlever** (choix de l'utilisateur, 16 octobre 2026, après l'équation et la Discipline :
 « maintenant tu vas faire la même chose pour statistiques ») : en vue, les chiffres, les états, les graphiques, une conclusion
 courte par bloc et les actions ; ce qui explique ou redit passe dans une **bulle** (`st2Tip` → `data-st` : au survol, au toucher —
-au-dessus de l'élément, 3,2 s — et au clavier : l'élément est focusable, `.st2-tt-t`) et reste lu par un lecteur d'écran
+au-dessus de l'élément, sans minuterie (étape 5, note `stats-2`) — et au clavier : l'élément est focusable, `.st2-tt-t`) et reste lu par un lecteur d'écran
 (`.st2-sr`). « Recalculé à chaque saisie · heures de Paris » dans la bulle de la couverture du pupitre (la pastille « À jour » n'est
 plus) ; la phrase du verdict dans la bulle du verdict ; la lecture de chaque chiffre clé dans sa bulle, sous son titre (`st2Cel(…, cache)`,
 `.st2-tt-l`) ; dans « À faire », **le chiffre de la fuite** (`st2CtFig(f, [d'où il vient])` : « −$1,042 au-delà du 1er trade »)

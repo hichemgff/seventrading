@@ -43,6 +43,18 @@
 #st2 .st2-tt-t{cursor:help}
 #st2 .st2-tt-t:focus-visible{outline-offset:3px;border-radius:6px}
 #st2-tt .st2-tt-l{margin:1px 0 5px;color:rgba(245,245,247,.95)}
+/* Les deux signes (refonte, étape 5 — cahier §4.4), des classes que seul #st2 émet. Le souligné en pointillés : une définition
+   derrière ce mot (le dessin du dictionnaire au survol : la teinte des libellés à 45 %, plus net sous la souris ou au focus) ;
+   le ⓘ, gris, 15 px, posé dans le titre qui porte la bulle : une explication derrière ce titre. */
+#st2 .st2-def{text-decoration-line:underline;text-decoration-style:dotted;text-decoration-color:rgba(235,235,245,.45);
+  text-decoration-thickness:1.5px;text-underline-offset:3px;text-decoration-skip-ink:none;cursor:help}
+#st2 .st2-def:hover,#st2 .st2-def:focus-visible{text-decoration-color:rgba(235,235,245,.92)}
+#st2 span.st2-def[role="button"]{border-radius:4px}
+#st2 span.st2-def[role="button"]:focus-visible{outline:2px solid rgba(255,255,255,.6);outline-offset:2px}
+#st2 .st2-tt-t>svg.st2-pq,#st2 .st2-bl-h h3 .st2-tt-t>svg.st2-pq{display:inline-block;width:15px;height:15px;flex:none;margin:0 0 0 6px;vertical-align:-2px;color:#8E8E93}
+#st2 .st2-tt-t:hover>svg.st2-pq,#st2 .st2-tt-t:focus-visible>svg.st2-pq{color:#C7C7CC}
+#st2-tt .st2-tt-d{margin:1px 0 5px;color:rgba(237,237,240,.86)}
+#st2-tt .st2-tt-d b{font-weight:600;color:#fff}
 #st2-tt b.st2-eq{color:#FF9F43}
 /* les tons : t-pos (vert), t-neg (rouge), t-nul (orange, le zéro) — --t pour le texte, --te pour les éléments */
 #st2 .t-pos,#st2.t-pos .st2-nav{--t:48,209,88;--te:48,209,88;--tl:var(--st2-vl);--tp:var(--st2-vp)}
