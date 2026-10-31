@@ -284,8 +284,8 @@ réglée (la dîme, la notification, aucun double crédit, `rv` à la session su
 transaction, `ra` à la session suivante, la course perdue, déjà à toi, les deltas qui manquent) ; la reprise après une coupure ;
 retirer, l'annonce expirée, « Mes ventes » ; les offres (faire, refus au prix affiché et en double, acceptée → notifiée, un tiers
 refusé, acheter au prix de l'offre, reçues → notifiées une fois, la pastille, accepter, refuser, retirer) ; sans règle ; l'interface
-(le clavier, « À la une », la recherche, les genres, le tri) ; rien de natif, aucun `title`, rien qui déborde, aucun « $ », aucune
-erreur. Le groupe des clés secrètes de la spécification est au lot 2. `sfmock.mjs` gagne `runTransaction` (bloc « runTransaction
+(le clavier, « À la une », la recherche, les genres, le tri, un identifiant piégé jamais lu) ; rien de natif, aucun `title`, rien qui
+déborde, aucun montant en dollars (le « $ » dessiné dans l'aperçu d'un habillage de certificat n'en est pas un), aucune erreur. Le groupe des clés secrètes de la spécification est au lot 2. `sfmock.mjs` gagne `runTransaction` (bloc « runTransaction
 (Pass) » : les écritures après la fonction, tout ou rien, la fonction relancée si un document lu a changé — `window.__txAvant` —, les
 règles du marché simulées, `window.__marcheKo`) ; `passdemo.mjs`, `o.marche` (quatre annonces ; « Égée liquide » de la spécification
 est un cadre de la piste : la bannière « Égée de liquidité » le remplace).
