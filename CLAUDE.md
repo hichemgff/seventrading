@@ -76,6 +76,7 @@ des cicatrices (et l'autopsie) et la section « Ton profil » (radar et signatur
   (`.pf-credits`), que demande la licence Apache 2.0 de Lightweight Charts (son avis et un lien vers tradingview.com sur une
   page du site) ; ne pas la retirer sans changer de bibliothèque. `index.html` étant public, ses commentaires ne les nomment
   pas non plus ; les fonctions Vercel (`api/`), CLAUDE.md et les tests gardent les vrais noms des sources. Test : `sources.mjs`.
+  Les logos des entreprises (carte thermique) passent par Minotor (`/api/marche?q=logo`), sans nommer de source (note `trading-cartes`).
 - **Changer des intitulés ne change jamais le design** (choix de l'utilisateur, 30 octobre 2026, après le Pass : « je parlais des
   intitulés moi à changer, pas le design ») : une demande de vocabulaire ou d'univers garde les écrans tels quels.
 - **Le panel de testeurs simulés** (`founder/testeurs/`, 14 octobre 2026) ne compte pas comme des retours d'utilisateurs : ne pas
@@ -119,7 +120,7 @@ note : `outils/<zone>/**` et les tests de la zone).
 | `communaute-plein`, `communaute-replays`, `communaute-pass` | plein écran, messages, marché ; Replays, sondages, le rythme des rejeux ; le Pass et @mentions |
 | `comparateur`, `-2` | le comparateur de prop firms, ses données, guides, correctifs Firestore, marchés, popularité |
 | `propfirms-cycles` | logos des firmes, création d'un compte depuis le comparateur, Cycles, Réinvestir |
-| `trading`, `-2` | le Mode Trading, l'assistant, les news expliquées, la bibliothèque, les fonctions `api/` du marché |
+| `trading`, `-2`, `-3`, `trading-cartes` | le Mode Trading, l'assistant, les news expliquées, la bibliothèque, les fonctions `api/` du marché ; la carte thermique (le Nasdaq 100 et six autres marchés, les logos des entreprises) |
 | `equation`, `-2` | l'équation du risque et ses stratégies |
 | `tradovate`, `-2` | la synchro Tradovate (extension), séances vérifiées, nouveau compte, payout détecté, horloge, voix, direct |
 | `compta` | la comptabilité, le centre d'ajout, la lecture des captures (OCR), le bilan |
@@ -132,7 +133,7 @@ note : `outils/<zone>/**` et les tests de la zone).
 | `design`, `apple`, `clair` | couche v2, menu, contrôles maison, responsive ; le style Apple et les couleurs ; le mode clair |
 | `adresses` | l'adresse de chaque écran après le `#`, le retour du navigateur, les liens et le rechargement |
 | `referencement` | ce que Google voit du site, ce qui sera public (le comparateur et ses guides, la page de vente), le poids d'`index.html` |
-| `before30`, `founder`, `tests`, `-2`, `-3` | le site Before 30 ; le pack Founder et le panel de testeurs ; le catalogue des tests |
+| `before30`, `founder`, `tests`, `-2`, `-3`, `tests-cartes` | le site Before 30 ; le pack Founder et le panel de testeurs ; le catalogue des tests |
 
 ## L'essentiel de l'architecture
 
@@ -150,7 +151,8 @@ note : `outils/<zone>/**` et les tests de la zone).
   casser ce repli. Le fichier complet des règles de la console : `outils/tests/regles/firestore.rules` (une règle nouvelle s'y
   ajoute, avec ses scénarios dans `regles/complet.mjs`).
 - **Fonctions Vercel** dans `api/` (bougies, fil, agenda, taux, marche, serie, macro, explique, equation, meteo). La clé
-  `ANTHROPIC_API_KEY` n'est jamais écrite nulle part.
+  `ANTHROPIC_API_KEY` n'est jamais écrite nulle part. **Vercel Hobby : 12 fonctions au plus, le projet en a 11** : un service nouveau
+  va dans une fonction existante, jamais dans un nouveau fichier d'`api/` (les cartes des autres marchés et les logos : `api/marche`).
 - **Chaque écran a son adresse après le `#`** (`#statistiques`, `#compte/apex-50k`, `#guides/apex` ; `outils/adresses/adresses.js`,
   26 octobre 2026) : le retour du navigateur revient à l'écran d'avant. **Une nouvelle vue ou rubrique reçoit son adresse** — note
   `adresses`.
@@ -168,6 +170,9 @@ note : `outils/<zone>/**` et les tests de la zone).
   principale seule** (capsule teintée d'or, jamais d'or plein) ; tout le reste aux gris d'Apple. **Jamais de dégradé sur le vert ou
   le rouge**, graphiques et jauges **pleins, jamais translucides**, jamais de noir sur du vert, le blanc n'est pas un accent. La
   matière certificat (lueur verte) seulement pour les certificats (`.a2-ce`, `#vc-ov`).
+- **Exception voulue aux couleurs** (31 octobre 2026 : « le niveau d'importance rouge, orange ou jaune ») : l'impact des annonces du
+  calendrier du Mode Trading en barres de niveau — rouge `#FF453A` fort (3 barres), orange `#FF9F0A` moyen (2), jaune `#FFD60A` faible
+  (1 ; jamais l'or de la marque), le férié en gris ; en clair `#FF3B30` / `#FF9500` / `#FFCC00` (note `trading-2`).
 - Un seul mot géant par page (dans le pupitre du haut) ; les cartes en verre sombre, sans liseré coloré, lueur ni filigrane.
   Aucune ombre portée (`v2.css` les retire) : un anneau passe par une bordure.
 - **Pièges** : les classes globales `.or`, `.pos` / `.neg` (en `!important`), `.rouge`, `.m3` — utiliser `hausse` / `baisse` /
