@@ -328,7 +328,8 @@ ok(F5,'une position ouverte sur le compte démo s’enregistre sur lui');
 await p.evaluate(()=>{jdModeChoisir('scalping',{sans:1});switchView('home')});await pause(500);
 
 /* ══════════ 6. La synchro Tradovate ══════════ */
-await p.evaluate(()=>{window.fbFns=null;currentUser={uid:'u-test',email:'t@e.fr'};tvxDemarrer();
+// (la synchro n'est qu'au compte de Hichem, tvxAutorise : le membre de cette section est Hichem)
+await p.evaluate(()=>{window.fbFns=null;currentUser={uid:'u-test',email:'hichemgff@gmail.com'};tvxDemarrer();
   window.postMessage({source:'minotor-tvx-ext',type:'hello'},location.origin);
   window.postMessage({source:'minotor-tvx-ext',type:'comptes',liste:[{cle:'demo|77',env:'demo',id:77,nom:'APEX-77'},{cle:'demo|78',env:'demo',id:78,nom:'APEX-78'}]},location.origin)});
 await pause(400);

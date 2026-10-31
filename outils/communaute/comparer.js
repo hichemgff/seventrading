@@ -72,6 +72,10 @@ function ccArrivee(cle,sig){
 }
 /* Le sceau d'une séance vérifiée (ses trades viennent de Tradovate) : celui de « Certifié » (outils/tradovate/verifiee.js). */
 function ccSceau(){return typeof tvvSceau==='function'?tvvSceau('cc-sceau'):''}
+/* Les séances vérifiées n'existent que pour qui a la synchro (Hichem, tvvVoir de verifiee.js ; 31 octobre 2026) : pour un
+   autre membre, Comparer ne dit d'aucun trade qu'il vient de Tradovate, et le Classement n'a ni colonne, ni chiffre, ni
+   record, ni légende des séances vérifiées. */
+function ccVerif(){return typeof tvvVoir==='function'&&tvvVoir()}
 
 /* Les bulles data-tip de la maison s'ouvrent au survol : ici aussi au clavier. */
 document.addEventListener('focusin',function(e){var t=e.target;try{if(t&&t.matches&&t.matches('#soc-host .cc [data-tip]:focus-visible'))t.dispatchEvent(new MouseEvent('mouseover',{bubbles:true}))}catch(_){}});
@@ -102,7 +106,7 @@ function ccDec(iso,tz){
 function ccLire(x,u,iso){
   var a=String(x).split('|'), n=function(k){var v=Number(a[k]);return isFinite(v)?v:0};
   var tz=(typeof SC_TZ!=='undefined'&&SC_TZ[a[10]])||'Europe/Paris';
-  var t={t0:a[0]||'',t1:a[1]||'',ent:n(2),sor:n(3),sens:a[4],qty:n(5),brut:n(6),sec:n(7),cpt:a[8]||'',sym:a[9]||'',tz:tz,v:a[11]==='1',qui:u.pseudo,uid:u.uid};
+  var t={t0:a[0]||'',t1:a[1]||'',ent:n(2),sor:n(3),sens:a[4],qty:n(5),brut:n(6),sec:n(7),cpt:a[8]||'',sym:a[9]||'',tz:tz,v:a[11]==='1'&&ccVerif(),qui:u.pseudo,uid:u.uid};
   var d=ccDec(iso,tz);
   t.p0=coachSec(t.t0)+d;t.p1=coachSec(t.t1)+d;if(t.p1<t.p0)t.p1+=86400;
   return t;
@@ -783,7 +787,7 @@ function ccClProfils(){
    début (stats.taux). Pas de jours verts : le classement ne parle que de payouts et de challenges (choix de l'utilisateur,
    18 octobre 2026 : « pour les classements, laisser seulement les payouts »). */
 function ccClListe(P){
-  var moi=currentUser&&currentUser.uid, brd=ccClBrd(), suivis=ccClSuivis();
+  var moi=currentUser&&currentUser.uid, brd=ccClBrd(), suivis=ccClSuivis(), vf=ccVerif();
   var l=ccClProfils().map(function(u){
     var J=u.stats.jours||{}, t=Number(u.stats.taux);
     var x={uid:u.uid,pseudo:u.pseudo||'Trader',moi:u.uid===moi,suivi:suivis.indexOf(u.uid)>=0,pay:0,nPay:0,payJ:0,der:'',cv:0,derCv:'',sv:0,jT:0,
@@ -794,7 +798,7 @@ function ccClListe(P){
       if(py>0){x.pay+=py;x.nPay+=Number(j.pn)||1;x.payJ++;if(iso>x.der)x.der=iso}
       if(cv>0){x.cv+=cv;if(iso>x.derCv)x.derCv=iso}
       // Ses séances vérifiées (leurs trades viennent de Tradovate par la synchro) : un jour compte une fois.
-      if(Number(j.sv)>0)x.sv++;
+      if(vf&&Number(j.sv)>0)x.sv++;
       if(pnl)x.jT++;
     });
     if(P.tout){
@@ -900,7 +904,7 @@ function socClassementHTML(){
     +(autres.length?ccClSansHTML(autres):'')
     +(brd==='gloire'?ccRecordsGloireHTML(L):ccRecordsHTML())
     +'<p class="cc-cl-leg">'
-      +(brd==='gloire'?'<em>L’alpha de la saison récompense les habitudes : le bilan de Discipline, l’équation du risque, les séances vérifiées et notées, la Communauté. Jamais un montant, jamais la prise de risque. </em>':'')
+      +(brd==='gloire'?'<em>L’alpha de la saison récompense les habitudes : le bilan de Discipline, l’équation du risque, '+(ccVerif()?'les séances vérifiées et notées':'les séances notées')+', la Communauté. Jamais un montant, jamais la prise de risque. </em>':'')
       +(L.some(function(x){return x.sv})?'<span class="cc-leg-sv">'+ccSceau()+'séances vérifiées : leurs trades viennent de Tradovate</span>':'')
       +'<em>Seuls les payouts qui ont le certificat de la prop firm, rangé dans le coffre-fort, comptent ; les challenges validés viennent des comptes réels, jamais d’un compte démo. '
       +'À égalité, le montant des payouts départage, sans jamais être affiché. Les profils privés n’apparaissent pas. Aucun montant n’est montré : seulement des nombres.</em></p>'
@@ -961,24 +965,24 @@ function ccClSommeHTML(L){
   var s=function(k){return L.reduce(function(a,x){return a+(Number(x[k])||0)},0)}, act=L.filter(function(x){return x.jT>0}).length, qui=ccClQui();
   var tete={jour:'Aujourd’hui',semaine:'Cette semaine',mois:'Ce mois-ci',tout:ccClBrd()==='gloire'?'Toute la saison':'Depuis le début'}[soc.periode]||'';
   var c=function(ic,n,l,tip){return '<span class="cc-som-c" data-tip="'+esc(tip)+'"><span class="cc-som-i">'+ic+'</span><b>'+n+'</b><em>'+esc(l)+'</em></span>'};
-  var nP=s('nPay'), nC=s('cv'), nS=s('sv');
+  var nP=s('nPay'), nC=s('cv'), nS=s('sv'), vf=ccVerif(), cls='cc-som-l'+(vf?'':' n3');
   if(ccClGl()){
     var gT=s('gl'), niv=L.filter(function(x){return x.n>0}), moy=niv.length?Math.round(niv.reduce(function(a,x){return a+x.n},0)/niv.length):0;
     return '<section class="cc-som" aria-label="'+esc(tete+(qui==='abos'?' chez tes abonnements':' dans la Communauté'))+'">'
       +'<h3>'+esc(tete)+'<span>'+(qui==='abos'?'chez tes abonnements':'dans la Communauté')+'</span></h3>'
-      +'<div class="cc-som-l">'
+      +'<div class="'+cls+'">'
         +c(CC_IC.etincelle||CC_IC.trophee,ccClNb(gT),'Alpha gagné','L’alpha de la période, tous les traders classés réunis')
         +c(CC_IC.trophee,moy||'—','niveau moyen','Le niveau moyen des traders de la saison')
-        +c(CC_IC.verifie,nS,'séance'+(nS>1?'s':'')+' vérifiée'+(nS>1?'s':''),'Les séances dont les trades viennent de Tradovate, par la synchro de Minotor')
+        +(!vf?'':c(CC_IC.verifie,nS,'séance'+(nS>1?'s':'')+' vérifiée'+(nS>1?'s':''),'Les séances dont les trades viennent de Tradovate, par la synchro de Minotor'))
         +c(CC_IC.traders,act,'trader'+(act>1?'s':'')+' actif'+(act>1?'s':''),'Les traders qui ont tradé sur la période')
       +'</div></section>';
   }
   return '<section class="cc-som" aria-label="'+esc(tete+(qui==='abos'?' chez tes abonnements':' dans la Communauté'))+'">'
     +'<h3>'+esc(tete)+'<span>'+(qui==='abos'?'chez tes abonnements':'dans la Communauté')+'</span></h3>'
-    +'<div class="cc-som-l">'
+    +'<div class="'+cls+'">'
       +c(CC_IC.payout,nP,ccClUniteL(nP,'pay'),'Les payouts certifiés des traders classés : le certificat de la prop firm est dans leur coffre-fort')
       +c(CC_IC.check,nC,ccClUniteL(nC,'chal'),'Les challenges validés sur des comptes réels')
-      +c(CC_IC.verifie,nS,'séance'+(nS>1?'s':'')+' vérifiée'+(nS>1?'s':''),'Les séances dont les trades viennent de Tradovate, par la synchro de Minotor')
+      +(!vf?'':c(CC_IC.verifie,nS,'séance'+(nS>1?'s':'')+' vérifiée'+(nS>1?'s':''),'Les séances dont les trades viennent de Tradovate, par la synchro de Minotor'))
       +c(CC_IC.traders,act,'trader'+(act>1?'s':'')+' actif'+(act>1?'s':''),'Les traders qui ont tradé sur la période')
     +'</div></section>';
 }
@@ -1004,7 +1008,7 @@ function ccClStats(x){
     out.push(['Dernier payout',d?ccClQuand(d):'—']);
     out.push(['Challenges validés',String(x.cv)]);
   }
-  out.push(['Séances vérifiées',String(x.sv),'Leurs trades viennent de Tradovate, par la synchro de Minotor']);
+  if(ccVerif())out.push(['Séances vérifiées',String(x.sv),'Leurs trades viennent de Tradovate, par la synchro de Minotor']);
   return out;
 }
 function ccClStatsHTML(x,n){
@@ -1054,10 +1058,11 @@ function ccDuoHTML(L){
    puis ses colonnes — le nombre qui classe en premier ; les colonnes partent du moins utile au plus utile quand la place
    manque (requête de conteneur cclb). */
 function ccClCols(){
-  if(ccClGl())return [['v','Alpha'],['niv','Niveau'],['nPay','Payouts'],['cv','Challenges'],['sv','Séances vérifiées']];
-  return ccClBrd()==='chal'
+  var C=ccClGl()?[['v','Alpha'],['niv','Niveau'],['nPay','Payouts'],['cv','Challenges'],['sv','Séances vérifiées']]
+    :ccClBrd()==='chal'
     ?[['v','Challenges'],['taux','Réussite','Ses challenges validés sur ses challenges terminés, depuis le début'],['nPay','Payouts'],['sv','Séances vérifiées'],['der','Dernier validé']]
     :[['v','Payouts'],['payJ','Jours de payout'],['cv','Challenges'],['sv','Séances vérifiées'],['der','Dernier payout']];
+  return ccVerif()?C:C.filter(function(c){return c[0]!=='sv'});
 }
 function ccClCell(x,k){
   if(k==='v')return '<b>'+ccClNb(x.val)+'</b>';
@@ -1080,7 +1085,7 @@ function ccClLigneHTML(x,i){
 }
 function ccClTableHTML(L){
   var lim=CC.clTout?1e9:20, moiI=L.findIndex(function(x){return x.moi}), vus=L.slice(0,lim), C=ccClCols();
-  return '<section class="cc-cl-b cc-cl-tab" aria-label="Le classement complet">'
+  return '<section class="cc-cl-b cc-cl-tab'+(C.length===4?' c4':'')+'" aria-label="Le classement complet">'
     +'<h3>Le classement complet<span>'+ccS(L.length,'trader')+'</span></h3>'
     +'<div class="cc-cl-t">'
       +'<div class="cc-cl-th" aria-hidden="true"><span class="cc-cl-rg">#</span><span class="th-av"></span><span class="cc-cl-who">Trader</span>'
@@ -1109,19 +1114,19 @@ var CC_REC=[
   {k:'sv',ic:'verifie',t:'Le plus de séances vérifiées',u:['séance vérifiée','séances vérifiées'],tip:'Leurs trades viennent de Tradovate, par la synchro de Minotor'}
 ];
 function ccClRecords(){
-  var moi=currentUser&&currentUser.uid;
+  var moi=currentUser&&currentUser.uid, vf=ccVerif();
   var P=ccClProfils().map(function(u){
     var J=u.stats.jours||{}, x={uid:u.uid,pseudo:u.pseudo||'Trader',moi:u.uid===moi,nPay:0,pj:0,pjIso:'',cv:0,sv:0,cvSe:null,mois:0}, M={};
     Object.keys(J).forEach(function(i){var j=J[i]||{}, n=Number(j.pay)>0?(Number(j.pn)||1):0;
       x.nPay+=n;if(n){M[i.slice(0,7)]=1}if(n>x.pj||(n&&n===x.pj&&i>x.pjIso)){x.pj=n;x.pjIso=i}
-      x.cv+=Number(j.cv)||0;if(Number(j.sv)>0)x.sv++});
+      x.cv+=Number(j.cv)||0;if(vf&&Number(j.sv)>0)x.sv++});
     if(u.stats.nPay!=null&&isFinite(Number(u.stats.nPay)))x.nPay=Math.max(x.nPay,Number(u.stats.nPay));
     if(u.stats.val!=null&&isFinite(Number(u.stats.val)))x.cv=Math.max(x.cv,Number(u.stats.val));
     var se=Number(u.stats.cvSe);if(isFinite(se)&&se>0)x.cvSe=se;
     x.mois=Object.keys(M).length;
     return x;
   });
-  return CC_REC.map(function(r){
+  return CC_REC.filter(function(r){return vf||r.k!=='sv'}).map(function(r){
     var c=P.filter(function(x){return r.min?x[r.k]!=null:x[r.k]>0});
     c.sort(function(a,b){return (r.min?a[r.k]-b[r.k]:b[r.k]-a[r.k])||a.pseudo.localeCompare(b.pseudo,'fr',{sensitivity:'base'})});
     var h=c[0]||null, eg=h?c.filter(function(x){return x[r.k]===h[r.k]}).length-1:0;
@@ -1132,7 +1137,7 @@ function ccRecordsHTML(){
   var R=ccClRecords(), qui=ccClQui();
   return '<section class="cc-rec" aria-label="Les records">'
     +'<h3>Les records<span>'+(qui==='abos'?'de tes abonnements':'de la Communauté')+' · depuis le début</span></h3>'
-    +'<div class="cc-rec-g">'+R.map(function(r,i){
+    +'<div class="cc-rec-g'+(R.length===5?' n5':'')+'">'+R.map(function(r,i){
       var ic='<span class="cc-rec-i">'+(CC_IC[r.ic]||CC_IC.trophee)+'</span>', tip=r.tip?' data-tip="'+esc(r.tip)+'"':'';
       if(!r.h)return '<div class="cc-rec-c vide" style="--i:'+i+'">'+ic+'<span class="cc-rec-t"'+tip+'>'+esc(r.t)+'</span><b class="cc-rec-v">—</b><em class="cc-rec-q">À prendre : personne encore</em></div>';
       var u=r.v>1?r.u[1]:r.u[0];

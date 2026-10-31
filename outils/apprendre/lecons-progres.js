@@ -10,7 +10,7 @@
     ['p','La mémoire réécrit vite une séance : un trade raté devient « évident » une fois la suite connue ([[biais-retrospectif|biais rétrospectif]]). Note ta séance le jour même, en quelques lignes, avant de regarder ce que le prix a fait ensuite.'],
     ['h','Noter l’exécution, pas le résultat'],
     ['p','Un trade gagnant hors du plan est une erreur qui a eu de la chance ; un trade perdant dans le plan est un trade réussi. Ta note sur 10 juge ce que tu contrôles : l’entrée prévue, la taille, le stop, la sortie.'],
-    ['i','minotor','Dans chaque séance de ta fiche de compte : tes notes, ta note sur 10, tes vocaux et ta vidéo. Avec un relevé (ou la synchro Tradovate), le débrief s’écrit tout seul : tes chiffres, tes règles, ce qui change de tes habitudes.']
+    ['i','minotor','Dans chaque séance de ta fiche de compte : tes notes, ta note sur 10, tes vocaux et ta vidéo. Avec un relevé, le débrief s’écrit tout seul : tes chiffres, tes règles, ce qui change de tes habitudes.']
   ],
   a:['Ton journal garde ce que ta plateforme ne sait pas : le pourquoi.','Note ta séance le jour même, avant de connaître la suite.','Juge ton exécution, pas le résultat.'],
   q:[['Que noter en priorité, au-delà du résultat ?',['Si tu as suivi ton plan, et pourquoi tu es entré','La couleur de tes bougies','Le résultat des autres traders'],0,'Le pourquoi et le plan permettent de séparer erreurs et malchance.'],

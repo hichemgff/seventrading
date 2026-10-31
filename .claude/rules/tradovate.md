@@ -27,7 +27,50 @@ que l'onglet `trader.tradovate.com` du trader reçoit déjà. On ne passe pas pa
 prop firms : il faut être partenaire NinjaTrader) : on observe ce que la page reçoit. C'est la voie étudiée avant de coder
 (workflow de recherche, étude dans le bloc-notes de la session). **Avant un lancement public** (voir « À faire » plus bas) :
 un essai sur un vrai compte de prop firm et une demande écrite à NinjaTrader. Le code côté Minotor, lui, ne fait rien tant
-qu'aucune extension n'est présente ET qu'aucun compte n'est relié : il est sans risque en production.
+qu'aucune extension n'est présente ET qu'aucun compte n'est relié : il est sans risque en production. **Depuis le 31 octobre
+2026, il n'existe que pour le compte de Hichem** (voir juste dessous).
+
+### Réservée au compte de Hichem (`tvxAutorise`, 31 octobre 2026)
+
+Demande de l'utilisateur (31 octobre 2026) : « enlève la synchro tradovate également ça c'est que pour hichemgff@gmail.com ».
+**La synchro et tout ce qu'elle nourrit n'existent que pour le membre connecté `hichemgff@gmail.com`.** Pour tout autre
+membre — l'autre admin `eyniss.bouzned@gmail.com` compris, l'extension installée ou non, un compte relié autrefois ou non —
+rien ne tourne, rien ne se montre, rien ne dit qu'il y a une synchro.
+- **Le prédicat** (`sync.js`, sur `window`) : `tvxAutorise()` = l'adresse du membre connecté (`currentUser.email` : le `let`
+  d'`index.html`, jamais `window.currentUser`, qui n'y suffit pas), sans espaces ni majuscules, dans `TVX_EMAILS`
+  (`['hichemgff@gmail.com']`) ; `horsSynchro()` = un membre connecté qui n'est pas Hichem. Avant la connexion, la page écoute
+  l'extension sans rien dire ni montrer (`hello` et `comptes` gardés : elle ne les redonne pas, voir plus bas) ; à la connexion
+  d'un autre membre, `tvxDemarrer` appelle **`tvxArreter`** (plus d'écoute ; `TVX.ext`, `data-tvx-ext`, les comptes vus et les
+  positions oubliés ; la bulle retirée), et un message de l'extension qui arrive quand même l'arrête aussi (`surMessage`) :
+  **l'extension ne reçoit jamais « ready »** (`envoyerReady`, `versExt`), ni `whois`, ni accusé. Chaque geste (`appliquerLot`,
+  `appliquerHisto`, `recevoirSoldes`, `recevoirPositions`, `tvxPositions`, `proposerLiaison`, `tvxLier`, `tvxDelier`,
+  `tvxIgnorer`, `tvxActiver`) s'arrête sur lui, et Mon profil n'a pas le panneau (`tvSyncProfilHTML` rend '').
+- **Les notifications de la synchro** (`tvx-compte`, `tvx-payout`, `debrief` « Ta séance est prête ») : jamais créées pour un
+  autre membre, et celles qu'un passage d'avant a laissées dans la cloche en partent (`notifEtat` enveloppé dans `sync.js`,
+  `TVX_NOTIFS`, `tvxNotifPropre` : ni liste, ni pastille, ni bulle ; `barre.js` n'est pas touché).
+- **Ce qui en découle, éteint pour les autres** : le nouveau compte (`tvnVoir` de `nouveau.js`), le payout détecté (`tvpVoir`
+  de `payout.js` : ni lecture des soldes, ni bandeau, ni fenêtre), l'horloge de la position (`mthVoir` d'`horloge.js` : ni
+  îlot, ni minuterie), la voix au moment du trade (`mtvGroupesPos` de `voix.js` : elle ne suit aucune position ; le compte en
+  séance ou « Sur quel compte ? » restent), la fin de séance du débrief (`dbfVeiller`, `dbfFin`), le direct de la Communauté
+  (`cmlPermis` de `direct.js` : ni publier, ni lire, ni anneau, ni visionneuse, ni réglage dans Modifier le profil) et **les
+  séances vérifiées** (`tvvVoir` de `verifiee.js` : `tvvTrade`, `tvvJours`, `tvvSceau`, `tvvPastille` ; rien de vérifié n'est
+  publié — ni `sv`, ni 12e champ, ni `g.v` / `s.v` — ; `cmVerifiee` de `publier.js` pour la pastille du Fil, du mur,
+  d'« À la une » et d'Explorer et son filtre « Vérifiées » ; le profil, `fil.js` ; Comparer et le Classement, `ccVerif` de
+  `comparer.js`). **Le Classement se referme sans elles** : trois chiffres (`.cc-som-l.n3`), quatre colonnes
+  (`.cc-cl-tab.c4`, gabarit posé dans `@container cclb`, et au téléphone dans `cccl`), cinq records, le dernier sur deux
+  colonnes (`.cc-rec-g.n5`), ni légende du sceau, ni « séances vérifiées » dans « Ta place » ni dans le texte de l'alpha ;
+  **le Pass** (`psSynchro`, `PS_SYNCHRO` de `pass-donnees.js`) : ni la séance vérifiée des sources de l'alpha, ni le premier
+  pas « Relie un compte à Tradovate », ni le succès « L'œil d'Argus », la carte de trader en trois chiffres (`.ps-tc-k.k3`) ;
+  les bulles de la Discipline (« Se cochent seules ») et de la story disent « ton relevé » sans la synchro, et la leçon du
+  Learning sur le débrief ne la nomme plus (pour tout le monde).
+- **Restent pour tous** (ils lisent les carnets : un relevé CSV suffit) : la Discipline qui se coche toute seule, le débrief
+  d'une séance, la story, le compte qui se met à jour tout seul (`veille.js`), ton plan face au réel, la voix au moment du
+  trade (sans la position).
+- **Pour Hichem, rien ne change.** Tests : chaque test de la synchro prend Hichem pour membre (son profil gardé public —
+  `socPublier` passe son compte en privé tout seul — et `migrations.tptLive` posé) et refait le tour avec `t@e.fr` et avec
+  l'autre admin (voir « Tests », partie 2). Piège : un admin connecté avec un Firestore simulé (`sfmock.mjs`) fait charger le
+  comparateur 6 s plus tard (`cpf-admin.js`) → `jd-cpf-charge` → `swcSyncCharge`, qui efface une séance swing sans sa
+  position (`seancev.mjs` lui donne la sienne).
 
 ### L'extension (`extension/tradovate-minotor/`, hors Vercel)
 
@@ -120,8 +163,8 @@ arrivé entre-temps ; le test de la vraie extension (`tvxe2e.mjs`) le montre sur
 
 Injecté par `python3 outils/comparateur/injecte.py` (styles avant `responsive.css`, code en dernier). `enterApp` appelle
 `tvxDemarrer()` ; Mon profil → Préférences montre « Synchro Tradovate » (`tvSyncProfilHTML`, un appel optionnel ajouté
-dans `profilRendre`) **seulement si l'extension est là, si un compte est relié, ou pour les admins** (avant le lancement
-public, un membre sans l'extension ne voit rien). **Piège** (bug de la 0.1, masqué par le test d'alors) : `currentUser`,
+dans `profilRendre`) **seulement pour Hichem** (`tvxAutorise`, 31 octobre 2026 ; avant : si l'extension était là, si un
+compte était relié, ou pour les admins). **Piège** (bug de la 0.1, masqué par le test d'alors) : `currentUser`,
 `currentView`, `currentAccount` sont des `let` d'`index.html` — des noms globaux, **pas des propriétés de `window`** :
 `window.currentUser` vaut `undefined` dans l'app, et la synchro ne s'activait jamais. Les lire par leur nom (`uid()`), et un
 test pose `currentUser = {…}` (jamais `window.currentUser`). La vue ouverte se redessine par `jdSyncVue` (à la même hauteur,

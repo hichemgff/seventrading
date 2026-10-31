@@ -38,7 +38,8 @@ const C = await p.evaluate(() => {
   const nom = Object.keys(A).find(k => A[k].phase === 'challenge' && (A[k].state || 'active') === 'active');
   A[nom].challenge.tv = { frais: 1.3, trades: [], fraisJour: {} };
   getUserData().tvFuseau = 'Europe/Paris';
-  // Le « let currentUser » d'index.html, comme dans l'app (pas window.currentUser, qui n'existe pas).
+  // Le « let currentUser » d'index.html, comme dans l'app (pas window.currentUser, qui n'existe pas). D'abord un membre
+  // comme les autres : la synchro n'est qu'au compte de Hichem (tvxAutorise).
   window.fbFns = null; currentUser = { uid: 'u-test', email: 't@e.fr' };
   // On capte ce que la page envoie à l'extension.
   window.__page = []; window.addEventListener('message', e => { if (e.data && e.data.source === 'minotor-tvx-page') window.__page.push(e.data); });
@@ -62,8 +63,57 @@ const auj = await p.evaluate(() => todayISO());
 const T = (hms) => Date.parse(auj + 'T' + hms + 'Z');
 const RL = { id: '101-103', sym: 'MNQZ6', q: 2, pa: 21000.25, pv: 21010.25, vpp: 2,
   tb: T('13:31:02'), ts: T('13:35:10'), td: auj };
+// L'heure locale de 13:31:02 UTC aujourd'hui, à Paris et à New York (l'heure d'été change selon le jour du test).
+const HL = await p.evaluate(ms => { const f = tz => new Date(ms).toLocaleTimeString('fr-FR', { timeZone: tz, hour: '2-digit', minute: '2-digit', second: '2-digit' }); return { paris: f('Europe/Paris'), ny: f('America/New_York') }; }, T('13:31:02'));
 
-// ── 0. sans l'extension : rien pour un membre, le panneau pour un admin ──
+// ── 0. La synchro n'est qu'au compte de Hichem (31 octobre 2026) : un membre, puis l'autre admin, n'en ont rien ──
+// Même avec l'extension qui parle, et même avec un compte relié d'un passage d'avant : ni écoute, ni « ready », ni trade
+// rangé, ni position, ni notification, ni panneau ; et les notifications de la synchro déjà dans la cloche partent.
+const sansSynchro = (email) => p.evaluate(async (a) => {
+  currentUser = Object.assign({}, currentUser, { email: a.em });
+  window.__page.length = 0;
+  const d = getUserData(), A = d.accounts;
+  // Une liaison d'un passage d'avant, et des notifications de la synchro restées dans la cloche.
+  A[a.nom].tvx = { env: 'demo', id: 88, nom: 'APEX-123456-07' };
+  d.notifs = { liste: [{ id: 'tvn-demo|88', t: 'tvx-compte', cle: 'demo|88', nom: 'APEX-123456-07', ts: Date.now() },
+    { id: 'tvp-x', t: 'tvx-payout', k: a.nom, nom: 'X', montant: 1500, td: a.auj, ts: Date.now() },
+    { id: 'db-x', t: 'debrief', k: a.nom, iso: a.auj, nom: 'X', n: 2, net: 40, ts: Date.now() },
+    { id: 'garde', t: 'respect', uid: 'u2', ts: Date.now() }], vu: 0, abonnes: [], posts: {}, rep: 0 };
+  tvxDemarrer();
+  const post = (o) => window.postMessage(Object.assign({ source: 'minotor-tvx-ext' }, o), location.origin);
+  post({ type: 'hello' });
+  post({ type: 'comptes', liste: [{ cle: 'demo|88', env: 'demo', id: 88, nom: 'APEX-123456-07', taille: 50000 }, { cle: 'demo|99', env: 'demo', id: 99, nom: 'APEX-99', taille: 50000 }] });
+  post({ type: 'lot', lot: { id: 'demo|88', env: 'demo', cid: 88, cnom: 'APEX-123456-07', at: 1, rows: [a.RL], rp: [] } });
+  post({ type: 'positions', positions: { 'demo|88': { at: Date.now(), liste: [{ cid: 88, cnom: 'APEX-123456-07', env: 'demo', sym: 'MNQZ6', q: 1, px: 21000, vpp: 2, t0: Date.now() - 60000 }] } } });
+  post({ type: 'histo', env: 'demo', compte: 'APEX-123456-07', csv: 'x', emp: 'e0', cle: 'demo|APEX-123456-07' });
+  await new Promise(r => setTimeout(r, 450));
+  const N = notifEtat(d);
+  const r = { autorise: tvxAutorise(), envoye: window.__page.map(m => m.type), ecoute: !!TVX.ecoute, ext: !!TVX.ext,
+    attr: document.documentElement.dataset.tvxExt || '', vus: Object.keys(TVX.vus).length, positions: tvxPositions().length,
+    carnet: (A[a.nom].challenge.tv.trades || []).length, bulle: !!document.querySelector('#tvx-banc .tvx-toast'),
+    notifs: N.liste.map(x => x.t), propose: Object.keys(N.nv || {}).filter(k => /^tvn:/.test(k)).length };
+  delete A[a.nom].tvx; await tvxLierCle('demo|99', a.nom); r.lie = A[a.nom].tvx && A[a.nom].tvx.id;
+  openSettings(); await new Promise(res => setTimeout(res, 400));
+  const pr = document.getElementById('pf-s-pref') || document.querySelector('.settings-overlay') || document.body;
+  r.panneau = !!document.getElementById('tvx-pref'); r.mot = /Synchro Tradovate|synchro Tradovate/.test(pr.textContent);
+  try { closeSettings(); } catch (e) { document.querySelectorAll('.modal-overlay.open,.modal-overlay.show').forEach(m => m.classList.remove('open', 'show')); }
+  delete A[a.nom].tvx; d.notifs = { liste: [], vu: 0, abonnes: [], posts: {}, rep: 0 };
+  return r;
+}, { em: email, nom: C.nom, RL, auj });
+for (const em of ['t@e.fr', 'eyniss.bouzned@gmail.com', '  Eyniss.Bouzned@Gmail.com ']) {
+  const r = await sansSynchro(em);
+  const qui = em.trim().startsWith('t@') ? 'un membre' : 'l’autre admin' + (em !== em.trim() ? ' (casse et espaces)' : '');
+  ok(!r.autorise, qui + ' : tvxAutorise() est faux');
+  ok(!r.envoye.length, qui + ' : rien n’est envoyé à l’extension (ni whois, ni ready, ni accusé) — ' + JSON.stringify(r.envoye));
+  ok(!r.ecoute && !r.ext && !r.attr && !r.vus, qui + ' : on n’écoute plus l’extension, rien n’en est gardé (ext, data-tvx-ext, comptes vus)');
+  ok(r.carnet === 0 && !r.bulle, qui + ' : un lot d’un compte relié d’avant n’écrit rien, sans bulle');
+  ok(r.positions === 0, qui + ' : aucune position (tvxPositions vide)');
+  ok(!r.propose && JSON.stringify(r.notifs) === JSON.stringify(['respect']), qui + ' : aucun « Nouveau compte Tradovate », et les notifications de la synchro déjà là partent (reste : ' + JSON.stringify(r.notifs) + ')');
+  ok(!r.lie, qui + ' : relier un compte ne fait rien');
+  ok(!r.panneau && !r.mot, qui + ' : Mon profil n’a ni panneau ni mention « Synchro Tradovate »');
+}
+
+// ── 0 bis. Hichem : sans l'extension, le panneau (« Extension non détectée ») ──
 const panneauSans = async (email) => p.evaluate(async (em) => {
   currentUser = Object.assign({}, currentUser, { email: em });
   openSettings(); await new Promise(r => setTimeout(r, 400));
@@ -72,14 +122,16 @@ const panneauSans = async (email) => p.evaluate(async (em) => {
   try { closeSettings(); } catch (e) { document.querySelectorAll('.modal-overlay.open,.modal-overlay.show').forEach(m => m.classList.remove('open', 'show')); }
   return r;
 }, email);
-let ps = await panneauSans('t@e.fr');
-ok(!ps.la, 'sans l’extension, un membre ne voit pas « Synchro Tradovate »');
-ps = await panneauSans('eyniss.bouzned@gmail.com');
-ok(ps.la && /Extension non détectée/.test(ps.txt), 'sans l’extension, un admin voit le panneau et « Extension non détectée »');
+const ps = await panneauSans('hichemgff@gmail.com');
+ok(ps.la && /Extension non détectée/.test(ps.txt), 'Hichem, sans l’extension : le panneau et « Extension non détectée »');
 ok(ps.la && !/href=/.test(ps.html), '… sans lien mort vers l’accueil');
-await p.evaluate(() => { currentUser = Object.assign({}, currentUser, { email: 't@e.fr' }); });
+ok(await p.evaluate(() => { currentUser = Object.assign({}, currentUser, { email: '  HichemGFF@Gmail.com ' }); return tvxAutorise(); }), 'Hichem, l’adresse en majuscules et entourée d’espaces : tvxAutorise() reste vrai');
+ok(await p.evaluate(() => { const c = currentUser; currentUser = null; window.currentUser = { uid: 'x', email: 'hichemgff@gmail.com' }; const r = tvxAutorise(); currentUser = c; delete window.currentUser; return !r; }), 'window.currentUser ne donne pas la synchro (seul le « let currentUser » compte)');
 
-// ── 1. hello : détection + la page répond « ready » ──
+// ── 1. Hichem : hello, détection, et la page répond « ready » ──
+await p.evaluate(() => { currentUser = Object.assign({}, currentUser, { email: 'hichemgff@gmail.com' }); window.__page.length = 0; tvxDemarrer(); });
+await pause(100);
+ok(await p.evaluate(() => tvxAutorise() && !!TVX.ecoute), 'Hichem : tvxAutorise() est vrai, la page écoute l’extension');
 await ext('hello'); await pause(200);
 let msgs = await pageMsgs();
 ok(msgs.some(m => m.type === 'whois'), 'la page a demandé « whois » au démarrage');
@@ -116,7 +168,7 @@ let c = await carnet();
 ok(c.length === 1, 'le trade arrive dans le carnet');
 ok(c[0] && c[0].id === '101-103', 'même id que le relevé CSV (buyFillId-sellFillId)');
 ok(c[0] && c[0].sens === 'L' && c[0].brut === 40, 'sens et brut calculés : long, +$40');
-ok(c[0] && c[0].date === auj && c[0].t0 === '15:31:02', 'heure ramenée au fuseau du compte (Paris)');
+ok(c[0] && c[0].date === auj && c[0].t0 === HL.paris, 'heure ramenée au fuseau du compte (Paris, ' + HL.paris + ')');
 ok(c[0] && c[0].o === 'x', 'le trade est marqué « extension »');
 const j = await jour0();
 ok(j.some(d => d.date === auj && d.st === 'validated'), 'la séance est créée, P&L positif');
@@ -157,7 +209,7 @@ await p.evaluate(() => {
 await ext('lot', { lot: lot([Object.assign({}, RL, { id: '301-303' })], [], 77, 'NY-1') });
 await pause(400);
 const ny = await p.evaluate(() => { const t = getUserData().accounts[window.__ny].challenge.tv.trades[0]; return t ? { date: t.date, t0: t.t0 } : null; });
-ok(ny && ny.date === auj && ny.t0 === '09:31:02', 'à New York, 13:31 UTC devient 09:31 : ' + JSON.stringify(ny));
+ok(ny && ny.date === auj && ny.t0 === HL.ny, 'à New York, 13:31 UTC devient ' + HL.ny + ' : ' + JSON.stringify(ny));
 
 // ── 10. Mon profil → le panneau montre le compte relié ──
 await p.evaluate(() => openSettings()); await pause(500);

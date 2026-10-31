@@ -12,6 +12,9 @@
    tes comptes. Rien quand aucune position n'est ouverte, quand l'onglet Tradovate ne dit plus rien (2 min 30), ni hors
    du Mode Trading. Une même position copiée sur les comptes d'un groupe n'en fait qu'une (« ×3 comptes »). */
 var MTH={t:null,sig:'',cle:'',etat:null,dur:{}};
+// Les positions viennent de la synchro, qui n'est qu'au compte de Hichem (tvxAutorise, sync.js) : pour un autre membre,
+// pas d'horloge — ni îlot, ni minuterie dans le Mode Trading.
+function mthVoir(){return typeof tvxAutorise==='function'&&tvxAutorise()}
 function mthDuree(s){
   s=Math.max(0,Math.round(s));
   if(s<60)return s+' s';
@@ -52,7 +55,7 @@ function mthDurees(k){
 /* Les positions à montrer : la plus ancienne d'abord ; une même position copiée sur plusieurs comptes (même contrat,
    même sens, ouverte à dix secondes près) n'en fait qu'une. */
 function mthPositions(){
-  var L=typeof tvxPositions==='function'?tvxPositions():[];
+  var L=mthVoir()&&typeof tvxPositions==='function'?tvxPositions():[];
   var G=[];
   L.forEach(function(p){
     if(!p||!p.q)return;
@@ -95,7 +98,7 @@ function mthDurTxt(D){
 /* L'îlot : posé quand les positions changent ; le temps, l'anneau et l'état mis à jour chaque seconde, à leur place. */
 function mthRendre(){
   var mt=document.getElementById('mt');
-  if(!mt||typeof MT==='undefined'||!MT.ouvert){mthRetirer();return}
+  if(!mt||typeof MT==='undefined'||!MT.ouvert||!mthVoir()){mthRetirer();return}
   var G=mthPositions(), el=document.getElementById('mt-hor');
   if(!G.length){if(el)mthRetirer(true);return}
   var P=G[0], sig=JSON.stringify(G.map(function(g){return [g.sym,g.q,g.t0,g.comptes,g.qs]}));
@@ -147,7 +150,7 @@ function mthRetirer(dire){
 }
 (function(){
   var oO=window.mtOuvrir, oF=window.mtFermer;
-  if(typeof oO==='function')window.mtOuvrir=function(){var r=oO.apply(this,arguments);clearInterval(MTH.t);MTH.t=setInterval(function(){try{mthTic()}catch(e){console.error('horloge de la position :',e)}},1000);try{mthRendre()}catch(e){console.error('horloge de la position :',e)}return r};
+  if(typeof oO==='function')window.mtOuvrir=function(){var r=oO.apply(this,arguments);clearInterval(MTH.t);MTH.t=null;if(!mthVoir())return r;MTH.t=setInterval(function(){try{mthTic()}catch(e){console.error('horloge de la position :',e)}},1000);try{mthRendre()}catch(e){console.error('horloge de la position :',e)}return r};
   if(typeof oF==='function')window.mtFermer=function(){clearInterval(MTH.t);MTH.t=null;mthRetirer();return oF.apply(this,arguments)};
-  window.addEventListener('jd-tvx-positions',function(){try{mthRendre()}catch(e){console.error('horloge de la position :',e)}});
+  window.addEventListener('jd-tvx-positions',function(){if(!mthVoir())return;try{mthRendre()}catch(e){console.error('horloge de la position :',e)}});
 })();

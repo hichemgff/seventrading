@@ -1920,8 +1920,8 @@ function spPageHTML(){
   const nRl=typeof cmrDe==='function'?cmrDe(posts).length:0;
   if(tab!=='trophees'&&!(tab==='replays'&&nRl)&&!(tab==='enregistres'&&P.moi))tab='apercu';
   // Ses séances vérifiées (leurs trades viennent de Tradovate par la synchro : stats.jours[jour].sv) disent mieux
-  // « Trader vérifié » que des trades importés.
-  const nSv=Object.keys(P.jours||{}).filter(function(i){return Number((P.jours[i]||{}).sv)>0}).length;
+  // « Trader vérifié » que des trades importés — seulement pour qui a la synchro (Hichem, tvvVoir de verifiee.js).
+  const nSv=typeof tvvVoir==='function'&&tvvVoir()?Object.keys(P.jours||{}).filter(function(i){return Number((P.jours[i]||{}).sv)>0}).length:0;
   const vMot=nSv?nSv+' séance'+(nSv>1?'s':'')+' vérifiée'+(nSv>1?'s':'')+' par Tradovate':'trades importés';
   const nPub=posts.length, dem=P.moi?sfDemandes():[];
   const ong=function(v,l,ic,n){return '<button type="button" role="tab" aria-selected="'+(tab===v)+'" class="'+(tab===v?'on':'')+'" onclick="sf.svTab=\''+v+'\';renderCommu()">'+cmI(ic)+'<span>'+l+'</span>'+(n!=null?'<em>'+n+'</em>':'')+'</button>'};

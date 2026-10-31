@@ -117,6 +117,8 @@ html.v2 :is(.cm-ring,.cml-live,.cm-ig-av.story) .ps-cad{border-width:0!important
 .ps-tc-k>span{display:flex;flex-direction:column;gap:2px;min-width:0}
 .ps-tc-k b{font:750 19px/1.1 -apple-system,"SF Pro Display",Inter,sans-serif;font-variant-numeric:tabular-nums}
 .ps-tc-k em{font:500 11px/1.2 -apple-system,Inter,sans-serif;font-style:normal;color:rgba(235,235,245,.6)}
+/* trois chiffres (sans les séances vérifiées : la synchro n'est qu'au compte de Hichem) : trois colonnes, aussi au téléphone */
+.ps-tc-k.k3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .ps-tc-q{font-size:16px}
 .ps-tc-m{position:absolute;top:16px;right:18px;display:inline-flex;align-items:center;gap:6px;font:650 10.5px/1 -apple-system,Inter,sans-serif;letter-spacing:.14em;color:rgba(255,255,255,.55)}
 .ps-tc-m svg{width:18px;height:18px}
@@ -579,6 +581,7 @@ html.v2 #view-commu .cm-ig-h.ps-ban{background:linear-gradient(180deg,rgba(0,0,0
   .ps-tc-av .cm-av{width:76px;height:76px;font-size:24px}
   .ps-tc-ps{font-size:22px}
   .ps-tc-k{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:10px}
+  .ps-tc-k.k3{grid-template-columns:repeat(3,minmax(0,1fr))}
   .ps-tabs button{padding:0 12px;min-height:40px}
   .ps-tabs button>span{font-size:13px}
   .ps-b,.ps-lien{min-height:40px}

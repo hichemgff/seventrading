@@ -35,7 +35,8 @@ await p.evaluate(()=>{
   };
 });
 await p.evaluate(()=>{
-  window._fs={};window.fbDb={};currentUser={uid:'u-mtv',email:'t@e.fr'};
+  // (la synchro — et la position qu'elle remet — n'est qu'au compte de Hichem, tvxAutorise : la section 9 refait le tour sans)
+  window._fs={};window.fbDb={};currentUser={uid:'u-mtv',email:'hichemgff@gmail.com'};
   window.fbFns=Object.assign({},window.fbFns||{},{doc:(db,c,id)=>({c,id}),setDoc:async(r,d)=>{window._fs[r.c+'/'+r.id]=1},getDoc:async r=>({exists:()=>false,data:()=>({})}),deleteDoc:async()=>{}});
   window.saveUserData=async d=>{userDataCache=d};
   const j=(date,pl)=>Object.assign(emptyDay(),{date,pl,status:pl>0?'validated':'failed',validated:pl>0});
@@ -182,6 +183,17 @@ ok(M&&M.vu&&M.x>M.xe&&M.x<M.xx&&M.n===M.N,'en 1 min (le graphique s’ouvre en 5
 
 // ── 8. La liste des vocaux de la séance ──
 ok(await p.evaluate(a=>!!document.querySelector('#dc-'+a.i+' .vx-i[data-vx="'+a.id+'"]'),{i:D.A.i,id:v1.id}),'la voix est aussi dans la liste des vocaux de la séance (le lecteur maison)');
+
+// ── 9. La synchro n'est qu'au compte de Hichem (31 octobre 2026) : pour un autre membre, puis l'autre admin, la voix ne suit
+// aucune position (elle va au compte en séance s'il est seul, sinon elle se choisit) ──
+for(const em of ['t@e.fr','eyniss.bouzned@gmail.com']){
+  const qui=em==='t@e.fr'?'un membre':'l’autre admin';
+  await p.evaluate(e=>{currentUser=Object.assign({},currentUser,{email:e});tvxDemarrer();MTV.dernier=null;
+    window.postMessage({source:'minotor-tvx-ext',type:'positions',positions:{'demo|91':{at:Date.now(),liste:[{cid:91,cnom:'APEX-91',env:'demo',sym:'MNQZ6',q:2,px:21010,vpp:2,t0:Date.now()-60000}]}}},location.origin)},em);
+  await att(400);
+  const c=await p.evaluate(()=>{const x=mtvCible();return {src:x&&x.src||'',g:mtvGroupesPos().length,d:!!MTV.dernier}});
+  ok(c.src!=='position'&&!c.g&&!c.d,qui+' : la voix ne suit aucune position de la synchro ('+JSON.stringify(c)+')');
+}
 
 ok(natives===0,'aucune boîte native');
 ok(!errs.length,'aucune erreur de la page'+(errs.length?' : '+errs.slice(0,3).join(' | '):''));

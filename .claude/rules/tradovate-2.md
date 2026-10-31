@@ -31,6 +31,10 @@ Note déplacée de CLAUDE.md le 26 octobre 2026, telle quelle. Elle se charge se
 
 ### Tests
 
+Depuis le 31 octobre 2026, le membre de chaque test du côté Minotor de la synchro est Hichem (`hichemgff@gmail.com`, la seule
+adresse qui l'a) ; chacun refait aussi le tour avec un autre membre (`t@e.fr`) et avec l'autre admin
+(`eyniss.bouzned@gmail.com`) : rien. `tvxparse` et `tvxsw`, qui ne regardent que l'extension, ne changent pas.
+
 - `node outils/tests/tvxparse.mjs` — le cœur de lecture sur des trames synthétiques (long, short, retournement,
   idempotence, archivage, paire sans contrat qui attend, comptes, soldes ; 0.5 : le solde du compte et son heure, les positions
   ouvertes et leur heure d'ouverture — long, short, à plat, une position d'un autre jour).
@@ -57,4 +61,8 @@ Note déplacée de CLAUDE.md le 26 octobre 2026, telle quelle. Elle se charge se
   que le CSV, sens et brut, fuseau, bulle, séance créée), dédoublonnage par id et par signature, garde `depuis` (posée à la
   main), contrôle de complétude, fuseau de New York, le panneau Mon profil, et **l'historique** (le relevé Performance d'un
   compte relié importé par `tvLire` — tout le passé sur la carte, sans doubler l'existant ; un relevé d'un compte non relié
-  ignoré ; rejoué, aucun doublon).
+  ignoré ; rejoué, aucun doublon) ; **la réservation à Hichem** : un membre et l'autre admin, l'extension présente — ni
+  `whois`, ni « ready », ni accusé, plus d'écoute, aucun compte gardé, un lot qui n'écrit rien, aucune position, aucune
+  notification de la synchro (celles déjà dans la cloche en partent), relier ne fait rien, ni panneau ni mention dans Mon
+  profil ; Hichem sans l'extension a son panneau, son adresse en majuscules et entourée d'espaces suffit, `window.currentUser`
+  ne donne rien.

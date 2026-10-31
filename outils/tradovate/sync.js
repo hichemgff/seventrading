@@ -13,6 +13,14 @@
  * Protocole (voir extension/tradovate-minotor/minotor.js) :
  *   page → ext : {source:'minotor-tvx-page', type:'whois'|'ready'|'ack'}
  *   ext → page : {source:'minotor-tvx-ext',  type:'hello'|'comptes'|'lot'}
+ *
+ * Réservée au compte de Hichem (demande de l'utilisateur, 31 octobre 2026 : « enlève la synchro tradovate, ça c'est
+ * que pour hichemgff@gmail.com ») : tvxAutorise() est vrai seulement quand le membre connecté est hichemgff@gmail.com.
+ * Pour tout autre membre — l'autre admin compris, et quoi qu'il ait installé —, rien de la synchro ne tourne ni ne se
+ * voit : ni écoute ni poignée de main avec l'extension (elle ne reçoit jamais « ready »), ni panneau, ni bulle, ni
+ * notification de la synchro (celles qu'un passage d'avant a laissées dans la cloche partent), ni horloge de la position,
+ * ni direct, ni sceau « Vérifiée » (verifiee.js, et chaque module qui les montre, lisent ce même prédicat). Ce qui marche
+ * avec le relevé CSV reste à tout le monde.
  */
 (function () {
   'use strict';
@@ -26,6 +34,20 @@
     try { if (typeof currentUser !== 'undefined' && currentUser && currentUser.uid) return currentUser.uid; } catch (e) {}
     return (window.currentUser && window.currentUser.uid) || '';
   }
+
+  /* ── Qui a la synchro : le seul compte de Hichem ── */
+  var TVX_EMAILS = ['hichemgff@gmail.com'];
+  // L'adresse du membre connecté, en minuscules et sans espaces ('' tant que personne n'est connecté). Le « let
+  // currentUser » d'index.html, jamais window.currentUser : une propriété posée sur window ne donne pas la synchro.
+  function tvxEmail() {
+    var e = '';
+    try { if (typeof currentUser !== 'undefined' && currentUser && currentUser.email) e = currentUser.email; } catch (_) {}
+    return String(e || '').replace(/\s+/g, '').toLowerCase();
+  }
+  function tvxAutorise() { var e = tvxEmail(); return !!e && TVX_EMAILS.indexOf(e) >= 0; }
+  window.tvxAutorise = tvxAutorise;
+  // Un membre connecté qui n'a pas la synchro (avant la connexion, on ne sait pas encore qui c'est).
+  function horsSynchro() { return !!tvxEmail() && !tvxAutorise(); }
 
   /* ── La conversion d'une ligne de l'extension au format de tvLire ──
      Une ligne : {id:'buyFillId-sellFillId', sym, q, pa (buyPrice), pv (sellPrice),
@@ -62,7 +84,9 @@
   window.tvDepuisExt = tvDepuisExt;
 
   /* ── Le dialogue avec l'extension ── */
+  // Rien ne part vers l'extension (whois, ready, accusés) tant que le membre connecté n'est pas Hichem.
   function versExt(type, extra) {
+    if (!tvxAutorise()) return;
     try { window.postMessage(Object.assign({ source: 'minotor-tvx-page', type: type }, extra || {}), window.location.origin); } catch (e) {}
   }
   // Les comptes Tradovate reliés (acc.tvx) : la carte compte Minotor par clé env|id, et la liste à recevoir.
@@ -74,27 +98,36 @@
     });
     return { map: map, envoyer: envoyer };
   }
-  function envoyerReady() { if (TVX.ext && on() && uid()) versExt('ready', { uid: uid(), envoyer: liens().envoyer }); }
+  function envoyerReady() { if (TVX.ext && on() && uid() && tvxAutorise()) versExt('ready', { uid: uid(), envoyer: liens().envoyer }); }
+  function marquerExt() { try { document.documentElement.dataset.tvxExt = '1'; } catch (e) {} }
 
   function surMessage(ev) {
     if (ev.source !== window) return;
     var d = ev.data;
     if (!d || d.source !== 'minotor-tvx-ext') return;
+    // Un membre connecté qui n'a pas la synchro : on cesse d'écouter, et rien de ce que dit l'extension n'est gardé.
+    if (horsSynchro()) { tvxArreter(); return; }
+    // Avant la connexion (on ne sait pas encore qui c'est), on retient seulement que l'extension est là et les comptes
+    // qu'elle a vus (elle ne les redit plus ensuite) ; tvxDemarrer s'en sert pour Hichem, les efface pour les autres.
+    var connu = !!uid();
     if (d.type === 'hello') {
       TVX.ext = true;
-      try { document.documentElement.dataset.tvxExt = '1'; } catch (e) {}
+      if (!connu) return;
+      marquerExt();
       envoyerReady();
       rafraichirPanneau();
       return;
     }
     if (d.type === 'comptes') {
       (d.liste || []).forEach(function (c) { if (c && c.cle) TVX.vus[c.cle] = c; });
+      if (!connu) return;
       rafraichirPanneau();
       proposerLiaison();
       return;
     }
-    // Avant la connexion, un lot ou un relevé n'a pas encore de compte où aller : l'extension les réoffre au « whois » de la connexion.
-    if (!uid() && (d.type === 'lot' || d.type === 'histo')) return;
+    // Avant la connexion, un lot, un relevé, un solde ou une position n'a pas encore de compte où aller : l'extension
+    // les réoffre au « whois » de la connexion.
+    if (!connu) return;
     if (d.type === 'lot') {
       // Un lot à la fois : deux tirages rapprochés ne rangent jamais deux fois le même trade.
       TVX.file = (TVX.file || Promise.resolve()).then(function () { return appliquerLot(d.lot); })
@@ -114,13 +147,14 @@
   }
 
   function recevoirSoldes(S) {
-    if (!on()) return;
+    if (!on() || !tvxAutorise()) return;
     Object.keys(S).forEach(function (cle) {
       var nom = compteDe(cle); if (!nom || !Array.isArray(S[cle])) return;
       if (typeof window.tvpSoldes === 'function') { try { window.tvpSoldes(nom, S[cle]); } catch (e) { console.error('Synchro Tradovate (solde) :', e); } }
     });
   }
   function recevoirPositions(P) {
+    if (!tvxAutorise()) return;
     TVX.positions = TVX.positions || {};
     var recu = Date.now();
     Object.keys(P).forEach(function (cle) {
@@ -134,7 +168,7 @@
      2 min 30 sans nouvelles, il est fermé et on ne sait plus rien). */
   window.tvxPositions = function () {
     var out = [], m = Date.now();
-    if (!on()) return out;
+    if (!on() || !tvxAutorise()) return out;
     Object.keys(TVX.positions || {}).forEach(function (cle) {
       var x = TVX.positions[cle];
       if (!x || m - x.recu > 150000) return;
@@ -161,7 +195,7 @@
 
   /* ── L'arrivée d'un lot ── */
   async function appliquerLot(lot) {
-    if (!lot || !on()) return;                          // synchro coupée : les trades attendent dans l'extension
+    if (!lot || !on() || !tvxAutorise()) return;        // synchro coupée (ou pas la sienne) : les trades attendent dans l'extension
     var cle = lot.env + '|' + lot.cid;
     TVX.vus[cle] = Object.assign({}, TVX.vus[cle], { env: lot.env, id: lot.cid, nom: lot.cnom, cle: cle });
     var nom = compteDe(cle);
@@ -232,7 +266,7 @@
      (tvLire) : les paires d'exécutions portent les mêmes identifiants que le direct
      et qu'un CSV déposé, donc rien n'est jamais compté deux fois. */
   async function appliquerHisto(h) {
-    if (!h || !h.csv || !on()) return;
+    if (!h || !h.csv || !on() || !tvxAutorise()) return;
     var nom = compteParNom(h.env, String(h.compte || ''));
     if (!nom) { return; }                               // pas (encore) relié : on n'accuse pas, le relevé attend
     if (typeof tvLire !== 'function') return;
@@ -333,7 +367,7 @@
   // Une bulle discrète quand un compte Tradovate inconnu apparaît.
   var proposeFait = {};
   function proposerLiaison() {
-    if (!on() || !uid()) return;
+    if (!on() || !uid() || !tvxAutorise()) return;
     var l = liens().map;
     Object.keys(TVX.vus).forEach(function (cle) {
       if (l[cle] || proposeFait[cle] || (ignores()[cle])) return;
@@ -348,6 +382,7 @@
 
   /* ── Les liaisons ── */
   async function tvxLier(cle, nom) {
+    if (!tvxAutorise()) return;
     var d = getUserData(); if (!d || !d.accounts[nom]) return;
     var p = cle.split('|'), env = p[0], id = Number(p[1]) || p[1];
     // Un compte Tradovate ne va qu'à un seul compte Minotor : on défait une liaison concurrente.
@@ -366,15 +401,18 @@
   window.tvxLier = function (sel) { var cle = sel.getAttribute('data-cle'); var nom = sel.value; if (nom) tvxLier(cle, nom); };
   window.tvxLierCle = function (cle, nom) { return tvxLier(cle, nom); };   // liaison directe (tests, futur)
   window.tvxDelier = async function (nom) {
+    if (!tvxAutorise()) return;
     var d = getUserData(); if (!d || !d.accounts[nom] || !d.accounts[nom].tvx) return;
     if (typeof jdConfirmer === 'function' && !await jdConfirmer({ titre: 'Délier ce compte de Tradovate ?', texte: 'Les trades déjà reçus restent dans son carnet. Les nouveaux ne seront plus synchronisés.', ok: 'Délier' })) return;
     delete d.accounts[nom].tvx; await saveUserData(d); envoyerReady(); rafraichirPanneau();
   };
   window.tvxIgnorer = async function (cle) {
+    if (!tvxAutorise()) return;
     var d = getUserData(); if (!d) return; d.tvsync = d.tvsync || {}; d.tvsync.ignores = d.tvsync.ignores || {}; d.tvsync.ignores[cle] = 1;
     await saveUserData(d); rafraichirPanneau();
   };
   window.tvxActiver = function (btn) {
+    if (!tvxAutorise()) return;
     var v = !on(); setOn(v); if (btn) { btn.classList.toggle('on', v); btn.setAttribute('aria-checked', String(v)); }
     if (v) envoyerReady(); else versExt('ready', { uid: uid(), envoyer: [] });
     rafraichirPanneau();
@@ -413,10 +451,12 @@
       + (env === 'live' ? 'Tradovate live' : 'Tradovate démo') + '</span>';
   }
   function tvSyncProfilHTML() {
+    // La synchro est celle de Hichem seulement : pour tout autre membre, pas même le panneau (ni son nom).
+    if (!tvxAutorise()) return '';
     var d = (typeof getUserData === 'function') ? getUserData() : null;
     if (!d) return '';
     var relies = Object.keys(d.accounts || {}).filter(function (n) { return d.accounts[n].tvx; });
-    // Avant le lancement public, un membre sans l'extension ne voit rien (les admins, si).
+    // Sans l'extension ni compte relié, le panneau ne s'affiche que pour un admin (Hichem l'est).
     if (!TVX.ext && !relies.length && !(typeof adminAutorise === 'function' && adminAutorise())) return '';
     var vus = Object.keys(TVX.vus).filter(function (cle) { return !relies.some(function (n) { return (d.accounts[n].tvx.env + '|' + d.accounts[n].tvx.id) === cle; }) && !ignores()[cle]; });
     var actif = on();
@@ -485,19 +525,50 @@
 
   /* ── Démarrage ── */
   function tvxDemarrer() {
+    // Un autre membre que Hichem : la synchro n'existe pas pour lui (elle s'arrête, l'extension n'apprend rien).
+    if (!tvxAutorise()) { tvxArreter(); return; }
+    if (TVX.ext) marquerExt();
     if (TVX.demarre) { envoyerReady(); return; }
     TVX.demarre = true;
     ecouter();
     versExt('whois');
     // L'extension peut se charger après nous : on redemande une fois.
     setTimeout(function () { versExt('whois'); }, 1500);
+    // Les comptes que l'extension avait donnés avant la connexion : à relier, ou proposés à la création.
+    if (Object.keys(TVX.vus).length) { rafraichirPanneau(); proposerLiaison(); }
   }
   window.tvxDemarrer = tvxDemarrer;
+  /* La synchro à l'arrêt, pour un membre qui ne l'a pas : on cesse d'écouter l'extension et on oublie ce qu'elle a dit
+     avant la connexion (sa présence, ses comptes, ses positions). Rien ne lui est envoyé. */
+  function tvxArreter() {
+    if (TVX.ecoute) { window.removeEventListener('message', surMessage, false); TVX.ecoute = false; }
+    TVX.ext = false; TVX.vus = {}; TVX.positions = {}; TVX.demarre = false;
+    try { delete document.documentElement.dataset.tvxExt; } catch (e) {}
+    var b = document.getElementById('tvx-banc'); if (b) b.remove();
+  }
+  window.tvxArreter = tvxArreter;
   // On écoute l'extension dès le chargement, AVANT la connexion : elle donne les comptes Tradovate vus
   // dès que la page est prête, et ne les redonne plus ensuite (bug du 18 octobre 2026 : un onglet Tradovate
-  // déjà ouvert, la page Minotor rechargée → « en attente de ton onglet Tradovate » pour toujours).
+  // déjà ouvert, la page Minotor rechargée → « en attente de ton onglet Tradovate » pour toujours). Avant la connexion,
+  // rien n'est envoyé ni montré ; un membre connecté qui n'est pas Hichem arrête tout (surMessage, tvxDemarrer).
   function ecouter() { if (TVX.ecoute) return; TVX.ecoute = true; window.addEventListener('message', surMessage, false); }
   ecouter();
+
+  /* Les notifications de la synchro (un nouveau compte Tradovate, un payout vu dans le solde, la fin d'une séance que la
+     synchro a vue) : seulement pour qui a la synchro. Pour un autre membre connecté, celles qu'un passage d'avant a
+     laissées dans la cloche en partent — ni dans la liste, ni dans le compte de la pastille, ni en bulle. L'état des
+     notifications (notifEtat, outils/barre/barre.js) est la seule source de la cloche : c'est là qu'on les retire. */
+  var TVX_NOTIFS = { 'tvx-compte': 1, 'tvx-payout': 1, 'debrief': 1 };
+  function tvxNotifPropre(N) {
+    if (!N || !Array.isArray(N.liste) || !horsSynchro()) return N;
+    if (N.liste.some(function (x) { return x && TVX_NOTIFS[x.t]; })) N.liste = N.liste.filter(function (x) { return !(x && TVX_NOTIFS[x.t]); });
+    return N;
+  }
+  window.tvxNotifPropre = tvxNotifPropre;
+  (function () {
+    var oN = window.notifEtat;
+    if (typeof oN === 'function') window.notifEtat = function () { return tvxNotifPropre(oN.apply(this, arguments)); };
+  })();
   // Au cas où la page est déjà prête et connectée.
   if (document.readyState !== 'loading') setTimeout(function () { if (uid()) tvxDemarrer(); }, 300);
 })();

@@ -22,7 +22,8 @@ const C=await p.evaluate(()=>{
   const f=ks.find(k=>A[k].phase==='funded'&&A[k].state==='active'&&!(A[k].funded.retraits||[]).length);
   const fb=ks.find(k=>A[k].phase==='funded'&&A[k].state==='blown');
   const ch=ks.find(k=>A[k].phase==='challenge'&&(A[k].state||'active')==='active');
-  window.fbFns=null;currentUser={uid:'u-tvp',email:'t@e.fr'};
+  // (la synchro n'est qu'au compte de Hichem, tvxAutorise : la section 13 refait le tour avec un autre membre)
+  window.fbFns=null;currentUser={uid:'u-tvp',email:'hichemgff@gmail.com'};
   try{localStorage.removeItem('jd-tvx-on')}catch(e){}
   tvxDemarrer();
   window.postMessage({source:'minotor-tvx-ext',type:'hello'},location.origin);
@@ -146,6 +147,21 @@ await p.evaluate(()=>localStorage.setItem('jd-tvx-on','0'));
 await soldes({'demo|71':[{cid:71,td:J2,pnl:0,amt:44336,ts:ts+2*864e5+60e3}]});
 E=await etat();ok(E.cb.amt===47336&&E.ret.length===nAvant,'la synchro en pause : rien n’est lu');
 await p.evaluate(()=>localStorage.removeItem('jd-tvx-on'));
+
+// ── 13. La synchro n'est qu'au compte de Hichem (31 octobre 2026) : un autre membre, puis l'autre admin, n'ont rien du payout
+// détecté — ni lecture des soldes, ni proposition, ni « Payout détecté » dans la cloche, ni bandeau, ni fenêtre ──
+for(const em of ['t@e.fr','eyniss.bouzned@gmail.com']){
+  const qui=em==='t@e.fr'?'un membre':'l’autre admin';
+  await p.evaluate(e=>{currentUser=Object.assign({},currentUser,{email:e});tvxDemarrer();switchView('home')},em);await pause(300);
+  await soldes({'demo|71':[{cid:71,td:J2,pnl:0,amt:41336,ts:ts+2*864e5+120e3}]});
+  E=await etat();
+  ok(E.cb.amt===47336&&E.ret.length===nAvant,qui+' : les soldes ne sont pas lus, rien n’est proposé');
+  ok(!E.notifs.length,qui+' : la cloche n’a pas de « Payout détecté » (celui qui y était en part)');
+  await p.evaluate(C=>{openPhase('funded');openAccountPage(C.f)},C);await pause(700);
+  ok(!(await bandeau()),qui+' : la proposition qui attendait ne se montre pas en tête de la fiche');
+  await p.evaluate(C=>{switchView('home');const x=(getUserData().accounts[C.f].tvx.retraits||[]).find(r=>!r.etat);tvpOuvrir(C.f,x&&x.id);notifAller('tvx-payout',C.f,x&&x.id)},C);await pause(600);
+  ok(await p.evaluate(()=>!document.querySelector('.cpf-dlg [data-k="montant"]')&&currentView!=='account'),qui+' : ni la fiche ni la fenêtre ne s’ouvrent depuis une notification');
+}
 
 ok(natives===0,'aucune boîte native');
 ok(!errs.length,'aucune erreur de la page'+(errs.length?' : '+errs.slice(0,3).join(' | '):''));

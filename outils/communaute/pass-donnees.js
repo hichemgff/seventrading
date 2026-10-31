@@ -99,6 +99,11 @@ var PS_SRC={
   b:{l:'Défis et succès',g:1,max:1e9,ic:'trophee'}
 };
 var PS_SRC_DONNEES=['dsc','dp','eq','jr','sv','pay','chal'];
+/* La séance vérifiée (sv), le premier pas « Relie un compte à Tradovate » (pp-tvx) et le succès « L'œil d'Argus » (verif)
+   viennent de la synchro, qui n'est qu'au compte de Hichem (tvvVoir, outils/tradovate/verifiee.js ; 31 octobre 2026) : pour
+   un autre membre, ils ne se montrent ni ne se comptent. */
+function psSynchro(){return typeof tvvVoir==='function'&&tvvVoir()}
+var PS_SYNCHRO={sv:1,'pp-tvx':1,verif:1};
 
 /* ═══ LA RARETÉ ET LES COFFRES ═══ */
 var PS_RARE={
@@ -401,7 +406,7 @@ function psDefis(){
   var jour=psDefisJour(auj).map(function(x){return etat(x,psCompte(C,x.src,auj,auj),J.ok)});
   var sem=psDefisSem(lun).map(function(x){return etat(x,psCompte(C,x.src,lun,auj<fin7?auj:fin7),W.ok)});
   var m0=psDefiMois(mk), mois=etat(m0,psCompte(C,m0.src,mDe,auj<mFin?auj:mFin),M.ok);
-  var pp=PS_PP.map(function(x){var ok=false;try{ok=!!x.ok(C)}catch(e){}return {x:x,fait:ok,pris:((P.def.pp)||[]).indexOf(x.id)>=0}});
+  var pp=PS_PP.filter(function(x){return psSynchro()||!PS_SYNCHRO[x.id]}).map(function(x){var ok=false;try{ok=!!x.ok(C)}catch(e){}return {x:x,fait:ok,pris:((P.def.pp)||[]).indexOf(x.id)>=0}});
   return {jour:jour,sem:sem,mois:mois,pp:pp,
     jourTout:jour.every(function(e){return e.pris}),jourToutPris:!!J.tout,semTout:sem.every(function(e){return e.pris}),semToutPris:!!W.tout,
     finJour:psDec(auj,1),finSem:psDec(lun,7),finMois:psDec(mFin,1)};
@@ -465,7 +470,7 @@ function psLikesRecus(){
 }
 function psSucces(){
   var C=psCalc();if(!C)return null;
-  return PS_SUC.map(function(s){
+  return PS_SUC.filter(function(s){return psSynchro()||!PS_SYNCHRO[s.id]}).map(function(s){
     var v=0;try{v=Number(s.v(C))||0}catch(e){}
     var atteint=s.p.filter(function(x){return v>=x}).length, pris=Math.min(atteint,Number(C.P.suc[s.id])||0), suiv=s.p[atteint];
     return {s:s,v:v,atteint:atteint,pris:pris,suiv:suiv,p:suiv?Math.min(1,v/suiv):1,pret:atteint>pris};

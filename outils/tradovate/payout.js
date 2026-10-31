@@ -12,6 +12,9 @@
    fenêtre « Signaler un payout » déjà remplie (signalerPayout) : le payout rejoint le compte (son cycle), la
    comptabilité (le profit split), et son certificat se dessine dans le coffre-fort. */
 var TVP_MIN=100;
+// La synchro n'est qu'au compte de Hichem (tvxAutorise, sync.js) : pour un autre membre, ni lecture du solde, ni proposition,
+// ni bandeau (même une proposition gardée d'avant), ni fenêtre depuis une notification.
+function tvpVoir(){return typeof tvxAutorise==='function'&&tvxAutorise()}
 function tvpUsd(v){var n=Math.abs(Number(v)||0),d=Math.round(n*100)%100?2:0;return '$'+n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})}
 function tvpJour(iso){var d=new Date(String(iso||'').slice(0,10)+'T12:00:00');return isNaN(d)?String(iso||''):d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}
 // Les symboles du bandeau : ceux de veille.js (la classe cvl-ic leur donne leur taille).
@@ -50,6 +53,7 @@ function tvpDeja(pd,m,td){
 }
 /* Les soldes d'un compte relié (sync.js) : la dernière lecture gardée, un payout proposé s'il y a lieu. */
 function tvpSoldes(nom,L){
+  if(!tvpVoir())return null;
   var d=typeof getUserData==='function'?getUserData():null, acc=d&&d.accounts&&d.accounts[nom];
   if(!acc||!acc.tvx)return null;
   var der=tvpDerniere(L);if(!der)return null;
@@ -75,6 +79,7 @@ function tvpSoldes(nom,L){
   return P;
 }
 function tvpNotifier(nom,P){
+  if(!tvpVoir())return;
   var data=getUserData();if(!data||typeof notifEtat!=='function')return;
   var N=notifEtat(data);N.nv=N.nv&&typeof N.nv==='object'?N.nv:{};
   var cle='tvp:'+nom+'|'+P.id;if(N.nv[cle])return;
@@ -104,6 +109,7 @@ function tvpEnAttente(k){
 }
 /* Le bandeau en tête de la fiche (fiche.js, comme celui de veille.js : les mêmes classes .cvl) */
 function tvpBandeauHTML(k){
+  if(!tvpVoir())return '';
   var L=tvpEnAttente(k);if(!L.length)return '';
   var P=L[L.length-1], q=String(k).replace(/'/g,'');
   return '<div class="cvl tvp" role="status" data-tvp="'+esc(P.id)+'" data-casse="non"><span class="cvl-tu ok" aria-hidden="true">'+(tvpSF('money_dollar_circle')||'$')+'</span>'
@@ -113,6 +119,7 @@ function tvpBandeauHTML(k){
 }
 // « L'enregistrer » : la fenêtre « Signaler un payout », déjà remplie. Enregistré, la proposition est faite.
 async function tvpEnregistrer(k,id){
+  if(!tvpVoir())return;
   var d=getUserData(),acc=d&&d.accounts&&d.accounts[k];if(!acc||!acc.tvx)return;
   var P=(acc.tvx.retraits||[]).find(function(r){return r.id===id});if(!P||typeof signalerPayout!=='function')return;
   var ret=await signalerPayout(k,{montant:P.montant,date:P.td,tvp:P.id,titre:'Payout détecté',ok:'L’enregistrer',
@@ -138,6 +145,7 @@ function tvpRetirerNotif(k,id){
 }
 // La notification : la fiche du compte, et la fenêtre déjà remplie.
 function tvpOuvrir(k,id){
+  if(!tvpVoir())return;
   var d=getUserData(),acc=d&&d.accounts&&d.accounts[k];if(!acc)return;
   try{if(typeof openPhase==='function')openPhase(typeof estLive==='function'&&estLive(acc)?'live':'funded')}catch(_){}
   try{openAccountPage(k)}catch(_){}

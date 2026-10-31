@@ -48,7 +48,8 @@ function mtvBouton(){
 function mtvBascule(){if(MTV.rec)mtvTerminer();else mtvDemarrer()}
 
 /* ── Sur quel compte ── */
-function mtvGroupesPos(){return typeof mthPositions==='function'?mthPositions():[]}
+// Les positions de la synchro (Hichem seulement, tvxAutorise) ; pour les autres, la voix va au compte en séance, ou se choisit.
+function mtvGroupesPos(){return typeof tvxAutorise==='function'&&tvxAutorise()&&typeof mthPositions==='function'?mthPositions():[]}
 // La dernière position vue (l'horloge) : gardée trois minutes, pour une voix dite juste après la sortie.
 window.addEventListener('jd-tvx-positions',function(){var G=mtvGroupesPos();if(G.length)MTV.dernier={ks:G[0].comptes.slice(),at:Date.now(),pos:G[0]}});
 function mtvCible(){

@@ -205,12 +205,13 @@ function psCarteHTML(o){
     +(N?'<div class="ps-tc-xp"><span class="ps-tc-xp-t"><b>'+psNb(N.g)+'</b> alpha · '+esc(S.nom)+'</span>'
       +'<span class="ps-tc-xp-p" role="img" aria-label="'+(N.max?'Niveau maximal':'Niveau '+(N.n+1)+' dans '+psNb(N.reste)+' alpha')+'"><i style="--p:'+N.p.toFixed(3)+'"></i></span>'
       +'<span class="ps-tc-xp-s">'+(N.max?'Niveau maximal':'Niveau '+(N.n+1)+' dans '+psNb(N.reste))+'</span></div>':'')
-    +((o.k||[]).length?'<div class="ps-tc-k">'+o.k.map(function(x){return '<span><b>'+esc(String(x[1]))+'</b><em>'+esc(x[0])+'</em></span>'}).join('')+'</div>':'')
+    +((o.k||[]).length?'<div class="ps-tc-k'+(o.k.length===3?' k3':'')+'">'+o.k.map(function(x){return '<span><b>'+esc(String(x[1]))+'</b><em>'+esc(x[0])+'</em></span>'}).join('')+'</div>':'')
     +(qq?'<q class="ps-cit ps-tc-q">'+esc(qq.nom)+'</q>':'')
     +'<span class="ps-tc-m" aria-hidden="true"><svg viewBox="0 0 120 120"><use href="#jd-seal"/></svg>MINOTOR</span>'
   +'</div>';
 }
 function psNb(n){return Math.round(Number(n)||0).toLocaleString('fr-FR')}
+function psSynchroCarte(){return typeof psSynchro==='function'&&psSynchro()}
 // La carte d'un trader, d'après ce qu'on sait de lui (soi : le calcul d'ici ; les autres : leur profil public).
 function psCarteDe(uid,cls){
   var p=typeof psDe==='function'?psDe(uid):null, u=((typeof soc!=='undefined'&&soc.public)||[]).find(function(x){return x&&x.uid===uid})||{};
@@ -218,11 +219,14 @@ function psCarteDe(uid,cls){
   var st=u.stats||{}, k=[];
   if(p&&p.moi&&typeof psCalc==='function'){
     var C=psCalc(), d=getUserData()||{}, s=typeof socStats==='function'?socStats(d):{};st=s;
-    k=[['Payouts certifiés',s.nPay||0],['Challenges validés',s.val||0],['Fils d’Ariane',C.fils],['Séances vérifiées',C.D.vie.verif]];
+    k=[['Payouts certifiés',s.nPay||0],['Challenges validés',s.val||0],['Fils d’Ariane',C.fils]];
+    // Les séances vérifiées (la synchro) : seulement pour qui l'a (Hichem, psSynchro de pass-donnees.js).
+    if(psSynchroCarte())k.push(['Séances vérifiées',C.D.vie.verif]);
     return psCarteHTML({uid:uid,pseudo:nom,n:C.N.n,N:C.N,eq:p.eq,k:k,moi:1,cls:cls});
   }
   var sv=0;Object.keys(st.jours||{}).forEach(function(i){if(Number((st.jours[i]||{}).sv)>0)sv++});
-  k=[['Payouts certifiés',Number(st.nPay)||0],['Challenges validés',Number(st.val)||0],['Fils d’Ariane',p?p.f||0:0],['Séances vérifiées',sv]];
+  k=[['Payouts certifiés',Number(st.nPay)||0],['Challenges validés',Number(st.val)||0],['Fils d’Ariane',p?p.f||0:0]];
+  if(psSynchroCarte())k.push(['Séances vérifiées',sv]);
   return psCarteHTML({uid:uid,pseudo:nom,n:p?p.n:0,g:p&&p.n?p.g:null,eq:p?p.eq:{},k:k,cls:cls});
 }
 

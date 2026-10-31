@@ -23953,6 +23953,18 @@ html.v2 #soc-host .cc .cc-rec-c:focus-visible{outline-offset:3px!important;borde
   #soc-host .cc-rec-v b,#soc-host b.cc-rec-v{font-size:30px}
   #soc-host .cc-rec-v em{font-size:12px}
 }
+/* sans les séances vérifiées (la synchro n'est qu'au compte de Hichem, 31 octobre 2026 : un autre membre n'en voit nulle
+   part) : trois chiffres de la période, cinq records, quatre colonnes au classement complet — les grilles se referment. */
+#soc-host .cc-som-l.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
+#soc-host .cc-rec-g.n5>:last-child{grid-column:span 2}
+@container cclb (min-width:1001px){
+  #soc-host .cc-cl-tab.c4 .cc-cl-t{--cc-tc:40px 40px minmax(150px,1fr) repeat(4,minmax(62px,96px)) 14px}
+}
+@container cccl (max-width:640px){
+  #soc-host .cc-som-l.n3{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #soc-host .cc-som-l.n3 .cc-som-c:nth-child(3){grid-column:1/-1}
+  #soc-host .cc-rec-g.n5>:last-child{grid-column:auto}
+}
 /* au doigt : les choix du classement sur toute la largeur, des cibles de 40 px */
 @container cccl (max-width:560px){
   #soc-host .cc-cl-ctl .cc-seg{width:100%;display:flex}
@@ -26219,6 +26231,8 @@ html.v2 :is(.cm-ring,.cml-live,.cm-ig-av.story) .ps-cad{border-width:0!important
 .ps-tc-k>span{display:flex;flex-direction:column;gap:2px;min-width:0}
 .ps-tc-k b{font:750 19px/1.1 -apple-system,"SF Pro Display",Inter,sans-serif;font-variant-numeric:tabular-nums}
 .ps-tc-k em{font:500 11px/1.2 -apple-system,Inter,sans-serif;font-style:normal;color:rgba(235,235,245,.6);color:light-dark(rgba(60,60,67,.78),rgba(235,235,245,.6))}
+/* trois chiffres (sans les séances vérifiées : la synchro n'est qu'au compte de Hichem) : trois colonnes, aussi au téléphone */
+.ps-tc-k.k3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .ps-tc-q{font-size:16px}
 .ps-tc-m{position:absolute;top:16px;right:18px;display:inline-flex;align-items:center;gap:6px;font:650 10.5px/1 -apple-system,Inter,sans-serif;letter-spacing:.14em;color:rgba(255,255,255,.55);color:light-dark(rgba(60,60,67,.745),rgba(255,255,255,.55))}
 .ps-tc-m svg{width:18px;height:18px}
@@ -26681,6 +26695,7 @@ html.v2 #view-commu .cm-ig-h.ps-ban{background:linear-gradient(180deg,rgba(0,0,0
   .ps-tc-av .cm-av{width:76px;height:76px;font-size:24px}
   .ps-tc-ps{font-size:22px}
   .ps-tc-k{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:10px}
+  .ps-tc-k.k3{grid-template-columns:repeat(3,minmax(0,1fr))}
   .ps-tabs button{padding:0 12px;min-height:40px}
   .ps-tabs button>span{font-size:13px}
   .ps-b,.ps-lien{min-height:40px}
@@ -74397,7 +74412,7 @@ function dscCfgBiblioHTML(){
       var seul=typeof dsvSwing==='function'&&!dsvSwing()&&(cat[0]==='Routine'||cat[3]==='h'||cat[3]==='c'||cat[3]==='t');
       return '<div class="dsc-bc"><div class="cpa-lab">'+dscIco(cat[1])+cat[0]
         +(src?'<i class="cpa-lab-i">'+esc(src)+'</i>':'')
-        +(seul?'<i class="cpa-lab-i dsv-auto" data-tip="Minotor les coche tout seul le soir, d’après tes trades du jour (ton relevé ou la synchro Tradovate), preuve à l’appui.">'+dsvIco('ok')+'Se cochent seules</i>':'')
+        +(seul?'<i class="cpa-lab-i dsv-auto" data-tip="Minotor les coche tout seul le soir, d’après tes trades du jour ('+(typeof tvxAutorise==='function'&&tvxAutorise()?'ton relevé ou la synchro Tradovate':'ton relevé')+'), preuve à l’appui.">'+dsvIco('ok')+'Se cochent seules</i>':'')
         +'</div>'+(cat[3]==='c'||cat[3]==='t'?corps:'<div class="dsc-bg">'+corps+'</div>')+'</div>';
     }).join('');
 }
@@ -86630,6 +86645,9 @@ function mtNxIA(A){
    tes comptes. Rien quand aucune position n'est ouverte, quand l'onglet Tradovate ne dit plus rien (2 min 30), ni hors
    du Mode Trading. Une même position copiée sur les comptes d'un groupe n'en fait qu'une (« ×3 comptes »). */
 var MTH={t:null,sig:'',cle:'',etat:null,dur:{}};
+// Les positions viennent de la synchro, qui n'est qu'au compte de Hichem (tvxAutorise, sync.js) : pour un autre membre,
+// pas d'horloge — ni îlot, ni minuterie dans le Mode Trading.
+function mthVoir(){return typeof tvxAutorise==='function'&&tvxAutorise()}
 function mthDuree(s){
   s=Math.max(0,Math.round(s));
   if(s<60)return s+' s';
@@ -86670,7 +86688,7 @@ function mthDurees(k){
 /* Les positions à montrer : la plus ancienne d'abord ; une même position copiée sur plusieurs comptes (même contrat,
    même sens, ouverte à dix secondes près) n'en fait qu'une. */
 function mthPositions(){
-  var L=typeof tvxPositions==='function'?tvxPositions():[];
+  var L=mthVoir()&&typeof tvxPositions==='function'?tvxPositions():[];
   var G=[];
   L.forEach(function(p){
     if(!p||!p.q)return;
@@ -86713,7 +86731,7 @@ function mthDurTxt(D){
 /* L'îlot : posé quand les positions changent ; le temps, l'anneau et l'état mis à jour chaque seconde, à leur place. */
 function mthRendre(){
   var mt=document.getElementById('mt');
-  if(!mt||typeof MT==='undefined'||!MT.ouvert){mthRetirer();return}
+  if(!mt||typeof MT==='undefined'||!MT.ouvert||!mthVoir()){mthRetirer();return}
   var G=mthPositions(), el=document.getElementById('mt-hor');
   if(!G.length){if(el)mthRetirer(true);return}
   var P=G[0], sig=JSON.stringify(G.map(function(g){return [g.sym,g.q,g.t0,g.comptes,g.qs]}));
@@ -86765,9 +86783,9 @@ function mthRetirer(dire){
 }
 (function(){
   var oO=window.mtOuvrir, oF=window.mtFermer;
-  if(typeof oO==='function')window.mtOuvrir=function(){var r=oO.apply(this,arguments);clearInterval(MTH.t);MTH.t=setInterval(function(){try{mthTic()}catch(e){console.error('horloge de la position :',e)}},1000);try{mthRendre()}catch(e){console.error('horloge de la position :',e)}return r};
+  if(typeof oO==='function')window.mtOuvrir=function(){var r=oO.apply(this,arguments);clearInterval(MTH.t);MTH.t=null;if(!mthVoir())return r;MTH.t=setInterval(function(){try{mthTic()}catch(e){console.error('horloge de la position :',e)}},1000);try{mthRendre()}catch(e){console.error('horloge de la position :',e)}return r};
   if(typeof oF==='function')window.mtFermer=function(){clearInterval(MTH.t);MTH.t=null;mthRetirer();return oF.apply(this,arguments)};
-  window.addEventListener('jd-tvx-positions',function(){try{mthRendre()}catch(e){console.error('horloge de la position :',e)}});
+  window.addEventListener('jd-tvx-positions',function(){if(!mthVoir())return;try{mthRendre()}catch(e){console.error('horloge de la position :',e)}});
 })();
 /* ═══ TA VOIX AU MOMENT DU TRADE (outils/trading/voix.js, préfixe mtv, état MTV) ═══
    Le bonus du débrief qui s'écrit tout seul (idées de la synchro Tradovate choisies par l'utilisateur, 18 octobre 2026) :
@@ -86819,7 +86837,8 @@ function mtvBouton(){
 function mtvBascule(){if(MTV.rec)mtvTerminer();else mtvDemarrer()}
 
 /* ── Sur quel compte ── */
-function mtvGroupesPos(){return typeof mthPositions==='function'?mthPositions():[]}
+// Les positions de la synchro (Hichem seulement, tvxAutorise) ; pour les autres, la voix va au compte en séance, ou se choisit.
+function mtvGroupesPos(){return typeof tvxAutorise==='function'&&tvxAutorise()&&typeof mthPositions==='function'?mthPositions():[]}
 // La dernière position vue (l'horloge) : gardée trois minutes, pour une voix dite juste après la sortie.
 window.addEventListener('jd-tvx-positions',function(){var G=mtvGroupesPos();if(G.length)MTV.dernier={ks:G[0].comptes.slice(),at:Date.now(),pos:G[0]}});
 function mtvCible(){
@@ -100832,8 +100851,8 @@ function spPageHTML(){
   const nRl=typeof cmrDe==='function'?cmrDe(posts).length:0;
   if(tab!=='trophees'&&!(tab==='replays'&&nRl)&&!(tab==='enregistres'&&P.moi))tab='apercu';
   // Ses séances vérifiées (leurs trades viennent de Tradovate par la synchro : stats.jours[jour].sv) disent mieux
-  // « Trader vérifié » que des trades importés.
-  const nSv=Object.keys(P.jours||{}).filter(function(i){return Number((P.jours[i]||{}).sv)>0}).length;
+  // « Trader vérifié » que des trades importés — seulement pour qui a la synchro (Hichem, tvvVoir de verifiee.js).
+  const nSv=typeof tvvVoir==='function'&&tvvVoir()?Object.keys(P.jours||{}).filter(function(i){return Number((P.jours[i]||{}).sv)>0}).length:0;
   const vMot=nSv?nSv+' séance'+(nSv>1?'s':'')+' vérifiée'+(nSv>1?'s':'')+' par Tradovate':'trades importés';
   const nPub=posts.length, dem=P.moi?sfDemandes():[];
   const ong=function(v,l,ic,n){return '<button type="button" role="tab" aria-selected="'+(tab===v)+'" class="'+(tab===v?'on':'')+'" onclick="sf.svTab=\''+v+'\';renderCommu()">'+cmI(ic)+'<span>'+l+'</span>'+(n!=null?'<em>'+n+'</em>':'')+'</button>'};
@@ -101137,6 +101156,10 @@ function ccArrivee(cle,sig){
 }
 /* Le sceau d'une séance vérifiée (ses trades viennent de Tradovate) : celui de « Certifié » (outils/tradovate/verifiee.js). */
 function ccSceau(){return typeof tvvSceau==='function'?tvvSceau('cc-sceau'):''}
+/* Les séances vérifiées n'existent que pour qui a la synchro (Hichem, tvvVoir de verifiee.js ; 31 octobre 2026) : pour un
+   autre membre, Comparer ne dit d'aucun trade qu'il vient de Tradovate, et le Classement n'a ni colonne, ni chiffre, ni
+   record, ni légende des séances vérifiées. */
+function ccVerif(){return typeof tvvVoir==='function'&&tvvVoir()}
 
 /* Les bulles data-tip de la maison s'ouvrent au survol : ici aussi au clavier. */
 document.addEventListener('focusin',function(e){var t=e.target;try{if(t&&t.matches&&t.matches('#soc-host .cc [data-tip]:focus-visible'))t.dispatchEvent(new MouseEvent('mouseover',{bubbles:true}))}catch(_){}});
@@ -101167,7 +101190,7 @@ function ccDec(iso,tz){
 function ccLire(x,u,iso){
   var a=String(x).split('|'), n=function(k){var v=Number(a[k]);return isFinite(v)?v:0};
   var tz=(typeof SC_TZ!=='undefined'&&SC_TZ[a[10]])||'Europe/Paris';
-  var t={t0:a[0]||'',t1:a[1]||'',ent:n(2),sor:n(3),sens:a[4],qty:n(5),brut:n(6),sec:n(7),cpt:a[8]||'',sym:a[9]||'',tz:tz,v:a[11]==='1',qui:u.pseudo,uid:u.uid};
+  var t={t0:a[0]||'',t1:a[1]||'',ent:n(2),sor:n(3),sens:a[4],qty:n(5),brut:n(6),sec:n(7),cpt:a[8]||'',sym:a[9]||'',tz:tz,v:a[11]==='1'&&ccVerif(),qui:u.pseudo,uid:u.uid};
   var d=ccDec(iso,tz);
   t.p0=coachSec(t.t0)+d;t.p1=coachSec(t.t1)+d;if(t.p1<t.p0)t.p1+=86400;
   return t;
@@ -101848,7 +101871,7 @@ function ccClProfils(){
    début (stats.taux). Pas de jours verts : le classement ne parle que de payouts et de challenges (choix de l'utilisateur,
    18 octobre 2026 : « pour les classements, laisser seulement les payouts »). */
 function ccClListe(P){
-  var moi=currentUser&&currentUser.uid, brd=ccClBrd(), suivis=ccClSuivis();
+  var moi=currentUser&&currentUser.uid, brd=ccClBrd(), suivis=ccClSuivis(), vf=ccVerif();
   var l=ccClProfils().map(function(u){
     var J=u.stats.jours||{}, t=Number(u.stats.taux);
     var x={uid:u.uid,pseudo:u.pseudo||'Trader',moi:u.uid===moi,suivi:suivis.indexOf(u.uid)>=0,pay:0,nPay:0,payJ:0,der:'',cv:0,derCv:'',sv:0,jT:0,
@@ -101859,7 +101882,7 @@ function ccClListe(P){
       if(py>0){x.pay+=py;x.nPay+=Number(j.pn)||1;x.payJ++;if(iso>x.der)x.der=iso}
       if(cv>0){x.cv+=cv;if(iso>x.derCv)x.derCv=iso}
       // Ses séances vérifiées (leurs trades viennent de Tradovate par la synchro) : un jour compte une fois.
-      if(Number(j.sv)>0)x.sv++;
+      if(vf&&Number(j.sv)>0)x.sv++;
       if(pnl)x.jT++;
     });
     if(P.tout){
@@ -101965,7 +101988,7 @@ function socClassementHTML(){
     +(autres.length?ccClSansHTML(autres):'')
     +(brd==='gloire'?ccRecordsGloireHTML(L):ccRecordsHTML())
     +'<p class="cc-cl-leg">'
-      +(brd==='gloire'?'<em>L’alpha de la saison récompense les habitudes : le bilan de Discipline, l’équation du risque, les séances vérifiées et notées, la Communauté. Jamais un montant, jamais la prise de risque. </em>':'')
+      +(brd==='gloire'?'<em>L’alpha de la saison récompense les habitudes : le bilan de Discipline, l’équation du risque, '+(ccVerif()?'les séances vérifiées et notées':'les séances notées')+', la Communauté. Jamais un montant, jamais la prise de risque. </em>':'')
       +(L.some(function(x){return x.sv})?'<span class="cc-leg-sv">'+ccSceau()+'séances vérifiées : leurs trades viennent de Tradovate</span>':'')
       +'<em>Seuls les payouts qui ont le certificat de la prop firm, rangé dans le coffre-fort, comptent ; les challenges validés viennent des comptes réels, jamais d’un compte démo. '
       +'À égalité, le montant des payouts départage, sans jamais être affiché. Les profils privés n’apparaissent pas. Aucun montant n’est montré : seulement des nombres.</em></p>'
@@ -102026,24 +102049,24 @@ function ccClSommeHTML(L){
   var s=function(k){return L.reduce(function(a,x){return a+(Number(x[k])||0)},0)}, act=L.filter(function(x){return x.jT>0}).length, qui=ccClQui();
   var tete={jour:'Aujourd’hui',semaine:'Cette semaine',mois:'Ce mois-ci',tout:ccClBrd()==='gloire'?'Toute la saison':'Depuis le début'}[soc.periode]||'';
   var c=function(ic,n,l,tip){return '<span class="cc-som-c" data-tip="'+esc(tip)+'"><span class="cc-som-i">'+ic+'</span><b>'+n+'</b><em>'+esc(l)+'</em></span>'};
-  var nP=s('nPay'), nC=s('cv'), nS=s('sv');
+  var nP=s('nPay'), nC=s('cv'), nS=s('sv'), vf=ccVerif(), cls='cc-som-l'+(vf?'':' n3');
   if(ccClGl()){
     var gT=s('gl'), niv=L.filter(function(x){return x.n>0}), moy=niv.length?Math.round(niv.reduce(function(a,x){return a+x.n},0)/niv.length):0;
     return '<section class="cc-som" aria-label="'+esc(tete+(qui==='abos'?' chez tes abonnements':' dans la Communauté'))+'">'
       +'<h3>'+esc(tete)+'<span>'+(qui==='abos'?'chez tes abonnements':'dans la Communauté')+'</span></h3>'
-      +'<div class="cc-som-l">'
+      +'<div class="'+cls+'">'
         +c(CC_IC.etincelle||CC_IC.trophee,ccClNb(gT),'Alpha gagné','L’alpha de la période, tous les traders classés réunis')
         +c(CC_IC.trophee,moy||'—','niveau moyen','Le niveau moyen des traders de la saison')
-        +c(CC_IC.verifie,nS,'séance'+(nS>1?'s':'')+' vérifiée'+(nS>1?'s':''),'Les séances dont les trades viennent de Tradovate, par la synchro de Minotor')
+        +(!vf?'':c(CC_IC.verifie,nS,'séance'+(nS>1?'s':'')+' vérifiée'+(nS>1?'s':''),'Les séances dont les trades viennent de Tradovate, par la synchro de Minotor'))
         +c(CC_IC.traders,act,'trader'+(act>1?'s':'')+' actif'+(act>1?'s':''),'Les traders qui ont tradé sur la période')
       +'</div></section>';
   }
   return '<section class="cc-som" aria-label="'+esc(tete+(qui==='abos'?' chez tes abonnements':' dans la Communauté'))+'">'
     +'<h3>'+esc(tete)+'<span>'+(qui==='abos'?'chez tes abonnements':'dans la Communauté')+'</span></h3>'
-    +'<div class="cc-som-l">'
+    +'<div class="'+cls+'">'
       +c(CC_IC.payout,nP,ccClUniteL(nP,'pay'),'Les payouts certifiés des traders classés : le certificat de la prop firm est dans leur coffre-fort')
       +c(CC_IC.check,nC,ccClUniteL(nC,'chal'),'Les challenges validés sur des comptes réels')
-      +c(CC_IC.verifie,nS,'séance'+(nS>1?'s':'')+' vérifiée'+(nS>1?'s':''),'Les séances dont les trades viennent de Tradovate, par la synchro de Minotor')
+      +(!vf?'':c(CC_IC.verifie,nS,'séance'+(nS>1?'s':'')+' vérifiée'+(nS>1?'s':''),'Les séances dont les trades viennent de Tradovate, par la synchro de Minotor'))
       +c(CC_IC.traders,act,'trader'+(act>1?'s':'')+' actif'+(act>1?'s':''),'Les traders qui ont tradé sur la période')
     +'</div></section>';
 }
@@ -102069,7 +102092,7 @@ function ccClStats(x){
     out.push(['Dernier payout',d?ccClQuand(d):'—']);
     out.push(['Challenges validés',String(x.cv)]);
   }
-  out.push(['Séances vérifiées',String(x.sv),'Leurs trades viennent de Tradovate, par la synchro de Minotor']);
+  if(ccVerif())out.push(['Séances vérifiées',String(x.sv),'Leurs trades viennent de Tradovate, par la synchro de Minotor']);
   return out;
 }
 function ccClStatsHTML(x,n){
@@ -102119,10 +102142,11 @@ function ccDuoHTML(L){
    puis ses colonnes — le nombre qui classe en premier ; les colonnes partent du moins utile au plus utile quand la place
    manque (requête de conteneur cclb). */
 function ccClCols(){
-  if(ccClGl())return [['v','Alpha'],['niv','Niveau'],['nPay','Payouts'],['cv','Challenges'],['sv','Séances vérifiées']];
-  return ccClBrd()==='chal'
+  var C=ccClGl()?[['v','Alpha'],['niv','Niveau'],['nPay','Payouts'],['cv','Challenges'],['sv','Séances vérifiées']]
+    :ccClBrd()==='chal'
     ?[['v','Challenges'],['taux','Réussite','Ses challenges validés sur ses challenges terminés, depuis le début'],['nPay','Payouts'],['sv','Séances vérifiées'],['der','Dernier validé']]
     :[['v','Payouts'],['payJ','Jours de payout'],['cv','Challenges'],['sv','Séances vérifiées'],['der','Dernier payout']];
+  return ccVerif()?C:C.filter(function(c){return c[0]!=='sv'});
 }
 function ccClCell(x,k){
   if(k==='v')return '<b>'+ccClNb(x.val)+'</b>';
@@ -102145,7 +102169,7 @@ function ccClLigneHTML(x,i){
 }
 function ccClTableHTML(L){
   var lim=CC.clTout?1e9:20, moiI=L.findIndex(function(x){return x.moi}), vus=L.slice(0,lim), C=ccClCols();
-  return '<section class="cc-cl-b cc-cl-tab" aria-label="Le classement complet">'
+  return '<section class="cc-cl-b cc-cl-tab'+(C.length===4?' c4':'')+'" aria-label="Le classement complet">'
     +'<h3>Le classement complet<span>'+ccS(L.length,'trader')+'</span></h3>'
     +'<div class="cc-cl-t">'
       +'<div class="cc-cl-th" aria-hidden="true"><span class="cc-cl-rg">#</span><span class="th-av"></span><span class="cc-cl-who">Trader</span>'
@@ -102174,19 +102198,19 @@ var CC_REC=[
   {k:'sv',ic:'verifie',t:'Le plus de séances vérifiées',u:['séance vérifiée','séances vérifiées'],tip:'Leurs trades viennent de Tradovate, par la synchro de Minotor'}
 ];
 function ccClRecords(){
-  var moi=currentUser&&currentUser.uid;
+  var moi=currentUser&&currentUser.uid, vf=ccVerif();
   var P=ccClProfils().map(function(u){
     var J=u.stats.jours||{}, x={uid:u.uid,pseudo:u.pseudo||'Trader',moi:u.uid===moi,nPay:0,pj:0,pjIso:'',cv:0,sv:0,cvSe:null,mois:0}, M={};
     Object.keys(J).forEach(function(i){var j=J[i]||{}, n=Number(j.pay)>0?(Number(j.pn)||1):0;
       x.nPay+=n;if(n){M[i.slice(0,7)]=1}if(n>x.pj||(n&&n===x.pj&&i>x.pjIso)){x.pj=n;x.pjIso=i}
-      x.cv+=Number(j.cv)||0;if(Number(j.sv)>0)x.sv++});
+      x.cv+=Number(j.cv)||0;if(vf&&Number(j.sv)>0)x.sv++});
     if(u.stats.nPay!=null&&isFinite(Number(u.stats.nPay)))x.nPay=Math.max(x.nPay,Number(u.stats.nPay));
     if(u.stats.val!=null&&isFinite(Number(u.stats.val)))x.cv=Math.max(x.cv,Number(u.stats.val));
     var se=Number(u.stats.cvSe);if(isFinite(se)&&se>0)x.cvSe=se;
     x.mois=Object.keys(M).length;
     return x;
   });
-  return CC_REC.map(function(r){
+  return CC_REC.filter(function(r){return vf||r.k!=='sv'}).map(function(r){
     var c=P.filter(function(x){return r.min?x[r.k]!=null:x[r.k]>0});
     c.sort(function(a,b){return (r.min?a[r.k]-b[r.k]:b[r.k]-a[r.k])||a.pseudo.localeCompare(b.pseudo,'fr',{sensitivity:'base'})});
     var h=c[0]||null, eg=h?c.filter(function(x){return x[r.k]===h[r.k]}).length-1:0;
@@ -102197,7 +102221,7 @@ function ccRecordsHTML(){
   var R=ccClRecords(), qui=ccClQui();
   return '<section class="cc-rec" aria-label="Les records">'
     +'<h3>Les records<span>'+(qui==='abos'?'de tes abonnements':'de la Communauté')+' · depuis le début</span></h3>'
-    +'<div class="cc-rec-g">'+R.map(function(r,i){
+    +'<div class="cc-rec-g'+(R.length===5?' n5':'')+'">'+R.map(function(r,i){
       var ic='<span class="cc-rec-i">'+(CC_IC[r.ic]||CC_IC.trophee)+'</span>', tip=r.tip?' data-tip="'+esc(r.tip)+'"':'';
       if(!r.h)return '<div class="cc-rec-c vide" style="--i:'+i+'">'+ic+'<span class="cc-rec-t"'+tip+'>'+esc(r.t)+'</span><b class="cc-rec-v">—</b><em class="cc-rec-q">À prendre : personne encore</em></div>';
       var u=r.v>1?r.u[1]:r.u[0];
@@ -102935,8 +102959,10 @@ function cmGrapheHTML(p,o){
   +'</div>';
 }
 /* « Vérifiée » : la séance publiée (son graphique g, ou sa carte s) dont les trades viennent de Tradovate par la synchro
-   — la pastille de « Certifié » (grise, le sceau blanc). Comme un payout certifié, elle ne se fabrique pas à la main. */
-function cmVerifiee(x){return !!(x&&typeof x==='object'&&Number(x.v)===1)}
+   — la pastille de « Certifié » (grise, le sceau blanc). Comme un payout certifié, elle ne se fabrique pas à la main.
+   La synchro n'est qu'au compte de Hichem (tvvVoir, outils/tradovate/verifiee.js) : un autre membre ne voit aucune séance
+   vérifiée, pas même celle d'un autre (ni pastille, ni sceau du mur, ni « séance vérifiée » du pouls, ni filtre d'Explorer). */
+function cmVerifiee(x){return !!(x&&typeof x==='object'&&Number(x.v)===1)&&typeof tvvVoir==='function'&&tvvVoir()}
 function cmVerifieeHTML(x,court){
   if(!cmVerifiee(x))return '';
   var t='Séance vérifiée : ses trades viennent de Tradovate, par la synchro de Minotor — pas d’une saisie à la main.';
@@ -104225,7 +104251,7 @@ function exUneQ(p,E){
   return {g:g, n:n, net:Math.round(net*100)/100, win:win, best:best, d0:d0, d1:d1, iso:iso,
     titre:(s&&s.titre)||(iso?'Séance du '+cmDateC(iso):'Sa séance'),
     sym:(g&&g.sym)||'', cpt:(g&&g.cpt)||(s&&Array.isArray(s.cpt)&&s.cpt[0])||'', f:(g&&g.f)||'',
-    vrf:!!((g&&Number(g.v)===1)||(s&&Number(s.v)===1)), pts:exPts(E),
+    vrf:typeof cmVerifiee==='function'&&(cmVerifiee(g)||cmVerifiee(s)), pts:exPts(E),
     dur:d0!=null&&d1!=null&&d1>d0?sfDuree(d1-d0):'',
     plage:d0!=null&&d1!=null&&d1>=d0?sfHM(d0)+' → '+sfHM(d1):''};
 }
@@ -104632,7 +104658,8 @@ function exFiltrePasse(p,f){
   if(f==='seance')return c==='seance'||c==='position';
   if(f==='payout')return c==='payout'||c==='challenge';
   if(f==='analyse')return /^(analyse|macro|micro)$/.test(c);
-  if(f==='verif')return !!((E.g&&E.g.v)||(E.s&&E.s.v));
+  // (la synchro n'est qu'au compte de Hichem : pour un autre membre, aucune séance n'est vérifiée, pas de filtre « Vérifiées »)
+  if(f==='verif')return typeof cmVerifiee==='function'&&(cmVerifiee(E.g)||cmVerifiee(E.s));
   if(f.charAt(0)==='#'){var k=f.slice(1);return new RegExp('(^|\\s)#'+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\wÀ-ÿ])','i').test(sfTexte(p))}
   return true;
 }
@@ -104913,6 +104940,9 @@ function cmlUid(){try{if(typeof currentUser!=='undefined'&&currentUser&&currentU
 function cmlFb(){var F=window.fbFns;return F&&window.fbDb&&F.doc&&F.setDoc&&F.getDoc&&cmlUid()?F:null}
 function cmlRefus(e){return /permission|insufficient/i.test(String(e&&(e.code||e.message)||''))}
 function cmlReg(d){d=d||getUserData()||{};var s=d.social&&d.social.direct||{};return {on:s.on===true,del:CML_DELAIS.indexOf(Number(s.del))>=0?Number(s.del):5,net:s.net===true}}
+/* Le direct vit de la synchro, qui n'est qu'au compte de Hichem (tvxAutorise, sync.js ; 31 octobre 2026) : pour un autre
+   membre, rien — ni publier son direct, ni lire celui des autres, ni anneau, ni visionneuse, ni réglage. */
+function cmlPermis(){return typeof tvxAutorise==='function'&&tvxAutorise()}
 function cmlSyncLiee(){var d=getUserData();return !!(d&&d.accounts&&Object.keys(d.accounts).some(function(k){return d.accounts[k]&&d.accounts[k].tvx}))}
 function cmlUsd(v){var n=Math.round(Number(v)||0);return (n>0?'+':n<0?'−':'')+'$'+Math.abs(n).toLocaleString('en-US')}
 function cmlPts(v){var n=Math.round((Number(v)||0)*100)/100;return (n>0?'+':n<0?'−':'')+Math.abs(n).toLocaleString('en-US',{maximumFractionDigits:2})+' pts'}
@@ -104957,6 +104987,7 @@ function cmlCalcul(now){
   return {actif:!!actif,deb:isFinite(premier)?premier*1000:now,del:R.del,sym:racine||'',tr:tr,pos:pos,n:tr.length,net:R.net?Math.round(net*100)/100:null};
 }
 async function cmlPublier(force){
+  if(!cmlPermis())return;
   var R=cmlReg();
   if(!R.on&&CML.fin&&!force)return;                       // éteint, et pas de direct à refermer
   var F=cmlFb();if(!F||CML.ko)return;
@@ -104981,6 +105012,7 @@ async function cmlPublier(force){
 }
 function cmlDemarrer(){
   clearInterval(CML.timer);
+  if(!cmlPermis())return;
   if(cmlReg().on)CML.fin=false;                           // un direct d'avant un rechargement : le premier relevé dit ce qu'il en est
   CML.timer=setInterval(function(){try{cmlPublier()}catch(_){}},60000);
   setTimeout(function(){try{cmlPublier()}catch(_){}},2000);
@@ -104994,17 +105026,19 @@ function cmlMoi(doc){
 }
 
 /* ── La lecture : les traders suivis qui sont en direct ── */
-function cmlEnDirect(uid){var x=CML.vus[uid];return !!(x&&x.doc&&!x.doc.fin&&Date.now()-Number(x.doc.maj||0)<CML_FRAIS)}
-function cmlDoc(uid){var x=CML.vus[uid];return x&&x.doc||null}
+function cmlEnDirect(uid){if(!cmlPermis())return false;var x=CML.vus[uid];return !!(x&&x.doc&&!x.doc.fin&&Date.now()-Number(x.doc.maj||0)<CML_FRAIS)}
+function cmlDoc(uid){if(!cmlPermis())return null;var x=CML.vus[uid];return x&&x.doc||null}
 function cmlSuivis(){try{var P=typeof socProfil==='function'?socProfil():null;return P&&Array.isArray(P.suivis)?P.suivis.slice(0,80):[]}catch(_){return []}}
 // Qui montrer en direct : toi d'abord, puis tes abonnements.
 function cmlListe(){
+  if(!cmlPermis())return [];
   var moi=cmlUid(), L=[];
   if(moi&&cmlEnDirect(moi))L.push(moi);
   cmlSuivis().forEach(function(u){if(u&&u!==moi&&L.indexOf(u)<0&&cmlEnDirect(u))L.push(u)});
   return L;
 }
 async function cmlLire(uids,force){
+  if(!cmlPermis())return [];
   var F=window.fbFns;if(!F||!F.getDoc||!F.doc||!window.fbDb)return [];
   var now=Date.now(), moi=cmlUid(), L=(uids||[]).filter(function(u,i,a){return u&&u!==moi&&a.indexOf(u)===i}).slice(0,80), chg=false;
   await Promise.all(L.map(async function(u){
@@ -105019,6 +105053,7 @@ async function cmlLire(uids,force){
 
 /* ── L'anneau : dans le rail des stories (sfStoriesHTML de fil.js), la photo du profil et les cartes d'Explorer ── */
 function cmlStoryHTML(u){
+  if(!cmlPermis())return '';
   var moi=u===cmlUid(), doc=cmlDoc(u)||{}, noms=typeof sf!=='undefined'&&sf&&sf.noms||{};
   var nom=moi?'Ta séance':(doc.p||noms[u]||'Un trader'), del=Number(doc.del)||5;
   var av=typeof cmAv==='function'?cmAv(u,moi?(noms[u]||doc.p||'Moi'):nom,'l',false):'';
@@ -105048,7 +105083,7 @@ function cmlMajVue(){
 }
 // La Communauté ouverte : les directs de tes abonnements, relus chaque minute.
 function cmlSuivre(){
-  if(typeof currentView==='undefined'||currentView!=='commu')return;
+  if(typeof currentView==='undefined'||currentView!=='commu'||!cmlPermis())return;
   var L=cmlSuivis();
   if(L.length)cmlLire(L).then(function(){cmlMajVue()}).catch(function(){});
   if(!CML.suiviT)CML.suiviT=setInterval(function(){if(document.visibilityState!=='hidden')try{cmlSuivre()}catch(_){}},60000);
@@ -105069,6 +105104,7 @@ function cmlSuivre(){
 
 /* ── Les réglages (Modifier le profil → Confidentialité) ── */
 function cmlReglagesHTML(v){
+  if(!cmlPermis())return '';
   var R=cmlReg(), on=v?v('direct',R.on):R.on, del=String(v?v('directDel',String(R.del)):R.del), net=v?v('directNet',R.net):R.net;
   if(CML_DELAIS.indexOf(Number(del))<0)del='5';
   return '<div class="cm-e-live'+(on?' on':'')+'">'
@@ -105097,6 +105133,7 @@ function cmlReglagesMaj(){
 }
 // Allumer, c'est vérifier tout de suite que la règle laisse écrire ; éteindre, c'est refermer le direct à l'instant.
 async function cmlApresReglages(avant,apres){
+  if(!cmlPermis())return;
   avant=avant||{on:false,del:5,net:false};
   if(apres.on){
     if(avant.on&&avant.del===apres.del&&avant.net===apres.net&&!CML.ko)return;
@@ -105125,6 +105162,7 @@ function cmlTrades(doc){
 function cmlPos(doc){var s=doc&&doc.pos?String(doc.pos):'';if(!s)return null;var q=s.split('|');var e=Number(q[0]);if(!isFinite(e))return null;
   return {e:e,ent:Number(q[1]),sens:q[2]==='S'?'S':'L',qty:Number(q[3])||1}}
 async function cmlVoir(uid){
+  if(!cmlPermis())return;
   var x=CML.vus[uid];if(!x||!x.doc)await cmlLire([uid],true);
   var doc=cmlDoc(uid);if(!doc)return;
   CML.ouvert={uid:uid,avant:document.activeElement};
@@ -107867,6 +107905,11 @@ var PS_SRC={
   b:{l:'Défis et succès',g:1,max:1e9,ic:'trophee'}
 };
 var PS_SRC_DONNEES=['dsc','dp','eq','jr','sv','pay','chal'];
+/* La séance vérifiée (sv), le premier pas « Relie un compte à Tradovate » (pp-tvx) et le succès « L'œil d'Argus » (verif)
+   viennent de la synchro, qui n'est qu'au compte de Hichem (tvvVoir, outils/tradovate/verifiee.js ; 31 octobre 2026) : pour
+   un autre membre, ils ne se montrent ni ne se comptent. */
+function psSynchro(){return typeof tvvVoir==='function'&&tvvVoir()}
+var PS_SYNCHRO={sv:1,'pp-tvx':1,verif:1};
 
 /* ═══ LA RARETÉ ET LES COFFRES ═══ */
 var PS_RARE={
@@ -108169,7 +108212,7 @@ function psDefis(){
   var jour=psDefisJour(auj).map(function(x){return etat(x,psCompte(C,x.src,auj,auj),J.ok)});
   var sem=psDefisSem(lun).map(function(x){return etat(x,psCompte(C,x.src,lun,auj<fin7?auj:fin7),W.ok)});
   var m0=psDefiMois(mk), mois=etat(m0,psCompte(C,m0.src,mDe,auj<mFin?auj:mFin),M.ok);
-  var pp=PS_PP.map(function(x){var ok=false;try{ok=!!x.ok(C)}catch(e){}return {x:x,fait:ok,pris:((P.def.pp)||[]).indexOf(x.id)>=0}});
+  var pp=PS_PP.filter(function(x){return psSynchro()||!PS_SYNCHRO[x.id]}).map(function(x){var ok=false;try{ok=!!x.ok(C)}catch(e){}return {x:x,fait:ok,pris:((P.def.pp)||[]).indexOf(x.id)>=0}});
   return {jour:jour,sem:sem,mois:mois,pp:pp,
     jourTout:jour.every(function(e){return e.pris}),jourToutPris:!!J.tout,semTout:sem.every(function(e){return e.pris}),semToutPris:!!W.tout,
     finJour:psDec(auj,1),finSem:psDec(lun,7),finMois:psDec(mFin,1)};
@@ -108233,7 +108276,7 @@ function psLikesRecus(){
 }
 function psSucces(){
   var C=psCalc();if(!C)return null;
-  return PS_SUC.map(function(s){
+  return PS_SUC.filter(function(s){return psSynchro()||!PS_SYNCHRO[s.id]}).map(function(s){
     var v=0;try{v=Number(s.v(C))||0}catch(e){}
     var atteint=s.p.filter(function(x){return v>=x}).length, pris=Math.min(atteint,Number(C.P.suc[s.id])||0), suiv=s.p[atteint];
     return {s:s,v:v,atteint:atteint,pris:pris,suiv:suiv,p:suiv?Math.min(1,v/suiv):1,pret:atteint>pris};
@@ -108682,12 +108725,13 @@ function psCarteHTML(o){
     +(N?'<div class="ps-tc-xp"><span class="ps-tc-xp-t"><b>'+psNb(N.g)+'</b> alpha · '+esc(S.nom)+'</span>'
       +'<span class="ps-tc-xp-p" role="img" aria-label="'+(N.max?'Niveau maximal':'Niveau '+(N.n+1)+' dans '+psNb(N.reste)+' alpha')+'"><i style="--p:'+N.p.toFixed(3)+'"></i></span>'
       +'<span class="ps-tc-xp-s">'+(N.max?'Niveau maximal':'Niveau '+(N.n+1)+' dans '+psNb(N.reste))+'</span></div>':'')
-    +((o.k||[]).length?'<div class="ps-tc-k">'+o.k.map(function(x){return '<span><b>'+esc(String(x[1]))+'</b><em>'+esc(x[0])+'</em></span>'}).join('')+'</div>':'')
+    +((o.k||[]).length?'<div class="ps-tc-k'+(o.k.length===3?' k3':'')+'">'+o.k.map(function(x){return '<span><b>'+esc(String(x[1]))+'</b><em>'+esc(x[0])+'</em></span>'}).join('')+'</div>':'')
     +(qq?'<q class="ps-cit ps-tc-q">'+esc(qq.nom)+'</q>':'')
     +'<span class="ps-tc-m" aria-hidden="true"><svg viewBox="0 0 120 120"><use href="#jd-seal"/></svg>MINOTOR</span>'
   +'</div>';
 }
 function psNb(n){return Math.round(Number(n)||0).toLocaleString('fr-FR')}
+function psSynchroCarte(){return typeof psSynchro==='function'&&psSynchro()}
 // La carte d'un trader, d'après ce qu'on sait de lui (soi : le calcul d'ici ; les autres : leur profil public).
 function psCarteDe(uid,cls){
   var p=typeof psDe==='function'?psDe(uid):null, u=((typeof soc!=='undefined'&&soc.public)||[]).find(function(x){return x&&x.uid===uid})||{};
@@ -108695,11 +108739,14 @@ function psCarteDe(uid,cls){
   var st=u.stats||{}, k=[];
   if(p&&p.moi&&typeof psCalc==='function'){
     var C=psCalc(), d=getUserData()||{}, s=typeof socStats==='function'?socStats(d):{};st=s;
-    k=[['Payouts certifiés',s.nPay||0],['Challenges validés',s.val||0],['Fils d’Ariane',C.fils],['Séances vérifiées',C.D.vie.verif]];
+    k=[['Payouts certifiés',s.nPay||0],['Challenges validés',s.val||0],['Fils d’Ariane',C.fils]];
+    // Les séances vérifiées (la synchro) : seulement pour qui l'a (Hichem, psSynchro de pass-donnees.js).
+    if(psSynchroCarte())k.push(['Séances vérifiées',C.D.vie.verif]);
     return psCarteHTML({uid:uid,pseudo:nom,n:C.N.n,N:C.N,eq:p.eq,k:k,moi:1,cls:cls});
   }
   var sv=0;Object.keys(st.jours||{}).forEach(function(i){if(Number((st.jours[i]||{}).sv)>0)sv++});
-  k=[['Payouts certifiés',Number(st.nPay)||0],['Challenges validés',Number(st.val)||0],['Fils d’Ariane',p?p.f||0:0],['Séances vérifiées',sv]];
+  k=[['Payouts certifiés',Number(st.nPay)||0],['Challenges validés',Number(st.val)||0],['Fils d’Ariane',p?p.f||0:0]];
+  if(psSynchroCarte())k.push(['Séances vérifiées',sv]);
   return psCarteHTML({uid:uid,pseudo:nom,n:p?p.n:0,g:p&&p.n?p.g:null,eq:p?p.eq:{},k:k,cls:cls});
 }
 
@@ -109022,7 +109069,7 @@ function psGrandesHTML(C){
   }).join('')+'</div>';
 }
 function psSourcesHTML(){
-  return '<ul class="ps-src">'+Object.keys(PS_SRC).filter(function(k){return k!=='b'}).map(function(k){var S=PS_SRC[k];
+  return '<ul class="ps-src">'+Object.keys(PS_SRC).filter(function(k){return k!=='b'&&(k!=='sv'||(typeof psSynchro==='function'&&psSynchro()))}).map(function(k){var S=PS_SRC[k];
     return '<li><span class="ps-tu">'+psI(S.ic)+'</span><span class="ps-src-l">'+esc(S.l)+'</span><span class="ps-src-v"><b>+'+S.g+'</b>'+(S.max<1e8&&S.max>S.g?'<em>jusqu’à '+S.max+' par jour</em>':'')+'</span></li>'}).join('')+'</ul>';
 }
 function psPisteCaler(neuf,doux){
@@ -114330,11 +114377,14 @@ function dbfVocal(i){if(typeof vxDemarrer==='function')vxDemarrer('f',i)}
 /* ── La fin de séance (synchro Tradovate) : une notification « Ta séance est prête » ── */
 // Appelée par la synchro à chaque lot rangé : 20 minutes sans nouveau trade sur ce compte, la séance est finie.
 function dbfVeiller(k,iso){
+  // (la synchro n'est qu'au compte de Hichem, tvxAutorise de sync.js : pour un autre membre, pas de « Ta séance est prête »)
+  if(!(typeof tvxAutorise==='function'&&tvxAutorise()))return;
   if(!k||!iso||typeof dsvDec==='function'&&iso<dsvDec(todayISO(),-1))return;   // un relevé ancien n'est pas une séance qui finit
   clearTimeout(DBF.t[k]);
   DBF.t[k]=setTimeout(function(){dbfFin(k,iso)},DBF_FIN);
 }
 function dbfFin(k,iso){
+  if(!(typeof tvxAutorise==='function'&&tvxAutorise()))return;
   var data=getUserData();if(!data||!data.accounts||!data.accounts[k])return;
   var cle=k+'|'+iso;if(DBF.vus[cle])return;
   var acc=data.accounts[k],ph=(acc.phase||'challenge')==='funded'?'funded':'challenge',pd=acc[ph],i=-1;
@@ -114751,7 +114801,7 @@ async function styOuvrir(i,k,ph){
   await styImage();
   var M=await styModele(k,ph,i);
   if(!document.getElementById('sty')||!ov.classList.contains('on'))return;
-  if(!M){ov.innerHTML='<div class="sty-f" role="dialog" aria-modal="true" aria-labelledby="sty-t"><header class="sty-tete"><b id="sty-t">Ta story</b><button type="button" class="sty-x" onclick="styFermer()" aria-label="Fermer">'+(stySF('xmark')||'×')+'</button></header><p class="sty-vide">Cette séance n’a pas de trades : il faut son relevé (ou la synchro Tradovate) pour la rejouer.</p></div>';return}
+  if(!M){ov.innerHTML='<div class="sty-f" role="dialog" aria-modal="true" aria-labelledby="sty-t"><header class="sty-tete"><b id="sty-t">Ta story</b><button type="button" class="sty-x" onclick="styFermer()" aria-label="Fermer">'+(stySF('xmark')||'×')+'</button></header><p class="sty-vide">Cette séance n’a pas de trades : il faut son relevé'+(typeof tvxAutorise==='function'&&tvxAutorise()?' (ou la synchro Tradovate)':'')+' pour la rejouer.</p></div>';return}
   STY.M=M;
   if(!M.pseudo)STY.o.pseudo=false;
   styRendre();
@@ -116218,7 +116268,7 @@ var DICO_TERMES=[
     ['p','La mémoire réécrit vite une séance : un trade raté devient « évident » une fois la suite connue ([[biais-retrospectif|biais rétrospectif]]). Note ta séance le jour même, en quelques lignes, avant de regarder ce que le prix a fait ensuite.'],
     ['h','Noter l’exécution, pas le résultat'],
     ['p','Un trade gagnant hors du plan est une erreur qui a eu de la chance ; un trade perdant dans le plan est un trade réussi. Ta note sur 10 juge ce que tu contrôles : l’entrée prévue, la taille, le stop, la sortie.'],
-    ['i','minotor','Dans chaque séance de ta fiche de compte : tes notes, ta note sur 10, tes vocaux et ta vidéo. Avec un relevé (ou la synchro Tradovate), le débrief s’écrit tout seul : tes chiffres, tes règles, ce qui change de tes habitudes.']
+    ['i','minotor','Dans chaque séance de ta fiche de compte : tes notes, ta note sur 10, tes vocaux et ta vidéo. Avec un relevé, le débrief s’écrit tout seul : tes chiffres, tes règles, ce qui change de tes habitudes.']
   ],
   a:['Ton journal garde ce que ta plateforme ne sait pas : le pourquoi.','Note ta séance le jour même, avant de connaître la suite.','Juge ton exécution, pas le résultat.'],
   q:[['Que noter en priorité, au-delà du résultat ?',['Si tu as suivi ton plan, et pourquoi tu es entré','La couleur de tes bougies','Le résultat des autres traders'],0,'Le pourquoi et le plan permettent de séparer erreurs et malchance.'],
@@ -134842,6 +134892,14 @@ function swuProfilMaj(){
  * Protocole (voir extension/tradovate-minotor/minotor.js) :
  *   page → ext : {source:'minotor-tvx-page', type:'whois'|'ready'|'ack'}
  *   ext → page : {source:'minotor-tvx-ext',  type:'hello'|'comptes'|'lot'}
+ *
+ * Réservée au compte de Hichem (demande de l'utilisateur, 31 octobre 2026 : « enlève la synchro tradovate, ça c'est
+ * que pour hichemgff@gmail.com ») : tvxAutorise() est vrai seulement quand le membre connecté est hichemgff@gmail.com.
+ * Pour tout autre membre — l'autre admin compris, et quoi qu'il ait installé —, rien de la synchro ne tourne ni ne se
+ * voit : ni écoute ni poignée de main avec l'extension (elle ne reçoit jamais « ready »), ni panneau, ni bulle, ni
+ * notification de la synchro (celles qu'un passage d'avant a laissées dans la cloche partent), ni horloge de la position,
+ * ni direct, ni sceau « Vérifiée » (verifiee.js, et chaque module qui les montre, lisent ce même prédicat). Ce qui marche
+ * avec le relevé CSV reste à tout le monde.
  */
 (function () {
   'use strict';
@@ -134855,6 +134913,20 @@ function swuProfilMaj(){
     try { if (typeof currentUser !== 'undefined' && currentUser && currentUser.uid) return currentUser.uid; } catch (e) {}
     return (window.currentUser && window.currentUser.uid) || '';
   }
+
+  /* ── Qui a la synchro : le seul compte de Hichem ── */
+  var TVX_EMAILS = ['hichemgff@gmail.com'];
+  // L'adresse du membre connecté, en minuscules et sans espaces ('' tant que personne n'est connecté). Le « let
+  // currentUser » d'index.html, jamais window.currentUser : une propriété posée sur window ne donne pas la synchro.
+  function tvxEmail() {
+    var e = '';
+    try { if (typeof currentUser !== 'undefined' && currentUser && currentUser.email) e = currentUser.email; } catch (_) {}
+    return String(e || '').replace(/\s+/g, '').toLowerCase();
+  }
+  function tvxAutorise() { var e = tvxEmail(); return !!e && TVX_EMAILS.indexOf(e) >= 0; }
+  window.tvxAutorise = tvxAutorise;
+  // Un membre connecté qui n'a pas la synchro (avant la connexion, on ne sait pas encore qui c'est).
+  function horsSynchro() { return !!tvxEmail() && !tvxAutorise(); }
 
   /* ── La conversion d'une ligne de l'extension au format de tvLire ──
      Une ligne : {id:'buyFillId-sellFillId', sym, q, pa (buyPrice), pv (sellPrice),
@@ -134891,7 +134963,9 @@ function swuProfilMaj(){
   window.tvDepuisExt = tvDepuisExt;
 
   /* ── Le dialogue avec l'extension ── */
+  // Rien ne part vers l'extension (whois, ready, accusés) tant que le membre connecté n'est pas Hichem.
   function versExt(type, extra) {
+    if (!tvxAutorise()) return;
     try { window.postMessage(Object.assign({ source: 'minotor-tvx-page', type: type }, extra || {}), window.location.origin); } catch (e) {}
   }
   // Les comptes Tradovate reliés (acc.tvx) : la carte compte Minotor par clé env|id, et la liste à recevoir.
@@ -134903,27 +134977,36 @@ function swuProfilMaj(){
     });
     return { map: map, envoyer: envoyer };
   }
-  function envoyerReady() { if (TVX.ext && on() && uid()) versExt('ready', { uid: uid(), envoyer: liens().envoyer }); }
+  function envoyerReady() { if (TVX.ext && on() && uid() && tvxAutorise()) versExt('ready', { uid: uid(), envoyer: liens().envoyer }); }
+  function marquerExt() { try { document.documentElement.dataset.tvxExt = '1'; } catch (e) {} }
 
   function surMessage(ev) {
     if (ev.source !== window) return;
     var d = ev.data;
     if (!d || d.source !== 'minotor-tvx-ext') return;
+    // Un membre connecté qui n'a pas la synchro : on cesse d'écouter, et rien de ce que dit l'extension n'est gardé.
+    if (horsSynchro()) { tvxArreter(); return; }
+    // Avant la connexion (on ne sait pas encore qui c'est), on retient seulement que l'extension est là et les comptes
+    // qu'elle a vus (elle ne les redit plus ensuite) ; tvxDemarrer s'en sert pour Hichem, les efface pour les autres.
+    var connu = !!uid();
     if (d.type === 'hello') {
       TVX.ext = true;
-      try { document.documentElement.dataset.tvxExt = '1'; } catch (e) {}
+      if (!connu) return;
+      marquerExt();
       envoyerReady();
       rafraichirPanneau();
       return;
     }
     if (d.type === 'comptes') {
       (d.liste || []).forEach(function (c) { if (c && c.cle) TVX.vus[c.cle] = c; });
+      if (!connu) return;
       rafraichirPanneau();
       proposerLiaison();
       return;
     }
-    // Avant la connexion, un lot ou un relevé n'a pas encore de compte où aller : l'extension les réoffre au « whois » de la connexion.
-    if (!uid() && (d.type === 'lot' || d.type === 'histo')) return;
+    // Avant la connexion, un lot, un relevé, un solde ou une position n'a pas encore de compte où aller : l'extension
+    // les réoffre au « whois » de la connexion.
+    if (!connu) return;
     if (d.type === 'lot') {
       // Un lot à la fois : deux tirages rapprochés ne rangent jamais deux fois le même trade.
       TVX.file = (TVX.file || Promise.resolve()).then(function () { return appliquerLot(d.lot); })
@@ -134943,13 +135026,14 @@ function swuProfilMaj(){
   }
 
   function recevoirSoldes(S) {
-    if (!on()) return;
+    if (!on() || !tvxAutorise()) return;
     Object.keys(S).forEach(function (cle) {
       var nom = compteDe(cle); if (!nom || !Array.isArray(S[cle])) return;
       if (typeof window.tvpSoldes === 'function') { try { window.tvpSoldes(nom, S[cle]); } catch (e) { console.error('Synchro Tradovate (solde) :', e); } }
     });
   }
   function recevoirPositions(P) {
+    if (!tvxAutorise()) return;
     TVX.positions = TVX.positions || {};
     var recu = Date.now();
     Object.keys(P).forEach(function (cle) {
@@ -134963,7 +135047,7 @@ function swuProfilMaj(){
      2 min 30 sans nouvelles, il est fermé et on ne sait plus rien). */
   window.tvxPositions = function () {
     var out = [], m = Date.now();
-    if (!on()) return out;
+    if (!on() || !tvxAutorise()) return out;
     Object.keys(TVX.positions || {}).forEach(function (cle) {
       var x = TVX.positions[cle];
       if (!x || m - x.recu > 150000) return;
@@ -134990,7 +135074,7 @@ function swuProfilMaj(){
 
   /* ── L'arrivée d'un lot ── */
   async function appliquerLot(lot) {
-    if (!lot || !on()) return;                          // synchro coupée : les trades attendent dans l'extension
+    if (!lot || !on() || !tvxAutorise()) return;        // synchro coupée (ou pas la sienne) : les trades attendent dans l'extension
     var cle = lot.env + '|' + lot.cid;
     TVX.vus[cle] = Object.assign({}, TVX.vus[cle], { env: lot.env, id: lot.cid, nom: lot.cnom, cle: cle });
     var nom = compteDe(cle);
@@ -135061,7 +135145,7 @@ function swuProfilMaj(){
      (tvLire) : les paires d'exécutions portent les mêmes identifiants que le direct
      et qu'un CSV déposé, donc rien n'est jamais compté deux fois. */
   async function appliquerHisto(h) {
-    if (!h || !h.csv || !on()) return;
+    if (!h || !h.csv || !on() || !tvxAutorise()) return;
     var nom = compteParNom(h.env, String(h.compte || ''));
     if (!nom) { return; }                               // pas (encore) relié : on n'accuse pas, le relevé attend
     if (typeof tvLire !== 'function') return;
@@ -135162,7 +135246,7 @@ function swuProfilMaj(){
   // Une bulle discrète quand un compte Tradovate inconnu apparaît.
   var proposeFait = {};
   function proposerLiaison() {
-    if (!on() || !uid()) return;
+    if (!on() || !uid() || !tvxAutorise()) return;
     var l = liens().map;
     Object.keys(TVX.vus).forEach(function (cle) {
       if (l[cle] || proposeFait[cle] || (ignores()[cle])) return;
@@ -135177,6 +135261,7 @@ function swuProfilMaj(){
 
   /* ── Les liaisons ── */
   async function tvxLier(cle, nom) {
+    if (!tvxAutorise()) return;
     var d = getUserData(); if (!d || !d.accounts[nom]) return;
     var p = cle.split('|'), env = p[0], id = Number(p[1]) || p[1];
     // Un compte Tradovate ne va qu'à un seul compte Minotor : on défait une liaison concurrente.
@@ -135195,15 +135280,18 @@ function swuProfilMaj(){
   window.tvxLier = function (sel) { var cle = sel.getAttribute('data-cle'); var nom = sel.value; if (nom) tvxLier(cle, nom); };
   window.tvxLierCle = function (cle, nom) { return tvxLier(cle, nom); };   // liaison directe (tests, futur)
   window.tvxDelier = async function (nom) {
+    if (!tvxAutorise()) return;
     var d = getUserData(); if (!d || !d.accounts[nom] || !d.accounts[nom].tvx) return;
     if (typeof jdConfirmer === 'function' && !await jdConfirmer({ titre: 'Délier ce compte de Tradovate ?', texte: 'Les trades déjà reçus restent dans son carnet. Les nouveaux ne seront plus synchronisés.', ok: 'Délier' })) return;
     delete d.accounts[nom].tvx; await saveUserData(d); envoyerReady(); rafraichirPanneau();
   };
   window.tvxIgnorer = async function (cle) {
+    if (!tvxAutorise()) return;
     var d = getUserData(); if (!d) return; d.tvsync = d.tvsync || {}; d.tvsync.ignores = d.tvsync.ignores || {}; d.tvsync.ignores[cle] = 1;
     await saveUserData(d); rafraichirPanneau();
   };
   window.tvxActiver = function (btn) {
+    if (!tvxAutorise()) return;
     var v = !on(); setOn(v); if (btn) { btn.classList.toggle('on', v); btn.setAttribute('aria-checked', String(v)); }
     if (v) envoyerReady(); else versExt('ready', { uid: uid(), envoyer: [] });
     rafraichirPanneau();
@@ -135242,10 +135330,12 @@ function swuProfilMaj(){
       + (env === 'live' ? 'Tradovate live' : 'Tradovate démo') + '</span>';
   }
   function tvSyncProfilHTML() {
+    // La synchro est celle de Hichem seulement : pour tout autre membre, pas même le panneau (ni son nom).
+    if (!tvxAutorise()) return '';
     var d = (typeof getUserData === 'function') ? getUserData() : null;
     if (!d) return '';
     var relies = Object.keys(d.accounts || {}).filter(function (n) { return d.accounts[n].tvx; });
-    // Avant le lancement public, un membre sans l'extension ne voit rien (les admins, si).
+    // Sans l'extension ni compte relié, le panneau ne s'affiche que pour un admin (Hichem l'est).
     if (!TVX.ext && !relies.length && !(typeof adminAutorise === 'function' && adminAutorise())) return '';
     var vus = Object.keys(TVX.vus).filter(function (cle) { return !relies.some(function (n) { return (d.accounts[n].tvx.env + '|' + d.accounts[n].tvx.id) === cle; }) && !ignores()[cle]; });
     var actif = on();
@@ -135314,19 +135404,50 @@ function swuProfilMaj(){
 
   /* ── Démarrage ── */
   function tvxDemarrer() {
+    // Un autre membre que Hichem : la synchro n'existe pas pour lui (elle s'arrête, l'extension n'apprend rien).
+    if (!tvxAutorise()) { tvxArreter(); return; }
+    if (TVX.ext) marquerExt();
     if (TVX.demarre) { envoyerReady(); return; }
     TVX.demarre = true;
     ecouter();
     versExt('whois');
     // L'extension peut se charger après nous : on redemande une fois.
     setTimeout(function () { versExt('whois'); }, 1500);
+    // Les comptes que l'extension avait donnés avant la connexion : à relier, ou proposés à la création.
+    if (Object.keys(TVX.vus).length) { rafraichirPanneau(); proposerLiaison(); }
   }
   window.tvxDemarrer = tvxDemarrer;
+  /* La synchro à l'arrêt, pour un membre qui ne l'a pas : on cesse d'écouter l'extension et on oublie ce qu'elle a dit
+     avant la connexion (sa présence, ses comptes, ses positions). Rien ne lui est envoyé. */
+  function tvxArreter() {
+    if (TVX.ecoute) { window.removeEventListener('message', surMessage, false); TVX.ecoute = false; }
+    TVX.ext = false; TVX.vus = {}; TVX.positions = {}; TVX.demarre = false;
+    try { delete document.documentElement.dataset.tvxExt; } catch (e) {}
+    var b = document.getElementById('tvx-banc'); if (b) b.remove();
+  }
+  window.tvxArreter = tvxArreter;
   // On écoute l'extension dès le chargement, AVANT la connexion : elle donne les comptes Tradovate vus
   // dès que la page est prête, et ne les redonne plus ensuite (bug du 18 octobre 2026 : un onglet Tradovate
-  // déjà ouvert, la page Minotor rechargée → « en attente de ton onglet Tradovate » pour toujours).
+  // déjà ouvert, la page Minotor rechargée → « en attente de ton onglet Tradovate » pour toujours). Avant la connexion,
+  // rien n'est envoyé ni montré ; un membre connecté qui n'est pas Hichem arrête tout (surMessage, tvxDemarrer).
   function ecouter() { if (TVX.ecoute) return; TVX.ecoute = true; window.addEventListener('message', surMessage, false); }
   ecouter();
+
+  /* Les notifications de la synchro (un nouveau compte Tradovate, un payout vu dans le solde, la fin d'une séance que la
+     synchro a vue) : seulement pour qui a la synchro. Pour un autre membre connecté, celles qu'un passage d'avant a
+     laissées dans la cloche en partent — ni dans la liste, ni dans le compte de la pastille, ni en bulle. L'état des
+     notifications (notifEtat, outils/barre/barre.js) est la seule source de la cloche : c'est là qu'on les retire. */
+  var TVX_NOTIFS = { 'tvx-compte': 1, 'tvx-payout': 1, 'debrief': 1 };
+  function tvxNotifPropre(N) {
+    if (!N || !Array.isArray(N.liste) || !horsSynchro()) return N;
+    if (N.liste.some(function (x) { return x && TVX_NOTIFS[x.t]; })) N.liste = N.liste.filter(function (x) { return !(x && TVX_NOTIFS[x.t]); });
+    return N;
+  }
+  window.tvxNotifPropre = tvxNotifPropre;
+  (function () {
+    var oN = window.notifEtat;
+    if (typeof oN === 'function') window.notifEtat = function () { return tvxNotifPropre(oN.apply(this, arguments)); };
+  })();
   // Au cas où la page est déjà prête et connectée.
   if (document.readyState !== 'loading') setTimeout(function () { if (uid()) tvxDemarrer(); }, 300);
 })();
@@ -135337,8 +135458,13 @@ function swuProfilMaj(){
    La provenance d'un trade du carnet, posée par outils/tradovate/sync.js : o:'x' = le flux en direct de la synchro,
    o:'h' = l'historique capté par la synchro (le relevé « Performance » que le trader ouvre dans Tradovate). Un relevé
    déposé à la main (un fichier CSV, qu'on peut retoucher), une saisie ou un trade d'autrefois n'en ont pas ; mais un
-   trade du relevé que la synchro redit ensuite à l'identique le devient (tvxConfirmer). */
-function tvvTrade(t){return !!t&&(t.o==='x'||t.o==='h')}
+   trade du relevé que la synchro redit ensuite à l'identique le devient (tvxConfirmer).
+   La synchro n'est qu'au compte de Hichem (tvxAutorise, sync.js ; 31 octobre 2026) : pour tout autre membre connecté,
+   aucun trade ne compte comme venu de Tradovate — aucune séance vérifiée, rien de vérifié publié (le 12e champ des
+   trades partagés, g.v et s.v, stats.jours[jour].sv), et aucun sceau « Vérifiée » nulle part, pas même sur la séance
+   d'un autre (tvvVoir, que lisent aussi la Communauté et le Classement). */
+function tvvVoir(){return typeof tvxAutorise==='function'&&tvxAutorise()}
+function tvvTrade(t){return !!t&&(t.o==='x'||t.o==='h')&&tvvVoir()}
 /* Des trades : combien viennent de Tradovate ; v = tous. */
 function tvvLot(L){
   L=L||[];var n=0;L.forEach(function(t){if(tvvTrade(t))n++});
@@ -135382,6 +135508,7 @@ function tvvDe(k,ph,i){
    stats.jours[jour].sv ; le Classement et le profil les comptent). */
 function tvvJours(d,lim){
   var out={};
+  if(!tvvVoir())return out;
   Object.keys((d&&d.accounts)||{}).forEach(function(k){
     var a=d.accounts[k];
     ['challenge','funded'].forEach(function(ph){
@@ -135410,12 +135537,13 @@ function tvvTip(R){
    l'ancien thème, sans le jeu de symboles, un sceau dessiné (le sceau blanc, la coche sombre). */
 var TVV_SCEAU='<svg class="tvv-s" viewBox="0 0 24 24" aria-hidden="true"><path class="p" d="M12 2l2.4 1.8 3-.2.9 2.9 2.5 1.7-1 2.8 1 2.8-2.5 1.7-.9 2.9-3-.2L12 22l-2.4-1.8-3 .2-.9-2.9-2.5-1.7 1-2.8-1-2.8 2.5-1.7.9-2.9 3 .2z"/><path class="c" d="M8.6 12.2l2.3 2.3 4.6-4.8"/></svg>';
 function tvvSceau(cls){
+  if(!tvvVoir())return '';
   if(typeof jdSF==='function'&&typeof JD_SF==='object'&&JD_SF&&JD_SF.checkmark_seal)return jdSF('checkmark_seal','tvv-s'+(cls?' '+cls:''));
   return cls?TVV_SCEAU.replace('class="tvv-s"','class="tvv-s '+cls+'"'):TVV_SCEAU;
 }
 /* La pastille « Vérifiée » : grise, le sceau blanc ; sa bulle dit d'où viennent les trades (un lecteur d'écran l'entend). */
 function tvvPastille(R,cls){
-  if(!R||!R.v)return '';
+  if(!R||!R.v||!tvvVoir())return '';
   var t=tvvTip(R);
   return '<span class="tvv'+(cls?' '+cls:'')+'" role="img" aria-label="'+esc(t)+'" data-tip="'+esc(t)+'">'+tvvSceau()+'<span>Vérifiée</span></span>';
 }
@@ -135430,6 +135558,8 @@ function tvvPastille(R,cls){
    même compte qu'« + Ajouter compte ») et relie le compte à Tradovate (ses trades arrivent alors tout seuls). Un compte qui
    existe déjà dans Minotor se relie depuis la même feuille. */
 var TVN={cle:'',mode:'cree',f:'',p:'',t:0,type:'challenge',achat:true,lie:'',el:null,prec:null,devine:null,choixF:false};
+// La synchro n'est qu'au compte de Hichem (tvxAutorise, sync.js) : pour un autre membre, rien ne se propose ni ne s'ouvre.
+function tvnVoir(){return typeof tvxAutorise==='function'&&tvxAutorise()}
 
 /* ── Deviner la prop firm, la phase et la taille d'après le compte Tradovate ── */
 // Les noms qu'on lit dans les comptes des prop firms (un préfixe sûr, ou le nom de la firme) ; le reste se choisit.
@@ -135485,6 +135615,7 @@ function tvnSF(n,c){return typeof jdSF==='function'&&typeof JD_SF==='object'&&JD
 
 /* ── La proposition : la cloche (et sa bulle), une fois par compte ── */
 function tvnProposer(cle,c){
+  if(!tvnVoir())return true;   // (vrai : sync.js n'a pas de bulle à montrer à la place)
   var data=typeof getUserData==='function'?getUserData():null;
   if(!data||typeof notifEtat!=='function')return false;
   var N=notifEtat(data);N.nv=N.nv&&typeof N.nv==='object'?N.nv:{};
@@ -135503,6 +135634,7 @@ function tvnProposer(cle,c){
 /* ── La feuille ── */
 function tvnCalme(){return document.documentElement.classList.contains('v2-calme')||!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)}
 function tvnOuvrir(cle){
+  if(!tvnVoir())return;
   var c=(window.TVX&&TVX.vus&&TVX.vus[cle])||null;
   if(!c){var p=String(cle||'').split('|');c={cle:cle,env:p[0],id:Number(p[1])||p[1],nom:p[1]||''}}
   tvnFermer(true);
@@ -135650,6 +135782,7 @@ function tvnLieHTML(){
 
 /* ── Les gestes ── */
 async function tvnCreer(){
+  if(!tvnVoir())return;
   var f=tvnFirme(TVN.f),p=tvnFormule(),t=tvnTaille(),R=tvnReglages(),cle=TVN.cle;
   if(!f||!p||!t||!R){TVN.msg='Choisis la prop firm, la formule et la taille.';tvnRendre();return}
   var d=getUserData(), avant={};Object.keys(d.accounts||{}).forEach(function(k){avant[k]=1});
@@ -135672,6 +135805,7 @@ async function tvnCreer(){
   tvnBulle('Compte créé et relié · '+(typeof nomDe==='function'?nomDe(k):k),TVN.achat&&R.prix>0?'Son achat ('+tvnUsd(R.prix)+') est dans ta comptabilité. Ses trades arriveront tout seuls.':'Ses trades arriveront tout seuls.');
 }
 async function tvnRelier(){
+  if(!tvnVoir())return;
   var cle=TVN.cle,k=TVN.lie;if(!k)return;
   tvnFermer();
   if(typeof tvxLierCle==='function')await tvxLierCle(cle,k);
@@ -135679,6 +135813,7 @@ async function tvnRelier(){
   tvnBulle('Compte relié · '+(typeof nomDe==='function'?nomDe(k):k),'Ses trades arriveront tout seuls.');
 }
 async function tvnIgnorer(){
+  if(!tvnVoir())return;
   var cle=TVN.cle;tvnFermer();
   if(typeof tvxIgnorer==='function')await tvxIgnorer(cle);
   tvnRetirerNotif(cle);
@@ -135711,6 +135846,9 @@ function tvnBulle(t,s){
    fenêtre « Signaler un payout » déjà remplie (signalerPayout) : le payout rejoint le compte (son cycle), la
    comptabilité (le profit split), et son certificat se dessine dans le coffre-fort. */
 var TVP_MIN=100;
+// La synchro n'est qu'au compte de Hichem (tvxAutorise, sync.js) : pour un autre membre, ni lecture du solde, ni proposition,
+// ni bandeau (même une proposition gardée d'avant), ni fenêtre depuis une notification.
+function tvpVoir(){return typeof tvxAutorise==='function'&&tvxAutorise()}
 function tvpUsd(v){var n=Math.abs(Number(v)||0),d=Math.round(n*100)%100?2:0;return '$'+n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})}
 function tvpJour(iso){var d=new Date(String(iso||'').slice(0,10)+'T12:00:00');return isNaN(d)?String(iso||''):d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}
 // Les symboles du bandeau : ceux de veille.js (la classe cvl-ic leur donne leur taille).
@@ -135749,6 +135887,7 @@ function tvpDeja(pd,m,td){
 }
 /* Les soldes d'un compte relié (sync.js) : la dernière lecture gardée, un payout proposé s'il y a lieu. */
 function tvpSoldes(nom,L){
+  if(!tvpVoir())return null;
   var d=typeof getUserData==='function'?getUserData():null, acc=d&&d.accounts&&d.accounts[nom];
   if(!acc||!acc.tvx)return null;
   var der=tvpDerniere(L);if(!der)return null;
@@ -135774,6 +135913,7 @@ function tvpSoldes(nom,L){
   return P;
 }
 function tvpNotifier(nom,P){
+  if(!tvpVoir())return;
   var data=getUserData();if(!data||typeof notifEtat!=='function')return;
   var N=notifEtat(data);N.nv=N.nv&&typeof N.nv==='object'?N.nv:{};
   var cle='tvp:'+nom+'|'+P.id;if(N.nv[cle])return;
@@ -135803,6 +135943,7 @@ function tvpEnAttente(k){
 }
 /* Le bandeau en tête de la fiche (fiche.js, comme celui de veille.js : les mêmes classes .cvl) */
 function tvpBandeauHTML(k){
+  if(!tvpVoir())return '';
   var L=tvpEnAttente(k);if(!L.length)return '';
   var P=L[L.length-1], q=String(k).replace(/'/g,'');
   return '<div class="cvl tvp" role="status" data-tvp="'+esc(P.id)+'" data-casse="non"><span class="cvl-tu ok" aria-hidden="true">'+(tvpSF('money_dollar_circle')||'$')+'</span>'
@@ -135812,6 +135953,7 @@ function tvpBandeauHTML(k){
 }
 // « L'enregistrer » : la fenêtre « Signaler un payout », déjà remplie. Enregistré, la proposition est faite.
 async function tvpEnregistrer(k,id){
+  if(!tvpVoir())return;
   var d=getUserData(),acc=d&&d.accounts&&d.accounts[k];if(!acc||!acc.tvx)return;
   var P=(acc.tvx.retraits||[]).find(function(r){return r.id===id});if(!P||typeof signalerPayout!=='function')return;
   var ret=await signalerPayout(k,{montant:P.montant,date:P.td,tvp:P.id,titre:'Payout détecté',ok:'L’enregistrer',
@@ -135837,6 +135979,7 @@ function tvpRetirerNotif(k,id){
 }
 // La notification : la fiche du compte, et la fenêtre déjà remplie.
 function tvpOuvrir(k,id){
+  if(!tvpVoir())return;
   var d=getUserData(),acc=d&&d.accounts&&d.accounts[k];if(!acc)return;
   try{if(typeof openPhase==='function')openPhase(typeof estLive==='function'&&estLive(acc)?'live':'funded')}catch(_){}
   try{openAccountPage(k)}catch(_){}

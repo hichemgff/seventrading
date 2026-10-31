@@ -72,7 +72,14 @@ await p.evaluate(D=>{setScore(D.i,6)},D);await p.waitForTimeout(500);
 B=await lire();
 ok(B&&!/Ta note sur 10/.test(B.pied),'notée : il ne reste que le vocal ('+(B&&B.pied)+')');
 
-// La fin de séance (synchro Tradovate) : « Ta séance est prête » dans la cloche, qui ouvre la séance
+// La fin de séance (synchro Tradovate) : « Ta séance est prête » dans la cloche, qui ouvre la séance — seulement pour Hichem
+// (la synchro n'est qu'à son compte, tvxAutorise, 31 octobre 2026) : un autre membre, puis l'autre admin, n'en ont pas.
+for(const em of ['t@e.fr','eyniss.bouzned@gmail.com']){
+  const n=await p.evaluate(async a=>{currentUser={uid:'u-dbf',email:a.em};window.DBF_FIN=200;dbfVeiller('A',a.auj);await new Promise(r=>setTimeout(r,500));
+    return notifEtat(getUserData()).liste.filter(e=>e.t==='debrief').length},{em,auj:D.auj});
+  ok(n===0,(em==='t@e.fr'?'un membre':'l’autre admin')+' : la fin de séance ne se signale pas (pas de « Ta séance est prête »)');
+}
+await p.evaluate(()=>{currentUser={uid:'u-dbf',email:'hichemgff@gmail.com'}});
 const nt=await p.evaluate(async D=>{
   window.DBF_FIN=200;dbfVeiller('A',D.auj);await new Promise(r=>setTimeout(r,500));
   const N=notifEtat(getUserData()),x=N.liste.find(e=>e.t==='debrief');
@@ -85,6 +92,9 @@ await p.evaluate(D=>{notifAller('debrief','A',D.auj)},D);await p.waitForTimeout(
 const ou=await p.evaluate(D=>({vue:currentView,cpt:currentAccount,ouvert:(document.getElementById('dc-'+D.i)||{classList:{contains:()=>false}}).classList.contains('open'),
   vu:(()=>{const b=document.querySelector('#dc-'+D.i+' .dbf');if(!b)return false;const r=b.getBoundingClientRect();return r.top<innerHeight&&r.bottom>0})()}),D);
 ok(ou.cpt==='A'&&ou.ouvert&&ou.vu,'un clic ouvre la fiche, la séance dépliée et son débrief : '+JSON.stringify(ou));
+// Un autre membre (sur le même appareil) : la notification de la synchro restée dans la cloche n'y est plus.
+{const r=await p.evaluate(()=>{const c=currentUser;currentUser={uid:'u-dbf',email:'t@e.fr'};const n=notifEtat(getUserData()).liste.filter(e=>e.t==='debrief').length;currentUser=c;return n});
+ ok(r===0,'pour un autre membre, « Ta séance est prête » restée dans la cloche n’y est plus');}
 
 // Pas de débrief sans relevé ; avant cinq séances, les habitudes attendent
 const sans=await p.evaluate(D=>{openAccountPage('M');return new Promise(r=>setTimeout(()=>{cptAllerSeance(0);setTimeout(()=>r(!!document.querySelector('#dc-0 .dbf')),700)},500))},D);

@@ -1029,7 +1029,7 @@ function dscCfgBiblioHTML(){
       var seul=typeof dsvSwing==='function'&&!dsvSwing()&&(cat[0]==='Routine'||cat[3]==='h'||cat[3]==='c'||cat[3]==='t');
       return '<div class="dsc-bc"><div class="cpa-lab">'+dscIco(cat[1])+cat[0]
         +(src?'<i class="cpa-lab-i">'+esc(src)+'</i>':'')
-        +(seul?'<i class="cpa-lab-i dsv-auto" data-tip="Minotor les coche tout seul le soir, d’après tes trades du jour (ton relevé ou la synchro Tradovate), preuve à l’appui.">'+dsvIco('ok')+'Se cochent seules</i>':'')
+        +(seul?'<i class="cpa-lab-i dsv-auto" data-tip="Minotor les coche tout seul le soir, d’après tes trades du jour ('+(typeof tvxAutorise==='function'&&tvxAutorise()?'ton relevé ou la synchro Tradovate':'ton relevé')+'), preuve à l’appui.">'+dsvIco('ok')+'Se cochent seules</i>':'')
         +'</div>'+(cat[3]==='c'||cat[3]==='t'?corps:'<div class="dsc-bg">'+corps+'</div>')+'</div>';
     }).join('');
 }

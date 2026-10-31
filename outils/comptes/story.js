@@ -206,7 +206,7 @@ async function styOuvrir(i,k,ph){
   await styImage();
   var M=await styModele(k,ph,i);
   if(!document.getElementById('sty')||!ov.classList.contains('on'))return;
-  if(!M){ov.innerHTML='<div class="sty-f" role="dialog" aria-modal="true" aria-labelledby="sty-t"><header class="sty-tete"><b id="sty-t">Ta story</b><button type="button" class="sty-x" onclick="styFermer()" aria-label="Fermer">'+(stySF('xmark')||'×')+'</button></header><p class="sty-vide">Cette séance n’a pas de trades : il faut son relevé (ou la synchro Tradovate) pour la rejouer.</p></div>';return}
+  if(!M){ov.innerHTML='<div class="sty-f" role="dialog" aria-modal="true" aria-labelledby="sty-t"><header class="sty-tete"><b id="sty-t">Ta story</b><button type="button" class="sty-x" onclick="styFermer()" aria-label="Fermer">'+(stySF('xmark')||'×')+'</button></header><p class="sty-vide">Cette séance n’a pas de trades : il faut son relevé'+(typeof tvxAutorise==='function'&&tvxAutorise()?' (ou la synchro Tradovate)':'')+' pour la rejouer.</p></div>';return}
   STY.M=M;
   if(!M.pseudo)STY.o.pseudo=false;
   styRendre();

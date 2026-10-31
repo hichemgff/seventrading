@@ -167,11 +167,14 @@ function dbfVocal(i){if(typeof vxDemarrer==='function')vxDemarrer('f',i)}
 /* ── La fin de séance (synchro Tradovate) : une notification « Ta séance est prête » ── */
 // Appelée par la synchro à chaque lot rangé : 20 minutes sans nouveau trade sur ce compte, la séance est finie.
 function dbfVeiller(k,iso){
+  // (la synchro n'est qu'au compte de Hichem, tvxAutorise de sync.js : pour un autre membre, pas de « Ta séance est prête »)
+  if(!(typeof tvxAutorise==='function'&&tvxAutorise()))return;
   if(!k||!iso||typeof dsvDec==='function'&&iso<dsvDec(todayISO(),-1))return;   // un relevé ancien n'est pas une séance qui finit
   clearTimeout(DBF.t[k]);
   DBF.t[k]=setTimeout(function(){dbfFin(k,iso)},DBF_FIN);
 }
 function dbfFin(k,iso){
+  if(!(typeof tvxAutorise==='function'&&tvxAutorise()))return;
   var data=getUserData();if(!data||!data.accounts||!data.accounts[k])return;
   var cle=k+'|'+iso;if(DBF.vus[cle])return;
   var acc=data.accounts[k],ph=(acc.phase||'challenge')==='funded'?'funded':'challenge',pd=acc[ph],i=-1;

@@ -217,7 +217,7 @@ function psGrandesHTML(C){
   }).join('')+'</div>';
 }
 function psSourcesHTML(){
-  return '<ul class="ps-src">'+Object.keys(PS_SRC).filter(function(k){return k!=='b'}).map(function(k){var S=PS_SRC[k];
+  return '<ul class="ps-src">'+Object.keys(PS_SRC).filter(function(k){return k!=='b'&&(k!=='sv'||(typeof psSynchro==='function'&&psSynchro()))}).map(function(k){var S=PS_SRC[k];
     return '<li><span class="ps-tu">'+psI(S.ic)+'</span><span class="ps-src-l">'+esc(S.l)+'</span><span class="ps-src-v"><b>+'+S.g+'</b>'+(S.max<1e8&&S.max>S.g?'<em>jusqu’à '+S.max+' par jour</em>':'')+'</span></li>'}).join('')+'</ul>';
 }
 function psPisteCaler(neuf,doux){

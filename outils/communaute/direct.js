@@ -24,6 +24,9 @@ function cmlUid(){try{if(typeof currentUser!=='undefined'&&currentUser&&currentU
 function cmlFb(){var F=window.fbFns;return F&&window.fbDb&&F.doc&&F.setDoc&&F.getDoc&&cmlUid()?F:null}
 function cmlRefus(e){return /permission|insufficient/i.test(String(e&&(e.code||e.message)||''))}
 function cmlReg(d){d=d||getUserData()||{};var s=d.social&&d.social.direct||{};return {on:s.on===true,del:CML_DELAIS.indexOf(Number(s.del))>=0?Number(s.del):5,net:s.net===true}}
+/* Le direct vit de la synchro, qui n'est qu'au compte de Hichem (tvxAutorise, sync.js ; 31 octobre 2026) : pour un autre
+   membre, rien — ni publier son direct, ni lire celui des autres, ni anneau, ni visionneuse, ni réglage. */
+function cmlPermis(){return typeof tvxAutorise==='function'&&tvxAutorise()}
 function cmlSyncLiee(){var d=getUserData();return !!(d&&d.accounts&&Object.keys(d.accounts).some(function(k){return d.accounts[k]&&d.accounts[k].tvx}))}
 function cmlUsd(v){var n=Math.round(Number(v)||0);return (n>0?'+':n<0?'−':'')+'$'+Math.abs(n).toLocaleString('en-US')}
 function cmlPts(v){var n=Math.round((Number(v)||0)*100)/100;return (n>0?'+':n<0?'−':'')+Math.abs(n).toLocaleString('en-US',{maximumFractionDigits:2})+' pts'}
@@ -68,6 +71,7 @@ function cmlCalcul(now){
   return {actif:!!actif,deb:isFinite(premier)?premier*1000:now,del:R.del,sym:racine||'',tr:tr,pos:pos,n:tr.length,net:R.net?Math.round(net*100)/100:null};
 }
 async function cmlPublier(force){
+  if(!cmlPermis())return;
   var R=cmlReg();
   if(!R.on&&CML.fin&&!force)return;                       // éteint, et pas de direct à refermer
   var F=cmlFb();if(!F||CML.ko)return;
@@ -92,6 +96,7 @@ async function cmlPublier(force){
 }
 function cmlDemarrer(){
   clearInterval(CML.timer);
+  if(!cmlPermis())return;
   if(cmlReg().on)CML.fin=false;                           // un direct d'avant un rechargement : le premier relevé dit ce qu'il en est
   CML.timer=setInterval(function(){try{cmlPublier()}catch(_){}},60000);
   setTimeout(function(){try{cmlPublier()}catch(_){}},2000);
@@ -105,17 +110,19 @@ function cmlMoi(doc){
 }
 
 /* ── La lecture : les traders suivis qui sont en direct ── */
-function cmlEnDirect(uid){var x=CML.vus[uid];return !!(x&&x.doc&&!x.doc.fin&&Date.now()-Number(x.doc.maj||0)<CML_FRAIS)}
-function cmlDoc(uid){var x=CML.vus[uid];return x&&x.doc||null}
+function cmlEnDirect(uid){if(!cmlPermis())return false;var x=CML.vus[uid];return !!(x&&x.doc&&!x.doc.fin&&Date.now()-Number(x.doc.maj||0)<CML_FRAIS)}
+function cmlDoc(uid){if(!cmlPermis())return null;var x=CML.vus[uid];return x&&x.doc||null}
 function cmlSuivis(){try{var P=typeof socProfil==='function'?socProfil():null;return P&&Array.isArray(P.suivis)?P.suivis.slice(0,80):[]}catch(_){return []}}
 // Qui montrer en direct : toi d'abord, puis tes abonnements.
 function cmlListe(){
+  if(!cmlPermis())return [];
   var moi=cmlUid(), L=[];
   if(moi&&cmlEnDirect(moi))L.push(moi);
   cmlSuivis().forEach(function(u){if(u&&u!==moi&&L.indexOf(u)<0&&cmlEnDirect(u))L.push(u)});
   return L;
 }
 async function cmlLire(uids,force){
+  if(!cmlPermis())return [];
   var F=window.fbFns;if(!F||!F.getDoc||!F.doc||!window.fbDb)return [];
   var now=Date.now(), moi=cmlUid(), L=(uids||[]).filter(function(u,i,a){return u&&u!==moi&&a.indexOf(u)===i}).slice(0,80), chg=false;
   await Promise.all(L.map(async function(u){
@@ -130,6 +137,7 @@ async function cmlLire(uids,force){
 
 /* ── L'anneau : dans le rail des stories (sfStoriesHTML de fil.js), la photo du profil et les cartes d'Explorer ── */
 function cmlStoryHTML(u){
+  if(!cmlPermis())return '';
   var moi=u===cmlUid(), doc=cmlDoc(u)||{}, noms=typeof sf!=='undefined'&&sf&&sf.noms||{};
   var nom=moi?'Ta séance':(doc.p||noms[u]||'Un trader'), del=Number(doc.del)||5;
   var av=typeof cmAv==='function'?cmAv(u,moi?(noms[u]||doc.p||'Moi'):nom,'l',false):'';
@@ -159,7 +167,7 @@ function cmlMajVue(){
 }
 // La Communauté ouverte : les directs de tes abonnements, relus chaque minute.
 function cmlSuivre(){
-  if(typeof currentView==='undefined'||currentView!=='commu')return;
+  if(typeof currentView==='undefined'||currentView!=='commu'||!cmlPermis())return;
   var L=cmlSuivis();
   if(L.length)cmlLire(L).then(function(){cmlMajVue()}).catch(function(){});
   if(!CML.suiviT)CML.suiviT=setInterval(function(){if(document.visibilityState!=='hidden')try{cmlSuivre()}catch(_){}},60000);
@@ -180,6 +188,7 @@ function cmlSuivre(){
 
 /* ── Les réglages (Modifier le profil → Confidentialité) ── */
 function cmlReglagesHTML(v){
+  if(!cmlPermis())return '';
   var R=cmlReg(), on=v?v('direct',R.on):R.on, del=String(v?v('directDel',String(R.del)):R.del), net=v?v('directNet',R.net):R.net;
   if(CML_DELAIS.indexOf(Number(del))<0)del='5';
   return '<div class="cm-e-live'+(on?' on':'')+'">'
@@ -208,6 +217,7 @@ function cmlReglagesMaj(){
 }
 // Allumer, c'est vérifier tout de suite que la règle laisse écrire ; éteindre, c'est refermer le direct à l'instant.
 async function cmlApresReglages(avant,apres){
+  if(!cmlPermis())return;
   avant=avant||{on:false,del:5,net:false};
   if(apres.on){
     if(avant.on&&avant.del===apres.del&&avant.net===apres.net&&!CML.ko)return;
@@ -236,6 +246,7 @@ function cmlTrades(doc){
 function cmlPos(doc){var s=doc&&doc.pos?String(doc.pos):'';if(!s)return null;var q=s.split('|');var e=Number(q[0]);if(!isFinite(e))return null;
   return {e:e,ent:Number(q[1]),sens:q[2]==='S'?'S':'L',qty:Number(q[3])||1}}
 async function cmlVoir(uid){
+  if(!cmlPermis())return;
   var x=CML.vus[uid];if(!x||!x.doc)await cmlLire([uid],true);
   var doc=cmlDoc(uid);if(!doc)return;
   CML.ouvert={uid:uid,avant:document.activeElement};

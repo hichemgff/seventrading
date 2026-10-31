@@ -35,6 +35,11 @@ await p.route('**/api/bougies**',r=>{
 const T0=Date.parse('2026-10-16T13:40:00Z');          // un vendredi, 15:40 à Paris : la séance de Wall Street
 await p.clock.setFixedTime(new Date(T0));
 await empireGros(p);await communaute(p,{});
+// Le direct vit de la synchro, qui n'est qu'au compte de Hichem (tvxAutorise, 31 octobre 2026) : le membre du test est Hichem,
+// son profil gardé public (le compte de Hichem passe sinon en privé tout seul, socPublier) ; la section 6 refait le tour avec
+// un autre membre et avec l'autre admin : pas de direct du tout.
+await p.evaluate(()=>{currentUser=Object.assign({},currentUser,{email:'hichemgff@gmail.com'});const d=getUserData();
+  d.social=Object.assign({},d.social,{prive:false});d.migrations=Object.assign({},d.migrations,{tptLive:true})});
 const C=await p.evaluate(()=>{
   const d=getUserData(), A=d.accounts, auj=todayISO(), now=Date.now();
   const act=Object.keys(A).filter(k=>A[k].phase==='challenge'&&(A[k].state||'active')==='active');
@@ -260,5 +265,32 @@ if(mobile){
   ok(V&&V.r.l>=0&&V.r.rt<=W&&V.r.b<=H&&!V.deb,'la visionneuse tient dans l’écran, rien ne déborde');
   await p.keyboard.press('Escape');
 }
+// ── 6. La synchro n'est qu'au compte de Hichem : un autre membre, puis l'autre admin, n'ont pas de direct ──
+// Ni publier le sien, ni lire celui de ceux qu'il suit (Eyniss est en direct), ni anneau, ni visionneuse, ni réglage.
+for(const em of ['t@e.fr','eyniss.bouzned@gmail.com']){
+  const qui=em==='t@e.fr'?'un membre':'l’autre admin';
+  await p.evaluate(e=>{currentUser=Object.assign({},currentUser,{email:e});tvxDemarrer();const d=getUserData();d.social.direct={on:true,del:5,net:true};
+    window.__direct=JSON.stringify(window.__db['direct/moi']||null);
+    const now=Date.now();window.__db['direct/u2']=Object.assign({},window.__db['direct/u2'],{maj:now-20000,fin:0})},em);
+  await p.evaluate(()=>{CML.fin=false;CML.dernier='';return cmlPublier(true)});
+  await p.evaluate(()=>{switchView('commu');soc.onglet='fil';soc.posts=null;renderCommu()});await p.waitForTimeout(1600);
+  const r=await p.evaluate(async()=>{const o={ecrit:JSON.stringify(window.__db['direct/moi']||null)!==window.__direct,liste:cmlListe().length,u2:cmlEnDirect('u2'),
+      lu:(await cmlLire(['u2'],true)).length,rail:document.querySelectorAll('#soc-host .cm-story-live,#soc-host .cml-live').length};
+    soc.onglet='profil';sfProfil('u2');await new Promise(r=>setTimeout(r,900));o.profil=document.querySelectorAll('#soc-host .cml-live').length;
+    soc.onglet='explorer';renderCommu();await new Promise(r=>setTimeout(r,1200));
+    o.explorer=document.querySelectorAll('#soc-host .cml-live').length+[...document.querySelectorAll('#soc-host .cm-une')].filter(x=>/EN DIRECT/.test(x.textContent)).length;
+    await cmlVoir('u2');o.vue=!!document.querySelector('#cm-live.on');
+    soc.onglet='profil';sf.profil=null;renderCommu();await new Promise(r=>setTimeout(r,500));spEditer();await new Promise(r=>setTimeout(r,500));
+    const f=document.querySelector('.cm-sheet');o.reglage=!!document.querySelector('.cm-sheet .cm-e-live')||/En direct pendant que tu trades|synchro Tradovate/.test(f?f.textContent:'');
+    try{spFermer(true)}catch(_){}
+    return o});
+  ok(!r.ecrit,qui+' : son direct, même allumé, ne part pas (direct/moi n’est pas écrit)');
+  ok(!r.liste&&!r.u2&&!r.lu,qui+' : le direct de ceux qu’il suit n’est ni lu ni montré');
+  ok(!r.rail&&!r.profil&&!r.explorer,qui+' : aucun anneau « En direct » — ni le rail du Fil, ni le profil, ni Explorer');
+  ok(!r.vue,qui+' : la visionneuse ne s’ouvre pas');
+  ok(!r.reglage,qui+' : Modifier le profil n’a pas le réglage « En direct » (ni la mention de la synchro)');
+}
+await p.evaluate(()=>{currentUser=Object.assign({},currentUser,{email:'hichemgff@gmail.com'})});
+
 ok(!errs.length,'aucune erreur de la page'+(errs.length?' : '+errs.slice(0,3).join(' | '):''));
 await fin();

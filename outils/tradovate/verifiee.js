@@ -5,8 +5,13 @@
    La provenance d'un trade du carnet, posée par outils/tradovate/sync.js : o:'x' = le flux en direct de la synchro,
    o:'h' = l'historique capté par la synchro (le relevé « Performance » que le trader ouvre dans Tradovate). Un relevé
    déposé à la main (un fichier CSV, qu'on peut retoucher), une saisie ou un trade d'autrefois n'en ont pas ; mais un
-   trade du relevé que la synchro redit ensuite à l'identique le devient (tvxConfirmer). */
-function tvvTrade(t){return !!t&&(t.o==='x'||t.o==='h')}
+   trade du relevé que la synchro redit ensuite à l'identique le devient (tvxConfirmer).
+   La synchro n'est qu'au compte de Hichem (tvxAutorise, sync.js ; 31 octobre 2026) : pour tout autre membre connecté,
+   aucun trade ne compte comme venu de Tradovate — aucune séance vérifiée, rien de vérifié publié (le 12e champ des
+   trades partagés, g.v et s.v, stats.jours[jour].sv), et aucun sceau « Vérifiée » nulle part, pas même sur la séance
+   d'un autre (tvvVoir, que lisent aussi la Communauté et le Classement). */
+function tvvVoir(){return typeof tvxAutorise==='function'&&tvxAutorise()}
+function tvvTrade(t){return !!t&&(t.o==='x'||t.o==='h')&&tvvVoir()}
 /* Des trades : combien viennent de Tradovate ; v = tous. */
 function tvvLot(L){
   L=L||[];var n=0;L.forEach(function(t){if(tvvTrade(t))n++});
@@ -50,6 +55,7 @@ function tvvDe(k,ph,i){
    stats.jours[jour].sv ; le Classement et le profil les comptent). */
 function tvvJours(d,lim){
   var out={};
+  if(!tvvVoir())return out;
   Object.keys((d&&d.accounts)||{}).forEach(function(k){
     var a=d.accounts[k];
     ['challenge','funded'].forEach(function(ph){
@@ -78,12 +84,13 @@ function tvvTip(R){
    l'ancien thème, sans le jeu de symboles, un sceau dessiné (le sceau blanc, la coche sombre). */
 var TVV_SCEAU='<svg class="tvv-s" viewBox="0 0 24 24" aria-hidden="true"><path class="p" d="M12 2l2.4 1.8 3-.2.9 2.9 2.5 1.7-1 2.8 1 2.8-2.5 1.7-.9 2.9-3-.2L12 22l-2.4-1.8-3 .2-.9-2.9-2.5-1.7 1-2.8-1-2.8 2.5-1.7.9-2.9 3 .2z"/><path class="c" d="M8.6 12.2l2.3 2.3 4.6-4.8"/></svg>';
 function tvvSceau(cls){
+  if(!tvvVoir())return '';
   if(typeof jdSF==='function'&&typeof JD_SF==='object'&&JD_SF&&JD_SF.checkmark_seal)return jdSF('checkmark_seal','tvv-s'+(cls?' '+cls:''));
   return cls?TVV_SCEAU.replace('class="tvv-s"','class="tvv-s '+cls+'"'):TVV_SCEAU;
 }
 /* La pastille « Vérifiée » : grise, le sceau blanc ; sa bulle dit d'où viennent les trades (un lecteur d'écran l'entend). */
 function tvvPastille(R,cls){
-  if(!R||!R.v)return '';
+  if(!R||!R.v||!tvvVoir())return '';
   var t=tvvTip(R);
   return '<span class="tvv'+(cls?' '+cls:'')+'" role="img" aria-label="'+esc(t)+'" data-tip="'+esc(t)+'">'+tvvSceau()+'<span>Vérifiée</span></span>';
 }

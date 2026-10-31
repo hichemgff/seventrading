@@ -61,7 +61,10 @@ const C=await p.evaluate(()=>{const c=document.querySelector('.cm-une.k-seance')
     btn:[...c.querySelectorAll('.cm-une-a button')].map(b=>b.getAttribute('aria-label')||b.innerText),re:(c.querySelector('.cm-unes-re')||{}).getAttribute?c.querySelector('.cm-unes-re').getAttribute('aria-label'):'',
     sr:(c.querySelector('.cm-une-t .cm-sr')||{}).textContent||''}});
 ok(C&&C.pid==='p20'&&C.on,'la séance du jour en tête d’« À la une » ('+(C&&C.pid)+')');
-ok(C&&C.h==='Séance du mercredi après-midi'&&/La séance du jour/.test(C.l)&&C.nom==='SniperNQ'&&/Apex 50K · MNQ/.test(C.sous)&&C.vrf,'la fiche : le titre, le trader, son compte et son contrat, « Vérifiée » ('+(C&&[C.l,C.sous].join(' | '))+')');
+ok(C&&C.h==='Séance du mercredi après-midi'&&/La séance du jour/.test(C.l)&&C.nom==='SniperNQ'&&/Apex 50K · MNQ/.test(C.sous),'la fiche : le titre, le trader, son compte et son contrat ('+(C&&[C.l,C.sous].join(' | '))+')');
+// Les séances vérifiées viennent de la synchro, qui n'est qu'au compte de Hichem (31 octobre 2026) : le membre du test
+// (TomJedusor) ne voit « Vérifiée » nulle part ; la section 5 bis refait la fiche pour Hichem.
+ok(C&&!C.vrf,'un membre : la fiche ne dit pas « Vérifiée » (la synchro n’est qu’au compte de Hichem)');
 ok(C&&/^31 trades$/.test(C.k[0])&&/\d+ % réussite/.test(C.k[1])&&/^\+\$[\d,.k]+ meilleur trade$/.test(C.k[2])&&/durée$/.test(C.k[3]),'quatre chiffres : '+(C&&C.k.join(' · ')));
 ok(C&&/Patience/.test(C.txt)&&C.btn.join('|')==='Voir la séance|Rejouer la séance'&&C.re==='8 likes, 4 commentaires'&&/Net de la séance : \+\$/.test(C.sr),'ce qu’il en dit, Voir la séance, Rejouer, ses likes ('+(C&&C.re)+'), le net pour un lecteur d’écran');
 // ═══ 2. L'écran : les bougies, les trades, la courbe du P&L, les heures de Paris ; la séance se rejoue ═══
@@ -120,6 +123,12 @@ await p.waitForTimeout(2200);
 const Q=await p.evaluate(()=>{const e=document.querySelector('.cm-une.k-seance .cm-unes-e');return {j:e.classList.contains('joue'),att:e.classList.contains('att'),k:!!e.querySelector('.cm-unes-l.v .cm-vg-s .cu')}});
 ok(!Q.j&&!Q.att&&Q.k,'mouvement réduit : la séance posée, sans rejeu');
 await p.evaluate(()=>document.documentElement.classList.remove('v2-calme'));
+// ═══ 5 bis. Hichem : la fiche dit « Vérifiée » (la section 6 regarde sa carte, la pastille comprise) ═══
+await p.evaluate(()=>{currentUser=Object.assign({},currentUser,{email:'hichemgff@gmail.com'});const d=getUserData();
+  d.social=Object.assign({},d.social,{prive:false});delete CM.vgM.p20;EX_UNE_RJ={};exRendre(document.querySelector('.cm-xp').parentNode)});
+await p.waitForTimeout(1600);
+{const v=await p.evaluate(()=>{const c=document.querySelector('.cm-une.k-seance .cm-unes-q .cm-vrf');return c?(c.getAttribute('aria-label')||c.textContent||'').trim():''});
+ ok(!!v,'Hichem : la fiche dit « Vérifiée » ('+v+')');}
 // ═══ 6. Rien qui déborde, rien de natif, aucun title ═══
 const D=await p.evaluate(mobile=>{const c=document.querySelector('.cm-une.k-seance'), r=c.getBoundingClientRect(), out=[];
   c.querySelectorAll('.cm-une-t *').forEach(x=>{const b=x.getBoundingClientRect();if(b.width&&(b.right>r.right+1||b.left<r.left-1))out.push(x.className||x.tagName)});

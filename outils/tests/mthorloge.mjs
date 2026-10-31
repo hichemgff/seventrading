@@ -30,7 +30,8 @@ const C=await p.evaluate(()=>{
   const L=[];[100,120,130,140,150,160].forEach((s,i)=>L.push(T(i,s,50)));[400,500,540,560,600,700].forEach((s,i)=>L.push(T(i+6,s,-60)));
   A[a].challenge.tv={frais:1.3,trades:L,fraisJour:{}};
   getUserData().tvFuseau='Europe/Paris';
-  window.fbFns=null;currentUser={uid:'u-mth',email:'t@e.fr'};
+  // (la synchro n'est qu'au compte de Hichem, tvxAutorise : la section 13 refait le tour avec un autre membre)
+  window.fbFns=null;currentUser={uid:'u-mth',email:'hichemgff@gmail.com'};
   try{localStorage.removeItem('jd-tvx-on');localStorage.removeItem('jd-mt')}catch(e){}
   tvxDemarrer();
   window.postMessage({source:'minotor-tvx-ext',type:'hello'},location.origin);
@@ -170,6 +171,16 @@ await p.evaluate(()=>document.documentElement.classList.add('v2-calme'));
 await pos({'demo|91':[{cid:91,cnom:'APEX-91',env:'demo',sym:'MNQZ6',q:1,px:21100,vpp:2,t0}]});await run(300);
 ok(await p.evaluate(()=>{const e=document.getElementById('mt-hor');return !!e&&getComputedStyle(e).animationName==='none'&&getComputedStyle(e.querySelector('.mth-arc')).transitionDuration.split(',').every(x=>parseFloat(x)===0)}),'mouvement réduit : ni animation d’arrivée ni transition de l’anneau');
 await p.evaluate(()=>document.documentElement.classList.remove('v2-calme'));
+
+// ── 13. La synchro n'est qu'au compte de Hichem (31 octobre 2026) : pour un autre membre, puis l'autre admin, pas d'horloge ──
+for(const em of ['t@e.fr','eyniss.bouzned@gmail.com']){
+  const qui=em==='t@e.fr'?'un membre':'l’autre admin';
+  await p.evaluate(e=>{currentUser=Object.assign({},currentUser,{email:e});tvxDemarrer();mtFermer();mtOuvrir()},em);await run(1600);
+  await pos({'demo|91':[{cid:91,cnom:'APEX-91',env:'demo',sym:'MNQZ6',q:1,px:21100,vpp:2,t0}]});await run(1100);
+  ok(!(await ilot())&&!(await p.evaluate(()=>document.documentElement.classList.contains('mth-on'))),qui+' : une position arrive, le Mode Trading ouvert : pas d’horloge');
+  ok(await p.evaluate(()=>MTH.t===null&&tvxPositions().length===0),qui+' : ni minuterie de l’horloge, ni position gardée');
+}
+await p.evaluate(()=>{try{mtFermer()}catch(e){}});
 
 ok(natives===0,'aucune boîte native');
 ok(!errs.length,'aucune erreur de la page'+(errs.length?' : '+errs.slice(0,3).join(' | '):''));

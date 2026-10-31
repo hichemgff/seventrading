@@ -913,6 +913,18 @@ html.v2 #soc-host .cc .cc-rec-c:focus-visible{outline-offset:3px!important;borde
   #soc-host .cc-rec-v b,#soc-host b.cc-rec-v{font-size:30px}
   #soc-host .cc-rec-v em{font-size:12px}
 }
+/* sans les séances vérifiées (la synchro n'est qu'au compte de Hichem, 31 octobre 2026 : un autre membre n'en voit nulle
+   part) : trois chiffres de la période, cinq records, quatre colonnes au classement complet — les grilles se referment. */
+#soc-host .cc-som-l.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
+#soc-host .cc-rec-g.n5>:last-child{grid-column:span 2}
+@container cclb (min-width:1001px){
+  #soc-host .cc-cl-tab.c4 .cc-cl-t{--cc-tc:40px 40px minmax(150px,1fr) repeat(4,minmax(62px,96px)) 14px}
+}
+@container cccl (max-width:640px){
+  #soc-host .cc-som-l.n3{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #soc-host .cc-som-l.n3 .cc-som-c:nth-child(3){grid-column:1/-1}
+  #soc-host .cc-rec-g.n5>:last-child{grid-column:auto}
+}
 /* au doigt : les choix du classement sur toute la largeur, des cibles de 40 px */
 @container cccl (max-width:560px){
   #soc-host .cc-cl-ctl .cc-seg{width:100%;display:flex}

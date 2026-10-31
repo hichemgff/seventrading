@@ -652,8 +652,10 @@ function cmGrapheHTML(p,o){
   +'</div>';
 }
 /* « Vérifiée » : la séance publiée (son graphique g, ou sa carte s) dont les trades viennent de Tradovate par la synchro
-   — la pastille de « Certifié » (grise, le sceau blanc). Comme un payout certifié, elle ne se fabrique pas à la main. */
-function cmVerifiee(x){return !!(x&&typeof x==='object'&&Number(x.v)===1)}
+   — la pastille de « Certifié » (grise, le sceau blanc). Comme un payout certifié, elle ne se fabrique pas à la main.
+   La synchro n'est qu'au compte de Hichem (tvvVoir, outils/tradovate/verifiee.js) : un autre membre ne voit aucune séance
+   vérifiée, pas même celle d'un autre (ni pastille, ni sceau du mur, ni « séance vérifiée » du pouls, ni filtre d'Explorer). */
+function cmVerifiee(x){return !!(x&&typeof x==='object'&&Number(x.v)===1)&&typeof tvvVoir==='function'&&tvvVoir()}
 function cmVerifieeHTML(x,court){
   if(!cmVerifiee(x))return '';
   var t='Séance vérifiée : ses trades viennent de Tradovate, par la synchro de Minotor — pas d’une saisie à la main.';

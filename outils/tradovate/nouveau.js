@@ -9,6 +9,8 @@
    même compte qu'« + Ajouter compte ») et relie le compte à Tradovate (ses trades arrivent alors tout seuls). Un compte qui
    existe déjà dans Minotor se relie depuis la même feuille. */
 var TVN={cle:'',mode:'cree',f:'',p:'',t:0,type:'challenge',achat:true,lie:'',el:null,prec:null,devine:null,choixF:false};
+// La synchro n'est qu'au compte de Hichem (tvxAutorise, sync.js) : pour un autre membre, rien ne se propose ni ne s'ouvre.
+function tvnVoir(){return typeof tvxAutorise==='function'&&tvxAutorise()}
 
 /* ── Deviner la prop firm, la phase et la taille d'après le compte Tradovate ── */
 // Les noms qu'on lit dans les comptes des prop firms (un préfixe sûr, ou le nom de la firme) ; le reste se choisit.
@@ -64,6 +66,7 @@ function tvnSF(n,c){return typeof jdSF==='function'&&typeof JD_SF==='object'&&JD
 
 /* ── La proposition : la cloche (et sa bulle), une fois par compte ── */
 function tvnProposer(cle,c){
+  if(!tvnVoir())return true;   // (vrai : sync.js n'a pas de bulle à montrer à la place)
   var data=typeof getUserData==='function'?getUserData():null;
   if(!data||typeof notifEtat!=='function')return false;
   var N=notifEtat(data);N.nv=N.nv&&typeof N.nv==='object'?N.nv:{};
@@ -82,6 +85,7 @@ function tvnProposer(cle,c){
 /* ── La feuille ── */
 function tvnCalme(){return document.documentElement.classList.contains('v2-calme')||!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)}
 function tvnOuvrir(cle){
+  if(!tvnVoir())return;
   var c=(window.TVX&&TVX.vus&&TVX.vus[cle])||null;
   if(!c){var p=String(cle||'').split('|');c={cle:cle,env:p[0],id:Number(p[1])||p[1],nom:p[1]||''}}
   tvnFermer(true);
@@ -229,6 +233,7 @@ function tvnLieHTML(){
 
 /* ── Les gestes ── */
 async function tvnCreer(){
+  if(!tvnVoir())return;
   var f=tvnFirme(TVN.f),p=tvnFormule(),t=tvnTaille(),R=tvnReglages(),cle=TVN.cle;
   if(!f||!p||!t||!R){TVN.msg='Choisis la prop firm, la formule et la taille.';tvnRendre();return}
   var d=getUserData(), avant={};Object.keys(d.accounts||{}).forEach(function(k){avant[k]=1});
@@ -251,6 +256,7 @@ async function tvnCreer(){
   tvnBulle('Compte créé et relié · '+(typeof nomDe==='function'?nomDe(k):k),TVN.achat&&R.prix>0?'Son achat ('+tvnUsd(R.prix)+') est dans ta comptabilité. Ses trades arriveront tout seuls.':'Ses trades arriveront tout seuls.');
 }
 async function tvnRelier(){
+  if(!tvnVoir())return;
   var cle=TVN.cle,k=TVN.lie;if(!k)return;
   tvnFermer();
   if(typeof tvxLierCle==='function')await tvxLierCle(cle,k);
@@ -258,6 +264,7 @@ async function tvnRelier(){
   tvnBulle('Compte relié · '+(typeof nomDe==='function'?nomDe(k):k),'Ses trades arriveront tout seuls.');
 }
 async function tvnIgnorer(){
+  if(!tvnVoir())return;
   var cle=TVN.cle;tvnFermer();
   if(typeof tvxIgnorer==='function')await tvxIgnorer(cle);
   tvnRetirerNotif(cle);

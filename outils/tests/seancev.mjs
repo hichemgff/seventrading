@@ -24,6 +24,11 @@ await p.route('**/api/bougies**',r=>{
   r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({sym:u.searchParams.get('sym'),tf,demande:tf,bougies:B})});
 });
 await empireGros(p);await communaute(p,{});
+// La synchro (et donc les séances vérifiées) n'est qu'au compte de Hichem (tvxAutorise, 31 octobre 2026) : le membre du
+// test est Hichem, son profil gardé public (le compte de Hichem passe sinon en privé tout seul, socPublier) ; la section 9 bis
+// refait le tour avec un autre membre et avec l'autre admin : rien de vérifié nulle part.
+await p.evaluate(()=>{currentUser=Object.assign({},currentUser,{email:'hichemgff@gmail.com'});const d=getUserData();
+  d.social=Object.assign({},d.social,{prive:false});d.migrations=Object.assign({},d.migrations,{tptLive:true})});
 
 // ── 1. Un compte et ses séances : de la synchro (o:'x'), de l'historique capté (o:'h'), d'un relevé déposé ──
 const K=await p.evaluate(async()=>{
@@ -55,6 +60,13 @@ const K=await p.evaluate(async()=>{
   a.challenge.days[di(D4)].pl=Math.round((a.challenge.days[di(D4)].pl+150)*100)/100;
   const at=a.challenge.days.findIndex(x=>String(x.date).slice(0,10)>D6);
   a.challenge.days.splice(at<0?a.challenge.days.length:at,0,{date:D6,pl:200,status:'validated',validated:true,sw:{v:1,pos:[{id:'p1',sym:'NQ',sens:'L',qty:1,e:21000,s:21010,de:D6,h:'15:30',m:'cible',brut:200,frais:0,net:200}]}});
+  // Une séance swing vient toujours d'une position clôturée : sans elle, swcSync l'efface dès que le comparateur est relu
+  // (l'app le charge d'elle-même pour un admin, Hichem compris). La position qui l'a écrite :
+  d.swing=Object.assign({v:1,positions:[],plans:{},pref:{},overnight:{}},d.swing||{});
+  d.swing.positions=(d.swing.positions||[]).concat([{id:'p1',sym:'NQ',sens:'long',qty:1,comptes:[k],entree:21000,date:D6,heure:'15:30',
+    stop:20990,stop0:20990,cibles:[21010],these:'',invalid:'',cree:Date.parse(D6+'T13:00:00Z'),maj:Date.parse(D6+'T13:30:00Z'),stops:[],
+    ferme:{prix:21010,date:D6,heure:'15:30',motif:'cible'}}]);
+  if(typeof swcSync==='function')swcSync(d);
   await saveUserData(d);
   return {k,J,D1,D2,D3,D4,D5,D6,D7,i:Object.fromEntries(J.map(x=>[x,di(x)]))};
 });
@@ -272,6 +284,92 @@ await p.evaluate(()=>{sfProfil('u3')});await pause(1200);
  ok(/5 séances vérifiées par Tradovate/.test(t.li)&&/5 séances vérifiées/.test(t.tip||''),'le profil de SniperNQ : ses 5 séances vérifiées (ligne et sceau)');}
 await p.evaluate(()=>{sfProfil('u4')});await pause(1000);
 ok(await p.evaluate(()=>[...document.querySelectorAll('.cm-pf-li')].some(e=>/Trader vérifié · trades importés/.test(e.textContent))),'un trader sans séance vérifiée garde « Trader vérifié · trades importés »');
+
+// ── 9 bis. Un autre membre, puis l'autre admin : aucune séance vérifiée nulle part (la synchro n'est qu'à Hichem) ──
+const P1id=P1&&P1.id;
+for(const em of ['tom@jedusor.fr','eyniss.bouzned@gmail.com']){
+  const qui=em==='tom@jedusor.fr'?'un membre':'l’autre admin';
+  await p.evaluate(e=>{currentUser=Object.assign({},currentUser,{email:e})},em);
+  // Le moteur : ses trades de la synchro ne comptent plus comme venus de Tradovate ; rien de vérifié n'est publié.
+  {const m=await p.evaluate(K=>{const d=getUserData(),a=d.accounts[K.k],pd=a.challenge,day=pd.days.find(x=>String(x.date).slice(0,10)===K.D1);
+      const T=socTradesPartages(d),J=socJours(d),R=tvvSeance(a,pd,day);
+      return {t:tvvTrade({o:'x'})||tvvTrade({o:'h'}),jours:Object.keys(tvvJours(d)).length,v:!!(R&&R.v),tip:typeof tvvTip==='function'?tvvTip(R):'',
+        sv:Object.keys(J).filter(i=>(J[i]||{}).sv).length,champ:Object.values(T).some(L=>L.some(x=>x.split('|').length>11)),
+        g:cmGPayload(K.D1,K.k).v,s:cmSeanceCompte(K.D1,K.k).v,sceau:tvvSceau(),past:tvvPastille({v:true,n:1,N:1})}},K);
+   ok(!m.t&&!m.jours&&!m.v&&!m.tip,qui+' : aucun trade ne compte comme venu de Tradovate, aucune séance vérifiée');
+   ok(!m.sv&&!m.champ&&m.g===undefined&&m.s===undefined,qui+' : rien de vérifié n’est publié (ni sv, ni 12e champ, ni v d’une séance publiée)');
+   ok(!m.sceau&&!m.past,qui+' : ni sceau, ni pastille « Vérifiée » à dessiner');}
+  // La fiche : ni sceau au journal, ni pastille au débrief.
+  await p.evaluate(K=>{switchView('home');openPhase('challenge');openAccountPage(K.k)},K);await pause(900);
+  ok(await p.evaluate(()=>!document.querySelectorAll('.dc-marks .dm.vrf').length),qui+' : le journal de la fiche n’a aucun sceau');
+  await p.evaluate(i=>cptAllerSeance(i),K.idx[K.D1]);await pause(1100);
+  {const b=await p.evaluate(i=>{const f=document.querySelector('#dc-'+i+' .dbf');return f?{v:!!f.querySelector('.tvv'),no:!!f.querySelector('.dbf-vno'),em:(f.querySelector('.dbf-h em')||{}).textContent||'',
+      bloc:(f.querySelector('.dbf-txt')||{}).textContent||''}:null},K.idx[K.D1]);
+   ok(b&&!b.v&&!b.no&&/d’après ton relevé/.test(b.em)&&!/Tradovate/.test(b.bloc),qui+' : le débrief, sans pastille ni mention de Tradovate (« '+(b&&b.em)+' »)');}
+  // La Communauté : la séance publiée par Hichem (v:1) n'a pas de pastille ; le pouls, le mur, Explorer n'en disent rien.
+  await p.evaluate(()=>{switchView('commu');soc.onglet='fil';sf.sec='tout';renderCommu()});await pause(1600);
+  {const c=await p.evaluate(id=>{const x=socPost(id);return {pastille:document.querySelectorAll('#soc-host .cm-vrf').length,pouls:x?cmPoulsTxt(x,cmEnv(x).s):'',
+      tuile:x?cmTuileHTML(x,{}):'',filtre:typeof exFiltrePasse==='function'&&x?exFiltrePasse(x,'verif'):false}},P1id);
+   ok(!c.pastille,qui+' : le Fil ne montre aucune pastille « Vérifiée » (pas même sur la séance vérifiée d’un autre)');
+   ok(c.pouls==='a publié sa séance'&&!/cm-tuile-v|vérifiée/.test(c.tuile),qui+' : le pouls dit « '+c.pouls+' », la tuile du mur n’a ni sceau ni « vérifiée »');
+   ok(!c.filtre,qui+' : Explorer ne range rien sous « Vérifiées »');}
+  await p.evaluate(()=>{soc.onglet='explorer';renderCommu()});await pause(1400);
+  ok(await p.evaluate(()=>![...document.querySelectorAll('#soc-host .cm-xp-ch button')].some(b=>/Vérifiées/.test(b.textContent))&&!document.querySelector('#soc-host .cm-vrf')),qui+' : Explorer, ni filtre « Vérifiées » ni pastille');
+  // Comparer : aucun « Vérifiée », même pour VeriTrader (ses trades portent le 12e champ).
+  await p.evaluate(K=>{soc.onglet='comparer';soc.partage=null;soc.jourCmp=K.D1;renderCommu()},K);await pause(1600);
+  await p.evaluate(K=>{soc.jourCmp=K.D1;renderCommu()},K);await pause(600);
+  await p.evaluate(()=>{const el=[...document.querySelectorAll('#soc-host .cc-tr')].find(x=>/VeriTrader/.test(x.textContent));if(el)el.querySelector('.cc-tr-b').click()});await pause(600);
+  {const c=await p.evaluate(()=>{const h=document.getElementById('soc-host');return {ver:h.querySelectorAll('.cc-ver,.cc-sceau').length,txt:/vérifiée|Tradovate, par la synchro/.test(h.innerText),
+      vt:[...h.querySelectorAll('.cc-tr')].some(x=>/VeriTrader/.test(x.textContent))}});
+   ok(c.vt&&!c.ver&&!c.txt,qui+' : Comparer ne dit d’aucun trader que sa séance est vérifiée (VeriTrader compris)');}
+  // Le Classement : ni chiffre, ni colonne, ni record, ni légende des séances vérifiées ; les grilles se referment.
+  await p.evaluate(()=>{soc.onglet='classement';soc.clBoard='pay';soc.periode='tout';soc.public=null;renderCommu()});await pause(1800);
+  {const c=await p.evaluate(()=>{const h=document.getElementById('soc-host'),som=h.querySelector('.cc-som-l'),tab=h.querySelector('.cc-cl-tab'),th=h.querySelector('.cc-cl-th');
+      const vis=e=>getComputedStyle(e).display!=='none';
+      const r=th?[...th.querySelectorAll('.cc-cl-c')].filter(vis).map(e=>e.getBoundingClientRect()):[];
+      const l=h.querySelector('.cc-cl-l'), rc=l?[...l.querySelectorAll('.cc-cl-c')].filter(vis).map(e=>e.getBoundingClientRect()):[];
+      const hors=[];h.querySelectorAll('.cc-cl-l').forEach((b,i)=>{const q=b.getBoundingClientRect();b.querySelectorAll('*').forEach(x=>{const z=x.getBoundingClientRect();if(z.width&&(z.right>q.right+1||z.left<q.left-1))hors.push((b.closest('section')||{}).className+' #'+i+' '+String(x.className&&x.className.baseVal!==undefined?x.className.baseVal:x.className)+' '+Math.round(z.left)+'→'+Math.round(z.right)+' / '+Math.round(q.left)+'→'+Math.round(q.right)+' ['+getComputedStyle(b).gridTemplateColumns+']')})});
+      const rec=[...h.querySelectorAll('.cc-rec-g .cc-rec-c')], g=h.querySelector('.cc-rec-g');
+      return {txt:/séances? vérifiées?/i.test(h.innerText),sv:h.querySelectorAll('.cc-cl-se,.cc-pod-sv,.cc-leg-sv,.cc-champ-sv,.cc-duo-sv').length,
+        n3:!!(som&&som.classList.contains('n3')),tuiles:som?som.children.length:0,c4:!!(tab&&tab.classList.contains('c4')),cols:r.length,th:!!(th&&vis(th)),
+        alig:!r.length||(r.length===rc.length&&r.every((x,i)=>Math.abs(x.right-rc[i].right)<2)),hors,
+        recs:rec.length,n5:!!(g&&g.classList.contains('n5')),dernier:rec.length?Math.round(rec[rec.length-1].getBoundingClientRect().width):0,premier:rec.length?Math.round(rec[0].getBoundingClientRect().width):0,
+        tile:som?[...som.children].map(x=>Math.round(x.getBoundingClientRect().width)):[]}});
+   ok(!c.txt&&!c.sv,qui+' : le Classement ne parle nulle part de séances vérifiées');
+   ok(c.n3&&c.tuiles===3,qui+' : la période en chiffres a trois cases ('+c.tile.join(' · ')+' px)');
+   ok(c.c4&&(mobile||(c.th&&c.cols===4&&c.alig)),qui+' : le classement complet a '+(mobile?'quatre colonnes (au téléphone, le nombre qui classe seul)':c.cols+' colonnes visibles, alignées sur leur en-tête'));
+   // (au téléphone et en tablette, les gabarits des lignes posés dans les requêtes « cclb » ne s'appliquent pas — la section
+   // est elle-même ce conteneur — : le chevron y est rogné pour tout le monde, Hichem compris, depuis avant ce changement ;
+   // ce contrôle ne regarde donc que l'ordinateur, où les quatre colonnes ont leur propre gabarit)
+   ok(mobile||!c.hors.length,qui+' : rien ne déborde des lignes du classement'+(mobile?' (ordinateur seulement)':'')+(c.hors.length&&!mobile?' : '+c.hors.slice(0,3).join(', '):''));
+   ok(c.recs===5&&c.n5&&(mobile||c.dernier>c.premier*1.5),qui+' : cinq records, le dernier sur deux colonnes ('+c.premier+' / '+c.dernier+' px)');}
+  if(em==='tom@jedusor.fr'){await p.evaluate(()=>{const s=document.querySelector('#soc-host .cc-som');s&&s.scrollIntoView({block:'start'})});await pause(300);await shot('classement_sans');
+    await p.evaluate(()=>{const s=document.querySelector('#soc-host .cc-cl-tab');s&&s.scrollIntoView({block:'start'})});await pause(300);await shot('classement_sans_tableau');
+    await p.evaluate(()=>{const s=document.querySelector('#soc-host .cc-rec');s&&s.scrollIntoView({block:'start'})});await pause(300);await shot('classement_sans_records')}
+  // « Ta place » ne dit pas de séances vérifiées ; l'alpha non plus.
+  ok(await p.evaluate(()=>!/vérifiée/.test((document.querySelector('#soc-host .cc-moi')||{}).innerText||'')),qui+' : « Ta place » ne dit rien des séances vérifiées');
+  await p.evaluate(()=>{soc.clBoard='gloire';renderCommu()});await pause(1200);
+  ok(await p.evaluate(()=>{const h=document.getElementById('soc-host');return !/vérifiée/i.test(h.innerText)&&/les séances notées/.test((h.querySelector('.cc-cl-leg')||{}).innerText||'')}),qui+' : l’alpha non plus (« les séances notées »)');
+  // Le profil de SniperNQ (ses jours sv) : plus « N séances vérifiées par Tradovate ».
+  await p.evaluate(()=>{soc.onglet='profil';sfProfil('u3')});await pause(1200);
+  ok(await p.evaluate(()=>{const t=[...document.querySelectorAll('.cm-pf-li')].map(e=>e.textContent).join(' | '), x=document.querySelector('.cm-pf-ok');
+      return !/séances? vérifiées?/.test(t)&&!/vérifiée/.test(x?x.getAttribute('data-tip')||'':'')}),qui+' : le profil d’un autre ne compte plus ses séances vérifiées');
+  // Le Pass : ni la source « Séance vérifiée », ni le premier pas « Relie un compte à Tradovate », ni le succès « L’œil d’Argus » ;
+  // la carte de trader garde trois chiffres.
+  {const r=await p.evaluate(()=>{const C=psCalc(),o=PSU.onglet,html={};['saison','defis','succes'].forEach(t=>{PSU.onglet=t;html[t]=psCorpsHTML(C)});PSU.onglet=o;
+      const carte=psCarteDe(sfMoi()), autre=psCarteDe('u3');
+      return {src:/Séance vérifiée/.test(html.saison),pp:/Tradovate/.test(html.defis),suc:/Argus|séances? vérifiées?/i.test(html.succes),
+        ids:psDefis().pp.map(e=>e.x.id).concat(psSucces().map(e=>e.s.id)),carte:/Séances vérifiées/.test(carte+autre),k3:/ps-tc-k k3/.test(carte)&&/ps-tc-k k3/.test(autre)}});
+   ok(!r.src&&!r.pp&&!r.suc&&r.ids.indexOf('pp-tvx')<0&&r.ids.indexOf('verif')<0,qui+' : le Pass n’a ni la séance vérifiée, ni « Relie un compte à Tradovate », ni « L’œil d’Argus »');
+   ok(!r.carte&&r.k3,qui+' : la carte de trader (la sienne, celle d’un autre) garde trois chiffres');}
+}
+// De retour chez Hichem : tout revient (le moteur, le Pass, le Classement).
+await p.evaluate(()=>{currentUser=Object.assign({},currentUser,{email:'hichemgff@gmail.com'})});
+{const r=await p.evaluate(()=>{const d=getUserData();return {j:Object.keys(tvvJours(d)).length,pp:psDefis().pp.some(e=>e.x.id==='pp-tvx'),suc:psSucces().some(e=>e.s.id==='verif'),carte:/Séances vérifiées/.test(psCarteDe(sfMoi()))}});
+ ok(r.j>0&&r.pp&&r.suc&&r.carte,'Hichem : ses séances vérifiées, le premier pas Tradovate, « L’œil d’Argus » et la carte à quatre chiffres reviennent');}
+await p.evaluate(()=>{switchView('commu');soc.onglet='classement';soc.clBoard='pay';soc.periode='tout';soc.public=null;renderCommu()});await pause(1600);
+ok(await p.evaluate(()=>{const h=document.getElementById('soc-host'),som=h.querySelector('.cc-som-l'),tab=h.querySelector('.cc-cl-tab');
+    return !!som&&!som.classList.contains('n3')&&som.children.length===4&&!!tab&&!tab.classList.contains('c4')&&/séances? vérifiées?/.test(h.innerText)}),'Hichem : le Classement garde ses quatre chiffres, ses cinq colonnes et ses séances vérifiées');
 
 // ── 10. Rien de natif, aucun title ──
 {const t=await p.evaluate(()=>[...document.querySelectorAll('.tvv,.cm-vrf,.cc-ver,.cc-cl-se,.cc-pod-sv,.dc-marks .dm.vrf')].filter(e=>e.hasAttribute('title')).length);

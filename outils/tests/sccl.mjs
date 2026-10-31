@@ -66,8 +66,10 @@ ok(a.duo.length===2&&a.duo[0].nom===a.noms[1]&&a.duo[1].nom===a.noms[2]&&a.duo[0
 ok(a.medsT.join(',')==='1,2,3','le classement complet : les trois premiers à leur médaille, toutes visibles ('+a.medsT.join(',')+')');
 ok(desc(a.vals)&&a.rangs.every((r,i)=>i===0||r>=a.rangs[i-1]),'rangs dans l’ordre, du plus de payouts au moins ('+a.vals.join(' ')+')');
 ok(/1er/.test(a.moi)&&/sur 7/.test(a.moi)&&a.moiSurligne,'ta place mise en avant : « '+a.moi.replace(/\s+/g,' ')+' », ta ligne surlignée');
-ok(a.som.length===4&&a.som[0]===a.vals.reduce((x,y)=>x+y,0)&&a.som[3]>0,'la période en chiffres : '+a.som.join(' · ')+' (payouts certifiés = la somme du classement)');
-ok(a.recs.length===6&&a.recs[0].qui===a.noms[0]&&+a.recs[0].v===a.vals[0]&&a.recs.some(r=>r.vide),'les records : '+a.recs.map(r=>r.t+' '+(r.vide?'à prendre':r.v+' · '+r.qui)).join(' | '));
+// (le membre du test n'est pas Hichem : pas de séances vérifiées — elles viennent de la synchro, qui n'est qu'à son compte ;
+// seancev.mjs regarde le Classement de Hichem : ses quatre chiffres, ses cinq colonnes, ses séances vérifiées)
+ok(a.som.length===3&&a.som[0]===a.vals.reduce((x,y)=>x+y,0)&&a.som[2]>0,'la période en chiffres (payouts, challenges, traders actifs) : '+a.som.join(' · ')+' (payouts certifiés = la somme du classement)');
+ok(a.recs.length===5&&!a.recs.some(r=>/vérifiée/.test(r.t))&&a.recs[0].qui===a.noms[0]&&+a.recs[0].v===a.vals[0],'les records : '+a.recs.map(r=>r.t+' '+(r.vide?'à prendre':r.v+' · '+r.qui)).join(' | '));
 ok(a.hist===12,'le champion : ses payouts certifiés mois par mois sur 12 mois ('+a.hist+' barres)');
 {const c=await p.evaluate(()=>({n:window.__nCert,pub:__db['public/moi'].stats.nPay,cl:+(document.querySelector('#soc-host .cc-cl-tab .cc-cl-l.moi .cc-cl-c.k0 b')||{}).textContent,
    crit:document.querySelectorAll('#soc-host [data-focus^="crit-"]').length,cert:(document.querySelector('#soc-host .cc-cert')||{}).innerText||''}));

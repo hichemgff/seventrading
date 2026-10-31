@@ -333,7 +333,7 @@ function exUneQ(p,E){
   return {g:g, n:n, net:Math.round(net*100)/100, win:win, best:best, d0:d0, d1:d1, iso:iso,
     titre:(s&&s.titre)||(iso?'Séance du '+cmDateC(iso):'Sa séance'),
     sym:(g&&g.sym)||'', cpt:(g&&g.cpt)||(s&&Array.isArray(s.cpt)&&s.cpt[0])||'', f:(g&&g.f)||'',
-    vrf:!!((g&&Number(g.v)===1)||(s&&Number(s.v)===1)), pts:exPts(E),
+    vrf:typeof cmVerifiee==='function'&&(cmVerifiee(g)||cmVerifiee(s)), pts:exPts(E),
     dur:d0!=null&&d1!=null&&d1>d0?sfDuree(d1-d0):'',
     plage:d0!=null&&d1!=null&&d1>=d0?sfHM(d0)+' → '+sfHM(d1):''};
 }
@@ -740,7 +740,8 @@ function exFiltrePasse(p,f){
   if(f==='seance')return c==='seance'||c==='position';
   if(f==='payout')return c==='payout'||c==='challenge';
   if(f==='analyse')return /^(analyse|macro|micro)$/.test(c);
-  if(f==='verif')return !!((E.g&&E.g.v)||(E.s&&E.s.v));
+  // (la synchro n'est qu'au compte de Hichem : pour un autre membre, aucune séance n'est vérifiée, pas de filtre « Vérifiées »)
+  if(f==='verif')return typeof cmVerifiee==='function'&&(cmVerifiee(E.g)||cmVerifiee(E.s));
   if(f.charAt(0)==='#'){var k=f.slice(1);return new RegExp('(^|\\s)#'+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\wÀ-ÿ])','i').test(sfTexte(p))}
   return true;
 }

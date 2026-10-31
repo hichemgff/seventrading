@@ -135,12 +135,29 @@ async function ouvrirMinotor(donnees) {
   return m;
 }
 let m = await ouvrirMinotor(null);
+
+// ── La synchro n'est qu'au compte de Hichem (tvxAutorise, 31 octobre 2026) ──
+// Connecté sous un autre compte — un membre, puis l'autre admin —, Minotor se tait devant la vraie extension : il cesse de
+// l'écouter, ne dit jamais « ready » (le worker ne retient aucun onglet Minotor) et Mon profil n'a pas de panneau.
+for (const em of ['t@e.fr', 'eyniss.bouzned@gmail.com']) {
+  const qui = em === 't@e.fr' ? 'un membre' : 'l’autre admin';
+  const r = await m.evaluate(async e => {
+    window.fbFns = null; currentUser = { uid: 'u-e2e', email: e }; tvxDemarrer();
+    await new Promise(res => setTimeout(res, 2200));
+    return { ext: !!(window.TVX && TVX.ext), marque: document.documentElement.hasAttribute('data-tvx-ext'), panneau: tvSyncProfilHTML() };
+  }, em);
+  const d = await disque();
+  ok(!r.ext && !r.marque, qui + ' : Minotor ne retient pas l’extension (ni TVX.ext, ni data-tvx-ext)');
+  ok(!r.panneau, qui + ' : Mon profil n’a pas de panneau « Synchro Tradovate »');
+  ok(!d.origine && !(d.envoyer && d.envoyer.length), qui + ' : le worker n’a reçu aucun « ready » (ni onglet Minotor retenu, ni compte demandé)');
+}
 const C = await m.evaluate(() => {
   const A = getUserData().accounts;
   const nom = Object.keys(A).find(k => A[k].phase === 'challenge' && (A[k].state || 'active') === 'active');
   A[nom].challenge.tv = { frais: 1.3, trades: [], fraisJour: {} };
   getUserData().tvFuseau = 'Europe/Paris';
-  window.fbFns = null; currentUser = { uid: 'u-e2e', email: 't@e.fr' };   // comme enterApp
+  // Hichem, le seul compte qui a la synchro (tvxAutorise).
+  window.fbFns = null; currentUser = { uid: 'u-e2e', email: 'hichemgff@gmail.com' };   // comme enterApp
   tvxDemarrer();
   return { nom, lib: nomDe(nom), auj: todayISO() };
 });
@@ -150,6 +167,8 @@ const carnet = () => m.evaluate(n => (getUserData().accounts[n].challenge.tv.tra
 // ── Les trames de Tradovate ──
 const auj = C.auj, [Y, Mo, D] = auj.split('-').map(Number), td = { year: Y, month: Mo, day: D };
 const iso = h => auj + 'T' + h + 'Z';                    // l'heure UTC du jour de Paris (le trade tombe le jour même à Paris)
+// L'heure de Paris de cette heure UTC (+2 l'été, +1 l'hiver : le test ne dépend pas du changement d'heure).
+const paris = h => new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).format(new Date(iso(h)));
 const SNAP = 'a' + JSON.stringify([{ s: 200, i: 3, d: {
   users: [{ id: 7, name: 'trader' }],
   accounts: [{ id: 88, name: 'APEX-123456-07', userId: 7, active: true, evaluationSize: 50000 }],
@@ -213,7 +232,7 @@ if (await sel.count()) {
 const lie = await attendre(() => m.evaluate(n => getUserData().accounts[n].tvx, C.nom), 3000);
 ok(lie && lie.env === 'demo' && lie.id === 88, 'relié par la liste de choix' + (parListe ? ' maison (souris)' : ' (selectOption)') + ' : ' + C.lib + ' ← APEX-123456-07');
 let c = await attendre(async () => { const l = await carnet(); return l.length === 1 ? l : null; }, 4000);
-ok(c && c[0] === '101-103:L:40:15:31:02', 'le trade du jour entre dans le carnet (long, +$40, 15:31 à Paris) : ' + JSON.stringify(c));
+ok(c && c[0] === '101-103:L:40:' + paris('13:31:02'), 'le trade du jour entre dans le carnet (long, +$40, ' + paris('13:31:02').slice(0, 5) + ' à Paris) : ' + JSON.stringify(c));
 ok(!!(await attendre(async () => { const d = await disque(); return d.envoye && d.envoye['demo|88'] && d.envoye['demo|88']['101-103']; }, 3000)), '… et il est accusé dans l’extension');
 await m.evaluate(() => { try { closeSettings(); } catch (e) {} });
 
@@ -225,7 +244,7 @@ await pause(120);
 await tv.evaluate(s => window.__recevoir(0, s), T1.b);
 c = await attendre(async () => { const l = await carnet(); return l.some(x => x.startsWith(T1.id)) ? l : null; }, 6000, 50);
 const delai = Date.now() - t0;
-ok(c && c.find(x => x.startsWith(T1.id)) === T1.id + ':S:23:16:02:00', 'un trade en direct arrive (short, +$23) : ' + JSON.stringify(c && c.find(x => x.startsWith(T1.id))));
+ok(c && c.find(x => x.startsWith(T1.id)) === T1.id + ':S:23:' + paris('14:02:00'), 'un trade en direct arrive (short, +$23) : ' + JSON.stringify(c && c.find(x => x.startsWith(T1.id))));
 ok(c && delai < 3000, 'en direct : ' + delai + ' ms de la trame au carnet');
 const toast = await m.evaluate(() => { const l = [...document.querySelectorAll('#tvx-banc .tvx-toast')]; return l.length ? l[l.length - 1].textContent : ''; });
 ok(/1 trade arrivé/.test(toast) && /APEX-123456-07/.test(toast), 'une bulle l’annonce dans Minotor : ' + JSON.stringify(toast.slice(0, 70)));
@@ -242,7 +261,7 @@ await tv.evaluate(s => window.__recevoir(0, s), T2.b);
 c = await attendre(async () => { const l = await carnet(); return l.some(x => x.startsWith(T2.id)) ? l : null; }, 8000, 100);
 const marque = await ctx.serviceWorkers()[0].evaluate(() => self.__marque || 'neuf').catch(() => '?');
 ok(marque === 'neuf', 'le worker a vraiment été arrêté puis relancé (sa mémoire est neuve)');
-ok(c && c.find(x => x.startsWith(T2.id)) === T2.id + ':L:60:16:20:00', 'après l’arrêt du worker, le trade suivant arrive quand même : ' + JSON.stringify(c && c.find(x => x.startsWith(T2.id))));
+ok(c && c.find(x => x.startsWith(T2.id)) === T2.id + ':L:60:' + paris('14:20:00'), 'après l’arrêt du worker, le trade suivant arrive quand même : ' + JSON.stringify(c && c.find(x => x.startsWith(T2.id))));
 
 // ── La synchro en pause sur cet appareil : le trade attend, puis entre à la reprise ──
 await m.evaluate(() => { openSettings(); }); await pause(500);
@@ -255,7 +274,7 @@ let dd = await disque();
 ok(!!((dd.file || {})['demo|88'] || {})[T3.id] && !((dd.envoye || {})['demo|88'] || {})[T3.id], '… il attend dans l’extension');
 await m.evaluate(() => tvxActiver(document.querySelector('#tvx-pref .pf-sw')));
 c = await attendre(async () => { const l = await carnet(); return l.some(x => x.startsWith(T3.id)) ? l : null; }, 5000);
-ok(c && c.find(x => x.startsWith(T3.id)) === T3.id + ':L:-10:17:00:00', 'à la reprise, il entre : ' + JSON.stringify(c && c.find(x => x.startsWith(T3.id))));
+ok(c && c.find(x => x.startsWith(T3.id)) === T3.id + ':L:-10:' + paris('15:00:00'), 'à la reprise, il entre : ' + JSON.stringify(c && c.find(x => x.startsWith(T3.id))));
 await m.evaluate(() => { try { closeSettings(); } catch (e) {} });
 
 // ── L'onglet Minotor fermé : le trade attend ; rouvert, il entre ──
@@ -275,9 +294,9 @@ ok(popup.lien === 'https://minotortrading.com/', '« Ouvrir Minotor » mène au 
 await pop.screenshot({ path: S + 'shots/tvxe2e_popup.png' });
 await pop.close();
 m = await ouvrirMinotor(sauve);
-await m.evaluate(() => { window.fbFns = null; currentUser = { uid: 'u-e2e', email: 't@e.fr' }; tvxDemarrer(); });
+await m.evaluate(() => { window.fbFns = null; currentUser = { uid: 'u-e2e', email: 'hichemgff@gmail.com' }; tvxDemarrer(); });
 c = await attendre(async () => { const l = await carnet(); return l.some(x => x.startsWith(T4.id)) ? l : null; }, 6000);
-ok(c && c.find(x => x.startsWith(T4.id)) === T4.id + ':L:30:17:30:00', 'l’onglet Minotor rouvert reçoit le trade qui attendait : ' + JSON.stringify(c && c.find(x => x.startsWith(T4.id))));
+ok(c && c.find(x => x.startsWith(T4.id)) === T4.id + ':L:30:' + paris('15:30:00'), 'l’onglet Minotor rouvert reçoit le trade qui attendait : ' + JSON.stringify(c && c.find(x => x.startsWith(T4.id))));
 ok(c && c.length === 5, 'le carnet a les 5 trades, sans doublon (' + (c && c.length) + ')');
 const seances = await m.evaluate(n => (getUserData().accounts[n].challenge.days || []).filter(d => String(d.date || '').slice(0, 10) === todayISO()).map(d => d.pl), C.nom);
 ok(seances.length === 1, 'une seule séance pour le jour : P&L net ' + JSON.stringify(seances));
