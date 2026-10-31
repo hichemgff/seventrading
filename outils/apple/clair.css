@@ -119,7 +119,7 @@ html.v2.clair :is(.v2-nav-ind,#jdc#jdc#jdc#jdc#jdc){background:rgba(0,0,0,.065)!
 html.v2.clair :is(.ap-gr-b,.dc2-c,.cpx-c,.emp-k,.cp-f,.vt-s,.dsc-salle,.dsc-carte,.dsc-pl,.cm-seuil,.dc2-salle,.lrn-salle,.lrn-c,.lrn-pcc,.lrn-rep,.lrn-ks,.lrn-qzl,.lrn-nx,.lrn-auj-c,.cpx-une-c,.cpx-int-c,.emp-hero,
   .cp-passe,.cp-salle,.cpj-g,.dc2-coin-h,.dc2-plq,.a2-s.vt-salle,.a2-s.a2-mois-s,.mt-b,#eq-haut-s,.eq-bloc,.eq-avis2,.eq-pl-tab,.eq-dep,.eq-vo,#jdc#jdc#jdc#jdc#jdc){box-shadow:var(--jd-ombre)!important}
 /* Les plaques dont le voile de lumière devenait un voile gris : blanches */
-html.v2.clair :is(.a2-s.vt-salle,.a2-s.a2-mois-s,.vt-s,.st2-barre,.cpx-bar,.eq-bloc,#eq-haut-s,.eq-avis2,.eq-pl-tab,.eq-dep,.eq-vo,.lrn-auj-c,#jdc#jdc#jdc#jdc#jdc){background-color:#FFFFFF!important;background-image:none!important}
+html.v2.clair :is(.a2-s.vt-salle,.a2-s.a2-mois-s,.vt-s,.st2-barre,#cy2-dock .cy2-dock-b,.cpx-bar,.eq-bloc,#eq-haut-s,.eq-avis2,.eq-pl-tab,.eq-dep,.eq-vo,.lrn-auj-c,#jdc#jdc#jdc#jdc#jdc){background-color:#FFFFFF!important;background-image:none!important}
 /* Ton plan du jour (31 octobre 2026) : ses réponses, des tuiles du gris du fond groupé dans la plaque blanche du haut ; la ligne
    « Tous tes comptes » d'un gris plus léger ; les − / + en boutons blancs à petite ombre ; la carte d'aide et l'accueil de Ta
    stratégie en gris groupé. */
@@ -212,7 +212,7 @@ html.v2.clair :is(.sj-mode>button[aria-checked=true],.sj-res>button[aria-checked
   #account-page-host .cpd-bt.on,#account-page-host #modal-days .k-res .day-st-btn.active,#account-page-host #modal-days .k-note .score-cell.cpd-sel,
   #account-page-host .cpd .dd-seg.on,.cpg-rail .chart-tab.active,#account-page-host .cpd-ana-seg>button.on,#cpt-bar .acc-seg-b.on,
   :is(#soc-host,#wow-cine) .cc-vit button.on,#eq .eq-cr-seg button.on,#eq .eq-seg3>.eq-s3.on,.cpa-seg button.on,.cp-vue button.on,.cpb-seg>button.on,
-  :is(#sw,.swd) .sw-seg button.on,.sw-f .sw-seg button.on,#st2 .st2-nav-pil,.jdm-pouce,#mt :is(.mt-bb,.mt-ob-gh)>.mt-rail button.on,#jdc#jdc#jdc#jdc#jdc){
+  :is(#sw,.swd) .sw-seg button.on,.sw-f .sw-seg button.on,#st2 .st2-nav-pil,#view-sim .cy2-somm-pil,.jdm-pouce,#mt :is(.mt-bb,.mt-ob-gh)>.mt-rail button.on,#jdc#jdc#jdc#jdc#jdc){
   box-shadow:0 0 0 .5px rgba(0,0,0,.04),0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04)!important}
 /* Les cartes posées sur la page, qui devenaient plus sombres qu'elle (le voile clair du sombre changé en voile gris) :
    blanches, l'ombre des plaques — le conseil des Statistiques, le mur vide d'un profil, les intentions du comparateur, et

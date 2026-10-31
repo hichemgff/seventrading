@@ -35,9 +35,18 @@
    les phrases du grand livre, de « Tes tranches » et de « payé par ta cagnotte » (leurs titres), la raison du surcoût
    d'une scission (le surcoût reste). « Pourquoi ce plan » se replie (RV.pq, gardé dans jd-rv avec le plan replié) : un
    bouton dit combien de raisons il y a et montre leurs symboles ; la liste reste dans la page (hidden).
+   La page digeste (31 octobre 2026, avec le reste de la page Cycles) : la cagnotte passe au second chapitre, après les prop
+   firms (rvHautHTML dans #sim-recap) ; « Qui le paie » (ta cagnotte, ta poche) répond dans le pupitre du cycle (rvCouvHTML,
+   avec l'interrupteur « Payé par ta cagnotte ») ; « Payout par payout », « Les chiffres » et « Régler le plan » deviennent des
+   lignes repliables, « Tes tranches » se répartit — « Scinder ou fusionner » replié sous le panier (rvTranchesHTML), l'état de
+   chaque tranche dans « Tous tes cycles » (rvTrancheLigneHTML) et dans le pupitre d'une tranche ; les mots ne se confondent
+   plus : « Coussin » (l'ancienne réserve du plan) face à « Réservé » (les tranches), « Où réinvestir », « Tes achats ». Les
+   lignes repliables restent ouvertes ou fermées sur l'appareil (jd-rv : outils, po, ks, reg).
    Test : outils/tests/reinvest.mjs. */
 var RV_PCT_DEFAUT=30, RV_RES_DEFAUT=20, RV_RES_PRUDENT=30, RV_TR_DEFAUT=3, RV_JOURS_DEFAUT=14, RV_PRUDENT_MAX=3;
-var RV={livre:false,livreN:24,flip:'',sim:0,perm:false,pq:false,scN:3,fus:{},dernier:null,cle:'',vus:{}};
+// outils, po, ks : fermées par défaut ; reg : null = l'état par défaut (ouvert sans cagnotte ou pendant une simulation) ;
+// vu : ce que la page montre en ce moment (une ligne repliable s'ouvre ou se ferme à partir de là).
+var RV={livre:false,livreN:24,flip:'',sim:0,perm:false,pq:false,scN:3,fus:{},dernier:null,cle:'',vus:{},outils:false,po:false,ks:false,reg:null,vu:{}};
 
 /* ── Petits outils ── */
 function rvClamp(v,a,b){v=Number(v);if(!isFinite(v))return a;return Math.max(a,Math.min(b,v))}
@@ -165,10 +174,11 @@ function rvLivre(d,R){
   Object.keys(L.mois).forEach(function(k){var M=L.mois[k];M.recu=rvR2(M.recu);M.mis=rvR2(M.mis);M.dep=rvR2(M.dep)});
   return L;
 }
-/* Les mois du graphique : de la naissance de la cagnotte (6 mois au moins) à ce mois-ci, 12 au plus. */
+/* Les mois du graphique : de la naissance de la cagnotte (3 mois au moins : plus de mois vides tassant les barres utiles à
+   droite, 31 octobre 2026) à ce mois-ci, 12 au plus. */
 function rvSerie(L){
   var fin=rvAuj().slice(0,7), dep=String(L.depart||fin).slice(0,7);
-  var n=Math.round(rvClamp((+fin.slice(0,4)-(+dep.slice(0,4)))*12+(+fin.slice(5,7))-(+dep.slice(5,7))+1,6,12));
+  var n=Math.round(rvClamp((+fin.slice(0,4)-(+dep.slice(0,4)))*12+(+fin.slice(5,7))-(+dep.slice(5,7))+1,3,12));
   var ks=[], y=+fin.slice(0,4), m=+fin.slice(5,7);
   for(var i=0;i<n;i++){ks.unshift(y+'-'+String(m).padStart(2,'0'));m--;if(m<1){m=12;y--}}
   var bal=0;Object.keys(L.mois).sort().forEach(function(k){if(k<ks[0])bal=L.mois[k].bal});
@@ -491,7 +501,7 @@ function rvPlanCalc(d,X){
 /* Pourquoi ce plan : une phrase par conseil, avec les chiffres qui le fondent (jamais une prédiction). */
 function rvRaisons(P,G,H){
   var R=[], vs=function(n){return n+' validé'+(n>1?'s':'')}, ts=function(n){return n+' terminé'+(n>1?'s':'')};
-  if(P.prudent)R.push({k:'prudent',t:'Ton historique est encore court ('+rvPl(G.termines,'challenge terminé','challenges terminés')+(G.nPay?', '+rvPl(G.nPay,'payout'):'')+') : base prudente — petites tailles, '+RV_PRUDENT_MAX+' comptes au plus par tranche, réserve de '+rvPc(P.resChoisie?P.res:RV_RES_PRUDENT)+'.'});
+  if(P.prudent)R.push({k:'prudent',t:'Ton historique est encore court ('+rvPl(G.termines,'challenge terminé','challenges terminés')+(G.nPay?', '+rvPl(G.nPay,'payout'):'')+') : base prudente — petites tailles, '+RV_PRUDENT_MAX+' comptes au plus par tranche, coussin de '+rvPc(P.resChoisie?P.res:RV_RES_PRUDENT)+'.'});
   // La taille, une fois pour toutes quand toutes les firmes du plan la partagent.
   var c1=P.choix[0], tailleDite=false;
   if(c1&&c1.info&&(c1.rT==='meilleure'||c1.rT==='habituelle')&&P.choix.every(function(c){return c.x.taille===c1.x.taille&&c.rT===c1.rT})){
@@ -536,7 +546,7 @@ function rvRaisons(P,G,H){
   if(P.limite==='prudent')R.push({k:'prudent',t:'Base prudente : '+RV_PRUDENT_MAX+' comptes au plus par tranche — '+rvF(P.reste)+' restent libres dans ta cagnotte.'});
   if(P.libre>0&&P.reserve>0){
     var acts=P.choix.filter(function(c){return c.x.act>0}).map(function(c){return rvF(c.x.act)+' chez '+c.x.nom});
-    R.push({k:'reserve',t:'Réserve de '+rvPc(P.res)+' ('+rvF(P.reserve)+(P.reste>=1&&!P.limite?', plus '+rvF(P.reste)+' que les prix ne permettent pas d’engager':'')+'), gardée pour '
+    R.push({k:'reserve',t:'Coussin de '+rvPc(P.res)+' ('+rvF(P.reserve)+(P.reste>=1&&!P.limite?', plus '+rvF(P.reste)+' que les prix ne permettent pas d’engager':'')+'), gardé pour '
       +(acts.length?'les activations à la validation ('+acts.join(', ')+'), un reset ou un imprévu':'un reset ou un imprévu')+', sans toucher à ta part.'});
   }
   if(P.ecartees.length)R.push({k:'ecarte',t:(P.ecartees.length>1?'Écartées':'Écartée')+' pour l’instant : '+P.ecartees.slice(0,3).map(function(h){return h.nom+' — '+rvFaits(h)}).join(' ; ')+(P.ecartees.length>3?' ; et '+(P.ecartees.length-3)+' autre'+(P.ecartees.length>4?'s':''):'')+'.'});
@@ -550,7 +560,7 @@ function rvPhrase(P,H){
   if(c&&H)Object.keys(H).forEach(function(k){if(H[k].verdict==='aucun'||H[k]===c.h)return;autres++;if(H[k].score>c.h.score+1e-9)top=false});
   return 'Engage '+rvF(P.total)+' en '+rvPl(P.tranches.length,'tranche')+' : '+rvPl(P.comptes,'compte')
     +(f?(P.choix.length>1?', surtout chez ':', chez ')+f+(c.h.verdict==='privilegier'&&top&&autres?', ta firme la plus rentable':''):'')+'. '
-    +(P.limite&&P.reste>=1?'Garde '+rvF(P.reserve)+' en réserve ; '+rvF(P.reste)+' restent libres.':'Garde '+rvF(rvR2(P.reserve+P.reste))+' en réserve.');
+    +(P.limite&&P.reste>=1?'Garde '+rvF(P.reserve)+' de côté ; '+rvF(P.reste)+' restent libres.':'Garde '+rvF(rvR2(P.reserve+P.reste))+' de côté.');
 }
 
 /* ══ Tout ce que la partie lit, une fois par rendu ══ */
@@ -582,7 +592,9 @@ var RV_IC={
   compta:'<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 7.5h8M8 12h2M12 12h4M8 16h2M12 16h4"/>',
   clore:'<circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>',
   ouvrir:'<path d="M14 5h5v5M19 5l-8 8"/><path d="M18 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"/>',
-  chevron:'<path d="M6 9l6 6 6-6"/>'
+  chevron:'<path d="M6 9l6 6 6-6"/>',
+  chiffres:'<path d="M5 20V13M10 20V8M15 20v-5M20 20V5"/>',
+  reglages:'<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>'
 };
 /* Les symboles façon SF Symbols (outils/apple/symboles.js, JD_SF) : chaque icône de la partie a le sien, posé comme ceux des
    autres modules (apple-icones.js : un svg intérieur à 88 % de la case) ; les icônes prises à cycles.js (CY2_IC) y sont
@@ -590,7 +602,7 @@ var RV_IC={
 var RV_SF={cagnotte:'tray_arrow_down',livre:'book',plan:'lightbulb',tranches:'square_stack_3d_up',scinder:'divide',fusionner:'layers',
   permet:'money_dollar_circle',retour:'arrow_counterclockwise',ok:'checkmark',sim:'wand_stars',zero:'arrow_2_circlepath',fermer:'xmark',
   compta:'square_list',clore:'checkmark_circle',ouvrir:'arrow_up_right',chevron:'chevron_down',payout:'arrow_down_circle',reserve:'lock',
-  toi:'person_crop_circle',rythme:'speedometer',alerte:'exclamationmark_triangle'};
+  toi:'person_crop_circle',rythme:'speedometer',alerte:'exclamationmark_triangle',chiffres:'chart_bar',reglages:'slider_horizontal_3'};
 var RV_ALIAS={payout:'recu',reserve:'tranches',toi:'plan',rythme:'balance',alerte:'remise'};
 function rvSF(n){return typeof JD_SF==='object'&&JD_SF&&JD_SF[n]?JD_SF[n]:''}
 function rvIco(k,cls){
@@ -632,7 +644,7 @@ function rvSalleHTML(X){
     var pas=[['cagnotte','Choisis ta part','la part de chaque payout qui repart en comptes — 30 % par défaut.'],
       ['permet','Tes payouts la remplissent','chaque payout reçu y verse sa part, chaque achat de compte y puise.'],
       ['plan','Le plan se compose seul','sur ce qui marche pour toi, en tranches étalées dans le temps.']];
-    return '<section class="rv-salle t-vide" id="rv-salle" data-casse="non" aria-labelledby="rv-t">'+tete
+    return '<section class="rv-salle t-vide cpx-rv" id="rv-salle" data-casse="non" aria-labelledby="rv-t">'+tete
       +'<div class="rv-s-haut vide"><div class="rv-s-g">'
         +'<b class="rv-s-titre">Ta cagnotte se remplira à ton premier payout</b>'
         +'<span class="rv-s-sous">Décide dès maintenant quelle part de chaque payout repart en comptes : le reste est pour toi. Avec un payout simulé, le plan proposé te montre déjà ce qu’elle paierait.</span>'
@@ -661,11 +673,25 @@ function rvSalleHTML(X){
     +(L.poche>=1?'<p class="rv-poche cy2-sr">Et <b>'+rvF(L.poche)+'</b> avancés par ta part, quand la cagnotte était vide.</p>':'')
     +part
   +'</div>';
-  return '<section class="rv-salle" id="rv-salle" data-casse="non" aria-labelledby="rv-t">'+tete
+  // Payout par payout et les six chiffres : deux lignes repliables, fermées par défaut (gardées sur l'appareil)
+  var po=rvPayoutsHTML(X), nP=L.ev.filter(function(x){return x.k==='p'}).length, nPerso=Object.keys(R.par).length;
+  var oPo=!!RV.po, oKs=!!RV.ks;RV.vu.po=oPo;RV.vu.ks=oKs;
+  var dis=(po?rvDisHTML({cle:'po',ctrl:'rv-po-c',ico:rvIco('payout'),titre:'Payout par payout',
+        em:rvE(rvPl(nP,'payout')+' · '+(nPerso?rvPl(nPerso,'part réglée','parts réglées')+' à la main':'part globale')),
+        tip:'Un clic sur la part la règle pour ce payout seul',ouvert:oPo,cls:'plat'})
+      +'<div class="rv-dis-c rv-po-c" id="rv-po-c" role="region" aria-labelledby="rv-po-c-b"'+(oPo?'':' hidden')+'>'+po+'</div>':'')
+    +rvDisHTML({cle:'ks',ctrl:'rv-ks-c',ico:rvIco('chiffres'),titre:'Les chiffres',em:rvE(rvF(L.recu)+' reçus · '+rvF(rvR2(L.recu-L.mis))+' pour toi'),ouvert:oKs,cls:'plat'})
+    +'<div class="rv-dis-c rv-ks-c" id="rv-ks-c" role="region" aria-labelledby="rv-ks-c-b"'+(oKs?'':' hidden')+'>'+rvKsHTML(X)+'</div>';
+  return '<section class="rv-salle cpx-rv" id="rv-salle" data-casse="non" aria-labelledby="rv-t">'+tete
     +'<div class="rv-s-haut">'+g+'<div class="rv-s-d">'+rvGrapheHTML(X)+'</div></div>'
-    +rvPayoutsHTML(X)
-    +rvKsHTML(X)
+    +dis
   +'</section>';
+}
+/* Une ligne repliable de la partie (le bouton de cycles.js : cy2DisHTML), son geste rvDis. */
+function rvDisHTML(o){
+  if(typeof cy2DisHTML!=='function')return '';
+  return cy2DisHTML({cy:'rv:'+(o.cle==='outils'?'outils':'dis:'+o.cle),ctrl:o.ctrl,cls:o.cls||'',ico:o.ico,titre:o.titre,em:o.em,tip:o.tip||'',
+    ouvert:o.ouvert,clic:"rvDis('"+o.cle+"')",apres:o.apres||''});
 }
 /* Ton rythme réel, en une phrase : la part de tes payouts que tes achats ont prise, face à ta part. */
 function rvReelTxt(X){
@@ -759,11 +785,10 @@ function rvPayoutsHTML(X){
         +'<b>'+x.pct+'\u00A0%</b><span>'+(x.perso?'réglée à la main':'part globale')+'</span>'+rvIco('crayon')+'</button>':'')
     +'</div>';
   }).join('');
-  var nPerso=Object.keys(R.par).length;
+  // son titre est la ligne repliable « Payout par payout » (le nombre de payouts et de parts réglées à la main ; la consigne
+  // dans sa bulle et pour un lecteur d'écran)
   return '<div class="rv-po">'
-    +'<span class="cy2-lab cy2-tt" data-tip="Un clic sur la part la règle pour ce payout seul">Payout par payout<em>'+(nPerso?rvPl(nPerso,'part réglée','parts réglées')+' à la main':'')
-      +'<span class="cy2-sr">'+(nPerso?' · ':'')+'un clic sur la part la règle pour ce payout seul</span></em></span>'
-    +'<div class="rv-po-l" role="list">'+cartes+'</div>'
+    +'<div class="rv-po-l" role="list" aria-label="Payout par payout">'+cartes+'</div>'
   +'</div>';
 }
 function rvKHTML(cls,ico,lab,val,sub,viz,tip){
@@ -779,7 +804,7 @@ function rvKsHTML(X){
     +rvKHTML('','panier','Payé par la cagnotte',rvF(L.parC),rvPl(L.nDep,'dépense')+(L.poche>=1?' · '+rvF(L.poche)+' de ta poche':''))
     +rvKHTML(T.engage>0?'':'z','reserve','Réservé',T.engage>0?rvF(T.engage):'—',nT?rvPl(nT,'tranche')+' à acheter':'aucune tranche en attente')
     +rvKHTML('v','toi','Pour toi',rvF(rvR2(L.recu-L.mis)),rvPc(100-moy)+' de tes payouts')
-    +rvKHTML(r!=null?'':'z','rythme','Ton rythme réel',r!=null?rvPc(r):'—',r!=null?'de tes payouts':'pas encore de payout',jauge,rvReelTxt(X))
+    +rvKHTML(r!=null?'':'z','rythme','Tes achats',r!=null?rvPc(r):'—',r!=null?'de tes payouts':'pas encore de payout',jauge,rvReelTxt(X))
   +'</div>';
 }
 
@@ -838,11 +863,14 @@ function rvPermHTML(X){
     var v=cmp?'cmp':h.verdict, lab=cmp?'Jamais essayée':RV_VERDICT[h.verdict], ecarte=h.verdict==='ecarter'&&!cmp;
     var faits=cmp?(h.cmpNote?'Note du comparateur : '+String(h.cmpNote).replace('.',',')+'/10 · ':'')+'aucun compte chez elle':rvFaits(h)||'—';
     var opt=x?(x.gamme?x.gamme+' ':'')+rvK(x.taille)+' à '+rvF(x.prix)+(x.recur?' par mois':''):'';
+    // ×N : ce que paierait toute la somme chez cette firme (« possibles ») ; le plan, lui, répartit ses comptes — dit dans la bulle
+    var tipX=n?'Avec '+rvF(E)+' à engager, ta cagnotte paierait '+rvPl(n,'compte')+' '+(x.gamme?x.gamme+' ':'')+rvK(x.taille)+' chez '+h.nom+' ; le plan, lui, répartit tes comptes entre tes meilleures firmes.'
+      :'Ta cagnotte libre ne couvre pas encore ce compte';
     return '<div class="rv-pf v-'+v+'" style="'+rvTeinte(h.nom)+';--k:'+i+'">'
       +'<span class="rv-pf-lg">'+rvLogo(h.nom)+'</span>'
       +'<span class="rv-pf-t cy2-tt" data-tip="'+rvE(h.nom+' · '+faits)+'"><b>'+rvE(h.nom)+'</b><i class="rv-v '+v+'">'+lab+'</i></span>'
       +(ecarte?'<span class="rv-pf-x hors"><b>—</b><small>écartée</small></span>'
-        :x?'<span class="rv-pf-x"'+(n?'':' data-tip="Ta cagnotte libre ne couvre pas encore ce compte"')+'><b'+(n?'':' class="rv-cm"')+'>×'+n+'</b><small>compte'+(n>1?'s':'')+'</small></span>'
+        :x?'<span class="rv-pf-x cy2-tt" data-tip="'+rvE(tipX)+'"><b'+(n?'':' class="rv-cm"')+'>×'+n+'</b><small>possible'+(n>1?'s':'')+'</small></span>'
         :'<span class="rv-pf-x hors"><b>—</b><small>hors comparateur</small></span>')
       +'<em class="rv-pf-f cy2-sr">'+rvE(faits)+'</em>'
       +(opt&&!ecarte?'<em class="rv-pf-o">'+rvE(opt+(bloq[h.fid]?' · plafond de comptes atteint':''))+'</em>':'')
@@ -858,13 +886,13 @@ function rvPermHTML(X){
         +'<span>'+rvPl(sans.length,'firme')+' sans historique chez toi</span>'+rvIco('chevron')+'</button>'
       +(RV.perm?'<div class="rv-pf-l" id="rv-pf-sl">'+sans.map(function(h,i){return ligne(h,i,true)}).join('')+'</div>':'')
     +'</div>':'';
-  var sous=E>0?'Avec '+rvF(E)+' à engager'+(RV.sim>0?' (payout simulé compris)':'')+', réserve de '+rvPc(P.res)+' gardée : combien de comptes ta cagnotte paie, firme par firme.'
+  var sous=E>0?'Avec '+rvF(E)+' à engager'+(RV.sim>0?' (payout simulé compris)':'')+', coussin de '+rvPc(P.res)+' gardé : combien de comptes ta cagnotte paie, firme par firme.'
     :X.T.engage>0?'Ta cagnotte est engagée dans tes tranches : ce qu’ont donné tes firmes, en attendant le prochain payout.'
     :'Ce qu’ont donné tes firmes jusqu’ici ; ta cagnotte dira combien de comptes elles valent dès qu’elle aura de quoi.';
   // la forme simplifiée : en vue, la somme à engager seule ; la phrase entière dans la bulle du titre et pour un lecteur d'écran
   var sousV=E>0?'<em aria-hidden="true"><b>'+rvF(E)+'</b> à engager'+(RV.sim>0?' · payout simulé compris':'')+'</em>':'';
   return '<section class="rv-pl rv-perm cpx-rv" id="rv-perm" data-casse="non" aria-labelledby="rv-perm-t">'
-    +'<header class="cy2-st"><span class="cy2-st-i">'+rvIco('permet')+'</span><div class="cy2-st-t"><h2 id="rv-perm-t" class="cy2-tt" data-tip="'+rvE(sous)+'">Ce que tes payouts te permettent</h2>'+sousV+'<em class="cy2-sr">'+rvE(sous)+'</em></div></header>'
+    +'<header class="cy2-st"><span class="cy2-st-i">'+rvIco('permet')+'</span><div class="cy2-st-t"><h2 id="rv-perm-t" class="cy2-tt" data-tip="'+rvE(sous)+'">Où réinvestir</h2>'+sousV+'<em class="cy2-sr">'+rvE(sous)+'</em></div></header>'
     +(lignes?'<div class="rv-pf-l">'+lignes+'</div>':'<p class="rv-vide">Pas encore de compte suivi : tes premiers challenges diront chez qui tu réussis le mieux.</p>')
     +sansH
   +'</section>';
@@ -873,34 +901,42 @@ function rvPermHTML(X){
 /* ── Le plan proposé ── */
 function rvPlanHTML(X){
   var P=X.P, R=X.R, sim=RV.sim>0;
-  var reg='<div class="rv-reg">'
-    +'<div class="rv-reg-i"><span id="rv-reg-r">Réserve</span>'+rvSeg('Réserve gardée',[10,20,30],P.res,'rvReserve','rv:res',function(v){return v+'\u00A0%'})+'</div>'
+  // Régler le plan : le coussin (l'ancienne « réserve » : la part du libre que le plan garde), le nombre de tranches, un payout
+  // simulé — une ligne repliable, ouverte d'office sans cagnotte (« Simule-le ci-dessus ») ou pendant une simulation.
+  var oReg=RV.reg!=null?!!RV.reg:(!X.L.premier||sim);RV.vu.reg=oReg;
+  var reg=rvDisHTML({cle:'reg',ctrl:'rv-reg-c',ico:rvIco('reglages'),titre:'Régler le plan',
+      em:rvE('Coussin '+P.res+' % · '+rvPl(R.tranches,'tranche')+(sim?' · payout simulé':'')),ouvert:oReg})
+    +'<div class="rv-dis-c rv-reg-c" id="rv-reg-c" role="region" aria-labelledby="rv-reg-c-b"'+(oReg?'':' hidden')+'>'
+    +'<div class="rv-reg">'
+    +'<div class="rv-reg-i"><span id="rv-reg-r">Coussin</span>'+rvSeg('Coussin gardé',[10,20,30],P.res,'rvReserve','rv:res',function(v){return v+'\u00A0%'})+'</div>'
     +'<div class="rv-reg-i"><span>Tranches</span>'+rvSeg('Nombre de tranches',[1,2,3,4],R.tranches,'rvNbTranches','rv:nt')+'</div>'
     +'<label class="rv-sim"><span>'+rvIco('sim')+'Et si ton prochain payout était de</span>'
       +'<span class="rv-sim-c"><i aria-hidden="true">$</i><input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="ex. 2 000" value="'+(sim?RV.sim:'')+'" aria-label="Montant d’un payout à simuler, en dollars" onchange="rvSimuler(this.value)" data-cy="rv:sim">'
       +(sim?'<button type="button" class="rv-sim-x" aria-label="Retirer la simulation" onclick="rvSimuler(\'\')" data-cy="rv:sim:x">'+rvIco('fermer')+'</button>':'')+'</span></label>'
-  +'</div>';
+  +'</div></div>';
   var corps;
   if(P.tranches.length){
+    var plus1=P.tranches.length>1;
     corps='<div class="rv-trs" style="--n:'+P.tranches.length+'">'+P.tranches.map(function(t,i){
       var firmes={};t.lignes.forEach(function(l){firmes[l.x.fid]=1});
-      return '<article class="rv-trc" style="--k:'+i+'">'
+      return '<article class="rv-trc'+(plus1?'':' seule')+'" style="--k:'+i+'">'
         +'<span class="rv-trc-p">'+rvDateTuile(t.quand)+'</span>'
         +'<header class="rv-trc-h"><span class="rv-trc-n">Tranche '+t.t+'</span><em class="'+(t.quand<=rvAuj()?'auj':'')+'">'+rvE(rvQuand(t.quand))+'</em></header>'
         +'<div class="rv-trc-v"><b>'+rvF(t.total)+'</b><span>'+rvPl(t.comptes,'compte')+' · '+rvPl(Object.keys(firmes).length,'prop firm')+'</span></div>'
         +'<ul class="rv-trc-l">'+t.lignes.map(function(l){
           return '<li style="'+rvTeinte(l.x.nom)+'"><span class="rv-trc-lg">'+rvLogo(l.x.nom)+'</span><span class="rv-trc-ln"><b>'+rvE(l.x.nom)+'</b><em>'+rvE((l.x.gamme?l.x.gamme+' · ':'')+rvK(l.x.taille))+'</em></span>'
             +'<span class="rv-trc-q"><b>'+l.n+' ×</b><em>'+rvF(l.pu)+(l.x.recur?'/mois':'')+'</em>'+(l.pack?'<small>tarif de pack</small>':'')+'</span></li>'}).join('')+'</ul>'
-        +'<button type="button" class="cy2-b2 rv-trc-b" onclick="rvCreer('+i+')"'+(sim?' disabled':'')+' data-cy="rv:cr:'+i+'">'+rvIco('plus')+'<span>Créer ce cycle</span></button>'
+        // « Créer » : une tranche seule, à partir de deux (une seule tranche : le « Créer ce cycle » du pied la crée)
+        +(plus1?'<button type="button" class="cy2-b2 rv-trc-b" onclick="rvCreer('+i+')"'+(sim?' disabled':'')+' aria-label="Créer la tranche '+t.t+' seule" data-cy="rv:cr:'+i+'">'+rvIco('plus')+'<span>Créer</span></button>':'')
       +'</article>';
     }).join('')+'</div>';
   }else{
     var msg;
     var nT=X.T.liste.filter(function(o){return o.cag&&o.engage>0}).length;
     if(!X.L.premier&&!sim)msg=['Pas encore de cagnotte','Ton premier payout la remplira. Simule-le ci-dessus pour voir dès maintenant ce qu’elle paierait.'];
-    else if(X.T.engage>0)msg=['Ta cagnotte est engagée',rvF(X.T.engage)+' réservés pour '+(nT>1?'tes '+nT+' tranches':'ta tranche')+(P.reserve>0?', '+rvF(P.reserve)+' gardés en réserve':'')+'. Le prochain payout composera la suite ; la tranche d’après attend le verdict de la dernière.'];
+    else if(X.T.engage>0)msg=['Ta cagnotte est engagée',rvF(X.T.engage)+' réservés pour '+(nT>1?'tes '+nT+' tranches':'ta tranche')+(P.reserve>0?', '+rvF(P.reserve)+' gardés de côté':'')+'. Le prochain payout composera la suite ; la tranche d’après attend le verdict de la dernière.'];
     else if(!P.choix.length&&P.E>0)msg=['Aucune firme à proposer',P.ecartees.length?'Les firmes de ton historique sont écartées pour l’instant : regarde le comparateur pour en essayer une autre.':'Aucun compte du comparateur n’est disponible pour l’instant.'];
-    else if(P.manque>0&&P.moinsCher)msg=['Encore '+rvF(P.manque)+' pour un premier compte',(P.E>0?'Après la réserve, il reste '+rvF(P.E)+' à engager. ':'Ta cagnotte est vide pour l’instant. ')+'Le moins cher de tes options : '+P.moinsCher.nom+' '+rvK(P.moinsCher.taille)+' à '+rvF(P.moinsCher.prix)+'.'];
+    else if(P.manque>0&&P.moinsCher)msg=['Encore '+rvF(P.manque)+' pour un premier compte',(P.E>0?'Après le coussin, il reste '+rvF(P.E)+' à engager. ':'Ta cagnotte est vide pour l’instant. ')+'Le moins cher de tes options : '+P.moinsCher.nom+' '+rvK(P.moinsCher.taille)+' à '+rvF(P.moinsCher.prix)+'.'];
     else msg=['Rien à engager pour l’instant','Ta cagnotte se remplira au prochain payout.'];
     corps='<div class="rv-plan-vide"><span class="rv-plan-vi">'+rvIco('cagnotte')+'</span><b>'+rvE(msg[0])+'</b><p>'+rvE(msg[1])+'</p></div>';
   }
@@ -916,17 +952,18 @@ function rvPlanHTML(X){
         +'<em>'+rvPl(P.raisons.length,'raison')+'</em>'+rvIco('chevron')+'</button>'
       +'<ul id="rv-pq-l"'+(RV.pq?'':' hidden')+'>'+P.raisons.map(function(r){
       return '<li class="'+r.k+'"'+(r.fid?' style="'+rvTeinte(r.nom||'')+'"':'')+'>'+marque(r)+'<p>'+rvE(r.t)+(r.o?' <span>'+rvE(r.o)+'</span>':'')+'</p></li>'}).join('')+'</ul></div>':'';
-  var parts=[['e','Engagé',P.total],['r','Réserve',P.reserve],['l','Reste libre',P.reste]].filter(function(z){return z[2]>=.01||z[0]!=='l'});
+  var parts=[['e','Le plan',P.total],['r','Coussin',P.reserve],['l','Reste',P.reste]].filter(function(z){return z[2]>=.01||z[0]!=='l'});
+  // un seul « Créer » principal : « Créer les N tranches » (ou « Créer ce cycle ») ; « Créer la tranche 1 » n'est plus là — le
+  // « Créer » de la tranche 1 fait la même chose
   var pied=P.tranches.length?'<footer class="rv-pl-pied">'
       +'<div class="rv-tot"><span class="rv-tot-t"><em>Ta cagnotte libre</em><b>'+rvF(P.libre)+'</b></span>'
         +'<span class="rv-tot-b" aria-hidden="true">'+parts.map(function(z){return '<i class="'+z[0]+'" style="flex:'+Math.max(.02,P.libre>0?z[2]/P.libre:0).toFixed(3)+'"></i>'}).join('')+'</span>'
         +'<span class="rv-tot-l">'+parts.map(function(z){return '<span class="'+z[0]+'"><i aria-hidden="true"></i><em>'+z[1]+'</em><b>'+rvF(z[2])+'</b></span>'}).join('')+'</span></div>'
       +'<div class="rv-cta">'+(sim?'<span class="rv-simtag">'+rvIco('sim')+'Simulation : rien n’est créé</span>'
-        :(P.tranches.length>1?'<button type="button" class="cy2-b2" onclick="rvCreer(0)" data-cy="rv:cr1"><span>Créer la tranche '+P.tranches[0].t+'</span></button>':'')
-          +'<button type="button" class="cy2-b1" onclick="rvCreer(\'tout\')" data-cy="rv:crt">'+rvIco('plus')+'<span>'+(P.tranches.length>1?'Créer les '+P.tranches.length+' tranches':'Créer ce cycle')+'</span></button>')+'</div>'
+        :'<button type="button" class="cy2-b1" onclick="rvCreer(\'tout\')" data-cy="rv:crt">'+rvIco('plus')+'<span>'+(P.tranches.length>1?'Créer les '+P.tranches.length+' tranches':'Créer ce cycle')+'</span></button>')+'</div>'
     +'</footer>':'';
   return '<section class="rv-pl rv-plan cpx-rv'+(sim?' sim':'')+'" id="rv-plan" data-casse="non" aria-labelledby="rv-plan-t">'
-    +'<header class="cy2-st"><span class="cy2-st-i">'+rvIco('plan')+'</span><div class="cy2-st-t"><h2 id="rv-plan-t">Le plan proposé'+(P.prudent?' <i class="rv-v peu cy2-tt" data-tip="'+rvE((P.raisons.find(function(r){return r.k==='prudent'})||{t:'Ton historique est encore court : petites tailles, peu de comptes par tranche, une réserve plus grande.'}).t)+'">Base prudente</i>':'')+'</h2>'
+    +'<header class="cy2-st"><span class="cy2-st-i">'+rvIco('plan')+'</span><div class="cy2-st-t"><h2 id="rv-plan-t">Le plan proposé'+(P.prudent?' <i class="rv-v peu cy2-tt" data-tip="'+rvE((P.raisons.find(function(r){return r.k==='prudent'})||{t:'Ton historique est encore court : petites tailles, peu de comptes par tranche, un coussin plus grand.'}).t)+'">Base prudente</i>':'')+'</h2>'
       +'<em>'+(function(){var t=rvPhrase(P,X.Hs.H);if(!t)return rvE('Une proposition lue sur ton historique : jamais une garantie, jamais une prédiction. À toi de décider.');
         var i=t.indexOf('. ');return i>0?rvE(t.slice(0,i+1))+'<span class="cy2-sr">'+rvE(t.slice(i+1))+'</span>':rvE(t)})()+'</em></div>'
       +'<button type="button" class="rv-x rv-plier" aria-label="Replier le plan et les conseils" data-tip="Replier le plan" aria-expanded="true" aria-controls="rv-plan" onclick="rvPlier(true)" data-cy="rv:plier">'+rvIco('chevron')+'</button></header>'
@@ -934,27 +971,16 @@ function rvPlanHTML(X){
   +'</section>';
 }
 
-/* ── Tes tranches : les tranches en cours, scinder, fusionner, payer un cycle par la cagnotte ── */
+/* ── Scinder ou fusionner (31 octobre 2026 : ce qui reste de « Tes tranches » sous le panier) ──
+   Une ligne repliable, fermée par défaut : scinder le cycle affiché en 2 à 4 tranches, fusionner des cycles. Le reste de
+   « Tes tranches » a sa place ailleurs : l'état de chaque tranche dans « Tous tes cycles » (rvTrancheLigneHTML) et dans le
+   pupitre d'une tranche (rvCouvHTML), « Payé par ta cagnotte » dans le pupitre, « Ouvrir » sur la ligne de son cycle. La
+   section n'existe que s'il y a de quoi scinder (deux comptes dans le cycle affiché) ou fusionner (deux cycles). */
 function rvTranchesHTML(D){
   if(!cy2V2())return '';
-  var X=rvCalc(D), T=X.T, C=D.C, d=X.d, L=d.cycles.liste;
-  if(!T.liste.length&&!C.lignes.length&&L.length<2)return '';
-  var stat={prevue:'Prévue',lancer:'À lancer',partielle:'En cours d’achat',achetee:'Achetée',close:'Close',vide:'Vide'};
-  var frise=T.liste.length?'<div class="rv-fr" role="list">'+T.liste.map(function(o,i){
-      var c=o.c, on=c.id===C.P.id, id=rvJs(c.id);
-      var faits=o.units?o.ach+' sur '+o.units+' acheté'+(o.ach>1?'s':''):'aucun compte';
-      return '<div class="rv-fn s-'+o.statut+(on?' on':'')+'" role="listitem" style="--k:'+i+'">'
-        +'<div class="rv-fn-h"><b>'+rvE(c.nom)+'</b><em>'+rvE(rvQuand(rvIso(c.rv.quand)))+'</em></div>'
-        +'<div class="rv-fn-v"><b>'+rvF(o.K.net)+'</b><span class="rv-st s-'+o.statut+'">'+(o.statut==='achetee'?rvSym('checkmark'):'')+stat[o.statut]+'</span></div>'
-        +'<p class="rv-fn-t">'+rvE(faits)+(o.cag?(o.engage>0?' · '+rvF(o.engage)+' réservés dans ta cagnotte':' · payée par ta cagnotte'):' · hors cagnotte')+'</p>'
-        +'<div class="rv-fn-a">'
-          +(on?'<span class="rv-fn-aff">Affiché plus haut</span>':'<button type="button" class="cy2-b2" onclick="rvOuvrir(\''+id+'\')" data-cy="rv:fo:'+rvE(c.id)+'">'+rvIco('ouvrir')+'<span>Ouvrir</span></button>')
-          +(!c.rv.fait&&o.units>o.ach?'<button type="button" class="cy2-b2" onclick="rvAcheter(\''+id+'\')" data-cy="rv:fa:'+rvE(c.id)+'">'+rvIco('compta')+'<span>C’est acheté</span></button>':'')
-          +(o.statut!=='achetee'&&o.units?'<button type="button" class="cy2-b2 rv-fn-cl" onclick="rvClore(\''+id+'\')" data-cy="rv:fc:'+rvE(c.id)+'">'+rvIco(c.rv.fait?'retour':'clore')+'<span>'+(c.rv.fait?'Rouvrir':'Clore')+'</span></button>':'')
-        +'</div></div>';
-    }).join('')+'</div>':'';
-  // Scinder le cycle affiché
+  var X=rvCalc(D), C=D.C, L=X.d.cycles.liste;
   var K=C, units=K.lignes.reduce(function(a,x){return a+x.l.n},0), N=Math.round(rvClamp(RV.scN,2,4));
+  if(units<2&&L.length<2)return '';
   if(units>=2&&N>units)N=units;
   var sc;
   if(units<2)sc='<p class="rv-vide">'+(units?'Un seul compte dans « '+rvE(K.P.nom)+' » : rien à scinder.':'« '+rvE(K.P.nom)+' » est vide : compose-le plus bas, ou crée-le depuis le plan proposé.')+'</p>';
@@ -983,22 +1009,35 @@ function rvTranchesHTML(D){
       +(choisis.length>=2?(function(){var F=rvFusionApercu(choisis), dif=rvR2(F.avant-F.apres);
         return '<p class="rv-fu-r">Réunis : <b>'+rvPl(F.comptes,'compte')+'</b> pour <b>'+rvF(F.apres)+'</b>'+(dif>=.5?' — <span class="rv-cv">'+rvF(dif)+' de moins</span> : le tarif de pack joue.':'.')+'</p>'})():'')
       +'<div class="rv-sc-b"><button type="button" class="cy2-b2" onclick="rvFusionner()"'+(choisis.length>=2?'':' disabled')+' data-cy="rv:fu">'+rvIco('fusionner')+'<span>'+(choisis.length>=2?'Fusionner les '+choisis.length+' cycles':'Choisis au moins deux cycles')+'</span></button></div>';
-  // Payer le cycle affiché par la cagnotte
-  var cag=!!(C.P.rv&&C.P.rv.cagnotte!==false);
-  var caT=cag?'Ses comptes non achetés y restent réservés : le plan proposé ne les compte pas deux fois.':'Activé, ses comptes non achetés sont réservés dans ta cagnotte jusqu’à leur achat.';
-  var ca='<div class="rv-ca"><div class="rv-ca-t"><b class="cy2-tt" data-tip="'+rvE(caT)+'">« '+rvE(C.P.nom)+' » payé par ta cagnotte</b><em class="cy2-sr">'+caT+'</em></div>'
-    +'<button type="button" class="rv-sw'+(cag?' on':'')+'" role="switch" aria-checked="'+cag+'" aria-label="Payé par ta cagnotte" onclick="rvCagnotte(\''+rvJs(C.P.id)+'\','+(!cag)+')"'+(C.lignes.length?'':' disabled')+' data-cy="rv:cag"><i></i></button></div>';
-  return '<section class="rv-pl rv-tr cpx-rv" id="rv-tr" data-casse="non" aria-labelledby="rv-tr-t">'
-    +(function(){var t='Une vague à la fois : scinde un cycle en tranches étalées dans le temps, ou fusionne-les. Les tranches payées par ta cagnotte y restent réservées jusqu’à leur achat, lu dans ta comptabilité.';
-      return '<header class="cy2-st"><span class="cy2-st-i">'+rvIco('tranches')+'</span><div class="cy2-st-t"><h2 id="rv-tr-t" class="cy2-tt" data-tip="'+rvE(t)+'">Tes tranches</h2>'
-        +'<em class="cy2-sr">'+t+'</em></div></header>'})()
-    +frise
-    +'<div class="rv-tr-g">'
-      +'<div class="rv-tr-b rv-sc"><span class="cy2-lab">'+rvIco('scinder')+'Scinder ce cycle</span>'+sc+'</div>'
-      +'<div class="rv-tr-b rv-fu"><span class="cy2-lab">'+rvIco('fusionner')+'Fusionner des cycles</span>'+fu+'</div>'
+  var ouvert=!!RV.outils;RV.vu.outils=ouvert;
+  var t='Une vague à la fois : scinde un cycle en tranches étalées dans le temps, ou fusionne-les. Les tranches payées par ta cagnotte y restent réservées jusqu’à leur achat, lu dans ta comptabilité.';
+  var em=(units?rvPl(units,'compte')+' dans « '+K.P.nom+' »':'« '+K.P.nom+' » est vide')+(L.length>1?' · '+rvPl(L.length,'cycle'):'');
+  return '<section class="rv-pl rv-tr cpx-rv" id="rv-tr" data-casse="non">'
+    +rvDisHTML({cle:'outils',ctrl:'rv-tr-c',ico:rvIco('scinder'),titre:'Scinder ou fusionner',em:rvE(em),tip:t,ouvert:ouvert})
+    +'<div class="rv-dis-c rv-tr-c" id="rv-tr-c" role="region" aria-labelledby="rv-tr-c-b"'+(ouvert?'':' hidden')+'>'
+      +'<div class="rv-tr-g">'
+        +'<div class="rv-tr-b rv-sc"><span class="cy2-lab">'+rvIco('scinder')+'Scinder ce cycle</span>'+sc+'</div>'
+        +'<div class="rv-tr-b rv-fu"><span class="cy2-lab">'+rvIco('fusionner')+'Fusionner des cycles</span>'+fu+'</div>'
+      +'</div>'
     +'</div>'
-    +ca
   +'</section>';
+}
+/* L'état d'une tranche, sous la ligne de son cycle dans « Tous tes cycles » : sa page de calendrier, son état (RV_STAT), ce qui
+   en est acheté et ce qui reste réservé dans la cagnotte, « C'est acheté » et « Clore » / « Rouvrir ». */
+var RV_STAT={prevue:'Prévue',lancer:'À lancer',partielle:'En cours d’achat',achetee:'Achetée',close:'Close',vide:'Vide'};
+function rvTrancheLigneHTML(o){
+  if(!o||!o.c||!o.c.rv)return '';
+  var c=o.c, id=rvJs(c.id);
+  var faits=o.units?o.ach+' sur '+o.units+' acheté'+(o.ach>1?'s':''):'aucun compte';
+  var t=[rvQuand(rvIso(c.rv.quand)).toLowerCase(),faits,o.cag?(o.engage>0?rvF(o.engage)+' réservés dans ta cagnotte':'payée par ta cagnotte'):'hors cagnotte'].join(' · ');
+  return '<div class="cy2-pl-tr s-'+o.statut+'">'
+    +rvDateTuile(c.rv.quand)
+    +'<span class="rv-st s-'+o.statut+'">'+(o.statut==='achetee'?rvSym('checkmark'):'')+RV_STAT[o.statut]+'</span>'
+    +'<p class="rv-fn-t">'+rvE(t)+'</p>'
+    +'<span class="cy2-pl-tra">'
+      +(!c.rv.fait&&o.units>o.ach?'<button type="button" class="cy2-b2" onclick="rvAcheter(\''+id+'\')" data-cy="rv:fa:'+rvE(c.id)+'">'+rvIco('compta')+'<span>C’est acheté</span></button>':'')
+      +(o.statut!=='achetee'&&o.units?'<button type="button" class="cy2-b2 rv-fn-cl" onclick="rvClore(\''+id+'\')" data-cy="rv:fc:'+rvE(c.id)+'">'+rvIco(c.rv.fait?'retour':'clore')+'<span>'+(c.rv.fait?'Rouvrir':'Clore')+'</span></button>':'')
+    +'</span></div>';
 }
 /* La répartition d'un cycle en N tranches : compte par compte, le plus cher d'abord, dans la tranche la moins chargée ;
    les comptes d'une même ligne restent ensemble autant que possible. Les comptes activés suivent leur ligne. */
@@ -1024,20 +1063,48 @@ function rvCoutCycle(P,lignes){
   catch(e){return 0}
 }
 
-/* ── Le cycle face à la cagnotte, dans le pupitre du cycle ── */
+/* ── Qui le paie : le cycle face à la cagnotte, dans le pupitre du cycle (31 octobre 2026) ──
+   Une carte grise : ce que la cagnotte libre couvre du cycle (gris) et ce qui sortira de ta poche (orange : ce qui attend),
+   en barre pleine et en légende chiffrée ; pour un cycle payé par la cagnotte (une tranche), ce qui y est réservé, son état,
+   « C'est acheté » et « Clore ». En pied, l'interrupteur « Payé par ta cagnotte » (venu de « Tes tranches »). La phrase qui
+   explique la cagnotte est dans la bulle du titre et lue par un lecteur d'écran. */
 function rvCouvHTML(D){
   var C=D.C;if(!C.lignes.length)return '';
-  var X=rvCalc(D), c=C.P;
-  if(c.rv&&c.rv.cagnotte!==false){
+  var X=rvCalc(D), c=C.P, L=X.L;
+  var dit='Ta cagnotte, c’est la part de tes payouts mise de côté pour racheter des comptes : ce qu’elle ne couvre pas sort de ta poche.';
+  var tete='<span class="cy2-lab cy2-tt" data-tip="'+rvE(dit)+'">Qui le paie</span><span class="cy2-sr">'+rvE(dit)+'</span>';
+  var cag=!!(c.rv&&c.rv.cagnotte!==false);
+  var caT=cag?'Ses comptes non achetés y restent réservés : le plan proposé ne les compte pas deux fois.':'Activé, ses comptes non achetés sont réservés dans ta cagnotte jusqu’à leur achat.';
+  var sw='<div class="rv-ca"><div class="rv-ca-t"><b class="cy2-tt" data-tip="'+rvE(caT)+'">Payé par ta cagnotte</b><em class="cy2-sr">'+rvE(caT)+'</em></div>'
+    +'<button type="button" class="rv-sw'+(cag?' on':'')+'" role="switch" aria-checked="'+cag+'" aria-label="Payé par ta cagnotte" onclick="rvCagnotte(\''+rvJs(c.id)+'\','+(!cag)+')"'+(C.lignes.length?'':' disabled')+' data-cy="rv:cag"><i></i></button></div>';
+  if(cag){
+    // un cycle payé par la cagnotte : ce qui y est réservé, son état, ses gestes (préfixe cv: — ceux de « Tous tes cycles » sont rv:)
     var o=X.T.liste.find(function(z){return z.c.id===c.id});
-    return '<span class="rv-couv cag"><span class="rv-couv-i">'+rvIco('cagnotte')+'</span><span>Payé par ta cagnotte'+(c.rv.t?' · Tranche '+c.rv.t:'')+' · '+rvE(rvQuand(rvIso(c.rv.quand)).toLowerCase())
-      +(o&&o.units?' · '+o.ach+' sur '+o.units+' acheté'+(o.ach>1?'s':''):'')+'</span></span>';
+    var u=o?o.units:C.comptes, a=o?o.ach:0, eng=o?o.engage:0, st=o?o.statut:'lancer', id=rvJs(c.id);
+    var ligne=(c.rv.t?'Tranche '+c.rv.t+' · ':'')+rvQuand(rvIso(c.rv.quand)).toLowerCase()+' · '+a+' sur '+u+' acheté'+(a>1?'s':'');
+    return '<div class="rv-couv cag">'+tete
+      +'<div class="rv-couv-h"><span class="rv-couv-i" aria-hidden="true">'+rvIco('cagnotte')+'</span>'
+        +'<span class="rv-couv-ht"><b>'+(eng>0?'Réservé dans ta cagnotte':'Payé par ta cagnotte')+'</b><em>'+rvE(ligne)+'</em></span>'
+        +'<span class="rv-st s-'+st+'">'+(st==='achetee'?rvSym('checkmark'):'')+(RV_STAT[st]||'')+'</span></div>'
+      +(typeof apProg==='function'&&u?apProg(u?a/u:0,{t:'neu',h:6,cls:'rv-couv-pg'}):'')
+      +'<span class="rv-couv-s">'+(eng>0?'<b>'+rvF(eng)+'</b> réservés':'payée par ta cagnotte')+'</span>'
+      +((o&&!c.rv.fait&&o.units>o.ach)||(o&&o.statut!=='achetee'&&o.units)?'<div class="rv-couv-a">'
+        +(o&&!c.rv.fait&&o.units>o.ach?'<button type="button" class="cy2-b2" onclick="rvAcheter(\''+id+'\')" data-cy="cv:fa:'+rvE(c.id)+'">'+rvIco('compta')+'<span>C’est acheté</span></button>':'')
+        +(o&&o.statut!=='achetee'&&o.units?'<button type="button" class="cy2-b2" onclick="rvClore(\''+id+'\')" data-cy="cv:fc:'+rvE(c.id)+'">'+rvIco(c.rv.fait?'retour':'clore')+'<span>'+(c.rv.fait?'Rouvrir':'Clore')+'</span></button>':'')
+      +'</div>':'')
+      +sw+'</div>';
   }
-  var libre=rvR2(Math.max(0,X.L.bal-X.T.engage)), net=C.net, pc=libre>0?net/libre*100:Infinity;
-  var w=libre>0?Math.min(100,pc):0, x=net>libre?Math.min(100,(net-libre)/net*100):0;
-  return '<span class="rv-couv"><span class="rv-couv-b" aria-hidden="true"><i style="width:'+w.toFixed(1)+'%"></i>'+(x>0?'<u style="width:'+x.toFixed(1)+'%"></u>':'')+'</span>'
-    +'<span>'+(libre>0?'Ta cagnotte : <b>'+rvF(libre)+'</b> libres · '+(net<=libre?'ce cycle en prendrait <b>'+rvPc(pc)+'</b>':'ce cycle la dépasse de <b>'+rvF(net-libre)+'</b>')
-      :'Ta cagnotte est '+(X.L.premier?'à sec':'encore vide')+' : ce cycle serait payé de ta poche')+'</span></span>';
+  // ce que la cagnotte libre couvre, ce qui sort de ta poche
+  var libre=rvR2(Math.max(0,L.bal-X.T.engage)), net=C.net, parCag=rvR2(Math.min(net,libre)), poche=rvR2(Math.max(0,net-parCag));
+  var barre='<span class="rv-couv-b" aria-hidden="true">'+(parCag>0?'<i class="cag" style="flex:'+parCag.toFixed(2)+'"></i>':'')+(poche>0?'<i class="poche" style="flex:'+poche.toFixed(2)+'"></i>':'')+'</span>';
+  var k=function(cls,lab,v){return '<span class="rv-couv-k '+cls+'"><i aria-hidden="true"></i><em>'+lab+'</em>'+(v!=null?'<b>'+rvF(v)+'</b>':'')+'</span>'};
+  var leg;
+  if(net<=0)leg='';
+  else if(libre>=net)leg='<span class="rv-couv-t">Ta cagnotte le paie en entier</span>'
+    +'<span class="rv-couv-s">il en prendrait '+rvPc(net/libre*100)+' · <b>'+rvF(rvR2(libre-net))+'</b> restent libres</span>';
+  else if(libre>0)leg='<span class="rv-couv-l">'+k('cag','Ta cagnotte',parCag)+k('poche','De ta poche',poche)+'</span>';
+  else leg='<span class="rv-couv-l">'+k('cag vide',L.premier?'Ta cagnotte est à sec':'Pas encore de cagnotte',null)+k('poche','De ta poche',poche)+'</span>';
+  return '<div class="rv-couv">'+tete+barre+leg+sw+'</div>';
 }
 
 /* ── Le haut de la page : la cagnotte, le grand livre, le plan et ce que les payouts permettent ── */
@@ -1051,14 +1118,20 @@ function rvHautHTML(D){
     :'<div class="rv-duo">'+rvPlanHTML(X)+rvPermHTML(X)+'</div>';
   return '<div class="rv" id="rv" data-casse="non">'+rvSalleHTML(X)+rvLivreHTML(X)+duo+'</div>';
 }
-function rvGarder(){try{localStorage.setItem('jd-rv',JSON.stringify({plie:RV.plie,pq:!!RV.pq}))}catch(e){}}
+function rvGarder(){try{localStorage.setItem('jd-rv',JSON.stringify({plie:RV.plie,pq:!!RV.pq,outils:!!RV.outils,po:!!RV.po,ks:!!RV.ks,reg:typeof RV.reg==='boolean'?RV.reg:null}))}catch(e){}}
+/* Une ligne repliable de la partie (Scinder ou fusionner, Payout par payout, Les chiffres, Régler le plan) : elle s'ouvre ou se
+   ferme à partir de ce que la page montre (RV.vu), et le choix reste sur l'appareil. Le focus revient au bouton (cy2Rendre). */
+function rvDis(cle){
+  var o=!RV.vu[cle];RV[cle]=o;rvGarder();renderSim();
+  if(o&&typeof cy2Deplie==='function')cy2Deplie({outils:'rv-tr-c',po:'rv-po-c',ks:'rv-ks-c',reg:'rv-reg-c'}[cle]);
+}
 function rvPqBascule(){RV.pq=!RV.pq;rvGarder();renderSim()}
 function rvPlier(on){
   RV.plie=!!on;rvGarder();
   renderSim();
   setTimeout(function(){var b=document.querySelector(on?'[data-cy="rv:deplier"]':'[data-cy="rv:plier"]');if(b)try{b.focus({preventScroll:true})}catch(_){}},30);
 }
-(function(){try{var j=JSON.parse(localStorage.getItem('jd-rv')||'{}');RV.plie=!!j.plie;RV.pq=!!j.pq}catch(e){}})();
+(function(){try{var j=JSON.parse(localStorage.getItem('jd-rv')||'{}');RV.plie=!!j.plie;RV.pq=!!j.pq;RV.outils=!!j.outils;RV.po=!!j.po;RV.ks=!!j.ks;RV.reg=typeof j.reg==='boolean'?j.reg:null}catch(e){}})();
 
 /* ══ Les gestes ══ */
 async function rvPart(v){
@@ -1295,18 +1368,23 @@ function rvLier(hero,entree){
       rvApercu(n);clearTimeout(t);t=setTimeout(function(){rvPart(n)},450);
     });
   }
-  // La cagnotte compte jusqu'à sa valeur : à l'arrivée sur la page, et quand elle change.
+  // La cagnotte compte jusqu'à sa valeur quand elle change ; à l'arrivée, quand elle paraît (rvVu : elle est au second chapitre).
   var dp=hero.querySelector('#rv-salle .rv-dispo');
-  if(dp&&!rvCalme()&&typeof cy2Compter==='function'){
+  if(dp&&!rvCalme()&&typeof cy2Compter==='function'&&!entree){
     var v=+dp.getAttribute('data-v')||0;
-    if(entree&&v>=1)cy2Compter(dp,0,v,1150,260);
-    else if(RV.dernier!=null&&Math.abs(RV.dernier-v)>.004)cy2Compter(dp,RV.dernier,v,620,0);
-    if(entree)hero.querySelectorAll('#rv-salle .rv-k>b').forEach(function(b,i){var m=/^\$([\d,.]+)$/.exec(b.textContent.trim());if(m){var x=parseFloat(m[1].replace(/,/g,''));if(x>=1)cy2Compter(b,0,x,950,320+i*50)}});
+    if(RV.dernier!=null&&Math.abs(RV.dernier-v)>.004)cy2Compter(dp,RV.dernier,v,620,0);
   }
   if(dp)RV.dernier=+dp.getAttribute('data-v')||0;
   // Le rail des payouts : la carte retournée reste en vue.
   var po=hero.querySelector('#rv-salle .rv-po-l'), dos=po&&po.querySelector('.rv-pc.dos');
   if(po&&dos&&po.scrollWidth>po.clientWidth+2)po.scrollLeft=Math.max(0,dos.offsetLeft-po.offsetLeft-16);
+}
+/* La cagnotte paraît (cycles.js, cy2Voir) : son chiffre et ses instruments comptent jusqu'à leur valeur (rien en mouvement réduit). */
+function rvVu(el,d){
+  if(!el||el.id!=='rv-salle'||rvCalme()||typeof cy2Compter!=='function')return;
+  var dp=el.querySelector('.rv-dispo'), v=dp?+dp.getAttribute('data-v')||0:0;
+  if(dp&&v>=1)cy2Compter(dp,0,v,1150,(d||0)+260);
+  el.querySelectorAll('.rv-k>b').forEach(function(b,i){var m=/^\$([\d,.]+)$/.exec(b.textContent.trim());if(m){var x=parseFloat(m[1].replace(/,/g,''));if(x>=1)cy2Compter(b,0,x,950,(d||0)+320+i*50)}});
 }
 /* Les sélecteurs segmentés de la maison : flèches, Début, Fin. */
 document.addEventListener('keydown',function(e){

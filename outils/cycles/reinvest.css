@@ -10,7 +10,8 @@
 html.v2 #view-sim.cy2-on{--rv-v:#30D158;--rv-r:#FF453A;--rv-o:#FF9F43;--rv-piste:#2C2C2E;--rv-mis:#636366;--rv-trait:#AEAEB2;--rv-repere:#AEAEB2;
   --rv-pouce:var(--ap-pouce,#5C5C61);--rv-tuile:#3A3A3C}
 .rv{margin:0 0 26px}
-html.v2 #view-sim :is(#cy2-salle,#rv-salle,#rv-livre,#rv-plan,#rv-tr){scroll-margin-top:120px}
+/* (le scroll-margin des parties de la page — sous la barre collante — est dans cycles.css) */
+html.v2 #view-sim.cy2-on :is(#rv-salle,#rv-tr){scroll-margin-top:calc(var(--bar-h,64px) + var(--v2-tick,0px) + 72px)}
 html.v2 #view-sim .rv b.rv-cv,html.v2 #view-sim :is(.rv,.rv-tr) span.rv-cv{color:var(--rv-v)}
 html.v2 #view-sim :is(.rv,.rv-tr) :is(b,span).rv-cr{color:var(--rv-r)}
 html.v2 #view-sim :is(.rv,.rv-tr) :is(b,span).rv-co{color:var(--rv-o)}
@@ -26,7 +27,7 @@ html.v2 #view-sim :is(.rv-x,.rv-pc-x,.rv-sim-x){all:unset;box-sizing:border-box;
 html.v2 #view-sim :is(.rv-x,.rv-pc-x,.rv-sim-x):hover{background:var(--ap-verre-h,rgba(255,255,255,.115))}
 html.v2 #view-sim :is(.rv-x,.rv-pc-x,.rv-sim-x):active{transform:scale(.92)}
 html.v2 #view-sim :is(.rv-x,.rv-pc-x,.rv-sim-x) .cy2-ic{width:14px;height:14px}
-html.v2 #view-sim :is(.rv,.rv-tr) :is(button,[role=slider],input):focus-visible{outline:2px solid rgba(255,255,255,.72);outline-offset:2px}
+html.v2 #view-sim :is(.rv,.rv-tr,.rv-couv) :is(button,[role=slider],input):focus-visible{outline:2px solid rgba(255,255,255,.72);outline-offset:2px}
 /* le sélecteur segmenté d'Apple : la piste grise, le pouce gris */
 .rv-seg{display:inline-flex;gap:2px;padding:2px;border-radius:999px;background:var(--ap-piste,rgba(118,118,128,.24))}
 html.v2 #view-sim .rv-seg button{all:unset;box-sizing:border-box;min-width:46px;height:32px;padding:0 13px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
@@ -128,9 +129,10 @@ html.v2 #view-sim .rv-chips button.on{background:var(--rv-pouce);color:#FFFFFF;f
 .rv-ch-lg i.toi{background:var(--rv-v)}.rv-ch-lg i.mis{background:var(--rv-mis)}.rv-ch-lg i.dep{background:var(--rv-r)}
 .rv-ch-lg i.bal{width:14px;height:0;border-radius:2px;border-top:3px solid var(--rv-trait)}
 
+/* payout par payout et les chiffres : deux lignes repliables au pied du pupitre (cy2-dis plat, cycles.css) */
+.rv-dis-c{position:relative;z-index:1}
 /* payout par payout : des cartes sur le remplissage gris d'Apple, qui se retournent pour régler leur part */
-.rv-po{position:relative;z-index:1;padding:16px 28px 18px;border-top:1px solid var(--cy-ln)}
-.rv-po .cy2-lab{margin-bottom:10px}
+.rv-po{position:relative;z-index:1;padding:2px 28px 18px}
 .rv-po-l{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 8px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}
 .rv-pc{position:relative;flex:0 0 232px;min-height:178px;display:flex;flex-direction:column;gap:8px;padding:14px 14px 12px;border-radius:18px;scroll-snap-align:start;background:var(--cy-fill)}
 .rv-pc-h{display:flex;align-items:center;gap:9px;min-width:0}
@@ -192,8 +194,14 @@ html.v2 #view-sim .rv-pl{position:relative;isolation:isolate;overflow:hidden;mar
 html.v2 #view-sim .rv-pl .cy2-st{margin-bottom:16px}
 html.v2 #view-sim .rv-pl h2 .rv-v{vertical-align:3px;margin-left:6px;letter-spacing:0}
 .rv-vide{margin:0;padding:14px 16px;border-radius:14px;background:var(--cy-fill);font-size:13px;line-height:1.5;color:var(--cy-mu)}
-html.v2 #view-sim .rv-pl.cpx-rv:not(.vu){opacity:0}
+html.v2 #view-sim :is(.rv-pl,.rv-salle).cpx-rv:not(.vu){opacity:0}
 html.v2 #view-sim .rv-pl.cy2-a{animation:cy2-monte .6s var(--cy-doux) var(--d,0ms) backwards}
+/* « Scinder ou fusionner » : une bande de verre (la plaque n'a que sa ligne repliable ; ouverte, ses deux outils dessous) */
+html.v2 #view-sim .rv-pl.rv-tr{padding:0}
+html.v2 #view-sim .rv-tr>.cy2-dis{background:transparent;min-height:64px;padding:10px 20px 10px 14px;border-radius:26px}
+html.v2 #view-sim .rv-tr>.cy2-dis:hover{background:rgba(255,255,255,.03)}
+html.v2 #view-sim .rv-tr>.cy2-dis[aria-expanded="true"]{border-radius:26px 26px 0 0}
+.rv-tr-c{padding:4px 18px 18px}
 
 /* le grand livre, mouvement par mouvement : une liste de macOS ; en tête, la tuile, le titre et ses actions sur une ligne */
 html.v2 #view-sim .rv-livre .cy2-st{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:start;column-gap:12px;row-gap:12px}
@@ -221,7 +229,10 @@ html.v2 #view-sim .rv-lv-lg .jd-flogo.cy2-lg{width:28px!important;height:28px!im
 /* le plan et ce que les payouts permettent, côte à côte */
 .rv-duo{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(320px,1fr);gap:18px;align-items:start;margin:0 0 26px}
 .rv-duo>.rv-pl{margin:0}
-.rv-reg{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;margin:0 0 18px}
+/* régler le plan : une ligne repliable grise, ses réglages dessous */
+html.v2 #view-sim .rv-plan>.cy2-dis{margin:0 0 4px}
+.rv-reg-c{padding:12px 4px 4px}
+.rv-reg{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;margin:0 0 14px}
 .rv-reg-i{display:flex;align-items:center;gap:10px}
 .rv-reg-i>span{font-size:12.5px;font-weight:600;color:var(--cy-mu)}
 .rv-sim{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-left:auto}
@@ -353,24 +364,11 @@ html.v2 #view-sim .rv-pf-tg:hover{background:rgba(255,255,255,.045);color:#FFFFF
 html.v2 #view-sim .rv-pf-tg .cy2-ic{width:14px;height:14px;color:rgba(235,235,245,.6);transition:transform .3s var(--cy-ressort)}
 html.v2 #view-sim .rv-pf-tg[aria-expanded="true"] .cy2-ic{transform:rotate(180deg)}
 
-/* ══════════ Tes tranches ══════════ */
-/* les tranches en cartes, sur le remplissage gris (celle du cycle affiché : un filet un peu plus clair, comme les firmes du cycle) */
-.rv-fr{display:flex;gap:12px;overflow-x:auto;padding:2px 2px 10px;margin:0 0 16px;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}
-.rv-fn{position:relative;flex:0 0 272px;display:flex;flex-direction:column;gap:8px;padding:15px 15px 14px;border-radius:18px;scroll-snap-align:start;background:var(--cy-fill);border:1px solid transparent}
-html.v2 #view-sim .rv-fn.on{border-color:rgba(255,255,255,.18)}
-.rv-fn-h{display:flex;flex-direction:column;gap:2px;min-width:0}
-.rv-fn-h b{font-size:14px;font-weight:600;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rv-fn-h em{font-style:normal;font-size:12px;color:var(--cy-mu)}
-.rv-fn-v{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.rv-fn-v>b{font-size:19px;font-weight:700;letter-spacing:-.01em;color:#FFFFFF;font-variant-numeric:tabular-nums}
+/* ══════════ L'état d'une tranche (dans « Tous tes cycles » et dans le pupitre d'une tranche) ══════════ */
 .rv-st .rv-sym{width:11px;height:11px;vertical-align:0}
 .rv-st:is(.s-lancer,.s-partielle){color:#FFFFFF;background:var(--rv-tuile)}
 .rv-fn-t{margin:0;font-size:12px;line-height:1.45;color:var(--cy-mu)}
-.rv-fn-a{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
-html.v2 #view-sim .rv-fn-a .cy2-b2{height:32px;padding:0 12px;font-size:12.5px;gap:6px}
-html.v2 #view-sim .rv-fn-a .cy2-b2 .cy2-ic{width:13px;height:13px}
-.rv-fn-aff{display:inline-flex;align-items:center;height:32px;font-size:12px;font-weight:600;color:var(--cy-mu)}
-/* scinder, fusionner : deux groupes sur le remplissage gris */
+/* ══════════ Scinder ou fusionner : deux groupes sur le remplissage gris ══════════ */
 .rv-tr-g{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px}
 .rv-tr-b{display:flex;flex-direction:column;gap:12px;min-width:0;padding:16px;border-radius:18px;background:var(--cy-fill)}
 .rv-tr-b .cy2-lab{margin:0;align-items:center;gap:8px;color:#FFFFFF;font-size:13.5px}
@@ -385,7 +383,8 @@ html.v2 #view-sim .rv-fn-a .cy2-b2 .cy2-ic{width:13px;height:13px}
 .rv-sc-gh em{font-style:normal;font-size:11.5px;color:var(--cy-mu2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rv-sc-gv{font-size:16px;font-weight:700;color:#FFFFFF;font-variant-numeric:tabular-nums}
 .rv-sc-gl{display:flex;flex-wrap:wrap;gap:4px}
-.rv-sc-gl i{font-style:normal;font-size:11px;font-weight:600;color:#FFFFFF;height:20px;display:inline-flex;align-items:center;padding:0 8px;border-radius:999px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;
+/* une puce par ligne de la tranche : elle passe à la ligne plutôt que de couper sa taille (« 1 × Take Profit Trader $25K ») */
+.rv-sc-gl i{font-style:normal;font-size:11px;font-weight:600;line-height:1.3;color:#FFFFFF;min-height:20px;display:inline-flex;align-items:center;padding:2px 8px;border-radius:10px;white-space:normal;max-width:100%;
   background:var(--rv-tuile)}
 .rv-sc-b{display:flex;justify-content:flex-start;margin-top:auto}
 /* le pack qui ne joue plus : l'alerte d'Apple (le symbole en orange, le texte gris) */
@@ -402,10 +401,10 @@ html.v2 #view-sim .rv-fu-l button.on{background:var(--rv-pouce);box-shadow:inset
 .rv-fu-l button b{font-size:13px;font-weight:600;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rv-fu-l button em{font-style:normal;font-size:11.5px;color:var(--cy-mu2);white-space:nowrap}
 .rv-fu-l button.on em{color:rgba(235,235,245,.78)}
-/* payé par la cagnotte : une ligne de réglage d'iOS et son interrupteur */
-.rv-ca{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:14px;padding:14px 16px;border-radius:18px;background:var(--cy-fill)}
+/* payé par la cagnotte : une ligne de réglage d'iOS et son interrupteur, au pied de « Qui le paie » */
+.rv-ca{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:2px 0 0;padding:10px 0 0;border-top:1px solid var(--cy-ln)}
 .rv-ca-t{display:flex;flex-direction:column;gap:3px;min-width:0}
-.rv-ca-t b{font-size:14px;font-weight:600;color:#FFFFFF}
+.rv-ca-t b{font-size:13.5px;font-weight:600;color:#FFFFFF}
 .rv-ca-t em{font-style:normal;font-size:12.5px;line-height:1.45;color:var(--cy-mu)}
 /* l'interrupteur d'iOS 26 : piste grise, pouce blanc en capsule, vert quand c'est activé */
 html.v2 #view-sim .rv-sw{all:unset;box-sizing:border-box;position:relative;flex:0 0 auto;width:52px;height:30px;cursor:pointer;border-radius:999px}
@@ -415,30 +414,51 @@ html.v2 #view-sim .rv-sw.on::before{background:#30D158}
 html.v2 #view-sim .rv-sw.on>i{transform:translateX(18px)}
 html.v2 #view-sim .rv-sw:disabled{opacity:.4;cursor:default}
 
-/* ══════════ Le cycle face à la cagnotte, dans le pupitre du cycle ══════════ */
-.rv-couv{display:inline-flex;align-items:center;gap:10px;align-self:flex-start;font-size:13px;line-height:1.4;color:var(--cy-mu)}
+/* ══════════ Qui le paie : le cycle face à la cagnotte, dans le pupitre du cycle ══════════
+   Une carte grise : la barre pleine (ta cagnotte en gris, ta poche en orange — ce qui attend : ni un gain ni une perte) et sa
+   légende chiffrée ; pour une tranche, ce qui y est réservé et ses gestes ; l'interrupteur au pied. */
+.rv-couv{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:18px;background:var(--cy-fill);font-size:13px;line-height:1.4;color:var(--cy-mu)}
+.rv-couv>.cy2-lab{margin:0}
 .rv-couv b{color:#FFFFFF;font-weight:600;font-variant-numeric:tabular-nums}
-.rv-couv-b{position:relative;flex:0 0 64px;display:flex;height:6px;border-radius:999px;overflow:hidden;background:var(--rv-piste)}
-.rv-couv-b i{display:block;height:100%;border-radius:999px;background:#8E8E93}
-.rv-couv-b u{position:absolute;right:0;top:0;bottom:0;background:var(--rv-o)}
-.rv-couv-i{width:24px;height:24px;flex:0 0 24px;border-radius:7px;display:flex;align-items:center;justify-content:center;color:#FFFFFF;background:var(--rv-tuile)}
-.rv-couv-i .cy2-ic{width:14px;height:14px}
+.rv-couv-b{display:flex;gap:3px;height:10px;border-radius:999px;overflow:hidden;background:var(--rv-piste)}
+.rv-couv-b i{display:block;min-width:6px;height:100%;border-radius:999px}
+.rv-couv-b i.cag{background:#8E8E93}
+.rv-couv-b i.poche{background:var(--rv-o)}
+.rv-couv-t{font-size:14.5px;font-weight:600;color:#FFFFFF}
+.rv-couv-s{font-size:12.5px;color:var(--cy-mu)}
+.rv-couv-l{display:flex;flex-wrap:wrap;gap:6px 22px}
+.rv-couv-k{display:inline-flex;align-items:center;gap:7px;min-width:0}
+.rv-couv-k>i{flex:0 0 9px;width:9px;height:9px;border-radius:3px;background:#8E8E93}
+.rv-couv-k.poche>i{background:var(--rv-o)}
+.rv-couv-k.vide>i{background:#48484A}
+.rv-couv-k em{font-style:normal;font-size:13px;color:var(--cy-mu);white-space:nowrap}
+.rv-couv-k b{font-size:14px}
+/* une tranche : sa tuile, ce qui y est réservé, son état, sa piste (achetés sur prévus), ses gestes */
+.rv-couv-h{display:flex;align-items:center;gap:10px;min-width:0}
+.rv-couv-i{width:28px;height:28px;flex:0 0 28px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#FFFFFF;background:var(--rv-tuile)}
+.rv-couv-i .cy2-ic{width:15px;height:15px}
+.rv-couv-ht{flex:1 1 auto;display:flex;flex-direction:column;gap:1px;min-width:0}
+.rv-couv-ht b{font-size:14px}
+.rv-couv-ht em{font-style:normal;font-size:12.5px;color:var(--cy-mu)}
+.rv-couv-a{display:flex;flex-wrap:wrap;gap:6px}
+html.v2 #view-sim .rv-couv-a .cy2-b2{height:34px;padding:0 13px;font-size:12.5px;gap:6px}
+html.v2 #view-sim .rv-couv-a .cy2-b2 .cy2-ic{width:13px;height:13px}
 
 /* ══════════ L'arrivée : le mouvement d'Apple (rien ne bouge en mouvement réduit, règle de cycles.css) ══════════ */
 @keyframes rv-haut{from{transform:translateX(-50%) scaleY(0)}}
 @keyframes rv-bas{from{transform:translateX(-50%) scaleY(0)}}
 @keyframes rv-devoile{from{clip-path:inset(0 100% 0 0)}}
-#view-sim.cy2-anim .rv-salle{animation:cy2-monte .6s var(--cy-doux) .02s backwards}
-#view-sim.cy2-anim .rv-s-tete{animation:cy2-fondu .5s ease .08s backwards}
-#view-sim.cy2-anim .rv-s-g>*{animation:cy2-monte .55s var(--cy-doux) .14s backwards}
-#view-sim.cy2-anim .rv-ch .cy2-lab{animation:cy2-fondu .5s ease .2s backwards}
-#view-sim.cy2-anim .rv-ch-u{animation:rv-haut .8s var(--cy-doux) backwards;animation-delay:calc(.3s + var(--k,0)*45ms)}
-#view-sim.cy2-anim .rv-ch-c .rv-ch-d{animation:rv-bas .8s var(--cy-doux) backwards;animation-delay:calc(.4s + var(--k,0)*45ms)}
-#view-sim.cy2-anim .rv-ch-l{animation:rv-devoile 1.2s var(--cy-doux) .55s backwards}
-#view-sim.cy2-anim .rv-pc{animation:cy2-monte .55s var(--cy-doux) backwards;animation-delay:calc(.4s + var(--k,0)*50ms)}
-#view-sim.cy2-anim .rv-k{animation:cy2-fondu .5s ease .45s backwards}
-#view-sim.cy2-anim :is(.rv-sl-f,.rv-k-j i,.rv-eng-b,.rv-pc-b){animation:cy2-x .9s var(--cy-doux) .45s backwards;transform-origin:left center}
-html.v2 #view-sim .rv-pl.cy2-a :is(.rv-trc,.rv-pf,.rv-fn){animation:cy2-fondu .45s ease backwards;animation-delay:calc(var(--d,0ms) + .15s + var(--k,0)*50ms)}
+/* la cagnotte est au second chapitre : elle joue son arrivée quand elle paraît (.cy2-a, posé par cy2Voir ; --d = son délai) */
+html.v2 #view-sim .rv-salle.cy2-a{animation:cy2-monte .6s var(--cy-doux) var(--d,0ms) backwards}
+html.v2 #view-sim .rv-salle.cy2-a .rv-s-tete{animation:cy2-fondu .5s ease calc(var(--d,0ms) + .08s) backwards}
+html.v2 #view-sim .rv-salle.cy2-a .rv-s-g>*{animation:cy2-monte .55s var(--cy-doux) calc(var(--d,0ms) + .14s) backwards}
+html.v2 #view-sim .rv-salle.cy2-a .rv-ch .cy2-lab{animation:cy2-fondu .5s ease calc(var(--d,0ms) + .2s) backwards}
+html.v2 #view-sim .rv-salle.cy2-a .rv-ch-u{animation:rv-haut .8s var(--cy-doux) backwards;animation-delay:calc(var(--d,0ms) + .3s + var(--k,0)*45ms)}
+html.v2 #view-sim .rv-salle.cy2-a .rv-ch-c .rv-ch-d{animation:rv-bas .8s var(--cy-doux) backwards;animation-delay:calc(var(--d,0ms) + .4s + var(--k,0)*45ms)}
+html.v2 #view-sim .rv-salle.cy2-a .rv-ch-l{animation:rv-devoile 1.2s var(--cy-doux) calc(var(--d,0ms) + .55s) backwards}
+html.v2 #view-sim .rv-salle.cy2-a .cy2-dis{animation:cy2-fondu .5s ease calc(var(--d,0ms) + .4s) backwards}
+html.v2 #view-sim .rv-salle.cy2-a :is(.rv-sl-f,.rv-eng-b){animation:cy2-x .9s var(--cy-doux) calc(var(--d,0ms) + .45s) backwards;transform-origin:left center}
+html.v2 #view-sim .rv-pl.cy2-a :is(.rv-trc,.rv-pf){animation:cy2-fondu .45s ease backwards;animation-delay:calc(var(--d,0ms) + .15s + var(--k,0)*50ms)}
 html.v2 #view-sim .rv-pl.cy2-a .rv-pq li{animation:cy2-fondu .45s ease backwards;animation-delay:calc(var(--d,0ms) + .35s)}
 
 /* ══════════ Les écrans plus étroits ══════════ */
@@ -465,7 +485,7 @@ html.v2 #view-sim .rv-pl.cy2-a .rv-pq li{animation:cy2-fondu .45s ease backwards
   html.v2 #view-sim :is(.rv-x,.rv-pc-x){width:40px;height:40px}
   html.v2 #view-sim#view-sim .rv-sim-c input{height:42px!important;width:150px!important;padding-right:46px!important}
   html.v2 #view-sim .rv-sim-x{width:40px;height:40px;margin-top:-20px;right:1px}
-  html.v2 #view-sim .rv-trc-b,html.v2 #view-sim .rv-fn-a .cy2-b2{height:40px}
+  html.v2 #view-sim .rv-trc-b,html.v2 #view-sim .rv-couv-a .cy2-b2{height:40px}
   html.v2 #view-sim .rv-pf-tg{height:42px}
   .rv-plie>.cy2-b2{width:100%}
   html.v2 #view-sim .rv-fu-l button{min-height:44px}
@@ -497,7 +517,9 @@ html.v2 #view-sim .rv-pl.cy2-a .rv-pq li{animation:cy2-fondu .45s ease backwards
   .rv-part-v{min-width:50px;font-size:19px}
   .rv-ch-z{height:176px}
   .rv-ch-m span{font-size:10px}
-  .rv-po{padding:14px 12px 14px 16px}
+  .rv-po{padding:2px 12px 14px 16px}
+  .rv-tr-c{padding:4px 12px 14px}
+  html.v2 #view-sim .rv-tr>.cy2-dis{padding:10px 16px 10px 12px}
   .rv-ks{grid-template-columns:repeat(2,minmax(0,1fr))}
   .rv-k{padding:13px 12px}
   .rv-k:nth-child(n){border-left:0;border-top:1px solid var(--cy-ln)}
@@ -519,7 +541,6 @@ html.v2 #view-sim .rv-pl.cy2-a .rv-pq li{animation:cy2-fondu .45s ease backwards
   html.v2 #view-sim .rv-pf-lg .jd-flogo.cy2-lg{width:32px!important;height:32px!important}
   .rv-pf-x{min-width:48px}
   .rv-pf-x b{font-size:19px}
-  .rv-fn{flex-basis:248px}
   .rv-sc-a{grid-template-columns:minmax(0,1fr)}
   .rv-ca{align-items:flex-start}
 }
