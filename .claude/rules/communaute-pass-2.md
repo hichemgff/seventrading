@@ -179,7 +179,10 @@ semaine d'avant), `k` et, pour le lot 3, `eq.a`, `eq.p`, `eq.m` (QuantKid : a-cy
   coffre ni Néo-Agora ; `psObjSource` : « Le treizième travail de la saison ») et Δ 1 500 (déjà à toi : 40 % de son prix).
 - **Réclamer** (`psTravailReclamer(id)`, `psTravailClic`) : `psDonner` — l'alpha va au jour, c'est l'alpha de la saison — et
   `P.sai[saison].tr` ; compté par `psAReclamer` (dans `def`, et à part dans `tr`) ; **« Tout réclamer » les reprend** (les douze, puis le
-  treizième). Au Grand Livre : « Travail de la saison : L'Argonaute ».
+  treizième) et **va jusqu'au bout** : `psToutReclamer` tourne par tours (12 au plus), un niveau gagné en route par l'alpha d'un défi ou
+  d'un travail est réclamé dans le même geste. Au Grand Livre : « Travail de la saison : L'Argonaute ».
+- **`psOuvrir(onglet)`** change d'onglet sur place quand le Pass est déjà à l'écran (la Communauté en plein écran ne redessine pas une
+  rubrique déjà ouverte : `psOuvrir('succes')` d'une notification restait sur l'onglet d'avant).
 - **La section « Les travaux de la saison »** de l'onglet Défis, juste avant les Premiers pas (`psTravauxHTML`, `.ps-sec-tr`) : « Douze
   travaux, comme Héraclès : ils comptent sur toute la saison Le Labyrinthe quantique. », à droite « 2 sur 12 · jusqu'au 31 janv.
   2027 » (une date, jamais un décompte) ; une ligne des défis par travail (`.ps-trv` : la tuile et son symbole, le titre et ce qu'il
