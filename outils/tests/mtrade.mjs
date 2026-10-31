@@ -426,7 +426,7 @@ const a0=await p.evaluate(()=>({amorce:MT.fil.amorce,file:MTA.flash.file.length,
 ok(a0.amorce&&a0.imp>=2&&!a0.file&&!a0.cur&&a0.cache,'aucun titre déjà là à l’ouverture ne s’affiche en grand ('+a0.imp+' titres importants dans le fil)');
 ok(a0.moment==='avant'&&a0.mo==='Pré-ouverture'&&/Relis ton plan/.test(a0.cs),'la salle selon le moment : pré-ouverture, « '+a0.cs+' »');
 ok(a0.avant==='briefing,chrono,niveaux','les blocs mis en avant pour la pré-ouverture : '+a0.avant);
-ok(/n’est pas posée/.test(a0.pj)&&a0.pjb,'le plan du jour : l’équation n’est pas posée, « Poser mon équation » (action principale)');
+ok(/n’est pas validé/.test(a0.pj)&&/Valider mon plan/.test(a0.pj)&&a0.pjb,'le plan du jour : « Ton plan du jour n’est pas validé », « Valider mon plan » (action principale, les mots de Ma stratégie)');
 const b0=await bulles();
 ok(b0.some(b=>/ambre/.test(b.cls)&&/CPI et 2 autres à 14:30/.test(b.t)&&/dans 03:[45]\d/.test(b.t)&&/Alpha Zero 50K dès 14:28/.test(b.t)&&/TPT Pro 50K avant 14:30/.test(b.t)&&/tu coupes autour, flat de 14:25 à 14:45/.test(b.t)),
   'une bulle à 5 min de l’annonce : les comptes à mettre à plat et ta stratégie'+(b0.length?'':' (aucune bulle)'));
@@ -1370,7 +1370,7 @@ await calmer();
 await p.evaluate(()=>{document.getElementById('mt').scrollTop=0});
 await p.click('.mt-pj .mt-bt.or');await p.clock.runFor(700);await p.waitForTimeout(200);
 const eq1=await p.evaluate(()=>{const e=document.getElementById('eq');return {on:!!e&&e.classList.contains('on'),z:e?+getComputedStyle(e).zIndex:0,zm:+getComputedStyle(document.getElementById('mt')).zIndex,vue:MTA.eqVue}});
-ok(eq1.on&&eq1.z>eq1.zm&&eq1.vue,'« Poser mon équation » ouvre l’équation par-dessus la salle ('+eq1.z+' > '+eq1.zm+')');
+ok(eq1.on&&eq1.z>eq1.zm&&eq1.vue,'« Valider mon plan » ouvre Ma stratégie par-dessus la salle ('+eq1.z+' > '+eq1.zm+')');
 await p.keyboard.press('Escape');await p.clock.runFor(1300);await p.waitForTimeout(150);
 const eq2=await p.evaluate(()=>({eq:document.getElementById('eq').classList.contains('on'),mt:document.getElementById('mt').classList.contains('on'),vue:MTA.eqVue}));
 ok(!eq2.eq&&eq2.mt&&!eq2.vue,'Échap ferme l’équation : retour dans la salle, qui relit le plan');
@@ -1383,7 +1383,7 @@ await p.evaluate(()=>{const d=getUserData(),k=todayISO();d.rituals=d.rituals||{}
 await p.clock.runFor(500);await p.waitForTimeout(100);
 const pl=await p.evaluate(()=>({pj:document.querySelector('.mt-pj').textContent,cls:document.querySelector('.mt-pj').className,
   cpt:[...document.querySelectorAll('.mt-cpt')].map(a=>({n:a.querySelector('.mt-cpt-n b').textContent,p:(a.querySelector('.mt-cpt-plan')||{}).textContent||''}))}));
-ok(/prudence/.test(pl.cls)&&/Prudence · Demi-taille/.test(pl.pj)&&/13\/20/.test(pl.pj)&&/posée à 08:12/.test(pl.pj)&&/clip 1 à 2 contrats/.test(pl.pj)&&/attends T2 → T3/.test(pl.pj)
+ok(/prudence/.test(pl.cls)&&/Prudence · Demi-taille/.test(pl.pj)&&/13\/20/.test(pl.pj)&&/validé à 08:12/.test(pl.pj)&&/clip 1 à 2 contrats/.test(pl.pj)&&/attends T2 → T3/.test(pl.pj)
   &&/amplitude ≥ 60 pts/.test(pl.pj)&&/Prime time · 15:30 → 17:30/.test(pl.pj),'le plan du jour dans le briefing : '+pl.pj);
 const pa=pl.cpt.find(x=>/Alpha/.test(x.n)),pp=pl.cpt.find(x=>/Apex/.test(x.n)),pt=pl.cpt.find(x=>/TPT/.test(x.n));
 ok(pa&&pp&&pt&&/Ton plan/.test(pa.p)&&/2 contrats max/.test(pa.p)&&/attends T2/.test(pa.p)&&/amplitude ≥ 65 pts/.test(pa.p)&&/1 contrat max/.test(pp.p)&&/attends T3/.test(pp.p)&&!pt.p,
