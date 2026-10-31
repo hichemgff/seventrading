@@ -93,7 +93,10 @@ if(SC.includes('a')){
 }
 if(SC.includes('b')){
   await vider();
-  await regles(REGLES.replace("allow create: if connecte() && request.resource.data.uid == request.auth.uid\n          && request.auth.uid in conv().membres","allow create: if false"));
+  // toute la règle « create » des messages, quelle que soit sa rédaction (le 25 octobre, !suspendu() s'y est ajouté)
+  const refus=REGLES.replace(/(match \/messages\/\{mid\} \{[\s\S]*?)allow create:[^;]*;/,'$1allow create: if false;');
+  if(refus===REGLES)throw new Error('b. la règle « create » des messages est introuvable dans firestore.rules');
+  await regles(refus);
   const M=await page('moi',1440);
   await M.p.evaluate(()=>{switchView('commu');cmmAvec('u2')});await M.p.waitForTimeout(1200);
   await M.p.fill('#cmm-ta','Celui-ci sera refusé');await M.p.keyboard.press('Enter');
