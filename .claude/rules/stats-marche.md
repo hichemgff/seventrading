@@ -34,47 +34,65 @@ d'exceptionnel ». Déployé directement. **Une lecture du passé, jamais une pr
   mois entiers (10 ans = les 120 derniers mois, le mois en cours compris) ; une période plus longue que l'historique du marché est
   éteinte (`stmPerOk` ; l'or et le pétrole commencent en 2000, le bitcoin en 2014) et se lit comme « Tout » (`stmPerEff`).
 - **La page** : une seule page qui défile, comme « Mes trades » — la barre collante (`.stm-dock` : le titre, « Mes trades · Le
-  marché », le marché, la période ; puis **le sommaire** `STM_SOMM`, `.stm-nav` : un clic mène à sa partie, `stmAller` ; le pouce
-  suit la lecture, `stmSuivre`, `STM.lock` sur `performance.now()`) ; dix parties, et « Pour ta stratégie » juste après le bilan (voir « Le marché, lu pour ta stratégie ») (`stmSecHTML` : un petit titre, la question, **la
-  réponse en une phrase**, puis des blocs `.stm-bl` qui commencent par leur conclusion `.stm-lec`), chacune paraît au défilement
-  (`.stm-rv`) :
+  marché », le marché, la période ; puis **le sommaire** `STM_SOMM`, `.stm-nav`, **ses onze noms courts partout** — Bilan · Stratégie
+  · Mois · Jours · Nature · Mouvement · Gaps · Heures · Séries · Records · Comparer —, le nom long dans le libellé accessible : ils
+  tiennent à 1 440 ; un clic mène à sa partie, `stmAller`, qui **la déplie d'abord** ; le pouce suit la lecture, `stmSuivre`,
+  `STM.lock` sur `performance.now()`) ; dix parties, et « Pour ta stratégie » juste après le bilan (voir « Le marché, lu pour ta
+  stratégie ») (`stmSecHTML(id, kick, ico, titre, rep, corps, o)` : un petit titre, la question, **la réponse en une phrase**, puis
+  des blocs `.stm-bl` qui commencent par leur conclusion `.stm-lec`), chacune paraît au défilement (`.stm-rv`). **Trois niveaux,
+  comme « Mes trades »** (la refonte du 31 octobre 2026, voir plus bas) : restent ouverts le bilan, « Pour ta stratégie », les mois
+  et la nature des séances (la demande du 25 octobre) ; **les sept autres se replient** (`STM_REPLIE`, `o.replie`) :
   1. **Le bilan** (`stmSalleHTML`, le pupitre `.stm-salle` et le sigle en mot géant, le seul de la page) : le dernier cours et sa
      variation, **la performance de la période en grand** et par an (`cagr`), « du … au … · N séances » ; **le cours** sur la période
-     en échelle logarithmique (`stmCourbeHTML` : trait plein vert ou rouge selon la période, le viseur et sa bulle au survol, les
-     années en bas) et **sous l'eau** dessous (l'écart au plus haut, en rouge plein) ; six chiffres : volatilité annualisée, plus
-     forte baisse (et le jour où le plus haut a été repris), séances en hausse (l'anneau d'Activité), amplitude d'une séance (en % et
-     en unités du marché), l'écart au plus haut historique, meilleure · pire année.
-  2. **Les mois** : **la carte des mois** (`stmMoisHTML`, la carte thermique année × mois, chaque case la performance du mois — quatre
-     paliers de vert, quatre de rouge, l'orange à l'équilibre —, la colonne de l'année, le mois en cours cerclé ; une bulle par case,
-     les flèches d'une case à l'autre `stmGrilleTouche`, `role=grid` ; la plus récente en haut ; au-delà de 30 années, les 30
-     dernières et « Voir les N années d'avant » `STM.ansTout`) ; **chaque mois en moyenne** (barres pleines autour de zéro, la part de mois en hausse) ; **les mois
-     compliqués** (ceux qui baissent le plus souvent ou le plus fort, `stmCompliques`) et **les plus porteurs** ; **novembre → avril
-     ou mai → octobre** (`stmSemestres`).
-  3. **Les jours** : **les jours particuliers** (`stmSpeciaux` : premier et dernier jour du mois, les échéances d'options du troisième
-     vendredi, les « quatre sorcières », la veille et le lendemain d'un jour férié — face à une séance ordinaire) et **les jours de la
-     semaine** (performance moyenne, part en hausse, amplitude).
-  4. **La nature des séances** (`stmNature`) : **directionnelle** (le corps — ouverture → clôture — fait au moins 60 % du chemin de la
-     séance, `STM_DIR`), **de retracement** (au plus 30 %, `STM_RET` : allée loin, revenue près de son ouverture — en orange),
-     **mixte** entre les deux ; la barre des parts (haussières en vert, baissières en rouge, mixtes en gris, retracement en orange) ;
-     **où se pose la clôture** (cinq tranches de l'amplitude) ; **ce qu'une séance rend** (la part de la montée perdue avant la
-     clôture, et de la descente reprise) ; **et le lendemain ?** (la matrice : la sorte de la séance suivante, face à d'habitude) ;
-     **les séances qui se resserrent** (incluses, englobantes, après une NR7) ; **année par année**.
-  5. **L'amplitude** (`stmAmplitude`) : la répartition des séances (en %, et en unités du marché), **aujourd'hui face au passé**, les
-     séances qui bougent (au-delà des seuils `ech`), année par année.
-  6. **Les gaps** (`stmGaps`, seulement les marchés qui ont une vraie séance d'ouverture — les indices américains et européens ; pas
-     l'or, le pétrole, l'euro ni le bitcoin) : leur taille,
-     **comblés, selon leur taille**, dans la séance.
-  7. **Les heures** (`stmHeures`, sur les bougies d'une heure des deux dernières années, lues quand on arrive à la partie,
-     `stmChargerHH`) : **heure par heure** (amplitude, mouvement moyen, part en hausse ; l'heure du plus haut et du plus bas de la
-     séance) et **la première heure** face à toute la séance ; la séance de la place (Wall Street : 7 tranches depuis 9:30 à New
-     York, changements d'heure suivis ; Francfort et Paris : 9 tranches ; le reste en heures de Paris).
-  8. **Séries et réactions** (`stmSeries`) : **après une série** de séances en hausse ou en baisse, **après une grosse séance**.
-  9. **Les records** (`stmRecords`) : les meilleures et les pires séances, semaines, mois et années, **les plus fortes baisses** (du
-     plus haut au plus bas, le temps de la reprise).
-  10. **Comparer les marchés** (`stmComparerHTML`, lus trois à la fois quand on le demande, `stmComparerCharger`) : **les dix marchés**
-      dans un tableau trié d'un clic sur un titre (`STM_COLS` : performance, par an, volatilité, plus forte baisse, en hausse, amplitude,
-      directionnelles, retracement ; meilleur · pire mois ; un clic sur un marché l'ouvre) et **qui bouge avec qui** (la corrélation
-      des variations quotidiennes, `stmCorr`, une case grise d'autant plus claire que la corrélation est forte).
+     (`stmCourbeHTML` : en échelle logarithmique, dite dans la bulle du ⓘ de « Le cours » ; trait plein vert ou rouge selon la
+     période, le viseur et sa bulle au survol, les années en bas) et **« Sous son plus haut · −76 % au pire »** dessous (l'écart au
+     plus haut, en rouge plein) ; six chiffres : volatilité (« l'agitation du prix, sur un an », soulignée : sa définition et sa
+     fiche), plus forte baisse (et le jour où le plus haut a été repris), séances en hausse (l'anneau d'Activité), mouvement d'une
+     séance (« du plus haut au plus bas · ≈ 437 pts »), sous son plus haut historique, meilleure · pire année.
+  2. **Les mois** (ouverte) : **la carte des mois** (`stmMoisHTML`, la carte thermique année × mois, chaque case la performance du mois
+     — quatre paliers de vert, quatre de rouge, l'orange à l'équilibre, leurs seuils dans la bulle du ⓘ —, la colonne de l'année, le
+     mois en cours cerclé ; une bulle par case, les flèches d'une case à l'autre `stmGrilleTouche`, `role=grid` ; la plus récente en
+     haut ; au-delà de 30 années, les 30 dernières et « Voir les N années d'avant » `STM.ansTout` ; plus de rangées « Moyenne » ni
+     « En hausse » : le bloc d'après les dessine, et sa conclusion dit le mois moyen et la part de mois en hausse) ; **chaque mois en
+     moyenne** (barres pleines autour de zéro, les années en hausse ; « un mois de … sur deux fait mieux que … » dans la bulle) ;
+     **les mois compliqués** (ceux qui baissent le plus souvent ou le plus fort, `stmCompliques` ; en vue leur moyenne et leurs
+     années en hausse, l'étiquette « plus agité » ou « plus de retracements ») et **les plus porteurs** ; **novembre → avril ou mai →
+     octobre** (`stmSemestres`), replié dans la partie, sa réponse en vue (l'adage « Sell in May » dans la bulle).
+  3. **Les jours** (repliée) : **les jours particuliers** (`stmSpeciaux` : premier et dernier jour du mois, « le 3e vendredi du mois
+     (échéance des options) », « les 3es vendredis de mars, juin, septembre et décembre » — les quatre sorcières, dans leur bulle —,
+     la veille et le lendemain d'un jour férié — face à une séance ordinaire : « plus haut / plus bas / comme d'habitude ») et **les
+     jours de la semaine** (performance moyenne, part en hausse, mouvement).
+  4. **La nature des séances** (`stmNature`, ouverte) : **directionnelle** (le corps — ouverture → clôture — fait au moins 60 % du
+     chemin de la séance, `STM_DIR`), **de retracement** (au plus 30 %, `STM_RET` : allée loin, revenue près de son ouverture — en
+     orange), **mixte** entre les deux — les mots de l'utilisateur, soulignés ; la réponse en mots (« près d'une séance sur deux est
+     directionnelle », `stmSur` : les parts exactes sont juste dessous) ; la barre des parts (haussières en vert, baissières en rouge,
+     mixtes en gris, retracement en orange) et, dessous, les trois sortes, leur part et leur étiquette (« va dans un sens et y
+     reste » · « entre les deux » · « part loin puis revient près de son ouverture » ; la règle du corps dans les bulles) ; puis
+     **cinq lectures repliées dans la partie**, chacune sa conclusion en vue : **où se pose la clôture** (cinq parts du mouvement) ;
+     **ce qu'une séance rend** ; **et le lendemain ?** (la matrice ; en vue, l'écart le plus net face à d'habitude) ; **les séances qui
+     se resserrent** (« dans les limites de la veille », « plus large que la veille des deux côtés », « après la séance la plus calme
+     des 7 dernières ») ; **année par année**.
+  5. **Le mouvement d'une séance** (`stmAmplitude`, repliée, « Combien bouge une séance ? », id `ampl`) : la répartition des séances
+     (en %, et en unités du marché ; « une séance sur deux » plutôt que la médiane), **aujourd'hui face au passé**, les séances qui
+     bougent (au-delà des seuils `ech`), année par année.
+  6. **Les gaps** (`stmGaps`, repliée, seulement les marchés qui ont une vraie séance d'ouverture — les indices américains et
+     européens ; pas l'or, le pétrole, l'euro ni le bitcoin) : leur taille, **refermés, selon leur taille**, dans la séance (« gap »
+     souligné dans la réponse : « le prix revient au niveau de la veille »).
+  7. **Les heures** (`stmHeures`, repliée, sur les bougies d'une heure des deux dernières années, **lues à l'ouverture de la partie**,
+     `stmChargerHH` ; « Pour ta stratégie » garde ses lectures, `stsCharger`, et les partage) : **heure par heure** (mouvement, mouvement
+     moyen, part en hausse ; l'heure du plus haut et du plus bas de la séance) et **la première heure** face à toute la séance ; la
+     séance de la place (Wall Street : 7 tranches depuis 9:30 à New York, changements d'heure suivis ; Francfort et Paris : 9
+     tranches ; le reste en heures de Paris).
+  8. **Séries et réactions** (`stmSeries`, repliée) : **après une série** de séances en hausse ou en baisse, **après une grosse séance**.
+  9. **Les records** (`stmRecords`, repliée, « Quels ont été les extrêmes ? ») : les meilleures et les pires séances, semaines, mois et
+     années, **les plus fortes baisses** (du plus haut au plus bas, le temps de la reprise).
+  10. **Comparer les marchés** (`stmComparerHTML`, repliée ; les dix lus trois à la fois quand la partie approche, pour sa réponse,
+      `stmComparerCharger`) : **les dix marchés** dans un tableau de **neuf colonnes** trié d'un clic sur un titre (`STM_COLS` : sur la
+      période, par an, volatilité, plus forte baisse, séances en hausse, mouvement moyen, directionnelles, retracement ; le meilleur et
+      le pire mois dans la bulle de la ligne ; un clic sur un marché l'ouvre ; entier à 1 440, il défile dans son cadre au téléphone)
+      et **qui bouge avec qui**, replié (la corrélation des variations quotidiennes, `stmCorr`, une case grise d'autant plus claire que
+      le lien est fort ; en vue, la paire la plus liée — ou « aucune paire ne bouge vraiment ensemble » sous 0,15 — et la légende « 1 :
+      ensemble · 0 : sans lien · −1 : à l'inverse » ; sa fiche `correlation` au ⓘ).
 - **Le moteur** (`marche-moteur.js`, sans page ni réseau) : `stmPrep` (les séances en objets, datées sans `Date` par `stmCivil`),
   `stmPeriode`, `stmCalcul(D, per, I, HH)` → `{P, bilan, mois, jours, nature, ampl, gaps, series, records, speciaux…}`, `stmResume`
   (une ligne de « Comparer ») ; mémorisé par marché et par période (`STM.calc`, `STM.res`, `STM.hcalc`). **Les années sans vraies
@@ -87,16 +105,70 @@ d'exceptionnel ». Déployé directement. **Une lecture du passé, jamais une pr
   `err`) et gardées le temps de la visite. **Une source muette** : un message et « Réessayer », le reste de la page tient.
 - **Au style d'Apple** : le vert d'un gain, le rouge d'une perte, l'orange de l'équilibre et du retracement, le reste en gris (barres
   et repères neutres `#AEAEB2`, `#636366`) ; des graphiques pleins ; ni liseré ni lueur. Bulles maison (`stmTip`, `data-sm`, une seule
-  `#stm-tt` : survol, clavier, toucher). Au téléphone : les noms courts, les cibles de 40 px, les tableaux qui défilent. **En clair**
-  (`clair.css`) : les paliers de la carte des mois comme ceux de la carte des séances, les sélecteurs au pouce blanc. Rien en
-  mouvement réduit.
+  `#stm-tt` : survol, clavier, toucher ; un élément qui a sa bulle porte `data-lx="non"` : pas de souligné du dictionnaire au survol
+  par-dessus). Au téléphone : les cibles de 40 px, les tableaux qui défilent dans leur cadre. **En clair** (`clair.css`) : les
+  paliers de la carte des mois comme ceux de la carte des séances, les sélecteurs au pouce blanc. Rien en mouvement réduit.
 - Tests : `marche.mjs` (1440 900, 390 844 ; les séances fabriquées de `marchefab.mjs` — une marche au hasard à graine fixe pour chaque
-  marché, au format exact de `api/serie.js`, et les bougies d'une heure du Nasdaq 100 sur deux ans —, le moteur recalculé à part, le
-  sélecteur, chaque partie, les périodes, la carte des mois au clavier, la liste des marchés, Comparer et son tri, une source muette
-  et « Réessayer », jamais un conseil ni une source nommée, rien de natif ni qui déborde, le mode Swing) ; `apple.mjs` / `vert.mjs`
-  (états « stats marché », « stats marché or », « stats marché comparer ») et `clair.mjs` (la page en clair).
+  marché, au format exact de `api/serie.js`, et les bougies d'une heure du Nasdaq 100 sur deux ans, celles d'un future par
+  `fabFutur` —, le moteur recalculé à part, le sélecteur, chaque partie, les périodes, la carte des mois au clavier, la liste des
+  marchés, Comparer et son tri, une source muette et « Réessayer », jamais un conseil ni une source nommée, rien de natif ni qui
+  déborde, le mode Swing ; et la refonte du 31 octobre, voir plus bas) ; `apple.mjs` / `vert.mjs` (états « stats marché » — il
+  déplie toutes les parties et leurs lectures, `STM.ouv` —, « stats marché or », « stats marché comparer ») et `clair.mjs` (la page
+  en clair ; « Les heures » et « Comparer » ouvertes par `stmAller`).
 - **À valider avec l'utilisateur** : les seuils d'une séance directionnelle (60 %) et de retracement (30 %), les dix marchés et leurs
   seuils de « séance qui bouge », 10 ans par défaut, les jours particuliers retenus, la corrélation en cases grises.
+
+### La refonte du 31 octobre 2026 (étape 8 du cahier des Statistiques : « la même méthode, plus courte, avec les mots de l'utilisateur »)
+
+Demande de l'utilisateur, pour toute la section Statistiques : « plus digeste, plus intuitive et plus compréhensible […]
+compréhensive pour tout le monde et exceptionnelle ». Le moteur (`marche-moteur.js`) ne change pas ; aucune fonction Vercel.
+- **Trois niveaux** : en vue la question et la réponse de chaque partie ; le corps d'une partie repliée **ne se dessine pas** tant
+  qu'elle est fermée. `stmSecHTML(…, o)` avec `o.replie` : l'en-tête (`.stm-rp-h`, `data-lx="non"`) porte un **bouton** (`.stm-rp-b` :
+  le petit titre, la question, le chevron ; `aria-expanded`, `aria-controls` vers `.stm-rp-c`) qui s'étend à toute la rangée par un
+  `::after` ; **la réponse reste hors du bouton** (`p.stm-rep.stm-rp-r`). Les lectures repliées **dans** une partie (`stmRangHTML(id,
+  titre, lec, corps(), o)` : `mois-sem`, `nature-clv`, `nature-rend`, `nature-lend`, `nature-ser`, `nature-ans`, `comparer-co`) : une
+  liste groupée d'Apple (`.stm-rgl` > `.stm-rg2`), le titre en bouton, son ⓘ à côté (`stmPqSeul`, jamais dedans), sa conclusion en vue
+  (`.stm-lec`), le corps dessiné seulement déplié. `stmBascule(id, on)` ouvre ou ferme (le bouton reste à sa place à l'écran, le
+  focus y revient, la partie est redessinée par `stmSectionMaj`, qui sait maintenant dessiner chaque partie : `stmSecF`) ; **l'état est
+  gardé** (`STM.ouv`, dans `jd-stm`) ; `stmAller` déplie la partie visée avant d'y descendre (le focus va à sa question).
+- **La page tient** (§10.6, données de `stats2.mjs`, parties fermées) : 5 441 px à 1 440 (12 123 avant), 7 894 au téléphone (17 675),
+  6 734 caractères et 377 chiffres en vue (15 256 et 1 017), la plus longue bulle 193 caractères (280 au plus), aucun texte sous
+  11 px. Une conclusion ne
+  redit plus un chiffre posé juste dessous (la nature, les retours de « Pour ta stratégie »).
+- **Les deux signes** (le dessin de « Mes trades », §4.4) : le **souligné en pointillés** `.stm-def` = une définition (`STM_DEF` :
+  directionnelle, mixte, retracement, volatilité, gap, échéance des options, quatre sorcières, range ; `stmDef` pour un terme
+  autonome — focusable, `role=button`, `aria-label` « … : définition » — ; `stmDefL` pour le libellé d'un élément qui a déjà sa
+  bulle, sa bulle devient la définition puis la lecture, `stmDefTip`) ; le **ⓘ** `.stm-pq` (`info_circle`, gris `#8E8E93`, 15 px) =
+  une explication, posé dans le titre qui porte la bulle (`stmTitre` → `.stm-tt-t`). Ce que disaient les lignes `.stm-lec` qui
+  expliquaient (comment lire, comment c'est compté) est passé dans la bulle du ⓘ.
+- **La bulle** (`stmBrancher`) : plus de minuterie au doigt ; toucher ailleurs (même hors de la page), défiler ou Échap la ferme. Un
+  terme qui a sa fiche (`data-fiche`, l'id de `lexique.js` : `retracement`, `gap`, `volatilite`, `opex`, `triple-witching`,
+  `range`, `correlation`) l'ouvre au clic de la souris, au **second toucher** (« Touche encore : sa fiche du dictionnaire ») et à
+  Entrée (`dicoOuvrir(id, el)`). Au téléphone, 14 px, `min(320 px, écran − 32 px)`.
+- **Les mots** (§10.3) : « Le cours » (l'échelle dans sa bulle), « Sous son plus haut · … au pire », « Volatilité » + « l'agitation du
+  prix, sur un an », « Mouvement d'une séance » + « du plus haut au plus bas · ≈ … pts », « Sous son plus haut historique », « Combien
+  bouge une séance ? » et « mouvement » partout pour l'amplitude, les sortes de séances gardées (les mots de l'utilisateur) avec leurs
+  étiquettes, « Dans les limites de la veille · Plus large que la veille des deux côtés · Après la séance la plus calme des 7
+  dernières », « le 3e vendredi du mois (échéance des options) », « refermé » pour un gap, « l'heure » pour une bougie d'une heure,
+  « un … sur deux » pour une médiane, « Qui bouge avec qui ». Jamais en vue : échelle log, sous l'eau, amplitude, incluses,
+  englobantes, NR7, quatre sorcières, comblé, bougie, médiane, Sell in May, corrélation, ta fenêtre, ta base, (Net).
+- **Au téléphone** (≤ 640 px, la forme de « Mes trades », classes `stm-` : `#stm` n'est pas recopié pour le Swing) : l'en-tête
+  `.stm-tete` (le titre, « Mes trades · Le marché » et le marché — « NQ Nasdaq 100 ▾ » — sur toute la largeur) défile avec la page ;
+  **une seule rangée collée** `.stm-dk2` (56 px avec ses marges) : `.stm-dk-somm` (la partie lue ▾ : **la feuille du sommaire**, chaque
+  partie, sa réponse courte `STM.court`, une coche) et `.stm-dk-per` (la période ▾ : **la feuille des périodes**, celles qu'éteint un
+  historique plus court) — des listes maison `.jd-cf-pop` au bas de l'écran (`stmPopOuvrir(btn, 'somm' | 'per' | 'marches')`,
+  `stmPopChoix`). Elle **s'efface quand on lit vers le bas** (8 px au-delà de 200 px : `.stm-cache`, `stmDockSuivre`), revient dès
+  qu'on remonte, en haut de page, quand une feuille est ouverte et quand le sommaire mène à une partie (elle reste visible pendant
+  tout le défilement doux, `STM.navY` ; `stmDockBas` ne la compte plus cachée) ; elle reste en mouvement réduit. La tuile d'icône des parties s'efface (la réponse prend la largeur) ; aucun texte
+  sous 11 px.
+- Test : `marche.mjs` — les onze noms courts dans la barre à 1 440 (le nom long dans le libellé), les parties repliées par défaut et
+  leur réponse en vue hors du bouton, les lectures repliées dans les mois et la nature, le sommaire qui déplie et descend, un clic
+  qui replie (le bouton reste en place) et Entrée qui déplie, les heures de l'or lues seulement à l'ouverture de leur partie,
+  Comparer en neuf colonnes entier à 1 440, le meilleur et le pire mois dans la bulle de la ligne, « Qui bouge avec qui » replié avec
+  sa légende, toutes les parties dépliées sans aucun mot retiré en vue, « directionnelle » et « retracement » soulignés, le ⓘ, la
+  bulle encore ouverte au doigt après 5,2 s puis la fiche au second toucher (espion sur `dicoOuvrir`), au clavier Entrée → fiche,
+  aucune bulle de plus de 280 caractères ; au téléphone, l'en-tête, la rangée collée (≤ 56 px) qui s'efface et revient, les deux
+  feuilles, le sommaire depuis la rangée effacée.
 
 ### Le marché, lu pour ta stratégie (`outils/stats/marche-strategie.js` et `marche-strategie.css`, préfixe `sts`)
 

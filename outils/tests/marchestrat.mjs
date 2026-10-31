@@ -10,12 +10,15 @@
 //   ouvert par défaut (et plus une fois un marché choisi) ; un autre marché qui renvoie au sien ; « Les heures » qui montrent ta
 //   fenêtre ; la nature des séances qui dit ce que cherche ta stratégie ; une stratégie à toi (ses lectures font ses familles) ;
 //   Ma stratégie ouverte depuis la partie, et la partie qui suit ce qui y a été réglé ; une source muette ; jamais un conseil,
-//   aucune source nommée, rien de natif, aucun title, rien qui déborde, des cibles de 40 px au doigt.
+//   aucune source nommée, rien de natif, aucun title, rien qui déborde, des cibles de 40 px au doigt. La refonte (31 octobre
+//   2026, §10.3 et §10.4 du cahier) : les mots de tout le monde (tes heures, ton mouvement minimum, le prix revient d'au moins la
+//   moitié) ; tes heures dites une seule fois — les habituelles dans la pastille, celles de cette semaine quand les changements
+//   d'heure se décalent, les mêmes au pied —, aucune heure dans la réponse ni dans le titre de tes heures.
 //   node marchestrat.mjs [1440 900]      (et 390 844)
 import {ouvrir,empireGros,S} from './base.mjs';
 import {fabSerie,fabHeures,fabFutur} from './marchefab.mjs';
 import fs from 'fs';
-const W=+(process.argv[2]||1440),H=+(process.argv[3]||900),doigt=W<=860;
+const W=+(process.argv[2]||1440),H=+(process.argv[3]||900),doigt=W<=860,mob=W<=640;
 const {p,errs,fin}=await ouvrir(8739,W,H,false);
 const natives=[];p.on('dialog',d=>{natives.push(d.message());d.dismiss()});
 const ok=(c,m)=>{console.log((c?'OK   ':'ÉCHEC ')+m);if(!c)process.exitCode=1};
@@ -94,25 +97,38 @@ const pg=await p.evaluate(()=>({secs:[...document.querySelectorAll('#stm section
   nom:(document.querySelector('#stm-strat .sts-n')||{}).textContent,pu:[...document.querySelectorAll('#stm-strat .sts-pu')].map(x=>x.textContent).join(' | '),
   rep:((document.querySelector('#stm-strat .stm-rep')||{}).textContent||'').replace(/[\u00a0\u202f]/g,' '),dem:[...document.querySelectorAll('#stm-strat .sts-dem-l')].map(x=>x.textContent).join(' | '),
   blocs:[...document.querySelectorAll('#stm-strat .stm-bl[id]')].map(x=>x.id.slice(6)).join(','),ouv:(document.querySelector('#stm-strat [data-stm-act="strat"]')||{}).textContent,
-  hh:STM.hh.nq&&STM.hh.nq.HH?1:0,hf:Object.keys(STM.hf).join()}));
-ok(pg.secs.startsWith('bilan,strat,mois')&&pg.nav.startsWith('bilan,strat,'),'« Pour ta stratégie » juste après le bilan, et au sommaire : '+pg.nav.slice(0,40));
-ok(pg.nom==='Contrarien Minotor'&&/Nasdaq 100/.test(pg.pu)&&/→/.test(pg.pu)&&/Base 60 pts/.test(pg.pu)&&/réduis/.test(pg.pu)&&/Ouvrir Ma stratégie/.test(pg.ouv),'ta stratégie et ses réglages en pastilles : '+pg.nom+' · '+pg.pu);
+  hh:STM.hh.nq&&STM.hh.nq.HH?1:0,hf:Object.keys(STM.hf).join(),
+  hab:(document.querySelector('#stm-strat .sts-pu-h')||{}).textContent||'',sem:(document.querySelector('#stm-strat .sts-pu-s')||{}).textContent||'',
+  pied:[...document.querySelectorAll('#stm-strat .stm-note')].map(x=>x.textContent).pop()||'',titreH:(document.querySelector('#stm-b-fen h3')||{}).textContent||'',
+  semAtt:(()=>{const cx=stsCtx(),a=eqHeuresFen(cx.h,cx.M,eqAuj()).t,y=eqAuj().slice(0,4),hb=eqHeuresFen(cx.h,cx.M,y+'-01-15').t;return {a,hb}})(),
+  txt:document.getElementById('stm-strat').innerText}));
+if(mob){await p.click('#stm .stm-dk-somm');await pause(250);pg.nav=await p.evaluate(()=>[...document.querySelectorAll('#stm-pop [data-stm-nav]')].map(b=>b.getAttribute('data-stm-nav')).join(','));await p.keyboard.press('Escape');await pause(150)}
+ok(pg.secs.startsWith('bilan,strat,mois')&&pg.nav.startsWith('bilan,strat,'),'« Pour ta stratégie » juste après le bilan, et au sommaire'+(mob?' (la feuille du téléphone)':'')+' : '+pg.nav.slice(0,40));
+ok(pg.nom==='Contrarien Minotor'&&/Nasdaq 100/.test(pg.pu)&&/→/.test(pg.pu)&&/Mouvement minimum 60 pts/.test(pg.pu)&&/réduis/.test(pg.pu)&&/Ouvrir Ma stratégie/.test(pg.ouv),'ta stratégie et ses réglages en pastilles : '+pg.nom+' · '+pg.pu);
+// Tes heures dites une seule fois : les habituelles (15:30 → 17:30 à Paris pour l'ouverture de New York), et cette semaine si les
+// changements d'heure de New York et de Paris se décalent ; le pied les redit avec les mêmes mots.
+const decale=pg.semAtt.a!==pg.semAtt.hb;
+ok(pg.hab.trim()==='15:30 → 17:30'&&pg.semAtt.hb==='15:30 → 17:30'&&(decale?pg.sem==='cette semaine : '+pg.semAtt.a:!pg.sem),'la pastille : tes heures habituelles ('+pg.hab.trim()+')'+(decale?' et « '+pg.sem+' » (les changements d’heure se décalent)':', sans heure de la semaine (pas de décalage aujourd’hui)'));
+ok(pg.pied.includes('tes heures habituelles, 15:30 → 17:30 à Paris')&&(decale?pg.pied.includes('(cette semaine : '+pg.semAtt.a+')'):!/cette semaine/.test(pg.pied)),'le pied dit les mêmes heures, avec les mêmes mots : « '+pg.pied.replace(/^.*?; /,'').slice(0,90)+'… »');
+ok(pg.titreH==='Tes heures'&&!/\d\d:\d\d/.test(pg.rep),'le titre de tes heures et la réponse ne redisent pas les heures');
+const MOTS=[[/ta fenêtre/i,'ta fenêtre'],[/ta base/i,'ta base'],[/bougie/i,'bougie'],[/médian/i,'médiane'],[/\(Net\)|retours nets/i,'(Net)'],[/amplitude/i,'amplitude']].filter(x=>x[0].test(pg.txt)).map(x=>x[1]);
+ok(!MOTS.length,'les mots de tout le monde : plus de « ta fenêtre », « ta base », « bougie », « médiane », « (Net) », « amplitude »'+(MOTS.length?' — encore : '+MOTS.join(', '):''));
 ok(pg.hh===1&&pg.hf==='','ta fenêtre (l’ouverture, 9:30 → 11:30 à New York) lue sur les bougies de l’indice, sans le future');
 const F=await p.evaluate(()=>{const cx=stsCtx(),H=stsCalcHeures(cx,stsFamilles(cx.st));return {src:H.src,fen:H.fen,ret:H.retour,lue:H.lue}});
 ok(F.src==='idx'&&F.fen.n===EF.n&&pres(F.fen.base,EF.base,1e-12)&&pres(F.fen.rgMoy,EF.rgMoy,1e-6),'ta fenêtre recalculée à part : '+EF.n+' jours, ta base de 60 pts atteinte '+(EF.base*100).toFixed(1)+' % des jours, '+EF.rgMoy.toFixed(1)+' pts en moyenne');
 ok(pres(F.fen.part,EF.part,1e-9)&&pres(F.fen.ext,EF.ext,1e-12),'la part de la journée qui s’y fait ('+(EF.part*100).toFixed(1)+' %), l’extrême du jour qui s’y forme ('+(EF.ext*100).toFixed(1)+' %)');
 ok(F.ret&&F.ret.nm===ER.nm&&pres(F.ret.ret50,ER.ret50,1e-12)&&pres(F.ret.med,ER.med,1e-12),'les retours (contrarien) : '+ER.nm+' mouvements d’au moins ta base, repris de moitié '+(ER.ret50*100).toFixed(1)+' % du temps');
-ok(/au moins ta base de 60 pts/.test(pg.rep)&&pg.rep.includes(Math.round(EF.base*100)+' %')&&/repris au moins la moitié/.test(pg.rep),'la réponse : « '+pg.rep.slice(0,150)+'… »');
-ok(/ta base dans ta fenêtre/.test(pg.dem)&&/Des retours nets/.test(pg.dem),'ce que ta stratégie demande au marché : '+pg.dem.slice(0,160));
+ok(/au moins ton mouvement minimum \(60 pts\)/.test(pg.rep)&&pg.rep.includes(Math.round(EF.base*100)+' %')&&/revenu d’au moins la moitié/.test(pg.rep),'la réponse : « '+pg.rep.slice(0,150)+'… »');
+ok(/Ton mouvement minimum, dans tes heures/.test(pg.dem)&&/Le prix revient d’au moins la moitié/.test(pg.dem),'ce que ta stratégie demande au marché : '+pg.dem.slice(0,160));
 ok(pg.blocs==='fen,retour','ta fenêtre et le bloc de sa famille (les retours) : '+pg.blocs);
 const hrs=await p.evaluate(()=>({lib:[...document.querySelectorAll('#stm-b-fen .sts-hc-l')].map(x=>x.textContent).join(','),hc:document.querySelectorAll('#stm-b-fen .sts-hc').length,jc:document.querySelectorAll('#stm-b-fen .sts-jc').length,lec:(document.querySelector('#stm-b-fen .stm-lec')||{}).textContent}));
-ok(hrs.hc===2&&/^\d\d:\d\d,\d\d:\d\d$/.test(hrs.lib)&&hrs.jc===5&&/heure la plus vive/.test(hrs.lec),'('+hrs.lib+') '+'ta fenêtre heure par heure ('+hrs.hc+' heures) et jour par jour ('+hrs.jc+' jours) : '+hrs.lec.slice(0,120));
+ok(hrs.hc===2&&hrs.lib==='15:30,16:30'&&hrs.jc===5&&/heure la plus vive/.test(hrs.lec),'tes heures, heure par heure à l’heure habituelle ('+hrs.lib+', '+hrs.hc+' heures) et jour par jour ('+hrs.jc+' jours) : '+hrs.lec.slice(0,120));
 await shot('strat','#stm-strat');
 
 // ═══ 4. Les autres parties de la page connaissent ta stratégie ═══
 const nat=await p.evaluate(()=>(document.querySelector('#stm-nature .stm-rep')||{}).textContent);
 ok(/Pour ta stratégie \(Contrarien\), les séances de retracement/.test(nat),'la nature des séances dit ce que cherche ta stratégie : « '+nat.slice(-70)+' »');
-await p.click('#stm .stm-nav [data-stm-nav="heures"]');await pause(1200);
+if(mob){await p.click('#stm .stm-dk-somm');await pause(250);await p.click('#stm-pop [data-stm-nav="heures"]')}else await p.click('#stm .stm-nav [data-stm-nav="heures"]');await pause(1200);
 await p.waitForFunction(()=>document.querySelector('#stm-heures .stm-hr-c'),null,{timeout:15000}).catch(()=>{});await pause(400);
 const hf=await p.evaluate(()=>({fen:[...document.querySelectorAll('#stm-heures .stm-hr-c.fen .stm-hr-l')].map(x=>x.textContent).join(','),leg:!!document.querySelector('#stm-heures .stm-hr-leg .fen')}));
 ok(hf.fen==='15:30,16:30'&&hf.leg,'« Les heures » montrent ta fenêtre : '+hf.fen);
