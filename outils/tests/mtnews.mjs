@@ -3,7 +3,10 @@
 // concernant les news, beaucoup d'erreurs […] il faut être très bon là-dessus ».
 //   node mtnews.mjs
 // Ce qu'il vérifie :
-//  · la batterie mt-news-cas.json (198 titres, 18 annonces, écrits à la main) : 100 % des attentes, aucun verdict à l'envers ;
+//  · la batterie mt-news-cas.json (633 titres, 18 annonces, écrits à la main) : 100 % des attentes, aucun verdict à l’envers —
+//    dont V1–V101, les titres de la revue du 31 octobre 2026 (verbes qui renversent le sens, Fed, VIX), et H1- à H4-, quatre jeux
+//    de titres neufs écrits avant de passer dans le moteur (mesures : voir la note trading-2, « La revue du 31 octobre ») ;
+//  · les verbes qui renversent le sens (« halts strikes », « talks collapse », « ends QT »), le VIX, la Fed devant la justice ;
 //  · les 22 cas du contexte de la Fed (une Fed qui penche vers une hausse, une baisse attendue, un statu quo, inconnu ; les chiffres
 //    et « garder les taux inchangés », « colombe » quand la Fed penche vers une hausse) ;
 //  · les tournures de la Fed (négations, doubles négations, « mais », conditions), la pression politique sur la Fed (un
@@ -107,6 +110,28 @@ ok(!kt.length,'les tournures de la Fed : '+(TOUR.length-kt.length)+' sur '+TOUR.
   ok(/^Trump évoque de nouveaux droits de douane/.test(lec(D1).sens)&&D1.verdict==='defavorable'&&D2.theme==='douane'&&D2.verdict==='favorable'&&!D2.lec.horsUS&&/baisse des droits de douane/.test(lec(D2).sens),
     'les droits de douane : qui parle est nommé (« '+lec(D1).sens+' ») ; Bessent compte pour les États-Unis (« '+lec(D2).sens+' »)');}
 
+// ══════════ 3 bis. Les verbes qui renversent le sens, le VIX, la Fed devant la justice (revue du 31 octobre 2026) ══════════
+{const X=t=>{const A=lire(t);return {A,L:lec(A)}};
+  const a=X('Israel halts strikes on Gaza'),b=X('US-China trade talks collapse'),c=X('Israel-Hamas ceasefire collapses'),d=X('Fed ends quantitative tightening on December 1'),
+    e=X('US lifts export restrictions on AI chips to Middle East'),f=X('US stocks end higher'),g=X('Trump: Will not lift China chip ban'),r=X('Russia rejects ceasefire proposal');
+  ok(a.A.verdict==='favorable'&&/s’arrêtent/.test(a.L.sens)&&/tournure lue/.test(a.L.cf.t)&&a.L.cf.k==='moyenne'&&a.L.nu.some(x=>/« Israel halts strikes »/.test(x))
+    &&b.A.verdict==='defavorable'&&/négociations commerciales échouent/.test(b.L.sens)&&c.A.verdict==='defavorable'&&/trêve ou des négociations échouent/.test(c.L.sens)
+    &&d.A.verdict==='favorable'&&/QT/.test(d.L.sens)&&d.L.mc&&d.L.mc[0].t==='Réduction du bilan'&&d.L.mc[0].d===-1
+    &&e.A.verdict==='favorable'&&/restriction sur les puces est levée/.test(e.L.sens)&&e.L.mc&&e.L.mc[0].t==='Restrictions levées'
+    &&f.A.verdict==='favorable'&&g.A.verdict==='defavorable'&&!g.A.lec.inv&&r.A.verdict==='defavorable'&&/trêve ou des négociations échouent/.test(r.L.sens),
+    'les verbes qui renversent le sens : « '+a.L.sens+' » ('+a.L.cf.t+'), « '+b.L.sens+' », « '+d.L.sens+' » ; « stocks end higher » reste une hausse, « will not lift … ban » une restriction');
+  const h=X("Supreme Court blocks Trump from firing Fed's Cook"),i=X('Supreme Court allows Trump to fire Fed Governor Cook'),j=X('Hassett emerges as frontrunner for Fed chair');
+  ok(h.A.verdict==='favorable'&&/bloqué par la justice/.test(h.L.sens)&&!/Maison-Blanche/.test(h.L.sens)&&i.A.verdict==='defavorable'&&/La justice ouvre la voie/.test(i.L.sens)
+    &&j.A.lec.nomme&&!j.A.lec.pression&&/nomination à la Fed/.test(j.L.sens),
+    'l’indépendance de la Fed devant la justice (« '+h.L.sens+' ») ; un favori pour la présidence de la Fed est une nomination, pas un discours');
+  const v1=X('VIX rises 20%'),v2=X('VIX falls below 15');
+  ok(v1.A.verdict==='defavorable'&&/VIX/.test(v1.L.sens)&&!/Le marché monte/.test(v1.L.nq)&&/volatilité monte/.test(v1.L.nq)&&v2.A.verdict==='favorable'&&/recule/.test(v2.L.sens),
+    'le VIX : il monte quand le marché a peur (« '+v1.L.sens+' » / « '+v1.L.nq+' »)');
+  const p=X('Powell: A December rate cut is not a foregone conclusion, far from it'),q=X("Fed's Musalem: Doesn't think policy is restrictive"),m=X('Nasdaq erases gains after Powell remarks'),
+    k=X('Fed cuts rates by 25 bps, Powell says December cut not a foregone conclusion');
+  ok(p.A.verdict==='defavorable'&&q.A.verdict==='defavorable'&&!q.A.lec.neg&&k.A.verdict==='defavorable'&&/pause/.test(k.L.sens)&&m.A.verdict==='defavorable'&&m.L.cf.k!=='haute'&&/^Le marché recule après Powell/.test(m.L.sens),
+    '« not a foregone conclusion », « doesn’t think policy is restrictive », une baisse suivie d’un message faucon : défavorables ; un verdict lu dans le mouvement du marché n’est jamais « sûr » (« '+m.L.sens+' »)');}
+
 // ══════════ 4. Les unités et l'écart écrit à la française ══════════
 const nb=s=>String(s).replace(/[  ]/g,' ');
 const U=[['US Continuing Jobless Claims Actual 1.97M (Forecast 1.93M, Previous 1.92M)','claims_cont','haut','nette','+40 000'],
@@ -180,7 +205,9 @@ ok(!kc.length,'la cohérence des textes sur '+tous.length+' lectures (réaction 
   ok(F.selonTon&&F.verdict==='neutre'&&F.ampleur==='forte'&&L.scen&&L.scen.length===2&&/faucon/.test(L.scen[0].t)&&L.scen[0].v==='defavorable'&&/colombe/.test(L.scen[1].t)&&L.scen[1].v==='favorable'&&/communiqué/.test(L.nq)&&!/peu d’effet/.test(L.nq),
     'une annonce de la Fed : « selon le ton » (faucon ▼, colombe ▲), ampleur forte, « '+L.nq.slice(0,60)+'… »');
   const P=evt({id:'tr',titre:'President Trump Speaks',pays:'USD',ts:Date.now()+3600e3,impact:'High',prevu:'',prec:''}),G=evt({id:'de',titre:'German Prelim CPI m/m',pays:'EUR',ts:Date.now()+3600e3,impact:'High',prevu:'0.2%',prec:'0.0%'});
-  ok(P.ampleur==='moyenne'&&/droits de douane/.test(lec(P).pq)&&G.ampleur==='faible'&&/zone euro/.test(lec(G).pq),'un discours du président américain, une annonce de la zone euro : leurs textes');}
+  ok(P.ampleur==='moyenne'&&/droits de douane/.test(lec(P).pq)&&G.ampleur==='faible'&&/zone euro/.test(lec(G).pq),'un discours du président américain, une annonce de la zone euro : leurs textes');
+  const VC=lec(evt({id:'vc',titre:'Fed Vice Chair for Supervision Bowman Speaks',pays:'USD',ts:Date.now()+3600e3,impact:'Medium',prevu:'',prec:''})),PC=lec(evt({id:'pc',titre:'Fed Chair Powell Speaks',pays:'USD',ts:Date.now()+3600e3,impact:'High',prevu:'',prec:''}));
+  ok(!/chaque mot du président de la Fed/.test(VC.nq)&&/chaque mot du président de la Fed/.test(PC.nq),'le vice-président de la Fed n’est pas son président (« '+VC.nq.slice(0,60)+'… »)');}
 
 // ══════════ 8. Les vrais titres (mt-news.json, 13 octobre 2026) ══════════
 const R=M.reels.filter(x=>x.r),I=M.reels.filter(x=>lire(x.t,x.f,x.r).niv==='important');

@@ -142,6 +142,17 @@ rate cut » lu « colombe », « Supreme Court strikes down Trump's tariffs » l
   produit ou par décret (« chip tariffs », « executive order on … tariffs ») → défavorable (« executive order » n'est plus une
   commande de puces) ; le vice-président de la Fed (supervision) n'a pas l'ampleur du président. Sur les 261 titres de
   `mt-news.json`, un seul change (la Banque du Japon, ampleur moyenne).
+- **La revue du 31 octobre** (cas `V1`–`V101` ; quatre jeux de titres neufs `H1`–`H4` écrits **avant** de passer dans le moteur ;
+  justes / à l'envers, base d81b127 → v2 → maintenant, mesurés avant correction :
+  H2 59/13 → 72/8 → 84/5 sur 100, H3 32/10 → 38/9 → 41/8 sur 62, H4 31/8 → 35/7 → 42/3 sur 63 ; le reste, surtout des « neutre »).
+  **Les verbes qui renversent le sens** : un verbe qui lève (`MT_NX_LEVE` : halts, lifts, ends, eases…)
+  dans les 3 mots avant un signal de `MT_NX_LEVE_OBJ` (frappes, interdiction, droits de douane, QT, baisses,
+  trêve…) le renverse, sauf un verbe de `MT_NX_LEVE_STOP` entre eux ; le passif aussi ; un apaisement
+  suivi d'un échec (« talks collapse », `MT_NX_ECHEC`) ; une négation et un renversement s'annulent ; jamais un point de marché.
+  `A.lec.inv` : « Lecture probable · tournure lue ». Un prix se lit dans la
+  proposition principale (`MT_NX_SUB`) ; le VIX qui monte pèse ; une décision suivie d'un message suit le message ;
+  « restrictive » nu n'est plus faucon ; un renvoi à la Fed bloqué par la justice rassure ; un verdict lu dans un thème
+  secondaire n'est jamais « sûr » ; la tuile du chiffre est à la française (`mtNxFrT`). Test : `mtnews.mjs`.
 - **Les chiffres américains** (« Actual … (Forecast …, Previous …[, Revision …]) », `mtNxChiffre`, révision gardée) passent par **la
   table des indicateurs** `MT_NX_IND` (44, les fiches « Annonces » de Learning : `k`, `n`, `quoi`, `pq`, `fam`, `haut`, `bas`,
   `tH`, `tB`, `amp` gardés) et, avant elle, **`MT_NX_IND2`** (huit nouveaux, hors de Learning sans accord : coûts salariaux
@@ -250,7 +261,7 @@ rate cut » lu « colombe », « Supreme Court strikes down Trump's tariffs » l
   (`MTNX.iaKo`). La clé n'est jamais écrite dans une réponse ni dans un journal. **Coût estimé** (à valider) : 0,02 à 0,045 $ par titre
   expliqué (une fois pour tous les membres pendant 24 h) ; leviers : effort `low`, un modèle plus léger, l’IA seulement quand la
   lecture à règles n'est pas « sûre ».
-- **Tests** : `mtnews.mjs` (sans navigateur : la batterie `mt-news-cas.json` — 198 titres, 18 annonces, écrits à la main, 100 % des
+- **Tests** : `mtnews.mjs` (sans navigateur : la batterie `mt-news-cas.json` — 633 titres, 18 annonces, écrits à la main, 100 % des
   attentes, aucun verdict à l'envers —, les 22 cas du contexte de la Fed, 12 tournures de la Fed, la pression politique, la menace
   écartée, une nomination, les unités, 9 formats de résultats, l'anglais seul = avec la traduction, la cohérence des textes sur ~500
   lectures — dont un chiffre tombé jamais lu comme des résultats —, les vrais titres de `mt-news.json`, les champs de Learning, la
