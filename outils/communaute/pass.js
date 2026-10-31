@@ -4,14 +4,16 @@
    · en tête, ta carte de trader (la bannière, le cadre, le sceau du niveau, le titre, la citation ; à télécharger, à
      partager) et la saison : le niveau dans son emblème, l'alpha vers le niveau suivant, la ligue, l'alpha du jour et
      de la semaine, les fils d'Ariane, les deltas, et « Tout réclamer » (la seule action principale) ;
-   · sept onglets : Saison (la piste à deux voies, de 1 à 100, et les grandes récompenses), Défis (du jour, de la semaine,
-     du mois, les travaux de la saison, les premiers pas), Coffres (les ouvrir, les acheter), Néo-Agora (la vitrine du jour),
-     Trésor (porter, vendre), Succès (les échelles, tes insignes) et Grand Livre (l'alpha jour par jour, tes mouvements) ;
+   · huit onglets : Saison (la piste à deux voies, de 1 à 100, ta récolte d'alpha et les grandes récompenses), Défis (du jour, de
+     la semaine, du mois, les travaux de la saison, les premiers pas), Coffres (les ouvrir, les acheter), Néo-Agora (la vitrine
+     du jour et le marché des traders, pass-marche.js), Trésor (porter, vendre ; l'aperçu en grand), Ma carte (pass-carte.js : ce
+     que portent ta carte et ton profil), Succès (les échelles, tes insignes) et Grand Livre (l'alpha jour par jour, tes
+     mouvements) ;
    · à la première ouverture après une fin de saison, la feuille « La saison 1 se referme » (ce qui t'a été remis).
    Rien de natif, aucun title ; les chiffres comptent à l'arrivée, rien ne bouge en mouvement réduit ; pas de confettis.
    ══════════════════════════════════════════════════════════════════════ */
-var PSU={onglet:'saison',col:'cadre',ag:'tout',tic:0,ouv:null,pisteX:null,arr:true,ppOuv:false};
-var PS_ONGLETS=[['saison','Saison','piste'],['defis','Défis','defis'],['coffres','Coffres','coffre'],['agora','Néo-Agora','agora'],['collection','Trésor','collection'],['succes','Succès','trophee'],['activite','Grand Livre','activite']];
+var PSU={onglet:'saison',col:'cadre',ag:'tout',tic:0,ouv:null,pisteX:null,arr:true,ppOuv:false,rar:'tout',miens:false,vu:''};
+var PS_ONGLETS=[['saison','Saison','piste'],['defis','Défis','defis'],['coffres','Coffres','coffre'],['agora','Néo-Agora','agora'],['collection','Trésor','collection'],['carte','Ma carte','profil'],['succes','Succès','trophee'],['activite','Grand Livre','activite']];
 var PS_SF={soleil:'sun_max',discipline:'checkmark_shield',etoile:'star_fill',equation:'function',journal:'square_pencil',verifie:'checkmark_seal',
   payout:'money_dollar_circle',chal:'flag',plume:'square_pencil',bulle:'chat_bubble',coeur:'heart_fill',sondage:'chart_bar',suivre:'person_badge_plus',
   abonne:'person_2',trophee:'rosette',coffre:'archivebox',collection:'square_stack_3d_up',profil:'person_crop_circle',photo:'camera',cadre:'person_crop_circle',
@@ -62,10 +64,10 @@ function psRendre(h){
   if(!C){h.innerHTML='<div class="ps ps-vide" data-casse="non"><p>Connecte-toi pour ouvrir ton Pass.</p></div>';return}
   var neuf=!document.getElementById('ps');
   h.innerHTML='<div class="ps'+(neuf&&PSU.arr&&!psCalmeU()?' ps-arrive':'')+'" id="ps" data-casse="non" data-lx="non" data-o="'+PSU.onglet+'">'
-    +'<section class="ps-salle" id="ps-salle" aria-label="Ton Pass">'+psHeroHTML(C)+'</section>'
+    +'<section class="ps-salle'+psAmbCls(sfMoi())+'" id="ps-salle" aria-label="Ton Pass">'+psHeroHTML(C)+'</section>'
     // La barre collante : ta plaque (quand le pupitre est parti) au-dessus des onglets.
     +'<div class="ps-barre" id="ps-barre">'
-      +'<div class="ps-plq" id="ps-plq" role="region" aria-label="Ta plaque de trader" hidden inert>'+psPlaqueHTML(C)+'</div>'
+      +'<div class="ps-plq'+psAmbCls(sfMoi())+'" id="ps-plq" role="region" aria-label="Ta plaque de trader" hidden inert>'+psPlaqueHTML(C)+'</div>'
       +'<nav class="ps-tabs" id="ps-tabs" role="tablist" aria-label="Le Pass" onkeydown="psTabsTouche(event)">'+psTabsHTML()+'</nav>'
     +'</div>'
     +'<div class="ps-corps" id="ps-corps" role="tabpanel" aria-labelledby="ps-t-'+PSU.onglet+'">'+psCorpsHTML(C)+'</div>'
@@ -77,11 +79,20 @@ function psRendre(h){
 }
 function psApres(neuf){
   psCmxH();
+  if(typeof pscApres==='function')pscApres();
   psPlqSuivre();
   psPisteCaler(neuf);
   psCompteurs(neuf);
   psTicDemarrer();
   psChipMaj();
+}
+
+// L'ambiance que tu portes : le haut de ton Pass et ta plaque (rien d'autre dans l'app ; jamais le vert, le rouge ni l'or de l'action).
+function psAmbMaj(){
+  var c=psAmbCls(sfMoi());
+  ['ps-salle','ps-plq'].forEach(function(i){var el=document.getElementById(i);if(!el)return;
+    [].slice.call(el.classList).forEach(function(k){if(k==='ps-amb'||/^ps-m-/.test(k))el.classList.remove(k)});
+    c.trim().split(/\s+/).filter(Boolean).forEach(function(k){el.classList.add(k)})});
 }
 
 /* ═══ LA BARRE COLLANTE : sous la barre de la Communauté, jamais dessous ═══
@@ -124,7 +135,7 @@ function psPlaqueHTML(C){
   var av=typeof cmAv==='function'?cmAv(moi,nom,'s',false):'';
   var xp=N.max?'Niveau maximal · '+psNb(N.g)+' alpha':psNb(N.g)+' alpha · niveau '+(N.n+1)+' dans '+psNb(N.reste);
   return '<span class="ps-plq-av" aria-hidden="true">'+av+'</span>'
-    +'<b class="ps-plq-ps">'+esc(nom)+'</b>'
+    +'<b class="ps-plq-ps'+psPolCls(moi)+'">'+esc(nom)+'</b>'
     +'<span class="ps-plq-lv"><i style="--c:'+L.c+'" aria-hidden="true"></i><span aria-hidden="true">Niv. '+N.n+'</span><em aria-hidden="true"> · '+L.nom+'</em><span class="cm-sr">Niveau '+N.n+', ligue '+L.nom+'</span></span>'
     +'<span class="ps-plq-xp" role="img" aria-label="'+esc(xp)+'" style="--c:'+L.c+'"><i style="--p:'+N.p.toFixed(4)+'"></i></span>'
     +'<b class="ps-plq-g" aria-hidden="true">'+psNb(N.g)+' α</b>'
@@ -180,11 +191,15 @@ function psOnglet(t){
     var C=psCalc(), p=document.getElementById('ps');p.dataset.o=t;
     // les onglets se redessinent : le focus, s'il y était, passe à l'onglet choisi
     var dansTabs=!!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#ps-tabs'));
+    // un bouton du corps qui redessine son onglet (un filtre du trésor, « Seulement les miens ») garde le focus
+    var fCorps=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#ps-corps')?document.activeElement.id:'';
     document.getElementById('ps-tabs').innerHTML=psTabsHTML();
     var c=document.getElementById('ps-corps');c.setAttribute('aria-labelledby','ps-t-'+t);c.innerHTML=psCorpsHTML(C);
     if(!psCalmeU()){c.classList.remove('ps-change');void c.offsetWidth;c.classList.add('ps-change')}
     psPisteCaler(true);psTicMaj();
+    if(typeof pscApres==='function')pscApres();
     var b=document.getElementById('ps-t-'+t);if(b&&dansTabs)b.focus({preventScroll:true});
+    if(fCorps){var fe=document.getElementById(fCorps);if(fe)fe.focus({preventScroll:true})}
     return;
   }
   if(typeof socOnglet==='function')socOnglet('pass');
@@ -279,6 +294,7 @@ function psCorpsHTML(C){
   if(t==='coffres')return psCoffresHTML(C);
   if(t==='agora')return psAgoraHTML(C);
   if(t==='collection')return psCollectionHTML(C);
+  if(t==='carte'&&typeof pscCarteHTML==='function')return pscCarteHTML(C);
   if(t==='succes')return psSuccesHTML(C);
   if(t==='activite')return psActiviteHTML(C);
   return psSaisonHTML(C);
@@ -508,7 +524,7 @@ function psCoffresHTML(C){
 }
 
 /* ── L'Agora ── */
-var PS_AG_F=[['tout','Tout'],['cadre','Cadres'],['banniere','Bannières'],['titre','Titres'],['citation','Citations'],['cert','Certificats']];
+var PS_AG_F=[['tout','Tout'],['cadre','Cadres'],['banniere','Bannières'],['titre','Titres'],['citation','Citations'],['cert','Certificats'],['avatar','Avatars'],['police','Typographies'],['ambiance','Ambiances']];
 function psAgoraHTML(C){
   var A=psAgora(), P=C.P, U=psObjet(A.une), aU=!!P.inv[A.une];
   var une='<div class="ps-une r-'+U.r+'"><span class="ps-une-ap">'+psApercuHTML(A.une,'l')+'</span>'
@@ -539,28 +555,51 @@ function psSegTouche(e){
   requestAnimationFrame(function(){var g2=id?document.getElementById(id):document.querySelector('#ps .ps-seg');var b=g2&&g2.querySelectorAll('[role=radio]')[j];if(b)b.focus()});
 }
 
-/* ── La collection ── */
+/* ── Le trésor (la collection), en grand : par genre et par rareté, « Seulement les miens » ; la vignette d'un objet le montre en
+   grand dans la colonne « Aperçu » (pscApercuPanneau, pass-carte.js : en situation, l'habillage sur ton vrai certificat) — au
+   téléphone et jusqu'à 980 px, dans une feuille du bas ; porter, retirer et vendre restent des boutons à part. ── */
+var PS_RAR_F=[['tout','Toutes']].concat(Object.keys(PS_RARE).map(function(r){return [r,PS_RARE[r].nom]}));
+// « Sans » : ce qu'on porte quand on ne porte rien de ce genre (pas pour l'habillage ni la typographie : leur base est un objet).
+var PS_SANS={cadre:'Sans cadre',banniere:'La bannière de départ',titre:'Sans titre',citation:'Sans citation',avatar:'Ta photo',ambiance:'Sans ambiance'};
+// Ce que porte P dans un emplacement : sans typographie choisie, celle du système.
+function psPorte(P,f){return (P.eq&&P.eq[f])||(f==='p'?'p-systeme':'')}
 function psCollectionHTML(C){
   var P=C.P, moi=sfMoi();
+  if(!PS_TYPES.some(function(x){return x[0]===PSU.col}))PSU.col='cadre';
+  if(!PS_RAR_F.some(function(x){return x[0]===PSU.rar}))PSU.rar='tout';
   var seg='<div class="ps-seg" id="ps-col-seg" role="radiogroup" aria-label="Le genre d’objet" onkeydown="psSegTouche(event)">'+PS_TYPES.map(function(x){var on=PSU.col===x[0];
     var tous=Object.keys(PS_OBJ).filter(function(id){return PS_OBJ[id].t===x[0]}), a=tous.filter(function(id){return P.inv[id]}).length;
-    return '<button type="button" role="radio" aria-checked="'+on+'" tabindex="'+(on?0:-1)+'" class="'+(on?'on':'')+'" onclick="PSU.col=\''+x[0]+'\';psOnglet(\'collection\')">'+x[2]+'<em>'+a+'/'+tous.length+'</em></button>'}).join('')+'</div>';
-  var f=psFente(PSU.col), porte=P.eq[f];
-  var ids=Object.keys(PS_OBJ).filter(function(id){return PS_OBJ[id].t===PSU.col}).sort(function(a,b){return (P.inv[b]?1:0)-(P.inv[a]?1:0)||PS_RARE[PS_OBJ[a].r].rang-PS_RARE[PS_OBJ[b].r].rang});
-  var sans=PSU.col!=='cert'?'<div class="ps-ob sans'+(!porte?' porte':'')+'"><span class="ps-ob-ap">'+(PSU.col==='cadre'?'<span class="ps-ap ps-ap-cadre t-m">'+psAvMoi('l')+'</span>':'<span class="ps-ap-vide">'+psI('croix')+'</span>')+'</span>'
-    +'<b>'+(PSU.col==='cadre'?'Sans cadre':PSU.col==='banniere'?'La bannière de départ':PSU.col==='titre'?'Sans titre':'Sans citation')+'</b>'
-    +(!porte?'<span class="ps-cs fait">'+psI('coche')+'Porté</span>':'<button type="button" class="ps-b" onclick="psRetirerClic(\''+PSU.col+'\')">Choisir</button>')+'</div>':'';
-  var grille='<div class="ps-obs">'+sans+ids.map(function(id){var o=PS_OBJ[id], a=!!P.inv[id], on=porte===id;
-    return '<div class="ps-ob r-'+o.r+(a?' a':' non')+(on?' porte':'')+'"><span class="ps-ob-ap">'+psApercuHTML(id,'m')+(a?'':'<span class="ps-ob-v">'+psI('verrou')+'</span>')+'</span>'
+    return '<button type="button" role="radio" id="ps-col-t-'+x[0]+'" aria-checked="'+on+'" tabindex="'+(on?0:-1)+'" class="'+(on?'on':'')+'" onclick="PSU.col=\''+x[0]+'\';PSU.vu=\'\';psOnglet(\'collection\')">'+x[2]+'<em>'+a+'/'+tous.length+'</em></button>'}).join('')+'</div>';
+  var rar='<div class="ps-seg ps-seg-r" id="ps-col-rar" role="radiogroup" aria-label="La rareté" onkeydown="psSegTouche(event)">'+PS_RAR_F.map(function(x){var on=PSU.rar===x[0];
+    return '<button type="button" role="radio" id="ps-col-r-'+x[0]+'" aria-checked="'+on+'" tabindex="'+(on?0:-1)+'" class="'+(on?'on':'')+'" onclick="PSU.rar=\''+x[0]+'\';psOnglet(\'collection\')">'
+      +(x[0]!=='tout'?'<i class="ps-rd" style="--c:'+PS_RARE[x[0]].c+'" aria-hidden="true"></i>':'')+x[1]+'</button>'}).join('')+'</div>';
+  var sw='<button type="button" class="ps-sw" id="ps-col-miens" role="switch" aria-checked="'+!!PSU.miens+'" onclick="psMiensClic()"><span class="ps-sw-l">Seulement les miens</span><span class="ps-sw-t" aria-hidden="true"><i></i></span></button>';
+  var f=psFente(PSU.col), porte=psPorte(P,f);
+  var tous=Object.keys(PS_OBJ).filter(function(id){return PS_OBJ[id].t===PSU.col});
+  var ids=tous.filter(function(id){return (PSU.rar==='tout'||PS_OBJ[id].r===PSU.rar)&&(!PSU.miens||P.inv[id])})
+    .sort(function(a,b){return (P.inv[b]?1:0)-(P.inv[a]?1:0)||PS_RARE[PS_OBJ[a].r].rang-PS_RARE[PS_OBJ[b].r].rang});
+  // l'objet montré en grand : celui qu'on a choisi, sinon celui qu'on porte, sinon le premier de la grille
+  var vu=PSU.vu&&PS_OBJ[PSU.vu]&&PS_OBJ[PSU.vu].t===PSU.col?PSU.vu:(porte&&PS_OBJ[porte]&&PS_OBJ[porte].t===PSU.col?porte:(ids[0]||tous[0]||''));
+  PSU.vu=vu;
+  var sl=PS_SANS[PSU.col], sans=sl&&PSU.rar==='tout'?'<div class="ps-ob sans'+(!P.eq[f]?' porte':'')+'"><span class="ps-ob-ap">'
+      +(PSU.col==='cadre'?'<span class="ps-ap ps-ap-cadre t-m">'+psAvMoi('l')+'</span>':PSU.col==='avatar'?'<span class="ps-ap ps-ap-cadre t-m">'+psAvNu(moi,psPseudoMoi(),'l')+'</span>':'<span class="ps-ap-vide">'+psI('croix')+'</span>')+'</span>'
+    +'<b>'+sl+'</b>'
+    +(!P.eq[f]?'<span class="ps-cs fait">'+psI('coche')+'Porté</span>':'<button type="button" class="ps-b" onclick="psRetirerClic(\''+PSU.col+'\')">Choisir</button>')+'</div>':'';
+  var grille=ids.length||sans?'<div class="ps-obs">'+sans+ids.map(function(id){var o=PS_OBJ[id], a=!!P.inv[id], on=porte===id;
+    return '<div class="ps-ob r-'+o.r+(a?' a':' non')+(on?' porte':'')+(id===vu?' vu':'')+'" data-id="'+id+'">'
+      +'<button type="button" class="ps-ob-ap" id="ps-ob-v-'+id+'" aria-pressed="'+(id===vu)+'" aria-label="'+esc('Voir '+o.nom+' en grand')+'" onclick="pscVoir(\''+id+'\',this)">'+psApercuHTML(id,'m')+(a?'':'<span class="ps-ob-v">'+psI('verrou')+'</span>')+'</button>'
       +'<span class="ps-cr"><i class="ps-rd" style="--c:'+PS_RARE[o.r].c+'"></i>'+PS_RARE[o.r].nom+'</span><b>'+esc(o.nom)+'</b>'
       +(a?(on?'<span class="ps-cs fait">'+psI('coche')+'Porté</span>':'<span class="ps-ob-a"><button type="button" class="ps-b" onclick="psPorterClic(\''+id+'\',this)">Porter</button>'
           +(!o.depart?'<button type="button" class="ps-lien" onclick="psVendreClic(\''+id+'\')" aria-label="Vendre '+esc(o.nom)+' pour '+psRemb(id)+' deltas">Vendre · '+psNb(psRemb(id))+'</button>':'')+'</span>')
-        :'<em class="ps-ob-src">'+esc(psObjSource(id))+'</em>')+'</div>'}).join('')+'</div>';
+        :'<em class="ps-ob-src">'+esc(psObjSource(id))+'</em>')+'</div>'}).join('')+'</div>'
+    :'<p class="ps-vide-t ps-tr-vide">'+(PSU.miens?'Tu n’as encore aucun objet de ce genre'+(PSU.rar!=='tout'?' de cette rareté':'')+' : les coffres et la Néo-Agora en ont.':'Aucun objet de cette rareté dans ce genre.')+'</p>';
   var tot=Object.keys(PS_OBJ).length, aT=Object.keys(P.inv).filter(function(id){return PS_OBJ[id]}).length;
   return '<div class="ps-col-g"><div class="ps-col-m">'
-      +psSec('Ton trésor',psPl(aT,'objet')+' sur '+tot+' · ce que tu portes se voit partout dans la Communauté.',seg+grille,'ps-sec-col')
-    +'</div><aside class="ps-col-c" aria-label="Ta carte, telle que la voient les autres">'+psCarteDe(moi,'ps-tc-col')+'<p class="ps-col-c-n">Ta carte, telle que la voient les autres traders.</p></aside></div>';
+      +psSec('Ton trésor',psPl(aT,'objet')+' sur '+tot+' · ce que tu portes se voit partout dans la Communauté.',seg+'<div class="ps-tr-f">'+rar+sw+'</div>'+grille,'ps-sec-col')
+    +'</div><aside class="ps-col-c psc-apc" id="psc-apc" aria-label="Aperçu">'+(typeof pscApercuPanneau==='function'?pscApercuPanneau(vu):'')+'</aside></div>';
 }
+// « Seulement les miens » : la grille se redessine, le focus reste sur l'interrupteur.
+function psMiensClic(){PSU.miens=!PSU.miens;psOnglet('collection')}
 
 /* ── Les succès ── */
 function psSuccesHTML(C){
@@ -714,7 +753,9 @@ function psAcheterClic(id,b){
   var o=psObjet(id);
   psToast({t:o.nom,b:'À toi · porte-le depuis ton trésor.',ap:psApercuHTML(id,'s')});
 }
-function psPorterClic(id){if(psEquiper(id)){var o=psObjet(id);psToast({t:o.nom,b:'Tu le portes maintenant, partout dans la Communauté.',ap:psApercuHTML(id,'s')})}}
+var PS_PORTE_MSG={avatar:'Ton avatar remplace ta photo partout dans la Communauté.',police:'Ton pseudo prend cette typographie : ta carte, ta plaque, le podium, ton profil.',
+  ambiance:'Ta carte, le haut de ton Pass et ta plaque prennent cette ambiance.',cert:'Tes prochains certificats la portent ; ceux déjà publiés gardent leur habillage.'};
+function psPorterClic(id){if(psEquiper(id)){var o=psObjet(id);psToast({t:o.nom,b:PS_PORTE_MSG[o.t]||'Tu le portes maintenant, partout dans la Communauté.',ap:psApercuHTML(id,'s')})}}
 function psRetirerClic(type){psRetirer(type)}
 async function psVendreClic(id){
   var o=psObjet(id);if(!o)return;
@@ -735,7 +776,7 @@ function psAller(k){
   if(k==='photo'){if(typeof spEditer==='function')spEditer();else if(typeof openSettings==='function')openSettings();return}
   if(k==='cert'){if(typeof switchView==='function')switchView('payout');return}
   if(k==='tvx'){if(typeof openSettings==='function')openSettings();return}
-  if(k==='coffres'||k==='collection'||k==='agora'||k==='defis'){psOnglet(k);return}
+  if(k==='coffres'||k==='collection'||k==='agora'||k==='defis'||k==='carte'){psOnglet(k);return}
 }
 
 /* ═══ OUVRIR UN COFFRE ═══
@@ -985,6 +1026,8 @@ function psMajVue(){
   var q=document.getElementById('ps-plq');if(q){var hq=psPlaqueHTML(C);if(q.dataset.h!==hq){q.innerHTML=hq;q.dataset.h=hq}}
   var t=document.getElementById('ps-tabs');if(t)t.innerHTML=psTabsHTML();
   var c=document.getElementById('ps-corps');if(c){var hc=psCorpsHTML(C);if(c.dataset.h!==hc){c.innerHTML=hc;c.dataset.h=hc;psPisteCaler(false)}}
+  psAmbMaj();
+  if(typeof pscApres==='function')pscApres();
   psCompteurs(false);
   if(fid){var f=document.getElementById(fid);if(f&&f!==document.activeElement)f.focus({preventScroll:true})}
   if(Math.abs(window.scrollY-y)>2)window.scrollTo(0,y);
@@ -1054,6 +1097,10 @@ function psTabBadge(){
   // La feuille de fin de saison ouverte : aucune bulle par-dessus (elle ne couvre pas son haut ; la notification reste dans la
   // cloche), comme pour les autres fenêtres de l'app.
   if(typeof notifBullesPossibles==='function'){var bNB=notifBullesPossibles;notifBullesPossibles=function(){if(document.documentElement.classList.contains('ps-fin-on'))return false;return bNB.apply(this,arguments)}}
+  // Échap pendant qu'une fenêtre du Pass s'ouvre (l'ouverture d'un coffre, la feuille de fin de saison) : c'est elle qui se ferme,
+  // jamais la Communauté en plein écran. Son clavier (plein.js, sur window, avant celui du Pass) ne voyait pas encore une fenêtre
+  // à l'opacité de son premier fondu : il quittait la Communauté et laissait la fenêtre ouverte, la page figée, sur une vue cachée.
+  if(typeof cmxCouvert==='function'){var bCv=cmxCouvert;cmxCouvert=function(){var h=document.documentElement.classList;if(h.contains('ps-ouv-on')||h.contains('ps-fin-on'))return true;return bCv.apply(this,arguments)}}
   if(typeof notifAller==='function'){var bA=notifAller;notifAller=function(type,id){if(type==='pass'){if(typeof notifFermer==='function')notifFermer();
     psOuvrir(id&&PS_ONGLETS.some(function(o){return o[0]===id})?id:'saison');return}return bA.apply(this,arguments)}}
   // Mon profil (la Communauté) : la carte de trader, à côté de l'Aperçu.

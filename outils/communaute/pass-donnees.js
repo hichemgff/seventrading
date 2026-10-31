@@ -501,7 +501,10 @@ var PS_PP=[
   {id:'pp-cert',t:'Certifie un payout au coffre-fort',dr:300,ic:'payout',aller:'cert',ok:function(C){return C.D.vie.payout>=1}},
   {id:'pp-tvx',t:'Relie un compte à Tradovate',dr:300,ic:'verifie',aller:'tvx',ok:function(){var d=getUserData()||{};return Object.keys(d.accounts||{}).some(function(k){var a=d.accounts[k];return a&&a.tvx&&a.tvx.id})}},
   {id:'pp-coffre',t:'Ouvre ton premier coffre',dr:50,ic:'coffre',aller:'coffres',ok:function(C){return (C.P.tot.coffres||0)>=1}},
-  {id:'pp-cadre',t:'Porte un cadre autour de ta photo',dr:50,ic:'cadre',aller:'collection',ok:function(C){return !!C.P.eq.c}}
+  {id:'pp-cadre',t:'Porte un cadre autour de ta photo',dr:50,ic:'cadre',aller:'collection',ok:function(C){return !!C.P.eq.c}},
+  // « Ma carte » (lot 3) : un avatar, ou une typographie autre que celle du système
+  {id:'pp-carte',t:'Personnalise ta carte (avatar ou typographie)',dr:80,ic:'profil',aller:'carte',ok:function(C){var e=C.P.eq||{}, I=C.P.inv||{};
+    return !!((e.a&&I[e.a])||(e.p&&e.p!=='p-systeme'&&I[e.p]))}}
 ];
 function psMesPosts(){var moi=typeof sfMoi==='function'?sfMoi():'';return ((typeof soc!=='undefined'&&soc.posts)||[]).filter(function(p){return p&&p.uid===moi}).length}
 function psDefis(){var C=psCalc();return C?psDefisDe(C):null}
@@ -805,7 +808,8 @@ function psAcheter(id){
 }
 
 /* ═══ LA COLLECTION : porter, retirer, vendre ═══ */
-var PS_TYPES=[['cadre','c','Cadres'],['banniere','b','Bannières'],['titre','t','Titres'],['citation','q','Citations'],['cert','k','Certificats']];
+var PS_TYPES=[['cadre','c','Cadres'],['banniere','b','Bannières'],['titre','t','Titres'],['citation','q','Citations'],['cert','k','Certificats'],
+  ['avatar','a','Avatars'],['police','p','Typographies'],['ambiance','m','Ambiances']];
 function psFente(type){var x=PS_TYPES.find(function(z){return z[0]===type});return x?x[1]:''}
 function psEquiper(id){
   if(!psPeut())return false;
@@ -818,6 +822,8 @@ function psEquiper(id){
 function psRetirer(type){
   if(!psPeut())return;
   var P=psEtat(), f=psFente(type);if(!f)return;
+  // l'habillage revient au labyrinthe de départ ; un avatar, une typographie, une ambiance retirés : la photo, la police du
+  // système, aucune teinte
   if(f==='k')P.eq.k='k-labyrinthe';else delete P.eq[f];
   psChange(true);
 }
