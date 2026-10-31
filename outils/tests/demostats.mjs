@@ -40,8 +40,9 @@ const RUB=['carte','comptes','edge','quand','erreurs'], RUBW=['gain','edge','ten
 const lire=host=>p.evaluate(host=>{
   const h=document.getElementById(host);if(!h)return null;
   const c=h.cloneNode(true);
-  // (au téléphone, la rangée collée dit la partie lue, qui suit la lecture : refonte des statistiques, étape 7)
-  c.querySelectorAll('.jd-monde,.st2-dk-somm').forEach(e=>e.remove());
+  // (au téléphone, la rangée collée dit la partie lue, qui suit la lecture : refonte des statistiques, étape 7 ;
+  //  celle du Swing nomme aussi la partie qu'on lit : c'est la lecture, pas le contenu — étape 9)
+  c.querySelectorAll('.jd-monde,.st2-dk-somm,.sws-dk-somm').forEach(e=>e.remove());
   c.querySelectorAll('.st2-b2').forEach(w=>w.replaceWith(...w.childNodes));
   c.querySelectorAll('.st2-tete-m').forEach(e=>e.classList.remove('st2-tete-m'));
   return {txt:c.textContent.replace(/\s+/g,' ').trim(),v:[...c.querySelectorAll('[data-v]')].map(e=>e.dataset.v).join(','),

@@ -4,6 +4,9 @@
    ici, ce qui n'est qu'à lui : la pastille « Swing », le filtre des comptes (un bouton et sa liste maison), la
    distribution des R, les listes de positions, les comptes. Le vert d'Apple ne dit qu'un gain, le rouge une perte,
    l'orange l'équilibre ; tout le reste aux gris d'Apple. Rien ne bouge en mouvement réduit.
+   Refonte des Statistiques, étape 9 (31 octobre 2026) : la rangée collée d'une ligne au téléphone (.sws-dk2 et ses deux
+   feuilles), les étiquettes en clair de « Tes positions, en R » et des semaines (« sem. du 21 sept. »), les bulles de 14 px
+   au téléphone ; les deux signes (.st2-def, le ⓘ .st2-pq) viennent des règles de « Mes trades », recopiées pour #sws.
    ══════════════════════════════════════════════════════════════════ */
 /* Un seul des deux hôtes se montre : #st2{display:flex} passerait devant l'attribut hidden. */
 #st2[hidden],#sws[hidden]{display:none!important}
@@ -12,6 +15,15 @@
 #sws-tt b.st2-up{color:#30D158}
 #sws-tt b.st2-dn{color:#FF453A}
 #sws-tt b.st2-eq{color:#FF9F43}
+/* (refonte des Statistiques, étape 9 — cahier §4.4) la définition d'un terme, sous le titre de la bulle (« R : 1 R = … ») ; au
+   téléphone, la bulle passe à 14 px, sur min(320 px, l'écran − 32 px) (§7.6) */
+#sws-tt .st2-tt-d{margin:1px 0 5px;color:rgba(237,237,240,.86)}
+#sws-tt .st2-tt-d b{font-weight:600;color:#fff}
+@media (max-width:640px){
+  #sws-tt{max-width:min(320px,calc(100vw - 32px));font-size:14px;line-height:1.42}
+  #sws-tt .a2-tt-h b{font-size:15px}
+  #sws-tt em{font-size:12.5px}
+}
 
 /* ══ La barre : « Statistiques », la pastille « Swing », la période, le filtre des comptes ══ */
 #sws .sws-mode{gap:5px;cursor:help}
@@ -55,7 +67,7 @@
 /* ══ Les rubriques : ce qui n'est qu'aux positions ══ */
 #sws .sws-note{display:block;margin:10px 2px 0;font-size:11.5px;line-height:1.5;color:var(--st2-mu2,rgba(235,235,245,.42))}
 /* La distribution des R : une colonne par tranche, pleine (rouge sous 0 R, vert au-dessus), le nombre au-dessus */
-#sws .sws-hist{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;height:200px;margin-top:6px}
+#sws .sws-hist{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;height:216px;margin-top:6px}
 #sws .sws-hi-c{display:flex;flex-direction:column;min-width:0;border-radius:12px;outline:none;cursor:default;transition:background .15s}
 #sws .sws-hi-c:hover,#sws .sws-hi-c:focus-visible{background:rgba(255,255,255,.04)}
 #sws .sws-hi-c:focus-visible{outline:2px solid rgba(255,255,255,.55);outline-offset:-2px}
@@ -65,7 +77,13 @@
 #sws .sws-hi-c.t-p .sws-hi-z i{background:#FF453A}
 #sws .sws-hi-c.t-g .sws-hi-z i{background:#30D158}
 #sws .sws-hi-c.vide .sws-hi-z b{color:rgba(235,235,245,.42);font-weight:500}
-#sws .sws-hi-l{display:block;margin-top:7px;padding-bottom:4px;font-size:11.5px;text-align:center;white-space:nowrap;color:var(--st2-mu,rgba(235,235,245,.6))}
+#sws .sws-hi-l{display:block;margin-top:7px;padding:0 1px 4px;font-size:11.5px;line-height:1.25;text-align:center;white-space:normal;color:var(--st2-mu,rgba(235,235,245,.6))}
+#sws .sws-hi-l small{display:block;margin-top:1px;font-size:11px;color:var(--st2-mu2,rgba(235,235,245,.42))}
+/* (étape 9) une sous-grille : l'étiquette de chaque colonne dans une même rangée, la ligne de zéro au même niveau partout */
+@supports (grid-template-rows:subgrid){
+  #sws .sws-hist{grid-template-rows:minmax(0,1fr) auto;row-gap:0}
+  #sws .sws-hi-c{display:grid;grid-row:span 2;grid-template-rows:subgrid}
+}
 /* au survol d'une colonne, les autres passent à une teinte pleine plus sombre (jamais d'opacité) */
 #sws .sws-hist:has(.sws-hi-c:not(.vide):hover) .sws-hi-c:not(:hover).t-g .sws-hi-z i{background:#18692C}
 #sws .sws-hist:has(.sws-hi-c:not(.vide):hover) .sws-hi-c:not(:hover).t-p .sws-hi-z i{background:#7C221C}
@@ -75,6 +93,9 @@
 /* La régularité : beaucoup de colonnes, une étiquette sur deux (les montants dans les bulles) */
 #sws .sws-wk-gr{height:200px}
 #sws .st2-jws.sws-serre .st2-jw-l{font-size:11px}
+/* (étape 9) chaque semaine se nomme par son lundi : « sem. du » en petit, la date dessous (plus de « S39 ») */
+#sws .sws-wks .st2-jw-l{line-height:1.25}
+#sws .sws-wk-s{display:block;font-size:11px;font-weight:400;color:var(--st2-mu2,rgba(235,235,245,.42))}
 /* Les listes de positions (stops déplacés, laisser courir) : la liste groupée d'Apple */
 #sws .sws-lst{margin-top:10px;border-radius:16px;overflow:hidden;background:var(--st2-enc-f,rgba(255,255,255,.035));border:1px solid var(--st2-enc-b,rgba(255,255,255,.07))}
 #sws .sws-li{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:4px 16px;min-height:50px;padding:9px 14px;outline:none;cursor:default}
@@ -106,9 +127,35 @@
   #sws .sws-tete{display:flex;flex-direction:column;align-items:stretch;gap:10px}
   #sws .sws-tete .st2-b-g{padding:2px 2px 0}
   #sws .sws-tete .sws-cf{max-width:none;width:100%;height:44px;padding:0 16px 0 9px;font-size:14px}
-  #sws .sws-hist{gap:3px;height:180px}
+  #sws .sws-hist{gap:3px;height:204px}
   #sws .sws-hi-z{padding:0 10%}
-  #sws .sws-hi-l{font-size:10px;letter-spacing:-.01em}
+  #sws .sws-hi-l{font-size:11px;letter-spacing:-.01em}
+  #sws .st2-jw>b{font-size:11px}
+  /* La rangée collée (cahier §7.1, étape 9) : la partie lue ▾ et la période ▾, 48 px (54 avec sa marge) ; elle s'efface en
+     lisant vers le bas (.sws-cache) et revient dès qu'on remonte. */
+  #sws .st2-dock.sws-dk2{padding-top:6px;margin-top:-6px;transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .2s}
+  #sws .st2-dock.sws-dk2.sws-cache{transform:translateY(-110%);opacity:0;pointer-events:none}
+  #sws .st2-barre.sws-dk-r{display:flex;align-items:center;gap:6px;padding:3px;border-radius:22px}
+  #sws .sws-dk-b{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:8px;height:40px;min-width:0;padding:0 13px 0 12px;border-radius:19px;cursor:pointer;
+    font-size:14px;font-weight:600;color:#F4F4F6;background:rgba(118,118,128,.24);-webkit-tap-highlight-color:transparent;transition:background .2s}
+  #sws .sws-dk-b[aria-expanded="true"]{background:rgba(118,118,128,.4)}
+  #sws .sws-dk-b:focus-visible{outline:2px solid rgba(255,255,255,.75);outline-offset:1px}
+  #sws .sws-dk-somm{flex:1 1 auto}
+  #sws .sws-dk-per{flex:0 0 auto}
+  #sws .sws-dk-l{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #sws .sws-dk-somm .sws-dk-l{flex:1 1 auto}
+  #sws .sws-dk-i{display:inline-flex;width:16px;height:16px;flex:0 0 16px;color:rgba(235,235,245,.7)}
+  #sws .sws-dk-i svg{width:16px;height:16px}
+  #sws .sws-dk-b[aria-expanded="true"] .sws-cf-ch{transform:translateY(3px) rotate(-135deg)}
+  /* l'équation de l'edge en R : deux colonnes, le résultat sur toute la largeur, sans les signes (la règle de « Mes trades »
+     d'avant la refonte, posée ici pour le Swing : « Mes trades » écrit désormais son équation en colonne, cahier §7.4) */
+  #sws .st2-eqn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  #sws .st2-eqn>.st2-eq-o{display:none}
+  #sws .st2-eqn>.st2-eq-r{grid-column:1/-1}
+  #sws .st2-eq-t em{font-size:11px}
+  /* les feuilles du sommaire et des périodes */
+  .sws-pop-somm button.sws-po,.sws-pop-per button.sws-po{min-height:52px}
+  .sws-pop-per .sws-po-t>b{font-size:15px}
   #sws .sws-hi-z b{font-size:13px}
   #sws .sws-wk-gr{height:170px}
   #sws .sws-li{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:10px 12px}
@@ -123,10 +170,12 @@
   .sws-pop button.sws-po{min-height:54px}
 }
 @media (max-width:400px){
-  #sws .sws-hi-l{font-size:9.5px}
+  #sws .sws-hist{gap:2px}
+  #sws .sws-hi-l{letter-spacing:-.02em}
 }
 @media (prefers-reduced-motion:reduce){
   #sws *,#sws *::before,#sws *::after{animation:none!important;transition:none!important}
   .sws-pop{animation:none!important}
 }
 html.v2-calme #sws .sws-hi-z i{animation:none!important}
+html.v2-calme #sws .st2-dock.sws-dk2.sws-cache{transform:none;opacity:1;pointer-events:auto}

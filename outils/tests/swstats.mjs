@@ -9,6 +9,12 @@
 // bulles ; le coach (la fuite la plus chère, sa règle du swing ajoutée une fois, mode:'swing', hors de la checklist du
 // Scalping) ; Swing → Scalping → Swing (#st2 rendue telle quelle) ; la page vierge et « Ouvrir une position » ; le
 // mouvement réduit ; rien de natif, aucun title, rien qui déborde, des cibles de 40 px au doigt, la palette d'Apple.
+// La refonte des Statistiques, étape 9 (cahier §11.2) : la tuile « Une position en moyenne » (son étiquette « 0,7 fois ton risque de
+// départ », sa définition R), les mots (P&L réalisé, plus grosse baisse, « N % pour ne pas perdre », « Tes positions, en R » et ses
+// colonnes nommées en clair, « sem. du 7 sept. » — aucune étiquette S32), le verdict lu sur les chiffres posés sous lui (sa phrase
+// dans la bulle du ⓘ), le coach qui ne compare un groupe à un autre qu'avec st2Tient, les deux signes (le souligné en pointillés, le
+// ⓘ), la bulle qui reste au doigt (plus de minuterie) et sa fiche au second toucher, la rangée collée d'une ligne au téléphone qui
+// s'efface en lisant, et ses deux feuilles (le sommaire, la période).
 //   node swstats.mjs [1440 900]      (et 390 844, 360 740)
 import {ouvrir,S} from './base.mjs';
 import {SW_HEURE,swRoutes,SW_DONNEES} from './swdemo.mjs';
@@ -21,6 +27,12 @@ const ok=(c,m)=>{console.log((c?'OK   ':'ÉCHEC ')+m);if(!c)process.exitCode=1};
 fs.mkdirSync(S+'shots',{recursive:true});
 const shot=async(n,plein)=>p.screenshot({path:S+'shots/sws_'+n+'_'+W+'.png',fullPage:!!plein});
 const pause=async(ms=260)=>{await p.waitForTimeout(ms)};
+// La période : le sélecteur segmenté à l'ordinateur ; au téléphone, la feuille de la rangée collée (étape 9).
+const choisirPer=async code=>{
+  if(mobile){await p.evaluate(()=>{const d=document.querySelector('#sws .sws-dk2');if(d)d.classList.remove('sws-cache')});
+    await p.click('#sws .sws-dk-per');await pause(220);await p.click('#sws-pop [data-per="'+code+'"]')}
+  else await p.click('#sws [data-per="'+code+'"]');
+};
 await p.clock.setFixedTime(new Date(SW_HEURE));
 await swRoutes(p);
 await p.evaluate(SW_DONNEES);
@@ -97,22 +109,43 @@ const v30=await p.evaluate(()=>{const D=window._swsD,q=s=>document.querySelector
 ok(v30.n===L30.length&&v30.n0===J30.length&&Math.abs(v30.net-A30.net)<.005,'30 jours : '+L30.length+' positions, net '+fM(A30.net,true)+' ; la jumelle : '+J30.length+' positions');
 ok(v30.cmp.includes(fM(A30.net-A30j.net,true))&&/face aux 30 jours d’avant/.test(v30.cmp),'l’écart à la jumelle : '+fM(A30.net-A30j.net,true)+' face aux 30 jours d’avant');
 ok(v30.leg.includes(fM(A30j.net,true))&&v30.barres===L30.length&&v30.pts===L30.length,'la courbe : une barre et un point par position, la jumelle dans la légende ('+fM(A30j.net,true)+')');
-ok(v30.court===(L30.length<10)&&/9 positions clôturées/.test(v30.cov),'« Échantillon court » sous 10 positions, et le nombre de positions');
+ok(v30.court===(L30.length<10)&&/9 positions clôturées/.test(v30.cov)&&v30.cov.includes('('+J30.length+' avant)'),'« Historique court » sous 10 positions, le nombre de positions et celles d’avant (« ('+J30.length+' avant) »)');
+// Le verdict (cahier §3.4, en positions) : moins de 10 positions avec un R avant → une position ne se compare pas, le titre suit le P&L
+const vv=await p.evaluate(()=>{const t=document.querySelector('#sws-verdict h2 .st2-tt-t'), i=t&&t.getAttribute('data-st');
+  const d=document.createElement('div');if(i!=null)d.innerHTML=SWS_TIPS[+i].replace(/<\/div>/g,' </div>');
+  return {titre:t?t.firstChild.textContent.trim():'',pq:!!(t&&t.querySelector('svg.st2-pq')),bulle:d.textContent.replace(/\s+/g,' '),
+    sr:((document.querySelector('#sws-verdict .st2-ve-p.st2-sr')||{}).textContent||''),lab:((document.querySelector('#sws-verdict .st2-s-lab>span')||{}).textContent||'')}});
+const dN30=Math.round(A30.net)-Math.round(A30j.net), tit30=Math.abs(dN30)<Math.max(50,0.05*Math.abs(Math.round(A30j.net)))?'Tu tiens ton niveau.':dN30>0?'Tu progresses.':'Tu recules.';
+ok(vv.titre===tit30&&vv.pq&&/trop peu de positions avec un stop/.test(vv.bulle)&&vv.bulle.includes(fM(Math.abs(dN30)))&&vv.sr.length>20&&vv.bulle.includes(vv.sr.trim().slice(0,30)),
+  'le verdict : « '+vv.titre+' » (le P&L : '+fM(dN30,true)+') ; sa phrase dans sa bulle (ⓘ) et pour un lecteur d’écran, sans comparer une position sur '+J30.length+' positions d’avant');
+ok(vv.lab==='P&L réalisé · 30 derniers jours','l’étiquette du pupitre : « '+vv.lab+' »');
 
 // ═══ 3. Depuis le début : tous les chiffres ═══
-await p.click('#sws [data-per="tout"]');await pause(1800);   // (les chiffres du pupitre ont fini de compter)
+await choisirPer('tout');await pause(1800);   // (les chiffres du pupitre ont fini de compter)
 const vt=await p.evaluate(()=>{const D=window._swsD,q=s=>document.querySelector(s),t=s=>((q(s)||{}).textContent||'').trim();
   return {code:D.B.code,n:D.S.n,nG:D.S.nG,net:D.S.net,esp:D.S.esp,pf:D.S.pf,eq:D.S.eq,dd:D.S.dd,dom:+q('#sws-verdict .st2-net').getAttribute('data-v'),
-    tEsp:t('#sws-verdict .st2-kc-esp dd b'),tPf:t('#sws-verdict .st2-kc-pf dd b'),tReu:t('#sws-verdict .st2-kc-reu .st2-k-rv b'),tEq:t('#sws-verdict .st2-kc-reu .st2-k-rv small'),
-    tRec:t('#sws-verdict .st2-kc-rec dd b'),tRecS:t('#sws-verdict .st2-kc-rec .st2-k-s'),mot:t('#sws-verdict .st2-s-mot'),chip:t('#sws-verdict .st2-s-cmp'),
+    tEsp:t('#sws-verdict .st2-kc-esp dd b'),tPf:t('#sws-verdict .st2-kc-pf dd b'),tReu:t('#sws-verdict .st2-kc-reu .st2-k-rv b'),tEq:t('#sws-verdict .st2-kc-reu .st2-k-e'),
+    reuCls:(q('#sws-verdict .st2-kc-reu .st2-k-rv b')||{}).className||'',lab1:t('#sws-verdict .st2-kc-esp dt'),etq1:t('#sws-verdict .st2-kc-esp .st2-k-e'),etq2:t('#sws-verdict .st2-kc-pf .st2-k-e'),
+    def1:!!q('#sws-verdict .st2-kc-esp dt .st2-def[data-def="r"]'),tip1:(()=>{const k=q('#sws-verdict .st2-kc-esp');return k?SWS_TIPS[+k.getAttribute('data-st')].replace(/<[^>]+>/g,' ').replace(/\s+/g,' '):''})(),
+    rdef:ST2_DEF.r.d.replace(/&amp;/g,'&'),ligne:t('#sws-verdict .st2-ve-l'),
+    tRec:t('#sws-verdict .st2-kc-rec dd b'),tRecL:t('#sws-verdict .st2-kc-rec dt'),tRecS:t('#sws-verdict .st2-kc-rec .st2-k-e'),mot:t('#sws-verdict .st2-s-mot'),chip:t('#sws-verdict .st2-s-cmp'),
     aria:[...document.querySelectorAll('#sws .st2-nav [data-nav]')].map(b=>b.getAttribute('aria-label'))}});
 ok(vt.code==='tout'&&vt.n===16&&vt.nG===10&&Math.abs(vt.net-TOUT.net)<.005&&Math.abs(vt.dom-TOUT.net)<.005,'depuis le début : 16 positions, 10 gagnantes, net '+fM(TOUT.net,true)+' (le net de chaque compte, frais de la firme déduits)');
-ok(Math.abs(vt.esp-TOUT.esp)<1e-9&&vt.tEsp===fR(TOUT.esp),'l’espérance en R : '+fR(TOUT.esp)+' (la moyenne des R)');
+ok(Math.abs(vt.esp-TOUT.esp)<1e-9&&vt.tEsp===fR(TOUT.esp)&&vt.lab1==='Une position en moyenne','« Une position en moyenne » : '+fR(TOUT.esp)+' (la moyenne des R)');
+ok(vt.etq1===fR(TOUT.esp).replace(/^[+−]/,'').replace(/\sR$/,'')+' fois ton risque de départ'&&vt.etq1.length<=32,'la tuile R : son étiquette en mots simples, « '+vt.etq1+' »');
+ok(vt.def1&&vt.tip1.includes(vt.rdef)&&vt.tip1.indexOf(vt.rdef)<vt.tip1.indexOf('Une position te rapporte'),'la tuile R : son libellé souligné, sa bulle donne la définition du R (« 1 R = ce que tu risquais… ») puis la lecture');
+ok(vt.etq2===fM(TOUT.pf).replace(/^\+/,'')+' gagnés pour 1 $ perdu'||vt.etq2===fM(Math.round(TOUT.pf*100)/100)+' gagnés pour 1 $ perdu','le profit factor : « '+vt.etq2+' »');
+ok(vt.ligne==='Sur tes 30 derniers jours','« Depuis le début » : le verdict se lit sur tes 30 derniers jours (la ligne grise au-dessus du titre)');
 ok(Math.abs(vt.pf-TOUT.pf)<1e-9&&vt.tPf===fPf(TOUT.pf),'le profit factor : '+fPf(TOUT.pf));
-ok(vt.tReu===fPct(TOUT.taux)&&Math.abs(vt.eq-TOUT.eq*100)<1e-9&&vt.tEq==='équilibre '+fPct(TOUT.eq*100),'la réussite '+fPct(TOUT.taux)+' face à l’équilibre '+fPct(TOUT.eq*100)+' (1 ÷ (1 + gain moyen ÷ perte moyenne), en R)');
-ok(Math.abs(vt.dd-TOUT.rec.mt)<.005&&vt.tRec===fM(-TOUT.rec.mt)&&vt.tRecS===(TOUT.rec.rem!=null?'rattrapé en '+TOUT.rec.rem+' position'+(TOUT.rec.rem>1?'s':''):'pas encore rattrapé'),
-  'le plus gros recul : '+fM(-TOUT.rec.mt)+', '+vt.tRecS);
+ok(vt.tReu===fPct(TOUT.taux)&&Math.abs(vt.eq-TOUT.eq*100)<1e-9&&vt.tEq===fPct(TOUT.eq*100)+' pour ne pas perdre'&&!/st2-(up|dn)/.test(vt.reuCls),
+  'les positions gagnantes : '+fPct(TOUT.taux)+' (en blanc), « '+vt.tEq+' » (1 ÷ (1 + gain moyen ÷ perte moyenne), en R)');
+ok(Math.abs(vt.dd-TOUT.rec.mt)<.005&&vt.tRec===fM(-TOUT.rec.mt)&&vt.tRecL==='Plus grosse baisse'&&(TOUT.rec.rem!=null?vt.tRecS==='reprise en '+TOUT.rec.rem+' position'+(TOUT.rec.rem>1?'s':''):/^il reste \$[\d,.]+ à reprendre$/.test(vt.tRecS)),
+  'la plus grosse baisse : '+fM(-TOUT.rec.mt)+', « '+vt.tRecS+' »');
 ok(vt.mot==='Tout'&&/^30 derniers jours/.test(vt.chip),'« Depuis le début » : le mot géant « Tout », la pastille des 30 derniers jours');
+// (au téléphone, le sommaire est une feuille : chaque partie y dit sa réponse courte ; on la lit comme les libellés de l'ordinateur)
+if(mobile){await p.evaluate(()=>{const d=document.querySelector('#sws .sws-dk2');if(d)d.classList.remove('sws-cache')});await p.click('#sws .sws-dk-somm');await pause(250);
+  vt.aria=await p.evaluate(()=>[...document.querySelectorAll('#sws-pop [data-nav]')].map(b=>{const t=b.querySelector('b').textContent,e=b.querySelector('em');return b.getAttribute('data-nav')==='verdict'?t:t+(e?' : '+e.textContent:'')}));
+  await p.keyboard.press('Escape');await pause(150)}
 ok(vt.aria.length===7&&vt.aria[0]==='L’essentiel'&&/^Résultat : oui, \+\$/.test(vt.aria[1])&&/^Argent réel : /.test(vt.aria[2])&&/^Edge : positif/.test(vt.aria[3]),'le sommaire dit la réponse de chaque rubrique ('+vt.aria.slice(1,4).join(' | ')+')');
 
 // Les rubriques, une à une (les plaques paraissent comme si on les avait vues)
@@ -129,13 +162,18 @@ const distA=BINS.map((b,i)=>POS.filter(x=>i===0?x.R<=b[1]:i===1?(x.R>b[0]&&x.R<=
 const g1=await p.evaluate(()=>({dist:[...document.querySelectorAll('#sws-b-dist .sws-hi-c .sws-hi-z b')].map(b=>+b.textContent),
   lab:[...document.querySelectorAll('#sws-b-dist .sws-hi-l')].map(x=>x.textContent),ks:[...document.querySelectorAll('#sws-gain .st2-rub-ks dd')].map(x=>x.textContent.trim()),
   lec:(document.querySelector('#sws-b-dist p.st2-lec')||{}).textContent||'',reg:(document.querySelector('#sws-b-regu p.st2-lec')||{}).textContent||'',
-  cols:document.querySelectorAll('#sws-b-regu .st2-dg-c').length}));
-ok(JSON.stringify(g1.dist)===JSON.stringify(distA)&&g1.lab.join('|')==='≤ −1 R|−1 à 0|0 à 1|1 à 2|2 à 3|≥ 3 R','la distribution des R : '+distA.join(' · ')+' (≤ −1, −1 à 0, 0 à 1, 1 à 2, 2 à 3, ≥ 3)');
+  cols:document.querySelectorAll('#sws-b-regu .st2-dg-c').length,titre:((document.querySelector('#sws-b-dist h3 .st2-tt-t')||document.querySelector('#sws-b-dist h3')||{}).textContent||'').trim(),
+  sem:[...document.querySelectorAll('#sws-b-regu .st2-jw-l')].map(x=>x.textContent.replace(/\s+/g,' ').trim()).filter(x=>x&&x!=='\u00a0'),
+  hiAlign:(()=>{const z=[...document.querySelectorAll('#sws-b-dist .sws-hi-z')].map(e=>Math.round(e.getBoundingClientRect().bottom));return z.every(v=>Math.abs(v-z[0])<=1)})()}));
+ok(JSON.stringify(g1.dist)===JSON.stringify(distA)&&g1.lab.join('|')==='−1 R ou pire (stop touché)|entre −1 et 0|jusqu’à 1 R|1 à 2 R|2 à 3 R|3 R et plus'&&g1.titre==='Tes positions, en R',
+  'tes positions, en R : '+distA.join(' · ')+' ('+g1.lab.join(' · ')+')');
 ok(g1.lec.includes(fR(med(POS.map(x=>x.R)))),'la moitié des positions font plus de '+fR(med(POS.map(x=>x.R)))+' (la médiane des R)');
 const best=POS.slice().sort((a,b)=>b.net-a.net)[0], pire=POS.slice().sort((a,b)=>a.net-b.net)[0];
 ok(g1.ks[0].startsWith('10')&&g1.ks[2]===fM(best.net,true)&&g1.ks[3]===fM(pire.net,true),'la meilleure position ('+fM(best.net,true)+', '+best.id+') et la pire ('+fM(pire.net,true)+', '+pire.id+')');
 const semaines=new Set(POS.map(x=>{const j=jour(x.iso),w=new Date(j*864e5).getUTCDay();return j-((w+6)%7)}));
 ok(g1.cols>=semaines.size&&/semaines? vertes?/.test(g1.reg),'la régularité, semaine par semaine : '+g1.cols+' colonnes, '+semaines.size+' semaines avec une clôture');
+ok(g1.sem.length>=2&&g1.sem.every(x=>/^sem\. du \d+(er)? \p{L}+\.?$/u.test(x))&&!g1.sem.some(x=>/\bS\d\d\b/.test(x)),'chaque semaine se nomme par son lundi (« '+g1.sem[0]+' »), aucune étiquette S32');
+ok(g1.hiAlign,'tes positions, en R : la ligne de zéro au même niveau dans chaque colonne, quelle que soit la hauteur de son étiquette');
 // le pas de la courbe : par semaine, par mois, au clavier
 await p.click('#sws-b-courbe [data-pas="sem"]');await pause(250);
 const pas1=await p.evaluate(()=>({bars:!!document.querySelector('#sws-b-courbe .st2-co-bars'),f:document.activeElement&&document.activeElement.getAttribute('data-pas')}));
@@ -227,19 +265,29 @@ await shot('comptes',true);
 // ═══ 4. Les autres périodes et leur jumelle ═══
 const perLire=()=>p.evaluate(()=>{const D=window._swsD,q=s=>document.querySelector(s);return {code:D.B.code,n:D.L.length,n0:D.L0?D.L0.length:null,court:D.court,
   badge:[...document.querySelectorAll('#sws-verdict .st2-court')].map(x=>x.textContent.trim()),chip:((q('#sws-verdict .st2-s-cmp')||{}).textContent||'').trim(),mot:((q('#sws-verdict .st2-s-mot')||{}).textContent||'').trim()}});
-await p.click('#sws [data-per="mois"]');await pause(500);
+await choisirPer('mois');await pause(500);
 const pm=await perLire(), LM=dans(POS,AUJ.slice(0,8)+'01',AUJ), JM=dans(POS,'2026-09-01','2026-09-16');
-ok(pm.n===LM.length&&pm.n0===JM.length&&pm.court&&pm.badge.join()==='Échantillon court'&&/septembre à la même date : 2 positions seulement/i.test(pm.chip)&&pm.mot==='Octobre',
-  'ce mois : '+LM.length+' positions (« Échantillon court ») ; septembre à la même date n’en a que '+JM.length+' : la pastille le dit, aucun écart calculé');
-ok(await p.evaluate(()=>[...document.querySelectorAll('#sws-verdict .st2-ks .st2-dl')].every(x=>/trop court|nouveau|—/.test(x.textContent))),'une jumelle trop courte : aucun écart dans les chiffres clés (« trop court »)');
-await p.click('#sws [data-per="3m"]');await pause(500);
+ok(pm.n===LM.length&&pm.n0===JM.length&&pm.court&&pm.badge.join()==='Historique court'&&/septembre à la même date : 2 positions seulement/i.test(pm.chip)&&pm.mot==='Octobre',
+  'ce mois : '+LM.length+' positions (une seule pastille, « Historique court ») ; septembre à la même date n’en a que '+JM.length+' : aucun écart calculé');
+ok(await p.evaluate(()=>!/[▲▼]|trop court/.test(document.querySelector('#sws-verdict .st2-ks').textContent)),'une période courte ou une jumelle trop courte : les écarts des chiffres clés se taisent (plus de « trop court »)');
+ok(await p.evaluate(()=>{const t=document.querySelector('#sws-verdict h2 .st2-tt-t');return !!t&&/^Tu (gagnes|perds)\.|^À l’équilibre\./.test(t.textContent.trim())}),'une jumelle de moins de 3 positions : le verdict dit ce que la période a fait (« Tu gagnes. »)');
+await choisirPer('3m');await pause(500);
 const p3=await perLire();
 ok(p3.n===dans(POS,dec(AUJ,-89),AUJ).length&&p3.n0===0&&/Rien sur les 3 mois d’avant/.test(p3.chip),'3 mois : '+p3.n+' positions, rien sur les 3 mois d’avant');
-// au clavier : la flèche choisit la période voisine, le focus la suit
-await p.focus('#sws .sws-per [aria-checked="true"]');await p.keyboard.press('ArrowRight');await pause(500);
-const pk=await p.evaluate(()=>({code:window._swsD.B.code,f:document.activeElement&&document.activeElement.getAttribute('data-per'),ch:document.querySelector('#sws .sws-per [aria-checked="true"]').getAttribute('data-per')}));
-ok(pk.code==='an'&&pk.f==='an'&&pk.ch==='an','les périodes au clavier (→) : « Cette année », le focus sur elle');
-await p.click('#sws [data-per="tout"]');await pause(500);
+// au clavier : la flèche choisit la période voisine, le focus la suit (au téléphone : la feuille, ↓ puis Entrée)
+if(!mobile){
+  await p.focus('#sws .sws-per [aria-checked="true"]');await p.keyboard.press('ArrowRight');await pause(500);
+  const pk=await p.evaluate(()=>({code:window._swsD.B.code,f:document.activeElement&&document.activeElement.getAttribute('data-per'),ch:document.querySelector('#sws .sws-per [aria-checked="true"]').getAttribute('data-per')}));
+  ok(pk.code==='an'&&pk.f==='an'&&pk.ch==='an','les périodes au clavier (→) : « Cette année », le focus sur elle');
+}else{
+  await p.focus('#sws .sws-dk-per');await p.keyboard.press('Enter');await pause(250);
+  const pk0=await p.evaluate(()=>({f:document.activeElement&&document.activeElement.getAttribute('data-per'),n:document.querySelectorAll('#sws-pop [data-per]').length,
+    feuille:(()=>{const r=document.getElementById('sws-pop').getBoundingClientRect();return r.bottom>innerHeight-40&&r.left<=12&&r.right>=innerWidth-12})()}));
+  await p.keyboard.press('ArrowDown');await p.keyboard.press('Enter');await pause(500);
+  const pk=await p.evaluate(()=>({code:window._swsD.B.code,f:document.activeElement&&document.activeElement.className,lab:document.querySelector('#sws .sws-dk-per .sws-dk-l').textContent,pop:!!document.getElementById('sws-pop')}));
+  ok(pk0.f==='3m'&&pk0.n===5&&pk0.feuille&&pk.code==='an'&&!pk.pop&&/sws-dk-per/.test(pk.f)&&pk.lab==='Cette année','au téléphone, la période en feuille au bas de l’écran : Entrée l’ouvre sur « 3 mois », ↓ Entrée choisit « Cette année », le focus revient au bouton');
+}
+await choisirPer('tout');await pause(500);
 
 // ═══ 5. Le filtre des comptes ═══
 await p.click('#sws-cf');await pause(250);
@@ -288,19 +336,45 @@ const pg=await p.evaluate(()=>{const h=document.getElementById('sws');return {ru
   nav:[...h.querySelectorAll('.st2-nav [data-nav]')].map(b=>b.getAttribute('data-nav')).join(),bouton:[...h.querySelectorAll('.st2-nav [data-nav]')].every(b=>!b.hasAttribute('role')&&b.tabIndex===0),
   vue:[...h.querySelectorAll('.stm-vue [data-stm-vue]')].map(b=>b.textContent.trim()).join('·')}});
 ok(pg.rubs==='sws-gain,sws-argent,sws-edge,sws-tenue,sws-exec,sws-comptes'&&pg.onglets===0,'les six rubriques dans la page, l’une sous l’autre : ni onglet, ni panneau, ni flèche');
-ok(pg.nav==='verdict,gain,argent,edge,tenue,exec,comptes'&&pg.bouton,'le sommaire : L’essentiel puis les six rubriques, des boutons simples');
 ok(pg.vue==='Mes positions·Le marché','« Mes positions · Le marché » à côté du titre');
 const posee=async()=>{await pause(500);for(let i=0,y0=-1;i<24;i++){const y=await p.evaluate(()=>scrollY);if(y===y0)break;y0=y;await pause(250)}};
-const navOn=()=>p.evaluate(()=>[...document.querySelectorAll('#sws .st2-nav [data-nav].on')].map(b=>b.getAttribute('data-nav')).join());
-await p.evaluate(()=>{window.scrollTo(0,0);document.querySelector('#sws .st2-nav [data-nav="gain"]').focus({preventScroll:true})});
-await p.keyboard.press('Tab');await p.keyboard.press('Tab');await pause(80);
-const o1=await p.evaluate(()=>document.activeElement&&document.activeElement.getAttribute('data-nav'));
-await p.keyboard.press('Enter');await posee();
-const o2=await p.evaluate(()=>{const s=document.getElementById('sws-edge');return {top:swsDocY(s)-scrollY,bas:swsDockBas(),f:document.activeElement&&document.activeElement.getAttribute('data-nav')}});
-ok(o1==='edge','Tab passe d’un bouton du sommaire au suivant');
-ok(o2.top>=o2.bas&&o2.top<=o2.bas+40&&(await navOn())==='edge'&&o2.f==='edge','Entrée amène « Où est mon edge ? » sous la barre, le pouce s’y pose, le focus reste au sommaire');
+// la partie lue : le pouce du sommaire à l'ordinateur ; au téléphone, le bouton de la rangée collée qui la nomme
+const navOn=()=>p.evaluate(()=>{const sb=document.querySelector('#sws .sws-dk-somm');if(sb){const l=sb.querySelector('.sws-dk-l').textContent;return (SWS_SOMM.filter(s=>s.tab===l)[0]||{}).id||l}
+  return [...document.querySelectorAll('#sws .st2-nav [data-nav].on')].map(b=>b.getAttribute('data-nav')).join()});
+if(!mobile){
+  ok(pg.nav==='verdict,gain,argent,edge,tenue,exec,comptes'&&pg.bouton,'le sommaire : L’essentiel puis les six rubriques, des boutons simples');
+  await p.evaluate(()=>{window.scrollTo(0,0);document.querySelector('#sws .st2-nav [data-nav="gain"]').focus({preventScroll:true})});
+  await p.keyboard.press('Tab');await p.keyboard.press('Tab');await pause(80);
+  const o1=await p.evaluate(()=>document.activeElement&&document.activeElement.getAttribute('data-nav'));
+  await p.keyboard.press('Enter');await posee();
+  const o2=await p.evaluate(()=>{const s=document.getElementById('sws-edge');return {top:swsDocY(s)-scrollY,bas:swsDockBas(),f:document.activeElement&&document.activeElement.getAttribute('data-nav')}});
+  ok(o1==='edge','Tab passe d’un bouton du sommaire au suivant');
+  ok(o2.top>=o2.bas&&o2.top<=o2.bas+40&&(await navOn())==='edge'&&o2.f==='edge','Entrée amène « Où est mon edge ? » sous la barre, le pouce s’y pose, le focus reste au sommaire');
+}else{
+  // Au téléphone (étape 9) : la rangée collée d'une ligne — la partie lue ▾ (la feuille du sommaire), la période ▾ —, sans rail
+  ok(!pg.nav,'au téléphone, plus de rail du sommaire dans la barre collée');
+  await p.evaluate(()=>window.scrollTo(0,0));await pause(400);
+  const dk0=await p.evaluate(()=>{const d=document.querySelector('#sws .st2-dock'),r=d.getBoundingClientRect();
+    return {h:Math.round(r.height),b:[...d.querySelectorAll('button')].map(b=>b.className.replace(/sws-dk-b /,'')+':'+Math.round(b.getBoundingClientRect().height)),rails:d.querySelectorAll('[data-st2-rail],.st2-nav,[role=radiogroup]').length,
+      tete:!!document.querySelector('#sws header.sws-tete #sws-cf')&&!!document.querySelector('#sws header.sws-tete .stm-vue')}});
+  ok(dk0.h<=56&&dk0.b.join()==='sws-dk-somm:40,sws-dk-per:40'&&!dk0.rails&&dk0.tete,'au téléphone, la barre collée : une seule rangée de '+dk0.h+' px (la partie lue, la période ; 40 px chacune), l’en-tête (« Mes positions · Le marché », « Tous tes comptes ») défile avec la page');
+  await p.click('#sws .sws-dk-somm');await pause(260);
+  const so=await p.evaluate(()=>{const pop=document.getElementById('sws-pop'),r=pop.getBoundingClientRect();
+    return {o:[...pop.querySelectorAll('[data-nav]')].map(b=>b.getAttribute('data-nav')).join(),em:[...pop.querySelectorAll('[data-nav] em')].length,f:document.activeElement&&document.activeElement.getAttribute('data-nav'),
+      bas:r.bottom>innerHeight-40&&r.left<=12&&r.right>=innerWidth-12,role:pop.getAttribute('role'),exp:document.querySelector('#sws .sws-dk-somm').getAttribute('aria-expanded')}});
+  ok(so.o==='verdict,gain,argent,edge,tenue,exec,comptes'&&so.em===7&&so.f==='verdict'&&so.bas&&so.role==='listbox'&&so.exp==='true','la feuille du sommaire au bas de l’écran : chaque partie et sa réponse courte, le focus sur la partie lue');
+  await p.click('#sws-pop [data-nav="edge"]');await posee();
+  const o2=await p.evaluate(()=>{const s=document.getElementById('sws-edge');return {top:swsDocY(s)-scrollY,bas:swsDockBas(),pop:!!document.getElementById('sws-pop'),cache:document.querySelector('#sws .sws-dk2').classList.contains('sws-cache')}});
+  ok(o2.top>=o2.bas-2&&o2.top<=o2.bas+40&&(await navOn())==='edge'&&!o2.pop&&!o2.cache,'un toucher amène « Où est mon edge ? » sous la rangée collée, restée visible, qui dit « Edge »');
+  // elle s'efface quand on lit vers le bas, revient dès qu'on remonte
+  await p.evaluate(()=>window.scrollBy(0,320));await pause(160);await p.evaluate(()=>window.scrollBy(0,320));await pause(450);
+  const c1=await p.evaluate(()=>({c:document.querySelector('#sws .sws-dk2').classList.contains('sws-cache'),bas:swsDockBas(),top:parseFloat(getComputedStyle(document.querySelector('#sws .st2-dock')).top)}));
+  await p.evaluate(()=>window.scrollBy(0,-200));await pause(450);
+  const c2=await p.evaluate(()=>document.querySelector('#sws .sws-dk2').classList.contains('sws-cache'));
+  ok(c1.c&&Math.abs(c1.bas-c1.top)<1&&!c2,'la rangée collée s’efface quand on lit vers le bas (le bas de la barre redevient son haut), revient dès qu’on remonte');
+}
 await p.evaluate(()=>{const s=document.getElementById('sws-exec');window.scrollTo(0,swsDocY(s)-swsDockBas()+20)});await pause(500);
-ok((await navOn())==='exec','en défilant, le pouce suit la partie lue (« Exécution »)');
+ok((await navOn())==='exec','en défilant, '+(mobile?'la rangée collée nomme':'le pouce suit')+' la partie lue (« Exécution »)');
 await p.evaluate(()=>window.scrollTo(0,0));await pause(500);
 ok((await navOn())==='verdict','en haut : « L’essentiel »');
 
@@ -311,9 +385,10 @@ await p.mouse.move(sc.x,sc.y);await pause(150);
 const vi=await p.evaluate(()=>{const t=document.getElementById('sws-tt');return {on:t.classList.contains('on'),txt:t.textContent,lie:document.querySelectorAll('#sws-verdict .st2-cb i.lie').length}});
 ok(vi.on&&/Position \d+ · clôturée le/.test(vi.txt)&&/Cumul/.test(vi.txt)&&vi.lie===1,'le viseur : la position la plus proche, son cumul, sa barre allumée');
 await p.mouse.move(2,H-2);await pause(100);
-await p.focus('#sws-verdict .st2-kc-esp');await pause(150);
+// (une touche d'abord : le focus vient du clavier — la bulle suit alors l'élément quand la page défile pour le montrer)
+await p.keyboard.press('Shift');await p.focus('#sws-verdict .st2-kc-esp');await pause(150);
 const bu=await p.evaluate(()=>{const t=document.getElementById('sws-tt');return {on:t.classList.contains('on'),txt:t.textContent}});
-ok(bu.on&&/Espérance en R/.test(bu.txt)&&/stop de départ/.test(bu.txt),'au clavier, un chiffre clé montre sa bulle (ce qu’il compte)');
+ok(bu.on&&/Une position en moyenne/.test(bu.txt)&&/ce que tu risquais à l’entrée/.test(bu.txt)&&/Entrée : sa fiche du dictionnaire/.test(bu.txt),'au clavier, un chiffre clé montre sa bulle (sa définition, ce qu’il compte, « Entrée : sa fiche du dictionnaire »)');
 await p.evaluate(()=>document.activeElement.blur());
 
 // ═══ 8. Swing → Scalping → Swing ═══
@@ -345,10 +420,35 @@ const rg=await p.evaluate(()=>{const L=(getUserData().risk.regles||[]).filter(r=
 ok(rg.n===1&&rg.mode==='swing'&&/sans raison écrite/.test(rg.desc||''),'la règle entre une fois dans la Discipline, en mode Swing, avec le texte de la bibliothèque du swing');
 ok(rg.sw&&!rg.sc,'elle est dans la checklist du soir du Swing, pas dans celle du Scalping');
 ok(rg.deja,'le bouton devient « ✓ Dans tes règles », désactivé');
-// « Voir le détail » mène au bloc qui le prouve
-await p.evaluate(()=>{const b=document.querySelector('#sws-faire .st2-ct.faire [data-aller]');b&&b.click()});await pause(900);
+// « Voir la preuve » mène au bloc qui le prouve
+const lien=await p.evaluate(()=>{const b=document.querySelector('#sws-faire .st2-ct.faire [data-aller]');return b?b.textContent.trim():''});
+// (la page a fini de se redessiner après la bascule des modes ; puis le défilement doux jusqu'à ce qu'il se pose : un redessin
+// pendant un défilement doux l'arrête en route)
+await pause(700);
+await p.evaluate(()=>{const b=document.querySelector('#sws-faire .st2-ct.faire [data-aller]');b&&b.click()});await posee();
 const vd=await p.evaluate(()=>{const b=document.getElementById('sws-b-courir');const r=b&&b.getBoundingClientRect();return {exec:!!b&&!!b.closest('#sws-exec'),vu:!!r&&r.top<innerHeight&&r.bottom>0}});
-ok(vd.exec&&vd.vu,'« Voir le détail » amène « Laisser courir » (Exécution) à l’écran');
+ok(lien==='Voir la preuve'&&vd.exec&&vd.vu,'« Voir la preuve » amène « Laisser courir » (Exécution) à l’écran');
+
+// ═══ 9 bis. Le coach ne compare un groupe à un autre qu'avec un écart qui tient (cahier §5.1 et §11.2 : st2Tient, 10 positions au
+// moins de chaque côté, 30 pour « Solide ») — le sens, l'actif, le jour d'entrée ═══
+const cmp=await p.evaluate(()=>{const D=window._swsD, ids=D.cts.tous.map(c=>c.id);
+  const lec=id=>((document.querySelector('#'+id+' p.st2-lec')||{}).textContent||'');
+  const fi=[...document.querySelectorAll('#sws-faire .st2-fi')].map(x=>x.textContent);
+  // un jeu construit : 24 longs à −$100, 24 shorts à +$100 (au bruit près), puis 8 shorts seulement
+  const mkP=(i,sens,net)=>({id:'t'+sens+i,net:net,sens:sens,nom:'MNQ',fut:true,comptes:['A'],R:net/100,we:0,these:'t',invalid:'i',motif:'cible',nuits:2,sansStop:false,bouge:0,
+    de:'2026-10-0'+(1+i%5),iso:'2026-10-0'+(2+i%5),h:'15:00',p:{ferme:{motif:'cible',prix:1},sens:sens,entree:1,cibles:[]},parC:[{k:'A',net:net,frais:0}]});
+  const jeu=n=>{const L=[];for(let i=0;i<24;i++)L.push(mkP(i,'long',-100+(i%7)*9-27));for(let i=0;i<n;i++)L.push(mkP(i,'short',100+(i%5)*11-22));return {L:L,B:{sur:'sur le test'},vierge:false,periodeVide:false}};
+  const K1=swsCoach(jeu(24)), s1=K1.fuites.filter(c=>c.id==='sens')[0], f1=K1.forces.filter(c=>c.id==='sens+')[0];
+  const K2=swsCoach(jeu(8));
+  return {ids,jour:lec('sws-b-jour'),actif:lec('sws-b-actif'),fi,
+    s1:s1?{niv:s1.niveau,u:s1.fig.u,v:s1.fig.v,sous:s1.sous,titre:s1.titre}:null,f1:f1?{niv:f1.niveau,u:f1.fig.u}:null,
+    k2:K2.tous.filter(c=>/^sens/.test(c.id)).length}});
+ok(!cmp.ids.some(id=>/^(sens|actif|jour)\+?$/.test(id)),'sur les données du test (16 positions), aucune comparaison de groupes ne tient : ni sens, ni actif, ni jour d’entrée dans le coach ('+cmp.ids.join(', ')+')');
+ok(!/te coûte|te rapporte|meilleur terrain/.test(cmp.jour+' '+cmp.actif),'les blocs « Par jour d’entrée » et « Par actif » décrivent sans cause (« '+cmp.jour.trim()+' » ; « '+cmp.actif.trim()+' »)');
+ok(cmp.fi.length&&cmp.fi.every(t=>/^(Solide|À confirmer|À surveiller) · \d+ (positions?|gagnantes?|perdantes?)$/.test(t)),'les pastilles du coach : le niveau, le nombre de cas et leur unité ('+cmp.fi.join(' | ')+')');
+ok(!!cmp.s1&&cmp.s1.niv==='confirmer'&&cmp.s1.u==='de plus que tes shorts'&&/^−\$/.test(cmp.s1.v)&&/par position à l’achat, contre/.test(cmp.s1.sous)&&!!cmp.f1&&cmp.f1.u==='de plus que tes longs',
+  'un jeu construit (24 longs perdants, 24 shorts gagnants) : « '+(cmp.s1&&cmp.s1.titre)+' » (À confirmer : moins de 30 de chaque côté), son chiffre « '+(cmp.s1&&cmp.s1.v)+' · '+(cmp.s1&&cmp.s1.u)+' », ses deux moyennes dans sa bulle ; et sa force inverse');
+ok(cmp.k2===0,'avec 8 shorts seulement, aucune comparaison : il en faut 10 de chaque côté');
 
 // ═══ 10. Rubrique par rubrique, détails ouverts : rien ne déborde, cibles de 40 px, la palette d'Apple ═══
 const RUBS=['gain','argent','edge','tenue','exec','comptes'];
@@ -429,6 +529,74 @@ const ec=await p.evaluate(()=>{const h=document.getElementById('sws'), fl=i=>/^[
     att:att==null?null:att+' · avant '+(c0.dep>0?st2M(-c0.dep):'$0'),cls:dD==null||att==='= stable'?'st2-eg':dD>0?'st2-up':'st2-dn'}});
 ok(!ec.bad.length,'les écarts du Swing suivent la règle de « Mes trades » : en dollars et en R, la couleur de leur signe ; le reste en gris ('+ec.n+' écarts, '+ec.esp+' en R, '+ec.ng+' gris)'+(ec.bad.length?' : '+ec.bad.slice(0,4).join(' | '):''));
 ok(ec.att!=null&&ec.dep===ec.att&&ec.depC===ec.cls,'les dépenses : l’écart se lit sur la dépense écrite en négatif (« '+ec.dep+' », '+ec.depC+(ec.dep===ec.att?'':' ; attendu « '+ec.att+' », '+ec.cls)+')');
+
+// ═══ 12 bis. Les deux signes et la bulle au doigt (cahier §4.4, §11.2 — le geste de « Mes trades ») ═══
+await p.evaluate(()=>{swsPer('tout');window.scrollTo(0,0);renderStats()});await pause(500);
+const sg=await p.evaluate(async()=>{
+  const h=document.getElementById('sws'), txt=e=>e.textContent.replace(/\s+/g,' ').trim(), out={def:[],parts:{},pq:[],longues:[]};
+  // tout ce qui se déplie (les détails) : les soulignés y sont lus aussi
+  h.querySelectorAll('[data-det][aria-expanded="false"]').forEach(b=>b.click());
+  h.querySelectorAll('.st2-def[data-def]').forEach(d=>{const id=d.getAttribute('data-def');
+    if(!ST2_DEF[id])out.def.push('terme inconnu : '+id);
+    if(d.closest('button,h1,h2,h3,h4,.ap-badge,.st2-court'))out.def.push('dans un bouton, un titre ou une pastille : '+txt(d));
+    if(d.getAttribute('role')==='button'&&(d.tabIndex!==0||!d.hasAttribute('data-st')||d.getAttribute('aria-label')!==ST2_DEF[id].t.replace(/&amp;/g,'&')+' : définition'))out.def.push('terme seul mal formé : '+txt(d));
+    if(!d.getAttribute('role')&&!d.closest('[data-st]'))out.def.push('libellé sans bulle : '+txt(d));
+    const P=d.closest('#sws-verdict,#sws-faire,section.st2-rubq'), pid=P?(P.id==='sws-faire'?'sws-verdict':P.id):'?';
+    (out.parts[pid]=out.parts[pid]||[]).push(id)});
+  // le ⓘ : dans chaque titre qui porte une explication
+  h.querySelectorAll('.st2-bl-h h3 .st2-tt-t[data-st],#sws-verdict h2 .st2-tt-t').forEach(t=>{if(!t.querySelector('svg.st2-pq'))out.pq.push(txt(t))});
+  const nPq=h.querySelectorAll('svg.st2-pq').length;
+  SWS_TIPS.forEach(x=>{const d=document.createElement('div');d.innerHTML=x;const n=d.textContent.replace(/\s+/g,' ').trim().length;if(n>280)out.longues.push(n+' : '+d.textContent.slice(0,50))});
+  const deux=Object.keys(out.parts).filter(k=>out.parts[k].length!==new Set(out.parts[k]).size);
+  return {def:out.def,deux,parts:out.parts,pq:out.pq,nPq,longues:out.longues,min:!/setTimeout/.test(String(swsBrancher)),
+    r:!!h.querySelector('#sws-edge .st2-def[data-def="r"]'),these:!!h.querySelector('#sws-exec .st2-def[data-def="these"]'),invalid:!!h.querySelector('#sws-exec .st2-def[data-def="invalid"]'),
+    tenue:!!h.querySelector('#sws-tenue .st2-def[data-def="tenue"]'),n:h.querySelectorAll('.st2-def[data-def]').length}});
+ok(!sg.def.length&&!sg.deux.length,'les soulignés en pointillés ('+sg.n+') : des termes connus, bien formés, jamais dans un bouton, un titre ni une pastille, une fois par terme et par partie'+(sg.def.length||sg.deux.length?' : '+sg.def.concat(sg.deux).slice(0,4).join(' | '):''));
+ok(sg.r&&sg.these&&sg.invalid&&sg.tenue,'le R défini dans Edge, « thèse » et « invalidation » dans Exécution, « tenue » dans Tenue');
+ok(!sg.pq.length&&sg.nPq>=8,'le ⓘ dans chaque titre qui porte une explication ('+sg.nPq+')'+(sg.pq.length?' — sans : '+sg.pq.slice(0,3).join(' | '):''));
+ok(!sg.longues.length,'aucune bulle de plus de 280 caractères'+(sg.longues.length?' : '+sg.longues.slice(0,3).join(' | '):''));
+ok(sg.min,'plus aucune minuterie de bulle au doigt (swsBrancher n’a plus de setTimeout)');
+// Au doigt : la bulle reste ouverte (5,2 s), toucher encore le même élément ouvre sa fiche (un espion sur dicoOuvrir) ; toucher
+// ailleurs, hors de la page ou défiler la ferme. (La souris du test part dans un coin, hors de la page : après un défilement, le
+// navigateur rejoue un mouvement de la souris immobile, qui ouvrirait la bulle de ce qu'elle survole.)
+await p.mouse.move(1,1);await pause(100);
+const dg=await p.evaluate(async()=>{
+  const pause=ms=>new Promise(r=>setTimeout(r,ms)), tt=document.getElementById('sws-tt'), on=()=>tt.classList.contains('on');
+  const appels=[], vrai=window.dicoOuvrir;window.dicoOuvrir=id=>{appels.push(id)};
+  const tape=el=>{const r=el.getBoundingClientRect(), x=r.left+Math.min(18,r.width/2), y=r.top+Math.min(10,r.height/2);
+    el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerType:'touch',clientX:x,clientY:y}));
+    el.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:x,clientY:y}))};
+  const k=document.querySelector('#sws-verdict .st2-kc-esp');k.scrollIntoView({block:'center'});await pause(300);
+  tape(k);await pause(80);
+  const un={on:on(),def:tt.textContent.includes('ce que tu risquais à l’entrée'),touche:/Touche encore : sa fiche du dictionnaire/.test(tt.textContent),appels:appels.length};
+  await pause(5200);const reste=on();
+  tape(k);await pause(80);const deux={appels:appels.slice(),ferme:!on()};
+  tape(k);await pause(60);const r1=on();
+  tape(document.querySelector('#sws-verdict .st2-s-lab')||document.getElementById('sws-verdict'));await pause(60);const ailleurs=!on();
+  tape(k);await pause(60);const r2=on();
+  (document.getElementById('sidebar')||document.body).dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerType:'touch'}));await pause(60);const dehors=!on();
+  tape(k);await pause(60);const r3=on();
+  window.scrollBy(0,40);await pause(250);const defile=!on();
+  // un terme seul dans une réponse : un toucher, sa définition ; un second, sa fiche
+  const a=document.querySelector('#sws-exec .st2-def[data-def="these"][role="button"]');a.scrollIntoView({block:'center'});await pause(300);appels.length=0;
+  tape(a);await pause(80);const a1={on:on(),def:tt.textContent.includes('Pourquoi tu entres'),appels:appels.length};
+  tape(a);await pause(80);const a2=appels.slice();
+  window.dicoOuvrir=vrai;
+  return {un,reste,deux,r1,ailleurs,r2,dehors,r3,defile,a1,a2}});
+ok(dg.un.on&&dg.un.def&&dg.un.touche&&!dg.un.appels&&dg.reste,'au doigt : un toucher sur « Une position en moyenne » ouvre sa bulle (la définition du R, « Touche encore : sa fiche du dictionnaire »), encore ouverte après 5,2 s');
+ok(dg.deux.appels.join()==='r-multiple'&&dg.deux.ferme,'toucher encore la même tuile ouvre la fiche du R (dicoOuvrir(« r-multiple »)), la bulle se range');
+ok(dg.r1&&dg.ailleurs&&dg.r2&&dg.dehors&&dg.r3&&dg.defile,'toucher ailleurs dans la page, hors de la page, ou défiler ferme la bulle '+JSON.stringify([dg.r1,dg.ailleurs,dg.r2,dg.dehors,dg.r3,dg.defile]));
+ok(dg.a1.on&&dg.a1.def&&!dg.a1.appels&&dg.a2.join()==='these-invalidation','« thèse » soulignée dans une réponse : un toucher, sa définition ; un second, sa fiche (« these-invalidation »)');
+// Au clavier : le focus ouvre la bulle, Échap la ferme, Entrée ouvre la fiche
+await p.evaluate(()=>{const k=document.querySelector('#sws-verdict .st2-kc-esp');k.scrollIntoView({block:'center'});window.__appels=[];window.__dico=window.dicoOuvrir;window.dicoOuvrir=id=>window.__appels.push(id)});
+await pause(250);await p.keyboard.press('Shift');await p.evaluate(()=>document.querySelector('#sws-verdict .st2-kc-esp').focus());await pause(120);
+const kb1=await p.evaluate(()=>{const t=document.getElementById('sws-tt');return {on:t.classList.contains('on'),entree:/Entrée : sa fiche du dictionnaire/.test(t.textContent)}});
+await p.keyboard.press('Escape');await pause(100);
+const kb2=await p.evaluate(()=>!document.getElementById('sws-tt').classList.contains('on')&&document.activeElement===document.querySelector('#sws-verdict .st2-kc-esp'));
+await p.keyboard.press('Enter');await pause(120);
+const kb3=await p.evaluate(()=>{const a=window.__appels.slice();window.dicoOuvrir=window.__dico;return a});
+ok(kb1.on&&kb1.entree&&kb2&&kb3.join()==='r-multiple','au clavier : le focus ouvre la bulle (« Entrée : sa fiche du dictionnaire »), Échap la ferme, Entrée ouvre la fiche du R');
+await p.evaluate(()=>{document.activeElement&&document.activeElement.blur();window.scrollTo(0,0)});
 
 // ═══ 12. La page vierge : aucune position clôturée ═══
 await p.evaluate(()=>{const d=getUserData();window._swsGarde=d.swing.positions;d.swing.positions=d.swing.positions.filter(x=>!x.ferme);window.stEntree=1;renderStats()});await pause(600);

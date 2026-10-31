@@ -244,3 +244,19 @@ et la mise à plat du téléphone (`#st2.st2-mt …`) ne changent jamais le Swin
   rendre le focus force la mise en page du navigateur), `argent.mjs` (`__somm` : le sommaire, ses boutons ou sa feuille),
   `demostats.mjs` et `marche.mjs` (« Un mois » et le retour à « Mes trades » au téléphone ; `demostats.mjs` ne compare plus la partie
   lue de la rangée, qui suit la lecture), `coins.mjs` (la rangée collée est une barre, pas une carte).
+
+### Le Swing et la Démo (refonte, étape 9 — 31 octobre 2026)
+
+Cahier §11 : le Swing (`#sws`, `outils/swing/sw-stats.*`) reçoit par ses seules retouches ce que « Mes trades » a reçu — le R
+expliqué, les mots, le verdict de `st2Verdict`, le coach qui ne compare qu'avec `st2Tient`, les deux signes, les bulles sans minuterie,
+la rangée collée d'une ligne au téléphone (le détail : note `swing-sections`, « Les Statistiques »). Rien de « Mes trades » ne change :
+`stats2.mjs` passe sans retouche.
+- **Les termes du Swing vivent dans `ST2_DEF`** (posés au chargement par `sw-stats.js`, **sans forme `f`** : la passe de « Mes trades »
+  ne les cherche pas — ne pas leur en donner) : `swpnl` (P&L réalisé), `swgag`, `swpnpp`, `swbaisse`, `swedge`, `swlong`, `swshort`,
+  `these`, `invalid`, `tenue`, `pointmort` ; `r` sert la tuile « Une position en moyenne ». Leurs formes en vue : `SWS_DEF_F`.
+- **Aides de `stats.js` reprises telles quelles** : `st2Tient` (par `swsTient`, `swsTientR`), `st2Passe`, `ST2_NIV`, `st2Cel(…, etq,
+  def)`, `st2DefLigne`, `st2DefNom`, `st2DefCible`, `st2TipLong`, `ST2_DEF_HORS`, `ST2_DEF_MAX`, `st2Pq`, `st2CtFig(c, plus, true)`,
+  `st2Pastille`. **Le Swing émet désormais** `st2-k-e`, `st2-ve-l`, `st2-cov-av`, `st2-faire-1`, `st2-def`, `st2-pq` (et `st2-tt-k`
+  dans sa bulle) : leurs règles en `#st2` valent pour `#sws` (`swsStyles`) — les changer change le Swing.
+- `#st2 .st2-eq-o{display:none}` (le §7.4 la retire) : le Swing a désormais la sienne dans `sw-stats.css`.
+- **La Démo** : le même code ; `dm-stats.*` n'a rien eu à changer ; `demostats.mjs` passe en Scalping et en Swing.
