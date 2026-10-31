@@ -312,3 +312,10 @@ html.v2.clair :is(#stm .stm-tu.on .stm-tu-v.stm-up,#jdc#jdc#jdc#jdc#jdc){color:#
 html.v2.clair :is(#stm .stm-tu.on .stm-tu-v.stm-dn,#jdc#jdc#jdc#jdc#jdc){color:#D70015!important}
 /* L'Empire fermé (outils/empire/bientot.*) : la carte « Bientôt disponible » prend l'ombre douce des plaques, comme la carte héros */
 html.v2.clair :is(#emp-bientot .ebt-carte,#jdc#jdc#jdc#jdc#jdc){box-shadow:var(--jd-ombre)!important}
+/* La bulle du résultat d'un trade pendant le rejeu de la séance du jour (Explorer, 31 octobre 2026) : en clair, les variantes
+   accessibles d'Apple — le texte blanc y garde 4,5:1 (la jumelle automatique #34C759 ne donnerait que 2,2:1) ; le texte reste blanc
+   (sa jumelle automatique le mettait en noir : jamais de noir sur du vert). */
+html.v2.clair .cm-unes-bu{color:#FFFFFF}
+html.v2.clair .cm-unes-bu.hausse{background:#248A3D}
+html.v2.clair .cm-unes-bu.baisse{background:#D70015}
+html.v2.clair .cm-unes-bu.egal{background:#C93400}

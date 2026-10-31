@@ -1649,7 +1649,7 @@ function cmVgModele(pid){
     var T=[];
     L.forEach(function(t){
       var e=sgUtc(iso,t.t0,tz); if(!isFinite(e)||!isFinite(t.ent)||!isFinite(t.sor))return;
-      T.push({e:e,x:e+Math.max(0,Number(t.sec)||0),sens:t.sens,ent:+t.ent,sor:+t.sor,net:Number(t.net)||0});
+      T.push({e:e,x:e+Math.max(0,Number(t.sec)||0),sens:t.sens,ent:+t.ent,sor:+t.sor,net:Number(t.net)||0,qty:Number(t.qty)||1});
     });
     if(!T.length)return null;
     var de=Math.min.apply(null,T.map(function(x){return x.e})), a=Math.max.apply(null,T.map(function(x){return x.x}));

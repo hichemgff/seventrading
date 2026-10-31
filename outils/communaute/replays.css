@@ -58,6 +58,10 @@
 .cmr-titre svg{width:23px;height:23px;stroke-width:1.9}
 .cmr-n{font-size:13px;font-weight:600;color:rgba(235,235,245,.6);font-variant-numeric:tabular-nums}
 .cmr-x{margin-left:auto;width:40px;height:40px}
+/* la vitesse du replay (31 octobre 2026) : ×0,5 · ×1 · ×2 en sélecteur segmenté, à droite, avant la croix */
+.cmr-vit{margin-left:auto;flex:0 0 auto;flex-wrap:nowrap}
+.cmr-vit button{height:30px;padding:0 11px;font-variant-numeric:tabular-nums}
+.cmr-tete .cmr-x{margin-left:0}
 .cmr-x svg{width:18px;height:18px}
 .cmr-flux{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none}
 .cmr-flux::-webkit-scrollbar{display:none}
@@ -135,12 +139,15 @@
   .cmr-tx{-webkit-line-clamp:1}
   .cmr-rang .cmr-ti{--cmr-w:132px}
   .cmr-rang:not(.cmr-fil) .cmr-ti{--cmr-w:140px}
+  .cmr-vit button{padding:0 9px}
 }
+@media (max-width:370px){.cmr-n{display:none}}
 @media (max-width:760px),(pointer:coarse){
   .cmr-tout{min-height:40px}
   .cmr-suivre{height:40px}
   .cmr-nom{min-height:40px}
   .cmr-bar{height:24px}
+  .cmr-vit button{min-width:40px}
 }
 html.v2-calme :is(.cmr,.cmr-t) *{animation:none!important;transition:none!important}
 html.v2-calme .cmr.on{animation:none}

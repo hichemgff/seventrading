@@ -152,8 +152,8 @@ Note déplacée de CLAUDE.md le 26 octobre 2026, telle quelle. Elle se charge se
     **la courbe du P&L de la séance sous les bougies** (une série « baseline » de Lightweight Charts sur sa propre échelle `cmeq`,
     en bas du graphique : verte au-dessus de zéro, rouge en dessous, coupée exactement à zéro, un trait plein sans aire, la ligne de
     zéro en filet `#3A3A3C` ; pour chaque bougie, le réalisé des trades sortis avant sa fin ; l'étiquette « P&L de la séance »
-    `.cm-g-bl`) ; **quand la publication paraît** (à moitié dans l'écran, IntersectionObserver), **la séance se rejoue une fois** en
-    2,9 s (jusqu'à 4,2 s pour une longue séance, `CM_RJ`, `cmGRejouer`) : les bougies se posent de gauche à droite derrière **une tête
+    `.cm-g-bl`) ; **quand la publication paraît** (à moitié dans l'écran, IntersectionObserver), **la séance se rejoue une fois** au
+    rythme de ses trades (3 à 20 s, `CM_RJ`, `cmGRejouer`) : les bougies se posent de gauche à droite derrière **une tête
     de lecture et son heure** (une primitive de la série, `cmGTete` : un filet gris plein et l'heure dans une capsule), chaque trade
     entre puis sort à son heure (`G.prim.rejeu`), la courbe monte ou descend marche après marche, le net compte avec elle (il roule,
     il ne saute pas) ; les bougies pas encore « arrivées » restent dans les données, transparentes : **les échelles ne bougent pas**
@@ -164,7 +164,7 @@ Note déplacée de CLAUDE.md le 26 octobre 2026, telle quelle. Elle se charge se
     séance revient). Une publication ouverte en grand (`#cm-pv`) a sa propre clé (`pv:` + pid) : son graphique ne retire pas celui
     de la même publication restée dans la page. Mouvement réduit : rien ne se rejoue, la séance posée telle quelle. Le graphique
     porte `role=img` et sa description (trades, contrat, la courbe dessous). Test : `cminsta.mjs`. À valider avec l'utilisateur :
-    le rejeu joué une fois par publication et par visite, sa durée (2,9 s, jusqu'à 4,2 s), la courbe du P&L sous les bougies (le
+    le rejeu joué une fois par publication et par visite, sa durée (3 à 20 s), la courbe du P&L sous les bougies (le
     quart bas du graphique), le récit à côté du net.
   - **Une publication en grand** (`cmPostOuvrir(pid, liste)`, `#cm-pv` : depuis un mur, Explorer, un repartage ; une publication
     déjà dans le fil affiché s'éclaire à sa place au lieu de s'ouvrir) : le verre épais, la publication entière et ses gestes —
@@ -250,7 +250,7 @@ Note déplacée de CLAUDE.md le 26 octobre 2026, telle quelle. Elle se charge se
     **les vraies bougies du contrat avec les entrées et les sorties et la courbe du P&L en marches dessous** (le dessin des vignettes,
     `cmVgSvg(M,w,h,true,{hk:.66,b0:.72})`, le même relevé gardé `cmVgModele`), les heures de Paris dessous (`exUneHM`). **La séance
     se rejoue** quand sa carte est montrée et visible, une fois par visite (`exUneQuand`, `EX_UNE_RJ`) : une tête de lecture et son
-    heure balaient l'écran (`exUneJouer`, 2,6 à 4,2 s), les bougies prennent leur couleur derrière elle — devant, la séance attend
+    heure balaient l'écran (`exUneJouer`, 3 à 20 s ; le carrousel attend), les bougies prennent leur couleur derrière elle — devant, la séance attend
     en gris plein `#2C2C2E` (le calque `.cm-unes-l.f`, sans trades ni courbe ; `.att` tant qu'elle n'a pas été rejouée) —, chaque
     trade entre puis sort à son heure et **le net suit, marche après marche** (« Trade 16 sur 31 · 15:28 ») ; ensuite **la souris
     lit le P&L à chaque instant** (`exUneSurvol` : « À 15:12 · après 12 trades »), en partant le net revient. Sans bougies (une

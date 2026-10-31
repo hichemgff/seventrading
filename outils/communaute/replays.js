@@ -1,23 +1,34 @@
 /* ══════════════════════════════════════════════════════════════════════
    LES REPLAYS (23 octobre 2026, avec « Le fil, plus loin » de vivant.js : « que ce soit l'Instagram du trading ; tu
    n'enlèves rien de ce qu'il y a actuellement, mais il faut aller plus loin »). Le Reel du trading : chaque séance
-   publiée avec son graphique se rejoue en vertical, en 15 secondes — les bougies qui défilent, ses entrées et ses
-   sorties, la courbe du P&L qui se trace, le net à la fin —, dessinée par le moteur de « Ta story » (story.js :
-   styDessiner, 1080 × 1920). Préfixe cmr, état CMR.
+   publiée avec son graphique se rejoue en vertical, au rythme de ses trades (15 à 45 s, 31 octobre 2026 : « le replay est
+   trop rapide ; il faut notifier TOUS les trades ») — les bougies qui défilent, chaque entrée et chaque sortie annoncées
+   par la carte du trade (à la place du titre) et ses pastilles, la courbe du P&L qui se trace, le net à la fin —,
+   dessinée par le moteur de « Ta story » (story.js : styDessiner, 1080 × 1920, que ce module ne change pas : le temps du
+   replay est converti en temps de la story, cmrTSty). Préfixe cmr, état CMR.
      · une rangée « Replays » dans le Fil (après la deuxième publication, dans « Tout » et « Séances ») et dans
        Explorer (sous « À la une ») : des affiches verticales, chacune une image de sa séance ;
      · l'onglet « Replays » d'un profil (entre Aperçu et Trophées) : ses replays en grille, comme les Reels d'un profil
        Instagram ;
      · le lecteur plein écran (#cm-rl) : une séance par écran, on passe à la suivante en faisant défiler (molette,
        doigt, ↑ ↓) ; elle se joue en boucle, un clic la met en pause, un double-clic la like, ← → avancent ou reculent,
-       la barre du bas se fait glisser ; like, commenter, envoyer, enregistrer ; l'auteur, Suivre et son texte ;
+       la barre du bas se fait glisser, la vitesse ×0,5 · ×1 · ×2 dans l'en-tête (gardée sur l'appareil) ; like,
+       commenter, envoyer, enregistrer ; l'auteur, Suivre et son texte ;
      · rien de nouveau dans Firestore : un replay est une publication qui a son graphique (g).
    Mouvement réduit : rien ne se joue tout seul (l'image du résultat ; « Lire » pour la jouer).
-   Styles : replays.css. Test : cmreplays.mjs.
+   Styles : replays.css. Tests : cmreplays.mjs, cmrythme.mjs.
    ══════════════════════════════════════════════════════════════════════ */
 var CMR={M:{},att:{},l:[],i:-1,t:0,der:0,dessin:0,raf:0,force:false,pause:false,calme:false,ou:'',retour:null,
-  io:null,pio:null,ro:null,clicT:0,listes:{},glisse:null};
+  io:null,pio:null,ro:null,clicT:0,listes:{},glisse:null,vit:1,vus:null};
+// CMR.t : le temps du replay τ, de 0 à cmrDuree(M) ; CMR_D, sa durée tant que la séance n'est pas lue. CMR_AFF (l'image
+// des affiches) et CMR_FIN (l'image du résultat, en mouvement réduit) sont des temps de la story (story.js, 0 à 15 s).
 var CMR_D=15, CMR_AFF=10.6, CMR_FIN=13.1, CMR_MAX=40, CMR_RANG=12, CMR_BAS=1605;
+// Le rythme du replay (voir « LE RYTHME D'UN REJEU » de publier.js ; à valider avec l'utilisateur) : la séance de 10 à 40 s,
+// une entrée 0,4 s, une sortie 1,2 s ; avec l'intro et le résultat de la story, 15 à 45 s.
+var CMR_RY={intro:.5,fin:.5,croisiere:12,entree:.4,sortie:1.2,gapMin:.2,gapMax:2.6,min:10,max:40,plancherE:.15,plancherS:.6,creep:.003};
+// La vitesse (à valider) : ×0,5 · ×1 · ×2, gardée sur l'appareil (localStorage, une préférence de l'appareil).
+var CMR_VITS=[[.5,'×0,5','Moitié moins vite'],[1,'×1','Vitesse normale'],[2,'×2','Deux fois plus vite']];
+(function(){try{var v=Number(localStorage.getItem('jd-cmr-vitesse'));if(v===.5||v===1||v===2)CMR.vit=v}catch(_){}})();
 Object.assign(CM_IC,{
   replay:'<rect x="3.5" y="4" width="17" height="16" rx="4.2"/><path d="M10.3 9.2v5.6l4.8-2.8z"/>'
 });
@@ -104,6 +115,100 @@ function cmrTaille(cv,max){
   if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
 }
 
+/* ═══ LE RYTHME DU REPLAY (31 octobre 2026 : « le replay est trop rapide, le faire plus lent ; ça le notifie qu'une seule
+   fois, il faut notifier TOUS les trades ») ═══
+   Le replay ne déroule plus la séance en 10 s à vitesse constante : son temps τ suit cmRythme (publier.js) — la séance
+   ralentit à chaque entrée et à chaque sortie, passe vite les heures creuses —, entre l'intro (0,8 s) et le résultat (4,2 s)
+   de la story. τ devient un temps de la story (cmrTSty) pour styDessiner, que ce module ne change pas ; par-dessus, à la
+   place du titre, la carte du trade (cmrRecitDessiner) : son numéro, son sens, ses heures, son entrée puis son résultat, et
+   une pastille par trade. */
+// L'intro et le résultat de la story (story.js, chargé après ce module : lus à l'usage, jamais au chargement).
+function cmrIntro(){return typeof STY_T==='object'&&STY_T?STY_T.intro:.8}
+function cmrQueue(){return typeof STY_T==='object'&&STY_T&&typeof STY_D==='number'?STY_D-STY_T.fin:4.2}
+function cmrRythme(M){
+  if(!M.rj)M.rj=cmRythme(M.T.map(function(t,i){return {e:t.e,x:t.x,net:t.net,k:i+1}}),Object.assign({L:M.t0,R:M.t1},CMR_RY));
+  return M.rj;
+}
+function cmrDuree(M){return M?cmrIntro()+cmrRythme(M).D+cmrQueue():CMR_D}
+// Le temps de la story (0 à 15 s) à l'instant τ du replay : l'intro telle quelle, la séance au rythme de ses trades (le
+// temps de la story qui montre l'instant u de la séance), puis le résultat et la fin.
+function cmrTSty(M,tau){
+  var R=cmrRythme(M), S=R.D, I=cmrIntro(), Ti=STY_T;
+  if(tau<I)return tau;
+  if(tau<=I+S)return Ti.intro+(R.u(tau-I)-M.t0)/Math.max(1,M.t1-M.t0)*(Ti.fin-Ti.intro);
+  return Math.min(STY_D,Ti.fin+(tau-I-S));
+}
+// Une image du replay à l'instant τ (celle de la story, la carte du trade par-dessus ; le bas caché, comme cmrDessiner).
+function cmrImage(cv,M,tau){
+  var x=cv&&cv.getContext&&cv.getContext('2d'); if(!x||!M||typeof styDessiner!=='function')return;
+  var k=cv.width/STY_W;
+  x.setTransform(k,0,0,k,0,0);
+  try{styDessiner(x,cmrTSty(M,tau),M,{net:true,compte:true,pseudo:true});cmrRecitDessiner(x,M,tau)}catch(e){console.warn('Replay :',e)}
+  x.globalAlpha=1; x.fillStyle='#000'; x.fillRect(0,CMR_BAS,STY_W,STY_H-CMR_BAS);
+  x.setTransform(1,0,0,1,0,0);
+}
+// L'événement du moment (la dernière entrée ou sortie arrivée ; null avant le premier trade) et ce qu'il dit.
+function cmrRecitEtat(M,tau){
+  var R=cmrRythme(M), I=cmrIntro(); if(tau<I)return null;
+  var E=R.etat(tau-I); if(!E.ev)return null;
+  var v=E.ev, T=M.T, ks=v.ks||[v.k], t=T[ks[ks.length-1]-1], t0=T[ks[0]-1]; if(!t||!t0)return null;
+  return {R:R,E:E,v:v,ks:ks,groupe:!!v.ks,t:t,t0:t0,n:T.length,lib:v.ks?cmRjGroupe(v.ks):'Trade '+v.k+' sur '+T.length};
+}
+function cmrDureeTxt(s){s=Math.round(Number(s)||0);return s>=60?sfDuree(s):s>=1?s+' s':''}
+// Ce que dit la pause pour un lecteur d'écran : « Trade 3 sur 7 : long 1, sorti à 10:13, +$12 » (« entré à 10:10 » pendant
+// une entrée) ; rien avant le premier trade ni une fois le résultat à l'écran.
+function cmrRecitTxt(M,tau){
+  var r=M&&cmrRecitEtat(M,tau); if(!r||cmrTSty(M,tau)>=STY_T.fin+.6)return '';
+  var v=r.v, t=r.t;
+  if(r.groupe)return r.lib+' : '+r.ks.length+' trades sortis, le dernier à '+styHM(t.x)+', '+styUsd(v.net);
+  return r.lib+' : '+(t.sens==='S'?'short ':'long ')+(t.qty||1)+(v.q==='e'?', entré à '+styHM(t.e):', sorti à '+styHM(t.x)+', '+styUsd(v.net));
+}
+// La carte du trade, dessinée à la place du titre « Ma séance » pendant la séance (le titre revient au résultat). Elle suit
+// la mise en page de styDessiner (story.js : le titre de y 258 à 400, le graphique dès 460, le bas caché dès CMR_BAS) : si
+// cette mise en page change, il faut déplacer la carte (y 222 → 444).
+function cmrRecitDessiner(x,M,tau){
+  var r=cmrRecitEtat(M,tau); if(!r)return;
+  var R=r.R, E=r.E, v=r.v, t=r.t, calme=CMR.calme||cmCalme(), ts=cmrTSty(M,tau), I=cmrIntro();
+  var ease=function(p){p=Math.max(0,Math.min(1,p));return 1-Math.pow(1-p,3)};
+  // elle paraît au premier trade (0,3 s) et s'efface avec le graphique, au résultat
+  var ac=(calme?1:ease((tau-I-R.ev[0].tau)/.3))*(ts>=STY_T.fin?1-ease((ts-STY_T.fin)/.6):1); if(ac<=0)return;
+  var W=STY_W, F=STY_F, gris='rgba(235,235,245,.62)', age=calme?9:E.age;
+  if(CMR.vus)CMR.vus[(v.ks?'g':v.q)+v.k]=1;
+  x.save(); x.globalAlpha=ac;
+  // la place du titre : le noir et le halo du fond de la story (story.js), puis la carte
+  x.beginPath(); x.rect(0,204,W,250); x.clip(); x.fillStyle='#000'; x.fillRect(0,204,W,250);
+  var vg=x.createRadialGradient(W/2,-200,40,W/2,-200,1300); vg.addColorStop(0,'rgba(255,255,255,.07)'); vg.addColorStop(1,'rgba(255,255,255,0)'); x.fillStyle=vg; x.fillRect(0,204,W,250);
+  x.fillStyle='#1C1C1E'; styRR(x,60,222,960,222,40); x.fill(); x.strokeStyle='rgba(255,255,255,.08)'; x.lineWidth=2; x.stroke();
+  // un trade qui arrive (son entrée, ou sa sortie quand l'entrée n'a pas eu de temps) monte de 14 px en fondu
+  var neuf=v.q==='e'||r.groupe||!R.avecE[v.k], dy=neuf?(1-ease(age/.25))*14:0; x.globalAlpha=ac*(neuf?ease(age/.18):1);
+  var y1=280+dy, xx=104; x.textBaseline='alphabetic'; x.textAlign='left'; x.font='600 34px '+F; x.fillStyle=gris; styTxt(x,r.lib,xx,y1); xx+=x.measureText(r.lib).width;
+  if(!r.groupe){
+    var achat=t.sens!=='S', s=11; styTxt(x,' · ',xx,y1); xx+=x.measureText(' · ').width+12; x.beginPath();
+    // le triangle du graphique : bleu pointe en haut pour un achat, rouge pointe en bas pour une vente
+    if(achat){x.moveTo(xx,y1-26);x.lineTo(xx-s,y1-26+s*1.6);x.lineTo(xx+s,y1-26+s*1.6)}else{x.moveTo(xx,y1-4);x.lineTo(xx-s,y1-4-s*1.6);x.lineTo(xx+s,y1-4-s*1.6)}
+    x.closePath(); x.fillStyle=achat?STY_A:STY_R; x.fill(); xx+=s+12; x.fillStyle=gris; styTxt(x,(achat?'Long ':'Short ')+(t.qty||1),xx,y1);
+  }
+  x.textAlign='right'; styTxt(x,v.q==='e'?styHM(t.e):styHM(r.t0.e)+' → '+styHM(t.x),976,y1); x.textAlign='left';
+  var y2=380+dy;
+  if(v.q==='e'){
+    x.font='700 72px '+F; x.fillStyle='#FFFFFF'; styTxt(x,'Entrée',104,y2);
+    x.font='600 34px '+F; x.fillStyle=gris; x.textAlign='right'; styTxt(x,'à '+Number(t.ent).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),976,y2); x.textAlign='left';
+  }else{
+    // le résultat paraît et grandit un peu (rien en mouvement réduit)
+    var sc=calme?1:.9+.1*ease(age/.28); x.globalAlpha=ac*(calme?1:ease(age/.15));
+    x.save(); x.translate(104,y2); x.scale(sc,sc); x.font='800 88px '+F; x.fillStyle=styCl(v.net); styTxt(x,styUsd(v.net),0,0); x.restore();
+    x.globalAlpha=ac; x.font='600 34px '+F; x.fillStyle=gris; x.textAlign='right';
+    styTxt(x,r.groupe?r.ks.length+' trades':[styPts(t.pts),cmrDureeTxt(t.sec)].filter(Boolean).join(' · '),976,y2); x.textAlign='left';
+  }
+  // une pastille par trade : à venir #3A3A3C, en position #8E8E93, sortie verte, rouge ou orange (à zéro) ; celle du moment
+  // plus haute
+  x.globalAlpha=ac;
+  var T=M.T, n=T.length, lg=872, g=Math.max(2,Math.min(8,lg/n*.25)), pw=Math.min(40,(lg-g*(n-1))/n), u=E.u;
+  T.forEach(function(tt,i){var cur=r.ks.indexOf(i+1)>=0, h=cur?16:10;
+    x.fillStyle=tt.x<=u?styCl(tt.net):tt.e<=u?'#8E8E93':'#3A3A3C'; styRR(x,104+i*(pw+g),cur?411:414,pw,h,Math.min(h/2,pw/2)); x.fill()});
+  x.restore();
+}
+
 /* ═══ LES AFFICHES : la rangée du Fil et d'Explorer, la grille d'un profil ═══ */
 function cmrTuileHTML(p,i,ou,grille){
   var g=cmrG(p), S=cmGStats(g), nom=cmrNom(p), up=S.net>=0;
@@ -122,7 +227,7 @@ function cmrRangHTML(ou){
   CMR.listes[ou]=L.map(function(p){return p.id});
   var id='cmr-t-'+ou;
   return '<section class="cm-xp-s cmr-rang'+(ou==='fil'?' cmr-fil':'')+'" data-k="rl" aria-labelledby="'+id+'"'+(ou==='fil'?' data-carre':'')+'>'
-    +'<header class="cm-xp-h"><div><h3 id="'+id+'">'+(ou==='fil'?cmI('replay'):'')+'Replays</h3><span>Les séances de la communauté, rejouées en 15 secondes</span></div>'
+    +'<header class="cm-xp-h"><div><h3 id="'+id+'">'+(ou==='fil'?cmI('replay'):'')+'Replays</h3><span>Les séances de la communauté, rejouées trade par trade</span></div>'
       +'<button type="button" class="cm-lien cmr-tout" onclick="cmrOuvrir(\''+esc(L[0].id)+'\',\''+ou+'\')">Tout voir</button>'
       +'<div class="cm-xp-nav"><button type="button" class="cm-rond" aria-label="Replays précédents" onclick="exDefiler(this,-1)">'+cmI('gauche')+'</button><button type="button" class="cm-rond" aria-label="Replays suivants" onclick="exDefiler(this,1)">'+cmI('droite')+'</button></div></header>'
     +'<div class="cm-xp-r cmr-r" role="list">'+L.slice(0,CMR_RANG).map(function(p,i){return cmrTuileHTML(p,i,ou)}).join('')+'</div>'
@@ -132,7 +237,7 @@ function cmrGrilleHTML(L,ou,moi){
   L=cmrDe(L).sort(function(a,b){return (Number(b.cree)||0)-(Number(a.cree)||0)});
   CMR.listes[ou]=L.map(function(p){return p.id});
   if(!L.length)return '<div class="cm-vide"><span class="cm-vide-i">'+cmI('replay')+'</span><b>Pas encore de replay</b><span>'
-    +(moi?'Partage ta séance avec son graphique : elle se rejoue ici en 15 secondes.':'Ses séances partagées avec leur graphique se rejoueront ici.')+'</span></div>';
+    +(moi?'Partage ta séance avec son graphique : elle se rejoue ici, trade par trade.':'Ses séances partagées avec leur graphique se rejoueront ici.')+'</span></div>';
   return '<div class="cmr-grille" role="list" aria-label="Replays" data-carre>'+L.map(function(p,i){return cmrTuileHTML(p,i,ou,true)}).join('')+'</div>';
 }
 // Une affiche se dessine quand on la voit (le modèle — un relevé de bougies — est gardé pour le lecteur).
@@ -176,6 +281,7 @@ function cmrOuvrir(pid,ou){
   el.className='cmr on'; el.setAttribute('data-casse','non'); el.setAttribute('data-lx','non');
   el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-label','Replays');
   el.innerHTML='<header class="cmr-tete"><b class="cmr-titre">'+cmI('replay')+'Replays</b><span class="cmr-n" id="cmr-n" aria-hidden="true"></span>'
+      +cmrVitHTML()
       +'<button type="button" class="cm-rond cmr-x" onclick="cmrFermer()" aria-label="Fermer les replays">'+cmI('croix')+'</button></header>'
     +'<div class="cmr-flux" id="cmr-flux">'+L.map(function(id,i){return cmrSlideHTML(id,i,L.length)}).join('')+'</div>'
     +'<div class="cmr-nav"><button type="button" class="cm-rond" data-nav="-1" onclick="cmrAller(-1)" aria-label="Replay précédent">'+cmI('haut')+'</button>'
@@ -199,10 +305,11 @@ function cmrSlideHTML(pid,i,n){
   var ligne=[cmDateC(g.iso),cmrRacine(g),cmPl(S.n,'trade'),g.cpt||''].filter(Boolean).join(' · ');
   var tx=typeof sfTexte==='function'?sfTexte(p):'';
   var dit='Replay de la séance de '+nom+' du '+cmDateC(g.iso)+' sur '+(cmrRacine(g)||'le contrat')+' : '+cmPl(S.n,'trade')
-    +(S.win!=null?', '+S.win+' % gagnants':'')+', '+tvSigne(S.net)+' de net. Les bougies défilent, ses entrées et ses sorties apparaissent, la courbe du P&L se trace.';
+    +(S.win!=null?', '+S.win+' % gagnants':'')+', '+tvSigne(S.net)+' de net. Les bougies défilent ; chaque trade s’affiche à son entrée et à sa sortie, avec son résultat ; la courbe du P&L se trace.';
   return '<section class="cmr-s" data-pid="'+esc(pid)+'" data-i="'+i+'" role="group" aria-roledescription="replay" aria-label="'+esc('Replay '+(i+1)+' sur '+n+' : '+nom+', '+titre)+'" inert>'
     +'<div class="cmr-v" data-montant="seance">'
-      +'<canvas class="cmr-c" role="img" aria-label="'+esc(dit)+'"></canvas>'
+      +'<canvas class="cmr-c" role="img" aria-label="'+esc(dit)+'" aria-describedby="cmr-tr-'+i+'"></canvas>'
+      +cmrTradesSrHTML(g,i)
       +'<button type="button" class="cmr-jeu" onclick="cmrClic(event)" ondblclick="cmrDouble(event,\''+esc(pid)+'\')" aria-label="Mettre le replay en pause"></button>'
       +'<span class="cmr-pp" aria-hidden="true">'+cmI('jouer')+'</span>'
       +'<span class="cmr-att" aria-hidden="true">Chargement de la séance…</span>'
@@ -220,6 +327,31 @@ function cmrSlideHTML(pid,i,n){
     +'</div>'
     +cmrActHTML(p)
   +'</section>';
+}
+// Les trades du replay pour un lecteur d'écran (la description de l'image) : « Trade 1 : long 2, entrée à 09:35, sortie à
+// 09:39, +$2.00 », aux heures de Paris, numérotés comme la carte du trade (les trades qui se lisent, dans l'ordre des entrées).
+function cmrTradesSrHTML(g,i){
+  var tz=(typeof SC_TZ==='object'&&SC_TZ[g.tz])||'Europe/Paris', iso=String(g.iso).slice(0,10), k=0, li='';
+  cmGStats(g).L.forEach(function(t){
+    var e=sgUtc(iso,t.t0,tz); if(!isFinite(e)||!isFinite(t.ent)||!isFinite(t.sor))return;
+    k++; li+='<li>Trade '+k+' : '+(t.sens==='S'?'short ':'long ')+(t.qty||1)+', entrée à '+styHM(e)+', sortie à '+styHM(e+Math.max(0,Number(t.sec)||0))+', '+esc(tvSigne(t.net))+'</li>';
+  });
+  return '<ol class="cmr-sr" id="cmr-tr-'+i+'">'+li+'</ol>';
+}
+// La vitesse du replay, dans l'en-tête du lecteur : un sélecteur segmenté (← → Début Fin), gardé sur l'appareil.
+function cmrVitHTML(){
+  return '<div class="cm-seg cmr-vit" role="radiogroup" aria-label="Vitesse du replay" onkeydown="ccSegTouche(event)">'
+    +CMR_VITS.map(function(x){var on=x[0]===CMR.vit;
+      return '<button type="button" role="radio" aria-checked="'+on+'" tabindex="'+(on?0:-1)+'" class="'+(on?'on':'')+'" data-v="'+x[0]+'" aria-label="'+esc(x[2])+'" onclick="cmrVitesse('+x[0]+')">'+x[1]+'</button>'}).join('')
+  +'</div>';
+}
+function cmrVitesse(v){
+  v=Number(v); if(!(v===.5||v===1||v===2))v=1;
+  CMR.vit=v;
+  try{localStorage.setItem('jd-cmr-vitesse',String(v))}catch(_){}
+  document.querySelectorAll('#cm-rl .cmr-vit [data-v]').forEach(function(b){var on=Number(b.dataset.v)===v;
+    b.classList.toggle('on',on);b.setAttribute('aria-checked',on?'true':'false');b.tabIndex=on?0:-1});
+  var x=CMR_VITS.find(function(z){return z[0]===v}); if(x)cmrVif(x[2]);
 }
 function cmrActHTML(p){
   var pid=esc(p.id), v=cmVote(p), nL=sfLikes(p).length, fav=(socProfil().favoris||[]).indexOf(p.id)>=0;
@@ -243,7 +375,8 @@ function cmrObserver(){
 function cmrActiver(i,premier){
   var S=cmrSlides(), s=S[i]; if(!s)return;
   var av=CMR.i, focusDedans=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.cmr-s');
-  CMR.i=i; CMR.t=CMR.calme?CMR_FIN:0; CMR.pause=CMR.calme; CMR.der=performance.now(); CMR.dessin=0; CMR.force=true;
+  // CMR.vus : le journal des événements dessinés (e1, x1… ; g41 pour des trades regroupés), pour les tests
+  CMR.i=i; CMR.t=0; CMR.vus={}; CMR.pause=CMR.calme; CMR.der=performance.now(); CMR.dessin=0; CMR.force=true;
   S.forEach(function(x,k){var on=k===i;x.classList.toggle('on',on);if(on)x.removeAttribute('inert');else x.setAttribute('inert','')});
   if(av>=0&&av!==i&&S[av]){S[av].classList.remove('pause');cmrAffiche(S[av])}
   var n=document.getElementById('cmr-n'); if(n)n.textContent=(i+1)+' / '+S.length;
@@ -254,7 +387,10 @@ function cmrActiver(i,premier){
   if(premier||focusDedans||document.activeElement===document.body){var j=s.querySelector('.cmr-jeu');if(j)try{j.focus({preventScroll:true})}catch(_){}}
   var p=socPost(s.dataset.pid);
   if(p){var g=cmrG(p),St=cmGStats(g);cmrVif('Replay '+(i+1)+' sur '+S.length+' : '+cmrNom(p)+', séance du '+cmDateC(g.iso)+', '+tvSigne(St.net)+(CMR.calme?'. Appuie sur Lire pour la rejouer.':''))}
-  cmrPrep(s).then(function(M){if(CMR.i!==i||!M)return;CMR.der=performance.now();CMR.force=true;cmrDemarrer()});
+  cmrPrep(s).then(function(M){if(CMR.i!==i||!M)return;
+    // en mouvement réduit, l'image du résultat (la même qu'avant le rythme : 1,9 s avant la fin)
+    if(CMR.calme)CMR.t=Math.max(0,cmrDuree(M)-(STY_D-CMR_FIN));
+    CMR.der=performance.now();CMR.force=true;cmrBarre(s);cmrDemarrer()});
   cmrVoisins();
 }
 // Les séances d'à côté se préparent (leurs bougies) et montrent leur affiche : le défilement est instantané.
@@ -271,6 +407,8 @@ async function cmrPrep(s){
   if(!s.isConnected)return null;
   if(!M){s.classList.add('ko');cmrKo(s,'Ce replay ne se joue pas : ses trades ne se lisent pas.');return null}
   s.classList.add('pret');
+  // la durée de ce replay, au rythme de ses trades
+  var b=s.querySelector('.cmr-bar'); if(b)b.setAttribute('aria-valuemax',Math.round(cmrDuree(M)));
   return M;
 }
 function cmrKo(s,t){var a=s.querySelector('.cmr-att');if(a)a.textContent=t}
@@ -290,20 +428,25 @@ function cmrTic(ts){
   var el=document.getElementById('cm-rl'); if(!el||!el.classList.contains('on'))return;
   var s=cmrSlide(CMR.i), M=s&&CMR.M[s.dataset.pid], cv=s&&s.querySelector('.cmr-c');
   if(M&&cv){
-    var arret=CMR.pause||document.hidden||CMR.glisse||cmrCouvert();
-    if(!arret){CMR.t+=Math.max(0,Math.min(.25,(ts-CMR.der)/1000));if(CMR.t>=CMR_D)CMR.t-=CMR_D}
+    // le temps du replay, au rythme de ses trades et à la vitesse choisie ; en boucle
+    var D=cmrDuree(M), arret=CMR.pause||document.hidden||CMR.glisse||cmrCouvert();
+    if(!arret){CMR.t+=Math.max(0,Math.min(.25,(ts-CMR.der)/1000))*(CMR.vit||1);if(CMR.t>=D)CMR.t=CMR.t%D}
     // une trentaine d'images par seconde suffisent
-    if(CMR.force||(!arret&&ts-CMR.dessin>=32)){CMR.dessin=ts;CMR.force=false;cmrTaille(cv);cmrDessiner(cv,M,CMR.t);cmrBarre(s)}
+    if(CMR.force||(!arret&&ts-CMR.dessin>=32)){CMR.dessin=ts;CMR.force=false;cmrTaille(cv);cmrImage(cv,M,CMR.t);cmrBarre(s)}
   }
   CMR.der=ts;
   CMR.raf=requestAnimationFrame(cmrTic);
 }
+// La barre d'avancement : sa part, et pour un lecteur d'écran « 12 s sur 27 s · Trade 3 sur 7 » (écrit quand il change).
 function cmrBarre(s){
   var b=s&&s.querySelector('.cmr-bar'); if(!b)return;
-  var p=Math.max(0,Math.min(1,CMR.t/CMR_D)), i=b.firstElementChild;
+  var M=CMR.M[s.dataset.pid], D=M?cmrDuree(M):CMR_D, p=Math.max(0,Math.min(1,CMR.t/D)), i=b.firstElementChild;
   if(i)i.style.transform='scaleX('+p.toFixed(4)+')';
-  var sec=Math.round(CMR.t);
-  if(b.getAttribute('aria-valuenow')!==String(sec)){b.setAttribute('aria-valuenow',sec);b.setAttribute('aria-valuetext',sec+' s sur '+CMR_D+' s')}
+  var sec=Math.round(CMR.t), Dr=Math.round(D), r=M?cmrRecitEtat(M,CMR.t):null;
+  var txt=sec+' s sur '+Dr+' s'+(r&&cmrTSty(M,CMR.t)<STY_T.fin+.6?' · '+r.lib:'');
+  if(b.getAttribute('aria-valuenow')!==String(sec))b.setAttribute('aria-valuenow',sec);
+  if(b.getAttribute('aria-valuemax')!==String(Dr))b.setAttribute('aria-valuemax',Dr);
+  if(b.getAttribute('aria-valuetext')!==txt)b.setAttribute('aria-valuetext',txt);
 }
 function cmrEtat(s){
   if(!s)return;
@@ -320,10 +463,14 @@ function cmrClic(e){
 }
 function cmrBasculer(){
   var s=cmrSlide(CMR.i); if(!s||!s.classList.contains('pret'))return;
+  var M=CMR.M[s.dataset.pid], D=M?cmrDuree(M):CMR_D;
   CMR.pause=!CMR.pause; CMR.der=performance.now();
   // relancé tout au bout (ou depuis l'image du résultat, en mouvement réduit) : il repart du début
-  if(!CMR.pause&&CMR.t>=CMR_D-2.2){CMR.t=0;CMR.force=true}
-  cmrEtat(s); cmrVif(CMR.pause?'En pause':'Lecture');
+  if(!CMR.pause&&CMR.t>=D-2.2){CMR.t=0;CMR.force=true}
+  cmrEtat(s);
+  // la pause se dit en entier : « En pause · Trade 3 sur 7 : long 1, sorti à 10:13, +$12 »
+  var r=CMR.pause&&M?cmrRecitTxt(M,CMR.t):'';
+  cmrVif(CMR.pause?'En pause'+(r?' · '+r:''):'Lecture');
 }
 function cmrDouble(e,pid){
   if(e)e.preventDefault(); clearTimeout(CMR.clicT);
@@ -337,7 +484,8 @@ function cmrDouble(e,pid){
 }
 function cmrSauter(d){
   var s=cmrSlide(CMR.i); if(!s||!s.classList.contains('pret'))return;
-  CMR.t=Math.max(0,Math.min(CMR_D-.01,CMR.t+d)); CMR.force=true; cmrBarre(s);
+  var M=CMR.M[s.dataset.pid], D=M?cmrDuree(M):CMR_D;
+  CMR.t=Math.max(0,Math.min(D-.01,CMR.t+d)); CMR.force=true; cmrBarre(s);
 }
 function cmrAller(d){
   var S=cmrSlides(), j=Math.max(0,Math.min(S.length-1,(CMR.i<0?0:CMR.i)+d)), flux=document.getElementById('cmr-flux');
@@ -350,7 +498,8 @@ function cmrAller(d){
 function cmrBarreDebut(e){
   var b=e.target&&e.target.closest&&e.target.closest('.cmr-s.on .cmr-bar'); if(!b)return;
   e.preventDefault();
-  var poser=function(x){var r=b.getBoundingClientRect();CMR.t=Math.max(0,Math.min(CMR_D-.01,(x-r.left)/Math.max(1,r.width)*CMR_D));CMR.force=true;cmrBarre(b.closest('.cmr-s'))};
+  var s=b.closest('.cmr-s'), M=s&&CMR.M[s.dataset.pid], D=M?cmrDuree(M):CMR_D;
+  var poser=function(x){var r=b.getBoundingClientRect();CMR.t=Math.max(0,Math.min(D-.01,(x-r.left)/Math.max(1,r.width)*D));CMR.force=true;cmrBarre(s)};
   CMR.glisse=true; poser(e.clientX);
   try{b.setPointerCapture(e.pointerId)}catch(_){}
   var mv=function(ev){poser(ev.clientX)}, fin=function(){CMR.glisse=false;CMR.der=performance.now();b.removeEventListener('pointermove',mv);b.removeEventListener('pointerup',fin);b.removeEventListener('pointercancel',fin)};
@@ -416,12 +565,15 @@ function cmrTouche(e){
   if(k==='Escape'){e.preventDefault();e.stopPropagation();cmrFermer();return}
   if(k==='Tab'){
     e.stopPropagation();
-    var f=[].slice.call(el.querySelectorAll('button:not([disabled]),[tabindex="0"],a[href]')).filter(function(x){return x.offsetParent&&!x.closest('[inert]')});
+    // les vitesses non choisies (tabindex -1) se joignent par les flèches, pas par Tab
+    var f=[].slice.call(el.querySelectorAll('button:not([disabled]),[tabindex="0"],a[href]')).filter(function(x){return x.offsetParent&&!x.closest('[inert]')&&x.getAttribute('tabindex')!=='-1'});
     if(!f.length)return; var i=f.indexOf(document.activeElement);
     if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}
     else if(!e.shiftKey&&(i<0||i===f.length-1)){e.preventDefault();f[0].focus()}
     return;
   }
+  // dans le sélecteur de vitesse, les flèches changent la vitesse (ccSegTouche) : elles ne déplacent pas le temps
+  if(t&&t.closest&&t.closest('.cmr-vit')&&/^(ArrowLeft|ArrowRight|ArrowUp|ArrowDown|Home|End)$/.test(k))return;
   if(champ||e.metaKey||e.ctrlKey||e.altKey)return;
   var fait=true, bouton=t&&t.closest&&t.closest('button,[role=button]');
   if(k==='ArrowDown'||k==='PageDown'||k==='j'||k==='J')cmrAller(1);
