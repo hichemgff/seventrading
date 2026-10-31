@@ -306,7 +306,8 @@ ok(vv.vit==='Payouts2|Challenges validés1'&&vv.cps==='Take Profit Trader|Tradei
 await shot('coffre_swing');
 await p.click('#vt-host .swa-seg [data-swam=scalping]');await pause(1700);
 vv=await lireV();
-ok(vv.seg==='Scalping'&&vv.tot===await p.evaluate(()=>a2M(500))&&vv.just==='1 / 1'&&vv.vit==='Payouts1|Challenges validés1'&&vv.cps==='MyFundedFutures'&&vv.docs===2,
+ok(vv.seg==='Scalping'&&vv.tot===await p.evaluate(()=>a2M(500))&&vv.just==='1 / 1'&&vv.vit==='Payouts1|Challenges validés1'&&vv.cps==='My Funded Futures'&&vv.docs===2,   // (le compartiment au nom officiel de la firme, firmes.mjs)
+
   'Scalping : '+vv.tot+', justifiés '+vv.just+', '+vv.vit+', '+vv.cps+', les justificatifs tous là');
 await p.focus('#vt-host .swa-seg [aria-checked=true]');
 await p.keyboard.press('ArrowLeft');await pause(1700);

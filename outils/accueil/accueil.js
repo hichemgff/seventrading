@@ -38,8 +38,11 @@ function a2Libre(c){return !!(c&&c.demo&&(!c.f||String(c.f).trim()==='—'))}
 function a2LogoC(c){return a2Libre(c)&&typeof cptLogo==='function'?cptLogo('','a2-lg',true):a2Logo(c&&c.f)}
 function a2FirmeC(c){return a2Libre(c)?'Compte libre':a2Firme(c&&c.f)}
 function a2Firme(f){return a2E(a2FirmeTxt(f))}
+// Le nom d'une firme à l'écran : son nom officiel au comparateur (« Lucid » se lit « Lucid Trading », jdFirmeTexte d'index.html) ;
+// un nom inconnu, tel qu'il est écrit.
 function a2FirmeTxt(f){
   if(!f)return '—';
+  if(typeof jdFirmeTexte==='function')return jdFirmeTexte(f)||String(f).trim();
   if(typeof jdNomFirme!=='function')return String(f);
   var d=document.createElement('div');d.innerHTML=String(jdNomFirme(f));return (d.textContent||String(f)).trim();
 }

@@ -44,7 +44,8 @@ ok(M.c0===850,'la jumelle (les 30 jours d’avant) : +$850');
 ok(M.avant===350&&M.tot===865,'avant la période : +$350 ; depuis le début : +$865');
 ok(M.pm===M.pmAtt,'le jour où les payouts ont remboursé les dépenses : '+M.pm);
 ok(M.nat==='Activations de comptes financés:85','les dépenses par nature : '+M.nat);
-ok(M.firmes==='Topstep:600-0,Apex:0-85','par prop firm, du meilleur net au moins bon : '+M.firmes);
+// (chaque firme sous son nom officiel au comparateur : « Apex » se lit « Apex Trader Funding », firmes.mjs)
+ok(M.firmes==='Topstep:600-0,Apex Trader Funding:0-85','par prop firm, du meilleur net au moins bon : '+M.firmes);
 ok(M.frais===150&&M.demande===750,'la part des firmes : demandé $750 − reçu $600 = $150');
 
 const R=await p.evaluate(()=>{const s=document.getElementById('st2-argent');if(!s)return null;

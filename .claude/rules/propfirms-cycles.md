@@ -9,6 +9,7 @@ paths:
   - "outils/tests/pftout.mjs"
   - "outils/tests/cpfwiz.mjs"
   - "outils/tests/logos.mjs"
+  - "outils/tests/firmes.mjs"
 ---
 # Les logos des firmes, la création d'un compte depuis le comparateur, Cycles et Réinvestir
 
@@ -21,6 +22,66 @@ trouvent le logo du comparateur pour un nom saisi n'importe comment (un `.jd-flo
 `index.html`, passer par `fNom()` / `fLogo()` (texte seul si le module n'est pas
 chargé). La pastille `jdFirme` de `outils/design/v7.js` (barre défilante,
 cartes, vue liste, fiche) affiche le logo.
+
+### Une prop firm, un nom : la firme canonique (`jdFirmeCanon`, 31 octobre 2026)
+
+Demande de l'utilisateur, capture de Comptabilité → « Par prop firm » à l'appui (« Lucid Trading » : 8 comptes, $557 dépensés,
+$4,434 reçus ; « Lucid » : 46 comptes, $3,323 dépensés, $450 reçus ; même logo) : « toutes les dépenses Lucid, intègre-les dans
+Lucid Trading, car c'est la même prop firm mais il y a deux trucs différents, ça fausse les calculs ». **La cause** : la liste des
+champs à saisir (`#propfirm-list`) dit « Lucid », « Apex », « Top Step », « Trade Day » ; le comparateur (l'assistant de
+création, le centre d'ajout, les factures lues) dit « Lucid Trading », « Apex Trader Funding »… ; la comptabilité rangeait par clé
+à plat (`cpCle` = `firmKey` : « LUCID » ≠ « LUCIDTRADING »), le coffre-fort de même (`vtCle`) ; les Statistiques, l'Empire, les
+Objectifs et Cycles réunissaient sous la plus courte clé qui préfixe les autres (`firmRoot`), mais sous l'orthographe du
+formulaire (« Lucid ») et sans les surnoms (« TPT » et « Take Profit Trader » à part) ; l'admin prenait la première firme dont le
+nom commence par le texte (« The5ers » chez The5ers Futures, « Tradeify 247 » chez Tradeify, « FTMO Futures » chez FTMO).
+- **La règle** : un nom saisi n'importe comment → `jdFirmeCanon(nom)` (index.html, à côté de `firmKey`) = `{cle, nom, id, f}` : la
+  firme du comparateur (`cpfPfCanon`), **sa clé** = `firmKey(f.id)` (« LUCID », « TPT », « THE5ERSFUTURES » : la même pour tous
+  ses noms, jamais celle d'une autre firme, et qui redonne la firme quand on la relit) et **son nom officiel** (« Lucid Trading ») ;
+  un nom inconnu du comparateur garde sa clé à plat (`firmKey`) et son orthographe, comme avant. `jdFirmeCle`, `jdFirmeTexte` ;
+  mémorisé tant que le comparateur ne change pas (`_jdFirme.v`, dans la signature de `firmIndex`).
+- **`cpfPfCanon`** (`cpf-pf.js`) : la lecture de `cpfPfTrouver`, **sans jamais deviner entre deux firmes** — le nom exact ou
+  l'identifiant (à plat aussi : une clé redonne sa firme), le nom de firme le plus long qui ouvre le texte (« FTMO Futures 100K »,
+  « Lucid Trading Flex »), le surnom plus long qui passe devant (« FundedNext CFD »), puis **la seule** firme dont le nom commence
+  par le texte, 4 caractères au moins (« Lucid », « Take Profit »), puis les surnoms (`CPF_PF_ALIAS`, le plus long d'abord :
+  « MFFU », « TPT », « Alpha Capital »). « Top » (Topstep, Top One Futures, Top One Trader), « Funded », « Blue », « The Trading » :
+  aucune firme, le nom reste à part. `cpfPfTrouver` (les logos, le barème, la synchro, le monde) ne change pas. **Le seul
+  homonyme** : « Funded Next » et « FundedNext » (la firme de CFD) ont le même nom à plat — la première, comme partout ; « FundedNext
+  CFD » et la clé « FUNDEDNEXTCFD » donnent la seconde.
+- **Chaque section range par elle** :
+  - la comptabilité (`cpFirmeCle` / `cpFirmeNom` de `compta.js`) : les cartes « Par prop firm » (`cpStats`), le journal — son
+    filtre, le menu des firmes, ses lignes et ses feuilles sous le nom officiel (le champ « Prop firm » garde ce qui est écrit), la
+    recherche lit aussi le nom officiel (« lucid trading » trouve une ligne « Lucid »), le CSV —, les lots d'achats identiques, le
+    lien d'un achat à son compte (`cpRattraperLiens`, `cpReliables`) ; `cpCle` reste la clé à plat d'un texte (la lecture des
+    captures et des factures, `ajout.js`) ; le centre d'ajout (les doublons, les comptes financés d'une firme) ;
+  - le bilan (`cpStats` ; `cpbFirme` dans le détail des lignes, les justificatifs et le CSV) ; le coffre-fort (`vtCle` :
+    compartiments, preuves rapprochées de leur payout, firmes proposées pour un document ; le lien d'un compartiment ouvre le
+    journal de sa firme) ;
+  - les Statistiques (`firmGroupOf` ; l'argent réel par prop firm, `argent.js`) et le nom d'une firme à l'écran (`a2FirmeTxt` de
+    l'accueil : la vitrine, les certificats, les Statistiques, le coffre) ;
+  - les Objectifs (`firmGroupOf`, `goalFirms` : la liste à choisir sous les noms officiels). **La clé d'un objectif n'est plus
+    réécrite** (le re-enracinement par `firmRoot` de `renderGoals` est retiré) : `goalMatch`, `objFirmeCle` / `objFirmeNom` et la
+    carte d'autrefois la relisent par `firmGroupOf`, des deux côtés — « TAKEPROFITTRADER », « APEX » comptent toujours leur firme
+    sous tous ses noms ; le Swing de même (`swoFermees`) ;
+  - l'Empire (`mapxDonnees` : les terres) ; Cycles (`simGroupes` : une carte par firme canonique sous son nom officiel — une gamme
+    reliée suit la firme de sa formule, une gamme d'une firme inconnue reste à son nom — ; `simParc`, `swf2Parc` ; `cy2ParFirme` et
+    les lignes du panier) ; Réinvestir (`rvFirmes` : la firme canonique, le nom officiel d'abord, aussi pour les options du plan) ;
+  - l'admin (`admFirme` : la firme canonique, puis « FN » ; un nom inconnu comme avant) — les statistiques des firmes publiées
+    dans `firmes/_stats` ne mêlent plus deux firmes ; la Communauté (`spFirmesMoi` : une firme une fois, sous son nom officiel ;
+    `cmFirmeCle` des payouts certifiés ; `cmBilMois` ; `exFirmeDe` d'Explorer) ; Mes comptes et le calendrier (la recherche lit le
+    nom officiel ; Mes comptes trie la colonne « firme » par lui).
+  - Non touchés, voulus : le barème des commissions (`tvFirme`, sa lecture large), le Mode Trading (`mtGroupes` rangeait déjà
+    par firme du comparateur), le nom d'une firme sur la carte d'un compte et dans le champ d'une ligne (ce que le membre a écrit).
+- **Rien n'est réécrit dans les données d'un membre** : `propfirm` / `propFirm` et la clé d'un objectif gardent ce qui a été écrit ;
+  on regroupe et on affiche. La liste du formulaire et son rebaptême au chargement (`firmNoms`, une clé exacte seulement) ne
+  changent pas.
+- Test : `firmes.mjs` (1440 900, 390 844) — sur toutes les firmes du comparateur (77), chaque nom et chaque clé redonne sa firme
+  sous son nom officiel, aucune paire de firmes distinctes ne se confond (sauf l'homonyme), les variantes se réunissent (Lucid,
+  Apex, Topstep / TopstepX, TradeDay, MFF / MFFU, TPT, FFN, Alpha Capital…), les noms proches restent à part (Funded Next / FFN /
+  MFF / Funded Futures Family, Alpha Futures / Alpha Capital, TradeDay / Tradeify / Tradeify 247, The5ers / The5ers Futures, FTMO /
+  FTMO Futures, E8…), les noms vagues ne vont à aucune ; puis chaque section sur une comptabilité où « Lucid », « lucid »,
+  « Lucid Trading » et « LUCID TRADING » se mêlent (les chiffres de la capture : une carte « Lucid Trading », $3,880 dépensés,
+  $4,884 reçus, 3 payouts) et rien n'est réécrit. Les tests qui lisaient l'ancienne orthographe à l'écran (`argent`, `coffre`,
+  `demostats`, `pftout`, `reinvest`, `swargent`) lisent le nom officiel.
 
 ### Création d'un compte depuis le comparateur (`wcf*`)
 

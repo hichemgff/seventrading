@@ -88,12 +88,13 @@ const sw=await p.evaluate(()=>{
   return {manque,noms,attendues};
 });
 ok(!sw.manque.length,'en Swing, toutes les formules que Cycles peut montrer au catalogue'+(sw.manque.length?' — manquent '+sw.manque.join(', '):''));
-ok(sw.attendues.every(n=>sw.noms.includes(n))&&!sw.noms.includes('Apex')&&!sw.noms.includes('Lucid'),
+ok(sw.attendues.every(n=>sw.noms.includes(n))&&!sw.noms.some(n=>/^(Apex|Lucid)/.test(n)),
   'Cycles du Swing : les firmes qui gardent la nuit, sans Apex ni Lucid ('+sw.noms.join(' · ')+')');
 await p.screenshot({path:S+'shots/pftout-swing-'+W+'.png'});
 await p.evaluate(()=>{jdModeChoisir('scalping',{sans:1})});await p.waitForTimeout(700);
 const sc=await p.evaluate(()=>[...document.querySelectorAll('.cy2-f .cy2-f-t b')].map(b=>b.textContent));
-ok(sc.includes('Apex')&&!sc.some(n=>/The5ers/.test(n)),'retour au Scalping : Apex revient, The5ers Futures repart ('+sc.length+' cartes)');
+// (une carte par firme, sous son nom officiel au comparateur : la carte « Apex » du catalogue d'origine se lit « Apex Trader Funding »)
+ok(sc.includes('Apex Trader Funding')&&!sc.some(n=>/The5ers/.test(n)),'retour au Scalping : Apex revient, The5ers Futures repart ('+sc.length+' cartes)');
 ok(natives===0,'aucune fenêtre native');
 console.log(errs.length?errs:'NO ERRORS');
 await fin();

@@ -112,13 +112,16 @@ function rvFirmes(d){
   var fid=function(nom){
     var k=String(nom||'').trim();if(!k||k==='—')return '';
     if(Object.prototype.hasOwnProperty.call(cache,k))return cache[k];
-    var f=null;try{f=typeof cpfPfTrouver==='function'?cpfPfTrouver(k):null}catch(e){}
+    // la firme canonique (jdFirmeCanon d'index.html : cpfPfCanon ne devine jamais entre deux firmes ; « Lucid » : lucid)
+    var f=null;try{f=typeof jdFirmeCanon==='function'?jdFirmeCanon(k).f:(typeof cpfPfTrouver==='function'?cpfPfTrouver(k):null)}catch(e){}
     return cache[k]=f?f.id:'k:'+(typeof firmKey==='function'?firmKey(k):k.toUpperCase());
   };
   Object.keys(cat).forEach(function(k){var g=cat[k];if(!g)return;var id=g.cpf&&g.cpf.f?g.cpf.f:fid(g.nom);if(id&&!noms[id])noms[id]=g.nom});
+  // Le nom d'une firme : son nom officiel au comparateur (« Lucid Trading », pas le « Lucid » du catalogue d'origine) ; une
+  // firme inconnue du comparateur, le nom de sa carte de Cycles, sinon tel qu'il est écrit.
   return {fid:fid,noms:noms,nomDe:function(id,nom){
-    if(noms[id])return noms[id];
     try{var f=(typeof cpfFirmes==='function'?cpfFirmes(true):[]).find(function(x){return x.id===id});if(f)return f.nom}catch(e){}
+    if(noms[id])return noms[id];
     return String(nom||'').trim()||id;
   }};
 }
@@ -262,7 +265,8 @@ function rvOptions(d,F){
     g.offres.forEach(function(o){
       var pr=rvR2(o.prix), t=Number(o.taille)||0;if(!(pr>0)||!(t>0))return;
       var tt=plan?(plan.p.tailles||[]).find(function(x){return +x.t===t}):null;
-      (O[id]=O[id]||[]).push({k:k,o:o.id,fid:id,nom:g.nom,gamme:g.gamme||'',taille:t,prix:pr,recur:!!g.recurrent,act:rvR2(o.activation),
+      // (la firme sous son nom officiel au comparateur, comme sa carte de Cycles : « Apex » se lit « Apex Trader Funding »)
+      (O[id]=O[id]||[]).push({k:k,o:o.id,fid:id,nom:F.nomDe(id,g.nom),gamme:g.gamme||'',taille:t,prix:pr,recur:!!g.recurrent,act:rvR2(o.activation),
         dd:Number(o.perteMax)||0,plein:rvR2(o.plein),prix5:rvR2(o.prix5),p:(g.cpf&&g.cpf.p)||'',cmax:plan?rvCmax(tt,plan.f):null,cmaxTxt:plan&&plan.f.comptesMax?String(plan.f.comptesMax):'',note:plan&&plan.p.note!=null?Number(plan.p.note):null});
     });
   });

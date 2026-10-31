@@ -462,7 +462,7 @@ function kalCompteMenu(ev){
   var liste=function(q){
     q=String(q||'').trim().toLowerCase();
     return grp.map(function(g){
-      var L=cles.filter(function(c){var a=A[c];return phase(a)===g[0]&&(!q||(String(nomCompte(a))+' '+(a.propFirm||'')).toLowerCase().indexOf(q)>=0)})
+      var L=cles.filter(function(c){var a=A[c];return phase(a)===g[0]&&(!q||(String(nomCompte(a))+' '+(a.propFirm||'')+' '+(a.propFirm&&typeof jdFirmeTexte==='function'?jdFirmeTexte(a.propFirm):'')).toLowerCase().indexOf(q)>=0)})
         .sort(function(x,y){return (A[x].state==='blown')-(A[y].state==='blown')||String(nomCompte(A[x])).localeCompare(String(nomCompte(A[y])))});
       if(!L.length)return '';
       return '<div class="kal-cpt-g">'+g[1]+'</div>'+L.map(function(c){var a=A[c];

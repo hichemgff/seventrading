@@ -17,6 +17,7 @@ var CPB_SECS=[['mois','calendar','Mois par mois'],['firmes','building_2','Par pr
   ['dep','cart','Détail des dépenses'],['pay','money_dollar_circle','Détail des payouts'],['docs','archivebox','Justificatifs du coffre-fort']];
 function cpbSf(n,c){return typeof jdSF==='function'?jdSF(n,c):''}
 /* Le compte d'une ligne par son nom (jamais l'identifiant interne d'un compte suivi), comme dans le journal. */
+function cpbFirme(f){var t=String(f==null?'':f).trim();if(!t)return '';return typeof cpFirmeNom==='function'?cpFirmeNom(t):t}
 function cpbCompte(v){return typeof cpjCompte==='function'?cpjCompte(v):String(v==null?'':v).trim()}
 
 function cpbAns(){
@@ -391,7 +392,7 @@ function cpbPieces(D){
   if(CPB.sec.dep){
     titre('Détail des dépenses',cpPlur(D.exp.length,'ligne'));
     if(D.exp.length)tab('det dep','<tr><th>Date</th><th>Prop firm</th><th>Compte</th><th>Libellé</th><th class="n">Montant</th><th class="n">En €</th></tr>',
-      D.exp.map(function(r){return '<tr><td>'+cpbDateCourte(r.date)+'</td><td>'+esc(r.propfirm||'—')+'</td><td>'+esc(cpbCompte(r.account)||'—')+'</td><td>'+esc(r.comment||cpbNature(r))+'</td>'
+      D.exp.map(function(r){return '<tr><td>'+cpbDateCourte(r.date)+'</td><td>'+esc(cpbFirme(r.propfirm)||'—')+'</td><td>'+esc(cpbCompte(r.account)||'—')+'</td><td>'+esc(r.comment||cpbNature(r))+'</td>'
         +n(cpbUsd(r.price))+n(cpbEur(r.price))+'</tr>'}),
       '<tr><td colspan="4">Total des dépenses</td>'+n(cpbUsd(S.spent))+n(cpbEur(S.spent))+'</tr>','Détail des dépenses');
     else bloc('<p class="cpb-vide">Aucune dépense sur la période.</p>');
@@ -401,7 +402,7 @@ function cpbPieces(D){
     titre('Détail des payouts',cpPlur(D.pay.length,'ligne'));
     if(D.pay.length)tab('det pay','<tr><th>Date</th><th>Prop firm</th><th>Compte</th><th class="n">Demandé</th><th class="n">Frais et part firme</th><th class="n">Reçu</th><th class="n">Reçu en €</th></tr>',
       D.pay.map(function(r){var b=Number(r.brut)||0, v=Number(r.amount)||0, c=cpbCompte(r.account)||(Array.isArray(r.comptes)?r.comptes.join(', '):'');
-        return '<tr><td>'+cpbDateCourte(r.date)+'</td><td>'+esc(r.propfirm||'—')+'</td><td>'+esc(c||'—')+'</td>'+n(b?cpbUsd(b):'—')+n(b?cpbUsd(b-v):'—')+n(cpbUsd(v))+n(cpbEur(v))+'</tr>'}),
+        return '<tr><td>'+cpbDateCourte(r.date)+'</td><td>'+esc(cpbFirme(r.propfirm)||'—')+'</td><td>'+esc(c||'—')+'</td>'+n(b?cpbUsd(b):'—')+n(b?cpbUsd(b-v):'—')+n(cpbUsd(v))+n(cpbEur(v))+'</tr>'}),
       '<tr><td colspan="5">Total reçu</td>'+n(cpbUsd(S.payout))+n(cpbEur(S.payout))+'</tr>','Détail des payouts');
     else bloc('<p class="cpb-vide">Aucun payout sur la période.</p>');
   }
@@ -410,7 +411,7 @@ function cpbPieces(D){
     titre('Justificatifs','coffre-fort');
     if(D.docs.length){
       tab('det docs','<tr><th>Date</th><th>Document</th><th>Prop firm</th><th>Nature</th><th class="n">Montant</th></tr>',
-        D.docs.map(function(v){return '<tr><td>'+cpbDateCourte(v.date)+'</td><td>'+esc(v.name||'—')+'</td><td>'+esc(v.propfirm||'—')+'</td><td>'+(v.doc==='facture'?'Facture d’achat':'Preuve de payout')+'</td>'
+        D.docs.map(function(v){return '<tr><td>'+cpbDateCourte(v.date)+'</td><td>'+esc(v.name||'—')+'</td><td>'+esc(cpbFirme(v.propfirm)||'—')+'</td><td>'+(v.doc==='facture'?'Facture d’achat':'Preuve de payout')+'</td>'
           +n(Number(v.amount)>0?cpbUsd(v.amount):'—')+'</tr>'}),'','Justificatifs');
       bloc('<p class="cpb-nt">Les fichiers sont conservés sur l’appareil du trader (coffre-fort Minotor) et peuvent être fournis sur demande.</p>','',6);
     }else bloc('<p class="cpb-vide">Aucun justificatif enregistré sur la période.</p>');
@@ -443,8 +444,8 @@ function cpbCsv(){
   var D=cpbDonnees(), c=function(v){v=String(v==null?'':v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
   var n=function(v){return (Number(v)||0).toFixed(2).replace('.',',')}, eu=function(v){return ((Number(v)||0)/(CPB.taux||1.13345)).toFixed(2).replace('.',',')};
   var L=[['Type','Date','Prop firm','Compte','Libellé','Demandé ($)','Montant ($)','Montant (€)']];
-  D.exp.forEach(function(r){L.push(['Dépense',r.date,r.propfirm,cpbCompte(r.account),r.comment||cpbNature(r),'',n(-(Number(r.price)||0)),eu(-(Number(r.price)||0))])});
-  D.pay.forEach(function(r){L.push(['Payout',r.date,r.propfirm,cpbCompte(r.account)||(Array.isArray(r.comptes)?r.comptes.join(', '):''),r.comment,Number(r.brut)>0?n(r.brut):'',n(r.amount),eu(r.amount)])});
+  D.exp.forEach(function(r){L.push(['Dépense',r.date,cpbFirme(r.propfirm),cpbCompte(r.account),r.comment||cpbNature(r),'',n(-(Number(r.price)||0)),eu(-(Number(r.price)||0))])});
+  D.pay.forEach(function(r){L.push(['Payout',r.date,cpbFirme(r.propfirm),cpbCompte(r.account)||(Array.isArray(r.comptes)?r.comptes.join(', '):''),r.comment,Number(r.brut)>0?n(r.brut):'',n(r.amount),eu(r.amount)])});
   L.sort(function(x,y){return x===L[0]?-1:y===L[0]?1:String(x[1]).localeCompare(String(y[1]))});
   var txt='﻿'+L.map(function(l){return l.map(c).join(';')}).join('\r\n');
   var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'}));

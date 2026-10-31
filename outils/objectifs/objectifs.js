@@ -122,7 +122,8 @@ function objNomPer(per,k){
 function objEtiq(per,c){return per==='week'?'S'+isoWeekNo(c):OBJ_MOIS[+c.slice(5,7)-1]}
 // Le mot géant du pupitre : « Semaine 42 » ou « Octobre ».
 function objMot(per,k){return per==='week'?'Semaine '+isoWeekNo(k):monthLabel(k).split(' ')[0]}
-function objFirmeNom(key){var f=(typeof goalFirms==='function'?goalFirms():[]).find(function(x){return x.key===key});return (f&&f.name)||key||''}
+function objFirmeCle(key){return key&&typeof firmGroupOf==='function'?(firmGroupOf(key)||key):(key||'')}
+function objFirmeNom(key){var k=objFirmeCle(key), f=(typeof goalFirms==='function'?goalFirms():[]).find(function(x){return x.key===k});return (f&&f.name)||(typeof jdFirmeTexte==='function'&&key?jdFirmeTexte(key):'')||key||''}
 function objDonnees(){return ensureRiskShape(ensureAccountingShape(getUserData()||{}))}
 /* Le monde affiché (outils/demo/) : le réel, ou les comptes démo — le sélecteur « Réel · Démo » du pupitre, qui ne se montre
    qu'à un membre qui a un compte démo (sinon, toujours le réel : la page est celle d'avant). Un objectif créé en vue « Démo »
@@ -302,7 +303,7 @@ function objNouveau(per,k,source,dir,label,target){
   return g;
 }
 // Les objectifs de la période d'avant qui ne sont pas encore dans celle-ci (même mesure, portée, sens).
-function objSig(g){return [g.source,g.firm||'',Number(g.size)||0,g.dir||'up',g.source==='manual'?String(g.label||'').trim().toLowerCase():''].join('|')}
+function objSig(g){return [g.source,objFirmeCle(g.firm),Number(g.size)||0,g.dir||'up',g.source==='manual'?String(g.label||'').trim().toLowerCase():''].join('|')}
 function objAReprendre(per,k,L){
   var ici=objDe(per,k,L).map(objSig);
   return objDe(per,objDecale(per,k,-1),L).filter(function(g){return ici.indexOf(objSig(g))<0});
@@ -967,9 +968,9 @@ function objCfgReglerHTML(){
   var F=objCfgFirmes(), mien=F.filter(function(f){return f.mien}), autres=F.filter(function(f){return !f.mien});
   var firmes=src.firm?'<div class="cpa-bloc"><div class="cpa-lab">Prop firm <i class="cpa-lab-i">'+(g.firm?'seulement '+esc(objFirmeNom(g.firm)):'toutes tes firmes')+'</i></div><div class="cpa-chips obj-fi">'
       +'<button type="button" class="cpa-chip'+(!g.firm?' on':'')+'" aria-pressed="'+(!g.firm)+'" onclick="objCfgChamp(\'firm\',\'\')">'+objIco('grille')+'Toutes</button>'
-      +mien.map(function(f){var on=g.firm===f.key;return '<button type="button" class="cpa-chip'+(on?' on':'')+'" aria-pressed="'+on+'" data-f="'+esc(f.key)+'" onclick="objCfgChamp(\'firm\',this.dataset.f)">'+fLogo(f.name,'sm')+esc(f.name)+'</button>'}).join('')
+      +mien.map(function(f){var on=objFirmeCle(g.firm)===f.key;return '<button type="button" class="cpa-chip'+(on?' on':'')+'" aria-pressed="'+on+'" data-f="'+esc(f.key)+'" onclick="objCfgChamp(\'firm\',this.dataset.f)">'+fLogo(f.name,'sm')+esc(f.name)+'</button>'}).join('')
       +'</div>'+(autres.length?'<div class="obj-autres"><select data-jd-firme aria-label="Une autre prop firm" onchange="if(this.value)objCfgChamp(\'firm\',this.value)"><option value="">Une autre prop firm…</option>'
-        +autres.map(function(f){return '<option value="'+esc(f.key)+'"'+(g.firm===f.key?' selected':'')+'>'+esc(f.name)+'</option>'}).join('')+'</select></div>':'')+'</div>':'';
+        +autres.map(function(f){return '<option value="'+esc(f.key)+'"'+(objFirmeCle(g.firm)===f.key?' selected':'')+'>'+esc(f.name)+'</option>'}).join('')+'</select></div>':'')+'</div>':'';
   var tailles=src.size?'<div class="cpa-bloc"><div class="cpa-lab">Taille du compte</div><div class="cpa-chips">'
       +'<button type="button" class="cpa-chip'+(!Number(g.size)?' on':'')+'" aria-pressed="'+(!Number(g.size))+'" onclick="objCfgChamp(\'size\',0)">Toutes</button>'
       +goalSizes(g.demo?'demo':'reel').map(function(n){var on=Number(g.size)===n;return '<button type="button" class="cpa-chip'+(on?' on':'')+'" aria-pressed="'+on+'" onclick="objCfgChamp(\'size\','+n+')">$'+(n/1000)+'K</button>'}).join('')+'</div></div>':'';

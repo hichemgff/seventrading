@@ -730,7 +730,9 @@ window.addEventListener('scroll',function(){if(CPT.menu&&Date.now()-CPT.menu.t>2
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&CPT.menu){var b=CPT.menu.btn;cptMenuFermer();if(b&&b.isConnected)b.focus();e.stopPropagation()}},true);
 
 /* ══ 4. La page ══ */
-function cptCompteTexte(E){return (E.nom+' '+E.n+' '+E.firme+' '+(E.size?cptK(E.size)+' '+Math.round(E.size/1000)+'k':'')).toLowerCase()}
+// La recherche lit aussi le nom officiel de la firme (« lucid trading » trouve un compte noté « Lucid »).
+function cptFirmeOff(f){return f&&typeof jdFirmeTexte==='function'?jdFirmeTexte(f):(f||'')}
+function cptCompteTexte(E){return (E.nom+' '+E.n+' '+E.firme+' '+(E.firme?cptFirmeOff(E.firme):'')+' '+(E.size?cptK(E.size)+' '+Math.round(E.size/1000)+'k':'')).toLowerCase()}
 function cptNorm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim()}
 function cptChercher(v){
   CPT.q=String(v||'');
@@ -1057,7 +1059,7 @@ function cptTeteHTML(){
 }
 function cptCle(E,col){
   if(E.X&&typeof swcCle==='function'){var v=swcCle(E,col);if(v!=null)return v}
-  return col==='nom'?E.nom.toLowerCase():col==='firme'?E.firme.toLowerCase():col==='etat'?({active:0,passed:1,blown:2})[E.st]:col==='solde'?E.solde:col==='pl'?E.total
+  return col==='nom'?E.nom.toLowerCase():col==='firme'?cptFirmeOff(E.firme).toLowerCase():col==='etat'?({active:0,passed:1,blown:2})[E.st]:col==='solde'?E.solde:col==='pl'?E.total
     :col==='prog'?E.pct:col==='reste'?(E.st==='active'?E.reste:Infinity):col==='seances'?E.nSe:col==='der'?String(E.der&&E.der.date||''):0;
 }
 function cptTrierNoms(l,E){

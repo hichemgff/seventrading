@@ -110,7 +110,7 @@ function swoGrp(A,k){var T=swoTic();if(!(k in T.g)){var a=A[k];T.g[k]=a?firmGrou
 // Les positions clôturées dans la portée d'un objectif (sa prop firm, sa taille) : les parts de ses comptes qui en sont ;
 // une position hors compte seulement sans portée.
 function swoFermees(g,d){
-  var A=d.accounts||{}, f=g.firm, z=Number(g.size)||0;
+  var A=d.accounts||{}, f=g.firm?firmGroupOf(g.firm):'', z=Number(g.size)||0;
   return swoBase(d,swoMonde(g)).map(function(x){
     if(x.hors)return f||z?null:{x:x,iso:x.iso,net:x.net,R:x.R};
     if(!f&&!z)return {x:x,iso:x.iso,net:x.net,R:x.R};

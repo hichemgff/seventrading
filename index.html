@@ -45145,13 +45145,13 @@ function mapxDonnees(){
   const nomsFirme={};
   firmIndex().list.forEach(function(f){nomsFirme[f.key]=f.name||f.key});
   const terrs={};
-  // La cle groupe (« APEX ») range les comptes ensemble ; le nom du
-  // formulaire (« Apex ») est ce qu'on affiche.
+  // La cle groupe (« APEX ») range les comptes ensemble ; le nom officiel
+  // du comparateur (« Apex Trader Funding ») est ce qu'on affiche.
   const brute=function(v){const s=String(v||'').trim();return /^[\s—–\-?]*$/.test(s)?'':s};
   const terr=function(firme){
     const f=brute(firme);
     const k=f?(firmGroupOf(f)||firmKey(f)):'';
-    if(!terrs[k])terrs[k]={cle:k,nom:k?(nomsFirme[k]||f):'Terres sans bannière',comptes:[],payouts:[],depenses:[],offres:[]};
+    if(!terrs[k])terrs[k]={cle:k,nom:k?(nomsFirme[k]||jdFirmeTexte(f)):'Terres sans bannière',comptes:[],payouts:[],depenses:[],offres:[]};
     return k;
   };
   // Toutes les enseignes de Propfirms sont sur la carte, meme
@@ -53333,11 +53333,14 @@ function spDonnees(uid){
 }
 /* Mes prop firms et « Trade depuis » : celles et ceux des comptes réels (un compte démo n'est jamais montré). */
 function spFirmesMoi(){
-  const l=[];
+  // une firme une fois, sous son nom officiel (« Lucid » et « Lucid Trading » : Lucid Trading)
+  const l=[], vus={};
   Object.values((getUserData()||{}).accounts||{}).forEach(function(a){
     if(estDemo(a))return;
     const f=String(a.propFirm||'').trim();
-    if(f&&f!=='—'&&l.indexOf(f)<0)l.push(f);
+    if(!f||f==='—')return;
+    const C=jdFirmeCanon(f), k=C.cle||f;
+    if(!vus[k]){vus[k]=1;l.push(C.nom||f)}
   });
   return l.slice(0,8);
 }
@@ -55471,18 +55474,23 @@ const SIM_TVA_DEFAUT=20;
    c'est au sein de la carte qu'on choisit laquelle. */
 function simGroupes(cat){
   const g={};
+  // Une carte par firme canonique, sous son nom officiel (« Lucid » du catalogue d'origine et « Lucid Trading » ne font
+  // qu'une carte, « Lucid Trading ») ; une gamme reliée suit la firme de sa formule ; un nom inconnu du comparateur, à part.
   Object.keys(cat).forEach(function(k){
-    const nom=cat[k].nom||k;
-    if(!g[nom])g[nom]={nom:nom,gammes:[]};
-    g[nom].gammes.push({k:k,f:cat[k]});
+    const nom=cat[k].nom||k, c=cat[k].cpf, C=c&&c.f?null:jdFirmeCanon(nom);
+    var cle='n:'+nom, aff=nom;
+    if(c&&c.f){const F=typeof cpfFirme==='function'?cpfFirme(c.f):null;
+      if(F){cle=firmKey(F.id);aff=String(F.nom||'').trim()||nom}else{const C2=jdFirmeCanon(nom);if(C2.id){cle=C2.cle;aff=C2.nom}}}
+    else if(C&&C.id){cle=C.cle;aff=C.nom}
+    if(!g[cle])g[cle]={nom:aff,gammes:[]};
+    g[cle].gammes.push({k:k,f:cat[k]});
   });
   // Les gammes d'une firme dans l'ordre de ses formules au comparateur.
   if(typeof cpfPfRang==='function')Object.keys(g).forEach(function(n){
     g[n].gammes=g[n].gammes.map(function(x,i){return {x:x,i:i,r:cpfPfRang(x.f)}})
       .sort(function(a,b){return a.r-b.r||a.i-b.i}).map(function(o){return o.x});
   });
-  return Object.keys(g).sort(function(a,b){return a.localeCompare(b)})
-    .map(function(n){return g[n]});
+  return Object.keys(g).map(function(n){return g[n]}).sort(function(a,b){return a.nom.localeCompare(b.nom)});
 }
 /* Ce que la carte montre en ce moment. C'est un etat d'affichage, pas une
    donnee : il ne se sauvegarde pas, il ne fait que decider quelle taille est
@@ -55535,7 +55543,7 @@ function simParc(){
   Object.keys(data.accounts||{}).forEach(function(n){
     const a=data.accounts[n];
     if(!a||estDemo(a))return;
-    const k=firmRoot(firmKey(a.propFirm||''),idx.keys);
+    const k=firmGroupOf(a.propFirm||'');   // la firme canonique : « Lucid » et « Lucid Trading » ne font qu'une
     if(!k)return;
     if(!parc[k])parc[k]={total:0,actifs:0,passes:0,crames:0,archives:0,phases:{challenge:0,funded:0}};
     const p=parc[k], e=a.state||'active';
@@ -55550,7 +55558,7 @@ function simParc(){
     }
   });
   return {parc:parc,idx:idx,
-    de:function(nom){return parc[firmRoot(firmKey(nom),idx.keys)]||null}};
+    de:function(nom){return parc[firmGroupOf(nom)]||null}};
 }
 
 /* Les prix des prop firms tombent rarement rond : 24,90 affiche « 25 » se
@@ -60434,6 +60442,32 @@ function goalSrc(id){return GOAL_SOURCES.find(function(s){return s.id===id})||GO
 function fNom(n,c){return typeof jdNomFirme==='function'?jdNomFirme(n,c):esc(n)}
 function fLogo(n,c){return typeof jdLogoHTML==='function'?jdLogoHTML(n,c):''}
 function firmKey(s){return String(s==null?'':s).toUpperCase().replace(/[^A-Z0-9]/g,'')}
+/* ═══ LA FIRME CANONIQUE ═══
+   Une même prop firm s'écrit de plusieurs façons d'une saisie à l'autre (la liste du formulaire dit « Lucid », le comparateur
+   « Lucid Trading », un import « LUCID TRADING ») : rangées à part, elles faussaient les calculs (demande de l'utilisateur,
+   31 octobre 2026 : « toutes les dépenses Lucid, intègre-les dans Lucid Trading, car c'est la même prop firm »). Un nom saisi
+   n'importe comment donne la firme du comparateur (cpfPfCanon, outils/comparateur/cpf-pf.js : la lecture de cpfPfTrouver qui ne
+   devine jamais entre deux firmes), SA clé — la clé à plat de son identifiant (« LUCID », « TPT », « THE5ERSFUTURES ») : la même
+   pour tous ses noms, jamais celle d'une autre firme, et qui redonne la firme quand on la relit — et SON NOM OFFICIEL (« Lucid
+   Trading »). Un nom inconnu du comparateur garde sa clé à plat (firmKey) et son orthographe, comme avant. Rien n'est réécrit dans
+   les données d'un membre : on regroupe et on affiche. Mémorisé tant que le comparateur ne change pas (_jdFirme.v le dit à
+   firmIndex). Chaque section passe par là pour ranger par firme : la comptabilité (cpFirmeCle), le bilan, le coffre-fort, les
+   Statistiques et les Objectifs (firmGroupOf, goalFirms), l'Empire (mapxDonnees), Cycles (simParc, simGroupes) et Réinvestir,
+   la Communauté, l'admin, le Swing. */
+var _jdFirme={src:null,n:0,p:false,v:0,m:{}};
+function jdFirmeCanon(nom){
+  var s=String(nom==null?'':nom).trim();
+  var src=null;try{src=typeof cpfDonnees==='function'?cpfDonnees():null}catch(_){src=null}
+  var n=src&&src.firmes?src.firmes.length:0, p=typeof cpfPfCanon==='function';
+  if(_jdFirme.src!==src||_jdFirme.n!==n||_jdFirme.p!==p){_jdFirme.src=src;_jdFirme.n=n;_jdFirme.p=p;_jdFirme.v++;_jdFirme.m={}}
+  if(Object.prototype.hasOwnProperty.call(_jdFirme.m,s))return _jdFirme.m[s];
+  var f=null;if(s&&p){try{f=cpfPfCanon(s)}catch(_){f=null}}
+  var o=f&&f.id?{cle:firmKey(f.id),nom:String(f.nom||'').trim()||s,id:f.id,f:f}:{cle:firmKey(s),nom:s,id:'',f:null};
+  return (_jdFirme.m[s]=o);
+}
+function jdFirmeCle(nom){return jdFirmeCanon(nom).cle}
+function jdFirmeTexte(nom){return jdFirmeCanon(nom).nom}
+function jdFirmeVersion(){jdFirmeCanon('');return _jdFirme.v}
 // Le vocabulaire des prop firms est celui du formulaire de creation de compte.
 function firmCatalog(){
   return Array.prototype.map.call(document.querySelectorAll('#propfirm-list option'),
@@ -60481,30 +60515,39 @@ function firmIndex(){
   data.accounting.expenses.forEach(function(r){if(r.propfirm)raw.push(r.propfirm)});
   data.accounting.payouts.forEach(function(r){if(r.propfirm)raw.push(r.propfirm)});
   const cat=firmCatalog();
-  const sig=cat.join('|')+'##'+raw.join('|');
+  const sig=jdFirmeVersion()+'##'+cat.join('|')+'##'+raw.join('|');
   if(_firmCache&&_firmCache.sig===sig)return _firmCache;
-  const keys=[];
-  cat.concat(raw).forEach(function(v){const k=firmKey(v);if(k&&keys.indexOf(k)<0)keys.push(k)});
-  // Une entree par enseigne effectivement presente, nommee comme au formulaire.
+  // keys : toutes les clés à plat (comme avant) ; inconnues : celles des noms que le comparateur ne connaît pas, les seules
+  // qui se rangent encore sous la plus courte qui les préfixe (firmRoot).
+  const keys=[], inconnues=[];
+  cat.concat(raw).forEach(function(v){const k=firmKey(v);if(!k)return;if(keys.indexOf(k)<0)keys.push(k);if(!jdFirmeCanon(v).id&&inconnues.indexOf(k)<0)inconnues.push(k)});
+  const groupe=function(v){const C=jdFirmeCanon(v);return C.id?C.cle:firmRoot(firmKey(v),inconnues)};
+  // Une entree par enseigne effectivement presente : la firme du comparateur sous son nom officiel.
   const groups={};
   raw.forEach(function(v){
-    const k=firmKey(v); if(!k)return;
-    const r=firmRoot(k,keys);
-    if(!groups[r])groups[r]={key:r,name:String(v).trim()};
+    const r=groupe(v); if(!r)return;
+    if(!groups[r])groups[r]={key:r,name:jdFirmeTexte(v)};
   });
   // Toute la liste du formulaire est proposee, meme sans compte encore ouvert :
   // un objectif se fixe aussi sur une prop firm qu'on n'a pas encore touchee.
   cat.forEach(function(v){
-    const r=firmRoot(firmKey(v),keys);
+    const r=groupe(v); if(!r)return;
     groups[r]=groups[r]||{key:r,name:''};
-    groups[r].name=String(v).trim();   // l'orthographe du formulaire prime
+    groups[r].name=jdFirmeCanon(v).id?jdFirmeTexte(v):String(v).trim();   // le nom officiel du comparateur, sinon l'orthographe du formulaire
   });
-  const idx={sig:sig,keys:keys,list:Object.keys(groups).map(function(k){return groups[k]})
+  const idx={sig:sig,keys:keys,inconnues:inconnues,list:Object.keys(groups).map(function(k){return groups[k]})
     .sort(function(a,b){return a.name.localeCompare(b.name)})};
   _firmCache=idx; return idx;
 }
 function goalFirms(){return firmIndex().list}
-function firmGroupOf(v){const idx=firmIndex();return firmRoot(firmKey(v),idx.keys)}
+/* La clé de groupe d'une firme (Objectifs, Statistiques, Empire, Cycles) : celle de la firme canonique ; un nom inconnu du
+   comparateur, sous la clé inconnue la plus courte qui le préfixe, comme avant. Une clé de groupe se relit elle-même : un objectif
+   d'avant (« TAKEPROFITTRADER », « APEX ») se compare par firmGroupOf des deux côtés (goalMatch). */
+function firmGroupOf(v){
+  const C=jdFirmeCanon(v);if(C.id)return C.cle;
+  const k=firmKey(v);if(!k)return '';
+  return firmRoot(k,firmIndex().inconnues);
+}
 /* Les tailles proposees : celles du carnet, plus les tailles courantes du
    marche. Sans ces dernieres, on ne pourrait viser un $150K qu'apres en
    avoir deja ouvert un — or c'est justement avant qu'on s'en fixe l'objectif.
@@ -60516,7 +60559,8 @@ function goalSizes(m){
   return Object.keys(seen).map(Number).sort(function(a,b){return a-b});
 }
 function goalMatch(g,firm,size){
-  if(g.firm&&firmGroupOf(firm)!==g.firm)return false;
+  // la clé de l'objectif relue elle aussi : un objectif d'avant garde sa clé d'alors (« TAKEPROFITTRADER »), rien n'est réécrit
+  if(g.firm&&firmGroupOf(firm)!==firmGroupOf(g.firm))return false;
   if(g.size&&Number(size||0)!==Number(g.size))return false;
   return true;
 }
@@ -60703,7 +60747,8 @@ function goalCard(g){
   const pct=tgt>0?Math.max(0,Math.min(100,(g.dir==='down'?(tgt?val/tgt:0):val/tgt)*100)):0;
   const P=goalPace(g);
   const firms=goalFirms(), sizes=goalSizes();
-  const fname=(firms.find(function(f){return f.key===g.firm})||{}).name;
+  const gfk=g.firm?firmGroupOf(g.firm):'';   // la clé d'un objectif d'avant, relue (rien n'est réécrit)
+  const fname=(firms.find(function(f){return f.key===gfk})||{}).name;
 
   // portee : ce que l'objectif compte exactement, en clair.
   var chips='<span class="goal-chip key">'+esc(src.name)+'</span>';
@@ -60801,7 +60846,7 @@ function goalCard(g){
     if(src.firm){
       cfg+='<div class="goal-row"><label>Prop firm</label><select class="goal-sel" data-jd-firme onchange="editGoal(\''+g.id+'\',\'firm\',this.value)">'
         +'<option value="">Toutes</option>'
-        +firms.map(function(f){return '<option value="'+esc(f.key)+'"'+(f.key===g.firm?' selected':'')+'>'+esc(f.name)+'</option>'}).join('')
+        +firms.map(function(f){return '<option value="'+esc(f.key)+'"'+(f.key===gfk?' selected':'')+'>'+esc(f.name)+'</option>'}).join('')
         +'</select></div>';
     }
     if(src.size){
@@ -61003,7 +61048,7 @@ function statsCalc(per){
     if(!jdMondeOk(a,monde))return;
     const firme=(a.propFirm&&a.propFirm!=='—')?firmGroupOf(a.propFirm):'';
     const cleF=firme||'—', cleT=Number(a.size)||0;
-    if(!firmes[cleF])firmes[cleF]={nom:a.propFirm||'À renseigner',passes:0,crames:0,actifs:0};
+    if(!firmes[cleF])firmes[cleF]={nom:firme?jdFirmeTexte(a.propFirm):(a.propFirm||'À renseigner'),passes:0,crames:0,actifs:0};
     if(!tailles[cleT])tailles[cleT]={taille:cleT,passes:0,crames:0,actifs:0,net:0,jours:0};
     const F=firmes[cleF], T=tailles[cleT];
     // Les seances datees du compte, les deux phases melees : un funded
@@ -61329,7 +61374,7 @@ function statsCalc(per){
   });
   const touchR=function(f){
     const k=f?firmGroupOf(f):'—';
-    if(!roi[k])roi[k]={nom:f||'Sans prop firm',dep:0,pay:0,nDep:0,nPay:0};
+    if(!roi[k])roi[k]={nom:f?jdFirmeTexte(f):'Sans prop firm',dep:0,pay:0,nDep:0,nPay:0};
     return roi[k];
   };
   regE.forEach(function(r){
@@ -61486,7 +61531,7 @@ function renderGoals(){
   data.goals.forEach(function(g){
     if(!g.periodKey){g.periodKey=g.period==='week'?mondayOf(parisNow()):todayISO().slice(0,7);patched=true}
     if(g.firm===undefined){g.firm='';patched=true}
-    if(g.firm){const r=firmRoot(g.firm,firmIndex().keys);if(r!==g.firm){g.firm=r;patched=true}}
+    // (la clé de firme d'un objectif n'est plus réécrite : goalMatch et l'affichage la relisent par firmGroupOf, 31 octobre 2026)
     if(g.size===undefined){g.size=0;patched=true}
     if(!g.dir){g.dir=goalSrc(g.source).dir;patched=true}
     if(g.source==='manual'&&!g.log){
@@ -65786,6 +65831,40 @@ function cpfPfTrouver(nom){
   for(var h=0;h<F.length;h++){if(cpfPfNorm(F[h].nom).indexOf(n)===0)return F[h]}
   return surnom(0);
 }
+/* La firme canonique d'un nom saisi, celle qui sert à regrouper (jdFirmeCanon d'index.html ; demande de l'utilisateur, 31 octobre
+   2026 : « toutes les dépenses Lucid, intègre-les dans Lucid Trading, car c'est la même prop firm, ça fausse les calculs »).
+   La lecture de cpfPfTrouver, sans jamais deviner entre deux firmes : un nom regroupé à tort réunirait deux firmes distinctes.
+   Le nom exact ou l'identifiant (« LUCID » : lucid ; « THE5ERSFUTURES » : the5ers-futures) ; puis le nom de firme le plus long
+   qui ouvre le texte (« Lucid Trading Flex », « FTMO Futures 100K » : FTMO Futures, pas FTMO), sauf un surnom plus long qui passe
+   devant (« FundedNext CFD ») ; puis LA firme dont le nom commence par le texte, quatre caractères au moins (« Lucid » : Lucid
+   Trading ; « Take Profit » : Take Profit Trader) ; puis les surnoms, le plus long d'abord (« Alpha Capital », « MFFU », « TPT »).
+   « Top » (Topstep, Top One Futures, Top One Trader), « Blue », « Funded », « The Trading » : aucune — le nom reste à part, à sa
+   clé à plat. « Funded Next » et « FundedNext » (la firme de CFD) ont le même nom à plat : la première, comme partout. */
+var CPF_PF_ALIAS_K=null;
+function cpfPfCanon(nom){
+  var n=cpfPfNorm(nom); if(!n)return null;
+  var F=cpfDonnees().firmes||[];
+  for(var e=0;e<F.length;e++){if(n===cpfPfNorm(F[e].nom)||n===cpfPfNorm(F[e].id))return F[e]}
+  var best=null, bl=0;
+  for(var i=0;i<F.length;i++){var fn=cpfPfNorm(F[i].nom);if(fn&&n.indexOf(fn)===0&&fn.length>bl){best=F[i];bl=fn.length}}
+  if(!CPF_PF_ALIAS_K||CPF_PF_ALIAS_K.n!==Object.keys(CPF_PF_ALIAS).length){
+    CPF_PF_ALIAS_K=Object.keys(CPF_PF_ALIAS).sort(function(a,b){return b.length-a.length});CPF_PF_ALIAS_K.n=CPF_PF_ALIAS_K.length}
+  var K=CPF_PF_ALIAS_K;
+  var surnom=function(min){
+    for(var q=0;q<K.length;q++)if(K[q].length>min&&n.indexOf(K[q])===0){
+      var ids=[].concat(CPF_PF_ALIAS[K[q]]);
+      for(var x=0;x<ids.length;x++)for(var j=0;j<F.length;j++)if(F[j].id===ids[x])return F[j];
+    }
+    return null;
+  };
+  if(best)return surnom(bl)||best;
+  if(n.length>=4){
+    var seule=null, nb=0;
+    for(var h=0;h<F.length;h++){if(cpfPfNorm(F[h].nom).indexOf(n)===0){nb++;seule=F[h]}}
+    if(nb===1)return seule;
+  }
+  return surnom(0);
+}
 function cpfPfPlan(l){
   if(!l||!l.f)return null;
   var f=(cpfDonnees().firmes||[]).find(function(x){return x.id===l.f}); if(!f)return null;
@@ -66149,6 +66228,16 @@ function admNorm(s){return String(s||'').toLowerCase().normalize('NFD').replace(
 var admAlias={tpt:'tpt',takeprofit:'tpt',mff:'mff',ffn:'ffn',fn:'fundednext',fundednext:'fundednext',alpha:'alpha',apex:'apex',lucid:'lucid',topstep:'topstep',tradeify:'tradeify',tradeday:'tradeday',bulenox:'bulenox',phidias:'phidias'};
 function admFirme(nom){
   var n=admNorm(nom); if(!n)return {id:'_',nom:'Sans firme'};
+  // La firme canonique d'index.html (jdFirmeCanon → cpfPfCanon) : « Lucid » et « Lucid Trading » ne font qu'une, et deux firmes
+  // distinctes ne se confondent plus (la lecture d'avant, qui prenait la première firme dont le nom commence par le texte, rangeait
+  // « The5ers » chez The5ers Futures, « Tradeify 247 » chez Tradeify, « FTMO Futures » chez FTMO). Un nom qu'elle ne connaît pas :
+  // les surnoms de l'admin (« FN »), sinon à part, comme avant.
+  if(typeof jdFirmeCanon==='function'){
+    var C=jdFirmeCanon(nom);if(C.f)return {id:C.f.id,nom:C.f.nom,f:C.f};
+    var F0=(cpfDonnees().firmes||[]);
+    for(var k0 in admAlias)if(n.indexOf(k0)===0){var g0=F0.find(function(x){return x.id===admAlias[k0]});if(g0)return {id:g0.id,nom:g0.nom,f:g0}}
+    return {id:'x-'+n,nom:String(nom).trim()};
+  }
   var F=(cpfDonnees().firmes||[]);
   for(var i=0;i<F.length;i++){var f=F[i],fn=admNorm(f.nom);if(n===fn||n===f.id||fn.indexOf(n)===0||n.indexOf(fn)===0)return {id:f.id,nom:f.nom,f:f}}
   for(var k in admAlias)if(n.indexOf(k)===0){var g=F.find(function(x){return x.id===admAlias[k]});if(g)return {id:g.id,nom:g.nom,f:g}}
@@ -68447,6 +68536,12 @@ function cpComptesDuMonde(data,m){
   return o;
 }
 function cpCle(nom){var k=typeof firmKey==='function'?firmKey(nom):String(nom||'').toUpperCase();return k||'_'}
+/* La firme d'une ligne, pour ranger par firme (les cartes « Par prop firm », le filtre et le menu du journal, les lots, le lien
+   d'un achat à son compte) : la firme canonique d'index.html (jdFirmeCanon) — « Lucid », « LUCID TRADING » et « Lucid Trading »
+   ne font qu'une, sous la clé de la firme du comparateur et son nom officiel ; un nom inconnu, sa clé à plat (cpCle) et son
+   orthographe, comme avant. cpCle reste la clé à plat d'un texte (la lecture des captures et des factures, ajout.js). */
+function cpFirmeCle(nom){var k=typeof jdFirmeCle==='function'?jdFirmeCle(nom):'';return k||cpCle(nom)}
+function cpFirmeNom(nom){var t=String(nom==null?'':nom).trim();if(!t)return '';return (typeof jdFirmeTexte==='function'?jdFirmeTexte(t):'')||t}
 function cpPlur(n,s,p){return n+' '+(n>1?(p||s+'s'):s)}
 function cpMoisCourt(k){
   var d=new Date(k+'-01T00:00:00');
@@ -68553,12 +68648,12 @@ function cpRattraperLiens(data){
     if(!e||(e.cle&&A[e.cle]))return;
     var v=String(e.account||'').trim();
     if(!v||A[v]||parNom[v.toLowerCase()]||!cpAchat(e)||!(Number(e.price)>0))return;
-    var f=cpCle(e.propfirm), d=String(e.date||'').slice(0,10);
+    var f=cpFirmeCle(e.propfirm), d=String(e.date||'').slice(0,10);
     var C=Object.keys(A).filter(function(k){
       var a=A[k];if(!a||pris[k]||String(a.createdAt||'').slice(0,10)!==d)return false;
       if(a.phase==='funded'&&a.sourceChallengeName&&A[a.sourceChallengeName])return false;   // un financé né d'un challenge ne s'achète pas
       var F=typeof cpaFirmeDe==='function'?cpaFirmeDe(a.propFirm):null;
-      return cpCle(F?F.nom:a.propFirm)===f||cpCle(a.propFirm)===f;
+      return cpFirmeCle(F?F.nom:a.propFirm)===f||cpFirmeCle(a.propFirm)===f;
     });
     if(C.length===1){e.cle=C[0];e.account=nm(C[0]);pris[C[0]]=1;ch=true}
   });
@@ -68684,7 +68779,7 @@ function cpStatutFocus(){var t=document.querySelector('#cpj-ov.on .cp-stp')||doc
 /* Les comptes suivis de la même firme qui n'ont pas encore leur ligne d'achat :
    relier la ligne à l'un d'eux fait suivre le statut tout seul. */
 function cpReliables(r){
-  var data=getUserData()||{}, A=data.accounts||{}, k=cpCle(r.propfirm), pris={};
+  var data=getUserData()||{}, A=data.accounts||{}, k=cpFirmeCle(r.propfirm), pris={};
   (data.accounting.expenses||[]).forEach(function(e){if(e.account)pris[String(e.account).trim().toLowerCase()]=1;if(e.cle)pris[String(e.cle).toLowerCase()]=1});
   return Object.keys(A).filter(function(n){
     var a=A[n];if(!a||cpDemo(a))return false;   // un compte démo n'a pas d'achat à relier
@@ -68692,7 +68787,7 @@ function cpReliables(r){
     var nm=typeof nomCompte==='function'?nomCompte(a):n;
     if(pris[String(nm).toLowerCase()]||pris[n.toLowerCase()])return false;
     var F=typeof cpaFirmeDe==='function'?cpaFirmeDe(a.propFirm):null;
-    return !k||k==='_'||cpCle(F?F.nom:a.propFirm)===k||cpCle(a.propFirm)===k;
+    return !k||k==='_'||cpFirmeCle(F?F.nom:a.propFirm)===k||cpFirmeCle(a.propFirm)===k;
   }).slice(0,6);
 }
 function cpRelierHTML(r){
@@ -68726,8 +68821,8 @@ function cpStats(exp,pay){
   var data=getUserData()||{}, I=cpIndexComptes(data);
   var S={spent:0,payout:0,achats:0,val:0,paid:0,cours:0,cram:0,sans:0,nPay:pay.length,demande:0,approx:false,firmes:{}};
   var F=function(nom){
-    var k=cpCle(nom);
-    return S.firmes[k]||(S.firmes[k]={cle:k,nom:String(nom||'').trim(),spent:0,payout:0,achats:0,val:0,paid:0,nPay:0});
+    var k=cpFirmeCle(nom);
+    return S.firmes[k]||(S.firmes[k]={cle:k,nom:cpFirmeNom(nom),spent:0,payout:0,achats:0,val:0,paid:0,nPay:0});
   };
   exp.forEach(function(e){
     var f=F(e.propfirm), v=Number(e.price)||0;
@@ -69140,7 +69235,7 @@ function cpLier(host){
 function cpGroupeCle(r){
   if(r.lot)return 'L'+r.lot;
   if(r.price==null)return '';
-  return 'A'+(r.date||'')+'|'+cpCle(r.propfirm)+'|'+(Number(r.price)||0)+'|'+String(r.comment||'').trim().toLowerCase();
+  return 'A'+(r.date||'')+'|'+cpFirmeCle(r.propfirm)+'|'+(Number(r.price)||0)+'|'+String(r.comment||'').trim().toLowerCase();
 }
 var CP_LOTS={};
 
@@ -69202,17 +69297,17 @@ function cpPlus(kind,n){CP[kind].n=n?CP[kind].n+n:1e6;cpJournal(kind)}
 function cpCsv(kind){
   var st=CP[kind], L=cpLignes(kind), q=String(st.q||'').trim().toLowerCase();
   var f=function(r){
-    if(st.firme&&cpCle(r.propfirm)!==st.firme)return false;
-    return !q||[r.propfirm,r.account,cpjCompte(r.account),r.comment,r.date,r.price,r.amount,r.brut].some(function(v){return String(v==null?'':v).toLowerCase().indexOf(q)>=0});
+    if(st.firme&&cpFirmeCle(r.propfirm)!==st.firme)return false;
+    return !q||[r.propfirm,cpFirmeNom(r.propfirm),r.account,cpjCompte(r.account),r.comment,r.date,r.price,r.amount,r.brut].some(function(v){return String(v==null?'':v).toLowerCase().indexOf(q)>=0});
   };
   var c=function(v){v=String(v==null?'':v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
   var n=function(v){return (Number(v)||0).toFixed(2).replace('.',',')};
   var lignes, I=window.CP_IDX=cpIndexComptes(getUserData()||{});
   if(st.ong==='pay')lignes=[['Date','Prop firm','Compte','Demandé ($)','Reçu ($)','Frais ($)','Statut','Reçu le','Commentaire']].concat(L.attP.concat(L.pay).filter(f).map(function(r){
-    var b=Number(r.brut)||0;return [r.date,r.propfirm,cpjCompte(r.account),b?n(b):'',n(r.amount),b?n(b-(Number(r.amount)||0)):'',cpAttente(r)?'En attente':'Reçu',cpAttente(r)?'':r.recuLe||'',r.comment]}));
+    var b=Number(r.brut)||0;return [r.date,cpFirmeNom(r.propfirm),cpjCompte(r.account),b?n(b):'',n(r.amount),b?n(b-(Number(r.amount)||0)):'',cpAttente(r)?'En attente':'Reçu',cpAttente(r)?'':r.recuLe||'',r.comment]}));
   else lignes=[['Date','Prop firm','Compte','Prix ($)','Statut','Commentaire']].concat(L.exp.filter(f).map(function(r){
     var x=cpAchat(r)?cpIssue(I,r):{etat:'act'};
-    return [r.date,r.propfirm,cpjCompte(r.account),n(r.price),x.etat==='act'?CP_NATURES[cpNature(r)]:x.etat?CP_ETATS[x.etat][0]+(x.lie?' (compte)':''):'',r.comment]}));
+    return [r.date,cpFirmeNom(r.propfirm),cpjCompte(r.account),n(r.price),x.etat==='act'?CP_NATURES[cpNature(r)]:x.etat?CP_ETATS[x.etat][0]+(x.lie?' (compte)':''):'',r.comment]}));
   var txt='﻿'+lignes.map(function(l){return l.map(c).join(';')}).join('\r\n');
   var per=kind==='m'?currentMonth:(CP.g.per==='tout'?'tout':CP.g.per==='12'?'12-mois':CP.g.per);
   var lien=document.createElement('a');
@@ -69293,7 +69388,7 @@ function cpjPointsHTML(rows){
 /* Le titre, la ligne du dessous et le montant d'une unité. */
 function cpjInfos(u,o){
   o=o||{};
-  var r=u.rows[0], lot=u.rows.length>1, F=String(r.propfirm||'').trim(), d=cpjDateCourte(r.date,o.annee), X={sous:[],mtS:'',etat:null,pts:''};
+  var r=u.rows[0], lot=u.rows.length>1, F=cpFirmeNom(r.propfirm), d=cpjDateCourte(r.date,o.annee), X={sous:[],mtS:'',etat:null,pts:''};
   if(u.t==='pay'){
     var grp=typeof cptaGroupe==='function'&&cptaGroupe(r), v=Number(r.amount)||0, b=Number(r.brut)||0;
     X.titre=grp?(String(r.comment||'').trim().split(' · split')[0]||'Payout groupé'):'Payout · '+(cpjCompte(r.account)||F||'—');
@@ -69381,9 +69476,9 @@ function cpJournal(kind){
   var st=CP.g, L=cpLignes('g');
   var q=String(st.q||'').trim().toLowerCase();
   var filtre=function(r){
-    if(st.firme&&cpCle(r.propfirm)!==st.firme)return false;
+    if(st.firme&&cpFirmeCle(r.propfirm)!==st.firme)return false;
     if(!q)return true;
-    return [r.propfirm,r.account,cpjCompte(r.account),r.comment,r.date,r.price,r.amount,r.brut].some(function(v){return String(v==null?'':v).toLowerCase().indexOf(q)>=0});
+    return [r.propfirm,cpFirmeNom(r.propfirm),r.account,cpjCompte(r.account),r.comment,r.date,r.price,r.amount,r.brut].some(function(v){return String(v==null?'':v).toLowerCase().indexOf(q)>=0});
   };
   // Les payouts qui attendent : toutes périodes (l'argent en route, c'est maintenant), en tête de l'onglet Payouts.
   var exp=L.exp.filter(filtre), pay=L.pay.filter(filtre), att=L.att.filter(filtre), payO=st.ong==='pay';
@@ -69392,7 +69487,7 @@ function cpJournal(kind){
     return '<button type="button" role="tab" class="'+o[0]+(st.ong===o[0]?' on':'')+'" aria-selected="'+(st.ong===o[0])+'" onclick="cpOnglet(\'g\',\''+o[0]+'\')">'+o[1]+'<em>'+o[2]+'</em></button>';
   }).join('');
   // La firme : « Toutes les firmes » ouvre la liste des firmes de la période ; une firme choisie se retire d'un clic.
-  var nomF=st.firme?((L.exp.concat(L.pay).find(function(r){return cpCle(r.propfirm)===st.firme})||{}).propfirm||'Sans prop firm'):'';
+  var nomF=st.firme?(cpFirmeNom((L.exp.concat(L.pay).find(function(r){return cpFirmeCle(r.propfirm)===st.firme})||{}).propfirm)||'Sans prop firm'):'';
   host.querySelector('[data-slot=puce]').innerHTML='<button type="button" class="cp-btn sm cpj-fb'+(st.firme?' on':'')+'" aria-haspopup="menu" onclick="cpjFirmeMenu(event)">'
       +(st.firme?(fLogo(nomF,'sm')||'')+esc(nomF):cpSf('building_2')+'Toutes les firmes')+(cpSf('chevron_down','cpj-fb-c')||'')+'</button>'
     +(st.firme?'<button type="button" class="cp-puce-x" onclick="cpFirme(\'g\',\'\')" aria-label="Retirer le filtre de la firme" data-tip="Retirer le filtre">'+(cpSf('xmark')||'×')+'</button>':'');
@@ -69438,7 +69533,7 @@ function cpjFirmeMenu(ev){
   ev.stopPropagation();
   var vieux=document.getElementById('cp-stm');if(vieux){var meme=vieux.dataset.id==='firmes';if(vieux._fini)vieux._fini();else vieux.remove();if(meme)return}
   var L=cpLignes('g'), F={};
-  L.exp.concat(L.pay).forEach(function(r){var k=cpCle(r.propfirm);if(!F[k])F[k]={k:k,nom:String(r.propfirm||'').trim()||'Sans prop firm',n:0};F[k].n++});
+  L.exp.concat(L.pay).forEach(function(r){var k=cpFirmeCle(r.propfirm);if(!F[k])F[k]={k:k,nom:cpFirmeNom(r.propfirm)||'Sans prop firm',n:0};F[k].n++});
   var liste=Object.keys(F).map(function(k){return F[k]}).sort(function(a,b){return b.n-a.n||a.nom.localeCompare(b.nom)});
   var m=document.createElement('div');
   m.id='cp-stm';m.className='cp-stm cpj-fm';m.dataset.id='firmes';m.setAttribute('role','menu');m.setAttribute('data-casse','non');
@@ -69634,7 +69729,7 @@ function cpjFeuilleHTML(ov){
   var r=cpjRow(J.t,J.id);if(!r)return '';
   var d=J.d, pay=J.t==='pay', F=String(d.propfirm||'').trim(), dl=cpjDateLongue(d.date), na=pay?'':cpNature(r), rb=na==='rembourse';
   var grp=pay&&typeof cptaGroupe==='function'&&cptaGroupe(r);
-  var titre=pay?(grp?(String(r.comment||'').trim().split(' · split')[0]||'Payout groupé'):'Payout · '+(cpjCompte(d.account)||F||'—')):(String(d.comment||'').trim()||F||'Dépense');
+  var Fn=cpFirmeNom(F), titre=pay?(grp?(String(r.comment||'').trim().split(' · split')[0]||'Payout groupé'):'Payout · '+(cpjCompte(d.account)||Fn||'—')):(String(d.comment||'').trim()||Fn||'Dépense');
   var h='<div class="cpj-f'+(ov?' ov':'')+'"'+att+' data-lx="non">'+cpjTete(titre,(pay?'Payout':rb?'Remboursement':'Dépense')+(dl?' du '+dl:''),F,J.retour,0)+'<div class="cpj-f-c">';
   if(!pay){
     h+='<div class="cpj-gr-t">La dépense</div><div class="cpj-gr">'
@@ -69734,7 +69829,7 @@ function cpjFrais(){
 function cpjLotHTML(ov,att){
   var J=CPJ, R=cpjLotRows(J.ids||[]);if(!R.length)return '';
   var r=R[0], F=String(r.propfirm||'').trim(), tot=R.reduce(function(s,x){return s+(Number(x.price)||0)},0), dl=cpjDateLongue(r.date);
-  var titre=String(r.comment||'').trim()||F||'Lot';
+  var titre=String(r.comment||'').trim()||cpFirmeNom(F)||'Lot';
   var pu=parseFloat(String(J.d.pu).replace(',','.'));
   var h='<div class="cpj-f'+(ov?' ov':'')+'"'+att+' data-lx="non">'+cpjTete(titre,cpPlur(R.length,'dépense')+(dl?' du '+dl:''),F,null,R.length)+'<div class="cpj-f-c">'
     +'<div class="cpj-gr-t">Le lot</div><div class="cpj-gr">'
@@ -69866,7 +69961,7 @@ function cpqRendre(){
       +'<footer class="cpj-f-p">'+(n?'<button type="button" class="cp-btn" onclick="cpqPas(-1)">'+cpIco('g')+'Revenir</button>':'')
       +'<button type="button" class="cp-btn cp-or" onclick="cpqFermer()">Terminé</button></footer>';
   }else{
-    var r=cpqRow(), F=String(r.propfirm||'').trim(), lib=String(r.comment||'').trim()||F||'Achat', cur=CPQ.faits[r.id]||'';
+    var r=cpqRow(), F=cpFirmeNom(r.propfirm), lib=String(r.comment||'').trim()||F||'Achat', cur=CPQ.faits[r.id]||'';
     var sous=[F&&F!==lib?F:'',cpjDateLongue(r.date),cpjCompte(r.account)||'aucun compte'].filter(Boolean).join(' · ');
     var lotN=r.lot?acctData().expenses.filter(function(x){return x.lot===r.lot}).length:0;
     var R=cpReliables(r), A=(getUserData()||{}).accounts||{};
@@ -70115,10 +70210,10 @@ function cpaGauche(){
 function cpaDemo(a){return typeof estDemo==='function'&&estDemo(a)}
 /* ─── Saisie rapide d'un payout : firme, compte financé, demandé et reçu ─── */
 function cpaComptesFinances(firme){
-  var A=(getUserData()||{}).accounts||{}, k=firme?cpCle(firme):'';
+  var K=typeof cpFirmeCle==='function'?cpFirmeCle:cpCle, A=(getUserData()||{}).accounts||{}, k=firme?K(firme):'';
   return Object.keys(A).filter(function(n){var a=A[n];return a&&a.phase==='funded'&&!cpaDemo(a)})
     .map(function(n){var a=A[n], F=cpaFirmeDe(a.propFirm);return {cle:n,nom:typeof nomCompte==='function'?nomCompte(a):n,firme:F?F.nom:(a.propFirm||''),live:!!a.live,crame:a.state==='blown'}})
-    .filter(function(c){return !k||cpCle(c.firme)===k})
+    .filter(function(c){return !k||K(c.firme)===k})
     .sort(function(x,y){return (x.crame-y.crame)||(y.live-x.live)||x.nom.localeCompare(y.nom)});
 }
 /* Le profit split d'un compte (rang = payouts déjà enregistrés avant cette date).
@@ -70438,7 +70533,7 @@ function cpaPousser(g){
   return g;
 }
 function cpaDoublon(g){
-  var a=acctData(), k=cpCle(g.firme);
+  var K=typeof cpFirmeCle==='function'?cpFirmeCle:cpCle, a=acctData(), k=K(g.firme);
   if(g.ref){
     var ref=String(g.ref).toLowerCase();
     if(a.expenses.concat(a.payouts).some(function(r){return String(r.comment||'').toLowerCase().indexOf(ref)>=0}))return 'Facture déjà enregistrée';
@@ -70446,8 +70541,8 @@ function cpaDoublon(g){
   var date=g.date;
   if(g.kind==='pay'){
     if(a.payouts.some(function(r){return r.date===date&&Math.abs((Number(r.amount)||0)-g.pu*g.qte)<0.01}))return 'Même payout déjà enregistré';
-  }else if(g.pu>0&&a.expenses.some(function(r){return r.date===date&&Math.abs((Number(r.price)||0)-g.pu)<0.01&&(!k||k==='_'||cpCle(r.propfirm)===k)}))return 'Même dépense déjà dans ta compta';
-  if(CPA.lot.some(function(x){return x.kind===g.kind&&x.date===date&&Math.abs(x.pu-g.pu)<0.01&&cpCle(x.firme)===k&&x.qte===g.qte&&g.source!=='Saisie rapide'&&!(g.lect&&x.lect===g.lect)&&x.id!==g.id}))return 'Déjà dans le lot';
+  }else if(g.pu>0&&a.expenses.some(function(r){return r.date===date&&Math.abs((Number(r.price)||0)-g.pu)<0.01&&(!k||k==='_'||K(r.propfirm)===k)}))return 'Même dépense déjà dans ta compta';
+  if(CPA.lot.some(function(x){return x.kind===g.kind&&x.date===date&&Math.abs(x.pu-g.pu)<0.01&&K(x.firme)===k&&x.qte===g.qte&&g.source!=='Saisie rapide'&&!(g.lect&&x.lect===g.lect)&&x.id!==g.id}))return 'Déjà dans le lot';
   return '';
 }
 function cpaTotalLot(){
@@ -71486,6 +71581,7 @@ var CPB_SECS=[['mois','calendar','Mois par mois'],['firmes','building_2','Par pr
   ['dep','cart','Détail des dépenses'],['pay','money_dollar_circle','Détail des payouts'],['docs','archivebox','Justificatifs du coffre-fort']];
 function cpbSf(n,c){return typeof jdSF==='function'?jdSF(n,c):''}
 /* Le compte d'une ligne par son nom (jamais l'identifiant interne d'un compte suivi), comme dans le journal. */
+function cpbFirme(f){var t=String(f==null?'':f).trim();if(!t)return '';return typeof cpFirmeNom==='function'?cpFirmeNom(t):t}
 function cpbCompte(v){return typeof cpjCompte==='function'?cpjCompte(v):String(v==null?'':v).trim()}
 
 function cpbAns(){
@@ -71860,7 +71956,7 @@ function cpbPieces(D){
   if(CPB.sec.dep){
     titre('Détail des dépenses',cpPlur(D.exp.length,'ligne'));
     if(D.exp.length)tab('det dep','<tr><th>Date</th><th>Prop firm</th><th>Compte</th><th>Libellé</th><th class="n">Montant</th><th class="n">En €</th></tr>',
-      D.exp.map(function(r){return '<tr><td>'+cpbDateCourte(r.date)+'</td><td>'+esc(r.propfirm||'—')+'</td><td>'+esc(cpbCompte(r.account)||'—')+'</td><td>'+esc(r.comment||cpbNature(r))+'</td>'
+      D.exp.map(function(r){return '<tr><td>'+cpbDateCourte(r.date)+'</td><td>'+esc(cpbFirme(r.propfirm)||'—')+'</td><td>'+esc(cpbCompte(r.account)||'—')+'</td><td>'+esc(r.comment||cpbNature(r))+'</td>'
         +n(cpbUsd(r.price))+n(cpbEur(r.price))+'</tr>'}),
       '<tr><td colspan="4">Total des dépenses</td>'+n(cpbUsd(S.spent))+n(cpbEur(S.spent))+'</tr>','Détail des dépenses');
     else bloc('<p class="cpb-vide">Aucune dépense sur la période.</p>');
@@ -71870,7 +71966,7 @@ function cpbPieces(D){
     titre('Détail des payouts',cpPlur(D.pay.length,'ligne'));
     if(D.pay.length)tab('det pay','<tr><th>Date</th><th>Prop firm</th><th>Compte</th><th class="n">Demandé</th><th class="n">Frais et part firme</th><th class="n">Reçu</th><th class="n">Reçu en €</th></tr>',
       D.pay.map(function(r){var b=Number(r.brut)||0, v=Number(r.amount)||0, c=cpbCompte(r.account)||(Array.isArray(r.comptes)?r.comptes.join(', '):'');
-        return '<tr><td>'+cpbDateCourte(r.date)+'</td><td>'+esc(r.propfirm||'—')+'</td><td>'+esc(c||'—')+'</td>'+n(b?cpbUsd(b):'—')+n(b?cpbUsd(b-v):'—')+n(cpbUsd(v))+n(cpbEur(v))+'</tr>'}),
+        return '<tr><td>'+cpbDateCourte(r.date)+'</td><td>'+esc(cpbFirme(r.propfirm)||'—')+'</td><td>'+esc(c||'—')+'</td>'+n(b?cpbUsd(b):'—')+n(b?cpbUsd(b-v):'—')+n(cpbUsd(v))+n(cpbEur(v))+'</tr>'}),
       '<tr><td colspan="5">Total reçu</td>'+n(cpbUsd(S.payout))+n(cpbEur(S.payout))+'</tr>','Détail des payouts');
     else bloc('<p class="cpb-vide">Aucun payout sur la période.</p>');
   }
@@ -71879,7 +71975,7 @@ function cpbPieces(D){
     titre('Justificatifs','coffre-fort');
     if(D.docs.length){
       tab('det docs','<tr><th>Date</th><th>Document</th><th>Prop firm</th><th>Nature</th><th class="n">Montant</th></tr>',
-        D.docs.map(function(v){return '<tr><td>'+cpbDateCourte(v.date)+'</td><td>'+esc(v.name||'—')+'</td><td>'+esc(v.propfirm||'—')+'</td><td>'+(v.doc==='facture'?'Facture d’achat':'Preuve de payout')+'</td>'
+        D.docs.map(function(v){return '<tr><td>'+cpbDateCourte(v.date)+'</td><td>'+esc(v.name||'—')+'</td><td>'+esc(cpbFirme(v.propfirm)||'—')+'</td><td>'+(v.doc==='facture'?'Facture d’achat':'Preuve de payout')+'</td>'
           +n(Number(v.amount)>0?cpbUsd(v.amount):'—')+'</tr>'}),'','Justificatifs');
       bloc('<p class="cpb-nt">Les fichiers sont conservés sur l’appareil du trader (coffre-fort Minotor) et peuvent être fournis sur demande.</p>','',6);
     }else bloc('<p class="cpb-vide">Aucun justificatif enregistré sur la période.</p>');
@@ -71912,8 +72008,8 @@ function cpbCsv(){
   var D=cpbDonnees(), c=function(v){v=String(v==null?'':v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
   var n=function(v){return (Number(v)||0).toFixed(2).replace('.',',')}, eu=function(v){return ((Number(v)||0)/(CPB.taux||1.13345)).toFixed(2).replace('.',',')};
   var L=[['Type','Date','Prop firm','Compte','Libellé','Demandé ($)','Montant ($)','Montant (€)']];
-  D.exp.forEach(function(r){L.push(['Dépense',r.date,r.propfirm,cpbCompte(r.account),r.comment||cpbNature(r),'',n(-(Number(r.price)||0)),eu(-(Number(r.price)||0))])});
-  D.pay.forEach(function(r){L.push(['Payout',r.date,r.propfirm,cpbCompte(r.account)||(Array.isArray(r.comptes)?r.comptes.join(', '):''),r.comment,Number(r.brut)>0?n(r.brut):'',n(r.amount),eu(r.amount)])});
+  D.exp.forEach(function(r){L.push(['Dépense',r.date,cpbFirme(r.propfirm),cpbCompte(r.account),r.comment||cpbNature(r),'',n(-(Number(r.price)||0)),eu(-(Number(r.price)||0))])});
+  D.pay.forEach(function(r){L.push(['Payout',r.date,cpbFirme(r.propfirm),cpbCompte(r.account)||(Array.isArray(r.comptes)?r.comptes.join(', '):''),r.comment,Number(r.brut)>0?n(r.brut):'',n(r.amount),eu(r.amount)])});
   L.sort(function(x,y){return x===L[0]?-1:y===L[0]?1:String(x[1]).localeCompare(String(y[1]))});
   var txt='﻿'+L.map(function(l){return l.map(c).join(';')}).join('\r\n');
   var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'}));
@@ -72384,7 +72480,7 @@ function kalCompteMenu(ev){
   var liste=function(q){
     q=String(q||'').trim().toLowerCase();
     return grp.map(function(g){
-      var L=cles.filter(function(c){var a=A[c];return phase(a)===g[0]&&(!q||(String(nomCompte(a))+' '+(a.propFirm||'')).toLowerCase().indexOf(q)>=0)})
+      var L=cles.filter(function(c){var a=A[c];return phase(a)===g[0]&&(!q||(String(nomCompte(a))+' '+(a.propFirm||'')+' '+(a.propFirm&&typeof jdFirmeTexte==='function'?jdFirmeTexte(a.propFirm):'')).toLowerCase().indexOf(q)>=0)})
         .sort(function(x,y){return (A[x].state==='blown')-(A[y].state==='blown')||String(nomCompte(A[x])).localeCompare(String(nomCompte(A[y])))});
       if(!L.length)return '';
       return '<div class="kal-cpt-g">'+g[1]+'</div>'+L.map(function(c){var a=A[c];
@@ -72727,8 +72823,11 @@ function a2Libre(c){return !!(c&&c.demo&&(!c.f||String(c.f).trim()==='—'))}
 function a2LogoC(c){return a2Libre(c)&&typeof cptLogo==='function'?cptLogo('','a2-lg',true):a2Logo(c&&c.f)}
 function a2FirmeC(c){return a2Libre(c)?'Compte libre':a2Firme(c&&c.f)}
 function a2Firme(f){return a2E(a2FirmeTxt(f))}
+// Le nom d'une firme à l'écran : son nom officiel au comparateur (« Lucid » se lit « Lucid Trading », jdFirmeTexte d'index.html) ;
+// un nom inconnu, tel qu'il est écrit.
 function a2FirmeTxt(f){
   if(!f)return '—';
+  if(typeof jdFirmeTexte==='function')return jdFirmeTexte(f)||String(f).trim();
   if(typeof jdNomFirme!=='function')return String(f);
   var d=document.createElement('div');d.innerHTML=String(jdNomFirme(f));return (d.textContent||String(f)).trim();
 }
@@ -75253,7 +75352,7 @@ function vtTip(html){VT_TIPS.push(html);return ' data-vt="'+(VT_TIPS.length-1)+'
 var VT_TH={};          // vignettes déjà faites (id → url)
 var VT_PDF='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
 var VT_PDF_W='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-function vtCle(f){return String(typeof a2FirmeTxt==='function'?a2FirmeTxt(f):f||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
+function vtCle(f){if(typeof jdFirmeCle==='function')return jdFirmeCle(f);return String(typeof a2FirmeTxt==='function'?a2FirmeTxt(f):f||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
 /* Un symbole façon SF Symbols (outils/apple/symboles.js), sinon le tracé d'autrefois (vtIco). */
 function vtSym(sf,n){return typeof jdSF==='function'&&typeof JD_SF==='object'&&JD_SF&&JD_SF[sf]?jdSF(sf):vtIco(n||sf)}
 /* « 3 août » : le jour et le mois, sans l'année. */
@@ -75637,7 +75736,7 @@ function vtCpCompta(b){
   switchView('compta-global');
   if(typeof cpFirme!=='function'||typeof CP==='undefined'||typeof cpCle!=='function')return;
   if(CP.vue==='j')CP.g.firme='';
-  cpFirme('g',cpCle(f));
+  cpFirme('g',typeof cpFirmeCle==='function'?cpFirmeCle(f):cpCle(f));
 }
 
 /* ─── 3. Les justificatifs : une carte par document, cousine des certificats de la vitrine ───
@@ -75737,8 +75836,9 @@ function vtFiNombre(s){
 }
 function vtFiFirmes(data){
   var a=data.accounting||{}, n={}, nom={};
-  (a.payouts||[]).forEach(function(r){var k=vtCle(r.propfirm);if(k){n[k]=(n[k]||0)+2;nom[k]=nom[k]||r.propfirm}});
-  (a.expenses||[]).forEach(function(r){var k=vtCle(r.propfirm);if(k){n[k]=(n[k]||0)+1;nom[k]=nom[k]||r.propfirm}});
+  var off=function(f){return typeof jdFirmeTexte==='function'?jdFirmeTexte(f):String(f||'').trim()};
+  (a.payouts||[]).forEach(function(r){var k=vtCle(r.propfirm);if(k){n[k]=(n[k]||0)+2;nom[k]=nom[k]||off(r.propfirm)}});
+  (a.expenses||[]).forEach(function(r){var k=vtCle(r.propfirm);if(k){n[k]=(n[k]||0)+1;nom[k]=nom[k]||off(r.propfirm)}});
   return Object.keys(n).sort(function(x,y){return n[y]-n[x]}).slice(0,10).map(function(k){return nom[k]});
 }
 async function vtFiche(id,source){
@@ -80054,7 +80154,8 @@ function objNomPer(per,k){
 function objEtiq(per,c){return per==='week'?'S'+isoWeekNo(c):OBJ_MOIS[+c.slice(5,7)-1]}
 // Le mot géant du pupitre : « Semaine 42 » ou « Octobre ».
 function objMot(per,k){return per==='week'?'Semaine '+isoWeekNo(k):monthLabel(k).split(' ')[0]}
-function objFirmeNom(key){var f=(typeof goalFirms==='function'?goalFirms():[]).find(function(x){return x.key===key});return (f&&f.name)||key||''}
+function objFirmeCle(key){return key&&typeof firmGroupOf==='function'?(firmGroupOf(key)||key):(key||'')}
+function objFirmeNom(key){var k=objFirmeCle(key), f=(typeof goalFirms==='function'?goalFirms():[]).find(function(x){return x.key===k});return (f&&f.name)||(typeof jdFirmeTexte==='function'&&key?jdFirmeTexte(key):'')||key||''}
 function objDonnees(){return ensureRiskShape(ensureAccountingShape(getUserData()||{}))}
 /* Le monde affiché (outils/demo/) : le réel, ou les comptes démo — le sélecteur « Réel · Démo » du pupitre, qui ne se montre
    qu'à un membre qui a un compte démo (sinon, toujours le réel : la page est celle d'avant). Un objectif créé en vue « Démo »
@@ -80234,7 +80335,7 @@ function objNouveau(per,k,source,dir,label,target){
   return g;
 }
 // Les objectifs de la période d'avant qui ne sont pas encore dans celle-ci (même mesure, portée, sens).
-function objSig(g){return [g.source,g.firm||'',Number(g.size)||0,g.dir||'up',g.source==='manual'?String(g.label||'').trim().toLowerCase():''].join('|')}
+function objSig(g){return [g.source,objFirmeCle(g.firm),Number(g.size)||0,g.dir||'up',g.source==='manual'?String(g.label||'').trim().toLowerCase():''].join('|')}
 function objAReprendre(per,k,L){
   var ici=objDe(per,k,L).map(objSig);
   return objDe(per,objDecale(per,k,-1),L).filter(function(g){return ici.indexOf(objSig(g))<0});
@@ -80899,9 +81000,9 @@ function objCfgReglerHTML(){
   var F=objCfgFirmes(), mien=F.filter(function(f){return f.mien}), autres=F.filter(function(f){return !f.mien});
   var firmes=src.firm?'<div class="cpa-bloc"><div class="cpa-lab">Prop firm <i class="cpa-lab-i">'+(g.firm?'seulement '+esc(objFirmeNom(g.firm)):'toutes tes firmes')+'</i></div><div class="cpa-chips obj-fi">'
       +'<button type="button" class="cpa-chip'+(!g.firm?' on':'')+'" aria-pressed="'+(!g.firm)+'" onclick="objCfgChamp(\'firm\',\'\')">'+objIco('grille')+'Toutes</button>'
-      +mien.map(function(f){var on=g.firm===f.key;return '<button type="button" class="cpa-chip'+(on?' on':'')+'" aria-pressed="'+on+'" data-f="'+esc(f.key)+'" onclick="objCfgChamp(\'firm\',this.dataset.f)">'+fLogo(f.name,'sm')+esc(f.name)+'</button>'}).join('')
+      +mien.map(function(f){var on=objFirmeCle(g.firm)===f.key;return '<button type="button" class="cpa-chip'+(on?' on':'')+'" aria-pressed="'+on+'" data-f="'+esc(f.key)+'" onclick="objCfgChamp(\'firm\',this.dataset.f)">'+fLogo(f.name,'sm')+esc(f.name)+'</button>'}).join('')
       +'</div>'+(autres.length?'<div class="obj-autres"><select data-jd-firme aria-label="Une autre prop firm" onchange="if(this.value)objCfgChamp(\'firm\',this.value)"><option value="">Une autre prop firm…</option>'
-        +autres.map(function(f){return '<option value="'+esc(f.key)+'"'+(g.firm===f.key?' selected':'')+'>'+esc(f.name)+'</option>'}).join('')+'</select></div>':'')+'</div>':'';
+        +autres.map(function(f){return '<option value="'+esc(f.key)+'"'+(objFirmeCle(g.firm)===f.key?' selected':'')+'>'+esc(f.name)+'</option>'}).join('')+'</select></div>':'')+'</div>':'';
   var tailles=src.size?'<div class="cpa-bloc"><div class="cpa-lab">Taille du compte</div><div class="cpa-chips">'
       +'<button type="button" class="cpa-chip'+(!Number(g.size)?' on':'')+'" aria-pressed="'+(!Number(g.size))+'" onclick="objCfgChamp(\'size\',0)">Toutes</button>'
       +goalSizes(g.demo?'demo':'reel').map(function(n){var on=Number(g.size)===n;return '<button type="button" class="cpa-chip'+(on?' on':'')+'" aria-pressed="'+on+'" onclick="objCfgChamp(\'size\','+n+')">$'+(n/1000)+'K</button>'}).join('')+'</div></div>':'';
@@ -102420,7 +102521,7 @@ function cmCompteNom(d,k){
    sinon un justificatif de la même firme au même montant (2 % près), le plus proche en date — la règle du sceau
    de la vitrine (vtDonnees). Seuls ces payouts comptent dans la Communauté. Le fichier reste sur l'appareil : la
    Communauté ne voit que « certifié ». */
-function cmFirmeCle(f){return String(typeof a2FirmeTxt==='function'?a2FirmeTxt(f):f||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
+function cmFirmeCle(f){if(typeof jdFirmeCle==='function')return jdFirmeCle(f);return String(typeof a2FirmeTxt==='function'?a2FirmeTxt(f):f||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
 function cmCertifies(d){
   d=d||getUserData()||{};
   var pays=((d.accounting&&d.accounting.payouts)||[]).filter(function(r){return r&&Number(r.amount)>0})
@@ -103539,7 +103640,7 @@ function cmBilMois(){
   var de=function(k){return M[k]||(M[k]={m:k,pay:0,dep:0,n:0,cert:0,nd:0,fv:{}})};
   (A.payouts||[]).forEach(function(r){
     var v=Number(r&&r.amount)||0, k=mois(r); if(!(v>0)||!k||r.attente)return;
-    var x=de(k), f=String(r.propfirm||'').trim(); x.pay+=v; x.n++; if(C[r.id])x.cert++; if(f)x.fv[f]=(x.fv[f]||0)+v;
+    var x=de(k), f=String(r.propfirm||'').trim(); x.pay+=v; x.n++; if(C[r.id])x.cert++; if(f&&typeof jdFirmeTexte==='function')f=jdFirmeTexte(f); if(f)x.fv[f]=(x.fv[f]||0)+v;
   });
   (A.expenses||[]).forEach(function(e){var v=Number(e&&e.price)||0, k=mois(e); if(!v||!k)return; var x=de(k); x.dep+=v; x.nd++});
   var auj=todayISO().slice(0,7), r2=function(v){return Math.round(v*100)/100};
@@ -104025,7 +104126,7 @@ function exRendre(host){
 
 /* ═══ LES DONNÉES ═══ */
 // Une prop firm, où qu'elle soit écrite (« Apex », « Apex Trader Funding », « APEX 50K ») : celle du comparateur.
-function exFirmeDe(nom){var f=typeof cpfPfTrouver==='function'?cpfPfTrouver(nom):null;return f?{k:'id:'+f.id,nom:f.nom,id:f.id}:{k:'n:'+sfNorm(nom),nom:String(nom||'').trim(),id:''}}
+function exFirmeDe(nom){var C=typeof jdFirmeCanon==='function'?jdFirmeCanon(nom):null, f=C?C.f:(typeof cpfPfTrouver==='function'?cpfPfTrouver(nom):null);return f?{k:'id:'+f.id,nom:f.nom,id:f.id}:{k:'n:'+sfNorm(nom),nom:String(nom||'').trim(),id:''}}
 function exFirmeCle(nom){return exFirmeDe(nom).k}
 function exPub(uid){return (soc.public||[]).find(function(x){return x.uid===uid})||null}
 function exDonnees(){
@@ -110856,7 +110957,9 @@ window.addEventListener('scroll',function(){if(CPT.menu&&Date.now()-CPT.menu.t>2
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&CPT.menu){var b=CPT.menu.btn;cptMenuFermer();if(b&&b.isConnected)b.focus();e.stopPropagation()}},true);
 
 /* ══ 4. La page ══ */
-function cptCompteTexte(E){return (E.nom+' '+E.n+' '+E.firme+' '+(E.size?cptK(E.size)+' '+Math.round(E.size/1000)+'k':'')).toLowerCase()}
+// La recherche lit aussi le nom officiel de la firme (« lucid trading » trouve un compte noté « Lucid »).
+function cptFirmeOff(f){return f&&typeof jdFirmeTexte==='function'?jdFirmeTexte(f):(f||'')}
+function cptCompteTexte(E){return (E.nom+' '+E.n+' '+E.firme+' '+(E.firme?cptFirmeOff(E.firme):'')+' '+(E.size?cptK(E.size)+' '+Math.round(E.size/1000)+'k':'')).toLowerCase()}
 function cptNorm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim()}
 function cptChercher(v){
   CPT.q=String(v||'');
@@ -111183,7 +111286,7 @@ function cptTeteHTML(){
 }
 function cptCle(E,col){
   if(E.X&&typeof swcCle==='function'){var v=swcCle(E,col);if(v!=null)return v}
-  return col==='nom'?E.nom.toLowerCase():col==='firme'?E.firme.toLowerCase():col==='etat'?({active:0,passed:1,blown:2})[E.st]:col==='solde'?E.solde:col==='pl'?E.total
+  return col==='nom'?E.nom.toLowerCase():col==='firme'?cptFirmeOff(E.firme).toLowerCase():col==='etat'?({active:0,passed:1,blown:2})[E.st]:col==='solde'?E.solde:col==='pl'?E.total
     :col==='prog'?E.pct:col==='reste'?(E.st==='active'?E.reste:Infinity):col==='seances'?E.nSe:col==='der'?String(E.der&&E.der.date||''):0;
 }
 function cptTrierNoms(l,E){
@@ -119654,12 +119757,20 @@ function cy2LogoNom(nom,cls){
   return L||'<span class="jd-flogo '+cls+' cy2-sig" style="'+cy2Teinte(nom)+'">'+cy2E(cy2Sigle(nom))+'</span>';
 }
 
+/* La firme d'une gamme du catalogue : celle de sa formule au comparateur, sinon la firme canonique de son nom (jdFirmeCanon
+   d'index.html : « Lucid » du catalogue d'origine se lit « Lucid Trading », comme sa carte) ; une firme inconnue, son nom. */
+function cy2Firme(f){
+  var c=f&&f.cpf, F=c&&c.f&&typeof cpfFirme==='function'?cpfFirme(c.f):null, nom=String((f&&f.nom)||'').trim()||'?';
+  if(F)return {cle:typeof firmKey==='function'?firmKey(F.id):F.id,nom:String(F.nom||'').trim()||nom};
+  var C=typeof jdFirmeCanon==='function'?jdFirmeCanon(nom):null;
+  return C&&C.id?{cle:C.cle,nom:C.nom}:{cle:'n:'+nom,nom:nom};
+}
 /* ── Ce que la page lit ── */
 function cy2ParFirme(K){
   var m={}, l=[];
   K.lignes.forEach(function(x){
-    var n=x.f.nom||'?';
-    if(!m[n]){m[n]={nom:n,comptes:0,total:0,gammes:[],lignes:[]};l.push(m[n])}
+    var Fi=cy2Firme(x.f), n=Fi.cle;
+    if(!m[n]){m[n]={nom:Fi.nom,comptes:0,total:0,gammes:[],lignes:[]};l.push(m[n])}
     var F=m[n];F.comptes+=x.l.n;F.total+=x.total;F.lignes.push(x);
     if(x.f.gamme&&F.gammes.indexOf(x.f.gamme)<0)F.gammes.push(x.f.gamme);
   });
@@ -119857,13 +119968,14 @@ function cy2LigneHTML(x,i,C){
   var part=C.net>0?x.total/C.net*100:0;
   // sa part du cycle : la piste d'Apple, grise (un coût n'est ni un gain ni une perte)
   var piste=typeof apProg==='function'?apProg(part/100,{t:'neu',h:6}):'<span></span>';
+  var fN=cy2Firme(x.f).nom;   // la firme sous son nom officiel, comme sa carte
   return '<div class="cy2-li" style="'+cy2Teinte(x.f.nom)+';--k:'+i+'" data-cy-l="'+cy2E(x.l.firm+'|'+x.l.offre)+'">'
     +'<span class="cy2-li-lg">'+cy2LogoNom(x.f.nom,'cy2-lg')+'</span>'
-    +'<div class="cy2-li-n"><b>'+cy2E(x.f.nom)+'</b><span>'+(x.f.gamme?cy2E(x.f.gamme)+' · ':'')+cy2K(x.o.taille)+'</span></div>'
+    +'<div class="cy2-li-n"><b>'+cy2E(fN)+'</b><span>'+(x.f.gamme?cy2E(x.f.gamme)+' · ':'')+cy2K(x.o.taille)+'</span></div>'
     +'<div class="cy2-li-pa" aria-hidden="true">'+piste+'<em>'+cy2Pct(part)+' du cycle</em></div>'
-    +cy2QteHTML(cle,x.l.n,'simQte(\''+k+'\',\''+o+'\',-1)','simQte(\''+k+'\',\''+o+'\',1)','Comptes '+x.f.nom+' '+cy2K(x.o.taille),'')
+    +cy2QteHTML(cle,x.l.n,'simQte(\''+k+'\',\''+o+'\',-1)','simQte(\''+k+'\',\''+o+'\',1)','Comptes '+fN+' '+cy2K(x.o.taille),'')
     +'<div class="cy2-li-p"><b>'+simFmt(x.total)+'</b><span>'+det.join(' · ')+'</span></div>'
-    +'<button type="button" class="cy2-x" aria-label="Retirer '+cy2E(x.f.nom+' '+cy2K(x.o.taille))+' du panier" data-tip="Retirer du panier" '
+    +'<button type="button" class="cy2-x" aria-label="Retirer '+cy2E(fN+' '+cy2K(x.o.taille))+' du panier" data-tip="Retirer du panier" '
       +'onclick="simQte(\''+k+'\',\''+o+'\',-99)" data-cy="'+cy2E(cle)+':x">'+cy2Ico('x')+'</button>'
   +'</div>';
 }
@@ -120315,13 +120427,16 @@ function rvFirmes(d){
   var fid=function(nom){
     var k=String(nom||'').trim();if(!k||k==='—')return '';
     if(Object.prototype.hasOwnProperty.call(cache,k))return cache[k];
-    var f=null;try{f=typeof cpfPfTrouver==='function'?cpfPfTrouver(k):null}catch(e){}
+    // la firme canonique (jdFirmeCanon d'index.html : cpfPfCanon ne devine jamais entre deux firmes ; « Lucid » : lucid)
+    var f=null;try{f=typeof jdFirmeCanon==='function'?jdFirmeCanon(k).f:(typeof cpfPfTrouver==='function'?cpfPfTrouver(k):null)}catch(e){}
     return cache[k]=f?f.id:'k:'+(typeof firmKey==='function'?firmKey(k):k.toUpperCase());
   };
   Object.keys(cat).forEach(function(k){var g=cat[k];if(!g)return;var id=g.cpf&&g.cpf.f?g.cpf.f:fid(g.nom);if(id&&!noms[id])noms[id]=g.nom});
+  // Le nom d'une firme : son nom officiel au comparateur (« Lucid Trading », pas le « Lucid » du catalogue d'origine) ; une
+  // firme inconnue du comparateur, le nom de sa carte de Cycles, sinon tel qu'il est écrit.
   return {fid:fid,noms:noms,nomDe:function(id,nom){
-    if(noms[id])return noms[id];
     try{var f=(typeof cpfFirmes==='function'?cpfFirmes(true):[]).find(function(x){return x.id===id});if(f)return f.nom}catch(e){}
+    if(noms[id])return noms[id];
     return String(nom||'').trim()||id;
   }};
 }
@@ -120465,7 +120580,8 @@ function rvOptions(d,F){
     g.offres.forEach(function(o){
       var pr=rvR2(o.prix), t=Number(o.taille)||0;if(!(pr>0)||!(t>0))return;
       var tt=plan?(plan.p.tailles||[]).find(function(x){return +x.t===t}):null;
-      (O[id]=O[id]||[]).push({k:k,o:o.id,fid:id,nom:g.nom,gamme:g.gamme||'',taille:t,prix:pr,recur:!!g.recurrent,act:rvR2(o.activation),
+      // (la firme sous son nom officiel au comparateur, comme sa carte de Cycles : « Apex » se lit « Apex Trader Funding »)
+      (O[id]=O[id]||[]).push({k:k,o:o.id,fid:id,nom:F.nomDe(id,g.nom),gamme:g.gamme||'',taille:t,prix:pr,recur:!!g.recurrent,act:rvR2(o.activation),
         dd:Number(o.perteMax)||0,plein:rvR2(o.plein),prix5:rvR2(o.prix5),p:(g.cpf&&g.cpf.p)||'',cmax:plan?rvCmax(tt,plan.f):null,cmaxTxt:plan&&plan.f.comptesMax?String(plan.f.comptesMax):'',note:plan&&plan.p.note!=null?Number(plan.p.note):null});
     });
   });
@@ -130389,7 +130505,7 @@ function swoGrp(A,k){var T=swoTic();if(!(k in T.g)){var a=A[k];T.g[k]=a?firmGrou
 // Les positions clôturées dans la portée d'un objectif (sa prop firm, sa taille) : les parts de ses comptes qui en sont ;
 // une position hors compte seulement sans portée.
 function swoFermees(g,d){
-  var A=d.accounts||{}, f=g.firm, z=Number(g.size)||0;
+  var A=d.accounts||{}, f=g.firm?firmGroupOf(g.firm):'', z=Number(g.size)||0;
   return swoBase(d,swoMonde(g)).map(function(x){
     if(x.hors)return f||z?null:{x:x,iso:x.iso,net:x.net,R:x.R};
     if(!f&&!z)return {x:x,iso:x.iso,net:x.net,R:x.R};
@@ -133924,14 +134040,14 @@ function swf2Parc(){
   Object.keys(data.accounts||{}).forEach(function(n){
     var a=data.accounts[n];if(!a||(typeof estDemo==='function'&&estDemo(a)))return;
     if(typeof jdCompteDuMode==='function'&&!jdCompteDuMode(n,'swing',data,po||undefined))return;
-    var k=firmRoot(firmKey(a.propFirm||''),idx.keys);if(!k)return;
+    var k=firmGroupOf(a.propFirm||'');if(!k)return;   // la firme canonique, comme simParc
     if(!parc[k])parc[k]={total:0,actifs:0,passes:0,crames:0,archives:0,phases:{challenge:0,funded:0}};
     var p=parc[k], e=a.state||'active';
     p.total++;
     if(e==='blown')p.crames++;else if(e==='passed')p.passes++;else if(e==='archived')p.archives++;
     else{p.actifs++;p.phases[(a.phase||'challenge')==='funded'?'funded':'challenge']++}
   });
-  return {parc:parc,idx:idx,swing:true,de:function(nom){return parc[firmRoot(firmKey(nom),idx.keys)]||null}};
+  return {parc:parc,idx:idx,swing:true,de:function(nom){return parc[firmGroupOf(nom)]||null}};
 }
 // La lecture swing de la taille choisie sur une carte de Cycles : la formule du comparateur reliée à la gamme.
 function swf2CyHTML(g){
@@ -136393,10 +136509,12 @@ function staDonnees(d,B,auj,o){
   A.S=S;
   var F={};
   if(S&&Array.isArray(S.liste))S.liste.forEach(function(x){if(x.spent||x.payout)F[x.cle]={nom:x.nom,pay:x.payout,dep:x.spent,nP:x.nPay,nD:0}});
-  else{A.P.forEach(function(r){var nm=String(r.propfirm||'').trim(), c=nm.toLowerCase(), x=F[c]=F[c]||{nom:nm,pay:0,dep:0,nP:0,nD:0};x.pay+=Number(r.amount)||0;x.nP++});
-    A.E.forEach(function(r){var nm=String(r.propfirm||'').trim(), c=nm.toLowerCase(), x=F[c]=F[c]||{nom:nm,pay:0,dep:0,nP:0,nD:0};x.dep+=Number(r.price)||0})}
+  else{var fc=function(nm){return typeof jdFirmeCle==='function'?(jdFirmeCle(nm)||'_'):nm.toLowerCase()}, fn=function(nm){return typeof jdFirmeTexte==='function'?jdFirmeTexte(nm):nm};
+    A.P.forEach(function(r){var nm=String(r.propfirm||'').trim(), c=fc(nm), x=F[c]=F[c]||{nom:fn(nm),pay:0,dep:0,nP:0,nD:0};x.pay+=Number(r.amount)||0;x.nP++});
+    A.E.forEach(function(r){var nm=String(r.propfirm||'').trim(), c=fc(nm), x=F[c]=F[c]||{nom:fn(nm),pay:0,dep:0,nP:0,nD:0};x.dep+=Number(r.price)||0})}
   // (le nombre de dépenses d'une firme : compté ici, cpStats ne le garde pas)
-  var cleDe=typeof cpCle==='function'?cpCle:function(n){return String(n||'').trim().toLowerCase()};
+  var cleDe=S&&Array.isArray(S.liste)?(typeof cpFirmeCle==='function'?cpFirmeCle:cpCle)
+    :function(n){var t=String(n||'').trim();return typeof jdFirmeCle==='function'?(jdFirmeCle(t)||'_'):t.toLowerCase()};
   A.E.forEach(function(r){var x=F[cleDe(r.propfirm)];if(x)x.nD++});
   A.firmes=Object.keys(F).map(function(k2){var x=F[k2];x.net=x.pay-x.dep;return x}).sort(function(x,y){return y.net-x.net||y.dep-x.dep});
   // Les payouts : la moyenne, le plus gros, le rythme (l'écart médian entre deux dates de payout, sur la période, sinon sur

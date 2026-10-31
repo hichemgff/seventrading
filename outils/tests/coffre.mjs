@@ -92,7 +92,8 @@ const fi=await p.evaluate(()=>{const o=document.querySelector('.vt-fi.on');if(!o
     montant:o.querySelector('#vt-fi-m').value,jour:(o.querySelector('.vt-fi-j.on')||{}).textContent,
     lien:(o.querySelector('#vt-fi-ls .vt-fi-o.on')||{}).textContent||'',focus:document.activeElement&&!!document.activeElement.closest('.vt-fi')}});
 ok(fi&&!fi.natif&&fi.focus,'la carte ouvre la fiche du document : des choix maison, le focus dedans');
-ok(fi&&fi.type==='Preuve d’un payout'&&fi.firme==='Apex'&&+fi.montant>0&&+fi.jour>0&&/même montant/.test(fi.lien),'la fiche reprend le document : preuve, Apex, '+(fi&&fi.montant)+', le '+(fi&&fi.jour)+', relié (même montant)');
+// (la firme sous son nom officiel au comparateur : « Apex » se lit « Apex Trader Funding », firmes.mjs)
+ok(fi&&fi.type==='Preuve d’un payout'&&fi.firme==='Apex Trader Funding'&&+fi.montant>0&&+fi.jour>0&&/même montant/.test(fi.lien),'la fiche reprend le document : preuve, Apex Trader Funding, '+(fi&&fi.montant)+', le '+(fi&&fi.jour)+', relié (même montant)');
 await p.keyboard.press('Escape');await p.waitForTimeout(400);
 ok(await p.evaluate(()=>!document.querySelector('.vt-fi')),'Échap ferme la fiche sans rien changer');
 // Un autre montant dans la fiche : le lien automatique tombe (comme avant avec le champ de la carte).
@@ -142,7 +143,7 @@ ok(await p.evaluate(n=>getUserData().vault.length===n+1,n0),'un fichier lâché 
 // « Ce qu'elle t'a coûté » : le journal de la firme dans la comptabilité.
 const cpt=await p.evaluate(()=>{const f=document.querySelector('#vt-host .vt-cl-f');const nom=f.getAttribute('data-f');
   f.querySelector('.vt-cl-cs .vt-cl-lien').click();
-  return {vue:!!document.querySelector('#view-compta-global.active')&&typeof CP!=='undefined'&&CP.vue==='j',firme:typeof CP!=='undefined'&&CP.g.firme===cpCle(nom)}});
+  return {vue:!!document.querySelector('#view-compta-global.active')&&typeof CP!=='undefined'&&CP.vue==='j',firme:typeof CP!=='undefined'&&CP.g.firme===(typeof cpFirmeCle==='function'?cpFirmeCle:cpCle)(nom)}});
 await p.waitForTimeout(400);
 ok(cpt.vue&&cpt.firme,'le lien du compartiment ouvre le journal de la firme dans la comptabilité');
 await p.evaluate(()=>switchView('payout'));await p.waitForTimeout(500);

@@ -133,7 +133,7 @@ function exRendre(host){
 
 /* ═══ LES DONNÉES ═══ */
 // Une prop firm, où qu'elle soit écrite (« Apex », « Apex Trader Funding », « APEX 50K ») : celle du comparateur.
-function exFirmeDe(nom){var f=typeof cpfPfTrouver==='function'?cpfPfTrouver(nom):null;return f?{k:'id:'+f.id,nom:f.nom,id:f.id}:{k:'n:'+sfNorm(nom),nom:String(nom||'').trim(),id:''}}
+function exFirmeDe(nom){var C=typeof jdFirmeCanon==='function'?jdFirmeCanon(nom):null, f=C?C.f:(typeof cpfPfTrouver==='function'?cpfPfTrouver(nom):null);return f?{k:'id:'+f.id,nom:f.nom,id:f.id}:{k:'n:'+sfNorm(nom),nom:String(nom||'').trim(),id:''}}
 function exFirmeCle(nom){return exFirmeDe(nom).k}
 function exPub(uid){return (soc.public||[]).find(function(x){return x.uid===uid})||null}
 function exDonnees(){

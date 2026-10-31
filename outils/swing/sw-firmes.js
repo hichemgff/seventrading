@@ -343,14 +343,14 @@ function swf2Parc(){
   Object.keys(data.accounts||{}).forEach(function(n){
     var a=data.accounts[n];if(!a||(typeof estDemo==='function'&&estDemo(a)))return;
     if(typeof jdCompteDuMode==='function'&&!jdCompteDuMode(n,'swing',data,po||undefined))return;
-    var k=firmRoot(firmKey(a.propFirm||''),idx.keys);if(!k)return;
+    var k=firmGroupOf(a.propFirm||'');if(!k)return;   // la firme canonique, comme simParc
     if(!parc[k])parc[k]={total:0,actifs:0,passes:0,crames:0,archives:0,phases:{challenge:0,funded:0}};
     var p=parc[k], e=a.state||'active';
     p.total++;
     if(e==='blown')p.crames++;else if(e==='passed')p.passes++;else if(e==='archived')p.archives++;
     else{p.actifs++;p.phases[(a.phase||'challenge')==='funded'?'funded':'challenge']++}
   });
-  return {parc:parc,idx:idx,swing:true,de:function(nom){return parc[firmRoot(firmKey(nom),idx.keys)]||null}};
+  return {parc:parc,idx:idx,swing:true,de:function(nom){return parc[firmGroupOf(nom)]||null}};
 }
 // La lecture swing de la taille choisie sur une carte de Cycles : la formule du comparateur reliée à la gamme.
 function swf2CyHTML(g){

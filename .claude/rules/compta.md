@@ -38,7 +38,9 @@ mois (‹ « Octobre 2026 » `.cp-mois-l` › et « Ce mois-ci »). La vue d'ens
   × le range (`cpPasseMasquer`, `CP.passeN` gardé dans `jd-cpta` : il revient quand un compte de plus manque) ; **le pupitre**
   (le bilan net et ses cinq instruments) ; puis **côte à côte** (`.cp-duo`, requête de conteneur `cpg`) **Par prop firm**
   (`.cp-duo-f`, une carte par firme : net, balance, ×ROI ; quatre puis « Voir les N autres » `cpFirmesTout` ; un clic ouvre **le
-  journal de la firme**, `cpFirme`) et **Dernières opérations** (`.cp-duo-o`, `cpOpsHTML` : les six plus récentes, dépenses et
+  journal de la firme**, `cpFirme` ; **une firme, un nom** depuis le 31 octobre 2026 : « Lucid » et « Lucid Trading » ne font qu'une
+  carte, « Lucid Trading », rangées par la firme canonique `cpFirmeCle` / `cpFirmeNom` — voir « Une prop firm, un nom » dans
+  `propfirms-cycles.md`) et **Dernières opérations** (`.cp-duo-o`, `cpOpsHTML` : les six plus récentes, dépenses et
   payouts mêlés, en lignes du journal — une dépense « −$149.00 » —, « et N autres opérations sur cette période », « Tout le
   journal » ; un clic ouvre la feuille par-dessus la page) ; enfin le graphique (« Mois après mois » ; « Jour par jour » pour un
   mois). Au téléphone, les opérations passent avant les firmes, qui défilent en largeur (toutes).
