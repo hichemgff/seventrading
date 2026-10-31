@@ -211,6 +211,42 @@ html.v2 #mt .mt-nx-p:focus-visible,html.v2 #mt .mt-nx-p:focus{outline:none!impor
 .mt-nx-a>svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .mt-nx-av{flex:1 1 100%;margin:0;font-size:11.5px;line-height:1.45;color:var(--mt-mu2)}
 
+/* ══════════ La plaque v2 (31 octobre 2026) ══════════
+   La fiabilité de la lecture sous le verdict ; le mécanisme habituel en capsules grises (les ▲ ▼ des étapes en gris : un
+   taux qui monte n'est ni un gain ni une perte ; seule la capsule « Nasdaq » prend la couleur du verdict) ; « Ce qui peut
+   changer la donne » en puces ; « Ce qu'en dit le fil » en lignes-boutons ; la réaction observée (le prix en vert ou rouge
+   pleins, les taux en gris). Aucune bordure ni lueur de couleur, aucun dégradé. */
+#mt .mt-nx-cf{display:block;margin-top:3px;font-size:12px;line-height:1.35;color:#AEAEB2}
+.mt-nx-mc{list-style:none;margin:2px 0 14px;padding:0;display:flex;flex-wrap:wrap;align-items:center;row-gap:6px}
+.mt-nx-mc li{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 11px;border-radius:999px;box-sizing:border-box;background:var(--nx-case);
+  font-size:12.5px;font-weight:500;line-height:1.2;color:#F2F2F4;white-space:nowrap}
+/* Le chevron reste au bout de la ligne quand les capsules passent à la ligne (comme un fil d'Ariane) : il se dessine dans la
+   marge de la capsule d'avant, sa propre case ne prend aucune place. */
+.mt-nx-mc li:has(+li.fl){margin-right:19px}
+.mt-nx-mc li.fl{position:relative;width:0;padding:0;min-height:0;background:none;overflow:visible}
+.mt-nx-mc li.fl svg{position:absolute;left:-14px;top:50%;margin-top:-4.5px;width:9px;height:9px;fill:none;stroke:#8E8E93;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mt-nx-mc svg.d{width:10px;height:10px;flex:0 0 10px;fill:#AEAEB2}
+.mt-nx-mc li.nq{--v:var(--nx-neu);font-weight:600}
+.mt-nx-mc li.nq svg.d{fill:var(--v)}
+.mt-nx-mc li.nq.fav{--v:var(--nx-fav)}.mt-nx-mc li.nq.def{--v:var(--nx-def)}.mt-nx-mc li.nq.dbl{--v:var(--nx-dbl)}.mt-nx-mc li.nq.neu{--v:var(--nx-neu)}
+.mt-nx-s>p.mt-nx-qc{font-size:13.5px;color:#C7C7CC}
+.mt-nx-nu{list-style:none;margin:2px 0 0;padding:0;display:grid;gap:7px}
+.mt-nx-nu li{position:relative;padding-left:14px;font-size:13.5px;line-height:1.5;color:#E6E6E9}
+.mt-nx-nu li::before{content:'';position:absolute;left:2px;top:.62em;width:5px;height:5px;border-radius:50%;background:#8E8E93}
+/* Ce qu'en dit le fil : les lignes de « À surveiller », l'heure à la place de la tuile, la pastille du verdict dessous. */
+.mt-nx-li li>button{grid-template-columns:38px minmax(0,1fr) auto;min-height:44px}
+.mt-nx-li-h{font-size:12px;font-weight:600;color:var(--mt-mu);font-variant-numeric:tabular-nums}
+.mt-nx-li .mt-nx-sv-t small{margin-top:5px}
+/* La réaction observée depuis le titre, en tête de « À surveiller ensuite ». */
+.mt-nx-s>p.mt-nx-rx{display:flex;align-items:flex-start;gap:8px;margin:0 0 8px;padding:10px 12px;border-radius:14px;background:var(--nx-case);font-size:13px;line-height:1.45;color:#E6E6E9}
+.mt-nx-rx>svg{width:15px;height:15px;flex:0 0 15px;margin-top:2px;fill:none;stroke:currentColor;color:var(--mt-mu);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mt-nx-rx em{font-style:normal;font-weight:650;font-variant-numeric:tabular-nums}
+.mt-nx-rx em.hausse{color:var(--nx-fav)}.mt-nx-rx em.baisse{color:var(--nx-def)}
+.mt-nx-rx b{font-weight:600;color:#F2F2F4}
+/* Le niveau d'importance d'une annonce dans l'en-tête : les barres rouge / orange / jaune du calendrier (mtImpGlyphe et son
+   style viennent de trading.js) ; ici, seulement qu'elles ne se tassent pas. */
+.mt-nx-nv .mt-imp{flex:0 0 auto}
+
 /* ── Au téléphone : une feuille en bas d'écran ; des cibles d'au moins 40 px ── */
 @media (max-width:860px){
   /* Le compte à rebours au téléphone : la lecture « au-dessus / en dessous » serrée ; une fois le chiffre tombé, son verdict suffit. */
@@ -228,6 +264,7 @@ html.v2 #mt .mt-nx-p:focus-visible,html.v2 #mt .mt-nx-p:focus{outline:none!impor
   .mt-nx-f{padding:12px 16px calc(14px + env(safe-area-inset-bottom))}
   #mt .mt-nx-a,.mtf-cpr,#mt .mt-nx-cpr{min-height:40px}
   .mt-nx-sv li>button{min-height:48px}
+  .mt-nx-mc{margin-bottom:12px}
   .mt-nx-vd{gap:12px;padding:12px 14px}
 }
 @media (max-width:560px){

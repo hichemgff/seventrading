@@ -550,7 +550,9 @@ function ntfSig(x){
   if(x.t==='respect')return 'r|'+x.pid+'|'+(x.uids||[]).slice().sort().join(',')+'|'+(x.n||0);
   if(x.t==='com')return 'c|'+x.pid+'|'+(x.n||0);
   if(x.t==='signal')return 's|'+(x.n||0);
-  if(x.t==='pass')return 'p|'+(x.quoi||'')+'|'+(x.n||0);
+  // le Pass : le niveau (n), un insigne (ins), une vente (lid) ou une offre (oid) du marché — deux événements distincts du même genre
+  // ne se confondent pas, le même relevé par deux appareils garde la même signature
+  if(x.t==='pass')return 'p|'+(x.quoi||'')+'|'+(x.n||0)+'|'+(x.ins||x.oid||x.lid||'');
   if(x.t==='sw-stop')return 'w|'+(x.P||[]).map(function(p){return p&&p.id}).sort().join(',');
   return null;   // les autres ont un identifiant qui dit déjà l'événement (une annonce, une mention, un compte…)
 }

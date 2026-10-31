@@ -17,10 +17,20 @@
    · L'enrichissement par l'IA est optionnel (api/explique.js, seulement si ANTHROPIC_API_KEY est posée sur Vercel) :
      demandé au clic, gardé pour la séance ; sans clé ou en cas d'échec, l'explication à règles reste, sans rien
      casser, et la plaque dit d'où vient la lecture.
-   Le moteur (mtNxLire, mtNxLireEvt) n'a besoin d'aucun élément de la page : le test le fait tourner sur de vrais
-   titres (outils/tests/mt-news.json).
+   Le moteur v2 (demande de l'utilisateur, 31 octobre 2026 : « améliorer CONSIDÉRABLEMENT les explications concernant les
+   news, beaucoup d'erreurs ») : le ton se lit sur le titre original anglais seulement (la traduction ne sert qu'à
+   l'affichage), avec ses négations (« difficult to support another rate cut » = faucon), ses doubles négations (« not
+   opposed to a cut » = colombe), son « mais » et ses conditions ; la décision de la Fed « comme prévu » (déjà dans les
+   prix) ; celui qui parle (« Fed's Logan: » → Logan) ; les droits de douane annulés par un tribunal ; les résultats
+   « vs. Est. » ; un chiffre lu dans ses unités et en écarts habituels (I.sd), selon son type (prix, activité, Fed, taux,
+   neutre) et, pour l'activité (emploi, croissance), selon le contexte de la Fed lu dans les contrats fed funds
+   (mtNxRegime : une Fed qui penche vers une hausse, une baisse attendue, un statu quo). Les textes sont cohérents par
+   construction (mtNxLecture) : la réaction habituelle suit le verdict, le mécanisme en capsules finit sur « Nasdaq »
+   dans le sens du verdict, la fiabilité de la lecture est dite, « Ce qui peut changer la donne » en trois lignes.
+   Le moteur (mtNxLire, mtNxLireEvt, mtNxLecture) n'a besoin d'aucun élément de la page : outils/tests/mtnews.mjs le fait
+   tourner sur une batterie écrite à la main (mt-news-cas.json) et sur de vrais titres (mt-news.json).
    ══════════════════════════════════════════════════════════════════ */
-var MTNX={ouvert:false,src:null,A:null,M:null,retour:null,ia:{},iaKo:false,tr:{enCours:false,t:0},cache:{},liste:[],maj:0};
+var MTNX={ouvert:false,src:null,A:null,M:null,retour:null,ia:{},iaKo:false,tr:{enCours:false,t:0},cache:{},liste:[],maj:0,rx:{}};
 Object.assign(MT_ICO,{
   douane:'<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
   ia:'<path d="M12 3l1.8 4.7L18.5 9.5 13.8 11.3 12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
@@ -53,27 +63,70 @@ var MT_NX_AMP=['faible','moyenne','forte'];
 var MT_NX_THEMES=[
   {k:'fed',n:'La Fed',i:'banque',b:'fed',mode:'max',def:'neutre',amp:'moyenne',ff:'fomc|fed|federal funds|powell|warsh',
    m:[["powell|warsh|fomc|federal reserve|r[ée]serve f[ée]d[ée]rale|fed chair@|pr[ée]sident@? de la fed|banque centrale am[ée]ricaine|fed(?:'s)? (?:interest )?rate decision",3],
-      ["fed'?s [a-z]+|[a-z]+ de la fed|fed (?:governor|president|official|member|vice chair)s?|(?:gouverneur|membre|responsable|vice-pr[ée]sident)e?s? de la fed|hassett|fed independence|ind[ée]pendance de la fed",2],
+      ["(?<=^|: )(?:the )?(?:us )?fed (?:cuts|holds|raises|keeps|leaves|lowers|hikes)|(?:fomc|fed)(?:'s)? (?:dot plot|projections)|dot plot (?:shows|signals|sees)|fed cut bets|quantitative tightening|balance sheet runoff",3],
+      ["^(?:traders|markets?|investors|money markets) (?:raise|boost|increase|pare|trim|scale back|cut) (?:their )?bets",2],
+      ["(?:wants?|calls? for|demands?|urges?|asks? for|pushes for) (?:much |far |a lot |significantly )?lower (?:interest )?rates|rates? should be (?:much |far |a lot )?lower",2],
+      ["fed'?s [a-z]+|[a-z]+ de la fed|fed (?:governor|president|official|member|vice chair)s?|(?:gouverneur|membre|responsable|vice-pr[ée]sident)e?s? de la fed|fed independence|ind[ée]pendance de la fed",2],
       ['fed',1]],
    contre:[['(?:ahead of|before|awaiting|in the run-up to|avant|en amont d[eu]|dans l\'attente d[eu]) (?:the |le |la |les |l\')?(?:us |am[ée]ricains? )?(?:fomc|fed(?: decision| meeting)?|r[ée]union de la fed|d[ée]cision de la fed)',-2]],
    bonus:[['rates?|rate[- ]?(?:cut|hike)s?|interest|hikes?|hiking|cuts?|cutting|easing|tighten@|inflation|disinflation@|policy|balance sheet|independence|overheating|prices?|labou?r market|economy|growth|gdp|taux|hausses?|baisses?|assouplissement|resserrement|politique mon[ée]taire|ind[ée]pendance|surchauffe|d[ée]sinflation@|prix|march[ée] du travail|[ée]conomie|croissance|pib',1]],
-   plus:['rate[- ]?cuts?|cut@ (?:interest )?rates|cutting rates|lower rates|bigger cut|larger cut|(?:50|75) ?(?:bp|bps|basis[- ]points?) cut|in favou?r of (?:a )?(?:\\d+ ?(?:bp|bps) )?cut|easing|ease policy|dovish|disinflation@|not (?:an economy that is )?overheating|not seeing (?:broad )?(?:price pressure|inflation)|no sign@? (?:that )?(?:the )?labou?r market is (?:contributing|adding) to inflation|inflation (?:is )?(?:cooling|easing|moderating|slowing|falling)|2% inflation (?:is )?not (?:some )?(?:a )?unicorn|baisses? des taux|baisser (?:les|ses) taux|assouplissement|accommodant@|d[ée]sinflation@|pas (?:d\'une |d\'|une )?[ée]conomie en surchauffe|ne surchauffe pas|aucun signe|ne constate pas de pression|forces d[ée]sinflationnistes|pas une licorne'],
-   moins:['(?:a )?(?:december |rate )?cuts? (?:in \\w+ )?(?:is )?(?:not|far from) a foregone conclusion|not a foregone conclusion|far from (?:a )?foregone|dissent@ (?:against|in favou?r of (?:no|holding))|oppos@ (?:the|a|another) (?:rate )?cut|against (?:the|a|another) (?:rate )?cut|n\'est pas (?:acquise?|jou[ée]e? d\'avance)|pas (?:encore )?acquise?|contre (?:la|une) baisse|rate[- ]?hikes?|interest[- ]?rate hike|hike@? (?:interest )?rates|raise@? (?:interest )?rates|raising rates|more hikes|further hikes|(?:september|october|december|another|one more) hike|tighten@|hawkish|higher for longer|restrictive|(?:no rush|not (?:ready|in a hurry|in a rush)|premature|too early|no need) to (?:cut|lower)(?: (?:interest )?rates)?(?: (?:further|again|any further))?|inflation (?:is )?(?:still )?too high|inflation (?:is )?(?:enduring|sticky|persistent|stubborn)|inflation problem|push(?:es|ing)? up prices|impact of ai investment on (?:us )?inflation|upside risks? to inflation|acting makes sense|doing something about inflation|hausses? des taux|hausse en septembre|relever (?:les|ses) taux|resserrement|restrictive?|pas press[ée]e? de baisser(?: (?:les|ses) taux)?|trop t[ôo]t pour baisser(?: (?:les|ses) taux)?|inflation (?:reste |est )?(?:trop [ée]lev[ée]e|durable|tenace|persistante)|faire monter les prix|probl[èe]me d\'inflation|impact des investissements dans l\'ia sur l\'inflation|logique d\'agir|contre l\'inflation est logique']},
+   plus:['rate[- ]?cuts?|cut@ (?:interest )?rates|cutting rates|lower (?:interest )?rates|rates? should be (?:much |far |a lot )?lower|bigger cut|larger cut|(?:50|75) ?(?:bp|bps|basis[- ]points?) cut|in favou?r of (?:a )?(?:\\d+ ?(?:bp|bps) )?cut|easing|ease policy|dovish|disinflation@|not (?:an economy that is )?overheating|not seeing (?:broad )?(?:price pressure|inflation)|no sign@? (?:that )?(?:the )?labou?r market is (?:contributing|adding) to inflation|inflation (?:is )?(?:cooling|easing|moderating|slowing|falling)|2% inflation (?:is )?not (?:some )?(?:a )?unicorn|baisses? des taux|baisser (?:les|ses) taux|assouplissement|accommodant@|d[ée]sinflation@|pas (?:d\'une |d\'|une )?[ée]conomie en surchauffe|ne surchauffe pas|aucun signe|ne constate pas de pression|forces d[ée]sinflationnistes|pas une licorne',
+     "justif(?:y|ies|ied) (?:a |another )?(?:\\w+ )?(?:rate )?cut","labou?r market (?:is )?(?:weak|weakening|soft|softening|cooling|fragile)",
+     "downside risks? to (?:employment|the labou?r market|jobs|growth)","room for (?:a |an )?(?:further |another )?(?:adjustment|cut|easing|reduction)",
+     "(?:raise|boost|increase)[sd]? (?:their )?bets on (?:a )?(?:\\w+ )?(?:fed )?(?:rate )?cuts?","more (?:rate )?cuts|act decisively|up from (?:one|two|1|2)","front-?load@",
+     "(?:a|another|further|one more|the) (?:(?:december|january|march|april|june|july|september|october|november|\\d+ ?(?:bp|bps|basis[- ]points?)) )?(?:rate )?cut(?!s? bets)",
+     "(?:rate )?hikes? (?:are |is )?(?:off the table|not on the table|ruled out)",
+     "favou?red (?:further |more |additional )?(?:rate )?cuts?|(?:further|additional) (?:rate )?cuts|signals? (?:two|three|\\d|more|additional|further) (?:more )?(?:rate )?cuts",
+     "support(?:s|ed|ing)? (?:the |today'?s |this |a |another )?(?:rate )?cut","should (?:cut|lower)|(?:fed|we) (?:should|must|need to) (?:cut|ease)|cut (?:rates )?(?:again|further|once more)",
+     "(?:appropriate|time|right|reasonable|prudent|ready) to (?:cut|lower|ease)|lowering (?:interest )?rates|neutral (?:rate|level|policy rate) (?:is |may be |could be )?(?:much |a lot |far )?lower|(?:made|making|continued|continue to make) progress (?:on|toward|towards) (?:inflation|(?:our |the )?2%)",
+     "risks? to (?:employment|the labou?r market|jobs|growth)[^.;:]{0,20}(?:rising|risen|increased|increasing|grown|growing|higher)|risks?[^.;:]{0,25}shifted (?:more )?(?:toward|towards|to) (?:employment|the labou?r market|jobs|growth)",
+     "(?:move|moving|get|return)@? (?:policy )?(?:closer )?(?:to|toward|towards) neutral|\\d+ ?(?:bp|bps|basis[- ]points?) (?:rate )?cuts?|case for (?:a |more |further |another )?(?:rate )?cuts?|(?:worried|concerned) about (?:the )?(?:labou?r market|jobs|employment|growth|unemployment)",
+     "inflation (?:to )?(?:fall|come down|decline|ease|move|return)@? (?:back )?(?:to|toward|towards) (?:the |our )?(?:2%|target|goal)|inflation (?:has )?(?:come|came|coming) down|(?:progress (?:on inflation )?|disinflation )(?:has )?resumed",
+     "room for (?:a |an )?(?:further |another |more |additional )?(?:rate )?(?:adjustments?|cuts?|easing|reductions?)|(?:another|further|a|one more) (?:rate )?(?:reduction|decrease)s?|(?:sees?|projects?|expects?|pencils? in|signals?) (?:two|three|four|several|more|further|additional|[2-9]) (?:more )?(?:rate )?cuts?",
+     "(?:no longer|not) (?:a )?(?:significant |major |big )?(?:source|driver) of inflation|(?:policy|rates?) (?:is |are |remains? )?(?:too|overly|excessively) (?:tight|restrictive|high)|(?:cut|easing) (?:is |remains )?(?:a live option|on the table|in play)|live (?:option|possibility)",
+     "time to act (?:to support|on (?:the )?(?:labou?r market|jobs|employment|growth))|act (?:now )?to support (?:the )?(?:labou?r market|jobs|employment|growth|economy)|risks? of (?:higher|rising) unemployment|(?:meaningfully|modestly|moderately|still|somewhat|clearly) restrictive","labou?r market downside risks?|downside risks? (?:have |has )?(?:risen|increased|grown)",
+     "risks? to (?:employment|the labou?r market|jobs|growth|the economy)[^.;:]{0,30}(?:shifted|tilted|skewed|moved|turned) (?:more )?(?:to(?:wards?)? )?(?:the )?downside",
+     "(?:interest )?rates? (?:can|could|will|should|would|may|might) (?:fall|decline|drop|ease)|signals? (?:(?:more|further|additional|two|three|several|\\d) )?(?:rate )?cuts(?! bets)",
+     "(?:not|isn'?t|aren'?t|won'?t be) (?:very |that |particularly |going to be )?inflationary|one-?(?:time|off) (?:price )?(?:increase|rise|bump|shift|effect)|transitory|not (?:too |very |overly |particularly )?(?:worried|concerned) about (?:inflation|price pressures)|(?:interest )?rates? (?:can|could|will|should|would|may|might) (?:come|go|move|head) (?:down|lower)|rates? (?:coming|going|moving) down"],
+   moins:['(?:a )?(?:(?:december|january|march|april|june|july|september|october|november|further) )?(?:rate )?(?:cuts?|reductions?) (?:in \\w+ )?(?:is )?(?:not|far from) a foregone conclusion|not a foregone conclusion|far from (?:a )?foregone|dissent@ (?:against|in favou?r of (?:no|holding))|oppos@ (?:the|a|another) (?:rate )?cut|against (?:the|a|another) (?:rate )?cut|n\'est pas (?:acquise?|jou[ée]e? d\'avance)|pas (?:encore )?acquise?|contre (?:la|une) baisse|rate[- ]?hikes?|interest[- ]?rate hike|hike@? (?:interest )?rates|raise@? (?:interest )?rates|raising rates|more hikes|further hikes|(?:september|october|december|another|one more) hike|tighten@|qt|(?:balance sheet )?runoff|hawkish|higher for longer|(?:no rush|no urgency|no hurry|not (?:ready|in a hurry|in a rush)|premature|too early|too soon|no need) to (?:cut|lower|ease|adjust|move|act)(?: (?:interest )?rates)?(?: (?:further|again|any further))?|inflation (?:is |remains |stays )?(?:still )?too high|inflation (?:is )?(?:enduring|sticky|persistent|stubborn)|inflation problem|push(?:es|ing)? up prices|impact of ai investment on (?:us )?inflation|upside risks? to inflation|acting makes sense|doing something about inflation|hausses? des taux|hausse en septembre|relever (?:les|ses) taux|resserrement|politique (?:mon[ée]taire )?restrictive|pas press[ée]e? de baisser(?: (?:les|ses) taux)?|trop t[ôo]t pour baisser(?: (?:les|ses) taux)?|inflation (?:reste |est )?(?:trop [ée]lev[ée]e|durable|tenace|persistante)|faire monter les prix|probl[èe]me d\'inflation|impact des investissements dans l\'ia sur l\'inflation|logique d\'agir|contre l\'inflation est logique',
+     "(?:cutting rates|rate cuts?|further cuts?|easing)[^.;:]{0,40}(?:could|would|might|may|risks?) (?:caus@|fuel@|lead@ to|reignit@|re-ignit@|stok@|add@ to|feed@|entrench@|embed@|push@ up|boost@|spur@|worsen@|prolong@)","persistent inflation",
+     "not (?:yet )?(?:time to )?declare victory","signals? (?:a )?pause|pause ahead|on hold for|proceed (?:slowly|carefully|cautiously)",
+     "fewer (?:rate )?cuts|(?:rate )?(?:cuts?|reductions?)[^.;]{0,40}\\bdown from","fire (?:fed )?(?:chair )?powell|fire (?:the )?fed\\b|remove (?:fed )?(?:chair|governor)|oust@",
+     "(?:pare|trim|scale back|reduce|slash)(?:s|d|es)? (?:(?:fed|rate)[- ])?(?:rate[- ])?cut bets|(?:pare|trim|scale back|cut)s? (?:their )?bets on (?:a )?(?:\\w+ )?(?:fed )?(?:rate )?cuts?",
+     "policy (?:should|must|needs? to) (?:stay|remain) (?:\\w+ )?restrictive","(?:remains?|still|stays?) (?:\\w+ )?elevated",
+     "(?:remain@?|stay@?|run(?:ning)?|persist@?) above (?:the |our )?(?:2%|target|goal)|push(?:es|ing)? up inflation|(?:still |remains? |is )?(?:running )?above (?:the |our )?(?:2% )?(?:target|goal)|(?:(?:further|more|additional|another) )?(?:rate )?(?:cuts?|easing|cutting)[^.;:]{0,30}(?:would|could|will) be (?:a )?(?:mistake|error|premature|unwise)|(?:err|lean) on the side of caution|cautious (?:about|on|over|with) (?:further |more |additional )?(?:easing|cuts|rate cuts|cutting)|case for (?:holding|keeping|leaving|pausing|a pause)",
+     "labou?r market (?:is )?(?:cooling|softening|slowing) (?:only )?(?:gradually|modestly|slowly|in an orderly (?:way|fashion|manner))",
+     "(?:not|isn'?t|aren'?t|no longer|barely|hardly) (?:very |that |particularly |all that |sufficiently |overly |too )?restrictive|(?:doesn'?t|does not|don'?t|do not) (?:think|believe|see)[^.;:]{0,25}restrictive|(?:close to|near|around|at) neutral",
+     "stop(?:s|ped|ping)? (?:cutting|lowering|easing)(?: (?:interest )?rates)?|(?:tread|proceed|move|go)(?:ing)? (?:slowly|carefully|cautiously|with caution)[^.;:]{0,25}(?:easing|cuts?|cutting)",
+     "(?:prefer(?:s|red)?|appropriate|better|wise|prudent) to (?:hold|keep|leave) (?:interest |policy )?(?:rates?|policy)|(?:good|right) place to wait|(?:a|another) (?:pause|skip)(?! in (?:rate )?hik)",
+     "progress (?:on inflation |in inflation )?(?:has )?(?:stalled|slowed)|disinflation (?:has )?(?:stalled|slowed)|not (?:yet )?convinced (?:that )?inflation|only (?:see|expect)s? one (?:more )?(?:rate )?cut|cuts?[^.;:]{0,15}(?:as )?not appropriate|not (?:deteriorating|weakening|collapsing|cracking)",
+     "paus(?:e|es|ed|ing) (?:the |its |their |further )?(?:rate[- ]?)?cuts|pause in (?:rate[- ]?)?cuts|skip(?:s|ping)? (?:a |the )?(?:december |january |march |rate )?cut",
+     "inflation risks? (?:are |is |remain |remains |still )*(?:tilted |skewed )?(?:to(?:wards?)? the )?upside|risks? to inflation (?:are |is |remain |remains |still )*(?:tilted |skewed )?to(?:wards?)? the upside",
+     "(?:only|just|merely) (?:(?:modestly|mildly|slightly|somewhat|moderately) )?restrictive|add(?:s|ing)? to (?:inflation|price)(?: pressures?)?|prefer(?:s|red)? to wait|wait for more data|(?:pausing|skipping) (?:in|at) (?:december|january|march|april|june|july|september|october|november|the next)",
+     "(?:rate )?(?:cuts?|easing|reductions?)[^.;:]{0,30}(?:won'?t|will not|wouldn'?t|would not|can'?t|cannot|do(?:es)?n'?t|do(?:es)? not|is not|isn'?t|are not|aren'?t) (?:be )?(?:fix|help|solve|address|cure|boost|appropriate|warranted|justified|needed|necessary|wise|helpful|the answer|on the table)",
+     "(?:worried|concerned) about (?:inflation|price pressures)|positioned to wait|can afford to (?:be patient|wait)|(?:keep|keeps|kept|keeping|push|pushes|pushing) inflation (?:elevated|high|higher|up|sticky)|inflation (?:could|may|might|will|to) (?:stay|remain) (?:elevated|high|sticky)",
+     "(?:(?:a|another|further|one more) )*(?:rate )?(?:cut|reduction|easing)[^.;:]{0,40}(?:far from (?:assured|certain|guaranteed|a given|a done deal)|not (?:assured|guaranteed|a given|a done deal))",
+     "(?:only|just) (?:one|1|a single) (?:more )?(?:rate )?cut|(?:see|expect|anticipate|pencil)(?:s|ed)? (?:in )?(?:only|just) (?:one|1|a single) (?:more |additional )?(?:rate )?cut",
+     "(?:too (?:soon|early)|premature) to declare victory|(?:higher|rising|hotter) inflation|neutral (?:rate|level) (?:is |may be |could be )?(?:much |a lot |far )?higher|(?:rate )?cuts? (?:are |is )?(?:not on a preset course|on no preset course)",
+     "(?:remov@|drop@|delet@|scrap@) (?:the )?(?:language|reference|guidance) (?:on|to|about) (?:further |additional |more )?(?:easing|cuts|rate cuts|adjustments)",
+     "(?:favou?r(?:s|ed)?|support(?:s|ed|ive of)?|prefer(?:s|red)?|back(?:s|ed)?|argued for|in favou?r of) (?:holding|keeping|leaving) (?:interest |policy )?(?:rates? )?(?:steady|unchanged|on hold)"]},
   {k:'taux',n:'Taux et obligations',i:'obligation',b:'oblig',def:'neutre',amp:'moyenne',ff:'auction|bond|treasury|cpi|ppi',
    m:[['bond (?:market )?(?:sell[- ]?off|rout|crash)|krach obligataire|yields? (?:surge|spike|soar|jump)@|rendements? (?:s\'envolent|bondissent|flambent)|flamb[ée]e des rendements',3],
-      ['surge in (?:bond )?yields|rising yields|higher yields|hausse des rendements|treasury yields?|us yields?|(?:2|5|10|30)-year (?:yield|treasury|treasuries|note|bond)s?|rendements? (?:des )?(?:bons du tr[ée]sor|am[ée]ricains?|(?:à|a) (?:2|5|10|30) ans)|taux (?:à|a) (?:2|10|30) ans|(?:10|20|30)-?(?:year|y|yr) (?:note|bond) auction|adjudication@? (?:de |d\')?(?:obligations?|bons?) (?:à|a) (?:10|20|30) ans',2],
+      ['surge in (?:bond )?yields|rising yields|higher yields|hausse des rendements|treasury yields?|us yields?|(?:2|5|10|30)-year (?:yield|treasury|treasuries|note|bond)s?|rendements? (?:des )?(?:bons du tr[ée]sor|am[ée]ricains?|(?:à|a) (?:2|5|10|30) ans)|taux (?:à|a) (?:2|10|30) ans|(?:10|20|30)-?(?:year|y|yr) (?:note|bond) auction|(?:2|3|5|7|10|20|30)-year (?:note |bond )?auction|adjudication@? (?:de |d\')?(?:obligations?|bons?) (?:à|a) (?:10|20|30) ans',2],
       ['yields?|rendements?|treasur(?:y|ies)|bons du tr[ée]sor|obligataire@|bonds?',1]],
    contre:[['bunds?|bobl|schatz|gilts?|jgbs?|oats?|btps?|german@|allemand@|japonais@|britanni@',-2]],
-   plus:['yields? (?:fall|fell|drop|slide|slid|decline|ease|eased|retreat|dip|tumble)@|lower yields|falling yields|bond rally|treasur(?:y|ies) rall(?:y|ies)|strong demand|rendements? (?:en )?(?:baisse|recul)@|rendements? (?:baissent|reculent|refluent)|forte demande'],
-   moins:['yields? (?:rise|rose|jump|climb|surge|spike|soar)@|higher yields|rising yields|bond (?:sell[- ]?off|rout)|surge in (?:bond )?yields|tail(?:s|ed)?|weak demand|not yet seen (?:the )?peak in (?:us )?(?:treasury )?yields|peak in (?:treasury )?yields|rendements? (?:en )?hausse|hausse des rendements|rendements? (?:montent|grimpent|bondissent|s\'envolent)|flamb[ée]e des rendements|faible demande|pas encore atteint (?:son|le) pic']},
+   plus:['yields? (?:hits?|reach(?:es)?|touch(?:es)?|falls? to|drops? to|slides? to|at) (?:a |its |the )?(?:lowest|fresh low|multi-year low|\\d+-year low)|yields? (?:fall|fell|drop|slide|slid|decline|ease|eased|retreat|dip|tumble)@|lower yields|falling yields|bond rally|treasur(?:y|ies) rall(?:y|ies)|strong demand|stops? through|stopped through|rendements? (?:en )?(?:baisse|recul)@|rendements? (?:baissent|reculent|refluent)|forte demande'],
+   moins:['yields? (?:hits?|reach(?:es)?|touch(?:es)?|climbs? to|rises? to|jumps? to|at) (?:a |its |the )?(?:highest|fresh high|multi-year high|\\d+-year high)|yields? (?:rise|rose|jump|climb|surge|spike|soar)@|higher yields|rising yields|bond (?:sell[- ]?off|rout)|surge in (?:bond )?yields|tail(?:s|ed)?|weak demand|not yet seen (?:the )?peak in (?:us )?(?:treasury )?yields|peak in (?:treasury )?yields|rendements? (?:en )?hausse|hausse des rendements|rendements? (?:montent|grimpent|bondissent|s\'envolent)|flamb[ée]e des rendements|faible demande|pas encore atteint (?:son|le) pic']},
   {k:'inflation',n:'Inflation',i:'flamme',b:'chrono',def:'neutre',amp:'moyenne',ampF:'cpi|pce|consumer price',ff:'cpi|ppi|pce|inflation|price',
-   m:[['cpi|ppi|pce|consumer price index|producer price index|indice des prix',3],
+   m:[['cpi|ppi|pce|consumer price index|producer price index|(?:producer|consumer|import) prices|indice des prix',3],
       ['inflation|prices? paid|wage growth|hausse des prix|prix pay[ée]s|croissance des salaires',2],
       ['prices|prix|wages?|salaires?|cost of living|co[uû]t de la vie',1]],
    // « avant le CPI » : l'annonce n'est pas encore tombée, le titre n'en dit rien.
    contre:[['(?:ahead of|before|awaiting|in the run-up to|avant|en amont d[eu]|dans l\'attente d[eu]) (?:the |le |la |les |l\')?(?:us |am[ée]ricains? )?(?:cpi|ppi|pce|inflation|indice des prix)',-2]],
-   plus:['cool(?:er|ing|s|ed)?|soft(?:er|ening)?|slow(?:s|ed|ing|er)|eas(?:e|es|ed|ing)|lower than expected|below (?:expectations|forecasts?|estimates)|disinflation@|moderat@|refroidi@|ralenti@|plus faible@? que pr[ée]vu|en dessous des attentes|d[ée]sinflation@|mod[ée]r@'],
-   moins:['hot(?:ter)?|accelerat@|re-?accelerat@|sticky|persistent|enduring|higher than expected|above (?:expectations|forecasts?|estimates)|surg@|jump@|spik@|soar@|too high|push(?:es|ing)? up prices|plus (?:fort|[ée]lev[ée])e?s? que pr[ée]vu|au-dessus des attentes|acc[ée]l[èée]r@|tenace|persistant@|durable|trop [ée]lev[ée]e|faire monter les prix']},
+   plus:['unexpectedly (?:fall@|fell|drop@|declin@|eas@|slow@|cool@)|(?:fall@|fell|drop@|declin@|eas@|cool@|slow@)[^.;:]{0,20}(?:more|faster) than (?:expected|forecast)|(?:ris@|rose|increas@)[^.;:]{0,20}(?:less|slower) than (?:expected|forecast)',
+     'cool(?:er|ing|s|ed)?|soft(?:er|ening)?|slow(?:s|ed|ing|er)|eas(?:e|es|ed|ing)|lower than expected|below (?:the )?(?:[\\d.,]+%? )?(?:forecasts?|expectations?|estimates?|consensus)|disinflation@|moderat@|refroidi@|ralenti@|plus faible@? que pr[ée]vu|en dessous des attentes|d[ée]sinflation@|mod[ée]r@'],
+   moins:['unexpectedly (?:ris@|rose|jump@|climb@|accelerat@|increas@)|(?:ris@|rose|climb@|jump@|increas@|accelerat@)[^.;:]{0,20}(?:more|faster) than (?:expected|forecast)',
+     'hot(?:ter)?|heat@ up|heating up|accelerat@|re-?accelerat@|sticky|persistent|enduring|higher than expected|above (?:the )?(?:[\\d.,]+%? )?(?:forecasts?|expectations?|estimates?|consensus)|surg@|jump@|spik@|soar@|too high|push(?:es|ing)? up prices|plus (?:fort|[ée]lev[ée])e?s? que pr[ée]vu|au-dessus des attentes|acc[ée]l[èée]r@|tenace|persistant@|durable|trop [ée]lev[ée]e|faire monter les prix']},
   {k:'emploi',n:'Emploi',i:'personnes',b:'chrono',def:'double',amp:'moyenne',ampF:'non[- ]?farm|payrolls?|nfp',ff:'claims|non-farm|employment|unemployment|jolts|adp|payroll',
    m:[['non[- ]?farm|payrolls?|nfp|emplois non agricoles',3],
       ['jobless claims|unemployment (?:claims|rate)|initial claims|layoffs|job cuts|mass layoffs|inscriptions? au ch[ôo]mage|taux de ch[ôo]mage|licenciements?|suppressions? d\'emplois',2],
@@ -87,49 +140,55 @@ var MT_NX_THEMES=[
       ['economy|economic growth|growth outlook|growth|[ée]conomie|croissance|pmi|industrial production|production industrielle',1]],
    plus:['soft landing|atterrissage en douceur|resilient|robust|rebound@|stronger than expected|expan(?:ds|sion)|meilleur@? que pr[ée]vu|plus fort@? que pr[ée]vu|rebond@|r[ée]sist@'],
    moins:['recession|r[ée]cession|stagflation|contract(?:s|ion|ed)|slowdown|shrink@|weaker than expected|hard landing|downturn|ralentissement|contraction|se contracte|plus faible@? que pr[ée]vu|atterrissage brutal|repli de l\'activit[ée]']},
-  {k:'douane',n:'Droits de douane',i:'douane',b:'lourds',def:'neutre',amp:'forte',ff:'trump|tariff|trade',
+  {k:'douane',n:'Droits de douane',i:'douane',b:'lourds',def:'neutre',amp:'moyenne',ampF:'\\d{2,3} ?%|reciprocal|semiconductors?|chips?|china|chinese|all imports',ff:'trump|tariff|trade',
    m:[['tariffs?|droits? de douane|trade war|guerre commerciale|section (?:232|301)|reciprocal (?:tariffs?|duties)|surtaxes?',3],
       ['trade (?:deal|talks|agreement|truce|negotiations?|tensions?)|accord commercial|n[ée]gociations? commerciales?|tr[êe]ve commerciale|tensions? commerciales?|import (?:duties|taxes?|levies)|duties|levies|customs|taxes? (?:douani[èe]res?|(?:à|a) l\'importation)|douanes?',2],
       ['trade|commerce|exports?|imports?|exportations?|importations?',1]],
-   plus:['deal|agreement|truce|pause@|paus(?:es|ed)|exempt@|exclusions?|delay@|postpon@|lower@? tariffs|cut@? tariffs|reduc@ tariffs|roll(?:s|ed)? back|rollback|extend@ (?:the )?truce|progress|breakthrough|accords?|tr[êe]ve|suspen@|exon[ée]r@|report@|reporter|baisse@? des droits|r[ée]duction@? des droits|progr[èe]s|avanc[ée]e|d[ée]tente'],
-   moins:['tariffs? (?:will |would |are set to |to )?(?:start|begin|take effect|kick in)|impos@|new tariffs|higher tariffs|raise@? tariffs|hike@? tariffs|increase@? tariffs|\\d+ ?% (?:tariffs?|duties)|tariffs? of \\d+|retaliat@|threat@|escalat@|trade war|ban@|nouveaux droits|droits suppl[ée]mentaires|hausse@? des droits|repr[ée]sailles|menac@|escalade|guerre commerciale|interdi@|entre(?:ront|nt)? en vigueur']},
+   plus:['deal|agreement|truce|pause@|paus(?:es|ed)|exempt@|exclusions?|delay@|postpon@|lower@? tariffs|cut@? tariffs|reduc@ tariffs|roll(?:s|ed)? back|rollback|extend@ (?:the )?truce|progress|breakthrough|accords?|tr[êe]ve|suspen@|exon[ée]r@|report@|reporter|baisse@? des droits|r[ée]duction@? des droits|progr[èe]s|avanc[ée]e|d[ée]tente',
+     'strikes? down|struck down|rules? against|invalidat@|unlawful|illegal|court (?:blocks|halts)|tariffs?[^.]{0,40}(?:come|coming|go|going) down|(?:lower|reduce|cut|slash)@? (?:the )?(?:\\w+ )?tariffs|(?:trade|tariff) talks|talks (?:on|over) (?:trade|tariffs)',
+     '(?:lift@|scrap@|remov@|rescind@|suspend@|halt@|eas@|end(?:s|ed|ing)?|withdr[ae]w@|drop@|cancel@) (?:the |all |some |its |new |reciprocal |retaliatory |\\d+ ?% )?(?:\\w+ )?(?:tariffs?|duties|levies)(?!\\s+(?:exempt\\w*|exclusions?|waivers?|relief|truce|pause|deadline|talks|negotiations?|deal|agreement))(?![^.;:]{0,30}\\bto \\d)|tariffs?(?!\\s+(?:exempt\\w*|exclusions?|waivers?|relief|truce|pause|deadline|talks|negotiations?|deal|agreement))[^.;:]{0,30}\\b(?:lifted|scrapped|removed|rescinded|withdrawn|eased|dropped)\\b'],
+   moins:['tariffs?[^.;:]{0,20}\\bwill be \\d+ ?%|no plans? to (?:extend|delay|postpone|pause)|no (?:further )?extension|reinstat@ [^.;:]{0,20}tariffs?|tariffs?[^.;:]{0,20}(?:to )?(?:remain|stay) in (?:place|effect)|here to stay|tariffs?[^.;:]{0,30}\\b(?:go|goes|going) up|lift@ (?:\\w+ ){0,2}tariffs?[^.;:]{0,30}\\bto \\d+|tariffs? (?:will |would |are set to |to )?(?:start|begin|take effect|kick in)|impos@|new tariffs|higher tariffs|raise@? tariffs|hike@? tariffs|increase@? tariffs|\\d+ ?% (?:tariffs?|duties)|tariffs? of \\d+|tariffs?[^.]{0,30}\\b(?:go|goes|going|rise|rises|rising|jump|jumps|climb|climbs|increase|increases) to \\d+|retaliat@|countermeasures?|contre-mesures?|threat@|escalat@|trade war|ban@|nouveaux droits|droits suppl[ée]mentaires|hausse@? des droits|repr[ée]sailles|menac@|escalade|guerre commerciale|interdi@|entre(?:ront|nt)? en vigueur',
+     '(?:chip|semiconductor|auto|car|steel|alumin(?:i)?um|pharma(?:ceutical)?|drug|lumber|copper|furniture|truck)s? tariffs?|tariffs? on (?:imported |foreign )?(?:chips?|semiconductors?|autos?|cars?|steel|alumin(?:i)?um|pharma(?:ceutical)?s?|drugs|lumber|copper|trucks?)|executive order on [^.]{0,30}tariffs?']},
   {k:'chine',n:'Chine',i:'globe',b:'carte',def:'neutre',amp:'moyenne',ff:'china|cny',
    m:[['china|chinese|chine|chinois@|xi jinping|rare earths?|terres rares',2],
       ['beijing|p[ée]kin|pboc|people\'s bank of china|banque populaire de chine|yuan|renminbi|huawei|alibaba|byd|tencent',1]],
    bonus:[['deal|agreement|talks|truce|stimulus|export (?:controls?|curbs|ban|restrictions)|restrict@|sanctions?|tariffs?|rate cut|cuts? (?:interest )?rates|accord|n[ée]gociations?|tr[êe]ve|plan de relance|restrictions?|droits de douane|baisse@? des taux',1]],
    plus:['stimulus|support measures|rate cut|cuts? (?:interest )?rates|deal|agreement|talks|truce|plan de relance|mesures? de soutien|relance|baisse@? des taux|accord|tr[êe]ve|n[ée]gociations?'],
-   moins:['ban@|export (?:curbs|controls|restrictions|ban)|restrict@|retaliat@|sanction@|tensions?|taiwan|probe|investigation|blacklist@|entity list|interdi@|restriction@|repr[ée]sailles|ta[ïi]wan|enqu[êe]te|liste noire']},
+   moins:['ban@|export (?:curbs|controls|restrictions|ban)|restrict@|retaliat@|sanction@|block(?:s|ed|ing)?|tensions?|taiwan|probe|investigation|blacklist@|entity list|interdi@|restriction@|repr[ée]sailles|ta[ïi]wan|enqu[êe]te|liste noire']},
   {k:'geo',n:'Géopolitique',i:'globe',b:'carte',def:'neutre',amp:'moyenne',ampF:'hormuz|ormuz|aramco|oil facilit@|tanker|p[ée]trolier',ff:'trump|oil|crude',
    m:[['war|wars|warfare|invasion|invad@|guerre|envahi@',2],
-      ['attack@|strikes?|struck|airstrikes?|missiles?|drones?|explosions?|blasts?|booms?|projectiles?|warplanes?|bombing|shelling|intercept@|military operation|op[ée]ration militaire|(?<!s\')attaqu@|frappes?|bombardement@|tirs?|avions? de guerre|heurt[ée]@',2],
+      ['attack@|strikes?(?! down)|struck(?! down)|airstrikes?|missiles?|drones?|explosions?|blasts?|booms?|projectiles?|warplanes?|bombing|shelling|intercept@|military operation|op[ée]ration militaire|(?<!s\')attaqu@|frappes?|bombardement@|tirs?|avions? de guerre|heurt[ée]@',2],
       ['hormuz|ormuz|aramco|oil (?:facilit(?:y|ies)|tankers?|infrastructure|port)|tankers?|p[ée]troliers?|installations? p[ée]troli[èe]res?|port p[ée]trolier|red sea|mer rouge|bab al-mandeb|strait|d[ée]troit|(?:container |cargo |merchant )?ships|container ship|vessels?|navires?|porte-conteneurs',2],
       ['ceasefire|truce|peace (?:talks|deal|plan)|cessez-le-feu|tr[êe]ve|accord de paix|pourparlers de paix',2],
       ['iran@|irgc|cgri|israel@|isra[ëe]l@|gaza|hezbollah|houthi@|yemen@|y[ée]men@|saudi@|saoudien@|arabie saoudite|riyadh|riyad|nato|otan|north korea|cor[ée]e du nord|pyongyang|taiwan|ta[ïi]wan',1],
       ['sanctions?|nuclear|nucl[ée]aire|troops|troupes|military|militaire@|threat@|menac@|incident',1]],
-   plus:['ceasefire|truce|peace|de[- ]?escalat@|danger has passed|all clear|shipping is safe|safe passage|la navigation est s[ûu]re|talks (?:resume|progress)|negotiations? (?:resume|progress)|end (?:the )?war|ending the war|cessez-le-feu|tr[êe]ve|paix|d[ée]sescalade|le danger est pass[ée]|fin de la guerre|mettre fin (?:à|a) la guerre|reprise des n[ée]gociations'],
-   moins:['attack@|strikes?|struck|airstrikes?|missiles?|explosions?|blasts?|booms?|projectiles?|war|invasion|threat@|escalat@|retaliat@|closed|clos(?:ing|ure)|blockade|seiz@|caught fire|on fire|evacuat@|killed|targeting|risk of drone|incident|broken (?:the )?ceasefire|violat@ (?:the )?ceasefire|(?<!s\')attaqu@|boums?|d[ée]tonations?|cibl@|frappes?|heurt[ée]@|explosions?|guerre|menac@|escalade|repr[ée]sailles|ferm[ée]e?|blocus|saisi@|pris feu|[ée]vacu@|tu[ée]s|morts?|rompu le cessez-le-feu']},
+   plus:['ceasefire|truce|peace|de[- ]?escalat@|danger has passed|all clear|shipping is safe|safe passage|la navigation est s[ûu]re|talks (?:resume|progress)|negotiations? (?:resume|progress)|end (?:the )?war|ending the war|war[^.;:]{0,40}\\b(?:is|are) over|tensions? (?:eas@|cool@|subsid@|abat@)|openness to (?:talks|negotiat@|dialogue)|open to (?:talks|negotiat@|dialogue)|(?:reach@|sign(?:s|ed|ing)?|strike|struck|clinch@) (?:a |the )?(?:\\w+ )?(?:deal|agreement|accord)|resum@ [^.;:]{0,20}talks|agree@ to (?:resume )?(?:a )?(?:talks|negotiat@|ceasefire|truce|deal)|cessez-le-feu|tr[êe]ve|paix|d[ée]sescalade|le danger est pass[ée]|fin de la guerre|mettre fin (?:à|a) la guerre|reprise des n[ée]gociations'],
+   moins:['attack@|strikes?(?! down)|struck(?! down)|airstrikes?|missiles?|explosions?|blasts?|booms?|projectiles?|war|invasion|threat@|escalat@|retaliat@|closed|clos(?:ing|ure)|blockade|seiz@|caught fire|on fire|evacuat@|killed|targeting|risk of drone|incident|broken (?:the )?ceasefire|violat@ (?:the )?ceasefire|exchang@ (?:of )?fire|open@ fire|gunfire|clash@|fighting|hostilities|launch@ (?:drones?|missiles?|rockets?|attacks?|strikes?)|clos(?:e|es) (?:the )?(?:strait|airspace|border|port)|(?<!s\')attaqu@|boums?|d[ée]tonations?|cibl@|frappes?|heurt[ée]@|explosions?|guerre|menac@|escalade|repr[ée]sailles|ferm[ée]e?|blocus|saisi@|pris feu|[ée]vacu@|tu[ée]s|morts?|rompu le cessez-le-feu']},
   {k:'lourds',n:'Les poids lourds du Nasdaq',i:'lourds',b:'lourds',def:'neutre',amp:'moyenne',ff:'',
    m:[['nvidia|apple|microsoft|amazon|aws|meta platforms|meta|facebook|instagram|whatsapp|alphabet|google|youtube|broadcom|tesla|netflix|costco|\\$(?:nvda|aapl|msft|amzn|meta|googl?|avgo|tsla|nflx|cost)',2]],
    bonus:[['earnings|results|eps|revenue|guidance|outlook|forecast|beats?|miss(?:es|ed)?|r[ée]sultats?|chiffre d\'affaires|b[ée]n[ée]fices?|pr[ée]visions?|perspectives?|d[ée]passe@|manque@',2],
           ['antitrust|doj|ftc|lawsuit|sued|fine[sd]?|probe|investigation|recall|ban@|downgrade@|upgrade@|buyback|acquisition|acquire@|merger|takeover|layoffs?|job cuts|cut@ [\\d,.]+ (?:corporate )?(?:jobs|roles|positions)|to cut (?:about |some )?(?:\\d+% of )?(?:its )?(?:staff|workforce)|stock split|price target|amende@|enqu[êe]te|proc[èe]s|rappel|rachat@|fusion|licenciements?|suppressions? (?:de|d\'environ) [\\d  ]+ (?:postes|emplois)',1]],
    mv:[1.5,3],
-   plus:['beat@|tops? (?:estimates|expectations)|record|raises? (?:guidance|outlook|forecast|dividend)|strong|surg@|jump@|soar@|rall@|ris(?:e|es|ing)|gain@|higher|upgrade@|buyback|invest@|stakes? in|partnership|deal|approv@|wins? (?:an |the |its )?(?:appeal|case|ruling|lawsuit|trial)|won (?:an |the |its )?(?:appeal|case|ruling|lawsuit|trial)|remporte|d[ée]pass@|rel[èe]ve|bondi@|grimp@|progress@|hausse|rel[èe]vement|rachat@|investi@|partenariat|accord|autoris@|s\'envol@|entre au capital'],
-   moins:['miss@|below (?:estimates|expectations)|cut@ (?:guidance|outlook|forecast)|lower@ (?:guidance|outlook|forecast)|weak@|fall@|fell|drop@|slid@|plung@|tumbl@|sink@|lower|downgrade@|antitrust|lawsuit|sued|fine[sd]?|probe|investigation|recall|delay@|degraded|outage|manqu@|abaiss@|faible@|chut@|recul@|plong@|d[ée]gringol@|baisse|d[ée]grad@|proc[èe]s|amende@|enqu[êe]te|rappel@|retard@|panne']},
+   plus:['rais@ (?:its |full[- ]year |annual |fy\\d* |q\\d |fiscal[- ]year |\\d{4} )?(?:revenue |sales |profit |earnings )?(?:guidance|outlook|forecast)|wins? (?:an |the |its )?(?:\\w+ )?(?:appeal|case|ruling|lawsuit|trial)|(?:drop@|end(?:s|ed|ing)?|clos@|scrap@|settl@|withdr[ae]w@) (?:its |the |an? )?(?:\\w+ )?(?:probe|investigation|lawsuit|case|charges|suit)',
+     'beat@|tops? (?:estimates|expectations)|record|raises? (?:guidance|outlook|forecast|dividend)|strong|surg@|jump@|soar@|rall@|ris(?:e|es|ing)|gain@|higher|upgrade@|buyback|invest(?:s|ed|ing|ments?)?|stakes? in|partnership|deal|approv@|wins? (?:an |the |its )?(?:appeal|case|ruling|lawsuit|trial)|won (?:an |the |its )?(?:appeal|case|ruling|lawsuit|trial)|remporte|d[ée]pass@|rel[èe]ve|bondi@|grimp@|progress@|hausse|rel[èe]vement|rachat@|investi(?:t|r|e|es|s|ssent|ssements?)?|partenariat|accord|autoris@|s\'envol@|entre au capital'],
+   moins:['(?:cut@|lower@) (?:its |full[- ]year |annual |fy\\d* |q\\d |fiscal[- ]year |\\d{4} )?(?:revenue |sales |profit |earnings )?(?:guidance|outlook|forecast)|slump@|slip@|sues|monopoly|warn@ (?:of|about|on) (?:higher|rising|bigger|heavier) (?:costs?|expenses?|spending|capex)|warn@',
+     'miss@|below (?:estimates|expectations)|cut@ (?:guidance|outlook|forecast)|lower@ (?:guidance|outlook|forecast)|weak@|fall@|fell|drop@|slid@|plung@|tumbl@|sink@|lower|downgrade@|antitrust|lawsuit|sued|fine[sd]?|probe|investigation|recall|delay@|degraded|outage|manqu@|abaiss@|faible@|chut@|recul@|plong@|d[ée]gringol@|baisse|d[ée]grad@|proc[èe]s|amende@|enqu[êe]te|rappel@|retard@|panne']},
   {k:'semis',n:'Semi-conducteurs',i:'puce',b:'lourds',def:'neutre',amp:'moyenne',ff:'',
    m:[['export controls?|export (?:curbs|restrictions|ban|licen[cs]es?)|contr[ôo]les? (?:des|aux|(?:à|a) l\')exportations?|restrictions? (?:(?:à|a) l\')?exportations?',3],
       ['semiconductors?|chipmakers?|chips?|semi-?conducteurs?|puces?|fondeurs?|gpus?|nvidia|broadcom|amd|tsmc|asml|micron|sk hynix',2],
+      ['licen[cs]es? for [^.]{0,30}(?:chip|semiconductor|gpu)s? exports?|(?:chip|semiconductor|gpu)s? (?:exports?|sales) to china|sell [^.;:]{0,20}(?:chips?|gpus?) to china|(?:ai )?chip export rules?|export rules? for [^.;:]{0,15}(?:chips?|gpus?|semiconductors?)|(?:ai )?diffusion rule',3],
       ['intel corp@|intel\'?s (?:ceo|shares|stock|earnings|results|chips?|foundry)|\\$intc|qualcomm|arm holdings|marvell|lam research|applied materials|texas instruments',1]],
    bonus:[['earnings|results|revenue|guidance|beats?|miss(?:es|ed)?|r[ée]sultats?|chiffre d\'affaires|pr[ée]visions?',1],
           ['multi-?billion@?|plusieurs milliards',1]],
    mv:[2,4],
-   plus:['orders?|demand|beat@|tops?|record|raises? (?:guidance|outlook|forecast)|invest@|stakes? in|partnership|deal|approv@|licen[cs]e@? (?:granted|approved)|allowed to (?:sell|ship)|commandes?|demande|d[ée]pass@|rel[èe]ve|investi@|partenariat|accord|autoris@'],
-   moins:['export (?:controls?|curbs|restrictions|ban)|ban@|curb@|restrict@|probe|antitrust|shortage@|miss@|cut@ (?:guidance|outlook|forecast)|delay@|tariffs?|sell[- ]?off|selloff|slump@|plung@|tumbl@|contr[ôo]les? (?:des|aux|(?:à|a) l\')exportations?|interdi@|restriction@|enqu[êe]te|p[ée]nurie@|abaiss@|retard@|droits de douane|chut@|d[ée]gringol@|vente massive']},
+   plus:['(?<!executive |court |in )orders?|demand|beat@|tops?|record|raises? (?:guidance|outlook|forecast)|invest(?:s|ed|ing|ments?)?|stakes? in|partnership|deal|approv@|licen[cs]e@? (?:granted|approved)|allowed to (?:sell|ship)|grant@ [^.;:]{0,20}licen[cs]es?|allow@ [^.;:]{0,25}(?:to (?:sell|ship|export)|sales of|exports? of|shipments? of)[^.;:]{0,20}(?:chips?|gpus?|semiconductors?)|commandes?|demande|d[ée]pass@|rel[èe]ve|investi(?:t|r|e|es|s|ssent|ssements?)?|partenariat|accord|autoris@'],
+   moins:['export (?:controls?|curbs|restrictions|ban)|ban@|curb@|restrict@|(?:ai )?chip export rules?|export rules?(?: for [^.;:]{0,15}(?:chips?|gpus?|semiconductors?))?|(?:ai )?diffusion rule|revok@ [^.;:]{0,30}licen[cs]es?|require@ (?:a )?licen[cs]es?|licen[cs]e requirements?|probe|antitrust|shortage@|miss@|cut@ (?:guidance|outlook|forecast)|delay@|tariffs?|sell[- ]?off|selloff|slump@|plung@|tumbl@|contr[ôo]les? (?:des|aux|(?:à|a) l\')exportations?|interdi@|restriction@|enqu[êe]te|p[ée]nurie@|abaiss@|retard@|droits de douane|chut@|d[ée]gringol@|vente massive']},
   {k:'resultats',n:'Résultats d’entreprises',i:'barres',b:'lourds',def:'neutre',amp:'faible',ff:'',
    m:[['earnings|q[1-4] (?:\\d{4} )?(?:results|earnings|revenue|sales)|eps|guidance|r[ée]sultats? (?:trimestriels|du t\\d|annuels)|b[ée]n[ée]fice par action',1],
       ['beats? (?:estimates|expectations)|miss(?:es|ed)? (?:estimates|expectations)|raises? (?:guidance|outlook)|cuts? (?:guidance|outlook)',1]],
    mv:[3,6],
-   plus:['beat@|tops? (?:estimates|expectations)|record|raises? (?:guidance|outlook|forecast|dividend)|strong|d[ée]pass@|rel[èe]ve|record'],
-   moins:['miss@|below (?:estimates|expectations)|cut@ (?:guidance|outlook|forecast)|lower@ (?:guidance|outlook|forecast)|weak@|manqu@|abaiss@|faible@']},
+   plus:['rais@ (?:its |full[- ]year |annual |\\d{4} )?(?:revenue |sales )?(?:guidance|outlook|forecast)','beat@|tops? (?:estimates|expectations)|record|raises? (?:guidance|outlook|forecast|dividend)|strong|d[ée]pass@|rel[èe]ve|record'],
+   moins:['(?:cut@|lower@) (?:its |full[- ]year |annual |\\d{4} )?(?:revenue |sales )?(?:guidance|outlook|forecast)','miss@|below (?:estimates|expectations)|cut@ (?:guidance|outlook|forecast)|lower@ (?:guidance|outlook|forecast)|weak@|manqu@|abaiss@|faible@']},
   {k:'petrole',n:'Pétrole et énergie',i:'baril',b:'chrono',def:'neutre',amp:'faible',ampF:'opec|opep|supply (?:disruption|shock)|hormuz|ormuz',ff:'crude|oil|opec',
    m:[['opec\\+? (?:agrees|decides|cuts|raises|hikes|boosts|to (?:cut|raise|increase|boost))|opep\\+? (?:d[ée]cide|r[ée]duit|augmente|rel[èe]ve)|output cuts?|production cuts?|supply (?:disruption|shock|outage)|r[ée]duction de (?:la )?production|choc d\'offre',3],
       ['oil (?:price|prices|supply|output|production|exports?)|crude (?:oil )?(?:price|prices|output|supply|exports?|production)|prix du (?:p[ée]trole|brut)|production de (?:p[ée]trole|brut)|offre de p[ée]trole|output (?:recover@|rose|rises|jump@|fell|falls|drop@|plung@|slump@)|(?:la )?production (?:s\'est r[ée]tablie|a rebondi|a chut[ée]|s\'est effondr[ée]e)',2],
@@ -137,36 +196,44 @@ var MT_NX_THEMES=[
       ['oil|crude|brent|wti|p[ée]trole|brut|barils?|barrels?|bpd|refiner(?:y|ies)|raffinerie@|diesel|gasoline|essence',1]],
    mv:[2,4],
    plus:['(?:oil|crude|brent|wti|prices?) (?:fall@|fell|drop@|slid@|slump@|tumbl@|plung@|declin@|lower)|lower (?:oil|crude) prices|(?:oil|crude|brent|wti) (?:futures )?(?:down|lower) \\d|(?:output|production|supply) (?:rises|rose|recover@|increase@|up)|increase@ (?:output|production)|rais@ (?:output|production)|boost@ (?:output|production)|inventor(?:y|ies) build|baisse (?:du|des) (?:prix|cours|p[ée]trole|brut)|(?:p[ée]trole|brut|prix) (?:recule|baisse|chute|plonge)|hausse de (?:la|sa) production|augment@ (?:la|sa) production|production (?:s\'est )?(?:r[ée]tablie|redress[ée]e|en hausse|a rebondi)'],
-   moins:['(?:oil|crude|brent|wti|prices?) (?:surg@|jump@|spik@|soar@|climb@|ris(?:e|es|ing)|rall@|higher)|higher (?:oil|crude) prices|(?:oil|crude|brent|wti) (?:futures )?(?:up|higher) \\d|oil prices? exceed@|cut@ (?:output|production)|output cuts?|production cuts?|supply (?:disruption|shock|outage)|disrupt@|shortage@|struck|attack@|hormuz|hausse (?:du|des) (?:prix|cours|p[ée]trole|brut)|(?:p[ée]trole|brut|prix) (?:bondit|flambe|s\'envole|grimpe|monte)|flamb[ée]e du p[ée]trole|r[ée]duction de (?:la )?production|baisse de (?:la )?production|perturbation@|p[ée]nurie@|ormuz|d[ée]passe@ les niveaux']},
-  {k:'dollar',n:'Dollar et devises',i:'devise',b:'briefing',def:'neutre',amp:'faible',ampF:'carry trade|intervention|d[ée]bouclage',ff:'boj|bank of japan',
+   moins:['(?:oil|crude|brent|wti|prices?) (?:surg@|jump@|spik@|soar@|climb@|ris(?:e|es|ing)|rall@|higher)|higher (?:oil|crude) prices|(?:oil|crude|brent|wti) (?:futures )?(?:up|higher) \\d|oil prices? exceed@|cut@ (?:output|production)|output cuts?|production cuts?|supply (?:disruption|shock|outage)|disrupt@|shortage@|struck(?! down)|attack@|hormuz|hausse (?:du|des) (?:prix|cours|p[ée]trole|brut)|(?:p[ée]trole|brut|prix) (?:bondit|flambe|s\'envole|grimpe|monte)|flamb[ée]e du p[ée]trole|r[ée]duction de (?:la )?production|baisse de (?:la )?production|perturbation@|p[ée]nurie@|ormuz|d[ée]passe@ les niveaux']},
+  {k:'dollar',n:'Dollar et devises',i:'devise',b:'briefing',def:'neutre',amp:'faible',ampF:"carry trade|intervention|d[ée]bouclage|(?:boj|bank of japan)(?:'s)?[^.]{0,30}(?:hike@|rais@|tighten@)",ff:'boj|bank of japan',
    m:[['carry trade|d[ée]bouclage|yen intervention|intervention (?:on|in) (?:the )?(?:yen|currency|fx)|intervention sur le yen|boj (?:hike|raise@|rate)|bank of japan (?:hike|raise@|rate)|banque du japon (?:rel[èe]ve|rel[eè]vement)',3],
-      ['dollar|dxy|greenback|billet vert',2],
+      ["dollar|dxy|greenback|billet vert|(?:boj|bank of japan)(?:'s)? (?:governor |gov\\.? )?[a-z]+: (?:will |would |could |may |might |ready to |prepared to )?(?:continue to |keep )?(?:hike@|rais@|tighten@)",2],
       ['yen|boj|bank of japan|banque du japon|currency|devises?',1]],
    mv:[0.8,1.5],
    plus:['(?:dollar|dxy)(?: index)? (?:fall@|drop@|slid@|weak@|declin@|slump@|tumbl@)|weaker dollar|dollar weakness|recul du dollar|baisse du dollar|dollar (?:recule|baisse|faiblit)'],
-   moins:['(?:dollar|dxy)(?: index)? (?:surg@|jump@|ris@|strength@|rall@|soar@|climb@)|stronger dollar|dollar strength|carry trade|intervention|boj (?:hike@|rais@)|hausse du dollar|dollar (?:bondit|grimpe|monte|s\'envole)|d[ée]bouclage']},
+   moins:['(?:dollar|dxy)(?: index)? (?:surg@|jump@|ris@|strength@|rall@|soar@|climb@)|stronger dollar|dollar strength|carry trade|intervention|boj (?:hike@|rais@)|hausse du dollar|dollar (?:bondit|grimpe|monte|s\'envole)|d[ée]bouclage',
+     "(?:boj|bank of japan)(?:'s)?(?: (?:governor|gov\\.?))?(?: [a-z]+)?:? (?:will |would |could |may |might |to |ready to |prepared to )?(?:continue to |keep )?(?:hike@|rais@|tighten@)(?: (?:interest )?rates?)?|yen (?:surg@|jump@|soar@|rall@|strength@|climb@)"]},
   {k:'marche',n:'Le marché',i:'vague',b:'niveaux',def:'neutre',amp:'moyenne',ff:'',
    m:[['nasdaq|ndx|nq futures|tech stocks|valeurs technologiques|actions technologiques',3],
+      ['vix (?:jumps|spikes|surges|soars|climbs|rises) (?:above|to|past) \\d+',3],
       ['s&p 500|s&p|spx|es futures|wall street|dow jones|dow|russell|stock market|global stocks|equities|bourses?|march[ée]s? (?:des )?actions',2],
       ['stocks|shares|futures|vix|sell[- ]?off|selloff|rally|crash|record high|plus haut historique|actions|contrats (?:à|a) terme|vente massive|krach|rebond',1]],
+   contre:[['gold|silver|bitcoin|btc|crypto|ether(?:eum)?|copper|crude|oil|brent|wti|yen|euro|l\'or|argent m[ée]tal',-2]],
    mv:[0.8,1.5],
-   plus:['ris@|rall@|jump@|gain@|surg@|soar@|climb@|higher|record high|rebound@|up \\d|hausse|progress@|grimp@|bondi@|rebond@|record|s\'envol@'],
-   moins:['drop@|fall@|fell|slid@|tumbl@|plung@|sink@|sank|lower|sell[- ]?off|selloff|crash@|down \\d|vix (?:spike@|jump@|surg@)|baisse|recul@|chut@|plong@|d[ée]gringol@|vente massive|krach']},
+   plus:['(?:vix|volatility index|fear gauge)[^.;:]{0,15}(?:fall@|drop@|slid@|eas@|declin@|retreat@|sink@|sank|tumbl@|lower|below|lowest)|(?:yields?|oil|crude|dollar) (?:fall@|fell|drop@|slid@|declin@|eas@|retreat@|lower)',
+     'pare@ (?:early |some |most |all )?losses|eras@ (?:early |all |its )?losses|recover@ losses|trim@ losses',
+     'ris@|rall@|jump@|gain@|surg@|soar@|climb@|higher|record high|rebound@|up \\d|hausse|progress@|grimp@|bondi@|rebond@|record|s\'envol@'],
+   moins:['(?:vix|volatility index|fear gauge)[^.;:]{0,15}(?:ris@|climb@|soar@|rall@|higher|above|highest|up \\d)|(?:yields?|oil|crude|dollar) (?:ris@|rose|climb@|jump@|surg@|soar@|spik@|higher)',
+     'eras@ (?:early |all |its )?gains|gives? back (?:early |all |its )?gains|pare@ (?:early |some |most |all )?gains|trim@ gains',
+     'drop@|fall@|fell|slid@|tumbl@|plung@|sink@|sank|lower|sell[- ]?off|selloff|crash@|down \\d|vix (?:spike@|jump@|surg@)|baisse|recul@|chut@|plong@|d[ée]gringol@|vente massive|krach']},
   {k:'budget',n:'Budget américain',i:'capitole',b:'oblig',def:'neutre',amp:'moyenne',ff:'',
-   m:[['government shutdown|shutdown|debt (?:ceiling|limit)|default on (?:us )?debt|us (?:credit )?(?:rating )?downgrade|downgrade@? (?:the )?us|fermeture (?:du gouvernement|des administrations)|plafond de la dette|d[ée]faut de paiement|d[ée]gradation de la note (?:des [ée]tats-unis|am[ée]ricaine)',3],
+   m:[['government shutdown|shutdown|debt (?:ceiling|limit)|default on (?:us )?debt|us (?:credit )?(?:rating )?downgrade|downgrade@? (?:the )?us|(?:cut@|lower@) (?:the )?(?:us|u\\.s\\.) (?:credit |sovereign )?rating|fermeture (?:du gouvernement|des administrations)|plafond de la dette|d[ée]faut de paiement|d[ée]gradation de la note (?:des [ée]tats-unis|am[ée]ricaine)',3],
       ['treasury secretary|secr[ée]taire (?:am[ée]ricain )?au tr[ée]sor|bessent|deficit|d[ée]ficit|federal budget|budget f[ée]d[ée]ral|spending bill|stopgap|continuing resolution|appropriations|tax cuts?|baisses? d\'imp[ôo]ts|refunding',1]],
    plus:['deal|agreement|avert@|passes|passed|signs?|signed|ends?|reopen@|accord|[ée]vit@|adopt[ée]@|sign[ée]@|fin d[ue]|r[ée]ouverture'],
-   moins:['shutdown (?:begins|starts|looms)|government shuts|default@|downgrade@|fails?|failed|deficit (?:widens|soars|balloons)|d[ée]faut|d[ée]gradation|[ée]chec|creus@']},
+   moins:['shutdown (?:begins|starts|looms)|government shuts|default@|downgrade@|(?:cut@|lower@) (?:the )?(?:us|u\\.s\\.) (?:credit |sovereign )?rating|fails?|failed|deficit (?:widens|soars|balloons)|d[ée]faut|d[ée]gradation|[ée]chec|creus@']},
   {k:'credit',n:'Banques et crédit',i:'banque',b:'oblig',def:'defavorable',amp:'moyenne',ff:'',
    m:[['bank (?:failure|collapse|run)|banking crisis|deposit (?:outflows?|flight)|credit (?:event|crunch|crisis)|contagion|faillite bancaire|crise bancaire|ru[ée]e bancaire',3],
+      ['regional banks? (?:stocks|shares)? ?(?:tumble|slump|plunge|sink|fall|drop)@?|loan losses|credit losses|pertes sur pr[êe]ts',3],
       ['regional banks?|private credit|credit (?:stress|spreads?|terms)|bankruptcy|chapter 11|insolvency|banques r[ée]gionales|cr[ée]dit priv[ée]|faillite|conditions de cr[ée]dit',2]],
-   plus:['rescue|backstop|support|sauvetage|soutien'],
-   moins:['failure|collapse|run|crisis|outflows?|contagion|bankruptcy|insolvency|faillite|crise|fuite|effondrement']},
+   plus:['rescue|backstop|support|sauvetage|soutien','(?:fears?|concerns?|worries|stress|jitters) (?:eas(?:e|es|ed|ing)|fad(?:e|es|ed|ing)|reced(?:e|es|ed|ing)|abat(?:e|es|ed|ing)|subsid(?:e|es|ed|ing))|rall(?:y|ies|ied)|rebound@|recover@'],
+   moins:['failure|collapse|run|crisis|outflows?|contagion|bankruptcy|insolvency|faillite|crise|fuite|effondrement','(?:fears?|concerns?|worries|jitters) (?:grow@|mount@|ris(?:e|es|ing)|deepen@|spread@)|tumbl@|slump@|plung@|sink@|slid(?:e|es|ing)']},
   {k:'ia',n:'Intelligence artificielle',i:'ia',b:'lourds',def:'neutre',amp:'faible',ff:'',
-   m:[['ai (?:bubble|capex|spending|investments?|boom|selloff|sell-off)|bulle de l\'ia|d[ée]penses (?:dans|en) (?:l\')?ia|investissements? (?:dans|en) (?:l\')?ia|capex|data cent(?:er|re)s?|centres? de donn[ée]es|hyperscalers?',2],
+   m:[['ai (?:bubble|capex|spending|investments?|boom|selloff|sell-off)|bulle de l\'ia|d[ée]penses (?:dans|en) (?:l\')?ia|investissements? (?:dans|en) (?:l\')?ia|capex|data cent(?:er|re)s?|centres? de donn[ée]es|hyperscalers?|deepseek',2],
       ['artificial intelligence|intelligence artificielle|ai|ia|openai|anthropic|chatgpt|gpt-?\\d@|gemini|llms?',1]],
-   plus:['invest@|spending (?:boost|increase@|rise@)|capex (?:rais@|increase@|rise@|boost@)|orders?|demand|deal|partnership|investi@|hausse des d[ée]penses|commandes?|demande|accord|partenariat'],
-   moins:['bubble|spending cut@|capex cut@|cut@ (?:ai )?(?:spending|capex)|slowdown|ai fears?|selloff|sell[- ]?off|degraded|outage|bulle|r[ée]duction des d[ée]penses|ralentissement|vente massive|panne']},
+   plus:['invest(?:s|ed|ing|ments?)?|spending (?:boost|increase@|rise@)|capex (?:rais@|increase@|rise@|boost@)|(?<!executive |court |in )orders?|demand|deal|partnership|investi(?:t|r|e|es|s|ssent|ssements?)?|hausse des d[ée]penses|commandes?|demande|accord|partenariat'],
+   moins:['bubble|fraction of (?:the )?cost|(?:cut@|scal@|pull@) back (?:on )?(?:ai |data cent(?:er|re)s? |capex|spending|investments?)|(?:cheaper|low-cost) (?:ai )?models?|spending cut@|capex cut@|cut@ (?:ai )?(?:spending|capex)|slowdown|ai fears?|selloff|sell[- ]?off|degraded|outage|bulle|r[ée]duction des d[ée]penses|ralentissement|vente massive|panne']},
   {k:'immobilier',n:'Immobilier',i:'maison',b:'chrono',def:'double',amp:'faible',ff:'home|housing|building',
    m:[['housing|home sales|mortgage@?|immobilier|logements?|hypoth[ée]caire@',1]],plus:[],moins:[]},
   {k:'autre',n:'Actualité',i:'fil',b:'fil',def:'neutre',amp:'faible',ff:'',m:[],plus:[],moins:[]}
@@ -208,7 +275,8 @@ var MT_NX_AMORTIS=[
   {re:mtNxRe("fitch(?: ratings)?|moody'?s|s&p global(?: ratings)?|dbrs|scope ratings"),tj:false},
   {re:mtNxRe("ecb|boe|boj|bok|snb|rba|rbnz|boc|riksbank|norges bank|bce|banque d'angleterre|banque de cor[ée]e|banque du canada|german@|germany|allemand@|french|france|fran[çc]ais@|uk|british|britanni@|eu|european|europ[ée]en@|italy|italian|itali@|spain|spanish|espagnol@|japan@|japonais@|canad@|australi@|dutch|n[ée]erlandais@|swiss|suisse|kazakh@|irish|irlandais@|india@|indien@|brazil@|br[ée]sil@|mexic@|korea@|cor[ée]en@|von der leyen|merz|healey|lagarde|lane|kazakhstan|royaume-uni|mi5|mi6"),tj:false,us:true}
 ];
-var MT_NX_US=mtNxRe("us|u\\.s\\.|usa|united states|america|american@|washington|white house|trump|fed|federal reserve|treasur(?:y|ies)|nasdaq|wall street|s&p|dollar|[ée]tats-unis|am[ée]ricain@|maison blanche|r[ée]serve f[ée]d[ée]rale");
+var MT_NX_US=mtNxRe("us|u\\.s\\.|usa|united states|america|american@|washington|white house|trump|fed|federal reserve|treasur(?:y|ies)|nasdaq|wall street|s&p|dollar|[ée]tats-unis|am[ée]ricain@|maison blanche|r[ée]serve f[ée]d[ée]rale"
+  +"|powell|bessent|lutnick|greer|navarro|hassett|leavitt|vance|rubio|miran|ustr|congress|senate|congr[èe]s|s[ée]nat");
 // Les gros mouvements chiffrés : « up 2.4% », « chute de 5 % ».
 var MT_NX_MV=mtNxRe('(?:up|down|ris(?:e|es|ing)|rose|fall(?:s|ing)?|fell|jump(?:s|ed)?|drop(?:s|ped)?|gain(?:s|ed)?|los(?:e|es|ing)|lost|surg(?:e|es|ed)|plung(?:e|es|ed)|tumbl(?:e|es|ed)|slid(?:e|es)?|sink(?:s)?|sank|soar(?:s|ed)?|climb(?:s|ed)?|higher|lower|hausse|baisse|bondi@|chut@|recul@|grimp@|progress@|plong@|perd@|gagn@)[^%\\d]{0,24}(\\d+(?:[.,]\\d+)?) ?%');
 // Les poids lourds (poids approximatifs dans le Nasdaq 100, les mêmes que l'équation du risque) et les lieux des tensions.
@@ -222,146 +290,189 @@ var MT_NX_LIEUX=[['hormuz|ormuz','le détroit d’Ormuz'],['iran@|irgc|cgri|t[é
   .map(function(x){return {re:mtNxRe(x[0]),n:x[1]}});
 
 /* ══════════ Les indicateurs (chiffres publiés et annonces du calendrier) ══════════
-   haut / bas = le verdict pour le Nasdaq quand le chiffre sort au-dessus / en dessous des attentes ; amp = l'ampleur
-   habituelle ; pas = l'écart qui fait une surprise nette (rel = la même chose en part du chiffre attendu) ; fam = le
-   thème. L'ordre compte : le plus précis d'abord (« Core CPI » avant « CPI », les prix de l'ISM avant l'ISM). */
+   k, n, fam, quoi, pq, haut, bas, tH, tB, amp : les champs que lit aussi Learning (outils/apprendre/learning.js).
+   haut / bas = le sens habituel pour le Nasdaq d'un chiffre au-dessus / en dessous des attentes (« double » : à double
+   tranchant, l'emploi et la croissance, que le contexte de la Fed départage) ; amp = l'ampleur habituelle ; type = ce que
+   dit le chiffre (prix : l'inflation ; activite : l'économie ; fed : la décision de taux ; fed_evt : la Fed parle ; taux :
+   une adjudication ; neutre : un chiffre que le marché regarde à peine) ; sd = l'écart habituel entre le chiffre et sa
+   prévision, dans son unité (points pour un %, valeur pour un nombre ; rel = en part de la prévision ; sdp = en points
+   quand le chiffre est un %) : la surprise se compte en écarts habituels ; inv = un chiffre qui monte quand l'économie
+   faiblit (chômage, inscriptions) ; nc = son nom dans une phrase ; piege = ce qui peut tromper ; tN = sa réaction
+   habituelle quand il ne compte pas. L'ordre compte : le plus précis d'abord (« Core CPI » avant « CPI »). */
+var MT_NX_PG={cpi:'Le marché regarde d’abord le CPI sous-jacent sur un mois ; un écart de 0,1 point compte.',
+  ppi:'Le PPI est volatil ; ses composantes qui entrent dans le PCE comptent plus que le total.',
+  pce:'Le PCE est souvent deviné à l’avance grâce au CPI et au PPI : une surprise y est rare, donc remarquée.',
+  ism:'Le seuil de 50 sépare croissance et contraction ; les prix payés et l’emploi de l’enquête comptent aussi.'};
 var MT_NX_IND=[
-  {k:'cpi_core',re:/core cpi|core consumer price|cpi ex(?:cl\.?|cluding)? food/i,n:'Inflation sous-jacente (Core CPI)',fam:'inflation',haut:'defavorable',bas:'favorable',amp:'forte',pas:.1,
+  {k:'cpi_core',re:/core cpi|core consumer price|cpi ex(?:cl\.?|cluding)? food/i,n:'Inflation sous-jacente (Core CPI)',nc:'L’inflation sous-jacente (Core CPI)',fam:'inflation',type:'prix',piege:MT_NX_PG.cpi,haut:'defavorable',bas:'favorable',amp:'forte',sd:.1,
    quoi:'La hausse des prix à la consommation sans l’énergie ni l’alimentation, qui varient beaucoup : la mesure de fond de l’inflation.',
    pq:'C’est le chiffre d’inflation que la Fed et le marché regardent en premier : il décide souvent de la direction des taux pour les semaines suivantes.',
    tH:'D’habitude, une inflation sous-jacente plus forte que prévu fait monter les rendements, et le Nasdaq recule, souvent nettement.',
    tB:'D’habitude, une inflation sous-jacente plus faible que prévu fait espérer des baisses de taux : le Nasdaq monte.'},
-  {k:'cpi',re:/\bcpi\b|consumer price/i,n:'Inflation (CPI)',fam:'inflation',haut:'defavorable',bas:'favorable',amp:'forte',pas:.1,
+  {k:'cpi',re:/\bcpi\b|consumer price/i,n:'Inflation (CPI)',nc:'L’inflation (CPI)',fam:'inflation',type:'prix',piege:MT_NX_PG.cpi,haut:'defavorable',bas:'favorable',amp:'forte',sd:.1,
    quoi:'La hausse des prix payés par les ménages américains, sur un mois (m/m) ou sur un an (y/y).',
    pq:'Le chiffre d’inflation le plus suivi : il fait bouger les attentes sur la Fed, donc les rendements, donc le Nasdaq.',
    tH:'D’habitude, une inflation plus forte que prévu fait monter les rendements, et le Nasdaq recule, souvent nettement.',
    tB:'D’habitude, une inflation plus faible que prévu fait espérer des baisses de taux : le Nasdaq monte.'},
-  {k:'ppi_core',re:/core ppi/i,n:'Prix à la production, hors énergie (Core PPI)',fam:'inflation',haut:'defavorable',bas:'favorable',amp:'moyenne',pas:.1,
+  {k:'ppi_core',re:/core ppi/i,n:'Prix à la production, hors énergie (Core PPI)',nc:'Les prix à la production hors énergie',fam:'inflation',type:'prix',piege:MT_NX_PG.ppi,haut:'defavorable',bas:'favorable',amp:'moyenne',sd:.2,
    quoi:'Les prix que les entreprises reçoivent pour ce qu’elles vendent, sans l’énergie ni l’alimentation : un signal en amont de l’inflation.',
    pq:'Il annonce parfois l’inflation des mois suivants et entre dans le calcul du PCE, la mesure que vise la Fed.',
    tH:'D’habitude, des prix à la production plus forts que prévu poussent les rendements vers le haut : plutôt défavorable au Nasdaq.',
    tB:'D’habitude, des prix à la production plus faibles que prévu détendent les rendements : plutôt favorable au Nasdaq.'},
-  {k:'ppi',re:/\bppi\b|producer price/i,n:'Prix à la production (PPI)',fam:'inflation',haut:'defavorable',bas:'favorable',amp:'moyenne',pas:.2,
+  {k:'ppi',re:/\bppi\b|producer price/i,n:'Prix à la production (PPI)',nc:'Les prix à la production (PPI)',fam:'inflation',type:'prix',piege:MT_NX_PG.ppi,haut:'defavorable',bas:'favorable',amp:'moyenne',sd:.25,
    quoi:'Les prix que les entreprises reçoivent pour ce qu’elles vendent : un signal en amont de l’inflation.',
    pq:'Il annonce parfois l’inflation des mois suivants et entre dans le calcul du PCE, la mesure que vise la Fed.',
    tH:'D’habitude, des prix à la production plus forts que prévu poussent les rendements vers le haut : plutôt défavorable au Nasdaq.',
    tB:'D’habitude, des prix à la production plus faibles que prévu détendent les rendements : plutôt favorable au Nasdaq.'},
-  {k:'pce_core',re:/core pce/i,n:'Inflation PCE, hors énergie et alimentation',fam:'inflation',haut:'defavorable',bas:'favorable',amp:'moyenne',pas:.1,
+  {k:'pce_core',re:/core pce/i,n:'Inflation PCE, hors énergie et alimentation',nc:'L’inflation PCE sous-jacente',fam:'inflation',type:'prix',piege:MT_NX_PG.pce,haut:'defavorable',bas:'favorable',amp:'moyenne',sd:.08,
    quoi:'L’inflation mesurée sur les dépenses de consommation, sans l’énergie ni l’alimentation : la mesure que vise la Fed (2 %).',
    pq:'C’est la cible officielle de la Fed ; elle est souvent devinée à l’avance grâce au CPI et au PPI, d’où des surprises plus rares.',
    tH:'D’habitude, un PCE plus fort que prévu conforte une Fed ferme : plutôt défavorable au Nasdaq.',
    tB:'D’habitude, un PCE plus faible que prévu rapproche les baisses de taux : plutôt favorable au Nasdaq.'},
-  {k:'pce',re:/\bpce\b|personal consumption expenditures? price/i,n:'Inflation PCE',fam:'inflation',haut:'defavorable',bas:'favorable',amp:'moyenne',pas:.1,
+  {k:'pce',re:/\bpce\b|personal consumption expenditures? price/i,n:'Inflation PCE',nc:'L’inflation PCE',fam:'inflation',type:'prix',piege:MT_NX_PG.pce,haut:'defavorable',bas:'favorable',amp:'moyenne',sd:.08,
    quoi:'L’inflation mesurée sur les dépenses de consommation : la mesure que vise la Fed (2 %).',
    pq:'C’est la cible officielle de la Fed ; elle est souvent devinée à l’avance grâce au CPI et au PPI, d’où des surprises plus rares.',
    tH:'D’habitude, un PCE plus fort que prévu conforte une Fed ferme : plutôt défavorable au Nasdaq.',
    tB:'D’habitude, un PCE plus faible que prévu rapproche les baisses de taux : plutôt favorable au Nasdaq.'},
-  {k:'salaires',re:/average hourly earnings|hourly earnings/i,n:'Salaire horaire moyen',fam:'inflation',haut:'defavorable',bas:'favorable',amp:'moyenne',pas:.1,
+  {k:'salaires',re:/average hourly earnings|hourly earnings/i,n:'Salaire horaire moyen',nc:'Le salaire horaire moyen',fam:'inflation',type:'prix',piege:'0,1 point de plus que prévu suffit à faire bouger les taux.',haut:'defavorable',bas:'favorable',amp:'moyenne',sd:.1,
    quoi:'L’évolution du salaire horaire moyen, publiée avec le rapport sur l’emploi.',pq:'Des salaires qui accélèrent entretiennent l’inflation des services, celle que la Fed a le plus de mal à faire baisser.',
    tH:'D’habitude, des salaires plus forts que prévu font craindre l’inflation : plutôt défavorable au Nasdaq.',tB:'D’habitude, des salaires plus sages que prévu rassurent sur l’inflation : plutôt favorable.'},
-  {k:'eci',re:/employment cost/i,n:'Coût de l’emploi (ECI)',fam:'inflation',haut:'defavorable',bas:'favorable',amp:'moyenne',pas:.1,
+  {k:'eci',re:/employment cost/i,n:'Coût de l’emploi (ECI)',fam:'inflation',type:'prix',haut:'defavorable',bas:'favorable',amp:'moyenne',sd:.1,
    quoi:'L’évolution du coût du travail (salaires et avantages) sur un trimestre.',pq:'La Fed le regarde pour juger la pression des salaires sur l’inflation.',
    tH:'D’habitude, un coût de l’emploi plus fort que prévu fait craindre l’inflation : plutôt défavorable.',tB:'D’habitude, un coût plus sage que prévu rassure : plutôt favorable.'},
-  {k:'gdp_prix',re:/gdp (?:price|deflator)/i,n:'Prix du PIB',fam:'inflation',haut:'defavorable',bas:'favorable',amp:'faible',pas:.3,
+  {k:'gdp_prix',re:/gdp (?:price|deflator)/i,n:'Prix du PIB',fam:'inflation',type:'prix',haut:'defavorable',bas:'favorable',amp:'faible',sd:.3,
    quoi:'L’inflation mesurée sur toute la production du pays, publiée avec le PIB.',pq:'Un complément aux mesures d’inflation habituelles.',
-   tH:'D’habitude, un effet limité ; plus fort que prévu, il pèse un peu.',tB:'D’habitude, un effet limité ; plus faible que prévu, il soutient un peu.'},
-  {k:'adp_h',re:/adp.*(?:wkly|weekly)/i,n:'Emplois privés ADP (semaine)',fam:'emploi',haut:'double',bas:'double',amp:'faible',pas:15,
+   tH:'D’habitude, un effet limité : nettement plus fort que prévu, il dit une inflation plus tenace, ce qui pèse un peu.',tB:'D’habitude, un effet limité : nettement plus faible que prévu, il rassure un peu sur l’inflation.'},
+  {k:'adp_h',re:/adp.*(?:wkly|weekly)/i,n:'Emplois privés ADP (semaine)',fam:'emploi',type:'activite',haut:'double',bas:'double',amp:'faible',sd:15e3,
    quoi:'Une estimation hebdomadaire des créations d’emplois dans le privé, selon ADP.',pq:'Un indice rapide, mais partiel : le marché y réagit peu.',
    tH:'D’habitude, peu d’effet ; plus d’emplois que prévu éloigne un peu les baisses de taux.',tB:'D’habitude, peu d’effet ; moins d’emplois que prévu rapproche un peu les baisses de taux.'},
-  {k:'adp',re:/\badp\b/i,n:'Emplois privés ADP',fam:'emploi',haut:'double',bas:'double',amp:'moyenne',pas:40,
+  {k:'adp',re:/\badp\b/i,n:'Emplois privés ADP',nc:'Les emplois privés ADP',fam:'emploi',type:'activite',piege:'L’ADP annonce mal le rapport officiel du vendredi.',haut:'double',bas:'double',amp:'moyenne',sd:45e3,
    quoi:'Les créations d’emplois dans le privé selon ADP, deux jours avant le rapport officiel.',pq:'Un avant-goût du rapport sur l’emploi, mais il le prédit mal : le marché y réagit moins.',
    tH:'Plus d’emplois que prévu : l’économie tient, mais les baisses de taux s’éloignent.',tB:'Moins d’emplois que prévu : les baisses de taux se rapprochent, mais la croissance inquiète.'},
-  {k:'nfp',re:/non[- ]?farm|\bnfp\b|payrolls/i,n:'Emplois non agricoles (NFP)',fam:'emploi',haut:'double',bas:'double',amp:'forte',pas:50,
+  {k:'nfp',re:/non[- ]?farm(?![- ]?productivity)|\bnfp\b|payrolls/i,n:'Emplois non agricoles (NFP)',nc:'Les créations d’emplois (NFP)',fam:'emploi',type:'activite',piege:'Le taux de chômage et les salaires sortent à la même minute, et les mois d’avant sont révisés : le marché lit l’ensemble.',haut:'double',bas:'double',amp:'forte',sd:60e3,
    quoi:'Le nombre d’emplois créés le mois dernier aux États-Unis, hors agriculture : le chiffre le plus suivi du marché du travail.',
    pq:'Il dit si l’économie tient, et si la Fed a de la marge pour baisser ses taux. Le rapport donne en même temps le taux de chômage et les salaires.',
    tH:'Plus d’emplois que prévu : l’économie tient, mais les baisses de taux s’éloignent.',tB:'Moins d’emplois que prévu : les baisses de taux se rapprochent, mais la croissance inquiète.'},
-  {k:'chomage',re:/unemployment rate/i,n:'Taux de chômage',fam:'emploi',haut:'double',bas:'double',amp:'forte',pas:.1,inv:true,
+  {k:'chomage',re:/unemployment rate/i,n:'Taux de chômage',nc:'Le taux de chômage',fam:'emploi',type:'activite',piege:'Une hausse rapide du chômage fait parler de récession (la « règle de Sahm » : +0,5 point en moyenne sur trois mois au-dessus du plus bas de l’année).',haut:'double',bas:'double',amp:'forte',sd:.1,inv:true,
    quoi:'La part des actifs qui cherchent un emploi sans en trouver.',pq:'Une hausse rapide du chômage annonce souvent une récession ; la Fed le surveille de près.',
    tH:'Un chômage plus haut que prévu rapproche les baisses de taux, mais fait craindre un ralentissement.',tB:'Un chômage plus bas que prévu : l’économie tient, mais la Fed a moins de raisons de baisser ses taux.'},
-  {k:'claims',re:/jobless claims|unemployment claims|initial claims|continuing claims/i,n:'Inscriptions au chômage',fam:'emploi',haut:'favorable',bas:'defavorable',amp:'faible',pas:15,inv:true,
+  {k:'claims',re:/(?:initial )?jobless claims|unemployment claims|initial claims/i,n:'Inscriptions au chômage',nc:'Les inscriptions au chômage',fam:'emploi',type:'activite',piege:'Une seule semaine : un pic peut venir d’un jour férié, d’une tempête ou d’une grève — la moyenne sur quatre semaines dit la tendance.',haut:'double',bas:'double',amp:'faible',sd:12e3,inv:true,
    quoi:'Le nombre de nouvelles inscriptions au chômage de la semaine, publié chaque jeudi.',pq:'Le signal le plus rapide sur l’emploi : une hausse durable montre un marché du travail qui se détend.',
-   tH:'D’habitude, plus d’inscriptions que prévu détendent les taux : plutôt un soutien, tant qu’elles ne s’envolent pas (sinon c’est la peur de la récession qui l’emporte).',
-   tB:'D’habitude, moins d’inscriptions que prévu montrent un emploi solide : les rendements montent un peu, plutôt défavorable.'},
-  {k:'jolts',re:/jolts|job openings/i,n:'Offres d’emploi (JOLTS)',fam:'emploi',haut:'defavorable',bas:'favorable',amp:'moyenne',rel:.04,
+   tH:'Plus d’inscriptions que prévu : le marché du travail se détend ; une hausse modérée détend les taux, une forte hausse fait craindre un ralentissement.',
+   tB:'Moins d’inscriptions que prévu : l’emploi tient, ce qui peut retarder les baisses de taux.'},
+  {k:'jolts',re:/jolts|job openings/i,n:'Offres d’emploi (JOLTS)',nc:'Les offres d’emploi (JOLTS)',fam:'emploi',type:'activite',piege:'Les offres d’emploi décrivent l’avant-dernier mois : le marché y réagit moins qu’au rapport sur l’emploi.',haut:'double',bas:'double',amp:'moyenne',sd:4e5,
    quoi:'Le nombre de postes à pourvoir dans le pays.',pq:'Beaucoup d’offres = un marché du travail tendu, donc une pression sur les salaires et l’inflation.',
-   tH:'D’habitude, plus d’offres que prévu éloignent les baisses de taux : plutôt défavorable.',tB:'D’habitude, moins d’offres que prévu montrent un emploi qui se détend : plutôt favorable.'},
-  {k:'challenger',re:/challenger/i,n:'Annonces de licenciements (Challenger)',fam:'emploi',haut:'double',bas:'double',amp:'faible',rel:.15,inv:true,
+   tH:'Plus d’offres que prévu : le marché du travail reste tendu ; l’économie tient, mais les baisses de taux s’éloignent.',tB:'Moins d’offres que prévu : le marché du travail se détend ; les baisses de taux se rapprochent, mais la croissance peut inquiéter.'},
+  {k:'challenger',re:/challenger/i,n:'Annonces de licenciements (Challenger)',fam:'emploi',type:'activite',haut:'double',bas:'double',amp:'faible',rel:.15,inv:true,
    quoi:'Les suppressions de postes annoncées par les entreprises.',pq:'Un signal sur les intentions des entreprises, souvent noyé par les autres chiffres de l’emploi.',
    tH:'Plus de licenciements annoncés : la croissance inquiète, mais les baisses de taux se rapprochent.',tB:'Moins de licenciements : l’emploi tient.'},
-  {k:'retail',re:/retail sales/i,n:'Ventes au détail',fam:'croissance',haut:'double',bas:'double',amp:'moyenne',pas:.3,
+  {k:'retail',re:/retail sales/i,n:'Ventes au détail',nc:'Les ventes au détail',fam:'croissance',type:'activite',piege:'Le « groupe de contrôle » (hors automobiles, essence, matériaux de construction et restaurants) compte plus que le total.',haut:'double',bas:'double',amp:'moyenne',sd:.5,
    quoi:'Ce que les ménages ont dépensé dans les magasins et en ligne le mois dernier.',pq:'La consommation fait près de 70 % de l’économie américaine.',
    tH:'Des ventes plus fortes que prévu : la croissance tient, mais les taux peuvent monter.',tB:'Des ventes plus faibles que prévu : les taux peuvent baisser, mais la croissance inquiète.'},
-  {k:'gdp',re:/\bgdp\b|gross domestic product/i,n:'Croissance (PIB)',fam:'croissance',haut:'double',bas:'double',amp:'moyenne',pas:.5,
+  {k:'gdp',re:/\bgdp\b|gross domestic product/i,n:'Croissance (PIB)',nc:'La croissance (PIB)',fam:'croissance',type:'activite',piege:'La première estimation est révisée deux fois ; la consommation des ménages compte plus que les stocks et le commerce extérieur.',haut:'double',bas:'double',amp:'moyenne',sd:.6,
    quoi:'La croissance de l’économie américaine sur un trimestre, en rythme annuel.',pq:'La photo d’ensemble de l’économie ; la première estimation (« advance ») fait le plus réagir.',
    tH:'Une croissance plus forte que prévu : bon pour les profits, mais les taux peuvent monter.',tB:'Une croissance plus faible que prévu : les taux peuvent baisser, mais la récession inquiète.'},
-  {k:'ism_prix',re:/ism.*prices|prices paid/i,n:'Prix payés (ISM)',fam:'inflation',haut:'defavorable',bas:'favorable',amp:'moyenne',pas:2,
+  {k:'ism_prix',re:/ism.*prices|prices paid/i,n:'Prix payés (ISM)',fam:'inflation',type:'prix',haut:'defavorable',bas:'favorable',amp:'moyenne',sd:2.5,
    quoi:'Les prix que paient les entreprises pour leurs achats, selon l’enquête ISM.',pq:'Un signal avancé de l’inflation.',
    tH:'D’habitude, des prix payés plus hauts que prévu font craindre l’inflation : plutôt défavorable.',tB:'D’habitude, des prix payés plus bas que prévu rassurent : plutôt favorable.'},
-  {k:'ism_serv',re:/ism (?:services|non-manufacturing)/i,n:'Services (ISM)',fam:'croissance',haut:'double',bas:'double',amp:'moyenne',pas:1.5,
+  {k:'ism_serv',re:/ism (?:services|non-manufacturing)/i,n:'Services (ISM)',nc:'L’indice ISM des services',fam:'croissance',type:'activite',piege:MT_NX_PG.ism,haut:'double',bas:'double',amp:'moyenne',sd:2,
    quoi:'Le moral des directeurs d’achat des services, la plus grosse part de l’économie : au-dessus de 50, l’activité progresse.',pq:'Un des premiers chiffres du mois sur l’activité ; ses prix payés comptent aussi pour l’inflation.',
    tH:'Une activité plus forte que prévu : la croissance tient, mais les taux peuvent monter.',tB:'Une activité plus faible que prévu : les taux peuvent baisser, mais la croissance inquiète.'},
-  {k:'ism_manu',re:/\bism\b/i,n:'Industrie (ISM manufacturier)',fam:'croissance',haut:'double',bas:'double',amp:'moyenne',pas:1.5,
+  {k:'ism_manu',re:/\bism\b/i,n:'Industrie (ISM manufacturier)',nc:'L’indice ISM manufacturier',fam:'croissance',type:'activite',piege:MT_NX_PG.ism,haut:'double',bas:'double',amp:'moyenne',sd:1.5,
    quoi:'Le moral des directeurs d’achat de l’industrie : au-dessus de 50, l’activité progresse ; en dessous, elle recule.',pq:'Un des premiers chiffres du mois sur l’activité ; ses composantes « prix » et « emploi » comptent aussi.',
    tH:'Une industrie plus forte que prévu : la croissance tient, mais les taux peuvent monter.',tB:'Une industrie plus faible que prévu : les taux peuvent baisser, mais la croissance inquiète.'},
-  {k:'pmi',re:/\bpmi\b/i,n:'Indice des directeurs d’achat (PMI)',fam:'croissance',haut:'double',bas:'double',amp:'faible',pas:1,
+  {k:'pmi',re:/\bpmi\b/i,n:'Indice des directeurs d’achat (PMI)',fam:'croissance',type:'activite',haut:'double',bas:'double',amp:'faible',sd:1,
    quoi:'Le moral des directeurs d’achat (enquête S&P Global) : au-dessus de 50, l’activité progresse.',pq:'Une première lecture de l’activité du mois, moins suivie que l’ISM.',
    tH:'Une activité plus forte que prévu : la croissance tient, mais les taux peuvent monter.',tB:'Une activité plus faible que prévu : les taux peuvent baisser, mais la croissance inquiète.'},
-  {k:'umich_inf',re:/(?:uom|michigan).*(?:inflation|expectations)/i,n:'Inflation anticipée (Michigan)',fam:'inflation',haut:'defavorable',bas:'favorable',amp:'moyenne',pas:.2,
+  {k:'umich_inf',re:/(?:uom|michigan).*(?:inflation|expectations)/i,n:'Inflation anticipée (Michigan)',nc:'L’inflation anticipée par les ménages',fam:'inflation',type:'prix',haut:'defavorable',bas:'favorable',amp:'moyenne',sd:.2,
    quoi:'L’inflation que les ménages attendent pour l’année, ou les cinq ans, à venir.',pq:'La Fed surveille ces attentes : si elles s’emballent, elle reste ferme.',
    tH:'D’habitude, des attentes d’inflation plus hautes que prévu pèsent : plutôt défavorable.',tB:'D’habitude, des attentes plus basses que prévu rassurent : plutôt favorable.'},
-  {k:'umich',re:/uom|michigan|consumer sentiment/i,n:'Moral des ménages (Michigan)',fam:'croissance',haut:'double',bas:'double',amp:'faible',pas:2,
+  {k:'umich',re:/uom|michigan|consumer sentiment/i,n:'Moral des ménages (Michigan)',nc:'Le moral des ménages (Michigan)',fam:'croissance',type:'activite',piege:'Le chiffre préliminaire est souvent révisé en fin de mois.',haut:'double',bas:'double',amp:'faible',sd:2.5,
    quoi:'Le moral des ménages américains, selon l’université du Michigan.',pq:'Un indice de la consommation à venir, souvent influencé par les prix de l’essence et la Bourse.',
-   tH:'Un moral meilleur que prévu : peu d’effet, la croissance tient.',tB:'Un moral plus bas que prévu : peu d’effet, sauf s’il signale un ralentissement.'},
-  {k:'conf',re:/consumer confidence|conference board/i,n:'Confiance des ménages (Conference Board)',fam:'croissance',haut:'double',bas:'double',amp:'faible',pas:3,
+   tH:'Un moral meilleur que prévu : la consommation devrait tenir, mais les taux aussi ; un chiffre que le marché regarde peu.',tB:'Un moral plus bas que prévu : la consommation peut faiblir ; un chiffre que le marché regarde peu, sauf s’il signale un ralentissement.'},
+  {k:'conf',re:/consumer confidence|conference board/i,n:'Confiance des ménages (Conference Board)',fam:'croissance',type:'activite',haut:'double',bas:'double',amp:'faible',sd:4,
    quoi:'La confiance des ménages américains, selon le Conference Board.',pq:'Un indice de la consommation à venir.',
-   tH:'Une confiance meilleure que prévu : peu d’effet, la croissance tient.',tB:'Une confiance plus basse que prévu : peu d’effet, sauf s’il signale un ralentissement.'},
-  {k:'durables',re:/durable goods/i,n:'Commandes de biens durables',fam:'croissance',haut:'double',bas:'double',amp:'faible',pas:1,
+   tH:'Une confiance meilleure que prévu : la consommation devrait tenir, mais les taux aussi ; un chiffre que le marché regarde peu.',tB:'Une confiance plus basse que prévu : la consommation peut faiblir ; un chiffre que le marché regarde peu, sauf s’il signale un ralentissement.'},
+  {k:'durables',re:/durable goods/i,n:'Commandes de biens durables',fam:'croissance',type:'activite',haut:'double',bas:'double',amp:'faible',sd:2,
    quoi:'Les commandes d’objets faits pour durer (machines, avions, voitures).',pq:'Un indice de l’investissement des entreprises, très volatil à cause des avions.',
-   tH:'Peu d’effet d’habitude ; des commandes fortes disent que l’investissement tient.',tB:'Peu d’effet d’habitude ; des commandes faibles disent que l’investissement ralentit.'},
-  {k:'indus',re:/industrial production|capacity utilization/i,n:'Production industrielle',fam:'croissance',haut:'double',bas:'double',amp:'faible',pas:.3,
+   tH:'Des commandes plus fortes que prévu : l’investissement des entreprises tient ; un chiffre très volatil, que le marché regarde peu.',tB:'Des commandes plus faibles que prévu : l’investissement ralentit ; un chiffre très volatil, que le marché regarde peu.'},
+  {k:'indus',re:/industrial production|capacity utilization/i,n:'Production industrielle',fam:'croissance',type:'activite',haut:'double',bas:'double',amp:'faible',sd:.3,
    quoi:'La production des usines, des mines et de l’énergie.',pq:'Un chiffre de l’industrie, une petite part de l’économie américaine.',
-   tH:'Peu d’effet d’habitude.',tB:'Peu d’effet d’habitude.'},
-  {k:'empire',re:/empire state|ny empire/i,n:'Industrie de New York (Empire State)',fam:'croissance',haut:'double',bas:'double',amp:'faible',pas:5,
-   quoi:'Le moral des industriels de la région de New York.',pq:'Un des premiers chiffres régionaux du mois, très volatil.',tH:'Peu d’effet d’habitude.',tB:'Peu d’effet d’habitude.'},
-  {k:'philly',re:/philly|philadelphia/i,n:'Industrie de Philadelphie (Philly Fed)',fam:'croissance',haut:'double',bas:'double',amp:'faible',pas:5,
-   quoi:'Le moral des industriels de la région de Philadelphie.',pq:'Un chiffre régional, très volatil.',tH:'Peu d’effet d’habitude.',tB:'Peu d’effet d’habitude.'},
-  {k:'nfib',re:/nfib|small business/i,n:'Moral des petites entreprises (NFIB)',fam:'croissance',haut:'double',bas:'double',amp:'faible',pas:2,
-   quoi:'Le moral des petites entreprises américaines.',pq:'Un indice de l’économie réelle, que le marché regarde peu.',tH:'Peu d’effet d’habitude.',tB:'Peu d’effet d’habitude.'},
-  {k:'redbook',re:/redbook/i,n:'Ventes des grandes enseignes (Redbook)',fam:'croissance',haut:'double',bas:'double',amp:'faible',pas:2,
-   quoi:'Les ventes de la semaine dans les grandes chaînes de magasins.',pq:'Un signal rapide de la consommation, que le marché regarde peu.',tH:'Peu d’effet d’habitude.',tB:'Peu d’effet d’habitude.'},
-  {k:'logement',re:/housing|home sales|building permits|home prices|case-shiller|nahb|pending home|new home|existing home|mortgage/i,n:'Immobilier',fam:'immobilier',haut:'double',bas:'double',amp:'faible',rel:.04,
+   tH:'Une production plus forte que prévu : l’industrie tient ; un chiffre que le marché regarde peu.',tB:'Une production plus faible que prévu : l’industrie ralentit ; un chiffre que le marché regarde peu.'},
+  {k:'empire',re:/empire state|ny empire/i,n:'Industrie de New York (Empire State)',fam:'croissance',type:'activite',haut:'double',bas:'double',amp:'faible',sd:7,
+   quoi:'Le moral des industriels de la région de New York.',pq:'Un des premiers chiffres régionaux du mois, très volatil.',tH:'Une industrie new-yorkaise plus forte que prévu : la croissance tient ; un chiffre régional, que le marché regarde peu.',tB:'Une industrie new-yorkaise plus faible que prévu : un signe de ralentissement ; un chiffre régional, que le marché regarde peu.'},
+  {k:'philly',re:/philly|philadelphia/i,n:'Industrie de Philadelphie (Philly Fed)',fam:'croissance',type:'activite',haut:'double',bas:'double',amp:'faible',sd:8,
+   quoi:'Le moral des industriels de la région de Philadelphie.',pq:'Un chiffre régional, très volatil.',tH:'Une industrie de Philadelphie plus forte que prévu : la croissance tient ; un chiffre régional, que le marché regarde peu.',tB:'Une industrie de Philadelphie plus faible que prévu : un signe de ralentissement ; un chiffre régional, que le marché regarde peu.'},
+  {k:'nfib',re:/nfib|small business/i,n:'Moral des petites entreprises (NFIB)',fam:'croissance',type:'activite',haut:'double',bas:'double',amp:'faible',sd:2,
+   quoi:'Le moral des petites entreprises américaines.',pq:'Un indice de l’économie réelle, que le marché regarde peu.',tH:'Des petites entreprises plus confiantes que prévu : l’économie réelle tient ; un chiffre que le marché regarde peu.',tB:'Des petites entreprises moins confiantes que prévu : un signe de ralentissement ; un chiffre que le marché regarde peu.'},
+  {k:'redbook',re:/redbook/i,n:'Ventes des grandes enseignes (Redbook)',fam:'croissance',type:'activite',haut:'double',bas:'double',amp:'faible',sd:1.5,
+   quoi:'Les ventes de la semaine dans les grandes chaînes de magasins.',pq:'Un signal rapide de la consommation, que le marché regarde peu.',tH:'Des ventes plus fortes que prévu dans les grandes enseignes : la consommation tient ; un chiffre que le marché regarde peu.',tB:'Des ventes plus faibles que prévu : la consommation ralentit ; un chiffre que le marché regarde peu.'},
+  {k:'logement',re:/housing|home sales|building permits|home prices?|house price|case-shiller|s&p\/cs|\bhpi\b|nahb|pending home|new home|existing home|mortgage/i,n:'Immobilier',fam:'immobilier',type:'activite',haut:'double',bas:'double',amp:'faible',rel:.04,sdp:1,
    quoi:'L’activité du logement : mises en chantier, permis de construire, ventes et prix des maisons.',pq:'Le logement est très sensible aux taux : il montre comment l’économie encaisse des taux hauts.',
-   tH:'Peu d’effet d’habitude ; un logement qui tient dit que l’économie encaisse les taux.',tB:'Peu d’effet d’habitude ; un logement qui cale montre le poids des taux.'},
-  {k:'fed_taux',re:/federal funds|fed (?:funds|interest) rate|interest rate decision|rate decision/i,n:'Décision de taux de la Fed',fam:'fed',haut:'defavorable',bas:'favorable',amp:'forte',pas:.25,
+   tH:'Un logement qui tient mieux que prévu : l’économie encaisse les taux hauts ; un chiffre que le marché regarde peu.',tB:'Un logement qui cale : le poids des taux se voit ; un chiffre que le marché regarde peu, sauf s’il signale un ralentissement.'},
+  {k:'fed_taux',re:/federal funds|fed (?:funds|interest) rate|interest rate decision|rate decision/i,n:'Décision de taux de la Fed',nc:'Le taux de la Fed',fam:'fed',type:'fed',piege:'La décision est souvent connue d’avance : le communiqué, les projections et la conférence de presse font le mouvement.',haut:'defavorable',bas:'favorable',amp:'forte',sd:.25,
    quoi:'Le taux directeur fixé par la Fed (sa fourchette).',pq:'C’est le prix de l’argent pour toute l’économie américaine ; la décision est souvent connue d’avance, le communiqué et la conférence de presse font alors la différence.',
    tH:'Un taux plus haut que prévu (une hausse surprise) fait reculer le Nasdaq, souvent fortement.',tB:'Une baisse plus forte que prévu fait monter le Nasdaq… sauf si elle signale une urgence économique.'},
-  {k:'fomc',re:/fomc (?:statement|press|meeting minutes|minutes|economic projections)|monetary policy statement/i,n:'La Fed s’exprime',fam:'fed',haut:'neutre',bas:'neutre',amp:'forte',
+  {k:'fomc',re:/fomc (?:statement|press|meeting minutes|minutes|economic projections)|monetary policy statement/i,n:'La Fed s’exprime',fam:'fed',type:'fed_evt',haut:'neutre',bas:'neutre',amp:'forte',
    quoi:'Ce que la Fed dit de l’économie et de la suite de ses taux (communiqué, conférence de presse ou compte rendu).',pq:'Le ton compte autant que la décision : un mot de trop sur l’inflation ou sur l’emploi déplace les attentes.',
    tH:'Un ton « faucon » (taux plus hauts, plus longtemps) pèse d’habitude sur le Nasdaq.',tB:'Un ton « colombe » (des baisses de taux en vue) le soutient d’habitude.'},
-  {k:'fed_discours',re:/fed chair|fomc member|fed governor|fed vice|powell|warsh/i,n:'Un membre de la Fed s’exprime',fam:'fed',haut:'neutre',bas:'neutre',amp:'moyenne',
+  {k:'fed_discours',re:/fed chair|fomc member|fed governor|fed vice|powell|warsh/i,n:'Un membre de la Fed s’exprime',fam:'fed',type:'fed_evt',haut:'neutre',bas:'neutre',amp:'moyenne',
    quoi:'Un discours d’un responsable de la Fed.',pq:'Entre deux réunions, ces discours font bouger les attentes sur les taux ; le président de la Fed pèse le plus.',
    tH:'Un ton « faucon » (taux plus hauts, plus longtemps) pèse d’habitude sur le Nasdaq.',tB:'Un ton « colombe » (des baisses de taux en vue) le soutient d’habitude.'},
-  {k:'beige',re:/beige book/i,n:'Livre beige de la Fed',fam:'fed',haut:'neutre',bas:'neutre',amp:'faible',
+  {k:'beige',re:/beige book/i,n:'Livre beige de la Fed',fam:'fed',type:'neutre',haut:'neutre',bas:'neutre',amp:'faible',
    quoi:'Le tour d’horizon de l’économie dressé par les douze antennes régionales de la Fed.',pq:'Il prépare les réunions de la Fed, mais surprend rarement.',tH:'Peu d’effet d’habitude.',tB:'Peu d’effet d’habitude.'},
-  {k:'petrole_stocks',re:/crude oil inventories|crude (?:inventories|stocks)|eia crude|api weekly/i,n:'Stocks de pétrole',fam:'petrole',haut:'neutre',bas:'neutre',amp:'faible',rel:.5,
+  {k:'petrole_stocks',re:/crude oil inventories|crude (?:inventories|stocks)|eia crude|api weekly/i,n:'Stocks de pétrole',nc:'Les stocks de pétrole',fam:'petrole',type:'neutre',piege:'L’effet sur le Nasdaq passe par le prix du baril, et seulement s’il bouge fort.',haut:'neutre',bas:'neutre',amp:'faible',sd:3.5e6,rel:.5,
    quoi:'L’évolution des stocks de brut aux États-Unis sur la semaine (le mercredi).',pq:'Ils font bouger le pétrole ; l’effet sur le Nasdaq est indirect.',
-   tH:'Des stocks plus hauts que prévu font plutôt baisser le pétrole : à peine un soutien pour le Nasdaq.',tB:'Des stocks plus bas que prévu font plutôt monter le pétrole : à peine un frein pour le Nasdaq.'},
-  {k:'adjudication',re:/auction|bid-to-cover|high yield/i,n:'Adjudication de titres du Trésor',fam:'taux',haut:'neutre',bas:'neutre',amp:'faible',
+   tH:'Des stocks plus hauts que prévu font plutôt baisser le pétrole : à peine un soutien pour le Nasdaq.',tB:'Des stocks plus bas que prévu font plutôt monter le pétrole : à peine un frein pour le Nasdaq.',
+   tN:'D’habitude, l’effet sur le Nasdaq passe par le prix du baril, et seulement s’il bouge fort : ce chiffre seul compte peu.'},
+  {k:'adjudication',re:/auction|bid-to-cover|high yield/i,n:'Adjudication de titres du Trésor',fam:'taux',type:'taux',piege:'Un rendement plus haut que celui du marché juste avant (une « queue ») montre une demande faible et fait monter les taux.',haut:'defavorable',bas:'favorable',amp:'faible',
    quoi:'Le Trésor américain vend de la dette ; la demande se lit dans le rendement obtenu et le taux de couverture.',pq:'Une adjudication boudée (rendement plus haut que prévu) fait monter les taux ; celles à 10 et 30 ans comptent le plus.',
    tH:'Un rendement plus haut que prévu montre une demande faible : plutôt défavorable.',tB:'Un rendement plus bas que prévu montre une demande solide : plutôt favorable.'},
-  {k:'prix_import',re:/import prices|export prices/i,n:'Prix à l’importation',fam:'inflation',haut:'defavorable',bas:'favorable',amp:'faible',pas:.3,
-   quoi:'L’évolution des prix des produits importés.',pq:'Un petit signal sur l’inflation venue de l’étranger.',tH:'Peu d’effet d’habitude.',tB:'Peu d’effet d’habitude.'},
-  {k:'productivite',re:/unit labor costs|productivity/i,n:'Productivité et coûts salariaux',fam:'inflation',haut:'neutre',bas:'neutre',amp:'faible',
+  {k:'prix_import',re:/import prices|export prices/i,n:'Prix à l’importation',fam:'inflation',type:'prix',haut:'defavorable',bas:'favorable',amp:'faible',sd:.3,
+   quoi:'L’évolution des prix des produits importés.',pq:'Un petit signal sur l’inflation venue de l’étranger.',
+   tH:'D’habitude, un effet limité : des prix à l’importation nettement plus forts que prévu font craindre l’inflation, ce qui pèse un peu.',tB:'D’habitude, un effet limité : nettement plus faibles que prévu, ils rassurent un peu sur l’inflation.'},
+  {k:'productivite',re:/unit labor costs|productivity/i,n:'Productivité et coûts salariaux',fam:'inflation',type:'neutre',haut:'neutre',bas:'neutre',amp:'faible',sd:1,
    quoi:'Ce que produit une heure de travail, et ce qu’elle coûte.',pq:'Des coûts salariaux qui montent sans gains de productivité nourrissent l’inflation.',tH:'Peu d’effet d’habitude.',tB:'Peu d’effet d’habitude.'},
-  {k:'balance',re:/trade balance|current account|goods trade/i,n:'Balance commerciale',fam:'croissance',haut:'neutre',bas:'neutre',amp:'faible',
+  {k:'balance',re:/trade balance|current account|goods trade/i,n:'Balance commerciale',fam:'croissance',type:'neutre',haut:'neutre',bas:'neutre',amp:'faible',
    quoi:'La différence entre ce que le pays exporte et ce qu’il importe.',pq:'Un chiffre qui bouge peu le marché, sauf en pleine guerre commerciale.',tH:'Peu d’effet d’habitude.',tB:'Peu d’effet d’habitude.'},
-  {k:'stocks_ent',re:/business inventories|wholesale inventories/i,n:'Stocks des entreprises',fam:'croissance',haut:'neutre',bas:'neutre',amp:'faible',
+  {k:'stocks_ent',re:/business inventories|wholesale inventories/i,n:'Stocks des entreprises',fam:'croissance',type:'neutre',haut:'neutre',bas:'neutre',amp:'faible',
    quoi:'Ce que les entreprises ont en stock.',pq:'Un chiffre que le marché regarde à peine.',tH:'Peu d’effet d’habitude.',tB:'Peu d’effet d’habitude.'},
-  {k:'budget_fed',re:/federal budget|budget balance|treasury statement/i,n:'Solde budgétaire fédéral',fam:'budget',haut:'neutre',bas:'neutre',amp:'faible',
+  {k:'budget_fed',re:/federal budget|budget balance|treasury statement/i,n:'Solde budgétaire fédéral',fam:'budget',type:'neutre',haut:'neutre',bas:'neutre',amp:'faible',
    quoi:'Le déficit ou l’excédent de l’État fédéral sur le mois.',pq:'Un chiffre que le marché regarde à peine, sauf en période de bras de fer sur la dette.',tH:'Peu d’effet d’habitude.',tB:'Peu d’effet d’habitude.'},
-  {k:'tic',re:/\btic\b/i,n:'Achats de titres américains par l’étranger (TIC)',fam:'taux',haut:'neutre',bas:'neutre',amp:'faible',
+  {k:'tic',re:/\btic\b/i,n:'Achats de titres américains par l’étranger (TIC)',fam:'taux',type:'neutre',haut:'neutre',bas:'neutre',amp:'faible',
    quoi:'Ce que les investisseurs étrangers achètent ou vendent de titres américains.',pq:'Un chiffre que le marché regarde à peine.',tH:'Peu d’effet d’habitude.',tB:'Peu d’effet d’habitude.'}
 ];
+/* Les nouveaux indicateurs (31 octobre 2026), à part : Learning ne lit que MT_NX_IND (pas de fiche sans accord) ;
+   mtNxInd les parcourt d'abord (les coûts salariaux avant la productivité, les inscriptions continues avant les
+   inscriptions, les emplois d'un secteur avant le NFP, les dépenses avant le PCE). */
+var MT_NX_IND2=[
+  {k:'ulc',re:/unit labou?r costs?/i,n:'Coûts salariaux unitaires',fam:'inflation',type:'prix',haut:'defavorable',bas:'favorable',amp:'faible',sd:1,
+   quoi:'Le coût du travail pour produire une unité, publié avec la productivité.',pq:'Des coûts salariaux qui montent sans gains de productivité nourrissent l’inflation ; le marché y réagit peu.',
+   tH:'D’habitude, un effet limité : des coûts salariaux nettement plus forts que prévu font craindre une inflation des salaires, ce qui pèse un peu.',tB:'D’habitude, un effet limité : nettement plus faibles que prévu, ils rassurent un peu sur l’inflation.'},
+  {k:'claims_cont',re:/continuing (?:jobless )?claims/i,n:'Inscriptions continues au chômage',nc:'Les inscriptions continues au chômage',fam:'emploi',type:'activite',haut:'double',bas:'double',amp:'faible',sd:3e4,inv:true,
+   piege:'Elles disent si les chômeurs retrouvent vite un emploi : une hausse durable compte plus qu’une semaine.',
+   quoi:'Le nombre de personnes toujours inscrites au chômage, publié chaque jeudi avec les nouvelles inscriptions.',pq:'Elles disent si les chômeurs retrouvent vite un emploi : une hausse qui dure montre un marché du travail qui se détend.',
+   tH:'Plus d’inscrits que prévu : les chômeurs retrouvent moins vite un emploi ; les taux peuvent se détendre, mais la croissance inquiète.',tB:'Moins d’inscrits que prévu : l’emploi tient, ce qui peut retarder les baisses de taux.'},
+  {k:'nfp_comp',re:/(?:manufacturing|government|private|construction|retail)(?: sector)? payrolls|(?:manufacturing|government) (?:jobs|employment)/i,n:'Emplois d’un secteur',nc:'Les emplois du secteur',fam:'emploi',type:'activite',haut:'double',bas:'double',amp:'faible',sd:2e4,
+   quoi:'Une composante du rapport sur l’emploi : l’industrie, le secteur public ou le privé.',pq:'Le marché regarde d’abord le total des créations d’emplois (NFP), publié à la même minute.',
+   tH:'Plus d’emplois que prévu dans ce secteur : un détail du rapport ; c’est son total qui fait le mouvement.',tB:'Moins d’emplois que prévu dans ce secteur : un détail du rapport ; c’est son total qui fait le mouvement.'},
+  {k:'depenses',re:/personal spending|consumer spending/i,n:'Dépenses des ménages',nc:'Les dépenses des ménages',fam:'croissance',type:'activite',haut:'double',bas:'double',amp:'faible',sd:.3,
+   quoi:'Ce que les ménages ont dépensé le mois dernier, publié avec l’inflation PCE.',pq:'La consommation fait près de 70 % de l’économie américaine ; le marché regarde surtout le PCE, publié à la même minute.',
+   tH:'Des dépenses plus fortes que prévu : la croissance tient, mais les taux peuvent rester hauts.',tB:'Des dépenses plus faibles que prévu : les taux peuvent baisser, mais la croissance inquiète.'},
+  {k:'revenus',re:/personal income/i,n:'Revenus des ménages',nc:'Les revenus des ménages',fam:'croissance',type:'activite',haut:'double',bas:'double',amp:'faible',sd:.3,
+   quoi:'Les revenus des ménages sur le mois, publiés avec l’inflation PCE.',pq:'Ils financent la consommation à venir ; le marché regarde surtout le PCE, publié à la même minute.',
+   tH:'Des revenus plus forts que prévu : la consommation a de quoi tenir ; un chiffre que le marché regarde peu.',tB:'Des revenus plus faibles que prévu : la consommation peut ralentir ; un chiffre que le marché regarde peu.'},
+  {k:'commandes',re:/factory orders/i,n:'Commandes à l’industrie',nc:'Les commandes à l’industrie',fam:'croissance',type:'activite',haut:'double',bas:'double',amp:'faible',sd:1,
+   quoi:'Les commandes passées aux usines le mois dernier.',pq:'Un chiffre de l’industrie, en grande partie connu d’avance par les biens durables.',
+   tH:'Des commandes plus fortes que prévu : l’industrie tient ; un chiffre que le marché regarde peu.',tB:'Des commandes plus faibles que prévu : l’industrie ralentit ; un chiffre que le marché regarde peu.'},
+  {k:'construction',re:/construction spending/i,n:'Dépenses de construction',nc:'Les dépenses de construction',fam:'croissance',type:'activite',haut:'double',bas:'double',amp:'faible',sd:.5,
+   quoi:'Ce qui a été dépensé en construction le mois dernier (logements, bureaux, ouvrages publics).',pq:'Un chiffre que le marché regarde à peine.',
+   tH:'Des dépenses plus fortes que prévu : l’activité tient ; un chiffre que le marché regarde peu.',tB:'Des dépenses plus faibles que prévu : l’activité ralentit ; un chiffre que le marché regarde peu.'},
+  {k:'regionales',re:/richmond|kansas city|kc fed|dallas fed|chicago pmi|chicago fed national/i,n:'Enquête régionale de la Fed',nc:'L’enquête régionale',fam:'croissance',type:'activite',haut:'double',bas:'double',amp:'faible',sd:6,
+   quoi:'Le moral des industriels d’une région (Richmond, Kansas City, Dallas, Chicago).',pq:'Un chiffre régional, très volatil, que le marché regarde peu.',
+   tH:'Une industrie régionale plus forte que prévu : la croissance tient ; un chiffre que le marché regarde peu.',tB:'Une industrie régionale plus faible que prévu : un signe de ralentissement ; un chiffre que le marché regarde peu.'}
+];
+var MT_NX_INDS=MT_NX_IND2.concat(MT_NX_IND);
 var MT_NX_PAYS={USD:'les États-Unis',EUR:'la zone euro',GBP:'le Royaume-Uni',JPY:'le Japon',CNY:'la Chine',CAD:'le Canada',AUD:'l’Australie',NZD:'la Nouvelle-Zélande',CHF:'la Suisse',All:'plusieurs pays'};
 // Le pays d'un chiffre publié dans le fil (« US CPI… », « German CPI… »).
 function mtNxPaysDe(nom){
@@ -370,80 +481,267 @@ function mtNxPaysDe(nom){
   for(var k in P)if(k!=='USD'&&P[k].test(t))return k;
   return /^(Dutch|Belgian|Austrian|Irish|Finnish|Greek|Portuguese)\b/i.test(t)?'EUR':'';
 }
-function mtNxInd(titre){var t=String(titre||'');for(var i=0;i<MT_NX_IND.length;i++)if(MT_NX_IND[i].re.test(t))return MT_NX_IND[i];return null}
-// Un nombre publié : « 0.4% », « 228K », « 3.99M », « -1.2B » → {v (dans l'unité du chiffre), u (%, K, M, B, T ou ''), s (le texte)}.
+function mtNxInd(titre){var t=String(titre||'');for(var i=0;i<MT_NX_INDS.length;i++)if(MT_NX_INDS[i].re.test(t))return MT_NX_INDS[i];return null}
+
+/* ══════════ Les nombres : unités, surprise en écarts habituels, écriture à la française ══════════ */
+var MT_NX_MULT={K:1e3,M:1e6,B:1e9,T:1e12};
+// Un nombre publié : « 0.4% », « 228K », « 1.97M », « -1.2B » → {v (dans l'unité du chiffre), u (%, K, M, B, T ou ''),
+// abs (la valeur : 228K → 228 000), dec (ses décimales), s (le texte)}.
 function mtNxNombre(s){
   s=String(s||'').trim();var m=/^([+\-−]?)\$?(\d+(?:[.,]\d+)?)\s*([%KMBT]?)/i.exec(s.replace(/,(?=\d{3}\b)/g,''));
   if(!m)return null;var v=parseFloat(m[2].replace(',','.'));if(!isFinite(v))return null;
-  return {v:(m[1]==='-'||m[1]==='−'?-v:v),u:m[3].toUpperCase(),s:s};
+  if(m[1]==='-'||m[1]==='−')v=-v;var u=m[3].toUpperCase();
+  return {v:v,u:u,s:s,abs:v*(MT_NX_MULT[u]||1),dec:(m[2].split(/[.,]/)[1]||'').length};
 }
-// « US CPI MoM Actual 0.4% (Forecast 0.3%, Previous 0.4%) » → {nom, actuel, prevu, prec, pays}.
+function mtNxN(v,d){return v.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d})}
+// Écrit à la française : 275K → 275 000 ; 1.97M → 1,97 M ; 0.4% → 0,4 % ; -0.1% → −0,1 % ; 57.01B → 57,01 Md ; 47.9 → 47,9.
+function mtNxFr(s){
+  var N=mtNxNombre(s);if(!N)return String(s==null?'':s);
+  var g=N.v<0?'−':'',a=Math.abs(N.v);
+  if(N.u==='%')return g+mtNxN(a,N.dec)+' %';
+  if(N.u==='K')return g+mtNxN(a*1e3,Math.max(0,N.dec-3));
+  if(N.u==='M')return g+mtNxN(a,N.dec)+' M';
+  if(N.u==='B')return g+mtNxN(a,N.dec)+' Md';
+  if(N.u==='T')return g+mtNxN(a*1e3,Math.max(0,N.dec-3))+' Md';
+  return g+mtNxN(a,N.dec);
+}
+// Un nombre seul (« 0.4% », « 228K ») écrit à la française ; le reste (« 4.03|2.5 ») tel quel.
+function mtNxFrT(s){s=String(s==null?'':s).trim();return /^[+\-−]?\$?\d[\d,]*(?:\.\d+)?\s*[%KMBT]?$/i.test(s)?mtNxFr(s):s}
+// L'écart dans l'unité du chiffre : « +0,1 pt », « +40 000 », « −4,3 M », « −1,1 ».
+function mtNxEcartTxt(d,pct,u){
+  var g=d>0?'+':d<0?'−':'',x=Math.abs(d),f=function(v,n){return v.toLocaleString('fr-FR',{maximumFractionDigits:n})};
+  if(pct)return g+f(x,2)+' pt';
+  if(x>=1e9)return g+f(x/1e9,2)+' Md';
+  if(x>=1e6)return g+f(x/1e6,2)+' M';
+  if(u)return g+f(x,0);
+  return g+f(x,x<10?2:1);
+}
+// « US CPI MoM Actual 0.4% (Forecast 0.3%, Previous 0.4%, Revision 0.3%) » → {nom, actuel, prevu, prec, rev, pays}.
 function mtNxChiffre(t){
-  var m=/^(.*?)\s+actual\s+([^\s(]+)\s*(?:\(\s*forecast\s+([^,)]*?)\s*,\s*previous\s+([^,)]*?)\s*(?:,\s*revision\s+[^)]*)?\))?/i.exec(String(t||''));
+  var m=/^(.*?)\s+actual\s+([^\s(]+)\s*(?:\(\s*forecast\s+([^,)]*?)\s*,\s*previous\s+([^,)]*?)\s*(?:,\s*revis(?:ion|ed)\s+([^)]*?)\s*)?\))?/i.exec(String(t||''));
   if(!m)return null;
-  var prevu=(m[3]||'').trim(),prec=(m[4]||'').trim();
-  return {nom:m[1].trim(),actuel:m[2].trim(),prevu:prevu==='-'?'':prevu,prec:prec==='-'?'':prec,pays:mtNxPaysDe(m[1])};
+  var f=function(x){x=(x||'').trim();return x==='-'?'':x};
+  return {nom:m[1].trim(),actuel:m[2].trim(),prevu:f(m[3]),prec:f(m[4]),rev:f(m[5]),pays:mtNxPaysDe(m[1])};
 }
-/* La surprise d'un chiffre face à ce qui était attendu : {ecart:'haut'|'bas'|'egal', force:'légère'|'nette'|'forte',
-   diff (texte : « +0,1 pt », « +12K »)}. Sans prévision, null. */
+/* La surprise d'un chiffre face à sa prévision, comptée en écarts habituels de l'indicateur (I.sd ; sinon I.rel × la
+   prévision ; sinon 8 % d'un pourcentage, 5 % d'une valeur) : sous 0,3 écart habituel, conforme aux attentes (« dans le
+   bruit ») ; légère sous 0,8 ; nette sous 1,5 ; forte au-delà. Les % se comparent en points, les nombres en valeurs
+   (1.97M contre 1.93M = +40 000). → {ecart:'haut'|'bas'|'egal', sens, force:''|'légère'|'nette'|'forte', conforme, z,
+   dv, diff (le texte), reel (la valeur publiée), pct}. Sans prévision, null. */
 function mtNxSurprise(I,actuel,prevu){
   var a=mtNxNombre(actuel),f=mtNxNombre(prevu);if(!a||!f)return null;
-  var d=Math.round((a.v-f.v)*1e6)/1e6;
-  if(!d)return {ecart:'egal',force:'',diff:'0',dv:0};
-  var x=I&&I.pas?Math.abs(d)/I.pas:I&&I.rel&&f.v?Math.abs(d)/Math.abs(f.v*I.rel):Math.abs(d)/Math.max(Math.abs(f.v)*.05,1e-9);
-  var dec=Math.abs(d)<1?(Math.abs(d)<.1?2:1):Math.abs(d)<10?1:0;
-  var txt=(d>0?'+':'−')+Math.abs(d).toLocaleString('fr-FR',{maximumFractionDigits:dec})+(a.u==='%'||f.u==='%'?' pt':a.u||f.u?' '+(a.u||f.u):'');
-  return {ecart:d>0?'haut':'bas',force:x<1?'légère':x<2?'nette':'forte',diff:txt,dv:d};
+  var pct=a.u==='%'||f.u==='%',d=Math.round((pct?a.v-f.v:a.abs-f.abs)*1e6)/1e6;
+  var sd=pct&&I&&I.sdp?I.sdp:I&&I.sd?I.sd:I&&I.rel&&f.abs?Math.abs(f.abs*I.rel):pct?Math.max(Math.abs(f.v)*.08,.1):Math.max(Math.abs(f.abs)*.05,1e-9);
+  var z=Math.abs(d)/sd,force=z<.3?'':z<.8?'légère':z<1.5?'nette':'forte',c=!force;
+  return {ecart:c?'egal':d>0?'haut':'bas',sens:d>0?'haut':d<0?'bas':'egal',force:force,conforme:c,z:Math.round(z*100)/100,dv:d,diff:mtNxEcartTxt(d,pct,a.u||f.u),reel:pct?a.v:a.abs,pct:pct};
 }
 function mtNxAmpPlus(a,n){var i=MT_NX_AMP.indexOf(a);if(i<0)i=0;return MT_NX_AMP[Math.max(0,Math.min(2,i+n))]}
-/* Le verdict d'un chiffre : le sens habituel de l'indicateur pour une surprise vers le haut / le bas ; conforme =
-   neutre ; une surprise légère baisse l'ampleur d'un cran, une forte la monte. */
-function mtNxVerdictChiffre(I,S){
-  if(!I)return {v:'neutre',amp:'faible'};
-  if(!S)return {v:'neutre',amp:I.amp};
-  if(S.ecart==='egal')return {v:'neutre',amp:mtNxAmpPlus(I.amp,-1)};
-  return {v:S.ecart==='haut'?I.haut:I.bas,amp:mtNxAmpPlus(I.amp,S.force==='légère'?-1:S.force==='forte'?1:0)};
+
+/* ══════════ Le contexte de la Fed (les contrats fed funds, bloc de la Fed) ══════════
+   Il départage un chiffre à double tranchant (l'emploi, la croissance) : une Fed qui penche vers une hausse (≥ 30 % et
+   plus probable qu'une baisse) → le marché craint l'inflation ; une baisse attendue (≥ 50 %) → il craint un ralentissement ;
+   sinon un statu quo. Sans données de la Fed (la Communauté, le test sans page) : inconnu, et le chiffre reste « à double
+   tranchant ». → {k:'inflation'|'croissance'|'equilibre'|'', txt, cle, p}. */
+function mtNxRegime(){
+  var V={k:'',txt:'',cle:'',p:0};
+  try{
+    if(typeof mtFedReunions!=='function'||typeof MT==='undefined'||!MT.fed||!MT.fed.d)return V;
+    var r=mtFedReunions(Date.now())[0];if(!r)return V;
+    var d=typeof mtDateC==='function'?mtDateC(r.date):r.date,P=function(x){return typeof mtProba==='function'?mtProba(x):Math.round(x*100)+' %'};
+    var h=r.hausse||0,b=r.baisse||0,s=r.statu||0,src=' d’après les contrats fed funds)';
+    if(h>=.3&&h>b)return {k:'inflation',p:h,cle:'inflation|'+r.date,txt:'La Fed penche vers une hausse de taux ('+P(h)+' le '+d+src+' : le marché craint surtout l’inflation — un chiffre fort pèse d’habitude, un chiffre faible rassure tant qu’il ne s’effondre pas.'};
+    if(b>=.5)return {k:'croissance',p:b,cle:'croissance|'+r.date,txt:'Le marché attend une baisse de taux ('+P(b)+' le '+d+src+' : il craint surtout un ralentissement — un chiffre solide rassure, un chiffre très faible inquiète.'};
+    return {k:'equilibre',p:s,cle:'equilibre|'+r.date,txt:'Le marché attend un statu quo de la Fed ('+P(s)+' le '+d+src+' : un chiffre à double tranchant peut partir dans les deux sens.'};
+  }catch(_){return V}
 }
+// La probabilité, la veille, de l'issue d'une décision de la Fed qui vient de tomber (−1 si la Fed n'est pas lue).
+function mtNxVeille(issue){
+  try{
+    if(typeof mtFedReunions!=='function'||typeof MT==='undefined'||!MT.fed||!MT.fed.d)return -1;
+    var r=mtFedReunions(Date.now())[0],p=r&&String(r.date).split('-');if(!r||!r.veille||p.length<3)return -1;
+    if(Math.abs(Date.UTC(+p[0],p[1]-1,+p[2],12)-Date.now())>36*36e5)return -1;
+    var v=r.veille[issue];return typeof v==='number'?v:-1;
+  }catch(_){return -1}
+}
+// De quel côté penche un chiffre d'activité selon le contexte : fort = l'économie plus forte que prévu (après inv).
+function mtNxPenche(R,fort,force){
+  var k=R&&R.k||'';
+  if(k==='inflation')return fort?'defavorable':force==='forte'?'double':'favorable';
+  if(k==='croissance')return fort?'favorable':force==='forte'?'defavorable':'double';
+  if(k==='equilibre')return fort&&force==='forte'?'defavorable':'double';
+  return 'double';
+}
+// Les seuils qui font une surprise forte quel que soit l'écart (du côté d'une économie qui faiblit) : un PIB ou des
+// créations d'emplois négatifs, un chômage en hausse de 0,2 point ou plus sur le mois d'avant, 300 000 inscriptions ou plus.
+function mtNxCritique(I,S,prec){
+  if(!I||!S||S.conforme)return false;
+  var p=mtNxNombre(prec);
+  return (I.k==='gdp'||I.k==='nfp')&&S.ecart==='bas'&&S.reel<0||I.k==='chomage'&&S.ecart==='haut'&&!!p&&S.reel-p.v>=.2-1e-9||I.k==='claims'&&S.ecart==='haut'&&S.reel>=3e5;
+}
+/* Le verdict d'un chiffre : prix, Fed, taux → plus haut = plutôt défavorable ; activité → le contexte de la Fed (à double
+   tranchant sans lui) ; neutre → neutre. Conforme = neutre ; une surprise légère baisse l'ampleur d'un cran, une forte la
+   monte ; un indicateur d'ampleur faible reste neutre sur une surprise légère (et, sauf l'activité, tant qu'elle n'est pas
+   forte). → {v, amp, conf (haute | moyenne | basse), pen (le contexte de la Fed a décidé), fort}. */
+function mtNxVerdictChiffre(I,S,R,prec){
+  if(!I)return {v:'neutre',amp:'faible',conf:'basse'};
+  if(!S)return {v:'neutre',amp:I.amp,conf:'basse'};
+  if(S.conforme)return {v:'neutre',amp:mtNxAmpPlus(I.amp,-1),conf:'haute'};
+  if(mtNxCritique(I,S,prec))S.force='forte';
+  var f=S.force,haut=S.ecart==='haut',fort=haut!==!!I.inv,amp=mtNxAmpPlus(I.amp,f==='légère'?-1:f==='forte'?1:0);
+  if(I.type==='neutre'||I.type==='fed_evt')return {v:'neutre',amp:I.amp,conf:'haute',fort:fort};
+  if(I.amp==='faible'&&f==='légère')return {v:'neutre',amp:'faible',conf:'haute',fort:fort};
+  if(I.type==='activite'){var v=mtNxPenche(R,fort,f);return {v:v,amp:amp,conf:'moyenne',pen:!!(R&&R.k)&&v!=='double',fort:fort}}
+  return {v:I.amp==='faible'&&f!=='forte'?'neutre':haut?'defavorable':'favorable',amp:amp,conf:'haute',fort:fort};
+}
+// Ce qu'un chiffre d'activité fait d'habitude quand le contexte de la Fed a tranché (sa clé : contexte, fort / faible, verdict).
+var MT_NX_PEN={
+  'inflation+d':'D’habitude, quand la Fed penche vers une hausse de taux, un chiffre fort fait craindre des taux plus hauts : les rendements montent et le Nasdaq recule.',
+  'inflation-f':'D’habitude, quand la Fed penche vers une hausse de taux, un chiffre faible éloigne cette hausse : les rendements baissent et le Nasdaq monte, tant que le chiffre ne s’effondre pas.',
+  'croissance+f':'D’habitude, quand le marché attend une baisse de taux, un chiffre solide rassure sur la croissance sans la remettre en cause : plutôt un soutien pour le Nasdaq.',
+  'croissance-d':'D’habitude, quand le marché attend déjà une baisse de taux, un chiffre très faible fait craindre un ralentissement : le Nasdaq recule même si les rendements baissent.',
+  'equilibre+d':'D’habitude, quand le marché attend un statu quo, un chiffre bien plus fort que prévu fait craindre une Fed ferme plus longtemps : les rendements montent et le Nasdaq recule.'};
+// Le texte de la réaction habituelle d'un chiffre, du côté où il sort (haut / bas), d'accord avec son verdict.
+function mtNxTexteChiffre(I,sens,v,R){
+  var base=sens==='haut'?I.tH:I.tB;
+  if(I.type!=='activite'||v==='double'||v==='neutre'||!R||!R.k)return base;
+  return MT_NX_PEN[R.k+((sens==='haut')!==!!I.inv?'+':'-')+(v==='defavorable'?'d':'f')]||base;
+}
+// Avant le chiffre : les deux scénarios (au-dessus / en dessous des attentes), selon le type et le contexte de la Fed.
+function mtNxScenarios(I,R){
+  if(!I||I.type==='neutre'||I.type==='fed_evt'||(I.amp==='faible'&&I.type!=='activite'))return null;
+  var act=I.type==='activite',vh=act?mtNxPenche(R,!I.inv,'nette'):'defavorable',vb=act?mtNxPenche(R,!!I.inv,'nette'):'favorable',sel=act&&R&&R.k?' · selon le contexte de la Fed':'';
+  return [{t:(I.inv?'S’il sort plus haut que prévu':'S’il sort au-dessus des attentes')+sel,v:vh,x:mtNxTexteChiffre(I,'haut',vh,R)},
+    {t:(I.inv?'S’il sort plus bas que prévu':'S’il sort en dessous des attentes')+sel,v:vb,x:mtNxTexteChiffre(I,'bas',vb,R)}];
+}
+
+/* ══════════ Le ton : l'anglais seul, ses négations, son « mais », ses conditions ══════════
+   Un signal précédé (dans les sept mots avant lui, coupés au dernier « : », « ; » ou « , ») d'une négation change de sens
+   (« difficult to support another rate cut » : faucon) ; une double négation le garde (« not opposed to a cut » : colombe).
+   Après un « mais », les signaux comptent double : le marché retient d'habitude ce qui vient après. Une condition (« if »,
+   « unless ») rend la lecture moins sûre. */
+var MT_NX_NEG=/\b(?:not|no|don'?t|doesn'?t|didn'?t|won'?t|wouldn'?t|shouldn'?t|can'?t|cannot|couldn'?t|mustn'?t|isn'?t|aren'?t|never|without|against|den(?:y|ies|ied)|reject(?:s|ed|ing)?|refus(?:e|es|ed|ing)|too \w+ to|oppos(?:e|es|ed|ing)|difficult|hard(?! landing| data)|reluctant|uneasy|uncomfortable|premature|limited|bar (?:for|to)|skeptical|wary|resist(?:s|ed|ing)?)\b/i;
+var MT_NX_NEG2=/\b(?:not opposed|not against|wouldn'?t rule out|would not rule out|not ruling out|don'?t rule out|do not rule out|can'?t rule out|cannot rule out|couldn'?t rule out|(?:not|won'?t|wouldn'?t) hesitate|no hesitation|open to|no objection)\b/i;
+var MT_NX_CONTRASTE=/\b(?:but|however|although|though|even as)\b|,\s*(?:while|yet)\b/i;
+var MT_NX_COND=/\b(?:if|unless)\b(?! at all\b| any\b)/i;
+/* Les verbes qui renversent le sens (revue du 31 octobre 2026) : un verbe qui lève une contrainte, dans les 3 mots avant
+   le signal (« lifts ban », « halts strikes », « ends quantitative tightening », « stop cutting rates ») ou après lui au
+   passif (« curbs eased ») ; un apaisement suivi d'un échec (« talks collapse », « ceasefire breaks down »). Seuls les
+   signaux de MT_NX_LEVE_OBJ se renversent : jamais un point de marché (« stocks end higher »). Un verbe de LEVE_STOP entre
+   le verbe et le signal l'en coupe (« inflation slowing allows more cuts »). */
+var MT_NX_LEVE=/\b(?:stop(?:s|ped|ping)?|halt(?:s|ed|ing)?|end(?:s|ed|ing)?|lift(?:s|ed|ing)?|eas(?:e|es|ed|ing)|loosen(?:s|ed|ing)?|relax(?:es|ed|ing)?|scrap(?:s|ped|ping)?|remov(?:e|es|ed|ing)|suspend(?:s|ed|ing)?|rescind(?:s|ed|ing)?|roll(?:s|ed|ing)? back|withdr(?:aw|aws|awn|awing|ew)|cancel(?:s|led|ed|ling)?|slow(?:s|ed|ing)?|taper(?:s|ed|ing)?|hold(?:s|ing)? off(?: on)?|put(?:s|ting)? off(?: on)?|delay(?:s|ed|ing)?|postpon(?:e|es|ed|ing)|paus(?:e|es|ed|ing)|drop(?:s|ped|ping)?|collaps(?:e|es|ed)|breakdown|failure|failed)\b/i;
+var MT_NX_LEVE_STOP=/^(?:as|after|amid|on|despite|following|ahead|while|allow|let|mean|make|give|open|pave|leave|keep|require|need|prompt|spur|fuel|spark|trigger|support|justif|warrant|bring|boost|raise|push|drive|add|see|seen|expect|signal|suggest|point|argue|call|clear|may|might|could|would|will|should|can|must|is|are|was|were|be)/i;
+var MT_NX_LEVE_OBJ=/\b(?:strikes?|attacks?|airstrikes?|missiles?|bombing|shelling|offensive|war|fighting|restrict\w*|curbs?|controls?|bans?|embargo(?:es)?|blockade|sanctions?|tariffs?|duties|levies|rules?|tighten\w*|qt|runoff|hikes?|hiking|cuts?|cutting|easing|ceasefire|truce|talks|negotiations?|deal|agreement|peace|pause|stimulus|retaliat\w*|antitrust|probes?|investigations?|lawsuits?|charges|fines?|exempt\w*|exclusions?|waivers?|relief|output|production)\b/i;
+var MT_NX_APAIS=/\b(?:talks|negotiations?|truce|ceasefire|deal|agreement|accord|peace|pause)\b/i;
+var MT_NX_ECHEC=/^(?:[\w'’%-]+\s+){0,5}?(?:collaps\w*|break(?:s|ing)? down|broke(?:n)? down|fail(?:s|ed|ing)?|stall(?:s|ed|ing)?|fall(?:s|ing)? apart|fell apart|falter\w*|crumbl\w*|expir(?:e|es|ed|ing)|unravel\w*|derail\w*|(?:is|are|was|were) (?:over|off|dead)|end(?:s|ed)?$)(?![\w'’])/i;
+var MT_NX_PASSIF=/^(?:[\w'’%-]+\s+){0,3}?(?:(?:is|are|was|were|has been|have been|had been|to be|will be|would be|being|be|been)\s+)?(?:lifted|eased|scrapped|removed|suspended|halted|ended|rescinded|rolled back|withdrawn|cancell?ed|paused|loosened|relaxed|dropped|delayed|postponed)(?=$|\s+(?:for|until|by|indefinitely|pending|temporarily|in|on|over|following|from)\b)/i;
 // Les correspondances d'une liste de motifs dans un texte : [{i, n (longueur)}], une par motif.
 function mtNxCorr(L,txt){var o=[];if(!txt)return o;L.forEach(function(re){var m=re.exec(txt);if(m)o.push({i:m.index,n:m[0].length})});return o}
-/* Le ton d'un thème dans un texte : combien de signaux favorables et défavorables. Un signal contenu dans un signal
-   plus long de l'autre sens ne compte pas (« end the war » l'emporte sur « war », « broken the ceasefire » sur
-   « ceasefire »). L'anglais et le français se lisent chacun de leur côté. */
-function mtNxTon(T,en,fr){
-  var p=0,n=0;
-  [en,fr].forEach(function(txt){if(!txt)return;
-    var P=mtNxCorr(T.pR,txt),N=mtNxCorr(T.nR,txt),dans=function(a,b){return b.n>a.n&&b.i<=a.i&&b.i+b.n>=a.i+a.n};
-    p+=P.filter(function(x){return !N.some(function(y){return dans(x,y)})}).length;
-    n+=N.filter(function(x){return !P.some(function(y){return dans(x,y)})}).length;
+function mtNxFenetre(txt,i){var a=txt.slice(0,i),c=Math.max(a.lastIndexOf(':'),a.lastIndexOf(';'),a.lastIndexOf(','));if(c>=0)a=a.slice(c+1);return a.split(/\s+/).filter(Boolean).slice(-7).join(' ')}
+// Les mots juste après un signal (six au plus), coupés à la ponctuation et à la proposition suivante (« after », « as »…).
+function mtNxApres(txt,j){var a=txt.slice(j),c=a.search(/[.,;:!?]|\s(?:after|as|but|while|despite|amid|before|when|since|because|though|although|even|if|unless|so|until)\b/i);if(c>=0)a=a.slice(0,c);return a.split(/\s+/).filter(Boolean).slice(0,6).join(' ')}
+// Un verbe qui lève, parmi les 3 derniers mots avant le signal, sans verbe de LEVE_STOP entre les deux.
+var MT_NX_LEVE_G=new RegExp(MT_NX_LEVE.source,'gi');
+function mtNxLeve(f){var a=f.split(' ').slice(-3).join(' '),re=MT_NX_LEVE_G,m,j=-1;re.lastIndex=0;while((m=re.exec(a)))j=m.index+m[0].length;
+  return j>=0&&!a.slice(j).split(' ').some(function(x){return x&&MT_NX_LEVE_STOP.test(x)})}
+/* Le ton d'un thème dans un texte : {p, n (les signaux favorables et défavorables, pondérés), neg (la tournure négative
+   lue), inv (la tournure qui renverse : un verbe qui lève, un échec), leve, echec, contraste, cond}. Un signal contenu dans
+   un signal plus long de l'autre sens ne compte pas (« end the war » l'emporte sur « war », « broken the ceasefire » sur
+   « ceasefire »). Une négation et un renversement s'annulent (« won't lift the ban »). */
+// Un mouvement de prix (le marché, un poids lourd) se lit dans la proposition principale quand elle a un signal : « Meta shares
+// slump as spending forecast jumps », « Tech stocks rebound after sell-off » (sauf un « mais », qui garde sa lecture).
+var MT_NX_SUB=/\s(?:as|after|amid|following|despite|on|ahead of)\s/i;
+function mtNxTon(T,txt){var s=String(txt||''),k;
+  if(T&&(T.k==='marche'||T.k==='lourds')&&!MT_NX_CONTRASTE.test(s)&&(k=MT_NX_SUB.exec(s))&&k.index>8){var c=mtNxTon1(T,s.slice(0,k.index));if(c.p!==c.n)return c}
+  return mtNxTon1(T,s)}
+function mtNxTon1(T,txt){
+  var R={p:0,n:0,neg:'',inv:'',leve:false,echec:false,contraste:false,cond:false};txt=String(txt||'');if(!txt||!T)return R;
+  var k=MT_NX_CONTRASTE.exec(txt),parts=k&&k.index>8?[txt.slice(0,k.index),txt.slice(k.index)]:[txt];
+  R.contraste=parts.length>1;R.cond=MT_NX_COND.test(txt);
+  parts.forEach(function(seg,si){
+    var w=si?2:1,P=mtNxCorr(T.pR,seg),N=mtNxCorr(T.nR,seg),dans=function(a,b){return b.n>a.n&&b.i<=a.i&&b.i+b.n>=a.i+a.n};
+    var lire=function(L,autre,signe){L.filter(function(x){return !autre.some(function(y){return dans(x,y)})}).forEach(function(x){
+      var f=mtNxFenetre(seg,x.i),m=seg.substr(x.i,x.n),neg=MT_NX_NEG.test(f)&&!MT_NX_NEG2.test(f+' '+m),lv=false,ec=false,e=null;
+      if(MT_NX_LEVE_OBJ.test(m)){var ap=mtNxApres(seg,x.i+x.n);
+        if(mtNxLeve(f)&&!/\bto \d/.test(ap))lv=true;
+        else if((e=MT_NX_PASSIF.exec(ap))&&!MT_NX_NEG.test(e[0]))lv=true;
+        else e=null;
+        var e2=MT_NX_APAIS.test(m)||lv?MT_NX_ECHEC.exec(ap):null;if(e2&&!MT_NX_NEG.test(e2[0])){ec=true;e=e2;R.echec=true}}
+      var inv=neg!==(lv!==ec);
+      if(inv){var ph=(f+' '+m+(e?' '+e[0]:'')).trim();if(neg){if(!R.neg)R.neg=ph}else if(!R.inv){R.inv=ph;R.leve=lv}}
+      if((inv?-signe:signe)>0)R.p+=w;else R.n+=w})};
+    lire(P,N,1);lire(N,P,-1);
   });
-  return {p:p,n:n};
+  return R;
 }
 // Le début d'un titre, là où la source nomme qui parle : avant les deux-points, sinon les deux premiers mots.
 function mtNxSource(t){t=String(t||'');var i=t.indexOf(':');return i>0&&i<90?t.slice(0,i):t.split(' ').slice(0,2).join(' ')}
 var MT_NX_AVIS=mtNxRe("sees|expects?|forecasts?|predicts?|projects?|says|said|estimates?|on fed|fms|survey|anticipe@?|pr[ée]voit|s\'attend@?|estime@?|selon");
 function mtNxGrosMv(txt){var m=MT_NX_MV.exec(txt||'');return m?parseFloat(m[1].replace(',','.')):0}
+/* Celui qui parle : le début du titre avant les deux-points (moins de 60 caractères), sans son titre (« Fed's Logan: » →
+   Logan, « Fed Chair Powell: » → Powell et le président de la Fed, « Trump: » → Trump), ou « X says … ». */
+var MT_NX_PREFIXE=/^(?:the\s+)?(?:(?:us|u\.s\.)\s+)?(?:fed'?s|fed chair(?:man|woman)?|fed vice chair(?: for supervision)?|fed governor|fed president|fomc member|wh sr\.? adviser|white house(?: press secretary)?|treasury sec(?:retary)?\.?|commerce sec(?:retary)?\.?|ecb'?s|boe'?s|boj'?s|snb'?s|boc'?s)\s+/i;
+// Une institution plutôt qu'une personne (« FOMC Minutes: », « Fed Statement: ») : elle est nommée en français.
+var MT_NX_INST=[[/^(?:the )?(?:fomc|fed|federal reserve)(?:'s)? minutes$/i,'Le compte rendu de la Fed'],[/^(?:the )?(?:fomc|fed|federal reserve)(?:'s)? statement$/i,'Le communiqué de la Fed'],
+  [/^(?:the )?(?:fed(?:'s)? )?beige book$/i,'Le Livre beige de la Fed'],[/^(?:the )?(?:fomc|fed|federal reserve)(?:'s)? (?:dot plot|projections|sep)$/i,'Les projections de la Fed'],[/^(?:the )?(?:fomc|fed|federal reserve)$/i,'La Fed']];
+function mtNxQui(t){
+  t=String(t||'');var i=t.indexOf(':'),src='',pre='',m;
+  if(i>0&&i<60){src=t.slice(0,i).trim();
+    for(var j=0;j<MT_NX_INST.length;j++)if(MT_NX_INST[j][0].test(src))return {nom:MT_NX_INST[j][1],chair:false,fed:true};
+    m=MT_NX_PREFIXE.exec(src);if(m){pre=m[0].trim();src=src.slice(m[0].length).trim()}}
+  else if((m=/^([A-Z][\w'’-]+(?: [A-Z][\w'’-]+)?) (?:says|said|warns|tells|sees|expects)\b/.exec(t)))src=m[1];
+  if(!src||!/^[A-Z][\w.'’-]+(?: [A-Z][\w.'’-]+){0,2}$/.test(src))return null;
+  return {nom:src,chair:/^fed chair/i.test(pre),fed:/^(?:fed|fomc)/i.test(pre)};
+}
+/* Les résultats d'entreprises lus dans le titre : « Nvidia Q3 Revenue $57.01B vs. Est. $54.92B », « EPS $2.87 v. Exp. $2.33 »,
+   « AWS revenue $33.0B (est. $32.4B) ». L'écart en % : sous la moitié du seuil (1 % pour le chiffre d'affaires, 2 % pour
+   le bénéfice par action), en ligne ; légère sous le seuil, nette sous trois fois le seuil, forte au-delà. Avec plusieurs
+   métriques, la prévision (guidance) l'emporte, puis le chiffre d'affaires ; deux sens opposés → à double tranchant. */
+// Une prévision (« Sees Q4 Revenue $65.00B, Plus or Minus 2%, Est. $61.98B », « Guides FY EPS … ») compte comme la guidance.
+var MT_NX_RES_M='((?:sees?|guides?|forecasts?|expects?)[^$;:]{0,20}?(?:revenue|sales|eps)|revenue(?: guidance)?|adj(?:usted)?\\.? eps|eps|sales|deliveries|guidance|data cent(?:er|re) revenue|iphone revenue|cloud revenue|operating income)';
+var MT_NX_RES=[new RegExp(MT_NX_RES_M+'[^$\\d\\-;]{0,24}(\\$?)(-?[\\d.,]+)\\s*([BMK]?)\\s*(?:vs\\.?|versus|v\\.)\\s*(?:est\\.?|exp\\.?|expected|consensus|estimates?)\\s*\\$?(-?[\\d.,]+)\\s*([BMK]?)','gi'),
+  new RegExp(MT_NX_RES_M+'[^$\\d\\-;]{0,24}(\\$?)(-?[\\d.,]+)\\s*([BMK]?)\\s*\\(\\s*(?:est\\.?|exp\\.?|expected|consensus|estimates?)\\s*\\$?(-?[\\d.,]+)\\s*([BMK]?)\\s*\\)','gi'),
+  new RegExp(MT_NX_RES_M+'[^$\\d\\-;]{0,24}(\\$?)(-?[\\d.,]+)\\s*([BMK]?)\\b(?:[^;$]{0,30}?)[,;]\\s*(?:est\\.?|exp\\.?|expected|consensus|estimates?)\\s*\\$?(-?[\\d.,]+)\\s*([BMK]?)','gi')];
+function mtNxResultats(t){
+  var L=[];t=String(t||'');
+  MT_NX_RES.forEach(function(re){re.lastIndex=0;var m;while((m=re.exec(t))){
+    var a=parseFloat(m[3].replace(/,/g,''))*(MT_NX_MULT[(m[4]||'').toUpperCase()]||1),e=parseFloat(m[5].replace(/,/g,''))*(MT_NX_MULT[(m[6]||'').toUpperCase()]||1);
+    if(!isFinite(a)||!isFinite(e)||!e)continue;
+    var met=m[1].toLowerCase().replace(/\./g,'').replace('adjusted','adj').replace('centre','center');
+    if(/^(?:sees?|guides?|forecasts?|expects?)\b/.test(met))met=/eps/.test(met)?'eps guidance':/sales/.test(met)?'sales guidance':'revenue guidance';
+    var p=(a-e)/Math.abs(e)*100,s=/eps/.test(met)?2:1,x=Math.abs(p);
+    L.push({met:met,a:m[3]+(m[4]||''),e:m[5]+(m[6]||''),usd:!!m[2],pct:p,v:x<s*.5?'neutre':p>0?'favorable':'defavorable',force:x<s?'légère':x<s*3?'nette':'forte',guid:/guidance/.test(met),ca:/revenue|sales/.test(met)});
+  }});
+  if(!L.length)return null;
+  var R=L.filter(function(x){return x.guid})[0]||L.filter(function(x){return x.ca})[0]||L[0];
+  var opp=R.v!=='neutre'&&L.some(function(x){return x.v!=='neutre'&&x.v!==R.v});
+  return Object.assign({},R,{v:opp?'double':R.v,n:L.length});
+}
+// Les formules lues en entier (sur l'anglais) : la décision de la Fed, « comme prévu », un récapitulatif de séance, les paris
+// du marché sur la Fed, l'indépendance de la Fed, les investissements d'un géant.
+var MT_NX_DECISION=/(?:^|:\s*)(?:the\s+)?(?:us\s+)?(?:fed|fomc|federal reserve)\s+(?:unexpectedly\s+|surprisingly\s+)?(cuts|holds|raises|keeps|leaves|lowers|hikes|cut|held|raised|kept|left|lowered|hiked)\b[^.]{0,40}?\b(?:rates?|steady|unchanged|bps?|basis points)/i;
+var MT_NX_ATTENDU=/\b(?:as expected|in line with (?:expectations|forecasts)|widely expected|as anticipated)\b/i;
+// Garder les taux, une pause, attendre : « faucon » quand le marché attend des baisses (ou ne sait pas), sans surprise quand
+// il attend un statu quo, « colombe » quand la Fed penche vers une hausse (c'est alors ne pas monter les taux).
+var MT_NX_TIENT=/\b(?:signals? (?:a )?pause|pause ahead|(?:prefer(?:s|red)?|appropriate|better|wise|prudent) to (?:hold|keep|leave) (?:interest |policy )?(?:rates?|policy)|(?:good|right) place to wait|prefer(?:s|red)? to wait|wait for more data|case for (?:holding|keeping|leaving)|(?:a|another) (?:pause|skip)(?! in (?:rate )?hik)|on hold for|positioned to wait|can afford to (?:be patient|wait)|(?:favou?r(?:s|ed)?|support(?:s|ed|ive of)?|prefer(?:s|red)?|back(?:s|ed)?|argued for|in favou?r of) (?:holding|keeping|leaving) (?:interest |policy )?(?:rates? )?(?:steady|unchanged|on hold))\b/i;
+// Une décision qui surprend (« unexpectedly », « more than expected ») : le plus gros mouvement possible un jour de Fed.
+var MT_NX_SURPRISE=/\b(?:unexpected(?:ly)?|surprise[sd]?|surprisingly|(?:more|bigger|larger|deeper) than expected)\b/i;
+var MT_NX_RECAP=/\b(?:steady|flat|mixed|little changed|subdued)\b[^.]{0,30}\bahead of\b|\bahead of\b[^.]{0,30}(?:speech|remarks|testimony|decision|meeting|data|report|cpi|payrolls)/i;
+var MT_NX_PARIS=/^(?:traders|markets?|investors|money markets)\s+(?:raise|boost|increase|pare|trim|scale back|cut)\s+(?:their\s+)?bets/i;
+var MT_NX_INDEP=/\b(?:fire[sd]?|firing|remove[sd]?|removing|oust(?:s|ed|ing)?) (?:fed |federal reserve )?(?:chair(?:man)? )?powell\b|\b(?:fire[sd]?|firing|remove[sd]?|removing|oust(?:s|ed|ing)?) (?:a |the )?(?:fed |federal reserve )?(?:chair(?:man)?|governor|vice chair)\b|\b(?:fire|firing) (?:the )?fed\b|\boust\w*\b[^.]{0,30}\b(?:powell|fed)\b|\bpowell (?:should|must|will|needs? to|ought to) be (?:fired|removed|ousted)\b/i;
+var MT_NX_BLOQUE=/\b(?:blocks?|blocked|blocking|bars?|barred|barring|rejects?|rejected|halts?|halted|stops?|stopped|prevents?|prevented|overturn(?:s|ed)?|rules? against|ruled against)\b/i;
+var MT_NX_SEULE=/^([A-Z][\w.&'’-]*(?: [A-Z][\w.&'’-]*)?)(?:'s)? (?:shares?|stock)\b/,MT_NX_PAS_SEULE=/^(?:nasdaq|s&p|dow|tech|us|u\.s\.|global|world|european|asian|chinese|china|japanese|japan|hong kong|bank|banks|regional|chip|chips|semiconductor|ai|the|stock|stocks|market|markets|wall|small|big|mega|defense|energy|oil)\b/i;
+var MT_NX_CAPEX=/(?:raises?|boosts?|increases?|lifts?|hikes?)\s+(?:its\s+|their\s+)?(?:\d{4}\s+)?(?:capex|capital expenditures?|capital spending|ai spending)/i;
+
 /* ══════════ Lire un titre ══════════
-   en / fr = le titre et sa traduction (le fil peut être lu en français). o.rouge = rouge à la source (urgent).
-   → {niv: 'urgent' | 'important' | 'donnee' | '', theme, score, verdict, ampleur, themes, chiffre, ind, surprise,
-      qui, poids, lieux, excl} */
-function mtNxLire(en,fr,o){
-  o=o||{};en=mtNxNorme(en);fr=mtNxNorme(fr);
-  var A={niv:'',theme:'autre',score:0,verdict:'neutre',ampleur:'faible',themes:[],chiffre:null,ind:null,surprise:null,qui:'',poids:0,lieux:[],excl:false,pays:''};
-  // 1. Un chiffre publié : la table des indicateurs (un chiffre américain) ; un chiffre d'ailleurs reste discret.
-  var ch=mtNxChiffre(en);
-  if(ch){
-    A.chiffre=ch;A.pays=ch.pays;
-    if(ch.pays==='USD'){
-      var I=mtNxInd(ch.nom),S=mtNxSurprise(I,ch.actuel,ch.prevu),V=mtNxVerdictChiffre(I,S);
-      A.ind=I;A.surprise=S;A.theme=I?I.fam:'autre';A.verdict=V.v;A.ampleur=V.amp;
-      A.niv=I&&(I.amp!=='faible'||S&&S.force==='forte'&&I.haut!==I.bas)?'important':'donnee';A.score=I?(I.amp==='forte'?6:I.amp==='moyenne'?4:2):1;
-    }else{A.theme='autre';A.verdict='neutre';A.ampleur='faible';A.ind=null}
-    if(o.rouge){A.niv='urgent';if(A.ampleur==='faible'&&ch.pays==='USD')A.ampleur='moyenne'}
-    return A;
-  }
-  // 2. Les autres titres : le lexique, sur l'anglais et le français.
-  var txt=en+(fr?' ¦ '+fr:''),mv=mtNxGrosMv(en)||mtNxGrosMv(fr);
-  var ex=MT_NX_EXCL.some(function(x){return x.re.test(txt)&&!(x.mv&&mv>=3)});
+   en / fr = le titre et sa traduction. o.rouge = rouge à la source (urgent). Le ton se lit sur l'anglais seul (la
+   traduction ne sert qu'à trouver un thème quand l'anglais n'en donne aucun) ; jamais la traduction pour un chiffre.
+   → {niv: 'urgent' | 'important' | 'donnee' | '', theme, score, verdict, ampleur, themes, chiffre, ind, surprise, qui (celui
+      qui parle), soc (l'entreprise), poids, lieux, excl, res (des résultats lus), R (le contexte de la Fed),
+      lec: {type, conf, deja, neg, contraste, cond, pen, …} (ce que la plaque dit de la lecture)} */
+function mtNxLireTheme(txt,o){
+  var A={niv:'',theme:'autre',score:0,verdict:'neutre',ampleur:'faible',themes:[],soc:'',poids:0,lieux:[],excl:false,ton:'',tonD:null,amorti:'',mv:0,txt:txt||''};
+  if(!txt)return A;
+  var mv=mtNxGrosMv(txt),ex=MT_NX_EXCL.some(function(x){return x.re.test(txt)&&!(x.mv&&mv>=3)});A.mv=mv;
   var S=MT_NX_THEMES.filter(function(T){return T.mR.length}).map(function(T){
     var w=[];T.mR.forEach(function(x){if(x[0].test(txt))w.push(x[1])});
     if(!w.length)return null;
@@ -454,53 +752,165 @@ function mtNxLire(en,fr,o){
     return {T:T,s:s,fort:fort};
   }).filter(function(x){return x&&x.s>0}).sort(function(a,b){return b.s-a.s||MT_NX_THEMES.indexOf(a.T)-MT_NX_THEMES.indexOf(b.T)});
   A.themes=S.map(function(x){return x.T.k});
+  MT_NX_SOC.some(function(x){if(x.re.test(txt)){A.soc=x.n;A.poids=x.p;return true}return false});
+  A.lieux=MT_NX_LIEUX.filter(function(x){return x.re.test(txt)}).map(function(x){return x.n}).slice(0,3);
   if(!S.length){A.excl=ex;if(o.rouge){A.niv='urgent';A.ampleur='moyenne'}return A}
   var top=S[0],score=top.s;
   // Les avis de banques et les sources étrangères comptent moins, sauf un signal fort.
-  var pre=[en,fr].map(mtNxSource).join(' ¦ '),parle=/:/.test(en.slice(0,90))||MT_NX_AVIS.test(txt);
-  MT_NX_AMORTIS.forEach(function(x){if((x.tj?parle:top.fort<3)&&x.re.test(pre))score-=x.us&&!MT_NX_US.test(txt)?2:1});
+  var pre=mtNxSource(txt),parle=/:/.test(txt.slice(0,90))||MT_NX_AVIS.test(txt);
+  MT_NX_AMORTIS.forEach(function(x){if((x.tj?parle:top.fort<3)&&x.re.test(pre)){score-=x.us&&!MT_NX_US.test(txt)?2:1;if(!A.amorti)A.amorti=x.tj?'avis':x.us?'etranger':'note'}});
   A.theme=top.T.k;A.score=Math.max(0,score);A.excl=ex;
   A.niv=o.rouge?'urgent':!ex&&score>=3?'important':'';
-  // Le verdict : le ton du thème principal, sinon d'un thème secondaire assez présent, sinon le verdict par défaut.
+  // Le verdict : le ton du thème principal, sinon d'un thème secondaire assez présent de la même famille, sinon le verdict par défaut.
   var v='',g=MT_NX_GR[top.T.k]||'';
-  S.some(function(x,i){if(i&&(x.s<2||!(MT_NX_GR[x.T.k]||'').split('').some(function(c){return g.indexOf(c)>=0})))return false;var c=mtNxTon(x.T,en,fr);
+  S.some(function(x,i){if(i&&(x.s<2||!(MT_NX_GR[x.T.k]||'').split('').some(function(c){return g.indexOf(c)>=0})))return false;
+    var c=mtNxTon(x.T,txt);
     if(c.p>c.n)v='favorable';else if(c.n>c.p)v='defavorable';else if(c.p&&c.n)v='double';
-    if(v&&i)A.themeTon=x.T.k;
+    if(v){A.tonD=c;if(i)A.themeTon=x.T.k}
     return !!v});
   A.verdict=v||top.T.def;A.ton=v;
   // L'ampleur habituelle : celle du thème, plus forte pour ses cas lourds (Ormuz, CPI, OPEP…) et pour un titre très marqué.
   var amp=top.T.amp;if(top.T.aR&&top.T.aR.test(txt))amp=mtNxAmpPlus(amp,1);if(score>=6)amp=mtNxAmpPlus(amp,1);
   if(o.rouge&&amp==='faible')amp='moyenne';
   A.ampleur=amp;
-  // Qui et où : un responsable de la Fed, une entreprise (et son poids), les lieux d'une tension.
-  var q=/(?:fed'?s|fed chair|fed governor|fed president|fed vice chair)\s+([A-Z][a-zA-Z\-]+)/.exec(en)||/^([A-Z][a-zA-Z\-]+)\s+de la Fed/.exec(fr)||/\b(Powell|Warsh|Hassett)\b/.exec(en);
-  if(q&&(A.theme==='fed'||A.themes.indexOf('fed')>=0))A.qui=q[1];
-  else MT_NX_SOC.some(function(x){if(x.re.test(txt)){A.qui=x.n;A.poids=x.p;return true}return false});
-  A.lieux=MT_NX_LIEUX.filter(function(x){return x.re.test(txt)}).map(function(x){return x.n}).slice(0,3);
-  A.mv=mv;
   return A;
 }
-// Une annonce du calendrier (api/agenda) : l'indicateur, sa glose, et, une fois tombé, le chiffre lu dans le fil.
+function mtNxLire(en,fr,o){
+  o=o||{};en=mtNxNorme(en);fr=mtNxNorme(fr);
+  var R=mtNxRegime(),L={type:'theme',conf:'basse',nuances:[]};
+  var A={niv:'',theme:'autre',score:0,verdict:'neutre',ampleur:'faible',themes:[],chiffre:null,ind:null,surprise:null,qui:'',soc:'',poids:0,lieux:[],excl:false,pays:'',R:R,lec:L,t:en,fr:fr};
+  // 1. Un chiffre publié (jamais lu dans sa traduction) : la table des indicateurs pour un chiffre américain ; ailleurs, discret.
+  var ch=mtNxChiffre(en);
+  if(ch){
+    A.chiffre=ch;A.pays=ch.pays;L.type='chiffre';
+    if(ch.pays==='USD'){
+      var I=mtNxInd(ch.nom),S=mtNxSurprise(I,ch.actuel,ch.prevu),V=mtNxVerdictChiffre(I,S,R,ch.prec);
+      A.ind=I;A.surprise=S;A.theme=I?I.fam:'autre';A.verdict=V.v;A.ampleur=V.amp;L.conf=V.conf;L.pen=!!V.pen;L.fort=V.fort;
+      A.niv=I&&I.type!=='neutre'&&(I.amp!=='faible'||!!S&&S.force==='forte')?'important':'donnee';A.score=I?(I.amp==='forte'?6:I.amp==='moyenne'?4:2):1;
+    }else{A.theme='autre';A.verdict='neutre';A.ampleur='faible';L.conf='haute'}
+    if(o.rouge){A.niv='urgent';if(A.ampleur==='faible'&&ch.pays==='USD')A.ampleur='moyenne'}
+    return A;
+  }
+  // 2. Les autres titres : le lexique, sur l'anglais d'abord ; la traduction seulement si l'anglais ne donne aucun thème.
+  var B=mtNxLireTheme(en,o);
+  if(!B.themes.length&&fr){var C=mtNxLireTheme(fr,o);if(C.themes.length)B=C}
+  ['niv','theme','score','verdict','ampleur','themes','soc','poids','lieux','excl','ton','themeTon','amorti','mv'].forEach(function(k){if(B[k]!==undefined)A[k]=B[k]});
+  var t=B.txt||en||fr,D=B.tonD;
+  var Qf=/^([A-Z][\w-]+)(?:, | \()[^:]{0,40}\bfed\b/i.exec(fr),Q=mtNxQui(en)||mtNxQui(fr)||(Qf?{nom:Qf[1],chair:/pr[ée]sident/i.test(fr.slice(0,40)),fed:true}:null);
+  if(Q){A.qui=Q.nom;L.chair=Q.chair;L.fedPre=Q.fed}
+  if(L.fedPre&&A.theme!=='fed'&&A.themes.indexOf('fed')>=0&&!mtNxChiffre(en)){var cF=mtNxTon(MT_NX_TH.fed,en);
+    if(cF.p!==cF.n){A.theme='fed';A.verdict=cF.p>cF.n?'favorable':'defavorable';A.ton=A.verdict;A.ampleur=MT_NX_TH.fed.amp;A.themeTon='';D=cF}}
+  if(D){L.neg=D.neg;L.inv=D.inv;L.leve=D.leve;L.echec=D.echec;L.contraste=D.contraste;L.cond=D.cond}
+  L.horsUS=!MT_NX_US.test(t);
+  // a) Des résultats d'entreprise chiffrés.
+  var Rs=mtNxResultats(en);
+  if(Rs){
+    A.res=Rs;A.verdict=Rs.v;L.type='resultats';L.res=true;L.conf='haute';
+    A.theme=A.themes.indexOf('lourds')>=0||A.poids>0?'lourds':A.themes.indexOf('semis')>=0?'semis':'resultats';
+    if(A.niv!=='urgent'&&(A.poids>=4||(Rs.v!=='neutre'&&Rs.force!=='légère')))A.niv='important';
+    A.ampleur=A.poids>=5?(Rs.force==='forte'&&Rs.v!=='neutre'?'forte':'moyenne'):'faible';
+    if(o.rouge&&A.ampleur==='faible')A.ampleur='moyenne';
+    return A;
+  }
+  // b) Un géant qui relève ses investissements (capex) : bon pour les fournisseurs de puces, pèse sur ses marges.
+  if(MT_NX_CAPEX.test(en)&&A.themes.some(function(k){return k==='lourds'||k==='ia'})){A.verdict='double';L.type='capex';L.capex=true;L.conf='moyenne';return A}
+  // c) Une décision de la Fed : « comme prévu » (ou à plus de 70 % la veille d'après les contrats), elle est déjà dans les prix.
+  var dec=MT_NX_DECISION.exec(en);
+  if(dec){
+    A.theme='fed';L.type='decision';L.dec=/cut|lower/i.test(dec[1])?'baisse':/rais|hike/i.test(dec[1])?'hausse':'statu';
+    L.surp=MT_NX_SURPRISE.test(en);
+    // Le message qui suit la décision (« Fed cuts rates by 25 bps, Powell says December cut not a foregone conclusion ») : son
+    // ton l'emporte sur la décision elle-même, même sans « mais ».
+    var cD=mtNxTon(MT_NX_TH.fed,en.slice(dec.index+dec[0].length)),vD=cD.p>cD.n?'favorable':cD.n>cD.p?'defavorable':'';
+    if(!vD&&(MT_NX_ATTENDU.test(en)||mtNxVeille(L.dec)>=.7)&&!MT_NX_CONTRASTE.test(en)&&!L.surp){A.verdict='neutre';L.deja=true;L.conf='haute';A.ampleur='forte';A.niv=o.rouge?'urgent':'important';return A}
+    if(vD){A.verdict=vD;A.ton=vD;D=cD;L.neg=cD.neg;L.inv=cD.inv;L.leve=cD.leve;L.echec=cD.echec;L.contraste=cD.contraste;L.cond=cD.cond}
+    // Sans signal de ton, une surprise se lit dans le sens de la décision (une baisse soutient, une hausse pèse).
+    else if(L.surp&&!A.ton&&L.dec!=='statu'){A.verdict=L.dec==='baisse'?'favorable':'defavorable';A.ton=A.verdict}
+    A.ampleur='forte';
+    if(A.niv!=='urgent')A.niv='important';
+  }
+  // d) L'indépendance de la Fed mise en cause : défavorable, d'une ampleur moyenne.
+  // Une menace écartée (« no plans to fire Powell », « won't fire Powell ») rassure : plutôt favorable. « Don't rule out » la garde.
+  var mI=MT_NX_INDEP.exec(en);
+  if(mI){A.theme='fed';L.type='discours';var fI=mtNxFenetre(en,mI.index),nI=(MT_NX_NEG.test(fI)||/\bden(?:y|ies|ied)\b/i.test(fI))&&!MT_NX_NEG2.test(fI+' '+mI[0]),bI=MT_NX_BLOQUE.test(fI);
+    if(nI!==bI){L.indepNon=true;L.indepBloc=bI;A.verdict='favorable';A.ton='favorable';if(nI&&!L.neg)L.neg=(fI+' '+mI[0]).trim();if(bI&&!L.inv)L.inv=(fI+' '+mI[0]).trim()}else{A.verdict='defavorable';L.indep=true}
+    if(A.ampleur==='faible')A.ampleur='moyenne';if(!A.niv&&!A.excl)A.niv='important'}
+  // e) Les paris du marché sur la Fed (« traders raise bets on a December cut »).
+  if(MT_NX_PARIS.test(en)){A.theme='fed';L.paris=true;L.type='marche';if(!A.niv&&!A.excl)A.niv='important'}
+  // e bis) Un responsable politique (pas la Fed) qui parle des taux ou de la Fed (« Trump: Powell should cut rates ») : une
+  // pression, pas une décision — neutre, d'ampleur faible ; jamais lu comme le ton d'un membre de la Fed. Une nomination à
+  // la Fed garde sa lecture.
+  var pol=A.theme==='fed'&&!L.fedPre&&!L.indep&&!L.indepNon&&!L.dec&&!L.paris?MT_NX_POL.exec(en):null;
+  if(pol&&MT_NX_NOMME.test(en))L.nomme=true;
+  else if(pol&&/\b(?:fed|powell|warsh|fomc|rates?|cuts?|hikes?|interest|monetary)\b/i.test(en)){
+    L.pression=true;L.pTon=A.ton||'';L.type='pression';L.conf='moyenne';
+    A.qui=mtNxPolNom({t:en});
+    A.verdict='neutre';A.ton='';A.ampleur='faible';if(A.niv==='important')A.niv='';
+    return A;
+  }
+  // f) Des droits de douane entre deux autres pays : les États-Unis ne sont pas concernés.
+  if(A.theme==='douane'&&L.horsUS){A.ampleur='faible';A.verdict='neutre';if(A.niv==='important')A.niv=''}
+  // f bis) Une valeur seule, hors des poids lourds (« Oracle shares surge 30% ») : ce n'est pas le marché, l'indice bouge peu.
+  var vs=A.theme==='marche'&&!A.soc?MT_NX_SEULE.exec(en):null;
+  if(vs&&!MT_NX_PAS_SEULE.test(vs[1])){L.seule=vs[1];A.ampleur='faible';if(A.niv==='important')A.niv=''}
+  // g) Les récapitulatifs de séance ne sont jamais importants.
+  if(MT_NX_RECAP.test(t)&&A.niv==='important')A.niv='';
+  // h) Un responsable de la Fed qui prend nettement position est important ; le président de la Fed pèse plus.
+  if(A.theme==='fed'&&L.fedPre){if(A.ton&&A.ton!=='double'&&!A.niv&&!A.excl)A.niv='important';if(L.chair)A.ampleur=mtNxAmpPlus(A.ampleur,1)}
+  // i) Un titre d'inflation américaine au signal net est important.
+  if(A.theme==='inflation'&&A.ton&&A.ton!=='double'&&!A.niv&&!A.excl&&!A.amorti&&!L.horsUS)A.niv='important';
+  // j) Une condition (« if », « unless ») : l'effet reste limité tant qu'elle n'est pas remplie.
+  if(L.cond&&A.ton)A.ampleur=mtNxAmpPlus(A.ampleur,-1);
+  // k) Garder les taux, une pause, attendre (et rien d'autre de « faucon ») : selon le contexte de la Fed.
+  if(A.theme==='fed'&&L.type!=='decision'&&!L.pression&&(R.k==='inflation'||R.k==='equilibre')&&A.verdict==='defavorable'&&D&&!D.p&&D.n<=1&&!D.contraste
+    &&MT_NX_TIENT.test(en)&&!/\b(?:cuts?|cutting|easing|reductions?)\b/i.test(en)){L.tient=R.k;L.pen=true;A.verdict=R.k==='inflation'?'favorable':'neutre';A.ton=A.verdict==='neutre'?'':A.verdict}
+  // La fiabilité : sûre (une formule nette, sans négation ni « mais »), probable, incertaine (aucun signal, un titre exclu).
+  if(L.type==='theme'||L.type==='decision'||L.type==='discours'||L.type==='marche'){
+    var nS=D?D.p+D.n:0;
+    L.conf=!A.ton||A.excl?'basse':L.neg||L.inv||L.contraste||L.cond||A.themeTon||(D&&D.p&&D.n)?'moyenne':(A.theme==='fed'||nS>=2)?'haute':'moyenne';
+    if((L.indep&&L.conf==='basse')||(L.type==='decision'&&L.conf==='haute'))L.conf='moyenne';
+    if(L.type==='decision'&&L.surp&&A.ton&&!L.contraste)L.conf='haute';
+    if(L.tient)L.conf='moyenne';
+    if(L.type==='theme'&&A.theme==='fed'&&A.qui)L.type='discours';
+  }
+  return A;
+}
+/* Une annonce du calendrier (api/agenda) : l'indicateur, sa glose, et, une fois tombé, le chiffre lu dans le fil.
+   Une annonce de la Fed (communiqué, projections, conférence, compte rendu, discours) se lit « selon le ton » (verdict
+   neutre : la Communauté garde ses quatre valeurs) ; hors des États-Unis, l'ampleur est faible (sauf la Banque du Japon). */
 function mtNxLireEvt(e,r){
-  var A={kind:'cal',e:e,niv:'annonce',theme:'autre',verdict:'neutre',ampleur:'faible',ind:null,surprise:null,res:r||null,pays:e&&e.pays||''};
+  var A={kind:'cal',e:e,niv:'annonce',theme:'autre',verdict:'neutre',ampleur:'faible',ind:null,surprise:null,res:r||null,pays:e&&e.pays||'',lec:{type:'annonce',conf:'moyenne',nuances:[]}};
   if(!e)return A;
-  var us=e.pays==='USD',I=us?mtNxInd(e.titre):null;
-  if(!I&&us&&/speaks?|testifies|remarks/i.test(e.titre)&&/fed|fomc|powell|warsh/i.test(e.titre))I=MT_NX_IND.filter(function(x){return x.k==='fed_discours'})[0];
-  A.ind=I;A.theme=I?I.fam:e.impact==='Holiday'?'autre':us?'autre':'autre';
+  var us=e.pays==='USD',I=us?mtNxInd(e.titre):null,R=mtNxRegime(),L=A.lec;A.R=R;
+  if(!I&&us&&/speaks?|testif|remarks/i.test(e.titre)&&/fed|fomc|powell|warsh/i.test(e.titre))I=MT_NX_IND.filter(function(x){return x.k==='fed_discours'})[0];
+  A.ind=I;A.theme=I?I.fam:'autre';
   A.ampleur=I?I.amp:e.impact==='High'?'moyenne':'faible';
-  if(!us&&e.impact==='High'&&/rate|monetary policy|boj|bank of japan/i.test(e.titre))A.ampleur=e.pays==='JPY'?'moyenne':'faible';
-  if(r){var S=mtNxSurprise(I,r.actuel,r.prevu||e.prevu);A.surprise=S;var V=mtNxVerdictChiffre(I,S);if(I){A.verdict=V.v;A.ampleur=V.amp}}
-  // Avant le chiffre : un indicateur à sens unique (au-dessus = défavorable…) attend l'écart ; un double tranchant le reste.
-  else{A.avant=true;A.verdict=I&&I.haut===I.bas?I.haut:'neutre'}
+  if(!us)A.ampleur=e.pays==='JPY'&&/rate|monetary|boj|bank of japan/i.test(e.titre)&&e.impact==='High'?'moyenne':'faible';
+  if(e.impact==='Holiday'){L.conf='haute';A.avant=!r;return A}
+  if(I&&I.type==='fed_evt'){
+    A.selonTon=true;A.verdict='neutre';A.theme='fed';L.type='fed_evt';A.avant=!r;
+    A.ampleur=/statement|press conf|projections|(?<!vice )chair|powell|warsh/i.test(e.titre)?'forte':/minutes|member|governor|vice|speaks?|testif/i.test(e.titre)?'moyenne':'faible';
+    return A;
+  }
+  if(!I&&us&&/\b(?:trump|president)\b/i.test(e.titre)){A.politique='president';A.ampleur='moyenne'}
+  else if(!I&&us&&/treasury sec|bessent/i.test(e.titre)){A.politique='tresor';A.ampleur='faible'}
+  if(r){
+    var S=mtNxSurprise(I,r.actuel,r.prevu||e.prevu);A.surprise=S;L.type='chiffre';
+    if(I){var V=mtNxVerdictChiffre(I,S,R,r.prec||e.prec);A.verdict=V.v;A.ampleur=V.amp;L.conf=V.conf;L.pen=!!V.pen;L.fort=V.fort}
+    else L.conf='haute';
+  }
+  // Avant le chiffre : les deux scénarios ; un indicateur à sens unique attend l'écart (« selon le chiffre »).
+  else{A.avant=true;var sc=mtNxScenarios(I,R);A.scen=sc;A.verdict=sc?(sc[0].v===sc[1].v?sc[0].v:'neutre'):I&&I.haut===I.bas?I.haut:'neutre';
+    L.pen=!!(sc&&R.k&&I.type==='activite'&&sc[0].v!==sc[1].v);L.conf=sc&&I.type!=='activite'?'haute':'moyenne'}
   return A;
 }
 
-/* ══════════ Les textes : ce que ça veut dire, pourquoi ça compte, la lecture pour le Nasdaq ══════════
-   Chaque thème : sens(A) (le titre en mots simples, selon son ton), pq (pourquoi ça compte), nq[verdict] (la lecture
-   habituelle pour le Nasdaq, « d'habitude… »), deux (une nouvelle à double tranchant : les deux scénarios). Ce sont des
-   lectures des réactions habituelles du marché, jamais un conseil. */
+/* ══════════ Les textes : ce qui s'est passé, pourquoi ça compte, la réaction habituelle ══════════
+   Chaque thème : sens(A) (le titre en mots simples, son sujet nommé), pq (pourquoi ça compte), nq[verdict] (la réaction
+   habituelle du Nasdaq, « d'habitude… », choisie par le verdict : elle ne peut pas le contredire), deux (une nouvelle à
+   double tranchant : les deux scénarios). Ce sont des lectures des réactions habituelles du marché, jamais un conseil. */
 function mtNxDe(n){return (/^[aeiouyhéèêâîôûAEIOUYHÉÈÊÂÎÔÛ]/.test(n)?'d’':'de ')+n}
-function mtNxSelon(A,o){return (A&&o[A.ton])||o.neutre||''}
+function mtNxSelon(A,o){var k=A&&(A.ton||(A.verdict!=='neutre'?A.verdict:''));return (k&&o[k])||o.neutre||''}
 var MT_NX_LIEU_TX={'le détroit d’Ormuz':'Par le détroit d’Ormuz passe environ un cinquième du pétrole consommé dans le monde.',
   'l’Iran':'L’Iran borde le détroit d’Ormuz, par où passe environ un cinquième du pétrole consommé dans le monde.',
   'l’Arabie saoudite':'L’Arabie saoudite est le premier exportateur de pétrole au monde.',
@@ -508,14 +918,52 @@ var MT_NX_LIEU_TX={'le détroit d’Ormuz':'Par le détroit d’Ormuz passe envi
   'Taïwan':'Taïwan fabrique l’essentiel des puces les plus avancées du monde (TSMC), dont celles de Nvidia et d’Apple.',
   'la Russie':'La Russie est l’un des plus grands exportateurs de pétrole et de gaz.'};
 var MT_NX_SYM={Nvidia:'NVDA',Apple:'AAPL',Microsoft:'MSFT',Amazon:'AMZN',Meta:'META','Alphabet (Google)':'GOOGL',Broadcom:'AVGO',Tesla:'TSLA'};
+// Les résultats lus dans le titre, en une phrase : « Nvidia publie un chiffre d’affaires de 57,01 Md $ contre 54,92 Md $ attendus (+3,8 %). »
+var MT_NX_MET={'revenue':'un chiffre d’affaires','revenue guidance':'une prévision de chiffre d’affaires','adj eps':'un bénéfice par action ajusté','eps':'un bénéfice par action',
+  'sales':'des ventes','deliveries':'des livraisons','guidance':'une prévision','data center revenue':'un chiffre d’affaires des centres de données','iphone revenue':'des ventes d’iPhone',
+  'cloud revenue':'un chiffre d’affaires du cloud','operating income':'un résultat d’exploitation',
+  'eps guidance':'une prévision de bénéfice par action','sales guidance':'une prévision de ventes'};
+function mtNxResPhrase(A){var R=A.res,m=function(x){return mtNxFr(x)+(R.usd?' $':'')};
+  return (A.soc||A.qui||'L’entreprise')+' publie '+(MT_NX_MET[R.met]||'un résultat')+' de '+m(R.a)+' contre '+m(R.e)+' attendus ('+(R.pct>=0?'+':'−')+mtNxN(Math.abs(R.pct),1)+' %).'
+    +(R.n>1&&R.v==='double'?' Les chiffres du titre vont dans les deux sens.':'')}
+var MT_NX_DEC={baisse:'baisse',statu:'maintient',hausse:'relève'};
+// Les membres du gouvernement américain qu'un titre fait parler des droits de douane (le président, ses ministres et conseillers).
+var MT_NX_GOUV=/^(?:Trump|Bessent|Lutnick|Greer|Navarro|Hassett|Leavitt|Vance|Rubio)$/;
+// Un responsable politique américain en tête d'un titre (« Trump: … », « US President Trump says … », « WH Sr. Adviser
+// Hassett: … », « White House: … ») : ce n'est pas la Fed qui parle. Une nomination à la Fed (MT_NX_NOMME) garde sa lecture.
+var MT_NX_POL=/^(?:the\s+)?(?:(?:us|u\.s\.)\s+)?(?:(?:president|vice president|vp|treasury sec(?:retary)?\.?|commerce sec(?:retary)?\.?|wh sr\.? adviser|white house(?:'s)?(?: press secretary| adviser)?)\s+)?(?:donald\s+|scott\s+|howard\s+|kevin\s+|jd\s+)?(trump|bessent|lutnick|greer|navarro|hassett|leavitt|vance|rubio|white house)\b/i;
+function mtNxPolNom(A){if(A.qui&&MT_NX_GOUV.test(A.qui))return A.qui;var m=MT_NX_POL.exec(A.t||'');
+  return m?(/^white house$/i.test(m[1])?'La Maison-Blanche':m[1].charAt(0).toUpperCase()+m[1].slice(1).toLowerCase()):''}
+var MT_NX_NOMME=/\b(?:nominat\w*|picks?|picked|choos\w*|chose|appoint\w*|names?|named|successor|next fed chair|front-?runner|candidates?|shortlist\w*|contenders?|in the running)\b/i;
+var MT_NX_QT=/quantitative tightening|\bqt\b|balance sheet|runoff/i,MT_NX_VIX=/\bvix\b|volatility index|fear gauge/i,MT_NX_FRAPPE=/strike|attack|missile|bomb|shell|offensive|war\b|fighting/i;
 var MT_NX_TX={
-  fed:{sens:function(A){return (A.qui?A.qui+' s’exprime':'La Fed s’exprime')+' sur la politique monétaire : les taux, l’inflation, l’emploi. '
-      +mtNxSelon(A,{favorable:'Le ton est plutôt « colombe » : des taux plus bas, ou pas de hausse, en vue.',defavorable:'Le ton est plutôt « faucon » : des taux hauts plus longtemps, voire une hausse.',
-        double:'Le message part dans les deux sens.',neutre:'Le message ne penche pas clairement d’un côté.'})},
+  fed:{sens:function(A){var L=A.lec||{},q=A.qui?A.qui+(L.chair?' (président de la Fed)':''):'';
+      var J=/\b(?:supreme court|court|judges?)\b/i.test(A.t||'');
+      if(L.indepNon)return L.indepBloc?'Le renvoi d’un membre de la Fed est bloqué'+(J?' par la justice':'')+' : la menace sur son indépendance s’éloigne.':(mtNxPolNom(A)||'La Maison-Blanche')+' écarte un renvoi à la Fed : la menace sur son indépendance s’éloigne.';
+      if(L.pression)return A.qui+(L.pTon==='favorable'?' presse la Fed de baisser ses taux':L.pTon==='defavorable'?' s’en prend à la politique de la Fed':' parle de la Fed')+' : ce n’est pas la Fed qui parle, et c’est elle qui décide.';
+      if(L.nomme)return mtNxSelon(A,{favorable:'Une nomination à la Fed jugée plutôt « colombe » : des baisses de taux plus probables.',defavorable:'Une nomination à la Fed jugée plutôt « faucon » : moins de baisses de taux.',
+        neutre:'Une nomination à la Fed : le marché la lit selon le profil du candidat, plutôt « colombe » ou plutôt « faucon ».'});
+      if(L.tient)return (q?q+' : ':'')+(L.tient==='inflation'?'garder les taux inchangés plutôt que de les monter — un signal plutôt « colombe » quand la Fed penche vers une hausse.':'garder les taux inchangés — ce que le marché attend déjà.');
+      if(L.dec&&L.surp)return 'La Fed '+MT_NX_DEC[L.dec]+' ses taux'+(/(?:more|bigger|larger|deeper) than expected/i.test(A.t||'')?' plus que prévu':', contre toute attente')
+        +mtNxSelon(A,{favorable:' : une surprise « colombe ».',defavorable:' : une surprise « faucon ».',neutre:'.'});
+      if(L.dec)return 'La Fed '+MT_NX_DEC[L.dec]+' ses taux'+(L.deja?', comme prévu.':'.')+(L.deja?'':mtNxSelon(A,{favorable:' Le message penche vers d’autres baisses.',defavorable:' Le message penche vers une pause, voire un tour de vis.',double:' Le message part dans les deux sens.',neutre:''}));
+      if(L.indep)return L.fedPre?(q||'Un responsable de la Fed')+' met en garde : l’indépendance de la Fed est en cause.':J&&!mtNxPolNom(A)?'La justice ouvre la voie au renvoi d’un membre de la Fed : son indépendance est remise en cause.':(mtNxPolNom(A)||(q&&!/powell/i.test(q)?q:'La Maison-Blanche'))+' s’en prend à la Fed : son indépendance est remise en cause.';
+      if(MT_NX_QT.test(A.t||'')&&(A.verdict==='favorable'||A.verdict==='defavorable'))return (q?q+' : l':'L')+'a réduction du bilan de la Fed (le « QT »)'+(A.verdict==='favorable'?' s’arrête : plus de liquidités, un signal plutôt « colombe ».':' continue : moins de liquidités, un signal plutôt « faucon ».');
+      // Le verdict lu dans le mouvement du marché (« Nasdaq erases gains after Powell remarks ») : c'est le marché qui juge le message.
+      if(A.themeTon==='marche'&&(A.verdict==='favorable'||A.verdict==='defavorable'))return 'Le marché '+(A.verdict==='favorable'?'monte':'recule')+' après '+(q||(/\bpowell\b/i.test(A.t||'')?'Powell':'la Fed'))+' : il lit le message comme plutôt '+(A.verdict==='favorable'?'« colombe ».':'« faucon ».');
+      if(L.paris)return mtNxSelon(A,{favorable:'Le marché parie davantage sur une baisse de taux de la Fed.',defavorable:'Le marché parie moins sur une baisse de taux de la Fed.',neutre:'Le marché revoit ses paris sur la Fed.'});
+      if(/dot plot|projections/i.test(A.t||''))return 'Les projections de la Fed (le « dot plot »)'+mtNxSelon(A,{defavorable:' annoncent moins de baisses de taux qu’avant : un signal plutôt « faucon ».',favorable:' annoncent davantage de baisses de taux : un signal plutôt « colombe ».',neutre:' ne changent pas vraiment la trajectoire attendue.'});
+      return (q||'La Fed')+mtNxSelon(A,{defavorable:' se montre plutôt « faucon » : la porte se ferme à de nouvelles baisses de taux, voire s’ouvre à une hausse.',favorable:' se montre plutôt « colombe » : la porte s’ouvre à des baisses de taux.',
+        double:' envoie des signaux dans les deux sens.',neutre:' s’exprime sans pencher clairement d’un côté.'})},
     pq:'Les taux de la Fed fixent le prix de l’argent pour toute l’économie. Le Nasdaq, plein de valeurs de croissance dont les profits sont attendus loin dans le futur, est l’indice le plus sensible aux taux : chaque mot sur leur suite fait bouger les rendements, puis les cours.',
-    nq:{favorable:'D’habitude, un ton plus accommodant fait baisser les rendements et soutient le Nasdaq.',
-      defavorable:'D’habitude, un ton plus ferme fait monter les rendements et pèse sur le Nasdaq, d’abord sur les valeurs les plus chères.',
-      neutre:'D’habitude, un discours sans surprise bouge peu le marché : c’est l’écart avec ce qui était attendu qui compte, et le président de la Fed pèse le plus.',
+    nq:{favorable:function(A){return A.lec&&A.lec.indepNon?'D’habitude, quand la menace sur l’indépendance de la Fed s’éloigne, le dollar se reprend, les taux longs se détendent et le Nasdaq en profite.'
+        :A.lec&&A.lec.paris?'D’habitude, des paris plus forts sur une baisse de taux font reculer les rendements et soutiennent le Nasdaq.':'D’habitude, un ton plus accommodant fait baisser les rendements et soutient le Nasdaq.'},
+      defavorable:function(A){var L=A.lec||{};return L.indep?'D’habitude, une attaque contre l’indépendance de la Fed fait reculer le dollar et monter les taux longs : le marché craint une Fed sous pression, ce qui pèse sur le Nasdaq.'
+        :L.paris?'D’habitude, des paris moins forts sur une baisse de taux font monter les rendements et pèsent sur le Nasdaq.':'D’habitude, un ton plus ferme fait monter les rendements et pèse sur le Nasdaq, d’abord sur les valeurs les plus chères.'},
+      neutre:function(A){return A.lec&&A.lec.nomme?'D’habitude, le marché lit une nomination à la Fed selon le profil du candidat : un président jugé « colombe » fait baisser les rendements et soutient le Nasdaq, un « faucon » fait l’inverse.'
+        :A.lec&&A.lec.pression?'D’habitude, un appel politique à baisser les taux bouge peu le marché : la Fed décide seule, et le marché écoute ses membres. Il pèse davantage s’il met en cause son indépendance (le dollar recule, les taux longs montent).'
+        :A.lec&&A.lec.deja?'D’habitude, la décision elle-même est déjà dans les prix : ce sont le communiqué, les projections et la conférence de presse qui font bouger le marché, souvent fortement.'
+        :'D’habitude, un discours sans surprise bouge peu le marché : c’est l’écart avec ce qui était attendu qui compte, et le président de la Fed pèse le plus.'},
       double:'D’habitude, le marché retient la partie du message qui surprend le plus : le rendement à 2 ans dit vite laquelle.'}},
   taux:{sens:function(A){return 'Les rendements des obligations du Trésor américain'+mtNxSelon(A,{defavorable:' montent : emprunter coûte plus cher.',favorable:' baissent : l’argent coûte moins cher.',neutre:' (le taux auquel les États-Unis empruntent) sont au cœur de ce titre.'})},
     pq:'Le rendement à 10 ans sert de référence pour valoriser les actions : plus il monte, moins les profits futurs des valeurs de croissance valent aujourd’hui. Le Nasdaq y est le plus sensible des grands indices.',
@@ -523,13 +971,14 @@ var MT_NX_TX={
       defavorable:'D’habitude, des rendements qui montent vite pèsent sur le Nasdaq, davantage que sur le Dow Jones.',
       neutre:'D’habitude, tant que les rendements restent stables, l’effet sur le Nasdaq est faible.',
       double:'D’habitude, c’est le sens que prennent les rendements à 2 et 10 ans qui tranche.'}},
-  inflation:{sens:function(A){return 'Une nouvelle sur les prix'+mtNxSelon(A,{favorable:' : l’inflation semble ralentir.',defavorable:' : l’inflation semble tenace, ou repartir.',neutre:'.'})},
+  inflation:{sens:function(A){var t=mtNxSelon(A,{favorable:'un signe que l’inflation ralentit.',defavorable:'un signe que l’inflation résiste, ou repart.',neutre:'une nouvelle sur les prix, sans signal net.'});
+      return A.lec&&A.lec.horsUS?'Hors des États-Unis : '+t:t.charAt(0).toUpperCase()+t.slice(1)},
     pq:'L’inflation décide de la suite des taux de la Fed : plus elle résiste, plus les taux restent hauts longtemps, et plus les valeurs de croissance en souffrent.',
     nq:{favorable:'D’habitude, une inflation qui ralentit fait baisser les rendements et soutient le Nasdaq.',
       defavorable:'D’habitude, une inflation plus forte que prévu fait monter les rendements, et le Nasdaq recule, souvent nettement.',
       neutre:'D’habitude, l’effet dépend de l’écart avec ce qui était attendu ; sans surprise, il reste faible.',
       double:'D’habitude, le marché retient d’abord le chiffre d’inflation le plus suivi (le CPI sous-jacent).'}},
-  emploi:{sens:function(A){return 'Une nouvelle sur le marché du travail américain'+mtNxSelon(A,{defavorable:' : des suppressions de postes qui inquiètent.',neutre:'.'})},
+  emploi:{sens:function(A){return 'Une nouvelle sur le marché du travail '+(A.lec&&A.lec.horsUS?'hors des États-Unis':'américain')+mtNxSelon(A,{defavorable:' : des suppressions de postes, ou une récession, qui inquiètent.',favorable:' : un emploi qui tient sans surchauffer.',double:' : un signal à double tranchant.',neutre:'.'})},
     pq:'L’emploi dit si l’économie tient, et si la Fed a de la marge pour baisser ses taux : c’est l’autre moitié de sa mission, avec l’inflation.',
     nq:{double:'À double tranchant : un emploi solide rassure sur la croissance mais éloigne les baisses de taux ; un emploi qui faiblit rapproche les baisses de taux mais fait craindre un ralentissement.',
       defavorable:'D’habitude, des licenciements en masse font craindre une récession : les actions reculent, même quand les taux baissent.',
@@ -537,7 +986,7 @@ var MT_NX_TX={
       neutre:'D’habitude, peu d’effet sans chiffre officiel.'},
     deux:[{t:'Si l’emploi tient bien',x:'La croissance rassure, mais les baisses de taux s’éloignent : les rendements montent.'},
       {t:'S’il faiblit',x:'Les baisses de taux se rapprochent, mais la peur d’un ralentissement peut l’emporter.'}]},
-  croissance:{sens:function(A){return 'Une nouvelle sur l’activité ou la consommation aux États-Unis'+mtNxSelon(A,{favorable:' : l’économie tient bien.',defavorable:' : des signes de ralentissement.',neutre:'.'})},
+  croissance:{sens:function(A){return 'Une nouvelle sur l’activité ou la consommation '+(A.lec&&A.lec.horsUS?'hors des États-Unis':'aux États-Unis')+mtNxSelon(A,{favorable:' : l’économie tient bien.',defavorable:' : des signes de ralentissement.',double:' : un signal à double tranchant.',neutre:'.'})},
     pq:'La croissance porte les profits des entreprises, mais une économie trop forte retarde les baisses de taux : le marché pèse les deux à chaque chiffre.',
     nq:{double:'À double tranchant : une économie forte soutient les profits mais garde les taux hauts ; une économie qui ralentit rapproche les baisses de taux mais fait craindre une récession.',
       favorable:'D’habitude, une économie qui tient sans surchauffer soutient le Nasdaq.',
@@ -545,74 +994,100 @@ var MT_NX_TX={
       neutre:'D’habitude, peu d’effet sans chiffre officiel.'},
     deux:[{t:'Si l’activité est forte',x:'Bon pour les profits, mais les taux peuvent rester hauts plus longtemps.'},
       {t:'Si elle ralentit',x:'Les taux peuvent baisser plus vite, mais la peur d’une récession monte.'}]},
-  douane:{sens:function(A){return mtNxSelon(A,{defavorable:'De nouveaux droits de douane, ou la menace d’en imposer.',favorable:'Une détente sur les droits de douane : un accord, une pause ou des exemptions.',
-      double:'Des droits de douane, avec des signaux dans les deux sens.',neutre:'Une nouvelle sur les droits de douane et le commerce.'})},
+  douane:{sens:function(A){var t=A.t||'';
+      if(A.lec&&A.lec.horsUS)return 'Des droits de douane entre deux autres pays : les États-Unis ne sont pas directement concernés.';
+      if(A.verdict==='favorable'&&/strikes? down|struck down|rules? against|invalidat|unlawful|illegal|court/i.test(t))return 'Un tribunal annule des droits de douane américains.';
+      if(A.verdict==='favorable'&&/come down|coming down|go down|going down|lower|reduc|slash|\bcut/i.test(t))return 'Une baisse des droits de douane est annoncée ou envisagée.';
+      if(A.verdict==='favorable'&&(A.lec&&A.lec.leve||/\b(?:lift|scrap|remov|rescind|suspend|halt|withdr|drop)\w*|\broll\w* back/i.test(t)))return 'Des droits de douane levés, suspendus ou annulés : une détente.';
+      if(A.verdict==='defavorable'&&A.lec&&A.lec.echec)return 'Des négociations commerciales échouent : la menace de nouveaux droits de douane revient.';
+      // Celui qui parle, quand c'est un membre du gouvernement américain (« Trump says … », « Bessent: … ») ; jamais une agence de presse.
+      var q=A.qui&&MT_NX_GOUV.test(A.qui)?A.qui:'';
+      if(q)return mtNxSelon(A,{defavorable:q+' évoque de nouveaux droits de douane, ou la menace d’en imposer.',favorable:q+' évoque une détente sur les droits de douane : un accord, une pause ou des exemptions.',
+        double:q+' parle de droits de douane, avec des signaux dans les deux sens.',neutre:q+' parle de droits de douane et de commerce, sans décision.'});
+      return mtNxSelon(A,{defavorable:'De nouveaux droits de douane, ou la menace d’en imposer.',favorable:'Une détente sur les droits de douane : un accord, une pause ou des exemptions.',
+        double:'Des droits de douane, avec des signaux dans les deux sens.',neutre:'Une nouvelle sur les droits de douane et le commerce, sans décision.'})},
     pq:'Les droits de douane renchérissent ce que les États-Unis importent : ils rognent les marges des entreprises (Apple, les fabricants de puces, l’automobile), peuvent relancer l’inflation et attirer des représailles.',
     nq:{defavorable:'D’habitude, une escalade sur les droits de douane fait reculer le Nasdaq, parfois très fort, comme en avril 2025.',
       favorable:'D’habitude, une détente commerciale fait rebondir le Nasdaq, d’abord les valeurs exposées à la Chine et aux puces.',
-      neutre:'D’habitude, tant que rien n’est décidé, l’effet reste limité : c’est la décision, et son ampleur, qui comptent.',
+      neutre:function(A){return A.lec&&A.lec.horsUS?'D’habitude, peu d’effet sur le Nasdaq : les États-Unis ne sont pas directement concernés.':'D’habitude, tant que rien n’est décidé, l’effet reste limité : c’est la décision, et son ampleur, qui comptent.'},
       double:'D’habitude, le marché réagit d’abord à la mesure la plus spectaculaire, puis attend de voir ce qui sera vraiment appliqué.'}},
-  chine:{sens:function(A){return mtNxSelon(A,{favorable:'Une nouvelle plutôt rassurante sur la Chine : un soutien à son économie, ou un apaisement avec Washington.',
-      defavorable:'Des tensions avec la Chine : restrictions, sanctions ou représailles.',neutre:'Une nouvelle sur la Chine.'})},
+  chine:{sens:function(A){var L=A.lec||{};if(L.leve&&A.verdict==='favorable')return 'Une restriction levée ou assouplie entre Washington et Pékin : un apaisement.';
+      if(L.echec&&A.verdict==='defavorable')return 'Des négociations avec la Chine échouent : les tensions reviennent.';
+      return mtNxSelon(A,{favorable:'Une nouvelle plutôt rassurante sur la Chine : un soutien à son économie, ou un apaisement avec Washington.',
+      defavorable:'Des tensions avec la Chine : restrictions, sanctions ou représailles.',neutre:'Une nouvelle sur l’économie chinoise ou ses échanges avec Washington, sans mesure concrète.'})},
     pq:'La Chine est à la fois un grand marché et un fournisseur clé de la tech américaine (Apple, Nvidia, les puces, les terres rares) : ses relations avec Washington pèsent sur les poids lourds du Nasdaq.',
     nq:{favorable:'D’habitude, un apaisement avec la Chine soutient les valeurs les plus exposées (Apple, Nvidia, les puces).',
       defavorable:'D’habitude, des restrictions ou des représailles pèsent sur les fabricants de puces et sur Apple.',
       neutre:'D’habitude, peu d’effet sans mesure concrète.',double:'D’habitude, le marché attend la mesure concrète avant de trancher.'}},
-  geo:{sens:function(A){var l=A.lieux&&A.lieux.length?' ('+mtNxEt(A.lieux)+')':'';
+  geo:{sens:function(A){var l=A.lieux&&A.lieux.length?' ('+mtNxEt(A.lieux)+')':'',L=A.lec||{};
+      if(L.leve&&A.verdict==='favorable'&&MT_NX_FRAPPE.test(L.inv||''))return 'Des frappes ou des attaques s’arrêtent'+l+' : la tension retombe.';
+      if((L.echec||L.leve||MT_NX_APAIS.test(L.neg||''))&&A.verdict==='defavorable')return 'Une trêve ou des négociations échouent'+l+' : la tension remonte.';
       return mtNxSelon(A,{favorable:'Une tension géopolitique qui s’apaise'+l+' : trêve, accord ou fin d’une alerte.',defavorable:'Une tension géopolitique'+l+' : attaque, menace ou escalade.',
         double:'Une tension géopolitique'+l+', avec des signaux dans les deux sens.',neutre:'Une nouvelle géopolitique'+l+'.'})},
     pq:function(A){var L=(A.lieux||[]).filter(function(l){return !(l==='l’Iran'&&A.lieux.indexOf('le détroit d’Ormuz')>=0)}).map(function(l){return MT_NX_LIEU_TX[l]}).filter(Boolean);
       return 'Le marché déteste l’incertitude : une escalade fait monter le pétrole et les valeurs refuges (or, obligations), et pousse à vendre les actifs risqués comme les actions technologiques.'+(L.length?' '+L.slice(0,2).join(' '):'')},
-    nq:{defavorable:'D’habitude, une escalade fait reculer le Nasdaq et monter le pétrole ; le choc s’efface souvent vite s’il ne touche pas l’offre de pétrole.',
+    nq:{defavorable:'D’habitude, une escalade fait reculer le Nasdaq et monter le pétrole, l’or et les obligations : les valeurs refuges.',
       favorable:'D’habitude, une détente fait reculer le pétrole et soutient les actions.',
       neutre:'D’habitude, peu d’effet tant que rien ne se passe sur le terrain ou sur le pétrole.',
       double:'D’habitude, c’est le pétrole qui transmet le choc au Nasdaq : regarde son prix.'}},
-  lourds:{sens:function(A){var n=A.qui||'l’un des poids lourds du Nasdaq';
+  lourds:{sens:function(A){if(A.lec&&A.lec.res)return mtNxResPhrase(A);
+      if(A.lec&&A.lec.capex)return (A.soc||'Un géant de la tech')+' relève ses investissements : bon pour les fournisseurs de puces, mais cela pèse sur ses marges.';
+      var n=A.soc||'l’un des poids lourds du Nasdaq';
       return 'Une nouvelle '+mtNxDe(n)+(A.poids?', qui pèse environ '+A.poids+' % du Nasdaq 100':'')+mtNxSelon(A,{favorable:' : plutôt une bonne nouvelle pour l’action.',defavorable:' : plutôt une mauvaise nouvelle pour l’action.',neutre:'.'})},
     pq:'Les huit plus grosses valeurs font près de la moitié du Nasdaq 100 : ce qui arrive à l’une d’elles fait bouger tout l’indice.',
-    nq:{favorable:function(A){return 'D’habitude, une bonne nouvelle pour '+(A.qui||'un poids lourd')+' tire le Nasdaq vers le haut'+(A.poids>=5?', d’autant plus qu’il pèse lourd dans l’indice':'')+'.'},
-      defavorable:function(A){return 'D’habitude, une mauvaise nouvelle pour '+(A.qui||'un poids lourd')+' tire le Nasdaq vers le bas'+(A.poids>=5?', d’autant plus qu’il pèse lourd dans l’indice':'')+'.'},
-      neutre:'D’habitude, sans chiffre ni décision, l’effet sur l’indice reste limité.',double:'D’habitude, l’action réagit d’abord à la partie la plus chiffrée de la nouvelle.'}},
-  semis:{sens:function(A){return mtNxSelon(A,{defavorable:'Une mauvaise nouvelle pour les semi-conducteurs : restrictions d’exportation, enquête ou ventes en chaîne.',
-      favorable:'Une bonne nouvelle pour les semi-conducteurs : commandes, contrats ou autorisations.',neutre:'Une nouvelle sur les semi-conducteurs.'})},
+    nq:{favorable:function(A){return 'D’habitude, une bonne nouvelle pour '+(A.soc||'un poids lourd')+' tire le Nasdaq vers le haut'+(A.poids>=5?', d’autant plus qu’il pèse lourd dans l’indice':'')+'.'},
+      defavorable:function(A){return 'D’habitude, une mauvaise nouvelle pour '+(A.soc||'un poids lourd')+' tire le Nasdaq vers le bas'+(A.poids>=5?', d’autant plus qu’il pèse lourd dans l’indice':'')+'.'},
+      neutre:'D’habitude, sans chiffre ni décision, l’effet sur l’indice reste limité.',
+      double:function(A){return A.lec&&A.lec.capex?'D’habitude, des investissements plus lourds font monter les fournisseurs de puces, mais peuvent peser sur l’action de l’entreprise qui dépense : l’effet sur l’indice dépend de qui pèse le plus.'
+        :'D’habitude, l’action réagit d’abord à la partie la plus chiffrée de la nouvelle.'}}},
+  semis:{sens:function(A){if(A.lec&&A.lec.res)return mtNxResPhrase(A);
+      if(A.verdict==='defavorable'&&/licen[cs]|export control|export curb|export ban|restrict/i.test(A.t||''))return 'Washington restreint les ventes de puces (licences ou contrôles à l’exportation).';
+      if(A.verdict==='favorable'&&A.lec&&A.lec.leve)return 'Une restriction sur les puces est levée ou assouplie : les ventes peuvent reprendre.';
+      return mtNxSelon(A,{defavorable:'Une mauvaise nouvelle pour les semi-conducteurs (résultats, prévisions, restrictions ou enquête).',
+      favorable:'Une bonne nouvelle pour les semi-conducteurs (résultats, commandes, contrats ou autorisations).',neutre:'Une nouvelle sur les semi-conducteurs, sans chiffre ni décision.'})},
     pq:'Les puces sont au cœur du boom de l’IA : Nvidia, Broadcom, AMD et les autres fabricants pèsent de plus en plus lourd dans le Nasdaq 100, et bougent fort.',
     nq:{favorable:'D’habitude, les semi-conducteurs montent ensemble et entraînent le Nasdaq.',defavorable:'D’habitude, les semi-conducteurs baissent ensemble et pèsent sur tout le Nasdaq.',
       neutre:'D’habitude, peu d’effet sans chiffre ni décision.',double:'D’habitude, le secteur réagit d’abord à la partie la plus chiffrée de la nouvelle.'}},
-  resultats:{sens:function(A){return 'Des résultats trimestriels'+(A.qui?' : '+A.qui:'')+mtNxSelon(A,{favorable:', meilleurs que prévu.',defavorable:', décevants.',neutre:'.'})},
+  resultats:{sens:function(A){return A.lec&&A.lec.res?mtNxResPhrase(A):'Des résultats trimestriels'+(A.soc?' : '+A.soc:'')+mtNxSelon(A,{favorable:', meilleurs que prévu.',defavorable:', décevants.',neutre:'.'})},
     pq:'Les résultats, et surtout les prévisions pour la suite (la « guidance »), font bouger l’action ; ceux d’un poids lourd font bouger tout l’indice.',
     nq:{favorable:'D’habitude, de bons résultats d’un grand nom soutiennent tout son secteur.',defavorable:'D’habitude, une déception d’un grand nom pèse sur tout son secteur.',
       neutre:'D’habitude, l’effet dépend de l’écart avec ce qui était attendu, et des prévisions.',double:'D’habitude, les prévisions comptent plus que le trimestre écoulé.'}},
-  petrole:{sens:function(A){return mtNxSelon(A,{favorable:'Le pétrole recule, ou l’offre augmente.',defavorable:'Le pétrole monte, ou l’offre se réduit.',neutre:'Une nouvelle sur le pétrole.'})},
+  petrole:{sens:function(A){return mtNxSelon(A,{favorable:'Le pétrole recule, ou l’offre augmente.',defavorable:'Le pétrole monte, ou l’offre se réduit.',neutre:'Une nouvelle sur le pétrole, sans mouvement net.'})},
     pq:'Un pétrole cher relance l’inflation (essence, transport) et pèse sur la consommation : la Fed a alors moins de marge pour baisser ses taux.',
     nq:{favorable:'D’habitude, un pétrole qui reflue soulage l’inflation : plutôt un soutien pour le Nasdaq.',defavorable:'D’habitude, une flambée du pétrole pèse sur le Nasdaq, surtout si elle dure.',
       neutre:'D’habitude, peu d’effet sur le Nasdaq tant que le prix ne bouge pas fort.',double:'D’habitude, c’est le prix du baril qui tranche.'}},
   dollar:{sens:function(A){return /carry|yen|boj|bank of japan|japon/i.test((A.t||'')+' '+(A.fr||''))?'Le yen ou la Banque du Japon bougent : le « carry trade » (emprunter en yens pour acheter des actifs plus risqués) peut se dénouer.'
       :mtNxSelon(A,{defavorable:'Le dollar se renforce.',favorable:'Le dollar recule.',neutre:'Une nouvelle sur le dollar et les devises.'})},
     pq:'Un dollar fort réduit ce que les géants américains gagnent à l’étranger ; un yen qui remonte brutalement peut forcer des ventes en chaîne, comme en août 2024.',
-    nq:{favorable:'D’habitude, un dollar plus faible soutient les multinationales américaines.',defavorable:'D’habitude, un dollar qui grimpe vite, ou un carry trade qui se dénoue, pèse sur les actions.',
+    nq:{favorable:'D’habitude, un dollar plus faible soutient les multinationales américaines.',
+      defavorable:function(A){return /carry|yen|boj|bank of japan|japon/i.test((A.t||'')+' '+(A.fr||''))?'D’habitude, un yen qui remonte vite force à dénouer le carry trade : les actifs les plus risqués, Nasdaq en tête, reculent.':'D’habitude, un dollar qui grimpe vite pèse sur les actions.'},
       neutre:'D’habitude, peu d’effet sur le Nasdaq.',double:'D’habitude, c’est l’ampleur du mouvement qui compte.'}},
-  marche:{sens:function(A){return 'Un mouvement du marché lui-même'+(A.mv?' ('+String(A.mv).replace('.',',')+' %)':'')+'.'},
+  marche:{sens:function(A){var L=A.lec||{};if(!L.seule&&MT_NX_VIX.test(A.t||''))return 'Le VIX, l’indice de la peur'+mtNxSelon(A,{favorable:', recule : le marché se rassure.',defavorable:', monte : le marché se couvre contre une baisse.',neutre:', bouge peu.',double:', hésite.'});
+      if(L.seule)return 'L’action '+L.seule+mtNxSelon(A,{favorable:' monte',defavorable:' recule',neutre:' bouge'})+(A.mv?' de '+String(A.mv).replace('.',',')+' %':'')+' : une valeur seule, hors des poids lourds du Nasdaq 100.';
+      return 'Un mouvement du marché lui-même'+(A.mv?' ('+String(A.mv).replace('.',',')+' %)':'')+'.'},
     pq:'Le titre décrit ce que fait le marché, sans toujours dire pourquoi : les titres juste avant, dans le fil, le disent souvent.',
-    nq:{favorable:'Le marché monte : d’habitude, un mouvement de cette taille fait aussi monter la volatilité de la séance.',
-      defavorable:'Le marché baisse : d’habitude, un mouvement de cette taille fait aussi monter la volatilité de la séance.',
+    nq:{favorable:function(A){return A.lec&&A.lec.seule?'D’habitude, l’indice bouge peu pour une valeur seule, sauf si elle entraîne tout son secteur (les puces, l’IA, le cloud).':MT_NX_VIX.test(A.t||'')?'D’habitude, un VIX qui recule va avec un Nasdaq qui monte : les vendeurs se calment.':'Le marché monte : d’habitude, un mouvement de cette taille fait aussi monter la volatilité de la séance.'},
+      defavorable:function(A){return A.lec&&A.lec.seule?'D’habitude, l’indice bouge peu pour une valeur seule, sauf si elle entraîne tout son secteur (les puces, l’IA, le cloud).':MT_NX_VIX.test(A.t||'')?'La volatilité monte : le marché se couvre, d’habitude le Nasdaq recule.':'Le marché baisse : d’habitude, un mouvement de cette taille fait aussi monter la volatilité de la séance.'},
       neutre:'D’habitude, un simple point de marché ne change pas la tendance.',double:'D’habitude, un marché qui hésite bouge dans les deux sens.'}},
-  budget:{sens:function(A){return mtNxSelon(A,{favorable:'Un accord budgétaire aux États-Unis, qui écarte un risque.',defavorable:'Un risque budgétaire aux États-Unis : fermeture de l’État fédéral, plafond de la dette ou note dégradée.',neutre:'Une nouvelle sur le budget américain.'})},
+  budget:{sens:function(A){return mtNxSelon(A,{favorable:'Un accord budgétaire aux États-Unis, qui écarte un risque.',defavorable:'Un risque budgétaire aux États-Unis : fermeture de l’État fédéral, plafond de la dette ou note dégradée.',neutre:'Une nouvelle sur le budget américain, sans décision.'})},
     pq:'Une fermeture de l’État fédéral retarde les chiffres officiels (emploi, inflation) ; un bras de fer sur la dette, ou une note dégradée, peut faire monter les rendements.',
-    nq:{favorable:'D’habitude, un risque écarté soulage un peu le marché.',defavorable:'D’habitude, l’effet sur le Nasdaq reste limité, sauf si les rendements s’envolent.',
+    nq:{favorable:'D’habitude, un risque écarté soulage un peu le marché.',defavorable:'D’habitude, un risque budgétaire fait monter les taux longs et pèse sur le Nasdaq, surtout si les rendements s’envolent.',
       neutre:'D’habitude, peu d’effet tant que rien n’est décidé.',double:'D’habitude, peu d’effet tant que rien n’est décidé.'}},
-  credit:{sens:function(){return 'Des tensions dans les banques ou dans le crédit.'},
+  credit:{sens:function(A){return A.verdict==='favorable'?(/rescue|backstop|support|sauvetage|soutien/i.test(A.t||'')?'Un soutien aux banques ou au crédit (un sauvetage, une garantie).':'Les craintes sur les banques ou le crédit retombent.'):'Des tensions dans les banques ou dans le crédit.'},
     pq:'Une crise bancaire se propage vite : les investisseurs fuient les actifs risqués, et la Fed peut devoir intervenir, comme en mars 2023 avec la Silicon Valley Bank.',
     nq:{defavorable:'D’habitude, un stress bancaire pèse sur l’ensemble des actions ; il fait aussi baisser les rendements, ce qui a parfois soutenu le Nasdaq, comme en mars 2023.',
-      favorable:'D’habitude, un sauvetage ou un soutien rassure le marché.',neutre:'D’habitude, peu d’effet tant que la tension reste locale.',double:'D’habitude, tout dépend de la contagion.'}},
-  ia:{sens:function(A){return mtNxSelon(A,{favorable:'Une nouvelle sur l’IA qui va dans le sens d’investissements plus forts.',defavorable:'Un doute sur l’IA : des dépenses qui ralentissent, une bulle, une panne.',neutre:'Une nouvelle sur l’intelligence artificielle.'})},
+      favorable:'D’habitude, un sauvetage, un soutien ou des craintes qui retombent rassurent le marché.',neutre:'D’habitude, peu d’effet tant que la tension reste locale.',double:'D’habitude, tout dépend de la contagion.'}},
+  ia:{sens:function(A){if(A.lec&&A.lec.capex)return (A.soc||'Un géant de la tech')+' relève ses investissements dans l’IA : bon pour les fournisseurs de puces, mais cela pèse sur ses marges.';
+      return mtNxSelon(A,{favorable:'Une nouvelle sur l’IA qui va dans le sens d’investissements plus forts.',defavorable:'Un doute sur l’IA : des dépenses qui ralentissent, une bulle, une panne.',neutre:'Une nouvelle sur l’intelligence artificielle, sans montant ni décision.'})},
     pq:'Les dépenses d’IA (centres de données, puces) portent une grande partie de la hausse du Nasdaq de ces dernières années : tout signe qu’elles accélèrent ou ralentissent fait bouger Nvidia, Microsoft, Broadcom et les autres.',
     nq:{favorable:'D’habitude, des investissements d’IA en hausse soutiennent les fabricants de puces et les géants du cloud.',defavorable:'D’habitude, un doute sur les dépenses d’IA pèse sur les poids lourds du Nasdaq.',
-      neutre:'D’habitude, peu d’effet sans montant ni décision.',double:'D’habitude, le marché retient le montant en jeu.'}},
+      neutre:'D’habitude, peu d’effet sans montant ni décision.',double:function(A){return A.lec&&A.lec.capex?'D’habitude, des investissements plus lourds font monter les fournisseurs de puces, mais peuvent peser sur l’action de l’entreprise qui dépense : l’effet sur l’indice dépend de qui pèse le plus.':'D’habitude, le marché retient le montant en jeu.'}}},
   immobilier:{sens:function(){return 'Une nouvelle sur le logement américain.'},
     pq:'Le logement est très sensible aux taux : il montre comment l’économie encaisse des taux hauts.',
     nq:{double:'D’habitude, peu d’effet : un logement qui tient dit que l’économie encaisse les taux ; un logement qui cale montre leur poids.',
       favorable:'D’habitude, peu d’effet.',defavorable:'D’habitude, peu d’effet, sauf si le logement s’effondre.',neutre:'D’habitude, peu d’effet.'}},
-  autre:{sens:function(){return 'Un titre d’actualité.'},pq:'Minotor n’y voit pas de lien direct avec le Nasdaq.',
+  autre:{sens:function(A){if(A.qui&&MT_NX_GOUV.test(A.qui))return A.qui+' s’exprime : rien de direct sur la Fed, les taux, les droits de douane ou les grandes valeurs.';
+      return (A.qui?A.qui+' s’exprime : ':'')+(A.qui?'un':'Un')+' titre sans lien direct avec les marchés américains.'},pq:'Minotor n’y voit pas de lien direct avec le Nasdaq : ni la Fed, ni les taux, ni les poids lourds, ni le pétrole.',
     nq:{favorable:'D’habitude, peu d’effet sur le Nasdaq.',defavorable:'D’habitude, peu d’effet sur le Nasdaq.',neutre:'D’habitude, peu d’effet sur le Nasdaq.',double:'D’habitude, peu d’effet sur le Nasdaq.'}}
 };
 // Un chiffre à double tranchant, une fois tombé : ce qui soutient le Nasdaq et ce qui pèse dessus, selon le sens de la surprise.
@@ -625,29 +1100,261 @@ var MT_NX_FORCES={
     faible:['Le poids des taux se voit : une raison de plus de les baisser.','Un logement qui cale freine toute l’économie.']}
 };
 function mtNxEt(L){return typeof mtEt==='function'?mtEt(L):L.join(', ')}
-/* Ce que le marché attend de la Fed en ce moment (les contrats fed funds) : il dit de quel côté penche d'habitude un
-   chiffre à double tranchant. */
-function mtNxRegime(){
-  try{
-    if(typeof mtFedReunions!=='function')return '';
-    var r=mtFedReunions(Date.now())[0];if(!r)return '';
-    var d=typeof mtDateC==='function'?mtDateC(r.date):r.date;
-    if((r.hausse||0)>=.15&&(r.hausse||0)>(r.baisse||0))return 'En ce moment, les contrats fed funds donnent '+mtProba(r.hausse)+' de chances à une hausse de taux le '+d+' : le marché craint surtout l’inflation, et un chiffre fort pèse d’habitude davantage qu’il ne rassure.';
-    if((r.baisse||0)>=.5)return 'En ce moment, le marché attend une baisse de taux le '+d+' ('+mtProba(r.baisse)+') : un chiffre faible la conforte, un chiffre fort la remet en question.';
-    return 'En ce moment, les contrats fed funds donnent '+mtProba(r.statu)+' au statu quo le '+d+'.';
-  }catch(_){return ''}
+
+/* ══════════ Le mécanisme habituel, en capsules (« Inflation ▲ › Fed plus ferme › Rendements ▲ › Nasdaq ▼ ») ══════════
+   2 à 4 étapes [texte, sens : 1 en hausse, −1 en baisse, 0 stable ou incertain, rien : une étape sans flèche] ; la dernière
+   est toujours « Nasdaq », dans le sens du verdict. Aucun mécanisme pour un verdict neutre (sauf une décision attendue). */
+var MT_NX_CH={
+  'fed-faucon':[['Baisses de taux moins probables'],['Rendement à 2 ans',1]],'fed-colombe':[['Baisses de taux plus proches'],['Rendement à 2 ans',-1]],
+  'fed-deja':[['Décision attendue'],['Ton du communiqué']],'fed-indep':[['Indépendance de la Fed contestée'],['Dollar',-1],['Taux longs',1]],'fed-indep-non':[['Menace sur la Fed écartée'],['Taux longs',-1]],'fed-tient':[['Hausse de taux moins probable'],['Rendement à 2 ans',-1]],'fed-bilan+':[['Réduction du bilan',1],['Liquidités',-1]],'fed-bilan-':[['Réduction du bilan',-1],['Liquidités',1]],
+  'prix+':[['Inflation',1],['Fed plus ferme'],['Rendements',1]],'prix-':[['Inflation',-1],['Baisses de taux plus proches'],['Rendements',-1]],
+  'act+d':[['Économie',1],['Fed plus ferme'],['Rendements',1]],'act+f':[['Économie',1],['Profits',1]],'act+b':[['Économie',1],['Profits',1],['Rendements',1]],
+  'act-f':[['Économie',-1],['Rendements',-1]],'act-d':[['Économie',-1],['Peur du ralentissement',1]],'act-b':[['Économie',-1],['Rendements',-1],['Peur du ralentissement',1]],
+  'taux+':[['Rendements',1],['Valeurs de croissance',-1]],'taux-':[['Rendements',-1],['Valeurs de croissance',1]],
+  'adj+':[['Demande pour la dette',-1],['Rendements',1]],'adj-':[['Demande pour la dette',1],['Rendements',-1]],
+  'petrole+':[['Pétrole',1],['Inflation',1],['Rendements',1]],'petrole-':[['Pétrole',-1],['Inflation',-1],['Rendements',-1]],
+  'geo+':[['Tension',1],['Pétrole',1],['Appétit pour le risque',-1]],'geo-':[['Tension',-1],['Pétrole',-1],['Appétit pour le risque',1]],
+  'douane+':[['Droits de douane',1],['Marges des entreprises',-1],['Inflation',1]],'douane-':[['Droits de douane',-1],['Marges des entreprises',1],['Inflation',-1]],
+  'semis-':[['Ventes de puces limitées'],['Semi-conducteurs',-1]],'semis+':[['Commandes de puces',1],['Semi-conducteurs',1]],'semis-leve':[['Restrictions levées'],['Semi-conducteurs',1]],
+  'res+':[['{S} bat les attentes'],['Action {S}',1]],'res-':[['{S} déçoit'],['Action {S}',-1]],'res=':[['Des résultats contrastés'],['Action {S}',0]],
+  'capex':[['Dépenses d’IA',1],['Fournisseurs de puces',1],['Marges de {S}',-1]],'lourds+':[['Action {S}',1]],'lourds-':[['Action {S}',-1]],
+  'dollar+':[['Dollar',1],['Profits à l’étranger',-1]],'dollar-':[['Dollar',-1],['Profits à l’étranger',1]],
+  'yen':[['Banque du Japon plus ferme'],['Yen',1],['Carry trade dénoué']],
+  'credit+':[['Stress du crédit',1],['Appétit pour le risque',-1]],'credit-':[['Stress du crédit',-1],['Appétit pour le risque',1]],
+  'budget+':[['Risque budgétaire',1],['Taux longs',1]],'budget-':[['Risque budgétaire',-1]],
+  'ia+':[['Dépenses d’IA',1],['Puces et cloud',1]],'ia-':[['Doutes sur l’IA',1],['Puces et cloud',-1]],
+  'chine+':[['Tensions avec la Chine',1],['Puces et Apple',-1]],'chine-':[['Tensions avec la Chine',-1],['Puces et Apple',1]]};
+function mtNxChaineK(A){
+  var v=A.verdict,L=A.lec||{},I=A.ind,S=A.surprise,f=v==='favorable',d=v==='defavorable',k=function(a,b){return d?a:f?b:''};
+  if(A.selonTon||A.avant||(A.kind==='cal'&&!A.res))return '';
+  if(L.deja)return 'fed-deja';
+  if(v==='neutre')return '';
+  if(L.indep)return 'fed-indep';
+  if(L.indepNon)return 'fed-indep-non';
+  if(L.tient)return 'fed-tient';
+  // Des résultats d'entreprise lus dans un titre (L.res) ; le A.res d'une annonce du calendrier est son chiffre publié.
+  if(L.res)return v==='double'?'res=':f?'res+':'res-';
+  if(L.capex)return 'capex';
+  if(I){if(!S||S.conforme)return '';
+    if(I.type==='prix')return S.ecart==='haut'?'prix+':'prix-';
+    if(I.type==='fed')return k('fed-faucon','fed-colombe');
+    if(I.type==='taux')return k('adj+','adj-');
+    if(I.type==='activite')return 'act'+(L.fort?'+':'-')+(v==='double'?'b':f?'f':'d');
+    return ''}
+  switch(A.theme){
+    case 'fed':return MT_NX_QT.test(A.t||'')?k('fed-bilan+','fed-bilan-'):k('fed-faucon','fed-colombe');case 'inflation':return k('prix+','prix-');case 'taux':return k('taux+','taux-');
+    case 'petrole':return k('petrole+','petrole-');case 'geo':return k('geo+','geo-');case 'douane':return L.horsUS?'':k('douane+','douane-');
+    case 'semis':return f&&L.leve?'semis-leve':k('semis-','semis+');case 'lourds':return A.soc?k('lourds-','lourds+'):'';
+    case 'dollar':return d&&/carry|yen|boj|bank of japan/i.test(A.t||'')?'yen':k('dollar+','dollar-');
+    case 'credit':return k('credit+','credit-');case 'budget':return k('budget+','budget-');case 'ia':return k('ia-','ia+');case 'chine':return k('chine+','chine-');
+    case 'emploi':case 'croissance':return L.horsUS?'':k('act-d','act+f');
+  }
+  return '';
+}
+function mtNxChaine(A){
+  var K=mtNxChaineK(A),C=K&&MT_NX_CH[K];if(!C)return null;
+  var s=A.soc||A.qui||'',v=A.verdict;
+  return C.map(function(x){var t=x[0].replace('de {S}',s?mtNxDe(s):'de ').replace(/\{S\}/g,s);if(!s)t=t.replace(/^Action $/,'L’action').replace(/^Marges de $/,'Ses marges').replace(/^ bat les attentes$/,'Résultats meilleurs que prévu').replace(/^ déçoit$/,'Résultats décevants');
+    return {t:t.trim(),d:x.length>1?x[1]:null}}).concat([{t:'Nasdaq',d:v==='favorable'?1:v==='defavorable'?-1:0}]);
 }
 
-/* ══════════ L'analyse d'un titre du fil (gardée ; refaite quand la traduction, le rouge ou l'IA changent) ══════════ */
+/* ══════════ La lecture, en mots : ce que la plaque dit (sans rien de la page) ══════════ */
+// Ce qu'un chiffre dit, du côté où il sort, par famille : « le marché du travail se détend plus vite que prévu ».
+var MT_NX_DIT={inflation:['la pression sur les prix est plus forte que prévu','la pression sur les prix retombe plus que prévu','rien de neuf sur les prix'],
+  emploi:['le marché du travail résiste mieux que prévu','le marché du travail se détend plus vite que prévu','rien de neuf sur le marché du travail'],
+  croissance:['l’activité tient mieux que prévu','l’activité ralentit plus que prévu','rien de neuf sur l’activité'],
+  immobilier:['le logement tient mieux que prévu','le logement cale plus que prévu','rien de neuf sur le logement'],
+  fed:['la Fed est plus ferme que prévu','la Fed assouplit plus que prévu','la décision attendue'],
+  taux:['la demande pour la dette américaine est plus faible que prévu','la demande pour la dette américaine est solide','une demande dans la norme'],
+  petrole:['les stocks de brut montent plus que prévu','les stocks de brut baissent plus que prévu','des stocks dans la norme']};
+function mtNxDit(I,S){
+  var D=MT_NX_DIT[I.type==='prix'?'inflation':I.type==='fed'?'fed':I.type==='taux'?'taux':I.type==='activite'?I.fam:I.k==='petrole_stocks'?'petrole':''];
+  if(!D)return S.conforme?'rien de neuf':'un écart avec la prévision, sur un chiffre que le marché regarde peu';
+  if(S.conforme)return D[2];
+  var h=S.ecart==='haut';return D[I.type==='activite'?(h!==!!I.inv?0:1):(h?0:1)];
+}
+// La position d'un chiffre face à sa prévision : « bien au-dessus des attentes », « conforme aux attentes »…
+function mtNxPos(S){if(S.conforme)return 'conforme aux attentes';var h=S.ecart==='haut'?'au-dessus des attentes':'en dessous des attentes';return S.force==='légère'?'un peu '+h:S.force==='forte'?'bien '+h:h}
+// Le chiffre d'une lecture : celui du fil, ou celui de l'annonce une fois tombé.
+function mtNxCh(A){if(A.chiffre)return A.chiffre;if(A.kind==='cal'&&A.res)return {actuel:A.res.actuel,prevu:A.res.prevu||A.e.prevu,prec:A.res.prec||A.e.prec,rev:''};return null}
+// Le nom précis d'une série que l'indicateur regroupe (l'immobilier, la production…), sinon le sien : [motif, nom, nom dans une phrase].
+var MT_NX_SERIE=[[/existing home sales/i,'Ventes de logements anciens','Les ventes de logements anciens'],[/new home sales/i,'Ventes de logements neufs','Les ventes de logements neufs'],
+  [/pending home/i,'Promesses de vente de logements','Les promesses de vente'],[/housing starts/i,'Mises en chantier','Les mises en chantier'],[/building permits/i,'Permis de construire','Les permis de construire'],
+  [/case-shiller|s&p\/cs|home prices?|house price|\bhpi\b/i,'Prix des logements','Les prix des logements'],[/nahb/i,'Moral des promoteurs (NAHB)','Le moral des promoteurs'],
+  [/mortgage/i,'Demandes de prêts immobiliers','Les demandes de prêts immobiliers'],[/capacity utilization/i,'Taux d’utilisation des capacités','Le taux d’utilisation des capacités'],
+  [/control group/i,'Ventes au détail (groupe de contrôle)','Les ventes au détail du groupe de contrôle'],[/retail sales ex/i,'Ventes au détail hors automobiles','Les ventes au détail hors automobiles']];
+function mtNxNoms(A){var I=A.ind,t=A.chiffre?A.chiffre.nom:A.e?A.e.titre:'',s=MT_NX_SERIE.filter(function(x){return x[0].test(t)})[0];
+  return s&&(I.fam==='immobilier'||I.k==='indus'||I.k==='retail')?{n:s[1],nc:s[2]}:{n:I.n,nc:I.nc||I.n}}
+// La période d'un chiffre : « sur un mois », « sur un an », « sur un trimestre » (le marché ne lit pas les deux de la même façon).
+function mtNxPeriode(t){t=String(t||'');return /\b(?:yoy|y\/y)\b/i.test(t)?' sur un an':/\b(?:mom|m\/m)\b/i.test(t)?' sur un mois':/\b(?:qoq|q\/q)\b/i.test(t)?' sur un trimestre':''}
+// Le titre d'un chiffre en français : « Inscriptions au chômage : 275 000, bien au-dessus des attentes (225 000) ».
+function mtNxTitreChiffre(A){
+  var I=A.ind,c=mtNxCh(A),S=A.surprise;if(!I||!c)return '';
+  return mtNxNoms(A).n+' : '+mtNxFr(c.actuel)+mtNxPeriode(A.chiffre?A.chiffre.nom:A.e&&A.e.titre)+(S?', '+mtNxPos(S)+' ('+mtNxFr(c.prevu)+')':c.prec?' (précédent : '+mtNxFr(c.prec)+')':'');
+}
+// Ce qui s'est passé : « Les inscriptions au chômage à 275 000 (bien au-dessus des attentes) : le marché du travail se détend plus vite que prévu. »
+function mtNxPasse(A){
+  var I=A.ind,c=mtNxCh(A),S=A.surprise;if(!I||!c)return '';var nc=mtNxNoms(A).nc;
+  if(!S)return nc+' à '+mtNxFr(c.actuel)+(c.prec?', contre '+mtNxFr(c.prec)+' la fois précédente':'')+' : sans prévision, la surprise ne se mesure pas.';
+  return nc+' à '+mtNxFr(c.actuel)+' ('+mtNxPos(S)+') : '+mtNxDit(I,S)+'.';
+}
+// Un chiffre publié hors des États-Unis : son pays et son nom en français quand la table le connaît (« Allemagne · Inflation (CPI) »).
+var MT_NX_PAYS_FR=[[/^german/i,'Allemagne'],[/^(?:french|france)/i,'France'],[/^(?:italian|italy)/i,'Italie'],[/^(?:spanish|spain)/i,'Espagne'],[/^(?:ez|eu|euro)/i,'Zone euro'],
+  [/^(?:uk|british)/i,'Royaume-Uni'],[/^japan/i,'Japon'],[/^(?:china|chinese)/i,'Chine'],[/^canad/i,'Canada'],[/^australi/i,'Australie'],[/^(?:new zealand|nz)\b/i,'Nouvelle-Zélande'],[/^(?:swiss|switzerland)/i,'Suisse']];
+function mtNxTitreEtranger(ch){
+  var I=mtNxInd(ch.nom),S=I?mtNxSurprise(I,ch.actuel,ch.prevu):null,P=MT_NX_PAYS_FR.filter(function(x){return x[0].test(ch.nom)})[0];
+  if(!I)return null;
+  return (P?P[1]+' · ':'')+I.n+' : '+mtNxFr(ch.actuel)+mtNxPeriode(ch.nom)+(S?', '+mtNxPos(S)+' ('+mtNxFr(ch.prevu)+')':'');
+}
+function mtNxSurTxt(S){if(!S)return '';return S.conforme?'Conforme aux attentes · '+S.diff+', dans le bruit habituel':(S.ecart==='haut'?'Au-dessus des attentes':'En dessous des attentes')+' · '+S.diff+' · surprise '+S.force}
+// La réaction habituelle d'un chiffre, d'accord avec son verdict.
+function mtNxNqChiffre(A){
+  var I=A.ind,S=A.surprise;
+  if(!S)return 'Sans prévision, la surprise ne se mesure pas : d’habitude, c’est l’écart avec ce qui était attendu qui fait bouger le marché.';
+  if(S.conforme)return 'Conforme aux attentes : d’habitude, un chiffre sans surprise bouge peu le marché ; ses détails et les révisions peuvent compter.';
+  if(A.verdict==='neutre')return I.tN||'D’habitude, peu d’effet sur le Nasdaq : '+(I.type==='neutre'||I.amp==='faible'?'ce chiffre compte peu pour le marché, sauf une très grosse surprise.':'une surprise aussi légère passe souvent inaperçue.');
+  return mtNxTexteChiffre(I,S.ecart,A.verdict,A.R);
+}
+// La fiabilité de la lecture : « Lecture sûre », « Lecture probable · selon le contexte de la Fed »…
+function mtNxFiab(A){
+  var L=A.lec||{},k=L.conf==='haute'||L.conf==='moyenne'?L.conf:'basse',t=k==='haute'?'Lecture sûre':k==='moyenne'?'Lecture probable':'Lecture incertaine — lis le titre en entier';
+  if(A.kind==='cal'&&k==='basse')t='Lecture incertaine';
+  if(L.pen)t+=' · selon le contexte de la Fed';
+  if(L.neg)t+=' · tournure négative lue';else if(L.inv)t+=' · tournure lue';
+  if(L.res)t+=' · résultats lus dans le titre';
+  return {k:k,t:t};
+}
+// Ce qui peut changer la donne, par thème (en dernier, quand rien de plus précis ne s'applique).
+var MT_NX_TH_PG={fed:'Le marché retient l’écart avec ce qu’il attendait : le rendement à 2 ans dit vite si le message surprend.',
+  taux:'C’est la vitesse du mouvement qui compte : une hausse lente pèse moins qu’un bond en une séance.',
+  inflation:'Le marché attend le chiffre officiel : une estimation ou un avis compte moins que le CPI lui-même.',
+  emploi:'Un chiffre de l’emploi se lit avec le chômage et les salaires : un seul chiffre ne fait pas la tendance.',
+  croissance:'Un chiffre se lit avec les autres du mois : un seul ne fait pas la tendance.',
+  douane:'Une annonce de droits de douane est souvent suivie de négociations, de reports ou d’exemptions : c’est ce qui sera vraiment appliqué qui compte.',
+  chine:'Une mesure annoncée par Pékin ou Washington est souvent négociée ensuite : le marché attend les détails.',
+  geo:'Le choc s’efface souvent vite s’il ne touche pas l’offre de pétrole : regarde le baril.',
+  lourds:'L’action réagit d’abord, puis l’indice : une nouvelle sur un poids lourd pèse selon sa part dans le Nasdaq 100.',
+  semis:'Les semi-conducteurs bougent ensemble : une nouvelle sur l’un fait souvent bouger les autres.',
+  resultats:'La prévision du trimestre suivant et la réaction de l’action après la clôture comptent plus que le chiffre lui-même.',
+  petrole:'L’effet sur le Nasdaq passe par l’inflation : il faut un mouvement fort et durable du baril.',
+  dollar:'C’est la vitesse du mouvement qui compte : un dollar ou un yen qui bondit en une séance secoue les actions.',
+  marche:'Un mouvement du marché dit ce que font les traders, pas pourquoi : les titres d’avant, dans le fil, le disent souvent.',
+  budget:'Le bras de fer se règle souvent à la dernière minute : le marché réagit surtout à un échec.',
+  credit:'Tout dépend de la contagion : une banque isolée pèse moins qu’une série.',
+  ia:'Le marché retient le montant en jeu et qui le dépense : les fournisseurs de puces en profitent d’abord.',
+  immobilier:'Le logement bouge peu le Nasdaq, sauf s’il signale un ralentissement de toute l’économie.'};
+/* Ce qui peut changer la donne : trois lignes au plus, par ordre de priorité (déjà dans les prix, la tournure négative, le
+   « mais », la condition, le contexte de la Fed, une surprise légère, les chiffres de la même minute, une révision, une
+   source amortie, le piège de l'indicateur, les résultats, le thème). o.voisins = {n, top} ; o.inverse = le marché réagit
+   à l'inverse de l'habitude (la réaction observée). */
+function mtNxNuances(A,o){
+  o=o||{};var N=[],L=A.lec||{},I=A.ind,S=A.surprise,R=A.R||{},c=mtNxCh(A),add=function(t){if(t&&N.indexOf(t)<0)N.push(t)};
+  if(o.inverse)add('Le marché réagit à l’inverse de l’habitude : d’autres nouvelles comptent peut-être davantage.');
+  if(L.deja)add('La décision était attendue : elle est déjà dans les prix ; le marché bouge sur le communiqué, les projections et la conférence de presse.');
+  if(L.pression)add('Ce n’est pas la Fed qui parle : seuls ses membres et ses décisions font vraiment bouger les paris sur les taux.');
+  if(L.neg||L.inv)add('La tournure compte : « '+(L.neg||L.inv)+' » dit l’inverse de ce que ses mots-clés laissent penser.');
+  if(L.contraste)add('Le titre dit deux choses : le marché retient d’habitude ce qui vient après le « mais ».');
+  if(L.cond)add('C’est conditionnel : l’effet reste limité tant que la condition n’est pas remplie.');
+  if(L.tient)add(L.tient==='inflation'?'La Fed penche vers une hausse de taux d’après les contrats fed funds : garder les taux inchangés, c’est ne pas les monter — plutôt « colombe » aujourd’hui.'
+    :'Le marché attend déjà un statu quo d’après les contrats fed funds : garder les taux inchangés ne le surprend pas.');
+  if(R.k&&I&&I.type==='activite'&&(L.pen||A.verdict==='double'||A.avant))add(R.txt);
+  if(S&&S.force==='légère')add('Une surprise légère : le marché peut l’ignorer, surtout si d’autres chiffres sortent à la même minute.');
+  if(o.voisins&&o.voisins.n)add(o.voisins.n>1?o.voisins.n+' autres chiffres sont sortis à la même minute : '+(o.voisins.top?'le marché regarde d’abord '+o.voisins.top+'.':'celui-ci est le plus suivi.')
+    :'Un autre chiffre est sorti à la même minute : '+(o.voisins.top?'le marché regarde d’abord '+o.voisins.top+'.':'celui-ci est le plus suivi.'));
+  if(c&&c.rev&&c.prec&&c.rev!==c.prec)add('Le chiffre précédent est révisé ('+mtNxFr(c.prec)+' → '+mtNxFr(c.rev)+') : le marché en tient compte.');
+  if(A.amorti==='avis')add('C’est l’avis d’une banque ou d’un analyste, pas une décision : il pèse moins sur le marché.');
+  else if(A.amorti==='etranger')add('Une source étrangère qui parle de chez elle : l’effet sur le Nasdaq reste limité.');
+  else if(A.amorti==='note')add('Une agence de notation : son avis compte surtout s’il change la note des États-Unis.');
+  if(A.selonTon)add('Le marché compare chaque mot au message précédent : un changement de formulation suffit à faire bouger les taux.');
+  if(I&&I.piege)add(I.piege);
+  if(L.res)add(MT_NX_TH_PG.resultats);
+  if(!I&&!A.chiffre&&A.kind!=='cal')add(MT_NX_TH_PG[A.theme]);
+  return N.slice(0,3);
+}
+// Une annonce de la Fed, avant ou après : ce qu'elle fait d'habitude au marché (les heures du communiqué et de la conférence).
+function mtNxFedEvtNq(A){
+  var e=A.e,t=e.titre,hm=function(ts){return typeof mtHM==='function'?mtHM(ts):''};
+  if(/minutes/i.test(t))return 'D’habitude, le compte rendu de la réunion d’il y a trois semaines fait bouger le marché quand il montre un comité plus divisé ou plus ferme que prévu.';
+  if(/statement|press conf|projections|rate decision/i.test(t)){
+    var j=typeof mtParts==='function'?mtParts(e.ts,'Europe/Paris').iso:'',L=[];
+    try{L=(typeof mtCalEvts==='function'?mtCalEvts():[]).concat(typeof mtEvts==='function'?mtEvts():[])}catch(_){L=[]}
+    var du=function(re){return L.filter(function(x){return re.test(x.titre)&&(!j||mtParts(x.ts,'Europe/Paris').iso===j)})[0]},st=/statement/i.test(t)?e:du(/fomc statement/i),pc=/press conf/i.test(t)?e:du(/press conference/i);
+    return 'D’habitude, la décision elle-même est connue d’avance : le premier mouvement suit le communiqué'+(st&&hm(st.ts)?' ('+hm(st.ts)+')':'')+', un second, parfois inverse, suit la conférence de presse'+(pc&&hm(pc.ts)?' ('+hm(pc.ts)+')':'')+'.';
+  }
+  if(/(?<!vice )chair|powell|warsh/i.test(t))return 'D’habitude, chaque mot du président de la Fed sur la suite des taux fait bouger les rendements, puis le Nasdaq : c’est l’écart avec ce qui était attendu qui compte.';
+  return 'D’habitude, un discours bouge le marché seulement s’il change ce qu’on attend de la prochaine réunion ; le président de la Fed pèse le plus.';
+}
+// Pourquoi une annonce étrangère compte (ou pas) pour le Nasdaq, selon sa devise.
+function mtNxPqDev(e){
+  if(e.pays==='JPY')return /rate|monetary|boj|bank of japan/i.test(e.titre)?'Une décision de la Banque du Japon fait bouger le yen ; une hausse surprise peut dénouer le « carry trade » et secouer les actions, comme en août 2024.'
+    :'Les chiffres japonais font bouger le yen et les attentes sur la Banque du Japon ; l’effet sur le Nasdaq reste d’habitude faible, sauf un yen qui s’emballe.';
+  return {EUR:'La BCE et les chiffres de la zone euro font bouger l’euro, donc un peu le dollar ; l’effet sur le Nasdaq reste d’habitude faible.',GBP:'La livre et les taux britanniques ; peu d’effet sur le Nasdaq.',
+    CNY:'La Chine pèse sur l’appétit pour le risque ; un gros écart peut toucher Apple, Nvidia et les puces.'}[e.pays]||'Peu d’effet direct sur le Nasdaq.';
+}
+/* La lecture en mots, sans rien de la page (le test la fait tourner) : {titre, lang, vo, voLang, lieuS, sens, quoi, pq, nq,
+   scen, forces, sur (la surprise), mc (le mécanisme), nu (ce qui peut changer la donne), cf (la fiabilité), survIA}.
+   o = ce que la page sait en plus (voisins, inverse). */
+// Une phrase reprise après « : » commence par une minuscule (« Ce que c’est : la hausse des prix… »), sauf un sigle.
+function mtNxMin(s){s=String(s||'');return /^[A-ZÀ-Ý][a-zà-ÿ’']/.test(s)?s.charAt(0).toLowerCase()+s.slice(1):s}
+function mtNxLecture(A,o){
+  o=o||{};var X=MT_NX_TX[A.theme]||MT_NX_TX.autre,I=A.ind,S=A.surprise,L=A.lec||{},fx=function(v){return typeof v==='function'?v(A):v},O={voLang:'en',lieuS:'Ce qui s’est passé'};
+  if(A.kind==='cal'){
+    var e=A.e,gl=typeof mtGlose==='function'?mtGlose(e.titre):'',us=e.pays==='USD';
+    // Une annonce de la Fed garde son nom précis (« Communiqué de la Fed », « Compte rendu de la Fed »…), pas « La Fed s’exprime ».
+    O.titre=I&&I.type==='fed_evt'?(gl||(/projections/i.test(e.titre)?'Projections économiques de la Fed':I.n)):I?I.n:gl||e.titre;O.lang=I||gl?'fr':'en';O.vo=e.titre+(e.pays&&e.pays!=='All'?' · '+e.pays:'');
+    if(!A.res)O.lieuS='Ce que c’est';
+    if(e.impact==='Holiday'){O.sens='Jour férié'+(us?' aux États-Unis : Wall Street est fermée, ou ferme plus tôt ; les futures tournent au ralenti, avec peu de volume.':' pour '+(MT_NX_PAYS[e.pays]||e.pays)+' : ses marchés sont fermés.');
+      O.pq='Moins de volume, c’est souvent des mouvements plus erratiques.';O.nq='D’habitude, peu d’effet sur la direction du Nasdaq.'}
+    else if(A.selonTon){O.sens=I.quoi;O.pq=I.pq;O.nq=mtNxFedEvtNq(A);
+      O.scen=[{t:'Ton ferme (faucon)',v:'defavorable',x:'D’habitude, le rendement à 2 ans et le dollar montent, le Nasdaq recule.'},{t:'Ton accommodant (colombe)',v:'favorable',x:'D’habitude, les rendements reculent et le Nasdaq monte.'}]}
+    else if(I&&A.res){O.titre=mtNxTitreChiffre(A)||O.titre;O.sens=mtNxPasse(A);O.quoi='Ce que c’est : '+mtNxMin(I.quoi);O.pq=I.pq;O.nq=mtNxNqChiffre(A)}
+    else if(I){O.sens=I.quoi;O.pq=I.pq;O.scen=A.scen;
+      O.nq=!A.scen?'D’habitude, peu d’effet sur le Nasdaq, sauf une très grosse surprise.':A.scen[0].v===A.scen[1].v&&A.scen[0].v==='double'?'À double tranchant : le marché pèse la croissance contre les taux ; c’est l’écart avec la prévision qui fait le mouvement.'
+        :'C’est l’écart avec la prévision qui fait le mouvement, pas le chiffre lui-même.'}
+    else if(A.politique==='president'){O.sens='Un discours du président américain.';
+      O.pq='Ses déclarations font bouger le marché par les droits de douane, ses critiques de la Fed ou ses nominations, et la géopolitique ; le titre qui compte arrive dans le fil Minotor pendant qu’il parle.';
+      O.nq='D’habitude, rien ne bouge tant qu’il ne dit rien de neuf sur ces sujets ; une annonce de droits de douane peut faire reculer le Nasdaq fortement.'}
+    else if(A.politique==='tresor'){O.sens='Un discours du secrétaire au Trésor américain.';
+      O.pq='Le secrétaire au Trésor gère la dette des États-Unis (émissions, adjudications), parle du dollar et mène des négociations commerciales.';O.nq='D’habitude, peu d’effet, sauf un mot sur les droits de douane, la dette ou la Fed.'}
+    else if(us){O.sens=(gl||e.titre)+' : une annonce américaine'+(e.impact==='High'?' à fort impact':'')+'.';O.pq='Elle compte surtout si elle change ce que le marché attend de l’économie ou de la Fed.';O.nq='D’habitude, peu d’effet sur le Nasdaq, sauf une forte surprise.'}
+    else{O.sens=(gl||e.titre)+' : une annonce pour '+(MT_NX_PAYS[e.pays]||e.pays)+'.';O.pq=mtNxPqDev(e);O.nq='D’habitude, peu d’effet direct sur le Nasdaq.'}
+  }else{
+    var frT=(A.ia&&A.ia.titre_fr)||A.fr||'';
+    O.titre=frT||A.t||'';O.lang=frT?'fr':'en';O.vo=frT?A.t:'';
+    if(A.chiffre&&I){O.titre=mtNxTitreChiffre(A);O.lang='fr';O.vo=A.t;O.sens=mtNxPasse(A);O.quoi='Ce que c’est : '+mtNxMin(I.quoi);O.pq=I.pq;O.nq=mtNxNqChiffre(A)}
+    else if(A.chiffre){var te=mtNxTitreEtranger(A.chiffre);if(te){O.titre=te;O.lang='fr';O.vo=A.t}
+      O.sens='Un chiffre publié pour '+(MT_NX_PAYS[A.chiffre.pays]||'un autre pays')+(te?'':' : '+A.chiffre.nom)+'.';O.pq='Les chiffres hors des États-Unis bougent peu le Nasdaq, sauf une forte surprise d’une grande économie (la zone euro, la Chine, le Japon).';O.nq='D’habitude, peu d’effet direct sur le Nasdaq.'}
+    else{O.sens=fx(X.sens);O.pq=fx(X.pq);O.nq=fx(X.nq[A.verdict]||X.nq.neutre);
+      if(L.res&&A.verdict==='neutre')O.nq='D’habitude, des résultats en ligne avec les attentes bougent peu l’action : la prévision (la « guidance ») et les commentaires de la direction comptent davantage.';
+      else if(L.res&&A.verdict==='double')O.nq='D’habitude, quand les chiffres partent dans les deux sens, c’est la prévision (la « guidance ») qui décide de la réaction de l’action.';
+      if(A.verdict==='double'&&X.deux&&!L.capex&&!A.res)O.scen=X.deux.map(function(d){return {t:d.t,v:'double',x:d.x}})}
+  }
+  if(I&&S&&!S.conforme&&A.verdict==='double'&&(A.chiffre||A.res)){var D=MT_NX_FORCES[I.fam];if(D)O.forces=D[L.fort?'fort':'faible']}
+  if(I&&(A.chiffre||A.res))O.sur=mtNxSurTxt(S);
+  // Jamais « peu d'effet » avec une ampleur forte : le titre pèse, son sens dépend de la suite.
+  if(A.ampleur==='forte'&&/peu d’effet/i.test(O.nq||''))O.nq='D’habitude, un titre de ce poids fait bouger le marché dès qu’il penche d’un côté : son sens dépend de la suite.';
+  O.cf=mtNxFiab(A);O.mc=mtNxChaine(A);O.nu=mtNxNuances(A,o);
+  // L'IA, quand elle a répondu, remplace les textes, le mécanisme et sa nuance en tête (les chiffres restent ceux du fil).
+  if(A.ia){var Q=A.ia;O.sens=Q.en_bref||O.sens;O.pq=Q.pourquoi||O.pq;O.nq=Q.reaction||O.nq;O.survIA=Q.surveiller||'';
+    var nu=O.nu.slice();if(Q.deja_dans_les_prix==='oui')nu.unshift('Déjà dans les prix : le marché l’attendait, l’effet peut rester limité.');if(Q.nuance)nu.unshift(Q.nuance);
+    O.nu=nu.filter(function(x,i){return nu.indexOf(x)===i}).slice(0,3);
+    if(Q.mecanisme&&Q.mecanisme.length>=2){var M=Q.mecanisme.slice(0,4);O.mc=M.map(function(m,i){var z=i===M.length-1;return {t:z?'Nasdaq':m.etape,d:z?(A.verdict==='favorable'?1:A.verdict==='defavorable'?-1:0):m.sens==='hausse'?1:m.sens==='baisse'?-1:null}})}
+    if(!A.chiffre){O.scen=null;O.forces=null}}
+  return O;
+}
+
+/* ══════════ L'analyse d'un titre du fil (gardée ; refaite quand la traduction, le rouge, l'IA ou le contexte de la Fed changent) ══════════ */
 function mtNxAnalyse(t){
   if(!t||!t.id)return null;
-  var fr=(MT.fil.fr&&MT.fil.fr[t.id])||'',rouge=!!(t.r||(MT.fil.rouges&&MT.fil.rouges[t.id])),ia=MTNX.ia[t.id],sig=(fr?1:0)+'|'+(rouge?1:0)+'|'+(ia&&typeof ia==='object'?1:0);
+  var fr=(MT.fil.fr&&MT.fil.fr[t.id])||'',rouge=!!(t.r||(MT.fil.rouges&&MT.fil.rouges[t.id])),ia=MTNX.ia[t.id],R=mtNxRegime();
+  var sig=(fr?1:0)+'|'+(rouge?1:0)+'|'+(ia&&typeof ia==='object'?1:0)+'|'+R.cle;
   var c=MTNX.cache[t.id];if(c&&c.sig===sig)return c.A;
   var A=mtNxLire(t.t,fr,{rouge:rouge});
   A.kind='fil';A.id=t.id;A.d=t.d;A.l=t.l;A.t=t.t;A.fr=fr;A.src='regles';
-  // L'IA (au clic) affine le verdict, l'ampleur et le thème ; le niveau reste celui du lexique.
+  // L'IA (au clic) remplace le verdict, l'ampleur, le thème et la fiabilité ; le niveau reste celui du lexique.
   if(ia&&typeof ia==='object'&&ia.e){var e=ia.e;A.ia=e;A.src='ia';
-    if(MT_NX_V[e.verdict])A.verdict=e.verdict;if(MT_NX_AMP.indexOf(e.ampleur)>=0)A.ampleur=e.ampleur;if(MT_NX_TH[e.theme]&&e.theme!=='autre')A.theme=e.theme}
+    if(MT_NX_V[e.verdict])A.verdict=e.verdict;if(MT_NX_AMP.indexOf(e.ampleur)>=0)A.ampleur=e.ampleur;if(MT_NX_TH[e.theme]&&e.theme!=='autre')A.theme=e.theme;
+    if(/^(?:haute|moyenne|basse)$/.test(e.confiance||''))A.lec=Object.assign({},A.lec,{conf:e.confiance,neg:'',inv:'',pen:false,res:false})}
   if(Object.keys(MTNX.cache).length>800)MTNX.cache={};
   MTNX.cache[t.id]={sig:sig,A:A};
   return A;
@@ -704,6 +1411,9 @@ function mtNxCal(id,ids){
 }
 // Le chrono : « Comprendre » l'annonce qui vient (ou celle qui vient de tomber), avec celles de la même minute.
 function mtNxChrono(){var N=typeof mtProchaine==='function'?mtProchaine(Date.now()):null;if(N)mtNxCal(N.evts[0].id,N.evts.map(function(e){return e.id}))}
+// « Ce qu'en dit le fil » sous une annonce : un titre lié ouvre son explication, ‹ › passent de l'un à l'autre.
+function mtNxLie(id){var L=(MTNX.lies||[]).map(function(t){return t.id});mtNxOuvrir({k:'fil',id:id},{liste:L.indexOf(id)>=0?L:[id]});
+  var A=MTNX.A;if(A&&A.kind==='fil'){mtNxTraduire(A);mtNxIA(A)}}
 // L'analyse de ce que montre la plaque.
 function mtNxCourant(){
   var s=MTNX.src;if(!s)return null;
@@ -711,6 +1421,11 @@ function mtNxCourant(){
   var e=s.k==='cal'?mtNxEvt(s.id)||s.e:s.e;if(!e)return null;s.e=e;
   var r=s.k==='cine'?s.r:(e.ts<=Date.now()+60000&&typeof mtResultat==='function'?mtResultat(e):null);
   return mtNxLireEvt(e,r);
+}
+// Ce que dit, en une phrase, la lecture qui s'ouvre (pour un lecteur d'écran).
+function mtNxDire(A){
+  var V=MT_NX_V[A.verdict]||MT_NX_V.neutre,f=mtNxFiab(A).t;
+  return 'Explication : '+(A.selonTon?'selon le ton de la Fed':A.avant&&A.scen&&A.scen[0].v!==A.scen[1].v?'selon le chiffre':V.n.toLowerCase())+' pour le Nasdaq, '+f.charAt(0).toLowerCase()+f.slice(1)+'.';
 }
 function mtNxOuvrir(src,o){
   if(!MT.ouvert||!src)return;
@@ -728,7 +1443,7 @@ function mtNxOuvrir(src,o){
   setTimeout(function(){var p=ov.querySelector('.mt-nx-p');if(p&&MTNX.ouvert)try{p.focus({preventScroll:true})}catch(_){}},30);
   var A=MTNX.A;
   if(A&&A.kind==='fil'){mtNxTraduire(A);mtNxIA(A)}
-  if(typeof mtVif==='function'&&A)mtVif('Explication : '+(MT_NX_V[A.verdict]||MT_NX_V.neutre).n+' pour le Nasdaq.');
+  if(typeof mtVif==='function'&&A)mtVif(mtNxDire(A));
 }
 function mtNxFermer(sansFocus){
   if(!MTNX.ouvert)return;
@@ -824,8 +1539,8 @@ function mtNxSurv(A){
     if(hs.length)L.push({b:'oblig',ico:'obligation',h:'<b>Les rendements</b><small>'+hs.join(' · ')+'</small>'})}
   var C=MT.cotes.c||{},cote=function(sym,nom,b,ico,plus){var q=C[sym];if(!q||!isFinite(q.p))return;
     L.push({b:b,ico:ico,h:'<b>'+esc(nom)+'</b> '+mtPx(q.p)+' <em class="'+(q.pct>0?'hausse':q.pct<0?'baisse':'')+'">'+mtPct(q.pct)+'</em>'+(plus?'<small>'+plus+'</small>':'')})};
-  var sym=A.qui&&MT_NX_SYM[A.qui];
-  if(sym){var R=(MT.resultats.r||[]).filter(function(x){return x.sym===sym})[0];cote(sym,A.qui,'lourds','lourds',R&&typeof mtResTxt==='function'?'résultats '+esc(mtResTxt(R)):'')}
+  var sym=A.soc&&MT_NX_SYM[A.soc];
+  if(sym){var R=(MT.resultats.r||[]).filter(function(x){return x.sym===sym})[0];cote(sym,A.soc,'lourds','lourds',R&&typeof mtResTxt==='function'?'résultats '+esc(mtResTxt(R)):'')}
   if(dans(['petrole','geo']))cote('CL','Pétrole (WTI)','','baril');
   if(dans(['dollar']))cote('DXY','Dollar (DXY)','','devise');
   if(dans(['geo','marche','credit','douane','chine','budget']))cote('VIX','VIX, la peur du marché','mouvement','vague');
@@ -838,7 +1553,7 @@ function mtNxSurvHTML(L){
     return '<li'+(B?' style="'+mtCouleur(x.b)+'"':'')+'>'+(vers?'<button type="button" data-nx="sv'+i+'" onclick="mtNxAller(\''+x.b+'\''+(x.jour?',\''+x.jour+'\'':'')+')" data-tip="Aller à « '+esc(B.t)+' »">'+c+mtIco('droite')+'</button>':'<div>'+c+'</div>')+'</li>';
   }).join('')+'</ul>';
 }
-// Les deux scénarios d'une annonce (au-dessus / en dessous des attentes), ou d'une nouvelle à double tranchant.
+// Les deux scénarios d'une annonce (au-dessus / en dessous des attentes, ou le ton de la Fed), ou d'une nouvelle à double tranchant.
 function mtNxScenHTML(S){
   return '<div class="mt-nx-sc2">'+S.map(function(s){var V=MT_NX_V[s.v]||null;
     return '<div class="mt-nx-sc'+(V?' '+V.cls:' dbl')+(s.on?' on':'')+'"><em>'+esc(s.t)+(s.on?'<span class="mt-nx-ici">C’est le cas</span>':'')+'</em>'
@@ -848,59 +1563,98 @@ function mtNxForcesHTML(F){
   return '<div class="mt-nx-sc2 forces"><div class="mt-nx-sc fav"><em>'+mtNxGlyphe('favorable')+'Ce qui soutient le Nasdaq</em><p>'+esc(F[0])+'</p></div>'
     +'<div class="mt-nx-sc def"><em>'+mtNxGlyphe('defavorable')+'Ce qui pèse dessus</em><p>'+esc(F[1])+'</p></div></div>';
 }
-/* Le contenu de la plaque : {titre, vo, lang, niv (étiquette), quand, sens, pq, nq, scen, forces, regime, chiffre, surv}. */
-function mtNxContenu(A){
-  var X=MT_NX_TX[A.theme]||MT_NX_TX.autre,o={},I=A.ind,S=A.surprise,fx=function(v){return typeof v==='function'?v(A):v};
-  if(A.kind==='cal'){
-    var e=A.e,gl=mtGlose(e.titre),us=e.pays==='USD';
-    o.titre=I?I.n:gl||e.titre;o.lang='fr';o.vo=e.titre+(e.pays&&e.pays!=='All'?' · '+e.pays:'');o.voLang='en';
-    o.quand=mtNxQuand(e.ts);o.lieuS='Ce que c’est';
-    if(e.impact==='Holiday'){o.sens='Jour férié'+(us?' aux États-Unis : Wall Street est fermée, ou ferme plus tôt ; les futures tournent au ralenti, avec peu de volume.':' pour '+(MT_NX_PAYS[e.pays]||e.pays)+' : ses marchés sont fermés.');
-      o.pq='Moins de volume, c’est souvent des mouvements plus erratiques.';o.nq='D’habitude, peu d’effet sur la direction du Nasdaq.';}
-    else if(I){o.sens=I.quoi;o.pq=I.pq;}
-    else if(us){o.sens=(gl||e.titre)+' : une annonce américaine'+(e.impact==='High'?' à fort impact':'')+'.';o.pq='Ses effets sur le Nasdaq passent d’habitude par les taux et le dollar.';}
-    else{var pays=MT_NX_PAYS[e.pays]||e.pays;o.sens=(gl||e.titre)+' : une annonce pour '+pays+'.';
-      o.pq=e.pays==='JPY'&&/rate|monetary|boj/i.test(e.titre)?'Une décision de la Banque du Japon fait bouger le yen ; une hausse surprise peut dénouer le « carry trade » et secouer les actions, comme en août 2024.':'Les annonces hors des États-Unis bougent peu le Nasdaq, sauf une forte surprise d’une grande économie (la zone euro, la Chine, le Japon).';
-      o.nq='D’habitude, peu d’effet direct sur le Nasdaq.';}
-    var r=A.res,pv=r&&r.prevu||e.prevu,pc=r&&r.prec||e.prec;
-    if(e.impact!=='Holiday'&&(r||pv||pc))o.chiffre={reel:r?r.actuel:'',prevu:pv,prec:pc,attente:!r&&e.ts<=Date.now()?'en attente du chiffre':!r?'à '+mtHM(e.ts):''};
-  }else{
-    var frT=(A.ia&&A.ia.titre_fr)||A.fr||'';
-    o.titre=frT||A.t;o.lang=frT?'fr':'en';o.vo=frT?A.t:'';o.voLang='en';o.quand=mtHM(A.d)+' · '+mtIl(A.d);o.lieuS='Ce que ça veut dire';
-    if(A.chiffre){var ch=A.chiffre;
-      o.chiffre={reel:ch.actuel,prevu:ch.prevu,prec:ch.prec};
-      if(I){o.sens=I.quoi;o.pq=I.pq;o.lieuS='Ce que c’est'}
-      else{o.sens='Un chiffre publié pour '+(MT_NX_PAYS[ch.pays]||'un autre pays')+' : '+ch.nom+'.';o.pq='Les chiffres hors des États-Unis bougent peu le Nasdaq, sauf une forte surprise d’une grande économie (la zone euro, la Chine, le Japon).';o.nq='D’habitude, peu d’effet direct sur le Nasdaq.'}
-    }
-  }
-  if(I&&!(A.kind==='cal'&&A.e.impact==='Holiday')){
-    if(S){
-      o.surprise=S;
-      if(S.ecart==='egal')o.nq='Conforme aux attentes : d’habitude, un chiffre sans surprise bouge peu le marché ; ses détails et les révisions peuvent compter.';
-      else{o.nq=S.ecart==='haut'?I.tH:I.tB;
-        if(A.verdict==='double'){var dir=(S.ecart==='haut')!==!!I.inv?'fort':'faible',D=MT_NX_FORCES[I.fam];if(D)o.forces=D[dir]}}
-    }else if(A.kind==='cal'||!o.chiffre||!o.chiffre.prevu){
-      if(I.haut==='neutre'&&I.bas==='neutre')o.nq='D’habitude, peu d’effet sur le Nasdaq, sauf une très grosse surprise.';
-      else{o.scen=[{t:I.inv?'S’il sort plus haut que prévu':'S’il sort au-dessus des attentes',v:I.haut,x:I.tH},{t:I.inv?'S’il sort plus bas que prévu':'S’il sort en dessous des attentes',v:I.bas,x:I.tB}];
-        o.nq=I.haut===I.bas?'À double tranchant : le marché pèse la croissance contre les taux.':'C’est l’écart avec la prévision qui fait le mouvement, pas le chiffre lui-même.'}
-    }
-  }else if(!o.nq){
-    o.sens=o.sens||fx(X.sens);o.pq=o.pq||fx(X.pq);o.nq=fx(X.nq[A.verdict]||X.nq.neutre);
-    if(A.verdict==='double'&&X.deux)o.scen=X.deux.map(function(d){return {t:d.t,v:'double',x:d.x}});
-  }
-  if(A.verdict==='double'&&/^(emploi|croissance|immobilier)$/.test(A.theme)||o.scen&&I&&/^(emploi|croissance)$/.test(I.fam))o.regime=mtNxRegime();
-  // L'IA, quand elle a répondu, remplace les textes du lexique (les chiffres, eux, restent ceux du fil).
-  if(A.ia){var Q=A.ia;o.sens=Q.sens||o.sens;o.pq=Q.pourquoi||o.pq;o.nq=Q.raisonnement||o.nq;o.survIA=Q.surveiller||'';if(!A.chiffre){o.scen=null;o.forces=null}}
-  o.surv=mtNxSurv(A);
-  return o;
+/* Le mécanisme habituel en capsules : <ol> lu « Le mécanisme habituel », une étape par capsule, un chevron entre deux
+   (caché aux lecteurs d'écran), ▲ ▼ ◆ gris pour les étapes (un taux qui monte n'est ni un gain ni une perte), la dernière
+   « Nasdaq » à la couleur du verdict. */
+// Les glyphes du mécanisme, ceux des verdicts : ▲ hausse, ▼ baisse, ● stable (neutre), ◆ dans les deux sens (à double tranchant).
+var MT_NX_DG={1:'<path d="M5 1.4l4 7.2H1z"/>','-1':'<path d="M5 8.6L1 1.4h8z"/>',0:'<circle cx="5" cy="5" r="3.1"/>',2:'<path d="M5 .9L9.1 5 5 9.1.9 5z"/>'};
+function mtNxMecaHTML(M,v){
+  if(!M||M.length<2)return '';
+  var V=MT_NX_V[v]||MT_NX_V.neutre;
+  return '<ol class="mt-nx-mc" aria-label="Le mécanisme habituel">'+M.map(function(s,i){var z=i===M.length-1,d=s.d,deux=d===0&&z&&v==='double';
+    var g=d==null?'':'<svg class="d" viewBox="0 0 10 10" aria-hidden="true">'+MT_NX_DG[deux?2:d]+'</svg><span class="mt-sr">'+(d>0?' en hausse':d<0?' en baisse':deux?' : dans les deux sens':' : stable')+'</span>';
+    return (i?'<li class="fl" aria-hidden="true"><svg viewBox="0 0 10 10"><path d="M3.6 1.6L7 5 3.6 8.4"/></svg></li>':'')
+      +'<li'+(z?' class="nq '+V.cls+'"':'')+'><span>'+esc(s.t)+'</span>'+g+'</li>'}).join('')+'</ol>';
 }
+// « Ce qu'en dit le fil » : les titres du fil liés à une annonce passée (de 1 min avant à 1 h 30 après, de la même famille).
+function mtNxLies(A){
+  if(A.kind!=='cal'||!A.e||!A.e.ts||A.e.ts>Date.now())return [];
+  var e=A.e,fam=A.selonTon?'fed':A.ind?A.ind.fam:'',rid=A.res&&A.res.id;if(!fam)return [];
+  return (MT.fil.titres||[]).filter(function(t){return t.d>=e.ts-60000&&t.d<=e.ts+90*60000&&t.id!==rid}).filter(function(t){
+    var B=mtNxAnalyse(t);return !!B&&(B.theme===fam||(B.themes||[]).indexOf(fam)>=0)}).sort(function(a,b){return a.d-b.d}).slice(0,4);
+}
+function mtNxLiesHTML(L){
+  return '<ul class="mt-nx-sv mt-nx-li">'+L.map(function(t,i){var B=mtNxAnalyse(t);
+    return '<li><button type="button" data-nx="rl'+i+'" data-id="'+esc(t.id)+'" onclick="mtNxLie(this.dataset.id)" aria-haspopup="dialog"><span class="mt-nx-li-h">'+mtHM(t.d)+'</span>'
+      +'<span class="mt-nx-sv-t"'+(mtPref().filFr&&MT.fil.fr[t.id]?' lang="fr"':' lang="en"')+'>'+esc(mtFilTexte(t))+(B?'<small>'+mtNxPilHTML(B,{sansTip:true})+'</small>':'')+'</span>'+mtIco('droite')+'</button></li>'}).join('')+'</ul>';
+}
+// Les chiffres sortis à la même minute qu'un chiffre (à 90 s près) : combien, et lequel le marché regarde d'abord.
+var MT_NX_ORDRE=['cpi_core','cpi','nfp','chomage','salaires','pce_core','retail','ism_manu','ism_serv'];
+function mtNxVoisins(A){
+  var t0=A.kind==='cal'?A.res&&A.res.t:A.d,me=A.kind==='cal'?A.res&&A.res.id:A.id;if(!t0||!(A.chiffre||A.res)||!A.ind)return null;
+  var V=(MT.fil.titres||[]).filter(function(t){return t.id!==me&&Math.abs(t.d-t0)<=90000&&/^US\b.*\bactual\b/i.test(t.t)});if(!V.length)return null;
+  var rang=function(I){var i=I?MT_NX_ORDRE.indexOf(I.k):-1;return i<0?99:i},moi=rang(A.ind),best=null;
+  V.forEach(function(t){var c=mtNxChiffre(t.t),I=c&&mtNxInd(c.nom);if(I&&rang(I)<moi&&(!best||rang(I)<rang(best)))best=I});
+  return {n:V.length,top:best?(best.nc||best.n).replace(/^./,function(c){return c.toLowerCase()}):''};
+}
+/* La réaction observée depuis le titre (ou l'annonce), de moins de 6 h : le Nasdaq 100 pendant la séance de Wall Street,
+   sinon le NQ (api/serie, bougies de 5 min, gardées 60 s), et le 10 ans (le bloc des obligations). L'écart se mesure de la
+   bougie qui contient l'instant jusqu'au dernier cours. Trop tôt : « pas encore mesurable » ; source muette : rien. */
+function mtNxRxCharger(sym){
+  var c=MTNX.rx[sym]||(MTNX.rx[sym]={t:0,d:null,enCours:false});if(c.enCours||Date.now()-c.t<60000)return;
+  c.enCours=true;
+  mtGet('/api/serie?s='+encodeURIComponent(sym)+'&i=5m').then(function(j){c.d=j&&Array.isArray(j.b)&&j.b.length?j:null}).catch(function(){c.d=null})
+    .then(function(){c.enCours=false;c.t=Date.now();mtNxMaj()});
+}
+function mtNxReaction(A){
+  var t0=A.kind==='cal'?A.e&&A.e.ts:A.d,now=Date.now();
+  if(!t0||t0>now||now-t0>6*3600e3||typeof mtGet!=='function')return null;
+  var M=typeof mtMarche==='function'?mtMarche(now):null,us=!!M&&M.etat==='us',sym=us?'^NDX':'NQ=F',c=MTNX.rx[sym];
+  if(!c||now-c.t>=60000)mtNxRxCharger(sym);
+  if(!c||!c.d)return null;
+  var B=c.d.b,i=-1;for(var j=0;j<B.length;j++)if(B[j][0]<=t0&&t0<B[j][0]+3e5){i=j;break}
+  var lien=A.kind==='cal'?'Depuis l’annonce':'Depuis le titre';
+  // Trop tôt : la bougie de l'instant n'est pas encore là, ou c'est la dernière (marché fermé : rien).
+  if(i<0)return B.length&&t0>=B[B.length-1][0]&&!(M&&(M.etat==='ferme'||M.etat==='pause'))?{trop:true,lien:lien,t0:t0}:null;
+  if(i>=B.length-1)return {trop:true,lien:lien,t0:t0};
+  var o0=B[i][1],der=isFinite(c.d.p)?c.d.p:B[B.length-1][4],pct=(der-o0)/o0*100,at=c.d.maj||B[B.length-1][0],pb=null;
+  var O=MT.oblig&&MT.oblig.d&&MT.oblig.d.taux&&MT.oblig.d.taux['10'];
+  if(O&&O.s&&O.s.length){var av=O.s.filter(function(x){return x[0]<=t0}).pop(),z=O.s[O.s.length-1];if(av&&z&&z[0]>av[0])pb=(z[1]-av[1])*100}
+  return {lien:lien,t0:t0,nom:us?'Nasdaq 100':'NQ',pct:pct,pb:pb,at:at};
+}
+function mtNxRxHTML(X){
+  if(X.trop)return '<p class="mt-nx-rx">'+mtIco('horloge')+'<span>Réaction pas encore mesurable : reviens dans quelques minutes.</span></p>';
+  var cl=X.pct>0?'hausse':X.pct<0?'baisse':'';
+  return '<p class="mt-nx-rx">'+mtIco('horloge')+'<span>'+esc(X.lien)+' ('+mtHM(X.t0)+') : '+esc(X.nom)+' <em class="'+cl+'">'+mtPct(X.pct)+'</em>'
+    +(X.pb!=null?' · 10 ans <b class="mt-nx-rx-t">'+(X.pb>0?'▲ ':X.pb<0?'▼ ':'')+mtPb(X.pb,0)+'</b>':'')+' · à '+mtHM(X.at)+'</span></p>';
+}
+/* Le contenu de la plaque : la lecture en mots (mtNxLecture, sans la page) et ce que la page sait en plus — l'heure, le
+   chiffre, les titres liés, la réaction observée, ce qu'il faut surveiller ensuite. */
+function mtNxContenu(A){
+  var rx=mtNxReaction(A),o={voisins:mtNxVoisins(A)};
+  if(rx&&rx.pct!=null&&Math.abs(rx.pct)>.3&&((A.verdict==='favorable'&&rx.pct<0)||(A.verdict==='defavorable'&&rx.pct>0)))o.inverse=true;
+  var O=mtNxLecture(A,o);
+  O.rx=rx;O.quand=A.kind==='cal'?mtNxQuand(A.e.ts):mtHM(A.d)+' · '+mtIl(A.d);
+  if(A.kind==='cal'){var e=A.e,r=A.res,pv=r&&r.prevu||e.prevu,pc=r&&r.prec||e.prec;
+    if(e.impact!=='Holiday'&&(r||pv||pc))O.chiffre={reel:r?r.actuel:'',prevu:pv,prec:pc,attente:!r&&e.ts<=Date.now()?'en attente du chiffre':!r?'à '+mtHM(e.ts):''}}
+  else if(A.chiffre)O.chiffre={reel:A.chiffre.actuel,prevu:A.chiffre.prevu,prec:A.chiffre.prec};
+  O.lies=mtNxLies(A);MTNX.lies=O.lies;
+  O.surv=mtNxSurv(A);
+  return O;
+}
+// La surprise sous le chiffre : « Au-dessus des attentes · +0,1 pt · surprise nette », l'écart en gras.
+function mtNxSurHTML(S){return S.conforme?'Conforme aux attentes · <b>'+esc(S.diff)+'</b>, dans le bruit habituel':(S.ecart==='haut'?'Au-dessus des attentes':'En dessous des attentes')+' · <b>'+esc(S.diff)+'</b> · surprise '+esc(S.force)}
 function mtNxHTML(A){
   var T=MT_NX_TH[A.theme]||MT_NX_TH.autre,V=MT_NX_V[A.verdict]||MT_NX_V.neutre,O=mtNxContenu(A),cal=A.kind==='cal';
   var L=MTNX.liste||[],i=MTNX.src?L.indexOf(MTNX.src.id):-1;
-  var niv=cal?'<span class="mt-nx-nv cal '+mtImpact(A.e)+'"><i aria-hidden="true"></i>'+(A.e.impact==='Holiday'?'Jour férié':'Annonce · impact '+({High:'fort',Medium:'moyen'}[A.e.impact]||'faible'))+'</span>'
+  // Le niveau d'importance de l'annonce : les barres rouge / orange / jaune du calendrier (trading.js), sinon le point d'avant.
+  var imp=cal?(typeof mtImpGlyphe==='function'?mtImpGlyphe(typeof mtImpK==='function'?mtImpK(A.e):mtImpact(A.e)):'<i aria-hidden="true"></i>'):'';
+  var niv=cal?'<span class="mt-nx-nv cal '+mtImpact(A.e)+'">'+imp+(A.e.impact==='Holiday'?'Jour férié':'Annonce · impact '+({High:'fort',Medium:'moyen'}[A.e.impact]||'faible'))+'</span>'
     :A.niv==='urgent'?'<span class="mt-nx-nv urg">Urgent</span>':A.niv==='important'?'<span class="mt-nx-nv imp">Important</span>':A.niv==='donnee'?'<span class="mt-nx-nv don">Donnée US</span>':'<span class="mt-nx-nv">Le fil</span>';
-  // Avant le chiffre (annonce à venir) : la lecture dépend de l'écart avec la prévision.
-  var avant=cal&&!A.res&&A.ind&&A.ind.haut!==A.ind.bas&&A.e.impact!=='Holiday';
+  // Avant le chiffre (annonce à venir) : la lecture dépend de l'écart avec la prévision ; une annonce de la Fed, de son ton.
+  var sel=A.selonTon?{b:'Selon le ton',s:'Ferme (faucon) : plutôt défavorable · accommodant (colombe) : plutôt favorable'}
+    :cal&&A.avant&&A.scen&&A.scen[0].v!==A.scen[1].v?{b:'Selon le chiffre',s:'Au-dessus des attentes : '+(MT_NX_V[A.scen[0].v]||MT_NX_V.neutre).n.toLowerCase()+' · en dessous : '+(MT_NX_V[A.scen[1].v]||MT_NX_V.neutre).n.toLowerCase()}:null;
+  var cf='<span class="mt-nx-cf">'+esc(O.cf.t)+'</span>',amp='<div class="mt-nx-va"><em>Ampleur habituelle</em>'+mtNxAmpHTML(A.ampleur)+'</div>';
   var h='<header class="mt-nx-h"><span class="mt-nx-i" aria-hidden="true">'+mtIco(T.i)+'</span>'
       +'<div class="mt-nx-hk">'+niv+'<span class="mt-nx-thm">'+esc(cal&&!A.ind?(A.e.pays==='USD'?'Annonce américaine':'Annonce · '+(A.e.pays==='All'?'toutes devises':A.e.pays)):T.n)+'</span><time>'+esc(O.quand)+'</time></div>'
       +(L.length>1?'<div class="mt-nx-nav" role="group" aria-label="Passer au titre voisin">'
@@ -912,27 +1666,27 @@ function mtNxHTML(A){
     +'<div class="mt-nx-c">'
       +'<h2 id="mt-nx-titre" lang="'+O.lang+'">'+esc(O.titre)+'</h2>'
       +(O.vo?'<p class="mt-nx-vo" lang="'+O.voLang+'"><em>VO</em>'+esc(O.vo)+'</p>':'')
-      // Le verdict, en grand.
-      +(avant?'<div class="mt-nx-vd sel" id="mt-nx-vd"><span class="mt-nx-vg" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M6 1.4l3.2 3.9H2.8zM6 10.6L2.8 6.7h6.4z"/></svg></span>'
-          +'<div class="mt-nx-vt"><em>Pour le Nasdaq</em><b>Selon le chiffre</b><span>Au-dessus des attentes : '+esc((MT_NX_V[A.ind.haut]||MT_NX_V.neutre).n.toLowerCase())+' · en dessous : '+esc((MT_NX_V[A.ind.bas]||MT_NX_V.neutre).n.toLowerCase())+'</span></div>'
-          +'<div class="mt-nx-va"><em>Ampleur habituelle</em>'+mtNxAmpHTML(A.ampleur)+'</div></div>'
+      // Le verdict, en grand, et la fiabilité de la lecture.
+      +(sel?'<div class="mt-nx-vd sel" id="mt-nx-vd"><span class="mt-nx-vg" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M6 1.4l3.2 3.9H2.8zM6 10.6L2.8 6.7h6.4z"/></svg></span>'
+          +'<div class="mt-nx-vt"><em>Pour le Nasdaq</em><b>'+sel.b+'</b><span>'+esc(sel.s)+'</span>'+cf+'</div>'+amp+'</div>'
         :'<div class="mt-nx-vd '+V.cls+'" id="mt-nx-vd"><span class="mt-nx-vg" aria-hidden="true">'+mtNxGlyphe(A.verdict)+'</span>'
-          +'<div class="mt-nx-vt"><em>Pour le Nasdaq</em><b>'+esc(V.n)+'</b>'+(A.src==='ia'?'<span>Lecture de l’IA</span>':A.themeTon?'<span>Lu dans le ton '+(MT_NX_TH[A.themeTon]?'« '+esc(MT_NX_TH[A.themeTon].n.toLowerCase())+' »':'')+'</span>':'')+'</div>'
-          +'<div class="mt-nx-va"><em>Ampleur habituelle</em>'+mtNxAmpHTML(A.ampleur)+'</div></div>')
-      // Le chiffre : réel, prévu, précédent, et la surprise.
-      +(O.chiffre?'<div class="mt-nx-ch" role="group" aria-label="Le chiffre"><div class="r"><em>Réel</em><b>'+(O.chiffre.reel?esc(O.chiffre.reel):'<small>'+esc(O.chiffre.attente||'—')+'</small>')+'</b></div>'
-          +'<div><em>Prévu</em><b>'+esc(O.chiffre.prevu||'—')+'</b></div><div><em>Précédent</em><b>'+esc(O.chiffre.prec||'—')+'</b></div>'
-          +(O.surprise?'<p class="mt-nx-sur '+O.surprise.ecart+'">'+({haut:'Au-dessus des attentes',bas:'En dessous des attentes',egal:'Conforme aux attentes'}[O.surprise.ecart])
-            +(O.surprise.ecart!=='egal'?' · <b>'+esc(O.surprise.diff)+'</b> · surprise '+O.surprise.force:'')+'</p>':'')+'</div>':'')
-      +'<section class="mt-nx-s"><h3>'+mtIco('info')+esc(O.lieuS)+'</h3><p>'+esc(O.sens||'')+'</p></section>'
+          +'<div class="mt-nx-vt"><em>Pour le Nasdaq</em><b>'+esc(V.n)+'</b>'+cf+'</div>'+amp+'</div>')
+      // Le mécanisme habituel, en capsules.
+      +mtNxMecaHTML(O.mc,A.verdict)
+      // Le chiffre : réel, prévu, précédent, et la surprise dans ses unités.
+      +(O.chiffre?'<div class="mt-nx-ch" role="group" aria-label="Le chiffre"><div class="r"><em>Réel</em><b>'+(O.chiffre.reel?esc(mtNxFrT(O.chiffre.reel)):'<small>'+esc(O.chiffre.attente||'—')+'</small>')+'</b></div>'
+          +'<div><em>Prévu</em><b>'+esc(mtNxFrT(O.chiffre.prevu)||'—')+'</b></div><div><em>Précédent</em><b>'+esc(mtNxFrT(O.chiffre.prec)||'—')+'</b></div>'
+          +(O.sur&&A.surprise?'<p class="mt-nx-sur '+A.surprise.ecart+'">'+mtNxSurHTML(A.surprise)+'</p>':'')+'</div>':'')
+      +'<section class="mt-nx-s"><h3>'+mtIco('info')+esc(O.lieuS)+'</h3><p>'+esc(O.sens||'')+'</p>'+(O.quoi?'<p class="mt-nx-qc">'+esc(O.quoi)+'</p>':'')+'</section>'
       +(O.pq?'<section class="mt-nx-s"><h3>'+mtIco('cible')+'Pourquoi ça compte</h3><p>'+esc(O.pq)+'</p></section>':'')
-      +'<section class="mt-nx-s"><h3>'+mtIco('boussole')+'Pour le Nasdaq</h3><p>'+esc(O.nq||'')+'</p>'
-        +(O.scen?mtNxScenHTML(O.scen):'')+(O.forces?mtNxForcesHTML(O.forces):'')
-        +(O.regime?'<p class="mt-nx-rg">'+mtIco('banque')+'<span>'+esc(O.regime)+'</span></p>':'')+'</section>'
-      +(O.survIA||O.surv.length?'<section class="mt-nx-s"><h3>'+mtIco('oeilv')+'À surveiller ensuite</h3>'+(O.survIA?'<p>'+esc(O.survIA)+'</p>':'')+(O.surv.length?mtNxSurvHTML(O.surv):'')+'</section>':'')
+      +'<section class="mt-nx-s"><h3>'+mtIco('boussole')+'La réaction habituelle</h3><p>'+esc(O.nq||'')+'</p>'
+        +(O.scen?mtNxScenHTML(O.scen):'')+(O.forces?mtNxForcesHTML(O.forces):'')+'</section>'
+      +(O.nu&&O.nu.length?'<section class="mt-nx-s"><h3>'+mtIco('balance')+'Ce qui peut changer la donne</h3><ul class="mt-nx-nu">'+O.nu.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></section>':'')
+      +(O.lies&&O.lies.length?'<section class="mt-nx-s"><h3>'+mtIco('fil')+'Ce qu’en dit le fil</h3>'+mtNxLiesHTML(O.lies)+'</section>':'')
+      +(O.rx||O.survIA||O.surv.length?'<section class="mt-nx-s"><h3>'+mtIco('oeilv')+'À surveiller ensuite</h3>'+(O.rx?mtNxRxHTML(O.rx):'')+(O.survIA?'<p>'+esc(O.survIA)+'</p>':'')+(O.surv.length?mtNxSurvHTML(O.surv):'')+'</section>':'')
     +'</div>'
     +'<footer class="mt-nx-f">'
-      +'<span class="mt-nx-o'+(A.src==='ia'?' ia':'')+'"'+(A.src==='ia'?' data-tip="Explication rédigée par Claude (Anthropic) à partir du titre : une lecture, qui peut se tromper."':' data-tip="Le moteur de Minotor lit le titre avec un lexique (thèmes, mots anglais et français) et la table des indicateurs : une lecture rapide, qui peut se tromper sur un titre ambigu."')+'>'
+      +'<span class="mt-nx-o'+(A.src==='ia'?' ia':'')+'"'+(A.src==='ia'?' data-tip="Explication rédigée par Claude (Anthropic) à partir du titre, du contexte de la Fed et des titres juste avant : une lecture, qui peut se tromper."':' data-tip="Le moteur de Minotor lit le titre original (thèmes, négations, chiffres, résultats) avec la table des indicateurs et le contexte de la Fed : une lecture rapide, qui peut se tromper sur un titre ambigu."')+'>'
         +mtIco(A.src==='ia'?'ia':'boussole')+'<span>'+(A.src==='ia'?'Lecture enrichie par l’IA (Claude)':MTNX.ia[A.id]==='att'?'Lecture Minotor · l’IA affine…':'Lecture Minotor (règles)')+'</span></span>'
       +'<p class="mt-nx-av">Une lecture des réactions habituelles du marché, pas une prévision ni un conseil d’achat ou de vente.</p>'
     +'</footer>';
@@ -949,12 +1703,15 @@ function mtFlashComprendre(){
   var esc2=window.CSS&&CSS.escape?CSS.escape(it.id):it.id,b=document.querySelector('#mt-b-fil [data-mf="nx-'+esc2+'"]');
   mtNxOuvrir({k:'fil',id:it.id,snap:mtNxTitre(it.id)?null:{id:it.id,t:it.t,d:it.d,l:it.l}},{retour:b||document.querySelector('#mt .mt-quitter'),mf:'nx-'+it.id,liste:[it.id]});
 }
-// Le compte à rebours : ce que l'annonce fait d'habitude au Nasdaq, avant le chiffre.
+// Le compte à rebours : ce que l'annonce fait d'habitude au Nasdaq, avant le chiffre (selon le contexte de la Fed pour
+// l'emploi et la croissance ; selon le ton pour une annonce de la Fed).
 function mtNxCineNqHTML(N){
   var e=N&&N.evts&&N.evts[0];if(!e||e.pays!=='USD')return '';
-  var I=mtNxInd(e.titre);if(!I||(I.haut==='neutre'&&I.bas==='neutre'))return '';
-  var p=function(v){return mtNxPilHTML({verdict:v},{sansTip:true,long:true,sansSr:true})};
-  return '<p class="mtc-nq"><span class="mtc-nq-t">Pour le Nasdaq</span>'+(I.haut===I.bas?p(I.haut):'<span>au-dessus des attentes</span>'+p(I.haut)+'<span>en dessous</span>'+p(I.bas))+'</p>';
+  var A=mtNxLireEvt(e,null),p=function(v){return mtNxPilHTML({verdict:v},{sansTip:true,long:true,sansSr:true})};
+  if(A.selonTon)return '<p class="mtc-nq"><span class="mtc-nq-t">Pour le Nasdaq</span><span>ton ferme</span>'+p('defavorable')+'<span>ton accommodant</span>'+p('favorable')+'</p>';
+  var S=A.scen;if(!A.ind||!S)return '';
+  return '<p class="mtc-nq"><span class="mtc-nq-t">Pour le Nasdaq</span>'+(S[0].v===S[1].v?p(S[0].v):'<span>au-dessus des attentes</span>'+p(S[0].v)+'<span>en dessous</span>'+p(S[1].v))
+    +(A.lec&&A.lec.pen?'<span>aujourd’hui</span>':'')+'</p>';
 }
 // Le chiffre tombé, en grand : son verdict pour le Nasdaq.
 function mtNxCineVerdictHTML(e,r){
@@ -977,20 +1734,31 @@ function mtNxTraduire(A){
   mtGet('/api/fil?fr=1').then(function(j){((j&&j.titres)||[]).forEach(function(x){if(x&&x.id&&x.f)MT.fil.fr[x.id]=x.f})})
     .catch(function(){}).then(function(){MTNX.tr.enCours=false;mtNxMaj()});
 }
-/* L'explication enrichie par l'IA (api/explique.js) : demandée au clic, pour un titre du fil qui n'est pas un chiffre ;
-   gardée pour la séance. Sans clé sur le serveur (ia:false, raison « cle »), plus rien n'est demandé. */
+// La réponse de l'IA, ancienne (v1 : sens, raisonnement) ou nouvelle (v2 : en_bref, reaction, mécanisme, confiance…),
+// ramenée à la forme v2 ; null si elle ne convient pas.
+function mtNxIANorme(e){
+  if(!e||typeof e!=='object'||!MT_NX_V[e.verdict])return null;
+  var s=function(x){return typeof x==='string'?x:''},M=Array.isArray(e.mecanisme)?e.mecanisme.filter(function(m){return m&&typeof m.etape==='string'&&m.etape}).slice(0,4):[];
+  return {titre_fr:s(e.titre_fr),theme:s(e.theme),verdict:e.verdict,ampleur:s(e.ampleur),confiance:s(e.confiance),en_bref:s(e.en_bref)||s(e.sens),pourquoi:s(e.pourquoi),
+    reaction:s(e.reaction)||s(e.raisonnement),nuance:s(e.nuance),surveiller:s(e.surveiller),deja_dans_les_prix:s(e.deja_dans_les_prix)||'inconnu',
+    mecanisme:M.map(function(m){return {etape:m.etape,sens:/^(?:hausse|baisse|neutre)$/.test(m.sens)?m.sens:'neutre'}})};
+}
+/* L'explication enrichie par l'IA (api/explique.js) : demandée au clic, pour un titre du fil qui n'est pas un chiffre, avec le
+   contexte de la Fed (reg) ; gardée pour la séance. Sans clé sur le serveur (ia:false, raison « cle »), plus rien n'est
+   demandé. Abandonnée au bout de 28 s (la fonction en a 30). */
 function mtNxIA(A){
   if(!A||A.kind!=='fil'||A.chiffre||MTNX.iaKo||MTNX.ia[A.id]||!/^[A-Za-z0-9_-]{1,40}$/.test(String(A.id)))return;
-  var id=A.id;MTNX.ia[id]='att';
-  var ctl=typeof AbortController==='function'?new AbortController():null,to=setTimeout(function(){if(ctl)ctl.abort()},25000);
-  fetch('/api/explique?id='+encodeURIComponent(id),ctl?{signal:ctl.signal}:{}).then(function(r){
+  var id=A.id,reg=mtNxRegime().k;MTNX.ia[id]='att';
+  var ctl=typeof AbortController==='function'?new AbortController():null,to=setTimeout(function(){if(ctl)ctl.abort()},28000);
+  fetch('/api/explique?id='+encodeURIComponent(id)+(reg?'&reg='+reg:''),ctl?{signal:ctl.signal}:{}).then(function(r){
     return r.text().then(function(s){var j=null;try{j=JSON.parse(s)}catch(_){j=null}return {st:r.status,j:j}});
   }).then(function(o){
     var j=o.j;
     if(!j){MTNX.ia[id]='ko';if(o.st===404||o.st===405)MTNX.iaKo=true;return}   // pas de fonction derrière (essai local)
     if(j.ia===false&&j.raison==='cle'){MTNX.iaKo=true;MTNX.ia[id]='ko';return}
-    if(!j.ia||!j.e||!MT_NX_V[j.e.verdict]){MTNX.ia[id]='ko';return}
-    MTNX.ia[id]={e:j.e,modele:String(j.modele||'')};
+    var e=j.ia?mtNxIANorme(j.e):null;
+    if(!e){MTNX.ia[id]='ko';return}
+    MTNX.ia[id]={e:e,modele:String(j.modele||'')};
   }).catch(function(){MTNX.ia[id]='ko'}).then(function(){
     clearTimeout(to);delete MTNX.cache[id];
     if(MT.ouvert){mtNxMaj();mtRendreBloc('fil')}

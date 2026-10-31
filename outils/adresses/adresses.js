@@ -18,6 +18,10 @@ var ADR_VUES={home:'tableau-de-bord',risk:'discipline',riskday:'discipline',stat
 var ADR_PHASES={challenge:'challenges',funded:'finances',live:'live',demo:'demo'};
 var ADR_LRN={biblio:'bibliotheque',dico:'dictionnaire',ent:'entrainement'};
 var ADR_CM={explorer:'explorer',pass:'pass',classement:'classement',comparer:'comparer',profil:'profil',messages:'messages'};
+// Les onglets du Pass (PSU.onglet ; la saison garde l'adresse du Pass) et, dans la Néo-Agora, les pages du marché des traders
+// (PSU.ag2, seulement quand le marché existe ; la vitrine des dieux garde l'adresse de la Néo-Agora).
+var ADR_PS={defis:'defis',coffres:'coffres',agora:'agora',collection:'tresor',carte:'carte',succes:'succes',activite:'grand-livre'};
+var ADR_PS_AG={marche:'marche',vendre:'vendre',ventes:'ventes',offres:'offres'};
 // Le titre de l'onglet du navigateur (et de l'entrée d'historique) : « Statistiques — Minotor Trading ».
 var ADR_TITRES={'tableau-de-bord':'Tableau de bord',challenges:'Challenges',finances:'Financés',live:'Live',demo:'Démo',discipline:'Discipline',
   statistiques:'Statistiques','statistiques/marche':'Le marché',calendrier:'Calendrier',objectifs:'Objectifs',empire:'Empire',
@@ -26,6 +30,12 @@ var ADR_TITRES={'tableau-de-bord':'Tableau de bord',challenges:'Challenges',fina
   'learning/bibliotheque':'Learning, la bibliothèque','learning/dictionnaire':'Learning, le dictionnaire','learning/entrainement':'Learning, s’entraîner',
   communaute:'Communauté','communaute/explorer':'Communauté, Explorer','communaute/pass':'Communauté, le Pass','communaute/classement':'Communauté, le Classement',
   'communaute/comparer':'Communauté, Comparer','communaute/profil':'Communauté, mon profil','communaute/messages':'Communauté, les messages',
+  'communaute/pass/defis':'Communauté, le Pass, les défis','communaute/pass/coffres':'Communauté, le Pass, les coffres',
+  'communaute/pass/agora':'Communauté, le Pass, la Néo-Agora','communaute/pass/agora/marche':'Communauté, le Pass, le marché des traders',
+  'communaute/pass/agora/vendre':'Communauté, le Pass, vendre au marché','communaute/pass/agora/ventes':'Communauté, le Pass, mes ventes',
+  'communaute/pass/agora/offres':'Communauté, le Pass, les offres','communaute/pass/tresor':'Communauté, le Pass, le trésor',
+  'communaute/pass/carte':'Communauté, le Pass, ma carte','communaute/pass/succes':'Communauté, le Pass, les succès',
+  'communaute/pass/grand-livre':'Communauté, le Pass, le Grand Livre',
   admin:'Admin','mode-trading':'Mode Trading','ma-strategie':'Ma stratégie','mon-profil':'Mon profil'};
 
 /* ── Lire ce qui est à l'écran ── */
@@ -62,8 +72,35 @@ function adrVue(){
     if(LRN.page&&LRN.page.id)return 'learning/'+(LRN.page.t==='parcours'?'parcours':'lecon')+'/'+LRN.page.id;
     return ADR_LRN[LRN.onglet]?'learning/'+ADR_LRN[LRN.onglet]:'learning';
   }
-  if(v==='commu'&&typeof soc!=='undefined')return ADR_CM[soc.onglet]?'communaute/'+ADR_CM[soc.onglet]:'communaute';
+  if(v==='commu'&&typeof soc!=='undefined'){
+    if(soc.onglet==='pass')return adrPass();
+    return ADR_CM[soc.onglet]?'communaute/'+ADR_CM[soc.onglet]:'communaute';
+  }
   return ADR_VUES[v]||null;
+}
+// Le Pass : #communaute/pass, puis son onglet (#communaute/pass/coffres) et, dans la Néo-Agora, la page du marché des traders.
+function adrPass(){
+  var h='communaute/pass';if(typeof PSU==='undefined')return h;
+  var o=ADR_PS[PSU.onglet];if(!o)return h;
+  h+='/'+o;
+  if(PSU.onglet==='agora'&&typeof PSU.ag2==='string'&&ADR_PS_AG[PSU.ag2]&&(typeof PSM_ON==='undefined'||PSM_ON))h+='/'+ADR_PS_AG[PSU.ag2];
+  return h;
+}
+// Aller à un onglet du Pass (et à une page du marché des traders) : avant d'ouvrir le Pass, ou sur place s'il est à l'écran.
+function adrVersPass(s,v){
+  var o=Object.keys(ADR_PS).find(function(x){return ADR_PS[x]===s[2]})||'saison';
+  if(typeof PS_ONGLETS!=='undefined'&&!PS_ONGLETS.some(function(x){return x[0]===o}))o='saison';
+  var ag=o==='agora'&&('ag2' in PSU)?(Object.keys(ADR_PS_AG).find(function(x){return ADR_PS_AG[x]===s[3]})||'vitrine'):null;
+  if(v==='commu'&&soc.onglet==='pass'&&document.getElementById('ps')){
+    if(ag!=null&&(PSU.ag2!==ag||PSU.onglet!==o)){
+      if(typeof psmPage==='function')psmPage(ag);   // la page du marché (pass-marche.js) : elle ouvre la Néo-Agora
+      else{PSU.ag2=ag;psOnglet(o)}
+    }else if(PSU.onglet!==o)psOnglet(o);
+    return;
+  }
+  PSU.onglet=o;if(ag!=null)PSU.ag2=ag;
+  if(v==='commu'){socOnglet('pass');return}
+  soc.onglet='pass';switchView('commu');
 }
 // L'adresse de ce qui est à l'écran : Ma stratégie, puis Mon profil, puis le Mode Trading, par-dessus la vue.
 function adrCalcul(){
@@ -76,7 +113,7 @@ function adrLire(){var h=String(location.hash||'').replace(/^#\/?/,'');try{retur
 function adrEnc(h){return '#'+String(h).split('/').map(encodeURIComponent).join('/')}
 function adrTitre(h){
   if(adrMT())return;  // le Mode Trading tient son propre titre (le compte à rebours d'une annonce)
-  var s=h.split('/'),t=ADR_TITRES[h]||ADR_TITRES[s[0]];
+  var s=h.split('/'),t=ADR_TITRES[h]||ADR_TITRES[s.slice(0,3).join('/')]||ADR_TITRES[s.slice(0,2).join('/')]||ADR_TITRES[s[0]];
   try{
     if(s[0]==='compte'){var d=getUserData(),k=adrComptes().slug[s[1]];if(k&&d.accounts[k])t=nomCompte(d.accounts[k])}
     else if(s[0]==='groupe'){var l=lkParId(adrGroupes().slug[s[1]]);if(l)t=l.nom}
@@ -174,6 +211,7 @@ function adrVers(r,s){
   if(r==='communaute'){
     var c=Object.keys(ADR_CM).find(function(x){return ADR_CM[x]===s[1]})||'fil';
     if(typeof soc==='undefined'){switchView('commu');return}
+    if(c==='pass'&&typeof PSU!=='undefined'){adrVersPass(s,v);return}
     if(v==='commu'){if(soc.onglet!==c)socOnglet(c);return}
     soc.onglet=c;switchView('commu');return;
   }
@@ -225,7 +263,7 @@ function adrDemarrer(){
     w._adr=1;window[nom]=w;
   }
   ['switchView','applyPhase','openAccountPage','lkOuvrir','socOnglet','renderCommu','lrnOnglet','lrnOuvrir','lrnParcoursOuvrir','lrnRendre',
-   'cpVue','cpfAller','renderComparateur','stmVue','mtOuvrir','eqOuvrir','openSettings'].forEach(function(n){env(n)});
+   'cpVue','cpfAller','renderComparateur','stmVue','mtOuvrir','eqOuvrir','openSettings','psOnglet','psmPage'].forEach(function(n){env(n)});
   // Revenir : une fiche, un groupe, une leçon, la Communauté en plein écran (vers l'écran d'avant) ; ce qui se ferme par-dessus.
   ['closeAccountPage','lkFermer','lrnFermerPage','cmxQuitter'].forEach(function(n){env(n,'vue')});
   ['mtFermer','eqFermer','closeSettings'].forEach(function(n){env(n,'ov')});

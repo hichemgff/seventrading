@@ -7,8 +7,10 @@ paths:
   - "outils/tests/mtbiblio.mjs"
   - "outils/tests/mtdonnees.mjs"
   - "outils/tests/mtfab.mjs"
+  - "outils/tests/mtnews.mjs"
+  - "outils/tests/mt-news*.json"
 ---
-# Le Mode Trading, son assistant, les news expliquées, la bibliothèque (partie 2 sur 2)
+# Le Mode Trading, son assistant, les news expliquées, la bibliothèque (partie 2 sur 3)
 
 Note déplacée de CLAUDE.md le 26 octobre 2026, telle quelle. Elle se charge seule quand Claude lit ou modifie un fichier de ses chemins.
 
@@ -66,65 +68,7 @@ Note déplacée de CLAUDE.md le 26 octobre 2026, telle quelle. Elle se charge se
 - Couleurs : le plan du jour (vert / ambre / rouge) et le filet du titre en grand sont en **couleur pleine** (jamais de
   dégradé sur le vert ou le rouge) ; seuls le voile du compte à rebours et les halos d'ambiance restent en lumière diffuse.
 
-**Les news expliquées** (`outils/trading/news.js` et `news.css`, injectés après `biblio.*` ; préfixe `mtNx`, état `MTNX` ;
-demande de l'utilisateur, 13 octobre 2026 : « expliquer les news importantes quand elles sortent, qu'on puisse cliquer dessus et
-avoir une explication et également savoir si c'est positif ou négatif pour le Nasdaq, et les news importantes également mais pas
-urgentes ») — **une lecture des réactions habituelles du marché, jamais une prévision ni un conseil d'achat ou de vente** (la
-plaque le dit en pied ; jamais « achète » ni « vends ») :
-- **Le moteur** (`mtNxLire(en, fr, {rouge})` pour un titre, `mtNxLireEvt(e, r)` pour une annonce de l'agenda et son chiffre ;
-  sans rien de la page, testé sur de vrais titres) : **le lexique** `MT_NX_THEMES` — 19 thèmes (la Fed, taux et obligations,
-  inflation, emploi, croissance et consommation, droits de douane, Chine, géopolitique, poids lourds du Nasdaq, semi-conducteurs,
-  résultats d'entreprises, pétrole et énergie, dollar, le marché, budget américain, banques et crédit, intelligence artificielle,
-  immobilier, actualité), chacun avec ses mots **anglais et français** (le fil peut être traduit ; mots entiers, sans casse ni
-  accents, `mtNxRe`), son poids, sa couleur (celle d'un bloc de la salle), son ampleur habituelle, ses signaux de ton
-  (`plus` / `moins` : « rate cut » soutient, « tariffs » pèse…), ce qui l'affaiblit (`contre` : une obligation allemande pour
-  les taux américains…) et ses mouvements (`MT_NX_MV` : « Nasdaq futures drop
-  0.6% ») ; `MT_NX_EXCL` (11 motifs jamais importants : échéances d'options, fixing du yuan, adjudications de bons à court terme,
-  fins de discours, récapitulatifs de séance, statistiques de la CFTC…) ; `MT_NX_AMORTIS`
-  (avis de banques et d'analystes, agences de notation, sources étrangères : comptent moins). **Important = score ≥ 3**, jamais un
-  titre exclu ; un rouge de FinancialJuice reste **urgent** quoi qu'il arrive. **Les chiffres américains** (« Actual … (Forecast
-  …, Previous …) », `mtNxChiffre`) passent par **la table des indicateurs** `MT_NX_IND` (44 : CPI et sous-jacent, PPI, PCE,
-  salaires, ECI, NFP, ADP, chômage, inscriptions, JOLTS, ventes au détail, PIB, ISM et PMI, confiance, immobilier, décision de
-  la Fed, stocks de pétrole…) : ce que c'est, pourquoi ça compte, **le sens habituel pour le Nasdaq** d'un chiffre au-dessus / en dessous des
-  attentes (`haut` / `bas` ; un chiffre à double tranchant — emploi, croissance — le dit : « l'économie tient, mais les baisses
-  de taux s'éloignent »), la surprise calculée (`mtNxSurprise` : écart en points ou en %, nette / forte selon le pas de
-  l'indicateur ; `inv` pour le chômage). Une donnée US publiée est « Importante » si son ampleur habituelle n'est pas faible ou
-  si sa surprise est forte, sinon seulement « Donnée US ».
-- **Le verdict pour le Nasdaq** (`MT_NX_V`) : **plutôt favorable** (▲, le vert d'Apple : positif), **plutôt défavorable** (▼,
-  rouge), **neutre** (●, gris d'Apple), **à double tranchant** (◆, orange) ; « Selon le chiffre » pour une annonce à venir (les
-  deux scénarios côte à côte). **La pastille** `.mt-nx-v` (`mtNxPilHTML`) : la pastille d'Apple (capsule `#2C2C2E`, sans
-  bordure), le symbole à la couleur du verdict, le texte blanc, la bulle « Pour le Nasdaq : … » ; dans le fil, le briefing, le
-  titre en grand, le compte à rebours.
-- **La plaque d'explication** (`#mt-nx`, z-index 29 dans `#mt` : sous les bulles, les titres en grand, la pause et le compte à
-  rebours ; `mtNxOuvrir`, `mtNxFermer`, `mtNxRendre`) — ouverte par un titre du fil, une annonce du calendrier, « Comprendre ce
-  chiffre » du chrono, « Comprendre » d'un titre en grand ou du compte à rebours : dialogue modal (la salle `inert`, le focus
-  gardé dedans, Échap ferme et rend le focus à ce qui l'a ouverte, ← → ou ‹ › passent au titre ou à l'annonce voisins, « 3 / 11 »),
-  voile flou sur la salle ; **au style d'Apple** (le Mode Trading garde ses couleurs de blocs) : la feuille de verre épais (flou
-  de 36 px, 32 px de rayon, filet clair, aucune bordure ni lueur de couleur), la couleur du thème seulement dans les tuiles
-  d'icône, des cases grises sans bordure, les titres de section en gris ; **au téléphone, une feuille en bas d'écran** (poignée,
-  cibles de 40 px). Contenu : le niveau (Urgent en rouge FinancialJuice, Important, Donnée US, Annonce · impact), le thème,
-  l'heure ; le titre en français et l'original (« VO ») ; **le verdict en grand** et l'ampleur habituelle (faible / moyenne /
-  forte) ; pour un chiffre, réel / prévu / précédent et la surprise (au-dessus en ambre, en dessous en bleu clair, comme le
-  chrono) ; **Ce que ça veut dire** (ou « Ce que c'est »), **Pourquoi ça compte**, **Pour le Nasdaq** (« D'habitude… » ; les
-  deux scénarios, les forces en jeu d'un chiffre à double tranchant, ce que les contrats fed funds attendent `mtNxRegime`), **À
-  surveiller ensuite** (`mtNxSurv` : la prochaine annonce du thème dans l'agenda, la réunion de la Fed et sa probabilité, les
-  rendements, la cote de l'entreprise et ses résultats, le pétrole, le dollar, le VIX, le NQ — chacune mène à son bloc,
-  `mtNxAller`) ; en pied, d'où vient la lecture (« Lecture Minotor (règles) » ou « enrichie par l'IA (Claude) ») et
-  l'avertissement — plus de lien vers la source (18 octobre 2026) ; l'original anglais d'une annonce est marqué « VO ». Le contenu se redessine quand le fil, la traduction, l'IA ou
-  les cours changent, sans toucher au focus ni au défilement (le voile et la plaque ne rejouent pas leur entrée).
-- **L'IA, optionnelle** (`api/explique.js`, `mtNxIA`) : seulement si **`ANTHROPIC_API_KEY`** est posée dans les variables
-  d'environnement du projet Vercel (Settings → Environment Variables, puis un redéploiement) ; modèle `claude-opus-5-5`
-  (`MINOTOR_IA_MODELE` pour en choisir un autre), appel HTTP direct à l'API Messages (pas de dépendance npm : les fonctions du
-  projet n'en ont aucune), sortie JSON contrôlée par un schéma (`output_config.format`, effort bas, 4 000 jetons au plus, 20 s
-  au plus ; `vercel.json` donne 30 s à la fonction), relue (`valider` : textes, verdict, ampleur, thème) et **écartée si elle
-  ressemble à un conseil** (« achète », « vends », « il faut acheter »… : `conseil`) ; demandée **au clic seulement**, d'après
-  l'identifiant du titre (le serveur relit le titre dans le RSS de FinancialJuice : personne ne peut lui faire expliquer autre
-  chose), gardée 24 h en mémoire et au CDN (`s-maxage=86400`). Sans clé : `{ia:false, raison:'cle'}`, la salle ne la redemande
-  plus de la séance (`MTNX.iaKo`) ; en cas d'échec, l'explication à règles reste. La clé n'est jamais écrite dans une réponse ni
-  dans un journal.
-- **À valider avec l'utilisateur** : la table des indicateurs (sens habituels et ampleurs), le lexique (thèmes, mots, poids,
-  seuil d'« Important »), les exclusions et les sources amorties ; l'activation de l'IA (la clé, son coût) ; les conditions
-  d'usage du RSS de FinancialJuice et de Google Traduction avant d'ouvrir à tous.
+**Les news expliquées** (`outils/trading/news.js`, `news.css`, `api/explique.js`) : la partie 3 de cette note (`trading-3.md`).
 
 **La bibliothèque** (`outils/trading/biblio.js` et `biblio.css`, préfixe `mtBib`, état `MTB` ; demande de l'utilisateur :
 « une bibliothèque ultra complète sur l'ensemble du trading… des graphiques ») — le bouton « Bibliothèque » de la barre (à
@@ -188,3 +132,72 @@ de téléchargement du BLS (403), le BLS de DBnomics (arrêté à janvier 2025),
 le RVX et le MOVE de Yahoo. Test : `mtbiblio.mjs` (sources sur relevés réels `mt-biblio.json` du 13 octobre 2026, les unités
 de temps sur des bougies fabriquées `mtfab.mjs` — séances, week-ends, changements d'heure —, les deux blocs des taux, la
 bibliothèque, les 36 types dans la salle, réglages, sources muettes, clavier, mobile).
+
+**Le calendrier : les pays et l'impact** (le calendrier du chrono, partie 1 ; `mtCalFltHTML`, `mtImpGlyphe`, `trading.css`,
+`clair.css` ; demande de l'utilisateur, 31 octobre 2026 : « améliorer le filtrage par pays qu'il soit plus visible, modifier
+également pour le calendrier des annonces de mettre comme sur forex factory le niveau d'importance rouge orange ou jaune ») :
+- **Deux rangées toujours visibles** sous les jours ; plus de bouton « Filtres » ni de panneau (`.mt-cf*`, `mtCalFiltres`, sa
+  clause d'Échap et `MT.cal.filtres` retirés). **« Pays »** (`.mt-cal-pays`) : « Tous » (le globe, `MT_ICO.globe`), puis neuf
+  pays dans l'ordre de `MT_PAYS_CAL` (`[devise, pays, monnaie, drapeau]` : USD, EUR, GBP, JPY, CNY, CAD, CHF, AUD, NZD ;
+  `MT_DEVISES` en découle, `pref.cal` inchangé, aucune migration), chacun son drapeau, son code et le nombre de ses annonces du
+  jour montré (avec le filtre d'impact), **celles de « Monde » comprises** (la liste les montre avec chaque pays, `mtCalGarde` :
+  le nombre dit ce que la liste montrera ; un jour de réunion du FMI, aucun pays ne pâlit) ; un pays sans annonce pâlit
+  (`.vide`, drapeau à 50 %) et reste cliquable ; le pays et
+  sa monnaie en bulle (« États-Unis · dollar »), « États-Unis (USD) : 7 annonces ce jour-là » lu. **« Impact »**
+  (`.mt-cal-imp`) : Fort · Moyen · Faible · Férié, chacun son glyphe, sa couleur dite en bulle (« Rouge : fort impact, les
+  annonces qui font le plus bouger le marché », « Orange : impact moyen », « Jaune : impact faible », « Gris : jour férié »),
+  lu « Impact fort »… Les États-Unis seuls par défaut, comme avant ; « Tous » ; le dernier pays retiré = tous ; le dernier
+  impact reste. Gardé dans `pref.cal = {dev, imp}` (`jd-mt`, `mtCalPropre` : une devise inconnue tombe, une liste vide = tous).
+- **Les drapeaux**, dessinés par Minotor (18 × 12, simplifiés pour se lire de 16 à 20 px, aucune image d'un autre site), en
+  `<img class="mt-drap" alt="">` d'une adresse `data:` calculée une fois (`MT_DRAP_URI`, `mtDrapeau`) : jamais un emoji (Windows
+  ne les dessine pas), une image que les gardes du style laissent (`v12.js`, `vert.mjs`, `orplein.mjs`) ; une devise inconnue a
+  un drapeau gris ; « Monde » (`pays` = `All`, les réunions du FMI) a le globe (`mtCalMarque`, `mtPaysNom`).
+- **Une barre d'outils par rangée** (`role=toolbar`) : un seul arrêt de Tab (le dernier bouton de la rangée qui a eu le focus,
+  `MT.cal.pf.p` / `.i`, oublié à l'ouverture de la salle ; sinon le premier choisi) ; ← → Début Fin passent d'un bouton à
+  l'autre sans rien choisir (`mtCalBarreTouche` ; le bouton se montre hors du fondu, `scroll-padding`), Espace ou Entrée
+  choisit, le focus reste après le redessin (`data-mf`) ; après un choix, `#mt-vif-p` dit « Calendrier : États-Unis et zone
+  euro · tous impacts · 8 annonces ce jour-là. » (`mtCalResume`, `mtCalDit`). **L'anneau du focus tient dans la rangée** (qui
+  coupe ce qui sort de ses 3 px de marge) : décalage de 1 px, en `!important` sous `html.v2` (la règle globale de la couche v2,
+  3 px, le coupait en haut et en bas) ; de même pour les jours (0 px dans leurs 2 px de marge).
+- **Une rangée qui ne tient pas défile** au doigt (`scroll-snap` de proximité) ; ce qui dépasse s'efface en fondu (`d-g` /
+  `d-d`, `mtCalRailBords`) ; elle **garde sa place** d'un redessin à l'autre (`MT.cal.cpx`, `mtCalRail` ; `mtCalRailsPoser`
+  juste après chaque dessin du chrono, puis avec la liste — `mtCalPlacer` — et à son `ResizeObserver` ; une rangée pas encore
+  à sa largeur attend). **La première fois, le premier pays choisi se voit**, entier et hors du fondu : la rangée va à la
+  première place d'aimantation qui le montre (le début d'une pastille ; une place entre deux, l'aimantation la ramenait sous le
+  fondu, à 360 px) ; cette place **n'est gardée qu'une fois l'agenda arrivé** (ou en échec) — la salle qui s'ouvre dessine
+  d'abord le calendrier de secours, dont les pastilles n'ont pas encore leurs nombres : la place se recalcule à chaque passage
+  (avant, figée trop tôt, elle cachait un pays choisi après GBP, et le restait à chaque réouverture). Jusque-là, un défilement
+  ne se garde pas, sauf un geste du trader (`mtCalRailMain` : le doigt ou la souris sur la rangée, le clavier, une flèche de
+  verre). **À la souris** (une molette ne fait pas défiler
+  en largeur), au survol, une flèche de verre de chaque côté où il reste des pastilles (`.mt-cal-fl`, `mtCalDefiler` : les deux
+  tiers de la largeur, sans glisser en mouvement réduit ; ni arrêt de Tab ni lecteur d'écran, le clavier a ses flèches ; rien
+  au doigt). Le nom des rangées à gauche dès 520 px de bloc ; tous les pays en vue dès ~950 px ; **sur une seule ligne dès
+  1 340 px** (mesuré un jour où chaque pays a ses annonces : 879 px de pays, 7 de plus par nombre à deux chiffres — 900 avec
+  trois —, 307 d'impact, leurs noms et l'écart ; avant, la rangée des pays défilerait pour gagner 40 px de haut ; le seuil de
+  1 240 px, mesuré sur un jour presque vide, coupait la Nouvelle-Zélande).
+- **La liste** : en-tête « Heure · · Pays · Annonce · Réel · Prévu · Préc. » ; chaque ligne, le glyphe de l'impact
+  (`.mt-cal-i`), le drapeau et le code (`.mt-cal-d`, son texte reste le code ; une colonne de 56 px, où « Monde » se lit en
+  entier à côté du globe ; le drapeau seul sous 440 px de bloc ; au-dessus
+  du bouton de la ligne pour que sa bulle — le pays et sa monnaie — se lise, un clic dessus ouvre l'annonce, `mtCalLigne`), et
+  pour le lecteur d'écran « · impact fort · États-Unis » à la fin du bouton (`.mt-sr` : « CPI m/m » reste le début de son
+  texte). Le titre dit le jour : « Mercredi 14 oct. · 9 annonces » ; « Le calendrier » ne se coupe jamais : quand la place
+  manque, le filet cède, puis le jour de la semaine part sous 300 px de bloc (`.mt-cal-sj` ; sa pastille le dit), la date ne se
+  coupe qu'en dernier recours. Les annonces passées gardent glyphe et drapeau à 50 %.
+- **L'impact en rouge, orange et jaune, une exception voulue aux couleurs de l'app** : rouge `#FF453A` (fort, le rouge des
+  pertes, comme avant), orange `#FF9F0A` (moyen : l'orange d'Apple, pas l'orange maison `#FF9F43` qui dit l'attente), jaune
+  `#FFD60A` (faible, jamais l'or de la marque), férié gris ; en clair `#FF3B30` / `#FF9500` / `#FFCC00`, le jaune cerné d'un
+  filet (`clair.css`) ; variables `--mt-imp-*` sur `#mt`. **En barres de niveau** (`mtImpGlyphe(k)`, `k` = `mtImpK(e)` : 3
+  barres rouges, 2 orange, 1 jaune, comme un signal ; le férié, une page de calendrier grise) : lisible sans les couleurs ; le
+  lecteur d'écran entend `mtImpMot` (« impact fort »… « jour férié »). En `<svg>` (`orplein.mjs` laisse les svg ; `.mt-chip
+  svg` le cernait de blanc : `stroke:none`). La plaque d'explication d'une annonce (`news.js`) peut le poser aussi (garde
+  `typeof mtImpGlyphe`). Jamais le nom du site d'origine de cette convention à l'écran ni dans `index.html`.
+- **Le filtre ne vaut que pour la liste** : le chrono, le compte à rebours plein écran, le briefing et les bulles restent sur
+  les annonces américaines (`mtEvts`) ; les jours gardent un point rouge par annonce forte (`--mt-imp-fort`).
+- **La carte réduite** (seuils mesurés sur le conteneur, `trading.css`) : le titre et « Impact » partent quand ils laisseraient
+  moins de trois lignes à la liste (483 / 477 / 454 / 414 px sous 380, 900, 1 340 px et au-delà — dès 1 340 px « Impact »
+  partage la ligne de « Pays » et reste), « Pays » quand elle en laisserait moins de deux (367 / 362 / 338), le calendrier quand
+  il n'en tient plus une (277 / 272 / 248). Tests : `mtrade.mjs` (et 390 844, `JD_CLAIR=1`), `mtaille.mjs`.
+- **À valider avec l'utilisateur** : les barres de niveau plutôt qu'une pastille ronde ; l'orange d'Apple (et non l'orange
+  maison) ; « Impact » avec Fort · Moyen · Faible · Férié, « Pays » avec le code et le drapeau (le nom en bulle) ; les États-Unis
+  seuls par défaut ; les flèches de verre à la souris ; une seule ligne seulement dès 1 340 px de bloc ; le dessin des drapeaux ;
+  un pays qui compte les annonces « Monde ».

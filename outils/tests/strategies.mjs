@@ -122,8 +122,12 @@ ok(M.niv==='0,2,2,2,2,2'&&M.pour==='contre toi,pour toi,contre toi','les niveaux
 ok(M.parRet==='Net,Partiel,Aucun'&&M.parCar.opts==='Équilibré,À sens unique,Tendance nette'&&/sans sens/.test(M.parCar.hint)&&M.parRegle&&M.parRegle.name==='Range posé'&&M.parOrig===null,
   'les trois mots de chaque niveau suivent l’ordre de la stratégie ; une règle d’entrée devient un paramètre (son nom, ce qu’elle veut dire)');
 
-// ══════════ 2. Ta stratégie, la première fois : la première question ══════════
+// ══════════ 2. Ta stratégie, la première fois : l'accueil, puis la première question ══════════
 await p.evaluate(()=>ouvrirRituel());await p.clock.runFor(800);await pause(500);
+// L'accueil d'abord (31 octobre 2026 : « Ton plan de risque, prêt chaque matin ») ; Entrée passe à la première question.
+{const w=await p.evaluate(()=>{const z=document.getElementById('eq-cfg');return z?{intro:z.classList.contains('intro'),h:(z.querySelector('#eq-cfg-h')||{}).textContent}:null});
+ok(w&&w.intro&&w.h==='Ton plan de risque, prêt chaque matin','la première ouverture : l’accueil (« '+(w&&w.h)+' »)');}
+await p.keyboard.press('Enter');await pause(300);
 const lib=()=>p.evaluate(()=>{const z=document.getElementById('eq-cfg');if(!z)return null;
   return {h:(z.querySelector('#eq-cfg-h')||{}).textContent,sur:nb((z.querySelector('.eq-cfg-sur')||{}).textContent),cartes:z.querySelectorAll('.eq-cc.stc').length,
     on:[...z.querySelectorAll('.eq-cc.stc[aria-checked="true"]')].map(b=>b.dataset.v).join(),det:(z.querySelector('aside.eq-std b')||{}).textContent,

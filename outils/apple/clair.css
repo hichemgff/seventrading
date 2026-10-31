@@ -28,6 +28,14 @@ html.v2.clair :is(.mtp-scene,.mt-bl,.mt-jr li,.mt-bc,.mt-nx-p,.mt-nx-sv li,.mt-b
 /* Les moments plein écran qui se regardent dans le noir, comme un film : la visionneuse des stories, le rejeu en plein
    écran de Comparer, le compte à rebours du Mode Trading, le lecteur des Replays et leurs affiches (des images). */
 html.v2.clair :is(#sf-story,#wow-cine,#mt-cine,#cm-rl,.cmr-t){--jd-cs:dark;color-scheme:dark;color:var(--v-ink,#fff)}
+/* Le calendrier du Mode Trading : l'impact en rouge, orange et jaune (demande de l'utilisateur, 31 octobre 2026) prend les
+   couleurs système du clair ; le jaune, pâle sur le blanc, a un filet ; un drapeau, un filet sombre. */
+html.v2.clair #mt{--mt-imp-fort:#FF3B30;--mt-imp-moyen:#FF9500;--mt-imp-faible:#FFCC00;--mt-imp-vide:rgba(60,60,67,.18);--mt-imp-ferie:rgba(60,60,67,.6)}
+html.v2.clair .mt-imp.faible rect.on{stroke:rgba(0,0,0,.25);stroke-width:.6}
+html.v2.clair .mt-drap{outline-color:rgba(0,0,0,.16)}
+/* La flèche de verre d'une rangée, blanche au repos : au survol, le gris système du clair (presque plein), son chevron noir
+   reste net (la jumelle automatique du survol sombre la rendait grise et translucide). */
+html.v2.clair .mt-cal-fl:hover{background:rgba(229,229,234,.97)}
 /* La carte du Nasdaq 100 du Mode Trading (au design de Minotor, 29 octobre 2026) suit la salle : ses paliers sont ceux de la
    carte des séances en clair — les deux plus pâles et l'équilibre en texte noir, les autres en blanc — ; la case survolée
    cerclée de noir ; un palier masqué de la légende, un segment vide au filet gris. */
@@ -42,12 +50,33 @@ html.v2.clair .mt-hm-t i{color:inherit!important;opacity:.8}
 html.v2.clair .mt-hm-t:hover{outline-color:#1D1D1F!important}
 html.v2.clair .mt-hm-li.off.off{background:transparent!important;color:#AEAEB2!important;outline-color:#D1D1D6!important}
 html.v2.clair .mt-hm-li:hover{outline-color:rgba(0,0,0,.45)!important}
+/* Les logos des entreprises de la carte (31 octobre 2026) : la pastille reste blanche, cernée d'un filet pour se détacher des
+   cases pâles et de la plaque ; le monogramme garde son gris. Le sélecteur des marchés : le pouce blanc à l'ombre d'iOS, comme
+   les unités de temps de la bibliothèque. */
+html.v2.clair .mt-hm-lgo{outline:1px solid rgba(0,0,0,.1);outline-offset:-1px}
+html.v2.clair #mt .mt-hm-mk button.on{box-shadow:0 0 0 .5px rgba(0,0,0,.04),0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04)!important}
 /* Le Pass de la Communauté : ses objets gardent leurs couleurs (comme une icône d'app garde son fond) — la carte de trader,
    les bannières (d'un profil, du podium, d'un aperçu), l'emblème d'une ligue, l'habillage d'un certificat, l'ouverture d'un
-   coffre ; le reste du Pass suit l'apparence. */
-html.v2.clair :is(.ps-tc,.ps-ban,.ps-ouv,.ps-em,.ps-ap-cert,.cc-pod-c:not(.vide)){--jd-cs:dark;color-scheme:dark;color:var(--v-ink,#fff)}
+   coffre, la vitrine du coffre choisi (une scène 3D sombre) et les portraits 3D des coffres ; le reste du Pass suit l'apparence. */
+html.v2.clair :is(.ps-tc,.ps-ban,.ps-ouv,.ps-em,.ps-ap-cert,.ps-cofd-v,.ps-co-3d,.cc-pod-c:not(.vide)){--jd-cs:dark;color-scheme:dark;color:var(--v-ink,#fff)}
 /* Une carte du podium du Classement est un bouton remis à zéro (all:unset, sous #soc-host) : elle reprend le sombre plus fort. */
 html.v2.clair #soc-host .cc-pod-c:not(.vide){--jd-cs:dark;color-scheme:dark;color:var(--v-ink,#fff)}
+/* La barre collante du Pass (31 octobre 2026) : son étagère prend le gris de la page claire ; ta plaque suit l'apparence — le
+   verre blanc et un filet —, ta photo et son cadre gardent leurs couleurs (des objets). */
+html.v2.clair #ps .ps-barre::before{background:linear-gradient(180deg,#EBEBF0 calc(100% - 18px),rgba(235,235,240,0))}
+html.v2.clair #ps .ps-plq{background:rgba(255,255,255,.9);border:1px solid rgba(60,60,67,.12)}
+html.v2.clair #ps .ps-plq-av{--jd-cs:dark;color-scheme:dark}
+/* Le Pass, lot 3 (31 octobre 2026) : un avatar, l'aperçu d'une ambiance et l'aperçu du vrai certificat gardent leurs couleurs (des
+   objets) ; la nappe d'une ambiance dans le haut de ton Pass, ta plaque et son aperçu se fait plus légère sur le clair ; le pouce de
+   l'interrupteur « Seulement les miens » prend la petite ombre d'iOS. */
+html.v2.clair :is(.ps-avt,.ps-ap-ambiance,.psc-ap-cert){--jd-cs:dark;color-scheme:dark;color:var(--v-ink,#fff)}
+html.v2.clair .ps-salle.ps-amb::before{opacity:.22}
+html.v2.clair .ps-plq.ps-amb::before{opacity:.18}
+html.v2.clair .psc-ap-amb::before{opacity:.22}
+html.v2.clair .ps-sw-t>i{box-shadow:0 0 0 .5px rgba(0,0,0,.04),0 3px 8px rgba(0,0,0,.15),0 3px 1px rgba(0,0,0,.06)!important}
+/* La feuille de fin de saison (« La saison 1 se referme ») : le voile des fenêtres de l'app en clair (.modal-overlay) — sa jumelle
+   blanche posait la feuille blanche sur une page blanche, qu'un filet seul séparait. */
+html.v2.clair .ps-fs{background:rgba(0,0,0,.405)}
 /* Les pastilles des jours du calendrier (payout, dépense, jalon) : le gris 5 d'Apple, pour que leur montant vert ou
    rouge se lise sur le clair. */
 html.v2.clair :is(#kal,#kal-home) .kal-j-ic i{background:#E5E5EA!important}
@@ -107,9 +136,21 @@ html.v2.clair :is(.sidebar,#jdc#jdc#jdc#jdc#jdc){background:rgba(255,255,255,.76
 html.v2.clair :is(.v2-nav-ind,#jdc#jdc#jdc#jdc#jdc){background:rgba(0,0,0,.065)!important;box-shadow:none!important}
 /* Les plaques qui n'avaient pas d'ombre en sombre (leur teinte suffisait) : la même que les autres */
 html.v2.clair :is(.ap-gr-b,.dc2-c,.cpx-c,.emp-k,.cp-f,.vt-s,.dsc-salle,.dsc-carte,.dsc-pl,.cm-seuil,.dc2-salle,.lrn-salle,.lrn-c,.lrn-pcc,.lrn-rep,.lrn-ks,.lrn-qzl,.lrn-nx,.lrn-auj-c,.cpx-une-c,.cpx-int-c,.emp-hero,
-  .cp-passe,.cp-salle,.cpj-g,.dc2-coin-h,.dc2-plq,.a2-s.vt-salle,.a2-s.a2-mois-s,.mt-b,#eq-haut-s,.eq-bloc,.eq-avis2,.eq-cj-l,.eq-vo,#jdc#jdc#jdc#jdc#jdc){box-shadow:var(--jd-ombre)!important}
+  .cp-passe,.cp-salle,.cpj-g,.dc2-coin-h,.dc2-plq,.a2-s.vt-salle,.a2-s.a2-mois-s,.mt-b,#eq-haut-s,.eq-bloc,.eq-avis2,.eq-pl-tab,.eq-dep,.eq-vo,#jdc#jdc#jdc#jdc#jdc){box-shadow:var(--jd-ombre)!important}
 /* Les plaques dont le voile de lumière devenait un voile gris : blanches */
-html.v2.clair :is(.a2-s.vt-salle,.a2-s.a2-mois-s,.vt-s,.st2-barre,.cpx-bar,.eq-bloc,#eq-haut-s,.eq-avis2,.eq-cj-l,.eq-vo,.lrn-auj-c,#jdc#jdc#jdc#jdc#jdc){background-color:#FFFFFF!important;background-image:none!important}
+html.v2.clair :is(.a2-s.vt-salle,.a2-s.a2-mois-s,.vt-s,.st2-barre,#cy2-dock .cy2-dock-b,.cpx-bar,.eq-bloc,#eq-haut-s,.eq-avis2,.eq-pl-tab,.eq-dep,.eq-vo,.lrn-auj-c,#jdc#jdc#jdc#jdc#jdc){background-color:#FFFFFF!important;background-image:none!important}
+/* Ton plan du jour (31 octobre 2026) : ses réponses, des tuiles du gris du fond groupé dans la plaque blanche du haut ; la ligne
+   « Tous tes comptes » d'un gris plus léger ; les − / + en boutons blancs à petite ombre ; la carte d'aide et l'accueil de Ta
+   stratégie en gris groupé. */
+html.v2.clair :is(#eq .eq-rp,#jdc#jdc#jdc#jdc#jdc){background:#F2F2F7!important;border-color:transparent!important}
+html.v2.clair :is(#eq button.eq-rp:hover,#jdc#jdc#jdc#jdc#jdc){background:#EBEBF0!important}
+html.v2.clair :is(#eq .eq-rp-go,#jdc#jdc#jdc#jdc#jdc){background:#FFFFFF!important;box-shadow:0 1px 2px rgba(0,0,0,.06),0 2px 6px -2px rgba(0,0,0,.08)!important}
+html.v2.clair :is(#eq .eq-pl-r.tous,#jdc#jdc#jdc#jdc#jdc){background:#F7F7FA!important}
+html.v2.clair :is(#eq .eq-cp-v button,#eq .eq-pl-dep,#eq .eq-cj-rep,#jdc#jdc#jdc#jdc#jdc){background:#FFFFFF!important;box-shadow:0 0 0 .5px rgba(0,0,0,.08),0 1px 3px rgba(0,0,0,.1)!important}
+html.v2.clair :is(#eq .eq-cp-v button:disabled,#jdc#jdc#jdc#jdc#jdc){box-shadow:0 0 0 .5px rgba(0,0,0,.06)!important}
+html.v2.clair :is(#eq .eq-pl-att.man,#eq .eq-cp-att.man,#jdc#jdc#jdc#jdc#jdc){border-color:#1D1D1F!important}
+html.v2.clair :is(#eq .eq-pl-aide,#eq .eq-cfg-intro li,#jdc#jdc#jdc#jdc#jdc){background:#FFFFFF!important;border-color:transparent!important;box-shadow:var(--jd-ombre)!important}
+html.v2.clair :is(#eq .eq-dep-ro,#jdc#jdc#jdc#jdc#jdc){background:#F2F2F7!important}
 /* Learning : ce qui est posé à même la page (les blocs d'une leçon, les listes de l'accueil et de la bibliothèque) est une
    plaque blanche à l'ombre douce ; une tuile dans une plaque blanche (le pupitre) garde le gris du fond groupé */
 html.v2.clair :is(.lrn-ray-b,.lrn-rv,.lrn-f,.lrn-go,.lrn-pc-b,.lrn-ex,.lrn-note,.lrn-tab-w,.lrn-ar,.lrn-duo-c,.lrn-calc-c:not(.res),.lrn-dd,#jdc#jdc#jdc#jdc#jdc){background:#FFFFFF!important;box-shadow:var(--jd-ombre)!important}
@@ -143,6 +184,15 @@ html.v2.clair :is(#vt-host,#acc2) .vt-salle .vt-cf{filter:none!important}
 html.v2.clair #mt{background:#EBEBF0}
 html.v2.clair #eq{background:#EBEBF0!important}
 html.v2.clair .mt-fond{display:none}
+/* Les news expliquées v2 (31 octobre 2026) : les capsules grises du mécanisme (texte noir, ▲ ▼ en gris, la capsule « Nasdaq »
+   à la couleur claire du verdict), la fiabilité et ce qui peut changer la donne à l'encre du clair, la réaction observée. */
+html.v2.clair #mt .mt-nx-mc li{background:rgba(0,0,0,.055);color:#1C1C1E}
+html.v2.clair #mt .mt-nx-mc li.fl{background:none}
+html.v2.clair #mt .mt-nx-mc svg.d{fill:#6C6C70}
+html.v2.clair #mt .mt-nx-mc li.nq svg.d{fill:var(--v)}
+html.v2.clair #mt .mt-nx-cf{color:#6C6C70}
+html.v2.clair #mt .mt-nx-nu li,html.v2.clair #mt .mt-nx-s>p.mt-nx-rx,html.v2.clair #mt .mt-nx-rx b{color:#1C1C1E}
+html.v2.clair #mt .mt-nx-s>p.mt-nx-qc{color:#3C3C43}
 /* Le pouce des interrupteurs : la petite ombre du pouce d'iOS (blanc sur la piste claire, il se perdait) */
 html.v2.clair :is(.pf-sw,.cpa-int,#ob .ob-sw,#view-sim .rv-sw,#jdc#jdc#jdc#jdc#jdc)>i,html.v2.clair :is(#sw .sw-sw,.swd .sw-sw,#jdc#jdc#jdc#jdc#jdc) i,
 html.v2.clair :is(.cm-sw-t,#soc-host .cc-sw,.cpf-sw,#jdc#jdc#jdc#jdc#jdc)>i::after,html.v2.clair :is(.cpf-tgl,#jdc#jdc#jdc#jdc#jdc)>span::after,
@@ -181,7 +231,7 @@ html.v2.clair :is(.sj-mode>button[aria-checked=true],.sj-res>button[aria-checked
   #account-page-host .cpd-bt.on,#account-page-host #modal-days .k-res .day-st-btn.active,#account-page-host #modal-days .k-note .score-cell.cpd-sel,
   #account-page-host .cpd .dd-seg.on,.cpg-rail .chart-tab.active,#account-page-host .cpd-ana-seg>button.on,#cpt-bar .acc-seg-b.on,
   :is(#soc-host,#wow-cine) .cc-vit button.on,#eq .eq-cr-seg button.on,#eq .eq-seg3>.eq-s3.on,.cpa-seg button.on,.cp-vue button.on,.cpb-seg>button.on,
-  :is(#sw,.swd) .sw-seg button.on,.sw-f .sw-seg button.on,#st2 .st2-nav-pil,.jdm-pouce,#mt :is(.mt-bb,.mt-ob-gh)>.mt-rail button.on,#jdc#jdc#jdc#jdc#jdc){
+  :is(#sw,.swd) .sw-seg button.on,.sw-f .sw-seg button.on,#st2 .st2-nav-pil,#view-sim .cy2-somm-pil,.jdm-pouce,#mt :is(.mt-bb,.mt-ob-gh)>.mt-rail button.on,#jdc#jdc#jdc#jdc#jdc){
   box-shadow:0 0 0 .5px rgba(0,0,0,.04),0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04)!important}
 /* Les cartes posées sur la page, qui devenaient plus sombres qu'elle (le voile clair du sombre changé en voile gris) :
    blanches, l'ombre des plaques — le conseil des Statistiques, le mur vide d'un profil, les intentions du comparateur, et
@@ -200,7 +250,7 @@ html.v2.clair :is(.cm-xp-mo>.cm-tuile,#jdc#jdc#jdc#jdc#jdc){background:#F2F2F7!i
    pastilles choisies d'Apple Musique. Le jour d'une séance, l'actif et les comptes d'une position, ta forme, un repère du
    stress test, le départ d'une stratégie, la branche de l'avis, le jour de Comparer, aujourd'hui dans le calendrier et dans
    les cinq semaines de la Discipline. */
-html.v2.clair :is(.sj-ov .sj-j[aria-checked=true],.swf-ti.on,.swf-c.on,:is(#sw,.swd) .sw-fo.on,:is(#sw,.swd) .sw-pr.on,#eq .eq-cr-d.on,.eq-avv-br i.on,
+html.v2.clair :is(.sj-ov .sj-j[aria-checked=true],.swf-ti.on,.swf-c.on,:is(#sw,.swd) .sw-fo.on,:is(#sw,.swd) .sw-pr.on,#eq .eq-cr-d.on,.eq-avv-br i.on,.eq-rp-br i.on,
   #soc-host .cc-j.on,:is(#kal,#kal-home) .kal-j.auj .kal-j-n,#dsc .dsc-mj.auj b,#jdc#jdc#jdc#jdc#jdc){
   background:#1D1D1F!important;background-image:none!important;color:#FFFFFF!important;box-shadow:none!important}
 html.v2.clair :is(.sj-ov .sj-j[aria-checked=true],.swf-ti.on,.swf-c.on,:is(#sw,.swd) .sw-fo.on,:is(#sw,.swd) .sw-pr.on,#eq .eq-cr-d.on,#soc-host .cc-j.on,#jdc#jdc#jdc#jdc#jdc) :is(b,strong,span:not([class*=lg]):not([class*=logo]),small,em,i:not(.jd-flogo)){

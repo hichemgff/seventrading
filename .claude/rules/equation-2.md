@@ -5,6 +5,7 @@ paths:
   - "outils/tests/equation.mjs"
   - "outils/tests/strategies.mjs"
   - "outils/tests/planreel.mjs"
+  - "outils/tests/eqplan.mjs"
 ---
 # L'équation du risque et ses stratégies (partie 2 sur 2)
 
@@ -22,19 +23,19 @@ Note déplacée de CLAUDE.md le 26 octobre 2026, telle quelle. Elle se charge se
   Historique. Clic → `eqSection` (défilement, focus sur le titre de la section ; depuis une fiche ou le chemin, l'équation
   revient d'abord) ; la pastille de la section lue s'allume (IntersectionObserver sur `#eq`, `eqNavSuivre`, `eqNavMaj` ; après
   un clic, `EQ.navLock` tient la pastille jusqu'au prochain geste du trader ; en bas de page, l'historique). Le haut passé,
-  « Poser l'équation » reste à droite du sommaire (`.eq-nav-d`, tant qu'elle n'est pas posée). Sur téléphone, rail qui
+  « Valider mon plan » reste à droite du sommaire (`.eq-nav-d`, tant qu'il n'est pas validé). Sur téléphone, rail qui
   défile (fondus).
 - **Le haut** `#eq-haut-s` (`eqHautHTML`) : à gauche **le feu en trois lampes** (`eqFeu3HTML`, `.eq-feu3` : rouge, ambre,
-  vert, celle du jour allumée), « Ton feu aujourd'hui », le feu en titre (« Prudence » ; « Ta forme d'abord » tant qu'elle n'est
+  vert, celle du jour allumée), « Ton plan du jour » (« de demain », « du » et la date), le feu en titre (« Prudence » ; « Ta forme d'abord » tant qu'elle n'est
   pas dite, « Encore N à régler », « Pose ton équation »), la taille (« Demi-taille » ; sa phrase en bulle), puis **la question
-  de ta forme** tant qu'elle n'est pas dite (`eqFormeChoixHTML`), sinon **ce qui compte en pastilles** (`eqHautPucesHTML`,
-  `.eq-hpp` : ta taille au plus, la branche à attendre, la prochaine annonce forte et ce que tu fais — « CPI 14:30 · à plat
-  14:25 → 14:45 », `eqAnnCourt` —, ta forme quand elle n'est pas « en forme » ; chacune sa bulle) et, quand ta forme ou la
+  de ta forme** tant qu'elle n'est pas dite (`eqFormeChoixHTML`), puis, sur toute la largeur, **les quatre réponses du plan** (`eqReponsesHTML`, voir « Ton plan du
+  jour » plus bas ; les pastilles d'avant, `eqHautPucesHTML` / `.eq-hpp`, sont retirées) et, quand ta forme ou la
   journée seule a retenu le feu, sa phrase (`.eq-retenu`, `.forme`) ; à droite **le score dans l'anneau d'Activité**
   (`eqScoreAnneauHTML`, `.eq-sa` : à la couleur du feu, `EQ_AN` ; tant qu'il manque des paramètres, combien sont réglés, en
-  gris), **« Poser l'équation »** (la seule action principale), « Choisir mes comptes » (`eqRepVoir` : la page va à « Tes
-  comptes aujourd'hui » et déplie le choix) ou « Elle ira sur N comptes et dans ta Discipline », et **« Refaire mon
-  équation »** (`.eq-refaire`, capsule de verre). En bas : « Comment c'est noté » (`.eq-info`, `eqRegleBascule`,
+  gris), **« Valider mon plan »** (la seule action principale), « Il ira sur tes N comptes et dans ta Discipline » et « Choisir
+  mes comptes » (`eqHdTexteHTML` ; `eqRepVoir` : la page va à « Ton plan, compte par compte » et déplie le choix), et **« Refaire
+  mon équation »** (`.eq-refaire`, capsule de verre). Dans « Pourquoi ce feu », au-dessus des voyants depuis le 31 octobre 2026
+  (`eqVosBarreHTML`) : la pastille de la stratégie, « Comment c'est noté » (`.eq-info`, `eqRegleBascule`,
   `EQ.regleOuv`, `aria-expanded` → `#eq-regle` : les trois feux et leurs seuils, le décompte, la règle, ta forme comprise),
   « Régler pas à pas » (le chemin) tant que des paramètres attendent, et les sources (pastilles : l'heure en vue, la source en
   bulle ; une source muette en orange).
@@ -95,8 +96,9 @@ Note déplacée de CLAUDE.md le 26 octobre 2026, telle quelle. Elle se charge se
   suivante (260 ms, pas en mouvement réduit) ; → ou Entrée la suivante, ← la précédente, Échap l'équation. Il s'ouvre sur le
   premier paramètre noté encore à régler (ta forme d'abord), sinon sur ton feu. **La fin** : ton feu (lampes, titre, taille,
   anneau), le bilan en lignes (`.eq-ch-bil` : pour toi, à surveiller, contre toi, à régler, hors de la note — chaque groupe avec
-  les symboles de ses paramètres dans les tuiles de leur famille, `.eq-ch-ics`), **« Poser
-  l'équation »** (`eqChPoser` : l'équation revient, posée ; une fois posée, « Voir mon équation ») et **« Revoir une étape »**
+  les symboles de ses paramètres dans les tuiles de leur famille, `.eq-ch-ics`), **« Valider
+  mon plan »** (`eqChPoser` : le tableau revient, le plan validé ; une fois validé, « Voir mon plan » ; dessus, les quatre
+  réponses du plan) et **« Revoir une étape »**
   (`eqChRevoir`, `EQ.chRev` : chaque étape et son état, un clic y retourne). Un lecteur d'écran entend chaque étape
   (`eqChAnnonce` → `#eq-vif`) ; le focus va au titre de l'étape (`eqChFocus`).
 - **Refaire mon équation** (`eqRefaire`, à la place de « Repartir de zéro » ; remarques de l'utilisateur : « quand j'appuie
@@ -106,14 +108,14 @@ Note déplacée de CLAUDE.md le 26 octobre 2026, telle quelle. Elle se charge se
   dit encore (`eqDereporter` ; une séance que le report avait créée et qui ne porte plus rien s'efface), la case « Équation du
   risque » de la Discipline se décoche si la pose l'avait cochée (`eqDecocherDiscipline`) ; les comptes visés restent choisis,
   Minotor relit le marché et **le chemin repart de ta forme**. Une équation pas encore commencée : le chemin, directement.
-  **Posée** (chaque réglage s'enregistre et se reporte déjà sur les comptes visés, `eqToucher` → `eqEcrire` → `eqReporter`) :
-  « Poser l'équation » laisse la place à son état (`eqPoseeHTML` : « Posée à 09:12 », « Reportée sur 3 comptes · Discipline
-  cochée » ; « Tes changements s'enregistrent d'eux-mêmes » en bulle).
-- **Tes comptes aujourd'hui** (`eqComptesJourHTML`, `#eq-cj-s`, sous les voyants) : une ligne par compte visé (un groupe linké
-  en une ligne, « 3 comptes linkés ») — logos, nom, phase, ce que l'équation lui conseille en pastilles (`eqCjVals` : sa taille,
-  la branche à attendre, son seuil d'amplitude ; « selon le compte » quand un groupe diffère) et le point de son feu ; 6 puis
-  « N autres » (`eqCjBascule`, `EQ.cjOuv`) ; **« Reporter sur N comptes »** (`[data-f=cj-rep]`, `aria-expanded`) déplie le
-  choix des comptes (`eqReportHTML` : par phase, les groupes linkés d'un clic, au-delà de huit comptes les visés seulement).
+  **Validé** (dès lors, chaque réglage s'enregistre et se reporte sur les comptes visés, `eqToucher` → `eqEcrire` →
+  `eqReporter` ; avant, rien ne part) : « Valider mon plan » laisse la place à son état (`eqPoseeHTML` : « Validé à 09:12 »,
+  « Reporté sur 3 comptes · Discipline cochée » ; « Tes changements s'enregistrent d'eux-mêmes » en bulle).
+- **Tes comptes aujourd'hui** (`eqComptesJourHTML`, `#eq-cj-s`) est devenu le 31 octobre 2026 **« Ton plan, compte par
+  compte »**, sous le haut (voir « Ton plan du jour » plus bas ; les pastilles d'avant, `eqCjVals`, sont retirées). Restent :
+  une ligne par compte visé (un groupe linké en une ligne), 6 puis « N autres » (`eqCjBascule`, `EQ.cjOuv`), **« Reporter sur
+  N comptes »** (`[data-f=cj-rep]`, `aria-expanded`) qui déplie le choix des comptes (`eqReportHTML` : par phase, les groupes
+  linkés d'un clic, au-delà de huit comptes les visés seulement).
 - **Ton plan face au réel** (`eqPlanReel(k)`, `eqPlanReelLigne` ; une des idées de la synchro Tradovate choisies par
   l'utilisateur, 18 octobre 2026 : « l'Équation du risque compare aussi ton plan au réel : Plan tenu : taille ✓, horaires ✓, 1
   trade hors fenêtre ») : ce que l'équation de ce jour-là a dit, face aux trades du jour (les carnets, relevé ou synchro ;
@@ -127,7 +129,7 @@ Note déplacée de CLAUDE.md le 26 octobre 2026, telle quelle. Elle se charge se
   tenue), « Plan tenu en partie » (orange), « Plan pas tenu » (rouge), puis chaque point en pastille grise — la coche verte
   s'il est tenu (« taille », « horaires », « à plat pendant CPI »), la croix rouge sinon (« 3 micros à 15:51 », « 1 trade hors
   fenêtre », « position ouverte pendant CPI ») —, le détail dans sa bulle (au clavier aussi), « pour l'instant » aujourd'hui.
-  **Où** : sous chaque compte de « Tes comptes aujourd'hui » (un groupe linké : le moins tenu de ses comptes, « selon le
+  **Où** : sous chaque compte de « Ton plan, compte par compte » (un groupe linké : le moins tenu de ses comptes, « selon le
   compte » s'ils diffèrent) et son décompte (« 3 comptes · plan tenu sur 1 / 3 pour l'instant ») ; **le débrief** de la
   séance (« Ton équation », et son texte prêt : « Ton équation : plan tenu en partie — tenu : … ; pas tenu : … ») ; **le Mode
   Trading** (sous « Ton plan » de chaque compte, `PL.reel` lu une fois par `mtB_comptes`). Rien n'est écrit. Styles `.eq-pr`
@@ -163,7 +165,7 @@ Note déplacée de CLAUDE.md le 26 octobre 2026, telle quelle. Elle se charge se
   la piste de ce qui est réglé (`eqAvvAttenteHTML`). La phase d'un compte n'est plus une couleur : Financé et Live en pastille
   grise (`.eq-ph`).
 - **Au style d'Apple** : la capsule teintée d'or d'Apple pour l'action principale (`.eq-go`, `.eq-nav-go`, `.eq-ch-b.or`,
-  `.eq-pil.or` : « Poser l'équation », « C'est juste », « Continuer »…), les autres en capsules et boutons ronds de verre ;
+  `.eq-pil.or` : « Valider mon plan », « C'est juste », « Continuer »…), les autres en capsules et boutons ronds de verre ;
   pistes, anneaux et lampes pleins ; dans « Ta stratégie », la progression en gris et les tuiles d'icône sans bordure ; sous
   380 px, les trois niveaux l'un sous l'autre. `apple.mjs` et `vert.mjs` passent la page, une fiche, ta forme, le chemin et sa
   fin (vues « équation page », « fiche », « forme », « chemin », « fin ») ; les points d'état de l'équation y sont des contrôles
@@ -173,7 +175,7 @@ Note déplacée de CLAUDE.md le 26 octobre 2026, telle quelle. Elle se charge se
   réglé qui s'allume (`.allume`), l'anneau du score qui se trace, une page nouvelle (le chemin, une étape, une fiche, le retour
   au tableau) en fondu, l'arbre de la stratégie qui se trace (`eqArTrace`) ; rien en mouvement réduit. Sur téléphone et au doigt : cibles d'au moins 40 px (la stratégie
   comprise).
-Report, « Poser » (`eqPoser`, règle « Équation du risque » de la Discipline cochée `eqCocherDiscipline`), historique (scores
+Report, « Valider mon plan » (`eqPoser`, règle « Équation du risque » de la Discipline cochée `eqCocherDiscipline`), historique (scores
 ramenés sur 20) : comme avant. Échap : réglages experts → stratégie (un écran en arrière) → plage en cours → la fiche d'un
 voyant → le chemin → l'équation ; ⌘K et les raccourcis de l'app sont tenus derrière.
 **Données** : `data.rituals[iso] = {v:5, marche, eq:{id:texte, avis}, accs, n:{id:{niv, val, note, auto, man, nivMan, src,
@@ -190,3 +192,108 @@ rien (`_neuf`). Mouvement réduit : rien ne bouge. Injecté par `python3 outils/
 ES et pétrole : seuils par avancement, plancher et plafond, heures en plusieurs tranches, branche en conseil, huit
 paramètres ramenés sur 20, ta forme qui passe avant le feu —, relevés réels, stratégie, écran (voyants, fiches, chemin, Refaire
 mon équation), fiches v1 / v2 / v3 / v4, `empireGros` à 36 comptes ; 1440 900, 1280 800, 390 844, 360 740).
+
+### Ton plan du jour (31 octobre 2026)
+
+Demande de l'utilisateur, 31 octobre 2026 : « rendre plus visible le fait de pouvoir modifier le clipsize ainsi que les T2, T3…
+l'équation du risque n'est pas assez bonne, j'ai eu de mauvais retours de mes users… plus intuitif, plus visible… personne ne
+l'utilise ». La page se lit maintenant comme **un plan** — ce que tu fais aujourd'hui, réglable sur place — et le calcul passe
+dessous. **Le calcul ne change pas** (feu, score, paramètres) ; au fond, deux choses seulement : la taille normale (avant le clip
+du compte) et le report, qui attend « Valider mon plan ». Décisions validées : les mots, les réponses du haut, le
+plan compte par compte, le point de départ, l'accueil et la carte d'aide, les − / + ronds partout, « 2 $ le point » ; ni montant
+risqué, ni stop conseillé, ni chances de réussite.
+- **Les mots** : « Poser l'équation » → **« Valider mon plan »** (`.eq-go`, `.eq-nav-go`, `[data-f=ch-poser]`), « Posée à » →
+  « Validé à », « Reportée sur » → « Reporté sur », le message « Prudence · Plan validé · reporté sur 3 comptes · Discipline
+  cochée », « Voir mon équation » → « Voir mon plan » ; le haut s'appelle « Ton plan du jour ». « Refaire mon équation » reste.
+- **L'ordre de la page** (`eqRendre`) : le haut, **« Ton plan, compte par compte »**, **« Pourquoi ce feu »** (`.eq-vos-bar` : la
+  stratégie, « Comment c'est noté », « Régler pas à pas », les sources — sortis du bas du haut ; les sources sur leur ligne, à
+  droite : quand elles arrivent, la bande garde sa hauteur et la page ne saute pas), les voyants, l'avis, l'historique.
+  Le plan porte `data-nav="eq-haut-s"` : le lire allume la pastille du feu (la pastille « Tes comptes » mène aux voyants).
+- **Les quatre réponses** (`eqReponsesHTML(S, mode)`, `.eq-rps` > `button.eq-rp[data-k]`, sous le feu, aussi à la fin du chemin
+  `.eq-rps.fin`) : **Ta taille** (« 1 micro au plus » ; « conseil du jour · 6 comptes · 2 $ le point » — `eqClipVautTxt`, quand
+  toutes les tailles sont égales et le contrat dit —, « ta saisie », « dis si tu trades le mini ou le micro », un jour de stop
+  « Aucune entrée · + pour choisir quand même »), **Ton entrée** (« Attends T2 → T4 » — jamais coupé autour d'une flèche —, la piste T1 T4 en gris `.eq-rp-br`, « selon
+  le compte · plus tard = plus sûr » ; seulement pour une stratégie à arbre), **Ton amplitude** (« 65 → 75 pts » ou « ≥ 65 pts »),
+  **Ta fenêtre** (la plus fréquente des comptes, « selon le compte » ou « tes heures », la prochaine annonce forte « CPI et Core CPI
+  14:30 · à plat 14:25 → 14:45 », sinon « pas d'annonce forte aujourd'hui » — « demain », « hier », « ce jour-là » : `eqCeJour`, comme
+  tout ce que le plan dit de sa journée ; « Voir » ouvre la fiche Contexte macro, sinon Heure). Taille, entrée, amplitude : « Régler »
+  → `eqPlanVoir(col)` (le plan sous la barre, le focus sur la case de la première ligne — au doigt, `eqDoigt` (`pointer: coarse`),
+  sur son premier − / + : le clavier du téléphone ne s'ouvre pas, idem `eqDepartVoir` —, la colonne qui s'éclaire 1,2 s,
+  `eq-pl-flash-<col>`, pas en mouvement réduit) ; depuis la fin du chemin, `eqPlanDepuisFin`. Tant que ta forme n'est pas dite,
+  elles sont là avec « Avant ta forme : ton plan peut encore se réduire. » (`.eq-rps-att`) ; sans compte actif, « Aucun compte
+  actif ». Leur libellé accessible dit tout. Pas de − / + dans le haut (un seul contrôle par réglage : les `data-f` restent uniques).
+  Dans la page, elles viennent **avant** le score et les actions (l'ordre du clavier et d'un lecteur d'écran : ta forme, les
+  réponses, « Valider mon plan », « Choisir mes comptes », « Refaire ») ; sur ordinateur la grille les met dessous (`'hv hd' 'rp
+  rp'`), sous 1 180 px elles passent avant le score (`'hv' 'rp' 'hd'`), comme au téléphone.
+- **Où va le plan** (`eqHdTexteHTML`, sous « Valider mon plan ») : « Il ira sur tes 6 comptes et dans ta Discipline. » (tous tes
+  comptes réels actifs), « Il ira sur 3 comptes… », « Aucun compte visé : il reste gardé pour la journée. », puis « Choisir mes
+  comptes » ; sans compte actif, « Il reste gardé pour la journée. ». **Visés d'office : tous les comptes réels actifs**
+  (`eqReelsActifs`, jamais un démo ; `eqFicheDe` les pose sur une fiche nouvelle, `eqCibles` aussi) ; **rien ne part avant
+  « Valider mon plan »** (`eqEcrire` ne reporte qu'une fiche `posee` ; `eqPoser` prend `eqVises()`, les visés encore actifs).
+- **« Ton plan, compte par compte »** (`eqComptesJourHTML`, `#eq-cj-s.eq-pl`) : l'en-tête (« 6 comptes », le décompte du plan
+  face au réel, « · aucun visé » ; le premier `em` reste celui-là), **« Ton point de départ »** (`.eq-pl-dep`, aujourd'hui et
+  après) et « Reporter sur N comptes » / « Choisir mes comptes » (`eqReportHTML`, comme avant) ; la carte d'aide ; la question du
+  contrat (`eqCtQHTML`) ; puis **un tableau plat** (`.eq-pl-tab`, `--nc`) : Compte · Taille du jour · Entrée (T1 → T4) ·
+  Amplitude · Feu (`EQ_PL_COL`, une bulle sur chaque titre), **la ligne « Tous tes comptes »** (dès deux comptes) et une ligne par
+  compte (`eqPlLigneHTML` ; 6 puis « N autres », 4 sous 860 px ; les démo sous leur séparateur). Chaque case : − · champ · + ·
+  unité · ↺ (`eqCtlCompteHTML(id, info, q, 'pl')`, `data-f` `pl-cl-<q>`, `pl-br-<q>-m`… ; les libellés disent la valeur visée,
+  « Un micro de plus : 2 micros », « Plus tôt : T2 ») ; l'entrée en capsule grise « Attends T2 » (`.eq-pl-att`, cerclée quand
+  elle est à toi `.man`, « Aucune entrée » `.stop`) ; dessous, seulement ce qui demande l'attention (`eqPlIndice`,
+  `.eq-pl-cons` : « trop gros · conseil 1 micro » en rouge, « au-dessus du conseil (…) » ou « plus bas que le conseil (70
+  pts) » en orange, « conseil T2 » en gris pour une saisie) ; le calcul dans la bulle de la case (`eqPlCalc`) ; le feu du
+  compte ; « ton plan face au réel » sous la ligne. Un groupe linké : une ligne, ses réglages alignent ses comptes (`eqGrCtl`),
+  son nom déplie ses comptes dans la ligne (`eqGrBascule('plan', …)`, `.eq-pl-gm`). Au clavier : ↑ ↓ dans un champ font − / +
+  (`eqFleche`) ; chaque changement s'entend (`eqDireReglage` → `#eq-vif`) ; le focus reste (`data-f`). Sous 1 100 px, chaque
+  ligne devient une carte : le titre de la colonne à gauche (`.eq-pl-l`, 72 px), les réglages tous alignés juste après (les −
+  l'un sous l'autre ; le ↺ d'un compte paraît après le contrôle touché, à la ligne s'il manque de place : rien ne bouge sous le
+  doigt), ce qui demande l'attention dessous. **La ligne Tous garde la place de son ↺** (`EQ_RV`, un bouton fantôme invisible,
+  `.eq-cp-rv`, aussi aux groupes du chemin et au point de départ) : un réglage sur un compte ne la fait jamais grandir ; sous
+  430 px, ses unités et « Attends » se taisent (`.eq-pl-attm`) pour qu'elle tienne sur une ligne ; sous 355 px, le titre de chaque
+  réglage passe au-dessus et les réglages prennent toute la carte (remarque de la revue, 31 octobre 2026 : la première saisie
+  faisait sauter toute la liste de 46 px sous le doigt). Test : les + d'Apex immobiles à 390 et 360.
+- **Une valeur tapée, puis Tab ou un clic ailleurs** : le change part pendant que le focus s'en va (le navigateur l'a déjà rendu à
+  `<body>`) ; rendre à cet instant remplaçait le contrôle visé — le focus tombait sur la page, le clic sur un autre − / + (ou sur
+  « Valider mon plan », « Continuer » de Ta stratégie) était perdu. La saisie s'écrit tout de suite, **le rendu attend la fin du
+  geste** (`EQ_GESTE`, `eqRendreTenu` dans `eqRendre` et `eqCfgMaj`, `eqRendreDiff`) : la souris relevée (`pointerup`, après son
+  clic), sinon la fin de la tâche (Tab : le focus est arrivé, `eqRendre` le retrouve par son `data-f` ; un doigt : son clic part
+  avec le mousedown). Entrée garde le focus dans le champ : rendu aussitôt.
+- **La ligne « Tous tes comptes »** (`eqLotLigneHTML`, `eqLotCtlHTML(id, 'tous', 'pl')`, `EQ.lots.tous`) : − / + décalent chaque
+  compte d'un cran **à partir de sa valeur** (`eqLotPas` : un live reste plus petit qu'un challenge ; un jour de stop, « − »
+  choisit quand même la branche), une valeur tapée pose **la même pour tous** (`eqLotVal` ; vide = ↺), ↺ rend son conseil à
+  chacun (`eqLotRetour`) ; des valeurs différentes se lisent « 65–75 » en indication. Toujours des saisies par compte
+  (`eqCptSetChacun`). Un groupe linké, lui, aligne ses comptes (choix du 14 octobre) : la petite ligne de la rangée le dit.
+- **Ton point de départ** (`eqDepartHTML`, `#eq-dep`, `EQ.depOuv` ; `eqDepartVoir` depuis la fiche du clip size ou de la branche,
+  `[data-f=vf-dep]`, et depuis le chemin, `[data-f=ch-dep]`) : ce dont Minotor part chaque matin, **gardé dans Ta stratégie**
+  (`eqProfilEcrire`). **Ta taille normale**, compte par compte (`data.eqProfil.taille = {[compte]: {n, ct}}` ; `eqTailleSet`,
+  `eqTaillePas`, `eqTailleVal` ; d'où vient la taille : « réglée ici », « ton compte », « ton carnet », « tes carnets », « par
+  défaut » ; 8 puis « + N comptes » ; un compte dont la Discipline fixe la taille, en lecture seule : « 2 micros · fixée par ta
+  Discipline ») — **elle passe avant le clip du compte** (`eqInfoCompte` : la Discipline, puis la taille normale — ramenée au
+  contrat, un mini = dix micros, `eqTailleNormale` —, puis `acc.clipSize`, puis le carnet ; `baseSrc` « Ta stratégie », dite
+  « ta taille normale » dans le calcul). **Ton arbre** (`eqArbreChoixHTML(…, 'dep', 'eqArbreChoisir')`, les types de comptes
+  présents ; « Les autres types : dans Ta stratégie » ; sans arbre — ORB… —, la taille seule sur une colonne, `.eq-dep-g.seul`).
+  Une colonne sous 1 000 px, les noms passent à la ligne plutôt que d'être coupés. Messages : « Taille normale d'Apex 50K : 3 micros
+  · gardée dans Ta stratégie » (« de », « d' » devant une voyelle ou un h : `eqDe` — plan, fiches, point de départ, groupes,
+  horaires), « Ton arbre : challenge en T2 · gardé dans Ta stratégie ». Les − / + du plan ne valent que pour sa journée.
+- **La carte d'aide**, une seule fois (`eqAideHTML`, aujourd'hui, avec des comptes actifs ; `data.eqProfil.guide` = l'heure de
+  « Compris », `eqAideFin` ; « Valider mon plan » la pose aussi) : « Ton plan est prêt. Règle ta taille et ton entrée ici avec −
+  et + : ça vaut pour aujourd'hui. Pour les jours suivants, règle ton point de départ (taille normale, arbre). »
+- **Ta stratégie, la première fois** (`EQ.cfg.intro`, `eqCfgIntroHTML`) : un accueil avant les six questions — « Bienvenue dans
+  Ma stratégie », « Ton plan de risque, prêt chaque matin », trois lignes (le feu, ta taille, les annonces), **« Régler en une
+  minute »** (Entrée) et « Commencer avec la stratégie conseillée » (= « Passer ») ; Échap ferme sans rien écrire ; Retour ou
+  Échap à la première question ramène à l'accueil.
+- **Les fiches et le chemin** : dans la fiche du clip size, « La note de ta taille » (les trois niveaux, « Calculée d'après ta
+  taille face au conseil ; à corriger si besoin. ») passe sous les comptes ; clip size et branche montrent 6 comptes, puis « + N
+  comptes » (3 ailleurs) ; « Ton point de départ : taille normale et arbre ». Au chemin, chaque groupe de conseil du clip size, de
+  la branche et de l'amplitude a ses − / + (`eqLotCtlHTML(id, 'ch-'+j, 'ch')`, sans champ : Entrée passe à l'étape ; ← → dans une case y
+  restent ; ↺ garde sa place : les − / + des groupes restent alignés, le + touché ne glisse pas). Les petites lignes des voyants (`eqVoDet`) : le jour « +$273 en moyenne · −1 : CPI », le retracement « marché
+  directionnel », « en rotation » ou « mixte ».
+- **Le style** : les − / + ronds de verre partout (`.eq-cp-v button`, champs aux gris d'Apple) ; la capsule de la branche
+  (`.eq-cp-att`, `.eq-pl-att`) et les lignes du récapitulatif de Ta stratégie en gris, sans contour à la couleur de la famille ;
+  les réponses en tuiles de verre, la valeur en grand ; « Valider mon plan », seule capsule d'or. Le clair dans `clair.css`
+  (tuiles `#F2F2F7`, boutons blancs, la capsule à toi cerclée de noir). Au doigt, 40 px.
+
+À valider avec l'utilisateur : la taille normale avant le clip du compte (elle change le conseil des membres qui la règlent) ;
+le décalage de la ligne « Tous » face à l'alignement d'un groupe linké ; tous les comptes réels visés d'office et plus de report
+avant « Valider mon plan » ; l'écran d'accueil. Test : `eqplan.mjs` (1440 900, 1280 800, 390 844, 360 740 ; `JD_CLAIR=1` 1440 900
+et 390 844) ; dans `equation.mjs`, la page à 36 comptes reste sous 3 800 px (8 000 au téléphone ; le plan en ajoute environ 500,
+1 000 à 360 px de large, quel que soit le nombre de comptes).

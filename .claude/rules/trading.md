@@ -7,8 +7,10 @@ paths:
   - "outils/tests/mtbiblio.mjs"
   - "outils/tests/mtdonnees.mjs"
   - "outils/tests/mtfab.mjs"
+  - "outils/tests/mtnews.mjs"
+  - "outils/tests/mt-news*.json"
 ---
-# Le Mode Trading, son assistant, les news expliquées, la bibliothèque (partie 1 sur 2)
+# Le Mode Trading, son assistant, les news expliquées, la bibliothèque (partie 1 sur 3)
 
 Note déplacée de CLAUDE.md le 26 octobre 2026, telle quelle. Elle se charge seule quand Claude lit ou modifie un fichier de ses chemins.
 
@@ -64,7 +66,8 @@ OKLab 0,086 avec la Fed, contour 3,06:1), **poids lourds bleu
 disposition par défaut sous 18 ; ni vert des gains, ni rouge des pertes, ni ambre / or, ni turquoise ; teintes à ≥ 4,5:1
 sur la plaque, contours réglés bloc par bloc à ~3,1:1. Le texte courant reste blanc / gris ; les états gardent leurs
 couleurs (ambre / rouge des alertes, chiffre qui tombe ambre au-dessus / bleu clair en dessous, vert / rouge des P&L) ;
-le fond de la salle est neutre. Plus d'or que la marque et l'action principale (« Terminé », « Poser mes règles »).
+**exception voulue** (31 octobre 2026) : l'impact des annonces du calendrier en rouge `#FF453A` / orange `#FF9F0A` / jaune
+`#FFD60A`, en barres de niveau (« Le calendrier : les pays et l'impact », `trading-2`) ; le fond de la salle est neutre. Plus d'or que la marque et l'action principale (« Terminé », « Poser mes règles »).
 **Mise en page** : en-tête identique partout (tuile d'icône colorée de 34 px, titre 15 px qui garde sa ligne — la pastille
 passe dessous plutôt que de le couper —, sous-titre 12 px, **une seule** pastille d'état à droite `.mt-b-x` : « dans
 03:56 » ambre / rouge selon la phase, « Choisir · 3/39 », « 1/6 », filtre du fil, « Estimé en direct », « 5 sur 8 en
@@ -77,7 +80,7 @@ poids lourds + carte | fil + obligations + Fed ; Colonne = chrono, briefing, com
 niveaux, mouvement (poids lourds et carte masqués). Une ancienne disposition avec « Les taux » (`taux`) devient la Fed à sa
 place et les obligations juste dessous (masqué : les deux, `mtDispoPropre`). **Piège** : la couche v2 neutralise les `box-shadow` dans la salle (`none` partout) — un repère
 visuel (barre, anneau, cadre) passe par une bordure ou un pseudo-élément, jamais par une ombre.
-**Le contenu suit la taille du bloc** (demande de l'utilisateur, 14 octobre 2026 : « quand on agrandit ou réduit une section, adapter le contenu à l'intérieur » ; essayé sur l'aperçu de la branche puis validé : « c'est bon » ; fin de `trading.css` et de `biblio.css`, test `mtaille.mjs`) : un bloc posé à la main (`.fixe`, hors pile) devient un conteneur à deux dimensions (`container-type:size`, nom `mtb` ; ses hauteurs se lisent sur la boîte de contenu, la hauteur du bloc moins 38 px). **Agrandi**, l'élément principal prend la place libre : le compte à rebours du chrono grossit (`cqi` / `cqh`) et le calendrier prend le reste en défilant seul (`.mt-cal ul`) ; **les niveaux s'étagent comme sur une échelle de prix** (entre deux lignes, un `li.mt-niv-e` aria-hidden dont la part de la place libre suit l'écart de prix `--g`, qui dit « 297 pts » s'il fait au moins 22 px — requête sur le conteneur `mtne`) ; les jauges et les chiffres du mouvement grossissent ; les huit lignes des poids lourds et les lignes du briefing se partagent la hauteur ; la trajectoire de la Fed, le graphique et la courbe des obligations, la carte, le fil et les graphiques de la bibliothèque s'étirent. **Réduit**, les détails partent dans l'ordre de leur importance avant tout défilement — chrono : le calendrier (sous 820 px, 900 dans un bloc de moins de 400 px de large), les prévisions, « Comprendre » et la glose, les règles des firmes, la pastille de l'en-tête (le compte à rebours et l'annonce restent toujours) ; la carte réduite d'une annonce lointaine, elle, garde le calendrier bien plus longtemps (son titre et ses filtres partent d'abord, quand ils laisseraient moins de trois lignes à la liste, puis le calendrier, quand il n'en tiendrait plus une — la carte remplit alors le bloc —, puis la deuxième ligne de la carte : seuils comptés sur la boîte du conteneur, en-tête du bloc compris, 48 px) ; ailleurs la source, les phrases, le tableau des réunions, la distribution, les pentes puis la courbe des taux… ; un en-tête court garde sa pastille sur sa ligne (le titre se coupe) ; les comptes et la discipline gardent leurs lignes du haut (premier flat, frise) et leur liste défile seule (`.mt-cpt-l`, `.mt-dsc-l`). **Large** (règles de largeur, valables aussi pour un bloc à la hauteur de son contenu) : la carte du chrono en paysage dès 860 px (`.mt-ch-g` l'annonce et le compte à rebours, `.mt-ch-d` les prévisions ou les chiffres tombés et les règles des firmes ; `display:contents` en portrait), NQ et ES côte à côte dès 640 (`.mt-mvs`), la Fed en deux moitiés dès 780 (`.mt-fed-a` / `.mt-fed-b`), la discipline frise à gauche et règles à droite dès 900 (`.mt-dsc-v` / `.mt-dsc-l`), les poids lourds sur deux colonnes dès 920, les groupes et les comptes seuls dès 1 000 ; large et bas, les niveaux sur deux colonnes. Les règles qui cachent passent par `#mt` (celles des modules sont plus fortes) ; un élément qui s'étire a `flex-basis` 0 et une hauteur minimale ; **la racine d'un graphique Lightweight Charts (et le tracé SVG de secours) est posée en absolu dans `.mt-g-c`** : sinon un graphique agrandi ne pourrait plus rapetisser. Le titre d'un bloc ne passe jamais sous son icône (`max-width` : il se coupe).
+**Le contenu suit la taille du bloc** (demande de l'utilisateur, 14 octobre 2026 : « quand on agrandit ou réduit une section, adapter le contenu à l'intérieur » ; essayé sur l'aperçu de la branche puis validé : « c'est bon » ; fin de `trading.css` et de `biblio.css`, test `mtaille.mjs`) : un bloc posé à la main (`.fixe`, hors pile) devient un conteneur à deux dimensions (`container-type:size`, nom `mtb` ; ses hauteurs se lisent sur la boîte de contenu, la hauteur du bloc moins 38 px). **Agrandi**, l'élément principal prend la place libre : le compte à rebours du chrono grossit (`cqi` / `cqh`) et le calendrier prend le reste en défilant seul (`.mt-cal ul`) ; **les niveaux s'étagent comme sur une échelle de prix** (entre deux lignes, un `li.mt-niv-e` aria-hidden dont la part de la place libre suit l'écart de prix `--g`, qui dit « 297 pts » s'il fait au moins 22 px — requête sur le conteneur `mtne`) ; les jauges et les chiffres du mouvement grossissent ; les huit lignes des poids lourds et les lignes du briefing se partagent la hauteur ; la trajectoire de la Fed, le graphique et la courbe des obligations, la carte, le fil et les graphiques de la bibliothèque s'étirent. **Réduit**, les détails partent dans l'ordre de leur importance avant tout défilement — chrono : le calendrier (sous 820 px, 900 dans un bloc de moins de 400 px de large), les prévisions, « Comprendre » et la glose, les règles des firmes, la pastille de l'en-tête (le compte à rebours et l'annonce restent toujours) ; la carte réduite d'une annonce lointaine, elle, garde le calendrier bien plus longtemps (son titre et la rangée « Impact » partent d'abord, quand ils laisseraient moins de trois lignes à la liste, puis la rangée « Pays » — moins de deux —, puis le calendrier, quand il n'en tiendrait plus une — la carte remplit alors le bloc —, puis la deuxième ligne de la carte : seuils mesurés sur la boîte du conteneur, en-tête du bloc compris, 48 px) ; ailleurs la source, les phrases, le tableau des réunions, la distribution, les pentes puis la courbe des taux… ; un en-tête court garde sa pastille sur sa ligne (le titre se coupe) ; les comptes et la discipline gardent leurs lignes du haut (premier flat, frise) et leur liste défile seule (`.mt-cpt-l`, `.mt-dsc-l`). **Large** (règles de largeur, valables aussi pour un bloc à la hauteur de son contenu) : la carte du chrono en paysage dès 860 px (`.mt-ch-g` l'annonce et le compte à rebours, `.mt-ch-d` les prévisions ou les chiffres tombés et les règles des firmes ; `display:contents` en portrait), NQ et ES côte à côte dès 640 (`.mt-mvs`), la Fed en deux moitiés dès 780 (`.mt-fed-a` / `.mt-fed-b`), la discipline frise à gauche et règles à droite dès 900 (`.mt-dsc-v` / `.mt-dsc-l`), les poids lourds sur deux colonnes dès 920, les groupes et les comptes seuls dès 1 000 ; large et bas, les niveaux sur deux colonnes. Les règles qui cachent passent par `#mt` (celles des modules sont plus fortes) ; un élément qui s'étire a `flex-basis` 0 et une hauteur minimale ; **la racine d'un graphique Lightweight Charts (et le tracé SVG de secours) est posée en absolu dans `.mt-g-c`** : sinon un graphique agrandi ne pourrait plus rapetisser. Le titre d'un bloc ne passe jamais sous son icône (`max-width` : il se coupe).
 Blocs (`MT_BLOCS`, fonctions `mtB_*`) : **le briefing** — une vraie synthèse : une phrase-titre neutre (le jour, les
 annonces fortes, le mouvement attendu) puis les **cinq choses qui comptent maintenant** (`mtB_briefing`, de la plus
 pressante à la moins pressante — chrono, comptes à mettre à plat / drawdown le plus court / flat proche, discipline
@@ -119,10 +122,9 @@ et « Ensuite ») : toutes devises, tous impacts (fort, moyen, faible, férié) 
 Factory la publie ; au-delà, les quinze jours suivants qui ont une grande annonce de `MACRO_CAL` (« calendrier Minotor ») ;
 les jours de la semaine choisie en pastilles L M M J V avec la date (`mtCalJours` : un samedi / dimanche seulement s'il a
 des annonces avec tes filtres), un point rouge par annonce forte, aujourd'hui par défaut (`MT.cal.jour`, remis à zéro à
-l'ouverture), ‹ › et le clavier (← →, Début, Fin ; `role=tablist`) ; **Filtres** (bouton qui résume « USD · tous impacts »,
-panneau de pastilles Impact et Devises — USD par défaut, « Toutes », la dernière retirée = toutes ; `pref.cal = {dev, imp}`,
-`mtCalPropre` ; Échap le ferme) ; la liste en tableau aligné (chaque ligne est un bouton qui ouvre l'explication de
-l'annonce, `.mt-cal-t` → `mtNxCal`, ‹ › entre les annonces du jour montré ; heure de Paris, impact, devise en code, annonce et glose
+l'ouverture), ‹ › et le clavier (← →, Début, Fin ; `role=tablist`) ; **les rangées « Pays » et « Impact », toujours visibles**
+(31 octobre 2026 : « Le calendrier : les pays et l'impact », `trading-2`) ; la liste en tableau aligné (chaque ligne est un bouton qui ouvre l'explication de
+l'annonce, `.mt-cal-t` → `mtNxCal`, ‹ › entre les annonces du jour montré ; heure de Paris, l'impact en barres rouge / orange / jaune, le drapeau et le code du pays, annonce et glose
 française — `MT_GLOSE` couvre aussi les annonces faibles et les autres banques centrales —, Réel / Prévu / Préc. ; Réel
 seulement quand un chiffre est tombé ou qu'une annonce de la dernière demi-heure attend le sien), le filet **« Maintenant »**
 entre le passé (éteint) et le reste, la **prochaine annonce** (et celles de la même minute) en avant avec son compte à
@@ -160,41 +162,8 @@ dans l'original et la traduction (`mtFilMot`) ; le chiffre qui tombe (`mtResulta
 (`tr:0`) : le fil reste en anglais et le pied le dit) ; **les niveaux du jour** du **NQ seul** (choix de l'utilisateur : plus l'ES ; veille, nuit, ouverture, 30
 premières minutes, en échelle autour du prix, retard affiché ; les cassures de niveaux de l'assistant aussi) ; **le
 mouvement attendu** (VXN pour NQ, VIX pour ES : un écart-type sur la journée, part déjà faite) ; **les poids lourds du
-Nasdaq** (8 valeurs, résultats à venir) ; **la carte thermique du Nasdaq 100, au design de Minotor** (`mtB_carte` ; demande de l'utilisateur, 29 octobre 2026 : « refais-moi
-la carte thermique du Nasdaq sur Mode Trading en t'appuyant sur notre design à nous » — elle remplace le dessin de TradingView sans
-leur logo, choisi le 18 octobre ; ni logo, ni lien, ni widget d'un autre site) : `api/marche q=ndx` relu chaque minute par `mtNdx`,
-rien quand la carte est masquée ; **posée à même le bloc**, sans cadre (la carte est à bords arrondis de 12 px, rien d'autre) ;
-**en tête, la largeur du marché** (`.mt-hm-larg`, `mtHmLargHTML` : « 46 en hausse · 54 en baisse », les nombres en vert et en rouge,
-puis leur **poids** — la part de la capitalisation en hausse, stable et en baisse — en barre pleine de 120 px, la bulle le dit en
-pour cent ; celle du secteur ouvert quand il l'est) ; **les secteurs** (`MT_HM_SECT`, la classification relevée chez TradingView,
-noms français : Technologie électronique, Services technologiques, Commerce de détail, Communications… ; `MT_HM_VAL` : le secteur
-de chaque valeur — une valeur inconnue, un nouvel entrant, va dans « Divers » ; Alphabet une seule fois, GOOGL, `mtHmValeurs`) ;
-le pavage « squarified » `mtPaver`, d'abord les secteurs (à 3 px du bord et 6 px l'un de l'autre : la place de l'anneau du
-survol) puis leurs valeurs ; chaque secteur sous son **en-tête** de 22 px « Technologie électronique › » (12 px demi-gras, le gris
-secondaire d'Apple `#98989D`, blanc au survol ; coupé en « Commerce de... › » puis « ... › », la place gardée sans nom quand il est
-trop étroit ; un secteur trop bas n'en a pas) ; **des cases arrondies** (6 px, 3 px sous 36 px de côté, 1,5 px sous 12) à 2 px
-l'une de l'autre ; **sept paliers pleins, ceux de la carte des séances des Statistiques** (`.c0` … `.c6`, pour les cases et la
-légende : `#FF453A` `#BB3932` `#5C2826`, l'équilibre au gris d'Apple `#3A3A3C` de −0,5 à +0,5 %, `#224F2E` `#2A9B47` `#30D158` ; le
-gris plutôt que l'orange : ±0,5 % n'est pas un zéro, et l'orange dit ce qui attend dans la salle) au pas `mtHmPas` (le plus petit
-de 0,5 / 1 / 1,5 / 2 / 2,5 / 3… qui couvre 95 % des variations du jour : −6,75 % … 6,75 % un jour agité, `mtHmCran`) ; **le symbole
-en demi-gras blanc et la variation dessous** (500, 0,86 em, blanc à 84 %), police de 24 / 18 / 14 / 12 / 11 px selon la taille de
-la case (« NVDA », « −1,43% », la variation coupée en « −5,0... » au besoin, mesurée au canevas à sa graisse, `mtHmCoupe`), une
-petite case garde le symbole seul — pas les petits logos des entreprises ; **la légende** en bas (`mtHmLegendeRendre`) : **une
-capsule de sept segments** à la couleur de leur palier, le libellé dedans (« −4,25% » … « 4,25% »), sept boutons `aria-pressed`,
-l'intervalle dans la bulle `data-tip` ; un clic **masque un palier** (le segment se vide, filet gris ; la carte se repave sans ses
-valeurs, `mtHmLegende`, `MT.carteV.cache`) ; **au survol**, la case cerclée de blanc (2 px), son secteur d'un anneau clair, et **la
-bulle de verre du bas** (`mtHmBulle`, le verre d'Apple : flou de 24 px, 16 px de rayon) : le symbole et le nom (« NVDA · NVIDIA »),
-puis, libellés en gris, « Variation −1,29% » (en vert ou en rouge), « Prix 226,32 $ », « Capitalisation 5 454 Md$ » (`mtHmCap` :
-en milliards de dollars) ; au doigt, la case touchée ; **un clic sur un en-tête (ou sur une case) ouvre le secteur en grand**
-(`mtHmOuvrir` : en tête « ‹ Tous » — une capsule grise — et le nom du secteur, sa largeur à côté ; ses seules valeurs ; « Tous » ou
-Échap, `mtHmEchap`, y ramènent, le focus revenant à l'en-tête) ; **+ / − / recadrer** à droite au survol, en capsules de verre (pas
-au doigt, `mtHmZoomer`) et ⌘ ou Ctrl + molette (le pincement d'un pavé tactile, `mtHmZoom` autour du pointeur, × 8 au plus)
-agrandissent la carte, qu'on fait glisser à la souris (la molette seule fait défiler la salle) ; état `MT.carteV = {sect, k, ox,
-oy, cache}`, remis à zéro à l'ouverture de la salle ; dessous « Carte Minotor · taille = capitalisation · couleur = variation du
-jour · mis à jour à … » ; `role=group` et un résumé pour un lecteur d'écran (valeurs, hausses, baisses, plus forte hausse et
-baisse ; les cases `aria-hidden`, les en-têtes des boutons) ; redessinée quand le bloc change de taille, `ResizeObserver` ;
-réduit, la source puis la légende et la largeur partent ; **en clair**, elle suit la salle : les paliers clairs de la carte des
-séances (`clair.css` : `#D70015` `#FF3B30` `#FBDCD9`, `#E5E5EA`, `#D6F3DF` `#2DA44E` `#1F7A35` ; les plus pâles en texte noir) ; **la Fed** et **les obligations US**, deux blocs à part (demande de l'utilisateur : « pour les obligations
+Nasdaq** (8 valeurs, résultats à venir) ; **la carte thermique** (`mtB_carte`, au design de Minotor : le Nasdaq 100 et six autres marchés, les logos
+des entreprises — note `trading-cartes`) ; **la Fed** et **les obligations US**, deux blocs à part (demande de l'utilisateur : « pour les obligations
 US fais-moi une section à part ») —
 **la Fed** (`mtB_fed`, framboise ; `mtFedProbaHTML` et `mtFedTrajHTML`, repris par la bibliothèque) : fourchette actuelle et taux effectif, la prochaine réunion (décision à 14 h à New York, « avec projections »),
 l'issue la plus probable en grand et hier, baisse / statu quo / hausse en barre neutre (gris bleuté, blanc, couleur du bloc :
@@ -261,7 +230,8 @@ wow, **tout visuel** (ni son ni vibration) :
   défaut ; 15 s, 45 s, 1 min, 2 min), la salle s'assombrit (voile flou, deux bandes de cinéma, trait de lumière) et un cadran
   géant prend le centre : les secondes (un battement par seconde, rouge sous 10 s, plus fort sous 3), un anneau qui se vide
   et 60 crans qui s'éteignent (ambre au-delà d'une minute), l'annonce et sa glose, **ce qu'elle fait d'habitude au Nasdaq**
-  (`mtNxCineNqHTML` : « Pour le Nasdaq · au-dessus des attentes ▼ plutôt défavorable · en dessous ▲ plutôt favorable »),
+  (`mtNxCineNqHTML` : « Pour le Nasdaq · au-dessus des attentes ▼ plutôt défavorable · en dessous ▲ plutôt favorable » ;
+  « ton ferme ▼ · ton accommodant ▲ » pour la Fed),
   prévu / précédent, la règle news des
   firmes des comptes en séance (`mtZones`, `mtZoneRegle` : « Alpha Zero 50K : sois flat de 14:28 à 14:32 (±2 min) ») et
   **ta stratégie** de l'équation pour les annonces (`mtStrategie` : tu coupes autour, flat de … à … / taille réduite /

@@ -864,7 +864,8 @@ function mtBibNdxLg(el,x,I,E,b){
     +'<div class="mt-st"><span>La répartition des variations</span></div>'
     +'<div class="mt-la-h" role="img" aria-label="'+esc(C.map(function(c){return c.c[2]+' : '+c.n}).join(', '))+'">'+C.map(function(c,i){return '<div><b>'+c.n+'</b><i class="'+(i<3?'neg':'pos')+'" style="height:'+Math.max(4,c.n/mx*100).toFixed(0)+'%"></i><span>'+c.c[2]+'</span></div>'}).join('')+'</div>'
     +'<div class="mt-st"><span>Les dix plus grosses valeurs</span><em>'+th+' sur 10 en hausse</em></div>'
-    +'<div class="mt-la-t">'+top.map(function(z){return '<span class="'+mtSigne(z.pct)+'" data-tip="'+esc(z.n+' : '+mtPct(z.pct))+'"><b>'+esc(z.s)+'</b><em>'+mtPct(z.pct,1)+'</em></span>'}).join('')+'</div>'
+    // Les dix plus grosses valeurs, chacune avec le logo de son entreprise (trading.js, mtLogoEnt : 31 octobre 2026).
+    +'<div class="mt-la-t">'+top.map(function(z){return '<span class="'+mtSigne(z.pct)+'" data-tip="'+esc(z.n+' : '+mtPct(z.pct))+'">'+(typeof mtLogoEnt==='function'?mtLogoEnt(z,20):'')+'<b>'+esc(z.s)+'</b><em>'+mtPct(z.pct,1)+'</em></span>'}).join('')+'</div>'
     +mtBibSrc('Nasdaq · '+n+' valeurs '+(d.date?'au '+esc(mtNdxDate(d.date)):'')+' · relu à '+mtHM(S.t));
 }
 // ── Les résultats à venir du Nasdaq 100 ──

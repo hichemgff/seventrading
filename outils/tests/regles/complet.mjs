@@ -1,7 +1,9 @@
 // Le fichier de règles complet de la console Firebase (firestore.rules, à côté : les règles publiées avant le 19 octobre
 // 2026, plus les messages privés, plus les mentions du 23 octobre 2026, plus la suspension d'un membre du 25 octobre 2026)
 // dans l'émulateur Firestore de Google : les 50 scénarios des conversations, 18 sur les mentions et le Pass publié, 35 sur
-// la suspension d'un membre et ce que les admins effacent, puis 28 contrôles des règles d'avant (131 en tout). Le jar cloud-firestore-emulator et @firebase/rules-unit-testing
+// la suspension d'un membre et ce que les admins effacent, puis 28 contrôles des règles d'avant (131 en tout) ; depuis le
+// 31 octobre 2026, le Pass : 77 sur le marché des traders (marche, marcheOffres) et 23 sur les clés secrètes (passCles), soit 231.
+// Le jar cloud-firestore-emulator et @firebase/rules-unit-testing
 // s'installent hors du dépôt, comme pour conversations.mjs :
 //   java -jar cloud-firestore-emulator-v1.19.8.jar --host=127.0.0.1 --port=8095   puis   node complet.mjs 8095 [fichier]
 // Pour arrêter l'émulateur : son numéro de processus (pas pkill -f : le motif tue le shell).
@@ -180,6 +182,145 @@ await t('un membre n’efface pas la place d’un autre',assertFails(deleteDoc(d
 await t('un admin efface ses records (defis)',assertSucceeds(deleteDoc(doc(ADM,'defis','alice'))));
 await t('un membre n’efface pas les records d’un autre',assertFails(deleteDoc(doc(C,'defis','alice'))));
 const nSus=ok+ko-nAvant2;
-console.log((ok)+' scénarios passent, '+ko+' échouent ('+nConv+' sur les messages privés, '+nMen+' sur les mentions et le Pass, '+nSus+' sur la suspension d’un membre, '+(ok+ko-nConv-nMen-nSus)+' sur les règles d’avant)');
+// Pass : le marché des traders (31 octobre 2026 ; outils/communaute/pass-marche.js) — les règles marche et marcheOffres,
+// vérifiées par l’analyste dans l’émulateur (ses 75 scénarios, repris tels quels ; le membre suspendu est zoe).
+const nAvantMk=ok+ko;
+const {writeBatch}=await import('firebase/firestore');
+const SUS=db('zoe'), J=864e5;
+const an=(x)=>Object.assign({v:1,vend:'alice',vps:'Alice',o:'c-or',t:'cadre',r:'legendaire',px:12000,cree:now,exp:now+7*J,etat:'ouvert'},x||{});
+await env.withSecurityRulesDisabled(async ctx=>{const d=ctx.firestore();
+  await setDoc(doc(d,'suspensions','zoe'),{etat:'suspendu',le:now,par:'hichemgff@gmail.com',raison:'x',fin:0});
+  // une annonce déjà expirée, une réservation déjà finie
+  await setDoc(doc(d,'marche','alice-exp'),an({o:'b-or',exp:now-1000}));
+  await setDoc(doc(d,'marche','alice-resfin'),an({o:'t-heros',res:{a:'bob',px:5000,fin:now-1000,oid:'o-vieux'}}));
+});
+console.log('— Le marché des traders : Mettre en vente');
+await t('mettre en vente un objet à son nom',assertSucceeds(setDoc(doc(A,'marche','alice-1'),an())));
+await t('… au nom d’un autre',assertFails(setDoc(doc(C,'marche','x1'),an())));
+await t('… déjà vendue',assertFails(setDoc(doc(A,'marche','alice-2'),an({etat:'vendu'}))));
+await t('… avec un acheteur',assertFails(setDoc(doc(A,'marche','alice-3'),an({ach:'bob'}))));
+await t('… un prix trop bas (5)',assertFails(setDoc(doc(A,'marche','alice-4'),an({px:5}))));
+await t('… un prix trop haut (200 000)',assertFails(setDoc(doc(A,'marche','alice-5'),an({px:200000}))));
+await t('… un prix à virgule',assertFails(setDoc(doc(A,'marche','alice-5b'),an({px:1200.5}))));
+await t('… plus de huit jours',assertFails(setDoc(doc(A,'marche','alice-6'),an({exp:now+9*J}))));
+await t('… un champ en trop',assertFails(setDoc(doc(A,'marche','alice-7'),an({pirate:1}))));
+await t('… un membre suspendu',assertFails(setDoc(doc(SUS,'marche','zoe-1'),an({vend:'zoe',vps:'Zoe'}))));
+await t('un visiteur ne lit pas le marché',assertFails(getDoc(doc(anon,'marche','alice-1'))));
+await t('un membre lit une annonce ouverte',assertSucceeds(getDoc(doc(C,'marche','alice-1'))));
+await t('lister les annonces ouvertes',assertSucceeds(getDocs(query(collection(C,'marche'),where('etat','==','ouvert'),limit(200)))));
+await t('lister ses propres annonces (Mes ventes)',assertSucceeds(getDocs(query(collection(A,'marche'),where('vend','==','alice')))));
+await t('lister tout le marché sans filtre',assertFails(getDocs(collection(C,'marche'))));
+await t('changer son prix',assertFails(updateDoc(doc(A,'marche','alice-1'),{px:9000})));
+console.log('— Le marché des traders : Acheter');
+const achat=(u,ps,px,x)=>Object.assign({etat:'vendu',ach:u,aps:ps,vendu:now,pxv:px},x||{});
+await t('acheter sa propre annonce',assertFails(updateDoc(doc(A,'marche','alice-1'),achat('alice','Alice',12000))));
+await t('acheter pour un autre',assertFails(updateDoc(doc(B,'marche','alice-1'),achat('carol','Carol',12000))));
+await t('acheter moins cher que le prix',assertFails(updateDoc(doc(B,'marche','alice-1'),achat('bob','Bob',100))));
+await t('acheter en changeant le prix',assertFails(updateDoc(doc(B,'marche','alice-1'),achat('bob','Bob',100,{px:100}))));
+await t('acheter et se dire réglé du même coup',assertFails(updateDoc(doc(B,'marche','alice-1'),achat('bob','Bob',12000,{ra:true}))));
+await t('un membre suspendu n’achète pas',assertFails(updateDoc(doc(SUS,'marche','alice-1'),achat('zoe','Zoe',12000))));
+await t('acheter avec un pseudo de 41 caractères',assertFails(updateDoc(doc(B,'marche','alice-1'),achat('bob','B'.repeat(41),12000))));
+await t('acheter avec un pseudo qui n’est pas un texte',assertFails(updateDoc(doc(B,'marche','alice-1'),achat('bob',{x:'B'.repeat(5000)},12000))));
+await t('acheter au prix affiché',assertSucceeds(updateDoc(doc(B,'marche','alice-1'),achat('bob','Bob',12000))));
+await t('l’acheter une deuxième fois (déjà vendue)',assertFails(updateDoc(doc(C,'marche','alice-1'),achat('carol','Carol',12000))));
+await t('acheter une annonce expirée',assertFails(updateDoc(doc(B,'marche','alice-exp'),achat('bob','Bob',12000))));
+await t('une annonce vendue : un tiers ne la lit plus',assertFails(getDoc(doc(C,'marche','alice-1'))));
+await t('… l’acheteur la lit',assertSucceeds(getDoc(doc(B,'marche','alice-1'))));
+await t('… le vendeur la lit',assertSucceeds(getDoc(doc(A,'marche','alice-1'))));
+await t('l’acheteur liste ses achats à régler',assertSucceeds(getDocs(query(collection(B,'marche'),where('ach','==','bob')))));
+await t('un tiers liste les achats de l’acheteur',assertFails(getDocs(query(collection(C,'marche'),where('ach','==','bob')))));
+await t('le vendeur se dit réglé à la place de l’acheteur (ra)',assertFails(updateDoc(doc(A,'marche','alice-1'),{ra:true})));
+await t('l’acheteur se dit réglé (ra)',assertSucceeds(updateDoc(doc(B,'marche','alice-1'),{ra:true})));
+await t('l’acheteur se dit réglé à la place du vendeur (rv)',assertFails(updateDoc(doc(B,'marche','alice-1'),{rv:true})));
+await t('l’effacer avant que le vendeur soit réglé',assertFails(deleteDoc(doc(B,'marche','alice-1'))));
+await t('le vendeur se dit réglé (rv)',assertSucceeds(updateDoc(doc(A,'marche','alice-1'),{rv:true})));
+await t('rouvrir une annonce vendue',assertFails(updateDoc(doc(A,'marche','alice-1'),{etat:'ouvert'})));
+await t('un tiers l’efface',assertFails(deleteDoc(doc(C,'marche','alice-1'))));
+await t('réglée des deux côtés : le vendeur l’efface',assertSucceeds(deleteDoc(doc(A,'marche','alice-1'))));
+console.log('— Le marché des traders : Retirer');
+await t('mettre en vente un autre objet',assertSucceeds(setDoc(doc(A,'marche','alice-8'),an({o:'b-pourpre',px:15000}))));
+await t('un autre la retire',assertFails(updateDoc(doc(B,'marche','alice-8'),{etat:'retire'})));
+await t('le vendeur la retire',assertSucceeds(updateDoc(doc(A,'marche','alice-8'),{etat:'retire'})));
+await t('acheter une annonce retirée',assertFails(updateDoc(doc(B,'marche','alice-8'),achat('bob','Bob',15000))));
+await t('la rouvrir',assertFails(updateDoc(doc(A,'marche','alice-8'),{etat:'ouvert'})));
+await t('un tiers ne lit plus une annonce retirée',assertFails(getDoc(doc(C,'marche','alice-8'))));
+await t('le vendeur efface son annonce retirée',assertSucceeds(deleteDoc(doc(A,'marche','alice-8'))));
+console.log('— Le marché des traders : Les offres');
+await t('mettre en vente (pour les offres)',assertSucceeds(setDoc(doc(A,'marche','alice-9'),an({o:'k-minotaure',px:10000}))));
+const of=(x)=>Object.assign({de:'bob',dps:'Bob',a:'alice',lid:'alice-9',o:'k-minotaure',px:8000,cree:now,etat:'ouverte'},x||{});
+await t('faire une offre',assertSucceeds(setDoc(doc(B,'marcheOffres','o1'),of())));
+await t('une offre au prix affiché ou plus',assertFails(setDoc(doc(B,'marcheOffres','o2'),of({px:10000}))));
+await t('une offre au nom d’un autre',assertFails(setDoc(doc(C,'marcheOffres','o3'),of())));
+await t('une offre sur sa propre annonce',assertFails(setDoc(doc(A,'marcheOffres','o4'),of({de:'alice',dps:'Alice'}))));
+await t('une offre au mauvais vendeur',assertFails(setDoc(doc(B,'marcheOffres','o5'),of({a:'carol'}))));
+await t('une offre déjà acceptée',assertFails(setDoc(doc(B,'marcheOffres','o6'),of({etat:'acceptee'}))));
+await t('une offre avec un champ en trop',assertFails(setDoc(doc(B,'marcheOffres','o7'),of({pirate:1}))));
+await t('un tiers ne lit pas l’offre',assertFails(getDoc(doc(C,'marcheOffres','o1'))));
+await t('le vendeur la lit',assertSucceeds(getDoc(doc(A,'marcheOffres','o1'))));
+await t('le vendeur liste les offres reçues',assertSucceeds(getDocs(query(collection(A,'marcheOffres'),where('a','==','alice')))));
+await t('l’auteur liste ses offres',assertSucceeds(getDocs(query(collection(B,'marcheOffres'),where('de','==','bob')))));
+await t('l’auteur accepte sa propre offre',assertFails(updateDoc(doc(B,'marcheOffres','o1'),{etat:'acceptee'})));
+await t('l’auteur change son prix',assertFails(updateDoc(doc(B,'marcheOffres','o1'),{px:9000})));
+await t('réserver l’annonce sans avoir accepté l’offre',assertFails(updateDoc(doc(A,'marche','alice-9'),{res:{a:'bob',px:8000,fin:now+J,oid:'o1'}})));
+const acc=(res)=>{const b=writeBatch(A);b.update(doc(A,'marcheOffres','o1'),{etat:'acceptee'});b.update(doc(A,'marche','alice-9'),{res});return b.commit()};
+await t('accepter en réservant pour un autre que l’auteur',assertFails(acc({a:'carol',px:8000,fin:now+J,oid:'o1'})));
+await t('accepter en réservant à un autre prix',assertFails(acc({a:'bob',px:1000,fin:now+J,oid:'o1'})));
+await t('accepter en réservant plus de 25 h',assertFails(acc({a:'bob',px:8000,fin:now+3*J,oid:'o1'})));
+await t('accepter : l’offre acceptée et l’annonce réservée 24 h à son auteur',assertSucceeds(acc({a:'bob',px:8000,fin:now+J,oid:'o1'})));
+await t('réservée : un tiers ne l’achète pas au prix affiché',assertFails(updateDoc(doc(C,'marche','alice-9'),achat('carol','Carol',10000))));
+await t('réservée : l’auteur ne l’achète pas au prix affiché',assertFails(updateDoc(doc(B,'marche','alice-9'),achat('bob','Bob',10000))));
+await t('réservée : l’auteur l’achète au prix de son offre',assertSucceeds(updateDoc(doc(B,'marche','alice-9'),achat('bob','Bob',8000))));
+await t('une réservation finie : un tiers achète au prix affiché',assertSucceeds(updateDoc(doc(C,'marche','alice-resfin'),achat('carol','Carol',12000))));
+await t('une offre sur une annonce fermée',assertFails(setDoc(doc(C,'marcheOffres','o8'),of({de:'carol',dps:'Carol',px:5000}))));
+await t('mettre en vente (pour retirer une offre)',assertSucceeds(setDoc(doc(A,'marche','alice-10'),an({o:'c-olympe',px:30000}))));
+await t('faire une autre offre',assertSucceeds(setDoc(doc(B,'marcheOffres','o9'),of({lid:'alice-10',o:'c-olympe',px:20000}))));
+await t('le vendeur « retire » l’offre de l’auteur',assertFails(updateDoc(doc(A,'marcheOffres','o9'),{etat:'annulee'})));
+await t('l’auteur retire son offre',assertSucceeds(updateDoc(doc(B,'marcheOffres','o9'),{etat:'annulee'})));
+await t('la rouvrir',assertFails(updateDoc(doc(B,'marcheOffres','o9'),{etat:'ouverte'})));
+await t('l’auteur efface son offre',assertSucceeds(deleteDoc(doc(B,'marcheOffres','o9'))));
+const nMk=ok+ko-nAvantMk;
+// fin Pass : le marché des traders
+// Pass : les clés secrètes (31 octobre 2026, outils/communaute/pass-cles.js) — 23 scénarios : un admin crée, liste, prolonge, efface ;
+// un membre lit une clé par son code (jamais la liste) et l'utilise une fois, avant sa fin, tant qu'il en reste ; rien d'autre.
+const nAvantCles=ok+ko;
+console.log('— Le Pass : les clés secrètes (passCles)');
+{
+  const J=864e5, FAB=db('fabien');
+  await env.withSecurityRulesDisabled(async ctx=>{const d=ctx.firestore();
+    await setDoc(doc(d,'suspensions','fabien'),{etat:'suspendu',le:now,par:'hichemgff@gmail.com',raison:'x',fin:0});
+    await setDoc(doc(d,'passCles','VIEILLE'),{r:{dr:500},max:10,n:0,fin:now-1000,pris:{},cree:now-J,par:'hichemgff@gmail.com',note:''});
+    await setDoc(doc(d,'passCles','PLEINE'),{r:{dr:500},max:1,n:1,fin:now+J,pris:{zed:now},cree:now,par:'hichemgff@gmail.com',note:''});
+    await setDoc(doc(d,'passCles','LIVE3'),{r:{co:'minotaure',n:5},max:3,n:0,fin:now+J,pris:{},cree:now,par:'hichemgff@gmail.com',note:''});
+  });
+  const cle=(x)=>Object.assign({r:{co:'or',n:1},max:50,n:0,fin:now+30*J,pris:{},cree:now,par:'hichemgff@gmail.com',note:'Live du 31 octobre'},x||{});
+  await t('un admin crée une clé',assertSucceeds(setDoc(doc(ADM,'passCles','ARIANE7KQ'),cle())));
+  await t('un membre crée une clé',assertFails(setDoc(doc(B,'passCles','PIRATE1'),cle({par:'bob'}))));
+  await t('un admin crée une clé déjà utilisée',assertFails(setDoc(doc(ADM,'passCles','X2'),cle({n:3}))));
+  await t('un admin crée une clé avec un champ en trop',assertFails(setDoc(doc(ADM,'passCles','X3'),cle({g:500}))));
+  await t('un admin crée une clé pour 0 trader',assertFails(setDoc(doc(ADM,'passCles','X4'),cle({max:0}))));
+  await t('un visiteur ne lit pas une clé',assertFails(getDoc(doc(anon,'passCles','ARIANE7KQ'))));
+  await t('un membre lit une clé par son code',assertSucceeds(getDoc(doc(B,'passCles','ARIANE7KQ'))));
+  await t('un membre vérifie un code inconnu',assertSucceeds(getDoc(doc(B,'passCles','INCONNU9'))));
+  await t('un membre liste les clés',assertFails(getDocs(collection(B,'passCles'))));
+  await t('un admin liste les clés',assertSucceeds(getDocs(collection(ADM,'passCles'))));
+  await t('utiliser une clé',assertSucceeds(updateDoc(doc(B,'passCles','ARIANE7KQ'),{n:1,'pris.bob':now})));
+  await t('l’utiliser une deuxième fois',assertFails(updateDoc(doc(B,'passCles','ARIANE7KQ'),{n:2,'pris.bob':now+1})));
+  await t('l’utiliser au nom d’un autre',assertFails(updateDoc(doc(C,'passCles','ARIANE7KQ'),{n:2,'pris.zoe':now})));
+  await t('compter deux usages d’un coup',assertFails(updateDoc(doc(C,'passCles','ARIANE7KQ'),{n:3,'pris.carol':now})));
+  await t('changer sa récompense',assertFails(updateDoc(doc(C,'passCles','ARIANE7KQ'),{n:2,'pris.carol':now,r:{dr:999999}})));
+  // relecture du 31 octobre 2026 : sans sa propre clé dans pris, un membre comptait des usages jusqu'à épuiser la clé d'un live ;
+  // une chaîne d'un mégaoctet dans pris remplissait le document (plus personne ne s'y inscrivait)
+  await t('compter un usage sans s’inscrire',assertFails(updateDoc(doc(C,'passCles','ARIANE7KQ'),{n:2})));
+  await t('s’inscrire avec autre chose qu’une heure',assertFails(updateDoc(doc(C,'passCles','LIVE3'),{n:1,'pris.carol':'x'.repeat(2000)})));
+  await t('une clé finie',assertFails(updateDoc(doc(C,'passCles','VIEILLE'),{n:1,'pris.carol':now})));
+  await t('une clé épuisée',assertFails(updateDoc(doc(C,'passCles','PLEINE'),{n:2,'pris.carol':now})));
+  await t('un membre suspendu',assertFails(updateDoc(doc(FAB,'passCles','ARIANE7KQ'),{n:2,'pris.fabien':now})));
+  await t('un membre efface une clé',assertFails(deleteDoc(doc(C,'passCles','ARIANE7KQ'))));
+  await t('un admin prolonge une clé',assertSucceeds(updateDoc(doc(ADM,'passCles','ARIANE7KQ'),{fin:now+60*J})));
+  await t('un admin efface une clé',assertSucceeds(deleteDoc(doc(ADM,'passCles','ARIANE7KQ'))));
+}
+const nCles=ok+ko-nAvantCles;
+// Pass : fin des clés secrètes
+console.log((ok)+' scénarios passent, '+ko+' échouent ('+nConv+' sur les messages privés, '+nMen+' sur les mentions et le Pass, '+nSus+' sur la suspension d’un membre, '+nMk+' sur le marché des traders, '+nCles+' sur les clés secrètes du Pass, '+(ok+ko-nConv-nMen-nSus-nMk-nCles)+' sur les règles d’avant)');
 await env.cleanup();
 process.exit(ko?1:0);

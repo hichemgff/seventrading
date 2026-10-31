@@ -738,9 +738,9 @@ function mtPlanHTML(){
   var P=mtPlan();
   if(P.etat!=='posee'){
     var br=P.etat==='brouillon';
-    return '<div class="mt-pj vide"><span class="mt-pj-i">'+mtIco('cible')+'</span><div class="mt-pj-l"><b>'+(br?'Ton équation du jour est commencée':'Ton équation du jour n’est pas posée')+'</b>'
-      +'<span>'+(br?(P.nb?P.nb+' paramètre'+(P.nb>1?'s':'')+' sur '+P.n+' · ':'')+'pose-la pour que ton plan s’affiche ici.':'Ton feu, ta taille et ta branche pour chaque compte s’afficheront ici, et sur tes comptes.')+'</span></div>'
-      +'<div class="mt-pj-a"><button type="button" class="mt-bt or" onclick="mtEquation()">'+mtIco('cible')+'<span>'+(br?'La terminer':'Poser mon équation')+'</span></button></div></div>';
+    return '<div class="mt-pj vide"><span class="mt-pj-i">'+mtIco('cible')+'</span><div class="mt-pj-l"><b>'+(br?'Ton plan du jour est commencé':'Ton plan du jour n’est pas validé')+'</b>'
+      +'<span>'+(br?(P.nb?P.nb+' paramètre'+(P.nb>1?'s':'')+' sur '+P.n+' · ':'')+'valide-le pour qu’il s’affiche ici.':'Ton feu, ta taille et ta branche pour chaque compte s’afficheront ici, et sur tes comptes.')+'</span></div>'
+      +'<div class="mt-pj-a"><button type="button" class="mt-bt or" onclick="mtEquation()">'+mtIco('cible')+'<span>'+(br?'Le terminer':'Valider mon plan')+'</span></button></div></div>';
   }
   var F=typeof EQ_FEUX!=='undefined'&&P.feu?EQ_FEUX[P.feu]:null,f=P.f;
   var cles=Object.keys(f.cpt||{}).filter(function(n){return !!mtCompte(n)}),R=cles.map(function(n){return mtPlanCompte(P,n)}).filter(Boolean);
@@ -753,8 +753,8 @@ function mtPlanHTML(){
     var hs=R.map(function(r){return r.heure}).filter(Boolean);if(!hs.length&&f.eq&&f.eq.heure)hs=[String(f.eq.heure).split(' — ')[0]];
     if(hs.length)L.push(hs.every(function(h){return h===hs[0]})?esc(hs[0]):'heures selon le compte');
   }else L.push('<b>aucune entrée</b> : la meilleure position est de ne pas en avoir');
-  return '<div class="mt-pj '+(P.feu||'')+'"><span class="mt-pj-feu" aria-hidden="true"><i></i></span><div class="mt-pj-l"><b>'+(F?esc(F.nom):'Équation posée')+(F?' · '+esc(F.taille):'')+'</b>'
-      +'<span>'+(P.s!=null?P.s+'/'+P.max+' · ':'')+'posée à '+mtHM(f.posee)+(L.length?' · '+L.join(' · '):'')+'</span></div>'
+  return '<div class="mt-pj '+(P.feu||'')+'"><span class="mt-pj-feu" aria-hidden="true"><i></i></span><div class="mt-pj-l"><b>'+(F?esc(F.nom):'Plan validé')+(F?' · '+esc(F.taille):'')+'</b>'
+      +'<span>'+(P.s!=null?P.s+'/'+P.max+' · ':'')+'validé à '+mtHM(f.posee)+(L.length?' · '+L.join(' · '):'')+'</span></div>'
     +'<div class="mt-pj-a">'+(R.length&&mtBlocVu('comptes')?'<button type="button" class="mt-bt" onclick="mtAller(\'comptes\')">Compte par compte</button>':'')
       +'<button type="button" class="mt-bt" onclick="mtEquation()">'+mtIco('cible')+'<span>Revoir</span></button></div></div>';
 }

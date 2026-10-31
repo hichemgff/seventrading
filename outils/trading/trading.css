@@ -170,7 +170,6 @@ html.v2-calme .mt-pil.mt-pil-dir i{animation:none}
 .vert{color:var(--mt-vert-t)}.ambre{color:var(--mt-ambre-t)}.rouge{color:var(--mt-rouge-t)}.gris{color:var(--mt-mu2)}
 #mt .pos{color:var(--mt-vert)!important}#mt .neg{color:var(--mt-rouge)!important}
 .mt-pt{display:inline-block;flex:0 0 auto;width:8px;height:8px;border-radius:50%;background:var(--mt-c,#fff);vertical-align:middle}
-.mt-pt.fort{background:var(--mt-rouge)}.mt-pt.moyen{background:var(--mt-ambre)}
 
 /* ── Le bandeau des marchés ── */
 .mt-tick{position:sticky;top:66px;z-index:15;height:42px;display:flex;align-items:center;overflow:hidden;background:rgba(5,5,6,.82);border-bottom:1px solid var(--mt-ln);
@@ -449,9 +448,22 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
   .mt-ch-det>.mt-zones{padding-top:0;border-top:0}
 }
 /* ── Le calendrier (api/agenda), jour par jour (dans le bloc du chrono) ──
-   Les jours en pastilles (lettre, date, un point rouge par annonce forte), le bouton des filtres et son panneau,
-   puis la liste du jour : heure, impact, devise, annonce et sa glose, réel / prévu / précédent. La prochaine annonce
-   est mise en avant (avec son compte à rebours), les passées s'éteignent, une ligne marque « maintenant ». */
+   Les jours en pastilles (lettre, date, un point rouge par annonce forte), les rangées « Pays » et « Impact » toujours
+   visibles, puis la liste du jour : heure, impact, pays, annonce et sa glose, réel / prévu / précédent. La prochaine annonce
+   est mise en avant (avec son compte à rebours), les passées s'éteignent, une ligne marque « maintenant ».
+   L'impact en rouge, orange et jaune (demande de l'utilisateur, 31 octobre 2026 : « mettre le niveau d'importance rouge,
+   orange ou jaune ») : une exception voulue aux couleurs de l'app — le rouge des pertes, l'orange d'Apple (pas l'orange
+   maison de l'attente), un jaune qui n'est jamais l'or de la marque —, en barres de niveau (3, 2, 1) pour se lire sans les
+   couleurs ; le férié en gris. Le mode clair a ses valeurs (clair.css). */
+#mt{--mt-imp-fort:#FF453A;--mt-imp-moyen:#FF9F0A;--mt-imp-faible:#FFD60A;--mt-imp-vide:rgba(237,237,237,.16);--mt-imp-ferie:rgba(237,237,237,.6)}
+.mt-imp{display:block;width:14px;height:12px;flex:none;stroke:none}
+.mt-imp rect{fill:var(--mt-imp-vide)}
+.mt-imp.fort rect.on{fill:var(--mt-imp-fort)}
+.mt-imp.moyen rect.on{fill:var(--mt-imp-moyen)}
+.mt-imp.faible rect.on{fill:var(--mt-imp-faible)}
+.mt-imp.ferie rect{fill:none}
+.mt-chip .mt-imp{stroke:none;fill:none;width:13px;height:11px}
+.mt-imp.ferie,.mt-chip .mt-imp.ferie{fill:none;stroke:var(--mt-imp-ferie);stroke-width:1.4}
 .mt-cal-st>svg{width:14px;height:14px;fill:none;stroke:var(--mt-ct);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;order:-1}
 .mt-cj{display:flex;align-items:stretch;gap:6px}
 .mt-cj-fl{all:unset;box-sizing:border-box;cursor:pointer;flex:0 0 auto;width:30px;border-radius:10px;display:grid;place-items:center;color:var(--mt-mu);
@@ -470,34 +482,60 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
 .mt-cj-d:hover{background:rgba(255,255,255,.04)}
 .mt-cj-d.on{background:color-mix(in srgb,var(--mt-c) 16%,rgba(255,255,255,.04));border-color:color-mix(in srgb,var(--mt-c) 55%,transparent)}
 .mt-cj-d.on small,.mt-cj-d.on b{color:#fff}
-.mt-cj-d:focus-visible,.mt-cj-fl:focus-visible,.mt-cf-b:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
+.mt-cj-d:focus-visible,.mt-cj-fl:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
+/* Un jour : sa rangée défile (overflow) et coupe ce qui sort de ses 2 px de marge — l'anneau (2 px) s'y tient, collé au jour. */
+html.v2 #mt .mt-cj-l .mt-cj-d:focus-visible{outline-offset:0!important}
 .mt-cj-p{display:flex;gap:3px;height:6px;margin-top:3px}
-.mt-cj-p i{width:5px;height:5px;border-radius:50%;background:var(--mt-rouge)}
-/* Les filtres : un bouton qui dit ce qui est montré ; le panneau des pastilles (impact, devises). */
-.mt-cf{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;margin:12px 0 8px}
-.mt-cf-b{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:7px;min-height:30px;max-width:100%;padding:0 10px 0 11px;border-radius:999px;font-size:12.5px;color:var(--mt-tx);
-  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);transition:border-color .15s,background .15s}
-.mt-cf-b>svg{flex:0 0 auto;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
-.mt-cf-b>span{font-weight:600}
-.mt-cf-b em{font-style:normal;color:var(--mt-mu);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mt-cf-b:hover,.mt-cf-b.on{border-color:color-mix(in srgb,var(--mt-c) 55%,rgba(255,255,255,.12))}
-.mt-cf-b.on{background:color-mix(in srgb,var(--mt-c) 12%,rgba(255,255,255,.03))}
-.mt-cf-j{font-size:12px;color:var(--mt-mu);white-space:nowrap}
-.mt-cf-j::first-letter{text-transform:uppercase}
-.mt-cf-p{display:flex;flex-direction:column;gap:10px;margin:0 0 12px;padding:12px 14px;border-radius:14px;background:rgba(0,0,0,.24);border:1px solid rgba(255,255,255,.07)}
-.mt-cf-g{display:flex;align-items:flex-start;gap:10px}
-.mt-cf-g>span{flex:0 0 58px;padding-top:6px;font-size:11.5px;font-weight:600;color:var(--mt-mu2)}
-.mt-cf-g>div{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
-.mt-cf-c{height:28px;padding:0 10px;font-size:12px}
-.mt-cf-c.dev{font-family:var(--v-mono,'Geist Mono',ui-monospace,monospace);font-size:11.5px;letter-spacing:.02em}
-.mt-pt.faible{background:rgba(237,237,237,.42)}
-.mt-pt.ferie{background:transparent;border:1.5px solid rgba(237,237,237,.6)}
-/* La liste du jour : un tableau aligné ; la colonne « Réel » n'apparaît qu'une fois des chiffres tombés. */
-.mt-cal{--cal:44px 8px 34px minmax(0,1fr) 54px 54px 54px}
-.mt-cal:not(.avec-reel){--cal:44px 8px 34px minmax(0,1fr) 54px 54px}
+.mt-cj-p i{width:5px;height:5px;border-radius:50%;background:var(--mt-imp-fort)}
+/* Le titre : « Le calendrier » ne se coupe jamais. Quand la place manque, le filet cède d'abord, puis le jour de la
+   semaine part (sous 300 px de bloc : sa pastille le dit) ; la date ne se coupe qu'en dernier recours. */
+.mt-cal-st>span{flex:none}
+.mt-cal-st::after{min-width:0}
+.mt-cal-st>em{white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+@container mtb (max-width:299px){.mt-cal-sj{display:none}}
+/* Les rangées « Pays » et « Impact », toujours visibles (demande de l'utilisateur, 31 octobre 2026 : « améliorer le filtrage
+   par pays qu'il soit plus visible ») : chacune une barre de pastilles — un drapeau, son code et le nombre d'annonces du jour ;
+   les barres de l'impact et son nom — qui défile au doigt quand la place manque (ce qui dépasse s'efface en fondu, et des
+   flèches de verre le font venir à la souris) ; son nom à gauche dans un bloc assez large ; côte à côte dans un bloc large. */
+.mt-cal-flt{display:flex;flex-direction:column;gap:4px;margin:10px 0 8px}
+.mt-cal-pays,.mt-cal-imp{position:relative;display:flex;align-items:center;gap:8px;min-width:0}
+.mt-cal-lbl{flex:0 0 50px;font-size:11.5px;font-weight:600;color:var(--mt-mu2)}
+.mt-cal-rail{flex:1 1 auto;min-width:0;display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scroll-padding-inline:22px;
+  scrollbar-width:none;padding:3px}
+.mt-cal-rail::-webkit-scrollbar{display:none}
+.mt-cal-rail.d-d{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 18px),transparent)}
+.mt-cal-rail.d-g{-webkit-mask-image:linear-gradient(90deg,transparent,#000 18px);mask-image:linear-gradient(90deg,transparent,#000 18px)}
+.mt-cal-rail.d-g.d-d{-webkit-mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent)}
+.mt-cal-chip{flex:none;scroll-snap-align:start;height:30px;padding:0 10px 0 8px;gap:6px}
+.mt-cal-chip b{font-family:var(--v-mono,'Geist Mono',ui-monospace,monospace);font-size:11.5px;font-weight:600;letter-spacing:.02em}
+.mt-cal-chip em{font-style:normal;font-size:11px;font-weight:600;color:var(--mt-mu2);font-variant-numeric:tabular-nums}
+.mt-cal-chip.on em{color:rgba(255,255,255,.72)}
+.mt-cal-chip.vide:not(.on){color:var(--mt-mu2)}
+.mt-cal-chip.vide:not(.on) .mt-drap{opacity:.5}
+#mt .mt-cal-rail .mt-cal-chip:focus-visible{outline:2px solid var(--mt-ct);outline-offset:1px}
+/* L'anneau du focus (2 px, le blanc de la couche v2) tient dans les 3 px de marge de la rangée, qui coupe tout ce qui en
+   sort (overflow) : la règle globale de v2 (décalage de 3 px, !important) le couperait en haut et en bas. */
+html.v2 #mt .mt-cal-rail .mt-cal-chip:focus-visible{outline-offset:1px!important}
+/* À la souris, une rangée qui dépasse montre au survol une flèche de verre de chaque côté où il reste des pastilles. */
+.mt-cal-fl{position:absolute;top:50%;z-index:2;box-sizing:border-box;width:26px;height:26px;margin-top:-13px;border-radius:50%;display:none;place-items:center;cursor:pointer;color:#F5F5F7;
+  background:rgba(30,30,32,.8);-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);border:1px solid rgba(255,255,255,.12)}
+.mt-cal-fl:hover{background:rgba(58,58,60,.88)}
+.mt-cal-fl svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.mt-cal-fl.g{left:0}.mt-cal-fl.d{right:0}
+@media (hover:hover) and (pointer:fine){
+  :is(.mt-cal-pays,.mt-cal-imp):hover>.mt-cal-rail.d-g~.mt-cal-fl.g,:is(.mt-cal-pays,.mt-cal-imp):hover>.mt-cal-rail.d-d~.mt-cal-fl.d{display:grid}
+}
+/* Le drapeau (une image : jamais un emoji) et le globe de « Monde ». */
+.mt-drap{display:block;width:18px;height:12px;border-radius:2.5px;flex:none;outline:.5px solid rgba(255,255,255,.22);outline-offset:-.5px}
+.mt-glo{display:block;width:16px;height:16px;margin:0 1px;flex:none;fill:none;stroke:var(--mt-mu);stroke-width:1.6}
+/* La liste du jour : un tableau aligné ; la colonne « Réel » n'apparaît qu'une fois des chiffres tombés. La colonne du pays
+   (56 px) tient le drapeau et son code, et le globe avec « Monde » en entier (32 px de texte à côté des 21 du globe). */
+.mt-cal{--cal:44px 14px 56px minmax(0,1fr) 54px 54px 54px}
+.mt-cal:not(.avec-reel){--cal:44px 14px 56px minmax(0,1fr) 54px 54px}
 .mt-cal:not(.avec-reel) .rl{display:none}
 .mt-cal-th,.mt-cal li{display:grid;grid-template-columns:var(--cal);align-items:center;column-gap:9px}
 .mt-cal-th{padding:0 8px 6px;font-size:11px;color:var(--mt-mu2)}
+.mt-cal-th>:nth-child(3){white-space:nowrap}
 .mt-cal-th>:nth-child(n+5){text-align:right}
 .mt-cal ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 .mt-cal li{position:relative;min-height:44px;padding:6px 8px;border-top:1px solid var(--mt-ln2);border-radius:0}
@@ -505,16 +543,17 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
 .mt-cal time{display:flex;flex-direction:column;font-size:12.5px;font-weight:600;color:#fff;white-space:nowrap;line-height:1.25}
 .mt-cal time small{font-size:11px;font-weight:600;color:var(--mt-ct)}
 .mt-cal-fe{font-size:11px;font-weight:600;color:var(--mt-mu)}
-.mt-cal-i{box-sizing:border-box;width:8px;height:8px;border-radius:50%;background:rgba(237,237,237,.42)}
-.mt-cal li.fort .mt-cal-i{background:var(--mt-rouge)}
-.mt-cal li.moyen .mt-cal-i{background:var(--mt-ambre)}
-.mt-cal li.ferie .mt-cal-i{background:transparent;border:1.5px solid rgba(237,237,237,.6)}
-.mt-cal-d{font-family:var(--v-mono,'Geist Mono',ui-monospace,monospace);font-size:10.5px;font-weight:600;text-align:center;padding:2px 0;border-radius:6px;color:var(--mt-mu);background:rgba(255,255,255,.06)}
+/* L'impact (le glyphe en barres) et le pays : son drapeau et son code (le drapeau seul dans un bloc étroit) ; au-dessus du
+   bouton de la ligne pour que sa bulle se lise, un clic dessus ouvre l'annonce comme le reste de la ligne. */
+.mt-cal-i{display:flex;align-items:center}
+.mt-cal-d{position:relative;z-index:1;display:flex;align-items:center;gap:5px;min-width:0;cursor:pointer}
+.mt-cal-d code{font-family:var(--v-mono,'Geist Mono',ui-monospace,monospace);font-size:10.5px;font-weight:600;color:var(--mt-mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mt-cal li:has(>.mt-cal-d:hover){background:rgba(255,255,255,.035)}
 .mt-cal-t{min-width:0}
 .mt-cal-t b{display:block;font-size:13px;font-weight:500;color:var(--mt-tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mt-cal-t small{display:block;font-size:11.5px;color:var(--mt-mu2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mt-cal li.fort .mt-cal-t b{color:#fff;font-weight:600}
-.mt-cal li.fort .mt-cal-d{color:#fff;background:rgba(255,255,255,.1)}
+.mt-cal li.fort .mt-cal-d code{color:#fff}
 .mt-cal li.faible .mt-cal-t b{color:var(--mt-mu);font-weight:400}
 .mt-cal-v,.mt-cal-r{font-style:normal;text-align:right;white-space:nowrap;font-size:12.5px;color:var(--mt-mu)}
 .mt-cal-r{font-size:13px;font-weight:600;color:#fff}
@@ -842,6 +881,26 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
    du bas ; la légende, une capsule de sept segments. Les textes des cases sont mesurés au canevas pour tenir dans leur case. */
 .mt-carte{position:relative;height:460px;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;min-width:0;
   color:#F5F5F7;line-height:normal;container:mtcarte/inline-size}
+/* Le marché de la carte (31 octobre 2026) : en tête, un sélecteur segmenté d'Apple (la piste grise, le pouce gris, comme les
+   unités de temps de la bibliothèque) ; il défile au doigt quand la place manque, ses bords qui cachent un marché en fondu ; le
+   nom court dans un bloc étroit, le nom entier dans un bloc large. Position relative : les boutons se mesurent dans le sélecteur
+   (mtHmMkPoser garde le marché choisi en vue). */
+.mt-hm-mk-w{position:relative;flex:none;display:flex;min-width:0;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin:-3px -4px 9px;padding:3px 4px}
+.mt-hm-mk-w::-webkit-scrollbar{display:none}
+.mt-hm-mk-w.d-d{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.mt-hm-mk-w.d-g{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px);mask-image:linear-gradient(90deg,transparent,#000 28px)}
+.mt-hm-mk-w.d-g.d-d{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
+#mt .mt-hm-mk{flex:none;background:rgba(118,118,128,.24);border-color:transparent}
+#mt .mt-hm-mk button{height:26px;padding:0 10px;font-size:12.5px;color:rgba(235,235,245,.86);font-weight:500;transition:background .25s cubic-bezier(.2,.8,.2,1),color .2s}
+#mt .mt-hm-mk button:hover:not(.on){background:rgba(255,255,255,.05);color:#fff}
+#mt .mt-hm-mk button.on{background:#5C5C61;color:#fff;font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 .5px rgba(255,255,255,.06)}
+.mt-hm-mk button .l{display:none}
+@container mtb (min-width:560px){.mt-hm-mk button .c{display:none}.mt-hm-mk button .l{display:inline}}
+/* Au doigt : 40 px de haut et de large au moins ; serrés, les sept marchés tiennent sur la largeur d'un téléphone (390 px). */
+@media (max-width:860px){#mt .mt-hm-mk button{height:40px;min-width:40px;padding:0 6px;justify-content:center}}
+/* La séance de la place, en tête de la légende (« Séance de Séoul fermée · variation de la dernière séance · rouvre lundi à 01:00 »). */
+.mt-hm-se{display:block;color:var(--mt-mu)}
+.mt-hm-se:empty{display:none}
 #mt.colonne .mt-carte{height:380px}
 .mt-carte.mt-carte-att{align-items:center;justify-content:center}
 .mt-hm-tete{flex:none;display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;min-height:28px;min-width:0}
@@ -854,6 +913,11 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
 .mt-hm-tous:focus-visible{outline:2px solid #fff;outline-offset:1px}
 .mt-hm-sn{font-size:15px;font-weight:600;color:#F5F5F7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .mt-hm-larg{display:flex;align-items:center;gap:12px;min-width:0}
+/* L'état de la séance de la place, au bout de la ligne (31 octobre 2026) : une capsule grise (« Ouvert », « En pause »,
+   « Fermé ») ; sa phrase entière dans la bulle et dans la légende. */
+.mt-hm-st{margin-left:auto;flex:none;display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:11px;background:#2C2C2E;
+  font-size:11.5px;font-weight:500;color:rgba(235,235,245,.78);white-space:nowrap}
+.mt-hm-st:empty{display:none}
 .mt-hm-larg:empty{display:none}
 .mt-hm-lt{font-size:12.5px;color:#98989D;white-space:nowrap;font-variant-numeric:tabular-nums}
 .mt-hm-lt b{font-weight:600}
@@ -883,16 +947,27 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
 .mt-hm-t b{font-weight:600}
 .mt-hm-t i{font-style:normal;font-weight:500;font-size:.86em;margin-top:.18em;color:rgba(255,255,255,.84)}
 .mt-hm-t:hover{outline:2px solid #fff;outline-offset:-2px}
+/* Les logos des entreprises (31 octobre 2026) : une pastille ronde blanche, le logo dedans (à 8 % du bord) ; un monogramme gris
+   quand il manque ; au-dessus du symbole, à sa gauche (.mt-hm-l1) ou seul dans la case. Il paraît en fondu la première fois
+   seulement (un logo déjà chargé arrive avec .ok) ; le mouvement réduit coupe le fondu (html.v2-calme #mt *). */
+.mt-hm-lgo{display:block;flex:none;box-sizing:border-box;width:var(--d);height:var(--d);margin:0 0 calc(var(--d)*.16);padding:calc(var(--d)*.08);border-radius:50%;
+  background:#fff;object-fit:contain;opacity:0;transition:opacity .2s;pointer-events:none;-webkit-user-drag:none;-webkit-user-select:none;user-select:none}
+.mt-hm-lgo.ok{opacity:1}
+.mt-hm-lgo.mono{padding:0}
+.mt-hm-t>.mt-hm-lgo:only-child,.mt-hm-l1>.mt-hm-lgo{margin:0}
+.mt-hm-l1{display:flex;align-items:center;gap:4px;min-width:0;max-width:100%}
 /* Les sept paliers (ceux de la carte des séances : #st2 .st2-hc), pour les cases et la légende. */
 :is(.mt-hm-t,.mt-hm-li).c0{background:#FF453A}:is(.mt-hm-t,.mt-hm-li).c1{background:#BB3932}:is(.mt-hm-t,.mt-hm-li).c2{background:#5C2826}
 :is(.mt-hm-t,.mt-hm-li).c3{background:#3A3A3C}
 :is(.mt-hm-t,.mt-hm-li).c4{background:#224F2E}:is(.mt-hm-t,.mt-hm-li).c5{background:#2A9B47}:is(.mt-hm-t,.mt-hm-li).c6{background:#30D158}
 /* La bulle du bas : une plaque de verre (le symbole et le nom, puis la variation, le prix et la capitalisation, libellés en gris). */
-.mt-hm-b{position:absolute;left:50%;bottom:12px;z-index:3;transform:translateX(-50%);box-sizing:border-box;max-width:calc(100% - 24px);display:none;align-items:center;gap:18px;
+.mt-hm-b{position:absolute;left:50%;bottom:12px;z-index:3;transform:translateX(-50%);box-sizing:border-box;width:max-content;max-width:calc(100% - 24px);display:none;align-items:center;gap:18px;
   padding:10px 16px;border-radius:16px;background:rgba(30,30,32,.8);-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8);
   border:1px solid rgba(255,255,255,.12);color:#F5F5F7;white-space:nowrap;pointer-events:none}
 .mt-hm-b.on{display:flex}
-.mt-hm-bt{display:flex;flex-direction:column;min-width:0;padding-right:18px;border-right:1px solid rgba(255,255,255,.12)}
+.mt-hm-bt{display:flex;align-items:center;gap:10px;min-width:0;padding-right:18px;border-right:1px solid rgba(255,255,255,.12)}
+.mt-hm-bx{display:flex;flex-direction:column;min-width:0}
+.mt-hm-bt>.mt-hm-lgo{margin:0}
 .mt-hm-bn{font-size:17px;font-weight:700;line-height:20px}
 .mt-hm-bt small{font-size:12px;line-height:15px;color:#98989D;max-width:150px;overflow:hidden;text-overflow:ellipsis}
 .mt-hm-bi{display:flex;flex-direction:column}
@@ -901,6 +976,7 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
 @container mthm (max-width:600px){
   .mt-hm-b{gap:14px;padding:9px 12px;bottom:10px}
   .mt-hm-bt{padding-right:14px}
+  .mt-hm-bt>.mt-hm-lgo{width:28px;height:28px}
   .mt-hm-bn{font-size:15px;line-height:18px}
   .mt-hm-bi b{font-size:14px;line-height:18px}
 }
@@ -908,6 +984,8 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
   .mt-hm-b.on{display:grid;grid-template-columns:auto auto;gap:8px 18px}
   .mt-hm-bt{padding-right:0;border-right:0}
 }
+@container mthm (max-width:430px){.mt-hm-bt>.mt-hm-lgo{width:26px;height:26px}}
+@container mthm (max-width:300px){.mt-hm-bt>.mt-hm-lgo{display:none}}
 /* + / − / recadrer : à droite, au milieu, au survol de la carte (pas au doigt) ; des capsules de verre. */
 .mt-hm-zm{position:absolute;right:12px;top:50%;z-index:2;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;opacity:0;pointer-events:none;transition:opacity .15s}
 .mt-hm:hover .mt-hm-zm,.mt-hm-zm:focus-within{opacity:1;pointer-events:auto}
@@ -951,9 +1029,12 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
   .mt-cpt-n small .mt-ph{margin-top:5px}
   .mt-cpt-n small>span{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
   .mt-kv{padding:1px 8px}
-  .mt-cal{--cal:42px 8px 32px minmax(0,1fr) 50px 50px}
-  .mt-cal:not(.avec-reel){--cal:42px 8px 32px minmax(0,1fr) 50px 50px}
+  /* Le calendrier étroit : le drapeau seul (le code dans sa bulle), l'en-tête « Pays » centré au-dessus. */
+  .mt-cal{--cal:42px 14px 18px minmax(0,1fr) 50px 50px}
+  .mt-cal:not(.avec-reel){--cal:42px 14px 18px minmax(0,1fr) 50px 50px}
   .mt-cal.avec-reel .pr{display:none}
+  .mt-cal-d code{display:none}
+  .mt-cal-th>:nth-child(3){justify-self:center}
   .mt-lds li{grid-template-columns:46px minmax(0,1fr) 70px 58px;gap:8px}
   .mt-lds li .mt-sp,.mt-lds li .mt-ld-b{display:none}
   .mt-niv li{grid-template-columns:42px minmax(0,1fr) auto 58px;gap:8px}
@@ -964,8 +1045,8 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
 @container mtb (max-width:360px){
   .mt-cpt-g{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:10px}
   .mt-cpt-g>.mt-kv:nth-child(3){border-left:0;padding-left:0}
-  .mt-cal{--cal:40px 8px 30px minmax(0,1fr) 48px}
-  .mt-cal:not(.avec-reel){--cal:40px 8px 30px minmax(0,1fr) 48px}
+  .mt-cal{--cal:40px 14px 18px minmax(0,1fr) 48px}
+  .mt-cal:not(.avec-reel){--cal:40px 14px 18px minmax(0,1fr) 48px}
   .mt-cal .pr,.mt-cal.avec-reel .pv{display:none}
   .mt-fed-h{grid-template-columns:minmax(0,1fr)}
   .mt-fed-pro{padding:10px 0 0;border-left:0;border-top:1px solid var(--mt-ln2)}
@@ -978,6 +1059,17 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
   .mt-gr-c .mt-flat{margin-left:0}
   .mt-niv li span{display:none}
   .mt-niv li{grid-template-columns:42px minmax(0,1fr) 58px}
+}
+/* Les rangées du calendrier : leur nom (« Pays », « Impact ») à gauche dès 520 px de bloc ; tous les pays en vue dès 950 px
+   environ ; côte à côte seulement quand tout tient sur une ligne, un jour où chaque pays a ses annonces (mesuré : 879 px de
+   pays avec un nombre sur chacun, 7 de plus par nombre à deux chiffres — 900 avec trois —, 307 d'impact, leurs noms et
+   l'écart : 1 340 px) — avant, la rangée des pays défilerait pour gagner 40 px de haut. */
+@container mtb (max-width:519px){.mt-cal-lbl{display:none}}
+@container mtb (min-width:520px){.mt-cal-fl.g{left:58px}}
+@container mtb (min-width:1340px){
+  .mt-cal-flt{flex-direction:row;align-items:center;gap:16px}
+  .mt-cal-pays{flex:1 1 auto}
+  .mt-cal-imp{flex:none}
 }
 
 /* ── Plus étroit ── */
@@ -1013,8 +1105,7 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
   .mt-fil li{min-height:44px}
   .mt-cj-fl{width:40px}
   .mt-cj-d{flex-basis:44px}
-  .mt-cf-b{min-height:40px;padding:0 12px 0 13px}
-  .mt-cf-c{height:40px;padding:0 13px}
+  .mt-cal-chip{height:40px;padding:0 13px 0 11px}
   .mt-gr-h{min-height:60px}
 }
 @media (max-width:520px){
@@ -1070,7 +1161,7 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
 .mt-plan:not(.pile)>.mt-b-chrono.fixe .mt-cal ul.d-b{-webkit-mask-image:linear-gradient(to top,transparent,#000 22px);mask-image:linear-gradient(to top,transparent,#000 22px)}
 .mt-plan:not(.pile)>.mt-b-chrono.fixe .mt-cal ul.d-h.d-b{-webkit-mask-image:linear-gradient(to bottom,transparent,#000 22px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(to bottom,transparent,#000 22px,#000 calc(100% - 22px),transparent)}
 @container mtb ((max-width:859px) and (max-height:920px)) or ((max-width:399px) and (max-height:980px)){
-  #mt .mt-plan:not(.pile)>.mt-b-chrono.fixe>.mt-b-c:not(.mt-ch-red) :is(.mt-cal-st,.mt-cj,.mt-cf,.mt-cf-p,.mt-cal,.mt-cal-vide),#mt .mt-b-chrono.fixe .mt-b-c>.mt-src{display:none}
+  #mt .mt-plan:not(.pile)>.mt-b-chrono.fixe>.mt-b-c:not(.mt-ch-red) :is(.mt-cal-st,.mt-cj,.mt-cal-flt,.mt-cal,.mt-cal-vide),#mt .mt-b-chrono.fixe .mt-b-c>.mt-src{display:none}
   .mt-plan:not(.pile)>.mt-b-chrono.fixe>.mt-b-c:not(.mt-ch-red) .mt-ch{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center}
   .mt-plan:not(.pile)>.mt-b-chrono.fixe .mt-ch-g>.mt-nx-cpr{align-self:flex-start}
 }
@@ -1104,7 +1195,7 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
   .mt-plan:not(.pile)>.mt-b-chrono.fixe .mt-ch-g>.mt-ch-n:not(.long){font-size:clamp(40px,min(9.5cqi,22cqh),160px)}
 }
 @container mtb (min-width:860px) and (max-height:560px){
-  #mt .mt-plan:not(.pile)>.mt-b-chrono.fixe>.mt-b-c:not(.mt-ch-red) :is(.mt-cal-st,.mt-cj,.mt-cf,.mt-cf-p,.mt-cal,.mt-cal-vide),#mt .mt-b-chrono.fixe .mt-b-c>.mt-src{display:none}
+  #mt .mt-plan:not(.pile)>.mt-b-chrono.fixe>.mt-b-c:not(.mt-ch-red) :is(.mt-cal-st,.mt-cj,.mt-cal-flt,.mt-cal,.mt-cal-vide),#mt .mt-b-chrono.fixe .mt-b-c>.mt-src{display:none}
   .mt-plan:not(.pile)>.mt-b-chrono.fixe>.mt-b-c:not(.mt-ch-red) .mt-ch{flex:1 0 auto}
 }
 @container mtb (min-width:860px) and (max-height:400px){
@@ -1117,18 +1208,27 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
 }
 @container mtb (min-width:860px) and (max-height:240px){#mt .mt-b-chrono.fixe>.mt-b-c:not(.mt-ch-red) .mt-ch-p .mt-ch-p-h{display:none}}
 /* La carte réduite (l'annonce est loin) : le calendrier est l'élément principal et reste en vue bien plus longtemps. Un
-   bloc bas perd d'abord le titre du calendrier et ses filtres (quand ils laisseraient moins de trois lignes à la liste),
-   puis le calendrier (quand il n'en tiendrait plus une) : la carte remplit alors le bloc. Plus bas encore, la carte ne
-   garde que sa première ligne, l'annonce et son compte à rebours. Les seuils suivent ce que la carte mesure : 72 px sur
-   deux lignes, 49 px sur une seule dans un bloc large (≥ 900 px), 78 px sous 380 px de large (sa deuxième ligne en fait
-   deux, et le bouton des filtres passe à la ligne) ; l'en-tête du bloc prend 48 px de la hauteur du conteneur. */
+   bloc bas perd d'abord le titre du calendrier et la rangée « Impact » (quand ils laisseraient moins de trois lignes à la
+   liste), puis la rangée « Pays » (moins de deux), puis le calendrier (quand il n'en tiendrait plus une) : la carte remplit
+   alors le bloc. Plus bas encore, la carte ne garde que sa première ligne, l'annonce et son compte à rebours. Les seuils,
+   mesurés (mtaille.mjs), suivent ce que la carte et les rangées mesurent : la carte 72 px sur deux lignes, 49 px sur une
+   seule dans un bloc large (≥ 900 px), 78 px sous 380 px de large (sa deuxième ligne en fait deux) ; les rangées « Pays » et
+   « Impact » 36 px chacune (+ 4 d'écart), sur une seule ligne dès 1 340 px ; une ligne de la liste 44 px, son en-tête 20 ;
+   l'en-tête du bloc prend 48 px de la hauteur du conteneur. */
 .mt-plan:not(.pile)>.mt-b-chrono.fixe>.mt-ch-red .mt-cal{min-height:64px}
-@container mtb ((max-width:379px) and (max-height:457px)) or ((min-width:380px) and (max-width:899px) and (max-height:428px)) or ((min-width:900px) and (max-height:405px)){
-  #mt .mt-plan:not(.pile)>.mt-b-chrono.fixe>.mt-ch-red :is(.mt-cal-st,.mt-cf,.mt-cf-p){display:none}
+@container mtb ((max-width:379px) and (max-height:483px)) or ((min-width:380px) and (max-width:899px) and (max-height:477px)) or ((min-width:900px) and (max-width:1339px) and (max-height:454px)) or ((min-width:1340px) and (max-height:414px)){
+  #mt .mt-plan:not(.pile)>.mt-b-chrono.fixe>.mt-ch-red .mt-cal-st{display:none}
   .mt-plan:not(.pile)>.mt-b-chrono.fixe>.mt-ch-red .mt-cj{margin-top:12px}
+}
+/* (« Impact » part avec le titre, sauf dans un bloc très large où il partage la ligne de « Pays » : il n'y prend aucune hauteur.) */
+@container mtb ((max-width:379px) and (max-height:483px)) or ((min-width:380px) and (max-width:899px) and (max-height:477px)) or ((min-width:900px) and (max-width:1339px) and (max-height:454px)){
+  #mt .mt-plan:not(.pile)>.mt-b-chrono.fixe>.mt-ch-red .mt-cal-imp{display:none}
+}
+@container mtb ((max-width:379px) and (max-height:367px)) or ((min-width:380px) and (max-width:899px) and (max-height:362px)) or ((min-width:900px) and (max-height:338px)){
+  #mt .mt-plan:not(.pile)>.mt-b-chrono.fixe>.mt-ch-red .mt-cal-flt{display:none}
   .mt-plan:not(.pile)>.mt-b-chrono.fixe>.mt-ch-red .mt-cal{margin-top:8px}
 }
-@container mtb ((max-width:379px) and (max-height:273px)) or ((max-width:899px) and (max-height:267px)) or ((min-width:900px) and (max-height:244px)){
+@container mtb ((max-width:379px) and (max-height:277px)) or ((max-width:899px) and (max-height:272px)) or ((min-width:900px) and (max-height:248px)){
   #mt .mt-plan:not(.pile)>.mt-b-chrono.fixe>.mt-ch-red :is(.mt-cj,.mt-cal,.mt-cal-vide){display:none}
   .mt-plan:not(.pile)>.mt-b-chrono.fixe>.mt-ch-red .mt-ch{flex:1 0 auto;align-content:center}
 }
@@ -1281,8 +1381,10 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
 @container mtb (max-width:779px) and (max-height:340px){#mt .mt-b-fed.fixe .mt-fed-b{display:none}}
 @container mtb (min-width:780px) and (max-height:300px){#mt .mt-b-fed.fixe .mt-fed-3l{display:none}}
 
-/* ── La carte et le fil : déjà à la taille du bloc ; réduits, la source et la légende partent ── */
+/* ── La carte et le fil : déjà à la taille du bloc ; réduits, la source et la légende partent (puis, la carte, le sélecteur
+   des marchés : le titre du bloc et la pastille de la séance restent) ── */
 @container mtb (max-height:420px){#mt .mt-b-fil.fixe .mt-fil-lgd,#mt .mt-b-carte.fixe .mt-hm-src{display:none}}
+@container mtb (max-height:300px){#mt .mt-b-carte.fixe .mt-hm-mk-w{display:none}}
 @container mtb (max-height:280px){#mt .mt-b-carte.fixe :is(.mt-hm-lg,.mt-hm-larg){display:none}
   #mt .mt-b-carte.fixe .mt-carte:not(.ouvert)>.mt-hm-tete{display:none}}
 

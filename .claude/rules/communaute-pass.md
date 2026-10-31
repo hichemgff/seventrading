@@ -1,8 +1,10 @@
 ---
 paths:
-  - "outils/communaute/{pass,pass-donnees,pass-cosmetiques,pass-3d,mentions}.*"
+  - "outils/communaute/{pass,pass-donnees,pass-cosmetiques,pass-3d,pass-marche,pass-carte,pass-cles,mentions}.*"
   - "outils/tests/pass.mjs"
   - "outils/tests/passdemo.mjs"
+  - "outils/tests/passmarche.mjs"
+  - "outils/tests/passcles.mjs"
   - "outils/tests/mentions.mjs"
 ---
 # Le Pass de la Communauté et taguer un trader
@@ -125,7 +127,8 @@ Orichalque, Diamant = Adamant ; Commun → Primordial comme ci-dessus).
     la ligue et la suivante, la Gloire de la saison vers le niveau suivant, quatre chiffres (aujourd'hui, cette semaine — ta place
     de la semaine, un clic : le classement de la semaine —, fils d'Ariane, drachmes) et **« Tout réclamer »** (la seule action
     principale, `psToutClic`, `psToutReclamer` : la piste, les défis, les succès, d'un geste, et ce qui est arrivé) ;
-  - **sept onglets** (sélecteur segmenté, ← → Début Fin, le focus reste) : **Saison** (la piste qui défile — ‹ ›, flèches, Début /
+  - **sept onglets** — **huit depuis le 31 octobre 2026** (« Ma carte », et bien plus : la suite de cette note, parties 2 à 4) —
+    (sélecteur segmenté, ← → Début Fin, le focus reste) : **Saison** (la piste qui défile — ‹ ›, flèches, Début /
     Fin —, puis d'où vient la Gloire), **Défis**, **Coffres** (les ouvrir, les acheter), **Agora**, **Collection** (par type, ta carte),
     **Succès**, **Activité** (la Gloire jour par jour depuis le début de la saison, tes mouvements : `tx`, 60 au plus) ;
   - un message (`psToast`) dit ce qui arrive ; les chiffres comptent à l'arrivée ; rien ne bouge en mouvement réduit ; **pas de
