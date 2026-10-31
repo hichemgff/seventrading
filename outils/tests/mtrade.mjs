@@ -591,7 +591,9 @@ if(!mobile){
 if(mobile){const cc=await p.evaluate(()=>[...document.querySelectorAll('#mt .mt-cal-chip,#mt .mt-cj-d,#mt .mt-cj-fl')].filter(e=>e.getClientRects().length)
   .map(e=>{const r=e.getBoundingClientRect();return Math.round(r.width)+'×'+Math.round(r.height)}).filter(t=>t.split('×').some(v=>+v<40)));
   ok(!cc.length,'au doigt, les jours, les flèches et les pastilles des pays et de l’impact font au moins 40 px'+(cc.length?' : '+cc.join(', '):''))}
-await p.evaluate(()=>{document.querySelector('#mt-b-chrono .mt-cal-rail[data-r="p"]').scrollLeft=0});await p.waitForTimeout(200);await p.clock.runFor(100);
+// La capture montre la rangée des pays au début (sa place gardée aussi : un redessin qui suivrait ne la ramène pas où l'ont
+// laissée les flèches de verre).
+await p.evaluate(()=>{MT.cal.cpx.p=0;document.querySelector('#mt-b-chrono .mt-cal-rail[data-r="p"]').scrollLeft=0});await p.waitForTimeout(200);await p.clock.runFor(100);
 await p.screenshot({path:S+'shots/mt_calendrier_'+W+'.png',clip:await p.evaluate(()=>{const b=document.querySelector('.mt-b-chrono').getBoundingClientRect(),c=document.querySelector('.mt-cal-st').getBoundingClientRect();
   return {x:b.x,y:Math.max(0,c.y-12),width:b.width,height:Math.min(b.bottom,innerHeight)-Math.max(0,c.y-12)}})});
 await p.evaluate(()=>{mtPref().cal.dev=['CNY'];mtGarder();mtRendreBloc('chrono')});k1=await cal();rgC=await rangees();
@@ -1220,9 +1222,13 @@ if(!mobile){
       e:getComputedStyle(document.querySelector('.mt-rz.e')).display}});
   ok(co.memes&&co.w<=560&&co.n===9&&co.f==='colonne'&&co.e==='none','format Colonne : une colonne de '+co.w+' px, '+co.n+' blocs, seule la hauteur se règle');
   // Le calendrier assez large pour les codes des pays : chacun se lit en entier à côté de son drapeau, « Monde » (le globe des
-  // réunions du FMI, pays « All ») compris.
-  const cdC=await p.evaluate(()=>[...document.querySelectorAll('#mt-b-chrono .mt-cal li .mt-cal-d code')].filter(c=>c.getClientRects().length).map(c=>({t:c.textContent,ok:c.scrollWidth<=c.clientWidth})));
-  ok(cdC.length>=5&&cdC.some(c=>c.t==='Monde')&&cdC.every(c=>c.ok),'en Colonne, le code de chaque pays se lit en entier à côté de son drapeau, « Monde » compris ('
+  // réunions du FMI, pays « All », ajoutées le temps de la vérification : le relevé de la semaine n'en a pas ce jour-là) compris.
+  const cdC=await p.evaluate(()=>{const A=MT.agenda,F=A.faibles||[];
+    A.faibles=F.concat([{id:'essai-fmi',ts:Date.parse('2026-10-14T13:00:00Z'),pays:'All',impact:'Low',titre:'IMF Meetings',prevu:'',prec:''}]);mtRendreBloc('chrono');
+    const R=[...document.querySelectorAll('#mt-b-chrono .mt-cal li .mt-cal-d')].filter(d=>d.getClientRects().length).map(d=>{const c=d.querySelector('code');
+      return {t:c.textContent,ok:c.getClientRects().length>0&&c.scrollWidth<=c.clientWidth,glo:!!d.querySelector('svg.mt-glo')}});
+    A.faibles=F;mtRendreBloc('chrono');return R});
+  ok(cdC.length>=5&&cdC.some(c=>c.t==='Monde'&&c.glo)&&cdC.every(c=>c.ok),'en Colonne, le code de chaque pays se lit en entier à côté de son drapeau, « Monde » compris à côté du globe ('
     +[...new Set(cdC.map(c=>c.t+(c.ok?'':' coupé')))].join(', ')+')');
   await p.screenshot({path:S+'shots/mt_colonne_'+W+'.png'});
   await p.click('.mt-rail button:has-text("Mur")');await p.waitForTimeout(250);
