@@ -42,6 +42,11 @@ html.v2.clair .mt-hm-t i{color:inherit!important;opacity:.8}
 html.v2.clair .mt-hm-t:hover{outline-color:#1D1D1F!important}
 html.v2.clair .mt-hm-li.off.off{background:transparent!important;color:#AEAEB2!important;outline-color:#D1D1D6!important}
 html.v2.clair .mt-hm-li:hover{outline-color:rgba(0,0,0,.45)!important}
+/* Les logos des entreprises de la carte (31 octobre 2026) : la pastille reste blanche, cernée d'un filet pour se détacher des
+   cases pâles et de la plaque ; le monogramme garde son gris. Le sélecteur des marchés : le pouce blanc à l'ombre d'iOS, comme
+   les unités de temps de la bibliothèque. */
+html.v2.clair .mt-hm-lgo{outline:1px solid rgba(0,0,0,.1);outline-offset:-1px}
+html.v2.clair #mt .mt-hm-mk button.on{box-shadow:0 0 0 .5px rgba(0,0,0,.04),0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04)!important}
 /* Le Pass de la Communauté : ses objets gardent leurs couleurs (comme une icône d'app garde son fond) — la carte de trader,
    les bannières (d'un profil, du podium, d'un aperçu), l'emblème d'une ligue, l'habillage d'un certificat, l'ouverture d'un
    coffre ; le reste du Pass suit l'apparence. */

@@ -149,6 +149,10 @@ ok(E[0]==='dark'&&E[1]==='dark','le monde de l\'Empire et la fenêtre du certifi
   ok(E&&E.tons.every((x,i)=>!x||x===CL[i])&&E.tons.filter(Boolean).length>=5,'les paliers clairs de la carte des séances ('+(E&&E.tons.filter(Boolean).length)+' paliers présents)');
   ok(E&&lum(E.h)<.2,'les en-têtes des secteurs à l’encre secondaire du clair ('+(E&&E.h)+')');
   ok(E&&lum(E.plaque)>.6&&lum(E.src)<.2,'autour, le bloc suit la salle claire (plaque '+(E&&E.plaque)+', la ligne de la source '+(E&&E.src)+')');
+  // Les logos des entreprises (31 octobre 2026) : la pastille reste blanche, cernée d'un filet ; le marché choisi en pouce blanc.
+  const LG=await p.evaluate(()=>{const i=document.querySelector('#mt .mt-carte .mt-hm-lgo'),r=document.querySelector('#mt .mt-hm-mk button.on'),st=document.querySelector('#mt .mt-hm-st');if(!i)return null;const g=getComputedStyle(i);
+    return {bg:g.backgroundColor,ol:g.outlineStyle+' '+g.outlineColor,rail:r&&getComputedStyle(r).backgroundColor,st:st&&getComputedStyle(st).color}});
+  ok(LG&&LG.bg==='rgb(255, 255, 255)'&&/^solid rgba\(0, 0, 0, 0\.1\)$/.test(LG.ol)&&LG.rail==='rgb(255, 255, 255)'&&lum(LG.st)<.3,'en clair, la pastille des logos reste blanche, cernée d’un filet ; le marché choisi en pouce blanc, l’état de la séance lisible ('+JSON.stringify(LG)+')');
   await p.screenshot({path:S+'shots/clair_carte_'+W+'.png'});
   await p.evaluate(()=>{try{mtFermer()}catch(e){}});await p.unroute(/\/api\/marche\?/);await p.waitForTimeout(300);
 }

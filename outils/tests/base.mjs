@@ -33,6 +33,11 @@ export async function ouvrir(port,W,H,gl,extra){
   // L'agenda des annonces : vide par défaut (sinon le secours MACRO_CAL poserait une bulle « Jour d'annonces » par-dessus
   // ce qu'un test veut cliquer) ; un test qui le veut pose sa propre route, qui passe devant.
   await p.route(/\/api\/agenda/,r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({t:Date.now(),evts:[],faibles:[],sem:[{de:'2000-01-01',a:'2100-12-31'}]})}));
+  // Les logos des entreprises (api/marche q=logo) et les cartes des autres marchés (q=carte) du Mode Trading : rien par défaut
+  // — un logo absent devient un monogramme, une carte absente le dit. Sans cette route, le serveur des tests rendrait la page
+  // entière (14 Mo) à chaque logo. Un test qui les veut pose sa propre route, qui passe devant.
+  await p.route(/\/api\/marche\?(?:.*&)?q=(?:logo|carte)(?:&|$)/,r=>{const q=new URL(r.request().url()).searchParams.get('q');
+    r.fulfill(q==='logo'?{status:404,contentType:'application/json',body:'{"erreur":"Logo introuvable"}'}:{status:502,contentType:'application/json',body:'{"erreur":"Source indisponible"}'})});
   await p.goto('http://localhost:'+port+'/'); await p.waitForTimeout(900);
   // Comme un visiteur : on attend que le préchargeur ait joué et cédé la place (écran d'accès ou app).
   await p.waitForFunction(()=>{const o=document.getElementById('boot-overlay');return !o||o.classList.contains('hidden')},null,{timeout:16000}).catch(()=>{});
