@@ -33,6 +33,9 @@ html.v2.clair :is(#sf-story,#wow-cine,#mt-cine,#cm-rl,.cmr-t){--jd-cs:dark;color
 html.v2.clair #mt{--mt-imp-fort:#FF3B30;--mt-imp-moyen:#FF9500;--mt-imp-faible:#FFCC00;--mt-imp-vide:rgba(60,60,67,.18);--mt-imp-ferie:rgba(60,60,67,.6)}
 html.v2.clair .mt-imp.faible rect.on{stroke:rgba(0,0,0,.25);stroke-width:.6}
 html.v2.clair .mt-drap{outline-color:rgba(0,0,0,.16)}
+/* La flèche de verre d'une rangée, blanche au repos : au survol, le gris système du clair (presque plein), son chevron noir
+   reste net (la jumelle automatique du survol sombre la rendait grise et translucide). */
+html.v2.clair .mt-cal-fl:hover{background:rgba(229,229,234,.97)}
 /* La carte du Nasdaq 100 du Mode Trading (au design de Minotor, 29 octobre 2026) suit la salle : ses paliers sont ceux de la
    carte des séances en clair — les deux plus pâles et l'équilibre en texte noir, les autres en blanc — ; la case survolée
    cerclée de noir ; un palier masqué de la légende, un segment vide au filet gris. */

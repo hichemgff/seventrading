@@ -543,7 +543,7 @@ await capture('chrono','reduite');
 // Posée à la main : le calendrier reste en vue là où la grande carte le cachait ; rien ne déborde, nulle part. Ses rangées « Pays »
 // et « Impact » (31 octobre 2026) partent par paliers : le titre et « Impact » d'abord (moins de trois lignes à la liste), puis
 // « Pays » (moins de deux), puis le calendrier (pas une ligne entière) — seuils mesurés, trading.css.
-const tailles=[[3,20],[3,28],[3,44],[3,60],[4,20],[4,44],[4,48],[4,66],[6,54],[8,48],[12,18],[12,36],[12,40],[12,60],[8,100]],TR=[];
+const tailles=[[3,20],[3,28],[3,44],[3,60],[4,20],[4,44],[4,48],[4,66],[6,54],[8,48],[11,60],[11,66],[12,18],[12,36],[12,40],[12,60],[8,100]],TR=[];
 for(const [w,h] of tailles){
   await poser('chrono',w,h);
   const m=await mes('chrono','.mt-ch','.mt-ch-c','.mt-ch-t b','.mt-cal','.mt-cal li:not(.mt-cal-now)','.mt-ch-a','.mt-ch-c','.mt-ch-m','.mt-cal-st','.mt-cal-flt','.mt-cal-pays','.mt-cal-imp');
@@ -568,6 +568,26 @@ ok(un(W12,0).h<=52&&Math.abs(un(W12,5).y-un(W12,6).y)<=20&&Math.abs(un(W12,7).y-
 const W3=at(3,60).m;
 ok(un(W3,0).h<=80&&un(at(3,60).m,3).vu,'dans un bloc étroit, sa deuxième ligne passe sur deux (carte de '+un(W3,0).h+' px) et le calendrier reste en vue');
 await capture('chrono','reduite_large');
+// Les rangées « Pays » et « Impact » côte à côte seulement quand tout tient sur une ligne, un jour où chaque pays a ses annonces
+// (ajoutées le temps de la vérification, plus de dix pour la zone euro et le Royaume-Uni : des nombres à deux chiffres) : dans un
+// bloc de 11 colonnes (~1 240 px de conteneur) elles s'empilent, dans un de 12 (~1 360 px) elles se partagent la ligne — chaque
+// pays en vue les deux fois (trading.css : côte à côte dès 1 340 px).
+await p.evaluate(()=>{const A=MT.agenda,j=(document.querySelector('#mt-b-chrono .mt-cj-d.on')||{dataset:{}}).dataset.j;window.__cote=A.faibles;const E=[];
+  ['USD','EUR','GBP','JPY','CNY','CAD','CHF','AUD','NZD'].forEach((c,i)=>{for(let k=0;k<(c==='EUR'||c==='GBP'?11:1);k++)
+    E.push({id:'essai-'+c+k,ts:Date.parse(j+'T0'+(1+i%8)+':'+String(10+k).padStart(2,'0')+':00Z'),pays:c,impact:'Low',titre:c+' Essai '+k,prevu:'',prec:''})});
+  A.faibles=(A.faibles||[]).concat(E);mtRendreBloc('chrono')});
+const cdc=[];
+for(const w of [11,12]){
+  await poser('chrono',w,100);
+  cdc.push(await p.evaluate(w=>{const b=document.getElementById('mt-b-chrono'),s=getComputedStyle(b),rp=b.querySelector('.mt-cal-rail[data-r="p"]'),cs=getComputedStyle(rp),C=[...rp.querySelectorAll('.mt-cal-chip')];
+    const P=b.querySelector('.mt-cal-pays').getBoundingClientRect(),I=b.querySelector('.mt-cal-imp').getBoundingClientRect(),z=C[C.length-1];
+    return {w,larg:Math.round(b.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight)),ligne:Math.abs(P.top-I.top)<2&&I.left>P.right-1,deb:rp.scrollWidth-rp.clientWidth,
+      nat:Math.round(z.offsetLeft+z.offsetWidth-C[0].offsetLeft+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)),txt:C.map(c=>c.textContent.replace(/\s+/g,'')).join(' ')}},w));
+}
+await p.evaluate(()=>{MT.agenda.faibles=window.__cote;delete window.__cote;mtRendreBloc('chrono')});
+ok(cdc[0].larg<1340&&!cdc[0].ligne&&cdc[0].deb<=1&&cdc[1].larg>=1340&&cdc[1].ligne&&cdc[1].deb<=1&&/EUR1\d/.test(cdc[0].txt)&&!/(JPY|CNY|CAD|CHF|AUD|NZD)( |$)/.test(cdc[0].txt),
+  'les rangées « Pays » et « Impact » côte à côte seulement quand tout tient, un jour où chaque pays a ses annonces (« '+cdc[0].txt+' », '+cdc[0].nat
+  +' px) : empilées dans un conteneur de '+cdc[0].larg+' px, côte à côte dans '+cdc[1].larg+' px, chaque pays en vue ('+cdc.map(x=>x.deb+' px').join(' et ')+' qui dépassent)');
 // La liste qui défile s'ouvre sur « Maintenant » (l'annonce d'avant au-dessus) ; le haut s'efface en fondu.
 await poser('chrono',4,48);
 let L=await liste();

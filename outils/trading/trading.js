@@ -1299,16 +1299,17 @@ function mtCalResume(F){
 function mtCalNb(n){return n?n+' annonce'+(n>1?'s':'')+' ce jour-là':'aucune annonce ce jour-là'}
 /* Les rangées « Pays » et « Impact », toujours visibles : chacune une barre d'outils (un seul arrêt de Tab, ← → Début Fin
    d'un bouton à l'autre sans rien choisir, Espace ou Entrée choisit), qui défile au doigt quand la place manque. Un pays dit
-   le nombre de ses annonces du jour (avec le filtre d'impact) ; sans annonce, il pâlit et reste cliquable. */
+   le nombre de ses annonces du jour (avec le filtre d'impact), celles de « Monde » comprises (tous les pays : la liste les
+   montre avec chacun) ; sans annonce, il pâlit et reste cliquable. */
 function mtCalFltHTML(D,F){
   var garde=function(e){return F.imp.indexOf(mtImpK(e))>=0};
-  var nb=function(c){return D.filter(function(e){return garde(e)&&(c==='*'||e.pays===c)}).length};
+  var nb=function(c){return D.filter(function(e){return garde(e)&&(c==='*'||e.pays===c||e.pays==='All')}).length};
   var barre=function(r,nom,lbl,B){
     // Le seul arrêt de Tab de la barre : le dernier bouton de la barre qui a eu le focus (MT.cal.pf, une mémoire par barre,
     // oubliée à l'ouverture de la salle), sinon le premier choisi, sinon le premier.
     var k=B.findIndex(function(b){return b.mf===MT.cal.pf[r]});if(k<0)k=B.findIndex(function(b){return b.on});if(k<0)k=0;
     return '<div class="mt-cal-'+(r==='p'?'pays':'imp')+'" role="toolbar" aria-label="'+lbl+'" onkeydown="mtCalBarreTouche(event)">'
-      +'<span class="mt-cal-lbl" aria-hidden="true">'+nom+'</span><div class="mt-cal-rail" data-r="'+r+'" onscroll="mtCalRail(this)">'
+      +'<span class="mt-cal-lbl" aria-hidden="true">'+nom+'</span><div class="mt-cal-rail" data-r="'+r+'" onscroll="mtCalRail(this)" onpointerdown="mtCalRailMain(this)">'
       +B.map(function(b,x){return '<button type="button" class="mt-chip mt-cal-chip'+(b.on?' on':'')+(b.vide?' vide':'')+'" aria-pressed="'+b.on+'" data-mf="'+b.mf+'" tabindex="'+(x===k?0:-1)+'"'
         +' onfocus="MT.cal.pf.'+r+'=this.dataset.mf" data-tip="'+esc(b.tip)+'" aria-label="'+esc(b.aria)+'" onclick="'+b.clic+'">'+b.h+'</button>'}).join('')
       // À la souris (une molette ne fait pas défiler en largeur) : une flèche de verre de chaque côté où il reste des pastilles.
@@ -1337,9 +1338,11 @@ function mtCalHTML(now,N){
   var jtxt=function(d,o){return new Date(d+'T12:00:00Z').toLocaleDateString('fr-FR',Object.assign({timeZone:'UTC'},o))};
   // Les jours de la semaine du jour choisi, en pastilles : la lettre, la date, un point par annonce forte (avec tes filtres).
   var lun=mtLundi(sel),S=J.filter(function(d){return mtLundi(d)===lun}),i=J.indexOf(sel);
-  // Le titre dit le jour montré et ce qu'il compte : « Mercredi 14 oct. · 9 annonces ».
-  var dj=jtxt(sel,{weekday:'long',day:'numeric',month:'short'});dj=dj.charAt(0).toUpperCase()+dj.slice(1);
-  var h='<div class="mt-st mt-cal-st">'+mtIco('agenda')+'<span>Le calendrier</span><em>'+esc(dj)+(G.length?' · '+G.length+' annonce'+(G.length>1?'s':''):'')+'</em></div>'
+  // Le titre dit le jour montré et ce qu'il compte : « Mercredi 14 oct. · 9 annonces » (le jour de la semaine à part : dans
+  // un bloc très étroit, il part — sa pastille le dit — plutôt que « Le calendrier » ne se coupe).
+  var js=jtxt(sel,{weekday:'long'});js=js.charAt(0).toUpperCase()+js.slice(1);
+  var h='<div class="mt-st mt-cal-st">'+mtIco('agenda')+'<span>Le calendrier</span><em><span class="mt-cal-sj">'+esc(js)+' </span>'+esc(jtxt(sel,{day:'numeric',month:'short'}))
+    +(G.length?' · '+G.length+' annonce'+(G.length>1?'s':''):'')+'</em></div>'
     +'<div class="mt-cj"><button type="button" class="mt-cj-fl" data-mf="cal-prec" onclick="mtCalDecaler(-1)" aria-label="Jour précédent"'+(i<=0?' disabled':'')+'>'+mtIco('gauche')+'</button>'
     +'<div class="mt-cj-l" role="tablist" aria-label="Jours du calendrier" onkeydown="mtCalClavier(event)">'+S.map(function(d){
       var Ev=deJour(d).filter(function(e){return mtCalGarde(e,F)}),f=Ev.filter(function(e){return e.impact==='High'}).length,on=d===sel;
@@ -1439,29 +1442,40 @@ function mtCalBarreTouche(e){
   if(j===i)return;
   L.forEach(function(b,x){b.tabIndex=x===j?0:-1});
   try{L[j].focus({preventScroll:true})}catch(_){}
+  mtCalRailMain(L[j].parentNode);
   try{L[j].scrollIntoView({block:'nearest',inline:'nearest'})}catch(_){}
 }
 /* Une rangée qui défile garde sa place d'un redessin à l'autre (MT.cal.cpx, le temps de la visite) ; ce qui dépasse
-   à gauche ou à droite s'efface en fondu (d-g / d-d). */
-function mtCalRail(r){MT.cal.cpx[r.dataset.r]=r.scrollLeft;mtCalRailBords(r)}
+   à gauche ou à droite s'efface en fondu (d-g / d-d). Tant que sa place n'est pas posée (l'agenda pas encore là,
+   mtCalRailsPoser), un défilement ne se garde pas : c'est celui de la place calculée ; un geste du trader la pose. */
+function mtCalRail(r){var k=r.dataset.r;if(MT.cal.cpx[k]!=null)MT.cal.cpx[k]=r.scrollLeft;mtCalRailBords(r)}
+// Le trader prend la rangée en main (le doigt, la souris, le clavier, une flèche de verre) : sa place est la sienne.
+function mtCalRailMain(r){var k=r&&r.dataset.r;if(k&&MT.cal.cpx[k]==null)MT.cal.cpx[k]=r.scrollLeft}
 // Une flèche de verre : la rangée avance des deux tiers de sa largeur (sans glisser en mouvement réduit).
 function mtCalDefiler(s,d){
   var r=s.parentNode&&s.parentNode.querySelector('.mt-cal-rail');if(!r)return;
+  mtCalRailMain(r);
   var calme=document.documentElement.classList.contains('v2-calme')||!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
   try{r.scrollBy({left:d*Math.max(80,Math.round(r.clientWidth*.66)),behavior:calme?'auto':'smooth'})}catch(_){r.scrollLeft+=d*Math.max(80,Math.round(r.clientWidth*.66))}
 }
 function mtCalRailBords(r){var max=r.scrollWidth-r.clientWidth;r.classList.toggle('d-g',max>1&&r.scrollLeft>1);r.classList.toggle('d-d',max>1&&r.scrollLeft<max-1)}
 // Après un redessin (ou quand le bloc change de taille) : chaque rangée reprend sa place ; la première fois, le premier
-// pays choisi se voit (juste assez défilé, hors du fondu). Une rangée cachée (un bloc trop bas) ou pas encore à sa largeur
-// (la salle qui se monte) attend le prochain passage (le ResizeObserver du bloc, mtCalPlacer).
+// pays choisi se voit, entier et hors du fondu : la rangée va à la première place d'aimantation qui le montre (le début
+// d'une pastille, scroll-snap : une place entre deux, l'aimantation la ramènerait en arrière, sous le fondu). Cette place
+// n'est gardée qu'une fois l'agenda arrivé (ou en échec) : avant, les pastilles n'ont pas encore leurs nombres et
+// s'élargiront — elle se recalcule à chaque passage. Une rangée cachée (un bloc trop bas) ou pas encore à sa largeur (la
+// salle qui se monte) attend le prochain passage (le ResizeObserver du bloc, mtCalPlacer).
 function mtCalRailsPoser(el){
   if(!el)return;
   [].forEach.call(el.querySelectorAll('.mt-cal-rail'),function(r){
     if(r.clientWidth<120)return;
     var k=r.dataset.r,max=Math.max(0,r.scrollWidth-r.clientWidth),x=MT.cal.cpx[k];
     if(x==null){
-      var on=r.querySelector('.mt-cal-chip.on'),a=on?on.getBoundingClientRect().left-r.getBoundingClientRect().left+r.scrollLeft:0,b=on?a+on.offsetWidth:0;
-      x=MT.cal.cpx[k]=Math.max(0,Math.min(max,b>r.clientWidth-24?Math.round(b+24-r.clientWidth):0));
+      // o : l'origine de la rangée défilante à l'écran ; 22 = son scroll-padding, 24 = la largeur du fondu et un peu d'air.
+      var on=r.querySelector('.mt-cal-chip.on'),o=r.getBoundingClientRect().left-r.scrollLeft,bes=on?on.getBoundingClientRect().right-o+24-r.clientWidth:0;
+      x=0;
+      if(bes>0){x=max;[].some.call(r.querySelectorAll('.mt-cal-chip'),function(c){var s=Math.round(c.getBoundingClientRect().left-o-22);if(s>=bes){x=Math.min(max,s);return true}})}
+      if(MT.agenda.evts||MT.agenda.err)MT.cal.cpx[k]=x;
     }
     x=Math.max(0,Math.min(max,x));
     if(Math.abs(r.scrollLeft-x)>=1)r.scrollLeft=x;

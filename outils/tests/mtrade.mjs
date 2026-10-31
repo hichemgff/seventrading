@@ -261,6 +261,11 @@ const rangees=()=>p.evaluate(()=>{const b=document.getElementById('mt-b-chrono')
   return {pays:vis(b.querySelector('.mt-cal-pays')),imp:vis(b.querySelector('.mt-cal-imp')),p:[...b.querySelectorAll('.mt-cal-pays .mt-cal-chip')].map(P),i:[...b.querySelectorAll('.mt-cal-imp .mt-cal-chip')].map(P),
     barres:[...b.querySelectorAll('.mt-cal-flt>[role="toolbar"]')].map(t=>t.getAttribute('aria-label')),vieux:!!document.querySelector('#mt .mt-cf-b,#mt-cf-p,#mt .mt-cf'),
     foc:(document.activeElement&&document.activeElement.getAttribute('data-mf'))||''}});
+// L'anneau du focus de l'élément actif (le décalage et l'épaisseur que la page applique vraiment, règle globale de la couche v2
+// comprise) face au conteneur qui défile autour de lui et coupe ce qui en sort : ses marges haut, bas, gauche, droite.
+const anneau=sel=>p.evaluate(sel=>{const a=document.activeElement,s=getComputedStyle(a),o=parseFloat(s.outlineOffset)+parseFloat(s.outlineWidth),q=a.getBoundingClientRect(),
+  r=a.closest(sel).getBoundingClientRect(),d=x=>Math.round(x*10)/10;
+  return {mf:a.dataset.mf,fv:a.matches(':focus-visible')&&s.outlineStyle!=='none',o,m:[q.top-o-r.top,r.bottom-q.bottom-o,q.left-o-r.left,r.right-q.right-o].map(d)}},sel);
 // ── L'heure figée et les données simulées ──
 const T0=Date.parse('2026-10-14T12:26:00Z');           // 14:26 à Paris, 08:26 à New York
 let maintenant=T0;
@@ -520,6 +525,8 @@ ok(k1.sel==='2026-10-15'&&k1.lignes.join(' | ')==='14:30 USD PPI m/m | 14:30 USD
 await p.focus('.mt-cj-d[aria-selected="true"]');await p.keyboard.press('ArrowRight');await p.waitForTimeout(80);
 k1=await cal();let foc=await p.evaluate(()=>(document.activeElement||{dataset:{}}).dataset.j);
 ok(k1.sel==='2026-10-16'&&foc==='2026-10-16'&&/Retail Sales/.test(k1.lignes.join()),'au clavier : → passe au vendredi, le focus suit');
+const anJ=await anneau('.mt-cj-l');
+ok(anJ.fv&&anJ.o>=2&&anJ.m.every(v=>v>=-.5),'l’anneau du focus d’un jour tient entier dans la rangée des jours, qui coupe ce qui en sort (marges '+anJ.m.join(' / ')+')');
 await p.keyboard.press('Home');await p.waitForTimeout(80);k1=await cal();
 ok(k1.sel==='2026-10-12'&&k1.lignes.join()==='16:00 USD ISM Services PMI ·passe','Début : lundi, l’annonce passée éteinte');
 await p.keyboard.press('End');await p.waitForTimeout(80);k1=await cal();
@@ -548,6 +555,17 @@ ok(rgC.i.map(x=>x.t).join(' ')==='Fort Moyen Faible Férié'&&rgC.i.every(x=>x.o
   &&rgC.i[0].tip==='Rouge : fort impact, les annonces qui font le plus bouger le marché'&&rgC.i[2].tip==='Jaune : impact faible'&&rgC.i[3].tip==='Gris : jour férié'&&rgC.i[0].aria==='Impact fort',
   '« Impact » : Fort · Moyen · Faible · Férié, chacun son glyphe en barres de niveau, sa couleur dite dans la bulle');
 ok(rgC.p.filter(x=>x.tab==='0').map(x=>x.mf).join()==='cal-d-USD'&&rgC.i.filter(x=>x.tab==='0').map(x=>x.mf).join()==='cal-i-High','un seul arrêt de Tab par rangée : le premier choisi');
+// Une annonce de tous les pays (« Monde », pays « All » : une réunion du FMI, ajoutée le temps de la vérification) : la liste la
+// montre avec chaque pays, chaque pays la compte donc (le nombre d'une pastille dit ce que la liste montrera) ; ce jour-là, un pays
+// sans annonce à lui ne pâlit plus.
+const moC=await p.evaluate(()=>{const A=MT.agenda,F=A.faibles||[];
+  A.faibles=F.concat([{id:'essai-fmi',ts:Date.parse('2026-10-14T13:00:00Z'),pays:'All',impact:'Low',titre:'IMF Meetings',prevu:'',prec:''}]);mtRendreBloc('chrono');
+  const b=document.getElementById('mt-b-chrono'),c=m=>b.querySelector('.mt-cal-chip[data-mf="'+m+'"]'),t=m=>c(m).textContent.replace(/\s+/g,'');
+  const R={us:t('cal-d-USD'),jp:t('cal-d-JPY'),tous:t('cal-d-tout'),jpVide:c('cal-d-JPY').classList.contains('vide'),jpAria:c('cal-d-JPY').getAttribute('aria-label'),
+    titre:b.querySelector('.mt-cal-st em').textContent,lignes:b.querySelectorAll('.mt-cal li:not(.mt-cal-now)').length,monde:[...b.querySelectorAll('.mt-cal li .mt-cal-d')].some(d=>d.textContent==='Monde')};
+  A.faibles=F;mtRendreBloc('chrono');return R});
+ok(moC.us==='USD8'&&moC.titre==='Mercredi 14 oct. · 8 annonces'&&moC.lignes===8&&moC.monde&&moC.jp==='JPY1'&&!moC.jpVide&&moC.jpAria==='Japon (JPY) : 1 annonce ce jour-là'&&moC.tous==='Tous10',
+  'une annonce « Monde » (le FMI) : chaque pays la compte, comme la liste la montre avec lui (« '+moC.us+' » et « '+moC.titre+' », '+moC.lignes+' lignes ; « '+moC.jp+' », « '+moC.tous+' »)');
 // Les barres d'impact : pleines, à la couleur de leur niveau (le rouge, l'orange et le jaune d'Apple ; ceux du clair en clair), le
 // jaune cerné d'un filet sur le blanc, le férié en page grise ; jamais cernées de blanc par le style des pastilles.
 const impC=await p.evaluate(()=>{const Q=s=>[...document.querySelectorAll('#mt-b-chrono .mt-cal-imp '+s)],st=e=>e?getComputedStyle(e).stroke+' '+getComputedStyle(e).strokeWidth:'';
@@ -592,6 +610,10 @@ await p.keyboard.press('Home');await p.waitForTimeout(60);const kb4=(await range
 await p.keyboard.press('Tab');await p.waitForTimeout(60);const kb5=(await rangees()).foc==='cal-i-High';
 await p.keyboard.press('Shift+Tab');await p.waitForTimeout(60);rgC=await rangees();const kb6=rgC.foc==='cal-d-tout'&&rgC.p.filter(x=>x.tab==='0').length===1;
 ok(kb1&&kb2&&kb3&&kb4&&kb5&&kb6,'au clavier : → passe au pays suivant sans le choisir, Espace le choisit (le focus reste), Fin / Début, Tab vers « Impact », Maj + Tab revient ('+[kb1,kb2,kb3,kb4,kb5,kb6].join(' ')+')');
+// L'anneau du focus tient entier dans la rangée, qui coupe tout ce qui en sort : au clavier, sur « Tous » puis sur « Fort ».
+const an1=await anneau('.mt-cal-rail');await p.keyboard.press('Tab');await p.waitForTimeout(60);const an2=await anneau('.mt-cal-rail');await p.keyboard.press('Shift+Tab');await p.waitForTimeout(60);
+ok([an1,an2].every(a=>a.fv&&a.o>=2&&a.m.every(v=>v>=-.5))&&an1.mf==='cal-d-tout'&&an2.mf==='cal-i-High',
+  'au clavier, l’anneau du focus ('+an1.o+' px autour de la pastille) tient entier dans sa rangée (marges haut, bas, gauche, droite : '+an1.m.join(' / ')+' ; « Fort » '+an2.m.join(' / ')+')');
 // La rangée qui défile garde sa place d'un redessin à l'autre ; « Faible » retiré : gardé, le Royaume-Uni (une annonce faible) pâlit.
 const railP=()=>p.evaluate(()=>{const r=document.querySelector('#mt-b-chrono .mt-cal-rail[data-r="p"]');return {x:Math.round(r.scrollLeft),max:r.scrollWidth-r.clientWidth,cls:r.className}});
 await p.evaluate(()=>{document.querySelector('#mt-b-chrono .mt-cal-rail[data-r="p"]').scrollLeft=120});await p.waitForTimeout(300);
@@ -619,6 +641,25 @@ if(!mobile){
 if(mobile){const cc=await p.evaluate(()=>[...document.querySelectorAll('#mt .mt-cal-chip,#mt .mt-cj-d,#mt .mt-cj-fl')].filter(e=>e.getClientRects().length)
   .map(e=>{const r=e.getBoundingClientRect();return Math.round(r.width)+'×'+Math.round(r.height)}).filter(t=>t.split('×').some(v=>+v<40)));
   ok(!cc.length,'au doigt, les jours, les flèches et les pastilles des pays et de l’impact font au moins 40 px'+(cc.length?' : '+cc.join(', '):''))}
+// La première fois, le premier pays choisi se voit, même quand l'agenda arrive après le premier dessin (la salle qui s'ouvre
+// dessine d'abord le calendrier de secours : les pastilles prennent ensuite leurs nombres et s'élargissent). La Nouvelle-Zélande
+// seule, au bout de la rangée, un jour où chaque pays a une annonce (ajoutées le temps de la vérification).
+const prem0=await p.evaluate(()=>{const A=MT.agenda,P=mtPref();window.__prem={evts:A.evts,faibles:A.faibles,err:A.err,dev:P.cal.dev,cpx:MT.cal.cpx};
+  P.cal.dev=['NZD'];mtGarder();MT.cal.cpx={};A.evts=null;A.faibles=null;A.err=false;mtRendreBloc('chrono');
+  const r=document.querySelector('#mt-b-chrono .mt-cal-rail[data-r="p"]'),c=r&&r.querySelector('.mt-cal-chip[data-mf="cal-d-NZD"]');
+  return {rail:!!r&&r.clientWidth>=120,nz:c?c.textContent.replace(/\s+/g,''):'',gardee:MT.cal.cpx.p!=null}});
+await p.waitForTimeout(150);
+await p.evaluate(()=>{const A=MT.agenda,S=window.__prem;A.evts=S.evts;A.err=S.err;
+  A.faibles=(S.faibles||[]).concat(['EUR','GBP','JPY','CNY','CAD','CHF','AUD','NZD'].map((c,i)=>({id:'essai-'+c,ts:Date.parse('2026-10-14T0'+(i+1)+':05:00Z'),pays:c,impact:'Low',titre:c+' Essai',prevu:'',prec:''})));
+  mtRendreBloc('chrono')});
+await p.waitForTimeout(150);
+const prem=await p.evaluate(()=>{const r=document.querySelector('#mt-b-chrono .mt-cal-rail[data-r="p"]'),c=r.querySelector('.mt-cal-chip[data-mf="cal-d-NZD"]'),q=c.getBoundingClientRect(),R=r.getBoundingClientRect(),
+  fg=r.classList.contains('d-g')?18:0,fd=r.classList.contains('d-d')?18:0;
+  return {nz:c.textContent.replace(/\s+/g,''),x:Math.round(r.scrollLeft),max:r.scrollWidth-r.clientWidth,vu:q.left>=R.left+fg-1&&q.right<=R.right-fd+1,g:Math.round(q.left-R.left),d:Math.round(R.right-q.right)}});
+await p.evaluate(()=>{const A=MT.agenda,S=window.__prem,P=mtPref();A.evts=S.evts;A.faibles=S.faibles;A.err=S.err;P.cal.dev=S.dev;mtGarder();MT.cal.cpx=S.cpx;mtRendreBloc('chrono');delete window.__prem});
+await p.waitForTimeout(100);
+ok(prem0.rail&&prem0.nz==='NZD'&&!prem0.gardee&&prem.nz==='NZD1'&&prem.max>40&&prem.vu,
+  'la Nouvelle-Zélande choisie seule se voit au premier passage, l’agenda arrivé après le premier dessin (à '+prem.g+' px du bord gauche, '+prem.d+' du droit, rangée défilée de '+prem.x+' px) ; avant lui, la place n’est pas gardée');
 // La capture montre la rangée des pays au début (sa place gardée aussi : un redessin qui suivrait ne la ramène pas où l'ont
 // laissée les flèches de verre).
 await p.evaluate(()=>{MT.cal.cpx.p=0;document.querySelector('#mt-b-chrono .mt-cal-rail[data-r="p"]').scrollLeft=0});await p.waitForTimeout(200);await p.clock.runFor(100);
