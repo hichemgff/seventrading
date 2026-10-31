@@ -129,8 +129,10 @@ function cmmDemarrer(){
     tirer();CMM.poll=setInterval(function(){if(!document.hidden&&CMM.on)tirer()},30000);
   }
 }
+// (Le nombre d'essais, CMM.essais, n'est remis à zéro que par une écoute qui reçoit, ou la déconnexion : cmmDemarrer passe
+// par ici à chaque nouvel essai, et le délai restait de 5 s.)
 function cmmArreter(){
-  clearTimeout(CMM.tR);CMM.essais=0;
+  clearTimeout(CMM.tR);
   if(CMM.stop)try{CMM.stop()}catch(_){}
   CMM.stop=null;clearInterval(CMM.poll);CMM.poll=0;
   cmmTaire();
@@ -999,7 +1001,7 @@ async function cmmPartagerEnvoyer(){
   // L'écoute démarre à la connexion (la pastille du menu, les bulles), s'arrête à la déconnexion.
   if(typeof enterApp==='function'){var bE=enterApp;enterApp=function(){
     var r=bE.apply(this,arguments);setTimeout(function(){if(currentUser)cmmDemarrer()},2500);return r}}
-  if(typeof logout==='function'){var bL=logout;logout=function(){cmmArreter();return bL.apply(this,arguments)}}
+  if(typeof logout==='function'){var bL=logout;logout=function(){cmmArreter();CMM.essais=0;return bL.apply(this,arguments)}}
   // Le réseau revenu : l'écoute tombée sur une erreur passagère repart tout de suite.
   window.addEventListener('online',function(){if(!CMM.on&&CMM.ko==='reseau'&&typeof currentUser!=='undefined'&&currentUser){clearTimeout(CMM.tR);cmmDemarrer()}});
   // Quitter la rubrique : « écrit… » s'efface, l'écoute de la conversation s'arrête, la page reprend sa forme.

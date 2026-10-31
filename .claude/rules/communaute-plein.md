@@ -53,7 +53,9 @@ wow ». Déployé directement (sans aperçu). Rien n'a changé dans les rubrique
   que la vie sociale et les demandes (`cmxActNonLues`) ; l'ouvrir pose son propre seuil (`notifs.vuAct`, `cmxActVu`) — les
   annonces, les comptes et les débriefs gardent leur pastille dans la cloche — ; ce qui arrive pendant qu'elle est ouverte est vu à
   sa fermeture (`cmxActFermer`, `CMX.actTs`) ; elle ne se redessine que si elle change et garde la ligne du focus (le clavier, un
-  lecteur d'écran) ; aucune bulle tant qu'un panneau de la barre est ouvert (`CMX.ouvert`). Test : `notifs.mjs`.
+  lecteur d'écran) ; aucune bulle tant qu'un panneau de la barre est ouvert (`CMX.ouvert`). Relu le même jour : l'Activité quittée
+  pour la recherche (sans la fermer d'abord) compte aussi comme vue ; l'extrait d'un like ou d'un commentaire rangé avant le
+  correctif se lit sans son enveloppe (`cmxActEx`). Test : `notifs.mjs`.
 - **Les messages privés** (`messages.js` / `messages.css`, préfixe `cmm`, état `CMM`), comme ceux d'Instagram et d'iMessage — la
   rubrique `messages` (`soc.onglet`, pas d'onglet dans la piste : on y entre par l'avion de la barre, « Message » d'un profil ou
   la bulle d'un message reçu) :
@@ -85,8 +87,9 @@ wow ». Déployé directement (sans aperçu). Rien n'a changé dans les rubrique
       retire (`CMM.retires`) : jamais « Pas arrivé » ;
     - **l'écoute des conversations** (la boîte, la pastille, les bulles d'un message : `cmmDemarrer`) qui tombe sur une erreur
       passagère repart seule (31 octobre 2026 : `cmmErreur`, 5 s, 15 s, 30 s, puis chaque minute, `CMM.essais`, `CMM.tR`, et
-      dès l'événement `online`) — avant, seulement en revenant dans la Communauté ; sans la règle (refus), rien ne repart.
-      Test : `notifs.mjs` ;
+      dès l'événement `online`) — avant, seulement en revenant dans la Communauté ; sans la règle (refus), rien ne repart. Le
+      nombre d'essais n'est remis à zéro que par une écoute qui reçoit ou la déconnexion (`cmmArreter`, par où passe chaque nouvel
+      essai, le remettait à zéro : le délai restait de 5 s). Test : `notifs.mjs` ;
     - **l'écoute qui échoue repart d'elle-même** (`cmmEcouteEchec`, `CMM_RELANCES` : 0,7 s, 1,8 s, 4,5 s, 10 s, 25 s ; une
       génération `CMM.mGen` écarte les réponses d'une écoute d'avant) : rien pendant la première relance, « Nouvel essai en
       cours… » ensuite, puis **un bandeau sous le fil** (`cmmAlerteHTML`, `.cmm-alerte` : « Ces messages ne se lisent pas pour

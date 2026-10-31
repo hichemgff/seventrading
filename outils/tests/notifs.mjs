@@ -4,6 +4,11 @@
 // changements d'heure, la synchro Tradovate réservée à Hichem, l'écoute des messages privés qui tombe) ; puis deux appareils
 // sur un même Firestore simulé (transactions, écoute, écritures mises en file hors ligne comme le vrai SDK) : l'un hors ligne
 // ouvre sa cloche, l'autre fait « Tout effacer », le premier revient (n° 13).
+// La relecture du 31 octobre 2026 y a ajouté dix contrôles : l'Activité et une notification rangée avant le correctif (son
+// enveloppe), l'Activité quittée pour la recherche, une position publiée en Swing, une mention datée par une horloge en avance,
+// un clic pendant la vue d'un membre (une mention), l'écoute des messages qui attend de plus en plus, le même like relevé en
+// même temps sur deux appareils, une écriture en route quand l'admin ouvre la vue d'un membre (celle des notifications et
+// l'écriture entière).
 //   node notifs.mjs [largeur hauteur]      (JD_CLAIR=1 : les captures du centre et d'une bulle en mode clair)
 import {ouvrir,empireGros,S} from './base.mjs';
 import {communaute} from './sfmock.mjs';
@@ -84,6 +89,15 @@ const t2=await p.evaluate(async()=>{getUserData().notifs.liste=[];__db['posts/pe
 ok(!/JDS|\{"/.test(t2.r)&&/ta séance/.test(t2.r),'[2] le like d’une séance publiée sans texte : « ta séance », jamais l’enveloppe ('+t2.r.slice(0,90)+')');
 ok(t2.m!=='(aucune)'&&!/JDS|\{"|~\{/.test(t2.m)&&/regarde ce setup/.test(t2.m),'[2] la mention dans une publication à enveloppe : son texte seul ('+t2.m.slice(0,90)+')');
 ok(!/JDS|\{"|~\{/.test(t2.a),'[2] … dans l’Activité aussi');
+// Une notification rangée avant le correctif (son extrait porte l'enveloppe, parfois coupée à 40 caractères) : ni la cloche
+// ni l'Activité ne la montrent (revue du 31 octobre 2026 : l'Activité lisait encore l'extrait brut).
+const t2b=await p.evaluate(()=>{
+  const x={id:'r-vieux',t:'respect',pid:'pm',uids:['u4'],n:1,ex:'⁣JDS:{"iso":"2026-10-30","n":3,"net":120,"pt…',ts:Date.now()};
+  const y={id:'c-vieux',t:'com',pid:'pm',n:1,ex:'Une séance correcte sur le NQ ce mat⁣JD…',ts:Date.now()};
+  const s=v=>v.replace(/<[^>]+>/g,'');
+  return {act:typeof cmxActItemHTML==='function'?s(cmxActItemHTML(x,0))+' | '+s(cmxActItemHTML(y,0)):'',cloche:s(ntfContenu(x).b)+' | '+s(ntfContenu(y).b)}});
+ok(t2b.act&&!/JDS|\{&quot;|\{"|⁣|JD…/.test(t2b.act)&&/ta séance/.test(t2b.act),'[2] l’Activité, une notification rangée avant le correctif : jamais l’enveloppe ('+t2b.act.slice(0,110)+')');
+ok(!/JDS|\{"|⁣|JD…/.test(t2b.cloche),'[2] … ni dans la cloche, même coupée au milieu de la marque ('+t2b.cloche.slice(0,110)+')');
 
 // ── 5. Un clic sur « X a liké » quand le Fil montre une autre section ──
 await p.evaluate(()=>switchView('commu'));await att(2500);
@@ -121,6 +135,15 @@ const f2=await p.evaluate(async()=>{
   const a=document.activeElement, dans=!!(a&&a.closest&&a.closest('#cmx-pan-act'));
   cmxPanneau('');return {b:true,avant,dans,tag:a?a.tagName:''}});
 ok(f2.b&&f2.avant&&f2.dans,'[14] l’Activité qui se redessine garde le focus du clavier ('+JSON.stringify(f2)+')');
+// L'Activité ouverte montre une nouveauté, puis la recherche prend sa place (sans la fermer d'abord) : ce qu'elle a montré est vu.
+const h2=await p.evaluate(async()=>{
+  const N=getUserData().notifs,now=Date.now();N.liste=[];N.vu=now-2000;N.vuAct=now-2000;
+  cmxPanneau('act');await new Promise(r=>setTimeout(r,500));
+  N.liste=[{id:'a-u5-r',t:'abonne',uid:'u5',ts:Date.now()}];notifBadge();await new Promise(r=>setTimeout(r,200));
+  const montre=!!document.querySelector('#cmx-pan-act .cmx-ai');
+  cmxPanneau('rech');await new Promise(r=>setTimeout(r,300));cmxPanneau('');await new Promise(r=>setTimeout(r,300));
+  const n=typeof cmxActNonLues==='function'?cmxActNonLues():notifNonLues();N.liste=[];notifBadge();return {montre,n}});
+ok(h2.montre&&h2.n===0,'[1] l’Activité quittée pour la recherche : ce qu’elle a montré est vu ('+JSON.stringify(h2)+')');
 
 // ── 15. La bulle d'une mention ancienne dit son heure ──
 const q2=await p.evaluate(async()=>{document.querySelectorAll('#ntf-banc .ntf-bul').forEach(e=>e.remove());
@@ -201,6 +224,23 @@ const k7b=await p.evaluate(async()=>{
   db['posts/pn'].votes={u3:{l:true}};getUserData().notifs.liste=[];await notifRafraichir();
   const L=getUserData().notifs.liste.map(x=>x.t+':'+(x.pid||''));getUserData().notifs.liste=[];return L});
 ok(k7b.includes('respect:pn'),'(une publication toute neuve : son premier like arrive) ('+k7b.join(' ')+')');
+// Une position publiée en mode Swing (swmPublier, sw-commu.js) : suivie tout de suite, comme une publication du Fil (revue du
+// 31 octobre 2026 : sans notifPostNeuf, ses premiers likes n'étaient qu'une photo — le code d'avant les annonçait).
+const k7d=await p.evaluate(async()=>{
+  if(typeof swmPublier!=='function')return {swm:false};
+  let ta=document.getElementById('sf-ta'),tmp=false;
+  if(!ta){ta=document.createElement('textarea');ta.id='sf-ta';ta.style.display='none';document.body.appendChild(ta);tmp=true}
+  const avant=new Set(Object.keys(__db).filter(k=>/^posts\/[^/]+$/.test(k)));
+  ta.value='Ma position du jour sur le NQ';soc.envoi=false;
+  await swmPublier();await new Promise(r=>setTimeout(r,300));
+  if(tmp)ta.remove();
+  const k=Object.keys(__db).find(k=>/^posts\/[^/]+$/.test(k)&&!avant.has(k));if(!k)return {publie:false};
+  const pid=k.split('/')[1];
+  __db[k].votes={u3:{l:true}};getUserData().notifs.liste=[];await notifRafraichir();
+  const L=getUserData().notifs.liste.map(x=>x.t+':'+(x.pid||''));getUserData().notifs.liste=[];
+  document.querySelectorAll('#ntf-banc .ntf-bul').forEach(e=>e.remove());
+  return {pid,like:L.includes('respect:'+pid)}});
+ok(k7d.like,'[7] une position publiée en mode Swing : son premier like arrive aussi ('+JSON.stringify(k7d)+')');
 
 // ── 8. Deux relevés qui se chevauchent : une mention, une fois ──
 const k8=await p.evaluate(async()=>{
@@ -226,6 +266,20 @@ const l3=await p.evaluate(()=>{psNotifier({id:'ps-t1',t:'pass',quoi:'niveau',n:3
 await shot('centre');
 await p.keyboard.press('Escape');await att(200);
 ok(l3,'[9] le niveau du Pass qui monte, cloche ouverte, s’affiche dans le centre');
+// Une mention dont l'auteur a l'horloge en avance (sa publication datée d'une heure plus tard) : vue, elle ne fait pas passer
+// pour lu ce qui arrive ensuite (revue du 31 octobre 2026 : « vu » prenait son heure, et ne recule jamais).
+const l4=await p.evaluate(async()=>{
+  const N=getUserData().notifs;N.liste=[];N.vu=Date.now()-1000;notifBadge();
+  __db['posts/pfut']={uid:'u3',pseudo:'SniperNQ',texte:'@TomJedusor regarde ça',men:['moi'],cree:Date.now()+3600e3,votes:{},nCom:0};
+  await notifRafraichir();
+  const m=getUserData().notifs.liste.find(x=>x.id==='mn-p-pfut');delete __db['posts/pfut'];
+  document.querySelectorAll('#ntf-banc .ntf-bul').forEach(e=>e.remove());
+  return {m:!!m}});
+await p.click('#hud-notif');await att(400);await p.keyboard.press('Escape');await att(300);
+const l5=await p.evaluate(()=>{const N=getUserData().notifs,av=N.vu-Date.now();
+  psNotifier({id:'ps-t2',t:'pass',quoi:'niveau',n:4,de:3,ts:Date.now()});
+  const nl=notifNonLues();N.liste=[];notifBadge();document.querySelectorAll('#ntf-banc .ntf-bul').forEach(e=>e.remove());return {avance:av,nl}});
+ok(l4.m&&l5.avance<=1000&&l5.nl===1,'[9] une mention datée par une horloge en avance : vue, elle ne rend pas « lu » ce qui arrive ensuite ('+JSON.stringify({l4,l5})+')');
 
 // ── 10. Accepter une demande ailleurs que dans la cloche ──
 const k10=await p.evaluate(async()=>{
@@ -255,6 +309,25 @@ const k11=await p.evaluate(async()=>{
   return {pendant,apres}});
 ok(k11.pendant.vue&&k11.pendant.bulles===0&&k11.pendant.membre===0,'[11] la vue lecture seule d’un membre : aucun relevé, aucune bulle, rien dans ses notifications ('+JSON.stringify(k11.pendant)+')');
 ok(k11.apres===1,'[11] … le like reçu par l’admin arrive une fois, après la vue ('+k11.apres+')');
+// Pendant la vue, un clic sur une carte du centre : la vue se quitte, même pour celles qu'un module mène lui-même (une mention).
+const k11b=await p.evaluate(async()=>{
+  currentUser.email='eyniss.bouzned@gmail.com';const out={};
+  for(const x of [{t:'mention',k:'post',uid:'u3',pid:'pm',ex:'regarde',ts:Date.now()},{t:'abonne',uid:'u2',ts:Date.now()}]){
+    // (la page Admin relit sa liste à la sortie d'une vue : celle du membre est reposée à chaque fois)
+    adminListe=[{uid:'m1',data:{__email:'membre@x.fr',accounts:{'ACC-1-C':{propFirm:'Apex',size:50000,phase:'challenge',state:'active',createdAt:'2026-10-01T09:00:00Z',challenge:{target:3000,days:[]},funded:{target:250,days:[]}}},
+      notifs:{init:true,abonnes:[],posts:{},liste:[],vu:0,rep:0},social:{pseudo:'Membre'}}}];
+    switchView('home');await new Promise(r=>setTimeout(r,200));
+    adminOuvrirCompte('m1','ACC-1-C');await new Promise(r=>setTimeout(r,300));
+    if(!adminVueActive()){out[x.t]='vue jamais ouverte';continue}
+    try{(new Function(ntfAllerJS(ntfContenu(x).a)))()}catch(e){out.err=String(e.message)}
+    await new Promise(r=>setTimeout(r,400));
+    out[x.t]=adminVueActive()?'vue ouverte':'vue quittée';
+    if(adminVueActive())adminQuitterVue();
+    if(document.querySelector('#cm-pv.on')&&typeof cmPostFermer==='function')cmPostFermer();
+    await new Promise(r=>setTimeout(r,300));
+  }
+  currentUser.email='tom@jedusor.fr';return out});
+ok(k11b.mention==='vue quittée'&&k11b.abonne==='vue quittée','[11] un clic sur une notification pendant la vue d’un membre la quitte, une mention comprise ('+JSON.stringify(k11b)+')');
 await p.evaluate(()=>{switchView('home')});await att(600);
 
 // ── 12. Ce qu'un autre appareil change arrive à la pastille ──
@@ -327,13 +400,18 @@ ok(k18.nl===1&&k18.cartes.length===1&&k18.cartes[0]==='t-ok','(synchro Tradovate
 // ── Les messages privés : l'écoute qui tombe sur une erreur passagère repart seule ──
 const k19=await p.evaluate(async()=>{
   const F=window.fbFns,o=F.onSnapshot;let n=0;
-  F.onSnapshot=function(ref,next,err){if(ref&&ref.path==='conversations'&&!n++){setTimeout(()=>err&&err(Object.assign(new Error('unavailable'),{code:'unavailable'})),10);return ()=>{}}return o.apply(this,arguments)};
-  cmmArreter();cmmDemarrer();await new Promise(r=>setTimeout(r,300));
+  // Les deux premières écoutes tombent : la deuxième attend plus longtemps que la première (5 s, puis 15 s) ; le réseau revenu
+  // (« online »), elle repart tout de suite.
+  F.onSnapshot=function(ref,next,err){if(ref&&ref.path==='conversations'&&n++<2){setTimeout(()=>err&&err(Object.assign(new Error('unavailable'),{code:'unavailable'})),10);return ()=>{}}return o.apply(this,arguments)};
+  cmmArreter();CMM.essais=0;cmmDemarrer();await new Promise(r=>setTimeout(r,300));
   const apresErreur=!!CMM.on;
-  await new Promise(r=>setTimeout(r,6500));
+  await new Promise(r=>setTimeout(r,5600));
+  const essais=CMM.essais||0, apres2=!!CMM.on;
+  window.dispatchEvent(new Event('online'));await new Promise(r=>setTimeout(r,400));
   F.onSnapshot=o;
-  return {apresErreur,relance:!!CMM.on&&!!CMM.stop,n}});
+  return {apresErreur,apres2,essais,relance:!!CMM.on&&!!CMM.stop,n}});
 ok(k19.relance,'(messages privés) l’écoute qui tombe sur une erreur passagère repart seule ('+JSON.stringify(k19)+')');
+ok(k19.essais===2&&!k19.apres2,'(messages privés) … de plus en plus tard : la deuxième erreur attend 15 s, pas 5 ('+JSON.stringify(k19)+')');
 
 // ── Les changements d'heure (Europe le 25 octobre, États-Unis le 1er novembre 2026) ──
 const k20=await p.evaluate(()=>({
@@ -483,6 +561,40 @@ await A.p.evaluate(()=>window.__fsEnLigne(true));
 await att(3000);
 const v2=[await vue(A),await vue(B)], s3=srv();
 ok(s3==='n3'&&v2[0].L==='n3'&&v2[1].L==='n3','[13] la notification arrivée sur l’autre appareil pendant ce temps reste, des deux côtés ('+JSON.stringify({s3,v2})+')');
+// Le même like relevé au même instant par les deux appareils, avant que l'un ait reçu l'écriture de l'autre (chacun son
+// identifiant, l'instant y entre) : une seule notification (revue du 31 octobre 2026 : la fusion gardait les deux).
+await Promise.all([A,B].map((X,i)=>X.p.evaluate(i=>{const d=getUserData(),N=notifEtat(d),t=Date.now();
+  N.liste=[{id:'r-pz-'+(t+i),t:'respect',pid:'pz',uids:['u5'],n:1,ex:'Ma séance',ts:t+i}].concat(N.liste);notifSauver(d)},i)));
+await att(2500);
+const v3=[await vue(A),await vue(B)], s4=srv(), nR=s=>s.split(',').filter(x=>/^r-pz-/.test(x)).length;
+ok(nR(s4)===1&&nR(v3[0].L)===1&&nR(v3[1].L)===1,'[13] le même like relevé en même temps sur les deux appareils : une seule notification ('+JSON.stringify({s4,v3})+')');
+// Une écriture des notifications en route quand l'admin ouvre la vue lecture seule d'un membre (la transaction lit les
+// données après son attente) : rien du membre n'entre dans le document de l'admin.
+const k13b=await A.p.evaluate(async()=>{
+  adminListe=[{uid:'m1',data:{__email:'membre@x.fr',accounts:{'MBR-C':{propFirm:'Apex',size:50000,phase:'challenge',state:'active',createdAt:'2026-10-01',challenge:{target:3000,days:[]},funded:{target:250,days:[]}}},
+    notifs:{init:true,vu:0,abonnes:['zz'],posts:{},liste:[{id:'chez-le-membre',t:'abonne',uid:'zz',ts:Date.now()}]},social:{pseudo:'Membre'}}}];
+  const d=getUserData(),N=notifEtat(d);N.vu=Date.now();notifSauver(d);   // l'écriture part…
+  adminOuvrirCompte('m1','MBR-C');                                       // … la vue s'ouvre pendant son trajet
+  await new Promise(r=>setTimeout(r,1500));
+  const vue=adminVueActive();adminQuitterVue();switchView('home');await new Promise(r=>setTimeout(r,300));
+  return {vue}});
+await att(1500);
+const s5=srv(), ab5=(DB['users/moi'].notifs.abonnes||[]).join(',');
+ok(k13b.vue&&!/chez-le-membre/.test(s5)&&!/zz/.test(ab5),'[13] une écriture en route quand l’admin ouvre la vue d’un membre : rien du membre dans son document ('+JSON.stringify({s5,ab5})+')');
+// La même chose pour l'écriture entière (jdEcrire, l'anti-rebond vidé) : sa transaction lisait userDataCache après son attente.
+const k13c=await A.p.evaluate(async()=>{
+  adminListe=[{uid:'m1',data:{__email:'membre@x.fr',accounts:{'MBR-C':{propFirm:'Apex',size:50000,phase:'challenge',state:'active',createdAt:'2026-10-01',challenge:{target:3000,days:[]},funded:{target:250,days:[]}}},
+    notifs:{init:true,liste:[]},social:{pseudo:'Membre'}}}];
+  const d=getUserData();d.setup=Object.assign({},d.setup,{revue:Date.now()});
+  saveUserData(d);const pr=saveVider();   // l'écriture entière part…
+  adminOuvrirCompte('m1','MBR-C');        // … la vue s'ouvre pendant son trajet
+  try{await pr}catch(_){}
+  await new Promise(r=>setTimeout(r,800));
+  const vue=adminVueActive();adminQuitterVue();switchView('home');await new Promise(r=>setTimeout(r,300));
+  return {vue}});
+await att(800);
+const cpt=Object.keys(DB['users/moi'].accounts||{}).join(',');
+ok(k13c.vue&&cpt==='APX-C','[13] l’écriture entière en route quand l’admin ouvre la vue d’un membre : son document garde ses comptes ('+JSON.stringify({vue:k13c.vue,comptes:cpt})+')');
 const err2=A.errs.concat(B.errs).filter(e=>!/Save error/.test(e));
 ok(!err2.length,'aucune erreur sur les deux appareils'+(err2.length?' : '+err2.slice(0,4).join(' | '):''));
 ok(natives===0,'aucune boîte native ('+natives+')');

@@ -161,6 +161,9 @@ function cmnRelever(){
 }
 // Le texte seul d'une publication, sans son enveloppe (SF_MARQUE et le JSON : publier.js).
 function cmnTexte(p){return typeof sfTexte==='function'?sfTexte(p):String((p&&p.texte)||'')}
+// L'heure d'une mention : celle de sa publication, écrite par l'horloge de son auteur — jamais après maintenant (en avance,
+// elle restait « non lue » et, une fois vue, faisait passer pour lu tout ce qui arrivait jusqu'à son heure).
+function cmnTs(t){var n=Date.now(),v=Number(t);return v>0?Math.min(v,n):n}
 function cmnPropre(t){return typeof ntfPropre==='function'?ntfPropre(t):String(t||'').replace(/\s+/g,' ').trim()}
 async function cmnRelever1(){
   if(typeof currentUser==='undefined'||!currentUser||typeof getUserData!=='function'||!getUserData()||typeof notifEtat!=='function')return;
@@ -172,7 +175,7 @@ async function cmnRelever1(){
     if(!p||p.uid===moi)return;
     var men=Array.isArray(p.men)?p.men:[], t=cmnTexte(p);
     var dans=men.indexOf(moi)>=0||(ps.length>=2&&new RegExp('(^|[\\s(])@'+ps.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\wÀ-ÿ])','i').test(typeof sfNorm==='function'?sfNorm(t):t));
-    if(dans)trouves.push({k:'post:'+p.id,x:{id:'mn-p-'+p.id,t:'mention',k:'post',uid:p.uid,pid:p.id,ex:cmnPropre(t).slice(0,90),ts:Number(p.cree)||Date.now()}});
+    if(dans)trouves.push({k:'post:'+p.id,x:{id:'mn-p-'+p.id,t:'mention',k:'post',uid:p.uid,pid:p.id,ex:cmnPropre(t).slice(0,90),ts:cmnTs(p.cree)}});
   });
   // Les mots de mentions/ (une lecture du cache, hors ligne, ne compte pas).
   var F=window.fbFns, lu=false, docs=[];
@@ -203,7 +206,7 @@ async function cmnRelever1(){
   var photoPo=luPosts&&!N.menPo;
   parPosts.forEach(function(p){
     var k='post:'+p.id;if(cles.indexOf(k)>=0)return;
-    var x={id:'mn-p-'+p.id,t:'mention',k:'post',uid:p.uid,pid:p.id,ex:cmnPropre(cmnTexte(p)).slice(0,90),ts:Number(p.cree)||now};
+    var x={id:'mn-p-'+p.id,t:'mention',k:'post',uid:p.uid,pid:p.id,ex:cmnPropre(cmnTexte(p)).slice(0,90),ts:cmnTs(p.cree)};
     if(photoPo)cles.push(k);else ajouter(k,x,false);
   });
   var vieux=now-30*864e5, retenu=now-864e5;
@@ -214,7 +217,7 @@ async function cmnRelever1(){
     // mots gardés, une mention neuve pouvait n'être jamais lue).
     if(Number(m.cree)<vieux||(vus.indexOf(k)>=0&&Number(m.cree)<retenu)){F.deleteDoc(F.doc(window.fbDb,'mentions',o.id)).catch(function(){});if(Number(m.cree)<vieux)return}
     if(cles.indexOf(k)>=0)return;
-    ajouter(k,{id:'mn-'+o.id,t:'mention',k:m.t==='com'?'com':'post',uid:m.de,pid:m.pid,cid:m.cid||'',ps:m.ps||'',ex:cmnPropre(m.ex).slice(0,90),ts:Number(m.cree)||now},true);
+    ajouter(k,{id:'mn-'+o.id,t:'mention',k:m.t==='com'?'com':'post',uid:m.de,pid:m.pid,cid:m.cid||'',ps:m.ps||'',ex:cmnPropre(m.ex).slice(0,90),ts:cmnTs(m.cree)},true);
   });
   var tous=vus.concat(cles.filter(function(k){return vus.indexOf(k)<0})).slice(-300);
   var change=tous.join('\n')!==vus.join('\n');

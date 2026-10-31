@@ -277,7 +277,7 @@ analyses ne comptent plus les séances swing des comptes (voir « Les comptes en
     sens, la taille, l'entrée → la sortie, la tenue, le R, le net), quatre puis « Voir les N autres » (`SWM.pkTout`), un groupe
     radio (flèches, Début, Fin, `swmPkTouche`), « Déjà partagée » ; la plus récente pas encore partagée est jointe d'office
     (`swmPoser`) ; l'aperçu montre la carte et son graphique daily ; sans position, « Mes positions ».
-  - **La publication** (`swmPublier`, sur le modèle de `sfPublier`) : `cat:'position'` et `sp` = `swmPayload(id)` = `{id, sym, nom,
+  - **La publication** (`swmPublier`, sur le modèle de `sfPublier` ; la cloche la suit aussitôt, `notifPostNeuf`, 31 octobre 2026) : `cat:'position'` et `sp` = `swmPayload(id)` = `{id, sym, nom,
     y (le symbole Yahoo d'un autre actif), sens, qty, nc (ses comptes s'ils sont plusieurs), de, hDe, iso, h, e, s, st (le stop
     de départ, celui du R), sb (le stop à la clôture s'il a bougé), c (les cibles : des nombres), R, net (ses comptes, frais
     déduits), n (nuits), we (week-ends), m (cible | stop | invalid | main), th (la thèse, 200 caractères)}` — jamais un tableau

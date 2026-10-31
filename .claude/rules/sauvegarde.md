@@ -49,7 +49,15 @@ Note déplacée de CLAUDE.md le 26 octobre 2026, telle quelle. Elle se charge se
   confie à `ntfFusion` un champ `notifs` changé des deux côtés (l'écoute, `jdEcrire`, la restauration d'une copie) ; un instantané
   qui ne change que les notifications ne redessine plus la page (la cloche suit seule). Le champ ne garde rien en mémoire sans
   l'écrire (une heure de relevé gardée ainsi faisait croire à une copie de secours qu'elle avait des changements à rendre). Les
-  Firestore simulés de `synchro.mjs` et `sauvegarde.mjs` ont l'`update` d'une transaction, comme le vrai SDK. Test : `notifs.mjs`
+  Firestore simulés de `synchro.mjs` et `sauvegarde.mjs` ont l'`update` d'une transaction, comme le vrai SDK. **Relu le même jour** :
+  la transaction lit les notifications de ce membre après son attente (`jdMesDonnees` : pendant la vue lecture seule d'un membre,
+  celles que la vue garde de côté — une transaction lente ou rejouée pendant qu'un admin ouvrait la vue écrivait celles du membre
+  dans le document de l'admin) ; **l'écriture entière aussi** (`jdEcrire`, la même faille, d'avant ce jour : sa transaction lisait
+  `userDataCache` après son attente — un admin qui ouvrait la vue d'un membre pendant ce temps, la synchro Tradovate de Hichem en
+  route par exemple, aurait écrit tout le document du membre dans le sien ; sans données, la déconnexion en route, elle s'annule
+  sans rien écrire ni rien dire, `jdAnnule`) ; la base ne prend ce que la transaction a écrit que si l'écoute n'a rien apporté de plus récent
+  (`_v`) ; une écriture retenue par la vue repart toutes les 30 s ; sans données (la déconnexion en route), la transaction s'annule
+  sans rien écrire (`jdAnnule` : une liste vide prise pour la nôtre effacerait tout). Test : `notifs.mjs`
   (deux appareils sur un même Firestore simulé : l'un hors ligne ouvre sa cloche, l'autre fait « Tout effacer », le premier revient ;
   une notification arrivée sur l'autre pendant ce temps reste ; « vu » ne recule jamais).
   Un document plafonne à 1 Mo : les carnets (`pd.tv.trades`, ~160 octets par trade, copiés dans chaque

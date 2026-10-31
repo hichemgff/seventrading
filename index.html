@@ -41897,6 +41897,7 @@ async function saveUserData(data){
       JD_SYNC.essais=0;JD_SYNC.alerte='';
       try{if(typeof sauReussi==='function')sauReussi()}catch(_){}
     }catch(e){
+      if(e&&e.jdAnnule)return;   // la session quittée pendant l'écriture (jdEcrire) : rien à dire, rien à garder
       console.error('Save error:',e);
       // L'écriture part 400 ms après l'appel, qui a déjà répondu : sans ce signal, la
       // pastille disait « Enregistré » même quand Firestore refusait le document.
@@ -41929,6 +41930,11 @@ function jdCanon(v){
   return '{'+Object.keys(v).sort().filter(function(k){return v[k]!==undefined}).map(function(k){return JSON.stringify(k)+':'+jdCanon(v[k])}).join(',')+'}';
 }
 function jdCopie(v){return v===undefined?undefined:JSON.parse(JSON.stringify(v))}
+// Les données de ce membre, à écrire chez lui : celles d'ici, ou, pendant la vue lecture seule d'un membre (admin), celles que la
+// vue garde de côté. Une transaction lit ses données après son attente (la lecture du serveur : plusieurs centaines de ms, des
+// secondes hors ligne, et rejouée s'il a bougé) : un admin qui ouvrait la vue d'un membre pendant ce temps y aurait lu les données
+// du membre — userDataCache les porte alors — et les aurait écrites dans son propre document (relecture du 31 octobre 2026).
+function jdMesDonnees(){return (typeof adminVueActive==='function'&&adminVueActive())?((adminVueOriginal&&adminVueOriginal.ud)||null):userDataCache}
 function jdObjet(v){return v!==null&&typeof v==='object'&&!Array.isArray(v)}
 // La base des fusions : ce que le serveur a, d'après ce que cet onglet en sait (une copie, et son empreinte).
 function jdBase(d){JD_SYNC.base=d?jdCopie(d):null;JD_SYNC.baseC=d?jdCanon(JD_SYNC.base):''}
@@ -41999,24 +42005,30 @@ async function jdEcrire(ref){
     try{if(fige){JD_SYNC.base=fige;JD_SYNC.baseC=jdCanon(fige)}else jdBase(userDataCache)}catch(_){}
     return;
   }
-  let M=null, F=null, pris=[], avant=[];
+  let M=null, F=null, pris=[], avant=[], D=null;
   await X.runTransaction(window.fbDb,async function(tx){
     const s=await tx.get(ref), R=s.exists()?jdLu(s.data()):null;
-    let T=userDataCache;pris=[];
-    if(R&&jdCanon(R)!==JD_SYNC.baseC){const f=jdFusion(userDataCache,R,JD_SYNC.base);T=f.T;pris=f.pris}
+    // Les données de ce membre, prises après l'attente : la vue d'un membre ouverte entre-temps n'y entre pas (jdMesDonnees) ;
+    // plus de données du tout (la déconnexion en route) : rien ne s'écrit (un document vide remplacerait le sien).
+    D=jdMesDonnees();
+    if(!D)throw Object.assign(new Error('session quittée'),{jdAnnule:true});
+    let T=D;pris=[];
+    if(R&&jdCanon(R)!==JD_SYNC.baseC){const f=jdFusion(D,R,JD_SYNC.base);T=f.T;pris=f.pris}
     const out=Object.assign({},T);
     if(R&&R.before30!==undefined)out.before30=R.before30;else delete out.before30;
     out._v=((R&&Number(R._v))||0)+1;
     const fige=jdCopie(out);                       // ce qui part, figé maintenant : la prochaine base
     tx.set(ref,jdPourEcrire(out));
-    avant=pris.map(function(ch){return jdCanon(jdA(userDataCache,ch))});
+    avant=pris.map(function(ch){return jdCanon(jdA(D,ch))});
     M=out;F=fige;
   });
-  if(M){
-    jdAppliquer(userDataCache,M,pris,avant);
-    if(userDataCache)userDataCache._v=M._v;
+  // Ce que le serveur avait de neuf passe dans les données de ce membre (jamais dans celles d'un membre regardé entre-temps).
+  const C=jdMesDonnees()||D;
+  if(M&&C){
+    jdAppliquer(C,M,pris,avant);
+    C._v=M._v;
     JD_SYNC.base=F;JD_SYNC.baseC=jdCanon(F);JD_SYNC.v=Math.max(JD_SYNC.v,Number(M._v)||0);
-    if(jdSyncNeuf(pris))jdSyncRedessiner();
+    if(jdSyncNeuf(pris)&&C===userDataCache)jdSyncRedessiner();
   }
 }
 // Une écriture de suivi : seulement ses champs (rend false quand l'écriture entière doit s'en charger).
@@ -42055,22 +42067,29 @@ function jdNotifsEcrire(){
   if(JD_NTF.vol){JD_NTF.sale=true;return}
   const X=window.fbTx;
   if(!jdSyncReel()||!JD_SYNC.base||!currentUser||!userDataCache||window.amoBloque)return;
-  if(typeof adminVueActive==='function'&&adminVueActive()){JD_NTF.sale=true;return}
+  // Pendant la vue lecture seule d'un membre : l'écriture attend (un nouvel essai toutes les 30 s, puis à la sortie de la vue).
+  if(typeof adminVueActive==='function'&&adminVueActive()){JD_NTF.sale=true;clearTimeout(JD_NTF.t);JD_NTF.t=setTimeout(jdNotifsEcrire,30000);return}
   JD_NTF.vol=true;JD_NTF.sale=false;clearTimeout(JD_NTF.t);
   const uid=currentUser.uid, ref=X.doc(window.fbDb,'users',uid);
   let res=null;
   X.runTransaction(window.fbDb,async function(tx){
     const s=await tx.get(ref), R=s.exists()?s.data():null;   // (notifs n'est jamais compressé : outils/sauvegarde/)
-    const L=jdCopie((userDataCache&&userDataCache.notifs)||{}), M=ntfFusion(L,R&&R.notifs,JD_SYNC.base&&JD_SYNC.base.notifs);
+    const D=jdMesDonnees();
+    // Plus de données (la déconnexion en route) : rien ne s'écrit — une liste vide prise pour la nôtre effacerait tout.
+    if(!D||!currentUser||currentUser.uid!==uid)throw Object.assign(new Error('session quittée'),{jdAnnule:true});
+    const L=jdCopie(D.notifs||{}), M=ntfFusion(L,R&&R.notifs,JD_SYNC.base&&JD_SYNC.base.notifs);
     const v=((R&&Number(R._v))||0)+1;
     tx.update(ref,{notifs:jdCopie(M),_v:v});
     res={M:jdCopie(M),L:L,v:v,uid:uid};
   }).then(function(){
     JD_NTF.vol=false;JD_NTF.essais=0;
-    if(!res||!currentUser||currentUser.uid!==res.uid||!userDataCache)return;
-    if(JD_SYNC.base){JD_SYNC.base.notifs=res.M;JD_SYNC.base._v=res.v;JD_SYNC.baseC=jdCanon(JD_SYNC.base)}
-    JD_SYNC.v=Math.max(JD_SYNC.v,res.v);userDataCache._v=Math.max(Number(userDataCache._v)||0,res.v);
-    const N=jdObjet(userDataCache.notifs)?userDataCache.notifs:(userDataCache.notifs={});
+    const D=jdMesDonnees();
+    if(!res||!currentUser||currentUser.uid!==res.uid||!D)return;
+    // La base : sauf si l'écoute a déjà apporté plus récent (un autre appareil a écrit juste après nous ; reprendre ici nos
+    // notifications d'avant la ferait reculer, et une notification venue de lui, retirée ensuite ici, reviendrait).
+    if(JD_SYNC.base&&!((Number(JD_SYNC.base._v)||0)>res.v)){JD_SYNC.base.notifs=res.M;JD_SYNC.base._v=res.v;JD_SYNC.baseC=jdCanon(JD_SYNC.base)}
+    JD_SYNC.v=Math.max(JD_SYNC.v,res.v);D._v=Math.max(Number(D._v)||0,res.v);
+    const N=jdObjet(D.notifs)?D.notifs:(D.notifs={});
     // Changé ici pendant le trajet : ce qui vient du serveur s'y ajoute (la même fusion), et l'écriture repart.
     const ici=jdCanon(N)!==jdCanon(res.L), T=ici?ntfFusion(N,res.M,res.L):res.M;
     let change=false;
@@ -42080,6 +42099,7 @@ function jdNotifsEcrire(){
     if(JD_NTF.sale)setTimeout(jdNotifsEcrire,0);
   }).catch(function(e){
     JD_NTF.vol=false;
+    if(e&&e.jdAnnule)return;
     const code=String((e&&e.code)||''), msg=String((e&&e.message)||e||'');
     if(/unavailable|deadline|aborted|internal|network|offline|failed to get|timeout|resource-exhausted|quota/i.test(code+' '+msg)){
       JD_NTF.sale=true;
@@ -42087,7 +42107,9 @@ function jdNotifsEcrire(){
       clearTimeout(JD_NTF.t);JD_NTF.t=setTimeout(jdNotifsEcrire,d);
       return;
     }
-    // Refusée (les règles, le document absent…) : l'écriture entière s'en charge, comme avant.
+    // Refusée (les règles, le document absent…) : l'écriture entière s'en charge, comme avant — après la vue lecture seule d'un
+    // membre si elle s'est ouverte entre-temps (saveUserData n'y écrit rien).
+    if(typeof adminVueActive==='function'&&adminVueActive()){JD_NTF.sale=true;clearTimeout(JD_NTF.t);JD_NTF.t=setTimeout(jdNotifsEcrire,30000);return}
     console.warn('suivi non enregistré :',code||msg);
     window.jdSauverMuet=1;try{saveUserData(userDataCache)}catch(_){}finally{window.jdSauverMuet=0}
   });
@@ -68044,6 +68066,9 @@ function notifEtat(d){
 // reste celle de l'admin (ses données, gardées dans adminVueOriginal) et rien ne se relève ni ne s'écrit sur les données du
 // membre (bug du 31 octobre 2026 : de fausses bulles « Nouvel abonné », un like de l'admin rangé chez le membre).
 function ntfVueAdmin(){return typeof adminVueActive==='function'&&adminVueActive()}
+// Un geste sur une notification de l'admin (une carte, Accepter, Refuser) le ramène d'abord à ses propres données : les
+// modules qui mènent ailleurs eux-mêmes (une mention, le Pass, le swing, un message) passent avant notifAller.
+function ntfSortirVue(){if(ntfVueAdmin()&&typeof adminQuitterVue==='function')adminQuitterVue()}
 function ntfD(){
   if(ntfVueAdmin()&&typeof adminVueOriginal!=='undefined'&&adminVueOriginal&&adminVueOriginal.ud)return adminVueOriginal.ud;
   return typeof getUserData==='function'?getUserData():null;
@@ -68086,8 +68111,9 @@ function notifNom(uid){
   return (u&&!u.prive&&u.pseudo)||(u&&u.pseudo)||'Un trader';
 }
 function notifAv(uid){var u=(notif.pub||[]).find(function(x){return x.uid===uid});return u&&!u.prive&&u.av||''}
-// Le texte d'une publication, sans son enveloppe (SF_MARQUE puis le JSON de ce qu'elle porte : publier.js, cmEnvTexte).
-function ntfPropre(t){t=String(t||'');var i=typeof SF_MARQUE==='string'?t.indexOf(SF_MARQUE):-1;if(i>=0)t=t.slice(0,i);return t.replace(/\s+/g,' ').trim()}
+// Le texte d'une publication, sans son enveloppe (SF_MARQUE puis le JSON de ce qu'elle porte : publier.js, cmEnvTexte). Un
+// extrait d'autrefois, coupé à 40 caractères, a pu garder le début de la marque seul : le séparateur invisible qui l'ouvre suffit.
+function ntfPropre(t){t=String(t||'');var i=typeof SF_MARQUE==='string'?t.indexOf(SF_MARQUE):-1;if(i<0)i=t.indexOf('⁣');if(i>=0)t=t.slice(0,i);return t.replace(/\s+/g,' ').trim()}
 function notifExtrait(p){
   var t=ntfPropre(typeof sfTexte==='function'&&p?sfTexte(p):(p&&p.texte));
   if(t)return t.length>42?t.slice(0,40)+'…':t;
@@ -68265,7 +68291,7 @@ function ntfContenu(x){
       :'d’après tes trades, le seuil de liquidation a été touché le '+esc(j)+(x.hm?' à '+esc(x.hm):'')+'.');C.a=['compte',x.k]}
   return C;
 }
-function ntfAllerJS(a){return "notifAller("+a.map(function(v){return "'"+esc(String(v))+"'"}).join(',')+")"}
+function ntfAllerJS(a){return "ntfSortirVue();notifAller("+a.map(function(v){return "'"+esc(String(v))+"'"}).join(',')+")"}
 function ntfCarteHTML(x,C,quand){
   return '<span class="ntf-c"><span class="ntf-l1"><b>'+esc(C.t)+'</b>'+(quand?'<time'+(x&&x.ts?' data-ts="'+Number(x.ts)+'"':'')+'>'+quand+'</time>':'')+'</span><span class="ntf-txt">'+C.b+'</span></span>';
 }
@@ -68291,8 +68317,10 @@ function notifRendre(){
   var L=N.liste.map(function(x){return notifItemHTML(x,ntfSocial(x)?vuA:vu)}).join('');
   pop.innerHTML='<div class="ntf-tete"><b id="ntf-titre" tabindex="-1">Notifications</b>'+(N.liste.length?'<button type="button" class="ntf-tout" onclick="notifEffacer()">Tout effacer</button>':'')+'</div>'
     +'<div class="ntf-l">'+(dem||L?dem+L:'<p class="ntf-vide">'+ntfLogo()+'<span>Rien de neuf pour l’instant.<small>Les likes, commentaires, abonnements et annonces du jour s’afficheront ici.</small></span></p>')+'</div>';
-  // Ce que le centre ouvert a montré est vu à sa fermeture (notifFermer), même arrivé après son ouverture.
-  if(notif.ouvert)N.liste.forEach(function(x){if(x&&x.ts>(notif.tsVu||0))notif.tsVu=x.ts});
+  // Ce que le centre ouvert a montré est vu à sa fermeture (notifFermer), même arrivé après son ouverture — jamais au-delà de
+  // maintenant : une mention porte l'heure de sa publication, celle de l'horloge de son auteur (en avance, elle aurait fait
+  // passer pour vu tout ce qui arrive jusque-là).
+  if(notif.ouvert){var mt=Date.now();N.liste.forEach(function(x){var t=x&&Math.min(Number(x.ts)||0,mt);if(t>(notif.tsVu||0))notif.tsVu=t})}
   if(F)ntfFocus(pop,F);
 }
 function ntfFocus(pop,F){
@@ -68358,6 +68386,7 @@ function notifRetirer(id){
   notifBadge();
 }
 async function notifRepondre(uid,oui){
+  ntfSortirVue();   // la demande est celle de l'admin : sfRepondre écrit dans ses données, pas dans celles du membre regardé
   if(typeof sfRepondre==='function')await sfRepondre(uid,oui);
   notifDemRetirer(uid);
 }
@@ -68520,14 +68549,39 @@ function ntfCles(l,r,b,f){
 }
 function ntfPostFusion(a,c){
   a=ntfObj(a)?a:{};c=ntfObj(c)?c:{};var v=[];(a.v||[]).concat(c.v||[]).forEach(function(u){if(v.indexOf(u)<0)v.push(u)});
-  return {v:v,c:Math.max(Number(a.c)||0,Number(c.c)||0)};
+  var o={v:v,c:Math.max(Number(a.c)||0,Number(c.c)||0)},n=Math.max(Number(a.n)||0,Number(c.n)||0);if(n)o.n=n;   // n : tout juste publiée
+  return o;
+}
+/* Deux appareils qui relèvent le même événement en même temps (un like, un abonné, un commentaire, le niveau du Pass…),
+   avant d'avoir reçu l'écriture de l'autre : chacun le range sous son propre identifiant (l'instant y entre), et la fusion
+   les gardait tous les deux — la même notification deux fois (l'écriture d'un bloc d'autrefois n'en laissait qu'une). Une
+   notification venue du serveur qui dit la même chose qu'une notification neuve d'ici, à moins d'un quart d'heure, est
+   écartée : celle d'ici reste (l'autre appareil la prend ensuite au serveur). */
+function ntfSig(x){
+  if(!x||!x.t)return null;
+  if(x.t==='abonne')return 'a|'+x.uid;
+  if(x.t==='respect')return 'r|'+x.pid+'|'+(x.uids||[]).slice().sort().join(',')+'|'+(x.n||0);
+  if(x.t==='com')return 'c|'+x.pid+'|'+(x.n||0);
+  if(x.t==='signal')return 's|'+(x.n||0);
+  if(x.t==='pass')return 'p|'+(x.quoi||'')+'|'+(x.n||0);
+  if(x.t==='sw-stop')return 'w|'+(x.P||[]).map(function(p){return p&&p.id}).sort().join(',');
+  return null;   // les autres ont un identifiant qui dit déjà l'événement (une annonce, une mention, un compte…)
+}
+function ntfSansDoublon(l,b){
+  var kl={},kb={};(l||[]).forEach(function(x){if(x&&x.id!=null)kl[String(x.id)]=1});(b||[]).forEach(function(x){if(x&&x.id!=null)kb[String(x.id)]=1});
+  return function(out,venus){
+    var neufs=out.filter(function(x){return x&&kl[String(x.id)]&&!kb[String(x.id)]&&ntfSig(x)});
+    venus=venus.filter(function(v){var s=ntfSig(v);if(!s)return true;
+      return !neufs.some(function(x){return ntfSig(x)===s&&Math.abs((Number(x.ts)||0)-(Number(v.ts)||0))<=15*60000})});
+    return ntfParHeure(out,venus);
+  };
 }
 function ntfFusion(L,R,B){
   L=ntfObj(L)?L:{};R=ntfObj(R)?R:{};B=ntfObj(B)?B:{};
   var M={},cles={};[L,R,B].forEach(function(o){Object.keys(o).forEach(function(k){cles[k]=1})});
   Object.keys(cles).forEach(function(k){
     var l=L[k],r=R[k],b=B[k],v;
-    if(k==='liste')v=ntf3(l,r,b,function(l,r,b){return ntfEnsemble(l,r,b,function(x){return x&&x.id!=null?String(x.id):null},ntfParHeure).slice(0,40)});
+    if(k==='liste')v=ntf3(l,r,b,function(l,r,b){return ntfEnsemble(l,r,b,function(x){return x&&x.id!=null?String(x.id):null},ntfSansDoublon(l,b)).slice(0,40)});
     else if(k==='abonnes'||k==='repv')v=ntf3(l,r,b,function(l,r,b){return ntfEnsemble(l,r,b)});
     else if(k==='men')v=ntf3(l,r,b,function(l,r,b){return ntfEnsemble(l,r,b).slice(-300)});
     else if(k==='vu'||k==='vuAct'||k==='menLu'||k==='menPo'){var n=Math.max(Number(l)||0,Number(r)||0);v=n||ntf3(l,r,b)}
@@ -105895,13 +105949,14 @@ function cmxPanneau(k){
   var pan=document.getElementById('cmx-pan');if(!pan)return;
   if(k&&CMX.ouvert===k)k='';
   var av=CMX.ouvert;CMX.ouvert=k||'';
+  // L'Activité qu'on quitte (fermée, ou la recherche ouverte à sa place) : ce qu'elle a montré est vu.
+  if(av==='act'&&k!=='act')cmxActFermer();
   ['rech','act'].forEach(function(x){
     var b=document.getElementById('cmx-b-'+x),z=document.getElementById('cmx-pan-'+x);
     if(b){b.setAttribute('aria-expanded',String(x===k));b.classList.toggle('on',x===k)}
     if(z)z.hidden=x!==k;
   });
   if(!k){
-    if(av==='act')cmxActFermer();
     pan.hidden=true;pan.classList.remove('on');CMX.actVu=null;
     if(av==='rech'&&typeof sfChercherFermer==='function')sfChercherFermer();
     var rb=CMX.retour;CMX.retour=null;
@@ -106099,7 +106154,8 @@ function cmxActivite(){
   var N=notifEtat(d), vu=CMX.actVu!=null?CMX.actVu:cmxActVu(N), now=Date.now();
   var dem=(typeof notif!=='undefined'&&notif.dem)||[];
   var L=N.liste.filter(cmxActMontre);
-  if(CMX.ouvert==='act')L.forEach(function(x){if(x.ts>(CMX.actTs||0))CMX.actTs=x.ts});
+  // (jamais au-delà de maintenant : une mention porte l'heure de l'horloge de son auteur)
+  if(CMX.ouvert==='act'){var mt=Date.now();L.forEach(function(x){var t=Math.min(Number(x.ts)||0,mt);if(t>(CMX.actTs||0))CMX.actTs=t})}
   var minuit=new Date(todayISO()+'T00:00:00').getTime(), sem=minuit-6*864e5;
   var grp={neuf:[],auj:[],sem:[],tot:[]};
   L.forEach(function(x){var t=x.ts||0;(t>vu?grp.neuf:t>=minuit?grp.auj:t>=sem?grp.sem:grp.tot).push(x)});
@@ -106166,6 +106222,9 @@ async function cmxActRepondre(uid,oui){
   if(typeof notifRepondre==='function')await notifRepondre(uid,oui);
   cmxActivite();
 }
+// L'extrait d'une publication : jamais son enveloppe JSON (une notification rangée avant le 31 octobre 2026 peut la porter :
+// ntfEx de barre.js, comme la cloche).
+function cmxActEx(ex){return typeof ntfEx==='function'?ntfEx(ex):String(ex||'')}
 function cmxActItemHTML(x,vu){
   var quand='<time>'+(x.ts?cmQuandHTML(x.ts):'')+'</time>', neuf=x.ts>vu?' neuf':'', av='', tx='', droite='', go='';
   if(x.t==='abonne'){
@@ -106176,11 +106235,11 @@ function cmxActItemHTML(x,vu){
   }else if(x.t==='respect'){
     var U=(x.uids||[]).slice(0,2), n0=cmxActNom(U[0]);
     av='<span class="cmx-ai-pile'+(U.length>1?' deux':'')+'">'+U.map(function(u){return cmAv(u,cmxActNom(u),'s',false)}).join('')+'</span>';
-    tx='<b>'+esc(n0)+'</b>'+(x.n>1?' et '+cmPl(x.n-1,'autre'):'')+' '+(x.n>1?'ont':'a')+' liké ta publication « '+esc(x.ex||'')+' ». '+quand;
+    tx='<b>'+esc(n0)+'</b>'+(x.n>1?' et '+cmPl(x.n-1,'autre'):'')+' '+(x.n>1?'ont':'a')+' liké ta publication « '+esc(cmxActEx(x.ex))+' ». '+quand;
     go="cmxActPublication('"+esc(x.pid)+"')";droite=cmxActVignette(x.pid);
   }else if(x.t==='com'){
     av='<span class="cmx-ai-ic" aria-hidden="true">'+cmI('bulle')+'</span>';
-    tx=(x.n>1?'<b>'+x.n+' nouveaux commentaires</b>':'<b>Un nouveau commentaire</b>')+' sur ta publication « '+esc(x.ex||'')+' ». '+quand;
+    tx=(x.n>1?'<b>'+x.n+' nouveaux commentaires</b>':'<b>Un nouveau commentaire</b>')+' sur ta publication « '+esc(cmxActEx(x.ex))+' ». '+quand;
     go="cmxActPublication('"+esc(x.pid)+"')";droite=cmxActVignette(x.pid);
   }else if(x.t==='signal'){
     av='<span class="cmx-ai-ic" aria-hidden="true">'+cmI('drapeau')+'</span>';
@@ -106335,8 +106394,10 @@ function cmmDemarrer(){
     tirer();CMM.poll=setInterval(function(){if(!document.hidden&&CMM.on)tirer()},30000);
   }
 }
+// (Le nombre d'essais, CMM.essais, n'est remis à zéro que par une écoute qui reçoit, ou la déconnexion : cmmDemarrer passe
+// par ici à chaque nouvel essai, et le délai restait de 5 s.)
 function cmmArreter(){
-  clearTimeout(CMM.tR);CMM.essais=0;
+  clearTimeout(CMM.tR);
   if(CMM.stop)try{CMM.stop()}catch(_){}
   CMM.stop=null;clearInterval(CMM.poll);CMM.poll=0;
   cmmTaire();
@@ -107205,7 +107266,7 @@ async function cmmPartagerEnvoyer(){
   // L'écoute démarre à la connexion (la pastille du menu, les bulles), s'arrête à la déconnexion.
   if(typeof enterApp==='function'){var bE=enterApp;enterApp=function(){
     var r=bE.apply(this,arguments);setTimeout(function(){if(currentUser)cmmDemarrer()},2500);return r}}
-  if(typeof logout==='function'){var bL=logout;logout=function(){cmmArreter();return bL.apply(this,arguments)}}
+  if(typeof logout==='function'){var bL=logout;logout=function(){cmmArreter();CMM.essais=0;return bL.apply(this,arguments)}}
   // Le réseau revenu : l'écoute tombée sur une erreur passagère repart tout de suite.
   window.addEventListener('online',function(){if(!CMM.on&&CMM.ko==='reseau'&&typeof currentUser!=='undefined'&&currentUser){clearTimeout(CMM.tR);cmmDemarrer()}});
   // Quitter la rubrique : « écrit… » s'efface, l'écoute de la conversation s'arrête, la page reprend sa forme.
@@ -110585,6 +110646,9 @@ function cmnRelever(){
 }
 // Le texte seul d'une publication, sans son enveloppe (SF_MARQUE et le JSON : publier.js).
 function cmnTexte(p){return typeof sfTexte==='function'?sfTexte(p):String((p&&p.texte)||'')}
+// L'heure d'une mention : celle de sa publication, écrite par l'horloge de son auteur — jamais après maintenant (en avance,
+// elle restait « non lue » et, une fois vue, faisait passer pour lu tout ce qui arrivait jusqu'à son heure).
+function cmnTs(t){var n=Date.now(),v=Number(t);return v>0?Math.min(v,n):n}
 function cmnPropre(t){return typeof ntfPropre==='function'?ntfPropre(t):String(t||'').replace(/\s+/g,' ').trim()}
 async function cmnRelever1(){
   if(typeof currentUser==='undefined'||!currentUser||typeof getUserData!=='function'||!getUserData()||typeof notifEtat!=='function')return;
@@ -110596,7 +110660,7 @@ async function cmnRelever1(){
     if(!p||p.uid===moi)return;
     var men=Array.isArray(p.men)?p.men:[], t=cmnTexte(p);
     var dans=men.indexOf(moi)>=0||(ps.length>=2&&new RegExp('(^|[\\s(])@'+ps.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\wÀ-ÿ])','i').test(typeof sfNorm==='function'?sfNorm(t):t));
-    if(dans)trouves.push({k:'post:'+p.id,x:{id:'mn-p-'+p.id,t:'mention',k:'post',uid:p.uid,pid:p.id,ex:cmnPropre(t).slice(0,90),ts:Number(p.cree)||Date.now()}});
+    if(dans)trouves.push({k:'post:'+p.id,x:{id:'mn-p-'+p.id,t:'mention',k:'post',uid:p.uid,pid:p.id,ex:cmnPropre(t).slice(0,90),ts:cmnTs(p.cree)}});
   });
   // Les mots de mentions/ (une lecture du cache, hors ligne, ne compte pas).
   var F=window.fbFns, lu=false, docs=[];
@@ -110627,7 +110691,7 @@ async function cmnRelever1(){
   var photoPo=luPosts&&!N.menPo;
   parPosts.forEach(function(p){
     var k='post:'+p.id;if(cles.indexOf(k)>=0)return;
-    var x={id:'mn-p-'+p.id,t:'mention',k:'post',uid:p.uid,pid:p.id,ex:cmnPropre(cmnTexte(p)).slice(0,90),ts:Number(p.cree)||now};
+    var x={id:'mn-p-'+p.id,t:'mention',k:'post',uid:p.uid,pid:p.id,ex:cmnPropre(cmnTexte(p)).slice(0,90),ts:cmnTs(p.cree)};
     if(photoPo)cles.push(k);else ajouter(k,x,false);
   });
   var vieux=now-30*864e5, retenu=now-864e5;
@@ -110638,7 +110702,7 @@ async function cmnRelever1(){
     // mots gardés, une mention neuve pouvait n'être jamais lue).
     if(Number(m.cree)<vieux||(vus.indexOf(k)>=0&&Number(m.cree)<retenu)){F.deleteDoc(F.doc(window.fbDb,'mentions',o.id)).catch(function(){});if(Number(m.cree)<vieux)return}
     if(cles.indexOf(k)>=0)return;
-    ajouter(k,{id:'mn-'+o.id,t:'mention',k:m.t==='com'?'com':'post',uid:m.de,pid:m.pid,cid:m.cid||'',ps:m.ps||'',ex:cmnPropre(m.ex).slice(0,90),ts:Number(m.cree)||now},true);
+    ajouter(k,{id:'mn-'+o.id,t:'mention',k:m.t==='com'?'com':'post',uid:m.de,pid:m.pid,cid:m.cid||'',ps:m.ps||'',ex:cmnPropre(m.ex).slice(0,90),ts:cmnTs(m.cree)},true);
   });
   var tous=vus.concat(cles.filter(function(k){return vus.indexOf(k)<0})).slice(-300);
   var change=tous.join('\n')!==vus.join('\n');
@@ -133487,7 +133551,8 @@ function swnWeekend(d,N,P,now,neuf){
   N.nv['sw:w:'+W.ferme]=now;
 }
 // Une fois par position ouverte sans stop (celles qui arrivent ensemble : une seule notification). La clé d'une position qui
-// reste sans stop est rafraîchie au bout de cinq jours : la cloche efface celles de plus de dix jours.
+// reste sans stop est rafraîchie au bout de cinq jours : la veille efface ses clés de plus de dix jours (swnVeiller ; la cloche ne
+// touche plus qu'aux siennes depuis le 31 octobre 2026).
 function swnSansStop(d,N,P,now,neuf,o){
   var S=P.filter(function(p){return p&&p.id&&!swNum(+p.stop)}),nouv=[];
   S.forEach(function(p){var k='sw:s:'+p.id;if(!N.nv[k])nouv.push(p);else if(now-N.nv[k]>5*864e5){N.nv[k]=now;o.ecrire=true}});
@@ -133981,6 +134046,7 @@ async function swmPublier(){
     soc.imgs=[]; soc.img=null; sf.certImg=null; sf.att=null; sf.joindre=false; sf.payId=null; sf.chalId=null; sf.ev=null; sf.dans=''; sf.dansMain=false; sf.spId=null; SWM.pkTout=false;
     var t2=document.getElementById('sf-ta'); if(t2)t2.value='';
     sf.pubie=ref.id;
+    if(typeof notifPostNeuf==='function')notifPostNeuf(ref.id);   // la cloche suit tout de suite ses likes (outils/barre/barre.js)
     if(sf.sec&&sf.sec!=='tout'&&sf.sec!==cmSecDe(cat))sf.sec=cmSecDe(cat);
     if(sf.filtre==='favoris')sf.filtre='tous';
   }catch(e){jdAlerte({titre:'Publication impossible',texte:e.code==='permission-denied'?'Les règles Firestore de la Communauté ne sont pas encore publiées.':'Ta publication n’a pas pu être enregistrée. Réessaie dans un instant.'+(e.message?' (Détail : '+e.message+')':''),type:'err'})}
@@ -136158,7 +136224,8 @@ function tvnSF(n,c){return typeof jdSF==='function'&&typeof JD_SF==='object'&&JD
 /* ── La proposition : la cloche (et sa bulle), une fois par compte ── */
 function tvnProposer(cle,c){
   if(!tvnVoir())return true;   // (vrai : sync.js n'a pas de bulle à montrer à la place)
-  // La vue lecture seule d'un membre (admin) : rien chez lui ; la proposition reviendra après la vue (sa clé n'est pas posée).
+  // La vue lecture seule d'un membre (admin) : rien chez lui ; sa clé n'est pas posée, la proposition reviendra au prochain
+  // chargement de la page (sync.js ne la redemande pas d'ici là : proposeFait).
   if(typeof adminVueActive==='function'&&adminVueActive())return true;
   var data=typeof getUserData==='function'?getUserData():null;
   if(!data||typeof notifEtat!=='function')return false;

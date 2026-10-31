@@ -53,6 +53,9 @@ function notifEtat(d){
 // reste celle de l'admin (ses données, gardées dans adminVueOriginal) et rien ne se relève ni ne s'écrit sur les données du
 // membre (bug du 31 octobre 2026 : de fausses bulles « Nouvel abonné », un like de l'admin rangé chez le membre).
 function ntfVueAdmin(){return typeof adminVueActive==='function'&&adminVueActive()}
+// Un geste sur une notification de l'admin (une carte, Accepter, Refuser) le ramène d'abord à ses propres données : les
+// modules qui mènent ailleurs eux-mêmes (une mention, le Pass, le swing, un message) passent avant notifAller.
+function ntfSortirVue(){if(ntfVueAdmin()&&typeof adminQuitterVue==='function')adminQuitterVue()}
 function ntfD(){
   if(ntfVueAdmin()&&typeof adminVueOriginal!=='undefined'&&adminVueOriginal&&adminVueOriginal.ud)return adminVueOriginal.ud;
   return typeof getUserData==='function'?getUserData():null;
@@ -95,8 +98,9 @@ function notifNom(uid){
   return (u&&!u.prive&&u.pseudo)||(u&&u.pseudo)||'Un trader';
 }
 function notifAv(uid){var u=(notif.pub||[]).find(function(x){return x.uid===uid});return u&&!u.prive&&u.av||''}
-// Le texte d'une publication, sans son enveloppe (SF_MARQUE puis le JSON de ce qu'elle porte : publier.js, cmEnvTexte).
-function ntfPropre(t){t=String(t||'');var i=typeof SF_MARQUE==='string'?t.indexOf(SF_MARQUE):-1;if(i>=0)t=t.slice(0,i);return t.replace(/\s+/g,' ').trim()}
+// Le texte d'une publication, sans son enveloppe (SF_MARQUE puis le JSON de ce qu'elle porte : publier.js, cmEnvTexte). Un
+// extrait d'autrefois, coupé à 40 caractères, a pu garder le début de la marque seul : le séparateur invisible qui l'ouvre suffit.
+function ntfPropre(t){t=String(t||'');var i=typeof SF_MARQUE==='string'?t.indexOf(SF_MARQUE):-1;if(i<0)i=t.indexOf('⁣');if(i>=0)t=t.slice(0,i);return t.replace(/\s+/g,' ').trim()}
 function notifExtrait(p){
   var t=ntfPropre(typeof sfTexte==='function'&&p?sfTexte(p):(p&&p.texte));
   if(t)return t.length>42?t.slice(0,40)+'…':t;
@@ -274,7 +278,7 @@ function ntfContenu(x){
       :'d’après tes trades, le seuil de liquidation a été touché le '+esc(j)+(x.hm?' à '+esc(x.hm):'')+'.');C.a=['compte',x.k]}
   return C;
 }
-function ntfAllerJS(a){return "notifAller("+a.map(function(v){return "'"+esc(String(v))+"'"}).join(',')+")"}
+function ntfAllerJS(a){return "ntfSortirVue();notifAller("+a.map(function(v){return "'"+esc(String(v))+"'"}).join(',')+")"}
 function ntfCarteHTML(x,C,quand){
   return '<span class="ntf-c"><span class="ntf-l1"><b>'+esc(C.t)+'</b>'+(quand?'<time'+(x&&x.ts?' data-ts="'+Number(x.ts)+'"':'')+'>'+quand+'</time>':'')+'</span><span class="ntf-txt">'+C.b+'</span></span>';
 }
@@ -300,8 +304,10 @@ function notifRendre(){
   var L=N.liste.map(function(x){return notifItemHTML(x,ntfSocial(x)?vuA:vu)}).join('');
   pop.innerHTML='<div class="ntf-tete"><b id="ntf-titre" tabindex="-1">Notifications</b>'+(N.liste.length?'<button type="button" class="ntf-tout" onclick="notifEffacer()">Tout effacer</button>':'')+'</div>'
     +'<div class="ntf-l">'+(dem||L?dem+L:'<p class="ntf-vide">'+ntfLogo()+'<span>Rien de neuf pour l’instant.<small>Les likes, commentaires, abonnements et annonces du jour s’afficheront ici.</small></span></p>')+'</div>';
-  // Ce que le centre ouvert a montré est vu à sa fermeture (notifFermer), même arrivé après son ouverture.
-  if(notif.ouvert)N.liste.forEach(function(x){if(x&&x.ts>(notif.tsVu||0))notif.tsVu=x.ts});
+  // Ce que le centre ouvert a montré est vu à sa fermeture (notifFermer), même arrivé après son ouverture — jamais au-delà de
+  // maintenant : une mention porte l'heure de sa publication, celle de l'horloge de son auteur (en avance, elle aurait fait
+  // passer pour vu tout ce qui arrive jusque-là).
+  if(notif.ouvert){var mt=Date.now();N.liste.forEach(function(x){var t=x&&Math.min(Number(x.ts)||0,mt);if(t>(notif.tsVu||0))notif.tsVu=t})}
   if(F)ntfFocus(pop,F);
 }
 function ntfFocus(pop,F){
@@ -367,6 +373,7 @@ function notifRetirer(id){
   notifBadge();
 }
 async function notifRepondre(uid,oui){
+  ntfSortirVue();   // la demande est celle de l'admin : sfRepondre écrit dans ses données, pas dans celles du membre regardé
   if(typeof sfRepondre==='function')await sfRepondre(uid,oui);
   notifDemRetirer(uid);
 }
@@ -529,14 +536,39 @@ function ntfCles(l,r,b,f){
 }
 function ntfPostFusion(a,c){
   a=ntfObj(a)?a:{};c=ntfObj(c)?c:{};var v=[];(a.v||[]).concat(c.v||[]).forEach(function(u){if(v.indexOf(u)<0)v.push(u)});
-  return {v:v,c:Math.max(Number(a.c)||0,Number(c.c)||0)};
+  var o={v:v,c:Math.max(Number(a.c)||0,Number(c.c)||0)},n=Math.max(Number(a.n)||0,Number(c.n)||0);if(n)o.n=n;   // n : tout juste publiée
+  return o;
+}
+/* Deux appareils qui relèvent le même événement en même temps (un like, un abonné, un commentaire, le niveau du Pass…),
+   avant d'avoir reçu l'écriture de l'autre : chacun le range sous son propre identifiant (l'instant y entre), et la fusion
+   les gardait tous les deux — la même notification deux fois (l'écriture d'un bloc d'autrefois n'en laissait qu'une). Une
+   notification venue du serveur qui dit la même chose qu'une notification neuve d'ici, à moins d'un quart d'heure, est
+   écartée : celle d'ici reste (l'autre appareil la prend ensuite au serveur). */
+function ntfSig(x){
+  if(!x||!x.t)return null;
+  if(x.t==='abonne')return 'a|'+x.uid;
+  if(x.t==='respect')return 'r|'+x.pid+'|'+(x.uids||[]).slice().sort().join(',')+'|'+(x.n||0);
+  if(x.t==='com')return 'c|'+x.pid+'|'+(x.n||0);
+  if(x.t==='signal')return 's|'+(x.n||0);
+  if(x.t==='pass')return 'p|'+(x.quoi||'')+'|'+(x.n||0);
+  if(x.t==='sw-stop')return 'w|'+(x.P||[]).map(function(p){return p&&p.id}).sort().join(',');
+  return null;   // les autres ont un identifiant qui dit déjà l'événement (une annonce, une mention, un compte…)
+}
+function ntfSansDoublon(l,b){
+  var kl={},kb={};(l||[]).forEach(function(x){if(x&&x.id!=null)kl[String(x.id)]=1});(b||[]).forEach(function(x){if(x&&x.id!=null)kb[String(x.id)]=1});
+  return function(out,venus){
+    var neufs=out.filter(function(x){return x&&kl[String(x.id)]&&!kb[String(x.id)]&&ntfSig(x)});
+    venus=venus.filter(function(v){var s=ntfSig(v);if(!s)return true;
+      return !neufs.some(function(x){return ntfSig(x)===s&&Math.abs((Number(x.ts)||0)-(Number(v.ts)||0))<=15*60000})});
+    return ntfParHeure(out,venus);
+  };
 }
 function ntfFusion(L,R,B){
   L=ntfObj(L)?L:{};R=ntfObj(R)?R:{};B=ntfObj(B)?B:{};
   var M={},cles={};[L,R,B].forEach(function(o){Object.keys(o).forEach(function(k){cles[k]=1})});
   Object.keys(cles).forEach(function(k){
     var l=L[k],r=R[k],b=B[k],v;
-    if(k==='liste')v=ntf3(l,r,b,function(l,r,b){return ntfEnsemble(l,r,b,function(x){return x&&x.id!=null?String(x.id):null},ntfParHeure).slice(0,40)});
+    if(k==='liste')v=ntf3(l,r,b,function(l,r,b){return ntfEnsemble(l,r,b,function(x){return x&&x.id!=null?String(x.id):null},ntfSansDoublon(l,b)).slice(0,40)});
     else if(k==='abonnes'||k==='repv')v=ntf3(l,r,b,function(l,r,b){return ntfEnsemble(l,r,b)});
     else if(k==='men')v=ntf3(l,r,b,function(l,r,b){return ntfEnsemble(l,r,b).slice(-300)});
     else if(k==='vu'||k==='vuAct'||k==='menLu'||k==='menPo'){var n=Math.max(Number(l)||0,Number(r)||0);v=n||ntf3(l,r,b)}

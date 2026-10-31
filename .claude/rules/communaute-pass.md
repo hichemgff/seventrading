@@ -215,7 +215,9 @@ Orichalque, Diamant = Adamant ; Commun → Primordial comme ci-dessus).
   arriver d'un coup toutes les mentions du mois) ; un mot déjà retenu depuis un jour s'efface (la lecture, sans ordre, n'en prend
   que 50 : passé 50 mots gardés, une mention neuve pouvait n'être jamais lue) ; le texte cité, sans l'enveloppe d'une publication
   (`cmnTexte`, `cmnPropre`) ; sans la règle, les publications qui te taguent sont cherchées aussi hors des 80 dernières de la
-  Communauté (`where('men','array-contains', moi)`, `limit(50)`), leur première lecture une photo (`notifs.menPo`). Test : `notifs.mjs`.
+  Communauté (`where('men','array-contains', moi)`, `limit(50)`), leur première lecture une photo (`notifs.menPo`) ; l'heure d'une
+  mention, jamais après maintenant (`cmnTs` : l'horloge de son auteur en avance la laissait « non lue », puis, vue, rendait « lu »
+  ce qui arrivait jusqu'à son heure). Test : `notifs.mjs`.
 - Test : `mentions.mjs` (1440 900, 390 844 : la liste — combobox, au clavier, à la souris, Tab, Échap, un pseudo inconnu —, le lien
   vers le profil, `men` et `mentions/` d'une publication et d'un commentaire, la cloche et sa bulle, relire sans doubler, l'Activité,
   un clic qui ouvre la publication, sans la règle ; au téléphone, la liste sur toute la largeur).

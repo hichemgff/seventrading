@@ -159,6 +159,19 @@ notifications également » ; un lecteur en avait relevé 18, chacun rejoué par
 - La synchro Tradovate réservée à Hichem : ses notifications restées chez un autre membre se taisaient déjà (`tvxNotifPropre`,
   `sync.js`) — vérifié, rien à changer. Le mode clair des notifications, et les changements d'heure (Europe le 25 octobre,
   États-Unis le 1er novembre 2026 : `ntfNy`, `ntfParis`) : vérifiés, justes.
+**La relecture des correctifs** (même jour, une revue en adversaire ; dix contrôles de plus dans `notifs.mjs`) :
+- l'Activité lit aussi l'extrait d'une notification rangée avant le correctif sans son enveloppe (`cmxActEx` → `ntfEx`) ; un extrait
+  coupé au milieu de la marque se coupe à son séparateur invisible (`ntfPropre`) ;
+- « vu » ne prend jamais une heure d'après maintenant (`notif.tsVu`, `CMX.actTs`, l'heure d'une mention `cmnTs`) : une mention
+  porte l'heure de l'horloge de son auteur — en avance, une fois vue, elle faisait passer pour lu tout ce qui arrivait jusque-là ;
+- pendant la vue lecture seule d'un membre, un clic sur une carte du centre, Accepter ou Refuser quittent d'abord la vue
+  (`ntfSortirVue`, dans le `onclick` de `ntfAllerJS` et dans `notifRepondre`) : une mention, le Pass, le swing et un message sont
+  menés par leur module avant `notifAller` ;
+- deux appareils qui relèvent le même événement en même temps (chacun son identifiant, l'instant y entre) : la fusion n'en garde
+  qu'un (`ntfSig`, `ntfSansDoublon` : un like, un abonné, un commentaire, un signalement, le niveau du Pass, une position sans stop,
+  à un quart d'heure près) — l'écriture d'un bloc d'autrefois n'en laissait qu'un ;
+- une position publiée en Swing est suivie aussitôt (`swmPublier` → `notifPostNeuf`) : sans elle, ses premiers likes n'étaient
+  qu'une photo.
 Test : `notifs.mjs` (1440 900, 390 844, `JD_CLAIR=1` ; ses captures `shots/notifs-*`).
 
 ### L'avatar par défaut

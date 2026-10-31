@@ -232,13 +232,14 @@ function cmxPanneau(k){
   var pan=document.getElementById('cmx-pan');if(!pan)return;
   if(k&&CMX.ouvert===k)k='';
   var av=CMX.ouvert;CMX.ouvert=k||'';
+  // L'Activité qu'on quitte (fermée, ou la recherche ouverte à sa place) : ce qu'elle a montré est vu.
+  if(av==='act'&&k!=='act')cmxActFermer();
   ['rech','act'].forEach(function(x){
     var b=document.getElementById('cmx-b-'+x),z=document.getElementById('cmx-pan-'+x);
     if(b){b.setAttribute('aria-expanded',String(x===k));b.classList.toggle('on',x===k)}
     if(z)z.hidden=x!==k;
   });
   if(!k){
-    if(av==='act')cmxActFermer();
     pan.hidden=true;pan.classList.remove('on');CMX.actVu=null;
     if(av==='rech'&&typeof sfChercherFermer==='function')sfChercherFermer();
     var rb=CMX.retour;CMX.retour=null;
@@ -436,7 +437,8 @@ function cmxActivite(){
   var N=notifEtat(d), vu=CMX.actVu!=null?CMX.actVu:cmxActVu(N), now=Date.now();
   var dem=(typeof notif!=='undefined'&&notif.dem)||[];
   var L=N.liste.filter(cmxActMontre);
-  if(CMX.ouvert==='act')L.forEach(function(x){if(x.ts>(CMX.actTs||0))CMX.actTs=x.ts});
+  // (jamais au-delà de maintenant : une mention porte l'heure de l'horloge de son auteur)
+  if(CMX.ouvert==='act'){var mt=Date.now();L.forEach(function(x){var t=Math.min(Number(x.ts)||0,mt);if(t>(CMX.actTs||0))CMX.actTs=t})}
   var minuit=new Date(todayISO()+'T00:00:00').getTime(), sem=minuit-6*864e5;
   var grp={neuf:[],auj:[],sem:[],tot:[]};
   L.forEach(function(x){var t=x.ts||0;(t>vu?grp.neuf:t>=minuit?grp.auj:t>=sem?grp.sem:grp.tot).push(x)});
@@ -503,6 +505,9 @@ async function cmxActRepondre(uid,oui){
   if(typeof notifRepondre==='function')await notifRepondre(uid,oui);
   cmxActivite();
 }
+// L'extrait d'une publication : jamais son enveloppe JSON (une notification rangée avant le 31 octobre 2026 peut la porter :
+// ntfEx de barre.js, comme la cloche).
+function cmxActEx(ex){return typeof ntfEx==='function'?ntfEx(ex):String(ex||'')}
 function cmxActItemHTML(x,vu){
   var quand='<time>'+(x.ts?cmQuandHTML(x.ts):'')+'</time>', neuf=x.ts>vu?' neuf':'', av='', tx='', droite='', go='';
   if(x.t==='abonne'){
@@ -513,11 +518,11 @@ function cmxActItemHTML(x,vu){
   }else if(x.t==='respect'){
     var U=(x.uids||[]).slice(0,2), n0=cmxActNom(U[0]);
     av='<span class="cmx-ai-pile'+(U.length>1?' deux':'')+'">'+U.map(function(u){return cmAv(u,cmxActNom(u),'s',false)}).join('')+'</span>';
-    tx='<b>'+esc(n0)+'</b>'+(x.n>1?' et '+cmPl(x.n-1,'autre'):'')+' '+(x.n>1?'ont':'a')+' liké ta publication « '+esc(x.ex||'')+' ». '+quand;
+    tx='<b>'+esc(n0)+'</b>'+(x.n>1?' et '+cmPl(x.n-1,'autre'):'')+' '+(x.n>1?'ont':'a')+' liké ta publication « '+esc(cmxActEx(x.ex))+' ». '+quand;
     go="cmxActPublication('"+esc(x.pid)+"')";droite=cmxActVignette(x.pid);
   }else if(x.t==='com'){
     av='<span class="cmx-ai-ic" aria-hidden="true">'+cmI('bulle')+'</span>';
-    tx=(x.n>1?'<b>'+x.n+' nouveaux commentaires</b>':'<b>Un nouveau commentaire</b>')+' sur ta publication « '+esc(x.ex||'')+' ». '+quand;
+    tx=(x.n>1?'<b>'+x.n+' nouveaux commentaires</b>':'<b>Un nouveau commentaire</b>')+' sur ta publication « '+esc(cmxActEx(x.ex))+' ». '+quand;
     go="cmxActPublication('"+esc(x.pid)+"')";droite=cmxActVignette(x.pid);
   }else if(x.t==='signal'){
     av='<span class="cmx-ai-ic" aria-hidden="true">'+cmI('drapeau')+'</span>';
