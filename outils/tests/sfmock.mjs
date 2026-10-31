@@ -74,14 +74,16 @@ export async function communaute(p,opts={}){
           const f=ch[ch.length-1];if(v&&v.__del){delete t[f];return}t[f]=v&&v.__inc!=null?(t[f]||0)+v.__inc:JSON.parse(JSON.stringify(v))});
         window.__ecrits=(window.__ecrits||[]).concat({path:d.path,m:JSON.parse(JSON.stringify(m))});relancer()}
     });
-    // runTransaction (Pass) — le marché des traders (outils/communaute/pass-marche.js, 31 octobre 2026) ; des ajouts seulement :
+    // runTransaction (Pass) — une seule simulation pour tout le Pass (31 octobre 2026) : le marché des traders (pass-marche.js) et les
+    // clés secrètes (pass-cles.js) ; des ajouts seulement :
     // · F.runTransaction(db, fn) : tx.get / update / set / delete en mémoire, appliqués après fn (tout ou rien) ; comme Firestore,
     //   un document lu qui a changé avant l'écriture relance fn (window.__txAvant : l'écriture d'un autre trader juste avant) ;
     // · les règles du marché simulées (comme regles/firestore.rules) : lire une annonce fermée ou absente dont on n'est pas,
     //   acheter une annonce qui n'est plus ouverte (expirée, réservée à un autre, au mauvais prix), retirer celle d'un autre,
     //   ra / rv au nom de l'autre, effacer avant d'être réglé, lister sans filtre : permission-denied ;
-    // · window.__marcheKo : les règles marche, marcheOffres et passCles absentes (permission-denied sur tout).
-    const mkKo=p=>!!window.__marcheKo&&/^(marche|marcheOffres|passCles)(\/|$)/.test(p||'');
+    // · window.__marcheKo : les règles marche, marcheOffres et passCles absentes (permission-denied sur tout) ;
+    // · window.__passClesKo : la seule règle « passCles » absente (permission-denied à chaque lecture ou écriture d'une clé).
+    const mkKo=p=>(!!window.__marcheKo&&/^(marche|marcheOffres|passCles)(\/|$)/.test(p||''))||(!!window.__passClesKo&&/^passCles(\/|$)/.test(p||''));
     const mkRefus=()=>{const e=new Error('Missing or insufficient permissions.');e.code='permission-denied';return e};
     const mkMoi=()=>(typeof currentUser!=='undefined'&&currentUser&&currentUser.uid)||'';
     const mkLire=p=>{const u=mkMoi(), v=db[p];

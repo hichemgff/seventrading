@@ -4,6 +4,7 @@ paths:
   - "outils/tests/pass.mjs"
   - "outils/tests/passdemo.mjs"
   - "outils/tests/passmarche.mjs"
+  - "outils/tests/passcles.mjs"
   - "outils/tests/mentions.mjs"
 ---
 # Le Pass de la Communauté (partie 2) : le Pass inspiré du Prop Pass de Lucid
@@ -129,7 +130,9 @@ P5 (les travaux, les insignes, la fin de saison). Chaque lot ajoute sa section i
 
 ### Pour les lots suivants
 
-- Lot 2 : remplacer le corps de `psCoffreVisuel` (le portrait 3D) ; les coffres de la piste y passent déjà.
+Tout est branché depuis l'intégration du 31 octobre 2026 (voir « L'intégration des cinq lots », partie 4) ; la liste d'origine :
+
+- Lot 2 : fait (ci-dessous).
 - Lot 3 : ajouter à `PS_OBJ` les objets de `PS_DEPART2` (la version 2 se donnera d'elle-même), les genres `avatar`, `police`,
   `ambiance` (`PS_EQ_T` les attend dans `eq.a`, `eq.p`, `eq.m`), `PS_CHIFFRES` pour « Mes quatre chiffres » ; la typographie du pseudo
   de la plaque (`.ps-plq-ps`) ; une colonne collante sous la barre du Pass : `top: calc(var(--ps-pile) + 14px)`.
@@ -162,162 +165,143 @@ semaine d'avant), `k` et, pour le lot 3, `eq.a`, `eq.p`, `eq.m` (QuantKid : a-cy
   perd » de « Tout réclamer ».
 - Au téléphone, « Tout réclamer » en rond de 40 px dans la plaque.
 
-## Lot 3 — Le trésor en grand, les avatars, les typographies, les ambiances et « Ma carte » (31 octobre 2026)
+## Lot 2 — Les coffres en grand, le coffre 3D, la clé secrète (31 octobre 2026)
 
-### Les trois nouvelles familles (`pass-cosmetiques.js`)
+### La page des coffres (`pass.js` : `psCoffresHTML`, `psCofDetailHTML`, `psCofChoisir`, `psCofTouche`, `psCofApres`)
 
-- **Les avatars** (`t:'avatar'`, emplacement `a` ; `PS_AV` : le glyphe — un symbole blanc de `jdSF`, ou le sceau du taureau — et
-  les couleurs du fond pour l'image ; le fond lui-même est en CSS, `.ps-a-…{--av-bg}`), douze : Taureau de Minotor (Mortel, départ,
-  le sceau), Sablier de Chronos, Feu de Prométhée (Mortel), Lune d'Artémis, Soleil d'Apollon, Boussole d'Ulysse (Héroïque), Œil
-  d'Argus, Foudre de Zeus (Titan), L'Égide, Marteau d'Héphaïstos (Olympien), Oracle de Delphes (Divin), Cyber-Minotaure
-  (Primordial : le sceau sur une grille néon). **Un avatar porté remplace la photo partout dans la Communauté** (le Fil, les
-  commentaires, le profil, le Classement, Explorer, la liste des @, la plaque, « Côte à côte ») : les enveloppes de `cmAv` et de
-  `sfAvatar` passent par **`psHabiller`** (un seul `psEqDe` : l'avatar, `psAvatarForce` — la balise d'origine, image ou initiales,
-  devient une pastille aux mêmes classes et aux mêmes attributs, son clic compris : `jd-av ps-avt ps-a-…` —, puis le cadre).
-  `psAvBrut` le pose aussi ; **`psAvNu`** donne la photo nue (la carte pose elle-même ce qu'elle montre). « Ta photo » (retirer) la
-  rend, ou les initiales. **« Modifier le profil »** montre la vraie photo (celle qu'on change) et une ligne dit que l'avatar du
-  Pass la remplace dans la Communauté (`psEditPhoto`, `spEditer` enveloppée).
-- **Les typographies** (`t:'police'`, `p` ; `PS_POL` : la famille, la graisse, l'italique, `k` le facteur de taille), neuf :
-  Système (Mortel, départ), Hoplite (Oswald 600, Mortel), Terminal (JetBrains Mono 700) et Inscription (Cinzel 700, Héroïque),
-  Quantique (Space Grotesk 700) et Néon de Cnossos (Orbitron 700, Titan), Olympe (Playfair Display italique 800, Olympien), Oracle
-  (Cinzel Decorative 700, Divin), Cyber-Minotaure (Monoton, Primordial). **Google Fonts à la demande** (`psPoliceCharger` : une
-  balise `link[data-ps-pol]` par police, `display=swap`, et une promesse que l'image de la carte attend ; hors ligne : le système).
-  **Seulement le pseudo** de la carte de trader (`.ps-tc-ps`), de la plaque (`.ps-plq-ps`), du podium (`.cc-pod-ps`, `comparer.js`,
-  `psPolCls`) et de l'en-tête du profil — sans toucher `fil.js` : `psSceauDe(uid)` pose `data-pol` sur le sceau (ou un repère caché
-  sans niveau) et `.cm-ig-l1 h2:has(>[data-pol="p-…"])` prend la police (la série garde celle du système) ; **jamais le Fil** (le
-  sceau d'un pseudo du Fil, `cls` `mini`, n'en porte pas). Classe `.ps-pol.ps-p-…`, `--pol-k` (une police large se fait plus
-  petite). **Piège** : apple.css impose la police système partout (`html.v2 :is(body *, #ap#ap#ap#ap) { font-family … !important }`)
-  — les règles des typographies passent donc par `html.v2 :is(…, #ap#ap#ap#ap#ap)` (les citations en Cormorant Garamond, elles,
-  s'y perdent depuis toujours : pas touché).
-- **Les ambiances** (`t:'ambiance'`, `m` ; `PS_AMB` et les classes `.ps-m-…`, en **triplets r,g,b** que le mode clair ne retouche
-  pas : `--amb-a` l'accent, `--amb-l` (et `--amb-l2`) la lueur, `--amb-n1` / `--amb-n2` la nappe), huit : Nuit de l'Olympe (Mortel,
-  départ), Aube d'Éos (Mortel), Égée profonde et Marbre du Parthénon (Héroïque), Forge d'Héphaïstos et Pourpre de Tyr (Titan), Or de
-  Midas (Olympien), Néon de Cnossos (Divin : bleu électrique et magenta). **Ce qu'elle habille, et seulement cela** : ta carte de
-  trader (l'accent de la barre d'alpha et du filet des chiffres, `.ps-tc.ps-amb`), **le haut de TON Pass** (`.ps-salle.ps-amb::before`,
-  une nappe sous le mot géant, à .55 ; .22 en clair), **ta plaque** (une lueur à gauche ; `psAmbMaj` suit ce que tu portes) et tes
-  images partagées (la carte : la nappe et l'accent ; le bilan de saison du lot 5 : `PS_AMB`, `psAmbDe`). Jamais le vert ni le rouge
-  d'Apple, jamais l'or de l'action principale (#F3DC8A, le texte #F1DB94 et le fond de la capsule d'or) ni un écran de l'app : le test
-  veut chaque accent et chaque lueur à plus de 40 (distance RVB) de chacun, et les mêmes valeurs dans `PS_AMB` et les classes
-  `.ps-m-…`. **Or de Midas** est un or blanc (accent 236,230,212) et un vieil or sourd (lueur 196,160,120) : sa première teinte était
-  l'or de la marque, une barre d'or plein à côté de « Tout réclamer » (relecture du 31 octobre 2026).
-- `PS_TYPES` a huit genres ; `PS_TYPE_NOM` ; `psRetirer` (a, p, m : plus rien de porté) ; la vitrine de la Néo-Agora se filtre aussi
-  par avatar, typographie et ambiance (`PS_AG_F`) ; les familles entrent dans les tirages des coffres et la vitrine (les chances par
-  objet baissent un peu ; prix et chances par rareté inchangés). **La version 2 donne désormais les trois objets de départ** (le
-  catalogue les connaît : un Pass v1 les reçoit une fois, un Pass neuf naît avec — vérifié par `pass.mjs`). `psObjSource` connaît
-  `excl:'T13'` (« Le treizième travail de la saison », lot 5). Le 14e premier pas : **« Personnalise ta carte (avatar ou
-  typographie) »** (`pp-carte`, 80 Δ, `aller:'carte'` ; fait quand tu portes un avatar ou une typographie autre que Système).
+- **La rangée** (`#ps-cofr`, `role=radiogroup` « Choisir un coffre » ; quatre `.ps-cofc` `role=radio`, focus itinérant, ← → ↑ ↓ Début
+  Fin) : le portrait du coffre, son nom, son dieu, **la pastille de prix** en haut à droite (`psDr`), le **×N rouge** (le rouge des
+  badges) en haut à gauche. Au téléphone, elle défile (cartes de 150 px aimantées ; le coffre choisi vient dans l'écran, `psCofVoir`).
+  `PSU.cof` = le coffre choisi ; d'abord le premier possédé, sinon Hermès (`psCofCourant`). Choisir ne redessine que le panneau.
+- **« Une clé secrète ? »** à droite de la rangée (dessous à 980 px et moins) : voir « Les clés secrètes ».
+- **Le panneau** (`#ps-cofd`, deux colonnes dès 981 px) : à gauche **la vitrine** (`#ps-cofd-v`, `role=img` ; la 3D posée, « Le coffre
+  d'Hermès en 3D », `tabindex=0`, décrite par « Glisse, ou utilise ← et →, pour le faire tourner », la main ; sans 3D, un dessin qui
+  ne promet rien — voir « La vitrine et les portraits 3D »), le dieu en `.ps-sur` (`PS_COF_DIEU` : « Hermès ·
+  le dieu du commerce », « Ploutos · le dieu de la richesse », « Midas · le roi qui changeait tout en or », « Le Minotaure · le
+  gardien du Labyrinthe »), le nom (`h3`, `aria-live`), **la phrase** du coffre, « Ouvrir · ×N » (`ps-recl`, `psOuvrirClic` inchangé,
+  s'il y en a) et « Acheter · Δ 300 » (`aria-disabled`, « Il te manque N deltas »). À droite, **« Ce qu'il peut contenir »** : une ligne
+  par rareté (point coloré, nom, barre grise #8E8E93 sur #2C2C2E, « 70 % »), puis par rareté « 70 % · 4 objets · 17,5 % chacun » et
+  **chaque objet en tuile** (l'aperçu `psApercuHTML(id,'s')`, un titre ou une citation par son symbole, `psCofApHTML` ; son genre, sa
+  chance ; « À toi » coché, sinon atténué avec le cadenas) ; la note « Un objet que tu as déjà se change en deltas (40 % de son prix). ».
+  **Pas de « ? » comme chez Lucid : Minotor montre tout.** « Où les gagner » reste (et nomme la clé secrète).
+- **Les chances** : celles des raretés, `PS_COFFRES[t].tir` (inchangées, 100 % par coffre) ; celle d'un objet = la chance de sa rareté ÷
+  le nombre d'objets de **`psCoffrePool(r)`** (`pass-donnees.js`, sortie de `psCoffreOuvrir` : **le tirage et la page lisent la même
+  liste** — ni les objets de la piste, `excl`, ni ceux de départ). Format `psPct` (« 70 % », « 3,1 % », « 0,42 % »). Les familles du
+  lot 3 s'y ajoutent d'elles-mêmes (les chances par objet baissent).
 
-### La carte de trader, en entier
+### La vitrine et les portraits 3D (`pass-3d.js`)
 
-- Son avatar, la typographie du pseudo, l'accent de l'ambiance, **« Mes quatre chiffres »** (`eq.ch` ; `psChiffresCles` : un à quatre
-  parmi `PS_CHIFFRES`, ceux de départ sinon ; `psChiffresVal` : pour soi le calcul d'ici — `socStats` gardé tant que le calcul du Pass
-  est le même, `psStatsMoi` —, pour un autre son profil public et `pass.k` ; jamais un montant ; `.ps-tc-k` sur une à quatre
-  colonnes) et **ses insignes** (`eq.in`, trois au plus : `.ps-tc-in`, un médaillon gris au symbole blanc et le point d'or, d'argent,
-  de bronze ou de la ligue ; `psInsNom` : « Champion de la semaine du 19 oct. », « Podium du mois d'octobre 2026 », « Ligue Or · saison
-  1 » — le lot 5 peut les remplacer).
-- **`psCarteDe(uid, cls, sur)`** : `sur = {f, id}` montre un objet **sans le porter** (l'aperçu du trésor, le survol de « Ma carte » ;
-  `id` vide = sans).
-- **L'image** (`psCarteImage`) : l'avatar avec son fond et son glyphe (`psCvAvatar` ; le taureau : son image), le pseudo dans sa
-  typographie (attendue), la nappe et l'accent de l'ambiance.
+- **`ps3Coffre(T, M, col)`** : le coffre en volume, sorti de `ps3Scene` (→ `{cof, piv, filet, fond, fuite}`) ; **l'ouverture n'a pas
+  changé** (même coffre, même scène, même minutage ; `pass.mjs` vérifie `tRev`, `p3d`, `ps3-obj`).
+- **La vitrine** (`ps3Vitrine(hôte, t)` → `{t, ang, tourner(da), aller(a), montrer(h), detruire()}`, `PS3.vit`) : le coffre choisi dans
+  une scène sombre (#0E0E10, sombre aussi en clair), la lumière de studio (`ps3Studio` : celle de l'ouverture, sans sa couleur), ses
+  filets doux à la couleur de la plus haute rareté qu'il peut donner (`ps3Meilleure`), une ombre de contact ; la caméra cadre le
+  cylindre qui tient le coffre sous tous ses angles (`ps3Cadre`). **Rien ne tourne seul** : le doigt ou la souris (pointer events,
+  `touch-action:pan-y` : la page défile toujours au doigt), ← → de 15° (180 ms), Début = de face ; l'élan d'un geste s'éteint en une
+  seconde, **aucun en mouvement réduit**. **Une image n'est dessinée que quand l'angle, la taille ou l'hôte changent**
+  (`V.rendre(force)`). Un seul rendu (`PS3.vr`, `ps3VitMoteur` et son `RoomEnvironment`) : un autre coffre refait la scène, la page
+  redessinée garde le canevas (`montrer(h)`), **quitter l'onglet** — un autre onglet, une autre rubrique, une autre vue — jette la
+  vitrine et son rendu (`ps3VitrineFin` par `psCofQuitter` : `psCofApres` hors de l'onglet, `psTicMaj` quand le Pass n'est plus là).
+  Un contexte WebGL perdu : la vitrine rend la main au dessin.
+- **L'hôte ne promet de tourner qu'avec la 3D** (relecture du lot 2 : sans 3D, l'aide, la main, `tabindex` et « en 3D » restaient) :
+  la page l'écrit en dessin (`aria-label` « Le coffre d'Hermès », `data-l2d`, `data-l3d`, `data-aide`) ; **`V.montrer`** lui pose
+  `tabindex=0`, `aria-describedby` (l'aide) et « … en 3D », **`V.delier`** les retire. La main (`cursor:grab`) et `touch-action:pan-y`
+  seulement sous `.v3d` ; l'aide cachée (`visibility:hidden`, sans décaler la page) tant que la 3D n'est pas posée, et pas écrite
+  du tout quand elle ne viendra pas (`PS3.ko`, `PS3.gl === false`).
+- **Un geste coupé** (la page redessinée pendant qu'on glisse : la capture du pointeur part avec l'ancien hôte, sa fin n'arrive
+  jamais) : `V.delier` remet le geste à zéro et arrête l'élan ; `lostpointercapture` finit un geste comme `pointerup` ; une souris
+  sans son bouton n'entraîne rien (relecture du lot 2 : le coffre tournait ensuite au simple survol).
+- **Sans WebGL ou sans three (`PS3.ko`) : le portrait, sinon le dessin** (`.ps-cofd-r`, caché quand la 3D est posée, `.v3d`). three se
+  charge à l'onglet Coffres (`psCofApres` → `ps3Prechauffer`), même en mouvement réduit (la vitrine ne bouge pas seule) ; l'ouverture,
+  elle, reste en CSS en mouvement réduit.
+- **Les portraits** (`ps3Portraits` → `ps3Portrait(t, E)`) : les quatre coffres fermés et la pièce Δ (`ps3PieceDelta`, la face de
+  `ps3Delta(512)`), de trois quarts (az 0,6, él. 0,32), filets éteints, fond transparent, **dans le rendu de la vitrine** (360 × 300 en
+  double densité, lus dans la même tâche ; la vitrine reprend sa taille) — un seul contexte WebGL, un seul environnement. Un par moment
+  libre (`requestIdleCallback`) quand l'onglet Coffres s'ouvre ; gardés dans `PS3.portraits` (des adresses `blob:` courtes) et
+  **`sessionStorage`** (`ps3-portrait-v1-<t>`, l'image webp ; **jamais `localStorage`**, qui garde les copies de secours de la
+  sauvegarde) ; faits, **ils se posent à la place des dessins, sans redessiner la page** (`psPortraitsPoser` : les `svg.ps-co-<t>` de
+  `#ps` et la pièce Δ des `.ps-ap-dr` ; la même substitution dans les empreintes `dataset.h` de `#ps-salle`, `#ps-plq` et `#ps-corps`,
+  pour que le prochain `psMajVue` ne refasse rien pour eux). Relecture du lot 2 : le `psMajVue` d'avant, à leur arrivée — quelques
+  secondes après l'ouverture de l'onglet, quand on recopie la clé d'un live —, refaisait le champ de la clé (le curseur revenait au
+  début : « ARIA » puis « NE-7KQ2X » donnaient « NE-7KQ2XARIA ») et coupait le geste sur la vitrine.
+- **`psMajVue` garde le curseur** d'un champ qu'il refait (la clé, les champs de l'admin ; une synchro, minuit) : `selectionStart`,
+  `selectionEnd` et `selectionDirection` notés avant, remis après le focus.
+- **`psCoffreVisuel(t, taille)`** pose le portrait (`img.ps-co.ps-co-<t>.ps-co-3d`, aux tailles du dessin) partout où un coffre se
+  montre — la piste, la rangée et le panneau, les messages (`psToast`), le Grand Livre, les bonus des défis — ; sinon `psCoffreSVG`.
+  **`psDeltaVisuel()`** de même pour la pièce Δ de la piste. L'ouverture d'avant (en CSS) garde son dessin animé.
+- **Rendu logiciel** (SwiftShader, llvmpipe : `PS3.logiciel`, lu par `ps3Webgl`) : la vitrine sans multiéchantillonnage, en simple
+  densité et sans l'environnement préfiltré (`RoomEnvironment` en PMREM : ses passes de flou bloquaient la page des dizaines de
+  secondes sans carte graphique ; un ciel plus clair le remplace dans `ps3Studio`, et les métaux gardent un peu de couleur diffuse,
+  `ps3SansEnv`, sinon ils paraîtraient noirs), les portraits en simple densité (faits en 9 s au lieu de 110 sur la machine de
+  test chargée). L'ouverture n'a pas changé (son rendu garde son environnement).
 
-### Le trésor en grand (`psCollectionHTML` de `pass.js` ; l'aperçu dans `pass-carte.js`)
+### Les clés secrètes (`outils/communaute/pass-cles.js`, préfixe `psk`, état `PSK` ; injecté après `pass-3d.js`)
 
-- La grille reste ; en plus, **un filtre de rareté** (`.ps-seg` radiogroup « Toutes · Mortel · … · Primordial », `PSU.rar`), un
-  **interrupteur maison « Seulement les miens »** (un bouton `role=switch`, `.ps-sw` au dessin d'iOS : rien de natif, `PSU.miens`)
-  et les trois nouveaux genres (« Sans » : « Ta photo » pour un avatar, « Sans ambiance » ; pas de « Sans » pour la typographie,
-  Système est sa base). Un filtre ou l'interrupteur qui redessine l'onglet garde le focus (`psOnglet` le rend par l'identifiant).
-  **Au-dessus du téléphone (641 px et plus), les genres et les raretés passent à la ligne au lieu de défiler** (ils étaient coupés
-  dès 1 280 px, sans barre ni indice, hors d'atteinte d'une molette) : jusqu'à 1 400 px, les huit genres en deux rangées de quatre
-  (`#ps-col-seg` en grille) ; jusqu'à 1 300 px, la rareté prend toute la ligne et l'interrupteur passe dessous, à droite ; au
-  téléphone, le défilement au doigt reste. La vitrine de la Néo-Agora (neuf filtres) tient à toutes ces largeurs, inchangée.
-- **La vignette de chaque carte est un bouton** (« Voir Pourpre de Tyr en grand », `aria-pressed`, `#ps-ob-v-<id>`, `.ps-ob.vu` cerclé
-  de gris ; `pscVoir`) ; porter et vendre restent des boutons à part.
-- **La colonne « Aperçu »** (`#psc-apc`, collée sous la barre du Pass ; `pscApercuPanneau(id)`, `PSU.vu`) : l'objet **en situation** —
-  un cadre sur ta photo de 160 px et dans une ligne du Fil ; une bannière, un titre, une citation, un avatar, une typographie ou une
-  ambiance **sur ta carte entière** ; un habillage **sur TON VRAI certificat** (ci-dessous) —, puis la rareté et le genre, le nom en
-  grand, « Tu le portes · … » / « À toi · … » / « Pas encore à toi », et les gestes : **Porter** ou **Retirer** (un seul identifiant,
-  `psc-ap-g1` : le focus y reste), **« Vendre à la Néo-Agora · Δ 240 »** (`psVendreClic`, inchangé : 40 %), **« Mettre en vente au
-  marché »** seulement si `psmVendreOuvrir` existe (lot 4 ; `psmEchangeable` si elle existe, sinon ni départ ni exclusif) ; pour un
-  objet qu'on n'a pas, **« Où le trouver »** (`psObjSource`), « À la Néo-Agora aujourd'hui · Δ … › » s'il est dans la vitrine, et
-  « N annonces au marché dès Δ … › » si `psmEnVente(id)` existe (lot 4). Un lecteur d'écran entend l'aperçu (`#psc-vif`).
-  **Une ambiance se montre dans sa nappe** (`pscAmbEnv` : `.psc-ap-amb.ps-m-…`, la nappe du haut de ton Pass à .55, .22 en clair —
-  l'accent seul de la barre d'alpha ne la montrait presque pas ; dans la colonne, la nappe déborde sur les côtés pour que la carte
-  garde la largeur des autres aperçus). **« Vendre à la Néo-Agora »** passe par `pscVendre` : le bouton s'en va avec l'objet, le focus
-  va au titre de l'aperçu (`#psc-ap-h`, `-sh` dans la feuille ; `tabindex=-1`, sans anneau), sinon à la vignette — jamais au corps de
-  la page ; « Garder » le laisse sur le bouton.
-- **Jusqu'à 980 px (le téléphone), une feuille du bas** (`pscFeuille`, `cmCalqueOuvrir`) avec le même aperçu ; Échap ou la croix
-  rendent le focus à la vignette (`CM.feuilleRetour` recalé après chaque dessin, `pscApres`) ; la feuille suit ce qui change
-  (`pscFeuilleMaj`).
-- **L'aperçu du vrai certificat** (`pscCertSource`, `pscCertDessiner`, `pscCertPoser`) : `vcDessiner` dessine le certificat de **ton
-  dernier payout**, sinon de **ton dernier challenge validé**, sinon **un exemple** (« Exemple » sur l'image — firme, compte et numéro
-  « EXEMPLE », jamais un vrai — et dans l'aperçu), `record:false` (l'or du record cacherait l'habillage), l'habillage passé **dans
-  `C.psK`** (l'enveloppe de `vcTon` l'accepte même sans le posséder ; un état global aurait habillé un certificat dessiné ailleurs au
-  même moment) ; 150 ms d'attente entre deux dessins, les quatre derniers gardés (un canevas 1 080 × 1 350 posé tel quel) ; « Ton
-  dernier payout, avec cet habillage. » et « Pour tes prochains certificats : ceux déjà publiés gardent leur habillage. »
+- Le « Have a secret key? » de Lucid : **« Une clé secrète ? »** (`#ps-cle` : `<label for>`, `#ps-cle-in` — `autocomplete=off`,
+  `autocapitalize=characters`, `spellcheck=false`, 16 caractères, « ARIANE-7KQ2X » —, « Déverrouiller », le message `role=status`). Le
+  code (`pskNorme`) : 6 à 16 lettres et chiffres, tirets et espaces retirés, en capitales ; à l'écran « MOT-XXXXX » (`pskAffiche`).
+- **`pskCle(code)`** : déjà dans ton Pass (`P.cles[code]`) → « Tu as déjà utilisé cette clé. », sans rien lire ; sinon **une
+  transaction** sur `passCles/{code}` (`pskRun` : celle de `fbTx` quand `fbFns.doc === fbTx.doc`, sinon `fbFns.runTransaction`, le
+  simulateur) — inexistante (ou mal formée, sans lecture) → « Cette clé n'existe pas. Vérifie les lettres. » ; **déjà prise par toi au
+  serveur** mais inconnue de ton Pass (une écriture perdue) → **sa récompense t'est rendue**, sans usage de plus ; finie → « Cette clé a
+  expiré le 12 novembre. » (Paris) ; épuisée → « Cette clé a déjà servi à tout le monde. » ; sinon `n + 1` et `pris.<moi>`. Puis, **le
+  Pass relu après l'attente** : `P.cles[code] = ms`, `psDonner(P, récompense, 'Clé secrète MOT-XXXXX', 'cle')`, `psChange(true)`,
+  **`psSauverVite()`**. `permission-denied` → « Les clés secrètes ne sont pas encore ouvertes. » ; le réseau → « La clé n'a pas pu
+  être vérifiée. Réessaie dans un instant. »
+- **La récompense assainie** (`pskRecompense`) : des deltas (20 000 au plus), des coffres connus (5 au plus), un objet du catalogue ;
+  **jamais d'alpha** ; rien de valable → « Cette clé n'ouvre plus rien. »
+- Réussie : « Clé déverrouillée · Coffre de Midas » (le message et `psToast`) ; **un coffre reçu** : « Ouvrir maintenant » et le
+  panneau passe à ce coffre. Les messages ne sont ni rouges ni verts (une coche ou une croix grise).
+- **Au doigt** (640 px et moins) : le champ et « Déverrouiller » à 44 px, le texte du champ en 16 px (iOS n'agrandit pas la page),
+  « Ouvrir maintenant » à 40 px (36 sur ordinateur). « Où les gagner » écrit « dans « Une clé secrète ? » » avec des espaces
+  insécables (le « » » ne part plus seul à la ligne).
+- **Le panneau d'admin** (`pskAdminHTML`, seulement si `adminAutorise()`, en bas de l'onglet ; les composants de Mon profil :
+  `settings-section`, `pf-champ`, `settings-btn` — aucun or : « Tout réclamer » reste la seule capsule d'or) : « Les clés secrètes ·
+  admin », **« Ce qu'elle donne »** (Deltas · Coffre · Objet ; le champ des deltas, le coffre et combien, ou l'objet — une liste maison
+  `role=radiogroup` filtrée par « Chercher un objet »), « Combien de traders » (1 à 10 000), « Valable » (1 · 7 · 30 · 90 jours depuis
+  la création ; pas de champ date), « Note » (80 caractères), « Créer la clé » (`pskCreer` : un mot de `PSK_MOTS` — ARIANE, HERMES,
+  MIDAS, ICARE, THESEE, ARGOS, DELPHES, OLYMPE, CNOSSOS, PLOUTOS — et cinq caractères de `PSK_ALPHA` tirés par `crypto` ; un `getDoc`
+  d'abord, pour ne jamais écraser une clé ; `{r, max, n: 0, fin, pris: {}, cree, par: l'e-mail, note}`), la clé créée et « Copier » ;
+  **la liste** (`list` réservé aux admins : « MIDAS-AAAAA · Coffre de Midas · 4 / 50 · jusqu'au 30 nov. », sa note, « Copier »,
+  « Supprimer » par `jdConfirmer`). Sans la règle, la liste et la création le disent. **Une liste qui n'a pas pu se lire** (le
+  réseau, la règle) se relit à la visite suivante, une minute après (`PSK.koT`), ou tout de suite par « Réessayer » (`pskAdmRelire`,
+  le focus reste dans le panneau) — avant, il fallait recharger la page.
+- **La règle `passCles`** (relecture du 31 octobre 2026) : un membre doit s'y inscrire — sa clé dans `pris`, et seulement elle
+  (`affectedKeys() == [request.auth.uid].toSet()`), avec une heure (`is int`). Sans cela, n'importe quel membre comptait des usages
+  sans s'inscrire (`{n: n + 1}` seul, trois fois) et épuisait la clé d'un live, ou remplissait le document d'une chaîne d'un
+  mégaoctet (plus personne ne s'y inscrivait).
 
-### « Ma carte » (`pass-carte.js`, préfixe `psc`, état `PSC` ; huitième onglet, entre Trésor et Succès)
+### Tests (lot 2)
 
-- **À gauche, une liste groupée d'iOS en dix sections** (`PSC_SEC`, `.psc-row` : la tuile, le libellé, ce que tu portes, le chevron,
-  `aria-expanded`) : **Pseudo** (« Modifier dans Ta présence » → `psAller('presence')` : le pseudo n'est pas unique dans Minotor),
-  **Avatar**, **Cadre**, **Bannière**, **Typographie**, **Titre**, **Citation**, **Ambiance**, **Mes quatre chiffres**, **Insignes** ;
-  **une section ouverte à la fois** (Avatar d'office, `PSC.ouv`).
-- **Une section d'objets dépliée** : une rangée qui défile (`.psc-opts`), en `radiogroup` — « Sans » s'il a un sens, puis ce que tu
-  possèdes de ce genre, du plus rare au moins rare ; **le survol ou le focus montre l'objet sur ta carte sans le porter**
-  (`pscSurvol` : « Aperçu · Lune d'Artémis · un clic pour le porter » ; rien pour ce que tu portes déjà) ; ← → ↑ ↓ Début Fin
-  parcourent (le focus itinérant), **un clic ou Entrée le porte** (`pscPorter` → `psEquiper` / `psRetirer`, un message le dit ; ce
-  que tu portes déjà, même d'office — Système, la bannière de départ —, ne s'écrit ni ne se publie) ; le survol d'une ambiance montre
-  sa nappe autour de ta carte (`#psc-carte>.psc-ap-amb`, en marges négatives : la carte garde sa taille et sa place) ; en
-  bout de rangée, **« Trouver d'autres avatars › »** (`pscTrouver` : `psmChercher(genre)` si le marché des traders est là, sinon le
-  trésor de ce genre, tous ses objets et où les trouver).
-- **« Mes quatre chiffres »** : huit bascules (`aria-pressed`, le rang où tu l'as choisi) ; **quatre au plus** (au-delà
-  `aria-disabled` et la bulle « Quatre au plus : retire-en un d'abord »), **un au moins** (« Garde au moins un chiffre ») ; `eq.ch`
-  dans l'ordre choisi. **Insignes** : ceux que tu as gagnés (`P.ins`), **trois au plus** sur ta carte (`eq.in`) ; sans insigne :
-  « Termine une semaine dans le top 10 du Classement de l'alpha pour gagner ton premier insigne. »
-- **À droite, ta carte en grand**, collée sous la barre du Pass (`top: calc(var(--ps-pile) + 14px)`), « Partager ma carte » et
-  « Télécharger » ; jusqu'à 980 px, la carte en haut (non collée), puis les sections — **porter ou retirer y ramène la carte sous
-  la barre du Pass** (`pscMontrer` : `scrollIntoView`, `scroll-margin-top` à la hauteur de la barre ; au téléphone, on portait sans
-  voir sa carte). **La consigne suit l'appareil** (`pscConsigne`) : à la souris, « Survole un objet pour le voir sur ta carte, un clic
-  pour le porter » ; au doigt (`hover:none`), « Touche un objet pour le porter : ta carte, en haut, le montre » (« en haut »
-  seulement jusqu'à 980 px).
-- **Le message de « Porter »** (`psToast`) prend la largeur de son texte (`width:max-content`, borné à 92vw et 460 px : placé à
-  `left:50%`, il était coincé dans la moitié droite de l'écran, 195 px au téléphone, neuf lignes par-dessus le pupitre) ; la vignette
-  d'une typographie y est plus compacte. Au téléphone, le pseudo typographié de la carte suit sa taille (22 px × `--pol-k`, pas 26).
+- `pass.mjs` (1440 900, 390 844, `JD_CLAIR=1`), en plus : la rangée (radiogroup, prix, ×N, un seul arrêt du clavier, → Fin Début et le
+  panneau qui suit), le dieu, la phrase, « Ouvrir · ×N », **les chances de chaque rareté font 100 % et celle de chaque objet est celle
+  du tirage** (les quatre coffres ; un hasard figé à 0 tire le premier objet de `psCoffrePool`), la note du doublon, **la vitrine** (le
+  canevas, ← 15°, Début, glisser, plus aucune image après le geste, un autre coffre, partie avec l'onglet) **ou son repli** sans three,
+  **les portraits** (la rangée, sessionStorage, jamais localStorage), l'ouverture en 3D inchangée — le geste qui ouvre passe par
+  `click()` dans la page (il prépare la scène 3D : sur une machine très chargée, plus que les 30 s d'un clic de Playwright). Sur une
+  machine très chargée, une capture qui dépasse 30 s (la scène 3D en cours) est dite et le test continue (`shot`), et « Tout
+  réclamer » de la plaque se touche là où elle est (`mouse.click` : un clic de Playwright faisait d'abord défiler la page jusqu'à la
+  place d'origine de la barre collante, le pupitre revenait et la plaque partait).
+- `pass.mjs`, depuis la relecture : la vitrine en 3D (`tabindex`, « en 3D », l'aide, la main) ou le dessin qui ne promet rien ; un
+  geste coupé par la page redessinée et relâché hors de la vitrine, puis un survol sans bouton qui ne fait plus tourner le coffre ;
+  sans three, la vitrine sans `tabindex`, sans aide, sans « en 3D ».
+- `passcles.mjs` (1440 900, 390 844, `JD_CLAIR=1` ; la 3D coupée, `PS3.ko`) : la vitrine en dessin (rien de promis), **la page
+  redessinée pendant qu'on écrit** (le curseur reste au bout, au milieu du mot, et dans un champ de l'admin), **les portraits
+  posés pendant qu'on écrit** (le même champ, l'empreinte qui suit), les cibles au doigt (44 et 40 px, 16 px de texte), le champ,
+  les cinq cas, une clé mal formée, un coffre (`n + 1`, `pris.moi`, `P.cles`, `psSauverVite`, « Ouvrir maintenant », le panneau),
+  déjà utilisée (aucune transaction), déjà prise au serveur (rendue, une fois), assainie (20 000, 5, jamais d'alpha), un objet et le Grand Livre, sans la règle puis avec ; l'admin
+  (seulement pour un admin, créer — le code, le document conforme à la règle —, le clavier, 30 000 deltas refusés, 7 jours, un objet
+  cherché, copier, supprimer par la fenêtre de l'app, sans la règle, « Réessayer » une fois la règle publiée).
+- `sfmock.mjs` : le bloc « // runTransaction (Pass) » (une transaction en mémoire ; `window.__passClesKo`). La règle `passCles` et ses
+  23 scénarios : `regles/firestore.rules` et `regles/complet.mjs`, blocs « // Pass : les clés secrètes » (154 sur 154 dans l'émulateur
+  v1.22.0, le 31 octobre 2026 ; « compter un usage sans s'inscrire » et « s'inscrire avec autre chose qu'une heure » échouent avec
+  la règle d'avant).
 
-### Pour les lots suivants (lot 3)
+### À valider avec l'utilisateur (lot 2)
 
-- Lot 4 : `psmVendreOuvrir(id)`, `psmEchangeable(id)`, `psmEnVente(id)` → `{n, min}`, `psmChercher(genre)` — chacun pris seulement s'il
-  existe.
-- Lot 5 : `psInsNom`, `psInsCouleur`, `psInsMiniHTML(id, nu)` ; `PS_AMB` et `psAmbDe(uid)` pour l'image du bilan de saison ;
-  `psObjSource` et `T13`.
-- Lot 6 (adresses) : l'onglet `carte` attend son adresse (`#communaute/pass/carte`).
-
-### Tests (lot 3)
-
-`pass.mjs` (1440 900, 390 844, `JD_CLAIR=1`), sections « 12 ter » et « 12 quater » : huit genres et 12 / 9 / 8 objets, les trois
-objets de départ (v2), le filtre de rareté (et au clavier), « Seulement les miens » (role=switch, le focus reste), la vignette-bouton,
-l'aperçu d'une bannière (sur ta carte, « Où le trouver ») et d'un cadre (160 px, la ligne du Fil), « Vendre à la Néo-Agora »,
-« Mettre en vente au marché » seulement avec `psmVendreOuvrir`, **l'aperçu du certificat = un canevas de 1 080 × 1 350 dessiné par
-`vcDessiner`** (et l'habillage qui le change : Pourpre de Tyr ≠ Labyrinthe vert ; l'exemple sans payout ni challenge), au téléphone
-la feuille du bas (Échap rend le focus) ; « Ma carte » : huit onglets dans l'ordre, dix sections, survoler sans porter, porter un
-avatar (**le Fil — `#soc-host .ps-avt.ps-a-…` —, ta plaque, ta carte, `psPublic().eq.a`**), au clavier (→, Début, Fin, Entrée), une
-section à la fois, **une typographie** (ta carte et ta plaque en Cinzel, la balise Google Fonts, `eq.p` publié), **une ambiance** (ta
-carte, le haut du Pass à .55 / .22, ta plaque ; jamais le vert ni le rouge), **quatre chiffres au plus** (un au moins, l'ordre, le
-Pass publié), un insigne sur la carte ; jamais de typographie ni d'ambiance dans le Fil ; **le profil de QuantKid** (passdemo :
-l'en-tête en Monoton, son avatar Cyber-Minotaure, sa carte des Trophées) ; le podium (sa typographie, son avatar) ; la carte en image ;
-le 14e premier pas. Le clic de « Tout réclamer » de la plaque est un vrai clic à l'endroit de la capsule (le « scroll into view » de
-Playwright, sur un élément collé, faisait remonter la page : le pupitre revenait, la plaque partait — l'échec venait d'avant ce lot).
-`mentions.mjs` et `cminsta.mjs` passent les avatars (`cmAv`, `sfAvatar`). Après la relecture (31 octobre 2026), `pass.mjs` vérifie
-aussi : à 1 280 × 800 et 1 024 × 768, chaque genre et chaque rareté du trésor dans la boîte visible de son groupe ; les ambiances à
-plus de 40 du vert, du rouge et des ors de l'action, le CSS et `PS_AMB` d'accord ; le message d'un avatar, d'une typographie et d'une
-ambiance centré, en trois lignes au plus ; le pseudo typographié de la carte (26 px × k, 22 au téléphone) ; recliquer « Système »
-(rien ne s'écrit) ; l'aperçu d'une ambiance dans sa nappe (le trésor) et son survol (la carte garde sa taille) ; vendre depuis
-l'aperçu (le focus au titre) ; la consigne au doigt ; au téléphone, la carte qui revient après « Porter ».
-
-### À valider avec l'utilisateur (lot 3)
-
-- Les 29 objets, leurs noms et leurs raretés (l'avatar, la typographie et l'ambiance de départ pour tous) ; les dessins des avatars.
-- Les polices chargées chez Google Fonts à la demande (une requête vers Google à la première typographie vue).
-- L'avatar qui remplace la photo partout dans la Communauté, et la ligne qui le dit dans « Modifier le profil ».
-- La nappe d'une ambiance dans le haut de ton Pass et ta plaque (elle frôle la règle « sans lueur » ; limitée au Pass et à la carte).
-- L'onglet « Ma carte » : dix sections, une ouverte à la fois (Avatar d'office), le survol qui montre sans porter ; la feuille du bas
-  jusqu'à 980 px ; l'exemple de certificat quand il n'y a ni payout ni challenge validé.
+- La page des coffres : la rangée, le panneau à deux colonnes, **tout le contenu montré** (chaque objet et sa chance) au lieu des « ? ».
+- La vitrine qu'on fait tourner (ses filets à la couleur de la plus haute rareté du coffre) ; les portraits 3D partout.
+- Les clés secrètes : créées par les deux admins ; 20 000 deltas, 5 coffres ou un objet au plus, jamais d'alpha ; le format
+  « ARIANE-7KQ2X » ; la durée comptée depuis la création ; une clé déjà prise au serveur et perdue dans le Pass, rendue.
+- **La règle `passCles` à publier dans la console** (le fichier complet `outils/tests/regles/firestore.rules`) : sans elle, « Les clés
+  secrètes ne sont pas encore ouvertes. » et le panneau d'admin le dit.

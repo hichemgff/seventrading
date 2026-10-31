@@ -85,7 +85,6 @@ node champs.mjs 1440 900   # les champs au style d'Apple, vue par vue : aucun ch
 node responsive.mjs 390 844  # rien ne sort de l'écran : vues, fiches, fenêtres, comparateur, guides (aussi 360 740, 768 1024, 1024 768, 1280 800)
 node logoclair.mjs 1440 900 # les logos des prop firms et des plateformes se voient dans les deux apparences : 21 vues, chaque logo face à ce qu'il montre sur sa tuile sombre (et 390 844)
 node clair.mjs 1440 900   # le mode clair : sombre identique par défaut, réglage (souris, clavier, Automatique), avant le premier dessin, gardé sur le compte ; en clair, chaque vue lisible (contrastes, aucun bloc resté noir), ce qui reste sombre, la carte du Nasdaq 100 du Mode Trading qui suit la salle (sur les cours d'un relevé : les paliers clairs de la carte des séances, le texte noir sur les pâles et blanc sur les autres, les en-têtes à l'encre du clair, le bloc autour clair), bilan identique, graphiques repeints, palette, menu du compte, ancien thème (et 390 844) ; JD_CLAIR=1 devant n'importe quel test le fait tourner en clair
-node passmarche.mjs 1440 900 # le marché des traders du Pass (passdemo o.marche, sfmock runTransaction) : vendre, la vente réglée, acheter, la reprise, retirer, les offres, sans règle, l’interface (et 390 844, JD_CLAIR=1)
 python3 -I testeurs_outil_test.py  # le panel de testeurs : profils distribués (quotas, tâches équilibrées, tout le menu couvert), consignes, réponses rangées ou refusées, dépouillement des journaux de la salle
 ```
 

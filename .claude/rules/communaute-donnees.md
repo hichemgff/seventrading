@@ -27,11 +27,11 @@ Note déplacée de CLAUDE.md le 26 octobre 2026, telle quelle. Elle se charge se
     `sai:{saison:{dj, ds, dm, sw, co, mk, tr}}` (les compteurs de la saison), `ins:{insigne:ms}` et `insVu` (les insignes),
     `tot.defJ`, `tot.defS`, `tot.defM` (les défis réclamés à vie) ; trois objets de départ de plus (`a-taureau`, `p-systeme`,
     `m-olympe`, jamais portés d'office) ; une clé inconnue n'y est jamais effacée. Depuis le lot 5 (31 octobre 2026, voir « Le Pass de la
-    Communauté (partie 2) ») : `sai[saison].tr` (les travaux de la saison réclamés), `sai[saison].fin` (le bilan de fin de saison : `{s, n,
+    Communauté (partie 4) ») : `sai[saison].tr` (les travaux de la saison réclamés), `sai[saison].fin` (le bilan de fin de saison : `{s, n,
     g, l, f, r, nb, rem, ins, ts, vu}` — ce qui a été remis d'office, montré une fois), `hist[saison]` = `{n, g, l, f, r, nb}`, `insVu` =
     `{w (lundi), m (mois), s (saison)}` : les périodes déjà jugées pour les insignes ; au Grand Livre (`tx`), les mouvements `travail`,
     `insigne` (`ins`) et `fin` (`s`, `sn`, `n`, `cos`, `os`). Rien à publier dans la console.
-  - `marche/{lid}` — le marché des traders du Pass (31 octobre 2026, voir « Le Pass de la Communauté (partie 2) », lot 4) : une
+  - `marche/{lid}` — le marché des traders du Pass (31 octobre 2026, voir « Le Pass de la Communauté (partie 3) », lot 4) : une
     annonce = `{v:1, vend, vps, o, t, r, px (entier de 10 à 100 000), cree, exp (+7 j), etat:'ouvert'|'vendu'|'retire'}`, puis `ach,
     aps, vendu, pxv` (la vente, par une transaction), `ra` / `rv` (l'acheteur / le vendeur s'est réglé) et `res:{a, px, fin, oid}` (une
     offre acceptée, 24 h) ; lue par `where('etat','==','ouvert')` (200), `where('vend','==', moi)`, `where('ach','==', moi)` — aucun
@@ -39,6 +39,11 @@ Note déplacée de CLAUDE.md le 26 octobre 2026, telle quelle. Elle se charge se
   - `marcheOffres/{oid}` — `{de, dps, a, lid, o, px, cree, etat:'ouverte'|'acceptee'|'refusee'|'annulee'}` ; lue par
     `where('a','==', moi)` et `where('de','==', moi)`. `users/{uid}.pass.mk[lid]` = la trace de chaque dépôt et de chaque achat
     (`{k, o, px, ts, e, s, tc, q, n, tf, db}`), `mkVu` les offres déjà dites.
+  - `passCles/{code}` — les clés secrètes du Pass (31 octobre 2026, voir « Le Pass de la Communauté (partie 2) », lot 2) : le code en
+    capitales sans tiret (« ARIANE7KQ2X », « ARIANE-7KQ2X » à l'écran) ; `{r:{dr} | {co, n} | {o}, max, n, fin (ms), pris:{uid: ms},
+    cree, par (l'e-mail de l'admin), note}` ; créées par les admins (`n = 0`, `pris` vide) ; un membre la lit par son code (jamais la
+    liste) et l'utilise une fois en transaction (`n + 1` et sa clé dans `pris`) ; la récompense est assainie à la lecture. Dans
+    `users/{uid}.pass.cles` = `{code: ms}`.
   - `partage/{uid}` — trades par jour (chaînes `t0|t1|ent|sor|sens|qty|net|sec|compte|contrat|fuseau|v`,
     contrat = racine `sgRacine` (MNQ…), fuseau du relevé du trader `P`/`NY`/`C`/`U` ; `v` = `1` quand le trade vient de
     Tradovate par la synchro (absent sinon : les lecteurs d'autrefois s'arrêtent au 11e) ;
@@ -80,6 +85,34 @@ Note déplacée de CLAUDE.md le 26 octobre 2026, telle quelle. Elle se charge se
     `where('membres','array-contains', moi)` (aucun index composé) et `orderBy('cree')` pour les messages.
   - Si les règles Firestore refusent un champ nouveau, le code **republie
     sans ce champ** (voir `socPublier` — position, puis les champs facultatifs —, `sfPublier`) : ne pas casser ce repli.
+
+### Règle Firestore des clés secrètes du Pass (« passCles », à publier dans la console, 31 octobre 2026)
+
+Sans elle, « Une clé secrète ? » dit « Les clés secrètes ne sont pas encore ouvertes. », le panneau d'admin le dit aussi, et rien
+d'autre ne change. Dans `outils/tests/regles/firestore.rules` (bloc « // Pass : les clés secrètes », après le marché des traders) et ses 23
+scénarios dans `regles/complet.mjs` (229 sur 229 dans l'émulateur v1.22.0 avec le marché, à l'intégration). Un membre doit s'inscrire dans `pris` — sa clé et
+seulement elle, avec une heure (relecture du 31 octobre 2026 : avec `hasOnly`, un `pris` inchangé passait, et n'importe quel membre
+comptait des usages sans s'inscrire jusqu'à épuiser la clé d'un live ; une chaîne d'un mégaoctet dans `pris` remplissait le
+document).
+
+```
+match /passCles/{code} {
+  allow get: if connecte();
+  allow list, delete: if admin();
+  allow create: if admin()
+    && request.resource.data.keys().hasOnly(['r','max','n','fin','pris','cree','par','note'])
+    && request.resource.data.n == 0 && request.resource.data.pris.size() == 0
+    && request.resource.data.max is int && request.resource.data.max >= 1 && request.resource.data.max <= 10000
+    && request.resource.data.fin is int;
+  allow update: if admin() || (connecte() && !suspendu()
+    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['n','pris'])
+    && resource.data.n < resource.data.max && request.resource.data.n == resource.data.n + 1
+    && request.time.toMillis() < resource.data.fin
+    && !(request.auth.uid in resource.data.pris)
+    && request.resource.data.pris.diff(resource.data.pris).affectedKeys() == [request.auth.uid].toSet()
+    && request.resource.data.pris[request.auth.uid] is int);
+}
+```
 
 ### Règle Firestore attendue pour les profils privés
 
@@ -218,4 +251,5 @@ auteur) ; chacun dit seulement son propre règlement (`ra` l'acheteur, `rv` le v
 ouverte ; elle s'efface retirée, ou réglée des deux côtés (ou par un admin) ; personne ne change un prix. Une offre : moins que le prix
 d'une annonce ouverte d'un autre, lue par ses deux traders seulement ; le vendeur l'accepte (avec la réservation de l'annonce, dans la
 même écriture : `getAfter`) ou la refuse ; l'auteur la retire. Le texte est dans `outils/tests/regles/firestore.rules` (bloc « Pass :
-le marché des traders », après les conversations), passé dans l'émulateur par `complet.mjs` : 206 scénarios (75 pour le marché).
+le marché des traders », après les conversations), passé dans l'émulateur par `complet.mjs` : 229 scénarios (75 pour le marché, 23
+pour les clés secrètes), à l'intégration du Pass.

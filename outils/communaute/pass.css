@@ -342,6 +342,10 @@ html.v2-calme #ps .ps-barre::before{transition:none}
 .ps-cs.fait{color:#30D158}
 .ps-cs.ar{color:rgba(235,235,245,.75)}
 .ps-ap-dr .ps-dr-ic{width:44px;height:44px}
+/* la pièce Δ en portrait 3D (psDeltaVisuel) : l'image (6:5) aux tailles de la pièce dessinée */
+.ps-dr-3d{display:block;width:60px;height:50px;object-fit:contain;-webkit-user-drag:none;user-select:none}
+.ps-rc .ps-ap-dr .ps-dr-3d{width:88px;height:74px}
+.ps-rc.b .ps-ap-dr .ps-dr-3d{width:72px;height:60px}
 .ps-p-bas{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 16px;grid-column:1/-1}
 .ps-p-note{display:inline-flex;align-items:center;gap:6px;font:500 12.5px/1.35 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.58)}
 .ps-p-note .ps-ic{width:14px;height:14px}
@@ -442,19 +446,110 @@ html.v2-calme #ps .ps-barre::before{transition:none}
 /* ── Les coffres ── */
 .ps-co{display:block;width:96px;height:80px;overflow:visible}
 .ps-co.t-xs{width:28px;height:24px}.ps-co.t-s{width:58px;height:48px}.ps-co.t-l{width:180px;height:150px}
-.ps-cofs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.ps-cof{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 14px 14px;border-radius:22px;background:rgba(118,118,128,.12);min-width:0;text-align:center}
-.ps-cof.a{background:rgba(118,118,128,.2)}
-.ps-cof-v{position:relative;display:grid;place-items:center;height:110px}
-.ps-cof-v .ps-co{width:120px;height:100px}
+/* La page des coffres (lot 2, 31 octobre 2026) : la rangée des quatre coffres (un sélecteur), « Une clé secrète ? », le panneau
+   du coffre choisi (la vitrine en 3D, son dieu, sa phrase, Ouvrir et Acheter) et tout ce qu'il peut contenir. */
+.ps-cof-haut{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,300px);gap:14px;align-items:stretch}
+.ps-cof-haut.sans-cle{grid-template-columns:minmax(0,1fr)}
+.ps-cofr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;min-width:0}
+.ps-cofc{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:30px 10px 13px;border-radius:20px;border:1px solid transparent;
+  background:rgba(118,118,128,.12);color:inherit;font:inherit;text-align:center;cursor:pointer;transition:background .2s,border-color .2s,transform .18s cubic-bezier(.3,1.4,.5,1)}
+.ps-cofc:hover{background:rgba(118,118,128,.18)}
+.ps-cofc:active{transform:scale(.97)}
+.ps-cofc.on{background:rgba(118,118,128,.3);border-color:rgba(235,235,245,.3)}
+.ps-cofc-px{position:absolute;top:8px;right:8px}
+.ps-cofc-px .ps-dr{padding:3px 8px 3px 5px;border-radius:999px;background:#2C2C2E;font-size:12px}
+.ps-cofc-px .ps-dr .ps-ic{width:14px;height:14px}
+.ps-cofc .ps-cof-n{top:8px;right:auto;left:8px}
+.ps-cofc-v{display:grid;place-items:center;height:92px}
+.ps-cofc-v .ps-co{width:114px;height:95px}
+.ps-cofc-t{font:700 14px/1.2 -apple-system,Inter,sans-serif;color:#fff}
+.ps-cofc-s{font:500 12px/1.2 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.58)}
+.ps-co-3d{object-fit:contain;-webkit-user-drag:none;user-select:none}
 .ps-cof-n{position:absolute;top:2px;right:-14px;display:inline-grid;place-items:center;min-width:30px;height:24px;padding:0 7px;border-radius:999px;background:#FF453A;color:#fff;font:700 13px/1 -apple-system,Inter,sans-serif;font-style:normal}
-.ps-cof-t{font:700 15px/1.2 -apple-system,Inter,sans-serif;color:#fff}
-.ps-cof-tir{list-style:none;margin:0;padding:0;width:100%;display:flex;flex-direction:column;gap:3px}
-.ps-cof-tir li{display:flex;align-items:center;gap:6px;font:500 12px/1.2 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.7)}
-.ps-cof-tir li b{margin-left:auto;color:#fff;font-weight:650;font-variant-numeric:tabular-nums}
-.ps-cof-a{display:flex;flex-direction:column;gap:6px;width:100%;margin-top:auto}
-.ps-cof-a .ps-b{width:100%}
-
+/* « Une clé secrète ? » */
+.ps-cle{display:flex;flex-direction:column;justify-content:center;gap:9px;min-width:0;padding:14px;border-radius:20px;background:rgba(118,118,128,.12);margin:0}
+.ps-cle-t{display:inline-flex;align-items:center;gap:6px;font:650 13px/1.2 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.78)}
+.ps-cle-t .ps-ic{width:15px;height:15px}
+.ps-cle-l{display:flex;gap:8px;min-width:0}
+.ps-cle-in{flex:1 1 auto;min-width:0;height:38px;padding:0 12px;border-radius:11px;border:0;background:rgba(118,118,128,.24);color:#fff;
+  font:650 15px/1 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.06em;text-transform:uppercase;outline:none}
+.ps-cle-in::placeholder{color:rgba(235,235,245,.3)}
+.ps-cle-l .ps-b{flex:0 0 auto;min-height:38px}
+.ps-cle-m{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-height:18px;margin:0;font:500 12.5px/1.35 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.62)}
+.ps-cle-m:empty{display:none}
+.ps-cle-m .ps-ic{width:14px;height:14px}
+.ps-cle-m.ok,.ps-cle-m.non{color:#F2F2F7}
+.ps-cle-m .ps-cle-ouv{min-height:36px;padding:0 14px;font-size:12.5px}
+/* Le panneau du coffre choisi */
+.ps-cofd{display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);gap:26px;margin-top:18px;padding-top:18px;border-top:1px solid #38383A}
+.ps-cofd-a{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-width:0}
+.ps-cofd-v{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:6/5;border-radius:22px;background:#0E0E10;overflow:hidden;
+  user-select:none;-webkit-user-select:none;outline-offset:3px}
+/* la main et l'aide seulement quand le coffre tourne vraiment (la 3D posée, .v3d) : sans elle, la vitrine est un dessin */
+.ps-cofd-v.v3d{touch-action:pan-y;cursor:grab}
+.ps-cofd-v.v3d:active{cursor:grabbing}
+.ps-cofd-v:not(.v3d)+.ps-cofd-aide{visibility:hidden}
+.ps-cofd-r{display:grid;place-items:center;transition:opacity .25s}
+.ps-cofd-r .ps-co{width:min(240px,62%);height:auto;aspect-ratio:6/5}
+.ps-cofd-v.v3d .ps-cofd-r{opacity:0}
+.ps3-vit{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ps-cofd-aide{display:flex;align-items:center;gap:5px;margin:1px 0 6px;font:500 12px/1.3 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.5)}
+.ps-cofd-aide .ps-ic{width:12px;height:12px}
+.ps-cofd-t{font:750 26px/1.12 -apple-system,"SF Pro Display",Inter,sans-serif;letter-spacing:-.02em;color:#fff;margin:0}
+.ps-cofd-p{margin:0;max-width:42ch;font:500 14px/1.42 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.7)}
+.ps-cofd-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.ps-cofd-b .ps-b{min-height:40px;padding:0 18px}
+.ps-cofd-c{min-width:0}
+.ps-cofd-c h4{margin:0 0 12px;font:700 17px/1.2 -apple-system,"SF Pro Display",Inter,sans-serif;letter-spacing:-.01em;color:#fff}
+.ps-cofd-rar{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:9px}
+.ps-cofd-rar li{display:grid;grid-template-columns:auto 86px minmax(0,1fr) 54px;align-items:center;gap:10px;font:600 13px/1.2 -apple-system,Inter,sans-serif;color:#F2F2F7}
+.ps-cofd-bar{display:block;height:6px;border-radius:3px;background:#2C2C2E;overflow:hidden}
+.ps-cofd-bar i{display:block;height:100%;border-radius:3px;background:#8E8E93}
+.ps-cofd-rar b{text-align:right;font-weight:650;font-variant-numeric:tabular-nums}
+.ps-cofd-g{margin-top:16px}
+.ps-cofd-g h5{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin:0 0 8px;font:700 14px/1.25 -apple-system,Inter,sans-serif;color:#fff}
+.ps-cofd-g h5 span{font:500 12.5px/1.25 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.58);font-variant-numeric:tabular-nums}
+.ps-cofd-g h5 em{margin-left:auto;padding:3px 9px;border-radius:999px;background:#2C2C2E;font:600 12px/1.2 -apple-system,Inter,sans-serif;font-style:normal;color:#F2F2F7}
+.ps-cofd-o{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:8px}
+.ps-cofo{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0;padding:12px 8px 10px;border-radius:16px;background:rgba(118,118,128,.12);text-align:center}
+.ps-cofo-ap{display:grid;place-items:center;height:58px;max-width:100%}
+.ps-cofo-ap .ps-ap-sym{width:46px;height:46px;border-radius:13px}
+.ps-cofo-ap .ps-ap-q{font-size:40px;padding-top:12px}
+.ps-cofo:not(.a) .ps-cofo-ap{opacity:.5;filter:grayscale(.35)}
+.ps-cofo-t{display:flex;flex-direction:column;gap:2px;min-width:0;max-width:100%}
+.ps-cofo-t b{font:600 12.5px/1.25 -apple-system,Inter,sans-serif;color:#F2F2F7;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.ps-cofo-t em{font:500 11px/1.25 -apple-system,Inter,sans-serif;font-style:normal;color:rgba(235,235,245,.55);font-variant-numeric:tabular-nums}
+.ps-cofo-e{position:absolute;top:7px;right:7px;display:inline-flex;align-items:center;gap:3px;font:650 10.5px/1 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.45)}
+.ps-cofo-e .ps-ic{width:12px;height:12px}
+.ps-cofo.a .ps-cofo-e{padding:3px 6px 3px 4px;border-radius:999px;background:#2C2C2E;color:#F2F2F7}
+.ps-cofd-n{margin:16px 0 0;font:500 12.5px/1.4 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.55)}
+/* Les clés secrètes · admin (les composants de Mon profil) */
+.psk-adm{margin-top:0}
+.psk-adm-n{margin:0 0 14px;font:500 13px/1.4 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.6)}
+.psk-grille{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
+.psk-large{grid-column:1/-1}
+.psk-ch .ps-seg{margin:0}
+.psk-objs{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px;max-height:248px;overflow:auto;margin-top:6px;padding:2px}
+.psk-obj{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:2px 8px;padding:8px 10px;border-radius:12px;border:0;background:rgba(118,118,128,.12);color:#F2F2F7;text-align:left;cursor:pointer;font:inherit}
+.psk-obj:hover{background:rgba(118,118,128,.2)}
+.psk-obj.on{background:#5C5C61}
+.psk-obj b{font:600 13px/1.2 -apple-system,Inter,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.psk-obj em{grid-column:2;font:500 11.5px/1.2 -apple-system,Inter,sans-serif;font-style:normal;color:rgba(235,235,245,.6)}
+.psk-pied{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;margin-top:16px}
+.psk-msg{margin:0;font:500 13px/1.35 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.7)}
+.psk-msg:empty{display:none}
+.psk-cree{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:16px;padding:14px 16px;border-radius:16px;background:rgba(118,118,128,.16)}
+.psk-cree>span{font:600 12px/1.2 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.6)}
+.psk-cree>em{flex:1 1 220px;font:500 12.5px/1.3 -apple-system,Inter,sans-serif;font-style:normal;color:rgba(235,235,245,.65)}
+.psk-code{font:700 16px/1.2 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.06em;color:#fff;overflow-wrap:anywhere}
+.psk-liste{margin-top:14px}
+.psk-l{list-style:none;margin:0;padding:0}
+.psk-li{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;padding:11px 0;border-top:1px solid #38383A}
+.psk-li.passe{opacity:.6}
+.psk-li-t{flex:1 1 240px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.psk-li-t>span{font:500 12.5px/1.3 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.65)}
+.psk-li-t>em{font:500 12px/1.3 -apple-system,Inter,sans-serif;font-style:normal;color:rgba(235,235,245,.48)}
+.psk-vide{margin:0;font:500 13px/1.4 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.55)}
 /* ── L'Agora ── */
 .ps-une{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:26px;padding:6px 2px}
 .ps-une-ap{display:grid;place-items:center;min-width:230px;min-height:170px;border-radius:24px;background:rgba(118,118,128,.12)}
@@ -657,7 +752,10 @@ html.v2 #view-commu .cm-ig-h.ps-ban{background:linear-gradient(180deg,rgba(0,0,0
   .ps-col-g{grid-template-columns:minmax(0,1fr)}
   .ps-col-c{position:static;order:-1}
   .ps-suc-h{grid-template-columns:minmax(0,1fr)}
-  .ps-cofs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  /* les coffres : la clé sous la rangée, le panneau en une colonne */
+  .ps-cof-haut{grid-template-columns:minmax(0,1fr)}
+  .ps-cofd{grid-template-columns:minmax(0,1fr);gap:20px}
+  .ps-cofd-v{max-width:460px}
 }
 @media (max-width:640px){
   .ps-salle{padding:16px;border-radius:24px;gap:18px}
@@ -679,6 +777,8 @@ html.v2 #view-commu .cm-ig-h.ps-ban{background:linear-gradient(180deg,rgba(0,0,0
   .ps-rc.b .ps-co{width:72px;height:60px}
   .ps-rc .ps-ap-dr .ps-dr-ic{width:54px;height:54px}
   .ps-rc.b .ps-ap-dr .ps-dr-ic{width:44px;height:44px}
+  .ps-rc .ps-ap-dr .ps-dr-3d{width:74px;height:62px}
+  .ps-rc.b .ps-ap-dr .ps-dr-3d{width:60px;height:50px}
   .ps-rc .ps-ap-cadre .cm-av{width:60px;height:60px;font-size:20px}
   .ps-rc.b .ps-ap-cadre .cm-av{width:48px;height:48px;font-size:16px}
   .ps-rc .ps-ap-banniere{width:118px;height:72px;border-radius:14px}
@@ -711,9 +811,24 @@ html.v2 #view-commu .cm-ig-h.ps-ban{background:linear-gradient(180deg,rgba(0,0,0
   .ps-mo{grid-template-columns:minmax(0,1fr);justify-items:start}
   .ps-une{grid-template-columns:minmax(0,1fr)}
   .ps-une-ap{min-width:0;width:100%}
-  .ps-cofs{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
-  .ps-cof{padding:14px 10px 10px}
-  .ps-cof-v .ps-co{width:96px;height:80px}
+  /* les coffres : la rangée défile (cartes de 150 px), les tuiles plus serrées */
+  .ps-cofr{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px;margin:0 -16px;padding:2px 16px 6px;scrollbar-width:none;scroll-padding:0 16px}
+  .ps-cofr::-webkit-scrollbar{display:none}
+  .ps-cofc{flex:0 0 150px;scroll-snap-align:start}
+  .ps-cofc-v{height:80px}
+  .ps-cofc-v .ps-co{width:96px;height:80px}
+  .ps-cofd{margin-top:14px;padding-top:14px}
+  .ps-cofd-t{font-size:23px}
+  .ps-cofd-rar li{grid-template-columns:auto 74px minmax(0,1fr) 48px;gap:8px}
+  .ps-cofd-o{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px}
+  .ps-cofo{padding:10px 6px 9px}
+  .psk-grille{grid-template-columns:minmax(0,1fr)}
+  .psk-objs{grid-template-columns:minmax(0,1fr)}
+  /* la clé au doigt : 44 px (16 px de texte : iOS n'agrandit pas la page ; #ps passe devant la taille des champs de la v2), « Ouvrir
+     maintenant » 40 */
+  #ps .ps-cle-in{height:44px;font-size:16px}
+  .ps-cle-l .ps-b{min-height:44px}
+  .ps-cle-m .ps-cle-ouv{min-height:40px}
   .ps-tc{padding:18px;border-radius:24px}
   .ps-tc-av .cm-av{width:76px;height:76px;font-size:24px}
   .ps-tc-ps{font-size:22px}

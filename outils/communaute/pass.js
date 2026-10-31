@@ -5,7 +5,8 @@
      partager) et la saison : le niveau dans son emblème, l'alpha vers le niveau suivant, la ligue, l'alpha du jour et
      de la semaine, les fils d'Ariane, les deltas, et « Tout réclamer » (la seule action principale) ;
    · huit onglets : Saison (la piste à deux voies, de 1 à 100, ta récolte d'alpha et les grandes récompenses), Défis (du jour, de
-     la semaine, du mois, les travaux de la saison, les premiers pas), Coffres (les ouvrir, les acheter), Néo-Agora (la vitrine
+     la semaine, du mois, les travaux de la saison, les premiers pas), Coffres (la rangée, le coffre choisi et tout ce qu'il peut
+     contenir, sa vitrine 3D, l'ouvrir, l'acheter ; une clé secrète, pass-cles.js), Néo-Agora (la vitrine
      du jour et le marché des traders, pass-marche.js), Trésor (porter, vendre ; l'aperçu en grand), Ma carte (pass-carte.js : ce
      que portent ta carte et ton profil), Succès (les échelles, tes insignes) et Grand Livre (l'alpha jour par jour, tes
      mouvements) ;
@@ -83,6 +84,7 @@ function psApres(neuf){
   if(typeof pscApres==='function')pscApres();
   psPlqSuivre();
   psPisteCaler(neuf);
+  psCofApres();
   psCompteurs(neuf);
   psTicDemarrer();
   psChipMaj();
@@ -197,7 +199,7 @@ function psOnglet(t){
     document.getElementById('ps-tabs').innerHTML=psTabsHTML();psTabsCaler();
     var c=document.getElementById('ps-corps');c.setAttribute('aria-labelledby','ps-t-'+t);c.innerHTML=psCorpsHTML(C);
     if(!psCalmeU()){c.classList.remove('ps-change');void c.offsetWidth;c.classList.add('ps-change')}
-    psPisteCaler(true);psTicMaj();
+    psPisteCaler(true);psTicMaj();psCofApres();
     if(typeof pscApres==='function')pscApres();
     var b=document.getElementById('ps-t-'+t);if(b&&dansTabs)b.focus({preventScroll:true});
     if(fCorps){var fe=document.getElementById(fCorps);if(fe)fe.focus({preventScroll:true})}
@@ -344,11 +346,20 @@ function psColHTML(C,n){
     +'<span class="ps-ep"><span class="ps-nd" aria-hidden="true">'+(n<C.N.n?psI('coche'):'<b>'+n+'</b>')+'</span>'+seuil+'</span>'
     +psCaseHTML(C,n,'b')+'</div>';
 }
-// Le visuel d'un coffre (la piste, les récompenses, les messages) : le dessin d'aujourd'hui ; le portrait en 3D s'y branchera.
-function psCoffreVisuel(t,taille){return psCoffreSVG(t,taille)}
+// Le visuel d'un coffre (la piste, les coffres, les récompenses, les messages, le Grand Livre) : son portrait en 3D (pass-3d.js,
+// fait une fois par visite quand l'onglet Coffres s'ouvre), sinon le dessin d'avant. La pièce Δ de même (psDeltaVisuel).
+function psCoffreVisuel(t,taille){
+  var u=typeof ps3PortraitUrl==='function'&&PS_COFFRES[t]?ps3PortraitUrl(t):'';
+  if(u)return '<img class="ps-co ps-co-'+t+' ps-co-3d'+(taille?' t-'+taille:'')+'" src="'+u+'" alt="" aria-hidden="true" draggable="false">';
+  return psCoffreSVG(t,taille);
+}
+function psDeltaVisuel(){
+  var u=typeof ps3PortraitUrl==='function'?ps3PortraitUrl('delta'):'';
+  return u?'<img class="ps-dr-3d" src="'+u+'" alt="" aria-hidden="true" draggable="false">':psI('drachme');
+}
 function psCaseHTML(C,n,v){
   var R=psRecompense(n,v), e=psCase(C,n,v), o=R.o?psObjet(R.o):null;
-  var ap=o?psApercuHTML(R.o,'m'):R.co?psCoffreVisuel(R.co,'m'):'<span class="ps-ap-dr">'+psI('drachme')+'</span>';
+  var ap=o?psApercuHTML(R.o,'m'):R.co?psCoffreVisuel(R.co,'m'):'<span class="ps-ap-dr">'+psDeltaVisuel()+'</span>';
   var lib=o?o.nom:R.co?PS_COFFRES[R.co].nom:psNb(R.dr)+' deltas';
   var genre=o?(PS_TYPE_NOM[o.t]||''):R.co?'Coffre':'Deltas';
   var sous=o?'<span class="ps-cr"><i class="ps-rd" style="--c:'+PS_RARE[o.r].c+'"></i>'+PS_RARE[o.r].nom+'</span>':'';
@@ -438,7 +449,7 @@ function psDefisHTML(C){
       +'<span class="ps-df-t"><b>'+esc(x.t)+'</b><span class="ps-df-p"><span class="ps-pg'+(e.fait?' ok':'')+'"><i style="--p:'+(e.v/e.q).toFixed(3)+'"></i></span><em>'+e.v+' / '+e.q+'</em></span></span>'
       +'<span class="ps-df-r">'+psRecHTML(R)+'</span>'+act+'</li>';
   };
-  var bonus=function(tout,pris,co,txt){return '<li class="ps-df bonus'+(tout?' fait':'')+'"><span class="ps-tu">'+psCoffreSVG(co,'xs')+'</span><span class="ps-df-t"><b>'+txt+'</b><em>'+esc(PS_COFFRES[co].nom)+' en plus</em></span><span class="ps-df-r"></span>'
+  var bonus=function(tout,pris,co,txt){return '<li class="ps-df bonus'+(tout?' fait':'')+'"><span class="ps-tu">'+psCoffreVisuel(co,'xs')+'</span><span class="ps-df-t"><b>'+txt+'</b><em>'+esc(PS_COFFRES[co].nom)+' en plus</em></span><span class="ps-df-r"></span>'
     +(pris?'<span class="ps-cs fait">'+psI('coche')+'Reçu</span>':tout?'<span class="ps-cs fait">'+psI('coche')+'Avec le dernier</span>':'<span class="ps-cs vr">'+psI('verrou')+'Les trois</span>')+'</li>'};
   var M=D.mois, part=psDefiMoisParticipants(M);
   var mois='<div class="ps-mo'+(M.fait?' fait':'')+'"><span class="ps-mo-an">'+(typeof apAnneau==='function'?apAnneau(M.v/M.q,{t:M.fait?'pos':'neu',ep:9,w:112,c:'<b class="ps-an-n">'+M.v+'<em>/'+M.q+'</em></b>',lib:M.v+' sur '+M.q}):'<b class="ps-an-n">'+M.v+'<em>/'+M.q+'</em></b>')+'</span>'
@@ -511,29 +522,172 @@ function psCoffreSVG(t,taille){
     +'<rect x="52" y="38" width="16" height="18" rx="4" fill="#0b0b0d" opacity=".85"/><circle cx="60" cy="47" r="3" fill="'+c[0]+'"/></g>'
     +'<svg x="44" y="58" width="32" height="32" viewBox="0 0 120 120"><use href="#jd-seal" opacity=".85"/></svg></svg>';
 }
+/* ── Coffres (le lot 2 du Pass inspiré du Prop Pass de Lucid, 31 octobre 2026) : la rangée des quatre coffres (un sélecteur au
+   clavier), « Une clé secrète ? » (pass-cles.js), puis le panneau du coffre choisi — la vitrine en 3D qu'on fait tourner à la
+   main (pass-3d.js ; rien ne tourne seul), son dieu, sa phrase, « Ouvrir » et « Acheter » — et TOUT ce qu'il peut contenir :
+   la chance de chaque rareté et de chaque objet (là où Lucid montre des « ? », Minotor montre tout). ── */
+var PS_COF_DIEU={
+  bronze:{d:'Hermès',r:'le dieu du commerce',p:'Le coffre du desk : des objets de tous les jours, pour commencer ta collection.'},
+  argent:{d:'Ploutos',r:'le dieu de la richesse',p:'La richesse qui dure : plus de chances de tomber sur un Titan.'},
+  or:{d:'Midas',r:'le roi qui changeait tout en or',p:'Tout ce qu’il touche devient rare : jamais un Mortel.'},
+  minotaure:{d:'Le Minotaure',r:'le gardien du Labyrinthe',p:'Le cœur du Labyrinthe : le seul coffre qui peut donner un Primordial.'}
+};
+var PS_RAR_ORDRE=['commun','peucommun','rare','epique','legendaire','mythique'];
+// Le coffre montré : celui que tu as choisi, sinon le premier que tu possèdes, sinon celui d'Hermès.
+function psCofCourant(P){
+  if(PSU.cof&&PS_COFFRES[PSU.cof])return PSU.cof;
+  var t=PS_COFFRES_ORDRE.find(function(k){return Number(P.co[k])>0})||'bronze';
+  PSU.cof=t;return t;
+}
+// Une chance en pour cent, à la française (« 70 % », « 2,8 % », « 0,42 % »).
+function psPct(v){
+  var d=v>=10?1:v>=1?1:2, x=Number(v.toFixed(d));
+  return x.toLocaleString('fr-FR',{maximumFractionDigits:d})+' %';
+}
+// Ce qu'un coffre peut contenir : par rareté, sa chance, ses objets (la liste même du tirage, psCoffrePool) et la chance de chacun.
+function psCofContenu(t){
+  var K=PS_COFFRES[t];if(!K)return [];
+  return PS_RAR_ORDRE.filter(function(r){return K.tir[r]>0}).map(function(r){
+    var ty=function(o){var i=PS_TYPES.findIndex(function(x){return x[0]===o.t});return i<0?99:i};
+    var L=psCoffrePool(r).slice().sort(function(a,b){var A=psObjet(a),B=psObjet(b);return (ty(A)-ty(B))||A.nom.localeCompare(B.nom,'fr')});
+    return {r:r,p:K.tir[r],L:L,c:L.length?K.tir[r]/L.length:0};
+  });
+}
+// L'aperçu d'un objet dans « Ce qu'il peut contenir » : l'objet en petit ; un titre ou une citation, leur symbole (comme les grandes
+// récompenses : le texte entier se lit sous la tuile).
+function psCofApHTML(id){
+  var o=psObjet(id);if(!o)return '';
+  if(o.t==='titre'||o.t==='citation')return '<span class="ps-ap-sym'+(o.t==='citation'?' ps-ap-q':'')+'" style="--c:'+PS_RARE[o.r].c+'">'+(o.t==='citation'?'“':psI('trophee'))+'</span>';
+  return psApercuHTML(id,'s')||'<span class="ps-ap-sym" style="--c:'+PS_RARE[o.r].c+'">'+psI('eclat')+'</span>';
+}
+function psCoffreCarteHTML(t,P,cur){
+  var K=PS_COFFRES[t], n=Number(P.co[t])||0, on=t===cur;
+  return '<button type="button" role="radio" id="ps-cofc-'+t+'" class="ps-cofc c-'+t+(on?' on':'')+(n?' a':'')+'" aria-checked="'+on+'" tabindex="'+(on?0:-1)+'" onclick="psCofChoisir(\''+t+'\')"'
+    +' aria-label="'+esc(K.nom+', '+psNb(K.prix)+' deltas'+(n?', '+psPl(n,'à ouvrir','à ouvrir'):''))+'">'
+    +'<span class="ps-cofc-px" aria-hidden="true">'+psDr(K.prix)+'</span>'
+    +(n?'<em class="ps-cof-n" aria-hidden="true">×'+n+'</em>':'')
+    +'<span class="ps-cofc-v" aria-hidden="true">'+psCoffreVisuel(t,'m')+'</span>'
+    +'<b class="ps-cofc-t" aria-hidden="true">'+esc(K.nom)+'</b>'
+    +'<span class="ps-cofc-s" aria-hidden="true">'+esc(PS_COF_DIEU[t].d)+'</span></button>';
+}
+function psCofDetailHTML(C,t){
+  var P=C.P, K=PS_COFFRES[t], D=PS_COF_DIEU[t], n=Number(P.co[t])||0, peut=P.dr>=K.prix, Z=psCofContenu(t);
+  var tot=Z.reduce(function(a,z){return a+z.p},0);
+  var rars='<ul class="ps-cofd-rar" aria-label="'+esc('Les chances de chaque rareté, '+psPct(tot)+' en tout')+'">'+Z.map(function(z){var R=PS_RARE[z.r];
+    return '<li class="r-'+z.r+'" data-p="'+z.p+'"><i class="ps-rd" style="--c:'+R.c+'"></i><span class="ps-cofd-rn">'+R.nom+'</span>'
+      +'<span class="ps-cofd-bar" aria-hidden="true"><i style="width:'+z.p+'%"></i></span><b>'+psPct(z.p)+'</b></li>'}).join('')+'</ul>';
+  var objets=Z.map(function(z){var R=PS_RARE[z.r], nb=z.L.filter(function(id){return psPossede(P,id)}).length;
+    return '<section class="ps-cofd-g r-'+z.r+'" aria-label="'+esc(R.nom+' : '+psPct(z.p)+', '+psPl(z.L.length,'objet')+', '+psPct(z.c)+' chacun')+'">'
+      +'<h5><i class="ps-rd" style="--c:'+R.c+'"></i>'+R.nom+'<span>'+psPct(z.p)+' · '+psPl(z.L.length,'objet')+' · '+psPct(z.c)+' chacun</span>'+(nb?'<em>'+nb+' à toi</em>':'')+'</h5>'
+      +'<ul class="ps-cofd-o">'+z.L.map(function(id){var o=psObjet(id), a=psPossede(P,id);
+        return '<li class="ps-cofo t-'+o.t+(a?' a':'')+'" data-o="'+id+'" data-c="'+z.c+'" aria-label="'+esc(o.nom+', '+(PS_TYPE_NOM[o.t]||'')+', '+psPct(z.c)+(a?', à toi':', pas encore à toi'))+'">'
+          +'<span class="ps-cofo-ap" aria-hidden="true">'+psCofApHTML(id)+'</span>'
+          +'<span class="ps-cofo-t" aria-hidden="true"><b>'+esc(o.nom)+'</b><em>'+esc(PS_TYPE_NOM[o.t]||'')+' · '+psPct(z.c)+'</em></span>'
+          +'<span class="ps-cofo-e" aria-hidden="true">'+(a?psI('coche')+'À toi':psI('verrou'))+'</span></li>'}).join('')+'</ul></section>'}).join('');
+  // la vitrine n'est qu'un dessin tant que la 3D n'y est pas : c'est elle (pass-3d.js, V.montrer) qui la rend focalisable, la dit
+  // « en 3D » et la décrit par son aide ; sans 3D possible (three injoignable, pas de WebGL), l'aide n'est même pas écrite
+  var lib='Le '+K.nom.replace(/^Coffre /,'coffre '), sans3d=typeof PS3!=='undefined'&&(PS3.ko||PS3.gl===false);
+  return '<div class="ps-cofd c-'+t+'" id="ps-cofd">'
+    +'<div class="ps-cofd-a">'
+      +'<div class="ps-cofd-v" id="ps-cofd-v" data-t="'+t+'" role="img" aria-label="'+esc(lib)+'" data-l2d="'+esc(lib)+'" data-l3d="'+esc(lib+' en 3D')+'"'+(sans3d?'':' data-aide="ps-cofd-aide"')+'>'
+        +'<span class="ps-cofd-r" aria-hidden="true">'+psCoffreVisuel(t,'l')+'</span></div>'
+      +(sans3d?'':'<p class="ps-cofd-aide" id="ps-cofd-aide">'+psI('gauche')+'Glisse, ou utilise ← et →, pour le faire tourner'+psI('droite')+'</p>')
+      +'<span class="ps-sur">'+esc(D.d+' · '+D.r)+'</span>'
+      +'<h3 class="ps-cofd-t" aria-live="polite">'+esc(K.nom)+'</h3>'
+      +'<p class="ps-cofd-p">'+esc(D.p)+'</p>'
+      +'<div class="ps-cofd-b">'
+        +(n?'<button type="button" class="ps-b ps-recl" id="ps-cofd-ouv" onclick="psOuvrirClic(\''+t+'\',this)">Ouvrir · ×'+n+'</button>':'')
+        +'<button type="button" class="ps-b'+(peut?'':' off')+'" id="ps-cofd-ach" onclick="psAcheterCoffreClic(\''+t+'\',this)"'+(peut?'':' aria-disabled="true" data-tip="'+esc('Il te manque '+psNb(K.prix-P.dr)+' deltas')+'"')+'>Acheter · '+psDr(K.prix)+'</button>'
+      +'</div>'
+    +'</div>'
+    +'<div class="ps-cofd-c">'
+      +'<h4>Ce qu’il peut contenir</h4>'+rars+objets
+      +'<p class="ps-cofd-n">Un objet que tu as déjà se change en deltas (40 % de son prix).</p>'
+    +'</div>'
+  +'</div>';
+}
 function psCoffresHTML(C){
-  // l'ouverture en 3D (pass-3d.js) : three se charge pendant qu'on regarde ses coffres
-  if(typeof ps3Prechauffer==='function'&&!psCalmeU())setTimeout(ps3Prechauffer,0);
-  var P=C.P;
-  var carte=function(t){
-    var K=PS_COFFRES[t], n=Number(P.co[t])||0, peut=P.dr>=K.prix;
-    var tir=Object.keys(K.tir).map(function(r){return '<li><i class="ps-rd" style="--c:'+PS_RARE[r].c+'"></i><span>'+PS_RARE[r].nom+'</span><b>'+K.tir[r]+' %</b></li>'}).join('');
-    return '<div class="ps-cof c-'+t+(n?' a':'')+'"><span class="ps-cof-v">'+psCoffreSVG(t)+(n?'<em class="ps-cof-n" aria-label="'+n+' à ouvrir">×'+n+'</em>':'')+'</span>'
-      +'<b class="ps-cof-t">'+esc(K.nom)+'</b>'
-      +'<ul class="ps-cof-tir" aria-label="Ce qu’il peut contenir">'+tir+'</ul>'
-      +'<span class="ps-cof-a">'
-        +(n?'<button type="button" class="ps-b ps-recl" onclick="psOuvrirClic(\''+t+'\',this)">Ouvrir</button>':'')
-        +'<button type="button" class="ps-b'+(peut?'':' off')+'" onclick="psAcheterCoffreClic(\''+t+'\',this)"'+(peut?'':' aria-disabled="true" data-tip="'+esc('Il te manque '+psNb(K.prix-P.dr)+' deltas')+'"')+'>Acheter · '+psDr(K.prix)+'</button>'
-      +'</span></div>';
-  };
-  return psSec('Tes coffres','Chacun cache un objet forgé dans le Labyrinthe. Un objet que tu as déjà se change en deltas (40 % de son prix).','<div class="ps-cofs">'+PS_COFFRES_ORDRE.map(carte).join('')+'</div>','ps-sec-cof',
+  var P=C.P, cur=psCofCourant(P);
+  var rangee='<div class="ps-cofr" id="ps-cofr" role="radiogroup" aria-label="Choisir un coffre" onkeydown="psCofTouche(event)">'+PS_COFFRES_ORDRE.map(function(t){return psCoffreCarteHTML(t,P,cur)}).join('')+'</div>';
+  var cle=typeof pskFormHTML==='function'?pskFormHTML():'';
+  return psSec('Tes coffres','Chacun cache un objet forgé dans le Labyrinthe. Choisis-en un : tu vois tout ce qu’il peut contenir.',
+      '<div class="ps-cof-haut'+(cle?'':' sans-cle')+'">'+rangee+cle+'</div>'+psCofDetailHTML(C,cur),'ps-sec-cof',
       '<span class="ps-fin">'+psDr(P.dr)+'</span>')
     +psSec('Où les gagner','',
       '<ul class="ps-src"><li><span class="ps-tu">'+psI('piste')+'</span><span class="ps-src-l">La piste de la saison</span><span class="ps-src-v"><em>Hermès, Ploutos, Midas, Minotaure</em></span></li>'
       +'<li><span class="ps-tu">'+psI('defis')+'</span><span class="ps-src-l">Les trois défis du jour, de la semaine ; le défi du mois</span><span class="ps-src-v"><em>Hermès, Ploutos, Midas</em></span></li>'
-      +'<li><span class="ps-tu">'+psI('drachme')+'</span><span class="ps-src-l">Avec tes deltas</span><span class="ps-src-v"><em>de 300 à 5 000</em></span></li></ul>','ps-sec-src');
+      +'<li><span class="ps-tu">'+psI('drachme')+'</span><span class="ps-src-l">Avec tes deltas</span><span class="ps-src-v"><em>de 300 à 5 000</em></span></li>'
+      +'<li><span class="ps-tu">'+psI('verrou')+'</span><span class="ps-src-l">Une clé secrète, d’un live ou d’un concours</span><span class="ps-src-v"><em>dans « Une clé secrète ? »</em></span></li></ul>','ps-sec-src')
+    +(typeof pskAdminHTML==='function'?pskAdminHTML():'');
 }
-
+// Choisir un coffre : la rangée et le panneau suivent (la vitrine change de coffre) ; le focus reste sur la rangée.
+function psCofChoisir(t,focus){
+  if(!PS_COFFRES[t])return;
+  PSU.cof=t;
+  var C=psCalc();if(!C)return;
+  var r=document.getElementById('ps-cofr'), d=document.getElementById('ps-cofd');
+  if(!r||!d){psMajVue();return}
+  r.querySelectorAll('[role=radio]').forEach(function(b){var on=b.id==='ps-cofc-'+t;b.setAttribute('aria-checked',on);b.tabIndex=on?0:-1;b.classList.toggle('on',on)});
+  var x=document.createElement('div');x.innerHTML=psCofDetailHTML(C,t);d.parentNode.replaceChild(x.firstChild,d);
+  var c=document.getElementById('ps-corps');if(c)c.dataset.h=psCorpsHTML(C);
+  psCofApres();
+  if(focus){var b=document.getElementById('ps-cofc-'+t);if(b){b.focus({preventScroll:true});psCofVoir(b)}}
+}
+// Au téléphone, la rangée défile : le coffre choisi vient dans l'écran.
+function psCofVoir(b){var r=b.parentNode;if(!r||r.scrollWidth<=r.clientWidth+2)return;var x=b.offsetLeft-(r.clientWidth-b.offsetWidth)/2;r.scrollTo({left:Math.max(0,x),behavior:psCalmeU()?'auto':'smooth'})}
+function psCofTouche(e){
+  var L=[].slice.call(document.querySelectorAll('#ps-cofr [role=radio]')), i=L.indexOf(document.activeElement);if(i<0)return;
+  var j=e.key==='ArrowRight'||e.key==='ArrowDown'?i+1:e.key==='ArrowLeft'||e.key==='ArrowUp'?i-1:e.key==='Home'?0:e.key==='End'?L.length-1:-1;
+  if(j<0)return;e.preventDefault();j=(j+L.length)%L.length;psCofChoisir(L[j].id.replace('ps-cofc-',''),true);
+}
+/* Après chaque dessin de l'onglet : la vitrine 3D se monte dans le panneau (le même rendu suit le panneau quand la page se
+   redessine ; un autre coffre en refait la scène) ; three se charge s'il ne l'est pas, les portraits se font ensuite. Ailleurs
+   que dans l'onglet des coffres, la vitrine et son rendu s'en vont. */
+function psCofApres(){
+  if(PSU.onglet!=='coffres'||!document.getElementById('ps')){psCofQuitter();return}
+  var h=document.getElementById('ps-cofd-v');if(!h)return;
+  var t=h.dataset.t, V=typeof PS3!=='undefined'?PS3.vit:null;
+  if(typeof ps3Vitrine==='function'&&PS3.pret){
+    if(V&&V.t===t&&!V.mort)V.montrer(h);else ps3Vitrine(h,t);
+    psPortraitsLancer();
+  }else{
+    if(V)psCofQuitter();
+    if(typeof ps3Prechauffer!=='function'||PSU.cofCh||(typeof PS3!=='undefined'&&PS3.ko))return;
+    var ch=ps3Prechauffer();
+    if(ch){PSU.cofCh=1;ch.then(function(){PSU.cofCh=0;if(PS3.pret)psCofApres()},function(){PSU.cofCh=0})}
+  }
+}
+function psCofQuitter(){if(typeof ps3VitrineFin==='function'&&typeof PS3!=='undefined'&&(PS3.vit||PS3.vr))ps3VitrineFin()}
+// Les portraits 3D des coffres (pass-3d.js) : faits une fois, au calme ; la page les pose dès qu'ils sont là.
+function psPortraitsLancer(){
+  if(typeof ps3Portraits!=='function'||PSU.portr)return;
+  PSU.portr=1;
+  setTimeout(function(){
+    // l'onglet quitté entre-temps : rien ne se fait (la prochaine visite de l'onglet reprendra)
+    if(PSU.onglet!=='coffres'||!document.getElementById('ps-cofd-v')){PSU.portr=0;return}
+    if(!ps3Portraits(psPortraitsPoser,function(){PSU.portr=0}))PSU.portr=0;
+  },400);
+}
+/* Les portraits faits : posés à la place des dessins, sans redessiner la page — la clé qu'on écrit et le coffre qu'on fait tourner
+   continuent (relecture du lot 2 : la page redessinée à leur arrivée refaisait le champ, le curseur revenait au début, et coupait le
+   geste sur la vitrine). Les empreintes des blocs (dataset.h) suivent la même substitution : le prochain dessin ne refait que ce
+   qui a vraiment changé. */
+function psPortraitsPoser(){
+  var p=document.getElementById('ps');if(!p||typeof ps3PortraitUrl!=='function')return;
+  var paires=[], dU=ps3PortraitUrl('delta');
+  PS_COFFRES_ORDRE.forEach(function(t){if(ps3PortraitUrl(t))['xs','s','m','l'].forEach(function(ta){paires.push([psCoffreSVG(t,ta),psCoffreVisuel(t,ta)])})});
+  if(dU)paires.push(['<span class="ps-ap-dr">'+psI('drachme')+'</span>','<span class="ps-ap-dr">'+psDeltaVisuel()+'</span>']);
+  if(!paires.length)return;
+  p.querySelectorAll('svg.ps-co').forEach(function(s){
+    var c=s.getAttribute('class')||'', m=/(?:^|\s)ps-co-(\w+)(?:\s|$)/.exec(c), ta=/(?:^|\s)t-(\w+)(?:\s|$)/.exec(c);
+    if(!m||!PS_COFFRES[m[1]]||!ps3PortraitUrl(m[1])||s.closest('.ps-ouv'))return;
+    var x=document.createElement('div');x.innerHTML=psCoffreVisuel(m[1],ta?ta[1]:undefined);
+    if(x.firstChild)s.parentNode.replaceChild(x.firstChild,s);
+  });
+  if(dU)p.querySelectorAll('.ps-ap-dr').forEach(function(z){if(!z.querySelector('img'))z.innerHTML=psDeltaVisuel()});
+  ['ps-salle','ps-plq','ps-corps'].forEach(function(id){var z=document.getElementById(id);if(!z||!z.dataset.h)return;
+    var h=z.dataset.h;paires.forEach(function(q){if(h.indexOf(q[0])>=0)h=h.split(q[0]).join(q[1])});z.dataset.h=h});
+}
 /* ── L'Agora ── */
 var PS_AG_F=[['tout','Tout'],['cadre','Cadres'],['banniere','Bannières'],['titre','Titres'],['citation','Citations'],['cert','Certificats'],['avatar','Avatars'],['police','Typographies'],['ambiance','Ambiances']];
 function psAgoraHTML(C){
@@ -689,7 +843,7 @@ function psActiviteHTML(C){
   }).join('')+'</ol>':'<p class="ps-vide-t">Ton alpha de la saison s’écrira ici, jour après jour.</p>';
   var tx=C.P.tx.slice(0,40).map(function(t){
     var fin=t.k==='fin', ins=t.k==='insigne'&&t.ins&&psInsInfo(t.ins);
-    var ic=ins?psInsMedHTML(t.ins,'mini'):fin?psI('eclat'):t.co?psCoffreSVG(t.co,'xs'):t.o?'<i class="ps-rd g" style="--c:'+psRareC(t.o)+'"></i>':psI(t.dr<0?'agora':'eclat');
+    var ic=ins?psInsMedHTML(t.ins,'mini'):fin?psI('eclat'):t.co?psCoffreVisuel(t.co,'xs'):t.o?'<i class="ps-rd g" style="--c:'+psRareC(t.o)+'"></i>':psI(t.dr<0?'agora':'eclat');
     var v=(t.dr?'<b class="'+(t.dr<0?'moins':'')+'">'+(t.dr>0?'+':'−')+psNb(Math.abs(t.dr))+'</b>'+psI('drachme'):'')+(t.g?'<b>+'+psNb(t.g)+' alpha</b>':'');
     // la fin de saison : ce qui a été remis, en une ligne (« 12 récompenses · 2 coffres · 1 objet »), et le bilan à revoir
     // (la feuille ne s'ouvre d'office qu'une fois : « Partager mon bilan de saison » reste ici)
@@ -727,7 +881,7 @@ function psApresGeste(focusSel){
 function psFocusSuivant(){var b=document.querySelector('#ps-corps button.ps-recl');if(b)b.focus({preventScroll:true});else{var t=document.getElementById('ps-t-'+PSU.onglet);if(t)t.focus({preventScroll:true})}}
 function psReclamerClic(n,v){
   var r=psReclamer(n,v);if(!r)return;
-  psToast({t:'Niveau '+n+(v==='b'?' · voie d’Ariane':''),b:esc(psResultatTxt(r)),ap:r.o?psApercuHTML(r.o,'s'):r.co?psCoffreSVG(r.co,'s'):psI('drachme')});
+  psToast({t:'Niveau '+n+(v==='b'?' · voie d’Ariane':''),b:esc(psResultatTxt(r)),ap:r.o?psApercuHTML(r.o,'s'):r.co?psCoffreVisuel(r.co,'s'):psI('drachme')});
   psFocusSuivant();
 }
 function psDefiClic(q,id){
@@ -759,7 +913,7 @@ function psToutClic(){
 function psAcheterCoffreClic(t,b){
   if(b&&b.getAttribute('aria-disabled')==='true')return;
   var r=psCoffreAcheter(t);if(r.err)return;
-  psToast({t:PS_COFFRES[t].nom,b:'Dans tes coffres : ouvre-le quand tu veux.',ap:psCoffreSVG(t,'s')});
+  psToast({t:PS_COFFRES[t].nom,b:'Dans tes coffres : ouvre-le quand tu veux.',ap:psCoffreVisuel(t,'s')});
 }
 function psAcheterClic(id,b){
   if(b&&b.getAttribute('aria-disabled')==='true')return;
@@ -1035,15 +1189,17 @@ function psMajVue(){
   var p=document.getElementById('ps');if(!p)return;
   // Une saisie en cours (rien ici) ou une fenêtre ouverte : on attend.
   var C=psCalc();if(!C)return;
-  var y=window.scrollY, foc=document.activeElement, fid=foc&&foc.id;
+  var y=window.scrollY, foc=document.activeElement, fid=foc&&foc.id, sel=null;
+  // un champ où l'on écrit (la clé, les champs de l'admin) : refait, il reprend aussi son curseur (sinon il revenait au début)
+  try{if(foc&&typeof foc.selectionStart==='number')sel=[foc.selectionStart,foc.selectionEnd,foc.selectionDirection||'none']}catch(e){}
   var s=document.getElementById('ps-salle');if(s){var h=psHeroHTML(C);if(s.dataset.h!==h){s.innerHTML=h;s.dataset.h=h}}
   var q=document.getElementById('ps-plq');if(q){var hq=psPlaqueHTML(C);if(q.dataset.h!==hq){q.innerHTML=hq;q.dataset.h=hq}}
   var t=document.getElementById('ps-tabs');if(t){t.innerHTML=psTabsHTML();psTabsCaler()}
-  var c=document.getElementById('ps-corps');if(c){var hc=psCorpsHTML(C);if(c.dataset.h!==hc){c.innerHTML=hc;c.dataset.h=hc;psPisteCaler(false)}}
+  var c=document.getElementById('ps-corps');if(c){var hc=psCorpsHTML(C);if(c.dataset.h!==hc){c.innerHTML=hc;c.dataset.h=hc;psPisteCaler(false);psCofApres()}}
   psAmbMaj();
   if(typeof pscApres==='function')pscApres();
   psCompteurs(false);
-  if(fid){var f=document.getElementById(fid);if(f&&f!==document.activeElement)f.focus({preventScroll:true})}
+  if(fid){var f=document.getElementById(fid);if(f&&f!==document.activeElement){f.focus({preventScroll:true});if(sel&&f.setSelectionRange)try{f.setSelectionRange(sel[0],sel[1],sel[2])}catch(e){}}}
   if(Math.abs(window.scrollY-y)>2)window.scrollTo(0,y);
   // une saison qui se referme pendant que le Pass est à l'écran (minuit) : son bilan, une seule fois
   try{psFinPeutOuvrir()}catch(e){}
@@ -1064,7 +1220,7 @@ function psCompterEl(el,de,a){
 }
 function psTicDemarrer(){if(PSU.tic)return;PSU.tic=setInterval(psTicMaj,1000)}
 function psTicMaj(){
-  if(typeof currentView==='undefined'||currentView!=='commu'||soc.onglet!=='pass'||!document.getElementById('ps')){clearInterval(PSU.tic);PSU.tic=0;return}
+  if(typeof currentView==='undefined'||currentView!=='commu'||soc.onglet!=='pass'||!document.getElementById('ps')){clearInterval(PSU.tic);PSU.tic=0;psCofQuitter();return}
   document.querySelectorAll('#ps time[data-ps-fin]').forEach(function(el){var k=el.dataset.psFin;if(k==='saison')return;el.textContent=psRebours(k)});
   // minuit : les défis et la vitrine changent
   if(PSU.jour&&PSU.jour!==psAuj()){PSU.jour=psAuj();PS.memo=null;psMajVue()}PSU.jour=psAuj();

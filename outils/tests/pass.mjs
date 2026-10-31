@@ -10,6 +10,10 @@
 // de fin, jamais un compte à rebours ; la voie d'Ariane ouverte ; la piste en grand (colonnes de 196 px, l'épine, « 1 848 α ») ;
 // la récolte d'alpha ; la barre collante sous la barre de la Communauté (le bug des onglets) et ta plaque de trader ; les
 // fondations (l'état v2 et ses objets de départ, psSai, psPossede, psSauverVite, psAlphaEntre, psPublic / psLirePublic vérifiés).
+// Lot 2 : les coffres en grand — la rangée (un sélecteur au clavier), le panneau du coffre choisi, ce qu'il peut contenir (les chances
+// de chaque rareté font 100 %, la chance de chaque objet est celle du tirage), la vitrine 3D qu'on fait tourner (rien ne tourne
+// seul ; jetée en quittant l'onglet) ou son repli, les portraits 3D (sessionStorage, jamais localStorage) dans la rangée et la piste,
+// l'ouverture en 3D inchangée. Les clés secrètes : passcles.mjs.
 // Lot 3 : huit onglets ; le trésor en grand (huit genres, la rareté, « Seulement les miens », la vignette qui ouvre l'aperçu, l'aperçu
 // du vrai certificat en 1 080 × 1 350, la feuille du bas au téléphone) ; les avatars (le Fil, ta plaque, ton Pass publié), les
 // typographies (ta carte, ta plaque, le podium et l'en-tête d'un profil — jamais le Fil), les ambiances (ta carte, le haut de ton
@@ -26,7 +30,11 @@ import {passDemo} from './passdemo.mjs';
 const W=+(process.argv[2]||1440),H=+(process.argv[3]||900),mobile=W<760;
 const {p,b,errs,fin}=await ouvrir(9010+(W%11),W,H,false);
 const ok=(c,m)=>{console.log((c?'OK   ':'ÉCHEC ')+m);if(!c)process.exitCode=1};
-const shot=(n,full)=>p.screenshot({path:S+'shots/pass_'+n+'_'+W+'.png',fullPage:!!full});
+// une capture n'est pas un contrôle : en rendu logiciel (SwiftShader), celle d'une scène 3D en cours (l'ouverture) peut dépasser les
+// 30 s de Playwright et laisser la page en mauvais état — on ne la prend pas ; une autre qui échoue est dite, le test continue
+const shot=async(n,full)=>{
+  if(await p.evaluate(()=>!!(window.PS3&&PS3.S&&PS3.logiciel)).catch(()=>false)){console.log('(capture '+n+' : la scène 3D tourne en rendu logiciel, pas de capture)');return}
+  return p.screenshot({path:S+'shots/pass_'+n+'_'+W+'.png',fullPage:!!full}).catch(e=>console.log('(capture '+n+' impossible : '+String(e.message).split('\n')[0]+')'))};
 let natives=0;p.on('dialog',d=>{natives++;d.dismiss()});
 await empireGros(p);await communaute(p,{dm:true});await passDemo(p);
 await p.evaluate(()=>{switchView('commu');soc.onglet='fil';soc.posts=null;soc.public=null;soc.partage=null;renderCommu();});
@@ -35,7 +43,7 @@ await p.waitForTimeout(2800);
 const deborde=async(sel)=>p.evaluate(sel=>{const W=document.documentElement.clientWidth;
   // un décor coupé par son cadre (le mot géant du pupitre, overflow:hidden) ne sort pas de l'écran
   const coupe=e=>{for(let a=e.parentElement;a&&a!==document.body;a=a.parentElement){const o=getComputedStyle(a).overflowX;if(o==='hidden'||o==='clip'){const r=a.getBoundingClientRect();return r.left>=-1&&r.right<=W+1}}return false};
-  return [...document.querySelectorAll(sel)].filter(e=>{if(e.closest('#ps-piste,.ps-tabs,.ps-seg,.psc-opts'))return false;const r=e.getBoundingClientRect();return r.width>0&&(r.right>W+1||r.left<-1)&&!coupe(e)}).slice(0,6).map(e=>(e.className&&e.className.baseVal!==undefined?e.className.baseVal:e.className)+'').join(' | ')},sel);
+  return [...document.querySelectorAll(sel)].filter(e=>{if(e.closest('#ps-piste,.ps-tabs,.ps-seg,.ps-plq,.ps-cofr,.psk-objs,.psc-opts'))return false;const r=e.getBoundingClientRect();return r.width>0&&(r.right>W+1||r.left<-1)&&!coupe(e)}).slice(0,6).map(e=>(e.className&&e.className.baseVal!==undefined?e.className.baseVal:e.className)+'').join(' | ')},sel);
 const controle=async(nom)=>{
   const R=await p.evaluate(()=>({t:document.querySelectorAll('#ps [title],#ps-ouv [title],#soc-host [title]').length,
     hx:document.documentElement.scrollWidth-document.documentElement.clientWidth,
@@ -132,7 +140,7 @@ ok(R.lc==='bronze,argent,or,platine,diamant,minotaure','chaque niveau à la coul
 ok(R.ap===(mobile?80:104)&&R.apb===(mobile?62:76),'les aperçus en grand : '+R.ap+' px sur la voie du trader, '+R.apb+' px sur celle d’Ariane');
 ok(R.k==='Coffre,Deltas,Cadre,Coffre'&&R.kb==='Coffre','le genre de chaque récompense ('+R.k+' · '+R.kb+')');
 ok(mobile?(R.alA===null&&R.alB===null):(R.alA&&R.alB),mobile?'au téléphone, les étiquettes des voies laissent leur place':'les étiquettes des deux voies alignées sur leurs cartes');
-ok(R.visuel,'le visuel d’un coffre passe par psCoffreVisuel (le dessin d’aujourd’hui)');
+ok(R.visuel,'le visuel d’un coffre passe par psCoffreVisuel (le dessin, ou son portrait en 3D)');
 // La récolte d'alpha (l'« Aura Farm » de Lucid) : les trois défis du jour, puis deux premiers pas qui restent.
 R=await p.evaluate(()=>{const L=[...document.querySelectorAll('#ps .ps-sec-rk .ps-rk')], D=psDefis();
   return {n:L.length,t:L.map(x=>x.querySelector('.ps-rk-t b').textContent),j:D.jour.map(e=>e.x.t),pp:D.pp.filter(e=>!e.pris).map(e=>e.x.t),
@@ -411,10 +419,109 @@ await p.click('#ps-t-coffres');await p.waitForTimeout(700);
 await p.waitForFunction(()=>window.PS3&&(PS3.pret||PS3.ko),null,{timeout:20000}).catch(()=>{});
 if(!SANS3D)ok(await p.evaluate(()=>PS3.pret&&!PS3.ko),'l’onglet des coffres prépare la 3D (three, le bloom, les extras)');
 else{await p.evaluate(()=>{PS3.pret=false;PS3.ko=true});console.log('(JD_SANS3D=1 : le coffre s’ouvre sans la 3D)')}
-const inv0=await p.evaluate(()=>Object.keys(psCalc().P.inv).length);
-const dr1=await p.evaluate(()=>psCalc().P.dr);
-const co0=await p.evaluate(()=>psSai(psCalc().P).co);
-await p.click('#ps .ps-cof .ps-cof-a .ps-b:not(.off)');await p.waitForTimeout(400);
+let inv0=await p.evaluate(()=>Object.keys(psCalc().P.inv).length);
+let dr1=await p.evaluate(()=>psCalc().P.dr);
+let co0=await p.evaluate(()=>psSai(psCalc().P).co);
+// la vitrine et les portraits (le rendu logiciel des tests est lent : on attend qu'ils soient faits)
+await p.waitForFunction(()=>PS3.ko||(PS3.vit&&PS3.vit.n>0),null,{timeout:180000,polling:500}).catch(()=>{});
+await p.waitForFunction(()=>PS3.ko||PS3.pko||(!PS3.pf&&PS3_PORTRAITS.every(t=>PS3.portraits&&PS3.portraits[t]&&typeof PS3.portraits[t]==='object')),null,{timeout:300000,polling:1000}).catch(()=>{});
+await p.waitForTimeout(600);
+console.log('(la 3D : '+await p.evaluate(()=>PS3.ko?'absente':PS3.logiciel?'rendu logiciel':'carte graphique')+')');
+/* ── 5 bis. La page des coffres (lot 2) : la rangée, le panneau, tout ce qu'il peut contenir, la vitrine, les portraits ── */
+R=await p.evaluate(()=>{const g=document.getElementById('ps-cofr'), L=g?[...g.querySelectorAll('[role=radio]')]:[], P=psCalc().P, on=L.find(b=>b.getAttribute('aria-checked')==='true');
+  return {role:g&&g.getAttribute('role'),lab:g&&g.getAttribute('aria-label'),n:L.length,on:on&&on.id,cur:PSU.cof,prem:PS_COFFRES_ORDRE.find(k=>Number(P.co[k])>0)||'bronze',
+    px:L.map(b=>(b.querySelector('.ps-cofc-px')||{}).textContent).join('|'),tab:L.map(b=>b.tabIndex).join(''),
+    nb:L.map(b=>{const e=b.querySelector('.ps-cof-n');return e?e.textContent:''}).join('|'),co:PS_COFFRES_ORDRE.map(k=>Number(P.co[k])>0?'×'+P.co[k]:'').join('|')}});
+ok(R.role==='radiogroup'&&R.lab==='Choisir un coffre'&&R.n===4,'la rangée des quatre coffres : un sélecteur (« Choisir un coffre »)');
+ok(R.on==='ps-cofc-'+R.prem&&R.cur===R.prem,'le coffre montré d’abord : le premier que tu possèdes ('+R.cur+')');
+ok(/^\s*300\|\s*800\|2\s000\|5\s000$/.test(R.px.replace(/[^\d|\s]/g,'').trim())&&R.tab.replace(/[^0]/g,'').length===1,'chaque carte : sa pastille de prix ('+R.px+'), un seul arrêt du clavier');
+ok(R.nb===R.co,'le ×N rouge des coffres à ouvrir ('+R.nb+')');
+// au clavier : → ← Début Fin ; le panneau suit, le focus reste sur la rangée
+await p.focus('#ps-cofr [aria-checked=true]');
+const cofs=['bronze','argent','or','minotaure'], i0=cofs.indexOf(R.cur);
+await p.keyboard.press('ArrowRight');await p.waitForTimeout(300);
+R=await p.evaluate(()=>({cur:PSU.cof,foc:document.activeElement&&document.activeElement.id,pan:(document.getElementById('ps-cofd')||{}).className,h3:(document.querySelector('#ps-cofd .ps-cofd-t')||{}).textContent,
+  vt:document.getElementById('ps-cofd-v').dataset.t,lab:document.getElementById('ps-cofd-v').getAttribute('aria-label')}));
+const t1=cofs[(i0+1)%4];
+ok(R.cur===t1&&R.foc==='ps-cofc-'+t1&&new RegExp('c-'+t1).test(R.pan)&&R.vt===t1,'→ : le coffre suivant ('+R.h3+'), le panneau suit, le focus reste sur la rangée');
+await p.keyboard.press('End');await p.waitForTimeout(300);
+R=await p.evaluate(()=>({cur:PSU.cof,foc:document.activeElement.id,h3:document.querySelector('#ps-cofd .ps-cofd-t').textContent,sur:document.querySelector('#ps-cofd .ps-sur').textContent,ph:document.querySelector('#ps-cofd .ps-cofd-p').textContent,
+  lab:document.getElementById('ps-cofd-v').getAttribute('aria-label'),v3d:document.getElementById('ps-cofd-v').classList.contains('v3d')}));
+ok(R.cur==='minotaure'&&R.foc==='ps-cofc-minotaure'&&R.h3==='Coffre du Minotaure','Fin : le coffre du Minotaure');
+ok(R.sur==='Le Minotaure · le gardien du Labyrinthe'&&R.ph==='Le cœur du Labyrinthe : le seul coffre qui peut donner un Primordial.'&&R.lab===(R.v3d?'Le coffre du Minotaure en 3D':'Le coffre du Minotaure'),'son dieu, sa phrase, la vitrine nommée (« '+R.lab+' »)');
+await p.keyboard.press('Home');await p.waitForTimeout(300);
+R=await p.evaluate(()=>({cur:PSU.cof,h3:document.querySelector('#ps-cofd .ps-cofd-t').textContent,sur:document.querySelector('#ps-cofd .ps-sur').textContent,ph:document.querySelector('#ps-cofd .ps-cofd-p').textContent,
+  ach:document.getElementById('ps-cofd-ach'),ouv:(document.getElementById('ps-cofd-ouv')||{}).textContent,n:Number(psCalc().P.co.bronze)||0,dr:psCalc().P.dr}));
+ok(R.cur==='bronze'&&R.h3==='Coffre d’Hermès'&&R.sur==='Hermès · le dieu du commerce'&&R.ph==='Le coffre du desk : des objets de tous les jours, pour commencer ta collection.','Début : le coffre d’Hermès, son dieu et sa phrase');
+ok(R.n?R.ouv==='Ouvrir · ×'+R.n:!R.ouv,'« Ouvrir · ×'+R.n+' » (seulement s’il y en a)');
+// tout ce qu'il peut contenir : les chances de chaque rareté font 100 %, chaque objet a la sienne — celle du tirage
+for(const t of cofs){
+  R=await p.evaluate(t=>{psCofChoisir(t);const K=PS_COFFRES[t], rar=[...document.querySelectorAll('#ps-cofd .ps-cofd-rar li')], gr=[...document.querySelectorAll('#ps-cofd .ps-cofd-g')];
+    const tot=rar.reduce((a,li)=>a+Number(li.dataset.p),0), ok1=rar.every(li=>{const r=li.className.replace('r-','');return K.tir[r]===Number(li.dataset.p)&&li.querySelector('b').textContent===psPct(K.tir[r])});
+    const par=gr.map(g=>{const r=[...g.classList].find(c=>c.indexOf('r-')===0).slice(2), L=[...g.querySelectorAll('.ps-cofo')], pool=psCoffrePool(r);
+      return {r,n:L.length,pool:pool.length,meme:L.map(x=>x.dataset.o).sort().join()===pool.slice().sort().join(),somme:L.reduce((a,x)=>a+Number(x.dataset.c),0),tir:K.tir[r],
+        txt:L.every(x=>x.querySelector('.ps-cofo-t em').textContent.indexOf(psPct(K.tir[r]/pool.length))>=0),aToi:L.every(x=>x.classList.contains('a')===psPossede(psCalc().P,x.dataset.o))}});
+    return {tot,ok1,nRar:rar.length,nTir:Object.keys(K.tir).length,par,note:(document.querySelector('#ps-cofd .ps-cofd-n')||{}).textContent}},t);
+  ok(R.tot===100&&R.ok1&&R.nRar===R.nTir,t+' : les chances de chaque rareté font 100 %');
+  ok(R.par.length===R.nTir&&R.par.every(x=>x.n===x.pool&&x.meme&&Math.abs(x.somme-x.tir)<1e-9&&x.txt&&x.aToi),t+' : chaque objet possible, sa chance (celle du tirage : '+R.par.map(x=>x.r+' '+x.n+' × '+(x.tir/x.pool).toFixed(2)).join(', ')+'), « À toi » coché');
+}
+ok(R.note==='Un objet que tu as déjà se change en deltas (40 % de son prix).','la note du doublon');
+// le tirage lit la même liste : un hasard figé à 0 donne la première rareté et le premier objet de sa liste
+R=await p.evaluate(()=>{const f=window.psHasard, P=psCalc().P;P.co.minotaure=(Number(P.co.minotaure)||0)+1;window.psHasard=()=>0;let r;try{r=psCoffreOuvrir('minotaure')}finally{window.psHasard=f}
+  return {o:r&&r.o,r:r&&r.r,att:psCoffrePool('rare')[0]}});
+ok(R.r==='rare'&&R.o===R.att,'le tirage d’un coffre lit la même liste que la page ('+R.o+')');
+await p.evaluate(()=>psCofChoisir('bronze'));await p.waitForTimeout(300);
+// la vitrine : le coffre en 3D qu'on fait tourner à la main (ou son repli sans WebGL)
+R=await p.evaluate(()=>{const h=document.getElementById('ps-cofd-v'), d=h.getAttribute('aria-describedby'), a=d&&document.getElementById(d), x=document.getElementById('ps-cofd-aide');
+  return {ko:!!PS3.ko,cv:!!h.querySelector('canvas.ps3-vit'),v3d:h.classList.contains('v3d'),role:h.getAttribute('role'),ti:h.getAttribute('tabindex'),aide:a&&a.textContent,t:PS3.vit&&PS3.vit.t,svg:!!h.querySelector('.ps-co'),n:PS3.vit&&PS3.vit.n,ang:PS3.vit&&PS3.vit.ang,
+    lab:h.getAttribute('aria-label'),cur:getComputedStyle(h).cursor,aideVue:!!x&&getComputedStyle(x).visibility==='visible'}});
+// la vitrine ne promet de tourner que quand la 3D y est (relecture du lot 2) : au clavier, « en 3D », décrite par son aide, la main
+if(R.v3d)ok(R.role==='img'&&R.ti==='0'&&/Glisse, ou utilise ← et →, pour le faire tourner/.test(R.aide||'')&&R.aideVue&&R.lab==='Le coffre d’Hermès en 3D'&&R.cur==='grab','la vitrine en 3D : une image au clavier (tabindex 0), « Le coffre d’Hermès en 3D », « Glisse, ou utilise ← et →, pour le faire tourner », la main');
+else ok(R.role==='img'&&R.ti===null&&!R.aide&&!R.aideVue&&R.lab==='Le coffre d’Hermès'&&R.cur!=='grab','sans 3D, la vitrine est un dessin : ni au clavier, ni « en 3D », ni l’aide, ni la main');
+if(!R.ko){
+  ok(R.cv&&R.v3d&&R.t==='bronze','la vitrine en 3D : le canevas du coffre choisi dans le panneau');
+  const a0=R.ang;
+  const fini=()=>p.waitForFunction(()=>PS3.vit&&!PS3.vit.raf,null,{timeout:30000}).catch(()=>{});
+  await p.focus('#ps-cofd-v');await p.keyboard.press('ArrowLeft');await p.waitForTimeout(250);await fini();
+  R=await p.evaluate(()=>({ang:PS3.vit.ang}));
+  ok(Math.abs(R.ang-(a0-Math.PI/12))<1e-6,'← la fait tourner de 15° ('+(a0*180/Math.PI).toFixed(0)+'° → '+(R.ang*180/Math.PI).toFixed(0)+'°)');
+  await p.keyboard.press('Home');await p.waitForTimeout(250);await fini();
+  ok(await p.evaluate(()=>Math.abs(PS3.vit.ang)<1e-6),'Début : de face');
+  const b=await p.evaluate(()=>{const r=document.getElementById('ps-cofd-v').getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}});
+  await p.mouse.move(b.x,b.y);await p.mouse.down();await p.mouse.move(b.x+60,b.y,{steps:4});await p.mouse.move(b.x+120,b.y,{steps:4});await p.mouse.up();await p.waitForTimeout(1600);await fini();
+  R=await p.evaluate(()=>({ang:PS3.vit.ang,n:PS3.vit.n}));
+  ok(R.ang>.3,'glisser vers la droite la fait tourner ('+(R.ang*180/Math.PI).toFixed(0)+'°)');
+  await p.waitForTimeout(1200);
+  ok(await p.evaluate(n=>PS3.vit.n===n&&!PS3.vit.raf,R.n),'rien ne tourne tout seul : plus aucune image dessinée après le geste');
+  // un geste coupé par la page redessinée (une synchro), relâché hors de la vitrine : rien ne reste accroché — un simple survol,
+  // sans bouton, ne fait plus tourner le coffre (relecture du lot 2 : l'état du geste survivait à l'ancien hôte)
+  {const r=await p.evaluate(()=>{const b=document.getElementById('ps-cofd-v').getBoundingClientRect();return {x:b.left+b.width/2,y:b.top+b.height/2,top:b.top,bas:b.bottom,h:innerHeight}});
+   await p.mouse.move(r.x,r.y);await p.mouse.down();await p.mouse.move(r.x+30,r.y,{steps:3});
+   await p.evaluate(()=>{window.__hote=document.getElementById('ps-cofd-v');document.getElementById('ps-corps').dataset.h='';psMajVue()});
+   await p.mouse.move(r.x,r.bas+40<r.h?r.bas+40:Math.max(4,r.top-40),{steps:2});await p.mouse.up();await fini();
+   const a1=await p.evaluate(()=>PS3.vit.ang);
+   const r2=await p.evaluate(()=>{const b=document.getElementById('ps-cofd-v').getBoundingClientRect();return {x:b.left+b.width/2,y:b.top+b.height/2}});
+   await p.mouse.move(r2.x-60,r2.y);await p.mouse.move(r2.x+60,r2.y,{steps:6});await p.waitForTimeout(300);await fini();
+   const G=await p.evaluate(()=>({ang:PS3.vit.ang,neuf:document.getElementById('ps-cofd-v')!==window.__hote,v3d:!!document.querySelector('#ps-cofd-v.v3d canvas.ps3-vit')}));
+   ok(G.neuf&&G.v3d&&Math.abs(G.ang-a1)<1e-6,'un geste coupé par la page redessinée : la vitrine suit le nouvel hôte, et un simple survol ne fait plus tourner le coffre ('+(a1*180/Math.PI).toFixed(0)+'° → '+(G.ang*180/Math.PI).toFixed(0)+'°)');
+  }
+  // un autre coffre : une autre scène dans le même rendu
+  await p.evaluate(()=>psCofChoisir('or'));await p.waitForTimeout(500);
+  ok(await p.evaluate(()=>PS3.vit&&PS3.vit.t==='or'&&!!document.querySelector('#ps-cofd-v.v3d canvas.ps3-vit')),'un autre coffre : sa vitrine (Midas)');
+  // les portraits 3D : dans la rangée, gardés pour la visite (sessionStorage), jamais dans localStorage
+  R=await p.evaluate(()=>{let ls=0;try{for(let i=0;i<localStorage.length;i++)if(/portrait/.test(localStorage.key(i)))ls++}catch(e){}
+    let ss=0;try{ss=PS3_PORTRAITS.filter(t=>/^data:image\/(webp|png);base64,/.test(sessionStorage.getItem('ps3-portrait-v1-'+t)||'')).length}catch(e){}
+    return {img:document.querySelectorAll('#ps-cofr img.ps-co-3d').length,blob:[...document.querySelectorAll('#ps-cofr img.ps-co-3d')].every(i=>/^blob:/.test(i.src)&&i.naturalWidth>0),ss,ls,pko:!!PS3.pko}});
+  ok(R.pko||(R.img===4&&R.blob),'les portraits 3D des coffres dans la rangée ('+R.img+' images)');
+  ok(R.pko||(R.ss===5&&R.ls===0),'gardés pour la visite : sessionStorage ('+R.ss+'), jamais localStorage ('+R.ls+')');
+  await shot('coffres');
+}else ok(R.svg&&!R.cv,'sans WebGL : le dessin du coffre dans la vitrine');
+await p.evaluate(()=>{const s=document.querySelector('#ps .ps-sec-cof');window.scrollTo(0,0)});
+await p.evaluate(()=>psCofChoisir(PS_COFFRES_ORDRE.find(k=>Number(psCalc().P.co[k])>0)||'bronze'));await p.waitForTimeout(300);
+// (le tirage figé a ouvert un coffre : on repart de l'état d'après)
+inv0=await p.evaluate(()=>Object.keys(psCalc().P.inv).length);dr1=await p.evaluate(()=>psCalc().P.dr);co0=await p.evaluate(()=>psSai(psCalc().P).co);
+// (le geste qui ouvre prépare aussi la scène 3D : sur une machine très chargée il dépasse les 30 s d'un clic de Playwright)
+await p.evaluate(()=>document.getElementById('ps-cofd-ouv').click());await p.waitForTimeout(400);
 R=await p.evaluate(()=>{const o=document.getElementById('ps-ouv');return {on:o&&o.classList.contains('on'),role:o&&o.getAttribute('role'),modal:o&&o.getAttribute('aria-modal'),lab:o&&o.getAttribute('aria-labelledby'),fig:document.documentElement.classList.contains('ps-ouv-on')}});
 ok(R.on&&R.role==='dialog'&&R.modal==='true'&&R.lab==='ps-ouv-t'&&R.fig,'ouvrir un coffre : une fenêtre (dialog modal), la page figée');
 await shot('ouvre1');
@@ -425,7 +532,9 @@ R=await p.evaluate(()=>{const o=document.getElementById('ps-ouv'), ob=o.querySel
     rev:PS3.S&&PS3.S.tRev,cof:getComputedStyle(o.querySelector('.ps-ouv-cof')).display,cvh:o.querySelector('canvas.ps3-cv').getAttribute('aria-hidden')}});
 ok(R.p3d&&R.cv&&R.s&&R.an==='ps3-obj'&&Math.abs(R.del-R.rev)<.02&&R.cof==='none'&&R.cvh==='true','l’ouverture en 3D : la scène derrière la fenêtre, la carte paraît quand la relique éclate ('+(R.rev||0).toFixed(2)+' s)');
 // un clic pendant la scène passe au résultat : la carte tout de suite, puis le texte et le focus
-await p.evaluate(()=>{PS3.S.t0=performance.now()-1000});await p.mouse.click(40,40);await p.waitForTimeout(250);
+// (le geste, dans la même tâche que l'horloge reculée : sur une machine chargée, un clic de Playwright arrivait après la fin de la
+// scène — il fermait alors la fenêtre, et le clic suivant tombait sur la barre de la Communauté, qui se fermait)
+await p.evaluate(()=>{PS3.S.t0=performance.now()-1000;document.getElementById('ps-ouv').dispatchEvent(new MouseEvent('mousedown',{bubbles:true,clientX:40,clientY:40}))});await p.waitForTimeout(250);
 R=await p.evaluate(()=>{const o=document.getElementById('ps-ouv');return {vite:o.classList.contains('p3d-vite'),on:o.classList.contains('on'),an:getComputedStyle(o.querySelector('.ps-ouv-obj')).animationName}});
 ok(R.vite&&R.on&&R.an==='ps3-obj-v','un clic passe au résultat, la fenêtre reste ouverte');
 }
@@ -446,14 +555,25 @@ ok(!R.on&&!R.fig,'Échap ferme la fenêtre');
 ok(await p.evaluate(()=>!PS3.S&&!PS3.raf&&!document.querySelector('canvas.ps3-cv')),'la scène 3D s’arrête et quitte la page');
 // acheter un coffre d'Hermès (300 deltas)
 const dr2=await p.evaluate(()=>psCalc().P.dr), cb=await p.evaluate(()=>psCalc().P.co.bronze||0);
-if(dr2>=300){await p.evaluate(()=>{const c=[...document.querySelectorAll('#ps .ps-cof')].find(x=>/Hermès/.test(x.textContent));c.querySelector('.ps-cof-a .ps-b:last-child').click()});
+if(dr2>=300){await p.evaluate(()=>{psCofChoisir('bronze');document.getElementById('ps-cofd-ach').click()});
   await p.waitForTimeout(500);
   R=await p.evaluate(()=>({dr:psCalc().P.dr,co:psCalc().P.co.bronze||0}));
   ok(R.dr===dr2-300&&R.co===cb+1,'acheter un coffre d’Hermès : −300 deltas, un coffre de plus');}
 await controle('les coffres');
+// les portraits dans la piste : les coffres et la pièce Δ, à la taille de leurs aperçus ; la vitrine partie avec l'onglet
+if(await p.evaluate(()=>!PS3.ko&&!PS3.pko)){
+  await p.evaluate(()=>psOnglet('saison'));await p.waitForTimeout(700);
+  R=await p.evaluate(()=>{const co=[...document.querySelectorAll('#ps-piste .ps-rc img.ps-co-3d')], dr=[...document.querySelectorAll('#ps-piste .ps-rc img.ps-dr-3d')];
+    const h=e=>Math.round(e.getBoundingClientRect().height), ap=Math.round(document.querySelector('#ps-piste .ps-rc.a .ps-rc-ap').getBoundingClientRect().height);
+    return {co:co.length,dr:dr.length,maxCo:Math.max(0,...co.map(h)),maxDr:Math.max(0,...dr.map(h)),ap,vit:!!PS3.vit||!!PS3.vr||!!document.querySelector('canvas.ps3-vit')}});
+  ok(R.co>20&&R.dr>20&&R.maxCo<=R.ap&&R.maxDr<=R.ap,'la piste : les coffres et la pièce Δ en portraits 3D ('+R.co+' et '+R.dr+'), à la taille de leurs aperçus ('+R.maxCo+' et '+R.maxDr+' ≤ '+R.ap+' px)');
+  ok(!R.vit,'la saison : la vitrine et son rendu sont partis avec l’onglet des coffres');
+  await shot('piste3d');
+}
 
 /* ── 6. La Néo-Agora ── */
 await p.click('#ps-t-agora');await p.waitForTimeout(700);
+ok(await p.evaluate(()=>!PS3.vit&&!PS3.vr&&!document.querySelector('canvas.ps3-vit')),'quitter l’onglet des coffres : la vitrine et son rendu s’en vont');
 R=await p.evaluate(()=>{const A=psAgora();return {une:A.une,prix:A.uneP,items:A.items.length,html:document.querySelectorAll('#ps .ps-agc').length,
   sp:(document.querySelector('#ps .ps-une .ps-px em')||{}).textContent}});
 ok(R.une&&R.items===6&&R.html===6&&R.sp==='−20 %','la vitrine du jour : un objet à la une (−20 %), six autres');
@@ -670,9 +790,10 @@ ok(/Porter|Porté/.test(R.btn),'… ses gestes ('+R.btn+')');
 await fermer();
 // Porter depuis l'aperçu, puis le vendre à la Néo-Agora (inchangé : psVendre) — un objet à soi, qu'on ne porte pas
 id3=await voir('titre',()=>{const P=psCalc().P;return Object.keys(P.inv).find(id=>PS_OBJ[id]&&PS_OBJ[id].t==='titre'&&!PS_OBJ[id].depart&&P.eq.t!==id)||'t-apprenti'});
-R=await p.evaluate(([id,AP])=>({ven:!!document.querySelector(AP+' [onclick*="psVendreClic(\''+id+'\')"]'),mk:/Mettre en vente au marché/.test(document.querySelector(AP).textContent),dep:!!PS_OBJ[id].depart}),[id3,AP]);
+R=await p.evaluate(([id,AP])=>({ven:!!document.querySelector(AP+' [onclick*="pscVendre(\''+id+'\'"]'),mk:/Mettre en vente au marché/.test(document.querySelector(AP).textContent),dep:!!PS_OBJ[id].depart,
+  marche:typeof psmPeutVendre==='function',peut:typeof psmPeutVendre==='function'&&psmPeutVendre(id)&&psCalc().P.eq.t!==id}),[id3,AP]);
 ok(R.dep||R.ven,'« Vendre à la Néo-Agora » dans l’aperçu d’un objet à toi');
-ok(!R.mk,'sans le marché des traders, pas de « Mettre en vente au marché »');
+ok(R.marche?R.mk===R.peut:!R.mk,R.marche?'« Mettre en vente au marché » pour un objet qui s’échange ('+(R.peut?'il y est':'pas pour celui-ci')+')':'sans le marché des traders, pas de « Mettre en vente au marché »');
 await fermer();
 R=await p.evaluate(()=>{const P=psCalc().P, id=Object.keys(P.inv).find(i=>PS_OBJ[i]&&!PS_OBJ[i].depart&&!PS_OBJ[i].excl&&Object.values(P.eq).indexOf(i)<0);if(!id)return null;
   window.psmVendreOuvrir=function(x){window.__mk=x};const h=pscApercuPanneau(id);document.getElementById('psc-apc').innerHTML=h;
@@ -941,16 +1062,19 @@ await shot('profil');
 {const reste0=await p.evaluate(()=>Object.values(psCalc().P.co).reduce((a,b)=>a+b,0));
  if(reste0>0){
   await p.evaluate(()=>{window.__p3=PS3.pret;PS3.pret=false;PS3.ko=true;psOuvrir('coffres')});await p.waitForTimeout(900);
-  await p.click('#ps .ps-cof .ps-cof-a .ps-b:not(.off)');await p.waitForTimeout(300);
+  await p.evaluate(()=>psCofChoisir(PS_COFFRES_ORDRE.find(k=>Number(psCalc().P.co[k])>0)));await p.waitForTimeout(200);
+  ok(await p.evaluate(()=>{const h=document.getElementById('ps-cofd-v');return !PS3.vit&&!document.querySelector('canvas.ps3-vit')&&!!h.querySelector('.ps-co')
+    &&!h.hasAttribute('tabindex')&&!h.hasAttribute('aria-describedby')&&!document.getElementById('ps-cofd-aide')&&!/en 3D/.test(h.getAttribute('aria-label')||'')}),'sans three : la vitrine montre le coffre en image, sans rien promettre (ni au clavier, ni « en 3D », ni l’aide)');
+  await p.click('#ps-cofd-ouv');await p.waitForTimeout(300);
   R=await p.evaluate(()=>{const o=document.getElementById('ps-ouv');return {joue:o.classList.contains('joue'),p3d:o.classList.contains('p3d'),cv:!!o.querySelector('canvas.ps3-cv'),an:getComputedStyle(o.querySelector('.ps-ouv-cof')).animationName}});
   ok(R.joue&&!R.p3d&&!R.cv&&/ps-co-pose/.test(R.an),'sans three : l’ouverture d’avant (le coffre en CSS se pose)');
   await p.keyboard.press('Escape');await p.waitForTimeout(300);
   // Échap tout de suite après « Ouvrir » (la fenêtre encore à son premier fondu) : le coffre se ferme, jamais la Communauté
   // (son clavier, sur window, passe avant celui du Pass : il la quittait et laissait la fenêtre ouverte, la page figée).
-  await p.evaluate(()=>{const P=psEtat();P.co.bronze=(P.co.bronze||0)+1;PS.ver++;PS.memo=null;psOuvrir('coffres')});await p.waitForTimeout(600);
-  await p.click('#ps .ps-cof .ps-cof-a .ps-b:not(.off)');await p.keyboard.press('Escape');await p.waitForTimeout(400);
+  const cmx0=await p.evaluate(()=>{const P=psEtat();P.co.bronze=(P.co.bronze||0)+1;PS.ver++;PS.memo=null;psOuvrir('coffres');psCofChoisir('bronze');return !!(typeof CMX!=='undefined'&&CMX.on)});await p.waitForTimeout(600);
+  await p.click('#ps-cofd-ouv');await p.keyboard.press('Escape');await p.waitForTimeout(400);
   R=await p.evaluate(()=>({vue:currentView,cmx:!!(typeof CMX!=='undefined'&&CMX.on),on:document.getElementById('ps-ouv').classList.contains('on'),fige:document.documentElement.classList.contains('ps-ouv-on')}));
-  ok(R.vue==='commu'&&R.cmx&&!R.on&&!R.fige,'Échap tout de suite après « Ouvrir » : le coffre se ferme, la Communauté reste ('+R.vue+')');
+  ok(R.vue==='commu'&&R.cmx===cmx0&&!R.on&&!R.fige,'Échap tout de suite après « Ouvrir » : le coffre se ferme, la Communauté reste ('+R.vue+(cmx0?', en plein écran':'')+')');
   await p.evaluate(()=>{PS3.pret=window.__p3;PS3.ko=false});
  }}
 
@@ -958,7 +1082,8 @@ await shot('profil');
 await p.evaluate(()=>{document.documentElement.classList.add('v2-calme');psOuvrir('coffres')});await p.waitForTimeout(1200);
 const reste=await p.evaluate(()=>Object.values(psCalc().P.co).reduce((a,b)=>a+b,0));
 if(reste>0){
-  await p.click('#ps .ps-cof .ps-cof-a .ps-b:not(.off)');await p.waitForTimeout(150);
+  await p.evaluate(()=>psCofChoisir(PS_COFFRES_ORDRE.find(k=>Number(psCalc().P.co[k])>0)));await p.waitForTimeout(200);
+  await p.click('#ps-cofd-ouv');await p.waitForTimeout(150);
   R=await p.evaluate(()=>{const o=document.getElementById('ps-ouv');return {joue:o.classList.contains('joue'),an:getComputedStyle(o.querySelector('.ps-ouv-t')).animationName,foc:!!document.activeElement.closest('#ps-ouv')}});
   ok(!R.joue&&(R.an==='none'||!R.an)&&R.foc,'mouvement réduit : tout est posé tout de suite, le focus dans la fenêtre');
   await p.keyboard.press('Escape');await p.waitForTimeout(200);
