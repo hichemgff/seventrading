@@ -68,6 +68,32 @@ function staFiltreCompte(d,k,f0){
     part:function(r){var n=K(r).length;if(n<=1)return r;var c={};for(var x in r)c[x]=r[x];c.amount=(Number(r.amount)||0)/n;if(Number(r.brut)>0)c.brut=Number(r.brut)/n;return c}};
 }
 
+/* Le filtre des comptes de « Mes trades » (refonte des statistiques, étape 6 — cahier §6.5 ; staFiltreCompte, celui du Swing,
+   reste) : une ligne compte si elle nomme un compte retenu, par sa clé ou son nom (un payout groupé n'en garde que la part de
+   ses comptes retenus) ; pour une prop firm, aussi les lignes sans compte de cette firme ; pour une phase, les lignes qui
+   nomment un compte de cette phase (sa phase d'aujourd'hui, comme kalArgentFiltre du calendrier). Les lignes qui ne nomment
+   aucun compte ne comptent que dans « Tous tes comptes » et dans leur firme : sans(r) reconnaît celles que le filtre écarte
+   (pour une firme, celles qui n'ont pas de firme non plus). portee : celle de st2Portee ; f0 : le filtre d'un mode. Rend {f,
+   part, sans}. */
+function staFiltreComptes(d,portee,f0){
+  if(!portee||portee==='tout')return {f:f0,part:null,sans:null};
+  var A=(d&&d.accounts)||{}, I={};
+  Object.keys(A).forEach(function(k){var a=A[k];if(!a||typeof a!=='object')return;I[k.toLowerCase()]=k;
+    var n='';try{n=String(typeof nomCompte==='function'?nomCompte(a):(a.displayName||''))}catch(e){n=String(a.displayName||'')}
+    n=n.trim().toLowerCase();if(n&&!I[n])I[n]=k});
+  var K=function(r){var noms=Array.isArray(r&&r.comptes)&&r.comptes.length?r.comptes:(r&&r.account?[r.account]:[]), out=[];
+    noms.forEach(function(n){var k=I[String(n==null?'':n).trim().toLowerCase()];if(k&&out.indexOf(k)<0)out.push(k)});return out};
+  var garde=function(k){return typeof st2DansPortee==='function'?st2DansPortee(k,A[k],null,portee):false};
+  var g=portee.indexOf('f:')===0?portee.slice(2):null;
+  var firmeR=function(r){var f=String(r&&r.propfirm||'').trim();return f&&f!=='—'?(typeof firmGroupOf==='function'?firmGroupOf(f):f):'—'};
+  return {
+    f:function(r){if(!r||(f0&&!f0(r)))return false;var ks=K(r);if(ks.length)return ks.some(garde);return g!=null&&g!=='—'&&firmeR(r)===g},
+    part:function(r){var ks=K(r), n=ks.length;if(n<=1)return r;var m=ks.filter(garde).length;if(m>=n)return r;
+      var c={};for(var x in r)c[x]=r[x];c.amount=(Number(r.amount)||0)*m/n;if(Number(r.brut)>0)c.brut=Number(r.brut)*m/n;if(r.price!=null)c.price=(Number(r.price)||0)*m/n;return c},
+    sans:function(r){if(!r||(f0&&!f0(r))||K(r).length)return false;return g!=null?firmeR(r)==='—':true}
+  };
+}
+
 /* ─── Les données ─── o : {f (filtre d'une ligne), part (la copie à compter), trading (le P&L de la période), quoi} */
 function staDonnees(d,B,auj,o){
   o=o||{};d=d||{};
@@ -228,6 +254,9 @@ function staCorpsSt2(A,X,ligne,avant){
     '<div class="a2-tt-h"><b>Dans ta poche · '+st2M(net,true)+'</b></div><div>'+st2M(A.pay)+' reçus − '+st2M(A.dep)+' dépensés, '+B.sur+', d’après ta comptabilité.</div>'+(B.code==='tout'?avant:''),'',false,true,
     ['poche'].concat(r1!=null?['roi']:[]));
   var ks=(X.ks||st2RubKs)([k1,k2,k3,k4]);
+  // (refonte, étape 6) Sous un filtre des comptes, les lignes de la période qui ne nomment aucun compte : une ligne grise le dit.
+  if(A.horsFiltre)ks+='<p class="sta-hors">'+(A.horsFiltre>1?A.horsFiltre+' lignes de ta comptabilité ne nomment aucun compte : elles restent dans « Tous tes comptes ».'
+    :'1 ligne de ta comptabilité ne nomme aucun compte : elle reste dans « Tous tes comptes ».')+'</p>';
   if(!A.n){
     return ks+'<div class="a2-vide st2-vide-r">'+st2Ico('cal')+'<b>Aucun payout ni aucune dépense '+B.sur+'</b><span>Depuis le début, ton argent réel est à '+st2M(A.tot.net,true)+'.</span>'
       +'<div class="st2-vide-b"><button type="button" class="a2-btn" data-per="tout">Depuis le début</button><button type="button" class="a2-btn" onclick="switchView(\'compta-global\')">Ouvrir la comptabilité</button></div></div>';

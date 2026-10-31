@@ -212,7 +212,8 @@ var ST2_COUR='verdict', ST2_NAVV=0;
 var ST2_SEUIL={trade:[10,30],journee:[5,20],seance:[5,20]};
 
 /* ─── L'état d'affichage, gardé dans localStorage['jd-st2'] ─── */
-var ST2={per:'',horl:'60',firmes:0,cts:0,det:{},carteTout:0,cptTout:0};
+// (refonte, étape 6 : portee et porteeD, le filtre des comptes du réel et de la démo — 'tout' par défaut)
+var ST2={per:'',horl:'60',firmes:0,cts:0,det:{},carteTout:0,cptTout:0,portee:'tout',porteeD:'tout'};
 var ST2_LU=false;
 (function(){
   try{
@@ -220,6 +221,7 @@ var ST2_LU=false;
     if(s){var o=JSON.parse(s);if(o&&typeof o==='object'){Object.keys(ST2).forEach(function(k){if(o[k]!=null)ST2[k]=o[k]});ST2_LU=true}}
   }catch(e){}
   if(!ST2.det||typeof ST2.det!=='object')ST2.det={};
+  if(typeof ST2.portee!=='string'||!ST2.portee)ST2.portee='tout';if(typeof ST2.porteeD!=='string'||!ST2.porteeD)ST2.porteeD='tout';
   if(!ST2_LU){
     // Premier passage : le mois qu'on regardait sur l'ancienne page, s'il y en avait un.
     try{var m=localStorage.getItem('jd-stats-mois')||'';if(/^\d{4}-\d{2}$/.test(m))ST2.per=m}catch(e){}
@@ -227,7 +229,7 @@ var ST2_LU=false;
 })();
 function st2Garder(){
   ST2_LU=true;
-  try{localStorage.setItem('jd-st2',JSON.stringify({per:ST2.per,horl:ST2.horl,firmes:ST2.firmes,cts:ST2.cts,det:ST2.det,carteTout:ST2.carteTout,cptTout:ST2.cptTout}))}catch(e){}
+  try{localStorage.setItem('jd-st2',JSON.stringify({per:ST2.per,horl:ST2.horl,firmes:ST2.firmes,cts:ST2.cts,det:ST2.det,carteTout:ST2.carteTout,cptTout:ST2.cptTout,portee:ST2.portee,porteeD:ST2.porteeD}))}catch(e){}
 }
 function st2Calme(){return document.documentElement.classList.contains('v2-calme')||!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)}
 function st2Mobile(){return !!(window.matchMedia&&matchMedia('(max-width:640px)').matches)}
@@ -429,14 +431,187 @@ function st2Vue(data,monde){
 }
 /* statsCalc dans un monde. En démo, l'argent du registre (les payouts et les dépenses, réels) n'a rien à dire : statsCalc le
    lit toujours (un payout du registre devient un jalon du jour) ; il est retiré ici. Un compte démo n'a jamais de payout. */
-function st2Sc(per,monde){
-  var S=statsCalc(Object.assign({},per||{},{monde:monde}));
+function st2Sc(per,monde,flt){
+  // (refonte, étape 6) le filtre des comptes : per.dans et per.ligne (st2PorteeFiltre) ; sans lui, statsCalc d'avant
+  var o=Object.assign({},per||{},{monde:monde});if(flt){o.dans=flt.dans;o.ligne=flt.ligne}
+  var S=statsCalc(o);
   if(monde!=='demo'||!S)return S;
   S.argent={firmes:[],dep:0,pay:0,nDep:0,nPay:0,net:0,roi:null,coutMoy:0,payMoy:0,couvre:null};
   Object.keys(S.milJour||{}).forEach(function(k){var m=S.milJour[k];m.payout=[];if(!m.crame.length&&!m.valide.length)delete S.milJour[k]});
   Object.keys(S.milSem||{}).forEach(function(k){S.milSem[k].payout=0});
   (S.jalJour||[]).forEach(function(j){j.payout=0});
   return S;
+}
+
+/* ─── 2.0 bis Le filtre des comptes, des prop firms et des phases (refonte, étape 6 — cahier §6) ───
+   La portée de la page : 'tout', 'ph:challenge', 'ph:funded' (financé hors Live), 'ph:live', 'f:<groupe de firme>' (firmGroupOf ;
+   '—' sans prop firm), 'c:<clé du compte>' — ST2.portee en réel, ST2.porteeD en démo (par prop firm et par compte, sans phase,
+   comme la portée démo du Calendrier). Une phase se lit séance par séance, comme kalDansPortee : une séance compte selon le bloc
+   où elle est (Live = le bloc financé d'un compte live) — les séances de challenge d'un compte devenu financé comptent dans
+   « Challenges » ; pour une question de compte (bloc null : ses issues, ses payouts), sa phase d'aujourd'hui. Une firme et un
+   compte se lisent compte par compte. Un seul prédicat, partout où la page lit des séances, des trades ou des comptes : statsCalc
+   (per.dans, per.ligne), D.Tc, st2Issues, st2Dll, st2Constance, st2SemCalc, st2Rapproche, st2SeancesSaisies, st2Arg
+   (staFiltreComptes). Le filtre n'est pas un écran : pas d'adresse. « Ajouter à ma Discipline » reste global. */
+function st2FirmeCle(a){return a&&a.propFirm&&a.propFirm!=='—'?firmGroupOf(a.propFirm):'—'}
+function st2BlocPh(a,bloc){return bloc==='funded'?(a&&a.live?'live':'funded'):'challenge'}
+function st2DansPortee(cle,a,bloc,p){
+  if(!p||p==='tout')return true;
+  if(!a)return false;
+  if(p.indexOf('c:')===0)return p.slice(2)===cle;
+  if(p.indexOf('f:')===0)return st2FirmeCle(a)===p.slice(2);
+  if(p.indexOf('ph:')===0)return st2BlocPh(a,bloc==null?((a.phase||'challenge')==='funded'?'funded':'challenge'):bloc)===p.slice(3);
+  return true;
+}
+function st2PorteeK(monde){return monde==='demo'?'porteeD':'portee'}
+/* Les phases : leur clé, leur nom, ce qu'elles lisent (une phase se lit séance par séance). */
+var ST2_PH=[['challenge','Challenges','tes séances de challenge'],['funded','Financés','tes séances sur un compte financé'],['live','Live','tes séances sur un compte Live']];
+/* Les choix possibles du monde lu (data : sa vue, st2Vue) : tous ; les phases qui ont au moins un compte ou une séance (pas en
+   démo) ; les prop firms, s'il y en a au moins deux ; chaque compte. */
+function st2PorteeCles(data,monde){
+  var A=data.accounts||{}, ks={tout:1}, fir={}, ph={}, sw=typeof jdMode==='function'&&jdMode()==='swing';
+  var tenue=function(x){return !!x&&!(x.sw&&typeof x.sw==='object'&&!sw)&&!!(String(x.date||'').slice(0,10)||parseFloat(x.pl)||x.status)};
+  Object.keys(A).forEach(function(k){var a=A[k];if(!a||typeof a!=='object')return;
+    ks['c:'+k]=1;fir[st2FirmeCle(a)]=1;
+    if(monde==='demo')return;
+    ph[st2BlocPh(a,(a.phase||'challenge')==='funded'?'funded':'challenge')]=1;
+    ['challenge','funded'].forEach(function(b){var L=a[b]&&a[b].days;if(Array.isArray(L)&&L.some(tenue))ph[st2BlocPh(a,b)]=1});
+  });
+  if(Object.keys(fir).length>=2)Object.keys(fir).forEach(function(g){ks['f:'+g]=1});
+  Object.keys(ph).forEach(function(x){ks['ph:'+x]=1});
+  return ks;
+}
+/* La portée en vigueur : un compte supprimé, une firme ou une phase sans compte reviennent à « Tous tes comptes ». */
+function st2Portee(data,monde){
+  var k=st2PorteeK(monde), p=String(ST2[k]||'tout');
+  if(p!=='tout'&&!st2PorteeCles(data,monde)[p]){ST2[k]=p='tout';st2Garder()}
+  return p;
+}
+/* Les deux prédicats de statsCalc pour une portée (null : tous tes comptes). */
+function st2PorteeFiltre(data,p){
+  if(!p||p==='tout')return null;
+  var f=typeof staFiltreComptes==='function'?staFiltreComptes(data,p,null).f:null;
+  return {dans:function(cle,a,bloc){return st2DansPortee(cle,a,bloc,p)},ligne:function(r){return f?!!f(r):true}};
+}
+/* Le nom d'un choix (le bouton, la pastille du pupitre) : « Tous tes comptes », « Challenges », « Apex · 5 comptes »,
+   « Apex 50K #6 ». */
+function st2PorteeLib(data,monde,p){
+  var A=data.accounts||{};
+  if(!p||p==='tout')return monde==='demo'?'Tous tes comptes démo':'Tous tes comptes';
+  if(p.indexOf('ph:')===0){var x=ST2_PH.filter(function(y){return 'ph:'+y[0]===p})[0];return x?x[1]:'Tous tes comptes'}
+  if(p.indexOf('c:')===0)return st2Nom(data,p.slice(2));
+  var F=st2PorteeFirme(data,p.slice(2));
+  return F.nom+' · '+a2Plur(F.n,'compte');
+}
+/* Une prop firm de la liste (g : son groupe, firmGroupOf) : son nom et son nombre de comptes dans le monde lu. */
+function st2PorteeFirme(data,g){
+  var A=data.accounts||{}, n=0, nom='';
+  Object.keys(A).forEach(function(k){var a=A[k];if(a&&typeof a==='object'&&st2FirmeCle(a)===g){n++;if(!nom&&a.propFirm&&a.propFirm!=='—')nom=a.propFirm}});
+  return {nom:g==='—'?'Sans prop firm':a2FirmeTxt(nom||g),n:n};
+}
+/* Le symbole d'un choix : le logo de sa firme (une firme, un compte), sinon une tuile grise d'Apple au symbole blanc. */
+function st2PorteeIco(data,p,cls){
+  var A=data.accounts||{}, tuile=function(n){return '<span class="st2-cf-i'+(cls?' '+cls:'')+'" aria-hidden="true">'+st2Ico(n)+'</span>'};
+  if(!p||p==='tout')return tuile('pile');
+  if(p.indexOf('ph:')===0)return tuile({challenge:'cible',funded:'argent',live:'trade'}[p.slice(3)]||'pile');
+  var f='';
+  if(p.indexOf('c:')===0){var a=A[p.slice(2)];f=a&&a.propFirm&&a.propFirm!=='—'?a.propFirm:''}
+  else if(p.slice(2)!=='—')Object.keys(A).some(function(k){var a=A[k];if(a&&typeof a==='object'&&st2FirmeCle(a)===p.slice(2)&&a.propFirm&&a.propFirm!=='—'){f=a.propFirm;return true}});
+  return (f&&typeof fLogo==='function'?fLogo(f,'st2-cf-lg'+(cls?' '+cls:'')):'')||tuile('compte');
+}
+/* Les choix de la liste, rangés (tous ; par phase ; par prop firm ; un compte, rangés par phase), chacun avec son nombre et son
+   P&L de la période (D.B, les séances de st2SeanceCompte : celles du pupitre et de « Tes comptes, un par un »). */
+function st2PorteeOptions(D){
+  var data=D.data, A=data.accounts||{}, B=D.B, auj=D.auj, dm=D.monde==='demo', ks=st2PorteeCles(data,D.monde), S={};
+  Object.keys(A).forEach(function(k){var a=A[k];if(!a||typeof a!=='object')return;var o=S[k]={challenge:{n:0,net:0},funded:{n:0,net:0}};
+    ['challenge','funded'].forEach(function(b){((a[b]&&a[b].days)||[]).forEach(function(x){if(st2SeanceCompte(x,B,auj)){o[b].n++;o[b].net+=parseFloat(x.pl)||0}})})});
+  var som=function(p){var n=0,net=0;Object.keys(S).forEach(function(k){['challenge','funded'].forEach(function(b){var s=S[k][b];if(s.n&&st2DansPortee(k,A[k],b,p)){n+=s.n;net+=s.net}})});return {n:n,net:net}};
+  var mt=function(o){return '<b class="'+st2Sgn(o.net)+'">'+st2M(o.net,true)+'</b>'}, rien='aucune séance '+a2E(B.sur);
+  var nC=function(p){return Object.keys(S).filter(function(k){return st2DansPortee(k,A[k],null,p)}).length};
+  var L=[], t=som('tout');
+  L.push({k:'tout',g:'',lib:st2PorteeLib(data,D.monde,'tout'),sub:a2Plur(nC('tout'),'compte')+' · '+(t.n?mt(t):rien),net:t.net,n:t.n});
+  if(!dm)ST2_PH.forEach(function(x){
+    var p='ph:'+x[0];if(!ks[p])return;var o=som(p);
+    L.push({k:p,g:'Par phase',lib:x[1],sub:o.n?a2Plur(o.n,'séance')+' · '+mt(o):rien,net:o.net,n:o.n,quoi:x[2]})});
+  var F=Object.keys(ks).filter(function(p){return p.indexOf('f:')===0}).map(function(p){var o=som(p), Fi=st2PorteeFirme(data,p.slice(2));
+    return {k:p,g:'Par prop firm',lib:Fi.nom,sub:a2Plur(Fi.n,'compte')+' · '+(o.n?mt(o):rien),net:o.net,n:o.n}});
+  F.sort(function(x,y){return (x.k==='f:—')-(y.k==='f:—')||String(x.lib).localeCompare(String(y.lib),'fr')});
+  L=L.concat(F);
+  var rg=function(a){return dm?0:{challenge:0,funded:1,live:2}[st2BlocPh(a,(a.phase||'challenge')==='funded'?'funded':'challenge')]};
+  var fin=function(a){return (a.state||'active')==='active'?0:1};
+  var C=Object.keys(S).sort(function(x,y){return rg(A[x])-rg(A[y])||fin(A[x])-fin(A[y])||String(st2Nom(data,x)).localeCompare(String(st2Nom(data,y)),'fr')});
+  var SG=['Challenges','Financés','Live'];
+  C.forEach(function(k){var a=A[k], o={n:S[k].challenge.n+S[k].funded.n,net:S[k].challenge.net+S[k].funded.net};
+    var et=a.state==='passed'?'validé':a.state==='blown'?'cramé':'';
+    L.push({k:'c:'+k,g:'Un compte',sg:dm?'':SG[rg(a)],lib:st2Nom(data,k),sub:(o.n?a2Plur(o.n,'séance')+' · '+mt(o):rien)+(et?' · '+et:''),net:o.net,n:o.n,etat:et})});
+  return L;
+}
+/* Le bouton des comptes (#st2-cf, le dessin du filtre du Swing) : le symbole du choix, son nom, un chevron ; il ouvre la liste.
+   À l'ordinateur dans la rangée A de la barre collée, au téléphone dans l'en-tête, sur toute la largeur. */
+function st2CfHTML(D){
+  var lib=st2PorteeLib(D.data,D.monde,D.P);
+  return '<button type="button" class="st2-cf" id="st2-cf" data-cf aria-haspopup="listbox" aria-expanded="false" aria-label="'+a2E('Comptes : '+lib+'. Choisir les comptes de tes statistiques')+'">'
+    +st2PorteeIco(D.data,D.P)+'<span class="st2-cf-l" data-casse="non">'+a2E(lib)+'</span><i class="st2-cf-ch" aria-hidden="true"></i></button>';
+}
+/* La liste (#st2-cf-pop : pas #st2-pop, la fenêtre « Un mois » porte déjà .st2-pop) : une liste maison d'Apple (role=listbox),
+   posée sous le bouton qui l'ouvre à l'ordinateur, en feuille au bas de l'écran au téléphone ; ↑ ↓ Début Fin, Entrée, Échap (le
+   focus revient au bouton), Tab et un clic dehors la ferment ; 320 px au plus, elle défile dans sa hauteur. */
+function st2CfOuvrir(btn){
+  if(document.getElementById('st2-cf-pop')){st2CfFermer();return}
+  var D=window._st2D;if(!D||!btn)return;
+  if(typeof st2MoisFermer==='function')st2MoisFermer(true);
+  var L=st2AvecCache(function(){return st2PorteeOptions(D)}), html='', g=null, sg=null;
+  L.forEach(function(o){
+    if(o.g!==g){g=o.g;sg=null;if(g)html+='<div class="st2-cf-g" role="presentation">'+g+'</div>'}
+    if(o.sg&&o.sg!==sg){sg=o.sg;html+='<div class="st2-cf-sg" role="presentation">'+sg+'</div>'}
+    var on=o.k===D.P, txt=document.createElement('div');txt.innerHTML=o.sub;
+    html+='<button type="button" role="option" class="st2-cf-o" aria-selected="'+on+'" data-k="'+a2E(o.k)+'" tabindex="-1"'
+      +' aria-label="'+a2E(o.lib+(o.quoi?', '+o.quoi:'')+' : '+txt.textContent)+'">'+st2PorteeIco(D.data,o.k)
+      +'<span class="st2-cf-t"><b data-casse="non">'+a2E(o.lib)+'</b><em>'+o.sub+'</em></span><i class="st2-cf-ok" aria-hidden="true">'+(on&&typeof jdSF==='function'?jdSF('checkmark'):'')+'</i></button>';
+  });
+  var pop=document.createElement('div');
+  pop.id='st2-cf-pop';pop.className='st2-cf-pop jd-cf-pop';pop.setAttribute('role','listbox');pop.setAttribute('aria-label','Les comptes de tes statistiques');pop.setAttribute('data-casse','non');
+  pop.innerHTML=html;
+  document.body.appendChild(pop);
+  pop._btn=btn;btn.setAttribute('aria-expanded','true');
+  if(!st2Mobile()){
+    var r=btn.getBoundingClientRect(), w=pop.offsetWidth;
+    pop.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left))+'px';pop.style.top=(r.bottom+8)+'px';
+    pop.style.maxHeight=Math.max(200,Math.min(320,innerHeight-r.bottom-24))+'px';
+    // un défilement de la page (la molette, hors de la liste) la ferme : elle ne flotte pas loin de son bouton
+    var defile=function(e){if(e.target&&e.target.nodeType===1&&pop.contains(e.target))return;st2CfFermer(true)};
+    setTimeout(function(){if(pop.isConnected){window.addEventListener('scroll',defile,true);window.addEventListener('wheel',defile,{capture:true,passive:true});pop._defile=defile}},0);
+  }
+  pop.addEventListener('click',function(e){var b=e.target.closest('.st2-cf-o');if(b)st2CfChoisir(b.getAttribute('data-k'),{depuis:btn})});
+  pop.addEventListener('keydown',function(e){
+    var l=[].slice.call(pop.querySelectorAll('.st2-cf-o')), i=l.indexOf(document.activeElement);
+    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();st2CfFermer();return}
+    // (Tab : la liste se ferme et le focus revient au bouton ; la tabulation repart de lui, vers l'élément suivant ou précédent)
+    if(e.key==='Tab'){st2CfFermer();return}
+    var j=e.key==='ArrowDown'?i+1:e.key==='ArrowUp'?i-1:e.key==='Home'?0:e.key==='End'?l.length-1:null;
+    if(j!=null&&l.length){e.preventDefault();l[Math.max(0,Math.min(l.length-1,j))].focus()}
+  });
+  var dehors=function(e){if(!pop.contains(e.target)&&e.target!==btn&&!btn.contains(e.target))st2CfFermer(true)};
+  setTimeout(function(){document.addEventListener('pointerdown',dehors,true)},0);
+  pop._dehors=dehors;
+  var f=pop.querySelector('.st2-cf-o[aria-selected="true"]')||pop.querySelector('.st2-cf-o');if(f)f.focus({preventScroll:true});
+  if(f&&f.scrollIntoView)try{f.scrollIntoView({block:'nearest'})}catch(e){}
+}
+function st2CfFermer(sansFocus){
+  var pop=document.getElementById('st2-cf-pop');if(!pop)return;
+  if(pop._dehors)document.removeEventListener('pointerdown',pop._dehors,true);
+  if(pop._defile){window.removeEventListener('scroll',pop._defile,true);window.removeEventListener('wheel',pop._defile,{capture:true})}
+  var b=pop._btn;pop.remove();
+  if(b&&b.isConnected){b.setAttribute('aria-expanded','false');if(!sansFocus)b.focus({preventScroll:true})}
+}
+/* Choisir : la page se redessine comme pour un changement de période (les tracés rejouent), puis le focus revient au bouton
+   (o.depuis : celui qui a ouvert la liste, s'il existe encore ; o.haut : la page remonte en haut, depuis « un par un »). */
+function st2CfChoisir(k,o){
+  o=o||{};var D=window._st2D;if(!D)return;
+  st2CfFermer(true);
+  var cle=st2PorteeK(D.monde), pil=!!(o.depuis&&o.depuis.classList&&o.depuis.classList.contains('st2-cf-pil'));
+  if(String(ST2[cle]||'tout')!==k){ST2[cle]=k;st2Garder();window.stEntree=2;renderStats()}
+  if(o.haut)window.scrollTo(0,0);
+  var b=(pil&&!o.haut&&document.querySelector('#st2 .st2-cf-pil'))||document.getElementById('st2-cf');if(b)b.focus({preventScroll:true});
 }
 
 /* ─── 2.3 Les trades : toutes les copies, et les décisions ───
@@ -472,7 +647,8 @@ function st2Trades(data,monde){
       L.forEach(function(t){
         if(!t||!t.date)return;
         var tx=taux(t), net=tvNet(t,tx), frais=tvFrais(t,tx), P=st2Paris(t.date,t.t0);
-        var c=Object.assign({},t,{taux:tx,net:net,frais:frais,cle:k,ph:ph0,nom:nom,firme:acc.propFirm||'',rac:sgRacine(t.sym),
+        // (blk : le bloc d'où vient la copie, 'challenge' ou 'funded' — le filtre des comptes lit une phase séance par séance)
+        var c=Object.assign({},t,{taux:tx,net:net,frais:frais,cle:k,ph:ph0,blk:ph,nom:nom,firme:acc.propFirm||'',rac:sgRacine(t.sym),
           s0:coachSec(t.t0),s1:coachSec(t.t1),pSec:P.s,pDate:P.d});
         Tc.push(c);
         var dk=st2DecCle(c,G);
@@ -510,6 +686,18 @@ function st2Decisions(Tc,G){
   for(var j=0;j<T.length;j++){var x=T[j];if(x.copies>1){x.net=Math.round(x.net*100)/100;x.n1=x.net/x.copies}}
   return T;
 }
+/* Le nombre de décisions de copies (sans créer d'objets : sous un filtre, D.nTall). */
+function st2NbDecisions(Tc,G){var vus={}, n=0;for(var i=0;i<Tc.length;i++){var k=st2DecCle(Tc[i],G);if(!vus[k]){vus[k]=1;n++}}return n}
+/* Les jours et le nombre de séances de tous les comptes du monde lu, comptés comme statsCalc sans filtre (data : la vue du
+   monde) : sous un filtre des comptes, la période par défaut et la page vierge se lisent sur tous tes comptes. */
+function st2JoursTous(data){
+  var A=data.accounts||{}, sansSw=!(typeof jdMode==='function'&&jdMode()==='swing'), par={}, n=0;
+  Object.keys(A).forEach(function(k){var a=A[k];if(!a||typeof a!=='object')return;['challenge','funded'].forEach(function(b){var L=a[b]&&a[b].days;if(!Array.isArray(L))return;
+    L.forEach(function(j){if(!j||(sansSw&&j.sw&&typeof j.sw==='object'))return;
+      var iso=String(j.date||'').slice(0,10), pl=parseFloat(j.pl)||0;if(!(iso||pl!==0||(j.status||'')!==''))return;n++;
+      if(iso&&!isNaN(new Date(iso+'T00:00:00')))par[iso]=1})})});
+  return {parJour:par,seances:n};
+}
 /* Les chiffres des trades (le détail de « Du brut au net ») : sur les décisions, leur net (toutes les copies) et leur
    taille (celle d'une copie). */
 function st2ChiffresTrades(T){
@@ -534,7 +722,8 @@ function st2SeanceCompte(x,B,auj){
 function st2SeancesSaisies(D){
   if(D._ss)return D._ss;
   var A=(D.data&&D.data.accounts)||{}, G=D.G||{}, par={}, L=[];
-  Object.keys(A).forEach(function(k){var a=A[k];if(!a)return;['challenge','funded'].forEach(function(ph){((a[ph]&&a[ph].days)||[]).forEach(function(x){
+  // (refonte, étape 6) les seules séances du filtre des comptes, bloc par bloc
+  Object.keys(A).forEach(function(k){var a=A[k];if(!a)return;['challenge','funded'].forEach(function(ph){if(!st2DansPortee(k,a,ph,D.P))return;((a[ph]&&a[ph].days)||[]).forEach(function(x){
     var iso=st2SeanceCompte(x,D.B,D.auj);if(!iso)return;
     var pl=parseFloat(x.pl)||0, sc=Number(x.score)||0;if(!pl&&!(sc>0)&&!x.status)return;
     var c=k+'|'+iso, o=par[c];if(!o){o=par[c]={cle:k,iso:iso,pl:0,sc:0,blk:G[k]||k};L.push(o)}
@@ -549,7 +738,8 @@ function st2SeancesSaisies(D){
 function st2Rapproche(D){
   var tr=0, cop={}, par={}, A=(D.data&&D.data.accounts)||{};
   D.Tc.forEach(function(t){tr+=Number(t.net)||0;cop[t.cle+'|'+t.date]=1});
-  Object.keys(A).forEach(function(k){var a=A[k];if(!a)return;['challenge','funded'].forEach(function(ph){((a[ph]&&a[ph].days)||[]).forEach(function(x){
+  // (refonte, étape 6) les seules séances du filtre des comptes, bloc par bloc (D.Tc est déjà filtré)
+  Object.keys(A).forEach(function(k){var a=A[k];if(!a)return;['challenge','funded'].forEach(function(ph){if(!st2DansPortee(k,a,ph,D.P))return;((a[ph]&&a[ph].days)||[]).forEach(function(x){
     var iso=st2SeanceCompte(x,D.B,D.auj);if(!iso||cop[k+'|'+iso])return;
     par[k+'|'+iso]=(par[k+'|'+iso]||0)+(parseFloat(x.pl)||0);
   })})});
@@ -754,23 +944,29 @@ function st2Donnees0(data){
   // Le monde lu (le réel, ou les comptes démo) : la page entière se calcule sur ses seuls comptes.
   var monde=st2Monde();
   data=st2Vue(data,monde);
-  // statsCalc tourne au plus trois fois : toute l'histoire, la période, la période d'avant.
-  var auj=todayISO(), Sall=st2Sc(null,monde), B=st2Bornes(st2PerEff(Sall)), D={B:B,auj:auj,data:data,monde:monde};
+  // (refonte, étape 6) Le filtre des comptes : la portée du monde lu (D.P) et les deux prédicats de statsCalc.
+  var P=st2Portee(data,monde), flt=st2PorteeFiltre(data,P);
+  // statsCalc tourne au plus trois fois : toute l'histoire, la période, la période d'avant. (Sous un filtre, la période par
+  // défaut se choisit sur tous tes comptes : changer de filtre ne change pas de période.)
+  var JT=flt?st2JoursTous(data):null;
+  var auj=todayISO(), Sall=st2Sc(null,monde,flt), B=st2Bornes(st2PerEff(JT||Sall)), D={B:B,auj:auj,data:data,monde:monde,P:P};
   D.tz=typeof sgFuseau==='function'?sgFuseau():'Europe/Paris';
   D.Sall=Sall;
-  D.S=B.de?st2Sc({de:B.de,a:B.a},monde):Sall;
-  D.S0=B.prec?st2Sc(B.prec,monde):null;
-  var tous=st2Trades(data,monde), G=st2Groupes(data);
+  D.S=B.de?st2Sc({de:B.de,a:B.a},monde,flt):Sall;
+  D.S0=B.prec?st2Sc(B.prec,monde,flt):null;
+  var tous=st2Trades(data,monde), G=st2Groupes(data), A=data.accounts||{};
   D.G=G;
   var dans=function(t,de,a){return t.date<=auj&&(!de||(t.date>=de&&t.date<=a))};
   // Les copies (l'argent) et les décisions (un trade compte une fois, son argent additionne ses copies) : des objets neufs,
-  // la mémoire de st2Trades n'est jamais modifiée.
-  D.Tc=tous.Tc.filter(function(t){return dans(t,B.de,B.a)});
+  // la mémoire de st2Trades n'est jamais modifiée. Sous un filtre, les copies retenues (le bloc de chacune : blk) — un groupe
+  // linké choisi en partie ne garde que l'argent de ses copies retenues.
+  var Tp=P==='tout'?tous.Tc:tous.Tc.filter(function(t){return st2DansPortee(t.cle,A[t.cle],t.blk,P)});
+  D.Tc=Tp.filter(function(t){return dans(t,B.de,B.a)});
   D.T=st2Decisions(D.Tc,G);
-  D.T0=B.prec?st2Decisions(tous.Tc.filter(function(t){return dans(t,B.prec.de,B.prec.a)}),G):[];
+  D.T0=B.prec?st2Decisions(Tp.filter(function(t){return dans(t,B.prec.de,B.prec.a)}),G):[];
   // Toute l'histoire (le rapport de la semaine) : calculée à la demande, une fois par rendu.
-  var Tall=null;D.nTall=tous.T.length;D.TcAll=tous.Tc;
-  Object.defineProperty(D,'Tall',{enumerable:true,configurable:true,get:function(){return Tall||(Tall=st2Decisions(tous.Tc,G))}});
+  var Tall=null;D.nTall=P==='tout'?tous.T.length:st2NbDecisions(Tp,G);D.TcAll=Tp;
+  Object.defineProperty(D,'Tall',{enumerable:true,configurable:true,get:function(){return Tall||(Tall=st2Decisions(Tp,G))}});
   D.mq=st2Marquer(D.T);st2Marquer(D.T0);
   D.J=st2Journees(D.S,D.T,auj);
   D.J0=D.S0?st2Journees(D.S0,D.T0,auj):[];
@@ -799,10 +995,11 @@ function st2Donnees0(data){
   D.cov={journees:D.J.length,seances:D.S.seances,comptes:D.S.comptes,jReleve:D.J.filter(function(j){return j.t>0}).length,
     nT:D.T.length,copies:D.Tc.length-D.T.length,seancesReleve:Object.keys(sr).length,nT0:D.T0.length};
   D.I=typeof cpIndexComptes==='function'?cpIndexComptes(data):{};
-  D.F=st2Firmes(data,B,D.S,D.I);
+  D.F=st2Firmes(data,B,D.S,D.I,P);
   // Les comptes depuis le début (la réponse de Tes comptes, quand la période n'a aucun compte terminé).
-  D.Fall=B.de?st2Firmes(data,{de:'',a:''},Sall,D.I):D.F;
-  D.vierge=!Object.keys(data.accounts||{}).length||(D.Sall.seances===0&&tous.T.length===0);
+  D.Fall=B.de?st2Firmes(data,{de:'',a:''},Sall,D.I,P):D.F;
+  // (la page vierge se lit sur tous tes comptes : un filtre sans séance, c'est une période vide, avec « Tous tes comptes »)
+  D.vierge=!Object.keys(data.accounts||{}).length||((JT?JT.seances:D.Sall.seances)===0&&tous.T.length===0);
   D.periodeVide=!D.vierge&&D.J.length===0&&D.T.length===0;
   D.cts=st2Coach(D);
   return D;
@@ -881,9 +1078,12 @@ function st2Dll(D){
   if(D._dll)return D._dll;
   var A=D.data.accounts||{}, B=D.B, auj=D.auj, out=[], parCD={}, nC=0;
   D.Tc.forEach(function(t){var k=t.cle+'|'+t.date;(parCD[k]=parCD[k]||[]).push(t)});
+  // (refonte, étape 6) les comptes et les séances du filtre des comptes, bloc par bloc
+  var P=D.P, dansB=function(k,a,ph){return st2DansPortee(k,a,ph,P)};
   Object.keys(A).forEach(function(k){
-    var a=A[k];if(!a)return;var dll=Math.abs(Number(a.dailyLoss)||0);if(!(dll>0))return;nC++;
-    ['challenge','funded'].forEach(function(ph){((a[ph]&&a[ph].days)||[]).forEach(function(x){
+    var a=A[k];if(!a)return;var dll=Math.abs(Number(a.dailyLoss)||0);if(!(dll>0))return;
+    if(!dansB(k,a,null)&&!dansB(k,a,'challenge')&&!dansB(k,a,'funded'))return;nC++;
+    ['challenge','funded'].forEach(function(ph){if(!dansB(k,a,ph))return;((a[ph]&&a[ph].days)||[]).forEach(function(x){
       // (la règle de comptage du P&L : datée, jusqu'à aujourd'hui, dans la période, jamais une séance swing en Scalping)
       var iso=st2SeanceCompte(x,B,auj);if(!iso)return;
       var pl=parseFloat(x.pl)||0, l=parCD[k+'|'+iso], bas=Math.min(0,pl), intra=false;
@@ -950,6 +1150,8 @@ function st2Constance(D){
   Object.keys(A).forEach(function(k){
     var a=A[k];if(!a||(a.state||'active')!=='active'||(dans&&!dans[k]))return;
     var ph=(a.phase||'challenge')==='funded'?'funded':'challenge', pd=a[ph]||{}, depuis='';
+    // (refonte, étape 6) le bloc d'aujourd'hui du compte, s'il est dans le filtre des comptes
+    if(!st2DansPortee(k,a,ph,D.P))return;
     if(ph==='funded'&&typeof payoutsListe==='function'){try{payoutsListe(pd).forEach(function(x){var d=String(x.date||'').slice(0,10);if(d>depuis)depuis=d})}catch(e){}}
     var par={};
     (pd.days||[]).forEach(function(x){var iso=String(x&&x.date||'').slice(0,10);if(!iso||iso>D.auj||(depuis&&iso<=depuis))return;par[iso]=(par[iso]||0)+(parseFloat(x.pl)||0)});
@@ -1272,6 +1474,8 @@ function st2Ton(v){return v>0.005?'pos':v<-0.005?'neg':'nul'}
 function st2Sens(v){return v>0.005?'hausse':v<-0.005?'baisse':'nul'}
 function st2Rendre(data){
   var h=document.getElementById('st2');if(!h)return;
+  // (refonte, étape 6) La liste des comptes ouverte se ferme : ses P&L sont ceux du rendu d'avant (un monde qui change, une saisie).
+  st2CfFermer(true);
   var fc=st2FocusCle(h);
   window._st2Larg=h.clientWidth||0;
   ST2_TIPS=[];window._st2Sc=null;
@@ -1285,8 +1489,10 @@ function st2Rendre(data){
     h.innerHTML=st2ViergeHTML(D);
   }else{
     var mob=st2Mobile();
-    h.innerHTML=st2BarreHTML(D,mob)+st2VerdictHTML(D)+st2FaireHTML(D)+st2CarteSecHTML(D)
-      +ST2_RUBS.map(function(r){return st2RubHTML(D,r.id)}).join('');
+    // (refonte, étape 6 : ce qui se calcule en dessinant — la perte max du jour, la constance, l'argent réel… — lit aussi le filtre
+    // des comptes, qui lit la firme de chaque compte : firmGroupOf mémorisé le temps du dessin, comme pour st2Donnees)
+    h.innerHTML=st2AvecCache(function(){return st2BarreHTML(D,mob)+st2VerdictHTML(D)+st2FaireHTML(D)+st2CarteSecHTML(D)
+      +ST2_RUBS.map(function(r){return st2RubHTML(D,r.id)}).join('')});
     if(typeof staLier==='function')staLier(h);
   }
   // (refonte, étape 5) les termes du jargon en vue se soulignent, une fois par partie
@@ -1312,6 +1518,10 @@ function st2FocusCle(h){
   if(a.hasAttribute('data-cs'))return {sel:'[data-cs="'+a.getAttribute('data-cs')+'"]'};
   if(a.hasAttribute('data-det'))return {sel:'[data-det="'+a.getAttribute('data-det')+'"]'};
   if(a.hasAttribute('data-rang'))return {sel:'[data-rang="'+a.getAttribute('data-rang')+'"]'};
+  // (refonte, étape 6) le bouton des comptes, la pastille du pupitre, une ligne de « un par un »
+  if(a.id==='st2-cf')return {sel:'#st2-cf'};
+  if(a.classList.contains('st2-cf-pil'))return {sel:'.st2-cf-pil'};
+  if(a.hasAttribute('data-cpt')){var cv=String(a.getAttribute('data-cpt'));return {sel:'[data-cpt="'+(window.CSS&&CSS.escape?CSS.escape(cv):cv.replace(/["\\]/g,'\\$&'))+'"]'}}
   if(a.hasAttribute('onclick'))return {sel:'[onclick="'+a.getAttribute('onclick').replace(/"/g,'\\"')+'"]'};
   var sec=a.closest('[id^="st2-b-"],section[id]');
   if(sec){var l=[].slice.call(sec.querySelectorAll('[tabindex="0"],button')), i=l.indexOf(a);if(i>=0)return {sec:sec.id,i:i}}
@@ -1583,7 +1793,8 @@ function st2Brancher(h){
     if(e.target.closest&&e.target.closest('.st2-co-gr:not(.st2-co-bars),.st2-sc,.sta-gr'))return;
     var el=e.target.closest&&e.target.closest('[data-st]');
     h._st2Deja=!!(el&&cur===el&&tip.classList.contains('on'));
-    if(!el||!h.contains(el)||(el.closest('button')&&!el.closest('button').disabled&&el.closest('button').hasAttribute('onclick'))){cache();return}
+    // (le bouton des comptes, sa pastille et une ligne de « un par un » agissent au premier toucher : pas de bulle)
+    if(!el||!h.contains(el)||(el.closest('button')&&!el.closest('button').disabled&&el.closest('button').hasAttribute('onclick'))||el.hasAttribute('data-cf')||el.hasAttribute('data-cpt')){cache();return}
     if(h._st2Deja)return;
     montre(el,'doigt');
     if(el.hasAttribute('data-kal'))tip.insertAdjacentHTML('beforeend','<em class="st2-tt-k">Touche encore pour ouvrir le jour</em>');
@@ -1639,8 +1850,13 @@ function st2Brancher(h){
     // Un rang replié fermé s'ouvre d'un clic n'importe où (hors du ⓘ, de la pastille et de ce qui se clique déjà).
     var rg=e.target.closest&&e.target.closest('.st2-repli:not(.ouv)');
     if(rg&&h.contains(rg)&&!e.target.closest('button,a,[tabindex],[data-st]')){cache();st2RangBascule(rg.id);return}
-    var b=e.target.closest&&e.target.closest('[data-nav],[data-aller],[data-kal],[data-per],[data-rub],[data-det],[data-carte],[data-sem],[data-fiche],[data-rang]');if(!b||!h.contains(b))return;
+    var b=e.target.closest&&e.target.closest('[data-nav],[data-aller],[data-kal],[data-per],[data-rub],[data-det],[data-carte],[data-sem],[data-fiche],[data-rang],[data-cf],[data-cf-k],[data-cpt]');if(!b||!h.contains(b))return;
     if(b.hasAttribute('data-rang')){cache();st2RangBascule(b.getAttribute('data-rang'));return}
+    // (refonte, étape 6) le filtre des comptes : le bouton (ou la pastille du pupitre) ouvre la liste ; « Tous tes comptes » d'une
+    // période vide ; une ligne de « un par un » filtre son compte et remonte en haut de page (cochée, elle rend tous tes comptes)
+    if(b.hasAttribute('data-cf')){cache();st2CfOuvrir(b);return}
+    if(b.hasAttribute('data-cf-k')){cache();st2CfChoisir(b.getAttribute('data-cf-k'));return}
+    if(b.hasAttribute('data-cpt')){cache();var kc=b.getAttribute('data-cpt'), D0=window._st2D;st2CfChoisir(D0&&D0.P==='c:'+kc?'tout':'c:'+kc,{haut:true});return}
     if(b.hasAttribute('data-nav')){cache();var S=st2SommDe(b.getAttribute('data-nav'));if(S)st2Aller(S.cible);return}
     if(b.hasAttribute('data-carte')){st2CarteTout();return}
     // le total d'une semaine de la carte : « Ta semaine » la montre ; « Fiche » : la fiche du compte
@@ -1660,6 +1876,8 @@ function st2Brancher(h){
     }
   });
   h.addEventListener('keydown',function(e){
+    // (refonte, étape 6) ↓ ou ↑ sur le bouton des comptes ouvre aussi sa liste
+    if((e.key==='ArrowDown'||e.key==='ArrowUp')&&e.target&&e.target.hasAttribute&&e.target.hasAttribute('data-cf')&&!document.getElementById('st2-cf-pop')){e.preventDefault();st2CfOuvrir(e.target);return}
     if(e.key!=='Enter'&&e.key!==' ')return;
     // (refonte, étape 5) Au clavier : Entrée sur ce qui porte un terme ouvre sa fiche du dictionnaire (Espace aussi, sur un
     // terme autonome, role=button) ; la carte et les boutons gardent leur rôle.
@@ -1691,10 +1909,13 @@ function st2BarreHTML(D,mob){
   // Le dock colle exactement sous la bande défilante ; son voile (::before) couvre la bande, l'espace de 8 px et les coins
   // de la barre, puis s'efface en fondu sous elle (classe st2-colle, st2Colle). Au téléphone, les rubriques suivent la
   // période, sur une seconde rangée.
-  if(mob)return '<header class="st2-tete'+(seg?' st2-tete-m':'')+'"><div class="st2-b-g"><div class="st2-b-t">'+h1+vue+'</div></div>'+seg+'</header>'
+  // (refonte, étape 6) Le bouton des comptes (#st2-cf) : à l'ordinateur, en tête de la rangée A de la barre collée ; au
+  // téléphone, dans l'en-tête, sur toute la largeur.
+  var cf=st2CfHTML(D);
+  if(mob)return '<header class="st2-tete'+(seg?' st2-tete-m':'')+'"><div class="st2-b-g"><div class="st2-b-t">'+h1+vue+'</div></div>'+seg+cf+'</header>'
     +'<div class="st2-dock"><div class="st2-barre" data-carre>'+rr+nav+'</div></div>';
   return '<header class="st2-tete st2-tete-d">'+h1+vue+seg+'</header>'
-    +'<div class="st2-dock st2-dk2"><div class="st2-barre" data-carre><div class="st2-dk-a">'+rr+'</div>'+nav+'</div></div>';
+    +'<div class="st2-dock st2-dk2"><div class="st2-barre" data-carre><div class="st2-dk-a">'+cf+rr+'</div>'+nav+'</div></div>';
 }
 /* Le sélecteur « Réel · Démo » de la page (outils/demo/demo.js) : rien pour un membre sans compte démo. */
 function st2MondeSeg(){return typeof jdMondeSegHTML==='function'?jdMondeSegHTML('stats',{cls:'st2-monde'}):''}
@@ -1703,6 +1924,19 @@ function st2DemoPil(D){
   if(!D||D.monde!=='demo')return '';
   return '<span class="st2-court ap-badge dmo-pil"'+st2Tip('<div class="a2-tt-h"><b>Démo</b></div><div>Tes comptes démo seulement : ton entraînement, sans argent réel. Tes comptes réels se lisent en « Réel ».</div>')+' tabindex="0">Démo</span>';
 }
+/* La pastille du filtre des comptes dans l'étiquette du pupitre (« Apex · 5 comptes », refonte, étape 6) : un clic ouvre la liste ;
+   sa bulle dit ce que lit la page. Rien avec « Tous tes comptes ». */
+function st2CfPil(D){
+  if(!D||!D.P||D.P==='tout')return '';
+  var lib=st2PorteeLib(D.data,D.monde,D.P), ph=ST2_PH.filter(function(x){return 'ph:'+x[0]===D.P})[0];
+  var tip='<div class="a2-tt-h"><b>'+a2E(lib)+'</b></div><div>'+(ph?'La page lit '+ph[2]+(ph[0]==='challenge'?' : celles d’un compte devenu financé y comptent aussi.':'.')
+    :'La page lit ces comptes seulement'+(D.monde==='demo'?'.':' ; « Ajouter à ma Discipline » vaut pour tous tes comptes.'))+'</div><em>Un clic : choisir d’autres comptes</em>';
+  // (le bouton porte la pastille d'Apple : une capsule de 22 px, une cible de 40 px au doigt)
+  return '<button type="button" class="st2-cf-pil" data-cf aria-haspopup="listbox" aria-expanded="false"'+st2Tip(tip)
+    +' aria-label="'+a2E('Comptes : '+lib+'. Choisir les comptes de tes statistiques')+'"><span class="st2-court ap-badge" data-casse="non">'+a2E(lib)+'</span></button>';
+}
+/* Une période vide sous un filtre des comptes : un troisième choix, « Tous tes comptes » (cahier §6.3). */
+function st2CfToutHTML(D){return D&&D.P&&D.P!=='tout'?'<button type="button" class="a2-btn" data-cf-k="tout">'+(D.monde==='demo'?'Tous tes comptes démo':'Tous tes comptes')+'</button>':''}
 /* La fenêtre « Un mois » : une grille par année, une case grise par mois, son net en vert ou en rouge. */
 function st2MoisOuvrir(btn){
   if(document.querySelector('.st2-pop')){st2MoisFermer();return}
@@ -1903,7 +2137,8 @@ function st2VerdictHTML(D){
   // Swing garde sa place) ; au téléphone, il se cache (la période est déjà dans l'étiquette).
   var mot=st2MotPer(B), fond='<span class="st2-s-mot bas" aria-hidden="true" style="--n:'+Math.max(4,mot.length)+'">'+a2E(mot)+'</span>';
   // (l'étiquette nomme le P&L de référence : « P&L de trading · 30 derniers jours »)
-  var lab='<div class="st2-s-lab"><span>P&amp;L de trading · '+(tout?'depuis le début':a2E(B.titre))+'</span>'+st2DemoPil(D)+past+'</div>';
+  // (refonte, étape 6 : la pastille du filtre des comptes, « Apex · 5 comptes » ; un clic ouvre la liste)
+  var lab='<div class="st2-s-lab"><span>P&amp;L de trading · '+(tout?'depuis le début':a2E(B.titre))+'</span>'+st2DemoPil(D)+st2CfPil(D)+past+'</div>';
   // La couverture, en une ligne : les jours, les séances et les comptes, les trades relevés (et ceux de la jumelle). Sa bulle
   // dit ce que compte chaque mot, et que la page se recalcule à chaque saisie, à l'heure de Paris (la pastille « À jour »
   // de la barre n'est plus).
@@ -1926,8 +2161,8 @@ function st2VerdictHTML(D){
     return '<section class="st2-salle t-nul vide" id="st2-verdict" aria-labelledby="st2-verdict-q st2-verdict-t" data-carre><span class="st2-sr" id="st2-verdict-q">Où j’en suis ?</span>'
       +'<div class="st2-s-c">'+fond+'<div class="st2-s-g">'+lab+'<div class="st2-net nul">$0</div>'
       +'<h2 id="st2-verdict-t" class="st2-ve-v premiere">Rien '+B.sur+'</h2>'
-      +'<div class="a2-vide st2-vide-p"><span>Aucune séance ni aucun trade sur cette période.</span>'
-      +'<div class="st2-vide-b"><button type="button" class="a2-btn" data-per="30j">Les 30 derniers jours</button><button type="button" class="a2-btn" data-per="tout">Depuis le début</button></div></div>'
+      +'<div class="a2-vide st2-vide-p"><span>Aucune séance ni aucun trade sur cette période'+(D.P&&D.P!=='tout'?', pour « '+a2E(st2PorteeLib(D.data,D.monde,D.P))+' »':'')+'.</span>'
+      +'<div class="st2-vide-b"><button type="button" class="a2-btn" data-per="30j">Les 30 derniers jours</button><button type="button" class="a2-btn" data-per="tout">Depuis le début</button>'+st2CfToutHTML(D)+'</div></div>'
       +poche+cov+'</div>'
       +'<div class="st2-s-d"><div class="st2-sc vide"><span>'+st2Ico('courbe')+'Aucun jour tradé '+B.sur+'</span></div><div class="st2-cb vide" aria-hidden="true"></div></div></div></section>';
   }
@@ -2472,7 +2707,7 @@ function st2DetHTML(id,lab,html){
 /* Une rubrique sans rien à lire sur la période : la raison, et les deux périodes qui ont des données. */
 function st2VideRub(D,txt,sous){
   return '<div class="a2-vide st2-vide-r">'+st2Ico('cal')+'<b>'+txt+'</b>'+(sous?'<span>'+sous+'</span>':'')
-    +'<div class="st2-vide-b"><button type="button" class="a2-btn" data-per="30j">Les 30 derniers jours</button><button type="button" class="a2-btn" data-per="tout">Depuis le début</button></div></div>';
+    +'<div class="st2-vide-b"><button type="button" class="a2-btn" data-per="30j">Les 30 derniers jours</button><button type="button" class="a2-btn" data-per="tout">Depuis le début</button>'+st2CfToutHTML(D)+'</div></div>';
 }
 /* Les relevés manquent : ce qu'ils allumeraient ici. */
 function st2SansTradesHTML(D,quoi){
@@ -2562,6 +2797,11 @@ function st2CarteSecHTML(D){
     if(c.m){if(c.m.payout.length)bits.push(a2Plur(c.m.payout.length,'payout'));if(c.m.valide.length)bits.push(a2Plur(c.m.valide.length,'validé','validés'));if(c.m.crame.length)bits.push(a2Plur(c.m.crame.length,'cramé','cramés'))}
     return t+' · '+bits.join(' · ');
   };
+  // (refonte, étape 6) Une case ouvre le jour dans le calendrier avec sa portée à lui (rien ne change KAL.portee) : sous un filtre
+  // des comptes, sa bulle le dit.
+  var kalNote='';
+  if(D.P&&D.P!=='tout'){var kp='tout';try{kp=typeof kalPorteeDe==='function'?kalPorteeDe(D.monde,(D.data&&D.data.accounts)||{}):'tout'}catch(e){kp='tout'}
+    kalNote=' '+(kp==='tout'?'Le calendrier montre tous tes comptes.':'Le calendrier garde sa propre portée.')}
   var tip=function(c){
     var d=new Date(c.iso+'T12:00:00'), h='<div class="a2-tt-h"><b>'+st2Cap(ST2_JOURS[d.getDay()])+' '+st2Jj(d)+' '+A2_MOIS_L[d.getMonth()]+'</b></div>';
     if(c.x)h+='<div class="st2-tt-v '+st2Sgn(c.x.v)+'">'+st2M(c.x.v,true)+'</div><div>'+(c.ps?a2Plur(c.ps,'séance'):'')+(c.x.t?(c.ps?' · ':'')+a2Plur(c.x.t,'trade'):'')+(c.x.n>1?' · '+a2Plur(c.x.n,'compte'):'')+'</div>';
@@ -2571,7 +2811,7 @@ function st2CarteSecHTML(D){
       if(c.m.valide.length)h+='<div class="st2-tt-j">Validé : '+c.m.valide.map(a2E).join(', ')+'</div>';
       if(c.m.crame.length)h+='<div class="st2-tt-j">Cramé : '+c.m.crame.map(a2E).join(', ')+'</div>';
     }
-    if(c.x)h+='<em>Un clic ouvre le jour dans le calendrier.</em>';
+    if(c.x)h+='<em>Un clic ouvre le jour dans le calendrier.'+kalNote+'</em>';
     return h;
   };
   var cel1=function(c,ri,ci){
@@ -2658,7 +2898,19 @@ function st2CarteTouche(e,c){
 function st2Arg(D){
   if(D._arg!==undefined)return D._arg;
   if(D.monde==='demo'||typeof staDonnees!=='function')return D._arg=null;
-  return D._arg=staDonnees(D.data,D.B,D.auj,{f:staFiltreMode(D.data,'scalping'),trading:D.EJ.net,quoi:'séances'});
+  var f0=staFiltreMode(D.data,'scalping');
+  // (refonte, étape 6) Le filtre des comptes : les lignes qui nomment ses comptes (staFiltreComptes) ; « Sur tes comptes » reste le
+  // P&L du pupitre. Une comptabilité qui a des lignes, aucune pour ces comptes : rien sur la période, pas « comptabilité vide ».
+  var Fc=D.P&&D.P!=='tout'&&typeof staFiltreComptes==='function'?staFiltreComptes(D.data,D.P,f0):null;
+  if(!Fc)return D._arg=staDonnees(D.data,D.B,D.auj,{f:f0,trading:D.EJ.net,quoi:'séances'});
+  var A=staDonnees(D.data,D.B,D.auj,{f:Fc.f,part:Fc.part,trading:D.EJ.net,quoi:'séances'});
+  var ac=D.data.accounting||{}, ok=function(r){var i=staIso(r);return staOk(i)&&i<=D.auj&&(!f0||f0(r))};
+  if(A.vide&&((Array.isArray(ac.payouts)?ac.payouts:[]).some(function(r){return ok(r)&&!(r&&r.attente)})||(Array.isArray(ac.expenses)?ac.expenses:[]).some(ok)))A.vide=false;
+  // Les lignes de la période qui ne nomment aucun compte, que le filtre écarte : la ligne grise sous les quatre chiffres.
+  var dans=function(r){var i=staIso(r);return (!D.B.de||i>=D.B.de)&&i<=(D.B.a||D.auj)};
+  A.horsFiltre=(Array.isArray(ac.payouts)?ac.payouts:[]).filter(function(r){return ok(r)&&!(r&&r.attente)&&dans(r)&&Fc.sans(r)}).length
+    +(Array.isArray(ac.expenses)?ac.expenses:[]).filter(function(r){return ok(r)&&dans(r)&&Fc.sans(r)}).length;
+  return D._arg=A;
 }
 function st2RubArgent(D){
   var A=st2Arg(D);if(!A)return '';
@@ -2690,11 +2942,12 @@ function st2AxeDates(de,a,ancre){
 }
 /* Une semaine, du lundi au dimanche (rapLundi, rapIso : index.html) : ses jours, son P&L, son meilleur et son pire jour, son
    meilleur quart d'heure. dec : en semaines depuis la semaine en cours. */
-function st2SemCalc(data,dec,Tall){
+function st2SemCalc(data,dec,Tall,P){
   var L=rapLundi(dec), jours=[], par={};
   for(var i=0;i<7;i++){var d=new Date(L);d.setDate(L.getDate()+i);var j={iso:rapIso(d),w:i,v:0,s:0,n:0,t:0,g:0,cpt:{}};jours.push(j);par[j.iso]=j}
   var de=jours[0].iso, a=jours[6].iso, A=data.accounts||{};
-  Object.keys(A).forEach(function(k){var acc=A[k];if(!acc)return;['challenge','funded'].forEach(function(ph){
+  // (refonte, étape 6 : P, le filtre des comptes — ses séances, bloc par bloc ; Tall : ses trades)
+  Object.keys(A).forEach(function(k){var acc=A[k];if(!acc)return;['challenge','funded'].forEach(function(ph){if(!st2DansPortee(k,acc,ph,P))return;
     ((acc[ph]&&acc[ph].days)||[]).forEach(function(x){if(x&&x.sw&&typeof x.sw==='object')return;var j=par[String(x.date||'').slice(0,10)];if(!j)return;j.v+=parseFloat(x.pl)||0;j.s++;j.cpt[k]=1});
   })});
   var T=(Tall||[]).filter(function(t){return t.date>=de&&t.date<=a});
@@ -2763,14 +3016,15 @@ function st2SemaineBloc(D){
   rapSem=dec;
   // (les décisions des deux semaines lues, pas celles de toute l'histoire)
   var de2=st2Dec(lundi,-7), a2=st2Dec(lundi,6), Tw=D.TcAll?st2Decisions(D.TcAll.filter(function(t){return t.date>=de2&&t.date<=a2}),D.G):D.Tall;
-  var R=st2SemCalc(data,dec,Tw), P=st2SemCalc(data,dec-1,Tw);
+  var R=st2SemCalc(data,dec,Tw,D.P), P=st2SemCalc(data,dec-1,Tw,D.P);
   var d0=new Date(R.de+'T12:00:00'), d1=new Date(R.a+'T12:00:00');
   var per='Du lundi '+st2Jj(d0)+(d0.getMonth()!==d1.getMonth()?' '+A2_MOIS_L[d0.getMonth()]+(d0.getFullYear()!==d1.getFullYear()?' '+d0.getFullYear():''):'')
     +' au dimanche '+st2Jj(d1)+' '+A2_MOIS_L[d1.getMonth()]+(d1.getFullYear()!==+auj.slice(0,4)?' '+d1.getFullYear():'');
   var nav='<div class="st2-se-nav"><button type="button" class="a2-btn st2-rond" aria-label="Semaine précédente" onclick="st2Sem(-1)"'+(i<=0?' disabled':'')+'>‹</button>'
     +'<button type="button" class="a2-btn st2-rond" aria-label="Semaine suivante" onclick="st2Sem(1)"'+(i>=L.length-1?' disabled':'')+'>›</button></div>';
-  // (en démo, rien ne se partage dans la Communauté : pas de « Partager »)
-  var part=D.monde==='demo'?'':'<button type="button" class="a2-btn st2-part" aria-label="Partager cette semaine dans la Communauté" onclick="rapPartager()">'+st2Ico('partage')+'<span>Partager</span></button>';
+  // (en démo, rien ne se partage dans la Communauté : pas de « Partager » ; sous un filtre des comptes non plus — ce qui se
+  // publie est toujours la semaine entière, rapCalc, refonte, étape 6)
+  var part=D.monde==='demo'||(D.P&&D.P!=='tout')?'':'<button type="button" class="a2-btn st2-part" aria-label="Partager cette semaine dans la Communauté" onclick="rapPartager()">'+st2Ico('partage')+'<span>Partager</span></button>';
   var lec='Semaine du '+st2JourCourt(lundi), lecSr='', corps;
   if(!R.act){corps='<p class="st2-mini-p">Aucune séance cette semaine.</p>'}
   else{
@@ -3370,18 +3624,20 @@ function st2ParalBloc(D,V){
 }
 
 /* ─── 12. Les comptes : les issues, les prop firms (leurs calculs) ─── */
-function st2Issues(data,B,I){
+function st2Issues(data,B,I,P){
   var A=data.accounts||{}, out=[], auj=todayISO();
   var dans=function(iso){iso=String(iso||'').slice(0,10);return !!iso&&iso<=auj&&(!B.de||(iso>=B.de&&iso<=B.a))};
   Object.keys(A).forEach(function(k){
     var a=A[k];if(!a)return;
-    var ph=typeof dscPhaseDe==='function'?dscPhaseDe(a):(a.phase||'challenge'), net=0, nS=0, conc=!B.de;
-    ['challenge','funded'].forEach(function(p){var pd=a[p];if(!pd)return;
+    // (refonte, étape 6) Le filtre des comptes : ses séances bloc par bloc ; le compte lui-même (sa phase d'aujourd'hui).
+    var cOK=st2DansPortee(k,a,null,P);
+    var ph=typeof dscPhaseDe==='function'?dscPhaseDe(a):(a.phase||'challenge'), net=0, nS=0, conc=!B.de&&cOK;
+    ['challenge','funded'].forEach(function(p){var pd=a[p];if(!pd||!st2DansPortee(k,a,p,P))return;
       // Les mêmes séances que le P&L de la période (st2SeanceCompte) : la somme des comptes rejoint le pupitre.
       (pd.days||[]).forEach(function(x){if(st2SeanceCompte(x,B,auj)){net+=parseFloat(x.pl)||0;nS++}});
       if(!conc&&typeof payoutsListe==='function')payoutsListe(pd).forEach(function(x){if(dans(x.date))conc=true});
     });
-    if(!conc&&(nS||dans(a.createdAt)||dans(a.passedAt)||dans(a.blownAt)||(a.payoutSorti&&dans(a.payoutAt))))conc=true;
+    if(!conc&&(nS||(cOK&&(dans(a.createdAt)||dans(a.passedAt)||dans(a.blownAt)||(a.payoutSorti&&dans(a.payoutAt))))))conc=true;
     if(!conc)return;
     var nm=typeof nomCompte==='function'?nomCompte(a):k;
     var ix=I[String(k).toLowerCase()]||I[String(nm).toLowerCase()]||{};
@@ -3397,8 +3653,8 @@ function st2Issues(data,B,I){
   });
   return out;
 }
-function st2Firmes(data,B,S,I){
-  var C=st2Issues(data,B,I), G={};
+function st2Firmes(data,B,S,I,P){
+  var C=st2Issues(data,B,I,P), G={};
   C.forEach(function(o){
     var g=o.firme?firmGroupOf(o.firme):'—';
     var f=G[g]=G[g]||{cle:g,nom:o.firme||'',n:0,val:0,cram:0,cramC:0,cramF:0,cours:0,paye:0,net:0,nS:0,comptes:[]};
@@ -3482,12 +3738,20 @@ function st2ParCompteBloc(D){
   var vus=ST2.cptTout?C:C.slice(0,lim);
   var etat=function(o){return o.val?'validé':o.cram?'cramé':o.paye?'payé':'en cours'};
   var tai=function(o){return o.taille?(o.taille>=1000?Math.round(o.taille/1000)+'K':String(o.taille)):''};
+  // (refonte, étape 6 — cahier §6.6) Une ligne : un bouton qui applique le filtre de ce compte et remonte en haut de page (sa
+  // bulle et son libellé : « Voir les statistiques de ce compte » ; cochée sous ce filtre, elle rend tous tes comptes), puis
+  // « Fiche », à côté (jamais un bouton dans un autre).
   var ligne=function(o){
     var sub=(o.firme?a2FirmeTxt(o.firme):(dm?'Compte libre':'Sans prop firm'))+(tai(o)?' · '+tai(o):'')+' · '+a2Plur(o.nS,'séance');
-    return '<li class="st2-pc-r">'+(o.firme?(fLogo(o.firme,'st2-lg')||'<span class="jd-flogo st2-lg vide"></span>'):'<span class="jd-flogo st2-lg vide"></span>')
+    var on=D.P==='c:'+o.cle, quoi=on?'Revenir à tous tes comptes':'Voir les statistiques de ce compte';
+    return '<li class="st2-pc-r'+(on?' on':'')+'"><button type="button" class="st2-pc-b" data-cpt="'+a2E(o.cle)+'" aria-pressed="'+on+'"'
+      +st2Tip('<div class="a2-tt-h"><b>'+a2E(o.nom)+'</b></div><div>'+quoi+'.</div>')
+      +' aria-label="'+a2E(o.nom+', '+sub+', '+(o.nS?st2M(o.net,true):'aucune séance')+', '+etat(o)+'. '+quoi)+'">'
+      +(o.firme?(fLogo(o.firme,'st2-lg')||'<span class="jd-flogo st2-lg vide"></span>'):'<span class="jd-flogo st2-lg vide"></span>')
       +'<span class="st2-pc-n"><b data-casse="non">'+a2E(o.nom)+'</b><em>'+a2E(sub)+'</em></span>'
       +'<b class="st2-pc-v '+st2Sgn(o.net)+'">'+(o.nS?st2M(o.net,true):'—')+'</b>'
       +'<span class="st2-pc-e ap-badge">'+etat(o)+'</span>'
+      +(on?'<i class="st2-pc-ok" aria-hidden="true">'+(typeof jdSF==='function'?jdSF('checkmark'):'')+'</i>':'')+'</button>'
       +'<button type="button" class="a2-btn st2-pc-f" data-fiche="'+a2E(o.cle)+'" aria-label="'+a2E('Ouvrir la fiche de '+o.nom)+'">Fiche</button></li>';
   };
   var PH=dm?[['','']]:[['challenge','Challenges'],['funded','Financés'],['live','Live']];
@@ -3512,7 +3776,7 @@ function st2ParCompteBloc(D){
   var plus=n>0?'<div class="st2-pc-pied"><button type="button" class="a2-lien st2-lien" aria-expanded="'+(ST2.cptTout?'true':'false')+'" onclick="st2CptTout()">'
     +(ST2.cptTout?'Replier':n===1?'Voir l’autre compte':'Voir les '+n+' autres comptes')+'</button></div>':'';
   return st2BlocHTML({id:'st2-b-parcompte',ico:'compte',titre:'Tes comptes, un par un',lec:lec,cls:'st2-b-pc',
-    lecX:['Le P&amp;L de chaque compte '+B.sur+', lu dans ses séances comme le pupitre : additionnés, ils font ton P&amp;L de trading ('+st2M(D.EJ.net,true)+').','« Fiche » ouvre le compte.'],
+    lecX:['Le P&amp;L de chaque compte '+B.sur+', lu dans ses séances comme le pupitre : additionnés, ils font ton P&amp;L de trading ('+st2M(D.EJ.net,true)+').','Un clic sur une ligne : les statistiques de ce compte ; « Fiche » ouvre le compte.'],
     corps:'<div class="st2-pcs">'+h+'</div>'+plus});
 }
 /* 12.1 Les issues : challenges validés, financés payés, Live payés. Une période qui n'a tranché aucun compte : les anneaux

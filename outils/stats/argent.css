@@ -62,3 +62,6 @@
 }
 html.v2-calme #st2 .sta-b rect{animation:none!important}
 @media (prefers-reduced-motion:reduce){#st2 .sta-b rect{animation:none!important}}
+/* (refonte, étape 6) Sous un filtre des comptes : les lignes de la comptabilité qui ne nomment aucun compte, en une ligne grise
+   sous les quatre chiffres (elles restent dans « Tous tes comptes ») */
+#st2 p.sta-hors{margin:10px 6px 0;font-size:13px;line-height:1.5;color:var(--st2-mu)}

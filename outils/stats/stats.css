@@ -1201,7 +1201,7 @@ html.v2-calme #st2 :is(.st2-sc .ligne,.st2-co-l){stroke-dasharray:none!important
 #st2 .st2-pcs{display:flex;flex-direction:column;gap:10px;margin-top:10px}
 #st2 h4.st2-pc-h{display:flex;align-items:center;gap:7px;margin:0 0 5px 4px;font-size:11.5px;font-weight:650;letter-spacing:.05em;text-transform:uppercase;color:rgba(235,235,245,.5)}
 #st2 ul.st2-pc-l{margin:0;padding:0;list-style:none;border-radius:16px;overflow:hidden;background:#141416;border:1px solid var(--st2-enc-b)}
-#st2 li.st2-pc-r{display:grid;grid-template-columns:32px minmax(0,1fr) auto auto auto;align-items:center;gap:12px;min-height:46px;padding:6px 14px}
+#st2 li.st2-pc-r{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;min-height:46px;padding:0 14px 0 0;transition:background .18s}
 #st2 li.st2-pc-r+li.st2-pc-r{border-top:1px solid var(--st2-filet)}
 #st2 .st2-pc-n{display:flex;flex-direction:column;gap:2px;min-width:0}
 #st2 .st2-pc-n>b{font-size:14px;font-weight:650;color:#F4F4F6;overflow-wrap:anywhere}
@@ -1212,14 +1212,6 @@ html.v2-calme #st2 :is(.st2-sc .ligne,.st2-co-l){stroke-dasharray:none!important
 #st2 button.st2-pc-f{min-height:30px;padding:0 13px;font-size:12.5px}
 @media (max-width:860px){#st2 button.st2-pc-f{min-height:40px}}
 #st2 .st2-pc-pied{display:flex;justify-content:center;margin-top:8px}
-@media (max-width:640px){
-  #st2 li.st2-pc-r{grid-template-columns:32px minmax(0,1fr) auto;grid-template-areas:"lg nm v" "lg e f";row-gap:6px;padding:10px 12px}
-  #st2 li.st2-pc-r>.jd-flogo{grid-area:lg;align-self:start}
-  #st2 li.st2-pc-r>.st2-pc-n{grid-area:nm}
-  #st2 li.st2-pc-r>b.st2-pc-v{grid-area:v;min-width:0}
-  #st2 li.st2-pc-r>.st2-pc-e{grid-area:e;justify-self:start}
-  #st2 li.st2-pc-r>button.st2-pc-f{grid-area:f;justify-self:end}
-}
 /* ce que deviennent tes comptes, côte à côte avec ta perte max du jour : la ligne de la période sous les anneaux */
 #st2 .st2-duo .st2-rings{flex-wrap:nowrap;justify-content:space-around;gap:8px}
 #st2 .st2-duo .st2-ring{flex:1 1 0;max-width:34%;padding:6px 4px 8px}
@@ -1354,3 +1346,79 @@ html.v2-calme #st2 :is(.st2-sc .ligne,.st2-co-l){stroke-dasharray:none!important
   #st2 .st2-rg-b::after{inset:-8px -12px -4px}
   #st2 .st2-repli>p.st2-lec{margin-top:2px;font-size:13px;line-height:1.42}
 }
+
+/* ══ Le filtre des comptes, des prop firms et des phases, et le P&L par compte (refonte des statistiques, étape 6) ══
+   Des classes que seul « Mes trades » émet (st2-cf, st2-cf-pil, st2-pc-b, st2-pc-ok ; la liste .st2-cf-pop vit hors de #st2) : le
+   Swing a son propre filtre (.sws-cf), le même dessin. */
+/* Le bouton des comptes : une capsule grise d'Apple (le symbole du choix, son nom, le chevron) qui ouvre sa liste ; à
+   l'ordinateur en tête de la rangée A de la barre collée (la période passe dessous quand la place manque) */
+#st2 .st2-dk-a{flex-wrap:wrap;row-gap:6px}
+#st2 .st2-cf{all:unset;box-sizing:border-box;flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;height:36px;max-width:300px;min-width:0;padding:0 13px 0 7px;border-radius:999px;cursor:pointer;
+  font-size:13px;font-weight:600;color:#EDEDF0;background:rgba(118,118,128,.24);border:0;transition:background .2s}
+#st2 .st2-cf:hover{background:rgba(118,118,128,.34)}
+#st2 .st2-cf:focus-visible{outline:2px solid rgba(255,255,255,.6);outline-offset:2px}
+#st2 .st2-cf[aria-expanded="true"]{background:rgba(118,118,128,.4)}
+#st2 .st2-cf-l{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#st2 .st2-cf-ch{flex:0 0 auto;width:7px;height:7px;margin:0 2px 3px 2px;border-right:1.7px solid rgba(235,235,245,.62);border-bottom:1.7px solid rgba(235,235,245,.62);transform:rotate(45deg);transition:transform .2s}
+#st2 .st2-cf[aria-expanded="true"] .st2-cf-ch{transform:translateY(3px) rotate(-135deg)}
+/* le symbole d'un choix : une tuile grise d'Apple au symbole blanc, ou le logo de la firme */
+.st2-cf-i{flex:0 0 auto!important;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:7px;background:#3A3A3C;color:#fff}
+.st2-cf-i svg{width:14px;height:14px}
+#st2 .jd-flogo.st2-cf-lg,.st2-cf-pop .jd-flogo.st2-cf-lg{width:22px!important;height:22px!important;flex:0 0 22px!important;border-radius:7px!important;overflow:hidden}
+/* la pastille du filtre, dans l'étiquette du pupitre : la capsule d'Apple ; un clic ouvre la liste */
+#st2 button.st2-cf-pil{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;flex:0 0 auto;margin-left:4px;cursor:pointer;border-radius:999px}
+#st2 button.st2-cf-pil>.st2-court{margin:0;cursor:pointer;transition:background .2s}
+#st2 button.st2-cf-pil:hover>.st2-court,#st2 button.st2-cf-pil[aria-expanded="true"]>.st2-court{background:#3A3A3C}
+#st2 button.st2-cf-pil:focus-visible{outline:2px solid rgba(255,255,255,.6);outline-offset:2px}
+/* La liste des comptes : le verre épais des menus d'Apple (jd-cf-pop), en groupes ; elle défile dans sa hauteur */
+.st2-cf-pop{width:340px;padding:6px!important;font-family:var(--ap-font,-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif);color:#EDEDF0;font-variant-numeric:tabular-nums}
+.st2-cf-pop .st2-cf-g{padding:10px 10px 4px;font-size:11.5px;font-weight:600;color:rgba(235,235,245,.6)}
+.st2-cf-pop .st2-cf-g:first-child{padding-top:6px}
+.st2-cf-pop .st2-cf-sg{padding:6px 10px 2px;font-size:11px;font-weight:500;color:rgba(235,235,245,.45)}
+.st2-cf-pop button.st2-cf-o{min-height:50px;gap:11px;padding:7px 10px}
+.st2-cf-pop .st2-cf-o .st2-cf-i,.st2-cf-pop .st2-cf-o .jd-flogo.st2-cf-lg{width:30px!important;height:30px!important;flex:0 0 30px!important;border-radius:9px!important}
+.st2-cf-pop .st2-cf-o .st2-cf-i svg{width:17px;height:17px}
+.st2-cf-pop .st2-cf-t{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1 1 auto}
+.st2-cf-pop .st2-cf-t>b{font-size:13.5px;font-weight:600;color:#F4F4F6;overflow-wrap:anywhere}
+.st2-cf-pop .st2-cf-t>em{font-style:normal;font-size:11.5px;line-height:1.35;color:rgba(235,235,245,.6)}
+.st2-cf-pop .st2-cf-t>em b{font-weight:600}
+.st2-cf-pop b.st2-up{color:#30D158}
+.st2-cf-pop b.st2-dn{color:#FF453A}
+/* la coche du choix en vigueur : blanche (jamais l'or des listes d'autrefois) */
+.st2-cf-pop button.st2-cf-o>i.st2-cf-ok{flex:0 0 16px;display:inline-grid;place-items:center;width:16px;height:16px;color:#fff}
+.st2-cf-pop button.st2-cf-o>i.st2-cf-ok svg{width:15px;height:15px}
+.st2-cf-pop button.st2-cf-o:focus-visible{outline:2px solid rgba(255,255,255,.55);outline-offset:-2px}
+/* Tes comptes, un par un : la ligne est un bouton (le filtre de ce compte), « Fiche » à côté ; la ligne du compte filtré cochée */
+#st2 li.st2-pc-r:has(>button.st2-pc-b:hover){background:rgba(255,255,255,.045)}
+#st2 button.st2-pc-b{all:unset;box-sizing:border-box;min-width:0;display:grid;grid-template-columns:32px minmax(0,1fr) auto auto;align-items:center;gap:12px;min-height:46px;padding:6px 0 6px 14px;cursor:pointer}
+#st2 button.st2-pc-b:has(>.st2-pc-ok){grid-template-columns:32px minmax(0,1fr) auto auto 16px}
+#st2 button.st2-pc-b:focus-visible{outline:2px solid rgba(255,255,255,.6);outline-offset:-2px;border-radius:12px}
+#st2 i.st2-pc-ok{display:inline-grid;place-items:center;width:16px;height:16px;color:#fff}
+#st2 i.st2-pc-ok svg{width:15px;height:15px}
+@media (max-width:860px){
+  #st2 .st2-cf{min-height:40px;height:40px}
+  #st2 button.st2-cf-pil{min-height:40px;min-width:40px;margin-top:-9px;margin-bottom:-9px}
+}
+@media (max-width:640px){
+  /* au téléphone, le bouton des comptes dans l'en-tête, sur toute la largeur (44 px) ; la liste en feuille au bas de l'écran */
+  #st2 .st2-tete>.st2-cf{display:flex;width:100%;max-width:none;height:44px;padding:0 16px 0 9px;font-size:14px}
+  #st2 .st2-tete:not(.st2-tete-m)>.st2-cf{margin-top:10px}
+  #st2 .st2-tete>.st2-cf>.st2-cf-l{flex:1 1 auto}
+  .st2-cf-pop{left:8px!important;right:8px!important;top:auto!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;width:auto!important;max-height:72vh!important}
+  .st2-cf-pop button.st2-cf-o{min-height:54px}
+  /* une ligne de « un par un » sur deux rangées (le nom et le P&L ; la firme, les séances et l'état), 56 px au moins ; « Fiche » en
+     bouton de 40 × 40 */
+  #st2 li.st2-pc-r{padding:0 10px 0 0;gap:8px}
+  #st2 button.st2-pc-b{grid-template-columns:30px minmax(0,1fr) auto;grid-template-areas:"lg nm v" "lg sb e";column-gap:10px;row-gap:3px;min-height:56px;padding:8px 0 8px 10px}
+  #st2 button.st2-pc-b:has(>.st2-pc-ok){grid-template-columns:30px minmax(0,1fr) auto 16px;grid-template-areas:"lg nm v ok" "lg sb e ok"}
+  #st2 button.st2-pc-b>.jd-flogo{grid-area:lg;align-self:start;width:30px;height:30px}
+  #st2 button.st2-pc-b>.st2-pc-n{display:contents}
+  #st2 button.st2-pc-b>.st2-pc-n>b{grid-area:nm;align-self:end}
+  #st2 button.st2-pc-b>.st2-pc-n>em{grid-area:sb;align-self:start}
+  #st2 button.st2-pc-b>b.st2-pc-v{grid-area:v;min-width:0;align-self:end}
+  #st2 button.st2-pc-b>.st2-pc-e{grid-area:e;justify-self:end;align-self:start}
+  #st2 button.st2-pc-b>.st2-pc-ok{grid-area:ok}
+  #st2 li.st2-pc-r>button.st2-pc-f{width:40px;min-width:40px;height:40px;min-height:40px;padding:0;justify-content:center;font-size:11.5px}
+}
+@media (prefers-reduced-motion:reduce){.st2-cf-pop{animation:none!important}}
+html.v2-calme .st2-cf-pop{animation:none!important}

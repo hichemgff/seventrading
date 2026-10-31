@@ -426,9 +426,13 @@ ok(org.rubs.join()===RUBS.map(r=>'st2-'+r).join()&&org.onglets===0,'les cinq rub
 // et ta poche, le second Par prop firm) ; la pastille « À jour » et sa couverture non plus.
 const reg=await p.evaluate(R=>({ret:R.filter(id=>document.getElementById(id)),aj:!!document.querySelector('#st2 .st2-ajour,#st2 .st2-cov0'),
   tete:(()=>{const e=document.querySelector('#st2>header.st2-tete');return !!e&&!!e.querySelector('h1.st2-t')&&!!e.querySelector('.stm-vue')&&(innerWidth<=640||e.classList.contains('st2-tete-d'))})(),
-  dock:(()=>{const d=document.querySelector('#st2>.st2-dock');return !!d&&(innerWidth<=640||d.classList.contains('st2-dk2')&&!!d.querySelector('.st2-dk-a [data-per]')&&!d.querySelector('.st2-dk-a .st2-nav'))})()}),RETIRES);
+  dock:(()=>{const d=document.querySelector('#st2>.st2-dock');return !!d&&(innerWidth<=640||d.classList.contains('st2-dk2')&&!!d.querySelector('.st2-dk-a [data-per]')&&!d.querySelector('.st2-dk-a .st2-nav'))})(),
+  // (refonte, étape 6) le bouton des comptes : en tête de la rangée A à l'ordinateur, dans l'en-tête au téléphone
+  cf:innerWidth<=640?!!document.querySelector('#st2>header.st2-tete>#st2-cf.st2-cf[aria-haspopup=listbox]')&&!document.querySelector('#st2>.st2-dock #st2-cf')
+    :!!document.querySelector('#st2>.st2-dock .st2-dk-a>#st2-cf.st2-cf[aria-haspopup=listbox]:first-child')}),RETIRES);
 ok(!reg.ret.length&&!reg.aj,'le registre : '+RETIRES.join(', ')+' et « À jour » ne sont plus dans la page'+(reg.ret.length?' — encore là : '+reg.ret.join(', '):''));
 ok(reg.tete&&reg.dock,'l’en-tête (le titre, « Mes trades · Le marché ») ne colle pas ; la barre collée'+(W>640?' a deux rangées : la période, puis le sommaire':''));
+ok(reg.cf,'le bouton des comptes (« Tous tes comptes ») : '+(W>640?'en tête de la rangée A de la barre collée, devant la période':'dans l’en-tête, hors de la barre collée'));
 ok(org.h1===1&&org.h2,'un seul h1, chaque section a son h2');
 // Les plaques au style Apple : ni liseré du haut, ni lueur, ni sol, ni mot géant (un seul mot géant : celui du pupitre).
 ok(await p.evaluate(()=>{const P=[...document.querySelectorAll('#st2 .st2-pl,#st2 .st2-bloc,#st2 .st2-ct')];
