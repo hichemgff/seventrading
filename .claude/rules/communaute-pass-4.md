@@ -1,10 +1,11 @@
 ---
 paths:
-  - "outils/communaute/{pass,pass-donnees,pass-cosmetiques,pass-3d,pass-marche,pass-carte,pass-cles,mentions}.*"
+  - "outils/communaute/{pass,pass-donnees,pass-cosmetiques,pass-3d,pass-marche,pass-carte,pass-cles,pass-admin,mentions}.*"
   - "outils/tests/pass.mjs"
   - "outils/tests/passdemo.mjs"
   - "outils/tests/passmarche.mjs"
   - "outils/tests/passcles.mjs"
+  - "outils/tests/passadmin.mjs"
   - "outils/tests/mentions.mjs"
 ---
 # Le Pass de la Communauté (partie 4) : les travaux, les insignes, la fin de saison, l'intégration
@@ -236,3 +237,14 @@ chiffres sans la synchro et avec, « Trouver d'autres avatars » vers le marché
 
 - Un objet déposé au marché, « En vente » dans le Trésor ; « N annonces au marché dès Δ … » dans l'aperçu d'un objet qu'on n'a pas.
 - Publier le fichier complet des règles (`marche`, `marcheOffres`, `passCles`) : `outils/tests/regles/firestore.rules`.
+
+## La réserve des créateurs (`outils/communaute/pass-admin.js`, préfixe `psa` ; 31 octobre 2026)
+
+Demande de l'utilisateur : « mets les deltas au max pour hichemgff@gmail.com et eyniss.bouzned@gmail.com, pour qu'on puisse payer
+tout et que je puisse tout tester ». `psEtat` est enveloppé : sur ces deux comptes seulement (`psaCompte` : l'adresse de
+`currentUser` en minuscules, une adresse Gmail lue sans ses points ni sa « +étiquette » — `PSA_COMPTES`), dès que le solde passe sous
+`PSA_SEUIL` (500 000), `psaRemplir` le remonte à `PSA_MAX` (1 000 000) par `psDonner` — une ligne « Réserve des créateurs (essais) »
+au Grand Livre (`k:'createurs'`) — puis `psSauver`. Jamais dans la vue admin d'un membre (`adminVueActive`), jamais pour un autre
+compte ; les deltas ne sont pas publiés (`psPublic`) : les autres membres n'en voient rien, l'alpha et le Classement ne bougent pas.
+Un achat au marché paie bien le vendeur (des deltas réels pour lui). Pour la couper : vider `PSA_COMPTES`. Test : `passadmin.mjs`.
+
