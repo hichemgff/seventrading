@@ -1,9 +1,11 @@
 // Le Pass de la Communauté : un mois d'octobre de trader (bilans de Discipline, équations posées, séances notées, un challenge
 // validé) pour le trader de démonstration, et le Pass publié des autres traders de la Communauté simulée (sfmock.mjs).
-//   await passDemo(p)  — après empireGros(p) et communaute(p)
+//   await passDemo(p)  — après empireGros(p) et communaute(p) ; passDemo(p,{seulPublic:true}) : seulement le Pass publié des autres
+//   (sccl.mjs : les insignes et « Les champions de l'alpha » sans toucher aux données du trader)
 export async function passDemo(p,o={}){
   await p.evaluate((o)=>{
     const d=getUserData(), pad=n=>String(n).padStart(2,'0');
+    if(!o.seulPublic){
     d.risk=d.risk||{};d.risk.days=d.risk.days||{};
     d.risk.regles=[{id:'rg1',label:'Pas de revenge trading',desc:'',accounts:[],jours:[]},{id:'rg2',label:'Journal de trading rempli',desc:'',accounts:[],jours:[]}];
     d.rituals=d.rituals||{};
@@ -20,6 +22,7 @@ export async function passDemo(p,o={}){
       if(A&&j%3===0)A.challenge.days.push({date:iso,pl:120+j*10,score:8,notes:'Plan respecté, deux entrées au retest.',status:'positive',validated:true,sessions:[]});
     }
     if(o.sansOctobre){d.risk.days={};d.rituals={};}
+    }
     // Le Pass des autres traders (public/{uid}.pass) : niveaux, ligues, alpha de la semaine, du mois, du jour, objets portés ;
     // et (version 2) l'alpha de la semaine et du mois d'avant (wp, mp), leurs insignes (QuantKid, champion de la semaine
     // d'avant), leurs chiffres (k) et l'avatar, la typographie et l'ambiance qu'ils portent (a, p, m : les objets du lot 3).

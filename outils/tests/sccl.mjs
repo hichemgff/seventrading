@@ -6,6 +6,7 @@
 //   node sccl.mjs [largeur hauteur]   (1440 900 par défaut ; aussi 1280 800, 390 844, 360 740)
 import {ouvrir,empireGros,S} from './base.mjs';
 import {communaute} from './sfmock.mjs';
+import {passDemo} from './passdemo.mjs';
 const W=+(process.argv[2]||1440), H=+(process.argv[3]||900);
 const {p,errs,fin}=await ouvrir(8611,W,H,false);
 const ok=(c,m)=>{console.log((c?'OK   ':'ÉCHEC ')+m);if(!c)process.exitCode=1};
@@ -157,7 +158,8 @@ const b=await lire();
 ok(b.moiOff&&/Apparaître dans le classement/.test(b.moi)&&!b.noms.includes('TomJedusor'),'hors du classement : « '+b.moi.replace(/\s+/g,' ')+' »');
 await p.evaluate(async()=>{const d=getUserData();d.social.visible=true;await socPublier();soc.public=null;renderCommu()});
 await p.waitForTimeout(1500);
-// 5. Rien de natif, pas de « title », rien ne déborde, coins arrondis, cibles tactiles
+// 5. Rien de natif, pas de « title », rien ne déborde, coins arrondis, cibles tactiles (les payouts, puis l'alpha et ses champions)
+const controleCl=async(suf)=>{
 const d=await p.evaluate(()=>{
   const vw=innerWidth, out=[], carres=[];
   const coupe=e=>{for(let a=e.parentElement;a&&a!==document.body;a=a.parentElement){const s=getComputedStyle(a);if(/(hidden|auto|scroll|clip)/.test(s.overflowX)||/(hidden|clip)/.test(s.overflow))return true}return false};
@@ -176,10 +178,39 @@ const d=await p.evaluate(()=>{
   return {page:document.documentElement.scrollWidth>vw+1,out:[...new Set(out)],carres:[...new Set(carres)],petits:[...new Set(petits)],
     titres:document.querySelectorAll('#soc-host [title]').length,natifs:document.querySelectorAll('#soc-host select,#soc-host .cc input').length};
 });
-ok(!d.page&&!d.out.length,'rien ne déborde à '+W+' px'+(d.out.length?' : '+d.out.join(', '):''));
-ok(!d.carres.length,'aucun bloc à coins carrés'+(d.carres.length?' : '+d.carres.join(', '):''));
-ok(d.titres===0&&d.natifs===0&&natives===0,'aucune bulle « title », aucun contrôle natif, aucune boîte du navigateur');
-if(W<=720)ok(!d.petits.length,'cibles tactiles d’au moins 40 px'+(d.petits.length?' : '+d.petits.join(', '):''));
+ok(!d.page&&!d.out.length,'rien ne déborde à '+W+' px'+suf+(d.out.length?' : '+d.out.join(', '):''));
+ok(!d.carres.length,'aucun bloc à coins carrés'+suf+(d.carres.length?' : '+d.carres.join(', '):''));
+ok(d.titres===0&&d.natifs===0&&natives===0,'aucune bulle « title », aucun contrôle natif, aucune boîte du navigateur'+suf);
+if(W<=720)ok(!d.petits.length,'cibles tactiles d’au moins 40 px'+suf+(d.petits.length?' : '+d.petits.join(', '):''));
+};
+await controleCl('');
+// 6. L'alpha (le Pass, lot 5, 31 octobre 2026) : « Les champions de l'alpha » (le champion de la semaine dernière et du mois dernier,
+// lus dans leur Pass publié) et les insignes après le pseudo dans les lignes — l'alpha seulement ; toujours aucun montant.
+await passDemo(p,{seulPublic:true});
+const lw=await p.evaluate(()=>psDec(psLundi(psAuj()),-7)), lw2=await p.evaluate(()=>psDec(psLundi(psAuj()),-14));
+await p.evaluate(lw2=>{const P=psCalc().P;P.ins=Object.assign({},P.ins,{['w10:'+lw2]:Date.now()-2000});PS.ver++;PS.memo=null;
+  soc.clBoard='gloire';soc.periode='tout';soc.clQui='tous';soc.public=null;renderCommu()},lw2);
+await p.waitForTimeout(1800);
+const ch=await p.evaluate(()=>{const h=document.getElementById('soc-host'), s=h.querySelector('.cc-chp'), q=(e,x)=>(e.querySelector(x)||{}).textContent||'';
+  const L=[...h.querySelectorAll('.cc-cl-tab .cc-cl-l')].map(b=>({n:q(b,'.cc-cl-nom>b'),ins:b.querySelectorAll('.cc-cl-ins .ps-ins-i').length,tip:[...b.querySelectorAll('.cc-cl-ins [data-tip]')].map(x=>x.dataset.tip),lab:b.getAttribute('aria-label')}));
+  const secs=[...h.querySelectorAll('.cc>section')].map(x=>x.className.split(' ')[0]);
+  return {h3:s?q(s,'h3'):'',c:s?[...s.querySelectorAll('.cc-chp-c')].map(c=>({n:q(c,'.cc-chp-n b'),t:q(c,'.cc-chp-t>em'),av:!!c.querySelector('.sf-av'),med:!!c.querySelector('.ps-ins-m'),lab:c.getAttribute('aria-label')})):[],
+    L,txt:h.innerText,secs}});
+ok(/^Les champions de l’alpha/.test(ch.h3)&&ch.c.length===1&&ch.c[0].n==='QuantKid'&&/^Champion de la semaine du \d/.test(ch.c[0].t)&&ch.c[0].av&&ch.c[0].med,'« Les champions de l’alpha » : '+ch.c.map(c=>c.n+' · '+c.t).join(' | '));
+ok(ch.secs.indexOf('cc-chp')===ch.secs.indexOf('cc-lg')+1,'après les ligues de la saison ('+ch.secs.join(' · ')+')');
+{const qk=ch.L.find(x=>x.n==='QuantKid'), moi=ch.L.find(x=>x.n==='TomJedusor'), autres=ch.L.filter(x=>x.n!=='QuantKid'&&x.n!=='TomJedusor');
+ ok(qk&&qk.ins===1&&/^Champion de la semaine du /.test(qk.tip[0]||'')&&/insignes : Champion de la semaine du /.test(qk.lab||''),'les insignes dans les lignes : QuantKid, « '+(qk&&qk.tip[0])+' » (et pour un lecteur d’écran)');
+ ok(moi&&moi.ins===1&&/^Top 10 de la semaine du /.test(moi.tip[0]||'')&&autres.every(x=>x.ins===0),'ton insigne dans ta ligne ; sans insigne, rien');}
+ok(!/[$€]/.test(ch.txt),'aucun montant avec les champions et les insignes');
+await p.screenshot({path:S+'shots/sccl_champions_'+W+'.png',fullPage:true});
+{let tous=true;for(const qui of ['tous','abos'])for(const x of ['jour','semaine','mois','tout']){
+  await p.evaluate(([q,x])=>{soc.clBoard='gloire';soc.clQui=q;soc.periode=x;renderCommu()},[qui,x]);await p.waitForTimeout(80);
+  if(/[$€]/.test(await p.evaluate(()=>document.getElementById('soc-host').innerText))){tous=false;console.log('  montant :',qui,x)}}
+ ok(tous,'l’alpha, 2 portées × 4 périodes : toujours aucun montant');}
+await p.evaluate(()=>{soc.clBoard='pay';soc.clQui='tous';soc.periode='tout';renderCommu()});await p.waitForTimeout(250);
+ok(await p.evaluate(()=>!document.querySelector('#soc-host .cc-chp')&&!document.querySelector('#soc-host .cc-cl-ins')),'aux payouts : ni champions ni insignes (l’alpha seulement)');
+await p.evaluate(()=>{soc.clBoard='gloire';soc.periode='tout';renderCommu()});await p.waitForTimeout(400);
+await controleCl(' (l’alpha et ses champions)');
 await p.evaluate(()=>{const b=document.querySelector('#soc-host .cc-cl-tab');if(b){b.scrollIntoView({block:'start'});window.scrollBy(0,-120)}});await p.waitForTimeout(300);
 await p.screenshot({path:S+'shots/sccl_liste_'+W+'.png'});
 console.log(errs.length?errs:'NO ERRORS');

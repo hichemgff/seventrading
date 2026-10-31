@@ -5,8 +5,9 @@
      partager) et la saison : le niveau dans son emblème, l'alpha vers le niveau suivant, la ligue, l'alpha du jour et
      de la semaine, les fils d'Ariane, les deltas, et « Tout réclamer » (la seule action principale) ;
    · sept onglets : Saison (la piste à deux voies, de 1 à 100, et les grandes récompenses), Défis (du jour, de la semaine,
-     du mois, les premiers pas), Coffres (les ouvrir, les acheter), Néo-Agora (la vitrine du jour), Trésor (porter, vendre),
-     Succès (les échelles) et Grand Livre (l'alpha jour par jour, tes mouvements).
+     du mois, les travaux de la saison, les premiers pas), Coffres (les ouvrir, les acheter), Néo-Agora (la vitrine du jour),
+     Trésor (porter, vendre), Succès (les échelles, tes insignes) et Grand Livre (l'alpha jour par jour, tes mouvements) ;
+   · à la première ouverture après une fin de saison, la feuille « La saison 1 se referme » (ce qui t'a été remis).
    Rien de natif, aucun title ; les chiffres comptent à l'arrivée, rien ne bouge en mouvement réduit ; pas de confettis.
    ══════════════════════════════════════════════════════════════════════ */
 var PSU={onglet:'saison',col:'cadre',ag:'tout',tic:0,ouv:null,pisteX:null,arr:true,ppOuv:false};
@@ -15,7 +16,8 @@ var PS_SF={soleil:'sun_max',discipline:'checkmark_shield',etoile:'star_fill',equ
   payout:'money_dollar_circle',chal:'flag',plume:'square_pencil',bulle:'chat_bubble',coeur:'heart_fill',sondage:'chart_bar',suivre:'person_badge_plus',
   abonne:'person_2',trophee:'rosette',coffre:'archivebox',collection:'square_stack_3d_up',profil:'person_crop_circle',photo:'camera',cadre:'person_crop_circle',
   agora:'building_columns',piste:'sparkles',defis:'scope',activite:'list_bullet',verrou:'lock',coche:'checkmark',droite:'chevron_right',gauche:'chevron_left',
-  partager:'square_arrow_up',telecharger:'arrow_down_to_line',temps:'timer',flamme:'flame',podium:'chart_bar',eclat:'sparkles',fil:'link',croix:'xmark'};
+  partager:'square_arrow_up',telecharger:'arrow_down_to_line',temps:'timer',flamme:'flame',podium:'chart_bar',eclat:'sparkles',fil:'link',croix:'xmark',
+  relique:'shield_lefthalf_fill',calendrier:'calendar'};
 function psI(n,cls){
   if(n==='arobase')return '<svg class="ps-ic ps-ic-tr'+(cls?' '+cls:'')+'" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0zm0 0v1.5a2.5 2.5 0 0 0 5 0V12a9 9 0 1 0-3.5 7.1"/></svg>';
   if(n==='drachme')return '<svg class="ps-ic ps-dr-ic'+(cls?' '+cls:'')+'" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" fill="#E7C25A"/><circle cx="12" cy="12" r="7" fill="none" stroke="#8A6512" stroke-width="1.2"/><path d="M12 7.6l4 7.6H8z" fill="none" stroke="#5E4300" stroke-width="1.6" stroke-linejoin="round"/></svg>';
@@ -54,6 +56,8 @@ function psRendre(h){
   if(!h)return;
   if(typeof sfIndexer==='function')try{sfIndexer()}catch(e){}
   psSymboles();
+  // les insignes des périodes finies (la semaine, le mois, la saison d'avant), avant de dessiner
+  try{psInsignesVerifier(true)}catch(e){console.error('pass, insignes :',e)}
   var C=psCalc();
   if(!C){h.innerHTML='<div class="ps ps-vide" data-casse="non"><p>Connecte-toi pour ouvrir ton Pass.</p></div>';return}
   var neuf=!document.getElementById('ps');
@@ -68,6 +72,8 @@ function psRendre(h){
   +'</div>';
   psApres(neuf);
   PSU.arr=false;
+  // une saison s'est refermée : son bilan, une seule fois
+  try{psFinPeutOuvrir()}catch(e){console.error('pass, fin de saison :',e)}
 }
 function psApres(neuf){
   psCmxH();
@@ -185,6 +191,10 @@ function psOnglet(t){
 }
 // Ouvrir le Pass depuis ailleurs (la capsule de la barre, une notification, la palette).
 function psOuvrir(t){
+  // Déjà sur le Pass (la Communauté en plein écran ne redessine pas une rubrique déjà ouverte) : l'onglet demandé, sur place.
+  if(t&&typeof currentView!=='undefined'&&currentView==='commu'&&typeof soc!=='undefined'&&soc.onglet==='pass'&&document.getElementById('ps')){
+    psOnglet(t);try{psFinPeutOuvrir()}catch(e){}return;
+  }
   if(t)PSU.onglet=t;
   if(typeof switchView==='function'&&typeof currentView!=='undefined'&&currentView!=='commu')switchView('commu');
   if(typeof socOnglet==='function')socOnglet('pass');
@@ -421,8 +431,38 @@ function psDefisHTML(C){
       '<span class="ps-fin">'+psI('temps')+'<time data-ps-fin="'+D.finSem+'">'+psRebours(D.finSem)+'</time></span>')
     +psSec('Le défi du mois','Comme un défi du mois sur Strava : toute la Communauté y est inscrite.',mois,'ps-sec-mo',
       '<span class="ps-fin">'+psI('temps')+'<time data-ps-fin="'+D.finMois+'">'+psRebours(D.finMois)+'</time></span>')
+    +psTravauxHTML(C)
     +psSec('Premiers pas',ppTout?'Tous faits. Bienvenue dans la Communauté.':ppFaits+' sur '+D.pp.length+' faits.',
       '<ul class="ps-dfl ps-pp'+(ppTout&&!PSU.ppOuv?' plie':'')+'">'+pp+'</ul>'+(ppTout?'<button type="button" class="ps-lien" aria-expanded="'+!!PSU.ppOuv+'" onclick="PSU.ppOuv=!PSU.ppOuv;psOnglet(\'defis\')">'+(PSU.ppOuv?'Replier':'Les revoir')+'</button>':''),'ps-sec-df');
+}
+/* Les travaux de la saison : douze, comme Héraclès, comptés sur toute la saison, puis le treizième (les douze faits) et son
+   titre Primordial. Une ligne : le symbole, le travail et ce qu'il demande, où il en est, ce qu'il donne, le geste. */
+function psTravauxHTML(C){
+  var L=psTravauxDe(C);if(!L)return '';
+  var S=C.S, douze=L.filter(function(e){return !e.treize}), faits=douze.filter(function(e){return e.fait}).length;
+  var ligne=function(e){
+    var x=e.x, R=x.r, t13=!!e.treize;
+    var act=e.pris?'<span class="ps-cs fait">'+psI('coche')+'Réclamé</span>'
+      :e.fait?'<button type="button" class="ps-b ps-recl" onclick="psTravailClic(\''+x.id+'\')" aria-label="'+esc('Réclamer : '+x.t)+'">Réclamer</button>'
+      :x.aller?'<button type="button" class="ps-lien" onclick="psAller(\''+x.aller+'\')" aria-label="'+esc('Y aller : '+x.t)+'">Y aller'+psI('droite')+'</button>':'';
+    return '<li class="ps-df ps-trv'+(e.fait?' fait':'')+(e.pris?' pris':'')+(t13?' t13':'')+'" data-tr="'+x.id+'">'
+      +'<span class="ps-tu'+(t13?' g':'')+'">'+psI(x.ic)+'</span>'
+      +'<span class="ps-df-t"><b>'+esc(x.t)+'</b><em>'+esc(x.d)+'</em>'
+        +'<span class="ps-df-p"><span class="ps-pg'+(e.fait?' ok':'')+'" role="img" aria-label="'+esc(psNb(e.v)+' sur '+psNb(e.q))+'"><i style="--p:'+Math.min(1,e.v/e.q).toFixed(3)+'"></i></span><em aria-hidden="true">'+psNb(e.v)+' / '+psNb(e.q)+'</em></span></span>'
+      +'<span class="ps-df-r">'+psRecHTML(R)+'</span>'+act+'</li>';
+  };
+  var sous='Douze travaux, comme Héraclès : ils comptent sur toute la saison '+esc(S.nom)+'.';
+  return psSec('Les travaux de la saison',sous,
+    '<ol class="ps-dfl ps-trl">'+douze.map(ligne).join('')+'</ol>'
+    +'<ol class="ps-dfl ps-trl ps-tr13" aria-label="Le treizième travail">'+ligne(L[L.length-1])+'</ol>',
+    'ps-sec-df ps-sec-tr',
+    '<span class="ps-fin">'+psI('trophee')+'<span>'+faits+' sur '+douze.length+' · jusqu’au '+esc(psDateCourte(S.a))+'</span></span>');
+}
+function psTravailClic(id){
+  var r=psTravailReclamer(id);if(!r)return;
+  var x=PS_TRAVAUX.concat([PS_TRAVAIL_13]).find(function(z){return z.id===id});
+  psToast({t:'Travail de la saison : '+(x?x.t:''),b:esc(psResultatTxt(r)),ap:psI(x?x.ic:'trophee')});
+  psFocusSuivant();
 }
 function psMoisNom(mk){var x=new Date(mk+'-01T12:00:00');var m=x.toLocaleDateString('fr-FR',{month:'long'});return (/^[aeiouyéèêàâôîœ]/i.test(m)?'d’':'de ')+m}
 // Ceux qui y participent (leur profil public le dit) et ceux qui l'ont fini.
@@ -541,7 +581,25 @@ function psSuccesHTML(C){
   return '<div class="ps-suc-h"><div class="ps-suc-tot"><b>'+att+'<em> / '+tot+'</em></b><span>paliers atteints</span><span class="ps-pg"><i style="--p:'+(att/tot).toFixed(3)+'"></i></span>'
       +'<em class="ps-suc-tn">'+(att>pris?psPl(att-pris,'palier')+' à réclamer':'Tout est réclamé')+'</em></div>'+next
       +(aussi?'<div class="ps-aussi"><h4>Presque</h4><ul class="ps-dfl">'+aussi+'</ul></div>':'')+'</div>'
+    +psInsignesHTML(C)
     +psSec('Tous les succès','Sur toute ton histoire : chaque palier donne des deltas, et un coffre dès le palier III.',grille,'ps-sec-suc');
+}
+
+/* ── Les insignes du Classement de l'alpha : une place tenue à la fin d'une semaine, d'un mois, d'une saison ; la relique de la
+   ligue où finit une saison. Un médaillon gris, son symbole, le point de sa rareté (de sa ligue, pour une relique). ── */
+function psInsMedHTML(id,cls){
+  var I=typeof psInsInfo==='function'?psInsInfo(id):null;if(!I)return '';
+  return '<span class="ps-ins-m'+(cls?' '+cls:'')+(I.k==='lg'?' lg':'')+'" aria-hidden="true">'+psI(I.ic)+'<i class="ps-rd" style="--c:'+I.c+'"></i></span>';
+}
+// En petit (une ligne du Classement) : le médaillon et sa bulle.
+function psInsIcoHTML(id){var I=typeof psInsInfo==='function'?psInsInfo(id):null;return I?'<span class="ps-ins-i" data-tip="'+esc(I.nom)+'">'+psInsMedHTML(id,'mini')+'</span>':''}
+function psInsignesHTML(C){
+  var L=psInsListe(C.P,60);
+  var sous='Une place tenue dans le Classement de l’alpha à la fin d’une semaine, d’un mois ou d’une saison, et la relique de ta ligue à chaque fin de saison.';
+  if(!L.length)return psSec('Tes insignes',sous,'<p class="ps-ins-vide">'+psInsMedHTML('w1:'+psDec(psLundi(psAuj()),-7),'vide')+'<span>Termine une semaine dans le top 10 du Classement de l’alpha pour gagner ton premier insigne.</span></p>','ps-sec-ins');
+  return psSec('Tes insignes',sous,'<ul class="ps-ins-g">'+L.map(function(id){var I=psInsInfo(id);
+    return '<li class="ps-ins" data-ins="'+esc(id)+'">'+psInsMedHTML(id)+'<span class="ps-ins-t"><b>'+esc(I.titre)+'</b><em>'+esc(I.per)+'</em></span></li>'}).join('')+'</ul>','ps-sec-ins',
+    '<span class="ps-fin">'+psI('trophee')+'<span>'+psPl(L.length,'insigne')+'</span></span>');
 }
 
 /* ── L'activité (le Grand Livre) ── */
@@ -563,6 +621,8 @@ function psTxLib(t){
   if(t.k==='vente'&&o)return o.nom+' vendu';
   if(t.k==='achat')return o?o.nom+' acheté à la Néo-Agora':K?K.nom+' acheté':String(t.l||'');
   if(t.k==='coffre'&&K)return K.nom+' ouvert';
+  if(t.k==='insigne'&&t.ins&&typeof psInsNom==='function'&&psInsNom(t.ins))return 'Insigne : '+psInsNom(t.ins);
+  if(t.k==='fin'&&t.sn)return t.n?'Remis à la fin de la saison '+t.sn:'La saison '+t.sn+' se referme';
   var l=String(t.l||'');PS_TX_ANCIENS.forEach(function(x){l=l.replace(x[0],x[1])});
   return l.replace(/^Succès : (.+) (I|II|III|IV|V)$/,function(m,n,p){return 'Succès : '+(PS_TX_SUC[n]||n)+' '+p});
 }
@@ -575,9 +635,12 @@ function psActiviteHTML(C){
     return '<li>'+page+'<span class="ps-act-t"><b>+'+psNb(x.g)+' alpha</b><span class="ps-act-l">'+det+'</span></span></li>';
   }).join('')+'</ol>':'<p class="ps-vide-t">Ton alpha de la saison s’écrira ici, jour après jour.</p>';
   var tx=C.P.tx.slice(0,40).map(function(t){
-    var ic=t.co?psCoffreSVG(t.co,'xs'):t.o?'<i class="ps-rd g" style="--c:'+psRareC(t.o)+'"></i>':psI(t.dr<0?'agora':'eclat');
+    var fin=t.k==='fin', ins=t.k==='insigne'&&t.ins&&psInsInfo(t.ins);
+    var ic=ins?psInsMedHTML(t.ins,'mini'):fin?psI('eclat'):t.co?psCoffreSVG(t.co,'xs'):t.o?'<i class="ps-rd g" style="--c:'+psRareC(t.o)+'"></i>':psI(t.dr<0?'agora':'eclat');
     var v=(t.dr?'<b class="'+(t.dr<0?'moins':'')+'">'+(t.dr>0?'+':'−')+psNb(Math.abs(t.dr))+'</b>'+psI('drachme'):'')+(t.g?'<b>+'+psNb(t.g)+' alpha</b>':'');
-    return '<li><span class="ps-tu">'+ic+'</span><span class="ps-tx-t"><b>'+esc(psTxLib(t))+'</b><em>'+(t.o&&psObjet(t.o)?esc((t.db?'Déjà à toi : ':'')+psObjet(t.o).nom+' · '+psRareNom(t.o)):'')+(t.ts&&typeof sfTemps==='function'?(t.o?' · ':'')+esc(sfTemps(t.ts)):'')+'</em></span><span class="ps-tx-v">'+v+'</span></li>';
+    // la fin de saison : ce qui a été remis, en une ligne (« 12 récompenses · 2 coffres · 1 objet »)
+    var sous=fin?psFinTxSous(t):(t.o&&psObjet(t.o)?(t.db?'Déjà à toi : ':'')+psObjet(t.o).nom+' · '+psRareNom(t.o):'');
+    return '<li'+(fin?' class="fin"':'')+'><span class="ps-tu">'+ic+'</span><span class="ps-tx-t"><b>'+esc(psTxLib(t))+'</b><em>'+esc(sous)+(t.ts&&typeof sfTemps==='function'?(sous?' · ':'')+esc(sfTemps(t.ts)):'')+'</em></span><span class="ps-tx-v">'+v+'</span></li>';
   }).join('');
   return psSec('Ton alpha, jour par jour','La saison '+esc(C.S.nom)+', du plus récent.',jours,'ps-sec-act')
     +psSec('Tes mouvements','Le Grand Livre : les récompenses, les coffres, la Néo-Agora.',tx?'<ul class="ps-tx">'+tx+'</ul>':'<p class="ps-vide-t">Rien encore.</p>','ps-sec-tx');
@@ -668,7 +731,7 @@ function psAller(k){
   if(k==='photo'){if(typeof spEditer==='function')spEditer();else if(typeof openSettings==='function')openSettings();return}
   if(k==='cert'){if(typeof switchView==='function')switchView('payout');return}
   if(k==='tvx'){if(typeof openSettings==='function')openSettings();return}
-  if(k==='coffres'||k==='collection'){psOnglet(k);return}
+  if(k==='coffres'||k==='collection'||k==='agora'||k==='defis'){psOnglet(k);return}
 }
 
 /* ═══ OUVRIR UN COFFRE ═══
@@ -746,6 +809,158 @@ document.addEventListener('keydown',function(e){
     if(e.shiftKey&&i<=0){e.preventDefault();L[L.length-1].focus()}else if(!e.shiftKey&&i===L.length-1){e.preventDefault();L[0].focus()}}
 },true);
 
+/* ═══ LA FIN DE SAISON : « LA SAISON 1 SE REFERME » ═══
+   Au changement de saison, ce qui restait à réclamer t'a été remis d'office (psFinale, pass-donnees.js). À la première ouverture
+   du Pass ensuite, une feuille le montre, une seule fois (P.sai[saison].fin.vu) : la saison, ton niveau final dans son emblème,
+   ta ligue, ton alpha, ta place si on la sait, tes fils d'Ariane, ce qui t'a été remis, tes insignes de la saison, ce qui
+   commence ; « Partager mon bilan de saison » (une image 1 080 × 1 350, jamais un montant) et « Commencer la saison 2 » (la
+   capsule d'or de la fenêtre). Une fenêtre (dialog modal), le focus gardé, Échap la ferme. Ni confettis, ni son. */
+function psFinTxSous(t){
+  var p=[];if(t.n)p.push(psPl(t.n,'récompense'));
+  var co=0;Object.keys(t.cos||{}).forEach(function(k){co+=Number(t.cos[k])||0});if(co)p.push(psPl(co,'coffre'));
+  var o=Array.isArray(t.os)?t.os.length:0;if(o)p.push(psPl(o,'objet'));
+  return p.length?p.join(' · '):'Tout était déjà réclamé';
+}
+// La saison finie dont le bilan n'a pas encore été montré (la plus récente).
+function psFinEnAttente(P){
+  P=P||(psPeut()?psEtat():null);if(!P||!P.sai)return null;
+  var S=psSaison(), A=null;
+  Object.keys(P.sai).forEach(function(id){var x=P.sai[id], f=x&&x.fin;if(!f||typeof f!=='object'||f.vu)return;var s=psSaisonId(id);if(!s||s.a>=S.de)return;if(!A||s.n>A.n)A=s});
+  return A;
+}
+// Les insignes d'une saison : la relique de sa ligue finale, sa place.
+function psFinInsignes(P,A){var re=new RegExp('^(s(1|3|10)|lg:[a-z]+):'+A.id+'$');return psInsListe(P,60).filter(function(id){return re.test(id)}).sort(function(a,b){return a.charAt(0)===b.charAt(0)?0:a.charAt(0)==='s'?-1:1})}
+function psFinHTML(A,P){
+  var f=P.sai[A.id].fin, n=psEntier(f.n,PS_NMAX)||1, L=psLigue(n), B=f.rem||{}, S2=psSaison(psDec(A.a,1));
+  var place=f.r>0&&f.nb>0?'<li><b>'+(f.r===1?'1er':f.r+'e')+'</b><em>sur '+psPl(f.nb,'trader')+'</em></li>':'';
+  var rch=[];
+  if(B.g)rch.push(psGl(B.g));if(B.dr)rch.push(psDr(B.dr,'p'));
+  Object.keys(B.co||{}).forEach(function(k){if(PS_COFFRES[k])rch.push('<span class="ps-rch">'+psI('coffre')+(B.co[k]>1?B.co[k]+' × ':'')+esc(PS_COFFRES[k].nom)+'</span>')});
+  (B.o||[]).slice(0,6).forEach(function(id){var o=psObjet(id);if(o)rch.push('<span class="ps-rch"><i class="ps-rd" style="--c:'+PS_RARE[o.r].c+'"></i>'+esc(o.nom)+'</span>')});
+  var rem=B.n?'<p class="ps-fs-p" id="ps-fs-d">Ce que tu n’avais pas réclamé t’a été remis : '+psPl(B.n,'récompense')+'.</p><div class="ps-fs-rch">'+rch.join('')+'</div>'
+    :'<p class="ps-fs-p" id="ps-fs-d">Tu avais tout réclamé : rien n’attendait.</p>';
+  var ins=psFinInsignes(P,A);
+  var insH=ins.length?'<section class="ps-fs-sec" aria-labelledby="ps-fs-ins"><h3 id="ps-fs-ins">'+(ins.length>1?'Tes insignes de la saison':'Ton insigne de la saison')+'</h3><ul class="ps-ins-g">'
+    +ins.map(function(id){var I=psInsInfo(id);return '<li class="ps-ins">'+psInsMedHTML(id)+'<span class="ps-ins-t"><b>'+esc(I.titre)+'</b><em>'+esc(I.per)+'</em></span></li>'}).join('')+'</ul></section>':'';
+  return '<div class="ps-fs-b">'
+    +'<span class="ps-sur">'+psI('piste')+'<span>Saison '+A.n+' · '+esc(A.nom)+'</span></span>'
+    +'<h2 id="ps-fs-t">La saison '+A.n+' se referme</h2>'
+    +'<div class="ps-fs-niv"><span class="ps-em l-'+L.id+'" aria-hidden="true"><b>'+n+'</b></span>'
+      +'<span class="ps-fs-niv-t"><b>Niveau '+n+'</b><span class="ps-lg"><i style="--c:'+L.c+'"></i>Ligue '+esc(L.nom)+'</span></span></div>'
+    +'<ul class="ps-fs-k"><li><b>'+psNb(f.g)+'</b><em>alpha de la saison</em></li>'+place+'<li><b>'+psNb(f.f)+'</b><em>'+(f.f>1?'fils d’Ariane':'fil d’Ariane')+'</em></li></ul>'
+    +'<section class="ps-fs-sec" aria-labelledby="ps-fs-rien"><h3 id="ps-fs-rien">Rien ne se perd</h3>'+rem+'</section>'
+    +insH
+    +'<p class="ps-fs-suiv">'+psI('eclat')+'<span>Ce qui commence : <b>Saison '+S2.n+' · '+esc(S2.nom)+'</b>, du '+esc(psDateLongue(S2.de).replace(/ \d{4}$/,''))+' au '+esc(psDateLongue(S2.a))+'</span></p>'
+    +'<div class="ps-fs-a"><button type="button" class="ps-b" onclick="psSaisonPartager(\''+A.id+'\')">'+psI('partager')+'<span>Partager mon bilan de saison</span></button>'
+      +'<button type="button" class="ps-b ps-or" onclick="psFinFermer(true)">Commencer la saison '+S2.n+'</button></div>'
+  +'</div>';
+}
+function psFinOuvrir(A){
+  var P=psEtat();if(!A||!P||!P.sai[A.id]||!P.sai[A.id].fin)return false;
+  var ov=document.getElementById('ps-fin');
+  if(!ov){ov=document.createElement('div');ov.id='ps-fin';ov.className='ps-fs';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-labelledby','ps-fs-t');ov.setAttribute('aria-describedby','ps-fs-d');
+    ov.setAttribute('data-casse','non');ov.setAttribute('data-lx','non');document.body.appendChild(ov);
+    ov.addEventListener('mousedown',function(e){if(e.target===ov)psFinFermer()})}
+  PSU.finAvant=document.activeElement;PSU.finS=A.id;
+  ov.innerHTML=psFinHTML(A,P);
+  // montrée une fois
+  P.sai[A.id].fin.vu=Date.now();psSauver();
+  document.documentElement.classList.add('ps-fin-on');
+  ov.classList.remove('on');void ov.offsetWidth;ov.classList.add('on');
+  var b=ov.querySelector('.ps-fs-a .ps-or');if(b)b.focus({preventScroll:true});
+  return true;
+}
+function psFinFermer(commencer){
+  var ov=document.getElementById('ps-fin');if(!ov||!ov.classList.contains('on'))return;
+  ov.classList.remove('on');document.documentElement.classList.remove('ps-fin-on');
+  if(commencer&&document.getElementById('ps')){
+    psOnglet('saison');window.scrollTo({top:0,behavior:psCalmeU()?'auto':'smooth'});
+    var t=document.getElementById('ps-t-saison');if(t)t.focus({preventScroll:true});return;
+  }
+  var b=PSU.finAvant;if(b&&b.isConnected&&b!==document.body)b.focus({preventScroll:true});else{var t2=document.getElementById('ps-t-'+PSU.onglet);if(t2)t2.focus({preventScroll:true})}
+}
+// À l'ouverture du Pass : le bilan d'une saison finie, s'il n'a pas encore été montré (et rien d'autre par-dessus).
+function psFinPeutOuvrir(){
+  var o=document.getElementById('ps-ouv'), f=document.getElementById('ps-fin');
+  if((o&&o.classList.contains('on'))||(f&&f.classList.contains('on')))return false;
+  var A=psFinEnAttente();return A?psFinOuvrir(A):false;
+}
+document.addEventListener('keydown',function(e){
+  var ov=document.getElementById('ps-fin');
+  if(!ov||!ov.classList.contains('on'))return;
+  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();psFinFermer();return}
+  if(e.key==='Tab'){var L=[].slice.call(ov.querySelectorAll('button'));if(!L.length)return;var i=L.indexOf(document.activeElement);
+    if(e.shiftKey&&i<=0){e.preventDefault();L[L.length-1].focus()}else if(!e.shiftKey&&(i===L.length-1||i<0)){e.preventDefault();L[0].focus()}}
+},true);
+
+/* Le bilan de saison en image (1 080 × 1 350) : la bannière (ou l'ambiance) que tu portes, la saison, ton niveau dans son emblème,
+   ta ligue, ton pseudo, ton alpha, ta place si on la sait, tes fils d'Ariane, tes insignes de la saison ; minotortrading.com.
+   Jamais un montant. */
+function psFsEmbleme(x,cx,cy,r,L,n){
+  x.save();x.beginPath();for(var i=0;i<6;i++){var a=Math.PI/6+i*Math.PI/3;x[i?'lineTo':'moveTo'](cx+r*Math.cos(a),cy+r*Math.sin(a))}x.closePath();
+  var g=x.createLinearGradient(cx-r,cy-r,cx+r,cy+r);g.addColorStop(0,'#FFFFFF');g.addColorStop(.35,L.c);g.addColorStop(1,'#1C1C1E');x.fillStyle=g;x.fill();
+  x.lineWidth=8;x.strokeStyle='#000';x.stroke();
+  x.fillStyle='#0b0b0d';x.font='800 '+Math.round(r*(n>=100?.62:.8))+'px -apple-system, Inter, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(String(n),cx,cy+r*.04);
+  x.restore();
+}
+function psFsSymbole(x,nom,cx,cy,t,c){
+  var s=typeof PS_SF!=='undefined'&&PS_SF[nom], d=s&&typeof JD_SF!=='undefined'&&JD_SF[s];if(!d||typeof Path2D!=='function')return;
+  x.save();x.translate(cx-t/2,cy-t/2);x.scale(t/56,t/56);x.fillStyle=c||'#FFFFFF';x.fill(new Path2D(d));x.restore();
+}
+async function psSaisonImage(sid){
+  var P=psEtat(), A=psSaisonId(sid), f=P&&A&&P.sai[A.id]&&P.sai[A.id].fin;if(!f)return null;
+  if(typeof vcPolices==='function')try{await vcPolices()}catch(e){}
+  var moi=typeof sfMoi==='function'?sfMoi():'', eq=psEqPublic(P), nom=(typeof socProfil==='function'&&socProfil().pseudo)||(typeof sf!=='undefined'&&sf.noms&&sf.noms[moi])||'Trader';
+  var n=psEntier(f.n,PS_NMAX)||1, L=psLigue(n);
+  var W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;var x=cv.getContext('2d');
+  // le fond : l'ambiance portée (s'il y en a), sinon la bannière
+  var M=typeof PS_AMB!=='undefined'&&eq.m&&PS_AMB[eq.m], B=PS_BAN_CV[eq.b]||PS_BAN_CV['b-nuit'];
+  var f0=M&&M.n1?[M.n1,M.n2||'#07080f']:B.f, lu=M&&M.l?M.l:B.l;
+  var g=x.createLinearGradient(0,0,W*.4,H);g.addColorStop(0,f0[0]);g.addColorStop(1,f0[1]);x.fillStyle=g;x.fillRect(0,0,W,H);
+  g=x.createRadialGradient(W*.5,H*.36,10,W*.5,H*.36,W*.9);g.addColorStop(0,lu);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
+  var seal=document.querySelector('#jd-seal image'), bull=typeof vcImage==='function'?await vcImage(seal?seal.getAttribute('href'):''):null;
+  if(!M)psCvMotif(x,B.m,W,H,bull);
+  g=x.createLinearGradient(0,H*.5,0,H);g.addColorStop(0,'rgba(0,0,0,.15)');g.addColorStop(1,'rgba(0,0,0,.78)');x.fillStyle=g;x.fillRect(0,0,W,H);
+  // la marque, la saison
+  x.textBaseline='alphabetic';
+  if(bull)x.drawImage(bull,80,78,68,68);
+  x.fillStyle='#FFFFFF';x.font='600 30px -apple-system, Inter, sans-serif';x.textAlign='left';x.fillText('MINOTOR',164,118);
+  x.fillStyle='rgba(243,220,138,.85)';x.font='600 14px -apple-system, Inter, sans-serif';x.fillText('TRADING',166,142);
+  x.textAlign='right';x.fillStyle='rgba(255,255,255,.7)';x.font='600 22px -apple-system, Inter, sans-serif';x.fillText('Bilan de saison',W-80,118);
+  var cx=W/2;x.textAlign='center';
+  x.fillStyle='rgba(235,235,245,.7)';x.font='650 28px -apple-system, Inter, sans-serif';x.fillText('SAISON '+A.n+' · '+A.nom.toUpperCase(),cx,262);
+  x.fillStyle='#FFFFFF';x.font='800 68px -apple-system, "SF Pro Display", Inter, sans-serif';x.fillText('La saison '+A.n+' se referme',cx,346);
+  // l'emblème du niveau final
+  psFsEmbleme(x,cx,560,124,L,n);
+  // le pseudo, le niveau, la ligue
+  x.textBaseline='alphabetic';x.textAlign='center';x.fillStyle='#FFFFFF';x.font='800 64px -apple-system, Inter, sans-serif';
+  var t=nom;while(x.measureText(t).width>W-200&&t.length>3)t=t.slice(0,-1);x.fillText(t,cx,782);
+  x.font='650 30px -apple-system, Inter, sans-serif';x.fillStyle=L.c;x.fillText('NIVEAU '+n+' · LIGUE '+L.nom.toUpperCase(),cx,834);
+  // les chiffres : l'alpha, la place (si on la sait), les fils d'Ariane — jamais un montant
+  var K=[[psNb(f.g),'alpha de la saison']];if(f.r>0&&f.nb>0)K.push([f.r===1?'1er':f.r+'e','sur '+psPl(f.nb,'trader')]);K.push([psNb(f.f),(f.f>1?'fils d’Ariane':'fil d’Ariane')]);
+  var col=W/(K.length+1);
+  K.forEach(function(k,i){var kx=col*(i+1);x.fillStyle='#FFFFFF';x.font='800 64px -apple-system, Inter, sans-serif';x.fillText(k[0],kx,960);x.fillStyle='rgba(235,235,245,.62)';x.font='600 24px -apple-system, Inter, sans-serif';x.fillText(k[1],kx,1000)});
+  // les insignes de la saison
+  var I=psFinInsignes(P,A).slice(0,4);
+  if(I.length){var pas=W/(I.length+1);I.forEach(function(id,i){var In=psInsInfo(id), ix=pas*(i+1), iy=1112;
+    x.fillStyle='#2C2C2E';x.beginPath();x.arc(ix,iy,46,0,Math.PI*2);x.fill();
+    psFsSymbole(x,In.ic,ix,iy,44,'#FFFFFF');
+    x.fillStyle=In.c;x.strokeStyle='#1C1C1E';x.lineWidth=4;x.beginPath();x.arc(ix+33,iy+33,10,0,Math.PI*2);x.fill();x.stroke();
+    x.fillStyle='rgba(235,235,245,.78)';x.font='600 20px -apple-system, Inter, sans-serif';var lb=In.titre;while(x.measureText(lb).width>pas-24&&lb.length>4)lb=lb.slice(0,-2)+'…';x.fillText(lb,ix,iy+84)})}
+  x.font='600 22px -apple-system, Inter, sans-serif';x.fillStyle='rgba(255,255,255,.55)';x.fillText('minotortrading.com',cx,H-64);
+  x.textAlign='left';
+  return cv;
+}
+async function psSaisonPartager(sid){
+  var cv=await psSaisonImage(sid);if(!cv)return;
+  var A=psSaisonId(sid), nomF='Minotor-bilan-saison-'+(A?A.n:'')+'.png';
+  cv.toBlob(async function(b){
+    if(!b)return;var fi=new File([b],nomF,{type:'image/png'});
+    try{if(navigator.canShare&&navigator.canShare({files:[fi]})){await navigator.share({files:[fi],title:'Mon bilan de saison',text:'Mon bilan de la saison '+(A?A.n:'')+' · minotortrading.com'});return}}catch(e){if(e&&e.name==='AbortError')return}
+    var u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=nomF;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);
+  },'image/png');
+}
+
 /* ═══ LA VUE QUI SUIT : la page, la capsule de la barre, la pastille de la rubrique ═══ */
 function psMajVue(){
   psChipMaj();
@@ -762,6 +977,8 @@ function psMajVue(){
   psCompteurs(false);
   if(fid){var f=document.getElementById(fid);if(f&&f!==document.activeElement)f.focus({preventScroll:true})}
   if(Math.abs(window.scrollY-y)>2)window.scrollTo(0,y);
+  // une saison qui se referme pendant que le Pass est à l'écran (minuit) : son bilan, une seule fois
+  try{psFinPeutOuvrir()}catch(e){}
 }
 // Les chiffres qui comptent à l'arrivée (le niveau, l'alpha, les deltas), et les deltas quand ils changent.
 function psCompteurs(neuf){
@@ -815,10 +1032,13 @@ function psTabBadge(){
   // La Communauté entre en plein écran ou en sort (sa barre remplace celle de l'app) : la barre du Pass se recale dessous.
   ['cmxEntrer','cmxSortir'].forEach(function(f){var b=window[f];if(typeof b!=='function')return;
     window[f]=function(){var r=b.apply(this,arguments);try{if(document.getElementById('ps')&&psCmxH())psPlqSuivre()}catch(e){}return r}});
-  // Une notification du Pass (le niveau qui monte) : ce qu'elle dit, où elle mène.
+  // Une notification du Pass (le niveau qui monte, un insigne gagné) : ce qu'elle dit, où elle mène.
   if(typeof ntfContenu==='function'){var bC=ntfContenu;ntfContenu=function(x){
+    if(x&&x.t==='pass'&&x.quoi==='insigne'){var I=typeof psInsInfo==='function'?psInsInfo(x.ins):null;
+      return {t:'Insigne',b:'<b>'+esc(I?I.nom:'Un insigne')+'</b> dans le Classement de l’alpha. Ton insigne t’attend dans le Pass, avec tes succès.',a:['pass','succes']}}
     if(x&&x.t==='pass'){var L=psLigue(x.n||1);return {t:'Niveau '+(x.n||''),b:'Tu passes au <b>niveau '+(x.n||'')+'</b> de la saison '+esc(psSaison().nom)+' (ligue '+L.nom+'). Tes récompenses t’attendent dans le Pass.',a:['pass']}}
     return bC.apply(this,arguments)}}
-  if(typeof notifAller==='function'){var bA=notifAller;notifAller=function(type){if(type==='pass'){if(typeof notifFermer==='function')notifFermer();psOuvrir('saison');return}return bA.apply(this,arguments)}}
+  if(typeof notifAller==='function'){var bA=notifAller;notifAller=function(type,id){if(type==='pass'){if(typeof notifFermer==='function')notifFermer();
+    psOuvrir(id&&PS_ONGLETS.some(function(o){return o[0]===id})?id:'saison');return}return bA.apply(this,arguments)}}
   // Mon profil (la Communauté) : la carte de trader, à côté de l'Aperçu.
 })();

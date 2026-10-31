@@ -715,6 +715,98 @@ html.v2 #view-commu .cm-ig-h.ps-ban{background:linear-gradient(180deg,rgba(0,0,0
   .cmx-pass .ps-chip-t{display:none}
   .cmx-pass{padding:0 4px}
 }
+/* ═══ LOT 5 : LES TRAVAUX DE LA SAISON, LES INSIGNES, LA FIN DE SAISON (31 octobre 2026) ═══ */
+/* ── Les travaux de la saison (l'onglet Défis) : les lignes des défis ; le treizième à part, sur sa tuile ── */
+.ps-tr13{margin-top:8px}
+.ps-trv.t13{padding:12px;border-radius:18px;background:rgba(118,118,128,.12);border-bottom:0}
+.ps-trv.t13 .ps-df-t b{font-size:16px}
+.ps-trv.t13 .ps-tu.g .ps-ic{width:22px;height:22px}
+.ps-trv .ps-df-r .ps-rch,.ps-trv .ps-df-r .ps-gl{white-space:nowrap}
+/* ── Les insignes : un médaillon gris, son symbole blanc, le point de sa rareté ── */
+.ps-ins-g{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.ps-ins{display:flex;align-items:center;gap:12px;min-width:0;padding:12px 14px;border-radius:18px;background:rgba(118,118,128,.12)}
+.ps-ins-m{position:relative;display:inline-grid;place-items:center;width:48px;height:48px;border-radius:50%;background:#3A3A3C;color:#fff;flex:0 0 auto}
+.ps-ins-m>.ps-ic{width:24px;height:24px}
+.ps-ins-m>.ps-rd{position:absolute;right:-1px;bottom:-1px;width:14px;height:14px;box-sizing:border-box;border:2.5px solid #1C1C1E}
+.ps-ins-m.mini{width:20px;height:20px}
+.ps-ins-m.mini>.ps-ic{width:11px;height:11px}
+.ps-ins-m.mini>.ps-rd{width:8px;height:8px;border-width:1.5px;right:-2px;bottom:-2px}
+.ps-ins-m.vide{background:#2C2C2E;color:rgba(235,235,245,.42)}
+.ps-ins-m.vide>.ps-rd{display:none}
+.ps-ins-i{display:inline-flex;flex:0 0 auto}
+.ps-ins-t{display:flex;flex-direction:column;gap:3px;min-width:0}
+.ps-ins-t b{font:700 14px/1.25 -apple-system,Inter,sans-serif;color:#fff}
+.ps-ins-t em{font:500 12.5px/1.25 -apple-system,Inter,sans-serif;font-style:normal;color:rgba(235,235,245,.62)}
+.ps-ins-vide{display:flex;align-items:center;gap:14px;margin:0;font:500 14px/1.45 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.7)}
+/* le Grand Livre : un insigne, la fin d'une saison */
+.ps-tx .ps-tu .ps-ins-m.mini{width:26px;height:26px;background:#48484A}
+.ps-tx .ps-tu .ps-ins-m.mini>.ps-ic{width:14px;height:14px}
+/* ── Le Classement de l'alpha : les insignes après le pseudo, « Les champions de l'alpha » ── */
+#soc-host .cc-cl-nom .cc-cl-ins{display:inline-flex;align-items:center;gap:4px;flex:0 0 auto}
+#soc-host .cc-chp{display:flex;flex-direction:column;gap:12px;min-width:0}
+#soc-host .cc-chp h3{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin:0;font-family:var(--cc-disp);font-size:22px;font-weight:700;letter-spacing:-.02em;color:#fff}
+#soc-host .cc-chp h3 span{font-size:14px;font-weight:500;letter-spacing:0;color:var(--cc-mute)}
+#soc-host .cc-chp-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px}
+#soc-host .cc-chp-c{all:unset;box-sizing:border-box;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;min-width:0;padding:14px 16px;border-radius:22px;cursor:pointer;
+  background:var(--cc-verre);border:1px solid rgba(255,255,255,.085);transition:transform .22s cubic-bezier(.3,1.3,.5,1),background .2s;-webkit-tap-highlight-color:transparent}
+#soc-host .cc-chp-c:hover{background:linear-gradient(rgba(255,255,255,.04),rgba(255,255,255,.04)),var(--cc-verre)}
+#soc-host .cc-chp-c:active{transform:scale(.985)}
+html.v2 #soc-host .cc .cc-chp-c:focus-visible{outline-offset:3px!important;border-radius:22px}
+#soc-host .cc-chp-av{position:relative;display:inline-grid;flex:0 0 auto}
+#soc-host .cc-chp-av .sf-av{width:52px;height:52px;font-size:17px;box-shadow:none}
+#soc-host .cc-chp-av .ps-ins-m.pastille{position:absolute;right:-6px;bottom:-6px;width:26px;height:26px;box-sizing:border-box;border:2.5px solid #141416}
+#soc-host .cc-chp-av .ps-ins-m.pastille>.ps-ic{width:13px;height:13px}
+#soc-host .cc-chp-av .ps-ins-m.pastille>.ps-rd{display:none}
+#soc-host .cc-chp-t{display:flex;flex-direction:column;gap:4px;min-width:0}
+#soc-host .cc-chp-n{display:flex;align-items:center;gap:8px;min-width:0}
+#soc-host .cc-chp-n b{min-width:0;font-size:16px;font-weight:700;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#soc-host .cc-chp-t>em{font-style:normal;font-size:13px;line-height:1.3;color:var(--cc-mute)}
+#soc-host .cc-chp-c .cc-cl-ch{color:var(--cc-mute)}
+/* ── La fin de saison : « La saison 1 se referme » (une fenêtre de verre ; au téléphone, une feuille du bas) ── */
+.ps-fs{position:fixed;inset:0;z-index:5100;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.62);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+  opacity:0;visibility:hidden;transition:opacity .28s,visibility 0s .28s}
+.ps-fs.on{opacity:1;visibility:visible;transition:opacity .28s}
+html.ps-fin-on{overflow:hidden}
+.ps-fs-b{position:relative;display:flex;flex-direction:column;gap:16px;width:min(560px,100%);max-height:calc(100dvh - 40px);overflow:auto;overscroll-behavior:contain;padding:26px 26px 22px;border-radius:30px;
+  background:rgba(28,28,30,.96);border:1px solid rgba(255,255,255,.1);color:#fff;transform:translateY(14px);transition:transform .34s cubic-bezier(.2,.9,.3,1)}
+.ps-fs.on .ps-fs-b{transform:none}
+.ps-fs-b h2{margin:-6px 0 0;font:800 30px/1.1 -apple-system,"SF Pro Display",Inter,sans-serif;letter-spacing:-.03em;color:#fff}
+.ps-fs-niv{display:flex;align-items:center;gap:16px}
+.ps-fs-niv .ps-em{--s:76px}
+.ps-fs-niv-t{display:flex;flex-direction:column;gap:6px;min-width:0}
+.ps-fs-niv-t>b{font:800 26px/1.1 -apple-system,"SF Pro Display",Inter,sans-serif;letter-spacing:-.02em;color:#fff}
+.ps-fs-k{list-style:none;margin:0;padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border-top:1px solid #38383A;border-bottom:1px solid #38383A}
+.ps-fs-k li{display:flex;flex-direction:column;gap:5px;min-width:0;padding:12px 12px 12px 0}
+.ps-fs-k li+li{padding-left:12px;border-left:1px solid #38383A}
+.ps-fs-k b{font:800 24px/1 -apple-system,"SF Pro Display",Inter,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:#fff}
+.ps-fs-k em{font:500 12.5px/1.25 -apple-system,Inter,sans-serif;font-style:normal;color:rgba(235,235,245,.62)}
+.ps-fs-sec{display:flex;flex-direction:column;gap:10px}
+.ps-fs-sec h3{margin:0;font:750 17px/1.2 -apple-system,"SF Pro Display",Inter,sans-serif;color:#fff}
+.ps-fs-p{margin:0;font:500 14px/1.4 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.78)}
+.ps-fs-rch{display:flex;flex-wrap:wrap;gap:6px}
+.ps-fs .ps-ins-g{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+.ps-fs-suiv{display:flex;align-items:flex-start;gap:8px;margin:0;font:500 14px/1.4 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.78)}
+.ps-fs-suiv b{color:#fff;font-weight:650}
+.ps-fs-suiv .ps-ic{width:16px;height:16px;margin-top:2px}
+.ps-fs-a{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:2px}
+.ps-fs-a .ps-b{min-height:44px;padding:0 18px;font-size:15px}
+html.v2 .ps-fs .ps-b.ps-or{background:var(--ov-fond),var(--ov-teinte);color:var(--ov-txt);box-shadow:var(--ov-arete)!important}
+html.v2 .ps-fs .ps-b.ps-or:hover{background:var(--ov-fond-h),var(--ov-teinte);color:var(--ov-txt-h)}
+@media (max-width:640px){
+  .ps-ins-g{grid-template-columns:minmax(0,1fr)}
+  #soc-host .cc-cl-nom .cc-cl-ins .ps-ins-i:nth-child(n+2){display:none}
+  #soc-host .cc-chp-g{grid-template-columns:minmax(0,1fr)}
+  .ps-fs{place-items:end stretch;padding:0}
+  .ps-fs-b{width:100%;max-height:92dvh;border-radius:26px 26px 0 0;padding:22px 16px calc(16px + env(safe-area-inset-bottom,0px));transform:translateY(40px)}
+  .ps-fs-b h2{font-size:26px}
+  .ps-fs-niv .ps-em{--s:64px}
+  .ps-fs-k b{font-size:21px}
+  .ps-fs-a{flex-direction:column-reverse}
+  .ps-fs-a .ps-b{width:100%}
+}
+html.v2-calme .ps-fs,html.v2-calme .ps-fs *{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){.ps-fs,.ps-fs *{animation:none!important;transition:none!important}}
+
 /* ═══ MOUVEMENT RÉDUIT ═══ */
 html.v2-calme .ps *,html.v2-calme .ps-ouv *{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){.ps *,.ps-ouv *,.ps-toast{animation:none!important;transition:none!important}}

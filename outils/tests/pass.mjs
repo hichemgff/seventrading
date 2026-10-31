@@ -10,7 +10,9 @@
 // de fin, jamais un compte à rebours ; la voie d'Ariane ouverte ; la piste en grand (colonnes de 196 px, l'épine, « 1 848 α ») ;
 // la récolte d'alpha ; la barre collante sous la barre de la Communauté (le bug des onglets) et ta plaque de trader ; les
 // fondations (l'état v2 et ses objets de départ, psSai, psPossede, psSauverVite, psAlphaEntre, psPublic / psLirePublic vérifiés).
-//   node pass.mjs [largeur hauteur]   (1440 900 ; aussi 390 844 ; JD_CLAIR=1 : en clair)
+// Lot 5 (« 4 bis ») : les travaux de la saison et le treizième, « Le Défieur », les insignes du Classement de l'alpha, la fin de saison
+// forcée (rien ne se perd) et sa feuille « La saison 1 se referme ».
+//   node pass.mjs [largeur hauteur]   (1440 900 ; aussi 390 844 ; JD_CLAIR=1 : en clair ; JD_SANS3D=1 : le coffre s'ouvre sans la 3D)
 import {ouvrir,empireGros,S} from './base.mjs';
 import {communaute} from './sfmock.mjs';
 import {passDemo} from './passdemo.mjs';
@@ -186,11 +188,11 @@ ok(R.h&&!R.colle,'revenu en haut, la plaque s’en va (le pupitre est revenu)'+(
 /* ── 4. Tout réclamer ── */
 // Les défis de la semaine sont tirés au sort chaque lundi : l'alpha attendu se lit dans les défis faits, pas encore pris.
 const avant=await p.evaluate(()=>{const D=psDefis(), gd=[].concat(D.jour.map(e=>[e,PS_DEF_R.jour.g]),D.sem.map(e=>[e,PS_DEF_R.sem.g]),[[D.mois,PS_DEF_R.mois.g]])
-  .reduce((t,[e,g])=>t+(e.fait&&!e.pris?g:0),0);return {n:psAReclamer().n,g:psCalc().g,suc:psAReclamer().suc,gd}});
+  .reduce((t,[e,g])=>t+(e.fait&&!e.pris?g:0),0)+(psTravaux()||[]).reduce((t,e)=>t+(e.fait&&!e.pris?e.x.r.g||0:0),0);return {n:psAReclamer().n,g:psCalc().g,suc:psAReclamer().suc,gd}});
 await p.click('#ps .ps-rec .ps-or');await p.waitForTimeout(800);
 R=await p.evaluate(()=>({n:psAReclamer().n,g:psCalc().g,niv:psCalc().N.n,dr:psCalc().P.dr,co:psCalc().P.co,toast:(document.querySelector('#ps-toast.on')||{}).textContent}));
 ok(R.n===0,'« Tout réclamer » : plus rien n’attend ('+avant.n+' réclamées)');
-ok(R.g===avant.g+avant.gd,'les succès ne donnent pas d’alpha : seuls les défis faits en donnent (+'+avant.gd+' → '+R.g+')');
+ok(R.g===avant.g+avant.gd,'les succès ne donnent pas d’alpha : seuls les défis (et les travaux) faits en donnent (+'+avant.gd+' → '+R.g+')');
 ok(/réclamées/.test(R.toast||''),'un message résume ce qui est reçu');
 const nCo=Object.values(R.co).reduce((a,b)=>a+b,0);
 ok(nCo>0,'des coffres à ouvrir ('+JSON.stringify(R.co)+')');
@@ -211,11 +213,133 @@ ok(R.n===0&&!R.cap&&/réclamée/.test(R.toast||''),'« Tout réclamer » de la p
 ok(R.foc==='ps-t-'+R.o,'le focus reste dans la barre (l’onglet ouvert)');
 await p.evaluate(()=>window.scrollTo(0,0));await p.waitForTimeout(400);
 
+/* ── 4 bis. Le lot 5 (31 octobre 2026) : les travaux de la saison, « Le Défieur », les insignes du Classement de l'alpha, la fin
+   de saison (rien ne se perd). L'état du Pass est gardé avant et rendu après : la suite du test ne voit rien de tout cela. ── */
+await p.evaluate(()=>{window.__p5={pass:JSON.parse(JSON.stringify(getUserData().pass)),notifs:JSON.parse(JSON.stringify(getUserData().notifs||{})),sais:JSON.parse(JSON.stringify(PS_SAISONS)),dem:PS.dem}});
+await p.click('#ps-t-defis');await p.waitForTimeout(700);
+R=await p.evaluate(()=>{const L=psTravaux(), li=[...document.querySelectorAll('#ps .ps-sec-tr .ps-trv')];
+  return {n:L.length,li:li.length,ids:li.map(x=>x.dataset.tr),h:(document.querySelector('#ps .ps-sec-tr h3')||{}).textContent,
+    sous:(document.querySelector('#ps .ps-sec-tr .ps-sec-h p')||{}).textContent,ordre:[...document.querySelectorAll('#ps .ps-sec h3')].map(h=>h.textContent),
+    vq:li.every((x,i)=>x.querySelector('.ps-df-p em').textContent.replace(/\s/g,'')===L[i].v+'/'+L[i].q),
+    ob:psObjet('t-heracles'),src:psObjSource('t-heracles'),ag:[psAgora().une].concat(psAgora().items).indexOf('t-heracles')<0,
+    marchand:(L.find(e=>e.x.id==='tr-marchand')||{}).v}});
+ok(R.n===13&&R.li===13&&R.ids[12]==='tr-13'&&R.vq,'13 travaux : les douze, puis le treizième, chacun dit où il en est ('+R.li+' lignes)');
+ok(R.h==='Les travaux de la saison'&&/^Douze travaux, comme Héraclès : ils comptent sur toute la saison Le Labyrinthe quantique\.$/.test(R.sous||''),'« Les travaux de la saison » et son sous-titre');
+ok(R.ordre.indexOf('Les travaux de la saison')>0&&R.ordre.indexOf('Les travaux de la saison')===R.ordre.indexOf('Premiers pas')-1,'dans l’onglet Défis, juste avant les premiers pas');
+ok(R.ob&&R.ob.t==='titre'&&R.ob.r==='mythique'&&R.ob.excl==='T13'&&R.src==='Le treizième travail de la saison'&&R.ag,'« Héraclès du Labyrinthe » : un titre Primordial, seulement par le treizième travail');
+ok(R.marchand===0,'« Le marchand d’Hermès » attend le marché des traders (0 échange)');
+await controle('les travaux');
+// Un travail fait se réclame : L'Argonaute (15 coffres ouverts dans la saison) ; son alpha va à la saison.
+const t0=await p.evaluate(()=>{const C=psCalc();psSai(C.P,C.S).co=15;PS.ver++;PS.memo=null;psOnglet('defis');const A=psAReclamer();return {g:psCalc().g,dr:psCalc().P.dr,n:A.n,tr:A.tr}});
+R=await p.evaluate(()=>{const li=document.querySelector('#ps .ps-trv[data-tr="tr-argonaute"]');return {b:!!li.querySelector('.ps-recl'),fait:li.classList.contains('fait')}});
+ok(R.b&&R.fait&&t0.tr===1,'un travail fait : « Réclamer » (compté avec les défis à réclamer : '+t0.tr+')');
+await p.click('#ps .ps-trv[data-tr="tr-argonaute"] .ps-recl');await p.waitForTimeout(600);
+R=await p.evaluate(()=>{const C=psCalc(), s=psSai(C.P,C.S);return {g:C.g,dr:C.P.dr,tr:s.tr.slice(),n:psAReclamer().tr,etat:(document.querySelector('#ps .ps-trv[data-tr="tr-argonaute"] .ps-cs')||{}).textContent,
+  toast:(document.querySelector('#ps-toast.on')||{}).textContent,tx:psTxLib(C.P.tx[0]),foc:!!(document.activeElement&&document.activeElement.closest('#ps'))}});
+ok(R.g===t0.g+600&&R.dr===t0.dr+300&&R.tr.indexOf('tr-argonaute')>=0,'réclamé : +600 alpha à la saison, +300 deltas ('+t0.g+' → '+R.g+')');
+ok(/Réclamé/.test(R.etat||'')&&/Travail de la saison/.test(R.toast||'')&&R.tx==='Travail de la saison : L’Argonaute'&&R.n===0&&R.foc,'la ligne dit « Réclamé », un message et le Grand Livre aussi, le focus reste dans le Pass');
+// Les douze faits : le treizième (le titre Primordial et 1 500 deltas) ; « Tout réclamer » reprend les travaux.
+R=await p.evaluate(()=>{const C=psCalc(), P=C.P, s=psSai(P,C.S), j=psDec(C.S.de,2);
+  P.j[j]=Object.assign({},P.j[j],{dsc:40,eq:30,dp:20,vis:60,pub:15,com:60,lk:200,nt:30});Object.assign(s,{co:15,mk:3,dj:60,sw:8});PS.ver++;PS.memo=null;
+  const L=psTravaux();return {faits:L.filter(e=>e.fait).length,t13:L[12].fait&&!L[12].pris,a:psAReclamer().tr}});
+ok(R.faits===13&&R.t13&&R.a===12,'les douze faits : le treizième travail est prêt ('+R.a+' travaux à réclamer)');
+await p.evaluate(()=>psToutClic());await p.waitForTimeout(700);
+R=await p.evaluate(()=>{const C=psCalc(), P=C.P, s=psSai(P,C.S);return {tr:s.tr.length,inv:P.inv['t-heracles']===1,reste:psTravaux().filter(e=>e.fait&&!e.pris).length,n:psAReclamer().n,
+  li:document.querySelectorAll('#ps .ps-trv .ps-cs.fait').length}});
+ok(R.tr===13&&R.inv&&R.reste===0&&R.n===0&&R.li===13,'« Tout réclamer » reprend les travaux : les treize réclamés, « Héraclès du Labyrinthe » dans ton trésor');
+await shot('travaux',true);
+// « Le Défieur » : le 15e succès (les défis du jour relevés à vie).
+R=await p.evaluate(()=>{const L=psSucces(), d=L.find(e=>e.s.id==='defieur');return {n:L.length,t:d&&d.s.t,p:d&&d.s.p.join(','),v:d&&d.v,j:psCalc().P.tot.defJ||0}});
+ok(R.n===15&&R.t==='Le Défieur'&&R.p==='10,50,150,400,1000'&&R.v===R.j,'15 succès : « Le Défieur » (les défis du jour relevés à vie : '+R.v+')');
+// Les insignes : la semaine et le mois finis, d'après le Pass publié des autres (passdemo : wp, mp) et ton alpha ; une seule fois.
+R=await p.evaluate(()=>{const C=psCalc(), P=C.P, lw=psDec(C.sem.k,-7), MA=psMoisAvant(C.jour.k), j1=psDec(lw,1), j2=psDec(MA.de,14);
+  P.ins={};P.insVu={};
+  // ton alpha : 3e de la semaine dernière (entre Marco.ES, 1 100, et SniperNQ, 780) et 3e du mois dernier (entre 4 800 et 2 900)
+  P.j[j1]=Object.assign({},P.j[j1]);P.j[j1].b=(Number(P.j[j1].b)||0)+940-psAlphaEntre(lw,psDec(lw,6));
+  P.j[j2]=Object.assign({},P.j[j2]);P.j[j2].b=(Number(P.j[j2].b)||0)+3500-psAlphaEntre(MA.de,MA.a);
+  PS.ver++;PS.memo=null;PS.dem=true;
+  const N0=notifEtat(getUserData()).liste.length, a=psInsignesVerifier(true), b=psInsignesVerifier(true), N=notifEtat(getUserData()).liste, x=N.filter(y=>y.t==='pass'&&y.quoi==='insigne').map(ntfContenu);
+  return {a,b,lw,mk:MA.k,ins:Object.keys(P.ins),vu:P.insVu,n:N.length-N0,c:x,tx:P.tx.filter(t=>t.k==='insigne').map(psTxLib),pub:psPublic().ins,
+    pal:[[1,3],[1,2],[2,6],[3,5],[9,20],[11,40],[0,50]].map(z=>psInsPalier(z[0],z[1])).join(','),nom:psInsNom('w1:2026-10-19')+' | '+psInsNom('m1:2026-10')+' | '+psInsNom('lg:or:S1')}});
+ok(R.a.join(',')==='w3:'+R.lw+',m3:'+R.mk,'tes insignes : sur le podium de la semaine dernière et du mois dernier ('+R.a.join(', ')+')');
+ok(R.b.length===0&&R.ins.length===2&&R.vu.w===R.lw&&R.vu.m===R.mk,'donnés une seule fois : le second passage ne donne rien');
+ok(R.n===2&&R.c.length===2&&R.c.every(c=>c.t==='Insigne'&&/Pass/.test(c.b)&&c.a[0]==='pass'&&c.a[1]==='succes')&&R.c.some(c=>/Sur le podium de la semaine du /.test(c.b))&&R.c.some(c=>/Sur le podium du mois d/.test(c.b)),
+  'la cloche le dit : « '+R.c.map(c=>c.t+' · '+c.b.replace(/<[^>]+>/g,'').split(' dans ')[0]).join(' » « ')+' » (un clic : le Pass, ses succès)');
+ok(R.tx.length===2&&R.tx.every(t=>/^Insigne : Sur le podium/.test(t))&&R.pub.indexOf('w3:'+R.lw)>=0&&R.pub.indexOf('m3:'+R.mk)>=0,'le Grand Livre les écrit, ton Pass publié les porte');
+ok(R.pal==='1,,3,,10,,'&&/^Champion de la semaine du 19\soct\. \| Champion du mois d’octobre 2026 \| Relique de la ligue Or · saison 1$/.test(R.nom),'les paliers (1er sur 3, podium sur 6, top 10 sur 20) et les noms ('+R.pal+' · '+R.nom+')');
+await p.click('#ps-t-succes');await p.waitForTimeout(700);
+R=await p.evaluate(()=>{const s=[...document.querySelectorAll('#ps .ps-sec')].find(x=>/Tes insignes/.test((x.querySelector('h3')||{}).textContent||''));
+  return s?{n:s.querySelectorAll('.ps-ins').length,m:s.querySelectorAll('.ps-ins .ps-ins-m .jd-sf, .ps-ins .ps-ins-m svg').length,t:[...s.querySelectorAll('.ps-ins-t b')].map(b=>b.textContent),p:[...s.querySelectorAll('.ps-ins-t em')].map(b=>b.textContent)}:null});
+ok(R&&R.n===2&&R.m>=2&&R.t.every(t=>t==='Sur le podium'),'l’onglet Succès : « Tes insignes », deux médaillons ('+(R&&R.p.join(' · '))+')');
+await shot('insignes');
+await controle('les insignes');
+// Sans insigne : la phrase qui dit comment gagner le premier.
+R=await p.evaluate(()=>{const P=psCalc().P, sv=P.ins;P.ins={};PS.ver++;PS.memo=null;psOnglet('succes');const t=(document.querySelector('#ps .ps-ins-vide')||{}).textContent;P.ins=sv;PS.ver++;PS.memo=null;psOnglet('succes');return t});
+ok(/Termine une semaine dans le top 10 du Classement de l’alpha pour gagner ton premier insigne\./.test(R||''),'sans insigne : « Termine une semaine dans le top 10… »');
+/* La fin de saison, une saison forcée (la saison 1 finit hier, la 2 commence aujourd'hui) : ce qui restait à réclamer de la 1 est
+   remis d'office, une seule fois, avant tout calcul de la 2 ; la feuille « La saison 1 se referme » le montre, une seule fois. */
+const f0=await p.evaluate(()=>{const C=psCalc(), P=C.P, r=psRecS(P,C.S), s=psSai(P,C.S);
+  r.a=r.a.filter(n=>n!==2&&n!==3);r.b=r.b.filter(n=>n!==1);s.tr=s.tr.filter(id=>id!=='tr-argonaute');
+  P.suc.fil=0;  // un succès dont les paliers attendent (Le fil d'Ariane : 16 bilans)
+  PS_SAISONS[0].a=psDec(psAuj(),-1);PS_SAISONS[1].de=psAuj();PS.ver++;PS.memo=null;
+  const A=psSaisonId('S1');PS.finEnCours=1;const Cf=psCalcSaison(A);let piste=0;for(let n=1;n<=Cf.N.n;n++)['a','b'].forEach(v=>{if(psCase(Cf,n,v)==='pret')piste++});
+  const trv=psTravauxDe(Cf).filter(e=>e.fait&&!e.pris).length, suc=psSuccesDe(Cf).filter(e=>e.pret).reduce((t,e)=>t+e.atteint-e.pris,0);PS.finEnCours=0;
+  return {piste,trv,suc,dr:P.dr,tx:P.tx.length,vuS:P.vu.s,ins:Object.keys(P.ins).length}});
+ok(f0.piste>=3&&f0.trv>=1&&f0.suc>=1&&f0.vuS==='S1','avant la fin : '+f0.piste+' cases de la piste, '+f0.trv+' travail, '+f0.suc+' paliers de succès attendent');
+R=await p.evaluate(()=>{const C=psCalc(), P=C.P, A=psSaisonId('S1'), f=P.sai.S1&&P.sai.S1.fin, Cf=psCalcSaison(A);
+  let reste=0;for(let n=1;n<=Cf.N.n;n++)['a','b'].forEach(v=>{if(psCase(Cf,n,v)==='pret')reste++});
+  const t=P.tx.find(x=>x.k==='fin');
+  return {S:C.S.id,vu:P.vu.s,f:f?{n:f.n,g:f.g,l:f.l,fl:f.f,rem:f.rem,ins:f.ins}:null,h:P.hist.S1,cn:Cf.N.n,cg:Cf.g,reste,trR:psTravauxDe(Cf).filter(e=>e.fait&&!e.pris).length,
+    sucR:psSuccesDe(Cf).filter(e=>e.pret).length,lg:Object.keys(P.ins).filter(k=>/^lg:[a-z]+:S1$/.test(k)),tx:t?psTxLib(t):'',txN:t&&t.n,sous:t?psFinTxSous(t):''}});
+ok(R.S==='S2'&&R.vu==='S2'&&R.f,'la saison 2 commence : la 1 est refermée ('+R.S+')');
+ok(R.f&&R.f.rem.piste>=f0.piste&&R.f.rem.tr>=f0.trv&&R.f.rem.suc>=f0.suc&&R.reste===0&&R.trR===0&&R.sucR===0,'rien ne se perd : tout ce qui attendait est remis d’office ('+(R.f&&R.f.rem.n)+' récompenses : '+(R.f&&[R.f.rem.piste+' de la piste',R.f.rem.def+' défis',R.f.rem.tr+' travaux',R.f.rem.suc+' succès'].join(', '))+')');
+ok(R.f&&R.h&&R.h.n===R.cn&&R.h.g===R.cg&&R.f.n===R.cn&&R.f.g===R.cg&&R.h.l===R.f.l,'le bilan de la saison 1 : niveau '+R.cn+', '+R.cg+' alpha, ligue '+(R.h&&R.h.l)+' (P.hist et P.sai.S1.fin)');
+ok(R.lg.length===1&&R.f.ins.indexOf(R.lg[0])>=0,'la relique de la ligue finale ('+R.lg[0]+')');
+ok(R.tx==='Remis à la fin de la saison 1'&&R.txN===R.f.rem.n&&/récompenses/.test(R.sous),'une ligne au Grand Livre : « '+R.tx+' » ('+R.sous+')');
+R=await p.evaluate(()=>{const P=psCalc().P, n=P.tx.length;PS.ver++;PS.memo=null;psCalc();psCalc();return {n:P.tx.length===n,une:P.tx.filter(t=>t.k==='fin').length}});
+ok(R.n&&R.une===1,'une seule fois : un nouveau calcul ne remet rien');
+// La feuille : à l'ouverture du Pass, une fois.
+await p.evaluate(()=>{window.scrollTo(0,0);psOuvrir('saison')});await p.waitForTimeout(1200);
+R=await p.evaluate(()=>{const o=document.getElementById('ps-fin');if(!o)return null;const txt=o.innerText;
+  return {on:o.classList.contains('on'),role:o.getAttribute('role'),modal:o.getAttribute('aria-modal'),lab:(document.getElementById(o.getAttribute('aria-labelledby'))||{}).textContent,
+    desc:(document.getElementById(o.getAttribute('aria-describedby'))||{}).textContent,txt,foc:document.activeElement&&document.activeElement.textContent,
+    em:!!o.querySelector('.ps-em'),ins:o.querySelectorAll('.ps-ins').length,fig:document.documentElement.classList.contains('ps-fin-on'),
+    ors:[...o.querySelectorAll('.ps-or')].map(b=>b.textContent),vu:!!psCalc().P.sai.S1.fin.vu}});
+ok(R&&R.on&&R.role==='dialog'&&R.modal==='true'&&R.lab==='La saison 1 se referme'&&R.fig,'à l’ouverture du Pass : « La saison 1 se referme » (une fenêtre, la page figée)');
+ok(R&&/Le Labyrinthe quantique/.test(R.txt)&&R.em&&/Niveau \d+/.test(R.txt)&&/Ligue /.test(R.txt)&&/alpha de la saison/.test(R.txt)&&/fils? d’Ariane/.test(R.txt),'la saison, l’emblème du niveau final, la ligue, l’alpha, les fils d’Ariane');
+ok(R&&/Rien ne se perd/.test(R.txt)&&/t’a été remis : \d+ récompenses/.test(R.desc||'')&&R.ins>=1,'ce qui a été remis (« '+(R&&R.desc)+' ») et l’insigne de la saison');
+ok(R&&/Ce qui commence : Saison 2 · Opération Toison d’or/.test(R.txt)&&!/[$€]/.test(R.txt),'ce qui commence : la saison 2 ; jamais un montant');
+ok(R&&R.ors.length===1&&/^Commencer la saison 2$/.test(R.ors[0])&&R.foc==='Commencer la saison 2'&&/Partager mon bilan de saison/.test(R.txt)&&R.vu,'« Partager mon bilan de saison », et « Commencer la saison 2 » (la capsule d’or, le focus)');
+await shot('fin');
+R=await p.evaluate(()=>({t:document.querySelectorAll('#ps-fin [title]').length,nat:document.querySelectorAll('#ps-fin select,#ps-fin input').length}));
+const dfin=await deborde('#ps-fin *');
+ok(R.t===0&&R.nat===0&&!dfin,'la feuille : aucune bulle title, rien de natif, rien ne déborde'+(dfin?' ('+dfin+')':''));
+for(let i=0;i<3;i++)await p.keyboard.press('Tab');
+ok(await p.evaluate(()=>!!(document.activeElement&&document.activeElement.closest('#ps-fin'))),'Tab reste dans la feuille');
+const img=await p.evaluate(async()=>{const c=await psSaisonImage('S1');return c?{w:c.width,h:c.height}:null});
+ok(img&&img.w===1080&&img.h===1350,'le bilan de saison en image : 1080 × 1350');
+await p.keyboard.press('Escape');await p.waitForTimeout(400);
+R=await p.evaluate(()=>({on:document.getElementById('ps-fin').classList.contains('on'),fig:document.documentElement.classList.contains('ps-fin-on'),foc:!!(document.activeElement&&document.activeElement!==document.body)}));
+ok(!R.on&&!R.fig&&R.foc,'Échap la ferme, le focus revient');
+await p.evaluate(()=>{soc.onglet='pass';renderCommu()});await p.waitForTimeout(900);
+ok(await p.evaluate(()=>!document.getElementById('ps-fin').classList.contains('on')),'rouvrir le Pass : la feuille ne revient pas (une seule fois)');
+// La saison 1 rendue telle qu'avant (la suite du test la reprend).
+await p.evaluate(()=>{const d=getUserData();PS_SAISONS.forEach((s,i)=>Object.assign(s,window.__p5.sais[i]));d.pass=window.__p5.pass;d.notifs=window.__p5.notifs;PS.dem=window.__p5.dem;PS.insFile=[];
+  clearTimeout(PS.tP);PS.ver++;PS.memo=null;PS.don=null;PS.deMoi=null;document.querySelectorAll('#ntf-banc>*').forEach(e=>e.remove());psOuvrir('saison');window.scrollTo(0,0)});
+await p.waitForTimeout(900);
+R=await p.evaluate(()=>({S:psCalc().S.id,g:psCalc().g,n:psAReclamer().n,fin:!!document.querySelector('#ps-fin.on')}));
+ok(R.S==='S1'&&R.n===0&&!R.fin,'la saison 1 rendue telle qu’avant pour la suite ('+R.g+' alpha)');
+
 /* ── 5. Les coffres : ouvrir, acheter ── */
+// JD_SANS3D=1 : une machine sans carte graphique et chargée, où le rendu logiciel de WebGL prend plusieurs secondes par image (un
+// clic y attend plus de 30 s) : le coffre s'ouvre comme sans three (l'ouverture d'avant, en CSS) et les contrôles propres à la 3D
+// sont sautés ; tout le reste du test tourne. Sans la variable, rien ne change.
+const SANS3D=process.env.JD_SANS3D==='1';
 await p.click('#ps-t-coffres');await p.waitForTimeout(700);
 // l'onglet des coffres charge three (l'ouverture en 3D, pass-3d.js)
 await p.waitForFunction(()=>window.PS3&&(PS3.pret||PS3.ko),null,{timeout:20000}).catch(()=>{});
-ok(await p.evaluate(()=>PS3.pret&&!PS3.ko),'l’onglet des coffres prépare la 3D (three, le bloom, les extras)');
+if(!SANS3D)ok(await p.evaluate(()=>PS3.pret&&!PS3.ko),'l’onglet des coffres prépare la 3D (three, le bloom, les extras)');
+else{await p.evaluate(()=>{PS3.pret=false;PS3.ko=true});console.log('(JD_SANS3D=1 : le coffre s’ouvre sans la 3D)')}
 const inv0=await p.evaluate(()=>Object.keys(psCalc().P.inv).length);
 const dr1=await p.evaluate(()=>psCalc().P.dr);
 const co0=await p.evaluate(()=>psSai(psCalc().P).co);
@@ -223,6 +347,7 @@ await p.click('#ps .ps-cof .ps-cof-a .ps-b:not(.off)');await p.waitForTimeout(40
 R=await p.evaluate(()=>{const o=document.getElementById('ps-ouv');return {on:o&&o.classList.contains('on'),role:o&&o.getAttribute('role'),modal:o&&o.getAttribute('aria-modal'),lab:o&&o.getAttribute('aria-labelledby'),fig:document.documentElement.classList.contains('ps-ouv-on')}});
 ok(R.on&&R.role==='dialog'&&R.modal==='true'&&R.lab==='ps-ouv-t'&&R.fig,'ouvrir un coffre : une fenêtre (dialog modal), la page figée');
 await shot('ouvre1');
+if(!SANS3D){
 // La scène 3D : le canevas derrière la fenêtre, le coffre en CSS retiré, la carte qui attend que la relique éclate.
 R=await p.evaluate(()=>{const o=document.getElementById('ps-ouv'), ob=o.querySelector('.ps-ouv-obj');
   return {p3d:o.classList.contains('p3d'),cv:!!o.querySelector(':scope>canvas.ps3-cv'),s:!!PS3.S,an:getComputedStyle(ob).animationName,del:parseFloat(getComputedStyle(ob).animationDelay),
@@ -232,6 +357,7 @@ ok(R.p3d&&R.cv&&R.s&&R.an==='ps3-obj'&&Math.abs(R.del-R.rev)<.02&&R.cof==='none'
 await p.evaluate(()=>{PS3.S.t0=performance.now()-1000});await p.mouse.click(40,40);await p.waitForTimeout(250);
 R=await p.evaluate(()=>{const o=document.getElementById('ps-ouv');return {vite:o.classList.contains('p3d-vite'),on:o.classList.contains('on'),an:getComputedStyle(o.querySelector('.ps-ouv-obj')).animationName}});
 ok(R.vite&&R.on&&R.an==='ps3-obj-v','un clic passe au résultat, la fenêtre reste ouverte');
+}
 await p.waitForTimeout(1600);
 R=await p.evaluate(()=>({t:document.getElementById('ps-ouv-t').textContent,p:document.querySelector('#ps-ouv p').textContent,foc:document.activeElement&&document.activeElement.closest&&!!document.activeElement.closest('#ps-ouv'),
   inv:Object.keys(psCalc().P.inv).length,dr:psCalc().P.dr,vif:(document.getElementById('ps-vif')||{}).textContent}));
@@ -309,7 +435,7 @@ await controle('le trésor');
 /* ── 8. Les succès : des deltas et des coffres, jamais d'alpha ── */
 await p.click('#ps-t-succes');await p.waitForTimeout(700);
 R=await p.evaluate(()=>{const L=psSucces();return {n:L.length,pret:L.filter(e=>e.pret).length,txt:(document.querySelector('#ps .ps-suc-tot')||{}).textContent}});
-ok(R.n===14,'14 succès, cinq paliers chacun');
+ok(R.n===15,'15 succès (dont « Le Défieur »), cinq paliers chacun');
 await shot('succes',true);
 
 /* ── 9. Les défis ── */
