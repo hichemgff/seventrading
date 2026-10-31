@@ -517,6 +517,7 @@ function ps3MoteurJeter(r,env){
 function ps3Studio(sc,rim){
   var T=THREE;
   sc.add(new T.HemisphereLight(0x9fb0ff,0x000000,.14));
+  if(!sc.environment)sc.add(new T.HemisphereLight(0xe6ecff,0x2a2522,.9));
   var cle=new T.SpotLight(0xfff3e0,2.8,30,.34,.85,1.4);cle.position.set(3.2,8.5,6);cle.target.position.set(0,.7,0);sc.add(cle);sc.add(cle.target);
   var contre=new T.SpotLight(rim||0xb8c6ff,2.2,24,.36,.9,1.2);contre.position.set(-3.5,5.5,-6);contre.target.position.set(0,1,0);sc.add(contre);sc.add(contre.target);
   var face=new T.PointLight(0xffe7c7,.4,20,2);face.position.set(0,1.6,5);sc.add(face);
@@ -588,7 +589,9 @@ function ps3VitMoteur(){
   r.setPixelRatio(PS3.logiciel?1:Math.min(window.devicePixelRatio||1,2));r.setClearColor(0x000000,0);
   r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1;r.outputEncoding=T.sRGBEncoding;
   var cv=r.domElement;cv.className='ps3-vit';cv.setAttribute('aria-hidden','true');
-  var E={r:r,env:ps3Env(r)};
+  // rendu logiciel : sans l'environnement préfiltré (ses passes de flou coûtaient des dizaines de secondes sans carte graphique) ;
+  // la lumière de studio s'éclaire un peu plus pour le métal (ps3Studio)
+  var E={r:r,env:PS3.logiciel?null:ps3Env(r)};
   // un contexte perdu (trop de 3D ouverte ailleurs) : la vitrine rend la main au portrait
   cv.addEventListener('webglcontextlost',function(e){e.preventDefault();if(PS3.vr===E){PS3.vr=null;var V=PS3.vit;if(V)V.detruire()}},false);
   PS3.vr=E;return E;

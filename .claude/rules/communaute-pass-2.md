@@ -212,8 +212,10 @@ semaine d'avant), `k` et, pour le lot 3, `eq.a`, `eq.p`, `eq.m` (QuantKid : a-cy
 - **`psCoffreVisuel(t, taille)`** pose le portrait (`img.ps-co.ps-co-<t>.ps-co-3d`, aux tailles du dessin) partout où un coffre se
   montre — la piste, la rangée et le panneau, les messages (`psToast`), le Grand Livre, les bonus des défis — ; sinon `psCoffreSVG`.
   **`psDeltaVisuel()`** de même pour la pièce Δ de la piste. L'ouverture d'avant (en CSS) garde son dessin animé.
-- **Rendu logiciel** (SwiftShader, llvmpipe : `PS3.logiciel`, lu par `ps3Webgl`) : la vitrine sans multiéchantillonnage et en simple
-  densité, les portraits en simple densité (sans carte graphique, chaque image coûtait des secondes).
+- **Rendu logiciel** (SwiftShader, llvmpipe : `PS3.logiciel`, lu par `ps3Webgl`) : la vitrine sans multiéchantillonnage, en simple
+  densité et sans l'environnement préfiltré (`RoomEnvironment` en PMREM : ses passes de flou bloquaient la page des dizaines de
+  secondes sans carte graphique ; un ciel plus clair le remplace dans `ps3Studio`), les portraits en simple densité. L'ouverture
+  n'a pas changé (son rendu garde son environnement).
 
 ### Les clés secrètes (`outils/communaute/pass-cles.js`, préfixe `psk`, état `PSK` ; injecté après `pass-3d.js`)
 
@@ -249,7 +251,10 @@ semaine d'avant), `k` et, pour le lot 3, `eq.a`, `eq.p`, `eq.m` (QuantKid : a-cy
   du tirage** (les quatre coffres ; un hasard figé à 0 tire le premier objet de `psCoffrePool`), la note du doublon, **la vitrine** (le
   canevas, ← 15°, Début, glisser, plus aucune image après le geste, un autre coffre, partie avec l'onglet) **ou son repli** sans three,
   **les portraits** (la rangée, sessionStorage, jamais localStorage), l'ouverture en 3D inchangée — le geste qui ouvre passe par
-  `click()` dans la page (il prépare la scène 3D : sur une machine très chargée, plus que les 30 s d'un clic de Playwright).
+  `click()` dans la page (il prépare la scène 3D : sur une machine très chargée, plus que les 30 s d'un clic de Playwright). Sur une
+  machine très chargée, une capture qui dépasse 30 s (la scène 3D en cours) est dite et le test continue (`shot`), et « Tout
+  réclamer » de la plaque se touche là où elle est (`mouse.click` : un clic de Playwright faisait d'abord défiler la page jusqu'à la
+  place d'origine de la barre collante, le pupitre revenait et la plaque partait).
 - `passcles.mjs` (1440 900, 390 844, `JD_CLAIR=1` ; la 3D coupée, `PS3.ko`) : le champ, les cinq cas, une clé mal formée, un coffre
   (`n + 1`, `pris.moi`, `P.cles`, `psSauverVite`, « Ouvrir maintenant », le panneau), déjà utilisée (aucune transaction), déjà prise
   au serveur (rendue, une fois), assainie (20 000, 5, jamais d'alpha), un objet et le Grand Livre, sans la règle puis avec ; l'admin

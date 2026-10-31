@@ -21,8 +21,11 @@ import {passDemo} from './passdemo.mjs';
 const W=+(process.argv[2]||1440),H=+(process.argv[3]||900),mobile=W<760;
 const {p,b,errs,fin}=await ouvrir(9010+(W%11),W,H,false);
 const ok=(c,m)=>{console.log((c?'OK   ':'ÉCHEC ')+m);if(!c)process.exitCode=1};
-// une capture n'est pas un contrôle : sur une machine très chargée, celle d'une scène 3D en cours peut dépasser 30 s — on le dit et on continue
-const shot=(n,full)=>p.screenshot({path:S+'shots/pass_'+n+'_'+W+'.png',fullPage:!!full}).catch(e=>console.log('(capture '+n+' impossible : '+String(e.message).split('\n')[0]+')'));
+// une capture n'est pas un contrôle : en rendu logiciel (SwiftShader), celle d'une scène 3D en cours (l'ouverture) peut dépasser les
+// 30 s de Playwright et laisser la page en mauvais état — on ne la prend pas ; une autre qui échoue est dite, le test continue
+const shot=async(n,full)=>{
+  if(await p.evaluate(()=>!!(window.PS3&&PS3.S&&PS3.logiciel)).catch(()=>false)){console.log('(capture '+n+' : la scène 3D tourne en rendu logiciel, pas de capture)');return}
+  return p.screenshot({path:S+'shots/pass_'+n+'_'+W+'.png',fullPage:!!full}).catch(e=>console.log('(capture '+n+' impossible : '+String(e.message).split('\n')[0]+')'))};
 let natives=0;p.on('dialog',d=>{natives++;d.dismiss()});
 await empireGros(p);await communaute(p,{dm:true});await passDemo(p);
 await p.evaluate(()=>{switchView('commu');soc.onglet='fil';soc.posts=null;soc.public=null;soc.partage=null;renderCommu();});
@@ -231,6 +234,7 @@ let co0=await p.evaluate(()=>psSai(psCalc().P).co);
 await p.waitForFunction(()=>PS3.ko||(PS3.vit&&PS3.vit.n>0),null,{timeout:180000,polling:500}).catch(()=>{});
 await p.waitForFunction(()=>PS3.ko||PS3.pko||(!PS3.pf&&PS3_PORTRAITS.every(t=>PS3.portraits&&PS3.portraits[t]&&typeof PS3.portraits[t]==='object')),null,{timeout:300000,polling:1000}).catch(()=>{});
 await p.waitForTimeout(600);
+console.log('(la 3D : '+await p.evaluate(()=>PS3.ko?'absente':PS3.logiciel?'rendu logiciel':'carte graphique')+')');
 /* ── 5 bis. La page des coffres (lot 2) : la rangée, le panneau, tout ce qu'il peut contenir, la vitrine, les portraits ── */
 R=await p.evaluate(()=>{const g=document.getElementById('ps-cofr'), L=g?[...g.querySelectorAll('[role=radio]')]:[], P=psCalc().P, on=L.find(b=>b.getAttribute('aria-checked')==='true');
   return {role:g&&g.getAttribute('role'),lab:g&&g.getAttribute('aria-label'),n:L.length,on:on&&on.id,cur:PSU.cof,prem:PS_COFFRES_ORDRE.find(k=>Number(P.co[k])>0)||'bronze',
@@ -320,7 +324,9 @@ R=await p.evaluate(()=>{const o=document.getElementById('ps-ouv'), ob=o.querySel
     rev:PS3.S&&PS3.S.tRev,cof:getComputedStyle(o.querySelector('.ps-ouv-cof')).display,cvh:o.querySelector('canvas.ps3-cv').getAttribute('aria-hidden')}});
 ok(R.p3d&&R.cv&&R.s&&R.an==='ps3-obj'&&Math.abs(R.del-R.rev)<.02&&R.cof==='none'&&R.cvh==='true','l’ouverture en 3D : la scène derrière la fenêtre, la carte paraît quand la relique éclate ('+(R.rev||0).toFixed(2)+' s)');
 // un clic pendant la scène passe au résultat : la carte tout de suite, puis le texte et le focus
-await p.evaluate(()=>{PS3.S.t0=performance.now()-1000});await p.mouse.click(40,40);await p.waitForTimeout(250);
+// (le geste, dans la même tâche que l'horloge reculée : sur une machine chargée, un clic de Playwright arrivait après la fin de la
+// scène — il fermait alors la fenêtre, et le clic suivant tombait sur la barre de la Communauté, qui se fermait)
+await p.evaluate(()=>{PS3.S.t0=performance.now()-1000;document.getElementById('ps-ouv').dispatchEvent(new MouseEvent('mousedown',{bubbles:true,clientX:40,clientY:40}))});await p.waitForTimeout(250);
 R=await p.evaluate(()=>{const o=document.getElementById('ps-ouv');return {vite:o.classList.contains('p3d-vite'),on:o.classList.contains('on'),an:getComputedStyle(o.querySelector('.ps-ouv-obj')).animationName}});
 ok(R.vite&&R.on&&R.an==='ps3-obj-v','un clic passe au résultat, la fenêtre reste ouverte');
 await p.waitForTimeout(1600);
