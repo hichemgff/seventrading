@@ -10,6 +10,11 @@
 // La forme simplifiée (16 octobre 2026) : ce qui explique ou redit passe dans une bulle (data-tip) et reste lu par un
 // lecteur d'écran (.cy2-sr) — la formule de la cagnotte, l'exemple de la part, le rythme réel, les consignes, les faits
 // d'une firme, la fin de la phrase du plan ; « Pourquoi ce plan » se replie ; rien n'est perdu ; ligne MESURE.
+// La page digeste (31 octobre 2026) : la cagnotte au second chapitre (après le pupitre du cycle et les cartes des prop firms) ;
+// « Payout par payout », « Les chiffres », « Régler le plan » et « Scinder ou fusionner » en lignes repliables (fermées, gardées
+// sur l'appareil : jd-rv) ; « Coussin » (l'ancienne réserve), « Où réinvestir » (×N possibles), « Tes achats » ; un seul
+// « Créer » doré, un « Créer » par tranche à partir de deux ; l'état des tranches dans « Tous tes cycles » (#cy2-plan) et
+// « Qui le paie » (la jauge, l'interrupteur « Payé par ta cagnotte ») dans le pupitre du cycle.
 //   node reinvest.mjs            (1440 × 900)
 //   node reinvest.mjs 390 844    (téléphone ; aussi 360 740)
 import {ouvrir,S} from './base.mjs';
@@ -91,7 +96,7 @@ const charger=mode=>p.evaluate(mode=>{
   window.saveUserData=async function(d){userDataCache=d;window._nSauve++;window._sauve=JSON.stringify(d)};
   document.getElementById('login-overlay').style.display='none';document.getElementById('boot-overlay').style.display='none';
   try{localStorage.removeItem('jd-rv')}catch(e){}
-  RV.plie=false;RV.livre=false;RV.flip='';RV.sim=0;RV.fus={};RV.scN=3;
+  RV.plie=false;RV.livre=false;RV.flip='';RV.sim=0;RV.fus={};RV.scN=3;RV.outils=false;RV.po=false;RV.ks=false;RV.reg=null;
   switchView('home');switchView('sim');
 },mode);
 
@@ -100,14 +105,19 @@ await pause(2600);
 
 // 1. Le pupitre de la cagnotte
 let x=await X();
-const pu=await p.evaluate(()=>{const q=s=>document.querySelector(s);return {salle:!!q('#view-sim.cy2-on #sim-hero #rv-salle[data-casse="non"]'),h:(q('#rv-salle .rv-s-h')||{}).textContent,
-  avant:!!q('#sim-hero #rv-salle')&&q('#sim-hero #rv-salle').compareDocumentPosition(q('#cy2-salle'))&Node.DOCUMENT_POSITION_FOLLOWING,
+const pu=await p.evaluate(()=>{const q=s=>document.querySelector(s), suit=(a,b)=>!!(q(a)&&q(b)&&(q(a).compareDocumentPosition(q(b))&Node.DOCUMENT_POSITION_FOLLOWING));
+  // les lignes repliables de la cagnotte : [ouverte, contenu caché, titre, ce qu'elle cache en chiffres]
+  const dis=k=>{const b=q('#rv-salle [data-cy="rv:dis:'+k+'"]'), c=b&&document.getElementById(b.getAttribute('aria-controls'));return b&&c?[b.getAttribute('aria-expanded'),c.hidden,b.querySelector('b').textContent,b.querySelector('em').textContent.replace(/\u00A0/g,' ')].join('|'):''};
+  return {salle:!!q('#view-sim.cy2-on #sim-recap #rv-salle[data-casse="non"]'),h:(q('#rv-salle .rv-s-h')||{}).textContent,
+  apres:suit('#cy2-salle','#rv-salle')&&suit('#sim-cartes .cy2-f','#rv-salle'),disPo:dis('po'),disKs:dis('ks'),
   eur:(q('#rv-salle .rv-eur')||{}).textContent,form:(q('#rv-salle .rv-form')||{}).textContent,defaut:!!q('#rv-salle .rv-defaut'),
   cartes:[...document.querySelectorAll('#rv-salle .rv-pc')].map(c=>c.querySelector('.rv-pc-m').textContent+'|'+c.querySelector('.rv-pc-r').textContent),
   ks:[...document.querySelectorAll('#rv-salle .rv-k')].map(k=>k.querySelector('.cy2-k-h').textContent.trim()+'='+k.querySelector(':scope>b').textContent),
-  up:document.querySelectorAll('#rv-salle .rv-ch-u').length,dn:document.querySelectorAll('#rv-salle .rv-ch-d').length,dnAtt:new Set([50,30,8].map(n=>new Date(Date.parse(todayISO()+'T12:00:00Z')-n*864e5).toISOString().slice(0,7))).size,ligne:!!q('#rv-salle .rv-ch-l path'),
+  up:document.querySelectorAll('#rv-salle .rv-ch-u').length,dn:document.querySelectorAll('#rv-salle .rv-ch-d').length,dnAtt:new Set([50,30,8].map(n=>new Date(Date.parse(todayISO()+'T12:00:00Z')-n*864e5).toISOString().slice(0,7))).size,
+  upAtt:new Set([60,35,10].map(n=>new Date(Date.parse(todayISO()+'T12:00:00Z')-n*864e5).toISOString().slice(0,7))).size,ligne:!!q('#rv-salle .rv-ch-l path'),
   eurAtt:eurC(621.2/jdTaux(getUserData())),livre:!!q('#rv-livre'),simple:simFmt(621.2)}});
-ok(pu.salle&&pu.h==='Ta cagnotte'&&pu.avant,'le pupitre « Ta cagnotte » (#rv-salle, data-casse="non") en haut de la page, avant celui du cycle');
+ok(pu.salle&&pu.h==='Ta cagnotte'&&pu.apres,'le pupitre « Ta cagnotte » (#rv-salle, data-casse="non") au second chapitre : après le pupitre du cycle et les cartes des prop firms');
+ok(pu.disPo==='false|true|Payout par payout|3 payouts · part globale'&&pu.disKs==='false|true|Les chiffres|$2,700 reçus · $1,890 pour toi','deux lignes repliées sous le graphique : « '+pu.disPo.split('|').slice(2).join(' — ')+' », « '+pu.disKs.split('|').slice(2).join(' — ')+' »');
 ok(proche(x.bal,621.2)&&proche(x.mis,810)&&proche(x.parC,188.8)&&proche(x.recu,2700)&&proche(x.dep,188.8)&&x.poche===0,
   'la cagnotte à 30 % : 810 $ mis de côté − 188,80 $ payés = 621,20 $ (ni achats d’avant le premier payout, ni abonnement Tradovate, ni achat payé avec le solde) '+JSON.stringify([x.bal,x.mis,x.parC,x.dep]));
 ok(proche(x.hors,123.9)&&x.horsN===2,'hors cagnotte : la plateforme (99 $) et l’achat payé avec le solde (24,90 $) '+JSON.stringify([x.hors,x.horsN]));
@@ -116,9 +126,10 @@ ok(await dispoTexte()===pu.simple&&pu.eur.includes(pu.eurAtt),'en grand : '+(awa
 ok(/Mis de côté\s*\$810/.test(pu.form)&&/payé par la cagnotte\s*\$188\.80/.test(pu.form),'la formule : « '+pu.form.replace(/\s+/g,' ').trim()+' »');
 ok(pu.defaut&&!x.pctChoisi&&x.pct===30&&!(await p.evaluate(()=>'reinvest' in getUserData())),'sans réglage : la part par défaut (30 %) est dite comme telle, et rien n’est écrit');
 ok(pu.cartes.length===3&&/^\$900/.test(pu.cartes[0])&&/\$270 à la cagnotte/.test(pu.cartes[0].replace(/\.00/g,'')),'payout par payout : 3 cartes, la plus récente d’abord ('+pu.cartes[0]+')');
-ok(pu.ks.length===6&&pu.ks[0]==='Payouts reçus=$2,700'&&/Ton rythme réel=7\s%/.test(pu.ks[5].replace(/\u00A0/g,' ')),'six instruments : '+pu.ks.join(' · '));
-// les dépenses payées par la cagnotte (il y a 50, 30 et 8 jours) tombent sur deux ou trois mois selon le jour du mois
-ok(pu.up===3&&pu.dn>=pu.dnAtt&&pu.ligne,'le grand livre en images : 3 mois de payouts, les dépenses sous l’axe, la cagnotte en trait ('+pu.up+' / '+pu.dn+', '+pu.dnAtt+' mois de dépenses attendus)');
+ok(pu.ks.length===6&&pu.ks[0]==='Payouts reçus=$2,700'&&/Tes achats=7\s%/.test(pu.ks[5].replace(/\u00A0/g,' ')),'« Les chiffres » (six instruments, repliés) : '+pu.ks.join(' · '));
+// les dépenses payées par la cagnotte (il y a 50, 30 et 8 jours) tombent sur deux ou trois mois selon le jour du mois, les payouts
+// (il y a 60, 35 et 10 jours) aussi (le 31 octobre, ceux d'il y a 60 et 35 jours sont tous deux de septembre)
+ok(pu.up===pu.upAtt&&pu.dn>=pu.dnAtt&&pu.ligne,'le grand livre en images : un mois par payout reçu, les dépenses sous l’axe, la cagnotte en trait ('+pu.up+' / '+pu.dn+', '+pu.upAtt+' mois de payouts et '+pu.dnAtt+' de dépenses attendus)');
 await shot('haut');
 
 // 1 bis. La forme simplifiée : ce qui explique ou redit passe dans une bulle, et reste lu par un lecteur d'écran
@@ -130,7 +141,9 @@ const fs1=await p.evaluate(()=>{const q=s=>document.querySelector(s), qa=s=>[...
   return {form:__cache(q('#rv-salle .rv-form')),libre:__cache(q('#rv-salle .rv-libre')),partD:__cache(q('#rv-salle .rv-part-d')),reel:__cache(q('#rv-salle .rv-reel')),
     formT:__n(q('#rv-salle .rv-form').textContent),partDT:__n(q('#rv-salle .rv-part-d').textContent),reelT:__n(q('#rv-salle .rv-reel').textContent),
     tipDispo:__tip('#rv-salle .rv-dispo'),tipPart:__tip('#rv-part-t'),tipReel:__tip(reel),
-    poLab:__tip('#rv-salle .rv-po .cy2-lab'),poSr:__cache(q('#rv-salle .rv-po .cy2-lab .cy2-sr')),
+    poLab:__tip('#rv-salle [data-cy="rv:dis:po"]'),poSr:__cache(q('#rv-po-c-d')),poSrT:__n((q('#rv-po-c-d')||{}).textContent),
+    permT:__n((q('#rv-perm-t')||{}).textContent),
+    px:qa('#rv-perm .rv-pf-x:not(.hors)').map(e=>({s:__n(e.querySelector('small').textContent),tip:__tip(e),n:+(e.querySelector('b').textContent.replace(/\D/g,''))})),
     permV:__vis(q('#rv-perm .cy2-st-t em[aria-hidden="true"]')),permH:__tip('#rv-perm-t'),permSr:__n((q('#rv-perm .cy2-st-t em.cy2-sr')||{}).textContent),pf,
     phraseV:__vis(em),phraseT:__n(em.textContent),
     pqB:(q('#rv-plan .rv-pq-b')||{getAttribute:()=>null}).getAttribute('aria-expanded'),pqL:q('#rv-pq-l')&&q('#rv-pq-l').hidden,pqVu:q('#rv-pq-l')?getComputedStyle(q('#rv-pq-l')).display:'',
@@ -141,14 +154,17 @@ ok(/^Mis de côté \$810 − payé par la cagnotte \$188\.80\./.test(fs1.tipDisp
   'dans la bulle du chiffre : « '+fs1.tipDispo+' »');
 ok(fs1.tipPart===fs1.partDT&&/repartent en comptes/.test(fs1.tipPart),'l’exemple de la part, dans la bulle de son titre : « '+fs1.tipPart+' »');
 ok(fs1.tipReel===fs1.reelT&&/^Ton rythme réel : tes achats ont pris 7 % de tes payouts — moins que ta part : la cagnotte grossit\.$/.test(fs1.tipReel),'le rythme réel, dans la bulle de son instrument : « '+fs1.tipReel+' »');
-ok(fs1.poLab==='Un clic sur la part la règle pour ce payout seul'&&fs1.poSr,'« Payout par payout » : la consigne dans la bulle du titre');
-ok(/^\$[\d,.]+ à engager$/.test(fs1.permV)&&/combien de comptes ta cagnotte paie, firme par firme/.test(fs1.permH)&&fs1.permH===fs1.permSr,'ce que tes payouts te permettent : « '+fs1.permV+' » en vue, la phrase dans la bulle du titre');
+ok(fs1.poLab==='Un clic sur la part la règle pour ce payout seul'&&fs1.poSr&&fs1.poSrT===fs1.poLab,'« Payout par payout » : la consigne dans la bulle de sa ligne repliable, lue par un lecteur d’écran');
+ok(fs1.permT==='Où réinvestir'&&/^\$[\d,.]+ à engager$/.test(fs1.permV)&&/coussin de 20 % gardé : combien de comptes ta cagnotte paie, firme par firme/.test(fs1.permH)&&fs1.permH===fs1.permSr,'« Où réinvestir » : « '+fs1.permV+' » en vue, la phrase dans la bulle du titre');
+ok(fs1.px.length>=2&&fs1.px.every(x=>x.s===(x.n>1?'possibles':'possible')&&(x.n?/^Avec \$[\d,.]+ à engager, ta cagnotte paierait \d+ comptes? .+ chez .+ ; le plan, lui, répartit tes comptes entre tes meilleures firmes\.$/.test(x.tip):x.tip==='Ta cagnotte libre ne couvre pas encore ce compte')),
+  '×N « possibles », la bulle dit ce que paierait toute la somme (« '+(fs1.px[0]||{}).tip+' »)');
 ok(fs1.pf.length>=3&&fs1.pf.every(r=>r.cache&&r.f&&r.tip.includes(r.f)),'les faits de chaque firme (« '+(fs1.pf[0]||{}).f+' ») : dans la bulle de son verdict, lus par un lecteur d’écran');
-ok(/\.$/.test(fs1.phraseV)&&!/Garde/.test(fs1.phraseV)&&/Garde \$[\d,.]+ en réserve/.test(fs1.phraseT),'la phrase du plan : « '+fs1.phraseV+' » en vue ; la réserve, redite au pied du plan, pour un lecteur d’écran');
+ok(/\.$/.test(fs1.phraseV)&&!/Garde/.test(fs1.phraseV)&&/Garde \$[\d,.]+ de côté/.test(fs1.phraseT),'la phrase du plan : « '+fs1.phraseV+' » en vue ; ce qu’il garde de côté, redit au pied du plan, pour un lecteur d’écran');
 ok(fs1.pqB==='false'&&fs1.pqL&&fs1.pqVu==='none'&&fs1.pqN>=5&&fs1.pqEm===fs1.pqN+' raisons'&&fs1.pqAp===fs1.pqN,'« Pourquoi ce plan » replié : « '+fs1.pqEm+' » et leurs symboles');
 for(const t of ['repartent en comptes','Ton rythme réel : tes achats','un clic sur la part','combien de comptes ta cagnotte paie','payé par la cagnotte $','validés sur','tout est libre'])
   ok(!fs1.vu.includes(t),'hors de la vue : « '+t+' »');
-// la bulle, au survol
+// la bulle, au survol (la cagnotte est au second chapitre : la page y descend d'abord — une bulle se range quand la page défile)
+await p.evaluate(()=>document.getElementById('rv-salle').scrollIntoView({block:'center'}));await pause(900);
 await p.hover('#rv-salle .rv-dispo');await pause(250);
 const bul=await p.evaluate(()=>{const b=document.querySelector('.cpf-tip.on');return b?__n(b.textContent):''});
 ok(bul===fs1.tipDispo,'au survol du chiffre, la bulle : « '+bul+' »');
@@ -193,7 +209,11 @@ ok(Math.abs(glisse-60)<=3&&x.pct===glisse,'à la souris : le curseur suit le ges
 await p.click('#rv-salle .rv-chips button:nth-child(2)');await pause(800);
 ok((await X()).pct===30,'retour à 30 %');
 
-// 3. Payout par payout : la carte se retourne
+// 3. Payout par payout : la ligne repliable s'ouvre, puis la carte se retourne
+await p.click('#rv-salle [data-cy="rv:dis:po"]');await pause(600);
+const po=await p.evaluate(()=>({e:document.querySelector('#rv-salle [data-cy="rv:dis:po"]').getAttribute('aria-expanded'),h:document.getElementById('rv-po-c').hidden,
+  ls:JSON.parse(localStorage.getItem('jd-rv')||'{}').po,f:document.activeElement&&document.activeElement.getAttribute('data-cy'),vus:[...document.querySelectorAll('#rv-salle .rv-pc')].filter(c=>c.offsetParent).length}));
+ok(po.e==='true'&&!po.h&&po.ls===true&&po.f==='rv:dis:po'&&po.vus===3,'« Payout par payout » s’ouvre : 3 cartes en vue (aria-expanded, gardé sur l’appareil, le focus reste sur la ligne)');
 await p.evaluate(()=>{[...document.querySelectorAll('#rv-salle .rv-pc')][1].querySelector('.rv-pc-pt').click()});await pause(500);
 let dos=await p.evaluate(()=>({dos:!!document.querySelector('#rv-salle .rv-pc.dos'),f:document.activeElement&&document.activeElement.closest('.rv-pc.dos')!==null,
   ch:document.querySelectorAll('#rv-salle .rv-pc.dos .rv-pc-ch [role=radio]').length}));
@@ -243,7 +263,7 @@ ok(!x.P.prudent&&x.H.apex.v==='privilegier'&&x.H.topstep.v==='ecarter'&&x.H.bule
 ok(x.P.choix[0].fid==='apex'&&x.P.choix[0].taille===50000&&x.P.ecartees.includes('topstep')&&!x.P.choix.some(c=>c.fid==='topstep'),'le plan mise d’abord sur Apex (sa taille habituelle, 50K), écarte Topstep : '+x.P.choix.map(c=>c.fid+' '+c.taille+' @'+c.prix).join(', '));
 const bx=x.P.choix.find(c=>c.fid==='bulenox');
 ok(bx&&bx.taille===25000,'chez Bulenox, la taille qu’il y a validée (25K : jamais de 50K là-bas) plutôt que sa taille habituelle : '+(bx?bx.taille+' @'+bx.prix:'absente'));
-ok(x.P.res===20&&proche(x.P.reserve,124.24)&&proche(x.P.E,496.96)&&x.P.total<=x.P.E+.01&&proche(somme,x.P.total),'réserve de 20 % (124,24 $), 496,96 $ à engager, '+x.P.total+' $ engagés');
+ok(x.P.res===20&&proche(x.P.reserve,124.24)&&proche(x.P.E,496.96)&&x.P.total<=x.P.E+.01&&proche(somme,x.P.total),'coussin de 20 % (124,24 $), 496,96 $ à engager, '+x.P.total+' $ engagés');
 ok(x.P.delai===attDelai&&x.P.tranches.length===3&&x.P.tranches.every((t,k)=>t.quand===dates[k]&&t.comptes>=1),'3 tranches au rythme de ses verdicts (médiane '+attDelai+' jours, jamais un week-end) : '+x.P.tranches.map(t=>t.quand+' '+t.comptes+' comptes '+t.total+' $').join(' · '));
 // le coût de chaque tranche est celui que le cycle calculera (tarif de pack compris)
 const exact=await p.evaluate(()=>{const P=rvCalc(null).P;return P.tranches.every(t=>Math.abs(t.total-t.lignes.reduce((a,l)=>a+l.n*rvPu(l.x,l.n),0))<.011)&&P.total<=P.E+.01});
@@ -252,28 +272,41 @@ const apexCap=await p.evaluate(()=>{const c=rvCalc(null).P.choix.find(c=>c.x.fid
 ok(apexCap===19&&x.P.tranches.reduce((a,t)=>a+t.firmes.length,0)>0,'Apex « 20 PA max » selon le comparateur, 1 compte en cours : 19 au plus dans le plan');
 const ui=await p.evaluate(()=>({trc:[...document.querySelectorAll('#rv-plan .rv-trc')].map(t=>t.querySelector('.rv-trc-n').textContent+'|'+t.querySelector('.rv-trc-h em').textContent+'|'+t.querySelector('.rv-trc-v b').textContent),
   pq:[...document.querySelectorAll('#rv-plan .rv-pq li')].map(l=>l.textContent),perm:[...document.querySelectorAll('#rv-perm .rv-pf')].map(r=>r.querySelector('.rv-pf-t b').textContent+'|'+r.querySelector('.rv-v').textContent),
-  phrase:document.querySelector('#rv-plan .cy2-st-t em').textContent,cta:(document.querySelector('#rv-plan .rv-cta .cy2-b1')||{}).textContent}));
+  phrase:document.querySelector('#rv-plan .cy2-st-t em').textContent,cta:(document.querySelector('#rv-plan .rv-cta .cy2-b1')||{}).textContent,
+  crs:[...document.querySelectorAll('#rv-plan [data-cy^="rv:cr:"]')].map(b=>b.textContent.trim()+'|'+b.getAttribute('aria-label')),cr1:!!document.querySelector('[data-cy="rv:cr1"]'),
+  ors:document.querySelectorAll('#view-sim .cy2-b1').length,leg:[...document.querySelectorAll('#rv-plan .rv-tot-l em')].map(e=>e.textContent).join(' · ')}));
 ok(ui.trc.length===3&&/^Tranche 1\|Maintenant\|/.test(ui.trc[0])&&/^Tranche 2\|Vers le /.test(ui.trc[1]),'à l’écran : '+ui.trc.join(' · '));
 ok(ui.pq.some(t=>/Apex : tu y as validé 4 challenges sur 6 terminés et reçu \$2,700 pour \$338\.20 dépensés/.test(t))&&ui.pq.some(t=>/Écartée pour l’instant : Top Step — 0 validé sur 4 terminés · \$600 dépensés, aucun payout/.test(t))
-  &&ui.pq.some(t=>/médiane sur 12/.test(t))&&ui.pq.some(t=>/Réserve de 20/.test(t))&&ui.pq.some(t=>/ta taille habituelle \(10 challenges\)/.test(t))&&ui.pq.some(t=>/\$25K à \$[\d.]+ · ta taille chez Bulenox/.test(t)),
-  'pourquoi ce plan, en chiffres : la firme qui réussit, celle qui échoue, la taille (habituelle, ou celle de la firme), le rythme, la réserve');
+  &&ui.pq.some(t=>/médiane sur 12/.test(t))&&ui.pq.some(t=>/Coussin de 20/.test(t))&&ui.pq.some(t=>/ta taille habituelle \(10 challenges\)/.test(t))&&ui.pq.some(t=>/\$25K à \$[\d.]+ · ta taille chez Bulenox/.test(t)),
+  'pourquoi ce plan, en chiffres : la firme qui réussit, celle qui échoue, la taille (habituelle, ou celle de la firme), le rythme, le coussin');
 ok(/^Engage \$[\d.,]+ en 3 tranches/.test(ui.phrase)&&/surtout chez Apex/.test(ui.phrase)&&/Créer les 3 tranches/.test(ui.cta),'la phrase du plan : « '+ui.phrase+' »');
-ok(ui.perm[0]==='Apex|À privilégier'&&ui.perm.some(r=>r==='Top Step|À écarter'),'ce que tes payouts te permettent : '+ui.perm.join(' · '));
+ok(ui.perm[0]==='Apex|À privilégier'&&ui.perm.some(r=>r==='Top Step|À écarter'),'où réinvestir : '+ui.perm.join(' · '));
+ok(ui.crs.length===3&&ui.crs.every((t,i)=>t==='Créer|Créer la tranche '+(i+1)+' seule')&&!ui.cr1&&ui.ors===2&&/Créer les 3 tranches/.test(ui.cta),
+  'un seul « Créer » doré au pied du plan (avec « Ajouter des comptes » du pupitre, '+ui.ors+' actions dorées dans la page), « Créer » sur chaque tranche, plus de « Créer la tranche 1 »');
+ok(ui.leg==='Le plan · Coussin'||ui.leg==='Le plan · Coussin · Reste','le pied du plan : « '+ui.leg+' » (sous « Ta cagnotte libre »)');
 await shot('plan');
-// réglages du plan : 2 tranches, réserve de 30 %
+// réglages du plan : une ligne repliée (« Régler le plan »), ouverte ; 2 tranches, coussin de 30 %
+const rg0=await p.evaluate(()=>{const b=document.querySelector('#rv-plan [data-cy="rv:dis:reg"]');return b&&{e:b.getAttribute('aria-expanded'),h:document.getElementById('rv-reg-c').hidden,em:b.querySelector('em').textContent.replace(/\u00A0/g,' ')}});
+ok(rg0&&rg0.e==='false'&&rg0.h&&rg0.em==='Coussin 20 % · 3 tranches','« Régler le plan » replié (une cagnotte, pas de simulation) : « '+(rg0&&rg0.em)+' »');
+await p.click('#rv-plan [data-cy="rv:dis:reg"]');await pause(600);
+const rg1=await p.evaluate(()=>({e:document.querySelector('#rv-plan [data-cy="rv:dis:reg"]').getAttribute('aria-expanded'),h:document.getElementById('rv-reg-c').hidden,
+  ls:JSON.parse(localStorage.getItem('jd-rv')||'{}').reg,f:document.activeElement&&document.activeElement.getAttribute('data-cy'),
+  lab:(document.getElementById('rv-reg-r')||{}).textContent,aria:(document.querySelector('#rv-reg-c .rv-seg[role=radiogroup]')||{getAttribute:()=>''}).getAttribute('aria-label')}));
+ok(rg1.e==='true'&&!rg1.h&&rg1.ls===true&&rg1.f==='rv:dis:reg'&&rg1.lab==='Coussin'&&rg1.aria==='Coussin gardé','« Régler le plan » s’ouvre (gardé sur l’appareil) : « Coussin » 10 / 20 / 30 %, les tranches, la simulation');
 await p.click('#rv-plan [data-cy="rv:nt:2"]');await pause(600);
 x=await X();
 ok(x.P.tranches.length===2&&(await p.evaluate(()=>document.querySelectorAll('#rv-plan .rv-trc').length))===2,'Tranches 2 : le plan se recompose en 2 tranches');
 await p.focus('#rv-plan [data-cy="rv:res:20"]');await p.keyboard.press('ArrowRight');await pause(700);
 x=await X();
-ok(x.P.res===30&&proche(x.P.reserve,186.36),'Réserve 30 % (au clavier, flèche) : 186,36 $ gardés');
+ok(x.P.res===30&&proche(x.P.reserve,186.36),'Coussin 30 % (au clavier, flèche) : 186,36 $ gardés');
 await p.click('#rv-plan [data-cy="rv:nt:3"]');await pause(500);await p.click('#rv-plan [data-cy="rv:res:20"]');await pause(600);
 
 // 6. Simuler un payout
 await p.fill('#rv-plan [data-cy="rv:sim"]','2000');await p.keyboard.press('Enter');await p.evaluate(()=>document.activeElement&&document.activeElement.blur());await pause(600);
 x=await X();
-const sim=await p.evaluate(()=>({tag:!!document.querySelector('#rv-plan .rv-simtag'),dis:[...document.querySelectorAll('#rv-plan .rv-trc-b')].every(b=>b.disabled),cree:!!document.querySelector('#rv-plan .rv-cta .cy2-b1')}));
-ok(proche(x.P.dispo,1221.2)&&sim.tag&&sim.dis&&!sim.cree,'un payout simulé de 2 000 $ : +600 $ dans le plan, « Simulation : rien n’est créé », boutons éteints');
+const sim=await p.evaluate(()=>({tag:!!document.querySelector('#rv-plan .rv-simtag'),dis:[...document.querySelectorAll('#rv-plan .rv-trc-b')].every(b=>b.disabled),cree:!!document.querySelector('#rv-plan .rv-cta .cy2-b1'),
+  em:document.querySelector('#rv-plan [data-cy="rv:dis:reg"] em').textContent}));
+ok(proche(x.P.dispo,1221.2)&&sim.tag&&sim.dis&&!sim.cree&&/ · payout simulé$/.test(sim.em),'un payout simulé de 2 000 $ : +600 $ dans le plan, « Simulation : rien n’est créé », boutons éteints');
 await p.click('#rv-plan .rv-sim-x');await pause(500);
 ok(proche((await X()).P.dispo,621.2),'la simulation retirée');
 
@@ -286,16 +319,19 @@ ok(/Créer ces 3 tranches/.test(tc)&&cy.n===3&&cy.c.every((c,i)=>c.rv&&c.rv.cagn
   &&cy.act===cy.c[0].id&&/^Tranche 1 · /.test(cy.c[0].nom),'« Créer les 3 tranches » (fenêtre maison) : 3 cycles (le « Cycle 1 » vide devient la tranche 1), marqués rv, aux comptes du catalogue : '+cy.c.map(c=>c.nom+' '+c.n).join(' · '));
 x=await X();
 ok(proche(x.engage,avant.P.total)&&x.T.length===3&&x.T.every(o=>o.cag&&o.ach===0)&&x.P.tranches.length===0,'les 3 tranches réservent '+x.engage+' $ dans la cagnotte : le plan ne les propose pas une deuxième fois');
-const apres=await p.evaluate(()=>({vide:(document.querySelector('#rv-plan .rv-plan-vide b')||{}).textContent,fr:document.querySelectorAll('#rv-tr .rv-fn').length,
-  couv:(document.querySelector('#cy2-salle .rv-couv')||{}).textContent,res:[...document.querySelectorAll('#rv-salle .rv-k')][3].querySelector(':scope>b').textContent}));
-ok(apres.vide==='Ta cagnotte est engagée'&&apres.fr===3&&/Payé par ta cagnotte · Tranche 1 · maintenant/.test(apres.couv||'')&&apres.res===await p.evaluate(v=>simFmt(v),avant.P.total),
-  'le plan le dit (« '+apres.vide+' »), « Tes tranches » montre la frise, le pupitre du cycle : « '+(apres.couv||'').trim()+' »');
-await p.evaluate(()=>document.getElementById('rv-tr').scrollIntoView({block:'start'}));await pause(900);
+const apres=await p.evaluate(()=>{const cv=document.querySelector('#cy2-salle .rv-couv.cag');return {vide:(document.querySelector('#rv-plan .rv-plan-vide b')||{}).textContent,
+  fr:document.querySelectorAll('#cy2-plan .cy2-pl-tr').length,st:[...document.querySelectorAll('#cy2-plan .cy2-pl-tr .rv-st')].map(e=>e.textContent).join(),
+  couv:cv?__vis(cv):'',cv:!!document.querySelector('#cy2-salle [data-cy^="cv:fa:"]')&&!!document.querySelector('#cy2-salle [data-cy^="cv:fc:"]'),
+  res:[...document.querySelectorAll('#rv-salle .rv-k')][3].querySelector(':scope>b').textContent}});
+ok(apres.vide==='Ta cagnotte est engagée'&&apres.fr===3&&/^(À lancer|Prévue)(,(À lancer|Prévue)){2}$/.test(apres.st)&&/Réservé dans ta cagnotte/.test(apres.couv)&&/Tranche 1 · maintenant · 0 sur \d+ acheté/.test(apres.couv)&&apres.cv
+  &&apres.res===await p.evaluate(v=>simFmt(v),avant.P.total),
+  'le plan le dit (« '+apres.vide+' »), « Tous tes cycles » montre l’état des 3 tranches ('+apres.st+'), le pupitre du cycle : « '+apres.couv.slice(0,120)+' »');
+await p.evaluate(()=>document.getElementById('cy2-plan').scrollIntoView({block:'start'}));await pause(900);
 await shot('tranches',false);
-const trf=await p.evaluate(()=>{const q=s=>document.querySelector(s);return {tip:__tip('#rv-tr-t'),sr:__cache(q('#rv-tr .cy2-st-t em.cy2-sr')),srT:__n((q('#rv-tr .cy2-st-t em.cy2-sr')||{}).textContent),
-  ca:__tip('#rv-tr .rv-ca-t b'),caSr:__cache(q('#rv-tr .rv-ca-t em.cy2-sr')),caT:__n((q('#rv-tr .rv-ca-t em')||{}).textContent),vu:__vis(document.getElementById('rv-tr'))}});
-ok(/^Une vague à la fois/.test(trf.tip)&&trf.sr&&trf.tip===trf.srT&&!trf.vu.includes('Une vague à la fois'),'« Tes tranches » : sa phrase dans la bulle du titre');
-ok(trf.ca&&trf.ca===trf.caT&&trf.caSr,'« payé par ta cagnotte » : sa phrase dans la bulle de son titre (« '+trf.ca+' »)');
+const trf=await p.evaluate(()=>{const q=s=>document.querySelector(s);return {tip:__tip('#rv-tr [data-cy="rv:outils"]'),sr:__cache(q('#rv-tr-c-d')),srT:__n((q('#rv-tr-c-d')||{}).textContent),
+  ca:__tip('#cy2-salle .rv-couv .rv-ca-t b'),caSr:__cache(q('#cy2-salle .rv-couv .rv-ca-t em.cy2-sr')),caT:__n((q('#cy2-salle .rv-couv .rv-ca-t em')||{}).textContent),vu:__vis(document.getElementById('rv-tr'))}});
+ok(/^Une vague à la fois/.test(trf.tip)&&trf.sr&&trf.tip===trf.srT&&!trf.vu.includes('Une vague à la fois'),'« Scinder ou fusionner » : la phrase d’autrefois de « Tes tranches » dans la bulle de sa ligne');
+ok(trf.ca&&trf.ca===trf.caT&&trf.caSr,'« Payé par ta cagnotte », au pied de « Qui le paie » : sa phrase dans la bulle de son titre (« '+trf.ca+' »)');
 
 // 8. Les achats lus dans la comptabilité, « C'est acheté », clore
 const prix1=await p.evaluate(()=>{const d=getUserData(), c=d.cycles.liste[0], l=c.lignes[0], o=d.catalogue[l.firm].offres.find(o=>o.id===l.offre), K=panierCalc(c), x=K.lignes[0];
@@ -303,14 +339,14 @@ const prix1=await p.evaluate(()=>{const d=getUserData(), c=d.cycles.liste[0], l=
 x=await X();
 ok(x.T[0].ach===1&&x.T[0].statut==='partielle'&&proche(x.engage,avant.P.total-prix1.unit),'une dépense du même compte (au prix normal, '+prix1.prix+' $), datée d’aujourd’hui : la tranche 1 compte 1 compte acheté, sa réserve baisse de '+prix1.unit+' $');
 const b2=x.T[1].net, bal2=x.bal, eng2=x.engage;
-await p.evaluate(id=>document.querySelector('#rv-tr [data-cy="rv:fa:'+id+'"]').click(),x.T[1].id);const ta=await confirmer();
+await p.evaluate(id=>document.querySelector('#cy2-plan [data-cy="rv:fa:'+id+'"]').click(),x.T[1].id);const ta=await confirmer();
 x=await X();
 const ajout=await p.evaluate(id=>getUserData().accounting.expenses.filter(e=>/Tranche 2/.test(e.comment||'')).length,x.T[1].id);
 ok(/Ajouter ces achats/.test(ta)&&x.T[1].statut==='achetee'&&ajout===x.T[1].units&&proche(x.bal,bal2-b2)&&proche(x.engage,eng2-b2),'« C’est acheté » : '+ajout+' dépenses entrent en comptabilité, la tranche 2 est achetée, la cagnotte les paie (la part libre ne bouge pas)');
-await p.evaluate(id=>document.querySelector('#rv-tr [data-cy="rv:fc:'+id+'"]').click(),x.T[2].id);await confirmer();
+await p.evaluate(id=>document.querySelector('#cy2-plan [data-cy="rv:fc:'+id+'"]').click(),x.T[2].id);await confirmer();
 const x3=await X();
 ok(x3.T[2].statut==='close'&&x3.T[2].engage===0&&proche(x3.engage,x.engage-x.T[2].engage),'clore la tranche 3 : ses comptes ne sont plus réservés');
-await p.evaluate(id=>document.querySelector('#rv-tr [data-cy="rv:fc:'+id+'"]').click(),x.T[2].id);await pause(600);
+await p.evaluate(id=>document.querySelector('#cy2-plan [data-cy="rv:fc:'+id+'"]').click(),x.T[2].id);await pause(600);
 ok((await X()).T[2].statut!=='close','« Rouvrir » la remet en attente');
 
 // 9. Scinder et fusionner, sur une tranche connue : 6 Apex 50K au tarif de pack (dès 5 comptes d'une taille). Le plan
@@ -322,6 +358,10 @@ await p.evaluate(id=>{const d=getUserData(), c=d.cycles.liste.find(c=>c.id===id)
   c.lignes=[{id:'t1-pack',firm:k,offre:o.id,n:6,resets:0,actives:0}];},x.T[0].id);
 await p.evaluate(id=>simCycleAller(id),x.T[0].id);await pause(1300);
 const n1=await p.evaluate(()=>panierCalc().comptes);
+await p.click('#rv-tr [data-cy="rv:outils"]');await pause(600);
+const ou=await p.evaluate(()=>({e:document.querySelector('#rv-tr [data-cy="rv:outils"]').getAttribute('aria-expanded'),h:document.getElementById('rv-tr-c').hidden,
+  ls:JSON.parse(localStorage.getItem('jd-rv')||'{}').outils,f:document.activeElement&&document.activeElement.getAttribute('data-cy'),em:document.querySelector('#rv-tr [data-cy="rv:outils"] em').textContent}));
+ok(ou.e==='true'&&!ou.h&&ou.ls===true&&ou.f==='rv:outils'&&/^\d+ comptes dans « Tranche 1 · .+ » · \d+ cycles$/.test(ou.em),'« Scinder ou fusionner » s’ouvre (gardé sur l’appareil, le focus reste sur la ligne) : « '+ou.em+' »');
 await p.evaluate(()=>{rvScN(2)});await pause(300);
 const ap=await p.evaluate(()=>({g:[...document.querySelectorAll('#rv-tr .rv-sc-g')].map(g=>g.querySelector('.rv-sc-gv').textContent),w:(document.querySelector('#rv-tr .rv-sc-w')||{}).textContent||'',
   wV:__vis(document.querySelector('#rv-tr .rv-sc-w')),wTip:__tip('#rv-tr .rv-sc-w'),
@@ -342,14 +382,19 @@ ok(/Fusionner 2 cycles/.test(tf)&&cs.length===3&&cs.some(c=>c.id===moities[0].id
 // payer un cycle composé à la main par la cagnotte
 await p.evaluate(async()=>{await simCycleAjouter();const d=getUserData(), k=Object.keys(d.catalogue).find(k=>d.catalogue[k].cpf&&d.catalogue[k].cpf.f==='lucid');simQte(k,d.catalogue[k].offres[0].id,1)});await pause(900);
 const e0=(await X()).engage;
-await p.click('#rv-tr [data-cy="rv:cag"]');await pause(700);
-let mc=await p.evaluate(()=>{const c=simP(getUserData());return {rv:c.rv,net:panierCalc().net,sw:document.querySelector('#rv-tr .rv-sw').getAttribute('aria-checked')}});
+await p.click('#cy2-salle [data-cy="rv:cag"]');await pause(700);
+let mc=await p.evaluate(()=>{const c=simP(getUserData());return {rv:c.rv,net:panierCalc().net,sw:document.querySelector('#cy2-salle .rv-couv .rv-sw').getAttribute('aria-checked')}});
 ok(mc.rv&&mc.rv.cagnotte===true&&mc.sw==='true'&&proche((await X()).engage,e0+mc.net),'« payé par ta cagnotte » sur un cycle composé à la main : ses '+mc.net+' $ y sont réservés');
-await p.click('#rv-tr [data-cy="rv:cag"]');await pause(700);
+await p.click('#cy2-salle [data-cy="rv:cag"]');await pause(700);
 mc=await p.evaluate(()=>({rv:simP(getUserData()).rv}));
 ok(!mc.rv&&proche((await X()).engage,e0),'et désactivé : il redevient un cycle simple');
-const couv=await p.evaluate(()=>(document.querySelector('#cy2-salle .rv-couv')||{}).textContent||'');
-ok(/Ta cagnotte : \$[\d,.]+ libres · ce cycle (en prendrait \d+ %|la dépasse de \$[\d,.]+)/.test(couv.replace(/\u00A0/g,' ')),'le pupitre du cycle : « '+couv.trim()+' »');
+// « Qui le paie » : la cagnotte libre face au cycle — le cas que disent les données
+const couv=await p.evaluate(()=>{const D=cy2Donnees(), X=rvCalc(D), cv=document.querySelector('#cy2-salle .rv-couv'), libre=Math.max(0,X.L.bal-X.T.engage), net=D.C.net;
+  const cas=libre>=net?'entier':libre>0?'part':X.L.premier?'sec':'aucune', t=cv?__vis(cv):'';
+  return {cas,t,barre:!!(cv&&cv.querySelector('.rv-couv-b[aria-hidden="true"] i')),
+    ok:{entier:/^Qui le paie ?Ta cagnotte le paie en entier ?il en prendrait \d+ % · \$[\d,.]+ restent libres/.test(t),part:/Ta cagnotte ?\$[\d,.]+ ?De ta poche ?\$[\d,.]+/.test(t),
+      sec:/Ta cagnotte est à sec ?De ta poche ?\$[\d,.]+/.test(t),aucune:/Pas encore de cagnotte ?De ta poche/.test(t)}}});
+ok(couv.ok[couv.cas]&&couv.barre,'« Qui le paie » dans le pupitre du cycle (cas « '+couv.cas+' ») : « '+couv.t.slice(0,110)+' »');
 
 // 10. Les données gardées
 const dd=await p.evaluate(()=>{const s=window._sauve, d=JSON.parse(s);return {undef:/undefined/.test(s),r:d.reinvest,rv:d.cycles.liste.filter(c=>c.rv).length,same:JSON.stringify(JSON.parse(s))===s}});
@@ -362,7 +407,11 @@ ok(pl.plie&&!pl.plan&&/"plie":true/.test(pl.ls)&&pl.f==='rv:deplier','replier le
 await p.click('#rv .rv-plie .cy2-b2');await pause(500);
 ok(await p.evaluate(()=>!!document.getElementById('rv-plan')),'« Voir le plan et les conseils » le rouvre');
 
-// 12. Rien qui déborde, règles de la maison
+// 12. Rien qui déborde, règles de la maison — tout ouvert (« Les chiffres » aussi)
+await p.click('#rv-salle [data-cy="rv:dis:ks"]');await pause(600);
+const ks=await p.evaluate(()=>({e:document.querySelector('#rv-salle [data-cy="rv:dis:ks"]').getAttribute('aria-expanded'),n:[...document.querySelectorAll('#rv-ks-c .rv-k')].filter(k=>k.offsetParent).length,
+  ls:JSON.parse(localStorage.getItem('jd-rv')||'{}').ks}));
+ok(ks.e==='true'&&ks.n===6&&ks.ls===true,'« Les chiffres » s’ouvrent : les six instruments en vue (gardé sur l’appareil)');
 await p.evaluate(async()=>{for(let y=0;y<document.body.scrollHeight;y+=500){scrollTo(0,y);await new Promise(r=>setTimeout(r,40))}scrollTo(0,0)});await pause(1200);
 let d=await deborde();ok(!d.length,W+'×'+H+' : rien ne déborde '+(d.length?JSON.stringify(d):''));
 let rm=await reglesMaison();ok(!rm.title&&!rm.natif,'aucune bulle title, aucune case, liste ou curseur natifs');
@@ -376,11 +425,11 @@ const pr=await p.evaluate(()=>({pill:!!document.querySelector('#rv-plan h2 .rv-v
   tip:(document.querySelector('#rv-plan h2 .rv-v.peu')||{getAttribute:()=>''}).getAttribute('data-tip')}));
 ok(/^Ton historique est encore court \(1 challenge terminé, 1 payout\) : base prudente/.test(pr.tip||''),'« Base prudente » : sa raison dans sa bulle (« '+pr.tip+' »)');
 ok(x.P.prudent&&x.P.res===30&&proche(x.bal,240)&&x.P.choix.length>0&&x.P.choix.every(c=>c.taille<=50000)&&x.P.tranches.every(t=>t.comptes<=3)&&pr.pill
-  &&pr.pq.some(t=>/Ton historique est encore court \(1 challenge terminé, 1 payout\)/.test(t)),'historique court : base prudente (réserve de 30 %, 50K au plus, 3 comptes au plus par tranche) : '+x.P.choix.map(c=>c.fid+' '+c.taille).join(', '));
+  &&pr.pq.some(t=>/Ton historique est encore court \(1 challenge terminé, 1 payout\)/.test(t)),'historique court : base prudente (coussin de 30 %, 50K au plus, 3 comptes au plus par tranche) : '+x.P.choix.map(c=>c.fid+' '+c.taille).join(', '));
 await shot('prudent');
-// « Créer la tranche 1 » seule : la suite du plan attend son verdict, et sa numérotation continue
+// le « Créer » de la tranche 1, seule : la suite du plan attend son verdict, et sa numérotation continue
 if(x.P.tranches.length>1){
-  await p.click('#rv-plan [data-cy="rv:cr1"]');const t1t=await confirmer();
+  await p.click('#rv-plan [data-cy="rv:cr:0"]');const t1t=await confirmer();
   const c1=await p.evaluate(()=>getUserData().cycles.liste.map(c=>({nom:c.nom,rv:c.rv})));
   const x1=await X();
   const suite=await p.evaluate(([q,n])=>rvPlus(q,n),[c1[0].rv.quand,x1.P.delai]);
@@ -392,8 +441,17 @@ d=await deborde();ok(!d.length,'base prudente : rien ne déborde '+(d.length?JSO
 // 14. Aucun payout : la cagnotte attend, la simulation montre déjà le plan
 await charger('vide');await pause(2200);
 const vd=await p.evaluate(()=>({vide:!!document.querySelector('#rv-salle.t-vide'),t:(document.querySelector('#rv-salle .rv-s-titre')||{}).textContent,part:!!document.querySelector('#rv-salle .rv-sl'),
-  plan:(document.querySelector('#rv-plan .rv-plan-vide b')||{}).textContent,tr:!!document.getElementById('rv-tr')}));
-ok(vd.vide&&vd.t==='Ta cagnotte se remplira à ton premier payout'&&vd.part&&vd.plan==='Pas encore de cagnotte'&&!vd.tr,'sans payout : le pupitre l’annonce, la part se règle déjà, le plan attend, « Tes tranches » n’a rien à montrer');
+  plan:(document.querySelector('#rv-plan .rv-plan-vide b')||{}).textContent,tr:!!document.getElementById('rv-tr'),
+  reg:(document.querySelector('#rv-plan [data-cy="rv:dis:reg"]')||{getAttribute:()=>''}).getAttribute('aria-expanded'),regH:(document.getElementById('rv-reg-c')||{}).hidden}));
+ok(vd.vide&&vd.t==='Ta cagnotte se remplira à ton premier payout'&&vd.part&&vd.plan==='Pas encore de cagnotte'&&!vd.tr,'sans payout : le pupitre l’annonce, la part se règle déjà, le plan attend, « Scinder ou fusionner » n’a rien à montrer');
+ok(vd.reg==='true'&&vd.regH===false,'sans cagnotte, « Régler le plan » est ouvert d’office (la simulation y est)');
+// un membre neuf (ni compte, ni cycle, ni plan qui propose une tranche) : « Les mieux notées », les trois meilleures notes du comparateur
+const mn=await p.evaluate(()=>{const t=document.querySelector('#cy2-pf-gt b'), tes=[...document.querySelectorAll('#cy2-pf-tes .cy2-f')].map(c=>c.dataset.cyF);
+  const note=n=>{const F=cpfPfTrouver(n);return F?(Number(cpfNoteFirme(F))||0):0};
+  const toutes=[...document.querySelectorAll('#sim-cartes .cy2-f')].map(c=>c.dataset.cyF), att=toutes.slice().sort((a,b)=>note(b)-note(a)||a.localeCompare(b)).slice(0,3);
+  return {t:t?t.textContent:'',tip:t?t.getAttribute('data-tip'):'',tes,att,autres:document.getElementById('cy2-pf-autres').hidden}});
+ok(mn.t==='Les mieux notées'&&/^Les trois meilleurs scores Minotor du comparateur/.test(mn.tip||'')&&mn.tes.length===3&&mn.tes.slice().sort().join()===mn.att.slice().sort().join()&&mn.autres,
+  'un membre neuf : « Les mieux notées » ('+mn.tes.join(', ')+'), « Les autres prop firms » repliées');
 await p.fill('#rv-plan [data-cy="rv:sim"]','3000');await p.keyboard.press('Enter');await p.evaluate(()=>document.activeElement&&document.activeElement.blur());await pause(600);
 x=await X();
 ok(proche(x.P.dispo,900)&&x.P.tranches.length>0&&x.P.prudent&&await p.evaluate(()=>!!document.querySelector('#rv-plan .rv-simtag')),'un payout simulé de 3 000 $ : '+x.P.tranches.length+' tranches proposées en base prudente, rien n’est créé');
