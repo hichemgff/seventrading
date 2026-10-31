@@ -1105,11 +1105,14 @@ html.v2-calme #st2 :is(.st2-sc .ligne,.st2-co-l){stroke-dasharray:none!important
 #st2 .st2-hplus[aria-expanded="true"] .st2-det-ch{transform:rotate(180deg)}
 /* une carte étroite : les cases se resserrent et gardent leur montant court (refonte, étape 2 : « +$1.3k », 11 px gras) */
 @container st2h (max-width:640px){
-  #st2 .st2-hg{grid-template-columns:44px repeat(var(--c),minmax(0,1fr)) minmax(64px,max-content);gap:4px}
+  /* (refonte, étape 7 — cahier §7.5) la semaine sur deux lignes (« 28 » puis « sept. ») dans une colonne de 30 px, la colonne des
+     totaux à 56 px au moins : chaque case garde la place de son montant entier (« −$156 » à 360 px) */
+  #st2 .st2-hg{grid-template-columns:30px repeat(var(--c),minmax(0,1fr)) minmax(56px,max-content);gap:4px}
   #st2 .st2-hc{height:40px;border-radius:8px}
-  #st2 .st2-hg{gap:3px}
-  #st2 .st2-hc b{font-size:11px;padding:0 1px;letter-spacing:-.03em}
-  #st2 .st2-hw{font-size:11px}
+  #st2 .st2-hg{gap:3px 2px}
+  #st2 .st2-hc b{font-size:11px;padding:0;letter-spacing:-.03em}
+  #st2 .st2-hw{font-size:11px;white-space:normal;line-height:1.15;width:min-content}
+  #st2 .st2-hn{padding-left:2px}
   #st2 .st2-hn>b{font-size:12px}
   #st2 .st2-hj{height:16px;padding:0 5px;font-size:9.5px}
   #st2 .st2-hleg-j{margin-left:0}
@@ -1174,7 +1177,7 @@ html.v2-calme #st2 :is(.st2-sc .ligne,.st2-co-l){stroke-dasharray:none!important
 @container st2h (max-width:640px){
   #st2 .st2-hpc>small{display:none}
   #st2 .st2-hpc>b,#st2 button.st2-hsem>b{font-size:11.5px}
-  #st2 button.st2-hsem{padding:2px 6px;margin-right:-6px}
+  #st2 button.st2-hsem{padding:2px 4px;margin-right:-4px}
 }
 @media (max-width:860px){#st2 button.st2-hsem{min-height:40px;min-width:40px}}
 /* Ta semaine : une bande compacte sous la carte */
@@ -1267,13 +1270,26 @@ html.v2-calme #st2 :is(.st2-sc .ligne,.st2-co-l){stroke-dasharray:none!important
 #st2 .st2-eqm-r>span{font-size:12px;color:var(--st2-mu)}
 #st2 :is(.st2-eqm-p,.st2-eqm-r):focus-visible{outline:2px solid rgba(255,255,255,.6);outline-offset:2px}
 @media (min-width:861px){#st2 .st2-eqm{flex-wrap:nowrap}}
-/* au téléphone, l'équation se pose en colonne, son signe entre deux lignes */
+#st2 .st2-eqm-rl{display:none}
 @media (max-width:860px){
-  #st2 .st2-eqm{flex-direction:column;align-items:stretch;gap:4px}
-  #st2 .st2-eqm-p{flex:0 0 auto}
-  #st2 i.st2-eqm-o{align-self:flex-start;margin-left:16px;font-size:18px}
-  #st2 .st2-eqm-r{flex-direction:row;align-items:baseline;justify-content:flex-start;gap:8px}
-  #st2 .st2-eqm-r>b{font-size:22px}
+  /* au téléphone (refonte, étape 7 — cahier §7.4), l'équation posée comme une addition écrite : une ligne par terme, son signe en tête
+     (rien, puis −, puis =), son apport en dollars à droite ; un filet au-dessus de la dernière ligne, « un trade en moyenne » */
+  #st2 .st2-eqm{display:grid;grid-template-columns:16px minmax(0,1fr);align-items:baseline;column-gap:8px;row-gap:0;margin-top:8px}
+  #st2 :is(.st2-eqm-p,.st2-eqm-r){grid-column:2;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;column-gap:14px;padding:10px 0;border:0;border-radius:0;background:none}
+  #st2 .st2-eqm-p.g{grid-row:1}
+  #st2 .st2-eqm-p.p{grid-row:2}
+  #st2 .st2-eqm-r{grid-row:3;position:relative;padding-top:12px}
+  #st2 .st2-eqm-r::before{content:'';position:absolute;top:0;left:-24px;right:0;border-top:1px solid var(--st2-filet)}
+  #st2 i.st2-eqm-o{grid-column:1;align-self:baseline;margin:0;font-size:19px;font-weight:500;line-height:1;text-align:center}
+  #st2 i.st2-eqm-moins{grid-row:2}
+  #st2 i.st2-eqm-egal{grid-row:3}
+  #st2 .st2-eqm-t{font-size:14px;line-height:1.45}
+  #st2 .st2-eqm-t b{font-size:16px}
+  #st2 .st2-eqm-p>em{font-size:15px;text-align:right}
+  #st2 .st2-eqm-r>.st2-eqm-rl{display:block;font-size:14px;font-weight:600;color:#F4F4F6}
+  #st2 .st2-eqm-r>b{font-size:22px;text-align:right}
+  #st2 .st2-eqm-ru{display:none}
+  #st2 :is(.st2-eqm-p,.st2-eqm-r):focus-visible{outline-offset:0;border-radius:8px}
 }
 /* Jour après jour (Argent réel), à côté de « Où va ton argent » : une courbe plus basse, à la proportion de sa colonne */
 #st2 .st2-rgs>.sta-renta .sta-gr{height:184px}
@@ -1422,3 +1438,126 @@ html.v2-calme #st2 :is(.st2-sc .ligne,.st2-co-l){stroke-dasharray:none!important
 }
 @media (prefers-reduced-motion:reduce){.st2-cf-pop{animation:none!important}}
 html.v2-calme .st2-cf-pop{animation:none!important}
+
+/* ══ Le téléphone (refonte des statistiques, étape 7 — cahier §7) ══
+   Des classes que seul « Mes trades » émet (st2-dk-r, st2-dk-b, st2-dk-somm, st2-dk-per, st2-dk-i, st2-dk-l, st2-cache ; les feuilles
+   #st2-fe vivent hors de #st2) et l'hôte st2-mt (posé par st2Rendre) : swsStyles recopie pour #sws chaque règle qui nomme #st2, et
+   #sws ne porte jamais st2-mt — ce qui suit ne change jamais le Swing. */
+html.v2-calme #st2 .st2-dk2.st2-cache{transform:none;opacity:1;pointer-events:auto}
+@media (max-width:640px){
+  /* La rangée collée : une seule rangée de 48 px (54 avec sa marge), la partie lue ▾ et la période ▾ ; elle s'efface pour la lecture
+     (.st2-cache, st2DockEfface) et revient dès qu'on remonte ; en mouvement réduit, elle reste en place. */
+  #st2 .st2-dk2{padding-top:6px;margin-top:-6px;transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .2s}
+  #st2 .st2-dk2.st2-cache{transform:translateY(-110%);opacity:0;pointer-events:none}
+  #st2 .st2-dk2>.st2-barre.st2-dk-r{display:flex;align-items:center;gap:6px;padding:3px;border-radius:18px}
+  #st2 .st2-dk-b{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:8px;height:40px;min-width:0;padding:0 13px 0 12px;border-radius:15px;cursor:pointer;
+    font-size:14px;font-weight:600;letter-spacing:-.01em;color:#F4F4F6;background:rgba(118,118,128,.24);transition:background .2s}
+  #st2 .st2-dk-b:hover,#st2 .st2-dk-b[aria-expanded="true"]{background:rgba(118,118,128,.4)}
+  #st2 .st2-dk-b:focus-visible{outline:2px solid rgba(255,255,255,.7);outline-offset:1px}
+  #st2 .st2-dk-somm{flex:1 1 auto}
+  #st2 .st2-dk-per{flex:0 1 auto;max-width:52%}
+  #st2 .st2-dk-l{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #st2 .st2-dk-i{display:inline-flex;align-items:center;justify-content:center;flex:0 0 18px;width:18px;height:18px;color:rgba(235,235,245,.72)}
+  #st2 .st2-dk-i svg{width:17px;height:17px}
+  #st2 .st2-dk-b[aria-expanded="true"]>.st2-cf-ch{transform:translateY(3px) rotate(-135deg)}
+  /* les feuilles (le sommaire, la période, les comptes, « Un mois ») : au bas de l'écran, le texte d'une liste d'iOS */
+  .st2-cf-pop .st2-cf-t>b{font-size:15px}
+  .st2-cf-pop .st2-cf-t>em{font-size:13px}
+  .st2-cf-pop .st2-cf-g{font-size:12.5px}
+  .st2-cf-pop button.st2-cf-o{min-height:56px}
+  .st2-pop{left:8px!important;right:8px!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;border-radius:18px!important;padding:14px 14px 16px!important}
+}
+@media (max-width:640px){
+  /* La typographie du téléphone (cahier §7.3) : aucun texte de contenu sous 11 px, et au plus un caractère sur dix à 12 px ou moins —
+     les axes, les légendes, les pastilles et les montants des cases de la carte. Les réponses à 15 px, les conclusions à 14 px ; les
+     libellés des chiffres, leurs étiquettes, leurs écarts et les sous-lignes des listes à 12,5 px, en minuscules (une capitale de
+     11 px se lit mal sur un téléphone). La tuile d'icône d'une partie s'efface (la forme du marché) : sa question et sa réponse
+     prennent toute la largeur. */
+  #st2.st2-mt .st2-pl-h>.st2-pl-i{display:none}
+  #st2.st2-mt p.st2-rep{font-size:15px;line-height:1.5}
+  #st2.st2-mt p.st2-lec{font-size:14px;line-height:1.5}
+  #st2.st2-mt :is(.st2-ks>div>dt,.st2-mini dt,.st2-cas-n em,.st2-ct-t>em,.st2-s-lab){font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none}
+  #st2.st2-mt :is(.st2-ks>div>dt,.st2-mini dt,.st2-cas-n em){color:rgba(235,235,245,.62)}
+  #st2.st2-mt :is(.st2-ks>div>span.st2-k-s,.st2-ks .st2-dl,.st2-mini>div>span,.st2-cas-n span,.st2-s-cmp small,.st2-cov,.st2-pc-n>em,.st2-pf2-n>em,.st2-err-v em,.st2-ring em,.st2-ls-c em,.st2-ls-c span,.st2-ct-r,.st2-ct-m span,.st2-ct-f>span:not(.st2-ct-r)){font-size:12.5px}
+  #st2.st2-mt :is(.st2-pf2-t,.st2-pf2-a)>em{font-size:12.5px}
+  #st2.st2-mt .st2-s-cmp{font-size:13px}
+  #st2.st2-mt li.st2-pc-r>button.st2-pc-f{font-size:12.5px}
+  #st2.st2-mt :is(.st2-pl-sur,h4.st2-pc-h,.st2-pf2-h){font-size:12.5px;letter-spacing:.03em}
+  /* le symbole d'un libellé de chiffre, plus petit : le libellé tient sur une ligne */
+  #st2.st2-mt .st2-ks>div>dt{gap:5px}
+  #st2.st2-mt .st2-ks>div>dt svg{width:12px;height:12px}
+  /* la carte : les nets des semaines et des jours de la semaine à 13 px ; les pastilles des jalons à 11 px (elles étaient à 9,5) */
+  #st2.st2-mt :is(.st2-hpc>b,button.st2-hsem>b){font-size:13px}
+  #st2.st2-mt .st2-hj{height:18px;font-size:11px}
+  /* les axes, les légendes, le cœur des anneaux : 11 px au moins */
+  #st2.st2-mt :is(.st2-dg-y span,.st2-hleg-b>span,.st2-dg-x>span.mi,.st2-ring-g .ap-an-c small,.st2-dll-r em){font-size:11px}
+  /* Ta semaine : ‹ › et le partage sur la ligne de son nom (« Partager » devient le symbole du partage, 40 × 40 ; son libellé
+     accessible reste), le P&L de la semaine sur toute la largeur, puis le meilleur jour et le meilleur quart d'heure côte à côte */
+  #st2.st2-mt .st2-sem-b>.st2-bl-h{flex-wrap:nowrap}
+  #st2.st2-mt .st2-sem-b>.st2-bl-h>.st2-bl-d{flex:0 0 auto;width:auto;margin-left:auto;flex-wrap:nowrap;gap:6px}
+  #st2.st2-mt .st2-sem-b .st2-part{width:40px;min-width:40px;padding:0;justify-content:center}
+  #st2.st2-mt .st2-sem-b .st2-part>span{display:none}
+  #st2.st2-mt .st2-sem-b dl.st2-se-k2>div:first-child{grid-column:1/-1}
+  /* Par prop firm : l'en-tête des deux colonnes revient (P&L de trading · Argent réel) ; chaque ligne ne les redit plus (ils
+     restent lus par un lecteur d'écran) */
+  #st2.st2-mt .st2-pf2-h{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(0,1fr);column-gap:8px;padding:0 10px 6px}
+  #st2.st2-mt .st2-pf2-h>span:first-child{display:none}
+  #st2.st2-mt .st2-pf2-h>span:nth-child(2){grid-column:2;text-align:left}
+  #st2.st2-mt .st2-pf2-h>span:nth-child(3){grid-column:3}
+  #st2.st2-mt .st2-pf2-c{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+  /* Heure par heure : « Par heure · Par quart d'heure », deux boutons sur toute la largeur */
+  #st2.st2-mt .st2-horl-2{display:flex;width:100%;overflow:visible}
+  #st2.st2-mt .st2-horl-2>button{flex:1 1 0;justify-content:center}
+}
+@media (max-width:640px){
+  /* À plat (refonte, étape 7) : au téléphone, une partie est une seule carte ; ses blocs et ses rangs repliés s'y posent l'un sous
+     l'autre, séparés par un filet (plus de carte dans la carte, la place de 24 px de texte de plus par ligne) ; les listes groupées
+     d'Apple (comptes, erreurs, prop firms, chiffres) gardent leur fond. */
+  #st2.st2-mt .st2-pl .st2-blocs{gap:0;margin-top:12px}
+  #st2.st2-mt .st2-pl .st2-blocs :is(.st2-duo,.st2-rgs){gap:0}
+  #st2.st2-mt .st2-pl .st2-blocs .st2-enc{background:none;border:0;border-radius:0;border-top:1px solid var(--st2-filet);padding:14px 0}
+  #st2.st2-mt .st2-pl .st2-blocs .st2-repli{min-height:0;padding:8px 0 10px}
+  #st2.st2-mt .st2-pl .st2-blocs .st2-repli:not(.ouv):hover{background:none}
+  #st2.st2-mt .st2-pl .st2-blocs .st2-repli>.st2-bl-h{padding-right:28px}
+  #st2.st2-mt .st2-pl .st2-blocs .st2-rg-b::after{inset:-10px -4px -4px;border-radius:12px}
+  #st2.st2-mt .st2-pl .st2-blocs>.st2-vides{border-top:1px solid var(--st2-filet);padding:14px 0 0}
+}
+@media (max-width:640px){
+  /* Plus serré au téléphone (refonte, étape 7 — la page tient sous 10 000 px à 390) : des graphiques un peu plus bas, des anneaux plus
+     petits ; rien ne disparaît. */
+  #st2.st2-mt .st2-pl{padding:16px 14px 16px}
+  /* l'en-tête d'une partie : son nom et son geste (« Comptabilité », « heures de Paris ») sur la même ligne, puis la question et sa
+     réponse sur toute la largeur */
+  #st2.st2-mt .st2-pl-h{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"sur d" "t t" "r r";align-items:center;gap:0 10px}
+  #st2.st2-mt .st2-pl-h>.st2-pl-t{display:contents}
+  #st2.st2-mt .st2-pl-h .st2-pl-sur{grid-area:sur;margin:0}
+  #st2.st2-mt .st2-pl-h .st2-pl-t>h2{grid-area:t;margin-top:4px}
+  #st2.st2-mt .st2-pl-h .st2-pl-t>p.st2-rep{grid-area:r}
+  #st2.st2-mt .st2-pl-h>.st2-pl-d{grid-area:d;width:auto;margin:0;justify-content:flex-end}
+  /* Ta semaine : ses chiffres en 17 px, pour tenir sur une ligne dans leur demi-colonne */
+  #st2.st2-mt .st2-sem-b dl.st2-se-k2>div>dd{font-size:17px}
+  /* l'en-tête d'une partie, puis ses chiffres, sa carte et ses blocs : des écarts plus courts */
+  #st2.st2-mt .st2-pl-h{margin-bottom:0}
+  #st2.st2-mt .st2-pl .st2-ks{margin-top:10px}
+  #st2.st2-mt div.st2-carte{margin-top:12px}
+  /* Par prop firm : un logo de 28 px et des marges plus courtes, la place de ses deux colonnes */
+  #st2.st2-mt .st2-pf2-r{grid-template-columns:28px minmax(0,1fr) minmax(0,1fr);column-gap:8px;padding:10px 10px}
+  #st2.st2-mt .st2-pf2-r>.jd-flogo{width:28px!important;height:28px!important;flex-basis:28px!important}
+  #st2.st2-mt .st2-dg{height:176px}
+  #st2.st2-mt .st2-dll-z{height:84px}
+  #st2.st2-mt .st2-dll{margin-top:14px}
+  #st2.st2-mt .st2-ring-g{--ap-an-w:80px}
+  #st2.st2-mt .st2-sc{min-height:124px}
+  #st2.st2-mt .st2-cb{height:46px}
+  #st2.st2-mt{gap:14px}
+  #st2.st2-mt p.st2-lec{margin:6px 0 12px}
+  #st2.st2-mt .st2-repli>p.st2-lec{margin:4px 0 0;line-height:1.42}
+  #st2.st2-mt .st2-err-l{padding:10px 12px}
+}
+@media (max-width:640px){
+  /* Les bulles au téléphone (cahier §7.6) : 14 px, 320 px au plus et jamais plus large que l'écran moins 32 px ; posées au-dessus de
+     l'élément touché, dessous quand la rangée collée ou le haut de l'écran ne leur laissent pas la place (st2Brancher). */
+  #st2-tt{max-width:min(320px,calc(100vw - 32px));padding:11px 13px;font-size:14px;line-height:1.45}
+  #st2-tt .a2-tt-h b{font-size:15px}
+  #st2-tt em{font-size:12.5px}
+}

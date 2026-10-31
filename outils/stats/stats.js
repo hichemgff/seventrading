@@ -207,6 +207,9 @@ function st2SommDeEl(el){
   return null;
 }
 var ST2_COUR='verdict', ST2_NAVV=0;
+// (refonte, étape 7) La rangée collée du téléphone : le dernier défilement qui a compté (ST2_DKY), et le défilement doux d'un
+// clic du sommaire, qui la garde en vue jusqu'à l'arrivée (ST2_DKNAV : {y, t}).
+var ST2_DKY=0, ST2_DKNAV=null;
 
 /* ─── Les seuils d'échantillon : en dessous du premier, aucune conclusion ; en dessous du second, « à confirmer » ─── */
 var ST2_SEUIL={trade:[10,30],journee:[5,20],seance:[5,20]};
@@ -559,6 +562,7 @@ function st2CfOuvrir(btn){
   if(document.getElementById('st2-cf-pop')){st2CfFermer();return}
   var D=window._st2D;if(!D||!btn)return;
   if(typeof st2MoisFermer==='function')st2MoisFermer(true);
+  st2FeuilleFermer(true);
   var L=st2AvecCache(function(){return st2PorteeOptions(D)}), html='', g=null, sg=null;
   L.forEach(function(o){
     if(o.g!==g){g=o.g;sg=null;if(g)html+='<div class="st2-cf-g" role="presentation">'+g+'</div>'}
@@ -591,7 +595,7 @@ function st2CfOuvrir(btn){
     if(j!=null&&l.length){e.preventDefault();l[Math.max(0,Math.min(l.length-1,j))].focus()}
   });
   var dehors=function(e){if(!pop.contains(e.target)&&e.target!==btn&&!btn.contains(e.target))st2CfFermer(true)};
-  setTimeout(function(){document.addEventListener('pointerdown',dehors,true)},0);
+  setTimeout(function(){if(pop.isConnected)document.addEventListener('pointerdown',dehors,true)},0);
   pop._dehors=dehors;
   var f=pop.querySelector('.st2-cf-o[aria-selected="true"]')||pop.querySelector('.st2-cf-o');if(f)f.focus({preventScroll:true});
   if(f&&f.scrollIntoView)try{f.scrollIntoView({block:'nearest'})}catch(e){}
@@ -1475,7 +1479,11 @@ function st2Sens(v){return v>0.005?'hausse':v<-0.005?'baisse':'nul'}
 function st2Rendre(data){
   var h=document.getElementById('st2');if(!h)return;
   // (refonte, étape 6) La liste des comptes ouverte se ferme : ses P&L sont ceux du rendu d'avant (un monde qui change, une saisie).
-  st2CfFermer(true);
+  // (étape 7) Les feuilles du téléphone aussi.
+  st2CfFermer(true);st2FeuilleFermer(true);
+  // (étape 7) L'hôte de « Mes trades » porte st2-mt : swsStyles recopie pour #sws chaque règle qui nomme #st2, et #sws ne porte
+  // jamais cette classe — les règles « #st2.st2-mt … » (la typographie du téléphone) ne changent donc jamais le Swing.
+  h.classList.add('st2-mt');
   var fc=st2FocusCle(h);
   window._st2Larg=h.clientWidth||0;
   ST2_TIPS=[];window._st2Sc=null;
@@ -1514,6 +1522,8 @@ function st2FocusCle(h){
   var a=document.activeElement;if(!a||!h.contains(a)||a===h)return null;
   if(a.hasAttribute('data-per'))return {sel:'[data-per="'+a.getAttribute('data-per')+'"]'};
   if(a.classList.contains('st2-mpil'))return {sel:'.st2-mpil'};
+  // (refonte, étape 7) les deux boutons de la rangée collée du téléphone
+  if(a.hasAttribute('data-dk'))return {sel:'[data-dk="'+a.getAttribute('data-dk')+'"]'};
   if(a.hasAttribute('data-nav'))return {sel:'.st2-nav [data-nav="'+a.getAttribute('data-nav')+'"]'};
   if(a.hasAttribute('data-cs'))return {sel:'[data-cs="'+a.getAttribute('data-cs')+'"]'};
   if(a.hasAttribute('data-det'))return {sel:'[data-det="'+a.getAttribute('data-det')+'"]'};
@@ -1566,10 +1576,20 @@ function st2NavHTML(D){
   });
   return h;
 }
-/* La hauteur que la barre collée prend en haut de l'écran (une rubrique ouverte s'arrête dessous). */
+/* La hauteur que la barre collée prend en haut de l'écran (une rubrique ouverte s'arrête dessous). Au téléphone, effacée pour la
+   lecture (refonte, étape 7), elle ne compte plus : le bas de la bande du site. */
 function st2DockBas(){
   var d=document.querySelector('#st2 .st2-dock');if(!d)return 150;
-  return (parseFloat(getComputedStyle(d).top)||0)+d.offsetHeight;
+  var t=parseFloat(getComputedStyle(d).top)||0;
+  return d.classList.contains('st2-cache')?t:t+d.offsetHeight;
+}
+/* Le nom de la partie lue dans la rangée collée : son nom (« Carte des séances ») ; sous 390 px, son nom court (« Carte », le
+   sommaire du téléphone du cahier) — à côté de « Depuis le début », il serait coupé. */
+function st2DkNom(so){return (window.innerWidth||1000)<390?so.court:so.tab}
+/* Le libellé accessible du bouton du sommaire, au téléphone : la partie lue et sa réponse courte. */
+function st2DkSommLab(so){
+  var D=window._st2D, V=D&&so?st2RubVerdict(D,so.id):null;
+  return 'Sommaire des statistiques. Partie lue : '+so.tab+(V&&V.court?' ('+V.court+')':'');
 }
 /* Aller à une rubrique (le sommaire, « Voir le détail » d'une erreur) : la page y défile ; o.bloc = un bloc à montrer,
    qui s'allume. */
@@ -1580,10 +1600,12 @@ function st2Onglet(id,o){
 }
 /* La partie qu'on lit : la dernière dont le haut est passé sous la barre collée (en bas de la page, la dernière). */
 function st2Suivre(){
-  var h=document.getElementById('st2');if(!h||!h.offsetParent||!h.querySelector('.st2-nav'))return;
+  var h=document.getElementById('st2');if(!h||!h.offsetParent||!h.querySelector('.st2-nav,.st2-dk-somm'))return;
   if(performance.now()<ST2_NAVV)return;
-  var bas=st2DockBas()+56, cur=ST2_SOMM[0].id, der=null;
-  ST2_SOMM.forEach(function(S){var e=document.getElementById(S.cible);if(!e)return;der=S.id;if(e.getBoundingClientRect().top<=bas)cur=S.id});
+  // (la place de chaque partie sans son glissement d'entrée, comme st2Aller : juste après un rendu, une plaque qui n'a pas encore
+  // paru est encore décalée de quelques pixels)
+  var bas=st2DockBas()+56, cur=ST2_SOMM[0].id, der=null, y0=window.scrollY;
+  ST2_SOMM.forEach(function(S){var e=document.getElementById(S.cible);if(!e)return;der=S.id;if(st2DocY(e)-y0<=bas)cur=S.id});
   if(der&&window.scrollY>40&&innerHeight+window.scrollY>=document.documentElement.scrollHeight-6)cur=der;
   if(cur!==ST2_COUR){ST2_COUR=cur;st2NavMarquer(cur)}
 }
@@ -1591,12 +1613,18 @@ function st2Suivre(){
 function st2DocY(el){var y=0;while(el){y+=el.offsetTop||0;el=el.offsetParent}return y}
 function st2Aller(id){
   var s=document.getElementById(id);if(!s)return;
+  // (refonte, étape 7) Au téléphone, la rangée collée effacée revient d'abord (la cible se pose sous elle) et reste le temps du
+  // défilement doux (ST2_DKNAV, lu par st2DockEfface).
+  var dk=document.querySelector('#st2 .st2-dk2');if(dk)dk.classList.remove('st2-cache');
   // Le sommaire montre tout de suite la partie visée (le défilement doux ne le fait pas passer par celles d'entre deux).
   var so=st2SommDeEl(s);if(so){ST2_COUR=so;st2NavMarquer(so);ST2_NAVV=performance.now()+(st2Calme()?60:1100);setTimeout(st2Suivre,st2Calme()?80:1150)}
   // Une plaque pas encore parue est encore décalée de son entrée : elle paraît d'emblée, à sa place.
   var pl=s.closest('.st2-pl');if(pl&&pl.classList.contains('st2-rv')&&!pl.classList.contains('vu')){pl.classList.add('deja');st2Voir(pl)}
   // Les blocs qui entrent glissent encore de quelques pixels : on vise leur place finale.
-  window.scrollTo({top:Math.max(0,st2DocY(s)-st2DockBas()-14),behavior:st2Calme()?'auto':'smooth'});
+  var y=Math.max(0,st2DocY(s)-st2DockBas()-14);
+  y=Math.round(Math.min(y,Math.max(0,document.documentElement.scrollHeight-innerHeight)));
+  ST2_DKY=window.scrollY;ST2_DKNAV=Math.abs(window.scrollY-y)>2?{y:y,t:performance.now()}:null;
+  window.scrollTo({top:y,behavior:st2Calme()?'auto':'smooth'});
 }
 function st2Flash(id){
   var s=document.getElementById(id);if(!s)return;
@@ -1605,8 +1633,12 @@ function st2Flash(id){
   st2Aller(id);s.classList.remove('st2-flash');void s.offsetWidth;s.classList.add('st2-flash');
   setTimeout(function(){s.classList.remove('st2-flash')},1300);
 }
-/* La pastille glisse sous l'onglet choisi ; le rail défile pour le garder en vue. */
+/* La pastille glisse sous l'onglet choisi ; le rail défile pour le garder en vue. Au téléphone (refonte, étape 7), le bouton du
+   sommaire de la rangée collée dit la partie lue (son symbole, son nom). */
 function st2NavMarquer(id){
+  var sb=document.querySelector('#st2 .st2-dk-somm');
+  if(sb){var so=st2SommDe(id)||ST2_SOMM[0], l=sb.querySelector('.st2-dk-l'), nm=st2DkNom(so);
+    if(l&&l.textContent!==nm){l.textContent=nm;var ic=sb.querySelector('.st2-dk-i');if(ic)ic.innerHTML=st2Ico(so.ico);sb.setAttribute('aria-label',st2DkSommLab(so))}}
   document.querySelectorAll('#st2 .st2-nav').forEach(function(nav){
     var on=nav.querySelector('[data-nav="'+id+'"]'), pil=nav.querySelector('.st2-nav-pil'), r=nav.querySelector('.st2-nav-in');
     nav.querySelectorAll('[data-nav]').forEach(function(b){var k=b===on;b.classList.toggle('on',k);if(k)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')});
@@ -1745,6 +1777,19 @@ function st2Colle(){
   h.classList.toggle('st2-colle',window.scrollY>0&&d.getBoundingClientRect().top<=t+1);
   // Le pupitre sorti de l'écran : ce qui s'y anime encore s'arrête (rien ne tourne pour rien).
   var s=h.querySelector('.st2-salle');if(s)h.classList.toggle('st2-loin',s.getBoundingClientRect().bottom<0);
+  st2DockEfface(d);
+}
+/* (refonte, étape 7 — cahier §7.1) Au téléphone, la rangée collée s'efface pour la lecture : quand la page descend de plus de
+   8 px au-delà de 200 px sous son haut, elle glisse hors de vue (.st2-cache) ; elle revient dès qu'on remonte, en haut de page,
+   au toucher d'un bouton du sommaire (st2Aller la garde jusqu'à l'arrivée) et tant qu'une feuille est ouverte. En mouvement
+   réduit, elle reste en place. */
+function st2DockEfface(d){
+  var y=window.scrollY;
+  if(!d||!d.classList.contains('st2-dk2')||!d.querySelector('.st2-dk-r')){if(d)d.classList.remove('st2-cache');ST2_DKY=y;return}
+  if(ST2_DKNAV){d.classList.remove('st2-cache');ST2_DKY=y;if(Math.abs(y-ST2_DKNAV.y)<=2||performance.now()-ST2_DKNAV.t>=4000)ST2_DKNAV=null;return}
+  if(st2Calme()||y<200||document.querySelector('#st2-fe,#st2-cf-pop,.st2-pop')){d.classList.remove('st2-cache');ST2_DKY=y;return}
+  var dy=y-ST2_DKY;
+  if(dy>8){d.classList.add('st2-cache');ST2_DKY=y}else if(dy<-8){d.classList.remove('st2-cache');ST2_DKY=y}
 }
 /* Les liens du pupitre : la courbe et le code-barres s'allument ensemble. Plus de halo qui suit la souris, de
    projecteur ni d'inclinaison des cartes (le style Apple : « les retirer »). */
@@ -1798,9 +1843,11 @@ function st2Brancher(h){
     if(h._st2Deja)return;
     montre(el,'doigt');
     if(el.hasAttribute('data-kal'))tip.insertAdjacentHTML('beforeend','<em class="st2-tt-k">Touche encore pour ouvrir le jour</em>');
-    var r=el.getBoundingClientRect(), tr=tip.getBoundingClientRect();
-    var x=Math.min(innerWidth-tr.width-8,Math.max(8,r.left+r.width/2-tr.width/2)), y=r.top-tr.height-10;
-    if(y<8)y=Math.min(innerHeight-tr.height-8,r.bottom+10);
+    // (refonte, étape 7 — cahier §7.6) au-dessus de l'élément, dessous quand la rangée collée (ou la bande du site) ne lui laisse
+    // pas la place ; au téléphone, à 16 px des bords au moins
+    var r=el.getBoundingClientRect(), tr=tip.getBoundingClientRect(), m=innerWidth<=640?16:8, haut=Math.max(8,st2DockBas()+8);
+    var x=Math.min(innerWidth-tr.width-m,Math.max(m,r.left+r.width/2-tr.width/2)), y=r.top-tr.height-10;
+    if(y<haut)y=Math.min(innerHeight-tr.height-8,r.bottom+10);
     tip.style.transform='translate('+x+'px,'+y+'px)';
   });
   // Toucher ailleurs (hors de la page des statistiques) ferme la bulle ; Échap aussi, d'où qu'on soit.
@@ -1850,8 +1897,10 @@ function st2Brancher(h){
     // Un rang replié fermé s'ouvre d'un clic n'importe où (hors du ⓘ, de la pastille et de ce qui se clique déjà).
     var rg=e.target.closest&&e.target.closest('.st2-repli:not(.ouv)');
     if(rg&&h.contains(rg)&&!e.target.closest('button,a,[tabindex],[data-st]')){cache();st2RangBascule(rg.id);return}
-    var b=e.target.closest&&e.target.closest('[data-nav],[data-aller],[data-kal],[data-per],[data-rub],[data-det],[data-carte],[data-sem],[data-fiche],[data-rang],[data-cf],[data-cf-k],[data-cpt]');if(!b||!h.contains(b))return;
+    var b=e.target.closest&&e.target.closest('[data-nav],[data-aller],[data-kal],[data-per],[data-rub],[data-det],[data-carte],[data-sem],[data-fiche],[data-rang],[data-cf],[data-cf-k],[data-cpt],[data-dk]');if(!b||!h.contains(b))return;
     if(b.hasAttribute('data-rang')){cache();st2RangBascule(b.getAttribute('data-rang'));return}
+    // (refonte, étape 7) au téléphone, la rangée collée : la partie lue ouvre la feuille du sommaire, la période celle des périodes
+    if(b.hasAttribute('data-dk')){cache();st2FeuilleOuvrir(b,b.getAttribute('data-dk'));return}
     // (refonte, étape 6) le filtre des comptes : le bouton (ou la pastille du pupitre) ouvre la liste ; « Tous tes comptes » d'une
     // période vide ; une ligne de « un par un » filtre son compte et remonte en haut de page (cochée, elle rend tous tes comptes)
     if(b.hasAttribute('data-cf')){cache();st2CfOuvrir(b);return}
@@ -1878,6 +1927,8 @@ function st2Brancher(h){
   h.addEventListener('keydown',function(e){
     // (refonte, étape 6) ↓ ou ↑ sur le bouton des comptes ouvre aussi sa liste
     if((e.key==='ArrowDown'||e.key==='ArrowUp')&&e.target&&e.target.hasAttribute&&e.target.hasAttribute('data-cf')&&!document.getElementById('st2-cf-pop')){e.preventDefault();st2CfOuvrir(e.target);return}
+    // (étape 7) de même, ↓ ou ↑ sur un bouton de la rangée collée du téléphone ouvre sa feuille
+    if((e.key==='ArrowDown'||e.key==='ArrowUp')&&e.target&&e.target.hasAttribute&&e.target.hasAttribute('data-dk')&&!document.getElementById('st2-fe')){e.preventDefault();st2FeuilleOuvrir(e.target,e.target.getAttribute('data-dk'));return}
     if(e.key!=='Enter'&&e.key!==' ')return;
     // (refonte, étape 5) Au clavier : Entrée sur ce qui porte un terme ouvre sa fiche du dictionnaire (Espace aussi, sur un
     // terme autonome, role=button) ; la carte et les boutons gardent leur rôle.
@@ -1894,9 +1945,10 @@ function st2Brancher(h){
    l'en-tête a sa ligne (.st2-tete-d) et le dock ses deux rangées (.st2-dk2 : la période, .st2-dk-a, puis le sommaire) — des
    classes que le Swing n'émet pas (swsStyles recopie pour #sws chaque règle qui nomme #st2). La pastille « À jour » n'est
    plus : la couverture du pupitre dit déjà ce que la page a lu, sa bulle dit « Recalculé à chaque saisie ». */
+var ST2_PERS=[['30j','30 jours'],['mois','Ce mois'],['3m','3 mois'],['an','Cette année'],['tout','Depuis le début']];
 function st2BarreHTML(D,mob){
   var B=D.B;
-  var pers=[['30j','30 jours'],['mois','Ce mois'],['3m','3 mois'],['an','Cette année'],['tout','Depuis le début']];
+  var pers=ST2_PERS;
   var mois=/^\d{4}-\d{2}$/.test(B.code);
   var rail='<div class="a2-rail st2-per" role="tablist" aria-label="Période">'
     +pers.map(function(p){var on=B.code===p[0];return '<button type="button" role="tab" aria-selected="'+on+'"'+(on?' class="on"':'')+' data-per="'+p[0]+'">'+p[1]+'</button>'}).join('')
@@ -1912,8 +1964,16 @@ function st2BarreHTML(D,mob){
   // (refonte, étape 6) Le bouton des comptes (#st2-cf) : à l'ordinateur, en tête de la rangée A de la barre collée ; au
   // téléphone, dans l'en-tête, sur toute la largeur.
   var cf=st2CfHTML(D);
-  if(mob)return '<header class="st2-tete'+(seg?' st2-tete-m':'')+'"><div class="st2-b-g"><div class="st2-b-t">'+h1+vue+'</div></div>'+seg+cf+'</header>'
-    +'<div class="st2-dock"><div class="st2-barre" data-carre>'+rr+nav+'</div></div>';
+  // (refonte, étape 7 — cahier §2.1, §7.1) Au téléphone, plus aucun rail : une seule rangée collée de 48 px (56 avec ses marges),
+  // la partie lue ▾ (la feuille du sommaire) et la période ▾ (la feuille des périodes) ; elle s'efface quand on lit vers le bas
+  // (st2DockEfface). Le reste de l'en-tête défile avec la page.
+  if(mob){var so=st2SommDe(ST2_COUR)||ST2_SOMM[0];
+    return '<header class="st2-tete'+(seg?' st2-tete-m':'')+'"><div class="st2-b-g"><div class="st2-b-t">'+h1+vue+'</div></div>'+seg+cf+'</header>'
+      +'<div class="st2-dock st2-dk2"><div class="st2-barre st2-dk-r" data-carre>'
+      +'<button type="button" class="st2-dk-b st2-dk-somm" data-dk="somm" aria-haspopup="listbox" aria-expanded="false" aria-label="'+a2E(st2DkSommLab(so))+'">'
+      +'<span class="st2-dk-i" aria-hidden="true">'+st2Ico(so.ico)+'</span><span class="st2-dk-l">'+st2DkNom(so)+'</span><i class="st2-cf-ch" aria-hidden="true"></i></button>'
+      +'<button type="button" class="st2-dk-b st2-dk-per" data-dk="per" aria-haspopup="listbox" aria-expanded="false" aria-label="'+a2E('Période : '+B.court+'. Choisir la période')+'">'
+      +'<span class="st2-dk-l">'+B.court+'</span><i class="st2-cf-ch" aria-hidden="true"></i></button></div></div>'}
   return '<header class="st2-tete st2-tete-d">'+h1+vue+seg+'</header>'
     +'<div class="st2-dock st2-dk2"><div class="st2-barre" data-carre><div class="st2-dk-a">'+cf+rr+'</div>'+nav+'</div></div>';
 }
@@ -1937,6 +1997,70 @@ function st2CfPil(D){
 }
 /* Une période vide sous un filtre des comptes : un troisième choix, « Tous tes comptes » (cahier §6.3). */
 function st2CfToutHTML(D){return D&&D.P&&D.P!=='tout'?'<button type="button" class="a2-btn" data-cf-k="tout">'+(D.monde==='demo'?'Tous tes comptes démo':'Tous tes comptes')+'</button>':''}
+/* ─── Les feuilles du téléphone (refonte, étape 7 — cahier §7.2) ───
+   La rangée collée ouvre deux feuilles au bas de l'écran, la liste maison d'Apple (.jd-cf-pop, role=listbox) de celle des comptes :
+   le sommaire (une ligne par partie : son symbole, son nom, sa réponse courte, une coche sur la partie lue ; un toucher y mène) et
+   la période (les cinq périodes et leurs dates, puis « Un mois… », qui ouvre la grille des mois, elle aussi en feuille). ↑ ↓ Début
+   Fin, Entrée, Échap (le focus revient au bouton), Tab ; un toucher dehors et tout nouveau rendu les ferment. */
+function st2FeArgent(t){return a2E(t).replace(/([+−]\$[\d,.]+k?)/g,function(m){return '<b class="'+(m.charAt(0)==='+'?'st2-up':'st2-dn')+'">'+m+'</b>'})}
+function st2FeOk(on){return '<i class="st2-cf-ok" aria-hidden="true">'+(on&&typeof jdSF==='function'?jdSF('checkmark'):'')+'</i>'}
+function st2SommFeuille(D){
+  return '<div class="st2-cf-g" role="presentation">Aller à</div>'+st2SommVu(D).map(function(s){
+    var on=s.id===ST2_COUR, V=st2RubVerdict(D,s.id), c=V&&V.court?V.court:'';
+    return '<button type="button" role="option" class="st2-cf-o" aria-selected="'+on+'" data-nav="'+s.id+'" tabindex="-1" aria-label="'+a2E(s.tab+(c?' : '+c:''))+'">'
+      +'<span class="st2-cf-i" aria-hidden="true">'+st2Ico(s.ico)+'</span><span class="st2-cf-t"><b>'+s.tab+'</b>'+(c?'<em>'+st2FeArgent(c)+'</em>':'')+'</span>'+st2FeOk(on)+'</button>';
+  }).join('');
+}
+function st2PerFeuille(D){
+  var B=D.B, mois=/^\d{4}-\d{2}$/.test(B.code);
+  // (les dates de chaque période ; « Depuis le début » part de ta première séance)
+  var j0=Object.keys((D.Sall&&D.Sall.parJour)||{}).filter(function(k){return k<=D.auj}).sort()[0];
+  var dates=function(b){return b.code==='tout'?(j0?'depuis le '+st2Jour(j0):'toute ton histoire'):st2JourCourt(b.de)+' → '+st2JourCourt(b.a)};
+  return '<div class="st2-cf-g" role="presentation">Période</div>'+ST2_PERS.map(function(p){var on=B.code===p[0], b=st2Bornes(p[0]), dt=dates(b);
+    return '<button type="button" role="option" class="st2-cf-o" aria-selected="'+on+'" data-per="'+p[0]+'" tabindex="-1" aria-label="'+a2E(p[1]+' : '+dt)+'">'
+      +'<span class="st2-cf-t"><b>'+p[1]+'</b><em>'+a2E(dt)+'</em></span>'+st2FeOk(on)+'</button>'}).join('')
+    +'<button type="button" role="option" class="st2-cf-o" aria-selected="'+mois+'" data-mois tabindex="-1" aria-haspopup="dialog" aria-label="'+a2E('Un mois'+(mois?' : '+B.lib:'')+'. Choisir un mois')+'">'
+      +'<span class="st2-cf-t"><b>Un mois…</b><em>'+(mois?a2E(st2Cap(B.lib))+' · un autre mois':'Choisir un mois dans la grille')+'</em></span>'+st2FeOk(mois)+'</button>';
+}
+function st2FeuilleOuvrir(btn,quoi){
+  var deja=document.getElementById('st2-fe');
+  if(deja){var q0=deja._quoi;st2FeuilleFermer(q0!==quoi);if(q0===quoi)return}
+  var D=window._st2D;if(!D||!btn)return;
+  st2CfFermer(true);st2MoisFermer(true);
+  var pop=document.createElement('div');
+  pop.id='st2-fe';pop.className='st2-cf-pop st2-fe jd-cf-pop';pop._quoi=quoi;
+  pop.setAttribute('role','listbox');pop.setAttribute('aria-label',quoi==='somm'?'Sommaire des statistiques':'Période des statistiques');pop.setAttribute('data-casse','non');
+  pop.innerHTML=st2AvecCache(function(){return quoi==='somm'?st2SommFeuille(D):st2PerFeuille(D)});
+  document.body.appendChild(pop);
+  pop._btn=btn;btn.setAttribute('aria-expanded','true');
+  pop.addEventListener('click',function(e){var o=e.target.closest('.st2-cf-o');if(o)st2FeuilleChoisir(o)});
+  pop.addEventListener('keydown',function(e){
+    var l=[].slice.call(pop.querySelectorAll('.st2-cf-o')), i=l.indexOf(document.activeElement);
+    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();st2FeuilleFermer();return}
+    if(e.key==='Tab'){st2FeuilleFermer();return}
+    var j=e.key==='ArrowDown'?i+1:e.key==='ArrowUp'?i-1:e.key==='Home'?0:e.key==='End'?l.length-1:null;
+    if(j!=null&&l.length){e.preventDefault();l[Math.max(0,Math.min(l.length-1,j))].focus()}
+  });
+  var dehors=function(e){if(!pop.contains(e.target)&&e.target!==btn&&!btn.contains(e.target))st2FeuilleFermer(true)};
+  setTimeout(function(){if(pop.isConnected)document.addEventListener('pointerdown',dehors,true)},0);
+  pop._dehors=dehors;
+  var f=pop.querySelector('.st2-cf-o[aria-selected="true"]')||pop.querySelector('.st2-cf-o');if(f)f.focus({preventScroll:true});
+  if(f&&f.scrollIntoView)try{f.scrollIntoView({block:'nearest'})}catch(e){}
+}
+function st2FeuilleFermer(sansFocus){
+  var pop=document.getElementById('st2-fe');if(!pop)return;
+  if(pop._dehors)document.removeEventListener('pointerdown',pop._dehors,true);
+  var b=pop._btn;pop.remove();
+  if(b&&b.isConnected){b.setAttribute('aria-expanded','false');if(!sansFocus)b.focus({preventScroll:true})}
+}
+/* Une ligne choisie : une partie (la page y descend, la rangée collée revient), une période, ou « Un mois… » (la grille). */
+function st2FeuilleChoisir(o){
+  var pop=document.getElementById('st2-fe'), btn=pop&&pop._btn;
+  st2FeuilleFermer(true);
+  if(o.hasAttribute('data-nav')){var S=st2SommDe(o.getAttribute('data-nav'));if(btn&&btn.isConnected)btn.focus({preventScroll:true});if(S)st2Aller(S.cible);return}
+  if(o.hasAttribute('data-mois')){var b=document.querySelector('#st2 .st2-dk-per')||btn;if(b){b.focus({preventScroll:true});st2MoisOuvrir(b)}return}
+  if(o.hasAttribute('data-per')){st2Per(o.getAttribute('data-per'));var nb=document.querySelector('#st2 .st2-dk-per');if(nb)nb.focus({preventScroll:true})}
+}
 /* La fenêtre « Un mois » : une grille par année, une case grise par mois, son net en vert ou en rouge. */
 function st2MoisOuvrir(btn){
   if(document.querySelector('.st2-pop')){st2MoisFermer();return}
@@ -1962,7 +2086,8 @@ function st2MoisOuvrir(btn){
     pop.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px';pop.style.top=(r.bottom+8)+'px';
   }
   pop.addEventListener('click',function(e){var b=e.target.closest('.st2-mo');if(!b||b.disabled)return;
-    st2Per(b.getAttribute('data-k'));var pl=document.querySelector('#st2 .st2-mpil');if(pl)pl.focus({preventScroll:true})});
+    // (au téléphone, le focus revient au bouton de la période de la rangée collée — refonte, étape 7)
+    st2Per(b.getAttribute('data-k'));var pl=document.querySelector('#st2 .st2-mpil')||document.querySelector('#st2 .st2-dk-per');if(pl)pl.focus({preventScroll:true})});
   // Le focus qui sort, Échap où que soit le focus, un défilement de la page (sur ordinateur) : la fenêtre se ferme.
   pop.addEventListener('focusout',function(e){var r=e.relatedTarget;if(r&&!pop.contains(r)&&r!==btn)st2MoisFermer(true)});
   var echap=function(e){if(e.key==='Escape'){e.preventDefault();st2MoisFermer()}};
@@ -1983,7 +2108,7 @@ function st2MoisOuvrir(btn){
     }
   });
   var dehors=function(e){if(!pop.contains(e.target)&&e.target!==btn&&!btn.contains(e.target))st2MoisFermer()};
-  setTimeout(function(){document.addEventListener('pointerdown',dehors,true)},0);
+  setTimeout(function(){if(pop.isConnected)document.addEventListener('pointerdown',dehors,true)},0);
   pop._dehors=dehors;
   var f=pop.querySelector('.st2-mo.on:not([disabled])')||pop.querySelector('.st2-mo:not([disabled])');if(f)f.focus();
 }
@@ -3114,12 +3239,14 @@ function st2EquationBloc(D){
   var eq='<div class="st2-eqm" role="group" aria-label="'+a2E(st2Pct(E.taux)+' de '+gN+' × gain moyen '+st2M(E.moyG)+' − '+st2Pct(tP)+' de '+pN+' × perte moyenne '+st2M(E.moyP)+' = '+st2M(es,true)+' par '+uL)+'">'
     +prod('g',st2Pct(E.taux),gN,'gain moyen',st2M(E.moyG),'st2-up','+'+mE(aG),aG>0?'st2-up':'',
       '<div class="a2-tt-h"><b>'+st2Cap(gN)+'</b></div><div>'+E.g+' sur '+a2Plur(E.n,uL)+', '+st2M(E.moyG)+' en moyenne : ils apportent +'+mE(aG)+' par '+uL+'.</div>')
-    +'<i class="st2-eqm-o" aria-hidden="true">−</i>'
+    +'<i class="st2-eqm-o st2-eqm-moins" aria-hidden="true">−</i>'
     +prod('p',st2Pct(tP),pN,'perte moyenne',st2M(E.moyP),'st2-dn','−'+mE(aP),aP>0?'st2-dn':'',
       '<div class="a2-tt-h"><b>'+st2Cap(pN)+'</b></div><div>'+E.p+' sur '+a2Plur(E.n,uL)+', '+st2M(E.moyP)+' en moyenne : ils retirent '+mE(aP)+' par '+uL+'.'+(z?' '+a2Plur(z,uL)+' à zéro ne compte'+(z>1?'nt':'')+' ni d’un côté ni de l’autre.':'')+'</div>')
-    +'<i class="st2-eqm-o" aria-hidden="true">=</i>'
+    +'<i class="st2-eqm-o st2-eqm-egal" aria-hidden="true">=</i>'
+    // (refonte, étape 7 — cahier §7.4) au téléphone, l'équation posée comme une addition écrite : la dernière ligne dit « un trade en
+    // moyenne » à gauche (.st2-eqm-rl), son montant à droite ; à l'ordinateur, « = −$8.11 par trade » sur la ligne
     +'<div class="st2-eqm-r"'+st2Tip('<div class="a2-tt-h"><b>'+(tr?'Un trade':'Un jour')+' en moyenne</b></div><div>Ton P&amp;L divisé par le nombre de '+(tr?'trades':'jours tradés')+' : le premier chiffre de l’essentiel.</div>')+' tabindex="0">'
-      +'<b class="'+st2Sgn(es)+'">'+st2M(es,true)+'</b><span>par '+uL+'</span></div>'
+      +'<span class="st2-eqm-rl">'+(tr?'un trade':'un jour')+' en moyenne</span><b class="'+st2Sgn(es)+'">'+st2M(es,true)+'</b><span class="st2-eqm-ru">par '+uL+'</span></div>'
     +'</div>';
   // La conclusion : les deux leviers (ou la marge) ; le ratio et le levier qui a le plus bougé, dans la bulle du titre.
   var lec, lecX=[], mg=E.seuil!=null&&isFinite(E.seuil)?Math.round(E.taux)-Math.round(E.seuil):null;
@@ -3288,8 +3415,10 @@ function st2DivHTML(cols,o){
 /* 10.1 Heure par heure (heure de Paris) : le P&L par heure, ou par quart d'heure (par heure pour un état neuf, ST2.horl), la
    règle d'arrêt et ton premier trade. Sa conclusion dit tes quarts d'heure (la réponse d'Horaires dit déjà tes heures). */
 function st2HorlogeBloc(D){
-  var T=D.T, mob=st2Mobile(), Q=(mob||ST2.horl!=='15')?3600:900;
-  var rail=mob?'':'<div class="a2-rail st2-horl" role="tablist" aria-label="Le pas du graphique" data-carre data-st2-rail>'+[['60','Par heure'],['15','Par quart d’heure']].map(function(x){
+  // (refonte, étape 7 — cahier §7.2) Au téléphone aussi, « Par heure · Par quart d’heure » : deux boutons sur toute la largeur, jamais
+  // un rail qui défile (.st2-horl-2, sans data-st2-rail).
+  var T=D.T, mob=st2Mobile(), Q=ST2.horl!=='15'?3600:900;
+  var rail='<div class="a2-rail st2-horl'+(mob?' st2-horl-2':'')+'" role="tablist" aria-label="Le pas du graphique" data-carre'+(mob?'':' data-st2-rail')+'>'+[['60','Par heure'],['15','Par quart d’heure']].map(function(x){
     var on=(Q===900)===(x[0]==='15');return '<button type="button" role="tab" aria-selected="'+on+'"'+(on?' class="on"':'')+' onclick="st2Horl(\''+x[0]+'\')">'+x[1]+'</button>'}).join('')+'</div>';
   var b={};T.forEach(function(t){var k=Math.floor(t.pSec/Q)*Q, o=b[k]=b[k]||{k:k,net:0,n:0,g:0};o.net+=t.net;o.n++;if(t.net>0)o.g++});
   // Les quarts d'heure (la conclusion et le détail), quel que soit le pas du graphique.
@@ -3741,14 +3870,21 @@ function st2ParCompteBloc(D){
   // (refonte, étape 6 — cahier §6.6) Une ligne : un bouton qui applique le filtre de ce compte et remonte en haut de page (sa
   // bulle et son libellé : « Voir les statistiques de ce compte » ; cochée sous ce filtre, elle rend tous tes comptes), puis
   // « Fiche », à côté (jamais un bouton dans un autre).
+  var mob=st2Mobile();
   var ligne=function(o){
-    var sub=(o.firme?a2FirmeTxt(o.firme):(dm?'Compte libre':'Sans prop firm'))+(tai(o)?' · '+tai(o):'')+' · '+a2Plur(o.nS,'séance');
+    var fT=o.firme?a2FirmeTxt(o.firme):(dm?'Compte libre':'Sans prop firm'), t=tai(o), seances=a2Plur(o.nS,'séance');
+    var sub=fT+(t?' · '+t:'')+' · '+seances;
+    // (refonte, étape 7) Au téléphone, la sous-ligne ne redit pas ce que le nom du compte dit déjà (« Apex 50K » : ni la firme ni la
+    // taille) : elle tient sur une ligne à côté de « Fiche ». Le libellé accessible garde tout.
+    var vu=sub;
+    if(mob){var nm=String(o.nom||'').toLowerCase(), redit=function(x){x=String(x||'').toLowerCase().trim();return !!x&&nm.indexOf(x)>=0};
+      vu=[o.firme&&(redit(o.firme)||redit(fT))?'':fT,t&&redit(t)?'':t,seances].filter(Boolean).join(' · ')}
     var on=D.P==='c:'+o.cle, quoi=on?'Revenir à tous tes comptes':'Voir les statistiques de ce compte';
     return '<li class="st2-pc-r'+(on?' on':'')+'"><button type="button" class="st2-pc-b" data-cpt="'+a2E(o.cle)+'" aria-pressed="'+on+'"'
       +st2Tip('<div class="a2-tt-h"><b>'+a2E(o.nom)+'</b></div><div>'+quoi+'.</div>')
       +' aria-label="'+a2E(o.nom+', '+sub+', '+(o.nS?st2M(o.net,true):'aucune séance')+', '+etat(o)+'. '+quoi)+'">'
       +(o.firme?(fLogo(o.firme,'st2-lg')||'<span class="jd-flogo st2-lg vide"></span>'):'<span class="jd-flogo st2-lg vide"></span>')
-      +'<span class="st2-pc-n"><b data-casse="non">'+a2E(o.nom)+'</b><em>'+a2E(sub)+'</em></span>'
+      +'<span class="st2-pc-n"><b data-casse="non">'+a2E(o.nom)+'</b><em>'+a2E(vu)+'</em></span>'
       +'<b class="st2-pc-v '+st2Sgn(o.net)+'">'+(o.nS?st2M(o.net,true):'—')+'</b>'
       +'<span class="st2-pc-e ap-badge">'+etat(o)+'</span>'
       +(on?'<i class="st2-pc-ok" aria-hidden="true">'+(typeof jdSF==='function'?jdSF('checkmark'):'')+'</i>':'')+'</button>'

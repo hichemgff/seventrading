@@ -368,7 +368,7 @@ ok(calme.an===0&&calme.caches===0,'mouvement réduit : aucune animation ('+calme
 // ═══ 16. Retour à « Mes trades » ═══
 await p.evaluate(()=>window.scrollTo(0,0));await pause(300);
 await p.click('#stm [data-stm-vue="trades"]');await pause(1500);
-ok(await p.evaluate(()=>document.getElementById('stm').hidden&&!document.getElementById('st2').hidden&&!!document.querySelector('#st2 .st2-nav [data-nav],#st2 [data-nav]')&&JSON.parse(localStorage.getItem('jd-stm')).vue==='trades'),'« Mes trades » : la page de tes trades revient, le choix gardé');
+ok(await p.evaluate(()=>document.getElementById('stm').hidden&&!document.getElementById('st2').hidden&&!!document.querySelector('#st2 .st2-nav [data-nav],#st2 [data-nav],#st2 .st2-dk-somm')&&JSON.parse(localStorage.getItem('jd-stm')).vue==='trades'),'« Mes trades » : la page de tes trades revient, le choix gardé');
 
 // ═══ 17. En mode Swing : « Mes positions · Le marché » ═══
 await p.evaluate(()=>{jdModeChoisir('swing',{sans:1});switchView('stats')});await pause(2000);

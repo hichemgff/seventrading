@@ -39,7 +39,7 @@ dans la carte.
   sur `performance.now()`). Chaque partie dit sa réponse courte dans son libellé accessible (`st2RubVerdict(D, id).court` — aussi
   pour `verdict` : « −$2,780 · tu recules », et `carte` : « pire semaine −$1,026 ») et sa réponse en tête de la partie ; son ton
   (`t-pos`, `t-neg`, `t-nul`, `t-vide`) reste sur la plaque. Un réglage ne redessine que sa rubrique (`st2RubMaj`), un bloc que
-  lui-même (`st2BlocMaj`). Au téléphone : le nom court (`.st2-nav-c`), le rail défile, la partie lue au milieu.
+  lui-même (`st2BlocMaj`). Au téléphone : une rangée collée et ses feuilles (étape 7, note `stats-2`).
 - **La carte des séances** (`#st2-carte`, `st2CarteSecHTML`, `st2CarteDonnees` mémorisée dans `D._cd` ; la carte thermique d'avant
   le cockpit, **revenue à la demande de l'utilisateur** : « tu as enlevé la carte thermique qui était la meilleure chose des
   statistiques, remets-la ») : son nom en titre, sa question au-dessus (« Comment se passent mes jours ? »), sa réponse (la
@@ -249,7 +249,7 @@ déplacé. Les classes nouvelles ne sont émises que par « Mes trades » (`st2-
 `st2-eqm…`, `st2-fr-bp`) : `swstats.mjs` passe sans retouche, le Swing ne change pas.
 - **L'en-tête et la barre** (`st2BarreHTML`) : à l'ordinateur, `header.st2-tete.st2-tete-d` (le titre, « Mes trades · Le marché »,
   « Réel · Démo » à droite ; il ne colle pas) et `div.st2-dock.st2-dk2` (rangée A `.st2-dk-a` : la période et « Un mois » ; rangée B :
-  le sommaire ; 104 px collée). Au téléphone, l'en-tête d'avant (sans « À jour ») et le dock à deux rails (l'étape 7 le refait).
+  le sommaire ; 104 px collée). Au téléphone : une seule rangée collée (étape 7, note `stats-2`).
   **« À jour » n'est plus** : « Recalculé à chaque saisie · heures de Paris » dans la bulle de la couverture.
 - **Le pupitre** : « P&L de trading · 30 derniers jours », l'écart et sa valeur d'avant ; le verdict et **« Dans ta poche »**
   (`button.st2-poche[data-aller="st2-argent"]`, `st2Arg(D).net` ; ni en Démo, ni sans comptabilité, ni sans payout ni dépense sur

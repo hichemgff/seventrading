@@ -11,6 +11,17 @@ import {SW_PLUS} from './swdemo2.mjs';
 import fs from 'fs';
 const W=+(process.argv[2]||1440),H=+(process.argv[3]||900),mobile=W<=640,doigt=W<=860;
 const {p,errs,fin}=await ouvrir(8983,W,H,false);
+// (refonte, étape 7) Le sommaire : à l'ordinateur, ses boutons dans la barre collée ; au téléphone, une feuille (#st2-fe) que la rangée
+// collée ouvre. __somm lit ses parties et leur libellé, y mène, dit la partie lue.
+await p.evaluate(()=>{window.__somm={
+  ouvrir(){const d=document.querySelector('#st2 .st2-dk2');if(d)d.classList.remove('st2-cache');if(!document.getElementById('st2-fe'))document.querySelector('#st2 .st2-dk-somm').click()},
+  ids(){const n=document.querySelectorAll('#st2 .st2-nav [data-nav]');if(n.length)return [...n].map(b=>b.getAttribute('data-nav')).join();
+    this.ouvrir();const l=[...document.querySelectorAll('#st2-fe [data-nav]')].map(b=>b.getAttribute('data-nav')).join();st2FeuilleFermer(true);return l},
+  lab(id){const n=document.querySelector('#st2 .st2-nav [data-nav="'+id+'"]');if(n)return n.getAttribute('aria-label');
+    this.ouvrir();const o=document.querySelector('#st2-fe [data-nav="'+id+'"]'), l=o?o.getAttribute('aria-label'):'';st2FeuilleFermer(true);return l},
+  aller(id){const n=document.querySelector('#st2 .st2-nav [data-nav="'+id+'"]');if(n){n.click();return}this.ouvrir();document.querySelector('#st2-fe [data-nav="'+id+'"]').click()},
+  on(){const n=document.querySelector('#st2 .st2-nav [data-nav].on');if(n)return n.getAttribute('data-nav');
+    const l=(document.querySelector('#st2 .st2-dk-somm .st2-dk-l')||{}).textContent, S=ST2_SOMM.filter(x=>x.tab===l||x.court===l)[0];return S?S.id:''}}});
 const natives=[];p.on('dialog',d=>{natives.push(d.message());d.dismiss()});
 const ok=(c,m)=>{console.log((c?'OK   ':'ÉCHEC ')+m);if(!c)process.exitCode=1};
 fs.mkdirSync(S+'shots',{recursive:true});
@@ -64,7 +75,7 @@ const R=await p.evaluate(()=>{const s=document.getElementById('st2-argent');if(!
     rangs:['st2-b-renta','st2-b-nature'].every(id=>{const a=document.getElementById(id), b=a&&a.querySelector(':scope>.st2-bl-h>h3>button.st2-rg-b');
       return !!b&&a.classList.contains('st2-repli')&&b.getAttribute('aria-expanded')==='false'&&document.getElementById(b.getAttribute('aria-controls')).hidden&&a.querySelector(':scope>p.st2-lec').getBoundingClientRect().height>0}),
     pmTxt:st2JourA(st2Dec(todayISO(),-35)),
-    nav:(document.querySelector('#st2 .st2-nav [data-nav="argent"]')||{getAttribute:()=>''}).getAttribute('aria-label'),
+    nav:window.__somm.lab('argent'),
     lien:!!s.querySelector('.st2-pl-d button[onclick*="compta-global"]')}});
 ok(!!R,'la rubrique « Argent réel » est dans la page');
 ok(R&&R.ordre==='st2-comptes,st2-argent,st2-edge,st2-quand,st2-erreurs','juste après « Tes comptes » ('+(R&&R.ordre)+')');
@@ -87,9 +98,9 @@ ok(R&&R.rangs,'« Jour après jour » et « Où va ton argent » : des rangs rep
 ok(R&&R.nav==='Argent réel : +$515 dans ta poche','le sommaire dit sa réponse (« '+(R&&R.nav)+' »)');
 ok(R&&R.lien,'« Comptabilité » ouvre la comptabilité');
 // Le sommaire y mène.
-await p.evaluate(()=>{window.scrollTo(0,0);document.querySelector('#st2 .st2-nav [data-nav="argent"]').click()});
+await p.evaluate(()=>{window.scrollTo(0,0);window.__somm.aller('argent')});
 await p.waitForTimeout(1500);
-const sous=await p.evaluate(()=>{const s=document.getElementById('st2-argent');return {top:st2DocY(s)-scrollY,bas:st2DockBas(),on:(document.querySelector('#st2 .st2-nav [data-nav].on')||{}).getAttribute('data-nav')}});
+const sous=await p.evaluate(()=>{const s=document.getElementById('st2-argent');return {top:st2DocY(s)-scrollY,bas:st2DockBas(),on:window.__somm.on()}});
 ok(sous.top>=sous.bas&&sous.top<=sous.bas+40&&sous.on==='argent','le sommaire amène la rubrique sous la barre, son pouce s’y pose');
 await cap('rubrique','#st2-argent');
 
@@ -161,7 +172,7 @@ await p.evaluate(()=>{const d=getUserData(), A=d.accounts, k=Object.keys(A).find
   const c=JSON.parse(JSON.stringify(A[k]));c.demo=true;c.displayName='Apex démo';A['DEM-1-C']=c;window._st2T=null;
   jdMondeChoisir('stats','demo')});
 await p.waitForTimeout(900);
-const Dm=await p.evaluate(()=>({sec:!!document.getElementById('st2-argent'),nav:[...document.querySelectorAll('#st2 .st2-nav [data-nav]')].map(b=>b.getAttribute('data-nav')).join()}));
+const Dm=await p.evaluate(()=>({sec:!!document.getElementById('st2-argent'),nav:window.__somm.ids()}));
 ok(!Dm.sec&&!/argent/.test(Dm.nav)&&Dm.nav==='verdict,carte,comptes,edge,quand,erreurs','en démo : ni la rubrique, ni son entrée du sommaire — six parties ('+Dm.nav+')');
 await p.evaluate(()=>jdMondeChoisir('stats','reel'));await p.waitForTimeout(700);
 ok(await p.evaluate(()=>!!document.getElementById('st2-argent')),'de retour en Réel : la rubrique revient');

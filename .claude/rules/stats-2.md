@@ -182,3 +182,65 @@ Swing garde son filtre (`.sws-cf`, le même dessin).
   « un par un » — leur somme, la ligne qui filtre et remonte, cochée, Entrée, « Fiche » → `#compte/…` — ; la bulle d'une case et le
   calendrier ; la période vide et « Tous tes comptes » ; rien de natif ; la Démo ; rien qui déborde, pas d'or, cibles de 40 px ; 95 comptes
   en 200 ms au plus) ; `stats2.mjs` (le bouton des comptes dans la barre).
+
+### Le téléphone (refonte, étape 7 — 31 octobre 2026)
+
+Cahier §7. Des classes que seul « Mes trades » émet (`st2-dk-r`, `st2-dk-b`, `st2-dk-somm`, `st2-dk-per`, `st2-dk-i`, `st2-dk-l`,
+`st2-cache`, `st2-horl-2`, `st2-eqm-moins|egal|rl|ru` ; les feuilles `#st2-fe` vivent hors de `#st2`) et **l'hôte `#st2.st2-mt`** (posé
+par `st2Rendre`) : `swsStyles` recopie pour `#sws` chaque règle qui nomme `#st2`, et `#sws` ne porte jamais `st2-mt` — la typographie
+et la mise à plat du téléphone (`#st2.st2-mt …`) ne changent jamais le Swing (il a sa barre à lui, étape 9).
+- **La rangée collée** (`st2BarreHTML(D, mob)`) : l'en-tête (le titre, « Mes trades · Le marché », « Réel · Démo », le bouton des
+  comptes) défile avec la page ; `div.st2-dock.st2-dk2` > `.st2-barre.st2-dk-r` : `button.st2-dk-somm[data-dk="somm"]` (le symbole et
+  le nom de la partie lue, « L’essentiel ▾ » — sous 390 px son nom court, « Carte », `st2DkNom` ; son libellé : « Sommaire des
+  statistiques. Partie lue : … (sa réponse courte) », `st2DkSommLab`) et `button.st2-dk-per[data-dk="per"]` (« 30 jours ▾ ») ; 54 px avec
+  sa marge ; **plus aucun rail** (ni la période, ni le sommaire). `st2NavMarquer` met le bouton du sommaire à jour ; `st2Suivre` lit la
+  place des parties sans leur glissement d'entrée (`st2DocY`).
+- **Elle s'efface pour la lecture** (`st2DockEfface`, appelé par `st2Colle` à chaque défilement) : quand la page descend de plus de 8 px
+  au-delà de 200 px, `.st2-dk2.st2-cache` (`translateY(-110%)`, opacité 0 — son voile part avec elle) ; elle revient dès qu'on remonte,
+  en haut de page, tant qu'une feuille, « Un mois » ou la liste des comptes est ouverte, et quand `st2Aller` mène à une partie (elle
+  revient d'abord, la cible se pose dessous, elle reste le temps du défilement doux : `ST2_DKNAV`, `ST2_DKY`) ; en mouvement réduit,
+  elle reste en place. Effacée, `st2DockBas` ne la compte plus (le bas de la bande du site).
+- **Les feuilles** (`st2FeuilleOuvrir(btn, 'somm' | 'per')`, `st2FeuilleFermer`, `st2FeuilleChoisir` ; `#st2-fe.st2-cf-pop.st2-fe.jd-cf-pop`,
+  `role=listbox`, le dessin de la liste des comptes, au bas de l'écran) : **le sommaire** (`st2SommFeuille` : « Aller à », une ligne
+  par partie — son symbole, son nom, sa réponse courte, ses montants signés en vert ou en rouge, `st2FeArgent` —, la coche sur la partie
+  lue ; un toucher y mène, le focus revient au bouton) ; **la période** (`st2PerFeuille` : les cinq périodes `ST2_PERS` et leurs dates —
+  « 2 oct. → 31 oct. », « depuis le 1er nov. 2025 » —, puis « Un mois… », la grille des mois en feuille ; un mois choisi : sa coche et
+  son nom). ↑ ↓ Début Fin, Entrée, Échap (le focus revient au bouton), Tab ; un toucher dehors et tout nouveau rendu les ferment ; ↓ ou ↑
+  sur un bouton de la rangée l'ouvre. Toutes les feuilles du téléphone (aussi les comptes et « Un mois ») : 15 et 13 px, 56 px par
+  ligne, à 8 px des bords. Une liste fermée aussitôt ouverte n'accroche plus son écouteur « dehors » (`pop.isConnected`).
+- **« Par heure · Par quart d’heure »** au téléphone aussi : deux boutons sur toute la largeur (`.st2-horl-2`, sans `data-st2-rail`) ;
+  le graphique suit `ST2.horl` à toutes les largeurs.
+- **L'équation de ton edge** (≤ 860 px) : une addition écrite — une ligne par terme, son signe en tête (rien, `i.st2-eqm-moins`,
+  `i.st2-eqm-egal`), son apport à droite, un filet, puis « = un trade en moyenne −$8.11 » (`.st2-eqm-rl`, caché à l'ordinateur ;
+  « par trade », `.st2-eqm-ru`, caché au téléphone).
+- **La typographie** (≤ 640 px) : les réponses 15 px, les conclusions et les réponses des rangs 14 px ; les libellés des chiffres, leurs
+  étiquettes, leurs écarts, les sous-lignes des listes, le nom d'une partie et les titres de groupes 12,5 px, en minuscules (plus de
+  capitales de 11 px) ; restent à 11-12 px les axes, les légendes, les pastilles et les montants des cases ; rien sous 11 px (le cœur
+  des anneaux, les repères de la perte max du jour, l'axe de l'horloge, les bornes de la légende, les pastilles des jalons de la carte).
+- **À plat** (≤ 640 px) : une partie est une seule carte ; ses blocs et ses rangs s'y posent l'un sous l'autre, séparés par un filet
+  (plus de carte dans la carte) ; les listes groupées gardent leur fond. La tuile d'icône d'une partie s'efface ; son nom et son geste
+  (« Comptabilité », « heures de Paris ») partagent la première ligne de l'en-tête (`.st2-pl-t` en `display:contents`, une grille).
+- **Plus serré** : un par un — la sous-ligne ne redit pas ce que le nom dit déjà (« Apex 50K » : ni la firme ni la taille ; le libellé
+  accessible garde tout) ; Ta semaine — ‹ › et le partage (son symbole, 40 × 40 ; « Partager » reste son libellé) sur la ligne de son
+  nom, le P&L de la semaine sur toute la largeur, ses chiffres en 17 px ; Par prop firm — l'en-tête des deux colonnes revient, chaque
+  ligne ne les redit plus (lus par un lecteur d'écran), un logo de 28 px ; des graphiques plus bas (l'horloge 176 px, la perte max du
+  jour 84 px, la courbe 124 px, le code-barres 46 px), des anneaux de 80 px, 14 px entre les parties.
+- **La carte des séances** (≤ 640 px de carte) : la semaine sur deux lignes (« 28 » puis « sept. ») dans une colonne de 30 px, celle
+  des totaux à 56 px au moins : chaque case garde son montant entier (11 px, gras, 40 px de haut ; 38 px de large à 360) ; les nets des
+  semaines et des jours de la semaine en 13 px.
+- **Les bulles** (`#st2-tt`, ≤ 640 px) : 14 px, `min(320 px, écran − 32 px)`, à 16 px des bords, au-dessus de l'élément touché, dessous
+  quand la rangée collée ne lui laisse pas la place (`st2DockBas() + 8`).
+- **Le mode clair** : `clair.py` (`regles()`) lit mal un `@media` précédé d'un commentaire (le prélude commence par « /* » : le groupe
+  est lu comme une règle, ses jumelles se perdent ou s'égarent — une règle fantôme avait blanchi le montant de l'équation). Les
+  commentaires des blocs du téléphone sont donc **à l'intérieur** de leur `@media` ; la règle du mouvement réduit sépare le grand
+  commentaire de la section de son premier bloc.
+- **Mesure** (données de `stats2.mjs`, rangs fermés) : à 390, la page passe de 10 948 à 9 959 px, 9,5 % des caractères en vue à 12 px
+  ou moins (40,6 % avant), aucun sous 11 px, aucun rail qui défile ; à 360, 10 405 px ; 1 440 inchangé (6 936 px).
+- Tests : `stats2.mjs` (`MOB`, `feuille`, `allerPartie`, `choisirPer`, `perOn`, `ouvrirMois` : au téléphone, la rangée collée et ses
+  feuilles ; la feuille du sommaire — sept parties, leur réponse courte, la coche, le focus, Échap — et celle des périodes ; le
+  sommaire au clavier par sa feuille ; la rangée ≤ 56 px, effacée après 600 px, revenue 50 px plus haut, `st2Aller` depuis la rangée
+  effacée, en place en mouvement réduit ; l'addition écrite de l'équation ; les montants entiers de la carte ; la forme de la bulle ;
+  `MESURE.page` : `pc12`, `sous11`, `rails` — 10 % au plus et la page ≤ 10 000 px à 390 ; le rendu se mesure sans élément focalisé :
+  rendre le focus force la mise en page du navigateur), `argent.mjs` (`__somm` : le sommaire, ses boutons ou sa feuille),
+  `demostats.mjs` et `marche.mjs` (« Un mois » et le retour à « Mes trades » au téléphone ; `demostats.mjs` ne compare plus la partie
+  lue de la rangée, qui suit la lecture), `coins.mjs` (la rangée collée est une barre, pas une carte).
