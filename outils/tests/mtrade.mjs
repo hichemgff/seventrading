@@ -128,72 +128,91 @@ ok((await api('taux.js',{q:'oblig'},['mw','tresor'])).st===502,'aucune source de
   const C=t=>{const A=seul(t);return A.verdict+'/'+(A.surprise?A.surprise.ecart+' '+A.surprise.force:'—')};
   const ch=[C('US CPI MoM Actual 0.5% (Forecast 0.3%, Previous 0.4%)'),C('US Initial Jobless Claims Actual 260K (Forecast 230K, Previous 236K)'),C('US Non-Farm Payrolls Actual 22K (Forecast 75K, Previous 79K)'),
     C('US Unemployment Rate Actual 4.3% (Forecast 4.3%, Previous 4.2%)'),C('US Core PCE Price Index MoM Actual 0.1% (Forecast 0.2%, Previous 0.3%)'),C('US JOLTS Job Openings Actual 7.9M (Forecast 7.2M, Previous 7.3M)')];
-  ok(ch.join(' · ')==='defavorable/haut forte · favorable/haut forte · double/bas nette · neutre/egal  · favorable/bas nette · defavorable/haut forte',
-    'news : la surprise d’un chiffre et son sens habituel (CPI plus fort : défavorable ; inscriptions au chômage plus hautes : favorable ; NFP : à double tranchant…) : '+ch.join(' · '));
+  ok(ch.join(' · ')==='defavorable/haut forte · double/haut forte · double/bas nette · neutre/egal  · favorable/bas nette · double/haut forte',
+    'news : la surprise d’un chiffre en écarts habituels et son sens (CPI plus fort : défavorable ; inscriptions au chômage, NFP et JOLTS : à double tranchant sans le contexte de la Fed…) : '+ch.join(' · '));
   const ev=(t,r)=>ctx.evt({id:'x',titre:t,pays:'USD',ts:0,impact:'High',prevu:'0.3%',prec:'0.4%'},r||null);
   const E1=ev('CPI m/m'),E2=ev('CPI m/m',{actuel:'0.2%',prevu:'0.3%',prec:'0.4%'}),E3=ev('Non-Farm Employment Change');
   ok(E1.avant&&E1.ind.k==='cpi'&&E2.verdict==='favorable'&&E2.surprise.ecart==='bas'&&E3.avant&&E3.verdict==='double','news : une annonce du calendrier — avant le chiffre (selon l’écart), puis lue avec le chiffre tombé');
 }
-// ══════════ api/explique.js : l'explication par Claude, avec et sans clé (réseau simulé) ══════════
+// ══════════ api/explique.js : l'explication par Claude (v2), avec et sans clé (réseau simulé) ══════════
 {
-  const RSS='<rss><channel>'+[['9900001','Fed\'s Waller: I support a 25 bp rate cut in December','<p>Waller said <b>inflation</b> is cooling.</p>'],['9900002','Apple unveils new Apple TV 4K $AAPL','']]
-    .map(([g,t,d])=>'<item><title>FinancialJuice: '+t+'</title><pubDate>Tue, 13 Oct 2026 12:00:00 GMT</pubDate><guid>'+g+'</guid><link>https://www.financialjuice.com/News/'+g+'</link><description>'
+  const RSS='<rss><channel>'+[['9900001','Fed\'s Waller: I support a 25 bp rate cut in December','<p>Waller said <b>inflation</b> is cooling.</p>','12:00'],['9900002','Apple unveils new Apple TV 4K $AAPL','','11:55'],
+    ['9900003','US CPI rises 0.4% in September, above 0.3% forecast','','11:50']]
+    .map(([g,t,d,h])=>'<item><title>FinancialJuice: '+t+'</title><pubDate>Tue, 13 Oct 2026 '+h+':00 GMT</pubDate><guid>'+g+'</guid><link>https://www.financialjuice.com/News/'+g+'</link><description>'
       +d.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</description></item>').join('')+'</channel></rss>';
-  const BON={titre_fr:'Waller (Fed) : je soutiens une baisse de taux de 25 pb en décembre',theme:'fed',sens:'Un gouverneur de la Fed se dit favorable à une baisse de taux en décembre.',
-    pourquoi:'Les baisses de taux font baisser les rendements, auxquels le Nasdaq est très sensible.',verdict:'favorable',raisonnement:'D’habitude, un ton plus accommodant de la Fed soutient le Nasdaq.',
-    ampleur:'moyenne',surveiller:'La réunion de la Fed de décembre et le rendement à 2 ans.'};
+  const BON={titre_fr:'Waller (Fed) : je soutiens une baisse de taux de 25 pb en décembre',theme:'fed',verdict:'favorable',confiance:'haute',ampleur:'moyenne',
+    en_bref:'Un gouverneur de la Fed se dit favorable à une baisse de taux en décembre.',
+    mecanisme:[{etape:'Baisses de taux plus proches',sens:'neutre'},{etape:'Rendement à 2 ans',sens:'baisse'},{etape:'Nasdaq',sens:'hausse'}],
+    pourquoi:'Les baisses de taux font baisser les rendements, auxquels le Nasdaq est très sensible.',reaction:'D’habitude, un ton plus accommodant de la Fed soutient le Nasdaq.',
+    nuance:'Waller est l’un des membres les plus favorables aux baisses : son avis surprend peu.',surveiller:'La réunion de la Fed de décembre et le rendement à 2 ans.',deja_dans_les_prix:'en_partie'};
   const CLE='sk-ant-test-NE-JAMAIS-JOURNALISER-1234';
   const X=require('../../api/explique.js').outils;
   const appel=async(id,o={})=>{
-    const f0=globalThis.fetch,logs=[],c0=[console.error,console.log,console.warn],e0=process.env.ANTHROPIC_API_KEY,m0=process.env.MINOTOR_IA_MODELE;
+    const f0=globalThis.fetch,logs=[],c0=[console.error,console.log,console.warn],e0=process.env.ANTHROPIC_API_KEY,m0=process.env.MINOTOR_IA_MODELE,f1=process.env.MINOTOR_IA_EFFORT;
     let nApi=0,corps=null,ent=null;
     console.error=console.log=console.warn=(...a)=>logs.push(a.join(' '));
     if(o.cle)process.env.ANTHROPIC_API_KEY=o.cle;else delete process.env.ANTHROPIC_API_KEY;
     if(o.modele)process.env.MINOTOR_IA_MODELE=o.modele;else delete process.env.MINOTOR_IA_MODELE;
+    if(o.effort)process.env.MINOTOR_IA_EFFORT=o.effort;else delete process.env.MINOTOR_IA_EFFORT;
     globalThis.fetch=async(u,op)=>{u=String(u);
       if(/feed\.ashx/.test(u))return {ok:true,status:200,text:async()=>RSS};
       if(/api\.anthropic\.com\/v1\/messages/.test(u)){nApi++;corps=JSON.parse(op.body);ent=op.headers;
-        return o.rep?o.rep(corps):{ok:true,status:200,json:async()=>({model:corps.model,stop_reason:'end_turn',content:[{type:'thinking',thinking:'',signature:'s'},{type:'text',text:JSON.stringify(BON)}]})}}
+        return o.rep?o.rep(corps):{ok:true,status:200,json:async()=>({model:corps.model,stop_reason:'end_turn',content:[{type:'thinking',thinking:'',signature:'s'},{type:'text',text:JSON.stringify(o.e||BON)}]})}}
       return {ok:false,status:404,text:async()=>'',json:async()=>({})}};
-    try{const mod=require('../../api/explique.js');let st=0,c=null;const h={};
-      await mod({method:'GET',query:{id},url:'/api/explique?id='+encodeURIComponent(id)},{setHeader(k,v){h[k.toLowerCase()]=v},status:k=>{st=k;return {json:x=>{c=x}}}});
+    try{const mod=require('../../api/explique.js');let st=0,c=null;const h={},q=Object.assign({id},o.reg!=null?{reg:o.reg}:{});
+      await mod({method:'GET',query:q,url:'/api/explique?'+new URLSearchParams(q)},{setHeader(k,v){h[k.toLowerCase()]=v},status:k=>{st=k;return {json:x=>{c=x}}}});
       return {st,c,h,nApi,corps,ent,logs}}
     finally{globalThis.fetch=f0;[console.error,console.log,console.warn]=c0;
       if(e0===undefined)delete process.env.ANTHROPIC_API_KEY;else process.env.ANTHROPIC_API_KEY=e0;
-      if(m0===undefined)delete process.env.MINOTOR_IA_MODELE;else process.env.MINOTOR_IA_MODELE=m0}
+      if(m0===undefined)delete process.env.MINOTOR_IA_MODELE;else process.env.MINOTOR_IA_MODELE=m0;
+      if(f1===undefined)delete process.env.MINOTOR_IA_EFFORT;else process.env.MINOTOR_IA_EFFORT=f1}
   };
   X.raz();
   const S0=await appel('9900001');
-  ok(S0.st===200&&S0.c.ia===false&&S0.c.raison==='cle'&&S0.nApi===0&&/s-maxage=600/.test(S0.h['cache-control']),'api/explique sans clé : {ia:false, raison:"cle"}, aucun appel à Claude (la salle garde son lexique)');
+  ok(S0.st===200&&S0.c.ia===false&&S0.c.raison==='cle'&&S0.nApi===0&&/s-maxage=600/.test(S0.h['cache-control']),'api/explique sans clé : {ia:false, raison:"cle"}, aucun appel à Claude (la salle garde son moteur à règles)');
   const S1=await appel('9900001',{cle:CLE});
-  ok(S1.st===200&&S1.c.ia===true&&S1.c.e.verdict==='favorable'&&S1.c.e.theme==='fed'&&/^Waller/.test(S1.c.e.titre_fr)&&S1.c.modele==='claude-opus-5-5'&&/s-maxage=86400/.test(S1.h['cache-control']),
-    'api/explique avec une clé : l’explication de Claude, vérifiée, gardée un jour au CDN');
-  const B=S1.corps||{},M=(B.messages||[{}])[0].content||'';
-  ok(B.model==='claude-opus-5-5'&&B.output_config&&B.output_config.effort==='low'&&B.output_config.format.type==='json_schema'&&B.output_config.format.schema.additionalProperties===false
-    &&B.output_config.format.schema.required.length===8&&!B.thinking&&B.max_tokens<=4000&&B.fallbacks==='default'&&S1.ent['anthropic-beta']==='server-side-fallback-2026-07-01'
-    &&S1.ent['x-api-key']===CLE&&S1.ent['anthropic-version']==='2023-06-01'&&/jamais un conseil/.test(B.system||'')
-    &&/<titre>Fed's Waller: I support a 25 bp rate cut in December<\/titre>/.test(M)&&/<detail>Waller said inflation is cooling\.<\/detail>/.test(M),
-    'la demande : claude-opus-5-5, effort « low », JSON contraint par un schéma, 4 000 jetons au plus, secours en cas de refus ; le titre relu dans le flux (et son détail, sans balises)');
+  ok(S1.st===200&&S1.c.ia===true&&S1.c.e.verdict==='favorable'&&S1.c.e.theme==='fed'&&/^Waller/.test(S1.c.e.titre_fr)&&S1.c.e.confiance==='haute'&&S1.c.e.mecanisme.length===3&&S1.c.e.mecanisme[2].etape==='Nasdaq'
+    &&S1.c.modele==='claude-opus-5-5'&&/s-maxage=86400/.test(S1.h['cache-control']),'api/explique avec une clé : l’explication de Claude (v2 : fiabilité, mécanisme qui finit sur « Nasdaq »), vérifiée, gardée un jour au CDN');
+  const B=S1.corps||{},M=(B.messages||[{}])[0].content||'',SY=Array.isArray(B.system)?B.system[0]||{}:{};
+  ok(B.model==='claude-opus-5-5'&&B.output_config&&B.output_config.effort==='medium'&&B.output_config.format.type==='json_schema'&&B.output_config.format.schema.additionalProperties===false
+    &&B.output_config.format.schema.required.length===12&&!B.thinking&&B.max_tokens===6000&&B.fallbacks==='default'&&S1.ent['anthropic-beta']==='server-side-fallback-2026-07-01'
+    &&S1.ent['x-api-key']===CLE&&S1.ent['anthropic-version']==='2023-06-01'&&SY.type==='text'&&SY.cache_control&&SY.cache_control.type==='ephemeral'&&/jamais un conseil/.test(SY.text||'')&&(SY.text||'').length>2400&&!/\d{1,2}:\d{2}/.test(SY.text||'')
+    &&/<titre>Fed's Waller: I support a 25 bp rate cut in December<\/titre>/.test(M)&&/<detail>Waller said inflation is cooling\.<\/detail>/.test(M)
+    &&/<contexte>\nFed : inconnu\nTitres juste avant \(du plus récent au plus ancien\) :\n- 13:55 · Apple unveils new Apple TV 4K \$AAPL\n- 13:50 · US CPI rises 0\.4%/.test(M),
+    'la demande : claude-opus-5-5, effort « medium », JSON contraint (12 champs), 6 000 jetons au plus, la consigne figée mise en cache, secours en cas de refus ; le titre, son détail et le contexte (la Fed, les titres juste avant) relus dans le flux');
   const S2=await appel('9900001',{cle:CLE});
   ok(S2.st===200&&S2.c.ia&&S2.nApi===0,'le même titre une seconde fois : la mémoire répond, aucun nouvel appel');
-  const S3=await appel('9999999',{cle:CLE}),S4=await appel('../etc/passwd',{cle:CLE});
-  ok(S3.st===404&&S3.nApi===0&&S4.st===400&&S4.nApi===0,'un titre qui n’est plus dans le flux → 404, un identifiant mal formé → 400 : jamais de question libre posée à Claude');
-  const rep=m=>()=>({ok:true,status:200,json:async()=>m});
+  const S5=await appel('9900001',{cle:CLE,reg:'inflation'}),M5=(S5.corps&&S5.corps.messages[0].content)||'';
+  ok(S5.st===200&&S5.c.ia&&S5.nApi===1&&/Fed : la Fed penche vers une hausse de taux/.test(M5),'avec le contexte de la Fed (reg=inflation) : une autre explication, gardée à part (le message le dit à Claude)');
+  const S3=await appel('9999999',{cle:CLE}),S4=await appel('../etc/passwd',{cle:CLE}),S6=await appel('9900001',{cle:CLE,reg:'panique'});
+  ok(S3.st===404&&S3.nApi===0&&S4.st===400&&S4.nApi===0&&S6.st===400&&S6.nApi===0,'un titre qui n’est plus dans le flux → 404, un identifiant ou un contexte mal formé → 400 : jamais de question libre posée à Claude');
+  const rep=m=>()=>({ok:true,status:200,json:async()=>m}),txt=e=>rep({stop_reason:'end_turn',content:[{type:'text',text:JSON.stringify(e)}]});
   const S=[];
   for(const o of [{rep:rep({stop_reason:'refusal',content:[]})},{rep:rep({stop_reason:'end_turn',content:[{type:'text',text:'{"titre_fr":"x"}'}]})},
-    {rep:rep({stop_reason:'end_turn',content:[{type:'text',text:JSON.stringify(Object.assign({},BON,{raisonnement:'D’habitude, tu devrais acheter le NQ.'}))}]})},
+    {rep:txt(Object.assign({},BON,{reaction:'D’habitude, tu devrais acheter le NQ.'}))},
     {rep:rep({stop_reason:'max_tokens',content:[{type:'text',text:'{"titre'}]})},
+    {rep:txt(Object.assign({},BON,{reaction:'D’habitude, le Nasdaq recule nettement.'}))},
+    {rep:txt(Object.assign({},BON,{mecanisme:[{etape:'Rendement à 2 ans',sens:'baisse'},{etape:'Nasdaq',sens:'baisse'}]}))},
+    {rep:txt(Object.assign({},BON,{en_bref:'Le CPI est à 3,4 % et la Fed baissera ses taux de 25 pb.'}))},
     {rep:()=>{const e=new Error('trop long');e.name='TimeoutError';throw e}},{rep:()=>({ok:false,status:529,json:async()=>({})})}]){X.raz();S.push(await appel('9900002',Object.assign({cle:CLE},o)))}
-  ok(S.map(s=>s.st+' '+s.c.raison).join(', ')==='200 refus, 200 format, 200 conseil, 200 format, 502 delai, 502 api'&&S.every(s=>s.c.ia===false),
-    'refus, réponse incomplète, conseil d’achat, réponse coupée, délai dépassé, Claude surchargé : {ia:false}, la salle garde son lexique ('+S.map(s=>s.st+' '+s.c.raison).join(', ')+')');
+  ok(S.map(s=>s.st+' '+s.c.raison).join(', ')==='200 refus, 200 format, 200 conseil, 200 format, 200 incoherent, 200 incoherent, 200 chiffre, 502 delai, 502 api'&&S.every(s=>s.c.ia===false),
+    'refus, réponse incomplète, conseil d’achat, réponse coupée, texte qui contredit le verdict, mécanisme à l’envers, nombre inventé, délai dépassé, Claude surchargé : {ia:false}, la salle garde son moteur ('+S.map(s=>s.st+' '+s.c.raison).join(', ')+')');
   X.raz();
-  const S10=await appel('9900002',{cle:CLE,modele:'claude-haiku-5-5'});
-  ok(S10.c.ia&&S10.corps.model==='claude-haiku-5-5'&&!('fallbacks' in S10.corps)&&!S10.ent['anthropic-beta'],'MINOTOR_IA_MODELE change de modèle (Haiku : sans secours, qu’il ne prend pas)');
-  const tous=[S0,S1,S2,S3,S4,S10].concat(S);
+  // Le mécanisme sans « Nasdaq » au bout le reçoit ; une réaction sans « D'habitude » le reçoit ; les apostrophes droites deviennent ’.
+  const S7=await appel('9900001',{cle:CLE,e:Object.assign({},BON,{mecanisme:[{etape:'Baisses de taux plus proches',sens:'neutre'},{etape:'Rendement à 2 ans',sens:'baisse'}],reaction:'Un ton accommodant soutient d\'habitude le Nasdaq.'})});
+  ok(S7.c.ia&&S7.c.e.mecanisme.length===3&&S7.c.e.mecanisme[2].etape==='Nasdaq'&&S7.c.e.mecanisme[2].sens==='hausse'&&/^D’habitude, un ton accommodant soutient d’habitude/.test(S7.c.e.reaction),
+    'une réponse à compléter : « Nasdaq » ajouté au bout du mécanisme dans le sens du verdict, « D’habitude, » en tête, les apostrophes du français');
+  X.raz();
+  const S10=await appel('9900002',{cle:CLE,modele:'claude-haiku-5-5',effort:'low'});
+  ok(S10.c.ia&&S10.corps.model==='claude-haiku-5-5'&&S10.corps.output_config.effort==='low'&&!('fallbacks' in S10.corps)&&!S10.ent['anthropic-beta'],'MINOTOR_IA_MODELE et MINOTOR_IA_EFFORT changent de modèle et d’effort (Haiku : sans secours, qu’il ne prend pas)');
+  const tous=[S0,S1,S2,S3,S4,S5,S6,S7,S10].concat(S);
   ok(tous.every(s=>!JSON.stringify(s.c).includes(CLE)&&!JSON.stringify(s.h).includes(CLE)&&!s.logs.some(l=>l.includes(CLE)))&&tous.some(s=>s.logs.length),
     'la clé n’apparaît jamais : ni dans une réponse, ni dans un en-tête renvoyé, ni dans le journal (qui ne dit que la raison)');
-  ok(X.conseil('Achète le NQ maintenant.')&&X.conseil('Il faut vendre avant la Fed.')&&!X.conseil('Une escalade pousse à vendre les actifs risqués.')&&!X.conseil('Les achats de titres du Trésor reprennent.'),
-    'le filtre de conseil : « achète », « il faut vendre » écartés ; « pousse à vendre les actifs risqués » reste une explication');
+  ok(X.conseil('Achète le NQ maintenant.')&&X.conseil('Il faut vendre avant la Fed.')&&X.conseil('Entre short sur la cassure.')&&X.conseil('Place ton stop sous le plus bas.')&&X.conseil('Sors de ta position avant le chiffre.')
+    &&!X.conseil('Une escalade pousse à vendre les actifs risqués.')&&!X.conseil('Les achats de titres du Trésor reprennent.')&&!X.conseil('L’écart entre long terme et court terme se creuse.'),
+    'le filtre de conseil : « achète », « il faut vendre », « entre short », « place ton stop », « sors de ta position » écartés ; « pousse à vendre les actifs risqués » reste une explication');
+  ok(!X.chiffreInvente({titre_fr:'Le CPI monte de 0,4 %',en_bref:'',pourquoi:'La cible de 2 % de la Fed.',reaction:'D’habitude, 25 pb de plus.',nuance:'',surveiller:''},'US CPI rises 0.4%')
+    &&X.chiffreInvente({titre_fr:'',en_bref:'Un chiffre à 3,1 %.',pourquoi:'',reaction:'',nuance:'',surveiller:''},'US CPI rises 0.4%'),'les nombres : ceux du titre (0,4 % = 0.4%), la cible de 2 % et 25 pb passent ; un 3,1 % inventé est refusé');
   X.raz();
 }
 // api/marche.js?q=direct : le future estimé d'après son indice en direct (indice maintenant + écart future − indice des cinq
@@ -304,9 +323,12 @@ await p.route(/\/api\/(fil|agenda|marche|taux)/,async r=>{
 await p.route(/tradingview/,r=>r.abort());
 // L'explication par l'IA (api/explique) : d'abord sans clé sur le serveur, puis avec (une réponse de Claude simulée).
 let iaMode='cle',iaN=0;
-const IA_E={titre_fr:'Nvidia : l’action monte de 2 % avant l’ouverture après de nouvelles commandes de puces d’IA',theme:'lourds',
-  sens:'Nvidia annonce de nouvelles commandes de puces d’IA ; l’action monte avant l’ouverture.',pourquoi:'Nvidia pèse environ 9 % du Nasdaq 100 : son action entraîne l’indice.',
-  verdict:'neutre',raisonnement:'D’habitude, un mouvement de 2 % avant l’ouverture se confirme ou s’efface dans la première heure.',ampleur:'faible',surveiller:'Les résultats de Nvidia, demain soir.'};
+const IA_E={titre_fr:'Nvidia : l’action monte de 2 % avant l’ouverture après de nouvelles commandes de puces d’IA',theme:'lourds',verdict:'neutre',confiance:'moyenne',ampleur:'faible',
+  en_bref:'Nvidia annonce de nouvelles commandes de puces d’IA ; l’action monte avant l’ouverture.',
+  mecanisme:[{etape:'Commandes de puces',sens:'hausse'},{etape:'Action Nvidia',sens:'hausse'},{etape:'Nasdaq',sens:'neutre'}],
+  pourquoi:'Nvidia pèse environ 9 % du Nasdaq 100 : son action entraîne l’indice.',
+  reaction:'D’habitude, un mouvement de 2 % avant l’ouverture se confirme ou s’efface dans la première heure.',
+  nuance:'Un mouvement avant l’ouverture se joue sur peu de volume.',surveiller:'Les résultats de Nvidia, demain soir.',deja_dans_les_prix:'non'};
 await p.route(/\/api\/explique/,r=>{iaN++;
   r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(iaMode==='cle'?{ia:false,raison:'cle'}:{ia:true,e:IA_E,modele:'claude-opus-5-5',t:Date.now()})})});
 
@@ -759,7 +781,14 @@ const nxLire=()=>p.evaluate(()=>{const o=document.getElementById('mt-nx'),pl=o&&
     v:q('.mt-nx-vt b'),vcls:(pl.querySelector('.mt-nx-vd')||{className:''}).className,amp:q('.mt-nx-amp b'),h3:[...pl.querySelectorAll('.mt-nx-s h3')].map(h=>h.textContent),
     p:[...pl.querySelectorAll('.mt-nx-s>p')].map(x=>x.textContent),ch:[...pl.querySelectorAll('.mt-nx-ch>div')].map(d=>d.textContent),sur:q('.mt-nx-sur'),
     sc:[...pl.querySelectorAll('.mt-nx-sc')].map(d=>d.className+'|'+d.textContent),sv:[...pl.querySelectorAll('.mt-nx-sv li')].map(l=>l.textContent),
-    src:q('.mt-nx-o'),lien:(pl.querySelector('.mt-nx-a')||{}).href||'',av:q('.mt-nx-av'),pos:q('.mt-nx-pos'),
+    src:q('.mt-nx-o'),lien:(pl.querySelector('.mt-nx-a')||{}).href||'',av:q('.mt-nx-av'),pos:q('.mt-nx-pos'),cf:q('.mt-nx-cf'),
+    mc:[...pl.querySelectorAll('.mt-nx-mc>li:not(.fl)')].map(l=>(l.querySelector('span')||l).textContent),mcSr:[...pl.querySelectorAll('.mt-nx-mc>li:not(.fl)')].map(l=>l.textContent),mcNq:(pl.querySelector('.mt-nx-mc>li.nq')||{className:''}).className,mcAria:(pl.querySelector('.mt-nx-mc')||{getAttribute:()=>''}).getAttribute('aria-label'),
+    mcHors:[...pl.querySelectorAll('.mt-nx-mc>li')].filter(l=>{const a=l.getBoundingClientRect(),c=pl.querySelector('.mt-nx-c').getBoundingClientRect();return a.right>c.right+1||a.left<c.left-1}).length,
+    mcRangs:new Set([...pl.querySelectorAll('.mt-nx-mc>li:not(.fl)')].map(l=>Math.round(l.getBoundingClientRect().top))).size,
+    // Un chevron reste sur la ligne de la capsule d'avant (jamais en tête de ligne quand les capsules passent à la ligne).
+    mcTete:[...pl.querySelectorAll('.mt-nx-mc>li.fl')].filter(f=>{const a=f.previousElementSibling.getBoundingClientRect(),r=f.getBoundingClientRect(),s=f.querySelector('svg').getBoundingClientRect();
+      return r.top<a.top-1||r.top>a.bottom+1||s.left<a.right-1}).length,
+    nu:[...pl.querySelectorAll('.mt-nx-nu li')].map(l=>l.textContent),
     focus:pl.contains(document.activeElement),inerte:document.getElementById('mt-grille').inert,titles:document.querySelectorAll('#mt [title]').length,
     voile:(document.elementFromPoint(4,4)||{}).className==='mt-nx-voile'&&getComputedStyle(o).opacity==='1',
     geo:{l:Math.round(r.left),r:Math.round(r.right),t:Math.round(r.top),b:Math.round(r.bottom),w:innerWidth,h:innerHeight}}});
@@ -788,8 +817,10 @@ const nxApple=await p.evaluate(()=>{
 ok(nxApple.r==='32px'&&/blur\(36px\)/.test(nxApple.bf)&&!nxApple.bord.length&&!nxApple.lueur.length&&nxApple.pils.length&&nxApple.pils.every(x=>/^rgb\((44, 44, 46|28, 28, 30)\)\|0px$/.test(x)),
   'au style d’Apple : la feuille de verre épais (32 px de rayon, flou de 36 px), aucune bordure ni lueur de couleur, des pastilles grises sans bordure'
   +(nxApple.bord.length?' · bordures : '+nxApple.bord.join(', '):'')+(nxApple.lueur.length?' · lueurs : '+nxApple.lueur.join(', '):'')+' · '+nxApple.pils.join(' / '));
-ok(nx.h3.join(' | ')==='Ce que ça veut dire | Pourquoi ça compte | Pour le Nasdaq | À surveiller ensuite'&&/droits de douane/.test(nx.p[0])&&/^D’habitude/.test(nx.p[2])&&/avril 2025/.test(nx.p[2]),
-  'ce que ça veut dire, pourquoi ça compte, la lecture habituelle (« '+(nx.p[2]||'').slice(0,70)+'… »)');
+ok(nx.h3.join(' | ')==='Ce qui s’est passé | Pourquoi ça compte | La réaction habituelle | Ce qui peut changer la donne | À surveiller ensuite'&&/droits de douane/.test(nx.p[0])&&/^D’habitude/.test(nx.p[2])&&/avril 2025/.test(nx.p[2])&&nx.nu.length>=1&&nx.nu.length<=3,
+  'ce qui s’est passé, pourquoi ça compte, la réaction habituelle (« '+(nx.p[2]||'').slice(0,70)+'… »), ce qui peut changer la donne ('+nx.nu.length+'), à surveiller ensuite');
+ok(nx.mcAria==='Le mécanisme habituel'&&nx.mc.length>=2&&nx.mc.length<=4&&/^Nasdaq/.test(nx.mc[nx.mc.length-1])&&/\bnq\b/.test(nx.mcNq)&&/\bdef\b/.test(nx.mcNq)&&!nx.mcHors&&!nx.mcTete&&/^Lecture (?:sûre|probable)/.test(nx.cf),
+  'le mécanisme en capsules (« '+nx.mc.join(' › ')+' », la dernière « Nasdaq » à la couleur du verdict, rien ne déborde, aucun chevron en tête de ligne'+(mobile?', '+nx.mcRangs+' rangées':'')+(nx.mcTete?' · '+nx.mcTete+' chevron(s) seul(s)':'')+') et la fiabilité (« '+nx.cf+' »)');
 ok(nx.sv.length>=1&&nx.sv.some(s=>/VIX/.test(s))&&!nx.lien&&/pas une prévision ni un conseil d’achat ou de vente/.test(nx.av),
   'à surveiller ensuite ('+nx.sv.length+' : '+nx.sv.map(s=>s.slice(0,22)).join(' · ')+'), aucun lien vers un autre site, l’avertissement');
 ok(/Lecture Minotor \(règles\)/.test(nx.src)&&iaN===1&&await p.evaluate(()=>MTNX.iaKo===true),'sans clé sur le serveur : l’IA est demandée une fois, puis plus jamais ; la plaque dit « Lecture Minotor (règles) »');
@@ -814,8 +845,11 @@ ok(!nf.vu&&nf.id==='f4'&&nf.mt&&!nf.inerte,'Échap ferme la plaque : le focus re
 // Au clavier, un chiffre publié (CPI) : réel, prévu, précédent, la surprise.
 await filVoir('f6');await p.focus('.mt-fil-t[data-id="f6"]');await p.keyboard.press('Enter');await p.waitForTimeout(400);
 nx=await nxLire();
-ok(nx.vu&&nx.niv==='Important'&&nx.thm==='Inflation'&&nx.ch.join('|')==='Réel0.4%|Prévu0.3%|Précédent0.4%'&&/Au-dessus des attentes · \+0,1 pt · surprise nette/.test(nx.sur)&&nx.v==='Plutôt défavorable'
-  &&nx.h3[0]==='Ce que c’est'&&/ménages/.test(nx.p[0])&&/rendements/.test(nx.p[2]),'au clavier (Entrée), un chiffre publié : réel / prévu / précédent, « '+nx.sur+' », '+nx.v);
+const nbsp=x=>String(x||'').replace(/[\u00a0\u202f]/g,' ');
+ok(nx.vu&&nx.niv==='Important'&&nx.thm==='Inflation'&&nx.ch.join('|')==='Réel0.4%|Prévu0.3%|Précédent0.4%'&&/Au-dessus des attentes · \+0,1 pt · surprise nette/.test(nbsp(nx.sur))&&nx.v==='Plutôt défavorable'
+  &&nbsp(nx.titre)==='Inflation (CPI) : 0,4 % sur un mois, au-dessus des attentes (0,3 %)'&&nx.h3[0]==='Ce qui s’est passé'&&/la pression sur les prix est plus forte que prévu/.test(nx.p[0])&&/^Ce que c’est : .*ménages/.test(nx.p[1])&&/rendements/.test(nx.p[3])
+  &&/^Lecture sûre/.test(nx.cf)&&nx.mc.join(' › ')==='Inflation › Fed plus ferme › Rendements › Nasdaq',
+  'au clavier (Entrée), un chiffre publié : « '+nbsp(nx.titre)+' », réel / prévu / précédent, « '+nbsp(nx.sur)+' », '+nx.v+', « '+nx.cf+' », « '+nx.mc.join(' › ')+' »');
 ok(iaN===1,'un chiffre ne demande rien à l’IA');
 await p.screenshot({path:S+'shots/mt_news_chiffre_'+W+'.png'});
 await nxFermer();
@@ -825,8 +859,9 @@ await filVoir('f0');await p.click('.mt-fil-t[data-id="f0"]');
 await p.waitForFunction(()=>/Lecture enrichie par l’IA/.test((document.querySelector('#mt-nx .mt-nx-o')||{}).textContent||''),null,{timeout:5000}).catch(()=>{});
 await p.waitForTimeout(450);// la réponse simulée arrive pendant l'entrée de la plaque : la capture attend qu'elle soit posée
 nx=await nxLire();
-ok(/Lecture enrichie par l’IA \(Claude\)/.test(nx.src)&&nx.p[0]===IA_E.sens&&nx.p[2]===IA_E.raisonnement&&nx.v==='Neutre'&&nx.titre===IA_E.titre_fr&&nx.p.includes(IA_E.surveiller)&&iaN===2&&nx.voile,
-  'avec la clé : l’explication de Claude remplace celle du lexique (texte, verdict, traduction), et la plaque le dit');
+ok(/Lecture enrichie par l’IA \(Claude\)/.test(nx.src)&&nx.p[0]===IA_E.en_bref&&nx.p[2]===IA_E.reaction&&nx.v==='Neutre'&&nx.titre===IA_E.titre_fr&&nx.p.includes(IA_E.surveiller)&&iaN===2&&nx.voile
+  &&nx.nu[0]===IA_E.nuance&&nx.mc.join(' › ')==='Commandes de puces › Action Nvidia › Nasdaq'&&/^Lecture probable/.test(nx.cf),
+  'avec la clé : l’explication de Claude remplace celle du lexique (texte, verdict, traduction, fiabilité « '+nx.cf+' », mécanisme, sa nuance en tête), et la plaque le dit');
 await p.screenshot({path:S+'shots/mt_news_ia_'+W+'.png'});
 await nxFermer();
 const pil0=await p.evaluate(()=>(document.querySelector('.mt-fil li[data-id="f0"] .mt-nx-v')||{className:''}).className);
@@ -837,7 +872,7 @@ await voirCal();
 const cpiId=await p.evaluate(()=>{const b=[...document.querySelectorAll('#mt-b-chrono .mt-cal-t')].find(b=>/^CPI m\/m/.test(b.textContent));return b?b.dataset.id:''});
 await p.click('#mt-b-chrono .mt-cal-t[data-id="'+cpiId+'"]');await p.waitForTimeout(400);
 nx=await nxLire();
-ok(nx.vu&&/Annonce · impact fort/.test(nx.niv)&&nx.titre==='Inflation (CPI)'&&/CPI m\/m · USD/.test(nx.vo)&&nx.ch[0]==='Réel0.4%'&&nx.v==='Plutôt défavorable'&&/^\d+ \/ \d+$/.test(nx.pos)&&!nx.lien,
+ok(nx.vu&&/Annonce · impact fort/.test(nx.niv)&&/^Inflation \(CPI\) : 0,4 % sur un mois, au-dessus des attentes/.test(nbsp(nx.titre))&&/CPI m\/m · USD/.test(nx.vo)&&nx.ch[0]==='Réel0.4%'&&nx.v==='Plutôt défavorable'&&/^\d+ \/ \d+$/.test(nx.pos)&&!nx.lien,
   'un clic sur une annonce du calendrier, une fois tombée : ce que c’est, le réel lu dans le fil, '+nx.v+' ('+nx.pos+')');
 await nxFermer();
 const fc0=await p.evaluate(()=>(document.activeElement&&document.activeElement.getAttribute('data-mf'))||'');
@@ -856,11 +891,25 @@ await p.evaluate(()=>{const b=document.querySelector('#mt-b-chrono .mt-nx-cpr'),
 const cl=await p.evaluate(()=>(document.querySelector('#mt-b-chrono .mt-nx-cpr')||{}).textContent||'');
 await p.click('#mt-b-chrono .mt-nx-cpr');await p.waitForTimeout(400);
 nx=await nxLire();
-ok(cl==='Comprendre ce chiffre'&&nx.vu&&nx.pos==='1 / 3'&&nx.titre==='Inflation (CPI)','le chrono : « '+cl+' » ouvre l’explication des annonces de la minute ('+nx.pos+')');
+ok(cl==='Comprendre ce chiffre'&&nx.vu&&nx.pos==='1 / 3'&&/^Inflation \(CPI\)/.test(nx.titre),'le chrono : « '+cl+' » ouvre l’explication des annonces de la minute ('+nx.pos+')');
 await p.keyboard.press('ArrowRight');await p.waitForTimeout(200);nx=await nxLire();
 ok(/sous-jacente/.test(nx.titre)&&nx.v==='Neutre'&&/Conforme aux attentes/.test(nx.sur),'→ : le Core CPI, conforme aux attentes : neutre');
 await nxFermer();
 ok(await p.evaluate(()=>(document.activeElement&&document.activeElement.getAttribute('data-mf'))==='ch-cpr'),'Échap : le focus revient à « Comprendre ce chiffre »');
+// Une annonce de la Fed (le communiqué) : « selon le ton », ses deux scénarios, une ampleur forte, jamais « peu d'effet ».
+await p.evaluate(()=>mtNxOuvrir({k:'cine',id:'fomc-essai',e:{id:'fomc-essai',titre:'FOMC Statement',pays:'USD',ts:Date.now()+86400e3,impact:'High',prevu:'',prec:''},r:null},{liste:[]}));
+await p.waitForTimeout(400);nx=await nxLire();
+ok(nx.v==='Selon le ton'&&nx.sc.length===2&&/faucon/.test(nx.sc[0])&&/\bdef\b/.test(nx.sc[0])&&/colombe/.test(nx.sc[1])&&/\bfav\b/.test(nx.sc[1])&&nx.amp==='Forte'&&!nx.p.some(x=>/peu d’effet/.test(x))&&/communiqué/.test(nx.p.join(' '))&&!nx.mc.length,
+  'une annonce de la Fed (communiqué) : « selon le ton » (faucon ▼ / colombe ▲), ampleur forte, jamais « peu d’effet »');
+await nxFermer();
+// « Ce qu'en dit le fil » : sous le CPI tombé, les titres du fil liés (le CPI sous-jacent, le Nasdaq qui recule…), chacun ouvre son explication.
+await p.evaluate(()=>{const e=mtEvts().find(x=>/^CPI m\/m/.test(x.titre));if(e)mtNxOuvrir({k:'cal',id:e.id},{liste:[e.id]})});await p.waitForTimeout(400);
+const lie=await p.evaluate(()=>({n:document.querySelectorAll('#mt-nx .mt-nx-li button').length,h:[...document.querySelectorAll('#mt-nx .mt-nx-s h3')].map(h=>h.textContent),
+  t:[...document.querySelectorAll('#mt-nx .mt-nx-li button')].map(b=>b.textContent),nx:[...document.querySelectorAll('#mt-nx .mt-nx-li button')].map(b=>b.getAttribute('data-nx'))}));
+ok(lie.n>=2&&lie.n<=4&&lie.h.includes('Ce qu’en dit le fil')&&lie.t.some(t=>/Core CPI|Nasdaq futures/.test(t))&&lie.nx.every((x,i)=>x==='rl'+i),'« Ce qu’en dit le fil » sous le CPI tombé : '+lie.n+' titres liés ('+lie.t.map(t=>t.slice(5,35)).join(' · ')+')');
+await p.click('#mt-nx .mt-nx-li button[data-nx="rl0"]');await p.waitForTimeout(300);nx=await nxLire();
+ok(nx.vu&&!/Annonce/.test(nx.niv)&&nx.pos==='1 / '+lie.n,'un titre lié ouvre son explication dans la même plaque (« '+nx.niv+' », '+nx.pos+', ‹ › entre les titres liés)');
+await nxFermer();
 // Le briefing cite le dernier titre urgent avec son verdict.
 const bfp=await p.evaluate(()=>(document.querySelector('.mt-bf-l[data-vers="fil"] .mt-nx-v')||{textContent:''}).textContent);
 ok(/Pour le Nasdaq : Défavorable/.test(bfp),'le briefing cite le dernier titre urgent avec son verdict (« '+bfp+' »)');
@@ -1333,7 +1382,7 @@ k=await cine();
 ok(k.vu&&k.etat==='chiffre'&&/^Pour le Nasdaq\s*Plutôt défavorable$/.test(k.nqv)&&k.cpr,'l’essai du compte à rebours : le chiffre tombé, son verdict pour le Nasdaq et « Comprendre ce chiffre »');
 await p.click('#mt-cine .mtc-cpr');await p.clock.runFor(1200);await p.waitForTimeout(150);
 k=await cine();let nxc=await nxLire();
-ok(!k.vu&&nxc.vu&&nxc.titre==='Inflation (CPI)'&&nxc.ch[0]==='Réel0.4%'&&nxc.v==='Plutôt défavorable'&&nxc.focus&&!nxc.pos,'« Comprendre ce chiffre » : la salle revient et l’explication du chiffre s’ouvre ('+nxc.v+')');
+ok(!k.vu&&nxc.vu&&/^Inflation \(CPI\) : 0,4 % sur un mois, au-dessus des attentes \(0,3 %\)$/.test(String(nxc.titre||'').replace(/[\u00a0\u202f]/g,' '))&&nxc.ch[0]==='Réel0.4%'&&nxc.v==='Plutôt défavorable'&&nxc.mc.join(' › ')==='Inflation › Fed plus ferme › Rendements › Nasdaq'&&!(nxc.nu||[]).some(t=>/trimestre suivant/.test(t))&&nxc.focus&&!nxc.pos,'« Comprendre ce chiffre » : la salle revient et l’explication du chiffre s’ouvre ('+nxc.v+', « '+nxc.mc.join(' › ')+' », jamais lu comme des résultats d’entreprise)');
 await p.screenshot({path:S+'shots/mt_news_cine_'+W+'.png'});
 await p.keyboard.press('Escape');await p.clock.runFor(500);await p.waitForTimeout(100);
 ok(!(await nxLire()).vu&&await p.evaluate(()=>document.getElementById('mt').classList.contains('on')),'Échap la ferme, la salle reste ouverte');
