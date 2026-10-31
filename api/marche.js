@@ -260,8 +260,22 @@ const US={
   COF:['Capital One','fi',640,'capitalone.com'],MNST:['Monster Beverage','cn',2939,'monsterbevcorp.com'],VRTX:['Vertex Pharmaceuticals','ht',253,'vrtx.com'],
   BKNG:['Booking Holdings','cs',751,'bookingholdings.com'],CB:['Chubb','fi',400,'chubb.com'],ADP:['ADP','ts',396,'adp.com'],
   SBUX:['Starbucks','cs',1140,'starbucks.com'],CEG:['Constellation Energy','ut',354,'constellationenergy.com'],
-  HON:['Honeywell','pm',635,'honeywell.com'],NKE:['Nike','cn',1480,'nike.com'],MMM:['3M','pm',535,'3m.com'],
-  SHW:['Sherwin-Williams','pi',250,'sherwin-williams.com'],TRV:['Travelers','fi',225,'travelers.com']
+  HON:['Honeywell','pm',317,'honeywell.com'],NKE:['Nike','cn',1480,'nike.com'],MMM:['3M','pm',535,'3m.com'],
+  SHW:['Sherwin-Williams','pi',250,'sherwin-williams.com'],TRV:['Travelers','fi',225,'travelers.com'],
+  // Les autres grandes valeurs du S&P 500 qui peuvent entrer dans les 80 (seules les 80 plus grosses du jour sont gardées : un
+  // candidat de plus ne coûte presque rien, ses cours viennent dans les mêmes lots). Celles du Nasdaq 100 aux actions du même relevé.
+  INTU:['Intuit','ts',267,'intuit.com'],ADBE:['Adobe','ts',389,'adobe.com'],APP:['AppLovin','ts',335,'applovin.com'],
+  DDOG:['Datadog','ts',359,'datadoghq.com'],SNPS:['Synopsys','ts',192,'synopsys.com'],CDNS:['Cadence Design','ts',275,'cadence.com'],
+  ABNB:['Airbnb','cs',599,'airbnb.com'],MAR:['Marriott','cs',261,'marriott.com'],DASH:['DoorDash','tr',433,'doordash.com'],
+  BX:['Blackstone','fi',1225,'blackstone.com'],MDT:['Medtronic','ht',1283,'medtronic.com'],HOOD:['Robinhood','fi',889,'robinhood.com'],
+  CME:['CME Group','fi',360,'cmegroup.com'],ICE:['Intercontinental Exchange','fi',573,'ice.com'],MMC:['Marsh McLennan','fi',492,'marshmclennan.com'],
+  IBKR:['Interactive Brokers','fi',1690,'interactivebrokers.com'],WELL:['Welltower','fi',690,'welltower.com'],PLD:['Prologis','fi',928,'prologis.com'],
+  HCA:['HCA Healthcare','hs',230,'hcahealthcare.com'],MCK:['McKesson','ds',124,'mckesson.com'],BMY:['Bristol-Myers Squibb','ht',2035,'bms.com'],
+  CVS:['CVS Health','rt',1268,'cvshealth.com'],MO:['Altria','cn',1680,'altria.com'],NEM:['Newmont','nm',1100,'newmont.com'],
+  SO:['Southern Company','ut',1100,'southerncompany.com'],DUK:['Duke Energy','ut',778,'duke-energy.com'],PH:['Parker-Hannifin','pm',127,'parker.com'],
+  TT:['Trane Technologies','pm',222,'tranetechnologies.com'],GD:['General Dynamics','et',270,'gd.com'],NOC:['Northrop Grumman','et',143,'northropgrumman.com'],
+  HWM:['Howmet Aerospace','et',403,'howmet.com'],DELL:['Dell Technologies','et',680,'dell.com'],WM:['Waste Management','is',402,'wm.com'],
+  MCO:["Moody's",'cm',179,'moodys.com']
 };
 // Les marchés : fuseau (l'heure de la place), monnaie, nombre de valeurs gardées (les plus grosses), et la liste des valeurs
 // [symbole, étiquette, nom, secteur, actions (millions), site] ; pour les marchés américains, les symboles du catalogue US.
@@ -270,7 +284,8 @@ const MARCHES={
   sp500:{tz:'America/New_York',dev:'USD',max:80,L:('NVDA AAPL GOOGL MSFT AMZN META AVGO TSLA BRK-B MU LLY JPM AMD WMT ORCL V XOM INTC MA PLTR JNJ UNH CSCO '
     +'COST HD PG ABBV BAC AMAT LRCX KO CVX NFLX PANW GE CRWD WFC IBM MS GS CRM TXN KLAC PM MCD ABT AMGN MRK LIN CAT AXP SNDK RTX DIS ADI GILD '
     +'T NOW UBER QCOM VZ PEP STX SCHW BLK C ANET TMUS SPGI ISRG PGR DHR TMO BSX WDC NEE SYK UNP ETN PFE FTNT LOW DE COP KKR BA LMT ACN APH '
-    +'GEV TJX COF MNST VRTX BKNG CB ADP SBUX CEG').split(' ').map(US_ST)},
+    +'GEV TJX COF MNST VRTX BKNG CB ADP SBUX CEG HON SHW NKE MMM INTU ADBE APP DDOG SNPS CDNS ABNB MAR DASH BX MDT HOOD CME ICE MMC '
+    +'IBKR WELL PLD HCA MCK BMY CVS MO NEM SO DUK PH TT GD NOC HWM DELL WM MCO').split(' ').map(US_ST)},
   dow:{tz:'America/New_York',dev:'USD',max:30,L:('AAPL AMGN AMZN AXP BA CAT CRM CSCO CVX DIS GS HD HON IBM JNJ JPM KO MCD MMM MRK MSFT NKE NVDA '
     +'PG SHW TRV UNH V VZ WMT').split(' ').map(US_ST)},
   kospi:{tz:'Asia/Seoul',dev:'KRW',max:40,L:[
@@ -421,7 +436,7 @@ async function carteLire(k){
   return {m:k,dev:M.dev,date:h?jourDe(h,M.tz):null,h:h||null,reg:reg,n:R.length,hausse:R.filter(function(x){return x.pct>0}).length,
     baisse:R.filter(function(x){return x.pct<0}).length,inch:R.filter(function(x){return x.pct===0}).length,rows:R};
 }
-const CARTES={},CARTES_EN={};
+const CARTES=Object.create(null),CARTES_EN=Object.create(null);
 async function carte(k){
   const c=CARTES[k];if(c&&Date.now()-c.lu<60e3)return c.v;
   // Deux demandes en même temps (le CDN froid) : une seule lecture.
@@ -433,7 +448,7 @@ async function carte(k){
    GET /api/marche?q=logo&s=NVDA[&v=1] → l'image du logo, servie par Minotor depuis son domaine (la page ne nomme aucune source) :
      200 + « public, max-age=604800, s-maxage=2592000, stale-while-revalidate=31536000 » (7 jours au navigateur, 30 au CDN) ;
      404 {erreur} quand aucune source n'a de logo (7 jours au CDN : la page dessine un monogramme) ; 400 pour un symbole
-     invalide ; 502 quand une source n'a pas répondu (5 min au CDN : on réessaiera bientôt).
+     invalide ; 502 quand une source n'a pas répondu ou a refusé (401, 403 ; 5 min au CDN : on réessaiera bientôt).
    Sources (non documentées, à vérifier avant d'ouvrir à tous), dans l'ordre : logo.dev par symbole si le jeton
    LOGO_DEV_TOKEN est posé dans les variables d'environnement du projet Vercel (jamais renvoyé ni écrit dans un journal), puis
    les logos par symbole de Financial Modeling Prep et de Parqet, puis logo.dev par site (avec le jeton), puis l'icône du site
@@ -489,7 +504,7 @@ function logoDefauts(){
   DEFAUT=D;return D.p;
 }
 const LOGOS=new Map();
-// Le logo d'un symbole : {b, type} ou {code:404} (aucune source n'en a) ou {code:502} (une source n'a pas répondu).
+// Le logo d'un symbole : {b, type} ou {code:404} (aucune source n'en a) ou {code:502} (une source n'a pas répondu ou a refusé).
 async function logo(s){
   if(LOGOS.has(s))return LOGOS.get(s);
   const fin=Date.now()+7000,def=logoDefauts();let panne=0;
@@ -497,7 +512,9 @@ async function logo(s){
     const ms=Math.min(2500,fin-Date.now());if(ms<300){panne++;break}
     try{
       const r=await logoLire(x[1],ms);
-      if(!r.b){if(r.code>=500||r.code===429)panne++;continue}
+      // Une source qui refuse (401, 403 : les adresses de Vercel bloquées), qui sature (429) ou qui tombe (408, 5xx) : une panne
+      // (502, réessayé au bout de 5 min), jamais un « introuvable » gardé une semaine.
+      if(!r.b){if(r.code>=500||r.code===429||r.code===408||r.code===401||r.code===403)panne++;continue}
       const t=sorte(r.b),d=dims(r.b);
       if(!t||r.b.length>LOGO_MAX||(d?d.w<LOGO_MIN_PX||d.h<LOGO_MIN_PX:r.b.length<600))continue;
       if((await def).has(empreinte(r.b)))continue;
@@ -533,7 +550,7 @@ module.exports=async function(req,res){
   try{
     if(q==='carte'){
       const k=String((req.query||{}).m||'');
-      if(!MARCHES[k]){res.setHeader('Cache-Control','public, s-maxage=86400');res.status(400).json({erreur:'m = '+Object.keys(MARCHES).join(', ')});return}
+      if(!Object.prototype.hasOwnProperty.call(MARCHES,k)){res.setHeader('Cache-Control','public, s-maxage=86400');res.status(400).json({erreur:'m = '+Object.keys(MARCHES).join(', ')});return}
       const v=await carte(k);
       res.setHeader('Cache-Control','public, s-maxage=60, stale-while-revalidate=300');
       res.status(200).json(Object.assign({t:Date.now()},v));

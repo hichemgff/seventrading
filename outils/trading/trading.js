@@ -380,6 +380,7 @@ function mtFermer(){
   document.removeEventListener('fullscreenchange',mtBarre);
   window.removeEventListener('resize',mtRedim);
   mtLacher(null,true);if(MT.ro){MT.ro.disconnect();MT.ro=null}
+  if(MT.mkRo)MT.mkRo.disconnect();
   if(typeof mtBibSalle==='function')mtBibSalle(false);
   if(typeof mtNxFermer==='function')mtNxFermer(true);
   if(typeof mtAssistantFermer==='function')mtAssistantFermer();
@@ -2413,7 +2414,8 @@ var MT_HM_MK=[
   {k:'dax',c:'DAX',l:'DAX',du:'du DAX',v:'Francfort',tz:'Europe/Berlin',s:[[540,1050]],dev:'EUR',qui:'Les quarante valeurs du DAX'},
   {k:'cac',c:'CAC',l:'CAC 40',du:'du CAC 40',v:'Paris',tz:'Europe/Paris',s:[[540,1050]],dev:'EUR',qui:'Les quarante valeurs du CAC 40'}
 ];
-var MT_HM_MK_DE={};MT_HM_MK.forEach(function(M){MT_HM_MK_DE[M.k]=M});
+// Sans prototype : une clé gardée qui serait « constructor » ou « toString » n'est pas un marché.
+var MT_HM_MK_DE=Object.create(null);MT_HM_MK.forEach(function(M){MT_HM_MK_DE[M.k]=M});
 // Les données des autres marchés (le Nasdaq 100 garde MT.ndx) et les logos déjà vus, bons (logosEnt) ou manquants (logosEntKo,
 // l'heure de l'échec : le monogramme reste 15 min sans redemander), gardés le temps de la page.
 MT.hmM=MT.hmM||{};MT.logosEnt=MT.logosEnt||{};MT.logosEntKo=MT.logosEntKo||{};
@@ -2461,11 +2463,23 @@ function mtHmMkMaj(w,k){
     if(b.classList.contains('on')!==on){b.classList.toggle('on',on);b.setAttribute('aria-checked',String(on));b.tabIndex=on?0:-1}});
   mtHmMkPoser(w);
 }
-// Le marché choisi reste en vue dans le sélecteur qui défile ; les bords qui cachent un marché s'effacent en fondu.
+// Le marché choisi reste en vue dans le sélecteur qui défile ; les bords qui cachent un marché s'effacent en fondu. Sa place se
+// mesure dans le sélecteur (son offsetParent : position relative, trading.css), sans tenir compte du défilement. Rien pendant la
+// passe de mesure de la grille, quand le bloc n'a pas encore sa largeur : le sélecteur se repose dès qu'il l'a (mtHmMkSuivre).
 function mtHmMkPoser(w){
-  var b=w.querySelector('button.on');
-  if(b&&w.scrollWidth>w.clientWidth+1){var g=b.offsetLeft,d=g+b.offsetWidth;if(g<w.scrollLeft+8||d>w.scrollLeft+w.clientWidth-8)w.scrollLeft=Math.max(0,g-(w.clientWidth-b.offsetWidth)/2)}
+  var b=w.querySelector('button.on'),cw=w.clientWidth;
+  if(b&&cw>=60&&w.scrollWidth>cw+1){
+    var g=b.offsetLeft-(b.offsetParent===w?0:w.offsetLeft+w.clientLeft),d=g+b.offsetWidth;
+    if(g<w.scrollLeft+8||d>w.scrollLeft+cw-8)w.scrollLeft=Math.max(0,g-(cw-b.offsetWidth)/2);
+  }
   mtHmMkBords(w);
+}
+// Le sélecteur suit sa largeur (la grille posée, un bloc redimensionné, la fenêtre) : un seul observateur, pour le sélecteur de
+// la salle ouverte (débranché à la fermeture).
+function mtHmMkSuivre(w){
+  if(!window.ResizeObserver)return;
+  if(!MT.mkRo)MT.mkRo=new ResizeObserver(function(L){L.forEach(function(e){if(e.target.isConnected)mtHmMkPoser(e.target)})});
+  MT.mkRo.disconnect();MT.mkRo.observe(w);
 }
 function mtHmMkBords(w){
   var x=w.scrollLeft,m=w.scrollWidth-w.clientWidth;
@@ -2483,11 +2497,14 @@ function mtHmTzMs(iso,min,tz){
 function mtHmSeance(M,now,D){
   now=now||Date.now();
   var P=mtParts(now,M.tz),m=P.h*60+P.mi,S=M.s,us=M.tz==='America/New_York',ferie=false;
-  var jo=function(iso){var w=mtWd(iso);return w>=1&&w<=5&&!(us&&mtFerieUS(iso))};
+  var sem=function(iso){var w=mtWd(iso);return w>=1&&w<=5};
+  var jo=function(iso){return sem(iso)&&!(us&&mtFerieUS(iso))};
   var a=function(iso,min){return mtHmTzMs(iso,min,M.tz)};
-  if(jo(P.iso)&&m<S[S.length-1][1]){
+  // Un jour de semaine, jusqu'à la fin de sa séance. Le jour férié : à New York, l'agenda le dit d'avance (de minuit à la
+  // clôture, heures de New York : à Paris, c'est le même jour) ; ailleurs, la source, cinq minutes après l'ouverture.
+  if(sem(P.iso)&&m<S[S.length-1][1]){
     var o0=a(P.iso,S[0][0]);
-    ferie=!us&&!!(D&&D.reg&&D.reg.d&&m>=S[0][0]+5&&(+D.t||0)>o0+5*60e3&&mtParts(D.reg.d,M.tz).iso!==P.iso);
+    ferie=us?mtFerieUS(P.iso):!!(D&&D.reg&&D.reg.d&&m>=S[0][0]+5&&(+D.t||0)>o0+5*60e3&&mtParts(D.reg.d,M.tz).iso!==P.iso);
     if(!ferie)for(var i=0;i<S.length;i++){
       if(m<S[i][0])return i?{etat:'pause',a:a(P.iso,S[i][0])}:{etat:'avant',a:o0};
       if(m<S[i][1])return {etat:'ouvert',a:a(P.iso,S[i][1]),midi:i<S.length-1};
@@ -2534,7 +2551,7 @@ function mtB_carte(el){
   // En tête, le sélecteur des marchés (posé une fois, mis à jour sur place) ; la séance de la place, en tête de la carte et dans
   // sa légende.
   var mk=el.querySelector(':scope>.mt-hm-mk-w');
-  if(!mk){el.innerHTML=mtHmMkHTML(M.k);mk=el.firstChild;mtHmMkPoser(mk)}else mtHmMkMaj(mk,M.k);
+  if(!mk){el.innerHTML=mtHmMkHTML(M.k);mk=el.firstChild;mtHmMkPoser(mk);mtHmMkSuivre(mk)}else mtHmMkMaj(mk,M.k);
   var se=mtHmSeance(M,now,D),st=mtHmSeanceTxt(M,se,now);
   mtHmTitre();
   // Le corps de la carte, sous le sélecteur (une carte qu'on retire ne suit plus la taille du bloc).
@@ -2542,7 +2559,9 @@ function mtB_carte(el){
     while(mk.nextSibling)el.removeChild(mk.nextSibling);mk.insertAdjacentHTML('afterend',h)};
   if(!D){
     if(!N.enCours&&(!N.t||now-N.t>20000))mtNdx();
-    corps(N.err?mtVide('Carte '+M.du+' indisponible pour l’instant','Les cours '+M.du+' ne répondent pas. Nouvel essai dans une minute.'):'<div class="mt-carte mt-carte-att" role="status">'+mtVide('La carte arrive…',M.qui+', leur poids et leur variation du jour.')+'</div>');
+    // L'attente et la source muette gardent la hauteur de la carte : la salle ne saute pas d'un marché à l'autre.
+    corps('<div class="mt-carte mt-carte-att" role="status">'+(N.err?mtVide('Carte '+M.du+' indisponible pour l’instant','Les cours '+M.du+' ne répondent pas. Nouvel essai dans une minute.')
+      :mtVide('La carte arrive…',M.qui+', leur poids et leur variation du jour.'))+'</div>');
     MT.carteZ=null;return;
   }
   var R=mtHmValeurs(D);

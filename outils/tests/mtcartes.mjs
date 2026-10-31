@@ -2,8 +2,10 @@
 // thermiques, que ce soit le Nasdaq, le Kospi et autre ») : le sélecteur (Nasdaq 100 · S&P 500 · Dow Jones · Kospi · Nikkei 225 ·
 // DAX · CAC 40 ; souris, clavier, le réglage gardé), les cartes des autres marchés — api/marche q=carte tournée ici pour de vrai
 // sur des cours simulés à la forme du « spark » de Yahoo (mtdonnees.mjs) —, leurs étiquettes, leurs secteurs, leur monnaie dans la
-// bulle, leurs logos, la séance de chaque place à l'heure de Paris (ouverte, en pause à midi à Tokyo, fermée, jour férié), une
-// source muette qui ne casse rien, seul le marché montré relu chaque minute ; rien de natif, aucun title, rien ne déborde.
+// bulle, leurs logos, la séance de chaque place à l'heure de Paris (ouverte, en pause à midi à Tokyo, fermée, jour férié — à
+// Séoul par la source, à New York par l'agenda), une source muette qui ne casse rien (la carte garde sa hauteur), seul le marché
+// montré relu chaque minute ; rien de natif, aucun title, rien ne déborde ; au bureau, à 1280 × 800 (le sélecteur défile), le
+// marché choisi en vue dès le premier affichage.
 //   node mtcartes.mjs [1440 900]     (et 390 844 ; JD_CLAIR=1 en clair)
 import {ouvrir,empireGros,S} from './base.mjs';
 import {apiMarche,marcheMod,pngPlein} from './mtdonnees.mjs';
@@ -68,7 +70,7 @@ const lire=()=>p.evaluate(()=>{const b=document.getElementById('mt-b-carte');if(
       b:R.map(x=>({k:x.dataset.mk,on:x.getAttribute('aria-checked'),ti:x.tabIndex,lbl:x.getAttribute('aria-label'),txt:x.innerText.trim(),role:x.getAttribute('role')}))},
     n:T.length,et:T.map(t=>({s:t.dataset.s,txt:t.innerText.replace(/\s+/g,' ').trim(),lg:!!t.querySelector('.mt-hm-lgo')})),secteurs:[...b.querySelectorAll('.mt-hm-h')].map(x=>x.getAttribute('aria-label').split(' :')[0]),
     st:(q('.mt-hm-st')||{}).textContent||'',stTip:(q('.mt-hm-st')||{dataset:{}}).dataset.tip||'',se:(q('.mt-hm-se')||{}).textContent||'',src:(q('.mt-hm-sl')||{}).textContent||'',
-    vide:(q('.mt-vide')||{}).innerText||'',att:!!q('.mt-carte-att'),carteLbl:(q('.mt-hm')||{getAttribute:()=>''}).getAttribute('aria-label'),
+    vide:(q('.mt-vide')||{}).innerText||'',att:!!q('.mt-carte-att'),hc:(q('.mt-carte')||{offsetHeight:0}).offsetHeight,carteLbl:(q('.mt-hm')||{getAttribute:()=>''}).getAttribute('aria-label'),
     ouvert:!!q('.mt-carte.ouvert'),ae:document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.mf||'',pref:(JSON.parse(localStorage.getItem('jd-mt')||'{}')||{}).carteM||null,
     titres:b.querySelectorAll('[title]').length,natifs:b.querySelectorAll('select,input[type=checkbox],input[type=radio]').length,
     ext:(b.innerHTML.match(/tradingview|financialjuice|forex ?factory|financialmodelingprep|parqet|logo\.dev|favicons|yahoo/ig)||[]).length}});
@@ -152,7 +154,8 @@ ok((dem.cac||0)>(d0.cac||0)&&(dem.ndx||0)===(d0.ndx||0)&&(dem.kospi||0)===(d0.ko
 panne.add('dow');
 await choisir('dow');await tic(500);
 L=await lire();
-ok(/Carte du Dow Jones indisponible pour l’instant/.test(L.vide)&&/Les cours du Dow Jones ne répondent pas/.test(L.vide)&&L.rail&&L.rail.b.length===7,'le Dow Jones muet : « '+L.vide.replace(/\s+/g,' ')+' » ; le sélecteur reste');
+ok(/Carte du Dow Jones indisponible pour l’instant/.test(L.vide)&&/Les cours du Dow Jones ne répondent pas/.test(L.vide)&&L.rail&&L.rail.b.length===7&&L.att&&L.hc>=300,
+  'le Dow Jones muet : « '+L.vide.replace(/\s+/g,' ')+' » ; le sélecteur reste, la carte garde sa hauteur ('+L.hc+' px : la salle ne saute pas)');
 await choisir('ndx');await tic(300);
 L=await lire();
 ok(L.n===100&&L.titre==='La carte thermique du Nasdaq 100','retour au Nasdaq 100 : la carte revient aussitôt (gardée)');
@@ -164,6 +167,14 @@ await choisir('kospi');await p.evaluate(()=>{MT.hmM.kospi.t=0;return mtNdx()});a
 L=await lire();
 ok(L.st==='Fermé'&&/^Séance de Séoul fermée aujourd’hui \(jour férié\) · rouvre demain à 02:00$/.test(L.se),'un jour férié à Séoul (la source n’a pas la séance du jour) : « '+L.se+' »');
 ferieKospi=false;
+// Un jour férié à New York (Thanksgiving, dans l'agenda) : dit de minuit à la clôture, heures de New York (à Paris, le même jour) ;
+// le soir, la séance est simplement fermée.
+const FUS=await p.evaluate(()=>{const ev=MT.agenda.evts;MT.agenda.evts=[{id:'h',titre:'Thanksgiving Day',pays:'USD',impact:'Holiday',ts:Date.parse('2026-11-26T05:00:00Z')}];
+  const M=mtHmMk('sp500'),f=iso=>{const t=Date.parse(iso),st=mtHmSeanceTxt(M,mtHmSeance(M,t,null),t);return st.pil+' | '+st.ph};
+  const r=['2026-11-26T15:00:00Z','2026-11-26T07:30:00Z','2026-11-26T22:30:00Z','2026-11-27T00:30:00Z'].map(f);MT.agenda.evts=ev;return r});
+ok(FUS[0]==='Fermé | Séance de New York fermée aujourd’hui (jour férié) · rouvre demain à 15:30'&&FUS[1]===FUS[0]
+  &&FUS[2]==='Fermé | Séance de New York fermée · rouvre demain à 15:30'&&FUS[3]==='Fermé | Séance de New York fermée · rouvre à 15:30',
+  'un jour férié à New York (l’agenda) : « '+FUS[0]+' » à 16:00 et à 08:30, « '+FUS[2].split(' | ')[1]+' » à 23:30, « '+FUS[3].split(' | ')[1]+' » à 01:30');
 await p.evaluate(()=>mtFermer());await tic(500);
 await p.evaluate(()=>{MT.pref=null;mtOuvrir()});await tic(1500);await voir();await attendreCarte(40);await tic(300);
 L=await lire();
@@ -179,6 +190,29 @@ ok(!L.titres&&!L.natifs&&!L.ext&&!natives.length,'rien de natif, aucun title, au
 ok(!G.hors.length&&G.wDans&&G.onVu,'rien ne déborde du bloc ; le marché choisi en vue dans le sélecteur'+(G.defile?' (qui défile)':'')+(G.hors.length?' — '+G.hors.join(', '):''));
 if(mobile)ok(G.cib>=40,'au doigt, chaque marché du sélecteur fait au moins 40 px ('+G.cib+' px)');
 await cap('fin');
+
+// ── Au bureau, à 1280 × 800 (disposition par défaut), le sélecteur défile : le marché choisi est en vue dès le premier affichage ──
+// La salle rouverte, la source du marché tenue en attente : seul compte le premier dessin (la passe de mesure de la grille, où le
+// bloc n'a pas encore sa largeur, puis la grille posée).
+if(!mobile){
+  await p.setViewportSize({width:1280,height:800});await tic(400);
+  const premier=async k=>{
+    await choisir(k);await tic(400);
+    await p.evaluate(()=>mtFermer());await tic(500);
+    let lache;gate={k,p:new Promise(r=>{lache=r})};
+    await p.evaluate(()=>{MT.pref=null;mtOuvrir()});await tic(1500);await voir();await tic(300);
+    const r=await p.evaluate(()=>{const w=document.querySelector('#mt-b-carte .mt-hm-mk-w'),o=w.querySelector('button.on'),a=o.getBoundingClientRect(),W=w.getBoundingClientRect();
+      return {k:o.dataset.mk,sl:Math.round(w.scrollLeft),max:w.scrollWidth-w.clientWidth,defile:w.scrollWidth>w.clientWidth+1,vu:a.left>=W.left-1&&a.right<=W.right+1,g:w.classList.contains('d-g'),d:w.classList.contains('d-d')}});
+    const c=await p.evaluate(()=>{const R=document.getElementById('mt-b-carte').getBoundingClientRect();return {x:R.x,y:Math.max(0,R.y),width:R.width,height:150}});
+    await p.screenshot({path:S+'shots/mtc_premier_'+k+'_'+(clair?'clair_':'')+'1280.png',clip:c});
+    lache();gate=null;await tic(400);
+    return r;
+  };
+  const N1=await premier('ndx'),N2=await premier('cac');
+  ok(N1.defile&&N1.k==='ndx'&&N1.sl===0&&N1.vu&&!N1.g&&N1.d&&N2.k==='cac'&&N2.vu&&N2.sl===N2.max&&N2.g&&!N2.d,
+    'à 1280 × 800, le sélecteur défile ('+N1.max+' px de plus) : au premier affichage, le Nasdaq 100 entier en vue (défilement '+N1.sl+'), le CAC 40 aussi (au bout, '+N2.sl+') ; le fondu du seul côté caché'
+    +(N1.vu&&N2.vu?'':' — '+JSON.stringify({N1,N2})));
+}
 ok(!errs.length,'aucune erreur dans la console'+(errs.length?' : '+errs.slice(0,3).join(' | '):''));
 console.log(nOk+' contrôles passent, '+nKo+' échouent');
 await fin();

@@ -68,9 +68,12 @@ marché**. Rien d'autre ne change à son dessin (pavage, paliers, légende, sect
   d'iOS), `role=radiogroup`, sept `role=radio` à tabindex mobile, ← → Début Fin choisissent et le focus suit (`mtRailTouche`) ;
   le nom court dans un bloc étroit (« Nasdaq · S&P · Dow · Kospi · Nikkei · DAX · CAC »), le nom entier dès 560 px de bloc, la
   place en bulle ; posé une fois puis mis à jour sur place (`mtHmMkMaj` : son défilement reste) ; quand la place manque il défile
-  au doigt, le marché choisi en vue (`mtHmMkPoser`), les bords qui cachent un marché en fondu (`d-g` / `d-d`) ; au doigt des
-  cibles de 40 px (serrées : les sept tiennent à 390 px) ; parti dans un bloc posé de moins de 300 px de haut (le titre dit le
-  marché). Le choix est gardé dans les réglages de la salle (`pref.carteM`, `jd-mt` ; `mtHmMkCle` le lit sans jamais nettoyer
+  au doigt, le marché choisi en vue **dès le premier affichage** (`mtHmMkPoser` : sa place se mesure dans le sélecteur, son
+  `offsetParent` — `position:relative` —, rien pendant la passe de mesure de la grille, où le bloc n'a que quelques pixels ; un
+  seul `ResizeObserver`, `MT.mkRo`, le repose quand sa largeur change — grille posée, bloc redimensionné, fenêtre —, débranché à
+  la fermeture ; relecture du 31 octobre 2026 : à 1280 × 800, disposition par défaut, « Nasdaq » était rogné sous le fondu), les
+  bords qui cachent un marché en fondu (`d-g` / `d-d`) ; au doigt des cibles de 40 px (serrées : les sept tiennent à 390 px) ;
+  parti dans un bloc posé de moins de 300 px de haut (le titre dit le marché). Le choix est gardé dans les réglages de la salle (`pref.carteM`, `jd-mt` ; `mtHmMkCle` le lit sans jamais nettoyer
   les réglages avant les autres modules).
 - **Le titre suit** (« La carte thermique du Kospi ») : `MT_BLOCS.carte.t` est un accesseur ; `mtHmTitre` met à jour l'en-tête,
   l'`aria-label` du bloc et les libellés qui le citent (poignée, Personnaliser). Un lecteur d'écran entend le marché choisi
@@ -79,7 +82,9 @@ marché**. Rien d'autre ne change à son dessin (pavage, paliers, légende, sect
   relit chaque minute **le seul marché montré** (rien quand la carte est masquée) ; un marché déjà lu revient aussitôt. Choisir un
   marché (`mtHmMarche`) remet l'état de la carte à zéro (`MT.carteV` : secteur ouvert, agrandissement, paliers masqués). En
   attendant : « La carte arrive… Les quarante plus grosses valeurs du Kospi… » ; une source muette : « Carte du Kospi
-  indisponible pour l'instant » — **le sélecteur reste**.
+  indisponible pour l'instant » — **le sélecteur reste**, et les deux messages gardent la hauteur de la carte
+  (`.mt-carte.mt-carte-att`, `role=status`) : la salle ne saute pas quand on passe d'un marché à un marché muet. Une clé gardée
+  qui n'est pas un marché (« constructor »…) ramène au Nasdaq 100 (`MT_HM_MK_DE` sans prototype).
 - **Les cases** : l'étiquette `a` (le symbole sans sa place — SAP, MC, BRK.B — ou, à Séoul et à Tokyo où le symbole n'est qu'un
   numéro, le nom court : Samsung, Toyota) ; le secteur `sec` vient avec chaque valeur, aux clés de `MT_HM_SECT` (`mtHmSecteur`) ;
   un secteur trop petit pour ses marges garde ses cases, sans cadre. **La bulle** : le prix dans la monnaie du marché (« 71 200 ₩ »,
@@ -88,9 +93,10 @@ marché**. Rien d'autre ne change à son dessin (pavage, paliers, légende, sect
 
 ### La séance de la place, à l'heure de Paris
 `mtHmSeance(M, now, D)` (le fuseau et les séances de la place, `M.s` en minutes locales ; Tokyo s'arrête de 11:30 à 12:30) →
-ouverte, en pause, avant l'ouverture, fermée, fériée ; un jour férié américain se lit dans l'agenda (`mtFerieUS`), ailleurs, cinq
-minutes après l'ouverture, quand la séance du moment de la source (`reg`, Yahoo `currentTradingPeriod.regular`) n'est pas celle du
-jour. Dit **en tête de la carte** (la capsule grise `.mt-hm-st` « Ouvert » / « En pause » / « Fermé » — des mots courts : au téléphone, elle tient sur la ligne de la largeur du marché —, sa phrase en bulle) et
+ouverte, en pause, avant l'ouverture, fermée, fériée ; un jour férié américain se lit dans l'agenda (`mtFerieUS`) et se dit de
+minuit à la clôture, heures de New York — à Paris, c'est le même jour : « Séance de New York fermée aujourd'hui (jour férié) ·
+rouvre demain à 15:30 » ; le soir, la séance est simplement fermée —, ailleurs, cinq minutes après l'ouverture, quand la séance du
+moment de la source (`reg`, Yahoo `currentTradingPeriod.regular`) n'est pas celle du jour. Dit **en tête de la carte** (la capsule grise `.mt-hm-st` « Ouvert » / « En pause » / « Fermé » — des mots courts : au téléphone, elle tient sur la ligne de la largeur du marché —, sa phrase en bulle) et
 **dans la légende** (`.mt-hm-se` : « Séance de Séoul fermée · rouvre lundi à 01:00 », « Séance de Tokyo en pause · reprend à
 05:30 », « Séance de Paris ouverte · ferme à 17:30 » ; puis la source `.mt-hm-sl`, « couleur = variation du jour » pendant la
 séance, « de la dernière séance » hors séance) ; et dans le résumé du lecteur d'écran. Toutes les heures à Paris (`mtHmQuand` :
@@ -114,11 +120,16 @@ séance, « de la dernière séance » hors séance) ; et dans le résumé du le
   `MARCHES` : fuseau, monnaie, nombre gardé, valeurs `[symbole de la source, étiquette, nom, secteur, actions en millions, site]`) ;
   les cours par le « spark » de Yahoo, 20 symboles par requête (comme `api/serie.js`), puis le graphe v8 de chaque symbole qui
   manque, dix à la fois, le tout en moins de 8 s ; capitalisation = cours × actions (dans la monnaie du marché : seules les
-  proportions comptent) ; les plus grosses gardées (80, 40, 30) ; une valeur sans cours retirée ; moins de 60 % des valeurs :
+  proportions comptent) ; les plus grosses gardées (80, 40, 30 ; le S&P 500 a 137 candidates pour ses 80 places — relecture du
+  31 octobre 2026 : Intuit, Adobe, Blackstone, AppLovin, Medtronic, Robinhood, CME, ICE, Marsh McLennan, Honeywell et d'autres
+  manquaient ; une grande valeur absente des candidates ne paraît jamais ; les candidates en plus ne coûtent que deux lots de
+  « spark », lus en même temps que les autres) ; une valeur sans cours retirée ; moins de 60 % des valeurs :
   502 (« Source indisponible »). Rend `{t, m, dev, date, h, reg, n, hausse, baisse, inch, rows:[{s, a, n, sec, cap, p, pct}]}` ;
-  mémoire 60 s (deux demandes ensemble : une seule lecture), `s-maxage=60, stale-while-revalidate=300`. **Les tables** (fin
-  octobre 2026 ; les actions du Nasdaq 100 tirées du relevé du 12 octobre 2026, les autres de 2025) **sont à revoir à chaque
-  changement d'un indice et après une division d'actions** (une division non reportée rapetisse la case d'autant).
+  mémoire 60 s (deux demandes ensemble : une seule lecture), `s-maxage=60, stale-while-revalidate=300` ; `m` doit être une clé
+  de la table (`hasOwnProperty` : « constructor », « __proto__ » → 400). **Les tables** (fin octobre 2026 ; les actions des
+  valeurs du Nasdaq 100 tirées du relevé du 12 octobre 2026 — Honeywell compris, 317 millions —, les autres de 2025) **sont à
+  revoir à chaque changement d'un indice et après une division d'actions** (une division non reportée rapetisse la case
+  d'autant).
 - **`q=logo&s=SYMBOLE`** (le `v` ignoré) : le symbole en capitales, `/^[A-Z0-9][A-Z0-9.\-]{0,14}$/` (sinon 400 ; 005930.KS
   passe) ; GOOG → GOOGL ; les sources dans l'ordre — logo.dev par symbole (seulement si `LOGO_DEV_TOKEN` est posé dans les
   variables d'environnement Vercel ; le jeton n'est jamais renvoyé ni écrit dans un journal), les banques d'images de Financial
@@ -128,21 +139,30 @@ séance, « de la dernière séance » hors séance) ; et dans le résumé du le
   script), un PNG d'au moins 32 px (IHDR), un JPEG ou un WebP d'au moins 600 octets, moins de 400 Ko ; l'image « par défaut »
   d'une source reconnue à son empreinte (SHA-1 d'un symbole qui n'existe pas, lu une fois par instance). 200 : le binaire,
   `max-age=604800, s-maxage=2592000, stale-while-revalidate=31536000`, `nosniff`, CSP `default-src 'none'; sandbox`, ACAO `*` ;
-  404 `{erreur:'Logo introuvable'}` (7 jours au CDN) ; 502 `{erreur:'Source indisponible'}` quand une source n'a pas répondu
-  (5 min : on réessaiera). Mémoire de 400 logos.
+  404 `{erreur:'Logo introuvable'}` (7 jours au CDN) ; 502 `{erreur:'Source indisponible'}` quand une source n'a pas répondu,
+  sature ou refuse (erreur réseau, 5xx, 429, 408, 401, 403 — un pare-feu qui bloque les adresses de Vercel répond 403 :
+  5 min, on réessaiera ; jamais un « introuvable » gardé une semaine). Mémoire de 400 logos.
 - **À vérifier sur un aperçu Vercel** (ce conteneur n'a pas internet) : `/api/marche?q=logo&s=NVDA&v=1`, `AAPL`, `GOOG`,
   `SPCX`, `HONA`, `005930.KS`, `7203.T`, `SAP.DE`, `MC.PA` (attendu : 200 image/png ; noter ceux qui tombent en monogramme et
-  compléter `LOGO_DOM`) ; `/api/marche?q=carte&m=sp500`, `dow`, `kospi`, `nikkei`, `dax`, `cac` (attendu : 200, 80 / 30 / 40
-  valeurs, des capitalisations plausibles).
+  compléter `LOGO_DOM` — **puis passer `MT_LOGO_ENT_V` à 2** (`trading.js`) : les 404 restent 7 jours au CDN et un jour au
+  navigateur, une nouvelle adresse les contourne) ; `/api/marche?q=carte&m=sp500`, `dow`, `kospi`, `nikkei`, `dax`, `cac`
+  (attendu : 200, 80 / 30 / 40 valeurs, des capitalisations plausibles ; pour le S&P 500, comparer ses 80 avec une carte du
+  S&P de référence — Marvell, 233 Md$ au relevé, n'est pas candidate : vérifier s'il est entré dans l'indice).
+- **Un jour férié de l'agenda qui n'en est pas un pour la bourse** (hors de cette zone : `mtFerieUS`, partagé avec la barre de la
+  salle, `mtMarche`) : l'agenda donne « Bank Holiday » USD le 12 octobre 2026 (Columbus Day, relevé `mt-releve.json`) — et sans
+  doute le 11 novembre (Veterans Day) —, jours où Wall Street est ouverte ; la salle et la carte les disent fériés. À corriger avec
+  le calendrier de la bourse américaine (`SW_FERIES`, `swing.js`) ou en écartant ces deux jours.
 
 ### Tests
 `mtlogo.mjs` (Node seul, sans réseau : le pipeline des logos — PNG, en-têtes, GOOG, refus d'un 16 px, d'une page HTML, d'un SVG,
 de plus de 400 Ko, JPEG et WebP, l'image par défaut, l'icône d'un site, une valeur de Séoul, 502 / 404 / 400, la mémoire, une
-source muette coupée à 2,5 s, `LOGO_DEV_TOKEN` jamais écrit — et les cartes — la forme, le tri, le « spark » par 20, le graphe
-pour ce qui manque, une valeur retirée, trop peu de valeurs, la mémoire, chaque marché, les tables, un « spark » muet ; 44
+source muette coupée à 2,5 s, des sources qui refusent (403, 401 → 502), `LOGO_DEV_TOKEN` jamais écrit — et les cartes — la
+forme, le tri, le « spark » par 20, le graphe pour ce qui manque, une valeur retirée, trop peu de valeurs, la mémoire, chaque
+marché, les noms du prototype (400), les tables et leurs secteurs, les candidates du S&P 500, un « spark » muet ; 48
 contrôles) ; `mtcartes.mjs` (le sélecteur, chaque marché, la séance à l'heure de Paris — ouverte, à midi, avant l'ouverture,
-fermée, férié —, la bulle en wons, les logos de Séoul, le clavier, seul le marché montré relu, une source muette, le réglage
-gardé ; 1440 900, 390 844, `JD_CLAIR=1`) ; `mtrade.mjs` (les logos dans la carte du Nasdaq 100 : les huit plus grosses, alt,
+fermée, férié à Séoul et à New York —, la bulle en wons, les logos de Séoul, le clavier, seul le marché montré relu, une source
+muette qui garde la hauteur de la carte, le réglage gardé ; au bureau, à 1280 × 800, le marché choisi en vue dès le premier
+affichage, la source tenue en attente ; 1440 900, 390 844, `JD_CLAIR=1`) ; `mtrade.mjs` (les logos dans la carte du Nasdaq 100 : les huit plus grosses, alt,
 pastille, placement, rien sous 20 px, le texte inchangé, SPCX en monogramme jamais redemandé, la bulle, le secteur ouvert,
 ×1,5 ; la séance en légende) ; `mtaille.mjs` (la carte à quatre tailles : les logos dans leurs cases, le sélecteur dans le bloc
 ou parti) ; `mtbiblio.mjs` (les dix plus grosses valeurs et leurs logos) ; `clair.mjs` (la pastille et le pouce en clair).
