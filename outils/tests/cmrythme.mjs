@@ -150,8 +150,13 @@ await p.click('#cm-rl .cmr-vit [data-v="2"]');await p.waitForTimeout(150);
 R=await p.evaluate(()=>({v:CMR.vit,ls:localStorage.getItem('jd-cmr-vitesse'),ch:[...document.querySelectorAll('#cm-rl .cmr-vit button')].map(b=>b.getAttribute('aria-checked')+b.tabIndex).join(' ')}));
 ok(R.v===2&&R.ls==='2'&&R.ch==='false-1 false-1 true0','×2 : la vitesse choisie et gardée sur l’appareil ('+R.ch+')');
 await p.evaluate(()=>{CMR.t=1;CMR.pause=false;cmrEtat(document.querySelector('#cm-rl .cmr-s.on'))});
-{const t1=await p.evaluate(()=>CMR.t);await p.waitForTimeout(1200);const t2=await p.evaluate(()=>CMR.t);
- ok(t2-t1>1.8&&t2-t1<3.1,'à ×2, le replay avance deux fois plus vite ('+(t2-t1).toFixed(2)+' s en 1,2 s)');}
+// la vitesse, mesurée image par image (des instants posés à la main : sous charge, le navigateur espace ses images et
+// une image ne compte jamais plus de 0,25 s) ; puis le replay qui avance pour de vrai
+{const v=await p.evaluate(()=>{cmrArret();const t0=CMR.t;CMR.der=1000;cmrTic(1100);const a=CMR.t-t0;cmrArret();
+   CMR.vit=1;const t1=CMR.t;CMR.der=2000;cmrTic(2100);const b=CMR.t-t1;cmrArret();CMR.vit=2;cmrDemarrer();return {a,b}});
+ ok(Math.abs(v.a-.2)<1e-6&&Math.abs(v.b-.1)<1e-6,'à ×2, le replay avance deux fois plus vite (0,1 s d’horloge : '+v.a.toFixed(3)+' s à ×2, '+v.b.toFixed(3)+' s à ×1)');
+ const t1=await p.evaluate(()=>CMR.t);await p.waitForTimeout(1200);const t2=await p.evaluate(()=>CMR.t);
+ ok(t2-t1>.4,'… et il avance pour de vrai ('+(t2-t1).toFixed(2)+' s en 1,2 s)');}
 await p.evaluate(()=>{CMR.pause=true;cmrEtat(document.querySelector('#cm-rl .cmr-s.on'))});
 await p.focus('#cm-rl .cmr-vit [data-v="2"]');
 {const t0=await p.evaluate(()=>CMR.t);await p.keyboard.press('ArrowLeft');await p.waitForTimeout(120);
