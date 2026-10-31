@@ -33,8 +33,9 @@ quand on clique dessus mets un truc du style ça arrive prochainement ». **Rien
   que tu suis déjà dans Minotor. » — et ses deux actions, **« Revenir au tableau de bord »** (capsule teintée d'or, l'action
   principale) et « Voir mes statistiques » (capsule de verre `emp-b2`) ; puis la liste groupée **« Ce qui t'attend »** (Tes
   comptes, en édifices ; Une terre par prop firm ; Ta cité en 3D). Ni vert ni rouge, aucune lueur, aucun liseré, pas de mot géant ;
-  760 px : les actions sous le texte, côte à côte ; 520 px : une colonne, les actions empilées ; les lignes passent à la ligne au
-  lieu d'être coupées ; l'ancien thème a ses règles `html:not(.v2)` ; en clair, la carte prend l'ombre douce des plaques (règle à
+  760 px : les actions sous le texte, côte à côte ; 520 px : une colonne, les actions empilées (`flex:0 0 auto` : une base nulle
+  les écrasait à 20 px dans l'ancien thème ; 44 px au moins, plus hautes si leur libellé passe à la ligne) ; 300 px (un téléphone
+  de 320) : le libellé tient sur une ligne ; les lignes de la liste passent à la ligne au lieu d'être coupées ; l'ancien thème a ses règles `html:not(.v2)` ; en clair, la carte prend l'ombre douce des plaques (règle à
   part en fin de `clair.css`), le reste vient des jumelles. Lecteur d'écran : la carte nommée par son titre (`aria-labelledby`),
   « Ce qui t'attend » en intertitre et en liste, les icônes muettes. Redessiné seulement s'il a changé (`h._ebt`) : un nouveau
   passage ne fait pas perdre le focus. Aucune animation à lui (l'entrée de vue de `v3.js`) ; aucun focus pris en arrivant. Le

@@ -105,6 +105,11 @@ await p.evaluate(()=>jdModeChoisir('scalping',{sans:1}));await pause(400);
 await p.evaluate(()=>{jdDesign(false);switchView('home');switchView('empire')});await pause(700);e=await etat();
 const v1=await p.evaluate(()=>[getComputedStyle(document.querySelector('#view-empire .section-title')).display,getComputedStyle(document.querySelector('#view-empire .st-leg')).display]);
 ok(e.pan&&!e.mapx&&!e.host&&v1.join()==='none,none','ancien thème : le panneau, ni la carte d’autrefois ni son titre');
+// (au téléphone, les deux actions empilées y étaient écrasées à la hauteur de leur texte : 20 px)
+const v1b=await p.evaluate(()=>{const Wi=innerWidth;return [...document.querySelectorAll('#emp-bientot button')].map(b=>{const r=b.getBoundingClientRect();
+  return {h:Math.round(r.height),dans:r.left>=-1&&r.right<=Wi+1,plein:b.scrollWidth<=b.clientWidth+1}})});
+ok(v1b.length===2&&v1b.every(x=>x.h>=40&&x.dans&&x.plein),'ancien thème : les deux actions font au moins 40 px, dans l’écran, leur libellé entier ('+v1b.map(x=>x.h+' px').join(', ')+')');
+await shot('ancien');
 await p.evaluate(()=>{jdDesign(true);switchView('home');switchView('empire')});await pause(600);
 // 8. La visite guidée le dit
 const tu=await p.evaluate(()=>{const s=tuEtapes().find(x=>x.id==='progression');return s?s.liste.find(x=>x[1]==='Empire'):null});

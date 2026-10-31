@@ -40,19 +40,26 @@ html.v2 #emp-bientot :is(.ebt-b1,.ebt-b2):focus-visible{outline:2px solid rgba(2
   #emp-bientot .ebt-act{grid-column:1/-1;flex-direction:row;min-width:0}
   #emp-bientot .ebt-act>*{flex:1 1 0}
 }
-/* le téléphone : une seule colonne */
+/* le téléphone : une seule colonne ; les actions empilées gardent leur hauteur (une base de flex nulle les écrasait à la
+   hauteur du texte dans l'ancien thème) et grandissent si leur libellé passe à la ligne, des deux thèmes (#emp-bientot .ebt-carte
+   .ebt-act : plus fort que leurs règles de base) */
 @container ebtc (max-width:520px){
   #emp-bientot .ebt-carte{grid-template-columns:minmax(0,1fr);padding:22px 20px;row-gap:16px}
   #emp-bientot .ebt-ic{width:64px;height:64px;border-radius:16px}
   #emp-bientot .ebt-ic .ebt-sf{width:32px;height:32px}
   #emp-bientot .ebt-t h2{font-size:24px}
   #emp-bientot .ebt-act{flex-direction:column}
-  html.v2 #emp-bientot :is(.ebt-b1,.ebt-b2){white-space:normal;text-align:center}
+  #emp-bientot .ebt-act>*{flex:0 0 auto}
+  #emp-bientot .ebt-carte .ebt-act :is(.ebt-b1,.ebt-b2){white-space:normal;text-align:center;height:auto;padding-top:8px;padding-bottom:8px}
+}
+/* le plus petit téléphone (320 px) : le libellé tient sur une ligne */
+@container ebtc (max-width:300px){
+  #emp-bientot .ebt-carte .ebt-act :is(.ebt-b1,.ebt-b2){padding-left:14px;padding-right:14px;gap:6px;font-size:14px}
 }
 /* l'ancien thème (localStorage jdUI = v1) : le même panneau, lisible sans les pièces du socle d'Apple (scopées sous html.v2) */
 html:not(.v2) #emp-bientot{font-family:inherit}
 html:not(.v2) #emp-bientot .ebt-badge{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:999px;background:#2C2C2E;color:rgba(235,235,245,.72);font-size:12px;font-weight:600}
-html:not(.v2) #emp-bientot :is(.ebt-b1,.ebt-b2){display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border-radius:999px;border:0;cursor:pointer;font:inherit;font-size:15px;font-weight:600;white-space:nowrap}
+html:not(.v2) #emp-bientot :is(.ebt-b1,.ebt-b2){display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;min-height:44px;padding:0 20px;border-radius:999px;border:0;cursor:pointer;font:inherit;font-size:15px;font-weight:600;white-space:nowrap}
 html:not(.v2) #emp-bientot .ebt-b1{background:rgba(212,175,55,.2);color:#F1DB94}
 html:not(.v2) #emp-bientot .ebt-b2{background:rgba(255,255,255,.08);color:#FFFFFF}
 html:not(.v2) #emp-bientot .ebt-gr .ap-gr-t{padding:0 18px 7px;font-size:13px;color:rgba(235,235,245,.6)}
