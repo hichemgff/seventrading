@@ -483,9 +483,16 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
 .mt-cj-d.on{background:color-mix(in srgb,var(--mt-c) 16%,rgba(255,255,255,.04));border-color:color-mix(in srgb,var(--mt-c) 55%,transparent)}
 .mt-cj-d.on small,.mt-cj-d.on b{color:#fff}
 .mt-cj-d:focus-visible,.mt-cj-fl:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
+/* Un jour : sa rangée défile (overflow) et coupe ce qui sort de ses 2 px de marge — l'anneau (2 px) s'y tient, collé au jour. */
+html.v2 #mt .mt-cj-l .mt-cj-d:focus-visible{outline-offset:0!important}
 .mt-cj-p{display:flex;gap:3px;height:6px;margin-top:3px}
 .mt-cj-p i{width:5px;height:5px;border-radius:50%;background:var(--mt-imp-fort)}
-.mt-cal-st>em{white-space:nowrap}
+/* Le titre : « Le calendrier » ne se coupe jamais. Quand la place manque, le filet cède d'abord, puis le jour de la
+   semaine part (sous 300 px de bloc : sa pastille le dit) ; la date ne se coupe qu'en dernier recours. */
+.mt-cal-st>span{flex:none}
+.mt-cal-st::after{min-width:0}
+.mt-cal-st>em{white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+@container mtb (max-width:299px){.mt-cal-sj{display:none}}
 /* Les rangées « Pays » et « Impact », toujours visibles (demande de l'utilisateur, 31 octobre 2026 : « améliorer le filtrage
    par pays qu'il soit plus visible ») : chacune une barre de pastilles — un drapeau, son code et le nombre d'annonces du jour ;
    les barres de l'impact et son nom — qui défile au doigt quand la place manque (ce qui dépasse s'efface en fondu, et des
@@ -506,6 +513,9 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
 .mt-cal-chip.vide:not(.on){color:var(--mt-mu2)}
 .mt-cal-chip.vide:not(.on) .mt-drap{opacity:.5}
 #mt .mt-cal-rail .mt-cal-chip:focus-visible{outline:2px solid var(--mt-ct);outline-offset:1px}
+/* L'anneau du focus (2 px, le blanc de la couche v2) tient dans les 3 px de marge de la rangée, qui coupe tout ce qui en
+   sort (overflow) : la règle globale de v2 (décalage de 3 px, !important) le couperait en haut et en bas. */
+html.v2 #mt .mt-cal-rail .mt-cal-chip:focus-visible{outline-offset:1px!important}
 /* À la souris, une rangée qui dépasse montre au survol une flèche de verre de chaque côté où il reste des pastilles. */
 .mt-cal-fl{position:absolute;top:50%;z-index:2;box-sizing:border-box;width:26px;height:26px;margin-top:-13px;border-radius:50%;display:none;place-items:center;cursor:pointer;color:#F5F5F7;
   background:rgba(30,30,32,.8);-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);border:1px solid rgba(255,255,255,.12)}
@@ -1011,12 +1021,13 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
   .mt-niv li span{display:none}
   .mt-niv li{grid-template-columns:42px minmax(0,1fr) 58px}
 }
-/* Les rangées du calendrier : leur nom (« Pays », « Impact ») à gauche dès 520 px de bloc ; tous les pays en vue dès 860 px
-   environ ; côte à côte seulement quand tout tient sur une ligne (mesuré : 793 px de pays, 308 d'impact, leurs noms et
-   l'écart) — avant, la rangée des pays aurait défilé pour gagner 40 px de haut. */
+/* Les rangées du calendrier : leur nom (« Pays », « Impact ») à gauche dès 520 px de bloc ; tous les pays en vue dès 950 px
+   environ ; côte à côte seulement quand tout tient sur une ligne, un jour où chaque pays a ses annonces (mesuré : 879 px de
+   pays avec un nombre sur chacun, 7 de plus par nombre à deux chiffres — 900 avec trois —, 307 d'impact, leurs noms et
+   l'écart : 1 340 px) — avant, la rangée des pays défilerait pour gagner 40 px de haut. */
 @container mtb (max-width:519px){.mt-cal-lbl{display:none}}
 @container mtb (min-width:520px){.mt-cal-fl.g{left:58px}}
-@container mtb (min-width:1240px){
+@container mtb (min-width:1340px){
   .mt-cal-flt{flex-direction:row;align-items:center;gap:16px}
   .mt-cal-pays{flex:1 1 auto}
   .mt-cal-imp{flex:none}
@@ -1163,15 +1174,15 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
    alors le bloc. Plus bas encore, la carte ne garde que sa première ligne, l'annonce et son compte à rebours. Les seuils,
    mesurés (mtaille.mjs), suivent ce que la carte et les rangées mesurent : la carte 72 px sur deux lignes, 49 px sur une
    seule dans un bloc large (≥ 900 px), 78 px sous 380 px de large (sa deuxième ligne en fait deux) ; les rangées « Pays » et
-   « Impact » 36 px chacune (+ 4 d'écart), sur une seule ligne dès 1 240 px ; une ligne de la liste 44 px, son en-tête 20 ;
+   « Impact » 36 px chacune (+ 4 d'écart), sur une seule ligne dès 1 340 px ; une ligne de la liste 44 px, son en-tête 20 ;
    l'en-tête du bloc prend 48 px de la hauteur du conteneur. */
 .mt-plan:not(.pile)>.mt-b-chrono.fixe>.mt-ch-red .mt-cal{min-height:64px}
-@container mtb ((max-width:379px) and (max-height:483px)) or ((min-width:380px) and (max-width:899px) and (max-height:477px)) or ((min-width:900px) and (max-width:1239px) and (max-height:454px)) or ((min-width:1240px) and (max-height:414px)){
+@container mtb ((max-width:379px) and (max-height:483px)) or ((min-width:380px) and (max-width:899px) and (max-height:477px)) or ((min-width:900px) and (max-width:1339px) and (max-height:454px)) or ((min-width:1340px) and (max-height:414px)){
   #mt .mt-plan:not(.pile)>.mt-b-chrono.fixe>.mt-ch-red .mt-cal-st{display:none}
   .mt-plan:not(.pile)>.mt-b-chrono.fixe>.mt-ch-red .mt-cj{margin-top:12px}
 }
 /* (« Impact » part avec le titre, sauf dans un bloc très large où il partage la ligne de « Pays » : il n'y prend aucune hauteur.) */
-@container mtb ((max-width:379px) and (max-height:483px)) or ((min-width:380px) and (max-width:899px) and (max-height:477px)) or ((min-width:900px) and (max-width:1239px) and (max-height:454px)){
+@container mtb ((max-width:379px) and (max-height:483px)) or ((min-width:380px) and (max-width:899px) and (max-height:477px)) or ((min-width:900px) and (max-width:1339px) and (max-height:454px)){
   #mt .mt-plan:not(.pile)>.mt-b-chrono.fixe>.mt-ch-red .mt-cal-imp{display:none}
 }
 @container mtb ((max-width:379px) and (max-height:367px)) or ((min-width:380px) and (max-width:899px) and (max-height:362px)) or ((min-width:900px) and (max-height:338px)){

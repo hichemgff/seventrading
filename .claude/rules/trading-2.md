@@ -196,7 +196,9 @@ bibliothèque, les 36 types dans la salle, réglages, sources muettes, clavier, 
   clause d'Échap et `MT.cal.filtres` retirés). **« Pays »** (`.mt-cal-pays`) : « Tous » (le globe, `MT_ICO.globe`), puis neuf
   pays dans l'ordre de `MT_PAYS_CAL` (`[devise, pays, monnaie, drapeau]` : USD, EUR, GBP, JPY, CNY, CAD, CHF, AUD, NZD ;
   `MT_DEVISES` en découle, `pref.cal` inchangé, aucune migration), chacun son drapeau, son code et le nombre de ses annonces du
-  jour montré (avec le filtre d'impact) ; un pays sans annonce pâlit (`.vide`, drapeau à 50 %) et reste cliquable ; le pays et
+  jour montré (avec le filtre d'impact), **celles de « Monde » comprises** (la liste les montre avec chaque pays, `mtCalGarde` :
+  le nombre dit ce que la liste montrera ; un jour de réunion du FMI, aucun pays ne pâlit) ; un pays sans annonce pâlit
+  (`.vide`, drapeau à 50 %) et reste cliquable ; le pays et
   sa monnaie en bulle (« États-Unis · dollar »), « États-Unis (USD) : 7 annonces ce jour-là » lu. **« Impact »**
   (`.mt-cal-imp`) : Fort · Moyen · Faible · Férié, chacun son glyphe, sa couleur dite en bulle (« Rouge : fort impact, les
   annonces qui font le plus bouger le marché », « Orange : impact moyen », « Jaune : impact faible », « Gris : jour férié »),
@@ -210,21 +212,33 @@ bibliothèque, les 36 types dans la salle, réglages, sources muettes, clavier, 
   `MT.cal.pf.p` / `.i`, oublié à l'ouverture de la salle ; sinon le premier choisi) ; ← → Début Fin passent d'un bouton à
   l'autre sans rien choisir (`mtCalBarreTouche` ; le bouton se montre hors du fondu, `scroll-padding`), Espace ou Entrée
   choisit, le focus reste après le redessin (`data-mf`) ; après un choix, `#mt-vif-p` dit « Calendrier : États-Unis et zone
-  euro · tous impacts · 8 annonces ce jour-là. » (`mtCalResume`, `mtCalDit`).
+  euro · tous impacts · 8 annonces ce jour-là. » (`mtCalResume`, `mtCalDit`). **L'anneau du focus tient dans la rangée** (qui
+  coupe ce qui sort de ses 3 px de marge) : décalage de 1 px, en `!important` sous `html.v2` (la règle globale de la couche v2,
+  3 px, le coupait en haut et en bas) ; de même pour les jours (0 px dans leurs 2 px de marge).
 - **Une rangée qui ne tient pas défile** au doigt (`scroll-snap` de proximité) ; ce qui dépasse s'efface en fondu (`d-g` /
   `d-d`, `mtCalRailBords`) ; elle **garde sa place** d'un redessin à l'autre (`MT.cal.cpx`, `mtCalRail` ; `mtCalRailsPoser`
-  juste après chaque dessin du chrono, puis avec la liste — `mtCalPlacer` — et à son `ResizeObserver` ; la première fois, le
-  premier pays choisi se voit ; une rangée pas encore à sa largeur attend). **À la souris** (une molette ne fait pas défiler
+  juste après chaque dessin du chrono, puis avec la liste — `mtCalPlacer` — et à son `ResizeObserver` ; une rangée pas encore
+  à sa largeur attend). **La première fois, le premier pays choisi se voit**, entier et hors du fondu : la rangée va à la
+  première place d'aimantation qui le montre (le début d'une pastille ; une place entre deux, l'aimantation la ramenait sous le
+  fondu, à 360 px) ; cette place **n'est gardée qu'une fois l'agenda arrivé** (ou en échec) — la salle qui s'ouvre dessine
+  d'abord le calendrier de secours, dont les pastilles n'ont pas encore leurs nombres : la place se recalcule à chaque passage
+  (avant, figée trop tôt, elle cachait un pays choisi après GBP, et le restait à chaque réouverture). Jusque-là, un défilement
+  ne se garde pas, sauf un geste du trader (`mtCalRailMain` : le doigt ou la souris sur la rangée, le clavier, une flèche de
+  verre). **À la souris** (une molette ne fait pas défiler
   en largeur), au survol, une flèche de verre de chaque côté où il reste des pastilles (`.mt-cal-fl`, `mtCalDefiler` : les deux
   tiers de la largeur, sans glisser en mouvement réduit ; ni arrêt de Tab ni lecteur d'écran, le clavier a ses flèches ; rien
-  au doigt). Le nom des rangées à gauche dès 520 px de bloc ; tous les pays en vue dès ~860 px ; **sur une seule ligne dès
-  1 240 px** (mesuré : 793 px de pays, 308 d'impact ; avant, la rangée des pays aurait défilé pour gagner 40 px de haut).
+  au doigt). Le nom des rangées à gauche dès 520 px de bloc ; tous les pays en vue dès ~950 px ; **sur une seule ligne dès
+  1 340 px** (mesuré un jour où chaque pays a ses annonces : 879 px de pays, 7 de plus par nombre à deux chiffres — 900 avec
+  trois —, 307 d'impact, leurs noms et l'écart ; avant, la rangée des pays défilerait pour gagner 40 px de haut ; le seuil de
+  1 240 px, mesuré sur un jour presque vide, coupait la Nouvelle-Zélande).
 - **La liste** : en-tête « Heure · · Pays · Annonce · Réel · Prévu · Préc. » ; chaque ligne, le glyphe de l'impact
   (`.mt-cal-i`), le drapeau et le code (`.mt-cal-d`, son texte reste le code ; une colonne de 56 px, où « Monde » se lit en
   entier à côté du globe ; le drapeau seul sous 440 px de bloc ; au-dessus
   du bouton de la ligne pour que sa bulle — le pays et sa monnaie — se lise, un clic dessus ouvre l'annonce, `mtCalLigne`), et
   pour le lecteur d'écran « · impact fort · États-Unis » à la fin du bouton (`.mt-sr` : « CPI m/m » reste le début de son
-  texte). Le titre dit le jour : « Mercredi 14 oct. · 9 annonces ». Les annonces passées gardent glyphe et drapeau à 50 %.
+  texte). Le titre dit le jour : « Mercredi 14 oct. · 9 annonces » ; « Le calendrier » ne se coupe jamais : quand la place
+  manque, le filet cède, puis le jour de la semaine part sous 300 px de bloc (`.mt-cal-sj` ; sa pastille le dit), la date ne se
+  coupe qu'en dernier recours. Les annonces passées gardent glyphe et drapeau à 50 %.
 - **L'impact en rouge, orange et jaune, une exception voulue aux couleurs de l'app** : rouge `#FF453A` (fort, le rouge des
   pertes, comme avant), orange `#FF9F0A` (moyen : l'orange d'Apple, pas l'orange maison `#FF9F43` qui dit l'attente), jaune
   `#FFD60A` (faible, jamais l'or de la marque), férié gris ; en clair `#FF3B30` / `#FF9500` / `#FFCC00`, le jaune cerné d'un
@@ -236,9 +250,10 @@ bibliothèque, les 36 types dans la salle, réglages, sources muettes, clavier, 
 - **Le filtre ne vaut que pour la liste** : le chrono, le compte à rebours plein écran, le briefing et les bulles restent sur
   les annonces américaines (`mtEvts`) ; les jours gardent un point rouge par annonce forte (`--mt-imp-fort`).
 - **La carte réduite** (seuils mesurés sur le conteneur, `trading.css`) : le titre et « Impact » partent quand ils laisseraient
-  moins de trois lignes à la liste (483 / 477 / 454 / 414 px sous 380, 900, 1 240 px et au-delà — dès 1 240 px « Impact »
+  moins de trois lignes à la liste (483 / 477 / 454 / 414 px sous 380, 900, 1 340 px et au-delà — dès 1 340 px « Impact »
   partage la ligne de « Pays » et reste), « Pays » quand elle en laisserait moins de deux (367 / 362 / 338), le calendrier quand
   il n'en tient plus une (277 / 272 / 248). Tests : `mtrade.mjs` (et 390 844, `JD_CLAIR=1`), `mtaille.mjs`.
 - **À valider avec l'utilisateur** : les barres de niveau plutôt qu'une pastille ronde ; l'orange d'Apple (et non l'orange
   maison) ; « Impact » avec Fort · Moyen · Faible · Férié, « Pays » avec le code et le drapeau (le nom en bulle) ; les États-Unis
-  seuls par défaut ; les flèches de verre à la souris ; une seule ligne seulement dès 1 240 px de bloc ; le dessin des drapeaux.
+  seuls par défaut ; les flèches de verre à la souris ; une seule ligne seulement dès 1 340 px de bloc ; le dessin des drapeaux ;
+  un pays qui compte les annonces « Monde ».
