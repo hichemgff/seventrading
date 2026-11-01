@@ -13,7 +13,9 @@
 .au-blob.a{width:620px;height:620px;left:-160px;top:-200px;background:radial-gradient(circle,rgba(212,175,55,.42),rgba(212,175,55,0) 68%);animation:auDerive1 22s ease-in-out infinite alternate}
 .au-blob.b{width:700px;height:700px;right:-240px;bottom:-280px;background:radial-gradient(circle,rgba(168,112,26,.42),rgba(168,112,26,0) 68%);animation:auDerive2 27s ease-in-out infinite alternate}
 .au-blob.c{width:420px;height:420px;left:50%;top:45%;background:radial-gradient(circle,rgba(255,236,170,.14),rgba(255,236,170,0) 70%);animation:auDerive3 17s ease-in-out infinite alternate}
-.au-laby{position:absolute;left:var(--lx,50%);top:var(--ly,50%);width:var(--lt,90vmin);height:var(--lt,90vmin);transform:translate(-50%,-50%);
+.au-carte-zone{position:relative;min-width:0}
+.au-carte-zone>.au-carte{z-index:1}
+.au-laby{position:absolute;z-index:0;left:50%;top:50%;width:var(--lt,760px);height:var(--lt,760px);margin:calc(var(--lt,760px)/-2) 0 0 calc(var(--lt,760px)/-2);pointer-events:none;
   -webkit-mask:radial-gradient(circle at 50% 50%,#000 0,#000 52%,rgba(0,0,0,.5) 66%,transparent 72%);mask:radial-gradient(circle at 50% 50%,#000 0,#000 52%,rgba(0,0,0,.5) 66%,transparent 72%);animation:auLabyTourne 300s linear infinite}
 .au-laby-m{fill:none;stroke:rgba(233,199,95,.12);stroke-width:.09;stroke-linecap:round}
 .au-laby-f{fill:none;stroke:#F6E4A6;stroke-width:.08;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:70 930;opacity:.45;animation:auLabyAriane 16s linear infinite}
@@ -218,7 +220,7 @@ html.v2-calme #boot-overlay.au-boot{transition:opacity .3s ease,visibility 0s .3
 .au-firmes{display:flex;flex-direction:column;gap:12px;max-width:560px}
 .au-firmes>span{font-size:12.5px;color:var(--au-mute)}
 .au-firmes-r{overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
-.au-firmes-p{display:flex;gap:26px;width:max-content;animation:auDefile 38s linear infinite}
+.au-firmes-p{display:flex;gap:26px;width:max-content;animation:auDefile 96s linear infinite}
 .au-firmes-p>span{display:inline-flex;align-items:center;gap:9px;font-size:13px;font-weight:500;color:var(--au-body);white-space:nowrap;opacity:.8}
 .au-firmes-p img{width:26px;height:26px;border-radius:8px;object-fit:contain;padding:3px;background:#0d0d0f;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
 @keyframes auDefile{to{transform:translateX(-50%)}}
@@ -363,3 +365,21 @@ html.v2-calme .au-v-courbe :is(.aire,.pt){animation:none!important;opacity:1}
 .au-blob,.au-logo-w::before{display:none!important}
 /* Le préchargeur dit MINOTOR seul, comme la barre et l'écran d'accès (1er novembre 2026). */
 .au-vl-mq-s{display:none!important}
+/* Le taureau en or (« l'icône Minotor en or ») : l'image du logo elle-même, plus le verre transparent qui, sans les halos
+   dorés derrière lui, le rendait gris ; l'arête claire et le reflet qui passe restent par-dessus. */
+.au-logo-w>.au-logo{-webkit-mask:none;mask:none;background:var(--au-logo) center/contain no-repeat;-webkit-backdrop-filter:none;backdrop-filter:none}
+/* Les écrans peu hauts (à l'ordinateur) : tout tient sans défiler, la bande des prop firms comprise (demande de l'utilisateur :
+   « la bande ne se voit pas, elle est coupée, il faut scroller »). La vitrine rétrécit, les espacements se resserrent. */
+@media (min-width:981px) and (max-height:900px){
+  .au-cadre{padding-top:24px;padding-bottom:24px}
+  .au-marque{gap:18px}
+  .au-vitrine{zoom:.84;margin-top:0}
+}
+@media (min-width:981px) and (max-height:800px){
+  .au-marque{gap:14px}
+  .au-vitrine{zoom:.7}
+  .au-accroche{font-size:34px}
+}
+@media (min-width:981px) and (max-height:700px){
+  .au-vitrine{display:none!important}
+}

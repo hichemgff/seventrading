@@ -125,25 +125,20 @@ function auCompter(){
     if(k<1)requestAnimationFrame(pas);
   })(t0);
 }
-/* Le dédale du fond (celui des pages de vente), discret, tout entier dans l'écran, et **centré sur la carte de connexion, qui
-   cache son cœur** (demandes de l'utilisateur : « rentre-le le plus discrètement et sans qu'il déborde, adapte-le à la page »,
-   puis « on ne doit pas voir le milieu du labyrinthe, il doit être caché par la carte connexion / inscription »).
-   Le cœur fait 7 / 12,8 du rayon : sa taille est bornée par la carte (le cœur plus petit qu'elle) et par l'écran. */
+/* Le dédale (celui des pages de vente) vit dans l'enveloppe de la carte de connexion (#au-carte-zone) : centré sur elle par le
+   CSS, il la suit toujours et ne fait que tourner (« il peut tourner mais pas bouger de derrière »). Sa taille seule se règle
+   ici : son cœur (7 / 12,8 du rayon) plus petit que la carte, et rien ne sort de l'écran. */
 function auLaby(){
-  var lo=document.getElementById('login-overlay'),f=lo&&lo.querySelector('.au-fond'),c=lo&&lo.querySelector('.au-carte');
-  if(!f||!c||!c.offsetWidth)return;
-  var F=f.getBoundingClientRect(),C=c.getBoundingClientRect(),W=F.width,H=Math.min(F.height,innerHeight);
-  var cx=C.left+C.width/2-F.left,cy=C.top+C.height/2-F.top;
-  var coeur=Math.min(C.width,C.height)/2-10;                       // le cœur doit rester sous la carte
-  var t=Math.min(coeur*2*12.8/7,2*Math.min(cx,W-cx)-8,2*Math.min(cy,H-cy)-8);   // et rien ne déborde de l'écran
-  f.style.setProperty('--lx',cx+'px');f.style.setProperty('--ly',cy+'px');f.style.setProperty('--lt',Math.round(t)+'px');
+  var z=document.getElementById('au-carte-zone'),c=z&&z.querySelector('.au-carte');if(!c||!c.offsetWidth)return;
+  var C=c.getBoundingClientRect(),cx=C.left+C.width/2,cy=C.top+C.height/2;
+  var t=Math.min((Math.min(C.width,C.height)/2-10)*2*12.8/7,2*Math.min(cx,innerWidth-cx)-8,Math.max(2*Math.min(cy,innerHeight-cy)-8,C.width));
+  z.style.setProperty('--lt',Math.round(t)+'px');
 }
 (function(){
   var lo=document.getElementById('login-overlay');if(!lo)return;
   var vu=false;
   function verifie(){var m=getComputedStyle(lo).display!=='none';if(m&&!vu){auVitrine();auCompter();requestAnimationFrame(auLaby)}vu=m}
   addEventListener('resize',function(){if(vu)auLaby()},{passive:true});
-  lo.addEventListener('click',function(){setTimeout(auLaby,350)});   // l'onglet « Créer un compte » change la hauteur de la carte
   new MutationObserver(verifie).observe(lo,{attributes:true,attributeFilter:['style','class']});
   verifie();
   // La carte s'incline vers la souris.
