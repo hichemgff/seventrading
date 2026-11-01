@@ -36,6 +36,9 @@ body{background:var(--page);color:var(--ink);font-family:var(--font);font-size:1
 :where(main>section) h2,:where(.tete-section) h2{font-size:clamp(34px,5vw,60px);max-width:17ch}
 h1 em,h2 em{font-style:normal;background:linear-gradient(100deg,#F1DB94 0%,#E9C75F 30%,#FFF6D8 50%,#E9C75F 70%,#F1DB94 100%);background-size:220% 100%;
   -webkit-background-clip:text;background-clip:text;color:transparent;animation:reflet 7s ease-in-out infinite}
+[data-mots] em{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:inherit;animation:none}
+[data-mots] em .mot>span{background:linear-gradient(100deg,#F1DB94 0%,#E9C75F 30%,#FFF6D8 50%,#E9C75F 70%,#F1DB94 100%);background-size:220% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:reflet 7s ease-in-out infinite}
 @keyframes reflet{0%,100%{background-position:100% 0}50%{background-position:0 0}}
 .chapeau{font-size:clamp(17px,1.6vw,21px);color:var(--body);max-width:58ch;margin-top:20px}
 .centre{text-align:center}.centre h2,.centre .chapeau{margin-left:auto;margin-right:auto}
@@ -69,7 +72,7 @@ h1 em,h2 em{font-style:normal;background:linear-gradient(100deg,#F1DB94 0%,#E9C7
 .lumiere:hover::before,.lumiere:hover::after{opacity:1}
 
 /* ─── La barre du haut et le menu Produit ─── */
-.nav{position:fixed;inset:0 0 auto;z-index:60;transition:background .35s,border-color .35s,-webkit-backdrop-filter .35s,backdrop-filter .35s;border-bottom:1px solid transparent;view-transition-name:nav}
+.nav{position:fixed;inset:0 0 auto;z-index:60;transition:background .35s,border-color .35s,-webkit-backdrop-filter .35s,backdrop-filter .35s;border-bottom:1px solid transparent}
 .nav.pleine,.nav.ouvert{background:rgba(0,0,0,.72);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border-bottom-color:var(--line)}
 .nav-l{display:flex;align-items:center;gap:30px;height:66px}
 .marque{display:flex;align-items:center;gap:10px;flex-shrink:0}
@@ -89,8 +92,7 @@ h1 em,h2 em{font-style:normal;background:linear-gradient(100deg,#F1DB94 0%,#E9C7
 .nav-co{font-size:14px;color:var(--body);padding:0 10px}.nav-co:hover{color:var(--ink)}
 .produits{position:relative}
 .mega{position:absolute;top:calc(100% + 14px);left:-20px;width:640px;padding:12px;border-radius:22px;display:grid;grid-template-columns:1fr 1fr;gap:4px;
-  background:rgba(28,28,31,.86);box-shadow:inset 0 1px 0 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.08),0 30px 80px rgba(0,0,0,.55);
-  -webkit-backdrop-filter:blur(36px) saturate(190%);backdrop-filter:blur(36px) saturate(190%);
+  background:#1C1C1F linear-gradient(180deg,#26262A,#1A1A1D);box-shadow:inset 0 1px 0 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.08),0 30px 80px rgba(0,0,0,.65);
   opacity:0;transform:translateY(-6px) scale(.98);transform-origin:20% 0;pointer-events:none;transition:opacity .25s var(--doux),transform .35s var(--doux)}
 .produits.ouvert .mega{opacity:1;transform:none;pointer-events:auto}
 .mega a{display:flex;gap:14px;align-items:flex-start;padding:14px;border-radius:14px;transition:background .2s}
@@ -108,9 +110,9 @@ h1 em,h2 em{font-style:normal;background:linear-gradient(100deg,#F1DB94 0%,#E9C7
 .feuille{display:none}
 @media (max-width:960px){
   .nav-liens,.nav-co{display:none}.burger{display:grid}
-  .feuille{display:block;position:fixed;inset:66px 0 0;background:rgba(0,0,0,.94);-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px);padding:20px var(--gout) 40px;overflow-y:auto;
+  .feuille{display:block;position:fixed;inset:66px 0 0;z-index:59;background:rgba(0,0,0,.96);-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px);padding:20px var(--gout) 40px;overflow-y:auto;
     opacity:0;pointer-events:none;transform:translateY(-8px);transition:opacity .3s var(--doux),transform .4s var(--doux)}
-  .nav.ouvert .feuille{opacity:1;pointer-events:auto;transform:none}
+  .nav.ouvert+.feuille{opacity:1;pointer-events:auto;transform:none}
   .feuille a{display:flex;align-items:center;gap:14px;padding:12px 0;font-size:18px;font-weight:600;border-bottom:1px solid var(--line)}
   .feuille .btn{margin-top:24px;width:100%}
   .feuille .nav-co-f{display:block;text-align:center;margin-top:14px;color:var(--body);font-size:16px;border:0}
@@ -158,9 +160,28 @@ h1 em,h2 em{font-style:normal;background:linear-gradient(100deg,#F1DB94 0%,#E9C7
 .ecran-hero .ecran{transform:rotateX(var(--rx,16deg)) rotateY(var(--ry,0deg)) scale(var(--sc,.94));transform-origin:50% 20%}
 .ecran-hero::before{content:"";position:absolute;left:10%;right:10%;top:20%;bottom:-10%;background:radial-gradient(ellipse at 50% 40%,rgba(212,175,55,.22),transparent 65%);filter:blur(60px);z-index:-1}
 .fondu-bas{position:absolute;inset:auto 0 -2px;height:34%;background:linear-gradient(180deg,transparent,var(--page));pointer-events:none;border-radius:0 0 20px 20px;z-index:3}
-.telephone{position:relative;width:260px;border-radius:46px;padding:10px;background:linear-gradient(160deg,#3A3A3C,#1C1C1E 40%,#2C2C2E);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 40px 100px -20px rgba(0,0,0,.8)}
-.telephone img{border-radius:37px;width:100%;aspect-ratio:390/844;object-fit:cover;object-position:top}
-.telephone::before{content:"";position:absolute;top:20px;left:50%;width:84px;height:24px;margin-left:-42px;border-radius:20px;background:#000;z-index:2}
+/* ─── L'iPhone 18 Pro (de face) : 1 em = 1 % de sa largeur ; bords fins et réguliers, Dynamic Island plus étroite (−35 %),
+   cadre en aluminium anodisé (Dark Gray par défaut, Dark Cherry, Silver), bouton Action, volume, côté et Camera Control ─── */
+.iphone{--l:280px;position:relative;width:var(--l);font-size:calc(var(--l)/100);flex-shrink:0;isolation:isolate}
+.ip-cadre{position:relative;border-radius:17.4em;padding:1.05em;
+  background:linear-gradient(135deg,#8B8D92 0%,#46484D 14%,#2A2B2F 44%,#232427 58%,#46484D 86%,#7E8085 100%);
+  box-shadow:inset 0 0 0 .2em rgba(255,255,255,.22),inset 0 .5em .8em rgba(255,255,255,.08),inset 0 -.5em .8em rgba(0,0,0,.45),0 5em 12em -3em rgba(0,0,0,.9),0 0 0 .08em rgba(0,0,0,.7)}
+.ip-ecran{position:relative;border:1.75em solid #030304;border-radius:16.35em;overflow:hidden;background:#000;aspect-ratio:402/874}
+.ip-ecran img{position:absolute;left:0;right:0;top:12.6em;width:100%;height:calc(100% - 12.6em);object-fit:cover;object-position:top;border-radius:0}
+.ip-statut{position:absolute;inset:0 0 auto;height:12.6em;z-index:3;display:flex;align-items:center;justify-content:space-between;padding:0 7.4em 0 10.5em;color:#fff}
+.ip-h{font-size:4.4em;font-weight:600;letter-spacing:-.01em;font-family:var(--font);line-height:1}
+.ip-ic{display:flex;gap:1.3em;align-items:center}.ip-ic svg{height:3.1em;width:auto;fill:#fff}
+.ip-ile{position:absolute;top:2.55em;left:50%;width:20.2em;height:8.8em;margin-left:-10.1em;border-radius:5em;background:#000;z-index:4}
+.ip-ile::after{content:"";position:absolute;right:2.6em;top:50%;width:3.2em;height:3.2em;margin-top:-1.6em;border-radius:50%;background:radial-gradient(circle at 35% 35%,#2a3550,#0b0e16 60%);box-shadow:0 0 0 .3em #0a0a0c}
+.ip-barre{position:absolute;bottom:1.9em;left:50%;width:33em;height:1.25em;margin-left:-16.5em;border-radius:1em;background:rgba(255,255,255,.86);z-index:4}
+.ip-ecran::after{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;background:linear-gradient(118deg,rgba(255,255,255,.11) 0%,rgba(255,255,255,.03) 26%,transparent 40%)}
+.ip-btn{position:absolute;width:.8em;border-radius:.5em;z-index:-1;background:linear-gradient(90deg,#1E1F22,#77797E 45%,#2C2D30)}
+.ip-action{left:-.6em;top:19%;height:6%}.ip-vol1{left:-.6em;top:28%;height:10.5%}.ip-vol2{left:-.6em;top:40.5%;height:10.5%}
+.ip-cote{right:-.6em;top:31%;height:16%}.ip-camera{right:-.35em;top:60%;height:8.5%;background:linear-gradient(90deg,#3A3C40,#101113 60%)}
+.iphone-cerise .ip-cadre{background:linear-gradient(135deg,#B06272 0%,#6A2232 14%,#40121D 44%,#360E18 58%,#6A2232 86%,#A45A6B 100%)}
+.iphone-cerise .ip-btn{background:linear-gradient(90deg,#2E0A12,#9A4A5A 45%,#3E0F1A)}
+.iphone-argent .ip-cadre{background:linear-gradient(135deg,#F2F3F5 0%,#BFC1C5 14%,#9A9CA1 44%,#8E9095 58%,#C3C5C9 86%,#EEF0F2 100%)}
+.iphone-argent .ip-btn{background:linear-gradient(90deg,#7E8085,#F0F1F3 45%,#8A8C91)}
 
 /* Les bulles qui arrivent comme des notifications */
 .fil-notifs{position:absolute;right:-3%;top:9%;width:300px;display:grid;gap:10px;z-index:4;pointer-events:none}
@@ -213,6 +234,7 @@ h1 em,h2 em{font-style:normal;background:linear-gradient(100deg,#F1DB94 0%,#E9C7
 .produit .lien-fl{margin-top:14px;font-size:14px}
 .produit-instrument{flex:1;position:relative;margin-top:24px;display:flex;align-items:flex-end;justify-content:center;padding:0 24px}
 @media (max-width:1000px){.produit,.produit.large{grid-column:span 3}}
+@media (min-width:701px) and (max-width:1000px){.produit:last-child:nth-child(odd){grid-column:span 6}}
 @media (max-width:700px){.produits-grille{grid-template-columns:1fr}.produit,.produit.large{grid-column:auto;min-height:380px}}
 
 /* ─── Les instruments animés (des morceaux d'appli, en direct) ─── */
@@ -231,7 +253,8 @@ h1 em,h2 em{font-style:normal;background:linear-gradient(100deg,#F1DB94 0%,#E9C7
 .anneau-g .p{stroke:var(--or);stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset 1.8s var(--doux) .2s}
 .vu .anneau-g .p{stroke-dashoffset:calc(100 - var(--v))}
 .anneau-g span{position:absolute;inset:0;display:grid;place-items:center;text-align:center;line-height:1.1}
-.anneau-g span b{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.anneau-bloc{display:flex;flex-direction:column;align-items:center;gap:8px;flex-shrink:0}
+.anneau-g span b{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums}
 /* la barre */
 .jauge{height:6px;border-radius:6px;background:var(--fill);overflow:hidden;margin-top:6px}
 .jauge i{display:block;height:100%;width:0;border-radius:6px;background:var(--orange);transition:width 1.6s var(--doux) .4s}
@@ -290,11 +313,13 @@ h1 em,h2 em{font-style:normal;background:linear-gradient(100deg,#F1DB94 0%,#E9C7
 .recit-visuel{position:sticky;top:calc(50vh - 220px);height:440px;display:flex;align-items:center}
 .recit-visuel .ecran{width:100%;position:absolute;opacity:0;transform:translateY(24px) scale(.97);transition:opacity .6s var(--doux),transform .8s var(--doux)}
 .recit-visuel .ecran.actif{opacity:1;transform:none}
-.recit-fil{position:absolute;left:-28px;top:10%;bottom:10%;width:2px;background:var(--fill);border-radius:2px}
+.recit-etapes{padding-left:40px}
+.recit-fil{position:absolute;left:8px;top:12%;bottom:12%;width:2px;background:var(--fill);border-radius:2px}
 .recit-fil i{display:block;width:100%;height:var(--p,0%);background:var(--or);border-radius:2px;transition:height .2s linear}
 @media (max-width:900px){
   .recit{grid-template-columns:1fr;gap:0}
-  .recit-visuel{display:none}
+  .recit-visuel,.recit-fil{display:none}
+  .recit-etapes{padding-left:0}
   .recit-etape{min-height:auto;opacity:1;padding:28px 0;border-top:1px solid var(--line)}
   .recit-etape .ecran-mobile{display:block;margin-top:22px}
 }
@@ -314,8 +339,8 @@ h1 em,h2 em{font-style:normal;background:linear-gradient(100deg,#F1DB94 0%,#E9C7
 .liste li b{color:var(--ink);font-weight:600}
 .duo{display:flex;align-items:flex-end;gap:24px;justify-content:center}
 .duo .ecran{flex:1}
-.duo .telephone{width:200px;margin-bottom:-30px;margin-left:-110px;z-index:2}
-@media (max-width:700px){.duo .telephone{display:none}}
+.duo .iphone{--l:210px;margin-bottom:-36px;margin-left:-120px;z-index:2}
+@media (max-width:700px){.duo .iphone{--l:150px;margin-left:-90px;margin-bottom:-20px}}
 
 /* ─── Les chiffres ─── */
 .chiffres{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
@@ -392,18 +417,25 @@ footer{border-top:1px solid var(--line);padding:64px 0 44px;font-size:14px;color
 
 /* ═══ À la manière des pages produit d'Apple : le défilement pilote l'animation (--p de 0 à 1, posé par commun.js) ═══ */
 /* L'écran qui se pose : il arrive en grand, plein cadre, puis se range dans son cadre en défilant */
-.pose{position:relative;height:230vh}
-.pose-colle{position:sticky;top:0;height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.pose-scene{position:relative;width:min(1120px,calc(100vw - 2*var(--gout)))}
-.pose .ecran{transform:scale(calc(1.55 - .55*var(--q,0)));border-radius:calc(4px + 16px*var(--q,0));transform-origin:50% 45%;will-change:transform}
-.pose .ecran img{border-radius:calc(2px + 11px*var(--q,0))}
-.pose-titre{position:absolute;inset:0;display:grid;place-items:center;text-align:center;z-index:5;pointer-events:none;
-  opacity:calc(1 - var(--q,0)*2.4);transform:translateY(calc(var(--q,0)*-60px))}
-.pose-titre p{font-family:var(--display);font-size:clamp(30px,5vw,64px);font-weight:700;letter-spacing:-.03em;line-height:1.05;max-width:16ch;text-shadow:0 4px 40px rgba(0,0,0,.8)}
-.pose-voile{position:absolute;inset:0;z-index:4;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,.25),rgba(0,0,0,.75));opacity:calc(1 - var(--q,0)*1.6);border-radius:inherit}
-.pose .fil-notifs{opacity:calc((var(--q,0) - .75)*5);transform:translateX(calc((1 - min(1,var(--q,0)*1.1))*40px))}
-.pose .flottant{opacity:calc((var(--q,0) - .8)*5)}
-@media (max-width:860px){.pose{height:170vh}}
+.pose{position:relative;height:200vh}
+.pose-colle{position:sticky;top:0;height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden;perspective:1700px}
+.pose-scene{position:relative;width:min(1060px,calc(100vw - 2*var(--gout)));transform-style:preserve-3d}
+.pose .ecran{transform-origin:50% 100%;will-change:transform;
+  transform:translateY(calc((1 - var(--q,0))*8vh)) rotateX(calc((1 - var(--q,0))*34deg)) scale(calc(.88 + .12*var(--q,0)))}
+.pose .iphone{position:absolute;right:-3%;bottom:-9%;--l:clamp(150px,17vw,226px);z-index:6;
+  opacity:calc((var(--q,0) - .45)*3);transform:translateY(calc(max(0,(.85 - var(--q,0))*260px))) rotate(calc(max(0,(.85 - var(--q,0))*12deg)))}
+/* les notifications arrivent en haut à droite de l'écran, comme celles de macOS */
+.pose .fil-notifs{left:auto;right:2.5%;top:11%;width:min(290px,28%);gap:8px;opacity:calc((var(--q,0) - .72)*4)}
+.pose .notif{padding:10px 12px 10px 10px;font-size:12.5px}
+@media (max-width:1100px){.pose .fil-notifs{display:none}}
+.pose-reflet{position:absolute;left:8%;right:8%;bottom:-14%;height:22%;background:radial-gradient(ellipse at 50% 0%,rgba(212,175,55,.28),transparent 70%);filter:blur(30px);opacity:var(--q,0);z-index:-1}
+@media (max-width:760px){
+  .pose{height:130vh}
+  .pose .ecran,.pose .fil-notifs{display:none}
+  .pose-scene{display:flex;justify-content:center;width:auto}
+  .pose .iphone{position:relative;right:auto;bottom:auto;--l:min(64vw,250px);opacity:1;
+    transform:translateY(calc((1 - var(--q,0))*5vh)) rotateX(calc((1 - var(--q,0))*26deg)) scale(calc(.9 + .1*var(--q,0)));transform-origin:50% 100%}
+}
 
 /* Le texte qui s'allume, mot à mot, au fil du défilement */
 .allume{font-family:var(--display);font-size:clamp(30px,4.4vw,56px);font-weight:700;letter-spacing:-.03em;line-height:1.12;max-width:22ch}
@@ -452,7 +484,8 @@ footer{border-top:1px solid var(--line);padding:64px 0 44px;font-size:14px;color
 
 @media (prefers-reduced-motion:reduce){
   .pose{height:auto}.pose-colle{position:relative;height:auto;padding:40px 0}
-  .pose .ecran{transform:none}.pose-titre,.pose-voile{display:none}.pose .fil-notifs,.pose .flottant{opacity:1}
+  .pose .ecran,.pose .iphone{transform:none}.pose .iphone,.pose .fil-notifs{opacity:1}
   .allume .m{opacity:1}.grandit{transform:none;opacity:1}.apercu-ligne{opacity:1;transform:none}
 }
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:520px){.pastille .pc{display:none}}

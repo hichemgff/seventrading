@@ -3,6 +3,8 @@
 // - vente/img/*.png : les vrais écrans, avec le trader de démonstration (Thomas, testeurs-demo.mjs).
 // Lancer depuis outils/tests (les dépendances y sont) : node ../vente/extraire.mjs
 import fs from 'fs'; import path from 'path'; import {execFileSync} from 'child_process';
+// L'Empire est fermé en production (« Bientôt ») : les captures le montrent fermé, comme un membre le voit.
+process.env.JD_EMPIRE='0';
 import {ouvrir, S} from '../tests/base.mjs';
 import {installerDemo} from '../tests/testeurs-demo.mjs';
 const RACINE=path.resolve(S,'../..'), SORTIE=path.join(RACINE,'vente');

@@ -66,8 +66,8 @@ def nav(menu):
       <button type="button" class="burger" aria-label="Menu" aria-expanded="false"><span><i></i><i></i></span></button>
     </div>
   </div>
-  <div class="feuille">{feuille}<a class="btn btn-or" href="{APPLI}">Créer mon espace</a><a class="nav-co-f" href="{APPLI}">Se connecter</a></div>
-</header>'''
+</header>
+<div class="feuille" id="feuille">{feuille}<a class="btn btn-or" href="{APPLI}">Créer mon espace</a><a class="nav-co-f" href="{APPLI}">Se connecter</a></div>'''
 
 PIED = f'''<footer>
   <div class="enveloppe">
@@ -84,6 +84,24 @@ PIED = f'''<footer>
     <p class="copy">© 2026 Minotor Trading · minotortrading.com</p>
   </div>
 </footer>'''
+
+STATUT = ('<svg viewBox="0 0 18 12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx=".8"/><rect x="5" y="5.5" width="3" height="6.5" rx=".8"/>'
+          '<rect x="10" y="3" width="3" height="9" rx=".8"/><rect x="15" y="0" width="3" height="12" rx=".8"/></svg>'
+          '<svg viewBox="0 0 16 12" aria-hidden="true"><path d="M8 2.2c2.4 0 4.6.9 6.3 2.5l1.2-1.3A10.6 10.6 0 0 0 8 .4 10.6 10.6 0 0 0 .5 3.4l1.2 1.3A8.9 8.9 0 0 1 8 2.2zm0 3.5c1.4 0 2.7.5 3.8 1.4l1.2-1.3A7.4 7.4 0 0 0 8 3.9a7.4 7.4 0 0 0-5 1.9l1.2 1.3A5.7 5.7 0 0 1 8 5.7zm0 3.4c-.6 0-1.2.2-1.6.6L8 11.5l1.6-1.8A2.4 2.4 0 0 0 8 9.1z"/></svg>'
+          '<svg viewBox="0 0 27 12" aria-hidden="true"><rect x=".5" y=".5" width="22" height="11" rx="3.2" fill="none" stroke="#fff" stroke-opacity=".45"/>'
+          '<rect x="2" y="2" width="19" height="8" rx="2"/><path d="M24.2 4v4c.8-.3 1.3-1.1 1.3-2s-.5-1.7-1.3-2z" fill-opacity=".5"/></svg>')
+
+def iphone(capture, couleur='gris', alt=''):
+    """L'iPhone 18 Pro de face, avec une capture de l'appli au téléphone (vente/img/<capture>.webp)."""
+    return ('<div class="iphone iphone-%s" role="img" aria-label="%s"><i class="ip-btn ip-action"></i><i class="ip-btn ip-vol1"></i>'
+            '<i class="ip-btn ip-vol2"></i><i class="ip-btn ip-cote"></i><i class="ip-btn ip-camera"></i><div class="ip-cadre"><div class="ip-ecran">'
+            '<div class="ip-statut"><span class="ip-h">9:41</span><span class="ip-ic">%s</span></div><i class="ip-ile"></i>'
+            '<img src="%simg/%s.webp" alt="" loading="lazy"><i class="ip-barre"></i></div></div></div>') % (
+            couleur, alt or 'Minotor sur iPhone', STATUT, BASE, capture)
+
+def gabarits(contenu):
+    return re.sub(r'\{\{iphone\s+([\w-]+)(?:\s+(gris|cerise|argent))?(?:\s+"([^"]*)")?\s*\}\}',
+                  lambda m: iphone(m.group(1), m.group(2) or 'gris', m.group(3) or ''), contenu)
 
 def page(reg, contenu):
     titre = reg['titre']
@@ -201,7 +219,7 @@ def main():
         reg = json.loads(m.group(1))
         cible = SORTIE / reg['chemin'] / 'index.html'
         cible.parent.mkdir(parents=True, exist_ok=True)
-        contenu = brut[m.end():].replace('/vente/', BASE)
+        contenu = gabarits(brut[m.end():].replace('/vente/', BASE))
         cible.write_text(page(reg, contenu), encoding='utf-8')
         faites.append(BASE + reg['chemin'])
     print('pages :', ' '.join(faites))

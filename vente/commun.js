@@ -162,7 +162,7 @@
   var attend=false;
   function defile(){attend=false;var H=innerHeight;
     suivis.forEach(function(el){var r=el.getBoundingClientRect();if(r.bottom<-H||r.top>2*H)return;
-      if(el.getAttribute('data-defil')==='pose'){el.style.setProperty('--q',borne(-r.top/(r.height-H)*1.15).toFixed(4))}
+      if(el.getAttribute('data-defil')==='pose'){el.style.setProperty('--q',borne((H*.62-r.top)/(r.height-H*.38)*1.1).toFixed(4))}
       if(el.classList.contains('grandit')){el.style.setProperty('--p2',borne((H-r.top)/(H*.7)).toFixed(4))}
       if(el._mots){var p=borne((H*.85-r.top)/(r.height+H*.4)),n=el._mots.length;
         el._mots.forEach(function(m,i){var w=borne(p*n*1.25-i);if(m._w!==w){m._w=w;m.style.setProperty('--w',w.toFixed(3))}})}

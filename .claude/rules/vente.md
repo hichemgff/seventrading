@@ -22,6 +22,9 @@ paths:
   - « il faudrait plusieurs pages, pas tout sur une même page, regarde TradeZella » ;
   - « le comparateur devrait être comme sur l'app, là ça n'a rien à voir, et il doit avoir sa propre page » ;
   - « inspire-toi des pages produit d'Apple pour les animations ».
+- Même jour, après la deuxième maquette : « il y a plein de bugs, le design, les animations, analyse bien en profondeur » et
+  « pour les mockups téléphone, prends exemple sur internet du dernier iPhone 18 Pro ». Voir plus bas « L'iPhone 18 Pro »,
+  « Les pièges » et « L'audit ».
 - **La synchro Tradovate n'est jamais promise** sur les pages de vente : elle est réservée au compte de Hichem (`tvxAutorise`, note
   `tradovate`). Les séances se « saisissent » ; on parle du relevé et des captures seulement là où l'appli les lit vraiment
   (la comptabilité : captures, tableau collé, CSV).
@@ -68,9 +71,13 @@ Les cinq pages produit sont générées une fois par un script Python, puis édi
 
 - `[data-anim]` : apparition (montée, flou) ; `--i` décale les éléments. `data-anim="zoom"` : un léger zoom.
 - `[data-mots]` : les mots d'un titre montent un par un. `.vivant` : déclenche ses instruments à l'entrée dans l'écran.
-- **L'écran qui se pose** (`.pose[data-defil="pose"]`, 230vh, collant) : `--q` va de 0 à 1 au défilement. L'écran passe de 1,55 à 1,
-  le titre « Tout ton parcours. Un seul écran. » et le voile s'effacent, les notifications arrivent (`.fil-notifs[data-notifs]`, une
-  nouvelle toutes les 3,2 s, trois au plus).
+- **L'écran qui se pose** (`.pose[data-defil="pose"]`, 200vh, collant ; 130vh au téléphone) : `--q` va de 0 à 1 au défilement.
+  - Il commence dès que la section entre à 62 % de l'écran.
+  - L'écran de l'ordinateur se relève : couché sur le bureau (`rotateX(34deg)`, 0,88), il finit face à toi.
+  - L'iPhone 18 Pro (Dark Cherry, Mes comptes) monte se poser devant, en bas à droite.
+  - Les notifications arrivent en haut à droite de l'écran, comme celles de macOS. Elles sont masquées sous 1 100 px.
+  - Au téléphone, seul l'iPhone reste, et c'est lui qui se relève.
+  - Plus de titre ni de voile sur l'écran : ils se lisaient mal sur l'interface.
 - **Le texte qui s'allume** (`.allume`) : chaque mot prend `--w` selon le défilement ; l'`<em>` s'allume en or.
 - **La galerie** (`[data-galerie]` suivie de `.galerie-pied`) : défilement horizontal aimanté, des pastilles dont la barre se
   remplit, avance seule toutes les 5 s, bouton pause. Dans une diapo, le texte est en haut et l'écran dépasse en bas à droite.
@@ -87,6 +94,38 @@ Les cinq pages produit sont générées une fois par un script Python, puis édi
   - le reflet qui passe sur les mots en or et le balayage du bouton or.
 - Les couleurs : vert = gain, rouge = perte ou dépense ; les barres d'impact suivent l'exception du calendrier du Mode Trading
   (rouge, orange `#FF9F0A`, jaune `#FFD60A`) ; l'anneau d'un compte et le fil du récit sont en or (la marque).
+
+## L'iPhone 18 Pro (`{{iphone <capture> [gris|cerise|argent] "texte"}}` dans une page, développé par `pages.py`)
+
+- Un cadre dessiné en CSS (`.iphone`, 1 em = 1 % de sa largeur, réglé par `--l`), d'après ce qui a été annoncé de l'iPhone 18 Pro.
+  Ce sont surtout des fuites d'avant la sortie, aucune fiche officielle n'a été trouvée :
+  - le format du 17 Pro, 71,9 × 150 mm, écran 402 × 874 points ;
+  - des bords fins et réguliers et un cadre en aluminium anodisé ;
+  - une Dynamic Island environ 35 % plus étroite (environ 20 % de la largeur de l'écran) ;
+  - le bouton Action et le volume à gauche ; le bouton latéral et la Camera Control (plate, couleur saphir) à droite ;
+  - les couleurs : Dark Gray (`gris`, par défaut), Dark Cherry (`cerise`, la couleur phare) et Silver (`argent`).
+- L'écran : une barre d'état « 9:41 » (réseau, Wi-Fi, batterie) au-dessus de la capture de l'appli au téléphone
+  (`img/tel-*.webp`), la barre d'accueil et un léger reflet.
+- Où le trouver :
+  - l'écran qui se pose (`cerise`) ;
+  - le haut de Mes comptes (`gris`) et celui de la Communauté (`cerise`), dans un `.duo`.
+- Il remplace l'ancien `.telephone`.
+
+## Les pièges (trouvés à l'audit du 1er novembre 2026)
+
+- **Le flou d'arrière-plan imbriqué** : un `backdrop-filter` dans un parent qui en a déjà un (la barre) ne voit que ce parent.
+  - Le menu Produit a donc un fond plein (`#1C1C1F` sous un dégradé opaque) : avec un simple dégradé translucide, le titre se
+    lisait à travers.
+  - La barre n'a plus de `view-transition-name`, qui coupait aussi le flou.
+- **Un `position:fixed` dans un parent à `backdrop-filter`** se cale sur ce parent. C'est pour ça que la feuille du menu au
+  téléphone était tronquée.
+  - La feuille est maintenant la **sœur** de la barre (`.nav.ouvert+.feuille`).
+- **Le mot en or d'un titre animé** (`[data-mots] em`) : le dégradé est posé sur chaque mot (`.mot>span`), pas sur l'`<em>`. Sous
+  des mots qui bougent, `background-clip:text` du parent les rend invisibles (Safari).
+- **L'anneau** : le chiffre seul dedans, la légende « de l'objectif » dessous (`.anneau-bloc`). Avant, elle débordait sur le trait.
+- **La grille des produits** entre 701 et 1 000 px : la cinquième carte prend toute la ligne. La règle est limitée à cette plage,
+  sinon sa priorité casserait la colonne unique du téléphone.
+- **Les captures** se prennent avec l'Empire fermé (`JD_EMPIRE=0` dans `extraire.mjs`), comme en production : « Empire · Bientôt ».
 
 ## Le comparateur public (`/vente/comparateur/`) : celui de l'appli, pas une copie
 
@@ -136,7 +175,14 @@ Les cinq pages produit sont générées une fois par un script Python, puis édi
   qui s'allument ;
 - **sur le comparateur** : les cartes, le verre des cartes « À la une », une taille, la fiche, `#guides`, un guide, le retour.
 
-Les captures sont dans `shots/vente-<page>-<largeur>.png`. `outils/vente/serveur.mjs` sert le dépôt comme Vercel :
+Les captures sont dans `shots/vente-<page>-<largeur>.png`.
+
+**L'audit** : `node vente-audit.mjs 1440 900 [page]`, aussi en 1024 × 768, 768 × 1024 et 390 × 844.
+- Il descend chaque page à petits pas (0,55 écran, 1,1 s d'attente).
+- À chaque arrêt, il relève : un élément animé resté caché alors qu'il est à l'écran, ce qui déborde, un texte coupé, deux blocs
+  de texte qui se chevauchent (sauf les réponses repliées de la FAQ), une image vide ou déformée.
+- Il fait une planche des vues par page : `shots/audit-<page>-<largeur>.jpg`. **Regarder les planches** : les contrôles ne voient
+  pas tout (une composition ratée, un vide). `outils/vente/serveur.mjs` sert le dépôt comme Vercel :
 `node outils/vente/serveur.mjs 8490`.
 
 ## Ce qui reste (à décider avec l'utilisateur)
