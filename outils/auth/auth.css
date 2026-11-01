@@ -383,3 +383,14 @@ html.v2-calme .au-v-courbe :is(.aire,.pt){animation:none!important;opacity:1}
 @media (min-width:981px) and (max-height:700px){
   .au-vitrine{display:none!important}
 }
+/* La vitrine : deux vraies cartes de Mes comptes, réduites, et les trois pastilles empilées à droite. */
+.au-v-cartes{position:absolute;left:0;top:0;display:flex;gap:14px;transform:translateZ(0)}
+.au-v-c{--k:.55;width:calc(320px*var(--k));height:calc(599px*var(--k));flex:0 0 auto}
+.au-v-c>.acc-cards{display:block;width:320px;transform:scale(var(--k));transform-origin:0 0;pointer-events:none}
+.au-v-c .account-card{margin:0!important}
+.au-v-flot.f1{left:auto;right:0;top:34px;bottom:auto}
+.au-v-flot.f2{left:auto;right:0;top:132px;bottom:auto}
+.au-v-flot.f3{left:auto;right:0;top:230px;bottom:auto}
+/* Le même logo que la barre de l'appli (demande de l'utilisateur : « je veux le même logo que sur l'app, là ce n'est pas la
+   même couleur ») : l'image seule et le reflet qui passe ; ni l'arête claire, qui l'éclaircissait, ni l'ombre. */
+.au-logo-w>.au-arete,.au-logo-w>.au-ombre{display:none!important}

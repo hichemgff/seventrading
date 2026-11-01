@@ -13169,6 +13169,17 @@ html.v2-calme .au-v-courbe :is(.aire,.pt){animation:none!important;opacity:1}
 @media (min-width:981px) and (max-height:700px){
   .au-vitrine{display:none!important}
 }
+/* La vitrine : deux vraies cartes de Mes comptes, réduites, et les trois pastilles empilées à droite. */
+.au-v-cartes{position:absolute;left:0;top:0;display:flex;gap:14px;transform:translateZ(0)}
+.au-v-c{--k:.55;width:calc(320px*var(--k));height:calc(599px*var(--k));flex:0 0 auto}
+.au-v-c>.acc-cards{display:block;width:320px;transform:scale(var(--k));transform-origin:0 0;pointer-events:none}
+.au-v-c .account-card{margin:0!important}
+.au-v-flot.f1{left:auto;right:0;top:34px;bottom:auto}
+.au-v-flot.f2{left:auto;right:0;top:132px;bottom:auto}
+.au-v-flot.f3{left:auto;right:0;top:230px;bottom:auto}
+/* Le même logo que la barre de l'appli (demande de l'utilisateur : « je veux le même logo que sur l'app, là ce n'est pas la
+   même couleur ») : l'image seule et le reflet qui passe ; ni l'arête claire, qui l'éclaircissait, ni l'ombre. */
+.au-logo-w>.au-arete,.au-logo-w>.au-ombre{display:none!important}
 /* ══════════════════════════════════════════════════════════════════
    COMPTABILITÉ — la page (outils/compta/compta.js), au style d'Apple
    Choix de l'utilisateur (13 octobre 2026) : « pourquoi les accents sont en
@@ -42058,25 +42069,8 @@ html.v2.clair .cmv-m-n{background:#636366;color:#FFFFFF}
       <p class="au-sous-accroche">Challenges, comptes financés, payouts et dépenses : tout ton parcours, séance après séance.</p>
       <div class="au-vitrine" id="au-vitrine" aria-hidden="true">
         <div class="au-v-scene">
-          <div class="au-v-carte">
-            <div class="au-v-h"><span class="au-v-firme"><i class="au-v-logo" data-firme="Apex Trader Funding"></i><b>Apex 50K</b></span><span class="au-v-badge">Challenge</span></div>
-            <div class="au-v-corps">
-              <div class="au-v-anneau"><svg viewBox="0 0 120 120"><defs><linearGradient id="au-v-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF3C4"/><stop offset=".55" stop-color="#D4AF37"/><stop offset="1" stop-color="#A9851E"/></linearGradient></defs>
-                <circle class="f" cx="60" cy="60" r="50"/><circle class="p" cx="60" cy="60" r="50" pathLength="100"/></svg>
-                <span><b><i data-au-compte="72">0</i><sup>%</sup></b><small>de l'objectif</small></span></div>
-              <div class="au-v-stats">
-                <div><span>Objectif</span><b>$<i data-au-compte="3000" data-sep="1">0</i></b></div>
-                <div><span>Atteint</span><b class="or">$<i data-au-compte="2160" data-sep="1">0</i></b></div>
-                <div class="au-v-dd"><span>Drawdown restant</span><b>$<i data-au-compte="1840" data-sep="1">0</i></b><em><i></i></em></div>
-              </div>
-            </div>
-            <svg class="au-v-courbe" viewBox="0 0 300 70"><defs>
-              <linearGradient id="au-v-l" x1="0" x2="1"><stop offset="0" stop-color="#8A6614"/><stop offset=".7" stop-color="#D4AF37"/><stop offset="1" stop-color="#FFF3C4"/></linearGradient>
-              <linearGradient id="au-v-a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D4AF37" stop-opacity=".3"/><stop offset="1" stop-color="#D4AF37" stop-opacity="0"/></linearGradient></defs>
-              <path class="aire" d="M0,60 C18,58 26,48 40,50 S64,40 76,43 S98,30 112,34 S138,24 150,27 S176,16 190,20 S220,10 236,13 S270,5 300,3 L300,70 L0,70 Z"/>
-              <path class="ligne" pathLength="100" d="M0,60 C18,58 26,48 40,50 S64,40 76,43 S98,30 112,34 S138,24 150,27 S176,16 190,20 S220,10 236,13 S270,5 300,3"/>
-              <circle class="pt" cx="300" cy="3" r="3.5"/></svg>
-          </div>
+          <!-- Deux vraies cartes de Mes comptes (cptCarteHTML, en lecture seule, avec des comptes d'exemple : auCartes). -->
+          <div class="au-v-cartes" id="au-v-cartes"></div>
           <div class="au-v-flot f1"><i class="or">$</i><span><b>Payout reçu</b>Ajouté à la comptabilité</span></div>
           <div class="au-v-flot f2"><i class="ok">✓</i><span><b>Challenge validé</b>Topstep 100K · séance 11</span></div>
           <div class="au-v-flot f3"><i class="note">8</i><span><b>Discipline</b>Séance notée 8/10</span></div>
@@ -71610,6 +71604,25 @@ function auVitrine(){
     if(u)i.innerHTML='<img src="'+u+'" alt="">';
   });
 }
+/* Les cartes de la vitrine sont les vraies cartes de Mes comptes (demande de l'utilisateur : « reprends le vrai design des
+   cartes comptes, là ça n'y ressemble pas ») : cptCarteHTML les dessine en lecture seule à partir de deux comptes d'exemple
+   (un challenge en mode boss, un financé), chacun dans sa phase ; la vitrine les montre réduites (--k). */
+function auCartes(){
+  var h=document.getElementById('au-v-cartes');if(!h||h.childElementCount||typeof cptCarteHTML!=='function')return;
+  var j=function(k){var t=typeof parisNow==='function'?parisNow():new Date();t.setDate(t.getDate()-k);return typeof isoDay==='function'?isoDay(t):t.toISOString().slice(0,10)};
+  var jours=function(L,k0){return L.map(function(pl,i){return {date:j(k0-i),pl:pl,trades:3,winrate:pl>0?67:33,status:'validated',validated:true,score:7}})};
+  var data={accounting:{months:[],expenses:[],payouts:[]},rules:{challenge:[],funded:[]},accounts:{
+    'Apex 50K':{propFirm:'Apex',size:50000,phase:'challenge',state:'active',displayName:'Apex 50K',createdAt:j(20),
+      challenge:{target:3000,dailyTarget:600,daysCount:7,days:jours([420,-180,310,260,-90,380,240,350,450],13)},funded:{target:250,days:[]}},
+    'Lucid 50K':{propFirm:'Lucid',size:50000,phase:'funded',state:'active',displayName:'Lucid 50K',createdAt:j(60),passedAt:j(30),
+      challenge:{target:3000,dailyTarget:600,daysCount:5,days:jours([700,650,800,900],40)},funded:{target:250,days:jours([310,-120,280,190,240,-60,330,260],12)}}}};
+  var avant=typeof currentPhase!=='undefined'?currentPhase:null,out='';
+  [['Apex 50K','challenge'],['Lucid 50K','funded']].forEach(function(c){
+    try{currentPhase=c[1];var x=cptCarteHTML(c[0],data);if(x)out+='<div class="au-v-c"><div class="acc-cards">'+x+'</div></div>'}catch(e){}
+  });
+  if(avant!==null)currentPhase=avant;
+  h.innerHTML=out;
+}
 // Les chiffres de la carte défilent jusqu'à leur valeur.
 function auCompter(){
   var N=document.querySelectorAll('#au-vitrine [data-au-compte]'),t0=performance.now(),D=1700,R=900;
@@ -71632,7 +71645,7 @@ function auLaby(){
 (function(){
   var lo=document.getElementById('login-overlay');if(!lo)return;
   var vu=false;
-  function verifie(){var m=getComputedStyle(lo).display!=='none';if(m&&!vu){auVitrine();auCompter();requestAnimationFrame(auLaby)}vu=m}
+  function verifie(){var m=getComputedStyle(lo).display!=='none';if(m&&!vu){auVitrine();auCartes();auCompter();requestAnimationFrame(auLaby)}vu=m}
   addEventListener('resize',function(){if(vu)auLaby()},{passive:true});
   new MutationObserver(verifie).observe(lo,{attributes:true,attributeFilter:['style','class']});
   verifie();

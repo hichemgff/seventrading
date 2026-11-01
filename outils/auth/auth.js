@@ -115,6 +115,25 @@ function auVitrine(){
     if(u)i.innerHTML='<img src="'+u+'" alt="">';
   });
 }
+/* Les cartes de la vitrine sont les vraies cartes de Mes comptes (demande de l'utilisateur : « reprends le vrai design des
+   cartes comptes, là ça n'y ressemble pas ») : cptCarteHTML les dessine en lecture seule à partir de deux comptes d'exemple
+   (un challenge en mode boss, un financé), chacun dans sa phase ; la vitrine les montre réduites (--k). */
+function auCartes(){
+  var h=document.getElementById('au-v-cartes');if(!h||h.childElementCount||typeof cptCarteHTML!=='function')return;
+  var j=function(k){var t=typeof parisNow==='function'?parisNow():new Date();t.setDate(t.getDate()-k);return typeof isoDay==='function'?isoDay(t):t.toISOString().slice(0,10)};
+  var jours=function(L,k0){return L.map(function(pl,i){return {date:j(k0-i),pl:pl,trades:3,winrate:pl>0?67:33,status:'validated',validated:true,score:7}})};
+  var data={accounting:{months:[],expenses:[],payouts:[]},rules:{challenge:[],funded:[]},accounts:{
+    'Apex 50K':{propFirm:'Apex',size:50000,phase:'challenge',state:'active',displayName:'Apex 50K',createdAt:j(20),
+      challenge:{target:3000,dailyTarget:600,daysCount:7,days:jours([420,-180,310,260,-90,380,240,350,450],13)},funded:{target:250,days:[]}},
+    'Lucid 50K':{propFirm:'Lucid',size:50000,phase:'funded',state:'active',displayName:'Lucid 50K',createdAt:j(60),passedAt:j(30),
+      challenge:{target:3000,dailyTarget:600,daysCount:5,days:jours([700,650,800,900],40)},funded:{target:250,days:jours([310,-120,280,190,240,-60,330,260],12)}}}};
+  var avant=typeof currentPhase!=='undefined'?currentPhase:null,out='';
+  [['Apex 50K','challenge'],['Lucid 50K','funded']].forEach(function(c){
+    try{currentPhase=c[1];var x=cptCarteHTML(c[0],data);if(x)out+='<div class="au-v-c"><div class="acc-cards">'+x+'</div></div>'}catch(e){}
+  });
+  if(avant!==null)currentPhase=avant;
+  h.innerHTML=out;
+}
 // Les chiffres de la carte défilent jusqu'à leur valeur.
 function auCompter(){
   var N=document.querySelectorAll('#au-vitrine [data-au-compte]'),t0=performance.now(),D=1700,R=900;
@@ -137,7 +156,7 @@ function auLaby(){
 (function(){
   var lo=document.getElementById('login-overlay');if(!lo)return;
   var vu=false;
-  function verifie(){var m=getComputedStyle(lo).display!=='none';if(m&&!vu){auVitrine();auCompter();requestAnimationFrame(auLaby)}vu=m}
+  function verifie(){var m=getComputedStyle(lo).display!=='none';if(m&&!vu){auVitrine();auCartes();auCompter();requestAnimationFrame(auLaby)}vu=m}
   addEventListener('resize',function(){if(vu)auLaby()},{passive:true});
   new MutationObserver(verifie).observe(lo,{attributes:true,attributeFilter:['style','class']});
   verifie();
