@@ -2,7 +2,8 @@
 // 2026, plus les messages privés, plus les mentions du 23 octobre 2026, plus la suspension d'un membre du 25 octobre 2026)
 // dans l'émulateur Firestore de Google : les 50 scénarios des conversations, 18 sur les mentions et le Pass publié, 35 sur
 // la suspension d'un membre et ce que les admins effacent, puis 28 contrôles des règles d'avant (131 en tout) ; depuis le
-// 31 octobre 2026, le Pass : 77 sur le marché des traders (marche, marcheOffres) et 23 sur les clés secrètes (passCles), soit 231.
+// 31 octobre 2026, le Pass : 77 sur le marché des traders (marche, marcheOffres) et 23 sur les clés secrètes (passCles), soit 231 ;
+// depuis le 1er novembre 2026, 22 sur les salles de marché (posts/salle-…, sans règle nouvelle), soit 253.
 // Le jar cloud-firestore-emulator et @firebase/rules-unit-testing
 // s'installent hors du dépôt, comme pour conversations.mjs :
 //   java -jar cloud-firestore-emulator-v1.19.8.jar --host=127.0.0.1 --port=8095   puis   node complet.mjs 8095 [fichier]
@@ -321,6 +322,47 @@ console.log('— Le Pass : les clés secrètes (passCles)');
 }
 const nCles=ok+ko-nAvantCles;
 // Pass : fin des clés secrètes
-console.log((ok)+' scénarios passent, '+ko+' échouent ('+nConv+' sur les messages privés, '+nMen+' sur les mentions et le Pass, '+nSus+' sur la suspension d’un membre, '+nMk+' sur le marché des traders, '+nCles+' sur les clés secrètes du Pass, '+(ok+ko-nConv-nMen-nSus-nMk-nCles)+' sur les règles d’avant)');
+// Les salles de marché de la Communauté (1er novembre 2026, outils/communaute/salles.js) — sans règle nouvelle : la salle est une
+// publication d'identifiant fixe sans « cree » (créée une fois, par le premier qui entre), ses messages sont ses commentaires,
+// la présence est le vote du trader. Ces scénarios prouvent que les règles des posts et des commentaires le permettent, et
+// qu'une requête triée par « cree » (le Fil, le pupitre, les notifications) ne la rend jamais.
+const nAvantSal=ok+ko;
+console.log('— Les salles de marché (posts/salle-…)');
+{
+  const FAB=db('fabien'), SID='salle-2026-11-06-1430';
+  await env.withSecurityRulesDisabled(async ctx=>{const d=ctx.firestore();
+    await setDoc(doc(d,'suspensions','fabien'),{etat:'suspendu',le:now,par:'hichemgff@gmail.com',raison:'x',fin:0});
+    await setDoc(doc(d,'posts','pfil'),{uid:'carol',pseudo:'Carol',texte:'Une publication',img:false,cree:now,votes:{},nCom:0});
+  });
+  const salle=x=>Object.assign({uid:'alice',pseudo:'Alice',texte:'',img:false,votes:{},nCom:0,ouv:now,
+    salle:{v:1,id:SID,ts:now+18*60e3,ouvre:now-12*60e3,fin:now+78*60e3,nom:'CPI',ev:[{id:'s1',titre:'CPI m/m',pays:'USD',impact:'High',ts:now+18*60e3,prevu:'0.3%',prec:'0.3%'}]}},x||{});
+  const sans=(q,id)=>getDocs(q).then(r=>{if(r.docs.some(x=>x.id===id))throw new Error('la salle est dans la requête')});
+  await t('salle : savoir si elle existe (lire un document absent)',assertSucceeds(getDoc(doc(B,'posts',SID))));
+  await t('salle : la créer à son nom, sans « cree », votes vides, nCom à 0',assertSucceeds(setDoc(doc(A,'posts',SID),salle())));
+  await t('salle : un autre la recrée par-dessus',assertFails(setDoc(doc(B,'posts',SID),salle({uid:'bob',pseudo:'Bob'}))));
+  await t('salle : la créer au nom d’un autre',assertFails(setDoc(doc(B,'posts','salle-2026-11-06-2000'),salle({uid:'alice'}))));
+  await t('salle : la créer avec des votes',assertFails(setDoc(doc(B,'posts','salle-2026-11-07-1430'),salle({uid:'bob',votes:{bob:{s:now}}}))));
+  await t('salle : un membre suspendu ne l’ouvre pas',assertFails(setDoc(doc(FAB,'posts','salle-2026-11-08-1430'),salle({uid:'fabien'}))));
+  await t('salle : sa présence (votes.<soi>)',assertSucceeds(updateDoc(doc(A,'posts',SID),{'votes.alice':{s:now,p:'Alice'}})));
+  await t('salle : la présence d’un autre trader',assertSucceeds(updateDoc(doc(B,'posts',SID),{'votes.bob':{s:now,p:'Bob'}})));
+  await t('salle : écrire la présence d’un autre',assertFails(updateDoc(doc(B,'posts',SID),{'votes.alice':{s:now+5000,p:'Alice'}})));
+  await t('salle : changer son annonce',assertFails(updateDoc(doc(B,'posts',SID),{'salle.fin':now})));
+  await t('salle : partir (effacer sa présence)',assertSucceeds(updateDoc(doc(B,'posts',SID),{'votes.bob':deleteField()})));
+  await t('salle : un autre l’efface',assertFails(deleteDoc(doc(B,'posts',SID))));
+  await t('message : l’écrire à son nom',assertSucceeds(addDoc(collection(B,'posts',SID,'comments'),{uid:'bob',pseudo:'Bob',texte:'Prêts pour le CPI ?',cree:now})));
+  await t('message : l’écrire au nom d’un autre',assertFails(addDoc(collection(B,'posts',SID,'comments'),{uid:'alice',pseudo:'Alice',texte:'x',cree:now})));
+  await t('message : un membre suspendu',assertFails(addDoc(collection(FAB,'posts',SID,'comments'),{uid:'fabien',pseudo:'Fab',texte:'x',cree:now})));
+  await t('message : les lire en direct (triés par date)',assertSucceeds(getDocs(query(collection(C,'posts',SID,'comments'),orderBy('cree','desc'),limit(120)))));
+  await t('message : un visiteur ne les lit pas',assertFails(getDocs(query(collection(anon,'posts',SID,'comments'),orderBy('cree','desc'),limit(120)))));
+  let mid='';await env.withSecurityRulesDisabled(async ctx=>{const r=await addDoc(collection(ctx.firestore(),'posts',SID,'comments'),{uid:'alice',pseudo:'Alice',texte:'À plat',cree:now});mid=r.id});
+  await t('message : retirer celui d’un autre',assertFails(deleteDoc(doc(B,'posts',SID,'comments',mid))));
+  await t('message : retirer le sien',assertSucceeds(deleteDoc(doc(A,'posts',SID,'comments',mid))));
+  await t('le Fil (trié par « cree ») ne rend jamais la salle',assertSucceeds(sans(query(collection(B,'posts'),orderBy('cree','desc'),limit(120)),SID)));
+  await t('… ni les cinq dernières publications écoutées en direct',assertSucceeds(sans(query(collection(B,'posts'),orderBy('cree','desc'),limit(5)),SID)));
+  await t('… le mur de son créateur (par auteur) la rend : la page l’écarte (slEstSalle)',assertSucceeds(getDocs(query(collection(B,'posts'),where('uid','==','alice'),limit(300))).then(r=>{if(!r.docs.some(x=>x.id===SID))throw new Error('absente')})));
+}
+const nSal=ok+ko-nAvantSal;
+// fin des salles de marché
+console.log((ok)+' scénarios passent, '+ko+' échouent ('+nConv+' sur les messages privés, '+nMen+' sur les mentions et le Pass, '+nSus+' sur la suspension d’un membre, '+nMk+' sur le marché des traders, '+nCles+' sur les clés secrètes du Pass, '+nSal+' sur les salles de marché, '+(ok+ko-nConv-nMen-nSus-nMk-nCles-nSal)+' sur les règles d’avant)');
 await env.cleanup();
 process.exit(ko?1:0);

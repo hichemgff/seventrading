@@ -132,6 +132,13 @@ ST = ICI.parent / 'stats'
 css = css.replace(_resp, (ST / 'argent.css').read_text(encoding='utf-8') + (ST / 'marche-page.css').read_text(encoding='utf-8') + (ST / 'marche-strategie.css').read_text(encoding='utf-8') + _resp, 1)
 js = js + (ST / 'argent.js').read_text(encoding='utf-8') + (ST / 'marche-moteur.js').read_text(encoding='utf-8') + (ST / 'marche-page.js').read_text(encoding='utf-8') + (ST / 'marche-strategie.js').read_text(encoding='utf-8')
 
+# Les salles de marché de la Communauté (outils/communaute/salles.*, 1er novembre 2026) : une salle par annonce américaine forte
+# (le compte à rebours, le marché en direct, le mouvement mesuré, les chiffres, la discussion). Styles avant responsive.css ; code
+# après tous les modules de la Communauté (il enveloppe renderCommu, cmkAnnoncesHTML, notifLire, ntfContenu, notifAller, cmmEchap)
+# et avant les adresses (il enveloppe adrVue, adrVers et adrTitre une fois la page lue).
+css = css.replace(_resp, (CM / 'salles.css').read_text(encoding='utf-8') + _resp, 1)
+js = js + (CM / 'salles.js').read_text(encoding='utf-8')
+
 # Les adresses des sections (outils/adresses/adresses.js, 26 octobre 2026) : chaque écran a son adresse après le # (le bouton
 # retour revient à l'écran d'avant, un lien ou un rechargement rouvre la section). En tout dernier : il enveloppe la
 # navigation de tous les modules (switchView, les phases, la fiche, les rubriques, le Mode Trading, Ma stratégie…).
