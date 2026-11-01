@@ -272,8 +272,11 @@ nous c'est Apple… c'est pas les mêmes icônes », « même la FAQ c'est basiq
   (`<symbol>` + `<use>`, `sprite()`). Les produits gardent le symbole du menu de l'appli (`PRODUITS`, `SF_PROD`). Plus d'icône au trait.
 - **La tuile** grise d'iOS (`.tu`, comme `.ap-tu`) : menu Produit, feuille du téléphone, cartes produit, « Aussi dans Minotor »
   (avec le chevron), « Où que tu en sois » (les symboles des phases), « Tout, en détail ».
-- **« Tout, en détail »** (`fonctions()`) : la liste groupée des Réglages d'iOS de Mon profil (`.groupes` > `.groupe` > `.liste-ios`),
-  deux colonnes, les lignes qui arrivent une à une.
+- **« Tout, en détail »** (`fonctions()`) : **le sélecteur segmenté de l'appli** (pouce gris `#636366` qui glisse, flèches du clavier ;
+  `.seg-z` > `.seg` + `.seg-pan`, fin de `commun.js`) choisit le groupe ; les fonctions en trois colonnes (`.fn-grille` > `.fn`), sans
+  boîtes, le symbole au-dessus, un filet entre elles — comme les pages produit d'Apple. Choisi par l'utilisateur le 1er novembre 2026
+  parmi quatre maquettes (Bento, Sélecteur segmenté, Chapitres, Galerie) ; il avait écarté la liste groupée d'iOS (« pas fan »).
+  Un seul groupe (Discipline, Objectifs…) : pas de sélecteur. Sans JavaScript, tous les groupes s'affichent.
 - **La FAQ** (`faq()`, et à la main sur l'accueil et Tarifs) : le titre à gauche (collant), la liste groupée à droite, le chevron dans
   sa pastille qui tourne, la réponse qui s'ouvre en douceur (fin de `commun.js`).
 - **Les pièces** : plus d'instrument refait à la main ; de vrais morceaux de l'appli, capturés seuls sur fond transparent en double

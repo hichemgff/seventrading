@@ -547,24 +547,38 @@ footer{border-top:1px solid var(--line);padding:64px 0 44px;font-size:14px;color
 .autres a>.sf{width:13px;height:13px;margin-left:auto;color:rgba(235,235,245,.3);transition:transform .3s var(--doux)}
 .autres a:hover>.sf{transform:translateX(3px);color:rgba(235,235,245,.55)}
 
-/* « Tout, en détail » : la liste groupée d'iOS, deux colonnes */
-.details .tete-section{margin-bottom:clamp(28px,4vw,44px)}
-.groupes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,3.4vw,40px) 24px;align-items:start}
-@media (max-width:860px){.groupes{grid-template-columns:1fr}}
-.groupe-t{display:flex;flex-direction:column;gap:2px;padding:0 18px 10px}
-.groupe-t b{font-family:var(--display);font-size:21px;font-weight:700;letter-spacing:-.018em;color:var(--ink)}
-.groupe-t small{font-size:14px;color:rgba(235,235,245,.6)}
-.liste-ios{list-style:none;margin:0;padding:0;border-radius:22px;overflow:hidden;background:var(--verre);background-image:var(--voile);border:1px solid var(--filet);
-  -webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%)}
-.liste-ios li{position:relative;display:flex;align-items:flex-start;gap:14px;padding:13px 18px 14px 16px}
-.liste-ios li+li::before{content:"";position:absolute;top:0;right:0;left:60px;height:1px;background:#38383A;transform:scaleY(.5);transform-origin:top}
-.liste-ios .tu{margin-top:1px}
-.liste-ios li>span{min-width:0}
-.liste-ios b{display:block;font-size:16px;font-weight:600;letter-spacing:-.012em;color:#fff;line-height:1.3}
-.liste-ios em{display:block;font-style:normal;font-size:14px;line-height:1.45;color:rgba(235,235,245,.6);margin-top:3px}
-.groupe[data-anim] li{opacity:0;transform:translateY(10px);transition:opacity .7s var(--doux),transform .7s var(--doux);transition-delay:calc(var(--n,0)*55ms + 120ms)}
-.groupe[data-anim].vu li{opacity:1;transform:none}
-@media (prefers-reduced-motion:reduce){.groupe[data-anim] li{opacity:1;transform:none}}
+/* « Tout, en détail » : le sélecteur segmenté de l'appli (pouce gris) choisit le groupe ; les fonctions en trois colonnes, sans
+   boîtes, le symbole au-dessus, un filet entre elles. Sans JavaScript, tous les groupes restent affichés. */
+.details .tete-section{margin-bottom:clamp(26px,3.6vw,40px)}
+.seg-z{max-width:100%;overflow-x:auto;scrollbar-width:none;margin-bottom:14px}
+.seg-z::-webkit-scrollbar{display:none}
+.seg{position:relative;display:inline-grid;grid-auto-flow:column;grid-auto-columns:minmax(max-content,1fr);padding:2px;border-radius:9px;background:rgba(118,118,128,.24)}
+.seg button{position:relative;z-index:1;height:32px;padding:0 20px;font:inherit;font-size:14px;font-weight:500;letter-spacing:-.005em;color:#fff;background:none;border:0;
+  border-radius:7px;cursor:pointer;white-space:nowrap;transition:opacity .2s}
+.seg button[aria-selected="true"]{font-weight:600}
+.seg button:not([aria-selected="true"]):hover{opacity:.7}
+.seg button:focus-visible{outline:2px solid rgba(233,199,95,.6);outline-offset:-2px}
+.seg button+button::before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:1px;background:rgba(235,235,245,.16);transition:opacity .2s}
+.seg button[aria-selected="true"]::before,.seg button[aria-selected="true"]+button::before{opacity:0}
+.seg-pouce{position:absolute;z-index:0;top:2px;bottom:2px;left:0;width:0;border-radius:7px;background:#636366;
+  box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04);transition:transform .45s var(--doux),width .45s var(--doux)}
+.seg-sous{color:rgba(235,235,245,.55);font-size:15px;margin:0 0 30px}
+.seg-pan[hidden]{display:none}
+.seg-pan+.seg-pan{margin-top:48px}
+.seg-z~.seg-pan+.seg-pan{margin-top:0}
+.fn-grille{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 clamp(28px,4vw,52px)}
+@media (max-width:900px){.fn-grille{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.fn-grille{grid-template-columns:1fr}}
+.fn{padding:28px 0 34px;border-top:1px solid rgba(84,84,88,.5)}
+.fn>.sf{width:34px;height:34px;color:#fff;margin-bottom:18px}
+.fn h4{font-family:var(--display);font-size:20px;font-weight:700;letter-spacing:-.018em;line-height:1.25;margin:0 0 8px}
+.fn p{font-size:15.5px;line-height:1.5;color:rgba(235,235,245,.62);margin:0}
+.fn-grille[data-anim]{opacity:1;transform:none;filter:none}
+.fn-grille[data-anim] .fn{opacity:0;transform:translateY(14px);transition:opacity .8s var(--doux),transform .8s var(--doux);transition-delay:calc(var(--n,0)*60ms + 80ms)}
+.fn-grille[data-anim].vu .fn{opacity:1;transform:none}
+.seg-pan.entre .fn{animation:fn-entre .6s var(--doux) both;animation-delay:calc(var(--n,0)*40ms)}
+@keyframes fn-entre{from{opacity:0;transform:translateY(12px)}}
+@media (prefers-reduced-motion:reduce){.fn-grille[data-anim] .fn{opacity:1;transform:none}.seg-pan.entre .fn{animation:none}.seg-pouce{transition:none}}
 
 /* La FAQ : le titre à gauche, la liste groupée à droite ; une réponse s'ouvre en douceur (commun.js) */
 .faq-duo{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(32px,6vw,90px);align-items:start}

@@ -62,12 +62,20 @@ def rangees(*R): return '<section><div class="enveloppe">' + ''.join(R) + '</div
 def capt(img, alt): return '<div class="ecran grandit"><img src="/vente/img/%s.webp" alt="%s" loading="lazy" width="1440" height="900"></div>' % (img, alt)
 
 def fonctions(titre, groupes):
+    """« Tout, en détail » : le sélecteur segmenté de l'appli choisit le groupe (choix de l'utilisateur, 1er novembre 2026, proposition 2) ;
+    les fonctions en trois colonnes, sans boîtes, le symbole au-dessus, un filet entre elles (commun.js : .seg)."""
+    seg = len(groupes) > 1
     h = ('<section class="details"><div class="enveloppe"><div class="tete-section"><div class="sur-titre" data-anim>Tout, en détail</div>'
-         '<h2 data-mots>%s</h2></div><div class="groupes">' % titre)
-    for g, sous, L in groupes:
-        h += ('<div class="groupe" data-anim><div class="groupe-t"><b>%s</b>%s</div><ul class="liste-ios">' % (g, '<small>%s</small>' % sous if sous else '') +
-              ''.join('<li style="--n:%d">%s<span><b>%s</b><em>%s</em></span></li>' % (i, ic(k), t, d) for i, (k, t, d) in enumerate(L)) + '</ul></div>')
-    return h + '</div></div></section>'
+         '<h2 data-mots>%s</h2></div>' % titre)
+    if seg:
+        h += ('<div class="seg-z" data-anim><div class="seg" role="tablist" aria-label="Les fonctions, par groupe">' +
+              ''.join('<button type="button" role="tab" id="seg-%d" aria-controls="segp-%d" aria-selected="%s">%s</button>' % (i, i, 'true' if i == 0 else 'false', g)
+                      for i, (g, sous, L) in enumerate(groupes)) + '<i class="seg-pouce" aria-hidden="true"></i></div></div>')
+    for i, (g, sous, L) in enumerate(groupes):
+        h += ('<div class="seg-pan"%s>' % ((' role="tabpanel" id="segp-%d" aria-labelledby="seg-%d"' % (i, i)) if seg else '') +
+              ('<p class="seg-sous">%s</p>' % sous if sous else '') + '<div class="fn-grille" data-anim>' +
+              ''.join('<div class="fn" style="--n:%d">{{sf %s}}<h4>%s</h4><p>%s</p></div>' % (j, IC[k], t, d) for j, (k, t, d) in enumerate(L)) + '</div></div>')
+    return h + '</div></section>'
 
 def allume(t): return '<section><div class="enveloppe"><p class="allume">%s</p></div></section>' % t
 

@@ -230,3 +230,30 @@
     });
   });
 })();
+/* « Tout, en détail » : le sélecteur segmenté (le pouce glisse sous le groupe choisi, flèches du clavier comprises). */
+(function(){
+  'use strict';
+  [].forEach.call(document.querySelectorAll('.seg'),function(seg){
+    var B=[].slice.call(seg.querySelectorAll('[role=tab]')),pouce=seg.querySelector('.seg-pouce');
+    var P=B.map(function(b){return document.getElementById(b.getAttribute('aria-controls'))});
+    var cour=0;
+    function place(){var b=B[cour];pouce.style.width=b.offsetWidth+'px';pouce.style.transform='translateX('+b.offsetLeft+'px)'}
+    function va(i,clavier){
+      if(i===cour&&!clavier)return;
+      B.forEach(function(b,j){b.setAttribute('aria-selected',j===i?'true':'false');b.tabIndex=j===i?0:-1});
+      P.forEach(function(p,j){if(!p)return;p.hidden=j!==i;p.classList.toggle('entre',j===i);var g=p.querySelector('.fn-grille');if(g)g.classList.add('vu')});
+      cour=i;place();
+      var z=seg.parentElement;if(z&&z.scrollWidth>z.clientWidth){var b=B[i];z.scrollTo({left:b.offsetLeft-(z.clientWidth-b.offsetWidth)/2,behavior:'smooth'})}
+      if(clavier)B[i].focus();
+    }
+    B.forEach(function(b,i){
+      b.tabIndex=i===0?0:-1;
+      b.addEventListener('click',function(){va(i)});
+      b.addEventListener('keydown',function(e){var k=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(k){e.preventDefault();va((cour+k+B.length)%B.length,true)}});
+    });
+    P.forEach(function(p,j){if(p)p.hidden=j!==0});
+    pouce.style.transition='none';place();void pouce.offsetWidth;pouce.style.transition='';
+    window.addEventListener('resize',place);
+    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(place);
+  });
+})();
