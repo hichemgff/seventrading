@@ -43,6 +43,18 @@
 #st2 .st2-tt-t{cursor:help}
 #st2 .st2-tt-t:focus-visible{outline-offset:3px;border-radius:6px}
 #st2-tt .st2-tt-l{margin:1px 0 5px;color:rgba(245,245,247,.95)}
+/* Les deux signes (refonte, étape 5 — cahier §4.4), des classes que seul #st2 émet. Le souligné en pointillés : une définition
+   derrière ce mot (le dessin du dictionnaire au survol : la teinte des libellés à 45 %, plus net sous la souris ou au focus) ;
+   le ⓘ, gris, 15 px, posé dans le titre qui porte la bulle : une explication derrière ce titre. */
+#st2 .st2-def{text-decoration-line:underline;text-decoration-style:dotted;text-decoration-color:rgba(235,235,245,.45);
+  text-decoration-thickness:1.5px;text-underline-offset:3px;text-decoration-skip-ink:none;cursor:help}
+#st2 .st2-def:hover,#st2 .st2-def:focus-visible{text-decoration-color:rgba(235,235,245,.92)}
+#st2 span.st2-def[role="button"]{border-radius:4px}
+#st2 span.st2-def[role="button"]:focus-visible{outline:2px solid rgba(255,255,255,.6);outline-offset:2px}
+#st2 .st2-tt-t>svg.st2-pq,#st2 .st2-bl-h h3 .st2-tt-t>svg.st2-pq{display:inline-block;width:15px;height:15px;flex:none;margin:0 0 0 6px;vertical-align:-2px;color:#8E8E93}
+#st2 .st2-tt-t:hover>svg.st2-pq,#st2 .st2-tt-t:focus-visible>svg.st2-pq{color:#C7C7CC}
+#st2-tt .st2-tt-d{margin:1px 0 5px;color:rgba(237,237,240,.86)}
+#st2-tt .st2-tt-d b{font-weight:600;color:#fff}
 #st2-tt b.st2-eq{color:#FF9F43}
 /* les tons : t-pos (vert), t-neg (rouge), t-nul (orange, le zéro) — --t pour le texte, --te pour les éléments */
 #st2 .t-pos,#st2.t-pos .st2-nav{--t:48,209,88;--te:48,209,88;--tl:var(--st2-vl);--tp:var(--st2-vp)}
@@ -60,6 +72,8 @@
 #st2 .st2-sep{font-style:normal;color:var(--st2-mu2);font-weight:400}
 #st2 .st2-dl i,#st2 i.st2-up,#st2 i.st2-dn{font-style:normal;font-weight:650;white-space:nowrap}
 #st2 i.st2-eg{font-style:normal;color:var(--st2-mu);font-weight:600}
+/* (refonte, étape 4) Un écart sans dollar — points, profit factor, ratio, nombre — est gris : son sens se lit au libellé. */
+#st2 i.st2-ng{font-style:normal;font-weight:650;white-space:nowrap;color:#8E8E93}
 #st2 i.st2-nv{font-style:normal;display:inline-flex;align-items:center;height:18px;padding:0 7px;border-radius:999px;font-size:10.5px;font-weight:600;color:rgba(235,235,245,.72);background:#2C2C2E;border:0}
 #st2 .st2-dl-p{color:var(--st2-mu)}
 #st2 .st2-note{display:block;margin-top:12px;font-style:normal;font-size:11.5px;line-height:1.5;color:var(--st2-mu2)}
@@ -258,6 +272,8 @@ html.v2 #st2 .st2-nav button.on :is(span,em,i,small){color:inherit!important;bac
 #st2 .st2-ks .st2-dl b{font-weight:650;color:var(--st2-tx);white-space:nowrap}
 #st2 .st2-ks .st2-av{color:rgba(237,237,240,.45);font-weight:500}
 #st2 .st2-ks>div>span{font-size:11.5px;line-height:1.4;color:rgba(237,237,240,.5)}
+/* (refonte, étape 4) l'étiquette d'un chiffre clé, son nom en mots simples, juste sous sa valeur : un cran plus lisible */
+#st2 .st2-ks>div>span.st2-k-e{font-size:12px;color:rgba(235,235,245,.62)}
 #st2 .st2-ks>div>p.st2-k-l{margin:4px 0 0;font-size:12.5px;line-height:1.45;color:rgba(237,237,240,.78)}
 #st2 .st2-k-l b{font-weight:650}
 #st2 .st2-salle>.st2-ks4>div{padding:18px 20px 18px}
@@ -268,10 +284,6 @@ html.v2 #st2 .st2-nav button.on :is(span,em,i,small){color:inherit!important;bac
 #st2 .st2-k-rv{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
 #st2 .st2-k-rv small{white-space:normal}
 /* les dix dernières journées : de petites cases pleines aux coins arrondis */
-#st2 .st2-k-pips{display:flex;gap:3px}
-#st2 .st2-k-pips i{width:10px;height:10px;border-radius:3px;background:var(--st2-rbf);box-shadow:none!important}
-#st2 .st2-k-pips i.g{background:var(--st2-vbf)}
-#st2 .st2-k-pips i.z{background:var(--st2-of)}
 /* la période vide */
 #st2 .st2-salle.vide .st2-s-c{min-height:300px}
 #st2 .st2-salle .st2-vide-p{min-height:0;align-items:flex-start;text-align:left;padding:0;gap:10px;font-size:13.5px}
@@ -361,18 +373,12 @@ html.v2 #st2 .st2-nav button.on :is(span,em,i,small){color:inherit!important;bac
 #st2 .st2-pl .st2-ks>div{padding:14px 16px 15px}
 #st2 .st2-pl .st2-ks>div>dd{font-size:21px}
 /* le pied : la question d'avant, la suivante */
-#st2 .st2-rub-pied{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:20px;padding-top:16px;border-top:1px solid var(--st2-filet)}
-#st2 .st2-rp{display:inline-flex;align-items:center;gap:8px;max-width:48%;height:auto;min-height:38px;padding:6px 16px;white-space:normal;text-align:left;line-height:1.3}
-#st2 .st2-rp.n{margin-left:auto;text-align:right}
-#st2 .st2-rp>span[aria-hidden]{font-size:17px;line-height:1;color:rgba(235,235,245,.6)}
 
 /* ══ 4. Les blocs : la question, la conclusion, le graphique, le détail ══
    La matière des tuiles de l'edge (un verre plus discret dans la plaque), sans projecteur au survol. */
 #st2 .st2-blocs{display:flex;flex-direction:column;gap:14px;margin-top:18px;min-width:0}
 #st2 .st2-duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch;min-width:0}
 #st2 .st2-duo.seul{grid-template-columns:minmax(0,1fr)}
-#st2 .st2-grille{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start;min-width:0}
-#st2 .st2-grille>.large{grid-column:1/-1}
 #st2 .st2-enc{position:relative;background:var(--st2-enc-f);border:1px solid var(--st2-enc-b);border-radius:20px;padding:18px 18px 16px;min-width:0}
 #st2 .st2-puits{background:none;border:0}
 #st2 .st2-bl-h{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;min-width:0}
@@ -449,7 +455,6 @@ html.v2 #st2 .st2-nav button.on :is(span,em,i,small){color:inherit!important;bac
 #st2 .st2-co-rec-h{fill:none;stroke:#636366;stroke-width:1}
 #st2 .st2-co-rec{fill:none;stroke:#FF453A;stroke-width:2;stroke-linecap:round}
 /* la période d'avant : un fantôme en tirets gris pleins */
-#st2 .st2-co-gh{fill:none;stroke:#636366;stroke-width:1.5;stroke-dasharray:4 4}
 #st2 .st2-co-lab{position:absolute;inset:0;pointer-events:none}
 #st2 .st2-co-lab span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-size:11px;font-weight:650;border-radius:999px;padding:3px 9px}
 /* les étiquettes : des pastilles grises d'Apple ; le sommet en blanc, le recul (une perte) en rouge */
@@ -466,10 +471,6 @@ html.v2 #st2 .st2-nav button.on :is(span,em,i,small){color:inherit!important;bac
 #st2 .st2-vis .p{position:absolute;width:11px;height:11px;border-radius:50%;background:var(--st2-vp);border:2px solid #141416;transform:translate(-50%,-50%)}
 #st2 .st2-vis .p.baisse{background:var(--st2-rp)}
 #st2 .st2-vis .p.nul{background:var(--st2-op)}
-/* les jalons : des pastilles grises d'Apple au symbole blanc ($ payout, ✓ validé, ✕ cramé) */
-#st2 .st2-jals{position:relative;height:22px;margin:8px 8px 0 var(--gy)}
-#st2 .st2-jal{position:absolute;top:0;transform:translateX(-50%);min-width:20px;height:20px;padding:0 5px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;
-  font-size:10.5px;font-weight:700;cursor:default;color:#F4F4F6;background:#2C2C2E;border:0}
 #st2 .st2-ax{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--st2-mu2);padding:6px 8px 0 var(--gy)}
 #st2 .st2-ax span{white-space:nowrap}
 #st2 .st2-co-leg{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0 0 var(--gy);font-size:11.5px;color:var(--st2-mu)}
@@ -492,35 +493,6 @@ html.v2 #st2 .st2-nav button.on :is(span,em,i,small){color:inherit!important;bac
 #st2 .st2-bars:has(rect:hover) rect.n:not(:hover){fill:var(--st2-rh)}
 #st2 .st2-bars:has(rect:hover) rect.z:not(:hover){fill:var(--st2-oh)}
 #st2 .st2-bars rect:focus-visible{outline:none;stroke:#fff;stroke-width:1.5px}
-/* le recul, sous l'eau : chaque journée, l'écart du cumul à son plus haut (un filet gris plein) — des barres rouges
-   pleines qui descendent ; au survol, les autres passent à un rouge plein plus sombre */
-#st2 .st2-uw{margin-top:2px}
-#st2 .st2-uw-b{position:relative;display:flex;align-items:stretch;gap:2px;height:104px;border-top:1px solid #636366}
-#st2 .st2-uw-b.dense{gap:1px}
-#st2 .st2-uw-b>i{--uw:#FF453A;position:relative;flex:1 1 0;min-width:0;outline:none;border-radius:3px}
-#st2 .st2-uw-b>i.b{cursor:default}
-#st2 .st2-uw-b>i.b::before{content:'';position:absolute;left:12%;right:12%;max-width:18px;margin:0 auto;top:0;height:max(4px,var(--h));border-radius:1.5px 1.5px 4px 4px;background:var(--uw);transform-origin:50% 0;transition:background .15s}
-#st2 .st2-uw-b:has(>i.b:hover)>i.b:not(:hover){--uw:var(--st2-rh)}
-#st2 .st2-uw-b>i.b:focus-visible{background:rgba(255,255,255,.05)}
-#st2 .st2-uw-ax{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;font-size:11px;color:var(--st2-mu2)}
-#st2 .st2-uw-ax em{font-style:normal;color:var(--st2-mu)}
-/* la régularité : la bande des journées (un trait plein par journée, vert, rouge ou orange), la moitié centrale en
-   capsule grise, la médiane, le zéro en filet gris plein */
-#st2 .st2-rg{margin:2px 0 0}
-#st2 .st2-rg-z{position:relative;height:78px;border-radius:14px;background:#1C1C1E;border:0}
-#st2 .st2-rg-q{position:absolute;top:9%;bottom:9%;border-radius:9px;background:#2C2C2E;border:0}
-#st2 .st2-rg-0{position:absolute;top:5px;bottom:5px;width:1px;margin-left:-.5px;background:#636366}
-#st2 .st2-rg-m{position:absolute;top:9%;bottom:9%;width:2.5px;margin-left:-1.25px;border-radius:2px;background:#AEAEB2}
-#st2 .st2-rg-z>i:is(.g,.p,.z){position:absolute;width:3px;height:16px;margin:-8px 0 0 -1.5px;border-radius:1.5px}
-#st2 .st2-rg-z>i.g{background:#30D158}
-#st2 .st2-rg-z>i.p{background:#FF453A}
-#st2 .st2-rg-z>i.z{background:#FF9F43}
-#st2 .st2-rg-ax{display:flex;justify-content:space-between;margin-top:6px;font-size:11px;color:var(--st2-mu2)}
-#st2 .st2-se{margin-top:14px;padding-top:12px;border-top:1px solid var(--st2-filet)}
-#st2 .st2-se-t{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;font-size:12.5px;color:var(--st2-mu);margin-bottom:8px}
-#st2 .st2-se-t>b{font-size:13px;color:#EDEDF0;font-weight:650}
-#st2 .st2-se-t b{font-weight:650}
-#st2 .st2-se .st2-k-pips{flex-wrap:wrap}
 
 /* ══ 6. Edge : l'équation, les tuiles ══
    L'équation en tuiles neutres (le résultat un peu plus clair), puis six tuiles séparées (choix de l'utilisateur :
@@ -612,11 +584,6 @@ html.v2 #st2 .st2-nav button.on :is(span,em,i,small){color:inherit!important;bac
 #st2 .st2-se-nav{display:inline-flex;gap:6px}
 #st2 .st2-rond{width:36px;padding:0;justify-content:center;font-size:18px;line-height:1}
 #st2 .st2-rond[disabled]{opacity:.35}
-#st2 .st2-part-w{display:inline-flex;border-radius:999px}
-#st2 .st2-se-c{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(250px,1fr);gap:20px;align-items:stretch}
-#st2 .st2-se7{display:flex;flex-direction:column;min-width:0}
-#st2 .st2-se-c.vide .st2-se7{opacity:.6}
-#st2 .st2-se7 .st2-se-gr{height:214px}
 #st2 .st2-enc dl.st2-se-k{grid-template-columns:minmax(0,1fr);margin:0;align-content:stretch;border-radius:16px;overflow:hidden;background:rgba(0,0,0,.16);border:1px solid rgba(255,255,255,.07)}
 #st2 dl.st2-se-k>div{justify-content:center;padding:14px 16px}
 #st2 dl.st2-se-k>div>dd{font-size:21px}
@@ -688,7 +655,7 @@ html.v2 #st2 .st2-nav button.on :is(span,em,i,small){color:inherit!important;bac
 /* le classement : une liste groupée d'Apple — un bloc arrondi, des lignes séparées par un filet, le rang dans un disque
    gris, la règle et le détail en capsules de verre */
 #st2 .st2-err{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;border-radius:16px;overflow:hidden;background:var(--st2-enc-f);border:1px solid var(--st2-enc-b)}
-#st2 .st2-err-l{position:relative;display:grid;grid-template-columns:32px minmax(0,1fr) auto;grid-template-areas:"n c v" "n b b";gap:6px 14px;align-items:start;padding:13px 14px;background:none;border:0}
+#st2 .st2-err-l{position:relative;display:grid;grid-template-columns:32px minmax(0,1fr) auto;grid-template-areas:"n c v" "n b v";gap:6px 14px;align-items:start;padding:12px 14px;background:none;border:0}
 #st2 .st2-err-l+.st2-err-l::before{content:'';position:absolute;top:0;right:0;left:60px;height:1px;background:#38383A;transform:scaleY(.5);transform-origin:top;pointer-events:none}
 #st2 .st2-err-n{grid-area:n;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#FFFFFF;background:var(--st2-tuile);border:0}
 #st2 .st2-err-n svg{width:16px;height:16px}
@@ -704,7 +671,7 @@ html.v2 #st2 .st2-nav button.on :is(span,em,i,small){color:inherit!important;bac
 #st2 .st2-err-v em{font-style:normal;font-size:11px;line-height:1.35;color:var(--st2-mu);max-width:200px}
 #st2 .st2-err-b{grid-area:b;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 #st2 .st2-err-pied{margin-top:8px}
-#st2 h4.st2-err-h{margin:16px 0 8px}
+#st2 h4.st2-err-h{margin:12px 0 6px}
 /* les durées : deux pistes pleines, les gagnants en vert, les perdants en rouge */
 #st2 .st2-hb{display:flex;flex-direction:column;gap:8px;margin:0 0 14px}
 #st2 .st2-hb-l{display:grid;grid-template-columns:70px minmax(0,1fr) max-content;gap:10px;align-items:center;font-size:12.5px;color:var(--st2-tx)}
@@ -906,12 +873,11 @@ html.v2 #st2[data-casse] .st2-flash{box-shadow:var(--lg-arete,inset 0 1px 0 rgba
 #st2.st2-entree .st2-faire-g>.st2-ct:nth-child(2){animation-delay:.68s}
 #st2.st2-entree .st2-vi-e li{animation:st2-entre .6s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(.3s + var(--q,0)*90ms)}
 /* La rubrique : son contenu s'anime quand elle paraît (.vu), une fois (.fini l'arrête) */
-#st2 .st2-pl.vu:not(.fini) .st2-blocs>*,#st2 .st2-pl.vu:not(.fini) :is(.st2-duo,.st2-grille)>*{animation:st2-entre .6s cubic-bezier(.16,1,.3,1) both;animation-delay:.12s}
-#st2 .st2-pl.vu:not(.fini) .st2-blocs>:nth-child(2),#st2 .st2-pl.vu:not(.fini) :is(.st2-duo,.st2-grille)>:nth-child(2){animation-delay:.2s}
-#st2 .st2-pl.vu:not(.fini) .st2-blocs>:nth-child(n+3),#st2 .st2-pl.vu:not(.fini) :is(.st2-duo,.st2-grille)>:nth-child(n+3){animation-delay:.28s}
+#st2 .st2-pl.vu:not(.fini) .st2-blocs>*,#st2 .st2-pl.vu:not(.fini) :is(.st2-duo,.st2-rgs)>*{animation:st2-entre .6s cubic-bezier(.16,1,.3,1) both;animation-delay:.12s}
+#st2 .st2-pl.vu:not(.fini) .st2-blocs>:nth-child(2),#st2 .st2-pl.vu:not(.fini) :is(.st2-duo,.st2-rgs)>:nth-child(2){animation-delay:.2s}
+#st2 .st2-pl.vu:not(.fini) .st2-blocs>:nth-child(n+3),#st2 .st2-pl.vu:not(.fini) :is(.st2-duo,.st2-rgs)>:nth-child(n+3){animation-delay:.28s}
 #st2 .st2-pl.vu:not(.fini) .st2-co-l{stroke-dasharray:1;stroke-dashoffset:1;animation:st2-trait 1.3s cubic-bezier(.45,0,.2,1) .15s forwards}
-#st2 .st2-pl.vu:not(.fini) :is(.st2-co-rec,.st2-co-rec-h,.st2-co-gh,.st2-co-lab){animation:st2-fondu .8s ease .55s both}
-#st2 .st2-pl.vu:not(.fini) .st2-jal{animation:st2-point .45s cubic-bezier(.32,.72,0,1) both;animation-delay:calc(.6s + min(var(--q,0)*45ms,900ms))}
+#st2 .st2-pl.vu:not(.fini) :is(.st2-co-rec,.st2-co-rec-h,.st2-co-lab){animation:st2-fondu .8s ease .55s both}
 #st2 .st2-pl.vu:not(.fini) .st2-bars rect{transform-box:fill-box;animation:st2-barre .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d,0ms) + .1s)}
 #st2 .st2-pl.vu:not(.fini) .st2-bars rect.p{transform-origin:50% 100%}
 #st2 .st2-pl.vu:not(.fini) .st2-bars rect.n{transform-origin:50% 0}
@@ -919,8 +885,7 @@ html.v2 #st2[data-casse] .st2-flash{box-shadow:var(--lg-arete,inset 0 1px 0 rgba
 #st2 .st2-pl.vu:not(.fini) :is(.st2-ja-cr,.st2-ja-e){animation:st2-fondu .6s ease both;animation-delay:calc(.6s + var(--i,0)*70ms)}
 #st2 .st2-pl.vu:not(.fini) .st2-dg-c>i:is(.p,.n){animation:st2-dg .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d,0ms) + .1s)}
 #st2 .st2-pl.vu:not(.fini) :is(.st2-dv-p i:not(.z),.st2-ls-b i,.st2-cas-b i,.st2-pf-bar i,.st2-hb-p i,.st2-cs-p>i:is(.g,.o,.p),.st2-plage .r){animation:st2-large .8s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d,0ms) + .2s)}
-#st2 .st2-pl.vu:not(.fini) :is(.st2-uw-b>i.b,.st2-dll-b>i)::before{animation:st2-barre .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:.25s}
-#st2 .st2-pl.vu:not(.fini) .st2-rg-z>i:is(.g,.p,.z){animation:st2-fondu .5s ease both;animation-delay:.3s}
+#st2 .st2-pl.vu:not(.fini) .st2-dll-b>i::before{animation:st2-barre .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:.25s}
 #st2 .st2-pl.vu:not(.fini) .st2-ks>div{animation:st2-entre .55s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(.2s + var(--n,0)*60ms)}
 #st2 .st2-pl .st2-ks>div:nth-child(2){--n:1}
 #st2 .st2-pl .st2-ks>div:nth-child(3){--n:2}
@@ -963,18 +928,17 @@ html.v2-calme #st2 :is(.st2-sc .ligne,.st2-co-l){stroke-dasharray:none!important
 @media (max-width:1180px){
   #st2 .st2-b1{flex-wrap:wrap}
   #st2 .st2-jas{grid-template-columns:repeat(2,minmax(0,1fr))}
-  #st2 .st2-se-c{grid-template-columns:minmax(0,1fr);gap:16px}
   #st2 .st2-enc dl.st2-se-k{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
   #st2 .st2-eqn{flex-wrap:wrap}
   #st2 .st2-eq-t{flex:1 1 150px}
 }
 @media (max-width:980px){
-  #st2 .st2-duo,#st2 .st2-grille,#st2 .st2-duo2{grid-template-columns:minmax(0,1fr)}
+  #st2 .st2-duo,#st2 .st2-duo2{grid-template-columns:minmax(0,1fr)}
   #st2 .st2-faire-g{grid-template-columns:minmax(0,1fr)}
 }
 /* au doigt : des cibles d'au moins 40 px */
 @media (max-width:860px){
-  #st2 :is(.a2-btn,.a2-lien,.a2-rail button,.st2-nav button,.st2-rond,.st2-un,.st2-mx,.st2-mpil,.st2-det-b,.st2-rp){min-height:40px;height:auto}
+  #st2 :is(.a2-btn,.a2-lien,.a2-rail button,.st2-nav button,.st2-rond,.st2-un,.st2-mx,.st2-mpil,.st2-det-b){min-height:40px;height:auto}
   #st2 .st2-rond{width:40px}
   #st2 .st2-nav button{min-width:44px;justify-content:center}
   #st2 :is(.st2-ct-b,.st2-err-b) :is(.a2-lien,.st2-ct-mini){min-height:40px}
@@ -1013,9 +977,6 @@ html.v2-calme #st2 :is(.st2-sc .ligne,.st2-co-l){stroke-dasharray:none!important
   #st2 .st2-enc{padding:15px 12px 13px;border-radius:18px}
   #st2 .st2-bl-d{margin-left:0;width:100%}
   #st2 p.st2-lec{font-size:13.5px}
-  #st2 .st2-rub-pied{flex-direction:column;align-items:stretch}
-  #st2 .st2-rp{max-width:none;width:100%;justify-content:space-between}
-  #st2 .st2-rp.n{margin-left:0}
   #st2 .st2-b-courbe{--gy:44px}
   #st2 .st2-co-gr{height:230px}
   #st2 .st2-co-som,#st2 .st2-co-acc{display:none}
@@ -1039,8 +1000,6 @@ html.v2-calme #st2 :is(.st2-sc .ligne,.st2-co-l){stroke-dasharray:none!important
   #st2 .st2-dv-l{grid-area:l}
   #st2 .st2-dv>b{grid-area:v;min-width:0;align-self:start}
   #st2 .st2-dv-p{grid-area:p}
-  #st2 .st2-se7 .st2-se-gr{height:180px}
-  #st2 .st2-se-c.vide .st2-vide-c{min-height:0;padding:14px 10px 4px}
   #st2 .st2-jw-l i{display:none}
   #st2 .st2-dg{padding:14px 4px 12px 44px;height:200px}
   #st2 .st2-dg-y{top:14px;bottom:12px;width:38px}
@@ -1100,6 +1059,8 @@ html.v2-calme #st2 :is(.st2-sc .ligne,.st2-co-l){stroke-dasharray:none!important
    Une case par jour : quatre paliers de vert et de rouge pleins (le vert et le rouge d'Apple mêlés au noir de la plaque :
    des couleurs opaques, jamais une transparence), l'orange d'une journée à l'équilibre, le gris d'un jour sans séance. */
 #st2 .st2-carte{display:flex;flex-direction:column;gap:12px;margin-top:16px;min-width:0;container-type:inline-size;container-name:st2h}
+/* (la règle du dessus vise la grille ; la plaque de la carte porte la même classe : elle garde l'écart des autres parties) */
+#st2 section.st2-carte{margin-top:0}
 #st2 .st2-hg{display:grid;grid-template-columns:64px repeat(var(--c),minmax(0,1fr)) minmax(112px,max-content);gap:6px;min-width:0}
 #st2 .st2-hr,#st2 .st2-hmo{display:contents}
 #st2 .st2-hmo>span{grid-column:1/-1;padding:10px 2px 2px;font-size:11.5px;font-weight:650;letter-spacing:.05em;text-transform:uppercase;color:rgba(235,235,245,.5)}
@@ -1127,12 +1088,10 @@ html.v2-calme #st2 :is(.st2-sc .ligne,.st2-co-l){stroke-dasharray:none!important
 #st2 .st2-hn>b:not(.st2-up):not(.st2-dn):not(.st2-eq){color:rgba(235,235,245,.42)}
 #st2 .st2-hjs{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
 #st2 .st2-hj{font-style:normal;display:inline-flex;align-items:center;height:18px;padding:0 7px;border-radius:999px;font-size:10.5px;font-weight:650;background:#2C2C2E;color:rgba(235,235,245,.75);white-space:nowrap}
-#st2 .st2-hj.pay,#st2 .st2-hj.val{color:#30D158}
-#st2 .st2-hj.cra{color:#FF453A}
+/* (refonte, étape 4 — cahier §8 : le vert et le rouge ne disent que de l'argent) un payout, un validé, un cramé : des mots, en gris */
 /* la ligne « Par jour » : les journées vertes et rouges de chaque jour de la semaine, et leur net */
 #st2 .st2-hp>*{margin-top:6px;padding-top:8px;border-top:1px solid var(--st2-filet)}
 #st2 .st2-hpc{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:default;border-radius:8px}
-#st2 .st2-hpv{display:flex;gap:8px;font-size:12.5px;font-weight:650}
 #st2 .st2-hpc small{font-size:11px;font-weight:600}
 #st2 .st2-hpc small:not(.st2-up):not(.st2-dn){color:rgba(235,235,245,.5)}
 #st2 .st2-hnt>b{font-size:14.5px}
@@ -1144,18 +1103,254 @@ html.v2-calme #st2 :is(.st2-sc .ligne,.st2-co-l){stroke-dasharray:none!important
 #st2 .st2-hleg-j{display:inline-flex;gap:4px;margin-left:auto}
 #st2 .st2-hplus{align-self:flex-start;display:inline-flex;align-items:center;gap:8px}
 #st2 .st2-hplus[aria-expanded="true"] .st2-det-ch{transform:rotate(180deg)}
-/* une carte étroite : les montants quittent les cases (la bulle les dit), les cases se resserrent */
+/* une carte étroite : les cases se resserrent et gardent leur montant court (refonte, étape 2 : « +$1.3k », 11 px gras) */
 @container st2h (max-width:640px){
   #st2 .st2-hg{grid-template-columns:44px repeat(var(--c),minmax(0,1fr)) minmax(64px,max-content);gap:4px}
   #st2 .st2-hc{height:40px;border-radius:8px}
   #st2 .st2-hg{gap:3px}
-  #st2 .st2-hc b{display:none}
+  #st2 .st2-hc b{font-size:11px;padding:0 1px;letter-spacing:-.03em}
   #st2 .st2-hw{font-size:11px}
   #st2 .st2-hn>b{font-size:12px}
   #st2 .st2-hj{height:16px;padding:0 5px;font-size:9.5px}
-  #st2 .st2-hpv{gap:4px;font-size:11.5px}
   #st2 .st2-hleg-j{margin-left:0}
 }
 @media (max-width:860px){
   #st2 .st2-hplus{min-height:40px}
+}
+
+/* ══ La nouvelle ordonnance (refonte des statistiques, étape 2, 31 octobre 2026) ══
+   Des classes que seul « Mes trades » émet (st2-tete-d, st2-dk2, st2-dk-a, st2-s-mot.bas, st2-poche, st2-hsem, st2-pc-…,
+   st2-pf2-…, st2-eqm…, st2-se-k2…) : swsStyles recopie pour #sws chaque règle qui nomme #st2, et le Swing n'en émet aucune. */
+/* L'en-tête de l'ordinateur : le titre, « Mes trades · Le marché », « Réel · Démo » à droite ; il ne colle pas */
+#st2 .st2-tete-d{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;min-width:0;padding:0 6px}
+#st2 .st2-tete-d>.jd-monde{margin-left:auto;flex:0 0 auto}
+/* la barre collée en deux rangées : la période, puis le sommaire */
+#st2 .st2-dk2>.st2-barre{padding:5px 8px}
+#st2 .st2-dk-a{display:flex;align-items:center;justify-content:center;gap:10px;min-width:0}
+#st2 .st2-dk2 .st2-nav{margin-top:4px}
+/* le mot géant de la période : en bas de la colonne de gauche, coupé par le bord du haut du pupitre (plus derrière la courbe) ;
+   sa taille suit son nombre de lettres (--n) pour tenir dans la colonne */
+#st2 .st2-s-c:has(>.st2-s-mot.bas){overflow:hidden}
+#st2 .st2-s-c:has(>.st2-s-mot.bas)>:not(.st2-s-mot){position:relative;z-index:1}
+#st2 .st2-s-mot.bas{left:24px;right:auto;top:auto;bottom:0;transform:translateY(36%);font-size:min(112px,calc(440px / (var(--n,8) * .58)))}
+@media (max-width:640px){#st2 .st2-s-mot.bas{display:none}}
+/* (un pupitre d'une seule colonne le poserait sous la courbe : il se cache aussi) */
+@container st2s (max-width:900px){#st2 .st2-s-mot.bas{display:none}}
+/* « Dans ta poche » : une capsule grise d'Apple ; seul le montant prend sa couleur ; un clic mène à « Ton argent réel » */
+#st2 button.st2-poche{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:8px;min-height:30px;padding:4px 11px 4px 13px;border-radius:999px;cursor:pointer;
+  font-size:12.5px;font-weight:600;color:rgba(235,235,245,.78);background:#2C2C2E;border:0;transition:background .2s}
+#st2 button.st2-poche>b{font-size:14px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+#st2 button.st2-poche>svg{width:13px;height:13px;color:rgba(235,235,245,.5)}
+#st2 button.st2-poche:hover{background:#3A3A3C}
+#st2 button.st2-poche:focus-visible{outline:2px solid rgba(255,255,255,.6);outline-offset:2px}
+@media (max-width:860px){#st2 button.st2-poche{min-height:40px}}
+/* la plus grosse baisse, dans la légende de la courbe : un trait rouge plein, comme son marqueur */
+#st2 .st2-ve-r{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin-top:6px;min-width:0}
+#st2 .st2-ve-r>h2.st2-ve-v{margin:0}
+#st2 .st2-sc-leg .rec i{width:3px;height:11px;border-radius:1px;background:#FF453A}
+#st2:is(.st2-entree,.st2-trace) #st2-verdict .st2-sc :is(.st2-co-rec,.st2-co-rec-h){animation:st2-fondu .8s ease .9s both}
+
+/* La carte des séances, complétée : le total des semaines en boutons (la semaine montrée à peine éclairée), « Par jour de la
+   semaine », la légende et ses bornes en clair, le point des jalons */
+#st2 button.st2-hsem{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:flex-end;min-height:30px;padding:2px 9px;margin-right:-9px;border-radius:999px;cursor:pointer;transition:background .18s}
+#st2 button.st2-hsem>b{font-size:13.5px;font-weight:650;white-space:nowrap}
+#st2 button.st2-hsem:hover{background:#2C2C2E}
+#st2 button.st2-hsem.on{background:#3A3A3C}
+#st2 button.st2-hsem:focus-visible{outline:2px solid #fff;outline-offset:1px}
+#st2 .st2-hr.on>.st2-hw{color:#F4F4F6}
+#st2 .st2-hmo.st2-hpt>span{margin-top:6px;padding-top:10px;border-top:1px solid var(--st2-filet)}
+#st2 .st2-hp>*{margin-top:0;padding-top:2px;border-top:0}
+#st2 .st2-hpc{gap:3px}
+#st2 .st2-hpc>b{font-size:13.5px;font-weight:650;white-space:nowrap}
+#st2 .st2-hpc>small{font-size:11px;font-weight:500;white-space:nowrap;color:rgba(235,235,245,.5)}
+#st2 .st2-hleg{align-items:flex-start;gap:10px 22px}
+#st2 .st2-hleg-c{display:flex;flex-direction:column;gap:5px;width:min(100%,380px);flex:0 1 auto}
+#st2 .st2-hleg-p{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:3px}
+#st2 .st2-hleg-p .st2-hc{display:block;width:auto;height:12px;flex:none;border-radius:3px}
+#st2 .st2-hleg-b{position:relative;height:14px}
+#st2 .st2-hleg-b>span{position:absolute;top:0;margin:0;transform:translateX(-50%);font-size:10.5px;line-height:14px;white-space:nowrap;color:rgba(235,235,245,.55)}
+#st2 .st2-hleg-j{display:inline-flex;align-items:center;gap:7px;margin:0;font-size:11.5px;color:rgba(235,235,245,.55)}
+#st2 .st2-hleg-pt{display:inline-block;flex:0 0 auto;width:8px;height:8px;border-radius:50%;background:#fff;border:1.5px solid #1C1C1E}
+@container st2h (max-width:640px){
+  #st2 .st2-hpc>small{display:none}
+  #st2 .st2-hpc>b,#st2 button.st2-hsem>b{font-size:11.5px}
+  #st2 button.st2-hsem{padding:2px 6px;margin-right:-6px}
+}
+@media (max-width:860px){#st2 button.st2-hsem{min-height:40px;min-width:40px}}
+/* Ta semaine : une bande compacte sous la carte */
+#st2 .st2-sem-b .st2-se-nav{margin-right:4px}
+#st2 .st2-sem-b dl.st2-se-k2{margin-top:10px}
+#st2 .st2-sem-b dl.st2-se-k2>div{padding:8px 14px 9px}
+#st2 .st2-sem-b dl.st2-se-k2>div>dd{font-size:19px}
+/* Ta semaine (refonte, étape 3) : à l'ordinateur, une bande — son nom, la semaine montrée, ‹ › et « Partager » sur une ligne,
+   ses trois chiffres dessous. L'en-tête s'efface dans la grille du bloc (display:contents) : l'ordre du document ne change pas. */
+@media (min-width:861px){
+  #st2 .st2-sem-b{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:14px;align-items:center;padding:0;background:none;border:0;border-radius:0}
+  #st2 .st2-sem-b>.st2-bl-h{display:contents}
+  #st2 .st2-sem-b>.st2-bl-h>h3{grid-column:1;grid-row:1}
+  #st2 .st2-sem-b>p.st2-lec{grid-column:2;grid-row:1;margin:0;color:rgba(237,237,240,.72)}
+  #st2 .st2-sem-b>.st2-bl-h>.st2-bl-d{grid-column:3;grid-row:1}
+  #st2 .st2-sem-b>:is(dl.st2-se-k2,.st2-mini-p){grid-column:1/-1;grid-row:2}
+}
+/* Ta régularité : trois lignes, sans bande */
+#st2 ul.st2-rg-l{margin:12px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px}
+#st2 ul.st2-rg-l>li{font-size:13px;line-height:1.5;color:rgba(237,237,240,.78)}
+#st2 ul.st2-rg-l b:not(.st2-up):not(.st2-dn){color:#F4F4F6;font-weight:650}
+
+/* Tes comptes, un par un : une liste groupée d'Apple par phase, des lignes séparées par un filet */
+#st2 .st2-pcs{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+#st2 h4.st2-pc-h{display:flex;align-items:center;gap:7px;margin:0 0 5px 4px;font-size:11.5px;font-weight:650;letter-spacing:.05em;text-transform:uppercase;color:rgba(235,235,245,.5)}
+#st2 ul.st2-pc-l{margin:0;padding:0;list-style:none;border-radius:16px;overflow:hidden;background:#141416;border:1px solid var(--st2-enc-b)}
+#st2 li.st2-pc-r{display:grid;grid-template-columns:32px minmax(0,1fr) auto auto auto;align-items:center;gap:12px;min-height:46px;padding:6px 14px}
+#st2 li.st2-pc-r+li.st2-pc-r{border-top:1px solid var(--st2-filet)}
+#st2 .st2-pc-n{display:flex;flex-direction:column;gap:2px;min-width:0}
+#st2 .st2-pc-n>b{font-size:14px;font-weight:650;color:#F4F4F6;overflow-wrap:anywhere}
+#st2 .st2-pc-n>em{font-style:normal;font-size:11.5px;line-height:1.35;color:var(--st2-mu)}
+#st2 b.st2-pc-v{min-width:84px;text-align:right;font-size:15px;font-weight:650;white-space:nowrap}
+#st2 b.st2-pc-v:not(.st2-up):not(.st2-dn){color:rgba(235,235,245,.42)}
+#st2 .st2-pc-e{justify-self:end;white-space:nowrap}
+#st2 button.st2-pc-f{min-height:30px;padding:0 13px;font-size:12.5px}
+@media (max-width:860px){#st2 button.st2-pc-f{min-height:40px}}
+#st2 .st2-pc-pied{display:flex;justify-content:center;margin-top:8px}
+@media (max-width:640px){
+  #st2 li.st2-pc-r{grid-template-columns:32px minmax(0,1fr) auto;grid-template-areas:"lg nm v" "lg e f";row-gap:6px;padding:10px 12px}
+  #st2 li.st2-pc-r>.jd-flogo{grid-area:lg;align-self:start}
+  #st2 li.st2-pc-r>.st2-pc-n{grid-area:nm}
+  #st2 li.st2-pc-r>b.st2-pc-v{grid-area:v;min-width:0}
+  #st2 li.st2-pc-r>.st2-pc-e{grid-area:e;justify-self:start}
+  #st2 li.st2-pc-r>button.st2-pc-f{grid-area:f;justify-self:end}
+}
+/* ce que deviennent tes comptes, côte à côte avec ta perte max du jour : la ligne de la période sous les anneaux */
+#st2 .st2-duo .st2-rings{flex-wrap:nowrap;justify-content:space-around;gap:8px}
+#st2 .st2-duo .st2-ring{flex:1 1 0;max-width:34%;padding:6px 4px 8px}
+#st2 .st2-duo .st2-ring-g{--ap-an-w:100px}
+#st2 .st2-duo .st2-ring-g .ap-an-c b{font-size:20px}
+#st2 .st2-duo .st2-ring-g .ap-an-c b.st2-ring-n{font-size:23px}
+#st2 .st2-duo .st2-ring-l{font-size:12.5px}
+#st2 .st2-duo .st2-ring em{font-size:11px}
+#st2 p.st2-iss-per{margin:10px 0 0;text-align:center;font-size:12.5px;color:var(--st2-mu)}
+/* Par prop firm : deux colonnes, le P&L de trading et l'argent réel ; une liste groupée d'Apple */
+#st2 .st2-pf2s{margin-top:12px}
+#st2 .st2-pf2-h,#st2 .st2-pf2-r{display:grid;grid-template-columns:32px minmax(0,1fr) minmax(110px,auto) minmax(200px,auto);align-items:center;gap:12px}
+#st2 .st2-pf2-h{padding:0 14px 6px;font-size:11px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:rgba(235,235,245,.5)}
+#st2 .st2-pf2-h>span:first-child{grid-column:1/3}
+#st2 .st2-pf2-h>span:nth-child(n+2){text-align:right}
+#st2 .st2-pf2-l{border-radius:16px;overflow:hidden;background:#141416;border:1px solid var(--st2-enc-b)}
+#st2 .st2-pf2-r{min-height:56px;padding:10px 14px;cursor:default;outline:none}
+#st2 .st2-pf2-r+.st2-pf2-r{border-top:1px solid var(--st2-filet)}
+#st2 .st2-pf2-r:focus-visible{outline:2px solid rgba(255,255,255,.6);outline-offset:-2px}
+#st2 .st2-pf2-n{display:flex;flex-direction:column;gap:2px;min-width:0}
+#st2 .st2-pf2-n>b{font-size:14px;font-weight:650;color:#F4F4F6;overflow-wrap:anywhere}
+#st2 .st2-pf2-n>em{font-style:normal;font-size:11.5px;color:var(--st2-mu)}
+#st2 :is(.st2-pf2-t,.st2-pf2-a){display:flex;flex-direction:column;align-items:flex-end;gap:2px;min-width:0;text-align:right}
+#st2 :is(.st2-pf2-t,.st2-pf2-a)>b{font-size:15px;font-weight:650;white-space:nowrap}
+#st2 :is(.st2-pf2-t,.st2-pf2-a)>b:not(.st2-up):not(.st2-dn){color:rgba(235,235,245,.42)}
+#st2 :is(.st2-pf2-t,.st2-pf2-a)>em{font-style:normal;font-size:11px;color:var(--st2-mu);white-space:nowrap}
+#st2 .st2-pf2-c{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+@media (max-width:640px){
+  #st2 .st2-pf2-h{display:none}
+  #st2 .st2-pf2-r{grid-template-columns:32px minmax(0,1fr) minmax(0,1fr);grid-template-areas:"lg nm nm" "lg t a";row-gap:8px;padding:10px 12px}
+  #st2 .st2-pf2-r>.jd-flogo{grid-area:lg;align-self:start}
+  #st2 .st2-pf2-r>.st2-pf2-n{grid-area:nm}
+  #st2 .st2-pf2-r>.st2-pf2-t{grid-area:t;align-items:flex-start;text-align:left}
+  #st2 .st2-pf2-r>.st2-pf2-a{grid-area:a}
+  #st2 :is(.st2-pf2-t,.st2-pf2-a)>em{white-space:normal}
+  #st2 .st2-pf2-c{position:static!important;width:auto;height:auto;margin:0;overflow:visible;clip:auto;white-space:normal}
+}
+
+/* L'équation de ton edge, écrite en mots : deux produits et leur apport en dollars, puis le résultat ; sur une ligne dès 861 px */
+#st2 .st2-eqm{display:flex;align-items:stretch;flex-wrap:wrap;gap:10px;margin-top:12px;min-width:0}
+#st2 :is(.st2-eqm-p,.st2-eqm-r){display:flex;flex-direction:column;justify-content:center;gap:6px;min-width:0;padding:12px 14px;border-radius:16px;cursor:default;outline:none;
+  background:var(--st2-enc-f);border:1px solid var(--st2-enc-b)}
+#st2 .st2-eqm-p{flex:1 1 240px}
+#st2 .st2-eqm-r{flex:0 0 auto;align-items:flex-end;min-width:118px}
+#st2 .st2-eqm-t{font-size:13.5px;line-height:1.5;color:rgba(237,237,240,.78)}
+#st2 .st2-eqm-t b{font-size:17px;font-weight:700;white-space:nowrap}
+#st2 .st2-eqm-t b:not(.st2-up):not(.st2-dn){color:#F4F4F6}
+#st2 .st2-eqm-t i{font-style:normal;padding:0 2px;color:var(--st2-mu2)}
+#st2 .st2-eqm-p>em{font-style:normal;font-size:13px;font-weight:650;white-space:nowrap}
+#st2 .st2-eqm-p>em:not(.st2-up):not(.st2-dn){color:var(--st2-mu)}
+#st2 i.st2-eqm-o{align-self:center;font-style:normal;font-size:22px;line-height:1;color:var(--st2-mu2)}
+#st2 .st2-eqm-r>b{font-size:26px;font-weight:700;letter-spacing:-.025em;white-space:nowrap}
+#st2 .st2-eqm-r>span{font-size:12px;color:var(--st2-mu)}
+#st2 :is(.st2-eqm-p,.st2-eqm-r):focus-visible{outline:2px solid rgba(255,255,255,.6);outline-offset:2px}
+@media (min-width:861px){#st2 .st2-eqm{flex-wrap:nowrap}}
+/* au téléphone, l'équation se pose en colonne, son signe entre deux lignes */
+@media (max-width:860px){
+  #st2 .st2-eqm{flex-direction:column;align-items:stretch;gap:4px}
+  #st2 .st2-eqm-p{flex:0 0 auto}
+  #st2 i.st2-eqm-o{align-self:flex-start;margin-left:16px;font-size:18px}
+  #st2 .st2-eqm-r{flex-direction:row;align-items:baseline;justify-content:flex-start;gap:8px}
+  #st2 .st2-eqm-r>b{font-size:22px}
+}
+/* Jour après jour (Argent réel), à côté de « Où va ton argent » : une courbe plus basse, à la proportion de sa colonne */
+#st2 .st2-rgs>.sta-renta .sta-gr{height:184px}
+#st2 .st2-rgs>.sta-renta .sta-bz{height:52px}
+/* Du brut au net : la chaîne sur une ligne à l'ordinateur (des maillons plus serrés) ; le meilleur et le pire trade dessous */
+@media (min-width:1181px){
+  #st2 #st2-b-frais .st2-cas-n{gap:10px}
+  #st2 #st2-b-frais .st2-cas-n>i{font-size:17px;padding-top:20px}
+  #st2 #st2-b-frais .st2-cas-n>div{max-width:190px}
+  #st2 #st2-b-frais .st2-cas-n b{font-size:24px}
+  #st2 #st2-b-frais .st2-cas-n .net b{font-size:27px}
+}
+/* Du brut au net : le meilleur et le pire trade, sous la chaîne */
+#st2 dl.st2-fr-bp{margin-top:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* ══ Les trois niveaux (refonte, étape 3) : le rang replié ══
+   Une lecture du niveau 3 (« Pourquoi ? ») ou une lecture secondaire du niveau 2 : sa question en bouton — l'icône, le titre,
+   le chevron —, à côté le ⓘ de son explication et sa pastille d'échantillon, sa réponse en vue, son corps replié. Le bouton
+   s'étend sur toute la rangée de l'en-tête (::after) sans couvrir le ⓘ ni la pastille ; fermé, tout le rang s'ouvre d'un clic
+   (st2Brancher). Deux rangs par rangée dès 1 100 px (.st2-rgs) ; un rang ouvert reste dans sa colonne. Des classes que seul
+   #st2 émet (st2-repli, st2-rg-*, st2-rgs, st2-pq-s, st2-vides, st2-duo-rg) : le Swing ne les reçoit jamais. */
+#st2 .st2-rgs{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:stretch;min-width:0}
+#st2 .st2-rgs:has(>.ouv){align-items:start}
+@media (min-width:1100px){
+  #st2 .st2-rgs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #st2 .st2-rgs>:only-child{grid-column:1/-1}
+}
+#st2 .st2-duo.st2-duo-rg{align-items:start}
+@media (max-width:1099px){#st2 .st2-duo.st2-duo-rg{grid-template-columns:minmax(0,1fr)}}
+#st2 .st2-repli{padding:11px 18px 12px;container:st2rg/inline-size;transition:background-color .2s ease}
+#st2 .st2-repli:not(.ouv){cursor:pointer}
+#st2 .st2-repli:not(.ouv):hover{background:rgba(255,255,255,.06)}
+#st2 .st2-repli>.st2-bl-h{position:relative;padding-right:30px;min-height:22px}
+#st2 .st2-repli>.st2-bl-h>h3{flex:0 1 auto;max-width:calc(100% - 32px)}
+#st2 .st2-repli>.st2-bl-h>:not(h3){position:relative;z-index:1}
+#st2 .st2-rg-b{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:9px;min-width:0;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;line-height:inherit;border-radius:8px}
+#st2 .st2-rg-t{min-width:0}
+#st2 .st2-rg-b::after{content:'';position:absolute;inset:-11px -18px -4px;border-radius:20px 20px 10px 10px}
+#st2 .st2-rg-b:focus-visible{outline:none}
+#st2 .st2-rg-b:focus-visible::after{outline:2px solid rgba(255,255,255,.72);outline-offset:-2px}
+#st2 .st2-rg-ch{position:absolute;right:6px;top:5px;width:8px;height:8px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;color:rgba(235,235,245,.5);
+  transform:rotate(45deg);transition:transform .25s cubic-bezier(.3,1.4,.5,1),color .2s}
+#st2 .st2-rg-b[aria-expanded="true"] .st2-rg-ch{transform:translateY(4px) rotate(-135deg)}
+#st2 .st2-repli:hover .st2-rg-ch,#st2 .st2-rg-b:focus-visible .st2-rg-ch{color:#F4F4F6}
+#st2 .st2-repli>p.st2-lec{margin:4px 0 0;line-height:1.45}
+#st2 .st2-repli>.st2-rg-c{margin-top:16px}
+#st2 .st2-repli.st2-rg-in>.st2-rg-c{animation:st2-entre .45s cubic-bezier(.16,1,.3,1) both}
+#st2 .st2-rg-d{margin:0 0 10px auto}
+#st2 .st2-rg-det{margin-top:12px}
+/* le ⓘ d'un rang, à côté de son bouton : il porte la bulle de l'explication */
+#st2 .st2-pq-s{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-left:-4px;border-radius:50%;color:#8E8E93;cursor:help;outline:none;flex:0 0 auto}
+#st2 .st2-pq-s:hover{color:#C7C7CC}
+#st2 .st2-pq-s:focus-visible{outline:2px solid rgba(255,255,255,.72);outline-offset:1px}
+#st2 svg.st2-pq{width:15px;height:15px;flex:0 0 15px}
+/* un rang ouvert dans une colonne étroite : ses deux listes l'une sous l'autre */
+@container st2rg (max-width:720px){#st2 .st2-repli .st2-duo2{grid-template-columns:minmax(0,1fr)}}
+/* la ligne grise : ce qui n'a pas encore de quoi se lire, et son geste quand il en a un */
+#st2 .st2-vides{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:0 6px}
+#st2 .st2-vides>p{margin:0;flex:1 1 320px;min-width:0;font-size:13px;line-height:1.5;color:var(--st2-mu)}
+#st2 .st2-vides-b{display:flex;flex-wrap:wrap;gap:8px}
+/* au doigt : des cibles de 40 px ; au téléphone, la rangée sur toute la largeur, 56 px au moins */
+@media (max-width:860px){
+  #st2 .st2-rg-b{min-height:40px}
+  #st2 .st2-repli>.st2-bl-h{min-height:40px}
+  #st2 .st2-rg-ch{top:14px}
+  #st2 .st2-pq-s{width:40px;height:40px;margin:-9px -9px -9px -13px}
+}
+@media (max-width:640px){
+  #st2 .st2-repli{padding:8px 12px 12px;min-height:56px}
+  #st2 .st2-rg-b::after{inset:-8px -12px -4px}
+  #st2 .st2-repli>p.st2-lec{margin-top:2px;font-size:13px;line-height:1.42}
 }

@@ -411,6 +411,25 @@ const un=await p.evaluate(async()=>{const out=[];
 ok(un.n===1&&!un.out.length,'une seule position clôturée : le singulier partout, rien de cassé'+(un.out.length?' : '+un.out.join(' | '):''));
 await p.evaluate(()=>{swsOnglet('gain',{});renderStats()});await pause(300);
 
+// ═══ 11 ter. Les écarts : la règle de « Mes trades » (refonte des Statistiques, étape 4 — cahier §8) ═══
+// La flèche dit le sens du chiffre. Un écart en dollars prend la couleur de son signe (vert ▲ +, rouge ▼ −) ; l'espérance en R
+// (des multiples du risque : de l'argent) aussi ; les termes de l'équation, sans dollar, sont gris (st2-ng). L'écart des
+// dépenses se lit sur la dépense écrite en négatif : une dépense qui grossit donne ▼ rouge.
+await p.evaluate(()=>{swsPer('30j');renderStats()});await pause(500);
+const ec=await p.evaluate(()=>{const h=document.getElementById('sws'), fl=i=>/^[▲▼]/.test(i.textContent.trim()), R=i=>!!i.closest('.st2-kc-esp,.st2-eq-r');
+  const tous=[...h.querySelectorAll('i.st2-up,i.st2-dn,i.st2-ng,i.st2-eg,i.st2-nv')].filter(fl);
+  const bad=tous.filter(i=>{const t=i.textContent.trim(), c=i.className, usd=/\$/.test(t);
+    if(/st2-up/.test(c))return !/^▲ \+/.test(t)||(!usd&&!R(i));
+    if(/st2-dn/.test(c))return !/^▼ −/.test(t)||(!usd&&!R(i));
+    return usd||R(i)||!/st2-ng/.test(c)}).map(i=>i.className+' '+i.textContent.trim());
+  // les dépenses : moins de dépenses qu'avant, de l'argent en plus (▲ +, vert) ; plus de dépenses, ▼ − rouge ; « avant » en négatif
+  const dep=h.querySelector('#sws-argent .st2-kc-dep .st2-dl'), A=swsArg(window._swsD), c=A&&A.c, c0=A&&A.c0;
+  const dD=c&&c0?st2R(c0.dep)-st2R(c.dep):null, att=dD==null?null:Math.abs(dD)<Math.max(25,0.05*st2R(c0.dep))?'= stable':(dD>0?'▲ +':'▼ −')+st2M(Math.abs(dD));
+  return {n:tous.length,bad,esp:tous.filter(R).length,ng:tous.filter(i=>/st2-ng/.test(i.className)).length,dep:dep?dep.textContent.replace(/\s+/g,' ').trim():'',depC:dep&&dep.querySelector('i')?dep.querySelector('i').className:'',
+    att:att==null?null:att+' · avant '+(c0.dep>0?st2M(-c0.dep):'$0'),cls:dD==null||att==='= stable'?'st2-eg':dD>0?'st2-up':'st2-dn'}});
+ok(!ec.bad.length,'les écarts du Swing suivent la règle de « Mes trades » : en dollars et en R, la couleur de leur signe ; le reste en gris ('+ec.n+' écarts, '+ec.esp+' en R, '+ec.ng+' gris)'+(ec.bad.length?' : '+ec.bad.slice(0,4).join(' | '):''));
+ok(ec.att!=null&&ec.dep===ec.att&&ec.depC===ec.cls,'les dépenses : l’écart se lit sur la dépense écrite en négatif (« '+ec.dep+' », '+ec.depC+(ec.dep===ec.att?'':' ; attendu « '+ec.att+' », '+ec.cls)+')');
+
 // ═══ 12. La page vierge : aucune position clôturée ═══
 await p.evaluate(()=>{const d=getUserData();window._swsGarde=d.swing.positions;d.swing.positions=d.swing.positions.filter(x=>!x.ferme);window.stEntree=1;renderStats()});await pause(600);
 const vg=await p.evaluate(()=>({v:!!document.getElementById('sws-vierge'),t:(document.querySelector('#sws-vierge h2')||{}).textContent,b:[...document.querySelectorAll('#sws-vierge .st2-vi-b button')].map(x=>x.textContent.trim()),

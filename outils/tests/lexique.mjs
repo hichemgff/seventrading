@@ -133,7 +133,7 @@ await p.mouse.move(c.x,c.y,{steps:3});await pause(650);
 const re1=await p.evaluate(()=>!document.getElementById('lx-bulle').hidden);
 await p.mouse.move(c.x+300,c.y+330,{steps:6});await pause(500);
 const re2=await p.evaluate(()=>({b:document.getElementById('lx-bulle').hidden,sur:CSS.highlights.get('jd-lex-sur').size,aide:document.documentElement.classList.contains('lx-aide')}));
-ok(re1&&re2.b&&re2.sur===0&&!re2.aide,'la souris s’en va : la bulle se range, le terme et le curseur redeviennent normaux');
+ok(re1&&re2.b&&re2.sur===0&&!re2.aide,'la souris s’en va : la bulle se range, le terme et le curseur redeviennent normaux'+(re1&&re2.b&&re2.sur===0&&!re2.aide?'':' '+JSON.stringify({re1,re2})));
 // le défilement et un clic la rangent
 await p.mouse.move(c.x,c.y,{steps:3});await pause(650);
 await p.mouse.wheel(0,120);await pause(250);
@@ -205,6 +205,15 @@ ok(!v1.actif&&v1.n===0&&v2.actif&&v2.n>0,'ancien thème : rien de souligné ; le
 const perf=await p.evaluate(()=>({ms:Math.round(__lx.ms),n:__lx.n,max:Math.round(__lx.max*10)/10,noeuds:LX.noeuds.size}));
 ok(perf.max<60,'lue en '+perf.n+' tranches, '+perf.ms+' ms en tout, la plus longue '+perf.max+' ms ('+perf.noeuds+' textes avec un terme)');
 console.log('MESURE lecture : '+JSON.stringify(perf));
+
+// 8 bis. Les Statistiques soulignent elles-mêmes leurs termes (data-def : leur définition dans leur bulle, au doigt aussi —
+// refonte des Statistiques, étape 5) : le survol ne souligne jamais un terme qu'elles soulignent déjà, et garde les autres.
+await p.evaluate(()=>{scrollTo(0,0);switchView('stats')});await pause(2600);await lu();await pause(300);
+const st=await p.evaluate(()=>{const h=document.getElementById('st2');let dans=0, ailleurs=0;
+  CSS.highlights.get('jd-lex').forEach(r=>{const el=r.startContainer.parentElement;if(!el||!h||!h.contains(el))return;if(el.closest('[data-def]'))dans++;else ailleurs++});
+  return {defs:h?h.querySelectorAll('[data-def]').length:0,dans,ailleurs,hors:/\[data-def\]/.test(LX_HORS)}});
+ok(st.defs>=8&&st.dans===0&&st.hors,'les Statistiques : aucun souligné du survol dans un terme qu’elles soulignent déjà ('+st.defs+' [data-def], LX_HORS) ; '+st.ailleurs+' autres termes soulignés par le survol');
+await shot('stats');
 
 // 9. Au doigt : rien de souligné
 const ctx=await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});

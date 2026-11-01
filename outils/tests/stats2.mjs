@@ -1,6 +1,11 @@
-// Statistiques (outils/stats/), refaites pour l'ergonomie : l'essentiel en quatre chiffres clés (le pupitre),
-// le mot du coach (À faire / À garder), puis cinq rubriques en onglets — une question chacune, sa réponse en
-// une phrase, des blocs qui commencent par leur conclusion, le détail qui se déplie.
+// Statistiques (outils/stats/), refaites pour l'ergonomie : l'en-tête, la barre collée (la période, le sommaire), l'essentiel
+// en quatre chiffres clés (le pupitre), le mot du coach (À faire / À garder), la carte des séances, puis cinq rubriques l'une
+// sous l'autre (Comptes, Argent réel, Edge, Horaires, Erreurs : la nouvelle ordonnance, refonte, étape 2) — une question
+// chacune, sa réponse en une phrase, des blocs qui commencent par leur conclusion, le détail qui se déplie ; les trois niveaux
+// (refonte, étape 3) : les lectures secondaires et celles du « Pourquoi ? » en rangs repliés (la question et la réponse en vue),
+// les lectures sans rien à mesurer nommées dans la ligne grise de leur partie ; les deux signes (refonte, étape 5) : le souligné
+// en pointillés des termes du jargon (une définition, une fois par partie) et le ⓘ des explications, la bulle au doigt sans
+// minuterie (toucher encore : la fiche du dictionnaire), au clavier et à la souris, 280 caractères au plus.
 // Les statistiques du trader de prop firm se vérifient d'abord sur des données construites à la main
 // (espérance, profit factor, équilibre, quartiles, recul et temps pour le rattraper, sur-trading, durées,
 // taille après une perte, perte max du jour, horaires de la Discipline, règle de constance), puis à l'écran ;
@@ -20,12 +25,21 @@ const cap=async(nom,sel)=>{
   if(sel){await p.evaluate(s=>{const e=document.querySelector(s);if(e)window.scrollTo(0,Math.max(0,e.getBoundingClientRect().top+scrollY-st2DockBas()-10))},sel);await p.waitForTimeout(350)}
   await p.screenshot({path:S+'shots/stats2_'+nom+'_'+W+'.png'});
 };
-const RUBS=['gain','argent','edge','quand','erreurs','comptes'];
-// Les blocs attendus de chaque rubrique avec les données du test.
-const BLOCS={gain:['st2-b-courbe','st2-b-recul','st2-b-regu','st2-semaine'],argent:['st2-b-renta','st2-b-poche','st2-b-payouts','st2-b-nature','st2-b-firmes-a'],edge:['st2-b-equation','st2-b-ls','st2-b-instr','st2-b-frais'],
-  quand:['st2-b-horloge','st2-b-hor','st2-b-jours','st2-b-annonces'],
-  erreurs:['st2-b-liste','st2-b-nb','st2-b-perte','st2-b-duree','st2-b-taille','st2-b-dll','st2-b-disc','st2-b-note','st2-b-paral'],
-  comptes:['st2-b-issues','st2-b-const','st2-b-vie','st2-b-tailles','st2-b-firmes']};
+// La nouvelle ordonnance (refonte, étape 2) : Tes comptes juste après la carte ; « Résultat » fondu dans le pupitre et la carte.
+const RUBS=['comptes','argent','edge','quand','erreurs'];
+// Les blocs attendus de chaque rubrique avec les données du test (et ceux de la carte des séances, à part) : seulement ceux qui
+// ont de quoi mesurer (refonte, étape 3). Les autres ne se dessinent pas : la ligne grise de leur partie les nomme (VIDES).
+const BLOCS={comptes:['st2-b-parcompte','st2-b-issues','st2-b-dll','st2-b-firmes'],
+  argent:['st2-b-payouts','st2-b-renta','st2-b-nature'],edge:['st2-b-equation','st2-b-ls','st2-b-instr','st2-b-frais'],
+  quand:['st2-b-horloge','st2-b-hor','st2-b-annonces'],
+  erreurs:['st2-b-liste','st2-b-nb','st2-b-perte','st2-b-duree','st2-b-taille','st2-b-disc','st2-b-note','st2-b-paral']};
+const BLOCS_CARTE=['st2-b-regu','st2-semaine'];
+const VIDES={comptes:[['st2-b-const','la règle de constance (aucun gain à juger)'],['st2-b-vie','combien de temps tient un compte (aucun compte tombé)'],['st2-b-tailles','tes comptes par taille (une seule taille)']]};
+// Les rangs repliés (refonte, étape 3 : le niveau 3 et les lectures secondaires du niveau 2), avec les données du test.
+const RANGS={carte:['st2-b-regu'],argent:['st2-b-renta','st2-b-nature'],quand:['st2-b-annonces'],
+  erreurs:['st2-b-nb','st2-b-perte','st2-b-duree','st2-b-taille','st2-b-disc','st2-b-note','st2-b-paral']};
+// Les ids retirés de « Mes trades » (le registre du cahier) : ils ne reviennent pas.
+const RETIRES=['st2-gain','st2-b-courbe','st2-b-recul','st2-b-jours','st2-b-poche','st2-b-firmes-a'];
 await empireGros(p);
 // Les données du test : des trades relevés en heure de Chicago, un groupe linké, un compte Live, une perte max
 // du jour de 500 $ sur chaque compte, des horaires dans la Discipline (« Trader uniquement de 15:30 à 17:30 »).
@@ -84,7 +98,11 @@ await p.evaluate(()=>{
   userDataCache=d;
   // Ouvrir une rubrique pour la mesurer : elle paraît tout de suite, ses entrées jouées. Le texte d'un morceau de HTML.
   window.__txt=h=>{const t=document.createElement('div');t.innerHTML=h;return t.textContent};
-  window.__ouvrir=id=>{st2Onglet(id);document.querySelectorAll('#st2 .st2-pl').forEach(e=>e.classList.add('vu','fini'));document.getAnimations().forEach(a=>{try{a.finish()}catch(e){}})};
+  // (refonte, étape 3 : elle ouvre aussi les rangs repliés de la partie, pour en lire les contrôles ; ferme=true les laisse fermés)
+  window.__ouvrir=(id,ferme)=>{st2Onglet(id);document.querySelectorAll('#st2 .st2-pl').forEach(e=>e.classList.add('vu','fini'));
+    if(!ferme)document.querySelectorAll('#st2-'+id+' .st2-repli:not(.ouv)').forEach(a=>st2RangOuvrir(a.id));
+    document.getAnimations().forEach(a=>{try{a.finish()}catch(e){}})};
+  window.__fermer=()=>document.querySelectorAll('#st2 .st2-repli.ouv').forEach(a=>st2RangBascule(a.id));
 });
 const allerStats=async()=>{await p.evaluate(()=>{window.scrollTo(0,0);switchView('stats')});await p.waitForTimeout(2800)};
 
@@ -319,25 +337,45 @@ const RAP=await p.evaluate(()=>{
   // Argent réel : les quatre chiffres
   const ks=[...document.querySelectorAll('#st2-argent .st2-rub-ks .st2-k')].map(k=>({l:k.querySelector('dt').textContent.trim(),v:nb(k.querySelector('dd').textContent)}));
   const kv=l=>(ks.find(x=>x.l===l)||{}).v;
+  // (refonte, étape 2) ce que montre la page, ligne par ligne, au format du moteur : le total de la carte, ses semaines, la
+  // rangée « Par jour de la semaine », « Sur tes comptes » d'Argent réel, Tes comptes un par un (dépliés), la colonne « P&L de
+  // trading » de Par prop firm. Chaque montant affiché est celui du moteur ; leurs sommes rejoignent le P&L de référence.
+  const mob=st2Mobile(), fm=v=>mob?st2Ks(v):st2M(v,true), tx=s=>[...document.querySelectorAll(s)].map(e=>e.textContent.trim());
+  if(ST2.cptTout!==1&&document.querySelector('#st2-b-parcompte .st2-pc-pied button'))st2CptTout();
+  const semL=C.L.filter(r=>r.n), pcs=[...D.F.comptes].filter(o=>o.nS), fir=D.F.firmes.filter(f=>f.nS);
+  const dom={tot:tx('#st2-carte .st2-hnt>b').join()===fm(sumL(C.pied)),
+    sem:tx('#st2-carte .st2-hsem>b').join()===semL.map(r=>fm(r.net)).join()&&sumL(semL)===sumL(C.L),
+    pied:tx('#st2-carte .st2-hpc>b').join()===C.pied.map(o=>o.n?fm(o.net):'—').join(),
+    surComptes:un(kv('Sur tes comptes')),
+    parCompte:pcs.length===D.F.comptes.filter(o=>o.nS).length&&tx('#st2-b-parcompte .st2-pc-v').filter(x=>x!=='—').sort().join()===pcs.map(o=>st2M(o.net,true)).sort().join()&&un(sumL(pcs)),
+    firmes:tx('#st2-b-firmes .st2-pf2-t>b').filter(x=>x!=='—').sort().join()===fir.map(f=>fm(f.net)).sort().join()&&un(sumL(fir))};
+  // contrôle 6 : une prop firm n'a qu'une ligne dans la page, avec son P&L de trading et son argent réel (le même bloc)
+  const lignesPF=[...document.querySelectorAll('#st2 .st2-pf2-r,#st2 .st2-pf-r,#st2 .sta-f')], noms=lignesPF.map(l=>(l.querySelector('.st2-pf2-n>b,.st2-pf-n>b,.sta-f-n>span')||{}).textContent);
+  const c6={un:new Set(noms).size===noms.length,bloc:lignesPF.every(l=>!!l.closest('#st2-b-firmes'))&&!document.getElementById('st2-b-firmes-a'),
+    titre:[...document.querySelectorAll('#st2 .st2-bloc h3')].filter(h=>/Par prop firm/.test(h.textContent)).length===1,
+    deux:lignesPF.every(l=>!!l.querySelector('.st2-pf2-t')&&!!l.querySelector('.st2-pf2-a'))};
+  const pocheP=nb((document.querySelector('#st2-verdict .st2-poche b')||{}).textContent);
   return {ref,c1:{pup:un(pup),carte:un(sumL(C.L))&&un(sumL(C.pied)),poche:A&&un(A.trading),comptes:un(sumL(D.F.comptes)),firmes:un(sumL(D.F.firmes)),
-      swing:!!sw&&st2SeanceCompte(sw,D.B,D.auj)===''&&sw.date>=D.B.de},
+      swing:!!sw&&st2SeanceCompte(sw,D.B,D.auj)===''&&sw.date>=D.B.de},dom,c6,
     c2:{ls:Math.abs(parS.L+parS.S-X.trades)<=1,instr:Math.abs(som(parR)-X.trades)<=1,heures:Math.abs(H.L.reduce((s,o)=>s+o.net,0)-X.trades)<=1,
       places:Math.abs(som(parRg)-X.trades)<=1,tc:Math.abs(D.Tc.reduce((s,t)=>s+t.net,0)-X.trades)<=0.01,chaine:vch('Tes trades relevés')===st2M(X.trades,true)},
     c3:{somme:Math.abs(X.trades+X.ecart+X.sansReleve.net-ref)<=1,sans:X.sansReleve.n>=1,chaine:vch('Séances sans relevé ('+X.sansReleve.n+')')===st2M(X.sansReleve.net,true)
       &&vch('P&L de la période')===st2M(ref,true)&&(Math.abs(X.ecart)>=1?vch('Écart entre tes séances et tes relevés')===st2M(X.ecart,true):!vch('Écart'))},
-    c5:ks.length>=3&&Math.abs(kv('Payouts reçus')+kv('Dépenses')-kv('Dans ta poche'))<=1,
+    c5:ks.length===4&&Math.abs(kv('Payouts reçus')+kv('Dépenses')-kv('Dans ta poche'))<=1&&pocheP!=null&&Math.abs(pocheP-kv('Dans ta poche'))<=0.01,
     txt:'P&L '+st2M(ref,true)+' = trades relevés '+st2M(X.trades,true)+' + écart '+st2M(X.ecart,true)+' + '+X.sansReleve.n+' séance(s) sans relevé '+st2M(X.sansReleve.net,true),
     tot:document.querySelectorAll('#st2-b-ls .st2-tot,#st2-b-instr .st2-tot').length}});
-ok(Object.values(RAP.c1).every(Boolean),'contrôle 1 : le P&L du pupitre ('+RAP.ref.toFixed(2)+') = la carte = « Tes séances » d’Argent réel = la somme de tes comptes = la somme par prop firm ; la séance swing de test ne compte pas '+JSON.stringify(RAP.c1));
+ok(Object.values(RAP.c1).every(Boolean),'contrôle 1 : le P&L du pupitre ('+RAP.ref.toFixed(2)+') = la carte = « Sur tes comptes » d’Argent réel = la somme de tes comptes = la somme par prop firm ; la séance swing de test ne compte pas '+JSON.stringify(RAP.c1));
+ok(Object.values(RAP.dom).every(Boolean),'contrôle 1, à l’écran : le total de la carte, ses semaines, « Par jour de la semaine », « Sur tes comptes », Tes comptes un par un et la colonne « P&L de trading » de Par prop firm montrent les chiffres du moteur '+JSON.stringify(RAP.dom));
+ok(Object.values(RAP.c6).every(Boolean),'contrôle 6 : une seule « Par prop firm », une ligne par firme, son P&L de trading et son argent réel dans le même bloc '+JSON.stringify(RAP.c6));
 ok(Object.values(RAP.c2).every(Boolean),'contrôle 2 : long + short = les instruments = les heures = les places du trade = « Tes trades relevés » '+JSON.stringify(RAP.c2));
 ok(Object.values(RAP.c3).every(Boolean),'contrôle 3 : '+RAP.txt+' — la chaîne de « Du brut au net » '+JSON.stringify(RAP.c3));
-ok(RAP.c5,'contrôle 5 : Payouts reçus − Dépenses = Dans ta poche');
+ok(RAP.c5,'contrôle 5 : Payouts reçus − Dépenses = Dans ta poche, dans Argent réel et au pupitre');
 ok(RAP.tot===2,'long ou short et par instrument finissent par « = … sur tes trades relevés » (leur total diffère du P&L)');
 // Le verdict sur la page : son titre suit la table, sa bulle cite la tuile 1 et son « avant » au caractère près, la
 // couverture dit « (N avant) » ; chaque chiffre clé compare sa valeur à la même base que lui (contrôle 9).
 const VP=await p.evaluate(()=>{const D=window._st2D, v=document.getElementById('st2-verdict'), t=v.querySelector('h2.st2-ve-v .st2-tt-t');
   const tip=t?window.__txt(ST2_TIPS[+t.getAttribute('data-st')]):'', k1=v.querySelector('dl.st2-ks4>.st2-k');
-  const val=((k1.querySelector('dd b')||{}).textContent||'').trim(), av=((k1.querySelector('.st2-av')||{}).textContent||'').replace(/^.*avant\s*/,'').trim(), V=st2Verdict(D);
+  const val=((k1.querySelector('dd b')||{}).textContent||'').trim(), av=((k1.querySelector('.st2-av')||{}).textContent||'').replace(/^.*avant\s*:?\s*/,'').trim(), V=st2Verdict(D);
   return {titre:v.querySelector('h2.st2-ve-v').textContent,attendu:V.titre,val,av,cite:V.rien||V.dE==='impossible'||(!!val&&!!av&&tip.includes(val)&&tip.includes(av)),
     cov:!D.T0.length||v.querySelector('.st2-cov').textContent.includes('('+D.T0.length+' avant)'),mieux:!/Mieux par|moins bien par/.test(V.titre)||st2Passe(V.Re)}});
 ok(VP.titre===VP.attendu&&VP.cite&&VP.cov&&VP.mieux,'contrôle 4 : le verdict « '+VP.titre+' » ; sa bulle cite la tuile 1 ('+VP.val+') et son « avant » ('+VP.av+') au caractère près ; la couverture dit « (N avant) »');
@@ -373,15 +411,24 @@ ok(await p.evaluate(()=>!document.querySelector('#stats-mv,#stats-cst,#stats-mur
 ok(await p.evaluate(()=>!document.querySelector('#view-stats canvas,#view-stats textarea,#view-stats input,#view-stats select,#view-stats [title]')),'aucun canvas, champ natif, select ni title dans la vue');
 ok(await p.evaluate(()=>['mvHTML','cstHTML','murHTML','autopsieOuvrir','statsMoisSet','E2Txt'].every(f=>typeof window[f]==='undefined')),'fonctions retirées (mvHTML, cstHTML, murHTML, autopsieOuvrir, statsMoisSet)');
 
-// 2. L'organisation : la barre (période et sommaire), l'essentiel, le mot du coach, la carte des séances, puis les cinq
-// rubriques l'une sous l'autre (une seule page qui défile : plus d'onglets ni de flèches).
+// 2. L'organisation : l'en-tête, la barre (période et sommaire), l'essentiel, le mot du coach, la carte des séances, puis les
+// cinq rubriques l'une sous l'autre (une seule page qui défile : plus d'onglets ni de flèches) ; une seule forme, à
+// l'ordinateur comme au téléphone (refonte, étape 2).
 const org=await p.evaluate(()=>{const h=document.getElementById('st2');
   return {casse:h.getAttribute('data-casse'),enf:[...h.children].map(e=>e.id||e.className.split(' ')[0]),h1:document.querySelectorAll('#view-stats h1').length,
     rubs:[...h.querySelectorAll(':scope>section.st2-rubq')].map(s=>s.id),onglets:h.querySelectorAll('[role=tab]:not(.a2-rail [role=tab]),[role=tabpanel],#st2-rub,.st2-rub-pied').length,
-    h2:[...document.querySelectorAll('#st2 section')].every(s=>{const t=document.getElementById(s.getAttribute('aria-labelledby'));return t&&t.tagName==='H2'})}});
-const ORDRE='st2-dock,st2-verdict,st2-faire,st2-carte,'+RUBS.map(r=>'st2-'+r).join();
-ok(org.casse==='non'&&[ORDRE,'st2-tete,'+ORDRE].includes(org.enf.join()),'dans l’ordre : la barre, l’essentiel, le mot du coach, la carte des séances, les six rubriques ('+org.enf.join(', ')+')');
-ok(org.rubs.join()===RUBS.map(r=>'st2-'+r).join()&&org.onglets===0,'les six rubriques dans la page, l’une sous l’autre : ni onglet, ni panneau, ni flèche');
+    // (le nom d'une section : son h2 — l'essentiel y ajoute sa question, « Où j’en suis ? », lue avant lui)
+    h2:[...document.querySelectorAll('#st2 section')].every(s=>{const ids=(s.getAttribute('aria-labelledby')||'').split(' '), t=document.getElementById(ids[ids.length-1]);return t&&t.tagName==='H2'})}});
+const ORDRE='st2-tete,st2-dock,st2-verdict,st2-faire,st2-carte,'+RUBS.map(r=>'st2-'+r).join();
+ok(org.casse==='non'&&org.enf.join()===ORDRE,'dans l’ordre : l’en-tête, la barre, l’essentiel, le mot du coach, la carte des séances, Tes comptes, Ton argent réel, Ton edge, Tes horaires, Tes erreurs ('+org.enf.join(', ')+')');
+ok(org.rubs.join()===RUBS.map(r=>'st2-'+r).join()&&org.onglets===0,'les cinq rubriques dans la page, l’une sous l’autre : ni onglet, ni panneau, ni flèche');
+// Le registre : les ids retirés n'existent plus (Résultat, Ta courbe, Ton plus gros recul, Les jours de la semaine, Ton trading
+// et ta poche, le second Par prop firm) ; la pastille « À jour » et sa couverture non plus.
+const reg=await p.evaluate(R=>({ret:R.filter(id=>document.getElementById(id)),aj:!!document.querySelector('#st2 .st2-ajour,#st2 .st2-cov0'),
+  tete:(()=>{const e=document.querySelector('#st2>header.st2-tete');return !!e&&!!e.querySelector('h1.st2-t')&&!!e.querySelector('.stm-vue')&&(innerWidth<=640||e.classList.contains('st2-tete-d'))})(),
+  dock:(()=>{const d=document.querySelector('#st2>.st2-dock');return !!d&&(innerWidth<=640||d.classList.contains('st2-dk2')&&!!d.querySelector('.st2-dk-a [data-per]')&&!d.querySelector('.st2-dk-a .st2-nav'))})()}),RETIRES);
+ok(!reg.ret.length&&!reg.aj,'le registre : '+RETIRES.join(', ')+' et « À jour » ne sont plus dans la page'+(reg.ret.length?' — encore là : '+reg.ret.join(', '):''));
+ok(reg.tete&&reg.dock,'l’en-tête (le titre, « Mes trades · Le marché ») ne colle pas ; la barre collée'+(W>640?' a deux rangées : la période, puis le sommaire':''));
 ok(org.h1===1&&org.h2,'un seul h1, chaque section a son h2');
 // Les plaques au style Apple : ni liseré du haut, ni lueur, ni sol, ni mot géant (un seul mot géant : celui du pupitre).
 ok(await p.evaluate(()=>{const P=[...document.querySelectorAll('#st2 .st2-pl,#st2 .st2-bloc,#st2 .st2-ct')];
@@ -396,12 +443,12 @@ const tabs=await p.evaluate(()=>{const D=window._st2D, l=[...document.querySelec
     on:l.filter(b=>b.classList.contains('on')).map(b=>b.getAttribute('data-nav')).join(),cur:l.filter(b=>b.getAttribute('aria-current')==='true').length,
     ctrl:l.every(b=>!!document.getElementById(b.getAttribute('aria-controls'))),bouton:l.every(b=>b.tagName==='BUTTON'&&!b.hasAttribute('role')&&b.tabIndex===0),
     lab:l.map(b=>b.getAttribute('aria-label')),
-    labOk:l.every(b=>{const id=b.getAttribute('data-nav'),R=st2RubDe(id);if(!R)return !!b.getAttribute('aria-label');return b.getAttribute('aria-label')===R.tab+' : '+st2RubVerdict(D,id).court}),
+    labOk:l.every(b=>{const id=b.getAttribute('data-nav'),S=st2SommDe(id),V=st2RubVerdict(D,id);return !!S&&!!V.court&&b.getAttribute('aria-label')===S.tab+' : '+V.court}),
     sansPt:!document.querySelector('#st2 .st2-nav .st2-nav-pt')&&l.every(b=>[b,...b.querySelectorAll('*')].every(e=>{const c=getComputedStyle(e);
       return ![c.backgroundColor,c.color].some(x=>/rgb\((48, 209, 88|255, 69, 58|255, 159, 67)\)/.test(x))}))}});
-ok(tabs.n===8&&tabs.ids===SOMM.join(),'le sommaire : '+tabs.txt);
+ok(tabs.n===7&&tabs.ids===SOMM.join(),'le sommaire, sept parties : '+tabs.txt);
 ok(tabs.on==='verdict'&&tabs.cur===1&&tabs.ctrl&&tabs.bouton,'des boutons simples (ni tablist ni onglet), chacun relié à sa partie ; « L’essentiel » en haut de page');
-ok(tabs.labOk&&tabs.sansPt,'chaque rubrique dit sa réponse dans son libellé accessible, sans point de couleur ('+tabs.lab.slice(2).join(' · ')+')');
+ok(tabs.labOk&&tabs.sansPt,'chaque partie dit sa réponse courte dans son libellé accessible, sans point de couleur ('+tabs.lab.join(' · ')+')');
 const pil=await p.evaluate(()=>{const on=document.querySelector('#st2 .st2-nav button.on'),pl=document.querySelector('#st2 .st2-nav-pil');const m=(pl.style.transform||'').match(/translateX\(([-\d.]+)px\)/);
   return !!on&&!!m&&Math.abs(+m[1]-on.offsetLeft)<1.5&&Math.abs(parseFloat(pl.style.width)-on.offsetWidth)<1.5});
 ok(pil,'le pouce se pose sous la partie lue');
@@ -411,16 +458,24 @@ await cap('essentiel','#st2-verdict');
 const ks=await p.evaluate(()=>{const D=window._st2D, v=document.getElementById('st2-verdict'), E=D.ET, E0=D.ET0;
   const cel=[...v.querySelectorAll('dl.st2-ks4>.st2-k')];
   const b=c=>{const x=c.querySelector('dd b');return x?x.textContent.trim():''};
+  // (refonte, étape 4 : leurs noms en mots simples, une étiquette sous chaque valeur — « 51 % pour ne pas perdre » —, « avant : … »)
   return {lab:cel.map(c=>c.querySelector('dt').textContent.trim()),val:cel.map(b),lec:cel.map(c=>(c.querySelector('.st2-k-l')||{}).textContent||''),
-    dl:cel.map(c=>(c.querySelector('.st2-dl')||{}).textContent||''),eq:(cel[2]&&cel[2].querySelector('dd small')||{}).textContent||'',
-    att:[st2M(E.esper,true),st2Pf(E.pf),st2Pct(E.taux),st2M(-D.EJ.dd)],seuil:'équilibre '+st2Pct(E.seuil),avant:'avant '+st2M(E0.esper,true),
+    dl:cel.map(c=>(c.querySelector('.st2-dl')||{}).textContent||''),eq:(cel[2]&&cel[2].querySelector('.st2-k-s')||{}).textContent||'',
+    etq:cel.map(c=>{const e=c.querySelector(':scope>.st2-k-s.st2-k-e');return e?{t:e.textContent.replace(/\s+/g,' ').trim(),avantEcart:!!e.nextElementSibling&&e.nextElementSibling.matches('.st2-dl')}:null}),
+    att:[st2M(E.esper,true),st2Pf(E.pf),st2Pct(E.taux),st2M(-D.EJ.dd)],seuil:st2Pct(E.seuil)+' pour ne pas perdre',avant:'avant : '+st2M(E0.esper,true),e2:st2M(E.pf)+' gagnés pour 1 $ perdu',
     n:E.n,esper:E.esper,pf:E.pf,lecAtt:(E.esper<0?'Un trade te coûte '+st2M(-E.esper):'Un trade te rapporte '+st2M(E.esper))+' en moyenne, sur '+E.n+' trades.'}});
-ok(ks.lab.join('|')==='Espérance par trade|Profit factor|Trades gagnants|Plus gros recul','quatre chiffres clés : '+ks.lab.join(' · '));
+ok(ks.lab.join('|')==='Un trade en moyenne|Profit factor|Trades gagnants|Plus grosse baisse','quatre chiffres clés : '+ks.lab.join(' · '));
+ok(ks.etq.every(e=>e&&e.t&&e.t.length<=32&&!/\.$/.test(e.t)&&e.avantEcart)&&ks.etq[0].t===(ks.esper<0?'ce que te coûte un trade':'ce que te rapporte un trade')&&ks.etq[1].t===ks.e2&&/^(il reste \$[\d,.]+ à reprendre|reprise en \d+ jours?|aucune baisse)$/.test(ks.etq[3].t),
+  'chacun porte, sous sa valeur et avant son écart, une étiquette en mots simples (32 caractères au plus) : '+ks.etq.map(e=>e&&e.t).join(' · '));
 ok(JSON.stringify(ks.val)===JSON.stringify(ks.att)&&ks.eq.replace(/\s/g,' ')===ks.seuil.replace(/\s/g,' '),'leurs valeurs suivent le moteur : '+ks.val.join(' · ')+' ('+ks.eq+')');
 ok(ks.lec.every(t=>t.trim().length>12)&&ks.lec[0].replace(/\s/g,' ')===ks.lecAtt.replace(/\s/g,' '),'chacun a sa phrase : « '+ks.lec[0]+' »');
-ok(/Pour 1 \$ perdu, tu (ne gagnes que|gagnes) \$\d/.test(ks.lec[1])&&/(point|équilibre)/.test(ks.lec[2])&&/(repris|reprendre|Aucune baisse)/.test(ks.lec[3])&&/sous ton plus haut|Aucune baisse/.test(ks.lec[3]),'profit factor en dollars, réussite face à l’équilibre, la plus grosse baisse : d’où à où, les jours sous ton plus haut, ce qu’il reste à reprendre');
-ok(ks.dl.every(t=>/(▲|▼|= stable|nouveau|trop court|—)/.test(t))&&ks.dl[0].replace(/\s/g,' ').includes(ks.avant.replace(/\s/g,' ')),'chaque chiffre se compare à la période jumelle ('+ks.dl[0].trim()+')');
-ok(await p.evaluate(()=>[...document.querySelectorAll('#st2-verdict .st2-k i.st2-up')].every(i=>/^▲/.test(i.textContent)||/^▼/.test(i.textContent))&&[...document.querySelectorAll('#st2-verdict .st2-k i')].every(i=>!/(▲|▼)/.test(i.textContent)||/st2-(up|dn)/.test(i.className))),'les flèches portent la couleur du « mieux » (vert) ou du « moins bien » (rouge)');
+// (refonte, étape 5 : ce qu'il reste à reprendre est l'étiquette en vue de la plus grosse baisse ; sa bulle dit d'où à où)
+ok(/Pour 1 \$ perdu, tu (ne gagnes que|gagnes) \$\d/.test(ks.lec[1])&&/(point|pour ne pas perdre|ce qu’il te faut)/.test(ks.lec[2])&&/sous ton plus haut|Aucune baisse/.test(ks.lec[3])&&!/reprendre/.test(ks.lec[3]),'profit factor en dollars, réussite face à l’équilibre, la plus grosse baisse : d’où à où, les jours sous ton plus haut (ce qu’il reste à reprendre : son étiquette)');
+ok(ks.dl.every(t=>/^(▲|▼|= stable)/.test(t.trim())&&/ · avant : /.test(t))&&ks.dl[0].replace(/\s/g,' ').includes(ks.avant.replace(/\s/g,' ')),'chaque chiffre se compare à la période jumelle, « avant : … » ('+ks.dl[0].trim()+')');
+// (refonte, étape 4 — cahier §8) La flèche dit le sens ; un écart en dollars prend la couleur de son signe (vert ▲ +, rouge ▼ −),
+// un écart sans dollar est gris (st2-ng) : « Profit factor ▲ +0,16 », « Trades gagnants ▲ +14 pts ».
+ok(await p.evaluate(()=>[...document.querySelectorAll('#st2-verdict .st2-k i')].filter(i=>/^[▲▼]/.test(i.textContent)).every(i=>/\$/.test(i.textContent)?(/st2-up/.test(i.className)&&/^▲ \+\$/.test(i.textContent)||/st2-dn/.test(i.className)&&/^▼ −\$/.test(i.textContent)):/st2-ng/.test(i.className))
+  &&[...document.querySelectorAll('#st2-verdict .st2-kc-pf .st2-dl i,#st2-verdict .st2-kc-reu .st2-dl i')].every(i=>!/st2-(up|dn)/.test(i.className))),'les écarts du pupitre : en dollars, la couleur de leur signe ; le profit factor et les trades gagnants, en gris');
 // Le pupitre : le net, son écart, sa phrase, la courbe et le code-barres.
 const pu=await p.evaluate(()=>{const v=document.getElementById('st2-verdict'),D=window._st2D,E=D.EJ,E0=D.EJ0,Sr=D._sr;
   const net=v.querySelector('.st2-net'),chip=v.querySelector('.st2-s-cmp'),c=getComputedStyle(net).color;
@@ -440,6 +495,25 @@ ok(Math.abs(pu.net-pu.E)<0.005&&(pu.E>0?/48, 209, 88/.test(pu.coul):pu.E<0?/255,
 ok(pu.chip.includes(pu.attendu)&&(Math.abs(pu.d)<50||(pu.d>0?/mieux/:/moins/).test(pu.chipCl))&&/(▲|▼)/.test(pu.chip),'écart à la jumelle : '+pu.chip.trim());
 ok(/^(Tu (progresses|recules|tiens ton niveau|gagnes|perds)|À l’équilibre|Mieux par (trade|jour), moins bien au total|Mieux au total, moins bien par (trade|jour))\.$/.test(pu.verdict),'le titre du verdict : « '+pu.verdict+' »');
 ok(pu.cb===pu.cols&&pu.tr===pu.jours&&pu.jours===pu.J&&pu.ligne&&(pu.J0?pu.gh:!pu.gh),'code-barres ('+pu.cb+' colonnes, '+pu.tr+' journées), courbe du cumul et fantôme de la période d’avant');
+// Le pupitre complété (refonte, étape 2) : « Dans ta poche » (l'argent réel de la période, un clic mène à Ton argent réel), le
+// mot géant en bas de la colonne de gauche (plus derrière la courbe), la plus grosse baisse marquée sur la courbe, l'« avant »
+// de l'écart en vue, la couverture et sa bulle (« Recalculé à chaque saisie » : la pastille « À jour » n'est plus).
+const pc=await p.evaluate(()=>{const v=document.getElementById('st2-verdict'), D=window._st2D, A=st2Arg(D), b=v.querySelector('button.st2-poche');
+  const g=v.querySelector('.st2-s-g'), d=v.querySelector('.st2-s-d'), m=v.querySelector('.st2-s-mot'), cov=v.querySelector('.st2-cov');
+  const mr=m.getBoundingClientRect(), dr=d.getBoundingClientRect(), vu=getComputedStyle(m).display!=='none';
+  const P=st2Recul(D).pire;
+  return {poche:!!b&&!!A&&b.querySelector('b').textContent===st2M(A.net,true)&&b.getAttribute('data-aller')==='st2-argent'&&!!b.closest('.st2-s-g'),
+    bas:m.classList.contains('bas')&&m.parentElement.classList.contains('st2-s-c')&&(!vu||mr.right<=dr.left+4),vu,
+    rec:!P||(!!v.querySelector('.st2-sc .st2-co-rec')&&!!v.querySelector('.st2-sc .st2-co-rec-h')&&/Plus grosse baisse/.test(v.querySelector('.st2-sc-leg').textContent)),
+    leg:/^Les 30 derniers jours, cumulés/.test(v.querySelector('.st2-sc-leg').textContent.trim()),
+    lab:/^P&L de trading · 30 derniers jours/i.test(v.querySelector('.st2-s-lab>span').textContent),
+    avant:v.querySelector('.st2-s-cmp').textContent.includes('('+st2M(D.EJ0.net,true)+')'),
+    cov:!!cov&&cov.tabIndex===0&&/Recalculé à chaque saisie · heures de Paris/.test(window.__txt(ST2_TIPS[+cov.getAttribute('data-st')]||''))}});
+ok(pc.poche,'« Dans ta poche » au pupitre : le net de ton argent réel, un clic mène à « Ton argent réel »');
+ok(pc.bas&&(W>900?pc.vu:!pc.vu||W>640),'le mot géant en bas de la colonne de gauche, plus sous la courbe'+(W<=640?' (caché au téléphone)':''));
+ok(pc.rec&&pc.leg,'la plus grosse baisse marquée sur la courbe (un filet gris au niveau du sommet, un trait rouge jusqu’au creux), la légende « Les 30 derniers jours, cumulés »');
+ok(pc.lab&&pc.avant,'l’étiquette « P&L de trading · 30 derniers jours », l’écart et la valeur d’avant en vue');
+ok(pc.cov,'la couverture a sa bulle : « Recalculé à chaque saisie · heures de Paris »');
 if(W>640){
   const lien=await p.evaluate(async()=>{const v=document.getElementById('st2-verdict');v.scrollIntoView({block:'center'});await new Promise(r=>setTimeout(r,250));
     const b=[...v.querySelectorAll('.st2-cb i[data-iso]')].filter(i=>/\b(g|p)\b/.test(i.className)).pop();const k=b.getAttribute('data-iso');
@@ -480,7 +554,8 @@ await cap('coach','#st2-faire');
 
 // 6. Le sommaire au clavier et au défilement : Tab passe d'un bouton à l'autre, Entrée amène la partie sous la barre ;
 // le pouce suit la lecture.
-const posee=async()=>{await p.waitForTimeout(500);for(let i=0,y0=-1;i<24;i++){const y=await p.evaluate(()=>scrollY);if(y===y0)break;y0=y;await p.waitForTimeout(250)}};
+// (posée : trois lectures égales de suite, une demi-seconde sans bouger — une machine chargée fige le défilement doux un instant)
+const posee=async()=>{await p.waitForTimeout(500);for(let i=0,y0=-1,n=0;i<32;i++){const y=await p.evaluate(()=>scrollY);if(y===y0){if(++n>=2)break}else n=0;y0=y;await p.waitForTimeout(250)}};
 const navOn=()=>p.evaluate(()=>[...document.querySelectorAll('#st2 .st2-nav [data-nav].on')].map(b=>b.getAttribute('data-nav')).join());
 await p.evaluate(()=>{window.scrollTo(0,0);document.querySelector('#st2 .st2-nav [data-nav="carte"]').focus({preventScroll:true})});
 await p.keyboard.press('Tab');await p.waitForTimeout(60);
@@ -490,11 +565,11 @@ const k1=await p.evaluate(()=>(document.activeElement||{}).getAttribute&&documen
 ok(k1==='edge','Tab passe d’un bouton du sommaire au suivant (« Edge »)');
 await p.keyboard.press('Enter');await posee();
 const k2=await p.evaluate(()=>{const s=document.getElementById('st2-edge');return {top:st2DocY(s)-scrollY,bas:st2DockBas(),f:document.activeElement&&document.activeElement.getAttribute('data-nav')}});
-ok(k2.top>=k2.bas&&k2.top<=k2.bas+40&&(await navOn())==='edge'&&k2.f==='edge','Entrée amène « Où est mon edge ? » sous la barre, le pouce s’y pose, le focus reste au sommaire');
+ok(k2.top>=k2.bas&&k2.top<=k2.bas+40&&(await navOn())==='edge'&&k2.f==='edge','Entrée amène « Ma façon de trader gagne-t-elle ? » sous la barre, le pouce s’y pose, le focus reste au sommaire');
 await p.evaluate(()=>{const s=document.getElementById('st2-erreurs');window.scrollTo(0,st2DocY(s)-st2DockBas()+20)});await p.waitForTimeout(500);
 ok((await navOn())==='erreurs','en défilant, le pouce suit la partie lue (« Erreurs »)');
 await p.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));await p.waitForTimeout(500);
-ok((await navOn())==='comptes','en bas de la page : « Comptes »');
+ok((await navOn())==='erreurs','en bas de la page : « Erreurs »');
 await p.evaluate(()=>window.scrollTo(0,0));await p.waitForTimeout(500);
 ok((await navOn())==='verdict','en haut : « L’essentiel »');
 
@@ -521,36 +596,121 @@ for(const id of RUBS){
   await cap('rub_'+id,'#st2-'+id);
 }
 
-// 8. Les statistiques à l'écran suivent le moteur.
-await p.evaluate(()=>window.__ouvrir('gain'));await p.waitForTimeout(200);
-const vg=await p.evaluate(()=>{const D=window._st2D, Q=st2Quart(D.J.map(j=>j.v)), R=st2Recul(D), P=R.pire, s=document.getElementById('st2-gain');
-  const k=[...s.querySelectorAll('.st2-rub-ks>.st2-k')].map(c=>c.querySelector('dd').textContent.trim());
-  const regu=s.querySelector('#st2-b-regu p.st2-lec').textContent, rec=s.querySelector('#st2-b-recul p.st2-lec').textContent;
-  return {k,att:[String(D.EJ.g)+'sur '+D.EJ.n,st2M(D.EJ.esper,true)],regu,q:[st2M(Q.q1,true),st2M(Q.q3,true),st2M(Q.med,true)],
-    rec,pmt:P?st2M(-P.mt):'',ratt:P?(P.finI>=0?'Rattrapé en '+a2Plur(P.remontee,'journée'):'il reste '+st2M(P.manque)):'',
-    uw:s.querySelectorAll('#st2-b-recul .st2-uw-b i').length,J:D.J.length}});
+// La carte des séances (refonte, étape 2 : elle reçoit les chiffres de « Résultat », Ta semaine et Ta régularité) : son nom en
+// titre, sa question au-dessus, sa réponse (les semaines), ses blocs.
 const nb=x=>String(x).replace(/\s/g,' ');
-ok(nb(vg.k[0])===nb(vg.att[0])&&nb(vg.k[1])===nb(vg.att[1]),'Résultat : journées vertes '+vg.k[0]+', journée moyenne '+vg.k[1]);
-ok(vg.q.every(x=>nb(vg.regu).includes(nb(x))),'régularité : une journée sur deux entre Q1 et Q3, la médiane ('+vg.q.join(' · ')+')');
-ok(nb(vg.rec).includes(nb(vg.pmt))&&nb(vg.rec).includes(nb(vg.ratt))&&vg.uw===vg.J,'plus gros recul '+vg.pmt+' et le temps pour le rattraper (« '+vg.ratt+' »), une barre sous l’eau par journée');
+await p.evaluate(()=>window.__ouvrir('carte'));await p.waitForTimeout(250);
+const rc=await p.evaluate(()=>{const s=document.getElementById('st2-carte'), V=st2RubVerdict(window._st2D,'carte');
+  return {h2:(s.querySelector('h2')||{}).textContent,sur:(s.querySelector('.st2-pl-sur')||{}).textContent||'',rep:(s.querySelector('p.st2-rep')||{}).textContent||'',repAtt:window.__txt(V.rep),
+    ids:[...s.querySelectorAll('.st2-bloc')].map(b=>b.id)}});
+ok(rc.h2==='Ta carte des séances'&&rc.sur==='Comment se passent mes jours ?'&&nb(rc.rep)===nb(rc.repAtt)&&/semaine/.test(rc.rep)&&!/vertes|journée/.test(rc.rep),'la carte des séances : son nom, sa question « '+rc.sur+' », sa réponse sur les semaines « '+rc.rep+' »');
+ok(BLOCS_CARTE.every(b=>rc.ids.includes(b)),'ses blocs : '+rc.ids.join(', '));
+await cap('carte','#st2-carte');
+
+// 7 ter. Les trois niveaux (refonte, étape 3) : les rangs repliés — la question en bouton, la réponse en vue, le corps replié —,
+// deux par rangée dès 1 100 px ; un clic les ouvre (gardé), le clavier aussi ; les lectures sans rien à mesurer ne se dessinent
+// pas et la ligne grise de leur partie les nomme.
+await p.evaluate(()=>{window.__fermer();window.scrollTo(0,0)});await p.waitForTimeout(150);
+const RG=await p.evaluate(()=>{
+  const vu=e=>{if(!e||e.closest('.st2-sr,[hidden]'))return false;const r=e.getBoundingClientRect();return r.width>1&&r.height>1};
+  const vis=el=>{const L=[];const w=n=>{for(const k of n.childNodes){if(k.nodeType===3){const t=k.textContent.trim();if(t)L.push(t)}else if(k.nodeType===1){if(k.classList.contains('st2-sr')||k.hidden)continue;w(k)}}};w(el);return L.join(' ').replace(/\s+/g,' ')};
+  const pb=[], par={};let lmax=0;
+  document.querySelectorAll('#st2 .st2-repli').forEach(a=>{
+    const sec=a.closest('section[id^="st2-"]'), rub=sec?sec.id.replace(/^st2-/,''):'?';(par[rub]=par[rub]||[]).push(a.id);
+    const b=a.querySelector(':scope>.st2-bl-h>h3>button.st2-rg-b'), c=b&&document.getElementById(b.getAttribute('aria-controls')), P=a.querySelector(':scope>p.st2-lec');
+    if(!b){pb.push(a.id+' : pas de h3 > button');return}
+    if(b.getAttribute('aria-expanded')!=='false')pb.push(a.id+' : ouvert par défaut');
+    if(!c||!c.hidden||c.parentElement!==a)pb.push(a.id+' : corps pas caché');
+    if(b.querySelector('p,button,a,input,[tabindex]'))pb.push(a.id+' : un p ou un élément focusable dans le bouton');
+    const t=P?vis(P):'';lmax=Math.max(lmax,t.length);if(!P||!vu(P)||t.length<10||t.length>140)pb.push(a.id+' : réponse '+(P?t.length+' c.':'absente'));
+    // au téléphone (390), la réponse tient en deux lignes au plus
+    if(P&&innerWidth>360&&innerWidth<=640){const l=Math.round(P.getBoundingClientRect().height/(parseFloat(getComputedStyle(P).lineHeight)||20));if(l>2)pb.push(a.id+' : réponse sur '+l+' lignes')}
+    const pq=a.querySelector(':scope>.st2-bl-h .st2-tt-t');if(pq&&(pq.closest('h3')||pq.tabIndex!==0))pb.push(a.id+' : le ⓘ dans le titre ou pas focusable');
+  });
+  // deux rangs par rangée dès 1 100 px : les deux premiers des erreurs côte à côte (un par rangée en dessous)
+  const e=[...document.querySelectorAll('#st2-erreurs .st2-rgs>.st2-repli')].map(x=>x.getBoundingClientRect());
+  return {pb,par,lmax,deux:e.length>1&&Math.abs(e[0].top-e[1].top)<1&&e[1].left>e[0].right,un:e.length>1&&e[1].top>=e[0].bottom-1}});
+ok(!RG.pb.length,'chaque rang replié : h3 > button (aria-expanded="false", aria-controls), sa réponse en vue ('+RG.lmax+' caractères au plus, 140 permis), son corps caché, ni p ni élément focusable dans le bouton, son ⓘ à côté'+(RG.pb.length?' : '+RG.pb.slice(0,6).join(' | '):''));
+ok(Object.keys(RANGS).every(k=>JSON.stringify(RG.par[k]||[])===JSON.stringify(RANGS[k]))&&Object.keys(RG.par).every(k=>RANGS[k]),'les rangs repliés de chaque partie : '+Object.keys(RG.par).map(k=>k+' '+RG.par[k].map(x=>x.replace(/^st2-b-/,'')).join(', ')).join(' · '));
+ok(W>=1100?RG.deux:RG.un,W>=1100?'deux rangs par rangée dès 1 100 px':'sous 1 100 px, un rang par rangée');
+// Un clic ouvre un rang ; l'état survit à un nouveau rendu ; un second clic le referme ; fermé, tout le rang est une cible.
+const rc1=await p.evaluate(async()=>{const a=document.getElementById('st2-b-perte'), b=a.querySelector('.st2-rg-b');
+  a.scrollIntoView({block:'center'});await new Promise(r=>setTimeout(r,120));
+  b.click();const c=document.getElementById(b.getAttribute('aria-controls'));
+  const o1={e:b.getAttribute('aria-expanded'),vis:!c.hidden&&c.getBoundingClientRect().height>40,m:!!JSON.parse(localStorage['jd-st2']).det['st2-b-perte']};
+  window.stEntree=0;renderStats();await new Promise(r=>setTimeout(r,80));
+  const a2=document.getElementById('st2-b-perte'), b2=a2.querySelector('.st2-rg-b');
+  const o2={e:b2.getAttribute('aria-expanded'),ouv:a2.classList.contains('ouv'),vis:!document.getElementById(b2.getAttribute('aria-controls')).hidden};
+  b2.click();const o3={e:b2.getAttribute('aria-expanded'),cache:document.getElementById(b2.getAttribute('aria-controls')).hidden,m:!JSON.parse(localStorage['jd-st2']).det['st2-b-perte']};
+  a2.querySelector(':scope>p.st2-lec').click();const o4=b2.getAttribute('aria-expanded');b2.click();
+  return {o1,o2,o3,o4}});
+ok(rc1.o1.e==='true'&&rc1.o1.vis&&rc1.o1.m,'un clic ouvre le rang « Après une perte » (aria-expanded, son corps, gardé dans ST2.det sous son id)');
+ok(rc1.o2.e==='true'&&rc1.o2.ouv&&rc1.o2.vis,'un nouveau rendu (renderStats) le garde ouvert');
+ok(rc1.o3.e==='false'&&rc1.o3.cache&&rc1.o3.m&&rc1.o4==='true','un second clic le referme ; fermé, un clic sur sa réponse l’ouvre');
+await p.evaluate(()=>{const b=document.querySelector('#st2-b-duree .st2-rg-b');b.scrollIntoView({block:'center'});b.focus()});
+await p.keyboard.press('Enter');await p.waitForTimeout(80);
+const kb=await p.evaluate(()=>{const b=document.querySelector('#st2-b-duree .st2-rg-b');return {e:b.getAttribute('aria-expanded'),f:document.activeElement===b}});
+await p.keyboard.press(' ');await p.waitForTimeout(80);
+const kb2=await p.evaluate(()=>document.querySelector('#st2-b-duree .st2-rg-b').getAttribute('aria-expanded'));
+ok(kb.e==='true'&&kb.f&&kb2==='false','au clavier, Entrée ouvre un rang, Espace le referme, le focus reste sur son bouton');
+await cap('rangs','#st2-erreurs .st2-rgs');
+// Les lectures vides : aucune ne se dessine, la ligne grise de leur partie les nomme.
+const vd=await p.evaluate(VIDES=>{const h=document.getElementById('st2');
+  const r={};Object.keys(VIDES).forEach(k=>{const s=document.getElementById('st2-'+k), l=s&&s.querySelector('.st2-vides>p'), t=l?l.textContent.replace(/\s+/g,' '):'';
+    r[k]={ligne:t,absents:VIDES[k].every(x=>!document.getElementById(x[0])),noms:VIDES[k].every(x=>t.includes(x[1])),der:!!s&&s.querySelector('.st2-blocs').lastElementChild.classList.contains('st2-vides')}});
+  return {r,vide:[...new Set(h.innerText.match(/rien à mesurer|Aucun compte tombé|n’a encore de gain à juger|Aucune perte max du jour réglée|Trop peu de bilans du soir/g)||[])]}},VIDES);
+ok(!vd.vide.length,'aucun bloc vide en vue (« rien à mesurer », « Aucun compte tombé », « n’a encore de gain à juger »…)'+(vd.vide.length?' : '+vd.vide.join(' | '):''));
+ok(Object.values(vd.r).every(o=>o.absents&&o.noms&&o.der),'les lectures sans rien à mesurer ne se dessinent pas ; la partie finit par une ligne grise qui les nomme : « '+(vd.r.comptes||{}).ligne+' »');
+
+// 8. Les statistiques à l'écran suivent le moteur.
+await p.evaluate(()=>window.__ouvrir('carte'));await p.waitForTimeout(200);
+const vg=await p.evaluate(()=>{const D=window._st2D, E=D.EJ, Q=st2Quart(D.J.map(j=>j.v)), s=document.getElementById('st2-carte'), J=D.J, C=st2CarteDonnees(D);
+  let best=null,pire=null;J.forEach(j=>{if(!best||j.v>best.v)best=j;if(!pire||j.v<pire.v)pire=j});
+  const k=[...s.querySelectorAll('.st2-rub-ks>.st2-k')].map(c=>({l:c.querySelector('dt').textContent.trim(),v:c.querySelector('dd').textContent.trim(),e:(c.querySelector('.st2-k-s')||{}).textContent||''}));
+  const regu=s.querySelector('#st2-b-regu p.st2-lec').textContent, rl=s.querySelector('#st2-b-regu').textContent;
+  const pied=[...s.querySelectorAll('.st2-hp .st2-hpc')], small=pied.map(c=>(c.querySelector('small')||{}).textContent||'');
+  const leg=s.querySelector('.st2-hleg'), bornes=[...leg.querySelectorAll('.st2-hleg-b>span')].map(e=>e.textContent), S0=C.seuils;
+  return {k,att:[E.g+'sur '+E.n,st2M(E.esper,true),st2M(best.v,true),st2M(pire.v,true)],eAtt:[a2Plur(E.p,'rouge','rouges'),'ton P&L divisé par '+a2Plur(E.n,'jour')],
+    regu,q:[st2M(Math.round(Q.q1),true),st2M(Math.round(Q.q3),true)],med:st2M(Q.med,true),rl,
+    bande:!s.querySelector('.st2-rg,.st2-rg-q,.st2-k-pips'),serie:/Jours verts d’affilée : \d+ au plus · rouges : \d+ au plus · en ce moment : /.test(rl),
+    rangee:(s.querySelector('.st2-hpt')||{}).textContent==='Par jour de la semaine'&&pied.length===C.pied.length&&C.pied.every((o,i)=>!o.n||(innerWidth<=640?!small[i]||getComputedStyle(pied[i].querySelector('small')).display==='none':small[i]===a2Plur(o.g,'vert','verts')+' · '+a2Plur(o.p,'rouge','rouges'))),
+    bornes:bornes.join(' · ')===[-S0[2],-S0[1],-S0[0],0,S0[0],S0[1],S0[2]].map(v=>v?st2Ks(v):'0').join(' · ')&&leg.querySelectorAll('.st2-hleg-p .st2-hc').length===9,
+    jal:!leg.querySelector('.st2-hj')&&!/paliers/.test(leg.textContent)&&(!s.querySelector('.st2-hc.jal')||/un payout, un compte validé ou cramé ce jour-là/.test(leg.textContent)),
+    montants:[...s.querySelectorAll('button.st2-hc[data-kal]')].every(b=>{const x=b.querySelector('b');return !!x&&getComputedStyle(x).display!=='none'&&x.getBoundingClientRect().width>4}),
+    jours:!document.getElementById('st2-b-jours')}});
+ok(vg.k.map(x=>x.l).join('|')==='Jours verts|Jour moyen|Meilleur jour|Pire jour'&&vg.k.map(x=>nb(x.v)).join('|')===vg.att.map(nb).join('|')&&nb(vg.k[0].e).startsWith(nb(vg.eAtt[0]))&&nb(vg.k[1].e)===nb(vg.eAtt[1]),
+  'la carte, ses chiffres (avec des relevés) : '+vg.k.map(x=>x.l+' '+nb(x.v)+' ('+nb(x.e)+')').join(' · '));
+ok(vg.rangee&&vg.jours,'la rangée « Par jour de la semaine » : le net de chaque colonne et ses jours verts et rouges'+(W<=640?' (le net seul au téléphone)':'')+' ; le bloc « Les jours de la semaine » d’Horaires n’est plus');
+ok(vg.bornes&&vg.jal,'la légende : neuf pastilles et leurs bornes en clair, le point des jalons expliqué une fois (plus de « paliers » ni de fausses pastilles)');
+ok(vg.montants,'chaque case qui a une séance montre son montant'+(W<=640?' (au téléphone aussi)':''));
+ok(vg.q.every(x=>nb(vg.regu).includes(nb(x)))&&/^La moitié de tes jours finit entre /.test(vg.regu)&&nb(vg.rl).includes('Un jour sur deux fait mieux que '+nb(vg.med))&&vg.bande&&vg.serie,
+  'ta régularité : « '+vg.regu.trim()+' », la médiane en mots, les séries, sans la bande');
 await p.evaluate(()=>window.__ouvrir('edge'));await p.waitForTimeout(200);
-const ve=await p.evaluate(()=>{const D=window._st2D, E=D.ET, t=[...document.querySelectorAll('#st2-b-equation .st2-eq-t b')].map(b=>b.textContent.trim());
-  return {t,att:[st2Pct(E.taux),st2M(E.moyG),st2Pct(E.tauxP),st2M(E.moyP),st2M(E.esper,true)],
-    lec:document.querySelector('#st2-b-equation p.st2-lec').textContent,seuil:st2Pct(E.seuil),
-    ja:document.querySelectorAll('#st2-b-equation .st2-ja').length,cr:document.querySelectorAll('#st2-b-equation .st2-ja-cr').length}});
-ok(JSON.stringify(ve.t.map(nb))===JSON.stringify(ve.att.map(nb)),'l’équation de ton edge : '+ve.t.join(' · '));
-ok(nb(ve.lec).includes(nb(ve.seuil))&&/(il te manque \d+ point|de marge|pile à l’équilibre)/i.test(ve.lec)&&ve.ja===3&&ve.cr>=2,'l’équilibre que demande ton ratio ('+ve.seuil+'), trois jauges avec leur repère orange');
+// L'équation de ton edge, écrite en mots (refonte, étape 2) : ses deux produits et leur apport en dollars, la ligne qui tombe
+// juste, les deux leviers ; plus de jauges, plus de sélecteur « Par trade · Par journée ».
+const ve=await p.evaluate(()=>{const D=window._st2D, E=D.ET, eq=document.querySelector('#st2-b-equation .st2-eqm');
+  const P=[...eq.querySelectorAll('.st2-eqm-p')].map(x=>({t:x.querySelector('.st2-eqm-t').textContent.replace(/\s+/g,' ').trim(),ap:x.querySelector('em').textContent.trim()}));
+  const r=eq.querySelector('.st2-eqm-r b').textContent.trim();
+  const num=s=>{const m=String(s).replace(/\s/g,'').match(/([−+-]?)\$([\d,]+(?:\.\d+)?)/);if(!m)return NaN;const v=parseFloat(m[2].replace(/,/g,''));return m[1]==='−'||m[1]==='-'?-v:v};
+  const pc=v=>st2Pct(v).replace(/\s/g,' ');
+  return {P,r,att:st2M(E.esper,true),somme:Math.abs(num(P[0].ap)+num(P[1].ap)-num(r))<0.005,
+    g:P[0].t.startsWith(pc(E.taux)+' de trades gagnants')&&P[0].t.endsWith('gain moyen '+st2M(E.moyG)),p:P[1].t.startsWith(pc(E.tauxP)+' de trades perdants')&&P[1].t.endsWith('perte moyenne '+st2M(E.moyP)),
+    lec:document.querySelector('#st2-b-equation p.st2-lec').textContent,seuil:st2Pct(E.seuil),ja:document.querySelectorAll('#st2-edge .st2-ja,#st2-edge .st2-jas').length,
+    rail:!!document.querySelector('#st2-edge .st2-edm,#st2-edge [onclick*="st2EdgeMode"]')}});
+ok(ve.P.length===2&&ve.g&&ve.p&&ve.r===ve.att&&ve.somme,'l’équation de ton edge, en mots : '+ve.P.map(x=>x.t+' ('+x.ap+')').join(' − ')+' = '+ve.r+' par trade ; la ligne tombe juste');
+ok(nb(ve.lec).includes(nb(ve.seuil))&&/^(Pour ne plus perdre : .+ de trades gagnants avec ces montants, ou un gain moyen de \$[\d.,]+ avec .+ de gagnants\.|Ta marge : |Tu gagnes avec |Pile ce qu’il te faut)/.test(nb(ve.lec))&&!ve.ja&&!ve.rail,
+  'ses leviers : « '+nb(ve.lec).trim()+' » ; ni jauges, ni « Par trade · Par journée »');
 await p.evaluate(()=>window.__ouvrir('quand'));await p.waitForTimeout(200);
 const vq=await p.evaluate(()=>{const D=window._st2D, HD=st2HorDsc(D), T=D.T;
   const ins=T.filter(t=>t.pSec>=15.5*3600&&t.pSec<17.5*3600).length;
   return {ins:HD.ins.length,att:ins,hors:HD.hors.length,attH:T.length-ins,sans:HD.sans,lec:document.querySelector('#st2-b-hor p.st2-lec').textContent,pc:st2Pct(ins/T.length*100),
-    tz:(document.querySelector('#st2-quand .st2-tz')||{}).textContent||''}});
+    tz:(document.querySelector('#st2-quand .st2-tz')||{}).textContent||'',tzTip:(e=>e?ST2_TIPS[+e.getAttribute('data-st')]||'':'')(document.querySelector('#st2-quand .st2-tz'))}});
 ok(vq.ins===vq.att&&vq.hors===vq.attH&&vq.sans===0&&nb(vq.lec).includes(nb(vq.pc)),'horaires de la Discipline : '+vq.ins+' trades dans 15:30 → 17:30 (heure de Paris), '+vq.hors+' dehors — « '+vq.lec.slice(0,60)+'… »');
-ok(/Chicago/.test(vq.tz),'pastille « relevé en heure de Chicago »');
+ok(vq.tz.trim()==='heures de Paris'&&/heure de Chicago/.test(vq.tzTip),'pastille « heures de Paris », la conversion depuis l’heure de Chicago dans sa bulle');
 // L'horloge, les jours de la semaine : zéro net, graduations, barres à l'échelle et posées sur le zéro.
 const dg=await p.evaluate(()=>{
   const out={};
-  ['#st2-quand .st2-ho-gr','#st2-quand .st2-jw-gr'].forEach(sel=>{
+  ['#st2-quand .st2-ho-gr'].forEach(sel=>{
     const g=document.querySelector(sel);if(!g){out[sel]=null;return}
     const z=g.querySelector('.st2-dg-0'), zr=z&&z.getBoundingClientRect();
     const ys=[...g.querySelectorAll('.st2-dg-y span')].map(e=>e.textContent);
@@ -570,11 +730,11 @@ const dg=await p.evaluate(()=>{
   // (le décalage du jour : +7 h, +6 h la semaine où l'Europe a changé d'heure et pas Chicago)
   const hh=(tz,d)=>+new Intl.DateTimeFormat('en-GB',{timeZone:tz,hour:'2-digit',hourCycle:'h23'}).format(d), dec=iso=>{const d=new Date(iso+'T17:00:00Z');return (hh('Europe/Paris',d)-hh('America/Chicago',d)+24)%24};
   out.paris=D.T.every(t=>t.pSec===((coachSec(t.t0)+dec(t.date)*3600)%86400));return out});
-const H1=dg['#st2-quand .st2-ho-gr'], J1=dg['#st2-quand .st2-jw-gr'];
+const H1=dg['#st2-quand .st2-ho-gr'];
 ok(H1&&H1.zero&&H1.ys.includes('$0')&&!H1.petites&&H1.arr&&H1.cale,'horloge : zéro net, graduations ('+(H1&&H1.ys.join(' '))+'), barres à l’échelle (arrondies de 4 px loin du zéro) posées sur le zéro');
-ok(H1&&J1&&[H1.top,H1.pire,J1.top,J1.pire].every(x=>!/solid|dashed|dotted|double/.test(x)),'horloge et jours : ni cercle sur la meilleure colonne, ni sur la pire (le style Apple)');
+ok(H1&&[H1.top,H1.pire].every(x=>!/solid|dashed|dotted|double/.test(x)),'horloge : ni cercle sur la meilleure colonne, ni sur la pire (le style Apple)');
 ok(dg.ax.length===dg.heures||(W<=640&&dg.ax.length>=Math.ceil(dg.heures/2)),'horloge : les heures sur l’axe ('+dg.ax.join(' ')+')');
-ok(J1&&J1.zero&&J1.ys.includes('$0')&&!J1.petites&&J1.arr&&J1.cale,'jours de la semaine : le même langage');
+ok(await p.evaluate(()=>!document.querySelector('#st2-quand .st2-jw-gr')&&!document.getElementById('st2-b-jours')),'Horaires sans « Les jours de la semaine » (la rangée de la carte dit les mêmes nets)');
 ok(dg.paris,'chaque trade est placé à l’heure de Paris (+7 h depuis Chicago, +6 h la semaine où seule l’Europe a changé d’heure)');
 await p.evaluate(()=>window.__ouvrir('erreurs'));await p.waitForTimeout(200);
 const vr=await p.evaluate(()=>{const D=window._st2D, K=D.cts, L=K.fuites.concat(K.pistes), SV=st2Surtrading(D), DL=st2Dll(D), TG=st2Tailles(D);
@@ -584,7 +744,7 @@ const vr=await p.evaluate(()=>{const D=window._st2D, K=D.cts, L=K.fuites.concat(
     ordre:[...document.querySelectorAll('#st2-b-liste ol.st2-err:not(.forces):not(.surv) .st2-err-t')].map(e=>e.textContent).join('|')===L.slice(0,ST2.cts?L.length:4).map(c=>c.titre).join('|'),
     surv:document.querySelectorAll('#st2-b-liste ol.st2-err.surv>li').length,survAtt:Math.min(3,(K.surv||[]).length),survRegle:document.querySelectorAll('#st2-b-liste ol.st2-err.surv .st2-ct-mini').length,
     nb:dv.length,G:SV.G.length,peu:dv.filter(x=>x.classList.contains('peu')).length,peuAtt:SV.G.filter(o=>o.n<SV.min).length,
-    dll:document.querySelectorAll('#st2-b-dll .st2-dll-b i').length,dllL:DL.L.length,dllLec:document.querySelector('#st2-b-dll p.st2-lec').textContent,
+    dll:document.querySelectorAll('#st2-comptes #st2-b-dll .st2-dll-b i').length,dllL:DL.L.length,dllLec:document.querySelector('#st2-b-dll p.st2-lec').textContent,dllE:!!document.querySelector('#st2-erreurs #st2-b-dll'),
     np:DL.proche.length,nd:DL.dep.length,
     tai:document.querySelector('#st2-b-taille').textContent,gros:TG.gros.length?TG.gros.length+' fois sur '+TG.apres:'jamais grossi',
     dur:document.querySelector('#st2-b-duree p.st2-lec').textContent,
@@ -593,18 +753,40 @@ ok(vr.badge===vr.L&&vr.lignes===Math.min(4,vr.L)&&vr.ordre,'le classement de tes
 ok(vr.surv===vr.survAtt&&vr.survRegle===0,'« À surveiller · pas encore net » : '+vr.surv+' ligne(s) grise(s), sans « Ajouter cette règle »');
 ok(/^Ton erreur la plus chère : /.test(vr.rep)&&(vr.L<2||new RegExp((vr.L-1===1?'Une autre':(vr.L-1)+' autres')+' (est|sont) classée').test(vr.rep)),'la réponse compte les mêmes erreurs que le classement (« '+vr.rep+' »)');
 ok(vr.nb===vr.G&&vr.peu===vr.peuAtt,'sur-trading : une ligne par groupe de séances ('+vr.nb+'), les groupes de moins de 3 séances en gris « trop peu » ('+vr.peu+')');
-ok(vr.dll===vr.dllL&&(vr.np||vr.nd?/frôlé|atteinte/.test(vr.dllLec):/Jamais au-delà de 80/.test(vr.dllLec)),'perte max du jour : une barre par séance ('+vr.dll+'), « '+vr.dllLec+' »');
+ok(vr.dll===vr.dllL&&!vr.dllE&&(vr.np||vr.nd?/frôlé|atteinte/.test(vr.dllLec):/Jamais au-delà de 80/.test(vr.dllLec)),'perte max du jour, dans Tes comptes (une règle de compte) : une barre par séance ('+vr.dll+'), « '+vr.dllLec+' »');
 ok(nb(vr.tai).includes(vr.gros),'taille qui grossit après une perte : « '+vr.gros+' »');
 ok(/(Tu gardes tes perdants|Tu coupes vite|à peu près autant|Trop peu)/.test(vr.dur),'durées : « '+vr.dur.slice(0,70)+'… »');
 await p.evaluate(()=>window.__ouvrir('comptes'));await p.waitForTimeout(200);
 const vc=await p.evaluate(()=>{const D=window._st2D, C=st2Constance(D);
-  return {r:[...document.querySelectorAll('#st2-comptes .st2-ring .st2-ring-l')].map(e=>e.textContent),pf:document.querySelectorAll('#st2-comptes .st2-pf-r').length,
+  return {r:[...document.querySelectorAll('#st2-comptes .st2-ring .st2-ring-l')].map(e=>e.textContent),pf:document.querySelectorAll('#st2-comptes .st2-pf2-r').length,
     cs:[...document.querySelectorAll('#st2-b-const .st2-cs-v')].map(e=>e.textContent.replace(/\s/g,' ')),att:C.slice(0,6).map(o=>st2Pct(o.part).replace(/\s/g,' ')),
     hors:C.filter(o=>!D.F.comptes.some(x=>x.cle===o.cle)).length,
     lg:[...document.querySelectorAll('#st2-comptes .jd-flogo')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&Math.abs(r.width-r.height)>1}).length}});
 ok(vc.r.length===3&&/Challenge/.test(vc.r[0])&&/Financé/.test(vc.r[1])&&/Live/.test(vc.r[2])&&vc.pf>=3,'comptes : 3 anneaux ('+vc.r.join(' · ')+'), '+vc.pf+' prop firms');
 ok(JSON.stringify(vc.cs)===JSON.stringify(vc.att)&&vc.hors===0,'règle de constance : les comptes en cours de la période, leur part de la meilleure journée ('+(vc.cs.join(' · ')||'aucun')+')');
 ok(vc.lg===0,'aucun logo de firme étiré');
+// Tes comptes (refonte, étape 2) : un par un (rangés par phase, puis par P&L ; leur état ; « Fiche »), ce qu'ils deviennent —
+// depuis le début quand la période n'a tranché aucun compte — à côté de ta perte max du jour, Par prop firm en deux colonnes.
+const pc2=await p.evaluate(()=>{const D=window._st2D, s=document.getElementById('st2-comptes'), iss=document.getElementById('st2-b-issues');
+  const fin=l=>l.some(o=>o.val||o.cram||o.paye);
+  const lignes=[...s.querySelectorAll('#st2-b-parcompte li.st2-pc-r')], C=D.F.comptes;
+  const rg=o=>o.ph==='challenge'?0:o.ph==='live'?2:1, att=[...C].sort((a,b)=>rg(a)-rg(b)||b.net-a.net||String(a.nom).localeCompare(String(b.nom)));
+  return {sansFin:!fin(C),depuis:/Depuis le début/.test(iss.querySelector('.st2-bl-h').textContent)&&/^Sur les 30 derniers jours : aucun terminé, \d+ en cours\.$/.test(((iss.querySelector('.st2-iss-per')||{}).textContent||'').trim())
+      &&/^Depuis le début, /.test(iss.querySelector('p.st2-lec').textContent),
+    duo:iss.parentElement.classList.contains('st2-duo')&&iss.parentElement.contains(document.getElementById('st2-b-dll')),
+    ordre:lignes.map(l=>l.querySelector('.st2-pc-n b').textContent).join('|')===att.slice(0,8).map(o=>o.nom).join('|'),
+    fiche:lignes.length>0&&lignes.every(l=>{const b=l.querySelector('button.st2-pc-f[data-fiche]');return !!b&&!!getUserData().accounts[b.getAttribute('data-fiche')]&&!b.querySelector('p,[tabindex]')}),
+    etats:lignes.every(l=>/^(en cours|validé|cramé|payé)$/.test(l.querySelector('.st2-pc-e').textContent)),
+    groupes:[...s.querySelectorAll('#st2-b-parcompte h4.st2-pc-h')].map(h=>h.textContent.replace(/\s*\d+$/,'').trim()).join('|'),
+    lec:document.querySelector('#st2-b-parcompte p.st2-lec').textContent,
+    ordreBlocs:[...s.querySelectorAll('.st2-bloc')].map(b=>b.id).slice(0,4).join()==='st2-b-parcompte,st2-b-issues,st2-b-dll,st2-b-firmes'}});
+ok(pc2.sansFin&&pc2.depuis,'ce que deviennent tes comptes : aucun compte terminé sur les 30 jours du test, les anneaux lisent tes comptes depuis le début (la pastille « Depuis le début », la ligne de la période)');
+ok(pc2.duo&&pc2.ordreBlocs,'tes comptes un par un, puis ce qu’ils deviennent et ta perte max du jour côte à côte, puis Par prop firm');
+ok(pc2.ordre&&pc2.fiche&&pc2.etats&&/^(Ton meilleur compte|Le plus en perte|Un seul compte tradé)/.test(pc2.lec.trim()),'tes comptes, un par un : rangés par phase ('+pc2.groupes+') puis par P&L, leur état, « Fiche » — « '+pc2.lec.trim()+' »');
+const fi=await p.evaluate(async()=>{const b=document.querySelector('#st2-b-parcompte button.st2-pc-f');const k=b.getAttribute('data-fiche');b.click();await new Promise(r=>setTimeout(r,500));
+  const r={k,vue:currentView,hash:location.hash,cur:typeof currentAccount!=='undefined'?currentAccount:''};switchView('stats');await new Promise(r=>setTimeout(r,600));return r});
+ok(fi.cur===fi.k&&fi.vue==='account','« Fiche » ouvre la fiche du compte ('+fi.k+')');
+await p.evaluate(()=>window.__ouvrir('comptes'));await p.waitForTimeout(200);
 // Les anneaux d'issue : l'anneau d'Activité d'Apple (apAnneau), sans pointillés ; leur cœur (le pourcentage, « N en
 // cours », « Aucun … ») tient dans le disque libre sous l'arc.
 const anx=await p.evaluate(()=>[...document.querySelectorAll('#st2-comptes .st2-ring')].map(r=>{
@@ -620,7 +802,7 @@ ok(anx.length===3&&anx.every(x=>x.ok),'anneaux d’issue : l’anneau d’Activi
 // statistiques ») : en vue, les chiffres, les états, les graphiques, les conclusions courtes et les actions ; ce qui
 // explique ou redit passe dans une bulle (data-st, au survol, au toucher et au clavier) et reste lu par un lecteur
 // d'écran (.st2-sr). Rien n'est perdu.
-await p.evaluate(()=>{window.__ouvrir('gain');window.scrollTo(0,0)});await p.waitForTimeout(200);
+await p.evaluate(()=>{window.__ouvrir('carte');window.scrollTo(0,0)});await p.waitForTimeout(200);
 const FS_JS=()=>{
   window.__vu=e=>{if(!e||e.closest('.st2-sr,[hidden]'))return false;const r=e.getBoundingClientRect();return r.width>1&&r.height>1};
   window.__t=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent.replace(/\s+/g,' ').trim()};
@@ -633,13 +815,103 @@ const FS_JS=()=>{
     else if(k.nodeType===1){if(k.classList.contains('st2-sr')||k.hidden)continue;const c=getComputedStyle(k);if(c.display==='none'||c.visibility==='hidden')continue;w(k)}}};w(el);return L.join(' ')};
 };
 await p.evaluate(FS_JS);
+await p.evaluate(()=>{
+// (refonte, étape 4) Les mots et les couleurs de « Mes trades », sur l'état affiché : le texte en vue (sans ce que lit
+// seulement un lecteur d'écran), ses mots interdits ; chaque écart (une flèche, ou « = stable ») ; les textes verts ou rouges.
+window.__mc=()=>{
+  const h=document.getElementById('st2');if(!h)return {mots:[],mauv:[],col:[],n:0,etq:[]};
+  const L=[];const w=n=>{for(const k of n.childNodes){if(k.nodeType===3){const t=k.textContent.trim();if(t)L.push(t)}
+    else if(k.nodeType===1){if(k.classList.contains('st2-sr')||k.hidden)continue;const c=getComputedStyle(k);if(c.display==='none'||c.visibility==='hidden')continue;w(k)}}};w(h);
+  const txt=L.join(' ⏎ '), mots=[];
+  ['journées?','espérance','plus gros recul','fuites?','cumul','médiane','paliers?','réussite','échec','tranches?','clip','ta meilleure taille','par journée'].forEach(m=>{
+    const re=new RegExp('(?<![\\p{L}])'+m+'(?![\\p{L}])','giu');let x;while((x=re.exec(txt)))mots.push(m+' ⟶ …'+txt.slice(Math.max(0,x.index-36),x.index+36).replace(/ ⏎ /g,' | ')+'…')});
+  ['/trade','/séance'].forEach(m=>{const i=txt.indexOf(m);if(i>=0)mots.push(m+' ⟶ …'+txt.slice(Math.max(0,i-36),i+36).replace(/ ⏎ /g,' | ')+'…')});
+  const vu=e=>{if(e.closest('.st2-sr,[hidden]'))return false;const r=e.getBoundingClientRect();return r.width>0&&r.height>0};
+  const dl=[...h.querySelectorAll('i.st2-up,i.st2-dn,i.st2-eg,i.st2-ng,i.st2-nv')].filter(vu).filter(i=>/^([▲▼]|= stable)/.test(i.textContent.trim()));
+  const mauv=[];dl.forEach(i=>{const t=i.textContent.replace(/\s+/g,' ').trim(), c=i.className, usd=/\$/.test(t);
+    if(/st2-(up|dn)/.test(c)){if(!usd)mauv.push('écart en couleur sans dollar : '+t);else if((/st2-up/.test(c)&&!/^▲ \+\$/.test(t))||(/st2-dn/.test(c)&&!/^▼ −\$/.test(t)))mauv.push('le signe ne suit pas la couleur : '+c+' '+t)}
+    else if(/^[▲▼]/.test(t)&&!/st2-ng/.test(c))mauv.push('écart sans dollar hors st2-ng : '+c+' '+t);
+    else if(/^[▲▼]/.test(t)&&usd)mauv.push('écart en dollars gris : '+t)});
+  const G='rgb(48, 209, 88)', R='rgb(255, 69, 58)', col=[];
+  h.querySelectorAll('*').forEach(e=>{if(!vu(e))return;const own=[...e.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();if(!own)return;
+    const c=getComputedStyle(e).color;if(c!==G&&c!==R)return;if(/\$/.test(e.textContent))return;
+    if(e.closest('.st2-kc-pf dd'))return;
+    col.push((c===G?'vert ':'rouge ')+e.tagName.toLowerCase()+'.'+String(e.className).replace(/\s+/g,'.')+' «'+e.textContent.trim().slice(0,40)+'» @'+((e.closest('[id]')||{}).id||''))});
+  const etq=[...h.querySelectorAll('#st2-verdict .st2-ks4>.st2-k,#st2-carte .st2-rub-ks>.st2-k,#st2-semaine .st2-k,#st2-argent .st2-rub-ks>.st2-k,#st2-b-payouts .sta-mini>div')].filter(vu).map(k=>{
+    const s=k.querySelector(':scope>.st2-k-s')||k.querySelector(':scope>span'), t=s?s.textContent.replace(/\s+/g,' ').trim():'', lab=(k.querySelector('dt')||{}).textContent||'';
+    return {lab:lab.trim(),t,ok:!!t&&t.length<=32&&(!/\.$/.test(t)||/(^|\s)\p{L}{2,5}\.$/u.test(t))}});
+  return {mots,mauv,col,n:dl.length,etq,lab:[...h.querySelectorAll('#st2-verdict .st2-ks4 dt')].map(e=>e.textContent.trim()).join('|')};
+};
+// (refonte, étape 5 — cahier §4.4) Les deux signes sur l'état affiché. Chaque terme de ST2_DEF lu en vue (hors des titres, des
+// boutons, des pastilles, de ce qui ne se lit pas et des cibles d'explication) a son souligné dans sa partie (le mot du coach
+// compte dans « L'essentiel ») ; chaque bulle d'explication a son ⓘ (la couverture : ses mots soulignés) ; un souligné calculé
+// en pointillés, jamais dans un bouton, autonome (role=button, tabindex, « … : définition », sa bulle) ou libellé d'une cible
+// qui a déjà sa bulle ; aucune bulle de plus de 280 caractères.
+window.__signes=()=>{
+  const h=document.getElementById('st2'), out={termes:[],pq:[],def:[],tips:[],n:0,npq:0};if(!h)return out;
+  // (en vue : rendu sur plus de 2 px — un libellé masqué pour l'œil, lu par un lecteur d'écran, n'est pas en vue)
+  const vu=e=>{if(e.closest('.st2-sr,[hidden]'))return false;const r=e.getBoundingClientRect();if(r.width<=2||r.height<=2)return false;const c=getComputedStyle(e);return c.visibility!=='hidden'};
+  const HORS='h1,h2,h3,h4,h5,h6,button,a,nav,svg,[role="button"]:not(.st2-def),[role="tab"],[role="tooltip"],[aria-hidden="true"],.st2-sr,[hidden],.ap-badge,.st2-court,.st2-fi,.st2-hj,.st2-hg,.st2-sc,.st2-cb,.st2-s-mot,.st2-tt-t:not(.st2-cov)';
+  const G=[['st2-verdict','st2-faire'],['st2-carte'],['st2-comptes'],['st2-argent'],['st2-edge'],['st2-quand'],['st2-erreurs']];
+  const ids=Object.keys(ST2_DEF).filter(k=>ST2_DEF[k].f);
+  G.forEach(g=>{const P=g.map(i=>document.getElementById(i)).filter(Boolean);if(!P.length)return;
+    const soul={};P.forEach(x=>x.querySelectorAll('.st2-def[data-def]').forEach(e=>{if(vu(e))soul[e.getAttribute('data-def')]=1}));
+    const lus={};
+    P.forEach(x=>{const w=document.createTreeWalker(x,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){const el=n.parentElement;if(!el||el.closest(HORS)||!n.data.trim()||!vu(el))continue;
+      ids.forEach(id=>{const re=new RegExp('(?<![\\p{L}])(?:'+ST2_DEF[id].f+')(?![\\p{L}])','iu');if(re.test(n.data)&&!lus[id])lus[id]=n.data.trim().slice(0,50)})}});
+    Object.keys(lus).forEach(id=>{if(!soul[id])out.termes.push(g[0].replace('st2-','')+' › '+id+' « '+lus[id]+' »')});
+  });
+  // le ⓘ : chaque cible d'explication en vue (le titre d'un bloc, le verdict, le chiffre du coach, le titre d'une erreur)
+  h.querySelectorAll('.st2-tt-t[data-st]').forEach(t=>{if(!vu(t))return;
+    if(t.classList.contains('st2-pq-s')){if(!t.querySelector('svg.st2-pq'))out.pq.push('ⓘ vide : '+t.getAttribute('aria-label'));return}
+    if(t.classList.contains('st2-cov')){if(!t.querySelector('.st2-def'))out.pq.push('la couverture sans ses mots soulignés');return}
+    const q=t.querySelector(':scope>svg.st2-pq');if(!q){out.pq.push('sans ⓘ : « '+t.textContent.trim().slice(0,40)+' »');return}
+    const c=getComputedStyle(q), r=q.getBoundingClientRect();out.npq++;
+    if(c.color!=='rgb(142, 142, 147)'||Math.round(r.width)!==15||q.getAttribute('aria-hidden')!=='true')out.pq.push('ⓘ mal dessiné : '+c.color+' '+r.width+' px « '+t.textContent.trim().slice(0,30)+' »')});
+  // le titre d'un bloc qui a une explication : son ⓘ dans son .st2-tt-t (ou à côté du bouton d'un rang)
+  h.querySelectorAll('.st2-bloc').forEach(b=>{if(!vu(b))return;const x=b.querySelector(':scope>.st2-bl-h .st2-tt-t');
+    if(x&&!x.querySelector('svg.st2-pq'))out.pq.push(b.id+' : explication sans ⓘ')});
+  // les soulignés
+  h.querySelectorAll('.st2-def').forEach(d=>{const c=getComputedStyle(d), id=d.getAttribute('data-def');
+    if(vu(d)){out.n++;if(!c.textDecorationLine.includes('underline')||c.textDecorationStyle!=='dotted')out.def.push('souligné non pointillé : « '+d.textContent+' »')}
+    if(!ST2_DEF[id])out.def.push('terme inconnu : '+id);
+    if(d.closest('button')||d.parentElement.closest('[role="button"],a'))out.def.push('souligné dans un bouton : « '+d.textContent+' »');
+    if(d.querySelector('.st2-def,[tabindex],button,a'))out.def.push('un souligné dans un souligné : « '+d.textContent+' »');
+    if(d.getAttribute('role')==='button'){if(d.tabIndex!==0||!d.hasAttribute('data-st')||d.getAttribute('aria-label')!==ST2_DEF[id].t.replace(/&amp;/g,'&')+' : définition')out.def.push('terme autonome mal formé : « '+d.textContent+' »')}
+    else if(d.hasAttribute('tabindex')||!d.parentElement.closest('[data-st]'))out.def.push('libellé souligné hors d’une cible à bulle : « '+d.textContent+' »')});
+  // jamais un élément focusable dans un bouton
+  h.querySelectorAll('button [tabindex],button a,button button,button [data-st]').forEach(e=>out.def.push('focusable dans un bouton : '+e.tagName+'.'+e.className));
+  // les bulles : 280 caractères au plus (le texte d'une bulle, sans le geste qu'elle indique)
+  ST2_TIPS.forEach((t,i)=>{const d=document.createElement('div');d.innerHTML=t;const x=d.textContent.replace(/\s+/g,' ').trim();if(x.length>280)out.tips.push(x.length+' « '+x.slice(0,60)+'… »')});
+  return out;
+};
+});
+// Les mots et les couleurs sur l'état affiché, tous les rangs et tous les détails ouverts (puis refermés comme ils étaient).
+const motsCouleurs=async nom=>{
+  await p.evaluate(async()=>{window.__mcF=[...document.querySelectorAll('#st2 .st2-repli:not(.ouv)')].map(a=>a.id);window.__mcD=[];
+    document.querySelectorAll('#st2 .st2-pl').forEach(e=>e.classList.add('vu','fini'));window.__mcF.forEach(id=>st2RangOuvrir(id));
+    for(let i=0;i<6;i++){const b=[...document.querySelectorAll('#st2 [data-det][aria-expanded="false"]')];if(!b.length)break;b.forEach(x=>{window.__mcD.push(x.getAttribute('data-det'));try{x.click()}catch(e){}});await new Promise(r=>setTimeout(r,120))}
+    document.getAnimations().forEach(a=>{try{a.finish()}catch(e){}})});
+  await p.waitForTimeout(300);
+  const R=await p.evaluate(()=>window.__mc()), SG=await p.evaluate(()=>window.__signes());
+  await p.evaluate(()=>{(window.__mcD||[]).forEach(k=>{const b=document.querySelector('#st2 [data-det="'+k+'"][aria-expanded="true"]');if(b)b.click()});
+    (window.__mcF||[]).forEach(id=>{const a=document.getElementById(id);if(a&&a.classList.contains('ouv'))st2RangBascule(id)})});
+  ok(!R.mots.length,'les mots ('+nom+') : ni journée, espérance, plus gros recul, fuite, cumul, médiane, paliers, réussite, échec, tranche, clip, « ta meilleure taille », « par journée », /trade ni /séance en vue'+(R.mots.length?' : '+R.mots.slice(0,4).join(' | '):''));
+  ok(!R.mauv.length&&!R.col.length,'les couleurs ('+nom+', '+R.n+' écarts) : un écart en dollars prend la couleur de son signe, un écart sans dollar est gris ; aucun texte vert ou rouge sans montant (hors profit factor)'+(R.mauv.length||R.col.length?' : '+R.mauv.concat(R.col).slice(0,4).join(' | '):''));
+  ok(R.etq.length>=4&&R.etq.every(e=>e.ok),'les étiquettes ('+nom+') : '+R.etq.length+' chiffres clés, chacun nommé en mots simples sous sa valeur (32 caractères au plus, sans point final)'+(R.etq.every(e=>e.ok)?'':' : '+R.etq.filter(e=>!e.ok).map(e=>e.lab+' « '+e.t+' »').join(' | ')));
+  // (refonte, étape 5) les deux signes, tous les rangs et les détails ouverts
+  ok(!SG.termes.length,'les soulignés ('+nom+', '+SG.n+' en vue) : chaque terme du jargon en vue a sa définition, une fois par partie'+(SG.termes.length?' : '+SG.termes.slice(0,5).join(' | '):''));
+  ok(!SG.pq.length&&!SG.def.length,'les deux signes ('+nom+') : chaque bulle d’explication a son ⓘ ('+SG.npq+'), chaque souligné est bien formé, jamais dans un bouton'+(SG.pq.length||SG.def.length?' : '+SG.pq.concat(SG.def).slice(0,5).join(' | '):''));
+  ok(!SG.tips.length,'les bulles ('+nom+') : 280 caractères au plus'+(SG.tips.length?' : '+SG.tips.slice(0,3).join(' | '):''));
+  return R};
 const fs=await p.evaluate(()=>{
   const nb=s=>String(s).replace(/\s+/g,' ').trim(), vu=window.__vu, tip=window.__tip;
   const v=document.getElementById('st2-verdict'), fa=document.getElementById('st2-faire');
   // (la preuve de la force : seulement quand une force passe et que la carte « À garder » est là)
-  const caches=['.st2-cov0','#st2-verdict .st2-ve-p','#st2-verdict .st2-ks4 .st2-k-l','#st2-faire .st2-ct-src','#st2-faire .st2-ct-s','#st2-faire .st2-ct-p'].filter(s=>s!=='#st2-faire .st2-ct-p'||!!document.querySelector('#st2-faire .st2-ct.force'));
+  const caches=['#st2-verdict .st2-ve-p','#st2-verdict .st2-ks4 .st2-k-l','#st2-faire .st2-ct-src','#st2-faire .st2-ct-s','#st2-faire .st2-ct-p'].filter(s=>s!=='#st2-faire .st2-ct-p'||!!document.querySelector('#st2-faire .st2-ct.force'));
   const enVue=caches.filter(s=>[...document.querySelectorAll(s)].some(vu)), absents=caches.filter(s=>!document.querySelector(s));
-  const aj=tip(document.querySelector('.st2-ajour')), cov0=nb(document.querySelector('.st2-cov0').textContent);
+  // (la pastille « À jour » n'est plus : la couverture du pupitre porte sa bulle, « Recalculé à chaque saisie · heures de Paris »)
+  const cv=v.querySelector('.st2-cov'), aj=tip(cv);
   const vt=v.querySelector('h2.st2-ve-v .st2-tt-t'), vp=v.querySelector('.st2-ve-p');
   const ks=[...v.querySelectorAll('.st2-ks4>.st2-k')].map(c=>({tip:tip(c),lec:nb((c.querySelector('.st2-k-l')||{}).textContent||'')}));
   const fF=fa.querySelector('.st2-ct.faire .st2-ct-m b'), gF=fa.querySelector('.st2-ct.force .st2-ct-m b'), gP=fa.querySelector('.st2-ct.force .st2-ct-p');
@@ -647,24 +919,26 @@ const fs=await p.evaluate(()=>{
   const restent=[v.querySelector('.st2-net'),v.querySelector('.st2-s-cmp'),v.querySelector('h2.st2-ve-v'),v.querySelector('.st2-cov'),...v.querySelectorAll('.st2-ks4 dd'),...v.querySelectorAll('.st2-ks4 .st2-dl'),
     fa.querySelector('.st2-ct.faire .st2-ct-f>b'),fF,fa.querySelector('.st2-ct-r'),fa.querySelector('.st2-ct.force h3'),gF,fa.querySelector('.st2-or')].filter(Boolean);
   return {enVue,absents,n:caches.length,
-    ajour:aj.includes(cov0)&&/Recalculé/.test(aj)&&document.querySelector('.st2-ajour').tabIndex===0,
+    ajour:/Recalculé à chaque saisie · heures de Paris/.test(aj)&&cv.tabIndex===0&&!document.querySelector('#st2 .st2-ajour,#st2 .st2-cov0'),
     verdict:!vp||(!!vt&&tip(vt).includes(nb(vp.textContent))),
     ks:ks.length===4&&ks.every(k=>k.lec&&k.tip.includes(k.lec)),
     faire:!!fF&&vu(fF)&&/Elle vise ton erreur la plus chère/.test(tip(fF))&&fF.tabIndex===0,
     garde:!gF||(vu(gF)&&!!gP&&tip(gF).includes(nb(gP.textContent))),
     restent:restent.length>=14&&restent.every(vu),nRestent:restent.length}});
-ok(!fs.absents.length&&!fs.enVue.length,'la forme simplifiée : la couverture de la barre, la phrase du verdict, la lecture des chiffres clés, d’où vient le geste, et la preuve de la force ne se voient plus et restent lus par un lecteur d’écran'+(fs.enVue.length?' — encore en vue : '+fs.enVue.join(', '):'')+(fs.absents.length?' — absents : '+fs.absents.join(', '):''));
-ok(fs.ajour&&fs.verdict&&fs.ks&&fs.faire&&fs.garde,'rien n’est perdu : la couverture dans la bulle « À jour », la phrase du verdict dans la sienne, la lecture de chaque chiffre clé dans sa bulle, d’où vient le geste et la preuve de la force dans la bulle de leur chiffre'+(fs.ajour&&fs.verdict&&fs.ks&&fs.faire&&fs.garde?'':' '+JSON.stringify(fs)));
+ok(!fs.absents.length&&!fs.enVue.length,'la forme simplifiée : la phrase du verdict, la lecture des chiffres clés, d’où vient le geste, et la preuve de la force ne se voient plus et restent lus par un lecteur d’écran'+(fs.enVue.length?' — encore en vue : '+fs.enVue.join(', '):'')+(fs.absents.length?' — absents : '+fs.absents.join(', '):''));
+ok(fs.ajour&&fs.verdict&&fs.ks&&fs.faire&&fs.garde,'rien n’est perdu : « Recalculé à chaque saisie » dans la bulle de la couverture (plus de pastille « À jour »), la phrase du verdict dans la sienne, la lecture de chaque chiffre clé dans sa bulle, d’où vient le geste et la preuve de la force dans la bulle de leur chiffre'+(fs.ajour&&fs.verdict&&fs.ks&&fs.faire&&fs.garde?'':' '+JSON.stringify(fs)));
 ok(fs.restent,'restent en vue : le net, son écart, le verdict, la couverture, les quatre valeurs et leur écart, le geste et son chiffre, sa règle, la force et son chiffre, l’action dorée ('+fs.nRestent+')');
 // Rubrique par rubrique : la conclusion courte en vue ; ce qui l'explique dans la bulle du titre du bloc (et lu par un
 // lecteur d'écran) ; ce qui redit les chiffres d'à côté, lu par un lecteur d'écran seulement.
 const fsR={}, MESURE={};
-for(const id of RUBS){
-  await p.evaluate(id=>{window.__ouvrir(id);window.scrollTo(0,0)},id);await p.waitForTimeout(150);
+// (la mesure : tous les rangs repliés fermés, comme à l'arrivée)
+await p.evaluate(()=>window.__fermer());
+for(const id of ['verdict','faire','carte'].concat(RUBS)){
+  await p.evaluate(id=>{window.__ouvrir(id,true);window.scrollTo(0,0)},id);await p.waitForTimeout(150);
   fsR[id]=await p.evaluate(id=>{
     const s=document.getElementById('st2-'+id), out={pb:[],tips:0,lecMax:0,lecMaxTxt:''};
     s.querySelectorAll('.st2-bloc').forEach(b=>{
-      const P=b.querySelector(':scope>p.st2-lec'), tt=b.querySelector(':scope>.st2-bl-h h3 .st2-tt-t');
+      const P=b.querySelector(':scope>p.st2-lec'), tt=b.querySelector(':scope>.st2-bl-h .st2-tt-t');
       const lecT=P?P.textContent.replace(/\s+/g,' '):'';
       if(tt){out.tips++;
         if(tt.tabIndex!==0)out.pb.push(b.id+' : titre à bulle non focusable');
@@ -681,55 +955,169 @@ for(const id of RUBS){
       if(!e){out.pb.push('ligne « '+r.textContent.slice(0,20)+' » : échantillon en vue');return}
       e.textContent.split(' · ').forEach(x=>{if(!t.includes(x.replace(/\s+/g,' ').trim()))out.pb.push('ligne « '+r.textContent.slice(0,20)+' » : « '+x+' » hors de sa bulle')});
       if(r.classList.contains('peu')&&!/trop peu/.test(window.__vis(r)))out.pb.push('ligne « '+r.textContent.slice(0,20)+' » : « trop peu » hors de vue')});
-    // les jours de la semaine : sous la barre, le jour et son net ; la part de vertes dans la bulle
-    s.querySelectorAll('.st2-jw-gr .st2-dg-c[data-st]').forEach(c=>{if(!/vertes/.test(window.__tip(c)))out.pb.push('jour sans « vertes » dans sa bulle')});
-    s.querySelectorAll('#st2-b-jours .st2-jw>em').forEach(e=>{if(window.__vu(e))out.pb.push('jour : la part de vertes encore en vue')});
+    // la rangée « Par jour de la semaine » de la carte : ses jours verts et rouges aussi dans la bulle de chaque colonne
+    s.querySelectorAll('.st2-hpc[data-st]').forEach(c=>{if(!/jours? tradés? : \d+ verts? · \d+ rouges?|Aucun jour tradé/.test(window.__tip(c)))out.pb.push('jour de la semaine sans ses verts et rouges dans sa bulle')});
     // les jours d'annonce : le compte cramé dans la bulle de la colonne
     s.querySelectorAll('.st2-an-c').forEach(c=>{if(!/cramé|aucune journée/i.test(window.__tip(c)))out.pb.push('annonce : le compte cramé hors de la bulle')});
-    out.vis=window.__vis(document.getElementById('st2')).length;out.h=document.documentElement.scrollHeight;
+    out.vis=window.__vis(s).length;out.h=Math.round(s.getBoundingClientRect().height);
     return out},id);
   MESURE[id]={texte:fsR[id].vis,hauteur:fsR[id].h,bulles:fsR[id].tips,conclusion:fsR[id].lecMax};
 }
+// La page entière : son texte en vue, sa hauteur, les blocs ouverts (un rang fermé ne compte pas), les graphiques en vue (un
+// graphique dessiné en HTML — courbe, code-barres, carte, listes, barres, anneaux — ou un SVG de 40 × 24 px au moins).
+MESURE.page=await p.evaluate(()=>{const h=document.getElementById('st2'), cache=e=>!!e.closest('[hidden],.st2-sr')||!e.getClientRects().length;
+  const G='.st2-sc,.st2-cb,.st2-hg,.st2-dvs,.st2-dll,.st2-dg,.st2-ls-b,.st2-hb,.st2-ring,.sta-gr,.sta-ns,.st2-css,.st2-an2,.st2-plage';
+  const html=[...h.querySelectorAll(G)].filter(e=>!cache(e)&&!e.parentElement.closest(G));
+  const svg=[...h.querySelectorAll('svg')].filter(s=>!s.parentElement.closest('svg')&&!s.closest(G)&&!cache(s)&&(r=>r.width>=40&&r.height>=24)(s.getBoundingClientRect()));
+  return {texte:window.__vis(h).length,hauteur:document.documentElement.scrollHeight,
+    ouverts:[...h.querySelectorAll('.st2-bloc')].filter(b=>!cache(b)&&!(b.classList.contains('st2-repli')&&!b.classList.contains('ouv'))).length,graphiques:html.length+svg.length,
+    // (refonte, étape 5) les deux signes en vue : les termes soulignés, les ⓘ ; et, pour mémoire, les bulles sans aucun signe
+    // (hors des graphiques, des cases, des boutons et des pastilles : une tuile, une ligne, une colonne sans terme du jargon)
+    ...(()=>{const v=e=>!cache(e)&&(r=>r.width>2&&r.height>2)(e.getBoundingClientRect());
+      return {soulignes:[...h.querySelectorAll('.st2-def')].filter(v).length,pq:[...h.querySelectorAll('svg.st2-pq')].filter(v).length,
+        sansSigne:[...h.querySelectorAll('[data-st]')].filter(e=>v(e)&&!e.matches('.st2-def,.ap-badge,button,[role="button"]')&&!e.closest(G)&&!e.querySelector('.st2-def,svg.st2-pq')).length}})()}});
 const pbs=Object.entries(fsR).flatMap(([id,o])=>o.pb.map(x=>id+' › '+x));
 ok(!pbs.length,'chaque bloc : sa conclusion en vue, ce qui l’explique dans la bulle de son titre et lu par un lecteur d’écran ; preuves des erreurs, vertes des jours, comptes cramés des annonces dans leur bulle'+(pbs.length?' : '+pbs.slice(0,6).join(' | '):''));
 const lecMax=Math.max(...Object.values(fsR).map(o=>o.lecMax));
 ok(lecMax<=200,'chaque conclusion en vue tient en une ou deux lignes (la plus longue : '+lecMax+' caractères)'+(lecMax>200?' : '+Object.values(fsR).find(o=>o.lecMax===lecMax).lecMaxTxt:''));
 console.log('MESURE',JSON.stringify(MESURE));
+// (refonte, étape 3 : à 1 440, la page tient en 7 000 px, 16 blocs ouverts et 18 graphiques en vue au plus — le cahier vise
+// 6 500 px à la fin de la refonte)
+if(W===1440)ok(MESURE.page.hauteur<=7000&&MESURE.page.ouverts<=16&&MESURE.page.graphiques<=18,'la page à 1 440 : '+MESURE.page.hauteur+' px (7 000 au plus), '
+  +MESURE.page.ouverts+' blocs ouverts (16 au plus), '+MESURE.page.graphiques+' graphiques en vue (18 au plus)');
 // Au clavier et au toucher, la bulle d'un titre de bloc s'ouvre.
-await p.evaluate(()=>{window.__ouvrir('gain');window.scrollTo(0,0)});await p.waitForTimeout(150);
-const bt=await p.evaluate(async()=>{const t=document.querySelector('#st2-b-recul .st2-bl-h .st2-tt-t');if(!t)return {t:false};
+await p.evaluate(()=>{window.__ouvrir('carte');window.scrollTo(0,0)});await p.waitForTimeout(150);
+const bt=await p.evaluate(async()=>{const t=document.querySelector('#st2-b-regu .st2-bl-h .st2-tt-t');if(!t)return {t:false};
   t.scrollIntoView({block:'center'});await new Promise(r=>setTimeout(r,150));t.focus();await new Promise(r=>setTimeout(r,80));
-  const tt=document.getElementById('st2-tt'), clav=tt.classList.contains('on')&&/descente/.test(tt.textContent);t.blur();
+  const tt=document.getElementById('st2-tt'), clav=tt.classList.contains('on')&&/écart-type/.test(tt.textContent);t.blur();
   const r=t.getBoundingClientRect();t.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerType:'touch',clientX:r.left+5,clientY:r.top+5}));
-  await new Promise(r=>setTimeout(r,80));const doigt=tt.classList.contains('on')&&/descente/.test(tt.textContent);
+  await new Promise(r=>setTimeout(r,80));const doigt=tt.classList.contains('on')&&/écart-type/.test(tt.textContent);
   return {t:true,clav,doigt}});
-ok(bt.t&&bt.clav&&bt.doigt,'la bulle d’un titre de bloc s’ouvre au clavier (focus) et au toucher');
-await p.waitForTimeout(3400);
+ok(bt.t&&bt.clav&&bt.doigt,'la bulle d’un titre de bloc (Ta régularité) s’ouvre au clavier (focus) et au toucher');
+// (plus de minuterie au doigt : Échap la ferme)
+await p.keyboard.press('Escape');await p.waitForTimeout(100);
+
+// 8 ter. Les deux signes (refonte, étape 5 — cahier §4.4) : le souligné en pointillés (une définition derrière ce mot) et le ⓘ
+// (une explication derrière ce titre), à l'arrivée (rangs fermés) ; le geste au doigt (plus de minuterie, toucher ailleurs ou
+// défiler la ferme, toucher encore ouvre la fiche du dictionnaire), au clavier (focus, Entrée, Échap) et à la souris.
+await p.evaluate(()=>{window.__fermer();window.scrollTo(0,0)});await p.waitForTimeout(150);
+const s5sg=await p.evaluate(()=>window.__signes());
+ok(!s5sg.termes.length&&s5sg.n>=12,'les soulignés à l’arrivée ('+s5sg.n+' en vue) : chaque terme du jargon en vue a sa définition, une fois par partie'+(s5sg.termes.length?' : '+s5sg.termes.slice(0,5).join(' | '):''));
+ok(!s5sg.pq.length&&!s5sg.def.length&&s5sg.npq>=8,'le ⓘ de chaque bulle d’explication ('+s5sg.npq+', gris, 15 px), des soulignés bien formés, rien de focusable dans un bouton'+(s5sg.pq.length||s5sg.def.length?' : '+s5sg.pq.concat(s5sg.def).slice(0,5).join(' | '):''));
+ok(!s5sg.tips.length,'aucune bulle de plus de 280 caractères'+(s5sg.tips.length?' : '+s5sg.tips.slice(0,3).join(' | '):''));
+const s5kd=await p.evaluate(()=>{const v=document.getElementById('st2-verdict');
+  const dt=[...v.querySelectorAll('dl.st2-ks4 dt')].map(x=>{const d=x.querySelector('.st2-def');if(!d)return '';const c=getComputedStyle(d);
+    return c.textDecorationLine.includes('underline')&&c.textDecorationStyle==='dotted'&&c.textUnderlineOffset==='3px'?d.getAttribute('data-def'):''});
+  const vt=v.querySelector('h2.st2-ve-v .st2-tt-t'), q=vt&&vt.querySelector(':scope>svg.st2-pq');
+  return {dt,ve:!!q&&q.getAttribute('aria-hidden')==='true'&&getComputedStyle(q).color==='rgb(142, 142, 147)',min:!/setTimeout/.test(String(st2Brancher)),
+    hors:typeof LX_HORS==='string'&&/\[data-def\]/.test(LX_HORS)}});
+ok(s5kd.dt.length===4&&s5kd.dt.every(Boolean),'chaque chiffre clé du pupitre : son libellé souligné en pointillés (calculé : '+s5kd.dt.join(', ')+')');
+ok(s5kd.ve,'le titre du verdict porte son ⓘ, dans le span qui porte sa bulle');
+ok(s5kd.min,'plus aucune minuterie de bulle au doigt (st2Brancher n’a plus de setTimeout)');
+ok(s5kd.hors,'le dictionnaire au survol ne souligne jamais un terme que les statistiques soulignent déjà (LX_HORS : [data-def])');
+// Au doigt : la bulle reste ouverte (5,2 s), toucher encore le même terme ouvre sa fiche du dictionnaire (un espion) ;
+// toucher ailleurs, hors de la page ou défiler la ferme.
+const s5dg=await p.evaluate(async()=>{
+  const pause=ms=>new Promise(r=>setTimeout(r,ms)), tt=document.getElementById('st2-tt'), on=()=>tt.classList.contains('on');
+  const appels=[], vrai=window.dicoOuvrir;window.dicoOuvrir=id=>{appels.push(id)};
+  const tape=el=>{const r=el.getBoundingClientRect(), x=r.left+Math.min(18,r.width/2), y=r.top+Math.min(10,r.height/2);
+    el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerType:'touch',clientX:x,clientY:y}));
+    el.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:x,clientY:y}))};
+  const k=document.querySelector('#st2-verdict .st2-kc-pf');k.scrollIntoView({block:'center'});await pause(300);
+  tape(k);await pause(80);
+  const un={on:on(),def:/Tes gains divisés par tes pertes/.test(tt.textContent),touche:/Touche encore : sa fiche du dictionnaire/.test(tt.textContent),appels:appels.length};
+  await pause(5200);const reste=on();
+  tape(k);await pause(80);const deux={appels:appels.slice(),ferme:!on()};
+  tape(k);await pause(60);const r1=on();
+  tape(document.querySelector('#st2-verdict .st2-s-lab')||document.getElementById('st2-verdict'));await pause(60);const ailleurs=!on();
+  tape(k);await pause(60);const r2=on();
+  (document.getElementById('sidebar')||document.body).dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerType:'touch'}));await pause(60);const dehors=!on();
+  tape(k);await pause(60);const r3=on();
+  window.scrollBy(0,40);await pause(250);const defile=!on();
+  // un terme autonome dans une réponse : un toucher, sa bulle ; un second, sa fiche
+  const a=[...document.querySelectorAll('#st2-comptes .st2-def[role="button"]')].find(e=>ST2_DEF[e.getAttribute('data-def')].lx&&e.getClientRects().length);
+  a.scrollIntoView({block:'center'});await pause(300);appels.length=0;
+  tape(a);await pause(80);const a1={on:on(),def:tt.textContent.includes(ST2_DEF[a.getAttribute('data-def')].d.replace(/&amp;/g,'&')),appels:appels.length};
+  tape(a);await pause(80);const a2=appels.slice();
+  window.dicoOuvrir=vrai;
+  return {un,reste,deux,r1,ailleurs,r2,dehors,r3,defile,a1,a2,aId:ST2_DEF[a.getAttribute('data-def')].lx}});
+ok(s5dg.un.on&&s5dg.un.def&&s5dg.un.touche&&!s5dg.un.appels&&s5dg.reste,'au doigt : un toucher sur un chiffre clé ouvre sa bulle (sa définition, « Touche encore : sa fiche du dictionnaire »), encore ouverte après 5,2 s');
+ok(s5dg.deux.appels.join()==='profit-factor'&&s5dg.deux.ferme,'toucher encore le même chiffre ouvre sa fiche du dictionnaire (dicoOuvrir(« profit-factor »)), la bulle se range');
+ok(s5dg.r1&&s5dg.ailleurs&&s5dg.r2&&s5dg.dehors&&s5dg.r3&&s5dg.defile,'toucher ailleurs dans la page, hors de la page, ou défiler ferme la bulle '+JSON.stringify([s5dg.r1,s5dg.ailleurs,s5dg.r2,s5dg.dehors,s5dg.r3,s5dg.defile]));
+ok(s5dg.a1.on&&s5dg.a1.def&&!s5dg.a1.appels&&s5dg.a2.join()===s5dg.aId,'un terme souligné dans une réponse : un toucher, sa définition ; un second, sa fiche (« '+s5dg.aId+' »)');
+// Au clavier : le focus ouvre la bulle (« Entrée : sa fiche du dictionnaire »), Échap la ferme, Entrée ouvre la fiche ; Espace
+// sur un terme autonome aussi.
+await p.evaluate(()=>{const k=document.querySelector('#st2-verdict .st2-kc-pf');k.scrollIntoView({block:'center'});window.__appels=[];window.__dico=window.dicoOuvrir;window.dicoOuvrir=id=>window.__appels.push(id)});
+await p.waitForTimeout(250);await p.keyboard.press('Shift');await p.evaluate(()=>document.querySelector('#st2-verdict .st2-kc-pf').focus());await p.waitForTimeout(120);
+const s5kb1=await p.evaluate(()=>{const t=document.getElementById('st2-tt');return {on:t.classList.contains('on'),def:/Tes gains divisés par tes pertes/.test(t.textContent),entree:/Entrée : sa fiche du dictionnaire/.test(t.textContent)}});
+await p.keyboard.press('Escape');await p.waitForTimeout(100);
+const s5kb2=await p.evaluate(()=>!document.getElementById('st2-tt').classList.contains('on')&&document.activeElement===document.querySelector('#st2-verdict .st2-kc-pf'));
+await p.keyboard.press('Enter');await p.waitForTimeout(120);
+const s5kb3=await p.evaluate(()=>window.__appels.slice());
+await p.evaluate(()=>{window.__appels.length=0;const a=[...document.querySelectorAll('#st2-comptes .st2-def[role="button"]')].find(e=>ST2_DEF[e.getAttribute('data-def')].lx&&e.getClientRects().length);a.scrollIntoView({block:'center'});a.focus();window.__aId=ST2_DEF[a.getAttribute('data-def')].lx});
+await p.waitForTimeout(150);await p.keyboard.press(' ');await p.waitForTimeout(120);
+const s5kb4=await p.evaluate(()=>({a:window.__appels.slice(),id:window.__aId}));
+await p.evaluate(()=>{window.dicoOuvrir=window.__dico});
+ok(s5kb1.on&&s5kb1.def&&s5kb1.entree&&s5kb2,'au clavier : le focus ouvre la bulle d’un chiffre clé (« Entrée : sa fiche du dictionnaire »), Échap la ferme');
+ok(s5kb3.join()==='profit-factor'&&s5kb4.a.join()===s5kb4.id,'Entrée ouvre sa fiche (« profit-factor ») ; Espace sur un terme souligné, la sienne (« '+s5kb4.id+' »)');
+// La vraie fiche : Entrée l'ouvre, Échap la ferme et rend le focus au chiffre.
+await p.evaluate(()=>{const k=document.querySelector('#st2-verdict .st2-kc-pf');k.scrollIntoView({block:'center'});k.focus()});await p.waitForTimeout(150);
+await p.keyboard.press('Enter');await p.waitForTimeout(500);
+const s5fi=await p.evaluate(()=>({on:!!document.querySelector('#dc2-fiche.on'),t:(document.querySelector('#dc2-p-t')||{}).textContent||''}));
+await p.keyboard.press('Escape');await p.waitForTimeout(400);
+const s5fi2=await p.evaluate(()=>({ferme:!document.querySelector('#dc2-fiche.on'),focus:document.activeElement===document.querySelector('#st2-verdict .st2-kc-pf')}));
+ok(s5fi.on&&/Profit factor/i.test(s5fi.t)&&s5fi2.ferme&&s5fi2.focus,'la fiche du dictionnaire s’ouvre (« '+s5fi.t+' »), Échap la ferme et rend le focus au chiffre');
+await p.keyboard.press('Escape');
+// À la souris : le survol ouvre la bulle (« Clic sur le mot »), un clic sur le mot souligné ouvre la fiche.
+if(W>640){
+  const ms=await p.evaluate(()=>{const d=document.querySelector('#st2-verdict .st2-kc-pf dt .st2-def');d.scrollIntoView({block:'center'});window.__appels=[];window.__dico=window.dicoOuvrir;window.dicoOuvrir=id=>window.__appels.push(id);return true});
+  await p.waitForTimeout(250);
+  const pd=await p.evaluate(()=>{const r=document.querySelector('#st2-verdict .st2-kc-pf dt .st2-def').getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}});
+  await p.mouse.move(pd.x,pd.y);await p.waitForTimeout(150);
+  const m1=await p.evaluate(()=>{const t=document.getElementById('st2-tt');return {on:t.classList.contains('on'),clic:/Clic sur le mot : sa fiche du dictionnaire/.test(t.textContent),cur:getComputedStyle(document.querySelector('#st2-verdict .st2-kc-pf dt .st2-def')).cursor}});
+  await p.mouse.click(pd.x,pd.y);await p.waitForTimeout(150);
+  const m2=await p.evaluate(()=>{const a=window.__appels.slice();window.dicoOuvrir=window.__dico;return a});
+  ok(m1.on&&m1.clic&&m1.cur==='help'&&m2.join()==='profit-factor','à la souris : le survol ouvre la bulle (« Clic sur le mot »), le curseur d’aide ; un clic sur le mot ouvre sa fiche');
+  await p.mouse.move(2,H-2);
+}
 
 // 9. Le détail se déplie (souris et clavier), et se souvient.
-await p.evaluate(()=>window.__ouvrir('gain'));await p.waitForTimeout(200);
-await p.evaluate(()=>{const b=document.querySelector('[data-det="recul"]');window.scrollTo(0,b.getBoundingClientRect().top+scrollY-innerHeight/2)});await p.waitForTimeout(200);
-await p.click('[data-det="recul"]');await p.waitForTimeout(150);
-const d1=await p.evaluate(()=>{const b=document.querySelector('[data-det="recul"]'),z=document.getElementById('st2-d-recul');return {e:b.getAttribute('aria-expanded'),vis:!z.hidden&&z.getBoundingClientRect().height>20,t:b.textContent.trim(),m:JSON.parse(localStorage['jd-st2']).det.recul}});
-ok(d1.e==='true'&&d1.vis&&/Masquer/.test(d1.t)&&d1.m===1,'« Voir le détail » déplie le bloc (aria-expanded, « Masquer le détail »), gardé');
+await p.evaluate(()=>window.__ouvrir('edge'));await p.waitForTimeout(200);
+await p.evaluate(()=>{const b=document.querySelector('[data-det="frais"]');window.scrollTo(0,b.getBoundingClientRect().top+scrollY-innerHeight/2)});await p.waitForTimeout(200);
+await p.click('[data-det="frais"]');await p.waitForTimeout(150);
+const d1=await p.evaluate(()=>{const b=document.querySelector('[data-det="frais"]'),z=document.getElementById('st2-d-frais');return {e:b.getAttribute('aria-expanded'),vis:!z.hidden&&z.getBoundingClientRect().height>20,t:b.textContent.trim(),m:JSON.parse(localStorage['jd-st2']).det.frais,
+  txt:z.textContent}});
+ok(d1.e==='true'&&d1.vis&&/Masquer/.test(d1.t)&&d1.m===1,'« Tes trades en chiffres » déplie le détail du bloc (aria-expanded, « Masquer le détail »), gardé');
+ok(/Contrats par trade/.test(d1.txt)&&/Jours tradés/.test(d1.txt)&&/La moitié de tes trades finit entre /.test(d1.txt)&&/Tes 3 meilleurs trades font /.test(d1.txt)&&!/Clip moyen|Journées tradées/.test(d1.txt),
+  'tes trades en chiffres : contrats par trade, la dispersion de tes trades et ce qui fait tes gains');
 await p.evaluate(()=>{window.stEntree=0;renderStats()});await p.waitForTimeout(200);
-ok(await p.evaluate(()=>!document.getElementById('st2-d-recul').hidden),'un nouveau rendu garde le détail ouvert');
-await p.evaluate(()=>document.querySelector('[data-det="recul"]').focus());await p.keyboard.press('Enter');await p.waitForTimeout(120);
-ok(await p.evaluate(()=>document.getElementById('st2-d-recul').hidden&&document.querySelector('[data-det="recul"]').getAttribute('aria-expanded')==='false'&&!JSON.parse(localStorage['jd-st2']).det.recul),'au clavier, Entrée le replie');
+ok(await p.evaluate(()=>!document.getElementById('st2-d-frais').hidden),'un nouveau rendu garde le détail ouvert');
+await p.evaluate(()=>document.querySelector('[data-det="frais"]').focus());await p.keyboard.press('Enter');await p.waitForTimeout(120);
+ok(await p.evaluate(()=>document.getElementById('st2-d-frais').hidden&&document.querySelector('[data-det="frais"]').getAttribute('aria-expanded')==='false'&&!JSON.parse(localStorage['jd-st2']).det.frais),'au clavier, Entrée le replie');
+// Du brut au net : le meilleur et le pire trade, en vue sous la chaîne.
+ok(await p.evaluate(()=>{const D=window._st2D, l=[...document.querySelectorAll('#st2-b-frais dl.st2-fr-bp>div')].map(x=>({dt:x.querySelector('dt').textContent,dd:x.querySelector('dd').textContent.trim()}));
+  return l.length===2&&l[0].dt==='Meilleur trade'&&l[0].dd===st2M(D.RT.best,true)&&l[1].dt==='Pire trade'&&l[1].dd===st2M(D.RT.pire,true)&&!!document.querySelector('#st2-b-frais .st2-fr-bp')&&!document.querySelector('#st2-b-frais .st2-fr-bp').closest('[hidden]')}),
+  'du brut au net : le meilleur et le pire trade en vue, sous la chaîne');
 
 // 10. Les liens : « Voir la preuve » de « À faire » et d'une erreur, la rubrique suivante.
 await p.evaluate(()=>window.scrollTo(0,0));await p.waitForTimeout(200);
 const vp0=await p.evaluate(()=>{const b=document.querySelector('#st2-faire .st2-ct.faire .st2-ct-lien[data-aller]');if(!b)return null;b.click();return {rub:b.getAttribute('data-rub'),bloc:b.getAttribute('data-aller'),txt:b.textContent.trim()}});
 await posee();
 // (la place du bloc dans la mise en page, sans le glissement de son entrée : st2DocY)
-const l1=vp0&&await p.evaluate(b=>{const s=document.getElementById(b);return {top:s?st2DocY(s)-scrollY:-1,bas:st2DockBas(),flash:!!s&&s.classList.contains('st2-flash')}},vp0.bloc);
-ok(!!vp0&&vp0.txt==='Voir la preuve'&&l1.top>=l1.bas&&l1.top<=l1.bas+40&&(await navOn())===vp0.rub,'« Voir la preuve » de « À faire » amène son bloc sous la barre'+(vp0?' ('+vp0.bloc+', '+Math.round(l1.top)+' / '+Math.round(l1.bas)+')':''));
-const l2=await p.evaluate(async()=>{const b=[...document.querySelectorAll('#st2-b-liste .st2-ct-lien[data-rub]')].find(x=>x.getAttribute('data-rub')!=='erreurs');if(!b)return null;
-  const rub=b.getAttribute('data-rub'),bloc=b.getAttribute('data-aller');b.click();await new Promise(r=>setTimeout(r,200));
-  const s=document.getElementById(bloc);return {rub,bloc,ok:!!s&&s.classList.contains('st2-flash')&&!!s.closest('#st2-'+rub)}});
+const l1=vp0&&await p.evaluate(b=>{const s=document.getElementById(b);return {top:s?st2DocY(s)-scrollY:-1,bas:st2DockBas(),flash:!!s&&s.classList.contains('st2-flash'),
+  ouv:!!s&&(!s.classList.contains('st2-repli')||s.classList.contains('ouv')&&!s.querySelector(':scope>.st2-rg-c').hidden)}},vp0.bloc);
+ok(!!vp0&&vp0.txt==='Voir la preuve'&&l1.top>=l1.bas&&l1.top<=l1.bas+40&&l1.ouv&&(await navOn())===vp0.rub,'« Voir la preuve » de « À faire » ouvre son bloc et l’amène sous la barre'+(vp0?' ('+vp0.bloc+', '+Math.round(l1.top)+' / '+Math.round(l1.bas)+')':''));
+// (refonte, étape 3) Celui d'une erreur, et celui d'une erreur lue dans une autre partie : le rang visé s'ouvre, puis s'allume.
+const l2=await p.evaluate(async()=>{const L=[...document.querySelectorAll('#st2-b-liste .st2-ct-lien[data-rub]')], r=[];
+  for(const b of [L.find(x=>x.getAttribute('data-rub')!=='erreurs'),L.find(x=>x.getAttribute('data-rub')==='erreurs')].filter(Boolean)){
+    window.__fermer();const rub=b.getAttribute('data-rub'),bloc=b.getAttribute('data-aller');b.click();await new Promise(q=>setTimeout(q,200));
+    const s=document.getElementById(bloc);r.push({rub,bloc,ok:!!s&&s.classList.contains('st2-flash')&&!!s.closest('#st2-'+rub)&&(!s.classList.contains('st2-repli')||s.classList.contains('ouv')&&!s.querySelector(':scope>.st2-rg-c').hidden)})}
+  window.__fermer();return r});
 await posee();
-ok(!l2||l2.ok,'« Voir le détail » d’une erreur va à son bloc et l’allume'+(l2?' ('+l2.rub+' › '+l2.bloc+')':''));
-await p.evaluate(()=>{window.scrollTo(0,0);document.querySelector('#st2 .st2-nav [data-nav="carte"]').click()});await posee();
+ok(l2.length>0&&l2.every(x=>x.ok),'« Voir la preuve » d’une erreur ouvre son bloc (un rang replié s’ouvre), y va et l’allume'+(l2.length?' ('+l2.map(x=>x.rub+' › '+x.bloc).join(', ')+')':''));
+// (le retour en haut, puis le clic : dans la même tâche, Chromium garde le défilement instantané et perd le défilement doux)
+await p.evaluate(()=>window.scrollTo(0,0));await p.waitForTimeout(150);
+await p.evaluate(()=>document.querySelector('#st2 .st2-nav [data-nav="carte"]').click());await posee();
 const l3=await p.evaluate(()=>{const s=document.getElementById('st2-carte');return {top:s?st2DocY(s)-scrollY:-1,bas:st2DockBas()}});
 ok(l3.top>=l3.bas&&l3.top<=l3.bas+40&&(await navOn())==='carte','« Carte des séances » du sommaire : la carte vient sous la barre ('+Math.round(l3.top)+' / '+Math.round(l3.bas)+')');
 
@@ -738,9 +1126,12 @@ await p.evaluate(()=>window.scrollTo(0,0));await p.waitForTimeout(150);
 ok(await p.evaluate(()=>(document.querySelector('.st2-barre .a2-rail .on')||{}).textContent==='30 jours'),'période par défaut : 30 jours');
 const cov30=await p.evaluate(()=>document.querySelector('#st2-verdict .st2-cov').textContent);
 await p.click('.st2-barre [data-per="mois"]');await p.waitForTimeout(1200);
-const pm=await p.evaluate(()=>({cov:document.querySelector('#st2-verdict .st2-cov').textContent,sec:!!document.getElementById('st2-edge'),mot:(document.querySelector('#st2-verdict .st2-s-mot')||{}).textContent,
-  rep:document.querySelector('#st2-edge p.st2-rep').textContent,att:window.__txt(st2RubVerdict(window._st2D,'edge').rep)}));
+const pm=await p.evaluate(()=>{const D=window._st2D, L=st2CarteDonnees(D).L.filter(r=>r.n).map(r=>r.lundi), s=document.querySelector('#st2-semaine p.st2-lec');
+  return {cov:document.querySelector('#st2-verdict .st2-cov').textContent,sec:!!document.getElementById('st2-edge'),mot:(document.querySelector('#st2-verdict .st2-s-mot')||{}).textContent,
+  rep:document.querySelector('#st2-edge p.st2-rep').textContent,att:window.__txt(st2RubVerdict(D,'edge').rep),
+  sem:!L.length?!s:!!s&&window.__vis(s).trim()==='Semaine du '+st2JourCourt(L[L.length-1])&&rapSem===st2SemDec(L[L.length-1])}});
 ok(pm.cov!==cov30&&pm.sec&&nb(pm.rep)===nb(pm.att),'« Ce mois » : la couverture change, les rubriques se relisent ('+pm.mot+')');
+ok(pm.sem,'« Ce mois » : Ta semaine suit la période (sa dernière semaine qui a une séance)');
 await p.click('.st2-barre [data-per="tout"]');await p.waitForTimeout(1500);
 const tt=await p.evaluate(()=>{const b=document.querySelector('#st2-verdict .st2-net');const Sc=statsCalc();const auj=todayISO();
   return {v:+b.dataset.v,s:Object.keys(Sc.parJour).filter(k=>k<=auj).reduce((a,k)=>a+Sc.parJour[k].net,0),per:JSON.parse(localStorage['jd-st2']).per,
@@ -791,38 +1182,48 @@ ok(Math.abs((mem.f1-mem.f0)-(48.3-12.5))<0.01&&mem.nom,'mémoire des trades : fr
 // 14. Les bulles
 if(W>640){
   await p.evaluate(()=>window.__ouvrir('edge'));
-  await p.evaluate(()=>document.querySelector('#st2-edge .st2-ja').scrollIntoView({block:'center'}));await p.waitForTimeout(250);
-  const bj=await p.evaluate(()=>{const z=document.querySelector('#st2-edge .st2-ja').getBoundingClientRect();return {x:z.left+z.width/2,y:z.top+z.height/2}});
+  await p.evaluate(()=>document.querySelector('#st2-edge .st2-eqm-p').scrollIntoView({block:'center'}));await p.waitForTimeout(250);
+  const bj=await p.evaluate(()=>{const z=document.querySelector('#st2-edge .st2-eqm-p').getBoundingClientRect();return {x:z.left+z.width/2,y:z.top+z.height/2}});
   await p.mouse.move(bj.x,bj.y);await p.waitForTimeout(150);
-  ok(await p.evaluate(()=>{const t=document.querySelector('.a2-tt.on');return !!t&&/équilibre/i.test(t.textContent)}),'bulle d’une jauge de l’edge (équilibre)');
-  await p.mouse.move(2,H-2);
-  await p.evaluate(()=>window.__ouvrir('gain'));
-  await p.evaluate(()=>document.querySelector('.st2-co-gr').scrollIntoView({block:'center'}));await p.waitForTimeout(300);
-  const g=await p.evaluate(()=>{const r=document.querySelector('.st2-co-gr').getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}});
-  await p.mouse.move(g.x,g.y);await p.waitForTimeout(150);
-  ok(await p.evaluate(()=>{const t=document.querySelector('.a2-tt.on');return !!t&&/Cumul/.test(t.textContent)&&/\d{4}/.test(t.textContent)}),'viseur de la courbe : « Cumul » et une date');
+  ok(await p.evaluate(()=>{const t=document.querySelector('.a2-tt.on');return !!t&&/Trades gagnants/.test(t.textContent)&&/apportent/.test(t.textContent)}),'bulle d’un produit de l’équation (les trades gagnants, ce qu’ils apportent)');
   await p.mouse.move(2,H-2);
 }
-// Au clavier : Tab jusqu'à une jauge (la page défile pour la montrer) ; sa bulle s'ouvre et la suit.
-await p.evaluate(()=>{window.__ouvrir('edge');window.scrollTo(0,0);document.querySelector('#st2-b-equation .st2-eq-r').focus({preventScroll:true})});
+// Au clavier : Tab jusqu'au second produit de l'équation (la page défile pour le montrer) ; sa bulle s'ouvre et le suit.
+await p.evaluate(()=>{window.__ouvrir('edge');window.scrollTo(0,0);document.querySelector('#st2-b-equation .st2-eqm-p.g').focus({preventScroll:true})});
 await p.keyboard.press('Tab');await p.waitForTimeout(400);
 const bk=await p.evaluate(()=>{const a=document.activeElement, t=document.querySelector('#st2-tt.on');if(!a||!t)return {a:a&&a.className,t:!!t};
   const r=a.getBoundingClientRect(), q=t.getBoundingClientRect();
-  return {ja:a.classList.contains('st2-ja'),txt:/équilibre/i.test(t.textContent),pres:q.top>=r.bottom-2&&q.top<=r.bottom+14||q.bottom<=r.top+2&&q.bottom>=r.top-14,dedans:q.top>=0&&q.bottom<=innerHeight&&r.top>=0&&r.bottom<=innerHeight}});
-ok(bk.ja&&bk.txt&&bk.pres&&bk.dedans,'au clavier, Tab jusqu’à une jauge : sa bulle s’ouvre et la suit quand la page défile'+(bk.ja?'':' '+JSON.stringify(bk)));
+  return {ja:a.classList.contains('st2-eqm-p')&&a.classList.contains('p'),txt:/Trades perdants/.test(t.textContent),pres:q.top>=r.bottom-2&&q.top<=r.bottom+14||q.bottom<=r.top+2&&q.bottom>=r.top-14,dedans:q.top>=0&&q.bottom<=innerHeight&&r.top>=0&&r.bottom<=innerHeight}});
+ok(bk.ja&&bk.txt&&bk.pres&&bk.dedans,'au clavier, Tab jusqu’au second produit de l’équation : sa bulle s’ouvre et le suit quand la page défile'+(bk.ja?'':' '+JSON.stringify(bk)));
 // (les cases de la carte des séances : une grille, une seule case dans l'ordre des tabulations, les flèches pour les autres)
 ok(await p.evaluate(()=>[...document.querySelectorAll('#st2 [data-st]')].every(e=>(e.tabIndex>=0||!!e.closest('[role=grid]'))&&!e.hasAttribute('data-tip'))&&document.querySelectorAll('#st2-tt').length===1),'tout élément à bulle est focusable, une seule bulle #st2-tt');
 
-// 15. La semaine : seul son bloc se redessine.
-await p.evaluate(()=>window.__ouvrir('gain'));await p.waitForTimeout(150);
-ok(await p.evaluate(()=>document.querySelector('#st2-semaine [aria-label="Semaine suivante"]').disabled),'« Semaine suivante » désactivé sur la semaine en cours');
-const s0=await p.evaluate(()=>{document.getElementById('st2-b-courbe').dataset.x='1';return document.querySelector('#st2-semaine p.st2-lec').textContent});
+// 15. Ta semaine (refonte, étape 2) : par défaut la dernière semaine de la période qui a une séance — rapSem la pose,
+// « Partager » publie la semaine montrée ; ‹ › parcourent les semaines de la période qui ont une séance ; le total d'une
+// semaine, dans la carte (un bouton, dans la navigation de la grille au clavier), la montre aussi ; seule la bande se redessine.
+await p.evaluate(()=>window.__ouvrir('carte'));await p.waitForTimeout(150);
+const sm=await p.evaluate(()=>{const D=window._st2D, L=st2CarteDonnees(D).L.filter(r=>r.n).map(r=>r.lundi), der=L[L.length-1], on=document.querySelector('#st2-carte .st2-hr.on');
+  return {L,der,lec:window.__vis(document.querySelector('#st2-semaine p.st2-lec')).trim(),att:'Semaine du '+st2JourCourt(der),rapSem,dec:st2SemDec(der),
+    suiv:document.querySelector('#st2-semaine [aria-label="Semaine suivante"]').disabled,part:!!document.querySelector('#st2-semaine button.st2-part[onclick="rapPartager()"]'),
+    on:on?on.getAttribute('data-sem-r'):'',rap:rapCalc(getUserData(),rapSem).de===der,barres:!document.querySelector('#st2-semaine .st2-se-gr,#st2-semaine .st2-dg')}});
+ok(sm.lec===sm.att&&sm.rapSem===sm.dec&&sm.rap&&sm.suiv&&sm.on===sm.der&&sm.barres,'Ta semaine : la dernière semaine de la période qui a une séance (« '+sm.lec+' »), rapSem la pose (« Partager » publie cette semaine), sa ligne éclairée dans la carte, plus de barres jour par jour');
+ok(sm.part,'« Partager » : une capsule de verre');
+const s0=await p.evaluate(()=>{document.getElementById('st2-b-regu').dataset.x='1';return document.querySelector('#st2-semaine p.st2-lec').textContent});
 await p.evaluate(()=>document.querySelector('#st2-semaine [aria-label="Semaine précédente"]').scrollIntoView({block:'center'}));
 await p.click('#st2-semaine [aria-label="Semaine précédente"]');await p.waitForTimeout(250);
-const s1=await p.evaluate(()=>({h:document.querySelector('#st2-semaine p.st2-lec').textContent,x:document.getElementById('st2-b-courbe').dataset.x,f:document.activeElement&&document.activeElement.getAttribute('aria-label')}));
-ok(s1.h!==s0&&s1.x==='1'&&s1.f==='Semaine précédente','semaine précédente : seul le rapport change, le focus reste sur la flèche');
-await p.click('#st2-semaine [aria-label="Semaine suivante"]');await p.waitForTimeout(250);
-ok(await p.evaluate(()=>rapSem===0&&document.querySelector('#st2-semaine [aria-label="Semaine suivante"]').disabled),'retour à la semaine en cours');
+const s1=await p.evaluate(L=>({h:document.querySelector('#st2-semaine p.st2-lec').textContent,x:document.getElementById('st2-b-regu').dataset.x,f:document.activeElement&&document.activeElement.getAttribute('aria-label'),
+  r:rapSem===st2SemDec(L[L.length-2]),on:document.querySelector('#st2-carte .st2-hr.on').getAttribute('data-sem-r')===L[L.length-2]}),sm.L);
+ok(s1.h!==s0&&s1.x==='1'&&s1.f==='Semaine précédente'&&s1.r&&s1.on,'semaine précédente (de la période, avec une séance) : seule la bande change, sa ligne s’éclaire dans la carte, rapSem suit, le focus reste sur la flèche');
+const s2=await p.evaluate(L=>{const b=document.querySelector('#st2-carte button.st2-hsem[data-sem="'+L[0]+'"]');b.click();
+  return {lec:window.__vis(document.querySelector('#st2-semaine p.st2-lec')).trim(),att:'Semaine du '+st2JourCourt(L[0]),r:rapSem===st2SemDec(L[0]),pr:b.getAttribute('aria-pressed'),
+    prec:document.querySelector('#st2-semaine [aria-label="Semaine précédente"]').disabled,uns:document.querySelectorAll('#st2-carte button.st2-hsem[aria-pressed="true"]').length}},sm.L);
+ok(s2.lec===s2.att&&s2.r&&s2.pr==='true'&&s2.uns===1&&s2.prec,'le total d’une semaine, dans la carte, la montre dans « Ta semaine » (la première de la période : « Semaine précédente » éteinte)');
+// Au clavier, le total d'une semaine est une case de la grille : → depuis le dernier jour d'une ligne.
+const s3=await p.evaluate(()=>{const r=document.querySelector('#st2-carte .st2-hr[data-sem-r]'), c=[...r.querySelectorAll('button.st2-hc[data-cs]')].pop();c.focus();
+  c.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));const a=document.activeElement;return !!a&&a.classList.contains('st2-hsem')&&a.getAttribute('data-sem')===r.getAttribute('data-sem-r')});
+ok(s3,'au clavier, → du dernier jour d’une ligne mène à son total de semaine');
+await p.evaluate(L=>st2SemChoisir(L[L.length-1]),sm.L);await p.waitForTimeout(150);
+ok(await p.evaluate(d=>rapSem===d&&document.querySelector('#st2-semaine [aria-label="Semaine suivante"]').disabled,sm.dec),'retour à la dernière semaine de la période');
 
 // 16. « Ajouter à ma Discipline » : une fenêtre maison, la règle une seule fois ; un double clic n'ajoute rien de plus.
 await p.evaluate(()=>window.scrollTo(0,0));await p.waitForTimeout(150);
@@ -922,6 +1323,7 @@ for(const y of [700,1650,2600]){
     return {colle:h.classList.contains('st2-colle'),dTop:dr.top,tBas:tr.bottom,op:+c.opacity,a,tabs,per,
       couvre:vt<=tr.top+1&&vb>=br.bottom+8&&vl<=br.left-8&&vr>=br.right-8}});
   ok(v.colle&&Math.abs(v.dTop-v.tBas)<1.5&&v.op===1&&v.a>=0.99&&v.couvre&&v.tabs&&v.per,'barre collée à '+y+' px : période et sommaire sous la bande, voile opaque');
+  if(W>640&&y===700){const hd=await p.evaluate(()=>document.querySelector('#st2 .st2-dock').offsetHeight);ok(hd<=104,'la barre collée, deux rangées : '+hd+' px (104 au plus)')}
   await p.screenshot({path:S+'shots/stats2_colle_'+y+'_'+W+'.png',clip:{x:0,y:0,width:W,height:W>640?280:260}});
 }
 await p.evaluate(()=>window.scrollTo(0,0));await p.waitForTimeout(400);
@@ -931,8 +1333,8 @@ await p.evaluate(()=>document.querySelector('#st2 .st2-nav [data-nav="quand"]').
 const anc=await p.evaluate(()=>{const s=document.getElementById('st2-quand'),b=document.querySelector('.st2-barre').getBoundingClientRect();return {s:st2DocY(s)-scrollY,b:b.bottom}});
 ok(anc.s>=anc.b+6&&anc.s<=anc.b+40,'le sommaire amène sa rubrique juste sous la barre ('+Math.round(anc.s)+' px, barre jusqu’à '+Math.round(anc.b)+' px)');
 
-// 23. Rubrique par rubrique, détails ouverts : rien ne déborde, cibles de 40 px au doigt, la palette, le style Apple.
-for(const id of RUBS){
+// 23. Partie par partie, détails ouverts : rien ne déborde, cibles de 40 px au doigt, la palette, le style Apple.
+for(const id of ['carte'].concat(RUBS)){
   await p.evaluate(id=>{window.__ouvrir(id);document.querySelectorAll('#st2-'+id+' [data-det][aria-expanded="false"]').forEach(b=>b.click());window.scrollTo(0,0)},id);await p.waitForTimeout(300);
   // (le texte lu par un lecteur d'écran seulement, .st2-sr, est découpé à 1 px : il ne déborde pas)
   const deb=await p.evaluate(()=>[...document.querySelectorAll('#st2 *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&(r.right>innerWidth+1||r.left<-1)&&!e.closest('.st2-nav,.a2-rail,[data-st2-rail],.st2-s-fond,.st2-s-mot,.st2-pl-dec,.st2-sr')})
@@ -1014,7 +1416,7 @@ const lisible=await p.evaluate(async()=>{
   const mk=statsMoisDispos().filter(k=>k<todayISO().slice(0,7)).sort().pop();if(mk)pers.push(mk);
   for(const per of pers){
     st2Per(per);await new Promise(r=>setTimeout(r,40));
-    for(const id of ['gain','edge','quand','erreurs','comptes']){
+    for(const id of ['carte','comptes','edge','quand','erreurs']){
       st2Onglet(id);await new Promise(r=>setTimeout(r,20));
       const h=document.getElementById('st2');
       const txt=h.innerText+' '+ST2_TIPS.join(' ').replace(/<[^>]+>/g,' ');
@@ -1030,11 +1432,11 @@ const lisible=await p.evaluate(async()=>{
       const ix=Math.min(G.right,R.right)-Math.max(G.left,R.left),iy=Math.min(G.bottom,R.bottom)-Math.max(G.top,R.top);if(ix>1&&iy>1)pire=Math.max(pire,Math.min(ix,iy))}
     out.push({per,id:'pupitre',faute:[],coupes:[],pire:Math.round(pire*10)/10,mot:(h.querySelector('#st2-verdict .st2-s-mot')||{}).textContent});
   }
-  st2Per('30j');st2Onglet('gain');return out;
+  st2Per('30j');st2Onglet('carte');return out;
 });
 await p.waitForTimeout(1500);
 const fautes=lisible.filter(o=>o.faute.length), coupes=lisible.filter(o=>o.coupes.length), pup=lisible.filter(o=>o.id==='pupitre');
-ok(!fautes.length,'le français, sur '+lisible.length/6+' périodes × 5 rubriques'+(fautes.length?' : '+fautes.slice(0,4).map(o=>o.per+'/'+o.id+' '+o.faute.slice(0,3).join(' | ')).join(' ; '):''));
+ok(!fautes.length,'le français, sur '+lisible.length/6+' périodes × 5 parties'+(fautes.length?' : '+fautes.slice(0,4).map(o=>o.per+'/'+o.id+' '+o.faute.slice(0,3).join(' | ')).join(' ; '):''));
 ok(!lisible.some(o=>o.interdit&&o.interdit.length),'à chaque période, aucune phrase interdite (« c’est la revanche qui coûte », « ta meilleure taille », « Garde ta recette », « Ta fuite n°1 »)'+(lisible.some(o=>o.interdit&&o.interdit.length)?' : '+lisible.filter(o=>o.interdit&&o.interdit.length).slice(0,3).map(o=>o.per+'/'+o.id+' '+o.interdit.join(' | ')).join(' ; '):''));
 ok(!coupes.length,'aucun texte coupé'+(coupes.length?' : '+coupes.slice(0,4).map(o=>o.per+'/'+o.id+' '+o.coupes.slice(0,3).join(' | ')).join(' ; '):''));
 ok(pup.every(o=>o.pire<=0),'le pupitre se lit à chaque période (rien sous la courbe)'+(pup.some(o=>o.pire>0)?' : '+pup.filter(o=>o.pire>0).map(o=>o.per+' '+o.pire).join(', '):''));
@@ -1056,23 +1458,47 @@ const gros=await p.evaluate(()=>{const d=getUserData(),A=d.accounts,src=A['ST-A-
 console.log('gros carnet :',gros.n,'trades · rendu à froid',gros.froid.toFixed(0),'ms · à chaud',gros.chaud.toFixed(0),'ms');
 ok(gros.chaud<200,'gros carnet ('+gros.n+' trades) : rendu en '+gros.chaud.toFixed(0)+' ms');
 
+// 25 bis. Les mots et les couleurs (refonte, étape 4 — cahier §4 et §8) : le vocabulaire fixe en vue, une étiquette sous
+// chaque chiffre clé, la règle unique des écarts ; la question de chaque partie.
+await p.evaluate(()=>{st2Per('30j')});await p.waitForTimeout(300);
+await motsCouleurs('30 jours');
+await p.evaluate(()=>{st2Per('tout')});await p.waitForTimeout(300);
+await motsCouleurs('depuis le début');
+await p.evaluate(()=>{st2Per('30j')});await p.waitForTimeout(300);
+const QS={verdict:'Où j’en suis ?',faire:'Le mot du coach : que faire à ma prochaine séance ?',carte:'Comment se passent mes jours ?',comptes:'Où en sont mes comptes ?',
+  argent:'Qu’est-ce qui arrive vraiment dans ma poche ?',edge:'Ma façon de trader gagne-t-elle ?',quand:'Quand je gagne, quand je perds ?',erreurs:'Quelles erreurs me coûtent ?'};
+const qs=await p.evaluate(Q=>{const r={};Object.keys(Q).forEach(id=>{const s=document.getElementById('st2-'+id);
+    r[id]=!!s&&[...s.querySelectorAll('h2,h3,p,span,div,em')].some(e=>e.textContent.replace(/\s+/g,' ').trim()===Q[id])});
+  r.rubs=ST2_RUBS.map(x=>x.q).join('|');r.nom=(document.getElementById('st2-verdict').getAttribute('aria-labelledby')||'');return r},QS);
+ok(Object.keys(QS).every(id=>qs[id])&&qs.rubs===['comptes','argent','edge','quand','erreurs'].map(id=>QS[id]).join('|')&&qs.nom==='st2-verdict-q st2-verdict-t',
+  'la question de chaque partie (cahier §2.0) : '+Object.keys(QS).filter(id=>qs[id]).length+' sur '+Object.keys(QS).length+(Object.keys(QS).every(id=>qs[id])?'':' — manquent : '+Object.keys(QS).filter(id=>!qs[id]).join(', ')));
+// Le texte partagé de « Ta semaine » (rapPartager) : les mots de la page — jours tradés, meilleur jour, meilleur quart d'heure.
+const rp=await p.evaluate(async()=>{const o={ps:window.socProfil,cf:window.jdConfirmer};let txt='';
+  window.socProfil=()=>({pseudo:'test'});window.jdConfirmer=async x=>{txt=x.texte;return false};
+  try{await rapPartager()}catch(e){txt='ERREUR '+e.message}
+  window.socProfil=o.ps;window.jdConfirmer=o.cf;return txt.replace(/\s+/g,' ')});
+ok(/^📊 Ma semaine du .+ P&L : [−+-]?\$[\d,.]+ sur \d+ jours? tradés? \(/.test(rp)&&!/séance|Tranche|gagnés/.test(rp)&&(!/pire :/.test(rp)||/Meilleur jour : /.test(rp)),'le texte partagé : « P&L : … sur N jours tradés », « Meilleur jour », « Meilleur quart d’heure » ('+rp.slice(0,90)+'…)');
+
 // 26. Les états vides et les petits échantillons.
 const sauve=await p.evaluate(()=>JSON.stringify(getUserData()));
-await p.evaluate(()=>{localStorage.setItem('jd-st2',JSON.stringify({per:'2020-01'}));ST2.per='2020-01';ST2.rub='gain';renderStats()});await p.waitForTimeout(300);
+await p.evaluate(()=>{localStorage.setItem('jd-st2',JSON.stringify({per:'2020-01'}));ST2.per='2020-01';renderStats()});await p.waitForTimeout(300);
 ok(await p.evaluate(()=>{const v=document.querySelector('#st2-verdict');return /Rien (sur|en|dans) /.test(v.textContent)&&v.querySelectorAll('.a2-vide button').length===2&&!document.getElementById('st2-faire')
-  &&!!document.querySelector('#st2-gain .st2-vide-r')&&!!document.getElementById('st2-semaine')}),'période vide : « Rien en… », deux périodes à proposer, pas de coach ; le rapport de la semaine reste lisible');
+  &&!!document.querySelector('#st2-carte .st2-vide-r')&&!document.getElementById('st2-semaine')&&!document.querySelector('#st2-verdict .st2-poche')}),'période vide : « Rien en… », deux périodes à proposer, pas de coach ; la carte le dit, sans « Ta semaine » (jamais une semaine vide)');
 await p.evaluate(()=>st2Onglet('comptes'));
 ok(await p.evaluate(()=>!!document.querySelector('#st2-comptes .st2-vide-r button[data-per="tout"]')),'période vide, rubrique Comptes : « Depuis le début » proposé');
 await cap('vide_periode');
-await p.evaluate(()=>{ST2.per='30j';ST2.rub='gain';st2Garder()});
+await p.evaluate(()=>{ST2.per='30j';st2Garder()});
 // Sans relevés : l'essentiel et l'edge se lisent par journée ; les trades « n'ont pas encore parlé ».
 await p.evaluate(()=>{const d=getUserData();Object.values(d.accounts).forEach(a=>['challenge','funded'].forEach(ph=>{if(a[ph]&&a[ph].tv)a[ph].tv.trades=[]}));window._st2T=null;renderStats()});await p.waitForTimeout(200);
 const st=await p.evaluate(()=>{const lab=[...document.querySelectorAll('#st2-verdict .st2-ks4 dt')].map(e=>e.textContent.trim());st2Onglet('edge');
   const e=document.getElementById('st2-edge').textContent;st2Onglet('quand');const q=document.getElementById('st2-quand').textContent;st2Onglet('erreurs');const r=document.getElementById('st2-erreurs');
-  return {lab,e,q,r:r.textContent,dll:!!r.querySelector('#st2-b-dll'),nb:!!r.querySelector('#st2-b-nb')}});
-ok(st.lab[0]==='Espérance par journée'&&st.lab[2]==='Journées vertes','sans relevés : l’essentiel se lit par journée ('+st.lab.join(' · ')+')');
-ok(/Tes trades n’ont pas encore parlé/.test(st.e)&&/Tes trades n’ont pas encore parlé/.test(st.q)&&/Tes trades n’ont pas encore parlé/.test(st.r)&&st.dll&&!st.nb,'sans relevés : edge, horaires et erreurs disent ce que les relevés allumeraient ; la perte max du jour se lit quand même');
+  return {lab,e,q,r:r.textContent,dll:!!document.querySelector('#st2-comptes #st2-b-dll'),nb:!!r.querySelector('#st2-b-nb')}});
+ok(st.lab[0]==='Un jour en moyenne'&&st.lab[2]==='Jours verts','sans relevés : l’essentiel se lit par jour ('+st.lab.join(' · ')+')');
+ok(/Tes trades n’ont pas encore parlé/.test(st.e)&&/Tes trades n’ont pas encore parlé/.test(st.q)&&/Tes trades n’ont pas encore parlé/.test(st.r)&&st.dll&&!st.nb,'sans relevés : edge, horaires et erreurs disent ce que les relevés allumeraient ; la perte max du jour (dans Tes comptes) se lit quand même');
+// Sans relevé, la carte ne garde que le meilleur et le pire jour (le pupitre lit déjà les jours : jamais deux fois le même chiffre).
+ok(await p.evaluate(()=>[...document.querySelectorAll('#st2-carte .st2-rub-ks dt')].map(e=>e.textContent.trim()).join('|')==='Meilleur jour|Pire jour'),'sans relevés : la carte garde « Meilleur jour » et « Pire jour »');
 await cap('sans_trades','#st2-erreurs');
+await motsCouleurs('sans relevés');
 // Un petit échantillon : 6 trades sur 2 journées.
 await p.evaluate(s=>{userDataCache=JSON.parse(s);window._st2T=null},sauve);
 await p.evaluate(()=>{const d=getUserData(), j=k=>{const t=parisNow();t.setDate(t.getDate()-k);return isoDay(t)};
@@ -1081,18 +1507,19 @@ await p.evaluate(()=>{const d=getUserData(), j=k=>{const t=parisNow();t.setDate(
   const jr={};tr.forEach(t=>{jr[t.date]=(jr[t.date]||0)+t.brut-1.3*t.qty});
   d.accounts['P-1']={propFirm:'Apex',size:50000,phase:'challenge',state:'active',displayName:'Apex 50K',createdAt:j(10),dailyLoss:500,
     challenge:{target:3000,days:Object.keys(jr).sort().map(dt=>Object.assign(emptyDay(),{date:dt,pl:Math.round(jr[dt]*100)/100,status:'validated',validated:true})),tv:{frais:1.3,trades:tr,fraisJour:{}}},funded:{target:250,days:[]}};
-  window._st2T=null;ST2.rub='gain';renderStats()});await p.waitForTimeout(250);
+  window._st2T=null;renderStats()});await p.waitForTimeout(250);
 const pe=await p.evaluate(()=>{const v=document.getElementById('st2-verdict');const lec=[...v.querySelectorAll('.st2-ks4 .st2-k-l')].map(e=>e.textContent);
-  const tab=document.querySelector('#st2 .st2-nav [data-nav="edge"]');const regu=document.querySelector('#st2-b-regu p.st2-lec').textContent;
+  const tab=document.querySelector('#st2 .st2-nav [data-nav="edge"]');const regu=(document.getElementById('st2-b-regu')?'présente':'')+((document.querySelector('#st2-carte .st2-vides>p')||{}).textContent||'');
   st2Onglet('erreurs');const rep=document.querySelector('#st2-erreurs p.st2-rep').textContent;st2Onglet('edge');const eq=document.querySelector('#st2-b-equation p.st2-lec').textContent;
   return {lec,lab:tab.getAttribute('aria-label'),regu,rep,eq,faire:document.querySelector('#st2-faire .st2-ct.faire').textContent,ech:!!document.querySelector('#st2-b-equation .st2-ech'),
     pg:!!document.querySelector('#st2-faire .st2-ct.faire .ap-pg'),or:document.querySelectorAll('#st2-faire .st2-or').length,
     vert:!!v.querySelector('.st2-ks4 .st2-k-l :is(.st2-up,.st2-dn)'),ton:document.getElementById('st2-edge').classList.contains('t-vide')}});
 ok(/^Trop peu de trades pour conclure \(6\)/.test(pe.lec[0])&&/sur 6 trades : à confirmer\.$/.test(pe.lec[1])&&/sur 6 trades : à confirmer\.$/.test(pe.lec[2])&&!pe.vert,'6 trades : l’essentiel ne conclut pas (« '+pe.lec[0]+' », « '+pe.lec[1]+' »), aucune lecture en couleur');
-ok(/trop tôt pour juger/.test(pe.lab)&&/Trop peu de trades pour conclure/.test(pe.eq)&&pe.ech&&pe.ton,'le sommaire, Edge : « '+pe.lab+' », la rubrique au ton neutre, l’équation « à confirmer »');
-ok(/Trop peu de journées pour juger ta régularité \(2\)/.test(pe.regu),'2 journées : la régularité ne se juge pas');
+ok(/trop tôt pour juger/.test(pe.lab)&&/^(Pour ne plus perdre|Ta marge|Tu gagnes avec|Pile ce qu’il te faut|Aucun trade)/.test(pe.eq.trim())&&pe.ech&&pe.ton,'le sommaire, Edge : « '+pe.lab+' », la rubrique au ton neutre, l’équation « à confirmer » (elle dit ce qui s’est passé : « '+pe.eq.trim()+' »)');
+ok(/^Pas encore de lecture : ta régularité \(2 jours tradés, il en faut 5\)\.$/.test(pe.regu.replace(/\s+/g,' ')),'2 jours tradés : la régularité ne se dessine pas, la ligne grise de la carte la nomme (« '+pe.regu.replace(/\s+/g,' ')+' »)');
 ok(/Tes erreurs se liront à 30 trades \(6 pour l’instant\)/.test(pe.rep)&&/Tes habitudes se liront à 30 trades/.test(pe.faire)&&/6 sur 30/.test(pe.faire)&&!/Garde ta recette/.test(pe.faire)&&pe.pg&&!pe.or,'sous 30 trades : « Tes erreurs se liront à 30 trades », « Tes habitudes se liront à 30 trades » et sa piste « 6 sur 30 », sans action dorée');
 await cap('petit','#st2-verdict');
+await motsCouleurs('6 trades');
 // Un second jeu (refonte, étape 1) : tout perd également — aucune habitude ne se détache ; le mot du coach dit que c'est la
 // façon de trader qui perd, « Voir ton edge », sans action dorée ni carte « À garder ».
 await p.evaluate(()=>{const d=getUserData(), j=k=>{const t=parisNow();t.setDate(t.getDate()-k);return isoDay(t)};
@@ -1103,7 +1530,7 @@ await p.evaluate(()=>{const d=getUserData(), j=k=>{const t=parisNow();t.setDate(
   const jr={};tr.forEach(t=>{jr[t.date]=(jr[t.date]||0)+t.brut-1.3*t.qty});
   d.accounts['Q-1']={propFirm:'Firme Test',size:50000,phase:'challenge',state:'active',displayName:'Test 50K',createdAt:j(40),dailyLoss:0,
     challenge:{target:3000,days:Object.keys(jr).sort().map(dt=>Object.assign(emptyDay(),{date:dt,pl:Math.round(jr[dt]*100)/100,status:'validated',validated:true})),tv:{frais:1.3,trades:tr,fraisJour:{}}},funded:{target:250,days:[]}};
-  window._st2T=null;ST2.rub='gain';renderStats()});await p.waitForTimeout(250);
+  window._st2T=null;renderStats()});await p.waitForTimeout(250);
 const eg=await p.evaluate(()=>{const D=window._st2D, fa=document.getElementById('st2-faire');
   return {perd:/c’est l’ensemble de ta façon de trader qui perd/.test(fa.textContent),lien:!!fa.querySelector('.st2-ct.faire [data-rub="edge"][data-aller="st2-b-equation"]'),
     or:fa.querySelectorAll('.st2-or').length,f:D.cts.fuites.length,garder:!!fa.querySelector('.st2-ct.force'),seul:fa.querySelector('.st2-faire-g').classList.contains('st2-faire-1'),
@@ -1111,6 +1538,7 @@ const eg=await p.evaluate(()=>{const D=window._st2D, fa=document.getElementById(
 ok(eg.perd&&eg.lien&&eg.or===0&&eg.f===0,'tout perd également : « c’est l’ensemble de ta façon de trader qui perd », « Voir ton edge », aucune action dorée'+(eg.perd&&eg.lien&&eg.or===0&&eg.f===0?'':' '+JSON.stringify(eg)));
 ok(/^Aucune habitude ne te coûte nettement plus que tes autres trades/.test(eg.rep),'Tes erreurs : « '+eg.rep+' »');
 await cap('coach_perd','#st2-faire');
+await motsCouleurs('tout perd également');
 // Les données du test sans le motif de revanche : aucune habitude ne passe ; « À surveiller » si l'une approche, sans action dorée.
 await p.evaluate(s=>{userDataCache=JSON.parse(s);delete userDataCache.accounts['ST-E-C'];window._st2T=null;renderStats()},sauve);await p.waitForTimeout(250);
 const sv=await p.evaluate(()=>{const D=window._st2D, K=D.cts, fa=document.getElementById('st2-faire'), E=D.lec.edge;

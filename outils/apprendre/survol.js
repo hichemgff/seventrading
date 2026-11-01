@@ -232,7 +232,7 @@ var LX_FORMES={
   'esperance':['espérance','expectancy'],
   'gain-moyen':['gain moyen','perte moyenne','average win','average loss'],
   'ratio-gain-perte':['ratio gain / perte','payoff ratio'],
-  'drawdown-perf':['plus gros recul'],
+  'drawdown-perf':['plus gros recul','plus grosse baisse'],
   'run-up':['run-up','run up'],
   'courbe-equite':['courbe d\'équité','equity curve','P&L cumulé'],
   'sharpe':['ratio de Sharpe','sharpe'],
@@ -287,12 +287,14 @@ var LX_FORMES={
   'raccourcis':['raccourcis de trading','hotkeys']
 };
 /* Là où rien n'est souligné : les champs, les boutons et les liens, ce qui a déjà sa bulle, ce qui ne se lit pas (aria-hidden,
-   inert), les menus et les barres, ce qui défile tout seul, Learning (le dictionnaire lui-même : ses leçons lient leurs termes), l'admin, le monde, l'accès. */
+   inert), les menus et les barres, ce qui défile tout seul, Learning (le dictionnaire lui-même : ses leçons lient leurs termes), l'admin, le monde, l'accès.
+   [data-def] : un terme que les Statistiques soulignent déjà elles-mêmes (sa définition dans leur bulle, sa fiche d'un clic ;
+   refonte des Statistiques, étape 5) — jamais deux soulignés l'un sur l'autre. */
 var LX_HORS='script,style,noscript,template,textarea,input,select,option,button,a,svg,canvas,code,pre,kbd,samp,iframe,video,audio,nav,'
   +'[contenteditable=""],[contenteditable="true"],[aria-hidden="true"],[inert],[data-lx="non"],'
   +'[role="button"],[role="link"],[role="menuitem"],[role="menuitemradio"],[role="menuitemcheckbox"],[role="option"],[role="tab"],[role="radio"],'
   +'[role="checkbox"],[role="switch"],[role="slider"],[role="spinbutton"],[role="combobox"],[role="textbox"],[role="tooltip"],[role="listbox"],[role="menu"],'
-  +'[data-tip],[data-st],[data-a2],'
+  +'[data-tip],[data-st],[data-a2],[data-def],'
   +'#lx-bulle,#view-learning,#lrn,#dc2-fiche,#view-admin,#md,#boot-overlay,#login-overlay,.hud-bar,.v2-tick,.jdk,.v2-aide,#ntf-banc,#hud-notif-pop,'
   +'.hud-moi-pop,.cpf-tip,.a2-tt,#st2-tt,.jd-cf-pop,.jd-cal,#cpb-ov,#vc-ov';
 // Les petits mots d'une forme ne prennent pas de pluriel.

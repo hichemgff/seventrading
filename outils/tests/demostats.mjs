@@ -33,7 +33,8 @@ await charger();
 await p.evaluate(()=>{try{localStorage.removeItem('jd-demo')}catch(_){}DMO.ch=null});
 const debord=()=>p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1);
 const sansTitle=()=>p.evaluate(()=>[...document.querySelectorAll('[title]')].filter(e=>e.offsetParent&&!e.closest('svg')).map(e=>e.tagName+'.'+e.className).slice(0,4));
-const RUB=['gain','edge','quand','erreurs','comptes'], RUBW=['gain','edge','tenue','exec','comptes'];
+// (refonte des statistiques, étape 2 : « Résultat » se fond dans le pupitre et la carte des séances ; Tes comptes remontent)
+const RUB=['carte','comptes','edge','quand','erreurs'], RUBW=['gain','edge','tenue','exec','comptes'];
 // Ce que montre une page (sans le sélecteur ni l'enveloppe qui le porte) : son texte, ses valeurs chiffrées, ses libellés
 // accessibles, son nombre d'éléments.
 const lire=host=>p.evaluate(host=>{
@@ -122,18 +123,19 @@ ok(SIG.dm&&SIG.re===''&&SIG.apres===0,'« Ta signature » : sur les trades démo
 const SEL=await p.evaluate(mob=>{
   const g=document.querySelector('#st2 .jd-monde[data-page="stats"]');if(!g)return null;
   const B=[...g.querySelectorAll('button')], r=g.getBoundingClientRect();
-  const dans=mob?!!g.closest('header.st2-tete'):!!g.closest('.st2-barre .st2-b2')&&g.nextElementSibling&&g.nextElementSibling.classList.contains('st2-b-r');
-  const b1=document.querySelector('#st2 .st2-b1'), tete=document.querySelector('#st2 header.st2-tete');
+  // (refonte, étape 2 : à l'ordinateur aussi, le sélecteur est dans l'en-tête, qui ne colle pas)
+  const dans=!!g.closest('header.st2-tete')&&!g.closest('.st2-dock');
+  const tete=document.querySelector('#st2 header.st2-tete'), b1=tete;
   return {dans,role:g.getAttribute('role'),txt:B.map(b=>b.textContent.trim()),coche:B.map(b=>b.getAttribute('aria-checked')),
     tailles:B.map(b=>Math.round(b.getBoundingClientRect().width)+'×'+Math.round(b.getBoundingClientRect().height)),
     large:Math.round(r.width),teteL:tete?Math.round(tete.clientWidth-parseFloat(getComputedStyle(tete).paddingLeft)-parseFloat(getComputedStyle(tete).paddingRight)):0,
     b1:b1?b1.scrollWidth<=b1.clientWidth+1:true,tip:B.every(b=>!!b.dataset.tip)};
 },mobile);
-ok(SEL&&SEL.dans,'le sélecteur : '+(mobile?'dans l’en-tête, sous le titre':'dans la barre collée, devant la période'));
+ok(SEL&&SEL.dans,'le sélecteur : dans l’en-tête'+(mobile?', sous le titre':', à côté de « Mes trades · Le marché »'));
 ok(SEL&&SEL.role==='radiogroup'&&SEL.txt.join('·')==='Réel·Démo'&&SEL.coche.join('·')==='true·false'&&SEL.tip,'le sélecteur : « Réel · Démo », Réel choisi, chaque choix a sa bulle');
 if(mobile){
   ok(SEL&&SEL.tailles.every(t=>{const[w,h]=t.split('×').map(Number);return w>=40&&h>=40})&&Math.abs(SEL.large-SEL.teteL)<=2,'au téléphone : sur toute la largeur, cibles de 40 px ('+(SEL&&SEL.tailles.join(', ')+' ; '+SEL.large+' / '+SEL.teteL)+')');
-}else ok(SEL&&SEL.b1,'la barre tient sur sa ligne avec le sélecteur');
+}else ok(SEL&&SEL.b1,'l’en-tête tient sur sa ligne avec le sélecteur');
 await shot('reel');
 
 /* ══════════ 3. La démo, à la souris ══════════ */
@@ -157,12 +159,12 @@ const RD=await tour('st2',RUB,'st2Onglet');
 const txtD=RUB.map(r=>RD[r].txt).join(' ');
 ok(!ATT.reels.some(n=>txtD.includes(n)),'Démo : aucun compte réel nommé ('+ATT.reels.filter(n=>txtD.includes(n)).join(', ')+')');
 ok(!/Comptabilité|dépensé|reçus/.test(txtD),'Démo : ni comptabilité, ni dépenses, ni payouts reçus');
-// Résultat : pas de partage dans la Communauté, des jalons sans payout.
-await p.evaluate(()=>st2Onglet('gain'));await pause(300);
-const G1=await p.evaluate(()=>({part:!!document.querySelector('#st2-gain .st2-part'),leg:(document.querySelector('#st2-gain .st2-co-leg, #st2-gain [class*="leg"]')||{}).textContent||'',
-  txt:(document.getElementById('st2-gain')||{}).textContent||''}));
-ok(!G1.part,'Démo, le rapport de la semaine : pas de « Partager »');
-ok(/Validations et comptes cramés/.test(G1.txt)&&!/Payouts, validations/.test(G1.txt),'Démo, la courbe : les jalons sans payout (« Validations et comptes cramés »)');
+// La carte des séances : pas de partage dans la Communauté, des jalons sans payout ; le pupitre sans « Dans ta poche ».
+await p.evaluate(()=>st2Onglet('carte'));await pause(300);
+const G1=await p.evaluate(()=>({part:!!document.querySelector('#st2-carte .st2-part'),sem:!!document.getElementById('st2-semaine'),leg:(document.querySelector('#st2-carte .st2-hleg')||{}).textContent||'',
+  jal:!!document.querySelector('#st2-carte .st2-hc.jal'),poche:!!document.querySelector('#st2-verdict .st2-poche')}));
+ok(G1.sem&&!G1.part&&!G1.poche,'Démo : Ta semaine sans « Partager », le pupitre sans « Dans ta poche » (aucun argent)');
+ok(!G1.jal||(/un compte validé ou cramé ce jour-là/.test(G1.leg)&&!/payout/.test(G1.leg)),'Démo, la carte des séances : les jalons sans payout (« un compte validé ou cramé ce jour-là »)');
 // Comptes : les issues des comptes démo, leurs prop firms, sans argent réel.
 await p.evaluate(()=>st2Onglet('comptes'));await pause(300);
 const C1=await p.evaluate(()=>{const r=document.getElementById('st2-comptes');
@@ -184,14 +186,14 @@ ok(JSON.stringify(MO)==='["2026-09","2026-10"]','Démo, « Un mois » : seulemen
 await p.keyboard.press('Escape');await pause(200);
 
 /* ══════════ 4. Au clavier : ← → ══════════ */
-await p.evaluate(()=>{st2Onglet('gain');window.scrollTo(0,0)});await pause(200);
+await p.evaluate(()=>{st2Onglet('carte');window.scrollTo(0,0)});await pause(200);
 await p.focus('#st2 .jd-monde[data-page="stats"] [aria-checked="true"]');
 await p.keyboard.press('ArrowLeft');await pause(700);
 const K1=await p.evaluate(()=>{const a=document.activeElement;return {vue:jdMondeVue('stats'),focus:!!(a&&a.closest&&a.closest('#st2 .jd-monde'))&&a.textContent.trim()==='Réel',
   pil:!!document.querySelector('#st2 .dmo-pil')}});
 const RK=await lire('st2');
 ok(K1.vue==='reel'&&K1.focus&&!K1.pil,'← : retour au réel, le focus sur « Réel »');
-ok(pareil(RK,REF.st2.gain),'← : la page réelle revient, au caractère près'+(pareil(RK,REF.st2.gain)?'':' — '+ecart(RK,REF.st2.gain)));
+ok(pareil(RK,REF.st2.carte),'← : la page réelle revient, au caractère près'+(pareil(RK,REF.st2.carte)?'':' — '+ecart(RK,REF.st2.carte)));
 await p.keyboard.press('ArrowLeft');await pause(300);
 ok(await p.evaluate(()=>jdMondeVue('stats')==='reel'),'← au bout : rien ne bouge');
 await p.keyboard.press('ArrowRight');await pause(700);
