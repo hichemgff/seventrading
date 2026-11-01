@@ -320,3 +320,4 @@ version (31 octobre au soir), après une relecture indépendante qui avait refus
   Communauté (`cmMacNews`, `publier.js`) montre encore le verdict brut du moteur. **Pour le moteur** (sans le jeu scellé) : une
   détente avec la Chine (« China ends military exercises around Taiwan ») lue comme des tensions ; tout chiffre étranger lu ● en
   « Lecture sûre », même une décision de banque centrale qui surprend (la Banque du Japon à 0,75 % contre 0,50 %).
+- **La Communauté suit la même règle** (`outils/communaute/publier.js`, `cmVerdictDe(A)` → `'inc'` quand `mtNxAIncertain(A)` ; `cmVerdictHTML('inc')` = « Pour le Nasdaq : Non tranché », le glyphe `MT_NX_A.glyphe`, le gris du neutre) : une news ou une annonce jointe à une publication, et la liste où on la choisit ; une publication garde le sens écrit au moment où elle a été publiée. Test : `mtnewsaff.mjs`.

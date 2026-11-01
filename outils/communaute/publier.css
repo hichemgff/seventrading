@@ -290,7 +290,7 @@ html.v2 #cm-gv .sg.sg-com.cm-gv-sg .sg-zone{height:clamp(300px,calc(100dvh - 420
 /* Le verdict pour le Nasdaq : la pastille d'Apple, le symbole à la couleur du verdict (comme le Mode Trading) */
 .cm-ev-p{--v:#8E8E93;display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 11px 0 9px;border-radius:999px;font-size:12.5px;font-weight:600;color:#fff;background:var(--cm-piste);white-space:nowrap}
 .cm-ev-p svg{width:11px;height:11px;fill:var(--v);stroke:none}
-.cm-ev-p.fav{--v:#30D158}.cm-ev-p.def{--v:#FF453A}.cm-ev-p.neu{--v:#8E8E93}.cm-ev-p.dbl{--v:#FF9F43}
+.cm-ev-p.fav{--v:#30D158}.cm-ev-p.def{--v:#FF453A}.cm-ev-p.neu,.cm-ev-p.inc{--v:#8E8E93}.cm-ev-p.dbl{--v:#FF9F43}
 .cm-ev-p.court{height:22px;padding:0 8px 0 7px;font-size:11.5px;gap:5px}
 .cm-ev-p.court svg{width:10px;height:10px}
 /* Le bilan du mois (30 octobre 2026) : le mois en grand, deux chiffres à filets (les payouts en vert, le net en vert ou en

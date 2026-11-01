@@ -482,5 +482,17 @@ const nat=await p.evaluate(()=>({titres:document.querySelectorAll('#mt [title]')
   tasse:[...document.querySelectorAll('.mt-fil li')].filter(l=>{const r=l.getBoundingClientRect();return [...l.querySelectorAll('*')].some(c=>{if(c.closest('svg')||c.classList.contains('mt-sr'))return false;const q=c.getBoundingClientRect();return q.width&&(q.right>r.right+1||q.bottom>r.bottom+1)})}).map(l=>l.dataset.id),
   lrg:document.documentElement.scrollWidth<=innerWidth}));
 ok(!nat.titres&&!nat.selects&&!natives.length&&!nat.tasse.length&&nat.lrg,'rien de natif (aucun title, aucune liste ni case native, aucune fenêtre du navigateur), rien ne déborde du fil'+(nat.tasse.length?' · '+nat.tasse.join(', '):''));
+// La Communauté suit la même règle : une news jointe à une publication (publier.js, cmVerdictDe) dit « Non tranché » là où le Mode
+// Trading le dit ; un chiffre américain garde son sens ; une publication garde le sens écrit quand elle a été publiée.
+const cm=await p.evaluate(()=>{
+  const prose=mtNxLire('Fed’s Logan: Would find it difficult to support another rate cut in December','',{rouge:true});
+  const cpi=mtNxLire('US CPI MoM Actual 0.5% (Forecast 0.3%, Previous 0.3%)','',{rouge:true});
+  const ev=typeof mtNxLireEvt==='function'?mtNxLireEvt({titre:'CPI m/m',pays:'USD',impact:'High',reel:'0.5%',prevu:'0.3%',prec:'0.3%',ts:Date.now()-6e4},null):null;
+  const h=cmVerdictHTML('inc',true);
+  return {prose:cmVerdictDe(prose),proseInc:mtNxAIncertain(prose),cpi:cmVerdictDe(cpi),cpiV:cpi.verdict,ev:ev?cmVerdictDe(ev):'',evV:ev?ev.verdict:'',
+    h:h.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim(),cls:/cm-ev-p inc/.test(h),ancien:cmVerdictHTML('double').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim()};
+});
+ok(cm.prose==='inc'&&cm.proseInc&&cm.cpi===cm.cpiV&&cm.cpi!=='inc'&&(!cm.ev||cm.ev===cm.evV)&&/Non tranché/.test(cm.h)&&cm.cls&&/double tranchant/i.test(cm.ancien),
+  'la Communauté suit la règle : un propos de la Fed joint à un post dit « '+cm.h+' », le CPI garde « '+cm.cpi+' », l’annonce « '+cm.ev+' », un post d’avant garde son sens (« '+cm.ancien+' »)');
 ok(!errs.length,'aucune erreur dans la page'+(errs.length?' · '+errs.slice(0,3).join(' | '):''));
 await fin();

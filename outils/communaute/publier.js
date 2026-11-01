@@ -1179,8 +1179,17 @@ function cmJourHeure(j,h){
   var jl=j===auj?'Aujourd’hui':isNaN(d)?'':d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'short'}).replace('.','');
   return (jl?jl.charAt(0).toUpperCase()+jl.slice(1):'')+(h?' à '+h:'');
 }
+// Le sens d'une news suit la règle du Mode Trading (outils/trading/news-affiche.js, 31 octobre 2026) : là où la lecture de Minotor
+// n'a pas été mesurée assez sûre (propos de la Fed, résultats, commerce, géopolitique…), « Non tranché » plutôt qu'un sens qui
+// peut être faux. Une publication garde le sens écrit au moment où elle a été publiée.
+function cmVerdictDe(A){
+  if(!A)return 'neutre';
+  if(typeof mtNxAIncertain==='function'){try{if(mtNxAIncertain(A))return 'inc'}catch(e){}}
+  return A.verdict||'neutre';
+}
 function cmVerdictHTML(v,court){
-  var V=(typeof MT_NX_V==='object'&&MT_NX_V&&MT_NX_V[v])||{n:'Neutre',c:'Neutre',cls:'neu',g:'<circle cx="6" cy="6" r="3.4"/>'};
+  var V=v==='inc'&&typeof MT_NX_A==='object'&&MT_NX_A?{n:'Non tranché',c:'Non tranché',cls:'inc',g:MT_NX_A.glyphe}
+    :(typeof MT_NX_V==='object'&&MT_NX_V&&MT_NX_V[v])||{n:'Neutre',c:'Neutre',cls:'neu',g:'<circle cx="6" cy="6" r="3.4"/>'};
   return '<span class="cm-ev-p '+V.cls+(court?' court':'')+'"'+(court?' data-tip="Pour le Nasdaq : '+esc(V.n.toLowerCase())+'"':'')+'><svg viewBox="0 0 12 12" aria-hidden="true">'+V.g+'</svg>'
     +(court?'<span class="cm-sr">Pour le Nasdaq : </span><span>'+esc(V.c||V.n)+'</span>':'<span>Pour le Nasdaq : '+esc(V.n.toLowerCase())+'</span>')+'</span>';
 }
@@ -1572,11 +1581,11 @@ function cmMacNews(){
 function cmEvAnnonce(e){
   var A=typeof mtNxLireEvt==='function'?mtNxLireEvt(e,null):null, T=A&&typeof MT_NX_TH==='object'?MT_NX_TH[A.theme]:null, jh=cmParisJH(e.ts);
   var gl=typeof mtGlose==='function'?mtGlose(e.titre):'';
-  return {k:'annonce',id:String(e.id||''),t:e.titre||'',j:jh.j,h:jh.h,pays:e.pays||'',imp:e.impact||'',pr:e.prevu||'',pc:e.prec||'',v:(A&&A.verdict)||'neutre',th:T&&A.theme!=='autre'?T.n:'',gl:typeof gl==='string'?gl.slice(0,90):''};
+  return {k:'annonce',id:String(e.id||''),t:e.titre||'',j:jh.j,h:jh.h,pays:e.pays||'',imp:e.impact||'',pr:e.prevu||'',pc:e.prec||'',v:cmVerdictDe(A),th:T&&A.theme!=='autre'?T.n:'',gl:typeof gl==='string'?gl.slice(0,90):''};
 }
 function cmEvNews(x,A){
   var T=A&&typeof MT_NX_TH==='object'?MT_NX_TH[A.theme]:null, jh=cmParisJH(x.d);
-  return {k:'news',id:String(x.id||''),t:x.t||'',fr:x.f||'',j:jh.j,h:jh.h,urg:!!x.r,v:(A&&A.verdict)||'neutre',th:T&&A.theme!=='autre'?T.n:''};
+  return {k:'news',id:String(x.id||''),t:x.t||'',fr:x.f||'',j:jh.j,h:jh.h,urg:!!x.r,v:cmVerdictDe(A),th:T&&A.theme!=='autre'?T.n:''};
 }
 function cmMacPickHTML(){
   if(!CM.mac){cmMacCharger();return '<div class="cm-pk"><div class="cm-pk-att" role="status">Les annonces et les news arrivent…</div></div>'}
@@ -1590,7 +1599,7 @@ function cmMacPickHTML(){
       return '<button type="button" role="radio" aria-checked="'+on+'" class="cm-pk-i cm-pk-ev'+(on?' on':'')+'" onclick="cmMacChoisirA(\''+esc(String(e.id||''))+'\')">'
         +'<span class="cm-pk-h"><b>'+esc(jh.h)+'</b><em>'+esc(jh.j===todayISO()?'Auj.':cmDateC(jh.j))+'</em></span>'
         +'<span class="cm-pk-tx"><b lang="en">'+esc(e.titre)+'</b><em>'+esc((e.pays||'')+' · '+cmImpact(e.impact))+'</em></span>'
-        +'<span class="cm-pk-v"><i class="cm-imp '+(e.impact==='High'?'f':'m')+'" aria-hidden="true"></i>'+(A?cmVerdictHTML(A.verdict,true):'')+'</span></button>'}).join('')
+        +'<span class="cm-pk-v"><i class="cm-imp '+(e.impact==='High'?'f':'m')+'" aria-hidden="true"></i>'+(A?cmVerdictHTML(cmVerdictDe(A),true):'')+'</span></button>'}).join('')
       :'<p class="cm-pk-vide">'+(CM.mac.agKo?'L’agenda ne répond pas pour l’instant : réessaie dans un moment.':'Pas d’annonce forte cette semaine.')+'</p>';
   }else{
     var N=cmMacNews();
@@ -1598,7 +1607,7 @@ function cmMacPickHTML(){
       return '<button type="button" role="radio" aria-checked="'+on+'" class="cm-pk-i cm-pk-ev'+(on?' on':'')+'" onclick="cmMacChoisirN(\''+esc(String(x.id||''))+'\')">'
         +'<span class="cm-pk-h"><b>'+esc(jh.h)+'</b><em>'+(x.r?'Urgent':z.A&&z.A.niv==='important'?'Important':'')+'</em></span>'
         +'<span class="cm-pk-tx"><b'+(x.f?' lang="fr"':' lang="en"')+'>'+esc(x.f||x.t)+'</b></span>'
-        +'<span class="cm-pk-v">'+(z.A?cmVerdictHTML(z.A.verdict,true):'')+'</span></button>'}).join('')
+        +'<span class="cm-pk-v">'+(z.A?cmVerdictHTML(cmVerdictDe(z.A),true):'')+'</span></button>'}).join('')
       :'<p class="cm-pk-vide">'+(CM.mac.filKo?'Le fil des news ne répond pas pour l’instant.':'Pas de news pour l’instant.')+'</p>';
   }
   return '<div class="cm-pk"><div class="cm-pk-t">'+cmI('globe')+'Une actu macro <em>son effet habituel sur le Nasdaq, lu par Minotor</em></div>'+seg

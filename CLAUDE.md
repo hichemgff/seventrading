@@ -77,6 +77,7 @@ des cicatrices (et l'autopsie) et la section « Ton profil » (radar et signatur
   page du site) ; ne pas la retirer sans changer de bibliothèque. `index.html` étant public, ses commentaires ne les nomment
   pas non plus ; les fonctions Vercel (`api/`), CLAUDE.md et les tests gardent les vrais noms des sources. Test : `sources.mjs`.
   Les logos des entreprises (carte thermique) passent par Minotor (`/api/marche?q=logo`), sans nommer de source (note `trading-cartes`).
+- **Le sens d'une news ne s'affiche que là où il a été mesuré juste** (31 octobre 2026, sans IA : « je n'utiliserai pas l'API de Claude pour les news ») : jeu scellé `outils/tests/mt-news-scelle.json` (200 cas écrits à l'aveugle) — **ne jamais régler le moteur des news sur ses cas ni les verser dans `mt-news-cas.json`** ; ailleurs « Non tranché » (la lecture de Minotor n'est pas assez sûre, jamais « le titre est ambigu »), aussi dans la Communauté ; garde-fou `mtnewsaff.mjs` — note `trading-3`.
 - **Changer des intitulés ne change jamais le design** (choix de l'utilisateur, 30 octobre 2026, après le Pass : « je parlais des
   intitulés moi à changer, pas le design ») : une demande de vocabulaire ou d'univers garde les écrans tels quels.
 - **Le panel de testeurs simulés** (`founder/testeurs/`, 14 octobre 2026) ne compte pas comme des retours d'utilisateurs : ne pas
@@ -120,7 +121,7 @@ note : `outils/<zone>/**` et les tests de la zone).
 | `communaute-plein`, `communaute-replays`, `communaute-pass`, `-2`, `-3`, `-4` | plein écran, messages, marché ; Replays, sondages, le rythme des rejeux ; le Pass et @mentions — le Pass inspiré du Prop Pass de Lucid (plaque, piste, coffres 3D et clés secrètes, Trésor, « Ma carte », marché des traders, travaux, insignes, fin de saison) |
 | `comparateur`, `-2` | le comparateur de prop firms, ses données, guides, correctifs Firestore, marchés, popularité |
 | `propfirms-cycles` | logos des firmes, création d'un compte depuis le comparateur, Cycles, Réinvestir |
-| `trading`, `-2`, `-3`, `-4`, `trading-cartes` | le Mode Trading, l'assistant, les news expliquées, la bibliothèque, les fonctions `api/` du marché ; la carte thermique (le Nasdaq 100 et six autres marchés, les logos des entreprises) |
+| `trading`, `-2`, `-3`, `-4`, `trading-cartes` | le Mode Trading, l'assistant, les news expliquées (le sens mesuré, les red teams), la bibliothèque, les fonctions `api/` du marché ; la carte thermique (le Nasdaq 100 et six autres marchés, les logos des entreprises) |
 | `equation`, `-2` | l'équation du risque et ses stratégies |
 | `tradovate`, `-2` | la synchro Tradovate (extension), séances vérifiées, nouveau compte, payout détecté, horloge, voix, direct |
 | `compta` | la comptabilité, le centre d'ajout, la lecture des captures (OCR), le bilan |
