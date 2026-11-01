@@ -39,14 +39,15 @@ js = js + ''.join((MO / f).read_text(encoding='utf-8') for f in ('monde-terre.js
 # carrousel, graphique relié au compte, certificats, notes, repartages), Explorer (explorer.*), En direct (direct.*) et le plein écran
 # (plein.* : la barre de la Communauté, ses rubriques, la recherche et l'activité, l'app qui s'ouvre depuis le menu) et les
 # messages privés (messages.* : la boîte, les conversations en direct, envoyer une publication), puis le réseau de
-# trading (marche.* : le marché, les annonces et les tendances du rail, les $cashtags, les publications en direct). Les styles passent
+# trading (marche.* : le marché, les annonces et les tendances du rail, les $cashtags, les publications en direct), puis les ligues de
+# discipline (ligues.*) et les défis entre amis (defis.*), après les mentions. Les styles passent
 # juste avant responsive.css (donc avant or-verre / or-rare), le code après le Mode Trading et l'équation.
 CM = ICI.parent / 'communaute'
-_cm_css = ''.join((CM / f).read_text(encoding='utf-8') for f in ('socle.css', 'fil.css', 'comparer.css', 'publier.css', 'explorer.css', 'direct.css', 'plein.css', 'messages.css', 'marche.css', 'vivant.css', 'replays.css', 'pass.css', 'mentions.css'))
+_cm_css = ''.join((CM / f).read_text(encoding='utf-8') for f in ('socle.css', 'fil.css', 'comparer.css', 'publier.css', 'explorer.css', 'direct.css', 'plein.css', 'messages.css', 'marche.css', 'vivant.css', 'replays.css', 'pass.css', 'mentions.css', 'ligues.css', 'defis.css'))
 _resp = (ICI.parent / 'responsive' / 'responsive.css').read_text(encoding='utf-8')
 assert _resp in css, 'responsive.css introuvable dans la feuille assemblée'
 css = css.replace(_resp, _cm_css + _resp, 1)
-js = js + ''.join((CM / f).read_text(encoding='utf-8') for f in ('fil.js', 'comparer.js', 'publier.js', 'explorer.js', 'direct.js', 'plein.js', 'messages.js', 'marche.js', 'vivant.js', 'replays.js', 'pass-donnees.js', 'pass-cosmetiques.js', 'pass.js', 'pass-3d.js', 'pass-cles.js', 'pass-carte.js', 'pass-marche.js', 'pass-admin.js', 'mentions.js'))
+js = js + ''.join((CM / f).read_text(encoding='utf-8') for f in ('fil.js', 'comparer.js', 'publier.js', 'explorer.js', 'direct.js', 'plein.js', 'messages.js', 'marche.js', 'vivant.js', 'replays.js', 'pass-donnees.js', 'pass-cosmetiques.js', 'pass.js', 'pass-3d.js', 'pass-cles.js', 'pass-carte.js', 'pass-marche.js', 'pass-admin.js', 'mentions.js', 'ligues.js', 'defis.js'))
 # Les comptes (outils/comptes/) : Challenges, Financés, Live — le pupitre, la barre, les cartes, la liste,
 # la fiche, et la feuille « Saisir ma séance » (seance.*). Styles avant responsive.css ; code en dernier (il remplace renderAccounts et carteCompte,
 # que la couche v2, plus bas dans la page, enveloppe ensuite).

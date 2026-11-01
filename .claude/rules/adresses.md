@@ -39,6 +39,7 @@ ne pouvait ni partager ni garder en favori une section. Injecté par `python3 -I
 | Comparateur | `#comparateur`, `#guides`, `#guides/<id de la firme>` (`cpf.vue`, `cpf.guide`) |
 | Learning | `#learning`, `#learning/bibliotheque`, `#learning/dictionnaire`, `#learning/entrainement`, `#learning/lecon/<id>`, `#learning/parcours/<id>` |
 | Communauté | `#communaute` (le Fil), `#communaute/explorer`, `/pass`, `/classement`, `/comparer`, `/profil`, `/messages` (`soc.onglet`) |
+| Classement → Discipline | `#communaute/classement/discipline` (les ligues), `/classement/defis` (les défis entre amis) : `lgAdr`, `lgVers`, `lgVoir` de `ligues.js` (note `communaute-ligues`) |
 | Le Pass | `#communaute/pass` (la saison), `/pass/defis`, `/pass/coffres`, `/pass/agora`, `/pass/tresor`, `/pass/succes`, `/pass/grand-livre` (`PSU.onglet`, `ADR_PS`) ; `/pass/carte` (« Ma carte ») ; `/pass/agora/marche`, `/vendre`, `/ventes`, `/offres` (le marché des traders : `PSU.ag2`, `ADR_PS_AG`, ouvertes par `psmPage` ; la vitrine des dieux et un marché coupé, `PSM_ON` à false, gardent `/pass/agora`) |
 | Par-dessus la vue | `#mode-trading`, `#ma-strategie` (aussi par-dessus le Mode Trading), `#mon-profil` |
 
