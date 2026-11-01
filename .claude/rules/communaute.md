@@ -34,7 +34,8 @@ Note déplacée de CLAUDE.md le 26 octobre 2026, telle quelle. Elle se charge se
   parle de comment les sections sont faites ; un classement par payout, également les challenges validés, par jour, par mois et all
   time » ; l'ancien podium à marches et la bande des jours `ccBandeHTML` sont retirés ; puis, le même jour, « calque-toi sur Lucid
   en gardant notre design » avec le Prop Pass : la Gloire — **l'alpha** depuis le 30 octobre 2026, seuls les intitulés du Pass
-  ayant changé — et le podium de cartes, voir plus bas). **Trois classements** : **la Gloire
+  ayant changé — et le podium de cartes, voir plus bas). Un quatrième depuis le 1er novembre 2026, **Discipline** (les ligues de
+  discipline et les défis entre amis : note `communaute-ligues`). **Trois classements** : **la Gloire
   de la saison** (le Pass, **par défaut** — `ccClBrd` rend `gloire` tant que le trader n'en a pas choisi un autre ; voir « Le Pass de la
   Communauté »), **les payouts certifiés** (le rang = leur nombre, `stats.jours[…].pn`, un ancien profil sans `pn` compte un payout par jour ; à égalité le
   montant, jamais affiché) et **les challenges validés** (`stats.jours[jour].cv` = les challenges validés ce jour-là, comptes réels

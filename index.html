@@ -28369,6 +28369,230 @@ html.v2 :is(#cm-gv .cmv-ajout input,#cmf#cmf#cmf#cmf#cmf)::placeholder{color:rgb
 }
 html.v2-calme .cmv-cf.cmv-lit>.cm-c{animation:none;background:rgba(118,118,128,.2);background:light-dark(rgba(118,118,128,.11),rgba(118,118,128,.2))}
 @media (prefers-reduced-motion:reduce){.cmv-cf.cmv-lit>.cm-c{animation:none;background:rgba(118,118,128,.2);background:light-dark(rgba(118,118,128,.11),rgba(118,118,128,.2))}}
+/* ══════════════════════════════════════════════════════════════════════════
+   COMMUNAUTÉ · LES LIGUES DE DISCIPLINE — outils/communaute/ligues.css (code : ligues.js, préfixe lg-)
+   Dans le Classement (Discipline). Au style d'Apple : le verre du site, les tuiles grises au symbole blanc, les pastilles
+   grises. Un palier, une place, un score ne sont pas des gains : tout est gris, jamais vert ni rouge, jamais d'or (l'or reste
+   à l'action principale : « Lancer un défi »). Le mode clair : clair.py écrit les jumelles ; les retouches dans clair.css.
+   ══════════════════════════════════════════════════════════════════════════ */
+#soc-host .lg .lg-i,#soc-host .lg .df-i{width:16px;height:16px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#soc-host .lg .cc-moi-i .lg-i{width:22px;height:22px}
+#soc-host .lg .cc-vide-i .lg-i,#soc-host .lg .cc-vide-i .df-i{width:30px;height:30px}
+#soc-host .lg-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+#soc-host .lg .cc-moi{cursor:default}
+/* la pastille des invitations : le rouge des badges d'Apple */
+#soc-host .lg-pastille{display:inline-grid;place-items:center;min-width:17px;height:17px;margin-left:6px;padding:0 5px;border-radius:999px;font-style:normal;font-size:11px;font-weight:700;line-height:1;color:#fff;color:light-dark(#1D1D1F,#fff);background:#FF453A;background:light-dark(#FF3B30,#FF453A)}
+
+/* Les titres des sections : ceux du Classement */
+#soc-host .lg :is(.lg-sem,.lg-grp,.lg-pal,.lg-reg)>h3,#soc-host .lg .df-tete h3{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin:0 4px 12px;font-family:var(--cc-disp);font-size:22px;font-weight:700;line-height:1.2;letter-spacing:-.02em;color:#fff;color:light-dark(#1D1D1F,#fff)}
+#soc-host .lg :is(.lg-sem,.lg-grp,.lg-pal,.lg-reg)>h3>span{font-family:var(--ap-font,-apple-system,Inter,sans-serif);font-size:15px;font-weight:600;letter-spacing:0;color:var(--cc-mute2)}
+
+/* Ta semaine : sept cases, le score du jour sur 100 et sa barre grise pleine */
+#soc-host .lg-j{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+#soc-host .lg-jc{all:unset;box-sizing:border-box;width:100%;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:112px;padding:12px 6px 12px;border-radius:20px;cursor:pointer;
+  text-align:center;background:var(--cc-verre);border:1px solid var(--cc-filet);transition:background .2s}
+#soc-host .lg-jc:hover:not(:disabled){background:linear-gradient(var(--cc-verre-b),var(--cc-verre-b)),var(--cc-verre)}
+#soc-host .lg-jc:disabled{cursor:default}
+#soc-host .lg-jc.auj{background:linear-gradient(rgba(118,118,128,.2),rgba(118,118,128,.2)),var(--cc-verre);border-color:rgba(255,255,255,.18);border-color:light-dark(rgba(0,0,0,.135),rgba(255,255,255,.18))}@supports (color:light-dark(#000,#fff)){#soc-host .lg-jc.auj{background:linear-gradient(light-dark(rgba(118,118,128,.11),rgba(118,118,128,.2)),light-dark(rgba(118,118,128,.11),rgba(118,118,128,.2))),var(--cc-verre)}}
+html.v2 #soc-host .lg .lg-jc:focus-visible{outline-offset:2px!important}
+#soc-host .lg-jd{font-size:12px;font-weight:600;color:var(--cc-mute);text-transform:capitalize}
+#soc-host .lg-jn{font-size:12px;color:var(--cc-mute2)}
+#soc-host .lg-jv{margin-top:4px;font-family:var(--cc-disp);font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.1;color:#fff;color:light-dark(#1D1D1F,#fff);font-variant-numeric:tabular-nums}
+#soc-host .lg-jc:is(.e-sans,.e-regles,.e-futur) .lg-jv{color:var(--cc-mute2);font-weight:500}
+#soc-host .lg-jc.e-soir .lg-jv{color:var(--cc-mute)}
+#soc-host .lg-jb{position:relative;display:block;width:72%;height:4px;margin-top:auto;border-radius:2px;background:var(--cc-piste);overflow:hidden}
+#soc-host .lg-jb::before{content:'';position:absolute;inset:0 auto 0 0;width:calc(var(--p,0) * 100%);border-radius:2px;background:#AEAEB2}
+#soc-host .lg-jc.e-soir .lg-jb::before{background:var(--cc-gris)}
+
+/* Ton groupe : une liste groupée d'Apple — rang, photo, pseudo, zone, score */
+#soc-host .lg-ol{list-style:none;margin:0;padding:6px 0;border-radius:24px;border:1px solid var(--cc-filet);background:var(--cc-verre)}
+#soc-host .lg-ol>li{position:relative}
+#soc-host .lg-ol>li+li:not(.lg-zl)::before{content:'';position:absolute;top:0;left:100px;right:20px;height:1px;background:var(--cc-ln)}
+#soc-host .lg-zl{padding:12px 20px 4px;font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--cc-mute2)}
+#soc-host .lg-ol>.lg-zl+li::before{display:none}
+#soc-host .lg-l{all:unset;box-sizing:border-box;position:relative;width:100%;display:grid;grid-template-columns:34px 40px minmax(0,1fr) auto 64px;column-gap:14px;align-items:center;min-height:62px;padding:8px 18px 8px 12px;cursor:pointer}
+#soc-host .lg-l::before{content:'';position:absolute;inset:3px 8px;border-radius:16px;background:rgba(255,255,255,0);transition:background .2s;pointer-events:none}
+#soc-host .lg-l:hover::before{background:rgba(255,255,255,.04);background:light-dark(rgba(0,0,0,.03),rgba(255,255,255,.04))}
+#soc-host .lg-l.moi::before{background:rgba(118,118,128,.2);background:light-dark(rgba(118,118,128,.11),rgba(118,118,128,.2))}
+#soc-host .lg-l>*{position:relative}
+html.v2 #soc-host .lg .lg-l:focus-visible{outline-offset:-3px!important;border-radius:18px}
+#soc-host .lg-rg{text-align:center;font-family:var(--cc-disp);font-size:17px;font-weight:600;color:var(--cc-mute);font-variant-numeric:tabular-nums}
+#soc-host .lg-l>.sf-av{width:40px;height:40px;font-size:14px;cursor:inherit;box-shadow:none}
+#soc-host .lg-who{display:flex;flex-direction:column;gap:2px;min-width:0}
+#soc-host .lg-nom{display:flex;align-items:center;gap:8px;min-width:0}
+#soc-host .lg-nom b{min-width:0;font-size:15px;font-weight:600;color:#fff;color:light-dark(#1D1D1F,#fff);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#soc-host .lg-sous{font-size:13px;color:var(--cc-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#soc-host .lg-z{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 11px 0 8px;border-radius:999px;font-size:12.5px;font-weight:600;color:rgba(235,235,245,.86);color:light-dark(rgba(60,60,67,.92),rgba(235,235,245,.86));background:var(--cc-piste);white-space:nowrap}
+#soc-host .lg-z .lg-i{width:14px;height:14px}
+#soc-host .lg-z.z-reste{color:var(--cc-mute);background:none}
+#soc-host .lg-sc{display:flex;flex-direction:column;align-items:flex-end;line-height:1.05}
+#soc-host .lg-sc b{font-family:var(--cc-disp);font-size:22px;font-weight:700;letter-spacing:-.02em;color:#fff;color:light-dark(#1D1D1F,#fff);font-variant-numeric:tabular-nums}
+#soc-host .lg-sc em{font-style:normal;font-size:11.5px;color:var(--cc-mute)}
+#soc-host .lg-nc{margin-top:14px}
+#soc-host .lg-nc h4{display:flex;align-items:baseline;gap:8px;margin:0 4px 10px;font-size:17px;font-weight:600;color:var(--cc-mute)}
+#soc-host .lg-nc h4 span{font-size:13px;font-weight:500;color:var(--cc-mute2)}
+#soc-host .lg-nc ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+
+/* Les paliers : six cartes, la tienne éclairée */
+#soc-host .lg-pal-l{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+#soc-host .lg-pc{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;padding:16px 10px 14px;border-radius:22px;text-align:center;background:var(--cc-verre);border:1px solid var(--cc-filet)}
+#soc-host .lg-pc.moi{background:linear-gradient(rgba(118,118,128,.22),rgba(118,118,128,.22)),var(--cc-verre);border-color:rgba(255,255,255,.18);border-color:light-dark(rgba(0,0,0,.135),rgba(255,255,255,.18))}@supports (color:light-dark(#000,#fff)){#soc-host .lg-pc.moi{background:linear-gradient(light-dark(rgba(118,118,128,.121),rgba(118,118,128,.22)),light-dark(rgba(118,118,128,.121),rgba(118,118,128,.22))),var(--cc-verre)}}
+#soc-host .lg-em{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;font-family:var(--cc-disp);font-size:17px;font-weight:700;letter-spacing:.02em;color:#fff;color:light-dark(#1D1D1F,#fff);background:var(--cc-tuile)}
+#soc-host .lg-pc.z .lg-em{color:var(--cc-mute);background:var(--cc-piste)}
+#soc-host .lg-pt{display:flex;flex-direction:column;gap:2px;min-width:0}
+#soc-host .lg-pt b{font-size:15px;font-weight:700;color:#fff;color:light-dark(#1D1D1F,#fff)}
+#soc-host .lg-pt em{font-style:normal;font-size:12px;line-height:1.3;color:var(--cc-mute)}
+#soc-host .lg-pn{font-size:12.5px;color:var(--cc-mute)}
+#soc-host .lg-pn b{font-weight:700;color:#fff;color:light-dark(#1D1D1F,#fff)}
+#soc-host .lg-pc .cc-toi{position:absolute;top:10px;right:10px}
+
+/* La semaine dernière : une ligne */
+#soc-host .lg-der{display:flex;align-items:center;gap:14px;padding:14px 18px 14px 14px;border-radius:22px;background:var(--cc-verre);border:1px solid var(--cc-filet)}
+#soc-host .lg-der-i{flex:0 0 auto;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;color:#fff;color:light-dark(#1D1D1F,#fff);background:var(--cc-tuile)}
+#soc-host .lg-der-i .lg-i{width:20px;height:20px}
+#soc-host .lg-der-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+#soc-host .lg-der-t b{font-size:15px;font-weight:600;color:#fff;color:light-dark(#1D1D1F,#fff)}
+#soc-host .lg-der-t em{font-style:normal;font-size:13px;color:var(--cc-mute)}
+
+/* Ce qui compte */
+#soc-host .lg-reg ul{list-style:none;margin:0;padding:6px 0;border-radius:24px;border:1px solid var(--cc-filet);background:var(--cc-verre)}
+#soc-host .lg-reg li{position:relative;display:flex;align-items:flex-start;gap:12px;padding:11px 18px;font-size:14px;line-height:1.45;color:var(--cc-mute)}
+#soc-host .lg-reg li+li::before{content:'';position:absolute;top:0;left:46px;right:18px;height:1px;background:var(--cc-ln)}
+#soc-host .lg-reg li .lg-i{margin-top:2px;color:#fff;color:light-dark(#1D1D1F,#fff)}
+#soc-host .lg-reg li b{color:#fff;color:light-dark(#1D1D1F,#fff);font-weight:600}
+
+@media (max-width:920px){#soc-host .lg-pal-l{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:640px){
+  #soc-host .lg-j{gap:5px}
+  #soc-host .lg-jc{min-height:96px;padding:10px 2px;border-radius:16px}
+  #soc-host .lg-jv{font-size:19px}
+  #soc-host .lg-jd,#soc-host .lg-jn{font-size:11px}
+  #soc-host .lg-l{grid-template-columns:26px 40px minmax(0,1fr) auto 46px;column-gap:10px;padding:8px 14px 8px 8px}
+  #soc-host .lg-ol>li+li:not(.lg-zl)::before{left:84px;right:14px}
+  #soc-host .lg-z{padding:0 8px;gap:0}
+  #soc-host .lg-z>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  #soc-host .lg-z.z-reste{display:none}
+  #soc-host .lg-zl{padding:12px 16px 4px}
+  #soc-host .lg-reg li{padding:11px 14px}
+  #soc-host .lg-reg li+li::before{left:42px;right:14px}
+}
+@media (max-width:480px){#soc-host .lg-pal-l{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:380px){
+  #soc-host .lg-jc{min-height:88px}
+  #soc-host .lg-jv{font-size:17px}
+  #soc-host .lg-jn{display:none}
+}
+/* ══════════════════════════════════════════════════════════════════════════
+   COMMUNAUTÉ · LES DÉFIS ENTRE AMIS — outils/communaute/defis.css (code : defis.js, préfixe df-)
+   Dans le Classement (Discipline → Défis entre amis), la feuille « Lancer un défi » et le bouton du profil. Au style d'Apple :
+   le verre, les tuiles grises, les barres de progression grises pleines ; un défi réussi n'est pas un gain : une coche blanche,
+   jamais de vert ; l'or pour la seule action principale (« Lancer un défi », « Lancer le défi »).
+   ══════════════════════════════════════════════════════════════════════════ */
+.df-i{width:16px;height:16px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#soc-host .lg-df{display:flex;flex-direction:column;gap:12px;min-width:0}
+#soc-host .df-tete{display:flex;align-items:center;justify-content:space-between;gap:12px 18px;flex-wrap:wrap}
+#soc-host .df-tete h3{margin:0 4px 2px!important}
+#soc-host .df-tete p{margin:0 4px;font-size:14px;color:var(--cc-mute)}
+#soc-host .df-lancer{height:40px;padding:0 18px}
+#soc-host .df-prive{display:flex;align-items:flex-start;gap:10px;padding:12px 16px;border-radius:18px;font-size:14px;color:var(--cc-mute);background:var(--cc-verre);border:1px solid var(--cc-filet)}
+#soc-host .df-prive b{display:block;color:#fff;color:light-dark(#1D1D1F,#fff)}
+#soc-host .df-h{display:flex;align-items:baseline;gap:8px;margin:14px 4px 0;font-size:17px;font-weight:600;color:#fff;color:light-dark(#1D1D1F,#fff)}
+#soc-host .df-h span{font-size:13px;font-weight:600;color:var(--cc-mute2)}
+#soc-host .df-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:12px}
+
+/* Une carte de défi */
+#soc-host .df-c{display:flex;flex-direction:column;gap:10px;min-width:0;padding:16px;border-radius:24px;background:var(--cc-verre);border:1px solid var(--cc-filet)}
+#soc-host .df-c.inv{border-color:rgba(255,255,255,.2);border-color:light-dark(rgba(0,0,0,.15),rgba(255,255,255,.2))}
+#soc-host .df-c-h{display:flex;align-items:center;gap:12px;min-width:0}
+#soc-host .df-co-i,.df-co-i{flex:0 0 auto;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;color:#fff;color:light-dark(#1D1D1F,#fff);background:#3A3A3C;background:light-dark(#D1D1D6,#3A3A3C)}
+#soc-host .df-co-i .df-i,.df-co-i .df-i{width:20px;height:20px}
+#soc-host .df-c-ti{flex:1 1 auto;display:flex;flex-direction:column;gap:2px;min-width:0}
+#soc-host .df-c-ti b{font-size:16px;font-weight:700;line-height:1.25;color:#fff;color:light-dark(#1D1D1F,#fff);outline:none}
+#soc-host .df-c-ti em{font-style:normal;font-size:13px;color:var(--cc-mute)}
+#soc-host .df-etat{flex:0 0 auto;display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;color:rgba(235,235,245,.86);color:light-dark(rgba(60,60,67,.92),rgba(235,235,245,.86));background:var(--cc-piste)}
+#soc-host .df-inv{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 14px;padding:12px 14px;border-radius:16px;background:rgba(118,118,128,.14);background:light-dark(rgba(118,118,128,.077),rgba(118,118,128,.14))}
+#soc-host .df-inv p{flex:1 1 220px;margin:0;font-size:14px;color:rgba(235,235,245,.86);color:light-dark(rgba(60,60,67,.92),rgba(235,235,245,.86))}
+#soc-host .df-inv-b{display:flex;gap:8px}
+#soc-host .df-ps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+#soc-host .df-p{position:relative;display:grid;grid-template-columns:36px minmax(0,1fr) minmax(56px,120px) auto;align-items:center;column-gap:12px;min-height:52px;padding:6px 2px}
+#soc-host .df-p+.df-p::before{content:'';position:absolute;top:0;left:48px;right:0;height:1px;background:var(--cc-ln)}
+#soc-host .df-p>.sf-av{width:36px;height:36px;font-size:13px;box-shadow:none}
+#soc-host .df-p.att>.sf-av{opacity:.62}
+#soc-host .df-p-t{display:flex;flex-direction:column;gap:1px;min-width:0}
+#soc-host .df-p-n{display:flex;align-items:center;gap:6px;min-width:0}
+#soc-host .df-p-n b{flex:0 1 auto;min-width:0;font-size:14.5px;font-weight:600;color:#fff;color:light-dark(#1D1D1F,#fff);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#soc-host .df-p-s{font-size:12.5px;color:var(--cc-mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#soc-host .df-bar{position:relative;display:block;height:6px;border-radius:3px;background:var(--cc-piste);overflow:hidden}
+#soc-host .df-bar.vide{background:none}
+#soc-host .df-bar>i{position:absolute;inset:0 auto 0 0;width:calc(var(--p,0) * 100%);border-radius:3px;background:#AEAEB2}
+#soc-host .df-p-r{display:inline-flex;align-items:center;gap:5px;justify-content:flex-end;font-size:12.5px;font-weight:600;color:var(--cc-mute);white-space:nowrap}
+#soc-host .df-p-r.ok{color:#fff;color:light-dark(#1D1D1F,#fff)}
+#soc-host .df-res{display:flex;align-items:center;gap:8px;margin:2px 0 0;padding:10px 12px;border-radius:14px;font-size:14px;font-weight:600;color:#fff;color:light-dark(#1D1D1F,#fff);background:rgba(118,118,128,.14);background:light-dark(rgba(118,118,128,.077),rgba(118,118,128,.14))}
+
+/* Le catalogue */
+#soc-host .df-cat-g{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
+#soc-host .df-cg{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:14px;border-radius:22px;background:var(--cc-verre);border:1px solid var(--cc-filet)}
+#soc-host .df-cg b{font-size:15px;font-weight:700;color:#fff;color:light-dark(#1D1D1F,#fff)}
+#soc-host .df-cg em{flex:1 1 auto;font-style:normal;font-size:13px;line-height:1.4;color:var(--cc-mute)}
+#soc-host .df-cg .cm-btn{margin-top:4px}
+#soc-host .df-leg{margin:6px 4px 0;font-size:13px;line-height:1.45;color:var(--cc-mute2)}
+
+/* La feuille « Lancer un défi » */
+#sf-prof .df-sheet{display:flex;flex-direction:column;max-height:min(88vh,860px)}
+#sf-prof .df-sheet .cm-sheet-b{flex:1 1 auto;overflow:auto}
+#sf-prof .df-sheet .cm-sheet-st em{font-style:normal;font-weight:500;color:rgba(235,235,245,.6);color:light-dark(rgba(60,60,67,.78),rgba(235,235,245,.6))}
+#sf-prof .df-cat{display:flex;flex-direction:column;border-radius:18px;background:rgba(118,118,128,.12);background:light-dark(rgba(118,118,128,.066),rgba(118,118,128,.12));overflow:hidden}
+#sf-prof .df-co{all:unset;box-sizing:border-box;position:relative;display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 14px;cursor:pointer}
+#sf-prof .df-co+.df-co::before{content:'';position:absolute;top:0;left:66px;right:0;height:1px;background:rgba(84,84,88,.45);background:light-dark(rgba(84,84,88,.248),rgba(84,84,88,.45))}
+#sf-prof .df-co:hover{background:rgba(255,255,255,.04);background:light-dark(rgba(0,0,0,.03),rgba(255,255,255,.04))}
+#sf-prof .df-co.on{background:rgba(118,118,128,.22);background:light-dark(rgba(118,118,128,.121),rgba(118,118,128,.22))}
+html.v2 #sf-prof .df-co:focus-visible{outline-offset:-3px!important;border-radius:14px}
+#sf-prof .df-co-t{flex:1 1 auto;display:flex;flex-direction:column;gap:2px;min-width:0}
+#sf-prof .df-co-t b{font-size:15px;font-weight:600;color:#fff;color:light-dark(#1D1D1F,#fff)}
+#sf-prof .df-co-t em{font-style:normal;font-size:12.5px;line-height:1.35;color:rgba(235,235,245,.6);color:light-dark(rgba(60,60,67,.78),rgba(235,235,245,.6))}
+#sf-prof .df-co-r{flex:0 0 auto;width:22px;height:22px;border-radius:50%;border:2px solid #636366;border:2px solid light-dark(#AEAEB2,#636366);box-sizing:border-box}
+#sf-prof .df-co.on .df-co-r{border:7px solid #fff}
+#sf-prof .df-seg{display:flex;gap:2px;padding:2px;border-radius:14px;background:rgba(118,118,128,.24);background:light-dark(rgba(118,118,128,.132),rgba(118,118,128,.24))}
+#sf-prof .df-seg button{all:unset;box-sizing:border-box;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;min-height:48px;padding:6px 8px;border-radius:12px;cursor:pointer;text-align:center;color:rgba(235,235,245,.6);color:light-dark(rgba(60,60,67,.78),rgba(235,235,245,.6))}
+#sf-prof .df-seg button b{font-size:14px;font-weight:600}
+#sf-prof .df-seg button em{font-style:normal;font-size:11.5px}
+#sf-prof .df-seg button.on{color:#fff;color:light-dark(#1D1D1F,#fff);background:#5C5C61;background:light-dark(#FFFFFF,#5C5C61)}
+html.v2 #sf-prof .df-seg button:focus-visible{outline-offset:-2px!important}
+#sf-prof .df-amis{display:flex;flex-wrap:wrap;gap:8px}
+#sf-prof .df-ami{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:3px 12px 3px 3px;border-radius:999px;cursor:pointer;font-size:14px;font-weight:600;color:#fff;color:light-dark(#1D1D1F,#fff);background:rgba(118,118,128,.18);background:light-dark(rgba(118,118,128,.099),rgba(118,118,128,.18))}
+#sf-prof .df-ami .df-ami-ok{display:none;width:16px;height:16px}
+#sf-prof .df-ami.on{background:#5C5C61;background:light-dark(#FFFFFF,#5C5C61)}
+#sf-prof .df-ami.on .df-ami-ok{display:block}
+html.v2 #sf-prof .df-ami:focus-visible{outline-offset:2px!important}
+#sf-prof .df-vide-a,#sf-prof .df-note{margin:0;font-size:13px;line-height:1.45;color:rgba(235,235,245,.6);color:light-dark(rgba(60,60,67,.78),rgba(235,235,245,.6))}
+#sf-prof .df-note{margin-top:14px}
+#sf-prof .df-msg{margin:8px 0 0;min-height:1em;font-size:13.5px;font-weight:600;color:#FF9F43;color:light-dark(#C93400,#FF9F43)}
+#sf-prof .df-msg:empty{display:none}
+#sf-prof .df-pied{display:flex;justify-content:flex-end;padding:12px 20px 18px;border-top:1px solid rgba(84,84,88,.45);border-top:1px solid light-dark(rgba(60,60,67,.225),rgba(84,84,88,.45))}
+#sf-prof .df-pied .cm-btn{height:44px;padding:0 22px;font-size:15px}
+#sf-prof .df-pied .df-i{width:18px;height:18px}
+
+/* Le profil d'un autre trader : « Lancer un défi » à côté de Message */
+.cm-pf-defi .df-i{width:16px;height:16px}
+
+@media (max-width:640px){
+  #soc-host .df-tete{align-items:flex-start}
+  #soc-host .df-lancer{width:100%}
+  #soc-host .df-c{padding:14px 12px;border-radius:20px}
+  #soc-host .df-p{grid-template-columns:36px minmax(0,1fr) auto;row-gap:6px}
+  #soc-host .df-p .df-bar{grid-column:2/4;grid-row:2}
+  #soc-host .df-p .df-bar.vide{display:none}
+  #soc-host .df-p-r{min-width:0}
+  #soc-host .df-inv-b{width:100%}
+  #soc-host .df-inv-b .cm-btn{flex:1 1 0;height:40px}
+  #sf-prof .df-pied{padding:12px 16px calc(14px + env(safe-area-inset-bottom))}
+  #sf-prof .df-pied .cm-btn{width:100%}
+  .cm-pf-defi>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .cm-pf-act>.cm-btn.cm-pf-defi{flex:0 0 40px;width:40px;min-width:40px;padding:0!important;justify-content:center}
+  .cm-pf-act:has(.cm-pf-defi){gap:6px}
+  .cm-pf-act:has(.cm-pf-defi)>.cm-rond{flex-shrink:0}
+  .cm-pf-act:has(.cm-pf-defi)>.cm-btn:not(.cm-pf-defi){min-width:0;padding-left:10px;padding-right:10px}
+}
 /* ═══ MINOTOR — LES COMPTES : Challenges · Financés · Live (outils/comptes/comptes.js) ═══
    Au style d'Apple (choix de l'utilisateur, 13 octobre 2026) : le verre sombre des cartes, sans liseré, sans lueur,
    sans bordure verte ni mot géant à l'intérieur ; le vert et le rouge ne disent qu'un gain et une perte (la phase n'est
@@ -121130,6 +121354,842 @@ function cmvNtfTexte(x,ex){
       .replace("cmxActPublication('"+esc(x.pid)+"')","cmxPanneau('');cmvOuvrir('"+esc(x.pid)+"',"+T.k+")");
   };
 })();
+/* ══════════════════════════════════════════════════════════════════════════
+   COMMUNAUTÉ · LES LIGUES DE DISCIPLINE — outils/communaute/ligues.js (préfixe lg, état LG ; styles : ligues.css)
+   Demande de l'utilisateur, 1er novembre 2026 : « Des ligues de discipline chaque semaine : on monte ou on descend selon le
+   respect de ses règles, jamais selon le P&L. Cela suit ta règle : aucun montant au Classement. »
+
+   · Le score de la semaine (lundi → dimanche, heure de Paris) : chaque jour où le trader a tradé sur un compte réel, la part
+     des règles de sa Discipline tenues ce jour-là (cochées par lui, ou vérifiées par ses trades : verif.js) ; le score = la
+     moyenne de ces jours, sur 100. Ne comptent pas : un jour sans trade (ni bonus ni malus), un compte démo (ni ses trades ni
+     ses règles), le mode Swing (ses règles et ses positions ont la Discipline de la semaine) ; jamais un montant ni un P&L.
+     Aujourd'hui compte dès que son bilan du soir est fait. Classé dès deux jours comptés.
+   · Six paliers (le langage du Pass : mythologie, trading, futur), des groupes d'environ 30 traders du même palier ; chaque
+     lundi, la semaine finie fait monter, descendre ou rester (lgZone) : monte à 90 ou plus, ou dans les 20 % premiers de son
+     groupe avec 70 ou plus ; descend sous 50, ou dans les 20 % derniers avec moins de 70.
+   · Dans le Classement (comparer.js) : un quatrième choix, « Discipline » (soc.clBoard = 'disc'), puis Ma ligue · Défis entre
+     amis (defis.js). Aucune septième rubrique.
+   · Les données : users/{uid}.ligue (l'état, l'historique, les défis) ; public/{uid}.lg (ce que voient les autres : la semaine,
+     le palier, le groupe, le score, la semaine d'avant, les défis lancés et les réponses). La règle de public/{uid} ne limite
+     pas ses champs : aucune règle Firestore à publier. Un profil privé ne publie rien et n'est dans aucun groupe.
+   ══════════════════════════════════════════════════════════════════════════ */
+var LG={vue:'ligue',jm:{},jmT:0,tP:0,tM:0,pubSig:'',ko:'',tout:false};
+var LG_PALIERS=[
+  {id:'hoplite',nom:'Hoplite',r:'I',d:'Le premier rang du Labyrinthe'},
+  {id:'spartiate',nom:'Spartiate',r:'II',d:'La règle avant l’envie'},
+  {id:'stoique',nom:'Stoïque',r:'III',d:'Le marché bouge, toi non'},
+  {id:'argonaute',nom:'Argonaute',r:'IV',d:'Le cap tenu, semaine après semaine'},
+  {id:'gardien',nom:'Gardien du Fil',r:'V',d:'Le fil d’Ariane ne lâche jamais'},
+  {id:'thesee',nom:'Thésée',r:'VI',d:'Le maître du Labyrinthe'}];
+var LG_TAILLE=30, LG_MIN_J=2, LG_HAUT=90, LG_BAS=50, LG_ZONE=70, LG_PART=.2;
+var LG_IC={
+  ligue:'<path d="M12 3.5l7 3v5.2c0 4.3-2.9 7.4-7 8.8-4.1-1.4-7-4.5-7-8.8V6.5z"/><path d="M9 12.2l2.1 2.1 3.9-4.1"/>',
+  haut:'<path d="M12 18.5V6M6.5 11.5L12 6l5.5 5.5"/>', bas:'<path d="M12 5.5V18M6.5 12.5L12 18l5.5-5.5"/>', egal:'<path d="M6.5 9.5h11M6.5 14.5h11"/>',
+  cal:'<rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
+  info:'<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.2M12 7.8v.1"/>',
+  check:'<circle cx="12" cy="12" r="8.5"/><path d="M8.2 12.3l2.6 2.6 5-5.4"/>',
+  croix:'<circle cx="12" cy="12" r="8.5"/><path d="M9.2 9.2l5.6 5.6M14.8 9.2l-5.6 5.6"/>',
+  defi:'<path d="M5 19l6.2-6.2M19 19l-6.2-6.2M5 5l4 1 8 8 1 4-4-1-8-8zM19 5l-4 1-2.6 2.6M5 19l1.5-1.5"/>',
+  cadenas:'<rect x="5.5" y="10.5" width="13" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',
+  droite:'<path d="M9.5 6l6 6-6 6"/>'};
+function lgI(k,c){return '<svg class="lg-i'+(c?' '+c:'')+'" viewBox="0 0 24 24" aria-hidden="true">'+(LG_IC[k]||'')+'</svg>'}
+
+/* ── Les dates (heure de Paris : todayISO ; une date seule ne passe jamais telle quelle à new Date) ── */
+function lgDec(iso,n){var p=String(iso).slice(0,10).split('-');return new Date(Date.UTC(+p[0],+p[1]-1,+p[2]+n)).toISOString().slice(0,10)}
+function lgDow(iso){var p=String(iso).slice(0,10).split('-');return new Date(Date.UTC(+p[0],+p[1]-1,+p[2])).getUTCDay()}
+function lgLundi(iso){iso=iso||todayISO();return lgDec(iso,-((lgDow(iso)+6)%7))}
+function lgJoursDe(lundi){var l=[];for(var i=0;i<7;i++)l.push(lgDec(lundi,i));return l}
+function lgDate(iso,o){var p=String(iso).slice(0,10).split('-');
+  return new Date(Date.UTC(+p[0],+p[1]-1,+p[2],12)).toLocaleDateString('fr-FR',Object.assign({timeZone:'UTC'},o||{day:'numeric',month:'short'})).replace(/\./g,'')}
+function lgJourTxt(iso){return lgDate(iso,{weekday:'long',day:'numeric',month:'long'})}
+function lgSemTxt(lundi){var f=lgDec(lundi,6);return 'du '+lgDate(lundi,{weekday:'short',day:'numeric'})+' au '+lgDate(f,{weekday:'short',day:'numeric',month:'short'})}
+function lgMoi(){return typeof currentUser!=='undefined'&&currentUser?currentUser.uid:''}
+function lgPeut(){return !!(lgMoi()&&typeof getUserData==='function'&&getUserData()&&!(typeof adminVueActive==='function'&&adminVueActive()))}
+function lgReel(a){return !!a&&!(typeof estDemo==='function'?estDemo(a):a.demo)}
+function lgPl(n,un,pl){return n+' '+(n>1?(pl||un+'s'):un)}
+function lgEsc(s){return typeof esc==='function'?esc(s):String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+
+/* ═══ LE SCORE D'UN JOUR, PUIS DE LA SEMAINE ═══ */
+// Les règles du scalping (celles du swing restent hors du score, quel que soit le mode affiché).
+function lgRegles(){var L=[];try{L=(typeof dscRegles==='function'?dscRegles():[])||[]}catch(e){L=[]}return L.filter(function(r){return r&&r.mode!=='swing'})}
+// Ce que le jour demandait, sur les comptes réels seulement (un compte démo n'a ni règles ni trades qui comptent).
+function lgItems(iso){
+  if(typeof dscItemsDe!=='function'||typeof riskData!=='function')return [];
+  var R=riskData(), A=(getUserData()||{}).accounts||{}, day=R.days&&R.days[iso], coches=Object.keys((day&&day.checks)||{});
+  var garde=function(n){var a=A[n];if(!a||!lgReel(a))return false;if((a.state||'active')==='active')return true;
+    return coches.some(function(c){return c==='hor:'+n||c==='clip:'+n||c.slice(-(n.length+1))==='@'+n})};
+  try{return dscItemsDe(lgRegles(),R.comptes||{},typeof dowDe==='function'?dowDe(iso):lgDow(iso),garde)||[]}catch(e){return []}
+}
+// Le jour lu par la Discipline qui se coche toute seule (verif.js), sans ses comptes démo.
+function lgCtx(iso){
+  if(typeof dsvCtx!=='function')return null;
+  var C=null;try{C=dsvCtx(iso)}catch(e){return null}
+  [C.T,C.S].forEach(function(o){Object.keys(o).forEach(function(k){if(!lgReel(C.A[k]))delete o[k]})});
+  C.jour=Object.keys(C.T).length>0||Object.keys(C.S).length>0;
+  return C;
+}
+/* Un jour : {e:'futur'|'sans'|'regles'|'soir'|'ok', pct, t (tenues), n (dues), det}. Une case du trader (man) dit tout ; une
+   case cochée est tenue ; sinon ce que ses trades en disent (dsvEvaluer) ; rien ni l'un ni l'autre : pas tenue (pas prouvée). */
+function lgJour(iso){
+  var now=Date.now();if(now-LG.jmT>2500){LG.jm={};LG.jmT=now}
+  if(LG.jm[iso])return LG.jm[iso];
+  return LG.jm[iso]=lgJour1(iso);
+}
+function lgJour1(iso){
+  var auj=todayISO();
+  if(iso>auj)return {iso:iso,e:'futur'};
+  var C=lgCtx(iso);if(!C||!C.jour)return {iso:iso,e:'sans'};
+  var it=lgItems(iso);if(!it.length)return {iso:iso,e:'regles'};
+  var R=riskData(), d=(R.days&&R.days[iso])||{}, ch=d.checks||{}, man=d.man||{}, t=0, lus=0, det=[];
+  it.forEach(function(x){
+    var v=null, ok;
+    if(man[x.key])ok=!!ch[x.key];
+    else if(ch[x.key])ok=true;
+    else{try{v=typeof dsvEvaluer==='function'?dsvEvaluer(x,C):null}catch(e){v=null}ok=!!(v&&v.e==='ok')}
+    if(ok)t++;
+    if(man[x.key]||ch[x.key]||(v&&(v.e==='ok'||v.e==='ko')))lus++;
+    det.push({k:x.key,l:String(x.label||''),c:x.compteNom||'',ok:ok});
+  });
+  var pct=Math.round(t/it.length*100);
+  var bilan=lus===it.length||(typeof dscMain==='function'&&dscMain(R.days&&R.days[iso]));
+  return {iso:iso,e:iso===auj&&!bilan?'soir':'ok',pct:pct,t:t,n:it.length,det:det,b:!!bilan,C:C};
+}
+// La semaine : ses sept jours, ceux qui comptent, le score (moyenne sur 100), classé dès deux jours comptés.
+function lgSemaine(lundi){
+  var J=lgJoursDe(lundi).map(lgJour), c=J.filter(function(x){return x.e==='ok'});
+  var sc=c.length?Math.round(c.reduce(function(s,x){return s+x.pct},0)/c.length):null;
+  return {s:lundi,J:J,j:c.length,sc:sc,classe:c.length>=LG_MIN_J};
+}
+
+/* ═══ L'ÉTAT : users/{uid}.ligue ═══
+   {v, s (le lundi de la semaine en cours), p (le palier, 0 à 5), g (le groupe de la semaine, ou null), wp (la semaine d'avant :
+   {s, p, g, sc, j}), h:{lundi:{p, g, sc, j, r, n, res}} (26 semaines), df:{id:défi lancé}, dr:{id:réponse et progression}} */
+function lgEtat(){
+  var d=typeof getUserData==='function'&&getUserData();if(!d)return null;
+  if(!d.ligue||typeof d.ligue!=='object')d.ligue={};
+  var L=d.ligue;
+  if(!L.v)L.v=1;
+  if(typeof L.p!=='number'||!(L.p>=0&&L.p<LG_PALIERS.length))L.p=0;
+  if(!L.h||typeof L.h!=='object')L.h={};
+  if(!L.df||typeof L.df!=='object'||Array.isArray(L.df))L.df={};
+  if(!L.dr||typeof L.dr!=='object'||Array.isArray(L.dr))L.dr={};
+  if(!L.s)L.s=lgLundi();
+  if(L.g===undefined)L.g=null;
+  return L;
+}
+function lgSauver(){
+  if(!lgPeut())return;
+  var d=getUserData();if(!d||!d.ligue)return;
+  if(typeof jdSauverChamps==='function'&&jdSauverChamps(d,{ligue:d.ligue}))return;
+  window.jdSauverMuet=1;try{saveUserData(d)}catch(e){}finally{window.jdSauverMuet=0}
+}
+// Les profils publics lus (la Communauté, sinon la cloche) ; null tant qu'aucun n'est lu.
+function lgPubs(){
+  if(typeof soc!=='undefined'&&Array.isArray(soc.public))return soc.public;
+  if(typeof notif!=='undefined'&&Array.isArray(notif.pub))return notif.pub;
+  return null;
+}
+function lgEntier(v,a,b){v=Number(v);return isFinite(v)&&Math.round(v)===v&&v>=a&&v<=b?v:null}
+// La semaine W d'un autre trader, d'après son profil public (sa semaine, ou celle d'avant), vérifiée.
+function lgRec(u,W){
+  var g=u&&u.lg;if(!g||typeof g!=='object')return null;
+  var r=g.s===W?g:(g.wp&&typeof g.wp==='object'&&g.wp.s===W?g.wp:null);if(!r)return null;
+  var p=lgEntier(r.p,0,LG_PALIERS.length-1);if(p==null)return null;
+  return {p:p,g:lgEntier(r.g,0,9999),sc:lgEntier(r.sc,0,100),j:lgEntier(r.j,0,7)||0};
+}
+// Peut-on être dans un groupe : un profil public, avec un pseudo, qui veut apparaître dans le Classement.
+function lgDansGroupe(){var S=typeof socProfil==='function'?socProfil():{};return !!(S.pseudo&&!S.prive&&S.visible)}
+function lgClassable(u){return !!(u&&u.uid&&!u.prive&&u.visible)}
+// Les traders d'un groupe pour la semaine W (moi compris, d'après mon calcul d'ici).
+function lgMembres(W,p,g,pubs,moiS){
+  var moi=lgMoi(), out=[];
+  (pubs||[]).forEach(function(u){
+    if(!lgClassable(u)||u.uid===moi)return;var r=lgRec(u,W);if(!r||r.p!==p||r.g!==g)return;
+    out.push({uid:u.uid,pseudo:String(u.pseudo||'Trader'),sc:r.sc,j:r.j,moi:false});
+  });
+  if(moiS)out.push({uid:moi,pseudo:(typeof socProfil==='function'&&socProfil().pseudo)||'Toi',sc:moiS.sc,j:moiS.j,moi:true});
+  return out;
+}
+/* Le classement d'un groupe : les classés (deux jours comptés au moins) par score, puis par jours comptés ; leur zone. */
+function lgClasser(M){
+  var cl=M.filter(function(x){return x.j>=LG_MIN_J&&x.sc!=null}).sort(function(a,b){return b.sc-a.sc||b.j-a.j||String(a.pseudo).localeCompare(String(b.pseudo),'fr',{sensitivity:'base'})});
+  var n=cl.length, k=Math.max(1,Math.round(n*LG_PART)), r=0;
+  cl.forEach(function(x,i){if(i===0||cl[i-1].sc!==x.sc||cl[i-1].j!==x.j)r=i+1;x.rang=r});
+  cl.forEach(function(x){x.zone=lgZone(x,n,k)});
+  return {cl:cl,nc:M.filter(function(x){return cl.indexOf(x)<0}),n:n,k:k};
+}
+// Monte : 90 ou plus, ou les 20 % premiers (dès 3 classés) avec 70 ou plus. Descend : sous 50, ou les 20 % derniers (dès 5
+// classés) avec moins de 70. Le reste se maintient.
+function lgZone(x,n,k){
+  if(x.sc>=LG_HAUT||(n>=3&&x.rang<=k&&x.sc>=LG_ZONE))return 'monte';
+  if(x.sc<LG_BAS||(n>=5&&x.rang>n-k&&x.sc<LG_ZONE))return 'descend';
+  return 'reste';
+}
+// Ce que dit la zone pour un palier : au sommet on reste, au premier palier on ne descend pas.
+function lgRes(zone,p){if(zone==='monte'&&p>=LG_PALIERS.length-1)return 'sommet';if(zone==='descend'&&p<=0)return 'reste';return zone||'reste'}
+
+/* Le lundi : la semaine finie se juge (mon score d'ici, mon groupe d'après les profils publics), le palier suit, une nouvelle
+   semaine commence (son groupe se choisit ensuite). Une semaine sans profils lus attend. */
+function lgAvancer(){
+  var L=lgEtat();if(!L||!lgPeut())return false;
+  var cur=lgLundi();if(L.s>=cur)return false;
+  var pubs=lgPubs();if(!pubs)return false;
+  var tour=0, change=false;
+  while(L.s<cur&&tour++<8){
+    var W=L.s, S=lgSemaine(W), M=lgMembres(W,L.p,L.g,pubs,S), C=lgClasser(M), me=C.cl.find(function(x){return x.moi});
+    var res=me?lgRes(me.zone,L.p):'reste';
+    L.h[W]={p:L.p,g:L.g,sc:S.sc,j:S.j,r:me?me.rang:0,n:C.n,res:res};
+    L.wp={s:W,p:L.p,g:L.g,sc:S.sc,j:S.j};
+    L.p=Math.max(0,Math.min(LG_PALIERS.length-1,L.p+(res==='monte'?1:res==='descend'?-1:0)));
+    L.s=lgDec(W,7);L.g=null;change=true;
+  }
+  if(L.s<cur){L.s=cur;L.g=null}
+  var ks=Object.keys(L.h).sort();if(ks.length>26)ks.slice(0,ks.length-26).forEach(function(k){delete L.h[k]});
+  if(change){L.vu='';lgSauver();lgPublierBientot(true)}
+  return change;
+}
+/* Le groupe de la semaine : le premier groupe de mon palier qui a encore de la place (30), sinon un nouveau. Choisi une fois. */
+function lgGroupe(){
+  var L=lgEtat();if(!L||!lgPeut()||L.g!=null||!lgDansGroupe())return false;
+  var pubs=lgPubs();if(!pubs)return false;
+  var moi=lgMoi(), n={}, mx=-1;
+  pubs.forEach(function(u){if(!lgClassable(u)||u.uid===moi)return;var g=u.lg;if(!g||g.s!==L.s||lgEntier(g.p,0,9)!==L.p)return;
+    var x=lgEntier(g.g,0,9999);if(x==null)return;n[x]=(n[x]||0)+1;if(x>mx)mx=x});
+  var g=0;while(g<=mx&&(n[g]||0)>=LG_TAILLE-1)g++;
+  L.g=g;lgSauver();lgPublierBientot(true);
+  return true;
+}
+
+/* ═══ CE QUE VOIENT LES AUTRES : public/{uid}.lg ═══ */
+function lgPublic(){
+  var L=lgEtat();if(!L)return null;
+  var S=lgSemaine(L.s), o={v:1,s:L.s,p:L.p,g:L.g==null?null:L.g,sc:S.sc,j:S.j,wp:L.wp?{s:L.wp.s,p:L.wp.p,g:L.wp.g==null?null:L.wp.g,sc:L.wp.sc==null?null:L.wp.sc,j:L.wp.j||0}:null};
+  if(typeof dfPublic==='function'){try{var D=dfPublic(L);o.df=D.df;o.dr=D.dr}catch(e){}}
+  return o;
+}
+function lgPublierBientot(vite){clearTimeout(LG.tP);LG.tP=setTimeout(lgPublier,vite?600:8000)}
+async function lgPublier(){
+  if(!lgPeut())return;
+  var S=typeof socProfil==='function'?socProfil():{};if(!S.pseudo||S.prive)return;
+  var F=window.fbFns, o=lgPublic();if(!F||!F.updateDoc||!o)return;
+  var sig=JSON.stringify(o);if(sig===LG.pubSig)return;
+  o.maj=Date.now();
+  try{await F.updateDoc(F.doc(window.fbDb,'public',lgMoi()),{lg:o});LG.pubSig=sig;LG.ko='';
+    var u=(lgPubs()||[]).find(function(x){return x&&x.uid===lgMoi()});if(u)u.lg=o}
+  catch(e){if(e&&e.code==='permission-denied')LG.ko='regle';else if(e&&e.code!=='not-found'&&!/absent/.test(e.message||''))console.warn('ligues, publication :',e&&(e.code||e.message))}
+}
+// Après un changement de la Discipline ou des trades : le score et les défis se recalculent, la publication suit.
+function lgMajBientot(){clearTimeout(LG.tM);LG.tM=setTimeout(function(){LG.jm={};try{if(typeof dfMaj==='function')dfMaj()}catch(e){}lgPublierBientot()},1500)}
+
+/* ═══ À L'ÉCRAN : le Classement → Discipline ═══ */
+function lgVoir(v,id){
+  LG.vue=v==='defis'?'defis':'ligue';if(id)LG.cible=id;
+  if(typeof soc==='undefined')return;
+  soc.clBoard='disc';
+  if(typeof currentView!=='undefined'&&currentView==='commu'&&soc.onglet==='classement'){renderCommu();return}
+  if(typeof currentView!=='undefined'&&currentView==='commu'&&typeof socOnglet==='function'){socOnglet('classement');return}
+  soc.onglet='classement';if(typeof switchView==='function')switchView('commu');
+}
+// Les adresses (adresses.js) : #communaute/classement/discipline et #communaute/classement/defis.
+function lgAdr(){if(typeof soc==='undefined'||soc.clBoard!=='disc')return '';return 'communaute/classement/'+(LG.vue==='defis'?'defis':'discipline')}
+function lgVers(s,v){
+  if(typeof soc==='undefined')return false;
+  var sub=s[2];
+  if(sub==='discipline'||sub==='defis'){
+    var vue=sub==='defis'?'defis':'ligue';
+    if(v==='commu'&&soc.onglet==='classement'&&soc.clBoard==='disc'&&LG.vue===vue)return true;
+    LG.vue=vue;soc.clBoard='disc';
+    if(v==='commu'){if(soc.onglet!=='classement')socOnglet('classement');else renderCommu()}
+    else{soc.onglet='classement';switchView('commu')}
+    return true;
+  }
+  // #communaute/classement seul : le classement d'avant (l'alpha), si la Discipline est à l'écran.
+  if(soc.clBoard==='disc'){soc.clBoard='gloire';if(v==='commu'&&soc.onglet==='classement'){renderCommu();return true}}
+  return false;
+}
+function lgClassementHTML(){
+  if(soc.public===null)return '<div class="cc cc-cl lg" data-casse="non">'+(typeof ccChargeHTML==='function'?ccChargeHTML('Chargement des ligues de discipline…','cl'):'')+'</div>';
+  lgAvancer();lgGroupe();
+  if(typeof dfMaj==='function'){try{dfMaj()}catch(e){}}
+  var L=lgEtat(), vue=LG.vue==='defis'?'defis':'ligue', S=lgSemaine(L.s), pubs=lgPubs()||[];
+  var dans=lgDansGroupe(), M=dans&&L.g!=null?lgMembres(L.s,L.p,L.g,pubs,S):(dans?[]:null), C=M?lgClasser(M):null;
+  var corps=vue==='defis'?(typeof dfSectionHTML==='function'?dfSectionHTML():''):lgLigueHTML(L,S,C,pubs);
+  var sig=typeof ccH==='function'?ccH(vue+'|'+L.p+'|'+L.g+'|'+S.sc+'|'+S.j+'|'+(C?C.cl.map(function(x){return x.uid+':'+x.sc}).join(','):'')+'|'+corps.length):'';
+  return '<div class="cc cc-cl lg'+(typeof ccArrivee==='function'?ccArrivee('lg',sig):'')+'" data-cc="lg" data-sig="'+sig+'" data-brd="disc" data-lg="'+vue+'" data-casse="non">'
+    +lgTeteHTML(L,S,C,vue)+corps
+    +'<p class="lg-sr" role="status" aria-live="polite" id="lg-vif"></p>'
+  +'</div>';
+}
+function lgSeg(cle,v,l,c,on,clic,extra){
+  return '<button type="button" role="radio" aria-checked="'+on+'" tabindex="'+(on?0:-1)+'" class="'+(on?'on':'')+'" data-focus="'+cle+'-'+v+'" onclick="'+clic+'"'+(extra||'')+'><span class="l">'+l+'</span><span class="c">'+c+'</span></button>';
+}
+function lgTeteHTML(L,S,C,vue){
+  var P=LG_PALIERS[L.p], fin=lgDec(L.s,6), nInv=typeof dfInvitations==='function'?dfInvitations().length:0;
+  var sous=vue==='defis'?'Des défis mesurés tout seuls, entre traders qui se suivent'
+    :'Ligue '+P.nom+(L.g!=null&&lgDansGroupe()?' · groupe '+(L.g+1)+(C?' · '+lgPl(C.cl.length+C.nc.length,'trader'):''):'')+' · résultat le lundi '+lgDate(lgDec(L.s,7),{day:'numeric',month:'long'});
+  return '<section class="cc-tete cc-cl-tete lg-tete">'
+    +'<div class="cc-tete-h">'
+      +'<div class="cc-tete-t"><span class="cc-sur">'+(vue==='defis'?'Défis entre amis':'Ligues de discipline')+' · semaine '+lgEsc(lgSemTxt(L.s))+'</span>'
+        +'<h2>'+(vue==='defis'?'Qui tient parole jusqu’au bout':'Qui tient le mieux ses règles')+'</h2>'
+        +'<p>'+lgEsc(sous)+'</p></div>'
+      +(vue==='defis'?'':lgMoiHTML(L,S,C))
+    +'</div>'
+    +'<div class="cc-cl-ctl">'
+      +'<div class="cc-seg cc-cl-brd" role="radiogroup" aria-label="Le classement" onkeydown="ccSegTouche(event)">'
+        +(typeof CC_BRD!=='undefined'?CC_BRD:[]).map(function(x){return lgSeg('brd',x[0],x[1],x[2],x[0]==='disc','soc.clBoard=\''+x[0]+'\';if(typeof CC!==\'undefined\')CC.clTout=false;renderCommu()')}).join('')+'</div>'
+      +'<div class="cc-seg lg-vue" role="radiogroup" aria-label="Ligues ou défis" onkeydown="ccSegTouche(event)">'
+        +lgSeg('lgv','ligue','Ma ligue','Ma ligue',vue==='ligue','lgVoir(\'ligue\')')
+        +lgSeg('lgv','defis','Défis entre amis'+(nInv?'<em class="lg-pastille" aria-hidden="true">'+(nInv>9?'9+':nInv)+'</em>':''),'Défis'+(nInv?'<em class="lg-pastille" aria-hidden="true">'+(nInv>9?'9+':nInv)+'</em>':''),vue==='defis','lgVoir(\'defis\')',
+          nInv?' aria-label="Défis entre amis, '+lgPl(nInv,'invitation')+'"':'')
+      +'</div>'
+    +'</div>'
+  +'</section>';
+}
+// « Ta place » : ton rang dans ton groupe, ton score, ta zone et ce qu'il faut pour monter. Hors des groupes, la raison.
+function lgMoiHTML(L,S,C){
+  var Sp=typeof socProfil==='function'?socProfil():{}, moi=lgMoi(), av=typeof sfAvatar==='function'?sfAvatar(moi,Sp.pseudo||'Toi','cc-av',false):'';
+  var sc=S.sc==null?'—':String(S.sc);
+  if(!lgDansGroupe()){
+    var pq=Sp.prive?'Ton profil est privé : il reste hors des groupes, ton score reste à toi.':(!Sp.pseudo?'Choisis un pseudo pour entrer dans un groupe.'
+      :'Active « Dans le classement » dans Ta présence pour entrer dans un groupe.');
+    return '<div class="cc-moi off lg-moi"><span class="cc-moi-i">'+lgI(Sp.prive?'cadenas':'ligue')+'</span><span class="cc-moi-t"><b>Ton score · '+lgEsc(sc)+'</b><em>'+lgEsc(pq)+'</em></span></div>';
+  }
+  var me=C&&C.cl.find(function(x){return x.moi});
+  if(!me){
+    var manque=Math.max(0,LG_MIN_J-S.j);
+    return '<div class="cc-moi nc lg-moi"><span class="cc-moi-av">'+av+'</span><span class="cc-moi-t"><b>Pas encore classé</b><em>'
+      +lgEsc((S.j?lgPl(S.j,'jour compté','jours comptés')+' · score '+sc+' · ':'')+(manque?'encore '+lgPl(manque,'jour tradé','jours tradés')+' avec ton bilan pour entrer au classement':'ton groupe se forme'))+'.</em></span></div>';
+  }
+  var z=lgRes(me.zone,L.p), zt={monte:'Zone de montée',descend:'Zone de descente',sommet:'Au sommet des ligues',reste:'Tu te maintiens'}[z];
+  var ec=lgPourMonterTxt(me,C,L.p);
+  return '<div class="cc-moi lg-moi" role="group" aria-label="'+lgEsc('Ta place : '+(typeof ccOrd==='function'?ccOrd(me.rang):me.rang)+' sur '+C.n+', score '+me.sc+'. '+zt+'.'+(ec?' '+ec:''))+'">'
+    +'<span class="cc-moi-av">'+av+'</span>'
+    +'<span class="cc-moi-r"><b>'+(typeof ccOrd==='function'?ccOrd(me.rang):me.rang)+'</b><small>sur '+C.n+'</small></span>'
+    +'<span class="cc-moi-t"><b>'+lgEsc(zt)+'</b><em>'+lgEsc('Score '+me.sc+' · '+lgPl(me.j,'jour compté','jours comptés'))+'</em>'
+      +(ec?'<span class="cc-moi-ec">'+lgI(z==='descend'?'bas':'haut')+lgEsc(ec)+'</span>':'')+'</span></div>';
+}
+// Ce qu'il faut pour monter (ou ne plus descendre), en points de score : jamais un montant.
+function lgPourMonterTxt(me,C,p){
+  if(p>=LG_PALIERS.length-1)return me.zone==='descend'?'Remonte au-dessus de '+LG_BAS+' pour garder Thésée':'';
+  if(me.zone==='monte')return 'Tu montes en '+LG_PALIERS[p+1].nom+' si la semaine finit ainsi';
+  var cible=LG_HAUT, k=C.k, der=C.n>=3?C.cl.filter(function(x){return x.rang<=k&&!x.moi}).pop():null;
+  if(der&&der.sc>=LG_ZONE-1)cible=Math.min(cible,Math.max(LG_ZONE,der.sc+1));
+  var e=Math.max(1,cible-me.sc);
+  return '+'+e+' point'+(e>1?'s':'')+' de score pour la zone de montée';
+}
+function lgLigueHTML(L,S,C,pubs){
+  return lgSemaineHTML(L,S)+lgGroupeHTML(L,S,C)+lgPaliersHTML(L,pubs)+lgDerniereHTML(L)+lgRegleHTML();
+}
+/* Ta semaine : un jour par case (lundi → dimanche), son score sur 100 ; un clic ouvre la Discipline de ce jour. */
+var LG_ETAT={sans:'Pas de trade · ne compte pas',regles:'Aucune règle ce jour-là',soir:'Compte dès ton bilan du soir',futur:'À venir',ok:''};
+function lgSemaineHTML(L,S){
+  var auj=todayISO();
+  return '<section class="lg-sem" aria-label="Ta semaine">'
+    +'<h3>Ta semaine<span>'+(S.sc==null?'pas encore de score':'score '+S.sc+' sur 100 · '+lgPl(S.j,'jour compté','jours comptés'))+'</span></h3>'
+    +'<ol class="lg-j">'+S.J.map(function(x){
+      var lib=lgJourTxt(x.iso), v=x.e==='ok'?String(x.pct):x.e==='soir'?String(x.pct):'—';
+      var et=x.e==='ok'?x.t+' règle'+(x.t>1?'s':'')+' tenue'+(x.t>1?'s':'')+' sur '+x.n:LG_ETAT[x.e];
+      var tip=x.e==='soir'?'Pour l’instant '+x.t+' sur '+x.n+' · '+LG_ETAT.soir:et;
+      return '<li><button type="button" class="lg-jc e-'+x.e+(x.iso===auj?' auj':'')+'" '+(x.e==='futur'?'disabled ':'')+'onclick="lgOuvrirJour(\''+x.iso+'\')" data-tip="'+lgEsc(tip)+'" aria-label="'+lgEsc(lib+' : '+(x.e==='ok'?'score '+x.pct+', ':'')+tip)+'">'
+        +'<span class="lg-jd">'+lgEsc(lgDate(x.iso,{weekday:'short'}).slice(0,3))+'</span><span class="lg-jn">'+lgEsc(lgDate(x.iso,{day:'numeric'}))+'</span>'
+        +'<b class="lg-jv">'+v+'</b><i class="lg-jb" style="--p:'+(x.e==='ok'||x.e==='soir'?x.pct/100:0)+'"></i></button></li>'}).join('')+'</ol>'
+  +'</section>';
+}
+function lgOuvrirJour(iso){if(typeof openRiskDay==='function')openRiskDay(iso);else if(typeof switchView==='function')switchView('risk')}
+/* Ton groupe : les classés par score (la zone de montée, ceux qui se maintiennent, la zone de descente), puis les autres. */
+var LG_ZT={monte:['haut','Monte'],descend:['bas','Descend'],reste:['egal','Se maintient'],sommet:['egal','Au sommet']};
+function lgGroupeHTML(L,S,C){
+  if(!C)return '';
+  var P=LG_PALIERS[L.p], tete='<h3>Ton groupe<span>Ligue '+lgEsc(P.nom)+' · groupe '+((L.g||0)+1)+'</span></h3>';
+  if(!C.cl.length)return '<section class="lg-grp" aria-label="Ton groupe">'+tete+(typeof ccVideHTML==='function'?ccVideHTML(lgI('ligue'),'Personne n’est encore classé','Deux jours tradés avec leur bilan du soir suffisent pour entrer au classement de la semaine.',''):'')+lgSansHTML(C.nc)+'</section>';
+  var zprev='', lignes=C.cl.map(function(x,i){
+    var z=lgRes(x.zone,L.p), zz=z==='monte'||z==='descend'?z:'reste', ent='';
+    if(zz!==zprev){ent='<li class="lg-zl z-'+zz+'" aria-hidden="true">'+(zz==='monte'?'Zone de montée':zz==='descend'?'Zone de descente':'Se maintiennent')+'</li>';zprev=zz}
+    var Z=LG_ZT[z]||LG_ZT.reste;
+    return ent+'<li style="--i:'+Math.min(i,12)+'"><button type="button" class="lg-l'+(x.moi?' moi':'')+'" data-uid="'+lgEsc(x.uid)+'" onclick="sfProfil(\''+lgEsc(x.uid)+'\')" aria-label="'
+      +lgEsc((typeof ccOrd==='function'?ccOrd(x.rang):x.rang)+' : '+x.pseudo+(x.moi?' (toi)':'')+', score '+x.sc+', '+lgPl(x.j,'jour compté','jours comptés')+', '+Z[1].toLowerCase()+'. Voir le profil')+'">'
+      +'<span class="lg-rg">'+x.rang+'</span>'
+      +(typeof sfAvatar==='function'?sfAvatar(x.uid,x.pseudo,'cc-av',false):'')
+      +'<span class="lg-who"><span class="lg-nom"><b>'+lgEsc(x.pseudo)+'</b>'+(x.moi?'<em class="cc-toi">Toi</em>':'')+'</span><span class="lg-sous">'+lgEsc(lgPl(x.j,'jour compté','jours comptés'))+'</span></span>'
+      +'<span class="lg-z z-'+zz+'">'+lgI(Z[0])+'<span>'+lgEsc(Z[1])+'</span></span>'
+      +'<span class="lg-sc"><b>'+x.sc+'</b><em>score</em></span>'
+    +'</button></li>'}).join('');
+  return '<section class="lg-grp" aria-label="Ton groupe">'+tete+'<ol class="lg-ol">'+lignes+'</ol>'+lgSansHTML(C.nc)+'</section>';
+}
+function lgSansHTML(nc){
+  if(!nc||!nc.length)return '';
+  return '<div class="lg-nc"><h4>Pas encore classés<span>moins de deux jours comptés</span></h4><ol>'+nc.map(function(x){
+    return '<li><button type="button" class="cc-cl-p'+(x.moi?' moi':'')+'" onclick="sfProfil(\''+lgEsc(x.uid)+'\')" aria-label="'+lgEsc(x.pseudo+' : '+lgPl(x.j||0,'jour compté','jours comptés')+', pas encore classé')+'">'
+      +(typeof sfAvatar==='function'?sfAvatar(x.uid,x.pseudo,'cc-av',false):'')+'<span class="cc-cl-nom"><b>'+lgEsc(x.pseudo)+'</b>'+(x.moi?'<em class="cc-toi">Toi</em>':'')+'</span></button></li>'}).join('')+'</ol></div>';
+}
+/* Les six paliers : le tien éclairé ; combien de traders y sont cette semaine. */
+function lgPaliersHTML(L,pubs){
+  var n={}, moi=lgMoi();
+  (pubs||[]).forEach(function(u){if(!lgClassable(u)||u.uid===moi)return;var r=lgRec(u,L.s);if(r)n[r.p]=(n[r.p]||0)+1});
+  if(lgDansGroupe())n[L.p]=(n[L.p]||0)+1;
+  var suiv=LG_PALIERS[L.p+1];
+  return '<section class="lg-pal" aria-label="Les paliers">'
+    +'<h3>Les paliers<span>'+lgEsc(suiv?'Prochain palier : '+suiv.nom:'Tu es au plus haut palier')+'</span></h3>'
+    +'<ol class="lg-pal-l">'+LG_PALIERS.map(function(P,i){var on=i===L.p, k=n[i]||0;
+      return '<li class="lg-pc'+(on?' moi':'')+(k?'':' z')+'"'+(on?' aria-current="true"':'')+'><span class="lg-em" aria-hidden="true">'+P.r+'</span>'
+        +'<span class="lg-pt"><b>'+lgEsc(P.nom)+'</b><em>'+lgEsc(P.d)+'</em></span>'
+        +'<span class="lg-pn"><b>'+k+'</b> trader'+(k>1?'s':'')+'</span>'+(on?'<em class="cc-toi">Toi</em>':'')+'</li>'}).join('')+'</ol></section>';
+}
+// La semaine dernière : ta place, ton score, ce qu'elle a fait de ton palier.
+function lgDerniereHTML(L){
+  var W=lgDec(L.s,-7), H=L.h[W];if(!H)return '';
+  var P=LG_PALIERS[H.p]||LG_PALIERS[0], N=LG_PALIERS[L.p];
+  var t=H.res==='monte'?'Tu es monté en '+N.nom:H.res==='descend'?'Tu es descendu en '+N.nom:H.res==='sommet'?'Tu restes en '+N.nom+', au sommet':'Tu restes en '+N.nom;
+  var d=(H.r?(typeof ccOrd==='function'?ccOrd(H.r):H.r)+' sur '+H.n+' · ':'')+(H.sc==null?'pas de score':'score '+H.sc)+' · '+lgPl(H.j||0,'jour compté','jours comptés')+' · ligue '+P.nom;
+  return '<section class="lg-der" aria-label="La semaine dernière"><span class="lg-der-i">'+lgI(H.res==='monte'?'haut':H.res==='descend'?'bas':'egal')+'</span>'
+    +'<span class="lg-der-t"><span class="cc-sur">Semaine '+lgEsc(lgSemTxt(W))+'</span><b>'+lgEsc(t)+'</b><em>'+lgEsc(d)+'</em></span></section>';
+}
+// Ce qui compte, et ce qui ne compte pas : dit clairement, sous la ligue.
+function lgRegleHTML(){
+  var li=function(ic,b,t){return '<li>'+lgI(ic)+'<span><b>'+b+'</b> '+t+'</span></li>'};
+  return '<section class="lg-reg" aria-label="Ce qui compte">'
+    +'<h3>Ce qui compte<span>jamais un montant, jamais un P&amp;L</span></h3>'
+    +'<ul>'
+      +li('check','Chaque jour tradé','du lundi au dimanche (heure de Paris), sur un compte réel : la part de tes règles de la Discipline tenues ce jour-là — cochées par toi ou vérifiées par tes trades. Ton score de la semaine est la moyenne de ces jours, sur 100. Aujourd’hui compte dès ton bilan du soir.')
+      +li('haut','Monter','90 ou plus, ou finir dans les 20 % premiers de ton groupe avec 70 ou plus.')
+      +li('bas','Descendre','moins de 50, ou finir dans les 20 % derniers avec moins de 70. Les autres se maintiennent. Le résultat tombe le lundi.')
+      +li('info','Classé','dès deux jours comptés dans la semaine ; sinon ta semaine ne te fait ni monter ni descendre.')
+      +li('croix','Ne comptent pas','un jour sans trade (ni bonus ni malus) ; un compte démo, ses trades et ses règles ; le mode Swing (ses positions ont leur Discipline de la semaine) ; le moindre montant.')
+      +li('cadenas','Les profils privés','et ceux qui ne veulent pas apparaître dans le classement restent hors des groupes, comme au Classement.')
+    +'</ul></section>';
+}
+
+/* ═══ LES CROCHETS ═══ */
+(function(){
+  // Un quatrième classement : Discipline (les ligues et les défis), sans septième rubrique.
+  if(typeof CC_BRD!=='undefined'&&!CC_BRD.some(function(x){return x[0]==='disc'}))CC_BRD.push(['disc','Discipline','Discipline']);
+  if(typeof socClassementHTML==='function'){var bC=socClassementHTML;socClassementHTML=function(){
+    if(typeof soc!=='undefined'&&soc.clBoard==='disc'){try{return lgClassementHTML()}catch(e){console.error('ligues :',e);soc.clBoard='gloire'}}
+    return bC.apply(this,arguments)}}
+  // Le profil publié en entier (setDoc) : la ligue s'y rajoute aussitôt.
+  if(typeof socPublier==='function'){var bP=socPublier;socPublier=async function(){
+    var r=await bP.apply(this,arguments);LG.pubSig='';try{await lgPublier()}catch(e){}return r}}
+  // La Discipline cochée, des trades relus : le score et les défis suivent.
+  ['dscCocher','dsvApres','dscPoser'].forEach(function(n){var f=window[n];if(typeof f!=='function')return;
+    window[n]=function(){var r=f.apply(this,arguments);try{lgMajBientot()}catch(e){}return r}});
+  // À l'arrivée : la semaine qui change, le groupe, la publication.
+  if(typeof enterApp==='function'){var bE=enterApp;enterApp=async function(){var r=await bE.apply(this,arguments);
+    setTimeout(function(){try{lgAvancer();lgGroupe();lgMajBientot()}catch(e){}},3000);return r}}
+  if(typeof notifRafraichir==='function'){var bN=notifRafraichir;notifRafraichir=async function(){var r=await bN.apply(this,arguments);
+    try{lgAvancer();lgGroupe()}catch(e){}return r}}
+})();
+/* ══════════════════════════════════════════════════════════════════════════
+   COMMUNAUTÉ · LES DÉFIS ENTRE AMIS — outils/communaute/defis.js (préfixe df, état DF ; styles : defis.css)
+   Demande de l'utilisateur, 1er novembre 2026 : « Des défis entre amis : « 5 jours sans dépasser 3 trades », « Respecter sa
+   règle d'arrêt toute la semaine ». »
+
+   · Un catalogue de défis mesurés tout seuls dans les données du trader (DF_CAT) : comptes réels seulement (jamais un compte
+     démo), la checklist du scalping (le mode Swing ne compte pas), jamais un montant. Un défi dure une semaine, du lundi au
+     dimanche (heure de Paris) : cette semaine ou la suivante.
+   · Lancer un défi à un ou plusieurs traders que l'on suit (huit au plus, des profils publics) ; ils l'acceptent ou le
+     refusent ; chacun voit la progression de chacun ; à la fin, le résultat.
+   · Les données : le défi vit dans le profil public de celui qui le lance (public/{uid}.lg.df) ; chaque participant publie sa
+     réponse et sa progression dans le sien (public/{uid}.lg.dr) — personne n'écrit jamais chez un autre. Une invitation se
+     découvre en relisant les profils publics que la Communauté lit déjà (et la cloche, toutes les 5 minutes).
+   · La cloche : « Défi entre amis » quand on est invité, « Défi terminé » à la fin (t:'defi', quoi:'invite' | 'fin').
+   ══════════════════════════════════════════════════════════════════════════ */
+var DF={f:null};
+var DF_CAT=[
+  {k:'trades3',t:'5 jours sans dépasser 3 trades',d:'Cinq jours tradés, jamais plus de 3 trades sur un compte. Un jour à 4 trades, et le défi est perdu.',q:5,strict:true,ic:'trois'},
+  {k:'arret',t:'Respecter sa règle d’arrêt toute la semaine',d:'Chaque jour tradé, ta règle d’arrêt de la Discipline (perte max du jour, stop journalier, arrêt après…) tenue. Deux jours tradés au moins.',q:2,strict:true,fin:true,ic:'stop'},
+  {k:'bilan5',t:'Bilan du soir rempli 5 soirs',d:'Ta checklist de la Discipline faite cinq soirs de séance.',q:5,ic:'lune'},
+  {k:'dll',t:'Perte max du jour jamais touchée',d:'Sur chaque jour tradé, aucun compte ne touche sa perte max du jour. Trois jours tradés au moins.',q:3,strict:true,fin:true,ic:'bouclier'},
+  {k:'parfait3',t:'3 journées parfaites',d:'Toutes tes règles tenues, trois jours de séance.',q:3,ic:'etoile'},
+  {k:'eq5',t:'Équation du risque posée 5 jours',d:'Ton équation du risque posée cinq jours de la semaine.',q:5,ic:'equation'}];
+var DF_IC={
+  trois:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 9.5h8M8 12h8M8 14.5h8"/>',
+  stop:'<path d="M8.6 3.8h6.8l4.8 4.8v6.8l-4.8 4.8H8.6l-4.8-4.8V8.6z"/><path d="M8.5 12h7"/>',
+  lune:'<path d="M19 14.5A7.5 7.5 0 019.5 5a7.5 7.5 0 109.5 9.5z"/>',
+  bouclier:'<path d="M12 3.5l7 3v5.2c0 4.3-2.9 7.4-7 8.8-4.1-1.4-7-4.5-7-8.8V6.5z"/>',
+  etoile:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',
+  equation:'<path d="M5 9h6M8 6v6M13.5 7.5h5.5M13.5 16h5.5M13.5 19h5.5M5.5 15.5l5 5M10.5 15.5l-5 5"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>', croix:'<path d="M7.5 7.5l9 9M16.5 7.5l-9 9"/>',
+  ok:'<circle cx="12" cy="12" r="8.5"/><path d="M8.2 12.3l2.6 2.6 5-5.4"/>', ko:'<circle cx="12" cy="12" r="8.5"/><path d="M9.2 9.2l5.6 5.6M14.8 9.2l-5.6 5.6"/>',
+  att:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  defi:'<path d="M5 19l6.2-6.2M19 19l-6.2-6.2M5 5l4 1 8 8 1 4-4-1-8-8zM19 5l-4 1-2.6 2.6M5 19l1.5-1.5"/>'};
+function dfI(k,c){return '<svg class="df-i'+(c?' '+c:'')+'" viewBox="0 0 24 24" aria-hidden="true">'+(DF_IC[k]||'')+'</svg>'}
+var DF_ID_RE=/^[A-Za-z0-9_-]{4,48}$/, DF_ISO_RE=/^\d{4}-\d{2}-\d{2}$/, DF_MAX_ACTIFS=5, DF_MAX_INV=8;
+// La règle d'arrêt : ce que son libellé dit (perte max, stop du jour, arrêt après…), sans accents ni casse.
+var DF_ARRET=/arret|stop (du |de la )?(jour|journee|seance)|stop journalier|perte max|daily ?loss|max loss|limite (de perte )?journaliere|je coupe|coupe apres|pertes? d.affilee/;
+function dfNorm(s){return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[’`]/g,"'").replace(/\s+/g,' ').trim()}
+function dfCat(k){for(var i=0;i<DF_CAT.length;i++)if(DF_CAT[i].k===k)return DF_CAT[i];return null}
+
+/* ═══ CE QUE MINOTOR MESURE, JOUR PAR JOUR ═══ */
+function dfJour(iso){
+  var cle='df:'+iso;lgJour(iso);   // le mémo des jours (LG.jm) est remis à zéro par lgJour
+  if(LG.jm[cle])return LG.jm[cle];
+  var J=lgJour(iso), o={iso:iso,tr:false,mx:null,bilan:false,parfait:false,eq:false,dll:null,arret:null};
+  if(J.e==='futur')return LG.jm[cle]=o;
+  var C=J.C||null;
+  if(J.e==='sans'||J.e==='regles')C=lgCtx(iso);
+  o.tr=!!(C&&C.jour);
+  if(o.tr){
+    var ks=Object.keys(C.T);if(ks.length)o.mx=Math.max.apply(null,ks.map(function(k){return C.pos(k).length}));
+    var dl=[], vus={};
+    ks.concat(Object.keys(C.S)).forEach(function(k){if(vus[k])return;vus[k]=1;var a=C.A[k];if(!a||!(Number(a.dailyLoss)>0)||typeof dsvCompte!=='function')return;
+      var r=null;try{r=dsvCompte(C,k,{t:'dll'})}catch(e){r=null}if(r&&(r.e==='ok'||r.e==='ko'))dl.push(r.e)});
+    o.dll=dl.indexOf('ko')>=0?'ko':dl.length?'ok':null;
+  }
+  o.bilan=(J.e==='ok'||J.e==='soir')&&!!J.b;
+  o.parfait=J.e==='ok'&&J.pct===100;
+  var d=getUserData()||{}, rt=(d.rituals||{})[iso], A=d.accounts||{};
+  if(rt&&Number(rt.posee)>0){var ac=Array.isArray(rt.accs)?rt.accs:[];o.eq=!ac.length||ac.some(function(k){return lgReel(A[k])})}
+  if(J.e==='ok'){var st=J.det.filter(function(x){return DF_ARRET.test(dfNorm(x.l))});if(st.length)o.arret=st.every(function(x){return x.ok})?'ok':'ko'}
+  return LG.jm[cle]=o;
+}
+function dfSansRegleArret(){return !lgRegles().some(function(r){return DF_ARRET.test(dfNorm(r.label))})}
+/* La progression d'un défi : {n, q, st:'avenir'|'cours'|'ok'|'ko', ko (le jour perdu), kv}. Un défi à compter se gagne dès
+   l'objectif atteint ; un défi sans écart (strict) se perd au premier écart ; celui « toute la semaine » se juge à la fin. */
+function dfMesure(k,deb,fin){
+  var c=dfCat(k);if(!c)return null;
+  var auj=todayISO(), n=0, ko=null, a=fin<auj?fin:auj;
+  for(var iso=deb,g=0;iso<=a&&g<15;iso=lgDec(iso,1),g++){
+    if(!c.fin&&n>=c.q)break;
+    var o=dfJour(iso);
+    if(k==='trades3'){if(o.tr&&o.mx!=null){if(o.mx>3){if(!ko)ko={iso:iso,v:o.mx}}else n++}}
+    else if(k==='arret'){if(o.arret==='ko'){if(!ko)ko={iso:iso}}else if(o.arret==='ok')n++}
+    else if(k==='dll'){if(o.dll==='ko'){if(!ko)ko={iso:iso}}else if(o.dll==='ok')n++}
+    else if(k==='bilan5'){if(o.bilan)n++}
+    else if(k==='parfait3'){if(o.parfait)n++}
+    else if(k==='eq5'){if(o.eq)n++}
+  }
+  var fini=auj>fin, st='cours';
+  if(deb>auj)st='avenir';
+  else if(ko&&c.strict)st='ko';
+  else if(c.fin)st=fini?(n>=c.q?'ok':'ko'):'cours';
+  else if(n>=c.q)st='ok';
+  else if(fini)st='ko';
+  return {n:Math.min(n,c.fin?7:c.q),q:c.q,st:st,ko:ko?ko.iso:'',kv:ko&&ko.v||0};
+}
+function dfMesureTxt(k,m){
+  if(!m)return '';var c=dfCat(k);
+  if(m.st==='avenir')return 'Commence lundi';
+  if(m.st==='ko'&&m.ko)return k==='trades3'?'Dépassé '+lgJourTxt(m.ko)+(m.kv?' : '+m.kv+' trades':''):'Écart '+lgJourTxt(m.ko);
+  if(k==='arret'&&!m.n&&dfSansRegleArret())return 'Pose ta règle d’arrêt dans la Discipline';
+  if(c&&c.fin)return lgPl(m.n,'jour tenu','jours tenus')+(m.st==='cours'?' · aucun écart':'')+(m.n<c.q&&m.st!=='ok'?' · '+c.q+' au moins':'');
+  return m.n+' sur '+m.q;
+}
+
+/* ═══ LES DÉFIS : les miens et ceux où je suis invité ═══ */
+function dfLire(id,f,de,ps){
+  if(!DF_ID_RE.test(id)||!f||typeof f!=='object'||!dfCat(f.k))return null;
+  if(!DF_ISO_RE.test(f.deb)||!DF_ISO_RE.test(f.fin)||f.fin<f.deb||lgDec(f.deb,13)<f.fin)return null;
+  var a=(Array.isArray(f.a)?f.a:[]).filter(function(u){return typeof u==='string'&&u&&u.length<=128}).slice(0,DF_MAX_INV);
+  return {id:id,k:f.k,de:de,ps:String(ps||f.ps||'Trader').slice(0,40),a:a,deb:f.deb,fin:f.fin,cree:Number(f.cree)||0};
+}
+function dfTous(){
+  var L=lgEtat();if(!L)return [];
+  var moi=lgMoi(), out={}, Sp=typeof socProfil==='function'?socProfil():{};
+  Object.keys(L.df).forEach(function(id){var f=dfLire(id,L.df[id],moi,Sp.pseudo);if(f)out[id]=f});
+  (lgPubs()||[]).forEach(function(u){
+    if(!u||u.uid===moi||u.prive)return;var D=u.lg&&u.lg.df;if(!D||typeof D!=='object')return;
+    Object.keys(D).forEach(function(id){if(out[id])return;var f=dfLire(id,D[id],u.uid,u.pseudo);if(f&&f.a.indexOf(moi)>=0)out[id]=f});
+  });
+  // Un défi accepté dont le profil de son auteur n'est plus lu (devenu privé, effacé) : ma copie le garde.
+  Object.keys(L.dr).forEach(function(id){if(out[id])return;var r=L.dr[id];if(!r||r.e!=='ok'||!r.de||r.de===moi)return;
+    var f=dfLire(id,{k:r.k,a:[moi],deb:r.deb,fin:r.fin,cree:r.ts},r.de,r.ps);if(f)out[id]=f});
+  return Object.keys(out).map(function(k){return out[k]}).sort(function(a,b){return b.fin<a.fin?-1:b.fin>a.fin?1:(b.cree-a.cree)});
+}
+function dfMaReponse(D){var L=lgEtat();if(D.de===lgMoi())return 'ok';var r=L&&L.dr[D.id];return r&&(r.e==='ok'||r.e==='non')?r.e:''}
+function dfFini(D){return todayISO()>D.fin}
+function dfInvitations(){return dfTous().filter(function(D){return D.de!==lgMoi()&&!dfMaReponse(D)&&!dfFini(D)})}
+// Chaque participant : l'auteur, puis les invités ; sa réponse et sa progression (la mienne d'ici, les autres d'après leur profil).
+function dfParts(D){
+  var moi=lgMoi(), pubs=lgPubs()||[], Sp=typeof socProfil==='function'?socProfil():{};
+  var uids=[D.de].concat(D.a.filter(function(u){return u!==D.de}));
+  return uids.map(function(u){
+    var me=u===moi, pu=null;for(var i=0;i<pubs.length;i++)if(pubs[i]&&pubs[i].uid===u){pu=pubs[i];break}
+    var ps=me?(Sp.pseudo||'Toi'):u===D.de?D.ps:(pu&&!pu.prive&&pu.pseudo)||(typeof sf!=='undefined'&&sf.noms&&sf.noms[u])||'Un trader';
+    var rep='', prog=null;
+    if(me){rep=dfMaReponse(D);if(rep==='ok')prog=dfMesure(D.k,D.deb,D.fin)}
+    else if(pu&&pu.prive)rep='prive';
+    else{
+      var r=pu&&pu.lg&&pu.lg.dr&&typeof pu.lg.dr==='object'?pu.lg.dr[D.id]:null;
+      rep=u===D.de?'ok':(r&&(r.e==='ok'||r.e==='non')?r.e:'');
+      if(rep==='ok'&&r){var q=lgEntier(r.q,1,7), n=lgEntier(r.n,0,7);if(q!=null&&n!=null&&/^(avenir|cours|ok|ko)$/.test(r.st))prog={n:n,q:q,st:r.st}}
+    }
+    return {uid:u,ps:String(ps).slice(0,40),moi:me,auteur:u===D.de,rep:rep,prog:prog};
+  });
+}
+/* Ma progression de chaque défi où je suis (l'auteur, ou invité qui a accepté) : gardée et publiée quand elle change. */
+function dfMaj(){
+  var L=lgEtat();if(!L||!lgPeut())return false;
+  var moi=lgMoi(), lim=lgDec(todayISO(),-30), change=false;
+  dfTous().forEach(function(D){
+    if(dfMaReponse(D)!=='ok')return;
+    var m=dfMesure(D.k,D.deb,D.fin);if(!m)return;
+    var r=L.dr[D.id]||{}, neuf={e:'ok',de:D.de,ps:D.ps,k:D.k,deb:D.deb,fin:D.fin,n:m.n,q:m.q,st:m.st,ts:r.ts||Date.now()};
+    if(r.n!==neuf.n||r.q!==neuf.q||r.st!==neuf.st||r.e!=='ok'||r.k!==neuf.k){L.dr[D.id]=neuf;change=true}
+  });
+  // Les défis finis depuis plus d'un mois s'en vont.
+  Object.keys(L.df).forEach(function(id){var f=L.df[id];if(!f||!(f.fin>=lim)){delete L.df[id];change=true}});
+  Object.keys(L.dr).forEach(function(id){var r=L.dr[id];if(!r||!(String(r.fin||'')>=lim)){delete L.dr[id];change=true}});
+  if(change){lgSauver();lgPublierBientot()}
+  return change;
+}
+// Ce que voient les autres : mes défis lancés et mes réponses (trois semaines après leur fin au plus).
+function dfPublic(L){
+  var lim=lgDec(todayISO(),-21), df={}, dr={};
+  Object.keys(L.df).forEach(function(id){var f=L.df[id];if(f&&f.fin>=lim&&DF_ID_RE.test(id))df[id]={k:f.k,a:(f.a||[]).slice(0,DF_MAX_INV),deb:f.deb,fin:f.fin,cree:f.cree||0}});
+  Object.keys(L.dr).forEach(function(id){var r=L.dr[id];if(r&&String(r.fin||'')>=lim&&DF_ID_RE.test(id))dr[id]=r.e==='ok'?{e:'ok',n:r.n|0,q:r.q|0,st:r.st||'cours'}:{e:'non'}});
+  return {df:df,dr:dr};
+}
+
+/* ═══ LES GESTES ═══ */
+function dfAnnoncer(t){var e=document.getElementById('lg-vif');if(e){e.textContent='';setTimeout(function(){e.textContent=t},30)}}
+function dfRedessiner(focusSel){
+  if(typeof currentView!=='undefined'&&currentView==='commu'&&typeof soc!=='undefined'&&soc.onglet==='classement'&&soc.clBoard==='disc'&&typeof renderCommu==='function'){
+    renderCommu();
+    if(focusSel)setTimeout(function(){var e=document.querySelector(focusSel);if(e)try{e.focus({preventScroll:true})}catch(_){}},30);
+  }
+}
+function dfPublicOk(){var S=typeof socProfil==='function'?socProfil():{};return !!(S.pseudo&&!S.prive)}
+function dfRepondre(id,oui){
+  if(!lgPeut())return;
+  if(oui&&!dfPublicOk()){if(typeof jdAlerte==='function')jdAlerte({titre:'Ton profil est privé',texte:'Passe ton profil en public pour relever un défi : tes amis doivent voir ta progression. Rien d’autre ne change.',type:'info'});return}
+  var D=dfTous().find(function(x){return x.id===id});if(!D||dfFini(D))return;
+  var L=lgEtat();L.dr[id]={e:oui?'ok':'non',de:D.de,ps:D.ps,k:D.k,deb:D.deb,fin:D.fin,ts:Date.now()};
+  if(oui){var m=dfMesure(D.k,D.deb,D.fin);if(m){L.dr[id].n=m.n;L.dr[id].q=m.q;L.dr[id].st=m.st}}
+  lgSauver();lgPublierBientot(true);
+  dfRedessiner('#df-c-'+id+' .df-t');
+  dfAnnoncer(oui?'Défi accepté : « '+dfCat(D.k).t+' ». Ta progression se mesure toute seule.':'Invitation refusée.');
+}
+// Mes amis : les traders que je suis, au profil public.
+function dfAmis(){
+  var Sp=typeof socProfil==='function'?socProfil():{}, s=Array.isArray(Sp.suivis)?Sp.suivis:[], pubs=lgPubs()||[], moi=lgMoi();
+  return s.map(function(u){var p=null;for(var i=0;i<pubs.length;i++)if(pubs[i]&&pubs[i].uid===u){p=pubs[i];break}
+    return p&&!p.prive&&p.pseudo&&u!==moi?{uid:u,ps:String(p.pseudo)}:null}).filter(Boolean)
+    .sort(function(a,b){return a.ps.localeCompare(b.ps,'fr',{sensitivity:'base'})});
+}
+function dfActifs(){var L=lgEtat(), auj=todayISO();return L?Object.keys(L.df).filter(function(id){var f=L.df[id];return f&&f.fin>=auj}).length:0}
+// Depuis un profil : seulement un trader que l'on suit (un défi se lance entre amis).
+function dfLancerProfil(uid){
+  var e=typeof sfEtatSuivi==='function'?sfEtatSuivi(uid):{on:true};
+  var nom=(typeof sf!=='undefined'&&sf.noms&&sf.noms[uid])||'ce trader';
+  if(!e.on){if(typeof jdAlerte==='function')jdAlerte({titre:'Suis d’abord '+nom,texte:'Un défi se lance entre amis : aux traders que tu suis. Suis '+nom+', puis lance-lui ton défi.',type:'info'});return}
+  dfLancer(uid);
+}
+function dfLancer(uid,k){
+  if(!lgPeut())return;
+  if(!dfPublicOk()){if(typeof jdAlerte==='function')jdAlerte({titre:'Ton profil est privé',texte:'Passe ton profil en public pour lancer un défi : tes amis doivent voir ta progression.',type:'info'});return}
+  if(lgPubs()==null&&typeof socChargerPublic==='function'&&typeof soc!=='undefined'&&!soc.erreur){socChargerPublic().then(function(){dfLancer(uid,k)});return}
+  DF.f={k:dfCat(k)?k:'trades3',per:'sem',a:uid?[uid]:[]};
+  if(typeof cmCalqueOuvrir!=='function')return;
+  cmCalqueOuvrir(dfFeuilleHTML(),'Lancer un défi');
+  setTimeout(function(){var b=document.querySelector('#sf-prof .df-cat [aria-checked="true"]');if(b)try{b.focus({preventScroll:true})}catch(_){}},60);
+}
+function dfFeuilleHTML(){
+  var F=DF.f, lun=lgLundi(), proch=lgDec(lun,7), amis=dfAmis();
+  var amisH=amis.length?'<div class="df-amis" role="group" aria-label="Avec qui">'+amis.map(function(x){var on=F.a.indexOf(x.uid)>=0;
+      return '<button type="button" class="df-ami'+(on?' on':'')+'" role="checkbox" aria-checked="'+on+'" data-uid="'+lgEsc(x.uid)+'" onclick="dfAmiBascule(this)">'
+        +(typeof cmAv==='function'?cmAv(x.uid,x.ps,'s',false):'')+'<span>'+lgEsc(x.ps)+'</span>'+dfI('ok','df-ami-ok')+'</button>'}).join('')+'</div>'
+    :'<p class="df-vide-a">Tu ne suis encore aucun trader au profil public. Trouve tes amis dans Explorer, puis lance-leur un défi.</p>'
+      +'<button type="button" class="cm-btn" onclick="spFermer(true);socOnglet(\'explorer\')">Ouvrir Explorer</button>';
+  return '<div class="cm-ov-fond" onclick="spFermer()"></div>'
+    +'<div class="cm-sheet cm-sheet-l df-sheet" role="dialog" aria-modal="true" aria-labelledby="cm-sh-t" tabindex="-1" onkeydown="dfFeuilleTouche(event)">'
+      +'<header class="cm-sheet-h"><h3 id="cm-sh-t">Lancer un défi</h3><button type="button" class="cm-rond" onclick="spFermer()" aria-label="Fermer" data-focus>'+(typeof cmI==='function'?cmI('croix'):dfI('croix'))+'</button></header>'
+      +'<div class="cm-sheet-b">'
+        +'<h4 class="cm-sheet-st" id="df-h-cat">Le défi</h4>'
+        +'<div class="df-cat" role="radiogroup" aria-labelledby="df-h-cat" onkeydown="dfRadioTouche(event)">'+DF_CAT.map(function(c){var on=c.k===F.k;
+          return '<button type="button" role="radio" aria-checked="'+on+'" tabindex="'+(on?0:-1)+'" class="df-co'+(on?' on':'')+'" data-k="'+c.k+'" onclick="dfChoisir(this,\'k\')">'
+            +'<span class="df-co-i">'+dfI(c.ic)+'</span><span class="df-co-t"><b>'+lgEsc(c.t)+'</b><em>'+lgEsc(c.d)+'</em></span><span class="df-co-r" aria-hidden="true"></span></button>'}).join('')+'</div>'
+        +'<h4 class="cm-sheet-st" id="df-h-per">Quand</h4>'
+        +'<div class="df-seg" role="radiogroup" aria-labelledby="df-h-per" onkeydown="dfRadioTouche(event)">'
+          +[['sem','Cette semaine',lun],['proch','La semaine prochaine',proch]].map(function(x){var on=F.per===x[0];
+            return '<button type="button" role="radio" aria-checked="'+on+'" tabindex="'+(on?0:-1)+'" class="'+(on?'on':'')+'" data-per="'+x[0]+'" onclick="dfChoisir(this,\'per\')"><b>'+x[1]+'</b><em>'+lgEsc(lgSemTxt(x[2]))+'</em></button>'}).join('')+'</div>'
+        +'<h4 class="cm-sheet-st" id="df-h-a">Avec qui <em class="df-nb" id="df-nb">'+F.a.length+' sur '+DF_MAX_INV+' au plus</em></h4>'+amisH
+        +'<p class="df-note">Minotor mesure le défi tout seul, dans les données de chacun : les comptes réels, la Discipline, jamais un montant. Chacun voit la progression des autres.</p>'
+        +'<p class="df-msg" id="df-msg" role="alert"></p>'
+      +'</div>'
+      +'<footer class="df-pied"><button type="button" class="cm-btn cm-dore" id="df-go" onclick="dfCreer()">'+dfI('defi')+'Lancer le défi</button></footer>'
+    +'</div>';
+}
+function dfChoisir(b,quoi){
+  var g=b.parentNode;if(!DF.f)return;
+  [].forEach.call(g.querySelectorAll('[role=radio]'),function(x){var on=x===b;x.setAttribute('aria-checked',on);x.tabIndex=on?0:-1;x.classList.toggle('on',on)});
+  if(quoi==='k')DF.f.k=b.dataset.k;else DF.f.per=b.dataset.per;
+}
+function dfRadioTouche(e){
+  var k=e.key;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].indexOf(k)<0)return;
+  var l=[].slice.call(e.currentTarget.querySelectorAll('[role=radio]'));if(!l.length)return;
+  var i=l.indexOf(document.activeElement);if(i<0)i=l.findIndex(function(b){return b.getAttribute('aria-checked')==='true'});
+  e.preventDefault();
+  var j=k==='Home'?0:k==='End'?l.length-1:(i+((k==='ArrowRight'||k==='ArrowDown')?1:-1)+l.length)%l.length;
+  l[j].click();l[j].focus({preventScroll:true});
+}
+function dfAmiBascule(b){
+  if(!DF.f)return;var u=b.dataset.uid, i=DF.f.a.indexOf(u), m=document.getElementById('df-msg');
+  if(i<0&&DF.f.a.length>=DF_MAX_INV){if(m)m.textContent='Huit traders au plus par défi.';return}
+  if(i<0)DF.f.a.push(u);else DF.f.a.splice(i,1);
+  var on=i<0;b.setAttribute('aria-checked',on);b.classList.toggle('on',on);
+  var n=document.getElementById('df-nb');if(n)n.textContent=DF.f.a.length+' sur '+DF_MAX_INV+' au plus';
+  if(m)m.textContent='';
+}
+// La fenêtre garde le focus (Tab, Maj + Tab) ; Échap la ferme (spEchap).
+function dfFeuilleTouche(e){
+  if(e.key!=='Tab')return;
+  var s=e.currentTarget, f=[].filter.call(s.querySelectorAll('button,[href],input,[tabindex]:not([tabindex="-1"])'),function(x){return !x.disabled&&x.offsetParent!==null&&x.tabIndex>=0});
+  if(!f.length)return;var a=f[0], z=f[f.length-1];
+  if(e.shiftKey&&(document.activeElement===a||document.activeElement===s)){e.preventDefault();z.focus()}
+  else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}
+}
+function dfCreer(){
+  var F=DF.f, m=document.getElementById('df-msg');if(!F||!lgPeut())return;
+  var dire=function(t){if(m){m.textContent='';setTimeout(function(){m.textContent=t},20)}};
+  if(!dfCat(F.k))return dire('Choisis un défi.');
+  var amis=dfAmis().map(function(x){return x.uid}), a=F.a.filter(function(u){return amis.indexOf(u)>=0}).slice(0,DF_MAX_INV);
+  if(!a.length)return dire('Choisis au moins un trader que tu suis.');
+  if(dfActifs()>=DF_MAX_ACTIFS)return dire('Cinq défis lancés en cours au plus : attends la fin de l’un d’eux.');
+  var L=lgEtat(), moi=lgMoi(), deb=F.per==='proch'?lgDec(lgLundi(),7):lgLundi(), fin=lgDec(deb,6), now=Date.now();
+  var id=String(moi).replace(/[^A-Za-z0-9]/g,'').slice(0,10)+'-'+now.toString(36);
+  var Sp=socProfil();
+  L.df[id]={k:F.k,a:a,deb:deb,fin:fin,cree:now,ps:String(Sp.pseudo||'').slice(0,40)};
+  var me=dfMesure(F.k,deb,fin);
+  L.dr[id]={e:'ok',de:moi,ps:String(Sp.pseudo||''),k:F.k,deb:deb,fin:fin,n:me.n,q:me.q,st:me.st,ts:now};
+  lgSauver();lgPublierBientot(true);
+  DF.f=null;
+  if(typeof spFermer==='function')spFermer(true);
+  lgVoir('defis',id);
+  setTimeout(function(){var e=document.querySelector('#df-c-'+id+' .df-t');if(e)try{e.focus({preventScroll:false})}catch(_){}
+    dfAnnoncer('Défi lancé : « '+dfCat(F.k).t+' » avec '+a.length+' trader'+(a.length>1?'s':'')+'. Ils le verront en ouvrant la Communauté.')},80);
+}
+
+/* ═══ À L'ÉCRAN : Classement → Discipline → Défis entre amis ═══ */
+var DF_ST={avenir:'À venir',cours:'En cours',ok:'Réussi',ko:'Pas réussi'};
+function dfSectionHTML(){
+  var tous=dfTous(), moi=lgMoi(), inv=[], cours=[], finis=[];
+  tous.forEach(function(D){var r=dfMaReponse(D);if(r==='non')return;
+    if(dfFini(D)){if(r==='ok')finis.push(D)}else if(!r)inv.push(D);else cours.push(D)});
+  var prive=!dfPublicOk();
+  var vide=!inv.length&&!cours.length&&!finis.length;
+  return '<section class="lg-df" aria-label="Défis entre amis">'
+    +'<div class="df-tete"><div><h3>Tes défis</h3><p>'+lgEsc(vide?'Lance un défi à tes amis : Minotor le mesure tout seul.':lgPl(cours.length,'défi')+' en cours'+(inv.length?' · '+lgPl(inv.length,'invitation'):''))+'</p></div>'
+      +(prive?'':'<button type="button" class="cm-btn cm-dore df-lancer" onclick="dfLancer()">'+dfI('plus')+'Lancer un défi</button>')+'</div>'
+    +(prive?'<div class="df-prive">'+dfI('att')+'<span><b>Ton profil est privé</b> Les défis se jouent entre profils publics : passe en public pour en lancer ou en relever.</span></div>':'')
+    +(inv.length?'<h4 class="df-h">Invitations<span>'+inv.length+'</span></h4><div class="df-l">'+inv.map(dfCarteHTML).join('')+'</div>':'')
+    +(cours.length?'<h4 class="df-h">En cours<span>'+cours.length+'</span></h4><div class="df-l">'+cours.map(dfCarteHTML).join('')+'</div>':'')
+    +(finis.length?'<h4 class="df-h">Terminés<span>'+finis.length+'</span></h4><div class="df-l">'+finis.slice(0,6).map(dfCarteHTML).join('')+'</div>':'')
+    +(vide&&typeof ccVideHTML==='function'?ccVideHTML(dfI('defi'),'Aucun défi pour l’instant','Choisis un défi, invite un ou plusieurs traders que tu suis : chacun voit la progression des autres, jour après jour.',''):'')
+    +dfCatalogueHTML(prive)
+    +'<p class="df-leg">Un défi dure une semaine, du lundi au dimanche (heure de Paris). Minotor le mesure dans les données de chacun : les comptes réels (jamais un compte démo), la checklist de la Discipline et les trades du scalping (le mode Swing ne compte pas). Aucun montant n’est montré ni compté.</p>'
+  +'</section>';
+}
+function dfCatalogueHTML(prive){
+  return '<h4 class="df-h">Les défis<span>'+DF_CAT.length+'</span></h4><ul class="df-cat-g">'+DF_CAT.map(function(c){
+    return '<li class="df-cg"><span class="df-co-i">'+dfI(c.ic)+'</span><b>'+lgEsc(c.t)+'</b><em>'+lgEsc(c.d)+'</em>'
+      +(prive?'':'<button type="button" class="cm-btn mini" onclick="dfLancer(\'\',\''+c.k+'\')" aria-label="Lancer « '+lgEsc(c.t)+' »">Lancer ce défi</button>')+'</li>'}).join('')+'</ul>';
+}
+function dfCarteHTML(D){
+  var c=dfCat(D.k), moi=lgMoi(), rep=dfMaReponse(D), fini=dfFini(D), P=dfParts(D), inv=!rep&&!fini&&D.de!==moi;
+  var mien=P.find(function(x){return x.moi}), stM=mien&&mien.prog?mien.prog.st:'', avenir=D.deb>todayISO();
+  var etat=inv?'Invitation':fini?'Terminé':avenir?'À venir':'En cours';
+  var qui=D.de===moi?'lancé par toi':'lancé par '+D.ps;
+  var lignes=P.map(function(x){
+    var g=x.prog, st=x.rep==='non'?'A refusé':x.rep==='prive'?'Profil privé':x.rep===''?'Pas encore répondu':g?(x.moi?dfMesureTxt(D.k,g):(c.fin?lgPl(g.n,'jour tenu','jours tenus'):g.n+' sur '+g.q)):'En attente de sa progression';
+    var ic=x.rep==='ok'&&g?(g.st==='ok'?'ok':g.st==='ko'?'ko':'att'):'att';
+    var res=x.rep==='ok'&&g&&(g.st==='ok'||g.st==='ko')?DF_ST[g.st]:x.rep==='ok'?(avenir?'À venir':'En cours'):'';
+    var pc=g?Math.max(0,Math.min(1,g.n/(g.q||1))):0;
+    return '<li class="df-p'+(x.moi?' moi':'')+(x.rep==='ok'?'':' att')+'">'
+      +(typeof sfAvatar==='function'?sfAvatar(x.uid,x.ps,'cc-av',false):'')
+      +'<span class="df-p-t"><span class="df-p-n"><b>'+lgEsc(x.ps)+'</b>'+(x.moi?'<em class="cc-toi">Toi</em>':'')+'</span>'
+        +'<span class="df-p-s">'+lgEsc((x.auteur?'a lancé le défi · ':'')+st)+'</span></span>'
+      +(x.rep==='ok'&&g?'<span class="df-bar" role="progressbar" aria-valuemin="0" aria-valuemax="'+g.q+'" aria-valuenow="'+Math.min(g.n,g.q)+'" aria-label="'+lgEsc(x.ps+' : '+g.n+' sur '+g.q)+'"><i style="--p:'+pc.toFixed(3)+'"></i></span>':'<span class="df-bar vide" aria-hidden="true"></span>')
+      +'<span class="df-p-r'+(ic==='ok'?' ok':ic==='ko'?' ko':'')+'">'+dfI(ic)+'<span>'+lgEsc(res||'—')+'</span></span>'
+    +'</li>'}).join('');
+  var gagnants=P.filter(function(x){return x.prog&&x.prog.st==='ok'}).map(function(x){return x.moi?'toi':x.ps});
+  var resultat=fini?'<p class="df-res">'+dfI(stM==='ok'?'ok':'ko')+'<span>'+lgEsc(gagnants.length?'Réussi par '+dfEt(gagnants)+(stM==='ok'?'':' · pas cette fois pour toi'):'Personne ne l’a réussi cette fois')+'</span></p>':'';
+  return '<article class="df-c'+(inv?' inv':'')+(fini?' fini':'')+'" id="df-c-'+lgEsc(D.id)+'" data-df="'+lgEsc(D.id)+'" aria-labelledby="df-t-'+lgEsc(D.id)+'">'
+    +'<header class="df-c-h"><span class="df-co-i">'+dfI(c.ic)+'</span>'
+      +'<span class="df-c-ti"><b class="df-t" id="df-t-'+lgEsc(D.id)+'" tabindex="-1">'+lgEsc(c.t)+'</b><em>'+lgEsc('Semaine '+lgSemTxt(D.deb)+' · '+qui)+'</em></span>'
+      +'<span class="df-etat">'+lgEsc(etat)+'</span></header>'
+    +(inv?'<div class="df-inv"><p>'+lgEsc(D.ps+' te lance ce défi : '+c.d)+'</p><span class="df-inv-b">'
+        +'<button type="button" class="cm-btn c" onclick="dfRepondre(\''+lgEsc(D.id)+'\',true)">Accepter</button>'
+        +'<button type="button" class="cm-btn" onclick="dfRepondre(\''+lgEsc(D.id)+'\',false)">Refuser</button></span></div>':'')
+    +'<ol class="df-ps" aria-label="Les participants">'+lignes+'</ol>'
+    +resultat
+  +'</article>';
+}
+function dfEt(l){return l.length<2?(l[0]||''):l.slice(0,-1).join(', ')+' et '+l[l.length-1]}
+
+/* ═══ LA CLOCHE : invité, puis le défi terminé ═══ */
+function dfNotifier(L){
+  if(!L.length||typeof notifEtat!=='function')return;
+  var d=getUserData(), N=notifEtat(d);
+  L=L.filter(function(x){return !N.liste.some(function(y){return y&&y.id===x.id})});if(!L.length)return;
+  N.liste=L.concat(N.liste).slice(0,40);
+  if(typeof notifSauver==='function')notifSauver(d);
+  if(typeof notifBadge==='function')notifBadge();
+  if(typeof notif!=='undefined'&&notif.ouvert&&typeof notifRendre==='function')notifRendre();
+  if(typeof notifBulles==='function')notifBulles(L);
+}
+function dfRelever(){
+  if(!lgPeut()||!lgPubs()||typeof notifEtat!=='function')return;
+  dfMaj();
+  var d=getUserData(), N=notifEtat(d), nv=N.nv&&typeof N.nv==='object'?N.nv:(N.nv={}), moi=lgMoi(), neuf=[], now=Date.now();
+  dfTous().forEach(function(D){
+    var rep=dfMaReponse(D);
+    if(D.de!==moi&&!rep&&!dfFini(D)&&!nv['dfi:'+D.id]){nv['dfi:'+D.id]=now;
+      neuf.push({id:'df-i-'+D.id,t:'defi',quoi:'invite',uid:D.de,ps:D.ps,k:D.k,df:D.id,deb:D.deb,fin:D.fin,ts:Math.min(now,D.cree||now)})}
+    if(rep==='ok'&&dfFini(D)&&!nv['dff:'+D.id]){nv['dff:'+D.id]=now;
+      var P=dfParts(D), m=P.find(function(x){return x.moi}), st=m&&m.prog?m.prog.st:'ko';
+      var g=P.filter(function(x){return !x.moi&&x.prog&&x.prog.st==='ok'}).map(function(x){return x.ps});
+      neuf.push({id:'df-f-'+D.id,t:'defi',quoi:'fin',uid:D.de===moi?'':D.de,k:D.k,df:D.id,st:st,g:g.slice(0,3),ng:g.length,ts:now})}
+  });
+  if(neuf.length)dfNotifier(neuf);
+}
+(function(){
+  if(typeof ntfContenu==='function'){var bC=ntfContenu;ntfContenu=function(x){
+    if(!x||x.t!=='defi')return bC.apply(this,arguments);
+    var c=dfCat(x.k)||{t:'un défi'};
+    if(x.quoi==='invite')return {t:'Défi entre amis',b:'<b>'+lgEsc(x.ps||'Un trader')+'</b> te lance un défi : « '+lgEsc(c.t)+' », semaine '+lgEsc(lgSemTxt(x.deb||lgLundi()))+'. Accepte-le dans le Classement.',a:['defi',x.df]};
+    var autres=(x.g||[]).length?' '+lgEsc(dfEt(x.g))+(x.ng>x.g.length?' et d’autres':'')+(x.ng>1?' l’ont réussi aussi.':' l’a réussi aussi.'):'';
+    return {t:'Défi terminé',b:'« '+lgEsc(c.t)+' » est terminé : '+(x.st==='ok'?'<b>tu l’as réussi</b>.':'pas réussi cette fois.')+(x.st==='ok'?autres:autres.replace(' aussi','')),a:['defi',x.df]};
+  }}
+  if(typeof ntfIcone==='function'){var bI=ntfIcone;ntfIcone=function(x){if(x&&x.t==='defi'){return x.uid?bI({t:'abonne',uid:x.uid}):bI({t:'defi-app'})}return bI.apply(this,arguments)}}
+  if(typeof notifAller==='function'){var bA=notifAller;notifAller=function(type,id){
+    if(type!=='defi')return bA.apply(this,arguments);
+    if(typeof notifFermer==='function')notifFermer();
+    if(typeof ntfVueAdmin==='function'&&ntfVueAdmin()&&typeof adminQuitterVue==='function')adminQuitterVue();
+    lgVoir('defis',id);
+    setTimeout(function(){var e=document.querySelector('#df-c-'+(window.CSS&&CSS.escape?CSS.escape(id):id)+' .df-t');if(e){e.scrollIntoView({block:'center'});try{e.focus({preventScroll:true})}catch(_){}}},260);
+  }}
+  if(typeof notifRafraichir==='function'){var bN=notifRafraichir;notifRafraichir=async function(){var r=await bN.apply(this,arguments);try{dfRelever()}catch(e){}return r}}
+  if(typeof enterApp==='function'){var bE=enterApp;enterApp=async function(){var r=await bE.apply(this,arguments);setTimeout(function(){try{dfRelever()}catch(e){}},3600);return r}}
+  // Le profil d'un autre trader : « Lancer un défi », à côté de Message.
+  if(typeof spPageHTML==='function'){var bS=spPageHTML;spPageHTML=function(){
+    var h=bS.apply(this,arguments);
+    try{
+      var uid=typeof sf!=='undefined'&&sf.profil, moi=lgMoi();
+      if(!uid||uid===moi||(typeof sfPrive==='function'&&sfPrive(uid)))return h;
+      var m='<button type="button" class="cm-rond" onclick="spPartager(';
+      var i=h.indexOf(m);if(i<0)return h;
+      var nom=(typeof sf!=='undefined'&&sf.noms&&sf.noms[uid])||'ce trader';
+      var b='<button type="button" class="cm-btn cm-pf-defi" onclick="dfLancerProfil(\''+lgEsc(uid)+'\')" aria-label="Lancer un défi à '+lgEsc(nom)+'">'+dfI('defi')+'<span>Lancer un défi</span></button>';
+      return h.slice(0,i)+b+h.slice(i);
+    }catch(e){return h}
+  }}
+  // Les défis à l'écran se relisent toutes les 45 s (la progression des autres arrive dans leurs profils publics).
+  setInterval(dfVeiller,45000);
+})();
+async function dfVeiller(){
+  if(document.hidden||!lgPeut())return;
+  if(!document.querySelector('#soc-host .lg[data-lg="defis"]'))return;
+  var F=window.fbFns;if(!F||!F.getDocs||typeof soc==='undefined')return;
+  try{
+    var s=await F.getDocs(F.collection(window.fbDb,'public'));if(s&&s.metadata&&s.metadata.fromCache)return;
+    var l=[];s.forEach(function(x){l.push(Object.assign({uid:x.id},x.data()))});
+    var sg=function(L){return JSON.stringify((L||[]).map(function(u){return [u.uid,u.lg&&u.lg.df,u.lg&&u.lg.dr,u.lg&&u.lg.sc,u.prive]}))};
+    if(sg(l)===sg(soc.public))return;
+    soc.public=l;
+    var a=document.activeElement, sel=a&&a.id?'#'+a.id:(a&&a.closest&&a.closest('[data-df]')?'#df-c-'+a.closest('[data-df]').dataset.df+' .df-t':'');
+    dfRedessiner(sel);
+  }catch(e){}
+}
 /* ═══ MINOTOR — LES COMPTES : Challenges · Financés · Live ═══
    Refaits à la demande de l'utilisateur (« refaire le design des comptes en détail », « même la page
    challenge, la page financé, live »), puis passés au style d'Apple (13 octobre 2026 : « le vert n'est pas
@@ -151706,6 +152766,7 @@ var ADR_TITRES={'tableau-de-bord':'Tableau de bord',challenges:'Challenges',fina
   'communaute/pass/carte':'Communauté, le Pass, ma carte','communaute/pass/succes':'Communauté, le Pass, les succès',
   'communaute/pass/grand-livre':'Communauté, le Pass, le Grand Livre',
   'communaute/revues':'Communauté, les revues demandées','communaute/revue':'Communauté, revue trade par trade',
+  'communaute/classement/discipline':'Communauté, les ligues de discipline','communaute/classement/defis':'Communauté, les défis entre amis',
   admin:'Admin','mode-trading':'Mode Trading','ma-strategie':'Ma stratégie','mon-profil':'Mon profil'};
 
 /* ── Lire ce qui est à l'écran ── */
@@ -151746,6 +152807,8 @@ function adrVue(){
     if(soc.onglet==='pass')return adrPass();
     // Les revues annotées (outils/communaute/revues.js) : la revue ouverte, ou les séances qui attendent une revue.
     if(typeof cmvAdr==='function'){var rv=cmvAdr();if(rv)return rv}
+    // Le Classement → Discipline (ligues.js) : les ligues de la semaine, ou les défis entre amis.
+    if(soc.onglet==='classement'&&typeof lgAdr==='function'){var lg=lgAdr();if(lg)return lg}
     return ADR_CM[soc.onglet]?'communaute/'+ADR_CM[soc.onglet]:'communaute';
   }
   return ADR_VUES[v]||null;
@@ -151886,6 +152949,7 @@ function adrVers(r,s){
     if(typeof soc==='undefined'){switchView('commu');return}
     if(c==='pass'&&typeof PSU!=='undefined'){adrVersPass(s,v);return}
     if(typeof cmvAdrVers==='function'&&cmvAdrVers(s,v))return;   // #communaute/revues, #communaute/revue/<pid> (revues.js)
+    if(c==='classement'&&typeof lgVers==='function'&&lgVers(s,v))return;
     if(v==='commu'){if(soc.onglet!==c)socOnglet(c);return}
     soc.onglet=c;switchView('commu');return;
   }
@@ -151937,7 +153001,7 @@ function adrDemarrer(){
     w._adr=1;window[nom]=w;
   }
   ['switchView','applyPhase','openAccountPage','lkOuvrir','socOnglet','renderCommu','lrnOnglet','lrnOuvrir','lrnParcoursOuvrir','lrnRendre',
-   'cpVue','cpfAller','renderComparateur','stmVue','mtOuvrir','eqOuvrir','openSettings','psOnglet','psmPage','cmvOuvrir'].forEach(function(n){env(n)});
+   'cpVue','cpfAller','renderComparateur','stmVue','mtOuvrir','eqOuvrir','openSettings','psOnglet','psmPage','cmvOuvrir','lgVoir'].forEach(function(n){env(n)});
   // Revenir : une fiche, un groupe, une leçon, la Communauté en plein écran (vers l'écran d'avant) ; ce qui se ferme par-dessus.
   ['closeAccountPage','lkFermer','lrnFermerPage','cmxQuitter'].forEach(function(n){env(n,'vue')});
   ['mtFermer','eqFermer','closeSettings','cmGFermer'].forEach(function(n){env(n,'ov')});

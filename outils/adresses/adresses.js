@@ -37,6 +37,7 @@ var ADR_TITRES={'tableau-de-bord':'Tableau de bord',challenges:'Challenges',fina
   'communaute/pass/carte':'Communauté, le Pass, ma carte','communaute/pass/succes':'Communauté, le Pass, les succès',
   'communaute/pass/grand-livre':'Communauté, le Pass, le Grand Livre',
   'communaute/revues':'Communauté, les revues demandées','communaute/revue':'Communauté, revue trade par trade',
+  'communaute/classement/discipline':'Communauté, les ligues de discipline','communaute/classement/defis':'Communauté, les défis entre amis',
   admin:'Admin','mode-trading':'Mode Trading','ma-strategie':'Ma stratégie','mon-profil':'Mon profil'};
 
 /* ── Lire ce qui est à l'écran ── */
@@ -77,6 +78,8 @@ function adrVue(){
     if(soc.onglet==='pass')return adrPass();
     // Les revues annotées (outils/communaute/revues.js) : la revue ouverte, ou les séances qui attendent une revue.
     if(typeof cmvAdr==='function'){var rv=cmvAdr();if(rv)return rv}
+    // Le Classement → Discipline (ligues.js) : les ligues de la semaine, ou les défis entre amis.
+    if(soc.onglet==='classement'&&typeof lgAdr==='function'){var lg=lgAdr();if(lg)return lg}
     return ADR_CM[soc.onglet]?'communaute/'+ADR_CM[soc.onglet]:'communaute';
   }
   return ADR_VUES[v]||null;
@@ -217,6 +220,7 @@ function adrVers(r,s){
     if(typeof soc==='undefined'){switchView('commu');return}
     if(c==='pass'&&typeof PSU!=='undefined'){adrVersPass(s,v);return}
     if(typeof cmvAdrVers==='function'&&cmvAdrVers(s,v))return;   // #communaute/revues, #communaute/revue/<pid> (revues.js)
+    if(c==='classement'&&typeof lgVers==='function'&&lgVers(s,v))return;
     if(v==='commu'){if(soc.onglet!==c)socOnglet(c);return}
     soc.onglet=c;switchView('commu');return;
   }
@@ -268,7 +272,7 @@ function adrDemarrer(){
     w._adr=1;window[nom]=w;
   }
   ['switchView','applyPhase','openAccountPage','lkOuvrir','socOnglet','renderCommu','lrnOnglet','lrnOuvrir','lrnParcoursOuvrir','lrnRendre',
-   'cpVue','cpfAller','renderComparateur','stmVue','mtOuvrir','eqOuvrir','openSettings','psOnglet','psmPage','cmvOuvrir'].forEach(function(n){env(n)});
+   'cpVue','cpfAller','renderComparateur','stmVue','mtOuvrir','eqOuvrir','openSettings','psOnglet','psmPage','cmvOuvrir','lgVoir'].forEach(function(n){env(n)});
   // Revenir : une fiche, un groupe, une leçon, la Communauté en plein écran (vers l'écran d'avant) ; ce qui se ferme par-dessus.
   ['closeAccountPage','lkFermer','lrnFermerPage','cmxQuitter'].forEach(function(n){env(n,'vue')});
   ['mtFermer','eqFermer','closeSettings','cmGFermer'].forEach(function(n){env(n,'ov')});
