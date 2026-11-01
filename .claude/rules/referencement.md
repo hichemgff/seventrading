@@ -17,6 +17,7 @@ paths:
     Communauté, le Mode Trading…
   - Les pages publiques à venir : **la page de vente**, **le comparateur** et **les guides des prop firms** (la page de
     chaque firme du comparateur ; confirmé par l'utilisateur le 26 octobre 2026 : « oui, elles seront publiques aussi »).
+- **La maquette existe** (1er novembre 2026, à la demande de l'utilisateur) : `vente/`, servie à `/vente/` en `noindex` — note `vente`.
 - **La page de vente** (la page d'accueil publique) : « on est déjà en train de travailler dessus, mais on n'a pas fini toutes
   les fonctionnalités : j'attends qu'on finisse tout pour se mettre à fond sur la page de vente ». Ne pas la lancer de
   soi-même.
