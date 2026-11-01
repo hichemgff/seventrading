@@ -1,0 +1,212 @@
+/* ══════════════════════════════════════════════════════════════════════
+   LES SALLES DE MARCHÉ (outils/communaute/salles.css, avec salles.js)
+   La tête (la salle, son annonce, le compte à rebours en orange), le marché en direct (le contrat à la minute, les cotes),
+   le mouvement mesuré, les chiffres, la discussion ; le bandeau de la Communauté et le bouton d'« Aujourd'hui ». Au style
+   d'Apple : les plaques de verre de la Communauté, le vert et le rouge pour un cours qui monte ou baisse, la volatilité et
+   le taux en gris, l'orange pour ce qui attend, l'impact en barres de niveau (rouge, orange, jaune) comme le calendrier.
+   ══════════════════════════════════════════════════════════════════════ */
+.sl-hote{min-width:0}
+.sl{--sl-or:#FF9F43;--mt-imp-fort:#FF453A;--mt-imp-moyen:#FF9F0A;--mt-imp-faible:#FFD60A;--mt-imp-vide:rgba(237,237,237,.16);--mt-imp-ferie:rgba(237,237,237,.6);
+  display:flex;flex-direction:column;gap:16px;min-width:0;max-width:100%;color:#fff}
+.sl .mt-imp{display:inline-block;width:14px;height:12px;flex:none;stroke:none;vertical-align:-1px}
+.sl .mt-imp rect{fill:var(--mt-imp-vide)}
+.sl .mt-imp.fort rect.on{fill:var(--mt-imp-fort)}
+.sl .mt-imp.moyen rect.on{fill:var(--mt-imp-moyen)}
+.sl .mt-imp.faible rect.on{fill:var(--mt-imp-faible)}
+.sl-b,.sl-tete{min-width:0;padding:18px 20px;border-radius:22px;background-color:var(--cm-teinte);background-image:var(--cm-voile);border:1px solid var(--cm-filet);box-shadow:none}
+.sl-b-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+.sl-b-h h3{margin:0;font-family:var(--ap-font-d,-apple-system,BlinkMacSystemFont,'SF Pro Display',Inter,system-ui,sans-serif);font-size:17px;font-weight:700;letter-spacing:-.02em;color:#fff}
+.sl-b-s{font-size:12.5px;color:var(--cm-mu)}
+.sl-vide{margin:6px 0;font-size:13.5px;line-height:1.45;color:var(--cm-mu)}
+.sl-att{font-size:12.5px;font-weight:600;color:var(--cm-mu)}
+.sl-sq{display:flex;flex-direction:column;gap:10px;padding:6px 0}
+.sl-sq i{display:block;height:46px;border-radius:12px;background:var(--cm-remp)}
+
+/* ─── La tête ─── */
+.sl-tete{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:16px;padding:20px 24px}
+.sl-ret{align-self:start}
+.sl-id{display:flex;flex-direction:column;gap:4px;min-width:0}
+.sl-sur{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:var(--cm-mu)}
+.sl-sur.on{color:#fff}
+.sl-sur i{width:8px;height:8px;border-radius:50%;background:#FF453A;flex:none}
+.sl-id h2{margin:0;font-family:var(--ap-font-d,-apple-system,BlinkMacSystemFont,'SF Pro Display',Inter,system-ui,sans-serif);font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.025em;color:#fff;overflow-wrap:anywhere}
+.sl-glose{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;margin:2px 0 0;font-size:13.5px;color:var(--cm-mu)}
+.sl-glose b{color:#fff;font-weight:650;font-variant-numeric:tabular-nums}
+.sl-gl{flex-basis:100%;font-size:13px;color:var(--cm-mu2)}
+.sl-cr{display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:right;min-width:0}
+.sl-cr-v{font-family:var(--ap-font-d,-apple-system,BlinkMacSystemFont,'SF Pro Display',Inter,system-ui,sans-serif);font-size:44px;line-height:1;font-weight:700;letter-spacing:-.03em;
+  font-variant-numeric:tabular-nums;color:#fff;white-space:nowrap}
+.sl-cr-v.att{color:var(--sl-or)}
+.sl-cr-v.tombee,.sl-cr-v.fermee{font-size:30px;color:#fff}
+.sl-cr-v.fermee{color:var(--cm-mu)}
+.sl-cr-l{font-size:12.5px;color:var(--cm-mu);max-width:260px}
+
+/* ─── La grille : le marché à gauche, la discussion à droite ─── */
+.sl-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,400px);gap:16px;align-items:start;min-width:0}
+.sl-col{display:flex;flex-direction:column;gap:16px;min-width:0}
+
+/* ─── Le marché ─── */
+.sl-seg{flex-wrap:nowrap}
+.sl-seg button{min-width:52px}
+.sl-px{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin:0 0 10px}
+.sl-px>b{font-family:var(--ap-font-d,-apple-system,BlinkMacSystemFont,'SF Pro Display',Inter,system-ui,sans-serif);font-size:30px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:#fff}
+.sl-px>span{flex-basis:100%;font-size:12.5px;color:var(--cm-mu)}
+.sl-gr{position:relative;margin:0 0 6px}
+.sl-gr svg{display:block;width:100%;height:180px;overflow:visible}
+.sl-gr path{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.sl-gr-av{stroke:#8E8E93}
+.sl-gr-ap{stroke:#AEAEB2}
+.sl-gr-ap.hausse{stroke:#30D158}
+.sl-gr-ap.baisse{stroke:#FF453A}
+.sl-gr-0{stroke:#48484A;stroke-width:1;vector-effect:non-scaling-stroke}
+.sl-gr-t0{stroke:#636366;stroke-width:1;vector-effect:non-scaling-stroke}
+.sl-gr-m{fill:#FFFFFF;stroke:none}
+.sl-gr-ax{position:relative;display:flex;justify-content:space-between;margin-top:6px;font-size:11.5px;color:var(--cm-mu2);font-variant-numeric:tabular-nums}
+.sl-gr-ann{position:absolute;top:0;transform:translateX(-50%);color:#fff;font-weight:650}
+.sl-gr-repli .cmk-sp{width:100%;height:120px}
+.sl-cotes{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));column-gap:12px;margin-top:10px;padding-top:6px;border-top:1px solid var(--cm-ln)}
+.sl-cotes .cmk-l{min-height:50px}
+.sl-cotes .cmk-l+.cmk-l::before{display:none}
+.sl-cotes .cmk-l{border-bottom:1px solid var(--cm-ln);border-radius:0}
+
+/* ─── Le mouvement mesuré ─── */
+.sl-mv-d{overflow-x:auto;margin:0 -4px}
+.sl-mv-tab{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.sl-mv-tab th,.sl-mv-tab td{padding:8px 6px;text-align:right;vertical-align:middle}
+html.v2 #view-commu .sl-mv-tab :is(th,td),html.v2 #view-commu .sl-mv-tab tbody tr:hover td{background:none!important;border-color:var(--cm-ln)!important}
+.sl-mv-tab thead th{font-size:13px;font-weight:650;color:#fff}
+.sl-mv-tab thead th span{display:block;font-size:11.5px;font-weight:500;color:var(--cm-mu2)}
+.sl-mv-tab tbody th{text-align:left;font-weight:normal}
+.sl-mv-tab tbody th b{display:block;font-size:14.5px;font-weight:650;color:#fff}
+.sl-mv-tab tbody th span{font-size:12px;color:var(--cm-mu)}
+.sl-mv-tab tbody tr+tr>*{border-top:1px solid var(--cm-ln)}
+.sl-mv-c .cmk-pct{min-width:70px}
+.sl-mv-c em{display:block;margin-top:3px;font-style:normal;font-size:12px;color:var(--cm-mu)}
+.sl-attr{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.sl-attr li{display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;font-size:13px;line-height:1.4;color:var(--cm-mu)}
+.sl-attr li b{color:#fff;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sl-attr li.mele span{color:rgba(235,235,245,.86)}
+.sl-ens{display:flex;gap:8px;align-items:flex-start;margin:12px 0 0;padding:10px 12px;border-radius:14px;background:var(--cm-remp);font-size:13px;line-height:1.4;color:rgba(235,235,245,.86)}
+.sl-ens svg{width:16px;height:16px;flex:none;margin-top:1px;color:#AEAEB2}
+
+/* ─── Les chiffres ─── */
+.sl-ch-ls{list-style:none;margin:0;padding:0}
+.sl-ch-l{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 16px;padding:10px 0}
+.sl-ch-l+.sl-ch-l{border-top:1px solid var(--cm-ln)}
+.sl-ch-n{display:flex;align-items:center;gap:10px;min-width:0}
+.sl-ch-n>span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.sl-ch-n b{font-size:14.5px;font-weight:650;color:#fff;overflow-wrap:anywhere}
+.sl-ch-n em{font-style:normal;font-size:12px;color:var(--cm-mu)}
+.sl-ch-v{display:grid;grid-template-columns:repeat(3,minmax(72px,auto));gap:12px;margin:0;text-align:right}
+.sl-ch-v dt{font-size:11.5px;color:var(--cm-mu2)}
+.sl-ch-v dd{margin:2px 0 0;font-size:15px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums}
+.sl-ch-v .r dd b{font-weight:700}
+
+/* ─── La discussion ─── */
+.sl-disc{position:sticky;top:var(--sl-haut,16px);display:flex;flex-direction:column;max-height:calc(100vh - var(--sl-haut,16px) - 16px);min-height:420px;padding-bottom:14px}
+.sl-pres{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--cm-mu)}
+.sl-pres .cm-pile{margin:0}
+.sl-pres b{font-weight:600;color:rgba(235,235,245,.86)}
+.sl-flux{flex:1 1 auto;min-height:200px;overflow-y:auto;overscroll-behavior:contain;margin:0 -8px;padding:4px 8px;display:flex;flex-direction:column;gap:2px;outline:none;border-radius:12px}
+.sl-flux:focus-visible{box-shadow:inset 0 0 0 2px rgba(255,255,255,.5)}
+.sl-flux>:first-child{margin-top:auto}
+.sl-flux-v{display:flex;align-items:center;gap:10px;margin:auto 0;padding:14px;font-size:13.5px;line-height:1.4;color:var(--cm-mu)}
+.sl-flux-v svg{width:20px;height:20px;flex:none;color:#AEAEB2}
+.sl-m{position:relative;display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;padding:6px 4px;border-radius:12px}
+.sl-m.suite{padding-top:0}
+.sl-m:hover{background:rgba(255,255,255,.04)}
+.sl-m-a .cm-av.xs{width:28px;height:28px;font-size:10px}
+.sl-m-c{min-width:0}
+.sl-m-h{display:flex;align-items:baseline;gap:8px}
+.sl-m-h b{font-size:13.5px;font-weight:650;color:#fff}
+.sl-m-h time{font-size:11.5px;color:var(--cm-mu2);font-variant-numeric:tabular-nums}
+.sl-m-c p{margin:1px 0 0;font-size:14.5px;line-height:1.4;color:rgba(235,235,245,.92);overflow-wrap:anywhere;white-space:pre-wrap}
+.sl-m-x{align-self:start;display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--cm-mu);opacity:0}
+.sl-m:hover .sl-m-x,.sl-m-x:focus-visible{opacity:1}
+.sl-m-x:hover{background:var(--cm-verre-h);color:#fff}
+.sl-m-x svg{width:14px;height:14px}
+@media (hover:none){.sl-m-x{opacity:1}}
+.sl-t0{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:11.5px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:var(--cm-mu)}
+.sl-t0::before,.sl-t0::after{content:'';flex:1;height:1px;background:var(--cm-ln2)}
+.sl-neufs{align-self:center;display:inline-flex;align-items:center;gap:6px;height:32px;margin:6px 0 0;padding:0 14px;border:0;border-radius:999px;background:var(--cm-pouce);color:#fff;font-size:12.5px;font-weight:600}
+.sl-neufs svg{width:14px;height:14px;transform:rotate(180deg)}
+.sl-neufs[hidden]{display:none}
+.sl-form{margin-top:10px}
+.sl-champ{display:flex;align-items:center;gap:8px;padding:5px 5px 5px 16px;border-radius:999px;background:var(--cm-remp);border:1px solid var(--cm-filet)}
+.sl-champ:focus-within{border-color:rgba(255,255,255,.35)}
+html.v2 #view-commu .sl-champ input{flex:1 1 auto;min-width:0;height:36px!important;padding:0!important;margin:0;border:0!important;background:transparent!important;box-shadow:none!important;outline:none;color:#fff;font-size:15px}
+/* le champ des formulaires du site (un creux gris, ses coins) s'efface : la capsule est le champ */
+html.v2 :is(.sl-champ input,#slc#slc#slc#slc#slc){background:transparent!important;background-color:transparent!important;border:0!important;border-radius:0!important}
+.sl-champ input::placeholder{color:var(--cm-mu2)}
+.sl-cpt{font-size:12px;color:var(--cm-mu2);font-variant-numeric:tabular-nums}
+.sl-env{height:36px;padding:0 14px}
+.sl-env svg{width:16px;height:16px}
+.sl-form-n{margin:8px 2px 0;font-size:13px;line-height:1.4;color:var(--cm-mu)}
+.sl-form-n:empty{display:none}
+.sl-form-n.ko{color:#fff}
+.sl-form-n .cm-btn{margin-left:6px;height:32px}
+.sl-pied{margin:0;padding:0 6px;font-size:12px;line-height:1.45;color:var(--cm-mu2)}
+
+/* ─── Le bandeau de la Communauté ─── */
+#sl-bande:empty{display:none}
+#sl-bande{margin:0 0 14px}
+.sl-band{display:flex;align-items:center;gap:14px;padding:12px 14px 12px 16px;border-radius:20px;background-color:var(--cm-teinte);background-image:var(--cm-voile);border:1px solid var(--cm-filet);min-width:0}
+.sl-band-i{display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:12px;background:#3A3A3C;color:#fff}
+.sl-band-i svg{width:20px;height:20px}
+.sl-band-t{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 auto}
+.sl-band-t>b{font-size:15px;font-weight:650;color:#fff}
+.sl-band-t>span{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:13px;color:var(--cm-mu)}
+.sl-band-t em{font-style:normal;font-weight:650;color:var(--cm-mu)}
+.sl-band-t em.att{color:#FF9F43}
+.sl-band .mt-imp{display:inline-block;width:14px;height:12px;stroke:none}
+.sl-band .mt-imp rect{fill:rgba(237,237,237,.16)}
+.sl-band .mt-imp.fort rect.on{fill:#FF453A}
+.sl-band-b{flex:none}
+.sl-band-b svg{width:14px;height:14px}
+
+/* ─── « Aujourd'hui » du rail : le bouton de la salle ─── */
+.sl-a-bs{display:inline-flex;align-items:center;gap:6px}
+.sl-a-b{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:32px;height:32px;padding:0 8px;border-radius:999px;border:0;color:#fff;background:var(--cm-verre);font-size:12px;font-weight:650}
+.sl-a-b:hover{background:var(--cm-verre-h)}
+.sl-a-b svg{width:16px;height:16px}
+.sl-a-b.on{padding:0 10px 0 8px;background:#3A3A3C}
+.sl-a-b.on svg{color:#FF453A}
+
+/* ─── Les tailles ─── */
+@media (max-width:1100px){
+  .sl-g{grid-template-columns:minmax(0,1fr)}
+  .sl-col{display:contents}
+  .sl-mk{order:1}.sl-disc{order:2}.sl-mv{order:3}.sl-ch{order:4}
+  .sl-disc{position:static;max-height:none;min-height:0}
+  .sl-flux{max-height:62vh;min-height:220px}
+}
+@media (max-width:640px){
+  .sl{gap:12px}
+  .sl-b,.sl-tete{padding:14px 14px;border-radius:18px}
+  .sl-tete{grid-template-columns:auto minmax(0,1fr);gap:10px 12px}
+  .sl-cr{grid-column:1/-1;align-items:flex-start;text-align:left}
+  .sl-cr-l{max-width:none}
+  .sl-id h2{font-size:24px}
+  .sl-cr-v{font-size:40px}
+  .sl-px>b{font-size:26px}
+  .sl-gr svg{height:150px}
+  .sl-cotes{grid-template-columns:minmax(0,1fr)}
+  .sl-mv-tab th,.sl-mv-tab td{padding:8px 3px}
+  .sl-mv-c .cmk-pct{min-width:0;padding:0 6px;font-size:11.5px}
+  .sl-attr li{grid-template-columns:60px minmax(0,1fr)}
+  .sl-ch-l{grid-template-columns:minmax(0,1fr)}
+  .sl-ch-v{grid-template-columns:repeat(3,minmax(0,1fr));text-align:left}
+  .sl-band{flex-wrap:wrap;gap:10px 12px}
+  .sl-band-b{margin-left:52px}
+  .sl-env span{display:none}
+  .sl-env{width:40px;padding:0}
+  .sl-m-x,.sl-a-b{min-width:40px;height:40px}
+  .sl-seg button{min-height:40px}
+}
+@media (max-width:380px){
+  .sl-cr-v{font-size:36px}
+  .sl-ch-v{gap:8px}
+  .sl-band-b{margin-left:0}
+}
+@media (prefers-reduced-motion:reduce){.sl *{transition:none!important;animation:none!important}}
+html.v2-calme .sl *{transition:none!important;animation:none!important}

@@ -379,3 +379,18 @@ html.v2.clair .cm-unes-bu{color:#FFFFFF}
 html.v2.clair .cm-unes-bu.hausse{background:#248A3D}
 html.v2.clair .cm-unes-bu.baisse{background:#D70015}
 html.v2.clair .cm-unes-bu.egal{background:#C93400}
+
+/* Les salles de marché de la Communauté (outils/communaute/salles.*, 1er novembre 2026) : l'impact en barres de niveau aux
+   couleurs claires du calendrier (le jaune cerné d'un filet), le compte à rebours à l'orange accessible, la courbe du contrat
+   et ses points, la pile des présents sur le blanc. */
+html.v2.clair .sl{--sl-or:#C93400;--mt-imp-fort:#FF3B30;--mt-imp-moyen:#FF9500;--mt-imp-faible:#FFCC00;--mt-imp-vide:rgba(60,60,67,.18);--mt-imp-ferie:rgba(60,60,67,.6)}
+html.v2.clair .sl .mt-imp.faible rect.on{stroke:rgba(0,0,0,.25);stroke-width:.6}
+html.v2.clair .sl-band .mt-imp rect{fill:rgba(60,60,67,.18)}
+html.v2.clair .sl-band .mt-imp.fort rect.on{fill:#FF3B30}
+html.v2.clair .sl-band-t em.att{color:#C93400}
+html.v2.clair .sl-gr-ap.hausse{stroke:#34C759}
+html.v2.clair .sl-gr-ap.baisse{stroke:#FF3B30}
+html.v2.clair .sl-gr-m{fill:#1D1D1F}
+html.v2.clair .sl-pres .cm-pile-a::after{border-color:#FFFFFF}
+html.v2.clair .sl-band-i{background:#E5E5EA;color:#1D1D1F}
+html.v2.clair .sl-a-b.on svg{color:#FF3B30}
