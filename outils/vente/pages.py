@@ -12,7 +12,7 @@
   quels derrière un petit adaptateur), ses vrais styles (app.css, extraits par styles-comparateur.mjs) et les données de
   départ (firmes.json, les logos à part dans vente/logos/).
 """
-import base64, json, re, shutil, sys
+import base64, json, math, random, re, shutil, sys
 from pathlib import Path
 
 ICI = Path(__file__).resolve().parent
@@ -99,71 +99,90 @@ def iphone(capture, couleur='gris', alt=''):
             '<img src="%simg/%s.webp" alt="" loading="lazy"><i class="ip-barre"></i></div></div></div>') % (
             couleur, alt or 'Minotor sur iPhone', STATUT, BASE, capture)
 
-# Le labyrinthe crétois à sept circuits (celui du Minotaure), en cercles concentriques, dessiné par son chemin unique :
-# l'entrée en bas, puis les circuits 3, 2, 1, 4, 7, 6, 5 et le centre (1 = le plus extérieur). Les demi-tours et les sauts
-# sont des verticales, chacune à exactement un couloir de sa voisine (sinon les murs se dédoublent). Les murs ne sont pas
-# dessinés : ce sont les bords du couloir (un masque : le chemin large, moins le chemin étroit), toujours justes.
-LAB_C = {k: 10.5 - k for k in range(1, 8)}       # le milieu du circuit k : 9,5 (extérieur) … 3,5 ; la chambre : rayon 3
-LAB_X = dict(u32=-2.5, j14=-1.0, u76=-2.0, j5c=-.5, u21=1.5, j47=.5, u65=2.0)   # l'abscisse de chaque demi-tour, de chaque saut
-LAB_T = .022                                     # la demi-épaisseur d'un mur (un couloir = 1)
-
-def lab_chemin():
-    """Le chemin, tout en courbes : des arcs, des demi-tours dans l'axe du rayon (ils prolongent l'arc sans pli) et des
-    sauts verticaux raccordés aux arcs par des congés de rayon RHO (aucun angle vif : l'utilisateur trouvait le mélange
-    de rond et de carré bizarre)."""
-    import math
-    RHO = .78
-    C, X = LAB_C, LAB_X
-    def P(r,a): t=math.radians(a); return (r*math.sin(t), r*math.cos(t))
-    def angp(p): return math.degrees(math.atan2(p[0],p[1]))
-    def ang(r,x): return math.degrees(math.atan2(x, math.sqrt(r*r-x*x)))
+# Le dédale du fond (choix de l'utilisateur, 1er novembre 2026 : « un vrai labyrinthe ressemble plutôt à ça », une image
+# de dédale circulaire) : des anneaux de cellules, de plus en plus découpés vers l'extérieur ; un arbre couvrant creusé au
+# hasard avec une graine fixe (le même dédale à chaque construction) ; une entrée en haut, le cœur ouvert ; la solution,
+# de l'entrée au centre, que parcourt le fil d'Ariane. Écrit une fois dans vente/labyrinthe.svg (#m les murs, #s la solution).
+def dedale(graine=11, anneaux=9, r0=1.7, w=1.0, n0=8):
+    rnd=random.Random(graine)
+    N=[n0]
+    for i in range(1,anneaux):
+        r=r0+i*w+w/2; n=N[-1]
+        N.append(n*2 if (2*math.pi*r/n)/w>1.8 else n)
+    cells=[(i,j) for i in range(anneaux) for j in range(N[i])]
+    def voisins(c):
+        i,j=c;v=[(i,(j+1)%N[i]),(i,(j-1)%N[i])]
+        if i>0: v.append((i-1,j*N[i-1]//N[i]))
+        if i<anneaux-1:
+            k=N[i+1]//N[i];v+=[(i+1,j*k+q) for q in range(k)]
+        return v
+    ouvert=set();vu={(0,0)};pile=[(0,0)]
+    while pile:
+        c=pile[-1];L=[v for v in voisins(c) if v not in vu]
+        if not L: pile.pop();continue
+        v=rnd.choice(L);vu.add(v);ouvert.add(frozenset((c,v)));pile.append(v)
+    def a(i,j): return 360.0*j/N[i]          # depuis le haut, dans le sens des aiguilles d'une montre
+    def P(r,deg): t=math.radians(deg); return (r*math.sin(t), -r*math.cos(t))
     def f(p): return '%.3f %.3f'%p
-    def sens(A,M,B): return 1 if (M[0]-A[0])*(B[1]-M[1])-(M[1]-A[1])*(B[0]-M[0])>0 else 0
-    def arc(r,a1,a2):
-        n=max(1,math.ceil(abs(a2-a1)/170));out=[]
-        for i in range(1,n+1):
-            b0=a1+(a2-a1)*(i-1)/n;b1=a1+(a2-a1)*i/n
-            out.append('A%.3f %.3f 0 0 %d %s'%(r,r,sens(P(r,b0),P(r,(b0+b1)/2),P(r,b1)),f(P(r,b1))))
-        return out
-    def demi(r1,r2,a,bombe):
-        # demi-tour dans l'axe du rayon : de (r1, a) à (r2, a), bombé vers l'angle a+bombe
-        rm=(r1+r2)/2;A,B=P(r1,a),P(r2,a);M=P(rm,a+bombe*math.degrees(abs(r1-r2)/2/rm))
-        return ['A%.3f %.3f 0 0 %d %s'%(abs(r1-r2)/2,abs(r1-r2)/2,sens(A,M,B),f(B))]
-    def conge(R,x0,sx,dedans):
-        # le congé entre le cercle R et la verticale x0 : son centre, le point sur le cercle, le point sur la verticale
-        cx=x0+sx*RHO;Rc=R-RHO if dedans else R+RHO;cy=math.sqrt(Rc*Rc-cx*cx)
-        Ta=(cx*R/Rc,cy*R/Rc);Tl=(x0,cy);return (cx,cy),Ta,Tl
-    def fil(A,B,c):
-        M0=((A[0]+B[0])/2-c[0],(A[1]+B[1])/2-c[1]);n=math.hypot(*M0);M=(c[0]+M0[0]/n*RHO,c[1]+M0[1]/n*RHO)
-        return 'A%.3f %.3f 0 0 %d %s'%(RHO,RHO,sens(A,M,B),f(B))
-    G=lambda a:360+a
-    # les demi-tours (angles, dans l'axe du rayon moyen) ; bombés vers l'axe
-    def au(x,r1,r2): return ang((r1+r2)/2,x)
-    a32=au(X['u32'],C[3],C[2]);a21=au(X['u21'],C[2],C[1]);a76=au(X['u76'],C[7],C[6]);a65=au(X['u65'],C[6],C[5])
-    # l'entrée : la verticale x = 0 jusqu'au circuit 3, raccordée par un congé (le circuit 3 part vers la droite)
-    c,Ta,Tl=conge(C[3],0,+1,False)
-    d=['M'+f((0,10.12)),'L'+f(Tl),fil(Tl,Ta,c)]
-    d+=arc(C[3],angp(Ta),G(a32))+demi(C[3],C[2],G(a32),+1)
-    d+=arc(C[2],G(a32),a21)+demi(C[2],C[1],a21,-1)
-    c1,Ta1,Tl1=conge(C[1],X['j14'],-1,True); c4,Ta4,Tl4=conge(C[4],X['j14'],-1,False)
-    d+=arc(C[1],a21,G(angp(Ta1)))+[fil(Ta1,Tl1,c1),'L'+f(Tl4),fil(Tl4,Ta4,c4)]
-    c4b,Ta4b,Tl4b=conge(C[4],X['j47'],+1,True); c7,Ta7,Tl7=conge(C[7],X['j47'],+1,False)
-    d+=arc(C[4],G(angp(Ta4)),angp(Ta4b))+[fil(Ta4b,Tl4b,c4b),'L'+f(Tl7),fil(Tl7,Ta7,c7)]
-    d+=arc(C[7],angp(Ta7),G(a76))+demi(C[7],C[6],G(a76),+1)
-    d+=arc(C[6],G(a76),a65)+demi(C[6],C[5],a65,-1)
-    c5,Ta5,Tl5=conge(C[5],X['j5c'],-1,True)
-    d+=arc(C[5],a65,G(angp(Ta5)))+[fil(Ta5,Tl5,c5),'L'+f((X['j5c'],0.0))]
-    return ''.join(d)
+    def arc(r,d1,d2):  # d1 < d2, en morceaux de moins de 180°
+        out=[];n=max(1,math.ceil((d2-d1)/170))
+        for q in range(n):
+            b0=d1+(d2-d1)*q/n;b1=d1+(d2-d1)*(q+1)/n
+            out.append(('M'+f(P(r,b0)) if q==0 else '')+'A%.3f %.3f 0 0 1 %s'%(r,r,f(P(r,b1))))
+        return ''.join(out)
+    entree=(anneaux-1,0)                     # la cellule du haut, à l'extérieur
+    murs=[]
+    for (i,j) in cells:
+        ri=r0+i*w;ro=ri+w
+        # le mur radial à la fin de la cellule (entre j et j+1)
+        if frozenset(((i,j),(i,(j+1)%N[i]))) not in ouvert: murs.append('M'+f(P(ri,a(i,j+1)))+'L'+f(P(ro,a(i,j+1))))
+        # le mur intérieur (vers l'anneau i-1), ou le cercle du centre
+        if i>0:
+            if frozenset(((i,j),(i-1,j*N[i-1]//N[i]))) not in ouvert: murs.append(arc(ri,a(i,j),a(i,j+1)))
+        elif j!=0: murs.append(arc(ri,a(i,j),a(i,j+1)))   # le centre s'ouvre par la cellule (0,0)
+        # le mur extérieur, sauf l'entrée
+        if i==anneaux-1 and (i,j)!=entree: murs.append(arc(ro,a(i,j),a(i,j+1)))
+    # la solution : de l'entrée au centre (le chemin dans l'arbre)
+    prec={(0,0):None};file=[(0,0)]
+    adj={}
+    for e in ouvert:
+        x,y=tuple(e);adj.setdefault(x,[]).append(y);adj.setdefault(y,[]).append(x)
+    while file:
+        c=file.pop(0)
+        for v in adj.get(c,[]):
+            if v not in prec: prec[v]=c;file.append(v)
+    ch=[];c=entree
+    while c: ch.append(c);c=prec[c]
+    mid=lambda c:(a(c[0],c[1])+a(c[0],c[1]+1))/2
+    rm=lambda c:r0+c[0]*w+w/2
+    pts=[P(r0+anneaux*w+.6,mid(entree)),P(rm(entree),mid(entree))]
+    for x,y in zip(ch,ch[1:]):
+        if x[0]==y[0]:
+            d1,d2=mid(x),mid(y)
+            if d2-d1>180: d2-=360
+            if d1-d2>180: d2+=360
+            for q in range(1,7): pts.append(P(rm(x),d1+(d2-d1)*q/6))
+        else:
+            pts.append(P(rm(x),mid(y)) if y[0]>x[0] else P(rm(x),mid(x)))
+            pts.append(P(rm(y),mid(y)))
+    pts.append((0.0,0.0))
+    sol='M'+'L'.join(f(p) for p in pts)
+    R=r0+anneaux*w
+    return ''.join(murs),sol,R,N
+
+def labyrinthe():
+    # un grand cœur vide (r0 = 6, la moitié du rayon) : le texte du haut de page s'y loge (demande de l'utilisateur)
+    m, sol, R, N = dedale(11, anneaux=5, r0=7.0, w=1.0, n0=44)
+    V = R + .8
+    (SORTIE / 'labyrinthe.svg').write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="%.2f %.2f %.2f %.2f"><path id="m" d="%s"/>'
+        '<path id="s" pathLength="1000" d="%s"/></svg>' % (-V, -V, 2 * V, 2 * V, m, sol), encoding='utf-8')
+    return V
+
+LAB_V = None
 
 def laby():
-    t = LAB_T
-    return ('<svg class="laby" viewBox="-11 -11 22 22" aria-hidden="true"><defs><path id="lab-p" pathLength="2000" d="%s"/>'
-            '<mask id="lab-m" maskUnits="userSpaceOnUse" x="-11" y="-11" width="22" height="22">'
-            '<use href="#lab-p" fill="none" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle r="3" fill="#fff"/>'
-            '<circle r="10" fill="none" stroke="#fff" stroke-width="%.3f"/>'
-            '<use href="#lab-p" fill="none" stroke="#000" stroke-width="%.3f" stroke-linejoin="round"/><circle r="%.3f" fill="#000"/></mask></defs>'
-            '<rect class="laby-murs" x="-11" y="-11" width="22" height="22" mask="url(#lab-m)"/><use class="laby-fil" href="#lab-p"/></svg>'
-            ) % (lab_chemin(), 2 * t, 1 - 2 * t, 3 - t)
+    return ('<svg class="laby" viewBox="%.2f %.2f %.2f %.2f" aria-hidden="true"><use class="laby-murs" href="%slabyrinthe.svg#m"/>'
+            '<use class="laby-fil" href="%slabyrinthe.svg#s"/></svg>') % (-LAB_V, -LAB_V, 2 * LAB_V, 2 * LAB_V, BASE, BASE)
 
 def gabarits(contenu):
     contenu = contenu.replace('<div class="grille"></div>', laby())
@@ -278,7 +297,8 @@ def main():
     for f in ('commun.css', 'commun.js'):
         shutil.copyfile(ICI / f, SORTIE / f)
     comparateur()
-    (SORTIE / 'labyrinthe.svg').unlink(missing_ok=True)
+    global LAB_V
+    LAB_V = labyrinthe()
     faites = []
     for src in sorted((ICI / 'pages').glob('*.html')):
         brut = src.read_text(encoding='utf-8')

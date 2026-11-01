@@ -129,18 +129,18 @@ h1 em,h2 em{font-style:normal;background:linear-gradient(100deg,#F1DB94 0%,#E9C7
 @keyframes derive-a{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(40px,30px) scale(1.08)}}
 @keyframes derive-b{0%,100%{transform:translate(0,0)}50%{transform:translate(80px,-40px)}}
 @keyframes derive-c{0%,100%{transform:translate(0,0)}50%{transform:translate(-70px,50px)}}
-/* Le labyrinthe se voit en entier, sur le côté : tout ce qui le fait reconnaître (l'axe, les demi-tours, les sauts) est groupé
-   près de l'entrée ; au centre de la page, il passait sous le titre et ne restait que des anneaux. */
-.fond .laby{--t:min(860px,100vw);position:absolute;left:84%;top:46%;width:var(--t);height:var(--t);margin:calc(var(--t)/-2) 0 0 calc(var(--t)/-2);
-  -webkit-mask:radial-gradient(circle at 50% 50%,#000 0,#000 50%,rgba(0,0,0,.5) 64%,transparent 76%);mask:radial-gradient(circle at 50% 50%,#000 0,#000 50%,rgba(0,0,0,.5) 64%,transparent 76%)}
-.hero .fond .laby{top:52%}
-.page-hero .fond .laby{top:30%}
-/* au téléphone : couché (l'entrée à gauche), au bord droit, l'axe et les virages entrent dans l'écran */
-@media (max-width:700px){.fond .laby,.hero .fond .laby,.page-hero .fond .laby{--t:150vw;left:100%;top:56%;transform:rotate(90deg)}.page-hero .fond .laby{top:34%}}
-.laby-murs{fill:rgba(233,199,95,.36)}
-@media (max-width:700px){.laby-murs{fill:rgba(233,199,95,.3)}}
-.laby-fil{fill:none;stroke:#F6E4A6;stroke-width:.11;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:34 1966;stroke-dashoffset:0;opacity:.9;animation:laby-ariane 32s linear infinite}
-@keyframes laby-ariane{to{stroke-dashoffset:-2000}}
+/* Le dédale fait cadre : centré sur le texte du haut de page, qui se loge dans son grand cœur vide (demande de
+   l'utilisateur : « laisse un gros trou au milieu pour que le texte rentre au milieu »). */
+.fond .laby{--t:min(1760px,176vw);position:absolute;left:50%;top:50%;width:var(--t);height:var(--t);margin:calc(var(--t)/-2) 0 0 calc(var(--t)/-2);
+  -webkit-mask:radial-gradient(circle at 50% 50%,#000 0,#000 56%,transparent 70%);mask:radial-gradient(circle at 50% 50%,#000 0,#000 56%,transparent 70%);
+  animation:laby-tourne 300s linear infinite}
+.page-hero .fond .laby{top:300px;--t:min(1500px,150vw)}
+@media (max-width:700px){.fond .laby{--t:276vw;top:50%}.page-hero .fond .laby{--t:250vw;top:250px}}
+.laby-murs{fill:none;stroke:rgba(233,199,95,.26);stroke-width:.1;stroke-linecap:round}
+@media (max-width:700px){.laby-murs{stroke:rgba(233,199,95,.24);stroke-width:.12}}
+.laby-fil{fill:none;stroke:#F6E4A6;stroke-width:.09;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:70 930;stroke-dashoffset:0;opacity:.95;animation:laby-ariane 16s linear infinite}
+@keyframes laby-ariane{from{stroke-dashoffset:70}to{stroke-dashoffset:-1000}}
+@keyframes laby-tourne{to{rotate:360deg}}
   background-size:64px 64px;-webkit-mask:radial-gradient(ellipse 70% 55% at 50% 0%,#000 30%,transparent 75%);mask:radial-gradient(ellipse 70% 55% at 50% 0%,#000 30%,transparent 75%)}
 .fond .halo{position:absolute;width:520px;height:520px;border-radius:50%;left:var(--hx,50%);top:var(--hy,30%);transform:translate(-50%,-50%);
   background:radial-gradient(circle,rgba(233,199,95,.10),transparent 60%);transition:left .6s var(--doux),top .6s var(--doux)}
