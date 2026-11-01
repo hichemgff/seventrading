@@ -233,10 +233,13 @@ la page » et « enlève les halos de la page, ça ne fait pas Apple »).
 - **Plus de grille** (`.au-grille` retirée) : à sa place, **le dédale** des pages de vente (`svg.au-laby`, même géométrie :
   `dedale(11, anneaux=5, r0=7, n0=44)` de `outils/vente/pages.py`, chemins écrits dans `index.html`).
   - Murs d'or très pâles (0,12), fil d'Ariane doux (0,45) qui parcourt la solution, rotation en 300 s.
-  - Il tient **tout entier dans l'écran** : `auLaby` (`auth.js`) règle sa taille sur 94 % du plus petit côté et le centre sur la
-    carte de connexion autant qu'il le peut sans sortir de l'écran. Il est recalculé à l'affichage, au redimensionnement et
-    après un clic (la carte change de hauteur avec l'onglet).
-- **Le logo dit MINOTOR seul** : le `.au-sous` (TRADING) de l'écran d'accès est retiré. Le préchargeur garde le sien.
+  - **Centré sur la carte, qui cache son cœur** (« on ne doit pas voir le milieu du labyrinthe, il doit être caché par la carte
+    connexion / inscription ») et **tout entier dans l'écran** : `auLaby` (`auth.js`) le centre sur `.au-carte` et borne sa
+    taille par la carte (le cœur, 7 / 12,8 du rayon, plus petit qu'elle) et par les bords de l'écran. Il est recalculé à
+    l'affichage, au redimensionnement et après un clic (la carte change de hauteur avec l'onglet). Le fil d'Ariane part de
+    l'entrée, pas d'au-delà du mur.
+- **Le logo dit MINOTOR seul** : le `.au-sous` (TRADING) de l'écran d'accès est retiré ; dans le préchargeur, `.au-vl-mq-s`
+  (TRADING et ses filets) est masqué (`display:none`), son nom dit « Minotor ».
 - **Plus de halos** : ni lueurs dorées (`.au-blob`, retirées du balisage), ni auréole du taureau (`.au-logo-w::before`) ; le fond
   est noir franc. L'ombre portée du taureau (`.au-ombre`) reste.
 **Google** : `doGoogle` (`GoogleAuthProvider`, fenêtre puis redirection si bloquée,
