@@ -129,7 +129,16 @@ h1 em,h2 em{font-style:normal;background:linear-gradient(100deg,#F1DB94 0%,#E9C7
 @keyframes derive-a{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(40px,30px) scale(1.08)}}
 @keyframes derive-b{0%,100%{transform:translate(0,0)}50%{transform:translate(80px,-40px)}}
 @keyframes derive-c{0%,100%{transform:translate(0,0)}50%{transform:translate(-70px,50px)}}
-.fond .grille{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+.fond .laby{--t:min(1180px,128vw);position:absolute;left:50%;top:50%;width:var(--t);height:var(--t);margin:calc(var(--t)/-2) 0 0 calc(var(--t)/-2);
+  -webkit-mask:radial-gradient(circle at 50% 50%,#000 0,#000 30%,rgba(0,0,0,.55) 50%,transparent 72%);mask:radial-gradient(circle at 50% 50%,#000 0,#000 30%,rgba(0,0,0,.55) 50%,transparent 72%);
+  animation:laby-tourne 300s linear infinite}
+.hero .fond .laby{top:44%}
+@media (max-width:700px){.fond .laby{--t:205vw}.hero .fond .laby{top:40%}}
+.laby-murs{fill:none;stroke:rgba(233,199,95,.17);stroke-width:.07;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:700px){.laby-murs{stroke:rgba(233,199,95,.24)}}
+.laby-fil{fill:none;stroke:#F1DB94;stroke-width:.11;stroke-linecap:round;stroke-dasharray:22 1978;stroke-dashoffset:0;opacity:.85;animation:laby-ariane 34s linear infinite}
+@keyframes laby-tourne{to{transform:rotate(360deg)}}
+@keyframes laby-ariane{to{stroke-dashoffset:-2000}}
   background-size:64px 64px;-webkit-mask:radial-gradient(ellipse 70% 55% at 50% 0%,#000 30%,transparent 75%);mask:radial-gradient(ellipse 70% 55% at 50% 0%,#000 30%,transparent 75%)}
 .fond .halo{position:absolute;width:520px;height:520px;border-radius:50%;left:var(--hx,50%);top:var(--hy,30%);transform:translate(-50%,-50%);
   background:radial-gradient(circle,rgba(233,199,95,.10),transparent 60%);transition:left .6s var(--doux),top .6s var(--doux)}
@@ -161,7 +170,7 @@ h1 em,h2 em{font-style:normal;background:linear-gradient(100deg,#F1DB94 0%,#E9C7
 .ecran-hero::before{content:"";position:absolute;left:10%;right:10%;top:20%;bottom:-10%;background:radial-gradient(ellipse at 50% 40%,rgba(212,175,55,.22),transparent 65%);filter:blur(60px);z-index:-1}
 .fondu-bas{position:absolute;inset:auto 0 -2px;height:34%;background:linear-gradient(180deg,transparent,var(--page));pointer-events:none;border-radius:0 0 20px 20px;z-index:3}
 /* ─── L'iPhone 18 Pro (de face) : 1 em = 1 % de sa largeur ; bords fins et réguliers, Dynamic Island plus étroite (−35 %),
-   cadre en aluminium anodisé (Dark Gray par défaut, Dark Cherry, Silver), bouton Action, volume, côté et Camera Control ─── */
+   cadre en aluminium anodisé (Dark Gray par défaut, ou Silver ; jamais le bordeaux Dark Cherry : choix de l'utilisateur), bouton Action, volume, côté et Camera Control ─── */
 .iphone{--l:280px;position:relative;width:var(--l);font-size:calc(var(--l)/100);flex-shrink:0;isolation:isolate}
 .ip-cadre{position:relative;border-radius:17.4em;padding:1.05em;
   background:linear-gradient(135deg,#8B8D92 0%,#46484D 14%,#2A2B2F 44%,#232427 58%,#46484D 86%,#7E8085 100%);
@@ -178,8 +187,6 @@ h1 em,h2 em{font-style:normal;background:linear-gradient(100deg,#F1DB94 0%,#E9C7
 .ip-btn{position:absolute;width:.8em;border-radius:.5em;z-index:-1;background:linear-gradient(90deg,#1E1F22,#77797E 45%,#2C2D30)}
 .ip-action{left:-.6em;top:19%;height:6%}.ip-vol1{left:-.6em;top:28%;height:10.5%}.ip-vol2{left:-.6em;top:40.5%;height:10.5%}
 .ip-cote{right:-.6em;top:31%;height:16%}.ip-camera{right:-.35em;top:60%;height:8.5%;background:linear-gradient(90deg,#3A3C40,#101113 60%)}
-.iphone-cerise .ip-cadre{background:linear-gradient(135deg,#B06272 0%,#6A2232 14%,#40121D 44%,#360E18 58%,#6A2232 86%,#A45A6B 100%)}
-.iphone-cerise .ip-btn{background:linear-gradient(90deg,#2E0A12,#9A4A5A 45%,#3E0F1A)}
 .iphone-argent .ip-cadre{background:linear-gradient(135deg,#F2F3F5 0%,#BFC1C5 14%,#9A9CA1 44%,#8E9095 58%,#C3C5C9 86%,#EEF0F2 100%)}
 .iphone-argent .ip-btn{background:linear-gradient(90deg,#7E8085,#F0F1F3 45%,#8A8C91)}
 

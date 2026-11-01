@@ -99,8 +99,41 @@ def iphone(capture, couleur='gris', alt=''):
             '<img src="%simg/%s.webp" alt="" loading="lazy"><i class="ip-barre"></i></div></div></div>') % (
             couleur, alt or 'Minotor sur iPhone', STATUT, BASE, capture)
 
+# Le labyrinthe crétois à sept circuits (celui des pièces de Cnossos), le même que celui des certificats
+# (outils/coffre/certificat.js : VC_LAB, la méthode de la graine, et vcLabPoint, qui l'arrondit ; r0 = 5,81 ouvre le cœur).
+VC_LAB = [[[0,-2],[0,2]],[[-2,0],[2,0]],[[-2,1],[-1,1],[-1,2]],[[2,1],[1,1],[1,2]],[[-2,-1],[-1,-1],[-1,-2]],[[2,-1],[1,-1],[1,-2]],
+  [[0,2],[0,3],[1,3],[1,2]],[[-1,2],[-1,4],[2,4],[2,2]],[[-2,2],[-2,5],[3,5],[3,1],[2,1]],[[-2,1],[-3,1],[-3,6],[4,6],[4,0],[2,0]],
+  [[-2,0],[-4,0],[-4,7],[5,7],[5,-1],[2,-1]],[[-2,-1],[-5,-1],[-5,8],[6,8],[6,-2],[2,-2]],
+  [[-2,-2],[-6,-2],[-6,9],[7,9],[7,-3],[1,-3],[1,-2]],[[-1,-2],[-1,-3],[-7,-3],[-7,10],[8,10],[8,-4],[0,-4],[0,-2]]]
+
+def lab_point(px, py, r0=5.81):
+    import math
+    dx, dy = px - .5, py - 2.5
+    if dy < -4.5:
+        d = 2 if dx <= -1.5 else 1 if dx >= -.5 else 2 - (dx + 1.5)
+        t = min(1, -(dy + 4.5)); dy -= d * t * t * (3 - 2 * t)
+    ci = max(abs(dx), abs(dy)); eu = math.hypot(dx, dy)
+    return (0, 0) if eu < 1e-9 else (dx * (ci + r0) / eu, dy * (ci + r0) / eu)
+
+def labyrinthe():
+    """vente/labyrinthe.svg : un seul chemin (#p, pathLength 2000), réutilisé par <use> dans le fond de chaque haut de page."""
+    import math
+    d = []
+    for L in VC_LAB:
+        for i in range(1, len(L)):
+            a, b = L[i-1], L[i]; n = max(1, math.ceil(math.hypot(b[0]-a[0], b[1]-a[1]) / .12))
+            for m in range(1 if i > 1 else 0, n + 1):
+                q = lab_point(a[0] + (b[0]-a[0]) * m / n, a[1] + (b[1]-a[1]) * m / n)
+                d.append(('M' if i == 1 and m == 0 else 'L') + '%.2f %.2f' % (q[0], -q[1]))
+    (SORTIE / 'labyrinthe.svg').write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="-13.6 -13.6 27.2 27.2"><path id="p" pathLength="2000" fill="none" d="'
+                                          + ''.join(d) + '"/></svg>', encoding='utf-8')
+
+LABY = ('<svg class="laby" viewBox="-13.6 -13.6 27.2 27.2" aria-hidden="true"><use class="laby-murs" href="%slabyrinthe.svg#p"/>'
+        '<use class="laby-fil" href="%slabyrinthe.svg#p"/></svg>')
+
 def gabarits(contenu):
-    return re.sub(r'\{\{iphone\s+([\w-]+)(?:\s+(gris|cerise|argent))?(?:\s+"([^"]*)")?\s*\}\}',
+    contenu = contenu.replace('<div class="grille"></div>', LABY % (BASE, BASE))
+    return re.sub(r'\{\{iphone\s+([\w-]+)(?:\s+(gris|argent))?(?:\s+"([^"]*)")?\s*\}\}',
                   lambda m: iphone(m.group(1), m.group(2) or 'gris', m.group(3) or ''), contenu)
 
 def page(reg, contenu):
@@ -211,6 +244,7 @@ def main():
     for f in ('commun.css', 'commun.js'):
         shutil.copyfile(ICI / f, SORTIE / f)
     comparateur()
+    labyrinthe()
     faites = []
     for src in sorted((ICI / 'pages').glob('*.html')):
         brut = src.read_text(encoding='utf-8')

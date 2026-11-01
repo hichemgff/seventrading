@@ -23,7 +23,11 @@ paths:
   - « le comparateur devrait être comme sur l'app, là ça n'a rien à voir, et il doit avoir sa propre page » ;
   - « inspire-toi des pages produit d'Apple pour les animations ».
 - Même jour, après la deuxième maquette : « il y a plein de bugs, le design, les animations, analyse bien en profondeur » et
-  « pour les mockups téléphone, prends exemple sur internet du dernier iPhone 18 Pro ». Voir plus bas « L'iPhone 18 Pro »,
+  « pour les mockups téléphone, prends exemple sur internet du dernier iPhone 18 Pro ».
+- Même jour, sur sa capture du haut de l'accueil :
+  - « enlève les carrés en fond et remplace-les par un labyrinthe, les carrés comme ça font trop site IA ». **Plus de grille de
+    carrés** : le labyrinthe (plus bas) ;
+  - « la couleur de l'iPhone, je ne la veux pas en bordeaux ». **Jamais de Dark Cherry** : Silver ou Dark Gray. Voir plus bas « L'iPhone 18 Pro »,
   « Les pièges » et « L'audit ».
 - **La synchro Tradovate n'est jamais promise** sur les pages de vente : elle est réservée au compte de Hichem (`tvxAutorise`, note
   `tradovate`). Les séances se « saisissent » ; on parle du relevé et des captures seulement là où l'appli les lit vraiment
@@ -74,7 +78,7 @@ Les cinq pages produit sont générées une fois par un script Python, puis édi
 - **L'écran qui se pose** (`.pose[data-defil="pose"]`, 200vh, collant ; 130vh au téléphone) : `--q` va de 0 à 1 au défilement.
   - Il commence dès que la section entre à 62 % de l'écran.
   - L'écran de l'ordinateur se relève : couché sur le bureau (`rotateX(34deg)`, 0,88), il finit face à toi.
-  - L'iPhone 18 Pro (Dark Cherry, Mes comptes) monte se poser devant, en bas à droite.
+  - L'iPhone 18 Pro (Silver, Mes comptes) monte se poser devant, en bas à droite.
   - Les notifications arrivent en haut à droite de l'écran, comme celles de macOS. Elles sont masquées sous 1 100 px.
   - Au téléphone, seul l'iPhone reste, et c'est lui qui se relève.
   - Plus de titre ni de voile sur l'écran : ils se lisaient mal sur l'interface.
@@ -103,13 +107,27 @@ Les cinq pages produit sont générées une fois par un script Python, puis édi
   - des bords fins et réguliers et un cadre en aluminium anodisé ;
   - une Dynamic Island environ 35 % plus étroite (environ 20 % de la largeur de l'écran) ;
   - le bouton Action et le volume à gauche ; le bouton latéral et la Camera Control (plate, couleur saphir) à droite ;
-  - les couleurs : Dark Gray (`gris`, par défaut), Dark Cherry (`cerise`, la couleur phare) et Silver (`argent`).
+  - les couleurs : Dark Gray (`gris`, par défaut) et Silver (`argent`). **Pas de Dark Cherry** : le bordeaux a été refusé par
+    l'utilisateur, la variante est retirée.
 - L'écran : une barre d'état « 9:41 » (réseau, Wi-Fi, batterie) au-dessus de la capture de l'appli au téléphone
   (`img/tel-*.webp`), la barre d'accueil et un léger reflet.
 - Où le trouver :
-  - l'écran qui se pose (`cerise`) ;
-  - le haut de Mes comptes (`gris`) et celui de la Communauté (`cerise`), dans un `.duo`.
+  - l'écran qui se pose (`argent`) ;
+  - le haut de Mes comptes (`gris`) et celui de la Communauté (`argent`), dans un `.duo`.
 - Il remplace l'ancien `.telephone`.
+
+## Le labyrinthe du fond (à la place de la grille de carrés)
+
+- C'est le labyrinthe crétois à sept circuits des certificats (`VC_LAB` et `vcLabPoint` de `outils/coffre/certificat.js`, recopiés
+  dans `pages.py` ; r0 = 5,81). Le labyrinthe du Minotaure, donc le fil de la marque.
+- `pages.py` écrit `vente/labyrinthe.svg` : un seul chemin `#p`, `pathLength="2000"`, environ 23 Ko, partagé par toutes les pages.
+  Il remplace chaque `<div class="grille"></div>` d'un `.fond` par un `<svg class="laby">` à deux `<use>` :
+  - `.laby-murs` : les murs, en or pâle (0,17 ; 0,24 au téléphone) ;
+  - `.laby-fil` : **le fil d'Ariane**, un trait clair qui parcourt tout le chemin en 34 s.
+- Le labyrinthe entier tourne en 300 s.
+- Un masque radial le garde net au centre et l'efface vers les bords. Sa taille : `min(1180px, 128vw)`, 205vw au téléphone.
+  Dans le haut de l'accueil, son cœur est à 44 % de la hauteur.
+- Rien ne bouge en mouvement réduit.
 
 ## Les pièges (trouvés à l'audit du 1er novembre 2026)
 
