@@ -212,3 +212,21 @@
     });
   }).catch(function(){});
 })();
+/* La FAQ : une réponse s'ouvre et se referme en douceur (la hauteur suit), le chevron tourne ; sans animation en mouvement réduit. */
+(function(){
+  'use strict';
+  var calme=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+  [].forEach.call(document.querySelectorAll('.faq-page .faq details'),function(d){
+    var s=d.querySelector('summary'),r=d.querySelector('.faq-r');if(!s||!r||calme||!r.animate)return;
+    var anim=null;
+    s.addEventListener('click',function(e){
+      e.preventDefault();
+      if(anim){anim.cancel();anim=null}
+      var ouvre=!d.open,h0=d.open?r.offsetHeight:0;
+      if(ouvre)d.open=true;
+      var h1=ouvre?r.scrollHeight:0;
+      anim=r.animate([{height:h0+'px',opacity:ouvre?0:1},{height:h1+'px',opacity:ouvre?1:0}],{duration:ouvre?420:320,easing:'cubic-bezier(.32,.72,0,1)'});
+      anim.onfinish=function(){anim=null;if(!ouvre)d.open=false};
+    });
+  });
+})();

@@ -529,9 +529,87 @@ footer{border-top:1px solid var(--line);padding:64px 0 44px;font-size:14px;color
 .memo-f p{font-size:13.5px;color:var(--body);margin-top:6px}
 @keyframes memo-tourne{0%,38%{transform:rotateY(0)}50%,88%{transform:rotateY(180deg)}100%{transform:rotateY(360deg)}}
 @media (prefers-reduced-motion:reduce){.memo-c{animation:none}.feu i.on.v{background:var(--vert)}.feu i.on.o{background:var(--orange)}}
-/* la FAQ d'une page produit, en deux colonnes à l'ordinateur */
-.faq-page .faq{max-width:none;display:grid;grid-template-columns:1fr 1fr;gap:0 48px}
-@media (max-width:900px){.faq-page .faq{grid-template-columns:1fr}}
+
 /* le menu Produit : neuf produits, sur trois colonnes */
 .mega{width:880px;grid-template-columns:repeat(3,1fr);left:-40px}
 @media (max-width:1180px){.mega{width:700px;grid-template-columns:repeat(2,1fr)}}
+
+/* ───────── Le design de l'appli, tel quel (1er novembre 2026) ─────────
+   Les symboles de l'appli (JD_SF, Framework7 : le dessin des SF Symbols), la tuile grise d'iOS (.ap-tu), la liste groupée des
+   Réglages (.ap-gr de Mon profil), une FAQ en liste groupée, et de vrais morceaux de l'appli capturés (.piece). */
+.sf-defs{position:absolute;width:0;height:0;overflow:hidden}
+.sf{display:block;width:1em;height:1em;fill:currentColor;flex-shrink:0}
+.tu{flex:0 0 auto;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:#3A3A3C;color:#fff}
+.tu .sf{width:18px;height:18px}
+.mega .tu{width:34px;height:34px;border-radius:9px}.mega .tu .sf{width:20px;height:20px}
+.feuille .tu{width:32px;height:32px}
+.produit .tu{width:40px;height:40px;border-radius:10px}.produit .tu .sf{width:23px;height:23px}
+.autres a>.sf{width:13px;height:13px;margin-left:auto;color:rgba(235,235,245,.3);transition:transform .3s var(--doux)}
+.autres a:hover>.sf{transform:translateX(3px);color:rgba(235,235,245,.55)}
+
+/* « Tout, en détail » : la liste groupée d'iOS, deux colonnes */
+.details .tete-section{margin-bottom:clamp(28px,4vw,44px)}
+.groupes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,3.4vw,40px) 24px;align-items:start}
+@media (max-width:860px){.groupes{grid-template-columns:1fr}}
+.groupe-t{display:flex;flex-direction:column;gap:2px;padding:0 18px 10px}
+.groupe-t b{font-family:var(--display);font-size:21px;font-weight:700;letter-spacing:-.018em;color:var(--ink)}
+.groupe-t small{font-size:14px;color:rgba(235,235,245,.6)}
+.liste-ios{list-style:none;margin:0;padding:0;border-radius:22px;overflow:hidden;background:var(--verre);background-image:var(--voile);border:1px solid var(--filet);
+  -webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%)}
+.liste-ios li{position:relative;display:flex;align-items:flex-start;gap:14px;padding:13px 18px 14px 16px}
+.liste-ios li+li::before{content:"";position:absolute;top:0;right:0;left:60px;height:1px;background:#38383A;transform:scaleY(.5);transform-origin:top}
+.liste-ios .tu{margin-top:1px}
+.liste-ios li>span{min-width:0}
+.liste-ios b{display:block;font-size:16px;font-weight:600;letter-spacing:-.012em;color:#fff;line-height:1.3}
+.liste-ios em{display:block;font-style:normal;font-size:14px;line-height:1.45;color:rgba(235,235,245,.6);margin-top:3px}
+.groupe[data-anim] li{opacity:0;transform:translateY(10px);transition:opacity .7s var(--doux),transform .7s var(--doux);transition-delay:calc(var(--n,0)*55ms + 120ms)}
+.groupe[data-anim].vu li{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.groupe[data-anim] li{opacity:1;transform:none}}
+
+/* La FAQ : le titre à gauche, la liste groupée à droite ; une réponse s'ouvre en douceur (commun.js) */
+.faq-duo{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(32px,6vw,90px);align-items:start}
+.faq-tete{position:sticky;top:110px}
+.faq-tete h2{font-size:clamp(34px,4.4vw,56px);margin:10px 0 14px}
+.faq-tete .chapeau{margin:0}
+@media (max-width:900px){.faq-duo{grid-template-columns:1fr}.faq-tete{position:static}}
+.faq-page .faq{max-width:none;margin:0;border-radius:22px;overflow:hidden;background:var(--verre);background-image:var(--voile);border:1px solid var(--filet);
+  -webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%)}
+.faq-page .faq details{position:relative;border:0}
+.faq-page .faq details+details::before{content:"";position:absolute;top:0;left:20px;right:0;height:1px;background:#38383A;transform:scaleY(.5);transform-origin:top}
+.faq-page .faq summary{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:19px 18px 19px 20px;font-size:17px;font-weight:600;letter-spacing:-.012em;
+  color:#fff;cursor:pointer;list-style:none;transition:background .15s}
+.faq-page .faq summary::after{display:none}
+.faq-page .faq summary:hover{color:#fff;background:rgba(255,255,255,.035)}
+.faq-page .faq summary:active{background:rgba(255,255,255,.07)}
+.faq-page .faq summary:focus-visible{outline:2px solid rgba(233,199,95,.6);outline-offset:-2px;border-radius:22px}
+.faq-chev{flex:0 0 auto;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:rgba(118,118,128,.24);color:rgba(235,235,245,.7);
+  transition:transform .45s var(--doux),background .2s,color .2s}
+.faq-chev .sf{width:13px;height:13px}
+.faq-page .faq details[open] .faq-chev{transform:rotate(180deg);background:rgba(118,118,128,.36);color:#fff}
+.faq-r{overflow:hidden}
+.faq-page .faq .faq-r p{padding:0 64px 22px 20px;margin:0;font-size:15.5px;line-height:1.55;color:rgba(235,235,245,.66);animation:none;max-width:none}
+
+/* Les pièces : de vrais morceaux de l'appli, capturés sur fond transparent */
+.piece{margin:0;position:relative}
+.piece img{display:block;width:100%;height:auto}
+.rangee.pleine{grid-template-columns:1fr;gap:clamp(28px,4vw,48px)}
+.rangee.pleine .rangee-texte{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:12px clamp(32px,5vw,72px);align-items:start}
+.rangee.pleine .rangee-texte>.sur-titre,.rangee.pleine .rangee-texte>h3{grid-column:1}
+.rangee.pleine .rangee-texte>p{grid-column:2;grid-row:1/span 2;align-self:end;margin:0}
+.rangee.pleine .rangee-texte>.liste{grid-column:2}
+@media (max-width:900px){.rangee.pleine .rangee-texte{grid-template-columns:1fr}.rangee.pleine .rangee-texte>*{grid-column:1!important;grid-row:auto!important}}
+.piece.large{max-width:1088px;margin:0 auto}
+.piece-cartes{display:flex;justify-content:center;gap:clamp(14px,2vw,26px);align-items:flex-start}
+.piece-cartes img{width:min(320px,46%);height:auto}
+.piece-cartes img+img{margin-top:clamp(28px,5vw,64px)}
+/* À l'accueil : les pièces dans les cartes produit, coupées en bas par un fondu */
+.produit-instrument{align-items:flex-start;overflow:hidden;padding:0 22px}
+.produit-instrument .piece{width:100%;max-width:440px}
+.produit-instrument .piece.coupe{max-height:290px;-webkit-mask:linear-gradient(#000 70%,transparent);mask:linear-gradient(#000 70%,transparent)}
+.produit-instrument .piece-cartes.petites{height:300px;-webkit-mask:linear-gradient(#000 64%,transparent);mask:linear-gradient(#000 64%,transparent)}
+.produit-instrument .piece-cartes.petites img{width:min(236px,44%)}
+.produit-instrument .piece-cartes.petites img+img{margin-top:38px}
+.produit.large .produit-instrument .piece{max-width:none}
+/* « Où que tu en sois » : la phase avec son symbole, comme dans le menu de l'appli */
+.phase-t{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:rgba(235,235,245,.7)}
+.phase-t .tu{width:34px;height:34px;border-radius:9px}.phase-t .tu .sf{width:20px;height:20px}

@@ -19,51 +19,21 @@ from pathlib import Path
 
 ICI = Path(__file__).resolve().parent / 'pages'
 
-IC = {  # de petites icônes au trait (24 × 24)
-  'carte': '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/>',
-  'cible': '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>',
-  'liste': '<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',
-  'courbe': '<path d="M3 17l5-5 4 3 8-8"/><path d="M15 7h5v5"/>',
-  'cal': '<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/>',
-  'video': '<rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="M16 10l5-3v10l-5-3z"/>',
-  'micro': '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
-  'lien': '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
-  'dollar': '<path d="M12 3v18M16.5 7.5c0-1.9-2-3-4.5-3s-4.5 1.2-4.5 3.2 2 2.8 4.5 3.3 4.5 1.3 4.5 3.3-2 3.2-4.5 3.2-4.5-1.1-4.5-3"/>',
-  'coffre': '<rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="12" cy="12" r="3.5"/><path d="M12 8.5V7M15.5 12H17"/>',
-  'doc': '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h5"/>',
-  'photo': '<rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/>',
-  'tableau': '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 4v16"/>',
-  'euro': '<path d="M17 6.5A7 7 0 1 0 17 17.5M4 10h9M4 14h9"/>',
-  'cycle': '<path d="M20 12a8 8 0 0 1-14.3 4.9M4 12A8 8 0 0 1 18.3 7.1"/><path d="M18 3v4.5h-4.5M6 21v-4.5h4.5"/>',
-  'horloge': '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>',
-  'alerte': '<path d="M12 3l9.5 17h-19z"/><path d="M12 10v4M12 17h.01"/>',
-  'globe': '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.5 5.4 3.5 8.5s-1 5.9-3.5 8.5c-2.5-2.6-3.5-5.4-3.5-8.5s1-5.9 3.5-8.5z"/>',
-  'bouclier': '<path d="M12 3l7 3v6c0 4.5-3 7.6-7 9-4-1.4-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/>',
-  'coche': '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 12l3 3 5-6"/>',
-  'serie': '<path d="M13 3L5 13h6l-1 8 8-10h-6z"/>',
-  'reglage': '<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
-  'feu': '<rect x="8" y="2.5" width="8" height="19" rx="4"/><circle cx="12" cy="7" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="17" r="1.6"/>',
-  'chemin': '<path d="M5 20c0-4 3-5 7-6s7-2 7-6"/><circle cx="19" cy="6" r="2"/><circle cx="5" cy="20" r="1.5"/>',
-  'livre': '<path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 21.5A2.5 2.5 0 0 1 6.5 19H20"/>',
-  'carte-memo': '<rect x="4" y="6" width="13" height="14" rx="2"/><path d="M8 3h11a1 1 0 0 1 1 1v13"/>',
-  'loupe': '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/>',
-  'bulle': '<path d="M4 5h16v11H9l-5 4z"/>',
-  'avion': '<path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/>',
-  'coeur': '<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',
-  'podium': '<path d="M3 21V14h6v7M9 21V9h6v12M15 21v-5h6v5"/>',
-  'jeu': '<rect x="3" y="6" width="18" height="12" rx="4"/><path d="M8 10v4M6 12h4M15.5 11h.01M17.5 13h.01"/>',
-  'trophee': '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M10 17h4"/>',
-  'personne': '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>',
-  'sondage': '<path d="M5 20V12M10 20V6M15 20v-9M20 20V9"/>',
-  'cadenas': '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
-  'eclair': '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
-  'carte-th': '<rect x="3" y="3" width="8" height="10" rx="1"/><rect x="13" y="3" width="8" height="6" rx="1"/><rect x="13" y="11" width="8" height="10" rx="1"/><rect x="3" y="15" width="8" height="6" rx="1"/>',
-  'fed': '<path d="M3 21h18M5 21V10M10 21V10M14 21V10M19 21V10M2 10l10-6 10 6z"/>',
-  'pause': '<circle cx="12" cy="12" r="8.5"/><path d="M10 9v6M14 9v6"/>',
-  'mobile': '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+IC = {  # les symboles de l'appli (outils/apple/symboles.js), rendus par pages.py : {{tuile nom}}
+  'carte': 'creditcard', 'cible': 'scope', 'liste': 'list_bullet', 'courbe': 'graph_square', 'cal': 'calendar', 'video': 'play_circle',
+  'micro': 'mic', 'lien': 'link', 'dollar': 'money_dollar_circle', 'coffre': 'lock_shield', 'doc': 'doc_text', 'photo': 'photo',
+  'tableau': 'square_list', 'euro': 'money_euro_circle', 'cycle': 'arrow_2_circlepath', 'horloge': 'clock', 'alerte': 'exclamationmark_triangle',
+  'globe': 'globe', 'bouclier': 'checkmark_shield', 'coche': 'checkmark_circle', 'serie': 'flame', 'reglage': 'slider_horizontal_3',
+  'feu': 'gauge', 'chemin': 'map', 'livre': 'book', 'carte-memo': 'rectangle_stack', 'loupe': 'search', 'bulle': 'chat_bubble',
+  'avion': 'paperplane', 'coeur': 'heart', 'podium': 'chart_bar_alt_fill', 'jeu': 'play_circle', 'trophee': 'rosette',
+  'personne': 'person_crop_circle', 'sondage': 'chart_bar_square', 'cadenas': 'lock', 'eclair': 'bolt', 'carte-th': 'square_grid_3x2',
+  'fed': 'building_columns', 'pause': 'pause_fill', 'mobile': 'phone',
 }
+SF_PROD = {'comptes': 'creditcard', 'comptabilite': 'money_dollar_circle', 'statistiques': 'chart_bar', 'discipline': 'checkmark_shield',
+           'objectifs': 'flag', 'ma-strategie': 'function', 'mode-trading': 'desktopcomputer', 'communaute': 'person_2', 'learning': 'book',
+           'comparateur': 'arrow_right_arrow_left', 'tarifs': 'tag'}
 
-def ic(k): return '<span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">%s</svg></span>' % IC[k]
+def ic(k): return '{{tuile %s}}' % IC[k]
 
 def hero(sur, h1, chap, img, alt, tel=None):
     vis = ('<div class="duo"><div class="ecran"><img src="/vente/img/%s.webp" alt="%s" width="1440" height="900" fetchpriority="high"></div>%s</div>'
@@ -81,30 +51,31 @@ def hero(sur, h1, chap, img, alt, tel=None):
 </section>''' % (sur, h1, chap, vis)
 
 def rangee(sur, h3, p, points, visuel, inverse=False):
+    if 'class="piece large"' in visuel: inverse = 'pleine'
     return '''<div class="rangee%s">
   <div class="rangee-texte"><div class="sur-titre" data-anim>%s</div><h3 data-mots>%s</h3><p data-anim>%s</p><ul class="liste" data-anim style="--i:1">%s</ul></div>
   <div data-anim="zoom">%s</div>
-</div>''' % (' inverse' if inverse else '', sur, h3, p, ''.join('<li><span>%s</span></li>' % x for x in points), visuel)
+</div>''' % ((' ' + inverse) if isinstance(inverse, str) else ' inverse' if inverse else '', sur, h3, p, ''.join('<li><span>%s</span></li>' % x for x in points), visuel)
 
 def rangees(*R): return '<section><div class="enveloppe">' + ''.join(R) + '</div></section>'
 
 def capt(img, alt): return '<div class="ecran grandit"><img src="/vente/img/%s.webp" alt="%s" loading="lazy" width="1440" height="900"></div>' % (img, alt)
 
 def fonctions(titre, groupes):
-    h = '<section><div class="enveloppe"><div class="tete-section"><div class="sur-titre" data-anim>Tout, en détail</div><h2 data-mots>%s</h2></div>' % titre
+    h = ('<section class="details"><div class="enveloppe"><div class="tete-section"><div class="sur-titre" data-anim>Tout, en détail</div>'
+         '<h2 data-mots>%s</h2></div><div class="groupes">' % titre)
     for g, sous, L in groupes:
-        h += '<h3 class="groupe-titre" data-anim>%s%s</h3><div class="fonctions">' % (g, '<small>%s</small>' % sous if sous else '')
-        h += ''.join('<article class="fonction verre lumiere" data-anim style="--i:%d">%s<h4>%s</h4><p>%s</p></article>' % (i % 3, ic(k), t, d)
-                     for i, (k, t, d) in enumerate(L))
-        h += '</div>'
-    return h + '</div></section>'
+        h += ('<div class="groupe" data-anim><div class="groupe-t"><b>%s</b>%s</div><ul class="liste-ios">' % (g, '<small>%s</small>' % sous if sous else '') +
+              ''.join('<li style="--n:%d">%s<span><b>%s</b><em>%s</em></span></li>' % (i, ic(k), t, d) for i, (k, t, d) in enumerate(L)) + '</ul></div>')
+    return h + '</div></div></section>'
 
 def allume(t): return '<section><div class="enveloppe"><p class="allume">%s</p></div></section>' % t
 
-def faq(Q):
-    return ('<section class="faq-page"><div class="enveloppe"><div class="tete-section centre"><div class="sur-titre" data-anim>Questions</div>'
-            '<h2 data-mots>Ce qu\'on nous demande.</h2></div><div class="faq" data-anim>' +
-            ''.join('<details><summary>%s</summary><p>%s</p></details>' % q for q in Q) + '</div></div></section>')
+def faq(Q, sujet=''):
+    return ('<section class="faq-page"><div class="enveloppe faq-duo"><div class="faq-tete"><div class="sur-titre" data-anim>Questions fréquentes</div>'
+            '<h2 data-mots>Ce qu\'on nous demande.</h2><p class="chapeau" data-anim style="--i:1">%s</p></div><div class="faq" data-anim>' % (sujet or 'Les réponses courtes, avant de te lancer.') +
+            ''.join('<details><summary><span>%s</span><span class="faq-chev">{{sf chevron_down}}</span></summary><div class="faq-r"><p>%s</p></div></details>' % q for q in Q) +
+            '</div></div></section>')
 
 PROD = [('comptes', 'Mes comptes', 'Challenges, financés, live, démo et payouts'), ('comptabilite', 'Comptabilité', 'Dépenses, payouts, coffre-fort'),
         ('statistiques', 'Statistiques', 'Ton edge, ton calendrier, le marché'), ('discipline', 'Discipline', 'Tes règles, chaque soir'),
@@ -120,8 +91,8 @@ SUITE = {'comptes': ['comptabilite', 'ma-strategie', 'comparateur'], 'comptabili
 def autres(moi):
     D = {k: (n, d) for k, n, d in PROD}
     return ('<section style="padding-top:0"><div class="enveloppe"><div class="sur-titre" data-anim>Aussi dans Minotor</div><div class="autres">' +
-            ''.join('<a class="verre lumiere" href="/vente/%s/" data-anim style="--i:%d"><span class="ic">→</span><span><b>%s</b><small>%s</small></span></a>'
-                    % (k, i, D[k][0], D[k][1]) for i, k in enumerate(SUITE[moi])) + '</div></div></section>')
+            ''.join('<a class="verre lumiere" href="/vente/%s/" data-anim style="--i:%d">{{tuile %s}}<span><b>%s</b><small>%s</small></span>{{sf chevron_right}}</a>'
+                    % (k, i, SF_PROD[k], D[k][0], D[k][1]) for i, k in enumerate(SUITE[moi])) + '</div></div></section>')
 
 def final(h2):
     return ('<section class="final"><div class="enveloppe"><div class="verre" data-anim="zoom"><img class="taureau" src="/vente/taureau.webp" alt="" width="92" height="92" loading="lazy">'
@@ -135,76 +106,22 @@ def ecrire(nom, reg, *parts):
 def vive(lignes, h=200, n=4):
     return "<div class=\"liste-vive\" data-max=\"%d\" style=\"height:%dpx\" data-vive='%s'></div>" % (n, h, json.dumps(lignes, ensure_ascii=False).replace("'", '&#39;'))
 
-# ───────────────────────── les instruments (des morceaux d'appli, animés) ─────────────────────────
-TUILE = '<div style="padding:10px;border-radius:12px;background:rgba(255,255,255,.04)">%s</div>'
-INST_COMPTE = ('<div class="verre lumiere vivant" style="padding:28px;display:flex;justify-content:center"><div class="inst" style="border-radius:20px;max-width:400px">'
-  '<div class="inst-h"><b><img class="logo" src="/vente/logos/apex.png" alt="">Apex 50K</b><span class="badge">Challenge</span></div>'
-  '<div style="display:flex;gap:18px;align-items:center"><div class="anneau-bloc"><div class="anneau-g" style="--v:72;width:110px;height:110px"><svg viewBox="0 0 100 100" aria-hidden="true">'
-  '<circle class="f" cx="50" cy="50" r="42" pathLength="100"/><circle class="p" cx="50" cy="50" r="42" pathLength="100"/></svg><span><b data-compte="72" data-suf=" %">72 %</b></span></div>'
-  '<small class="lbl">de l\'objectif</small></div><div style="flex:1;display:grid;gap:10px"><div><span class="lbl">Objectif</span><div class="val">$3 000</div></div>'
-  '<div><span class="lbl">Atteint</span><div class="val hausse" data-compte="2160" data-pre="$" data-signe>+$2 160</div></div>'
-  '<div><span class="lbl">Reste à faire</span><div class="val" data-compte="840" data-pre="$">$840</div><div class="jauge" style="--v:72%"><i></i></div></div></div></div>'
-  '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px;text-align:center">'
-  + TUILE % '<div class="val" data-compte="11">11</div><span class="lbl">séances</span>'
-  + TUILE % '<div class="val">5 / 7</div><span class="lbl">jours exigés</span>'
-  + TUILE % '<div class="val attente">Mode boss</div><span class="lbl">dès 50 %</span>'
-  + '</div></div></div>')
+# ───────────────────────── les pièces : de vrais morceaux de l'appli ─────────────────────────
+# Capturés dans l'appli elle-même, sur fond transparent (JD_DPR=2 node ../vente/extraire.mjs pieces) : le design de l'appli, tel quel.
+def piece(nom, alt, w, h, large=False):
+    return ('<figure class="piece%s"><img src="/vente/img/piece-%s.webp" alt="%s" width="%d" height="%d" loading="lazy"></figure>'
+            % (' large' if large else '', nom, alt, w, h))
 
-INST_COMPTA = ('<div class="verre lumiere vivant" style="padding:28px"><div class="inst-h"><b>Bilan net · depuis le début</b><span class="badge vert">Rentable</span></div>'
-  '<div class="chiffre hausse" data-compte="9244" data-pre="$" data-signe>+$9 244</div><p class="lbl" style="margin:8px 0 22px">Pour 1 $ investi, <b style="color:var(--ink)" data-compte="7.92" data-dec="2" data-pre="$">$7,92</b> encaissés</p>'
-  '<div class="barres"><i style="--h:22%;--i:0"></i><i class="perte" style="--h:12%;--i:1"></i><i style="--h:38%;--i:2"></i><i style="--h:30%;--i:3"></i><i class="perte" style="--h:9%;--i:4"></i><i style="--h:55%;--i:5"></i><i style="--h:71%;--i:6"></i><i style="--h:100%;--i:7"></i></div>'
-  '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px"><div><span class="lbl">Payouts encaissés</span><div class="val hausse" data-compte="10580" data-pre="$" data-signe>+$10 580</div><div class="jauge vert" style="--v:100%"><i></i></div></div>'
-  '<div><span class="lbl">Dépenses</span><div class="val baisse" data-compte="-1336" data-pre="$">−$1 336</div><div class="jauge" style="--v:13%"><i style="background:var(--rouge)"></i></div></div></div>'
-  '<p class="lbl" style="margin-top:14px">Chiffres du trader de démonstration</p></div>')
-
-INST_STATS = ('<div class="verre lumiere vivant" style="padding:28px"><div class="inst-h"><b>P&amp;L de trading · 30 jours</b><span class="lbl">Exemple</span></div>'
-  '<div class="chiffre hausse" data-compte="7888" data-pre="$" data-signe>+$7 888</div>'
-  '<svg class="courbe" viewBox="0 0 300 110" style="margin:18px 0" aria-hidden="true"><line class="ligne-zero" x1="0" y1="100" x2="300" y2="100"/><path class="trait" pathLength="1" d="M0,100 L15,95 L30,97 L45,86 L60,90 L75,78 L90,82 L105,70 L120,74 L135,60 L150,66 L165,52 L180,56 L195,44 L210,48 L225,34 L240,38 L255,26 L270,22 L285,16 L300,12"/><circle class="pulse" cx="300" cy="12" r="4"/><circle class="point" cx="300" cy="12" r="4"/></svg>'
-  '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">'
-  + TUILE % '<span class="lbl">Profit factor</span><div class="val" data-compte="1.5" data-dec="2">1,50</div>'
-  + TUILE % '<span class="lbl">Trades gagnants</span><div class="val" data-compte="54" data-suf=" %">54 %</div>'
-  + TUILE % '<span class="lbl">Un trade en moyenne</span><div class="val hausse" data-compte="14.76" data-dec="2" data-pre="$" data-signe>+$14,76</div>'
-  + '</div></div>')
-
-INST_DISC = ('<div class="verre lumiere vivant" style="padding:28px"><div class="inst-h"><b>Aujourd\'hui, as-tu tenu parole ?</b><span class="badge vert">Série · <span data-compte="7">7</span> jours</span></div>'
-  '<div class="coches"><div class="coche"><i></i>Équation du risque remplie</div><div class="coche"><i></i>Trader seulement de 15:30 à 17:30</div><div class="coche"><i></i>2 contrats au maximum</div>'
-  '<div class="coche"><i></i>3 trades par séance au plus</div><div class="coche"><i></i>Pas de trade pendant les annonces fortes</div><div class="coche"><i></i>Pas de revenge trading</div></div></div>')
-
-INST_OBJ = ('<div class="verre lumiere vivant" style="padding:28px"><div class="inst-h"><b>Ta semaine</b><span class="lbl">Exemple</span></div>'
-  '<div style="display:flex;gap:20px;align-items:center;margin-bottom:18px"><div class="anneau-bloc"><div class="anneau-g" style="--v:67;width:100px;height:100px"><svg viewBox="0 0 100 100" aria-hidden="true">'
-  '<circle class="f" cx="50" cy="50" r="42" pathLength="100"/><circle class="p" cx="50" cy="50" r="42" pathLength="100" style="stroke:var(--orange)"/></svg><span><b data-compte="67" data-suf=" %">67 %</b></span></div>'
-  '<small class="lbl">tenue</small></div><div style="display:grid;gap:4px"><div class="val">2 atteints · 1 en bonne voie</div><span class="lbl">16 semaines d\'historique</span></div></div>'
-  '<div style="display:grid;gap:14px"><div><div style="display:flex;justify-content:space-between"><span class="lbl">Payouts de la semaine</span><span class="val hausse" style="font-size:13px">$1 200 / $1 500</span></div><div class="jauge vert" style="--v:80%"><i></i></div></div>'
-  '<div><div style="display:flex;justify-content:space-between"><span class="lbl">Budget de la semaine (plafond)</span><span class="val" style="font-size:13px">$321 / $400</span></div><div class="jauge" style="--v:80%"><i></i></div></div>'
-  '<div><div style="display:flex;justify-content:space-between"><span class="lbl">Pas d\'écran après 22 h</span><span class="val" style="font-size:13px">5 / 7</span></div><div class="jauge vert" style="--v:71%"><i></i></div></div></div></div>')
-
-INST_STRAT = ('<div class="verre lumiere vivant" style="padding:28px"><div class="inst-h"><b>Ton plan du jour</b><span class="lbl">Exemple</span></div>'
-  '<div style="display:flex;align-items:center;gap:18px;margin-bottom:18px"><div class="feu"><i class="on v"></i><i></i><i></i></div>'
-  '<div><div class="chiffre" style="font-size:40px"><span data-compte="16">16</span><span class="lbl" style="font-size:16px"> / 20</span></div><span class="lbl">En forme · feu vert</span></div></div>'
-  '<div style="display:grid;gap:8px"><div class="ligne-plan"><span class="lbl">Ta taille</span><b>1 → 2 micros au plus</b></div><div class="ligne-plan"><span class="lbl">Ton entrée</span><b>Attends T1 → T3</b></div>'
-  '<div class="ligne-plan"><span class="lbl">Ton amplitude</span><b>Normale</b></div><div class="ligne-plan"><span class="lbl">Ta fenêtre</span><b>15:30 → 17:30</b></div></div></div>')
-
-INST_MT = ('<div class="verre lumiere vivant" style="padding:28px"><div class="inst-h"><b>Le calendrier Minotor</b><span class="lbl">Exemple · heure de Paris</span></div>'
-  '<div class="horloge" data-horloge style="margin-bottom:16px">14:29:58</div>' + vive([
-    '<span class="impact fort"><i></i><i></i><i></i></span><b>14:30</b><span class="lbl">Inscriptions au chômage (US)</span>',
-    '<span class="impact moyen"><i></i><i></i><i></i></span><b>15:45</b><span class="lbl">PMI composite (US)</span>',
-    '<span class="impact fort"><i></i><i></i><i></i></span><b>16:00</b><span class="lbl">ISM des services (US)</span>',
-    '<span class="impact faible"><i></i><i></i><i></i></span><b>16:30</b><span class="lbl">Stocks de pétrole (US)</span>',
-    '<span class="impact fort"><i></i><i></i><i></i></span><b>20:00</b><span class="lbl">Minutes de la Fed</span>']) + '</div>')
-
-INST_FIL = ('<div class="verre lumiere vivant" style="padding:28px"><div class="inst-h"><b>Le Fil</b><span class="lbl">Exemple</span></div>' + vive([
-    '<span class="av">SN</span><span><b>SniperNQ</b> <span class="lbl">a partagé sa séance · NQ</span></span><span class="val hausse" style="margin-left:auto">+$842</span>',
-    '<span class="av">ME</span><span><b>Marco.ES</b> <span class="lbl">payout certifié</span></span><span class="badge vert" style="margin-left:auto">Certifié</span>',
-    '<span class="av">LS</span><span><b>LeaScalp</b> <span class="lbl">un sondage : « NQ ou ES ce soir ? »</span></span>',
-    '<span class="av">QK</span><span><b>QuantKid</b> <span class="lbl">challenge Apex 50K</span></span><span class="badge vert" style="margin-left:auto">Validé</span>',
-    '<span class="av">YF</span><span><b>Yasmine_F</b> <span class="lbl">a publié un replay · 32 s</span></span>'], 220) + '</div>')
-
-INST_LRN = ('<div class="verre lumiere vivant" style="padding:28px"><div class="inst-h"><b>Entraînement · carte mémoire</b><span class="lbl">Exemple</span></div>'
-  '<div class="memo"><div class="memo-c"><div class="memo-f"><span class="lbl">Le terme</span><b>Drawdown EOD</b><p>Retourne la carte…</p></div>'
-  '<div class="memo-f dos"><span class="lbl">La définition</span><b style="font-size:17px">Calculé en fin de journée</b><p>La perte maximale suit ton plus haut solde de clôture, pas tes gains en cours de séance.</p></div></div></div>'
-  '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px;text-align:center">'
-  + TUILE % '<div class="val" data-compte="63">63</div><span class="lbl">leçons</span>' + TUILE % '<div class="val" data-compte="268">268</div><span class="lbl">termes</span>'
-  + TUILE % '<div class="val" data-compte="44">44</div><span class="lbl">annonces</span>' + '</div></div>')
+INST_COMPTE = ('<div class="piece-cartes"><img src="/vente/img/piece-carte-challenge.webp" alt="La carte d\'un challenge Apex 50K en mode boss" width="320" height="599" loading="lazy">'
+               '<img src="/vente/img/piece-carte-finance.webp" alt="La carte d\'un compte financé Lucid 50K, avant son payout" width="320" height="599" loading="lazy"></div>')
+INST_COMPTA = piece('bilan', 'Le bilan de la Comptabilité : le bénéfice net global, les payouts reçus, les dépenses', 1085, 300, True)
+INST_STATS = piece('stats-salle', 'Les Statistiques : le P&amp;L de trading sur 30 jours et ses quatre chiffres clés', 1088, 520, True)
+INST_DISC = piece('discipline', 'La Discipline : as-tu tenu parole aujourd\'hui, la série et les 35 derniers jours', 1088, 422, True)
+INST_OBJ = piece('objectifs', 'Les Objectifs : la semaine qui se joue, l\'anneau et ses objectifs', 1088, 440, True)
+INST_STRAT = piece('strategie', 'Ma stratégie : le plan du jour et le feu de ta forme', 899, 198, True)
+INST_MT = piece('chrono', 'Le chrono des news du Mode Trading et le calendrier Minotor', 456, 497)
+INST_FIL = piece('post', 'Une séance publiée dans le Fil de la Communauté', 991, 719, True)
+INST_LRN = piece('learning', 'Un parcours de Learning : Débuter en prop firm', 354, 226)
 
 # ───────────────────────── Mes comptes ─────────────────────────
 ecrire('comptes', {"chemin": "comptes/", "menu": "comptes", "titre": "Mes comptes : challenges, financés, live et payouts",

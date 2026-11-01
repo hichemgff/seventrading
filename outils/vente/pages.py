@@ -23,40 +23,52 @@ BASE = '/vente/'          # le dossier des pages et de leurs fichiers ; l'accuei
 ACCUEIL = '/'             # l'adresse de l'accueil (la page de vente est l'adresse principale depuis le 1er novembre 2026)
 APPLI = '/app'            # l'appli (connexion, inscription), servie à /app
 
-PRODUITS = [
-  ('comptes', 'comptes/', 'Mes comptes', 'Challenges, financés, live, démo et payouts',
-   '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/>'),
-  ('comptabilite', 'comptabilite/', 'Comptabilité', 'Dépenses, payouts, coffre-fort, ton vrai net',
-   '<path d="M5 3h10l4 4v14H5z"/><path d="M15 3v4h4M8 12h8M8 16h5"/>'),
-  ('statistiques', 'statistiques/', 'Statistiques', 'Ton edge, ton calendrier, le marché',
-   '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
-  ('discipline', 'discipline/', 'Discipline', 'Tes règles, cochées chaque soir',
-   '<path d="M12 3l7 3v6c0 4.5-3 7.6-7 9-4-1.4-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/>'),
-  ('objectifs', 'objectifs/', 'Objectifs', 'Ta semaine et ton mois, en chiffres',
-   '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>'),
-  ('ma-strategie', 'ma-strategie/', 'Ma stratégie', 'Ton plan du jour, compte par compte',
-   '<path d="M4 18c3-6 6-9 8-9s3 2 4 4 2 3 4 3"/><circle cx="4" cy="18" r="1.6"/><circle cx="20" cy="16" r="1.6"/><path d="M12 4v3"/>'),
-  ('mode-trading', 'mode-trading/', 'Mode Trading', 'La salle de séance, en direct',
-   '<rect x="2" y="4" width="20" height="13" rx="2.5"/><path d="M8 21h8M12 17v4M6 13l3-3 3 2 5-5"/>'),
-  ('communaute', 'communaute/', 'Communauté', 'Le Fil, le Classement, le Pass de saison',
-   '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c2.9.3 5 2.6 5 5.8"/>'),
-  ('learning', 'learning/', 'Learning', 'Leçons, parcours et dictionnaire',
-   '<path d="M3 6.5l9-3.5 9 3.5-9 3.5z"/><path d="M7 8.5V14c0 1.7 2.2 3 5 3s5-1.3 5-3V8.5"/><path d="M21 6.5V12"/>'),
+PRODUITS = [  # (clé, chemin, nom, description, symbole : le même que dans le menu de l'appli)
+  ('comptes', 'comptes/', 'Mes comptes', 'Challenges, financés, live, démo et payouts', 'creditcard'),
+  ('comptabilite', 'comptabilite/', 'Comptabilité', 'Dépenses, payouts, coffre-fort', 'money_dollar_circle'),
+  ('statistiques', 'statistiques/', 'Statistiques', 'Ton edge, ton calendrier, le marché', 'chart_bar'),
+  ('discipline', 'discipline/', 'Discipline', 'Tes règles, cochées chaque soir', 'checkmark_shield'),
+  ('objectifs', 'objectifs/', 'Objectifs', 'Ta semaine et ton mois, en chiffres', 'flag'),
+  ('ma-strategie', 'ma-strategie/', 'Ma stratégie', 'Ton plan du jour, compte par compte', 'function'),
+  ('mode-trading', 'mode-trading/', 'Mode Trading', 'La salle de séance, en direct', 'desktopcomputer'),
+  ('communaute', 'communaute/', 'Communauté', 'Le Fil, le Classement, le Pass de saison', 'person_2'),
+  ('learning', 'learning/', 'Learning', 'Leçons, parcours et dictionnaire', 'book'),
 ]
-IC_CMP = '<path d="M12 3v18M5 7h14M5 7l-3 7a3.5 3.5 0 0 0 6 0zM19 7l-3 7a3.5 3.5 0 0 0 6 0z"/>'
-IC_TARIF = '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.4"/>'
+SF_CMP, SF_TARIF = 'arrow_right_arrow_left', 'tag'
 
-def ic(chemin):
-    return '<span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">' + chemin + '</svg></span>'
+# Les symboles de l'appli (outils/apple/symboles.js, JD_SF : Framework7 Icons, licence MIT, le dessin des SF Symbols d'Apple).
+# Une page n'embarque que ceux qu'elle montre, une fois chacun (<symbol>), puis <use> : sf('nom') ; {{sf nom}} et {{tuile nom}}
+# dans les pages.
+def _charge_sf():
+    js = (RACINE / 'outils' / 'apple' / 'symboles.js').read_text(encoding='utf-8')
+    bloc = js[js.index('var JD_SF={'):]
+    bloc = bloc[:bloc.index('};')]
+    return dict(re.findall(r"""['"]?(\w+)['"]?:'([^']+)'""", bloc))
+SF = _charge_sf()
+
+def sf(nom, cls=''):
+    if nom not in SF: sys.exit('symbole inconnu : ' + nom)
+    return '<svg class="sf%s" viewBox="0 0 56 56" aria-hidden="true"><use href="#sf-%s"/></svg>' % ((' ' + cls) if cls else '', nom)
+
+def tuile(nom, cls=''):  # la tuile grise d'iOS (.ap-tu de l'appli) : le symbole en blanc
+    return '<span class="tu%s">%s</span>' % ((' ' + cls) if cls else '', sf(nom))
+
+def sprite(html):
+    noms = sorted(set(re.findall(r'href="#sf-(\w+)"', html)))
+    if not noms: return ''
+    return ('<svg class="sf-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs>' +
+            ''.join('<symbol id="sf-%s" viewBox="0 0 56 56"><path fill="currentColor" d="%s"/></symbol>' % (n, SF[n]) for n in noms) +
+            '</defs></svg>\n<!-- Les symboles : Framework7 Icons 5.0.5, licence MIT, (c) 2016 Vladimir Kharlampidi -->')
+
 
 def nav(menu):
     cour = lambda k: ' aria-current="page"' if k == menu else ''
-    mega = ''.join('<a href="%s%s"%s>%s<span><b>%s</b><small>%s</small></span></a>' % (BASE, c, cour(k), ic(i), n, d)
+    mega = ''.join('<a href="%s%s"%s>%s<span><b>%s</b><small>%s</small></span></a>' % (BASE, c, cour(k), tuile(i), n, d)
                    for k, c, n, d, i in PRODUITS)
     mega += ('<a class="gratuit" href="%scomparateur/"%s>%s<span><b>Le comparateur des prop firms<span class="etiq">Gratuit</span></b>'
-             '<small>Les challenges de futures classés par le score Minotor</small></span></a>') % (BASE, cour('comparateur'), ic(IC_CMP))
-    feuille = ''.join('<a href="%s%s">%s%s</a>' % (BASE, c, ic(i), n) for k, c, n, d, i in PRODUITS)
-    feuille += '<a href="%scomparateur/">%sComparateur</a><a href="%starifs/">%sTarifs</a>' % (BASE, ic(IC_CMP), BASE, ic(IC_TARIF))
+             '<small>Les challenges de futures classés par le score Minotor</small></span></a>') % (BASE, cour('comparateur'), tuile(SF_CMP))
+    feuille = ''.join('<a href="%s%s">%s%s</a>' % (BASE, c, tuile(i), n) for k, c, n, d, i in PRODUITS)
+    feuille += '<a href="%scomparateur/">%sComparateur</a><a href="%starifs/">%sTarifs</a>' % (BASE, tuile(SF_CMP), BASE, tuile(SF_TARIF))
     return f'''<header class="nav" id="nav">
   <div class="enveloppe nav-l">
     <a class="marque" href="{ACCUEIL}" aria-label="Minotor Trading, accueil">
@@ -195,6 +207,7 @@ def laby():
 
 def gabarits(contenu):
     contenu = contenu.replace('<div class="grille"></div>', laby())
+    contenu = re.sub(r'\{\{(sf|tuile)\s+(\w+)\s*\}\}', lambda m: (sf if m.group(1) == 'sf' else tuile)(m.group(2)), contenu)
     return re.sub(r'\{\{iphone\s+([\w-]+)(?:\s+(gris|argent))?(?:\s+"([^"]*)")?\s*\}\}',
                   lambda m: iphone(m.group(1), m.group(2) or 'gris', m.group(3) or ''), contenu)
 
@@ -204,6 +217,7 @@ def page(reg, contenu):
     canon = 'https://www.minotortrading.com/' + (('vente/' + reg['chemin']) if reg['chemin'] else '')
     tete_plus = reg.get('tete', '')
     html_cls = reg.get('html', '')
+    corps = nav(reg.get('menu', '')) + '\n<main id="haut">\n' + contenu.strip() + '\n</main>\n' + PIED
     return f'''<!DOCTYPE html>
 <html lang="fr" data-base="{BASE}"{(' class="%s"' % html_cls) if html_cls else ''}>
 <head>
@@ -230,11 +244,8 @@ def page(reg, contenu):
 <link rel="stylesheet" href="{BASE}commun.css">
 {tete_plus}</head>
 <body{(' class="%s"' % reg['body']) if reg.get('body') else ''}>
-{nav(reg.get('menu', ''))}
-<main id="haut">
-{contenu.strip()}
-</main>
-{PIED}
+{sprite(corps)}
+{corps}
 <script src="{BASE}commun.js" defer></script>
 {reg.get('pied', '')}</body>
 </html>

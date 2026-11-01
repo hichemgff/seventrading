@@ -262,3 +262,22 @@ Les captures sont dans `shots/vente-<page>-<largeur>.png`.
 - Les données du comparateur public : correctifs Firestore lisibles par tous, ou un instantané.
 - La séparation public / appli.
 - `robots.txt`, `sitemap.xml`, le JSON-LD ; retirer le `noindex` le jour de la mise en ligne.
+
+## Le design de l'appli, tel quel (1er novembre 2026)
+
+Demande de l'utilisateur : « sur la page de vente tu dois reprendre le même design de l'app », « ce genre de card ça fait fade…
+nous c'est Apple… c'est pas les mêmes icônes », « même la FAQ c'est basique en design ».
+- **Les symboles** : ceux de l'appli (`JD_SF`, `outils/apple/symboles.js`, Framework7, licence MIT gardée en commentaire), lus par
+  `pages.py` (`sf()`, `tuile()`, `{{sf nom}}` et `{{tuile nom}}` dans les pages) ; chaque page n'embarque que ceux qu'elle montre
+  (`<symbol>` + `<use>`, `sprite()`). Les produits gardent le symbole du menu de l'appli (`PRODUITS`, `SF_PROD`). Plus d'icône au trait.
+- **La tuile** grise d'iOS (`.tu`, comme `.ap-tu`) : menu Produit, feuille du téléphone, cartes produit, « Aussi dans Minotor »
+  (avec le chevron), « Où que tu en sois » (les symboles des phases), « Tout, en détail ».
+- **« Tout, en détail »** (`fonctions()`) : la liste groupée des Réglages d'iOS de Mon profil (`.groupes` > `.groupe` > `.liste-ios`),
+  deux colonnes, les lignes qui arrivent une à une.
+- **La FAQ** (`faq()`, et à la main sur l'accueil et Tarifs) : le titre à gauche (collant), la liste groupée à droite, le chevron dans
+  sa pastille qui tourne, la réponse qui s'ouvre en douceur (fin de `commun.js`).
+- **Les pièces** : plus d'instrument refait à la main ; de vrais morceaux de l'appli, capturés seuls sur fond transparent en double
+  définition : `JD_DPR=2 node ../vente/extraire.mjs pieces` (depuis `outils/tests` ; `JD_DPR` est lu par `base.mjs`) écrit
+  `vente/img/piece-*.webp` — les deux cartes de l'écran d'accès (`auCartes`), le bilan, les Statistiques, la Discipline, les Objectifs,
+  Ma stratégie, le chrono des news (agenda fictif de la semaine), un post du Fil, les payouts certifiés, un parcours de Learning.
+  Une pièce large (`piece(…, large=True)`) prend toute la largeur à sa taille de l'appli (`.rangee.pleine`, le texte au-dessus).

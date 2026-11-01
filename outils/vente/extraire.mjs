@@ -11,7 +11,7 @@ const RACINE=path.resolve(S,'../..'), SORTIE=path.join(RACINE,'vente');
 const seulement=process.argv[2]; // « donnees » ou « captures »
 
 const {p,errs,fin}=await ouvrir(8460,1440,900,false);
-if(seulement!=='captures'){
+if(seulement!=='captures'&&seulement!=='pieces'){
   const d=await p.evaluate(()=>{
     const logos={}, firmes={};
     const L=cpfOffres('eval').filter(o=>cpfMarcheDe(o.f)==='futures').map(o=>{
@@ -32,7 +32,7 @@ if(seulement!=='captures'){
   fs.writeFileSync(path.join(SORTIE,'resume.json'),JSON.stringify(d));
   console.log('offres',d.offres.length,'firmes',Object.keys(d.firmes).length);
 }
-if(seulement!=='donnees'){
+if(seulement!=='donnees'&&seulement!=='pieces'){
   await installerDemo(p);
   await p.evaluate(()=>{const o=document.getElementById('login-overlay');if(o)o.style.display='none';const b=document.getElementById('boot-overlay');if(b)b.style.display='none'});
   const vues=[['accueil','home'],['comptes','dashboard'],['stats','stats'],['compta','compta-global'],['commu','commu'],['discipline','risk'],['comparateur','comparateur'],['objectifs','goals'],['coffre','payout']];
@@ -65,6 +65,50 @@ if(seulement!=='donnees'){
   // En WebP, 1440 px de large : la page de vente reste légère.
   for(const f of fs.readdirSync(path.join(SORTIE,'img')).filter(f=>f.endsWith('.png'))){
     const src=path.join(SORTIE,'img',f);execFileSync('convert',[src,'-quality','82',src.replace(/\.png$/,'.webp')]);fs.unlinkSync(src)}
+}
+// Les pièces : de vrais morceaux de l'appli, chacun seul, sur fond transparent, en double définition (vente/img/piece-*.webp).
+// Les pages de vente les montrent à la place d'instruments refaits à la main : c'est le design de l'appli, tel quel.
+// JD_DPR=2 node ../vente/extraire.mjs pieces   (JD_DPR : la double définition, lue par base.mjs)
+if(seulement==='pieces'){
+  await installerDemo(p);
+  await p.evaluate(()=>{for(const id of ['login-overlay','boot-overlay']){const o=document.getElementById(id);if(o)o.style.display='none'}});
+  // Le calendrier des annonces de la semaine qui vient (heure de Paris), pour le chrono du Mode Trading
+  const lundi=await p.evaluate(()=>{const t=parisNow();const k=t.getDay();t.setDate(t.getDate()+(k===6?2:k===0?1:0));return isoDay(t)}); // aujourd'hui, ou lundi le week-end
+  const jour=(k,h)=>{const d=new Date(lundi+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+k);return Date.parse(d.toISOString().slice(0,10)+'T'+h+':00Z')};
+  const evt=(titre,ts,impact,prevu='',prec='')=>({id:'v'+ts+titre,titre,pays:'USD',ts,impact,prevu,prec});
+  const agenda={t:Date.now(),evts:[evt('ISM Manufacturing PMI',jour(0,'15:00'),'High','49.5','49.1'),evt('JOLTS Job Openings',jour(1,'15:00'),'Medium','7.20M','7.23M'),
+    evt('ADP Non-Farm Employment Change',jour(2,'13:15'),'High','110K','89K'),evt('ISM Services PMI',jour(2,'15:00'),'High','51.0','50.8'),
+    evt('Unemployment Claims',jour(3,'13:30'),'Medium','221K','218K'),evt('Non-Farm Employment Change',jour(4,'13:30'),'High','120K','142K'),
+    evt('Unemployment Rate',jour(4,'13:30'),'High','4.3%','4.3%')],faibles:[],sem:[{de:'2000-01-01',a:'2100-12-31'}]};
+  await p.route(/\/api\/agenda/,r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(agenda)}));
+  const vues=[];
+  const piece=async(n,sel,i=0)=>{try{
+    const ok=await p.evaluate(([sel,i])=>{const e=document.querySelectorAll(sel)[i];if(!e)return false;e.scrollIntoView({block:'center'});
+      document.querySelectorAll('[data-piece-voile]').forEach(x=>{x.style.visibility='';x.removeAttribute('data-piece-voile')});
+      document.querySelectorAll('[data-piece-fond]').forEach(x=>{x.style.background='';x.style.backdropFilter='';x.removeAttribute('data-piece-fond')});
+      for(let a=e.parentElement;a;a=a.parentElement){a.setAttribute('data-piece-fond','');a.style.setProperty('background','transparent','important');a.style.setProperty('backdrop-filter','none','important')}
+      // Ce qui pourrait se voir derrière (le menu, la vue sous une fenêtre, les calques) : tout ce qui n'est ni la pièce ni l'un de
+      // ses ancêtres est masqué le temps de la vue, comme les ::before / ::after des ancêtres.
+      for(let a=e;a&&a!==document.documentElement;a=a.parentElement)for(const x of a.parentElement.children)if(x!==a){x.setAttribute('data-piece-voile','');x.style.visibility='hidden'}
+      if(!document.getElementById('piece-css')){const st=document.createElement('style');st.id='piece-css';st.textContent='[data-piece-fond]::before,[data-piece-fond]::after{display:none!important}';document.head.appendChild(st)}
+      return true},[sel,i]);
+    if(!ok){console.log('pièce absente',n);return}
+    await p.waitForTimeout(1000);const f=path.join(SORTIE,'img','piece-'+n+'.png');
+    const r=await p.evaluate(([sel,i])=>{const b=document.querySelectorAll(sel)[i].getBoundingClientRect();return {x:b.left,y:b.top,width:b.width,height:b.height}},[sel,i]);
+    await p.screenshot({path:f,omitBackground:true,clip:r,animations:'disabled'});vues.push(f);console.log('pièce',n)}catch(x){console.log('pièce',n,x.message.slice(0,90))}};
+  // Mes comptes : les deux vraies cartes de l'écran d'accès (cptCarteHTML), posées dans le cadre des cartes
+  await p.evaluate(()=>{switchView('dashboard');openPhase('challenge')});await p.waitForTimeout(2200);
+  const nb=await p.evaluate(()=>{const z=[...document.querySelectorAll('.view.active .acc-cards')].find(x=>x.offsetWidth>0);if(typeof auCartes==='function')auCartes();const h=document.getElementById('au-v-cartes');
+    const c=document.createElement('div');c.className='acc-cards';c.id='piece-cartes';c.innerHTML=[...h.querySelectorAll('.account-card')].map(x=>x.outerHTML).join('');
+    z.parentElement.insertBefore(c,z);return c.childElementCount});
+  console.log('cartes',nb);await p.waitForTimeout(1500);
+  await piece('carte-challenge','#piece-cartes .account-card',0);await piece('carte-finance','#piece-cartes .account-card',1);
+  const V=[['stats',[['stats','.st2-s-g'],['stats-salle','.st2-salle']]],['compta-global',[['bilan','.cp-bilan']]],
+    ['risk',[['discipline','.dsc-salle']]],['goals',[['objectifs','.obj-salle']]],['commu',[['post','.cm-post.a-media'],['payouts','.cm-rs.cm-top']]],['learning',[['learning','.lrn-pcc']]]];
+  for(const [v,L] of V){await p.evaluate(v=>{scrollTo(0,0);switchView(v)},v);await p.waitForTimeout(2400);for(const [n,s,i] of L){if(n==='stats')await p.evaluate(()=>document.querySelectorAll('.st2-s-mot').forEach(x=>x.style.display='none'));await piece(n,s,i||0)}}
+  await p.evaluate(()=>eqOuvrir());await p.waitForTimeout(2500);await piece('strategie','.eq-hv');await p.evaluate(()=>eqFermer());await p.waitForTimeout(800);
+  await p.evaluate(()=>mtOuvrir());await p.waitForTimeout(4500);await piece('chrono','.mt-b.mt-b-chrono');
+  for(const f of vues){execFileSync('convert',[f,'-quality','88','-define','webp:alpha-quality=100',f.replace(/\.png$/,'.webp')]);fs.unlinkSync(f)}
 }
 console.log('erreurs',errs.length,errs.slice(0,3).join(' | '));
 await fin();
