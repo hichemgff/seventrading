@@ -1155,7 +1155,7 @@ function swsVerdictHTML(D){
   else if(D.court)chip='<span class="st2-s-cmp neutre">'+st2Cap(B.prec.lib)+' : '+a2Plur(c0.n,'position')+' seulement</span>';
   else{var dN=st2DeltaR(S.net,c0.net,1,50,ST2_RD.usd);
     chip='<span class="st2-s-cmp '+(dN.etat==='mieux'||dN.etat==='moins'?dN.etat:'egal')+'"'+swsTip('<div class="a2-tt-h"><b>Face '+B.prec.aux+'</b></div><div>'+st2Cap(B.prec.lib)+' : '+st2M(c0.net,true)+' en '+a2Plur(c0.n,'position')+'.</div>')+' tabindex="0">'
-      +st2DeltaHTML(dN,ST2_F.usd)+' <small>face '+B.prec.aux+' ('+st2M(c0.net,true)+')</small></span>'}
+      +st2DeltaHTML(dN,ST2_F.usd)+' <small>'+st2PqLab('face '+B.prec.aux+' ('+st2M(c0.net,true)+')')+'</small></span>'}
   var G=!tout&&D.L0&&D.L0.length?D.L0:null;
   var anD=String(L[0].iso).slice(0,4)!==String(L[n-1].iso).slice(0,4), jd=anD?st2Jour:st2JourCourt;
   var axe='<div class="st2-s-ax" aria-hidden="true"><span>'+jd(L[0].iso)+'</span><em>1 barre = 1 position</em><span>'+jd(L[n-1].iso)+'</span></div>';
@@ -1490,7 +1490,8 @@ function swsDuoHTML(a,b,aria,fmt){
   var n=a.o.n+b.o.n, pc=n?a.o.n/n*100:0;
   var col=function(x,cls){var o=x.o, big=fmt==='r'?'<b class="'+(o.n?swsRCls(o.Rm):'')+'">'+(o.n?swsR(o.Rm):'—')+'</b>':'<b class="'+st2Sgn(o.net)+'">'+(o.n?st2M(o.net,true):'—')+'</b>';
     var sub=o.n?(fmt==='r'?'net '+st2M(o.net,true)+' · '+st2Pct(o.taux)+' gagnantes':st2Pct(o.taux)+' gagnantes · '+swsR(o.Rm)+' par position'):'aucune position';
-    return '<div class="st2-ls-c '+cls+'"'+swsTip(swsLotTip(x.lib,o))+' tabindex="0"><em><i></i>'+x.lib+' · '+o.n+'</em>'+big+'<span>'+sub+'</span></div>'};
+    // (refonte, étape 10 — cahier §4.4) sa bulle redisait la colonne (le nombre, la part de gagnantes, le net, le R) : plus de bulle
+    return '<div class="st2-ls-c '+cls+'" data-lx="non"><em><i></i>'+x.lib+' · '+o.n+'</em>'+big+'<span>'+sub+'</span></div>'};
   return '<div class="st2-ls-b" role="img" aria-label="'+a2E(aria.replace('{p}',Math.round(pc)+' %'))+'"><i class="l" style="width:'+pc.toFixed(1)+'%"></i><i class="s" style="width:'+(100-pc).toFixed(1)+'%"></i></div>'
     +'<div class="st2-ls">'+col(a,'l')+col(b,'s')+'</div>';
 }
@@ -1504,10 +1505,10 @@ function swsRubGain(D){
     st2Cel('','cible','Positions gagnantes','<b>'+S.nG+'</b><small>sur '+S.n+'</small>','',st2Pct(S.taux)+(S.nP?' · '+a2Plur(S.nP,'perdante'):''),'',
       '<div class="a2-tt-h"><b>Positions gagnantes</b></div><div>Une gagnante : un net positif, frais de la firme compris.</div>'),
     // (en dollars : « Une position en moyenne » du pupitre se lit en R)
-    st2Cel('','moy','P&amp;L moyen par position','<b class="'+st2Sgn(S.esper)+'">'+st2M(S.esper,true)+'</b>','','une sur deux fait plus de '+st2M(med,true),'',
+    st2Cel('','moy',st2PqLab('P&amp;L moyen par position'),'<b class="'+st2Sgn(S.esper)+'">'+st2M(S.esper,true)+'</b>','','une sur deux fait plus de '+st2M(med,true),'',
       '<div class="a2-tt-h"><b>P&amp;L moyen par position</b></div><div>Ton P&amp;L réalisé divisé par ton nombre de positions. En dessous, la médiane : elle ne se laisse pas tirer par une grosse position.</div>'),
-    st2Cel('','force','Meilleure position','<b class="'+st2Sgn(best.net)+'">'+st2M(best.net,true)+'</b>','',a2E(best.nom)+' · '+st2JourA(best.iso),'',swsPosTip(best)),
-    st2Cel('','fuite','Pire position','<b class="'+st2Sgn(pire.net)+'">'+st2M(pire.net,true)+'</b>','',a2E(pire.nom)+' · '+st2JourA(pire.iso),'',swsPosTip(pire))]);
+    st2Cel('','force',st2PqLab('Meilleure position'),'<b class="'+st2Sgn(best.net)+'">'+st2M(best.net,true)+'</b>','',a2E(best.nom)+' · '+st2JourA(best.iso),'',swsPosTip(best)),
+    st2Cel('','fuite',st2PqLab('Pire position'),'<b class="'+st2Sgn(pire.net)+'">'+st2M(pire.net,true)+'</b>','',a2E(pire.nom)+' · '+st2JourA(pire.iso),'',swsPosTip(pire))]);
   return swsRub(D,'gain','',ks+'<div class="st2-blocs">'+swsCourbeBloc(D)+'<div class="st2-duo">'+swsDistBloc(D)+swsReguBloc(D)+'</div></div>');
 }
 // La courbe : le cumul position après position, ou les barres par semaine, par mois.
@@ -1677,7 +1678,7 @@ function swsEquationBloc(D){
   // (mode, cahier §8 : 'neutre' pour les termes de l'équation — la perte moyenne s'y écrit en positif —, 'argent' pour son résultat)
   var dJ=function(cle,sens,pl,rd,fmt,mode){if((tout&&!c)||tait)return '';var d=st2DeltaR(c?c[cle]:null,c0?c0[cle]:null,sens,pl,rd,D.court);return st2DeltaHTML(d,fmt,mode)};
   var fR=function(d){return (d>0?'+':'−')+swsRa(d)}, rd1=function(v){return Math.round(v*10)/10};
-  var terme=function(lab,val,cls,dl,tip){return '<div class="st2-eq-t"'+swsTip(tip)+' tabindex="0"><em>'+lab+'</em><b class="'+(cls||'')+'">'+val+'</b><span class="st2-dl">'+(dl?st2Nw(dl):'&nbsp;')+'</span></div>'};
+  var terme=function(lab,val,cls,dl,tip){return '<div class="st2-eq-t"'+swsTip(tip)+' tabindex="0"><em>'+st2PqLab(lab)+'</em><b class="'+(cls||'')+'">'+val+'</b><span class="st2-dl">'+(dl?st2Nw(dl):'&nbsp;')+'</span></div>'};
   var z=S.nR-S.nRG-S.nRP;
   var eq='<div class="st2-eqn" role="group" aria-label="'+a2E('Une position en moyenne : '+st2Pct(S.pG)+' × '+swsRa(S.gR)+' − '+st2Pct(S.pP)+' × '+swsRa(S.pR)+' = '+swsR(S.esp))+'">'
     +terme('Au-dessus de 0 R',st2Pct(S.pG),'',dJ('pG',1,2,ST2_RD.pct,ST2_F.pct,'neutre'),'<div class="a2-tt-h"><b>Au-dessus de 0 R</b></div><div>'+S.nRG+' position'+(S.nRG>1?'s':'')+' sur '+S.nR+' finissent au-dessus de leur prix d’entrée.</div>')
@@ -1688,7 +1689,7 @@ function swsEquationBloc(D){
     +'<i class="st2-eq-o" aria-hidden="true">×</i>'
     +terme('Perte moyenne',S.pR!=null?swsRa(S.pR):'—','st2-dn',dJ('pR',-1,0.1,rd1,fR,'neutre'),'<div class="a2-tt-h"><b>Perte moyenne</b></div><div>Ce que coûte en moyenne une position perdante, en multiples de son risque de départ. Plus bas, c’est mieux : 1 R, c’est le stop de départ.</div>')
     +'<i class="st2-eq-o eg" aria-hidden="true">=</i>'
-    +'<div class="st2-eq-t st2-eq-r"'+swsTip('<div class="a2-tt-h"><b>Une position en moyenne</b></div><div>La moyenne des R de tes positions : ce que vaut une position, en multiples de ce qu’elle risquait.</div>')+' tabindex="0"><em>Une position en moyenne</em><b class="'+swsRCls(S.esp)+'">'+swsR(S.esp)+'</b><span class="st2-dl">'+(dJ('esp',1,0.1,rd1,fR,'argent')||'&nbsp;')+'</span></div>'
+    +'<div class="st2-eq-t st2-eq-r"'+swsTip('<div class="a2-tt-h"><b>Une position en moyenne</b></div><div>La moyenne des R de tes positions : ce que vaut une position, en multiples de ce qu’elle risquait.</div>')+' tabindex="0"><em>'+st2PqLab('Une position en moyenne')+'</em><b class="'+swsRCls(S.esp)+'">'+swsR(S.esp)+'</b><span class="st2-dl">'+(dJ('esp',1,0.1,rd1,fR,'argent')||'&nbsp;')+'</span></div>'
     +'</div>';
   var lec, lecX=[], r=S.taux!=null?S.taux/100:null;
   if(S.eq==null)lec=S.pR==null?'Aucune position sous 0 R '+D.B.sur+' : tout ce qui est gagné reste.':'Aucune position au-dessus de 0 R '+D.B.sur+'.';
@@ -1703,11 +1704,11 @@ function swsEquationBloc(D){
   g.push(st2JaugeHTML({lib:'Positions gagnantes',ico:'cible',ton:S.eq!=null&&S.taux<S.eq?'dn':'up',f:(S.taux||0)/100,cran:S.eq!=null?S.eq/100:null,
     bornes:['0 %','100 %'],lab:S.eq!=null?st2Pct(S.eq):'',val:st2Pct(S.taux),sub:S.eq!=null?st2Pct(S.eq)+' pour ne pas perdre':'aucune perte à compenser',
     tip:'<div class="a2-tt-h"><b>Positions gagnantes · '+st2Pct(S.taux)+'</b></div><div>'+(S.eq!=null?'Pour ne pas perdre (le cran orange) : 1 ÷ (1 + '+swsRa(S.gR)+' ÷ '+swsRa(S.pR)+') = '+st2Pct(S.eq)+'.':'Sans perte en R, aucune part de gagnantes à tenir.')+'</div>'}));
-  g.push(st2JaugeHTML({lib:'Gain / perte moyens en R',ico:'ratio',ton:ra!=null&&(ra===Infinity||(raEq!=null&&ra>=raEq))?'up':'dn',f:ra===Infinity?1:ra==null?0:Math.min(1,ra/3),cran:raEq!=null?Math.min(1,raEq/3):null,
+  g.push(st2JaugeHTML({lib:st2PqLab('Gain / perte moyens en R'),ico:'ratio',ton:ra!=null&&(ra===Infinity||(raEq!=null&&ra>=raEq))?'up':'dn',f:ra===Infinity?1:ra==null?0:Math.min(1,ra/3),cran:raEq!=null?Math.min(1,raEq/3):null,
     bornes:['0','3 et plus'],lab:raEq!=null?st2Nb(raEq,2):'',val:st2Pf(ra),sub:raEq!=null?'il en faut '+st2Nb(raEq,2)+' avec tes gagnantes':'gain moyen ÷ perte moyenne',
     tip:'<div class="a2-tt-h"><b>Gain / perte moyens · '+st2Pf(ra)+'</b></div><div>Une gagnante rapporte en moyenne '+swsRa(S.gR)+', une perdante coûte '+swsRa(S.pR)+'.'+(raEq!=null?' Avec '+st2Pct(S.taux)+' de gagnantes, il en faut '+st2Nb(raEq,2)+' pour ne pas perdre (le cran orange).':'')+'</div>'}));
   var pf=S.pf;
-  g.push(st2JaugeHTML({lib:'Profit factor',ico:'balance',ton:pf==null?'dn':pf===Infinity||pf>=1.5?'up':pf>=1?'eq':'dn',f:pf===Infinity?1:pf==null?0:Math.min(1,pf/3),cran:1/3,
+  g.push(st2JaugeHTML({lib:st2PqLab('Profit factor'),ico:'balance',ton:pf==null?'dn':pf===Infinity||pf>=1.5?'up':pf>=1?'eq':'dn',f:pf===Infinity?1:pf==null?0:Math.min(1,pf/3),cran:1/3,
     bornes:['0','3 et plus'],lab:'1',val:st2Pf(pf),sub:st2M(S.gains)+' gagnés · '+st2M(Math.abs(S.pertes))+' perdus',
     tip:'<div class="a2-tt-h"><b>Profit factor · '+st2Pf(pf)+'</b></div><div>Les gains divisés par les pertes, en dollars. Sous 1, tu perds ; au-delà de 1,5, c’est solide.</div>'}));
   g=g.map(function(x,i){return x.replace('style="--i:0"','style="--i:'+i+'"')});
@@ -1843,7 +1844,7 @@ function swsBougeBloc(D){
   else{lec=a2Plur(M.length,'position')+' au stop déplacé'+(pm?', dont <b>'+pm+' au point mort</b>':'')+'.';
     lecSr='Stop déplacé : '+swsR(oM.Rm)+' par position ; stop jamais déplacé : '+swsR(oO.Rm)+'.'}
   var det=M.length?'<div class="sws-lst">'+M.map(function(x){var p=x.p, s0=swNum(+p.stop0)?+p.stop0:null;
-    return '<div class="sws-li"'+swsTip(swsPosTip(x))+' tabindex="0"><span class="sws-li-t"><b>'+a2E(swsPosLib(x))+'</b><em>'+st2JourA(x.iso)+' · stop '+(s0!=null?swPx(s0,p.sym):'—')+' → '+swPx(+p.stop,p.sym)+(swsAuPointMort(x)?' (point mort)':'')+'</em></span>'
+    return '<div class="sws-li"'+swsTip(swsPosTip(x))+' tabindex="0"><span class="sws-li-t"><b>'+st2PqLab(a2E(swsPosLib(x)))+'</b><em>'+st2JourA(x.iso)+' · stop '+(s0!=null?swPx(s0,p.sym):'—')+' → '+swPx(+p.stop,p.sym)+(swsAuPointMort(x)?' (point mort)':'')+'</em></span>'
       +'<b class="'+swsRCls(x.R)+'">'+swsR(x.R)+'</b><b class="'+st2Sgn(x.net)+'">'+st2M(x.net,true)+'</b></div>'}).join('')+'</div>':'';
   return swsBlocHTML({id:'sws-b-bouge',ico:'bouge',titre:'Tes stops déplacés',lec:lec,lecSr:lecSr,
     lecX:'Un stop déplacé : remonté au point mort, rapproché ou éloigné après l’entrée (l’historique de la position). Le R se lit toujours sur le stop de départ.',
@@ -1880,7 +1881,7 @@ function swsCourirBloc(D){
   else{lec='<b>'+a2Plur(W.L.length,'gagnante')+' sortie'+(W.L.length>1?'s':'')+' à la main</b> avant la première cible : il restait <b>'+swsRa(W.R)+'</b> jusqu’à elle (environ '+st2M(W.usd)+').'}
   var corps=W.L.length?'<div class="sws-lst sws-lc">'+W.L.map(function(o){var x=o.x, p=x.p, f=Math.max(0,Math.min(1,o.Rc?x.R/o.Rc:0));
     return '<div class="sws-li"'+swsTip(swsPosTip(x,'<div>Première cible '+swPx(o.c1,p.sym)+(o.Rc!=null?' ('+swsR(o.Rc)+')':'')+' · il restait '+swsRa(o.R)+', environ '+st2M(o.usd)+'</div>'))+' tabindex="0">'
-      +'<span class="sws-li-t"><b>'+a2E(swsPosLib(x))+'</b><em>'+st2JourA(x.iso)+' · sortie '+swsR(x.R)+(o.Rc!=null?' sur '+swsRa(o.Rc)+' visés':'')+'</em></span>'
+      +'<span class="sws-li-t"><b>'+st2PqLab(a2E(swsPosLib(x)))+'</b><em>'+st2JourA(x.iso)+' · sortie '+swsR(x.R)+(o.Rc!=null?' sur '+swsRa(o.Rc)+' visés':'')+'</em></span>'
       +'<span class="sws-li-p" aria-hidden="true">'+(typeof apProg==='function'?apProg(f,{t:'pos',h:8}):'')+'</span>'
       +'<b class="sws-li-v">'+swsRa(o.R)+'</b><em class="sws-li-e">'+st2M(o.usd)+' laissés</em></div>'}).join('')+'</div>':'';
   return swsBlocHTML({id:'sws-b-courir',ico:'courir',titre:'Laisser courir',lec:lec,lecSr:lecSr,
@@ -1914,7 +1915,7 @@ function swsLigneCompte(o,mx,firme){
   var tip='<div class="a2-tt-h">'+(o.firme?a2Logo(o.firme):'')+'<b>'+a2E(o.lib)+'</b></div><div>'+a2Plur(o.n,'position')+' · '+st2Pct(o.taux)+' gagnantes · '+swsR(o.Rm)+' par position</div>'
     +'<div>Net <b class="'+st2Sgn(o.net)+'">'+st2M(o.net,true)+'</b>'+(o.hors?'':' · frais payés '+st2M(o.frais))+'</div>'+(o.hors?'<em>Une position hors compte compte avec son brut.</em>':'<em>Le net de chaque position sur ce compte, frais de la firme compris.</em>');
   return '<div class="st2-pf-r sws-cr"'+swsTip(tip)+' tabindex="0">'+logo
-    +'<span class="st2-pf-n"><b>'+a2E(o.lib)+'</b><em>'+sous+'</em></span>'
+    +'<span class="st2-pf-n"><b>'+st2PqLab(a2E(o.lib))+'</b><em>'+sous+'</em></span>'
     +'<span class="st2-pf-b">'+bar+'<em>'+st2Pct(o.taux)+' gagnantes · '+swsR(o.Rm)+' par position</em></span>'
     +'<span class="st2-pf-t"><b class="'+st2Sgn(o.net)+'">'+(mob?st2Ks(o.net):st2M(o.net,true))+'</b><em>net</em></span>'
     +'<span class="st2-pf-a"><b>'+(o.hors?'—':st2M(o.frais))+'</b><em>frais payés</em></span></div>';

@@ -10,7 +10,8 @@
 //   liseré      un trait coloré sur le bord d'une carte (pseudo-élément ou bordure d'un seul côté) ;
 //   crans       un anneau à crans (une vingtaine de traits ou plus dans un même svg, ou des éléments « cran ») ;
 //   translucide une marque de graphique, une barre ou une piste colorée translucide, en pointillés ou hachurée ;
-//   filigrane   un grand texte décoratif posé dans une carte (mot géant, numéro en filigrane) ;
+//   filigrane   un grand texte décoratif posé dans une carte (mot géant, numéro en filigrane) — sauf le mot géant du pupitre
+//               (…-s-mot : le seul que permet CLAUDE.md), qui n'est relevé que s'il y en a un second dans la vue ;
 //   icone       une icône dessinée au trait qui n'est pas passée aux symboles façon SF Symbols.
 // Sans rien à signaler : « OK ». Le détail va dans shots/apple.json.
 import fs from 'fs';
@@ -178,7 +179,7 @@ for(const [nom,js] of etats){
       const c=cl(e).slice(0,3).join('.');let a=e.parentElement;while(a&&!cl(a).length&&!a.id)a=a.parentElement;
       const pa=a?(a.id&&!/\d{2}/.test(a.id)?'#'+a.id:'.'+(cl(a)[0]||'')):'';
       return (pa?pa+' > ':'')+e.tagName.toLowerCase()+(c?'.'+c:'')};
-    const o={},ech={};
+    const o={},ech={}, mg=[];
     const note=(cat,e,quoi,txt)=>{const k=cat+' · '+hote(e)+' '+nomDe(e)+'  ['+quoi+']';o[k]=(o[k]||0)+1;if(!ech[k])ech[k]=(txt||'').slice(0,40)};
     const ownTxt=e=>[...e.childNodes].filter(n=>n.nodeType===3).map(n=>n.nodeValue).join('').trim();
     const GAIN=/[▲↑+∞]|\d|validé|payé|gagn|positi|réussi|atteint|avance|respect|vert|tenu|parfait|rentable|hausse|au-dessus/i;
@@ -258,10 +259,14 @@ for(const [nom,js] of etats){
       // filigrane : un grand texte décoratif dans une carte
       const fs=parseFloat(s.fontSize)||0;
       if(fs>=52&&txt&&txt.length>=2){const fc=prem(s.webkitTextFillColor)||c;const pale=(fc&&fc.a<=.22)||/transparent/.test(s.webkitTextFillColor)||(+s.opacity<.35);
-        if(pale)note('filigrane',e,'mot géant '+Math.round(fs)+' px',txt)}
+        // (statistiques, refonte, étape 10) le mot géant du pupitre (st2-s-mot, stm-s-mot, adm-s-mot…) est le seul que permet
+        // CLAUDE.md (« un seul mot géant par page, dans le pupitre du haut ») : il n'est pas un filigrane ; un second dans la
+        // même vue l'est (relevé après le parcours, « second mot géant »)
+        if(pale){if([...e.classList].some(c=>/(^|-)s-mot$/.test(c)))mg.push([e,Math.round(fs),txt]);else note('filigrane',e,'mot géant '+Math.round(fs)+' px',txt)}}
       // crans en éléments HTML
       if(e.children.length>=12){const k=[...e.children].filter(x=>/cran|tick|cr\b/i.test(x.className&&x.className.baseVal==null?x.className:'')).length;if(k>=12)note('crans',e,k+' crans','')}
     });
+    if(mg.length>1)mg.slice(1).forEach(([e,fs,txt])=>note('filigrane',e,'second mot géant '+fs+' px',txt));
     // crans en svg : beaucoup de traits dans un même dessin rond
     document.querySelectorAll('svg').forEach(sv=>{if(sv.closest(exclu))return;const V=vis(sv);if(!V)return;
       const L=sv.querySelectorAll('line').length,P=[...sv.querySelectorAll('path,rect')].filter(x=>{try{const b=x.getBBox();return b.width<6&&b.height<10&&b.width*b.height>0}catch(e){return false}}).length;

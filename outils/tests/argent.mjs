@@ -188,7 +188,10 @@ const Sw=await p.evaluate(()=>{const d=getUserData(), f=jdFiltreLignes('swing',d
   const pay=P.reduce((s,r)=>s+(+r.amount||0),0), dep=E.reduce((s,r)=>s+(+r.price||0),0);
   const s=document.getElementById('sws-argent'), A=swsArg(window._swsD);
   return {sec:!!s,pay,dep,A:A&&[A.pay,A.dep],k:s?[...s.querySelectorAll('.st2-rub-ks>.st2-k dd')].map(x=>x.textContent.trim()):[],
-    quoi:(document.querySelector('#sws-b-poche .st2-dv-l>span')||{}).textContent||'',nav:[...document.querySelectorAll('#sws .st2-nav [data-nav]')].map(b=>b.getAttribute('data-nav')).join(),
+    quoi:(document.querySelector('#sws-b-poche .st2-dv-l>span')||{}).textContent||'',
+    // (au téléphone, le sommaire du Swing est une feuille que sa rangée collée ouvre — étape 9 de la refonte ; lue ici à défaut des boutons)
+    nav:(()=>{const n=[...document.querySelectorAll('#sws .st2-nav [data-nav]')];if(n.length)return n.map(b=>b.getAttribute('data-nav')).join();
+      const b=document.querySelector('#sws .sws-dk-somm');if(!b)return '';swsPopOuvrir(b,'somm');const l=[...document.querySelectorAll('#sws-pop [data-nav]')].map(x=>x.getAttribute('data-nav')).join();swsPopFermer();return l})(),
     tous:d.accounting.payouts.length+d.accounting.expenses.length,sw:P.length+E.length}});
 ok(Sw.sec&&Sw.A&&Math.abs(Sw.A[0]-Sw.pay)<0.01&&Math.abs(Sw.A[1]-Sw.dep)<0.01,'Swing : les lignes du swing seulement ($'+Sw.pay+' reçus, $'+Sw.dep+' dépensés, '+Sw.sw+' lignes sur '+Sw.tous+')');
 ok(Sw.quoi==='Tes positions'&&/verdict,gain,argent,edge/.test(Sw.nav),'« Tes positions » face à ta poche ; « Argent réel » dans le sommaire après « Résultat »');

@@ -179,3 +179,9 @@
 }
 html.v2-calme #sws .sws-hi-z i{animation:none!important}
 html.v2-calme #sws .st2-dock.sws-dk2.sws-cache{transform:none;opacity:1;pointer-events:auto}
+@media (max-width:640px){
+/* (refonte, étape 10 — cahier §1, n° 6 et §7.3) Au téléphone, plus rien sous 11 px dans le Swing non plus : les axes des graphiques,
+   la légende du pupitre, les libellés de Tes payouts et des jauges de l'équation, les parts de « Où va ton argent ». (Le commentaire
+   reste dans le bloc : précédé d'un commentaire, un @media serait lu comme une seule règle par clair.py.) */
+  #sws :is(.st2-s-ax>em,.st2-co-gy>span,.st2-dg-y>span,.sta-mini dt>span,.sta-n>b small,.st2-ja-e>span){font-size:11px}
+}

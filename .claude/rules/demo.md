@@ -137,9 +137,9 @@ neuf, aucun succès, les états vides qui le disent).
 
 ### Les Statistiques et le Calendrier, en Réel ou en Démo (`outils/demo/dm-stats.*`, `dm-kal.*`)
 
-- **Le sélecteur « Réel · Démo »** (`jdMondeSegHTML('stats')`, `jdMondeSegHTML('kal')`) : dans les Statistiques, dans la barre
-  collée devant la période (`.st2-b2` : le sélecteur puis le rail ; en Swing, `.sws-b2`) ; au téléphone, dans l'en-tête sous le
-  titre, sur toute la largeur (`.st2-tete-m`, `.sws-tete`, 40 px) ; dans la page vierge, à droite du titre. Dans le Calendrier, en
+- **Le sélecteur « Réel · Démo »** (`jdMondeSegHTML('stats')`, `jdMondeSegHTML('kal')`) : dans les Statistiques, dans l'en-tête de la
+  page depuis la refonte (`st2MondeSeg` → `.st2-monde`, à droite du titre à l'ordinateur ; au téléphone, l'en-tête défile avec la page ;
+  en Swing, `swsMondeSeg` → `.sws-monde`) ; dans la page vierge, à droite du titre. Dans le Calendrier, en
   tête de la barre devant la mesure (`.kal-bg>.jd-monde`, toute la largeur et 40 px sous 760 px). `JD_MONDE_RENDU.stats` redessine
   comme un changement de période (`stEntree=2`, « Un mois » et la liste des comptes refermés) ; `JD_MONDE_RENDU.kal` redessine le
   calendrier, le panneau ouvert compris.
@@ -152,6 +152,11 @@ neuf, aucun succès, les états vides qui le disent).
     démo »), « Démo » / « compte démo » dans la constance, la durée de vie et les tailles, `st2FirmesDemoBloc` (validés · cramés · en
     cours, le trading, sans argent) ; une barre démo ouvre le calendrier en démo (`kalDepuisAccueil(iso, st2Monde())`) ; la page
     vierge démo.
+  - La refonte des Statistiques (31 octobre 2026, note `stats`) : la vue démo suit « Mes trades » tout entière (six parties, sans Argent
+    réel ni « Dans ta poche ») ; **le filtre des comptes démo** (`ST2.porteeD`, à part de `ST2.portee` : « Tous tes comptes démo », ses
+    firmes s'il y en a deux, ses comptes — pas de phase ; la liste ne propose aucun compte réel) ; **la légende de la carte sans payout**
+    (« • un compte validé ou cramé ce jour-là ») ; Par prop firm et ses lignes portent le ⓘ comme en réel. `demostats.mjs` passe en
+    Scalping et en Swing ; `dm-stats.*` n'a rien eu à changer.
   - Swing : `swsMonde`, `swsListe(…, monde)` → `swgFermees(d, {monde})`, le filtre des comptes du monde (`swsOptions`, gardé à
     part : `SWS.kD`).
 - **Calendrier** : `kalMonde`, `kalPorteeDe(monde, A)`, `kalJours(de, a, arg, monde)`. En démo : le P&L et les jalons des comptes

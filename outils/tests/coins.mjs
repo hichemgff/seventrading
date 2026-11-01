@@ -89,7 +89,9 @@ const nids=new Set();
 for(const v of vues){
   await ferme(); await p.evaluate(v=>{try{switchView(v)}catch(e){}},v); await p.waitForTimeout(700);
   (await p.evaluate(()=>{
-    const carte=e=>{const s=getComputedStyle(e);const bg=!/rgba\([^)]*,\s*0\)$|transparent/.test(s.backgroundColor)||s.backgroundImage!=='none';const b=parseFloat(s.borderTopWidth)>0&&!/, 0\)$/.test(s.borderTopColor);return (bg||b)&&e.getBoundingClientRect().width>60};
+    // (statistiques, refonte, étape 10) un cadre : un fond, ou une bordure sur trois côtés au moins — un filet seul en haut sépare
+    // deux blocs (les parties « à plat » des statistiques au téléphone), il n'habille pas une carte
+    const carte=e=>{const s=getComputedStyle(e);const bg=!/rgba\([^)]*,\s*0\)$|transparent/.test(s.backgroundColor)||s.backgroundImage!=='none';const b=['Top','Right','Bottom','Left'].filter(k=>parseFloat(s['border'+k+'Width'])>0&&!/, 0\)$/.test(s['border'+k+'Color'])).length>=3;return (bg||b)&&e.getBoundingClientRect().width>60};
     const out=[];
     document.querySelectorAll('.view.active *').forEach(e=>{
       if(!e.getClientRects().length||!carte(e)||e.closest('.st-bar,.hacc-bar,.cyc-tabs,.pf2-gam,.sf-post,.acc-seg,.cpf-tabs,.acc-target-bar,.per-bar,.mc-card,.sf-av,.cpf-range-t,.cpf-adm-sec,.sv-m,.cpx-tl-b,.cpx-ctr-b,.cpx-fm-r,.cpx-fr-l,.cpx-sty-r,.cpx-lec-j,.cpx-cw-bar,.cpt-pst-r,.st2-ja-r,.a2-ca-dd,.st2-dk-r,.stm-dk-r')||e.tagName==='SPAN')return;

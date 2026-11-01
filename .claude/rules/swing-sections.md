@@ -117,6 +117,9 @@ analyses ne comptent plus les séances swing des comptes (voir « Les comptes en
       du Swing dans `ST2_DEF` sans forme, leurs formes dans `SWS_DEF_F` — « R » avec son nombre, « +1,3 R » — : R, P&L réalisé,
       profit factor, positions gagnantes, pour ne pas perdre, plus grosse baisse, edge, longs / shorts, thèse, invalidation, tenue,
       point mort, payout, dans ta poche) ; le ⓘ dans chaque titre qui porte une explication, le verdict et le chiffre du coach.
+      Depuis l'étape 10, aussi après le libellé de chaque tuile, ligne, terme de l'équation et jauge dont la bulle explique un
+      chiffre (`st2PqI`), et de chaque chiffre de son Argent réel et de Tes payouts ; les colonnes d'un duo (`swsDuoHTML`) n'ont plus
+      de bulle (elle redisait la colonne) ; seules les colonnes de « Tes positions, en R » (un graphique) en gardent une sans signe.
     - **Les bulles** (`swsBrancher`, le geste de `st2Brancher`) : plus de minuterie au doigt, toucher ailleurs, défiler ou Échap
       ferme ; le second toucher, un clic sur le mot ou Entrée ouvre la fiche (`dicoOuvrir`) ; au téléphone, 14 px sur min(320 px,
       écran − 32 px).
@@ -126,6 +129,8 @@ analyses ne comptent plus les séances swing des comptes (voir « Les comptes en
       `#sws-pop`, `swsPopChoix`) ; elle s'efface quand on lit vers le bas (`.sws-cache`, `swsDockSuivre`, `SWS_DK`), revient en
       remontant, en haut, feuille ouverte et pendant le défilement du sommaire ; reste en mouvement réduit. Plus de rail dans la
       barre. L'équation garde ses règles du téléphone dans `sw-stats.css` (la règle `.st2-eq-o` de « Mes trades » part au §7.4).
+      Plus rien sous 11 px (étape 10, `sw-stats.css`) : les axes, la légende du pupitre, les libellés de Tes payouts et des jauges,
+      les parts de « Où va ton argent ».
   - **Les rubriques** : Résultat (courbe par position, semaine ou mois ; tes positions, en R ; régularité semaine par semaine ;
     meilleure et pire), **Argent réel** (`swsRubArgent`, la rubrique de « Mes trades » — voir plus bas — sur les lignes de la
     comptabilité du swing, `staFiltreMode(d,'swing')`, et sur le compte choisi dans le filtre, `staFiltreCompte` : un payout groupé y

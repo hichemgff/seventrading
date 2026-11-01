@@ -1224,7 +1224,8 @@ if(MOB){
 }
 const cov30=await p.evaluate(()=>document.querySelector('#st2-verdict .st2-cov').textContent);
 await choisirPer('mois');await p.waitForTimeout(1200);
-const pm=await p.evaluate(()=>{const D=window._st2D, L=st2CarteDonnees(D).L.filter(r=>r.n).map(r=>r.lundi), s=document.querySelector('#st2-semaine p.st2-lec');
+// (le 1er du mois, « Ce mois » n'a encore aucune séance : la carte n'a pas de données, Ta semaine non plus — refonte, étape 10)
+const pm=await p.evaluate(()=>{const D=window._st2D, C=st2CarteDonnees(D), L=C?C.L.filter(r=>r.n).map(r=>r.lundi):[], s=document.querySelector('#st2-semaine p.st2-lec');
   return {cov:document.querySelector('#st2-verdict .st2-cov').textContent,sec:!!document.getElementById('st2-edge'),mot:(document.querySelector('#st2-verdict .st2-s-mot')||{}).textContent,
   rep:document.querySelector('#st2-edge p.st2-rep').textContent,att:window.__txt(st2RubVerdict(D,'edge').rep),
   sem:!L.length?!s:!!s&&window.__vis(s).trim()==='Semaine du '+st2JourCourt(L[L.length-1])&&rapSem===st2SemDec(L[L.length-1])}});

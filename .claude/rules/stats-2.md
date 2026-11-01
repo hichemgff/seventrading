@@ -5,8 +5,10 @@ paths:
 ---
 # Les statistiques (suite)
 
-Suite de la note `stats` (pleine : 40 000 caractères), mêmes chemins : elle se charge avec elle. La refonte de « Mes trades »
-(cahier des charges en dix étapes) continue ici à partir de l'étape 4.
+Suite de la note `stats`, mêmes chemins : elle se charge avec elle. La note `stats` dit la page telle qu'elle est, thème par thème ;
+celle-ci garde le détail de chaque pièce, étape par étape de la refonte (cahier des charges en dix étapes, 31 octobre 2026) : les mots
+et les couleurs (4), les deux signes et le geste des bulles (5), le filtre (6), le téléphone (7), le Swing et la Démo (9), puis la fin
+de la refonte (10) : aucune bulle sans signe, le clair des `@media`, la batterie et le tableau des critères.
 
 ### Les mots et les couleurs (refonte, étape 4 — 31 octobre 2026)
 
@@ -97,8 +99,8 @@ gris `#8E8E93`, 15 px, `aria-hidden`) = « une explication derrière ce titre »
 - `outils/apprendre/survol.js` : `LX_HORS` ajoute `[data-def]` — jamais deux soulignés l'un sur l'autre ; le survol garde, à la
   souris, les autres termes du lexique (« challenges », « financés »… : même dessin, même sens).
 - **Mesure** (données de `stats2.mjs`, rangs fermés, à 1 440) : 6 943 px, 13 blocs ouverts, 12 graphiques, 7 900 caractères (rien de
-  plus en vue) ; 32 termes soulignés, 19 ⓘ ; 31 bulles de lecture restent sans signe (tuiles, lignes, maillons de « Du brut au net »,
-  colonnes : le critère final du cahier, « aucune bulle sans signe », est à trancher à l'étape 10).
+  plus en vue) ; 32 termes soulignés, 19 ⓘ ; 31 bulles de lecture restaient sans signe (tuiles, lignes, maillons de « Du brut au net »,
+  colonnes) : tranché à l'étape 10, plus bas.
 - Tests : `stats2.mjs` (8 ter — à l'arrivée : chaque terme en vue souligné une fois par partie, chaque explication avec son ⓘ, les
   soulignés bien formés, rien de focusable dans un bouton, les bulles ≤ 280 caractères, les quatre libellés du pupitre en pointillés
   calculés, plus de `setTimeout` dans `st2Brancher`, `LX_HORS` ; au doigt : la bulle encore là après 5,2 s, le second toucher →
@@ -233,7 +235,7 @@ et la mise à plat du téléphone (`#st2.st2-mt …`) ne changent jamais le Swin
 - **Le mode clair** : `clair.py` (`regles()`) lit mal un `@media` précédé d'un commentaire (le prélude commence par « /* » : le groupe
   est lu comme une règle, ses jumelles se perdent ou s'égarent — une règle fantôme avait blanchi le montant de l'équation). Les
   commentaires des blocs du téléphone sont donc **à l'intérieur** de leur `@media` ; la règle du mouvement réduit sépare le grand
-  commentaire de la section de son premier bloc.
+  commentaire de la section de son premier bloc. (Étape 10 : les autres blocs des statistiques aussi, voir plus bas.)
 - **Mesure** (données de `stats2.mjs`, rangs fermés) : à 390, la page passe de 10 948 à 9 959 px, 9,5 % des caractères en vue à 12 px
   ou moins (40,6 % avant), aucun sous 11 px, aucun rail qui défile ; à 360, 10 405 px ; 1 440 inchangé (6 936 px).
 - Tests : `stats2.mjs` (`MOB`, `feuille`, `allerPartie`, `choisirPer`, `perOn`, `ouvrirMois` : au téléphone, la rangée collée et ses
@@ -260,3 +262,70 @@ la rangée collée d'une ligne au téléphone (le détail : note `swing-sections
   dans sa bulle) : leurs règles en `#st2` valent pour `#sws` (`swsStyles`) — les changer change le Swing.
 - `#st2 .st2-eq-o{display:none}` (le §7.4 la retire) : le Swing a désormais la sienne dans `sw-stats.css`.
 - **La Démo** : le même code ; `dm-stats.*` n'a rien eu à changer ; `demostats.mjs` passe en Scalping et en Swing.
+
+### La fin de la refonte (étape 10 — 31 octobre et 1er novembre 2026)
+
+- **Aucune bulle sans signe** (cahier §4.4, critère final). La règle : une bulle n'existe que si elle dit autre chose que ce qui est en
+  vue ; elle porte alors un signe — **le souligné** si elle définit le mot de son libellé, **le ⓘ** si elle explique un chiffre (sa date
+  entière, son échantillon, son calcul). `st2PqI()` : le ⓘ d'un libellé (`svg.st2-pq.st2-pq-i`, 14 px, `#8E8E93`, plus clair au survol ou
+  au focus de sa cible) ; `st2DefTip(id, tip)` : la bulle d'une cible dont le libellé se souligne (`st2Def(id, lab, true)` : le titre, la
+  définition, puis la lecture — comme `st2Cel(…, def)`). Nouveaux termes de `ST2_DEF`, **sans forme `f`** (la passe ne les cherche pas
+  ailleurs) : `lies` (comptes linkés), `depenses`, `rythme`, `frais`, `sansreleve`, `contrats`, `duree`, `arret` (« La règle d'arrêt »),
+  `cpi`, `ppi`, `nfp`, `fomc` (leurs fiches du dictionnaire).
+  - **Soulignés** : « comptes linkés » de la couverture ; Jour moyen (`moyennej`) ; Sur tes comptes (`pnl`) et Dépenses ; Rythme (Tes
+    payouts) ; les maillons de « Du brut au net » — Brut (`brut`, qui quitte la conclusion « … de ton brut »), Frais, Séances sans relevé,
+    P&L de la période (`pnl`) — ; Contrats, Contrats par trade (`taille`) et Durée moyenne (« Tes trades en chiffres ») ; La règle
+    d'arrêt ; le sigle de chaque puce des jours d'annonce.
+  - **ⓘ** : l'écart du pupitre à la période d'avant ; Meilleur jour, Pire jour ; les trois chiffres de Ta semaine ; chaque ligne de Par prop
+    firm (aussi en Démo) ; Le plus gros, Le dernier ; les deux produits de l'équation ; « = … sur tes trades relevés » ; le meilleur et le
+    pire trade ; « heures de Paris » ; le meilleur et le pire quart d'heure, Ton premier trade ; les lignes de « combien de temps tient un
+    compte » et les puces de « par taille ».
+  - **Plus de bulle** (elle redisait la tuile ou la colonne) : Payouts et Moyenne de Tes payouts, Jours tradés, les deux colonnes de tes
+    horaires de la Discipline ; plus de focus, et `data-lx="non"` (le dictionnaire au survol ne souligne pas un terme défini juste à côté).
+  - **Le Swing** (cahier §11.2) : le ⓘ sur l'écart du pupitre, les tuiles de Résultat, les termes de l'équation et ses deux jauges (gain /
+    perte moyens, profit factor), les lignes d'une position, de Par compte et de Par prop firm, les chiffres de son Argent réel et les six
+    de Tes payouts (`argent.js`, `pre` ≠ `'st2'`) ; les colonnes d'un duo (`swsDuoHTML`) perdent leur bulle, qui redisait la colonne. Seules
+    les colonnes de son histogramme (« Tes positions, en R ») gardent une bulle sans signe : des colonnes de graphique, comme les barres et
+    les cases de « Mes trades ». **Au téléphone, rien sous 11 px dans le Swing non plus** (`sw-stats.css`) : ses axes, la légende du
+    pupitre, les libellés de Tes payouts et des jauges, les parts de « Où va ton argent ».
+- **Le clair des `@media`** : `clair.py` (`regles()`) lit un groupe dont le prélude commence par un commentaire comme une seule règle ; la
+  jumelle de la dernière déclaration colorée d'une de ses règles déborde alors sur les règles suivantes (une **règle fantôme**). Corrigé à
+  la source dans les feuilles des statistiques, le commentaire passé **dans** le bloc : `stats.css` (`@media (max-width:400px)`,
+  `@container st2h`, `@media (min-width:861px)` — « Semaine du … » de Ta semaine n'avait pas de jumelle, gris pâle en clair, et sa couleur
+  atterrissait sur `.st2-bl-d`) et `marche-page.css` (le bloc du téléphone : les fonds de `.stm-dk-b`, le chevron, l'anneau du focus ont
+  leurs jumelles). **Le sombre ne change pas d'un pixel** : les titres repliés du marché au téléphone (`.stm-rg2-t`) tenaient leur gris de
+  la règle fantôme ; il est écrit dans leur bloc. Reste ailleurs, non touché : 170 blocs `@…` du site sont lus ainsi, dont 4 où une
+  jumelle déborde (`communaute/fil.css`, `communaute/replays.css`, `design/v6.css` — quatre fois —, `@keyframes eqPlFlash` d'`equation.css`) — corriger
+  `regles()` (les commentaires hors du prélude) changerait le clair de tout le site : à décider à part. Une règle : **jamais un commentaire
+  juste avant un `@media`** dans une feuille de module.
+- **Les tests** : `apple.mjs` ne relève plus le mot géant d'un pupitre (`…-s-mot`, le seul que permet CLAUDE.md) comme filigrane — un second
+  dans la même vue l'est ; `coins.mjs` : un cadre est un fond ou une bordure sur trois côtés (un filet seul en haut sépare deux blocs à
+  plat : au téléphone, Ta semaine et Tes payouts n'étaient pas des cartes dans des cartes) — à 1 440, il relève encore Tes payouts, dont la
+  grille `.st2-mini` (la liste groupée de tous les blocs de chiffres) couvre plus de la moitié du bloc : gardé ; `stats2.mjs` : le 1er du
+  mois, « Ce mois » est vide (`st2CarteDonnees` rend `null`) — la suite du test en dépendait ; `argent.mjs` : au téléphone, le sommaire du
+  Swing est une feuille (`swsPopOuvrir(b, 'somm')`).
+- **Le tableau des critères** (cahier §12, étape 10). Données de `stats2.mjs`, rangs fermés, à la méthode de l'audit
+  (`scratchpad/auditeur-stats/commun.mjs`) ; « avant » : la page d'avant la refonte (`c791fa2`) sur les mêmes données (l'audit, sur ses
+  données d'alors : 10 317 / 15 984 px, 10 057 caractères, 503 chiffres, ~35 graphiques, 31 blocs, 36 % de petits textes).
+
+| Mesure | Avant | Après | Visé |
+|---|---|---|---|
+| Hauteur à 1 440 / 390 | 10 271 / 16 117 px | 6 897 / 9 950 px | ≤ 6 500 / ≤ 10 000 |
+| Caractères en vue à 1 440 | 10 095 | 7 788 (`MESURE` : 7 904) | ≤ 7 500 |
+| Chiffres en vue à 1 440 | 492 | 314 | ≤ 300 |
+| Graphiques en vue | 31 | 12 | ≤ 18 |
+| Blocs ouverts | 31 | 13 | ≤ 16 |
+| Barre collée au téléphone | 114 px | 54 px, effacée en lisant | ≤ 56 px |
+| Texte ≤ 12 px au téléphone | 35 % (610 caractères sous 11 px) | 9,5 % (aucun sous 11 px) | ≤ 10 %, rien sous 11 px |
+| Bulles sans signe visible | toutes (88 hors cases, boutons, pastilles) | 0 (aussi tous rangs ouverts, à chaque période) | 0 |
+| Contradictions (§3.6), conclusions interdites (§5), mots retirés (§4.1) | ≥ 6, 5, — | 0 (contrôles de `stats2.mjs`) | 0 |
+| Le marché à 1 440 / 390 | 12 123 / 17 675 px | 5 409 / 7 826 px | ≤ 5 500 / ≤ 8 000 |
+| Poids d'`index.html` | 14 857 398 octets | 15 761 482 (la refonte : +204 Ko) | pas plus lourd |
+
+- **Ce qui reste au-dessus des cibles.** À 1 440 : la hauteur (+397 px — Tes comptes 1 331 px pour 1 100 visés : huit lignes de « un par
+  un », les issues et la perte max du jour, Par prop firm ; la carte 903 pour 820 ; Edge 921 pour 850 ; Horaires 839 pour 800), les
+  caractères (+288) et les chiffres (+14 : les montants de la carte et de sa légende, l'axe de l'horloge). Le poids : la refonte ajoute
+  198 Ko aux modules (82 Ko de commentaires, 115 Ko de code et de textes : les bulles, les définitions, les phrases) et 6 Ko de jumelles
+  du clair ; le reste de la croissance d'`index.html` vient d'autres chantiers (le Pass, le Mode Trading…). Même sans un commentaire, la
+  refonte resterait plus lourde ; les commentaires pèsent 1,9 Mo dans `index.html` (12 %) : les retirer à l'injection ramènerait la page
+  sous son poids d'avant la refonte — un choix pour tout le site (note `referencement`), pas pour cette page.

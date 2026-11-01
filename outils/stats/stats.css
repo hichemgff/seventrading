@@ -53,6 +53,12 @@
 #st2 span.st2-def[role="button"]:focus-visible{outline:2px solid rgba(255,255,255,.6);outline-offset:2px}
 #st2 .st2-tt-t>svg.st2-pq,#st2 .st2-bl-h h3 .st2-tt-t>svg.st2-pq{display:inline-block;width:15px;height:15px;flex:none;margin:0 0 0 6px;vertical-align:-2px;color:#8E8E93}
 #st2 .st2-tt-t:hover>svg.st2-pq,#st2 .st2-tt-t:focus-visible>svg.st2-pq{color:#C7C7CC}
+/* (refonte, étape 10 — cahier §4.4 : aucune bulle sans signe visible) Le ⓘ d'un libellé (st2PqI) : une tuile, une ligne, une
+   colonne dont la bulle explique le chiffre ; le dessin de celui des titres, un peu plus petit à côté d'un libellé de 12 px.
+   Seul « Mes trades » l'émet. */
+#st2 svg.st2-pq.st2-pq-i{display:inline-block;width:14px;height:14px;flex:0 0 14px;margin:0 0 0 5px;vertical-align:-2.5px;color:#8E8E93}
+#st2 [data-st]:hover svg.st2-pq-i,#st2 [data-st]:focus-visible svg.st2-pq-i{color:#C7C7CC}
+#st2 .st2-pq-nw{white-space:nowrap}
 #st2-tt .st2-tt-d{margin:1px 0 5px;color:rgba(237,237,240,.86)}
 #st2-tt .st2-tt-d b{font-weight:600;color:#fff}
 #st2-tt b.st2-eq{color:#FF9F43}
@@ -1037,8 +1043,8 @@ html.v2-calme #st2 :is(.st2-sc .ligne,.st2-co-l){stroke-dasharray:none!important
   #st2 .st2-vierge .st2-s-c{min-height:0}
   .st2-pop{left:0!important;right:0!important;bottom:0!important;top:auto!important;width:auto!important;max-height:75vh!important;border-radius:20px 20px 0 0!important;padding:14px 14px calc(14px + env(safe-area-inset-bottom))!important}
 }
-/* Très étroit : un chiffre ne se coupe jamais, il passe à la ligne. */
 @media (max-width:400px){
+/* Très étroit : un chiffre ne se coupe jamais, il passe à la ligne. */
   #st2 .st2-jw>b{font-size:10px;letter-spacing:-.01em}
   #st2 .st2-ks>div>dd{font-size:clamp(16px,4.8vw,20px)}
   #st2 .st2-salle>.st2-ks4>div>dd{font-size:clamp(17px,5vw,21px)}
@@ -1103,8 +1109,8 @@ html.v2-calme #st2 :is(.st2-sc .ligne,.st2-co-l){stroke-dasharray:none!important
 #st2 .st2-hleg-j{display:inline-flex;gap:4px;margin-left:auto}
 #st2 .st2-hplus{align-self:flex-start;display:inline-flex;align-items:center;gap:8px}
 #st2 .st2-hplus[aria-expanded="true"] .st2-det-ch{transform:rotate(180deg)}
-/* une carte étroite : les cases se resserrent et gardent leur montant court (refonte, étape 2 : « +$1.3k », 11 px gras) */
 @container st2h (max-width:640px){
+/* une carte étroite : les cases se resserrent et gardent leur montant court (refonte, étape 2 : « +$1.3k », 11 px gras) */
   /* (refonte, étape 7 — cahier §7.5) la semaine sur deux lignes (« 28 » puis « sept. ») dans une colonne de 30 px, la colonne des
      totaux à 56 px au moins : chaque case garde la place de son montant entier (« −$156 » à 360 px) */
   #st2 .st2-hg{grid-template-columns:30px repeat(var(--c),minmax(0,1fr)) minmax(56px,max-content);gap:4px}
@@ -1185,9 +1191,9 @@ html.v2-calme #st2 :is(.st2-sc .ligne,.st2-co-l){stroke-dasharray:none!important
 #st2 .st2-sem-b dl.st2-se-k2{margin-top:10px}
 #st2 .st2-sem-b dl.st2-se-k2>div{padding:8px 14px 9px}
 #st2 .st2-sem-b dl.st2-se-k2>div>dd{font-size:19px}
+@media (min-width:861px){
 /* Ta semaine (refonte, étape 3) : à l'ordinateur, une bande — son nom, la semaine montrée, ‹ › et « Partager » sur une ligne,
    ses trois chiffres dessous. L'en-tête s'efface dans la grille du bloc (display:contents) : l'ordre du document ne change pas. */
-@media (min-width:861px){
   #st2 .st2-sem-b{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:14px;align-items:center;padding:0;background:none;border:0;border-radius:0}
   #st2 .st2-sem-b>.st2-bl-h{display:contents}
   #st2 .st2-sem-b>.st2-bl-h>h3{grid-column:1;grid-row:1}
