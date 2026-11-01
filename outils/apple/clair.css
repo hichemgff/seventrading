@@ -193,6 +193,9 @@ html.v2.clair #mt .mt-nx-mc li.nq svg.d{fill:var(--v)}
 html.v2.clair #mt .mt-nx-cf{color:#6C6C70}
 html.v2.clair #mt .mt-nx-nu li,html.v2.clair #mt .mt-nx-s>p.mt-nx-rx,html.v2.clair #mt .mt-nx-rx b{color:#1C1C1E}
 html.v2.clair #mt .mt-nx-s>p.mt-nx-qc{color:#3C3C43}
+/* Le sens calibré et le marché qui tranche (news-affiche.js, 31 octobre 2026) : le ⇕ de « Non tranché » au gris foncé du
+   clair (le gris clair du sombre se perdait sur la capsule grise), comme les ▲ ▼ du mécanisme. */
+html.v2.clair #mt{--nx-inc:#6C6C70}
 /* Le pouce des interrupteurs : la petite ombre du pouce d'iOS (blanc sur la piste claire, il se perdait) */
 html.v2.clair :is(.pf-sw,.cpa-int,#ob .ob-sw,#view-sim .rv-sw,#jdc#jdc#jdc#jdc#jdc)>i,html.v2.clair :is(#sw .sw-sw,.swd .sw-sw,#jdc#jdc#jdc#jdc#jdc) i,
 html.v2.clair :is(.cm-sw-t,#soc-host .cc-sw,.cpf-sw,#jdc#jdc#jdc#jdc#jdc)>i::after,html.v2.clair :is(.cpf-tgl,#jdc#jdc#jdc#jdc#jdc)>span::after,

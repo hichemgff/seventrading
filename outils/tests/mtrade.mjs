@@ -739,7 +739,9 @@ ok(!k.vu&&!k.on&&!k.inerte&&/fin/.test(fait),'la salle revient : plus de voile, 
 await p.clock.runFor(1000);await p.waitForTimeout(100);
 f=await flash();
 ok(f.vu&&f.lbl==='Urgent'&&/White House says chip tariffs/.test(f.t),'puis le titre rouge s’affiche en grand, marqué « Urgent » : « '+f.t+' »');
-ok(/Pour le Nasdaq : Défavorable/.test(f.pil)&&f.cpr,'le titre en grand porte son verdict pour le Nasdaq (« '+f.pil+' ») et « Comprendre »');
+// Un titre hors des catégories mesurées justes dit « Non tranché » (news-affiche.js : le sens n'est tranché que là où le moteur a été mesuré
+// juste sur le jeu scellé — 15 cas au moins, 95 % de lectures acceptables, aucun sens à l'envers).
+ok(/Pour le Nasdaq : Non tranché/.test(f.pil)&&f.cpr,'le titre en grand porte sa pastille pour le Nasdaq (des droits de douane : « '+f.pil+' ») et « Comprendre »');
 await p.clock.runFor(1200);await p.waitForTimeout(100);
 await p.screenshot({path:S+'shots/mt_flash_'+W+'.png'});
 // Un autre titre rouge arrive pendant que le premier est affiché : il fait la queue.
@@ -849,14 +851,16 @@ await p.evaluate(()=>{const P=mtPref();P.comptes=['MT-ALPHA','MT-APEX','MT-TPT']
 // ── Le fil : deux niveaux (urgent = le rouge de FinancialJuice ; important = ce qui compte pour le Nasdaq, lu par news.js) ──
 const f0=await p.evaluate(()=>document.querySelectorAll('.mt-fil li').length);
 const nx0=await p.evaluate(()=>[...document.querySelectorAll('.mt-fil li')].map(l=>({id:l.dataset.id,cls:l.className,btn:(l.querySelector('.mt-fil-t')||{}).tagName||'',
-  v:((l.querySelector('.mt-nx-v')||{className:''}).className.match(/\b(fav|def|neu|dbl)\b/)||[''])[0],imp:!!l.querySelector('.mt-nx-imp'),th:(l.querySelector('.mt-nx-th')||{}).textContent||'',
+  v:((l.querySelector('.mt-nx-v')||{className:''}).className.match(/\b(fav|def|neu|dbl|inc)\b/)||[''])[0],imp:!!l.querySelector('.mt-nx-imp'),th:(l.querySelector('.mt-nx-th')||{}).textContent||'',
   d:!!l.querySelector('.mt-tag-d'),tip:(l.querySelector('.mt-nx-v')||{getAttribute:()=>''}).getAttribute('data-tip')||''})));
 const nxv=id=>{const x=nx0.find(y=>y.id===id);return x?(/fj-rouge/.test(x.cls)?'U':/nx-imp/.test(x.cls)?'I':'-')+(x.v||'')+(x.d?'+D':''):'?'};
 ok(nx0.length&&nx0.every(x=>x.btn==='BUTTON'),'chaque titre du fil est un bouton qui ouvre son explication');
 const filTasse=await p.evaluate(()=>[...document.querySelectorAll('.mt-fil li')].filter(l=>{const r=l.getBoundingClientRect();return [...l.children].some(c=>c.getBoundingClientRect().bottom>r.bottom+1)}).map(l=>l.dataset.id));
 ok(!filTasse.length,'aucune ligne du fil ne se tasse sous son contenu (la liste défile)'+(filTasse.length?' · '+filTasse.join(', '):''));
-ok(['f2','f4','f9','f10','f0','f6','f7','f8','f1','f3','f5'].map(nxv).join(' ')==='Ufav Udef Udef Udef Ifav Idef+D Ineu+D Ifav+D - - -',
-  'deux niveaux et le verdict pour le Nasdaq : urgents (Waller ▲, droits de douane ▼, Nasdaq ▼, Maison-Blanche ▼), importants (Nvidia ▲, les trois CPI), le reste sans pastille ('
+// Les titres hors des catégories ouvertes disent « Non tranché » (news-affiche.js, la règle mesurée sur le jeu scellé) ; les chiffres américains
+// gardent leur sens.
+ok(['f2','f4','f9','f10','f0','f6','f7','f8','f1','f3','f5'].map(nxv).join(' ')==='Uinc Uinc Uinc Uinc Iinc Idef+D Ineu+D Ifav+D - - -',
+  'deux niveaux et la pastille pour le Nasdaq : urgents (Waller, droits de douane, Nasdaq, Maison-Blanche : « Non tranché »), importants (Nvidia en prose : « Non tranché » ; les trois CPI ▼ ● ▲), le reste sans pastille ('
     +['f2','f4','f9','f10','f0','f6','f7','f8','f1','f3','f5'].map(nxv).join(' ')+')');
 ok(nx0.filter(x=>x.v).every(x=>/^Pour le Nasdaq : /.test(x.tip))&&nx0.find(x=>x.id==='f0').th==='Les poids lourds du Nasdaq'&&nx0.find(x=>x.id==='f0').imp,
   'la pastille a sa bulle (« Pour le Nasdaq : … »), un titre important son étiquette « Important » et son thème');
@@ -939,7 +943,7 @@ let nx=await nxLire();
 ok(nx.vu&&nx.role==='dialog'&&nx.modal==='true'&&nx.focus&&nx.inerte&&!nx.titles&&nx.voile,'un clic sur un titre ouvre son explication : une plaque (dialogue modal, le focus dedans, la salle derrière inerte sous un voile, aucune bulle native)');
 ok(/^FR · Trump says new tariffs/.test(nx.titre)&&/Trump says new tariffs on chips are coming soon/.test(nx.vo)&&nx.niv==='Urgent'&&nx.thm==='Droits de douane'&&/il y a \d+ min/.test(nx.quand),
   'le titre en français (traduit à la demande) et l’original, « Urgent », le thème, l’heure ('+nx.quand+')');
-ok(nx.v==='Plutôt défavorable'&&/\bdef\b/.test(nx.vcls)&&nx.amp==='Forte','le verdict pour le Nasdaq : '+nx.v+', ampleur habituelle '+nx.amp);
+ok(nx.v==='Non tranché'&&/\binc\b/.test(nx.vcls)&&nx.amp==='Forte','le verdict pour le Nasdaq d’un titre sur les droits de douane : '+nx.v+' (news-affiche.js), ampleur habituelle '+nx.amp);
 // Au style d'Apple : la feuille de verre, aucune bordure ni lueur de couleur dans la plaque, des pastilles grises sans bordure.
 const nxApple=await p.evaluate(()=>{
   const sat=c=>{const m=(c||'').match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)/);if(!m)return false;const a=m[4]==null?1:+m[4],r=+m[1]/255,g=+m[2]/255,b=+m[3]/255;
@@ -952,10 +956,10 @@ const nxApple=await p.evaluate(()=>{
 ok(nxApple.r==='32px'&&/blur\(36px\)/.test(nxApple.bf)&&!nxApple.bord.length&&!nxApple.lueur.length&&nxApple.pils.length&&nxApple.pils.every(x=>/^rgb\((44, 44, 46|28, 28, 30)\)\|0px$/.test(x)),
   'au style d’Apple : la feuille de verre épais (32 px de rayon, flou de 36 px), aucune bordure ni lueur de couleur, des pastilles grises sans bordure'
   +(nxApple.bord.length?' · bordures : '+nxApple.bord.join(', '):'')+(nxApple.lueur.length?' · lueurs : '+nxApple.lueur.join(', '):'')+' · '+nxApple.pils.join(' / '));
-ok(nx.h3.join(' | ')==='Ce qui s’est passé | Pourquoi ça compte | La réaction habituelle | Ce qui peut changer la donne | À surveiller ensuite'&&/droits de douane/.test(nx.p[0])&&/^D’habitude/.test(nx.p[2])&&/avril 2025/.test(nx.p[2])&&nx.nu.length>=1&&nx.nu.length<=3,
-  'ce qui s’est passé, pourquoi ça compte, la réaction habituelle (« '+(nx.p[2]||'').slice(0,70)+'… »), ce qui peut changer la donne ('+nx.nu.length+'), à surveiller ensuite');
-ok(nx.mcAria==='Le mécanisme habituel'&&nx.mc.length>=2&&nx.mc.length<=4&&/^Nasdaq/.test(nx.mc[nx.mc.length-1])&&/\bnq\b/.test(nx.mcNq)&&/\bdef\b/.test(nx.mcNq)&&!nx.mcHors&&!nx.mcTete&&/^Lecture (?:sûre|probable)/.test(nx.cf),
-  'le mécanisme en capsules (« '+nx.mc.join(' › ')+' », la dernière « Nasdaq » à la couleur du verdict, rien ne déborde, aucun chevron en tête de ligne'+(mobile?', '+nx.mcRangs+' rangées':'')+(nx.mcTete?' · '+nx.mcTete+' chevron(s) seul(s)':'')+') et la fiabilité (« '+nx.cf+' »)');
+ok(nx.h3.join(' | ')==='Ce qui s’est passé | Pourquoi ça compte | La réaction habituelle | Ce qui peut changer la donne | À surveiller ensuite'&&/droits de douane/.test(nx.p[0])&&/^Selon la façon dont le marché le lit/.test(nx.p[2])&&nx.sc.length===2&&/^D’habitude/.test(nx.sc[1].split('Plutôt défavorable')[1]||'')&&/avril 2025/.test(nx.sc[1])&&nx.nu.length>=1&&nx.nu.length<=3,
+  'ce qui s’est passé, pourquoi ça compte, la réaction habituelle — ses deux lectures (« '+(nx.p[2]||'').slice(0,60)+'… ») —, ce qui peut changer la donne ('+nx.nu.length+'), à surveiller ensuite');
+ok(!nx.mcAria&&!nx.mc.length&&/^Commerce et droits de douane · \d+ bien lus sur \d+ titres d’essai(?:, \d+ à l’envers)?$/.test(nx.cf),
+  'un titre en prose : aucun mécanisme (il suivait un sens), et pourquoi le sens n’est pas tranché (« '+nx.cf+' ») ; le mécanisme en capsules : avec le CPI, plus bas');
 ok(nx.sv.length>=1&&nx.sv.some(s=>/VIX/.test(s))&&!nx.lien&&/pas une prévision ni un conseil d’achat ou de vente/.test(nx.av),
   'à surveiller ensuite ('+nx.sv.length+' : '+nx.sv.map(s=>s.slice(0,22)).join(' · ')+'), aucun lien vers un autre site, l’avertissement');
 ok(/Lecture Minotor \(règles\)/.test(nx.src)&&iaN===1&&await p.evaluate(()=>MTNX.iaKo===true),'sans clé sur le serveur : l’IA est demandée une fois, puis plus jamais ; la plaque dit « Lecture Minotor (règles) »');
@@ -983,8 +987,8 @@ nx=await nxLire();
 const nbsp=x=>String(x||'').replace(/[\u00a0\u202f]/g,' ');
 ok(nx.vu&&nx.niv==='Important'&&nx.thm==='Inflation'&&nbsp(nx.ch.join('|'))==='Réel0,4 %|Prévu0,3 %|Précédent0,4 %'&&/Au-dessus des attentes · \+0,1 pt · surprise nette/.test(nbsp(nx.sur))&&nx.v==='Plutôt défavorable'
   &&nbsp(nx.titre)==='Inflation (CPI) : 0,4 % sur un mois, au-dessus des attentes (0,3 %)'&&nx.h3[0]==='Ce qui s’est passé'&&/la pression sur les prix est plus forte que prévu/.test(nx.p[0])&&/^Ce que c’est : .*ménages/.test(nx.p[1])&&/rendements/.test(nx.p[3])
-  &&/^Lecture sûre/.test(nx.cf)&&nx.mc.join(' › ')==='Inflation › Fed plus ferme › Rendements › Nasdaq',
-  'au clavier (Entrée), un chiffre publié : « '+nbsp(nx.titre)+' », réel / prévu / précédent, « '+nbsp(nx.sur)+' », '+nx.v+', « '+nx.cf+' », « '+nx.mc.join(' › ')+' »');
+  &&/^Lecture sûre/.test(nx.cf)&&nx.mc.join(' › ')==='Inflation › Fed plus ferme › Rendements › Nasdaq'&&nx.mcAria==='Le mécanisme habituel'&&/\bnq\b/.test(nx.mcNq)&&/\bdef\b/.test(nx.mcNq)&&!nx.mcHors&&!nx.mcTete,
+  'au clavier (Entrée), un chiffre publié : « '+nbsp(nx.titre)+' », réel / prévu / précédent, « '+nbsp(nx.sur)+' », '+nx.v+', « '+nx.cf+' », le mécanisme en capsules « '+nx.mc.join(' › ')+' » (la dernière « Nasdaq » à la couleur du verdict, rien ne déborde, aucun chevron en tête de ligne'+(mobile?', '+nx.mcRangs+' rangées':'')+(nx.mcTete?' · '+nx.mcTete+' chevron(s) seul(s)':'')+')');
 ok(iaN===1,'un chiffre ne demande rien à l’IA');
 await p.screenshot({path:S+'shots/mt_news_chiffre_'+W+'.png'});
 await nxFermer();
@@ -1047,7 +1051,7 @@ ok(nx.vu&&!/Annonce/.test(nx.niv)&&nx.pos==='1 / '+lie.n,'un titre lié ouvre so
 await nxFermer();
 // Le briefing cite le dernier titre urgent avec son verdict.
 const bfp=await p.evaluate(()=>(document.querySelector('.mt-bf-l[data-vers="fil"] .mt-nx-v')||{textContent:''}).textContent);
-ok(/Pour le Nasdaq : Défavorable/.test(bfp),'le briefing cite le dernier titre urgent avec son verdict (« '+bfp+' »)');
+ok(/Pour le Nasdaq : Non tranché/.test(bfp),'le briefing cite le dernier titre urgent avec sa pastille (un titre non tranché : « '+bfp+' »)');
 await p.evaluate(()=>{document.getElementById('mt').scrollTop=0});
 
 // ── Niveaux, mouvement attendu, poids lourds, briefing ──
