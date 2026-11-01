@@ -115,7 +115,8 @@ de gain** ; une règle de prop firm se dit « selon la firme ».
     par pertinence), l'étoile `dicoFav`. **La fiche** `#dc2-fiche` (la feuille de verre épais, posée sur `body`, z-index 2300,
     panneau à droite, bas d'écran sous 700 px) : catégorie, rang, définition, l'exemple, les termes liés, « Dans Minotor »,
     **« Dans Learning »** (trois leçons qui en parlent), la carte mémoire, Précédent / Suivant (← →), favori ; Échap, piège du
-    focus, retour du focus.
+    focus, retour du focus. En se fermant, `dicoFermer` gèle le survol 700 ms (`window.JD_SURVOL_GELE`, 1er novembre 2026) : la souris
+    laissée là où était la croix n'ouvre pas le menu de l'avatar de la barre du haut (`barre.js` le lit).
   - **Réviser** : **les cartes mémoire** (`dicoMcPreparer` : 12 par série, les dues d'abord ; la carte se retourne en 3D — Espace /
     clic ; « Je savais » = `n+1`, revient dans `DICO_INTERV[n]` jours — 1, 3, 7, 16, 35, 90 —, « À revoir » = `n=0` ; **apprise**
     à `n ≥ 2`) et **le quiz du lexique** (`dicoQzLancer` : 10 termes, distracteurs de la même catégorie, « quel terme ? » — le terme

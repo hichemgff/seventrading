@@ -3,7 +3,7 @@
 // l'en-tête) et sa liste maison (#st2-cf-pop, role=listbox : tous, les phases, les prop firms, chaque compte, leur nombre et leur
 // P&L de la période) ; une phase lue séance par séance (les séances de challenge d'un compte devenu financé sous « Challenges »,
 // Live à part des Financés), une firme et un compte compte par compte ; la page filtrée rejoint ses propres totaux (le pupitre,
-// la carte, « Tes comptes, un par un », Par prop firm, « Sur tes comptes ») ; l'argent réel filtré (les lignes qui nomment un
+// la carte, « Tes comptes, un par un », Par prop firm, le P&L de trading d’Argent réel) ; l'argent réel filtré (les lignes qui nomment un
 // compte retenu, la part d'un payout groupé, la ligne grise des lignes sans compte) ; un groupe linké choisi en partie ; l'état
 // gardé (jd-st2) et un compte supprimé qui revient à « Tous » ; le clavier, un clic dehors ; « un par un » qui filtre et
 // « Fiche » ; « Partager » caché sous un filtre ; la bulle d'une case de la carte ; la période vide et « Tous tes comptes » ; la
@@ -76,7 +76,7 @@ await p.evaluate(()=>{
     return {net:Math.round(net*100)/100,n}};
   window.__un=(a,b)=>Math.abs(a-b)<=1;
   // Les totaux de la page (contrôle 1 du cahier, sur la page filtrée) : le pupitre, la carte, « un par un », Par prop firm,
-  // « Sur tes comptes ».
+  // le P&L de trading d’Argent réel (« Sur tes comptes » jusqu’à la finition du 1er novembre 2026).
   window.__totaux=()=>{const D=window._st2D, C=st2CarteDonnees(D), A=st2Arg(D);
     return {ref:D.EJ.net,carte:C?C.pied.reduce((s,x)=>s+x.net,0):0,semaines:C?C.L.reduce((s,r)=>s+r.net,0):0,
       un:D.F.comptes.reduce((s,o)=>s+o.net,0),firmes:D.F.firmes.reduce((s,f)=>s+f.net,0),poche:A?A.trading:null,
@@ -166,7 +166,7 @@ const PH=await p.evaluate(()=>{const D=window._st2D, A=getUserData().accounts, T
   return {ok:__un(D.EJ.net,att.net)&&__joint(T),ref:D.EJ.net,att:att.net,blk:D.Tc.every(t=>t.blk==='challenge')&&D.Tc.length>0,ap2:!!ap2&&__un(ap2.net,ap2att.net)&&ap2att.n>0,
     pil:(document.querySelector('#st2-verdict .st2-s-lab .st2-cf-pil')||{}).textContent,tip:(()=>{const b=document.querySelector('#st2-verdict .st2-cf-pil');return b?ST2_TIPS[+b.getAttribute('data-st')]||'':''})(),
     net:T.net===st2M(D.EJ.net,true)}});
-ok(PH.ok&&PH.net,'« Challenges » : le P&L du pupitre = les séances de challenge de tous les comptes ('+PH.ref+' / '+PH.att+') = la carte = un par un = Par prop firm = « Sur tes comptes »');
+ok(PH.ok&&PH.net,'« Challenges » : le P&L du pupitre = les séances de challenge de tous les comptes ('+PH.ref+' / '+PH.att+') = la carte = un par un = Par prop firm = le P&L de trading d’Argent réel');
 ok(PH.blk&&PH.ap2,'les trades de la page viennent des blocs de challenge (blk) ; le compte devenu financé (Apex 100K #2) y garde ses séances de challenge');
 ok(PH.pil==='Challenges'&&/séances de challenge/.test(PH.tip)&&/devenu financé/.test(PH.tip),'la pastille du pupitre « Challenges », sa bulle dit ce que lit la page');
 await choisir('ph:funded');
@@ -186,7 +186,7 @@ const FA=await p.evaluate(APEX=>{const D=window._st2D, T=__totaux(), att=__att((
     firmes:[...document.querySelectorAll('#st2-b-firmes .st2-pf2-n b')].map(b=>b.textContent),nomF:a2FirmeTxt('Apex'),pay:A.pay,dep:A.dep,hors:A.horsFiltre,
     gris:(document.querySelector('#st2-argent p.sta-hors')||{}).textContent||'',bouton:document.getElementById('st2-cf').textContent.trim(),pil:(document.querySelector('#st2-verdict .st2-cf-pil')||{}).textContent,
     part:!!document.querySelector('#st2-semaine .st2-part'),net:T.net===st2M(D.EJ.net,true)}},APEX);
-ok(FA.ok&&FA.net,'Apex : le P&L du pupitre = les séances de ses comptes ('+FA.ref+' / '+FA.att+') = le total de la carte = un par un = Par prop firm = « Sur tes comptes »');
+ok(FA.ok&&FA.net,'Apex : le P&L du pupitre = les séances de ses comptes ('+FA.ref+' / '+FA.att+') = le total de la carte = un par un = Par prop firm = le P&L de trading d’Argent réel');
 ok(FA.seule&&FA.firmes.join()===FA.nomF,'Tes comptes ne liste qu’elle ('+FA.lignes.join(', ')+') ; Par prop firm : '+FA.firmes.join(', '));
 ok(FA.pay===300&&FA.dep===216&&FA.hors===1&&FA.gris==='1 ligne de ta comptabilité ne nomme aucun compte : elle reste dans « Tous tes comptes ».',
   'Argent réel = ses lignes (le payout sans compte d’Apex, l’achat d’Apex 50K #1, le reset sans compte : $'+FA.pay+' reçus, $'+FA.dep+' dépensés) ; la ligne grise de l’abonnement sans firme');
@@ -258,7 +258,8 @@ ok(await p.evaluate(()=>{const c=document.querySelector('#st2-carte button.st2-h
 await choisir('c:AP-4');
 const PV=await p.evaluate(()=>{const v=document.getElementById('st2-verdict'), b=[...v.querySelectorAll('.st2-vide-b button')].map(x=>x.textContent.trim());
   return {vide:window._st2D.periodeVide,b,txt:(v.querySelector('.st2-vide-p span')||{}).textContent||'',vierge:!!document.getElementById('st2-vierge'),pil:(v.querySelector('.st2-cf-pil')||{}).textContent}});
-ok(PV.vide&&!PV.vierge&&PV.b.join('|')==='Les 30 derniers jours|Depuis le début|Tous tes comptes'&&/pour « Apex 25K #4 »/.test(PV.txt)&&PV.pil==='Apex 25K #4',
+// (finition, 1er novembre 2026 : jamais la période où l'on est déjà — ici les 30 derniers jours)
+ok(PV.vide&&!PV.vierge&&PV.b.join('|')==='Depuis le début|Tous tes comptes'&&/pour « Apex 25K #4 »/.test(PV.txt)&&PV.pil==='Apex 25K #4',
   'un compte sans séance sur la période : la période vide, avec un troisième choix « Tous tes comptes » ('+PV.b.join(' · ')+')');
 await p.evaluate(()=>{const b=[...document.querySelectorAll('#st2-verdict .st2-vide-b button')].find(x=>x.textContent.trim()==='Tous tes comptes');b.click()});await pause(400);
 ok(await p.evaluate(()=>window._st2D.P==='tout'&&!window._st2D.periodeVide),'« Tous tes comptes » : la page revient à tous tes comptes');

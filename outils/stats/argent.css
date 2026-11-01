@@ -25,6 +25,8 @@
 
 /* Tes payouts : la grille des chiffres (trois colonnes, deux au téléphone). */
 #st2 .sta-mini{grid-template-columns:repeat(3,minmax(0,1fr))}
+/* (1er novembre 2026) un seul payout : sa tuile et la part gardée par les firmes */
+#st2 .sta-mini.sta-mini2{grid-template-columns:repeat(2,minmax(0,1fr))}
 
 /* Où va ton argent : une ligne par nature, sa part en piste, son montant. */
 #st2 .sta-ns{display:grid;grid-template-columns:minmax(120px,42%) minmax(48px,1fr) max-content;row-gap:2px;column-gap:12px}
@@ -56,6 +58,7 @@
   #st2 .sta-gr{height:190px}
   #st2 .sta-bz{height:52px}
   #st2 .sta-mini{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #st2 .sta-mini>div:last-child:nth-child(odd){grid-column:1/-1}
   #st2 .sta-ns{grid-template-columns:minmax(0,1fr) max-content}
   #st2 .sta-n{grid-template-columns:subgrid;row-gap:6px;padding:8px 6px}
   #st2 .sta-n-pg{grid-column:1/-1;grid-row:2}

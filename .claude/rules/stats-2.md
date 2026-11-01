@@ -8,7 +8,8 @@ paths:
 Suite de la note `stats`, mêmes chemins : elle se charge avec elle. La note `stats` dit la page telle qu'elle est, thème par thème ;
 celle-ci garde le détail de chaque pièce, étape par étape de la refonte (cahier des charges en dix étapes, 31 octobre 2026) : les mots
 et les couleurs (4), les deux signes et le geste des bulles (5), le filtre (6), le téléphone (7), le Swing et la Démo (9), puis la fin
-de la refonte (10) : aucune bulle sans signe, le clair des `@media`, la batterie et le tableau des critères.
+de la refonte (10) : aucune bulle sans signe, le clair des `@media`, la batterie et le tableau des critères. La finition (1er novembre
+2026) : note `stats-3`.
 
 ### Les mots et les couleurs (refonte, étape 4 — 31 octobre 2026)
 
@@ -20,7 +21,7 @@ de la refonte (10) : aucune bulle sans signe, le clair des `@media`, la batterie
 - **Le pupitre** (`st2KLab`, `st2KsHTML`) : « Un trade en moyenne » (« Un jour en moyenne » sans relevé), « Profit factor »,
   « Trades gagnants » (« Jours verts »), « Plus grosse baisse ». Chacun porte **une étiquette** juste sous sa valeur, avant son
   écart (`st2Cel(…, etq)` → `span.st2-k-s.st2-k-e`, que seul « Mes trades » émet ; 32 caractères au plus, sans point final) :
-  « ce que te coûte un trade », « $0.53 gagnés pour 1 $ perdu », « 51 % pour ne pas perdre », « il reste $2,780 à reprendre »
+  « ce que te coûte un trade », « $0.53 gagnés pour $1 perdu », « 51 % pour ne pas perdre », « il reste $2,780 à reprendre »
   ou « reprise en 4 jours ». Puis l'écart et « avant : … » ; sans période d'avant, « rien avant » ; sous 10 trades (5 jours) ou
   face à une période d'avant trop courte, l'écart se tait — la pastille « Historique court » (aussi sous 10 trades relevés) le
   dit, la bulle aussi (« Avant : 2 jours seulement, trop peu pour comparer »). La lecture de chaque chiffre est toujours dans
@@ -73,7 +74,7 @@ gris `#8E8E93`, 15 px, `aria-hidden`) = « une explication derrière ce titre »
 - **Où va le souligné.** Une cible qui a déjà sa bulle (tuile, ligne, colonne, anneau) : seul son libellé se souligne (`.st2-def`
   sans rôle ni tabindex, `data-def`), sa bulle devient celle de la définition (le terme, sa définition, puis la lecture) —
   `st2Cel(…, def)` (12e paramètre, un id ou une liste : les quatre chiffres du pupitre, « Jours verts » de la carte, « Payouts
-  reçus » et « Dans ta poche » + « pour 1 $ dépensé » d'Argent réel ; au-delà de 280 caractères, ce qui suit la lecture part) ; la
+  reçus » et « Dans ta poche » + « pour $1 dépensé » d'Argent réel ; au-delà de 280 caractères, ce qui suit la lecture part) ; la
   couverture du pupitre (« séances », « trades relevés », sa bulle les définit en court). Ailleurs, **la passe `st2Souligner`**,
   après chaque rendu (`st2Rendre`, `st2BlocMaj`, `st2RubMaj`, `st2CarteTout`) : dans chaque partie (le mot du coach compte dans
   « L'essentiel », `ST2_DEF_AVEC`), la première occurrence en vue de chaque terme, dans l'ordre de lecture — un span autonome dans
@@ -153,7 +154,7 @@ Swing garde son filtre (`.sws-cf`, le même dessin).
   `kalArgentFiltre`). Dans `st2Arg` : une comptabilité qui a des lignes, aucune pour ces comptes, n'est pas « vide » ; `A.horsFiltre` = les
   lignes de la période qui ne nomment aucun compte et que le filtre écarte (pour une firme : celles sans firme non plus) → **une ligne
   grise sous les quatre chiffres** (`p.sta-hors`) : « 3 lignes de ta comptabilité ne nomment aucun compte : elles restent dans « Tous tes
-  comptes ». ». « Sur tes comptes » reste le P&L du pupitre.
+  comptes ». ». « P&L de trading » (ex « Sur tes comptes ») reste le P&L du pupitre.
 - **Le pupitre** : la pastille du filtre dans l'étiquette (`st2CfPil` : `button.st2-cf-pil[data-cf]` > `span.st2-court.ap-badge` — une
   capsule de 22 px, une cible de 40 px au doigt ; sa bulle dit ce que lit la page — « tes séances de challenge : celles d'un compte devenu
   financé y comptent aussi » ; un clic ouvre la liste) ; la couverture compte les comptes retenus ; **une période vide sous un filtre** :
@@ -179,7 +180,7 @@ Swing garde son filtre (`.sws-cf`, le même dessin).
 - Tests : `statsfiltre.mjs` (1440 900, 390 844 — `statsCalc` sans filtre profondément égal ; le prédicat ; le bouton et la liste, son
   ordre et ses groupes, chaque compte et son P&L = `st2Issues`, « Tous » = le pupitre, aucun compte démo ; le clavier, un clic dehors ;
   une phase séance par séance — le compte devenu financé sous « Challenges », Live à part, challenges + financés + Live = tous — ; une firme :
-  pupitre = séances de ses comptes = carte = un par un = Par prop firm = « Sur tes comptes », Tes comptes ne liste qu'elle, son argent
+  pupitre = séances de ses comptes = carte = un par un = Par prop firm = « P&L de trading », Tes comptes ne liste qu'elle, son argent
   réel, la ligne grise ; un compte d'un groupe linké, ses seules copies, sa part du payout groupé ; l'état gardé et un compte supprimé ;
   « un par un » — leur somme, la ligne qui filtre et remonte, cochée, Entrée, « Fiche » → `#compte/…` — ; la bulle d'une case et le
   calendrier ; la période vide et « Tous tes comptes » ; rien de natif ; la Démo ; rien qui déborde, pas d'or, cibles de 40 px ; 95 comptes
@@ -272,7 +273,7 @@ la rangée collée d'une ligne au téléphone (le détail : note `swing-sections
   définition, puis la lecture — comme `st2Cel(…, def)`). Nouveaux termes de `ST2_DEF`, **sans forme `f`** (la passe ne les cherche pas
   ailleurs) : `lies` (comptes linkés), `depenses`, `rythme`, `frais`, `sansreleve`, `contrats`, `duree`, `arret` (« La règle d'arrêt »),
   `cpi`, `ppi`, `nfp`, `fomc` (leurs fiches du dictionnaire).
-  - **Soulignés** : « comptes linkés » de la couverture ; Jour moyen (`moyennej`) ; Sur tes comptes (`pnl`) et Dépenses ; Rythme (Tes
+  - **Soulignés** : « comptes linkés » de la couverture ; Jour moyen (`moyennej`) ; P&L de trading (`pnl`) et Dépenses ; Rythme (Tes
     payouts) ; les maillons de « Du brut au net » — Brut (`brut`, qui quitte la conclusion « … de ton brut »), Frais, Séances sans relevé,
     P&L de la période (`pnl`) — ; Contrats, Contrats par trade (`taille`) et Durée moyenne (« Tes trades en chiffres ») ; La règle
     d'arrêt ; le sigle de chaque puce des jours d'annonce.

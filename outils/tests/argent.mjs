@@ -68,8 +68,9 @@ const R=await p.evaluate(()=>{const s=document.getElementById('st2-argent');if(!
   const fp=[...s.querySelectorAll('#st2-b-payouts .sta-mini>div')].map(c=>({l:c.querySelector('dt').textContent.trim(),v:c.querySelector('dd').textContent.trim(),e:(c.querySelector(':scope>span')||{}).textContent||''}));
   const ordre=[...document.querySelectorAll('#st2>section.st2-rubq')].map(x=>x.id).join(), D=window._st2D, rp=s.querySelector('p.st2-rep');
   return {h2:s.querySelector('h2').textContent,sur:(s.querySelector('.st2-pl-sur')||{}).textContent,rep:rp.textContent,vu:(rp.querySelector('[aria-hidden="true"]')||rp).textContent,
-    sr:(rp.querySelector('.st2-sr')||{}).textContent||'',k,fp,ordre,pup:st2M(D.EJ.net,true),t:D.EJ.net,poche:(document.querySelector('#st2-verdict .st2-poche b')||{}).textContent||'',
-    hors:!s.querySelector('#st2-b-poche,#st2-b-firmes-a')&&!document.getElementById('st2-b-firmes-a'),
+    sr:(rp.querySelector('.st2-sr')||{}).textContent||'',k,fp,ordre,vide:!!D.periodeVide,pup:st2M(D.EJ.net,true),t:D.EJ.net,poche:(document.querySelector('#st2-verdict .st2-poche b')||{}).textContent||'',
+    payLec:(document.querySelector('#st2-b-payouts p.st2-lec')||{}).textContent||'',
+    hors:!s.querySelector('#st2-b-poche,#st2-b-firmes-a')&&!document.getElementById('st2-b-firmes-a'),eg:(s.querySelector('.sta-eg')||{}).textContent||'',
     blocs:[...s.querySelectorAll('.st2-bloc')].map(b=>b.id).join(),renta:(document.querySelector('#st2-b-renta p.st2-lec')||{}).textContent||'',
     // (refonte, étape 3) « Jour après jour » et « Où va ton argent » : des rangs repliés, fermés, leur réponse en vue
     rangs:['st2-b-renta','st2-b-nature'].every(id=>{const a=document.getElementById(id), b=a&&a.querySelector(':scope>.st2-bl-h>h3>button.st2-rg-b');
@@ -78,18 +79,24 @@ const R=await p.evaluate(()=>{const s=document.getElementById('st2-argent');if(!
     nav:window.__somm.lab('argent'),
     lien:!!s.querySelector('.st2-pl-d button[onclick*="compta-global"]')}});
 ok(!!R,'la rubrique « Argent réel » est dans la page');
-ok(R&&R.ordre==='st2-comptes,st2-argent,st2-edge,st2-quand,st2-erreurs','juste après « Tes comptes » ('+(R&&R.ordre)+')');
+// (finition, 1er novembre 2026) Aucune séance sur la période (les jours d'empireGros sont plus anciens) : ni la carte, ni Edge, ni
+// Horaires, ni Erreurs (ST2_VIDE_SANS) ; Tes comptes et Argent réel restent.
+ok(R&&R.ordre===(R.vide?'st2-comptes,st2-argent':'st2-comptes,st2-argent,st2-edge,st2-quand,st2-erreurs'),'juste après « Tes comptes » ('+(R&&R.ordre)+(R&&R.vide?' : la période n’a aucune séance':'')+')');
 ok(R&&R.h2==='Qu’est-ce qui arrive vraiment dans ma poche ?'&&R.sur==='Argent réel','sa question en titre, « Argent réel » au-dessus');
 ok(R&&new RegExp('^Oui : \\+\\$515 dans ta poche'+(R.t<-0.005?', même si tes séances perdent sur tes comptes':'')+'\\.$').test(nb(R.vu))&&/\(\$600 de payouts, \$85 de dépenses\)/.test(nb(R.sr))&&!/de moins qu’aux/.test(R.rep),
   'sa réponse, courte : « '+(R&&nb(R.vu))+' » (la phrase entière pour un lecteur d’écran : « '+(R&&nb(R.sr))+' »)');
-ok(R&&R.k.map(x=>x.l).join('|')==='Sur tes comptes|Payouts reçus|Dépenses|Dans ta poche'&&nb(R.k[0].v)===nb(R.pup)&&nb(R.k[1].v)==='+$600'&&nb(R.k[2].v)==='−$85'&&nb(R.k[3].v)==='+$515'&&/^\$7\.06 reçus pour 1 \$ dépensé$/.test(nb(R.k[3].e)),
-  'quatre chiffres qui se rejoignent : '+(R&&R.k.map(x=>x.l+' '+nb(x.v)).join(' · '))+' ; « Sur tes comptes » = le P&L du pupitre');
+ok(R&&R.k.map(x=>x.l).join('|')==='P&L de trading|Payouts reçus|Dépenses|Dans ta poche'&&nb(R.k[0].v)===nb(R.pup)&&nb(R.k[1].v)==='+$600'&&nb(R.k[2].v)==='−$85'&&nb(R.k[3].v)==='+$515'&&/^\$7\.06 reçus pour \$1 dépensé$/.test(nb(R.k[3].e))
+  &&/^pour mémoire · pas dans ta poche$/.test(nb(R.k[0].e))&&nb(R.eg)==='+$600 − $85 = +$515 dans ta poche',
+  'quatre chiffres : '+(R&&R.k.map(x=>x.l+' '+nb(x.v)).join(' · '))+' ; le P&L de trading « pour mémoire » = celui du pupitre ; l’égalité en vue : « '+(R&&nb(R.eg))+' »');
 ok(R&&nb(R.poche)==='+$515','Payouts − Dépenses = Dans ta poche, au pupitre aussi ('+(R&&R.poche)+')');
 // (refonte, étape 4 — cahier §4.2, §4.3 et §8) L'écart de « Dans ta poche » prend la couleur de son signe, « avant : … » ; les
 // figures de « Tes payouts » en mots simples, chacune avec son étiquette (32 caractères au plus).
 ok(R&&nb(R.k[3].dl)==='▼ −$335 · avant : +$850'&&/st2-dn/.test(R.k[3].dlc),'l’écart de « Dans ta poche » : « '+(R&&nb(R.k[3].dl))+' » en rouge (de l’argent en moins)');
 const FP=R?Object.fromEntries(R.fp.map(x=>[x.l,x])):{};
-ok(R&&R.fp.map(x=>x.l).join('|')==='Payouts|Moyenne|Le plus gros|Rythme|Le dernier|Gardé par les firmes'&&nb(FP['Le dernier'].v)==='il y a 5 jours'&&/^(tous les \d+ jours|chaque jour|—)$/.test(nb(FP['Rythme'].v))
+// (finition, 1er novembre 2026 : plus de redites — un seul payout tient en une tuile, sa date et sa firme ; le dernier et le rythme
+// sont dans la conclusion, avec leur période)
+ok(R&&R.fp.map(x=>x.l).join('|')==='Ton payout|Gardé par les firmes'&&nb(FP['Ton payout'].v)==='+$600'&&/Topstep/.test(nb(FP['Ton payout'].e))
+  &&/^Un seul payout sur les 30 derniers jours, il y a 5 jours/.test(nb(R.payLec))
   &&nb(FP['Gardé par les firmes'].v)==='−$150'&&nb(FP['Gardé par les firmes'].e)==='20 % de ce que tu as demandé'&&R.fp.every(x=>{const e=nb(x.e);return e&&e.length<=32}),
   'Tes payouts : '+(R&&R.fp.map(x=>x.l+' '+nb(x.v)+' ('+nb(x.e)+')').join(' · ')));
 ok(R&&R.blocs==='st2-b-payouts,st2-b-renta,st2-b-nature'&&R.hors,'ses blocs : '+(R&&R.blocs)+' ; ni « Ton trading et ta poche » ni un second « Par prop firm » (il est dans Tes comptes)');
@@ -172,8 +179,8 @@ await p.evaluate(()=>{const d=getUserData(), A=d.accounts, k=Object.keys(A).find
   const c=JSON.parse(JSON.stringify(A[k]));c.demo=true;c.displayName='Apex démo';A['DEM-1-C']=c;window._st2T=null;
   jdMondeChoisir('stats','demo')});
 await p.waitForTimeout(900);
-const Dm=await p.evaluate(()=>({sec:!!document.getElementById('st2-argent'),nav:window.__somm.ids()}));
-ok(!Dm.sec&&!/argent/.test(Dm.nav)&&Dm.nav==='verdict,carte,comptes,edge,quand,erreurs','en démo : ni la rubrique, ni son entrée du sommaire — six parties ('+Dm.nav+')');
+const Dm=await p.evaluate(()=>({sec:!!document.getElementById('st2-argent'),nav:window.__somm.ids(),vide:!!(window._st2D&&window._st2D.periodeVide)}));
+ok(!Dm.sec&&!/argent/.test(Dm.nav)&&Dm.nav===(Dm.vide?'verdict,comptes':'verdict,carte,comptes,edge,quand,erreurs'),'en démo : ni la rubrique, ni son entrée du sommaire — '+(Dm.vide?'la période vide : l’essentiel et Tes comptes':'six parties')+' ('+Dm.nav+')');
 await p.evaluate(()=>jdMondeChoisir('stats','reel'));await p.waitForTimeout(700);
 ok(await p.evaluate(()=>!!document.getElementById('st2-argent')),'de retour en Réel : la rubrique revient');
 
@@ -188,13 +195,13 @@ const Sw=await p.evaluate(()=>{const d=getUserData(), f=jdFiltreLignes('swing',d
   const pay=P.reduce((s,r)=>s+(+r.amount||0),0), dep=E.reduce((s,r)=>s+(+r.price||0),0);
   const s=document.getElementById('sws-argent'), A=swsArg(window._swsD);
   return {sec:!!s,pay,dep,A:A&&[A.pay,A.dep],k:s?[...s.querySelectorAll('.st2-rub-ks>.st2-k dd')].map(x=>x.textContent.trim()):[],
-    quoi:(document.querySelector('#sws-b-poche .st2-dv-l>span')||{}).textContent||'',
+    poche:!!document.getElementById('sws-b-poche'),rep:((document.querySelector('#sws-argent .st2-rep [aria-hidden="true"]')||document.querySelector('#sws-argent .st2-rep')||{}).textContent||'').trim(),
     // (au téléphone, le sommaire du Swing est une feuille que sa rangée collée ouvre — étape 9 de la refonte ; lue ici à défaut des boutons)
     nav:(()=>{const n=[...document.querySelectorAll('#sws .st2-nav [data-nav]')];if(n.length)return n.map(b=>b.getAttribute('data-nav')).join();
       const b=document.querySelector('#sws .sws-dk-somm');if(!b)return '';swsPopOuvrir(b,'somm');const l=[...document.querySelectorAll('#sws-pop [data-nav]')].map(x=>x.getAttribute('data-nav')).join();swsPopFermer();return l})(),
     tous:d.accounting.payouts.length+d.accounting.expenses.length,sw:P.length+E.length}});
 ok(Sw.sec&&Sw.A&&Math.abs(Sw.A[0]-Sw.pay)<0.01&&Math.abs(Sw.A[1]-Sw.dep)<0.01,'Swing : les lignes du swing seulement ($'+Sw.pay+' reçus, $'+Sw.dep+' dépensés, '+Sw.sw+' lignes sur '+Sw.tous+')');
-ok(Sw.quoi==='Tes positions'&&/verdict,gain,argent,edge/.test(Sw.nav),'« Tes positions » face à ta poche ; « Argent réel » dans le sommaire après « Résultat »');
+ok(!Sw.poche&&/^(Oui|Non|Pas encore|À l’équilibre|Aucun payout)/.test(Sw.rep)&&/verdict,gain,argent,edge/.test(Sw.nav),'Swing : plus de « Ton trading et ta poche », la réponse réconcilie ta poche et tes positions (« '+Sw.rep+' ») ; « Argent réel » dans le sommaire après « Résultat »');
 const Sk=await p.evaluate(()=>{const d=getUserData(), A=d.accounts, X=jdIndexComptes(d);
   // le compte qui a le plus de lignes du swing
   const f=jdFiltreLignes('swing',d), n={};[...d.accounting.payouts,...d.accounting.expenses].filter(f).forEach(r=>jdLigneComptes(r,X).forEach(k=>n[k]=(n[k]||0)+1));

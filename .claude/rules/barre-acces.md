@@ -77,7 +77,9 @@ e-mail (dernière connexion), Mot de passe, **Préférences** (fuseau du relevé
 Déconnexion). Mêmes identifiants qu'avant (`pf-pseudo`, `pf-mdp`… ; test `profil.mjs`).
 
 La photo et le pseudo (`#hud-moi-b`) ouvrent au survol (souris) ou au clic un menu
-`#hud-moi-pop` : « Mon profil » (`openSettings`) et « Déconnexion » (`moiSortir`).
+`#hud-moi-pop` : « Mon profil » (`openSettings`) et « Déconnexion » (`moiSortir`). Le survol ne l'ouvre pas tant que
+`window.JD_SURVOL_GELE` n'est pas passé (posé par `dicoFermer` : 700 ms après la fermeture d'une fiche du dictionnaire, dont la croix
+est juste au-dessus).
 La cloche (`#hud-notif`, **pastille rouge** = non lues : le rouge des badges d'Apple `#FF453A`, chiffre blanc — plus d'or,
 choix de l'utilisateur ; `apple.mjs` l'exempte de la règle « le rouge ne dit qu'une perte ») ouvre `#hud-notif-pop` : demandes
 d'abonnement (Accepter/Refuser), nouveaux abonnés, likes et commentaires sur mes

@@ -350,6 +350,9 @@ function dicoOuvrir(id,depuis){
 }
 function dicoFermer(){
   var ov=document.getElementById('dc2-fiche');if(!ov||!ov.classList.contains('on'))return;
+  // (1er novembre 2026) La fiche disparue, le pointeur se retrouve sur ce qu'elle couvrait — à l'ordinateur, le × est à la place
+  // de l'avatar : son menu s'ouvrait au survol. Le survol de la barre attend un instant (JD_SURVOL_GELE, lu par barre.js).
+  window.JD_SURVOL_GELE=Date.now()+700;
   ov.classList.remove('on');document.documentElement.classList.remove('dc2-bloque');DICO.ouvert=null;
   var r=DICO.retour;DICO.retour=null;
   if(r&&document.contains(r)&&r.focus)r.focus({preventScroll:true});

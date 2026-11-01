@@ -9,7 +9,7 @@ Note déplacée de CLAUDE.md le 26 octobre 2026, réécrite le 31 octobre 2026 �
 demande de l'utilisateur : « améliorer considérablement la partie statistiques […] plus digeste, plus intuitive, plus compréhensible
 […] exceptionnelle ») : la page telle qu'elle est, thème par thème. Le détail de chaque pièce (les mots partie par partie, les deux
 signes et leur geste, le filtre, le téléphone, le Swing et la Démo, la fin de la refonte et ses mesures) est dans la note `stats-2`,
-mêmes chemins ; « Le marché » dans la note `stats-marche`.
+mêmes chemins ; la finition qui a suivi la critique (1er novembre 2026) dans la note `stats-3` ; « Le marché » dans la note `stats-marche`.
 
 ### L'architecture (`outils/stats/stats.js`, `stats.css`, `argent.js`, `argent.css`)
 
@@ -103,11 +103,13 @@ chacune). « Résultat » n'existe plus (ses chiffres sont au pupitre et dans la
   « Recalculé à chaque saisie · heures de Paris »), **le mot géant** (`.st2-s-mot.bas`, le seul de la page, caché au téléphone), la
   courbe cumulée (la jumelle en tirets, le viseur, **la plus grosse baisse marquée**) et le code-barres des jours ; dessous **quatre
   chiffres clés** : « Un trade en moyenne » (« Un jour en moyenne » sans relevé), « Profit factor », « Trades gagnants » (« Jours
-  verts »), « Plus grosse baisse », chacun avec son étiquette, son écart et sa valeur d'avant.
+  verts »), « Plus grosse baisse », chacun avec son étiquette, son écart et sa valeur d'avant (sans écart net, celui de la tuile 1 est
+  gris, « · pas encore net » ; une baisse partie du 1er jour : « depuis le 1er jour, sans rebond » — note `stats-3`).
 - **Le mot du coach** (`#st2-faire`, `st2FaireHTML` ← `st2Coach`) : « À faire » et **la seule action dorée**, « Ajouter à ma
   Discipline », pour une erreur qui passe `st2Tient` (le chiffre, sa pastille « Solide · 79 trades ») ; « À garder » seulement avec une
   force qui passe. Sinon, sans action dorée : ta façon de trader perd nettement (« Voir ton edge ») ; une habitude à surveiller ; aucun
-  relevé ; un historique court (« Tes habitudes se liront à 30 trades » et sa piste) ; rien ne se détache.
+  relevé ; un historique court (« Tes habitudes se liront à 30 trades » et sa piste) ; rien ne se détache. Plus de pastille « Règle : … »
+  ni de constat « concentration » ; la revanche se juge aussi face aux trades pris après un gain (note `stats-3`).
 - **La carte des séances** (`#st2-carte`, `st2CarteSecHTML`, `st2CarteDonnees` mémorisée dans `D._cd` ; revenue à la demande de
   l'utilisateur : « la meilleure chose des statistiques » — elle garde son nom) : sa réponse (la meilleure et la pire semaine) ; ses
   chiffres (Jours verts, Jour moyen, Meilleur jour, Pire jour) ; une ligne par semaine, une case par jour de bourse (le week-end s'il a une
@@ -123,11 +125,12 @@ chacune). « Résultat » n'existe plus (ses chiffres sont au pupitre et dans la
   comptes** (anneaux d'Activité ; une période sans compte terminé lit `D.Fall`, pastille « Depuis le début ») et **ta perte max du jour**
   (`st2Dll` : la part du `dailyLoss` prise au pire point réalisé, frôlée dès 80 %), côte à côte ; **par prop firm** (`st2FirmesBloc`, deux
   colonnes : le P&L de trading et l'argent réel, réunis par `firmGroupOf` — le seul bloc par firme de la page ; en Démo
-  `st2FirmesDemoBloc`) ; la règle de constance (`st2Constance`, la règle du comparateur `st2RegleConstance`), combien de temps tient un
-  compte, par taille.
+  `st2FirmesDemoBloc`) ; la règle de constance (`st2Constance`, la règle du comparateur `st2RegleConstance`, sinon le repère de 50 %),
+  combien de temps tient un compte, par taille (sans compte tombé sur la période : « Depuis le début, … »).
 - **Ton argent réel** (`argent.js` → `staCorps(A, {pre:'st2'})` → `staCorpsSt2`, `staVerdictSt2` ; demande de l'utilisateur, 25 octobre
-  2026) : **quatre chiffres qui se rejoignent** — Sur tes comptes (le P&L du pupitre), Payouts reçus, Dépenses, Dans ta poche (Payouts −
-  Dépenses, « $X reçus pour 1 $ dépensé ») — ; **Tes payouts** (`staPayoutsBloc`) ; jour après jour (la courbe recalée, elle part de 0) et
+  2026) : **quatre chiffres qui se rejoignent** — P&L de trading (le P&L du pupitre, « pour mémoire · pas dans ta poche »), Payouts
+  reçus, Dépenses, Dans ta poche (Payouts − Dépenses, « $X reçus pour $1 dépensé ») — et leur égalité dessous (`.sta-eg`) ; **Tes
+  payouts** (`staPayoutsBloc` ; un seul payout : « Ton payout » et « Gardé par les firmes ») ; jour après jour (la courbe recalée, elle part de 0) et
   où va ton argent, en rangs. `staDonnees(d, B, auj, …)` : payouts reçus (`amount`, rien d'attente) et dépenses (`price`), la période et sa
   jumelle, le point mort, les natures, les firmes, le rythme, le dernier. Le mode : le Scalping laisse de côté les lignes du swing
   (`staFiltreMode`). La réponse réconcilie ta poche et tes séances (« Oui : +$984 dans ta poche, même si tes séances perdent sur tes
@@ -151,7 +154,7 @@ chacune). « Résultat » n'existe plus (ses chiffres sont au pupitre et dans la
 
 - **Un P&L de référence** : la somme de tes séances, tous comptes, jour par jour (`D.EJ.net`, de `statsCalc` → `parJour`). La règle d'une
   séance d'un compte, `st2SeanceCompte(x, B, auj)` (datée, jusqu'à aujourd'hui, dans la période, jamais une séance swing en Scalping),
-  sert à `st2Issues`, `st2Dll`, `st2Rapproche`, `st2SeancesSaisies` : le pupitre = la carte = Σ des semaines = « Sur tes comptes » = Σ de
+  sert à `st2Issues`, `st2Dll`, `st2Rapproche`, `st2SeancesSaisies` : le pupitre = la carte = Σ des semaines = « P&L de trading » = Σ de
   « un par un » = la colonne « P&L de trading » de « Par prop firm », à $1 près.
 - **Un trade = une décision, son argent = toutes ses copies** (`st2Decisions(Tc, G)` : `net`, `brut`, `frais` des copies, `net1` la
   première, `copies`, `n1` = net / copies, `_sk` sa séance) ; `D.RT` = `st2ChiffresTrades(D.T)` ; `D.R` (les copies, `tvStats`) inchangé.
@@ -183,6 +186,8 @@ chacune). « Résultat » n'existe plus (ses chiffres sont au pupitre et dans la
   l'équilibre. » et « Rien à comparer » ; en « Depuis le début », la même table sur tes 30 derniers jours (`.st2-ve-l`). Sa phrase (les
   valeurs de la tuile 1 et son « avant », au caractère près, `st2KLab`) et ce qui a le plus bougé : dans sa bulle (ⓘ). Les écarts des
   chiffres se taisent sous 10 trades (5 jours) ou face à une période d'avant trop courte : la pastille « Historique court » le dit.
+  Sans écart net par trade, la phrase suit la tuile 1 : « un peu moins qu'avant (…), pas encore assez pour le dire » quand elle bouge,
+  « à peu près autant » seulement sous $1 d'écart.
 
 ### Les mots, les couleurs, les deux signes (le détail : note `stats-2`)
 
@@ -219,8 +224,8 @@ chacune). « Résultat » n'existe plus (ses chiffres sont au pupitre et dans la
 
 - **Le Swing** (`#sws`, `outils/swing/sw-stats.*`, note `swing-sections`) reçoit par ses seules retouches ce que « Mes trades » a reçu
   (le R expliqué, les mots, le verdict, le coach qui compare avec `st2Tient`, les deux signes, la rangée collée) ; il ne prend pas la carte
-  des séances (sa régularité semaine par semaine en tient lieu) ni la forme d'Argent réel (`staCorps(A, {pre:'sws'})` garde « Tes positions
-  et ta poche » et son « Par prop firm »). **Un ajout pour le Swing ne change jamais rien au Scalping** : `stats2.mjs` et `statsfiltre.mjs`
+  des séances (sa régularité semaine par semaine en tient lieu) ni la forme d'Argent réel (`staCorps(A, {pre:'sws'})` garde son « Par prop
+  firm » ; « Tes positions et ta poche », `staPocheBloc`, n'est plus depuis le 1er novembre 2026 : note `stats-3`). **Un ajout pour le Swing ne change jamais rien au Scalping** : `stats2.mjs` et `statsfiltre.mjs`
   passent sans retouche.
 - **La règle de `swsStyles`** : `swsStyles` / `swsCloner` recopient pour `#sws` **chaque règle qui nomme `#st2`**, et le Swing émet les
   mêmes classes (sa barre `st2-dock`, `st2-barre`, `st2-b1`…, son pupitre `st2-s-mot`, `st2-net`, `st2-s-cmp`, `st2-ks`, `st2-k`…, son coach
@@ -238,7 +243,8 @@ chacune). « Résultat » n'existe plus (ses chiffres sont au pupitre et dans la
 Les règles communes (iOS 26 / macOS 26, 13 octobre 2026) : le pupitre a le verre du site et **son mot géant** (le seul de la page ; `apple.mjs`
 ne le relève plus comme filigrane) ; l'écart face à la jumelle en capsule grise ; la courbe en trait plein (la jumelle en tirets gris
 `#636366`, le zéro en filet plein `#3A3A3C`, aucun point ; au survol, le viseur), **la plus grosse baisse** : un filet gris au niveau du
-sommet (`.st2-co-rec-h`) puis un trait rouge plein jusqu'au creux (`.st2-co-rec`) ; **le code-barres des jours** (barres pleines arrondies,
+sommet (`.st2-co-rec-h`) puis un trait rouge plein jusqu'au creux (`.st2-co-rec`) — dans « Mes trades », depuis le 1er novembre 2026, une
+plage grise pleine (`.st2-sc-recz`), le sommet en tirets (`.st2-sc-rech`) et son montant en rouge (`.st2-sc-rec`) ; le Swing garde le trait ; **le code-barres des jours** (barres pleines arrondies,
 `--cb`, un jour sans séance = petit trait gris) ; la réussite dans **l'anneau d'Activité** (`st2Anneau` → `apAnneau` : gagnants en vert,
 perdants en rouge, à zéro en orange). **Les plaques** (`st2SecHTML`) : le verre du site, sans liseré, lueur ni mot géant, la question à côté
 d'une tuile grise `#3A3A3C` au symbole blanc ; **les blocs** et les cartes du coach en gris très léger (`--st2-enc-f` / `--st2-enc-b`),
@@ -264,7 +270,7 @@ comme une seule règle (note `stats-2`, « La fin de la refonte »).
   à 7 788 caractères en vue, de 492 à 314 chiffres, de 31 à 12 graphiques et de 31 à 13 blocs ouverts ; à 390, de 16 117 à 9 950 px, de
   35 % à 9,5 % des caractères à 12 px ou moins (aucun sous 11 px), la barre collée de 114 à 54 px et effacée en lisant ; aucune bulle sans
   signe (88 avant, hors cases, boutons et pastilles). Le tableau complet et ce qui reste au-dessus des cibles : note `stats-2`, « La fin de
-  la refonte ».
+  la refonte ». Après la finition (note `stats-3`) : 6 854 px et 7 660 caractères à 1 440 ; 9 761 px et 9,5 % à 390.
 - **Tests** : `stats2.mjs` (1440 900, 390 844, 360 740 : le moteur sur des données faites à la main, les contrôles du §3.6, le verdict,
   les phrases interdites, l'ordre et le registre des ids retirés, les rangs, les mots et les couleurs, les deux signes et le geste, le
   téléphone, la ligne `MESURE` ; le détail : note `tests`), `statsfiltre.mjs` (le filtre), `argent.mjs` (Argent réel), `demostats.mjs`

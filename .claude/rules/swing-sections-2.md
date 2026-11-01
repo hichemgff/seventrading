@@ -99,6 +99,14 @@ Note déplacée de CLAUDE.md le 26 octobre 2026, telle quelle. Elle se charge se
   Communauté) et dans le solde des comptes ; rien de natif, aucun `title`, rien qui déborde. Le style : `apple.mjs` et `vert.mjs`
   avec `seul=swing` passent toutes les sections (le bloc des états « swing visite » reste le dernier : la visite reste ouverte
   d'un état à l'autre).
+- **Les Statistiques en Swing : la finition** (1er novembre 2026, avec « Mes trades », note `stats-3` ; `sw-stats.js`) : la question de
+  Résultat devient « Comment se passent mes positions ? » (`SWS_RUBS`) et sa réponse donne la meilleure et la pire semaine (ou le
+  meilleur et le pire mois) ; la régularité compte ses semaines par `swsSemLots(D)` (mémorisé dans `D._sem`) et conclut « N semaines
+  vertes sur M. » ; le mot géant passe en `.bas` dans `.st2-s-c` (pupitre et page vierge, comme « Mes trades ») ; les jauges « Positions
+  gagnantes » et « Gain / perte moyens » gardent leur valeur blanche (`blanc:true` → `.st2-ja-b`) ; « Ta meilleure firme en trading : … » ;
+  « pour $1 perdu » tiré de la valeur affichée (`pfN`), `data-v` à six décimales ; le focus rendu par la fiche du dictionnaire ne rouvre
+  pas la bulle (`h._swsRetour`, `h._swsPtr`). Argent réel : « Ton trading et ta poche » (`staPocheBloc`) n'est plus, la réponse dit
+  « Oui : +$1,595 dans ta poche. ». Tests : `swstats.mjs`, `argent.mjs`.
 - **À valider avec l'utilisateur** (valeurs de départ des sections) : le calendrier (trois couloirs de traits par semaine) et les
   objectifs (le stop « à l'entrée » lu sur la minute de création, le risque rapporté au drawdown du matin de l'entrée, un
   week-end exposé compté une fois par position, un plan compté au jour où il a été posé) ; la Discipline (le verdict « Partiel »

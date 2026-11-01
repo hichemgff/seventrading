@@ -104,7 +104,7 @@
 #st2 .st2-court{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;cursor:default;
   text-transform:none;letter-spacing:0;color:rgba(235,235,245,.72);background:#2C2C2E;border:0}
 #st2 .st2-ech{font-size:11.5px}
-#st2 .st2-tz{height:26px;padding:0 11px}
+#st2 .st2-tz{height:26px;padding:0 11px;column-gap:.28em}
 
 /* ══ 0. La barre de pilotage : la période, puis les rubriques en onglets ══ */
 /* Le dock colle exactement sous la bande défilante. Son voile passe sous la bande (plus haute dans
@@ -1566,4 +1566,60 @@ html.v2-calme #st2 .st2-dk2.st2-cache{transform:none;opacity:1;pointer-events:au
   #st2-tt{max-width:min(320px,calc(100vw - 32px));padding:11px 13px;font-size:14px;line-height:1.45}
   #st2-tt .a2-tt-h b{font-size:15px}
   #st2-tt em{font-size:12.5px}
+}
+/* ══ La finition de la refonte (1er novembre 2026) — des classes que seul « Mes trades » émet (sta-mem, sta-eg, st2-cov-t,
+   st2-sc-rec…) ou l'hôte #st2.st2-mt : le Swing ne change pas, sauf ses jauges (st2-ja-b, qu'il est seul à émettre). ══ */
+/* Argent réel : le P&L de trading, « pour mémoire », un cran à part des trois chiffres de ta poche ; l'égalité dessous */
+#st2 .sta-ks>.sta-mem{background:rgba(255,255,255,.03)}
+#st2 .sta-eg{margin:10px 4px 0;font-size:13px;line-height:1.4;color:var(--st2-mu);text-align:right}
+#st2 .sta-eg b{font-weight:650;white-space:nowrap}
+#st2 .sta-eg i{font-style:normal;margin:0 5px;color:var(--st2-mu2)}
+/* La couverture : chaque morceau d'un seul tenant, qui passe à la ligne comme une phrase */
+#st2 .st2-cov .st2-cov-t{display:inline;min-width:0}
+#st2 .st2-cov .st2-cov-t span{display:inline}
+/* La plus grosse baisse : une plage grise pleine derrière la courbe, le niveau du sommet en tirets, son montant sous le creux */
+#st2 .st2-sc .st2-sc-recz{fill:#2C2C2E;stroke:none}
+#st2 .st2-sc .st2-sc-rech{fill:none;stroke:#636366;stroke-width:1;stroke-dasharray:3 4}
+#st2 .st2-sc-rec{position:absolute;z-index:1;transform:translate(6px,5px);font-size:11.5px;line-height:1.2;font-weight:650;color:#FF453A;white-space:nowrap;pointer-events:none}
+#st2 .st2-sc-rec.g{transform:translate(calc(-100% - 6px),5px)}
+#st2 .st2-sc-leg .recz i{width:12px;height:10px;border-radius:2px;background:#2C2C2E;border:1px dashed #636366}
+#st2:is(.st2-entree,.st2-trace) #st2-verdict .st2-sc :is(.st2-sc-recz,.st2-sc-rech),#st2:is(.st2-entree,.st2-trace) #st2-verdict .st2-sc-rec{animation:st2-fondu .8s ease .9s both}
+/* Du brut au net, à l'ordinateur : les libellés sur deux lignes ne décalent plus les montants */
+#st2 #st2-b-frais .st2-cas-n>div{display:grid;grid-template-rows:minmax(2.7em,auto) auto auto;align-content:start}
+#st2 #st2-b-frais .st2-cas-n>div>em{align-self:end}
+/* Les jauges du Swing : un pourcentage, un ratio restent blancs (la barre garde sa couleur) */
+#st2 .st2-ja.st2-ja-b .st2-ja-v{color:#F4F4F6}
+/* Une action qui écrit, dans la vue lecture seule d'un admin : grisée */
+#st2 [aria-disabled="true"].st2-lect{opacity:.45;cursor:not-allowed}
+@media (max-width:640px){
+  /* Au téléphone : Du brut au net en addition posée (une ligne par maillon, son signe en tête, « = » et un filet aux totaux) */
+  #st2.st2-mt #st2-b-frais .st2-cas-n{display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:0}
+  #st2.st2-mt #st2-b-frais .st2-cas-n>i{display:none}
+  #st2.st2-mt #st2-b-frais .st2-cas-n>div{display:grid;grid-template-columns:16px minmax(0,1fr) auto;grid-template-rows:auto;column-gap:8px;row-gap:1px;align-items:baseline;padding:8px 2px;max-width:none;border-radius:0}
+  #st2.st2-mt #st2-b-frais .st2-cas-n>div::before{content:attr(data-op);grid-column:1;grid-row:1;font-size:16px;font-weight:600;color:var(--st2-mu)}
+  #st2.st2-mt #st2-b-frais .st2-cas-n>div>em{grid-column:2;grid-row:1;align-self:baseline}
+  #st2.st2-mt #st2-b-frais .st2-cas-n>div>b{grid-column:3;grid-row:1;text-align:right;font-size:17px}
+  #st2.st2-mt #st2-b-frais .st2-cas-n>div.net>b{font-size:19px}
+  #st2.st2-mt #st2-b-frais .st2-cas-n>div>span{grid-column:2/4;grid-row:2}
+  #st2.st2-mt #st2-b-frais .st2-cas-n>div.tot{border-top:1px solid rgba(235,235,245,.22);margin-top:2px}
+  /* Rien sous 11 px dans un rang ouvert : l'unité d'une ligne (« par trade »), les parts, les axes */
+  #st2.st2-mt :is(.st2-dv>b small,.sta-n>b small,.st2-co-gy span,.st2-dg-y span,.st2-plage-ax,.st2-dll-r em,.st2-jw>em,.st2-dg-x>span){font-size:11px}
+  /* L'égalité de ta poche, à gauche */
+  #st2.st2-mt .sta-eg{text-align:left;margin:10px 2px 0}
+  /* Par taille de compte : une ligne par taille (la taille, son taux, son P&L ; ses comptes dessous), rien ne déborde */
+  #st2.st2-mt .st2-ta-l{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:6px}
+  #st2.st2-mt .st2-ta{display:grid;grid-template-columns:auto auto minmax(0,1fr);grid-template-areas:"b i e" "s s s";align-items:baseline;column-gap:8px;row-gap:2px;height:auto;min-height:40px;padding:8px 13px;border-radius:14px;white-space:normal;font-size:13px}
+  #st2.st2-mt .st2-ta>b{grid-area:b}
+  #st2.st2-mt .st2-ta>i{grid-area:i}
+  #st2.st2-mt .st2-ta>em{grid-area:e;justify-self:end}
+  #st2.st2-mt .st2-ta>span{grid-area:s;font-size:12px}
+}
+@media (max-width:400px){
+  /* La carte à 360 px : « Par jour de la semaine » en 11 px, un écart entre ses montants */
+  #st2.st2-mt .st2-hp .st2-hpc>b{font-size:11px;letter-spacing:-.02em}
+  #st2.st2-mt .st2-hp{column-gap:3px}
+}
+@media (min-width:861px){
+  /* Du brut au net : la flèche à la hauteur des montants (les libellés réservent deux lignes) */
+  #st2 #st2-b-frais .st2-cas-n>i{padding-top:33px}
 }

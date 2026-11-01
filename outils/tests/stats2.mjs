@@ -41,14 +41,16 @@ const BTN_MOIS=MOB?'st2-dk-per':'st2-un';
 const RUBS=['comptes','argent','edge','quand','erreurs'];
 // Les blocs attendus de chaque rubrique avec les données du test (et ceux de la carte des séances, à part) : seulement ceux qui
 // ont de quoi mesurer (refonte, étape 3). Les autres ne se dessinent pas : la ligne grise de leur partie les nomme (VIDES).
-const BLOCS={comptes:['st2-b-parcompte','st2-b-issues','st2-b-dll','st2-b-firmes'],
+// (finition, 1er novembre 2026 : combien de temps tient un compte et par taille, sans compte tombé sur la période, lisent depuis le
+// début ; leur rang reste, avec la pastille « Depuis le début »)
+const BLOCS={comptes:['st2-b-parcompte','st2-b-issues','st2-b-dll','st2-b-firmes','st2-b-vie','st2-b-tailles'],
   argent:['st2-b-payouts','st2-b-renta','st2-b-nature'],edge:['st2-b-equation','st2-b-ls','st2-b-instr','st2-b-frais'],
   quand:['st2-b-horloge','st2-b-hor','st2-b-annonces'],
   erreurs:['st2-b-liste','st2-b-nb','st2-b-perte','st2-b-duree','st2-b-taille','st2-b-disc','st2-b-note','st2-b-paral']};
 const BLOCS_CARTE=['st2-b-regu','st2-semaine'];
-const VIDES={comptes:[['st2-b-const','la règle de constance (aucun gain à juger)'],['st2-b-vie','combien de temps tient un compte (aucun compte tombé)'],['st2-b-tailles','tes comptes par taille (une seule taille)']]};
+const VIDES={comptes:[['st2-b-const','la règle de constance (aucun gain à juger)']]};
 // Les rangs repliés (refonte, étape 3 : le niveau 3 et les lectures secondaires du niveau 2), avec les données du test.
-const RANGS={carte:['st2-b-regu'],argent:['st2-b-renta','st2-b-nature'],quand:['st2-b-annonces'],
+const RANGS={carte:['st2-b-regu'],comptes:['st2-b-vie','st2-b-tailles'],argent:['st2-b-renta','st2-b-nature'],quand:['st2-b-annonces'],
   erreurs:['st2-b-nb','st2-b-perte','st2-b-duree','st2-b-taille','st2-b-disc','st2-b-note','st2-b-paral']};
 // Les ids retirés de « Mes trades » (le registre du cahier) : ils ne reviennent pas.
 const RETIRES=['st2-gain','st2-b-courbe','st2-b-recul','st2-b-jours','st2-b-poche','st2-b-firmes-a'];
@@ -92,13 +94,15 @@ await p.evaluate(()=>{
   d.liens=[{id:'lkT',nom:'Duo',comptes:['ST-B-F','ST-C-F']}];
   // (refonte, étape 1) Une séance swing sur un compte de scalping : elle ne compte jamais en Scalping (ni au pupitre, ni
   // dans les comptes un par un, ni par prop firm) ; une séance saisie à la main, sans relevé (le rapprochement) ; et un
-  // motif qui passe — 40 trades de revanche à −$25 contre −$2 pour les autres trades pris après une perte, sur 8 séances
-  // (une firme hors du barème : les frais du carnet, 1,30 $ par contrat, le net tombe juste).
+  // motif qui passe — 40 trades de revanche à −$50 contre +$23 pour les trades qui suivent, pris 3 minutes plus tard (à froid après
+  // la revanche, puis après un gain), sur 8 séances : la revanche fait pire que tes trades à froid ET que tes trades pris après
+  // un gain (finition, 1er novembre 2026 : la règle commune l'exige) ; le net de chaque séance reste −$160 (une firme hors du
+  // barème : les frais du carnet, 1,30 $ par contrat, le net tombe juste).
   d.accounts['ST-A-C'].challenge.days.push(Object.assign(emptyDay(),{date:dA[2],pl:777,sw:{positions:[{id:'sw-test'}]},status:'validated',validated:true}));
   d.accounts['ST-D-F'].funded.days.push(Object.assign(emptyDay(),{date:j(2),pl:-120,status:'validated',validated:true}));
   const tE=[];dA.slice(0,8).forEach(dt=>{let t=7*3600;const add=(net,gap)=>{t+=gap;const sens=tE.length%2?'S':'L',brut=Math.round((net+1.3)*100)/100;
       tE.push({id:'E'+dt+'-'+tE.length,sym:'MNQZ6',qty:1,sens,ent:21000,sor:sens==='L'?21000+brut/2:21000-brut/2,brut,date:dt,t0:hms(t),t1:hms(t+20),sec:20});t+=20};
-    add(-25,0);for(let i=0;i<5;i++)add(-25,20);for(let i=0;i<5;i++)add(-2,180)});
+    add(-25,0);for(let i=0;i<5;i++)add(-50,20);for(let i=0;i<5;i++)add(23,180)});
   d.accounts['ST-E-C']=mk('Firme Test','challenge',tE);
   window.__E={n:tE.length,swing:dA[2],main:j(2)};
   d.tvFuseau='America/Chicago';
@@ -185,7 +189,10 @@ const M=await p.evaluate(()=>{
   const C=st2Constance(Dc), c=k=>C.find(o=>o.cle===k)||{};
   R.constance=C.map(o=>o.cle).join(',')==='K1,K8,K4,K2,K3'&&pres(c('K1').part,300/350*100)&&c('K1').dessus&&pres(c('K1').besoin,750)
     &&pres(c('K2').part,120/220*100)&&!c('K2').dessus&&c('K2').regle.aucune&&pres(c('K3').part,40)&&c('K3').regle===null&&!c('K3').dessus
-    &&pres(c('K4').part,60)&&c('K4').depuis==='2026-10-01'&&c('K4').n===2&&c('K8').dessus&&pres(c('K8').part,60);
+    &&pres(c('K4').part,60)&&c('K4').depuis==='2026-10-01'&&c('K4').n===2&&c('K8').dessus&&pres(c('K8').part,60)
+    // (finition, 1er novembre 2026 : sans règle connue, le repère de 50 % — K4, 60 %, est au-dessus ; K8, 20 points au-dessus des 40 %
+    // de sa règle, passe avant lui)
+    &&c('K4').dessus&&c('K4').seuil===50&&c('K3').seuil===50&&c('K2').seuil===null;
   R.constanceTxt=C.map(o=>o.cle+':'+Math.round(o.part)+(o.dessus?'!':'')).join(' ');
   // Les seuils d'échantillon : « à confirmer » sous 30 trades, 20 journées ou séances.
   R.ech=/à confirmer/.test(st2EchHTML(29,'trade'))&&st2EchHTML(30,'trade')===''&&/à confirmer/.test(st2EchHTML(19,'journée'))&&st2EchHTML(20,'journée')===''
@@ -246,7 +253,7 @@ const CT=await p.evaluate(()=>{
   // 1. La revanche face aux trades à froid : pire → le chiffre en excès ; pas pire → « ne font pas pire ».
   const Ta=[];for(let i=0;i<12;i++)Ta.push(...ses(i,[-5,-30+pm(i,2),-2+pm(i,1),-2-pm(i,1)],[30,200,200]));
   const Da=mkD(Ta), ra=Da.cts.tous.find(c=>c.id==='revanche'), La=Da.lec.revanche.R, ha=txt(st2PerteBloc(Da));
-  R.revanche=!!ra&&st2Passe(ra)&&ra.fig.v===st2M((La.ma-La.mb)*La.na)&&ra.fig.u==='de plus que tes trades à froid'&&/te coûtent/.test(ha)&&!/c’est la revanche qui coûte/.test(ha);
+  R.revanche=!!ra&&st2Passe(ra)&&ra.fig.v===st2M((La.ma-La.mb)*La.na)&&ra.fig.u==='perdus en plus face à tes trades à froid'&&/te coûtent/.test(ha)&&!/c’est la revanche qui coûte/.test(ha);
   const Tb=[];for(let i=0;i<12;i++)Tb.push(...ses(i,[-5,-2+pm(i,1),-30+pm(i,2),-30-pm(i,2)],[30,200,200]));
   const Db=mkD(Tb), hb=txt(st2PerteBloc(Db));
   R.revanchePas=!Db.cts.tous.some(c=>c.id==='revanche')&&/ne font pas pire/.test(hb)&&!/c’est la revanche qui coûte/.test(hb);
@@ -279,7 +286,7 @@ const CT=await p.evaluate(()=>{
   }finally{window.macroDe=md}
   const Jp=Array.from({length:21},(_,i)=>({iso:dt(i),v:i<3?77+pm(i,3):-90+pm(i,5),n:1,t:0})), dsc={};Jp.forEach((j,i)=>{dsc[j.iso]=i<3?'parfait':'sans'});
   const Dp=mkD([],{J:Jp,dsc}), hp=txt(st2DiscBloc(Dp));
-  R.parfaits=!Dp.cts.tous.some(c=>c.id==='parfait')&&/3 jours parfaits sur 21 jours : /.test(hp)&&!/de mieux que les autres/.test(hp);
+  R.parfaits=!Dp.cts.tous.some(c=>c.id==='parfait')&&/3 jours parfaits, sur tes 21 jours tradés : /.test(hp)&&!/de mieux que les autres/.test(hp);
   // 7. Plusieurs comptes le même jour : séance par séance (le jour à deux comptes n'est pas deux fois plus cher).
   const A1={challenge:{days:[]},funded:{days:[]}}, A2={challenge:{days:[]},funded:{days:[]}};
   for(let i=0;i<20;i++){A1.challenge.days.push({date:dt(i),pl:-10+pm(i,1),status:'validated'});if(i>=10)A2.challenge.days.push({date:dt(i),pl:-10-pm(i,1),status:'validated'})}
@@ -299,12 +306,16 @@ const CT=await p.evaluate(()=>{
     D.ET=st2Edge(T.map(t=>t.net));D.ET0=st2Edge(T0.map(t=>t.net));D.EJ=st2Edge(J.map(j=>j.v));D.EJ0=st2Edge(J0.map(j=>j.v));D.court0=D.EJ0.n>0&&D.EJ0.n<5;return D};
   const D1=Dv(tr(200,20,-2,0.5,'10'),tr(40,8,-6,0.5,'09')), V1=st2Verdict(D1), D2=Dv(tr(200,20,-5,30,'10'),tr(39,8,-7.9,30,'09')), V2=st2Verdict(D2);
   const D3=Dv(tr(200,20,-5,30,'10'),tr(6,6,-7.9,30,'09')), V3=st2Verdict(D3), V4=st2Verdict(Dv(tr(80,8,5,2,'10'),[]));
+  // (finition, 1er novembre 2026) La tuile 1 bouge sans écart net : « un peu moins qu'avant …, pas encore assez pour le dire » ;
+  // « à peu près autant » seulement quand elle ne bouge pas (moins de $1 d'écart).
+  const D5=Dv(tr(200,20,-5,30,'10'),tr(40,8,-5.4,30,'09')), V5=st2Verdict(D5);
   const X=(D,a)=>st2M(a?D.ET0.esper:D.ET.esper,true);
   R.verdict=V1.titre==='Mieux par trade, moins bien au total.'&&V1.dN==='moins'&&V1.dE==='mieux'&&V1.phrase==='Chaque trade te coûte moins ('+X(D1)+' contre '+X(D1,1)+'), mais tu en as pris 200 contre 40.'
-    &&V2.titre==='Tu recules.'&&V2.dN==='moins'&&V2.dE==='egal'&&V2.phrase==='Ton P&L baisse de '+st2M(Math.abs(st2R(D2.EJ.net)-st2R(D2.EJ0.net)))+' : tu as pris 200 trades contre 39, et un trade te coûte à peu près autant qu’avant ('+X(D2)+' contre '+X(D2,1)+').'
+    &&V2.titre==='Tu recules.'&&V2.dN==='moins'&&V2.dE==='egal'&&V2.phrase==='Ton P&L baisse de '+st2M(Math.abs(st2R(D2.EJ.net)-st2R(D2.EJ0.net)))+' : tu as pris 200 trades contre 39, et un trade te coûte un peu moins qu’avant ('+X(D2)+' contre '+X(D2,1)+'), pas encore assez pour le dire.'
+    &&V5.titre==='Tu recules.'&&V5.dE==='egal'&&V5.phrase==='Ton P&L baisse de '+st2M(Math.abs(st2R(D5.EJ.net)-st2R(D5.EJ0.net)))+' : tu as pris 200 trades contre 40, et un trade te coûte à peu près autant qu’avant ('+X(D5)+' contre '+X(D5,1)+').'
     &&V3.titre==='Tu recules.'&&V3.dE==='impossible'&&/avant, trop peu de trades relevés \(6\) pour comparer un trade\.$/.test(V3.phrase)
     &&V4.titre==='Tu gagnes.'&&V4.rien==='Rien à comparer'&&/^\+\$400 en 8 jours tradés, 8 verts\.$/.test(V4.phrase);
-  R.verdictTxt=[V1,V2,V3,V4].map(x=>x.titre+' '+x.phrase).join(' | ');
+  R.verdictTxt=[V1,V2,V3,V4,V5].map(x=>x.titre+' '+x.phrase).join(' | ');
   return R});
 ok(CT.z&&CT.ech,'st2Tient : z = écart / erreur-type (variances d’échantillon) ; aucun niveau sous 10 trades ou sous 5 séances');
 ok(CT.niveaux&&CT.seuils,'st2Tient : « à confirmer » au seuil, « solide » au seuil + 0,5 sur 30 cas, le seuil suit le nombre de groupes regardés ('+CT.nivTxt+')');
@@ -358,7 +369,7 @@ const RAP=await p.evaluate(()=>{
   const dom={tot:tx('#st2-carte .st2-hnt>b').join()===fm(sumL(C.pied)),
     sem:tx('#st2-carte .st2-hsem>b').join()===semL.map(r=>fm(r.net)).join()&&sumL(semL)===sumL(C.L),
     pied:tx('#st2-carte .st2-hpc>b').join()===C.pied.map(o=>o.n?fm(o.net):'—').join(),
-    surComptes:un(kv('Sur tes comptes')),
+    surComptes:un(kv('P&L de trading')),
     parCompte:pcs.length===D.F.comptes.filter(o=>o.nS).length&&tx('#st2-b-parcompte .st2-pc-v').filter(x=>x!=='—').sort().join()===pcs.map(o=>st2M(o.net,true)).sort().join()&&un(sumL(pcs)),
     firmes:tx('#st2-b-firmes .st2-pf2-t>b').filter(x=>x!=='—').sort().join()===fir.map(f=>fm(f.net)).sort().join()&&un(sumL(fir))};
   // contrôle 6 : une prop firm n'a qu'une ligne dans la page, avec son P&L de trading et son argent réel (le même bloc)
@@ -398,7 +409,11 @@ const K9=await p.evaluate(()=>{const D=window._st2D, cel=[...document.querySelec
     return {val:num((c.querySelector('dd b')||{}).textContent),d:i&&/[▲▼]/.test(i.textContent)?num(i.textContent.replace(/[▲▼]/g,'')):null,av:av?num(av.textContent.replace(/^.*avant/,'')):null,txt:dl?dl.textContent:''}});
   const okL=L.every(o=>o.d==null||o.av==null||o.val==null||Math.abs(o.val-o.av-o.d)<=(Math.abs(o.val)>=100||Math.abs(o.av)>=100?1:0.011));
   const dd=L[3], ddAv=D.EJ0&&D.EJ0.dd?st2R(-D.EJ0.dd):0;
-  return {ok:okL,jours:dd.av!=null&&Math.abs(dd.av-ddAv)<=1,txt:L.map(o=>o.txt.replace(/\s+/g,' ').trim()).join(' | ')}});
+  // (finition, 1er novembre 2026) Une baisse qui court du 1er jour à aujourd'hui, face à une période d'avant qui a fini elle aussi à
+  // son plus bas : pas d'écart (il redirait celui du P&L) ; l'étiquette « sans rebond », et la période d'avant dans la bulle.
+  const e4=((cel[3]&&cel[3].querySelector('.st2-k-e'))||{}).textContent||'', t4=cel[3]&&cel[3].getAttribute('data-st')!=null?window.__txt(ST2_TIPS[+cel[3].getAttribute('data-st')]):'';
+  const sansAv=!dd.txt.trim()&&/sans rebond/.test(e4)&&!!D.EJ0&&D.EJ0.n>0&&Math.abs(D.EJ0.dd+D.EJ0.net)<1&&(!/aussi, la baisse a couru/.test(t4)||t4.includes(st2M(-D.EJ0.dd)));
+  return {ok:okL,jours:(dd.av!=null&&Math.abs(dd.av-ddAv)<=1)||sansAv,txt:L.map(o=>o.txt.replace(/\s+/g,' ').trim()).join(' | ')+(sansAv?' (la baisse : sans rebond, comme avant)':'')}});
 ok(K9.ok&&K9.jours,'contrôle 9 : l’écart affiché = la valeur − son « avant » ; la plus grosse baisse se compare aux jours d’avant ('+K9.txt+')');
 // Le motif qui passe : la revanche, son chiffre en excès, « Ajouter à ma Discipline » ; le chiffre de « À faire » = celui du
 // classement (contrôle 7) ; aucune phrase interdite.
@@ -503,19 +518,20 @@ const ks=await p.evaluate(()=>{const D=window._st2D, v=document.getElementById('
   return {lab:cel.map(c=>c.querySelector('dt').textContent.trim()),val:cel.map(b),lec:cel.map(c=>(c.querySelector('.st2-k-l')||{}).textContent||''),
     dl:cel.map(c=>(c.querySelector('.st2-dl')||{}).textContent||''),eq:(cel[2]&&cel[2].querySelector('.st2-k-s')||{}).textContent||'',
     etq:cel.map(c=>{const e=c.querySelector(':scope>.st2-k-s.st2-k-e');return e?{t:e.textContent.replace(/\s+/g,' ').trim(),avantEcart:!!e.nextElementSibling&&e.nextElementSibling.matches('.st2-dl')}:null}),
-    att:[st2M(E.esper,true),st2Pf(E.pf),st2Pct(E.taux),st2M(-D.EJ.dd)],seuil:st2Pct(E.seuil)+' pour ne pas perdre',avant:'avant : '+st2M(E0.esper,true),e2:st2M(E.pf)+' gagnés pour 1 $ perdu',
+    att:[st2M(E.esper,true),st2Pf(E.pf),st2Pct(E.taux),st2M(-D.EJ.dd)],seuil:st2Pct(E.seuil)+' pour ne pas perdre',avant:'avant : '+st2M(E0.esper,true),e2:st2M(Number(st2Pf(E.pf).replace(/[\s\u202f\u00a0]/g,'').replace(',','.')))+' gagnés pour $1 perdu',
     n:E.n,esper:E.esper,pf:E.pf,lecAtt:(E.esper<0?'Un trade te coûte '+st2M(-E.esper):'Un trade te rapporte '+st2M(E.esper))+' en moyenne, sur '+E.n+' trades.'}});
 ok(ks.lab.join('|')==='Un trade en moyenne|Profit factor|Trades gagnants|Plus grosse baisse','quatre chiffres clés : '+ks.lab.join(' · '));
-ok(ks.etq.every(e=>e&&e.t&&e.t.length<=32&&!/\.$/.test(e.t)&&e.avantEcart)&&ks.etq[0].t===(ks.esper<0?'ce que te coûte un trade':'ce que te rapporte un trade')&&ks.etq[1].t===ks.e2&&/^(il reste \$[\d,.]+ à reprendre|reprise en \d+ jours?|aucune baisse)$/.test(ks.etq[3].t),
+ok(ks.etq.every((e,k)=>e&&e.t&&e.t.length<=32&&!/\.$/.test(e.t)&&(e.avantEcart||k===3&&/sans rebond/.test(e.t)&&!ks.dl[3]))&&ks.etq[0].t===(ks.esper<0?'ce que te coûte un trade':'ce que te rapporte un trade')&&ks.etq[1].t===ks.e2&&/^(il reste \$[\d,.]+ à reprendre|reprise en \d+ jours?|aucune baisse|depuis le 1er jour, sans rebond)$/.test(ks.etq[3].t),
   'chacun porte, sous sa valeur et avant son écart, une étiquette en mots simples (32 caractères au plus) : '+ks.etq.map(e=>e&&e.t).join(' · '));
 ok(JSON.stringify(ks.val)===JSON.stringify(ks.att)&&ks.eq.replace(/\s/g,' ')===ks.seuil.replace(/\s/g,' '),'leurs valeurs suivent le moteur : '+ks.val.join(' · ')+' ('+ks.eq+')');
 ok(ks.lec.every(t=>t.trim().length>12)&&ks.lec[0].replace(/\s/g,' ')===ks.lecAtt.replace(/\s/g,' '),'chacun a sa phrase : « '+ks.lec[0]+' »');
 // (refonte, étape 5 : ce qu'il reste à reprendre est l'étiquette en vue de la plus grosse baisse ; sa bulle dit d'où à où)
-ok(/Pour 1 \$ perdu, tu (ne gagnes que|gagnes) \$\d/.test(ks.lec[1])&&/(point|pour ne pas perdre|ce qu’il te faut)/.test(ks.lec[2])&&/sous ton plus haut|Aucune baisse/.test(ks.lec[3])&&!/reprendre/.test(ks.lec[3]),'profit factor en dollars, réussite face à l’équilibre, la plus grosse baisse : d’où à où, les jours sous ton plus haut (ce qu’il reste à reprendre : son étiquette)');
-ok(ks.dl.every(t=>/^(▲|▼|= stable)/.test(t.trim())&&/ · avant : /.test(t))&&ks.dl[0].replace(/\s/g,' ').includes(ks.avant.replace(/\s/g,' ')),'chaque chiffre se compare à la période jumelle, « avant : … » ('+ks.dl[0].trim()+')');
+ok(/Pour \$1 perdu, tu (ne gagnes que|gagnes) \$\d/.test(ks.lec[1])&&/(point|pour ne pas perdre|ce qu’il te faut)/.test(ks.lec[2])&&/sous ton plus haut|Aucune baisse/.test(ks.lec[3])&&!/reprendre/.test(ks.lec[3]),'profit factor en dollars, réussite face à l’équilibre, la plus grosse baisse : d’où à où, les jours sous ton plus haut (ce qu’il reste à reprendre : son étiquette)');
+// (finition, 1er novembre 2026 : « avant : » insécable ; la plus grosse baisse partie du 1er jour sans rebond ne redit pas l'écart du P&L)
+ok(ks.dl.every((t,k)=>k===3&&!t&&ks.etq[3]&&/sans rebond/.test(ks.etq[3].t)||/^(▲|▼|= stable)/.test(t.trim())&&/ · avant : /.test(t.replace(/\s/g,' ')))&&ks.dl[0].replace(/\s/g,' ').includes(ks.avant.replace(/\s/g,' ')),'chaque chiffre se compare à la période jumelle, « avant : … » ('+ks.dl[0].trim()+')');
 // (refonte, étape 4 — cahier §8) La flèche dit le sens ; un écart en dollars prend la couleur de son signe (vert ▲ +, rouge ▼ −),
 // un écart sans dollar est gris (st2-ng) : « Profit factor ▲ +0,16 », « Trades gagnants ▲ +14 pts ».
-ok(await p.evaluate(()=>[...document.querySelectorAll('#st2-verdict .st2-k i')].filter(i=>/^[▲▼]/.test(i.textContent)).every(i=>/\$/.test(i.textContent)?(/st2-up/.test(i.className)&&/^▲ \+\$/.test(i.textContent)||/st2-dn/.test(i.className)&&/^▼ −\$/.test(i.textContent)):/st2-ng/.test(i.className))
+ok(await p.evaluate(()=>[...document.querySelectorAll('#st2-verdict .st2-k i')].filter(i=>/^[▲▼]/.test(i.textContent)).every(i=>/\$/.test(i.textContent)?(/st2-up/.test(i.className)&&/^▲ \+\$/.test(i.textContent)||/st2-dn/.test(i.className)&&/^▼ −\$/.test(i.textContent)||/st2-ng/.test(i.className)&&/pas encore net/.test((i.nextElementSibling||{}).textContent||'')):/st2-ng/.test(i.className))
   &&[...document.querySelectorAll('#st2-verdict .st2-kc-pf .st2-dl i,#st2-verdict .st2-kc-reu .st2-dl i')].every(i=>!/st2-(up|dn)/.test(i.className))),'les écarts du pupitre : en dollars, la couleur de leur signe ; le profit factor et les trades gagnants, en gris');
 // Le pupitre : le net, son écart, sa phrase, la courbe et le code-barres.
 const pu=await p.evaluate(()=>{const v=document.getElementById('st2-verdict'),D=window._st2D,E=D.EJ,E0=D.EJ0,Sr=D._sr;
@@ -545,14 +561,15 @@ const pc=await p.evaluate(()=>{const v=document.getElementById('st2-verdict'), D
   const P=st2Recul(D).pire;
   return {poche:!!b&&!!A&&b.querySelector('b').textContent===st2M(A.net,true)&&b.getAttribute('data-aller')==='st2-argent'&&!!b.closest('.st2-s-g'),
     bas:m.classList.contains('bas')&&m.parentElement.classList.contains('st2-s-c')&&(!vu||mr.right<=dr.left+4),vu,
-    rec:!P||(!!v.querySelector('.st2-sc .st2-co-rec')&&!!v.querySelector('.st2-sc .st2-co-rec-h')&&/Plus grosse baisse/.test(v.querySelector('.st2-sc-leg').textContent)),
+    // (finition, 1er novembre 2026) une plage grise du sommet au creux, le niveau du sommet en tirets
+    rec:!P||(!!v.querySelector('.st2-sc .st2-sc-recz')&&!!v.querySelector('.st2-sc .st2-sc-rech')&&!v.querySelector('.st2-sc .st2-co-rec')&&/Plus grosse baisse/.test(v.querySelector('.st2-sc-leg').textContent)),
     leg:/^Les 30 derniers jours, cumulés/.test(v.querySelector('.st2-sc-leg').textContent.trim()),
     lab:/^P&L de trading · 30 derniers jours/i.test(v.querySelector('.st2-s-lab>span').textContent),
     avant:v.querySelector('.st2-s-cmp').textContent.includes('('+st2M(D.EJ0.net,true)+')'),
     cov:!!cov&&cov.tabIndex===0&&/Recalculé à chaque saisie · heures de Paris/.test(window.__txt(ST2_TIPS[+cov.getAttribute('data-st')]||''))}});
 ok(pc.poche,'« Dans ta poche » au pupitre : le net de ton argent réel, un clic mène à « Ton argent réel »');
 ok(pc.bas&&(W>900?pc.vu:!pc.vu||W>640),'le mot géant en bas de la colonne de gauche, plus sous la courbe'+(W<=640?' (caché au téléphone)':''));
-ok(pc.rec&&pc.leg,'la plus grosse baisse marquée sur la courbe (un filet gris au niveau du sommet, un trait rouge jusqu’au creux), la légende « Les 30 derniers jours, cumulés »');
+ok(pc.rec&&pc.leg,'la plus grosse baisse marquée sur la courbe (une plage grise du sommet au creux, plus de barre rouge d’un jour), la légende « Les 30 derniers jours, cumulés »');
 ok(pc.lab&&pc.avant,'l’étiquette « P&L de trading · 30 derniers jours », l’écart et la valeur d’avant en vue');
 ok(pc.cov,'la couverture a sa bulle : « Recalculé à chaque saisie · heures de Paris »');
 if(W>640){
@@ -730,7 +747,8 @@ const vg=await p.evaluate(()=>{const D=window._st2D, E=D.EJ, Q=st2Quart(D.J.map(
     regu,q:[st2M(Math.round(Q.q1),true),st2M(Math.round(Q.q3),true)],med:st2M(Q.med,true),rl,
     bande:!s.querySelector('.st2-rg,.st2-rg-q,.st2-k-pips'),serie:/Jours verts d’affilée : \d+ au plus · rouges : \d+ au plus · en ce moment : /.test(rl),
     rangee:(s.querySelector('.st2-hpt')||{}).textContent==='Par jour de la semaine'&&pied.length===C.pied.length&&C.pied.every((o,i)=>!o.n||(innerWidth<=640?!small[i]||getComputedStyle(pied[i].querySelector('small')).display==='none':small[i]===a2Plur(o.g,'vert','verts')+' · '+a2Plur(o.p,'rouge','rouges'))),
-    bornes:bornes.join(' · ')===[-S0[2],-S0[1],-S0[0],0,S0[0],S0[1],S0[2]].map(v=>v?st2Ks(v):'0').join(' · ')&&leg.querySelectorAll('.st2-hleg-p .st2-hc').length===9,
+    // (finition, 1er novembre 2026 : au téléphone, trois bornes — les sept se chevauchaient)
+    bornes:bornes.join(' · ')===(st2Mobile()?[-S0[2],0,S0[2]]:[-S0[2],-S0[1],-S0[0],0,S0[0],S0[1],S0[2]]).map(v=>v?st2Ks(v):'0').join(' · ')&&leg.querySelectorAll('.st2-hleg-p .st2-hc').length===9,
     jal:!leg.querySelector('.st2-hj')&&!/paliers/.test(leg.textContent)&&(!s.querySelector('.st2-hc.jal')||/un payout, un compte validé ou cramé ce jour-là/.test(leg.textContent)),
     // (refonte, étape 7) son montant entier, jamais coupé, en 11 px au moins ; une case de 40 px de haut au téléphone
     montants:[...s.querySelectorAll('button.st2-hc[data-kal]')].every(b=>{const x=b.querySelector('b');return !!x&&getComputedStyle(x).display!=='none'&&x.getBoundingClientRect().width>4
@@ -739,7 +757,7 @@ const vg=await p.evaluate(()=>{const D=window._st2D, E=D.EJ, Q=st2Quart(D.J.map(
 ok(vg.k.map(x=>x.l).join('|')==='Jours verts|Jour moyen|Meilleur jour|Pire jour'&&vg.k.map(x=>nb(x.v)).join('|')===vg.att.map(nb).join('|')&&nb(vg.k[0].e).startsWith(nb(vg.eAtt[0]))&&nb(vg.k[1].e)===nb(vg.eAtt[1]),
   'la carte, ses chiffres (avec des relevés) : '+vg.k.map(x=>x.l+' '+nb(x.v)+' ('+nb(x.e)+')').join(' · '));
 ok(vg.rangee&&vg.jours,'la rangée « Par jour de la semaine » : le net de chaque colonne et ses jours verts et rouges'+(W<=640?' (le net seul au téléphone)':'')+' ; le bloc « Les jours de la semaine » d’Horaires n’est plus');
-ok(vg.bornes&&vg.jal,'la légende : neuf pastilles et leurs bornes en clair, le point des jalons expliqué une fois (plus de « paliers » ni de fausses pastilles)');
+ok(vg.bornes&&vg.jal,'la légende : neuf pastilles et leurs bornes en clair'+(W<=640?' (trois au téléphone)':'')+', le point des jalons expliqué une fois (plus de « paliers » ni de fausses pastilles)');
 ok(vg.montants,'chaque case qui a une séance montre son montant entier'+(W<=640?' (au téléphone aussi : 11 px au moins, des cases de 40 px)':''));
 ok(vg.q.every(x=>nb(vg.regu).includes(nb(x)))&&/^La moitié de tes jours finit entre /.test(vg.regu)&&nb(vg.rl).includes('Un jour sur deux fait mieux que '+nb(vg.med))&&vg.bande&&vg.serie,
   'ta régularité : « '+vg.regu.trim()+' », la médiane en mots, les séries, sans la bande');
@@ -750,7 +768,7 @@ const ve=await p.evaluate(()=>{const D=window._st2D, E=D.ET, eq=document.querySe
   const P=[...eq.querySelectorAll('.st2-eqm-p')].map(x=>({t:x.querySelector('.st2-eqm-t').textContent.replace(/\s+/g,' ').trim(),ap:x.querySelector('em').textContent.trim()}));
   const r=eq.querySelector('.st2-eqm-r b').textContent.trim();
   const num=s=>{const m=String(s).replace(/\s/g,'').match(/([−+-]?)\$([\d,]+(?:\.\d+)?)/);if(!m)return NaN;const v=parseFloat(m[2].replace(/,/g,''));return m[1]==='−'||m[1]==='-'?-v:v};
-  const pc=v=>st2Pct(v).replace(/\s/g,' ');
+  const pc=v=>(st2Nb(v,1).replace(/,0$/,'')+'\u00a0%').replace(/\s/g,' ');
   return {P,r,att:st2M(E.esper,true),somme:Math.abs(num(P[0].ap)+num(P[1].ap)-num(r))<0.005,
     g:P[0].t.startsWith(pc(E.taux)+' de trades gagnants')&&P[0].t.endsWith('gain moyen '+st2M(E.moyG)),p:P[1].t.startsWith(pc(E.tauxP)+' de trades perdants')&&P[1].t.endsWith('perte moyenne '+st2M(E.moyP)),
     lec:document.querySelector('#st2-b-equation p.st2-lec').textContent,seuil:st2Pct(E.seuil),ja:document.querySelectorAll('#st2-edge .st2-ja,#st2-edge .st2-jas').length,
@@ -839,8 +857,11 @@ const pc2=await p.evaluate(()=>{const D=window._st2D, s=document.getElementById(
   const fin=l=>l.some(o=>o.val||o.cram||o.paye);
   const lignes=[...s.querySelectorAll('#st2-b-parcompte li.st2-pc-r')], C=D.F.comptes;
   const rg=o=>o.ph==='challenge'?0:o.ph==='live'?2:1, att=[...C].sort((a,b)=>rg(a)-rg(b)||b.net-a.net||String(a.nom).localeCompare(String(b.nom)));
-  return {sansFin:!fin(C),depuis:/Depuis le début/.test(iss.querySelector('.st2-bl-h').textContent)&&/^Sur les 30 derniers jours : aucun terminé, \d+ en cours\.$/.test(((iss.querySelector('.st2-iss-per')||{}).textContent||'').trim())
-      &&/^Depuis le début, /.test(iss.querySelector('p.st2-lec').textContent),
+  // (finition, 1er novembre 2026 : plus de ligne de la période — la réponse de Comptes la dit — ; la conclusion, qui redisait les
+  // anneaux, est lue par un lecteur d'écran ; le ⓘ du titre dit comment un compte se termine)
+  const tt=iss.querySelector(':scope>.st2-bl-h .st2-tt-t');
+  return {sansFin:!fin(C),depuis:/Depuis le début/.test(iss.querySelector('.st2-bl-h').textContent)&&!/aucun terminé/.test(((iss.querySelector('.st2-iss-per')||{}).textContent||''))
+      &&/^Depuis le début, /.test(iss.querySelector('p.st2-lec.st2-sr').textContent)&&!!tt&&/est terminé quand/.test(window.__txt(ST2_TIPS[+tt.getAttribute('data-st')])),
     duo:iss.parentElement.classList.contains('st2-duo')&&iss.parentElement.contains(document.getElementById('st2-b-dll')),
     ordre:lignes.map(l=>l.querySelector('.st2-pc-n b').textContent).join('|')===att.slice(0,8).map(o=>o.nom).join('|'),
     fiche:lignes.length>0&&lignes.every(l=>{const b=l.querySelector('button.st2-pc-f[data-fiche]');return !!b&&!!getUserData().accounts[b.getAttribute('data-fiche')]&&!b.querySelector('p,[tabindex]')}),
@@ -848,7 +869,7 @@ const pc2=await p.evaluate(()=>{const D=window._st2D, s=document.getElementById(
     groupes:[...s.querySelectorAll('#st2-b-parcompte h4.st2-pc-h')].map(h=>h.textContent.replace(/\s*\d+$/,'').trim()).join('|'),
     lec:document.querySelector('#st2-b-parcompte p.st2-lec').textContent,
     ordreBlocs:[...s.querySelectorAll('.st2-bloc')].map(b=>b.id).slice(0,4).join()==='st2-b-parcompte,st2-b-issues,st2-b-dll,st2-b-firmes'}});
-ok(pc2.sansFin&&pc2.depuis,'ce que deviennent tes comptes : aucun compte terminé sur les 30 jours du test, les anneaux lisent tes comptes depuis le début (la pastille « Depuis le début », la ligne de la période)');
+ok(pc2.sansFin&&pc2.depuis,'ce que deviennent tes comptes : aucun compte terminé sur les 30 jours du test, les anneaux lisent tes comptes depuis le début (la pastille « Depuis le début » ; ni ligne de la période ni conclusion en vue ; le ⓘ dit comment un compte se termine)');
 ok(pc2.duo&&pc2.ordreBlocs,'tes comptes un par un, puis ce qu’ils deviennent et ta perte max du jour côte à côte, puis Par prop firm');
 ok(pc2.ordre&&pc2.fiche&&pc2.etats&&/^(Ton meilleur compte|Le plus en perte|Un seul compte tradé)/.test(pc2.lec.trim()),'tes comptes, un par un : rangés par phase ('+pc2.groupes+') puis par P&L, leur état, « Fiche » — « '+pc2.lec.trim()+' »');
 const fi=await p.evaluate(async()=>{const b=document.querySelector('#st2-b-parcompte button.st2-pc-f');const k=b.getAttribute('data-fiche');b.click();await new Promise(r=>setTimeout(r,500));
@@ -899,7 +920,7 @@ window.__mc=()=>{
   const mauv=[];dl.forEach(i=>{const t=i.textContent.replace(/\s+/g,' ').trim(), c=i.className, usd=/\$/.test(t);
     if(/st2-(up|dn)/.test(c)){if(!usd)mauv.push('écart en couleur sans dollar : '+t);else if((/st2-up/.test(c)&&!/^▲ \+\$/.test(t))||(/st2-dn/.test(c)&&!/^▼ −\$/.test(t)))mauv.push('le signe ne suit pas la couleur : '+c+' '+t)}
     else if(/^[▲▼]/.test(t)&&!/st2-ng/.test(c))mauv.push('écart sans dollar hors st2-ng : '+c+' '+t);
-    else if(/^[▲▼]/.test(t)&&usd)mauv.push('écart en dollars gris : '+t)});
+    else if(/^[▲▼]/.test(t)&&usd&&!/pas encore net/.test((i.nextElementSibling||{}).textContent||''))mauv.push('écart en dollars gris : '+t)});
   const G='rgb(48, 209, 88)', R='rgb(255, 69, 58)', col=[];
   h.querySelectorAll('*').forEach(e=>{if(!vu(e))return;const own=[...e.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();if(!own)return;
     const c=getComputedStyle(e).color;if(c!==G&&c!==R)return;if(/\$/.test(e.textContent))return;
@@ -1226,8 +1247,10 @@ const cov30=await p.evaluate(()=>document.querySelector('#st2-verdict .st2-cov')
 await choisirPer('mois');await p.waitForTimeout(1200);
 // (le 1er du mois, « Ce mois » n'a encore aucune séance : la carte n'a pas de données, Ta semaine non plus — refonte, étape 10)
 const pm=await p.evaluate(()=>{const D=window._st2D, C=st2CarteDonnees(D), L=C?C.L.filter(r=>r.n).map(r=>r.lundi):[], s=document.querySelector('#st2-semaine p.st2-lec');
-  return {cov:document.querySelector('#st2-verdict .st2-cov').textContent,sec:!!document.getElementById('st2-edge'),mot:(document.querySelector('#st2-verdict .st2-s-mot')||{}).textContent,
-  rep:document.querySelector('#st2-edge p.st2-rep').textContent,att:window.__txt(st2RubVerdict(D,'edge').rep),
+  // (finition, 1er novembre 2026 : une période vide n'a qu'un état vide, au pupitre — Edge ne se dessine pas)
+  const pv=!!D.periodeVide, ed=document.querySelector('#st2-edge p.st2-rep');
+  return {cov:document.querySelector('#st2-verdict .st2-cov').textContent,sec:pv?!document.getElementById('st2-edge'):!!document.getElementById('st2-edge'),mot:(document.querySelector('#st2-verdict .st2-s-mot')||{}).textContent,
+  rep:pv?'':ed.textContent,att:pv?'':window.__txt(st2RubVerdict(D,'edge').rep),
   sem:!L.length?!s:!!s&&window.__vis(s).trim()==='Semaine du '+st2JourCourt(L[L.length-1])&&rapSem===st2SemDec(L[L.length-1])}});
 ok(pm.cov!==cov30&&pm.sec&&nb(pm.rep)===nb(pm.att),'« Ce mois » : la couverture change, les rubriques se relisent ('+pm.mot+')');
 ok(pm.sem,'« Ce mois » : Ta semaine suit la période (sa dernière semaine qui a une séance)');
@@ -1630,7 +1653,8 @@ ok(/^📊 Ma semaine du .+ P&L : [−+-]?\$[\d,.]+ sur \d+ jours? tradés? \(/.t
 const sauve=await p.evaluate(()=>JSON.stringify(getUserData()));
 await p.evaluate(()=>{localStorage.setItem('jd-st2',JSON.stringify({per:'2020-01'}));ST2.per='2020-01';renderStats()});await p.waitForTimeout(300);
 ok(await p.evaluate(()=>{const v=document.querySelector('#st2-verdict');return /Rien (sur|en|dans) /.test(v.textContent)&&v.querySelectorAll('.a2-vide button').length===2&&!document.getElementById('st2-faire')
-  &&!!document.querySelector('#st2-carte .st2-vide-r')&&!document.getElementById('st2-semaine')&&!document.querySelector('#st2-verdict .st2-poche')}),'période vide : « Rien en… », deux périodes à proposer, pas de coach ; la carte le dit, sans « Ta semaine » (jamais une semaine vide)');
+  &&!document.getElementById('st2-carte')&&!document.getElementById('st2-edge')&&!document.getElementById('st2-quand')&&!document.getElementById('st2-erreurs')&&!document.getElementById('st2-semaine')
+  &&!document.querySelector('#st2 [data-nav="carte"],#st2 [data-nav="edge"]')&&!document.querySelector('#st2-verdict .st2-poche')}),'période vide : « Rien en… », deux périodes à proposer, pas de coach ; un seul état vide, au pupitre (ni carte, ni Edge, ni Horaires, ni Erreurs, ni leur place au sommaire)');
 await p.evaluate(()=>st2Onglet('comptes'));
 ok(await p.evaluate(()=>!!document.querySelector('#st2-comptes .st2-vide-r button[data-per="tout"]')),'période vide, rubrique Comptes : « Depuis le début » proposé');
 await cap('vide_periode');
@@ -1641,7 +1665,10 @@ const st=await p.evaluate(()=>{const lab=[...document.querySelectorAll('#st2-ver
   const e=document.getElementById('st2-edge').textContent;st2Onglet('quand');const q=document.getElementById('st2-quand').textContent;st2Onglet('erreurs');const r=document.getElementById('st2-erreurs');
   return {lab,e,q,r:r.textContent,dll:!!document.querySelector('#st2-comptes #st2-b-dll'),nb:!!r.querySelector('#st2-b-nb')}});
 ok(st.lab[0]==='Un jour en moyenne'&&st.lab[2]==='Jours verts','sans relevés : l’essentiel se lit par jour ('+st.lab.join(' · ')+')');
-ok(/Tes trades n’ont pas encore parlé/.test(st.e)&&/Tes trades n’ont pas encore parlé/.test(st.q)&&/Tes trades n’ont pas encore parlé/.test(st.r)&&st.dll&&!st.nb,'sans relevés : edge, horaires et erreurs disent ce que les relevés allumeraient ; la perte max du jour (dans Tes comptes) se lit quand même');
+// (finition, 1er novembre 2026) Le bloc des relevés manquants une seule fois, dans Edge ; Horaires et Erreurs le disent dans leur
+// ligne grise (« aucun trade relevé »).
+ok(/Tes trades n’ont pas encore parlé/.test(st.e)&&/aucun trade relevé/.test(st.q)&&!/Tes trades n’ont pas encore parlé/.test(st.q)&&/aucun trade relevé/.test(st.r)&&!/Tes trades n’ont pas encore parlé/.test(st.r)&&st.dll&&!st.nb,
+  'sans relevés : Edge dit ce que les relevés allumeraient (une seule fois), Horaires et Erreurs le disent dans leur ligne grise (« aucun trade relevé ») ; la perte max du jour (dans Tes comptes) se lit quand même');
 // Sans relevé, la carte ne garde que le meilleur et le pire jour (le pupitre lit déjà les jours : jamais deux fois le même chiffre).
 ok(await p.evaluate(()=>[...document.querySelectorAll('#st2-carte .st2-rub-ks dt')].map(e=>e.textContent.trim()).join('|')==='Meilleur jour|Pire jour'),'sans relevés : la carte garde « Meilleur jour » et « Pire jour »');
 await cap('sans_trades','#st2-erreurs');

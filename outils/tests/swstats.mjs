@@ -134,7 +134,8 @@ ok(vt.code==='tout'&&vt.n===16&&vt.nG===10&&Math.abs(vt.net-TOUT.net)<.005&&Math
 ok(Math.abs(vt.esp-TOUT.esp)<1e-9&&vt.tEsp===fR(TOUT.esp)&&vt.lab1==='Une position en moyenne','« Une position en moyenne » : '+fR(TOUT.esp)+' (la moyenne des R)');
 ok(vt.etq1===fR(TOUT.esp).replace(/^[+−]/,'').replace(/\sR$/,'')+' fois ton risque de départ'&&vt.etq1.length<=32,'la tuile R : son étiquette en mots simples, « '+vt.etq1+' »');
 ok(vt.def1&&vt.tip1.includes(vt.rdef)&&vt.tip1.indexOf(vt.rdef)<vt.tip1.indexOf('Une position te rapporte'),'la tuile R : son libellé souligné, sa bulle donne la définition du R (« 1 R = ce que tu risquais… ») puis la lecture');
-ok(vt.etq2===fM(TOUT.pf).replace(/^\+/,'')+' gagnés pour 1 $ perdu'||vt.etq2===fM(Math.round(TOUT.pf*100)/100)+' gagnés pour 1 $ perdu','le profit factor : « '+vt.etq2+' »');
+// (finition, 1er novembre 2026 : « pour $1 perdu », le nombre tiré de la valeur affichée)
+ok(vt.etq2===fM(TOUT.pf).replace(/^\+/,'')+' gagnés pour $1 perdu'||vt.etq2===fM(Math.round(TOUT.pf*100)/100)+' gagnés pour $1 perdu','le profit factor : « '+vt.etq2+' »');
 ok(vt.ligne==='Sur tes 30 derniers jours','« Depuis le début » : le verdict se lit sur tes 30 derniers jours (la ligne grise au-dessus du titre)');
 ok(Math.abs(vt.pf-TOUT.pf)<1e-9&&vt.tPf===fPf(TOUT.pf),'le profit factor : '+fPf(TOUT.pf));
 ok(vt.tReu===fPct(TOUT.taux)&&Math.abs(vt.eq-TOUT.eq*100)<1e-9&&vt.tEq===fPct(TOUT.eq*100)+' pour ne pas perdre'&&!/st2-(up|dn)/.test(vt.reuCls),
@@ -146,7 +147,9 @@ ok(vt.mot==='Tout'&&/^30 derniers jours/.test(vt.chip),'« Depuis le début » :
 if(mobile){await p.evaluate(()=>{const d=document.querySelector('#sws .sws-dk2');if(d)d.classList.remove('sws-cache')});await p.click('#sws .sws-dk-somm');await pause(250);
   vt.aria=await p.evaluate(()=>[...document.querySelectorAll('#sws-pop [data-nav]')].map(b=>{const t=b.querySelector('b').textContent,e=b.querySelector('em');return b.getAttribute('data-nav')==='verdict'?t:t+(e?' : '+e.textContent:'')}));
   await p.keyboard.press('Escape');await pause(150)}
-ok(vt.aria.length===7&&vt.aria[0]==='L’essentiel'&&/^Résultat : oui, \+\$/.test(vt.aria[1])&&/^Argent réel : /.test(vt.aria[2])&&/^Edge : positif/.test(vt.aria[3]),'le sommaire dit la réponse de chaque rubrique ('+vt.aria.slice(1,4).join(' | ')+')');
+// (finition, 1er novembre 2026 : « Comment se passent mes positions ? » — la réponse courte de Résultat nomme la meilleure semaine,
+// ou le meilleur mois, comme la carte de « Mes trades »)
+ok(vt.aria.length===7&&vt.aria[0]==='L’essentiel'&&/^Résultat : (meilleure semaine|meilleur mois|pire semaine|pire mois) [+−]\$/.test(vt.aria[1])&&/^Argent réel : /.test(vt.aria[2])&&/^Edge : positif/.test(vt.aria[3]),'le sommaire dit la réponse de chaque rubrique ('+vt.aria.slice(1,4).join(' | ')+')');
 
 // Les rubriques, une à une (les plaques paraissent comme si on les avait vues)
 const ouvrirRub=async id=>{await p.evaluate(id=>{swsOnglet(id,{});document.querySelectorAll('#sws .st2-pl.st2-rv').forEach(x=>swsVoir(x))},id);await pause(300)};

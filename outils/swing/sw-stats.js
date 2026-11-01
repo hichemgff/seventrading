@@ -41,7 +41,9 @@ var SWS={per:'',k:'tous',kD:'tous',rub:'gain',pas:'pos',det:{}};
 var SWS_TIPS=[], SWS_MODE=0, SWS_VU={}, SWS_CSS=0;
 var SWS_SEUIL=10, SWS_LIGNE=3, SWS_COURT=3;
 var SWS_RUBS=[
-  {id:'gain',tab:'Résultat',q:'Est-ce que je gagne ?',ico:'courbe'},
+  // (finition, 1er novembre 2026) « Est-ce que je gagne ? » redisait le pupitre : la partie dit comment se passent tes positions,
+  // semaine par semaine (comme la carte des séances de « Mes trades »)
+  {id:'gain',tab:'Résultat',q:'Comment se passent mes positions ?',ico:'courbe'},
   // L'argent réel (outils/stats/argent.js, 25 octobre 2026) : les payouts reçus moins les dépenses du swing ; jamais en démo.
   {id:'argent',tab:'Argent réel',court:'Argent',q:'Est-ce que le trading me rapporte vraiment ?',ico:'argent'},
   {id:'edge',tab:'Edge',q:'Où est mon edge ?',ico:'cible'},
@@ -829,7 +831,8 @@ function swsBrancher(h){
   var montre=function(el,g){cur=el;tip.innerHTML=(SWS_TIPS[+el.getAttribute('data-st')]||'')+indice(el,g);tip.classList.add('on')};
   var cache=function(){cur=null;tip.classList.remove('on')};
   // La fiche du dictionnaire d'une cible (son terme, ou le premier terme souligné qui en a une) ; le focus y revient.
-  var fiche=function(el){var id=st2DefCible(el);if(!id||typeof dicoOuvrir!=='function')return false;cache();dicoOuvrir(id,el);return true};
+  // (finition, 1er novembre 2026) le focus qui revient de la fiche ne rouvre pas la bulle (h._swsRetour)
+  var fiche=function(el){var id=st2DefCible(el);if(!id||typeof dicoOuvrir!=='function')return false;cache();h._swsRetour=el;dicoOuvrir(id,el);return true};
   var graphe=function(t){return t.closest&&t.closest('.st2-co-gr:not(.st2-co-bars),.st2-sc,.sta-gr')};
   h._swsCache=cache;
   h.addEventListener('pointermove',function(e){
@@ -862,7 +865,10 @@ function swsBrancher(h){
     if(y+tr.height>innerHeight-8)y=Math.max(8,r.top-tr.height-8);tip.style.transform='translate('+x+'px,'+y+'px)'};
   h.addEventListener('focusin',function(e){
     if(h._swsDoigt&&Date.now()-h._swsDoigt<800)return;
-    var el=e.target.closest&&e.target.closest('[data-st]');if(!el)return;montre(el,'clavier');placeSous(el);
+    var el=e.target.closest&&e.target.closest('[data-st]');if(!el)return;
+    if(h._swsRetour===el){h._swsRetour=null;return}
+    if(!h._swsClav&&h._swsPtr&&Date.now()-h._swsPtr<1000)return;
+    montre(el,'clavier');placeSous(el);
   });
   h.addEventListener('focusout',function(e){if(cur&&e.target.closest&&e.target.closest('[data-st]')===cur)cache()});
   // Un défilement qui emporte l'élément ferme la bulle ; l'élément qui a le focus clavier garde la sienne, qui le suit ; la bulle
@@ -874,7 +880,7 @@ function swsBrancher(h){
     cache()},true);
   // Le clavier ou le pointeur : le dernier qui a servi (une touche efface le « dernier toucher »).
   document.addEventListener('keydown',function(){h._swsClav=1;h._swsDoigt=0},true);
-  document.addEventListener('pointerdown',function(){h._swsClav=0},true);
+  document.addEventListener('pointerdown',function(){h._swsClav=0;h._swsPtr=Date.now()},true);
   h.addEventListener('scroll',function(e){var t=e.target;if(t&&t.nodeType===1&&t.matches('[data-st2-rail],.st2-nav-in'))swsOmbres(t)},true);
   // (une liste ouverte se ferme quand la largeur change ; pas quand seule la hauteur bouge — au téléphone, la barre d'adresse qui
   // se replie en défilant dans une feuille)
@@ -1122,7 +1128,9 @@ function swsVerdict0(D){
 }
 function swsVerdictHTML(D){
   var B=D.B, L=D.L, S=D.S, tout=B.code==='tout', ton=D.periodeVide?'nul':st2Ton(S.net), c=D.c, c0=D.c0, n=L.length;
-  var fond='<span class="st2-s-mot" aria-hidden="true">'+a2E(st2MotPer(B))+'</span>';
+  // (finition, 1er novembre 2026) le mot géant prend la place de celui de « Mes trades » (.bas : en bas de la colonne de gauche,
+  // coupé par le bord, caché au téléphone) — derrière la courbe, il se lisait comme un graphique
+  var motP=st2MotPer(B), fond='<span class="st2-s-mot bas" aria-hidden="true" style="--n:'+Math.max(4,motP.length)+'">'+a2E(motP)+'</span>';
   var V=D.periodeVide?null:swsVerdict(D);
   // Une seule pastille d'échantillon (cahier §2.2) : « Historique court » (moins de 10 positions : les écarts se taisent), ou
   // « Rien à comparer » (la jumelle a moins de 3 positions).
@@ -1138,8 +1146,8 @@ function swsVerdictHTML(D){
     +(D.copies?'<span class="st2-cop"'+swsTip('<div class="a2-tt-h"><b>Sur plusieurs comptes</b></div><div>'+a2Plur(D.copies,'position')+' copiée'+(D.copies>1?'s':'')+' sur plusieurs comptes : l’argent additionne chaque compte ; le R et les gagnantes comptent chaque position une fois.</div>')+' tabindex="0">'+st2Ico('lien')+'sur plusieurs comptes</span>':'')+'</p>';
   if(D.periodeVide){
     var sansK=D.k!=='tous'&&!D.Lk.length;
-    return '<section class="st2-salle t-nul vide" id="sws-verdict" aria-labelledby="sws-verdict-q sws-verdict-t" data-carre><span class="st2-sr" id="sws-verdict-q">Où j’en suis ?</span>'+fond
-      +'<div class="st2-s-c"><div class="st2-s-g">'+lab+'<div class="st2-net nul">$0</div>'
+    return '<section class="st2-salle t-nul vide" id="sws-verdict" aria-labelledby="sws-verdict-q sws-verdict-t" data-carre><span class="st2-sr" id="sws-verdict-q">Où j’en suis ?</span>'
+      +'<div class="st2-s-c">'+fond+'<div class="st2-s-g">'+lab+'<div class="st2-net nul">$0</div>'
       +'<h2 id="sws-verdict-t" class="st2-ve-v premiere">'+(sansK?'Aucune position clôturée · '+a2E(swsFiltreTxt(D)):'Rien '+B.sur)+'</h2>'
       +'<div class="a2-vide st2-vide-p"><span>'+(sansK?'Ce filtre n’a encore aucune position clôturée.':'Aucune position clôturée sur cette période.')+'</span>'
       +'<div class="st2-vide-b">'+(sansK?'<button type="button" class="a2-btn" data-sws-act="tous">Tous tes comptes</button>':'<button type="button" class="a2-btn" data-per="tout">Depuis le début</button>'+(B.code!=='30j'?'<button type="button" class="a2-btn" data-per="30j">Les 30 derniers jours</button>':''))+'</div></div>'
@@ -1163,8 +1171,8 @@ function swsVerdictHTML(D){
     +(G?'<span class="g"><i></i>'+st2Cap(B.prec.lib)+' · '+st2M(swsSomme(G,function(x){return x.net}),true)+'</span>':'')+'</div>';
   // La forme simplifiée : le titre du verdict en vue, son ⓘ ; sa phrase dans sa bulle et lue par un lecteur d'écran.
   var vTip=phr?swsTip('<div class="a2-tt-h"><b>'+a2E(txt)+'</b></div><div>'+a2E(phr)+'</div>'):'';
-  return '<section class="st2-salle t-'+ton+'" id="sws-verdict" aria-labelledby="sws-verdict-q sws-verdict-t" data-carre><span class="st2-sr" id="sws-verdict-q">Où j’en suis ?</span>'+fond
-    +'<div class="st2-s-c"><div class="st2-s-g">'+lab+net+chip
+  return '<section class="st2-salle t-'+ton+'" id="sws-verdict" aria-labelledby="sws-verdict-q sws-verdict-t" data-carre><span class="st2-sr" id="sws-verdict-q">Où j’en suis ?</span>'
+    +'<div class="st2-s-c">'+fond+'<div class="st2-s-g">'+lab+net+chip
       +(V.ligne?'<p class="st2-ve-l">'+V.ligne+'</p>':'')
       +'<h2 id="sws-verdict-t" class="st2-ve-v '+cls+'">'+(vTip?'<span class="st2-tt-t"'+vTip+' tabindex="0">'+txt+st2Pq()+'</span>':txt)+'</h2>'
       +(phr?'<p class="st2-ve-p st2-sr">'+st2Nw(a2E(phr))+'</p>':'')+cov+'</div>'
@@ -1211,7 +1219,7 @@ function swsCodeHTML(D){
   return '<div class="st2-cb'+(L.length>70?' dense':'')+'" role="group" aria-label="'+a2E('Une barre par position : au-dessus de zéro quand elle gagne, en dessous quand elle perd')+'" data-carre>'+html+'</div>';
 }
 /* Les quatre chiffres clés (cahier §2.2, §4.3, §11.2, aux mots du Swing) : une position en moyenne (en R : « +0,8 R », et en
-   mots, « 0,8 fois ton risque de départ » ; sa définition, R), le profit factor (« $6.38 gagnés pour 1 $ perdu »), les positions
+   mots, « 0,8 fois ton risque de départ » ; sa définition, R), le profit factor (« $6.38 gagnés pour $1 perdu »), les positions
    gagnantes (l'anneau d'Activité, le pourcentage en blanc ; « 37 % pour ne pas perdre »), la plus grosse baisse (« reprise en 1
    position », « il reste $X à reprendre »). Chacun : son libellé souligné (sa bulle : la définition, puis la lecture pour ce
    trader), sa valeur, son étiquette en mots simples (32 caractères au plus), son écart et « avant : … » (§8 : en dollars et en R,
@@ -1246,13 +1254,15 @@ function swsKsHTML(D){
   var l1=ligne('esp',1,0.1,rd1,fR,function(x){return swsR(x.esp)},'argent');
   var k1=st2Cel('esp','esper','Une position en moyenne',es==null?'<b>—</b>':'<b class="st2-compte '+swsRCls(es)+'" data-v="'+es.toFixed(3)+'" data-f="r">'+swsR(es)+'</b>',
     l1,e1,'','<div class="a2-tt-h"><b>Une position en moyenne</b></div>'+avant('esp')+(sansR?'<div>'+a2Plur(sansR,'position')+' sans stop au départ n’'+(sansR>1?'ont':'a')+' pas de R.</div>':''),lec1,true,true,'r');
-  // 2. Le profit factor : ce que tu gagnes pour 1 $ perdu
+  // 2. Le profit factor : ce que tu gagnes pour $1 perdu
   var pf=S.pf, pfC=pf==null?'':pf===Infinity||pf>1.0001?'st2-up':pf<0.9999?'st2-dn':'st2-eq';
+  // (finition : l'étiquette lit la valeur telle qu'elle s'affiche, comme « Mes trades »)
+  var pfN=pf!=null&&isFinite(pf)?Number(st2Pf(pf).replace(/[\s\u202f\u00a0]/g,'').replace(',','.').replace('−','-')):pf;
   var lec2=pf==null?'Rien à mesurer sur la période.':pf===Infinity?'Aucune position perdante : rien à mettre en face des gains'+aConf
-    :pf===0?'Aucune position gagnante'+aConf:'Pour 1 $ perdu, tu '+(pf<1?'ne gagnes que':'gagnes')+' <b>'+st2M(pf)+'</b>'+aConf;
-  var e2=pf==null?'rien à mesurer':pf===Infinity?'aucune perte':pf===0?'aucun gain':st2M(pf)+' gagnés pour 1 $ perdu';
+    :pf===0?'Aucune position gagnante'+aConf:'Pour $1 perdu, tu '+(pf<1?'ne gagnes que':'gagnes')+' <b>'+st2M(pfN)+'</b>'+aConf;
+  var e2=pf==null?'rien à mesurer':pf===Infinity?'aucune perte':pf===0?'aucun gain':st2M(pfN)+' gagnés pour $1 perdu';
   var l2=ligne('pf',1,0.1,ST2_RD.x,ST2_F.nb,function(x){return st2Pf(x.pf)});
-  var k2=st2Cel('pf','balance','Profit factor',pf!=null&&isFinite(pf)?'<b class="st2-compte '+pfC+'" data-v="'+pf.toFixed(3)+'" data-f="x">'+st2Pf(pf)+'</b>':'<b class="'+pfC+'">'+st2Pf(pf)+'</b>',
+  var k2=st2Cel('pf','balance','Profit factor',pf!=null&&isFinite(pf)?'<b class="st2-compte '+pfC+'" data-v="'+pf.toFixed(6)+'" data-f="x">'+st2Pf(pf)+'</b>':'<b class="'+pfC+'">'+st2Pf(pf)+'</b>',
     l2,e2,'','<div class="a2-tt-h"><b>Profit factor</b></div>'+avant('pf')+(S.n?'<div>'+st2M(S.gains)+' gagnés, '+st2M(Math.abs(S.pertes))+' perdus, sur '+a2Plur(S.n,'position')+'.</div>':''),lec2,true,true,'pf');
   // 3. Les positions gagnantes, et la part qu'il en faut pour ne pas perdre avec ton gain et ta perte moyens en R
   var tx=S.taux||0, eq=S.eq, sOk=eq!=null&&isFinite(eq), mg=sOk?Math.round(tx)-Math.round(eq):null;
@@ -1392,13 +1402,16 @@ function swsRubVerdict(D,id){
   if(D.periodeVide)return D._rv[id]=r;
   var conf=n<SWS_SEUIL?' (à confirmer)':'';
   if(id==='gain'){
-    var cmp='';
-    if(D.c&&D.c0&&!D.court){var dN=st2DeltaR(D.c.net,D.c0.net,1,50,ST2_RD.usd),tout=B.code==='tout';
-      if(dN.etat==='mieux'||dN.etat==='moins')cmp=' '+(tout?'Tes 30 derniers jours font ':'C’est ')+'<b class="'+(dN.etat==='mieux'?'st2-up':'st2-dn')+'">'+st2M(Math.abs(dN.d))+'</b> de '+(dN.d>0?'mieux':'moins')+' '+(tout?'que les 30 d’avant':'qu’'+B.prec.aux)+'.';
-      else cmp=' '+(tout?'Tes 30 derniers jours valent les 30 d’avant.':'Autant qu’'+B.prec.aux+'.')}
-    if(S.net>0.005)r={ton:'pos',rep:'<b>Oui</b> : <b class="st2-up">'+st2M(S.net,true)+'</b> sur '+a2Plur(n,'position')+', dont '+a2Plur(S.nG,'gagnante')+'.'+cmp,court:'oui, '+st2M(S.net,true)};
-    else if(S.net<-0.005)r={ton:'neg',rep:'<b>Non, pas '+(B.code==='tout'?'depuis le début':'sur cette période')+'</b> : <b class="st2-dn">'+st2M(S.net,true)+'</b> sur '+a2Plur(n,'position')+'.'+cmp,court:'non, '+st2M(S.net,true)};
-    else r={ton:'nul',rep:'<b>À l’équilibre</b> : <b class="st2-eq">$0</b> sur '+a2Plur(n,'position')+'.'+cmp,court:'à l’équilibre'};
+    // (finition, 1er novembre 2026) « Oui : +$7,960 sur 9 positions » redisait le pupitre : la réponse nomme ta meilleure et ta pire
+    // semaine (ou mois), comme la carte des séances de « Mes trades »
+    var Z=n>=2?swsSemLots(D):null, sl=function(o){return Z.mois?Z.libC(o).toLowerCase():Z.libC(o).replace(/^Semaine/,'semaine')};
+    var uS=Z&&Z.mois?['Ton meilleur mois','ton pire']:['Ta meilleure semaine','ta pire'];
+    if(!Z||Z.act.length<2)r={ton:st2Ton(S.net),rep:a2Plur(n,'position')+' clôturée'+(n>1?'s':'')+' '+B.sur+(Z&&Z.act.length===1?', sur une seule '+(Z.mois?'période':'semaine'):'')+'.',court:a2Plur(n,'position')};
+    else{var rp='';
+      if(Z.best)rp=uS[0]+' : <b class="st2-up">'+st2M(Z.best.net,true)+'</b> ('+sl(Z.best)+')';
+      if(Z.pire)rp+=(rp?' ; '+uS[1]+' : ':st2Cap(uS[1])+(Z.mois?' mois':' semaine')+' : ')+'<b class="st2-dn">'+st2M(Z.pire.net,true)+'</b> ('+sl(Z.pire)+')';
+      r={ton:st2Ton(S.net),rep:(rp||'Tes '+(Z.mois?'mois':'semaines')+' finissent à l’équilibre')+'.',court:Z.best?(Z.mois?'meilleur mois ':'meilleure semaine ')+st2M(Z.best.net,true):Z.pire?(Z.mois?'pire mois ':'pire semaine ')+st2M(Z.pire.net,true):'à l’équilibre'};
+    }
   }
   else if(id==='edge'){
     if(S.esp==null)r={ton:'vide',rep:'Aucune position avec un stop au départ : ton edge en R ne se lit pas encore.',court:'pas de R à lire'};
@@ -1631,9 +1644,11 @@ function swsDistBloc(D){
 // Ta régularité, semaine par semaine (mois par mois au-delà de 30 semaines) : le net de chaque semaine de clôture. Elle tient lieu
 // de carte des séances (cahier §11.3 : une position dure des jours, une grille jour par jour serait presque vide) ; chaque semaine
 // se nomme par son lundi, « sem. du 21 sept. » (plus de « S39 »).
-function swsReguBloc(D){
+/* Tes semaines (ou tes mois, au-delà de 30 semaines) : leurs positions, leur net, la meilleure et la pire — la régularité les
+   dessine, la réponse de la partie les nomme (finition, 1er novembre 2026). */
+function swsSemLots(D){
+  if(D._sem)return D._sem;
   var L=D.L, B=D.B, auj=D.auj;
-  if(L.length<2)return swsBlocHTML({id:'sws-b-regu',ico:'regu',titre:'Ta régularité, semaine par semaine',lec:'Il faut au moins deux positions clôturées pour lire ta régularité.'});
   var de=swLundi(B.de&&B.de>L[0].iso?B.de:L[0].iso), fin=swLundi(B.a&&B.a<auj?B.a:(L[L.length-1].iso>auj?L[L.length-1].iso:auj));
   var nw=Math.round(swEcart(de,fin)/7)+1, mois=nw>30, par={}, cles=[];
   if(mois){var k=de.slice(0,7);while(k<=fin.slice(0,7)&&cles.length<60){cles.push(k);var y=+k.slice(0,4),m=+k.slice(5,7);k=m===12?(y+1)+'-01':y+'-'+String(m+1).padStart(2,'0')}}
@@ -1644,6 +1659,12 @@ function swsReguBloc(D){
   act.forEach(function(o){if(!best||o.net>best.net)best=o;if(!pire||o.net<pire.net)pire=o});
   if(pire&&pire.net>=0)pire=null;if(best&&!(best.net>0))best=null;
   var libC=function(o){return mois?st2Cap(A2_MOIS_L[+o.k.slice(5,7)-1])+' '+o.k.slice(0,4):'Semaine du '+st2JourCourt(o.k)};
+  return D._sem={lot:lot,act:act,vertes:vertes,best:best,pire:pire,mois:mois,libC:libC};
+}
+function swsReguBloc(D){
+  var L=D.L, B=D.B, auj=D.auj;
+  if(L.length<2)return swsBlocHTML({id:'sws-b-regu',ico:'regu',titre:'Ta régularité, semaine par semaine',lec:'Il faut au moins deux positions clôturées pour lire ta régularité.'});
+  var Z=swsSemLots(D), lot=Z.lot, act=Z.act, vertes=Z.vertes, best=Z.best, pire=Z.pire, mois=Z.mois, libC=Z.libC;
   var court=function(o){return mois?A2_MOIS[+o.k.slice(5,7)-1].replace('.',''):'<span class="sws-wk-s">sem. du</span> '+st2JourCourt(o.k)};
   var cols=lot.map(function(o){
     if(!o.n)return {n:0,tip:'<div class="a2-tt-h"><b>'+libC(o)+'</b></div><div>Aucune clôture.</div>',aria:libC(o)+', aucune clôture'};
@@ -1657,7 +1678,7 @@ function swsReguBloc(D){
     return '<div class="st2-jw'+(vu&&o===best?' best':'')+(vu&&o===pire?' pire':'')+(o.n?'':' rien')+'"><span class="st2-jw-l"'+(vu?'':' aria-hidden="true"')+'>'+(vu?court(o):'&nbsp;')+'</span>'
       +(avecV?'<b class="'+(o.n?st2Sgn(o.net):'')+'">'+(o.n?st2Ks(o.net):'—')+'</b>':'')+'</div>'}).join('');
   var u=mois?'mois':'semaine', us=mois?'mois':'semaines';
-  var lec='<b>'+vertes+' '+(vertes>1?(mois?'mois verts':'semaines vertes'):(mois?'mois vert':'semaine verte'))+'</b> sur '+act.length+(best?' ; '+(mois?'ton meilleur : ':'ta meilleure : ')+libC(best).replace(/^Semaine/,'la semaine')+' (<b class="st2-up">'+st2M(best.net,true)+'</b>)':'')+'.';
+  var lec='<b>'+vertes+' '+(vertes>1?(mois?'mois verts':'semaines vertes'):(mois?'mois vert':'semaine verte'))+'</b> sur '+act.length+'.';
   return swsBlocHTML({id:'sws-b-regu',ico:'regu',titre:'Ta régularité, '+(mois?'mois par mois':'semaine par semaine'),ech:swsEch(L.length),lec:lec,
     lecX:['Chaque colonne est '+(mois?'un mois':'une semaine, du lundi au dimanche')+', selon la date de clôture de tes positions'+(act.length<cols.length?' ; '+(cols.length-act.length)+' '+(cols.length-act.length>1?us:u)+' sans clôture':'')+'.',
       'Une position dure des jours : ta régularité se lit '+(mois?'mois par mois':'semaine par semaine')+' plutôt que jour par jour.'],
@@ -1701,10 +1722,10 @@ function swsEquationBloc(D){
   if(S.nR<n)lecX.push(a2Plur(n-S.nR,'position')+' sans stop au départ n’'+(n-S.nR>1?'ont':'a')+' pas de R : hors de l’équation.');
   var ra=S.gR!=null&&S.pR?S.gR/S.pR:(S.gR!=null?Infinity:null), raEq=r>0&&r<1?(1-r)/r:null;
   var g=[];
-  g.push(st2JaugeHTML({lib:'Positions gagnantes',ico:'cible',ton:S.eq!=null&&S.taux<S.eq?'dn':'up',f:(S.taux||0)/100,cran:S.eq!=null?S.eq/100:null,
+  g.push(st2JaugeHTML({blanc:true,lib:'Positions gagnantes',ico:'cible',ton:S.eq!=null&&S.taux<S.eq?'dn':'up',f:(S.taux||0)/100,cran:S.eq!=null?S.eq/100:null,
     bornes:['0 %','100 %'],lab:S.eq!=null?st2Pct(S.eq):'',val:st2Pct(S.taux),sub:S.eq!=null?st2Pct(S.eq)+' pour ne pas perdre':'aucune perte à compenser',
     tip:'<div class="a2-tt-h"><b>Positions gagnantes · '+st2Pct(S.taux)+'</b></div><div>'+(S.eq!=null?'Pour ne pas perdre (le cran orange) : 1 ÷ (1 + '+swsRa(S.gR)+' ÷ '+swsRa(S.pR)+') = '+st2Pct(S.eq)+'.':'Sans perte en R, aucune part de gagnantes à tenir.')+'</div>'}));
-  g.push(st2JaugeHTML({lib:st2PqLab('Gain / perte moyens en R'),ico:'ratio',ton:ra!=null&&(ra===Infinity||(raEq!=null&&ra>=raEq))?'up':'dn',f:ra===Infinity?1:ra==null?0:Math.min(1,ra/3),cran:raEq!=null?Math.min(1,raEq/3):null,
+  g.push(st2JaugeHTML({blanc:true,lib:st2PqLab('Gain / perte moyens en R'),ico:'ratio',ton:ra!=null&&(ra===Infinity||(raEq!=null&&ra>=raEq))?'up':'dn',f:ra===Infinity?1:ra==null?0:Math.min(1,ra/3),cran:raEq!=null?Math.min(1,raEq/3):null,
     bornes:['0','3 et plus'],lab:raEq!=null?st2Nb(raEq,2):'',val:st2Pf(ra),sub:raEq!=null?'il en faut '+st2Nb(raEq,2)+' avec tes gagnantes':'gain moyen ÷ perte moyenne',
     tip:'<div class="a2-tt-h"><b>Gain / perte moyens · '+st2Pf(ra)+'</b></div><div>Une gagnante rapporte en moyenne '+swsRa(S.gR)+', une perdante coûte '+swsRa(S.pR)+'.'+(raEq!=null?' Avec '+st2Pct(S.taux)+' de gagnantes, il en faut '+st2Nb(raEq,2)+' pour ne pas perdre (le cran orange).':'')+'</div>'}));
   var pf=S.pf;
@@ -1938,7 +1959,7 @@ function swsFirmesBloc(D,C){
     f.n=ps.length;f.g=ps.filter(function(x){return x.net>0}).length;f.p=ps.filter(function(x){return x.net<0}).length;
     var R=ps.map(function(x){return x.R}).filter(swNum);f.Rm=R.length?swsMoy(R):null;f.taux=f.n?f.g/f.n*100:null;return f}).sort(function(a,b){return b.net-a.net});
   var best=L[0];
-  var lec=L.length<2?'Une seule prop firm '+D.B.sur+' : <b>'+a2E(best.lib)+'</b>.':'Ta meilleure firme : <b>'+a2E(best.lib)+'</b> (<b class="'+st2Sgn(best.net)+'">'+st2M(best.net,true)+'</b>).';
+  var lec=L.length<2?'Une seule prop firm '+D.B.sur+' : <b>'+a2E(best.lib)+'</b>.':'Ta meilleure firme en trading : <b>'+a2E(best.lib)+'</b> (<b class="'+st2Sgn(best.net)+'">'+st2M(best.net,true)+'</b>).';
   return swsBlocHTML({id:'sws-b-firmes',ico:'firme',titre:'Par prop firm',lec:lec,cls:'large',
     lecX:'Une position se compte une fois par firme pour la réussite et le R ; son net additionne les comptes de la firme.',
     corps:'<div class="st2-pfs"><div class="st2-pf-l">'+L.map(function(f){return swsLigneCompte(f,0,true)}).join('')+'</div></div>'});
@@ -1957,8 +1978,7 @@ function swsViergeHTML(D){
   // (le sélecteur « Réel · Démo » reste là : un monde sans position, l'autre en a peut-être)
   var dm=D.monde==='demo', seg=swsMondeSeg();
   return '<section class="st2-salle st2-vierge t-nul" id="sws-vierge" aria-labelledby="sws-vierge-t" data-carre>'
-    +'<span class="st2-s-mot" aria-hidden="true">'+(dm?'Démo':'Swing')+'</span>'
-    +'<div class="st2-s-c"><div class="st2-s-g st2-vi-d">'
+    +'<div class="st2-s-c"><span class="st2-s-mot bas" aria-hidden="true" style="--n:5">'+(dm?'Démo':'Swing')+'</span><div class="st2-s-g st2-vi-d">'
       +'<div class="st2-s-lab'+(seg?' st2-vi-m':'')+'"><h1 class="st2-t">Statistiques · Swing</h1>'+(typeof stmVueSegHTML==='function'?stmVueSegHTML():'')+seg+'</div>'
       +'<h2 id="sws-vierge-t">'+(dm?'Tes statistiques démo naîtront de tes positions démo':'Tes statistiques naîtront de tes positions')+'</h2>'
       +'<p>'+(dm?'Ouvre une position sur un compte démo, avec son stop et ses cibles, puis clôture-la : ton résultat, ton edge en R, ta tenue et ton exécution à l’entraînement se liront ici, sans jamais se mêler à tes comptes réels.'
