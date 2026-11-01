@@ -27,7 +27,14 @@ paths:
 - Même jour, sur sa capture du haut de l'accueil :
   - « enlève les carrés en fond et remplace-les par un labyrinthe, les carrés comme ça font trop site IA ». **Plus de grille de
     carrés** : le labyrinthe (plus bas) ;
-  - « la couleur de l'iPhone, je ne la veux pas en bordeaux ». **Jamais de Dark Cherry** : Silver ou Dark Gray. Voir plus bas « L'iPhone 18 Pro »,
+  - « la couleur de l'iPhone, je ne la veux pas en bordeaux ». **Jamais de Dark Cherry** : Silver ou Dark Gray.
+- Même jour, ensuite :
+  - « le logo doit avoir marqué que MINOTOR, pas TRADING » : la marque des pages de vente dit **MINOTOR** seul ;
+  - « un vrai labyrinthe ressemble plutôt à ça » (une image de dédale circulaire), puis « laisse un gros trou au milieu pour
+    que le texte rentre » : voir « Le dédale du fond » ;
+  - « la page Communauté, tu ne la mets pas assez en avant » ; « il y a Learning aussi, Ma stratégie, Objectifs » ; « il n'y a
+    pas assez de contenu, tu n'expliques pas tout de chaque page » ; « on devrait mettre des FAQ dans les pages aussi ». D'où
+    neuf pages produit détaillées, chacune avec sa FAQ (`outils/vente/produits.py`). Voir plus bas « L'iPhone 18 Pro »,
   « Les pièges » et « L'audit ».
 - **La synchro Tradovate n'est jamais promise** sur les pages de vente : elle est réservée au compte de Hichem (`tvxAutorise`, note
   `tradovate`). Les séances se « saisissent » ; on parle du relevé et des captures seulement là où l'appli les lit vraiment
@@ -42,19 +49,31 @@ paths:
 
 | Adresse | Source | Ce qu'on y voit |
 |---|---|---|
-| `/vente/` | `pages/accueil.html` | la promesse, l'écran qui se pose, la bande des firmes, le texte qui s'allume, la galerie « Les points forts », les produits vivants, le récit en trois étapes, les grands chiffres (440, 29, 0 €), l'aperçu du comparateur, « Où que tu en sois », le dernier appel |
-| `/vente/comptes/` | `pages/comptes.html` | le drawdown (instrument : la carte Apex 50K), les comptes copiés, les payouts et le coffre |
-| `/vente/comptabilite/` | `pages/comptabilite.html` | le bilan net (barres, compteurs), la lecture des captures, le net par firme |
-| `/vente/statistiques/` | `pages/statistiques.html` | l'edge (courbe qui se trace), la checklist du soir (coches), les objectifs |
-| `/vente/mode-trading/` | `pages/mode-trading.html` | le calendrier Minotor (horloge de Paris, barres d'impact), le fil Minotor, les comptes en séance |
-| `/vente/communaute/` | `pages/communaute.html` | le fil qui défile, les payouts certifiés, le classement sans montant |
+| `/vente/` | `pages/accueil.html` | la promesse, l'écran qui se pose, la bande des firmes, le texte qui s'allume, la galerie, cinq produits vivants et « Et aussi », le récit en trois étapes, les grands chiffres, l'aperçu du comparateur, « Où que tu en sois », la FAQ, le dernier appel |
+| `/vente/comptes/` … `/vente/learning/` | `pages/<produit>.html`, **écrites par `produits.py`** | les neuf pages produit : Mes comptes, Comptabilité (et coffre-fort, Cycles, Réinvestir), Statistiques (et calendrier, le marché), Discipline, Objectifs, Ma stratégie, Mode Trading, Communauté (et le Pass), Learning |
 | `/vente/comparateur/` | `pages/comparateur.html` | **le comparateur de l'appli lui-même** (plus bas) |
 | `/vente/tarifs/` | `pages/tarifs.html` | les formules en attente, la FAQ |
 
-Les cinq pages produit sont générées une fois par un script Python, puis éditées à la main dans `pages/`.
+**Les pages produit** : `python3 -I outils/vente/produits.py` les réécrit (puis `pages.py` les construit). **Les modifier dans
+`produits.py`**, pas dans `pages/`. Chacune :
+- le haut (l'écran qui se redresse, un iPhone à côté pour Mes comptes et la Communauté) ;
+- trois ou quatre rangées, texte plus instrument animé ou capture ;
+- « Tout ce que fait … » : la grille des fonctions (`.fonctions`, par groupes) ;
+- un texte qui s'allume, **sa FAQ** (`.faq-page`, deux colonnes), « Aussi dans Minotor », le dernier appel.
+
+Le contenu vient de l'inventaire des notes de chaque zone, au 1er novembre 2026. **Jamais présenté**, parce que réservé, fermé ou
+à l'essai en production :
+- la synchro Tradovate et ce qu'elle nourrit : le direct, les séances vérifiées, le payout ou le compte détectés tout seuls ;
+- **le drawdown des challenges réels**, à l'essai (`ESSAI_DD`) ; en production, il n'existe que pour les comptes démo et le live
+  Take Profit Trader ;
+- le marché des traders et les clés secrètes du Pass, fermés ;
+- l'Empire, masqué ;
+- tout montant au Classement ou sur un profil ;
+- tout ce que l'utilisateur a retiré (liste de CLAUDE.md).
+
 - Leur trame : un haut avec l'écran qui se redresse (un téléphone à côté pour Mes comptes et la Communauté) ; des rangées alternées,
   texte plus instrument animé ou capture qui grandit ; le texte qui s'allume ; « Aussi dans Minotor » ; le dernier appel.
-- **La barre** (dans le gabarit) : « Produit » ouvre un menu de cinq produits, avec le comparateur « Gratuit » en bas ; puis
+- **La barre** (dans le gabarit) : « Produit » ouvre un menu de neuf produits sur trois colonnes, avec le comparateur « Gratuit » en bas ; puis
   Comparateur, Tarifs, Se connecter, « Créer mon espace » en or. Au téléphone, un burger ouvre une feuille.
 - Les deux boutons mènent à l'appli (`/`).
 
@@ -116,18 +135,27 @@ Les cinq pages produit sont générées une fois par un script Python, puis édi
   - le haut de Mes comptes (`gris`) et celui de la Communauté (`argent`), dans un `.duo`.
 - Il remplace l'ancien `.telephone`.
 
-## Le labyrinthe du fond (à la place de la grille de carrés)
+## Le dédale du fond (à la place de la grille de carrés)
 
-- C'est le labyrinthe crétois à sept circuits des certificats (`VC_LAB` et `vcLabPoint` de `outils/coffre/certificat.js`, recopiés
-  dans `pages.py` ; r0 = 5,81). Le labyrinthe du Minotaure, donc le fil de la marque.
-- `pages.py` écrit `vente/labyrinthe.svg` : un seul chemin `#p`, `pathLength="2000"`, environ 23 Ko, partagé par toutes les pages.
-  Il remplace chaque `<div class="grille"></div>` d'un `.fond` par un `<svg class="laby">` à deux `<use>` :
-  - `.laby-murs` : les murs, en or pâle (0,17 ; 0,24 au téléphone) ;
-  - `.laby-fil` : **le fil d'Ariane**, un trait clair qui parcourt tout le chemin en 34 s.
-- Le labyrinthe entier tourne en 300 s.
-- Un masque radial le garde net au centre et l'efface vers les bords. Sa taille : `min(1180px, 128vw)`, 205vw au téléphone.
-  Dans le haut de l'accueil, son cœur est à 44 % de la hauteur.
-- Rien ne bouge en mouvement réduit.
+- C'est **un dédale circulaire**, d'après l'image envoyée par l'utilisateur, et pas le labyrinthe crétois à chemin unique.
+  - Des anneaux de cellules, de plus en plus découpés vers l'extérieur.
+  - Un arbre couvrant creusé au hasard avec une **graine fixe** (11) : impasses partout, une seule solution, le même dédale à
+    chaque construction.
+  - Une entrée en haut.
+- **Un grand cœur vide**, où se loge le texte du haut de page : `dedale(11, anneaux=5, r0=7, n0=44)`, soit un cœur de rayon 7 sur
+  12. Le dédale est centré sur le haut de page et lui fait cadre.
+- `pages.py` (`dedale`, `labyrinthe`) écrit `vente/labyrinthe.svg`, environ 16 Ko :
+  - `#m` : les murs ;
+  - `#s` : la solution, de l'entrée au cœur (`pathLength="1000"`).
+- Chaque `<div class="grille"></div>` d'un `.fond` devient un `<svg class="laby">` à deux `<use>` vers ce fichier :
+  - `.laby-murs` : des traits d'or pâle (0,26), fins (0,1 couloir) ;
+  - `.laby-fil` : **le fil d'Ariane**, qui parcourt la solution en 16 s.
+- Le dédale tourne en 300 s. Taille : `min(1760px, 176vw)` ; 276vw au téléphone ; `top` réglé pour que tout le texte tienne dans
+  le cœur.
+- Essais écartés :
+  - le labyrinthe crétois arrondi des certificats : son cœur est déformé, fait pour être caché par la lentille de verre ;
+  - le crétois en cercles, refait : vu derrière le texte, il ne restait que des anneaux ;
+  - le mélange d'arcs ronds et d'angles vifs.
 
 ## Les pièges (trouvés à l'audit du 1er novembre 2026)
 

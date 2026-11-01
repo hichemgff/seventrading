@@ -41,6 +41,17 @@ if(seulement!=='donnees'){
     await p.evaluate(()=>window.scrollTo(0,0));await p.waitForTimeout(300);
     await p.screenshot({path:path.join(SORTIE,'img',nom+'.png')});console.log('capture',nom);
   }
+  // Les écrans de plus (pages produit détaillées) : Ma stratégie, Learning, le calendrier du mois dernier, la Communauté par rubrique.
+  const plus=[['strategie',()=>{if(typeof eqOuvrir==='function')eqOuvrir()},()=>{if(typeof eqFermer==='function')eqFermer()}],
+    ['learning',()=>switchView('learning')],
+    ['calendrier',()=>{switchView('calendar');const t=parisNow();t.setDate(1);t.setMonth(t.getMonth()-1);kalAllerMois(isoDay(t).slice(0,7))}],
+    ['commu-classement',()=>{switchView('commu');socOnglet('classement')}],
+    ['commu-explorer',()=>{switchView('commu');socOnglet('explorer')}],
+    ['commu-pass',()=>{switchView('commu');socOnglet('pass')}]];
+  for(const [nom,ouvre,ferme] of plus){
+    try{await p.evaluate(ouvre);await p.waitForTimeout(2600);await p.evaluate(()=>window.scrollTo(0,0));await p.waitForTimeout(300);
+      await p.screenshot({path:path.join(SORTIE,'img',nom+'.png')});console.log('capture',nom);if(ferme)await p.evaluate(ferme)}catch(e){console.log(nom,e.message.slice(0,120))}
+  }
   try{await p.evaluate(()=>mtOuvrir());await p.waitForTimeout(4000);await p.screenshot({path:path.join(SORTIE,'img','trading.png')});console.log('capture trading')}catch(e){console.log('trading',e.message)}
   // Au téléphone : l'accueil, les comptes, la Communauté (pour le cadre de téléphone des pages produit)
   try{await p.evaluate(()=>{const o=document.getElementById('mt-ov')||document.querySelector('.mt-ov');if(typeof mtFermer==='function')mtFermer()})}catch(e){}

@@ -6,7 +6,7 @@
 import fs from 'fs'; import path from 'path'; import {chromium} from 'playwright'; import {S,DECALAGE} from './base.mjs';
 import {serveur} from '../vente/serveur.mjs';
 const W=+process.argv[2]||1440,H=+process.argv[3]||900,PORT=8470+DECALAGE,R=path.resolve(S,'../..');
-const PAGES=['','comptes/','comptabilite/','statistiques/','mode-trading/','communaute/','comparateur/','tarifs/'];
+const PAGES=['','comptes/','comptabilite/','statistiques/','discipline/','objectifs/','ma-strategie/','mode-trading/','communaute/','learning/','comparateur/','tarifs/'];
 const srv=serveur(PORT);
 const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium'});
 let ok=true;const verif=(n,c)=>{if(!c){ok=false;console.log('ÉCHEC',n)}};
