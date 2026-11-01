@@ -163,7 +163,7 @@ def dedale(graine=11, anneaux=9, r0=1.7, w=1.0, n0=8):
     while c: ch.append(c);c=prec[c]
     mid=lambda c:(a(c[0],c[1])+a(c[0],c[1]+1))/2
     rm=lambda c:r0+c[0]*w+w/2
-    pts=[P(r0+anneaux*w+.6,mid(entree)),P(rm(entree),mid(entree))]
+    pts=[P(r0+anneaux*w,mid(entree)),P(rm(entree),mid(entree))]   # le fil part de l'entrée, pas d'au-delà du mur
     for x,y in zip(ch,ch[1:]):
         if x[0]==y[0]:
             d1,d2=mid(x),mid(y)
