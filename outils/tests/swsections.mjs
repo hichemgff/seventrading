@@ -122,6 +122,13 @@ for(const [v,nom] of PAGES){
   const e1=await etat(),t1=await texte(v);
   ok(e1.mode==='swing'&&e1.sw&&e1.vue===v&&e1.actif==='view-'+v,nom+' : la bascule '+(v==='stats'&&!mobile?'(au clavier) ':'')+'garde la page en mode Swing ('+e1.vue+', '+e1.actif+')');
   ok(t1&&t1!==t0,nom+' : la page se redessine en Swing ('+t0.length+' → '+t1.length+' caractères)');
+  // (refonte des Statistiques, étape 9 : le Swing parle avec les mots de « Mes trades » — le R expliqué, plus de « S39 »)
+  if(v==='stats'){
+    const mots=['Une position en moyenne','fois ton risque de départ','P&L réalisé','Plus grosse baisse','pour ne pas perdre','Tes positions, en R','sem. du'];
+    const vieux=(t1.match(/Espérance en R|Net réalisé|Plus gros recul|La distribution des R|équilibre \d|\bS\d\d\b|Échantillon court/g)||[]);
+    const manque=mots.filter(m=>!t1.includes(m)).concat(vieux);
+    ok(!manque.length,nom+' en Swing : les mots de la refonte (« Une position en moyenne », « P&L réalisé », « Plus grosse baisse », « sem. du … »), plus aucun ancien'+(manque.length?' — '+manque.join(', '):''));
+  }
   const C=await controle(nom);
   ok(!C.length,nom+' en Swing : rien de natif, aucun title, rien qui déborde'+(C.length?' — '+C.join(' ; '):''));
   await shot(v.replace(/[^a-z]/g,''));

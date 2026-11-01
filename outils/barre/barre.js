@@ -674,6 +674,8 @@ function notifAnnoncesBascule(b){
   function fin(){return matchMedia('(hover:hover) and (pointer:fine)').matches}
   document.addEventListener('pointerover',function(e){
     var m=document.getElementById('hud-moi'); if(!m||!fin())return;
+    // (1er novembre 2026) une fiche qui se ferme laisse le pointeur sur l'avatar : pas de menu sans un vrai geste (dico.js)
+    if(window.JD_SURVOL_GELE&&Date.now()<window.JD_SURVOL_GELE)return;
     if(m.contains(e.target)){clearTimeout(moiT);moiT=setTimeout(moiOuvrir,90)}
   });
   document.addEventListener('pointerout',function(e){

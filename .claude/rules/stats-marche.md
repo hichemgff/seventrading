@@ -169,6 +169,11 @@ compréhensive pour tout le monde et exceptionnelle ». Le moteur (`marche-moteu
   bulle encore ouverte au doigt après 5,2 s puis la fiche au second toucher (espion sur `dicoOuvrir`), au clavier Entrée → fiche,
   aucune bulle de plus de 280 caractères ; au téléphone, l'en-tête, la rangée collée (≤ 56 px) qui s'efface et revient, les deux
   feuilles, le sommaire depuis la rangée effacée.
+- **Étape 10 (la fin de la refonte)** : le commentaire du bloc du téléphone de `marche-page.css` est passé **dans** son `@media` —
+  précédé d'un commentaire, le bloc était lu comme une seule règle par `clair.py` : les fonds de la rangée collée (`.stm-dk-b`), son
+  chevron et l'anneau du focus n'avaient pas de jumelle en clair, et une règle fantôme donnait leur gris aux titres repliés
+  (`.stm-rg2-t`) ; ce gris est maintenant écrit dans le bloc : le sombre ne change pas d'un pixel. `apple.mjs` ne relève plus le mot
+  géant du bilan (`.stm-s-mot`, celui du pupitre) comme filigrane. Les mesures du §10.6 restent celles de l'étape 8 (5 441 / 7 894 px).
 
 ### Le marché, lu pour ta stratégie (`outils/stats/marche-strategie.js` et `marche-strategie.css`, préfixe `sts`)
 

@@ -308,12 +308,13 @@ html.v2 #st2 .st2-b-t,html.v2 #sws .st2-b-t{flex-wrap:wrap;row-gap:6px}
 #stm .stm-mo-m{font-size:12px;font-weight:600;color:rgba(235,235,245,.78)}
 #stm .stm-mo-t{font-size:11px;color:var(--stm-mu2)}
 @container stmp (max-width:700px){
-  #stm .stm-mo{gap:2px}
-  #stm .stm-mo-v{font-size:11px;letter-spacing:-.03em}
-  #stm .stm-mo-b{height:90px}
-  #stm .stm-mo-m{font-size:11px}
-  #stm .stm-mo .stm-lg{display:none}#stm .stm-mo .stm-ct2{display:inline}
-  #stm .stm-mo-t{font-size:11px;letter-spacing:-.03em}
+  /* (finition, 1er novembre 2026) deux rangées de six mois : au téléphone, les valeurs et les années en hausse ne se collent plus
+     (« −0,3+3,2+1,4… », « 5/107/10… ») ; chaque colonne garde de l'air autour de ses étiquettes */
+  #stm .stm-mo{grid-template-columns:repeat(6,minmax(0,1fr));gap:14px 8px}
+  #stm .stm-mo-v{font-size:12px}
+  #stm .stm-mo-b{height:64px}
+  #stm .stm-mo-m{font-size:11.5px}
+  #stm .stm-mo-t{font-size:11px}
 }
 /* les mois compliqués, les porteurs */
 #stm .stm-ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;border-radius:16px;overflow:hidden;background:rgba(118,118,128,.1)}
@@ -636,11 +637,11 @@ html.v2-calme #stm *,html.v2-calme #stm *::before,html.v2-calme #stm *::after{an
 html.v2-calme #stm .stm-rv{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){#stm *,#stm *::before,#stm *::after{animation:none!important;transition:none!important}#stm .stm-rv{opacity:1;transform:none}}
 
+@media (max-width:640px){
 /* ══ 17. Le téléphone ══
    La forme de « Mes trades » : l'en-tête (le titre, « Mes trades · Le marché » et le marché sur toute la largeur) défile avec la
    page ; une seule rangée collée de 48 px (56 avec ses marges) : la partie lue ▾ (la feuille du sommaire) et la période ▾ (la
    feuille des périodes) ; elle s'efface quand on lit vers le bas (.stm-cache), revient dès qu'on remonte. */
-@media (max-width:640px){
   #stm{gap:14px}
   #stm .stm-tete{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:0 2px}
   #stm .stm-tete .stm-b-t{flex-direction:column;align-items:stretch;gap:10px;padding:0}
@@ -665,7 +666,9 @@ html.v2-calme #stm .stm-rv{opacity:1;transform:none}
   #stm .stm-rp-r{margin-left:0}
   #stm .stm-rg2{padding:12px 14px 12px}
   #stm .stm-rg2-h{min-height:40px}
-  #stm .stm-rg2-t{align-self:stretch;display:flex}
+  /* (refonte, étape 10) le gris que ces titres avaient en production (une règle fantôme de clair.py le leur donnait : le
+     commentaire du bloc, posé avant « @media », le faisait lire comme une seule règle) — écrit ici, le sombre ne change pas */
+  #stm .stm-rg2-t{align-self:stretch;display:flex;color:rgba(235,235,245,.6)}
   #stm .stm-rg2-t .stm-rp-b{min-height:40px}
   #stm .stm-rp-b{min-height:40px}
   #stm .stm-dk2{padding-top:6px;margin-top:-6px}

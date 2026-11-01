@@ -115,7 +115,8 @@ de gain** ; une règle de prop firm se dit « selon la firme ».
     par pertinence), l'étoile `dicoFav`. **La fiche** `#dc2-fiche` (la feuille de verre épais, posée sur `body`, z-index 2300,
     panneau à droite, bas d'écran sous 700 px) : catégorie, rang, définition, l'exemple, les termes liés, « Dans Minotor »,
     **« Dans Learning »** (trois leçons qui en parlent), la carte mémoire, Précédent / Suivant (← →), favori ; Échap, piège du
-    focus, retour du focus.
+    focus, retour du focus. En se fermant, `dicoFermer` gèle le survol 700 ms (`window.JD_SURVOL_GELE`, 1er novembre 2026) : la souris
+    laissée là où était la croix n'ouvre pas le menu de l'avatar de la barre du haut (`barre.js` le lit).
   - **Réviser** : **les cartes mémoire** (`dicoMcPreparer` : 12 par série, les dues d'abord ; la carte se retourne en 3D — Espace /
     clic ; « Je savais » = `n+1`, revient dans `DICO_INTERV[n]` jours — 1, 3, 7, 16, 35, 90 —, « À revoir » = `n=0` ; **apprise**
     à `n ≥ 2`) et **le quiz du lexique** (`dicoQzLancer` : 10 termes, distracteurs de la même catégorie, « quel terme ? » — le terme
@@ -141,7 +142,8 @@ de gain** ; une règle de prop firm se dit « selon la firme ».
   HTML d'une vue au caractère près) et la position du texte sous le pointeur (`caretPositionFromPoint`, sinon `caretRangeFromPoint`) ;
   un navigateur sans surlignages garde la bulle, sans pointillés. Le texte est relu quand il change (`MutationObserver` sur `body`,
   par tranches de 5 à 14 ms quand le navigateur est libre, `requestIdleCallback`) ; un texte retiré part des surlignages
-  (`lxElaguer`). **Les formes** (`LX_FORMES`, par identifiant du lexique ; 248 termes, ~480 formes) : jamais un mot courant seul
+  (`lxElaguer`). **Les formes** (`LX_FORMES`, par identifiant du lexique ; 248 termes, ~480 formes ; `drawdown-perf` reconnaît « plus
+  grosse baisse », le nom des Statistiques depuis leur refonte, à côté de « plus gros recul ») : jamais un mot courant seul
   (point, position, volume, solde, tendance, support, marge, discipline, routine, journal, plan, patience…), les sigles en majuscules
   seulement (`=ES`, `=MES`, `=NQ`, `=CPI`… : « tu es », « mes comptes »), des expressions pour les faux amis (« Take Profit » sans
   « Trader », « le range » / « du range » mais pas « Range ici », « à plat » mais pas « mis à plat », « longs » devant « / shorts »),
@@ -151,7 +153,9 @@ de gain** ; une règle de prop firm se dit « selon la firme ».
   « perte max du jour »), identifiée à sa place dans le texte (`lxIdDe`, expressions collantes `y`) ; un terme n'est souligné qu'une
   fois dans un même texte (la bulle vient sur chacune de ses occurrences). **Jamais souligné** (`LX_HORS`) : champs, boutons, liens,
   `nav` (le menu), la barre du haut, la bande défilante, la palette, l'aide, les notifications, ce qui a déjà sa bulle (`data-tip`,
-  `data-st`, `data-a2`), un terme que les Statistiques soulignent déjà (`data-def`, note `stats-2`), les listes et calendriers maison, `aria-hidden` (les mots géants), `inert`, les rôles interactifs, le
+  `data-st`, `data-a2`), un terme que les Statistiques soulignent déjà (`data-def`, note `stats-2`), ce qu'une page écarte du survol (`data-lx="non"` :
+  les puces du marché qui ont leur bulle, les tuiles et colonnes des Statistiques dont le terme est défini juste à côté), les listes et
+  calendriers maison, `aria-hidden` (les mots géants), `inert`, les rôles interactifs, le
   dictionnaire lui-même et Learning (`#view-learning`, `#lrn` : ses leçons lient déjà leurs termes), l'admin, le monde, l'accès,
   le bilan et les certificats. Seulement à la souris (`hover:hover` et
   `pointer:fine`) et dans le nouveau design : rien au doigt, rien dans l'ancien thème. **Mon profil → Préférences** : « Définitions au

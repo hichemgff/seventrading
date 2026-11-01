@@ -80,13 +80,58 @@ analyses ne comptent plus les séances swing des comptes (voir « Les comptes en
     les comptes du swing rangés par phase, « Hors compte Minotor » ; feuille en bas d'écran au téléphone), « Mes positions · Le
     marché » à côté du titre, et **le sommaire** : comme « Mes trades », une seule page qui défile (`SWS_SOMM` : L'essentiel et les
     six rubriques ; `swsAller`, `swsSuivre`, le pouce qui suit la lecture ; plus d'onglets, 25 octobre 2026).
-  - **L'essentiel** (`#sws-verdict`) : le net réalisé et son écart à la jumelle, la courbe du cumul position après position (la
-    jumelle en tirets gris, viseur) et une barre pleine par position ; l'espérance en R, le profit factor, la réussite face à
-    l'équilibre (anneau d'Activité), le plus gros recul et les positions pour le rattraper. **Le coach** (`swsCoach`) : « À faire à
-    ta prochaine position » (la fuite la plus chère : sans stop, laisser courir, stops déplacés, week-ends, plan écrit, sens,
-    actif, jour d'entrée) et « Ajouter à ma Discipline » (`swsRegle`, `jdConfirmer` : la règle de `DSC_BIBLIO_SWING` dans
-    `risk.regles` avec `mode:'swing'`, une fois — la seule action dorée) ; « À garder ».
-  - **Les rubriques** : Résultat (courbe par position, semaine ou mois ; distribution des R ; régularité semaine par semaine ;
+  - **L'essentiel** (`#sws-verdict`) : le P&L réalisé et son écart à la jumelle (« ▲ +$6,628 face aux 30 jours d'avant
+    (+$1,332) »), le verdict, la courbe du cumul position après position (la jumelle en tirets gris, viseur) et une barre pleine
+    par position ; quatre chiffres clés — une position en moyenne (en R), le profit factor, les positions gagnantes (anneau
+    d'Activité), la plus grosse baisse. **Le coach** (`swsCoach`) : « À faire à ta prochaine position » (la plus chère des fuites :
+    des faits — sans stop, laisser courir — ou une comparaison qui tient — stops déplacés, week-ends, plan écrit, sens, actif, jour
+    d'entrée) et « Ajouter à ma Discipline » (`swsRegle`, `jdConfirmer` : la règle de `DSC_BIBLIO_SWING` dans `risk.regles` avec
+    `mode:'swing'`, une fois — la seule action dorée) ; « À garder » seulement avec une force (sinon « À faire » prend la largeur).
+  - **La refonte des Statistiques (étape 9 du cahier, 31 octobre 2026)** — le Swing reçoit, par ses seules retouches, ce que
+    « Mes trades » a reçu (`stats2.mjs` passe sans retouche) :
+    - **Le R expliqué** : la tuile « Une position en moyenne · +0,7 R » et son étiquette « 0,7 fois ton risque de départ » (« perte
+      de 0,3 fois ton risque » en négatif), son libellé souligné, sa bulle commence par la définition du R (`ST2_DEF.r`, fiche
+      `r-multiple`) ; « Tes positions, en R » et ses colonnes « −1 R ou pire (stop touché) · entre −1 et 0 · jusqu'à 1 R · 1 à 2 R ·
+      2 à 3 R · 3 R et plus » (`SWS_BINS`, une sous-grille garde la ligne de zéro au même niveau).
+    - **Les mots** : « P&L réalisé · 30 derniers jours », « Plus grosse baisse » (« reprise en 1 position », « il reste $X à
+      reprendre »), « Positions gagnantes » en blanc et « 37 % pour ne pas perdre », « P&L moyen par position » (« une sur deux fait
+      plus de … »), l'équation et sa conclusion (« Ta marge : … » ou les deux leviers « Pour ne plus perdre : … »), « sem. du 21
+      sept. » sous les colonnes de la régularité (plus de « S39 » ; « sem. du » en petit au-dessus, une étiquette sur deux au-delà de
+      9 semaines, sa bulle dit pourquoi pas de carte jour par jour), « Historique court » et « Rien à comparer : 2 positions avant »,
+      « (5 avant) » dans la couverture, « sur plusieurs comptes ». Plus en vue : espérance, cumul, médiane, équilibre, fuite.
+    - **Le verdict** (`swsVerdict`, la table de `st2Verdict` en positions) : le P&L (un fait, max($50, 5 %)), une position en moyenne
+      en R (« mieux / moins bien par position » seulement si `swsTientR` le tient — les R ×100 dans `st2Tient`, son écart minimal
+      vaut 0,1 R —, et seulement face à 10 positions avec un R avant), le nombre de positions ; moins de 3 positions avant : « Tu
+      gagnes. » + « Rien à comparer » ; « Depuis le début » : tes 30 derniers jours (« Sur tes 30 derniers jours »). Sa phrase et
+      ce qui a le plus bougé (aux noms et aux valeurs des tuiles) dans la bulle du titre (ⓘ) et pour un lecteur d'écran. Les écarts
+      des chiffres clés et de l'équation se taisent sous 10 positions ou face à moins de 10 positions avant ; « avant : … ».
+    - **Le coach** : une comparaison d'un groupe à un autre ne s'écrit (« te coûte », « te rapporte ») qu'avec un écart qui tient
+      (`swsTient` : `st2Tient` sur le net d'une position, 10 positions de chaque côté, 30 pour « Solide », k = 1 pour le sens, le
+      stop déplacé, le week-end et le plan écrit, le nombre d'actifs d'au moins 10 positions, le nombre de jours d'entrée présents ;
+      une position copiée se refait sur la part d'un compte) ; son chiffre est l'excès sur la base (« −$X · de plus que tes
+      shorts ») et ses deux moyennes vont dans sa bulle. Les blocs qui opposent deux groupes (week-ends, à la main ou au plan, plan
+      écrit, par actif, par jour d'entrée) reprennent le constat du coach, sinon « trop peu pour trancher » ou « l'écart n'est pas
+      net » (`swsDuelLec`). Pastilles « Solide · 16 positions », « À confirmer · 2 gagnantes » (`swsCtFiable`), « Voir la preuve ».
+    - **Les deux signes** : le souligné en pointillés (`swsSouligner`, après chaque rendu et `swsPas` : la passe de `st2Souligner`
+      sur `SWS_TIPS`, une fois par terme et par partie, jamais dans un titre, un bouton, une pastille ni un graphique ; les termes
+      du Swing dans `ST2_DEF` sans forme, leurs formes dans `SWS_DEF_F` — « R » avec son nombre, « +1,3 R » — : R, P&L réalisé,
+      profit factor, positions gagnantes, pour ne pas perdre, plus grosse baisse, edge, longs / shorts, thèse, invalidation, tenue,
+      point mort, payout, dans ta poche) ; le ⓘ dans chaque titre qui porte une explication, le verdict et le chiffre du coach.
+      Depuis l'étape 10, aussi après le libellé de chaque tuile, ligne, terme de l'équation et jauge dont la bulle explique un
+      chiffre (`st2PqI`), et de chaque chiffre de son Argent réel et de Tes payouts ; les colonnes d'un duo (`swsDuoHTML`) n'ont plus
+      de bulle (elle redisait la colonne) ; seules les colonnes de « Tes positions, en R » (un graphique) en gardent une sans signe.
+    - **Les bulles** (`swsBrancher`, le geste de `st2Brancher`) : plus de minuterie au doigt, toucher ailleurs, défiler ou Échap
+      ferme ; le second toucher, un clic sur le mot ou Entrée ouvre la fiche (`dicoOuvrir`) ; au téléphone, 14 px sur min(320 px,
+      écran − 32 px).
+    - **Au téléphone** (≤ 640 px) : l'en-tête (`header.sws-tete` : le titre, « Mes positions · Le marché », « Réel · Démo », « Tous
+      tes comptes ▾ ») défile ; une seule rangée collée (`.st2-dock.sws-dk2` > `.st2-barre.sws-dk-r` : `.sws-dk-somm`, la partie
+      lue ▾, et `.sws-dk-per`, la période ▾ — 48 px, 54 avec sa marge), chacune sa feuille (`swsPopOuvrir(btn, 'somm' | 'per')`,
+      `#sws-pop`, `swsPopChoix`) ; elle s'efface quand on lit vers le bas (`.sws-cache`, `swsDockSuivre`, `SWS_DK`), revient en
+      remontant, en haut, feuille ouverte et pendant le défilement du sommaire ; reste en mouvement réduit. Plus de rail dans la
+      barre. L'équation garde ses règles du téléphone dans `sw-stats.css` (la règle `.st2-eq-o` de « Mes trades » part au §7.4).
+      Plus rien sous 11 px (étape 10, `sw-stats.css`) : les axes, la légende du pupitre, les libellés de Tes payouts et des jauges,
+      les parts de « Où va ton argent ».
+  - **Les rubriques** : Résultat (courbe par position, semaine ou mois ; tes positions, en R ; régularité semaine par semaine ;
     meilleure et pire), **Argent réel** (`swsRubArgent`, la rubrique de « Mes trades » — voir plus bas — sur les lignes de la
     comptabilité du swing, `staFiltreMode(d,'swing')`, et sur le compte choisi dans le filtre, `staFiltreCompte` : un payout groupé y
     compte la part de ce compte ; « Tes positions » face à l'argent réel ; absente en vue Démo, `swsRubsVu`), Edge (l'équation en R ; long ou short ; par actif ; par jour d'entrée, le dimanche soir avec le lundi ; par
@@ -95,7 +140,10 @@ analyses ne comptent plus les séances swing des comptes (voir « Les comptes en
     gagnantes sorties à la main avant leur première cible, ce qu'il restait), Comptes (par compte et par prop firm, hors compte à
     part). Sous 10 positions « à confirmer » ; une ligne de moins de 3 positions reste grise. La page vierge (`#sws-vierge`) a son
     « Ouvrir une position ».
-  - Test : `swstats.mjs` (1440 900, 390 844, 360 740) ; le style : `apple.mjs` / `vert.mjs` avec `"seul=swing stats"`.
+  - Test : `swstats.mjs` (1440 900, 390 844, 360 740 ; depuis l'étape 9 : la tuile R, son étiquette et sa définition, les mots,
+    aucune étiquette S32, le verdict et sa bulle, le coach sur un jeu construit — 24 longs perdants face à 24 shorts gagnants —,
+    les deux signes, la bulle au doigt et au clavier, la rangée collée et ses feuilles au téléphone) ; `swsections.mjs` (les mots
+    de la refonte) ; le style : `apple.mjs` / `vert.mjs` avec `"seul=swing stats"`.
 - **Le calendrier** (`sw-kal.js` / `sw-kal.css`, préfixe `swk`, état `SWK` ; `swkal.mjs` compare le calendrier du Scalping au
   caractère près après un aller-retour). La mesure, la portée et les couches du swing sont gardées à part (`localStorage`
   `jd-kal-sw`) ; la vue, le mois, le relief et le jour ouvert restent ceux de `KAL`.

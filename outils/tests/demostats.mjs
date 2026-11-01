@@ -40,7 +40,9 @@ const RUB=['carte','comptes','edge','quand','erreurs'], RUBW=['gain','edge','ten
 const lire=host=>p.evaluate(host=>{
   const h=document.getElementById(host);if(!h)return null;
   const c=h.cloneNode(true);
-  c.querySelectorAll('.jd-monde').forEach(e=>e.remove());
+  // (au téléphone, la rangée collée dit la partie lue, qui suit la lecture : refonte des statistiques, étape 7 ;
+  //  celle du Swing nomme aussi la partie qu'on lit : c'est la lecture, pas le contenu — étape 9)
+  c.querySelectorAll('.jd-monde,.st2-dk-somm,.sws-dk-somm').forEach(e=>e.remove());
   c.querySelectorAll('.st2-b2').forEach(w=>w.replaceWith(...w.childNodes));
   c.querySelectorAll('.st2-tete-m').forEach(e=>e.classList.remove('st2-tete-m'));
   return {txt:c.textContent.replace(/\s+/g,' ').trim(),v:[...c.querySelectorAll('[data-v]')].map(e=>e.dataset.v).join(','),
@@ -180,7 +182,8 @@ ok(!C1.compta&&/validés/.test(C1.leg)&&/cramés/.test(C1.leg),'Démo, les compt
 await p.evaluate(()=>{const r=document.getElementById('st2-comptes');if(r)window.scrollTo(0,r.getBoundingClientRect().top+scrollY-150)});await pause(300);
 await shot('demo_comptes');
 // Le mois : seulement les mois démo.
-await p.evaluate(()=>{const b=document.querySelector('#st2 .st2-un');if(b)b.click()});await pause(300);
+// (au téléphone, « Un mois… » est dans la feuille des périodes de la rangée collée : refonte, étape 7)
+await p.evaluate(()=>{const b=document.querySelector('#st2 .st2-un');if(b){b.click();return}const d=document.querySelector('#st2 .st2-dk-per');if(d){d.click();const m=document.querySelector('#st2-fe [data-mois]');if(m)m.click()}});await pause(300);
 const MO=await p.evaluate(()=>[...document.querySelectorAll('.st2-pop .st2-mo:not([disabled])')].map(b=>b.dataset.k).sort());
 ok(JSON.stringify(MO)==='["2026-09","2026-10"]','Démo, « Un mois » : seulement septembre et octobre 2026 ('+MO.join(', ')+')');
 await p.keyboard.press('Escape');await pause(200);

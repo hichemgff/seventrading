@@ -83,15 +83,18 @@ const L=Object.entries(total).filter(([k])=>!/b30-name|home-hello|cpf-th/.test(k
 L.forEach(([k,v])=>console.log(String(v.n).padStart(4),k.slice(0,70).padEnd(70),v.w+'x'+v.h,'r'+v.rad,v.bg?'fond':'',v.b?'bord'+v.b:'','·',v.etat));
 console.log(L.length?L.length+' bloc(s) à coins carrés':'aucune carte à coins carrés');
 // Pas de carte derrière les cartes : un conteneur habillé (fond, cadre) dont les enfants
-// cartes arrondies remplissent l'essentiel — sauf barres et sélecteurs à onglets.
+// cartes arrondies remplissent l'essentiel — sauf barres et sélecteurs à onglets (aussi la rangée collée des statistiques au
+// téléphone, ses deux boutons : .st2-dk-r, .stm-dk-r).
 const nids=new Set();
 for(const v of vues){
   await ferme(); await p.evaluate(v=>{try{switchView(v)}catch(e){}},v); await p.waitForTimeout(700);
   (await p.evaluate(()=>{
-    const carte=e=>{const s=getComputedStyle(e);const bg=!/rgba\([^)]*,\s*0\)$|transparent/.test(s.backgroundColor)||s.backgroundImage!=='none';const b=parseFloat(s.borderTopWidth)>0&&!/, 0\)$/.test(s.borderTopColor);return (bg||b)&&e.getBoundingClientRect().width>60};
+    // (statistiques, refonte, étape 10) un cadre : un fond, ou une bordure sur trois côtés au moins — un filet seul en haut sépare
+    // deux blocs (les parties « à plat » des statistiques au téléphone), il n'habille pas une carte
+    const carte=e=>{const s=getComputedStyle(e);const bg=!/rgba\([^)]*,\s*0\)$|transparent/.test(s.backgroundColor)||s.backgroundImage!=='none';const b=['Top','Right','Bottom','Left'].filter(k=>parseFloat(s['border'+k+'Width'])>0&&!/, 0\)$/.test(s['border'+k+'Color'])).length>=3;return (bg||b)&&e.getBoundingClientRect().width>60};
     const out=[];
     document.querySelectorAll('.view.active *').forEach(e=>{
-      if(!e.getClientRects().length||!carte(e)||e.closest('.st-bar,.hacc-bar,.cyc-tabs,.pf2-gam,.sf-post,.acc-seg,.cpf-tabs,.acc-target-bar,.per-bar,.mc-card,.sf-av,.cpf-range-t,.cpf-adm-sec,.sv-m,.cpx-tl-b,.cpx-ctr-b,.cpx-fm-r,.cpx-fr-l,.cpx-sty-r,.cpx-lec-j,.cpx-cw-bar,.cpt-pst-r,.st2-ja-r,.a2-ca-dd')||e.tagName==='SPAN')return;
+      if(!e.getClientRects().length||!carte(e)||e.closest('.st-bar,.hacc-bar,.cyc-tabs,.pf2-gam,.sf-post,.acc-seg,.cpf-tabs,.acc-target-bar,.per-bar,.mc-card,.sf-av,.cpf-range-t,.cpf-adm-sec,.sv-m,.cpx-tl-b,.cpx-ctr-b,.cpx-fm-r,.cpx-fr-l,.cpx-sty-r,.cpx-lec-j,.cpx-cw-bar,.cpt-pst-r,.st2-ja-r,.a2-ca-dd,.st2-dk-r,.stm-dk-r')||e.tagName==='SPAN')return;
       // Un puits creusé des statistiques (.st2-puits) n'est pas une carte : c'est le fond d'un graphique.
       const kids=[...e.children].filter(c=>c.getClientRects().length&&carte(c)&&!c.matches('.st2-puits')&&parseFloat(getComputedStyle(c).borderTopLeftRadius)>=6);
       const r=e.getBoundingClientRect(),a=kids.reduce((s,c)=>{const q=c.getBoundingClientRect();return s+q.width*q.height},0);

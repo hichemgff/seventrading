@@ -554,7 +554,7 @@ function stmMoisHTML(C){
       +'<span class="stm-rg">'+rang+'</span><span class="stm-li-t"><b>'+stmCap(STM_MOIS[x.m])+'</b><span class="stm-li-s">'+stmB(x.moy,1)+' en moyenne · en hausse '+x.hausse+' ans sur '+x.n+'</span></span>'
       +(tg.length?'<span class="stm-tags">'+tg.map(function(t){return '<span class="ap-badge stm-tag">'+tags[t]+'</span>'}).join('')+'</span>':'')+'</li>';
   };
-  var comp='<div class="stm-bl stm-duo"><div><div class="stm-bl-h"><h3>'+stmTitre('Les mois compliqués','Ceux qui baissent le plus souvent, qui baissent en moyenne, ou dont les séances bougent plus que celles des autres mois.')+'</h3></div>'
+  var comp='<div class="stm-bl stm-duo"><div><div class="stm-bl-h"><h3>'+stmTitre('Les mois compliqués','Rangés du plus compliqué au moins compliqué : d’abord ceux qui baissent le plus souvent (leurs années en hausse), puis ceux qui baissent en moyenne et ceux dont les séances bougent plus que celles des autres mois.')+'</h3></div>'
     +(dur.length?'<ol class="stm-ul">'+dur.map(function(x,i){return ligne(x,i+1,true)}).join('')+'</ol>':'<p class="stm-vide-t">Aucun mois ne sort du lot '+perl+'.</p>')+'</div>'
     +'<div><div class="stm-bl-h"><h3>'+stmTitre('Les plus porteurs','La meilleure variation moyenne, hors des mois compliqués.')+'</h3></div>'
     +(porteurs.length?'<ol class="stm-ul">'+porteurs.map(function(x,i){return ligne(x,i+1,false)}).join('')+'</ol>':'')+'</div></div>';
