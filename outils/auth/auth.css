@@ -361,3 +361,5 @@ html.v2-calme .au-v-courbe :is(.aire,.pt){animation:none!important;opacity:1}
 .au-fond{background:#000}
 #login-overlay.au-acces{background:#000!important}
 .au-blob,.au-logo-w::before{display:none!important}
+/* Le préchargeur dit MINOTOR seul, comme la barre et l'écran d'accès (1er novembre 2026). */
+.au-vl-mq-s{display:none!important}
