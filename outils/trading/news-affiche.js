@@ -21,10 +21,11 @@
      2026 : 3 % des quarts d'heure ordinaires paraissent « nets », 5 % pendant la séance de Wall Street). La fenêtre part du
      début de la bougie du titre, ou de la suivante s'il tombe après sa 3e minute. Elle ne prête jamais à un titre le
      mouvement d'une autre nouvelle : une grande annonce américaine ou de la Fed tombée entre un quart d'heure avant et la
-     fin de la fenêtre, un autre titre urgent (ou un chiffre, des résultats importants) du fil entre 5 minutes avant et la
-     fin — la plaque dit alors « Impossible d'isoler ce titre », sans marque ni lecture retenue. Rien pendant les 3
-     premières minutes, rien après 24 h, rien quand le marché était fermé ou que la source se tait. Une lecture du marché,
-     toujours « plutôt », jamais un conseil.
+     fin de la fenêtre, une annonce d'une grande banque centrale étrangère ou un autre titre urgent (ou un chiffre, des
+     résultats importants, une décision de taux étrangère) du fil entre 5 minutes avant et la fin — jamais une ligne de la
+     même publication (le rapport sur l'emploi, le PIB, l'ISM, le PCE : MT_NX_A.publi) — : la plaque dit alors « Impossible
+     d'isoler ce titre », sans marque ni lecture retenue. Rien pendant les 3 premières minutes, rien après 24 h, rien quand
+     le marché était fermé ou que la source se tait. Une lecture du marché, toujours « plutôt », jamais un conseil.
    Les fonctions d'affichage de news.js sont enveloppées, chacune appelle l'ancienne une seule fois : mtNxPilHTML (le fil,
    le briefing, le titre en grand, le compte à rebours, « Ce qu'en dit le fil »), mtNxMetaHTML (la marque du marché),
    mtNxContenu et mtNxHTML (la plaque), mtNxDire (le lecteur d'écran), mtNxMaj (le fil se redessine quand la série
@@ -33,11 +34,13 @@
 var MT_NX_A={
   // La règle d'affichage : une nature (toutes fiabilités) ou une « nature|fiabilité » → le sens s'affiche. Posée sur la
   // mesure du jeu scellé (plus bas) ; mtnewsaff.mjs vérifie à chaque lancement qu'elle tient avec le moteur du moment.
-  regle:{chiffre:true,annonce:true,etranger:true,'chiffre|haute':true},
+  regle:{chiffre:true,annonce:true,'chiffre|haute':true},
   juste:.95,minCas:15,
   // La mesure figée du jeu scellé (31 octobre 2026, moteur fusionné ; outils/tests/mt-news-neufs.json) : [lectures
   // acceptables, cas, sens à l'envers], par nature et par nature|fiabilité. 197 cas : 3 des 200, identiques à des cas de
-  // la batterie de réglage écrits avant, n'en font pas partie.
+  // la batterie de réglage écrits avant, n'en font pas partie. « etranger » (chiffres et annonces hors des États-Unis) et
+  // « etranger-prose » (un titre que le moteur dit hors des États-Unis) sont deux natures : réunies, elles passaient la
+  // règle sans qu'aucune n'ait ses 15 cas (relecture finale du 31 octobre).
   mesure:{
     annonce:[15,15,0],'annonce|haute':[11,11,0],'annonce|moyenne':[4,4,0],
     bruit:[4,5,0],'bruit|basse':[4,5,0],
@@ -45,7 +48,8 @@ var MT_NX_A={
     chiffre:[28,29,0],'chiffre|basse':[1,1,0],'chiffre|haute':[15,15,0],'chiffre|moyenne':[12,13,0],
     commerce:[12,13,1],'commerce|basse':[1,1,0],'commerce|moyenne':[11,12,1],
     entreprises:[6,9,0],'entreprises|basse':[3,4,0],'entreprises|moyenne':[3,5,0],
-    etranger:[17,17,0],'etranger|basse':[4,4,0],'etranger|haute':[4,4,0],'etranger|moyenne':[9,9,0],
+    etranger:[4,4,0],'etranger|haute':[4,4,0],
+    'etranger-prose':[13,13,0],'etranger-prose|basse':[4,4,0],'etranger-prose|moyenne':[9,9,0],
     'fed-decision':[10,13,1],'fed-decision|basse':[1,3,0],'fed-decision|haute':[2,3,1],'fed-decision|moyenne':[7,7,0],
     fed:[32,38,3],'fed|basse':[9,9,0],'fed|haute':[2,2,0],'fed|moyenne':[21,27,3],
     geo:[7,8,0],'geo|moyenne':[7,8,0],
@@ -54,15 +58,20 @@ var MT_NX_A={
     resultats:[14,22,2],'resultats|haute':[14,22,2]},
   // Le nom de chaque nature (la plaque, les bulles).
   noms:{chiffre:'Chiffres américains publiés',annonce:'Annonces du calendrier','fed-decision':'Décisions et communiqués de la Fed',fed:'Propos de la Fed',
-    resultats:'Résultats d’entreprise chiffrés',entreprises:'Nouvelles d’entreprise',etranger:'Nouvelles de l’étranger',commerce:'Commerce et droits de douane',
-    geo:'Géopolitique',macro:'Économie américaine en prose',marche:'Le marché (taux, dollar, pétrole, crédit)','budget-ia':'Budget, régulation et IA',bruit:'Autres titres'},
+    resultats:'Résultats d’entreprise chiffrés',entreprises:'Nouvelles d’entreprise',etranger:'Chiffres et annonces d’autres pays','etranger-prose':'Nouvelles de l’étranger',
+    commerce:'Commerce et droits de douane',geo:'Géopolitique',macro:'Économie américaine en prose',marche:'Le marché (taux, dollar, pétrole, crédit)','budget-ia':'Budget, régulation et IA',bruit:'Autres titres'},
   // Ce que dit la carte « Non tranché », par nature (court, dans les mots d'un desk).
   sous:{fed:'Minotor ne tranche pas le ton de la Fed : sa lecture n’y est pas assez sûre.',
     'fed-decision':'Minotor ne tranche pas : c’est souvent le message qui accompagne la décision qui compte.',
     resultats:'Minotor ne tranche pas : la prévision et la réaction de l’action décident d’habitude.',
     macro:'Minotor ne tranche pas un chiffre écrit en prose : sa lecture n’y est pas assez sûre.',
     marche:'Ce titre décrit le marché : Minotor ne tranche pas.',
+    etranger:'Minotor ne tranche pas un chiffre ou une annonce d’un autre pays : sa lecture n’y est pas assez sûre.',
+    'etranger-prose':'Minotor ne tranche pas une nouvelle de l’étranger : sa lecture n’y est pas assez sûre.',
     defaut:'Minotor ne tranche pas le sens de ce genre de titre : sa lecture n’y est pas assez sûre.'},
+  // La réaction habituelle d'une décision d'une banque centrale étrangère (pas « peu d'effet direct » seulement : une banque
+  // centrale qui surprend peut secouer le Nasdaq).
+  etrBc:'D’habitude, une décision attendue d’une banque centrale étrangère bouge peu le Nasdaq ; une surprise peut le secouer par les changes et les taux, comme la Banque du Japon à l’été 2024.',
   lib:'Non tranché',
   // Les communiqués et comptes rendus de la Fed (le nom que leur donne mtNxQui).
   inst:/^(?:Le communiqué de la Fed|Le compte rendu de la Fed|Les projections de la Fed|Le Livre beige de la Fed)$/,
@@ -70,6 +79,18 @@ var MT_NX_A={
   // debut : un titre tombé après la 3e minute de sa bougie compte depuis la suivante ; avant / avantT : jusqu'où, avant le
   // titre, une grande annonce / un autre titre urgent se mêlent à sa lecture ; meme : la même publication (2 min).
   rx:{sym:'NQ=F',nom:'NQ',pas:3e5,fen:3,mult:2.5,plancher:.2,attente:18e4,age:864e5,recent:36,min:12,recharge:12e4,debut:18e4,avant:9e5,avantT:3e5,meme:12e4},
+  // La publication d'un indicateur (la clé de MT_NX_IND) quand un même communiqué mêle des familles : le rapport sur l'emploi
+  // (NFP, chômage, salaire horaire), le PIB et son prix, l'ISM et ses prix payés, le PCE avec les dépenses et les revenus, le
+  // Michigan et ses anticipations d'inflation. Ailleurs, la famille de l'indicateur suffit (le CPI et le CPI sous-jacent).
+  publi:{nfp:'emploi',nfp_comp:'emploi',chomage:'emploi',salaires:'emploi',gdp:'pib',gdp_prix:'pib',ism_manu:'ism',ism_serv:'ism',ism_prix:'ism',
+    pce:'pce',pce_core:'pce',depenses:'pce',revenus:'pce',umich:'michigan',umich_inf:'michigan'},
+  // Les grandes banques centrales étrangères (la devise, le nom), et ce qui dit une de leurs décisions de taux (le calendrier, un
+  // chiffre du fil) — pas un taux de chômage ni un taux immobilier.
+  banques:{JPY:[/\bBoJ\b|\bBank of Japan\b/i,'la Banque du Japon'],EUR:[/\bECB\b|\bEuropean Central Bank\b/i,'la BCE'],GBP:[/\bBoE\b|\bBank of England\b/i,'la Banque d’Angleterre'],
+    CHF:[/\bSNB\b|\bSwiss National Bank\b/i,'la Banque nationale suisse'],CAD:[/\bBoC\b|\bBank of Canada\b/i,'la Banque du Canada'],AUD:[/\bRBA\b|\bReserve Bank of Australia\b/i,'la Banque de réserve d’Australie'],
+    NZD:[/\bRBNZ\b|\bReserve Bank of New Zealand\b/i,'la Banque de réserve de Nouvelle-Zélande'],CNY:[/\bPBoC\b|\bPeople'?s Bank of China\b/i,'la Banque populaire de Chine']},
+  bc:/\b(?:policy|cash|bank|refinancing|deposit(?: facility)?|overnight|lending|interest) rates?\b|\brate (?:decision|statement)\b|\bmonetary policy\b|\bpress conference\b|\bpolicy assessment\b|\boutlook report\b/i,
+  bcNon:/unemployment|jobless|participation|mortgage/i,
   // ⇕ gris : « monte ou baisse », le glyphe de « Selon le chiffre / le ton » de la plaque.
   glyphe:'<path d="M6 1.4l3.2 3.9H2.8zM6 10.6L2.8 6.7h6.4z"/>',
   // Les deux lectures d'un titre non tranché, par thème : ce qui le rendrait plutôt favorable, puis plutôt défavorable.
@@ -98,8 +119,8 @@ var MT_NX_A={
 };
 
 /* ══════════ Le sens mesuré ══════════ */
-// La nature d'une lecture, telle que le moteur la voit (la relecture du 31 octobre : ne plus mêler un chiffre américain,
-// des résultats, une décision de la Fed et un chiffre étranger).
+// La nature d'une lecture, telle que le moteur la voit (les relectures du 31 octobre : ne plus mêler un chiffre américain,
+// des résultats, une décision de la Fed, un chiffre étranger, ni un chiffre étranger et un titre en prose hors des États-Unis).
 function mtNxANature(A){
   if(!A)return 'bruit';
   var L=A.lec||{},th=A.theme,us=A.pays==='USD';
@@ -109,7 +130,7 @@ function mtNxANature(A){
   if(L.type==='decision'||MT_NX_A.inst.test(A.qui||''))return 'fed-decision';
   if(th==='fed')return 'fed';
   if(L.capex||th==='budget'||th==='ia')return 'budget-ia';
-  if(L.horsUS&&th!=='douane'&&th!=='geo')return 'etranger';
+  if(L.horsUS&&th!=='douane'&&th!=='geo')return 'etranger-prose';
   if(th==='douane'||th==='chine')return 'commerce';
   if(th==='geo')return 'geo';
   if(/^(?:inflation|emploi|croissance|immobilier)$/.test(th))return 'macro';
@@ -132,16 +153,16 @@ function mtNxAIncertain(A){return !!A&&!mtNxASensVu(A)}
 function mtNxAContexte(A){var L=A&&A.lec||{},N=mtNxANature(A);return !!L.pen&&(N==='chiffre'||N==='annonce')}
 function mtNxAGlyphe(){return '<svg class="" viewBox="0 0 12 12" aria-hidden="true">'+MT_NX_A.glyphe+'</svg>'}
 function mtNxAMin(s){s=String(s||'');return s.charAt(0).toLowerCase()+s.slice(1)}
-// Ce qui a été mesuré : « 28 lus justes sur 29 titres de test, aucun à l'envers » (la nature entière).
+// Ce qui a été mesuré : « 28 bien lus sur 29 titres d'essai, aucun à l'envers » (la nature entière).
 function mtNxAFait(k,long){
-  var m=MT_NX_A.mesure[k];
-  if(!m||!m[1])return 'jamais mesuré sur des titres de test';
-  return long?'sur '+m[1]+' titre'+(m[1]>1?'s':'')+' de test, écrits à l’aveugle et jamais utilisés pour régler le moteur, '+m[0]+' lu'+(m[0]>1?'s':'')+' juste'+(m[0]>1?'s':'')+(m[2]?', '+m[2]+' à l’envers':', aucun à l’envers')
-    :m[0]+' lu'+(m[0]>1?'s':'')+' juste'+(m[0]>1?'s':'')+' sur '+m[1]+' titre'+(m[1]>1?'s':'')+' de test'+(m[2]?', '+m[2]+' à l’envers':'');
+  var m=MT_NX_A.mesure[k],bien=function(n){return n+' bien lu'+(n>1?'s':'')},sur=function(n){return n+' titre'+(n>1?'s':'')+' d’essai'};
+  if(!m||!m[1])return 'jamais mesuré sur des titres d’essai';
+  return long?'sur '+sur(m[1])+', écrits à l’aveugle et jamais utilisés pour régler le moteur, '+bien(m[0])+(m[2]?', '+m[2]+' à l’envers':', aucun à l’envers')
+    :bien(m[0])+' sur '+sur(m[1])+(m[2]?', '+m[2]+' à l’envers':'');
 }
 // La ligne visible de la carte « Non tranché » : le genre de titre et ce qui a été mesuré.
 function mtNxAFaitTxt(A){
-  if(mtNxAContexte(A))return 'Chiffre d’activité lu selon le contexte de la Fed · jamais mesuré sur des titres de test';
+  if(mtNxAContexte(A))return 'Chiffre d’activité lu selon le contexte de la Fed · jamais mesuré sur des titres d’essai';
   var N=mtNxANature(A);return (MT_NX_A.noms[N]||MT_NX_A.noms.bruit)+' · '+mtNxAFait(N);
 }
 // Pourquoi Minotor ne tranche pas, en une incise (la bulle de la pastille, le lecteur d'écran).
@@ -153,7 +174,7 @@ function mtNxAPourquoi(A){
 function mtNxARegleTxt(){
   var R=MT_NX_A.regle,L=Object.keys(R).filter(function(k){return R[k]&&k.indexOf('|')<0}).map(function(k){var m=MT_NX_A.mesure[k]||[0,0];
     return mtNxAMin(MT_NX_A.noms[k]||k)+' ('+m[0]+' sur '+m[1]+')'});
-  return 'Minotor ne tranche le sens que pour les genres de titres où, sur au moins '+MT_NX_A.minCas+' titres de test écrits à l’aveugle et jamais utilisés pour régler son moteur, sa lecture a été acceptable au moins '
+  return 'Minotor ne tranche le sens que pour les genres de titres où, sur au moins '+MT_NX_A.minCas+' titres d’essai écrits à l’aveugle et jamais utilisés pour régler son moteur, sa lecture a été acceptable au moins '
     +Math.round(MT_NX_A.juste*100)+' fois sur 100 sans un seul sens à l’envers'+(L.length?' : '+(typeof mtEt==='function'?mtEt(L):L.join(', ')):'')+'. Ailleurs, il ne tranche pas : le titre, ses deux lectures et la réaction du marché disent le reste.';
 }
 
@@ -216,40 +237,65 @@ function mtNxAMarche(A){
   var pct=(cl-o0)/o0*100,seuil=Math.max(R.plancher,R.mult*s*Math.sqrt(R.fen));
   return (M[t0]={t0:t0,deb:deb,fin:fin,pct:pct,seuil:seuil,sigma:s,n:z-i+1,complet:complet,net:Math.abs(pct)>=seuil,sens:pct>0?'favorable':'defavorable',nom:R.nom});
 }
+// La publication d'un indicateur : MT_NX_A.publi (le rapport sur l'emploi, le PIB, l'ISM, le PCE, le Michigan), sinon sa famille ;
+// le PCE ou les dépenses d'un trimestre (« QoQ ») tombent avec le PIB.
+function mtNxAPub(I,t){
+  if(!I)return '';var p=MT_NX_A.publi[I.k];
+  if(/^(?:pce|pce_core|depenses)$/.test(I.k)&&/\bq\/?q\b|\bqoq\b|quarter|annuali[sz]ed/i.test(t||''))p='pib';
+  return p?'pub-'+p:I.fam||'';
+}
+// La banque centrale étrangère d'un titre → {dev, n} ou null : celle d'une décision de taux (le calendrier, un chiffre du fil :
+// la banque nommée, sinon celle du pays) ; nomme : celle que le titre nomme, quoi qu'il dise (la famille d'un titre en prose).
+function mtNxABanque(titre,pays,nomme){
+  var t=String(titre||''),B=MT_NX_A.banques,dec=MT_NX_A.bc.test(t)&&!MT_NX_A.bcNon.test(t),k;
+  if(pays==='USD'||!(dec||nomme))return null;
+  for(k in B)if(B[k][0].test(t))return {dev:k,n:B[k][1]};
+  return dec&&B[pays]?{dev:pays,n:B[pays][1]}:null;
+}
 // La famille d'une publication (deux lignes d'une même publication ne se mêlent pas : le CPI du fil et celui du calendrier,
-// le CPI et le CPI sous-jacent, les emplois et le chômage, la décision de la Fed et son communiqué).
+// le CPI et le CPI sous-jacent, le NFP, le chômage et le salaire horaire, la décision de la Fed et son communiqué, la décision
+// d'une banque centrale étrangère et les titres d'ailleurs qui la nomment — pas un titre de la Fed qui parle de la BCE).
 function mtNxAFam(A){
-  if(!A)return '';var L=A.lec||{};
+  if(!A)return '';var L=A.lec||{},t=A.kind==='cal'?(A.e&&A.e.titre)||'':A.t||'';
   if(L.type==='decision'||MT_NX_A.inst.test(A.qui||''))return 'fed';
-  return A.ind&&(L.type==='chiffre'||A.kind==='cal')?A.ind.fam||'':'';
+  var Bq=A.pays!=='USD'&&(A.kind==='cal'||L.type==='chiffre'||L.horsUS)?mtNxABanque(t,A.pays,true):null;if(Bq)return 'bc-'+Bq.dev;
+  return A.ind&&(L.type==='chiffre'||A.kind==='cal')?mtNxAPub(A.ind,t):'';
 }
 /* Une autre nouvelle mêlée à la fenêtre du titre : une grande annonce américaine (impact fort, ou une annonce de la Fed)
-   tombée entre un quart d'heure avant le titre et la fin de la fenêtre ; un autre titre urgent du fil (ou un chiffre, des
-   résultats importants) entre 5 minutes avant et la fin. Pas la même nouvelle : la même annonce, la même publication (la
-   même famille à 2 minutes près), le même orateur (son discours au calendrier, ses autres titres). → {ts, avec} ou null. */
+   tombée entre un quart d'heure avant le titre et la fin de la fenêtre ; une annonce d'une grande banque centrale étrangère
+   (impact fort : sa décision, son communiqué, sa conférence) ou un autre titre urgent du fil (ou un chiffre, des résultats
+   importants, la décision de taux d'une banque centrale étrangère) entre 5 minutes avant et la fin. Pas la même nouvelle : la même annonce,
+   la même publication (la même publication ou famille à 2 minutes près, la même banque centrale dans toute la fenêtre), le même
+   orateur (son discours au calendrier, ses autres titres). → {ts, avec} ou null. */
 function mtNxAMelee(A,X){
   var R=MT_NX_A.rx,t0=X.t0,b=X.fin,now=Date.now(),fam=mtNxAFam(A),q=A.qui&&!MT_NX_A.inst.test(A.qui)?A.qui:'',chair=!!(A.lec&&A.lec.chair),best=null;
-  var meme=function(ts,f){return !!fam&&f===fam&&Math.abs(ts-t0)<=R.meme};
+  var meme=function(ts,f){return !!fam&&f===fam&&(/^bc-/.test(f)||Math.abs(ts-t0)<=R.meme)};
   var prendre=function(ts,txt){if(!best||Math.abs(ts-t0)<Math.abs(best.ts-t0))best={ts:ts,avec:txt}};
   var E=[];try{E=typeof mtCalEvts==='function'?mtCalEvts()||[]:[]}catch(_){E=[]}
   E.forEach(function(e){
-    if(!e||!e.ts||e.ts<t0-R.avant||e.ts>b||e.ts>now||e.pays!=='USD')return;
+    if(!e||!e.ts||e.ts>=b||e.ts>now)return;
     if(A.kind==='cal'&&A.e&&e.id===A.e.id)return;
-    var I=typeof mtNxInd==='function'?mtNxInd(e.titre):null,fed=!!I&&I.fam==='fed';
-    if(!(e.impact==='High'||(fed&&e.impact==='Medium')))return;
-    if(meme(e.ts,I?I.fam:''))return;
+    var us=e.pays==='USD',Bq=!us&&e.impact==='High'?mtNxABanque(e.titre,e.pays):null;if(!us&&!Bq)return;
+    // Une grande annonce américaine compte un quart d'heure avant le titre, une banque centrale étrangère 5 minutes (la BCE de
+    // 14:15 ne se mêle pas aux chiffres américains de 14:30) ; rien à la fin de la fenêtre (sa conférence de 14:45 non plus).
+    if(e.ts<t0-(us?R.avant:R.avantT))return;
+    var I=us&&typeof mtNxInd==='function'?mtNxInd(e.titre):null,fed=!!I&&I.fam==='fed';
+    if(us&&!(e.impact==='High'||(fed&&e.impact==='Medium')))return;
+    if(meme(e.ts,Bq?'bc-'+Bq.dev:I?mtNxAPub(I,e.titre):''))return;
     if(fed&&q&&(e.titre||'').toLowerCase().indexOf(q.toLowerCase())>=0)return;
     if(fed&&chair&&/press conf|chair|powell|warsh/i.test(e.titre||''))return;
     prendre(e.ts,(I&&I.type!=='fed_evt'?'l’annonce « '+I.n+' »':I&&I.k==='fed_discours'?'un discours de la Fed':I?'une annonce de la Fed':'l’annonce « '+(typeof mtNomCourt==='function'?mtNomCourt(e):e.titre)+' »')+' de '+mtHM(e.ts));
   });
   ((typeof MT==='object'&&MT.fil&&MT.fil.titres)||[]).forEach(function(t){
-    if(!t||!t.d||t.d<t0-R.avantT||t.d>b||t.d>now||(A.kind!=='cal'&&t.id===A.id))return;
+    if(!t||!t.d||t.d<t0-R.avantT||t.d>=b||t.d>now||(A.kind!=='cal'&&t.id===A.id))return;
     var B2=typeof mtNxAnalyse==='function'?mtNxAnalyse(t):null;if(!B2)return;var L2=B2.lec||{};
-    if(B2.niv!=='urgent'&&!(B2.niv==='important'&&(L2.type==='chiffre'||L2.type==='resultats')))return;
+    // La décision de taux d'une banque centrale étrangère compte même sans ligne rouge (un chiffre étranger n'a pas de niveau).
+    var Bq2=L2.type==='chiffre'&&B2.pays!=='USD'?mtNxABanque(t.t,B2.pays):null;
+    if(!Bq2&&B2.niv!=='urgent'&&!(B2.niv==='important'&&(L2.type==='chiffre'||L2.type==='resultats')))return;
     if(q&&B2.qui===q)return;
     if(meme(t.d,mtNxAFam(B2)))return;
     var T=MT_NX_TH[B2.theme];
-    prendre(t.d,L2.type==='chiffre'&&B2.ind?'le chiffre « '+B2.ind.n+' » de '+mtHM(t.d)
+    prendre(t.d,Bq2?'la décision de taux de '+Bq2.n+' de '+mtHM(t.d):L2.type==='chiffre'&&B2.ind?'le chiffre « '+B2.ind.n+' » de '+mtHM(t.d)
       :'un titre '+(B2.niv==='urgent'?'urgent':'important')+' de '+mtHM(t.d)+(T&&B2.theme!=='autre'?' ('+mtNxAMin(T.n)+')':''));
   });
   return best;
@@ -363,7 +409,10 @@ function mtNxADeuxSens(A,O){
     O.nq='Selon ce que le marché craint le plus, ce chiffre pèse sur le Nasdaq ou le soutient'+suite;
     return O;
   }
-  if(N!=='resultats')O.sens=mtNxASujet(A);   // des résultats : leurs chiffres, tels quels
+  if(N!=='resultats'&&N!=='etranger')O.sens=mtNxASujet(A);   // des résultats : leurs chiffres ; d'un autre pays : le texte du moteur, sans ton
+  // Un chiffre ou une annonce d'un autre pays : pas les deux lectures d'un thème américain ; une décision de sa banque centrale
+  // peut secouer le Nasdaq (le moteur dit « peu d'effet direct »).
+  if(N==='etranger'){O.scen=null;if(mtNxABanque(A.kind==='cal'?A.e&&A.e.titre:A.t,A.pays))O.nq=MT_NX_A.etrBc;return O}
   D=mtNxALectures(A);
   var neu=function(){var f=X.nq&&X.nq.neutre;try{return typeof f==='function'?f(A):f||''}catch(_){return ''}};
   if(D){O.scen=D.map(function(d){return Object.assign({},d,{on:lu&&d.v===O.tr.sens})});
@@ -389,7 +438,8 @@ function mtNxACarteHTML(A,O,carte){
   var amp=(/<div class="mt-nx-va">[\s\S]*?<\/div>/.exec(carte)||[''])[0],N=mtNxANature(A),L=A.lec||{},X=O.tr;
   var sous=mtNxALu(X)?'Minotor ne tranche pas ; le marché, lui, a tranché.'
     :X&&X.net&&X.melee?'Minotor ne tranche pas, et le marché a bougé avec d’autres nouvelles.'
-    :mtNxAContexte(A)?'Selon ce que le marché craint le plus, ce chiffre pèse ou soutient.'
+    :mtNxAContexte(A)?'Selon ce que le marché craint le plus, ce chiffre pèse sur le Nasdaq ou le soutient.'
+    :N==='etranger'?MT_NX_A.sous.etranger
     :A.theme==='autre'&&!O.scen?'Minotor n’y voit pas de lien direct avec le Nasdaq.'
     :L.pression?'Ce n’est pas la Fed qui parle : son effet se lit dans la suite.'
     :MT_NX_A.sous[N]||MT_NX_A.sous.defaut;

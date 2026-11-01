@@ -1,5 +1,5 @@
 {
- "releve": "31 octobre 2026 — la mesure figée du sens des news (outils/trading/news-affiche.js : MT_NX_A.regle et MT_NX_A.mesure). Le moteur fusionné (news.js, empreinte ci-dessous) passé sur le jeu scellé mt-news-scelle.json : 200 titres et annonces écrits et étiquetés à l’aveugle par une équipe rouge indépendante (point de vue d’un trader macro, contexte de la Fed inconnu). 197 cas comptent : sc002, sc006 et sc168 sont identiques à des cas de la batterie de réglage écrits avant le jeu scellé (H6-79, H10-21, Q18) — le moteur les connaissait, ils sortent de la mesure. mesure = [lectures acceptables, cas, sens à l’envers] par nature (mtNxANature) et par nature|fiabilité (haute = « Lecture sûre », moyenne = « probable », basse = « incertaine », contexte = le contexte de la Fed a décidé le sens : jamais mesuré). Une catégorie n’est ouverte (son sens s’affiche) qu’avec au moins 15 cas, au moins 95 % de lectures acceptables et aucun sens à l’envers. mtnewsaff.mjs refait cette mesure à chaque lancement : il échoue si une catégorie ouverte passe sous la règle, si la mesure du moteur du moment n’est plus celle-ci (ni celle de MT_NX_A.mesure, que la plaque affiche), ou si un autre cas du jeu scellé entre dans la batterie. Règle d’or : ne jamais régler le moteur sur ces cas ni les verser dans mt-news-cas.json — ils ne servent qu’à mesurer.",
+ "releve": "31 octobre 2026 — la mesure figée du sens des news (outils/trading/news-affiche.js : MT_NX_A.regle et MT_NX_A.mesure). Le moteur fusionné (news.js, empreinte ci-dessous) passé sur le jeu scellé mt-news-scelle.json : 200 titres et annonces écrits et étiquetés à l’aveugle par une équipe rouge indépendante (point de vue d’un trader macro, contexte de la Fed inconnu). 197 cas comptent : sc002, sc006 et sc168 sont identiques à des cas de la batterie de réglage écrits avant le jeu scellé (H6-79, H10-21, Q18) — le moteur les connaissait, ils sortent de la mesure. mesure = [lectures acceptables, cas, sens à l’envers] par nature (mtNxANature) et par nature|fiabilité (haute = « Lecture sûre », moyenne = « probable », basse = « incertaine », contexte = le contexte de la Fed a décidé le sens : jamais mesuré). Depuis la relecture finale, « etranger » (un chiffre ou une annonce hors des États-Unis) et « etranger-prose » (un titre en prose que le moteur dit hors des États-Unis) sont deux natures : réunies, elles passaient la règle sans qu’aucune n’ait ses 15 cas. Une catégorie n’est ouverte (son sens s’affiche) qu’avec au moins 15 cas, au moins 95 % de lectures acceptables et aucun sens à l’envers. mtnewsaff.mjs refait cette mesure à chaque lancement : il échoue si une catégorie ouverte passe sous la règle, si la mesure du moteur du moment n’est plus celle-ci (ni celle de MT_NX_A.mesure, que la plaque affiche), ou si un titre du jeu scellé apparaît ailleurs dans les tests ou les notes. Règle d’or : ne jamais régler le moteur sur ces cas ni les verser dans mt-news-cas.json — ils ne servent qu’à mesurer ; ne décrire un cas hors du jeu qu’en l’inscrivant dans « reveles ».",
  "jeu": {
   "fichier": "mt-news-scelle.json",
   "sha256": "1656db5d8dc9ae3498f2834317531db6a459c451c35963980633338f31482f90",
@@ -8,7 +8,7 @@
  "moteur": {
   "fichier": "outils/trading/news.js",
   "sha256": "0972de0da6c5820983ff0ab510b8117f031e95bfc3d2bbeaf83a62f9773f3abe",
-  "branche": "integ-news (2e4d779)"
+  "branche": "integ-news (2e4d779, inchangé depuis)"
  },
  "regle": {
   "minCas": 15,
@@ -20,7 +20,37 @@
   "sc006": "H10-21",
   "sc168": "Q18"
  },
- "ouvertes": ["annonce","chiffre","chiffre|haute","etranger"],
+ "reveles": {
+  "note": "Les cas décrits hors du jeu (un rapport, une relecture, un témoin d’un test). Ils comptent dans la mesure tant que news.js garde l’empreinte « moteur » ci-dessous — le moteur n’a pas changé depuis qu’ils ont été décrits ; dès qu’il change, mtnewsaff.mjs les sort de la mesure (le moteur a pu être réglé en les connaissant). À un ingénieur des règles, ne transmettre que des comptes par catégorie.",
+  "moteur": "0972de0da6c5820983ff0ab510b8117f031e95bfc3d2bbeaf83a62f9773f3abe",
+  "cas": {
+   "sc010": "témoin de mtnewsaff.mjs (226cb29), remplacé depuis",
+   "sc018": "témoin de mtnewsaff.mjs (226cb29), remplacé depuis",
+   "sc035": "décrit dans le rapport du 31 octobre (226cb29)",
+   "sc057": "décrit dans le rapport du 31 octobre (226cb29)",
+   "sc083": "décrit dans le rapport du 31 octobre (226cb29)",
+   "sc089": "décrit dans le rapport du 31 octobre (226cb29)",
+   "sc090": "décrit dans le rapport du 31 octobre (226cb29)",
+   "sc138": "décrit dans le rapport du 31 octobre (226cb29)",
+   "sc109": "une entreprise nommée dans le rapport du 31 octobre (226cb29)",
+   "sc117": "une entreprise nommée dans le rapport du 31 octobre (226cb29)",
+   "sc123": "une entreprise nommée dans le rapport du 31 octobre (226cb29)",
+   "sc125": "une entreprise nommée dans le rapport du 31 octobre (226cb29)",
+   "sc189": "une entreprise nommée dans le rapport du 31 octobre (226cb29)",
+   "sc135": "décrit dans la relecture finale du 31 octobre",
+   "sc136": "décrit dans la relecture finale du 31 octobre",
+   "sc148": "décrit dans la relecture finale du 31 octobre",
+   "sc149": "décrit dans la relecture finale du 31 octobre",
+   "sc150": "décrit dans la relecture finale du 31 octobre",
+   "sc158": "décrit dans la relecture finale du 31 octobre",
+   "sc162": "décrit dans la relecture finale du 31 octobre",
+   "sc163": "décrit dans la relecture finale du 31 octobre",
+   "sc165": "décrit dans la relecture finale du 31 octobre",
+   "sc193": "décrit dans la relecture finale du 31 octobre",
+   "sc198": "décrit dans la relecture finale du 31 octobre"
+  }
+ },
+ "ouvertes": ["annonce","chiffre","chiffre|haute"],
  "mesure": {
   "annonce": [15,15,0],
   "annonce|haute": [11,11,0],
@@ -40,10 +70,11 @@
   "entreprises": [6,9,0],
   "entreprises|basse": [3,4,0],
   "entreprises|moyenne": [3,5,0],
-  "etranger": [17,17,0],
-  "etranger|basse": [4,4,0],
+  "etranger-prose": [13,13,0],
+  "etranger-prose|basse": [4,4,0],
+  "etranger-prose|moyenne": [9,9,0],
+  "etranger": [4,4,0],
   "etranger|haute": [4,4,0],
-  "etranger|moyenne": [9,9,0],
   "fed-decision": [10,13,1],
   "fed-decision|basse": [1,3,0],
   "fed-decision|haute": [2,3,1],
@@ -69,5 +100,5 @@
   "croissance": [3,12,8],
   "equilibre": [1,3,0]
  },
- "precedente": "La mesure d’avant (31 octobre 2026 : 150 cas neufs des red teams n° 1 et n° 2, moteur de la production bd258f5) : chiffre sûre 20/20, probable 16/16 ; prose sûre 4/9, probable 41/57, incertaine 22/47 ; message de la Fed 1/1. Ses 150 cas sont depuis dans la batterie de réglage : ils ne mesurent plus rien."
+ "precedente": "La mesure d’avant la relecture finale (31 octobre 2026, 226cb29, même moteur) réunissait « etranger » : 17/17, ouverte, mais 4 chiffres hors des États-Unis et 13 titres en prose (séparés : 4/4 et 13/13, fermées). Celle d’avant encore (150 cas neufs des red teams n° 1 et n° 2, moteur de la production bd258f5) : chiffre sûre 20/20, probable 16/16 ; prose sûre 4/9, probable 41/57, incertaine 22/47 ; message de la Fed 1/1 — ses 150 cas sont depuis dans la batterie de réglage : ils ne mesurent plus rien."
 }

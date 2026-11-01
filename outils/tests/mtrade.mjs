@@ -958,7 +958,7 @@ ok(nxApple.r==='32px'&&/blur\(36px\)/.test(nxApple.bf)&&!nxApple.bord.length&&!n
   +(nxApple.bord.length?' · bordures : '+nxApple.bord.join(', '):'')+(nxApple.lueur.length?' · lueurs : '+nxApple.lueur.join(', '):'')+' · '+nxApple.pils.join(' / '));
 ok(nx.h3.join(' | ')==='Ce qui s’est passé | Pourquoi ça compte | La réaction habituelle | Ce qui peut changer la donne | À surveiller ensuite'&&/droits de douane/.test(nx.p[0])&&/^Selon la façon dont le marché le lit/.test(nx.p[2])&&nx.sc.length===2&&/^D’habitude/.test(nx.sc[1].split('Plutôt défavorable')[1]||'')&&/avril 2025/.test(nx.sc[1])&&nx.nu.length>=1&&nx.nu.length<=3,
   'ce qui s’est passé, pourquoi ça compte, la réaction habituelle — ses deux lectures (« '+(nx.p[2]||'').slice(0,60)+'… ») —, ce qui peut changer la donne ('+nx.nu.length+'), à surveiller ensuite');
-ok(!nx.mcAria&&!nx.mc.length&&/^Commerce et droits de douane · \d+ lus justes sur \d+ titres de test(?:, \d+ à l’envers)?$/.test(nx.cf),
+ok(!nx.mcAria&&!nx.mc.length&&/^Commerce et droits de douane · \d+ bien lus sur \d+ titres d’essai(?:, \d+ à l’envers)?$/.test(nx.cf),
   'un titre en prose : aucun mécanisme (il suivait un sens), et pourquoi le sens n’est pas tranché (« '+nx.cf+' ») ; le mécanisme en capsules : avec le CPI, plus bas');
 ok(nx.sv.length>=1&&nx.sv.some(s=>/VIX/.test(s))&&!nx.lien&&/pas une prévision ni un conseil d’achat ou de vente/.test(nx.av),
   'à surveiller ensuite ('+nx.sv.length+' : '+nx.sv.map(s=>s.slice(0,22)).join(' · ')+'), aucun lien vers un autre site, l’avertissement');

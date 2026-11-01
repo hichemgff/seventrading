@@ -7,12 +7,15 @@
 //     scellé (mt-news-scelle.json : 200 cas écrits à l'aveugle, jamais utilisés pour régler le moteur), par nature et par
 //     nature × fiabilité ; ÉCHOUE si une catégorie ouverte (MT_NX_A.regle) passe sous la règle (15 cas, 95 % de lectures
 //     acceptables, aucun sens à l'envers), si la mesure n'est plus la mesure figée (mt-news-neufs.json, MT_NX_A.mesure : la
-//     plaque l'affiche), si le jeu scellé a changé, ou si un de ses cas entre dans la batterie de réglage (mt-news-cas.json).
-//     Puis : les lectures que le contexte de la Fed décide restent fermées ; la pastille « Non tranché » (jamais « le titre
-//     est ambigu ») ; les deux lectures (jamais un chiffre inventé, jamais le mécanisme d'un sens) ; le marché qui tranche sur
-//     des bougies fabriquées (le seuil, à l'inverse, trop tôt, trop tard, marché fermé, source muette, l'heure de New York et
-//     son changement d'heure, la fenêtre d'un titre tombé en fin de bougie, une autre nouvelle mêlée au quart d'heure) ; une
-//     plaque qui ne se contredit pas.
+//     plaque l'affiche), si le jeu scellé a changé, ou si un de ses titres apparaît ailleurs dans les tests ou les notes (même
+//     à la ponctuation près) ; les cas révélés (décrits hors du jeu) sortent de la mesure dès que le moteur change.
+//     Puis : les lectures que le contexte de la Fed décide restent fermées ; un chiffre étranger et un titre en prose hors des
+//     États-Unis, deux natures fermées (la Banque du Japon, une détente avec la Chine) ; la pastille « Non tranché » (jamais
+//     « le titre est ambigu ») ; les deux lectures (jamais un chiffre inventé, jamais le mécanisme d'un sens) ; le marché qui
+//     tranche sur des bougies fabriquées (le seuil, à l'inverse, trop tôt, trop tard, marché fermé, source muette, l'heure de
+//     New York et son changement d'heure, la fenêtre d'un titre tombé en fin de bougie, une autre nouvelle mêlée au quart
+//     d'heure — le CPI, une décision de la Banque du Japon —, jamais une ligne de la même publication : le rapport sur
+//     l'emploi, le PIB, l'ISM) ; une plaque qui ne se contredit pas.
 //  2. Dans la page (horloge de Playwright) : les pastilles du fil (« Non tranché » hors des catégories ouvertes, les chiffres
 //     gardent leur sens), la marque du marché (rien avant 3 minutes, ni sous le seuil, ni marché fermé, ni source muette, ni
 //     quand une annonce se mêle au quart d'heure), une seule série du NQ pour tout le fil, la plaque (la carte « Non tranché »,
@@ -51,24 +54,39 @@ const sha=s=>crypto.createHash('sha256').update(s).digest('hex');
 const pc=(j,n)=>n?Math.round(j/n*1000)/10+' %':'—';
 const envers=(v,acc)=>(v==='favorable'&&acc.includes('defavorable')&&!acc.includes('favorable'))||(v==='defavorable'&&acc.includes('favorable')&&!acc.includes('defavorable'));
 
-// ── Le jeu scellé reste scellé : le même fichier, aucun de ses cas dans la batterie de réglage ──
-const nz=s=>String(s==null?'':s).replace(/[\u2018\u2019]/g,"'").replace(/\s+/g,' ').trim().toLowerCase();
+// ── Le jeu scellé reste scellé : le même fichier, aucun de ses titres ailleurs dans les tests ni dans les notes (la batterie de
+//    réglage, un témoin, des données), même à la ponctuation ou à la casse près ; aucune de ses annonces dans la batterie ──
+const nz=s=>String(s==null?'':s).replace(/[‘’]/g,"'").replace(/[^\p{L}\p{N}%'\s]/gu,' ').replace(/\s+/g,' ').trim().toLowerCase();
 const fmt=(v,u)=>v==null||v===''?'':String(v)+(u||'');
 const sigCal=(titre,a,p,q)=>[titre,a,p,q].map(nz).join('|');
-const bt=new Set(BAT.fil.map(c=>nz(c.t)).concat(BAT.regimes.flatMap(R=>R.cas.map(c=>nz(c.t)))));
 const bc=new Set(BAT.cal.map(c=>sigCal(c.e.titre,(c.r||{}).actuel,(c.r||{}).prevu||c.e.prevu,(c.r||{}).prec||c.e.prec)));
-const communs=SCEL.filter(c=>c.t?bt.has(nz(c.t)):bc.has(sigCal(c.evt.titre,fmt(c.evt.reel,c.evt.unite),fmt(c.evt.prevu,c.evt.unite),fmt(c.evt.prec,c.evt.unite)))).map(c=>c.id);
+const DIR=new URL('./',import.meta.url).pathname,NOTES=new URL('../../.claude/rules/',import.meta.url).pathname;
+const arbo=(d,r)=>fs.readdirSync(d,{withFileTypes:true}).flatMap(x=>x.isDirectory()?(/^(?:node_modules|shots|fcache)$/.test(x.name)?[]:arbo(d+x.name+'/',r+x.name+'/')):[r+x.name]);
+const TXT=arbo(DIR,'').filter(f=>/\.(?:mjs|js|json|md|txt|py|rules|html?|csv)$/.test(f)&&!/^mt-news-(?:scelle|neufs)\.json$/.test(f)).map(f=>[f,DIR+f])
+  .concat(fs.existsSync(NOTES)?fs.readdirSync(NOTES).filter(f=>/\.md$/.test(f)).map(f=>['.claude/rules/'+f,NOTES+f]):[]);
+const CORPUS=TXT.map(([f,p])=>[f,' '+nz(fs.readFileSync(p,'utf8'))+' ']);
+const ouTitre=c=>{const n=' '+nz(c.t)+' ';return CORPUS.filter(([,s])=>s.includes(n)).map(([f])=>f)};
+const fuites=[],communs=[];
+SCEL.forEach(c=>{if(c.t){const L=ouTitre(c);if(L.includes('mt-news-cas.json'))communs.push(c.id);if(L.length&&!FIG.deja[c.id])fuites.push(c.id+' ('+L.join(', ')+')')}
+  else if(bc.has(sigCal(c.evt.titre,fmt(c.evt.reel,c.evt.unite),fmt(c.evt.prevu,c.evt.unite),fmt(c.evt.prec,c.evt.unite)))){communs.push(c.id);if(!FIG.deja[c.id])fuites.push(c.id+' (mt-news-cas.json)')}});
 const dejaF=Object.keys(FIG.deja||{}),idsBat=BAT.fil.concat(BAT.cal).concat(BAT.regimes.flatMap(R=>R.cas)).map(c=>c.id||'').filter(i=>/^sc\d{3}$/i.test(i));
 ok(sha(SCEL_TXT)===FIG.jeu.sha256&&SCEL.length===200&&new Set(SCEL.map(c=>c.id)).size===200,'le jeu scellé n’a pas changé (200 cas, empreinte '+sha(SCEL_TXT).slice(0,12)+'… ; une étiquette se conteste, elle ne se corrige pas dans le fichier)');
-ok(JSON.stringify(communs)===JSON.stringify(dejaF)&&!idsBat.length,'aucun cas du jeu scellé dans la batterie de réglage'+(dejaF.length?' (sauf '+dejaF.map(k=>k+' = '+FIG.deja[k]).join(', ')+', identiques à des cas écrits avant lui : hors de la mesure)':'')
-  +(JSON.stringify(communs)!==JSON.stringify(dejaF)?' — en commun : '+communs.join(', '):'')+(idsBat.length?' — identifiants : '+idsBat.join(', '):''));
+ok(TXT.length>=150&&TXT.some(([f])=>f==='mt-news-cas.json')&&!fuites.length&&JSON.stringify(communs.slice().sort())===JSON.stringify(dejaF.slice().sort())&&!idsBat.length,
+  'aucun titre du jeu scellé ailleurs ('+TXT.length+' fichiers des tests et des notes, à la ponctuation et à la casse près) ni aucune de ses annonces dans la batterie de réglage'
+  +(dejaF.length?' (sauf '+dejaF.map(k=>k+' = '+FIG.deja[k]).join(', ')+', identiques à des cas de la batterie écrits avant lui : hors de la mesure)':'')
+  +(fuites.length?' — FUITES : '+fuites.join(' ; '):'')+(idsBat.length?' — identifiants : '+idsBat.join(', '):''));
+// Les cas révélés (décrits hors du jeu : un rapport, un témoin) comptent tant que le moteur n'a pas changé depuis qu'ils l'ont été
+// (FIG.reveles.moteur) ; dès qu'il change, ils sortent de la mesure — le moteur a pu être réglé en les connaissant.
+const REV=FIG.reveles||{cas:{}},revHors=!!REV.moteur&&sha(NEWS)!==REV.moteur,horsMesure=c=>!!(FIG.deja||{})[c.id]||(revHors&&!!REV.cas[c.id]);
+ok(Object.keys(REV.cas).length>=10&&Object.keys(REV.cas).every(k=>SCEL.some(c=>c.id===k)&&!(FIG.deja||{})[k]),Object.keys(REV.cas).length+' cas révélés (décrits hors du jeu) : '
+  +(revHors?'le moteur a changé depuis, ils sortent de la mesure':'comptés tant que news.js reste '+String(REV.moteur).slice(0,12)+'…, hors de la mesure dès qu’il change'));
 
 // ── La mesure du moteur du moment sur le jeu scellé : par nature, et par nature|fiabilité ──
 const lireScelle=c=>{if(c.evt){const e=c.evt,ev={id:'cal-'+c.id,titre:e.titre,pays:e.pays,impact:e.impact,ts:FIXE-600e3,prevu:fmt(e.prevu,e.unite),prec:fmt(e.prec,e.unite)};
   return evt(ev,{actuel:fmt(e.reel,e.unite),prevu:ev.prevu,prec:ev.prec})}return lireT(c.t,c.f,c.r)};
 function mesurer(k){
   regime(k||'');const M={},L=[];
-  SCEL.filter(c=>!FIG.deja[c.id]).forEach(c=>{const A=lireScelle(c),acc=c.exp.v,v=A.verdict,j=acc.includes(v),e=envers(v,acc),cat=ctx.mtNxACat(A);
+  SCEL.filter(c=>!horsMesure(c)).forEach(c=>{const A=lireScelle(c),acc=c.exp.v,v=A.verdict,j=acc.includes(v),e=envers(v,acc),cat=ctx.mtNxACat(A);
     [cat.split('|')[0],cat].forEach(q=>{const m=M[q]||(M[q]=[0,0,0]);if(j)m[0]++;m[1]++;if(e)m[2]++});
     L.push({id:c.id,cat,vu:ctx.mtNxASensVu(A),inc:ctx.mtNxAIncertain(A),v,juste:j,envers:e,pen:!!(A.lec||{}).pen,A,c})});
   regime('');return {M,L};
@@ -95,7 +113,9 @@ info(sha(NEWS)===FIG.moteur.sha256?'moteur mesuré : news.js '+FIG.moteur.sha256
 {const L=cats.filter(k=>!RG[k]&&passe(k));if(L.length)info('passeraient la règle, à ouvrir avec l’utilisateur : '+L.join(', '))}
 // Les sens affichés parmi les cas du jeu scellé : aucun à l'envers.
 {const vus=LS.filter(x=>x.vu),faux=vus.filter(x=>!x.juste),inc=LS.filter(x=>x.inc);
-  ok(vus.length>=50&&vus.filter(x=>x.juste).length/vus.length>=AX.juste&&!vus.some(x=>x.envers),'parmi les '+LS.length+' cas du jeu scellé, '+vus.length+' montrent leur sens : '
+  // Autant de sens affichés que de cas dans les catégories ouvertes de la mesure figée.
+  const attendus=[...new Set(Object.keys(FIG.mesure).map(k=>k.split('|')[0]))].reduce((n,k)=>n+(RG[k]?FIG.mesure[k][1]:Object.keys(FIG.mesure).filter(q=>q.startsWith(k+'|')&&RG[q]).reduce((m,q)=>m+FIG.mesure[q][1],0)),0);
+  ok(vus.length>=40&&vus.length===attendus&&vus.filter(x=>x.juste).length/vus.length>=AX.juste&&!vus.some(x=>x.envers),'parmi les '+LS.length+' cas du jeu scellé, '+vus.length+' montrent leur sens (les catégories ouvertes de la mesure figée : '+attendus+') : '
     +vus.filter(x=>x.juste).length+' acceptables ('+pc(vus.filter(x=>x.juste).length,vus.length)+'), '+(vus.some(x=>x.envers)?vus.filter(x=>x.envers).length:'aucun')+' à l’envers'+(faux.length?' — non acceptés : '+faux.map(x=>x.id+' '+x.v).join(', '):'')
     +' ; '+inc.length+' disent « Non tranché », dont '+inc.filter(x=>x.envers).length+' qui auraient été à l’envers');}
 // Le contexte de la Fed : un chiffre dont le contexte a décidé le sens n'a jamais été mesuré (le jeu scellé le suppose inconnu).
@@ -107,6 +127,21 @@ info(sha(NEWS)===FIG.moteur.sha256?'moteur mesuré : news.js '+FIG.moteur.sha256
   info('vrais titres du fil (mt-news.json) : '+ri.length+' « Non tranché » sur '+R.length+' titres à pastille ('+pc(ri.length,R.length)+') ; leur sens : '
     +[...new Set(R.filter(A=>!ctx.mtNxAIncertain(A)).map(A=>ctx.mtNxANature(A)))].join(', '));
   ok(R.length>=20&&R.filter(A=>!ctx.mtNxAIncertain(A)).every(A=>RG[ctx.mtNxANature(A)]||RG[ctx.mtNxACat(A)]),'parmi les vrais titres du fil, seuls ceux des catégories ouvertes gardent leur sens');}
+// Un chiffre ou une annonce d'un autre pays, et un titre en prose que le moteur dit hors des États-Unis : deux natures fermées
+// (« etranger », « etranger-prose ») — réunies, elles passaient la règle sans qu'aucune n'ait ses 15 cas (relecture finale du
+// 31 octobre). Une détente avec la Chine, une hausse surprise de la Banque du Japon (au fil, au calendrier) : « Non tranché »,
+// sans « tensions » ni « aucun lien direct avec le Nasdaq » ; un autre chiffre étranger garde « peu d'effet ».
+{regime('');const mel=LS.concat(BAT.fil.slice(0,800).map(c=>({id:c.id,A:lireT(c.t,c.f,c.r)}))).filter(x=>ctx.mtNxANature(x.A)==='etranger'&&!(x.A.kind==='cal'||(x.A.lec||{}).type==='chiffre')).map(x=>x.id);
+  const plaque=A=>{const O=ctx.mtNxLecture(A,{});O.tr=null;O.inc=ctx.mtNxAIncertain(A);if(O.inc)ctx.mtNxADeuxSens(A,O);return {O,carte:ctx.mtNxACarteHTML(A,O,'').replace(/<[^>]+>/g,'|'),pil:ctx.mtNxPilHTML(A,{})}};
+  const Ac=lireT('China ends military exercises around Taiwan'),Ab=lireT('BoJ Interest Rate Decision Actual 0.75% (Forecast 0.50%, Previous 0.50%)'),
+    Ae=evt({id:'boj',titre:'BoJ Policy Rate',pays:'JPY',ts:FIXE-600e3,impact:'High',prevu:'0.50%',prec:'0.50%'},{actuel:'0.75%',prevu:'0.50%',prec:'0.50%'}),
+    Ai=lireT('German Ifo Business Climate Actual 87.4 (Forecast 88.0, Previous 87.7)');
+  const c=plaque(Ac),b=plaque(Ab),e=plaque(Ae),i=plaque(Ai);
+  ok(!mel.length&&!RG.etranger&&!RG['etranger-prose']&&ctx.mtNxANature(Ac)==='etranger-prose'&&c.O.inc&&!/tension/i.test(c.O.sens)&&c.O.scen&&c.O.scen.length===2&&/ne tranche pas une nouvelle de l’étranger/.test(c.carte)
+    &&[Ab,Ae,Ai].every(A=>ctx.mtNxANature(A)==='etranger'&&ctx.mtNxAIncertain(A))&&[b,e].every(x=>x.O.nq===AX.etrBc&&/ne tranche pas un chiffre ou une annonce d’un autre pays/.test(x.carte)&&!/lien direct/.test(x.carte+x.O.nq)&&!x.O.scen)
+    &&/^Un chiffre publié pour /.test(b.O.sens)&&/^BoJ Policy Rate : une annonce pour le Japon\.$/.test(e.O.sens)&&i.O.nq!==AX.etrBc&&/peu d’effet/.test(i.O.nq)&&/non tranché par Minotor \(chiffres et annonces d’autres pays : /.test(b.pil),
+    'un chiffre étranger et un titre en prose hors des États-Unis : deux natures fermées (« etranger » : des chiffres et des annonces seulement'+(mel.length?' — en prose : '+mel.slice(0,6).join(', '):'')
+    +') ; une détente avec la Chine : « Non tranché », « '+c.O.sens+' », ses deux lectures ; la Banque du Japon à 0,75 % (fil et calendrier) : « Non tranché », « '+b.O.nq.slice(0,62)+'… »');}
 
 // La pastille : « Non tranché », jamais « le titre est ambigu ».
 {const P=(A,o)=>ctx.mtNxPilHTML(A,o||{}),t=h=>h.replace(/<[^>]+>/g,'');
@@ -126,14 +161,14 @@ info(sha(NEWS)===FIG.moteur.sha256?'moteur mesuré : news.js '+FIG.moteur.sha256
     const O=ctx.mtNxLecture(A,{inverse:true});O.tr=null;O.inc=true;ctx.mtNxADeuxSens(A,O);
     const tx=[P(A,{clic:true}),ctx.mtNxDire(A),O.sens,O.nq,ctx.mtNxACarteHTML(A,O,'')].join(' ');
     if(/(?:se lire|lu) dans les deux sens|ambigu|sens incertain/i.test(tx))ko.push(x.id)});
-  ok(!ko.length&&!/se lire dans les deux sens|ambigu|Sens incertain/i.test(AFF.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g,'')),'jamais « ce titre peut se lire dans les deux sens » ni « ambigu » (bulle, lecteur d’écran, carte, réaction habituelle)'+(ko.length?' — '+ko.slice(0,8).join(', '):''));}
+  ok(!ko.length&&!/se lire dans les deux sens|ambigu|Sens incertain|lus? justes?|titres? de test/i.test(AFF.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g,'')),'jamais « ce titre peut se lire dans les deux sens » ni « ambigu » (bulle, lecteur d’écran, carte, réaction habituelle) ; « bien lus » sur des « titres d’essai », plus « lus justes » sur des « titres de test »'+(ko.length?' — '+ko.slice(0,8).join(', '):''));}
 // Un chiffre d'activité que le contexte de la Fed fait pencher : « Non tranché », ses deux lectures, le contexte sans son penchant.
-{regime('inflation');const A=lireT('US Nonfarm Payrolls Actual 254K (Forecast 150K, Previous 142K)','',true),O=ctx.mtNxLecture(A,{});O.tr=null;O.inc=ctx.mtNxAIncertain(A);if(O.inc)ctx.mtNxADeuxSens(A,O);
+{regime('inflation');const A=lireT('US Nonfarm Payrolls Actual 263K (Forecast 140K, Previous 120K)','',true),O=ctx.mtNxLecture(A,{});O.tr=null;O.inc=ctx.mtNxAIncertain(A);if(O.inc)ctx.mtNxADeuxSens(A,O);
   const tip=(/data-tip="([^"]*)"/.exec(ctx.mtNxPilHTML(A,{}))||[])[1]||'',carte=ctx.mtNxACarteHTML(A,O,'').replace(/<[^>]+>/g,'|');
-  regime('');const A0=lireT('US Nonfarm Payrolls Actual 254K (Forecast 150K, Previous 142K)','',true);
+  regime('');const A0=lireT('US Nonfarm Payrolls Actual 263K (Forecast 140K, Previous 120K)','',true);
   ok(A.lec.pen&&A.verdict==='defavorable'&&O.inc&&/contexte de la Fed, jamais mesuré/.test(tip)&&!O.mc&&O.scen&&O.scen.length===2&&/^S’il rassure sur l’économie$/.test(O.scen[0].t)&&O.scen[0].v==='favorable'
     &&/^S’il fait craindre l’inflation$/.test(O.scen[1].t)&&/^Selon ce que le marché craint le plus/.test(O.nq)&&O.nu.some(x=>/^La Fed penche vers une hausse de taux \(55 %[^)]*\)\.$/.test(x))&&!O.nu.some(x=>/un chiffre fort pèse/.test(x))
-    &&/Chiffre d’activité lu selon le contexte de la Fed · jamais mesuré/.test(carte)&&!ctx.mtNxAIncertain(A0)&&A0.verdict==='double',
+    &&/Chiffre d’activité lu selon le contexte de la Fed · jamais mesuré sur des titres d’essai/.test(carte)&&/ce chiffre pèse sur le Nasdaq ou le soutient\./.test(carte)&&!ctx.mtNxAIncertain(A0)&&A0.verdict==='double',
     'un NFP fort quand la Fed penche vers une hausse : le moteur dit ▼ « selon le contexte », jamais mesuré → « Non tranché », ses deux lectures (« '+O.scen.map(s=>s.t).join(' » ▲ · « ')+' » ▼), le contexte sans son penchant ; sans contexte : ◆ (mesuré)');}
 
 // Les deux lectures d'un titre non tranché : le sujet seul, les réactions habituelles des deux sens, aucun mécanisme, aucun
@@ -158,7 +193,7 @@ info(sha(NEWS)===FIG.moteur.sha256?'moteur mesuré : news.js '+FIG.moteur.sha256
     'Logan : « '+O.sens+' » ; « '+O.scen[0].t+' » ▲ · « '+O.scen[1].t+' » ▼ ; « '+O.nq.slice(0,40)+'… »');
   const Am=lireT('Micron Q1 EPS $1.79 vs. Est. $1.75; Q2 EPS Guidance $1.43 vs. Est. $1.92','',true),Om=ctx.mtNxLecture(Am,{});Om.tr=null;Om.inc=ctx.mtNxAIncertain(Am);if(Om.inc)ctx.mtNxADeuxSens(Am,Om);
   const cm=ctx.mtNxACarteHTML(Am,Om,'').replace(/<[^>]+>/g,'|');
-  ok(Om.inc&&/1,79 \$/.test(Om.sens)&&Om.scen&&/salue la publication/.test(Om.scen[0].t)&&/la prévision et la réaction de l’action/.test(cm)&&/Résultats d’entreprise chiffrés · \d+ lus justes sur \d+ titres de test, \d+ à l’envers/.test(cm),
+  ok(Om.inc&&/1,79 \$/.test(Om.sens)&&Om.scen&&/salue la publication/.test(Om.scen[0].t)&&/la prévision et la réaction de l’action/.test(cm)&&/Résultats d’entreprise chiffrés · \d+ bien lus sur \d+ titres d’essai, \d+ à l’envers/.test(cm),
     'des résultats chiffrés (Micron : BPA battu, prévision manquée) ne tranchent plus : leurs chiffres tels quels, « '+(Om.scen||[{}])[0].t+' » / « '+(Om.scen||[{},{}])[1].t+' », ce qui a été mesuré');}
 
 // Le marché tranche : des bougies de 5 min fabriquées (le NQ), relatives à maintenant.
@@ -200,7 +235,7 @@ info(sha(NEWS)===FIG.moteur.sha256?'moteur mesuré : news.js '+FIG.moteur.sha256
     // Le CPI lui-même (le titre du fil à 14:30:04) : la même publication que l'annonce, rien ne s'y mêle.
     const Ac=Object.assign(lireT('US CPI MoM Actual 0.4% (Forecast 0.3%, Previous 0.4%)'),{kind:'fil',d:tc+4e3,id:'c1'}),Xcpi=ctx.mtNxATranche(Ac);
     // Un autre chiffre important à la même minute (les ventes au détail) : il s'y mêle.
-    ctx.MT.fil.titres=[{id:'j1',t:'US Retail Sales MoM Actual 1.1% (Forecast 0.4%, Previous 0.2%)',d:tc+5e3}];const Xcpi2=ctx.mtNxATranche(Ac);
+    ctx.MT.fil.titres=[{id:'j1',t:'US Retail Sales MoM Actual 0.9% (Forecast 0.3%, Previous 0.1%)',d:tc+5e3}];const Xcpi2=ctx.mtNxATranche(Ac);
     // Le même orateur, deux titres : ils ne se mêlent pas ; un autre titre urgent, si.
     ctx.MT.__evts=[];ctx.MT.fil.titres=[{id:'w2',t:"Fed's Logan: I'd need to see clear evidence before backing another cut",d:t0+120e3,r:1}];const Xw=ctx.mtNxATranche(Object.assign({},A,{qui:'Logan'}));
     ctx.MT.fil.titres.push({id:'tr',t:'Trump says he will impose 100% tariffs on semiconductors',d:t0+150e3,r:1});const Xt2=ctx.mtNxATranche(Object.assign({},A,{qui:'Logan'}));
@@ -209,6 +244,43 @@ info(sha(NEWS)===FIG.moteur.sha256?'moteur mesuré : news.js '+FIG.moteur.sha256
       &&!O.scen.some(s=>s.on)&&/le marché a bougé avec d’autres nouvelles/.test(cm)&&!/le marché l’a lu/.test(dm)
       &&Xcpi&&Xcpi.net&&!Xcpi.melee&&Xcpi2&&Xcpi2.melee&&/^le chiffre « [^»]+ » de \d\d:\d\d$/.test(Xcpi2.melee.avec)&&Xw&&!Xw.melee&&Xt2&&Xt2.melee&&/titre urgent/.test(Xt2.melee.avec),
       'le CPI à 14:30, un titre en prose à 14:31 : aucune marque, « '+lm.split(' · NQ')[0]+' », aucune lecture retenue ; le CPI du fil et celui du calendrier ne se mêlent pas, les ventes au détail à la même minute si (« '+(Xcpi2&&Xcpi2.melee?Xcpi2.melee.avec:'—')+' ») ; le même orateur ne se mêle pas à lui-même, un autre titre urgent si');}
+  // La même publication, même de familles différentes : le rapport sur l'emploi (NFP, salaire horaire, chômage), au fil et au
+  // calendrier ; le PIB, son prix et le PCE du trimestre ; l'ISM et ses prix payés — aucun « Impossible d'isoler » entre eux. Les
+  // ventes au détail à la même minute s'y mêlent ; le chômage du Canada (pas une banque centrale), non.
+  {const tc=t0-60e3,lf=(id,t,dt)=>({id,t,d:tc+dt,r:1}),lu=x=>Object.assign(lireT(x.t,'',true),{kind:'fil',d:x.d,id:x.id}),U=(id,titre,p,q,pays)=>({id,titre,pays:pays||'USD',ts:tc,impact:'High',prevu:p,prec:q});
+    const pub=L=>{ctx.MT.fil.titres=L;return L.map(x=>ctx.mtNxATranche(lu(x)))},seul=X=>!!X&&X.net&&!X.melee,dit=L=>L.map(X=>X?X.melee?X.melee.avec:X.net?'lu':'pas net':'rien').join(' / ');
+    const emp=[lf('e1','US Nonfarm Payrolls Actual 263K (Forecast 140K, Previous 120K)',4e3),lf('e2','US Average Hourly Earnings MoM Actual 0.5% (Forecast 0.3%, Previous 0.3%)',5e3),lf('e3','US Unemployment Rate Actual 4.1% (Forecast 4.3%, Previous 4.3%)',6e3)];
+    ctx.MT.__evts=[U('nfp','Non-Farm Employment Change','140K','120K'),U('ahe','Average Hourly Earnings m/m','0.3%','0.3%'),U('ur','Unemployment Rate','4.3%','4.3%'),U('cad','Unemployment Rate','6.9%','6.9%','CAD')];
+    const Xe=pub(emp),Xc=[ctx.mtNxATranche(evt(ctx.MT.__evts[0],{actuel:'263K',prevu:'140K',prec:'120K'})),ctx.mtNxATranche(evt(ctx.MT.__evts[1],{actuel:'0.5%',prevu:'0.3%',prec:'0.3%'}))];
+    const Xr=pub(emp.concat([lf('e4','US Retail Sales MoM Actual 0.9% (Forecast 0.3%, Previous 0.1%)',5e3)]))[0];ctx.MT.__evts=[];
+    const Xg=pub([lf('g1','US GDP QoQ Adv Actual 2.8% (Forecast 2.5%, Previous 3.0%)',4e3),lf('g2','US GDP Price Index QoQ Adv Actual 3.6% (Forecast 2.9%, Previous 2.1%)',5e3),lf('g3','US Core PCE Prices QoQ Adv Actual 2.9% (Forecast 2.7%, Previous 2.6%)',6e3)]);
+    const Xi=pub([lf('i1','US ISM Manufacturing PMI Actual 47.9 (Forecast 49.4, Previous 49.1)',4e3),lf('i2','US ISM Manufacturing Prices Paid Actual 69.7 (Forecast 62.0, Previous 64.8)',5e3)]);
+    ctx.MT.fil.titres=[];
+    ok(Xe.every(seul)&&Xc.every(seul)&&Xr&&Xr.melee&&/^le chiffre « Ventes au détail » de \d\d:\d\d$/.test(Xr.melee.avec)&&Xg.every(seul)&&Xi.every(seul),
+      'la même publication ne se mêle pas, même de familles différentes : le NFP, le salaire horaire et le chômage (au fil, au calendrier, avec le chômage du Canada à la même minute), le PIB, son prix et le PCE du trimestre, l’ISM et ses prix payés ; les ventes au détail à la même minute, si (« '+(Xr&&Xr.melee?Xr.melee.avec:'—')+' »)'
+      +[['emploi',Xe.concat(Xc)],['PIB',Xg],['ISM',Xi]].filter(([,L])=>!L.every(seul)).map(([n,L])=>' — '+n+' : '+dit(L)).join(''));}
+  // La Banque du Japon à 14:30 (une annonce à fort impact, puis sa ligne du fil, sans niveau), Logan à 14:31 : le marché a bougé
+  // avec elle — aucune marque ; la ligne et l'annonce de la Banque du Japon ne se mêlent pas l'une à l'autre ; une annonce
+  // étrangère qui n'est pas une banque centrale (le chômage du Canada) ne se mêle à rien.
+  {const tc=t0-60e3,A=Object.assign({},Apr,{niv:'urgent',id:'w1'}),boj={id:'boj',titre:'BoJ Policy Rate',pays:'JPY',ts:tc,impact:'High',prevu:'0.50%',prec:'0.50%'},lb={id:'b1',t:'BoJ Interest Rate Decision Actual 0.75% (Forecast 0.50%, Previous 0.50%)',d:tc+3e3};
+    ctx.MT.__evts=[boj];ctx.MT.fil.titres=[];const X1=ctx.mtNxATranche(A),mk1=ctx.mtNxMetaHTML(A),l1=ligne(A,X1),d1=ctx.mtNxDire(A);
+    ctx.MT.__evts=[];ctx.MT.fil.titres=[lb];const X2=ctx.mtNxATranche(A);
+    ctx.MT.__evts=[boj];const Ab=Object.assign(lireT(lb.t),{kind:'fil',d:lb.d,id:'b1'}),Xb=ctx.mtNxATranche(Ab),Xbe=ctx.mtNxATranche(evt(boj,{actuel:'0.75%',prevu:'0.50%',prec:'0.50%'}));
+    // L'heure d'une décision de la Banque du Japon est approximative au calendrier : même quatre minutes après sa ligne, c'est la même.
+    ctx.MT.__evts=[Object.assign({},boj,{ts:tc+4*60e3})];const Xb8=ctx.mtNxATranche(Ab);
+    ctx.MT.__evts=[{id:'cad',titre:'Unemployment Rate',pays:'CAD',ts:tc,impact:'High',prevu:'6.9%',prec:'6.9%'}];ctx.MT.fil.titres=[];const X3=ctx.mtNxATranche(A);
+    // La BCE à 14:15 et sa conférence à 14:45 (la fin de la fenêtre) ne se mêlent pas au CPI de 14:30 ; sa conférence à 14:40, si.
+    const Ac=Object.assign(lireT('US CPI MoM Actual 0.4% (Forecast 0.3%, Previous 0.4%)'),{kind:'fil',d:tc+4e3,id:'c1'}),bce=(id,titre,ts)=>({id,titre,pays:'EUR',ts,impact:'High',prevu:'',prec:''});
+    ctx.MT.__evts=[bce('bce','Main Refinancing Rate',tc-15*60e3),bce('bcp','ECB Press Conference',tc+15*60e3)];
+    const X4=[ctx.mtNxATranche(Ac),ctx.mtNxATranche(evt({id:'cpi',titre:'CPI m/m',pays:'USD',ts:tc,impact:'High',prevu:'0.3%',prec:'0.4%'},{actuel:'0.4%',prevu:'0.3%',prec:'0.4%'}))];
+    ctx.MT.__evts=[bce('bcp','ECB Press Conference',tc+10*60e3)];const X5=ctx.mtNxATranche(Ac);
+    ctx.MT.__evts=[];ctx.MT.fil.titres=[];
+    ok(X1&&X1.net&&X1.melee&&mk1.indexOf('mt-nx-a-mk')<0&&!/le marché l’a lu/.test(d1)&&/^Impossible d’isoler ce titre · le marché a bougé avec l’annonce « BoJ Policy Rate » de \d\d:\d\d · NQ /.test(l1)
+      &&X2&&X2.melee&&/^la décision de taux de la Banque du Japon de \d\d:\d\d$/.test(X2.melee.avec)&&Xb&&Xb.net&&!Xb.melee&&Xb8&&Xb8.net&&!Xb8.melee&&Xbe&&Xbe.net&&!Xbe.melee&&X3&&X3.net&&!X3.melee
+      &&X4.every(X=>X&&X.net&&!X.melee)&&X5&&X5.melee&&/^l’annonce « ECB Press Conference » de \d\d:\d\d$/.test(X5.melee.avec)
+      &&ctx.mtNxAFam(lireT('BOJ RAISES POLICY RATE TO 0.75%',''))==='bc-JPY'&&ctx.mtNxAFam(lireT("Fed's Waller: the ECB cut gives us room to wait",''))==='',
+      'la Banque du Japon à 14:30, Logan à 14:31 : aucune marque, « '+l1.split(' · NQ')[0]+' » ; avec sa ligne du fil seule (sans niveau) : « '+(X2&&X2.melee?X2.melee.avec:'—')
+      +' » ; la ligne et l’annonce de la Banque du Japon ne se mêlent pas l’une à l’autre, même à quatre minutes ; le chômage du Canada ne se mêle à rien ; la BCE à 14:15 et sa conférence à 14:45 ne se mêlent pas au CPI de 14:30 (au fil et au calendrier), sa conférence à 14:40 si ; un titre d’ailleurs qui nomme la Banque du Japon est de sa famille, pas un titre de la Fed qui parle de la BCE');}
   // Une plaque qui ne se contredit pas : le CPI ▼, le quart d'heure ▼, puis un marché reparti dans l'autre sens.
   {const O=ctx.mtNxLecture(Ach,{inverse:true}),av=O.nu.some(x=>/^Le marché réagit à l’inverse de l’habitude/.test(x));O.tr=Xb;O.inc=false;ctx.mtNxAAccord(Ach,O);
     const O2=ctx.mtNxLecture(Ach,{inverse:true});O2.tr=Xc;O2.inc=false;ctx.mtNxAAccord(Ach,O2);
@@ -344,8 +416,8 @@ const ouvrirNx=async id=>{await p.evaluate(id=>{const b=document.querySelector('
 const fermerNx=async()=>{await p.keyboard.press('Escape');await p.clock.runFor(400);await p.waitForTimeout(150)};
 await ouvrirNx('a1');
 let nx=await nxLire();
-ok(nx.vu&&nx.v==='Non tranché'&&/\binc\b/.test(nx.vcls)&&nx.sous==='Minotor ne tranche pas ; le marché, lui, a tranché.'&&/^Propos de la Fed · \d+ lus justes sur \d+ titres de test, \d+ à l’envers$/.test(nx.cf)&&nx.cfVu
-  &&/sur au moins 15 titres de test écrits à l’aveugle/.test(nx.cftip)&&/chiffres américains publiés \(\d+ sur \d+\)/.test(nx.cftip)&&!!nx.amp&&!nx.mc&&!/deux sens|ambigu/.test(nx.txt),
+ok(nx.vu&&nx.v==='Non tranché'&&/\binc\b/.test(nx.vcls)&&nx.sous==='Minotor ne tranche pas ; le marché, lui, a tranché.'&&/^Propos de la Fed · \d+ bien lus sur \d+ titres d’essai, \d+ à l’envers$/.test(nx.cf)&&nx.cfVu
+  &&/sur au moins 15 titres d’essai écrits à l’aveugle/.test(nx.cftip)&&/chiffres américains publiés \(\d+ sur \d+\)/.test(nx.cftip)&&!!nx.amp&&!nx.mc&&!/deux sens|ambigu/.test(nx.txt),
   'la plaque de Logan : la carte « Non tranché » — pourquoi, en clair (« '+nx.sous+' »), et ce qui a été mesuré, lisible sans survol (« '+nx.cf+' ») —, l’ampleur habituelle, aucun mécanisme');
 ok(nx.trA==='net'&&/\bdef\b/.test(nx.trCls)&&nx.trAvant&&/^Le marché l’a lu : plutôt défavorable · NQ −0,\d\d % dans le quart d’heure après\s15:3\d$/.test(nx.tr),'en tête du verdict : « '+nx.tr+' »');
 ok(nx.sc.length===2&&/^fav( on)?\|S’il est lu « colombe »/.test(nx.sc[0])&&/^def on\|S’il est lu « faucon ».*Lu ainsi par le marché.*Plutôt défavorable/.test(nx.sc[1])
@@ -363,7 +435,7 @@ await fermerNx();
 // Le CPI : son ▼ affiché, le marché à l'inverse.
 await ouvrirNx('a0');nx=await nxLire();
 ok(nx.v==='Plutôt défavorable'&&nx.mc===1&&nx.trA==='inverse'&&/^Le marché l’a lu à l’inverse : plutôt favorable · NQ \+0,5\d % dans le quart d’heure après\s14:30$/.test(nx.tr)&&nx.trAvant
-  &&/^Chiffres américains publiés : sur \d+ titres de test, écrits à l’aveugle et jamais utilisés pour régler le moteur, \d+ lus justes, aucun à l’envers\.$/.test(nx.cftip),
+  &&/^Chiffres américains publiés : sur \d+ titres d’essai, écrits à l’aveugle et jamais utilisés pour régler le moteur, \d+ bien lus, aucun à l’envers\.$/.test(nx.cftip),
   'un chiffre garde son sens et son mécanisme ; le marché l’a lu à l’inverse, la plaque le dit franchement (« '+nx.tr+' ») ; la bulle de sa fiabilité dit ce qui a été mesuré');
 await p.screenshot({path:S+'shots/mtnewsaff_inverse_'+W+(clair?'_clair':'')+'.png'});
 await fermerNx();
