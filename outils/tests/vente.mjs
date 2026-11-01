@@ -31,7 +31,7 @@ for(const chemin of PAGES){
     robots:(document.querySelector('meta[name=robots]')||{}).content}));
   verif(nom+' : pas de débordement '+g.sw+'/'+g.iw,g.sw<=g.iw);verif(nom+' : un seul h1 ('+g.h1+')',g.h1===1);
   verif(nom+' : ni title ni contrôle natif',!g.titres&&(chemin==='comparateur/'||!g.natifs));
-  verif(nom+' : images '+g.casse.join(' '),!g.casse.length);verif(nom+' : noindex',/noindex/.test(g.robots||''));
+  verif(nom+' : images '+g.casse.join(' '),!g.casse.length);verif(nom+' : indexable (plus de noindex : la page de vente est l\'adresse principale)',!/noindex/.test(g.robots||''));
   for(const l of g.liens){const f=path.join(R,l.endsWith('/')?l+'index.html':l);verif(nom+' : lien '+l,fs.existsSync(f))}
   if(chemin===''){
     verif('accueil : galerie (6 pastilles)',(await p.$$('.points button')).length===6);

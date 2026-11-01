@@ -13180,6 +13180,12 @@ html.v2-calme .au-v-courbe :is(.aire,.pt){animation:none!important;opacity:1}
 /* Le même logo que la barre de l'appli (demande de l'utilisateur : « je veux le même logo que sur l'app, là ce n'est pas la
    même couleur ») : l'image seule et le reflet qui passe ; ni l'arête claire, qui l'éclaircissait, ni l'ombre. */
 .au-logo-w>.au-arete,.au-logo-w>.au-ombre{display:none!important}
+/* Le logo de l'écran d'accès mène à la page de présentation (/vente/) (demande de l'utilisateur, 1er novembre 2026). */
+a.au-marque-h{color:inherit;text-decoration:none;cursor:pointer;border-radius:16px;transition:opacity .2s}
+a.au-marque-h:hover{opacity:.85}
+a.au-marque-h:focus-visible{outline:2px solid rgba(233,199,95,.8);outline-offset:6px}
+a.au-marque-h{align-self:flex-start}
+@media (max-width:980px){a.au-marque-h{align-self:center}}
 /* ══════════════════════════════════════════════════════════════════
    COMPTABILITÉ — la page (outils/compta/compta.js), au style d'Apple
    Choix de l'utilisateur (13 octobre 2026) : « pourquoi les accents sont en
@@ -42064,7 +42070,7 @@ html.v2.clair .cmv-m-n{background:#636366;color:#FFFFFF}
   <div class="au-fond" aria-hidden="true"></div>
   <div class="au-cadre">
     <section class="au-marque">
-      <div class="au-marque-h"><div class="au-logo-w" aria-hidden="true"><span class="au-ombre"></span><span class="au-logo"></span><span class="au-arete"></span><span class="au-logo-reflet"></span></div><div><div class="au-mot" aria-label="Minotor"><span style="--i:0">M</span><span style="--i:1">I</span><span style="--i:2">N</span><span style="--i:3">O</span><span style="--i:4">T</span><span style="--i:5">O</span><span style="--i:6">R</span></div></div></div>
+      <a class="au-marque-h" href="/?presentation" aria-label="Minotor : découvrir la présentation"><div class="au-logo-w" aria-hidden="true"><span class="au-ombre"></span><span class="au-logo"></span><span class="au-arete"></span><span class="au-logo-reflet"></span></div><div><div class="au-mot" aria-label="Minotor"><span style="--i:0">M</span><span style="--i:1">I</span><span style="--i:2">N</span><span style="--i:3">O</span><span style="--i:4">T</span><span style="--i:5">O</span><span style="--i:6">R</span></div></div></a>
       <h2 class="au-accroche">Le poste de pilotage des traders de <em>prop firms</em>.</h2>
       <p class="au-sous-accroche">Challenges, comptes financés, payouts et dépenses : tout ton parcours, séance après séance.</p>
       <div class="au-vitrine" id="au-vitrine" aria-hidden="true">
@@ -45077,6 +45083,7 @@ async function logout(){
   // hors ligne, la déconnexion ne l'attend pas plus de 3 s.
   try{await Promise.race([saveVider(),new Promise(function(r){setTimeout(r,3000)})])}catch(e){}
   await window.fbFns.signOut(window.fbAuth);
+  try{localStorage.removeItem('mn-membre')}catch(_){}
   location.reload();
 }
 
@@ -45090,6 +45097,8 @@ let bootStarted=false;
 // Wait for Firebase SDK to load, then wire auth listener
 window.addEventListener('firebase-ready',()=>{
   window.fbFns.onAuthStateChanged(window.fbAuth,async(user)=>{
+    // Le repère du membre connecté : la page de présentation (/) l'envoie tout droit dans l'appli (/app).
+    try{if(user)localStorage.setItem('mn-membre','1');else localStorage.removeItem('mn-membre')}catch(_){}
     if(user){
       await enterApp(user);
     } else {

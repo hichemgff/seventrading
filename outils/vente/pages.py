@@ -19,8 +19,9 @@ ICI = Path(__file__).resolve().parent
 RACINE = ICI.parent.parent
 SORTIE = RACINE / 'vente'
 CPF = RACINE / 'outils' / 'comparateur'
-BASE = '/vente/'          # l'adresse des pages tant qu'elles sont une maquette ; '/' le jour où elles prennent l'accueil
-APPLI = '/'               # l'appli (connexion, inscription)
+BASE = '/vente/'          # le dossier des pages et de leurs fichiers ; l'accueil est servi à « / » (vercel.json, routes)
+ACCUEIL = '/'             # l'adresse de l'accueil (la page de vente est l'adresse principale depuis le 1er novembre 2026)
+APPLI = '/app'            # l'appli (connexion, inscription), servie à /app
 
 PRODUITS = [
   ('comptes', 'comptes/', 'Mes comptes', 'Challenges, financés, live, démo et payouts',
@@ -58,7 +59,7 @@ def nav(menu):
     feuille += '<a href="%scomparateur/">%sComparateur</a><a href="%starifs/">%sTarifs</a>' % (BASE, ic(IC_CMP), BASE, ic(IC_TARIF))
     return f'''<header class="nav" id="nav">
   <div class="enveloppe nav-l">
-    <a class="marque" href="{BASE}" aria-label="Minotor Trading, accueil">
+    <a class="marque" href="{ACCUEIL}" aria-label="Minotor Trading, accueil">
       <img src="{BASE}taureau.webp" alt="" width="34" height="34">
       <span class="marque-mot"><b>MINOTOR</b></span>
     </a>
@@ -81,7 +82,7 @@ PIED = f'''<footer>
   <div class="enveloppe">
     <div class="pied">
       <div>
-        <a class="marque" href="{BASE}"><img src="{BASE}taureau.webp" alt="" width="34" height="34" loading="lazy"><span class="marque-mot"><b>MINOTOR</b></span></a>
+        <a class="marque" href="{ACCUEIL}"><img src="{BASE}taureau.webp" alt="" width="34" height="34" loading="lazy"><span class="marque-mot"><b>MINOTOR</b></span></a>
         <p class="mot-pied">Le cockpit des traders de prop firms de futures.</p>
       </div>
       <div><h4>Produit</h4><ul>{''.join('<li><a href="%s%s">%s</a></li>' % (BASE, c, n) for k, c, n, d, i in PRODUITS)}</ul></div>
@@ -200,7 +201,7 @@ def gabarits(contenu):
 def page(reg, contenu):
     titre = reg['titre']
     plein = titre if titre.startswith('Minotor') else titre + ' — Minotor Trading'
-    canon = 'https://www.minotortrading.com/' + reg['chemin']
+    canon = 'https://www.minotortrading.com/' + (('vente/' + reg['chemin']) if reg['chemin'] else '')
     tete_plus = reg.get('tete', '')
     html_cls = reg.get('html', '')
     return f'''<!DOCTYPE html>
@@ -208,9 +209,8 @@ def page(reg, contenu):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!-- Page construite par outils/vente/pages.py : ne pas l'éditer ici. MAQUETTE (novembre 2026) : pas encore indexée. -->
-<meta name="robots" content="noindex, nofollow">
-<title>{plein}</title>
+<!-- Page construite par outils/vente/pages.py : ne pas l'éditer ici. -->
+{reg.get('tete_avant', '')}<title>{plein}</title>
 <meta name="description" content="{reg['description']}">
 <link rel="canonical" href="{canon}">
 <meta property="og:type" content="website">

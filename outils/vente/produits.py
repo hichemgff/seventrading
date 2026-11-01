@@ -75,7 +75,7 @@ def hero(sur, h1, chap, img, alt, tel=None):
     <div class="sur-titre" data-anim>%s</div>
     <h1 data-mots>%s</h1>
     <p class="chapeau" data-anim style="--i:3">%s</p>
-    <div class="actions" data-anim style="--i:4"><a class="btn btn-or" href="/">Créer mon espace <span class="fl">→</span></a></div>
+    <div class="actions" data-anim style="--i:4"><a class="btn btn-or" href="/app">Créer mon espace <span class="fl">→</span></a></div>
     <div class="scene ecran-hero">%s<div class="fondu-bas"></div></div>
   </div>
 </section>''' % (sur, h1, chap, vis)
@@ -126,7 +126,7 @@ def autres(moi):
 def final(h2):
     return ('<section class="final"><div class="enveloppe"><div class="verre" data-anim="zoom"><img class="taureau" src="/vente/taureau.webp" alt="" width="92" height="92" loading="lazy">'
             '<h2 data-mots>%s</h2><p class="chapeau" style="margin-left:auto;margin-right:auto">Ton espace est prêt en moins d\'une minute.</p>'
-            '<div class="actions"><a class="btn btn-or" href="/">Créer mon espace <span class="fl">→</span></a><a class="btn btn-verre" href="/vente/comparateur/">Comparer les prop firms</a></div>'
+            '<div class="actions"><a class="btn btn-or" href="/app">Créer mon espace <span class="fl">→</span></a><a class="btn btn-verre" href="/vente/comparateur/">Comparer les prop firms</a></div>'
             '</div></div></section>') % h2
 
 def ecrire(nom, reg, *parts):
