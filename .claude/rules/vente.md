@@ -45,6 +45,12 @@ paths:
   - ni FinancialJuice, ni Forex Factory, ni TradingView ;
   - les chiffres d'exemple sont ceux du trader de démonstration, et c'est dit (« Exemple », « Chiffres du trader de démonstration »).
 
+- **Validé pour l'instant** (1er novembre 2026, au soir : « je valide pour l'instant, on repassera quand on aura fini toute
+  l'appli ») : on n'y touche plus d'ici là. La maquette reste sur la branche, hors de la production. À la reprise :
+  - refaire les captures (`extraire.mjs`) ;
+  - remettre à jour les pages produit (`produits.py`) avec ce qui aura été ajouté ou ouvert à tous ;
+  - puis voir « Ce qui reste ».
+
 ## Les pages (servies à `/vente/…`, en `noindex` tant qu'elles sont une maquette)
 
 | Adresse | Source | Ce qu'on y voit |
