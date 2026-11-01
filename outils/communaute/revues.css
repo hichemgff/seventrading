@@ -1,0 +1,123 @@
+/* ═══ LES REVUES ANNOTÉES (revues.js, préfixe cmv) ═══
+   Au style d'Apple : les repères des trades en capsules de verre grises numérotées, la pastille du nombre d'annotations en
+   gris clair ; un long ou un short en pastille grise (ni gain ni perte) ; le vert et le rouge pour le net d'un trade seul. */
+
+/* ── Sous la séance publiée ── */
+.cmv-cta{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin-top:12px;min-width:0}
+.cm-g>.cmv-cta{margin:12px 16px 2px}
+.cmv-rv{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;background:#2C2C2E;color:rgba(235,235,245,.92);font-size:12.5px;font-weight:600;white-space:nowrap}
+.cmv-rv svg{width:13px;height:13px;stroke-width:2}
+.cmv-cn{display:inline-flex;align-items:center;gap:5px;min-width:0;font-size:12.5px;color:var(--cm-mu)}
+.cmv-cn:empty{display:none}
+.cmv-cn svg{flex:0 0 auto;width:14px;height:14px;stroke-width:2}
+.cmv-voir{margin-left:auto;height:36px}
+.cmv-voir svg,.cmv-gv-b svg{width:15px;height:15px}
+.cm-gv-c.cmv .cmv-gv-b{display:none}
+
+/* ── Dans les commentaires : la pastille du trade ── */
+.cmv-chip{position:relative;display:inline-flex;align-items:center;gap:6px;max-width:100%;height:26px;margin:0 0 5px;padding:0 9px 0 3px;border:0;border-radius:999px;
+  background:rgba(118,118,128,.18);color:rgba(235,235,245,.92);font-family:inherit;font-size:12px;font-weight:600;line-height:1;cursor:pointer;transition:background .15s}
+.cmv-chip>span:not(.cmv-chip-n){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmv-chip:hover{background:rgba(118,118,128,.28)}
+.cmv-chip:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.cmv-chip-n{flex:0 0 auto;display:grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#48484A;color:#fff;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}
+.cmv-chip svg.cmv-chip-f{flex:0 0 auto;width:11px;height:11px;stroke-width:2.4;opacity:.6}
+.cmv-ap{color:var(--cm-mu);font-size:12.5px;font-weight:600;white-space:nowrap}
+
+/* ── Le Fil, section Séances : Toutes · Revue demandée ── */
+.cmv-f-n{display:inline-grid;place-items:center;min-width:18px;height:18px;margin-left:6px;padding:0 5px;border-radius:999px;background:rgba(118,118,128,.32);font-style:normal;font-size:11px;font-weight:600;font-variant-numeric:tabular-nums}
+
+/* ── Le compositeur et l'en-tête de la revue : l'interrupteur ── */
+.cmv-sw{margin-top:12px;padding:11px 14px;border-radius:14px;background:rgba(118,118,128,.12)}
+.cmv-sw .cm-sw-tx b{font-size:14px;font-weight:600;color:#fff}
+.cmv-sw .cm-sw-tx em{font-style:normal;font-size:12.5px;line-height:1.35;color:var(--cm-mu)}
+
+/* ── La revue : le graphique en grand, le panneau, la liste ── */
+.cm-gv-c.cmv{width:min(1320px,100%)}
+.cmv-corps{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:12px;align-items:start;min-width:0;flex:0 0 auto}
+.cmv-corps>.cm-gv-sg{min-width:0}
+.cmv-pan{display:flex;flex-direction:column;gap:12px;min-width:0;padding:14px;border-radius:18px;background:rgba(118,118,128,.1);
+  max-height:calc(clamp(300px,calc(100dvh - 420px),640px) + 34px);overflow:auto;overscroll-behavior:contain}
+.cmv-tete{display:flex;flex-direction:column;gap:6px}
+.cmv-tete .cmv-sw{margin-top:4px;padding:9px 12px}
+.cmv-tete-t{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px}
+.cmv-tete-t>b{font-size:16px;font-weight:650;letter-spacing:-.01em;color:#fff}
+.cmv-tete p{margin:0;font-size:12.5px;line-height:1.4;color:var(--cm-mu)}
+.cmv-sel{display:flex;flex-direction:column;gap:12px;min-width:0;padding-top:12px;border-top:1px solid var(--cm-ln)}
+.cmv-vide{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 8px;text-align:center;font-size:13px;line-height:1.4;color:var(--cm-mu)}
+.cmv-vide svg{width:26px;height:26px;stroke-width:1.6;color:var(--cm-mu2)}
+.cmv-vide b{font-size:15px;font-weight:600;color:#fff}
+.cmv-sh{display:flex;align-items:center;gap:8px;min-width:0}
+.cmv-sh>.cm-rond{flex:0 0 auto}
+.cmv-sh>.cm-rond:disabled{opacity:.35}
+.cmv-sh-t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px}
+.cmv-sh-t>b{display:flex;align-items:center;gap:7px;min-width:0;font-size:15px;font-weight:650;color:#fff;white-space:nowrap}
+.cmv-sh-t>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--cm-mu);font-variant-numeric:tabular-nums}
+.cmv-sh>.cmv-net{flex:0 0 auto;font-size:17px;font-weight:650;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cmv-n{display:inline-grid;place-items:center;flex:0 0 auto;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#48484A;color:#fff;font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums}
+.cmv-net{font-weight:600}
+.cmv-net.hausse{color:#30D158}
+.cmv-net.baisse{color:#FF453A}
+.cmv-net.egal{color:#FF9F43}
+.cmv-coms{display:flex;flex-direction:column;gap:14px;min-width:0}
+.cmv-cf{display:flex;flex-direction:column;gap:10px;border-radius:12px}
+.cmv-cf .cm-c-rs{margin-left:36px}
+.cmv-cf.cmv-lit>.cm-c{animation:cmv-lit 2.4s ease-out}
+@keyframes cmv-lit{0%,40%{background:rgba(118,118,128,.28);box-shadow:0 0 0 6px rgba(118,118,128,.28)}100%{background:transparent;box-shadow:0 0 0 6px transparent}}
+.cmv-c-vide{margin:0;font-size:13px;color:var(--cm-mu)}
+.cmv-ajout{margin-top:0}
+html.v2 :is(#cm-gv .cmv-ajout input,#cmf#cmf#cmf#cmf#cmf){flex:1 1 auto;min-width:0;height:38px!important;min-height:0!important;border:0!important;
+  background:transparent!important;box-shadow:none!important;padding:0!important;border-radius:0!important;
+  font:400 14.5px var(--ap-font,-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif)!important;color:#fff!important;outline:none!important}
+html.v2 :is(#cm-gv .cmv-ajout input,#cmf#cmf#cmf#cmf#cmf):focus{background:transparent!important;box-shadow:none!important;border:0!important}
+html.v2 :is(#cm-gv .cmv-ajout input,#cmf#cmf#cmf#cmf#cmf)::placeholder{color:rgba(235,235,245,.42)!important}
+.cmv-pseudo{display:flex;align-items:center;flex-wrap:wrap;gap:10px;font-size:13px;color:var(--cm-mu)}
+.cmv-tous{align-self:flex-start;font-size:12.5px}
+.cmv-sr{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* les repères des trades sur le graphique (posés par cmvPlacer : au-dessus de leur entrée, en étages quand ils se touchent) */
+.cmv-mk{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden}
+.cmv-m{position:absolute;left:0;top:0;width:26px;height:26px;display:grid;place-items:center;padding:0;border:1.5px solid rgba(235,235,245,.24);border-radius:999px;
+  background:#2C2C2E;color:#fff;font-family:inherit;font-size:11.5px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;pointer-events:auto;cursor:pointer;
+  transition:background .15s,border-color .15s}
+.cmv-m[hidden]{display:none}
+.cmv-m::before{content:'';position:absolute;inset:-7px;border-radius:999px}
+.cmv-m:hover{background:#3A3A3C;border-color:rgba(235,235,245,.42)}
+.cmv-m.on{background:#636366;border-color:#AEAEB2}
+.cmv-m:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.cmv-m-n{position:absolute;top:-7px;right:-9px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#AEAEB2;color:#000;font-style:normal;font-size:10px;font-weight:700;line-height:16px;text-align:center}
+.cmv-m-n[hidden]{display:none}
+
+/* la liste des trades à choisir */
+.cmv-l{display:flex;flex-direction:column;flex:0 0 auto;min-width:0;max-height:220px;overflow:auto;border-radius:16px;background:rgba(118,118,128,.1)}
+.cmv-lh,.cmv-li{display:grid;grid-template-columns:40px 54px 84px minmax(0,1fr) 96px 46px;align-items:center;gap:8px;padding:0 14px;min-height:40px;font-size:13px}
+.cmv-lh{position:sticky;top:0;z-index:1;min-height:32px;font-size:11.5px;font-weight:600;color:var(--cm-mu2);background:#252527}
+.cmv-lb{display:flex;flex-direction:column}
+.cmv-li{width:100%;margin:0;border:0;border-top:1px solid var(--cm-ln);border-radius:0;background:transparent;color:rgba(235,235,245,.85);font-family:inherit;text-align:left;cursor:pointer;transition:background .15s}
+.cmv-li:first-child{border-top:0}
+.cmv-li:hover{background:rgba(118,118,128,.12)}
+.cmv-li.on{background:rgba(118,118,128,.26)}
+.cmv-li:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+.cmv-li>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cmv-lh>span:nth-child(5),.cmv-li>span:nth-child(5),.cmv-lh>span:nth-child(6){text-align:right}
+.cmv-nb{display:inline-flex;align-items:center;justify-content:flex-end;gap:4px;font-size:12px;color:var(--cm-mu)}
+.cmv-nb svg{width:13px;height:13px;stroke-width:2}
+.cmv-l-p{margin:0;padding:8px 14px;font-size:11.5px;color:var(--cm-mu2)}
+
+@media (max-width:980px){
+  .cmv-corps{grid-template-columns:minmax(0,1fr)}
+  .cmv-pan{max-height:none;overflow:visible}
+}
+@media (max-width:640px){
+  .cmv-voir{margin-left:0;height:40px}
+  .cmv-chip{height:28px}
+  .cmv-chip::before{content:'';position:absolute;inset:-6px 0}
+  .cmv-pan{padding:12px}
+  .cmv-sh>.cm-rond{width:40px;height:40px}
+  .cmv-lh,.cmv-li{grid-template-columns:34px 46px minmax(0,1fr) 84px 32px;gap:6px;padding:0 10px;font-size:12.5px;min-height:44px}
+  .cmv-lh{min-height:30px}
+  .cmv-lh>span:nth-child(4),.cmv-li>span:nth-child(4){display:none}
+  .cmv-m{width:28px;height:28px}
+}
+html.v2-calme .cmv-cf.cmv-lit>.cm-c{animation:none;background:rgba(118,118,128,.2)}
+@media (prefers-reduced-motion:reduce){.cmv-cf.cmv-lit>.cm-c{animation:none;background:rgba(118,118,128,.2)}}

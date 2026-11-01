@@ -121,7 +121,7 @@ async function notifRafraichir(){
   if(notif.charge||!currentUser||typeof getUserData!=='function'||!getUserData())return;
   if(ntfVueAdmin())return;
   notif.charge=true;
-  var ok=false, moi=currentUser.uid, O, mesComs={};
+  var ok=false, moi=currentUser.uid, O, mesComs={}, mesTr={};
   try{
     ok=await notifLire(); O=notif.ok||{};
     // Les commentaires neufs de mes publications : seulement ceux des autres (répondre sous sa propre publication ne se
@@ -130,7 +130,9 @@ async function notifRafraichir(){
     if(ok&&O.posts&&N0&&N0.init&&N0.posts){
       var aLire=(notif.posts||[]).filter(function(p){var a=N0.posts[p.id];return p.uid===moi&&a&&(p.nCom||0)>(a.c||0)}).slice(0,10);
       await Promise.all(aLire.map(function(p){var c=(p.nCom||0)-((N0.posts[p.id]||{}).c||0);
-        return ntfComsRecents(p.id,Math.min(c,20)).then(function(L){mesComs[p.id]=L.filter(function(x){return x.uid===moi}).length}).catch(function(){})}));
+        return ntfComsRecents(p.id,Math.min(c,20)).then(function(L){mesComs[p.id]=L.filter(function(x){return x.uid===moi}).length;
+          // les annotations d'une revue (outils/communaute/revues.js) : le trade annoté est nommé
+          if(typeof cmvNtfTrades==='function')mesTr[p.id]=cmvNtfTrades(L,moi)}).catch(function(){})}));
     }
   }finally{notif.charge=false}
   if(!ok||!currentUser||currentUser.uid!==moi||ntfVueAdmin())return;   // déconnecté (ou la vue d'un membre ouverte) pendant la lecture
@@ -167,7 +169,7 @@ async function notifRafraichir(){
         if(nv.length)neuf.push({id:'r-'+p.id+'-'+now,t:'respect',pid:p.id,uids:nv.slice(0,5),n:nv.length,ex:notifExtrait(p),ts:now});
         var c=(p.nCom||0)-(a.c||0);
         if(c>0&&mesComs[p.id])c=Math.max(0,c-mesComs[p.id]);
-        if(c>0)neuf.push({id:'c-'+p.id+'-'+now,t:'com',pid:p.id,n:c,ex:notifExtrait(p),ts:now});
+        if(c>0){var nc={id:'c-'+p.id+'-'+now,t:'com',pid:p.id,n:c,ex:notifExtrait(p),ts:now};if(mesTr[p.id]&&mesTr[p.id].length)nc.tr=mesTr[p.id].slice(0,c);neuf.push(nc)}
         N.posts[p.id]={v:v,c:p.nCom||0};
       });
       // notifs.posts n'est jamais compressé (outils/sauvegarde/) : une publication effacée en sort (seulement quand ses
@@ -255,7 +257,9 @@ function ntfContenu(x){
   else if(x.t==='dem'){C.t='Demande d’abonnement';C.b='<b>'+esc(notifNom(x.uid))+'</b> demande à te suivre.';C.a=['profil',x.uid]}
   else if(x.t==='respect'){var n0=notifNom((x.uids||[])[0]);C.t='Like';
     C.b='<b>'+esc(n0)+'</b>'+(x.n>1?' et '+(x.n-1)+' autre'+(x.n>2?'s':''):'')+' '+(x.n>1?'ont':'a')+' liké « '+esc(ntfEx(x.ex))+' ».';C.a=['post',x.pid]}
-  else if(x.t==='com'){C.t='Commentaire';C.b=(x.n>1?x.n+' nouveaux commentaires':'Un nouveau commentaire')+' sur « '+esc(ntfEx(x.ex))+' ».';C.a=['post',x.pid]}
+  else if(x.t==='com'){C.t='Commentaire';C.b=(x.n>1?x.n+' nouveaux commentaires':'Un nouveau commentaire')+' sur « '+esc(ntfEx(x.ex))+' ».';C.a=['post',x.pid];
+    // une annotation d'une revue (revues.js) : le trade est nommé, le clic ouvre la revue sur lui
+    var T=x.tr&&typeof cmvNtfTexte==='function'?cmvNtfTexte(x,esc(ntfEx(x.ex))):null;if(T){C.b=T.b;C.a=T.a}}
   else if(x.t==='signal'){C.t='Signalement';C.b=(x.n>1?x.n+' nouveaux signalements':'Un nouveau signalement')+' à examiner.';C.a=['admin']}
   else if(x.t==='news-jour'){C.t='Jour d’annonces';C.b='Aujourd’hui : '+ntfAnnoncesTxt(x.ev)+'. Pense à la règle news de tes firmes.';C.a=['trading']}
   else if(x.t==='news-demain'){C.t=(x.jour||'Demain')+', jour d’annonces';C.b=(x.jour||'Demain')+' : '+ntfAnnoncesTxt(x.ev)+'.';C.a=['trading']}

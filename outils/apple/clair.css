@@ -379,3 +379,10 @@ html.v2.clair .cm-unes-bu{color:#FFFFFF}
 html.v2.clair .cm-unes-bu.hausse{background:#248A3D}
 html.v2.clair .cm-unes-bu.baisse{background:#D70015}
 html.v2.clair .cm-unes-bu.egal{background:#C93400}
+
+/* Les revues annotées de la Communauté (outils/communaute/revues.css) : le net d'un trade aux variantes accessibles d'Apple
+   (comme la bulle du résultat du rejeu), la pastille des annotations d'un repère en gris foncé au chiffre blanc. */
+html.v2.clair .cmv-net.hausse{color:#248A3D}
+html.v2.clair .cmv-net.baisse{color:#D70015}
+html.v2.clair .cmv-net.egal{color:#C93400}
+html.v2.clair .cmv-m-n{background:#636366;color:#FFFFFF}

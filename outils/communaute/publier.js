@@ -1637,6 +1637,7 @@ async function sfPublier(){
   if(I.length>1)plus.ni=I.length;
   if(s){plus.type='seance';plus.s=sfPourFirestore(s)}
   if(g)plus.g=g; if(pay)plus.pay=pay; if(chal)plus.chal=chal; if(ev)plus.ev=ev; if(sd)plus.sd=sd; if(bil)plus.bil=bil;
+  if(typeof cmvPublierPlus==='function')cmvPublierPlus(plus,g);   // « Revue demandée » (revues.js)
   // Les traders tagués (@pseudo, mentions.js) : ils sont prévenus.
   var men=typeof cmnUids==='function'?cmnUids(texte):[];
   if(men.length)plus.men=men;

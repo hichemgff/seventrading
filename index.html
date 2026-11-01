@@ -28246,6 +28246,129 @@ html.v2-calme :is(.ps-sw-t,.ps-sw-t>i,.psc-chev,button.ps-ob-ap>.ps-ap){transiti
 @media (max-width:640px){.cmn-o{min-height:48px}}
 html.v2-calme .cmn-pop,html.v2-calme .cmn-vise{animation:none!important}
 @media (prefers-reduced-motion:reduce){.cmn-pop,.cmn-vise{animation:none!important}}
+/* ═══ LES REVUES ANNOTÉES (revues.js, préfixe cmv) ═══
+   Au style d'Apple : les repères des trades en capsules de verre grises numérotées, la pastille du nombre d'annotations en
+   gris clair ; un long ou un short en pastille grise (ni gain ni perte) ; le vert et le rouge pour le net d'un trade seul. */
+
+/* ── Sous la séance publiée ── */
+.cmv-cta{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin-top:12px;min-width:0}
+.cm-g>.cmv-cta{margin:12px 16px 2px}
+.cmv-rv{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;background:#2C2C2E;background:light-dark(#E5E5EA,#2C2C2E);color:rgba(235,235,245,.92);color:light-dark(rgba(29,29,31,.92),rgba(235,235,245,.92));font-size:12.5px;font-weight:600;white-space:nowrap}
+.cmv-rv svg{width:13px;height:13px;stroke-width:2}
+.cmv-cn{display:inline-flex;align-items:center;gap:5px;min-width:0;font-size:12.5px;color:var(--cm-mu)}
+.cmv-cn:empty{display:none}
+.cmv-cn svg{flex:0 0 auto;width:14px;height:14px;stroke-width:2}
+.cmv-voir{margin-left:auto;height:36px}
+.cmv-voir svg,.cmv-gv-b svg{width:15px;height:15px}
+.cm-gv-c.cmv .cmv-gv-b{display:none}
+
+/* ── Dans les commentaires : la pastille du trade ── */
+.cmv-chip{position:relative;display:inline-flex;align-items:center;gap:6px;max-width:100%;height:26px;margin:0 0 5px;padding:0 9px 0 3px;border:0;border-radius:999px;
+  background:rgba(118,118,128,.18);background:light-dark(rgba(118,118,128,.099),rgba(118,118,128,.18));color:rgba(235,235,245,.92);color:light-dark(rgba(29,29,31,.92),rgba(235,235,245,.92));font-family:inherit;font-size:12px;font-weight:600;line-height:1;cursor:pointer;transition:background .15s}
+.cmv-chip>span:not(.cmv-chip-n){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmv-chip:hover{background:rgba(118,118,128,.28);background:light-dark(rgba(118,118,128,.154),rgba(118,118,128,.28))}
+.cmv-chip:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.cmv-chip-n{flex:0 0 auto;display:grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#48484A;background:light-dark(#C7C7CC,#48484A);color:#fff;color:light-dark(#1D1D1F,#fff);font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}
+.cmv-chip svg.cmv-chip-f{flex:0 0 auto;width:11px;height:11px;stroke-width:2.4;opacity:.6}
+.cmv-ap{color:var(--cm-mu);font-size:12.5px;font-weight:600;white-space:nowrap}
+
+/* ── Le Fil, section Séances : Toutes · Revue demandée ── */
+.cmv-f-n{display:inline-grid;place-items:center;min-width:18px;height:18px;margin-left:6px;padding:0 5px;border-radius:999px;background:rgba(118,118,128,.32);background:light-dark(rgba(118,118,128,.176),rgba(118,118,128,.32));font-style:normal;font-size:11px;font-weight:600;font-variant-numeric:tabular-nums}
+
+/* ── Le compositeur et l'en-tête de la revue : l'interrupteur ── */
+.cmv-sw{margin-top:12px;padding:11px 14px;border-radius:14px;background:rgba(118,118,128,.12);background:light-dark(rgba(118,118,128,.066),rgba(118,118,128,.12))}
+.cmv-sw .cm-sw-tx b{font-size:14px;font-weight:600;color:#fff;color:light-dark(#1D1D1F,#fff)}
+.cmv-sw .cm-sw-tx em{font-style:normal;font-size:12.5px;line-height:1.35;color:var(--cm-mu)}
+
+/* ── La revue : le graphique en grand, le panneau, la liste ── */
+.cm-gv-c.cmv{width:min(1320px,100%)}
+.cmv-corps{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:12px;align-items:start;min-width:0;flex:0 0 auto}
+.cmv-corps>.cm-gv-sg{min-width:0}
+.cmv-pan{display:flex;flex-direction:column;gap:12px;min-width:0;padding:14px;border-radius:18px;background:rgba(118,118,128,.1);background:light-dark(rgba(118,118,128,.055),rgba(118,118,128,.1));
+  max-height:calc(clamp(300px,calc(100dvh - 420px),640px) + 34px);overflow:auto;overscroll-behavior:contain}
+.cmv-tete{display:flex;flex-direction:column;gap:6px}
+.cmv-tete .cmv-sw{margin-top:4px;padding:9px 12px}
+.cmv-tete-t{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px}
+.cmv-tete-t>b{font-size:16px;font-weight:650;letter-spacing:-.01em;color:#fff;color:light-dark(#1D1D1F,#fff)}
+.cmv-tete p{margin:0;font-size:12.5px;line-height:1.4;color:var(--cm-mu)}
+.cmv-sel{display:flex;flex-direction:column;gap:12px;min-width:0;padding-top:12px;border-top:1px solid var(--cm-ln)}
+.cmv-vide{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 8px;text-align:center;font-size:13px;line-height:1.4;color:var(--cm-mu)}
+.cmv-vide svg{width:26px;height:26px;stroke-width:1.6;color:var(--cm-mu2)}
+.cmv-vide b{font-size:15px;font-weight:600;color:#fff;color:light-dark(#1D1D1F,#fff)}
+.cmv-sh{display:flex;align-items:center;gap:8px;min-width:0}
+.cmv-sh>.cm-rond{flex:0 0 auto}
+.cmv-sh>.cm-rond:disabled{opacity:.35}
+.cmv-sh-t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px}
+.cmv-sh-t>b{display:flex;align-items:center;gap:7px;min-width:0;font-size:15px;font-weight:650;color:#fff;color:light-dark(#1D1D1F,#fff);white-space:nowrap}
+.cmv-sh-t>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--cm-mu);font-variant-numeric:tabular-nums}
+.cmv-sh>.cmv-net{flex:0 0 auto;font-size:17px;font-weight:650;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cmv-n{display:inline-grid;place-items:center;flex:0 0 auto;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#48484A;background:light-dark(#C7C7CC,#48484A);color:#fff;color:light-dark(#1D1D1F,#fff);font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums}
+.cmv-net{font-weight:600}
+.cmv-net.hausse{color:#30D158;color:light-dark(#248A3D,#30D158)}
+.cmv-net.baisse{color:#FF453A;color:light-dark(#D70015,#FF453A)}
+.cmv-net.egal{color:#FF9F43;color:light-dark(#C93400,#FF9F43)}
+.cmv-coms{display:flex;flex-direction:column;gap:14px;min-width:0}
+.cmv-cf{display:flex;flex-direction:column;gap:10px;border-radius:12px}
+.cmv-cf .cm-c-rs{margin-left:36px}
+.cmv-cf.cmv-lit>.cm-c{animation:cmv-lit 2.4s ease-out}
+@keyframes cmv-lit{0%,40%{background:rgba(118,118,128,.28);background:light-dark(rgba(118,118,128,.154),rgba(118,118,128,.28));box-shadow:0 0 0 6px rgba(118,118,128,.28);box-shadow:0 0 0 6px light-dark(rgba(118,118,128,.14),rgba(118,118,128,.28))}100%{background:transparent;box-shadow:0 0 0 6px transparent}}
+.cmv-c-vide{margin:0;font-size:13px;color:var(--cm-mu)}
+.cmv-ajout{margin-top:0}
+html.v2 :is(#cm-gv .cmv-ajout input,#cmf#cmf#cmf#cmf#cmf){flex:1 1 auto;min-width:0;height:38px!important;min-height:0!important;border:0!important;
+  background:transparent!important;box-shadow:none!important;padding:0!important;border-radius:0!important;
+  font:400 14.5px var(--ap-font,-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif)!important;color:#fff!important;color:light-dark(#1D1D1F,#fff)!important;outline:none!important}
+html.v2 :is(#cm-gv .cmv-ajout input,#cmf#cmf#cmf#cmf#cmf):focus{background:transparent!important;box-shadow:none!important;border:0!important}
+html.v2 :is(#cm-gv .cmv-ajout input,#cmf#cmf#cmf#cmf#cmf)::placeholder{color:rgba(235,235,245,.42)!important;color:light-dark(rgba(60,60,67,.654),rgba(235,235,245,.42))!important}
+.cmv-pseudo{display:flex;align-items:center;flex-wrap:wrap;gap:10px;font-size:13px;color:var(--cm-mu)}
+.cmv-tous{align-self:flex-start;font-size:12.5px}
+.cmv-sr{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* les repères des trades sur le graphique (posés par cmvPlacer : au-dessus de leur entrée, en étages quand ils se touchent) */
+.cmv-mk{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden}
+.cmv-m{position:absolute;left:0;top:0;width:26px;height:26px;display:grid;place-items:center;padding:0;border:1.5px solid rgba(235,235,245,.24);border:1.5px solid light-dark(rgba(0,0,0,.18),rgba(235,235,245,.24));border-radius:999px;
+  background:#2C2C2E;background:light-dark(#E5E5EA,#2C2C2E);color:#fff;color:light-dark(#1D1D1F,#fff);font-family:inherit;font-size:11.5px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;pointer-events:auto;cursor:pointer;
+  transition:background .15s,border-color .15s}
+.cmv-m[hidden]{display:none}
+.cmv-m::before{content:'';position:absolute;inset:-7px;border-radius:999px}
+.cmv-m:hover{background:#3A3A3C;background:light-dark(#D1D1D6,#3A3A3C);border-color:rgba(235,235,245,.42);border-color:light-dark(rgba(0,0,0,.315),rgba(235,235,245,.42))}
+.cmv-m.on{background:#636366;background:light-dark(#AEAEB2,#636366);border-color:#AEAEB2}
+.cmv-m:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.cmv-m-n{position:absolute;top:-7px;right:-9px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#AEAEB2;color:#000;font-style:normal;font-size:10px;font-weight:700;line-height:16px;text-align:center}
+.cmv-m-n[hidden]{display:none}
+
+/* la liste des trades à choisir */
+.cmv-l{display:flex;flex-direction:column;flex:0 0 auto;min-width:0;max-height:220px;overflow:auto;border-radius:16px;background:rgba(118,118,128,.1);background:light-dark(rgba(118,118,128,.055),rgba(118,118,128,.1))}
+.cmv-lh,.cmv-li{display:grid;grid-template-columns:40px 54px 84px minmax(0,1fr) 96px 46px;align-items:center;gap:8px;padding:0 14px;min-height:40px;font-size:13px}
+.cmv-lh{position:sticky;top:0;z-index:1;min-height:32px;font-size:11.5px;font-weight:600;color:var(--cm-mu2);background:#252527;background:light-dark(#F2F2F5,#252527)}
+.cmv-lb{display:flex;flex-direction:column}
+.cmv-li{width:100%;margin:0;border:0;border-top:1px solid var(--cm-ln);border-radius:0;background:transparent;color:rgba(235,235,245,.85);color:light-dark(rgba(60,60,67,.92),rgba(235,235,245,.85));font-family:inherit;text-align:left;cursor:pointer;transition:background .15s}
+.cmv-li:first-child{border-top:0}
+.cmv-li:hover{background:rgba(118,118,128,.12);background:light-dark(rgba(118,118,128,.066),rgba(118,118,128,.12))}
+.cmv-li.on{background:rgba(118,118,128,.26);background:light-dark(rgba(118,118,128,.143),rgba(118,118,128,.26))}
+.cmv-li:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+.cmv-li>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cmv-lh>span:nth-child(5),.cmv-li>span:nth-child(5),.cmv-lh>span:nth-child(6){text-align:right}
+.cmv-nb{display:inline-flex;align-items:center;justify-content:flex-end;gap:4px;font-size:12px;color:var(--cm-mu)}
+.cmv-nb svg{width:13px;height:13px;stroke-width:2}
+.cmv-l-p{margin:0;padding:8px 14px;font-size:11.5px;color:var(--cm-mu2)}
+
+@media (max-width:980px){
+  .cmv-corps{grid-template-columns:minmax(0,1fr)}
+  .cmv-pan{max-height:none;overflow:visible}
+}
+@media (max-width:640px){
+  .cmv-voir{margin-left:0;height:40px}
+  .cmv-chip{height:28px}
+  .cmv-chip::before{content:'';position:absolute;inset:-6px 0}
+  .cmv-pan{padding:12px}
+  .cmv-sh>.cm-rond{width:40px;height:40px}
+  .cmv-lh,.cmv-li{grid-template-columns:34px 46px minmax(0,1fr) 84px 32px;gap:6px;padding:0 10px;font-size:12.5px;min-height:44px}
+  .cmv-lh{min-height:30px}
+  .cmv-lh>span:nth-child(4),.cmv-li>span:nth-child(4){display:none}
+  .cmv-m{width:28px;height:28px}
+}
+html.v2-calme .cmv-cf.cmv-lit>.cm-c{animation:none;background:rgba(118,118,128,.2);background:light-dark(rgba(118,118,128,.11),rgba(118,118,128,.2))}
+@media (prefers-reduced-motion:reduce){.cmv-cf.cmv-lit>.cm-c{animation:none;background:rgba(118,118,128,.2);background:light-dark(rgba(118,118,128,.11),rgba(118,118,128,.2))}}
 /* ═══ MINOTOR — LES COMPTES : Challenges · Financés · Live (outils/comptes/comptes.js) ═══
    Au style d'Apple (choix de l'utilisateur, 13 octobre 2026) : le verre sombre des cartes, sans liseré, sans lueur,
    sans bordure verte ni mot géant à l'intérieur ; le vert et le rouge ne disent qu'un gain et une perte (la phase n'est
@@ -41378,6 +41501,13 @@ html.v2.clair .cm-unes-bu{color:#FFFFFF}
 html.v2.clair .cm-unes-bu.hausse{background:#248A3D}
 html.v2.clair .cm-unes-bu.baisse{background:#D70015}
 html.v2.clair .cm-unes-bu.egal{background:#C93400}
+
+/* Les revues annotées de la Communauté (outils/communaute/revues.css) : le net d'un trade aux variantes accessibles d'Apple
+   (comme la bulle du résultat du rejeu), la pastille des annotations d'un repère en gris foncé au chiffre blanc. */
+html.v2.clair .cmv-net.hausse{color:#248A3D}
+html.v2.clair .cmv-net.baisse{color:#D70015}
+html.v2.clair .cmv-net.egal{color:#C93400}
+html.v2.clair .cmv-m-n{background:#636366;color:#FFFFFF}
 </style>
 <!--/JD-CLAIR-->
 </head>
@@ -70290,7 +70420,7 @@ async function notifRafraichir(){
   if(notif.charge||!currentUser||typeof getUserData!=='function'||!getUserData())return;
   if(ntfVueAdmin())return;
   notif.charge=true;
-  var ok=false, moi=currentUser.uid, O, mesComs={};
+  var ok=false, moi=currentUser.uid, O, mesComs={}, mesTr={};
   try{
     ok=await notifLire(); O=notif.ok||{};
     // Les commentaires neufs de mes publications : seulement ceux des autres (répondre sous sa propre publication ne se
@@ -70299,7 +70429,9 @@ async function notifRafraichir(){
     if(ok&&O.posts&&N0&&N0.init&&N0.posts){
       var aLire=(notif.posts||[]).filter(function(p){var a=N0.posts[p.id];return p.uid===moi&&a&&(p.nCom||0)>(a.c||0)}).slice(0,10);
       await Promise.all(aLire.map(function(p){var c=(p.nCom||0)-((N0.posts[p.id]||{}).c||0);
-        return ntfComsRecents(p.id,Math.min(c,20)).then(function(L){mesComs[p.id]=L.filter(function(x){return x.uid===moi}).length}).catch(function(){})}));
+        return ntfComsRecents(p.id,Math.min(c,20)).then(function(L){mesComs[p.id]=L.filter(function(x){return x.uid===moi}).length;
+          // les annotations d'une revue (outils/communaute/revues.js) : le trade annoté est nommé
+          if(typeof cmvNtfTrades==='function')mesTr[p.id]=cmvNtfTrades(L,moi)}).catch(function(){})}));
     }
   }finally{notif.charge=false}
   if(!ok||!currentUser||currentUser.uid!==moi||ntfVueAdmin())return;   // déconnecté (ou la vue d'un membre ouverte) pendant la lecture
@@ -70336,7 +70468,7 @@ async function notifRafraichir(){
         if(nv.length)neuf.push({id:'r-'+p.id+'-'+now,t:'respect',pid:p.id,uids:nv.slice(0,5),n:nv.length,ex:notifExtrait(p),ts:now});
         var c=(p.nCom||0)-(a.c||0);
         if(c>0&&mesComs[p.id])c=Math.max(0,c-mesComs[p.id]);
-        if(c>0)neuf.push({id:'c-'+p.id+'-'+now,t:'com',pid:p.id,n:c,ex:notifExtrait(p),ts:now});
+        if(c>0){var nc={id:'c-'+p.id+'-'+now,t:'com',pid:p.id,n:c,ex:notifExtrait(p),ts:now};if(mesTr[p.id]&&mesTr[p.id].length)nc.tr=mesTr[p.id].slice(0,c);neuf.push(nc)}
         N.posts[p.id]={v:v,c:p.nCom||0};
       });
       // notifs.posts n'est jamais compressé (outils/sauvegarde/) : une publication effacée en sort (seulement quand ses
@@ -70424,7 +70556,9 @@ function ntfContenu(x){
   else if(x.t==='dem'){C.t='Demande d’abonnement';C.b='<b>'+esc(notifNom(x.uid))+'</b> demande à te suivre.';C.a=['profil',x.uid]}
   else if(x.t==='respect'){var n0=notifNom((x.uids||[])[0]);C.t='Like';
     C.b='<b>'+esc(n0)+'</b>'+(x.n>1?' et '+(x.n-1)+' autre'+(x.n>2?'s':''):'')+' '+(x.n>1?'ont':'a')+' liké « '+esc(ntfEx(x.ex))+' ».';C.a=['post',x.pid]}
-  else if(x.t==='com'){C.t='Commentaire';C.b=(x.n>1?x.n+' nouveaux commentaires':'Un nouveau commentaire')+' sur « '+esc(ntfEx(x.ex))+' ».';C.a=['post',x.pid]}
+  else if(x.t==='com'){C.t='Commentaire';C.b=(x.n>1?x.n+' nouveaux commentaires':'Un nouveau commentaire')+' sur « '+esc(ntfEx(x.ex))+' ».';C.a=['post',x.pid];
+    // une annotation d'une revue (revues.js) : le trade est nommé, le clic ouvre la revue sur lui
+    var T=x.tr&&typeof cmvNtfTexte==='function'?cmvNtfTexte(x,esc(ntfEx(x.ex))):null;if(T){C.b=T.b;C.a=T.a}}
   else if(x.t==='signal'){C.t='Signalement';C.b=(x.n>1?x.n+' nouveaux signalements':'Un nouveau signalement')+' à examiner.';C.a=['admin']}
   else if(x.t==='news-jour'){C.t='Jour d’annonces';C.b='Aujourd’hui : '+ntfAnnoncesTxt(x.ev)+'. Pense à la règle news de tes firmes.';C.a=['trading']}
   else if(x.t==='news-demain'){C.t=(x.jour||'Demain')+', jour d’annonces';C.b=(x.jour||'Demain')+' : '+ntfAnnoncesTxt(x.ev)+'.';C.a=['trading']}
@@ -110078,6 +110212,7 @@ async function sfPublier(){
   if(I.length>1)plus.ni=I.length;
   if(s){plus.type='seance';plus.s=sfPourFirestore(s)}
   if(g)plus.g=g; if(pay)plus.pay=pay; if(chal)plus.chal=chal; if(ev)plus.ev=ev; if(sd)plus.sd=sd; if(bil)plus.bil=bil;
+  if(typeof cmvPublierPlus==='function')cmvPublierPlus(plus,g);   // « Revue demandée » (revues.js)
   // Les traders tagués (@pseudo, mentions.js) : ils sont prévenus.
   var men=typeof cmnUids==='function'?cmnUids(texte):[];
   if(men.length)plus.men=men;
@@ -120108,6 +120243,667 @@ function cmnVoirCom(pid,cid){
   if(!el){var b=document.querySelector('#cm-pv.on .cm-voir-coms, #cm-pv.on [onclick*="sfComs"]');if(b&&!cmnVoirCom.k){cmnVoirCom.k=1;b.click();setTimeout(function(){cmnVoirCom.k=0;cmnVoirCom(pid,cid)},700)}return}
   el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.remove('cmn-vise');void el.offsetWidth;el.classList.add('cmn-vise');
 }
+/* ═══ LES REVUES ANNOTÉES (1er novembre 2026, demande de l'utilisateur : « Des revues annotées : un trader partage sa séance, un
+   autre la commente sur le graphique, trade par trade. ») ═══
+   Préfixe cmv, état CMV. Rien de neuf dans Firestore hors d'un champ :
+   · une annotation est un commentaire de la publication (posts/{pid}/comments/{cid}) ancré à un trade : `tr` = le numéro du
+     trade (1 = le premier du graphique publié, l'ordre des entrées — celui des Replays et du rejeu). Si une règle venait à
+     refuser le champ, il part dans l'enveloppe du texte, comme `re` (SF_MARQUE puis {"tr":3} ou {"re":"…","tr":3}) : la
+     version d'avant le lit comme un commentaire (elle coupe le texte à la marque et ne lit que `re`) ;
+   · une réponse à une annotation est une réponse (`re`) qui porte aussi le trade (la notification de l'auteur le nomme) ;
+   · « Revue demandée » : `rv:1` sur la publication quand elle part (la règle de création ne limite pas ses champs ; refusé, il
+     part dans l'enveloppe avec le reste), puis le vote de l'auteur sur sa propre publication (`votes.<auteur>.rv` = 1 ou 0,
+     écrit par cmVoter : la règle qui laisse chacun écrire sa clé du vote le laisse passer, aucune règle de plus) — le vote de
+     l'auteur l'emporte sur la publication.
+   À l'écran :
+   · sur une séance publiée qui a son graphique et ses trades, « Revoir trade par trade » (sous ses chiffres) ouvre le
+     graphique en grand (#cm-gv, cmGOuvrir) en mode revue : les trades y sont des repères numérotés (des boutons posés sur le
+     graphique, suivis au zoom et au défilement), la liste des trades devient une liste à choisir, et à droite (dessous au
+     téléphone) le trade choisi, ses annotations et le champ pour la sienne ;
+   · une annotation se voit en pastille sur son repère (leur nombre) et dans la liste des commentaires (« Trade n°3 · Long ·
+     14:32 », un clic ouvre la revue sur ce trade, l'annotation éclairée) ; on y répond, on la like, on la retire comme un
+     commentaire (les fonctions de fil.js) ;
+   · « Revue demandée » sur la séance dans le Fil ; dans la section Séances, « Toutes · Revue demandée » (#communaute/revues) ;
+     la revue ouverte a son adresse (#communaute/revue/<pid>) ; la cloche nomme le trade annoté (barre.js, cmvNtfTrades /
+     cmvNtfTexte) et y mène.
+   Jamais un conseil rédigé par Minotor : ce sont les traders qui écrivent. Un long ou un short n'est ni un gain ni une perte
+   (gris) ; le vert et le rouge pour le net d'un trade seulement. */
+var CMV={pid:null,k:0,re:null,lit:null,compo:false,f:'tout',G:null,ro:null,raf:0,ouvre:false};
+
+/* ── Ce qu'une publication permet ── */
+// Le graphique d'une séance publiée, avec ses trades (pas un repartage).
+function cmvG(p){
+  if(!p||typeof cmEnv!=='function')return null;
+  var E=cmEnv(p); if(E.rp)return null;
+  return E.g&&Array.isArray(E.g.t)&&E.g.t.length?E.g:null;
+}
+function cmvOk(p){return !!cmvG(p)}
+// Revue demandée : le vote de l'auteur sur sa publication l'emporte (il l'a demandée ou retirée après), sinon la publication.
+function cmvRv(p){
+  if(!cmvOk(p))return false;
+  var v=(p.votes||{})[p.uid];
+  if(v&&typeof v==='object'&&v.rv!=null)return !!Number(v.rv);
+  return !!Number(cmEnv(p).rv);
+}
+// Le numéro du trade d'un commentaire (1 à 80), sinon null.
+function cmvTr(c){var n=Number(c&&c.tr);return n>=1&&n<=200&&n===Math.floor(n)?n:null}
+// L'heure de Paris d'une heure du relevé (le fuseau du trader, g.tz).
+function cmvHM(g,hms){
+  try{
+    var tz=(typeof SC_TZ==='object'&&SC_TZ[g.tz])||'Europe/Paris', e=sgUtc(String(g.iso).slice(0,10),hms,tz);
+    if(isFinite(e))return new Date(e*1000).toLocaleTimeString('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+  }catch(_){}
+  return String(hms||'').slice(0,5);
+}
+var CMV_TR=new WeakMap();
+// Les trades du graphique publié, numérotés : {k, sens, qty, ent, sor, net, hm (entrée, Paris), hs (sortie)}.
+function cmvTrades(p){
+  var g=cmvG(p); if(!g)return [];
+  var c=CMV_TR.get(g); if(c)return c;
+  c=cmGTrades(g).map(function(t,i){return Object.assign(t,{k:i+1,hm:cmvHM(g,t.t0),hs:t.t1?cmvHM(g,t.t1):''})});
+  CMV_TR.set(g,c); return c;
+}
+function cmvTrade(p,k){return cmvTrades(p)[k-1]||null}
+function cmvSens(t){return t.sens==='S'?'Short':'Long'}
+function cmvNom(t){return 'Trade n°'+t.k+' · '+cmvSens(t)+' · '+t.hm}
+function cmvTon(v){return v>0?'hausse':v<0?'baisse':'egal'}
+// Les annotations d'une publication (les commentaires du haut du fil ancrés à un trade), d'un trade si k est donné.
+function cmvAnnots(pid,k){
+  return ((CM.coms||{})[pid]||[]).filter(function(c){return cmvTr(c)&&!c.re&&(k==null||c.tr===k)});
+}
+function cmvParTrade(pid){var n={};cmvAnnots(pid).forEach(function(c){n[c.tr]=(n[c.tr]||0)+1});return n}
+function cmvMoi(){return typeof sfMoi==='function'?sfMoi():(currentUser&&currentUser.uid)}
+
+/* ── Lire un commentaire : le trade, du champ ou de l'enveloppe ── */
+(function(){
+  var oL=window.cmComLire;
+  // La lecture d'avant (fil.js, la version en production avant ce module) : revues.mjs y passe une annotation.
+  window.cmvComLireAvant=oL;
+  if(typeof oL==='function')window.cmComLire=function(x){
+    var t=String(x&&x.texte||''), i=t.indexOf(SF_MARQUE), tr=x&&x.tr;
+    if(i>=0&&tr==null){try{var e=JSON.parse(t.slice(i+SF_MARQUE.length));if(e&&e.tr!=null)tr=e.tr}catch(_){}}
+    var c=oL(x), n=cmvTr({tr:tr});
+    if(n)c.tr=n;else delete c.tr;
+    return c;
+  };
+  // Le vote garde « rv » (la revue demandée par l'auteur) quand il change pour autre chose (un like, une note…).
+  var oV=window.cmVote, oO=window.cmVoteObj;
+  if(typeof oV==='function')window.cmVote=function(p,u){
+    var r=oV.apply(this,arguments), v=(p&&p.votes||{})[u||cmvMoi()];
+    if(v&&typeof v==='object'&&v.rv!=null)r.rv=Number(v.rv)?1:0;
+    return r;
+  };
+  if(typeof oO==='function')window.cmVoteObj=function(v){
+    var o=oO.apply(this,arguments);
+    if(v&&v.rv!=null)o.rv=Number(v.rv)?1:0;
+    return o;
+  };
+  // La publication porte « rv » au premier niveau (ou dans l'enveloppe, que cmEnv relit déjà).
+  var oE=window.cmEnv;
+  if(typeof oE==='function')window.cmEnv=function(p){
+    var E=oE.apply(this,arguments);
+    if(p&&typeof p==='object'&&p.rv!=null&&E.rv==null)E.rv=p.rv;
+    return E;
+  };
+})();
+
+/* ── Dans la liste des commentaires : « Trade n°3 · Long · 14:32 » ── */
+function cmvChipHTML(pid,c,t){
+  return '<button type="button" class="cmv-chip" onclick="event.stopPropagation();cmvOuvrir(\''+esc(pid)+'\','+t.k+',\''+esc(c.id)+'\')" aria-label="'+esc(cmvNom(t))+' : voir l’annotation sur le graphique">'
+    +'<span class="cmv-chip-n" aria-hidden="true">'+t.k+'</span><span>'+esc(cmvNom(t))+'</span>'+cmI('droite','cmv-chip-f')+'</button>';
+}
+(function(){
+  var oH=window.cmComHTML;
+  if(typeof oH==='function')window.cmComHTML=function(pid,c,o){
+    var h=oH.apply(this,arguments); o=o||{};
+    var k=cmvTr(c); if(!k||c.re||o.cmv)return h;
+    var p=socPost(pid), t=p&&cmvTrade(p,k); if(!t)return h;
+    if(o.ap)return h.replace(/<\/p>/,' <span class="cmv-ap">· Trade n°'+k+'</span></p>');
+    return h.replace(/(<div class="cm-c-b"[^>]*>)/,'$1'+cmvChipHTML(pid,c,t));
+  };
+  // Les commentaires redessinés (un ajout, un retrait, la lecture) ou un commentaire liké : la revue ouverte suit, et le nombre
+  // d'annotations sous la séance.
+  var oR=window.cmComsRendre, oM=window.cmComMaj;
+  if(typeof oR==='function')window.cmComsRendre=function(pid){var r=oR.apply(this,arguments);try{cmvMaj(pid)}catch(e){console.error('revues :',e)}return r};
+  if(typeof oM==='function')window.cmComMaj=function(pid){var r=oM.apply(this,arguments);try{cmvMaj(pid)}catch(e){console.error('revues :',e)}return r};
+})();
+
+/* ── Sous la séance, dans le Fil : « Revue demandée », le nombre d'annotations, « Revoir trade par trade » ── */
+function cmvNbHTML(pid){
+  var L=(CM.coms||{})[pid]; if(!L)return '';
+  var n=cmvAnnots(pid).length; if(!n)return '';
+  var nt=Object.keys(cmvParTrade(pid)).length;
+  return cmI('bulle')+'<span>'+cmPl(n,'annotation')+(nt>1?' sur '+nt+' trades':'')+'</span>';
+}
+function cmvCtaHTML(p){
+  var P=esc(p.id), rv=cmvRv(p);
+  return '<div class="cmv-cta" data-cmv-cta="'+P+'">'
+    +(rv?'<span class="cmv-rv" data-tip="'+(p.uid===cmvMoi()?'Tu as demandé une revue : les traders peuvent annoter tes trades':'L’auteur demande une revue : annote ses trades')+'">'+cmI('crayon')+'Revue demandée</span>':'')
+    +'<span class="cmv-cn" data-cmv-n="'+P+'">'+cmvNbHTML(p.id)+'</span>'
+    +'<button type="button" class="cm-btn cmv-voir" onclick="event.stopPropagation();cmvOuvrir(\''+P+'\')" ondblclick="event.stopPropagation()">'+cmI('loupe')+'Revoir trade par trade</button>'
+  +'</div>';
+}
+(function(){
+  var oG=window.cmGrapheHTML;
+  if(typeof oG==='function')window.cmGrapheHTML=function(p,o){
+    var h=oG.apply(this,arguments); o=o||{};
+    if(!h||o.mini||!p||!p.id||p.id==='compo'||!cmvOk(p))return h;
+    return h.replace(/<\/div>$/,cmvCtaHTML(p)+'</div>');
+  };
+  // Le menu ⋯ de sa propre séance : « Demander une revue » / « Ne plus demander de revue ».
+  var oP=window.sfPostHTML;
+  if(typeof oP==='function')window.sfPostHTML=function(p,i,o){
+    var h=oP.apply(this,arguments);
+    if(!p||p.uid!==cmvMoi()||!cmvOk(p))return h;
+    var it=cmvDemItemHTML(p), k='<button type="button" role="menuitem" class="ko" onclick="socSupprimer(';
+    return h.indexOf(k)>=0?h.replace(k,it+k):h;
+  };
+})();
+function cmvDemItemHTML(p){
+  var on=cmvRv(p);
+  return '<button type="button" role="menuitem" data-cmv-dem="'+esc(p.id)+'" onclick="cmvDemander(\''+esc(p.id)+'\','+!on+')">'+cmI('crayon')+(on?'Ne plus demander de revue':'Demander une revue')+'</button>';
+}
+// Demander (ou retirer) une revue après avoir publié : le vote de l'auteur (votes.<auteur>.rv).
+async function cmvDemander(pid,on){
+  if(typeof cmMenusFermer==='function')cmMenusFermer();
+  var p=socPost(pid); if(!p||p.uid!==cmvMoi()||!cmvOk(p))return;
+  var avant=p.votes&&p.votes[p.uid]?JSON.parse(JSON.stringify(p.votes[p.uid])):null;
+  var v=await cmVoter(pid,function(x){x.rv=on?1:0});
+  if(!v){
+    // refusé (cmVoter l'a dit) : l'état d'avant revient
+    var q=socPost(pid); if(q){q.votes=Object.assign({},q.votes);if(avant)q.votes[q.uid]=avant;else delete q.votes[q.uid]}
+    cmvMajCta(pid);if(CMV.pid===pid)cmvTeteRendre();return;
+  }
+  sfToast(on?'Revue demandée : les traders peuvent annoter tes trades':'Revue retirée');
+  cmvMajCta(pid);
+  if(CMV.pid===pid)cmvTeteRendre();
+  if((sf.sec||'tout')==='seances'&&CMV.f==='rv'&&!on&&currentView==='commu'&&soc.onglet==='fil')renderCommu();
+}
+function cmvMajCta(pid){
+  var p=socPost(pid); if(!p)return;
+  document.querySelectorAll('[data-cmv-cta="'+CSS.escape(pid)+'"]').forEach(function(x){x.outerHTML=cmvCtaHTML(p)});
+  document.querySelectorAll('[data-cmv-dem="'+CSS.escape(pid)+'"]').forEach(function(x){x.outerHTML=cmvDemItemHTML(p)});
+}
+
+/* ── Le compositeur : « Demander une revue » quand la séance part avec son graphique ── */
+function cmvCompoHTML(){
+  return '<label class="cm-sw cmv-sw"><span class="cm-sw-tx"><b>Demander une revue</b><em>Les traders pourront annoter tes trades, un par un, sur le graphique.</em></span>'
+    +'<span class="cm-sw-t"><input type="checkbox" role="switch" id="cmv-compo"'+(CMV.compo?' checked':'')+' onchange="CMV.compo=this.checked"/><i aria-hidden="true"></i></span></label>';
+}
+(function(){
+  var oS=window.cmSeancePickHTML;
+  if(typeof oS==='function')window.cmSeancePickHTML=function(){
+    var h=oS.apply(this,arguments), C=typeof cmSeanceCompo==='function'?cmSeanceCompo():{};
+    if(!C||!C.g||!Array.isArray(C.g.t)||!C.g.t.length)return h;
+    return h.replace(/<\/div>$/,cmvCompoHTML()+'</div>');
+  };
+  var oA=window.cmApresPublier;
+  if(typeof oA==='function')window.cmApresPublier=function(){var ok=!!sf.pubie;var r=oA.apply(this,arguments);if(ok)CMV.compo=false;return r};
+})();
+// Appelée par sfPublier (publier.js) : la séance part avec « Revue demandée ».
+function cmvPublierPlus(plus,g){if(CMV.compo&&g&&Array.isArray(g.t)&&g.t.length)plus.rv=1}
+
+/* ── Le Fil, section Séances : Toutes · Revue demandée ── */
+function cmvNbRv(){try{return (typeof sfFiltrer==='function'?sfFiltrer(soc.posts||[]):(soc.posts||[])).filter(cmvRv).length}catch(_){return 0}}
+function cmvFiltre(v){CMV.f=v==='rv'?'rv':'tout';renderCommu()}
+(function(){
+  var oF=window.sfFiltresHTML, oS=window.cmFiltrerSec, oC=window.cmSecChoisir, oR=window.sfRendre;
+  if(typeof oF==='function')window.sfFiltresHTML=function(){
+    var h=oF.apply(this,arguments); if((sf.sec||'tout')!=='seances')return h;
+    var n=cmvNbRv(), b=function(v,l){var on=(CMV.f==='rv'?'rv':'tout')===v;return '<button type="button" class="'+(on?'on':'')+'" aria-pressed="'+on+'" onclick="cmvFiltre(\''+v+'\')">'+l+'</button>'};
+    return h.replace(/<\/div>$/,'<div class="cm-ana cmv-f" role="group" aria-label="Les séances">'+b('tout','Toutes')+b('rv','Revue demandée'+(n?' <em class="cmv-f-n">'+n+'</em>':''))+'</div></div>');
+  };
+  if(typeof oS==='function')window.cmFiltrerSec=function(l){
+    var r=oS.apply(this,arguments);
+    return (sf.sec||'tout')==='seances'&&CMV.f==='rv'?r.filter(cmvRv):r;
+  };
+  if(typeof oC==='function')window.cmSecChoisir=function(v){if(v!=='seances')CMV.f='tout';return oC.apply(this,arguments)};
+  // Aucune séance n'attend de revue : la liste vide le dit.
+  if(typeof oR==='function')window.sfRendre=function(host){
+    var r=oR.apply(this,arguments);
+    if((sf.sec||'tout')==='seances'&&CMV.f==='rv'&&soc.posts!==null){
+      var v=host&&host.querySelector('.cm-liste>.cm-vide');
+      if(v){var b=v.querySelector('b'),s=v.querySelector('span');if(b)b.textContent='Aucune séance n’attend de revue';
+        if(s)s.textContent='Quand un trader demande une revue de sa séance, elle arrive ici : tu pourras annoter ses trades, un par un, sur le graphique.'}
+    }
+    return r;
+  };
+})();
+
+/* ═══ LA REVUE : LE GRAPHIQUE EN GRAND, TRADE PAR TRADE ═══ */
+// Ouvrir la revue d'une séance publiée (le trade k choisi, l'annotation cid éclairée).
+async function cmvOuvrir(pid,k,cid){
+  var p=socPost(pid);
+  if(!p){
+    try{var F=window.fbFns, x=await F.getDoc(F.doc(window.fbDb,'posts',pid));if(x&&x.exists()){CM.orig=CM.orig||{};CM.orig[pid]=Object.assign({id:pid},x.data());p=socPost(pid)}}catch(_){}
+  }
+  if(!p||!cmvOk(p)){sfToast(p?'Cette séance n’a pas de trades à revoir':'Cette publication n’est plus disponible');return}
+  k=Number(k)||0;
+  var ouverte=CMV.pid===pid&&!!document.querySelector('#cm-gv.on .cm-gv-c.cmv');
+  if(!ouverte){
+    if(typeof cmMenusFermer==='function')cmMenusFermer();
+    var av=document.activeElement, r0=CM.gvRetour, dejaGv=!!document.querySelector('#cm-gv.on');
+    CMV.ouvre=true;
+    try{cmGOuvrir(pid)}finally{CMV.ouvre=false}
+    // le retour du focus : le geste qui l'a ouverte (« Revoir », la pastille d'un commentaire) ; depuis le bouton du graphique en
+    // grand déjà ouvert (« Agrandir »), celui d'avant
+    CM.gvRetour=dejaGv&&av&&av.closest&&av.closest('#cm-gv')?r0:av;
+    CMV.pid=pid;CMV.k=0;CMV.re=null;CMV.lit=null;
+    cmvMonter();
+  }
+  if(cid)CMV.lit=cid;
+  if(k>=1&&k<=cmvTrades(p).length)cmvChoisir(k,{src:'lien'});
+  // relus à chaque ouverture : une annotation arrivée depuis (celle qu'annonce la cloche) est là
+  await cmvCharger(pid,true);
+  if(CMV.pid!==pid)return;
+  cmvMaj(pid);
+  if(cid){
+    var row=document.querySelector('#cm-gv .cmv-coms [data-cid="'+CSS.escape(cid)+'"]');
+    if(row)row.scrollIntoView({block:'nearest',behavior:cmCalme()?'auto':'smooth'});
+    setTimeout(function(){if(CMV.lit===cid){CMV.lit=null;document.querySelectorAll('#cm-gv .cmv-lit').forEach(function(x){x.classList.remove('cmv-lit')})}},2400);
+  }
+}
+// Les commentaires de la publication (une lecture, comme sfComs ; gardés dans CM.coms). Relus (force) : la liste de la
+// publication, si elle est ouverte, suit aussi.
+async function cmvCharger(pid,force){
+  if(!force&&CM.coms&&CM.coms[pid])return;
+  CMV.err=null;
+  try{
+    var F=window.fbFns, snap=await F.getDocs(F.query(F.collection(window.fbDb,'posts',pid,'comments'),F.orderBy('cree')));
+    var l=[]; snap.forEach(function(x){l.push(cmComLire(Object.assign({id:x.id},x.data())))});
+    CM.coms=CM.coms||{};
+    var avant=CM.coms[pid]?CM.coms[pid].map(function(c){return c.id}).join(','):null;
+    CM.coms[pid]=l;
+    if(avant!=null&&avant!==l.map(function(c){return c.id}).join(','))cmComsRendre(pid);
+  }catch(e){CMV.err=e.message||'lecture impossible';if(!(CM.coms&&CM.coms[pid]))cmvMaj(pid)}
+}
+// Le graphique en grand passe en mode revue : le graphique et le panneau côte à côte (l'un sous l'autre au téléphone), la
+// liste des trades à choisir à la place du tableau.
+function cmvMonter(){
+  var el=document.getElementById('cm-gv'), c=el&&el.querySelector('.cm-gv-c'); if(!c)return;
+  var p=socPost(CMV.pid); if(!p)return;
+  c.classList.add('cmv');
+  var t=c.querySelector('#cm-gv-t'); if(t)t.insertAdjacentHTML('afterbegin','<span class="cmv-sr">Revue trade par trade · </span>');
+  var sg=c.querySelector('.cm-gv-sg'), corps=document.createElement('div');
+  corps.className='cmv-corps';
+  sg.parentNode.insertBefore(corps,sg); corps.appendChild(sg);
+  corps.insertAdjacentHTML('beforeend','<aside class="cmv-pan" aria-label="La revue du trade choisi"><div class="cmv-tete"></div><div class="cmv-sel" id="cmv-sel"></div></aside>');
+  var L=c.querySelector('.cm-gv-l'); if(L)L.outerHTML=cmvListeHTML(p);
+  c.insertAdjacentHTML('beforeend','<p class="cmv-sr" role="status" aria-live="polite" id="cmv-dit"></p>');
+  cmvTeteRendre(); cmvSelRendre();
+  // un graphique déjà monté (une revue rouverte sur place) : ses repères
+  var G=CM.g&&CM.g['gv:'+CMV.pid]; if(G&&G.chart)cmvMarques(G);
+}
+// L'en-tête du panneau : ce qu'est la revue ; pour l'auteur, l'interrupteur de la demande.
+function cmvTeteRendre(){
+  var h=document.querySelector('#cm-gv .cmv-tete'), p=socPost(CMV.pid); if(!h||!p)return;
+  var nom=p.pseudo||sf.noms[p.uid]||'Trader', moi=p.uid===cmvMoi(), rv=cmvRv(p), n=cmvAnnots(CMV.pid).length, nt=Object.keys(cmvParTrade(CMV.pid)).length;
+  var sous=rv?(moi?'Tu as demandé une revue de cette séance.':esc(nom)+' demande une revue de cette séance.'):(moi?'Ta séance, trade par trade.':'La séance de '+esc(nom)+', trade par trade.');
+  var foc=document.activeElement&&document.activeElement.id==='cmv-dem';
+  h.innerHTML='<div class="cmv-tete-t"><b>Revue trade par trade</b>'+(rv?'<span class="cmv-rv">'+cmI('crayon')+'Revue demandée</span>':'')+'</div>'
+    +'<p>'+sous+' '+(n?cmPl(n,'annotation')+(nt>1?' sur '+nt+' trades':nt===1?' sur un trade':'')+'.':'Aucune annotation pour l’instant.')+'</p>'
+    +(moi?'<label class="cm-sw cmv-sw"><span class="cm-sw-tx"><b>Revue demandée</b><em>Les traders voient que tu attends leur avis.</em></span><span class="cm-sw-t"><input type="checkbox" role="switch" id="cmv-dem"'+(rv?' checked':'')+' onchange="cmvDemander(CMV.pid,this.checked)"/><i aria-hidden="true"></i></span></label>':'');
+  if(foc){var d=document.getElementById('cmv-dem');if(d)d.focus({preventScroll:true})}
+}
+// La liste des trades : chacun une option (↑ ↓ Début Fin, Entrée), son numéro, l'heure, le sens, les prix, le net, ses annotations.
+function cmvListeHTML(p){
+  var T=cmvTrades(p), S=cmGStats(cmvG(p));
+  return '<div class="cmv-l">'
+    +'<div class="cmv-lh" aria-hidden="true"><span>N°</span><span>Heure</span><span>Sens</span><span>Entrée → sortie</span><span>Net</span><span>Notes</span></div>'
+    +'<div class="cmv-lb" role="listbox" aria-label="Les trades de la séance" aria-orientation="vertical">'+T.map(function(t){
+      return '<button type="button" role="option" class="cmv-li" id="cmv-o-'+t.k+'" data-k="'+t.k+'" aria-selected="false" tabindex="'+(t.k===1?0:-1)+'" onclick="cmvChoisir('+t.k+',{src:\'liste\',ev:event})" onkeydown="cmvListeTouche(event,'+t.k+')" aria-label="'+esc(cmvNom(t)+' · '+t.qty+' contrat'+(t.qty>1?'s':'')+' · '+tvSigne(t.net))+'">'
+        +'<span class="cmv-n">'+t.k+'</span><span>'+esc(t.hm)+'</span><span><em class="cm-sens">'+cmvSens(t)+' '+t.qty+'</em></span>'
+        +'<span class="cmv-px">'+tvPrix(t.ent)+' → '+tvPrix(t.sor)+'</span><span><b class="cmv-net '+cmvTon(t.net)+'">'+tvSigne(t.net)+'</b></span><span class="cmv-nb" data-k="'+t.k+'"></span></button>'}).join('')+'</div>'
+    +(S.partiel?'<p class="cmv-l-p">Les '+T.length+' premiers trades sur '+S.n+'.</p>':'')
+  +'</div>';
+}
+function cmvListeTouche(e,k){
+  var n=cmvTrades(socPost(CMV.pid)).length, j=null;
+  if(e.key==='ArrowDown')j=Math.min(n,k+1);else if(e.key==='ArrowUp')j=Math.max(1,k-1);else if(e.key==='Home')j=1;else if(e.key==='End')j=n;
+  if(j==null)return;
+  e.preventDefault(); cmvChoisir(j,{src:'clavier'});
+  var o=document.getElementById('cmv-o-'+j); if(o)o.focus({preventScroll:false});
+}
+// Choisir un trade : son repère et sa ligne s'allument, le panneau dit ses annotations et ouvre le champ.
+function cmvChoisir(k,o){
+  o=o||{};
+  var p=socPost(CMV.pid); if(!p)return;
+  var t=cmvTrade(p,k); if(!t)return;
+  var change=CMV.k!==k;
+  CMV.k=k; if(change)CMV.re=null;
+  document.querySelectorAll('#cm-gv .cmv-m').forEach(function(m){var on=Number(m.dataset.k)===k;m.classList.toggle('on',on);m.setAttribute('aria-pressed',on);m.tabIndex=on?0:-1});
+  document.querySelectorAll('#cm-gv .cmv-li').forEach(function(m){var on=Number(m.dataset.k)===k;m.classList.toggle('on',on);m.setAttribute('aria-selected',on);m.tabIndex=on?0:-1});
+  var li=document.getElementById('cmv-o-'+k);
+  if(li&&o.src!=='liste'&&o.src!=='clavier'){var l=li.closest('.cmv-l');if(l){var a=li.offsetTop-l.offsetTop, b=a+li.offsetHeight;if(a<l.scrollTop+32||b>l.scrollTop+l.clientHeight)l.scrollTop=Math.max(0,a-l.clientHeight/2)}}
+  cmvSelRendre();
+  var n=cmvAnnots(CMV.pid,k).length, dit=document.getElementById('cmv-dit');
+  if(dit)dit.textContent=cmvNom(t)+' choisi · '+(n?cmPl(n,'annotation'):'aucune annotation')+'.';
+  // Un clic ou Entrée ouvre le champ ; au doigt, le trade se choisit sans faire monter le clavier (le panneau se montre).
+  var ev=o.ev, doigt=ev&&ev.pointerType==='touch';
+  if(o.src==='mk'||o.src==='liste'){
+    if(doigt){var sh=document.querySelector('#cm-gv .cmv-sh');if(sh&&typeof sh.scrollIntoView==='function')sh.scrollIntoView({block:'nearest',behavior:cmCalme()?'auto':'smooth'})}
+    else{var i=document.getElementById('cmv-in');if(i)i.focus({preventScroll:true})}
+  }
+}
+// Le trade choisi : son en-tête (‹ ›), ses annotations et leurs réponses, le champ.
+function cmvSelRendre(){
+  var box=document.getElementById('cmv-sel'), p=socPost(CMV.pid); if(!box||!p)return;
+  var T=cmvTrades(p), k=CMV.k, t=k?T[k-1]:null;
+  if(!t){
+    box.innerHTML='<div class="cmv-vide">'+cmI('loupe')+'<b>Choisis un trade</b><span>Un repère numéroté sur le graphique, ou une ligne de la liste : ses annotations s’affichent ici, et tu peux écrire la tienne.</span></div>';
+    return;
+  }
+  var a=document.activeElement, garde=a&&box.contains(a)&&a.id==='cmv-in'&&CMV.kVu===k?{in:1,v:a.value,s:a.selectionStart}:null;
+  // le texte commencé reste tant qu'on reste sur le même trade (jamais une annotation posée sur un autre)
+  var vIn=garde?garde.v:CMV.kVu===k?(box.querySelector('#cmv-in')||{}).value||'':'';
+  CMV.kVu=k;
+  var dur=t.sec>0?sfDuree(t.sec):'';
+  box.innerHTML='<div class="cmv-sh">'
+      +'<button type="button" class="cm-rond mini cmv-pr" onclick="cmvVoisin(-1)" aria-label="Trade précédent"'+(k<=1?' disabled':'')+'>'+cmI('gauche')+'</button>'
+      +'<div class="cmv-sh-t" data-lx="non"><b><span class="cmv-n">'+k+'</span>Trade n°'+k+'<em class="cm-sens">'+cmvSens(t)+' '+t.qty+'</em></b>'
+        +'<span>'+esc(t.hm)+(t.hs?' → '+esc(t.hs):'')+(dur?' · '+esc(dur):'')+' · '+tvPrix(t.ent)+' → '+tvPrix(t.sor)+'</span></div>'
+      +'<b class="cmv-net '+cmvTon(t.net)+'">'+tvSigne(t.net)+'</b>'
+      +'<button type="button" class="cm-rond mini cmv-sv" onclick="cmvVoisin(1)" aria-label="Trade suivant"'+(k>=T.length?' disabled':'')+'>'+cmI('droite')+'</button>'
+    +'</div>'
+    +'<div class="cmv-coms" role="group" aria-label="Les annotations du trade n°'+k+'">'+cmvComsHTML(CMV.pid,k)+'</div>'
+    +cmvAjoutHTML(p,t)
+    +'<button type="button" class="cm-lien cmv-tous" onclick="cmvVersComs()">Tous les commentaires de la publication</button>';
+  var i=box.querySelector('#cmv-in');
+  if(i&&vIn){i.value=vIn;i.parentNode.classList.add('plein')}
+  if(i&&garde&&garde.in){i.focus({preventScroll:true});try{i.setSelectionRange(garde.s,garde.s)}catch(_){}}
+}
+function cmvVoisin(d){
+  var n=cmvTrades(socPost(CMV.pid)).length, k=Math.max(1,Math.min(n,(CMV.k||0)+d)); if(k===CMV.k)return;
+  cmvChoisir(k,{src:'voisin'});
+  var b=document.querySelector(d<0?'#cm-gv .cmv-pr':'#cm-gv .cmv-sv'); if(b&&!b.disabled)b.focus({preventScroll:true});else{var i=document.getElementById('cmv-in');if(i)i.focus({preventScroll:true})}
+}
+function cmvAjoutHTML(p,t){
+  var P=socProfil();
+  if(!P.pseudo)return '<div class="cmv-pseudo"><span>Choisis ton pseudo pour annoter les trades.</span><button type="button" class="cm-btn" onclick="cmvFermer();openSettings()">Mon profil</button></div>';
+  var R=CMV.re, moi=cmvMoi();
+  return '<div class="cm-ajout cmv-ajout'+(document.getElementById('cmv-in')&&document.getElementById('cmv-in').value.trim()?' plein':'')+'">'
+    +'<div class="cm-ajout-re" id="cmv-re"'+(R?'':' hidden')+'>'+(R?'<span>Réponse à <b>@'+esc(R.pseudo)+'</b></span><button type="button" class="cm-re-x" onclick="cmvReAnnuler()" aria-label="Ne plus répondre à '+esc(R.pseudo)+'">'+cmI('croix')+'</button>':'')+'</div>'
+    +cmAv(moi,sf.noms[moi]||P.pseudo,'xs',false)
+    +'<input id="cmv-in" maxlength="480" autocomplete="off" placeholder="'+esc(R?'Ta réponse à '+R.pseudo+'…':'Ton annotation sur le trade n°'+t.k+'…')+'" aria-label="'+esc(R?'Ta réponse à '+R.pseudo:'Ton annotation sur le trade n°'+t.k)+'" oninput="this.parentNode.classList.toggle(\'plein\',!!this.value.trim())" onkeydown="cmvTouche(event)"/>'
+    +'<button type="button" class="cm-ajout-ok cmv-ok" onclick="cmvAnnoter()">Publier</button></div>';
+}
+// Les annotations d'un trade, chacune suivie de ses réponses (toujours ouvertes ici) ; les gestes de fil.js (like, retirer),
+// « Répondre » dans le champ de la revue.
+function cmvComsHTML(pid,k){
+  var L=(CM.coms||{})[pid];
+  if(!L)return '<p class="cmv-c-vide">'+(CMV.err?'Les annotations ne se lisent pas pour l’instant.':'Lecture des annotations…')+'</p>';
+  var roots=cmvAnnots(pid,k), rep={};
+  L.forEach(function(c){var r=cmComRacine(pid,c);if(r!==c&&!r.re&&cmvTr(r)===k)(rep[r.id]=rep[r.id]||[]).push(c)});
+  if(!roots.length)return '<p class="cmv-c-vide">Aucune annotation sur ce trade pour l’instant.</p>';
+  var une=function(c,o){return cmComHTML(pid,c,Object.assign({cmv:true,neuf:CM.comNeuf===c.id},o||{})).replace(/onclick="cmRepondre\(/g,'onclick="cmvRepondre(')};
+  return roots.map(function(c){
+    var R=rep[c.id]||[];
+    return '<div class="cm-cf cmv-cf'+(CMV.lit===c.id?' cmv-lit':'')+'" data-cid="'+esc(c.id)+'">'+une(c)
+      +(R.length?'<div class="cm-c-rs"><div class="cm-c-rl" role="group" aria-label="Réponses">'+R.map(function(r){return une(r,{rep:true})}).join('')+'</div></div>':'')+'</div>';
+  }).join('');
+}
+// Tout ce que la revue montre suit les commentaires : les annotations du trade, les pastilles, les nombres de la liste.
+function cmvMaj(pid){
+  document.querySelectorAll('[data-cmv-n="'+CSS.escape(pid)+'"]').forEach(function(x){x.innerHTML=cmvNbHTML(pid)});
+  if(CMV.pid!==pid||!document.querySelector('#cm-gv.on .cmv'))return;
+  if(CMV.re&&!cmComDe(pid,CMV.re.cid))CMV.re=null;
+  var N=cmvParTrade(pid);
+  document.querySelectorAll('#cm-gv .cmv-m').forEach(function(m){
+    var k=Number(m.dataset.k), n=N[k]||0, i=m.querySelector('.cmv-m-n'), t=cmvTrade(socPost(pid),k);
+    if(i){i.textContent=n||'';i.hidden=!n}
+    m.classList.toggle('a-n',!!n);
+    if(t)m.setAttribute('aria-label',cmvNom(t)+(n?' · '+cmPl(n,'annotation'):''));
+  });
+  document.querySelectorAll('#cm-gv .cmv-nb').forEach(function(x){var n=N[Number(x.dataset.k)]||0;x.innerHTML=n?cmI('bulle')+'<span>'+n+'</span>':''});
+  var box=document.querySelector('#cm-gv .cmv-coms');
+  if(box){
+    var a=document.activeElement, f=null;
+    if(a&&box.contains(a)){var r=a.closest('[data-cid].cm-c')||a.closest('[data-cid]');if(r)f={cid:r.dataset.cid,k:String(a.className||'').split(' ')[0]}}
+    box.innerHTML=cmvComsHTML(pid,CMV.k);
+    if(f&&f.k){var x=box.querySelector('.cm-c[data-cid="'+CSS.escape(f.cid)+'"] .'+CSS.escape(f.k))||box.querySelector('.cm-c[data-cid="'+CSS.escape(f.cid)+'"] .cm-c-l');if(x)x.focus({preventScroll:true});else{var i=document.getElementById('cmv-in');if(i)i.focus({preventScroll:true})}}
+  }else if(CMV.k)cmvSelRendre();
+  cmvTeteRendre();
+  var re=document.getElementById('cmv-re');
+  if(re&&!CMV.re&&!re.hidden){re.hidden=true;re.innerHTML=''}
+}
+
+/* ── Les repères sur le graphique ── */
+(function(){
+  var oE=window.cmGEnrichir;
+  if(typeof oE==='function')window.cmGEnrichir=function(G){
+    var r=oE.apply(this,arguments);
+    try{if(CMV.pid&&G&&G.cle==='gv:'+CMV.pid&&document.querySelector('#cm-gv.on .cmv'))cmvMarques(G)}catch(e){console.error('revues :',e)}
+    return r;
+  };
+})();
+function cmvMarques(G){
+  var p=socPost(CMV.pid), z=G.el&&G.el.querySelector('.sg-zone'); if(!p||!z)return;
+  var T=cmvTrades(p);
+  var L=z.querySelector('.cmv-mk'); if(L)L.remove();
+  z.insertAdjacentHTML('beforeend','<div class="cmv-mk" role="group" aria-label="Les trades sur le graphique : choisis-en un pour l’annoter">'
+    +T.map(function(t){var on=t.k===CMV.k;
+      return '<button type="button" class="cmv-m'+(on?' on':'')+(t.sens==='S'?' s':'')+'" data-k="'+t.k+'" aria-pressed="'+on+'" tabindex="'+(on||(!CMV.k&&t.k===1)?0:-1)+'" aria-label="'+esc(cmvNom(t))+'"'
+        +' onclick="cmvChoisir('+t.k+',{src:\'mk\',ev:event})" onkeydown="cmvMkTouche(event,'+t.k+')"><b>'+t.k+'</b><i class="cmv-m-n" aria-hidden="true" hidden></i></button>'}).join('')+'</div>');
+  CMV.G=G;
+  try{G.chart.timeScale().subscribeVisibleLogicalRangeChange(function(){if(CMV.G===G)cmvPlacer()})}catch(_){}
+  if(CMV.ro)CMV.ro.disconnect();
+  if('ResizeObserver' in window){CMV.ro=new ResizeObserver(function(){cmvPlacer()});CMV.ro.observe(z)}
+  // l'échelle des prix étirée à la souris ou au doigt, la molette : les repères suivent
+  if(!z._cmv){z._cmv=1;['wheel','pointermove','pointerup','dblclick'].forEach(function(n){z.addEventListener(n,function(e){if(n!=='pointermove'||e.buttons)cmvPlacer()},{passive:true})})}
+  cmvPlacer(); requestAnimationFrame(function(){cmvPlacer();requestAnimationFrame(cmvPlacer)}); setTimeout(cmvPlacer,250);
+  cmvMaj(CMV.pid);
+}
+function cmvMkTouche(e,k){
+  var n=cmvTrades(socPost(CMV.pid)).length, j=null;
+  if(e.key==='ArrowRight'||e.key==='ArrowDown')j=Math.min(n,k+1);else if(e.key==='ArrowLeft'||e.key==='ArrowUp')j=Math.max(1,k-1);else if(e.key==='Home')j=1;else if(e.key==='End')j=n;
+  if(j==null)return;
+  e.preventDefault(); e.stopPropagation(); cmvChoisir(j,{src:'clavier'});
+  var b=document.querySelector('#cm-gv .cmv-m[data-k="'+j+'"]'); if(b)b.focus({preventScroll:true});
+}
+// L'abscisse d'un instant (secondes UTC) : sa bougie, puis la part écoulée de la bougie (comme la tête de lecture du rejeu).
+function cmvX(G,u){
+  var k=cmGIdx(G,u); if(k<0)return null;
+  var ts=G.chart.timeScale(), x0=ts.logicalToCoordinate(k); if(x0==null)return null;
+  var fr=Math.max(0,Math.min(1,(u+G.off-G.barres[k].time)/G.pas));
+  return x0+(fr-.5)*ts.options().barSpacing;
+}
+function cmvPlacer(){
+  if(CMV.raf)return;
+  CMV.raf=requestAnimationFrame(function(){
+    CMV.raf=0;
+    var G=CMV.G; if(!G||!G.el||!G.el.isConnected)return;
+    var z=G.el.querySelector('.sg-zone'), c=G.el.querySelector('.sg-c'), L=z&&z.querySelector('.cmv-mk'); if(!L||!c)return;
+    var zr=z.getBoundingClientRect(), cr=c.getBoundingClientRect(), ox=cr.left-zr.left, oy=cr.top-zr.top;
+    var ts=G.chart.timeScale(), w=ts.width(), h=Math.max(0,cr.height-(ts.height?ts.height():28));
+    var pris=[];
+    [].slice.call(L.children).forEach(function(m){
+      var k=Number(m.dataset.k), x=G.T[k-1], X=x?cmvX(G,x.e):null, Y=x?G.serie.priceToCoordinate(x.t.ent):null;
+      if(X==null||Y==null||X<4||X>w-4||Y<0||Y>h){m.hidden=true;return}
+      // au-dessus de l'entrée (en dessous quand il n'y a pas la place), en étage quand deux repères se chevauchent
+      var n=0; while(n<4&&pris.some(function(q){return Math.abs(q.x-X)<26&&q.n===n}))n++;
+      pris.push({x:X,n:n});
+      var top=Y-34-n*28; if(top<2)top=Math.min(h-26,Y+10+n*28);
+      m.hidden=false; m.style.transform='translate('+Math.round(ox+X-13)+'px,'+Math.round(oy+top)+'px)';
+    });
+  });
+}
+
+/* ── Annoter, répondre ── */
+function cmvTouche(e){
+  if(e.key==='Enter'&&!e.isComposing){e.preventDefault();cmvAnnoter();return}
+  if(e.key==='Escape'&&CMV.re){e.preventDefault();e.stopPropagation();cmvReAnnuler()}
+}
+function cmvRepondre(pid,cid){
+  var c=cmComDe(pid,cid); if(!c)return;
+  var r=cmComRacine(pid,c), nom=c.pseudo||sf.noms[c.uid]||'Trader';
+  CMV.re={cid:r.id,uid:c.uid,pseudo:nom};
+  var i=document.getElementById('cmv-in'), v=i?i.value:'';
+  var p=socPost(pid), t=p&&cmvTrade(p,CMV.k); if(!t)return;
+  var aj=document.querySelector('#cm-gv .cmv-ajout'); if(aj){aj.outerHTML=cmvAjoutHTML(p,t)}
+  i=document.getElementById('cmv-in'); if(!i)return;
+  var pre=c.uid===cmvMoi()?'':'@'+nom.replace(/\s+/g,'')+' ', reste=v.replace(/^@[\wÀ-ÿ.\-]+\s*/,'');
+  i.value=pre+reste; i.parentNode.classList.toggle('plein',!!i.value.trim());
+  try{i.focus({preventScroll:true});i.setSelectionRange(i.value.length,i.value.length)}catch(_){}
+}
+function cmvReAnnuler(){
+  var R=CMV.re; if(!R)return false;
+  CMV.re=null;
+  var i=document.getElementById('cmv-in'), v=i?i.value:'', pre='@'+String(R.pseudo).replace(/\s+/g,'')+' ';
+  if(v.indexOf(pre)===0)v=v.slice(pre.length);
+  var p=socPost(CMV.pid), t=p&&cmvTrade(p,CMV.k), aj=document.querySelector('#cm-gv .cmv-ajout');
+  if(aj&&t)aj.outerHTML=cmvAjoutHTML(p,t);
+  i=document.getElementById('cmv-in'); if(i){i.value=v;i.parentNode.classList.toggle('plein',!!v.trim());i.focus({preventScroll:true})}
+  return true;
+}
+// L'annotation part comme un commentaire de la publication, son trade dans « tr » (dans l'enveloppe du texte si une règle le
+// refuse) ; une réponse garde aussi « re ». L'auteur en est notifié par la cloche (barre.js : le trade nommé).
+async function cmvAnnoter(){
+  var P=socProfil(); if(!P.pseudo)return;
+  var pid=CMV.pid, k=CMV.k, i=document.getElementById('cmv-in'); if(!pid||!k||!i)return;
+  var t=String(i.value||'').trim().slice(0,480), R=CMV.re;
+  if(!t||(R&&/^@[\wÀ-ÿ.\-]+$/.test(t))){i.classList.remove('cm-secoue');void i.offsetWidth;i.classList.add('cm-secoue');return}
+  if(CMV.envoi)return; CMV.envoi=true;
+  i.value=''; i.parentNode.classList.remove('plein');
+  var F=window.fbFns, col=F.collection(window.fbDb,'posts',pid,'comments'), cree=Date.now();
+  var doc={uid:currentUser.uid,pseudo:P.pseudo,texte:t,cree:cree,tr:k}, ref;
+  var men=typeof cmnUids==='function'?cmnUids(t):[];
+  if(men.length)doc.men=men;
+  if(R)doc.re=R.cid;
+  try{
+    try{ref=await F.addDoc(col,doc)}
+    catch(e){
+      if(!e||e.code!=='permission-denied')throw e;
+      // Une règle refuse « tr » (ou « re ») : le trade et le fil partent dans l'enveloppe du texte.
+      var x={}; if(R)x.re=R.cid; x.tr=k;
+      var env=SF_MARQUE+JSON.stringify(x);
+      doc={uid:currentUser.uid,pseudo:P.pseudo,texte:t.slice(0,500-env.length)+env,cree:cree};
+      if(men.length)doc.men=men;
+      ref=await F.addDoc(col,doc);
+    }
+    if(men.length&&typeof cmnNotifier==='function')cmnNotifier(men,{pid:pid,cid:ref&&ref.id,t:'com',ex:t});
+    await F.updateDoc(F.doc(window.fbDb,'posts',pid),{nCom:F.increment(1)}).catch(function(){});
+    var p=socPost(pid); if(p)p.nCom=(p.nCom||0)+1;
+    if(typeof cmComNombre==='function')cmComNombre(pid);
+    if(CM.ap)delete CM.ap[pid];
+    var c=cmComLire(Object.assign({id:(ref&&ref.id)||('l'+cree)},doc));
+    CM.coms=CM.coms||{}; CM.coms[pid]=(CM.coms[pid]||[]).concat([c]);
+    CM.comNeuf=c.id; CMV.re=null; CMV.lit=R?null:c.id;
+    if(R){CM.reOuv=CM.reOuv||{};CM.reOuv[pid+':'+R.cid]=true}
+    var aj=document.querySelector('#cm-gv .cmv-ajout'), tt=p&&cmvTrade(p,k);
+    if(aj&&tt&&CMV.pid===pid&&CMV.k===k)aj.outerHTML=cmvAjoutHTML(p,tt);
+    cmComsRendre(pid);
+    var i2=document.getElementById('cmv-in'); if(i2)i2.focus({preventScroll:true});
+    var vu=document.querySelector('#cm-gv .cmv-coms [data-cid="'+CSS.escape(c.id)+'"]'); if(vu)vu.scrollIntoView({block:'nearest',behavior:cmCalme()?'auto':'smooth'});
+    var dit=document.getElementById('cmv-dit'); if(dit)dit.textContent=(R?'Réponse publiée':'Annotation publiée')+' sur le trade n°'+k+'.';
+    setTimeout(function(){if(CM.comNeuf===c.id)CM.comNeuf=null;if(CMV.lit===c.id){CMV.lit=null;document.querySelectorAll('#cm-gv .cmv-lit').forEach(function(x){x.classList.remove('cmv-lit')})}},1800);
+  }catch(e){
+    jdAlerte({titre:'Annotation non envoyée',texte:e.message,type:'err'});
+    var i3=document.getElementById('cmv-in'); if(i3){i3.value=t;i3.parentNode.classList.add('plein')}
+  }finally{CMV.envoi=false}
+}
+// « Tous les commentaires » : la revue se ferme, la publication montre ses commentaires (dans le Fil, ou en grand).
+function cmvVersComs(){
+  var pid=CMV.pid; if(!pid)return;
+  cmvFermer();
+  var dans=document.querySelector('#cm-pv.on [id="sf-com-'+CSS.escape(pid)+'"]')||document.querySelector('#soc-host [id="sf-com-'+CSS.escape(pid)+'"]');
+  if(dans){if(!dans.dataset.ok)sfComs(pid,false,dans.closest('.cm-post'));dans.classList.add('on');dans.scrollIntoView({block:'nearest',behavior:cmCalme()?'auto':'smooth'});return}
+  if(typeof cmPostOuvrir==='function')cmPostOuvrir(pid);
+}
+function cmvFermer(){if(document.querySelector('#cm-gv.on'))cmGFermer()}
+
+/* ── Le graphique en grand : « Revoir trade par trade » depuis « Agrandir », le clavier, la fermeture ── */
+(function(){
+  var oO=window.cmGOuvrir, oF=window.cmGFermer, oT=window.cmGTouche;
+  if(typeof oO==='function')window.cmGOuvrir=function(pid){
+    if(!CMV.ouvre){CMV.pid=null;CMV.k=0;CMV.re=null}
+    var r=oO.apply(this,arguments);
+    if(!CMV.ouvre){
+      var p=socPost(pid), bar=document.querySelector('#cm-gv .cm-gv-bar');
+      if(p&&cmvOk(p)&&bar)bar.insertAdjacentHTML('beforeend','<button type="button" class="cm-btn cmv-gv-b" onclick="cmvOuvrir(\''+esc(pid)+'\')">'+cmI('loupe')+'Revoir trade par trade</button>');
+    }
+    return r;
+  };
+  if(typeof oF==='function')window.cmGFermer=function(){
+    if(CMV.ro){CMV.ro.disconnect();CMV.ro=null}
+    CMV.G=null;CMV.pid=null;CMV.k=0;CMV.re=null;CMV.lit=null;
+    return oF.apply(this,arguments);
+  };
+  // En revue : Échap cesse d'abord de répondre ; Tab tourne dans la fenêtre, champ compris (le piège d'avant ne voyait que les
+  // boutons).
+  if(typeof oT==='function')window.cmGTouche=function(e){
+    var el=document.getElementById('cm-gv');
+    if(!el||!el.classList.contains('on')||!el.querySelector('.cmv'))return oT.apply(this,arguments);
+    if(e.key==='Escape'&&CMV.re){e.preventDefault();e.stopPropagation();cmvReAnnuler();return}
+    if(e.key==='Tab'){
+      var f=[].slice.call(el.querySelectorAll('button:not([disabled]),input,[role=link][tabindex="0"]')).filter(function(x){return x.offsetParent&&x.tabIndex>=0&&!x.hidden});
+      if(!f.length)return;
+      var i=f.indexOf(document.activeElement);
+      if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}
+      else if(!e.shiftKey&&(i<0||i===f.length-1)){e.preventDefault();f[0].focus()}
+      return;
+    }
+    return oT.apply(this,arguments);
+  };
+})();
+
+/* ── Les adresses (outils/adresses/adresses.js) : #communaute/revues, #communaute/revue/<pid> ── */
+function cmvAdr(){
+  if(CMV.pid&&document.querySelector('#cm-gv.on .cmv'))return 'communaute/revue/'+CMV.pid;
+  if(typeof soc!=='undefined'&&soc.onglet==='fil'&&(sf.sec||'tout')==='seances'&&CMV.f==='rv')return 'communaute/revues';
+  return null;
+}
+// Rend true quand l'adresse est la sienne (ou qu'elle quitte « Revue demandée » pour le Fil).
+function cmvAdrVers(s,v){
+  if(s[1]==='revues'){
+    soc.onglet='fil';sf.sec='seances';sf.ana='tout';CMV.f='rv';
+    if(v==='commu')renderCommu();else switchView('commu');
+    return true;
+  }
+  if(s[1]==='revue'){
+    if(v!=='commu'){soc.onglet='fil';switchView('commu')}
+    if(s[2])cmvOuvrir(s[2]);
+    return true;
+  }
+  if(!s[1]&&CMV.f==='rv'){CMV.f='tout';if(v==='commu'&&soc.onglet==='fil'){renderCommu();return true}}
+  return false;
+}
+// L'adresse ne demande plus la revue (le retour du navigateur) : elle se ferme.
+function cmvAdrFermer(h){
+  if(CMV.pid&&document.querySelector('#cm-gv.on .cmv')&&h!=='communaute/revue/'+CMV.pid)cmvFermer();
+}
+
+/* ── La cloche (barre.js) et l'Activité (plein.js) : le trade annoté nommé ── */
+// Les trades annotés par les autres dans les commentaires neufs (les plus récents, lus par la cloche).
+function cmvNtfTrades(L,moi){
+  return (L||[]).filter(function(x){return x&&x.uid!==moi}).map(function(x){return cmvTr(cmComLire(x))}).filter(Boolean);
+}
+function cmvTradesTxt(U){return U.length===1?'le trade n°'+U[0]:'les trades n°'+U.slice(0,-1).join(', n°')+' et n°'+U[U.length-1]}
+function cmvNtfTexte(x,ex){
+  var T=(x&&Array.isArray(x.tr)?x.tr:[]).map(Number).filter(function(n){return n>=1}); if(!T.length)return null;
+  var U=T.filter(function(n,i){return T.indexOf(n)===i}).sort(function(a,b){return a-b}), m=T.length, n=Math.max(Number(x.n)||1,m);
+  var tete=m>=n?(m>1?m+' nouvelles annotations sur ':'Une nouvelle annotation sur ')+cmvTradesTxt(U):(n>1?n+' nouveaux commentaires':'Un nouveau commentaire');
+  var b=m>=n?tete+' de « '+ex+' ».':tete+' sur « '+ex+' », dont '+(m>1?m+' annotations sur ':'une annotation sur ')+cmvTradesTxt(U)+'.';
+  var bh=m>=n?'<b>'+tete+'</b> de ta publication « '+ex+' ».':'<b>'+tete+'</b> sur ta publication « '+ex+' », dont '+(m>1?m+' annotations sur ':'une annotation sur ')+cmvTradesTxt(U)+'.';
+  return {b:b,bh:bh,a:['revue',x.pid,String(U[0])],k:U[0]};
+}
+(function(){
+  var oA=window.notifAller;
+  if(typeof oA==='function')window.notifAller=function(type,id,x){
+    if(type!=='revue')return oA.apply(this,arguments);
+    if(typeof notifFermer==='function')notifFermer();
+    if(typeof ntfVueAdmin==='function'&&ntfVueAdmin()&&typeof adminQuitterVue==='function')adminQuitterVue();
+    if(typeof currentView==='undefined'||currentView!=='commu')switchView('commu');
+    setTimeout(function(){cmvOuvrir(id,Number(x)||0)},120);
+  };
+  var oI=window.cmxActItemHTML;
+  if(typeof oI==='function')window.cmxActItemHTML=function(x,vu){
+    var h=oI.apply(this,arguments);
+    if(!x||x.t!=='com'||!Array.isArray(x.tr)||!x.tr.length)return h;
+    var T=cmvNtfTexte(x,esc(typeof cmxActEx==='function'?cmxActEx(x.ex):String(x.ex||''))); if(!T)return h;
+    return h.replace(/<b>(?:Un nouveau commentaire|\d+ nouveaux commentaires)<\/b> sur ta publication « [\s\S]*? »\. /,function(){return T.bh+' '})
+      .replace("cmxActPublication('"+esc(x.pid)+"')","cmxPanneau('');cmvOuvrir('"+esc(x.pid)+"',"+T.k+")");
+  };
+})();
 /* ═══ MINOTOR — LES COMPTES : Challenges · Financés · Live ═══
    Refaits à la demande de l'utilisateur (« refaire le design des comptes en détail », « même la page
    challenge, la page financé, live »), puis passés au style d'Apple (13 octobre 2026 : « le vert n'est pas
@@ -149982,6 +150778,7 @@ var ADR_TITRES={'tableau-de-bord':'Tableau de bord',challenges:'Challenges',fina
   'communaute/pass/agora/offres':'Communauté, le Pass, les offres','communaute/pass/tresor':'Communauté, le Pass, le trésor',
   'communaute/pass/carte':'Communauté, le Pass, ma carte','communaute/pass/succes':'Communauté, le Pass, les succès',
   'communaute/pass/grand-livre':'Communauté, le Pass, le Grand Livre',
+  'communaute/revues':'Communauté, les revues demandées','communaute/revue':'Communauté, revue trade par trade',
   admin:'Admin','mode-trading':'Mode Trading','ma-strategie':'Ma stratégie','mon-profil':'Mon profil'};
 
 /* ── Lire ce qui est à l'écran ── */
@@ -150020,6 +150817,8 @@ function adrVue(){
   }
   if(v==='commu'&&typeof soc!=='undefined'){
     if(soc.onglet==='pass')return adrPass();
+    // Les revues annotées (outils/communaute/revues.js) : la revue ouverte, ou les séances qui attendent une revue.
+    if(typeof cmvAdr==='function'){var rv=cmvAdr();if(rv)return rv}
     return ADR_CM[soc.onglet]?'communaute/'+ADR_CM[soc.onglet]:'communaute';
   }
   return ADR_VUES[v]||null;
@@ -150104,6 +150903,7 @@ function adrAller(h,o){
     if(r==='mode-trading'){if(!adrMT()&&typeof mtOuvrir==='function')mtOuvrir();return}
     if(r==='ma-strategie'){if(!adrEQ()&&typeof eqOuvrir==='function')eqOuvrir();return}
     if(r==='mon-profil'){if(!adrProfil()&&typeof openSettings==='function')openSettings();return}
+    if(typeof cmvAdrFermer==='function')cmvAdrFermer(h);   // la revue que l'adresse ne demande plus (revues.js)
     if(adrVue()===h)return;
     adrVers(r,s);
   }catch(e){console.error('adresses :',e)}
@@ -150158,6 +150958,7 @@ function adrVers(r,s){
     var c=Object.keys(ADR_CM).find(function(x){return ADR_CM[x]===s[1]})||'fil';
     if(typeof soc==='undefined'){switchView('commu');return}
     if(c==='pass'&&typeof PSU!=='undefined'){adrVersPass(s,v);return}
+    if(typeof cmvAdrVers==='function'&&cmvAdrVers(s,v))return;   // #communaute/revues, #communaute/revue/<pid> (revues.js)
     if(v==='commu'){if(soc.onglet!==c)socOnglet(c);return}
     soc.onglet=c;switchView('commu');return;
   }
@@ -150209,10 +151010,10 @@ function adrDemarrer(){
     w._adr=1;window[nom]=w;
   }
   ['switchView','applyPhase','openAccountPage','lkOuvrir','socOnglet','renderCommu','lrnOnglet','lrnOuvrir','lrnParcoursOuvrir','lrnRendre',
-   'cpVue','cpfAller','renderComparateur','stmVue','mtOuvrir','eqOuvrir','openSettings','psOnglet','psmPage'].forEach(function(n){env(n)});
+   'cpVue','cpfAller','renderComparateur','stmVue','mtOuvrir','eqOuvrir','openSettings','psOnglet','psmPage','cmvOuvrir'].forEach(function(n){env(n)});
   // Revenir : une fiche, un groupe, une leçon, la Communauté en plein écran (vers l'écran d'avant) ; ce qui se ferme par-dessus.
   ['closeAccountPage','lkFermer','lrnFermerPage','cmxQuitter'].forEach(function(n){env(n,'vue')});
-  ['mtFermer','eqFermer','closeSettings'].forEach(function(n){env(n,'ov')});
+  ['mtFermer','eqFermer','closeSettings','cmGFermer'].forEach(function(n){env(n,'ov')});
   var oE=window.enterApp;
   if(typeof oE==='function'&&!oE._adr){
     var wE=async function(){var r=await oE.apply(this,arguments);try{adrDemarrer()}catch(e){console.error('adresses :',e)}return r};
