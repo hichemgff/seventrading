@@ -79,7 +79,7 @@ h1 em,h2 em{font-style:normal;background:linear-gradient(100deg,#F1DB94 0%,#E9C7
 .marque img{width:34px;height:34px;object-fit:contain;transition:transform .6s var(--ressort)}
 .marque:hover img{transform:rotate(-8deg) scale(1.06)}
 .marque-mot{display:flex;flex-direction:column;line-height:1}
-.marque-mot b{font-family:var(--display);font-weight:600;font-size:15px;letter-spacing:.32em;background:linear-gradient(180deg,#fff,#EDE6D3);-webkit-background-clip:text;background-clip:text;color:transparent}
+.marque-mot b{font-family:var(--display);font-weight:600;font-size:16px;letter-spacing:.32em;margin-right:-.32em;background:linear-gradient(180deg,#fff,#EDE6D3);-webkit-background-clip:text;background-clip:text;color:transparent}
 .marque-mot span{display:flex;align-items:center;gap:5px;font-size:7.5px;font-weight:600;letter-spacing:.42em;color:var(--or);margin-top:4px}
 .marque-mot span i{flex:1;height:1px;background:var(--or);opacity:.6}
 .nav-liens{display:flex;align-items:center;gap:4px;margin-left:12px;font-size:14px}
@@ -129,15 +129,17 @@ h1 em,h2 em{font-style:normal;background:linear-gradient(100deg,#F1DB94 0%,#E9C7
 @keyframes derive-a{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(40px,30px) scale(1.08)}}
 @keyframes derive-b{0%,100%{transform:translate(0,0)}50%{transform:translate(80px,-40px)}}
 @keyframes derive-c{0%,100%{transform:translate(0,0)}50%{transform:translate(-70px,50px)}}
-.fond .laby{--t:min(1180px,128vw);position:absolute;left:50%;top:50%;width:var(--t);height:var(--t);margin:calc(var(--t)/-2) 0 0 calc(var(--t)/-2);
-  -webkit-mask:radial-gradient(circle at 50% 50%,#000 0,#000 30%,rgba(0,0,0,.55) 50%,transparent 72%);mask:radial-gradient(circle at 50% 50%,#000 0,#000 30%,rgba(0,0,0,.55) 50%,transparent 72%);
-  animation:laby-tourne 300s linear infinite}
-.hero .fond .laby{top:44%}
-@media (max-width:700px){.fond .laby{--t:205vw}.hero .fond .laby{top:40%}}
-.laby-murs{fill:none;stroke:rgba(233,199,95,.17);stroke-width:.07;stroke-linecap:round;stroke-linejoin:round}
-@media (max-width:700px){.laby-murs{stroke:rgba(233,199,95,.24)}}
-.laby-fil{fill:none;stroke:#F1DB94;stroke-width:.11;stroke-linecap:round;stroke-dasharray:22 1978;stroke-dashoffset:0;opacity:.85;animation:laby-ariane 34s linear infinite}
-@keyframes laby-tourne{to{transform:rotate(360deg)}}
+/* Le labyrinthe se voit en entier, sur le côté : tout ce qui le fait reconnaître (l'axe, les demi-tours, les sauts) est groupé
+   près de l'entrée ; au centre de la page, il passait sous le titre et ne restait que des anneaux. */
+.fond .laby{--t:min(860px,100vw);position:absolute;left:84%;top:46%;width:var(--t);height:var(--t);margin:calc(var(--t)/-2) 0 0 calc(var(--t)/-2);
+  -webkit-mask:radial-gradient(circle at 50% 50%,#000 0,#000 50%,rgba(0,0,0,.5) 64%,transparent 76%);mask:radial-gradient(circle at 50% 50%,#000 0,#000 50%,rgba(0,0,0,.5) 64%,transparent 76%)}
+.hero .fond .laby{top:52%}
+.page-hero .fond .laby{top:30%}
+/* au téléphone : couché (l'entrée à gauche), au bord droit, l'axe et les virages entrent dans l'écran */
+@media (max-width:700px){.fond .laby,.hero .fond .laby,.page-hero .fond .laby{--t:150vw;left:100%;top:56%;transform:rotate(90deg)}.page-hero .fond .laby{top:34%}}
+.laby-murs{fill:rgba(233,199,95,.36)}
+@media (max-width:700px){.laby-murs{fill:rgba(233,199,95,.3)}}
+.laby-fil{fill:none;stroke:#F6E4A6;stroke-width:.11;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:34 1966;stroke-dashoffset:0;opacity:.9;animation:laby-ariane 32s linear infinite}
 @keyframes laby-ariane{to{stroke-dashoffset:-2000}}
   background-size:64px 64px;-webkit-mask:radial-gradient(ellipse 70% 55% at 50% 0%,#000 30%,transparent 75%);mask:radial-gradient(ellipse 70% 55% at 50% 0%,#000 30%,transparent 75%)}
 .fond .halo{position:absolute;width:520px;height:520px;border-radius:50%;left:var(--hx,50%);top:var(--hy,30%);transform:translate(-50%,-50%);
@@ -152,6 +154,7 @@ h1 em,h2 em{font-style:normal;background:linear-gradient(100deg,#F1DB94 0%,#E9C7
 .hero .chapeau{max-width:54ch}
 .hero.centre .chapeau{margin-left:auto;margin-right:auto}
 .hero-note{margin-top:18px;font-size:13px;color:var(--mute)}
+.page-hero{padding-bottom:70px}
 .page-hero h1{font-size:clamp(42px,6.6vw,84px);max-width:15ch}
 
 /* Les mots qui montent (data-mots) */
@@ -176,7 +179,7 @@ h1 em,h2 em{font-style:normal;background:linear-gradient(100deg,#F1DB94 0%,#E9C7
   background:linear-gradient(135deg,#8B8D92 0%,#46484D 14%,#2A2B2F 44%,#232427 58%,#46484D 86%,#7E8085 100%);
   box-shadow:inset 0 0 0 .2em rgba(255,255,255,.22),inset 0 .5em .8em rgba(255,255,255,.08),inset 0 -.5em .8em rgba(0,0,0,.45),0 5em 12em -3em rgba(0,0,0,.9),0 0 0 .08em rgba(0,0,0,.7)}
 .ip-ecran{position:relative;border:1.75em solid #030304;border-radius:16.35em;overflow:hidden;background:#000;aspect-ratio:402/874}
-.ip-ecran img{position:absolute;left:0;right:0;top:12.6em;width:100%;height:calc(100% - 12.6em);object-fit:cover;object-position:top;border-radius:0}
+.ip-ecran img{position:absolute;left:0;right:0;top:12.6em;bottom:7.8em;width:100%;height:calc(100% - 20.4em);object-fit:cover;object-position:top;border-radius:0}
 .ip-statut{position:absolute;inset:0 0 auto;height:12.6em;z-index:3;display:flex;align-items:center;justify-content:space-between;padding:0 7.4em 0 10.5em;color:#fff}
 .ip-h{font-size:4.4em;font-weight:600;letter-spacing:-.01em;font-family:var(--font);line-height:1}
 .ip-ic{display:flex;gap:1.3em;align-items:center}.ip-ic svg{height:3.1em;width:auto;fill:#fff}
@@ -346,7 +349,7 @@ h1 em,h2 em{font-style:normal;background:linear-gradient(100deg,#F1DB94 0%,#E9C7
 .liste li b{color:var(--ink);font-weight:600}
 .duo{display:flex;align-items:flex-end;gap:24px;justify-content:center}
 .duo .ecran{flex:1}
-.duo .iphone{--l:210px;margin-bottom:-36px;margin-left:-120px;z-index:2}
+.duo .iphone{--l:210px;margin-bottom:-36px;margin-left:-120px;position:relative;z-index:4}
 @media (max-width:700px){.duo .iphone{--l:150px;margin-left:-90px;margin-bottom:-20px}}
 
 /* ─── Les chiffres ─── */

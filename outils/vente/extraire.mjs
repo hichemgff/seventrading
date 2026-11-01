@@ -44,7 +44,8 @@ if(seulement!=='donnees'){
   try{await p.evaluate(()=>mtOuvrir());await p.waitForTimeout(4000);await p.screenshot({path:path.join(SORTIE,'img','trading.png')});console.log('capture trading')}catch(e){console.log('trading',e.message)}
   // Au téléphone : l'accueil, les comptes, la Communauté (pour le cadre de téléphone des pages produit)
   try{await p.evaluate(()=>{const o=document.getElementById('mt-ov')||document.querySelector('.mt-ov');if(typeof mtFermer==='function')mtFermer()})}catch(e){}
-  await p.setViewportSize({width:390,height:844});await p.waitForTimeout(800);
+  // L'écran utile de l'iPhone 18 Pro : 402 × 874 points, moins la barre d'état (54) et la barre d'accueil (34).
+  await p.setViewportSize({width:402,height:786});await p.waitForTimeout(800);
   for(const [nom,v] of [['tel-accueil','home'],['tel-comptes','dashboard'],['tel-commu','commu']]){
     await p.evaluate(v=>{window.scrollTo(0,0);switchView(v);if(v==='dashboard'&&typeof openPhase==='function')openPhase('challenge')},v);await p.waitForTimeout(2000);
     await p.evaluate(()=>window.scrollTo(0,0));await p.waitForTimeout(300);

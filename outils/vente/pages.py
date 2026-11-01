@@ -52,7 +52,7 @@ def nav(menu):
   <div class="enveloppe nav-l">
     <a class="marque" href="{BASE}" aria-label="Minotor Trading, accueil">
       <img src="{BASE}taureau.webp" alt="" width="34" height="34">
-      <span class="marque-mot"><b>MINOTOR</b><span><i></i>TRADING<i></i></span></span>
+      <span class="marque-mot"><b>MINOTOR</b></span>
     </a>
     <nav class="nav-liens" aria-label="Pages">
       <div class="produits"><button type="button" aria-expanded="false" aria-haspopup="true">Produit<svg class="chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
@@ -73,7 +73,7 @@ PIED = f'''<footer>
   <div class="enveloppe">
     <div class="pied">
       <div>
-        <a class="marque" href="{BASE}"><img src="{BASE}taureau.webp" alt="" width="34" height="34" loading="lazy"><span class="marque-mot"><b>MINOTOR</b><span><i></i>TRADING<i></i></span></span></a>
+        <a class="marque" href="{BASE}"><img src="{BASE}taureau.webp" alt="" width="34" height="34" loading="lazy"><span class="marque-mot"><b>MINOTOR</b></span></a>
         <p class="mot-pied">Le cockpit des traders de prop firms de futures.</p>
       </div>
       <div><h4>Produit</h4><ul>{''.join('<li><a href="%s%s">%s</a></li>' % (BASE, c, n) for k, c, n, d, i in PRODUITS)}</ul></div>
@@ -99,40 +99,74 @@ def iphone(capture, couleur='gris', alt=''):
             '<img src="%simg/%s.webp" alt="" loading="lazy"><i class="ip-barre"></i></div></div></div>') % (
             couleur, alt or 'Minotor sur iPhone', STATUT, BASE, capture)
 
-# Le labyrinthe crétois à sept circuits (celui des pièces de Cnossos), le même que celui des certificats
-# (outils/coffre/certificat.js : VC_LAB, la méthode de la graine, et vcLabPoint, qui l'arrondit ; r0 = 5,81 ouvre le cœur).
-VC_LAB = [[[0,-2],[0,2]],[[-2,0],[2,0]],[[-2,1],[-1,1],[-1,2]],[[2,1],[1,1],[1,2]],[[-2,-1],[-1,-1],[-1,-2]],[[2,-1],[1,-1],[1,-2]],
-  [[0,2],[0,3],[1,3],[1,2]],[[-1,2],[-1,4],[2,4],[2,2]],[[-2,2],[-2,5],[3,5],[3,1],[2,1]],[[-2,1],[-3,1],[-3,6],[4,6],[4,0],[2,0]],
-  [[-2,0],[-4,0],[-4,7],[5,7],[5,-1],[2,-1]],[[-2,-1],[-5,-1],[-5,8],[6,8],[6,-2],[2,-2]],
-  [[-2,-2],[-6,-2],[-6,9],[7,9],[7,-3],[1,-3],[1,-2]],[[-1,-2],[-1,-3],[-7,-3],[-7,10],[8,10],[8,-4],[0,-4],[0,-2]]]
+# Le labyrinthe crétois à sept circuits (celui du Minotaure), en cercles concentriques, dessiné par son chemin unique :
+# l'entrée en bas, puis les circuits 3, 2, 1, 4, 7, 6, 5 et le centre (1 = le plus extérieur). Les demi-tours et les sauts
+# sont des verticales, chacune à exactement un couloir de sa voisine (sinon les murs se dédoublent). Les murs ne sont pas
+# dessinés : ce sont les bords du couloir (un masque : le chemin large, moins le chemin étroit), toujours justes.
+LAB_C = {k: 10.5 - k for k in range(1, 8)}       # le milieu du circuit k : 9,5 (extérieur) … 3,5 ; la chambre : rayon 3
+LAB_X = dict(u32=-2.5, j14=-1.0, u76=-2.0, j5c=-.5, u21=1.5, j47=.5, u65=2.0)   # l'abscisse de chaque demi-tour, de chaque saut
+LAB_T = .022                                     # la demi-épaisseur d'un mur (un couloir = 1)
 
-def lab_point(px, py, r0=5.81):
+def lab_chemin():
+    """Le chemin, tout en courbes : des arcs, des demi-tours dans l'axe du rayon (ils prolongent l'arc sans pli) et des
+    sauts verticaux raccordés aux arcs par des congés de rayon RHO (aucun angle vif : l'utilisateur trouvait le mélange
+    de rond et de carré bizarre)."""
     import math
-    dx, dy = px - .5, py - 2.5
-    if dy < -4.5:
-        d = 2 if dx <= -1.5 else 1 if dx >= -.5 else 2 - (dx + 1.5)
-        t = min(1, -(dy + 4.5)); dy -= d * t * t * (3 - 2 * t)
-    ci = max(abs(dx), abs(dy)); eu = math.hypot(dx, dy)
-    return (0, 0) if eu < 1e-9 else (dx * (ci + r0) / eu, dy * (ci + r0) / eu)
+    RHO = .78
+    C, X = LAB_C, LAB_X
+    def P(r,a): t=math.radians(a); return (r*math.sin(t), r*math.cos(t))
+    def angp(p): return math.degrees(math.atan2(p[0],p[1]))
+    def ang(r,x): return math.degrees(math.atan2(x, math.sqrt(r*r-x*x)))
+    def f(p): return '%.3f %.3f'%p
+    def sens(A,M,B): return 1 if (M[0]-A[0])*(B[1]-M[1])-(M[1]-A[1])*(B[0]-M[0])>0 else 0
+    def arc(r,a1,a2):
+        n=max(1,math.ceil(abs(a2-a1)/170));out=[]
+        for i in range(1,n+1):
+            b0=a1+(a2-a1)*(i-1)/n;b1=a1+(a2-a1)*i/n
+            out.append('A%.3f %.3f 0 0 %d %s'%(r,r,sens(P(r,b0),P(r,(b0+b1)/2),P(r,b1)),f(P(r,b1))))
+        return out
+    def demi(r1,r2,a,bombe):
+        # demi-tour dans l'axe du rayon : de (r1, a) à (r2, a), bombé vers l'angle a+bombe
+        rm=(r1+r2)/2;A,B=P(r1,a),P(r2,a);M=P(rm,a+bombe*math.degrees(abs(r1-r2)/2/rm))
+        return ['A%.3f %.3f 0 0 %d %s'%(abs(r1-r2)/2,abs(r1-r2)/2,sens(A,M,B),f(B))]
+    def conge(R,x0,sx,dedans):
+        # le congé entre le cercle R et la verticale x0 : son centre, le point sur le cercle, le point sur la verticale
+        cx=x0+sx*RHO;Rc=R-RHO if dedans else R+RHO;cy=math.sqrt(Rc*Rc-cx*cx)
+        Ta=(cx*R/Rc,cy*R/Rc);Tl=(x0,cy);return (cx,cy),Ta,Tl
+    def fil(A,B,c):
+        M0=((A[0]+B[0])/2-c[0],(A[1]+B[1])/2-c[1]);n=math.hypot(*M0);M=(c[0]+M0[0]/n*RHO,c[1]+M0[1]/n*RHO)
+        return 'A%.3f %.3f 0 0 %d %s'%(RHO,RHO,sens(A,M,B),f(B))
+    G=lambda a:360+a
+    # les demi-tours (angles, dans l'axe du rayon moyen) ; bombés vers l'axe
+    def au(x,r1,r2): return ang((r1+r2)/2,x)
+    a32=au(X['u32'],C[3],C[2]);a21=au(X['u21'],C[2],C[1]);a76=au(X['u76'],C[7],C[6]);a65=au(X['u65'],C[6],C[5])
+    # l'entrée : la verticale x = 0 jusqu'au circuit 3, raccordée par un congé (le circuit 3 part vers la droite)
+    c,Ta,Tl=conge(C[3],0,+1,False)
+    d=['M'+f((0,10.12)),'L'+f(Tl),fil(Tl,Ta,c)]
+    d+=arc(C[3],angp(Ta),G(a32))+demi(C[3],C[2],G(a32),+1)
+    d+=arc(C[2],G(a32),a21)+demi(C[2],C[1],a21,-1)
+    c1,Ta1,Tl1=conge(C[1],X['j14'],-1,True); c4,Ta4,Tl4=conge(C[4],X['j14'],-1,False)
+    d+=arc(C[1],a21,G(angp(Ta1)))+[fil(Ta1,Tl1,c1),'L'+f(Tl4),fil(Tl4,Ta4,c4)]
+    c4b,Ta4b,Tl4b=conge(C[4],X['j47'],+1,True); c7,Ta7,Tl7=conge(C[7],X['j47'],+1,False)
+    d+=arc(C[4],G(angp(Ta4)),angp(Ta4b))+[fil(Ta4b,Tl4b,c4b),'L'+f(Tl7),fil(Tl7,Ta7,c7)]
+    d+=arc(C[7],angp(Ta7),G(a76))+demi(C[7],C[6],G(a76),+1)
+    d+=arc(C[6],G(a76),a65)+demi(C[6],C[5],a65,-1)
+    c5,Ta5,Tl5=conge(C[5],X['j5c'],-1,True)
+    d+=arc(C[5],a65,G(angp(Ta5)))+[fil(Ta5,Tl5,c5),'L'+f((X['j5c'],0.0))]
+    return ''.join(d)
 
-def labyrinthe():
-    """vente/labyrinthe.svg : un seul chemin (#p, pathLength 2000), réutilisé par <use> dans le fond de chaque haut de page."""
-    import math
-    d = []
-    for L in VC_LAB:
-        for i in range(1, len(L)):
-            a, b = L[i-1], L[i]; n = max(1, math.ceil(math.hypot(b[0]-a[0], b[1]-a[1]) / .12))
-            for m in range(1 if i > 1 else 0, n + 1):
-                q = lab_point(a[0] + (b[0]-a[0]) * m / n, a[1] + (b[1]-a[1]) * m / n)
-                d.append(('M' if i == 1 and m == 0 else 'L') + '%.2f %.2f' % (q[0], -q[1]))
-    (SORTIE / 'labyrinthe.svg').write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="-13.6 -13.6 27.2 27.2"><path id="p" pathLength="2000" fill="none" d="'
-                                          + ''.join(d) + '"/></svg>', encoding='utf-8')
-
-LABY = ('<svg class="laby" viewBox="-13.6 -13.6 27.2 27.2" aria-hidden="true"><use class="laby-murs" href="%slabyrinthe.svg#p"/>'
-        '<use class="laby-fil" href="%slabyrinthe.svg#p"/></svg>')
+def laby():
+    t = LAB_T
+    return ('<svg class="laby" viewBox="-11 -11 22 22" aria-hidden="true"><defs><path id="lab-p" pathLength="2000" d="%s"/>'
+            '<mask id="lab-m" maskUnits="userSpaceOnUse" x="-11" y="-11" width="22" height="22">'
+            '<use href="#lab-p" fill="none" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><circle r="3" fill="#fff"/>'
+            '<circle r="10" fill="none" stroke="#fff" stroke-width="%.3f"/>'
+            '<use href="#lab-p" fill="none" stroke="#000" stroke-width="%.3f" stroke-linejoin="round"/><circle r="%.3f" fill="#000"/></mask></defs>'
+            '<rect class="laby-murs" x="-11" y="-11" width="22" height="22" mask="url(#lab-m)"/><use class="laby-fil" href="#lab-p"/></svg>'
+            ) % (lab_chemin(), 2 * t, 1 - 2 * t, 3 - t)
 
 def gabarits(contenu):
-    contenu = contenu.replace('<div class="grille"></div>', LABY % (BASE, BASE))
+    contenu = contenu.replace('<div class="grille"></div>', laby())
     return re.sub(r'\{\{iphone\s+([\w-]+)(?:\s+(gris|argent))?(?:\s+"([^"]*)")?\s*\}\}',
                   lambda m: iphone(m.group(1), m.group(2) or 'gris', m.group(3) or ''), contenu)
 
@@ -244,7 +278,7 @@ def main():
     for f in ('commun.css', 'commun.js'):
         shutil.copyfile(ICI / f, SORTIE / f)
     comparateur()
-    labyrinthe()
+    (SORTIE / 'labyrinthe.svg').unlink(missing_ok=True)
     faites = []
     for src in sorted((ICI / 'pages').glob('*.html')):
         brut = src.read_text(encoding='utf-8')
