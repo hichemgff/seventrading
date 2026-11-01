@@ -227,7 +227,23 @@ droite la carte de verre (onglets à pastille glissante, « Continuer avec Googl
 champs à icône, œil du mot de passe `auOeil`, jauge `auForce`, bouton d'or à roue
 `authOccupe`). Une seule colonne sous 980 px. Les identifiants d'avant restent
 (`login-email`, `doLogin`, `doSignup`, `doReset`, `switchAuthTab`…).
+**Refait le 1er novembre 2026** (demande de l'utilisateur : « refais la page de connexion, enlève les carrés derrière, la grille
+fait site IA, et enlève TRADING du logo », puis « le labyrinthe, rentre-le le plus discrètement et sans qu'il déborde, adapte-le à
+la page » et « enlève les halos de la page, ça ne fait pas Apple »).
+- **Plus de grille** (`.au-grille` retirée) : à sa place, **le dédale** des pages de vente (`svg.au-laby`, même géométrie :
+  `dedale(11, anneaux=5, r0=7, n0=44)` de `outils/vente/pages.py`, chemins écrits dans `index.html`).
+  - Murs d'or très pâles (0,12), fil d'Ariane doux (0,45) qui parcourt la solution, rotation en 300 s.
+  - Il tient **tout entier dans l'écran** : `auLaby` (`auth.js`) règle sa taille sur 94 % du plus petit côté et le centre sur la
+    carte de connexion autant qu'il le peut sans sortir de l'écran. Il est recalculé à l'affichage, au redimensionnement et
+    après un clic (la carte change de hauteur avec l'onglet).
+- **Le logo dit MINOTOR seul** : le `.au-sous` (TRADING) de l'écran d'accès est retiré. Le préchargeur garde le sien.
+- **Plus de halos** : ni lueurs dorées (`.au-blob`, retirées du balisage), ni auréole du taureau (`.au-logo-w::before`) ; le fond
+  est noir franc. L'ombre portée du taureau (`.au-ombre`) reste.
 **Google** : `doGoogle` (`GoogleAuthProvider`, fenêtre puis redirection si bloquée,
 `getRedirectResult` pour les erreurs) ; un profil vide prend le prénom et le nom du
 compte Google (`enterApp`). À activer dans la console Firebase (Authentication →
 Sign-in method → Google) avec les domaines autorisés.
+**Panne du 1er novembre 2026** : sur `www.minotortrading.com`, Google répondait « Ce site n'est pas encore autorisé pour la
+connexion Google » (Firebase : « The current domain is not authorized for OAuth operations »). Le domaine manquait dans
+Authentication → Settings → **Domaines autorisés** ; `seventrading.vercel.app` marchait. Il faut y avoir `minotortrading.com` et
+`www.minotortrading.com`, ce que seul un propriétaire du projet Firebase peut ajouter.

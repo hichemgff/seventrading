@@ -120,7 +120,10 @@ const c2=await lire();
 ok(c2.noms[0]==='SniperNQ'&&c2.vals[0]===2&&c2.noms.includes('Marco.ES')&&(cv.mois?c2.noms.includes('TomJedusor'):!c2.noms.includes('TomJedusor')),'ce mois-ci : '+c2.noms.map((n,i)=>n+' '+c2.vals[i]).join(', '));
 await p.click('#soc-host [data-focus="per-jour"]');await p.waitForTimeout(250);
 const c3=await lire();
-ok(c3.noms.join(',')==='Marco.ES'&&c3.champ&&c3.champ.nom==='Marco.ES'&&c3.duo.every(x=>x.vide),'aujourd’hui : Marco.ES champion seul, les 2e et 3e places libres ('+c3.duo.length+')');
+// Le 1er du mois, les deux challenges de SniperNQ (posés au 1er) tombent aussi aujourd'hui : il est alors champion du jour.
+const premier=await p.evaluate(()=>todayISO().slice(8)==='01');
+if(premier)ok(c3.noms.join(',')==='SniperNQ,Marco.ES'&&c3.champ&&c3.champ.nom==='SniperNQ','aujourd’hui (le 1er du mois) : SniperNQ champion, Marco.ES 2e ('+c3.noms.join(', ')+')');
+else ok(c3.noms.join(',')==='Marco.ES'&&c3.champ&&c3.champ.nom==='Marco.ES'&&c3.duo.every(x=>x.vide),'aujourd’hui : Marco.ES champion seul, les 2e et 3e places libres ('+c3.duo.length+')');
 await p.screenshot({path:S+'shots/sccl_chal_'+W+'.png'});
 // 4. « Mes abonnements » : toi et ceux que tu suis
 await p.evaluate(()=>{soc.clBoard='pay';soc.periode='tout';renderCommu()});await p.waitForTimeout(150);

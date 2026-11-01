@@ -197,6 +197,9 @@ const ps=await dernier();
 ok(ps&&ps.cat==='seance'&&(ps.g||ps.s)&&!DEMO.test(JSON.stringify(ps))&&(!ps.g||!/BLX-9-C|APX-[789]-C|TOP-9-C|SIM-1-C/.test(ps.g.k))&&(!ps.s||ps.s.net===SB.seance[0].net),
   'publier ta séance : celle du réel (net '+(ps&&ps.s&&ps.s.net)+', compte '+(ps&&ps.g&&ps.g.cpt)+'), rien d’un compte démo');
 await p.evaluate(()=>cmSecChoisir('tout'));await pause(300);
+// La séance vient d'être publiée par A : son Pass y a gagné l'alpha d'une publication, que B (le même trader sans ses comptes
+// démo) n'a pas eu. Le Pass n'est pas une affaire de démo : B le reprend, pour que l'égalité ne compare que ce qui doit l'être.
+await p.evaluate(()=>{window.__B.pass=JSON.parse(JSON.stringify(window.__A.pass||{}));if(typeof PS!=='undefined'){PS.memo=null;PS.don=null}});
 // Comparer, le Classement, ton profil, Explorer
 const lireTout=sel=>p.evaluate(s=>{const e=document.querySelector(s);return e?e.textContent.replace(/\s+/g,' ').trim():''},sel);
 await commu('comparer','B');const CB=await lireTout('.cc');

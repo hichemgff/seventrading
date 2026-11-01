@@ -117,6 +117,9 @@ note : `outils/<zone>/**` et les tests de la zone).
 | `swing`, `swing-sections`, `-2` | les deux modes Scalping / Swing, le cockpit, les comptes en Swing, chaque section en Swing |
 | `demo` | les comptes démo (rien ne se mêle au réel) |
 | `communaute`, `-2`, `-3` | la Communauté : socle, Comparer, Classement, Fil, Explorer, profils, mur |
+| `communaute-revues` | les revues annotées : une séance publiée revue trade par trade, la demande de revue |
+| `communaute-salles` | les salles de marché en direct autour des annonces fortes (compte à rebours, marché, discussion) |
+| `communaute-ligues` | les ligues de discipline et les défis entre amis (Classement → Discipline) |
 | `communaute-donnees` | collections Firestore de la Communauté et règles publiées (privé, annuaire, vocaux, direct, conversations ; le marché des traders et les clés du Pass) |
 | `communaute-plein`, `communaute-replays`, `communaute-pass`, `-2`, `-3`, `-4` | plein écran, messages, marché ; Replays, sondages, le rythme des rejeux ; le Pass et @mentions — le Pass inspiré du Prop Pass de Lucid (plaque, piste, coffres 3D et clés secrètes, Trésor, « Ma carte », marché des traders, travaux, insignes, fin de saison) |
 | `comparateur`, `-2` | le comparateur de prop firms, ses données, guides, correctifs Firestore, marchés, popularité |

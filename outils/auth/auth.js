@@ -125,10 +125,23 @@ function auCompter(){
     if(k<1)requestAnimationFrame(pas);
   })(t0);
 }
+/* Le dédale du fond (celui des pages de vente), discret et tout entier dans l'écran (demande de l'utilisateur : « rentre-le
+   le plus discrètement et sans qu'il déborde, adapte-le à la page ») : sa taille suit le plus petit côté de l'écran, et il se
+   centre sur la carte de connexion autant qu'il le peut sans sortir de l'écran. */
+function auLaby(){
+  var lo=document.getElementById('login-overlay'),f=lo&&lo.querySelector('.au-fond'),c=lo&&lo.querySelector('.au-carte');
+  if(!f||!c||!c.offsetWidth)return;
+  var F=f.getBoundingClientRect(),C=c.getBoundingClientRect(),W=F.width,H=Math.min(F.height,innerHeight);
+  var t=Math.round(Math.min(W,H)*.94),r=t/2,cx=C.left+C.width/2-F.left,cy=Math.min(C.top+C.height/2-F.top,H/2+(H-t)/2);
+  cx=Math.max(r,Math.min(W-r,cx));cy=Math.max(r,Math.min(H-r,cy));
+  f.style.setProperty('--lx',cx+'px');f.style.setProperty('--ly',cy+'px');f.style.setProperty('--lt',t+'px');
+}
 (function(){
   var lo=document.getElementById('login-overlay');if(!lo)return;
   var vu=false;
-  function verifie(){var m=getComputedStyle(lo).display!=='none';if(m&&!vu){auVitrine();auCompter()}vu=m}
+  function verifie(){var m=getComputedStyle(lo).display!=='none';if(m&&!vu){auVitrine();auCompter();requestAnimationFrame(auLaby)}vu=m}
+  addEventListener('resize',function(){if(vu)auLaby()},{passive:true});
+  lo.addEventListener('click',function(){setTimeout(auLaby,350)});   // l'onglet « Créer un compte » change la hauteur de la carte
   new MutationObserver(verifie).observe(lo,{attributes:true,attributeFilter:['style','class']});
   verifie();
   // La carte s'incline vers la souris.

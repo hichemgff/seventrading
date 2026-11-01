@@ -93,10 +93,12 @@ ok(await p.evaluate(()=>{let n=0;CSS.highlights.get('jd-lex').forEach(r=>{if(!r.
 
 // 4. La bulle, au survol
 const cible=(clic)=>p.evaluate(clic=>{let best=null;const vue=document.querySelector('.view.active')||document.body;
+  // à gauche, la vue commence après le menu (260 px à l'ordinateur, rien au téléphone) : la bulle a la place de s'ouvrir
+  const gauche=Math.max(16,vue.getBoundingClientRect().left+16);
   LX.noeuds.forEach((r,n)=>{if(best||!n.isConnected||!vue.contains(n))return;const el=n.parentElement;const ptr=getComputedStyle(el).cursor==='pointer';if(ptr!==clic)return;
     if(el.closest('#lx-bulle'))return;
     for(const x of r.m){const g=document.createRange();g.setStart(n,x.s);g.setEnd(n,x.e);const q=g.getClientRects()[0];
-      if(q&&q.width>8&&q.top>150&&q.bottom<innerHeight-260&&q.left>260&&q.right<innerWidth-40&&document.elementFromPoint(q.left+q.width/2,q.top+q.height/2)===el){
+      if(q&&q.width>8&&q.top>150&&q.bottom<innerHeight-260&&q.left>gauche&&q.right<innerWidth-40&&document.elementFromPoint(q.left+q.width/2,q.top+q.height/2)===el){
         best={x:q.left+q.width/2,y:q.top+q.height/2,t:n.data.slice(x.s,x.e),id:x.id,top:q.top,bottom:q.bottom};break}}});return best},clic);
 await p.evaluate(()=>{scrollTo(0,0);switchView('sim')});await pause(1500);await lu();await pause(300);
 let c=await cible(false);
@@ -150,7 +152,7 @@ ok(await p.evaluate(()=>document.getElementById('lx-bulle').hidden&&CSS.highligh
 await p.mouse.move(5,H-5,{steps:3});await p.mouse.up();await p.evaluate(()=>getSelection().removeAllRanges());await pause(300);
 ok(await p.evaluate(()=>!document.querySelector('#dc2-fiche.on')),'relâché ailleurs : rien ne s’ouvre');
 // un terme dans ce qui se clique : la bulle (sans « Clic sur le mot »), le curseur reste la main, le clic garde son rôle
-await p.evaluate(()=>{const d=document.createElement('div');d.id='lx-clic';d.setAttribute('style','position:fixed;left:520px;top:420px;z-index:3000;padding:18px 26px;background:#1C1C1E;color:#fff;font-size:18px;cursor:pointer');
+await p.evaluate(()=>{const d=document.createElement('div');d.id='lx-clic';d.setAttribute('style','position:fixed;left:'+(innerWidth<700?24:520)+'px;top:420px;z-index:3000;padding:18px 26px;background:#1C1C1E;color:#fff;font-size:18px;cursor:pointer');
   d.textContent='Ouvrir ton buffer';d.onclick=()=>{window.__clic=(window.__clic||0)+1};document.body.appendChild(d)});
 await lu();await pause(300);
 const cc=await p.evaluate(()=>{const t=document.getElementById('lx-clic').firstChild;const rec=LX.noeuds.get(t);const x=rec.m[0];const g=document.createRange();g.setStart(t,x.s);g.setEnd(t,x.e);const q=g.getBoundingClientRect();return {x:q.left+q.width/2,y:q.top+q.height/2}});
@@ -163,7 +165,7 @@ ok(cl2.clic===1&&!cl2.fiche,'son clic garde son rôle (la fiche du dictionnaire 
 await p.evaluate(()=>document.getElementById('lx-clic').remove());await p.mouse.move(5,H-5);await pause(300);
 // un bouton qui redessine son module au clic (− / + d'une fiche) : le texte neuf qui arrive sous la souris n'a pas été
 // cliqué, la fiche du dictionnaire ne s'ouvre pas (bug du 16 octobre 2026 : le « + » de la branche de l'équation l'ouvrait)
-await p.evaluate(()=>{const d=document.createElement('div');d.id='lx-redessin';d.setAttribute('style','position:fixed;left:520px;top:420px;z-index:3000;font-size:18px;color:#fff');
+await p.evaluate(()=>{const d=document.createElement('div');d.id='lx-redessin';d.setAttribute('style','position:fixed;left:'+(innerWidth<700?24:520)+'px;top:420px;z-index:3000;font-size:18px;color:#fff');
   const pose=()=>{d.innerHTML='<button type="button" style="font:inherit;color:#fff;background:#2C2C2E;border:0;padding:14px 22px">+</button>';
     d.firstChild.onclick=()=>{window.__redessin=(window.__redessin||0)+1;d.innerHTML='<span style="display:inline-block;padding:14px 0">Le buffer de ton compte</span>'}};
   pose();document.body.appendChild(d)});

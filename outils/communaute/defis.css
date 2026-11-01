@@ -1,0 +1,111 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   COMMUNAUTÉ · LES DÉFIS ENTRE AMIS — outils/communaute/defis.css (code : defis.js, préfixe df-)
+   Dans le Classement (Discipline → Défis entre amis), la feuille « Lancer un défi » et le bouton du profil. Au style d'Apple :
+   le verre, les tuiles grises, les barres de progression grises pleines ; un défi réussi n'est pas un gain : une coche blanche,
+   jamais de vert ; l'or pour la seule action principale (« Lancer un défi », « Lancer le défi »).
+   ══════════════════════════════════════════════════════════════════════════ */
+.df-i{width:16px;height:16px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#soc-host .lg-df{display:flex;flex-direction:column;gap:12px;min-width:0}
+#soc-host .df-tete{display:flex;align-items:center;justify-content:space-between;gap:12px 18px;flex-wrap:wrap}
+#soc-host .df-tete h3{margin:0 4px 2px!important}
+#soc-host .df-tete p{margin:0 4px;font-size:14px;color:var(--cc-mute)}
+#soc-host .df-lancer{height:40px;padding:0 18px}
+#soc-host .df-prive{display:flex;align-items:flex-start;gap:10px;padding:12px 16px;border-radius:18px;font-size:14px;color:var(--cc-mute);background:var(--cc-verre);border:1px solid var(--cc-filet)}
+#soc-host .df-prive b{display:block;color:#fff}
+#soc-host .df-h{display:flex;align-items:baseline;gap:8px;margin:14px 4px 0;font-size:17px;font-weight:600;color:#fff}
+#soc-host .df-h span{font-size:13px;font-weight:600;color:var(--cc-mute2)}
+#soc-host .df-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:12px}
+
+/* Une carte de défi */
+#soc-host .df-c{display:flex;flex-direction:column;gap:10px;min-width:0;padding:16px;border-radius:24px;background:var(--cc-verre);border:1px solid var(--cc-filet)}
+#soc-host .df-c.inv{border-color:rgba(255,255,255,.2)}
+#soc-host .df-c-h{display:flex;align-items:center;gap:12px;min-width:0}
+#soc-host .df-co-i,.df-co-i{flex:0 0 auto;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;color:#fff;background:#3A3A3C}
+#soc-host .df-co-i .df-i,.df-co-i .df-i{width:20px;height:20px}
+#soc-host .df-c-ti{flex:1 1 auto;display:flex;flex-direction:column;gap:2px;min-width:0}
+#soc-host .df-c-ti b{font-size:16px;font-weight:700;line-height:1.25;color:#fff;outline:none}
+#soc-host .df-c-ti em{font-style:normal;font-size:13px;color:var(--cc-mute)}
+#soc-host .df-etat{flex:0 0 auto;display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;color:rgba(235,235,245,.86);background:var(--cc-piste)}
+#soc-host .df-inv{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 14px;padding:12px 14px;border-radius:16px;background:rgba(118,118,128,.14)}
+#soc-host .df-inv p{flex:1 1 220px;margin:0;font-size:14px;color:rgba(235,235,245,.86)}
+#soc-host .df-inv-b{display:flex;gap:8px}
+#soc-host .df-ps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+#soc-host .df-p{position:relative;display:grid;grid-template-columns:36px minmax(0,1fr) minmax(56px,120px) auto;align-items:center;column-gap:12px;min-height:52px;padding:6px 2px}
+#soc-host .df-p+.df-p::before{content:'';position:absolute;top:0;left:48px;right:0;height:1px;background:var(--cc-ln)}
+#soc-host .df-p>.sf-av{width:36px;height:36px;font-size:13px;box-shadow:none}
+#soc-host .df-p.att>.sf-av{opacity:.62}
+#soc-host .df-p-t{display:flex;flex-direction:column;gap:1px;min-width:0}
+#soc-host .df-p-n{display:flex;align-items:center;gap:6px;min-width:0}
+#soc-host .df-p-n b{flex:0 1 auto;min-width:0;font-size:14.5px;font-weight:600;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#soc-host .df-p-s{font-size:12.5px;color:var(--cc-mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#soc-host .df-bar{position:relative;display:block;height:6px;border-radius:3px;background:var(--cc-piste);overflow:hidden}
+#soc-host .df-bar.vide{background:none}
+#soc-host .df-bar>i{position:absolute;inset:0 auto 0 0;width:calc(var(--p,0) * 100%);border-radius:3px;background:#AEAEB2}
+#soc-host .df-p-r{display:inline-flex;align-items:center;gap:5px;justify-content:flex-end;font-size:12.5px;font-weight:600;color:var(--cc-mute);white-space:nowrap}
+#soc-host .df-p-r.ok{color:#fff}
+#soc-host .df-res{display:flex;align-items:center;gap:8px;margin:2px 0 0;padding:10px 12px;border-radius:14px;font-size:14px;font-weight:600;color:#fff;background:rgba(118,118,128,.14)}
+
+/* Le catalogue */
+#soc-host .df-cat-g{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
+#soc-host .df-cg{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:14px;border-radius:22px;background:var(--cc-verre);border:1px solid var(--cc-filet)}
+#soc-host .df-cg b{font-size:15px;font-weight:700;color:#fff}
+#soc-host .df-cg em{flex:1 1 auto;font-style:normal;font-size:13px;line-height:1.4;color:var(--cc-mute)}
+#soc-host .df-cg .cm-btn{margin-top:4px}
+#soc-host .df-leg{margin:6px 4px 0;font-size:13px;line-height:1.45;color:var(--cc-mute2)}
+
+/* La feuille « Lancer un défi » */
+#sf-prof .df-sheet{display:flex;flex-direction:column;max-height:min(88vh,860px)}
+#sf-prof .df-sheet .cm-sheet-b{flex:1 1 auto;overflow:auto}
+#sf-prof .df-sheet .cm-sheet-st em{font-style:normal;font-weight:500;color:rgba(235,235,245,.6)}
+#sf-prof .df-cat{display:flex;flex-direction:column;border-radius:18px;background:rgba(118,118,128,.12);overflow:hidden}
+#sf-prof .df-co{all:unset;box-sizing:border-box;position:relative;display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 14px;cursor:pointer}
+#sf-prof .df-co+.df-co::before{content:'';position:absolute;top:0;left:66px;right:0;height:1px;background:rgba(84,84,88,.45)}
+#sf-prof .df-co:hover{background:rgba(255,255,255,.04)}
+#sf-prof .df-co.on{background:rgba(118,118,128,.22)}
+html.v2 #sf-prof .df-co:focus-visible{outline-offset:-3px!important;border-radius:14px}
+#sf-prof .df-co-t{flex:1 1 auto;display:flex;flex-direction:column;gap:2px;min-width:0}
+#sf-prof .df-co-t b{font-size:15px;font-weight:600;color:#fff}
+#sf-prof .df-co-t em{font-style:normal;font-size:12.5px;line-height:1.35;color:rgba(235,235,245,.6)}
+#sf-prof .df-co-r{flex:0 0 auto;width:22px;height:22px;border-radius:50%;border:2px solid #636366;box-sizing:border-box}
+#sf-prof .df-co.on .df-co-r{border:7px solid #fff}
+#sf-prof .df-seg{display:flex;gap:2px;padding:2px;border-radius:14px;background:rgba(118,118,128,.24)}
+#sf-prof .df-seg button{all:unset;box-sizing:border-box;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;min-height:48px;padding:6px 8px;border-radius:12px;cursor:pointer;text-align:center;color:rgba(235,235,245,.6)}
+#sf-prof .df-seg button b{font-size:14px;font-weight:600}
+#sf-prof .df-seg button em{font-style:normal;font-size:11.5px}
+#sf-prof .df-seg button.on{color:#fff;background:#5C5C61}
+html.v2 #sf-prof .df-seg button:focus-visible{outline-offset:-2px!important}
+#sf-prof .df-amis{display:flex;flex-wrap:wrap;gap:8px}
+#sf-prof .df-ami{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:3px 12px 3px 3px;border-radius:999px;cursor:pointer;font-size:14px;font-weight:600;color:#fff;background:rgba(118,118,128,.18)}
+#sf-prof .df-ami .df-ami-ok{display:none;width:16px;height:16px}
+#sf-prof .df-ami.on{background:#5C5C61}
+#sf-prof .df-ami.on .df-ami-ok{display:block}
+html.v2 #sf-prof .df-ami:focus-visible{outline-offset:2px!important}
+#sf-prof .df-vide-a,#sf-prof .df-note{margin:0;font-size:13px;line-height:1.45;color:rgba(235,235,245,.6)}
+#sf-prof .df-note{margin-top:14px}
+#sf-prof .df-msg{margin:8px 0 0;min-height:1em;font-size:13.5px;font-weight:600;color:#FF9F43}
+#sf-prof .df-msg:empty{display:none}
+#sf-prof .df-pied{display:flex;justify-content:flex-end;padding:12px 20px 18px;border-top:1px solid rgba(84,84,88,.45)}
+#sf-prof .df-pied .cm-btn{height:44px;padding:0 22px;font-size:15px}
+#sf-prof .df-pied .df-i{width:18px;height:18px}
+
+/* Le profil d'un autre trader : « Lancer un défi » à côté de Message */
+.cm-pf-defi .df-i{width:16px;height:16px}
+
+@media (max-width:640px){
+  #soc-host .df-tete{align-items:flex-start}
+  #soc-host .df-lancer{width:100%}
+  #soc-host .df-c{padding:14px 12px;border-radius:20px}
+  #soc-host .df-p{grid-template-columns:36px minmax(0,1fr) auto;row-gap:6px}
+  #soc-host .df-p .df-bar{grid-column:2/4;grid-row:2}
+  #soc-host .df-p .df-bar.vide{display:none}
+  #soc-host .df-p-r{min-width:0}
+  #soc-host .df-inv-b{width:100%}
+  #soc-host .df-inv-b .cm-btn{flex:1 1 0;height:40px}
+  #sf-prof .df-pied{padding:12px 16px calc(14px + env(safe-area-inset-bottom))}
+  #sf-prof .df-pied .cm-btn{width:100%}
+  .cm-pf-defi>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .cm-pf-act>.cm-btn.cm-pf-defi{flex:0 0 40px;width:40px;min-width:40px;padding:0!important;justify-content:center}
+  .cm-pf-act:has(.cm-pf-defi){gap:6px}
+  .cm-pf-act:has(.cm-pf-defi)>.cm-rond{flex-shrink:0}
+  .cm-pf-act:has(.cm-pf-defi)>.cm-btn:not(.cm-pf-defi){min-width:0;padding-left:10px;padding-right:10px}
+}
