@@ -45,6 +45,25 @@ paths:
   - ni FinancialJuice, ni Forex Factory, ni TradingView ;
   - les chiffres d'exemple sont ceux du trader de démonstration, et c'est dit (« Exemple », « Chiffres du trader de démonstration »).
 
+- **En ligne à l'adresse principale** (1er novembre 2026, au soir : « passe-la en live », puis « la page de vente devient l'adresse
+  principale ») :
+  - `vercel.json` est passé aux **routes** : un fichier présent l'emporte sur une réécriture, donc `/` ne pouvait pas être réécrit
+    tant qu'`index.html` était l'appli.
+    - `/` sert `vente/index.html` ;
+    - `/app` sert l'appli (`index.html`), avec `X-Robots-Tag: noindex` ;
+    - `/app/` renvoie en 308 vers `/app`, `/vente/` en 308 vers `/` ;
+    - les redirections de Before 30 et les en-têtes d'`ocr/` sont repris en routes ;
+    - à la fin, `{"handle":"filesystem"}`.
+  - Les autres pages restent sous `/vente/<page>/`, et leur canonical le dit. Des adresses plus courtes (`/comptes/`…) restent à
+    décider.
+  - **L'appli à `/app`** : ses appels sont en chemins absolus (`/api/...`) et `3d/`, `ocr/` en relatifs, qui se résolvent à la
+    racine depuis `/app` ; d'où le renvoi de `/app/` vers `/app`.
+    - Elle pose un repère, `localStorage['mn-membre']` : mis à la connexion (`onAuthStateChanged`), retiré à la déconnexion
+      (`logout`) et quand personne n'est connecté.
+  - **L'accueil** (`tete_avant` de `pages/accueil.html`) envoie tout droit à `/app` un membre qui porte ce repère, et un ancien lien
+    de l'appli (`minotortrading.com/#…`, sauf `#haut`). `/?presentation` garde la présentation : c'est le lien du logo de l'écran
+    d'accès.
+  - Les pages : `APPLI = '/app'` (Se connecter, Créer mon espace), `ACCUEIL = '/'`, **plus de `noindex`**.
 - **Validé pour l'instant** (1er novembre 2026, au soir : « je valide pour l'instant, on repassera quand on aura fini toute
   l'appli ») : on n'y touche plus d'ici là. La maquette reste sur la branche, hors de la production. À la reprise :
   - refaire les captures (`extraire.mjs`) ;

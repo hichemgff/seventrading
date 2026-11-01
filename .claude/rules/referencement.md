@@ -17,7 +17,9 @@ paths:
     Communauté, le Mode Trading…
   - Les pages publiques à venir : **la page de vente**, **le comparateur** et **les guides des prop firms** (la page de
     chaque firme du comparateur ; confirmé par l'utilisateur le 26 octobre 2026 : « oui, elles seront publiques aussi »).
-- **La maquette existe** (1er novembre 2026, à la demande de l'utilisateur) : `vente/`, servie à `/vente/` en `noindex` — note `vente`.
+- **La page de vente est l'adresse principale depuis le 1er novembre 2026** (demande de l'utilisateur) : `/` sert `vente/index.html`,
+  sans `noindex` ; l'appli est à `/app`, en `noindex` (en-tête) ; détail dans la note `vente`. Restent à décider : `robots.txt`,
+  `sitemap.xml`, le JSON-LD, la Search Console, des adresses plus courtes pour les pages produit.
 - **La page de vente** (la page d'accueil publique) : « on est déjà en train de travailler dessus, mais on n'a pas fini toutes
   les fonctionnalités : j'attends qu'on finisse tout pour se mettre à fond sur la page de vente ». Ne pas la lancer de
   soi-même.

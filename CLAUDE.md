@@ -3,7 +3,8 @@
 Application web de suivi pour traders de **prop firms** (futures) : challenges,
 comptes financés, payouts, dépenses, risk management,
 le Mode Trading (salle de séance), et une **Communauté** façon Strava × Instagram.
-Production : https://seventrading.vercel.app (Vercel, déployé depuis `main`).
+Production : https://seventrading.vercel.app (Vercel, déployé depuis `main`). **Depuis le 1er novembre 2026, l'adresse principale
+(`/`) sert la page de vente (`vente/`) et l'appli vit à `/app`** (`vercel.json` en routes ; note `vente`).
 **Le domaine à afficher est minotortrading.com** (images partagées, bilan, liens) — jamais l'adresse vercel.app ; l'adresse de
 référence pour Google est `https://www.minotortrading.com/` (le canonical ; `minotortrading.com` y renvoie).
 En-tête : titre « Minotor Trading — Le cockpit des traders de prop firms », meta description, canonical, Open
@@ -21,17 +22,17 @@ Graph et Twitter (image de partage `og.png` 1200 × 630 à la racine, servie par
   si la branche part la première, la poussée sur `main` du même commit ne donne
   qu'un aperçu et la production ne change pas (un aperçu ne peut pas être promu). Si la branche est partie
   la première par erreur, déployer avec un nouveau commit (poussé d'abord sur `main`).
-- **Vérifier chaque déploiement octet pour octet** : récupérer la page de
-  production (outil Vercel `web_fetch_vercel_url`, équipe `team_IEYGI51dAmZCmW56KDYqRwM2`,
-  projet `prj_6En0um5KuFQSjmpAIyTV03Pqi2Fr`) et comparer le SHA-256 du texte
-  renvoyé avec `sha256sum index.html`.
+- **Vérifier chaque déploiement octet pour octet** : récupérer l'appli en
+  production, `https://www.minotortrading.com/app` (par `curl` : à 16 Mo, elle est trop lourde pour l'outil Vercel
+  `web_fetch_vercel_url` ; équipe `team_IEYGI51dAmZCmW56KDYqRwM2`, projet `prj_6En0um5KuFQSjmpAIyTV03Pqi2Fr`), et comparer
+  son SHA-256 avec `sha256sum index.html`.
 - Les cartes de compte du tableau de bord doivent rester à **320 × 599 px**
   (test `outils/tests/geoo.mjs`) — **toutes**, depuis la refonte des comptes : mode boss et carnet
   compris (le carnet prend la place du code-barres des séances ; plus de 661 ni de 635).
 - Pas de PR sauf demande explicite.
 - **Public ou payant** (26 octobre 2026) : seuls **le comparateur et les guides des prop firms** seront publics, avec la page de vente à venir ; tout le reste
-  demandera une inscription ou un abonnement (pas encore construit). La page de vente attend que les fonctionnalités soient
-  finies ; le référencement de l'existant se décide avec l'utilisateur, jamais seul — note `referencement`. **L'offre** (ce qui
+  demandera une inscription ou un abonnement (pas encore construit). La page de vente est l'adresse principale
+  depuis le 1er novembre 2026 (sa demande) ; le reste du référencement se décide avec l'utilisateur, jamais seul — note `referencement`. **L'offre** (ce qui
   est gratuit ou payant, le prix) se décide après la finalisation du produit, par l'utilisateur et son associé : ne pas la
   relancer d'ici là.
 - Terminer chaque commit par les lignes d'attribution fournies par la session.
@@ -142,7 +143,7 @@ note : `outils/<zone>/**` et les tests de la zone).
 
 ## L'essentiel de l'architecture
 
-- **Un seul fichier** `index.html` (~15,6 Mo : HTML, CSS, JS), servi tel quel par Vercel, sans build ; identifiants et commentaires
+- **Un seul fichier** `index.html` (~15,9 Mo : HTML, CSS, JS), servi tel quel par Vercel à **`/app`** (en `noindex`), sans build ; identifiants et commentaires
   en français. Il dépasse les 15 Mo que lit Googlebot (15,6 Mo le 31 octobre 2026, avec le Pass) : c'est accepté jusqu'à la
   finalisation du SaaS (seuls des proches testent), puis public et appli se séparent avec la page de vente (note `referencement`). **Ne jamais le lire en entier** : `Grep`, puis une lecture par morceaux.
 - **Les modules** vivent dans `outils/<zone>/` et sont injectés dans `index.html` : `python3 -I outils/comparateur/injecte.py`
