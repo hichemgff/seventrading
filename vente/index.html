@@ -1,626 +1,263 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-base="/vente/">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!-- MAQUETTE de la page de vente (1er novembre 2026) : pas encore indexée. Le noindex part le jour où elle prend la place de
-     l'accueil (note referencement, « Le plan, à la finalisation »). -->
+<!-- Page construite par outils/vente/pages.py : ne pas l'éditer ici. MAQUETTE (novembre 2026) : pas encore indexée. -->
 <meta name="robots" content="noindex, nofollow">
 <title>Minotor Trading — Le cockpit des traders de prop firms</title>
-<meta name="description" content="Challenges, comptes financés, payouts et dépenses : Minotor suit tout ton parcours de trader de prop firms de futures, et compare les challenges de 29 prop firms avec le score Minotor.">
+<meta name="description" content="Challenges, comptes financés, payouts et dépenses : Minotor suit tout ton parcours de trader de prop firms de futures, et compare les challenges des prop firms avec le score Minotor.">
 <link rel="canonical" href="https://www.minotortrading.com/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="Minotor Trading">
 <meta property="og:title" content="Minotor Trading — Le cockpit des traders de prop firms">
-<meta property="og:description" content="Challenges, comptes financés, payouts et dépenses : tout ton parcours de trader de prop firms au même endroit.">
+<meta property="og:description" content="Challenges, comptes financés, payouts et dépenses : Minotor suit tout ton parcours de trader de prop firms de futures, et compare les challenges des prop firms avec le score Minotor.">
+<meta property="og:url" content="https://www.minotortrading.com/">
 <meta property="og:image" content="https://www.minotortrading.com/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#000000">
-<link rel="icon" type="image/png" href="icone.png">
-<link rel="apple-touch-icon" href="icone.png">
+<link rel="icon" type="image/png" href="/vente/icone.png">
+<link rel="apple-touch-icon" href="/vente/icone.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-<style>
-/* ═══ La page de vente de Minotor — le design de l'appli (verre sombre d'Apple, l'or pour l'action principale seule) ═══ */
-:root{
-  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro",Inter,"Helvetica Neue",system-ui,sans-serif;
-  --display:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro",Inter,"Helvetica Neue",system-ui,sans-serif;
-  --page:#000;--ink:#fff;--body:rgba(235,235,245,.62);--mute:rgba(235,235,245,.42);--faint:rgba(235,235,245,.16);
-  --line:rgba(84,84,88,.34);--line-2:rgba(84,84,88,.55);
-  --verre:rgba(20,20,22,.6);--voile:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.016) 42%,rgba(255,255,255,.022));
-  --filet:rgba(255,255,255,.085);--arete:inset 0 1px 0 0 rgba(255,255,255,.13),inset 0 -1px 0 0 rgba(255,255,255,.03);
-  --fill:rgba(118,118,128,.24);--pouce:#5C5C61;
-  --vert:#30D158;--rouge:#FF453A;--orange:#FF9F43;
-  --or:#D4AF37;--or-lit:#E9C75F;--or-txt:#F1DB94;--or-txt-h:#FBEBB8;
-  --or-fond:linear-gradient(180deg,rgba(222,186,82,.24),rgba(212,175,55,.17));
-  --or-fond-h:linear-gradient(180deg,rgba(222,186,82,.32),rgba(212,175,55,.23));
-  --or-arete:inset 0 1px 0 rgba(255,240,200,.16),inset 0 0 0 1px rgba(233,199,95,.14);
-  --doux:cubic-bezier(.32,.72,0,1);
-  --max:1180px;--gout:clamp(16px,4vw,40px);
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{background:var(--page);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-img{display:block;max-width:100%}
-a{color:inherit;text-decoration:none}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-:focus-visible{outline:2px solid var(--or-lit);outline-offset:3px;border-radius:8px}
-.enveloppe{max-width:var(--max);margin:0 auto;padding:0 var(--gout)}
-section{padding:clamp(72px,10vw,128px) 0;position:relative}
-.sur-titre{font-size:13px;font-weight:600;color:var(--mute);letter-spacing:.06em;text-transform:uppercase;margin-bottom:14px}
-h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:-.025em;line-height:1.06}
-h2{font-size:clamp(32px,4.6vw,54px);max-width:16ch}
-h2 em,h1 em{font-style:normal;color:var(--or-txt)}
-.chapeau{font-size:clamp(17px,1.6vw,20px);color:var(--body);max-width:56ch;margin-top:18px}
-.centre{text-align:center}.centre h2,.centre .chapeau{margin-left:auto;margin-right:auto}
-
-/* Les boutons : l'action principale en capsule teintée d'or, le reste en verre gris */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 24px;border-radius:999px;font-size:16px;font-weight:600;
-  transition:background .25s var(--doux),color .25s,transform .25s var(--doux);white-space:nowrap}
-.btn:active{transform:scale(.97)}
-.btn-or{background:var(--or-fond);color:var(--or-txt);box-shadow:var(--or-arete)}
-.btn-or:hover{background:var(--or-fond-h);color:var(--or-txt-h)}
-.btn-verre{background:rgba(255,255,255,.075);box-shadow:inset 0 1px 0 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.07)}
-.btn-verre:hover{background:rgba(255,255,255,.115)}
-.btn-petit{height:36px;padding:0 16px;font-size:14px}
-.btn .fl{transition:transform .25s var(--doux)}.btn:hover .fl{transform:translateX(3px)}
-
-/* Le verre des cartes */
-.verre{background:var(--voile),var(--verre);border:1px solid var(--filet);box-shadow:var(--arete);border-radius:22px;
-  -webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%)}
-
-/* ─── La barre du haut ─── */
-.nav{position:fixed;inset:0 0 auto;z-index:50;transition:background .3s,border-color .3s;border-bottom:1px solid transparent}
-.nav.pleine{background:rgba(0,0,0,.72);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border-bottom-color:var(--line)}
-.nav .enveloppe{display:flex;align-items:center;gap:28px;height:64px}
-.marque{display:flex;align-items:center;gap:10px;flex-shrink:0}
-.marque img{width:34px;height:34px;object-fit:contain}
-.marque-mot{display:flex;flex-direction:column;line-height:1}
-.marque-mot b{font-family:var(--display);font-weight:600;font-size:15px;letter-spacing:.32em;background:linear-gradient(180deg,#fff,#EDE6D3);-webkit-background-clip:text;background-clip:text;color:transparent}
-.marque-mot span{display:flex;align-items:center;gap:5px;font-size:7.5px;font-weight:600;letter-spacing:.42em;color:var(--or);margin-top:4px}
-.marque-mot span i{flex:1;height:1px;background:var(--or);opacity:.6}
-.nav-liens{display:flex;gap:26px;margin-left:auto;font-size:14px;color:var(--body)}
-.nav-liens a:hover{color:var(--ink)}
-.nav-actions{display:flex;gap:10px;align-items:center}
-.nav-co{font-size:14px;color:var(--body);padding:0 6px}.nav-co:hover{color:var(--ink)}
-@media (max-width:900px){.nav-liens{display:none}.nav-actions{margin-left:auto}}
-@media (max-width:420px){.nav-co{display:none}}
-
-/* ─── Le haut de page ─── */
-.hero{padding-top:clamp(120px,16vw,170px);padding-bottom:40px;overflow:hidden}
-.hero-fond{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.hero-fond i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.5}
-.hero-fond .a{width:620px;height:620px;left:50%;top:-260px;transform:translateX(-50%);background:radial-gradient(circle,rgba(212,175,55,.32),transparent 65%)}
-.hero-fond .b{width:520px;height:520px;left:-180px;top:240px;background:radial-gradient(circle,rgba(94,92,230,.18),transparent 65%)}
-.hero-fond .c{width:520px;height:520px;right:-200px;top:120px;background:radial-gradient(circle,rgba(10,132,255,.12),transparent 65%)}
-.hero-texte{text-align:center;position:relative}
-.pastille{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 14px;border-radius:999px;font-size:13px;color:var(--body);
-  background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);margin-bottom:26px}
-.pastille b{color:var(--ink);font-weight:600}
-.hero h1{font-size:clamp(42px,7.4vw,92px);letter-spacing:-.035em;max-width:13ch;margin:0 auto}
-.hero .chapeau{margin:22px auto 0;text-align:center;max-width:52ch}
-.hero-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:34px}
-.hero-note{margin-top:16px;font-size:13px;color:var(--mute)}
-.ecran-hero{position:relative;margin:64px auto 0;max-width:1100px;perspective:1800px}
-.cadre{border-radius:18px;padding:8px;background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.03));box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
-.cadre img{border-radius:11px;width:100%;height:auto;aspect-ratio:1440/900;object-fit:cover;object-position:top left;background:#0A0A0B}
-.ecran-hero .cadre{transform:rotateX(12deg) scale(.96);transform-origin:50% 0;transition:transform 1.2s var(--doux)}
-.ecran-hero.vu .cadre{transform:none}
-.ecran-hero::after{content:"";position:absolute;inset:auto 0 -2px;height:40%;background:linear-gradient(180deg,transparent,var(--page));pointer-events:none;border-radius:0 0 18px 18px}
-.flot{position:absolute;display:flex;align-items:center;gap:12px;padding:12px 16px 12px 12px;border-radius:16px;z-index:2;font-size:13px;color:var(--body);
-  background:rgba(30,30,33,.78);box-shadow:inset 0 1px 0 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(255,255,255,.09);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);
-  animation:flotte 6s ease-in-out infinite}
-.flot b{display:block;color:var(--ink);font-size:14px;font-weight:600}
-.flot .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:700;font-size:15px;background:var(--fill)}
-.flot .ic.vert{color:var(--vert)}.flot .ic.or{color:var(--or-txt)}
-.flot.f1{left:-2%;top:18%}.flot.f2{right:-2%;top:42%;animation-delay:-2s}.flot.f3{left:6%;bottom:14%;animation-delay:-4s}
-@keyframes flotte{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
-@media (max-width:760px){.flot{display:none}.ecran-hero{margin-top:44px}}
-
-/* ─── La bande des prop firms ─── */
-.bande{padding:28px 0 0}
-.bande p{text-align:center;font-size:13px;color:var(--mute);margin-bottom:22px}
-.defile{overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
-.defile-piste{display:flex;gap:14px;width:max-content;animation:defile 60s linear infinite}
-.defile:hover .defile-piste{animation-play-state:paused}
-.firme-puce{display:flex;align-items:center;gap:10px;height:46px;padding:0 18px 0 8px;border-radius:999px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);font-size:14px;font-weight:500;color:var(--body);white-space:nowrap}
-.firme-puce img,.logo{width:30px;height:30px;border-radius:8px;object-fit:contain;padding:3px;background:#111;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);flex-shrink:0}
-.logo.mono{display:grid;place-items:center;background:var(--fill);color:var(--ink);font-size:11px;font-weight:700}
-@keyframes defile{to{transform:translateX(-50%)}}
-
-/* ─── Le problème ─── */
-.trois{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:52px}
-@media (max-width:860px){.trois{grid-template-columns:1fr}}
-.carte{padding:28px}
-.carte .num{font-family:var(--display);font-size:13px;font-weight:600;color:var(--mute);margin-bottom:18px}
-.carte h3{font-size:22px;letter-spacing:-.02em;margin-bottom:10px;line-height:1.2}
-.carte p{color:var(--body);font-size:15.5px}
-.carte .chiffre{font-family:var(--display);font-size:40px;font-weight:700;letter-spacing:-.03em;margin-bottom:6px;font-variant-numeric:tabular-nums}
-.hausse{color:var(--vert)}.baisse{color:var(--rouge)}.attente{color:var(--orange)}
-
-/* ─── Les étapes ─── */
-.etapes{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:52px;counter-reset:e}
-@media (max-width:860px){.etapes{grid-template-columns:1fr}}
-.etape{padding:28px;position:relative}
-.etape::before{counter-increment:e;content:counter(e);display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--fill);font-weight:700;font-size:15px;margin-bottom:22px}
-.etape h3{font-size:20px;margin-bottom:8px;line-height:1.25}
-.etape p{color:var(--body);font-size:15.5px}
-
-/* ─── Les fonctionnalités en onglets ─── */
-.seg{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:var(--fill);position:relative;max-width:100%;overflow-x:auto;scrollbar-width:none}
-.seg::-webkit-scrollbar{display:none}
-.seg button{position:relative;z-index:1;height:36px;padding:0 16px;border-radius:999px;font-size:14px;font-weight:500;color:var(--body);white-space:nowrap;transition:color .2s}
-.seg button[aria-selected="true"]{color:var(--ink);background:var(--pouce);box-shadow:0 0 0 .5px rgba(0,0,0,.04),inset 0 1px 0 rgba(255,255,255,.12)}
-.onglets-tete{display:flex;justify-content:center;margin-top:44px}
-.onglet-corps{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:44px;align-items:center;margin-top:44px}
-@media (max-width:960px){.onglet-corps{grid-template-columns:1fr;gap:28px}}
-.onglet-texte h3{font-size:clamp(26px,3vw,36px);margin-bottom:14px}
-.onglet-texte p{color:var(--body)}
-.liste{list-style:none;margin-top:22px;display:grid;gap:12px}
-.liste li{display:flex;gap:12px;font-size:15.5px;color:var(--body)}
-.liste li::before{content:"";flex-shrink:0;width:18px;height:18px;margin-top:3px;border-radius:50%;background:var(--fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5.2 9.3l2.4 2.4 5.2-5.4' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat}
-.liste li b{color:var(--ink);font-weight:600}
-.onglet-image{transition:opacity .35s var(--doux),transform .35s var(--doux)}
-.onglet-image.part{opacity:0;transform:translateY(8px)}
-
-/* ─── Le comparateur ─── */
-.cpv{margin-top:48px;padding:clamp(18px,3vw,32px)}
-.cpv-barre{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:22px}
-.cpv-barre .seg button{padding:0 14px}
-.cpv-lignes{display:grid;gap:8px}
-.cpv-ligne{display:grid;grid-template-columns:28px minmax(0,2.4fr) 64px minmax(0,1.3fr) minmax(0,1.3fr) minmax(0,1.2fr);gap:16px;align-items:center;
-  padding:12px 16px;border-radius:16px;background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px rgba(255,255,255,.05);transition:background .2s}
-.cpv-ligne:hover{background:rgba(255,255,255,.06)}
-.cpv-tete{background:none;box-shadow:none;padding-top:0;padding-bottom:4px;font-size:12px;color:var(--mute);font-weight:500}
-.cpv-tete:hover{background:none}
-.cpv-rang{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums;text-align:center}
-.cpv-firme{display:flex;align-items:center;gap:12px;min-width:0}
-.cpv-firme div{min-width:0}
-.cpv-firme b{display:block;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cpv-firme small{display:block;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cpv-val{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
-.cpv-val small{display:block;font-size:12px;font-weight:400;color:var(--mute)}
-.cpv-val s{color:var(--mute);font-weight:400;font-size:13px;margin-left:6px}
-.remise{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:600;color:var(--vert);background:rgba(48,209,88,.14);vertical-align:2px}
-.anneau{position:relative;width:46px;height:46px}
-.anneau svg{width:46px;height:46px;transform:rotate(-90deg)}
-.anneau circle{fill:none;stroke-width:4}
-.anneau .f{stroke:var(--fill)}
-.anneau .p{stroke-linecap:round;transition:stroke-dashoffset .8s var(--doux)}
-.anneau.haute .p{stroke:var(--vert)}.anneau.moyenne .p{stroke:var(--orange)}.anneau.basse .p{stroke:var(--rouge)}
-.anneau span{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;font-size:16px;font-variant-numeric:tabular-nums}
-.cpv-pied{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;margin-top:22px;font-size:13px;color:var(--mute)}
-.score-parts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
-.score-part{padding:22px}
-.score-part b{font-family:var(--display);font-size:32px;font-weight:700;letter-spacing:-.03em;display:block}
-.score-part h3{font-size:17px;margin:4px 0 6px}
-.score-part p{color:var(--body);font-size:14.5px}
-@media (max-width:860px){
-  .score-parts{grid-template-columns:1fr}
-  .cpv-ligne{grid-template-columns:minmax(0,1fr) 46px;gap:10px 12px;padding:12px 14px}
-  .cpv-tete{display:none}
-  .cpv-rang,.cpv-dd,.cpv-obj{display:none}
-  .anneau{width:42px;height:42px}.anneau svg{width:42px;height:42px}
-  .cpv-prix{grid-column:1/-1;padding-left:42px}
-  .cpv-prix .cpv-val small{display:inline;margin-left:8px}
-}
-
-/* ─── Pour qui ─── */
-.profil{padding:28px;display:flex;flex-direction:column}
-.profil .phase{align-self:flex-start;height:26px;padding:0 12px;border-radius:999px;font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;background:var(--fill);margin-bottom:20px}
-.profil h3{font-size:22px;margin-bottom:10px;line-height:1.2}
-.profil p{color:var(--body);font-size:15.5px}
-
-/* ─── Les tarifs, en attente de l'offre ─── */
-.formules{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:52px}
-@media (max-width:860px){.formules{grid-template-columns:1fr}}
-.formule{padding:30px;display:flex;flex-direction:column;min-height:340px}
-.formule h3{font-size:20px}
-.formule .prix-vide{margin:18px 0 6px;height:52px;border-radius:12px;border:1.5px dashed var(--line-2);display:grid;place-items:center;font-size:14px;color:var(--mute)}
-.formule .lignes-vides{display:grid;gap:12px;margin-top:22px;flex:1}
-.formule .lignes-vides i{display:block;height:10px;border-radius:6px;background:rgba(255,255,255,.06)}
-.formule .lignes-vides i:nth-child(2){width:82%}.formule .lignes-vides i:nth-child(3){width:64%}.formule .lignes-vides i:nth-child(4){width:74%}
-.formule .btn{margin-top:26px;width:100%;opacity:.5;pointer-events:none}
-.formule.milieu{border-color:rgba(233,199,95,.22)}
-.formule .etiquette{align-self:flex-start;font-size:12px;font-weight:600;color:var(--or-txt);background:rgba(212,175,55,.12);height:24px;padding:0 10px;border-radius:999px;display:inline-flex;align-items:center;margin-bottom:14px}
-.attente-note{margin-top:22px;text-align:center;font-size:14px;color:var(--mute)}
-
-/* ─── La FAQ ─── */
-.faq{max-width:820px;margin:44px auto 0}
-.faq details{border-bottom:1px solid var(--line)}
-.faq summary{list-style:none;display:flex;justify-content:space-between;gap:20px;align-items:center;padding:22px 0;font-size:18px;font-weight:600;cursor:pointer}
-.faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:"";flex-shrink:0;width:12px;height:12px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg) translate(-3px,-3px);transition:transform .3s var(--doux)}
-.faq details[open] summary::after{transform:rotate(225deg) translate(-3px,-3px)}
-.faq details p{color:var(--body);padding:0 0 24px;max-width:68ch}
-
-/* ─── Le dernier appel ─── */
-.final{text-align:center;overflow:hidden}
-.final .verre{padding:clamp(44px,7vw,84px) var(--gout);position:relative;overflow:hidden}
-.final .verre::before{content:"";position:absolute;width:640px;height:640px;left:50%;top:-360px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle,rgba(212,175,55,.22),transparent 65%);filter:blur(40px);pointer-events:none}
-.final img.taureau{width:84px;height:84px;margin:0 auto 26px;object-fit:contain;position:relative}
-.final h2{margin:0 auto;max-width:18ch;position:relative}
-.final .chapeau{position:relative;margin-left:auto;margin-right:auto}
-.final .hero-actions{position:relative}
-
-/* ─── Le pied de page ─── */
-footer{border-top:1px solid var(--line);padding:56px 0 40px;font-size:14px;color:var(--mute)}
-.pied{display:grid;grid-template-columns:2fr repeat(3,1fr);gap:32px}
-@media (max-width:760px){.pied{grid-template-columns:1fr 1fr}.pied>div:first-child{grid-column:1/-1}}
-.pied h4{font-size:13px;font-weight:600;color:var(--ink);margin-bottom:14px}
-.pied ul{list-style:none;display:grid;gap:10px}
-.pied a:hover{color:var(--ink)}
-.pied .mot{margin-top:16px;max-width:36ch}
-.risque{margin-top:44px;padding-top:24px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.6;max-width:110ch}
-.copy{margin-top:16px;font-size:12.5px}
-
-/* L'apparition au défilement (rien en mouvement réduit) */
-.monte{opacity:0;transform:translateY(24px);transition:opacity .9s var(--doux),transform .9s var(--doux)}
-.monte.vu{opacity:1;transform:none}
-@media (prefers-reduced-motion:reduce){
-  .monte{opacity:1;transform:none;transition:none}
-  .ecran-hero .cadre{transform:none;transition:none}
-  .flot,.defile-piste{animation:none}
-  html{scroll-behavior:auto}
-}
-</style>
+<link rel="stylesheet" href="/vente/commun.css">
 </head>
 <body>
-
 <header class="nav" id="nav">
-  <div class="enveloppe">
-    <a class="marque" href="#haut" aria-label="Minotor Trading, haut de page">
-      <img src="taureau.webp" alt="" width="34" height="34">
+  <div class="enveloppe nav-l">
+    <a class="marque" href="/vente/" aria-label="Minotor Trading, accueil">
+      <img src="/vente/taureau.webp" alt="" width="34" height="34">
       <span class="marque-mot"><b>MINOTOR</b><span><i></i>TRADING<i></i></span></span>
     </a>
-    <nav class="nav-liens" aria-label="Sections">
-      <a href="#fonctionnalites">Fonctionnalités</a>
-      <a href="#comparateur">Comparateur</a>
-      <a href="#pour-qui">Pour qui</a>
-      <a href="#tarifs">Tarifs</a>
-      <a href="#faq">Questions</a>
+    <nav class="nav-liens" aria-label="Pages">
+      <div class="produits"><button type="button" aria-expanded="false" aria-haspopup="true">Produit<svg class="chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+        <div class="mega"><a href="/vente/comptes/"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/></svg></span><span><b>Mes comptes</b><small>Challenges, financés, drawdown et payouts</small></span></a><a href="/vente/comptabilite/"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"/><path d="M15 3v4h4M8 12h8M8 16h5"/></svg></span><span><b>Comptabilité</b><small>Dépenses, payouts et ton vrai net</small></span></a><a href="/vente/statistiques/"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span><b>Statistiques et discipline</b><small>Ton edge, tes règles, tes objectifs</small></span></a><a href="/vente/mode-trading/"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2.5"/><path d="M8 21h8M12 17v4M6 13l3-3 3 2 5-5"/></svg></span><span><b>Mode Trading</b><small>La salle de séance, en direct</small></span></a><a href="/vente/communaute/"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c2.9.3 5 2.6 5 5.8"/></svg></span><span><b>Communauté</b><small>Les traders qui avancent avec toi</small></span></a><a class="gratuit" href="/vente/comparateur/"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M5 7h14M5 7l-3 7a3.5 3.5 0 0 0 6 0zM19 7l-3 7a3.5 3.5 0 0 0 6 0z"/></svg></span><span><b>Le comparateur des prop firms<span class="etiq">Gratuit</span></b><small>Les challenges de futures classés par le score Minotor</small></span></a></div></div>
+      <a href="/vente/comparateur/">Comparateur</a>
+      <a href="/vente/tarifs/">Tarifs</a>
     </nav>
     <div class="nav-actions">
       <a class="nav-co" href="/">Se connecter</a>
       <a class="btn btn-or btn-petit" href="/">Créer mon espace</a>
+      <button type="button" class="burger" aria-label="Menu" aria-expanded="false"><span><i></i><i></i></span></button>
     </div>
   </div>
+  <div class="feuille"><a href="/vente/comptes/"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/></svg></span>Mes comptes</a><a href="/vente/comptabilite/"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"/><path d="M15 3v4h4M8 12h8M8 16h5"/></svg></span>Comptabilité</a><a href="/vente/statistiques/"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>Statistiques et discipline</a><a href="/vente/mode-trading/"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2.5"/><path d="M8 21h8M12 17v4M6 13l3-3 3 2 5-5"/></svg></span>Mode Trading</a><a href="/vente/communaute/"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c2.9.3 5 2.6 5 5.8"/></svg></span>Communauté</a><a href="/vente/comparateur/"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M5 7h14M5 7l-3 7a3.5 3.5 0 0 0 6 0zM19 7l-3 7a3.5 3.5 0 0 0 6 0z"/></svg></span>Comparateur</a><a href="/vente/tarifs/"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.4"/></svg></span>Tarifs</a><a class="btn btn-or" href="/">Créer mon espace</a><a class="nav-co-f" href="/">Se connecter</a></div>
 </header>
-
 <main id="haut">
-
-<!-- 1. LE HAUT DE PAGE : la promesse, deux actions, le vrai écran -->
-<section class="hero">
-  <div class="hero-fond" aria-hidden="true"><i class="a"></i><i class="b"></i><i class="c"></i></div>
+<!-- L'ACCUEIL — à la manière des pages produit d'Apple : la promesse, l'écran qui se pose, le texte qui s'allume, la galerie,
+     les produits vivants, le récit collant, les grands chiffres, l'aperçu du comparateur. -->
+<section class="hero centre">
+  <div class="fond" aria-hidden="true"><i class="a"></i><i class="b"></i><i class="c"></i><div class="grille"></div><div class="halo"></div></div>
   <div class="enveloppe">
-    <div class="hero-texte">
-      <div class="pastille">Pour les traders de prop firms de <b>futures</b></div>
-      <h1>Le cockpit des traders de <em>prop firms</em>.</h1>
-      <p class="chapeau">Challenges, comptes financés, payouts et dépenses : Minotor suit tout ton parcours, séance après séance — et te dit enfin ce que tes prop firms t'ont vraiment rapporté.</p>
-      <div class="hero-actions">
-        <a class="btn btn-or" href="/">Créer mon espace <span class="fl">→</span></a>
-        <a class="btn btn-verre" href="#comparateur">Comparer les prop firms</a>
-      </div>
-      <p class="hero-note">En français · Sur ordinateur et téléphone</p>
+    <a class="pastille" href="/vente/comparateur/" data-anim><span class="neuf">Gratuit</span>Le comparateur des prop firms de futures<span class="fl">→</span></a>
+    <h1 data-mots>Le cockpit des traders de <em>prop firms</em>.</h1>
+    <p class="chapeau" data-anim style="--i:3">Challenges, comptes financés, payouts et dépenses : Minotor suit tout ton parcours, séance après séance, et te dit enfin ce que tes prop firms t'ont vraiment rapporté.</p>
+    <div class="actions" data-anim style="--i:4">
+      <a class="btn btn-or" href="/">Créer mon espace <span class="fl">→</span></a>
+      <a class="btn btn-verre" href="/vente/comparateur/">Comparer les prop firms</a>
     </div>
-    <div class="ecran-hero" id="ecran-hero">
-      <div class="cadre"><img src="img/accueil.webp" alt="Le tableau de bord de Minotor : le bénéfice net global, le trésor des payouts et l'accès au Mode Trading" width="1440" height="900" fetchpriority="high"></div>
-      <div class="flot f1"><span class="ic or">$</span><span><b>Payout reçu</b>Ajouté à la comptabilité</span></div>
-      <div class="flot f2"><span class="ic vert">✓</span><span><b>Challenge validé</b>Topstep 50K · séance 11</span></div>
-      <div class="flot f3"><span class="ic">8</span><span><b>Discipline</b>Parole tenue 8 jours sur 10</span></div>
-    </div>
+    <p class="hero-note" data-anim style="--i:5">En français · Sur ordinateur et téléphone</p>
   </div>
 </section>
 
-<!-- 2. LA BANDE DES PROP FIRMS : les vraies firmes du comparateur (aucun chiffre inventé) -->
-<div class="bande" aria-label="Les prop firms du comparateur">
-  <p id="bande-titre">Les prop firms de futures du comparateur Minotor</p>
-  <div class="defile"><div class="defile-piste" id="defile"></div></div>
+<!-- L'écran qui se pose : plein cadre au départ, il se range dans son cadre en défilant -->
+<div class="pose" data-defil="pose">
+  <div class="pose-colle">
+    <div class="pose-scene">
+      <div class="ecran"><img src="/vente/img/accueil.webp" alt="Le tableau de bord de Minotor : le bénéfice net global, le trésor des payouts et l'accès au Mode Trading" width="1440" height="900" fetchpriority="high"></div>
+      <div class="pose-voile"></div>
+      <div class="pose-titre"><p>Tout ton parcours. Un seul écran.</p></div>
+      <div class="fil-notifs" aria-hidden="true" data-notifs='[{"i":"$","c":"or","t":"Payout reçu","s":"Lucid 50K · ajouté à la comptabilité","h":"maintenant"},{"i":"✓","c":"vert","t":"Challenge validé","s":"Topstep 50K · séance 11","h":"2 min"},{"i":"!","c":"orange","t":"Drawdown à surveiller","s":"Tradeify 50K · $412 de marge","h":"5 min"},{"i":"↗","c":"vert","t":"Séance enregistrée","s":"Apex 50K · +$620","h":"16:42"},{"i":"8","c":"","t":"Discipline","s":"Parole tenue 8 jours sur 10","h":"hier"},{"i":"★","c":"or","t":"Nouveau record","s":"Ton meilleur mois depuis le début","h":"ce mois-ci"}]'></div>
+    </div>
+  </div>
 </div>
 
-<!-- 3. LE PROBLÈME -->
-<section id="probleme">
+<div class="bande" aria-label="Les prop firms du comparateur">
+  <p>Les <span data-nb="firmes">29</span> prop firms de futures du comparateur Minotor</p>
+  <div data-bande></div>
+</div>
+
+<!-- Le texte qui s'allume -->
+<section>
   <div class="enveloppe">
-    <div class="sur-titre">Le problème</div>
-    <h2>Combien t'ont <em>vraiment</em> rapporté tes prop firms ?</h2>
-    <p class="chapeau">Des challenges achetés, réinitialisés, cramés. Des financés chez trois firmes, chacune avec ses règles. Des payouts qui tombent en dollars. La plupart des traders ne savent pas répondre.</p>
-    <div class="trois">
-      <article class="carte verre monte">
-        <div class="num">Les dépenses</div>
-        <div class="chiffre baisse">−$1 336</div>
-        <h3>Éparpillées sur huit mois</h3>
-        <p>Évaluations, activations, réinitialisations, abonnements : un relevé par firme, aucun total.</p>
-      </article>
-      <article class="carte verre monte">
-        <div class="num">Le drawdown</div>
-        <div class="chiffre attente">13 comptes</div>
-        <h3>Et autant de règles</h3>
-        <p>Un drawdown suiveur ici, en fin de journée là, une perte max du jour ailleurs. Une erreur de calcul, et le compte est cramé.</p>
-      </article>
-      <article class="carte verre monte">
-        <div class="num">Les payouts</div>
-        <div class="chiffre hausse">+$10 580</div>
-        <h3>Encaissés, mais rentables ?</h3>
-        <p>Sans les dépenses en face, un payout ne dit rien. Le bilan net, lui, dit si tes prop firms te paient ou si tu les finances.</p>
-      </article>
-    </div>
-    <p class="attente-note">Chiffres du trader de démonstration de Minotor.</p>
+    <p class="allume">Des challenges achetés, réinitialisés, cramés. Des financés chez trois firmes, chacune avec ses règles. Des payouts qui tombent en dollars. <em>Minotor met tout au même endroit</em>, et te dit enfin si tes prop firms te paient, ou si tu les finances.</p>
   </div>
 </section>
 
-<!-- 4. EN TROIS ÉTAPES -->
-<section id="etapes">
-  <div class="enveloppe centre">
-    <div class="sur-titre">Comment ça marche</div>
-    <h2>Ton vrai net, en trois étapes.</h2>
-    <div class="etapes" style="text-align:left">
-      <article class="etape verre monte">
-        <h3>Ajoute tes comptes</h3>
-        <p>Choisis ta firme et ta taille : objectif, drawdown, règles de payout sont déjà là, tirés du comparateur.</p>
-      </article>
-      <article class="etape verre monte">
-        <h3>Saisis ou importe tes séances</h3>
-        <p>En deux gestes, par l'import de ton relevé, ou en direct avec la synchro Tradovate. Minotor tient le drawdown à ta place.</p>
-      </article>
-      <article class="etape verre monte">
-        <h3>Lis ton bilan</h3>
-        <p>Dépenses, payouts, net par firme, en dollars et en euros. Le bilan se partage même avec ton comptable.</p>
-      </article>
-    </div>
+<!-- Les points forts, en galerie -->
+<section style="padding-top:0">
+  <div class="enveloppe tete-section"><h2 data-mots>Les points forts.</h2></div>
+  <div class="galerie" data-galerie>
+    <div class="diapo"><img src="/vente/img/comptes.webp" alt="" loading="lazy"><p class="diapo-texte"><b>Mes comptes.</b> L'objectif qui se remplit, le drawdown qui reste, les séances jouées : chaque compte d'un coup d'œil.</p></div>
+    <div class="diapo"><img src="/vente/img/compta.webp" alt="" loading="lazy"><p class="diapo-texte"><b>Comptabilité.</b> Chaque dépense et chaque payout, en dollars et en euros. Ton vrai net, enfin.</p></div>
+    <div class="diapo"><img src="/vente/img/stats.webp" alt="" loading="lazy"><p class="diapo-texte"><b>Statistiques.</b> Ton edge, tes heures, tes erreurs, sur l'argent réel.</p></div>
+    <div class="diapo"><img src="/vente/img/trading.webp" alt="" loading="lazy"><p class="diapo-texte"><b>Mode Trading.</b> Le briefing, les annonces et tes comptes en séance, sur un seul écran.</p></div>
+    <div class="diapo"><img src="/vente/img/discipline.webp" alt="" loading="lazy"><p class="diapo-texte"><b>Discipline.</b> Tes règles cochées chaque soir. La constance devient visible.</p></div>
+    <div class="diapo"><img src="/vente/img/commu.webp" alt="" loading="lazy"><p class="diapo-texte"><b>Communauté.</b> Les séances des autres traders, leurs payouts certifiés, sans jamais un montant au classement.</p></div>
   </div>
+  <div class="galerie-pied"><div class="points"></div><button type="button" class="lecture"></button></div>
 </section>
 
-<!-- 5. LES FONCTIONNALITÉS, EN ONGLETS -->
-<section id="fonctionnalites">
+<!-- Les produits, chacun avec son instrument vivant -->
+<section>
   <div class="enveloppe">
-    <div class="centre">
-      <div class="sur-titre">Tout au même endroit</div>
-      <h2>Un seul outil, du premier challenge au compte live.</h2>
+    <div class="tete-section centre">
+      <div class="sur-titre" data-anim>Tout au même endroit</div>
+      <h2 data-mots>Un seul outil, du premier challenge au compte live.</h2>
     </div>
-    <div class="onglets-tete"><div class="seg" role="tablist" id="onglets" aria-label="Les fonctionnalités"></div></div>
-    <div class="onglet-corps" id="onglet-corps" role="tabpanel">
-      <div class="onglet-texte" id="onglet-texte"></div>
-      <div class="cadre onglet-image" id="onglet-image"><img alt="" width="1440" height="900" loading="lazy"></div>
-    </div>
-  </div>
-</section>
-
-<!-- 6. LE COMPARATEUR, PUBLIC : une vraie portion du comparateur de l'appli -->
-<section id="comparateur">
-  <div class="enveloppe">
-    <div class="sur-titre">Le comparateur Minotor · gratuit</div>
-    <h2>Trouve le challenge qui te <em>ressemble</em>.</h2>
-    <p class="chapeau" id="cpv-chapeau">Les comptes d'évaluation des prop firms de futures, classés par le score Minotor : le prix, les règles et la confiance, sur 10.</p>
-    <div class="cpv verre">
-      <div class="cpv-barre">
-        <div class="seg" role="tablist" id="cpv-tailles" aria-label="Taille du compte"></div>
-        <div class="seg" role="tablist" id="cpv-tris" aria-label="Classement">
-          <button type="button" role="tab" data-tri="score" aria-selected="true">Score Minotor</button>
-          <button type="button" role="tab" data-tri="prix" aria-selected="false">Prix</button>
+    <div class="produits-grille">
+      <a class="produit large verre lumiere vivant" href="/vente/comptes/" data-anim>
+        <div class="produit-texte"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/></svg></span>
+          <h3>Mes comptes</h3><p>Le drawdown calculé selon les règles de ta firme, l'objectif, le prochain payout.</p><span class="lien-fl">Découvrir <span>→</span></span></div>
+        <div class="produit-instrument">
+          <div class="inst">
+            <div class="inst-h"><b><img class="logo" src="/vente/logos/apex.png" alt="">Apex 50K</b><span class="badge">Challenge</span></div>
+            <div style="display:flex;gap:18px;align-items:center">
+              <div class="anneau-g" style="--v:72"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="f" cx="50" cy="50" r="42" pathLength="100"/><circle class="p" cx="50" cy="50" r="42" pathLength="100"/></svg><span><span><b data-compte="72" data-suf=" %">72 %</b><br><small class="lbl">de l'objectif</small></span></span></div>
+              <div style="flex:1;display:grid;gap:10px">
+                <div><span class="lbl">Atteint</span><div class="val hausse" data-compte="2160" data-pre="$" data-signe>+$2 160</div></div>
+                <div><span class="lbl">Drawdown restant</span><div class="val" data-compte="1840" data-pre="$">$1 840</div><div class="jauge" style="--v:61%"><i></i></div></div>
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
-      <div class="cpv-lignes" id="cpv-lignes">
-        <div class="cpv-ligne cpv-tete" aria-hidden="true"><span></span><span>Prop firm</span><span>Score</span><span>Prix</span><span class="cpv-dd">Drawdown</span><span class="cpv-obj">Objectif</span></div>
-      </div>
-      <div class="cpv-pied">
-        <span id="cpv-releve"></span>
-        <a class="btn btn-verre btn-petit" href="/#comparateur" id="cpv-tout">Voir tout le comparateur <span class="fl">→</span></a>
-      </div>
-    </div>
-    <div class="score-parts">
-      <article class="score-part verre monte"><b>35 %</b><h3>Le prix</h3><p>Ce que coûtent 1 000 $ de drawdown, activation et promo en cours comprises.</p></article>
-      <article class="score-part verre monte"><b>35 %</b><h3>Les règles</h3><p>L'objectif face au drawdown, son type, la perte max du jour, la constance, puis le compte financé.</p></article>
-      <article class="score-part verre monte"><b>30 %</b><h3>La confiance</h3><p>La note et le nombre d'avis vérifiés de la firme.</p></article>
+      </a>
+      <a class="produit large verre lumiere vivant" href="/vente/comptabilite/" data-anim style="--i:1">
+        <div class="produit-texte"><span class="ic"><svg viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5z"/><path d="M15 3v4h4M8 12h8M8 16h5"/></svg></span>
+          <h3>Comptabilité</h3><p>Dépenses, payouts, euros et dollars : le bilan que personne ne fait.</p><span class="lien-fl">Découvrir <span>→</span></span></div>
+        <div class="produit-instrument">
+          <div class="inst">
+            <div class="inst-h"><b>Bilan net</b><span class="badge vert">Rentable</span></div>
+            <div class="chiffre hausse" data-compte="9244" data-pre="$" data-signe style="font-size:34px;margin-bottom:14px">+$9 244</div>
+            <div class="barres" style="height:70px"><i style="--h:30%;--i:0"></i><i class="perte" style="--h:14%;--i:1"></i><i style="--h:44%;--i:2"></i><i style="--h:36%;--i:3"></i><i class="perte" style="--h:10%;--i:4"></i><i style="--h:62%;--i:5"></i><i style="--h:78%;--i:6"></i><i style="--h:100%;--i:7"></i></div>
+          </div>
+        </div>
+      </a>
+      <a class="produit verre lumiere vivant" href="/vente/statistiques/" data-anim>
+        <div class="produit-texte"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>
+          <h3>Statistiques</h3><p>Ton edge, sans te mentir.</p><span class="lien-fl">Découvrir <span>→</span></span></div>
+        <div class="produit-instrument">
+          <div class="inst">
+            <div class="inst-h"><b>P&amp;L de trading</b><span class="lbl">30 jours</span></div>
+            <div class="val hausse" data-compte="7888" data-pre="$" data-signe style="font-size:24px">+$7 888</div>
+            <svg class="courbe" viewBox="0 0 300 90" aria-hidden="true"><line class="ligne-zero" x1="0" y1="80" x2="300" y2="80"/><path class="trait" pathLength="1" d="M0,80 L20,74 L38,77 L56,64 L74,68 L92,55 L110,58 L128,47 L146,51 L164,38 L182,42 L200,31 L218,35 L236,22 L254,26 L272,14 L290,10"/><circle class="pulse" cx="290" cy="10" r="4"/><circle class="point" cx="290" cy="10" r="4"/></svg>
+          </div>
+        </div>
+      </a>
+      <a class="produit verre lumiere vivant" href="/vente/mode-trading/" data-anim style="--i:1">
+        <div class="produit-texte"><span class="ic"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2.5"/><path d="M8 21h8M12 17v4M6 13l3-3 3 2 5-5"/></svg></span>
+          <h3>Mode Trading</h3><p>La salle de séance, en direct.</p><span class="lien-fl">Découvrir <span>→</span></span></div>
+        <div class="produit-instrument">
+          <div class="inst">
+            <div class="inst-h"><b>Heure de Paris</b><span class="lbl">Exemple</span></div>
+            <div class="horloge" data-horloge>14:29:58</div>
+            <div style="display:grid;gap:8px;margin-top:12px">
+              <div style="display:flex;gap:10px;align-items:center"><span class="impact fort"><i></i><i></i><i></i></span><span class="lbl" style="color:var(--ink)">14:30</span><span class="lbl">Inscriptions au chômage</span></div>
+              <div style="display:flex;gap:10px;align-items:center"><span class="impact moyen"><i></i><i></i><i></i></span><span class="lbl" style="color:var(--ink)">16:00</span><span class="lbl">ISM des services</span></div>
+            </div>
+          </div>
+        </div>
+      </a>
+      <a class="produit verre lumiere vivant" href="/vente/communaute/" data-anim style="--i:2">
+        <div class="produit-texte"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c2.9.3 5 2.6 5 5.8"/></svg></span>
+          <h3>Communauté</h3><p>Les traders qui avancent avec toi.</p><span class="lien-fl">Découvrir <span>→</span></span></div>
+        <div class="produit-instrument">
+          <div class="inst"><div class="liste-vive" data-max="3" style="height:150px" data-vive='["<span class=\"av\">SN</span><span><b>SniperNQ</b> <span class=\"lbl\">a publié sa séance</span></span><span class=\"val hausse\" style=\"margin-left:auto\">+$842</span>","<span class=\"av\">ME</span><span><b>Marco.ES</b> <span class=\"lbl\">payout certifié</span></span><span class=\"badge vert\" style=\"margin-left:auto\">✓</span>","<span class=\"av\">LS</span><span><b>LeaScalp</b> <span class=\"lbl\">parole tenue 12 jours</span></span>","<span class=\"av\">QK</span><span><b>QuantKid</b> <span class=\"lbl\">Apex 50K validé</span></span><span class=\"badge vert\" style=\"margin-left:auto\">✓</span>"]'></div></div>
+        </div>
+      </a>
     </div>
   </div>
 </section>
 
-<!-- 7. POUR QUI -->
-<section id="pour-qui">
+<!-- Le récit collant : trois étapes, l'écran change avec l'étape lue -->
+<section>
   <div class="enveloppe">
-    <div class="sur-titre">Pour qui</div>
-    <h2>Où que tu en sois.</h2>
-    <div class="trois">
-      <article class="profil verre monte">
-        <span class="phase">Challenge</span>
-        <h3>Tu passes ton premier challenge</h3>
-        <p>Le bon compte au bon prix, l'objectif qui se remplit séance après séance, le drawdown restant toujours sous les yeux, et une discipline qui tient.</p>
-      </article>
-      <article class="profil verre monte">
-        <span class="phase">Financé</span>
-        <h3>Tu jongles entre plusieurs financés</h3>
-        <p>Les comptes copiés en groupe, le prochain payout de chacun, les règles de chaque firme, et le net de toute l'activité en un coup d'œil.</p>
-      </article>
-      <article class="profil verre monte">
-        <span class="phase">Live</span>
-        <h3>Tu trades en live</h3>
-        <p>Des statistiques sur ton argent réel, le Mode Trading pendant la séance, et une communauté de traders qui publient leurs vrais résultats.</p>
-      </article>
+    <div class="tete-section"><div class="sur-titre" data-anim>Comment ça marche</div><h2 data-mots>Ton vrai net, en trois étapes.</h2></div>
+    <div class="recit">
+      <div class="recit-etapes" style="position:relative">
+        <div class="recit-fil"><i></i></div>
+        <div class="recit-etape"><span class="n">1</span><h3>Ajoute tes comptes.</h3><p>Choisis ta firme et ta taille : l'objectif, le drawdown et les règles de payout sont déjà là, tirés du comparateur.</p><div class="ecran ecran-mobile"><img src="/vente/img/comptes.webp" alt="" loading="lazy"></div></div>
+        <div class="recit-etape"><span class="n">2</span><h3>Saisis tes séances.</h3><p>Quelques secondes chaque soir : le P&amp;L, les trades, ta discipline. Minotor tient le drawdown et l'objectif à ta place.</p><div class="ecran ecran-mobile"><img src="/vente/img/discipline.webp" alt="" loading="lazy"></div></div>
+        <div class="recit-etape"><span class="n">3</span><h3>Lis ton bilan.</h3><p>Dépenses, payouts, net par prop firm, en dollars et en euros. Le bilan se partage même avec ton comptable.</p><div class="ecran ecran-mobile"><img src="/vente/img/compta.webp" alt="" loading="lazy"></div></div>
+      </div>
+      <div class="recit-visuel">
+        <div class="ecran"><img src="/vente/img/comptes.webp" alt="Les cartes des comptes" loading="lazy"></div>
+        <div class="ecran"><img src="/vente/img/discipline.webp" alt="La Discipline du soir" loading="lazy"></div>
+        <div class="ecran"><img src="/vente/img/compta.webp" alt="Le bilan de la comptabilité" loading="lazy"></div>
+      </div>
     </div>
   </div>
 </section>
 
-<!-- 8. LES TARIFS — l'offre n'est pas encore décidée : des emplacements, sans prix ni promesse -->
-<section id="tarifs">
-  <div class="enveloppe centre">
-    <div class="sur-titre">Tarifs</div>
-    <h2>Les formules arrivent.</h2>
-    <p class="chapeau">Le comparateur et les guides des prop firms restent gratuits. Les formules de Minotor seront annoncées ici.</p>
-    <div class="formules" style="text-align:left">
-      <article class="formule verre"><h3>Formule 1</h3><div class="prix-vide">Prix à venir</div><div class="lignes-vides"><i></i><i></i><i></i><i></i></div><span class="btn btn-verre">Bientôt</span></article>
-      <article class="formule verre milieu"><span class="etiquette">Emplacement</span><h3>Formule 2</h3><div class="prix-vide">Prix à venir</div><div class="lignes-vides"><i></i><i></i><i></i><i></i></div><span class="btn btn-or">Bientôt</span></article>
-      <article class="formule verre"><h3>Formule 3</h3><div class="prix-vide">Prix à venir</div><div class="lignes-vides"><i></i><i></i><i></i><i></i></div><span class="btn btn-verre">Bientôt</span></article>
-    </div>
-  </div>
-</section>
-
-<!-- 9. LES QUESTIONS -->
-<section id="faq">
+<!-- Les grands chiffres (des faits vérifiables, pas des promesses) -->
+<section>
   <div class="enveloppe">
-    <div class="centre"><div class="sur-titre">Questions</div><h2>Ce qu'on nous demande.</h2></div>
-    <div class="faq">
-      <details><summary>Minotor passe-t-il des ordres sur mes comptes ?</summary><p>Non. Minotor ne touche jamais à tes comptes de trading : il lit tes résultats — saisis par toi, importés depuis ton relevé ou synchronisés depuis Tradovate — et calcule le reste.</p></details>
-      <details><summary>Quelles prop firms sont prises en charge ?</summary><p>Toutes celles que tu veux suivre : un compte se crée depuis le comparateur, qui connaît les règles de <span id="faq-nb">29</span> prop firms de futures, ou à la main pour n'importe quelle firme.</p></details>
-      <details><summary>Comment mes séances arrivent-elles dans Minotor ?</summary><p>Trois façons : la saisie de ta séance en quelques secondes, l'import de ton relevé de trades, ou la synchro Tradovate, qui envoie tes séances et tes payouts dès qu'ils arrivent.</p></details>
-      <details><summary>Est-ce que ça marche sur téléphone ?</summary><p>Oui : Minotor s'utilise dans le navigateur, sur ordinateur comme sur téléphone, avec les mêmes données partout.</p></details>
-      <details><summary>Le comparateur est-il gratuit ?</summary><p>Oui. Le comparateur et les guides des prop firms sont gratuits et ouverts à tous.</p></details>
-      <details><summary>Minotor me dit-il quoi trader ?</summary><p>Non. Minotor est un outil de suivi et d'organisation : il ne donne aucun conseil en investissement ni signal d'achat ou de vente.</p></details>
+    <div class="grands">
+      <div data-anim><div class="grand" data-compte="440">440</div><p>comptes d'évaluation comparés, prix et promos compris</p></div>
+      <div data-anim style="--i:1"><div class="grand" data-compte="29">29</div><p>prop firms de futures, avec leurs règles de drawdown et de payout</p></div>
+      <div data-anim style="--i:2"><div class="grand" data-compte="0" data-suf=" €">0 €</div><p>pour comparer les prop firms et lire leurs guides</p></div>
     </div>
   </div>
 </section>
 
-<!-- 10. LE DERNIER APPEL -->
+<!-- L'aperçu du comparateur -->
+<section>
+  <div class="enveloppe">
+    <div class="rangee">
+      <div class="rangee-texte">
+        <div class="sur-titre" data-anim>Le comparateur · gratuit</div>
+        <h2 data-mots>Trouve le challenge qui te <em>ressemble</em>.</h2>
+        <p class="chapeau" data-anim><span data-nb="offres">440</span> comptes d'évaluation chez <span data-nb="firmes">29</span> prop firms de futures, classés par le score Minotor : le prix, les règles et la confiance, sur 10.</p>
+        <div class="actions" data-anim><a class="btn btn-verre" href="/vente/comparateur/">Ouvrir le comparateur <span class="fl">→</span></a></div>
+      </div>
+      <div class="verre lumiere vivant" style="padding:18px" data-anim="zoom">
+        <div class="inst-h" style="padding:4px 6px 10px"><b>Le meilleur score en 50K</b><span class="lbl">une formule par firme</span></div>
+        <div class="apercu" data-apercu="50000"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Pour qui -->
+<section>
+  <div class="enveloppe">
+    <div class="tete-section"><div class="sur-titre" data-anim>Pour qui</div><h2 data-mots>Où que tu en sois.</h2></div>
+    <div class="grille-3">
+      <article class="carte verre lumiere" data-anim><span class="badge">Challenge</span><h3 style="margin-top:20px">Tu passes ton premier challenge</h3><p>Le bon compte au bon prix, l'objectif qui se remplit séance après séance, le drawdown restant toujours sous les yeux.</p></article>
+      <article class="carte verre lumiere" data-anim style="--i:1"><span class="badge">Financé</span><h3 style="margin-top:20px">Tu jongles entre plusieurs financés</h3><p>Les comptes copiés en groupe, le prochain payout de chacun, les règles de chaque firme, et ton net en un coup d'œil.</p></article>
+      <article class="carte verre lumiere" data-anim style="--i:2"><span class="badge">Live</span><h3 style="margin-top:20px">Tu trades en live</h3><p>Des statistiques sur ton argent réel, le Mode Trading pendant la séance, et une communauté de traders qui publient leurs vrais résultats.</p></article>
+    </div>
+  </div>
+</section>
+
 <section class="final">
   <div class="enveloppe">
-    <div class="verre">
-      <img class="taureau" src="taureau.webp" alt="" width="84" height="84" loading="lazy">
-      <h2>Prends les commandes de ton parcours.</h2>
-      <p class="chapeau">Ton espace est prêt en moins d'une minute.</p>
-      <div class="hero-actions">
-        <a class="btn btn-or" href="/">Créer mon espace <span class="fl">→</span></a>
-        <a class="btn btn-verre" href="#comparateur">Comparer les prop firms</a>
-      </div>
+    <div class="verre" data-anim="zoom">
+      <img class="taureau" src="/vente/taureau.webp" alt="" width="92" height="92" loading="lazy">
+      <h2 data-mots>Prends les commandes de ton parcours.</h2>
+      <p class="chapeau" style="margin-left:auto;margin-right:auto">Ton espace est prêt en moins d'une minute.</p>
+      <div class="actions"><a class="btn btn-or" href="/">Créer mon espace <span class="fl">→</span></a><a class="btn btn-verre" href="/vente/tarifs/">Voir les tarifs</a></div>
     </div>
   </div>
 </section>
-
 </main>
-
 <footer>
   <div class="enveloppe">
     <div class="pied">
       <div>
-        <a class="marque" href="#haut"><img src="taureau.webp" alt="" width="34" height="34" loading="lazy"><span class="marque-mot"><b>MINOTOR</b><span><i></i>TRADING<i></i></span></span></a>
-        <p class="mot">Le cockpit des traders de prop firms de futures.</p>
+        <a class="marque" href="/vente/"><img src="/vente/taureau.webp" alt="" width="34" height="34" loading="lazy"><span class="marque-mot"><b>MINOTOR</b><span><i></i>TRADING<i></i></span></span></a>
+        <p class="mot-pied">Le cockpit des traders de prop firms de futures.</p>
       </div>
-      <div><h4>Produit</h4><ul><li><a href="#fonctionnalites">Fonctionnalités</a></li><li><a href="#tarifs">Tarifs</a></li><li><a href="#faq">Questions</a></li></ul></div>
-      <div><h4>Prop firms</h4><ul><li><a href="/#comparateur">Le comparateur</a></li><li><a href="/#guides">Les guides</a></li></ul></div>
+      <div><h4>Produit</h4><ul><li><a href="/vente/comptes/">Mes comptes</a></li><li><a href="/vente/comptabilite/">Comptabilité</a></li><li><a href="/vente/statistiques/">Statistiques et discipline</a></li><li><a href="/vente/mode-trading/">Mode Trading</a></li><li><a href="/vente/communaute/">Communauté</a></li></ul></div>
+      <div><h4>Prop firms</h4><ul><li><a href="/vente/comparateur/">Le comparateur</a></li><li><a href="/vente/comparateur/#guides">Les guides</a></li><li><a href="/vente/tarifs/">Tarifs</a></li></ul></div>
       <div><h4>Compte</h4><ul><li><a href="/">Se connecter</a></li><li><a href="/">Créer mon espace</a></li></ul></div>
     </div>
     <p class="risque">Le trading de contrats à terme (futures) comporte un risque important de perte et ne convient pas à tous les investisseurs. Minotor Trading est un outil de suivi : il ne fournit aucun conseil en investissement, et les performances passées ne préjugent pas des performances futures. Les données du comparateur sont relevées sur les sites des firmes et peuvent changer : vérifie-les toujours chez la firme avant d'acheter.</p>
     <p class="copy">© 2026 Minotor Trading · minotortrading.com</p>
   </div>
 </footer>
-
-<script>
-(function(){
-  'use strict';
-  var calme=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-
-  /* La barre du haut se teinte dès qu'on défile */
-  var nav=document.getElementById('nav');
-  function teinte(){nav.classList.toggle('pleine',scrollY>12)}
-  addEventListener('scroll',teinte,{passive:true});teinte();
-
-  /* L'apparition au défilement, et l'écran du haut qui se redresse */
-  var vus=document.querySelectorAll('.monte,#ecran-hero');
-  if('IntersectionObserver' in window&&!calme){
-    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('vu');io.unobserve(e.target)}})},{threshold:.15});
-    vus.forEach(function(el){io.observe(el)});
-  }else vus.forEach(function(el){el.classList.add('vu')});
-
-  /* Les sélecteurs segmentés (au clavier aussi : flèches gauche et droite) */
-  function segment(conteneur,choisir){
-    conteneur.addEventListener('click',function(e){var b=e.target.closest('button');if(b)choisir(b)});
-    conteneur.addEventListener('keydown',function(e){
-      if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;
-      var L=[].slice.call(conteneur.querySelectorAll('button')),i=L.indexOf(document.activeElement);if(i<0)return;
-      var n=L[(i+(e.key==='ArrowRight'?1:-1)+L.length)%L.length];n.focus();choisir(n);e.preventDefault();
-    });
-  }
-  function allume(conteneur,b){conteneur.querySelectorAll('button').forEach(function(x){var on=x===b;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1})}
-
-  /* ─── Les fonctionnalités ─── */
-  var ONGLETS=[
-    {id:'comptes',nom:'Mes comptes',img:'comptes',alt:'Les cartes des comptes : objectif, drawdown restant et séances',
-      titre:'Chaque compte, d’un coup d’œil.',texte:'Une carte par compte : l’objectif qui se remplit, le drawdown qui reste, les séances jouées. Challenge, financé, live — chaque phase à sa place.',
-      points:['<b>Le drawdown calculé pour toi</b>, selon les règles de ta firme','<b>Les comptes copiés</b> regroupés, saisis une seule fois','<b>Le prochain payout</b> de chaque financé']},
-    {id:'stats',nom:'Statistiques',img:'stats',alt:'Les statistiques : P&L de trading, profit factor et taux de réussite',
-      titre:'Tes chiffres, sans te mentir.',texte:'Le P&L de trading, le profit factor, le taux de réussite et tes meilleures heures, sur l’argent réel que tu as gagné et dépensé.',
-      points:['<b>Ton edge</b> par heure, par jour et par compte','<b>Tes erreurs</b> repérées séance après séance','<b>Tes progrès</b> d’une période à l’autre']},
-    {id:'compta',nom:'Comptabilité',img:'compta',alt:'La comptabilité : le bilan net, les payouts encaissés et les dépenses',
-      titre:'Le bilan que personne ne fait.',texte:'Chaque dépense et chaque payout, en dollars et en euros : le net de toute ton activité, mois par mois.',
-      points:['<b>Une capture</b> de ton historique de commandes devient des lignes','<b>Le bilan</b> prêt pour ton comptable','<b>Le net par prop firm</b>, pour savoir où réinvestir']},
-    {id:'trading',nom:'Mode Trading',img:'trading',alt:'Le Mode Trading : le briefing, les annonces du jour et tes comptes en séance',
-      titre:'La salle de séance.',texte:'Pendant que tu trades : le briefing du jour, le calendrier Minotor des annonces, le fil Minotor et tes comptes en séance, sur un seul écran.',
-      points:['<b>Les annonces</b> à fort impact, à l’heure de Paris','<b>Tes comptes en séance</b> et ta discipline du jour','<b>Le marché</b> en carte thermique, dessinée par Minotor']},
-    {id:'discipline',nom:'Discipline',img:'discipline',alt:'La Discipline : la checklist du soir et les jours où la parole est tenue',
-      titre:'La parole tenue, chaque soir.',texte:'Tes règles, ta checklist du soir et tes objectifs de la semaine : la constance devient visible, jour après jour.',
-      points:['<b>Tes règles</b> cochées en fin de séance','<b>Tes objectifs</b> de la semaine et du mois','<b>Ta série</b> de jours tenus']},
-    {id:'commu',nom:'Communauté',img:'commu',alt:'La Communauté : les traders du jour, le fil des séances et les payouts certifiés',
-      titre:'Les traders qui avancent avec toi.',texte:'Un fil de séances façon Strava : chacun publie ce qu’il veut, les payouts sont certifiés, et le classement se fait sur les payouts, sans jamais montrer un montant.',
-      points:['<b>Aucun montant</b> au classement ni sur les profils','<b>Les payouts certifiés</b>, preuve à l’appui','<b>Ton profil</b>, public ou privé, à ton choix']}
-  ];
-  var tete=document.getElementById('onglets'),texte=document.getElementById('onglet-texte'),image=document.getElementById('onglet-image'),img=image.querySelector('img');
-  tete.innerHTML=ONGLETS.map(function(o,i){return '<button type="button" role="tab" id="og-'+o.id+'" aria-selected="'+(i===0)+'" tabindex="'+(i===0?0:-1)+'" data-i="'+i+'">'+esc(o.nom)+'</button>'}).join('');
-  function montre(i,anime){
-    var o=ONGLETS[i];
-    texte.innerHTML='<h3>'+esc(o.titre)+'</h3><p>'+esc(o.texte)+'</p><ul class="liste">'+o.points.map(function(p){return '<li><span>'+p+'</span></li>'}).join('')+'</ul>';
-    document.getElementById('onglet-corps').setAttribute('aria-labelledby','og-'+o.id);
-    function pose(){img.src='img/'+o.img+'.webp';img.alt=o.alt;image.classList.remove('part')}
-    if(anime&&!calme){image.classList.add('part');setTimeout(pose,180)}else pose();
-  }
-  segment(tete,function(b){allume(tete,b);montre(+b.dataset.i,true)});
-  montre(0,false);
-  ONGLETS.forEach(function(o){var p=new Image();p.src='img/'+o.img+'.webp'}); // les captures prêtes avant le clic
-
-  /* ─── Le comparateur : les données tirées de l'appli (outils/vente/extraire.mjs) ─── */
-  var D=null,taille=50000,tri='score';
-  var TAILLES=[25000,50000,100000,150000];
-  var tailles=document.getElementById('cpv-tailles'),tris=document.getElementById('cpv-tris'),lignes=document.getElementById('cpv-lignes');
-  tailles.innerHTML=TAILLES.map(function(t){return '<button type="button" role="tab" data-t="'+t+'" aria-selected="'+(t===taille)+'" tabindex="'+(t===taille?0:-1)+'">'+(t/1000)+'K</button>'}).join('');
-  segment(tailles,function(b){allume(tailles,b);taille=+b.dataset.t;rendre()});
-  segment(tris,function(b){allume(tris,b);tri=b.dataset.tri;rendre()});
-  function usd(n){return '$'+Math.round(n).toLocaleString('fr-FR').replace(/ | /g,' ')}
-  function usdc(n){return n%1?'$'+n.toFixed(2).replace('.',','):usd(n)}
-  function logo(f){var F=D.firmes[f];return F&&F.logo?'<img class="logo" src="'+esc(F.logo)+'" alt="" loading="lazy" width="30" height="30">':'<span class="logo mono">'+esc(String(F?F.nom:'?').replace(/[^A-Za-z0-9]/g,'').slice(0,2).toUpperCase())+'</span>'}
-  function anneau(s){
-    var n=Math.round(s),c=n>=8?'haute':n>=4?'moyenne':'basse',L=2*Math.PI*19;
-    return '<div class="anneau '+c+'" role="img" aria-label="Score Minotor : '+n+' sur 10"><svg viewBox="0 0 46 46" aria-hidden="true"><circle class="f" cx="23" cy="23" r="19"/><circle class="p" cx="23" cy="23" r="19" stroke-dasharray="'+L.toFixed(1)+'" stroke-dashoffset="'+(L*(1-Math.min(10,s)/10)).toFixed(1)+'"/></svg><span>'+n+'</span></div>';
-  }
-  var DD={STATIC:'Statique',EOD:'Fin de journée',TRAIL:'Suiveur',INTRADAY:'Suiveur intraday',BALANCE:'Sur le solde'};
-  function rendre(){
-    if(!D)return;
-    // Une offre par firme (la meilleure à cette taille), comme les premières cartes du comparateur : jamais vingt formules d'une même firme.
-    var parFirme={};
-    D.offres.forEach(function(o){if(o.t!==taille)return;var px=o.promo!=null?o.promo:o.prix,cur=parFirme[o.f];
-      var mieux=!cur||(tri==='score'?(o.score>cur.score||(o.score===cur.score&&px<(cur.promo!=null?cur.promo:cur.prix))):px<(cur.promo!=null?cur.promo:cur.prix));
-      if(mieux)parFirme[o.f]=o});
-    var L=Object.keys(parFirme).map(function(k){return parFirme[k]});
-    L.sort(tri==='score'?function(a,b){return (b.score-a.score)||((a.promo!=null?a.promo:a.prix)-(b.promo!=null?b.promo:b.prix))}
-                       :function(a,b){return ((a.promo!=null?a.promo:a.prix)-(b.promo!=null?b.promo:b.prix))||(b.score-a.score)});
-    var tete=lignes.querySelector('.cpv-tete');
-    lignes.innerHTML='';lignes.appendChild(tete);
-    L.slice(0,8).forEach(function(o,i){
-      var F=D.firmes[o.f]||{nom:o.f},px=o.promo!=null?o.promo:o.prix;
-      var prix='<span class="cpv-val">'+usdc(px)+(o.promo!=null?'<s>'+usdc(o.prix)+'</s>':'')+(o.remise?'<span class="remise">−'+esc(String(o.remise).replace(/^-/,''))+'</span>':'')+
-        '<small>'+(o.activation?'+ '+usd(o.activation)+' d’activation':'Sans frais d’activation')+'</small></span>';
-      var d=document.createElement('div');d.className='cpv-ligne';
-      d.innerHTML='<span class="cpv-rang">'+(i+1)+'</span>'+
-        '<div class="cpv-firme">'+logo(o.f)+'<div><b>'+esc(F.nom)+'</b><small>'+esc(o.formule)+' · '+(o.t/1000)+'K</small></div></div>'+
-        anneau(o.score)+'<div class="cpv-prix">'+prix+'</div>'+
-        '<span class="cpv-val cpv-dd">'+(o.dd!=null?usd(o.dd):'—')+'<small>'+esc(DD[o.ddType]||o.ddType||'')+'</small></span>'+
-        '<span class="cpv-val cpv-obj">'+(o.objectif!=null?usd(o.objectif):'—')+'<small>'+(o.constance&&o.constance<100?'Constance '+o.constance+' %':'Sans constance')+'</small></span>';
-      lignes.appendChild(d);
-    });
-    var n=Object.keys(parFirme).length;
-    document.getElementById('cpv-releve').textContent=n+' prop firms en '+(taille/1000)+'K · une formule par firme · prix relevés le '+new Date(D.releve+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
-  }
-  function bande(){
-    var ids=Object.keys(D.firmes).filter(function(k){return D.firmes[k].logo}).sort(function(a,b){return (D.firmes[b].popN-D.firmes[a].popN)||D.firmes[a].nom.localeCompare(D.firmes[b].nom)});
-    var h=ids.map(function(k){return '<span class="firme-puce">'+logo(k)+esc(D.firmes[k].nom)+'</span>'}).join('');
-    document.getElementById('defile').innerHTML=h+h.replace(/<span class="firme-puce">/g,'<span class="firme-puce" aria-hidden="true">');
-    var nf=Object.keys(D.firmes).length,no=D.offres.length;
-    document.getElementById('bande-titre').textContent='Les '+nf+' prop firms de futures du comparateur Minotor';
-    document.getElementById('cpv-chapeau').textContent=no+' comptes d’évaluation chez '+nf+' prop firms de futures, classés par le score Minotor : le prix, les règles et la confiance, sur 10.';
-    document.getElementById('faq-nb').textContent=nf;
-  }
-  fetch('comparateur.json').then(function(r){return r.json()}).then(function(d){D=d;bande();rendre()}).catch(function(){
-    lignes.insertAdjacentHTML('beforeend','<p style="color:var(--mute);padding:16px">Le comparateur ne répond pas pour le moment.</p>');
-  });
-})();
-</script>
+<script src="/vente/commun.js" defer></script>
 </body>
 </html>

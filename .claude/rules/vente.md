@@ -4,63 +4,144 @@ paths:
   - "outils/vente/**"
   - "outils/tests/vente.mjs"
 ---
-# La page de vente (`vente/`)
+# Les pages de vente (`vente/`)
 
-## Où on en est (1er novembre 2026)
+## Les choix de l'utilisateur
 
-Demande de l'utilisateur : « j'aimerais qu'on reprenne la page de vente publique de Minotor ». Ses choix :
-- **une maquette d'abord**, dans son propre fichier, sans toucher à l'appli ni à la production (vue sur l'aperçu Vercel de la branche) ;
-  la séparation (page de vente à `/`, appli à `/app`) attend — voir la note `referencement`, « Le plan, à la finalisation » ;
-- **l'offre reste à décider** (avec son associé) : un **bloc Tarifs en attente** — trois formules sans prix (« Prix à venir »,
-  « Bientôt »), la formule du milieu marquée « Emplacement » ; n'y écrire ni prix, ni essai, ni garantie sans lui ;
-- **le design de l'appli** : verre sombre d'Apple, l'or pour l'action principale seule (capsule teintée), le logo MINOTOR TRADING,
-  les vraies captures des écrans ;
-- **« il faut que le comparateur soit visible dans la page de vente »** : une vraie portion du comparateur, utilisable ;
-- **la structure s'inspire des concurrents** (« regarde tradezella etc. ») : TradeZella, Edgewonk, Tradervue, TradesViz, PropFirmMap lus
-  le 1er novembre 2026 (TraderSync et PropFirmMatch refusent la lecture).
-  - Leur squelette commun : barre, promesse, preuves, intégrations, fonctionnalités en onglets, « pour qui », témoignages, tarifs,
-    FAQ, dernier appel, pied riche.
-  - Écarté exprès : la fausse urgence (comptes à rebours, « 126 inscrits en 24 h ») et les chiffres sans méthode.
-  - Pas de témoignages : aucun vrai pour l'instant.
+- 1er novembre 2026, « j'aimerais qu'on reprenne la page de vente publique de Minotor » :
+  - **une maquette d'abord** : rien ne touche à l'appli ni à la production, on la regarde sur l'aperçu Vercel de la branche. La
+    séparation (pages de vente à `/`, appli à `/app`) attend : note `referencement`, « Le plan, à la finalisation » ;
+  - **l'offre reste à décider** (avec son associé) : la page Tarifs a trois formules **sans prix** (« Prix à venir », « Bientôt »,
+    la formule du milieu marquée « Emplacement ») ; n'y écrire ni prix, ni essai, ni garantie sans lui ;
+  - **le design de l'appli** : verre sombre d'Apple, l'or pour la marque et l'action principale seule, le logo MINOTOR TRADING, les
+    vraies captures des écrans ;
+  - la structure s'inspire des concurrents (« regarde tradezella etc. ») : TradeZella, Edgewonk, Tradervue, TradesViz, PropFirmMap
+    lus le 1er novembre 2026. Écarté exprès : la fausse urgence et les chiffres sans méthode ; pas de témoignages (aucun vrai).
+- Même jour, après la première maquette (une seule page) :
+  - « tu peux mieux faire en terme d'animation, là c'est trop plat » ;
+  - « il faudrait plusieurs pages, pas tout sur une même page, regarde TradeZella » ;
+  - « le comparateur devrait être comme sur l'app, là ça n'a rien à voir, et il doit avoir sa propre page » ;
+  - « inspire-toi des pages produit d'Apple pour les animations ».
+- **La synchro Tradovate n'est jamais promise** sur les pages de vente : elle est réservée au compte de Hichem (`tvxAutorise`, note
+  `tradovate`). Les séances se « saisissent » ; on parle du relevé et des captures seulement là où l'appli les lit vraiment
+  (la comptabilité : captures, tableau collé, CSV).
+- Le texte ne promet rien que l'appli ne fait pas :
+  - le Classement compte les payouts, sans montant ;
+  - rien sur l'affiliation aux firmes (inconnue) ;
+  - ni FinancialJuice, ni Forex Factory, ni TradingView ;
+  - les chiffres d'exemple sont ceux du trader de démonstration, et c'est dit (« Exemple », « Chiffres du trader de démonstration »).
 
-## La page
+## Les pages (servies à `/vente/…`, en `noindex` tant qu'elles sont une maquette)
 
-`vente/index.html`, autonome et légère (~40 Ko, CSS et JS dedans ; les captures en WebP, ~60 Ko chacune), servie par Vercel à
-`/vente/`. **`noindex` tant qu'elle est une maquette** (le canonical dit déjà `https://www.minotortrading.com/`). Un seul H1 (la promesse).
-Les sections, de haut en bas :
-1. la barre (ancres, « Se connecter », « Créer mon espace » en or → `/`, l'appli) ;
-2. la promesse : « Le cockpit des traders de prop firms. », la capture de l'accueil qui se redresse, trois bulles flottantes ;
-3. la bande des prop firms du comparateur (leurs logos, en défilé) ;
-4. le problème : « Combien t'ont vraiment rapporté tes prop firms ? » (chiffres du trader de démonstration, dit sous les cartes) ;
-5. « Ton vrai net, en trois étapes » ;
-6. les fonctionnalités en sélecteur segmenté : Mes comptes, Statistiques, Comptabilité, Mode Trading, Discipline, Communauté ;
-7. **le comparateur** (`#comparateur`) : tailles 25K à 150K, tri Score Minotor / Prix, huit lignes (une formule par firme, la
-   meilleure à cette taille), l'anneau du score (vert ≥ 8, orange 4-7, rouge ≤ 3, comme le filtre de l'appli), le prix et la promo,
-   le drawdown et son type, l'objectif et la constance ; « Voir tout le comparateur » → `/#comparateur` ; puis les trois parts du score ;
-8. « Où que tu en sois » : Challenge, Financé, Live ;
-9. les tarifs en attente ; 10. la FAQ (`details`) ; 11. le dernier appel ; 12. le pied (liens, avertissement sur les risques).
-- Le texte ne promet rien que l'appli ne fait pas : le Classement compte les payouts sans montant ; aucune affirmation sur
-  l'affiliation aux firmes (inconnue) ; ni FinancialJuice, ni Forex Factory, ni TradingView.
-- Les règles du site valent ici : pas de `title` (bulles), pas de contrôle natif (`select`, case à cocher), vert = gain, rouge = perte.
+| Adresse | Source | Ce qu'on y voit |
+|---|---|---|
+| `/vente/` | `pages/accueil.html` | la promesse, l'écran qui se pose, la bande des firmes, le texte qui s'allume, la galerie « Les points forts », les produits vivants, le récit en trois étapes, les grands chiffres (440, 29, 0 €), l'aperçu du comparateur, « Où que tu en sois », le dernier appel |
+| `/vente/comptes/` | `pages/comptes.html` | le drawdown (instrument : la carte Apex 50K), les comptes copiés, les payouts et le coffre |
+| `/vente/comptabilite/` | `pages/comptabilite.html` | le bilan net (barres, compteurs), la lecture des captures, le net par firme |
+| `/vente/statistiques/` | `pages/statistiques.html` | l'edge (courbe qui se trace), la checklist du soir (coches), les objectifs |
+| `/vente/mode-trading/` | `pages/mode-trading.html` | le calendrier Minotor (horloge de Paris, barres d'impact), le fil Minotor, les comptes en séance |
+| `/vente/communaute/` | `pages/communaute.html` | le fil qui défile, les payouts certifiés, le classement sans montant |
+| `/vente/comparateur/` | `pages/comparateur.html` | **le comparateur de l'appli lui-même** (plus bas) |
+| `/vente/tarifs/` | `pages/tarifs.html` | les formules en attente, la FAQ |
+
+Les cinq pages produit sont générées une fois par un script Python, puis éditées à la main dans `pages/`.
+- Leur trame : un haut avec l'écran qui se redresse (un téléphone à côté pour Mes comptes et la Communauté) ; des rangées alternées,
+  texte plus instrument animé ou capture qui grandit ; le texte qui s'allume ; « Aussi dans Minotor » ; le dernier appel.
+- **La barre** (dans le gabarit) : « Produit » ouvre un menu de cinq produits, avec le comparateur « Gratuit » en bas ; puis
+  Comparateur, Tarifs, Se connecter, « Créer mon espace » en or. Au téléphone, un burger ouvre une feuille.
+- Les deux boutons mènent à l'appli (`/`).
+
+## La construction : `python3 -I outils/vente/pages.py`
+
+- `outils/vente/pages/*.html` : la première ligne donne les réglages en JSON dans un commentaire (`chemin`, `titre`, `description`,
+  `menu`, et au besoin `html`, `body`, `tete`, `pied`), puis le contenu des sections. Les chemins s'écrivent `/vente/…` ; le
+  script les réécrit avec `BASE` le jour où les pages prennent l'accueil (`BASE = '/'`).
+- **Le gabarit est dans `pages.py`** : la tête (titre, description, canonical `https://www.minotortrading.com/<chemin>`, Open Graph),
+  la barre, le pied et l'avertissement sur les risques. Les liens sont écrits en dur, pour Google.
+- `commun.css` et `commun.js` (`outils/vente/`) sont copiés à la racine de `vente/`. **Ne rien éditer dans `vente/`** : tout est
+  reconstruit, sauf `img/`, `logos/`, `resume.json`, `taureau.webp`, `icone.png` et `comparateur/app.css`, qui viennent des scripts
+  d'extraction.
+- **Les remises à zéro du socle sont en `:where()`** (`*`, `img`, `a`, `button`, `section`, les titres) : sur la page du comparateur,
+  les règles de l'appli de priorité nulle doivent gagner. Sans ça, les cartes « À la une » perdaient leur verre.
+
+## Le mouvement (`commun.js`, à la manière des pages produit d'Apple ; rien ne bouge en mouvement réduit)
+
+- `[data-anim]` : apparition (montée, flou) ; `--i` décale les éléments. `data-anim="zoom"` : un léger zoom.
+- `[data-mots]` : les mots d'un titre montent un par un. `.vivant` : déclenche ses instruments à l'entrée dans l'écran.
+- **L'écran qui se pose** (`.pose[data-defil="pose"]`, 230vh, collant) : `--q` va de 0 à 1 au défilement. L'écran passe de 1,55 à 1,
+  le titre « Tout ton parcours. Un seul écran. » et le voile s'effacent, les notifications arrivent (`.fil-notifs[data-notifs]`, une
+  nouvelle toutes les 3,2 s, trois au plus).
+- **Le texte qui s'allume** (`.allume`) : chaque mot prend `--w` selon le défilement ; l'`<em>` s'allume en or.
+- **La galerie** (`[data-galerie]` suivie de `.galerie-pied`) : défilement horizontal aimanté, des pastilles dont la barre se
+  remplit, avance seule toutes les 5 s, bouton pause. Dans une diapo, le texte est en haut et l'écran dépasse en bas à droite.
+- **Le récit collant** (`.recit`) : l'étape au milieu de l'écran allume son écran, un fil d'or suit la progression. Au téléphone,
+  chaque étape a sa capture (`.ecran-mobile`).
+- **Les instruments** (des morceaux d'appli en HTML) : l'anneau qui se remplit (`.anneau-g`, `--v`), les jauges, la courbe qui se
+  trace (`.courbe .trait`, `pathLength=1`), les barres qui poussent, les compteurs (`data-compte`, `data-pre`, `data-suf`,
+  `data-dec`, `data-signe` ; séparateur des milliers en espace fine, virgule décimale), la liste vivante (`[data-vive]`, du HTML
+  en JSON), l'horloge de Paris (`[data-horloge]`), les coches qui se cochent en boucle (`.coches`).
+- Autour :
+  - la lumière qui suit le pointeur (`.lumiere`) et le halo du fond ;
+  - l'écran du haut des pages produit, qui se redresse en défilant et penche vers le pointeur ;
+  - les transitions entre pages (`@view-transition`) ;
+  - le reflet qui passe sur les mots en or et le balayage du bouton or.
+- Les couleurs : vert = gain, rouge = perte ou dépense ; les barres d'impact suivent l'exception du calendrier du Mode Trading
+  (rouge, orange `#FF9F0A`, jaune `#FFD60A`) ; l'anneau d'un compte et le fil du récit sont en or (la marque).
+
+## Le comparateur public (`/vente/comparateur/`) : celui de l'appli, pas une copie
+
+- **Le code** : `pages.py` recopie tels quels `outils/comparateur/cpf.js` et `cpf-guide.js` dans `vente/comparateur/cpf.js`.
+  - Devant, un adaptateur tient la place de l'appli : `esc`, `todayISO`, `jdMode` (« scalping »), `getUserData`, `sfToast` (une
+    bulle maison), `jdFirmeCouleur` (la copie de `v7.js`).
+  - Derrière, le démarrage :
+    - il charge les données, puis appelle `renderComparateur` ;
+    - l'adresse suit la vue (`#guides`, `#guide/apex`) et le retour du navigateur la ramène.
+  - `cpf-admin.js` et `cpf-pf.js` ne sont pas repris : admin et page Propfirms.
+  - Une évolution du comparateur de l'appli passe à la page publique au prochain `pages.py`.
+- **Les données** : `vente/comparateur/firmes.json`, ce sont les données de départ (`outils/comparateur/firmes.json`) avec les logos
+  en fichiers (`vente/logos/<id>.png`, `plateforme-<id>`). 2,2 Mo, environ 250 Ko compressés.
+  - **Limite connue** : les correctifs faits par l'admin dans Firestore (`firmes/`) n'y sont pas. La règle `firmes` exige
+    `connecte()`, donc un visiteur ne peut pas les lire.
+  - Les ouvrir au public (règle `allow read: if true` sur `firmes/`) ou publier un instantané est à décider avec l'utilisateur.
+- **Les styles** : `vente/comparateur/app.css` (environ 228 Ko, 35 Ko compressés) est extrait de l'appli par
+  `cd outils/tests && node ../vente/styles-comparateur.mjs`.
+  - Le script ouvre le comparateur de l'appli dans tous ses états : liste, Affiner, fiche, comparaison, taille et préréglage
+    choisis, menu de tri, vue en liste, Financé, Tout, guides, un guide.
+  - Il garde chaque règle qui touche un de ses éléments, ou html, body et leurs parents, dans l'ordre de la page, avec leurs
+    `@media` et leurs `@keyframes`.
+  - Les règles `all:unset`, que le navigateur détaille propriété par propriété, sont recompactées à partir de leur texte : les
+    raccourcis à `var()` restent entiers.
+  - La page reprend les classes de l'appli (`html.v2 v2-refr`, `body.amb-haut jd-pointer`) et l'emboîtement
+    `#view-comparateur.view.active > .container > #cpf-host.cpf-zone` (relevé dans `outils/vente/cadre-comparateur.json`).
+  - `page-comparateur.css` remplace seulement ce qui entoure : pas de barre latérale, la bulle des copies de code.
+  - **À relancer quand le style du comparateur change dans l'appli** ; un état nouveau du comparateur s'ajoute à `etats`.
+- Les drapeaux des firmes viennent de jsdelivr (comme dans l'appli). Le banc de test les coupe : le petit carré vide qu'on y voit
+  n'existe pas en ligne.
 
 ## Les données et les captures : `outils/vente/extraire.mjs`
 
 `cd outils/tests && node ../vente/extraire.mjs` (ou `… donnees` / `… captures`) ouvre l'appli comme les tests et écrit :
-- `vente/comparateur.json` (~100 Ko) : les évaluations **futures** de `cpfOffres('eval')`, avec le score de `cpfScore` (une décimale),
-  le prix, la promo active, l'activation, le drawdown, l'objectif, la constance ; et les firmes (nom, popularité, Trustpilot) ;
-- `vente/logos/<id>.<ext>` : le logo de chaque firme, tiré de son `data:` ;
-- `vente/img/*.webp` : les vrais écrans avec Thomas, le trader de démonstration (`testeurs-demo.mjs`) — accueil, comptes, stats,
-  compta, commu, discipline (vue `risk`), objectifs, comparateur, trading.
-- `vente/taureau.webp` (le logo `#jd-seal`) et `vente/icone.png` (le favicon) ont été tirés une fois d'`index.html`.
-- À relancer quand le comparateur change (prix, promos) : la page dit la date du relevé.
+- `vente/resume.json` (~100 Ko) : les évaluations futures avec leur score. Il nourrit la bande des firmes, l'aperçu de l'accueil
+  (`[data-apercu]`) et les nombres du texte (`[data-nb="firmes"|"offres"]`) ;
+- `vente/img/*.webp` : les vrais écrans avec Thomas, le trader de démonstration. Les vues : accueil, comptes, stats, compta, commu,
+  discipline (vue `risk`), objectifs, comparateur, trading, coffre ; au téléphone, tel-accueil, tel-comptes et tel-commu.
+  - Écartée : la comptabilité mois par mois, vide en début de mois.
 
 ## Le test : `outils/tests/vente.mjs`
 
-`node vente.mjs 1440 900` et `390 844` : sans erreur, sans débordement, un seul H1, ni `title` ni contrôle natif ; huit lignes au
-50K, scores décroissants, une firme par ligne ; le tri par prix croissant ; la taille 100K ; l'onglet Comptabilité change l'écran ;
-la bande des firmes ; toutes les images chargées. Capture pleine page : `shots/vente-<largeur>.png`.
+`node vente.mjs 1440 900` et `390 844` parcourent les huit pages. Ils vérifient :
+- **sur chaque page** : aucune erreur, aucun 404, pas de débordement, un seul H1, `noindex`, ni `title` ni contrôle natif (hors
+  comparateur), les images chargées, les liens `/vente/…` vivants ;
+- **sur l'accueil** : six pastilles à la galerie, la bande, cinq lignes d'aperçu, l'écran qui se pose (`--q` de 0 à 1), les mots
+  qui s'allument ;
+- **sur le comparateur** : les cartes, le verre des cartes « À la une », une taille, la fiche, `#guides`, un guide, le retour.
+
+Les captures sont dans `shots/vente-<page>-<largeur>.png`. `outils/vente/serveur.mjs` sert le dépôt comme Vercel :
+`node outils/vente/serveur.mjs 8490`.
 
 ## Ce qui reste (à décider avec l'utilisateur)
 
-L'offre et les prix ; des témoignages réels ; la séparation public / appli et le comparateur public complet à ses propres adresses ;
-les guides publics ; `robots.txt`, `sitemap.xml`, le JSON-LD ; retirer le `noindex` le jour de la mise en ligne.
+- L'offre et les prix ; de vrais témoignages.
+- Les données du comparateur public : correctifs Firestore lisibles par tous, ou un instantané.
+- La séparation public / appli.
+- `robots.txt`, `sitemap.xml`, le JSON-LD ; retirer le `noindex` le jour de la mise en ligne.

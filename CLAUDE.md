@@ -134,7 +134,7 @@ note : `outils/<zone>/**` et les tests de la zone).
 | `design`, `apple`, `clair` | couche v2, menu, contrôles maison, responsive ; le style Apple et les couleurs ; le mode clair |
 | `adresses` | l'adresse de chaque écran après le `#`, le retour du navigateur, les liens et le rechargement |
 | `referencement` | ce que Google voit du site, ce qui sera public (le comparateur et ses guides, la page de vente), le poids d'`index.html` |
-| `vente` | la page de vente (`vente/`, maquette du 1er novembre 2026, `noindex`) : ses sections, le comparateur dedans, les tarifs en attente, ses données et captures |
+| `vente` | les pages de vente (`vente/`, maquette de novembre 2026, `noindex`, construites par `outils/vente/pages.py`) : accueil, cinq pages produit, le comparateur public (le vrai code et les vrais styles de l'appli), tarifs en attente ; le mouvement à la Apple |
 | `before30`, `founder`, `tests`, `-2`, `-3`, `tests-cartes`, `tests-trading` | le site Before 30 ; le pack Founder et le panel de testeurs ; le catalogue des tests |
 
 ## L'essentiel de l'architecture

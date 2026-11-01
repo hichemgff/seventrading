@@ -1,5 +1,5 @@
 // La page de vente (vente/) : ses données et ses captures, tirées de l'appli elle-même.
-// - vente/comparateur.json : les évaluations futures du comparateur (score Minotor, prix, promo, règles), calculées par cpf.js ;
+// - vente/resume.json : les évaluations futures du comparateur (score Minotor, prix, promo, règles), calculées par cpf.js ;
 // - vente/img/*.png : les vrais écrans, avec le trader de démonstration (Thomas, testeurs-demo.mjs).
 // Lancer depuis outils/tests (les dépendances y sont) : node ../vente/extraire.mjs
 import fs from 'fs'; import path from 'path'; import {execFileSync} from 'child_process';
@@ -27,19 +27,27 @@ if(seulement!=='captures'){
   for(const [id,uri] of Object.entries(d.logos)){const m=uri.match(/^data:image\/(\w+);base64,(.+)$/);if(!m)continue;
     const ext=m[1]==='jpeg'?'jpg':m[1].replace('svg+xml','svg');fs.writeFileSync(path.join(SORTIE,'logos',id+'.'+ext),Buffer.from(m[2],'base64'));d.firmes[id].logo='logos/'+id+'.'+ext}
   delete d.logos;
-  fs.writeFileSync(path.join(SORTIE,'comparateur.json'),JSON.stringify(d));
+  fs.writeFileSync(path.join(SORTIE,'resume.json'),JSON.stringify(d));
   console.log('offres',d.offres.length,'firmes',Object.keys(d.firmes).length);
 }
 if(seulement!=='donnees'){
   await installerDemo(p);
   await p.evaluate(()=>{const o=document.getElementById('login-overlay');if(o)o.style.display='none';const b=document.getElementById('boot-overlay');if(b)b.style.display='none'});
-  const vues=[['accueil','home'],['comptes','dashboard'],['stats','stats'],['compta','compta-global'],['commu','commu'],['discipline','risk'],['comparateur','comparateur'],['objectifs','goals']];
+  const vues=[['accueil','home'],['comptes','dashboard'],['stats','stats'],['compta','compta-global'],['commu','commu'],['discipline','risk'],['comparateur','comparateur'],['objectifs','goals'],['coffre','payout']];
   for(const [nom,v] of vues){
     await p.evaluate(v=>{window.scrollTo(0,0);switchView(v);if(v==='dashboard'&&typeof openPhase==='function')openPhase('challenge')},v);await p.waitForTimeout(2200);
     await p.evaluate(()=>window.scrollTo(0,0));await p.waitForTimeout(300);
     await p.screenshot({path:path.join(SORTIE,'img',nom+'.png')});console.log('capture',nom);
   }
   try{await p.evaluate(()=>mtOuvrir());await p.waitForTimeout(4000);await p.screenshot({path:path.join(SORTIE,'img','trading.png')});console.log('capture trading')}catch(e){console.log('trading',e.message)}
+  // Au téléphone : l'accueil, les comptes, la Communauté (pour le cadre de téléphone des pages produit)
+  try{await p.evaluate(()=>{const o=document.getElementById('mt-ov')||document.querySelector('.mt-ov');if(typeof mtFermer==='function')mtFermer()})}catch(e){}
+  await p.setViewportSize({width:390,height:844});await p.waitForTimeout(800);
+  for(const [nom,v] of [['tel-accueil','home'],['tel-comptes','dashboard'],['tel-commu','commu']]){
+    await p.evaluate(v=>{window.scrollTo(0,0);switchView(v);if(v==='dashboard'&&typeof openPhase==='function')openPhase('challenge')},v);await p.waitForTimeout(2000);
+    await p.evaluate(()=>window.scrollTo(0,0));await p.waitForTimeout(300);
+    await p.screenshot({path:path.join(SORTIE,'img',nom+'.png')});console.log('capture',nom);
+  }
   // En WebP, 1440 px de large : la page de vente reste légère.
   for(const f of fs.readdirSync(path.join(SORTIE,'img')).filter(f=>f.endsWith('.png'))){
     const src=path.join(SORTIE,'img',f);execFileSync('convert',[src,'-quality','82',src.replace(/\.png$/,'.webp')]);fs.unlinkSync(src)}
