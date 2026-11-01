@@ -233,13 +233,29 @@ la page » et « enlève les halos de la page, ça ne fait pas Apple »).
 - **Plus de grille** (`.au-grille` retirée) : à sa place, **le dédale** des pages de vente (`svg.au-laby`, même géométrie :
   `dedale(11, anneaux=5, r0=7, n0=44)` de `outils/vente/pages.py`, chemins écrits dans `index.html`).
   - Murs d'or très pâles (0,12), fil d'Ariane doux (0,45) qui parcourt la solution, rotation en 300 s.
-  - **Centré sur la carte, qui cache son cœur** (« on ne doit pas voir le milieu du labyrinthe, il doit être caché par la carte
-    connexion / inscription ») et **tout entier dans l'écran** : `auLaby` (`auth.js`) le centre sur `.au-carte` et borne sa
-    taille par la carte (le cœur, 7 / 12,8 du rayon, plus petit qu'elle) et par les bords de l'écran. Il est recalculé à
-    l'affichage, au redimensionnement et après un clic (la carte change de hauteur avec l'onglet). Le fil d'Ariane part de
-    l'entrée, pas d'au-delà du mur.
+  - **Derrière la carte, qui cache son cœur, et il ne bouge pas** (« on ne doit pas voir le milieu du labyrinthe, il doit être
+    caché par la carte connexion / inscription », puis « il peut tourner mais pas bouger de derrière ») : le `svg.au-laby` vit
+    dans l'enveloppe de la carte, `#au-carte-zone`, et le CSS le centre sur elle ; il la suit toujours, même quand elle change de
+    hauteur avec l'onglet. `auLaby` (`auth.js`) ne règle que sa taille (`--lt`) : son cœur, 7 / 12,8 du rayon, plus petit que la
+    carte, et rien ne sort de l'écran. Recalculé à l'affichage et au redimensionnement. Le fil d'Ariane part de l'entrée.
 - **Le logo dit MINOTOR seul** : le `.au-sous` (TRADING) de l'écran d'accès est retiré ; dans le préchargeur, `.au-vl-mq-s`
   (TRADING et ses filets) est masqué (`display:none`), son nom dit « Minotor ».
+- **Le taureau en or, le même que dans la barre** (« l'icône Minotor en or », puis « je veux le même logo que sur l'app ») :
+  `.au-logo` prend l'image du logo elle-même (`--au-logo`), sans le verre transparent qui le rendait gris ; ni arête claire ni
+  ombre (`.au-arete`, `.au-ombre` masquées), seulement le reflet qui passe, comme `.hud-seal`. La barre garde sa lueur très
+  discrète ; l'écran d'accès n'en a pas (plus de halos).
+- **La vitrine montre les vraies cartes de Mes comptes** (« reprends le vrai design des cartes comptes, là ça n'y ressemble
+  pas ») : `auCartes` (`auth.js`) les dessine avec `cptCarteHTML` en lecture seule, à partir de deux comptes d'exemple, chacun
+  dans sa phase (`currentPhase` posé le temps du dessin, puis rendu) :
+  - Apex 50K, un challenge en mode boss ;
+  - Lucid 50K, un financé avec son payout n°1.
+
+  Elles sont réduites à 0,55 (`.au-v-c`, `--k`) dans `#au-v-cartes`, les trois pastilles empilées à droite. Une évolution des
+  cartes de l'appli passe toute seule dans la vitrine. L'ancienne carte dessinée à la main (avec son « Drawdown restant ») est
+  retirée.
+- **La bande des prop firms** défile en 96 s (au lieu de 38). Sur les écrans peu hauts, à l'ordinateur, la colonne de gauche se
+  resserre (au-dessous de 900 px de haut, la vitrine passe à `zoom:.84` ; au-dessous de 800 px, `.7` et l'accroche en 34 px ;
+  au-dessous de 700 px, la vitrine disparaît) : la bande se voit sans défiler, de 1 280 × 720 à 1 880 × 950.
 - **Plus de halos** : ni lueurs dorées (`.au-blob`, retirées du balisage), ni auréole du taureau (`.au-logo-w::before`) ; le fond
   est noir franc. L'ombre portée du taureau (`.au-ombre`) reste.
 **Google** : `doGoogle` (`GoogleAuthProvider`, fenêtre puis redirection si bloquée,
