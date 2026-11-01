@@ -13,13 +13,15 @@
 .au-blob.a{width:620px;height:620px;left:-160px;top:-200px;background:radial-gradient(circle,rgba(212,175,55,.42),rgba(212,175,55,0) 68%);animation:auDerive1 22s ease-in-out infinite alternate}
 .au-blob.b{width:700px;height:700px;right:-240px;bottom:-280px;background:radial-gradient(circle,rgba(168,112,26,.42),rgba(168,112,26,0) 68%);animation:auDerive2 27s ease-in-out infinite alternate}
 .au-blob.c{width:420px;height:420px;left:50%;top:45%;background:radial-gradient(circle,rgba(255,236,170,.14),rgba(255,236,170,0) 70%);animation:auDerive3 17s ease-in-out infinite alternate}
-.au-grille{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);
-  background-size:56px 56px;-webkit-mask:radial-gradient(ellipse 65% 55% at 50% 45%,#000 10%,transparent 75%);mask:radial-gradient(ellipse 65% 55% at 50% 45%,#000 10%,transparent 75%);
-  animation:auGrille 16s linear infinite}
+.au-laby{position:absolute;left:var(--lx,50%);top:var(--ly,50%);width:var(--lt,90vmin);height:var(--lt,90vmin);transform:translate(-50%,-50%);
+  -webkit-mask:radial-gradient(circle at 50% 50%,#000 0,#000 52%,rgba(0,0,0,.5) 66%,transparent 72%);mask:radial-gradient(circle at 50% 50%,#000 0,#000 52%,rgba(0,0,0,.5) 66%,transparent 72%);animation:auLabyTourne 300s linear infinite}
+.au-laby-m{fill:none;stroke:rgba(233,199,95,.12);stroke-width:.09;stroke-linecap:round}
+.au-laby-f{fill:none;stroke:#F6E4A6;stroke-width:.08;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:70 930;opacity:.45;animation:auLabyAriane 16s linear infinite}
+@keyframes auLabyTourne{to{rotate:360deg}}
+@keyframes auLabyAriane{from{stroke-dashoffset:70}to{stroke-dashoffset:-1000}}
 @keyframes auDerive1{to{transform:translate(200px,140px) scale(1.15)}}
 @keyframes auDerive2{to{transform:translate(-180px,-120px) scale(1.12)}}
 @keyframes auDerive3{from{transform:translate(-50%,-50%) scale(.85)}to{transform:translate(-20%,-75%) scale(1.25)}}
-@keyframes auGrille{to{background-position:56px 56px}}
 @keyframes auTourne{to{transform:rotate(360deg)}}
 @keyframes auFondu{from{opacity:0}}
 @keyframes auMonte{from{opacity:0;transform:translateY(18px);filter:blur(6px)}}
@@ -328,7 +330,7 @@ html.v2-calme #boot-overlay.au-boot{transition:opacity .3s ease,visibility 0s .3
   .au-mot{font-size:30px}
 }
 /* Mouvement réduit : des fondus, rien qui bouge. */
-html.v2-calme :is(.au-blob,.au-grille,.au-logo-w,.au-logo-w::before,.au-logo-reflet,.au-v-flot,.au-firmes-p,.au-v-scene),
+html.v2-calme :is(.au-blob,.au-laby,.au-laby-f,.au-logo-w,.au-logo-w::before,.au-logo-reflet,.au-v-flot,.au-firmes-p,.au-v-scene),
 html.v2-calme .au-marque-h .au-logo-w{animation:none!important}
 html.v2-calme :is(.au-marque>*,.au-carte,.au-mot span,.au-sous){animation:auFondu .5s ease both!important}
 html.v2-calme .au-v-courbe .ligne{animation:none!important;stroke-dashoffset:0}
@@ -336,7 +338,7 @@ html.v2-calme .au-v-anneau .p{animation:none!important;stroke-dashoffset:28}
 html.v2-calme .au-v-dd em i{animation:none!important;width:61%}
 html.v2-calme .au-v-courbe :is(.aire,.pt){animation:none!important;opacity:1}
 @media (prefers-reduced-motion:reduce){
-  :is(.au-blob,.au-grille,.au-logo-w,.au-logo-w::before,.au-logo-reflet,.au-v-flot,.au-firmes-p,.au-v-scene){animation:none!important}
+  :is(.au-blob,.au-laby,.au-laby-f,.au-logo-w,.au-logo-w::before,.au-logo-reflet,.au-v-flot,.au-firmes-p,.au-v-scene){animation:none!important}
   :is(.au-marque>*,.au-carte,.au-mot span,.au-sous){animation:auFondu .5s ease both!important}
   .au-v-courbe .ligne{animation:none!important;stroke-dashoffset:0}
   .au-v-anneau .p{animation:none!important;stroke-dashoffset:28}
@@ -353,3 +355,9 @@ html.v2-calme .au-v-courbe :is(.aire,.pt){animation:none!important;opacity:1}
 .au-marque-h .au-sous::before{background:linear-gradient(90deg,transparent,rgba(212,175,55,.65))}
 .au-marque-h .au-sous::after{background:linear-gradient(90deg,rgba(212,175,55,.65),transparent)}
 .au-marque-h .au-mot{letter-spacing:.14em;margin-right:-.14em}
+
+/* Plus de halos (demande de l'utilisateur, 1er novembre 2026 : « enlève les halos de la page, ça ne fait pas Apple ») :
+   le fond noir franc, sans lueurs dorées, et le taureau sans auréole (son ombre portée reste). */
+.au-fond{background:#000}
+#login-overlay.au-acces{background:#000!important}
+.au-blob,.au-logo-w::before{display:none!important}
