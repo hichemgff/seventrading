@@ -12,7 +12,7 @@
      la couleur du thème ne va que dans les tuiles d'icône ; au téléphone, une feuille en bas d'écran. Mouvement réduit :
      rien ne bouge (les règles de trading.css valent pour tout #mt).
    ══════════════════════════════════════════════════════════════════ */
-#mt{--nx-fav:#30D158;--nx-def:#FF453A;--nx-neu:#8E8E93;--nx-dbl:#FF9F43;--nx-or:#B85C1E;--nx-pil:#2C2C2E;--nx-case:rgba(255,255,255,.055);--nx-case-h:rgba(255,255,255,.09)}
+#mt{--nx-fav:#30D158;--nx-def:#FF453A;--nx-neu:#8E8E93;--nx-dbl:#FF9F43;--nx-or:#F87103;--nx-pil:#2C2C2E;--nx-case:rgba(255,255,255,.055);--nx-case-h:rgba(255,255,255,.09)}
 
 /* ── Le verdict en pastille ── */
 #mt .mt-nx-v{--v:var(--nx-neu);display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 8px 0 6px;border-radius:999px;box-sizing:border-box;flex:0 0 auto;
@@ -37,7 +37,7 @@ html.v2 #mt .mt-fil-t:focus-visible,html.v2 #mt .mt-cal-t:focus-visible{outline:
 .mt-fil li.fj-rouge .mt-fil-t:focus-visible::after{outline-color:#fff}
 /* Important : le filet à l'orange du fil (sa couleur d'identité), comme le trait blanc d'une donnée US ; pas de voile. */
 .mt-fil li.nx-imp{border-radius:10px}
-.mt-fil li.nx-imp::before{background:var(--mt-c)}
+.mt-fil li.nx-imp::before{background:var(--nx-or)}
 .mt-fil li.nx-imp+li:not(.nx-imp){border-top-color:transparent}
 /* Sous le titre : « Important », le verdict, le thème, « Donnée US » (au-dessus de la zone cliquable, pour leurs bulles). */
 .mt-nx-m{grid-column:2;position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:center;gap:5px 7px;margin-top:2px;justify-self:start;min-width:0}

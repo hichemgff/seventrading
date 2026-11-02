@@ -42,7 +42,7 @@ var MT_BLOCS={
   chrono:{t:'Le chrono des news',s:'Et le calendrier Minotor, heure de Paris',n:'Le chrono',i:'chrono',c:'#A852F1',cp:68},
   comptes:{t:'Tes comptes en séance',s:'Les règles de chaque firme',n:'Tes comptes',i:'comptes',c:'#FD6CD4',cp:47},
   discipline:{t:'Ta discipline',s:'Tes règles du jour, à cocher',n:'Ta discipline',i:'bouclier',c:'#C2B5FD',cp:37},
-  fil:{t:'Le fil Minotor',s:'En direct, heure de Paris',n:'Le fil',i:'fil',c:'#B85C1E',cp:75},   // un cuivre sombre (2 novembre 2026 : l'orange vif #F87103 couvrait les titres)
+  fil:{t:'Le fil Minotor',s:'En direct, heure de Paris',n:'Le fil',i:'fil',c:'#6E6E73',cp:80},   // gris graphite (2 novembre 2026 : « le fil Minotor ne doit pas avoir d'orange, l'orange est associé seulement aux news »)
   niveaux:{t:'Les niveaux du jour',s:'NQ : veille, nuit, ouverture',n:'Les niveaux',i:'niveaux',c:'#74B2F8',cp:42},
   mouvement:{t:'Le mouvement attendu',s:'D’après la volatilité implicite',n:'Le mouvement',i:'vague',c:'#FDBDD7',cp:33},
   fed:{t:'La Fed',s:'La prochaine réunion, d’après les contrats fed funds',n:'La Fed',i:'banque',c:'#A96A82',cp:68},

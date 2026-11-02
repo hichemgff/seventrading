@@ -38327,7 +38327,7 @@ html.v2 #mt .mt-cal-rail .mt-cal-chip:focus-visible{outline-offset:1px!important
 .mt-fil li.imp a{color:#fff;color:light-dark(#1D1D1F,#fff);font-weight:500}
 .mt-fil a:hover{color:var(--mt-ct);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--mt-c) 50%,transparent)}
 .mt-fil a:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px;border-radius:4px}
-.mt-fil mark{background:color-mix(in srgb,var(--mt-c) 30%,transparent);color:#fff;color:light-dark(#1D1D1F,#fff);border-radius:4px;padding:0 3px;box-shadow:inset 0 -1px 0 color-mix(in srgb,var(--mt-c) 80%,transparent)}
+.mt-fil mark{background:color-mix(in srgb,var(--nx-or,#F87103) 30%,transparent);color:#fff;color:light-dark(#1D1D1F,#fff);border-radius:4px;padding:0 3px;box-shadow:inset 0 -1px 0 color-mix(in srgb,var(--nx-or,#F87103) 80%,transparent)}
 .mt-tag-d{grid-column:2;justify-self:start;font-style:normal;font-size:11px;color:#F2F2F4;color:light-dark(#1D1D1F,#F2F2F4);padding:1px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.24);border:1px solid light-dark(rgba(0,0,0,.18),rgba(255,255,255,.24));background:rgba(255,255,255,.05);background:light-dark(rgba(0,0,0,.03),rgba(255,255,255,.05))}
 .mt-fil li.neuf{animation:mtNeuf 3s ease-out}
 .mt-fil li.recent time::after{content:'';display:inline-block;width:6px;height:6px;margin-left:5px;border-radius:50%;background:var(--mt-c);vertical-align:1px;box-shadow:0 0 6px var(--mt-c)}
@@ -39135,7 +39135,7 @@ html.mt-actif.mt-cine-on #mt{z-index:2260}
   border:1px solid color-mix(in srgb,var(--f) 60%,transparent);
   box-shadow:0 44px 110px -30px rgba(0,0,0,.95),0 0 90px -24px color-mix(in srgb,var(--f) 55%,transparent),inset 0 1px 0 rgba(255,255,255,.1);
   transition:transform .66s cubic-bezier(.6,0,.2,1),opacity .62s ease}@supports (color:light-dark(#000,#fff)){.mtf-p{--f:light-dark(#FF3B30,#FF453A);background:radial-gradient(90% 140% at 0% 0%,color-mix(in srgb,var(--f) 20%,transparent),transparent 58%),linear-gradient(180deg,rgba(255,255,255,.065),rgba(255,255,255,.015)),light-dark(rgba(255,255,255,.94),rgba(14,11,13,.95));box-shadow:0 44px 110px -30px light-dark(rgba(0,0,0,.475),rgba(0,0,0,.95)),0 0 90px -24px color-mix(in srgb,var(--f) 55%,transparent),inset 0 1px 0 rgba(255,255,255,.1)}}
-#mt-flash.mot .mtf-p{--f:#B85C1E}
+#mt-flash.mot .mtf-p{--f:#F87103}
 .mtf-p::before{content:'';position:absolute;left:28px;right:28px;top:-1px;height:2px;border-radius:2px;background:var(--f)}
 .mtf-tete{position:relative;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--mt-mu)}
 .mtf-pt{width:10px;height:10px;border-radius:50%;background:var(--f);box-shadow:0 0 0 4px color-mix(in srgb,var(--f) 18%,transparent),0 0 14px var(--f);animation:mtPouls 1s ease-in-out infinite}
@@ -39152,7 +39152,7 @@ html.mt-actif.mt-cine-on #mt{z-index:2260}
 .mtf-tout:hover,.mtf-x:hover{background:rgba(255,255,255,.12);background:light-dark(rgba(0,0,0,.072),rgba(255,255,255,.12));border-color:rgba(255,255,255,.3);border-color:light-dark(rgba(0,0,0,.225),rgba(255,255,255,.3))}
 .mtf-tout:focus-visible,.mtf-x:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .mtf-t{position:relative;margin:14px 0 0;font-size:clamp(22px,3.05vw,42px);font-weight:600;line-height:1.22;color:#fff;color:light-dark(#1D1D1F,#fff);overflow-wrap:anywhere}
-.mtf-t mark{background:color-mix(in srgb,#B85C1E 40%,transparent);color:#fff;color:light-dark(#1D1D1F,#fff);border-radius:6px;padding:0 6px}
+.mtf-t mark{background:color-mix(in srgb,#F87103 34%,transparent);color:#fff;color:light-dark(#1D1D1F,#fff);border-radius:6px;padding:0 6px}
 .mtf-pied{position:relative;margin-top:14px;font-size:12px;color:var(--mt-mu2)}
 .mtf-barre{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--f);transform-origin:left;animation:mtBlP linear forwards}
 .mtf-p:hover .mtf-barre{animation-play-state:paused}
@@ -39914,7 +39914,7 @@ html.v2-calme .mt-bc:hover{transform:none}
      la couleur du thème ne va que dans les tuiles d'icône ; au téléphone, une feuille en bas d'écran. Mouvement réduit :
      rien ne bouge (les règles de trading.css valent pour tout #mt).
    ══════════════════════════════════════════════════════════════════ */
-#mt{--nx-fav:#30D158;--nx-def:#FF453A;--nx-neu:#8E8E93;--nx-dbl:#FF9F43;--nx-or:#B85C1E;--nx-pil:#2C2C2E;--nx-case:rgba(255,255,255,.055);--nx-case-h:rgba(255,255,255,.09)}@supports (color:light-dark(#000,#fff)){#mt{--nx-fav:light-dark(#34C759,#30D158);--nx-def:light-dark(#FF3B30,#FF453A);--nx-dbl:light-dark(#FF9500,#FF9F43);--nx-pil:light-dark(#E5E5EA,#2C2C2E);--nx-case:light-dark(rgba(0,0,0,.033),rgba(255,255,255,.055));--nx-case-h:light-dark(rgba(0,0,0,.054),rgba(255,255,255,.09))}}
+#mt{--nx-fav:#30D158;--nx-def:#FF453A;--nx-neu:#8E8E93;--nx-dbl:#FF9F43;--nx-or:#F87103;--nx-pil:#2C2C2E;--nx-case:rgba(255,255,255,.055);--nx-case-h:rgba(255,255,255,.09)}@supports (color:light-dark(#000,#fff)){#mt{--nx-fav:light-dark(#34C759,#30D158);--nx-def:light-dark(#FF3B30,#FF453A);--nx-dbl:light-dark(#FF9500,#FF9F43);--nx-pil:light-dark(#E5E5EA,#2C2C2E);--nx-case:light-dark(rgba(0,0,0,.033),rgba(255,255,255,.055));--nx-case-h:light-dark(rgba(0,0,0,.054),rgba(255,255,255,.09))}}
 
 /* ── Le verdict en pastille ── */
 #mt .mt-nx-v{--v:var(--nx-neu);display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 8px 0 6px;border-radius:999px;box-sizing:border-box;flex:0 0 auto;
@@ -39939,7 +39939,7 @@ html.v2 #mt .mt-fil-t:focus-visible,html.v2 #mt .mt-cal-t:focus-visible{outline:
 .mt-fil li.fj-rouge .mt-fil-t:focus-visible::after{outline-color:#fff}
 /* Important : le filet à l'orange du fil (sa couleur d'identité), comme le trait blanc d'une donnée US ; pas de voile. */
 .mt-fil li.nx-imp{border-radius:10px}
-.mt-fil li.nx-imp::before{background:var(--mt-c)}
+.mt-fil li.nx-imp::before{background:var(--nx-or)}
 .mt-fil li.nx-imp+li:not(.nx-imp){border-top-color:transparent}
 /* Sous le titre : « Important », le verdict, le thème, « Donnée US » (au-dessus de la zone cliquable, pour leurs bulles). */
 .mt-nx-m{grid-column:2;position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:center;gap:5px 7px;margin-top:2px;justify-self:start;min-width:0}
@@ -85446,7 +85446,7 @@ var MT_BLOCS={
   chrono:{t:'Le chrono des news',s:'Et le calendrier Minotor, heure de Paris',n:'Le chrono',i:'chrono',c:'#A852F1',cp:68},
   comptes:{t:'Tes comptes en séance',s:'Les règles de chaque firme',n:'Tes comptes',i:'comptes',c:'#FD6CD4',cp:47},
   discipline:{t:'Ta discipline',s:'Tes règles du jour, à cocher',n:'Ta discipline',i:'bouclier',c:'#C2B5FD',cp:37},
-  fil:{t:'Le fil Minotor',s:'En direct, heure de Paris',n:'Le fil',i:'fil',c:'#B85C1E',cp:75},   // un cuivre sombre (2 novembre 2026 : l'orange vif #F87103 couvrait les titres)
+  fil:{t:'Le fil Minotor',s:'En direct, heure de Paris',n:'Le fil',i:'fil',c:'#6E6E73',cp:80},   // gris graphite (2 novembre 2026 : « le fil Minotor ne doit pas avoir d'orange, l'orange est associé seulement aux news »)
   niveaux:{t:'Les niveaux du jour',s:'NQ : veille, nuit, ouverture',n:'Les niveaux',i:'niveaux',c:'#74B2F8',cp:42},
   mouvement:{t:'Le mouvement attendu',s:'D’après la volatilité implicite',n:'Le mouvement',i:'vague',c:'#FDBDD7',cp:33},
   fed:{t:'La Fed',s:'La prochaine réunion, d’après les contrats fed funds',n:'La Fed',i:'banque',c:'#A96A82',cp:68},

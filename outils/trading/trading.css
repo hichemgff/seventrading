@@ -741,7 +741,7 @@ html.v2 #mt .mt-cal-rail .mt-cal-chip:focus-visible{outline-offset:1px!important
 .mt-fil li.imp a{color:#fff;font-weight:500}
 .mt-fil a:hover{color:var(--mt-ct);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--mt-c) 50%,transparent)}
 .mt-fil a:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px;border-radius:4px}
-.mt-fil mark{background:color-mix(in srgb,var(--mt-c) 30%,transparent);color:#fff;border-radius:4px;padding:0 3px;box-shadow:inset 0 -1px 0 color-mix(in srgb,var(--mt-c) 80%,transparent)}
+.mt-fil mark{background:color-mix(in srgb,var(--nx-or,#F87103) 30%,transparent);color:#fff;border-radius:4px;padding:0 3px;box-shadow:inset 0 -1px 0 color-mix(in srgb,var(--nx-or,#F87103) 80%,transparent)}
 .mt-tag-d{grid-column:2;justify-self:start;font-style:normal;font-size:11px;color:#F2F2F4;padding:1px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.05)}
 .mt-fil li.neuf{animation:mtNeuf 3s ease-out}
 .mt-fil li.recent time::after{content:'';display:inline-block;width:6px;height:6px;margin-left:5px;border-radius:50%;background:var(--mt-c);vertical-align:1px;box-shadow:0 0 6px var(--mt-c)}
