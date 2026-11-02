@@ -21,6 +21,16 @@ const ICONES = {
   deploiements: 'paperplane', wiki: 'book', rituels: 'arrow_2_circlepath', planifier: 'compass', executer: 'bolt',
   memoire: 'archivebox', tableau: 'gauge',
 };
+// Une page par section de Minotor (base « Sections » du QG) : le symbole du menu de l'appli quand il existe.
+const SECTIONS = {
+  accueil: 'house', comptes: 'creditcard', 'mode-trading': 'desktopcomputer', statistiques: 'chart_bar',
+  comptabilite: 'money_dollar_circle', coffre: 'lock_shield', discipline: 'checkmark_shield', objectifs: 'flag',
+  strategie: 'function', calendrier: 'calendar_today', communaute: 'person_2', pass: 'rosette',
+  comparateur: 'arrow_right_arrow_left', learning: 'book', empire: 'building_columns', tradovate: 'arrow_2_squarepath',
+  onboarding: 'person_badge_plus', vente: 'globe', abonnement: 'tag', design: 'sparkles', infra: 'cube',
+  marketing: 'speaker_3', juridique: 'doc_text',
+};
+for (const [k, v] of Object.entries(SECTIONS)) ICONES['section-' + k] = v;
 const OR = `<linearGradient id="o" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6E4A6"/><stop offset=".55" stop-color="#E9C75F"/><stop offset="1" stop-color="#B8892B"/></linearGradient>`;
 const icone = (d) => `<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><defs>${OR}
 <radialGradient id="f" cx="50%" cy="38%" r="70%"><stop offset="0" stop-color="#1C1810"/><stop offset="1" stop-color="#050505"/></radialGradient></defs>
@@ -40,6 +50,7 @@ const banniere = ([rot, dx, dy]) => `<svg xmlns="http://www.w3.org/2000/svg" wid
 <g transform="rotate(${rot})"><path d="${murs}" fill="none" stroke="rgba(233,199,95,.45)" stroke-width=".06" stroke-linecap="round"/></g>
 <rect x="${-15 + dx}" y="${-6 + dy}" width="30" height="12" fill="url(#v)"/></svg>`;
 
+Object.keys(SECTIONS).forEach((k, i) => { BANNIERES['section-' + k] = [(i * 37) % 360, ((i * 5) % 13) - 6, ((i * 7) % 13) - 6]; });
 fs.mkdirSync(path.join(racine, 'notion/icones'), { recursive: true });
 fs.mkdirSync(path.join(racine, 'notion/bannieres'), { recursive: true });
 const b = await chromium.launch();
