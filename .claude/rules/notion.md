@@ -6,8 +6,14 @@ Minotor qu'on produit ici ». Claude tient donc le QG à jour **pendant** le tra
 le lien, c'est Claude.
 
 - Page : [Minotor Trading — QG du projet](https://app.notion.com/p/40cc15af4a3681f9819bd14769d47347), dans l'espace Notion
-  « Espace de Ultra Trading » (le compte de l'associé). Icône : `https://www.minotortrading.com/vente/icone.png` ; bannière :
-  `notion/banniere-labyrinthe.jpg`, servie par Vercel (le dédale de `vente/labyrinthe.svg`, rendu en 1500 × 600).
+  « Espace de Ultra Trading » (le compte de l'associé). Icône : `https://www.minotortrading.com/vente/icone.png`.
+- **Le design** (même jour : « un design exceptionnel similaire à Minotor Trading ») : chaque base et page a son icône (un symbole
+  de l'appli, `outils/apple/symboles.js`, en or sur le noir du logo) et sa bannière (le dédale des pages de vente, tourné et cadré
+  autrement pour chacune). `node outils/notion/visuels.mjs` les écrit dans `notion/icones/*.png` et `notion/bannieres/*.jpg` (après
+  la conversion en JPG, voir le script), servis par Vercel à `https://www.minotortrading.com/notion/…` : Notion n'accepte qu'une
+  adresse publique pour une icône ou une bannière. Titres des bases sans emoji (l'icône d'or suffit) ; l'accueil en trois colonnes
+  (Planifier, Exécuter, Mémoire), intitulés en or (`<span color="yellow">`) et sous-titres gris. Le rendu voulu est Notion en mode
+  sombre.
 - **Les bases sont vides exprès** (même jour : « efface ce que t'as rentré… je pourrais rentrer mes tâches, mes objectifs ») :
   ne jamais les remplir d'exemples, de tâches devinées ni de dates proposées. Claude n'écrit que ce qui se passe vraiment
   (un déploiement, une tâche livrée, un bug corrigé, une décision prise avec l'utilisateur).

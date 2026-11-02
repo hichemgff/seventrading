@@ -56,4 +56,5 @@ for (const [nom, r] of Object.entries(BANNIERES)) {
   await p.screenshot({ path: path.join(racine, `notion/bannieres/${nom}.png`) });
 }
 await b.close();
+// Les bannières passent en JPG 1500 × 600 (Pillow) : python3 -c "from PIL import Image…" — voir .claude/rules/notion.md.
 console.log('ok');
