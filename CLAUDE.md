@@ -30,6 +30,9 @@ Graph et Twitter (image de partage `og.png` 1200 × 630 à la racine, servie par
   (test `outils/tests/geoo.mjs`) — **toutes**, depuis la refonte des comptes : mode boss et carnet
   compris (le carnet prend la place du code-barres des séances ; plus de 661 ni de 635).
 - Pas de PR sauf demande explicite.
+- **Le QG Notion est relié au projet** (2 novembre 2026) : à chaque déploiement, une ligne dans « 🚀 Journal des déploiements » et les
+  tâches livrées passent à Déployé ; une décision prise avec lui va au journal des décisions. Les bases restent vides de tout
+  exemple : Claude n'y écrit que ce qui se passe vraiment — note `notion` (à lire avant de déployer, elle ne se charge pas seule).
 - **Public ou payant** (26 octobre 2026) : seuls **le comparateur et les guides des prop firms** seront publics, avec la page de vente à venir ; tout le reste
   demandera une inscription ou un abonnement (pas encore construit). La page de vente est l'adresse principale
   depuis le 1er novembre 2026 (sa demande) ; le reste du référencement se décide avec l'utilisateur, jamais seul — note `referencement`. **L'offre** (ce qui
@@ -140,6 +143,7 @@ note : `outils/<zone>/**` et les tests de la zone).
 | `referencement` | ce que Google voit du site, ce qui sera public (le comparateur et ses guides, la page de vente), le poids d'`index.html` |
 | `vente` | les pages de vente (`vente/`, maquette de novembre 2026, `noindex`, construites par `outils/vente/pages.py`) : accueil, neuf pages produit avec leur FAQ (`produits.py`), le comparateur public (le vrai code et les vrais styles de l'appli), tarifs en attente ; le mouvement à la Apple, le dédale du fond |
 | `before30`, `founder`, `tests`, `-2`, `-3`, `tests-cartes`, `tests-trading` | le site Before 30 ; le pack Founder et le panel de testeurs ; le catalogue des tests |
+| `notion` | le QG du projet dans Notion : les bases et leurs identifiants, ce que Claude y écrit à chaque déploiement |
 
 ## L'essentiel de l'architecture
 

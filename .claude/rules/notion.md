@@ -1,0 +1,62 @@
+# Le QG Notion (2 novembre 2026)
+
+L'utilisateur a demandé un QG du projet dans Notion, puis : « ce qui serait bien c'est qu'il soit interconnecté avec le projet
+Minotor qu'on produit ici ». Claude tient donc le QG à jour **pendant** le travail sur le dépôt, par les outils Notion
+(`mcp__Notion__*`, autorisés sans confirmation dans `.claude/settings.json`). Il n'y a pas de synchro automatique côté GitHub :
+le lien, c'est Claude.
+
+- Page : [Minotor Trading — QG du projet](https://app.notion.com/p/40cc15af4a3681f9819bd14769d47347), dans l'espace Notion
+  « Espace de Ultra Trading » (le compte de l'associé). Icône : `https://www.minotortrading.com/vente/icone.png` ; bannière :
+  `notion/banniere-labyrinthe.jpg`, servie par Vercel (le dédale de `vente/labyrinthe.svg`, rendu en 1500 × 600).
+- **Les bases sont vides exprès** (même jour : « efface ce que t'as rentré… je pourrais rentrer mes tâches, mes objectifs ») :
+  ne jamais les remplir d'exemples, de tâches devinées ni de dates proposées. Claude n'écrit que ce qui se passe vraiment
+  (un déploiement, une tâche livrée, un bug corrigé, une décision prise avec l'utilisateur).
+
+## Les bases (le `data_source_id` sert à `notion-create-pages`, parent `data_source_id`)
+
+| Base | data_source_id | Ce qu'on y met |
+|---|---|---|
+| 🚀 Journal des déploiements | `1816e8cb-51cf-47a7-92c3-afbe8822f8e2` | une ligne par mise en ligne (rempli par Claude) |
+| ✅ Tâches | `83159c0f-ae72-4da3-95b3-0c1597eb19a0` | Statut (À faire, Bloqué, En cours, En test, Déployé, Abandonné), Deadline, Planification (plage), Priorité, Zone, Avancement (0 à 1), Jalon, Sprint, Déploiements |
+| 🐞 Bugs | `e1fd6d35-c652-49fa-80db-82501d8b7422` | Statut (Signalé, Confirmé, En correction, Corrigé, Non reproductible), Gravité, Zone, Appareil, Mode |
+| ⚖️ Journal des décisions | `bfabafa0-db99-491f-bd7b-2fb8af4862ed` | Décision, Date, Catégorie (dont « Retiré de l'appli »), Pourquoi, Statut (Actée…) |
+| 💡 Boîte à idées | `1cce8e54-f84c-40a8-874e-d4b2d273df29` | Idée, Statut (Nouvelle…), Zone, Impact, Effort, Source (dont « Claude »), Description |
+| 🗺️ Feuille de route | `87c5039a-e2a8-43d9-b52b-aa75090246f7` | les jalons ; Progression et Tâches restantes se calculent |
+| 🏃 Sprints | `98d46558-9612-4634-b061-80a0f96c395f` | une semaine par sprint |
+| 📅 Agenda | `b6a59b70-95b5-4a54-8de1-87c639bba027` | événements de l'équipe |
+| 🎯 Objectifs du mois | `4353d457-c18c-415e-bc2e-040ea6b61583` | objectifs chiffrés |
+| 🗣️ Retours testeurs | `d31add00-1125-47fe-aeab-6139db1c19da` | les vrais retours des proches (jamais le panel simulé) |
+
+Les propriétés de date s'écrivent `date:<Nom>:start` (et `:end` pour une plage) ; une case à cocher `__YES__` ; une relation, une
+liste d'identifiants de pages. En cas de doute sur un nom de colonne : `notion-fetch` sur `collection://<id>`.
+
+## Ce que Claude fait, et quand
+
+1. **Au début d'un travail** : si l'utilisateur demande « quoi faire », « où on en est », ou une tâche qu'il a pu noter, lire
+   les ✅ Tâches non terminées (`notion-query-data-sources` ou `notion-fetch`). Une tâche du QG qui correspond au travail demandé
+   passe à **En cours**.
+2. **À chaque déploiement en production** (après la vérification octet pour octet de CLAUDE.md) : une ligne dans 🚀 Journal des
+   déploiements :
+   - Déploiement : le titre du commit, en français ;
+   - Date : `todayISO()` du jour, heure de Paris ;
+   - Où : Production ;
+   - Commit : le SHA court ;
+   - Lien GitHub : `https://github.com/hichemgff/seventrading/commit/<sha>` ;
+   - Branche ; Zone ; Ce qui change (deux ou trois phrases, sans jargon de code) ; Tests passés (les tests lancés) ;
+   - Vérifié en production : coché seulement si les SHA-256 concordent.
+   Les tâches livrées y sont reliées et passent à **Déployé**, Avancement 1.
+3. **Une démo** (« montre-moi avant », branche seule) : la même ligne avec Où = « Aperçu (branche) » et le lien de preview dans
+   « Ce qui change » ; la tâche passe à **En test**.
+4. **Un bug corrigé** qui figure dans 🐞 Bugs : Statut **Corrigé**. Un bug que l'utilisateur signale en séance n'est ajouté que
+   s'il le demande.
+5. **Une décision prise avec l'utilisateur** (un choix, un retrait, une validation) : une ligne dans ⚖️ Journal des décisions,
+   avec ses mots dans « Pourquoi ». C'est en plus de la note de la zone, pas à sa place.
+6. **Une idée évoquée sans être demandée** : dans 💡 Boîte à idées, Statut Nouvelle, Source « Claude », si l'utilisateur dit de la
+   noter.
+
+Jamais : supprimer une ligne sans demande explicite, changer une deadline, une priorité ou un jalon qu'il a posés, ni créer des
+sprints, des objectifs ou des événements d'agenda de soi-même. Le texte du QG suit les règles de CLAUDE.md : en français, et
+jamais FinancialJuice, Forex Factory ni TradingView.
+
+Si les outils Notion ne sont pas là (session sans le connecteur), le dire en une ligne à la fin du travail et donner le texte de la
+ligne du journal pour qu'il la colle.
