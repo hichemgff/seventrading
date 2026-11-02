@@ -120,6 +120,8 @@ function mtPref(){
   p.filFr=p.filFr===true;
   // Le filtre « Important » : urgents et importants (news.js) ; « Urgent seulement » ne garde que le rouge de la source.
   p.filUrg=p.filUrg===true;
+  // Le filtre par devise du fil (mtFilDevises) : les devises choisies, vide = toutes ; une devise inconnue tombe.
+  p.filDev=Array.isArray(p.filDev)?['USD','EUR','GBP','JPY','CNY','CAD','CHF','AUD','NZD'].filter(function(c){return p.filDev.indexOf(c)>=0}):[];
   if(p.comptes!=null&&!Array.isArray(p.comptes))p.comptes=null;
   p.as=typeof mtAsPropre==='function'?mtAsPropre(p.as):(p.as||{});
   p.cal=mtCalPropre(p.cal);
@@ -1867,6 +1869,72 @@ function mtSurligne(t,mots){
   mots.forEach(function(m){var re=new RegExp('('+m.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');s=s.replace(re,'<mark>$1</mark>')});
   return s;
 }
+/* Le filtre par devise du fil (2 novembre 2026, demande de l'utilisateur : « intègre-moi le filtrage selon la devise ») :
+   le fil ne dit pas la devise d'un titre ; Minotor la lit dans le titre original (et sa traduction) — le pays, la banque
+   centrale et ses membres, le gouvernement, la monnaie, les indices et les chiffres propres à chaque devise. Un titre peut en
+   avoir plusieurs (« EUR/USD », « ECB's Lagarde: … US tariffs ») ou aucune (« Oil rises ») : il ne paraît alors que sans
+   filtre. Les neuf devises du calendrier (MT_PAYS_CAL), mêmes pastilles, même drapeau. Le filtre ne vaut que pour la liste. */
+function mtFilRe(src,cs){return new RegExp('(?<![\\p{L}\\p{N}])(?:'+src.replace(/@/g,'[\\p{L}\\p{N}]*')+')(?![\\p{L}\\p{N}])',cs?'u':'iu')}
+// « dollar » seul est le dollar américain ; ceux des autres pays sont masqués avant de lire l'USD.
+var MT_FIL_DEV_MASQUE=mtFilRe("(?:canadian|australian|aussie|kiwi|new zealand|nz|singapore|hong kong|hk|taiwan) dollars?|dollars? (?:canadien|australien|n[ée]o-z[ée]landais|de singapour|de hong kong)",false);
+// Par devise : [ce qui se lit sans la casse, ce qui se lit avec (les sigles et les noms propres)]. Une action américaine (les
+// poids lourds, un « $NVDA ») compte pour l'USD : elle se traite en dollars et fait bouger le Nasdaq.
+var MT_FIL_DEV={
+  USD:["u\\.s\\.|united states|america|american@|washington|white house|federal reserve|fed's|treasur(?:y|ies)|nasdaq|dow jones|wall street|s&p(?: 500)?|dollars?|nonfarm|non-farm|payrolls|jobless claims|initial claims|congress|senate|pentagon|[ée]tats-unis|am[ée]ricain@|maison blanche|r[ée]serve f[ée]d[ée]rale|tr[ée]sor am[ée]ricain|nvidia|apple|microsoft|amazon|alphabet|google|meta|tesla|broadcom|netflix|amd|intel|oracle|palantir|micron|qualcomm|costco|jpmorgan|goldman sachs|walmart|openai",
+    "\\$[A-Z]{1,5}|US|USA|USD|DXY|NFP|ADP|JOLTS|FOMC|SPX|NDX|Fed|Dow|Powell|Waller|Bowman|Jefferson|Barr|Logan|Williams|Hammack|Kashkari|Goolsbee|Bostic|Daly|Musalem|Schmid|Harker|Barkin|Collins|Miran|Trump|Vance|Bessent|Lutnick|Hassett|Greer|Navarro"],
+  EUR:["euro ?zone|euro area|europe|european@|euro stoxx|stoxx|bundesbank|bunds?|german@|germany|france|french|italy|italian|spain|spanish|netherlands|dutch|euros?|brussels|zone euro|allemagne|allemand@|italie|espagne|bruxelles|europ[ée]en@|von der leyen",
+    "EU|EZ|EUR|ECB|BCE|Ifo|IFO|ZEW|Lagarde|Schnabel|Lane|De Guindos|Nagel|Villeroy|Knot|Holzmann|Rehn|Wunsch|Kazimir|Kazaks|Makhlouf|Centeno|Panetta|Simkus|Vujcic|Stournaras|Escriva|Cipollone|Elderson|Macron|Merz|Meloni|Lecornu|Bayrou"],
+  GBP:["u\\.k\\.|britain|british|england|bank of england|sterling|pounds?|gilts?|ftse|royaume-uni|britannique@|angleterre|livre sterling",
+    "UK|GBP|BoE|BOE|Bailey|Reeves|Starmer|Greene|Mann|Dhingra|Pill|Ramsden|Breeden|Lombardelli"],
+  JPY:["japan@|bank of japan|tokyo|nikkei|yen|jgbs?|japon@|banque du japon",
+    "JPY|BoJ|BOJ|Ueda|Himino|Uchida|Takaichi|Ishiba|Kato|Katayama|Mimura"],
+  CNY:["china|chinese|beijing|people's bank of china|yuan|renminbi|shanghai|shenzhen|chine|chinois@|p[ée]kin",
+    "CNY|CNH|PBoC|PBOC|Xi|Li Qiang|He Lifeng|MOFCOM|CSRC"],
+  CAD:["canad@|bank of canada|loonie|ottawa|alberta|banque du canada",
+    "CAD|BoC|BOC|Macklem|Carney|Champagne"],
+  CHF:["swiss|switzerland|swiss national bank|francs?|zurich|suisse|banque nationale suisse",
+    "CHF|SNB|BNS|Schlegel"],
+  AUD:["australi@|reserve bank of australia|aussie|canberra|sydney|australie",
+    "AUD|RBA|Bullock|Hauser|Chalmers|Albanese"],
+  NZD:["new zealand|kiwi|wellington|nouvelle-z[ée]lande|n[ée]o-z[ée]landais@",
+    "NZD|NZ|RBNZ|Orr|Breman|Hawkesby|Willis|Luxon"]
+};
+var MT_FIL_DEV_RE={};Object.keys(MT_FIL_DEV).forEach(function(c){MT_FIL_DEV_RE[c]=[mtFilRe(MT_FIL_DEV[c][0],false),mtFilRe(MT_FIL_DEV[c][1],true)]});
+// Les devises d'un titre (dans l'ordre du calendrier), lues une fois par titre et par langue.
+function mtFilDevises(t){
+  if(!t)return [];
+  var fr=MT.fil.fr&&MT.fil.fr[t.id]||'',cle=t.id+'|'+(fr?1:0);
+  MT.fil.dev=MT.fil.dev||{};
+  if(MT.fil.dev[cle])return MT.fil.dev[cle];
+  var txt=String(t.t||'')+' \n '+fr,us=txt.replace(MT_FIL_DEV_MASQUE,function(m){return ' '.repeat(m.length)});
+  var D=MT_DEVISES.filter(function(c){var R=MT_FIL_DEV_RE[c];if(!R)return false;var x=c==='USD'?us:txt;return R[0].test(x)||R[1].test(x)});
+  return (MT.fil.dev[cle]=D);
+}
+function mtFilDevOk(t,dev){if(!dev||!dev.length)return true;var D=mtFilDevises(t);return D.some(function(c){return dev.indexOf(c)>=0})}
+// La rangée « Devise » : « Toutes » puis les neuf devises, chacune son drapeau, son code et le nombre de ses titres (avec le
+// filtre Tout / Important / Mes mots) ; la barre d'outils et le défilement de celle du calendrier (data-r="f").
+function mtFilDevHTML(L,dev){
+  var nb=function(c){return L.filter(function(t){return c==='*'||mtFilDevises(t).indexOf(c)>=0}).length};
+  var n0=nb('*'),B=[{mf:'fil-d-tout',on:!dev.length,tip:'Les titres de toutes les devises',aria:'Toutes les devises : '+n0+' titres',clic:"mtFilDevise('*')",
+    h:'<svg viewBox="0 0 24 24" aria-hidden="true">'+MT_ICO.globe+'</svg><span>Toutes</span>'}].concat(MT_PAYS_CAL.map(function(x){
+      var c=x[0],n=nb(c);
+      return {mf:'fil-d-'+c,on:dev.indexOf(c)>=0,vide:!n,tip:x[1]+' · '+x[2],aria:x[1]+' ('+c+') : '+n+' titre'+(n>1?'s':''),clic:"mtFilDevise('"+c+"')",
+        h:mtDrapeau(c)+'<b>'+c+'</b>'+(n?'<em>'+n+'</em>':'')}}));
+  var k=B.findIndex(function(b){return b.mf===MT.cal.pf.f});if(k<0)k=B.findIndex(function(b){return b.on});if(k<0)k=0;
+  return '<div class="mt-cal-flt mt-fil-dev" data-carre><div class="mt-cal-pays" role="toolbar" aria-label="Devise des titres" onkeydown="mtCalBarreTouche(event)">'
+    +'<span class="mt-cal-lbl" aria-hidden="true">Devise</span><div class="mt-cal-rail" data-r="f" onscroll="mtCalRail(this)" onpointerdown="mtCalRailMain(this)">'
+    +B.map(function(b,x){return '<button type="button" class="mt-chip mt-cal-chip'+(b.on?' on':'')+(b.vide?' vide':'')+'" aria-pressed="'+b.on+'" data-mf="'+b.mf+'" tabindex="'+(x===k?0:-1)+'"'
+      +' onfocus="MT.cal.pf.f=this.dataset.mf" data-tip="'+esc(b.tip)+'" aria-label="'+esc(b.aria)+'" onclick="'+b.clic+'">'+b.h+'</button>'}).join('')
+    +'</div><span class="mt-cal-fl g" aria-hidden="true" onclick="mtCalDefiler(this,-1)">'+mtIco('gauche')+'</span><span class="mt-cal-fl d" aria-hidden="true" onclick="mtCalDefiler(this,1)">'+mtIco('droite')+'</span></div></div>';
+}
+function mtFilDevise(c){
+  var P=mtPref(),D=P.filDev.slice();
+  if(c==='*')D=[];
+  else{var i=D.indexOf(c);if(i>=0)D.splice(i,1);else D.push(c)}
+  P.filDev=MT_DEVISES.filter(function(x){return D.indexOf(x)>=0});
+  mtGarder();mtRendreBloc('fil');
+  if(typeof mtVif==='function')mtVif('Le fil : '+(P.filDev.length?P.filDev.map(function(x){return MT_PAYS_DE[x][1]}).join(', '):'toutes les devises')+'.');
+}
 function mtB_fil(el,x){
   var P=mtPref(),L=MT.fil.titres,mots=mtMots();
   if(x)x.innerHTML='<div class="mt-rail petit" role="tablist" aria-label="Filtre du fil">'+[['tout','Tout'],['important','Important'],['mots','Mes mots']].map(function(f){
@@ -1885,11 +1953,14 @@ function mtB_fil(el,x){
   if(!L){el.innerHTML=h+mtAttente(MT.fil.err,'Le fil Minotor ne répond pas. Nouvel essai dans 30 secondes.');return}
   // Deux niveaux : urgent (le rouge de la source) et important (le lexique de Minotor, news.js : ce qui compte pour le Nasdaq).
   var niv=function(t){return nx?mtNxNiveau(t):mtImportant(t)==='rouge'?'urgent':''};
-  var F=L.filter(function(t){
+  var F0=L.filter(function(t){
     if(P.filtre==='important'){var n=niv(t);return P.filUrg&&nx?n==='urgent':n==='urgent'||n==='important'||mtFilMot(t,mots)}
     if(P.filtre==='mots')return mtFilMot(t,mots);
     return true;
-  }).slice(0,60);
+  });
+  // la rangée des devises compte les titres de l'onglet ; la liste garde ceux des devises choisies
+  h+=mtFilDevHTML(F0,P.filDev);
+  var F=F0.filter(function(t){return mtFilDevOk(t,P.filDev)}).slice(0,60);
   var now=Date.now();
   h+=F.length?'<ul class="mt-fil" data-carre>'+F.map(function(t){
     var imp=mtImportant(t),n=niv(t),ar=MT.fil.neufs[t.id],neuf=ar&&now-ar<4000,recent=ar&&now-ar<300000;
@@ -1902,6 +1973,7 @@ function mtB_fil(el,x){
       +'<span'+(P.filFr&&MT.fil.fr[t.id]?' lang="fr" data-tip="'+esc('VO : '+t.t)+'"':' lang="en"')+'>'+mtSurligne(mtFilTexte(t),mots)+'</span>'
       +(imp==='donnee'?'<em class="mt-tag-d">Donnée US</em>':'')+'</li>';
   }).join('')+'</ul>'
+    :F0.length&&P.filDev.length?mtVide('Aucun titre pour '+(P.filDev.length>1?'ces devises':'cette devise')+' pour l’instant','<button type="button" class="mt-lien" onclick="mtFilDevise(\'*\')">Toutes les devises</button>')
     :mtVide(P.filtre==='mots'?(mots.length?'Aucun titre avec tes mots':'Ajoute les mots que tu surveilles'):P.filUrg&&nx?'Rien d’urgent pour l’instant':'Rien d’important pour l’instant',P.filtre==='mots'&&!mots.length?'Un titre qui les contient ressort surligné dans le fil.':'');
   var trad=P.filFr?(MT.fil.trKo?' · <span class="ambre">traduction indisponible, titres en anglais</span>'
     :L.some(function(t){return !MT.fil.fr[t.id]})?' · traduction en cours…':' · traduit automatiquement (Google Traduction), l’original en survolant un titre'):'';
@@ -1911,6 +1983,7 @@ function mtB_fil(el,x){
   var ul=el.querySelector('.mt-fil'),top=ul?ul.scrollTop:0,ae=document.activeElement&&document.activeElement.id==='mt-mot';
   el.innerHTML=h;
   var ul2=el.querySelector('.mt-fil');if(ul2&&top)ul2.scrollTop=top;
+  if(typeof mtCalRailsPoser==='function')mtCalRailsPoser(el);
   if(ae){var i=document.getElementById('mt-mot');if(i)i.focus()}
 }
 function mtFiltre(f){var P=mtPref();P.filtre=f;mtGarder();mtRendreBloc('fil')}

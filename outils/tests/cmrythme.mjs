@@ -48,7 +48,7 @@ const M1=await p.evaluate(()=>{
     const T=sc[nom].map(([e,d],i)=>({e,x:e+d,net:i%3?40:-25,k:i+1}));
     const de=Math.min(...T.map(t=>t.e)), a=Math.max(...T.map(t=>t.x)), sp=Math.max(600,a-de);
     Object.keys(RY).forEach(s=>{
-      const o=RY[s], m=s==='lecteur'?.07:.4, L=de-sp*m, R=a+sp*m, P=cmRythme(T,Object.assign({L,R},o));
+      const o=s==='fil'?Object.assign({},RY[s],{min:cmGRjDuree(T.length),max:cmGRjDuree(T.length)}):RY[s], m=s==='lecteur'?.07:.4, L=de-sp*m, R=a+sp*m, P=cmRythme(T,Object.assign({L,R},o));
       const nommes=new Set();for(let t=0;t<=P.D+1e-9;t+=1/120){const st=P.etat(t);if(st.ev&&st.ev.q==='x')(st.ev.ks||[st.ev.k]).forEach(k=>nommes.add(k))}
       let mono=true,pu=-Infinity;for(let t=0;t<=P.D+.5;t+=.005){const u=P.u(t);if(u<pu-1e-6)mono=false;pu=u}
       const bornes=Math.abs(P.u(0)-L)<1e-6&&Math.abs(P.u(P.D)-R)<1e-6;
@@ -64,12 +64,12 @@ const M1=await p.evaluate(()=>{
   const ko=M1.filter(r=>r.nommes!==r.n||!r.mono||!r.bornes||!r.instants||r.D>r.max+1e-6||r.D<r.min-1e-6||r.lisMin<r.ps-1e-9);
   ok(M1.length===27&&!ko.length,'le moteur, 9 scénarios × 3 réglages : chaque trade nommé, le temps de la séance qui ne recule jamais, u(0) = L, u(D) = R, chaque événement à son instant, la durée bornée, chaque sortie lisible au moins son plancher'+(ko.length?' — '+ko.map(r=>r.nom+' / '+r.s+' '+JSON.stringify(r)).join(' | '):''));
   const d=(nom,s)=>M1.find(r=>r.nom===nom&&r.s===s);
-  const r31=d('31 trades (2 h 45)','fil'), r80=d('80 trades (5 h)','fil'), raf=d('rafale 6 + 1','fil');
-  ok(r31.mode==='sorties','le Fil, 31 trades : les sorties seules ('+r31.mode+', '+r31.D.toFixed(1)+' s)');
-  ok(r80.mode==='groupes'&&r80.grp<=3,'le Fil, 80 trades : des sorties regroupées par 3 au plus ('+r80.mode+' de '+r80.grp+', '+r80.D.toFixed(1)+' s)');
-  ok(raf.lisMin>=.8,'le Fil, une rafale de 6 trades en 15 min : chaque sortie lisible au moins 0,8 s ('+raf.lisMin.toFixed(2)+' s)');
-  const r7=d('7 trades (2 h 14)','lecteur'), un=d('1 trade','fil'), unL=d('1 trade','lecteur');
-  ok(r7.D+5>=15&&r7.D+5<=45&&un.D>=3-1e-6&&unL.D+5>=15-1e-6,'jamais plus vite qu’avant : le lecteur 15 s au moins (7 trades : '+(r7.D+5).toFixed(1)+' s ; un trade : '+(unL.D+5).toFixed(1)+' s), le Fil 3 s au moins ('+un.D.toFixed(1)+' s)');
+  // le Fil au rythme d'avant le 31 octobre (2 novembre 2026, « reviens à avant quand ça allait plus vite ») : 2,9 s, 0,12 s de
+  // plus par trade au-delà du sixième, 4,2 s au plus ; chaque trade toujours nommé (plus haut)
+  const fils=M1.filter(r=>r.s==='fil'), avant=n=>Math.min(4.2,2.9+Math.max(0,n-6)*.12), loin=fils.filter(r=>Math.abs(r.D-avant(r.n))>.02);
+  ok(!loin.length,'le Fil à la vitesse d’avant : '+fils.map(r=>r.n+' trade'+(r.n>1?'s':'')+' '+r.D.toFixed(2)+' s').join(', ')+(loin.length?' — écarts : '+loin.map(r=>r.nom).join(', '):''));
+  const r7=d('7 trades (2 h 14)','lecteur'), unL=d('1 trade','lecteur');
+  ok(r7.D+5>=15&&r7.D+5<=45&&unL.D+5>=15-1e-6,'le lecteur des Replays inchangé : 15 s au moins (7 trades : '+(r7.D+5).toFixed(1)+' s ; un trade : '+(unL.D+5).toFixed(1)+' s)');
 }
 // Les mots : des trades regroupés, le ton d'un résultat
 {const R=await p.evaluate(()=>[cmRjGroupe([41,42]),cmRjGroupe([43,41,42]),cmRjGroupe([41,43,44]),cmRjTon(12),cmRjTon(-3),cmRjTon(0)]);
@@ -225,15 +225,15 @@ R=await p.evaluate(()=>{const G=document.querySelector('#sf-p-r7 .sg[data-cmg]')
  ok(R.vus.join(',')===attendu.join(','),'le Fil : chaque entrée et chaque sortie, dans l’ordre ('+R.vus.join(',')+'), en '+R.D.toFixed(1)+' s');
  ok(R.ev.length>=14,'le récit se ré-anime à chaque trade : '+R.ev.length+' nœuds neufs');
  const xs=R.ev.map((e,i)=>({e,d:(R.ev[i+1]?R.ev[i+1].t:Infinity)-e.t})).filter(o=>/\bx\b/.test(o.e.c));
- const court=xs.filter(o=>o.d<600);
- ok(xs.length===7&&!court.length,'chaque sortie reste lisible au moins 600 ms ('+xs.map(o=>isFinite(o.d)?Math.round(o.d):'fin').join(', ')+' ms)');
+ const court=xs.filter(o=>o.d<90);
+ ok(xs.length===7&&!court.length,'chaque sortie a son instant, au rythme d’avant ('+xs.map(o=>isFinite(o.d)?Math.round(o.d):'fin').join(', ')+' ms)');
  const fe=R.ev.filter(e=>/\be\b/.test(e.c)).map(e=>e.x), fx=R.ev.filter(e=>/\bx\b/.test(e.c)).map(e=>e.x);
  ok(fe.length===7&&fe.every(t=>/^\d\d:\d\d Trade \d sur 7 · entrée (long|short) \d$/.test(t)),'une entrée : « '+fe[0]+' »');
  ok(fx.length===7&&fx.every(t=>/^\d\d:\d\d Trade \d sur 7 · [+-]\$[\d,.]+$/.test(t)),'une sortie : « '+fx[0]+' »');
  ok(R.bu.length===7&&R.bu.join(',')==='1,2,3,4,5,6,7','une bulle à chaque sortie ('+R.bu.join(',')+')');
  ok(R.net===R.fin&&R.cm==='fin','la fin : le net de la séance ('+R.net+'), joué pour la visite ('+R.cm+')');}
 await p.waitForTimeout(2600);
-ok(await p.evaluate(()=>document.querySelector('#sf-p-r7 .cm-g-mo').textContent===''&&!document.querySelector('#sf-p-r7 .sg[data-cmg]')._cmG.tete.bulleEtat()),'le récit et la bulle s’effacent 2,2 s après la fin');
+ok(await p.evaluate(()=>document.querySelector('#sf-p-r7 .cm-g-mo').textContent===''&&!document.querySelector('#sf-p-r7 .sg[data-cmg]')._cmG.tete.bulleEtat()),'le récit et la bulle s’effacent 1,6 s après la fin');
 // hors de l'écran, le rejeu attend ; de retour, il repart
 await p.evaluate(()=>{window.__ev=[];cmGRejouerBtn(document.querySelector('#sf-p-r7 .cm-g-rj'))});
 await p.waitForTimeout(1500);
@@ -248,8 +248,9 @@ await defiler(true);await p.waitForTimeout(400);
  await defiler(false);await p.waitForTimeout(1000);
  const t3=await p.evaluate(()=>document.querySelector('#sf-p-r7 .sg[data-cmg]')._cmG.rj.tau);
  ok(t3>t2+.4,'de retour à l’écran, il repart ('+t3.toFixed(2)+' s)');}
-// sous la souris, le rejeu attend et le survol lit le P&L
+// sous la souris, le rejeu attend et le survol lit le P&L (un rejeu relancé : le précédent est fini, il ne dure que 3 s)
 if(!mobile){
+  await p.evaluate(()=>cmGRejouerBtn(document.querySelector('#sf-p-r7 .cm-g-rj')));await p.waitForTimeout(500);
   const z=await p.evaluate(()=>{const r=document.querySelector('#sf-p-r7 .sg-zone').getBoundingClientRect();return {x:r.left+r.width*.5,y:r.top+r.height*.35}});
   await p.mouse.move(z.x-30,z.y);await p.mouse.move(z.x,z.y,{steps:4});await p.waitForTimeout(300);
   const a=await p.evaluate(()=>({t:document.querySelector('#sf-p-r7 .sg[data-cmg]')._cmG.rj.tau,m:document.querySelector('#sf-p-r7 .cm-g-mo').textContent}));

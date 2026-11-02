@@ -813,7 +813,11 @@ function cmRjGroupe(ks){
    qui arrive. */
 // Les réglages du Fil (à valider avec l'utilisateur) : de 3 à 20 s ; une entrée 0,22 s, une sortie 0,75 s ; le récit et
 // la bulle restent 2,2 s après la fin.
-var CM_RJ={intro:.45,fin:.45,croisiere:3,entree:.22,sortie:.75,gapMin:.1,gapMax:.7,min:3,max:20,plancherE:.1,plancherS:.42,creep:.003,reste:2.2};
+// Le Fil au rythme d'avant le 31 octobre (demande de l'utilisateur, 2 novembre 2026 : « reviens à avant quand ça allait plus
+// vite, j'aimais bien ») : 2,9 s, et 0,12 s de plus par trade au-delà du sixième, 4,2 s au plus (cmGRjDuree) ; chaque trade
+// garde sa notification, en plus bref.
+var CM_RJ={intro:.3,fin:.3,croisiere:1.6,entree:.1,sortie:.28,gapMin:.03,gapMax:.4,min:2.9,max:4.2,parTrade:.12,plancherE:.04,plancherS:.12,creep:.003,reste:1.6};
+function cmGRjDuree(n){return Math.min(CM_RJ.max,CM_RJ.min+Math.max(0,n-6)*CM_RJ.parTrade)}
 CM.rjVus=CM.rjVus||{};
 function cmGHM(G,u){return new Date((u+G.off)*1000).toISOString().slice(11,16)}
 // L'heure (Paris) d'un instant UTC en secondes, et l'index de la dernière bougie commencée à cet instant.
@@ -850,6 +854,14 @@ function cmGEnrichir(G){
     G.eq.createPriceLine({price:0,color:'#3A3A3C',lineWidth:1,lineStyle:0,axisLabelVisible:false});
     G.chart.priceScale('cmeq').applyOptions({scaleMargins:{top:.78,bottom:.04}});
     G.chart.priceScale('right').applyOptions({scaleMargins:{top:.07,bottom:.28}});
+    // Les prix de l'axe ne s'écrivent pas à côté de la courbe du P&L (bug du 2 novembre 2026 : « 29350 », « 29300 » en face
+    // d'elle) : sous la plus basse bougie, l'étiquette reste vide.
+    try{
+      var bas=Infinity, haut=-Infinity; G.barres.forEach(function(b){bas=Math.min(bas,b.low);haut=Math.max(haut,b.high)});
+      var pf=G.serie.options().priceFormat||{}, dec=pf.precision!=null?pf.precision:2, seuil=bas-(haut-bas)*.03;
+      if(isFinite(bas))G.serie.applyOptions({priceFormat:{type:'custom',minMove:pf.minMove||.25,
+        formatter:function(v){return v<seuil?'':Number(v).toFixed(dec)}}});
+    }catch(_){}
     el.classList.add('a-eq');
   }
   // Les bougies qui ne sont pas encore « arrivées » restent dans les données, transparentes : l'échelle du temps et celle des
@@ -1026,7 +1038,7 @@ function cmGRejouer(G,depuis){
     if(vr){G.L=Math.min(G.de,Number(vr.from)-G.off);G.R=Math.max(G.a,Number(vr.to)-G.off)}
   }
   cmGRjPreparer(G);
-  var n=G.T.length, P=cmRythme(G.T.map(function(x,i){return {e:x.e,x:x.x,net:x.net,k:i+1}}),Object.assign({L:G.L,R:G.R},CM_RJ));
+  var n=G.T.length, P=cmRythme(G.T.map(function(x,i){return {e:x.e,x:x.x,net:x.net,k:i+1}}),Object.assign({L:G.L,R:G.R},CM_RJ,{min:cmGRjDuree(G.T.length),max:cmGRjDuree(G.T.length)}));
   var R=G.rj; R.P=P; R.tau=Math.max(0,Math.min(P.D,Number(depuis)||0)); R.der=0; R.en=true; R.no=(G.rjNo=(G.rjNo||0)+1);
   // le rejeu prend l'affichage (un survol d'avant ne compte plus)
   G.scrub=false;

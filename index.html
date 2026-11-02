@@ -38332,18 +38332,20 @@ html.v2 #mt .mt-cal-rail .mt-cal-chip:focus-visible{outline-offset:1px!important
 .mt-fil li.neuf{animation:mtNeuf 3s ease-out}
 .mt-fil li.recent time::after{content:'';display:inline-block;width:6px;height:6px;margin-left:5px;border-radius:50%;background:var(--mt-c);vertical-align:1px;box-shadow:0 0 6px var(--mt-c)}
 @keyframes mtNeuf{0%{background:color-mix(in srgb,var(--mt-c) 22%,transparent)}100%{background:transparent}}
-/* Une info rouge à la source : fond rouge plein, comme sur leur site (choix de l'utilisateur) — et seulement elle. */
-.mt-fil li.fj-rouge{background:#B4232A;border-radius:10px;border-top-color:transparent;margin:3px 0}
+/* Une info rouge à la source — et seulement elle : un fond rouge sombre et un filet rouge à gauche (le 2 novembre 2026,
+   demande de l'utilisateur : « une couleur moins vive, ça fait confusion quand des news importantes sortent » ; avant, un
+   fond rouge plein #B4232A). */
+.mt-fil li.fj-rouge{background:#3A1E20;border-radius:10px;border-top-color:transparent;margin:3px 0}
 .mt-fil li.fj-rouge+li{border-top-color:transparent}
-.mt-fil li.fj-rouge::before{display:none}
+.mt-fil li.fj-rouge::before{background:#FF453A;background:light-dark(#FF3B30,#FF453A);width:3px}
 #mt .mt-fil li.fj-rouge a,#mt .mt-fil li.fj-rouge time{color:#fff;color:light-dark(#1D1D1F,#fff)}
 .mt-fil li.fj-rouge a{font-weight:500}
 #mt .mt-fil li.fj-rouge a:hover{color:#fff;color:light-dark(#1D1D1F,#fff);text-decoration-color:rgba(255,255,255,.7);text-decoration-color:light-dark(rgba(60,60,67,.85),rgba(255,255,255,.7))}
 .mt-fil li.fj-rouge a:focus-visible{outline-color:#fff}
-.mt-fil li.fj-rouge mark{background:rgba(0,0,0,.28);background:light-dark(rgba(0,0,0,.084),rgba(0,0,0,.28));box-shadow:none}
+.mt-fil li.fj-rouge mark{background:rgba(255,255,255,.14);background:light-dark(rgba(0,0,0,.084),rgba(255,255,255,.14));box-shadow:none}
 .mt-fil li.fj-rouge.recent time::after{background:#fff;box-shadow:none}
 .mt-fil li.fj-rouge.neuf{animation-name:mtNeufR}
-@keyframes mtNeufR{0%{background:#DC3A41}100%{background:#B4232A}}
+@keyframes mtNeufR{0%{background:#5C2A2D}100%{background:#3A1E20}}
 .mt-mots{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:12px}
 .mt-mots form{display:flex;align-items:center;gap:6px;flex:1;min-width:200px}
 .mt-mots input{all:unset;box-sizing:border-box;flex:1;min-width:0;height:32px;padding:0 12px;border-radius:999px;font-size:12.5px;color:#fff;color:light-dark(#1D1D1F,#fff);background:rgba(255,255,255,.05);background:light-dark(rgba(0,0,0,.03),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.12);border:1px solid light-dark(rgba(0,0,0,.09),rgba(255,255,255,.12))}
@@ -39170,8 +39172,8 @@ html.mt-actif.mt-cine-on #mt{z-index:2260}
 .mt-fil li.flashe::before{background:var(--mt-rouge);width:3px;box-shadow:0 0 12px rgba(255,69,58,.7)}
 @keyframes mtFlashe{0%,25%{background:rgba(255,69,58,.2);background:light-dark(rgba(255,59,48,.2),rgba(255,69,58,.2))}100%{background:transparent}}
 .mt-fil li.fj-rouge.flashe{animation-name:mtFlasheR}
-.mt-fil li.fj-rouge.flashe::before{display:none}
-@keyframes mtFlasheR{0%,25%{background:#DC3A41}100%{background:#B4232A}}
+.mt-fil li.fj-rouge.flashe::before{background:#FF453A;background:light-dark(#FF3B30,#FF453A);width:3px;box-shadow:none}
+@keyframes mtFlasheR{0%,25%{background:#5C2A2D}100%{background:#3A1E20}}
 
 /* ══════════ La pause ══════════ */
 #mt-pause{position:fixed;inset:0;z-index:42;display:grid;place-items:center;padding:20px 16px;overflow-y:auto;overscroll-behavior:contain}
@@ -39933,7 +39935,7 @@ html.v2 #mt .mt-fil-t:focus-visible,html.v2 #mt .mt-cal-t:focus-visible{outline:
 .mt-fil-t:focus-visible::after{outline:2px solid var(--mt-ct);outline-offset:-2px}
 .mt-fil li.imp .mt-fil-t,.mt-fil li.nx-imp .mt-fil-t{color:#fff;color:light-dark(#1D1D1F,#fff);font-weight:500}
 #mt .mt-fil li.fj-rouge .mt-fil-t,#mt .mt-fil li.fj-rouge .mt-fil-t:hover{color:#fff;color:light-dark(#1D1D1F,#fff);text-decoration-color:rgba(255,255,255,.7);text-decoration-color:light-dark(rgba(60,60,67,.85),rgba(255,255,255,.7))}
-#mt .mt-fil li.fj-rouge:hover{background:#BD2A31}
+#mt .mt-fil li.fj-rouge:hover{background:#442426}
 .mt-fil li.fj-rouge .mt-fil-t:focus-visible::after{outline-color:#fff}
 /* Important : le filet à l'orange du fil (sa couleur d'identité), comme le trait blanc d'une donnée US ; pas de voile. */
 .mt-fil li.nx-imp{border-radius:10px}
@@ -39951,7 +39953,7 @@ html.v2 #mt .mt-fil-t:focus-visible,html.v2 #mt .mt-cal-t:focus-visible{outline:
 .mt-fil-lgd{display:flex;flex-wrap:wrap;gap:4px 14px;margin:12px 0 0;font-size:11.5px;color:var(--mt-mu2);line-height:1.4}
 .mt-fil-lgd span{display:inline-flex;align-items:center;gap:6px}
 .mt-fil-lgd i{width:10px;height:10px;border-radius:3px;flex:0 0 10px}
-.mt-fil-lgd .u i{background:#B4232A}
+.mt-fil-lgd .u i{background:#3A1E20;border-left:3px solid #FF453A;border-left:3px solid light-dark(#FF3B30,#FF453A);box-sizing:border-box}
 .mt-fil-lgd .i i{background:var(--nx-or)}
 /* Le briefing : le verdict devant le titre cité. */
 .mt-bf-v .mt-nx-v{margin-right:3px;vertical-align:1px}
@@ -42005,6 +42007,19 @@ html.v2.clair .cmv-net.hausse{color:#248A3D}
 html.v2.clair .cmv-net.baisse{color:#D70015}
 html.v2.clair .cmv-net.egal{color:#C93400}
 html.v2.clair .cmv-m-n{background:#636366;color:#FFFFFF}
+/* Le fil Minotor : un titre urgent en rouge adouci (2 novembre 2026, « une couleur moins vive ») — en clair, un fond rosé, le
+   texte à l'encre du clair, le filet rouge d'iOS à gauche ; ses animations d'arrivée aux mêmes teintes. */
+html.v2.clair #mt .mt-fil li.fj-rouge{background:#FCE9E7}
+html.v2.clair #mt .mt-fil li.fj-rouge:hover{background:#F9DCD9}
+html.v2.clair #mt .mt-fil li.fj-rouge::before{background:#FF3B30}
+html.v2.clair #mt .mt-fil li.fj-rouge :is(.mt-fil-t,a,time),html.v2.clair #mt .mt-fil li.fj-rouge .mt-fil-t:hover{color:#1C1C1E}
+html.v2.clair #mt .mt-fil li.fj-rouge .mt-nx-th{color:rgba(60,60,67,.75)}
+html.v2.clair #mt .mt-fil li.fj-rouge.recent time::after{background:#FF3B30}
+html.v2.clair #mt .mt-fil li.fj-rouge.neuf{animation-name:mtNeufRc}
+html.v2.clair #mt .mt-fil li.fj-rouge.flashe{animation-name:mtFlasheRc}
+@keyframes mtNeufRc{0%{background:#F7C9C4}100%{background:#FCE9E7}}
+@keyframes mtFlasheRc{0%,25%{background:#F7C9C4}100%{background:#FCE9E7}}
+html.v2.clair #mt .mt-fil-lgd .u i{background:#FCE9E7}
 </style>
 <!--/JD-CLAIR-->
 </head>
@@ -85509,6 +85524,8 @@ function mtPref(){
   p.filFr=p.filFr===true;
   // Le filtre « Important » : urgents et importants (news.js) ; « Urgent seulement » ne garde que le rouge de la source.
   p.filUrg=p.filUrg===true;
+  // Le filtre par devise du fil (mtFilDevises) : les devises choisies, vide = toutes ; une devise inconnue tombe.
+  p.filDev=Array.isArray(p.filDev)?['USD','EUR','GBP','JPY','CNY','CAD','CHF','AUD','NZD'].filter(function(c){return p.filDev.indexOf(c)>=0}):[];
   if(p.comptes!=null&&!Array.isArray(p.comptes))p.comptes=null;
   p.as=typeof mtAsPropre==='function'?mtAsPropre(p.as):(p.as||{});
   p.cal=mtCalPropre(p.cal);
@@ -87256,6 +87273,72 @@ function mtSurligne(t,mots){
   mots.forEach(function(m){var re=new RegExp('('+m.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');s=s.replace(re,'<mark>$1</mark>')});
   return s;
 }
+/* Le filtre par devise du fil (2 novembre 2026, demande de l'utilisateur : « intègre-moi le filtrage selon la devise ») :
+   le fil ne dit pas la devise d'un titre ; Minotor la lit dans le titre original (et sa traduction) — le pays, la banque
+   centrale et ses membres, le gouvernement, la monnaie, les indices et les chiffres propres à chaque devise. Un titre peut en
+   avoir plusieurs (« EUR/USD », « ECB's Lagarde: … US tariffs ») ou aucune (« Oil rises ») : il ne paraît alors que sans
+   filtre. Les neuf devises du calendrier (MT_PAYS_CAL), mêmes pastilles, même drapeau. Le filtre ne vaut que pour la liste. */
+function mtFilRe(src,cs){return new RegExp('(?<![\\p{L}\\p{N}])(?:'+src.replace(/@/g,'[\\p{L}\\p{N}]*')+')(?![\\p{L}\\p{N}])',cs?'u':'iu')}
+// « dollar » seul est le dollar américain ; ceux des autres pays sont masqués avant de lire l'USD.
+var MT_FIL_DEV_MASQUE=mtFilRe("(?:canadian|australian|aussie|kiwi|new zealand|nz|singapore|hong kong|hk|taiwan) dollars?|dollars? (?:canadien|australien|n[ée]o-z[ée]landais|de singapour|de hong kong)",false);
+// Par devise : [ce qui se lit sans la casse, ce qui se lit avec (les sigles et les noms propres)]. Une action américaine (les
+// poids lourds, un « $NVDA ») compte pour l'USD : elle se traite en dollars et fait bouger le Nasdaq.
+var MT_FIL_DEV={
+  USD:["u\\.s\\.|united states|america|american@|washington|white house|federal reserve|fed's|treasur(?:y|ies)|nasdaq|dow jones|wall street|s&p(?: 500)?|dollars?|nonfarm|non-farm|payrolls|jobless claims|initial claims|congress|senate|pentagon|[ée]tats-unis|am[ée]ricain@|maison blanche|r[ée]serve f[ée]d[ée]rale|tr[ée]sor am[ée]ricain|nvidia|apple|microsoft|amazon|alphabet|google|meta|tesla|broadcom|netflix|amd|intel|oracle|palantir|micron|qualcomm|costco|jpmorgan|goldman sachs|walmart|openai",
+    "\\$[A-Z]{1,5}|US|USA|USD|DXY|NFP|ADP|JOLTS|FOMC|SPX|NDX|Fed|Dow|Powell|Waller|Bowman|Jefferson|Barr|Logan|Williams|Hammack|Kashkari|Goolsbee|Bostic|Daly|Musalem|Schmid|Harker|Barkin|Collins|Miran|Trump|Vance|Bessent|Lutnick|Hassett|Greer|Navarro"],
+  EUR:["euro ?zone|euro area|europe|european@|euro stoxx|stoxx|bundesbank|bunds?|german@|germany|france|french|italy|italian|spain|spanish|netherlands|dutch|euros?|brussels|zone euro|allemagne|allemand@|italie|espagne|bruxelles|europ[ée]en@|von der leyen",
+    "EU|EZ|EUR|ECB|BCE|Ifo|IFO|ZEW|Lagarde|Schnabel|Lane|De Guindos|Nagel|Villeroy|Knot|Holzmann|Rehn|Wunsch|Kazimir|Kazaks|Makhlouf|Centeno|Panetta|Simkus|Vujcic|Stournaras|Escriva|Cipollone|Elderson|Macron|Merz|Meloni|Lecornu|Bayrou"],
+  GBP:["u\\.k\\.|britain|british|england|bank of england|sterling|pounds?|gilts?|ftse|royaume-uni|britannique@|angleterre|livre sterling",
+    "UK|GBP|BoE|BOE|Bailey|Reeves|Starmer|Greene|Mann|Dhingra|Pill|Ramsden|Breeden|Lombardelli"],
+  JPY:["japan@|bank of japan|tokyo|nikkei|yen|jgbs?|japon@|banque du japon",
+    "JPY|BoJ|BOJ|Ueda|Himino|Uchida|Takaichi|Ishiba|Kato|Katayama|Mimura"],
+  CNY:["china|chinese|beijing|people's bank of china|yuan|renminbi|shanghai|shenzhen|chine|chinois@|p[ée]kin",
+    "CNY|CNH|PBoC|PBOC|Xi|Li Qiang|He Lifeng|MOFCOM|CSRC"],
+  CAD:["canad@|bank of canada|loonie|ottawa|alberta|banque du canada",
+    "CAD|BoC|BOC|Macklem|Carney|Champagne"],
+  CHF:["swiss|switzerland|swiss national bank|francs?|zurich|suisse|banque nationale suisse",
+    "CHF|SNB|BNS|Schlegel"],
+  AUD:["australi@|reserve bank of australia|aussie|canberra|sydney|australie",
+    "AUD|RBA|Bullock|Hauser|Chalmers|Albanese"],
+  NZD:["new zealand|kiwi|wellington|nouvelle-z[ée]lande|n[ée]o-z[ée]landais@",
+    "NZD|NZ|RBNZ|Orr|Breman|Hawkesby|Willis|Luxon"]
+};
+var MT_FIL_DEV_RE={};Object.keys(MT_FIL_DEV).forEach(function(c){MT_FIL_DEV_RE[c]=[mtFilRe(MT_FIL_DEV[c][0],false),mtFilRe(MT_FIL_DEV[c][1],true)]});
+// Les devises d'un titre (dans l'ordre du calendrier), lues une fois par titre et par langue.
+function mtFilDevises(t){
+  if(!t)return [];
+  var fr=MT.fil.fr&&MT.fil.fr[t.id]||'',cle=t.id+'|'+(fr?1:0);
+  MT.fil.dev=MT.fil.dev||{};
+  if(MT.fil.dev[cle])return MT.fil.dev[cle];
+  var txt=String(t.t||'')+' \n '+fr,us=txt.replace(MT_FIL_DEV_MASQUE,function(m){return ' '.repeat(m.length)});
+  var D=MT_DEVISES.filter(function(c){var R=MT_FIL_DEV_RE[c];if(!R)return false;var x=c==='USD'?us:txt;return R[0].test(x)||R[1].test(x)});
+  return (MT.fil.dev[cle]=D);
+}
+function mtFilDevOk(t,dev){if(!dev||!dev.length)return true;var D=mtFilDevises(t);return D.some(function(c){return dev.indexOf(c)>=0})}
+// La rangée « Devise » : « Toutes » puis les neuf devises, chacune son drapeau, son code et le nombre de ses titres (avec le
+// filtre Tout / Important / Mes mots) ; la barre d'outils et le défilement de celle du calendrier (data-r="f").
+function mtFilDevHTML(L,dev){
+  var nb=function(c){return L.filter(function(t){return c==='*'||mtFilDevises(t).indexOf(c)>=0}).length};
+  var n0=nb('*'),B=[{mf:'fil-d-tout',on:!dev.length,tip:'Les titres de toutes les devises',aria:'Toutes les devises : '+n0+' titres',clic:"mtFilDevise('*')",
+    h:'<svg viewBox="0 0 24 24" aria-hidden="true">'+MT_ICO.globe+'</svg><span>Toutes</span>'}].concat(MT_PAYS_CAL.map(function(x){
+      var c=x[0],n=nb(c);
+      return {mf:'fil-d-'+c,on:dev.indexOf(c)>=0,vide:!n,tip:x[1]+' · '+x[2],aria:x[1]+' ('+c+') : '+n+' titre'+(n>1?'s':''),clic:"mtFilDevise('"+c+"')",
+        h:mtDrapeau(c)+'<b>'+c+'</b>'+(n?'<em>'+n+'</em>':'')}}));
+  var k=B.findIndex(function(b){return b.mf===MT.cal.pf.f});if(k<0)k=B.findIndex(function(b){return b.on});if(k<0)k=0;
+  return '<div class="mt-cal-flt mt-fil-dev" data-carre><div class="mt-cal-pays" role="toolbar" aria-label="Devise des titres" onkeydown="mtCalBarreTouche(event)">'
+    +'<span class="mt-cal-lbl" aria-hidden="true">Devise</span><div class="mt-cal-rail" data-r="f" onscroll="mtCalRail(this)" onpointerdown="mtCalRailMain(this)">'
+    +B.map(function(b,x){return '<button type="button" class="mt-chip mt-cal-chip'+(b.on?' on':'')+(b.vide?' vide':'')+'" aria-pressed="'+b.on+'" data-mf="'+b.mf+'" tabindex="'+(x===k?0:-1)+'"'
+      +' onfocus="MT.cal.pf.f=this.dataset.mf" data-tip="'+esc(b.tip)+'" aria-label="'+esc(b.aria)+'" onclick="'+b.clic+'">'+b.h+'</button>'}).join('')
+    +'</div><span class="mt-cal-fl g" aria-hidden="true" onclick="mtCalDefiler(this,-1)">'+mtIco('gauche')+'</span><span class="mt-cal-fl d" aria-hidden="true" onclick="mtCalDefiler(this,1)">'+mtIco('droite')+'</span></div></div>';
+}
+function mtFilDevise(c){
+  var P=mtPref(),D=P.filDev.slice();
+  if(c==='*')D=[];
+  else{var i=D.indexOf(c);if(i>=0)D.splice(i,1);else D.push(c)}
+  P.filDev=MT_DEVISES.filter(function(x){return D.indexOf(x)>=0});
+  mtGarder();mtRendreBloc('fil');
+  if(typeof mtVif==='function')mtVif('Le fil : '+(P.filDev.length?P.filDev.map(function(x){return MT_PAYS_DE[x][1]}).join(', '):'toutes les devises')+'.');
+}
 function mtB_fil(el,x){
   var P=mtPref(),L=MT.fil.titres,mots=mtMots();
   if(x)x.innerHTML='<div class="mt-rail petit" role="tablist" aria-label="Filtre du fil">'+[['tout','Tout'],['important','Important'],['mots','Mes mots']].map(function(f){
@@ -87274,11 +87357,14 @@ function mtB_fil(el,x){
   if(!L){el.innerHTML=h+mtAttente(MT.fil.err,'Le fil Minotor ne répond pas. Nouvel essai dans 30 secondes.');return}
   // Deux niveaux : urgent (le rouge de la source) et important (le lexique de Minotor, news.js : ce qui compte pour le Nasdaq).
   var niv=function(t){return nx?mtNxNiveau(t):mtImportant(t)==='rouge'?'urgent':''};
-  var F=L.filter(function(t){
+  var F0=L.filter(function(t){
     if(P.filtre==='important'){var n=niv(t);return P.filUrg&&nx?n==='urgent':n==='urgent'||n==='important'||mtFilMot(t,mots)}
     if(P.filtre==='mots')return mtFilMot(t,mots);
     return true;
-  }).slice(0,60);
+  });
+  // la rangée des devises compte les titres de l'onglet ; la liste garde ceux des devises choisies
+  h+=mtFilDevHTML(F0,P.filDev);
+  var F=F0.filter(function(t){return mtFilDevOk(t,P.filDev)}).slice(0,60);
   var now=Date.now();
   h+=F.length?'<ul class="mt-fil" data-carre>'+F.map(function(t){
     var imp=mtImportant(t),n=niv(t),ar=MT.fil.neufs[t.id],neuf=ar&&now-ar<4000,recent=ar&&now-ar<300000;
@@ -87291,6 +87377,7 @@ function mtB_fil(el,x){
       +'<span'+(P.filFr&&MT.fil.fr[t.id]?' lang="fr" data-tip="'+esc('VO : '+t.t)+'"':' lang="en"')+'>'+mtSurligne(mtFilTexte(t),mots)+'</span>'
       +(imp==='donnee'?'<em class="mt-tag-d">Donnée US</em>':'')+'</li>';
   }).join('')+'</ul>'
+    :F0.length&&P.filDev.length?mtVide('Aucun titre pour '+(P.filDev.length>1?'ces devises':'cette devise')+' pour l’instant','<button type="button" class="mt-lien" onclick="mtFilDevise(\'*\')">Toutes les devises</button>')
     :mtVide(P.filtre==='mots'?(mots.length?'Aucun titre avec tes mots':'Ajoute les mots que tu surveilles'):P.filUrg&&nx?'Rien d’urgent pour l’instant':'Rien d’important pour l’instant',P.filtre==='mots'&&!mots.length?'Un titre qui les contient ressort surligné dans le fil.':'');
   var trad=P.filFr?(MT.fil.trKo?' · <span class="ambre">traduction indisponible, titres en anglais</span>'
     :L.some(function(t){return !MT.fil.fr[t.id]})?' · traduction en cours…':' · traduit automatiquement (Google Traduction), l’original en survolant un titre'):'';
@@ -87300,6 +87387,7 @@ function mtB_fil(el,x){
   var ul=el.querySelector('.mt-fil'),top=ul?ul.scrollTop:0,ae=document.activeElement&&document.activeElement.id==='mt-mot';
   el.innerHTML=h;
   var ul2=el.querySelector('.mt-fil');if(ul2&&top)ul2.scrollTop=top;
+  if(typeof mtCalRailsPoser==='function')mtCalRailsPoser(el);
   if(ae){var i=document.getElementById('mt-mot');if(i)i.focus()}
 }
 function mtFiltre(f){var P=mtPref();P.filtre=f;mtGarder();mtRendreBloc('fil')}
@@ -109900,7 +109988,11 @@ function cmRjGroupe(ks){
    qui arrive. */
 // Les réglages du Fil (à valider avec l'utilisateur) : de 3 à 20 s ; une entrée 0,22 s, une sortie 0,75 s ; le récit et
 // la bulle restent 2,2 s après la fin.
-var CM_RJ={intro:.45,fin:.45,croisiere:3,entree:.22,sortie:.75,gapMin:.1,gapMax:.7,min:3,max:20,plancherE:.1,plancherS:.42,creep:.003,reste:2.2};
+// Le Fil au rythme d'avant le 31 octobre (demande de l'utilisateur, 2 novembre 2026 : « reviens à avant quand ça allait plus
+// vite, j'aimais bien ») : 2,9 s, et 0,12 s de plus par trade au-delà du sixième, 4,2 s au plus (cmGRjDuree) ; chaque trade
+// garde sa notification, en plus bref.
+var CM_RJ={intro:.3,fin:.3,croisiere:1.6,entree:.1,sortie:.28,gapMin:.03,gapMax:.4,min:2.9,max:4.2,parTrade:.12,plancherE:.04,plancherS:.12,creep:.003,reste:1.6};
+function cmGRjDuree(n){return Math.min(CM_RJ.max,CM_RJ.min+Math.max(0,n-6)*CM_RJ.parTrade)}
 CM.rjVus=CM.rjVus||{};
 function cmGHM(G,u){return new Date((u+G.off)*1000).toISOString().slice(11,16)}
 // L'heure (Paris) d'un instant UTC en secondes, et l'index de la dernière bougie commencée à cet instant.
@@ -109937,6 +110029,14 @@ function cmGEnrichir(G){
     G.eq.createPriceLine({price:0,color:'#3A3A3C',lineWidth:1,lineStyle:0,axisLabelVisible:false});
     G.chart.priceScale('cmeq').applyOptions({scaleMargins:{top:.78,bottom:.04}});
     G.chart.priceScale('right').applyOptions({scaleMargins:{top:.07,bottom:.28}});
+    // Les prix de l'axe ne s'écrivent pas à côté de la courbe du P&L (bug du 2 novembre 2026 : « 29350 », « 29300 » en face
+    // d'elle) : sous la plus basse bougie, l'étiquette reste vide.
+    try{
+      var bas=Infinity, haut=-Infinity; G.barres.forEach(function(b){bas=Math.min(bas,b.low);haut=Math.max(haut,b.high)});
+      var pf=G.serie.options().priceFormat||{}, dec=pf.precision!=null?pf.precision:2, seuil=bas-(haut-bas)*.03;
+      if(isFinite(bas))G.serie.applyOptions({priceFormat:{type:'custom',minMove:pf.minMove||.25,
+        formatter:function(v){return v<seuil?'':Number(v).toFixed(dec)}}});
+    }catch(_){}
     el.classList.add('a-eq');
   }
   // Les bougies qui ne sont pas encore « arrivées » restent dans les données, transparentes : l'échelle du temps et celle des
@@ -110113,7 +110213,7 @@ function cmGRejouer(G,depuis){
     if(vr){G.L=Math.min(G.de,Number(vr.from)-G.off);G.R=Math.max(G.a,Number(vr.to)-G.off)}
   }
   cmGRjPreparer(G);
-  var n=G.T.length, P=cmRythme(G.T.map(function(x,i){return {e:x.e,x:x.x,net:x.net,k:i+1}}),Object.assign({L:G.L,R:G.R},CM_RJ));
+  var n=G.T.length, P=cmRythme(G.T.map(function(x,i){return {e:x.e,x:x.x,net:x.net,k:i+1}}),Object.assign({L:G.L,R:G.R},CM_RJ,{min:cmGRjDuree(G.T.length),max:cmGRjDuree(G.T.length)}));
   var R=G.rj; R.P=P; R.tau=Math.max(0,Math.min(P.D,Number(depuis)||0)); R.der=0; R.en=true; R.no=(G.rjNo=(G.rjNo||0)+1);
   // le rejeu prend l'affichage (un survol d'avant ne compte plus)
   G.scrub=false;

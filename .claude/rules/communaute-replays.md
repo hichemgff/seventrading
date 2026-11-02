@@ -106,7 +106,17 @@ rejeu de Comparer (`rpJouer`, ×1 ×2 ×5, piloté par le trader) ni « Ta story
   `etat(τ)` (`ev`, `age`, `xj` : la dernière sortie), `avecE`, `mode` (`complet`, `sorties`, `groupes`). `cmRjTon` (hausse /
   baisse / egal, jamais `.pos` / `.neg`). Un trade est numéroté dans l'ordre des entrées (l'ordre du graphique publié) ; « sur N » =
   les trades rejoués (80 au plus).
-- **Les réglages** (à valider) : le lecteur `CMR_RY` (la séance de 10 à 40 s, une entrée 0,4 s, une sortie 1,2 s ; avec l'intro
+- **Le Fil revenu à la vitesse d'avant** (2 novembre 2026, demande de l'utilisateur, capture d'une séance partagée à l'appui : « reviens
+  à avant quand ça allait plus vite, j'aimais bien ; modifie juste ça, c'est quand les gens partagent leurs sessions, ne modifie rien
+  d'autre ») : la séance d'une publication se rejoue en **2,9 s, et 0,12 s de plus par trade au-delà du sixième, 4,2 s au plus**
+  (`cmGRjDuree(n)` : la durée d'avant le 31 octobre, `min` = `max` de `cmRythme`), toujours trade par trade (chaque entrée et chaque
+  sortie a sa notification, en plus bref : `CM_RJ` = intro et fin 0,3 s, une entrée 0,1 s, une sortie 0,28 s, planchers 0,04 / 0,12 s
+  ; au-delà, les sorties seules puis regroupées) ; le récit et la bulle restent 1,6 s après la fin (comme avant). Le lecteur des
+  Replays et Explorer ne changent pas. Même jour, un bug de la capture : **les prix de l'axe s'écrivaient à côté de la courbe du
+  P&L** (« 29350 », « 29300 » en face d'elle, dans le quart bas du graphique) — sous la plus basse bougie, l'étiquette de l'axe
+  reste vide (`priceFormat` `custom` de la série des bougies, posé par `cmGEnrichir` ; la précision du contrat gardée), aussi dans
+  la vue en grand. Test : `cmrythme.mjs`.
+- **Les réglages** (à valider ; le Fil depuis le 2 novembre 2026 : ci-dessus) : le lecteur `CMR_RY` (la séance de 10 à 40 s, une entrée 0,4 s, une sortie 1,2 s ; avec l'intro
   0,8 s et le résultat 4,2 s de la story : 15 à 45 s — 7 trades étalés 27 s, une rafale de 6 + 1 23 s, 31 trades 45 s) ; le Fil
   `CM_RJ` (3 à 20 s, 0,22 / 0,75 s ; 7 trades 9,5 s ; 31 trades : les sorties seules ; 80 : par trois ; `reste` 2,2 s) ;
   Explorer `EX_UNE_RY` (3 à 20 s, 0,2 / 0,7 s).

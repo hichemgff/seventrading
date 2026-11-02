@@ -180,8 +180,8 @@ html.mt-actif.mt-cine-on #mt{z-index:2260}
 .mt-fil li.flashe::before{background:var(--mt-rouge);width:3px;box-shadow:0 0 12px rgba(255,69,58,.7)}
 @keyframes mtFlashe{0%,25%{background:rgba(255,69,58,.2)}100%{background:transparent}}
 .mt-fil li.fj-rouge.flashe{animation-name:mtFlasheR}
-.mt-fil li.fj-rouge.flashe::before{display:none}
-@keyframes mtFlasheR{0%,25%{background:#DC3A41}100%{background:#B4232A}}
+.mt-fil li.fj-rouge.flashe::before{background:#FF453A;width:3px;box-shadow:none}
+@keyframes mtFlasheR{0%,25%{background:#5C2A2D}100%{background:#3A1E20}}
 
 /* ══════════ La pause ══════════ */
 #mt-pause{position:fixed;inset:0;z-index:42;display:grid;place-items:center;padding:20px 16px;overflow-y:auto;overscroll-behavior:contain}

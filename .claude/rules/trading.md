@@ -148,8 +148,24 @@ gardent leur liste titrée ; **le fil Minotor** (`fil` ; à l'écran ni le nom d
 « Le fil Minotor · mis à jour … », la légende « Urgent : une news critique », un titre en grand signé « Le fil Minotor » ;
 Tout / Important / Mes mots, `pref.mots` surlignés dans l'orange du fil ;
 **deux niveaux** (demande de l'utilisateur, 13 octobre 2026 : « les news importantes également mais pas urgentes ») —
-**urgent = le rouge de FinancialJuice, et seulement lui** : `api/fil` lit leur niveau (`r:1`), la ligne prend un **fond rouge
-plein** `li.fj-rouge` (#B4232A, texte blanc ; pas la classe globale `.rouge`), gardé par titre dans `MT.fil.rouges` ;
+**urgent = le rouge de FinancialJuice, et seulement lui** : `api/fil` lit leur niveau (`r:1`), la ligne prend **un fond rouge
+sombre et un filet rouge à gauche** `li.fj-rouge` (#3A1E20, filet #FF453A de 3 px, texte blanc ; en clair #FCE9E7, filet #FF3B30,
+texte noir, `clair.css` ; pas la classe globale `.rouge`) — **moins vif** depuis le 2 novembre 2026 (demande de l'utilisateur :
+« mets une couleur moins vive car ça fait confusion quand des news importantes sortent » ; avant, un fond rouge plein #B4232A),
+la légende et les animations d'arrivée aux mêmes teintes —, gardé par titre dans `MT.fil.rouges` ;
+**le filtre par devise** (même jour : « intègre-moi le filtrage selon la devise comme sur [leur site] ») : sous l'interrupteur de la
+traduction, **la rangée « Devise »** (`mtFilDevHTML`, `.mt-cal-flt.mt-fil-dev`) — les pastilles, la barre d'outils, le défilement
+et les flèches de verre de la rangée « Pays » du calendrier (`data-r="f"`, `MT.cal.pf.f`, `mtCalRailsPoser`) : « Toutes » (le
+globe) puis les neuf devises de `MT_PAYS_CAL`, chacune son drapeau, son code et le nombre de ses titres dans l'onglet ouvert
+(Tout / Important / Mes mots), une devise sans titre pâlie ; plusieurs à la fois, gardées dans `pref.filDev` (vide = toutes ;
+`mtFilDevise`, le lecteur d'écran dit le choix). Le fil ne donne pas la devise d'un titre : **Minotor la lit dans le titre**
+(`mtFilDevises`, `MT_FIL_DEV` : le pays, la banque centrale et ses membres, le gouvernement, la monnaie et les paires — « EUR/USD »
+compte pour les deux —, les indices, les chiffres propres à chaque devise ; une action américaine, un poids lourd ou un « $NVDA »,
+compte pour l'USD ; « dollar » seul est l'américain, les autres dollars sont masqués avant de lire l'USD ; sur l'original et sa
+traduction, gardé par titre dans `MT.fil.dev`). Un titre sans devise (le pétrole, la géopolitique) ne paraît que sans filtre ;
+mesuré sur les 211 vrais titres de `mt-news.json` : 147 ont au moins une devise (104 USD, 31 EUR, 15 AUD, 7 GBP…), aucune fausse
+devise relevée à la lecture. Aucun titre pour le choix : « Aucun titre pour cette devise pour l'instant » et « Toutes les
+devises ». Le filtre ne vaut que pour la liste (le briefing, les titres en grand et le chiffre qui tombe ne changent pas) ;
 **important (pas urgent) = lu par le lexique de Minotor** (`li.nx-imp` : le filet à l'orange du fil, la pastille
 « Important » ; voir « Les news expliquées » plus bas) ; le filtre « Important » montre les deux, l'interrupteur « Urgent
 seulement » (`.mt-fil-urg`, `mtFilUrg`, `pref.filUrg`) les seuls rouges ; une légende sous la liste ; trait blanc et « Donnée

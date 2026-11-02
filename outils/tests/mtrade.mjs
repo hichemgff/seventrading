@@ -867,9 +867,9 @@ ok(nx0.filter(x=>x.v).every(x=>/^Pour le Nasdaq : /.test(x.tip))&&nx0.find(x=>x.
 await p.click('.mt-b-fil .mt-rail button:has-text("Important")');await p.waitForTimeout(100);
 const f1=await p.evaluate(()=>({n:document.querySelectorAll('.mt-fil li').length,r:document.querySelectorAll('.mt-fil li.fj-rouge').length,i:document.querySelectorAll('.mt-fil li.nx-imp').length,
   d:document.querySelectorAll('.mt-fil .mt-tag-d').length,sw:!!document.querySelector('.mt-b-fil .mt-fil-urg'),
-  fond:(()=>{const l=document.querySelector('.mt-fil li.fj-rouge');return l?getComputedStyle(l).backgroundColor+'|'+getComputedStyle(l).backgroundImage+'|'+getComputedStyle(l.querySelector('.mt-fil-t')).color:''})()}));
+  fond:(()=>{const l=document.querySelector('.mt-fil li.fj-rouge');return l?getComputedStyle(l).backgroundColor+'|'+getComputedStyle(l).backgroundImage+'|'+getComputedStyle(l.querySelector('.mt-fil-t')).color+'|'+getComputedStyle(l,'::before').backgroundColor:''})()}));
 ok(f1.n<f0&&f1.n===f1.r+f1.i&&f1.r===4&&f1.i===4&&f1.d===3&&f1.sw,'filtre « Important » : les 4 titres urgents (le rouge de FinancialJuice) et les 4 importants pour le Nasdaq, dont 3 chiffres américains — '+f1.n+' sur '+f0);
-ok(f1.fond==='rgb(180, 35, 42)|none|rgb(255, 255, 255)','une info rouge chez FinancialJuice : fond rouge plein, texte blanc ('+f1.fond+')');
+ok((process.env.JD_CLAIR==='1'?/^rgb\(252, 233, 231\)\|none\|rgb\(28, 28, 30\)\|rgb\(255, 59, 48\)$/:/^rgb\(58, 30, 32\)\|none\|rgb\(255, 255, 255\)\|rgb\(255, 69, 58\)$/).test(f1.fond),'une info rouge chez FinancialJuice : un fond rouge sombre (moins vif depuis le 2 novembre 2026), le filet rouge à gauche, le texte blanc ('+f1.fond+')');
 await p.click('.mt-b-fil .mt-fil-urg');await p.waitForTimeout(100);
 const fU=await p.evaluate(()=>({n:document.querySelectorAll('.mt-fil li').length,r:document.querySelectorAll('.mt-fil li.fj-rouge').length,a:document.querySelector('.mt-b-fil .mt-fil-urg').getAttribute('aria-checked'),
   pref:JSON.parse(localStorage.getItem('jd-mt')).filUrg,focus:document.activeElement===document.querySelector('.mt-b-fil .mt-fil-urg')}));
@@ -883,6 +883,26 @@ const fRouge=await p.evaluate(()=>{const nv=document.querySelector('.mt-fil li[d
 ok(fRouge.trait===0&&/nx-imp/.test(fRouge.nvidia)&&!/fj-rouge/.test(fRouge.nvidia)&&fRouge.filet==='rgb(248, 113, 3)'&&!fRouge.sw&&fRouge.rouges.every(t=>/Waller|Trump|Nasdaq futures|White House/.test(t)),
   '« Tout » : seuls les titres rouges de FinancialJuice sont en rouge ; Nvidia, important pour le Nasdaq, a le filet orange du fil (jamais un trait rouge deviné)');
 ok(/Urgent : une news critique/.test(fRouge.lgd)&&/Important pour le Nasdaq/.test(fRouge.lgd)&&/Un clic sur un titre l’explique/.test(fRouge.lgd),'une légende sous le fil : « '+fRouge.lgd+' »');
+// Le filtre par devise (2 novembre 2026) : la rangée « Devise » du fil, aux pastilles du calendrier ; la devise lue dans le titre.
+{const lire=()=>p.evaluate(()=>({t:[...document.querySelectorAll('.mt-fil li .mt-fil-t')].map(a=>a.textContent),
+   ch:[...document.querySelectorAll('.mt-b-fil .mt-fil-dev .mt-cal-chip')].map(b=>(b.getAttribute('aria-pressed')==='true'?'*':'')+(b.classList.contains('vide')?'~':'')+b.textContent),
+   pref:JSON.parse(localStorage.getItem('jd-mt')).filDev,vide:(document.querySelector('.mt-b-fil .mt-vide')||{}).textContent||'',
+   lbl:(document.querySelector('.mt-b-fil .mt-fil-dev [role=toolbar]')||{}).getAttribute?.('aria-label'),title:document.querySelectorAll('#mt-b-fil [title]').length}));
+ const d0=await lire();
+ ok(d0.lbl==='Devise des titres'&&d0.ch[0]==='*Toutes'&&d0.ch.includes('USD10')&&d0.ch.includes('EUR1')&&d0.ch.includes('CNY1')&&d0.ch.includes('~CHF')&&!d0.title,'la rangée « Devise » : Toutes, puis chaque devise et le nombre de ses titres, une devise sans titre pâlie ('+d0.ch.join(' ')+')');
+ await p.click('.mt-b-fil .mt-fil-dev .mt-cal-chip[data-mf="fil-d-EUR"]');await p.waitForTimeout(100);
+ const d1=await lire();
+ ok(d1.t.length===1&&/European stocks/.test(d1.t[0])&&d1.pref.join()==='EUR'&&d1.ch.includes('*EUR1'),'EUR : le seul titre européen ('+d1.t.join(' · ')+'), le choix gardé');
+ await p.click('.mt-b-fil .mt-fil-dev .mt-cal-chip[data-mf="fil-d-CNY"]');await p.waitForTimeout(100);
+ const d2=await lire();
+ ok(d2.t.length===2&&d2.t.some(t=>/PBOC/.test(t))&&d2.pref.join()==='EUR,CNY'&&await p.evaluate(()=>document.activeElement&&document.activeElement.dataset.mf==='fil-d-CNY'),'EUR et CNY : deux devises à la fois, le focus reste sur la pastille');
+ await p.click('.mt-b-fil .mt-fil-dev .mt-cal-chip[data-mf="fil-d-EUR"]');await p.click('.mt-b-fil .mt-fil-dev .mt-cal-chip[data-mf="fil-d-CNY"]');
+ await p.click('.mt-b-fil .mt-fil-dev .mt-cal-chip[data-mf="fil-d-CHF"]');await p.waitForTimeout(100);
+ const d3=await lire();
+ ok(d3.t.length===0&&/Aucun titre pour cette devise/.test(d3.vide),'CHF : aucun titre, et « Toutes les devises » pour revenir ('+d3.vide+')');
+ await p.click('.mt-b-fil .mt-vide .mt-lien');await p.waitForTimeout(100);
+ const d4=await lire();
+ ok(d4.t.length===titres.length&&!d4.pref.length,'« Toutes les devises » : le fil entier revient ('+d4.t.length+' titres)');}
 await p.click('.mt-b-fil .mt-rail button:has-text("Important")');await p.waitForTimeout(100);
 await p.click('.mt-b-fil .mt-rail button:has-text("Mes mots")');await p.waitForTimeout(100);
 await p.fill('#mt-mot','yuan');await p.press('#mt-mot','Enter');await p.waitForTimeout(100);

@@ -153,7 +153,8 @@ Note déplacée de CLAUDE.md le 26 octobre 2026, telle quelle. Elle se charge se
     en bas du graphique : verte au-dessus de zéro, rouge en dessous, coupée exactement à zéro, un trait plein sans aire, la ligne de
     zéro en filet `#3A3A3C` ; pour chaque bougie, le réalisé des trades sortis avant sa fin ; l'étiquette « P&L de la séance »
     `.cm-g-bl`) ; **quand la publication paraît** (à moitié dans l'écran, IntersectionObserver), **la séance se rejoue une fois** au
-    rythme de ses trades (3 à 20 s, `CM_RJ`, `cmGRejouer`) : les bougies se posent de gauche à droite derrière **une tête
+    rythme de ses trades (2,9 à 4,2 s depuis le 2 novembre 2026, la vitesse d'avant : `CM_RJ`, `cmGRjDuree`, `cmGRejouer` ; note
+    `communaute-replays`) : les bougies se posent de gauche à droite derrière **une tête
     de lecture et son heure** (une primitive de la série, `cmGTete` : un filet gris plein et l'heure dans une capsule), chaque trade
     entre puis sort à son heure (`G.prim.rejeu`), la courbe monte ou descend marche après marche, le net compte avec elle (il roule,
     il ne saute pas) ; les bougies pas encore « arrivées » restent dans les données, transparentes : **les échelles ne bougent pas**

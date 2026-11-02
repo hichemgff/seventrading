@@ -400,3 +400,16 @@ html.v2.clair .cmv-net.hausse{color:#248A3D}
 html.v2.clair .cmv-net.baisse{color:#D70015}
 html.v2.clair .cmv-net.egal{color:#C93400}
 html.v2.clair .cmv-m-n{background:#636366;color:#FFFFFF}
+/* Le fil Minotor : un titre urgent en rouge adouci (2 novembre 2026, « une couleur moins vive ») — en clair, un fond rosé, le
+   texte à l'encre du clair, le filet rouge d'iOS à gauche ; ses animations d'arrivée aux mêmes teintes. */
+html.v2.clair #mt .mt-fil li.fj-rouge{background:#FCE9E7}
+html.v2.clair #mt .mt-fil li.fj-rouge:hover{background:#F9DCD9}
+html.v2.clair #mt .mt-fil li.fj-rouge::before{background:#FF3B30}
+html.v2.clair #mt .mt-fil li.fj-rouge :is(.mt-fil-t,a,time),html.v2.clair #mt .mt-fil li.fj-rouge .mt-fil-t:hover{color:#1C1C1E}
+html.v2.clair #mt .mt-fil li.fj-rouge .mt-nx-th{color:rgba(60,60,67,.75)}
+html.v2.clair #mt .mt-fil li.fj-rouge.recent time::after{background:#FF3B30}
+html.v2.clair #mt .mt-fil li.fj-rouge.neuf{animation-name:mtNeufRc}
+html.v2.clair #mt .mt-fil li.fj-rouge.flashe{animation-name:mtFlasheRc}
+@keyframes mtNeufRc{0%{background:#F7C9C4}100%{background:#FCE9E7}}
+@keyframes mtFlasheRc{0%,25%{background:#F7C9C4}100%{background:#FCE9E7}}
+html.v2.clair #mt .mt-fil-lgd .u i{background:#FCE9E7}
