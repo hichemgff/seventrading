@@ -880,7 +880,7 @@ const fRouge=await p.evaluate(()=>{const nv=document.querySelector('.mt-fil li[d
   trait:[...document.querySelectorAll('.mt-fil li:not(.fj-rouge)')].filter(l=>{const b=getComputedStyle(l,'::before').backgroundColor;return /rgb\(255, 69, 58\)/.test(b)}).length,
   nvidia:nv?nv.className:'',filet:nv?getComputedStyle(nv,'::before').backgroundColor:'',sw:!!document.querySelector('.mt-b-fil .mt-fil-urg'),
   lgd:(document.querySelector('.mt-b-fil .mt-fil-lgd')||{}).textContent||''}});
-ok(fRouge.trait===0&&/nx-imp/.test(fRouge.nvidia)&&!/fj-rouge/.test(fRouge.nvidia)&&fRouge.filet==='rgb(248, 113, 3)'&&!fRouge.sw&&fRouge.rouges.every(t=>/Waller|Trump|Nasdaq futures|White House/.test(t)),
+ok(fRouge.trait===0&&/nx-imp/.test(fRouge.nvidia)&&!/fj-rouge/.test(fRouge.nvidia)&&fRouge.filet==='rgb(184, 92, 30)'&&!fRouge.sw&&fRouge.rouges.every(t=>/Waller|Trump|Nasdaq futures|White House/.test(t)),
   '« Tout » : seuls les titres rouges de FinancialJuice sont en rouge ; Nvidia, important pour le Nasdaq, a le filet orange du fil (jamais un trait rouge deviné)');
 ok(/Urgent : une news critique/.test(fRouge.lgd)&&/Important pour le Nasdaq/.test(fRouge.lgd)&&/Un clic sur un titre l’explique/.test(fRouge.lgd),'une légende sous le fil : « '+fRouge.lgd+' »');
 // Le filtre par devise (2 novembre 2026) : la rangée « Devise » du fil, aux pastilles du calendrier ; la devise lue dans le titre.

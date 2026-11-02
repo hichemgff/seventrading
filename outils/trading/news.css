@@ -12,7 +12,7 @@
      la couleur du thème ne va que dans les tuiles d'icône ; au téléphone, une feuille en bas d'écran. Mouvement réduit :
      rien ne bouge (les règles de trading.css valent pour tout #mt).
    ══════════════════════════════════════════════════════════════════ */
-#mt{--nx-fav:#30D158;--nx-def:#FF453A;--nx-neu:#8E8E93;--nx-dbl:#FF9F43;--nx-or:#F87103;--nx-pil:#2C2C2E;--nx-case:rgba(255,255,255,.055);--nx-case-h:rgba(255,255,255,.09)}
+#mt{--nx-fav:#30D158;--nx-def:#FF453A;--nx-neu:#8E8E93;--nx-dbl:#FF9F43;--nx-or:#B85C1E;--nx-pil:#2C2C2E;--nx-case:rgba(255,255,255,.055);--nx-case-h:rgba(255,255,255,.09)}
 
 /* ── Le verdict en pastille ── */
 #mt .mt-nx-v{--v:var(--nx-neu);display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 8px 0 6px;border-radius:999px;box-sizing:border-box;flex:0 0 auto;

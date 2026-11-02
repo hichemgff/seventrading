@@ -143,7 +143,7 @@ html.mt-actif.mt-cine-on #mt{z-index:2260}
   border:1px solid color-mix(in srgb,var(--f) 60%,transparent);
   box-shadow:0 44px 110px -30px rgba(0,0,0,.95),0 0 90px -24px color-mix(in srgb,var(--f) 55%,transparent),inset 0 1px 0 rgba(255,255,255,.1);
   transition:transform .66s cubic-bezier(.6,0,.2,1),opacity .62s ease}
-#mt-flash.mot .mtf-p{--f:#F87103}
+#mt-flash.mot .mtf-p{--f:#B85C1E}
 .mtf-p::before{content:'';position:absolute;left:28px;right:28px;top:-1px;height:2px;border-radius:2px;background:var(--f)}
 .mtf-tete{position:relative;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--mt-mu)}
 .mtf-pt{width:10px;height:10px;border-radius:50%;background:var(--f);box-shadow:0 0 0 4px color-mix(in srgb,var(--f) 18%,transparent),0 0 14px var(--f);animation:mtPouls 1s ease-in-out infinite}
@@ -160,7 +160,7 @@ html.mt-actif.mt-cine-on #mt{z-index:2260}
 .mtf-tout:hover,.mtf-x:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3)}
 .mtf-tout:focus-visible,.mtf-x:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .mtf-t{position:relative;margin:14px 0 0;font-size:clamp(22px,3.05vw,42px);font-weight:600;line-height:1.22;color:#fff;overflow-wrap:anywhere}
-.mtf-t mark{background:color-mix(in srgb,#F87103 34%,transparent);color:#fff;border-radius:6px;padding:0 6px}
+.mtf-t mark{background:color-mix(in srgb,#B85C1E 40%,transparent);color:#fff;border-radius:6px;padding:0 6px}
 .mtf-pied{position:relative;margin-top:14px;font-size:12px;color:var(--mt-mu2)}
 .mtf-barre{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--f);transform-origin:left;animation:mtBlP linear forwards}
 .mtf-p:hover .mtf-barre{animation-play-state:paused}

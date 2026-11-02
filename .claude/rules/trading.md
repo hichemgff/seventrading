@@ -58,7 +58,9 @@ masqué et la ligne du briefing qui y mène ; tout en découle (`--mt-ct` texte 
 haut, lueur dans le coin, tuile de l'icône, titres des sous-parties, poignée, coins de redimensionnement, barre de
 défilement, pointillés de Personnaliser, onglet choisi dans l'en-tête. Palette : **briefing argent `#DCDFE5`** (30 %),
 **chrono violet `#A852F1`** (68 %), **comptes magenta `#FD6CD4`** (47 %), **discipline lavande `#C2B5FD`** (37 %), **fil
-orange `#F87103`** (52 %), **niveaux azur `#74B2F8`** (42 %), **mouvement rose `#FDBDD7`** (33 %), **la Fed vieux rose
+cuivre sombre `#B85C1E`** (75 % ; l'orange vif `#F87103` à 52 % jusqu'au 2 novembre 2026 — demande de l'utilisateur : « changer la
+couleur orange et mettre quelque chose de plus sombre pour que les news ressortent mieux » ; le contour garde 3,1:1, le filet et la
+pastille « Important », « Tes mots » et le titre en grand de « Tes mots » suivent : `--nx-or`, `assistant.css`), **niveaux azur `#74B2F8`** (42 %), **mouvement rose `#FDBDD7`** (33 %), **la Fed vieux rose
 framboise `#A96A82`** (68 %, la teinte des taux d'autrefois), **les obligations US sépia `#9E7E60`** (60 % ; le papier des
 titres du Trésor, la seule teinte encore libre hors des verts et des cyans : ΔE ≥ 20,7 avec tous les blocs et les états,
 OKLab 0,086 avec la Fed, contour 3,06:1), **poids lourds bleu
@@ -146,7 +148,7 @@ comptes** (mêmes groupes, `pref.ouv` `d|…`) où la même règle des comptes d
 les comptes) : un clic la coche sur tous (`mtCocher([clés])`), à moitié cochée = `aria-checked="mixed"` ; les comptes seuls
 gardent leur liste titrée ; **le fil Minotor** (`fil` ; à l'écran ni le nom de sa source, FinancialJuice, ni de lien vers elle :
 « Le fil Minotor · mis à jour … », la légende « Urgent : une news critique », un titre en grand signé « Le fil Minotor » ;
-Tout / Important / Mes mots, `pref.mots` surlignés dans l'orange du fil ;
+Tout / Important / Mes mots, `pref.mots` surlignés dans la couleur du fil ;
 **deux niveaux** (demande de l'utilisateur, 13 octobre 2026 : « les news importantes également mais pas urgentes ») —
 **urgent = le rouge de FinancialJuice, et seulement lui** : `api/fil` lit leur niveau (`r:1`), la ligne prend **un fond rouge
 sombre et un filet rouge à gauche** `li.fj-rouge` (#3A1E20, filet #FF453A de 3 px, texte blanc ; en clair #FCE9E7, filet #FF3B30,
