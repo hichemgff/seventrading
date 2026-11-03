@@ -22,11 +22,12 @@ le lien, c'est Claude.
 
 | Base | data_source_id | Ce qu'on y met |
 |---|---|---|
+| Sections | `29616a31-52ef-4e3e-9df7-26684cb8c4b3` | une page par section (23) : Statut (À évaluer, À construire, En pause, En chantier, En finition, Prête), Famille, Ce qu'elle couvre, Note pour Claude, Prochaine étape, Ordre ; Avancement, Tâches restantes, Bugs ouverts et Dernière mise en ligne se calculent |
 | 🚀 Journal des déploiements | `1816e8cb-51cf-47a7-92c3-afbe8822f8e2` | une ligne par mise en ligne (rempli par Claude) |
-| ✅ Tâches | `83159c0f-ae72-4da3-95b3-0c1597eb19a0` | Statut (À faire, Bloqué, En cours, En test, Déployé, Abandonné), Deadline, Planification (plage), Priorité, Zone, Avancement (0 à 1), Jalon, Sprint, Déploiements |
-| 🐞 Bugs | `e1fd6d35-c652-49fa-80db-82501d8b7422` | Statut (Signalé, Confirmé, En correction, Corrigé, Non reproductible), Gravité, Zone, Appareil, Mode |
+| ✅ Tâches | `83159c0f-ae72-4da3-95b3-0c1597eb19a0` | Statut (À faire, Bloqué, En cours, En test, Déployé, Abandonné), Deadline, Planification (plage), Priorité, Section, Avancement (0 à 1), Jalon, Sprint, Déploiements |
+| 🐞 Bugs | `e1fd6d35-c652-49fa-80db-82501d8b7422` | Statut (Signalé, Confirmé, En correction, Corrigé, Non reproductible), Gravité, Section, Appareil, Mode |
 | ⚖️ Journal des décisions | `bfabafa0-db99-491f-bd7b-2fb8af4862ed` | Décision, Date, Catégorie (dont « Retiré de l'appli »), Pourquoi, Statut (Actée…) |
-| 💡 Boîte à idées | `1cce8e54-f84c-40a8-874e-d4b2d273df29` | Idée, Statut (Nouvelle…), Zone, Impact, Effort, Source (dont « Claude »), Description |
+| 💡 Boîte à idées | `1cce8e54-f84c-40a8-874e-d4b2d273df29` | Idée, Statut (Nouvelle…), Section, Impact, Effort, Source (dont « Claude »), Description |
 | 🗺️ Feuille de route | `87c5039a-e2a8-43d9-b52b-aa75090246f7` | les jalons ; Progression et Tâches restantes se calculent |
 | 🏃 Sprints | `98d46558-9612-4634-b061-80a0f96c395f` | une semaine par sprint |
 | 📅 Agenda | `b6a59b70-95b5-4a54-8de1-87c639bba027` | événements de l'équipe |
@@ -48,7 +49,7 @@ liste d'identifiants de pages. En cas de doute sur un nom de colonne : `notion-f
    - Où : Production ;
    - Commit : le SHA court ;
    - Lien GitHub : `https://github.com/hichemgff/seventrading/commit/<sha>` ;
-   - Branche ; Zone ; Ce qui change (deux ou trois phrases, sans jargon de code) ; Tests passés (les tests lancés) ;
+   - Branche ; Section (la ou les pages de section touchées) ; Ce qui change (deux ou trois phrases, sans jargon de code) ; Tests passés (les tests lancés) ;
    - Vérifié en production : coché seulement si les SHA-256 concordent.
    Les tâches livrées y sont reliées et passent à **Déployé**, Avancement 1.
 3. **Une démo** (« montre-moi avant », branche seule) : la même ligne avec Où = « Aperçu (branche) » et le lien de preview dans
@@ -66,3 +67,15 @@ jamais FinancialJuice, Forex Factory ni TradingView.
 
 Si les outils Notion ne sont pas là (session sans le connecteur), le dire en une ligne à la fin du travail et donner le texte de la
 ligne du journal pour qu'il la colle.
+
+## Les sections (même jour : « une page par section pour pouvoir suivre l'avancement par section »)
+
+- Une base **Sections**, une page par section de Minotor (Accueil, Mes comptes, Mode Trading… jusqu'à Marketing et Juridique ;
+  « Note pour Claude » donne les notes `.claude/rules/` de chacune). Leur icône et leur bannière : `section-<nom>` dans
+  `notion/icones/` et `notion/bannieres/` (`SECTIONS` dans `outils/notion/visuels.mjs`).
+- **La relation « Section » remplace l'ancienne propriété « Zone »** dans Tâches, Bugs, Boîte à idées, Retours testeurs et Journal
+  des déploiements : c'est elle qui nourrit l'avancement de chaque page (moyenne de « Fait » des tâches liées).
+- La page d'une section montre en haut Statut, Avancement, Tâches restantes, Bugs ouverts, Dernière mise en ligne, puis ses tâches,
+  bugs, idées, retours et mises en ligne (mise en page de la base, modules `views`).
+- Claude relie **toujours** une ligne qu'il écrit (déploiement, tâche passée à Déployé) à sa ou ses sections. Il ne change jamais
+  le Statut d'une section ni sa « Prochaine étape » : c'est à l'utilisateur.
