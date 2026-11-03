@@ -22,7 +22,7 @@ le lien, c'est Claude.
 
 | Base | data_source_id | Ce qu'on y met |
 |---|---|---|
-| Sections | `29616a31-52ef-4e3e-9df7-26684cb8c4b3` | une page par section (23) : Statut (À évaluer, À construire, En pause, En chantier, En finition, Prête), Famille, Ce qu'elle couvre, Note pour Claude, Prochaine étape, Ordre ; Avancement, Tâches restantes, Bugs ouverts et Dernière mise en ligne se calculent |
+| Sections | `29616a31-52ef-4e3e-9df7-26684cb8c4b3` | une page par section (24, dont « Mode Swing », créée le 3 novembre 2026 à sa demande : `40dc15af4a36810e879cfddadae7c7be`, Ordre 3,5) : Statut (À évaluer, À construire, En pause, En chantier, En finition, Prête), Famille, Ce qu'elle couvre, Note pour Claude, Prochaine étape, Ordre ; Avancement, Tâches restantes, Bugs ouverts et Dernière mise en ligne se calculent |
 | 🚀 Journal des déploiements | `1816e8cb-51cf-47a7-92c3-afbe8822f8e2` | une ligne par mise en ligne (rempli par Claude) |
 | ✅ Tâches | `83159c0f-ae72-4da3-95b3-0c1597eb19a0` | Statut (À faire, Bloqué, En cours, En test, Déployé, Abandonné), Deadline, Planification (plage), Priorité, Section, Avancement (0 à 1), Jalon, Sprint, Déploiements |
 | 🐞 Bugs | `e1fd6d35-c652-49fa-80db-82501d8b7422` | Statut (Signalé, Confirmé, En correction, Corrigé, Non reproductible), État (formule ✅/🔴), Gravité, Section, Appareil, Mode, Capture (fichiers), Ce qu'on voit, Étapes pour reproduire, Réponse de Claude, Signalé le, Corrigé le, Corrigé dans (relation au journal) |
