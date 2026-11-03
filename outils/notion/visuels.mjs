@@ -20,6 +20,7 @@ const ICONES = {
   bugs: 'exclamationmark_triangle', retours: 'chat_bubble', idees: 'lightbulb', decisions: 'checkmark_seal',
   deploiements: 'paperplane', wiki: 'book', rituels: 'arrow_2_circlepath', planifier: 'compass', executer: 'bolt',
   memoire: 'archivebox', tableau: 'gauge',
+  ressources: 'play_circle', veille: 'eye', planning: 'rectangle_stack', envoyer: 'square_pencil',
 };
 // Une page par section de Minotor (base « Sections » du QG) : le symbole du menu de l'appli quand il existe.
 const SECTIONS = {
@@ -42,6 +43,7 @@ const BANNIERES = {
   qg: [0, 0, -6.8], feuille: [40, -4, -4], taches: [95, 5, -5], sprints: [150, -6, 2], agenda: [200, 6, -2],
   objectifs: [250, 0, 3], bugs: [300, -5, -6], retours: [20, 7, 4], idees: [70, -7, 5], decisions: [125, 4, 6],
   deploiements: [175, -3, -7], wiki: [225, 6, 0], rituels: [280, -6, -1],
+  ressources: [330, 3, -3], veille: [15, -4, 6], planning: [60, 0, -6.8], envoyer: [110, 6, 2],
 };
 const banniere = ([rot, dx, dy]) => `<svg xmlns="http://www.w3.org/2000/svg" width="3000" height="1200" viewBox="${-15 + dx} ${-6 + dy} 30 12">
 <defs><radialGradient id="g" cx="50%" cy="50%" r="65%"><stop offset="0" stop-color="#1d1709"/><stop offset="1" stop-color="#000"/></radialGradient>
