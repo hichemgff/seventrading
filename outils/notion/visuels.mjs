@@ -29,7 +29,7 @@ const SECTIONS = {
   strategie: 'function', calendrier: 'calendar_today', communaute: 'person_2', pass: 'rosette',
   comparateur: 'arrow_right_arrow_left', learning: 'book', empire: 'building_columns', tradovate: 'arrow_2_squarepath',
   onboarding: 'person_badge_plus', vente: 'globe', abonnement: 'tag', design: 'sparkles', infra: 'cube',
-  marketing: 'speaker_3', juridique: 'doc_text',
+  marketing: 'speaker_3', juridique: 'doc_text', swing: 'waveform_path_ecg',
 };
 for (const [k, v] of Object.entries(SECTIONS)) ICONES['section-' + k] = v;
 const OR = `<linearGradient id="o" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6E4A6"/><stop offset=".55" stop-color="#E9C75F"/><stop offset="1" stop-color="#B8892B"/></linearGradient>`;
