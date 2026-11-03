@@ -25,12 +25,14 @@ le lien, c'est Claude.
 | Sections | `29616a31-52ef-4e3e-9df7-26684cb8c4b3` | une page par section (23) : Statut (À évaluer, À construire, En pause, En chantier, En finition, Prête), Famille, Ce qu'elle couvre, Note pour Claude, Prochaine étape, Ordre ; Avancement, Tâches restantes, Bugs ouverts et Dernière mise en ligne se calculent |
 | 🚀 Journal des déploiements | `1816e8cb-51cf-47a7-92c3-afbe8822f8e2` | une ligne par mise en ligne (rempli par Claude) |
 | ✅ Tâches | `83159c0f-ae72-4da3-95b3-0c1597eb19a0` | Statut (À faire, Bloqué, En cours, En test, Déployé, Abandonné), Deadline, Planification (plage), Priorité, Section, Avancement (0 à 1), Jalon, Sprint, Déploiements |
-| 🐞 Bugs | `e1fd6d35-c652-49fa-80db-82501d8b7422` | Statut (Signalé, Confirmé, En correction, Corrigé, Non reproductible), Gravité, Section, Appareil, Mode |
+| 🐞 Bugs | `e1fd6d35-c652-49fa-80db-82501d8b7422` | Statut (Signalé, Confirmé, En correction, Corrigé, Non reproductible), État (formule ✅/🔴), Gravité, Section, Appareil, Mode, Capture (fichiers), Ce qu'on voit, Étapes pour reproduire, Réponse de Claude, Signalé le, Corrigé le, Corrigé dans (relation au journal) |
 | ⚖️ Journal des décisions | `bfabafa0-db99-491f-bd7b-2fb8af4862ed` | Décision, Date, Catégorie (dont « Retiré de l'appli »), Pourquoi, Statut (Actée…) |
 | 💡 Boîte à idées | `1cce8e54-f84c-40a8-874e-d4b2d273df29` | Idée, Statut (Nouvelle…), Section, Impact, Effort, Source (dont « Claude »), Description |
 | 🗺️ Feuille de route | `87c5039a-e2a8-43d9-b52b-aa75090246f7` | les jalons ; Progression et Tâches restantes se calculent |
 | 🏃 Sprints | `98d46558-9612-4634-b061-80a0f96c395f` | une semaine par sprint |
-| 📅 Agenda | `b6a59b70-95b5-4a54-8de1-87c639bba027` | événements de l'équipe |
+| 📅 Agenda | `b6a59b70-95b5-4a54-8de1-87c639bba027` | événements de l'équipe ; Section (relation) |
+| Ressources pour vibecoder | `9047510f-5a35-4225-b1e5-eef51ac3e448` | vidéos, posts, outils, cours pour construire le SaaS : Lien, Plateforme, Sujet, Statut, Note, Ce qu'on en retient, Section |
+| Veille commerciale | `9d80968f-5388-43a0-85b2-b4597910f5b5` | concurrents, prop firms, prix, tendances : Type, Acteur, Lien, Repéré le, Importance, Ce qu'on en retient, Action à prendre, Statut, Capture, Section |
 | 🎯 Objectifs du mois | `4353d457-c18c-415e-bc2e-040ea6b61583` | objectifs chiffrés |
 | 🗣️ Retours testeurs | `d31add00-1125-47fe-aeab-6139db1c19da` | les vrais retours des proches (jamais le panel simulé) |
 
@@ -79,3 +81,28 @@ ligne du journal pour qu'il la colle.
   bugs, idées, retours et mises en ligne (mise en page de la base, modules `views`).
 - Claude relie **toujours** une ligne qu'il écrit (déploiement, tâche passée à Déployé) à sa ou ses sections. Il ne change jamais
   le Statut d'une section ni sa « Prochaine étape » : c'est à l'utilisateur.
+
+## Agenda, bugs et idées par section ; les espaces globaux (3 novembre 2026)
+
+Demande : « pour chaque section, avoir un agenda, lister les bugs avec des captures d'écran et des commentaires et si c'est résolu
+ou pas (interconnecté à Claude), une boîte à idées par section ; en global, un truc pour envoyer toutes les idées, un pour tout ce
+qu'il faut pour vibecoder le SaaS (vidéos YouTube, Insta…), un pour la veille commerciale, et un agenda de planification global ».
+- **Chaque page de section** porte dans son corps trois vues filtrées sur elle : « Agenda de la section » (calendrier),
+  « Bugs de la section » (galerie, la capture en vignette, l'État ✅/🔴), « Idées de la section » (tableau par statut). Ses tâches,
+  retours et mises en ligne viennent de la mise en page de la base. Une **section nouvelle** n'a pas ces trois vues d'office : les
+  poser avec `notion-create-view` (`parent_page_id` = la page, `FILTER "Section" = "<id de la page>"`).
+- **Formulaires** : « Envoyer une idée » (Boîte à idées), « Signaler un bug » (Bugs), « Ajouter une ressource ». L'API ne règle pas
+  leurs questions (seul le titre y est) : l'utilisateur les ajoute dans Notion.
+- **Planning global** (page `40dc15af4a3681b8b10fcb1941ef889f`) : frises des jalons, des sprints, des tâches par section et des bugs
+  (du signalement à la correction) ; calendriers de l'agenda, des deadlines et de la veille.
+
+### Les bugs, avec Claude
+Quand l'utilisateur demande de corriger les bugs (d'une section ou tous) :
+1. lire les bugs non résolus (`notion-query-data-sources` sur Bugs, Statut ni Corrigé ni Non reproductible ; filtrer par Section) ;
+2. pour chacun, `notion-fetch` de la page avec `include_discussions` (les commentaires) et récupérer les captures
+   (`notion-get-file-download-urls`, puis les regarder) ; passer le bug à **En correction** ;
+3. reproduire, corriger, tester et déployer comme d'habitude ;
+4. écrire « Réponse de Claude » (la cause, la correction, en deux phrases), Statut **Corrigé**, « Corrigé le » (date de Paris),
+   « Corrigé dans » = la ligne du journal ; répondre au fil de commentaires s'il y en a une question (`notion-create-comment`,
+   signé comme venant de Claude) ;
+5. un bug qu'on ne reproduit pas : **Non reproductible** et pourquoi dans « Réponse de Claude », jamais supprimé.
