@@ -25935,8 +25935,9 @@ html.cmx-defile .cmx-barre{border-bottom-color:rgba(84,84,88,.42);border-bottom-
 #cmx-barre #jdm .jdm-rond:hover{background:rgba(255,255,255,.12)!important;background:light-dark(rgba(0,0,0,.072),rgba(255,255,255,.12))!important}
 #cmx-barre #jdm .jdm-seg{width:188px}
 @media (max-width:1480px){html.v2 #cmx-barre .jdm-seg{display:none}html.v2 #cmx-barre .jdm-rond{display:inline-flex}}
-/* Moins de place : les libellés des rubriques laissent leur place, puis la ligne du direct, puis « Publier » se réduit. */
-@media (max-width:1300px){
+/* Moins de place : les libellés des rubriques laissent leur place, puis la ligne du direct, puis « Publier » se réduit (1 560 px
+   depuis la septième rubrique, « La salle », le 6 novembre 2026 ; 1 300 avant). */
+@media (max-width:1560px){
   .cmx-m .cm-tabs>button{padding:0 11px}
   .cmx-m .cm-tabs>button .cm-tab-l{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .cmx-m .cm-tabs>button{width:48px;justify-content:center}
@@ -37124,6 +37125,200 @@ html.v2 :is(.sl-champ input,#slc#slc#slc#slc#slc){background:transparent!importa
 }
 @media (prefers-reduced-motion:reduce){.sl *{transition:none!important;animation:none!important}}
 html.v2-calme .sl *{transition:none!important;animation:none!important}
+/* ══════════════════════════════════════════════════════════════════════
+   LA SALLE DES TRADERS (outils/communaute/traders.js ; préfixe sdt) — la même discussion dans la Communauté (.sdt-c) et
+   dans un bloc du Mode Trading (.sdt-m). Les plaques de verre de la Communauté, la police d'Apple, les gris d'Apple ; l'or
+   pour « Envoyer » seul ; le point rouge du direct (le rouge des badges) et celui de l'écran filmé. Rien ne bouge.
+   ══════════════════════════════════════════════════════════════════════ */
+.sdt{--sdt-mu:rgba(235,235,245,.6);--sdt-mu2:rgba(235,235,245,.42);--sdt-ln:rgba(84,84,88,.45);--sdt-remp:rgba(118,118,128,.16);
+  --sdt-filet:rgba(255,255,255,.085);--sdt-tuile:#2C2C2E;--sdt-ecran:#0E0E10;--sdt-direct:#FF453A;
+  min-width:0;max-width:100%;color:#fff;color:light-dark(#1D1D1F,#fff);font-family:var(--ap-font,-apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,system-ui,sans-serif)}@supports (color:light-dark(#000,#fff)){.sdt{--sdt-mu:light-dark(rgba(60,60,67,.78),rgba(235,235,245,.6));--sdt-mu2:light-dark(rgba(60,60,67,.654),rgba(235,235,245,.42));--sdt-ln:light-dark(rgba(84,84,88,.248),rgba(84,84,88,.45));--sdt-remp:light-dark(rgba(118,118,128,.088),rgba(118,118,128,.16));--sdt-filet:light-dark(rgba(0,0,0,.064),rgba(255,255,255,.085));--sdt-tuile:light-dark(#E5E5EA,#2C2C2E);--sdt-ecran:light-dark(#FFFFFF,#0E0E10);--sdt-direct:light-dark(#FF3B30,#FF453A)}}
+.sdt svg{flex:none}
+.sdt svg.jd-sf,.sdt-lb svg.jd-sf{width:18px;height:18px}
+.sdt .cm-sr,.sdt-lb .cm-sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sdt-c{display:flex;flex-direction:column;gap:16px}
+
+/* ── La tête de la rubrique ── */
+.sdt-tete,.sdt-c .sdt-disc,.sdt-cote{min-width:0;border-radius:22px;background-color:var(--cm-teinte,rgba(20,20,22,.6));background-image:var(--cm-voile,none);border:1px solid var(--cm-filet,var(--sdt-filet));box-shadow:none}@supports (color:light-dark(#000,#fff)){.sdt-tete,.sdt-c .sdt-disc,.sdt-cote{background-color:var(--cm-teinte,light-dark(rgba(255,255,255,.78),rgba(20,20,22,.6)));background-image:var(--cm-voile,none)}}
+.sdt-tete{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:18px 20px}
+.sdt-tete-t{min-width:0;flex:1 1 360px}
+.sdt-live{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:var(--sdt-mu)}
+.sdt-live i{width:7px;height:7px;border-radius:50%;background:var(--sdt-direct)}
+.sdt-tete h2{margin:6px 0 4px;font-family:var(--ap-font-d,-apple-system,BlinkMacSystemFont,'SF Pro Display',Inter,system-ui,sans-serif);font-size:28px;line-height:1.1;font-weight:700;letter-spacing:-.025em;color:#fff;color:light-dark(#1D1D1F,#fff)}
+.sdt-tete p{margin:0;max-width:640px;font-size:14.5px;line-height:1.45;color:var(--sdt-mu)}
+.sdt-vers-mt{flex:none}
+.sdt-vers-mt svg{width:17px;height:17px}
+
+/* ── La discussion et la colonne des connectés ── */
+.sdt-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,320px);gap:16px;align-items:start;min-width:0}
+.sdt-c .sdt-disc{position:sticky;top:var(--sdt-haut,16px);display:flex;flex-direction:column;height:clamp(460px,calc(100vh - var(--sdt-haut,16px) - 32px),920px);padding:16px 18px 14px}
+.sdt-disc-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 10px}
+.sdt-disc-h h3,.sdt-cote h3{margin:0;font-family:var(--ap-font-d,-apple-system,BlinkMacSystemFont,'SF Pro Display',Inter,system-ui,sans-serif);font-size:17px;font-weight:700;letter-spacing:-.02em;color:#fff;color:light-dark(#1D1D1F,#fff)}
+.sdt-pres{display:inline-flex;align-items:center;gap:8px;min-width:0;font-size:12.5px;color:var(--sdt-mu)}
+.sdt-pres .cm-pile{margin:0}
+.sdt-pres b{font-weight:600;color:rgba(235,235,245,.86);color:light-dark(rgba(60,60,67,.92),rgba(235,235,245,.86));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sdt-cote{position:sticky;top:var(--sdt-haut,16px);padding:16px 18px}
+.sdt-liste ul{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:2px;max-height:min(52vh,520px);overflow-y:auto}
+.sdt-liste li{display:flex;align-items:center;gap:10px;min-width:0;padding:6px 4px;border-radius:12px}
+.sdt-liste li .cm-av{width:32px;height:32px;font-size:11px}
+.sdt-l-t{display:flex;flex-direction:column;min-width:0}
+.sdt-l-t b{font-size:14px;font-weight:600;color:#fff;color:light-dark(#1D1D1F,#fff);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sdt-l-t em{display:inline-flex;align-items:center;gap:5px;font-style:normal;font-size:12px;color:var(--sdt-mu)}
+.sdt-l-t em svg,.sdt-l-t em svg.jd-sf{width:13px;height:13px;color:var(--sdt-mu2)}
+.sdt-liste-v{margin:12px 0 0;font-size:13.5px;color:var(--sdt-mu)}
+.sdt-cote-n{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--sdt-ln);font-size:12.5px;line-height:1.45;color:var(--sdt-mu2)}
+.sdt-pied{margin:0;font-size:12.5px;line-height:1.45;color:var(--sdt-mu2)}
+
+/* ── Les messages ── */
+.sdt-flux{position:relative;flex:1 1 auto;min-height:120px;overflow-y:auto;overscroll-behavior:contain;margin:0 -8px;padding:4px 8px;display:flex;flex-direction:column;gap:1px;outline:none;border-radius:12px;border:2px dashed transparent}
+.sdt-flux>:first-child{margin-top:auto}
+/* l'anneau du focus à l'intérieur de la liste : dehors, le bloc du Mode Trading le couperait */
+.sdt-flux:focus-visible,html.v2 .sdt .sdt-flux:focus-visible{outline:2px solid rgba(255,255,255,.6)!important;outline:2px solid light-dark(rgba(0,0,0,.45),rgba(255,255,255,.6))!important;outline-offset:-2px!important}
+.sdt-flux.glisse{border-color:rgba(235,235,245,.35);border-color:light-dark(rgba(0,0,0,.262),rgba(235,235,245,.35));background:rgba(255,255,255,.03);background:light-dark(rgba(0,0,0,.03),rgba(255,255,255,.03))}
+.sdt-jour{display:flex;align-items:center;gap:10px;margin:12px 0 6px;font-size:12px;font-weight:600;color:var(--sdt-mu2)}
+.sdt-jour::before,.sdt-jour::after{content:'';flex:1 1 auto;height:1px;background:var(--sdt-ln)}
+.sdt-msg{position:relative;display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:9px;padding:7px 4px 5px;border-radius:12px}
+.sdt-msg:hover{background:rgba(255,255,255,.035);background:light-dark(rgba(0,0,0,.03),rgba(255,255,255,.035))}
+.sdt-msg.suite{padding-top:1px}
+.sdt-msg.suite .sdt-m-h{display:none}
+.sdt-msg.suite .sdt-m-a{visibility:hidden;height:0}
+.sdt-m-a .cm-av,.sdt-m-a .cm-av.xs{width:30px;height:30px;font-size:11px}
+.sdt-m-c{min-width:0}
+.sdt-m-h{display:flex;align-items:baseline;gap:8px;min-width:0}
+.sdt-m-h b{font-size:13.5px;font-weight:650;color:#fff;color:light-dark(#1D1D1F,#fff);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sdt-m-h time{flex:none;font-size:11.5px;color:var(--sdt-mu2);font-variant-numeric:tabular-nums}
+.sdt-m-c p{margin:1px 0 0;font-size:14.5px;line-height:1.42;color:rgba(235,235,245,.94);color:light-dark(rgba(29,29,31,.94),rgba(235,235,245,.94));overflow-wrap:anywhere;white-space:pre-wrap}
+.sdt-m-x{all:unset;box-sizing:border-box;align-self:start;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;color:var(--sdt-mu);opacity:0;cursor:pointer}
+.sdt-msg:hover .sdt-m-x,.sdt-m-x:focus-visible{opacity:1}
+.sdt-m-x:hover{background:rgba(255,255,255,.1);background:light-dark(rgba(0,0,0,.06),rgba(255,255,255,.1));color:#fff;color:light-dark(#1D1D1F,#fff)}
+.sdt-m-x:focus-visible{outline:2px solid rgba(255,255,255,.7);outline:2px solid light-dark(rgba(0,0,0,.525),rgba(255,255,255,.7));outline-offset:1px}
+.sdt-m-x svg,.sdt-m-x svg.jd-sf{width:14px;height:14px}
+@media (hover:none){.sdt-m-x{opacity:1}}
+
+/* ── Une photo, une vidéo ── */
+.sdt-md{position:relative;display:block;width:min(100%,380px);max-height:300px;margin:6px 0 2px;border-radius:14px;overflow:hidden;background:var(--sdt-ecran);border:1px solid var(--sdt-filet);aspect-ratio:16 / 10}
+button.sdt-md{all:unset;box-sizing:border-box;position:relative;display:block;width:min(100%,380px);max-height:300px;margin:6px 0 2px;border-radius:14px;overflow:hidden;background:var(--sdt-ecran);border:1px solid var(--sdt-filet);cursor:zoom-in}
+button.sdt-md:focus-visible{outline:2px solid rgba(255,255,255,.75);outline:2px solid light-dark(rgba(0,0,0,.562),rgba(255,255,255,.75));outline-offset:2px}
+.sdt-md img{display:block;width:100%;height:100%;max-height:300px;object-fit:contain}
+.sdt-md video{display:block;width:100%;height:100%;max-height:300px;background:#000;background:light-dark(#F2F2F7,#000)}
+.sdt-md.ko{display:grid;place-items:center;aspect-ratio:auto;height:64px;font-size:12.5px;color:var(--sdt-mu)}
+.sdt-vid img{filter:brightness(.82)}
+.sdt-vid-b{all:unset;box-sizing:border-box;position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;display:grid;place-items:center;border-radius:50%;
+  color:#fff;color:light-dark(#1D1D1F,#fff);background:rgba(28,28,30,.72);background:light-dark(rgba(255,255,255,.9),rgba(28,28,30,.72));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.18);border:1px solid light-dark(rgba(0,0,0,.135),rgba(255,255,255,.18));cursor:pointer}
+.sdt-vid-b:hover{background:rgba(58,58,60,.82);background:light-dark(rgba(58,58,60,.451),rgba(58,58,60,.82))}
+.sdt-vid-b:focus-visible{outline:2px solid rgba(255,255,255,.8);outline:2px solid light-dark(rgba(0,0,0,.6),rgba(255,255,255,.8));outline-offset:2px}
+.sdt-vid-b svg,.sdt-vid-b svg.jd-sf{width:22px;height:22px;margin-left:3px}
+.sdt-vid-c{font-size:12.5px;font-weight:650;font-variant-numeric:tabular-nums}
+.sdt-vid-d{position:absolute;right:8px;bottom:8px;padding:2px 8px;border-radius:999px;font-style:normal;font-size:11.5px;font-weight:600;color:#fff;color:light-dark(#1D1D1F,#fff);background:rgba(28,28,30,.72);background:light-dark(rgba(255,255,255,.9),rgba(28,28,30,.72));font-variant-numeric:tabular-nums}
+.sdt-vid.ko .sdt-vid-d{left:8px;right:auto}
+
+/* ── Vide, chargement, nouveaux messages ── */
+.sdt-vide{display:flex;align-items:center;gap:10px;margin:auto 0;padding:14px;font-size:13.5px;line-height:1.45;color:var(--sdt-mu)}
+.sdt-vide svg,.sdt-vide svg.jd-sf{width:20px;height:20px;color:#AEAEB2;color:light-dark(#5D5D5F,#AEAEB2)}
+.sdt-sq{display:flex;flex-direction:column;gap:12px;margin-top:auto;padding:8px 4px}
+.sdt-sq i{display:block;height:34px;border-radius:12px;background:rgba(255,255,255,.05);background:light-dark(rgba(0,0,0,.03),rgba(255,255,255,.05))}
+.sdt-sq i:nth-child(2){width:70%}.sdt-sq i:nth-child(3){width:46%}
+.sdt-neufs{all:unset;box-sizing:border-box;align-self:center;display:inline-flex;align-items:center;gap:6px;height:32px;margin:6px 0 0;padding:0 14px;border-radius:999px;background:#5C5C61;background:light-dark(#FFFFFF,#5C5C61);color:#fff;color:light-dark(#1D1D1F,#fff);font-size:12.5px;font-weight:600;cursor:pointer}
+.sdt-neufs[hidden]{display:none}
+.sdt-neufs svg,.sdt-neufs svg.jd-sf{width:14px;height:14px}
+.sdt-neufs:focus-visible{outline:2px solid rgba(255,255,255,.75);outline:2px solid light-dark(rgba(0,0,0,.562),rgba(255,255,255,.75));outline-offset:2px}
+
+/* ── Le champ ── */
+.sdt-form{margin-top:10px}
+.sdt-champ{display:flex;align-items:flex-end;gap:4px;padding:4px;border-radius:22px;background:var(--sdt-remp);border:1px solid var(--sdt-filet)}
+.sdt-champ:focus-within{border-color:rgba(255,255,255,.32);border-color:light-dark(rgba(0,0,0,.24),rgba(255,255,255,.32))}
+.sdt-outils{display:flex;align-items:center;gap:0;flex:none}
+.sdt-o{all:unset;box-sizing:border-box;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;color:#AEAEB2;color:light-dark(#5D5D5F,#AEAEB2);cursor:pointer}
+.sdt-o:hover{background:rgba(255,255,255,.08);background:light-dark(rgba(0,0,0,.048),rgba(255,255,255,.08));color:#fff;color:light-dark(#1D1D1F,#fff)}
+.sdt-o:focus-visible{outline:2px solid rgba(255,255,255,.75);outline:2px solid light-dark(rgba(0,0,0,.562),rgba(255,255,255,.75));outline-offset:1px}
+.sdt-o svg,.sdt-o svg.jd-sf{width:19px;height:19px}
+.sdt-o-rec.on{color:var(--sdt-direct)}@supports (color:light-dark(#000,#fff)){.sdt-o-rec.on{color:light-dark(#D70015,var(--sdt-direct))}}
+.sdt-champ textarea,html.v2 .sdt-champ textarea,html.v2 #view-commu .sdt-champ textarea,html.v2 #mt .sdt-champ textarea{flex:1 1 auto;min-width:0;height:36px;min-height:36px;max-height:120px;margin:0;padding:8px 6px!important;resize:none;
+  border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;outline:none;color:#fff;color:light-dark(#1D1D1F,#fff);font:inherit;font-size:15px;line-height:20px;overflow-y:auto}
+/* les champs du site ont un creux et un fond plus forts que tout : retirés ici (même astuce que les salles de marché) */
+html.v2 :is(.sdt-champ textarea,#sdtc#sdtc#sdtc#sdtc#sdtc){background:transparent!important;background-color:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+/* le champ entier s'allume (:focus-within) : pas d'anneau carré en plus autour du texte */
+html.v2 :is(.sdt-champ textarea,#sdtc#sdtc#sdtc#sdtc#sdtc):focus{outline:none!important}
+.sdt-champ textarea::placeholder{color:var(--sdt-mu2)}
+.sdt-cpt{flex:none;align-self:center;font-size:11.5px;color:var(--sdt-mu2);font-variant-numeric:tabular-nums}
+.sdt-cpt:empty{display:none}
+.sdt-env{all:unset;box-sizing:border-box;flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;cursor:pointer;
+  color:var(--ov-txt,#F1DB94);background:var(--ov-fond,rgba(212,175,55,.2))}@supports (color:light-dark(#000,#fff)){.sdt-env{color:light-dark(color-mix(in oklab,var(--ov-txt,#F1DB94) 75%,#000),var(--ov-txt,#F1DB94))}}
+.sdt-env:hover{color:var(--ov-txt-h,#FBEBB8);background:var(--ov-fond-h,rgba(212,175,55,.28))}@supports (color:light-dark(#000,#fff)){.sdt-env:hover{color:light-dark(color-mix(in oklab,var(--ov-txt-h,#FBEBB8) 75%,#000),var(--ov-txt-h,#FBEBB8))}}
+.sdt-env:focus-visible{outline:2px solid rgba(255,255,255,.75);outline:2px solid light-dark(rgba(0,0,0,.562),rgba(255,255,255,.75));outline-offset:1px}
+.sdt-env svg,.sdt-env svg.jd-sf{width:18px;height:18px}
+.sdt-note{margin:8px 4px 0;font-size:13px;line-height:1.4;color:var(--sdt-mu)}
+.sdt-note:empty{display:none}
+.sdt-note.ko{color:#fff;color:light-dark(#1D1D1F,#fff)}
+.sdt-note .cm-btn{margin-left:6px;height:32px}
+
+/* ── La pièce jointe (et l'écran filmé) ── */
+.sdt-pj{margin:0 0 8px}
+.sdt-pj[hidden]{display:none}
+.sdt-pj-c{display:flex;align-items:center;gap:12px;padding:8px 8px 8px 8px;border-radius:16px;background:var(--sdt-tuile)}
+.sdt-pj-i{position:relative;flex:none;width:52px;height:52px;border-radius:10px;overflow:hidden;background:#000;background:light-dark(#F2F2F7,#000);display:grid;place-items:center}
+.sdt-pj-i img{width:100%;height:100%;object-fit:cover}
+.sdt-pj-i.vid::after{content:'';position:absolute;inset:0;background:rgba(0,0,0,.25);background:light-dark(rgba(0,0,0,.075),rgba(0,0,0,.25))}
+.sdt-pj-v svg,.sdt-pj-v svg.jd-sf{width:18px;height:18px;color:#fff;color:light-dark(#1D1D1F,#fff)}
+.sdt-pj-t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.sdt-pj-t b{font-size:13.5px;font-weight:650;color:#fff;color:light-dark(#1D1D1F,#fff)}
+.sdt-pj-t em{font-style:normal;font-size:12.5px;color:var(--sdt-mu);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sdt-pj-barre{display:block;height:4px;margin-top:4px;border-radius:2px;background:#3A3A3C;background:light-dark(#D1D1D6,#3A3A3C);overflow:hidden}
+.sdt-pj-barre>i{display:block;height:100%;background:#AEAEB2}
+.sdt-pj-x{all:unset;box-sizing:border-box;flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;color:var(--sdt-mu);cursor:pointer}
+.sdt-pj-x:hover{background:rgba(255,255,255,.1);background:light-dark(rgba(0,0,0,.06),rgba(255,255,255,.1));color:#fff;color:light-dark(#1D1D1F,#fff)}
+.sdt-pj-x:focus-visible{outline:2px solid rgba(255,255,255,.75);outline:2px solid light-dark(rgba(0,0,0,.562),rgba(255,255,255,.75));outline-offset:1px}
+.sdt-pj-x svg,.sdt-pj-x svg.jd-sf{width:14px;height:14px}
+.sdt-pj-rec .sdt-rec-pt{flex:none;width:12px;height:12px;margin:0 6px;border-radius:50%;background:var(--sdt-direct)}
+.sdt-pj-b{flex:none;height:32px}
+.sdt-pj-b svg,.sdt-pj-b svg.jd-sf{width:14px;height:14px}
+
+/* ── La photo en grand ── */
+.sdt-lb{position:fixed;inset:0;z-index:2600;display:grid;place-items:center;padding:56px 16px 64px}
+.sdt-lb-f{position:absolute;inset:0;background:rgba(0,0,0,.88);background:light-dark(rgba(255,255,255,.94),rgba(0,0,0,.88));-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.sdt-lb img{position:relative;max-width:min(96vw,1600px);max-height:calc(100vh - 140px);object-fit:contain;border-radius:12px}
+.sdt-lb-t{position:absolute;left:16px;right:16px;bottom:20px;margin:0;text-align:center;font-size:13.5px;color:rgba(235,235,245,.8);color:light-dark(rgba(60,60,67,.92),rgba(235,235,245,.8));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sdt-lb-t b{color:#fff;color:light-dark(#1D1D1F,#fff)}
+.sdt-lb-x{all:unset;box-sizing:border-box;position:absolute;top:14px;right:14px;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:#fff;color:light-dark(#1D1D1F,#fff);background:rgba(58,58,60,.8);background:light-dark(rgba(58,58,60,.44),rgba(58,58,60,.8));cursor:pointer}
+.sdt-lb-x:hover{background:rgba(86,86,90,.9);background:light-dark(rgba(86,86,90,.495),rgba(86,86,90,.9))}
+.sdt-lb-x:focus-visible{outline:2px solid #fff;outline-offset:2px}
+
+/* ── Le bloc du Mode Trading ── */
+#mt .sdt-m{display:flex;flex-direction:column;min-height:0;font-family:inherit}
+#mt .sdt-m .sdt-disc{display:flex;flex-direction:column;min-height:0}
+#mt .sdt-m .sdt-flux{height:340px;flex:none}
+.mt-plan:not(.pile)>.mt-b-salle.fixe>.mt-b-c{overflow:hidden;display:flex;flex-direction:column}
+.mt-plan:not(.pile)>.mt-b-salle.fixe .sdt-m,.mt-plan:not(.pile)>.mt-b-salle.fixe .sdt-m .sdt-disc{flex:1 1 auto;min-height:0}
+.mt-plan:not(.pile)>.mt-b-salle.fixe .sdt-m .sdt-flux{flex:1 1 auto;height:auto;min-height:80px}
+#mt .sdt-x{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;
+  color:var(--mt-ct,#fff);border:1px solid color-mix(in srgb,var(--mt-c,#fff) 40%,transparent);background:color-mix(in srgb,var(--mt-c,#fff) 10%,transparent);white-space:nowrap}@supports (color:light-dark(#000,#fff)){#mt .sdt-x{color:var(--mt-ct,light-dark(#1D1D1F,#fff))}}
+#mt .sdt-x:hover{background:color-mix(in srgb,var(--mt-c,#fff) 18%,transparent)}
+#mt .sdt-x:focus-visible{outline:2px solid rgba(255,255,255,.75);outline:2px solid light-dark(rgba(0,0,0,.562),rgba(255,255,255,.75));outline-offset:2px}
+#mt .sdt-x-n:empty::before{content:'La salle'}
+#mt .sdt-x{gap:6px;padding-left:4px}
+#mt .sdt-x-p .cm-pile{margin:0}
+#mt .sdt-x-p .cm-pile .cm-av.xs{width:18px;height:18px;font-size:7px}
+#mt .sdt-x-p .cm-pile-a+.cm-pile-a{margin-left:-6px}
+#mt .sdt-x-p:empty{display:none}
+#mt .sdt-m .sdt-md,#mt .sdt-m button.sdt-md{width:min(100%,320px);max-height:240px}
+#mt .sdt-m .sdt-md img,#mt .sdt-m .sdt-md video{max-height:240px}
+
+/* ── Au téléphone ── */
+@media (max-width:1000px){
+  .sdt-g{grid-template-columns:minmax(0,1fr)}
+  .sdt-cote{display:none}
+}
+@media (max-width:640px){
+  .sdt-tete{padding:16px}
+  .sdt-tete h2{font-size:24px}
+  .sdt-vers-mt{width:100%;height:40px}
+  .sdt-c .sdt-disc{position:static;height:calc(100svh - 170px);min-height:420px;padding:12px 12px 10px;border-radius:18px}
+  .sdt-m-x,.sdt-pj-x{width:40px;height:40px}
+  .sdt-o,.sdt-env{width:40px;height:40px}
+  .sdt-champ textarea{height:40px;min-height:40px;padding:10px 6px!important}
+  .sdt-neufs{height:40px}
+}
+@media (pointer:coarse){.sdt-o,.sdt-env,.sdt-m-x{min-width:40px;min-height:40px}}
 /* ═══ Le responsive, partout (outils/responsive/responsive.css) ═══
    Les retouches qui ne tiennent à aucun module en particulier, vérifiées par
    outils/tests/responsive.mjs à 360, 390, 768, 1024 et 1280 px. Injecté par
@@ -85452,7 +85647,10 @@ var MT_BLOCS={
   fed:{t:'La Fed',s:'La prochaine réunion, d’après les contrats fed funds',n:'La Fed',i:'banque',c:'#A96A82',cp:68},
   oblig:{t:'Les obligations US',s:'Rendements du Trésor américain',n:'Les obligations',i:'obligation',c:'#9E7E60',cp:60},
   lourds:{t:'Les poids lourds du Nasdaq',s:'Près de la moitié du Nasdaq 100',n:'Les poids lourds',i:'lourds',c:'#4F76E2',cp:68},
-  carte:{t:'La carte thermique du Nasdaq 100',s:'Par secteur, taille = capitalisation',n:'La carte',i:'grille',c:'#8990A3',cp:54}
+  carte:{t:'La carte thermique du Nasdaq 100',s:'Par secteur, taille = capitalisation',n:'La carte',i:'grille',c:'#8990A3',cp:54},
+  // La salle des traders (outils/communaute/traders.js, mtB_salle) : la discussion en direct de la Communauté, ses photos et
+  // ses vidéos, dans la salle (6 novembre 2026). Indigo #9888FC : OKLab ≥ 0,11 de tous les blocs, contour 3,1:1 à 50 %.
+  salle:{t:'La salle des traders',s:'Discute du marché avec les traders connectés',n:'La salle',i:'bulle',c:'#9888FC',cp:50}
 };
 /* Ce qu'il faut savoir d'un bloc : un bloc fixe (MT_BLOCS) ou un élément ajouté depuis la bibliothèque (biblio.js,
    mtBibInfo : titre, sous-titre, icône, couleur de sa catégorie). */
@@ -85468,9 +85666,9 @@ function mtCouleur(b){var B=mtBlocInfo(b);return B?'--mt-c:'+B.c+';--mt-cp:'+B.c
    en bas de chaque format. */
 var MT_U=8,MT_G=16,MT_MINW=3,MT_MINH=12;
 var MT_DEF={
-  mur:{blocs:[['briefing',0,0,12],['chrono',0,1,4],['comptes',4,1,4],['fil',8,1,4],['niveaux',0,2,4],['discipline',4,2,4],['oblig',8,2,4],['mouvement',0,3,4],['lourds',4,3,4],['fed',8,3,4],['carte',4,4,4]]
-    .map(function(a){return {b:a[0],x:a[1],y:a[2],w:a[3],h:30,auto:true}}),caches:[]},
-  colonne:{blocs:['chrono','briefing','comptes','discipline','fil','oblig','fed','niveaux','mouvement','lourds','carte'].map(function(b,i){return {b:b,x:0,y:i,w:1,h:30,auto:true}}),caches:['lourds','carte']}
+  mur:{blocs:[['briefing',0,0,12],['chrono',0,1,4],['comptes',4,1,4],['fil',8,1,4],['niveaux',0,2,4],['discipline',4,2,4],['oblig',8,2,4],['mouvement',0,3,4],['lourds',4,3,4],['fed',8,3,4],['carte',4,4,4],['salle',0,4,4,66,false]]
+    .map(function(a){return {b:a[0],x:a[1],y:a[2],w:a[3],h:a[4]||30,auto:a[5]!==false}}),caches:[]},
+  colonne:{blocs:['chrono','briefing','comptes','discipline','fil','salle','oblig','fed','niveaux','mouvement','lourds','carte'].map(function(b,i){return {b:b,x:0,y:i,w:1,h:b==='salle'?66:30,auto:b!=='salle'}}),caches:['lourds','carte']}
 };
 var MT_ICO={
   soleil:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
@@ -85478,6 +85676,7 @@ var MT_ICO={
   comptes:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/>',
   bouclier:'<path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/>',
   fil:'<path d="M4 6h16M4 12h16M4 18h10"/>',
+  bulle:'<path d="M4 5.5h16v10.5H10l-6 4.5z"/>',
   trad:'<path d="M3 5h9M7.5 3v2M5 5c.8 3.2 3 5.6 6.5 7M10 5c-.7 3-2.9 5.6-6.5 7.2M13 21l4-9 4 9M14.4 18h5.2"/>',
   niveaux:'<path d="M4 6h16M4 12h10M4 18h16"/><path d="M18 10l2 2-2 2"/>',
   vague:'<path d="M2 12c2.5-5 5-5 7.5 0s5 5 7.5 0 3.5-3 5-2"/><path d="M2 18h20" opacity=".4"/>',
@@ -85561,7 +85760,7 @@ function mtDispoPropre(d,f,inst){
     o.blocs.push({b:x.b,x:Math.max(0,Math.min(n-w,Math.round(+x.x)||0)),y:Math.max(0,+x.y||0),w:w,h:Math.max(MT_MINH,Math.round(+x.h)||30),auto:x.auto!==false});
   });
   Object.keys(MT_BLOCS).forEach(function(b){if(vus[b])return;vus[b]=1;var dd=def.blocs.filter(function(x){return x.b===b})[0];
-    o.blocs.push({b:b,x:dd?dd.x:0,y:1e4,w:dd?dd.w:Math.min(4,n),h:30,auto:true})});
+    o.blocs.push({b:b,x:dd?dd.x:0,y:1e4,w:dd?dd.w:Math.min(4,n),h:dd?dd.h:30,auto:dd?dd.auto!==false:true})});
   // Un élément sans place (Rétablir, un format jamais ouvert) : en bas de la colonne la moins haute.
   Object.keys(inst).sort(function(a,b){return (inst[a].n||0)-(inst[b].n||0)}).forEach(function(b){if(vus[b])return;vus[b]=1;
     var w=Math.min(4,n),bx=0,by=Infinity;
@@ -152889,6 +153088,683 @@ function slBandeTic(stop){
   if(stop||currentView!=='commu'){clearInterval(SL.tBand);SL.tBand=0;return}
   if(!SL.tBand)SL.tBand=setInterval(function(){if(currentView!=='commu'){clearInterval(SL.tBand);SL.tBand=0;return}if(!document.hidden)slBandeMaj()},20000);
 }
+/* ══════════════════════════════════════════════════════════════════════
+   LA SALLE DES TRADERS (outils/communaute/traders.js, avec traders.css ; préfixe sdt, état SDT)
+   Demande de l'utilisateur, 6 novembre 2026 : « intègre-moi dans Communauté une salle de trading, mais constante, où on peut
+   discuter entre traders connectés, et également l'intégrer au Mode Trading ; un espèce de chat en direct où on peut discuter
+   du marché, envoyer des photos, des vidéos pendant qu'on trade ».
+   - Une seule salle, ouverte en permanence (à la différence des salles de marché des annonces, salles.js) : la rubrique
+     « La salle » de la Communauté (#communaute/salle-des-traders) et le bloc « La salle des traders » du Mode Trading montrent
+     la même discussion, en direct.
+   - Les messages : du texte (500 caractères), une photo (choisie, collée, glissée, ou une capture de l'écran en un clic), une
+     vidéo (choisie, ou l'écran filmé 30 s au plus). « Retirer » le sien (un admin, tous).
+   - Les traders connectés : ceux qui ont la salle sous les yeux (la rubrique ou le bloc), un signe de vie toutes les 30 s ;
+     on voit où ils sont (la Communauté ou le Mode Trading).
+   - Les données, sans règle Firestore nouvelle (les règles publiées le permettent) : la salle est une publication
+     d'identifiant fixe, posts/salle-des-traders, créée par le premier qui entre (une transaction, seulement si elle n'existe pas),
+     SANS champ « cree » : elle n'apparaît dans aucun fil ni aucune liste (comme les salles de marché, que slEstSalle écarte des
+     lectures par auteur). Les messages sont ses commentaires {uid, pseudo, texte, cree, m} ; la présence, le vote du trader
+     (votes.<uid> = {s, p, o}) ; une photo, un document postImg/sdt-… (comme les images des publications : moins d'un million de
+     caractères) ; une vidéo, plusieurs documents postImg/sdt-…-v0, -v1… (720 000 octets chacun), lus seulement quand on la lance.
+   Jamais un conseil d'achat ou de vente de Minotor : les messages sont ceux des traders.
+   ══════════════════════════════════════════════════════════════════════ */
+var SDT_ID='salle-des-traders', SDT_NOM='La salle des traders';
+var SDT_MAX=500, SDT_N=150, SDT_PRES=90e3, SDT_BATT=30e3, SDT_PAUSE=1200;
+var SDT_VID_MAX=10*1024*1024, SDT_VID_S=60, SDT_ECRAN_S=30, SDT_MORCEAU=720000, SDT_AP_MAX=60000;
+var SDT={tM:0,els:null,doc:null,docVu:false,msgs:[],msgsVus:false,ko:'',msgKo:'',stopD:null,stopM:null,cree:false,ecoute:false,tB:0,tV:0,
+  ici:{c:false,m:false},V:{},img:{},imgCh:{},vid:{},vidCh:{},dernier:0,vu:0,batT:0,lb:null,rec:null};
+try{SDT.vu=Number(localStorage.getItem('jd-sdt-vu'))||0}catch(_){}
+
+/* ═══ LES OUTILS ═══ */
+function sdtMoi(){return typeof sfMoi==='function'?sfMoi():(typeof currentUser!=='undefined'&&currentUser?currentUser.uid:'')}
+function sdtPseudo(){try{return String((typeof socProfil==='function'&&socProfil().pseudo)||'').slice(0,20)}catch(_){return ''}}
+function sdtHM(ts){return typeof cmParisJH==='function'?cmParisJH(ts).h:new Date(ts).toTimeString().slice(0,5)}
+function sdtJ(ts){return typeof cmParisJH==='function'?cmParisJH(ts).j:new Date(ts).toISOString().slice(0,10)}
+function sdtAdmin(){return typeof adminAutorise==='function'&&adminAutorise()}
+function sdtRefus(e){return !!(e&&(e.code==='permission-denied'||/permission|insufficient/i.test(String(e.message||''))))}
+function sdtE(s){return typeof esc==='function'?esc(s):String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+// Les symboles façon SF Symbols (apple/symboles.js), sinon ceux de la Communauté ; « rec » : le rond plein de l'enregistrement.
+function sdtI(n){
+  if(n==='rec')return '<svg viewBox="0 0 24 24" aria-hidden="true" class="sdt-rec-i"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4.6" fill="currentColor"/></svg>';
+  var S={photo:'photo',ecran:'desktopcomputer',envoyer:'arrow_up',croix:'xmark',bulle:'chat_bubble',traders:'person_2',jouer:'play_fill',
+    stop:'pause_fill',bas:'chevron_down',trading:'desktopcomputer',commu:'person_2',cadenas:'lock'};
+  if(typeof jdSF==='function'&&S[n]){var s=jdSF(S[n],'sdt-sf');if(s)return s}
+  return typeof cmI==='function'?cmI(n==='ecran'||n==='trading'?'ecran':n==='commu'?'traders':n):'';
+}
+function sdtPl(n,m){return n+' '+m+(n>1?'s':'')}
+function sdtCalme(){return typeof cmCalme==='function'?cmCalme():!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)}
+function sdtAv(uid,nom,clic){return typeof cmAv==='function'?cmAv(uid,nom||'?','xs',clic===false?false:undefined):'<span class="cm-av xs">'+sdtE(String(nom||'?').charAt(0))+'</span>'}
+function sdtNom(uid,p){return p||(typeof sf!=='undefined'&&sf.noms&&sf.noms[uid])||'Un trader'}
+function sdtTx(){
+  var F=window.fbFns||{}, X=window.fbTx;
+  if(X&&X.runTransaction&&X.doc&&F.doc===X.doc)return {run:X.runTransaction,doc:X.doc};
+  if(F.runTransaction&&F.doc)return {run:F.runTransaction,doc:F.doc};
+  return null;
+}
+function sdtTaille(o){return o<1024*1024?Math.max(1,Math.round(o/1024))+' Ko':(o/1024/1024).toFixed(1).replace('.',',')+' Mo'}
+function sdtDuree(s){s=Math.max(0,Math.round(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function sdtCle(){return 'sdt-'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function sdtVue(w){return SDT.V[w]||(SDT.V[w]={pj:null,prog:'',bas:true,neufs:0,note:'',envoi:false})}
+function sdtPeutEcran(){return !!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia)&&!(window.matchMedia&&matchMedia('(pointer:coarse)').matches&&!matchMedia('(pointer:fine)').matches)}
+function sdtPeutFilmer(){return sdtPeutEcran()&&typeof MediaRecorder==='function'}
+
+/* ═══ LA SALLE : LA CRÉER, L'ÉCOUTER, Y ÊTRE ═══ */
+// Être là (la rubrique ou le bloc à l'écran) : w = 'c' (la Communauté) ou 'm' (le Mode Trading).
+function sdtIci(w,on){
+  on=!!on;
+  if(SDT.ici[w]===on){if(on)sdtEcouter();return}
+  SDT.ici[w]=on;
+  if(on){sdtEcouter();if(SDT.docVu&&!SDT.doc)sdtCreer();sdtBattre()}
+  else if(!SDT.ici.c&&!SDT.ici.m){sdtPresence(false);clearInterval(SDT.tB);SDT.tB=0;sdtVeilleArret()}
+  else sdtPresence(true);
+}
+function sdtLa(){return SDT.ici.c||SDT.ici.m}
+// L'écoute : tant que la Communauté est ouverte (le nombre des messages non lus sur l'onglet) ou que la salle est à l'écran.
+async function sdtEcouter(){
+  if(SDT.ecoute)return;
+  var F=window.fbFns, db=window.fbDb;if(!F||!db||typeof currentUser==='undefined'||!currentUser)return;
+  SDT.ecoute=true;
+  if(typeof F.onSnapshot!=='function'){sdtRelire();SDT.tV=setInterval(sdtRelire,8000);return}
+  try{
+    SDT.stopD=F.onSnapshot(F.doc(db,'posts',SDT_ID),function(s){
+      SDT.doc=s&&s.exists&&s.exists()?s.data():null;SDT.docVu=true;
+      if(!SDT.doc&&sdtLa())sdtCreer();
+      sdtPresMaj();
+    },function(e){SDT.ko=sdtRefus(e)?'regle':'reseau';sdtFormsMaj()});
+    SDT.stopM=F.onSnapshot(F.query(F.collection(db,'posts',SDT_ID,'comments'),F.orderBy('cree','desc'),F.limit(SDT_N)),function(snap){
+      var L=[];snap.forEach(function(x){L.push(Object.assign({id:x.id},x.data()))});
+      SDT.msgs=L.reverse();SDT.msgsVus=true;SDT.msgKo='';sdtFluxTous();sdtNonLusMaj();
+    },function(e){SDT.msgKo=sdtRefus(e)?'regle':'reseau';sdtFluxTous()});
+  }catch(e){SDT.ko='reseau';SDT.ecoute=false}
+}
+function sdtTaire(){
+  if(SDT.stopD)try{SDT.stopD()}catch(_){}SDT.stopD=null;
+  if(SDT.stopM)try{SDT.stopM()}catch(_){}SDT.stopM=null;
+  clearInterval(SDT.tV);SDT.tV=0;SDT.ecoute=false;
+}
+async function sdtRelire(){
+  var F=window.fbFns, db=window.fbDb;if(!F||!db)return;
+  try{var s=await F.getDoc(F.doc(db,'posts',SDT_ID));SDT.doc=s.exists()?s.data():null;SDT.docVu=true;if(!SDT.doc&&sdtLa())sdtCreer();sdtPresMaj()}catch(_){}
+  try{var q=await F.getDocs(F.query(F.collection(db,'posts',SDT_ID,'comments'),F.orderBy('cree','desc'),F.limit(SDT_N)));
+    var L=[];q.forEach(function(x){L.push(Object.assign({id:x.id},x.data()))});SDT.msgs=L.reverse();SDT.msgsVus=true;sdtFluxTous();sdtNonLusMaj()}
+  catch(e){SDT.msgKo=sdtRefus(e)?'regle':'reseau';sdtFluxTous()}
+}
+// La créer si personne ne l'a fait : une transaction qui ne l'écrit que si elle n'existe pas (deux traders qui entrent ensemble).
+async function sdtCreer(){
+  if(SDT.cree)return;SDT.cree=true;
+  var F=window.fbFns, db=window.fbDb;if(!F||!db)return;
+  var data={uid:sdtMoi(),pseudo:sdtPseudo(),texte:'',img:false,votes:{},nCom:0,ouv:Date.now(),salle:{v:1,id:SDT_ID,perm:1,nom:SDT_NOM}};
+  try{
+    var X=sdtTx();
+    if(X)await X.run(db,async function(tx){var s=await tx.get(X.doc(db,'posts',SDT_ID));if(!s.exists())tx.set(X.doc(db,'posts',SDT_ID),data)});
+    else{var s=await F.getDoc(F.doc(db,'posts',SDT_ID));if(!s.exists())await F.setDoc(F.doc(db,'posts',SDT_ID),data)}
+    SDT.ko='';
+  }catch(e){SDT.ko=sdtRefus(e)?'regle':'reseau';if(SDT.ko==='reseau')SDT.cree=false;console.error('salle des traders :',e)}
+  sdtFormsMaj();
+  if(sdtLa())sdtPresence(true);
+}
+// La présence : votes.<moi> = {s: maintenant, p: pseudo, o: où (c / m)}, toutes les 30 s tant que la salle est à l'écran.
+function sdtBattre(){
+  clearInterval(SDT.tB);
+  sdtPresence(true);
+  SDT.tB=setInterval(function(){if(!sdtLa()){clearInterval(SDT.tB);SDT.tB=0;return}sdtVerifier();if(!document.hidden&&sdtLa())sdtPresence(true)},SDT_BATT);
+}
+function sdtPresence(on){
+  var F=window.fbFns, db=window.fbDb, moi=sdtMoi();if(!F||!db||!moi)return;
+  if(on&&!SDT.doc)return;   // la salle n'existe pas encore : sdtCreer s'en charge
+  var m={};m['votes.'+moi]=on?{s:Date.now(),p:sdtPseudo(),o:SDT.ici.m?'m':'c'}:(F.deleteField?F.deleteField():null);
+  if(on)SDT.batT=Date.now();
+  try{Promise.resolve(F.updateDoc(F.doc(db,'posts',SDT_ID),m)).catch(function(){})}catch(_){}
+}
+function sdtPresents(){
+  var V=(SDT.doc&&SDT.doc.votes)||{}, lim=Date.now()-SDT_PRES, L=[];
+  Object.keys(V).forEach(function(u){var v=V[u];if(v&&Number(v.s)>=lim)L.push({uid:u,p:v.p||'',s:Number(v.s),o:v.o==='m'?'m':'c'})});
+  // moi d'abord quand j'y suis, puis les plus récents
+  var moi=sdtMoi();
+  return L.sort(function(a,b){return (b.uid===moi)-(a.uid===moi)||b.s-a.s});
+}
+// Le bloc du Mode Trading parti (la salle fermée, le bloc masqué) : il n'est plus là.
+function sdtVerifier(){
+  if(SDT.ici.m&&!(typeof MT!=='undefined'&&MT.ouvert&&SDT.els&&SDT.els.m&&SDT.els.m.isConnected))sdtIci('m',false);
+  if(SDT.ici.c&&!(typeof currentView!=='undefined'&&currentView==='commu'&&typeof soc!=='undefined'&&soc.onglet==='traders'&&SDT.els&&SDT.els.c&&SDT.els.c.isConnected))sdtIci('c',false);
+}
+// Plus rien à l'écran : l'écoute s'arrête si la Communauté n'est pas ouverte non plus.
+function sdtVeilleArret(){if(!(typeof currentView!=='undefined'&&currentView==='commu'))sdtTaire()}
+
+/* ═══ LA CHARPENTE (la même pour la Communauté, w = 'c', et le Mode Trading, w = 'm') ═══ */
+function sdtCharpente(w){
+  var cm=w==='c';
+  var form='<div class="sdt-form" id="sdt-'+w+'-form"></div>';
+  var disc='<section class="sdt-disc" aria-labelledby="sdt-'+w+'-dt">'
+      +(cm?'<header class="sdt-disc-h"><h3 id="sdt-'+w+'-dt">La discussion</h3><span class="sdt-pres" id="sdt-'+w+'-pres"></span></header>':'<h3 class="cm-sr" id="sdt-'+w+'-dt">La discussion de la salle des traders</h3>')
+      +'<div class="sdt-flux" id="sdt-'+w+'-flux" data-lx="non" data-carre role="log" aria-label="Les messages de la salle des traders" tabindex="0" onscroll="sdtDefile(\''+w+'\')"'
+        +' ondragover="sdtGlisse(event,\''+w+'\',1)" ondragleave="sdtGlisse(event,\''+w+'\',0)" ondrop="sdtDepose(event,\''+w+'\')"></div>'
+      +'<button type="button" class="sdt-neufs" id="sdt-'+w+'-neufs" hidden onclick="sdtEnBas(\''+w+'\',true)">'+sdtI('bas')+'<span>Nouveaux messages</span></button>'
+      +form
+    +'</section>';
+  if(!cm)return '<div class="sdt sdt-m" id="sdt-m" data-casse="non">'+disc+'</div>';
+  return '<section class="sdt sdt-c" id="sdt-c" data-casse="non" aria-labelledby="sdt-c-t">'
+    +'<header class="sdt-tete"><div class="sdt-tete-t"><span class="sdt-live"><i></i>Ouverte en permanence</span>'
+      +'<h2 id="sdt-c-t">La salle des traders</h2>'
+      +'<p>Discute du marché en direct avec les traders connectés, partage tes captures et tes vidéos pendant que tu trades. Elle est aussi dans le Mode Trading.</p></div>'
+      +'<button type="button" class="cm-btn sdt-vers-mt" onclick="sdtVersMT()">'+sdtI('trading')+'<span>Ouvrir le Mode Trading</span></button></header>'
+    +'<div class="sdt-g">'+disc
+      +'<aside class="sdt-cote" aria-labelledby="sdt-c-ct"><h3 id="sdt-c-ct">Connectés</h3><div id="sdt-c-liste" class="sdt-liste"></div>'
+        +'<p class="sdt-cote-n">Un trader est connecté quand il a la salle sous les yeux, ici ou dans le Mode Trading.</p></aside>'
+    +'</div>'
+    +'<p class="sdt-pied">Les messages sont ceux des traders, jamais un conseil de Minotor. Une capture ou une vidéo se partage avec toute la salle.</p>'
+  +'</section>';
+}
+// Poser la charpente dans un hôte (la rubrique ou le bloc) sans perdre ce qu'on écrivait.
+// La charpente est gardée (SDT.els) : un rendu de la Communauté (qui vide #soc-host) ou du bloc la repose telle quelle — le
+// message en cours, la pièce jointe, une vidéo lancée.
+function sdtPoser(hote,w){
+  SDT.els=SDT.els||{};
+  var el=SDT.els[w];
+  if(!el){
+    var t=document.createElement('div');t.innerHTML=sdtCharpente(w);el=t.firstChild;SDT.els[w]=el;sdtVue(w).bas=true;
+    var flux=el.querySelector('.sdt-flux');if(flux)flux.dataset.n='0';
+  }
+  if(el.parentNode!==hote){
+    var a=document.activeElement, dedans=a&&el.contains(a);
+    hote.innerHTML='';hote.appendChild(el);
+    if(dedans&&a.isConnected)try{a.focus({preventScroll:true})}catch(_){}
+    var f=el.querySelector('.sdt-flux');if(f&&sdtVue(w).bas)f.scrollTop=f.scrollHeight;
+  }
+  sdtFormMaj(w);sdtFluxMaj(w);sdtPresMaj();
+  return el;
+}
+
+/* ─── La rubrique de la Communauté ─── */
+function sdtRendre(h2){
+  var bar=document.getElementById('cmx-barre');
+  sdtPoser(h2,'c').style.setProperty('--sdt-haut',(bar&&bar.offsetHeight&&document.documentElement.classList.contains('cmx')?bar.offsetHeight+16:16)+'px');
+  sdtIci('c',true);
+  sdtLu();
+}
+function sdtOuvrir(){
+  if(typeof CMX!=='undefined'&&CMX.ouvert&&typeof cmxPanneau==='function')cmxPanneau('');
+  if(typeof MT!=='undefined'&&MT.ouvert&&typeof mtFermer==='function')mtFermer();
+  if(typeof currentView!=='undefined'&&currentView==='commu'){if(typeof socOnglet==='function')socOnglet('traders');else{soc.onglet='traders';renderCommu()}return}
+  soc.onglet='traders';switchView('commu');
+}
+function sdtVersMT(){if(typeof mtOuvrir==='function')mtOuvrir()}
+
+/* ─── Le bloc du Mode Trading (trading.js l'appelle comme les autres : mtB_salle) ─── */
+function mtB_salle(el,x){
+  if(!el)return;
+  sdtPoser(el,'m');
+  if(x&&!x.querySelector('.sdt-x'))x.innerHTML='<button type="button" class="sdt-x" onclick="sdtOuvrir()" aria-label="Les traders connectés : ouvrir la salle dans la Communauté" data-tip="Ouvrir la salle dans la Communauté"><span class="sdt-x-p" id="sdt-x-p" aria-hidden="true"></span><span class="sdt-x-n" id="sdt-x-n"></span></button>';
+  sdtIci('m',true);
+  sdtPresMaj();
+  if(!SDT.tM)SDT.tM=setInterval(function(){
+    if(typeof MT!=='undefined'&&MT.ouvert&&SDT.els&&SDT.els.m&&SDT.els.m.isConnected)return;
+    clearInterval(SDT.tM);SDT.tM=0;if(SDT.rec&&SDT.rec.w==='m')sdtFilmerStop();sdtIci('m',false);
+  },2000);
+}
+
+/* ═══ LES CONNECTÉS ═══ */
+function sdtPresMaj(){
+  // un signe de vie qui a pris du retard (un onglet resté caché) repart tout de suite
+  if(sdtLa()&&SDT.doc&&!document.hidden){var mv=((SDT.doc.votes||{})[sdtMoi()]);if((!mv||Date.now()-Number(mv.s||0)>SDT_BATT+5000)&&Date.now()-SDT.batT>5000)sdtPresence(true)}
+  var L=sdtPresents(), n=L.length;
+  var pile='<span class="cm-pile" aria-hidden="true">'+L.slice(0,4).map(function(x){return '<span class="cm-pile-a">'+sdtAv(x.uid,sdtNom(x.uid,x.p),false)+'</span>'}).join('')+'</span>';
+  var txt=n?sdtPl(n,'trader')+' connecté'+(n>1?'s':''):'Personne pour l’instant';
+  ['c','m'].forEach(function(w){
+    var z=document.getElementById('sdt-'+w+'-pres');if(!z)return;
+    var h=pile+'<b>'+txt+'</b>';if(z.innerHTML!==h)z.innerHTML=h;
+  });
+  var xn=document.getElementById('sdt-x-n');if(xn){var t=n?String(n)+' connecté'+(n>1?'s':''):'Personne';if(xn.textContent!==t)xn.textContent=t}
+  var xp=document.getElementById('sdt-x-p');if(xp){var hp=pile;if(xp.innerHTML!==hp)xp.innerHTML=hp}
+  var li=document.getElementById('sdt-c-liste');
+  if(li){
+    var moi=sdtMoi();
+    var h2=n?'<ul>'+L.map(function(x){return '<li>'+sdtAv(x.uid,sdtNom(x.uid,x.p))+'<span class="sdt-l-t"><b>'+sdtE(x.uid===moi?'Toi':sdtNom(x.uid,x.p))+'</b>'
+      +'<em>'+(x.o==='m'?sdtI('trading')+'Dans le Mode Trading':sdtI('commu')+'Dans la Communauté')+'</em></span></li>'}).join('')+'</ul>'
+      :'<p class="sdt-liste-v">Personne n’est connecté pour l’instant.</p>';
+    if(li.dataset.h!==h2){li.dataset.h=h2;li.innerHTML=h2}
+  }
+}
+
+/* ═══ LE CHAMP ═══ */
+function sdtFormsMaj(){sdtFormMaj('c');sdtFormMaj('m')}
+function sdtFormMaj(w){
+  var z=document.getElementById('sdt-'+w+'-form');if(!z)return;
+  var moi=sdtPseudo(), V=sdtVue(w), etat;
+  if(SDT.ko==='regle')etat='<p class="sdt-note ko" role="alert">Firestore refuse la salle à ton compte : la discussion se lit, elle ne s’écrit pas.</p>';
+  else if(!moi)etat='<p class="sdt-note">Choisis ton pseudo pour écrire dans la salle. <button type="button" class="cm-btn" onclick="sdtPseudoChoisir()">Choisir mon pseudo</button></p>';
+  var sig=JSON.stringify([SDT.ko==='regle',!!moi,sdtPeutEcran(),sdtPeutFilmer()]);
+  if(z.dataset.sig===sig){sdtPjMaj(w);return}
+  z.dataset.sig=sig;
+  if(etat){z.innerHTML=etat;return}
+  z.innerHTML='<div class="sdt-pj" id="sdt-'+w+'-pj" hidden></div>'
+    +'<form class="sdt-champ" onsubmit="event.preventDefault();sdtEnvoyer(\''+w+'\')">'
+      +'<div class="sdt-outils">'
+        +'<button type="button" class="sdt-o" onclick="sdtChoisir(\''+w+'\')" aria-label="Joindre une photo ou une vidéo" data-tip="Une photo ou une vidéo">'+sdtI('photo')+'</button>'
+        +(sdtPeutEcran()?'<button type="button" class="sdt-o" onclick="sdtCapture(\''+w+'\')" aria-label="Capturer mon écran" data-tip="Capture d’écran : ta plateforme, ton graphique">'+sdtI('ecran')+'</button>':'')
+        +(sdtPeutFilmer()?'<button type="button" class="sdt-o sdt-o-rec" id="sdt-'+w+'-rec" onclick="sdtFilmer(\''+w+'\')" aria-label="Filmer mon écran, '+SDT_ECRAN_S+' secondes au plus" data-tip="Filmer ton écran ('+SDT_ECRAN_S+' s au plus)">'+sdtI('rec')+'</button>':'')
+      +'</div>'
+      +'<label class="cm-sr" for="sdt-'+w+'-ta">Ton message dans la salle des traders</label>'
+      +'<textarea id="sdt-'+w+'-ta" rows="1" maxlength="'+SDT_MAX+'" autocomplete="off" enterkeyhint="send" placeholder="Écris à la salle…"'
+        +' oninput="sdtSaisie(\''+w+'\')" onkeydown="sdtTouche(event,\''+w+'\')" onpaste="sdtColle(event,\''+w+'\')"></textarea>'
+      +'<span class="sdt-cpt" id="sdt-'+w+'-cpt" aria-hidden="true"></span>'
+      +'<button type="submit" class="sdt-env" id="sdt-'+w+'-env" aria-label="Envoyer">'+sdtI('envoyer')+'</button>'
+    +'</form>'
+    +'<input type="file" id="sdt-'+w+'-f" accept="image/*,video/*" hidden tabindex="-1" aria-hidden="true" onchange="sdtFichier(\''+w+'\',this)"/>'
+    +'<p class="sdt-note" id="sdt-'+w+'-note" role="status" aria-live="polite"></p>';
+  sdtPjMaj(w);
+}
+function sdtPseudoChoisir(){
+  if(typeof MT!=='undefined'&&MT.ouvert&&typeof mtFermer==='function')mtFermer();
+  if(typeof CM!=='undefined')CM.presOuv=true;
+  if(typeof currentView!=='undefined'&&currentView==='commu'&&typeof socOnglet==='function'){socOnglet('classement');return}
+  soc.onglet='classement';switchView('commu');
+}
+function sdtNote(w,t){var V=sdtVue(w);V.note=t||'';var e=document.getElementById('sdt-'+w+'-note');if(e)e.textContent=V.note}
+function sdtSaisie(w){
+  var t=document.getElementById('sdt-'+w+'-ta'), c=document.getElementById('sdt-'+w+'-cpt');if(!t)return;
+  t.style.height='auto';t.style.height=Math.min(t.scrollHeight,120)+'px';
+  if(c){var r=SDT_MAX-t.value.length;c.textContent=r<=60?String(r):''}
+}
+// Entrée envoie, Maj + Entrée passe à la ligne ; Échap quitte le champ (puis ferme ce qui est autour).
+function sdtTouche(e,w){
+  if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();sdtEnvoyer(w)}
+}
+
+/* ═══ LES PIÈCES JOINTES : une photo, une vidéo, une capture de l'écran, l'écran filmé ═══ */
+function sdtChoisir(w){var f=document.getElementById('sdt-'+w+'-f');if(f){f.value='';f.click()}}
+function sdtFichier(w,inp){var f=inp&&inp.files&&inp.files[0];if(f)sdtJoindre(w,f)}
+function sdtColle(e,w){
+  var it=e.clipboardData&&e.clipboardData.items;if(!it)return;
+  for(var i=0;i<it.length;i++){if(it[i].kind==='file'&&/^(image|video)\//.test(it[i].type)){var f=it[i].getAsFile();if(f){e.preventDefault();sdtJoindre(w,f);return}}}
+}
+function sdtGlisse(e,w,on){
+  if(on&&!(e.dataTransfer&&[].some.call(e.dataTransfer.types||[],function(t){return t==='Files'})))return;
+  e.preventDefault();var f=document.getElementById('sdt-'+w+'-flux');if(f)f.classList.toggle('glisse',!!on);
+}
+function sdtDepose(e,w){
+  e.preventDefault();var f=document.getElementById('sdt-'+w+'-flux');if(f)f.classList.remove('glisse');
+  var x=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(x)sdtJoindre(w,x);
+}
+async function sdtJoindre(w,f){
+  if(!sdtPseudo()){sdtNote(w,'Choisis d’abord ton pseudo pour écrire dans la salle.');return}
+  var V=sdtVue(w);
+  if(V.envoi){sdtNote(w,'Un envoi est en cours.');return}
+  if(/^image\//.test(f.type)){
+    sdtNote(w,'Préparation de la photo…');
+    try{
+      var data=await cmCompresser(f,900000), d=await sdtDims(data);
+      V.pj={t:'img',data:data,w:d.w,h:d.h,nom:f.name||'Capture'};sdtNote(w,'');
+    }catch(e){V.pj=null;sdtNote(w,'Cette photo ne s’ouvre pas : '+String(e&&e.message||'format inconnu')+'.')}
+  }else if(/^video\//.test(f.type)){
+    if(f.size>SDT_VID_MAX){sdtNote(w,'Cette vidéo pèse '+sdtTaille(f.size)+' : 10 Mo au plus. Raccourcis-la, ou filme ton écran depuis la salle.');return}
+    sdtNote(w,'Préparation de la vidéo…');
+    try{
+      var I=await sdtVidInfo(f);
+      if(I.d>SDT_VID_S+.5){sdtNote(w,'Cette vidéo dure '+sdtDuree(I.d)+' : une minute au plus.');return}
+      V.pj={t:'vid',blob:f,mime:f.type||'video/mp4',w:I.w,h:I.h,d:I.d,ap:I.ap,o:f.size,nom:f.name||'Vidéo'};sdtNote(w,'');
+    }catch(e){V.pj=null;sdtNote(w,'Cette vidéo ne se lit pas dans ce navigateur. Essaie un fichier MP4.')}
+  }else{sdtNote(w,'Seules les photos et les vidéos se partagent dans la salle.');return}
+  sdtPjMaj(w);
+  var t=document.getElementById('sdt-'+w+'-ta');if(t)try{t.focus({preventScroll:true})}catch(_){}
+}
+function sdtDims(src){return new Promise(function(ok){var im=new Image();im.onload=function(){ok({w:im.naturalWidth,h:im.naturalHeight})};im.onerror=function(){ok({w:0,h:0})};im.src=src})}
+// La vidéo : sa taille, sa durée et une image d'aperçu (la première image, 480 px de large, moins de 60 000 caractères).
+function sdtVidInfo(blob,duree){
+  return new Promise(function(ok,ko){
+    var u=URL.createObjectURL(blob), v=document.createElement('video'), fini=false;
+    v.muted=true;v.playsInline=true;v.preload='auto';
+    var fin=function(r,e){if(fini)return;fini=true;clearTimeout(tm);URL.revokeObjectURL(u);if(e)ko(e);else ok(r)};
+    var tm=setTimeout(function(){fin(null,new Error('vidéo illisible'))},12000);
+    v.onerror=function(){fin(null,new Error('vidéo illisible'))};
+    v.onloadedmetadata=function(){
+      var d=isFinite(v.duration)?v.duration:(duree||0);
+      // une vidéo de l'écran (webm) n'a pas toujours de durée : on la lit au bout
+      if(!isFinite(v.duration)&&!duree){v.currentTime=1e7;v.ontimeupdate=function(){v.ontimeupdate=null;d=v.duration||0;v.currentTime=.1}}
+      else v.currentTime=Math.min(.1,d/2||0);
+      v.onseeked=function(){
+        if(!isFinite(v.duration)&&!duree&&!(d>0))return;
+        var W=v.videoWidth||640,H=v.videoHeight||360,k=Math.min(1,480/W),c=document.createElement('canvas');
+        c.width=Math.max(1,Math.round(W*k));c.height=Math.max(1,Math.round(H*k));
+        var ap='';try{var x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,c.width,c.height);x.drawImage(v,0,0,c.width,c.height);
+          for(var q=.72;q>.3;q-=.12){ap=c.toDataURL('image/jpeg',q);if(ap.length<SDT_AP_MAX)break}if(ap.length>=SDT_AP_MAX)ap=''}catch(_){ap=''}
+        fin({w:W,h:H,d:d||duree||0,ap:ap});
+      };
+    };
+    v.src=u;
+  });
+}
+function sdtPjRetirer(w){var V=sdtVue(w);if(V.envoi)return;V.pj=null;sdtPjMaj(w);sdtNote(w,'')}
+function sdtPjMaj(w){
+  var z=document.getElementById('sdt-'+w+'-pj');if(!z)return;
+  var V=sdtVue(w), P=V.pj, R=SDT.rec&&SDT.rec.w===w?SDT.rec:null, h='';
+  if(R)h='<div class="sdt-pj-c sdt-pj-rec" role="status"><span class="sdt-rec-pt" aria-hidden="true"></span><span class="sdt-pj-t"><b>Ton écran est filmé</b><em id="sdt-'+w+'-rect">'+sdtDuree(R.s)+' sur '+sdtDuree(SDT_ECRAN_S)+'</em></span>'
+    +'<button type="button" class="cm-btn sdt-pj-b" onclick="sdtFilmerStop()">'+sdtI('stop')+'<span>Arrêter</span></button></div>';
+  else if(P){
+    var vis=P.t==='img'?'<img src="'+P.data+'" alt="">':(P.ap?'<img src="'+P.ap+'" alt="">':'<span class="sdt-pj-v">'+sdtI('jouer')+'</span>');
+    var t=P.t==='img'?'Photo · '+(P.w&&P.h?P.w+' × '+P.h:'prête'):'Vidéo · '+sdtDuree(P.d)+' · '+sdtTaille(P.o||0);
+    h='<div class="sdt-pj-c"><span class="sdt-pj-i'+(P.t==='vid'?' vid':'')+'">'+vis+'</span><span class="sdt-pj-t"><b>'+sdtE(P.t==='img'?'Photo jointe':'Vidéo jointe')+'</b><em>'+sdtE(V.prog||t)+'</em>'
+      +(V.prog?'<i class="sdt-pj-barre"><i style="width:'+(V.pc||0)+'%"></i></i>':'')+'</span>'
+      +(V.envoi?'':'<button type="button" class="sdt-pj-x" onclick="sdtPjRetirer(\''+w+'\')" aria-label="Retirer la pièce jointe">'+sdtI('croix')+'</button>')+'</div>';
+  }
+  z.hidden=!h;if(z.dataset.h!==h){z.dataset.h=h;z.innerHTML=h}
+  var rb=document.getElementById('sdt-'+w+'-rec');if(rb){rb.classList.toggle('on',!!R);rb.setAttribute('aria-pressed',R?'true':'false')}
+}
+// Une capture de l'écran (ta plateforme, ton graphique) : le navigateur demande ce qu'on partage, une seule image est prise.
+async function sdtCapture(w){
+  if(!sdtPeutEcran())return;
+  var s=null;
+  try{
+    s=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:5},audio:false});
+    var v=document.createElement('video');v.muted=true;v.playsInline=true;v.srcObject=s;
+    await new Promise(function(ok,ko){v.onloadedmetadata=function(){v.play().then(ok,ok)};setTimeout(function(){ko(new Error('écran muet'))},8000)});
+    await new Promise(function(r){setTimeout(r,250)});
+    var c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);
+    var blob=await new Promise(function(r){c.toBlob(r,'image/png')});
+    s.getTracks().forEach(function(t){t.stop()});s=null;
+    if(blob)await sdtJoindre(w,new File([blob],'Capture d’écran.png',{type:'image/png'}));
+  }catch(e){
+    if(s)s.getTracks().forEach(function(t){t.stop()});
+    if(!(e&&(e.name==='NotAllowedError'||e.name==='AbortError')))sdtNote(w,'La capture n’a pas pu se faire. Tu peux coller une capture (Ctrl + V) dans le champ.');
+  }
+}
+// Filmer son écran : 30 s au plus, arrêté par « Arrêter », par le navigateur (« Arrêter le partage ») ou au bout du temps.
+async function sdtFilmer(w){
+  if(SDT.rec){sdtFilmerStop();return}
+  if(!sdtPeutFilmer())return;
+  if(!sdtPseudo()){sdtNote(w,'Choisis d’abord ton pseudo pour écrire dans la salle.');return}
+  var s;
+  try{s=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:15},audio:false})}
+  catch(e){if(!(e&&(e.name==='NotAllowedError'||e.name==='AbortError')))sdtNote(w,'Ton navigateur ne laisse pas filmer l’écran.');return}
+  var types=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm','video/mp4'], mime='';
+  for(var i=0;i<types.length;i++)if(MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(types[i])){mime=types[i];break}
+  var r;try{r=new MediaRecorder(s,mime?{mimeType:mime,videoBitsPerSecond:1200000}:{videoBitsPerSecond:1200000})}
+  catch(e){s.getTracks().forEach(function(t){t.stop()});sdtNote(w,'Ton navigateur ne sait pas filmer l’écran.');return}
+  var bouts=[], R={w:w,r:r,s:0,flux:s,t0:Date.now(),tm:0};SDT.rec=R;
+  r.ondataavailable=function(e){if(e.data&&e.data.size)bouts.push(e.data)};
+  r.onstop=async function(){
+    clearInterval(R.tm);s.getTracks().forEach(function(t){t.stop()});
+    var duree=(Date.now()-R.t0)/1000;SDT.rec=null;sdtPjMaj(w);
+    var blob=new Blob(bouts,{type:(r.mimeType||mime||'video/webm').split(';')[0]});
+    if(!blob.size){sdtNote(w,'La vidéo est vide.');return}
+    if(blob.size>SDT_VID_MAX){sdtNote(w,'La vidéo dépasse 10 Mo.');return}
+    try{var I=await sdtVidInfo(blob,duree);sdtVue(w).pj={t:'vid',blob:blob,mime:blob.type,w:I.w,h:I.h,d:I.d||duree,ap:I.ap,o:blob.size,nom:'Mon écran'};sdtNote(w,'')}
+    catch(e){sdtVue(w).pj={t:'vid',blob:blob,mime:blob.type,w:0,h:0,d:duree,ap:'',o:blob.size,nom:'Mon écran'}}
+    sdtPjMaj(w);var t=document.getElementById('sdt-'+w+'-ta');if(t)try{t.focus({preventScroll:true})}catch(_){}
+  };
+  s.getVideoTracks().forEach(function(t){t.onended=function(){if(SDT.rec===R)sdtFilmerStop()}});
+  r.start(1000);
+  R.tm=setInterval(function(){R.s=Math.min(SDT_ECRAN_S,Math.round((Date.now()-R.t0)/1000));var e=document.getElementById('sdt-'+w+'-rect');if(e)e.textContent=sdtDuree(R.s)+' sur '+sdtDuree(SDT_ECRAN_S);if(R.s>=SDT_ECRAN_S)sdtFilmerStop()},500);
+  sdtVue(w).pj=null;sdtPjMaj(w);sdtNote(w,'Ton écran est filmé : montre ton graphique, puis « Arrêter ».');
+}
+function sdtFilmerStop(){var R=SDT.rec;if(!R)return;try{if(R.r.state!=='inactive')R.r.stop()}catch(_){}}
+
+/* ═══ ENVOYER, RETIRER ═══ */
+function sdtB64(u8){var s='',k=0x8000;for(var i=0;i<u8.length;i+=k)s+=String.fromCharCode.apply(null,u8.subarray(i,i+k));return btoa(s)}
+async function sdtEnvoyer(w){
+  var t=document.getElementById('sdt-'+w+'-ta'), V=sdtVue(w);if(!t)return;
+  var tx=t.value.replace(/[ \t]+/g,' ').replace(/\n{3,}/g,'\n\n').trim().slice(0,SDT_MAX), P=V.pj;
+  if(!tx&&!P)return;
+  if(SDT.rec){sdtNote(w,'Arrête d’abord de filmer ton écran.');return}
+  if(V.envoi||Date.now()-SDT.dernier<SDT_PAUSE){sdtNote(w,'Un instant entre deux messages.');return}
+  var F=window.fbFns, db=window.fbDb, moi=sdtMoi();if(!F||!db||!moi)return;
+  if(!SDT.doc&&!SDT.cree)await sdtCreer();
+  V.envoi=true;SDT.dernier=Date.now();V.bas=true;sdtNote(w,'');
+  var cle='', n=0, m=null;
+  try{
+    if(P&&P.t==='img'){
+      cle=sdtCle();V.prog='Envoi de la photo…';V.pc=40;sdtPjMaj(w);
+      await F.setDoc(F.doc(db,'postImg',cle),{uid:moi,data:P.data});SDT.img[cle]=P.data;
+      m={t:'img',k:cle,w:P.w||0,h:P.h||0};
+    }else if(P&&P.t==='vid'){
+      cle=sdtCle();var u8=new Uint8Array(await P.blob.arrayBuffer());n=Math.ceil(u8.length/SDT_MORCEAU);
+      for(var i=0;i<n;i++){
+        V.prog='Envoi de la vidéo… '+Math.round(i/n*100)+' %';V.pc=Math.round(i/n*100);sdtPjMaj(w);
+        await F.setDoc(F.doc(db,'postImg',cle+'-v'+i),{uid:moi,data:sdtB64(u8.subarray(i*SDT_MORCEAU,(i+1)*SDT_MORCEAU)),i:i,n:n});
+      }
+      SDT.vid[cle]=URL.createObjectURL(P.blob);
+      m={t:'vid',k:cle,n:n,w:P.w||0,h:P.h||0,d:Math.round((P.d||0)*10)/10,mime:String(P.mime||'video/mp4').split(';')[0],o:P.o||0,ap:P.ap||''};
+    }
+    var doc={uid:moi,pseudo:sdtPseudo(),texte:tx,cree:Date.now()};if(m)doc.m=m;
+    t.value='';sdtSaisie(w);
+    await F.addDoc(F.collection(db,'posts',SDT_ID,'comments'),doc);
+    V.pj=null;V.prog='';V.pc=0;
+  }catch(err){
+    t.value=tx;sdtSaisie(w);V.prog='';V.pc=0;
+    // ce qui est parti d'un média resté sans message : on l'efface
+    if(cle){try{if(m&&m.t==='img'||(P&&P.t==='img'))await F.deleteDoc(F.doc(db,'postImg',cle));else for(var j=0;j<n;j++)await F.deleteDoc(F.doc(db,'postImg',cle+'-v'+j))}catch(_){}}
+    sdtNote(w,sdtRefus(err)?'Ton message n’est pas parti : Firestore l’a refusé.':'Ton message n’est pas parti : le réseau ne répond pas. Réessaie.');
+  }
+  V.envoi=false;sdtPjMaj(w);
+  if(!window.matchMedia||!matchMedia('(pointer:coarse)').matches)try{t.focus({preventScroll:true})}catch(_){}
+}
+async function sdtRetirer(id){
+  var M=SDT.msgs.filter(function(x){return x.id===id})[0];if(!M)return;
+  if(typeof jdConfirmer==='function'&&!await jdConfirmer({titre:'Retirer ce message ?',texte:M.m?'Il disparaît de la salle pour tout le monde, avec sa '+(M.m.t==='vid'?'vidéo':'photo')+'.':'Il disparaît de la salle pour tout le monde.',ok:'Retirer',danger:true}))return;
+  var F=window.fbFns, db=window.fbDb;if(!F||!db)return;
+  try{await F.deleteDoc(F.doc(db,'posts',SDT_ID,'comments',id))}
+  catch(e){if(typeof jdAlerte==='function')jdAlerte({titre:'Message non retiré',texte:sdtRefus(e)?'Firestore a refusé de le retirer.':'Le réseau ne répond pas.',type:'err'});return}
+  var m=M.m;if(m&&m.k){try{if(m.t==='img')await F.deleteDoc(F.doc(db,'postImg',m.k));else for(var i=0;i<(m.n||0);i++)await F.deleteDoc(F.doc(db,'postImg',m.k+'-v'+i))}catch(_){}}
+}
+
+/* ═══ LA DISCUSSION ═══ */
+function sdtFluxTous(){sdtFluxMaj('c');sdtFluxMaj('m')}
+function sdtJourTxt(ts){
+  var j=sdtJ(ts), auj=sdtJ(Date.now()), hier=sdtJ(Date.now()-864e5);
+  if(j===auj)return 'Aujourd’hui';if(j===hier)return 'Hier';
+  try{return new Date(ts).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',timeZone:'Europe/Paris'})}catch(_){return j}
+}
+function sdtMediaHTML(M,w){
+  var m=M.m;if(!m||!m.k)return '';
+  var nom=sdtNom(M.uid,M.pseudo), r=m.w&&m.h?' style="aspect-ratio:'+m.w+' / '+m.h+'"':'';
+  if(m.t==='img')return '<button type="button" class="sdt-md sdt-img"'+r+' onclick="sdtVoir(\''+sdtE(M.id)+'\')" aria-label="Agrandir la photo de '+sdtE(nom)+'">'
+    +'<img alt="" data-sdt-img="'+sdtE(m.k)+'"'+(SDT.img[m.k]?' src="'+SDT.img[m.k]+'"':'')+'/></button>';
+  if(m.t==='vid')return '<div class="sdt-md sdt-vid"'+r+' data-sdt-vid="'+sdtE(m.k)+'">'
+    +(m.ap?'<img alt="" src="'+m.ap+'"/>':'')
+    +'<button type="button" class="sdt-vid-b" onclick="sdtLire(\''+sdtE(M.id)+'\',this)" aria-label="Lire la vidéo de '+sdtE(nom)+', '+sdtDuree(m.d)+'">'+sdtI('jouer')+'</button>'
+    +'<em class="sdt-vid-d">'+sdtDuree(m.d)+'</em></div>';
+  return '';
+}
+function sdtMsgHTML(M,w,adm,moi){
+  var mien=M.uid===moi, nom=mien?'Toi':sdtNom(M.uid,M.pseudo), c=Number(M.cree)||0;
+  return '<span class="sdt-m-a">'+sdtAv(M.uid,M.pseudo||'?',w==='m'?false:undefined)+'</span>'
+    +'<div class="sdt-m-c"><span class="sdt-m-h"><b>'+sdtE(nom)+'</b><time datetime="'+new Date(c).toISOString()+'">'+sdtE(sdtHM(c))+'</time></span>'
+      +(M.texte?'<p>'+sdtE(String(M.texte).slice(0,SDT_MAX))+'</p>':'')+sdtMediaHTML(M,w)+'</div>'
+    +((mien||adm)&&SDT.ko!=='regle'?'<button type="button" class="sdt-m-x" onclick="sdtRetirer(\''+sdtE(M.id)+'\')" aria-label="Retirer ce message">'+sdtI('croix')+'</button>':'');
+}
+// La discussion se met à jour message par message : un message déjà là ne se redessine pas (une vidéo lancée continue).
+function sdtFluxMaj(w){
+  var f=document.getElementById('sdt-'+w+'-flux');if(!f)return;
+  var moi=sdtMoi(), adm=sdtAdmin(), V=sdtVue(w), vide='';
+  if(SDT.msgKo==='regle')vide='<p class="sdt-vide ko" role="alert">'+sdtI('cadenas')+'<span>Les messages de la salle ne se lisent pas : Firestore refuse leur lecture.</span></p>';
+  else if(!SDT.msgsVus)vide='<div class="sdt-sq" aria-hidden="true"><i></i><i></i><i></i></div>';
+  else if(!SDT.msgs.length)vide='<p class="sdt-vide">'+sdtI('bulle')+'<span>Personne n’a encore écrit. Dis bonjour à la salle : tes captures et tes vidéos aussi sont les bienvenues.</span></p>';
+  if(vide){if(f.dataset.vide!==vide){f.dataset.vide=vide;f.innerHTML=vide}f.dataset.n='0';return}
+  if(f.dataset.vide){f.dataset.vide='';f.innerHTML=''}
+  // l'ordre voulu : un séparateur par jour, puis les messages
+  var veut=[], jour='', avant='', avantT=0;
+  SDT.msgs.forEach(function(M){
+    var c=Number(M.cree)||0, j=sdtJ(c);
+    if(j!==jour){jour=j;veut.push({k:'j-'+j,j:c});avant=''}
+    var suite=avant===M.uid&&c-avantT<5*60e3;avant=M.uid;avantT=c;
+    veut.push({k:'m-'+M.id,M:M,suite:suite});
+  });
+  var n0=f.querySelectorAll('.sdt-msg').length, bas=V.bas, cles={};
+  veut.forEach(function(x){cles[x.k]=1});
+  [].slice.call(f.children).forEach(function(el){if(!cles[el.dataset.k])el.remove()});
+  var prec=null;
+  veut.forEach(function(x){
+    var el=f.querySelector('[data-k="'+x.k+'"]');
+    if(!el){
+      el=document.createElement('div');el.dataset.k=x.k;
+      if(x.j){el.className='sdt-jour';el.setAttribute('role','separator');el.innerHTML='<span>'+sdtE(sdtJourTxt(x.j))+'</span>'}
+      else{el.className='sdt-msg'+(x.M.uid===moi?' moi':'')+(x.M.m?' a-md':'');el.innerHTML=sdtMsgHTML(x.M,w,adm,moi)}
+    }else if(x.M){
+      // un message dont le texte a changé (rare) ou dont le droit de le retirer change : on le redessine
+      var sig=(x.M.texte||'')+'|'+(adm?1:0)+'|'+(SDT.ko==='regle'?1:0);
+      if(el.dataset.sig&&el.dataset.sig!==sig&&!el.querySelector('video'))el.innerHTML=sdtMsgHTML(x.M,w,adm,moi);
+    }
+    if(x.M){el.dataset.sig=(x.M.texte||'')+'|'+(adm?1:0)+'|'+(SDT.ko==='regle'?1:0);el.classList.toggle('suite',!!x.suite)}
+    if(x.j){var tj=sdtJourTxt(x.j),sp=el.querySelector('span');if(sp&&sp.textContent!==tj)sp.textContent=tj}
+    var attendu=prec?prec.nextSibling:f.firstChild;
+    if(attendu!==el)f.insertBefore(el,attendu);
+    prec=el;
+  });
+  sdtImgsCharger(f);
+  var n=f.querySelectorAll('.sdt-msg').length;
+  if(bas)f.scrollTop=f.scrollHeight;
+  else if(n>n0&&f.dataset.n!=='0'){V.neufs+=n-n0;var b=document.getElementById('sdt-'+w+'-neufs');if(b){b.hidden=false;b.querySelector('span').textContent=V.neufs>1?V.neufs+' nouveaux messages':'1 nouveau message'}}
+  f.dataset.n=String(n);
+  if(bas)sdtLu();
+}
+function sdtDefile(w){
+  var f=document.getElementById('sdt-'+w+'-flux');if(!f)return;var V=sdtVue(w);
+  V.bas=f.scrollHeight-f.scrollTop-f.clientHeight<48;
+  if(V.bas){V.neufs=0;var b=document.getElementById('sdt-'+w+'-neufs');if(b)b.hidden=true;sdtLu()}
+}
+function sdtEnBas(w,focus){
+  var f=document.getElementById('sdt-'+w+'-flux');if(!f)return;var V=sdtVue(w);
+  f.scrollTop=f.scrollHeight;V.bas=true;V.neufs=0;var b=document.getElementById('sdt-'+w+'-neufs');if(b)b.hidden=true;
+  if(focus)try{f.focus({preventScroll:true})}catch(_){}
+  sdtLu();
+}
+// Une photo se lit quand son message paraît (une lecture par photo, gardée le temps de la visite).
+function sdtImgsCharger(f){
+  [].forEach.call(f.querySelectorAll('img[data-sdt-img]:not([src])'),function(im){
+    var k=im.getAttribute('data-sdt-img');
+    if(SDT.img[k]){im.src=SDT.img[k];return}
+    if(SDT.imgCh[k])return;SDT.imgCh[k]=1;
+    var F=window.fbFns, db=window.fbDb;if(!F||!db)return;
+    Promise.resolve(F.getDoc(F.doc(db,'postImg',k))).then(function(s){
+      var d=s&&s.exists&&s.exists()?s.data():null;
+      if(d&&d.data){SDT.img[k]=d.data;document.querySelectorAll('img[data-sdt-img="'+k+'"]').forEach(function(x){x.src=d.data})}
+      else document.querySelectorAll('img[data-sdt-img="'+k+'"]').forEach(function(x){var b=x.closest('.sdt-md');if(b){b.classList.add('ko');b.innerHTML='<span>Photo indisponible</span>'}});
+    }).catch(function(){SDT.imgCh[k]=0});
+  });
+}
+// Une vidéo se lit quand on la lance : ses morceaux, puis le lecteur du navigateur (ses commandes : lire, le son, le plein écran).
+async function sdtLire(id,b){
+  var M=SDT.msgs.filter(function(x){return x.id===id})[0], m=M&&M.m;if(!m||!m.k)return;
+  var boite=b&&b.closest('.sdt-vid');if(!boite)return;
+  var pose=function(u){
+    boite.innerHTML='<video controls playsinline autoplay src="'+u+'" aria-label="La vidéo de '+sdtE(sdtNom(M.uid,M.pseudo))+'"></video>';
+    var v=boite.querySelector('video');if(v)try{v.play().catch(function(){})}catch(_){}
+  };
+  if(SDT.vid[m.k]){pose(SDT.vid[m.k]);return}
+  if(SDT.vidCh[m.k])return;SDT.vidCh[m.k]=1;
+  var F=window.fbFns, db=window.fbDb;
+  b.disabled=true;b.innerHTML='<span class="sdt-vid-c">0 %</span>';
+  try{
+    var bouts=[];
+    for(var i=0;i<(m.n||0);i++){
+      var s=await F.getDoc(F.doc(db,'postImg',m.k+'-v'+i)), d=s&&s.exists&&s.exists()?s.data():null;
+      if(!d||!d.data)throw new Error('morceau manquant');
+      var bin=atob(d.data), u8=new Uint8Array(bin.length);for(var j=0;j<bin.length;j++)u8[j]=bin.charCodeAt(j);bouts.push(u8);
+      var c=b.querySelector('.sdt-vid-c');if(c)c.textContent=Math.round((i+1)/m.n*100)+' %';
+    }
+    var u=URL.createObjectURL(new Blob(bouts,{type:m.mime||'video/mp4'}));SDT.vid[m.k]=u;
+    document.querySelectorAll('.sdt-vid[data-sdt-vid="'+m.k+'"]').forEach(function(x){if(x!==boite){var bb=x.querySelector('.sdt-vid-b');if(bb){bb.disabled=false;bb.innerHTML=sdtI('jouer')}}});
+    pose(u);
+  }catch(e){
+    SDT.vidCh[m.k]=0;b.disabled=false;b.innerHTML=sdtI('jouer');
+    boite.classList.add('ko');var em=boite.querySelector('.sdt-vid-d');if(em)em.textContent='Vidéo indisponible';
+  }
+  SDT.vidCh[m.k]=0;
+}
+
+/* ═══ LA PHOTO EN GRAND ═══ */
+function sdtVoir(id){
+  var M=SDT.msgs.filter(function(x){return x.id===id})[0], m=M&&M.m;if(!m||!SDT.img[m.k])return;
+  sdtVoirFermer(true);
+  var o=document.createElement('div');o.id='sdt-lb';o.className='sdt-lb';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
+  o.setAttribute('aria-label','La photo de '+sdtNom(M.uid,M.pseudo));
+  o.innerHTML='<div class="sdt-lb-f" onclick="sdtVoirFermer()"></div><img src="'+SDT.img[m.k]+'" alt="La photo de '+sdtE(sdtNom(M.uid,M.pseudo))+'"/>'
+    +'<p class="sdt-lb-t"><b>'+sdtE(sdtNom(M.uid,M.pseudo))+'</b> · '+sdtE(sdtHM(Number(M.cree)||0))+(M.texte?' · '+sdtE(String(M.texte).slice(0,140)):'')+'</p>'
+    +'<button type="button" class="sdt-lb-x" onclick="sdtVoirFermer()" aria-label="Fermer">'+sdtI('croix')+'</button>';
+  SDT.lb={el:o,retour:document.activeElement};
+  document.body.appendChild(o);
+  var x=o.querySelector('.sdt-lb-x');if(x)try{x.focus({preventScroll:true})}catch(_){}
+}
+function sdtVoirFermer(vite){
+  var L=SDT.lb;if(!L)return false;SDT.lb=null;
+  if(L.el&&L.el.parentNode)L.el.parentNode.removeChild(L.el);
+  if(!vite&&L.retour&&L.retour.isConnected)try{L.retour.focus({preventScroll:true})}catch(_){}
+  return true;
+}
+
+/* ═══ LES NON LUS (l'onglet de la Communauté) ═══ */
+function sdtNonLus(){
+  var moi=sdtMoi();return SDT.msgs.filter(function(M){return M.uid!==moi&&(Number(M.cree)||0)>SDT.vu}).length;
+}
+function sdtLu(){
+  var dernier=SDT.msgs.length?Number(SDT.msgs[SDT.msgs.length-1].cree)||0:0;
+  var vue=(SDT.ici.c&&sdtVue('c').bas)||(SDT.ici.m&&sdtVue('m').bas);
+  if(!vue||dernier<=SDT.vu||document.hidden)return;
+  SDT.vu=dernier;try{localStorage.setItem('jd-sdt-vu',String(dernier))}catch(_){}
+  sdtNonLusMaj();
+}
+function sdtNonLusMaj(){
+  var b=document.querySelector('#cm-tabs button[data-t="traders"]');if(!b)return;
+  var n=SDT.ici.c?0:sdtNonLus(), em=b.querySelector('.cm-tab-n');
+  if(em){em.textContent=n>9?'9+':n||'';em.hidden=!n}
+  b.setAttribute('aria-label','La salle des traders'+(n?', '+sdtPl(n,'message')+' non lu'+(n>1?'s':''):''));
+}
+
+/* ═══ LES ENVELOPPES ═══ */
+(function(){
+  // L'onglet « La salle », juste après le Fil (la piste est posée une fois par cmMonter).
+  if(typeof cmTabsBoutons==='function'){var bT=cmTabsBoutons;cmTabsBoutons=function(){
+    var h=bT.apply(this,arguments);
+    var mien='<button type="button" role="tab" data-t="traders" onclick="socOnglet(\'traders\')" aria-label="La salle des traders">'+(typeof cmI==='function'?cmI('bulle'):'')
+      +'<span class="cm-tab-l">La salle</span><span class="cm-tab-c" aria-hidden="true">Salle</span><em class="cm-tab-n" hidden></em></button>';
+    var i=h.indexOf('data-t="explorer"');if(i<0)return h+mien;
+    var j=h.lastIndexOf('<button',i);return h.slice(0,j)+mien+h.slice(j);
+  }}
+  // La rubrique « traders » : le reste de renderCommu passe comme pour une autre rubrique, sans dessiner le Classement que la
+  // rubrique inconnue prendrait ; la salle se pose dans #soc-host.
+  if(typeof renderCommu==='function'){var bR=renderCommu;renderCommu=function(){
+    if(typeof soc==='undefined'||soc.onglet!=='traders'){
+      if(SDT.ici.c)sdtIci('c',false);
+      var r=bR.apply(this,arguments);if(typeof currentUser!=='undefined'&&currentUser)sdtEcouter();try{sdtNonLusMaj()}catch(_){}return r;
+    }
+    var cl=window.socClassementHTML;window.socClassementHTML=function(){return ''};
+    var r2;try{r2=bR.apply(this,arguments)}finally{window.socClassementHTML=cl}
+    var h2=document.getElementById('soc-host');
+    if(h2&&typeof currentUser!=='undefined'&&currentUser&&soc.erreur!=='permission-denied')try{sdtRendre(h2)}catch(e){console.error('salle des traders :',e)}
+    try{sdtNonLusMaj()}catch(_){}
+    return r2;
+  }}
+  // cmTabsMaj redessine les pastilles des onglets : celle de la salle aussi.
+  if(typeof cmTabsMaj==='function'){var bM=cmTabsMaj;cmTabsMaj=function(){var r=bM.apply(this,arguments);try{sdtNonLusMaj()}catch(_){}return r}}
+  // Quitter la Communauté : la rubrique n'est plus à l'écran ; l'écoute continue tant que le bloc du Mode Trading est là.
+  var bS=window.switchView;
+  if(typeof bS==='function')window.switchView=function(v){if(v!=='commu'){if(SDT.ici.c)sdtIci('c',false);if(!SDT.ici.m)sdtTaire()}return bS.apply(this,arguments)};
+  if(typeof logout==='function'){var bL=logout;logout=function(){sdtIci('c',false);sdtIci('m',false);sdtTaire();return bL.apply(this,arguments)}}
+  // Échap, avant tout le reste (window, en capture : avant le clavier du Mode Trading, posé sur document) : la photo en grand se
+  // ferme d'abord ; dans le champ de la salle du Mode Trading, on quitte le champ (le Mode Trading reste ouvert).
+  window.addEventListener('keydown',function(e){
+    if(e.key!=='Escape')return;
+    if(SDT.lb){e.preventDefault();e.stopPropagation();sdtVoirFermer();return}
+    var a=document.activeElement;
+    if(a&&a.closest&&a.closest('#sdt-m')&&/^(TEXTAREA|INPUT)$/.test(a.tagName)){e.preventDefault();e.stopPropagation();a.blur();var f=document.getElementById('sdt-m-flux');if(f)try{f.focus({preventScroll:true})}catch(_){}}
+  },true);
+  // Échap dans la rubrique (plein.js appelle cmmEchap) : le champ se quitte d'abord.
+  var bE=typeof cmmEchap==='function'?cmmEchap:null;
+  if(bE)cmmEchap=function(champ){
+    if(typeof currentView!=='undefined'&&currentView==='commu'&&typeof soc!=='undefined'&&soc.onglet==='traders'&&champ){
+      var a=document.activeElement;if(a&&a.closest&&a.closest('#sdt-c')){a.blur();var f=document.getElementById('sdt-c-flux');if(f)try{f.focus({preventScroll:true})}catch(_){}return true}
+    }
+    return bE.apply(this,arguments);
+  };
+  document.addEventListener('visibilitychange',function(){if(!document.hidden&&sdtLa()){sdtPresence(true);sdtLu()}});
+  window.addEventListener('pagehide',function(){if(sdtLa())sdtPresence(false)});
+  // L'adresse : #communaute/salle-des-traders (adresses.js : ADR_CM).
+  function adr(){
+    if(typeof ADR_CM==='object'&&ADR_CM&&!ADR_CM.traders)ADR_CM.traders='salle-des-traders';
+    if(typeof ADR_TITRES==='object'&&ADR_TITRES&&!ADR_TITRES['communaute/salle-des-traders'])ADR_TITRES['communaute/salle-des-traders']='Communauté, la salle des traders';
+  }
+  adr();if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',adr);else setTimeout(adr,0);
+})();
 /* ═════ Les adresses des sections (outils/adresses/adresses.js, préfixe adr, état ADR) ═════
    Demande de l'utilisateur, 26 octobre 2026 : « donner une adresse à chaque section, c'est important ». Chaque écran de
    l'appli a son adresse après le # (www.minotortrading.com/#statistiques, #compte/apex-50k, #guides/apex…) :
@@ -152908,7 +153784,7 @@ var ADR_VUES={home:'tableau-de-bord',risk:'discipline',riskday:'discipline',stat
   sim:'cycles',learning:'learning',commu:'communaute',admin:'admin'};
 var ADR_PHASES={challenge:'challenges',funded:'finances',live:'live',demo:'demo'};
 var ADR_LRN={biblio:'bibliotheque',dico:'dictionnaire',ent:'entrainement'};
-var ADR_CM={explorer:'explorer',pass:'pass',classement:'classement',comparer:'comparer',profil:'profil',messages:'messages'};
+var ADR_CM={traders:'salle-des-traders',explorer:'explorer',pass:'pass',classement:'classement',comparer:'comparer',profil:'profil',messages:'messages'};
 // Les onglets du Pass (PSU.onglet ; la saison garde l'adresse du Pass) et, dans la Néo-Agora, les pages du marché des traders
 // (PSU.ag2, seulement quand le marché existe ; la vitrine des dieux garde l'adresse de la Néo-Agora).
 var ADR_PS={defis:'defis',coffres:'coffres',agora:'agora',collection:'tresor',carte:'carte',succes:'succes',activite:'grand-livre'};
@@ -152919,7 +153795,7 @@ var ADR_TITRES={'tableau-de-bord':'Tableau de bord',challenges:'Challenges',fina
   comptabilite:'Comptabilité','comptabilite/mois':'Comptabilité, mois par mois','comptabilite/journal':'Comptabilité, le journal',
   'coffre-fort':'Coffre-fort',comparateur:'Comparateur',guides:'Les guides des prop firms',cycles:'Cycles',learning:'Learning',
   'learning/bibliotheque':'Learning, la bibliothèque','learning/dictionnaire':'Learning, le dictionnaire','learning/entrainement':'Learning, s’entraîner',
-  communaute:'Communauté','communaute/explorer':'Communauté, Explorer','communaute/pass':'Communauté, le Pass','communaute/classement':'Communauté, le Classement',
+  communaute:'Communauté','communaute/salle-des-traders':'Communauté, la salle des traders','communaute/explorer':'Communauté, Explorer','communaute/pass':'Communauté, le Pass','communaute/classement':'Communauté, le Classement',
   'communaute/comparer':'Communauté, Comparer','communaute/profil':'Communauté, mon profil','communaute/messages':'Communauté, les messages',
   'communaute/pass/defis':'Communauté, le Pass, les défis','communaute/pass/coffres':'Communauté, le Pass, les coffres',
   'communaute/pass/agora':'Communauté, le Pass, la Néo-Agora','communaute/pass/agora/marche':'Communauté, le Pass, le marché des traders',

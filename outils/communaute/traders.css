@@ -1,0 +1,194 @@
+/* ══════════════════════════════════════════════════════════════════════
+   LA SALLE DES TRADERS (outils/communaute/traders.js ; préfixe sdt) — la même discussion dans la Communauté (.sdt-c) et
+   dans un bloc du Mode Trading (.sdt-m). Les plaques de verre de la Communauté, la police d'Apple, les gris d'Apple ; l'or
+   pour « Envoyer » seul ; le point rouge du direct (le rouge des badges) et celui de l'écran filmé. Rien ne bouge.
+   ══════════════════════════════════════════════════════════════════════ */
+.sdt{--sdt-mu:rgba(235,235,245,.6);--sdt-mu2:rgba(235,235,245,.42);--sdt-ln:rgba(84,84,88,.45);--sdt-remp:rgba(118,118,128,.16);
+  --sdt-filet:rgba(255,255,255,.085);--sdt-tuile:#2C2C2E;--sdt-ecran:#0E0E10;--sdt-direct:#FF453A;
+  min-width:0;max-width:100%;color:#fff;font-family:var(--ap-font,-apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,system-ui,sans-serif)}
+.sdt svg{flex:none}
+.sdt svg.jd-sf,.sdt-lb svg.jd-sf{width:18px;height:18px}
+.sdt .cm-sr,.sdt-lb .cm-sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sdt-c{display:flex;flex-direction:column;gap:16px}
+
+/* ── La tête de la rubrique ── */
+.sdt-tete,.sdt-c .sdt-disc,.sdt-cote{min-width:0;border-radius:22px;background-color:var(--cm-teinte,rgba(20,20,22,.6));background-image:var(--cm-voile,none);border:1px solid var(--cm-filet,var(--sdt-filet));box-shadow:none}
+.sdt-tete{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:18px 20px}
+.sdt-tete-t{min-width:0;flex:1 1 360px}
+.sdt-live{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:var(--sdt-mu)}
+.sdt-live i{width:7px;height:7px;border-radius:50%;background:var(--sdt-direct)}
+.sdt-tete h2{margin:6px 0 4px;font-family:var(--ap-font-d,-apple-system,BlinkMacSystemFont,'SF Pro Display',Inter,system-ui,sans-serif);font-size:28px;line-height:1.1;font-weight:700;letter-spacing:-.025em;color:#fff}
+.sdt-tete p{margin:0;max-width:640px;font-size:14.5px;line-height:1.45;color:var(--sdt-mu)}
+.sdt-vers-mt{flex:none}
+.sdt-vers-mt svg{width:17px;height:17px}
+
+/* ── La discussion et la colonne des connectés ── */
+.sdt-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,320px);gap:16px;align-items:start;min-width:0}
+.sdt-c .sdt-disc{position:sticky;top:var(--sdt-haut,16px);display:flex;flex-direction:column;height:clamp(460px,calc(100vh - var(--sdt-haut,16px) - 32px),920px);padding:16px 18px 14px}
+.sdt-disc-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 10px}
+.sdt-disc-h h3,.sdt-cote h3{margin:0;font-family:var(--ap-font-d,-apple-system,BlinkMacSystemFont,'SF Pro Display',Inter,system-ui,sans-serif);font-size:17px;font-weight:700;letter-spacing:-.02em;color:#fff}
+.sdt-pres{display:inline-flex;align-items:center;gap:8px;min-width:0;font-size:12.5px;color:var(--sdt-mu)}
+.sdt-pres .cm-pile{margin:0}
+.sdt-pres b{font-weight:600;color:rgba(235,235,245,.86);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sdt-cote{position:sticky;top:var(--sdt-haut,16px);padding:16px 18px}
+.sdt-liste ul{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:2px;max-height:min(52vh,520px);overflow-y:auto}
+.sdt-liste li{display:flex;align-items:center;gap:10px;min-width:0;padding:6px 4px;border-radius:12px}
+.sdt-liste li .cm-av{width:32px;height:32px;font-size:11px}
+.sdt-l-t{display:flex;flex-direction:column;min-width:0}
+.sdt-l-t b{font-size:14px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sdt-l-t em{display:inline-flex;align-items:center;gap:5px;font-style:normal;font-size:12px;color:var(--sdt-mu)}
+.sdt-l-t em svg,.sdt-l-t em svg.jd-sf{width:13px;height:13px;color:var(--sdt-mu2)}
+.sdt-liste-v{margin:12px 0 0;font-size:13.5px;color:var(--sdt-mu)}
+.sdt-cote-n{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--sdt-ln);font-size:12.5px;line-height:1.45;color:var(--sdt-mu2)}
+.sdt-pied{margin:0;font-size:12.5px;line-height:1.45;color:var(--sdt-mu2)}
+
+/* ── Les messages ── */
+.sdt-flux{position:relative;flex:1 1 auto;min-height:120px;overflow-y:auto;overscroll-behavior:contain;margin:0 -8px;padding:4px 8px;display:flex;flex-direction:column;gap:1px;outline:none;border-radius:12px;border:2px dashed transparent}
+.sdt-flux>:first-child{margin-top:auto}
+/* l'anneau du focus à l'intérieur de la liste : dehors, le bloc du Mode Trading le couperait */
+.sdt-flux:focus-visible,html.v2 .sdt .sdt-flux:focus-visible{outline:2px solid rgba(255,255,255,.6)!important;outline-offset:-2px!important}
+.sdt-flux.glisse{border-color:rgba(235,235,245,.35);background:rgba(255,255,255,.03)}
+.sdt-jour{display:flex;align-items:center;gap:10px;margin:12px 0 6px;font-size:12px;font-weight:600;color:var(--sdt-mu2)}
+.sdt-jour::before,.sdt-jour::after{content:'';flex:1 1 auto;height:1px;background:var(--sdt-ln)}
+.sdt-msg{position:relative;display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:9px;padding:7px 4px 5px;border-radius:12px}
+.sdt-msg:hover{background:rgba(255,255,255,.035)}
+.sdt-msg.suite{padding-top:1px}
+.sdt-msg.suite .sdt-m-h{display:none}
+.sdt-msg.suite .sdt-m-a{visibility:hidden;height:0}
+.sdt-m-a .cm-av,.sdt-m-a .cm-av.xs{width:30px;height:30px;font-size:11px}
+.sdt-m-c{min-width:0}
+.sdt-m-h{display:flex;align-items:baseline;gap:8px;min-width:0}
+.sdt-m-h b{font-size:13.5px;font-weight:650;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sdt-m-h time{flex:none;font-size:11.5px;color:var(--sdt-mu2);font-variant-numeric:tabular-nums}
+.sdt-m-c p{margin:1px 0 0;font-size:14.5px;line-height:1.42;color:rgba(235,235,245,.94);overflow-wrap:anywhere;white-space:pre-wrap}
+.sdt-m-x{all:unset;box-sizing:border-box;align-self:start;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;color:var(--sdt-mu);opacity:0;cursor:pointer}
+.sdt-msg:hover .sdt-m-x,.sdt-m-x:focus-visible{opacity:1}
+.sdt-m-x:hover{background:rgba(255,255,255,.1);color:#fff}
+.sdt-m-x:focus-visible{outline:2px solid rgba(255,255,255,.7);outline-offset:1px}
+.sdt-m-x svg,.sdt-m-x svg.jd-sf{width:14px;height:14px}
+@media (hover:none){.sdt-m-x{opacity:1}}
+
+/* ── Une photo, une vidéo ── */
+.sdt-md{position:relative;display:block;width:min(100%,380px);max-height:300px;margin:6px 0 2px;border-radius:14px;overflow:hidden;background:var(--sdt-ecran);border:1px solid var(--sdt-filet);aspect-ratio:16 / 10}
+button.sdt-md{all:unset;box-sizing:border-box;position:relative;display:block;width:min(100%,380px);max-height:300px;margin:6px 0 2px;border-radius:14px;overflow:hidden;background:var(--sdt-ecran);border:1px solid var(--sdt-filet);cursor:zoom-in}
+button.sdt-md:focus-visible{outline:2px solid rgba(255,255,255,.75);outline-offset:2px}
+.sdt-md img{display:block;width:100%;height:100%;max-height:300px;object-fit:contain}
+.sdt-md video{display:block;width:100%;height:100%;max-height:300px;background:#000}
+.sdt-md.ko{display:grid;place-items:center;aspect-ratio:auto;height:64px;font-size:12.5px;color:var(--sdt-mu)}
+.sdt-vid img{filter:brightness(.82)}
+.sdt-vid-b{all:unset;box-sizing:border-box;position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;display:grid;place-items:center;border-radius:50%;
+  color:#fff;background:rgba(28,28,30,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.18);cursor:pointer}
+.sdt-vid-b:hover{background:rgba(58,58,60,.82)}
+.sdt-vid-b:focus-visible{outline:2px solid rgba(255,255,255,.8);outline-offset:2px}
+.sdt-vid-b svg,.sdt-vid-b svg.jd-sf{width:22px;height:22px;margin-left:3px}
+.sdt-vid-c{font-size:12.5px;font-weight:650;font-variant-numeric:tabular-nums}
+.sdt-vid-d{position:absolute;right:8px;bottom:8px;padding:2px 8px;border-radius:999px;font-style:normal;font-size:11.5px;font-weight:600;color:#fff;background:rgba(28,28,30,.72);font-variant-numeric:tabular-nums}
+.sdt-vid.ko .sdt-vid-d{left:8px;right:auto}
+
+/* ── Vide, chargement, nouveaux messages ── */
+.sdt-vide{display:flex;align-items:center;gap:10px;margin:auto 0;padding:14px;font-size:13.5px;line-height:1.45;color:var(--sdt-mu)}
+.sdt-vide svg,.sdt-vide svg.jd-sf{width:20px;height:20px;color:#AEAEB2}
+.sdt-sq{display:flex;flex-direction:column;gap:12px;margin-top:auto;padding:8px 4px}
+.sdt-sq i{display:block;height:34px;border-radius:12px;background:rgba(255,255,255,.05)}
+.sdt-sq i:nth-child(2){width:70%}.sdt-sq i:nth-child(3){width:46%}
+.sdt-neufs{all:unset;box-sizing:border-box;align-self:center;display:inline-flex;align-items:center;gap:6px;height:32px;margin:6px 0 0;padding:0 14px;border-radius:999px;background:#5C5C61;color:#fff;font-size:12.5px;font-weight:600;cursor:pointer}
+.sdt-neufs[hidden]{display:none}
+.sdt-neufs svg,.sdt-neufs svg.jd-sf{width:14px;height:14px}
+.sdt-neufs:focus-visible{outline:2px solid rgba(255,255,255,.75);outline-offset:2px}
+
+/* ── Le champ ── */
+.sdt-form{margin-top:10px}
+.sdt-champ{display:flex;align-items:flex-end;gap:4px;padding:4px;border-radius:22px;background:var(--sdt-remp);border:1px solid var(--sdt-filet)}
+.sdt-champ:focus-within{border-color:rgba(255,255,255,.32)}
+.sdt-outils{display:flex;align-items:center;gap:0;flex:none}
+.sdt-o{all:unset;box-sizing:border-box;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;color:#AEAEB2;cursor:pointer}
+.sdt-o:hover{background:rgba(255,255,255,.08);color:#fff}
+.sdt-o:focus-visible{outline:2px solid rgba(255,255,255,.75);outline-offset:1px}
+.sdt-o svg,.sdt-o svg.jd-sf{width:19px;height:19px}
+.sdt-o-rec.on{color:var(--sdt-direct)}
+.sdt-champ textarea,html.v2 .sdt-champ textarea,html.v2 #view-commu .sdt-champ textarea,html.v2 #mt .sdt-champ textarea{flex:1 1 auto;min-width:0;height:36px;min-height:36px;max-height:120px;margin:0;padding:8px 6px!important;resize:none;
+  border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;outline:none;color:#fff;font:inherit;font-size:15px;line-height:20px;overflow-y:auto}
+/* les champs du site ont un creux et un fond plus forts que tout : retirés ici (même astuce que les salles de marché) */
+html.v2 :is(.sdt-champ textarea,#sdtc#sdtc#sdtc#sdtc#sdtc){background:transparent!important;background-color:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+/* le champ entier s'allume (:focus-within) : pas d'anneau carré en plus autour du texte */
+html.v2 :is(.sdt-champ textarea,#sdtc#sdtc#sdtc#sdtc#sdtc):focus{outline:none!important}
+.sdt-champ textarea::placeholder{color:var(--sdt-mu2)}
+.sdt-cpt{flex:none;align-self:center;font-size:11.5px;color:var(--sdt-mu2);font-variant-numeric:tabular-nums}
+.sdt-cpt:empty{display:none}
+.sdt-env{all:unset;box-sizing:border-box;flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;cursor:pointer;
+  color:var(--ov-txt,#F1DB94);background:var(--ov-fond,rgba(212,175,55,.2))}
+.sdt-env:hover{color:var(--ov-txt-h,#FBEBB8);background:var(--ov-fond-h,rgba(212,175,55,.28))}
+.sdt-env:focus-visible{outline:2px solid rgba(255,255,255,.75);outline-offset:1px}
+.sdt-env svg,.sdt-env svg.jd-sf{width:18px;height:18px}
+.sdt-note{margin:8px 4px 0;font-size:13px;line-height:1.4;color:var(--sdt-mu)}
+.sdt-note:empty{display:none}
+.sdt-note.ko{color:#fff}
+.sdt-note .cm-btn{margin-left:6px;height:32px}
+
+/* ── La pièce jointe (et l'écran filmé) ── */
+.sdt-pj{margin:0 0 8px}
+.sdt-pj[hidden]{display:none}
+.sdt-pj-c{display:flex;align-items:center;gap:12px;padding:8px 8px 8px 8px;border-radius:16px;background:var(--sdt-tuile)}
+.sdt-pj-i{position:relative;flex:none;width:52px;height:52px;border-radius:10px;overflow:hidden;background:#000;display:grid;place-items:center}
+.sdt-pj-i img{width:100%;height:100%;object-fit:cover}
+.sdt-pj-i.vid::after{content:'';position:absolute;inset:0;background:rgba(0,0,0,.25)}
+.sdt-pj-v svg,.sdt-pj-v svg.jd-sf{width:18px;height:18px;color:#fff}
+.sdt-pj-t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.sdt-pj-t b{font-size:13.5px;font-weight:650;color:#fff}
+.sdt-pj-t em{font-style:normal;font-size:12.5px;color:var(--sdt-mu);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sdt-pj-barre{display:block;height:4px;margin-top:4px;border-radius:2px;background:#3A3A3C;overflow:hidden}
+.sdt-pj-barre>i{display:block;height:100%;background:#AEAEB2}
+.sdt-pj-x{all:unset;box-sizing:border-box;flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;color:var(--sdt-mu);cursor:pointer}
+.sdt-pj-x:hover{background:rgba(255,255,255,.1);color:#fff}
+.sdt-pj-x:focus-visible{outline:2px solid rgba(255,255,255,.75);outline-offset:1px}
+.sdt-pj-x svg,.sdt-pj-x svg.jd-sf{width:14px;height:14px}
+.sdt-pj-rec .sdt-rec-pt{flex:none;width:12px;height:12px;margin:0 6px;border-radius:50%;background:var(--sdt-direct)}
+.sdt-pj-b{flex:none;height:32px}
+.sdt-pj-b svg,.sdt-pj-b svg.jd-sf{width:14px;height:14px}
+
+/* ── La photo en grand ── */
+.sdt-lb{position:fixed;inset:0;z-index:2600;display:grid;place-items:center;padding:56px 16px 64px}
+.sdt-lb-f{position:absolute;inset:0;background:rgba(0,0,0,.88);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.sdt-lb img{position:relative;max-width:min(96vw,1600px);max-height:calc(100vh - 140px);object-fit:contain;border-radius:12px}
+.sdt-lb-t{position:absolute;left:16px;right:16px;bottom:20px;margin:0;text-align:center;font-size:13.5px;color:rgba(235,235,245,.8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sdt-lb-t b{color:#fff}
+.sdt-lb-x{all:unset;box-sizing:border-box;position:absolute;top:14px;right:14px;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:#fff;background:rgba(58,58,60,.8);cursor:pointer}
+.sdt-lb-x:hover{background:rgba(86,86,90,.9)}
+.sdt-lb-x:focus-visible{outline:2px solid #fff;outline-offset:2px}
+
+/* ── Le bloc du Mode Trading ── */
+#mt .sdt-m{display:flex;flex-direction:column;min-height:0;font-family:inherit}
+#mt .sdt-m .sdt-disc{display:flex;flex-direction:column;min-height:0}
+#mt .sdt-m .sdt-flux{height:340px;flex:none}
+.mt-plan:not(.pile)>.mt-b-salle.fixe>.mt-b-c{overflow:hidden;display:flex;flex-direction:column}
+.mt-plan:not(.pile)>.mt-b-salle.fixe .sdt-m,.mt-plan:not(.pile)>.mt-b-salle.fixe .sdt-m .sdt-disc{flex:1 1 auto;min-height:0}
+.mt-plan:not(.pile)>.mt-b-salle.fixe .sdt-m .sdt-flux{flex:1 1 auto;height:auto;min-height:80px}
+#mt .sdt-x{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;
+  color:var(--mt-ct,#fff);border:1px solid color-mix(in srgb,var(--mt-c,#fff) 40%,transparent);background:color-mix(in srgb,var(--mt-c,#fff) 10%,transparent);white-space:nowrap}
+#mt .sdt-x:hover{background:color-mix(in srgb,var(--mt-c,#fff) 18%,transparent)}
+#mt .sdt-x:focus-visible{outline:2px solid rgba(255,255,255,.75);outline-offset:2px}
+#mt .sdt-x-n:empty::before{content:'La salle'}
+#mt .sdt-x{gap:6px;padding-left:4px}
+#mt .sdt-x-p .cm-pile{margin:0}
+#mt .sdt-x-p .cm-pile .cm-av.xs{width:18px;height:18px;font-size:7px}
+#mt .sdt-x-p .cm-pile-a+.cm-pile-a{margin-left:-6px}
+#mt .sdt-x-p:empty{display:none}
+#mt .sdt-m .sdt-md,#mt .sdt-m button.sdt-md{width:min(100%,320px);max-height:240px}
+#mt .sdt-m .sdt-md img,#mt .sdt-m .sdt-md video{max-height:240px}
+
+/* ── Au téléphone ── */
+@media (max-width:1000px){
+  .sdt-g{grid-template-columns:minmax(0,1fr)}
+  .sdt-cote{display:none}
+}
+@media (max-width:640px){
+  .sdt-tete{padding:16px}
+  .sdt-tete h2{font-size:24px}
+  .sdt-vers-mt{width:100%;height:40px}
+  .sdt-c .sdt-disc{position:static;height:calc(100svh - 170px);min-height:420px;padding:12px 12px 10px;border-radius:18px}
+  .sdt-m-x,.sdt-pj-x{width:40px;height:40px}
+  .sdt-o,.sdt-env{width:40px;height:40px}
+  .sdt-champ textarea{height:40px;min-height:40px;padding:10px 6px!important}
+  .sdt-neufs{height:40px}
+}
+@media (pointer:coarse){.sdt-o,.sdt-env,.sdt-m-x{min-width:40px;min-height:40px}}

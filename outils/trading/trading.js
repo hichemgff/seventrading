@@ -48,7 +48,10 @@ var MT_BLOCS={
   fed:{t:'La Fed',s:'La prochaine réunion, d’après les contrats fed funds',n:'La Fed',i:'banque',c:'#A96A82',cp:68},
   oblig:{t:'Les obligations US',s:'Rendements du Trésor américain',n:'Les obligations',i:'obligation',c:'#9E7E60',cp:60},
   lourds:{t:'Les poids lourds du Nasdaq',s:'Près de la moitié du Nasdaq 100',n:'Les poids lourds',i:'lourds',c:'#4F76E2',cp:68},
-  carte:{t:'La carte thermique du Nasdaq 100',s:'Par secteur, taille = capitalisation',n:'La carte',i:'grille',c:'#8990A3',cp:54}
+  carte:{t:'La carte thermique du Nasdaq 100',s:'Par secteur, taille = capitalisation',n:'La carte',i:'grille',c:'#8990A3',cp:54},
+  // La salle des traders (outils/communaute/traders.js, mtB_salle) : la discussion en direct de la Communauté, ses photos et
+  // ses vidéos, dans la salle (6 novembre 2026). Indigo #9888FC : OKLab ≥ 0,11 de tous les blocs, contour 3,1:1 à 50 %.
+  salle:{t:'La salle des traders',s:'Discute du marché avec les traders connectés',n:'La salle',i:'bulle',c:'#9888FC',cp:50}
 };
 /* Ce qu'il faut savoir d'un bloc : un bloc fixe (MT_BLOCS) ou un élément ajouté depuis la bibliothèque (biblio.js,
    mtBibInfo : titre, sous-titre, icône, couleur de sa catégorie). */
@@ -64,9 +67,9 @@ function mtCouleur(b){var B=mtBlocInfo(b);return B?'--mt-c:'+B.c+';--mt-cp:'+B.c
    en bas de chaque format. */
 var MT_U=8,MT_G=16,MT_MINW=3,MT_MINH=12;
 var MT_DEF={
-  mur:{blocs:[['briefing',0,0,12],['chrono',0,1,4],['comptes',4,1,4],['fil',8,1,4],['niveaux',0,2,4],['discipline',4,2,4],['oblig',8,2,4],['mouvement',0,3,4],['lourds',4,3,4],['fed',8,3,4],['carte',4,4,4]]
-    .map(function(a){return {b:a[0],x:a[1],y:a[2],w:a[3],h:30,auto:true}}),caches:[]},
-  colonne:{blocs:['chrono','briefing','comptes','discipline','fil','oblig','fed','niveaux','mouvement','lourds','carte'].map(function(b,i){return {b:b,x:0,y:i,w:1,h:30,auto:true}}),caches:['lourds','carte']}
+  mur:{blocs:[['briefing',0,0,12],['chrono',0,1,4],['comptes',4,1,4],['fil',8,1,4],['niveaux',0,2,4],['discipline',4,2,4],['oblig',8,2,4],['mouvement',0,3,4],['lourds',4,3,4],['fed',8,3,4],['carte',4,4,4],['salle',0,4,4,66,false]]
+    .map(function(a){return {b:a[0],x:a[1],y:a[2],w:a[3],h:a[4]||30,auto:a[5]!==false}}),caches:[]},
+  colonne:{blocs:['chrono','briefing','comptes','discipline','fil','salle','oblig','fed','niveaux','mouvement','lourds','carte'].map(function(b,i){return {b:b,x:0,y:i,w:1,h:b==='salle'?66:30,auto:b!=='salle'}}),caches:['lourds','carte']}
 };
 var MT_ICO={
   soleil:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
@@ -74,6 +77,7 @@ var MT_ICO={
   comptes:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/>',
   bouclier:'<path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/>',
   fil:'<path d="M4 6h16M4 12h16M4 18h10"/>',
+  bulle:'<path d="M4 5.5h16v10.5H10l-6 4.5z"/>',
   trad:'<path d="M3 5h9M7.5 3v2M5 5c.8 3.2 3 5.6 6.5 7M10 5c-.7 3-2.9 5.6-6.5 7.2M13 21l4-9 4 9M14.4 18h5.2"/>',
   niveaux:'<path d="M4 6h16M4 12h10M4 18h16"/><path d="M18 10l2 2-2 2"/>',
   vague:'<path d="M2 12c2.5-5 5-5 7.5 0s5 5 7.5 0 3.5-3 5-2"/><path d="M2 18h20" opacity=".4"/>',
@@ -157,7 +161,7 @@ function mtDispoPropre(d,f,inst){
     o.blocs.push({b:x.b,x:Math.max(0,Math.min(n-w,Math.round(+x.x)||0)),y:Math.max(0,+x.y||0),w:w,h:Math.max(MT_MINH,Math.round(+x.h)||30),auto:x.auto!==false});
   });
   Object.keys(MT_BLOCS).forEach(function(b){if(vus[b])return;vus[b]=1;var dd=def.blocs.filter(function(x){return x.b===b})[0];
-    o.blocs.push({b:b,x:dd?dd.x:0,y:1e4,w:dd?dd.w:Math.min(4,n),h:30,auto:true})});
+    o.blocs.push({b:b,x:dd?dd.x:0,y:1e4,w:dd?dd.w:Math.min(4,n),h:dd?dd.h:30,auto:dd?dd.auto!==false:true})});
   // Un élément sans place (Rétablir, un format jamais ouvert) : en bas de la colonne la moins haute.
   Object.keys(inst).sort(function(a,b){return (inst[a].n||0)-(inst[b].n||0)}).forEach(function(b){if(vus[b])return;vus[b]=1;
     var w=Math.min(4,n),bx=0,by=Infinity;

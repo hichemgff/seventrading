@@ -140,6 +140,12 @@ js = js + (ST / 'argent.js').read_text(encoding='utf-8') + (ST / 'marche-moteur.
 css = css.replace(_resp, (CM / 'salles.css').read_text(encoding='utf-8') + _resp, 1)
 js = js + (CM / 'salles.js').read_text(encoding='utf-8')
 
+# La salle des traders (outils/communaute/traders.*, 6 novembre 2026) : la discussion en direct, ouverte en permanence, avec ses
+# photos et ses vidéos ; la rubrique « La salle » de la Communauté et le bloc du Mode Trading (mtB_salle). Après les salles de
+# marché (il enveloppe renderCommu, cmTabsBoutons, cmTabsMaj, switchView, cmmEchap) et avant les adresses.
+css = css.replace(_resp, (CM / 'traders.css').read_text(encoding='utf-8') + _resp, 1)
+js = js + (CM / 'traders.js').read_text(encoding='utf-8')
+
 # Les adresses des sections (outils/adresses/adresses.js, 26 octobre 2026) : chaque écran a son adresse après le # (le bouton
 # retour revient à l'écran d'avant, un lien ou un rechargement rouvre la section). En tout dernier : il enveloppe la
 # navigation de tous les modules (switchView, les phases, la fiche, les rubriques, le Mode Trading, Ma stratégie…).

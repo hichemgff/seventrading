@@ -17,7 +17,7 @@ var ADR_VUES={home:'tableau-de-bord',risk:'discipline',riskday:'discipline',stat
   sim:'cycles',learning:'learning',commu:'communaute',admin:'admin'};
 var ADR_PHASES={challenge:'challenges',funded:'finances',live:'live',demo:'demo'};
 var ADR_LRN={biblio:'bibliotheque',dico:'dictionnaire',ent:'entrainement'};
-var ADR_CM={explorer:'explorer',pass:'pass',classement:'classement',comparer:'comparer',profil:'profil',messages:'messages'};
+var ADR_CM={traders:'salle-des-traders',explorer:'explorer',pass:'pass',classement:'classement',comparer:'comparer',profil:'profil',messages:'messages'};
 // Les onglets du Pass (PSU.onglet ; la saison garde l'adresse du Pass) et, dans la Néo-Agora, les pages du marché des traders
 // (PSU.ag2, seulement quand le marché existe ; la vitrine des dieux garde l'adresse de la Néo-Agora).
 var ADR_PS={defis:'defis',coffres:'coffres',agora:'agora',collection:'tresor',carte:'carte',succes:'succes',activite:'grand-livre'};
@@ -28,7 +28,7 @@ var ADR_TITRES={'tableau-de-bord':'Tableau de bord',challenges:'Challenges',fina
   comptabilite:'Comptabilité','comptabilite/mois':'Comptabilité, mois par mois','comptabilite/journal':'Comptabilité, le journal',
   'coffre-fort':'Coffre-fort',comparateur:'Comparateur',guides:'Les guides des prop firms',cycles:'Cycles',learning:'Learning',
   'learning/bibliotheque':'Learning, la bibliothèque','learning/dictionnaire':'Learning, le dictionnaire','learning/entrainement':'Learning, s’entraîner',
-  communaute:'Communauté','communaute/explorer':'Communauté, Explorer','communaute/pass':'Communauté, le Pass','communaute/classement':'Communauté, le Classement',
+  communaute:'Communauté','communaute/salle-des-traders':'Communauté, la salle des traders','communaute/explorer':'Communauté, Explorer','communaute/pass':'Communauté, le Pass','communaute/classement':'Communauté, le Classement',
   'communaute/comparer':'Communauté, Comparer','communaute/profil':'Communauté, mon profil','communaute/messages':'Communauté, les messages',
   'communaute/pass/defis':'Communauté, le Pass, les défis','communaute/pass/coffres':'Communauté, le Pass, les coffres',
   'communaute/pass/agora':'Communauté, le Pass, la Néo-Agora','communaute/pass/agora/marche':'Communauté, le Pass, le marché des traders',

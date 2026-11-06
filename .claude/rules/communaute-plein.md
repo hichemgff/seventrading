@@ -20,7 +20,8 @@ wow ». Déployé directement (sans aperçu). Rien n'a changé dans les rubrique
   d'outils de macOS 26, collée en haut, un filet une fois la page défilée `cmx-defile`) : à gauche le taureau, « Communauté » et
   ce qui se passe (`cmxSousMaj` : « En direct · 12 traders aujourd'hui », un point gris fixe ; un clic remonte en haut) ; au
   milieu **les rubriques** (la piste `#cm-tabs`, déplacée là le temps du plein écran, `cmxPlacer` / `CMX.place`, rendue à sa
-  place en sortant) ; à droite la bascule Scalping · Swing (`#jdm`, déplacée aussi), **la recherche** (`/` ; le panneau `#cmx-pan`
+  place en sortant ; leurs libellés partent sous 1 560 px — 1 300 avant la septième rubrique, « La salle », le 6 novembre 2026,
+  note `communaute-traders` : elles chevauchaient le titre à 1 440 px —, le symbole reste) ; à droite la bascule Scalping · Swing (`#jdm`, déplacée aussi), **la recherche** (`/` ; le panneau `#cmx-pan`
   sous son bouton, la recherche des traders `#sf-q` dedans et les hashtags du moment, `cmxRechPlus`), **l'Activité** (le cœur),
   **les messages** (l'avion), **« Publier »** (capsule teintée d'or, la seule action principale : le Fil, le compositeur déplié qui
   prend la main, `cmxPublier`), le plein écran du navigateur (`cmxPleinEcran`) et **Quitter** (× ; Échap). Les pastilles des

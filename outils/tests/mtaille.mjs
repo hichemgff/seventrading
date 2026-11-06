@@ -187,7 +187,9 @@ if(mobile){
 
 // ══════════ Un bloc qui suit son contenu : conteneur en largeur seulement ══════════
 const A0=await p.evaluate(()=>[...document.querySelectorAll('.mt-plan>.mt-b')].map(e=>({b:e.dataset.b,ct:getComputedStyle(e).containerType,fixe:e.classList.contains('fixe')})));
-ok(A0.length>=10&&A0.every(x=>!x.fixe&&x.ct==='inline-size'),'la disposition de départ : '+A0.length+' blocs à la hauteur de leur contenu, conteneurs en largeur seulement');
+// (la salle des traders, depuis le 6 novembre 2026, part à hauteur fixe : son champ reste en bas, sa liste défile)
+{const S0=A0.filter(x=>x.b!=='salle'), Sa=A0.find(x=>x.b==='salle');
+ ok(S0.length>=10&&S0.every(x=>!x.fixe&&x.ct==='inline-size')&&(!Sa||Sa.fixe&&Sa.ct==='size'),'la disposition de départ : '+S0.length+' blocs à la hauteur de leur contenu, conteneurs en largeur seulement'+(Sa?' ; la salle des traders à hauteur fixe':''));}
 const fs0=un(await mes('chrono','.mt-ch-n'),0).fs,carte0=un(await mes('chrono','.mt-ch'),0).h;
 const a1=await p.evaluate(()=>({esp:[...document.querySelectorAll('.mt-niv-e')].filter(e=>getComputedStyle(e).display!=='none').length,ch:getComputedStyle(document.querySelector('.mt-ch-g')).display,
   w:Math.round(document.getElementById('mt-b-chrono').getBoundingClientRect().width)}));

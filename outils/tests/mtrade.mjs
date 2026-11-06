@@ -411,7 +411,7 @@ const s0=await p.evaluate(()=>{const m=document.getElementById('mt');return {on:
   paris:document.getElementById('mt-h-paris').textContent,ny:document.getElementById('mt-h-ny').textContent,etat:document.getElementById('mt-etat').textContent,
   tick:document.querySelectorAll('#mt-tick .mt-tk').length,fixe:getComputedStyle(m).position,z:+getComputedStyle(m).zIndex,scroll:getComputedStyle(document.body).overflow}});
 ok(s0.on&&s0.fixe==='fixed'&&s0.z>=2000,'la salle s’ouvre au-dessus de l’app');
-ok(s0.blocs.length===11&&s0.blocs.includes('fed')&&s0.blocs.includes('oblig')&&!s0.blocs.includes('taux'),'onze blocs en mur (la Fed et les obligations à part) : '+s0.blocs.join(', '));
+ok(s0.blocs.length===12&&s0.blocs.includes('fed')&&s0.blocs.includes('oblig')&&s0.blocs.includes('salle')&&!s0.blocs.includes('taux'),'douze blocs en mur (la Fed et les obligations à part, la salle des traders) : '+s0.blocs.join(', '));
 ok(/^14:26:0\d$/.test(s0.paris)&&/^08:26:0\d$/.test(s0.ny),'heures de Paris et de New York : '+s0.paris+' / '+s0.ny);
 ok(/Avant l’ouverture US/.test(s0.etat)&&/15:30/.test(s0.etat),'état du marché : '+s0.etat);
 ok(s0.tick>=10,'bandeau des marchés : '+s0.tick+' pastilles');
@@ -454,8 +454,8 @@ const coul=await p.evaluate(()=>{
       tuile:Math.max(...C.map((v,i)=>Math.abs(v-ti.c[i]))),lis:getComputedStyle(e,'::before').backgroundImage}});
   st.remove();return o;
 });
-ok(coul.length===11&&coul.every(x=>x.c.toUpperCase()===x.hex.toUpperCase()),'chaque bloc porte sa couleur : '+coul.map(x=>x.b+' '+x.c).join(', '));
-ok(new Set(coul.map(x=>x.c.toUpperCase())).size===11,'onze couleurs toutes différentes');
+ok(coul.length===12&&coul.every(x=>x.c.toUpperCase()===x.hex.toUpperCase()),'chaque bloc porte sa couleur : '+coul.map(x=>x.b+' '+x.c).join(', '));
+ok(new Set(coul.map(x=>x.c.toUpperCase())).size===12,'douze couleurs toutes différentes');
 let dmin=9,paire='';coul.forEach((x,i)=>coul.slice(i+1).forEach(y=>{const A=lab(x.hex),B=lab(y.hex),d=Math.hypot(A[0]-B[0],A[1]-B[1],A[2]-B[2]);if(d<dmin){dmin=d;paire=x.b+'/'+y.b}}));
 ok(dmin>=.08,'bien distinctes à l’œil : écart OKLab minimal '+dmin.toFixed(3)+' ('+paire+')');
 const interdits={'vert des gains':'#30D158','rouge des pertes':'#FF453A','ambre':'#F5A524','or':'#D4AF37','turquoise':'#14B8A6','cyan':'#22D3EE'};
@@ -1266,7 +1266,7 @@ const prefMur=()=>p.evaluate(()=>{const P=JSON.parse(localStorage.getItem('jd-mt
 const chevauche=L=>{const k=Object.keys(L);for(const a of k)for(const b of k)if(a<b){const A=L[a],B=L[b];if(A.x<B.x+B.w-1&&B.x<A.x+A.w-1&&A.y<B.y+B.h-1&&B.y<A.y+A.h-1)return a+'/'+b}return ''};
 // Migration : une ancienne disposition en colonnes devient une grille.
 const mig=await p.evaluate(()=>{const d=mtDispoPropre({cols:[['fil'],['chrono','comptes'],['briefing']],caches:['carte']},'mur');return {n:d.blocs.length,fil:d.blocs.find(b=>b.b==='fil'),br:d.blocs.find(b=>b.b==='briefing'),c:d.caches}});
-ok(mig.n===11&&mig.fil.x===0&&mig.fil.w===4&&mig.br.x===8&&mig.c[0]==='carte','ancienne disposition en colonnes reprise dans la grille');
+ok(mig.n===12&&mig.fil.x===0&&mig.fil.w===4&&mig.br.x===8&&mig.c[0]==='carte','ancienne disposition en colonnes reprise dans la grille');
 if(!mobile){
   const L0=await plan();
   ok(!chevauche(L0)&&L0.briefing.y<L0.chrono.y&&L0.briefing.w>L0.chrono.w*2.5&&L0.chrono.y===L0.comptes.y&&L0.chrono.x<L0.comptes.x&&L0.comptes.x<L0.fil.x,
@@ -1339,7 +1339,7 @@ if(!mobile){
 await p.click('.mt-act .mt-perso-b');await p.waitForTimeout(150);
 const e0=await p.evaluate(()=>({ed:document.getElementById('mt').classList.contains('edition'),ebs:document.querySelectorAll('.mt-ebs').length,panneau:!document.getElementById('mt-edit').hidden,
   fl:document.querySelectorAll('.mt-eb[aria-label="Monter"]').length}));
-ok(e0.ed&&e0.ebs===11&&e0.panneau&&(mobile?e0.fl===11:e0.fl===0),'Personnaliser : '+(mobile?'monter, descendre et masquer':'masquer')+' sur chaque bloc');
+ok(e0.ed&&e0.ebs===12&&e0.panneau&&(mobile?e0.fl===12:e0.fl===0),'Personnaliser : '+(mobile?'monter, descendre et masquer':'masquer')+' sur chaque bloc');
 await p.click('.mt-b-briefing .mt-eb[aria-label="Masquer ce bloc"]');await p.waitForTimeout(100);
 if(mobile){
   const o0=await p.evaluate(()=>[...document.querySelectorAll('#mt-plan>.mt-b')].sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top).map(b=>b.dataset.b));
@@ -1363,10 +1363,10 @@ if(mobile)ok(e1.eb.length&&Math.min(...e1.eb)>=40,'au doigt, les boutons Monter 
 await p.screenshot({path:S+'shots/mt_edition_'+W+'.png'});
 await p.click('#mt-edit .mt-bt.or');await p.waitForTimeout(100);
 const e2=await p.evaluate(()=>({n:document.querySelectorAll('.mt-b').length,br:!!document.querySelector('.mt-b-briefing')}));
-ok(e2.n===10&&!e2.br,'Terminé : le bloc masqué reste caché');
+ok(e2.n===11&&!e2.br,'Terminé : le bloc masqué reste caché');
 await p.click('.mt-act .mt-perso-b');await p.click('#mt-edit .mt-bt:has-text("Rétablir")');await p.click('#mt-edit .mt-bt.or');await p.waitForTimeout(400);
 const L6=await plan(),P6=await prefMur();
-ok(Object.keys(L6).length===11&&P6.fil.x===8&&P6.chrono.x===0&&P6.briefing.w===12&&!chevauche(L6),'Rétablir : la disposition d’origine revient');
+ok(Object.keys(L6).length===12&&P6.fil.x===8&&P6.chrono.x===0&&P6.briefing.w===12&&!chevauche(L6),'Rétablir : la disposition d’origine revient');
 
 // ── Colonne ──
 if(!mobile){
@@ -1374,7 +1374,7 @@ if(!mobile){
   const co=await p.evaluate(()=>{const g=document.getElementById('mt-plan').getBoundingClientRect(),B=[...document.querySelectorAll('#mt-plan>.mt-b')].map(b=>b.getBoundingClientRect());
     return {w:Math.round(g.width),n:B.length,memes:B.every(r=>Math.abs(r.left-B[0].left)<1&&Math.abs(r.width-B[0].width)<1),f:JSON.parse(localStorage.getItem('jd-mt')).format,
       e:getComputedStyle(document.querySelector('.mt-rz.e')).display}});
-  ok(co.memes&&co.w<=560&&co.n===9&&co.f==='colonne'&&co.e==='none','format Colonne : une colonne de '+co.w+' px, '+co.n+' blocs, seule la hauteur se règle');
+  ok(co.memes&&co.w<=560&&co.n===10&&co.f==='colonne'&&co.e==='none','format Colonne : une colonne de '+co.w+' px, '+co.n+' blocs, seule la hauteur se règle');
   // Le calendrier assez large pour les codes des pays : chacun se lit en entier à côté de son drapeau, « Monde » (le globe des
   // réunions du FMI, pays « All », ajoutées le temps de la vérification : le relevé de la semaine n'en a pas ce jour-là) compris.
   const cdC=await p.evaluate(()=>{const A=MT.agenda,F=A.faibles||[];

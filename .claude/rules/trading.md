@@ -66,7 +66,7 @@ l'onglet choisi et les points du bloc passent au gris), **niveaux azur `#74B2F8`
 framboise `#A96A82`** (68 %, la teinte des taux d'autrefois), **les obligations US sépia `#9E7E60`** (60 % ; le papier des
 titres du Trésor, la seule teinte encore libre hors des verts et des cyans : ΔE ≥ 20,7 avec tous les blocs et les états,
 OKLab 0,086 avec la Fed, contour 3,06:1), **poids lourds bleu
-`#4F76E2`** (68 %), **carte acier `#8990A3`** (54 %) — CIEDE2000 ≥ 18 entre deux blocs (OKLab ≥ 0,08), aucun voisin de la
+`#4F76E2`** (68 %), **carte acier `#8990A3`** (54 %), **la salle des traders indigo `#9888FC`** (50 % ; le bloc de la discussion de la Communauté, 6 novembre 2026, note `communaute-traders` : en bas de la première colonne du Mur, juste après le fil en Colonne, à hauteur fixe) — CIEDE2000 ≥ 18 entre deux blocs (OKLab ≥ 0,08), aucun voisin de la
 disposition par défaut sous 18 ; ni vert des gains, ni rouge des pertes, ni ambre / or, ni turquoise ; teintes à ≥ 4,5:1
 sur la plaque, contours réglés bloc par bloc à ~3,1:1. Le texte courant reste blanc / gris ; les états gardent leurs
 couleurs (ambre / rouge des alertes, chiffre qui tombe ambre au-dessus / bleu clair en dessous, vert / rouge des P&L) ;

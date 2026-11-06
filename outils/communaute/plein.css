@@ -69,8 +69,9 @@ html.cmx-defile .cmx-barre{border-bottom-color:rgba(84,84,88,.42);background:rgb
 #cmx-barre #jdm .jdm-rond:hover{background:rgba(255,255,255,.12)!important}
 #cmx-barre #jdm .jdm-seg{width:188px}
 @media (max-width:1480px){html.v2 #cmx-barre .jdm-seg{display:none}html.v2 #cmx-barre .jdm-rond{display:inline-flex}}
-/* Moins de place : les libellés des rubriques laissent leur place, puis la ligne du direct, puis « Publier » se réduit. */
-@media (max-width:1300px){
+/* Moins de place : les libellés des rubriques laissent leur place, puis la ligne du direct, puis « Publier » se réduit (1 560 px
+   depuis la septième rubrique, « La salle », le 6 novembre 2026 ; 1 300 avant). */
+@media (max-width:1560px){
   .cmx-m .cm-tabs>button{padding:0 11px}
   .cmx-m .cm-tabs>button .cm-tab-l{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .cmx-m .cm-tabs>button{width:48px;justify-content:center}
