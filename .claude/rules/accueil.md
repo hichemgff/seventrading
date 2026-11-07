@@ -10,7 +10,7 @@ Note déplacée de CLAUDE.md le 26 octobre 2026, telle quelle. Elle se charge se
 
 ### L'accueil (`outils/accueil/accueil.js` et `accueil.css`)
 
-**Ton profil de la Communauté en tête (7 novembre 2026, en aperçu)** — demande de l'utilisateur : « mon profil dans Communauté doit
+**Ton profil de la Communauté en tête (7 novembre 2026, en ligne : la « version 1 », le voile sur toute la bannière ; la version B, l'ombre seulement derrière le texte, abandonnée — « j'aime pas du tout »)** — demande de l'utilisateur : « mon profil dans Communauté doit
 apparaître à la place de ça [le bandeau « Bonjour »], comme ça quand les gens modifient leur profil dans Communauté ils peuvent voir les
 changements également sur leur tableau de bord ; par contre tu me mixes ça avec le P&L et la phrase de motivation ainsi que le bouton
 Mode Trading ». `accPfRendre` (appelé par `renderHome`) pose `#home-pf` (`.cm.cm-pf.cm-ig.hp`, les styles de la Communauté) juste avant
@@ -23,7 +23,7 @@ phrase du jour et « Mode Trading », à droite le bénéfice net** et ses repè
 une fois dans la carte (mêmes identifiants : `a2Phrase`, `homeNetRendre`, `mtOuvrir` les retrouvent). « Bonjour, X » n'est plus en vue
 (`#home-hello` reste, caché). Hors de la Communauté, deux chiffres se lisent à part : tes publications (`cmMurCharger`) et tes abonnés
 (`cmAccAbonnes` : `public` où `suivis` contient ton uid ; un profil privé, ses abonnés acceptés seulement) — « – » tant qu'ils ne sont
-pas lus. En Swing, la carte se cache comme le bandeau d'avant. Sans membre connecté (aucun uid), le bandeau d'avant reste. Test :
+pas lus. En Swing, la carte se cache comme le bandeau d'avant. Sans membre connecté (aucun uid), le bandeau d'avant reste. **La version de base est gardée** (« garde en mémoire la version de base au cas où je veux revenir à avant ») : le bandeau « Bonjour » reste dans la page, caché ; `ACC_PROFIL_TETE = false` (`accueil.js`) le rend tel quel. Dans git, `main` juste avant la carte du profil : `0702dd6`. Test :
 `accueil.mjs` (bloc « Ton profil de la Communauté en tête »). **Plus de plaques : la bannière s'assombrit sous le texte** (même jour, après plusieurs essais de plaques de verre — encadrées
 « comme le bouton Mode Trading », puis en verre liquide de plus en plus transparent — : « supprime les plaques et assombris la bannière ;
 selon les bannières, des fois tu devras faire l'inverse, pour que les textes ressortent bien ») : un voile noir réglé bannière par

@@ -77242,8 +77242,13 @@ function a2Phrase(){
    firms, tes 4 dernières semaines, ta bannière du Pass), et dessous, dans la même carte : la date, la phrase du jour et « Mode
    Trading » à gauche, le bénéfice net et ses repères à droite. Ces éléments-là sont ceux du bandeau d'avant, déplacés une fois
    (mêmes identifiants : a2Phrase, homeNetRendre, le Mode Trading les retrouvent) ; le bandeau d'avant reste caché dans la page. */
+/* La version de base gardée (choix de l'utilisateur, 7 novembre 2026 : « garde en mémoire la version de base au cas où je veux revenir
+   à avant ») : le bandeau « Bonjour » d'avant est toujours dans la page (index.html, .home-hero), caché tant que la carte du profil
+   est là. ACC_PROFIL_TETE = false le rend tel qu'il était (« Bonjour, Hichem », la date, la phrase du jour, « Mode Trading », le
+   bénéfice net), sans rien d'autre à changer. */
+var ACC_PROFIL_TETE=true;
 function accPfRendre(){
-  var hero=document.querySelector('#view-home .home-hero');if(!hero)return;
+  var hero=document.querySelector('#view-home .home-hero');if(!hero||!ACC_PROFIL_TETE)return;
   var R=null;try{R=typeof cmAccueilProfil==='function'?cmAccueilProfil():null}catch(e){console.error('profil accueil:',e)}
   if(!R)return;
   var pf=document.getElementById('home-pf');
