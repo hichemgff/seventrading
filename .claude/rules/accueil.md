@@ -24,7 +24,7 @@ une fois dans la carte (mêmes identifiants : `a2Phrase`, `homeNetRendre`, `mtOu
 (`#home-hello` reste, caché). Hors de la Communauté, deux chiffres se lisent à part : tes publications (`cmMurCharger`) et tes abonnés
 (`cmAccAbonnes` : `public` où `suivis` contient ton uid ; un profil privé, ses abonnés acceptés seulement) — « – » tant qu'ils ne sont
 pas lus. En Swing, la carte se cache comme le bandeau d'avant. Sans membre connecté (aucun uid), le bandeau d'avant reste. Test :
-`accueil.mjs` (bloc « Ton profil de la Communauté en tête »). **Plus de plaques : la bannière s'assombrit sous le texte** (même jour, après plusieurs essais de plaques de verre — encadrées
+`accueil.mjs` (bloc « Ton profil de la Communauté en tête »). **Plus de plaques : la bannière s'assombrit sous le texte — deux versions à comparer, le choix final est à l'utilisateur** : A, un voile sur toute la bannière (commit `bc82fea`) ; B, en place, « juste les endroits où le texte se trouve » — une ombre douce sans bord (`::before`, aplat noir flouté de `--hp-ombre`) derrière ton identité, tes 4 semaines, la phrase du jour et le net. Pour A (même jour, après plusieurs essais de plaques de verre — encadrées
 « comme le bouton Mode Trading », puis en verre liquide de plus en plus transparent — : « supprime les plaques et assombris la bannière ;
 selon les bannières, des fois tu devras faire l'inverse, pour que les textes ressortent bien ») : un voile noir réglé bannière par
 bannière (`--hp-voile` dans `accueil.css` : fort sur les bannières à motif — labyrinthe, méandre, pourpre, bougies, Égée —, moyen sur
