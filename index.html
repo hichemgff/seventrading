@@ -15560,26 +15560,16 @@ html.jd-swing #home-pf{display:none!important}
   #home-pf .hp-bas{margin-top:16px;padding-top:16px}
 }
 
-/* Plus de plaques : la bannière s'assombrit, mais seulement là où se trouve le texte (même jour, après une première version qui voilait
-   toute la bannière : « assombris la bannière — selon les bannières, des fois tu devras faire l'inverse — pour que les textes ressortent
-   bien, mais juste les endroits où le texte se trouve » ; les deux versions sont à comparer, le choix final est à lui). Derrière ton
-   identité, tes 4 semaines, la phrase du jour et le bénéfice net, une ombre douce, sans bord (un aplat noir flouté) ; son intensité
-   suit la bannière (--hp-ombre : forte sur les motifs, moyenne sur les claires, légère sur les sombres). Dans la Communauté, l'en-tête
-   du profil garde son voile (pass.css, #view-commu). */
-#home-pf{--hp-ombre:.5}
-#home-pf .hp-c:is(.ps-b-labyrinthe,.ps-b-meandre,.ps-b-pourpre,.ps-b-bougies,.ps-b-egee){--hp-ombre:.78}
-#home-pf .hp-c:is(.ps-b-or,.ps-b-aurore,.ps-b-aube,.ps-b-marbre,.ps-b-olympe,.ps-b-sable,.ps-b-minotaure){--hp-ombre:.66}
-#home-pf .hp-c:is(.ps-b-nuit,.ps-b-ardoise){--hp-ombre:.28}
-#home-pf .hp-c.ps-ban :is(.cm-ig-id,.cm-pf-4s,.hp-cit,.hp-net){position:relative;isolation:isolate}
-#home-pf .hp-c.ps-ban :is(.cm-ig-id,.cm-pf-4s,.hp-cit,.hp-net)::before{content:'';position:absolute;inset:-14px -22px;z-index:-1;border-radius:36px;
-  background:rgba(0,0,0,var(--hp-ombre));filter:blur(24px);pointer-events:none}
-@container cmpf (max-width:599px){
-  /* (au téléphone, l'identité se range en grille : l'ombre passe derrière toute la tête) */
-  #home-pf .hp-c.ps-ban .cm-ig-id::before{content:none}
-  #home-pf .hp-c.ps-ban .cm-ig-top{position:relative;isolation:isolate}
-  #home-pf .hp-c.ps-ban .cm-ig-top::before{content:'';position:absolute;inset:-10px -12px;z-index:-1;border-radius:32px;background:rgba(0,0,0,var(--hp-ombre));filter:blur(22px);pointer-events:none}
-  #home-pf .hp-c.ps-ban .cm-pf-4s::before{content:none}
-}
+/* Plus de plaques : la bannière s'assombrit sous le texte (même jour, après les plaques de verre : « supprime les plaques et assombris
+   la bannière ; selon les bannières, des fois tu devras justement faire l'inverse, pour que les textes ressortent bien »). Un voile
+   noir réglé bannière par bannière (--hp-voile) : fort sur les bannières claires ou à motif (le labyrinthe, le méandre, l'or, l'aurore…),
+   léger sur celles déjà sombres (la nuit, l'ardoise) pour ne pas les éteindre. Dans la Communauté, l'en-tête du profil a déjà le sien
+   (pass.css, #view-commu). */
+#home-pf{--hp-voile:linear-gradient(180deg,rgba(0,0,0,.42),rgba(0,0,0,.58))}@supports (color:light-dark(#000,#fff)){#home-pf{--hp-voile:linear-gradient(180deg,light-dark(rgba(0,0,0,.12),rgba(0,0,0,.42)),light-dark(rgba(255,255,255,.76),rgba(0,0,0,.58)))}}
+#home-pf .hp-c.ps-ban{background:var(--hp-voile),var(--ps-bg,linear-gradient(160deg,#141833,#07080f))!important}@supports (color:light-dark(#000,#fff)){#home-pf .hp-c.ps-ban{background:var(--hp-voile),var(--ps-bg,linear-gradient(160deg,#141833,light-dark(#FFFFFF,#07080f)))!important}}
+#home-pf .hp-c:is(.ps-b-labyrinthe,.ps-b-meandre,.ps-b-pourpre,.ps-b-bougies,.ps-b-egee){--hp-voile:linear-gradient(180deg,rgba(0,0,0,.6),rgba(0,0,0,.74))}@supports (color:light-dark(#000,#fff)){#home-pf .hp-c:is(.ps-b-labyrinthe,.ps-b-meandre,.ps-b-pourpre,.ps-b-bougies,.ps-b-egee){--hp-voile:linear-gradient(180deg,light-dark(rgba(255,255,255,.78),rgba(0,0,0,.6)),light-dark(rgba(255,255,255,.92),rgba(0,0,0,.74)))}}
+#home-pf .hp-c:is(.ps-b-or,.ps-b-aurore,.ps-b-aube,.ps-b-marbre,.ps-b-olympe,.ps-b-sable,.ps-b-minotaure){--hp-voile:linear-gradient(180deg,rgba(0,0,0,.52),rgba(0,0,0,.66))}@supports (color:light-dark(#000,#fff)){#home-pf .hp-c:is(.ps-b-or,.ps-b-aurore,.ps-b-aube,.ps-b-marbre,.ps-b-olympe,.ps-b-sable,.ps-b-minotaure){--hp-voile:linear-gradient(180deg,light-dark(rgba(255,255,255,.7),rgba(0,0,0,.52)),light-dark(rgba(255,255,255,.84),rgba(0,0,0,.66)))}}
+#home-pf .hp-c:is(.ps-b-nuit,.ps-b-ardoise){--hp-voile:linear-gradient(180deg,rgba(0,0,0,.08),rgba(0,0,0,.22))}@supports (color:light-dark(#000,#fff)){#home-pf .hp-c:is(.ps-b-nuit,.ps-b-ardoise){--hp-voile:linear-gradient(180deg,light-dark(rgba(0,0,0,.025),rgba(0,0,0,.08)),light-dark(rgba(0,0,0,.066),rgba(0,0,0,.22)))}}
 #home-pf .hp-c.ps-ban .ps-ban-x{opacity:.1}
 #home-pf .hp-cit{display:flex;flex-direction:column;align-items:flex-start;gap:12px;max-width:720px}
 #home-pf .hp-cit>.home-quote{max-width:none}
