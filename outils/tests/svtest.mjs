@@ -34,7 +34,7 @@ const E=await p.evaluate(()=>{
 });
 ok(E.nom.startsWith('SniperNQ')&&E.rond==='50%','en-tête : '+E.nom.split('\n')[0]+' · photo ronde ('+E.rond+')');
 ok(E.n.length===3&&/^3 publications$/.test(E.n[0])&&/abonnés?$/.test(E.n[1])&&/^3 abonnements$/.test(E.n[2]),'les chiffres d’Instagram : '+E.n.join(' · '));
-ok(E.lignes.some(x=>/Lyon/.test(x))&&E.lignes.some(x=>/Trade depuis/.test(x))&&/Scalper NQ/.test(E.bio)&&E.firmes===4,'la bio, la ville, « Trade depuis », 4 prop firms');
+ok(E.lignes.some(x=>/Lyon/.test(x))&&!E.lignes.some(x=>/Trade depuis/.test(x))&&/Scalper NQ/.test(E.bio)&&E.firmes===4,'la bio, la ville, 4 prop firms ; plus de « Trade depuis » (retiré le 7 novembre 2026)');
 ok(+E.quatre>0&&E.pastilles>0,'les 4 dernières semaines : '+E.quatre+' séances, '+E.pastilles+' pastilles');
 ok(['Meilleure séance','Précision','Série verte','Semaine record','Payouts certifiés','Mois record','L’année','Côte à côte'].every(x=>E.hl.includes(x)),'les records à la une : '+E.hl.join(' · '));
 ok(E.onglets.length===2&&/^Aperçu/.test(E.onglets[0])&&/^Trophées/.test(E.onglets[1]),'deux onglets (plus d’Abonnements ni de Records) : '+E.onglets.join(' · '));

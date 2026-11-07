@@ -283,7 +283,7 @@ await p.evaluate(()=>{sfProfil('u3')});await pause(1200);
 {const t=await p.evaluate(()=>({li:[...document.querySelectorAll('.cm-pf-li')].map(e=>e.textContent).join(' | '),tip:(document.querySelector('.cm-pf-ok')||{getAttribute:()=>''}).getAttribute('data-tip')}));
  ok(/5 séances vérifiées par Tradovate/.test(t.li)&&/5 séances vérifiées/.test(t.tip||''),'le profil de SniperNQ : ses 5 séances vérifiées (ligne et sceau)');}
 await p.evaluate(()=>{sfProfil('u4')});await pause(1000);
-ok(await p.evaluate(()=>[...document.querySelectorAll('.cm-pf-li')].some(e=>/Trader vérifié · trades importés/.test(e.textContent))),'un trader sans séance vérifiée garde « Trader vérifié · trades importés »');
+ok(await p.evaluate(()=>[...document.querySelectorAll('.cm-pf-li')].some(e=>e.textContent.trim()==='Trader vérifié')&&![...document.querySelectorAll('.cm-pf-li,.cm-pf-ok')].some(e=>/trades importés/.test(e.textContent+(e.dataset.tip||'')))),'un trader sans séance vérifiée : « Trader vérifié », sans « trades importés » (retiré le 7 novembre 2026)');
 
 // ── 9 bis. Un autre membre, puis l'autre admin : aucune séance vérifiée nulle part (la synchro n'est qu'à Hichem) ──
 const P1id=P1&&P1.id;

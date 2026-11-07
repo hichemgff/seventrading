@@ -17,7 +17,7 @@ Mode Trading ». `accPfRendre` (appelé par `renderHome`) pose `#home-pf` (`.cm.
 le bandeau d'avant, qui reste dans la page, caché (`.home-hero.hp-vide`) : **la tête de ton profil** (`cmAccueilProfil` → `spTeteHTML`
 de `communaute/fil.js`, la même fonction que la page du profil : ta photo et sa story ou ton direct, ton nom et ton sceau du Pass, ta
 série, « Modifier le profil » — la feuille de la Communauté, `spEditer` ; enregistré, l'accueil suit —, partager, tes publications,
-abonnés et abonnements — un clic mène à ton profil de la Communauté, `cmAccProfil` —, ton titre, vérifié, ville, « Trade depuis », ta
+abonnés et abonnements — un clic mène à ton profil de la Communauté, `cmAccProfil` —, ton titre, vérifié, ville, ta
 bio, ta citation, tes tags, tes prop firms, tes 4 dernières semaines, ta bannière du Pass), puis sous un filet, **à gauche la date, la
 phrase du jour et « Mode Trading », à droite le bénéfice net** et ses repères — ces éléments-là sont ceux du bandeau d'avant, déplacés
 une fois dans la carte (mêmes identifiants : `a2Phrase`, `homeNetRendre`, `mtOuvrir` les retrouvent). « Bonjour, X » n'est plus en vue

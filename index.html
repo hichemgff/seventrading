@@ -57139,7 +57139,7 @@ function spPageHTML(){
     +'<div class="sv-tete">'
       +'<div class="sv-id"><h2>'+esc(P.nom)+(st.serie>=2?'<span class="sf-serie">'+SF_IC.flamme+st.serie+'</span>':'')+'</h2>'
         +(P.moi&&socProfil().prive?'<div class="sv-li sv-li-prive">'+SV_IC.cadenas+'Profil privé <em>· visible par tes abonnés acceptés</em></div>':'')
-        +(verifie?'<div class="sv-li">'+SV_IC.verifie+'Trader vérifié <em>· trades importés</em></div>':'')
+        +(verifie?'<div class="sv-li">'+SV_IC.verifie+'Trader vérifié</div>':'')
         +(P.ville?'<div class="sv-li">'+SV_IC.pin+esc(P.ville)+'</div>':'')
         +'<div class="sv-act-b">'+(P.moi?'<button type="button" class="sv-suivre" onclick="spEditer()">Modifier le profil</button>'
             :'<button type="button" class="sv-suivre'+(suit?' on':'')+'" onclick="sfSuivre(\''+esc(uid)+'\')">'+sfEtatSuivi(uid).l+'</button>')
@@ -108498,12 +108498,12 @@ function spTeteHTML(uid,o){
   const L4=Object.keys(P.jours).filter(function(i){return i>=de&&i<=todayISO()&&P.jours[i].pnl}), quatre=L4.length, v4=L4.filter(function(i){return P.jours[i].pnl>0}).length;
   const verifie=svVerifie(uid), prive=P.moi&&socProfil().prive, posts=P.posts.filter(function(p){return !sfPrive(p.uid)});
   const nSv=typeof tvvVoir==='function'&&tvvVoir()?Object.keys(P.jours||{}).filter(function(i){return Number((P.jours[i]||{}).sv)>0}).length:0;
-  const vMot=nSv?nSv+' séance'+(nSv>1?'s':'')+' vérifiée'+(nSv>1?'s':'')+' par Tradovate':'trades importés';
+  const vMot=nSv?nSv+' séance'+(nSv>1?'s':'')+' vérifiée'+(nSv>1?'s':'')+' par Tradovate':'';   // plus de « trades importés » (7 novembre 2026 : « enlève la mention »)
   const nPub=o.nPub!=null?o.nPub:posts.length, dem=P.moi?sfDemandes():[];
   const lignes=(prive?'<span class="cm-pf-li prive">'+cmI('cadenas')+'Profil privé <em>· visible par tes abonnés acceptés</em></span>':'')
-    +(verifie||nSv?'<span class="cm-pf-li">'+cmI('verifie','ok')+'Trader vérifié <em>· '+esc(vMot)+'</em></span>':'')
-    +(P.ville?'<span class="cm-pf-li">'+cmI('pin')+esc(P.ville)+'</span>':'')
-    +(P.depuis?'<span class="cm-pf-li">'+cmI('calendrier')+'Trade depuis '+esc(new Date(P.depuis+'T00:00:00').toLocaleDateString('fr-FR',{month:'long',year:'numeric'}))+'</span>':'');
+    +(verifie||nSv?'<span class="cm-pf-li">'+cmI('verifie','ok')+'Trader vérifié'+(vMot?' <em>· '+esc(vMot)+'</em>':'')+'</span>':'')
+    +(P.ville?'<span class="cm-pf-li">'+cmI('pin')+esc(P.ville)+'</span>':'');
+  // Plus de « Trade depuis août 2026 » sous le nom (7 novembre 2026 : « enlève cette mention aussi ») ; P.depuis reste calculé.
   const firmes=P.firmes.length?'<div class="cm-ig-f" aria-label="'+(P.moi?'Tes':'Ses')+' prop firms">'+P.firmes.map(function(f){
     const sig=window.jdFirmeSigle?window.jdFirmeSigle(f):String(f).slice(0,2).toUpperCase(), L=fLogo(f);
     return '<span data-tip="'+esc(f)+'"'+(L?' class="logo"':'')+'>'+(L||'<i>'+esc(sig)+'</i>')+'</span>';
@@ -108515,7 +108515,7 @@ function spTeteHTML(uid,o){
       +'<div class="cm-ig-top">'
         +(live?'<span class="cm-pf-bl cm-ig-av cml-live" role="button" tabindex="0" onclick="cmlVoir(\''+esc(uid)+'\')" onkeydown="cmEntree(event)" aria-label="'+esc(P.moi?'Tu es en direct : ce que voient tes abonnés':P.nom+' est en direct : voir sa séance')+'" data-tip="'+(P.moi?'Ce que voient tes abonnés':'En direct : voir sa séance')+'">'+svBouclier(uid,P.nom,'xl')+'<i class="cml-pastille" aria-hidden="true">EN DIRECT</i>'
           :'<span class="cm-pf-bl cm-ig-av'+(story?' story':'')+'"'+(story?' role="button" tabindex="0" onclick="sfStoryOuvrir('+iSt+')" onkeydown="cmEntree(event)" aria-label="Voir sa dernière séance" data-tip="Voir sa dernière séance"':'')+'>'+svBouclier(uid,P.nom,'xl'))
-          +(verifie||nSv?'<span class="cm-pf-ok" data-tip="'+esc('Trader vérifié : '+vMot)+'">'+cmI('verifie')+'</span>':'')+'</span>'
+          +(verifie||nSv?'<span class="cm-pf-ok" data-tip="'+esc('Trader vérifié'+(vMot?' : '+vMot:''))+'">'+cmI('verifie')+'</span>':'')+'</span>'
         +'<div class="cm-ig-id">'
           +'<div class="cm-ig-l1"><h2>'+esc(P.nom)+(typeof psSceauDe==='function'?psSceauDe(uid):'')+(st.serie>=2?'<span class="cm-serie" data-tip="'+st.serie+' séances vertes d’affilée">'+cmI('flamme')+st.serie+'</span>':'')+'</h2>'
             +'<div class="cm-pf-act">'+(P.moi?'<button type="button" class="cm-btn cm-pf-edit" onclick="spEditer()">'+cmI('crayon')+'Modifier le profil</button>'
@@ -108560,7 +108560,7 @@ function spPageHTML(){
   // Ses séances vérifiées (leurs trades viennent de Tradovate par la synchro : stats.jours[jour].sv) disent mieux
   // « Trader vérifié » que des trades importés — seulement pour qui a la synchro (Hichem, tvvVoir de verifiee.js).
   const nSv=typeof tvvVoir==='function'&&tvvVoir()?Object.keys(P.jours||{}).filter(function(i){return Number((P.jours[i]||{}).sv)>0}).length:0;
-  const vMot=nSv?nSv+' séance'+(nSv>1?'s':'')+' vérifiée'+(nSv>1?'s':'')+' par Tradovate':'trades importés';
+  const vMot=nSv?nSv+' séance'+(nSv>1?'s':'')+' vérifiée'+(nSv>1?'s':'')+' par Tradovate':'';
   const nPub=posts.length, dem=P.moi?sfDemandes():[];
   const ong=function(v,l,ic,n){return '<button type="button" role="tab" aria-selected="'+(tab===v)+'" class="'+(tab===v?'on':'')+'" onclick="sf.svTab=\''+v+'\';renderCommu()">'+cmI(ic)+'<span>'+l+'</span>'+(n!=null?'<em>'+n+'</em>':'')+'</button>'};
   var corps='';
