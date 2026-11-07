@@ -40,7 +40,7 @@ function pcdSym(c,cls){
    le cadre de la rareté) arrivent par psArtHTML(id, taille) — une autre partie du chantier, pass-art.* — : si elle existe et rend
    quelque chose, c'est l'œuvre ; sinon le médaillon d'aujourd'hui (le symbole blanc sur sa tuile grise, le point de la rareté).
    Les tailles : 's' (une tuile, 34 px), '' (l'album, 52), 'g' (« Ce jour », 60), 'xl' (la fiche, le boss, 96), 'rv' (la carte qui se
-   retourne, 132). */
+   retourne, 132) ; 'g gc' : une Divine ou une Primordiale de l'album (le médaillon de 'g', mais une carte entière pour les œuvres). */
 function pcdMedHTML(c,cls){
   if(typeof psArtHTML==='function'){try{var a=psArtHTML(c.id,cls||'m');if(a)return a}catch(e){console.error('codex, œuvre :',e)}}
   return '<span class="pcd-med'+(cls?' '+cls:'')+'" style="--c:'+pcdRare(c).c+'">'+pcdSym(c)+'<i class="ps-rd" style="--c:'+pcdRare(c).c+'"></i></span>';
@@ -175,7 +175,7 @@ function pcdTuileHTML(c,P){
   var a=pcdA(P,c.id), nv=a&&P.cxNv.indexOf(c.id)>=0, F=PCD_FAMI[c.f], R=pcdRare(c), gr=R.rang>=5;
   // une Divine ou une Primordiale : en grand (deux colonnes), son sous-titre en plus ; une Olympienne un cran au-dessus des autres
   return '<li class="pcd-li'+(gr?' gr':R.rang===4?' ol':'')+'"><button type="button" class="pcd-c r-'+c.rk+(a?' a':' non')+(gr?' gr':'')+'" id="pcd-c-'+c.id+'" onclick="pcdFicheOuvrir(\''+c.id+'\')" aria-label="'+esc(c.nom+', '+R.nom+', '+F.nom+(a?'':' : pas encore dans ton Codex')+(nv?', nouvelle':''))+'">'
-    +pcdMedHTML(c,gr?'g':'')+(a?'':'<span class="pcd-c-v" aria-hidden="true">'+psI('verrou')+'</span>')+(nv?'<em class="pcd-c-nv" aria-hidden="true">Nouvelle</em>':'')
+    +pcdMedHTML(c,gr?'g gc':'')+(a?'':'<span class="pcd-c-v" aria-hidden="true">'+psI('verrou')+'</span>')+(nv?'<em class="pcd-c-nv" aria-hidden="true">Nouvelle</em>':'')
     +'<span class="pcd-c-t"><b>'+esc(c.nom)+'</b>'+(gr?'<em>'+esc(c.sous)+'</em>':'')+'<span class="ps-cr"><i class="ps-rd" style="--c:'+R.c+'"></i>'+esc(R.nom)+(c.an?' · '+c.an:'')+'</span></span></button></li>';
 }
 function pcdChoisir(k,v,focus){

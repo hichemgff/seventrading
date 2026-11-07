@@ -1068,7 +1068,8 @@ ok(await p.evaluate(()=>/QuantKid/.test((document.querySelector('.cm-ig-l1 h2, .
 
 /* ── 15. Un profil : la bannière, le titre, la citation, la carte ── */
 await p.evaluate(()=>sfProfil('u3'));await p.waitForTimeout(1600);
-R=await p.evaluate(()=>({ban:(document.querySelector('.cm-ig-h')||{}).className,h2:(document.querySelector('.cm-ig-h h2 .ps-lv')||{}).textContent,
+// (depuis la Communauté « dans une autre sphère », la bannière est un bloc à part en tête du profil, .sph-ban)
+R=await p.evaluate(()=>({ban:[(document.querySelector('.cm-ig-h')||{}).className,(document.querySelector('.cm-ig-h .sph-ban')||{}).className].join(' '),h2:(document.querySelector('.cm-ig-h h2 .ps-lv')||{}).textContent,
   titre:(document.querySelector('.cm-ig-titre')||{}).textContent,cit:(document.querySelector('.cm-ig-cit')||{}).textContent}));
 ok(/ps-ban ps-b-or/.test(R.ban||''),'le profil de SniperNQ porte sa bannière');
 ok(/31/.test(R.h2||'')&&/Stratège/.test(R.titre||'')&&/Un trade à la fois/.test(R.cit||''),'son niveau, son titre et sa citation');

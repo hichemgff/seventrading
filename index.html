@@ -29028,7 +29028,7 @@ html.v2-calme .ps-vol,html.v2-calme .ps-rv{display:none!important}
 
 /* ── La police gravée : le nom des cartes, des boss et des saisons (contre « la police système partout » d'apple.css, comme les
    typographies du Pass : :is(…, #ap#ap#ap#ap#ap)) ── */
-html.v2 :is(#ps .pcd-c>b,#ps .pcd-hj-t b,#pcd-f .pcd-f-t h2,#ps .pqt-boss-t h4,#ps .ps-hub-l>b,.psa-l-t b,.psa-cp-a,.psa-cp-s .pcd-sym-c,#ap#ap#ap#ap#ap){
+html.v2 :is(#ps .pcd-c>b,#ps .pcd-c-t>b,.ps-rv-face:has(>.psa)>b,#ps .pcd-hj-t b,#pcd-f .pcd-f-t h2,#ps .pqt-boss-t h4,#ps .ps-hub-l>b,.psa-l-t b,.psa-cp-a,.psa-cp-s .pcd-sym-c,#ap#ap#ap#ap#ap){
   font-family:Cinzel,"Trajan Pro",Georgia,serif!important;font-weight:600!important;letter-spacing:.035em!important}
 html.v2 :is(#pcd-f .pcd-f-t h2,#ap#ap#ap#ap#ap){font-size:26px!important;letter-spacing:.045em!important}
 html.v2 :is(#ps .pqt-boss-t h4,#ap#ap#ap#ap#ap){font-size:23px!important}
@@ -29040,6 +29040,14 @@ html.v2 :is(#ps .pqt-boss-t h4,#ap#ap#ap#ap#ap){font-size:23px!important}
 @media (hover:hover){.pcd-c:hover>.psa-c{transform:translateY(-2px)}}
 html.v2-calme .pcd-c>.psa-c{transition:none}
 .pcd-c:has(>.psa)>b{font-size:14px;line-height:1.2;text-align:center}
+.pcd-c:has(>.psa) .pcd-c-t>b{font-size:14px;line-height:1.2;text-align:center}
+/* une Divine ou une Primordiale (deux colonnes de l'album, pass-plus.css) : sa carte à gauche, son nom gravé et son sous-titre à droite */
+.pcd-c.gr:has(>.psa){flex-direction:row;align-items:center;gap:18px;padding:12px 18px 12px 12px}
+.pcd-c.gr>.psa-c{flex:0 0 clamp(124px,36%,176px);width:clamp(124px,36%,176px)}
+.pcd-c.gr:has(>.psa) .pcd-c-t>b{font-size:20px;text-align:left}
+/* la carte qui se retourne quand on la gagne (pass-plus.css, 232 × 322) : l'œuvre à sa taille, le nom et le sous-titre restent dedans */
+.ps-rv-face:has(>.psa){gap:8px;padding:18px 16px}
+.ps-rv-face>.psa-c{flex:0 0 auto;width:120px}
 .pcd-c:has(>.psa) .ps-cr{margin-top:-3px}
 /* pas encore à toi : l'œuvre dans l'ombre, le métal terni ; le cadenas et la rareté restent lisibles */
 .pcd-c.non>.psa .psa-f>.psa-i{filter:grayscale(1) brightness(.34) contrast(1.15)}
@@ -29079,6 +29087,10 @@ html.v2-calme .pcd-c>.psa-c{transition:none}
   .pcd-gr:has(.psa){grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px}
   .pcd-c:has(>.psa){padding:8px 8px 10px}
   .pcd-c:has(>.psa)>b{font-size:13px}
+  .pcd-c:has(>.psa) .pcd-c-t>b{font-size:13px}
+  .pcd-c.gr:has(>.psa){gap:14px;padding:10px 14px 10px 10px}
+  .pcd-c.gr:has(>.psa) .pcd-c-t>b{font-size:17px}
+  .ps-rv-face>.psa-c{width:108px}
   html.v2 :is(#pcd-f .pcd-f-t h2,#ap#ap#ap#ap#ap){font-size:23px!important}
   .psa-l-t{right:30%;bottom:12%}
   .psa-l-t em{font-size:10px}
@@ -124309,7 +124321,7 @@ function pcdSym(c,cls){
    le cadre de la rareté) arrivent par psArtHTML(id, taille) — une autre partie du chantier, pass-art.* — : si elle existe et rend
    quelque chose, c'est l'œuvre ; sinon le médaillon d'aujourd'hui (le symbole blanc sur sa tuile grise, le point de la rareté).
    Les tailles : 's' (une tuile, 34 px), '' (l'album, 52), 'g' (« Ce jour », 60), 'xl' (la fiche, le boss, 96), 'rv' (la carte qui se
-   retourne, 132). */
+   retourne, 132) ; 'g gc' : une Divine ou une Primordiale de l'album (le médaillon de 'g', mais une carte entière pour les œuvres). */
 function pcdMedHTML(c,cls){
   if(typeof psArtHTML==='function'){try{var a=psArtHTML(c.id,cls||'m');if(a)return a}catch(e){console.error('codex, œuvre :',e)}}
   return '<span class="pcd-med'+(cls?' '+cls:'')+'" style="--c:'+pcdRare(c).c+'">'+pcdSym(c)+'<i class="ps-rd" style="--c:'+pcdRare(c).c+'"></i></span>';
@@ -124444,7 +124456,7 @@ function pcdTuileHTML(c,P){
   var a=pcdA(P,c.id), nv=a&&P.cxNv.indexOf(c.id)>=0, F=PCD_FAMI[c.f], R=pcdRare(c), gr=R.rang>=5;
   // une Divine ou une Primordiale : en grand (deux colonnes), son sous-titre en plus ; une Olympienne un cran au-dessus des autres
   return '<li class="pcd-li'+(gr?' gr':R.rang===4?' ol':'')+'"><button type="button" class="pcd-c r-'+c.rk+(a?' a':' non')+(gr?' gr':'')+'" id="pcd-c-'+c.id+'" onclick="pcdFicheOuvrir(\''+c.id+'\')" aria-label="'+esc(c.nom+', '+R.nom+', '+F.nom+(a?'':' : pas encore dans ton Codex')+(nv?', nouvelle':''))+'">'
-    +pcdMedHTML(c,gr?'g':'')+(a?'':'<span class="pcd-c-v" aria-hidden="true">'+psI('verrou')+'</span>')+(nv?'<em class="pcd-c-nv" aria-hidden="true">Nouvelle</em>':'')
+    +pcdMedHTML(c,gr?'g gc':'')+(a?'':'<span class="pcd-c-v" aria-hidden="true">'+psI('verrou')+'</span>')+(nv?'<em class="pcd-c-nv" aria-hidden="true">Nouvelle</em>':'')
     +'<span class="pcd-c-t"><b>'+esc(c.nom)+'</b>'+(gr?'<em>'+esc(c.sous)+'</em>':'')+'<span class="ps-cr"><i class="ps-rd" style="--c:'+R.c+'"></i>'+esc(R.nom)+(c.an?' · '+c.an:'')+'</span></span></button></li>';
 }
 function pcdChoisir(k,v,focus){

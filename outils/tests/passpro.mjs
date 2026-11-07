@@ -138,11 +138,15 @@ R=await p.evaluate(async()=>{PCD_U.g='tout';PCD_U.f='oly';PCD_U.r='tout';PCD_U.m
   return {tri:rk.every((r,i)=>!i||r<=rk[i-1]),n:L.length,gr:gr?Math.round(gr.getBoundingClientRect().width):0,un:n?Math.round(n.getBoundingClientRect().width):0}});
 ok(R.tri&&R.n>5,'l’album : les plus rares d’abord ('+R.n+' cartes)');
 ok(R.gr>R.un*1.6,'une Divine ou une Primordiale en grand ('+R.gr+' px contre '+R.un+')');
-R=await p.evaluate(async()=>{window.psArtHTML=(id,t)=>'<span class="test-art" data-id="'+id+'" data-t="'+t+'"></span>';PS.ver++;PS.memo=null;document.getElementById('ps-corps').dataset.h='';psMajVue();
-  const a=document.querySelectorAll('#ps .test-art').length;delete window.psArtHTML;window.psArtHTML=undefined;document.getElementById('ps-corps').dataset.h='';psMajVue();return {a,b:document.querySelectorAll('#ps .test-art').length,m:document.querySelectorAll('#ps .pcd-med').length}});
+// (les œuvres existent, pass-art.js : on les remplace le temps du test, puis une œuvre vide rend le médaillon, puis on les remet)
+R=await p.evaluate(async()=>{const vrai=window.psArtHTML;window.psArtHTML=(id,t)=>'<span class="test-art" data-id="'+id+'" data-t="'+t+'"></span>';PS.ver++;PS.memo=null;document.getElementById('ps-corps').dataset.h='';psMajVue();
+  const a=document.querySelectorAll('#ps .test-art').length;window.psArtHTML=()=>'';document.getElementById('ps-corps').dataset.h='';psMajVue();const r={a,b:document.querySelectorAll('#ps .test-art').length,m:document.querySelectorAll('#ps .pcd-med').length};
+  window.psArtHTML=vrai;document.getElementById('ps-corps').dataset.h='';psMajVue();return r});
 ok(R.a>5&&R.b===0&&R.m>5,'les œuvres se branchent par psArtHTML(id, taille) — '+R.a+' cartes — et le médaillon revient sans elle');
-R=await p.evaluate(()=>{const h=pcdMedHTML(pcdCarte('polypheme'),'xl');return {slash:h.includes(JD_SF.eye_slash.slice(0,30)),cy:h.includes(PS_CYCLOPE.slice(0,20)),boss:PQT_BOSS.NFP.ic}});
-ok(!R.slash&&R.cy&&R.boss==='cyclope','le Cyclope du NFP : son œil unique, plus l’« œil barré » (qui veut dire « masquer »)');
+// (le médaillon, sans l'œuvre ; avec elle, la fresque du Cyclope)
+R=await p.evaluate(()=>{const vrai=window.psArtHTML;window.psArtHTML=()=>'';const h=pcdMedHTML(pcdCarte('polypheme'),'xl');window.psArtHTML=vrai;
+  return {slash:h.includes(JD_SF.eye_slash.slice(0,30)),cy:h.includes(PS_CYCLOPE.slice(0,20)),boss:PQT_BOSS.NFP.ic,art:typeof vrai!=='function'||/data-psa="polypheme"/.test(pcdMedHTML(pcdCarte('polypheme'),'xl'))}});
+ok(!R.slash&&R.cy&&R.boss==='cyclope'&&R.art,'le Cyclope du NFP : son œil unique, plus l’« œil barré » (qui veut dire « masquer ») ; avec les œuvres, sa fresque');
 
 /* ── 8. Rien qui se chevauche : la barre collée, la barre d'onglets du bas ── */
 await p.evaluate(()=>{psOnglet('defis');window.scrollTo(0,0)});await att(500);

@@ -156,3 +156,11 @@ natif, aucun title, rien qui déborde, aucune image refusée, aucune erreur.
 - Cinzel pour les noms (cartes, boss, saisons) ; la médaille guillochée pour les cartes sans œuvre.
 - Les coffres : le cuir des sangles (à la place des bandes de métal), les essences (chêne, noyer, ébène, obsidienne), les rivets.
 - La vitrine du profil : six cartes, la plus rare d'abord.
+
+## Raccord avec le Pass à cinq onglets (fusion du 7 novembre 2026)
+- L'album du Pass professionnel met le nom d'une carte dans `.pcd-c-t>b` (plus `.pcd-c>b`) : la police gravée et les tailles visent les deux.
+- Une Divine ou une Primordiale de l'album (`.pcd-li.gr`, deux colonnes) appelle `pcdMedHTML(c,'g gc')` : l'enveloppe la dessine en
+  **carte** (à gauche, `clamp(124px,36%,176px)`, son nom gravé et son sous-titre à droite) ; `'g'` seul reste la vignette ronde de « Ce jour ».
+- La carte qui se retourne quand on la gagne (`.ps-rv-face`, 232 × 322) : l'œuvre à 120 px de large (108 au téléphone), le nom gravé.
+- `passpro.mjs` remplace `psArtHTML` le temps d'un contrôle puis la remet (elle existe) ; le Cyclope du NFP : le médaillon sans
+  l'œuvre, sa fresque avec. `pass.mjs` lit la bannière d'un profil dans `.sph-ban` (Communauté « dans une autre sphère »).
