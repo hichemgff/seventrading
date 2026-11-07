@@ -43,7 +43,9 @@ Communauté) ; **aucune fonction `api/` nouvelle, aucune règle Firestore nouvel
   lignes gardées) ; les messages d'un même trader à moins de 5 min se suivent sans en-tête ; un séparateur par jour (« Aujourd'hui »,
   « Hier », « jeudi 5 novembre ») ; **un message déjà là ne se redessine pas** (rangés par identifiant, `data-k` : une vidéo lancée
   continue quand un message arrive) ; « Nouveaux messages » quand on lit plus haut ; les 150 derniers (`SDT_N`). Le dictionnaire au
-  survol ne souligne rien (`data-lx="non"`). « Retirer » son message (un admin, tous) : la confirmation maison (`jdConfirmer`), le
+  survol ne souligne rien (`data-lx="non"`). **La molette passe à la page** : la liste défile, puis la page une fois au bout (bug signalé le 7 novembre
+  2026 : « quand je veux scroller mais que ma souris est sur la discussion, ça ne marche pas » — `overscroll-behavior:contain`
+  gardait la molette, même quand il n'y avait rien à faire défiler ; retiré, ne pas le remettre). « Retirer » son message (un admin, tous) : la confirmation maison (`jdConfirmer`), le
   message et son média partent.
 - **Le champ** (`sdtFormMaj`) : une capsule — **une photo ou une vidéo** (le sélecteur du système, `accept="image/*,video/*"`),
   **« Capturer mon écran »** (une image de l'écran, de la fenêtre ou de l'onglet choisi : `getDisplayMedia`, une seule image prise,
@@ -101,7 +103,7 @@ l'écran, des cibles de 40 px.
 - Les vidéos : 10 Mo, une minute ; l'écran filmé 30 s ; la capture et l'écran filmé à l'ordinateur seulement.
 - « Connecté » = la salle sous les yeux (la rubrique ou le bloc), pas seulement l'appli ouverte.
 
-Test : `traders.mjs` (1440 900, 1600 900, 1280 800, 390 844 ; `JD_CLAIR=1`), deux traders dans deux navigateurs sur un Firestore
+Test : `traders.mjs` (1440 900, 1600 900, 1280 800, 390 844 ; `JD_CLAIR=1`), la molette sur la discussion qui fait défiler la page, deux traders dans deux navigateurs sur un Firestore
 commun qui applique les règles publiées : l'onglet, une seule salle créée, les connectés et la colonne, un message d'une page à
 l'autre, Entrée et Maj + Entrée, deux messages trop vite, une photo choisie (son document, sa proportion, chez l'autre, en grand,
 Échap), une photo collée, la capture de l'écran (`getDisplayMedia` simulé par une toile qui bouge), l'écran filmé (en morceaux,

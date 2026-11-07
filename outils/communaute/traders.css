@@ -43,7 +43,10 @@
 .sdt-pied{margin:0;font-size:12.5px;line-height:1.45;color:var(--sdt-mu2)}
 
 /* ── Les messages ── */
-.sdt-flux{position:relative;flex:1 1 auto;min-height:120px;overflow-y:auto;overscroll-behavior:contain;margin:0 -8px;padding:4px 8px;display:flex;flex-direction:column;gap:1px;outline:none;border-radius:12px;border:2px dashed transparent}
+/* La molette fait défiler les messages, puis la page une fois au bout (7 novembre 2026, bug signalé : « quand je veux scroller
+   mais que ma souris est sur la discussion, ça ne marche pas » — overscroll-behavior:contain gardait la molette, même sans rien à faire
+   défiler) : la liste n'arrête jamais le défilement de la page. */
+.sdt-flux{position:relative;flex:1 1 auto;min-height:120px;overflow-y:auto;margin:0 -8px;padding:4px 8px;display:flex;flex-direction:column;gap:1px;outline:none;border-radius:12px;border:2px dashed transparent}
 .sdt-flux>:first-child{margin-top:auto}
 /* l'anneau du focus à l'intérieur de la liste : dehors, le bloc du Mode Trading le couperait */
 .sdt-flux:focus-visible,html.v2 .sdt .sdt-flux:focus-visible{outline:2px solid rgba(255,255,255,.6)!important;outline-offset:-2px!important}

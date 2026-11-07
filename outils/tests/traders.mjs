@@ -257,6 +257,14 @@ await attendre(()=>pb.evaluate(()=>{const e=document.querySelector('#cm-tabs but
 {const v=store['posts/salle-des-traders'].votes;ok(!v.u2,'partie dans le Fil : sa présence s’efface');}
 await pb.evaluate(()=>socOnglet('traders'));await pause(600);
 ok(await pb.evaluate(()=>document.querySelector('#cm-tabs button[data-t="traders"] .cm-tab-n').hidden),'de retour dans la salle : plus de non lus');
+// La molette sur la discussion (bug du 7 novembre 2026) : les messages défilent, puis la page une fois la liste au bout.
+{const fait=()=>pa.evaluate(()=>{const f=document.getElementById('sdt-c-flux');let t=window.scrollY,q=f.parentElement;while(q){t+=q.scrollTop||0;q=q.parentElement}return {page:t,flux:f.scrollTop,max:f.scrollHeight-f.clientHeight}});
+ await pa.evaluate(()=>{window.scrollTo(0,0);let q=document.getElementById('sdt-c-flux').parentElement;while(q){q.scrollTop=0;q=q.parentElement}sdtEnBas('c')});await pause(200);
+ const z=await pa.evaluate(()=>{const r=document.getElementById('sdt-c-flux').getBoundingClientRect();return {x:r.left+r.width/2,y:Math.max(r.top+20,Math.min(r.bottom-20,innerHeight-40))}});
+ await pa.mouse.move(z.x,z.y);const a0=await fait();
+ await pa.mouse.wheel(0,500);await pause(500);const a1=await fait();
+ ok(a1.page>a0.page+50,'la molette sur la discussion, la liste au bout : la page défile ('+a0.page+' → '+a1.page+' px)');
+ if(a0.max>40){await pa.mouse.wheel(0,-120);await pause(400);const a2=await fait();ok(a2.flux<a1.flux||a2.page<a1.page,'vers le haut : les messages (ou la page) remontent')}}
 await propre(pa,'la salle (Tom)');await propre(pb,'la salle (Eyniss)');
 
 // ═══ 8. Le bloc du Mode Trading ═══
