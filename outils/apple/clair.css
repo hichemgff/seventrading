@@ -424,3 +424,8 @@ html.v2.clair #acm .acm-m-lg{background:#D1D1D6}
 html.v2.clair #acm .acm-pile>.acm-av{border-color:#FFFFFF}
 html.v2.clair #acm .acm-etat{background:#F2F2F7}
 html.v2.clair #acm .acm-l-sq .acm-p-m,html.v2.clair #acm .acm-l-sq .acm-p-c i,html.v2.clair #acm .acm-now.acm-sq i{background:#E5E5EA}
+/* Les œuvres du Minotor Pass (pass-art.css) : l'or sur le noir et le cadre de métal sont une matière, comme un certificat — elles
+   gardent leur dessin en clair (la carte posée sur la page blanche, un objet). Le nom gravé qui l'accompagne suit l'apparence ; la
+   ligne de l'œuvre de la fiche aussi. */
+html.v2.clair .psa{--jd-cs:dark;color-scheme:dark}
+html.v2.clair .pcd-c.non>.psa .psa-k{filter:saturate(.85) brightness(.88)}
