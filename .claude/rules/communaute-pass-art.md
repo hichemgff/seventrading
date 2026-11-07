@@ -40,7 +40,10 @@ confettis, ni son, ni « or liquide », ni le design « tout trading » (retiré
   `titre` en français, `date_fr`). **Refaire** : `python3 -I outils/communaute/pass-art.py` (ce qui manque ; `--tout` ; des noms),
   puis `python3 -I outils/comparateur/injecte.py`. Les originaux restent en cache hors du dépôt (`~/.cache/minotor-pass-art` ou
   `PASS_ART_CACHE`). **Commons limite les requêtes** (429) : le script attend (une image toutes les 4 s, des reprises), et une source
-  muette laisse l'image d'avant (« ratés (à refaire) »). Une image qu'aucune entrée ne garde est effacée.
+  muette laisse l'image d'avant (« ratés (à refaire) »). **Les originaux sont refusés** (429, Retry-After de 600 s : « use thumbnail
+  images in sizes listed on https://w.wiki/GHai ») : une image plus étroite que 1 280 px, que l'API rend en original, est prise en
+  vignette standard de 960 px, et de 500 px en repli quand l'original de 500 à 960 px est refusé (`commons`, `repli` ; un original
+  déjà en cache reste lu, et une image qui n'est pas refaite garde au registre la source d'où elle a été tirée) — c'est ce qui faisait rater la panique de 1907, Hetty Green et la panique de 1873. Une image qu'aucune entrée ne garde est effacée.
 - **Les crédits** : la fiche d'une carte dit son œuvre en une ligne discrète (`.psa-cr` : « Œuvre : Tétradrachme d'argent d'Alexandre
   le Grand : Zeus trônant…, 315–308 av. J.-C. · The Met ») ; **Mon profil → Mes données → Crédits** a sa ligne (`.psa-pf-cr`,
   `psaCreditsPoser` après `profilRendre` : « Les œuvres des cartes du Minotor Pass viennent des collections en accès libre du
@@ -124,12 +127,20 @@ miroir de bronze doré), Titans 8 sur 21 (Prométhée, Atlas, Éos, puis Cronos 
 Séléné — le sarcophage d'Endymion —, Léto — son nom inscrit sur un cratère — et Hélios — son nom écrit autour du soleil sur un lécythe à
 fond blanc), Divinités primordiales 4 sur 14 (Éros, puis Nyx — sur le lécythe d'Hélios, que le Met nomme — et Héméra et Éther, une même
 image : l'eau-forte d'Ottley que le Met titre « la Nuit et ses enfants Aither et Hemera » ; Gaïa, l'emblème, reste en médaille), Lieux 1 (Delphes : un trépied de bronze,
-l'emblème de l'oracle, légendé tel quel), Objets 2 (la foudre, le caducée), Légendes du trading 1 (Jesse Livermore, photographie de
-presse vers 1923), Grands événements 4 (la VOC : une assiette à son monogramme ; la tulipomanie : la « Semper Augustus » ; les mers du Sud :
-la gravure de Hogarth ; le Jeudi noir : la foule devant la Bourse en 1929) ; les mèmes, films et livres : 0 (des médailles, voulu). Les
+l'emblème de l'oracle, légendé tel quel), Objets 2 (la foudre, le caducée), Légendes du trading 7 sur 53 (Jesse Livermore, photographie de
+presse vers 1923, puis, à la suite du même jour, de vraies photographies du domaine public que la source nomme : John Pierpont Morgan par
+Steichen en 1903, Hetty Green en 1897, Keynes en 1929, Benjamin Graham en 1950, Paul Volcker au Bureau ovale en 1981, Muriel Siebert dans
+une publicité de sa maison de courtage des années 1970 ; les vivants, Dow et Bachelier — leur seule photo libre est trop petite — et
+Wyckoff — aucun portrait libre — restent en médaille), Grands événements 14 sur 108 (la VOC : une assiette à son monogramme ; la tulipomanie : la « Semper Augustus » ; les mers du Sud :
+la gravure de Hogarth ; le Jeudi noir : la foule devant la Bourse en 1929 ; puis le système de Law — la rue Quincampoix en 1720, estampe de
+Carnavalet —, le vendredi noir de l'or — le tableau des cours du 24 septembre 1869 —, les paniques de 1873 — les bureaux de Jay Cooke,
+gravure — et de 1907 — la foule de Wall Street —, le krach de 1929 — la foule à la fin d'octobre —, le Chicago Board of Trade — sa
+corbeille du blé en 1920 —, le premier Wall Street Journal — sa une —, la Fed — la une du 24 décembre 1913 —, Bretton Woods — Morgenthau
+ouvre la conférence — et le choc pétrolier — une station de l'Oregon sans essence, octobre 1973 ; Buttonwood — le document de 1792,
+`1792 Buttonwood Agreement.jpg` — raté par la limite de Commons, à reprendre ; le reste, sans image libre et sûre, en médaille) ; les mèmes, films et livres : 0 (des médailles, voulu). Les
 bannières : la saison 1 (la coupe à yeux, Thésée et le Minotaure), la saison 3 (le relief de Mélos), le Cyclope, Typhon, la Chimère,
 l'Hydre ; le Sphinx et les autres saisons prennent l'œuvre de leur carte ou du héros de leur mythe. Ratés par la limite de Commons, à
-reprendre : Ariane endormie (`Museo-Vaticano-sculture-02-Arianna.jpg`), le Mardi noir et la panique de 1907 (photos d'archives libres) ; pour les dieux (la licence
+reprendre : Ariane endormie (`Museo-Vaticano-sculture-02-Arianna.jpg`) ; pour les dieux (la licence
 encore à vérifier par le script) : Hypnos et Thanatos (`Euphronios krater side A MET L.2006.10.jpg`, leurs noms inscrits), Éris
 (`Eris Antikensammlung Berlin F1775.jpg`), Thémis (`Themis Aigeus Antikensammlung Berlin F2538.jpg`), Gaïa (`Birth Erikhthonios
 Staatliche Antikensammlungen 2413.jpg`), Hadès (`Amphora Hades Louvre G209.jpg`), Océan et Téthys (`Okeanos London 1971.11-1.1.jpg`, le
