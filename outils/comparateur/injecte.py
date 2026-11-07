@@ -146,6 +146,13 @@ js = js + (CM / 'salles.js').read_text(encoding='utf-8')
 css = css.replace(_resp, (CM / 'traders.css').read_text(encoding='utf-8') + _resp, 1)
 js = js + (CM / 'traders.js').read_text(encoding='utf-8')
 
+# La Communauté, une autre sphère (outils/communaute/sphere.*, 7 novembre 2026) : les écrans qui entrent dans le sens du geste,
+# les nombres qui défilent, la présence en direct (« Là maintenant »), le profil en vitrine, le Classement qui bouge. Après tous
+# les modules de la Communauté et la salle des traders (il enveloppe renderCommu, spPageHTML, spPartager, sfAimer, sfProfil,
+# sdtPresMaj), avant la Communauté de l'accueil et les adresses (sphAdr, sphAdrVers). Styles avant responsive.css.
+css = css.replace(_resp, (CM / 'sphere.css').read_text(encoding='utf-8') + _resp, 1)
+js = js + (CM / 'sphere.js').read_text(encoding='utf-8')
+
 # La Communauté sur l'accueil (outils/accueil/communaute.*, 7 novembre 2026) : le pupitre « La Communauté » sous le bandeau
 # « Bonjour » (en Swing, sous « Ta semaine ») — ce qui se passe maintenant et les dernières publications. Après tous les modules
 # de la Communauté, les salles, les ligues et la salle des traders, dont il lit l'état (il enveloppe renderHome, notifLire et

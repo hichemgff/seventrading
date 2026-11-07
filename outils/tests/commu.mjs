@@ -48,7 +48,9 @@ const neutre=c=>{const m=(String(c).match(/[\d.]+/g)||[]).map(Number);return m.l
 const sansLis=v=>/^(none|normal)$/.test(String(v||'none'));
 // « La salle » (la salle des traders, traders.js, 6 novembre 2026) se place après le Fil ; « Le Pass » est le Minotor Pass depuis le 7.
 ok(T.t==='fil,traders,explorer,pass,classement,comparer,profil'&&T.ic.every(neutre),'les sept rubriques (Le Fil, La salle, Explorer, Minotor Pass, Classement, Comparer, Mon profil), symboles blancs ou gris (plus de couleur d’identité) : '+T.t+' · '+T.ic.join(' · '));
-ok(T.on==='fil'&&T.sel==='fil'&&T.pilF==='rgb(92, 92, 97)'&&!T.pilB&&+T.pil>.9,'Le Fil choisi : le pouce gris d’Apple glisse dessous ('+T.pilF+')');
+// au téléphone (la barre d'onglets flottante du plein écran), le pouce est un verre clair (sphere.css, 7 novembre 2026)
+const pouceOk=c=>c==='rgb(92, 92, 97)'||(W<=900&&c==='rgba(255, 255, 255, 0.15)');
+ok(T.on==='fil'&&T.sel==='fil'&&pouceOk(T.pilF)&&!T.pilB&&+T.pil>.9,'Le Fil choisi : le pouce gris d’Apple glisse dessous ('+T.pilF+')');
 ok(sansLis(T.lis)&&neutre(T.bord),'le pupitre : du verre sans liseré ni bord coloré');
 ok(T.instr===4&&!/\$|€/.test(T.seuil),'le pupitre : 4 instruments, aucun montant (« '+T.seuil.replace(/\s+/g,' ').slice(0,90)+'… »)');
 ok(/a |enchaîne/.test(T.pouls),'le pouls : '+T.pouls.replace(/\s+/g,' '));
@@ -133,7 +135,7 @@ const pr=await p.evaluate(()=>{const s=document.querySelector('.cm-pres');
   return {lis:getComputedStyle(s,'::before').content,b:getComputedStyle(s).borderTopColor,i:getComputedStyle(s.querySelector('.cm-pres-i')).backgroundColor,
     sw:document.querySelectorAll('.cm-pres label.cm-sw input[role=switch]').length,st:(document.getElementById('soc-story')||{}).value,
     pil:getComputedStyle(document.querySelector('#cm-tabs .cm-pil')).backgroundColor}});
-ok(sansLis(pr.lis)&&neutre(pr.b)&&neutre(pr.i)&&pr.pil==='rgb(92, 92, 97)'&&pr.sw===2&&pr.st==='res','Ta présence : du verre sans couleur (tuile grise), deux interrupteurs, la story en pastilles');
+ok(sansLis(pr.lis)&&neutre(pr.b)&&neutre(pr.i)&&pouceOk(pr.pil)&&pr.sw===2&&pr.st==='res','Ta présence : du verre sans couleur (tuile grise), deux interrupteurs, la story en pastilles');
 await shot('classement');
 await controle('Ta présence');
 // Ta présence repliée dès que le pseudo est choisi : une ligne de résumé ; « Régler » la déplie, « Replier » la replie.

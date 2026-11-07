@@ -720,7 +720,7 @@ function exCarteHTML(x,i,k){
   var lieu=[u.ville?String(u.ville).split(',')[0]:'',(u.tags||[]).slice(0,2).join(' · ')].filter(Boolean).join(' · ');
   var vrf=typeof svVerifie==='function'&&svVerifie(u.uid);
   var pile=R.pile.length?'<span class="cm-pile" aria-hidden="true">'+R.pile.map(function(v){return '<span class="cm-pile-a">'+cmAv(v,sf.noms[v],'xs',false)+'</span>'}).join('')+'</span>':R.f?'<span class="cm-xp-pc-fl" aria-hidden="true">'+fLogo(R.f,'sm')+'</span>':'';
-  return '<div class="cm-xp-pc" role="listitem" style="--hc:'+C[0]+';--sc:'+C[1]+'%">'
+  return '<div class="cm-xp-pc" role="listitem" data-uid="'+esc(u.uid)+'" style="--hc:'+C[0]+';--sc:'+C[1]+'%">'
     +'<span class="cm-xp-pc-cv" aria-hidden="true"></span>'
     +(k!=='toi'?'<span class="cm-xp-rg" aria-hidden="true">'+(i+1)+'</span>':'')
     +'<button type="button" class="cm-xp-pc-a" onclick="sfProfil(\''+esc(u.uid)+'\')" aria-label="'+esc(nom+(live?' (en direct)':'')+' : '+R.t+(lieu?' · '+lieu:''))+'">'

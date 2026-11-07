@@ -82,6 +82,8 @@ function adrVue(){
     if(typeof cmvAdr==='function'){var rv=cmvAdr();if(rv)return rv}
     // Le Classement → Discipline (ligues.js) : les ligues de la semaine, ou les défis entre amis.
     if(soc.onglet==='classement'&&typeof lgAdr==='function'){var lg=lgAdr();if(lg)return lg}
+    // Le profil d'un autre trader (sphere.js, 7 novembre 2026) : #communaute/trader/<pseudo>, le lien de « Partager le profil ».
+    if(typeof sphAdr==='function'){var tr=sphAdr();if(tr)return tr}
     return ADR_CM[soc.onglet]?'communaute/'+ADR_CM[soc.onglet]:'communaute';
   }
   return ADR_VUES[v]||null;
@@ -126,6 +128,7 @@ function adrTitre(h){
     if(s[0]==='compte'){var d=getUserData(),k=adrComptes().slug[s[1]];if(k&&d.accounts[k])t=nomCompte(d.accounts[k])}
     else if(s[0]==='groupe'){var l=lkParId(adrGroupes().slug[s[1]]);if(l)t=l.nom}
     else if(s[0]==='guides'&&s[1]){var f=(cpfFirmes()||[]).find(function(x){return x.id===s[1]});if(f)t=f.nom}
+    else if(s[0]==='communaute'&&s[1]==='trader'&&s[2])t='Communauté, '+decodeURIComponent(s[2]);
     else if(s[0]==='learning'&&s[2]){var x=s[1]==='parcours'?lrnParcoursDe(s[2]):lrnLecon(s[2]);if(x&&(x.t||x.nom))t=x.t||x.nom}
   }catch(_){}
   if(t)document.title=t+' — '+ADR_MARQUE;
@@ -225,6 +228,7 @@ function adrVers(r,s){
     if(c==='pass'&&typeof PSU!=='undefined'){adrVersPass(s,v);return}
     if(typeof cmvAdrVers==='function'&&cmvAdrVers(s,v))return;   // #communaute/revues, #communaute/revue/<pid> (revues.js)
     if(c==='classement'&&typeof lgVers==='function'&&lgVers(s,v))return;
+    if(typeof sphAdrVers==='function'&&sphAdrVers(s,v))return;   // #communaute/trader/<pseudo> (sphere.js)
     if(v==='commu'){if(soc.onglet!==c)socOnglet(c);return}
     soc.onglet=c;switchView('commu');return;
   }

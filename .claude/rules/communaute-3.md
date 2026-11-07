@@ -79,3 +79,8 @@ Note déplacée de CLAUDE.md le 26 octobre 2026, telle quelle. Elle se charge se
   - **À explorer** : les tags du moment à partir de deux publications, six au plus.
 - « Mon profil » (barre du haut) = données personnelles et sécurité (`profil*`),
   distinct de la page profil de la Communauté.
+- **Depuis le 7 novembre 2026, une couche par-dessus tout ça** : `sphere.*` (note `communaute-sphere`) — les écrans qui entrent dans
+  le sens du geste, les nombres qui défilent, le cœur qui éclot, la présence « Là maintenant », le profil en vitrine (bannière,
+  photo qui la chevauche, titre et insignes du Pass, vitrine du Codex, records en tuiles, « Partager le profil » et l'adresse
+  `#communaute/trader/<pseudo>`), le Classement qui bouge (▲ ▼ depuis ta dernière visite), le pouce de la barre du téléphone. Ce
+  qui est décrit plus haut reste vrai sous elle ; ce qu'elle change d'apparence est dit dans sa note.

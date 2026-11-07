@@ -424,3 +424,18 @@ html.v2.clair #acm .acm-m-lg{background:#D1D1D6}
 html.v2.clair #acm .acm-pile>.acm-av{border-color:#FFFFFF}
 html.v2.clair #acm .acm-etat{background:#F2F2F7}
 html.v2.clair #acm .acm-l-sq .acm-p-m,html.v2.clair #acm .acm-l-sq .acm-p-c i,html.v2.clair #acm .acm-now.acm-sq i{background:#E5E5EA}
+/* La Communauté, une autre sphère (outils/communaute/sphere.*, 7 novembre 2026) : la pastille « là maintenant » en noir d'Apple
+   (blanche, elle disparaissait sur le blanc), cerclée de la couleur de ce qui est derrière elle (le fond groupé, une carte blanche) ;
+   la photo d'un profil cerclée de la carte ; la bannière garde son sombre (une image, comme celles du Pass). */
+html.v2.clair{--sph-carte:#FFFFFF}
+html.v2.clair :is(.sph-pip,.sph-la-p i,#jdc#jdc#jdc#jdc#jdc){background:#1D1D1F}
+html.v2.clair .cm-ring.sph-on>.sph-pip{border-color:#F2F2F7}
+html.v2.clair :is(.cm-post-h.sph-on>.sph-pip,.sph-av-la>.sph-pip,#jdc#jdc#jdc#jdc#jdc){border-color:#FFFFFF}
+html.v2.clair .sph-la-a{border-color:#FFFFFF}
+html.v2.clair .cm-xp-av.sph-on>.sph-pip{border-color:#FFFFFF}
+html.v2.clair .sph-la-pf .sph-pip{background:#1D1D1F}
+html.v2.clair .sph-la-pf.live .sph-pip{background:#FF3B30}
+html.v2.clair .sph-pf .sph-ban-c{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23FFFFFF' stroke-opacity='.045' stroke-width='1.2'%3E%3Cpath d='M6 6h52v52H6z M14 14h36v36H14z M22 22h20v20H22z M32 6v8 M32 50v8 M6 32h8 M50 32h8'/%3E%3C/g%3E%3C/svg%3E"),
+  radial-gradient(90% 150% at 8% 0%,hsl(var(--hc,228) var(--sc,8%) 46% / .62),transparent 68%),
+  radial-gradient(70% 130% at 100% 100%,hsl(var(--hc,228) var(--sc,8%) 30% / .5),transparent 70%),linear-gradient(160deg,#18181B,#0B0B0D)}
+html.v2.clair .sph-pf .sph-ban::after{background:linear-gradient(180deg,transparent,rgba(0,0,0,.28))}

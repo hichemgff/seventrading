@@ -111,3 +111,10 @@ l'aperçu, la durée, rien de lu avant le clic, chaque morceau lu une fois, la v
 « Retirer » (le sien seulement, la confirmation maison, le média effacé), les non lus, la présence qui s'efface, le bloc du Mode
 Trading (la même discussion, écrire depuis le bloc, « Dans le Mode Trading », Échap dans le champ, fermé), sans pseudo, jamais dans
 le Fil, en plein écran les sept rubriques dans la barre, aucune écriture refusée, rien de natif, aucun title, rien qui déborde.
+
+## La présence de la Communauté (7 novembre 2026, `sphere.js`)
+
+Le même vote porte aussi **`o = 'f'`** : un trader qui parcourt la Communauté hors de la salle (« Là maintenant » du Fil, la pastille
+blanche ; voir la note `communaute-sphere`). **`sdtPresents` l'écarte** : la salle ne compte toujours que ceux qui l'ont sous les
+yeux (`'c'`, `'m'`). En entrant dans la salle, `sdtBattre` réécrit `'c'` tout de suite ; en la quittant, `sdtPresence(false)` efface
+le vote, puis le signe de vie de la Communauté revient dans les 15 s.
