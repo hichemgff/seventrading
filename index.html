@@ -21153,6 +21153,61 @@ html.v2-calme #eq,html.v2-calme #eq *,html.v2-calme #eq *::before,html.v2-calme 
   #eq .eq-jq-c.court{min-height:40px}
   #eq .eq-gd-a .eq-pas-go,#eq .eq-gd-a .eq-pil{height:40px}
 }
+/* ══════════ Le guidage du jour et la décision expliquée (7 novembre 2026) ══════════
+   Chaque jour, le pas à pas s'ouvre sur l'accueil de ta préparation (ta stratégie, ses étapes par famille, « Me guider ainsi
+   chaque jour ») et se termine sur l'avis du jour : pourquoi ce feu, ce que tu fais aujourd'hui. Les mêmes verres et gris. */
+.eq-ch-sur svg{width:15px;height:15px}
+.eq-chi{display:grid;gap:12px}
+.eq-chi-l{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+#eq .eq-chi-f{width:100%;display:flex;align-items:center;gap:12px;min-height:56px;padding:9px 14px 9px 10px;border-radius:16px;text-align:left;color:#fff;color:light-dark(#1D1D1F,#fff);background:rgba(255,255,255,.045);background:light-dark(rgba(0,0,0,.03),rgba(255,255,255,.045));border:1px solid rgba(255,255,255,.06);border:1px solid light-dark(rgba(0,0,0,.045),rgba(255,255,255,.06));transition:background .2s}
+#eq button.eq-chi-f:hover{background:rgba(255,255,255,.08);background:light-dark(rgba(0,0,0,.048),rgba(255,255,255,.08))}
+.eq-chi-f.fin .eq-fv-i{color:#fff;color:light-dark(#1D1D1F,#fff);background:#3A3A3C;background:light-dark(#D1D1D6,#3A3A3C)}
+.eq-chi-n{flex:1 1 auto;display:grid;gap:2px;min-width:0}
+.eq-chi-n b{font-size:14.5px;font-weight:600}
+.eq-chi-n small{font-size:12.5px;line-height:1.4;color:var(--e-mu)}
+.eq-chi-f>em{flex:0 0 auto;font-style:normal;font-size:12px;font-weight:500;color:var(--e-mu2);white-space:nowrap}
+/* L'interrupteur d'iOS (« Me guider ainsi chaque jour ») */
+#eq .eq-sw{justify-self:start;display:flex;align-items:center;gap:16px;min-height:44px;max-width:560px;padding:10px 14px;border-radius:16px;text-align:left;color:#fff;color:light-dark(#1D1D1F,#fff);background:rgba(255,255,255,.045);background:light-dark(rgba(0,0,0,.03),rgba(255,255,255,.045));border:1px solid rgba(255,255,255,.06);border:1px solid light-dark(rgba(0,0,0,.045),rgba(255,255,255,.06))}
+.eq-sw-l{display:grid;gap:2px;min-width:0}
+.eq-sw-l b{font-size:14px;font-weight:600}
+.eq-sw-l small{font-size:12.5px;line-height:1.4;color:var(--e-mu)}
+.eq-sw-t{position:relative;flex:0 0 auto;width:50px;height:30px;border-radius:999px;background:#39393D;background:light-dark(#D1D1D6,#39393D);transition:background .25s}
+.eq-sw-t>i{position:absolute;top:2px;left:2px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .3s cubic-bezier(.3,1.3,.5,1)}
+#eq .eq-sw[aria-checked="true"] .eq-sw-t{background:#30D158;background:light-dark(#34C759,#30D158)}
+#eq .eq-sw[aria-checked="true"] .eq-sw-t>i{transform:translateX(20px)}
+/* La décision expliquée : deux blocs côte à côte (l'un sous l'autre au téléphone et au bout du pas à pas). */
+.eq-dc{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;margin:2px 0 4px}
+.eq-dc.fin{grid-template-columns:minmax(0,1fr)}
+.eq-dc-b{display:grid;gap:10px;align-content:start;min-width:0;padding:16px 18px 18px;border-radius:20px;background:rgba(255,255,255,.035);background:light-dark(rgba(0,0,0,.03),rgba(255,255,255,.035));border:1px solid rgba(255,255,255,.06);border:1px solid light-dark(rgba(0,0,0,.045),rgba(255,255,255,.06))}
+.eq-dc-b h3{margin:0;font-size:13px;font-weight:600;color:#fff;color:light-dark(#1D1D1F,#fff)}
+.eq-dc-p,.eq-dc-d{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.eq-dc-l{display:flex;align-items:flex-start;gap:10px;width:100%;min-height:36px;padding:6px 8px;border-radius:12px;text-align:left;color:#fff;color:light-dark(#1D1D1F,#fff);background:none;border:0}
+#eq button.eq-dc-l:hover{background:rgba(255,255,255,.06);background:light-dark(rgba(0,0,0,.036),rgba(255,255,255,.06))}
+.eq-dc-e{flex:0 0 auto;width:20px;height:20px;margin-top:1px;border-radius:50%;display:grid;place-items:center;color:#fff;color:light-dark(#1D1D1F,#fff);border:1.5px solid #48484A;border:1.5px solid light-dark(#C7C7CC,#48484A)}
+.eq-dc-e svg{width:11px;height:11px;stroke-width:2.6!important}
+.eq-dc-e b{font-size:12px;font-weight:800;line-height:1}
+.eq-dc-e.e-v{background:#30D158;background:light-dark(#34C759,#30D158);border:0}.eq-dc-e.e-a{background:#F5A524;border:0}.eq-dc-e.e-r{background:#FF453A;background:light-dark(#FF3B30,#FF453A);border:0}
+.eq-dc-e.e-s{border-color:#5C5C61;border-color:light-dark(#FFFFFF,#5C5C61)}
+.eq-dc-ic{flex:0 0 auto;width:20px;height:20px;margin-top:1px;display:grid;place-items:center;color:#AEAEB2;color:light-dark(#5D5D5F,#AEAEB2)}
+.eq-dc-ic svg{width:16px;height:16px}
+.eq-dc-t{flex:1 1 auto;min-width:0;font-size:14px;line-height:1.45}
+.eq-dc-d li{display:flex;align-items:flex-start;gap:10px;padding:6px 8px}
+.eq-dc-r{margin:2px 0 0;display:flex;align-items:center;gap:9px;font-size:13.5px;color:var(--e-mu)}
+.eq-dc-r svg{width:15px;height:15px;flex:0 0 auto}
+.eq-dc.fin .eq-rps{padding-top:0;border-top:0;margin:0}
+.eq-avis2 .eq-dc{margin:14px 0 16px}
+.eq-chp-in.intro{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+/* (au téléphone, la question passe en display:contents : l'interrupteur vient après la liste des étapes) */
+.eq-chp-in.intro>.eq-chp-q>.eq-sw{order:10}
+@media (max-width:860px){
+  .eq-dc{grid-template-columns:minmax(0,1fr)}
+  .eq-dc-b{padding:14px 12px 14px}
+  .eq-chp-in.intro{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:560px),(pointer:coarse){
+  #eq .eq-chi-f{min-height:56px}
+  #eq .eq-dc-l{min-height:40px}
+}
 @media (prefers-reduced-motion:reduce){#eq,#eq *,#eq *::before,#eq *::after{animation:none!important;transition:none!important}}
 /* ═══ L'ÉQUATION DU RISQUE — LES STRATÉGIES (outils/equation/strategies.js) ═══
    Au style d'Apple, comme l'équation : verre gris, capsules et sélecteurs segmentés gris, la couleur d'une famille seulement
@@ -42704,7 +42759,6 @@ html.v2.clair #acm .acm-l-sq .acm-p-m,html.v2.clair #acm .acm-l-sq .acm-p-c i,ht
     <span class="nav-item-icon">⛨</span> Admin
   </div>
   <div class="nav-sep nav-admin" id="nav-sep-admin" style="display:none"></div>
-  <div class="nav-foot">MINOTOR TRADING<br/>DISCIPLINE · STRATÉGIE<br/>EXÉCUTION · PERSÉVÉRANCE</div>
 </nav>
 
 <!-- MON PROFIL -->
@@ -96199,7 +96253,10 @@ function eqOuvrir(jour){
   EQ.lots={};EQ.depOuv=false;EQ.depPlus=false;
   // « Comment ça marche » s'ouvre de lui-même une fois (eqProfil.aide), aux membres qui avaient déjà une stratégie aussi : il
   // présente la refonte. La première fois, il attend la fin des questions de « Mes réglages ».
-  var P0=eqProfil();EQ.guide=!P0||!P0.aide;
+  var P0=eqProfil();EQ.guide=!P0||!P0.aide;EQ.chIntro=false;
+  // Chaque jour, tant que le plan du jour n'est pas validé : ta préparation, pas à pas (eqProfil.guidage ; les tests la coupent par
+  // window.JD_GUIDE_JOUR = false, base.mjs). Elle tient lieu de « Comment ça marche » : l'explication attend la page.
+  if(P0&&eqGuidageOn(P0)&&k===eqAuj()&&!EQ.f.posee&&window.JD_GUIDE_JOUR!==false){EQ.mode='pas';EQ.pas=0;EQ.chIntro=true;EQ.guide=false}
   document.documentElement.classList.add('eq-actif');
   el.classList.add('on');el.classList.toggle('entree',!eqCalme());
   // La première fois (pas encore de stratégie) : les cinq questions d'abord.
@@ -96208,6 +96265,7 @@ function eqOuvrir(jour){
   eqSources();
   clearInterval(EQ.timer);EQ.timer=setInterval(function(){if(EQ.ouvert&&EQ.k===eqAuj())eqSources(true)},120000);
   if(EQ.cfg)eqCfgFocus();
+  else if(EQ.chIntro){eqChFocus();eqChAnnonce()}
   else setTimeout(function(){var b=document.querySelector('#eq .eq-x');if(b&&EQ.ouvert)try{b.focus({preventScroll:true})}catch(_){}},60);
 }
 function eqFermer(){
@@ -96879,7 +96937,7 @@ function eqAvisHTML(){
 // Le contenu de l'avis, en images : ce qui manque tant que tout n'est pas réglé ; ton avis écrit en tête ; le verdict, puis
 // ta lecture, tes comptes et ta journée.
 function eqAvisZoneHTML(S,auto,txt){
-  return !S.complet&&auto?eqAvvAttenteHTML(S):(auto?'':eqAvvMotHTML(txt))+(S.complet?eqAvvVerdictHTML(S)+'<div class="eq-avv-g">'+eqAvvLectureHTML()+eqAvvComptesHTML()+eqAvvJourneeHTML(S)+'</div>':'');
+  return !S.complet&&auto?eqAvvAttenteHTML(S):(auto?'':eqAvvMotHTML(txt))+(S.complet?eqAvvVerdictHTML(S)+eqDecisionHTML({k:'-av'})+'<div class="eq-avv-g">'+eqAvvLectureHTML()+eqAvvComptesHTML()+eqAvvJourneeHTML(S)+'</div>':'');
 }
 function eqHmMin(t){var m=/^(\d\d?):(\d\d)/.exec(String(t||''));return m?+m[1]*60+ +m[2]:null}
 // Pas encore d'avis : ce qui manque, en tuiles (un clic ouvre la fiche), et combien sont réglés.
@@ -97799,6 +97857,98 @@ function eqChEtat(x){
   return e.niv==null?{c:'',t:'à régler'}:{c:'e-'+EQ_EC[e.niv],t:eqP(x).opts[e.niv]+' · '+['contre toi','à surveiller','pour toi'][e.niv]};
 }
 function eqChNom(x){return x==='entree'?'À chaque entrée':eqP(x).name}
+/* ══════════ La décision expliquée (7 novembre 2026) ══════════
+   Demande de l'utilisateur : « il faut que chaque jour, ça guide pas à pas à travers les différentes étapes selon la stratégie
+   mise en place, et l'avis du jour explique justement la décision finale ». eqDecision() : pourquoi ce feu (ta forme, le score
+   face aux seuils de ta stratégie, ce qui pèse contre toi, ce qui est à surveiller, ce qui est pour toi, les indications), puis
+   ce que tu fais aujourd'hui (ta taille, quand entrer, le mouvement à attendre, tes heures et l'annonce, les règles d'entrée de
+   ta stratégie). Montrée au bout du pas à pas (« L'avis du jour ») et en tête de l'avis du jour de la page. */
+function eqDecision(){
+  var S=eqScore(),f=EQ.f;if(!S.complet||S.v1)return null;
+  var St=eqStrat(),F=EQ_FEUX[S.feu],notes=eqNotes(f),ordre=eqVoOrdre(),G={r:[],a:[],v:[]},P=[],D=[];
+  ordre.filter(function(id){return notes.indexOf(id)>=0}).forEach(function(id){var e=eqEtat(id);if(e.niv!=null)G[EQ_EC[e.niv]].push(id)});
+  var val=function(id){var e=eqEtat(id),p=eqP(id),A=e.auto,v=p.opts[e.niv];if(id==='clipsize'&&A&&A.cle&&A.cle.v&&!e.ancien)v=A.cle.v;var d=eqVoDet(id,e);if(d&&eqNorm(d)===eqNorm(v))d='';return eqMin1(v)+(d?' — '+d:'')};
+  // Ta forme, d'abord : elle passe avant le feu.
+  if(S.avecForme&&S.forme!=null)P.push({c:EQ_EC[S.forme],i:'coeur',t:S.forme===2?'Tu es en forme : ta forme ne limite pas le feu.'
+    :S.forme===1?'Tu n’es pas au top : ta forme bloque le feu à la prudence, au mieux.':'Tu n’es pas en état : ta forme met la journée au stop, quoi que dise le marché.'});
+  // Le score face aux seuils de ta stratégie (la valeur exacte décide ; on montre l'arrondi).
+  var n=S.nNotes,x=S.s20,r=S.rouges,sc='Les '+n+' points notés font '+S.aff+' sur 20',pr=function(k){return eqPlur(k,'point')+' au rouge'};
+  P.push({c:'s',i:'histo',t:r>=St.feuRS?pr(r)+' : dès '+St.feuRS+', c’est le stop.'
+    :x<St.feuStop?sc+' : sous '+St.feuStop+', c’est le stop.'
+    :x>=St.feuVert&&r<St.feuRV?sc+' : dès '+St.feuVert+', c’est le feu vert.'
+    :x>=St.feuVert?sc+', assez pour le feu vert, mais '+pr(r)+' l’empêche'+(r>1?'nt':'')+' (dès '+St.feuRV+').'
+    :sc+' : entre '+St.feuStop+' et '+St.feuVert+', c’est la prudence.'});
+  if(S.retenu)P.push({c:'a',i:'alerte',t:'Sans ta taille, la journée seule est '+(S.feu==='stop'?'au stop':'en prudence')+' : une petite taille ne la rend pas plus sûre.'});
+  G.r.forEach(function(id){P.push({c:'r',id:id,t:eqP(id).name+' : '+val(id)+'.'})});
+  G.a.forEach(function(id){P.push({c:'a',id:id,t:eqP(id).name+' : '+val(id)+'.'})});
+  if(G.v.length)P.push({c:'v',t:'Pour toi : '+eqEt(G.v.map(function(id){return eqMin1(eqP(id).name)}))+'.'});
+  EQ_INDIC.forEach(function(id){var e=eqEtat(id),A=EQ.auto[id];if(e.indic&&A&&A.val)P.push({c:'h',id:id,t:eqP(id).name+' : '+eqMin1(String(A.val))+' — une indication, sans compter.'})});
+  // Ce que tu fais aujourd'hui.
+  var C=EQ.ctx||{},I=(C.infos||[]).filter(function(i){return i.sect!=='demo'}),A=EQ.auto,M=C.mk||eqMk(),auj=EQ.k===eqAuj();
+  if(S.feu==='stop'){D.push({i:'pile',t:'Aujourd’hui, tu ne trades pas : la meilleure position est de ne pas en avoir.'})}
+  else{
+    var c=A.clipsize;if(c&&c.cle&&c.cle.v&&c.cle.v!=='Aucune entrée')D.push({i:'pile',t:F.taille+' : '+c.cle.v+' au plus par trade, compte par compte.'});
+    else D.push({i:'pile',t:F.taille+'.'});
+    var b=A.branche;
+    if(b&&b.cpt&&I.length){var T={},ord=[];I.forEach(function(i){var R=b.cpt[i.nom];if(!R||R.stop)return;var k=i.type;if(!T[k]){T[k]={};ord.push(k)}T[k][R.au?5:R.conseil]=1});
+      var tx=function(k){var v=Object.keys(T[k]).map(Number).sort(),m=v[0],M2=v[v.length-1];return (m>4?'T4+':'T'+m+(M2!==m?(M2>4?' à T4+':' à T'+M2):''))};
+      var nb={};I.forEach(function(i){nb[i.type]=(nb[i.type]||0)+1});
+      var noms=function(k){var u=nb[k]>1,m={challenge:u?'tes challenges':'ton challenge',funded:u?'tes financés':'ton financé',live:u?'tes comptes live':'ton live'};return m[k]||k};
+      if(ord.length)D.push({i:'branche',t:'Quand entrer : '+(ord.length===1&&Object.keys(T[ord[0]]).length===1&&tx(ord[0])!=='T4+'?tx(ord[0])+', après la '+(tx(ord[0])==='T1'?'1re':tx(ord[0]).slice(1)+'e')+' séquence':eqEt(ord.map(function(k){return tx(k)+' sur '+noms(k)})))+' — plus tard, plus sûr.'})}
+    var am=A.amplitude;
+    if(am&&am.cpt&&I.length){var Sx=I.map(function(i){return am.cpt[i.nom]}).filter(Boolean).map(function(R){return R.seuil});
+      if(Sx.length){var mn=Math.min.apply(null,Sx),mx=Math.max.apply(null,Sx);D.push({i:'amplitude',t:'Le mouvement à attendre : au moins '+eqPts(mn,M)+(mx>mn?' (jusqu’à '+eqPts(mx,M)+' selon le compte)':'')+' avant d’entrer.'})}}
+    var Fq={},fo=[];I.forEach(function(i){var t=eqFenTxt(i);if(Fq[t]==null){Fq[t]=0;fo.push(t)}Fq[t]++});
+    var fen=fo.length?fo.reduce(function(a2,t){return Fq[t]>Fq[a2]?t:a2},fo[0]):eqFenDef().t;
+    if(fen)D.push({i:'horloge',t:'Tes heures : '+fen+(fo.length>1?' (selon le compte)':'')+'.'});
+    var Mc=A.macro&&A.macro.R,pl=Mc&&Mc.plans&&Mc.plans.filter(function(y){return !auj||y.ts>Date.now()-15*60e3})[0];
+    if(pl)D.push({i:'globe',t:pl.nom+' à '+pl.hm+' : '+eqAnnCourt(pl)+'.'});
+    var lk=EQ_LOCK.map(function(id){var p=eqP(id);return p?eqMin1(p.name):''}).filter(Boolean);
+    if(lk.length)D.push({i:'cadenas',t:'À chaque entrée : '+eqEt(lk)+', sinon pas d’entrée.'});
+  }
+  return {S:S,F:F,P:P,D:D};
+}
+// La décision, en deux blocs : « Pourquoi ce feu » (une ligne par raison, la pastille de son état) et « Ce que tu fais aujourd'hui ».
+// o.plan = 'cartes' : les quatre réponses du plan (au bout du pas à pas, chacune ramène au tableau) ; sinon des lignes.
+// Une raison ouvre la fiche de son point ; depuis le pas à pas, « ‹ Pas à pas » y ramène.
+function eqDcVoir(id){if(EQ.mode==='pas')eqChVoir(id);else eqVoir(id)}
+function eqDecisionHTML(o){
+  o=o||{};var X=eqDecision();if(!X)return '';
+  var bd=function(c){return c==='v'?eqIco('ok'):c==='a'?'<b>!</b>':c==='r'?eqIco('x'):c==='h'?'<b>i</b>':''};
+  var li=function(x){var ic=x.id?eqIco((EQ_META[x.id]||{}).i||'cible'):x.i?eqIco(x.i):'';
+    var inner='<span class="eq-dc-e e-'+x.c+'" aria-hidden="true">'+bd(x.c)+'</span><span class="eq-dc-ic" aria-hidden="true">'+ic+'</span><span class="eq-dc-t">'+eqE(x.t)+'</span>';
+    return x.id?'<li><button type="button" class="eq-dc-l" data-id="'+x.id+'" data-f="dc-'+x.id+(o.k||'')+'" onclick="eqDcVoir(this.dataset.id)" aria-label="'+eqE(x.t+' Ouvrir sa fiche.')+'">'+inner+'</button></li>':'<li><span class="eq-dc-l">'+inner+'</span></li>'};
+  var plan=o.plan==='cartes'?eqReponsesHTML(X.S,'fin')+(X.D.filter(function(d){return d.i==='cadenas'}).map(function(d){return '<p class="eq-dc-r">'+eqIco('cadenas')+'<span>'+eqE(d.t)+'</span></p>'}).join(''))
+    :'<ul class="eq-dc-d">'+X.D.map(function(d){return '<li><span class="eq-dc-ic" aria-hidden="true">'+eqIco(d.i)+'</span><span class="eq-dc-t">'+eqE(d.t)+'</span></li>'}).join('')+'</ul>';
+  return '<div class="eq-dc'+(o.plan==='cartes'?' fin':'')+'">'
+    +'<section class="eq-dc-b" aria-labelledby="eq-dc-h1'+(o.k||'')+'"><h3 id="eq-dc-h1'+(o.k||'')+'">Pourquoi ce feu</h3><ul class="eq-dc-p">'+X.P.map(li).join('')+'</ul></section>'
+    +'<section class="eq-dc-b" aria-labelledby="eq-dc-h2'+(o.k||'')+'"><h3 id="eq-dc-h2'+(o.k||'')+'">Ce que tu fais '+eqE(eqCeJour())+'</h3>'+plan+'</section>'
+  +'</div>';
+}
+/* ── Ta préparation du jour : chaque jour, tant que le plan n'est pas validé, « Ma stratégie » s'ouvre sur elle (eqProfil.guidage,
+   true d'office ; « Me guider ainsi chaque jour » l'éteint). L'écran d'accueil dit ta stratégie et ses étapes, rangées par famille
+   (celles que ta stratégie regarde : ses lectures notées, ses indications, ses règles d'entrée), puis « Commencer » mène à la
+   première ; au bout, l'avis du jour explique la décision, et « Valider mon plan ». ── */
+function eqGuidageOn(P){P=P===undefined?eqProfil():P;return !!P&&P.guidage!==false}
+function eqGuidageBascule(){var d=eqData(),P=eqProfil(d);if(!P)return;P.guidage=!eqGuidageOn(P);d.eqProfil=P;saveUserData(d);eqRendre();
+  eqToast(P.guidage?'Chaque jour, Ma stratégie te guidera pas à pas':'Ma stratégie s’ouvrira sur ta page ; le pas à pas reste à un clic')}
+function eqChCommencer(){EQ.chIntro=false;EQ.pas=0;EQ.chRev=false;eqRendre();eqChFocus();eqChAnnonce()}
+function eqChIntroHTML(){
+  var L=eqCheminEtapes(),st=typeof eqStActive==='function'?eqStActive():null,k=EQ.k,auj=eqAuj(),on=eqGuidageOn();
+  var lus=L.filter(function(x){if(x==='entree'||x==='forme')return false;var e=eqEtat(x);return e.estAuto||(e.conseil&&e.auto&&e.auto.val)}).length;
+  var quand=k===auj?'d’aujourd’hui':k===eqDecale(auj,1)?'de demain':'du '+eqDate(k,{weekday:'long',day:'numeric',month:'long'});
+  var fams=eqFamsVues().map(function(F){var ids=F.lock&&!eqAncienne(EQ.f)?['entree']:F.ids;
+    var noms=ids.map(function(x){return x==='entree'?eqEt(EQ_LOCK.map(function(y){return eqMin1(eqP(y).name)})):eqChNom(x)});
+    var j=L.indexOf(ids[0]);
+    return '<li><button type="button" class="eq-chi-f" data-f="chi-'+F.id+'" onclick="EQ.chIntro=false;eqPasAller('+Math.max(0,j)+')"><span class="eq-fv-i" style="--eq-c:'+F.c+'" aria-hidden="true">'+eqIco(F.i)+'</span>'
+      +'<span class="eq-chi-n"><b>'+eqE(F.nom)+'</b><small>'+eqE(F.id==='entree'?'Tes règles d’entrée : '+noms.join(', '):noms.join(', '))+'</small></span><em>'+eqPlur(ids.length,'étape')+'</em></button></li>'}).join('')
+    +'<li><span class="eq-chi-f fin"><span class="eq-fv-i" aria-hidden="true">'+eqIco('plume')+'</span><span class="eq-chi-n"><b>L’avis du jour</b><small>La décision expliquée : pourquoi ce feu, ce que tu fais aujourd’hui. Puis tu valides ton plan.</small></span></span></li>';
+  var q='<p class="eq-ch-sur"><span class="eq-fv-i" aria-hidden="true">'+eqIco('chemin')+'</span><span>Ta préparation '+eqE(quand)+'</span></p>'
+    +'<h2 class="eq-ch-t" data-f="ch-h" tabindex="-1">On prépare ta séance, étape par étape</h2>'
+    +'<p class="eq-ch-d">'+(st?'Ta stratégie : <b>'+eqE(st.nom)+'</b>. ':'')+'Minotor a déjà lu le marché, l’agenda et tes comptes'+(lus?' ('+eqPlur(lus,'lecture')+' prête'+(lus>1?'s':'')+')':'')+'. À chaque étape, tu vois ce qu’il a lu et tu confirmes ou tu ajustes. À la fin, l’avis du jour t’explique la décision.</p>'
+    +'<button type="button" class="eq-sw" role="switch" aria-checked="'+on+'" data-f="chi-sw" onclick="eqGuidageBascule()"><span class="eq-sw-l"><b>Me guider ainsi chaque jour</b><small>'+(on?'Tant que ton plan n’est pas validé, Ma stratégie s’ouvre ici.':'Ma stratégie s’ouvre sur ta page ; le pas à pas reste à un clic.')+'</small></span><span class="eq-sw-t" aria-hidden="true"><i></i></span></button>';
+  return {q:q,v:'<div class="eq-lu ch eq-chi"><p class="eq-lu-t">Les étapes de ta stratégie</p><ol class="eq-chi-l">'+fams+'</ol></div>'};
+}
 /* ── Le chemin, en pleine page (choix de l'utilisateur, 16 octobre 2026 : « c'était mieux en pleine page » ; en fenêtre, il
    « sautait » d'une étape à l'autre) : une question par écran. Sous la barre du haut, les étapes en traits rangés par famille
    (eqChNavHTML) ; à gauche la question — sa famille et son rang, ce qu'elle veut dire, ce que Minotor lit, les trois niveaux en
@@ -97807,16 +97957,16 @@ function eqChNom(x){return x==='entree'?'À chaque entrée':eqP(x).name}
    niveau choisi), « Passer » (laisser à régler) ou « Compris ». La fin : ton feu, les quatre réponses du plan, le bilan en
    images, « Valider mon plan », « Revoir une étape ». ── */
 function eqChNavHTML(){
-  var L=eqCheminEtapes(),N=L.length,i=Math.max(0,Math.min(N,EQ.pas)),fin=i>=N,G=[],cur=null;
+  var L=eqCheminEtapes(),N=L.length,i=EQ.chIntro?-1:Math.max(0,Math.min(N,EQ.pas)),fin=i>=N,G=[],cur=null;
   L.forEach(function(x,j){var F=eqFam(x==='entree'?'dynamique':x);if(!cur||cur.F!==F){cur={F:F,L:[]};G.push(cur)}cur.L.push(j)});
   var seg=function(j){var x=L[j],st=eqChEtat(x);
     return '<button type="button" class="'+(j===i?'now ':'')+st.c+'" data-f="chp-'+j+'" onclick="eqPasAller('+j+')" aria-label="'+eqE('Étape '+(j+1)+' : '+eqChNom(x)+' — '+st.t)+'" data-tip="'+eqE(eqChNom(x)+' · '+st.t)+'"'+(j===i?' aria-current="step"':'')+'></button>'};
   var h=G.map(function(g){return '<div class="eq-chn-g'+(g.L.indexOf(i)>=0?' on':'')+'" style="--eq-c:'+g.F.c+';--n:'+g.L.length+'"><span class="eq-chn-l"><i aria-hidden="true"></i>'+eqE(g.F.nom)+'</span><span class="eq-chn-s">'+g.L.map(seg).join('')+'</span></div>'}).join('')
-    +'<div class="eq-chn-g fin'+(fin?' on':'')+'" style="--n:1"><span class="eq-chn-l">Ton feu</span><span class="eq-chn-s"><button type="button" class="fin'+(fin?' now':'')+'" data-f="chp-fin" onclick="eqPasAller('+N+')" aria-label="Fin du chemin : ton feu" data-tip="Ton feu"'+(fin?' aria-current="step"':'')+'></button></span></div>';
+    +'<div class="eq-chn-g fin'+(fin?' on':'')+'" style="--n:1"><span class="eq-chn-l">L’avis</span><span class="eq-chn-s"><button type="button" class="fin'+(fin?' now':'')+'" data-f="chp-fin" onclick="eqPasAller('+N+')" aria-label="L’avis du jour : la décision expliquée" data-tip="L’avis du jour"'+(fin?' aria-current="step"':'')+'></button></span></div>';
   return '<nav class="eq-chn" aria-label="Les étapes du chemin">'
     +'<button type="button" class="eq-pil eq-retour" data-f="ch-x" onclick="eqMode(\'tab\')" aria-label="Revenir à Ma stratégie (Échap)" data-tip="Revenir à Ma stratégie (Échap)">'+eqIco('retourG')+'<span>Ma stratégie</span></button>'
     +'<div class="eq-chn-r eq-ch-prog" onscroll="eqRailOmbres(this)">'+h+'</div>'
-    +(fin?'':'<span class="eq-chn-n" aria-hidden="true">Étape '+(i+1)+' sur '+N+'</span>')+'</nav>';
+    +(fin?'':'<span class="eq-chn-n" aria-hidden="true">'+(i<0?'Ta préparation':'Étape '+(i+1)+' sur '+N)+'</span>')+'</nav>';
 }
 // Sur un rail qui défile (le téléphone), la famille de l'étape montrée vient au milieu.
 function eqChnCentrer(r){
@@ -97824,29 +97974,35 @@ function eqChnCentrer(r){
   var x=Math.max(0,g.offsetLeft-(r.clientWidth-g.offsetWidth)/2);r.scrollLeft=x;eqRailOmbres(r);
 }
 function eqCheminHTML(fondu,ine){
-  var L=eqCheminEtapes(),N=L.length,i=Math.max(0,Math.min(N,EQ.pas)),fin=i>=N,id=fin?null:L[i];
-  var corps,pied,Fc=fin?null:eqFam(id==='entree'?'dynamique':id);
+  var L=eqCheminEtapes(),N=L.length,i=Math.max(0,Math.min(N,EQ.pas)),fin=i>=N&&!EQ.chIntro,id=fin||EQ.chIntro?null:L[i];
+  var corps,pied,Fc=fin||EQ.chIntro?null:eqFam(id==='entree'?'dynamique':id);
   var tuile=function(x){var F2=eqFam(x==='entree'?'dynamique':x),M=EQ_META[x==='entree'?'dynamique':x]||{};
     return '<i style="--eq-c:'+F2.c+'">'+(x==='forme'?eqBattHTML(eqEtat('forme').niv,18):eqIco(x==='entree'?'cadenas':M.i||'cible'))+'</i>'};
-  if(fin){
+  if(EQ.chIntro){
+    var In=eqChIntroHTML();
+    corps='<section class="eq-chp-q">'+In.q+'</section><aside class="eq-chp-v" aria-label="Les étapes de ta stratégie">'+In.v+'</aside>';
+    pied='<span class="eq-chp-pg"><button type="button" class="eq-ch-b" data-f="chi-page" onclick="EQ.chIntro=false;EQ.scTab=0;eqMode(\'tab\')">'+eqIco('grille')+'<span>Voir la page</span></button></span>'
+      +eqChTouchesHTML(0)
+      +'<span class="eq-chp-pd"><button type="button" class="eq-ch-b or" data-f="chi-go" onclick="eqChCommencer()"><span>Commencer</span>'+eqIco('fleche')+'</button></span>';
+  }else if(fin){
     var S=eqScore(),F=S.feu?EQ_FEUX[S.feu]:null,G={v:[],a:[],r:[],x:[],h:[]};
     L.forEach(function(x){if(x==='entree'){G.h.push(x);return}var e=eqEtat(x);if(e.lock||e.conseil)G.h.push(x);else G[e.niv==null?'x':EQ_EC[e.niv]].push(x)});
     var noms=function(T){var n=[];T.forEach(function(x){if(x==='entree')EQ_LOCK.forEach(function(y){n.push(eqMin1(eqP(y).name))});else n.push(eqMin1(eqChNom(x)))});return n.length>3?n.slice(0,2).join(', ')+' et '+(n.length-2)+' autres':eqEt(n)};
     // Le bilan : chaque groupe avec les symboles de ses paramètres, dans les tuiles de leur famille.
     var ligne=function(c,ic,lab,T,val){return T.length?'<li class="e-'+c+'"><span class="eq-ch-g">'+ic+'</span><b>'+lab+'</b><span class="eq-ch-ics" aria-hidden="true">'+T.map(tuile).join('')+'</span><span>'+eqE(val)+'</span></li>':''};
     corps='<section class="eq-chp-fin">'
-      +'<div class="eq-ch-feu">'+eqFeu3HTML(S.feu)+'<div class="eq-ch-ft"><p class="eq-ch-sur">Fin du chemin</p><p class="eq-sur">'+(EQ.k===eqAuj()?'Ton feu aujourd’hui':'Ton feu')+'</p>'
+      +'<div class="eq-ch-feu">'+eqFeu3HTML(S.feu)+'<div class="eq-ch-ft"><p class="eq-ch-sur">'+eqIco('plume')+'L’avis du jour</p><p class="eq-sur">'+(F?'La décision '+eqE(eqCeJour()==='aujourd’hui'?'du jour':eqCeJour()):'Ton feu')+'</p>'
         +'<h2 class="eq-titre '+(S.feu||'')+'" data-f="ch-h" tabindex="-1">'+eqE(F?F.nom:'Encore '+(S.n-S.nb)+' à régler')+'</h2>'
-        +'<p class="eq-taille2">'+eqE(F?F.taille:'Le feu s’allume quand les paramètres notés sont réglés.')+'</p></div>'+eqScoreAnneauHTML(S,128)+'</div>'
-      // Ton plan, en quatre réponses (un clic ramène au tableau, sur la bonne colonne de « Ton plan, compte par compte »).
-      +(S.v1?'':eqReponsesHTML(S,'fin'))
-      +'<ul class="eq-ch-bil">'
+        +'<p class="eq-taille2">'+eqE(F?F.taille:'Le feu s’allume quand les paramètres notés sont réglés.')+'</p>'+(F?'<p class="eq-dit">'+eqE(F.phrase)+'</p>':'')+'</div>'+(F?eqScoreAnneauHTML(S,128):'')+'</div>'
+      // La décision expliquée (7 novembre 2026) : pourquoi ce feu, puis ce que tu fais (les quatre réponses : un clic ramène au tableau).
+      +(F&&!S.v1?eqDecisionHTML({plan:'cartes',k:'-ch'}):(S.v1?'':eqReponsesHTML(S,'fin')))
+      +(F&&!S.v1?'':'<ul class="eq-ch-bil">'
         +ligne('v',eqIco('ok'),'Pour toi',G.v,G.v.length>3?eqPlur(G.v.length,'paramètre'):noms(G.v))
         +ligne('a','<b>!</b>','À surveiller',G.a,noms(G.a))
         +ligne('r',eqIco('x'),'Contre toi',G.r,noms(G.r))
         +ligne('x','','À régler',G.x,noms(G.x))
         +ligne('h',eqIco('cadenas'),'Hors de la note',G.h,noms(G.h))
-      +'</ul>'
+      +'</ul>')
       +(EQ.chRev?'<div class="eq-ch-rev" role="list" aria-label="Revoir une étape">'+L.map(function(x,j){var st=eqChEtat(x);
           return '<button type="button" role="listitem" class="eq-ch-re" data-f="chr-'+j+'" onclick="eqPasAller('+j+')"><span class="eq-fv-i">'+tuile(x).replace(/^<i style="([^"]*)">/,'<span style="$1">').replace(/<\/i>$/,'</span>')+'</span>'
             +'<b>'+eqE(eqChNom(x))+'</b><span class="'+st.c+'">'+eqE(st.t)+'</span>'+eqIco('fleche')+'</button>'}).join('')+'</div>':'')
@@ -97898,8 +98054,8 @@ function eqCheminHTML(fondu,ine){
       +eqChTouchesHTML(note?1:0)
       +'<span class="eq-chp-pd"><button type="button" class="eq-ch-b '+prim[1]+'" data-f="ch-suiv" onclick="eqPasAller('+(i+1)+')"><span>'+prim[0]+'</span>'+eqIco('fleche')+'</button></span>';
   }
-  return '<main class="eq-chm eq-chp'+(fin?' fin':'')+(fondu?' neuf':'')+'" aria-label="Pas à pas"'+(Fc?' style="--eq-c:'+Fc.c+'"':'')+(ine||'')+'>'
-    +'<div class="eq-chp-in'+(fin?' fin':'')+'">'+corps+'</div>'
+  return '<main class="eq-chm eq-chp'+(fin?' fin':'')+(EQ.chIntro?' intro':'')+(fondu?' neuf':'')+'" aria-label="Pas à pas"'+(Fc?' style="--eq-c:'+Fc.c+'"':'')+(ine||'')+'>'
+    +'<div class="eq-chp-in'+(fin?' fin':'')+(EQ.chIntro?' intro':'')+'">'+corps+'</div>'
     +'<footer class="eq-ch-p eq-chp-pied"><div class="eq-chp-pin">'+pied+'</div></footer>'
   +'</main>';
 }
@@ -97909,15 +98065,15 @@ function eqChTouchesHTML(niv){
 }
 // Le chemin s'ouvre sur le premier paramètre noté encore à régler (ta forme d'abord), sinon sur ton feu.
 function eqMode(m){
-  EQ.mode=m==='pas'?'pas':'tab';EQ.strat=false;EQ.voir=null;EQ.voirRetour=null;EQ.chRev=false;
+  EQ.mode=m==='pas'?'pas':'tab';EQ.strat=false;EQ.voir=null;EQ.voirRetour=null;EQ.chRev=false;EQ.chIntro=false;
   if(EQ.mode==='pas'){var L=eqCheminEtapes(),j=L.findIndex(function(id){if(id==='entree')return false;var e=eqEtat(id);return !e.lock&&!e.conseil&&e.niv==null});EQ.pas=j<0?L.length:j}
   eqRendre();
   if(EQ.mode==='pas'){eqChFocus();eqChAnnonce()}
 }
 // i : la place dans le chemin (eqCheminEtapes) ; sa longueur = la fin du chemin.
-function eqPasAller(i){var N=eqCheminEtapes().length;EQ.pas=Math.max(0,Math.min(N,i));EQ.chRev=false;
+function eqPasAller(i){var N=eqCheminEtapes().length;EQ.pas=Math.max(0,Math.min(N,i));EQ.chRev=false;EQ.chIntro=false;
   eqRendre();eqChFocus();eqChAnnonce()}
-function eqChAnnonce(){var L=eqCheminEtapes(),i=EQ.pas;eqDire(i>=L.length?'Fin du chemin : ton feu':'Étape '+(i+1)+' sur '+L.length+' : '+eqChNom(L[i]))}
+function eqChAnnonce(){var L=eqCheminEtapes(),i=EQ.pas;eqDire(EQ.chIntro?'Ta préparation du jour, étape par étape':i>=L.length?'L’avis du jour : la décision expliquée':'Étape '+(i+1)+' sur '+L.length+' : '+eqChNom(L[i]))}
 function eqChFocus(){setTimeout(function(){if(EQ.mode!=='pas')return;var h=document.querySelector('#eq .eq-chp [data-f="ch-h"]');if(h&&!document.querySelector('#eq .eq-chp :focus'))try{h.focus({preventScroll:true})}catch(_){}},30)}
 function eqChRevoir(){EQ.chRev=!EQ.chRev;eqRendre();if(EQ.chRev){var b=document.querySelector('#eq [data-f="chr-0"]');if(b)try{b.focus({preventScroll:true})}catch(_){}}}
 // Poser depuis le bout du chemin : l'équation revient, posée.
@@ -98744,6 +98900,11 @@ document.addEventListener('keydown',function(e){
   }
   // La fiche d'un voyant : ← → d'un paramètre à l'autre.
   if(EQ.voir&&EQ.mode!=='pas'&&!ecrit&&!mod&&(e.key==='ArrowLeft'||e.key==='ArrowRight')&&!(t.closest&&t.closest('.eq-cp-v'))){garde();eqVoirDe(e.key==='ArrowLeft'?-1:1);return}
+  if(EQ.mode==='pas'&&EQ.chIntro){
+    // L'accueil de ta préparation : → ou Entrée commencent (Entrée sur un bouton garde son rôle).
+    if(!ecrit&&!mod&&(e.key==='ArrowRight'||(e.key==='Enter'&&!e.shiftKey&&!(t.closest&&t.closest('button'))))){garde();eqChCommencer();return}
+    return;
+  }
   if(EQ.mode==='pas'){
     var L=eqCheminEtapes(),i=EQ.pas,pid=L[i],ep=pid&&pid!=='entree'?eqEtat(pid):null,note=!!(ep&&!ep.lock&&!ep.conseil);
     if(ecrit){
