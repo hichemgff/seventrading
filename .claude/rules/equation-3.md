@@ -6,6 +6,7 @@ paths:
   - "outils/tests/strategies.mjs"
   - "outils/tests/planreel.mjs"
   - "outils/tests/eqplan.mjs"
+  - "outils/tests/eqjour.mjs"
 ---
 # Ma stratégie : la refonte en trois étapes (partie 3)
 
@@ -89,9 +90,44 @@ Un réglage du plan peut changer ce qui joue aujourd'hui, plus haut (un clip tro
 commande touchée à la même place de l'écran (la page se décale d'autant ; si la commande disparaît, comme un ↺, une voisine de sa ligne
 sert de repère : `.eq-pl-r`, `.eq-cp`, `.eq-dep-l`, `.eq-rp`).
 
+## Le guidage du jour et la décision expliquée (7 novembre 2026, le même jour)
+Demande de l'utilisateur, après la refonte : « en fait il faut que chaque jour, ça guide pas à pas à travers les différentes étapes
+selon la stratégie mise en place, et l'avis du jour explique justement la décision finale ».
+- **Chaque jour, le pas à pas d'abord** : à l'ouverture (`eqOuvrir`), aujourd'hui, avec une stratégie et un plan pas encore validé,
+  Ma stratégie s'ouvre en mode pas à pas sur **l'accueil de ta préparation** (`EQ.chIntro`, `eqChIntroHTML`, `.eq-chp-in.intro`) —
+  « Ta préparation d'aujourd'hui », « On prépare ta séance, étape par étape », ta stratégie (« Ta stratégie : Contrarien Minotor »),
+  combien de lectures Minotor a déjà prêtes ; à droite **les étapes de ta stratégie par famille** (celles que `eqCheminEtapes` suit :
+  ses lectures notées et ses indications, ses règles d'entrée ; un clic mène à la première de la famille) et, au bout, « L'avis du
+  jour » ; **« Me guider ainsi chaque jour »** (`button.eq-sw[role=switch]`, l'interrupteur d'iOS, `eqGuidageBascule` →
+  `data.eqProfil.guidage`, vrai d'office). Pied : « Voir la page » et **« Commencer »** (Entrée ou →, `eqChCommencer` : ta forme,
+  étape 1). Puis les étapes une à une, comme avant (« C'est juste », « Continuer »…). Le plan validé, le guidage éteint, un autre
+  jour ou la première fois (avant les questions de « Mes réglages ») : la page, comme avant ; « Me guider point par point » reste à
+  un clic. Le guidage tient lieu de « Comment ça marche » (l'explication attend la page). **Les tests le coupent**
+  (`window.JD_GUIDE_JOUR = false`, `base.mjs`, comme le moment du certificat) ; `eqjour.mjs` le rallume.
+- **La fin du pas à pas = l'avis du jour** (`eqCheminHTML`, `fin`) : « L'avis du jour · La décision du jour », le feu, sa taille, sa
+  phrase en vue, le score ; puis **la décision expliquée** (`eqDecision` / `eqDecisionHTML({plan:'cartes'})`, `.eq-dc`) —
+  **Pourquoi ce feu** : ta forme (« Tu es en forme : ta forme ne limite pas le feu »), **le score face aux seuils de ta stratégie**
+  (« Les 8 points notés font 13 sur 20 : entre 10 et 15, c'est la prudence » ; le stop par les rouges, le vert empêché par un rouge,
+  la journée sans la taille, `eqStrat().feuVert / feuStop / feuRV / feuRS`), chaque point contre toi puis à surveiller avec ce que
+  Minotor a lu (`eqVoDet` ; un clic ouvre sa fiche, `eqDcVoir` : depuis le pas à pas, « ‹ Pas à pas » y ramène), ce qui est pour toi
+  en une ligne, les indications — ; **Ce que tu fais aujourd'hui** : les quatre réponses du plan (cartes) et les règles d'entrée de ta
+  stratégie. Le bilan d'avant (`.eq-ch-bil`) ne reste que pour une fiche dont le feu n'est pas allumé. La barre des étapes dit
+  « L'avis » au bout. « Valider mon plan » ramène à la page, plan validé.
+- **L'avis du jour de la page** l'explique aussi : `eqDecisionHTML({k:'-av'})` sous le verdict (`eqAvisZoneHTML`), avec ce que tu
+  fais en lignes (`eqDecision().D` : « Demi-taille : 1 micro au plus par trade, compte par compte », « Quand entrer : T2 sur tes
+  challenges, T3 sur ton financé et T4 sur ton live — plus tard, plus sûr », « Le mouvement à attendre : au moins 65 pts (jusqu'à
+  75 pts selon le compte) avant d'entrer », tes heures, l'annonce et « à plat », « À chaque entrée : dynamique et matelas, sinon pas
+  d'entrée » ; un jour de stop : « Aujourd'hui, tu ne trades pas »). Le texte gardé de l'avis (`eqAvisPropose`) ne change pas.
+- Test : `eqjour.mjs` (1440 900, 390 844, 360 740 : l'accueil, ses familles et l'interrupteur, Entrée, la touche 1, → jusqu'au bout,
+  la décision et ses raisons, une raison qui ouvre sa fiche et « ‹ Pas à pas », « Valider », la page qui explique la même décision,
+  le plan validé qui ouvre la page, le guidage éteint puis rallumé, « Voir la page » ; 40 px au doigt, rien qui déborde).
+- **À valider avec l'utilisateur** : le pas à pas chaque matin tant que le plan n'est pas validé (12 étapes pour Contrarien Minotor,
+  chacune d'un « C'est juste ») ; l'interrupteur sur l'accueil ; les seuils du feu dits dans l'avis (la page les gardait dans
+  « Comment c'est noté ») ; la décision expliquée aussi dans l'avis de la page.
+
 ## Tests
 `equation.mjs` (le guide ouvert la première fois, « Compris », la barre qui le rouvre ; le rail des étapes ; les trois étapes et leur ✓ ;
-« Repartir de zéro » ; la page avec 36 comptes sous 4 400 px sur ordinateur, 9 000 au téléphone, sans le guide), `eqplan.mjs` (l'ordre
+« Repartir de zéro » ; la page avec 36 comptes sous 4 800 px sur ordinateur, 10 000 au téléphone (la décision expliquée comprise), sans le guide), `eqplan.mjs` (l'ordre
 de la page, les réponses dans l'étape 3, l'ordre du clavier du plan, « Comptes visés · 6 », le guide à la place de la carte d'aide, un +
 au téléphone qui ne fait rien sauter même quand « Ce qui joue » change), `strategies.mjs`, `planreel.mjs` ; `apple.mjs` admet les
 pastilles d'état de « Ce qui joue », de la légende et du guide.

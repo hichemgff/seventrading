@@ -6,6 +6,7 @@ paths:
   - "outils/tests/strategies.mjs"
   - "outils/tests/planreel.mjs"
   - "outils/tests/eqplan.mjs"
+  - "outils/tests/eqjour.mjs"
 ---
 # L'équation du risque et ses stratégies (partie 1 sur 2)
 

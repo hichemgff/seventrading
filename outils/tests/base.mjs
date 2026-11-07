@@ -21,6 +21,9 @@ export async function ouvrir(port,W,H,gl,extra){
   // Le moment du certificat (un payout sorti, un challenge validé : outils/coffre/moment.js) couvre l'écran jusqu'au geste du
   // trader : coupé par défaut, sinon il prendrait le clic suivant d'un test ; moment.mjs le rallume (window.JD_MOMENT=true).
   await p.addInitScript(()=>{window.JD_MOMENT=false});
+  // Le guidage du jour de Ma stratégie (le pas à pas qui s'ouvre chaque matin) : coupé par défaut, comme le moment ; eqjour.mjs le
+  // rallume (JD_GUIDE_JOUR=1).
+  await p.addInitScript(o=>{window.JD_GUIDE_JOUR=o},process.env.JD_GUIDE_JOUR==='1');
   // L'Empire est fermé en production (« Bientôt disponible », outils/empire/bientot.js) : les tests le gardent ouvert pour
   // éprouver la page et le monde ; JD_EMPIRE=0 montre ce que voit la production (empbientot.mjs).
   await p.addInitScript(o=>{window.JD_EMPIRE=o},process.env.JD_EMPIRE!=='0');

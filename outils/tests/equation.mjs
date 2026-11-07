@@ -1348,11 +1348,11 @@ const chL=()=>p.evaluate(()=>{const o=document.querySelector('#eq .eq-chp'),c=o;
   cpt:[...o.querySelectorAll('.eq-ch-cpt li')].map(l=>l.textContent).join(' | '),ins:!!o.querySelector('.eq-lu.ch figure.eq-ins'),lk:o.querySelectorAll('.eq-ch-lk').length,
   prog:[...nv.querySelectorAll('.eq-chn-s button')].map(b=>(b.classList.contains('now')?'>':'')+(b.className.replace('now','').trim()||'·')).join(' '),
   prim:(o.querySelector('[data-f="ch-suiv"],[data-f="ch-poser"],[data-f="ch-voir"]')||{}).textContent||'',prec:(o.querySelector('[data-f="ch-prec"]')||{disabled:null}).disabled,
-  bil:[...o.querySelectorAll('.eq-ch-bil li')].map(l=>l.textContent).join(' | '),focus:(document.activeElement||{getAttribute:()=>''}).getAttribute('data-f'),
+  bil:[...o.querySelectorAll('.eq-ch-bil li,.eq-dc-p li')].map(l=>l.textContent).join(' | '),focus:(document.activeElement||{getAttribute:()=>''}).getAttribute('data-f'),
   inerte:!document.querySelector('#eq .eq-main')&&document.getElementById('eq').classList.contains('pas'),c:getComputedStyle(c).getPropertyValue('--eq-c').trim().toUpperCase(),vif:(document.getElementById('eq-vif')||{}).textContent||'',
   pos:(()=>{const y=e=>e?Math.round(e.getBoundingClientRect().top):null;return [y(nv),y(o.querySelector('[data-f="ch-h"]')),y(o.querySelector('.eq-chp-pied'))].join('/')})()}});
 let ch=await chL();
-ok(ch&&ch.fin&&ch.t==='Prudence'&&/Pour toi/.test(ch.bil)&&/Hors de la note/.test(ch.bil)&&/Valider mon plan|Voir mon plan/.test(ch.prim)&&ch.inerte,'le chemin, en pleine page (à la place du tableau) : tout est réglé, il s’ouvre sur ton feu (« '+(ch&&ch.bil)+' »)');
+ok(ch&&ch.fin&&ch.t==='Prudence'&&/Pour toi/.test(ch.bil)&&/Les \d+ points notés font 13 sur 20/.test(ch.bil)&&/une indication, sans compter/.test(ch.bil)&&/Valider mon plan|Voir mon plan/.test(ch.prim)&&ch.inerte,'le chemin, en pleine page (à la place du tableau) : tout est réglé, il s’ouvre sur l’avis du jour, la décision expliquée (« '+(ch&&ch.bil)+' »)');
 // Rien ne saute d'une étape à l'autre (remarque de l'utilisateur, 16 octobre 2026 : « le popup de l'équation saute quand je change
 // d'étape ») : la barre des étapes, la question et la barre d'action restent à leur place, du début à la fin.
 const posCh=[];for(const i of [0,1,2,5,9,11]){await p.evaluate(i=>eqPasAller(i),i);await p.waitForTimeout(90);posCh.push((await chL()).pos)}
@@ -1397,7 +1397,7 @@ ch=await chL();
 ok(ch.t==='À chaque entrée'&&ch.lk===2&&/^À chaque entrée · étape 12 sur 12$/.test(ch.sur),'la dernière étape : dynamique et matelas ensemble, non négociables ('+ch.sur+')');
 await p.keyboard.press('ArrowRight');await p.waitForTimeout(150);
 ch=await chL();
-ok(ch.fin&&ch.t==='Prudence'&&/À surveiller/.test(ch.bil)&&/ta forme/.test(ch.bil),'→ : la fin du chemin, ton feu ; ta forme « pas au top » est à surveiller (« '+ch.bil+' »)');
+ok(ch.fin&&ch.t==='Prudence'&&/Tu n’es pas au top : ta forme bloque le feu à la prudence, au mieux\./.test(ch.bil),'→ : l’avis du jour ; ta forme « pas au top » le dit d’abord (« '+ch.bil+' »)');
 await p.click('#eq [data-f="ch-revoir"]');await p.waitForTimeout(150);
 const rev=await p.evaluate(()=>({n:document.querySelectorAll('#eq .eq-ch-re').length,f:(document.activeElement||{getAttribute:()=>''}).getAttribute('data-f'),t:[...document.querySelectorAll('#eq .eq-ch-re')].slice(0,2).map(b=>b.textContent).join(' | ')}));
 ok(rev.n===12&&rev.f==='chr-0'&&/^Ta formePas au top · à surveiller/.test(rev.t),'« Revoir une étape » : la liste des douze étapes, chacune avec son état (« '+rev.t+' »)');
@@ -1828,7 +1828,7 @@ ok(mobile||eg.haut<520,'le haut reste compact : '+eg.haut+' px');
 // téléphone, puis « N autres » —, avec les réponses du haut et « Pourquoi ce feu » : environ 500 px sur ordinateur (2 855 → 3 356 px
 // à 1 440 de large) et 1 000 px à 360 de large, quel que soit le nombre de comptes ; les budgets passent de 7 400 à 8 000 px au
 // téléphone et de 3 600 à 3 800 px sur ordinateur.)
-ok(eg.sh<(mobile?9000:4400),'avec '+egN.n+' comptes, la page reste compacte : '+eg.sh+' px (les trois étapes comprises)');
+ok(eg.sh<(mobile?10000:4800),'avec '+egN.n+' comptes, la page reste compacte : '+eg.sh+' px (les trois étapes et la décision expliquée comprises)');
 ok(eg.lignes<=4&&/Voir compte par compte \(\d+\)/.test(eg.bt),'l’avis : '+eg.lignes+' cartes de comptes regroupées par conseil, puis « '+eg.bt+' »');
 ok(mobile||eg.av<1500,'l’avis tient sur un écran et demi : '+eg.av+' px (cartes '+eg.cols.join(' / ')+')');
 ok(Math.max(0,...eg.ecarts)<=2,'les voyants d’une même rangée ont la même hauteur (écarts '+(eg.ecarts.join(', ')||'—')+' px)');
@@ -1836,7 +1836,7 @@ await p.evaluate(()=>document.getElementById('eq-avis-s').scrollIntoView({block:
 await p.click('#eq .eq-av-plus');await p.waitForTimeout(150);
 const eg2=await p.evaluate(()=>({li:document.querySelectorAll('#eq .eq-avv-a').length,h:Math.round(document.getElementById('eq-avis-s').getBoundingClientRect().height),bt:document.querySelector('#eq .eq-av-plus').textContent,
   long:(()=>{const l=document.querySelector('#eq .eq-avv-as.long');return !!l&&l.scrollHeight>l.clientHeight})()}));
-ok(eg2.li===egN.n&&eg2.long&&(mobile||eg2.h<1700)&&/Regrouper par conseil/.test(eg2.bt),'« Voir compte par compte » : les '+eg2.li+' comptes, dans une liste qui défile ('+eg2.h+' px)');
+ok(eg2.li===egN.n&&eg2.long&&(mobile||eg2.h<2200)&&/Regrouper par conseil/.test(eg2.bt),'« Voir compte par compte » : les '+eg2.li+' comptes, dans une liste qui défile ('+eg2.h+' px, la décision expliquée comprise)');
 await p.click('#eq .eq-av-plus');await p.waitForTimeout(120);
 await p.evaluate(()=>document.getElementById('eq').scrollTop=0);await p.waitForTimeout(80);
 const hh2=await p.evaluate(()=>document.getElementById('eq').scrollHeight);
