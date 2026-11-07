@@ -2251,6 +2251,14 @@ function eqNavActif(on){
 }
 // Le menu (ou tout autre chemin vers une vue) mène ailleurs : la section se ferme d'abord (ce qui n'est pas enregistré l'est).
 (function(){var sv=window.switchView;if(typeof sv==='function')window.switchView=function(){if(EQ.ouvert)eqFermer();return sv.apply(this,arguments)}})();
+// Le Mode Trading ouvert par le menu, l'accueil, la palette ou une notification pendant que la section est dans la page : elle se
+// ferme d'abord (bug du 7 novembre 2026 : assistant.css la posait par-dessus le Mode Trading, dans son cadre de page). Ouverte
+// depuis le Mode Trading lui-même (mtEquation), elle reste par-dessus lui, en plein écran. Enveloppé une fois tout chargé : les
+// modules du Mode Trading enveloppent aussi mtOuvrir.
+document.addEventListener('DOMContentLoaded',function(){
+  var mo=window.mtOuvrir;if(typeof mo!=='function')return;
+  window.mtOuvrir=function(){if(EQ.ouvert&&!document.documentElement.classList.contains('mt-actif'))eqFermer();return mo.apply(this,arguments)};
+});
 window.fermerRituel=function(){eqFermer()};
 function eqAller(iso){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(String(iso||'')))return;

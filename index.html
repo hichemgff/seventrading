@@ -21277,6 +21277,16 @@ html.v2{--eqp-t:calc(var(--bar-h) + var(--v2-tick,0px));--eqp-l:0px;--eqp-r:0px;
 }
 html.v2 #eq{inset:var(--eqp-t) var(--eqp-r) var(--eqp-b) var(--eqp-l);z-index:85}
 html.v2 #eq .eq-cfg,html.v2 #eq .eq-st{inset:var(--eqp-t) var(--eqp-r) var(--eqp-b) var(--eqp-l)}
+/* La page d'en dessous reste figée par html seul (bug du 7 novembre 2026, « gros bug quand j'ouvre ma stratégie ») : body en
+   overflow:hidden devenait le conteneur de défilement de la barre collante (sticky) — la page défilée, la barre du haut et sa bande
+   sortaient de l'écran et l'accueil paraissait au-dessus de la section. La vue d'en dessous se cache tant que la section est
+   ouverte (rien d'elle dans les marges du panneau, ni au clavier). */
+html.v2.eq-actif body{overflow-x:clip!important;overflow-y:visible!important}
+html.v2.eq-actif .view.active{visibility:hidden}
+/* Ouverte depuis le Mode Trading (son bouton « Ma stratégie » : mtEquation ; assistant.css la pose au-dessus de lui, 2250) : le
+   Mode Trading couvre tout l'écran, la section aussi, comme avant (même jour : « quand j'ouvre le Mode Trading, ma stratégie bug »). */
+html.v2.mt-actif #eq,html.v2.mt-actif #eq .eq-cfg,html.v2.mt-actif #eq .eq-st{inset:0!important;border:0!important;border-radius:0!important}
+html.v2.mt-actif #eq .eq-toast{left:50%!important;bottom:26px!important;max-width:calc(100vw - 32px)!important}
 html.v2 #eq .eq-toast{left:calc(var(--eqp-l) + (100vw - var(--eqp-l) - var(--eqp-r)) / 2);bottom:calc(var(--eqp-b) + 26px);max-width:calc(100vw - var(--eqp-l) - var(--eqp-r) - 32px)}
 /* ═══ L'ÉQUATION DU RISQUE — LES STRATÉGIES (outils/equation/strategies.js) ═══
    Au style d'Apple, comme l'équation : verre gris, capsules et sélecteurs segmentés gris, la couleur d'une famille seulement
@@ -97193,6 +97203,14 @@ function eqNavActif(on){
 }
 // Le menu (ou tout autre chemin vers une vue) mène ailleurs : la section se ferme d'abord (ce qui n'est pas enregistré l'est).
 (function(){var sv=window.switchView;if(typeof sv==='function')window.switchView=function(){if(EQ.ouvert)eqFermer();return sv.apply(this,arguments)}})();
+// Le Mode Trading ouvert par le menu, l'accueil, la palette ou une notification pendant que la section est dans la page : elle se
+// ferme d'abord (bug du 7 novembre 2026 : assistant.css la posait par-dessus le Mode Trading, dans son cadre de page). Ouverte
+// depuis le Mode Trading lui-même (mtEquation), elle reste par-dessus lui, en plein écran. Enveloppé une fois tout chargé : les
+// modules du Mode Trading enveloppent aussi mtOuvrir.
+document.addEventListener('DOMContentLoaded',function(){
+  var mo=window.mtOuvrir;if(typeof mo!=='function')return;
+  window.mtOuvrir=function(){if(EQ.ouvert&&!document.documentElement.classList.contains('mt-actif'))eqFermer();return mo.apply(this,arguments)};
+});
 window.fermerRituel=function(){eqFermer()};
 function eqAller(iso){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(String(iso||'')))return;
@@ -118255,8 +118273,9 @@ function psLirePublic(x){
     var av=typeof LRN!=='undefined'&&LRN.qz?!!LRN.qz.fini:true, r=bQ2.apply(this,arguments);
     try{if(k==='suivante'&&!av&&LRN.qz&&LRN.qz.fini)psCompter('qz')}catch(e){}return r}}
   // Le quiz à la fin d'une leçon (lrnRepondre) : fini, il compte comme un quiz de Learning, une fois par leçon et par jour.
-  if(typeof lrnRepondre==='function'){var bR=lrnRepondre;lrnRepondre=function(){
-    var av=typeof LRN!=='undefined'&&LRN.lq?LRN.lq.rep.every(function(x){return x!=null}):true, r=bR.apply(this,arguments);
+  // (bLq, pas bR : bR est déjà l'enveloppe de cmvAnnoter plus haut, dans la même fonction — var la remplacerait)
+  if(typeof lrnRepondre==='function'){var bLq=lrnRepondre;lrnRepondre=function(){
+    var av=typeof LRN!=='undefined'&&LRN.lq?LRN.lq.rep.every(function(x){return x!=null}):true, r=bLq.apply(this,arguments);
     try{var lq=LRN.lq;if(!av&&lq&&lq.rep.every(function(x){return x!=null}))psCompter('qz','qzl:'+lq.id)}catch(e){}return r}}
   // Un commentaire : CM.comNeuf prend l'identifiant du commentaire parti.
   if(typeof sfCommenter==='function'){var bC=sfCommenter;sfCommenter=async function(){

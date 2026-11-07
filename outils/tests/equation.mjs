@@ -776,7 +776,7 @@ const s0=await p.evaluate(()=>{const e=document.getElementById('eq');return {on:
   popup:[...document.querySelectorAll('#eq .eq-main .eq-vo')].every(v=>v.getAttribute('aria-haspopup')==='dialog'&&/Ouvrir sa fiche$/.test(v.getAttribute('aria-label'))),
   logo:(()=>{const l=document.querySelector('#eq .eq-top .eq-sceau'),u=l&&l.querySelector('use'),r=l&&l.getBoundingClientRect(),m=document.querySelector('#eq .eq-top .eq-marque b');
     return {ok:!!u&&u.getAttribute('href')==='#jd-seal'&&r.width>=30&&r.height>=30&&getComputedStyle(l).display!=='none'&&r.left>=0,w:r?Math.round(r.width):0,nom:m&&m.textContent,ancien:!!document.querySelector('#eq .eq-top .eq-logo')}})(),
-  ancien:!!document.querySelector('.jdr.on'),scroll:getComputedStyle(document.body).overflow,date:document.querySelector('#eq .eq-date span').textContent,
+  ancien:!!document.querySelector('.jdr.on'),scroll:getComputedStyle(document.documentElement).overflowY,date:document.querySelector('#eq .eq-date span').textContent,
   srcs:[...document.querySelectorAll('#eq .eq-src')].map(s=>s.className.split(' ')[1]+':'+s.textContent),titles:document.querySelectorAll('#eq [title]').length,
   selects:document.querySelectorAll('#eq select').length,cases:[...document.querySelectorAll('#eq input[type=checkbox]')].length}});
 // Dans la page, plus en plein écran (7 novembre 2026 : « la section Ma stratégie ne doit pas être en plein écran ») : sous la
@@ -796,7 +796,11 @@ ok(/^e-i:(Haussière|Baissière|Neutre):une indication$/.test(s0.vo.carnet)&&s0.
   'hors de la note, en gris : la tendance (« '+s0.vo.carnet+' »), la branche (« '+s0.vo.branche+' »), dynamique et matelas');
 ok(s0.logo.ok&&s0.logo.nom==='Ma stratégie'&&!s0.logo.ancien,'la barre du haut garde le logo : le taureau de Minotor ('+s0.logo.w+' px), puis « '+s0.logo.nom+' », comme dans le Mode Trading');
 ok(/Aujourd’hui/.test(s0.date)&&/mercredi 14 octobre/.test(s0.date),'la journée : '+s0.date);
-ok(s0.scroll==='hidden','la page derrière ne défile plus');
+ok(s0.scroll==='hidden','la page derrière ne défile plus (html la fige ; body garde son défilement, la barre reste collée)');
+// (bug du 7 novembre 2026 : la page défilée, body en overflow:hidden emportait la barre du haut et sa bande hors de l'écran)
+{const bt=await p.evaluate(async()=>{const e=document.getElementById('eq');eqFermer();window.scrollTo(0,600);await new Promise(r=>setTimeout(r,150));ouvrirRituel();await new Promise(r=>setTimeout(r,500));
+  const b=document.querySelector('.hud-bar').getBoundingClientRect().top,v=getComputedStyle(document.querySelector('.view.active')).visibility;return {b:Math.round(b),v,sy:Math.round(scrollY)}});
+ ok(bt.b===0&&bt.v==='hidden','la page défilée ('+bt.sy+' px), la barre du haut reste en haut ('+bt.b+' px) et la vue d’en dessous se cache');}
 ok(s0.srcs.filter(x=>/^ok:/.test(x)).length===5&&/Marché/.test(s0.srcs[0]),'cinq sources au vert, en bas du haut : '+s0.srcs.join(' | '));
 ok(!s0.titles&&!s0.selects&&!s0.cases,'ni title, ni menu natif, ni case native');
 // Ta forme d'abord (choix de l'utilisateur : « il manque une donnée à choisir dans l'équation, c'est la fatigue, malade ») :

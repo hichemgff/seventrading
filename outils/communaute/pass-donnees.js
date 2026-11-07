@@ -1339,8 +1339,9 @@ function psLirePublic(x){
     var av=typeof LRN!=='undefined'&&LRN.qz?!!LRN.qz.fini:true, r=bQ2.apply(this,arguments);
     try{if(k==='suivante'&&!av&&LRN.qz&&LRN.qz.fini)psCompter('qz')}catch(e){}return r}}
   // Le quiz à la fin d'une leçon (lrnRepondre) : fini, il compte comme un quiz de Learning, une fois par leçon et par jour.
-  if(typeof lrnRepondre==='function'){var bR=lrnRepondre;lrnRepondre=function(){
-    var av=typeof LRN!=='undefined'&&LRN.lq?LRN.lq.rep.every(function(x){return x!=null}):true, r=bR.apply(this,arguments);
+  // (bLq, pas bR : bR est déjà l'enveloppe de cmvAnnoter plus haut, dans la même fonction — var la remplacerait)
+  if(typeof lrnRepondre==='function'){var bLq=lrnRepondre;lrnRepondre=function(){
+    var av=typeof LRN!=='undefined'&&LRN.lq?LRN.lq.rep.every(function(x){return x!=null}):true, r=bLq.apply(this,arguments);
     try{var lq=LRN.lq;if(!av&&lq&&lq.rep.every(function(x){return x!=null}))psCompter('qz','qzl:'+lq.id)}catch(e){}return r}}
   // Un commentaire : CM.comNeuf prend l'identifiant du commentaire parti.
   if(typeof sfCommenter==='function'){var bC=sfCommenter;sfCommenter=async function(){
