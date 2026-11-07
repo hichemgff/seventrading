@@ -749,7 +749,7 @@ R=await p.evaluate(()=>{const n=t=>Object.keys(PS_OBJ).filter(id=>PS_OBJ[id].t==
     vign:document.querySelectorAll('#ps .ps-ob button.ps-ob-ap').length,aria:v&&v.getAttribute('aria-label'),pr:v&&v.getAttribute('aria-pressed'),
     agf:PS_AG_F.map(x=>x[0]).slice(-3).join(','),sansAv:PS_SANS.avatar}});
 ok(R.seg.length===8&&/^Avatars/.test(R.seg[5])&&/^Typographies/.test(R.seg[6])&&/^Ambiances/.test(R.seg[7]),'le trésor : huit genres, dont les avatars, les typographies et les ambiances');
-ok(R.av===12&&R.pol===9&&R.amb===8,'12 avatars, 9 typographies, 8 ambiances au catalogue');
+ok(R.av===24&&R.pol===9&&R.amb===8,'24 avatars (12 pièces et têtes antiques de plus, 7 novembre 2026 : passcos.mjs), 9 typographies, 8 ambiances au catalogue');
 ok(R.dep,'les trois objets de départ (Taureau de Minotor, Système, Nuit de l’Olympe) sont dans ton trésor, version 2');
 ok(R.rar==='Toutes,Mortel,Héroïque,Titan,Olympien,Divin,Primordial'&&R.sw==='switch'&&R.swc==='false','le filtre de rareté et l’interrupteur maison « Seulement les miens » (role=switch, rien de natif)');
 ok(R.vign>0&&/^Voir .+ en grand$/.test(R.aria||'')&&/^(true|false)$/.test(R.pr||''),'chaque vignette est un bouton (« '+R.aria+' », aria-pressed)');
@@ -929,11 +929,11 @@ await p.click('#psc-o-a .psc-plus');await p.waitForTimeout(700);
 R=await p.evaluate(()=>({o:PSU.onglet,ag:PSU.ag2,g:typeof PSM!=='undefined'&&PSM.genre,q:typeof PSM!=='undefined'&&PSM.q,on:(document.querySelector('#psm-genres [aria-checked=true]')||{}).textContent,
   t:!!document.querySelector('#psm-t-marche[aria-selected=true]'),marche:typeof psmTrouver==='function',col:PSU.col,n:document.querySelectorAll('#ps .ps-ob[data-id]').length}));
 ok(R.marche?R.o==='agora'&&R.ag==='marche'&&R.g==='avatar'&&R.q===''&&R.t&&R.on==='Avatars':R.o==='collection'&&R.col==='avatar'&&R.n===12,
-  R.marche?'« Trouver d’autres avatars » ouvre le marché des traders, sur les avatars':'« Trouver d’autres avatars » ouvre le trésor des avatars (les douze, où les trouver)');
+  R.marche?'« Trouver d’autres avatars » ouvre le marché des traders, sur les avatars':'« Trouver d’autres avatars » ouvre le trésor des avatars (les vingt-quatre, où les trouver)');
 // sans le marché (pass-marche.js absent) : le trésor de ce genre
 R=await p.evaluate(()=>{const f=window.psmTrouver;window.psmTrouver=undefined;try{pscTrouver('avatar')}finally{window.psmTrouver=f}
   return {o:PSU.onglet,col:PSU.col,n:document.querySelectorAll('#ps .ps-ob[data-id]').length,miens:PSU.miens}});
-ok(R.o==='collection'&&R.col==='avatar'&&!R.miens&&R.n===12,'sans le marché : le trésor des avatars (les douze, où les trouver)');
+ok(R.o==='collection'&&R.col==='avatar'&&!R.miens&&R.n===24,'sans le marché : le trésor des avatars (les vingt-quatre, où les trouver)');
 if(await p.evaluate(()=>typeof PSM!=='undefined')){await p.evaluate(()=>{PSM.genre='tout';PSU.ag2='vitrine'})}
 await ong('carte');await p.waitForTimeout(500);
 // la typographie : ta carte et ta plaque, chargée à la demande

@@ -43,7 +43,7 @@ js = js + ''.join((MO / f).read_text(encoding='utf-8') for f in ('monde-terre.js
 # discipline (ligues.*) et les défis entre amis (defis.*), après les mentions. Les styles passent
 # juste avant responsive.css (donc avant or-verre / or-rare), le code après le Mode Trading et l'équation.
 CM = ICI.parent / 'communaute'
-_cm_css = ''.join((CM / f).read_text(encoding='utf-8') for f in ('socle.css', 'fil.css', 'comparer.css', 'publier.css', 'explorer.css', 'direct.css', 'plein.css', 'messages.css', 'marche.css', 'vivant.css', 'replays.css', 'pass.css', 'pass-plus.css', 'pass-art.css', 'mentions.css', 'revues.css', 'ligues.css', 'defis.css'))
+_cm_css = ''.join((CM / f).read_text(encoding='utf-8') for f in ('socle.css', 'fil.css', 'comparer.css', 'publier.css', 'explorer.css', 'direct.css', 'plein.css', 'messages.css', 'marche.css', 'vivant.css', 'replays.css', 'pass.css', 'pass-plus.css', 'pass-art.css', 'pass-cosmetiques.css', 'mentions.css', 'revues.css', 'ligues.css', 'defis.css'))
 _resp = (ICI.parent / 'responsive' / 'responsive.css').read_text(encoding='utf-8')
 assert _resp in css, 'responsive.css introuvable dans la feuille assemblée'
 css = css.replace(_resp, _cm_css + _resp, 1)

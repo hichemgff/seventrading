@@ -1013,7 +1013,8 @@ function psSuccesHTML(C){
    ligue où finit une saison. Un médaillon gris, son symbole, le point de sa rareté (de sa ligue, pour une relique). ── */
 function psInsMedHTML(id,cls){
   var I=typeof psInsInfo==='function'?psInsInfo(id):null;if(!I)return '';
-  return '<span class="ps-ins-m'+(cls?' '+cls:'')+(I.k==='lg'?' lg':'')+'" aria-hidden="true">'+psI(I.ic)+'<i class="ps-rd" style="--c:'+I.c+'"></i></span>';
+  var met=typeof psInsMetal==='function'?psInsMetal(I):'';if(met&&typeof psCosRegle==='function')psCosRegle('im-'+met);
+  return '<span class="ps-ins-m'+(cls?' '+cls:'')+(met?' ps-im-'+met:'')+(I.k==='lg'?' lg':'')+'" aria-hidden="true">'+psI(I.ic)+'<i class="ps-rd" style="--c:'+I.c+'"></i></span>';
 }
 // En petit (une ligne du Classement) : le médaillon et sa bulle.
 function psInsIcoHTML(id){var I=typeof psInsInfo==='function'?psInsInfo(id):null;return I?'<span class="ps-ins-i" data-tip="'+esc(I.nom)+'">'+psInsMedHTML(id,'mini')+'</span>':''}

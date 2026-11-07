@@ -59,7 +59,7 @@ const charger=async(sel)=>{await p.evaluate(async s=>{for(const i of document.qu
 /* ── 3. Chaque œuvre du registre de la page existe et se charge (ses deux tailles) ── */
 let R=await p.evaluate(async()=>{const L=Object.keys(PSA_R).map(k=>PSA_R[k][0]).filter((x,i,a)=>a.indexOf(x)===i), ko=[];
   await Promise.all(L.flatMap(f=>[psaUrl(f),psaUrl(f,true)]).map(u=>new Promise(r=>{const i=new Image();i.onload=()=>{if(!(i.naturalWidth>0))ko.push(u);r()};i.onerror=()=>{ko.push(u);r()};i.src=u})));
-  const cartes=Object.keys(PSA_R).filter(k=>!/^L:/.test(k)), inconnues=cartes.filter(k=>!pcdCarte(k));
+  const cartes=Object.keys(PSA_R).filter(k=>!/^L:/.test(k)&&!/^cos:/.test(k)), inconnues=cartes.filter(k=>!pcdCarte(k)).concat(Object.keys(PSA_R).filter(k=>/^(L:)?cos:/.test(k)&&!PS_OBJ[k.replace(/^(L:)?cos:/,'')]));   // cos:<objet> : les objets du Pass (passcos.mjs)
   return {n:L.length,cartes:cartes.length,ko,inconnues,fam:PCD_FAM.map(f=>f[0]+' '+cartes.filter(k=>pcdCarte(k)&&pcdCarte(k).f===f[0]).length).join(', ')}});
 ok(R.n>0&&!R.ko.length,'les '+R.n+' œuvres du registre se chargent, en grand et en petit'+(R.ko.length?' — ratées : '+R.ko.slice(0,3).join(' '):''));
 ok(!R.inconnues.length,'chaque œuvre illustre une carte du Codex qui existe ('+R.cartes+' cartes)'+(R.inconnues.length?' — inconnues : '+R.inconnues.join(' '):''));
