@@ -117,16 +117,21 @@ L'agent des profils de la Communauté l'appelle s'il existe (`typeof psArtVitrin
 Voir le compte du registre (`node -e` sur `pass-art/registre.json`, ou le test `passart.mjs` qui l'écrit par famille). À la livraison
 du 7 novembre 2026 : **57 cartes** ont leur œuvre (et 6 bannières) — Olympiens 12 sur 13 (tous sauf Arès : aucune
 photo libre et nette), Créatures 16 sur 37 (le Minotaure, Méduse, les Gorgones, l'Hydre, Cerbère, la Chimère, Pégase, le Sphinx, Polyphème,
-Typhon, les Sirènes, les Centaures, les Satyres, le lion de Némée, Géryon, les Griffons), Héros et mortels 11 sur 50 (Héraclès, Persée,
-Thésée, Jason, Achille, Ulysse, Pénélope, Bellérophon, Orphée, Ajax, Laocoon), Autres divinités 6 sur 30 (Perséphone, Hécate, Tyché, Niké,
+Typhon, les Sirènes, les Centaures, les Satyres, le lion de Némée, Géryon, les Griffons), Héros et mortels 33 sur 50 (Héraclès, Persée,
+Thésée, Jason, Achille, Ulysse, Pénélope, Bellérophon, Orphée, Ajax, Laocoon ; puis, le 7 novembre au soir, Énée, Médée, Cassandre, Icare,
+Dédale, Andromède, Œdipe, Hector, Sisyphe, Cadmos, Philoctète, Patrocle, Diomède, Ménélas, Hélène, Égée, Eurydice, Ariane, Narcisse,
+Agamemnon, Pélée et Méléagre ; les 17 autres gardent leur médaille, faute d'œuvre antique libre, nette et nommée), Autres divinités 6 sur 30 (Perséphone, Hécate, Tyché, Niké,
 Pan, Asclépios), Titans 3 sur 21 (Prométhée, Atlas, Éos), Divinités primordiales 1 (Éros), Lieux 1 (Delphes : un trépied de bronze,
 l'emblème de l'oracle, légendé tel quel), Objets 2 (la foudre, le caducée), Légendes du trading 1 (Jesse Livermore, photographie de
 presse vers 1923), Grands événements 4 (la VOC : une assiette à son monogramme ; la tulipomanie : la « Semper Augustus » ; les mers du Sud :
 la gravure de Hogarth ; le Jeudi noir : la foule devant la Bourse en 1929) ; les mèmes, films et livres : 0 (des médailles, voulu). Les
 bannières : la saison 1 (la coupe à yeux, Thésée et le Minotaure), la saison 3 (le relief de Mélos), le Cyclope, Typhon, la Chimère,
 l'Hydre ; le Sphinx et les autres saisons prennent l'œuvre de leur carte ou du héros de leur mythe. Ratés par la limite de Commons, à
-reprendre : Ariane endormie (`Museo-Vaticano-sculture-02-Arianna.jpg`), le Mardi noir et la panique de 1907 (photos d'archives libres). Le reste du Codex a sa médaille guillochée. **À poursuivre** dans cet ordre : les autres
-héros (Hector, Pâris, Hélène, Médée, Icare…), les Titans et les primordiaux, les objets et les lieux (des motifs antiques génériques
+reprendre : le Mardi noir et la panique de 1907 (photos d'archives libres) ; Ariane endormie (`Museo-Vaticano-sculture-02-Arianna.jpg`) n'est
+plus à reprendre telle quelle : l'image fait 1 033 px de large, le script reçoit donc l'original (pas une vignette de 1 280), et
+`upload.wikimedia.org` refuse l'original à un script (429, « use thumbnail images in sizes listed ») ; Ariane a le camée de Dionysos et
+Ariane du Met à la place. Le reste du Codex a sa médaille guillochée. **À poursuivre** dans cet ordre : les autres
+héros (Télémaque, Oreste, les Dioscures, Pâris… : peu d'œuvres antiques libres, nettes et nommées), les Titans et les primordiaux, les objets et les lieux (des motifs antiques génériques
 honnêtement légendés), puis les photos d'archives vraiment libres des légendes du trading (Livermore, Dow, J. P. Morgan — Bain News
 Service, Library of Congress) et des événements (la foule de Wall Street en 1929, la tulipomanie) — jamais un portrait inventé, ni
 une photo d'une personne vivante sans licence claire ; les mèmes, films et livres restent en médaille (jamais une affiche).
