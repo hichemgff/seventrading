@@ -105,9 +105,14 @@ Firestore nouvelle. Le bandeau « Bonjour », `#acc2` et le cockpit Swing ne cha
 - **Les données, sans lecture de plus à la connexion** (`acmSource`) : la plus fraîche de **celles de la Communauté** (`soc.posts`,
   `soc.public`, `soc.privs` ; `ACM.tSoc` posé par `sfCharger` et `notifPostNeuf` enveloppés) et **de celles de la cloche**
   (`notif.posts`, `notif.pub` : les 80 dernières publications, les siennes et tous les profils publics, que `notifLire` lit déjà
-  2,5 s après la connexion puis toutes les 5 min ; `ACM.tNotif`). **Seulement si rien n'arrive en 5 s** (`acmAttendre` ; la cloche
-  n'a pas lu, ou n'a pas pu) : **une lecture courte** (`acmLire` : les 12 dernières publications, `orderBy('cree','desc')`, puis le
-  profil public de leurs auteurs un à un) — sans qui a tradé (il faut tous les profils). `notifLire`, `notifBadge` et
+  2,5 s après la connexion puis toutes les 5 min ; `ACM.tNotif`). **Si la visite n'a encore rien lu, au bout de 0,7 s** (`acmAttendre`, `ACM_ATTENTE` ; elle n'attend plus la
+  cloche — 7 novembre 2026, « je comprends pas pourquoi la section met 30 secondes à s'afficher » : la cloche lit tous les profils publics et
+  80 publications au milieu de tout ce qui se lit à la connexion) : **une lecture courte** (`acmLire` : les 12 dernières publications, `orderBy('cree','desc')`, puis le
+  profil public de leurs auteurs un à un) — sans qui a tradé (il faut tous les profils). **Le souvenir de la visite d'avant** (même jour) : les 8 dernières
+  publications dessinées sont gardées sur l'appareil (`acmMemo`, `acmMemoGarder`, `localStorage` `jd-acm-memo-<uid>`, une semaine au plus ;
+  des auteurs, seulement le pseudo, la photo et ce qui dit un profil privé ; les votes réduits aux likes ; un Fil vide ne se garde pas) :
+  à l'arrivée sur l'accueil, elles paraissent aussitôt (`d:'memo'`, sans qui a tradé), puis la première lecture les remplace ; hors ligne,
+  elles restent avec « Hors ligne · les dernières publications lues à … ». `acmVive` = une source lue pendant la visite. `notifLire`, `notifBadge` et
   `notifAnnonces` sont enveloppés : la section suit la cloche, ses nouveautés vues et l'agenda. Le dessin vient **après la première
   image** de l'accueil (`requestAnimationFrame` puis `setTimeout`), en trois parties qui ne se redessinent que si leur HTML change
   (`acmPart`, `ACM.sig` ; le focus reste sur le même geste) ; toutes les 30 s tant que l'accueil est à l'écran (le compte à

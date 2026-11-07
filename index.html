@@ -154459,7 +154459,7 @@ function sdtNonLusMaj(){
    - Nouveau design seulement (l'ancien thème garde son accueil) ; rien dans la vue lecture seule d'un membre (admin).
    ══════════════════════════════════════════════════════════════════════ */
 var ACM={el:null,sig:{},ko:'',propres:null,lecture:false,tLire:0,tTic:0,obs:null,vu:false,lu:0,attente:0};
-var ACM_N=4, ACM_LIRE_N=12, ACM_TIC=30e3, ACM_ATTENTE=5000;
+var ACM_N=4, ACM_LIRE_N=12, ACM_TIC=30e3, ACM_ATTENTE=700, ACM_MEMO_N=8, ACM_MEMO_JOURS=7;
 
 /* ═══ LES OUTILS ═══ */
 function acmE(s){return typeof esc==='function'?esc(s):String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -154482,7 +154482,39 @@ function acmSource(){
   var a=typeof soc!=='undefined'&&Array.isArray(soc.posts)&&Array.isArray(soc.public)?{posts:soc.posts,pub:soc.public,privs:soc.privs||{},d:'commu',complet:true,t:ACM.tSoc||0}:null;
   var b=typeof notif!=='undefined'&&Array.isArray(notif.posts)&&Array.isArray(notif.pub)?{posts:notif.posts,pub:notif.pub,privs:{},d:'cloche',complet:true,t:ACM.tNotif||0}:null;
   if(a&&b)return a.t>=b.t?a:b;
-  return a||b||ACM.propres;
+  return a||b||ACM.propres||acmMemo();
+}
+// Une source lue pendant cette visite (la Communauté, la cloche ou la lecture courte) — pas le souvenir de la visite d'avant.
+function acmVive(){var S=acmSource();return !!(S&&S.d!=='memo')}
+
+/* Le souvenir de la visite d'avant (7 novembre 2026 : « je comprends pas pourquoi la section La Communauté met 30 secondes à
+   s'afficher ») : les dernières publications dessinées, gardées sur cet appareil (localStorage, par membre, une semaine au plus),
+   s'affichent dès l'arrivée sur l'accueil, puis la lecture du jour les remplace. Seulement ce que le membre voyait déjà : ses
+   publications visibles et, de leurs auteurs, le pseudo, la photo et ce qui dit un profil privé. */
+function acmMemoCle(){return 'jd-acm-memo-'+acmMoi()}
+function acmMemo(){
+  var u=acmMoi();if(!u)return null;
+  if(ACM.memoU!==u){ACM.memoU=u;ACM.memo=null;ACM.memoSig='';
+    try{var m=JSON.parse(localStorage.getItem(acmMemoCle())||'null');
+      if(m&&m.v===1&&Array.isArray(m.posts)&&Array.isArray(m.pub)&&m.lus&&typeof m.lus==='object'&&Date.now()-Number(m.t||0)<ACM_MEMO_JOURS*864e5)
+        ACM.memo={posts:m.posts,pub:m.pub,privs:{},lus:m.lus,d:'memo',complet:false,t:Number(m.t)||0}}catch(_){}}
+  return ACM.memo;
+}
+function acmMemoGarder(S){
+  if(!S||S.d==='memo')return;
+  var L=acmPosts(S).slice(0,ACM_MEMO_N);
+  var sig=L.map(function(p){return p.id+':'+acmLikes(p)+':'+(p.nCom||0)}).join(',');
+  if(sig===ACM.memoSig)return;
+  // Un Fil vide ne se garde pas : la visite suivante montre le chargement, puis ce qui se lit.
+  if(!L.length){try{localStorage.removeItem(acmMemoCle())}catch(_){}ACM.memoSig=sig;return}
+  var uids=[],pub=[],lus={};
+  L.forEach(function(p){[p.uid,(acmEnv(p).rp||{}).uid].forEach(function(u){if(u&&uids.indexOf(u)<0)uids.push(u)})});
+  uids.forEach(function(u){lus[u]=1;var x=acmPub(S,u),pv=S.privs&&S.privs[u];if(!x&&!pv)return;x=x||{};var st=x.stats||{};
+    pub.push({uid:u,pseudo:x.pseudo||'',av:(pv&&pv.av)||(!x.prive&&x.av)||'',prive:!!x.prive,visible:x.visible,autorises:(x.autorises||[]).slice(0,500),
+      stats:{pay:Number(st.pay)||0,jours:Object.keys(st.jours||{}).length?{x:{}}:{}}})});
+  // Les votes : seulement les likes (le reste ne se montre pas ici).
+  var posts=L.map(function(p){var V=p.votes||{},v={};Object.keys(V).forEach(function(k){if(V[k]&&V[k].l)v[k]={l:true}});return Object.assign({},p,{votes:v})});
+  try{var j=JSON.stringify({v:1,t:Date.now(),posts:posts,pub:pub,lus:lus});if(j.length<300000){localStorage.setItem(acmMemoCle(),j);ACM.memoSig=sig}}catch(_){}
 }
 function acmPub(S,uid){var L=S.pub||[];for(var i=0;i<L.length;i++)if(L[i]&&L[i].uid===uid)return L[i];return null}
 // Un profil privé dont je ne suis pas un abonné accepté (la règle du Fil, sfEstPrive et sfAccepte, sur les profils lus ici).
@@ -154561,12 +154593,13 @@ async function acmLire(){
   acmMaj();
 }
 // Rien n'est arrivé au bout de quelques secondes (la cloche n'a pas lu, ou n'a pas pu) : la lecture courte.
+// Elle n'attend plus la cloche (7 novembre 2026) : celle-ci lit tous les profils publics et 80 publications, 2,5 s après la
+// connexion, au milieu de tout ce qui se lit alors — en production, la section restait des dizaines de secondes sans rien.
 function acmAttendre(){
-  if(ACM.attente||acmSource()||ACM.ko)return;
+  if(ACM.attente||acmVive()||ACM.ko||ACM.lecture)return;
   ACM.attente=setTimeout(function(){
     ACM.attente=0;
-    if(acmSource()||!acmOk())return;
-    if(typeof notif!=='undefined'&&notif.charge){acmAttendre();return}
+    if(acmVive()||!acmOk())return;
     acmLire();
   },ACM_ATTENTE);
 }
@@ -154844,15 +154877,17 @@ function acmMaj(){
   if(!acmOk()){h.hidden=true;if(!acmMoi()){ACM.propres=null;ACM.ko='';ACM.sig={};ACM.vu=false;ACM.lg=null}return}
   h.hidden=false;
   var S=acmSource();
-  if(S&&ACM.ko&&S.d!=='propre')ACM.ko='';
-  if(S&&S.d!=='propre')ACM.lu=Date.now();
+  if(S&&ACM.ko&&S.d!=='propre'&&S.d!=='memo')ACM.ko='';
+  if(S&&S.d!=='propre'&&S.d!=='memo')ACM.lu=Date.now();
+  else if(S&&S.d==='memo'&&!ACM.lu)ACM.lu=S.t;
   h.setAttribute('aria-busy',!S&&!ACM.ko?'true':'false');
   acmPart('acm-tete',acmTeteHTML(S));
   acmPart('acm-now-z',acmMaintenantHTML(S));
   var neuf=acmPart('acm-corps',acmCorpsHTML(S),function(z){acmImages(z)});
   // La première fois que les publications paraissent : une arrivée, une seule (rien en mouvement réduit).
   if(neuf&&S&&!ACM.vu&&h.querySelector('.acm-l:not(.acm-l-sq)')){ACM.vu=true;if(!acmCalme()){h.classList.remove('acm-arr');void h.offsetWidth;h.classList.add('acm-arr');setTimeout(function(){h.classList.remove('acm-arr')},1400)}}
-  if(!S)acmAttendre();
+  if(S&&S.d!=='memo')acmMemoGarder(S);
+  if(!acmVive())acmAttendre();
 }
 // Après chaque rendu de l'accueil : la place, puis le dessin après la première image (l'accueil d'abord).
 function acmPoser(){
@@ -154927,7 +154962,7 @@ function acmNotifs(){if(typeof notifOuvrir==='function')notifOuvrir();else acmCo
   // La cloche vient de relire la Communauté : la section suit (ses publications, qui a tradé, les nouveautés).
   if(typeof notifLire==='function'){var n0=notifLire;notifLire=async function(){
     var r=await n0.apply(this,arguments);
-    try{if(typeof notif!=='undefined'&&notif.ok&&notif.ok.posts&&notif.ok.pub)ACM.tNotif=Date.now();if(acmSource())ACM.ko='';else if(typeof notif!=='undefined'&&notif.ok&&!notif.ok.posts&&!ACM.propres)setTimeout(acmLire,0);if(acmIci())acmMaj()}catch(_){}
+    try{if(typeof notif!=='undefined'&&notif.ok&&notif.ok.posts&&notif.ok.pub)ACM.tNotif=Date.now();if(acmVive())ACM.ko='';else if(typeof notif!=='undefined'&&notif.ok&&!notif.ok.posts&&!ACM.propres)setTimeout(acmLire,0);if(acmIci())acmMaj()}catch(_){}
     return r}}
   // Une notification vue (la cloche ouverte, l'Activité) : « Pour toi » suit.
   if(typeof notifBadge==='function'){var b0=notifBadge;notifBadge=function(){var r=b0.apply(this,arguments);try{if(acmIci()&&document.getElementById('acm'))acmMaj()}catch(_){}return r}}

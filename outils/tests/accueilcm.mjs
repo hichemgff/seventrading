@@ -162,16 +162,30 @@ await p.waitForFunction(()=>currentView==='commu'&&(CM.compoOuvert||!!document.q
 ok(await p.evaluate(()=>currentView==='commu'&&soc.onglet==='fil'&&(CM.compoOuvert||!!document.querySelector('#soc-host .cm-compo.deplie'))),'le bouton ouvre le Fil, le compositeur prêt');
 await p.evaluate(()=>{Object.assign(__db,window.__postsSauves);delete __db['public/u8'];delete __db['posts/p9'];soc.posts=null;soc.public=null;soc.partage=null;switchView('home')});
 
-// ── 10. Le chargement, puis la lecture courte quand la cloche n'a rien rapporté ──
-await p.evaluate(()=>{notif.posts=null;notif.pub=null;soc.posts=null;soc.public=null;ACM.propres=null;ACM.ko='';ACM.sig={};acmMaj()});
+// ── 10. Le chargement (une première visite : rien de gardé sur l'appareil), puis la lecture courte, qui n'attend plus la cloche ──
+await p.evaluate(()=>{Object.keys(localStorage).filter(k=>/^jd-acm-memo-/.test(k)).forEach(k=>localStorage.removeItem(k));ACM.memoU=null;ACM.memo=null;ACM.memoSig='';notif.posts=null;notif.pub=null;soc.posts=null;soc.public=null;ACM.propres=null;ACM.ko='';ACM.sig={};acmMaj()});
 const ch=await p.evaluate(()=>({sq:!!document.querySelector('#acm .acm-l-sq'),busy:document.getElementById('acm').getAttribute('aria-busy'),st:(document.querySelector('#acm [role=status]')||{}).textContent}));
 ok(ch.sq&&ch.busy==='true'&&/Chargement/.test(ch.st||''),'en attendant : un squelette immobile, aria-busy et « '+ch.st+' »');
 await p.waitForFunction(()=>ACM.propres&&document.querySelectorAll('#acm .acm-l:not(.acm-l-sq) .acm-p').length>0,null,{timeout:12000}).catch(()=>{});
 ok(await p.evaluate(()=>!!(ACM.propres&&ACM.propres.d==='propre'&&document.querySelectorAll('#acm .acm-l:not(.acm-l-sq) .acm-p').length)),'sans les données de la cloche : la lecture courte (12 publications et le profil de leurs auteurs) les montre');
+// ── 10 bis. La visite suivante (7 novembre 2026 : « la section met 30 secondes à s'afficher ») : les dernières publications gardées
+// sur l'appareil paraissent aussitôt, sans attendre aucune lecture, puis la lecture du jour les remplace.
+const memo=await p.evaluate(async()=>{const k='jd-acm-memo-'+currentUser.uid,m=JSON.parse(localStorage.getItem(k)||'null');
+  notif.posts=null;notif.pub=null;soc.posts=null;soc.public=null;ACM.propres=null;ACM.ko='';ACM.sig={};ACM.memoU=null;
+  const F=window.fbFns,g=F.getDocs;let n=0;F.getDocs=async function(){n++;await new Promise(r=>setTimeout(r,2500));return g.apply(this,arguments)};
+  const t0=performance.now();renderHome();let ms=null;
+  for(let i=0;i<40&&ms==null;i++){await new Promise(r=>setTimeout(r,25));if(document.querySelectorAll('#acm .acm-l:not(.acm-l-sq) .acm-p').length)ms=Math.round(performance.now()-t0)}
+  const avant={ms,src:acmSource()&&acmSource().d,busy:document.getElementById('acm').getAttribute('aria-busy'),lu:n};
+  for(let i=0;i<80&&!(ACM.propres);i++)await new Promise(r=>setTimeout(r,100));
+  F.getDocs=g;
+  return {m:!!m&&m.v===1&&m.posts.length>0&&m.posts.length<=8&&m.pub.every(u=>!('pass' in u)&&!('suivis' in u)),avant,apres:acmSource()&&acmSource().d}});
+ok(memo.m,'les dernières publications dessinées sont gardées sur l’appareil (8 au plus ; des auteurs, le pseudo, la photo et ce qui dit un profil privé)');
+ok(memo.avant.ms!=null&&memo.avant.ms<600&&memo.avant.src==='memo'&&memo.avant.busy==='false','la visite suivante : les publications paraissent en '+memo.avant.ms+' ms, avant toute lecture ('+memo.avant.src+')');
+ok(memo.apres==='propre','puis la lecture du jour les remplace ('+memo.apres+')');
 
 // ── 11. Hors ligne, puis la connexion qui revient ; sans la règle ──
 await p.context().setOffline(true);
-await p.evaluate(()=>{ACM.propres=null;notif.posts=null;notif.pub=null;acmRelire()});await att(500);
+await p.evaluate(()=>{Object.keys(localStorage).filter(k=>/^jd-acm-memo-/.test(k)).forEach(k=>localStorage.removeItem(k));ACM.memoU=null;ACM.memo=null;ACM.memoSig='';ACM.propres=null;notif.posts=null;notif.pub=null;acmRelire()});await att(500);
 const hl=await p.evaluate(()=>(document.querySelector('#acm .acm-etat')||{}).innerText||'');
 ok(/Hors ligne/.test(hl)&&/Réessayer/.test(hl),'hors ligne : « Hors ligne » et « Réessayer »');
 await p.screenshot({path:S+'shots/acm_horsligne_'+sfx+'.png',clip:await p.evaluate(()=>{const r=document.getElementById('acm').getBoundingClientRect();window.scrollBy(0,r.top-80);const q=document.getElementById('acm').getBoundingClientRect();return {x:Math.max(0,q.x),y:Math.max(0,q.y),width:Math.min(q.width,innerWidth),height:Math.min(q.height,innerHeight-q.y)}})});
@@ -179,7 +193,7 @@ await p.context().setOffline(false);
 await p.waitForFunction(()=>document.querySelectorAll('#acm .acm-l:not(.acm-l-sq) .acm-p').length>0,null,{timeout:8000}).catch(()=>{});
 ok(await p.evaluate(()=>document.querySelectorAll('#acm .acm-l:not(.acm-l-sq) .acm-p').length>0&&!ACM.ko),'la connexion revient : la Communauté se relit d’elle-même');
 await p.evaluate(()=>{const F=window.fbFns;window.__gd=F.getDocs;F.getDocs=async q=>{if(/^posts$/.test(q.path)){const e=new Error('Missing or insufficient permissions.');e.code='permission-denied';throw e}return window.__gd(q)};
-  ACM.propres=null;notif.posts=null;notif.pub=null;acmRelire()});await att(500);
+  Object.keys(localStorage).filter(k=>/^jd-acm-memo-/.test(k)).forEach(k=>localStorage.removeItem(k));ACM.memoU=null;ACM.memo=null;ACM.memoSig='';ACM.propres=null;notif.posts=null;notif.pub=null;acmRelire()});await att(500);
 const rg=await p.evaluate(()=>(document.querySelector('#acm .acm-etat')||{}).innerText||'');
 ok(/pas encore ouverte/.test(rg)&&/règles/.test(rg),'sans la règle : « La Communauté n’est pas encore ouverte » et pourquoi');
 await p.evaluate(async()=>{window.fbFns.getDocs=window.__gd;ACM.ko='';await notifLire();ACM.sig={};acmMaj()});await att(500);
