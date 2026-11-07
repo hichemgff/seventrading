@@ -48,7 +48,7 @@ await p.evaluate(()=>psOuvrir('saison'));await p.waitForTimeout(1500);
 R=await p.evaluate(()=>({ps:!!document.getElementById('ps'),tabs:document.getElementById('ps-tabs').getAttribute('aria-label'),salle:document.getElementById('ps-salle').getAttribute('aria-label'),
   onglets:[...document.querySelectorAll('#ps-tabs [role=tab]')].map(b=>b.id.slice(5)),hub:!!document.querySelector('#ps .ps-sec-hub')}));
 ok(R.ps&&R.tabs==='Minotor Pass'&&R.salle==='Ton Minotor Pass','les onglets et le pupitre disent « Minotor Pass »');
-ok(R.onglets.join(',')==='saison,defis,quetes,oracle,codex,coffres,agora,collection,carte,succes,activite','onze onglets : Quêtes, Oracle, Codex après les Défis ('+R.onglets.join(' ')+')');
+ok(R.onglets.join(',')==='saison,defis,collection,boutique,profil','cinq onglets (7 novembre 2026) : les Quêtes et l’Oracle dans les Défis, le Codex dans la Collection ('+R.onglets.join(' ')+')');
 ok(R.hub,'la saison s’ouvre sur « Aujourd’hui dans le Minotor Pass »');
 // la palette (⌘K), l'aide, la cloche, le Grand Livre : le nouveau nom
 R=await p.evaluate(()=>{const d=getUserData(), P=psEtat(d);
@@ -250,10 +250,10 @@ ok(R.k.indexOf('cx')>=0&&R.k.indexOf('or')>=0&&R.v.cx>=3&&R.v.or===7,'la carte d
 
 /* ── 10. Le téléphone, le clavier ── */
 await p.evaluate(()=>psOnglet('defis'));await p.waitForTimeout(500);
-await p.evaluate(()=>{const t=document.getElementById('ps-t-defis');t.focus()});
+await p.evaluate(()=>{const t=document.getElementById('ps-s-defis');t.focus()});
 await p.keyboard.press('ArrowRight');await p.waitForTimeout(400);
 R=await p.evaluate(()=>({o:PSU.onglet,f:document.activeElement&&document.activeElement.id}));
-ok(R.o==='quetes'&&R.f==='ps-t-quetes','au clavier, → passe des Défis aux Quêtes');
+ok(R.o==='quetes'&&R.f==='ps-s-quetes','au clavier, → passe des Tâches aux Quêtes (la barre des pages des Défis)');
 await p.evaluate(()=>psOnglet('codex'));await p.waitForTimeout(500);
 await controle('le Codex');
 await shot('codex',false);

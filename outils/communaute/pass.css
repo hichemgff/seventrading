@@ -216,6 +216,16 @@ button.ps-k:hover{background:rgba(255,255,255,.05)}
 .ps-tabs button .ps-ic{width:16px;height:16px}
 .ps-tabs button.on{background:#5C5C61;color:#fff}
 .ps-tn{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#FF453A;color:#fff;font:700 11px/1 -apple-system,Inter,sans-serif;font-style:normal}
+/* Les cinq onglets (7 novembre 2026) : un sélecteur segmenté d'Apple ; le pouce (.ps-tabs-ind) glisse d'un onglet à l'autre sur un
+   ressort court (psIndPoser), la pastille d'un onglet se pose dans son coin sans pousser son nom. */
+#ps .ps-tabs{overflow-x:auto}
+#ps .ps-tabs>button{flex:1 1 auto;z-index:1;background:none;transition:color .25s}
+#ps .ps-tabs>button.on{background:none}
+.ps-tabs-ind{position:absolute;left:0;top:3px;bottom:3px;width:0;border-radius:11px;background:#5C5C61;pointer-events:none;z-index:0;opacity:0;
+  transition:transform .5s cubic-bezier(.32,1.24,.48,1),width .5s cubic-bezier(.32,1.24,.48,1),opacity .2s}
+#ps .ps-tabs>button>.ps-tn,#ps .ps-sous>button>.ps-tn{min-width:17px;height:17px;padding:0 5px;font-size:10.5px}
+.ps-t-vient>span,.ps-t-vient>.ps-ic{animation:ps-t-vient .42s cubic-bezier(.3,1.5,.5,1)}
+@keyframes ps-t-vient{from{transform:scale(.92)}to{transform:none}}
 
 /* ── La barre collante (31 octobre 2026) : les onglets, et ta plaque au-dessus d'eux quand le pupitre est parti ──
    Elle se colle sous la barre de la Communauté (--cmx-h, posée par psCmxH : avant, les onglets passaient dessous). La place de la
@@ -225,9 +235,12 @@ button.ps-k:hover{background:rgba(255,255,255,.05)}
 .ps-barre>.ps-tabs{position:relative;top:auto;z-index:auto}
 /* collée, la barre a son étagère, du bas de la barre de la Communauté au bas des onglets : la page qui défile s'efface dessous
    (comme sous le bord d'une barre d'iOS) au lieu de passer entre la plaque et les onglets */
-.ps-barre::before{content:'';position:absolute;z-index:-1;left:-10px;right:-10px;top:calc(-8px - var(--ps-plq-place));bottom:-18px;pointer-events:none;
-  background:linear-gradient(180deg,#000 calc(100% - 18px),rgba(0,0,0,0));opacity:0;transition:opacity .2s ease}
-#ps.colle .ps-barre::before{opacity:1}
+/* 7 novembre 2026 (capture au téléphone : « Tout réclamer » et le pupitre transparaissaient sous la barre collée) : l'étagère monte
+   jusqu'en haut de l'écran, derrière la barre de la Communauté elle aussi, et paraît d'un coup — jamais une page à moitié dessous ;
+   « collée » se lit à chaque défilement (psPlqEtat), plus à l'estime. */
+.ps-barre::before{content:'';position:absolute;z-index:-1;left:-10px;right:-10px;top:calc(-8px - var(--ps-plq-place) - var(--cmx-h,0px));bottom:-18px;pointer-events:none;
+  background:linear-gradient(180deg,#000 calc(100% - 18px),rgba(0,0,0,0));opacity:0}
+#ps.colle .ps-barre::before{opacity:1;pointer-events:auto}  /* ce qu’elle cache ne se touche pas non plus */
 html.v2-calme #ps .ps-barre::before{transition:none}
 @media (prefers-reduced-motion:reduce){#ps .ps-barre::before{transition:none}}
 /* collées, la plaque et les onglets passent au-dessus de la page qui défile : le verre des onglets sur un fond épais (comme la
@@ -334,7 +347,7 @@ html.v2-calme #ps .ps-barre::before{transition:none}
 .ps-rc.b .ps-ap-citation .ps-cit{font-size:13px;-webkit-line-clamp:3}
 .ps-rc .ps-cs,.ps-rc .ps-recl{margin-top:auto}
 .ps-rc.e-pret{background:rgba(118,118,128,.24)}
-.ps-rc.e-pret::after{content:'';position:absolute;top:9px;right:9px;width:8px;height:8px;border-radius:50%;background:#FF453A}
+/* une case prête : son fond plus clair et « Réclamer » le disent (plus de point rouge sur chaque case, 7 novembre 2026) */
 .ps-rc.e-fait .ps-rc-ap{filter:grayscale(.7) brightness(.75)}
 .ps-rc.e-fait .ps-rc-l{color:rgba(235,235,245,.55)}
 .ps-cs{display:inline-flex;align-items:center;gap:4px;min-height:28px;font:600 12px/1 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.55);white-space:nowrap}
@@ -465,7 +478,7 @@ html.v2-calme #ps .ps-barre::before{transition:none}
 .ps-cofc-t{font:700 14px/1.2 -apple-system,Inter,sans-serif;color:#fff}
 .ps-cofc-s{font:500 12px/1.2 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.58)}
 .ps-co-3d{object-fit:contain;-webkit-user-drag:none;user-select:none}
-.ps-cof-n{position:absolute;top:2px;right:-14px;display:inline-grid;place-items:center;min-width:30px;height:24px;padding:0 7px;border-radius:999px;background:#FF453A;color:#fff;font:700 13px/1 -apple-system,Inter,sans-serif;font-style:normal}
+.ps-cof-n{position:absolute;top:2px;right:-14px;display:inline-grid;place-items:center;min-width:30px;height:24px;padding:0 7px;border-radius:999px;background:#48484A;color:#fff;font:700 13px/1 -apple-system,Inter,sans-serif;font-style:normal}
 /* « Une clé secrète ? » */
 .ps-cle{display:flex;flex-direction:column;justify-content:center;gap:9px;min-width:0;padding:14px;border-radius:20px;background:rgba(118,118,128,.12);margin:0}
 .ps-cle-t{display:inline-flex;align-items:center;gap:6px;font:650 13px/1.2 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.78)}

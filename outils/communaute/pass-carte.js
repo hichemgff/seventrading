@@ -186,7 +186,7 @@ function pscTrouver(t){
   if(typeof spFermer==='function'&&document.querySelector('#sf-prof.on .psc-sheet'))spFermer(true);
   if(typeof psmTrouver==='function'&&psmTrouver(t))return;
   PSU.col=t;PSU.rar='tout';PSU.miens=false;PSU.vu='';psOnglet('collection');
-  var b=document.getElementById('ps-t-collection');if(b)b.focus({preventScroll:true});
+  var b=document.getElementById('ps-s-collection')||document.getElementById('ps-t-collection');if(b)b.focus({preventScroll:true});
 }
 
 /* ═══ L'APERÇU EN GRAND DU TRÉSOR ═══

@@ -30,10 +30,21 @@ function pcdRare(c){return PS_RARE[c.rk]||PS_RARE.commun}
 function pcdSym(c,cls){
   // le Minotaure : le sceau du taureau de Minotor (celui du dos des objets à l'ouverture d'un coffre)
   if(c.ic==='taureau')return '<span class="pcd-sym pcd-sym-t'+(cls?' '+cls:'')+'" aria-hidden="true"><svg viewBox="0 0 120 120"><use href="#jd-seal"/></svg></span>';
+  // le Cyclope : son œil unique (pass.js, PS_CYCLOPE)
+  if(c.ic==='cyclope'&&typeof psI==='function')return '<span class="pcd-sym'+(cls?' '+cls:'')+'" aria-hidden="true">'+psI('cyclope')+'</span>';
   if(typeof JD_SF!=='undefined'&&JD_SF[c.ic])return '<span class="pcd-sym'+(cls?' '+cls:'')+'" aria-hidden="true">'+jdSF(c.ic,'ps-ic')+'</span>';
   return '<span class="pcd-sym pcd-sym-c'+(cls?' '+cls:'')+'" aria-hidden="true">'+esc(c.ic||c.nom.charAt(0))+'</span>';
 }
-function pcdMedHTML(c,cls){return '<span class="pcd-med'+(cls?' '+cls:'')+'" style="--c:'+pcdRare(c).c+'">'+pcdSym(c)+'<i class="ps-rd" style="--c:'+pcdRare(c).c+'"></i></span>'}
+/* Le visuel d'une carte (et du boss de la semaine, qui montre la carte de son monstre) : LE SEUL point où il se dessine — l'album,
+   la fiche, « Ce jour dans l'histoire », le boss, la carte qui se retourne quand on la gagne. Les œuvres des musées (en or sur noir,
+   le cadre de la rareté) arrivent par psArtHTML(id, taille) — une autre partie du chantier, pass-art.* — : si elle existe et rend
+   quelque chose, c'est l'œuvre ; sinon le médaillon d'aujourd'hui (le symbole blanc sur sa tuile grise, le point de la rareté).
+   Les tailles : 's' (une tuile, 34 px), '' (l'album, 52), 'g' (« Ce jour », 60), 'xl' (la fiche, le boss, 96), 'rv' (la carte qui se
+   retourne, 132). */
+function pcdMedHTML(c,cls){
+  if(typeof psArtHTML==='function'){try{var a=psArtHTML(c.id,cls||'m');if(a)return a}catch(e){console.error('codex, œuvre :',e)}}
+  return '<span class="pcd-med'+(cls?' '+cls:'')+'" style="--c:'+pcdRare(c).c+'">'+pcdSym(c)+'<i class="ps-rd" style="--c:'+pcdRare(c).c+'"></i></span>';
+}
 function pcdDateTxt(c){
   if(c.d){var x=new Date(c.d+'T12:00:00'), j=x.getDate();var t=(j===1?'1er':j)+' '+x.toLocaleDateString('fr-FR',{month:'long'})+' '+c.an;return c.ne?'Né le '+t:t}
   return c.an?String(c.an):'';
@@ -120,7 +131,10 @@ function pcdFiltre(P){
   var U=PCD_U;
   return PCD_L.filter(function(c){var F=PCD_FAMI[c.f];
     if(U.g!=='tout'&&F.g!==U.g)return false;if(U.f&&c.f!==U.f)return false;
-    if(U.r!=='tout'&&c.rk!==U.r)return false;if(U.miens&&!pcdA(P,c.id))return false;return true});
+    if(U.r!=='tout'&&c.rk!==U.r)return false;if(U.miens&&!pcdA(P,c.id))return false;return true})
+    // la hiérarchie (7 novembre 2026 : « une carte légendaire ne ressemble pas à une commune ») : les plus rares d'abord, les tiennes
+    // avant les autres à rareté égale ; l'album, la fiche et ‹ › suivent le même ordre
+    .sort(function(a,b){return pcdRare(b).rang-pcdRare(a).rang||(pcdA(P,b.id)?1:0)-(pcdA(P,a.id)?1:0)});
 }
 function pcdCodexHTML(C){
   var P=pcdEtat(C.P), U=PCD_U, n=pcdNb(P), tot=PCD_L.length;
@@ -143,7 +157,8 @@ function pcdCodexHTML(C){
       return '<li><button type="button" class="pcd-fm" id="pcd-fm-'+f[0]+'" onclick="pcdChoisir(\'f\',\''+f[0]+'\',\'pcd-fa-'+f[0]+'\')" aria-label="'+esc(f[1]+' : '+k+' cartes sur '+t)+'">'
         +'<span class="ps-tu g">'+psI(f[3])+'</span><span class="pcd-fm-t"><b>'+esc(f[1])+'</b><em>'+esc(f[2])+'</em>'
         +'<span class="pcd-fm-p"><span class="ps-pg'+(k>=t?' ok':'')+'" aria-hidden="true"><i style="--p:'+(t?k/t:0).toFixed(3)+'"></i></span><span>'+k+' / '+t+'</span></span></span>'+psI('droite')+'</button></li>'}).join('')+'</ul>';
-  else grille=L.length?'<ul class="pcd-gr" role="list">'+L.slice(0,lim).map(function(c){return pcdTuileHTML(c,P)}).join('')+'</ul>'
+  // la hiérarchie (7 novembre 2026, pcdFiltre) : les plus rares d’abord ; les Divines et Primordiales en grand (deux colonnes)
+  if(!familles)grille=L.length?'<ul class="pcd-gr" role="list">'+L.slice(0,lim).map(function(c){return pcdTuileHTML(c,P)}).join('')+'</ul>'
       +(L.length>lim?'<button type="button" class="ps-b pcd-plus" id="pcd-plus" onclick="PCD_U.lim=(PCD_U.lim||60)+60;pcdRedessiner(\'pcd-plus\')">Afficher les '+Math.min(60,L.length-lim)+' suivantes · '+(L.length-lim)+' de plus</button>':'')
     :'<p class="ps-vide-t">Aucune carte ici pour l’instant. Les tâches, les coffres, l’Oracle, les quêtes et le boss de la semaine en donnent.</p>';
   var p=tot?n/tot:0;
@@ -157,10 +172,11 @@ function pcdCodexHTML(C){
       '<div class="pcd-filtres">'+grp+fam+'<div class="pcd-fl2">'+rar+sw+'</div></div>'+grille,'pcd-sec-al');
 }
 function pcdTuileHTML(c,P){
-  var a=pcdA(P,c.id), nv=a&&P.cxNv.indexOf(c.id)>=0, F=PCD_FAMI[c.f];
-  return '<li><button type="button" class="pcd-c r-'+c.rk+(a?' a':' non')+'" id="pcd-c-'+c.id+'" onclick="pcdFicheOuvrir(\''+c.id+'\')" aria-label="'+esc(c.nom+', '+pcdRare(c).nom+', '+F.nom+(a?'':' : pas encore dans ton Codex')+(nv?', nouvelle':''))+'">'
-    +pcdMedHTML(c)+(a?'':'<span class="pcd-c-v" aria-hidden="true">'+psI('verrou')+'</span>')+(nv?'<em class="pcd-c-nv" aria-hidden="true">Nouvelle</em>':'')
-    +'<b>'+esc(c.nom)+'</b><span class="ps-cr"><i class="ps-rd" style="--c:'+pcdRare(c).c+'"></i>'+esc(pcdRare(c).nom)+(c.an?' · '+c.an:'')+'</span></button></li>';
+  var a=pcdA(P,c.id), nv=a&&P.cxNv.indexOf(c.id)>=0, F=PCD_FAMI[c.f], R=pcdRare(c), gr=R.rang>=5;
+  // une Divine ou une Primordiale : en grand (deux colonnes), son sous-titre en plus ; une Olympienne un cran au-dessus des autres
+  return '<li class="pcd-li'+(gr?' gr':R.rang===4?' ol':'')+'"><button type="button" class="pcd-c r-'+c.rk+(a?' a':' non')+(gr?' gr':'')+'" id="pcd-c-'+c.id+'" onclick="pcdFicheOuvrir(\''+c.id+'\')" aria-label="'+esc(c.nom+', '+R.nom+', '+F.nom+(a?'':' : pas encore dans ton Codex')+(nv?', nouvelle':''))+'">'
+    +pcdMedHTML(c,gr?'g':'')+(a?'':'<span class="pcd-c-v" aria-hidden="true">'+psI('verrou')+'</span>')+(nv?'<em class="pcd-c-nv" aria-hidden="true">Nouvelle</em>':'')
+    +'<span class="pcd-c-t"><b>'+esc(c.nom)+'</b>'+(gr?'<em>'+esc(c.sous)+'</em>':'')+'<span class="ps-cr"><i class="ps-rd" style="--c:'+R.c+'"></i>'+esc(R.nom)+(c.an?' · '+c.an:'')+'</span></span></button></li>';
 }
 function pcdChoisir(k,v,focus){
   if(k==='g'){PCD_U.g=v;PCD_U.f=''}else if(k==='f')PCD_U.f=v;else PCD_U.r=v;
@@ -204,7 +220,7 @@ function pcdFicheOuvrir(id,o){
   PCD_U.vu=id;
   ov.innerHTML=pcdFicheHTML(c,P,o||{});
   // vue : elle n'est plus « Nouvelle »
-  var k=P.cxNv.indexOf(id);if(k>=0){P.cxNv.splice(k,1);psSauver();try{if(typeof psTabsHTML==='function'&&document.getElementById('ps-tabs')){document.getElementById('ps-tabs').innerHTML=psTabsHTML();psTabsCaler()}}catch(e){}
+  var k=P.cxNv.indexOf(id);if(k>=0){P.cxNv.splice(k,1);psSauver();try{if(typeof psTabsMaj==='function')psTabsMaj(false)}catch(e){}
     var t=document.querySelector('#pcd-c-'+id+' .pcd-c-nv');if(t)t.remove()}
   document.documentElement.classList.add('pcd-on');
   if(!ov.classList.contains('on')){ov.classList.remove('on');void ov.offsetWidth;ov.classList.add('on')}

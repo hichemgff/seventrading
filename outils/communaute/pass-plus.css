@@ -263,3 +263,189 @@ html.pcd-on{overflow:hidden}
   .por-op{min-height:48px}
   .pcd-lien{min-height:48px}
 }
+
+/* ══════════════════════════════════════════════════════════════════════
+   LE MINOTOR PASS RENDU PROFESSIONNEL (7 novembre 2026 : « il faut drastiquement améliorer les graphismes et les animations… ça
+   fait très amateur ») — cinq onglets et leurs pages, l'explication derrière un ⓘ, la hiérarchie des cartes, le mouvement des
+   récompenses. Le mouvement au style d'Apple : des ressorts doux et courts (une petite surcourse, jamais un rebond qui insiste),
+   jamais de confettis, de son, de vibration ni de reflet holographique ; rien en mouvement réduit (en bas de ce bloc).
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ── La barre des pages d'un groupe (Tâches · Quêtes · Oracle, Codex · Trésor…) : un sélecteur segmenté plus petit ── */
+.ps-sous{position:relative;display:flex;align-self:flex-start;gap:2px;max-width:100%;padding:3px;border-radius:12px;background:rgba(118,118,128,.24);overflow-x:auto;scrollbar-width:none}
+.ps-sous::-webkit-scrollbar{display:none}
+.ps-sous>button{position:relative;z-index:1;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:32px;padding:0 16px;border:0;border-radius:9px;
+  background:none;color:rgba(235,235,245,.78);font:600 13.5px/1 -apple-system,Inter,sans-serif;white-space:nowrap;cursor:pointer;transition:color .25s}
+.ps-sous>button.on{color:#fff}
+.ps-sous>button:focus-visible,#ps .ps-tabs>button:focus-visible{outline:2px solid rgba(255,255,255,.85);outline-offset:-2px}
+.ps-sous>.ps-tabs-ind{border-radius:9px}
+
+
+/* ── Le ⓘ d'une plaque : l'explication se déplie sous le titre ── */
+
+.ps-info{position:relative;display:inline-grid;place-items:center;vertical-align:-5px;width:28px;height:28px;margin:-6px -6px -6px 2px;padding:0;border:0;border-radius:50%;background:none;color:#8E8E93;cursor:pointer}
+.ps-info::before{content:'';position:absolute;inset:-6px;border-radius:50%}
+.ps-info .ps-ic{width:18px;height:18px}
+.ps-info:hover,.ps-info[aria-expanded="true"]{color:#E5E5EA}
+.ps-info:focus-visible{outline:2px solid rgba(255,255,255,.85);outline-offset:1px}
+.ps-sec-h>p{font-weight:600;color:rgba(235,235,245,.66);font-variant-numeric:tabular-nums}
+.ps-info-p{margin:-4px 0 16px;padding:12px 14px;border-radius:16px;background:rgba(118,118,128,.12);font:500 13.5px/1.5 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.75)}
+.ps-info-p[hidden]{display:none}
+.ps-info-p.vient{animation:ps-info .3s cubic-bezier(.2,.85,.25,1) both}
+@keyframes ps-info{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+/* ── Changer d'onglet : la page glisse dans le sens du geste (la barre des pages reste en place) ── */
+.ps-gl-d,.ps-gl-g{overflow-x:clip;overflow-clip-margin:20px}  /* le temps du glissé, rien ne dépasse de l’écran */
+.ps-gl-d>:not(.ps-sous){animation:ps-gl-d .38s cubic-bezier(.2,.86,.24,1) both}
+.ps-gl-g>:not(.ps-sous){animation:ps-gl-g .38s cubic-bezier(.2,.86,.24,1) both}
+@keyframes ps-gl-d{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes ps-gl-g{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+
+/* ── Une tâche faite : le rond se remplit d'un ressort, la coche se trace, le titre se barre en se dessinant ── */
+.ps-rk.pris .ps-rk-t b{text-decoration:none;color:rgba(235,235,245,.5)}
+.ps-rk-x{-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.ps-rk.pris .ps-rk-x{background:linear-gradient(rgba(235,235,245,.45),rgba(235,235,245,.45)) no-repeat 0 58%/100% 1.5px}
+.ps-vient .ps-rk-o{animation:ps-rond .56s cubic-bezier(.3,1.45,.5,1) calc(var(--ps-i,0)*70ms - var(--ps-dt,0ms)) both}
+.ps-vient .ps-rk-o .ps-ic{animation:ps-coche .32s ease-out calc(var(--ps-i,0)*70ms - var(--ps-dt,0ms) + 200ms) both}
+.ps-vient .ps-rk-x{animation:ps-barre .46s cubic-bezier(.45,0,.2,1) calc(var(--ps-i,0)*70ms - var(--ps-dt,0ms) + 280ms) both}
+.ps-vient .ps-rk-t em,.ps-vient>.ps-cs,.ps-vient .ps-df-r{animation:ps-pose .4s ease-out calc(var(--ps-i,0)*70ms - var(--ps-dt,0ms) + 340ms) both}
+.ps-vient .ps-rk-r .ps-gl{animation:ps-lance .5s cubic-bezier(.3,1.4,.5,1) calc(var(--ps-i,0)*70ms - var(--ps-dt,0ms) + 120ms) both}
+@keyframes ps-rond{0%{transform:scale(.55);background:transparent;border-color:#48484A}40%{background:#30D158;border-color:#30D158}55%{transform:scale(1.16)}100%{transform:none}}
+@keyframes ps-coche{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes ps-barre{from{background-size:0 1.5px;color:#fff}to{background-size:100% 1.5px}}
+@keyframes ps-pose{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes ps-lance{0%{transform:none}35%{transform:scale(1.14)}100%{transform:none}}
+/* un premier pas, un travail, un palier de succès : leur symbole se gonfle, « Réclamé » se pose */
+.ps-df.ps-vient>.ps-tu,.ps-suc.ps-vient>.ps-tu{animation:ps-lance .52s cubic-bezier(.3,1.4,.5,1) calc(var(--ps-i,0)*70ms - var(--ps-dt,0ms)) both}
+.ps-suc.ps-vient .ps-meds i.pris{animation:ps-pose .4s cubic-bezier(.3,1.4,.5,1) calc(var(--ps-i,0)*70ms - var(--ps-dt,0ms) + 160ms) both}
+/* une case de la piste réclamée : la récompense se soulève, puis se pose dans sa case */
+.ps-rc.ps-vient .ps-rc-ap{animation:ps-case .62s cubic-bezier(.3,1.35,.45,1) calc(var(--ps-i,0)*60ms - var(--ps-dt,0ms)) both}
+.ps-rc.ps-vient .ps-cs{animation:ps-pose .36s ease-out calc(var(--ps-i,0)*60ms - var(--ps-dt,0ms) + 300ms) both}
+@keyframes ps-case{0%{transform:none;filter:none}35%{transform:translateY(-10px) scale(1.08);filter:none}100%{transform:none}}
+
+/* ── Ce qui file vers le solde (« +40 α », les Mint’or) et le solde qui le reçoit ── */
+.ps-vol{position:fixed;left:0;top:0;z-index:5300;display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 11px;border-radius:999px;pointer-events:none;will-change:transform,opacity;
+  background:rgba(44,44,46,.97);border:1px solid rgba(255,255,255,.14);color:#fff;font:600 13px/1 -apple-system,Inter,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ps-vol b{font-weight:750}
+.ps-vol .ps-ic{width:16px;height:16px}
+#ps [data-ps-g],#ps [data-ps-dr],#ps .ps-xp-l b,#ps .ps-niv h2 [data-ps-n]{display:inline-block}
+.ps-recoit{animation:ps-recoit .55s cubic-bezier(.3,1.6,.5,1)}
+@keyframes ps-recoit{0%{transform:none}30%{transform:scale(1.14)}100%{transform:none}}
+#ps-plq .ps-plq-xp>i{transform-origin:left}
+
+/* ── Un niveau gagné : l'emblème monte et prend son nouveau chiffre ; sur la piste, l'épine se remplit de niveau en niveau ── */
+.ps-em.ps-monte{animation:ps-em-monte .9s cubic-bezier(.3,1.25,.45,1)}
+.ps-em.ps-monte>b,.ps-niv h2 [data-ps-n].ps-monte{animation:ps-chiffre .6s cubic-bezier(.3,1.4,.5,1) .22s both}
+@keyframes ps-em-monte{0%{transform:none}32%{transform:translateY(-12px) scale(1.12)}100%{transform:none}}
+@keyframes ps-chiffre{from{opacity:0;transform:translateY(55%)}to{opacity:1;transform:none}}
+.ps-col.ps-monte .ps-ep::before{animation:ps-ep .42s ease-out calc(var(--ps-i,0)*110ms) both}
+.ps-col.ps-monte .ps-nd{animation:ps-nd .55s cubic-bezier(.3,1.5,.5,1) calc(var(--ps-i,0)*110ms + 180ms) both}
+@keyframes ps-ep{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes ps-nd{from{transform:scale(.55)}to{transform:none}}
+@property --ps-a{syntax:'<number>';inherits:false;initial-value:0}
+/* Ton niveau sur la piste : son nœud est un anneau d'Activité — l'alpha vers le niveau suivant, plein, à la couleur de la ligue, sur sa
+   piste opaque — qui se trace à l'arrivée (et à chaque niveau gagné : le nœud du nouveau niveau part de zéro) */
+#ps .ps-col.ici .ps-nd{--ps-a:var(--p,0);border:0;background:conic-gradient(var(--lc) calc(var(--ps-a)*360deg),#2C2C2E 0deg)}
+#ps.ps-arrive .ps-col.ici .ps-nd{animation:ps-anneau 1.1s cubic-bezier(.2,.8,.2,1) .25s backwards}
+#ps .ps-col.ici .ps-nd::before{content:'';position:absolute;inset:4px;border-radius:50%;background:#0b0b0d}
+#ps .ps-col.ici .ps-nd>b{position:relative}
+#ps .ps-col.ici.ps-monte .ps-nd{animation:ps-nd .55s cubic-bezier(.3,1.5,.5,1) calc(var(--ps-i,0)*110ms + 180ms) both,ps-anneau 1s cubic-bezier(.2,.8,.2,1) calc(var(--ps-i,0)*110ms + 300ms) backwards}
+@keyframes ps-anneau{from{--ps-a:0}}
+
+/* ── Une carte du Codex gagnée : elle se retourne (son dos frappé du taureau, puis sa face), puis rejoint l'album ── */
+.ps-rv{position:fixed;inset:0;z-index:5250;display:grid;place-items:center;pointer-events:none;perspective:1100px}
+.ps-rv::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 45% at 50% 48%,rgba(255,255,255,.07),rgba(0,0,0,.42) 70%);opacity:0;transition:opacity .35s}
+.ps-rv.on::before{opacity:1}
+.ps-rv-c{position:relative;width:232px;height:322px;transform-style:preserve-3d;opacity:0;transform:translateY(46px) scale(.72) rotateY(180deg)}
+.ps-rv.on .ps-rv-c{animation:ps-rv 1.2s cubic-bezier(.25,.8,.3,1) forwards}
+@keyframes ps-rv{0%{opacity:0;transform:translateY(46px) scale(.72) rotateY(180deg)}
+  30%{opacity:1;transform:translateY(0) scale(1) rotateY(180deg)}
+  82%{opacity:1;transform:translateY(0) scale(1) rotateY(-9deg)}
+  100%{opacity:1;transform:none}}
+.ps-rv-dos,.ps-rv-face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:22px 18px;border-radius:24px;
+  -webkit-backface-visibility:hidden;backface-visibility:hidden;border:1px solid rgba(255,255,255,.14);text-align:center;overflow:hidden}
+.ps-rv-dos{transform:rotateY(180deg);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23E7C25A' stroke-opacity='.22' stroke-width='1.4'%3E%3Cpath d='M6 6h52v52H6z M14 14h36v36H14z M22 22h20v20H22z M30 30h4v4h-4z M32 6v8 M32 50v8 M6 32h8 M50 32h8'/%3E%3C/g%3E%3C/svg%3E"),linear-gradient(160deg,#1a1408,#060503)}
+.ps-rv-sceau{display:grid;place-items:center;width:84px;height:84px;border-radius:50%;background:#0b0b0d;border:1px solid rgba(231,194,90,.35)}
+.ps-rv-sceau svg{width:58px;height:58px}
+.ps-rv-dos b{font:650 11px/1 -apple-system,Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:rgba(243,220,138,.8)}
+.ps-rv-face{background:linear-gradient(180deg,#2A2A2C,#141416);color:#fff}
+.ps-rv-face>b{font:750 21px/1.15 -apple-system,"SF Pro Display",Inter,sans-serif;letter-spacing:-.02em}
+.ps-rv-face>em{font:500 13px/1.35 -apple-system,Inter,sans-serif;font-style:normal;color:rgba(235,235,245,.65)}
+.ps-rv-face>.ps-cr{font-size:12px}
+.pcd-med.rv{width:132px;height:132px}
+.pcd-med.rv>.ps-rd{width:24px;height:24px;border-width:4px;right:5px;bottom:5px}
+.pcd-med.rv .pcd-sym .ps-ic{width:62px;height:62px}
+.pcd-med.rv .pcd-sym-c{font-size:62px}
+.pcd-med.rv .pcd-sym-t svg{width:80px;height:80px}
+
+/* ── « Tout réclamer » : ce qui arrive se pose en pastilles, l'une après l'autre, vite ── */
+.ps-toast.a-pile{align-items:flex-start}
+.ps-toast-pile{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
+#ps-toast .ps-toast-pile .ps-tp{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 10px 0 8px;border-radius:999px;background:#2C2C2E;color:#fff;
+  font:600 12.5px/1 -apple-system,Inter,sans-serif;font-variant-numeric:tabular-nums;animation:ps-tp .42s cubic-bezier(.3,1.45,.5,1) calc(var(--i,0)*75ms + 140ms) both}
+#ps-toast .ps-tp b{font-weight:700;color:#fff;font-size:12.5px}
+.ps-tp .ps-ic{width:16px;height:16px}
+.ps-tp .ps-co{width:22px;height:18px}
+.ps-tp .ps-rd{width:8px;height:8px}
+@keyframes ps-tp{from{opacity:0;transform:translateY(8px) scale(.84)}to{opacity:1;transform:none}}
+
+/* ── La hiérarchie des cartes (le Codex) et des objets (le Trésor) : les plus rares d'abord, les Divines et Primordiales en grand ── */
+.pcd-c-t{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.pcd-c-t>b{font:650 13.5px/1.25 -apple-system,Inter,sans-serif;color:#fff;overflow-wrap:anywhere}
+.pcd-c.non .pcd-c-t>b{color:rgba(235,235,245,.6)}
+.pcd-c-t>em{font:500 12.5px/1.35 -apple-system,Inter,sans-serif;font-style:normal;color:rgba(235,235,245,.62);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pcd-li.gr{grid-column:span 2}
+.pcd-c.gr{flex-direction:row;align-items:center;justify-content:flex-start;gap:16px;padding:18px 18px 18px 16px;text-align:left;background:rgba(118,118,128,.18)}
+.pcd-c.gr .pcd-c-t{align-items:flex-start;gap:5px}
+.pcd-c.gr .pcd-c-t>b{font:750 18px/1.2 -apple-system,"SF Pro Display",Inter,sans-serif;letter-spacing:-.015em}
+.pcd-c.gr .ps-cr{justify-content:flex-start}
+.pcd-c.gr .pcd-med.g{width:76px;height:76px}
+.pcd-c.gr .pcd-med.g .pcd-sym .ps-ic{width:36px;height:36px}
+.pcd-li.ol>.pcd-c{background:rgba(118,118,128,.15)}
+.pcd-c-nv{background:#48484A}
+.ps-obs>.ps-ob.r-legendaire,.ps-obs>.ps-ob.r-mythique{grid-column:span 2;background:rgba(118,118,128,.18)}
+.ps-obs>.ps-ob.r-legendaire .ps-ob-ap,.ps-obs>.ps-ob.r-mythique .ps-ob-ap{height:122px}
+.ps-obs>.ps-ob.r-legendaire .ps-ob-ap>.ps-ap,.ps-obs>.ps-ob.r-mythique .ps-ob-ap>.ps-ap{transform:scale(1.28)}
+.ps-obs>.ps-ob.r-legendaire>b,.ps-obs>.ps-ob.r-mythique>b{font-size:16px}
+
+/* ── Ce qui se touche répond au doigt : une carte s'enfonce un peu (un ressort), se soulève à peine au survol de la souris ── */
+:is(.pcd-c,.pcd-fm,.ps-hub-t:not(.ps-hub-hj),.ps-grc,.ps-cofc,.por-op:not(.off):not(.juste):not(.faux)){transition:transform .3s cubic-bezier(.3,1.4,.5,1),background .2s}
+@media (hover:hover){:is(.pcd-c,.pcd-fm,.ps-hub-t:not(.ps-hub-hj),.ps-grc):hover{transform:translateY(-2px)}}
+:is(.pcd-c,.pcd-fm,.ps-hub-t:not(.ps-hub-hj),.ps-grc,.por-op:not(.off):not(.juste):not(.faux)):active{transform:scale(.97)}
+html.v2-calme :is(.pcd-c,.pcd-fm,.ps-hub-t,.ps-grc,.ps-cofc,.por-op){transition:none!important;transform:none!important}
+
+@media (max-width:640px){
+  /* ── Au téléphone : les cinq onglets tiennent (leur nom seul), la barre des pages sur toute la largeur ── */
+  #ps .ps-tabs>button{padding:0 4px;min-height:38px;gap:0}
+  #ps .ps-tabs>button>.ps-ic{display:none}
+  #ps .ps-tabs>button>span{font-size:13px;letter-spacing:-.01em}
+  /* au téléphone, la pastille d'un onglet est un point (le nombre est dit au lecteur d'écran) : les cinq noms tiennent entiers */
+  #ps :is(.ps-tabs,.ps-sous)>button>.ps-tn{position:static;flex:0 0 auto;width:7px;min-width:0;height:7px;padding:0;margin:0 0 0 4px;font-size:0;line-height:0;transform:translateY(-6px)}
+  /* le pupitre au téléphone : ta saison d'abord, les onglets dès le premier écran (ta carte de trader est dans Profil → Ma carte) */
+  #ps .ps-h-g{display:none}
+  #ps .ps-salle{gap:14px;padding:18px 16px 14px}
+  #ps .ps-h-d{gap:14px}
+  #ps .ps-ks{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #ps .ps-ks>.ps-k{flex-direction:column;align-items:flex-start;gap:0;padding:10px 4px 2px 8px;border-top:0}
+  #ps .ps-ks>.ps-k:first-child{padding-left:0}
+  #ps .ps-ks>.ps-k:nth-child(3){border-left:1px solid #38383A}
+  #ps .ps-ks>.ps-k>.ps-ic{display:none}
+  #ps .ps-ks>.ps-k b{font-size:17px}
+  #ps .ps-ks>.ps-k em{font-size:10.5px;letter-spacing:-.01em}
+  .ps-sous{align-self:stretch}
+  .ps-sous>button{flex:1 1 0;padding:0 8px;min-height:34px;font-size:13px}
+  .ps-info{width:34px;height:34px;margin:-9px -9px -9px 0;vertical-align:-8px}
+  .ps-rv-c{width:216px;height:300px}
+}
+@media (max-width:370px){#ps .ps-tabs>button>span{font-size:12.5px}}
+
+/* ── Le mouvement réduit : rien ne bouge (les états arrivent tels quels) ── */
+html.v2-calme :is(.ps-vient,.ps-vient *,.ps-monte,.ps-monte *,.ps-gl-d>*,.ps-gl-g>*,.ps-tp,.ps-recoit,.ps-t-vient *,.ps-info-p,.ps-rv *){animation:none!important}
+html.v2-calme :is(.ps-tabs-ind,.ps-rv){transition:none!important}
+html.v2-calme #ps .ps-col.ici .ps-nd{animation:none!important}
+html.v2-calme .ps-vol,html.v2-calme .ps-rv{display:none!important}
+@media (prefers-reduced-motion:reduce){
+  :is(.ps-vient,.ps-vient *,.ps-monte,.ps-monte *,.ps-tp,.ps-recoit,.ps-rv *){animation:none!important}
+  .ps-tabs-ind{transition:none!important}
+  .ps-vol,.ps-rv{display:none!important}
+}

@@ -88,6 +88,9 @@ function cmxEntrer(){
   CMX.on=true;CMX.vuDonnees=false;CMX.tEntree=Date.now();CMX.mini=false;CMX.y=window.scrollY||0;
   var h=document.documentElement;
   h.classList.add('cmx');h.classList.remove('cmx-mini','cmx-defile');
+  // au téléphone, le bas de l'écran s'efface sous la barre d'onglets (le « bord de défilement » d'iOS 26) : rien ne passe lisible
+  // à moitié dessous (7 novembre 2026)
+  if(!document.getElementById('cmx-fondu')){var fd=document.createElement('div');fd.id='cmx-fondu';fd.setAttribute('aria-hidden','true');document.body.appendChild(fd)}
   if(!cmCalme()){h.classList.add('cmx-entree');clearTimeout(CMX.tE);CMX.tE=setTimeout(function(){h.classList.remove('cmx-entree')},1700)}
   cmxPlacer();
   cmxBadges();cmxSousMaj(CMX.D);cmxPleinMaj();
@@ -320,9 +323,22 @@ function cmxDefile(){
   h.classList.toggle('cmx-defile',y>4);
   if(Math.abs(d)<8)return;
   var mini=y>140&&d>0;
-  if(mini!==CMX.mini){CMX.mini=mini;h.classList.toggle('cmx-mini',mini)}
+  if(mini!==CMX.mini){CMX.mini=mini;h.classList.toggle('cmx-mini',mini);cmxPilSuivre()}
   CMX.y=y;
   if(CMX.ouvert)cmxPanPoser();
+}
+/* La capsule du bas change de taille (petite ⇄ grande, ~0,45 s) : le pouce de la rubrique choisie suit ses boutons pendant tout le
+   mouvement (7 novembre 2026 : petite, il restait à la place d'avant, sous la rubrique voisine). */
+function cmxPilSuivre(){
+  var t=document.getElementById('cm-tabs');if(!t||typeof cmPil!=='function')return;
+  var pil=t.querySelector(':scope>.cm-pil'), t0=performance.now(), o=document.getElementById('cmx-onglets');
+  cancelAnimationFrame(CMX.pilRaf);clearTimeout(CMX.pilT);
+  if(pil)pil.style.transition='none';
+  var fini=function(){cancelAnimationFrame(CMX.pilRaf);clearTimeout(CMX.pilT);cmPil(t,'tabs');if(pil)pil.style.transition=''};
+  (function f(){cmPil(t,'tabs');if(performance.now()-t0<900)CMX.pilRaf=requestAnimationFrame(f);else fini()})();
+  // un appareil lent finit son mouvement plus tard que prévu : la fin de la transition replace le pouce une dernière fois
+  if(o&&!o._pilFin){o._pilFin=1;o.addEventListener('transitionend',function(e){if(e.target===o&&/max-width|padding/.test(e.propertyName)&&typeof cmPil==='function')cmPil(document.getElementById('cm-tabs'),'tabs')})}
+  CMX.pilT=setTimeout(fini,1200);
 }
 
 /* ═══ LES RUBRIQUES ═══

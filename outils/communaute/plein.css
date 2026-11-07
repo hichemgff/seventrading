@@ -7,7 +7,7 @@
    nouveautés ont le rouge des badges d'Apple (comme la cloche). Rien ne tourne, ne respire ni ne balaie ; mouvement
    réduit : rien ne bouge.
    ══════════════════════════════════════════════════════════════════════ */
-#cmx-barre,#cmx-onglets,#cmx-pan{display:none}
+#cmx-barre,#cmx-onglets,#cmx-pan,#cmx-fondu{display:none}
 /* La charpente de l'app s'efface : la Communauté prend tout l'écran. */
 html.v2.cmx :is(body>.hud-bar,.v2-tick,.sidebar,.sidebar-scrim){display:none!important}
 html.v2.cmx .view{padding-left:0!important}
@@ -225,6 +225,14 @@ html.cmx-vt::view-transition-group(cmx-sceau){animation-duration:.56s;animation-
   html.cmx-mini .cmx-onglets .cm-tabs>button .cm-tab-c{opacity:0;max-height:0}
   html.cmx-mini .cmx-onglets .cm-tabs>button svg{width:21px;height:21px}
   html.v2.cmx #view-commu>.container{padding-top:14px!important;padding-bottom:120px!important}
+  /* le bord de défilement d'iOS 26 (7 novembre 2026, capture au téléphone : la barre d'onglets « coupait » le contenu, lisible à
+     moitié dessous) : le bas de l'écran s'efface dans le noir de la page sous la barre ; la barre elle-même, un verre plus dense */
+  html.v2.cmx #cmx-fondu{display:block;position:fixed;left:0;right:0;bottom:0;z-index:999;height:calc(104px + env(safe-area-inset-bottom));pointer-events:none;
+    background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.55) 38%,rgba(0,0,0,.94) 72%)}
+  .cmx-onglets{background:rgba(28,28,30,.86)}
+  /* les sept rubriques tiennent leur nom en entier (plus de « Comp… ») : le nom en 10 px, comme une barre d'onglets d'iPhone */
+  .cmx-onglets .cm-tabs>button{padding:0 1px}
+  .cmx-onglets .cm-tabs>button .cm-tab-c{font-size:10px;letter-spacing:-.015em}
   html.v2.cmx{scroll-padding-top:70px}
   html.cmx .cm-neuf{top:66px}
   .cmx-pan{left:8px;right:8px!important;width:auto;max-height:calc(100vh - var(--cmx-pan-y,64px) - 96px);border-radius:22px}
@@ -233,6 +241,11 @@ html.cmx-vt::view-transition-group(cmx-sceau){animation-duration:.56s;animation-
   html.cmx #cm-seuil .cm-s-phrase{font-size:21px;max-width:none}
   html.cmx #cm-seuil .cm-s-instr{margin-top:14px}
   html.cmx #cm-seuil .cm-s-bas{margin-top:0;padding:6px 10px 8px}
+}
+@media (max-width:374px){
+  /* à 360 px : la capsule plus près des bords et le nom un demi-point plus petit (« Comparer » entier) */
+  html.v2.cmx .cmx-onglets{left:8px;right:8px}
+  .cmx-onglets .cm-tabs>button .cm-tab-c{font-size:9.5px;letter-spacing:-.025em}
 }
 @media (max-width:380px){
   .cmx-titre{display:none}
