@@ -2008,4 +2008,14 @@ html.v2{--eqp-t:calc(var(--bar-h) + var(--v2-tick,0px));--eqp-l:0px;--eqp-r:0px;
 }
 html.v2 #eq{inset:var(--eqp-t) var(--eqp-r) var(--eqp-b) var(--eqp-l);z-index:85}
 html.v2 #eq .eq-cfg,html.v2 #eq .eq-st{inset:var(--eqp-t) var(--eqp-r) var(--eqp-b) var(--eqp-l)}
+/* La page d'en dessous reste figée par html seul (bug du 7 novembre 2026, « gros bug quand j'ouvre ma stratégie ») : body en
+   overflow:hidden devenait le conteneur de défilement de la barre collante (sticky) — la page défilée, la barre du haut et sa bande
+   sortaient de l'écran et l'accueil paraissait au-dessus de la section. La vue d'en dessous se cache tant que la section est
+   ouverte (rien d'elle dans les marges du panneau, ni au clavier). */
+html.v2.eq-actif body{overflow-x:clip!important;overflow-y:visible!important}
+html.v2.eq-actif .view.active{visibility:hidden}
+/* Ouverte depuis le Mode Trading (son bouton « Ma stratégie » : mtEquation ; assistant.css la pose au-dessus de lui, 2250) : le
+   Mode Trading couvre tout l'écran, la section aussi, comme avant (même jour : « quand j'ouvre le Mode Trading, ma stratégie bug »). */
+html.v2.mt-actif #eq,html.v2.mt-actif #eq .eq-cfg,html.v2.mt-actif #eq .eq-st{inset:0!important;border:0!important;border-radius:0!important}
+html.v2.mt-actif #eq .eq-toast{left:50%!important;bottom:26px!important;max-width:calc(100vw - 32px)!important}
 html.v2 #eq .eq-toast{left:calc(var(--eqp-l) + (100vw - var(--eqp-l) - var(--eqp-r)) / 2);bottom:calc(var(--eqp-b) + 26px);max-width:calc(100vw - var(--eqp-l) - var(--eqp-r) - 32px)}

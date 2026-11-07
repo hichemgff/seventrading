@@ -155,6 +155,13 @@ défilement, ses écrans intérieurs ne changent pas), mais **sous la barre du h
   `window.jdNavMaj` de `design/v3.js`, qui replace le repère qui glisse et le fil) ; fermée, l'entrée de la vue d'en dessous revient.
   **Le menu mène ailleurs** : `switchView` est enveloppé — la section se ferme d'abord (ce qui n'était pas enregistré l'est).
   `#eq` est une `region` (plus un `dialog` modal) ; Échap la ferme toujours.
+- **Corrigé le même jour** (« gros bug quand j'ouvre ma stratégie » ; « quand j'ouvre le Mode Trading, ma stratégie bug ») :
+  la page défilée, `body` en `overflow:hidden` devenait le conteneur de défilement de la barre collante — la barre du haut et sa bande
+  sortaient de l'écran, l'accueil paraissait au-dessus de la section : **seul `html` fige la page** (`html.v2.eq-actif body` garde
+  `overflow-y:visible`, `overflow-x:clip`) et **la vue d'en dessous se cache** (`.view.active` en `visibility:hidden`). **Le Mode
+  Trading** : `assistant.css` pose la section au-dessus de lui (2250) quand il l'ouvre (`mtEquation`) — elle y reprend l'écran entier
+  (`html.v2.mt-actif #eq`, inset 0) ; ouvert par le menu, l'accueil, la palette ou une notification pendant que la section est dans la
+  page, `mtOuvrir` (enveloppé au `DOMContentLoaded`, après les modules du Mode Trading) la ferme d'abord.
 - Tests : `equation.mjs` (« la section s'ouvre dans la page » ; la journée centrée dans la section, les marges de 1 878 px mesurées
   dans la section ; les budgets de hauteur d'un ordinateur ×1 440 / largeur de la section), `eqjour.mjs`, `planreel.mjs`,
   `strategies.mjs`, `adresses.mjs`, `swing.mjs`.
