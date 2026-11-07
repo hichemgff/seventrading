@@ -615,9 +615,10 @@ html.jd-swing #home-pf{display:none!important}
    liquide d'Apple : clair et translucide, un flou fort qui laisse passer la couleur de la bannière, le reflet sur les bords) */
 /* (puis : « je veux que ça soit plus transparent » — le verre presque clair : un voile blanc léger, la bannière passe à travers,
    floutée ; le reflet des bords dessine la plaque) */
-#home-pf{--hp-verre:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.035) 46%,rgba(255,255,255,.07)),rgba(120,120,128,.06);
+/* (et « encore plus transparent ! » : presque plus de voile, la bannière nette autour et douce dessous) */
+#home-pf{--hp-verre:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.012) 46%,rgba(255,255,255,.035)),rgba(120,120,128,.015);
   --hp-arete:inset 0 1px 0 0 rgba(255,255,255,.42),inset 1px 0 0 0 rgba(255,255,255,.12),inset -1px 0 0 0 rgba(255,255,255,.08),inset 0 -1px 0 0 rgba(255,255,255,.1);
-  --hp-flou:blur(22px) saturate(180%) brightness(1.06)}
+  --hp-flou:blur(16px) saturate(170%) brightness(1.04)}
 #home-pf :is(.cm-ig-id,.cm-pf-4s,.hp-cit,.hp-net,#mt-lance){position:relative;border-radius:20px;background:var(--hp-verre);
   border:1px solid rgba(255,255,255,.2);box-shadow:var(--hp-arete)!important;
   -webkit-backdrop-filter:var(--hp-flou);backdrop-filter:var(--hp-flou)}
