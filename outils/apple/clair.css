@@ -413,3 +413,14 @@ html.v2.clair #mt .mt-fil li.fj-rouge.flashe{animation-name:mtFlasheRc}
 @keyframes mtNeufRc{0%{background:#F7C9C4}100%{background:#FCE9E7}}
 @keyframes mtFlasheRc{0%,25%{background:#F7C9C4}100%{background:#FCE9E7}}
 html.v2.clair #mt .mt-fil-lgd .u i{background:#FCE9E7}
+/* La Communauté sur l'accueil (outils/accueil/communaute.*, 7 novembre 2026) : le pupitre blanc et l'ombre des autres pupitres de
+   l'accueil ; ses cartes au gris du fond groupé (blanches sur blanc, elles disparaissaient), leur média un cran plus sombre ;
+   l'anneau des photos empilées à la couleur de la plaque. */
+html.v2.clair #acm{background-color:#FFFFFF;background-image:none;box-shadow:var(--jd-ombre)}
+html.v2.clair #acm .acm-p-b{background:#F2F2F7;border-color:rgba(0,0,0,.05)}
+html.v2.clair #acm .acm-p-b:hover{border-color:rgba(0,0,0,.14)}
+html.v2.clair #acm .acm-p-m{background:#E5E5EA}
+html.v2.clair #acm .acm-m-lg{background:#D1D1D6}
+html.v2.clair #acm .acm-pile>.acm-av{border-color:#FFFFFF}
+html.v2.clair #acm .acm-etat{background:#F2F2F7}
+html.v2.clair #acm .acm-l-sq .acm-p-m,html.v2.clair #acm .acm-l-sq .acm-p-c i,html.v2.clair #acm .acm-now.acm-sq i{background:#E5E5EA}

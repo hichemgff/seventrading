@@ -1744,11 +1744,11 @@ function cmRacAnnonce(id){cmDetacher(true);cmMacChoisirA(id);cmCompoVoir()}
 function cmRacNews(){cmDetacher(true);sf.att='macro';sf.macOng='news';if(sf.dans!=='micro')sf.dans='macro';cmMacCharger();renderCommu();cmCompoVoir()}
 
 /* ═══ UNE PUBLICATION EN GRAND (depuis un profil, Explorer, un repartage) ═══ */
-function cmPostOuvrir(pid,liste){
+function cmPostOuvrir(pid,liste,o){
   var p=socPost(pid);
-  if(!p){cmPostCharger(pid,liste);return}
-  // Déjà dans le fil affiché : on y va.
-  var dans=document.querySelector('#soc-host #sf-p-'+CSS.escape(pid));
+  if(!p){cmPostCharger(pid,liste,o);return}
+  // Déjà dans le fil affiché : on y va (sauf o.grand : la carte de l'accueil l'ouvre toujours en grand, outils/accueil/communaute.js).
+  var dans=!(o&&o.grand)&&document.querySelector('#soc-host #sf-p-'+CSS.escape(pid));
   if(dans&&!document.querySelector('#cm-pv.on,#cm-rl.on')){dans.scrollIntoView({block:'center',behavior:cmCalme()?'auto':'smooth'});dans.classList.remove('cm-eclaire');void dans.offsetWidth;dans.classList.add('cm-eclaire');return}
   if(!document.querySelector('#cm-pv.on'))CM.pvRetour=document.activeElement;
   if(typeof liste==='string')liste=(CM.listes||{})[liste];
@@ -1772,8 +1772,8 @@ function cmPostOuvrir(pid,liste){
   if(p.nCom)sfComs(pid,false,el.querySelector('.cm-post'));
   requestAnimationFrame(function(){var c=el.querySelector('.cm-pv-c');if(c)c.focus({preventScroll:true})});
 }
-async function cmPostCharger(pid,liste){
-  try{var F=window.fbFns, x=await F.getDoc(F.doc(window.fbDb,'posts',pid));if(x.exists()){CM.orig[pid]=Object.assign({id:pid},x.data());cmPostOuvrir(pid,liste);return}}catch(_){}
+async function cmPostCharger(pid,liste,o){
+  try{var F=window.fbFns, x=await F.getDoc(F.doc(window.fbDb,'posts',pid));if(x.exists()){CM.orig[pid]=Object.assign({id:pid},x.data());cmPostOuvrir(pid,liste,o);return}}catch(_){}
   sfToast('Cette publication n’est plus disponible');
 }
 function cmPostAller(s){var V=CM.pv;if(!V)return;var i=V.l.indexOf(V.pid)+s;if(i<0||i>=V.l.length)return;cmPostOuvrir(V.l[i],V.l)}
