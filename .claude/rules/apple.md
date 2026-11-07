@@ -6,6 +6,7 @@ paths:
   - "outils/tests/apple.mjs"
   - "outils/tests/vert.mjs"
   - "outils/tests/orplein.mjs"
+  - "outils/tests/outil.mjs"
   - "outils/tests/ordose.mjs"
   - "outils/tests/champs.mjs"
 ---
@@ -256,3 +257,17 @@ texte et flèche blancs, seul le pictogramme reste doré. Test : `orplein.mjs` (
 **le prix des offres est en vert** (cartes `.cpx-px b`, liste `.cpx-l-p b.px`), **le code promo en or** (verre doré
 `.cpf-code`, jamais d'or plein) et **les notes moyennes en ambre** (`--c-amber` `#F0B44C` : anneau d'une note de 7,
 jauge « moyen » de la lecture Minotor) — vert pour le haut, rouge pour le bas. Un nouveau bloc : pas d'or par défaut. Test : `ordose.mjs` (compte l'or par vue, page entière ; « detail » pour les sélecteurs).
+
+## Le convertisseur et la calculatrice (⌘D / ⌘E, 7 novembre 2026)
+
+Demande : « modifie la calculatrice et le convertisseur pour l'adapter au design actuel du site, il est encore sur l'ancien design ».
+Le code reste celui d'`index.html` (`outilOuvrir`, `outilRendre`, `#outil-overlay`) ; le style est à la fin d'`apple.css` (« LE
+CONVERTISSEUR ET LA CALCULATRICE ») : la plaque de verre des alertes (30 px d'arrondi, `--ap-flou`, `--ap-plaque-arete`, le voile
+noir flou), la police d'Apple partout (plus de chasse fixe ni de majuscules espacées), des champs remplis au gris tertiaire d'iOS
+sans liseré et l'anneau gris au focus, « $ » et « € » en gris ; le pavé en capsules grises (les opérations un cran plus clair,
+← et C plus discrets), **« = » seul teinté d'or** (`--ov-fond`, l'action principale) ; un calcul illisible en gris (plus en
+rouge) ; le filet vide sous le convertisseur parti (`.cv-rap:empty`). **Le taux** est un champ maison (`.cv-taux-in`, texte,
+`inputmode=decimal`) : plus le champ numérique du navigateur et ses flèches ; il s'écrit à la française (« 1,13345 »), lit la
+virgule (`outilSetTaux` → `outilNombre`), Entrée l'enregistre, hors de 0,1 à 10 le taux d'avant revient. Le mode clair suit par
+les jumelles de `clair.py`. Test : `outil.mjs` (1440 900, 390 844, `JD_CLAIR=1`).
+

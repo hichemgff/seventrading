@@ -6259,6 +6259,10 @@ html.v2 :is(.ap-li-t,#ap#ap#ap#ap)>b{letter-spacing:-.012em!important}
 html.v2 :is(.ap-badge,#ap#ap#ap#ap){letter-spacing:0!important}
 html.v2 :is(.ap-date,#ap#ap#ap#ap) i{text-transform:uppercase!important;letter-spacing:.02em!important}
 html.v2 :is(.ap-date,#ap#ap#ap#ap) b{letter-spacing:-.02em!important}
+html.v2 :is(.outil,#ap#ap#ap#ap) .outil-f{letter-spacing:0!important}
+html.v2 :is(.outil,#ap#ap#ap#ap) .cv-f>span{letter-spacing:0!important;text-transform:none!important}
+html.v2 :is(.outil,#ap#ap#ap#ap) .cv-in input{letter-spacing:-.02em!important}
+html.v2 :is(.outil,#ap#ap#ap#ap) .ca-res{letter-spacing:-.025em!important}
 @media(max-width:620px){html.v2 .hud-title{letter-spacing:.12em!important}}
 }
 @layer v2zero{html.v2 *,html.v2 *::before,html.v2 *::after{letter-spacing:normal!important;text-transform:none!important;text-shadow:none!important}}
@@ -42440,6 +42444,74 @@ html.v2 :is(#eq .eq-cpt .v,#ap#ap#ap#ap)::before{background:#30D158!important;ba
 html.v2 :is(#mt-lance .mt-l-i,#ap#ap#ap#ap)::after{box-shadow:0 0 0 2px rgba(10,10,12,.95)!important;box-shadow:0 0 0 2px light-dark(rgba(255,255,255,.94),rgba(10,10,12,.95))!important}
 html.v2 :is(#mt .mt-mo>i,#ap#ap#ap#ap){box-shadow:none!important}
 html.v2 :is(.cpx-fr-n>em,.cpx-cmp>i,#ap#ap#ap#ap){color:#F2F2F4!important;color:light-dark(#1D1D1F,#F2F2F4)!important;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.18)!important;box-shadow:inset 0 0 0 1.5px light-dark(rgba(0,0,0,.135),rgba(255,255,255,.18))!important}
+
+/* ════════ LE CONVERTISSEUR ET LA CALCULATRICE (⌘D / ⌘E, outilOuvrir d'index.html) ════════
+   7 novembre 2026 : « modifie la calculatrice et le convertisseur pour l'adapter au design actuel du site, il est encore sur
+   l'ancien design ». La plaque de verre des alertes (34 px d'arrondi ici 30), la police et les gris d'Apple, des champs remplis
+   (le gris tertiaire d'iOS) sans liseré, l'anneau gris au focus ; plus d'or que sur « = », l'action principale (la capsule
+   teintée d'or). Plus de police à chasse fixe ni de majuscules espacées ; le taux est un champ maison (plus le champ numérique
+   du navigateur et ses flèches). */
+html.v2 :is(.outil-overlay,#ap#ap#ap#ap){background:rgba(0,0,0,.42)!important;background:light-dark(rgba(0,0,0,.189),rgba(0,0,0,.42))!important;-webkit-backdrop-filter:blur(6px)!important;backdrop-filter:blur(6px)!important}
+html.v2 :is(.outil,#ap#ap#ap#ap){max-width:440px!important;border:0!important;border-radius:30px!important;background:rgba(30,30,33,.82)!important;background:light-dark(rgba(255,255,255,.94),rgba(30,30,33,.82))!important;
+  -webkit-backdrop-filter:var(--ap-flou)!important;backdrop-filter:var(--ap-flou)!important;box-shadow:var(--ap-plaque-arete)!important;font-family:var(--ap-font)!important}
+html.v2 :is(.outil,#ap#ap#ap#ap) .outil-h{gap:12px!important;padding:16px 16px 2px!important;border:0!important;background:none!important}
+html.v2 :is(.outil,#ap#ap#ap#ap) .outil-tab i{font-style:normal;font-size:15px;line-height:1;color:rgba(235,235,245,.6);color:light-dark(rgba(60,60,67,.78),rgba(235,235,245,.6))}
+html.v2 :is(.outil,#ap#ap#ap#ap) .outil-tab.on i{color:#FFFFFF;color:light-dark(#1D1D1F,#FFFFFF)}
+html.v2 :is(.outil,#ap#ap#ap#ap) .outil-b{padding:18px 22px 22px!important}
+html.v2 :is(.outil,#ap#ap#ap#ap) .outil-f{padding:12px 16px 15px!important;border-top:1px solid rgba(84,84,88,.36)!important;border-top:1px solid light-dark(rgba(60,60,67,.18),rgba(84,84,88,.36))!important;font-family:var(--ap-font)!important;
+  font-size:12px!important;letter-spacing:0!important;color:rgba(235,235,245,.45)!important;color:light-dark(rgba(60,60,67,.675),rgba(235,235,245,.45))!important}
+html.v2 :is(.outil,#ap#ap#ap#ap) .outil-f kbd{font-family:var(--ap-font)!important;font-size:11.5px!important;font-weight:500!important;border:0!important;border-radius:6px!important;
+  padding:2px 6px!important;background:rgba(118,118,128,.24)!important;background:light-dark(rgba(118,118,128,.132),rgba(118,118,128,.24))!important;color:rgba(235,235,245,.72)!important;color:light-dark(rgba(60,60,67,.864),rgba(235,235,245,.72))!important}
+/* le convertisseur : les deux sens face à face */
+html.v2 :is(.outil,#ap#ap#ap#ap) .cv{gap:10px!important}
+html.v2 :is(.outil,#ap#ap#ap#ap) .cv-f>span{font-family:var(--ap-font)!important;font-size:13px!important;font-weight:500!important;letter-spacing:0!important;text-transform:none!important;color:rgba(235,235,245,.6)!important;color:light-dark(rgba(60,60,67,.78),rgba(235,235,245,.6))!important}
+html.v2 :is(.outil,#ap#ap#ap#ap) .cv-in{gap:6px!important;padding:12px 14px!important;border:0!important;border-radius:14px!important;background:rgba(118,118,128,.24)!important;background:light-dark(rgba(118,118,128,.132),rgba(118,118,128,.24))!important;
+  box-shadow:inset 0 0 0 1.5px transparent!important;transition:box-shadow .18s}
+html.v2 :is(.outil,#ap#ap#ap#ap) .cv-in:focus-within{box-shadow:inset 0 0 0 1.5px rgba(235,235,245,.45)!important;box-shadow:inset 0 0 0 1.5px light-dark(rgba(0,0,0,.338),rgba(235,235,245,.45))!important}
+html.v2 :is(.outil,#ap#ap#ap#ap) .cv-in b{font-family:var(--ap-font)!important;font-size:19px!important;font-weight:500!important;color:rgba(235,235,245,.45)!important;color:light-dark(rgba(60,60,67,.675),rgba(235,235,245,.45))!important}
+html.v2 :is(.outil,#ap#ap#ap#ap) .cv-in input{font-family:var(--ap-font)!important;font-size:24px!important;font-weight:600!important;letter-spacing:-.02em!important;
+  font-variant-numeric:tabular-nums;color:#FFFFFF!important;color:light-dark(#1D1D1F,#FFFFFF)!important;outline:none!important;box-shadow:none!important}
+html.v2 :is(.outil,#ap#ap#ap#ap) .cv-in input::placeholder{color:rgba(235,235,245,.3)!important;color:light-dark(rgba(60,60,67,.57),rgba(235,235,245,.3))!important}
+html.v2 :is(.outil,#ap#ap#ap#ap) .cv-eq{padding-bottom:15px!important;font-size:17px!important;color:rgba(235,235,245,.45)!important;color:light-dark(rgba(60,60,67,.675),rgba(235,235,245,.45))!important}
+html.v2 :is(.outil,#ap#ap#ap#ap) .cv-taux{gap:8px!important;margin-top:18px!important;font-family:var(--ap-font)!important;font-size:14px!important;color:rgba(235,235,245,.6)!important;color:light-dark(rgba(60,60,67,.78),rgba(235,235,245,.6))!important}
+html.v2 :is(.outil,#ap#ap#ap#ap) .cv-taux .cv-taux-in{all:unset;box-sizing:border-box;width:100px;height:34px;padding:0 11px;border-radius:10px;background:rgba(118,118,128,.24);background:light-dark(rgba(118,118,128,.132),rgba(118,118,128,.24));
+  font-family:var(--ap-font);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;color:#FFFFFF;color:light-dark(#1D1D1F,#FFFFFF);text-align:right;box-shadow:inset 0 0 0 1.5px transparent;transition:box-shadow .18s}
+html.v2 :is(.outil,#ap#ap#ap#ap) .cv-taux .cv-taux-in:focus{box-shadow:inset 0 0 0 1.5px rgba(235,235,245,.45);box-shadow:inset 0 0 0 1.5px light-dark(rgba(0,0,0,.338),rgba(235,235,245,.45))}
+html.v2 :is(.outil,#ap#ap#ap#ap) .cv-taux em{font-size:12.5px!important;line-height:1.4!important;color:rgba(235,235,245,.45)!important;color:light-dark(rgba(60,60,67,.675),rgba(235,235,245,.45))!important}
+html.v2 :is(.outil,#ap#ap#ap#ap) .cv-rap{margin-top:16px!important;padding-top:14px!important;border-top:1px solid rgba(84,84,88,.36)!important;border-top:1px solid light-dark(rgba(60,60,67,.18),rgba(84,84,88,.36))!important;font-family:var(--ap-font)!important;
+  font-size:14px!important;color:rgba(235,235,245,.6)!important;color:light-dark(rgba(60,60,67,.78),rgba(235,235,245,.6))!important}
+html.v2 :is(.outil,#ap#ap#ap#ap) .cv-rap:empty{display:none!important}
+html.v2 :is(.outil,#ap#ap#ap#ap) .cv-rap b{font-weight:600!important;color:#FFFFFF!important;color:light-dark(#1D1D1F,#FFFFFF)!important}
+/* la calculatrice : le pavé d'Apple, les chiffres en gris, les opérations un cran plus clair, « = » teinté d'or */
+html.v2 :is(.outil,#ap#ap#ap#ap) .ca-exp{padding:12px 14px!important;border:0!important;border-radius:14px!important;background:rgba(118,118,128,.24)!important;background:light-dark(rgba(118,118,128,.132),rgba(118,118,128,.24))!important;
+  font-family:var(--ap-font)!important;font-size:19px!important;font-weight:500!important;font-variant-numeric:tabular-nums;color:#FFFFFF!important;color:light-dark(#1D1D1F,#FFFFFF)!important;
+  outline:none!important;box-shadow:inset 0 0 0 1.5px transparent!important;transition:box-shadow .18s}
+html.v2 :is(.outil,#ap#ap#ap#ap) .ca-exp:focus{box-shadow:inset 0 0 0 1.5px rgba(235,235,245,.45)!important;box-shadow:inset 0 0 0 1.5px light-dark(rgba(0,0,0,.338),rgba(235,235,245,.45))!important}
+html.v2 :is(.outil,#ap#ap#ap#ap) .ca-exp::placeholder{color:rgba(235,235,245,.3)!important;color:light-dark(rgba(60,60,67,.57),rgba(235,235,245,.3))!important}
+html.v2 :is(.outil,#ap#ap#ap#ap) .ca-res{min-height:48px!important;font-family:var(--ap-font)!important;font-size:40px!important;font-weight:500!important;letter-spacing:-.025em!important;
+  line-height:1.15!important;font-variant-numeric:tabular-nums;color:#FFFFFF!important;color:light-dark(#1D1D1F,#FFFFFF)!important}
+html.v2 :is(.outil,#ap#ap#ap#ap) .ca-res.ko{font-size:19px!important;color:rgba(235,235,245,.45)!important;color:light-dark(rgba(60,60,67,.675),rgba(235,235,245,.45))!important}
+html.v2 :is(.outil,#ap#ap#ap#ap) .ca-pad{gap:9px!important;margin-top:14px!important}
+html.v2 :is(.outil,#ap#ap#ap#ap) .ca-k{height:52px!important;border:0!important;border-radius:999px!important;background:rgba(118,118,128,.24)!important;background:light-dark(rgba(118,118,128,.132),rgba(118,118,128,.24))!important;box-shadow:none!important;
+  font-family:var(--ap-font)!important;font-size:21px!important;font-weight:500!important;color:#FFFFFF!important;color:light-dark(#1D1D1F,#FFFFFF)!important;transition:background .14s,transform .14s var(--ap-ressort)!important}
+html.v2 :is(.outil,#ap#ap#ap#ap) .ca-k:hover{background:rgba(120,120,128,.36)!important;background:light-dark(rgba(120,120,128,.198),rgba(120,120,128,.36))!important;color:#FFFFFF!important;color:light-dark(#1D1D1F,#FFFFFF)!important}
+html.v2 :is(.outil,#ap#ap#ap#ap) .ca-k:active{transform:scale(.95)}
+html.v2 :is(.outil,#ap#ap#ap#ap) .ca-k.op{background:rgba(120,120,128,.4)!important;background:light-dark(rgba(120,120,128,.22),rgba(120,120,128,.4))!important;font-size:23px!important}
+html.v2 :is(.outil,#ap#ap#ap#ap) .ca-k.op:hover{background:rgba(120,120,128,.52)!important;background:light-dark(rgba(120,120,128,.286),rgba(120,120,128,.52))!important}
+html.v2 :is(.outil,#ap#ap#ap#ap) .ca-k.eff{background:rgba(116,116,128,.18)!important;background:light-dark(rgba(116,116,128,.099),rgba(116,116,128,.18))!important;font-size:18px!important;color:rgba(235,235,245,.72)!important;color:light-dark(rgba(60,60,67,.864),rgba(235,235,245,.72))!important}
+html.v2 :is(.outil,#ap#ap#ap#ap) .ca-k.eg{background:var(--ov-fond)!important;box-shadow:var(--ov-arete)!important;color:var(--ov-txt)!important;font-size:24px!important;font-weight:600!important}@supports (color:light-dark(#000,#fff)){html.v2 :is(.outil,#ap#ap#ap#ap) .ca-k.eg{color:light-dark(color-mix(in oklab,var(--ov-txt) 75%,#000),var(--ov-txt))!important}}
+html.v2 :is(.outil,#ap#ap#ap#ap) .ca-k.eg:hover{background:var(--ov-fond-h)!important;color:var(--ov-txt-h)!important}@supports (color:light-dark(#000,#fff)){html.v2 :is(.outil,#ap#ap#ap#ap) .ca-k.eg:hover{color:light-dark(color-mix(in oklab,var(--ov-txt-h) 75%,#000),var(--ov-txt-h))!important}}
+html.v2 :is(.outil,#ap#ap#ap#ap) .ca-k:focus-visible{outline:2px solid rgba(235,235,245,.6)!important;outline:2px solid light-dark(rgba(0,0,0,.45),rgba(235,235,245,.6))!important;outline-offset:2px!important}
+html.v2 :is(.outil,#ap#ap#ap#ap) .ca-hist{margin-top:16px!important;padding-top:10px!important;border-top:1px solid rgba(84,84,88,.36)!important;border-top:1px solid light-dark(rgba(60,60,67,.18),rgba(84,84,88,.36))!important}
+html.v2 :is(.outil,#ap#ap#ap#ap) .ca-h{padding:8px 10px!important;border-radius:10px!important;font-family:var(--ap-font)!important;font-size:14px!important;font-variant-numeric:tabular-nums;color:rgba(235,235,245,.6)!important;color:light-dark(rgba(60,60,67,.78),rgba(235,235,245,.6))!important}
+html.v2 :is(.outil,#ap#ap#ap#ap) .ca-h:hover{background:rgba(255,255,255,.06)!important;background:light-dark(rgba(0,0,0,.036),rgba(255,255,255,.06))!important}
+html.v2 :is(.outil,#ap#ap#ap#ap) .ca-h b{font-weight:600!important;color:#FFFFFF!important;color:light-dark(#1D1D1F,#FFFFFF)!important}
+html.v2 :is(.outil,#ap#ap#ap#ap) .ca-h-vide{font-family:var(--ap-font)!important;font-size:13px!important;color:rgba(235,235,245,.45)!important;color:light-dark(rgba(60,60,67,.675),rgba(235,235,245,.45))!important}
+@media (max-width:480px){
+  html.v2 :is(.outil-overlay,#ap#ap#ap#ap){padding:10vh 12px 12px!important}
+  html.v2 :is(.outil,#ap#ap#ap#ap) .outil-b{padding:16px 16px 18px!important}
+  html.v2 :is(.outil,#ap#ap#ap#ap) .cv-in input{font-size:21px!important}
+}
 </style>
 <!--/CPF-->
 <!--JD-CLAIR-->
@@ -59888,8 +59960,10 @@ function outilRendre(){
         +'<div class="cv-in"><b>€</b><input id="outil-eur" type="text" inputmode="decimal" '
           +'placeholder="0" oninput="outilConv(\'eur\')"/></div></label>'
       +'</div>'
-      +'<div class="cv-taux">1 € = <input id="outil-rate" class="sim-in num" type="number" '
-        +'min="0.1" max="10" step="0.00001" value="'+t+'" onchange="outilSetTaux(this.value)"/> $'
+      // Le taux : un champ maison qui lit la virgule (7 novembre 2026 : plus le champ numérique du navigateur et ses flèches).
+      +'<div class="cv-taux"><label for="outil-rate">1 € =</label> <input id="outil-rate" class="cv-taux-in" type="text" inputmode="decimal" autocomplete="off" '
+        +'aria-label="Taux : dollars pour 1 euro" value="'+Number(t).toLocaleString('fr-FR',{maximumFractionDigits:5})+'" onchange="outilSetTaux(this.value)" '
+        +'onkeydown="if(event.key===\'Enter\'){event.preventDefault();this.blur()}"/> $'
         +'<em>le taux de Minotor — repères de l’accueil et bilan pour le comptable</em></div>'
       +'<div class="cv-rap" id="outil-rap"></div>';
     outilConv('usd');
@@ -59941,8 +60015,9 @@ function outilConv(source){
   rap.innerHTML='<span>'+chFmt(n)+' font <b>'+eurC(e)+'</b></span>';
 }
 async function outilSetTaux(v){
-  const t=parseFloat(v);
-  if(!(t>0))return;
+  // « 1,13345 » comme « 1.13345 » ; hors de 0,1 à 10 (une faute de frappe), le taux d'avant revient dans le champ.
+  const t=outilNombre(v), r=document.getElementById('outil-rate');
+  if(!(t>=0.1&&t<=10)){if(r)r.value=Number(outilTaux()).toLocaleString('fr-FR',{maximumFractionDigits:5});return}
   const data=getUserData();
   data.taux=t;
   await saveUserData(data);
