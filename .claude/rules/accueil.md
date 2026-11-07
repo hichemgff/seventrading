@@ -24,7 +24,14 @@ une fois dans la carte (mêmes identifiants : `a2Phrase`, `homeNetRendre`, `mtOu
 (`#home-hello` reste, caché). Hors de la Communauté, deux chiffres se lisent à part : tes publications (`cmMurCharger`) et tes abonnés
 (`cmAccAbonnes` : `public` où `suivis` contient ton uid ; un profil privé, ses abonnés acceptés seulement) — « – » tant qu'ils ne sont
 pas lus. En Swing, la carte se cache comme le bandeau d'avant. Sans membre connecté (aucun uid), le bandeau d'avant reste. Test :
-`accueil.mjs` (bloc « Ton profil de la Communauté en tête »). **Chaque partie écrite dans sa plaque de verre liquide** (même jour, après l'aperçu : « les parties où c'est écrit… les encadrer comme le bouton Mode Trading », puis « plus d'opacité, un liquid glass comme fait Apple, bien intégré, pas trop sombre », et enfin, après un essai plus dense : « non, je veux que ça soit plus transparent » — « opacité » voulait dire transparence) : ton identité, tes 4 semaines (de la même hauteur, leurs bas alignés), la date et la phrase du jour, le bénéfice net, et « Mode Trading » — `--hp-verre` (un voile blanc translucide sur un gris d'Apple), `--hp-arete` (le reflet des bords), `--hp-flou` (flou 26 px, saturation, un peu de clarté) dans `accueil.css` ; au téléphone, une plaque pour toute la tête. **À valider avec l'utilisateur** (aperçu de la branche) : la mise en
+`accueil.mjs` (bloc « Ton profil de la Communauté en tête »). **Plus de plaques : la bannière s'assombrit sous le texte** (même jour, après plusieurs essais de plaques de verre — encadrées
+« comme le bouton Mode Trading », puis en verre liquide de plus en plus transparent — : « supprime les plaques et assombris la bannière ;
+selon les bannières, des fois tu devras faire l'inverse, pour que les textes ressortent bien ») : un voile noir réglé bannière par
+bannière (`--hp-voile` dans `accueil.css` : fort sur les bannières à motif — labyrinthe, méandre, pourpre, bougies, Égée —, moyen sur
+les claires — or, aurore, aube, marbre, Olympe, sable, Minotaure —, léger sur les sombres — nuit, ardoise) ; dans la Communauté,
+l'en-tête du profil a déjà le sien (pass.css, `#view-commu`). **Ta photo garde le contour du Pass que tu portes** (« pourquoi y'a pas
+le contour que j'ai mis dans Communauté ? ») : sur l'accueil, `spTeteHTML(…, {accueil:true})` ne pose pas l'anneau de ta story, qui
+cachait le cadre (pass.css : dans l'anneau d'une story, le cadre se tait). **À valider avec l'utilisateur** (aperçu de la branche) : la mise en
 page (le profil en haut, la journée et le net dessous), « Bonjour » retiré, les chiffres qui mènent au profil.
 
 

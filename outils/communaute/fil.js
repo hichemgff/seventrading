@@ -1910,7 +1910,9 @@ function spTeteHTML(uid,o){
   o=o||{};
   const P=spDonnees(uid), st=spStats(P.jours);
   const abonnes=o.abonnes||spAbonnes(uid), e=sfEtatSuivi(uid);
-  const story=sf.stories.find(function(x){return x.uid===uid}), iSt=story?sf.stories.indexOf(story):-1;
+  // (sur l'accueil, ta photo garde le contour que tu portes du Pass : l'anneau de ta story le cacherait, et ta story se regarde dans la
+  // Communauté — remarque de l'utilisateur, 7 novembre 2026 : « pourquoi y'a pas le contour que j'ai mis dans Communauté ? »)
+  const story=o.accueil?null:sf.stories.find(function(x){return x.uid===uid}), iSt=story?sf.stories.indexOf(story):-1;
   const live=typeof cmlEnDirect==='function'&&cmlEnDirect(uid);
   const de=svIsoDec(todayISO(),-27);
   const L4=Object.keys(P.jours).filter(function(i){return i>=de&&i<=todayISO()&&P.jours[i].pnl}), quatre=L4.length, v4=L4.filter(function(i){return P.jours[i].pnl>0}).length;
