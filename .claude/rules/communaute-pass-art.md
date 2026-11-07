@@ -115,17 +115,25 @@ L'agent des profils de la Communauté l'appelle s'il existe (`typeof psArtVitrin
 ## Combien de cartes ont leur œuvre
 
 Voir le compte du registre (`node -e` sur `pass-art/registre.json`, ou le test `passart.mjs` qui l'écrit par famille). À la livraison
-du 7 novembre 2026 : **57 cartes** ont leur œuvre (et 6 bannières) — Olympiens 12 sur 13 (tous sauf Arès : aucune
-photo libre et nette), Créatures 16 sur 37 (le Minotaure, Méduse, les Gorgones, l'Hydre, Cerbère, la Chimère, Pégase, le Sphinx, Polyphème,
+du 7 novembre 2026 : **57 cartes** ont leur œuvre (et 6 bannières) — Olympiens 13 sur 13 (Arès depuis la suite du
+même jour : une tête de Mars, l'Arès des Romains, fragment de relief en marbre du Met, légendée telle quelle), Créatures 16 sur 37 (le Minotaure, Méduse, les Gorgones, l'Hydre, Cerbère, la Chimère, Pégase, le Sphinx, Polyphème,
 Typhon, les Sirènes, les Centaures, les Satyres, le lion de Némée, Géryon, les Griffons), Héros et mortels 11 sur 50 (Héraclès, Persée,
-Thésée, Jason, Achille, Ulysse, Pénélope, Bellérophon, Orphée, Ajax, Laocoon), Autres divinités 6 sur 30 (Perséphone, Hécate, Tyché, Niké,
-Pan, Asclépios), Titans 3 sur 21 (Prométhée, Atlas, Éos), Divinités primordiales 1 (Éros), Lieux 1 (Delphes : un trépied de bronze,
+Thésée, Jason, Achille, Ulysse, Pénélope, Bellérophon, Orphée, Ajax, Laocoon), Autres divinités 9 sur 30 (Perséphone, Hécate, Tyché, Niké,
+Pan, Asclépios, puis Triton — un camée de sardonyx —, les Muses — le sarcophage de leur concours avec les Sirènes — et les Charites — un
+miroir de bronze doré), Titans 8 sur 21 (Prométhée, Atlas, Éos, puis Cronos et Rhéa — la péliké où elle lui tend la pierre emmaillotée —,
+Séléné — le sarcophage d'Endymion —, Léto — son nom inscrit sur un cratère — et Hélios — son nom écrit autour du soleil sur un lécythe à
+fond blanc), Divinités primordiales 4 sur 14 (Éros, puis Nyx — sur le lécythe d'Hélios, que le Met nomme — et Héméra et Éther, une même
+image : l'eau-forte d'Ottley que le Met titre « la Nuit et ses enfants Aither et Hemera » ; Gaïa, l'emblème, reste en médaille), Lieux 1 (Delphes : un trépied de bronze,
 l'emblème de l'oracle, légendé tel quel), Objets 2 (la foudre, le caducée), Légendes du trading 1 (Jesse Livermore, photographie de
 presse vers 1923), Grands événements 4 (la VOC : une assiette à son monogramme ; la tulipomanie : la « Semper Augustus » ; les mers du Sud :
 la gravure de Hogarth ; le Jeudi noir : la foule devant la Bourse en 1929) ; les mèmes, films et livres : 0 (des médailles, voulu). Les
 bannières : la saison 1 (la coupe à yeux, Thésée et le Minotaure), la saison 3 (le relief de Mélos), le Cyclope, Typhon, la Chimère,
 l'Hydre ; le Sphinx et les autres saisons prennent l'œuvre de leur carte ou du héros de leur mythe. Ratés par la limite de Commons, à
-reprendre : Ariane endormie (`Museo-Vaticano-sculture-02-Arianna.jpg`), le Mardi noir et la panique de 1907 (photos d'archives libres). Le reste du Codex a sa médaille guillochée. **À poursuivre** dans cet ordre : les autres
+reprendre : Ariane endormie (`Museo-Vaticano-sculture-02-Arianna.jpg`), le Mardi noir et la panique de 1907 (photos d'archives libres) ; pour les dieux (la licence
+encore à vérifier par le script) : Hypnos et Thanatos (`Euphronios krater side A MET L.2006.10.jpg`, leurs noms inscrits), Éris
+(`Eris Antikensammlung Berlin F1775.jpg`), Thémis (`Themis Aigeus Antikensammlung Berlin F2538.jpg`), Gaïa (`Birth Erikhthonios
+Staatliche Antikensammlungen 2413.jpg`), Hadès (`Amphora Hades Louvre G209.jpg`), Océan et Téthys (`Okeanos London 1971.11-1.1.jpg`, le
+dinos de Sophilos), Thétis (`Thetis Peleus Louvre G65.jpg`). Le reste du Codex a sa médaille guillochée. **À poursuivre** dans cet ordre : les autres
 héros (Hector, Pâris, Hélène, Médée, Icare…), les Titans et les primordiaux, les objets et les lieux (des motifs antiques génériques
 honnêtement légendés), puis les photos d'archives vraiment libres des légendes du trading (Livermore, Dow, J. P. Morgan — Bain News
 Service, Library of Congress) et des événements (la foule de Wall Street en 1929, la tulipomanie) — jamais un portrait inventé, ni
