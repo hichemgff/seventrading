@@ -17,6 +17,26 @@
 var PSU={onglet:'saison',col:'cadre',ag:'tout',tic:0,ouv:null,pisteX:null,arr:true,ppOuv:false,rar:'tout',miens:false,vu:''};
 // Onze onglets depuis le 7 novembre 2026 : Quêtes, Oracle et Codex après les Défis.
 var PS_ONGLETS=[['saison','Saison','piste'],['defis','Défis','defis'],['quetes','Quêtes','quetes'],['oracle','Oracle','oracle'],['codex','Codex','codex'],['coffres','Coffres','coffre'],['agora','Néo-Agora','agora'],['collection','Trésor','collection'],['carte','Ma carte','profil'],['succes','Succès','trophee'],['activite','Grand Livre','activite']];
+/* Cinq onglets depuis le 7 novembre 2026 (l'utilisateur : « ça fait très amateur… il faut drastiquement améliorer ») : les onze pages
+   d'avant (PS_ONGLETS, PSU.onglet, leurs adresses) se rangent dans cinq groupes, chacun sa barre de pages quand il en a plusieurs.
+   Saison · Défis (les tâches, les quêtes et le boss, l'Oracle) · Collection (le Codex, le Trésor) · Boutique (les coffres, la
+   Néo-Agora) · Profil (Ma carte, les succès, le Grand Livre). Un groupe rouvre sa dernière page (PSU.sous). */
+var PS_GROUPES=[['saison','Saison','piste',['saison']],['defis','Défis','defis',['defis','quetes','oracle']],['collection','Collection','collection',['codex','collection']],
+  ['boutique','Boutique','agora',['coffres','agora']],['profil','Profil','profil',['carte','succes','activite']]];
+var PS_PAGE_NOM={defis:'Tâches',quetes:'Quêtes',oracle:'Oracle',codex:'Codex',collection:'Trésor',coffres:'Coffres',agora:'Néo-Agora',carte:'Ma carte',succes:'Succès',activite:'Grand Livre'};
+function psGroupeDe(o){return PS_GROUPES.find(function(G){return G[3].indexOf(o)>=0})||PS_GROUPES[0]}
+// L'ordre de toutes les pages, de gauche à droite : le sens du glissé quand on change d'onglet (et du geste au doigt).
+function psPageRang(o){var i=0,r=0;PS_GROUPES.forEach(function(G){G[3].forEach(function(p){if(p===o)r=i;i++})});return r}
+function psPagesTout(){return PS_GROUPES.reduce(function(a,G){return a.concat(G[3])},[])}
+function psTabId(){return 'ps-t-'+psGroupeDe(PSU.onglet)[0]}
+// Ouvrir un groupe : sa dernière page vue, sinon la première.
+function psGroupe(g){
+  var G=PS_GROUPES.find(function(x){return x[0]===g});if(!G)return;
+  var o=PSU.sous&&PSU.sous[g];if(!o||G[3].indexOf(o)<0||!PS_ONGLETS.some(function(x){return x[0]===o}))o=G[3][0];
+  // toucher l'onglet déjà ouvert : sa première page (comme une barre d'onglets d'iOS)
+  if(psGroupeDe(PSU.onglet)[0]===g&&G[3].length>1)o=G[3][0];
+  psOnglet(o);
+}
 var PS_SF={soleil:'sun_max',discipline:'checkmark_shield',etoile:'star_fill',equation:'function',journal:'square_pencil',verifie:'checkmark_seal',
   payout:'money_dollar_circle',chal:'flag',plume:'square_pencil',bulle:'chat_bubble',coeur:'heart_fill',sondage:'chart_bar',suivre:'person_badge_plus',
   abonne:'person_2',trophee:'rosette',coffre:'archivebox',collection:'square_stack_3d_up',profil:'person_crop_circle',photo:'camera',cadre:'person_crop_circle',
@@ -24,8 +44,16 @@ var PS_SF={soleil:'sun_max',discipline:'checkmark_shield',etoile:'star_fill',equ
   partager:'square_arrow_up',telecharger:'arrow_down_to_line',temps:'timer',flamme:'flame',podium:'chart_bar',eclat:'sparkles',fil:'link',croix:'xmark',
   relique:'shield_lefthalf_fill',calendrier:'calendar',
   // le Minotor Pass, 7 novembre 2026 : les quêtes, l'Oracle, le Codex, Learning, le trading, les salles de marché
-  quetes:'compass',oracle:'eye',codex:'book',livre:'book',lumiere:'lightbulb',stats:'chart_bar',mt:'desktopcomputer',salle:'dot_radiowaves_left_right'};
+  quetes:'compass',oracle:'eye',codex:'book',livre:'book',lumiere:'lightbulb',stats:'chart_bar',mt:'desktopcomputer',salle:'dot_radiowaves_left_right',
+  info:'info_circle'};
+/* Le Cyclope (Polyphème, le boss du NFP) : un seul œil, rond, grand ouvert — pas l'« œil barré » d'avant, qui veut dire « masquer ».
+   Dessiné sur la grille 56 × 56 des symboles d'Apple (le blanc d'un œil, l'iris, la pupille, un reflet, le sourcil du géant). */
+var PS_CYCLOPE='M28 15C14.6 15 5.2 25.6 3 29.5c-.4.7-.4 1.5 0 2.2C5.2 35.6 14.6 46 28 46s22.8-10.4 25-14.3c.4-.7.4-1.5 0-2.2C50.8 25.6 41.4 15 28 15Zm0 3.5c10.9 0 19 8.1 21.4 12.1C47 34.6 38.9 42.5 28 42.5S9 34.6 6.6 30.6C9 26.6 17.1 18.5 28 18.5Z'
+  +'M28 21a9.5 9.5 0 1 0 0 19 9.5 9.5 0 1 0 0-19Zm0 5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 1 1 0-9Z'
+  +'M26 27.4a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 1 0 0-3.4Z'
+  +'M11.4 9.6c-.9.2-1.4 1-1.2 1.9.2.9 1 1.4 1.9 1.2 5.3-1.1 10.5-1.6 15.9-1.6s10.6.5 15.9 1.6c.9.2 1.7-.3 1.9-1.2.2-.9-.3-1.7-1.2-1.9-5.5-1.2-11-1.8-16.6-1.8s-11.1.6-16.6 1.8Z';
 function psI(n,cls){
+  if(n==='cyclope')return '<svg class="ps-ic'+(cls?' '+cls:'')+'" viewBox="0 0 56 56" aria-hidden="true"><path fill-rule="evenodd" d="'+PS_CYCLOPE+'"/></svg>';
   if(n==='arobase')return '<svg class="ps-ic ps-ic-tr'+(cls?' '+cls:'')+'" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0zm0 0v1.5a2.5 2.5 0 0 0 5 0V12a9 9 0 1 0-3.5 7.1"/></svg>';
   if(n==='drachme')return '<svg class="ps-ic ps-dr-ic'+(cls?' '+cls:'')+'" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" fill="#E7C25A"/><circle cx="12" cy="12" r="7" fill="none" stroke="#8A6512" stroke-width="1.2"/><path d="M12 7.6l4 7.6H8z" fill="none" stroke="#5E4300" stroke-width="1.6" stroke-linejoin="round"/></svg>';
   var s=PS_SF[n];
@@ -79,16 +107,22 @@ function psRendre(h){
       +'<div class="ps-plq'+psAmbCls(sfMoi())+'" id="ps-plq" role="region" aria-label="Ta plaque de trader" hidden inert>'+psPlaqueHTML(C)+'</div>'
       +'<nav class="ps-tabs" id="ps-tabs" role="tablist" aria-label="Minotor Pass" onkeydown="psTabsTouche(event)">'+psTabsHTML()+'</nav>'
     +'</div>'
-    +'<div class="ps-corps" id="ps-corps" role="tabpanel" aria-labelledby="ps-t-'+PSU.onglet+'">'+psCorpsHTML(C)+'</div>'
+    +'<div class="ps-corps" id="ps-corps" role="tabpanel" aria-labelledby="'+psCorpsLab()+'">'+psCorpsHTML(C)+'</div>'
   +'</div>';
   psApres(neuf);
   PSU.arr=false;
+  // l'arrivée se joue une fois (la barre d'alpha, l'anneau de ton niveau sur la piste) : un dessin d'après ne la rejoue pas
+  clearTimeout(PSU.tArr);PSU.tArr=setTimeout(function(){var e=document.getElementById('ps');if(e)e.classList.remove('ps-arrive')},2600);
+  // ce qui est à l'écran maintenant : les animations ne joueront que ce qui change ensuite (psMajVue)
+  psVuNoter(C);
   // une saison s'est refermée : son bilan, une seule fois
   try{psFinPeutOuvrir()}catch(e){console.error('pass, fin de saison :',e)}
 }
 function psApres(neuf){
   psCmxH();
-  psTabsCaler();psSegCaler();
+  psIndPoser(document.getElementById('ps-tabs'),false);psIndPoser(document.getElementById('ps-sous'),false);
+  psTabsCaler();psSegCaler();psInfoAppliquer();psGesteBrancher();
+  document.documentElement.classList.add('ps-ici');
   if(typeof pscApres==='function')pscApres();
   psPlqSuivre();
   psPisteCaler(neuf);
@@ -149,8 +183,8 @@ function psPlaqueHTML(C){
     +'<b class="ps-plq-ps'+psPolCls(moi)+'">'+esc(nom)+'</b>'
     +'<span class="ps-plq-lv"><i style="--c:'+L.c+'" aria-hidden="true"></i><span aria-hidden="true">Niv. '+N.n+'</span><em aria-hidden="true"> · '+L.nom+'</em><span class="cm-sr">Niveau '+N.n+', ligue '+L.nom+'</span></span>'
     +'<span class="ps-plq-xp" role="img" aria-label="'+esc(xp)+'" style="--c:'+L.c+'"><i style="--p:'+N.p.toFixed(4)+'"></i></span>'
-    +'<b class="ps-plq-g" aria-hidden="true">'+psNb(N.g)+' α</b>'
-    +'<span class="ps-plq-dr">'+psI('drachme')+'<b>'+psNb(P.dr)+'</b><span class="cm-sr"> Mint’or</span></span>'
+    +'<b class="ps-plq-g" aria-hidden="true"><span data-ps-g="'+N.g+'">'+psNb(N.g)+'</span> α</b>'
+    +'<span class="ps-plq-dr">'+psI('drachme')+'<b data-ps-dr="'+P.dr+'">'+psNb(P.dr)+'</b><span class="cm-sr"> Mint’or</span></span>'
     +'<span class="ps-plq-fin">Saison '+C.S.n+' · jusqu’au '+esc(psDateCourte(C.S.a))+'</span>'
     +(R.n?'<button type="button" class="ps-b ps-or ps-plq-tout" id="ps-plq-tout" onclick="psPlqTout()" aria-label="'+esc('Tout réclamer : '+psPl(R.n,'récompense'))+'" data-tip="'+esc(PS_RIEN_SE_PERD)+'">'
       +psI('eclat')+'<span>Tout réclamer</span><em> · '+psNb(R.n)+'</em></button>':'');
@@ -160,21 +194,21 @@ var PS_RIEN_SE_PERD='Rien ne se perd : ce que tu n’as pas réclamé t’est re
 function psPlqTout(){
   psToutClic();
   var b=document.getElementById('ps-plq-tout');
-  if(!b){var t=document.getElementById('ps-t-'+PSU.onglet);if(t)t.focus({preventScroll:true})}
+  if(!b){var t=document.getElementById(psTabId());if(t)t.focus({preventScroll:true})}
 }
 // La plaque paraît quand les onglets se collent (le pupitre est passé sous la barre) et s'en va quand il revient.
+/* 7 novembre 2026 : « collée » se lit à chaque défilement (une image au plus par défilement), là où est la barre — avant, un
+   observateur l'estimait d'après le pupitre, et au téléphone les onglets se collaient sans l'étagère : le pupitre et « Tout
+   réclamer » transparaissaient au-dessus d'eux. */
 function psPlqSuivre(){
   if(PSU.plqIO){try{PSU.plqIO.disconnect()}catch(e){}PSU.plqIO=null}
-  var ps=document.getElementById('ps'), salle=document.getElementById('ps-salle');if(!ps||!salle)return;
-  if(typeof IntersectionObserver!=='function'){psPlqMontrer(false);return}
-  var cs=getComputedStyle(ps), place=parseFloat(cs.getPropertyValue('--ps-plq-place'))||0, gap=parseFloat(cs.rowGap)||0;
-  // les onglets se collent quand le bas du pupitre passe cette ligne (la hauteur de la barre, la place de la plaque, l'écart)
-  var ligne=Math.max(0,Math.round((PSU.cmxH||0)+8+place-gap));
-  PSU.plqIO=new IntersectionObserver(function(L){
-    var e=L[L.length-1];if(!e)return;
-    psPlqMontrer(!e.isIntersecting&&e.boundingClientRect.bottom<=ligne+1);
-  },{rootMargin:'-'+ligne+'px 0px 0px 0px',threshold:0});
-  PSU.plqIO.observe(salle);
+  if(!PSU.plqDef){PSU.plqDef=1;window.addEventListener('scroll',function(){if(PSU.plqRaf)return;PSU.plqRaf=requestAnimationFrame(function(){PSU.plqRaf=0;psPlqEtat()})},{passive:true})}
+  psPlqEtat();
+}
+function psPlqEtat(){
+  var ps=document.getElementById('ps'), b=document.getElementById('ps-barre');if(!ps||!b||!b.offsetHeight)return;
+  var top=parseFloat(getComputedStyle(b).top)||0, colle=window.scrollY>0&&b.getBoundingClientRect().top<=top+.5;
+  if(colle!==ps.classList.contains('colle'))psPlqMontrer(colle);
 }
 function psPlqMontrer(on){
   var ps=document.getElementById('ps'), q=document.getElementById('ps-plq');if(!ps||!q)return;
@@ -187,7 +221,7 @@ function psPlqMontrer(on){
   ps.classList.remove('colle');
   if(q.hidden)return;
   // le focus ne reste pas dans une plaque qui s'en va
-  if(q.contains(document.activeElement)){var t=document.getElementById('ps-t-'+PSU.onglet);if(t)t.focus({preventScroll:true})}
+  if(q.contains(document.activeElement)){var t=document.getElementById(psTabId());if(t)t.focus({preventScroll:true})}
   var cache=function(){q.hidden=true;q.inert=true;q.setAttribute('inert','');q.classList.remove('part')};
   if(psCalmeU())return cache();
   q.classList.add('part');PSU.tPlq=setTimeout(cache,170);
@@ -197,19 +231,30 @@ function psDateCourte(iso){var d=new Date(iso+'T12:00:00');return (d.getDate()==
 function psDateLongue(iso){var d=new Date(iso+'T12:00:00');return (d.getDate()===1?'1er':d.getDate())+' '+d.toLocaleDateString('fr-FR',{month:'long'})+' '+d.getFullYear()}
 function psOnglet(t){
   if(!PS_ONGLETS.some(function(x){return x[0]===t}))t='saison';
-  PSU.onglet=t;
+  var avant=PSU.onglet, G=psGroupeDe(t);
+  PSU.onglet=t;PSU.sous=PSU.sous||{};PSU.sous[G[0]]=t;
   if(typeof currentView!=='undefined'&&currentView==='commu'&&soc.onglet==='pass'&&document.getElementById('ps')){
-    var C=psCalc(), p=document.getElementById('ps');p.dataset.o=t;
-    // les onglets se redessinent : le focus, s'il y était, passe à l'onglet choisi
-    var dansTabs=!!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#ps-tabs'));
+    var C=psCalc(), p=document.getElementById('ps');p.dataset.o=t;p.dataset.g=G[0];
+    var change=avant!==t, memeGr=psGroupeDe(avant)[0]===G[0];
+    // les onglets se redessinent : le focus, s'il y était, passe à l'onglet choisi (la barre des cinq, ou celle des pages)
+    var a=document.activeElement, dansTabs=!!(a&&a.closest&&a.closest('#ps-tabs')), dansSous=!!(a&&a.closest&&a.closest('#ps-sous'));
     // un bouton du corps qui redessine son onglet (un filtre du trésor, « Seulement les miens ») garde le focus
-    var fCorps=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#ps-corps')?document.activeElement.id:'';
-    document.getElementById('ps-tabs').innerHTML=psTabsHTML();psTabsCaler();
-    var c=document.getElementById('ps-corps');c.setAttribute('aria-labelledby','ps-t-'+t);c.innerHTML=psCorpsHTML(C);
-    if(!psCalmeU()){c.classList.remove('ps-change');void c.offsetWidth;c.classList.add('ps-change')}
-    psPisteCaler(true);psTicMaj();psCofApres();psSegCaler();
+    var fCorps=!dansSous&&a&&a.closest&&a.closest('#ps-corps')?a.id:'';
+    psTabsMaj(change&&!memeGr);
+    var c=document.getElementById('ps-corps'), hc=psCorpsHTML(C);c.setAttribute('aria-labelledby',psCorpsLab());c.innerHTML=hc;c.dataset.h=hc;
+    psIndPoser(document.getElementById('ps-sous'),change&&memeGr);
+    // Le contenu glisse dans le sens du geste (la page d'après vient de la droite, celle d'avant de la gauche) ; un filtre qui
+    // redessine la même page ne bouge pas. Rien en mouvement réduit.
+    if(change){
+      c.classList.remove('ps-gl-d','ps-gl-g','ps-change');
+      if(!psCalmeU()){void c.offsetWidth;c.classList.add(psPageRang(t)>psPageRang(avant)?'ps-gl-d':'ps-gl-g');
+        clearTimeout(PSU.tGl);PSU.tGl=setTimeout(function(){c.classList.remove('ps-gl-d','ps-gl-g')},460)}
+      // la barre collée en haut : la nouvelle page commence sous elle (pas au milieu de sa hauteur)
+      if(p.classList.contains('colle')){var y=c.getBoundingClientRect().top+window.scrollY-(parseFloat(getComputedStyle(p).getPropertyValue('--ps-pile'))||0)-10;if(window.scrollY>y)window.scrollTo(0,Math.max(0,y))}
+    }
+    psPisteCaler(true);psTicMaj();psCofApres();psSegCaler();psInfoAppliquer();
     if(typeof pscApres==='function')pscApres();
-    var b=document.getElementById('ps-t-'+t);if(b&&dansTabs)b.focus({preventScroll:true});
+    var b=dansTabs?document.getElementById(psTabId()):dansSous?document.getElementById('ps-s-'+t):null;if(b)b.focus({preventScroll:true});
     if(fCorps){var fe=document.getElementById(fCorps);if(fe)fe.focus({preventScroll:true})}
     return;
   }
@@ -225,22 +270,65 @@ function psOuvrir(t){
   if(typeof switchView==='function'&&typeof currentView!=='undefined'&&currentView!=='commu')switchView('commu');
   if(typeof socOnglet==='function')socOnglet('pass');
 }
-function psTabsHTML(){
-  var R=psAReclamer(), n={saison:R.piste,defis:R.def,succes:R.suc}, P=psEtat(), co=Object.keys(P.co).reduce(function(a,k){return a+(Number(P.co[k])||0)},0);
-  n.coffres=co;
+/* Les pastilles (7 novembre 2026 : « les pastilles rouges qui s'empilent ») : une seule par onglet, et seulement quand un geste
+   attend — une récompense à réclamer, un coffre à ouvrir, une offre à voir. Plus de compteur de nouveautés (l'Oracle du jour, les
+   cartes pas encore vues : « Nouvelle » reste sur la carte elle-même). L'onglet ouvert n'en porte pas : la page le montre. */
+var PS_BADGE_DIT={saison:['récompense à réclamer','récompenses à réclamer'],defis:['récompense à réclamer','récompenses à réclamer'],
+  coffres:['coffre à ouvrir','coffres à ouvrir'],agora:['offre à voir','offres à voir'],succes:['palier à réclamer','paliers à réclamer']};
+function psBadges(){
+  var R=psAReclamer(), P=psEtat(), n={saison:R.piste||0,defis:R.def||0,succes:R.suc||0};
+  n.coffres=P?Object.keys(P.co).reduce(function(a,k){return a+(Number(P.co[k])||0)},0):0;
   // le marché des traders (pass-marche.js) : les offres reçues, et tes offres acceptées
-  if(typeof psmBadge==='function')n.agora=psmBadge();
-  // l'Oracle : les questions du jour pas encore répondues ; le Codex : les cartes arrivées pas encore vues
-  try{if(typeof porJour==='function'){var X=porJour();n.oracle=X.Q.length-X.faites}if(P.cxNv)n.codex=P.cxNv.filter(function(id){return typeof pcdCarte==='function'&&pcdCarte(id)}).length}catch(e){}
-  var dit={coffres:function(b){return ' à ouvrir'},agora:function(b){return b>1?' offres à voir':' offre à voir'},oracle:function(b){return b>1?' questions du jour':' question du jour'},codex:function(b){return b>1?' nouvelles cartes':' nouvelle carte'}};
-  return PS_ONGLETS.map(function(x){
-    var on=x[0]===PSU.onglet, b=n[x[0]]||0;
-    return '<button type="button" role="tab" id="ps-t-'+x[0]+'" aria-selected="'+on+'" tabindex="'+(on?0:-1)+'" class="'+(on?'on':'')+'" aria-controls="ps-corps" onclick="psOnglet(\''+x[0]+'\')"'
-      +(b?' aria-label="'+esc(x[1]+', '+b+(dit[x[0]]?dit[x[0]](b):' à réclamer'))+'"':'')+'>'+psI(x[2])+'<span>'+x[1]+'</span>'+(b?'<em class="ps-tn">'+(b>9?'9+':b)+'</em>':'')+'</button>';
+  if(typeof psmBadge==='function')try{n.agora=psmBadge()||0}catch(e){}
+  return n;
+}
+function psBadgeLib(pages,n){
+  return pages.filter(function(o){return n[o]}).map(function(o){var D=PS_BADGE_DIT[o];return n[o]+' '+(n[o]>1?D[1]:D[0])}).join(', ');
+}
+function psTn(b){return b?'<em class="ps-tn" aria-hidden="true">'+(b>9?'9+':b)+'</em>':''}
+function psTabsHTML(){
+  var n=psBadges(), g=psGroupeDe(PSU.onglet)[0];
+  return '<span class="ps-tabs-ind" aria-hidden="true"></span>'+PS_GROUPES.map(function(G){
+    var on=G[0]===g, b=on?0:G[3].reduce(function(a,o){return a+(n[o]||0)},0), lib=b?psBadgeLib(G[3],n):'';
+    return '<button type="button" role="tab" id="ps-t-'+G[0]+'" aria-selected="'+on+'" tabindex="'+(on?0:-1)+'" class="'+(on?'on':'')+'" aria-controls="ps-corps" onclick="psGroupe(\''+G[0]+'\')"'
+      +(lib?' aria-label="'+esc(G[1]+', '+lib)+'"':'')+'>'+psI(G[2])+'<span>'+G[1]+'</span>'+psTn(b)+'</button>';
   }).join('');
 }
-// Les huit onglets défilent quand la barre est plus étroite qu'eux (le téléphone) : l'onglet ouvert revient en vue, au milieu de
-// sa bande — une adresse, une notification, « Ma carte » depuis un premier pas —, sans faire défiler la page (pas de scrollIntoView).
+// La barre des pages d'un groupe (Tâches · Quêtes · Oracle…) : le même sélecteur, plus petit, sous les cinq onglets.
+function psSousHTML(G){
+  var n=psBadges();
+  return '<nav class="ps-sous" id="ps-sous" role="tablist" aria-label="'+esc(G[1])+'" onkeydown="psSousTouche(event)"><span class="ps-tabs-ind" aria-hidden="true"></span>'
+    +G[3].filter(function(o){return PS_ONGLETS.some(function(x){return x[0]===o})}).map(function(o){
+      var on=o===PSU.onglet, b=on?0:(n[o]||0), lib=b?psBadgeLib([o],n):'';
+      return '<button type="button" role="tab" id="ps-s-'+o+'" aria-selected="'+on+'" tabindex="'+(on?0:-1)+'" class="'+(on?'on':'')+'" aria-controls="ps-corps" onclick="psOnglet(\''+o+'\')"'
+        +(lib?' aria-label="'+esc(PS_PAGE_NOM[o]+', '+lib)+'"':'')+'><span>'+PS_PAGE_NOM[o]+'</span>'+psTn(b)+'</button>'}).join('')+'</nav>';
+}
+function psCorpsLab(){var G=psGroupeDe(PSU.onglet);return G[3].length>1?'ps-s-'+PSU.onglet:'ps-t-'+G[0]}
+// Les cinq onglets redessinés seulement s'ils changent ; le pouce glisse jusqu'à l'onglet choisi (un ressort d'Apple).
+function psTabsMaj(anim){
+  var t=document.getElementById('ps-tabs');if(!t)return;
+  var h=psTabsHTML();if(t.dataset.h!==h){t.innerHTML=h;t.dataset.h=h}
+  psIndPoser(t,anim);psTabsCaler();
+}
+/* Le pouce d'un sélecteur (les cinq onglets, les pages d'un groupe) : une pastille sous les boutons, qui glisse d'un onglet à
+   l'autre avec un ressort court (CSS), au lieu de sauter. Sa place d'avant est gardée (PSU.ind) : le sélecteur redessiné part de là. */
+function psIndPoser(nav,anim){
+  if(!nav)return;var ind=nav.querySelector('.ps-tabs-ind'), on=nav.querySelector('[role=tab][aria-selected="true"]');if(!ind)return;
+  PSU.ind=PSU.ind||{};
+  // dessiné caché (la Communauté pas encore à l'écran) ou la largeur qui change : il se replace quand la barre prend sa taille
+  if(!nav._psRO&&typeof ResizeObserver==='function'){nav._psRO=new ResizeObserver(function(){var w=nav.offsetWidth;if(w!==nav._psW)psIndPoser(nav,false)});nav._psRO.observe(nav)}
+  nav._psW=nav.offsetWidth;
+  if(!on||!on.offsetWidth){ind.style.opacity='0';return}
+  var x=on.offsetLeft, w=on.offsetWidth, av=PSU.ind[nav.id], va=!!(anim&&av&&!psCalmeU()&&(av.x!==x||av.w!==w));
+  ind.style.transition='none';
+  if(va){ind.style.width=av.w+'px';ind.style.transform='translateX('+av.x+'px)';void ind.offsetWidth;ind.style.transition=''}
+  ind.style.width=w+'px';ind.style.transform='translateX('+x+'px)';ind.style.opacity='1';
+  if(!va){void ind.offsetWidth;ind.style.transition=''}
+  PSU.ind[nav.id]={x:x,w:w};
+  if(va){on.classList.remove('ps-t-vient');void on.offsetWidth;on.classList.add('ps-t-vient')}
+}
+// Les onglets tiennent sur la largeur (cinq) ; à défaut, l'onglet ouvert revient en vue au milieu de sa bande, sans faire défiler la
+// page (pas de scrollIntoView).
 function psTabsCaler(){
   var t=document.getElementById('ps-tabs');psBandeCaler(t,t&&t.querySelector('[aria-selected="true"]'));
 }
@@ -258,7 +346,36 @@ function psSegCaler(){
 function psTabsTouche(e){
   var L=[].slice.call(document.querySelectorAll('#ps-tabs [role=tab]')), i=L.indexOf(document.activeElement);if(i<0)return;
   var j=e.key==='ArrowRight'?i+1:e.key==='ArrowLeft'?i-1:e.key==='Home'?0:e.key==='End'?L.length-1:-1;
-  if(j<0)return;e.preventDefault();j=(j+L.length)%L.length;L[j].focus();psOnglet(L[j].id.slice(5));
+  if(j<0)return;e.preventDefault();j=(j+L.length)%L.length;if(j===i)return;L[j].focus();psGroupe(L[j].id.slice(5));
+}
+function psSousTouche(e){
+  var L=[].slice.call(document.querySelectorAll('#ps-sous [role=tab]')), i=L.indexOf(document.activeElement);if(i<0)return;
+  var j=e.key==='ArrowRight'?i+1:e.key==='ArrowLeft'?i-1:e.key==='Home'?0:e.key==='End'?L.length-1:-1;
+  if(j<0)return;e.preventDefault();j=(j+L.length)%L.length;if(j===i)return;L[j].focus();psOnglet(L[j].id.slice(5));
+}
+/* Au doigt, un glissé franc sur le contenu passe à la page voisine (dans l'ordre des onglets), comme les pages d'une appli d'iOS :
+   jamais depuis ce qui défile lui-même en largeur (la piste, les rangées, les bandes de choix), un champ, la vitrine 3D, ni depuis
+   le bord de l'écran (le geste retour du téléphone). */
+function psGesteBrancher(){
+  if(PSU.geste)return;PSU.geste=1;
+  var x0=0,y0=0,t0=0,ok=false;
+  document.addEventListener('touchstart',function(e){
+    ok=false;var c=e.target&&e.target.closest&&e.target.closest('#ps-corps');if(!c||e.touches.length!==1)return;
+    var t=e.touches[0];if(t.clientX<28||t.clientX>window.innerWidth-28)return;
+    for(var a=e.target;a&&a!==c;a=a.parentElement){
+      if(a.matches&&a.matches('input,textarea,select,canvas,[contenteditable],.ps-cofd-v'))return;
+      var s=getComputedStyle(a);if((s.overflowX==='auto'||s.overflowX==='scroll')&&a.scrollWidth>a.clientWidth+2)return}
+    x0=t.clientX;y0=t.clientY;t0=Date.now();ok=true;
+  },{passive:true});
+  document.addEventListener('touchend',function(e){
+    if(!ok)return;ok=false;var t=e.changedTouches&&e.changedTouches[0];if(!t)return;var dx=t.clientX-x0, dy=t.clientY-y0;
+    if(Date.now()-t0>650||Math.abs(dx)<72||Math.abs(dx)<Math.abs(dy)*2.2)return;
+    var h=document.documentElement.classList;if(!document.getElementById('ps')||h.contains('ps-ouv-on')||h.contains('pcd-on')||h.contains('ps-fin-on'))return;
+    var L=psPagesTout().filter(function(o){return PS_ONGLETS.some(function(x){return x[0]===o})}), i=L.indexOf(PSU.onglet), j=i+(dx<0?1:-1);
+    if(i<0||j<0||j>=L.length)return;
+    psOnglet(L[j]);
+  },{passive:true});
+  window.addEventListener('resize',function(){clearTimeout(PSU.tInd);PSU.tInd=setTimeout(function(){psIndPoser(document.getElementById('ps-tabs'),false);psIndPoser(document.getElementById('ps-sous'),false)},120)},{passive:true});
 }
 
 /* ═══ EN TÊTE : ta carte de trader et ta saison ═══ */
@@ -321,6 +438,10 @@ function psRangVoir(){soc.clBoard='gloire';soc.periode='semaine';if(typeof CC!==
 
 /* ═══ LE CORPS : un onglet à la fois ═══ */
 function psCorpsHTML(C){
+  var G=psGroupeDe(PSU.onglet);
+  return (G[3].length>1?psSousHTML(G):'')+psPageHTML(C);
+}
+function psPageHTML(C){
   var t=PSU.onglet;
   if(t==='defis')return psDefisHTML(C);
   if(t==='quetes'&&typeof pqtQuetesHTML==='function')return pqtQuetesHTML(C);
@@ -334,8 +455,38 @@ function psCorpsHTML(C){
   if(t==='activite')return psActiviteHTML(C);
   return psSaisonHTML(C);
 }
+/* Une plaque : son titre, une réponse ou un chiffre en vue, et l'explication derrière un ⓘ (7 novembre 2026, comme les
+   Statistiques : « les longues phrases d'explication derrière un ⓘ »). `sous` : un texte court reste en vue ; un texte long passe
+   derrière le ⓘ ; « 10 objets sur 111 · ce que tu portes… » garde « 10 objets sur 111 » en vue et met le reste derrière ; ou
+   {r: la réponse en vue, i: l'explication}. Le ⓘ est un bouton qui déplie l'explication sous le titre (au doigt comme à la
+   souris, et pour un lecteur d'écran : aria-expanded) ; ce qui est déplié le reste pendant la visite (PSU.info). */
+var PS_SOUS_MAX=52;
+function psSousCoupe(sous){
+  if(!sous)return {r:'',i:''};
+  if(typeof sous==='object')return {r:sous.r||'',i:sous.i||''};
+  var s=String(sous), brut=s.replace(/<[^>]+>/g,'');
+  if(brut.length<=PS_SOUS_MAX)return {r:s,i:''};
+  var k=s.indexOf(' · ');
+  if(k>0&&k<=44&&/\d/.test(s.slice(0,k))&&!/</.test(s.slice(0,k))){var reste=s.slice(k+3);return {r:s.slice(0,k),i:reste.charAt(0).toUpperCase()+reste.slice(1)}}
+  return {r:'',i:s};
+}
+function psCle(t){return String(t).replace(/<[^>]+>/g,'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'sec'}
 function psSec(t,sous,corps,cls,act){
-  return '<section class="ps-sec'+(cls?' '+cls:'')+'"><header class="ps-sec-h"><h3>'+t+'</h3>'+(sous?'<p>'+sous+'</p>':'')+(act||'')+'</header>'+corps+'</section>';
+  var S=psSousCoupe(sous), k=psCle(t);
+  var info=S.i?'<button type="button" class="ps-info" aria-expanded="false" aria-controls="ps-i-'+k+'" data-k="'+k+'" aria-label="'+esc('Comment ça marche : '+String(t).replace(/<[^>]+>/g,''))+'" onclick="psInfo(this)">'+psI('info')+'</button>':'';
+  return '<section class="ps-sec'+(cls?' '+cls:'')+'"><header class="ps-sec-h"><h3>'+t+info+'</h3>'+(S.r?'<p>'+S.r+'</p>':'')+(act||'')+'</header>'
+    +(S.i?'<p class="ps-info-p" id="ps-i-'+k+'" hidden>'+S.i+'</p>':'')+corps+'</section>';
+}
+function psInfo(b){
+  var k=b.getAttribute('data-k'), p=document.getElementById('ps-i-'+k);if(!p)return;
+  PSU.info=PSU.info||{};var on=b.getAttribute('aria-expanded')!=='true';PSU.info[k]=on;
+  b.setAttribute('aria-expanded',String(on));p.hidden=!on;
+  if(on&&!psCalmeU()){p.classList.remove('vient');void p.offsetWidth;p.classList.add('vient')}
+}
+// Après chaque dessin : ce qui était déplié le reste.
+function psInfoAppliquer(){
+  if(!PSU.info)return;
+  document.querySelectorAll('#ps .ps-info').forEach(function(b){var k=b.getAttribute('data-k');if(!PSU.info[k])return;var p=document.getElementById('ps-i-'+k);if(p){p.hidden=false;b.setAttribute('aria-expanded','true')}});
 }
 
 /* ── Saison : la piste ── */
@@ -353,9 +504,12 @@ function psSaisonHTML(C){
     +'<div class="ps-p-bas"><button type="button" class="ps-lien" onclick="psPisteCaler(true,true)">'+psI('piste')+'Revenir à mon niveau</button>'
       +'<span class="ps-p-note">'+psI('fil')+'La voie d’Ariane demande des bilans de Discipline dans la saison : '+psFilRequis(10)+' pour le niveau 10, '+psFilRequis(50)+' pour le 50.</span></div>'
   +'</div>';
-  return psHubHTML(C)
-    +psSec('La piste de la saison','Monte de niveau avec ton alpha : chaque niveau a sa récompense, et la voie d’Ariane la sienne.',piste,'ps-sec-piste')
-    +psSec('Ta récolte d’alpha','Les défis du jour et tes premiers pas : tout ce que tu fais ici compte dans ta saison.',psRecolteHTML(C),'ps-sec-rk')
+  var D=psDefis(), jf=D?D.jour.filter(function(e){return e.pris||e.fait}).length:0;
+  // la piste d'abord (la saison, c'est elle), puis ce qui se fait aujourd'hui : la récolte, puis l'Oracle, l'histoire et le boss
+  return psSec('La piste de la saison',{r:C.N.max?'Niveau maximal':'Niveau '+C.N.n+' · le '+(C.N.n+1)+' dans '+psNb(C.N.reste)+' α',
+      i:'Monte de niveau avec ton alpha : chaque niveau a sa récompense, et la voie d’Ariane la sienne.'},piste,'ps-sec-piste')
+    +psSec('Ta récolte d’alpha',{r:D?jf+' sur '+D.jour.length+' faites aujourd’hui':'',i:'Les tâches du jour et tes premiers pas : tout ce que tu fais ici compte dans ta saison. '+PS_RK_NOTE},psRecolteHTML(C),'ps-sec-rk')
+    +psHubHTML(C)
     +psSec('Les grandes récompenses','Seulement sur la piste de la saison '+esc(C.S.nom)+'.',psGrandesHTML(C),'ps-sec-gr')
     +psSec('D’où vient ton alpha','Ton vrai alpha, c’est ta discipline. Le tableau des tâches compte aussi ton trading et tes payouts, sur tes comptes réels : jamais un montant, jamais la démo.',psSourcesHTML(),'ps-sec-src');
 }
@@ -377,7 +531,8 @@ function psColHTML(C,n){
   var seuil=n>C.N.n?'<em class="ps-nd-s" aria-hidden="true">'+psNb(s)+' α</em><span class="cm-sr">'+psNb(s)+' alpha de la saison pour le niveau '+n+'</span>':'';
   return '<div class="ps-col '+etat+' l-'+psLigue(n).id+'" role="listitem" data-n="'+n+'" aria-label="Niveau '+n+'">'
     +psCaseHTML(C,n,'a')
-    +'<span class="ps-ep"><span class="ps-nd" aria-hidden="true">'+(n<C.N.n?psI('coche'):'<b>'+n+'</b>')+'</span>'+seuil+'</span>'
+    // ton niveau : son nœud est un anneau d'Activité (l'alpha vers le niveau suivant, à la couleur de la ligue) qui se trace à l'arrivée
+    +'<span class="ps-ep"><span class="ps-nd" aria-hidden="true"'+(etat==='ici'?' style="--p:'+(C.N.max?1:C.N.p).toFixed(3)+'"':'')+'>'+(n<C.N.n?psI('coche'):'<b>'+n+'</b>')+'</span>'+seuil+'</span>'
     +psCaseHTML(C,n,'b')+'</div>';
 }
 // Le visuel d'un coffre (la piste, les coffres, les récompenses, les messages, le Grand Livre) : son portrait en 3D (pass-3d.js,
@@ -401,7 +556,7 @@ function psCaseHTML(C,n,v){
     :e==='pret'?'<button type="button" class="ps-b ps-recl" onclick="psReclamerClic('+n+',\''+v+'\',this)">Réclamer</button>'
     :e==='ariane'?'<span class="ps-cs ar" data-tip="'+esc('La voie d’Ariane demande '+psFilRequis(n)+' bilans de Discipline dans la saison ; tu en as '+C.fils)+'">'+psI('fil')+C.fils+' / '+psFilRequis(n)+'</span>'
     :'<span class="ps-cs vr">'+psI('verrou')+'Niveau '+n+'</span>';
-  return '<div class="ps-rc '+v+' e-'+e+(o?' r-'+o.r:R.co?' k-co':' k-dr')+'" aria-label="'+esc((v==='b'?'Voie d’Ariane':'Voie du trader')+', niveau '+n+' : '+lib+' — '+{fait:'réclamé',pret:'à réclamer',ariane:'il manque des bilans de Discipline',verrou:'pas encore atteint'}[e])+'">'
+  return '<div class="ps-rc '+v+' e-'+e+(o?' r-'+o.r:R.co?' k-co':' k-dr')+'" data-k="c:'+v+':'+n+'" data-f="'+(e==='fait'?1:0)+'" aria-label="'+esc((v==='b'?'Voie d’Ariane':'Voie du trader')+', niveau '+n+' : '+lib+' — '+{fait:'réclamé',pret:'à réclamer',ariane:'il manque des bilans de Discipline',verrou:'pas encore atteint'}[e])+'">'
     +'<span class="ps-rc-ap">'+ap+'</span><span class="ps-rc-k">'+esc(genre)+'</span><span class="ps-rc-l">'+esc(lib)+'</span>'+sous+pied+'</div>';
 }
 /* ── Ta récolte d'alpha (l'« Aura Farm » de Lucid) : les trois défis du jour, puis deux premiers pas qui restent ; chacun se
@@ -413,10 +568,11 @@ function psRecolteHTML(C){
   pp.sort(function(a,b){return (b.fait?1:0)-(a.fait?1:0)});
   var rows=L.map(function(z){return psTacheHTML(z.e,'jour',false,D)}).join('')+psMoissonHTML(D.jour,D.jourToutPris,PS_DEF_R.jourTout,'La moisson du jour')
     +pp.slice(0,2).map(function(e){return psTacheHTML(e,'pp',false,D)}).join('');
+  // l'explication passe derrière le ⓘ de la plaque (psSaisonHTML) : ici, les tâches et le lien
   return '<ul class="ps-rk-l">'+rows+'</ul>'
-    +'<div class="ps-rk-pied"><button type="button" class="ps-lien" onclick="psOnglet(\'defis\')">Tout le tableau des tâches'+psI('droite')+'</button>'
-      +'<span class="ps-rk-note">Elles se cochent toutes seules : ce que Minotor lit dans tes données compte quand tu ouvres l’app, tes gestes dans la Communauté tout de suite. Comptes réels seulement, jamais un montant.</span></div>';
+    +'<div class="ps-rk-pied"><button type="button" class="ps-lien" onclick="psOnglet(\'defis\')">Tout le tableau des tâches'+psI('droite')+'</button></div>';
 }
+var PS_RK_NOTE='Elles se cochent toutes seules : ce que Minotor lit dans tes données compte quand tu ouvres l’app, tes gestes dans la Communauté tout de suite. Comptes réels seulement, jamais un montant.';
 /* Une tâche du tableau (une ligne de la récolte d'alpha, ou d'une colonne du tableau) : le rond coché tout seul, le titre (barré une
    fois faite), ce qui en est (« Fait · ajouté à ton alpha », « 2 / 10 »…), l'alpha qu'elle donne à droite, et le geste qui reste —
    « Réclamer » si elle n'a pas encore été cochée (le secours), « Y aller » si elle reste à faire. */
@@ -429,16 +585,17 @@ function psTacheHTML(e,quand,court,D){
     :x.aller?'<button type="button" class="ps-lien'+(court?' ps-rk-va':'')+'" onclick="psAller(\''+x.aller+'\')" aria-label="'+esc('Y aller : '+x.t)+'">'+(court?'':'Y aller')+psI('droite')+'</button>':'';
   var g=pp?psDr(x.dr,'p'):(court?'<span class="ps-gl" data-tip="'+esc(psNb(R.g||0)+' alpha'+(R.dr?' et '+psNb(R.dr)+' Mint’or':'')+(R.co?' · '+PS_COFFRES[R.co].nom:''))+'"><b>+'+psNb(R.g||0)+'</b> α</span>':psRecHTML(R));
   var bar=!e.fait&&!e.pris&&x.q>1&&!e.manque?'<span class="ps-pg" aria-hidden="true"><i style="--p:'+Math.min(1,e.v/e.q).toFixed(3)+'"></i></span>':'';
-  return '<li class="ps-rk'+(e.fait?' fait':'')+(e.pris?' pris':'')+(court?' ptk-r':'')+'"><span class="ps-rk-o" aria-hidden="true">'+(e.fait||e.pris?psI('coche'):'')+'</span>'
-    +'<span class="ps-rk-t"><b>'+esc(x.t)+'</b><em>'+esc(etat)+'</em>'+bar+'</span>'
+  // data-k / data-f : la tâche et si elle est faite — ce qui vient de se cocher s'anime au dessin suivant (psVuAnimer)
+  return '<li class="ps-rk'+(e.fait?' fait':'')+(e.pris?' pris':'')+(court?' ptk-r':'')+'" data-k="t:'+quand+':'+(cle||'mois')+'" data-f="'+(e.pris?2:e.fait?1:0)+'"><span class="ps-rk-o" aria-hidden="true">'+(e.fait||e.pris?psI('coche'):'')+'</span>'
+    +'<span class="ps-rk-t"><b><span class="ps-rk-x">'+esc(x.t)+'</span></b><em>'+esc(etat)+'</em>'+bar+'</span>'
     +'<span class="ps-rk-r">'+g+'</span>'+act+'</li>';
 }
 // La moisson d'une colonne (toutes ses tâches faites) : son coffre, son alpha, sa carte du Codex.
 function psMoissonHTML(L,pris,R,lib,court){
   var n=L.filter(function(e){return e.pris}).length, tout=n===L.length;
   var rec=(R.co?'<span class="ps-rch">'+psCoffreVisuel(R.co,'xs')+esc(PS_COFFRES[R.co].nom)+'</span>':'')+(R.g?psGl(R.g):'')+(R.cx?'<span class="ps-rch">'+psI('collection')+'Une carte '+esc(PS_RARE[PCD_RK[R.cx]].nom)+'</span>':'');
-  return '<li class="ps-rk ps-mois'+(tout?' fait':'')+(pris?' pris':'')+(court?' ptk-r':'')+'"><span class="ps-rk-o" aria-hidden="true">'+(pris||tout?psI('coche'):'')+'</span>'
-    +'<span class="ps-rk-t"><b>'+esc(lib)+'</b><em>'+(pris?'Reçue · toutes les tâches faites':n+' sur '+L.length+' tâches · toutes faites, la moisson est à toi')+'</em></span>'
+  return '<li class="ps-rk ps-mois'+(tout?' fait':'')+(pris?' pris':'')+(court?' ptk-r':'')+'" data-k="m:'+psCle(lib)+'" data-f="'+(pris?2:tout?1:0)+'"><span class="ps-rk-o" aria-hidden="true">'+(pris||tout?psI('coche'):'')+'</span>'
+    +'<span class="ps-rk-t"><b><span class="ps-rk-x">'+esc(lib)+'</span></b><em>'+(pris?'Reçue · toutes les tâches faites':n+' sur '+L.length+' tâches · toutes faites, la moisson est à toi')+'</em></span>'
     +'<span class="ps-rk-r">'+rec+'</span></li>';
 }
 function psGrandesHTML(C){
@@ -509,7 +666,7 @@ function psDefisHTML(C){
       :'<button type="button" class="ps-lien" onclick="psAller(\''+M.x.aller+'\')">Y aller'+psI('droite')+'</button>')+'</span></div>';
   var ppFaits=D.pp.filter(function(e){return e.pris}).length, ppTout=ppFaits===D.pp.length;
   var pp=D.pp.map(function(e){var x=e.x;
-    return '<li class="ps-df'+(e.fait?' fait':'')+(e.pris?' pris':'')+'"><span class="ps-tu">'+psI(x.ic)+'</span><span class="ps-df-t"><b>'+esc(x.t)+'</b></span><span class="ps-df-r">'+psDr(x.dr,'p')+'</span>'
+    return '<li class="ps-df'+(e.fait?' fait':'')+(e.pris?' pris':'')+'" data-k="pp:'+x.id+'" data-f="'+(e.pris?1:0)+'"><span class="ps-tu">'+psI(x.ic)+'</span><span class="ps-df-t"><b>'+esc(x.t)+'</b></span><span class="ps-df-r">'+psDr(x.dr,'p')+'</span>'
       +(e.pris?'<span class="ps-cs fait">'+psI('coche')+'Réclamé</span>':e.fait?'<button type="button" class="ps-b ps-recl" onclick="psDefiClic(\'pp\',\''+x.id+'\',this)">Réclamer</button>'
         :'<button type="button" class="ps-lien" onclick="psAller(\''+x.aller+'\')">Y aller'+psI('droite')+'</button>')+'</li>'}).join('');
   var Smois=new Date(D.finMois+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long'}).replace(/^1 /,'1er ');
@@ -523,7 +680,8 @@ function psDefisHTML(C){
     +col('m','Ce mois','Remise à zéro le '+esc(Smois)+' à minuit',[D.mois].concat(D.moisL),D.moisToutPris,PS_DEF_R.moisTout,'La moisson du mois','','mois')
     +col('a','Cette saison','Jusqu’au '+esc(psDateCourte(C.S.a))+' · '+esc(C.S.nom),D.sai,D.saiToutPris,PS_DEF_R.saiTout,'La moisson de la saison','','sai')
   +'</div>';
-  return psSec('Le tableau des tâches','Les mêmes pour toute la Communauté. Elles se cochent toutes seules quand c’est fait : l’alpha arrive aussitôt. Ton trading compte sur tes comptes réels, jamais la démo, et jamais un montant ne s’affiche.',tab,'ps-sec-tk')
+  var jf=D.jour.filter(function(e){return e.pris||e.fait}).length;
+  return psSec('Le tableau des tâches',{r:'Aujourd’hui : '+jf+' sur '+D.jour.length,i:'Les mêmes pour toute la Communauté. Elles se cochent toutes seules quand c’est fait : l’alpha arrive aussitôt. Ton trading compte sur tes comptes réels, jamais la démo, et jamais un montant ne s’affiche.'},tab,'ps-sec-tk')
     +psSec('Le défi du mois','Comme un défi du mois sur Strava : toute la Communauté y est inscrite.',mois,'ps-sec-mo',
       '<span class="ps-fin">'+psI('temps')+'<time data-ps-fin="'+D.finMois+'">'+psRebours(D.finMois)+'</time></span>')
     +psTravauxHTML(C)
@@ -542,7 +700,7 @@ function psTravauxHTML(C){
       :e.fait?'<button type="button" class="ps-b ps-recl" onclick="psTravailClic(\''+x.id+'\')" aria-label="'+esc('Réclamer : '+x.t)+'">Réclamer</button>'
       :e.attend?'<span class="ps-cs ps-trv-att">'+psI('temps')+'Le marché ouvre bientôt</span>'
       :x.aller?'<button type="button" class="ps-lien" onclick="psAller(\''+x.aller+'\')" aria-label="'+esc('Y aller : '+x.t)+'">Y aller'+psI('droite')+'</button>':'';
-    return '<li class="ps-df ps-trv'+(e.fait?' fait':'')+(e.pris?' pris':'')+(e.attend?' attend':'')+(t13?' t13':'')+'" data-tr="'+x.id+'">'
+    return '<li class="ps-df ps-trv'+(e.fait?' fait':'')+(e.pris?' pris':'')+(e.attend?' attend':'')+(t13?' t13':'')+'" data-tr="'+x.id+'" data-k="tr:'+x.id+'" data-f="'+(e.pris?1:0)+'">'
       +'<span class="ps-tu'+(t13?' g':'')+'">'+psI(x.ic)+'</span>'
       +'<span class="ps-df-t"><b>'+esc(x.t)+'</b><em>'+esc(e.d||x.d)+'</em>'
         +'<span class="ps-df-p"><span class="ps-pg'+(e.fait?' ok':'')+'" role="img" aria-label="'+esc(psNb(e.v)+' sur '+psNb(e.q))+'"><i style="--p:'+Math.min(1,e.v/e.q).toFixed(3)+'"></i></span><em aria-hidden="true">'+psNb(e.v)+' / '+psNb(e.q)+'</em></span></span>'
@@ -803,7 +961,7 @@ function psCollectionHTML(C){
   var depot=function(id){return !P.inv[id]&&typeof psmDepot==='function'?psmDepot(P,id):null};
   var tous=Object.keys(PS_OBJ).filter(function(id){return PS_OBJ[id].t===PSU.col});
   var ids=tous.filter(function(id){return (PSU.rar==='tout'||PS_OBJ[id].r===PSU.rar)&&(!PSU.miens||P.inv[id]||depot(id))})
-    .sort(function(a,b){return (P.inv[b]?1:0)-(P.inv[a]?1:0)||PS_RARE[PS_OBJ[a].r].rang-PS_RARE[PS_OBJ[b].r].rang});
+    .sort(function(a,b){return (P.inv[b]?1:0)-(P.inv[a]?1:0)||PS_RARE[PS_OBJ[b].r].rang-PS_RARE[PS_OBJ[a].r].rang});  // les tiens d’abord, les plus rares en tête (7 novembre 2026)
   // l'objet montré en grand : celui qu'on a choisi, sinon celui qu'on porte, sinon le premier de la grille
   var vu=PSU.vu&&PS_OBJ[PSU.vu]&&PS_OBJ[PSU.vu].t===PSU.col?PSU.vu:(porte&&PS_OBJ[porte]&&PS_OBJ[porte].t===PSU.col?porte:(ids[0]||tous[0]||''));
   PSU.vu=vu;
@@ -839,7 +997,7 @@ function psSuccesHTML(C){
       +'<em>'+psNb(nx.v)+' / '+psNb(nx.suiv)+' '+esc(nx.s.u[1])+'</em><span class="ps-mo-r">'+psRecHTML({dr:PS_SUC_R.dr[nx.atteint],co:PS_SUC_R.co[nx.atteint]||''})+'</span></span></div>':'';
   var aussi=proche.slice(1,4).map(function(e){return '<li class="ps-df"><span class="ps-tu">'+psI(e.s.ic)+'</span><span class="ps-df-t"><b>'+esc(e.s.t+' '+PS_PALIERS[e.atteint])+'</b><span class="ps-df-p"><span class="ps-pg"><i style="--p:'+e.p.toFixed(3)+'"></i></span><em>'+psNb(e.v)+' / '+psNb(e.suiv)+'</em></span></span></li>'}).join('');
   var grille='<div class="ps-sucs">'+L.map(function(e){var s=e.s;
-    return '<div class="ps-suc'+(e.pret?' pret':'')+(e.atteint===5?' fini':'')+'"><span class="ps-tu">'+psI(s.ic)+'</span>'
+    return '<div class="ps-suc'+(e.pret?' pret':'')+(e.atteint===5?' fini':'')+'" data-k="s:'+s.id+'" data-f="'+e.pris+'"><span class="ps-tu">'+psI(s.ic)+'</span>'
       +'<span class="ps-suc-t"><b>'+esc(s.t)+'</b><em>'+psNb(e.v)+' '+esc(e.v>1?s.u[1]:s.u[0])+'</em></span>'+med(e)
       +(e.suiv?'<span class="ps-pg"><i style="--p:'+e.p.toFixed(3)+'"></i></span><span class="ps-suc-n">Palier '+PS_PALIERS[e.atteint]+' à '+psNb(e.suiv)+'</span>':'<span class="ps-suc-n">'+psI('coche')+'Les cinq paliers</span>')
       +(e.pret?'<button type="button" class="ps-b ps-recl" onclick="psSucClic(\''+s.id+'\',this)">Réclamer '+PS_PALIERS[e.pris]+'</button>':'')
@@ -922,7 +1080,11 @@ function psActiviteHTML(C){
 function psToast(o){
   var el=document.getElementById('ps-toast');
   if(!el){el=document.createElement('div');el.id='ps-toast';el.className='ps-toast';el.setAttribute('role','status');el.setAttribute('aria-live','polite');el.setAttribute('data-casse','non');el.setAttribute('data-lx','non');document.body.appendChild(el)}
-  el.innerHTML=(o.ap?'<span class="ps-toast-ap">'+o.ap+'</span>':'')+'<span class="ps-toast-t"><b>'+esc(o.t||'')+'</b>'+(o.b?'<span>'+o.b+'</span>':'')+'</span>';
+  // o.pile : ce qui arrive, en pastilles qui se posent l'une après l'autre, vite (« Tout réclamer ») ; le texte, pour un lecteur d'écran
+  var pile=o.pile&&o.pile.length?'<span class="ps-toast-pile" aria-hidden="true">'+o.pile.slice(0,8).map(function(x,i){return '<span class="ps-tp" style="--i:'+i+'">'+x+'</span>'}).join('')
+    +(o.pile.length>8?'<span class="ps-tp" style="--i:8">+'+(o.pile.length-8)+'</span>':'')+'</span>':'';
+  el.innerHTML=(o.ap?'<span class="ps-toast-ap">'+o.ap+'</span>':'')+'<span class="ps-toast-t"><b>'+esc(o.t||'')+'</b>'+(o.b?'<span'+(pile?' class="cm-sr"':'')+'>'+o.b+'</span>':'')+pile+'</span>';
+  el.classList.toggle('a-pile',!!pile);
   el.classList.remove('on');void el.offsetWidth;el.classList.add('on');
   clearTimeout(el._t);el._t=setTimeout(function(){el.classList.remove('on')},o.ms||2800);
 }
@@ -939,7 +1101,7 @@ function psApresGeste(focusSel){
   if(focusSel){var f=document.querySelector(focusSel);if(f)f.focus({preventScroll:true})}
   return av;
 }
-function psFocusSuivant(){var b=document.querySelector('#ps-corps button.ps-recl');if(b)b.focus({preventScroll:true});else{var t=document.getElementById('ps-t-'+PSU.onglet);if(t)t.focus({preventScroll:true})}}
+function psFocusSuivant(){var b=document.querySelector('#ps-corps button.ps-recl');if(b)b.focus({preventScroll:true});else{var t=document.getElementById(psTabId());if(t)t.focus({preventScroll:true})}}
 function psReclamerClic(n,v){
   var r=psReclamer(n,v);if(!r)return;
   psToast({t:'Niveau '+n+(v==='b'?' · voie d’Ariane':''),b:esc(psResultatTxt(r)),ap:r.o?psApercuHTML(r.o,'s'):r.co?psCoffreVisuel(r.co,'s'):psI('drachme')});
@@ -973,11 +1135,17 @@ function psSucClic(id){
   psFocusSuivant();
 }
 function psToutClic(){
-  var av=psCalc().N.n, B=psToutReclamer();if(!B||!B.n)return;
+  var av=psCalc().N.n;PSU.toutT=Date.now();var B=psToutReclamer();if(!B||!B.n)return;
   var p=[];if(B.g)p.push('+'+psNb(B.g)+' alpha');if(B.dr)p.push('+'+psNb(B.dr)+' Mint’or');
   Object.keys(B.co).forEach(function(k){p.push(B.co[k]+' × '+PS_COFFRES[k].nom)});
   if(B.o.length)p.push(psPl(B.o.length,'objet'));
-  psToast({t:psPl(B.n,'récompense')+' '+(B.n>1?'réclamées':'réclamée'),b:esc(p.join(' · ')),ap:psI('eclat'),ms:3600});
+  // les récompenses se posent l'une après l'autre, vite : l'alpha, les Mint’or, chaque coffre, chaque objet
+  var pile=[];
+  if(B.g)pile.push('<b>+'+psNb(B.g)+'</b> α');
+  if(B.dr)pile.push(psI('drachme')+'<b>+'+psNb(B.dr)+'</b>');
+  Object.keys(B.co).forEach(function(k){pile.push(psCoffreVisuel(k,'xs')+'<b>'+(B.co[k]>1?B.co[k]+' × ':'')+esc(PS_COFFRES[k].nom)+'</b>')});
+  B.o.forEach(function(id){var o=psObjet(id);if(o)pile.push('<i class="ps-rd" style="--c:'+PS_RARE[o.r].c+'"></i><b>'+esc(o.nom)+'</b>')});
+  psToast({t:psPl(B.n,'récompense')+' '+(B.n>1?'réclamées':'réclamée'),b:esc(p.join(' · ')),ap:psI('eclat'),ms:3600+Math.min(8,pile.length)*80,pile:pile});
   var ap=psCalc().N.n;if(ap>av)setTimeout(function(){psToast({t:'Niveau '+ap,b:'Ton alpha t’a fait monter : '+(ap-av>1?(ap-av)+' niveaux':'un niveau')+' de plus.',ap:'<span class="ps-em l-'+psLigue(ap).id+' t-s"><b>'+ap+'</b></span>'})},3700);
 }
 function psAcheterCoffreClic(t,b){
@@ -1177,7 +1345,7 @@ function psFinFermer(commencer){
     psOnglet('saison');window.scrollTo({top:0,behavior:psCalmeU()?'auto':'smooth'});
     var t=document.getElementById('ps-t-saison');if(t)t.focus({preventScroll:true});return;
   }
-  var b=PSU.finAvant;if(b&&b.isConnected&&b!==document.body)b.focus({preventScroll:true});else{var t2=document.getElementById('ps-t-'+PSU.onglet);if(t2)t2.focus({preventScroll:true})}
+  var b=PSU.finAvant;if(b&&b.isConnected&&b!==document.body)b.focus({preventScroll:true});else{var t2=document.getElementById(psTabId());if(t2)t2.focus({preventScroll:true})}
 }
 // « Revoir le bilan » (la ligne de la fin de saison au Grand Livre) : la même feuille, autant de fois qu'on veut.
 function psFinRevoir(sid){var A=psSaisonId(sid), o=document.getElementById('ps-ouv');if(!A||(o&&o.classList.contains('on')))return false;return psFinOuvrir(A)}
@@ -1271,38 +1439,197 @@ function psMajVue(){
   var p=document.getElementById('ps');if(!p)return;
   // Une saisie en cours (rien ici) ou une fenêtre ouverte : on attend.
   var C=psCalc();if(!C)return;
+  // ce qui est à l'écran avant le dessin (chaque tâche, case, travail, palier : fait ou non) — ce qui vient de changer s'anime après
+  var lu=psVuLire();
   var y=window.scrollY, foc=document.activeElement, fid=foc&&foc.id, sel=null;
   // un champ où l'on écrit (la clé, les champs de l'admin) : refait, il reprend aussi son curseur (sinon il revenait au début)
   try{if(foc&&typeof foc.selectionStart==='number')sel=[foc.selectionStart,foc.selectionEnd,foc.selectionDirection||'none']}catch(e){}
   var s=document.getElementById('ps-salle');if(s){var h=psHeroHTML(C);if(s.dataset.h!==h){s.innerHTML=h;s.dataset.h=h}}
   var q=document.getElementById('ps-plq');if(q){var hq=psPlaqueHTML(C);if(q.dataset.h!==hq){q.innerHTML=hq;q.dataset.h=hq}}
-  var t=document.getElementById('ps-tabs');if(t){t.innerHTML=psTabsHTML();psTabsCaler()}
-  var c=document.getElementById('ps-corps');if(c){var hc=psCorpsHTML(C);if(c.dataset.h!==hc){c.innerHTML=hc;c.dataset.h=hc;psPisteCaler(false);psCofApres();psSegCaler()}}
+  psTabsMaj(false);
+  var c=document.getElementById('ps-corps');if(c){var hc=psCorpsHTML(C);if(c.dataset.h!==hc){c.innerHTML=hc;c.dataset.h=hc;psPisteCaler(false);psCofApres();psSegCaler();psIndPoser(document.getElementById('ps-sous'),false);psInfoAppliquer()}}
   psAmbMaj();
   if(typeof pscApres==='function')pscApres();
   psCompteurs(false);
   if(fid){var f=document.getElementById(fid);if(f&&f!==document.activeElement){f.focus({preventScroll:true});if(sel&&f.setSelectionRange)try{f.setSelectionRange(sel[0],sel[1],sel[2])}catch(e){}}}
   if(Math.abs(window.scrollY-y)>2)window.scrollTo(0,y);
+  try{psVuAnimer(lu,C)}catch(e){console.error('pass, animations :',e)}
   // une saison qui se referme pendant que le Pass est à l'écran (minuit) : son bilan, une seule fois
   try{psFinPeutOuvrir()}catch(e){}
 }
-// Les chiffres qui comptent à l'arrivée (le niveau, l'alpha, les Mint’or), et les Mint’or quand ils changent.
+// Les chiffres qui comptent à l'arrivée (l'alpha de la saison) ; ensuite, ce qui change défile (psVuAnimer).
 function psCompteurs(neuf){
-  if(psCalmeU())return;
-  document.querySelectorAll('#ps [data-ps-dr]').forEach(function(el){
-    var v=Number(el.dataset.psDr)||0, av=PSU.drVu;PSU.drVu=v;
-    if(av==null||av===v)return;psCompterEl(el,av,v);
-  });
-  if(!neuf)return;
+  if(psCalmeU()||!neuf)return;
   document.querySelectorAll('#ps .ps-xp [data-ps-n]').forEach(function(el){psCompterEl(el,0,Number(el.dataset.psN)||0)});
 }
-function psCompterEl(el,de,a){
-  var t0=performance.now(),D=900;
-  (function f(t){var k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);el.textContent=psNb(de+(a-de)*e);if(k<1)requestAnimationFrame(f)})(t0);
+// Un nombre qui défile de `de` à `a` (une courbe qui ralentit à l'arrivée, sans dépasser : un solde ne rebondit pas).
+function psCompterEl(el,de,a,D){
+  if(el._psR)cancelAnimationFrame(el._psR);
+  var t0=performance.now();D=D||900;
+  (function f(t){var k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);el.textContent=psNb(Math.round(de+(a-de)*e));if(k<1)el._psR=requestAnimationFrame(f);else el._psR=0})(t0);
+}
+
+/* ═══ LE MOUVEMENT DES RÉCOMPENSES (7 novembre 2026) ═══
+   « Il faut drastiquement améliorer les graphismes et les animations… ça fait très amateur » : au style d'Apple — des ressorts doux
+   et courts, jamais criards ; ni confettis, ni son, ni vibration, ni reflet holographique ; rien en mouvement réduit.
+   · une tâche faite : son rond se remplit, son titre se barre en se dessinant, « +40 α » file vers le solde de l'en-tête (la plaque
+     collée, sinon le pupitre) et le compteur défile jusqu'au nouveau total ;
+   · « Tout réclamer » : les lignes se cochent l'une après l'autre, vite, et ce qui arrive se pose en pastilles une à une ;
+   · les Mint’or gagnés ou dépensés : le compteur défile ;
+   · un niveau gagné : la barre se remplit jusqu'au bout et repart, l'emblème monte et prend son nouveau chiffre, la piste se remplit
+     de niveau en niveau ;
+   · une carte du Codex gagnée : elle se retourne (son dos frappé du taureau, puis sa face), puis rejoint l'album (l'onglet
+     Collection).
+   Tout part d'une comparaison : ce que montrait la page avant un dessin (psVuLire, PSU.vu0) et ce qu'elle montre après. */
+function psVuLire(){
+  var m={};document.querySelectorAll('#ps [data-k]').forEach(function(el){m[el.getAttribute('data-k')]=Number(el.getAttribute('data-f'))||0});return m;
+}
+function psVuNoter(C){
+  C=C||psCalc();if(!C)return;
+  PSU.vu0={g:C.N.g,n:C.N.n,p:C.N.p,dr:Number(C.P.dr)||0,cx:Object.keys((C.P&&C.P.cx)||{})};
+}
+function psVisible(el){if(!el)return false;var r=el.getBoundingClientRect();return r.width>0&&r.height>0&&r.bottom>0&&r.top<window.innerHeight}
+// Où file ce qui arrive : la plaque collée en haut, sinon le pupitre s'il est à l'écran, sinon la capsule du Pass de la barre.
+function psCible(k){
+  var ps=document.getElementById('ps');
+  var L=k==='dr'?['#ps-plq [data-ps-dr]','#ps-salle .ps-k-dr [data-ps-dr]','#cmx-b-pass .ps-chip-t']:['#ps-plq [data-ps-g]','#ps-salle .ps-xp-l [data-ps-n]','#cmx-b-pass .ps-chip-an'];
+  if(!(ps&&ps.classList.contains('colle')))L=L.slice(1);
+  for(var i=0;i<L.length;i++){var el=document.querySelector(L[i]);if(psVisible(el))return el}
+  return null;
+}
+function psVuAnimer(lu,C){
+  var v0=PSU.vu0;psVuNoter(C);var v1=PSU.vu0;
+  if(!v0||psCalmeU()||!document.getElementById('ps'))return;
+  var h=document.documentElement.classList, ouv=h.contains('ps-ouv-on'), now=performance.now();
+  // une ligne qui s'animait et que la page vient de redessiner reprend là où elle en était (--ps-dt), sans repartir du début
+  PSU.anims=PSU.anims||{};
+  Object.keys(PSU.anims).forEach(function(k){var A=PSU.anims[k], dt=now-A.t;if(dt>1500){delete PSU.anims[k];return}
+    var el=document.querySelector('#ps [data-k="'+k+'"]');if(el&&!el.classList.contains('ps-vient')){el.style.setProperty('--ps-i',A.i);el.style.setProperty('--ps-dt',Math.round(dt)+'ms');el.classList.add('ps-vient')}});
+  // 1. ce qui vient de se faire : le rond se remplit, le titre se barre (CSS .ps-vient), l'une après l'autre
+  var neufs=[];
+  document.querySelectorAll('#ps [data-k]').forEach(function(el){var k=el.getAttribute('data-k'), f=Number(el.getAttribute('data-f'))||0;if(k in lu&&f>lu[k]&&psVisible(el))neufs.push(el)});
+  neufs.slice(0,24).forEach(function(el,i){el.style.setProperty('--ps-i',i);el.style.removeProperty('--ps-dt');el.classList.remove('ps-vient');void el.offsetWidth;el.classList.add('ps-vient');PSU.anims[el.getAttribute('data-k')]={t:now,i:i}});
+  // 2. ce qui file vers le solde : l'alpha (les tâches), sinon les Mint’or (la piste, les premiers pas, les succès)
+  var dg=v1.g-v0.g, ddr=v1.dr-v0.dr, quoi=dg>0?'g':ddr>0?'dr':'', cible=quoi?psCible(quoi):null, arr=0;
+  if(cible&&neufs.length&&!ouv){
+    neufs.slice(0,6).forEach(function(el,i){
+      var src=el.querySelector('.ps-rk-r .ps-gl,.ps-rk-r,.ps-df-r,.ps-rc-ap,.ps-suc-t')||el;
+      var g=el.querySelector('.ps-rk-r .ps-gl b');
+      var lib=quoi==='g'?(g?g.textContent:(i?'':'+'+psNb(dg)))+' α':'+'+psNb(i?0:ddr)+' Mint’or';
+      if(quoi==='dr'&&i)lib='';
+      arr=Math.max(arr,psVoler(src,cible,140+i*90,lib,quoi));
+    });
+  }
+  // 3. les compteurs défilent jusqu'au nouveau total (quand ce qui file arrive)
+  var t=arr||0;
+  if(dg)['#ps-plq [data-ps-g]','#ps-salle .ps-xp-l [data-ps-n]'].forEach(function(s){var el=document.querySelector(s);if(el)psRouler(el,v0.g,v1.g,t)});
+  if(ddr)document.querySelectorAll('#ps [data-ps-dr]').forEach(function(el){psRouler(el,v0.dr,v1.dr,quoi==='dr'?t:(t?t+120:0))});
+  // 4. un niveau gagné
+  if(v1.n>v0.n)setTimeout(function(){psNiveauMonte(v0,v1)},t?t+80:60);
+  // 5. les cartes du Codex gagnées (pas pendant l'ouverture d'un coffre ni la fiche d'une carte : elles la montrent déjà)
+  var nv=v1.cx.filter(function(id){return v0.cx.indexOf(id)<0});
+  if(nv.length&&!ouv&&!h.contains('pcd-on')&&!h.contains('ps-fin-on'))setTimeout(function(){psCartesReveler(nv)},t?t+200:180);
+}
+// Un nombre qui défile, quand ce qui file l'atteint ; il se gonfle un instant à l'arrivée (un ressort d'Apple).
+function psRouler(el,de,a,delai){
+  if(!el||de===a)return;
+  el.textContent=psNb(de);
+  setTimeout(function(){
+    if(!el.isConnected)return;
+    psCompterEl(el,de,a,Math.min(1100,520+Math.abs(a-de)*.6));
+    el.classList.remove('ps-recoit');void el.offsetWidth;el.classList.add('ps-recoit');
+  },delai||0);
+}
+// Une pastille (« +40 α ») qui file d'une ligne vers le solde, en arc ; rend l'instant de son arrivée (ms).
+function psVoler(src,cible,delai,lib,quoi){
+  if(!lib||!src||!cible||typeof src.getBoundingClientRect!=='function')return 0;
+  var a=src.getBoundingClientRect(), b=cible.getBoundingClientRect();
+  var v=document.createElement('span');v.className='ps-vol'+(quoi==='dr'?' dr':'');v.setAttribute('aria-hidden','true');v.setAttribute('data-casse','non');v.setAttribute('data-lx','non');
+  v.innerHTML=quoi==='dr'?psI('drachme')+'<b>'+esc(lib.replace(/ Mint’or$/,''))+'</b>':'<b>'+esc(lib.replace(/ α$/,''))+'</b> α';
+  document.body.appendChild(v);
+  var w=v.offsetWidth, hh=v.offsetHeight, x0=a.left+a.width/2-w/2, y0=a.top+a.height/2-hh/2, dx=b.left+b.width/2-w/2-x0, dy=b.top+b.height/2-hh/2-y0;
+  v.style.left=x0+'px';v.style.top=y0+'px';
+  var D=Math.round(560+Math.min(260,Math.hypot(dx,dy)*.25));
+  if(typeof v.animate!=='function'){v.remove();return 0}
+  var an=v.animate([
+    {transform:'translate(0,0) scale(.6)',opacity:0},
+    {transform:'translate(0,-10px) scale(1.08)',opacity:1,offset:.16},
+    {transform:'translate('+dx*.45+'px,'+(dy*.45-36)+'px) scale(.92)',opacity:1,offset:.55},
+    {transform:'translate('+dx+'px,'+dy+'px) scale(.5)',opacity:.15}
+  ],{duration:D,delay:delai,easing:'cubic-bezier(.45,.05,.25,1)',fill:'both'});
+  an.onfinish=function(){v.remove()};
+  setTimeout(function(){if(v.isConnected)v.remove()},delai+D+400);
+  return delai+D;
+}
+// Un niveau gagné : la barre va au bout puis repart du début vers le nouvel alpha, l'emblème monte et prend son nouveau chiffre ; sur
+// la piste, l'épine se remplit de niveau en niveau jusqu'au tien, qui s'allume.
+function psNiveauMonte(v0,v1){
+  if(psCalmeU()||!document.getElementById('ps'))return;
+  ['#ps-salle .ps-xp-p>i','#ps-plq .ps-plq-xp>i'].forEach(function(s){var el=document.querySelector(s);if(!el||typeof el.animate!=='function')return;
+    var p0=Math.max(0,Math.min(1,v0.p)), p1=Math.max(0,Math.min(1,v1.p));
+    el.animate([{transform:'scaleX('+Math.max(.02,p0/Math.max(.02,p1))+')'},{transform:'scaleX('+(1/Math.max(.02,p1))+')',offset:.42},{transform:'scaleX(0)',offset:.43},{transform:'scaleX(1)'}],
+      {duration:1150,easing:'cubic-bezier(.3,.7,.2,1)'});
+  });
+  document.querySelectorAll('#ps-salle .ps-niv .ps-em, #ps-salle .ps-niv h2 [data-ps-n]').forEach(function(el){
+    el.classList.remove('ps-monte');void el.offsetWidth;el.classList.add('ps-monte');
+  });
+  var pi=document.getElementById('ps-piste');
+  if(pi){
+    var L=[];for(var n=Math.max(1,v0.n);n<=v1.n;n++){var c=pi.querySelector('.ps-col[data-n="'+n+'"]');if(c)L.push(c)}
+    L.forEach(function(c,i){c.style.setProperty('--ps-i',i);c.classList.remove('ps-monte');void c.offsetWidth;c.classList.add('ps-monte')});
+    if(psVisible(pi))psPisteCaler(true,true);
+  }
+  // le message (« Tout réclamer » a le sien, après ce qu'il pose)
+  // (le message d'une tâche ou d'un défi d'abord : celui du niveau attend qu'il s'en aille)
+  if(Date.now()-(PSU.toutT||0)>6000){var Lg=psLigue(v1.n), t0=Date.now();
+    (function dire(){var el=document.getElementById('ps-toast');
+      if(el&&el.classList.contains('on')&&Date.now()-t0<6000){setTimeout(dire,300);return}
+      psToast({t:'Niveau '+v1.n,b:esc((v1.n-v0.n>1?(v1.n-v0.n)+' niveaux de plus':'Un niveau de plus')+' · ligue '+Lg.nom+(Lg.id!==psLigue(v0.n).id?' : nouvelle ligue':'')),ap:'<span class="ps-em l-'+Lg.id+' t-s"><b>'+v1.n+'</b></span>'})})();
+  }
+}
+/* Une carte du Codex gagnée : elle se retourne au milieu de l'écran, puis file vers l'onglet Collection (l'album). Rien ne s'arrête :
+   la carte ne prend pas la main (elle ne se touche pas), un lecteur d'écran l'entend ; trois au plus d'affilée, puis un message. */
+function psCartesReveler(ids){
+  if(psCalmeU()||typeof pcdCarte!=='function')return;
+  PSU.rvFile=(PSU.rvFile||[]).concat(ids.filter(function(id){return pcdCarte(id)}));
+  if(!PSU.rvEn)psCarteSuivante();
+}
+function psCarteSuivante(){
+  var F=PSU.rvFile||[];
+  if(!F.length||!document.getElementById('ps')){PSU.rvEn=0;PSU.rvFile=[];PSU.rvN=0;return}
+  if((PSU.rvN||0)>=3){var n=F.length;PSU.rvFile=[];PSU.rvEn=0;PSU.rvN=0;psToast({t:n>1?n+' autres cartes dans ton Codex':'Une autre carte dans ton Codex',b:'Elles t’attendent dans la Collection.',ap:psI('collection')});return}
+  var id=F.shift(), c=pcdCarte(id);PSU.rvEn=1;PSU.rvN=(PSU.rvN||0)+1;
+  var R=pcdRare(c), ov=document.createElement('div');ov.className='ps-rv r-'+c.rk;ov.setAttribute('aria-hidden','true');ov.setAttribute('data-casse','non');ov.setAttribute('data-lx','non');
+  ov.innerHTML='<div class="ps-rv-c" style="--c:'+R.c+'">'
+    +'<div class="ps-rv-dos"><span class="ps-rv-sceau"><svg viewBox="0 0 120 120"><use href="#jd-seal"/></svg></span><b>Le Codex</b></div>'
+    +'<div class="ps-rv-face">'+pcdMedHTML(c,'rv')+'<span class="ps-cr"><i class="ps-rd" style="--c:'+R.c+'"></i>'+esc(R.nom)+'</span><b>'+esc(c.nom)+'</b><em>'+esc(c.sous)+'</em></div>'
+  +'</div>';
+  document.body.appendChild(ov);
+  var sr=document.getElementById('ps-rv-sr');
+  if(!sr){sr=document.createElement('div');sr.id='ps-rv-sr';sr.className='cm-sr';sr.setAttribute('role','status');sr.setAttribute('aria-live','polite');document.body.appendChild(sr)}
+  sr.textContent='Nouvelle carte dans ton Codex : '+c.nom+', '+R.nom+'.';
+  var carte=ov.firstChild;
+  // l'entrée et le retournement (CSS) ; la plus rare se tient un peu plus longtemps
+  requestAnimationFrame(function(){ov.classList.add('on')});
+  var tien=1500+R.rang*90;
+  setTimeout(function(){
+    // vers l'onglet Collection (l'album), en se faisant toute petite
+    var tab=document.getElementById('ps-t-collection'), r=carte.getBoundingClientRect(), b=tab&&psVisible(tab)?tab.getBoundingClientRect():null;
+    var dx=b?b.left+b.width/2-(r.left+r.width/2):0, dy=b?b.top+b.height/2-(r.top+r.height/2):-80;
+    if(typeof carte.animate==='function'){
+      carte.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:'translate('+dx+'px,'+dy+'px) scale(.1)',opacity:.1}],{duration:520,easing:'cubic-bezier(.55,0,.75,.2)',fill:'forwards'});
+      ov.animate([{opacity:1},{opacity:0}],{duration:520,fill:'forwards'});
+    }
+    setTimeout(function(){
+      ov.remove();
+      if(tab&&tab.isConnected){tab.classList.remove('ps-recoit');void tab.offsetWidth;tab.classList.add('ps-recoit')}
+      setTimeout(psCarteSuivante,140);
+    },530);
+  },tien);
 }
 function psTicDemarrer(){if(PSU.tic)return;PSU.tic=setInterval(psTicMaj,1000)}
 function psTicMaj(){
-  if(typeof currentView==='undefined'||currentView!=='commu'||soc.onglet!=='pass'||!document.getElementById('ps')){clearInterval(PSU.tic);PSU.tic=0;psCofQuitter();return}
+  if(typeof currentView==='undefined'||currentView!=='commu'||soc.onglet!=='pass'||!document.getElementById('ps')){clearInterval(PSU.tic);PSU.tic=0;psCofQuitter();document.documentElement.classList.remove('ps-ici');return}
   document.querySelectorAll('#ps time[data-ps-fin]').forEach(function(el){var k=el.dataset.psFin;if(k==='saison')return;el.textContent=psRebours(k)});
   // minuit : les défis et la vitrine changent
   if(PSU.jour&&PSU.jour!==psAuj()){PSU.jour=psAuj();PS.memo=null;psMajVue()}PSU.jour=psAuj();
@@ -1323,7 +1650,9 @@ function psChipMaj(){
 function psTabBadge(){
   var b=document.querySelector('#cm-tabs button[data-t="pass"]');if(!b||!psPeut())return;
   var R=psAReclamer(), em=b.querySelector('.cm-tab-n');
-  if(em){em.textContent=R.n?(R.n>9?'9+':String(R.n)):'';em.hidden=!R.n}
+  // le Pass ouvert : sa pastille se tait (ses onglets et « Tout réclamer » le disent déjà ; elles ne s'empilent pas)
+  var ici=typeof soc!=='undefined'&&soc.onglet==='pass';
+  if(em){em.textContent=R.n?(R.n>9?'9+':String(R.n)):'';em.hidden=!R.n||ici}
   b.setAttribute('aria-label','Minotor Pass'+(R.n?', '+psPl(R.n,'récompense')+' à réclamer':''));
 }
 

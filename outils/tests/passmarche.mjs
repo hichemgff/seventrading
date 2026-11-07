@@ -274,10 +274,14 @@ await p.evaluate(()=>{const now=Date.now(), of=(id,de,dps,lid,o,px)=>{__db['marc
   of('of-u2','u2','Eyniss','moi-sans','b-sable',250);of('of-u4','u4','LeaScalp','moi-sans','b-sable',200);
   const km=Object.keys(psEtat().mk).find(k=>psEtat().mk[k].o==='k-marbre');of('of-u7','u7','Yasmine_F',km,'k-marbre',1200)});
 await regler();
-R=await p.evaluate(()=>{const L=notifEtat(getUserData()).liste.filter(y=>y.quoi==='mk-offre');const x=L.find(y=>y.oid==='of-u2');const C=x&&ntfContenu(x);
-  return {n:L.length,b:C&&C.b.replace(/<[^>]+>/g,''),badge:psmBadge(),tab:(document.querySelector('#ps-t-agora .ps-tn')||{}).textContent,lab:(document.getElementById('ps-t-agora')||{}).getAttribute('aria-label')}});
+// les cinq onglets (7 novembre 2026) : les offres font la pastille de la Boutique (une seule par onglet, avec les coffres à ouvrir)
+const ong0=await p.evaluate(()=>PSU.onglet);await p.evaluate(()=>psOnglet('saison'));await p.waitForTimeout(300);
+R=await p.evaluate(()=>{const L=notifEtat(getUserData()).liste.filter(y=>y.quoi==='mk-offre');const x=L.find(y=>y.oid==='of-u2');const C=x&&ntfContenu(x);const n=psBadges(), t=n.agora+n.coffres;
+  return {n:L.length,b:C&&C.b.replace(/<[^>]+>/g,''),badge:psmBadge(),att:t>9?'9+':String(t),tab:(document.querySelector('#ps-t-boutique .ps-tn')||{}).textContent,
+    nb:document.querySelectorAll('#ps-t-boutique .ps-tn').length,lab:(document.getElementById('ps-t-boutique')||{}).getAttribute('aria-label')}});
+await p.evaluate(o=>psOnglet(o),ong0);await p.waitForTimeout(300);
 ok(R.n===3&&/Eyniss propose 250 Mint’or pour Crète 3000/.test(sp(R.b)),'les offres reçues se disent une fois : « Nouvelle offre · Eyniss propose 250 Mint’or pour Crète 3000 »');
-ok(R.badge>=3&&R.tab===String(R.badge)&&/offres à voir/.test(R.lab||''),'la pastille de l’onglet Néo-Agora ('+R.tab+' · '+R.lab+')');
+ok(R.badge>=3&&R.nb===1&&R.tab===R.att&&new RegExp(R.badge+' offres à voir').test(R.lab||''),'la pastille de l’onglet Boutique, une seule ('+R.tab+' · '+R.lab+')');
 await regler();R=await p.evaluate(()=>notifEtat(getUserData()).liste.filter(y=>y.quoi==='mk-offre').length);
 ok(R===3,'relire ne les redit pas (P.mkVu)');
 await page('offres');

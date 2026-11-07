@@ -27,7 +27,11 @@ wow ». Déployé directement (sans aperçu). Rien n'a changé dans les rubrique
   prend la main, `cmxPublier`), le plein écran du navigateur (`cmxPleinEcran`) et **Quitter** (× ; Échap). Les pastilles des
   nouveautés au rouge des badges d'Apple (`cmxBadges` : `notifNonLues`, `cmmNonLus`). **Au téléphone** (900 px et moins,
   `cmxTel`) : les rubriques dans **la barre d'onglets flottante d'iOS 26** en bas (`#cmx-onglets`, une capsule de verre qui se
-  fait petite quand on descend, `cmx-mini`, et revient quand on remonte). **Le pupitre** `#cm-seuil` ne reste qu'au Fil (sans
+  fait petite quand on descend, `cmx-mini`, et revient quand on remonte). Depuis le 7 novembre 2026 (captures du Minotor Pass au
+  téléphone, note `communaute-pass-6`) : **le bas de l'écran s'efface sous elle** (`#cmx-fondu`, le bord de défilement d'iOS 26 : plus
+  rien de lisible à moitié dessous), son verre plus dense, **les sept noms entiers** (10 px ; 9,5 px et la capsule plus près des bords à
+  374 px et moins — « Comparer » était « Comp… ») et **le pouce de la rubrique qui suit la capsule** quand elle change de taille
+  (`cmxPilSuivre` ; petite, il restait sous la rubrique voisine). **Le pupitre** `#cm-seuil` ne reste qu'au Fil (sans
   son titre : la barre le dit) ; chaque rubrique garde sa place dans la page (`CMX.scroll`) et toucher la rubrique choisie
   remonte en haut (comme sur iPhone). **L'entrée** : depuis le menu, l'app s'ouvre comme sur iPhone (une View Transition qui
   part de l'entrée du menu, `cmxVT('ouvre')` : un rectangle arrondi qui grandit jusqu'à l'écran ; si le navigateur n'a pas

@@ -187,7 +187,7 @@ ok(e.h==='#communaute/minotor-pass/coffres'&&e.t==='Communauté, le Minotor Pass
 await ev(()=>psOnglet('collection'),700);e=await E();
 ok(e.h==='#communaute/minotor-pass/tresor'&&e.t==='Communauté, le Minotor Pass, le trésor — Minotor Trading','le trésor du Pass : '+e.h);
 await retour();e=await E();
-ok(e.h==='#communaute/minotor-pass/coffres'&&await p.evaluate(()=>PSU.onglet==='coffres'&&!!document.querySelector('#ps-t-coffres[aria-selected="true"]')),'retour : les coffres ('+e.h+')');
+ok(e.h==='#communaute/minotor-pass/coffres'&&await p.evaluate(()=>PSU.onglet==='coffres'&&!!document.querySelector('#ps-s-coffres[aria-selected="true"]')),'retour : les coffres ('+e.h+')');
 await retour();e=await E();
 ok(e.h==='#communaute/minotor-pass'&&await p.evaluate(()=>PSU.onglet==='saison'&&!!document.querySelector('#ps-t-saison[aria-selected="true"]')),'retour : la saison ('+e.h+')');
 await avance();e=await E();
@@ -267,7 +267,7 @@ await taper('#communaute/minotor-pass/coffres');
 await p.reload();await att(900);
 await p.waitForFunction(()=>{const o=document.getElementById('boot-overlay');return !o||o.classList.contains('hidden')},null,{timeout:16000}).catch(()=>{});
 await connecter();await att(900);e=await E();
-ok(e.v==='view-commu'&&e.h==='#communaute/minotor-pass/coffres'&&await p.evaluate(()=>soc.onglet==='pass'&&PSU.onglet==='coffres'&&!!document.querySelector('#ps-t-coffres[aria-selected="true"]')),'rechargé : le Pass rouvre ses coffres ('+e.h+')');
+ok(e.v==='view-commu'&&e.h==='#communaute/minotor-pass/coffres'&&await p.evaluate(()=>soc.onglet==='pass'&&PSU.onglet==='coffres'&&!!document.querySelector('#ps-s-coffres[aria-selected="true"]')),'rechargé : le Pass rouvre ses coffres ('+e.h+')');
 // …et le marché des traders, sur sa page.
 if(await p.evaluate(()=>typeof psmPage==='function')){
   await taper('#communaute/minotor-pass/agora/marche');

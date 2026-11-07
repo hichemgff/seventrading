@@ -41,11 +41,12 @@ travaux, les insignes du Classement, la fin de saison — **tout reste**, rien n
 - **Les saisons** gardent leurs noms ; la septième de la rotation, « L'Oracle de Delphes », devient **« La Pythie quantique »**
   (l'Oracle de Delphes est désormais celui de chaque jour). « L'Odyssée orbitale » (S3) reste : il n'y a plus de conflit.
 
-## Les onglets : onze
+## Les onglets : onze pages, rangées en cinq onglets depuis le soir du 7 novembre
 
 Saison · Défis · **Quêtes** · **Oracle** · **Codex** · Coffres · Néo-Agora · Trésor · Ma carte · Succès · Grand Livre
-(`PS_ONGLETS`). Ils tiennent à 1 440 px ; plus étroit, la barre défile (`psTabsCaler`). Les pastilles : l'Oracle compte les
-questions du jour pas encore répondues, le Codex les cartes arrivées pas encore vues (`psTabsHTML`, `aria-label` adaptés).
+(`PS_ONGLETS`, les pages). **Depuis la partie 6** (`communaute-pass-6`) : cinq onglets — Saison · Défis (Tâches · Quêtes · Oracle) ·
+Collection (Codex · Trésor) · Boutique (Coffres · Néo-Agora) · Profil (Ma carte · Succès · Grand Livre) — et une seule pastille par
+onglet, seulement quand un geste attend (plus de compteur des questions de l'Oracle ni des cartes pas encore vues).
 
 ## « Aujourd'hui dans le Minotor Pass » (en tête de la Saison, `psHubHTML` de `pass.js`)
 
