@@ -10,7 +10,7 @@
    · le couvercle saute : une colonne de lumière à la couleur de la rareté, une onde au sol, l'éclat (bloom), une
      poussière de lumière qui s'élève ; Divin et Primordial ajoutent des rayons qui tournent et la caméra qui tourne ;
    · une relique de cristal sort du coffre, monte, éclate : la carte de l'objet (le HTML de toujours) prend sa place ;
-   · un doublon : des pièces Δ jaillissent (l'objet se change en deltas).
+   · un doublon : des pièces Δ jaillissent (l'objet se change en Mint’or).
    Ni confettis, ni son. Un clic passe au résultat ; Échap ferme. Sans WebGL, sans three (hors ligne) ou en mouvement réduit :
    l'ouverture d'avant, en CSS (pass.js).
    ══════════════════════════════════════════════════════════════════════ */

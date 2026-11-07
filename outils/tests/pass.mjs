@@ -25,7 +25,7 @@
 // forcée (rien ne se perd) et sa feuille « La saison 1 se referme ».
 // Depuis le 7 novembre 2026, le Pass s'appelle « Minotor Pass » (minotorpass.mjs vérifie le nouveau nom, le tableau des tâches, les
 // quêtes, l'Oracle, le Codex) ; ici, les tâches qui se cochent toutes seules sont coupées (window.JD_TACHES_AUTO = false) : les comptes
-// d'alpha, de deltas et de coffres de ce test restent ceux qu'il réclame lui-même. Le tableau a 6 tâches du jour, 5 de la semaine.
+// d'alpha, de Mint’or et de coffres de ce test restent ceux qu'il réclame lui-même. Le tableau a 6 tâches du jour, 5 de la semaine.
 //   node pass.mjs [largeur hauteur]   (1440 900 ; aussi 390 844 ; JD_CLAIR=1 : en clair ; JD_SANS3D=1 : le coffre s'ouvre sans la 3D)
 import {ouvrir,empireGros,S} from './base.mjs';
 import {communaute} from './sfmock.mjs';
@@ -61,7 +61,7 @@ const controle=async(nom)=>{
 let R=await p.evaluate(()=>{const c=document.getElementById('cmx-b-pass'), t=document.querySelector('#cm-tabs button[data-t="pass"]');
   return {chip:!!c,chipLab:c&&c.getAttribute('aria-label'),chipTxt:c&&c.textContent,tab:!!t,tabLab:t&&t.getAttribute('aria-label'),rec:psAReclamer().n}});
 ok(R.tab,'l’onglet « Minotor Pass » est dans les rubriques de la Communauté');
-if(!mobile)ok(R.chip&&/niveau 11, ligue Argent, 200 deltas, \d+ récompenses à réclamer/.test(R.chipLab||''),'la capsule de la barre : ton niveau et tes deltas ('+R.chipLab+')');
+if(!mobile)ok(R.chip&&/niveau 11, ligue Argent, 200 Mint’or, \d+ récompenses à réclamer/.test(R.chipLab||''),'la capsule de la barre : ton niveau et tes Mint’or ('+R.chipLab+')');
 ok(new RegExp(R.rec+' récompenses à réclamer').test(R.tabLab||''),'l’onglet dit ce qui attend ('+R.tabLab+')');
 if(!mobile){await p.click('#cmx-b-pass');}else{await p.evaluate(()=>psOuvrir())}
 await p.waitForTimeout(1600);
@@ -80,7 +80,7 @@ ok(R.g===1690,'l’alpha de la saison : 1 690 ('+R.g+')');
 ok(R.n===11&&R.l==='argent'&&/Niveau 11/.test(R.h2),'niveau 11, ligue Argent');
 ok(/Ligue Argent · ligue Or au niveau 25/.test(R.lg),'la ligue et la suivante ('+R.lg+')');
 ok(+R.xp===Math.round((1690-1640)/(1848-1640)*100),'la barre vers le niveau 12 ('+R.xp+' %)');
-ok(R.fils===16&&R.dr===200,'16 fils d’Ariane, 200 deltas de bienvenue');
+ok(R.fils===16&&R.dr===200,'16 fils d’Ariane, 200 Mint’or de bienvenue');
 // La saison en grand (31 octobre 2026) : « encore N jours » et la date de fin — jamais un compte à rebours ; la voie d'Ariane
 // ouverte jusqu'au niveau que tes bilans permettent ; « Tout réclamer » dit que rien ne se perd.
 R=await p.evaluate(()=>{const t=document.querySelector('#ps .ps-sur-s time'), a=document.querySelector('#ps .ps-ar'), b=document.querySelector('#ps .ps-rec .ps-or');
@@ -142,7 +142,7 @@ ok(R.seuils.length===89&&R.seuils[0]===12&&R.seuils.indexOf(11)<0,'un seuil sous
 ok(R.ici===40&&R.passe,'le niveau atteint : un anneau de 40 px ; ceux d’avant, cochés');
 ok(R.lc==='bronze,argent,or,platine,diamant,minotaure','chaque niveau à la couleur de sa ligue (9, 10, 30, 50, 70, 90 : '+R.lc+')');
 ok(R.ap===(mobile?80:104)&&R.apb===(mobile?62:76),'les aperçus en grand : '+R.ap+' px sur la voie du trader, '+R.apb+' px sur celle d’Ariane');
-ok(R.k==='Coffre,Deltas,Cadre,Coffre'&&R.kb==='Coffre','le genre de chaque récompense ('+R.k+' · '+R.kb+')');
+ok(R.k==='Coffre,Mint’or,Cadre,Coffre'&&R.kb==='Coffre','le genre de chaque récompense ('+R.k+' · '+R.kb+')');
 ok(mobile?(R.alA===null&&R.alB===null):(R.alA&&R.alB),mobile?'au téléphone, les étiquettes des voies laissent leur place':'les étiquettes des deux voies alignées sur leurs cartes');
 ok(R.visuel,'le visuel d’un coffre passe par psCoffreVisuel (le dessin, ou son portrait en 3D)');
 // La récolte d'alpha (l'« Aura Farm » de Lucid) : les trois défis du jour, puis deux premiers pas qui restent.
@@ -153,9 +153,9 @@ R=await p.evaluate(()=>{const L=[...document.querySelectorAll('#ps .ps-sec-rk .p
     note:(document.querySelector('#ps .ps-rk-note')||{}).textContent}});
 ok(R.n>=7&&R.n<=9&&R.t.slice(0,6).join('|')===R.j.join('|'),'ta récolte d’alpha : les six tâches du jour ('+R.t.slice(0,6).join(' · ')+')');
 ok(R.t[6]==='La moisson du jour'&&R.t.slice(7).every(t=>R.pp.indexOf(t)>=0)&&R.n-7<=2,'la moisson du jour, puis deux premiers pas qui restent ('+R.t.slice(7).join(' · ')+')');
-ok(R.st.every(s=>/^(Fait · ajouté à ton alpha|Fait · à réclamer|Fait · tes deltas sont arrivés|À faire|Pas encore|\d+ \/ \d+|\d+ sur \d+ tâches.*|Reçue.*)$/.test(s))&&R.gestes.every(g=>/^(Réclamer|Y aller|)$/.test(g.trim())),'chaque ligne dit où elle en est et son geste ('+R.st.join(' · ')+')');
+ok(R.st.every(s=>/^(Fait · ajouté à ton alpha|Fait · à réclamer|Fait · tes Mint’or sont arrivés|À faire|Pas encore|\d+ \/ \d+|\d+ sur \d+ tâches.*|Reçue.*)$/.test(s))&&R.gestes.every(g=>/^(Réclamer|Y aller|)$/.test(g.trim())),'chaque ligne dit où elle en est et son geste ('+R.st.join(' · ')+')');
 ok(R.rond&&R.pied&&/compte quand tu ouvres l’app/.test(R.note||''),'le rond coché d’une tâche faite, « Tout le tableau des tâches », la note');
-// (un premier pas : ses deltas ; une tâche faite se coche d'elle-même quand l'auto n'est pas coupée — minotorpass.mjs)
+// (un premier pas : ses Mint’or ; une tâche faite se coche d'elle-même quand l'auto n'est pas coupée — minotorpass.mjs)
 const rk=await p.evaluate(()=>{const T=PS_PP.map(x=>x.t), b=[...document.querySelectorAll('#ps .ps-rk-l .ps-recl')].find(x=>T.indexOf(x.closest('.ps-rk').querySelector('.ps-rk-t b').textContent)>=0);if(!b)return null;
   b.id='rk-essai';const li=b.closest('.ps-rk');return {t:li.querySelector('.ps-rk-t b').textContent,dr:psCalc().P.dr}});
 if(rk){await p.click('#rk-essai');await p.waitForTimeout(500);
@@ -196,7 +196,7 @@ ok(R.pH===(mobile?44:48)&&R.uneLigne&&R.sw<=0,'la plaque tient sur une ligne de 
 ok(R.ors===1&&R.orPlq,'une seule capsule d’or à l’écran : « Tout réclamer » de la plaque');
 ok(new RegExp('^Tout réclamer : '+R.n+' récompenses$').test(R.tout||''),'« '+R.tout+' »');
 ok(R.lv==='Niveau 11, ligue Argent'&&/^1\s690 alpha · niveau 12 dans 158$/.test(R.xp||''),'ton niveau, ta ligue, l’alpha vers le niveau suivant ('+R.xp+')');
-ok(+String(R.dr).replace(/\s/g,'')===R.P,'tes deltas ('+R.dr+')');
+ok(+String(R.dr).replace(/\s/g,'')===R.P,'tes Mint’or ('+R.dr+')');
 if(mobile)ok(!R.psVis&&!R.fin&&R.toutW===40,'au téléphone : ni pseudo ni date, « Tout réclamer » en rond de 40 px');
 else ok(R.psVis&&R.ps==='TomJedusor'&&/^Saison 1 · jusqu’au 31 janv\. 2027$/.test(R.fin),'ton pseudo et la fin de la saison (« '+R.fin+' », une date, jamais un décompte)');
 await shot('colle');
@@ -262,9 +262,9 @@ ok(R.b&&R.fait&&t0.tr===1,'un travail fait : « Réclamer » (compté avec les d
 await p.click('#ps .ps-trv[data-tr="tr-argonaute"] .ps-recl');await p.waitForTimeout(600);
 R=await p.evaluate(()=>{const C=psCalc(), s=psSai(C.P,C.S);return {g:C.g,dr:C.P.dr,tr:s.tr.slice(),n:psAReclamer().tr,etat:(document.querySelector('#ps .ps-trv[data-tr="tr-argonaute"] .ps-cs')||{}).textContent,
   toast:(document.querySelector('#ps-toast.on')||{}).textContent,tx:psTxLib(C.P.tx[0]),foc:!!(document.activeElement&&document.activeElement.closest('#ps'))}});
-ok(R.g===t0.g+600&&R.dr===t0.dr+300&&R.tr.indexOf('tr-argonaute')>=0,'réclamé : +600 alpha à la saison, +300 deltas ('+t0.g+' → '+R.g+')');
+ok(R.g===t0.g+600&&R.dr===t0.dr+300&&R.tr.indexOf('tr-argonaute')>=0,'réclamé : +600 alpha à la saison, +300 Mint’or ('+t0.g+' → '+R.g+')');
 ok(/Réclamé/.test(R.etat||'')&&/Travail de la saison/.test(R.toast||'')&&R.tx==='Travail de la saison : L’Argonaute'&&R.n===0&&R.foc,'la ligne dit « Réclamé », un message et le Grand Livre aussi, le focus reste dans le Pass');
-// Les douze faits : le treizième (le titre Primordial et 1 500 deltas) ; « Tout réclamer » reprend les travaux.
+// Les douze faits : le treizième (le titre Primordial et 1 500 Mint’or) ; « Tout réclamer » reprend les travaux.
 R=await p.evaluate(()=>{const C=psCalc(), P=C.P, s=psSai(P,C.S), j=psDec(C.S.de,2);
   P.j[j]=Object.assign({},P.j[j],{dsc:40,eq:30,dp:20,vis:60,pub:15,com:60,lk:200,nt:30});Object.assign(s,{co:15,mk:3,dj:60,sw:8});PS.ver++;PS.memo=null;
   const L=psTravaux();return {faits:L.filter(e=>e.fait).length,t13:L[12].fait&&!L[12].pris,a:psAReclamer().tr}});
@@ -476,7 +476,7 @@ for(const t of cofs){
   ok(R.tot===100&&R.ok1&&R.nRar===R.nTir,t+' : les chances de chaque rareté font 100 %');
   ok(R.par.length===R.nTir&&R.par.every(x=>x.n===x.pool&&x.meme&&Math.abs(x.somme-x.tir)<1e-9&&x.txt&&x.aToi),t+' : chaque objet possible, sa chance (celle du tirage : '+R.par.map(x=>x.r+' '+x.n+' × '+(x.tir/x.pool).toFixed(2)).join(', ')+'), « À toi » coché');
 }
-ok(R.note==='Un objet que tu as déjà se change en deltas (40 % de son prix).','la note du doublon');
+ok(R.note==='Un objet que tu as déjà se change en Mint’or (40 % de son prix).','la note du doublon');
 // le tirage lit la même liste : un hasard figé à 0 donne la première rareté et le premier objet de sa liste
 R=await p.evaluate(()=>{const f=window.psHasard, P=psCalc().P;P.co.minotaure=(Number(P.co.minotaure)||0)+1;window.psHasard=()=>0;let r;try{r=psCoffreOuvrir('minotaure')}finally{window.psHasard=f}
   return {o:r&&r.o,r:r&&r.r,att:psCoffrePool('rare')[0]}});
@@ -552,7 +552,7 @@ ok(R.vite&&R.on&&R.an==='ps3-obj-v','un clic passe au résultat, la fenêtre res
 await p.waitForTimeout(1600);
 R=await p.evaluate(()=>({t:document.getElementById('ps-ouv-t').textContent,p:document.querySelector('#ps-ouv p').textContent,foc:document.activeElement&&document.activeElement.closest&&!!document.activeElement.closest('#ps-ouv'),
   inv:Object.keys(psCalc().P.inv).length,dr:psCalc().P.dr,vif:(document.getElementById('ps-vif')||{}).textContent}));
-ok(R.t&&(R.inv===inv0+1||R.dr>dr1),'le coffre donne un objet, ou des deltas pour un doublon ('+R.t+' · '+R.p+')');
+ok(R.t&&(R.inv===inv0+1||R.dr>dr1),'le coffre donne un objet, ou des Mint’or pour un doublon ('+R.t+' · '+R.p+')');
 ok(await p.evaluate(c=>psSai(psCalc().P).co===c+1,co0),'le coffre ouvert compte dans la saison (psSai : '+(co0+1)+')');
 ok(R.foc,'le focus est dans la fenêtre');
 ok(/ouvert : /.test(R.vif||''),'un lecteur d’écran l’entend ('+R.vif+')');
@@ -564,12 +564,12 @@ await p.keyboard.press('Escape');await p.waitForTimeout(400);
 R=await p.evaluate(()=>({on:document.getElementById('ps-ouv').classList.contains('on'),fig:document.documentElement.classList.contains('ps-ouv-on'),foc:document.activeElement&&(document.activeElement.className||'')}));
 ok(!R.on&&!R.fig,'Échap ferme la fenêtre');
 ok(await p.evaluate(()=>!PS3.S&&!PS3.raf&&!document.querySelector('canvas.ps3-cv')),'la scène 3D s’arrête et quitte la page');
-// acheter un coffre d'Hermès (300 deltas)
+// acheter un coffre d'Hermès (300 Mint’or)
 const dr2=await p.evaluate(()=>psCalc().P.dr), cb=await p.evaluate(()=>psCalc().P.co.bronze||0);
 if(dr2>=300){await p.evaluate(()=>{psCofChoisir('bronze');document.getElementById('ps-cofd-ach').click()});
   await p.waitForTimeout(500);
   R=await p.evaluate(()=>({dr:psCalc().P.dr,co:psCalc().P.co.bronze||0}));
-  ok(R.dr===dr2-300&&R.co===cb+1,'acheter un coffre d’Hermès : −300 deltas, un coffre de plus');}
+  ok(R.dr===dr2-300&&R.co===cb+1,'acheter un coffre d’Hermès : −300 Mint’or, un coffre de plus');}
 await controle('les coffres');
 // les portraits dans la piste : les coffres et la pièce Δ, à la taille de leurs aperçus ; la vitrine partie avec l'onglet
 if(await p.evaluate(()=>!PS3.ko&&!PS3.pko)){
@@ -577,7 +577,7 @@ if(await p.evaluate(()=>!PS3.ko&&!PS3.pko)){
   R=await p.evaluate(()=>{const co=[...document.querySelectorAll('#ps-piste .ps-rc img.ps-co-3d')], dr=[...document.querySelectorAll('#ps-piste .ps-rc img.ps-dr-3d')];
     const h=e=>Math.round(e.getBoundingClientRect().height), ap=Math.round(document.querySelector('#ps-piste .ps-rc.a .ps-rc-ap').getBoundingClientRect().height);
     return {co:co.length,dr:dr.length,maxCo:Math.max(0,...co.map(h)),maxDr:Math.max(0,...dr.map(h)),ap,vit:!!PS3.vit||!!PS3.vr||!!document.querySelector('canvas.ps3-vit')}});
-  ok(R.co>20&&R.dr>20&&R.maxCo<=R.ap&&R.maxDr<=R.ap,'la piste : les coffres et la pièce Δ en portraits 3D ('+R.co+' et '+R.dr+'), à la taille de leurs aperçus ('+R.maxCo+' et '+R.maxDr+' ≤ '+R.ap+' px)');
+  ok(R.co>20&&R.dr>20&&R.maxCo<=R.ap&&R.maxDr<=R.ap,'la piste : les coffres et la pièce des Mint’or en portraits 3D ('+R.co+' et '+R.dr+'), à la taille de leurs aperçus ('+R.maxCo+' et '+R.maxDr+' ≤ '+R.ap+' px)');
   ok(!R.vit,'la saison : la vitrine et son rendu sont partis avec l’onglet des coffres');
   await shot('piste3d');
 }
@@ -634,7 +634,7 @@ if(aVendre){
 }
 await controle('le trésor');
 
-/* ── 8. Les succès : des deltas et des coffres, jamais d'alpha ── */
+/* ── 8. Les succès : des Mint’or et des coffres, jamais d'alpha ── */
 await p.click('#ps-t-succes');await p.waitForTimeout(700);
 R=await p.evaluate(()=>{const L=psSucces();return {n:L.length,sync:psSynchro(),pret:L.filter(e=>e.pret).length,txt:(document.querySelector('#ps .ps-suc-tot')||{}).textContent,g:document.querySelectorAll('#ps .ps-sucs .ps-suc').length}});
 ok(R.n===(R.sync?15:14)&&R.g===R.n,'15 succès (dont « Le Défieur » ; 14 sans la synchro Tradovate), cinq paliers chacun ('+R.g+' à l’écran)');

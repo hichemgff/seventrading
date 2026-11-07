@@ -208,7 +208,7 @@ function pscApercuPanneau(id,s){
       var base=(o.t==='cert'&&id==='k-labyrinthe')||(o.t==='police'&&id==='p-systeme');
       if(!base)G.push('<button type="button" class="ps-b" id="psc-ap-g1'+x+'" onclick="pscRetirer(\''+o.t+'\')">Retirer</button>')}
     else G.push('<button type="button" class="ps-b" id="psc-ap-g1'+x+'" onclick="psPorterClic(\''+id+'\')">Porter</button>');
-    if(!o.depart&&!on)G.push('<button type="button" class="ps-b" id="psc-ap-ven'+x+'" onclick="pscVendre(\''+id+'\',\''+s+'\')" aria-label="'+esc('Vendre '+o.nom+' à la Néo-Agora pour '+psRemb(id)+' deltas')+'">Vendre à la Néo-Agora · '+psDr(psRemb(id))+'</button>');
+    if(!o.depart&&!on)G.push('<button type="button" class="ps-b" id="psc-ap-ven'+x+'" onclick="pscVendre(\''+id+'\',\''+s+'\')" aria-label="'+esc('Vendre '+o.nom+' à la Néo-Agora pour '+psRemb(id)+' Mint’or')+'">Vendre à la Néo-Agora · '+psDr(psRemb(id))+'</button>');
     // le marché des traders (pass-marche.js) : un objet échangeable, pas porté, tant que le marché est ouvert (PSM_ON)
     if(typeof psmPeutVendre==='function'&&typeof psmVendreOuvrir==='function'&&psmPeutVendre(id)&&!on)G.push('<button type="button" class="ps-b" id="psc-ap-mk'+x+'" onclick="pscMettreEnVente(\''+id+'\')">Mettre en vente au marché</button>');
   }else if(dep){

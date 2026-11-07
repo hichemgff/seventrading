@@ -120,7 +120,7 @@ ok(R.hj,'« Ce jour dans l’histoire des marchés » dans le Codex');
 R=await p.evaluate(()=>{const P=psEtat(), n0=pcdNb(P);const r=pcdDonner(P,'zeus','Essai');const r2=pcdDonner(P,'zeus','Essai');psChange();
   return {n0,n1:pcdNb(P),neuve:r.neuve,db:r2.db,dr:r2.dr,nv:P.cxNv[0]}});
 ok(R.n1===R.n0+1&&R.neuve&&R.nv==='zeus','une carte gagnée entre dans le Codex (Zeus), « Nouvelle »');
-ok(R.db===1&&R.dr===400,'la même carte en double se change en deltas (400 pour une Divine)');
+ok(R.db===1&&R.dr===400,'la même carte en double se change en Mint’or (400 pour une Divine)');
 await p.click('#pcd-fm-oly');await p.waitForTimeout(600);
 R=await p.evaluate(()=>({n:document.querySelectorAll('#ps .pcd-c').length,a:!!document.querySelector('#pcd-c-zeus.a'),non:document.querySelectorAll('#ps .pcd-c.non').length,
   nv:!!document.querySelector('#pcd-c-zeus .pcd-c-nv')}));

@@ -208,6 +208,15 @@ tâche tient sur sa ligne (le rond, le titre, l'alpha, la flèche de 40 px), la 
 compte six tâches du jour, cinq de la semaine, onze onglets, neuf (dix) bascules ; `adresses.mjs` : `#communaute/minotor-pass/…`,
 les nouveaux onglets, l'ancienne adresse.
 
+## Les deltas s'appellent les Mint’or (7 novembre 2026 : « Change le nom des deltas et appelle ça des Mint'or »)
+
+La monnaie du Minotor Pass se dit **Mint’or** à l'écran (invariable : « 1 620 Mint’or », « des Mint’or », `psPl(n,'Mint’or','Mint’or')`),
+partout : la plaque, l'en-tête, les tâches, les coffres, la Néo-Agora (« Entre 600 Mint’or et 4 500 Mint’or » : le nombre puis le nom, plus
+de « Δ » écrit devant un prix), le Trésor, les clés secrètes (`PSK_GENRES`), l'Oracle, le Codex, les quêtes, la cloche. **Les identifiants ne
+changent pas** (`dr`, `P.dr`, `psDr`, `psDeltaVisuel`, `ps3Delta`, la clé `'delta'` des portraits 3D) et **la pièce Δ reste dessinée comme
+avant** (un intitulé ne change jamais le design). Le « delta » du trading (l'order flow, au dictionnaire) n'a rien à voir et garde son nom.
+Dans les autres notes, « les deltas » désignent désormais les Mint’or.
+
 ## Validé par l'utilisateur (7 novembre 2026 : « Oui fait tout et deploie »)
 
 - « Dix allers-retours » remplacé par « Tiens ta règle d'arrêt quatre jours tradés » ; le boss vaincu par une séance réelle et calme

@@ -1,7 +1,7 @@
 // Les clés secrètes du Pass (outils/communaute/pass-cles.js ; 31 octobre 2026, lot 2 du Pass inspiré du Prop Pass de Lucid : le
 // « Have a secret key? » au langage de Minotor) : le champ « Une clé secrète ? » de l'onglet Coffres et ses cinq cas (une clé qui
 // n'existe pas, déjà utilisée, épuisée, expirée, sans la règle Firestore) ; une clé qui donne un coffre (« Ouvrir maintenant », le
-// panneau passe à ce coffre), des deltas, un objet (échangeable : jamais un objet de la piste, du treizième travail ni de départ) ; la récompense assainie (jamais d'alpha, 20 000 deltas et 5 coffres au plus) ;
+// panneau passe à ce coffre), des Mint’or, un objet (échangeable : jamais un objet de la piste, du treizième travail ni de départ) ; la récompense assainie (jamais d'alpha, 20 000 Mint’or et 5 coffres au plus) ;
 // une clé déjà prise au serveur que le Pass ne connaît pas (sa récompense rendue) ; la transaction (n + 1, pris.<moi>) ; le panneau
 // d'admin seulement pour un admin (créer — le code, le document conforme à la règle —, valider, la liste, copier, supprimer avec la
 // fenêtre de l'app, sans la règle) ; rien de natif, aucun title, rien ne déborde, le mode clair.
@@ -14,7 +14,7 @@ const {p,errs,fin}=await ouvrir(9050+(W%11),W,H,false);
 const ok=(c,m)=>{console.log((c?'OK   ':'ÉCHEC ')+m);if(!c)process.exitCode=1};
 const shot=(n)=>p.screenshot({path:S+'shots/passcles_'+n+'_'+W+(clair?'_clair':'')+'.png'});
 let natives=0;p.on('dialog',d=>{natives++;d.dismiss()});
-// Les tâches du Minotor Pass qui se cochent toutes seules (7 novembre 2026) sont coupées : les deltas de ce test restent les siens.
+// Les tâches du Minotor Pass qui se cochent toutes seules (7 novembre 2026) sont coupées : les Mint’or de ce test restent les siens.
 await p.evaluate(()=>{window.JD_TACHES_AUTO=false});
 await empireGros(p);await communaute(p,{dm:true});await passDemo(p);
 // Les clés de la console (passCles/{code}), posées dans le Firestore simulé.
@@ -138,14 +138,14 @@ ok(await p.evaluate(()=>__db['passCles/MIDASAAAAA'].n===4),'… le serveur ne co
 /* ── 5. Déjà prise au serveur, que ton Pass ne connaît pas (une écriture perdue) : la récompense est rendue ── */
 E0=await etat();
 R=await cle('THESEE-RENDU');E=await etat();
-ok(E.dr===E0.dr+700&&E.cles.THESEERENDU>0,'une clé déjà prise par toi au serveur, inconnue de ton Pass : ses 700 deltas te sont rendus ('+R.m+')');
+ok(E.dr===E0.dr+700&&E.cles.THESEERENDU>0,'une clé déjà prise par toi au serveur, inconnue de ton Pass : ses 700 Mint’or te sont rendus ('+R.m+')');
 ok(await p.evaluate(()=>__db['passCles/THESEERENDU'].n===1),'… sans compter un usage de plus');
 R=await cle('THESEE-RENDU');ok(R.m==='Tu as déjà utilisé cette clé.','… et une seule fois');
 
 /* ── 6. La récompense assainie : jamais d'alpha, des plafonds ── */
 E0=await etat();
 await cle('DELPHES-TRICH');E=await etat();
-ok(E.dr===E0.dr+20000&&E.g===E0.g&&!('inconnu' in E.co),'une clé trafiquée ({dr: 999 999, g: 5 000, co inconnu}) : 20 000 deltas au plus, aucun alpha, aucun coffre inconnu');
+ok(E.dr===E0.dr+20000&&E.g===E0.g&&!('inconnu' in E.co),'une clé trafiquée ({dr: 999 999, g: 5 000, co inconnu}) : 20 000 Mint’or au plus, aucun alpha, aucun coffre inconnu');
 E0=await etat();
 await cle('CNOSSOS-MAXI5');E=await etat();
 ok(E.co.minotaure===(E0.co.minotaure||0)+5,'40 coffres du Minotaure demandés : 5 au plus');
@@ -168,7 +168,7 @@ ok(R.m==='Les clés secrètes ne sont pas encore ouvertes.','sans la règle : «
 ok(E.dr===E0.dr&&!E.cles.HERMES2DR34&&await p.evaluate(()=>__db['passCles/HERMES2DR34'].n===0),'… rien n’est donné ni compté');
 await p.evaluate(()=>{window.__passClesKo=false});
 R=await cle('HERMES-2DR34');E=await etat();
-ok(E.dr===E0.dr+1500,'la règle publiée : la même clé donne ses 1 500 deltas');
+ok(E.dr===E0.dr+1500,'la règle publiée : la même clé donne ses 1 500 Mint’or');
 
 /* ── 8. Le panneau d'admin : seulement pour un admin ── */
 ok(await p.evaluate(()=>!document.getElementById('psk-adm')),'un membre ne voit pas le panneau des clés');
@@ -191,10 +191,10 @@ ok(/^(ARIANE|HERMES|MIDAS|ICARE|THESEE|ARGOS|DELPHES|OLYMPE|CNOSSOS|PLOUTOS)[A-H
 ok(R.aff===(R.id||'').replace(/^(ARIANE|HERMES|MIDAS|ICARE|THESEE|ARGOS|DELPHES|OLYMPE|CNOSSOS|PLOUTOS)/,'$1-'),'… montré « '+R.aff+' »');
 ok(R.d&&Object.keys(R.d).sort().join()==='cree,fin,max,n,note,par,pris,r'&&R.d.n===0&&Object.keys(R.d.pris).length===0&&R.d.max===50&&Number.isInteger(R.d.max)&&Number.isInteger(R.d.fin)
   &&JSON.stringify(R.d.r)==='{"co":"or","n":1}'&&Math.abs(R.d.fin-(R.now+30*864e5))<180e3&&R.d.par==='hichemgff@gmail.com','… le document que la règle accepte (r, max, n = 0, fin, pris vide, cree, par, note)');
-// des deltas, au clavier : le sélecteur « Ce qu'elle donne »
+// des Mint’or, au clavier : le sélecteur « Ce qu'elle donne »
 await p.focus('#psk-genre [aria-checked=true]');await p.keyboard.press('ArrowLeft');await p.waitForTimeout(250);
 R=await p.evaluate(()=>({g:PSK.adm.genre,f:document.activeElement&&document.activeElement.closest('#psk-genre')&&document.activeElement.textContent,dr:!!document.getElementById('psk-dr')}));
-ok(R.g==='dr'&&R.f==='Deltas'&&R.dr,'← dans « Ce qu’elle donne » : Deltas, le focus reste, le champ des deltas paraît');
+ok(R.g==='dr'&&R.f==='Mint’or'&&R.dr,'← dans « Ce qu’elle donne » : Mint’or, le focus reste, le champ des Mint’or paraît');
 // un champ de l'admin, la page redessinée pendant qu'on écrit (relecture du lot 2 : « 12 », un dessin, « 34 » donnaient « 3412 »)
 await p.fill('#psk-dr','');await p.keyboard.type('12');
 await p.evaluate(()=>{document.getElementById('ps-corps').dataset.h='';psMajVue()});
@@ -203,12 +203,12 @@ R=await p.evaluate(()=>({v:document.getElementById('psk-dr').value,f:document.ac
 ok(R.v==='1234'&&R.f==='psk-dr','un champ de l’admin, la page redessinée pendant qu’on écrit : le curseur reste (« '+R.v+' »)');
 await p.fill('#psk-dr','30000');await p.click('#psk-creer');await p.waitForTimeout(300);
 R=await p.evaluate(()=>({m:document.getElementById('psk-msg').textContent,n:Object.keys(__db).filter(k=>k.startsWith('passCles/')).length}));
-ok(/Des deltas : un nombre de 1 à 20\s000/.test(R.m)&&R.n===n0+1,'30 000 deltas : refusé (« '+R.m+' »), rien n’est créé ('+R.n+' clés, '+(n0+1)+' attendues)');
+ok(/Des Mint’or : un nombre de 1 à 20\s000/.test(R.m)&&R.n===n0+1,'30 000 Mint’or : refusé (« '+R.m+' »), rien n’est créé ('+R.n+' clés, '+(n0+1)+' attendues)');
 await p.fill('#psk-dr','2500');await p.fill('#psk-max','3');
 await p.click('#psk-val [role=radio]:nth-child(2)');await p.waitForTimeout(200);
 await p.click('#psk-creer');await p.waitForFunction(()=>!PSK.admOcc,null,{timeout:6000}).catch(()=>{});await p.waitForTimeout(300);
 R=await p.evaluate(()=>{const c=PSK.cree, d=c&&__db['passCles/'+c.id];return {r:d&&JSON.stringify(d.r),max:d&&d.max,fin:d&&d.fin,now:Date.now()}});
-ok(R.r==='{"dr":2500}'&&R.max===3&&Math.abs(R.fin-(R.now+7*864e5))<180e3,'2 500 deltas, 3 traders, 7 jours : la clé le dit');
+ok(R.r==='{"dr":2500}'&&R.max===3&&Math.abs(R.fin-(R.now+7*864e5))<180e3,'2 500 Mint’or, 3 traders, 7 jours : la clé le dit');
 // un objet : seulement les objets échangeables (ni la piste, ni le treizième travail, ni le départ), cherché par son nom
 await p.click('#psk-genre [role=radio]:nth-child(3)');await p.waitForTimeout(250);
 R=await p.evaluate(()=>{const ids=[...document.querySelectorAll('#psk-objs [role=radio]')].map(b=>((b.getAttribute('onclick')||'').match(/'o','([^']+)'/)||[])[1]);

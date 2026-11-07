@@ -116596,7 +116596,7 @@ function cmrTouche(e){
    n'enlève rien, améliore, innove ».
    Mythologie × trading × futur (30 octobre 2026) : l'an 3000, la Bourse est un labyrinthe quantique, les dieux de
    l'Olympe y tradent et le Minotaure en est le taureau. Les noms ont changé, le design et les identifiants non
-   (g = l'alpha, l'ancienne Gloire ; dr = les deltas, les anciennes drachmes).
+   (g = l'alpha, l'ancienne Gloire ; dr = les Mint’or, les anciennes drachmes).
    · La saison (PS_SAISONS : trois mois — la première, « Le Labyrinthe quantique », du 1er octobre 2026 au
      31 janvier 2027 : ce que tes données disent d'octobre compte déjà) ; l'alpha de la saison fait le niveau (1 à 100 : le niveau n demande 120 + 8n d'alpha de plus) et
      la ligue (Bronze, Argent, Or, Orichalque, Adamant, Minotaure).
@@ -116605,7 +116605,7 @@ function cmrTouche(e){
      de positions. Ce que Minotor lit dans tes données (le bilan de Discipline, une journée parfaite, l'équation posée, une
      séance notée et commentée, une séance vérifiée, un payout certifié, un challenge validé — comptes réels) et ce que tu
      fais dans la Communauté (publier, commenter, liker, noter, voter, suivre, taguer ; les likes et les abonnés reçus), avec
-     un plafond par jour (PS_SRC). Les deltas (Δ), la monnaie du Pass, viennent des récompenses ; ils achètent des coffres et
+     un plafond par jour (PS_SRC). Les Mint’or, la monnaie du Pass, viennent des récompenses ; ils achètent des coffres et
      des objets à la Néo-Agora.
    · La piste de la saison a deux voies : la voie du trader (chaque niveau) et la voie d'Ariane, dont chaque récompense
      demande des bilans de Discipline dans la saison (le fil d'Ariane : 60 % du niveau, arrondi au-dessus).
@@ -116732,13 +116732,13 @@ var PS_COFFRES={
   minotaure:{id:'minotaure',nom:'Coffre du Minotaure',prix:5000,tir:{rare:40,epique:40,legendaire:18,mythique:2}}
 };
 var PS_COFFRES_ORDRE=['bronze','argent','or','minotaure'];
-// Un objet qu'on a déjà : il se change en deltas (40 % de son prix).
+// Un objet qu'on a déjà : il se change en Mint’or (40 % de son prix).
 function psRemb(id){var o=psObjet(id),r=o&&PS_RARE[o.r];return r?Math.round(r.prix*.4/10)*10:0}
 // Un objet du catalogue (seulement ses propres clés : « constructor » ou « __proto__ », lus dans un document d'un autre, ne sont pas des objets).
 function psObjet(id){return typeof PS_OBJ!=='undefined'&&typeof id==='string'&&Object.prototype.hasOwnProperty.call(PS_OBJ,id)?PS_OBJ[id]:null}
 
 /* ═══ L'ÉTAT : users/{uid}.pass ═══
-   {v, j:{jour:{source:nombre}}, jk:{iso, k:[clés du jour déjà comptées]}, tot:{source:nombre depuis le début}, dr (deltas),
+   {v, j:{jour:{source:nombre}}, jk:{iso, k:[clés du jour déjà comptées]}, tot:{source:nombre depuis le début}, dr (Mint’or),
    inv:{objet:1}, eq:{c,b,t,q,k, a,p,m (avatar, typographie, ambiance), in:[insignes portés], ch:[quatre chiffres]},
    co:{coffre:nombre}, rec:{saison:{a:[niveaux], b:[niveaux]}}, def:{j,s,m,pp}, suc:{id:palier},
    f:[traders suivis déjà comptés], ab:[abonnés déjà comptés], tx:[mouvements], vu:{s, n}, hist:{saison:{n,g,l,f,r,nb}},
@@ -117038,8 +117038,8 @@ function psVisite(){
 function psBonus(P,g,iso,k){if(!g)return;var j=iso||psAuj(), J=P.j[j]=P.j[j]||{};k=k||'b';J[k]=(Number(J[k])||0)+g}
 
 /* ═══ DONNER, DÉPENSER ═══
-   R = {dr, g, co:'or', o:'objet', c:'carte', cx:rareté} : des deltas, de l'alpha, un coffre, un objet (déjà à toi : 40 % de son prix),
-   une carte du Codex (déjà à toi : des deltas).
+   R = {dr, g, co:'or', o:'objet', c:'carte', cx:rareté} : des Mint’or, de l'alpha, un coffre, un objet (déjà à toi : 40 % de son prix),
+   une carte du Codex (déjà à toi : des Mint’or).
    o (facultatif) : {jour (le jour de l'alpha), sansTx (pas de ligne au Grand Livre : la fin de saison écrit la sienne), src (la
    source de l'alpha : b les défis et les succès d'avant, tk les tâches et les quêtes)}. */
 function psDonner(P,R,lib,k,o){
@@ -117410,9 +117410,9 @@ function psTravailReclamer(id,muet,C,o){
 }
 
 /* ═══ LES SUCCÈS ═══
-   Des échelles de cinq paliers, sur toute ton histoire : chaque palier donne des deltas, et un coffre dès le palier III. */
+   Des échelles de cinq paliers, sur toute ton histoire : chaque palier donne des Mint’or, et un coffre dès le palier III. */
 var PS_PALIERS=['I','II','III','IV','V'];
-// Un succès récompense toute l'histoire : des deltas et, dès le palier III, un coffre — jamais d'alpha, qui reste
+// Un succès récompense toute l'histoire : des Mint’or et, dès le palier III, un coffre — jamais d'alpha, qui reste
 // celle de la saison (un trader d'expérience ne prend pas la tête du classement de la saison le premier jour).
 var PS_SUC_R={dr:[100,250,600,1500,4000],co:['','','argent','or','minotaure']};
 var PS_SUC=[
@@ -118531,7 +118531,7 @@ function psEditPhoto(){
    Communauté en plein écran) :
    · en tête, ta carte de trader (la bannière, le cadre, le sceau du niveau, le titre, la citation ; à télécharger, à
      partager) et la saison : le niveau dans son emblème, l'alpha vers le niveau suivant, la ligue, l'alpha du jour et
-     de la semaine, les fils d'Ariane, les deltas, et « Tout réclamer » (la seule action principale) ;
+     de la semaine, les fils d'Ariane, les Mint’or, et « Tout réclamer » (la seule action principale) ;
    · huit onglets : Saison (la piste à deux voies, de 1 à 100, ta récolte d'alpha et les grandes récompenses), Défis (du jour, de
      la semaine, du mois, les travaux de la saison, les premiers pas), Coffres (la rangée, le coffre choisi et tout ce qu'il peut
      contenir, sa vitrine 3D, l'ouvrir, l'acheter ; une clé secrète, pass-cles.js), Néo-Agora (la vitrine
@@ -118664,7 +118664,7 @@ function psCmxH(){
 
 /* ═══ TA PLAQUE DE TRADER (comme celle du Prop Pass de Lucid, au langage de Minotor) ═══
    Quand le pupitre est passé sous la barre, ta plaque se colle au-dessus des onglets : ta photo dans son cadre, ton pseudo, ton
-   niveau et ta ligue, l'alpha vers le niveau suivant, tes deltas, la fin de la saison (une date, jamais un décompte) et, s'il
+   niveau et ta ligue, l'alpha vers le niveau suivant, tes Mint’or, la fin de la saison (une date, jamais un décompte) et, s'il
    reste des récompenses, « Tout réclamer » — la seule capsule d'or à l'écran (celle du pupitre est alors partie). Elle se pose
    dans la place gardée au-dessus des onglets collés : rien d'autre ne bouge. */
 function psPlaqueHTML(C){
@@ -118677,7 +118677,7 @@ function psPlaqueHTML(C){
     +'<span class="ps-plq-lv"><i style="--c:'+L.c+'" aria-hidden="true"></i><span aria-hidden="true">Niv. '+N.n+'</span><em aria-hidden="true"> · '+L.nom+'</em><span class="cm-sr">Niveau '+N.n+', ligue '+L.nom+'</span></span>'
     +'<span class="ps-plq-xp" role="img" aria-label="'+esc(xp)+'" style="--c:'+L.c+'"><i style="--p:'+N.p.toFixed(4)+'"></i></span>'
     +'<b class="ps-plq-g" aria-hidden="true">'+psNb(N.g)+' α</b>'
-    +'<span class="ps-plq-dr">'+psI('drachme')+'<b>'+psNb(P.dr)+'</b><span class="cm-sr"> deltas</span></span>'
+    +'<span class="ps-plq-dr">'+psI('drachme')+'<b>'+psNb(P.dr)+'</b><span class="cm-sr"> Mint’or</span></span>'
     +'<span class="ps-plq-fin">Saison '+C.S.n+' · jusqu’au '+esc(psDateCourte(C.S.a))+'</span>'
     +(R.n?'<button type="button" class="ps-b ps-or ps-plq-tout" id="ps-plq-tout" onclick="psPlqTout()" aria-label="'+esc('Tout réclamer : '+psPl(R.n,'récompense'))+'" data-tip="'+esc(PS_RIEN_SE_PERD)+'">'
       +psI('eclat')+'<span>Tout réclamer</span><em> · '+psNb(R.n)+'</em></button>':'');
@@ -118812,7 +118812,7 @@ function psHeroHTML(C){
         +psK('soleil','Aujourd’hui','+'+psNb(C.jour.g),'L’alpha gagné aujourd’hui')
         +psK('flamme','Cette semaine','+'+psNb(C.sem.g),(rang?'Tu es '+rang.txt+' de la semaine dans le Classement de l’alpha':'L’alpha de la semaine, depuis lundi'),rang?'psRangVoir()':'')
         +psK('fil','Fils d’Ariane',psNb(C.fils),'Tes bilans de Discipline de la saison : la voie d’Ariane les demande')
-        +'<span class="ps-k ps-k-dr" data-tip="Les deltas (Δ) : la monnaie du Minotor Pass, pour les coffres et la Néo-Agora">'+psI('drachme')+'<span><b data-ps-dr="'+C.P.dr+'">'+psNb(C.P.dr)+'</b><em>Deltas</em></span></span>'
+        +'<span class="ps-k ps-k-dr" data-tip="Les Mint’or : la monnaie du Minotor Pass, pour les coffres et la Néo-Agora">'+psI('drachme')+'<span><b data-ps-dr="'+C.P.dr+'">'+psNb(C.P.dr)+'</b><em>Mint’or</em></span></span>'
       +'</div>'
       +(R.n?'<div class="ps-rec"><span class="ps-rec-t"><b>'+psPl(R.n,'récompense')+'</b> '+(R.n>1?'t’attendent':'t’attend')+'</span>'
           +'<button type="button" class="ps-b ps-or" onclick="psToutClic()" data-tip="'+esc(PS_RIEN_SE_PERD)+'">'+psI('eclat')+'<span>Tout réclamer</span></button></div>'
@@ -118921,8 +118921,8 @@ function psDeltaVisuel(){
 function psCaseHTML(C,n,v){
   var R=psRecompense(n,v), e=psCase(C,n,v), o=R.o?psObjet(R.o):null;
   var ap=o?psApercuHTML(R.o,'m'):R.co?psCoffreVisuel(R.co,'m'):'<span class="ps-ap-dr">'+psDeltaVisuel()+'</span>';
-  var lib=o?o.nom:R.co?PS_COFFRES[R.co].nom:psNb(R.dr)+' deltas';
-  var genre=o?(PS_TYPE_NOM[o.t]||''):R.co?'Coffre':'Deltas';
+  var lib=o?o.nom:R.co?PS_COFFRES[R.co].nom:psNb(R.dr)+' Mint’or';
+  var genre=o?(PS_TYPE_NOM[o.t]||''):R.co?'Coffre':'Mint’or';
   var sous=o?'<span class="ps-cr"><i class="ps-rd" style="--c:'+PS_RARE[o.r].c+'"></i>'+PS_RARE[o.r].nom+'</span>':'';
   var pied=e==='fait'?'<span class="ps-cs fait">'+psI('coche')+'Réclamé</span>'
     :e==='pret'?'<button type="button" class="ps-b ps-recl" onclick="psReclamerClic('+n+',\''+v+'\',this)">Réclamer</button>'
@@ -118950,11 +118950,11 @@ function psRecolteHTML(C){
 function psTacheHTML(e,quand,court,D){
   var x=e.x, pp=quand==='pp', classique=quand==='mois'&&D&&D.mois&&e.x===D.mois.x;
   var R=pp?{dr:x.dr}:classique?PS_DEF_R.mois:psDefR(x,quand==='mois'?'moisL':quand);
-  var etat=e.pris?(pp?'Fait · tes deltas sont arrivés':'Fait · ajouté à ton alpha'):e.fait?'Fait · à réclamer':e.manque?'Une règle enfreinte cette semaine : la tâche revient lundi':e.attente?'Pas encore':(x.q>1?psNb(e.v)+' / '+psNb(e.q):'À faire');
+  var etat=e.pris?(pp?'Fait · tes Mint’or sont arrivés':'Fait · ajouté à ton alpha'):e.fait?'Fait · à réclamer':e.manque?'Une règle enfreinte cette semaine : la tâche revient lundi':e.attente?'Pas encore':(x.q>1?psNb(e.v)+' / '+psNb(e.q):'À faire');
   var cle=classique?'':x.id;
   var act=e.pris?'':e.fait?'<button type="button" class="ps-b ps-recl" onclick="psRkClic(\''+quand+'\',\''+cle+'\')" aria-label="'+esc('Réclamer : '+x.t)+'">Réclamer</button>'
     :x.aller?'<button type="button" class="ps-lien'+(court?' ps-rk-va':'')+'" onclick="psAller(\''+x.aller+'\')" aria-label="'+esc('Y aller : '+x.t)+'">'+(court?'':'Y aller')+psI('droite')+'</button>':'';
-  var g=pp?psDr(x.dr,'p'):(court?'<span class="ps-gl" data-tip="'+esc(psNb(R.g||0)+' alpha'+(R.dr?' et '+psNb(R.dr)+' deltas':'')+(R.co?' · '+PS_COFFRES[R.co].nom:''))+'"><b>+'+psNb(R.g||0)+'</b> α</span>':psRecHTML(R));
+  var g=pp?psDr(x.dr,'p'):(court?'<span class="ps-gl" data-tip="'+esc(psNb(R.g||0)+' alpha'+(R.dr?' et '+psNb(R.dr)+' Mint’or':'')+(R.co?' · '+PS_COFFRES[R.co].nom:''))+'"><b>+'+psNb(R.g||0)+'</b> α</span>':psRecHTML(R));
   var bar=!e.fait&&!e.pris&&x.q>1&&!e.manque?'<span class="ps-pg" aria-hidden="true"><i style="--p:'+Math.min(1,e.v/e.q).toFixed(3)+'"></i></span>':'';
   return '<li class="ps-rk'+(e.fait?' fait':'')+(e.pris?' pris':'')+(court?' ptk-r':'')+'"><span class="ps-rk-o" aria-hidden="true">'+(e.fait||e.pris?psI('coche'):'')+'</span>'
     +'<span class="ps-rk-t"><b>'+esc(x.t)+'</b><em>'+esc(etat)+'</em>'+bar+'</span>'
@@ -119149,7 +119149,7 @@ function psCofApHTML(id){
 function psCoffreCarteHTML(t,P,cur){
   var K=PS_COFFRES[t], n=Number(P.co[t])||0, on=t===cur;
   return '<button type="button" role="radio" id="ps-cofc-'+t+'" class="ps-cofc c-'+t+(on?' on':'')+(n?' a':'')+'" aria-checked="'+on+'" tabindex="'+(on?0:-1)+'" onclick="psCofChoisir(\''+t+'\')"'
-    +' aria-label="'+esc(K.nom+', '+psNb(K.prix)+' deltas'+(n?', '+psPl(n,'à ouvrir','à ouvrir'):''))+'">'
+    +' aria-label="'+esc(K.nom+', '+psNb(K.prix)+' Mint’or'+(n?', '+psPl(n,'à ouvrir','à ouvrir'):''))+'">'
     +'<span class="ps-cofc-px" aria-hidden="true">'+psDr(K.prix)+'</span>'
     +(n?'<em class="ps-cof-n" aria-hidden="true">×'+n+'</em>':'')
     +'<span class="ps-cofc-v" aria-hidden="true">'+psCoffreVisuel(t,'m')+'</span>'
@@ -119183,12 +119183,12 @@ function psCofDetailHTML(C,t){
       +'<p class="ps-cofd-p">'+esc(D.p)+'</p>'
       +'<div class="ps-cofd-b">'
         +(n?'<button type="button" class="ps-b ps-recl" id="ps-cofd-ouv" onclick="psOuvrirClic(\''+t+'\',this)">Ouvrir · ×'+n+'</button>':'')
-        +'<button type="button" class="ps-b'+(peut?'':' off')+'" id="ps-cofd-ach" onclick="psAcheterCoffreClic(\''+t+'\',this)"'+(peut?'':' aria-disabled="true" data-tip="'+esc('Il te manque '+psNb(K.prix-P.dr)+' deltas')+'"')+'>Acheter · '+psDr(K.prix)+'</button>'
+        +'<button type="button" class="ps-b'+(peut?'':' off')+'" id="ps-cofd-ach" onclick="psAcheterCoffreClic(\''+t+'\',this)"'+(peut?'':' aria-disabled="true" data-tip="'+esc('Il te manque '+psNb(K.prix-P.dr)+' Mint’or')+'"')+'>Acheter · '+psDr(K.prix)+'</button>'
       +'</div>'
     +'</div>'
     +'<div class="ps-cofd-c">'
       +'<h4>Ce qu’il peut contenir</h4>'+rars+objets
-      +'<p class="ps-cofd-n">Un objet que tu as déjà se change en deltas (40 % de son prix).</p>'
+      +'<p class="ps-cofd-n">Un objet que tu as déjà se change en Mint’or (40 % de son prix).</p>'
     +'</div>'
   +'</div>';
 }
@@ -119202,7 +119202,7 @@ function psCoffresHTML(C){
     +psSec('Où les gagner','',
       '<ul class="ps-src"><li><span class="ps-tu">'+psI('piste')+'</span><span class="ps-src-l">La piste de la saison</span><span class="ps-src-v"><em>Hermès, Ploutos, Midas, Minotaure</em></span></li>'
       +'<li><span class="ps-tu">'+psI('defis')+'</span><span class="ps-src-l">Les trois défis du jour, de la semaine ; le défi du mois</span><span class="ps-src-v"><em>Hermès, Ploutos, Midas</em></span></li>'
-      +'<li><span class="ps-tu">'+psI('drachme')+'</span><span class="ps-src-l">Avec tes deltas</span><span class="ps-src-v"><em>de 300 à 5 000</em></span></li>'
+      +'<li><span class="ps-tu">'+psI('drachme')+'</span><span class="ps-src-l">Avec tes Mint’or</span><span class="ps-src-v"><em>de 300 à 5 000</em></span></li>'
       +'<li><span class="ps-tu">'+psI('verrou')+'</span><span class="ps-src-l">Une clé secrète, d’un live ou d’un concours</span><span class="ps-src-v"><em>dans « Une clé secrète ? »</em></span></li></ul>','ps-sec-src')
     +(typeof pskAdminHTML==='function'?pskAdminHTML():'');
 }
@@ -119297,7 +119297,7 @@ function psAgoraHTML(C){
 function psAchatBtn(id,px,a,P){
   if(a||psPossede(P,id))return '<span class="ps-cs fait">'+psI('coche')+'À toi</span>';
   var peut=P.dr>=px;
-  return '<button type="button" class="ps-b'+(peut?'':' off')+'" onclick="psAcheterClic(\''+id+'\',this)"'+(peut?'':' aria-disabled="true" data-tip="'+esc('Il te manque '+psNb(px-P.dr)+' deltas')+'"')+'>Acheter · '+psDr(px)+'</button>';
+  return '<button type="button" class="ps-b'+(peut?'':' off')+'" onclick="psAcheterClic(\''+id+'\',this)"'+(peut?'':' aria-disabled="true" data-tip="'+esc('Il te manque '+psNb(px-P.dr)+' Mint’or')+'"')+'>Acheter · '+psDr(px)+'</button>';
 }
 function psSegTouche(e){
   var g=e.currentTarget, L=[].slice.call(g.querySelectorAll('[role=radio]')), i=L.indexOf(document.activeElement);if(i<0)return;
@@ -119344,7 +119344,7 @@ function psCollectionHTML(C){
       +'<span class="ps-cr"><i class="ps-rd" style="--c:'+PS_RARE[o.r].c+'"></i>'+PS_RARE[o.r].nom+'</span><b>'+esc(o.nom)+'</b>'
       +(dep?'<span class="ps-ob-a"><em class="ps-ob-src">En vente · '+psDr(dep.px)+'</em><button type="button" class="ps-lien" onclick="psmPage(\'ventes\')">Mes ventes</button></span>':'')
       +(dep?'':a?(on?'<span class="ps-cs fait">'+psI('coche')+'Porté</span>':'<span class="ps-ob-a"><button type="button" class="ps-b" onclick="psPorterClic(\''+id+'\',this)">Porter</button>'
-          +(!o.depart?'<button type="button" class="ps-lien" onclick="psVendreClic(\''+id+'\')" aria-label="Vendre '+esc(o.nom)+' pour '+psRemb(id)+' deltas">Vendre · '+psNb(psRemb(id))+'</button>':'')+'</span>')
+          +(!o.depart?'<button type="button" class="ps-lien" onclick="psVendreClic(\''+id+'\')" aria-label="Vendre '+esc(o.nom)+' pour '+psRemb(id)+' Mint’or">Vendre · '+psNb(psRemb(id))+'</button>':'')+'</span>')
         :'<em class="ps-ob-src">'+esc(psObjSource(id))+'</em>')+'</div>'}).join('')+'</div>'
     :'<p class="ps-vide-t ps-tr-vide">'+(PSU.miens?'Tu n’as encore aucun objet de ce genre'+(PSU.rar!=='tout'?' de cette rareté':'')+' : les coffres et la Néo-Agora en ont.':'Aucun objet de cette rareté dans ce genre.')+'</p>';
   var tot=Object.keys(PS_OBJ).length, aT=Object.keys(PS_OBJ).filter(function(id){return psPossede(P,id)}).length;
@@ -119375,7 +119375,7 @@ function psSuccesHTML(C){
       +'<em class="ps-suc-tn">'+(att>pris?psPl(att-pris,'palier')+' à réclamer':'Tout est réclamé')+'</em></div>'+next
       +(aussi?'<div class="ps-aussi"><h4>Presque</h4><ul class="ps-dfl">'+aussi+'</ul></div>':'')+'</div>'
     +psInsignesHTML(C)
-    +psSec('Tous les succès','Sur toute ton histoire : chaque palier donne des deltas, et un coffre dès le palier III.',grille,'ps-sec-suc');
+    +psSec('Tous les succès','Sur toute ton histoire : chaque palier donne des Mint’or, et un coffre dès le palier III.',grille,'ps-sec-suc');
 }
 
 /* ── Les insignes du Classement de l'alpha : une place tenue à la fin d'une semaine, d'un mois, d'une saison ; la relique de la
@@ -119455,7 +119455,7 @@ function psToast(o){
 }
 function psResultatTxt(r){
   if(!r)return '';
-  var p=[];if(r.g)p.push('+'+psNb(r.g)+' alpha');if(r.dr)p.push('+'+psNb(r.dr)+' deltas'+(r.doublon?' (déjà à toi)':''));
+  var p=[];if(r.g)p.push('+'+psNb(r.g)+' alpha');if(r.dr)p.push('+'+psNb(r.dr)+' Mint’or'+(r.doublon?' (déjà à toi)':''));
   if(r.co)p.push(PS_COFFRES[r.co].nom);if(r.o)p.push(psObjet(r.o).nom);
   if(r.bonus){var b=psResultatTxt(r.bonus);if(b)p.push(b)}
   return p.join(' · ');
@@ -119477,7 +119477,7 @@ function psTachesDire(B,Q){
   if(!document.getElementById('ps'))return;
   var L=(B||[]).concat(Q||[]);if(!L.length)return;
   var g=0,dr=0,c=0;L.forEach(function(x){var r=x.r||x;g+=r.g||0;dr+=r.dr||0;if(r.carte)c++;if(r.bonus){g+=r.bonus.g||0;dr+=r.bonus.dr||0;if(r.bonus.carte)c++}});
-  var p=[];if(g)p.push('+'+psNb(g)+' alpha');if(dr)p.push('+'+psNb(dr)+' deltas');if(c)p.push(c>1?c+' cartes du Codex':'une carte du Codex');
+  var p=[];if(g)p.push('+'+psNb(g)+' alpha');if(dr)p.push('+'+psNb(dr)+' Mint’or');if(c)p.push(c>1?c+' cartes du Codex':'une carte du Codex');
   var t=L.length===1?(L[0].t||'Tâche faite'):psPl(L.length,'tâche')+' cochées toutes seules';
   psToast({t:t,b:esc(p.join(' · ')),ap:psI('coche'),ms:3600});
 }
@@ -119501,7 +119501,7 @@ function psSucClic(id){
 }
 function psToutClic(){
   var av=psCalc().N.n, B=psToutReclamer();if(!B||!B.n)return;
-  var p=[];if(B.g)p.push('+'+psNb(B.g)+' alpha');if(B.dr)p.push('+'+psNb(B.dr)+' deltas');
+  var p=[];if(B.g)p.push('+'+psNb(B.g)+' alpha');if(B.dr)p.push('+'+psNb(B.dr)+' Mint’or');
   Object.keys(B.co).forEach(function(k){p.push(B.co[k]+' × '+PS_COFFRES[k].nom)});
   if(B.o.length)p.push(psPl(B.o.length,'objet'));
   psToast({t:psPl(B.n,'récompense')+' '+(B.n>1?'réclamées':'réclamée'),b:esc(p.join(' · ')),ap:psI('eclat'),ms:3600});
@@ -119524,11 +119524,11 @@ function psPorterClic(id){if(psEquiper(id)){var o=psObjet(id);psToast({t:o.nom,b
 function psRetirerClic(type){psRetirer(type)}
 async function psVendreClic(id){
   var o=psObjet(id);if(!o)return;
-  var ok=typeof jdConfirmer==='function'?await jdConfirmer({titre:'Vendre '+o.nom+' ?',texte:'Tu reçois '+psNb(psRemb(id))+' deltas. Pour le retrouver, il faudra le regagner.',ok:'Vendre',annuler:'Garder'}):true;
+  var ok=typeof jdConfirmer==='function'?await jdConfirmer({titre:'Vendre '+o.nom+' ?',texte:'Tu reçois '+psNb(psRemb(id))+' Mint’or. Pour le retrouver, il faudra le regagner.',ok:'Vendre',annuler:'Garder'}):true;
   if(!ok)return;
   var r=psVendre(id);
   if(r.err==='porte'){if(typeof jdAlerte==='function')jdAlerte({titre:'Tu le portes',texte:'Choisis un autre objet avant de vendre celui-ci.',type:'info'});return}
-  if(r.ok)psToast({t:o.nom+' vendu',b:'+'+psNb(r.dr)+' deltas',ap:psI('drachme')});
+  if(r.ok)psToast({t:o.nom+' vendu',b:'+'+psNb(r.dr)+' Mint’or',ap:psI('drachme')});
 }
 // Aller faire un défi.
 function psAller(k){
@@ -119558,7 +119558,7 @@ function psAller(k){
    En 3D (pass-3d.js, 30 octobre 2026) : le coffre tombe, tremble, la lumière fuit, il s'ouvre dans une colonne de lumière, une
    relique monte et la carte de l'objet prend sa place ; un clic passe au résultat. Sans WebGL ou sans three, ou en mouvement
    réduit, l'ouverture d'avant : la page s'assombrit, le coffre se pose, son couvercle se lève, une lumière à la couleur de la
-   rareté, l'objet monte et se retourne. Puis sa rareté, son nom, « Nouveau » ou ce qu'il rapporte en deltas. Ni confettis,
+   rareté, l'objet monte et se retourne. Puis sa rareté, son nom, « Nouveau » ou ce qu'il rapporte en Mint’or. Ni confettis,
    ni son. Échap ferme. */
 function psOuvrirClic(t,b){
   var r=psCoffreOuvrir(t);if(!r)return;
@@ -119577,9 +119577,9 @@ function psOuvrirClic(t,b){
       +'<span class="ps-ouv-obj"><span class="ps-ouv-dos"><svg viewBox="0 0 120 120"><use href="#jd-seal"/></svg></span><span class="ps-ouv-face">'+psApercuHTML(r.o,'l')+'</span></span></div>'
     +'<div class="ps-ouv-t"><span class="ps-cr"><i class="ps-rd" style="--c:'+R.c+'"></i>'+R.nom+' · '+PS_TYPE_NOM[o.t]+'</span>'
       +'<h2 id="ps-ouv-t">'+esc(o.nom)+'</h2>'
-      +'<p>'+(r.doublon?'Déjà dans ton trésor : il devient <b>'+psNb(r.dr)+' deltas</b>.':'<b>Nouveau</b> dans ton trésor.')+'</p>'
+      +'<p>'+(r.doublon?'Déjà dans ton trésor : il devient <b>'+psNb(r.dr)+' Mint’or</b>.':'<b>Nouveau</b> dans ton trésor.')+'</p>'
       // et une carte du Codex (pass-album.js)
-      +(r.carte&&typeof pcdCarte==='function'&&pcdCarte(r.carte)?'<p class="ps-ouv-cx">'+pcdMedHTML(pcdCarte(r.carte),'s')+'<span>Et une carte du Codex : <b>'+esc(pcdCarte(r.carte).nom)+'</b>'+(r.carteDb?' — déjà à toi, elle devient des deltas':'')+'</span></p>':'')+'</div>'
+      +(r.carte&&typeof pcdCarte==='function'&&pcdCarte(r.carte)?'<p class="ps-ouv-cx">'+pcdMedHTML(pcdCarte(r.carte),'s')+'<span>Et une carte du Codex : <b>'+esc(pcdCarte(r.carte).nom)+'</b>'+(r.carteDb?' — déjà à toi, elle devient des Mint’or':'')+'</span></p>':'')+'</div>'
     +'<div class="ps-ouv-a">'
       +(porter?'<button type="button" class="ps-b ps-or" onclick="psPorterClic(\''+r.o+'\');psOuvFermer()">Le porter</button>':'')
       +(reste?'<button type="button" class="ps-b" onclick="psOuvFermer(true);psOuvrirClic(\''+t+'\')">Ouvrir un autre · '+reste+'</button>':'')
@@ -119602,7 +119602,7 @@ function psOuvrirClic(t,b){
   if(ch){ov.classList.add('p3d-att');var fait=false, go=function(){if(fait)return;fait=true;lancer()};ch.then(go,go);setTimeout(go,1200)}
   else lancer();
   var vif=document.getElementById('ps-vif');if(!vif){vif=document.createElement('div');vif.id='ps-vif';vif.className='cm-sr';vif.setAttribute('aria-live','polite');document.body.appendChild(vif)}
-  vif.textContent=PS_COFFRES[t].nom+' ouvert : '+o.nom+', '+R.nom+(r.doublon?', déjà à toi, '+r.dr+' deltas':', nouveau')+(r.carte&&typeof pcdCarte==='function'&&pcdCarte(r.carte)?'. Et une carte du Codex : '+pcdCarte(r.carte).nom:'');
+  vif.textContent=PS_COFFRES[t].nom+' ouvert : '+o.nom+', '+R.nom+(r.doublon?', déjà à toi, '+r.dr+' Mint’or':', nouveau')+(r.carte&&typeof pcdCarte==='function'&&pcdCarte(r.carte)?'. Et une carte du Codex : '+pcdCarte(r.carte).nom:'');
 }
 function psOuvFocus(ms){
   var ov=document.getElementById('ps-ouv');clearTimeout(PSU.ouvF);
@@ -119813,7 +119813,7 @@ function psMajVue(){
   // une saison qui se referme pendant que le Pass est à l'écran (minuit) : son bilan, une seule fois
   try{psFinPeutOuvrir()}catch(e){}
 }
-// Les chiffres qui comptent à l'arrivée (le niveau, l'alpha, les deltas), et les deltas quand ils changent.
+// Les chiffres qui comptent à l'arrivée (le niveau, l'alpha, les Mint’or), et les Mint’or quand ils changent.
 function psCompteurs(neuf){
   if(psCalmeU())return;
   document.querySelectorAll('#ps [data-ps-dr]').forEach(function(el){
@@ -119840,11 +119840,11 @@ function psTicMaj(){
 function psChipMaj(){
   var b=document.getElementById('cmx-b-pass');if(!b||!psPeut())return;
   var C=psCalc();if(!C)return;var R=psAReclamer();
-  // Ton niveau dans l'anneau de l'alpha, et tes deltas (comme l'en-tête du Prop Pass) ; le nombre à réclamer est sur l'onglet.
+  // Ton niveau dans l'anneau de l'alpha, et tes Mint’or (comme l'en-tête du Prop Pass) ; le nombre à réclamer est sur l'onglet.
   var h='<span class="ps-chip-an" style="--p:'+C.N.p.toFixed(3)+';--c:'+C.L.c+'" aria-hidden="true"><b>'+C.N.n+'</b></span><span class="ps-chip-t">'+psI('drachme')+'<b>'+psNb(C.P.dr)+'</b></span>'+(R.n?'<i class="ps-chip-p" aria-hidden="true"></i>':'');
   if(b.dataset.h!==h){b.innerHTML=h;b.dataset.h=h}
-  b.setAttribute('aria-label','Minotor Pass : niveau '+C.N.n+', ligue '+C.L.nom+', '+psPl(C.P.dr,'delta')+(R.n?', '+psPl(R.n,'récompense')+' à réclamer':''));
-  b.setAttribute('data-tip','Minotor Pass · niveau '+C.N.n+' · '+psPl(C.P.dr,'delta'));
+  b.setAttribute('aria-label','Minotor Pass : niveau '+C.N.n+', ligue '+C.L.nom+', '+psPl(C.P.dr,'Mint’or','Mint’or')+(R.n?', '+psPl(R.n,'récompense')+' à réclamer':''));
+  b.setAttribute('data-tip','Minotor Pass · niveau '+C.N.n+' · '+psPl(C.P.dr,'Mint’or','Mint’or'));
   b.classList.toggle('on',typeof soc!=='undefined'&&soc.onglet==='pass');
 }
 function psTabBadge(){
@@ -119898,7 +119898,7 @@ function psTabBadge(){
    · le couvercle saute : une colonne de lumière à la couleur de la rareté, une onde au sol, l'éclat (bloom), une
      poussière de lumière qui s'élève ; Divin et Primordial ajoutent des rayons qui tournent et la caméra qui tourne ;
    · une relique de cristal sort du coffre, monte, éclate : la carte de l'objet (le HTML de toujours) prend sa place ;
-   · un doublon : des pièces Δ jaillissent (l'objet se change en deltas).
+   · un doublon : des pièces Δ jaillissent (l'objet se change en Mint’or).
    Ni confettis, ni son. Un clic passe au résultat ; Échap ferme. Sans WebGL, sans three (hors ligne) ou en mouvement réduit :
    l'ouverture d'avant, en CSS (pass.js).
    ══════════════════════════════════════════════════════════════════════ */
@@ -120588,7 +120588,7 @@ function ps3VitrineFin(){
 /* ══════════════════════════════════════════════════════════════════════
    LE PASS : LES CLÉS SECRÈTES (outils/communaute/pass-cles.js, préfixe psk, état PSK)
    Le « Have a secret key? » du Prop Pass de Lucid, au langage de Minotor (31 octobre 2026, lot 2 du Pass) : une clé
-   (« ARIANE-7KQ2X ») que les deux admins créent pour un live, un concours, un ami. Elle donne des deltas (20 000 au plus),
+   (« ARIANE-7KQ2X ») que les deux admins créent pour un live, un concours, un ami. Elle donne des Mint’or (20 000 au plus),
    des coffres (5 au plus) ou un objet échangeable (jamais un objet de départ, de la piste ni du treizième travail :
    pskObjetOk) — jamais de l'alpha, qui reste celui de la saison —, à un nombre de traders choisi, jusqu'à une date.
    · passCles/{code} = {r:{dr} | {co, n} | {o}, max, n, fin (ms), pris:{uid: ms}, cree, par, note} : un membre la lit par son
@@ -120604,7 +120604,7 @@ var PSK={occ:false,saisie:'',msg:'',ton:'',co:'',adm:{genre:'co',dr:'1000',co:'o
 var PSK_MOTS=['ARIANE','HERMES','MIDAS','ICARE','THESEE','ARGOS','DELPHES','OLYMPE','CNOSSOS','PLOUTOS'];
 var PSK_ALPHA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 var PSK_DUREES=[[1,'1 jour'],[7,'7 jours'],[30,'30 jours'],[90,'90 jours']];
-var PSK_GENRES=[['dr','Deltas'],['co','Coffre'],['o','Objet']];
+var PSK_GENRES=[['dr','Mint’or'],['co','Coffre'],['o','Objet']];
 var PSK_DR_MAX=20000, PSK_CO_MAX=5, PSK_MAX=10000;
 var PSK_MSG={
   format:'Cette clé n’existe pas. Vérifie les lettres.',
@@ -120628,7 +120628,7 @@ function pskAffiche(c){
 // Un objet qu'une clé peut donner : un objet échangeable du catalogue. Ceux de départ, de la piste de la saison (excl) et du
 // treizième travail restent à ceux qui les gagnent — ni clé, ni coffre, ni Néo-Agora, ni marché (comme psmEchangeable).
 function pskObjetOk(id){var o=typeof id==='string'?psObjet(id):null;return !!(o&&!o.excl&&!o.depart)}
-// La récompense d'une clé, assainie : des deltas (20 000 au plus), des coffres connus (5 au plus), un objet échangeable ;
+// La récompense d'une clé, assainie : des Mint’or (20 000 au plus), des coffres connus (5 au plus), un objet échangeable ;
 // jamais d'alpha. Rien de valable : null (une clé vers un objet de la piste : « Cette clé n'ouvre plus rien »).
 function pskRecompense(r){
   if(!r||typeof r!=='object'||Array.isArray(r))return null;
@@ -120643,7 +120643,7 @@ function pskRecLib(R){
   var p=[];
   if(R.o){var o=psObjet(R.o);if(o)p.push(o.nom)}
   if(R.co)p.push(PS_COFFRES[R.co].nom+(R.n>1?' ×'+R.n:''));
-  if(R.dr)p.push(psNb(R.dr)+' deltas');
+  if(R.dr)p.push(psNb(R.dr)+' Mint’or');
   return p.join(' · ');
 }
 // La fin d'une clé, en heure de Paris : « 12 novembre » (l'année si ce n'est pas celle-ci).
@@ -120709,7 +120709,7 @@ async function pskClic(){
     if(x.R.co){PSK.co=x.R.co;if(typeof PSU!=='undefined')PSU.cof=x.R.co}
     pskMsg('Clé déverrouillée · '+lib+(x.rendue?' (elle était déjà à toi : sa récompense t’est rendue)':''),'ok');
     var ap=x.R.o?psApercuHTML(x.R.o,'s'):x.R.co?psCoffreVisuel(x.R.co,'s'):psI('drachme');
-    psToast({t:'Clé déverrouillée · '+lib,b:x.R.co?'Dans tes coffres : ouvre-le quand tu veux.':x.R.o?(x.r&&x.r.doublon?'Déjà à toi : il devient '+psNb(x.r.dr)+' deltas.':'Dans ton trésor.'):'Ajoutés à tes deltas.',ap:ap,ms:3600});
+    psToast({t:'Clé déverrouillée · '+lib,b:x.R.co?'Dans tes coffres : ouvre-le quand tu veux.':x.R.o?(x.r&&x.r.doublon?'Déjà à toi : il devient '+psNb(x.r.dr)+' Mint’or.':'Dans ton trésor.'):'Ajoutés à tes Mint’or.',ap:ap,ms:3600});
     if(typeof psMajVue==='function')psMajVue();
     pskMsgPoser();
     return x;
@@ -120755,7 +120755,7 @@ function pskAdminHTML(){
   // réseau, la règle pas encore publiée) se retente aussi, une minute après (sinon il fallait recharger la page)
   if(!PSK.charge&&(PSK.ko?Date.now()-(PSK.koT||0)>6e4:(PSK.liste===null||Date.now()-(PSK.listeT||0)>6e4)))setTimeout(pskAdmCharger,0);
   var A=PSK.adm, ch;
-  if(A.genre==='dr')ch='<label class="pf-champ psk-ch">Combien de deltas<input id="psk-dr" type="text" inputmode="numeric" autocomplete="off" value="'+esc(A.dr)+'" oninput="PSK.adm.dr=this.value" aria-describedby="psk-dr-a"><em id="psk-dr-a">De 1 à '+psNb(PSK_DR_MAX)+'.</em></label>';
+  if(A.genre==='dr')ch='<label class="pf-champ psk-ch">Combien de Mint’or<input id="psk-dr" type="text" inputmode="numeric" autocomplete="off" value="'+esc(A.dr)+'" oninput="PSK.adm.dr=this.value" aria-describedby="psk-dr-a"><em id="psk-dr-a">De 1 à '+psNb(PSK_DR_MAX)+'.</em></label>';
   else if(A.genre==='co')ch='<div class="pf-champ psk-ch"><span id="psk-co-l">Quel coffre</span>'+pskSegHTML('psk-co','Quel coffre',PS_COFFRES_ORDRE.map(function(t){return [t,pskCoffreCourt(t)]}),A.co,'co')+'</div>'
     +'<label class="pf-champ psk-ch">Combien de coffres<input id="psk-n" type="text" inputmode="numeric" autocomplete="off" value="'+esc(A.n)+'" oninput="PSK.adm.n=this.value" aria-describedby="psk-n-a"><em id="psk-n-a">De 1 à '+PSK_CO_MAX+'.</em></label>';
   else ch='<div class="pf-champ psk-ch psk-large"><span>Quel objet</span>'+pskObjetsHTML()+'</div>';
@@ -120763,7 +120763,7 @@ function pskAdminHTML(){
     +'<button type="button" class="settings-btn" onclick="pskCopier(\''+PSK.cree.id+'\')">Copier</button></div>':'';
   return '<section class="settings-section pf-sec psk-adm" id="psk-adm" data-casse="non">'
     +'<div class="settings-section-title">Les clés secrètes · admin</div>'
-    +'<p class="psk-adm-n">Une clé pour un live, un concours, un ami : des deltas, des coffres ou un objet — jamais de l’alpha. Visible des seuls admins.</p>'
+    +'<p class="psk-adm-n">Une clé pour un live, un concours, un ami : des Mint’or, des coffres ou un objet — jamais de l’alpha. Visible des seuls admins.</p>'
     +'<div class="psk-grille">'
       +'<div class="pf-champ psk-ch psk-large"><span>Ce qu’elle donne</span>'+pskSegHTML('psk-genre','Ce qu’elle donne',PSK_GENRES,A.genre,'genre')+'</div>'
       +ch
@@ -120849,7 +120849,7 @@ function pskAdmMsg(t,ton){PSK.admMsg=t;PSK.admTon=ton||'';var m=document.getElem
 async function pskCreer(){
   if(!pskAdmin()||PSK.admOcc)return;
   var A=PSK.adm, r=null;
-  if(A.genre==='dr'){var dr=pskEntier(A.dr,1,PSK_DR_MAX);if(dr==null){pskAdmMsg('Des deltas : un nombre de 1 à '+psNb(PSK_DR_MAX)+'.','non');return}r={dr:dr}}
+  if(A.genre==='dr'){var dr=pskEntier(A.dr,1,PSK_DR_MAX);if(dr==null){pskAdmMsg('Des Mint’or : un nombre de 1 à '+psNb(PSK_DR_MAX)+'.','non');return}r={dr:dr}}
   else if(A.genre==='co'){var n=pskEntier(A.n,1,PSK_CO_MAX);if(!PS_COFFRES[A.co]||n==null){pskAdmMsg('Des coffres : de 1 à '+PSK_CO_MAX+'.','non');return}r={co:A.co,n:n}}
   else{if(!pskObjetOk(A.o)){pskAdmMsg('Choisis un objet.','non');return}r={o:A.o}}
   var max=pskEntier(A.max,1,PSK_MAX);if(max==null){pskAdmMsg('Combien de traders : un nombre de 1 à '+psNb(PSK_MAX)+'.','non');return}
@@ -121100,7 +121100,7 @@ function pscApercuPanneau(id,s){
       var base=(o.t==='cert'&&id==='k-labyrinthe')||(o.t==='police'&&id==='p-systeme');
       if(!base)G.push('<button type="button" class="ps-b" id="psc-ap-g1'+x+'" onclick="pscRetirer(\''+o.t+'\')">Retirer</button>')}
     else G.push('<button type="button" class="ps-b" id="psc-ap-g1'+x+'" onclick="psPorterClic(\''+id+'\')">Porter</button>');
-    if(!o.depart&&!on)G.push('<button type="button" class="ps-b" id="psc-ap-ven'+x+'" onclick="pscVendre(\''+id+'\',\''+s+'\')" aria-label="'+esc('Vendre '+o.nom+' à la Néo-Agora pour '+psRemb(id)+' deltas')+'">Vendre à la Néo-Agora · '+psDr(psRemb(id))+'</button>');
+    if(!o.depart&&!on)G.push('<button type="button" class="ps-b" id="psc-ap-ven'+x+'" onclick="pscVendre(\''+id+'\',\''+s+'\')" aria-label="'+esc('Vendre '+o.nom+' à la Néo-Agora pour '+psRemb(id)+' Mint’or')+'">Vendre à la Néo-Agora · '+psDr(psRemb(id))+'</button>');
     // le marché des traders (pass-marche.js) : un objet échangeable, pas porté, tant que le marché est ouvert (PSM_ON)
     if(typeof psmPeutVendre==='function'&&typeof psmVendreOuvrir==='function'&&psmPeutVendre(id)&&!on)G.push('<button type="button" class="ps-b" id="psc-ap-mk'+x+'" onclick="pscMettreEnVente(\''+id+'\')">Mettre en vente au marché</button>');
   }else if(dep){
@@ -121221,15 +121221,15 @@ function pscApres(){
    LE PASS : LE MARCHÉ DES TRADERS (outils/communaute/pass-marche.js ; préfixe psm, état PSM ; styles dans pass.css)
    Demande de l'utilisateur, 31 octobre 2026 (le Prop Pass de Lucid à l'appui) : « fais-moi un truc exceptionnel… adapte ça à
    Minotor Trading, bien évidemment avec notre design ». La place de marché entre joueurs de Lucid, au langage du Pass : dans la
-   Néo-Agora, à côté de la vitrine des dieux (inchangée), les traders s'échangent leurs objets contre des deltas.
+   Néo-Agora, à côté de la vitrine des dieux (inchangée), les traders s'échangent leurs objets contre des Mint’or.
    · Vendre : l'objet part en DÉPÔT (il quitte le trésor, une trace dans users/{uid}.pass.mk), PUIS l'annonce s'écrit
      (marche/{lid}) ; un échec rend l'objet. 7 jours, 5 annonces au plus, un prix de 40 % à 300 % du prix de référence.
      Les objets de départ, de la piste et des travaux restent liés au trader ; un profil privé achète mais ne vend pas.
-   · Acheter : la RÉSERVE des deltas (une trace), puis une transaction sur l'annonce (seule vérité) ; un échec certain les
+   · Acheter : la RÉSERVE des Mint’or (une trace), puis une transaction sur l'annonce (seule vérité) ; un échec certain les
      rend, une issue incertaine (le réseau) se tranche au règlement d'après l'annonce.
    · Le RÈGLEMENT (psmRegler) est idempotent : chacun règle son propre document d'après l'annonce (le vendeur reçoit ses
-     deltas moins la dîme d'Hermès, 10 %, brûlée ; l'acheteur, l'objet), puis le dit (rv, ra) — seulement depuis une session
-     suivante, quand la trace a sûrement atteint le serveur. Aucun objet ni delta ne se perd : chaque retrait du trésor a sa
+     Mint’or moins la dîme d'Hermès, 10 %, brûlée ; l'acheteur, l'objet), puis le dit (rv, ra) — seulement depuis une session
+     suivante, quand la trace a sûrement atteint le serveur. Aucun objet ni Mint’or ne se perd : chaque retrait du trésor a sa
      trace, chaque trace se solde sur l'annonce.
    · Les offres (marcheOffres) : moins que le prix affiché ; le vendeur accepte (l'annonce est réservée 24 h à l'auteur, à
      son prix) ou refuse ; l'auteur retire la sienne.
@@ -121318,7 +121318,7 @@ function psmEnVente(P){var M=psmTraces(P);return Object.keys(M).filter(function(
 // Le Trésor (pass.js, pass-carte.js) le montre « En vente », jamais « Pas encore à toi ».
 function psmDepot(P,id){var M=psmTraces(P), L=psmEnVente(P);for(var i=0;i<L.length;i++){var m=M[L[i]];if(m.o===id)return {lid:L[i],px:Number(m.px)||0}}return null}
 function psmPorte(P,id){var E=P&&P.eq||{};return Object.keys(E).some(function(k){return E[k]===id})}
-// L'objet revient dans le trésor (déjà là : 40 % de son prix en deltas, comme un doublon).
+// L'objet revient dans le trésor (déjà là : 40 % de son prix en Mint’or, comme un doublon).
 function psmRendre(P,lid,m){
   var o=psObjet(m.o), rb=0;
   if(P.inv[m.o]){rb=psRemb(m.o);P.dr+=rb}else P.inv[m.o]=1;
@@ -121421,7 +121421,7 @@ async function psmVendre(id,px){
   }finally{delete PSM.enVol[lid]}
 }
 
-/* ═══ ACHETER : la réserve des deltas, puis la transaction ═══ */
+/* ═══ ACHETER : la réserve des Mint’or, puis la transaction ═══ */
 async function psmAcheter(L){
   if(!psPeut())return {err:'connexion'};
   if(!PSM_ON)return {err:'ferme'};
@@ -121436,7 +121436,7 @@ async function psmAcheter(L){
   if(PSM.enVol[L.id]||psmTrace(P,L.id))return {err:'encours'};
   var T=psmTx();if(!T||!psmDb())return {err:'reseau'};
   PSM.enVol[L.id]=1;
-  // 1) la réserve : les deltas quittent le solde, la trace part tout de suite
+  // 1) la réserve : les Mint’or quittent le solde, la trace part tout de suite
   P.dr-=prix;P.mk[L.id]=psmT({k:'a',o:L.o,px:prix,ts:Date.now(),e:'envoi',q:L.vps});
   psChange(true);psSauverVite();
   var aps=psmPseudoAch(), err=null, quand=0;
@@ -121461,7 +121461,7 @@ async function psmAcheter(L){
       psChange(true);psSauverVite();
       return {ok:1,doublon:r.doublon,dr:r.dr};
     }
-    // un échec certain : les deltas reviennent
+    // un échec certain : les Mint’or reviennent
     if(err.psm||psmRefus(err)||err.code==='aborted'||err.code==='failed-precondition'||err.code==='not-found'){
       if(m&&m.k==='a'&&m.e==='envoi'){P2.dr+=Number(m.px)||0;delete P2.mk[L.id];psChange(true);psSauverVite()}
       return {err:err.psm==='prix'?'prix':err.psm==='moi'?'moi':'parti',prix:L.px};
@@ -121613,7 +121613,7 @@ async function psmCourse(){
         if(L.ra)apres.push(psmEtapeEffacer(L));
         return}
       if(!m||(m.e!=='paye'&&m.e!=='fini')){
-        // la vente se règle : les deltas moins la dîme d'Hermès (brûlée)
+        // la vente se règle : les Mint’or moins la dîme d'Hermès (brûlée)
         var net=psmNet(L.pxv), q=L.aps||'un trader';
         P.dr+=net;
         if((!m||m.e==='rendu')&&P.inv[L.o])delete P.inv[L.o];                     // l'objet est parti chez l'acheteur
@@ -121962,8 +121962,8 @@ function psmAchatBtn(L,P,grand){
   if(psmReserveAutre(L,moi))return '<span class="ps-cs">'+psI('verrou')+'Réservé jusqu’à '+psmJusqua(L.res.fin)+'</span>';
   if(psPossede(P,L.o))return '<span class="ps-cs fait">'+psI('coche')+'À toi</span>';
   var prix=psmPrixPour(L,moi), peut=P.dr>=prix, pour=psmPourMoi(L,moi);
-  return '<button type="button" class="ps-b ps-recl'+(peut?'':' off')+'" onclick="psmAcheterClic(\''+esc(L.id)+'\',this)" aria-label="'+esc('Acheter '+o.nom+' à '+L.vps+' pour '+psNb(prix)+' deltas'+(pour?', le prix de ton offre':''))+'"'
-    +(peut?'':' aria-disabled="true" data-tip="'+esc('Il te manque '+psNb(prix-P.dr)+' deltas')+'"')+'>'+(pour?'Ton prix · ':'')+'Acheter'+(grand?' · '+psDr(prix):'')+'</button>';
+  return '<button type="button" class="ps-b ps-recl'+(peut?'':' off')+'" onclick="psmAcheterClic(\''+esc(L.id)+'\',this)" aria-label="'+esc('Acheter '+o.nom+' à '+L.vps+' pour '+psNb(prix)+' Mint’or'+(pour?', le prix de ton offre':''))+'"'
+    +(peut?'':' aria-disabled="true" data-tip="'+esc('Il te manque '+psNb(prix-P.dr)+' Mint’or')+'"')+'>'+(pour?'Ton prix · ':'')+'Acheter'+(grand?' · '+psDr(prix):'')+'</button>';
 }
 // « Faire une offre » : pas sur sa propre annonce, un objet déjà à soi, une annonce réservée, ni une annonce à son prix plancher
 // (une offre doit être plus basse que le prix demandé, et pas sous le plancher : il n'en reste aucune).
@@ -122010,7 +122010,7 @@ function psmFormHTML(C,id){
     +'<div class="psm-f-h"><span class="psm-f-ap">'+psApercuHTML(id,'l')+'</span><span class="psm-f-t">'+psmCr(o)+'<b>'+esc(o.nom)+'</b>'
       +'<span class="psm-f-ref">Prix de référence '+psDr(B.ref)+'</span></span></div>'
     +(pt?'<p class="psm-note">'+psI('coche')+'<span>Tu le portes : choisis-en un autre d’abord.</span><button type="button" class="ps-b" onclick="psmRetirerPorte(\''+id+'\')">Le retirer</button></p>':'')
-    +'<label class="psm-f-l" for="psm-px">Ton prix en deltas</label>'
+    +'<label class="psm-f-l" for="psm-px">Ton prix en Mint’or</label>'
     +'<div class="psm-pxr"><button type="button" class="ps-b ps-rond" onclick="psmPxPas(-1)" aria-label="Baisser le prix de 10 %">−</button>'
       +'<span class="psm-pxc">'+psI('drachme')+'<input id="psm-px" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="7" value="'+esc(v)+'" aria-describedby="psm-px-d psm-px-e" aria-invalid="'+(!bon)+'" oninput="psmPxSaisie(this.value)" onkeydown="if(event.key===\'Enter\'){event.preventDefault();psmVendreClic()}"></span>'
       +'<button type="button" class="ps-b ps-rond" onclick="psmPxPas(1)" aria-label="Monter le prix de 10 %">+</button></div>'
@@ -122018,8 +122018,8 @@ function psmFormHTML(C,id){
       return '<button type="button" class="ps-b" onclick="psmPxFixe('+x[1]+')">'+x[0]+'</button>'}).join('')+'</div>'
     +'<dl class="psm-calc"><div><dt>La dîme d’Hermès (10 %)</dt><dd id="psm-dime">'+(bon?'−'+psDr(psmDime(px)):'—')+'</dd></div>'
       +'<div class="tot"><dt>Tu recevras</dt><dd id="psm-net">'+(bon?psDr(psmNet(px)):'—')+'</dd></div></dl>'
-    +'<p class="psm-f-d" id="psm-px-d">Entre '+psNb(B.min)+' et '+psNb(B.max)+' deltas. En vente 7 jours, puis il revient dans ton trésor.</p>'
-    +'<p class="psm-err" id="psm-px-e" role="alert">'+(bon||!v?'':'Entre Δ '+psNb(B.min)+' et Δ '+psNb(B.max))+'</p>'
+    +'<p class="psm-f-d" id="psm-px-d">Entre '+psNb(B.min)+' et '+psNb(B.max)+' Mint’or. En vente 7 jours, puis il revient dans ton trésor.</p>'
+    +'<p class="psm-err" id="psm-px-e" role="alert">'+(bon||!v?'':'Entre '+psNb(B.min)+' Mint’or'+' et '+psNb(B.max)+' Mint’or')+'</p>'
     +'<button type="button" class="ps-b ps-recl psm-go" onclick="psmVendreClic()"'+(bloque?' aria-disabled="true"':'')+'>Mettre en vente</button>'
   +'</div>';
 }
@@ -122037,7 +122037,7 @@ function psmPxSaisie(v){
   var d=document.getElementById('psm-dime'), n=document.getElementById('psm-net'), e=document.getElementById('psm-px-e'), i=document.getElementById('psm-px');
   if(d)d.innerHTML=bon?'−'+psDr(psmDime(px)):'—';
   if(n)n.innerHTML=bon?psDr(psmNet(px)):'—';
-  if(e)e.textContent=bon||!String(v).trim()?'':'Entre Δ '+psNb(B.min)+' et Δ '+psNb(B.max);
+  if(e)e.textContent=bon||!String(v).trim()?'':'Entre '+psNb(B.min)+' Mint’or'+' et '+psNb(B.max)+' Mint’or';
   if(i)i.setAttribute('aria-invalid',String(!bon));
 }
 function psmPxPose(px){var i=document.getElementById('psm-px');if(i)i.value=String(px);psmPxSaisie(String(px))}
@@ -122059,17 +122059,17 @@ async function psmVendreClic(){
   var id=PSM.choix;if(!id)return;
   var b=document.querySelector('#psm-f .psm-go');if(b&&b.dataset.occ)return;
   var i=document.getElementById('psm-px'), px=psmPxLu(i?i.value:PSM.px[id]), B=psmBornes(id), o=psObjet(id);
-  if(!(px>=B.min&&px<=B.max)){psmErreur('Entre Δ '+psNb(B.min)+' et Δ '+psNb(B.max));if(i)i.focus();return}
+  if(!(px>=B.min&&px<=B.max)){psmErreur('Entre '+psNb(B.min)+' Mint’or'+' et '+psNb(B.max)+' Mint’or');if(i)i.focus();return}
   if(b){b.dataset.occ='1';b.setAttribute('aria-busy','true')}
   var r=await psmVendre(id,px);
   if(b){delete b.dataset.occ;b.removeAttribute('aria-busy')}
   if(r.ok){
     PSM.choix='';delete PSM.px[id];
-    psToast({t:o.nom+' est en vente',b:'Δ '+psNb(px)+' jusqu’au '+psmDate(Date.now()+PSM_JOURS*864e5)+'. S’il part, tu reçois Δ '+psNb(psmNet(px))+'.',ap:psApercuHTML(id,'s')});
+    psToast({t:o.nom+' est en vente',b:''+psNb(px)+' Mint’or'+' jusqu’au '+psmDate(Date.now()+PSM_JOURS*864e5)+'. S’il part, tu reçois '+psNb(psmNet(px))+' Mint’or'+'.',ap:psApercuHTML(id,'s')});
     psmPage('ventes',true);return;
   }
   var t={porte:'Tu le portes : choisis-en un autre d’abord',max:'Tu as déjà '+PSM_MAX+' objets en vente',prive:'Passe ton profil en public pour vendre : le marché montre ton pseudo',
-    lie:'Cet objet reste lié à toi : il ne se vend pas',absent:'Cet objet n’est plus dans ton trésor',bornes:'Entre Δ '+psNb(B.min)+' et Δ '+psNb(B.max),
+    lie:'Cet objet reste lié à toi : il ne se vend pas',absent:'Cet objet n’est plus dans ton trésor',bornes:'Entre '+psNb(B.min)+' Mint’or'+' et '+psNb(B.max)+' Mint’or',
     reseau:'La mise en vente n’est pas partie : vérifie ta connexion. '+o.nom+' reste dans ton trésor.',ferme:'Le marché des traders est fermé pour l’instant'}[r.err]||'';
   if(r.err==='regle'){psToast({t:'Le marché des traders n’est pas encore ouvert',b:esc(o.nom)+' reste dans ton trésor.',ap:psApercuHTML(id,'s')});psOnglet('agora');return}
   if(r.err==='reseau')psToast({t:'Pas encore en vente',b:esc(t),ap:psApercuHTML(id,'s')});
@@ -122092,7 +122092,7 @@ function psmVentesHTML(C){
       var A=(PSM.mes||[]).find(function(x){return x.id===m.lid}), res=A&&A.res&&now<A.res.fin?A.res:null, o=psObjet(m.o);
       var nO=(PSM.offR||[]).filter(function(x){return x.lid===m.lid&&x.etat==='ouverte'}).length;
       var sous=m.e==='envoi'?'En route vers le marché…':'Jusqu’au '+psmDate(A?A.exp:(m.ts||now)+PSM_JOURS*864e5)
-        +(res?' · réservé à '+esc(psmNom(res.a))+' à Δ '+psNb(res.px)+' jusqu’à '+psmJusqua(res.fin):'')
+        +(res?' · réservé à '+esc(psmNom(res.a))+' à '+psNb(res.px)+' Mint’or'+' jusqu’à '+psmJusqua(res.fin):'')
         +(nO?' · <button type="button" class="ps-lien psm-lien-o" onclick="psmPage(\'offres\')">'+psPl(nO,'offre')+'</button>':'');
       return ligne(m,sous,psDr(m.px)+(m.e==='ouvert'?'<button type="button" class="ps-b" onclick="psmRetirerClic(\''+esc(m.lid)+'\')" aria-label="'+esc('Retirer '+o.nom+' du marché')+'">Retirer</button>':''));
     }).join('')+'</ul>'
@@ -122112,7 +122112,7 @@ function psmRetirerClic(lid){return psmUnGeste('l:'+lid,async function(){
   if(!ok)return;
   var r=await psmRetirer(lid);
   if(r.ok)psToast({t:o.nom,b:'De retour dans ton trésor.',ap:psApercuHTML(m.o,'s')});
-  else if(r.err==='parti')psToast({t:'Trop tard',b:esc(o.nom)+' vient de partir : tes deltas arrivent.',ap:psI('drachme')});
+  else if(r.err==='parti')psToast({t:'Trop tard',b:esc(o.nom)+' vient de partir : tes Mint’or arrivent.',ap:psI('drachme')});
   else if(r.err==='reseau')psToast({t:'Pas retiré',b:'Vérifie ta connexion, puis réessaie.',ap:psI('agora')});
   psmVueMaj();
 })}
@@ -122128,18 +122128,18 @@ function psmOffresHTML(C){
   var ligne=function(x,titre,sous,droite){return '<li class="psm-li psm-of '+x.etat+'" data-oid="'+esc(x.id)+'"><span class="psm-v">'+psmVignette(x.o)+'</span><span class="psm-li-t"><b>'+titre+'</b><em>'+sous+'</em></span><span class="psm-li-d">'+droite+'</span></li>'};
   var demande=function(lid){var m=psmTrace(P,lid);return m&&m.k==='v'?m.px:0};
   var sR=R.length?'<ul class="psm-l">'+R.map(function(x){var o=psObjet(x.o), d=demande(x.lid), A=(PSM.mes||[]).find(function(L){return L.id===x.lid});
-      var dr=x.etat==='ouverte'?'<button type="button" class="ps-b ps-recl" onclick="psmAccepterClic(\''+esc(x.id)+'\',this)" aria-label="'+esc('Accepter l’offre de '+x.dps+' : '+psNb(x.px)+' deltas pour '+o.nom)+'">Accepter</button>'
+      var dr=x.etat==='ouverte'?'<button type="button" class="ps-b ps-recl" onclick="psmAccepterClic(\''+esc(x.id)+'\',this)" aria-label="'+esc('Accepter l’offre de '+x.dps+' : '+psNb(x.px)+' Mint’or pour '+o.nom)+'">Accepter</button>'
           +'<button type="button" class="ps-lien" onclick="psmRefuserClic(\''+esc(x.id)+'\')" aria-label="'+esc('Refuser l’offre de '+x.dps)+'">Refuser</button>'
         :x.etat==='acceptee'?'<span class="ps-cs fait">'+psI('coche')+'Acceptée'+(A&&A.res&&A.res.oid===x.id&&now<A.res.fin?' · réservé jusqu’à '+psmJusqua(A.res.fin):'')+'</span>'
         :'<span class="ps-cs">'+(x.etat==='annulee'?'Retirée':'Refusée')+'</span>';
-      return ligne(x,'<span class="psm-of-q">'+esc(x.dps)+'</span> propose '+psDr(x.px),'pour '+esc(o.nom)+(d?' · tu demandes Δ '+psNb(d):'')+' · '+psmDate(x.cree),dr)}).join('')+'</ul>'
+      return ligne(x,'<span class="psm-of-q">'+esc(x.dps)+'</span> propose '+psDr(x.px),'pour '+esc(o.nom)+(d?' · tu demandes '+psNb(d)+' Mint’or':'')+' · '+psmDate(x.cree),dr)}).join('')+'</ul>'
     :'<p class="ps-vide-t">Aucune offre reçue. Quand un trader propose un prix pour un de tes objets en vente, tu l’acceptes ou tu la refuses ici.</p>';
   var sE=E.length?'<ul class="psm-l">'+E.map(function(x){var o=psObjet(x.o), m=psmTrace(P,x.lid), r=PSM.resE[x.lid]&&PSM.resE[x.lid].L, dr;
       if(x.etat==='ouverte')dr='<span class="ps-cs">En attente</span><button type="button" class="ps-lien" onclick="psmRetirerOffreClic(\''+esc(x.id)+'\')" aria-label="'+esc('Retirer ton offre pour '+o.nom)+'">Retirer</button>';
       else if(x.etat==='acceptee'&&m&&m.k==='a')dr='<span class="ps-cs fait">'+psI('coche')+'Achetée</span>';
       else if(x.etat==='acceptee'&&r&&psmPourMoi(r,moi)&&psmVisible(r)){var peut=P.dr>=r.res.px;
-        dr='<span class="ps-cs fait">'+psI('coche')+'Acceptée</span><button type="button" class="ps-b ps-recl'+(peut?'':' off')+'" onclick="psmAcheterClic(\''+esc(x.lid)+'\',this)" aria-label="'+esc('Acheter '+o.nom+' maintenant pour '+psNb(r.res.px)+' deltas')+'"'
-          +(peut?'':' aria-disabled="true" data-tip="'+esc('Il te manque '+psNb(r.res.px-P.dr)+' deltas')+'"')+'>Acheter maintenant</button>'}
+        dr='<span class="ps-cs fait">'+psI('coche')+'Acceptée</span><button type="button" class="ps-b ps-recl'+(peut?'':' off')+'" onclick="psmAcheterClic(\''+esc(x.lid)+'\',this)" aria-label="'+esc('Acheter '+o.nom+' maintenant pour '+psNb(r.res.px)+' Mint’or')+'"'
+          +(peut?'':' aria-disabled="true" data-tip="'+esc('Il te manque '+psNb(r.res.px-P.dr)+' Mint’or')+'"')+'>Acheter maintenant</button>'}
       else if(x.etat==='acceptee')dr='<span class="ps-cs">Réservation finie</span>';
       else dr='<span class="ps-cs">'+(x.etat==='annulee'?'Retirée':'Refusée')+'</span>';
       var sous='pour '+esc(o.nom)+' · à '+esc(psmNom(x.a))+(x.etat==='acceptee'&&r&&psmPourMoi(r,moi)?' · réservé pour toi jusqu’à '+psmJusqua(r.res.fin):' · '+psmDate(x.cree));
@@ -122147,7 +122147,7 @@ function psmOffresHTML(C){
     :'<p class="ps-vide-t">Aucune offre envoyée. Sur une annonce, « Faire une offre » propose ton prix au vendeur : s’il accepte, l’objet t’est réservé 24 h.</p>';
   return psSec('Reçues','Accepter réserve l’objet 24 h à son auteur, à son prix ; les autres offres sur lui sont refusées.',sR,'psm-sec-or',
       '<span class="ps-fin">'+psPl(R.filter(function(x){return x.etat==='ouverte'}).length,'offre')+' en attente</span>')
-    +psSec('Envoyées','Une offre ne bloque pas tes deltas : tu paies seulement si tu achètes.',sE,'psm-sec-oe',
+    +psSec('Envoyées','Une offre ne bloque pas tes Mint’or : tu paies seulement si tu achètes.',sE,'psm-sec-oe',
       '<span class="ps-fin">'+(E.filter(function(x){return x.etat==='ouverte'}).length)+' / '+PSM_OFFRES+'</span>');
 }
 
@@ -122163,16 +122163,16 @@ function psmAcheterClic(lid,b){return psmUnGeste('l:'+lid,async function(){
   if(!L||!psmVisible(L)){psToast({t:'Plus en vente',b:'Cette annonce vient de se fermer.',ap:psI('agora')});psmVueMaj();return}
   var o=psObjet(L.o), prix=psmPrixPour(L,moi);
   if(psPossede(P,L.o)){psToast({t:'Déjà à toi',b:esc(o.nom)+' est dans ton trésor.',ap:psApercuHTML(L.o,'s')});return}
-  if(P.dr<prix){psToast({t:'Il te manque '+psNb(prix-P.dr)+' deltas',b:'Les défis, la piste et les succès en rapportent.',ap:psI('drachme')});return}
+  if(P.dr<prix){psToast({t:'Il te manque '+psNb(prix-P.dr)+' Mint’or',b:'Les défis, la piste et les succès en rapportent.',ap:psI('drachme')});return}
   if(b&&b.getAttribute('aria-disabled')==='true')return;
-  var ok=typeof jdConfirmer==='function'?await jdConfirmer({titre:'Acheter '+o.nom+' ?',texte:'Tu paies '+psNb(prix)+' deltas à '+L.vps+'. L’objet entre dans ton trésor.',ok:'Acheter',annuler:'Garder mes deltas'}):true;
+  var ok=typeof jdConfirmer==='function'?await jdConfirmer({titre:'Acheter '+o.nom+' ?',texte:'Tu paies '+psNb(prix)+' Mint’or à '+L.vps+'. L’objet entre dans ton trésor.',ok:'Acheter',annuler:'Garder mes Mint’or'}):true;
   if(!ok)return;
   var r=await psmAcheter(L);
-  if(r.ok){psToast({t:o.nom,b:'À toi · acheté à '+esc(L.vps)+(r.doublon?' (déjà à toi : +'+psNb(r.dr)+' deltas)':'')+'.',ap:psApercuHTML(L.o,'s')});psmVueMaj();return}
-  if(r.err==='parti'){if(typeof jdAlerte==='function')jdAlerte({titre:'Trop tard',texte:'Quelqu’un l’a acheté juste avant toi : tes deltas te sont rendus.',type:'info'});psmVueMaj();return}
-  if(r.err==='prix'){if(typeof jdAlerte==='function')jdAlerte({titre:'Ta réservation est finie',texte:'Le prix est revenu à '+psNb(r.prix)+' deltas : tes deltas te sont rendus.',type:'info'});psmVueMaj();return}
+  if(r.ok){psToast({t:o.nom,b:'À toi · acheté à '+esc(L.vps)+(r.doublon?' (déjà à toi : +'+psNb(r.dr)+' Mint’or)':'')+'.',ap:psApercuHTML(L.o,'s')});psmVueMaj();return}
+  if(r.err==='parti'){if(typeof jdAlerte==='function')jdAlerte({titre:'Trop tard',texte:'Quelqu’un l’a acheté juste avant toi : tes Mint’or te sont rendus.',type:'info'});psmVueMaj();return}
+  if(r.err==='prix'){if(typeof jdAlerte==='function')jdAlerte({titre:'Ta réservation est finie',texte:'Le prix est revenu à '+psNb(r.prix)+' Mint’or : tes Mint’or te sont rendus.',type:'info'});psmVueMaj();return}
   if(r.err==='incertain'){psToast({t:'On vérifie ton achat',b:'La connexion a sauté : rien ne se perd, ton achat se règle dès qu’elle revient.',ap:psI('agora'),ms:4200});return}
-  if(r.err==='dr'){psToast({t:'Il te manque '+psNb(r.manque)+' deltas',b:'Les défis, la piste et les succès en rapportent.',ap:psI('drachme')});return}
+  if(r.err==='dr'){psToast({t:'Il te manque '+psNb(r.manque)+' Mint’or',b:'Les défis, la piste et les succès en rapportent.',ap:psI('drachme')});return}
   if(r.err==='deja'){psToast({t:'Déjà à toi',b:esc(o.nom)+' est dans ton trésor.',ap:psApercuHTML(L.o,'s')});return}
   if(r.err==='reservee'){psToast({t:'Réservé',b:'Un autre trader a la main sur cet objet jusqu’à '+psmJusqua(L.res.fin)+'.',ap:psI('verrou')});return}
   if(r.err==='reseau'){psToast({t:'Pas acheté',b:'Vérifie ta connexion, puis réessaie.',ap:psI('agora')})}
@@ -122181,15 +122181,15 @@ function psmOffrirClic(lid){return psmUnGeste('l:'+lid,async function(){
   var L=await psmAnnonceFraiche(lid), P=psEtat();
   if(!L||!psmVisible(L)){psToast({t:'Plus en vente',b:'Cette annonce vient de se fermer.',ap:psI('agora')});psmVueMaj();return}
   var o=psObjet(L.o), B=psmBornes(L.o), sug=Math.max(B.min,Math.round(L.px*.85/10)*10);if(sug>=L.px)sug=B.min;
-  if(!psmOffrable(L)){psToast({t:'Déjà à son prix le plus bas',b:esc(o.nom)+' est à Δ '+psNb(L.px)+' : on ne peut pas proposer moins.',ap:psApercuHTML(L.o,'s')});psmVueMaj();return}
+  if(!psmOffrable(L)){psToast({t:'Déjà à son prix le plus bas',b:esc(o.nom)+' est à '+psNb(L.px)+' Mint’or'+' : on ne peut pas proposer moins.',ap:psApercuHTML(L.o,'s')});psmVueMaj();return}
   if(typeof jdDemander!=='function')return;
-  var v=await jdDemander({titre:'Ta proposition pour '+o.nom,texte:'Le vendeur demande Δ '+psNb(L.px)+'. S’il accepte, l’objet t’est réservé 24 h à ton prix.',
-    type:'number',etiquette:'Ton prix en deltas',valeur:String(sug),ph:String(sug),ok:'Envoyer l’offre',annuler:'Annuler',requis:true});
+  var v=await jdDemander({titre:'Ta proposition pour '+o.nom,texte:'Le vendeur demande '+psNb(L.px)+' Mint’or'+'. S’il accepte, l’objet t’est réservé 24 h à ton prix.',
+    type:'number',etiquette:'Ton prix en Mint’or',valeur:String(sug),ph:String(sug),ok:'Envoyer l’offre',annuler:'Annuler',requis:true});
   if(v==null)return;
   var px=psmPxLu(v);
   var r=await psmOffrir(L,px);
-  if(r.ok){psToast({t:'Offre envoyée',b:esc(L.vps)+' la voit : s’il accepte, '+esc(o.nom)+' t’est réservé 24 h à Δ '+psNb(px)+'.',ap:psApercuHTML(L.o,'s')});psmVueMaj();return}
-  var t={bornes:'Propose entre Δ '+psNb(B.min)+' et Δ '+psNb(L.px-1)+'.',dr:'Il te manque '+psNb(r.manque||0)+' deltas pour ce prix.',double:'Tu as déjà une offre en attente pour cet objet.',
+  if(r.ok){psToast({t:'Offre envoyée',b:esc(L.vps)+' la voit : s’il accepte, '+esc(o.nom)+' t’est réservé 24 h à '+psNb(px)+' Mint’or'+'.',ap:psApercuHTML(L.o,'s')});psmVueMaj();return}
+  var t={bornes:'Propose entre '+psNb(B.min)+' Mint’or'+' et '+psNb(L.px-1)+' Mint’or'+'.',dr:'Il te manque '+psNb(r.manque||0)+' Mint’or pour ce prix.',double:'Tu as déjà une offre en attente pour cet objet.',
     max:'Tu as déjà '+PSM_OFFRES+' offres en attente : retires-en une dans « Offres ».',deja:'Cet objet est déjà dans ton trésor.',reservee:'Cet objet est réservé à un autre trader pour l’instant.',
     parti:'Cette annonce vient de se fermer.',regle:'Les offres ne sont pas encore ouvertes.',reseau:'L’offre n’est pas partie : vérifie ta connexion.',
     plancher:'Cet objet est déjà à son prix le plus bas.'}[r.err]||'L’offre n’est pas partie.';
@@ -122198,7 +122198,7 @@ function psmOffrirClic(lid){return psmUnGeste('l:'+lid,async function(){
 function psmAccepterClic(oid,b){return psmUnGeste('o:'+oid,async function(){
   var x=(PSM.offR||[]).find(function(O){return O.id===oid});if(!x)return;var o=psObjet(x.o)||{nom:'cet objet'};
   var ok=typeof jdConfirmer==='function'?await jdConfirmer({titre:'Accepter l’offre de '+x.dps+' ?',
-    texte:o.nom+' lui est réservé 24 h à '+psNb(x.px)+' deltas : s’il l’achète, tu reçois '+psNb(psmNet(x.px))+' deltas (après la dîme d’Hermès). Les autres offres sur cet objet sont refusées.',ok:'Accepter',annuler:'Pas maintenant'}):true;
+    texte:o.nom+' lui est réservé 24 h à '+psNb(x.px)+' Mint’or : s’il l’achète, tu reçois '+psNb(psmNet(x.px))+' Mint’or (après la dîme d’Hermès). Les autres offres sur cet objet sont refusées.',ok:'Accepter',annuler:'Pas maintenant'}):true;
   if(!ok)return;
   if(b){b.setAttribute('aria-busy','true')}
   var r=await psmAccepter(oid);
@@ -122259,10 +122259,10 @@ function psmVendreOuvrir(id){
   if(typeof ntfContenu==='function'){var bC=ntfContenu;ntfContenu=function(x){
     if(x&&x.t==='pass'&&typeof x.quoi==='string'&&x.quoi.indexOf('mk-')===0){
       var o=psObjet(x.o), nom=esc(o?o.nom:'Un objet'), ps=esc(x.ps||'Un trader');
-      if(x.quoi==='mk-vente')return {t:'Vendu',b:'<b>'+nom+'</b> est parti à '+ps+' : +'+psNb(x.n)+' deltas (après la dîme d’Hermès).',a:['pass','agora','ventes']};
-      if(x.quoi==='mk-offre')return {t:'Nouvelle offre',b:'<b>'+ps+'</b> propose Δ '+psNb(x.px)+' pour '+nom+'.',a:['pass','agora','offres']};
-      if(x.quoi==='mk-offre-ok')return {t:'Offre acceptée',b:'<b>'+ps+'</b> te réserve '+nom+' 24 h à Δ '+psNb(x.px)+'. Achète-le maintenant dans la Néo-Agora.',a:['pass','agora','offres']};
-      if(x.quoi==='mk-offre-non')return {t:'Offre refusée',b:'Ton offre de Δ '+psNb(x.px)+' pour '+nom+' n’a pas été retenue.',a:['pass','agora','offres']};
+      if(x.quoi==='mk-vente')return {t:'Vendu',b:'<b>'+nom+'</b> est parti à '+ps+' : +'+psNb(x.n)+' Mint’or (après la dîme d’Hermès).',a:['pass','agora','ventes']};
+      if(x.quoi==='mk-offre')return {t:'Nouvelle offre',b:'<b>'+ps+'</b> propose '+psNb(x.px)+' Mint’or'+' pour '+nom+'.',a:['pass','agora','offres']};
+      if(x.quoi==='mk-offre-ok')return {t:'Offre acceptée',b:'<b>'+ps+'</b> te réserve '+nom+' 24 h à '+psNb(x.px)+' Mint’or'+'. Achète-le maintenant dans la Néo-Agora.',a:['pass','agora','offres']};
+      if(x.quoi==='mk-offre-non')return {t:'Offre refusée',b:'Ton offre de '+psNb(x.px)+' Mint’or'+' pour '+nom+' n’a pas été retenue.',a:['pass','agora','offres']};
     }
     return bC.apply(this,arguments)}}
   if(typeof notifAller==='function'){var bN=notifAller;notifAller=function(type,id,x){
@@ -122273,10 +122273,10 @@ function psmVendreOuvrir(id){
   if(typeof enterApp==='function'){var bE=enterApp;enterApp=async function(){var r=await bE.apply(this,arguments);try{setTimeout(function(){psmRegler(true)},2600)}catch(e){}return r}}
 })();
 /* ═══ LA RÉSERVE DES CRÉATEURS (préfixe psa) ═══
-   Demande de l'utilisateur, 31 octobre 2026 : « mets les deltas au max pour hichemgff@gmail.com et eyniss.bouzned@gmail.com, pour
+   Demande de l'utilisateur, 31 octobre 2026 : « mets les Mint’or au max pour hichemgff@gmail.com et eyniss.bouzned@gmail.com, pour
    qu'on puisse payer tout et que je puisse tout tester ». Sur ces deux comptes seulement (l'adresse Gmail lue sans ses points ni
-   son « +étiquette »), le solde de deltas remonte à PSA_MAX dès qu'il passe sous PSA_SEUIL : une ligne au Grand Livre, « Réserve
-   des créateurs (essais) », et l'écriture du Pass comme pour toute récompense. Les deltas ne sont jamais publiés (psPublic) : les
+   son « +étiquette »), le solde de Mint’or remonte à PSA_MAX dès qu'il passe sous PSA_SEUIL : une ligne au Grand Livre, « Réserve
+   des créateurs (essais) », et l'écriture du Pass comme pour toute récompense. Les Mint’or ne sont jamais publiés (psPublic) : les
    autres membres n'en voient rien ; l'alpha, la gloire et le Classement ne bougent pas. */
 var PSA_MAX=1000000, PSA_SEUIL=500000, PSA_COMPTES=['hichemgff@gmail.com','eynissbouzned@gmail.com'];
 function psaCompte(){
@@ -123097,11 +123097,11 @@ function pqtInsInfo(id){
    Minotor Pass (les familles, la rareté, « Seulement les miennes »), la fiche d'une carte (son mythe ou son histoire, la leçon de
    trading, ses liens vers Learning et le dictionnaire), « Ce jour dans l'histoire des marchés ». Une carte se gagne — jamais ne
    s'achète : les tâches (la moisson d'une colonne), les coffres, l'Oracle de Delphes, les quêtes, le boss de la semaine, « Ce jour
-   dans l'histoire » ; une carte déjà à toi se change en deltas. Elle ne se vend pas au marché des traders (elle dit ce que tu as
+   dans l'histoire » ; une carte déjà à toi se change en Mint’or. Elle ne se vend pas au marché des traders (elle dit ce que tu as
    appris et tenu). users/{uid}.pass.cx = {carte: instant} ; cxNv : les dernières arrivées pas encore vues.
    ══════════════════════════════════════════════════════════════════════ */
 var PCD={}, PCD_L=[], PCD_FAMI={}, PCD_U={g:'tout',f:'',r:'tout',miens:false,vu:''};
-var PCD_DB=[0,10,25,60,150,400,1000];   // une carte en double : des deltas, selon sa rareté
+var PCD_DB=[0,10,25,60,150,400,1000];   // une carte en double : des Mint’or, selon sa rareté
 (function(){
   PCD_FAM.forEach(function(f){PCD_FAMI[f[0]]={id:f[0],nom:f[1],sous:f[2],ic:f[3],g:f[4],n:0}});
   PCD_BRUT.forEach(function(x){
@@ -123242,7 +123242,7 @@ function pcdCodexHTML(C){
   var p=tot?n/tot:0;
   var tete='<div class="pcd-tete"><div class="pcd-tete-k"><b>'+psNb(n)+'</b><span>sur '+psNb(tot)+' cartes</span></div>'
     +'<span class="ps-pg pcd-pg" role="img" aria-label="'+esc(n+' cartes sur '+tot)+'"><i style="--p:'+p.toFixed(3)+'"></i></span>'
-    +'<p class="pcd-tete-n">'+psI('collection')+'Les tâches (chaque moisson), les coffres, l’Oracle de Delphes, les quêtes, le boss de la semaine et « Ce jour dans l’histoire » donnent des cartes. Une carte en double se change en deltas.</p></div>';
+    +'<p class="pcd-tete-n">'+psI('collection')+'Les tâches (chaque moisson), les coffres, l’Oracle de Delphes, les quêtes, le boss de la semaine et « Ce jour dans l’histoire » donnent des cartes. Une carte en double se change en Mint’or.</p></div>';
   var H=pcdCeJour();
   return psSec('Le Codex','La mythologie grecque, les légendes du trading, les grands événements des marchés et la culture des traders : chaque carte, son histoire et sa leçon.',tete,'pcd-sec-t')
     +(H?psSec('Ce jour dans l’histoire des marchés','Chaque jour, l’événement des marchés de cette date — et sa carte.',pcdCeJourHTML(H,P),'pcd-sec-hj'):'')
@@ -123346,8 +123346,8 @@ var PCD_COF={bronze:[[1,70],[2,30]],argent:[[2,65],[3,35]],or:[[3,65],[4,35]],mi
    7 novembre 2026. Chaque jour (heure de Paris), trois questions : une des quiz des leçons de Learning, une du dictionnaire,
    une du Codex (parmi tes cartes quand tu en as assez, sinon tout le Codex). Les deux premières sont les mêmes pour toute la
    Communauté. Une réponse par question : la bonne est expliquée, avec un lien vers la leçon, la fiche du terme ou la carte.
-   Chaque bonne réponse : 15 alpha (45 au plus) ; les trois répondues : un jour d'Oracle (la série), 30 deltas ; les trois justes :
-   une carte du Codex. La série a ses paliers (3, 7, 14, 30, 60, 100 jours d'affilée : deltas, cartes, insignes et titres).
+   Chaque bonne réponse : 15 alpha (45 au plus) ; les trois répondues : un jour d'Oracle (la série), 30 Mint’or ; les trois justes :
+   une carte du Codex. La série a ses paliers (3, 7, 14, 30, 60, 100 jours d'affilée : Mint’or, cartes, insignes et titres).
    users/{uid}.pass.or = {j:{jour:{q:[3 questions], r:[réponses]}}, s:{n, der, max}, pal:{palier:1}, tot:{q, ok}}.
    Rien de natif : des boutons ; le vert et le rouge pleins seulement pour juste et faux (comme les quiz de Learning).
    ══════════════════════════════════════════════════════════════════════ */
@@ -123461,7 +123461,7 @@ function porOracleHTML(C){
     +'<span class="por-se-k"><span>Record <b>'+S.max+'</b></span><span>Justes <b>'+pct+' %</b></span><span>Répondues <b>'+psNb(tot.q||0)+'</b></span></span></div>';
   var pal='<ol class="por-pal">'+POR_PAL.map(function(z){var ok=!!X.O.pal[z[0]], Z=z[1], I=Z.ins&&typeof pqtInsInfo==='function'?pqtInsInfo(Z.ins):null;
       return '<li class="'+(ok?'ok':'')+'"><span class="ps-tu">'+(ok?psI('coche'):psI('oracle'))+'</span><span class="por-pal-t"><b>'+z[0]+' jours</b><em>'
-        +esc([psNb(Z.dr)+' deltas','une carte '+PS_RARE[PCD_RK[Z.cx]].nom].concat(I?['l’insigne et le titre « '+I.nom+' »']:[]).join(' · '))+'</em></span>'
+        +esc([psNb(Z.dr)+' Mint’or','une carte '+PS_RARE[PCD_RK[Z.cx]].nom].concat(I?['l’insigne et le titre « '+I.nom+' »']:[]).join(' · '))+'</em></span>'
         +'<span class="ps-cs'+(ok?' fait':'')+'">'+(ok?psI('coche')+'Atteint':S.n+' / '+z[0])+'</span></li>'}).join('')+'</ol>';
   return psSec('L’Oracle de Delphes','Trois questions chaque jour, tirées de Learning, du dictionnaire et de ton Codex : chaque bonne réponse expliquée.','<p class="por-etat" id="por-etat" role="status">'+esc(etat)+'</p><div class="por-qs">'+cartes+'</div>','por-sec-q',
       '<span class="ps-fin">'+psI('flamme')+esc(S.n+' '+(S.n>1?'jours':'jour')+' d’affilée')+'</span>')
@@ -123654,7 +123654,7 @@ function pqtQueteHTML(C,q){
       +'<span class="ps-cs'+(X.fini?' fait':'')+'">'+(X.fini?psI('coche')+'Terminée':X.e+' / '+q.e.length)+'</span></header>'
     +(X.e===0&&!X.fini?'<p class="pqt-q-i">'+esc(q.intro)+'</p>':'')
     +'<ol class="pqt-pas" aria-label="Les étapes">'+pas+'</ol>'+cur
-    +'<p class="pqt-q-b"><b>Au bout</b> '+esc((o?'le titre « '+o.nom+' »':'')+(I?', l’insigne « '+I.nom+' »':'')+(fin?', la carte '+fin.nom:''))+' · '+psNb(PQT_FIN.g)+' alpha · '+psNb(PQT_FIN.dr)+' deltas</p>'
+    +'<p class="pqt-q-b"><b>Au bout</b> '+esc((o?'le titre « '+o.nom+' »':'')+(I?', l’insigne « '+I.nom+' »':'')+(fin?', la carte '+fin.nom:''))+' · '+psNb(PQT_FIN.g)+' alpha · '+psNb(PQT_FIN.dr)+' Mint’or</p>'
   +'</article>';
 }
 var PQT_TACHE={dsc:['bilan du soir','bilans du soir'],dp:['journée parfaite','journées parfaites'],eq:['équation du risque posée','équations du risque posées'],
