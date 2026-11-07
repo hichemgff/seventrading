@@ -213,17 +213,20 @@ function acmJourHeure(ts){
 function acmNouveautes(){
   var d=typeof getUserData==='function'&&getUserData(), N=d&&d.notifs;
   var dem=typeof notif!=='undefined'&&Array.isArray(notif.dem)?notif.dem.length:0;
-  if(!N||!Array.isArray(N.liste))return dem?{dem:dem,likes:0,coms:0,ann:0,abo:0,men:0}:null;
+  if(!N||!Array.isArray(N.liste))return dem?{dem:dem,likes:0,coms:0,ann:0,abo:0,men:0,pub:0,cmp:0}:null;
   var seuil=function(x){return typeof ntfSeuil==='function'?ntfSeuil(N,x):Number(N.vu)||0};
-  var R={dem:dem,likes:0,coms:0,ann:0,abo:0,men:0};
+  var R={dem:dem,likes:0,coms:0,ann:0,abo:0,men:0,pub:0,cmp:0};
   N.liste.forEach(function(x){
     if(!x||!(x.ts>seuil(x)))return;
     if(x.t==='respect')R.likes+=Number(x.n)||(x.uids||[]).length||1;
     else if(x.t==='com'){var a=Array.isArray(x.tr)?x.tr.length:0, n=Number(x.n)||1;R.ann+=Math.min(a,n);R.coms+=Math.max(0,n-a)}
     else if(x.t==='abonne')R.abo++;
     else if(x.t==='mention')R.men++;
+    // les traders que tu suis (7 novembre 2026) : leurs publications neuves, leurs séances à comparer
+    else if(x.t==='sp')R.pub++;
+    else if(x.t==='cmp')R.cmp++;
   });
-  return R.dem+R.likes+R.coms+R.ann+R.abo+R.men?R:null;
+  return R.dem+R.likes+R.coms+R.ann+R.abo+R.men+R.pub+R.cmp?R:null;
 }
 function acmNouvTxt(R){
   var L=[];
@@ -233,6 +236,8 @@ function acmNouvTxt(R){
   if(R.ann)L.push(acmPl(R.ann,'annotation'));
   if(R.abo)L.push(R.abo>1?R.abo+' nouveaux abonnés':'1 nouvel abonné');
   if(R.men)L.push(acmPl(R.men,'mention'));
+  if(R.pub)L.push(acmPl(R.pub,'publication')+' de traders suivis');
+  if(R.cmp)L.push(acmPl(R.cmp,'séance')+' à comparer');
   return L.join(' · ');
 }
 // Gardée une minute : la semaine se relit dans la Discipline (sept jours), la section se redessine souvent.

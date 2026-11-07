@@ -7,7 +7,9 @@
    L'état (ce qui a déjà été vu) vit dans users/{uid}.notifs :
    {init, vu, vuAct (l'Activité de la Communauté : la vie sociale vue là-bas), abonnes:[uid], posts:{pid:{v:[uid],c:n}},
    rep:n, repv:[identifiants des signalements vus], liste:[{id,t,ts,…}], annonces (false = coupées),
-   nv:{clé d'une annonce déjà notifiée: instant}}. */
+   nv:{clé d'une annonce déjà notifiée: instant},
+   — les traders que je suis (7 novembre 2026) : sps:[uid] (mes abonnements au relevé d'avant), spv:[pid] (leurs publications
+   déjà vues), cmp:{'uid|jour': signature de sa journée publiée}, cmpA:['uid|jour' déjà annoncés]}. */
 var notif={ouvert:false,pub:null,posts:null,lu:0,charge:false,dem:[],ok:{}};
 var BARRE_IC={
   cloche:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>',
@@ -62,7 +64,7 @@ function ntfD(){
 }
 // La vie sociale (les types de l'Activité de la Communauté, plein.js ; mentions.js y ajoute les mentions) : ouvrir l'Activité
 // la marque comme vue (notifs.vuAct) ; le reste (les annonces, les comptes, les débriefs, le Pass) ne se voit que dans la cloche.
-function ntfSocial(x){return !!(x&&(typeof CMX_ACT_T!=='undefined'&&CMX_ACT_T?CMX_ACT_T[x.t]:/^(abonne|respect|com|signal|mention)$/.test(x.t)))}
+function ntfSocial(x){return !!(x&&(typeof CMX_ACT_T!=='undefined'&&CMX_ACT_T?CMX_ACT_T[x.t]:/^(abonne|respect|com|signal|mention|sp|cmp)$/.test(x.t)))}
 function ntfSeuil(N,x){var v=Number(N.vu)||0;return ntfSocial(x)?Math.max(v,Number(N.vuAct)||0):v}
 // Une lecture qui compte vient du serveur : hors ligne, getDocs rend ce que le cache a (souvent rien, metadata.fromCache).
 // La prendre pour la vérité effaçait ce qui est retenu : au relevé suivant, chaque abonné revenait en « Nouvel abonné »
@@ -121,7 +123,7 @@ async function notifRafraichir(){
   if(notif.charge||!currentUser||typeof getUserData!=='function'||!getUserData())return;
   if(ntfVueAdmin())return;
   notif.charge=true;
-  var ok=false, moi=currentUser.uid, O, mesComs={}, mesTr={};
+  var ok=false, moi=currentUser.uid, O, mesComs={}, mesTr={}, comAut={}, cmpLu={};
   try{
     ok=await notifLire(); O=notif.ok||{};
     // Les commentaires neufs de mes publications : seulement ceux des autres (répondre sous sa propre publication ne se
@@ -131,8 +133,18 @@ async function notifRafraichir(){
       var aLire=(notif.posts||[]).filter(function(p){var a=N0.posts[p.id];return p.uid===moi&&a&&(p.nCom||0)>(a.c||0)}).slice(0,10);
       await Promise.all(aLire.map(function(p){var c=(p.nCom||0)-((N0.posts[p.id]||{}).c||0);
         return ntfComsRecents(p.id,Math.min(c,20)).then(function(L){mesComs[p.id]=L.filter(function(x){return x.uid===moi}).length;
+          // Qui a commenté (7 novembre 2026 : « notifier à chaque fois qu'une personne commente un de nos posts ») : les auteurs,
+          // du plus récent, et le début du dernier commentaire.
+          var A=L.filter(function(x){return x&&x.uid&&x.uid!==moi}),U=[];A.forEach(function(x){if(U.indexOf(x.uid)<0)U.push(x.uid)});
+          comAut[p.id]={u:U.slice(0,5),ps:A.length?String(A[0].pseudo||''):'',cx:A.length?ntfCourt(ntfPropre(A[0].texte),70):''};
           // les annotations d'une revue (outils/communaute/revues.js) : le trade annoté est nommé
           if(typeof cmvNtfTrades==='function')mesTr[p.id]=cmvNtfTrades(L,moi)}).catch(function(){})}));
+    }
+    // Les séances des traders que je suis, arrivées dans « Comparer les séances » : seulement pour une journée publiée qui a
+    // changé depuis le relevé d'avant (leur profil public la dit), on lit son partage pour voir si ses trades y sont.
+    if(ok&&O.pub&&N0&&N0.init&&N0.cmp&&typeof N0.cmp==='object'){
+      var cand=ntfCmpCandidats(N0,ntfSuivis(d0));
+      await Promise.all(cand.slice(0,6).map(function(u){return ntfLireDoc('partage',u).then(function(x){cmpLu[u]=x||{}}).catch(function(){})}));
     }
   }finally{notif.charge=false}
   if(!ok||!currentUser||currentUser.uid!==moi||ntfVueAdmin())return;   // déconnecté (ou la vue d'un membre ouverte) pendant la lecture
@@ -169,7 +181,9 @@ async function notifRafraichir(){
         if(nv.length)neuf.push({id:'r-'+p.id+'-'+now,t:'respect',pid:p.id,uids:nv.slice(0,5),n:nv.length,ex:notifExtrait(p),ts:now});
         var c=(p.nCom||0)-(a.c||0);
         if(c>0&&mesComs[p.id])c=Math.max(0,c-mesComs[p.id]);
-        if(c>0){var nc={id:'c-'+p.id+'-'+now,t:'com',pid:p.id,n:c,ex:notifExtrait(p),ts:now};if(mesTr[p.id]&&mesTr[p.id].length)nc.tr=mesTr[p.id].slice(0,c);neuf.push(nc)}
+        if(c>0){var nc={id:'c-'+p.id+'-'+now,t:'com',pid:p.id,n:c,ex:notifExtrait(p),ts:now};if(mesTr[p.id]&&mesTr[p.id].length)nc.tr=mesTr[p.id].slice(0,c);
+          var CA=comAut[p.id];if(CA&&CA.u.length){nc.uids=CA.u;if(CA.ps)nc.ps=CA.ps;if(CA.cx)nc.cx=CA.cx}
+          neuf.push(nc)}
         N.posts[p.id]={v:v,c:p.nCom||0};
       });
       // notifs.posts n'est jamais compressé (outils/sauvegarde/) : une publication effacée en sort (seulement quand ses
@@ -184,6 +198,7 @@ async function notifRafraichir(){
     if(N.init&&Array.isArray(N.repv)){var nr=ids.filter(function(i){return N.repv.indexOf(i)<0}).length;if(nr>0)neuf.push({id:'s-'+now,t:'signal',n:nr,ts:now})}
     if(N.init){N.repv=ids.slice(-500);N.rep=ids.length}
   }
+  ntfSuivisRelever(N,d,O,cmpLu,neuf,now);
   if(neuf.length)N.liste=neuf.concat(N.liste).slice(0,40);
   // On n'écrit que si quelque chose a changé : pas une écriture toutes les cinq minutes pour rien.
   if(JSON.stringify(N)!==avant)notifSauver(d);
@@ -191,6 +206,93 @@ async function notifRafraichir(){
   if(notif.ouvert)notifRendre();
   notifBulles(demNeuves.concat(neuf));
 }
+/* ─── Les traders que je suis (7 novembre 2026 : « notifier à chaque fois qu'une personne qu'on suit a posté ; dès que la
+   personne qu'on suit a posté sa séance et qu'elle est disponible dans Comparer les séances ») ───
+   - une publication neuve d'un trader suivi (t:'sp') : lue dans les 80 dernières de la Communauté, jamais une salle, jamais
+     celle d'un profil privé qui ne m'a pas accepté ; publiée depuis moins de deux jours ; celles d'un trader que je viens de
+     suivre, et toutes au premier relevé, sont la photo (rien ne s'annonce) ; cinq au plus par relevé ;
+   - sa séance arrivée dans « Comparer les séances » (t:'cmp') : sa journée d'aujourd'hui ou d'hier publiée sur son profil public
+     a changé → on lit son partage (une lecture, seulement alors) : s'il apparaît dans Comparer (cmp) et que la journée a des
+     trades avec leurs prix, elle s'annonce une fois. Un profil privé (ses journées ne sont pas sur le profil public) n'en a pas.
+   Leur identifiant dit l'événement (deux appareils qui relèvent la même chose n'en gardent qu'une). */
+function ntfSuivis(d){var S=(d&&d.social)||{},moi=currentUser&&currentUser.uid;return (S.suivis||[]).filter(function(u){return u&&u!==moi})}
+function ntfPub(uid){var L=notif.pub||[];for(var i=0;i<L.length;i++)if(L[i]&&L[i].uid===uid)return L[i];return null}
+// Un profil privé dont je ne suis pas un abonné accepté (ou un profil introuvable) : rien de lui ne s'annonce.
+function ntfVerrou(uid){var u=ntfPub(uid),moi=currentUser&&currentUser.uid;if(!u)return true;return !!u.prive&&(u.autorises||[]).indexOf(moi)<0}
+function ntfSalle(p){return typeof slEstSalle==='function'?slEstSalle(p):!!(p&&(p.salle||/^salle-/.test(String(p.id||''))))}
+function ntfCourt(t,n){t=String(t||'');return t.length>n?t.slice(0,n-2).replace(/\s+\S*$/,'')+'…':t}
+// Aujourd'hui et hier, à Paris.
+function ntfJoursCmp(){var a=typeof todayISO==='function'?todayISO():ntfParis(Date.now()).iso,b=ntfParis(Date.parse(a+'T12:00:00Z')-864e5).iso;return [a,b]}
+function ntfSigJour(j){return String(Number(j&&j.pnl)||0)+'|'+(Number(j&&j.sv)||0)+'|'+(Number(j&&j.n)||0)}
+// Un document lu au serveur (le cache d'un appareil hors ligne n'est pas une lecture) : ses données, ou null s'il n'existe pas.
+async function ntfLireDoc(col,id){
+  var F=window.fbFns;var x=await F.getDoc(F.doc(window.fbDb,col,id));
+  if(x&&x.metadata&&x.metadata.fromCache){var e=new Error('lu dans le cache');e.code='cache';throw e}
+  return x&&x.exists&&x.exists()?x.data():null;
+}
+// Les traders suivis dont une journée publiée (aujourd'hui, hier) a changé et n'a pas encore été annoncée.
+function ntfCmpCandidats(N,sv){
+  var J=ntfJoursCmp(),anc=N.sps||[],A=N.cmpA||[],out=[];
+  sv.forEach(function(u){if(anc.indexOf(u)<0||ntfVerrou(u))return;var P=ntfPub(u),jj=(P&&P.stats&&P.stats.jours)||{};
+    J.forEach(function(iso){var k=u+'|'+iso;if(jj[iso]&&N.cmp[k]!==ntfSigJour(jj[iso])&&A.indexOf(k)<0&&out.indexOf(u)<0)out.push(u)})});
+  return out;
+}
+// Ses trades du jour dans « Comparer les séances » (socSourcesCmp : le réglage cmp, et des trades avec leurs prix).
+function ntfTradesCmp(x,iso){
+  if(!x||x.cmp===false)return 0;
+  return ((x.jours||{})[iso]||[]).filter(function(t){var a=String(t).split('|');return a[2]!==''&&a[3]!==''&&a[2]!==undefined&&a[3]!==undefined}).length;
+}
+// Ce qu'est une publication d'un autre : sa sorte (k) et le début de son texte.
+function ntfExAutre(p){
+  var env={};try{env=typeof cmEnv==='function'?cmEnv(p)||{}:{}}catch(_){env={}}
+  var c='';try{c=typeof cmCat==='function'?cmCat(p):(p.cat||'')}catch(_){c=''}
+  var k=env.rp?'rp':(c==='seance'||c==='payout'||c==='challenge')?c:(env.bil||p.bil)?'bilan':'';
+  var t=ntfPropre(typeof sfTexte==='function'?sfTexte(p):p.texte);
+  return {k:k,ex:ntfCourt(t,60)};
+}
+function ntfSuivisRelever(N,d,O,cmpLu,neuf,now){
+  var sv=ntfSuivis(d),anc=N.sps;
+  // Les publications
+  if(O.pub&&O.posts){
+    var L=(notif.posts||[]).filter(function(p){return p&&p.id&&p.uid&&sv.indexOf(p.uid)>=0&&!ntfSalle(p)&&Number(p.cree)>0});
+    if(!Array.isArray(N.spv)||!Array.isArray(anc))N.spv=L.map(function(p){return p.id}).slice(-400);
+    else{
+      var a=[];
+      L.filter(function(p){return N.spv.indexOf(p.id)<0}).sort(function(x,y){return Number(x.cree)-Number(y.cree)}).forEach(function(p){
+        N.spv.push(p.id);
+        if(anc.indexOf(p.uid)<0||ntfVerrou(p.uid)||Number(p.cree)<now-2*864e5)return;
+        a.push(p);
+      });
+      a.slice(-5).forEach(function(p){var E=ntfExAutre(p);neuf.push({id:'sp-'+p.id,t:'sp',uid:p.uid,pid:p.id,k:E.k,ex:E.ex,ps:String(p.pseudo||''),ts:now})});
+      N.spv=N.spv.slice(-400);
+    }
+  }
+  // Les séances à comparer
+  if(O.pub){
+    var photo=!N.cmp||typeof N.cmp!=='object'||!Array.isArray(N.cmpA)||!Array.isArray(anc);
+    if(!N.cmp||typeof N.cmp!=='object')N.cmp={};if(!Array.isArray(N.cmpA))N.cmpA=[];
+    var J=ntfJoursCmp(),vus={};
+    sv.forEach(function(u){var P=ntfPub(u),jj=(P&&P.stats&&P.stats.jours)||{};
+      J.forEach(function(iso){var k=u+'|'+iso,j=jj[iso];if(!j)return;vus[k]=1;var sg=ntfSigJour(j);
+        if(N.cmp[k]===sg)return;
+        if(photo||anc.indexOf(u)<0||ntfVerrou(u)||N.cmpA.indexOf(k)>=0){N.cmp[k]=sg;if(N.cmpA.indexOf(k)<0)N.cmpA.push(k);return}
+        var x=cmpLu[u];if(!x)return;   // pas lu à ce relevé (lecture ratée, ou plus de six à lire) : au suivant
+        N.cmp[k]=sg;
+        var n=ntfTradesCmp(x,iso);
+        if(n>0){N.cmpA.push(k);neuf.push({id:'cm-'+k,t:'cmp',uid:u,iso:iso,n:n,ps:String((P&&P.pseudo)||''),ts:now})}
+      })});
+    Object.keys(N.cmp).forEach(function(k){if(!vus[k])delete N.cmp[k]});
+    N.cmpA=N.cmpA.slice(-200);
+  }
+  if(O.pub)N.sps=sv;
+}
+// Le nom d'un trader : son profil public, sinon le pseudo gardé avec la notification.
+function ntfNomDe(uid,ps){var u=ntfPub(uid);return (u&&!u.prive&&u.pseudo)||(u&&u.pseudo)||ps||'Un trader'}
+// « du jour », « d'hier », sinon la date.
+function ntfJourTxt(iso){var J=ntfJoursCmp();if(iso===J[0])return 'du jour';if(iso===J[1])return 'd’hier';
+  try{return 'du '+new Date(iso+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}catch(_){return ''}}
+function ntfSpQuoi(k){return k==='seance'?'a publié sa séance':k==='payout'?'a publié un payout':k==='challenge'?'a publié un challenge validé':k==='rp'?'a repartagé une publication':k==='bilan'?'a publié son bilan du mois':'a publié'}
+
 // Une publication qu'on vient de publier (publier.js) : suivie tout de suite — ses premiers likes et commentaires s'annoncent
 // (sans elle, une publication pas encore vue par un relevé ne serait qu'une photo). « n » : l'instant où elle est née, pour
 // qu'elle reste suivie le temps que la Communauté la renvoie.
@@ -229,7 +331,7 @@ function ntfX(){return typeof jdSF==='function'?jdSF('xmark','ntf-sf'):'×'}
 function ntfLogo(cls){return '<span class="ntf-app'+(cls?' '+cls:'')+'" aria-hidden="true"><svg viewBox="0 0 120 120"><use href="#jd-seal"/></svg></span>'}
 // L'icône : la photo du trader (sans photo, son avatar à sa teinte) avec le taureau en badge, sinon l'icône de l'app.
 function ntfIcone(x){
-  var uid=x.t==='abonne'||x.t==='dem'?x.uid:x.t==='respect'?(x.uids||[])[0]:'';
+  var uid=x.t==='abonne'||x.t==='dem'||x.t==='sp'||x.t==='cmp'?x.uid:(x.t==='respect'||x.t==='com')?(x.uids||[])[0]:'';
   if(!uid)return '<span class="ntf-ic">'+ntfLogo()+'</span>';
   var a=notifAv(uid),u=(notif.pub||[]).find(function(x){return x.uid===uid}),connu=u&&u.pseudo;
   var vis=a?'<img src="'+esc(a)+'" alt="">':connu?'<span class="jd-av"'+(typeof jdAvStyle==='function'?jdAvStyle(uid):'')+'>'+esc(ntfIni(notifNom(uid)))+'</span>'
@@ -258,8 +360,15 @@ function ntfContenu(x){
   else if(x.t==='respect'){var n0=notifNom((x.uids||[])[0]);C.t='Like';
     C.b='<b>'+esc(n0)+'</b>'+(x.n>1?' et '+(x.n-1)+' autre'+(x.n>2?'s':''):'')+' '+(x.n>1?'ont':'a')+' liké « '+esc(ntfEx(x.ex))+' ».';C.a=['post',x.pid]}
   else if(x.t==='com'){C.t='Commentaire';C.b=(x.n>1?x.n+' nouveaux commentaires':'Un nouveau commentaire')+' sur « '+esc(ntfEx(x.ex))+' ».';C.a=['post',x.pid];
+    // Qui a commenté, et le début de son commentaire (7 novembre 2026).
+    var CU=x.uids||[];if(CU.length){C.b='<b>'+esc(ntfNomDe(CU[0],x.ps))+'</b>'+(CU.length>1?' et '+(CU.length-1)+' autre'+(CU.length>2?'s':''):'')+' '+(CU.length>1?'ont':'a')
+      +' commenté « '+esc(ntfEx(x.ex))+' »'+(x.cx&&CU.length===1&&(x.n||1)===1?' : « '+esc(x.cx)+' »':'')+'.'}
     // une annotation d'une revue (revues.js) : le trade est nommé, le clic ouvre la revue sur lui
     var T=x.tr&&typeof cmvNtfTexte==='function'?cmvNtfTexte(x,esc(ntfEx(x.ex))):null;if(T){C.b=T.b;C.a=T.a}}
+  // Un trader que je suis : une publication neuve, sa séance arrivée dans « Comparer les séances » (7 novembre 2026).
+  else if(x.t==='sp'){C.t='Nouvelle publication';C.b='<b>'+esc(ntfNomDe(x.uid,x.ps))+'</b> '+ntfSpQuoi(x.k)+(x.ex?' : « '+esc(x.ex)+' »':'')+'.';C.a=['post',x.pid]}
+  else if(x.t==='cmp'){C.t='Séance à comparer';C.b='<b>'+esc(ntfNomDe(x.uid,x.ps))+'</b> a publié sa séance '+ntfJourTxt(x.iso)+(x.n?' ('+x.n+' trade'+(x.n>1?'s':'')+')':'')
+    +' : elle t’attend dans « Comparer les séances ».';C.a=['cmp',x.uid,x.iso]}
   else if(x.t==='signal'){C.t='Signalement';C.b=(x.n>1?x.n+' nouveaux signalements':'Un nouveau signalement')+' à examiner.';C.a=['admin']}
   else if(x.t==='news-jour'){C.t='Jour d’annonces';C.b='Aujourd’hui : '+ntfAnnoncesTxt(x.ev)+'. Pense à la règle news de tes firmes.';C.a=['trading']}
   else if(x.t==='news-demain'){C.t=(x.jour||'Demain')+', jour d’annonces';C.b=(x.jour||'Demain')+' : '+ntfAnnoncesTxt(x.ev)+'.';C.a=['trading']}
@@ -307,7 +416,7 @@ function notifRendre(){
   var dem=(notif.dem||[]).map(function(uid){return notifItemHTML({id:'dem-'+uid,t:'dem',uid:uid,ts:0},vu)}).join('');
   var L=N.liste.map(function(x){return notifItemHTML(x,ntfSocial(x)?vuA:vu)}).join('');
   pop.innerHTML='<div class="ntf-tete"><b id="ntf-titre" tabindex="-1">Notifications</b>'+(N.liste.length?'<button type="button" class="ntf-tout" onclick="notifEffacer()">Tout effacer</button>':'')+'</div>'
-    +'<div class="ntf-l">'+(dem||L?dem+L:'<p class="ntf-vide">'+ntfLogo()+'<span>Rien de neuf pour l’instant.<small>Les likes, commentaires, abonnements et annonces du jour s’afficheront ici.</small></span></p>')+'</div>';
+    +'<div class="ntf-l">'+(dem||L?dem+L:'<p class="ntf-vide">'+ntfLogo()+'<span>Rien de neuf pour l’instant.<small>Les likes, commentaires, abonnements, publications des traders que tu suis, leurs séances à comparer et les annonces du jour s’afficheront ici.</small></span></p>')+'</div>';
   // Ce que le centre ouvert a montré est vu à sa fermeture (notifFermer), même arrivé après son ouverture — jamais au-delà de
   // maintenant : une mention porte l'heure de sa publication, celle de l'horloge de son auteur (en avance, elle aurait fait
   // passer pour vu tout ce qui arrive jusque-là).
@@ -399,6 +508,12 @@ function notifAller(type,id,x){
   // Une annonce : le Mode Trading (son chrono et son calendrier des annonces), sinon le calendrier.
   if(type==='trading'){if(typeof mtOuvrir==='function')mtOuvrir();else switchView('calendar');return}
   if(type==='profil'){switchView('commu');if(typeof sfProfil==='function')sfProfil(id);return}
+  if(type==='cmp'){
+    if(typeof currentView==='undefined'||currentView!=='commu')switchView('commu');
+    try{if(typeof soc!=='undefined'&&x)soc.jourCmp=x;if(typeof CC!=='undefined'&&CC){CC.centrer=true;if(CC.ouv&&id)CC.ouv[id]=true}}catch(_){}
+    if(typeof socOnglet==='function')socOnglet('comparer');
+    return;
+  }
   // Une publication : comme une mention (mentions.js) — dans le fil affiché, on y va ; sinon elle s'ouvre en grand ; pas
   // chargée, elle se lit (cmPostOuvrir, publier.js). Le fil sur une autre section, un filtre ou une publication ancienne
   // ne la montraient pas : le clic ne menait à rien (bug du 31 octobre 2026).
@@ -557,6 +672,8 @@ function ntfSig(x){
   // le Pass : le niveau (n), un insigne (ins), une vente (lid) ou une offre (oid) du marché — deux événements distincts du même genre
   // ne se confondent pas, le même relevé par deux appareils garde la même signature
   if(x.t==='pass')return 'p|'+(x.quoi||'')+'|'+(x.n||0)+'|'+(x.ins||x.oid||x.lid||'');
+  if(x.t==='sp')return 'n|'+x.pid;
+  if(x.t==='cmp')return 'm|'+x.uid+'|'+x.iso;
   if(x.t==='sw-stop')return 'w|'+(x.P||[]).map(function(p){return p&&p.id}).sort().join(',');
   return null;   // les autres ont un identifiant qui dit déjà l'événement (une annonce, une mention, un compte…)
 }

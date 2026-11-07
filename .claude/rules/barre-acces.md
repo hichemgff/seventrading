@@ -6,6 +6,7 @@ paths:
   - "outils/tests/popups.mjs"
   - "outils/tests/barre.mjs"
   - "outils/tests/notifs.mjs"
+  - "outils/tests/notifsuivis.mjs"
   - "outils/tests/acces.mjs"
   - "outils/tests/og.mjs"
 ---
@@ -176,6 +177,29 @@ notifications également » ; un lecteur en avait relevé 18, chacun rejoué par
 - une position publiée en Swing est suivie aussitôt (`swmPublier` → `notifPostNeuf`) : sans elle, ses premiers likes n'étaient
   qu'une photo.
 Test : `notifs.mjs` (1440 900, 390 844, `JD_CLAIR=1` ; ses captures `shots/notifs-*`).
+
+**Les traders que je suis** (7 novembre 2026 : « notifier à chaque fois qu'une personne qu'on suit a posté / commenté ou liké un de
+nos posts ; dès que la personne qu'on suit a posté sa séance et qu'elle est disponible dans Comparer les séances ») — `barre.js`,
+`ntfSuivisRelever` (mes abonnements : `d.social.suivis`) :
+- **Une publication neuve** d'un trader suivi (`t:'sp'`, « Nouvelle publication » : « Eyniss a publié sa séance : « … » », un payout,
+  un challenge validé, un repartage, son bilan ; `ntfExAutre`, `ntfSpQuoi`) : lue dans les 80 dernières que la cloche lit déjà (aucune
+  lecture de plus) ; jamais une salle (`slEstSalle`), jamais un profil privé qui ne m'a pas accepté ni un profil introuvable
+  (`ntfVerrou`), seulement de moins de deux jours, cinq au plus par relevé ; **la photo** : au premier relevé (`notifs.spv` absent) et
+  pour un trader que je viens de suivre (`notifs.sps`, mes abonnements au relevé d'avant), rien ne s'annonce. Un clic ouvre la publication.
+- **Qui commente** : un commentaire sur ma publication nomme son auteur et cite son début (« SniperNQ a commenté « … » : « … » » ; à
+  plusieurs, « LeaScalp et 1 autre ont commenté « … » ») — `uids`, `ps`, `cx` lus avec les derniers commentaires (`ntfComsRecents`, déjà
+  lus) ; la photo de qui a commenté sur la carte. Une annotation de revue garde son texte (`cmvNtfTexte`). Les likes étaient déjà nommés.
+- **Sa séance arrivée dans « Comparer les séances »** (`t:'cmp'`, « Séance à comparer » : « Eyniss a publié sa séance du jour (2 trades) :
+  elle t'attend dans « Comparer les séances » ») : quand sa journée d'aujourd'hui ou d'hier, sur son profil public (`stats.jours`), a
+  changé depuis le relevé d'avant (`notifs.cmp` = {'uid|jour': signature}), la cloche lit **son partage, une fois** (`partage/{uid}`,
+  `ntfLireDoc`, six au plus par relevé ; jamais au cache) : s'il apparaît dans Comparer (`cmp`) et que la journée a des trades avec leurs
+  prix (`ntfTradesCmp`, la règle de `socSourcesCmp`), elle s'annonce **une fois** (`notifs.cmpA`). Un clic (`notifAller('cmp', uid,
+  jour)`) ouvre Comparer ce jour-là, sa ligne dépliée (`soc.jourCmp`, `CC.ouv`). Un profil privé accepté n'en a pas (ses journées ne
+  sont pas sur le profil public).
+- Leurs identifiants disent l'événement (`sp-<pid>`, `cm-<uid>|<jour>` ; `ntfSig` `n|` et `m|`) : deux appareils n'en gardent qu'une.
+- **L'Activité de la Communauté** les montre aussi (`CMX_ACT_T` : `sp`, `cmp` ; `cmxActItemHTML` de `plein.js` : la photo, le texte, la
+  vignette ; un commentaire nommé montre la pile des photos) ; **« Pour toi » de l'accueil** les compte (« 2 publications de traders
+  suivis · 1 séance à comparer », `acmNouveautes`). Test : `notifsuivis.mjs` (et 390 844) ; `notifs.mjs` [3] attend le commentaire nommé.
 
 ### L'avatar par défaut
 

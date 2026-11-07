@@ -401,7 +401,8 @@ function cmxDefile(){
    de l'app (users/{uid}.notifs, barre.js) : ouvrir l'activité, c'est avoir vu ce qu'elle montre (notifs.vuAct : sa pastille
    s'éteint, et la cloche ne compte plus ces notifications). Les annonces économiques, les débriefs et les comptes restent à la
    cloche de l'app, avec leur pastille : ici, la vie sociale. */
-var CMX_ACT_T={abonne:1,respect:1,com:1,signal:1};
+// sp, cmp : les traders que je suis — une publication neuve, une séance arrivée dans « Comparer les séances » (7 novembre 2026).
+var CMX_ACT_T={abonne:1,respect:1,com:1,signal:1,sp:1,cmp:1};
 // Les données de la cloche (la vue lecture seule d'un membre garde celles de l'admin : ntfD, barre.js).
 function cmxActD(){return typeof ntfD==='function'?ntfD():(typeof getUserData==='function'&&getUserData())}
 // Ce que l'Activité montre et qui n'est pas vu : la vie sociale seule (bug du 31 octobre 2026 : sa pastille comptait les
@@ -448,7 +449,7 @@ function cmxActivite(){
     if(grp[g[0]].length)h+='<section class="cmx-ag"><h3 class="cmx-ag-t">'+g[1]+'</h3>'+grp[g[0]].map(function(x){return cmxActItemHTML(x,vu)}).join('')+'</section>';
   });
   if(!dem.length&&!L.length)h+='<div class="cmx-act-vide"><span class="cmx-act-vi">'+cmI('coeur')+'</span><b>Rien de neuf pour l’instant</b>'
-    +'<span>Les likes, les commentaires et tes nouveaux abonnés arriveront ici.</span></div>';
+    +'<span>Les likes, les commentaires, tes nouveaux abonnés et ce que publient les traders que tu suis arriveront ici.</span></div>';
   // Rien n'a changé : rien ne se redessine. Sinon, le focus du clavier (ou du lecteur d'écran) reste sur la même ligne
   // (bug du 31 octobre 2026 : chaque relevé le faisait tomber sur la page).
   if(z.__h===h&&z.childNodes.length)return;
@@ -520,10 +521,27 @@ function cmxActItemHTML(x,vu){
     av='<span class="cmx-ai-pile'+(U.length>1?' deux':'')+'">'+U.map(function(u){return cmAv(u,cmxActNom(u),'s',false)}).join('')+'</span>';
     tx='<b>'+esc(n0)+'</b>'+(x.n>1?' et '+cmPl(x.n-1,'autre'):'')+' '+(x.n>1?'ont':'a')+' liké ta publication « '+esc(cmxActEx(x.ex))+' ». '+quand;
     go="cmxActPublication('"+esc(x.pid)+"')";droite=cmxActVignette(x.pid);
+  }else if(x.t==='com'&&Array.isArray(x.uids)&&x.uids.length&&!(Array.isArray(x.tr)&&x.tr.length)){
+    // Qui a commenté (7 novembre 2026) ; les annotations d'une revue gardent leur texte (revues.js le remplace).
+    var CU=x.uids.slice(0,2), c0=typeof ntfNomDe==='function'?ntfNomDe(CU[0],x.ps):cmxActNom(CU[0]);
+    av='<span class="cmx-ai-pile'+(CU.length>1?' deux':'')+'">'+CU.map(function(u,i){return cmAv(u,i?cmxActNom(u):c0,'s',false)}).join('')+'</span>';
+    tx='<b>'+esc(c0)+'</b>'+(x.uids.length>1?' et '+cmPl(x.uids.length-1,'autre'):'')+' '+(x.uids.length>1?'ont':'a')+' commenté ta publication « '+esc(cmxActEx(x.ex))+' »'
+      +(x.cx&&x.uids.length===1&&(x.n||1)===1?' : « '+esc(x.cx)+' »':'')+'. '+quand;
+    go="cmxActPublication('"+esc(x.pid)+"')";droite=cmxActVignette(x.pid);
   }else if(x.t==='com'){
     av='<span class="cmx-ai-ic" aria-hidden="true">'+cmI('bulle')+'</span>';
     tx=(x.n>1?'<b>'+x.n+' nouveaux commentaires</b>':'<b>Un nouveau commentaire</b>')+' sur ta publication « '+esc(cmxActEx(x.ex))+' ». '+quand;
     go="cmxActPublication('"+esc(x.pid)+"')";droite=cmxActVignette(x.pid);
+  }else if(x.t==='sp'){
+    var sn=typeof ntfNomDe==='function'?ntfNomDe(x.uid,x.ps):cmxActNom(x.uid);
+    av=cmAv(x.uid,sn,'m',false);
+    tx='<b>'+esc(sn)+'</b> '+(typeof ntfSpQuoi==='function'?ntfSpQuoi(x.k):'a publié')+(x.ex?' : « '+esc(x.ex)+' »':'')+'. '+quand;
+    go="cmxActPublication('"+esc(x.pid)+"')";droite=cmxActVignette(x.pid);
+  }else if(x.t==='cmp'){
+    var cn=typeof ntfNomDe==='function'?ntfNomDe(x.uid,x.ps):cmxActNom(x.uid);
+    av=cmAv(x.uid,cn,'m',false);
+    tx='<b>'+esc(cn)+'</b> a publié sa séance '+(typeof ntfJourTxt==='function'?ntfJourTxt(x.iso):'')+' : elle t’attend dans « Comparer les séances ». '+quand;
+    go="cmxPanneau('');notifAller('cmp','"+esc(x.uid)+"','"+esc(x.iso)+"')";
   }else if(x.t==='signal'){
     av='<span class="cmx-ai-ic" aria-hidden="true">'+cmI('drapeau')+'</span>';
     tx='<b>'+(x.n>1?x.n+' nouveaux signalements':'Un nouveau signalement')+'</b> à examiner. '+quand;

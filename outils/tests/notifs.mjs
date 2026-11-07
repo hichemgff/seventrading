@@ -76,7 +76,8 @@ const c1=await etat();
 ok(!c1.L.some(t=>/^com/.test(t)),'[3] répondre sous sa propre publication : aucune notification « Un nouveau commentaire » ('+c1.L.join(' ')+')');
 const c2=await p.evaluate(async()=>{__db['posts/pm/comments/cm2']={uid:'u4',pseudo:'LeaScalp',texte:'Joli',cree:Date.now()+1};__db['posts/pm'].nCom=2;await notifRafraichir();
   const x=getUserData().notifs.liste.filter(x=>x.t==='com');return {n:x.length,b:x[0]?ntfContenu(x[0]).b.replace(/<[^>]+>/g,''):''}});
-ok(c2.n===1&&/^Un nouveau commentaire/.test(c2.b),'[3] … le commentaire d’un autre, oui, un seul ('+JSON.stringify(c2)+')');
+// (7 novembre 2026 : le commentaire nomme son auteur et cite son début — notifsuivis.mjs)
+ok(c2.n===1&&/^LeaScalp a commenté « Ma séance du matin » : « Joli »\.$/.test(c2.b),'[3] … le commentaire d’un autre, oui, un seul, nommé ('+JSON.stringify(c2)+')');
 
 // ── 2. Le texte d'une notification : jamais l'enveloppe JSON d'une publication ──
 const t2=await p.evaluate(async()=>{getUserData().notifs.liste=[];__db['posts/pe'].votes={u5:{l:true}};
