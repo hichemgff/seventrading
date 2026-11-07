@@ -32,7 +32,7 @@ compte sans horaires et sans 20 trades passe en prime time (fenêtre = ouverture
 données ; les fenêtres autour d'une annonce ; les poids de la macro par marché ; le Russell lit le VIX (Yahoo ne sert plus
 le RVX).
 
-L'ancien « Rituel du matin » est un **tableau de bord plein écran** `#eq` (z-index 2150, `data-casse="non"`, page derrière
+L'ancien « Rituel du matin » est un **tableau de bord** `#eq` (plein écran jusqu'au 7 novembre 2026, **depuis dans la page, sous la barre et à côté du menu** : voir `equation-3.md` ; z-index 2150 pour l'ancien thème, `data-casse="non"`, page derrière
 figée `html.eq-actif`), même matière que la Discipline et le Mode Trading. **Toute la largeur de l'écran** (remarque de l'utilisateur, 15 octobre 2026 : « le
 contenu ne prend pas toute la page, il y a du vide à gauche et à droite ») : `.eq-top`, `.eq-nav` et `.eq-main` n'ont plus de largeur
 maximale (1 400 px autrefois) ; la marge suit l'écran (`--eq-gout` : `clamp(28px, 2.6vw, 56px)`, 16 px sous 860 px). Points d'entrée : `ouvrirRituel(jour)` /

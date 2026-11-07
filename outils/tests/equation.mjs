@@ -779,7 +779,14 @@ const s0=await p.evaluate(()=>{const e=document.getElementById('eq');return {on:
   ancien:!!document.querySelector('.jdr.on'),scroll:getComputedStyle(document.body).overflow,date:document.querySelector('#eq .eq-date span').textContent,
   srcs:[...document.querySelectorAll('#eq .eq-src')].map(s=>s.className.split(' ')[1]+':'+s.textContent),titles:document.querySelectorAll('#eq [title]').length,
   selects:document.querySelectorAll('#eq select').length,cases:[...document.querySelectorAll('#eq input[type=checkbox]')].length}});
-ok(s0.on&&s0.pos==='fixed'&&s0.z>=2000&&!s0.ancien,'l’écran s’ouvre en plein écran, au-dessus de l’app');
+// Dans la page, plus en plein écran (7 novembre 2026 : « la section Ma stratégie ne doit pas être en plein écran ») : sous la
+// barre du haut et sa bande, à côté du menu ; la barre et le menu restent au-dessus.
+const s0p=await p.evaluate(()=>{const e=document.getElementById('eq').getBoundingClientRect(),t=document.querySelector('.v2-tick'),sb=document.querySelector('.sidebar'),
+  tb=t?t.getBoundingClientRect().bottom:0,sr=sb.getBoundingClientRect(),cs=getComputedStyle(document.getElementById('eq'));
+  return {haut:Math.round(e.top-tb),gauche:innerWidth>=1200&&sr.right>0?Math.round(e.left-sr.right):0,z:+cs.zIndex,
+    bar:+getComputedStyle(document.querySelector('.hud-bar')).zIndex,menu:+getComputedStyle(sb).zIndex,actif:(document.querySelector('.nav-item.active')||{dataset:{}}).dataset.view}});
+ok(s0.on&&s0.pos==='fixed'&&!s0.ancien&&s0p.haut>=0&&s0p.gauche>=0&&s0p.z<s0p.menu&&s0p.z<s0p.bar&&s0p.actif==='equation',
+  'la section s’ouvre dans la page : sous la barre ('+s0p.haut+' px), à côté du menu ('+s0p.gauche+' px), la barre et le menu au-dessus, « Ma stratégie » allumée dans le menu');
 ok(s0.vos==='forme|amplitude|retracement|volatilite|carnet|position|jour|macro|heure|clipsize|branche|dynamique|matelas'&&s0.fams==='toi|marche|moment|comptes|entree'&&!s0.tuiles&&s0.popup,
   'treize voyants, un par paramètre — ta forme d’abord —, en cinq familles (« '+s0.fams+' ») ; aucune tuile dans la page : chaque voyant ouvre sa fiche');
 const NOTES8=['amplitude','retracement','jour','heure','volatilite','clipsize','position','macro'];
@@ -1748,7 +1755,7 @@ ok(await p.evaluate(()=>!document.getElementById('eq-cfg')&&!!document.querySele
 if(!mobile){
   const bh=await p.evaluate(()=>{const r=s=>document.querySelector(s).getBoundingClientRect(),j=r('#eq .eq-top .eq-jour'),a=r('#eq .eq-top .eq-act'),d=r('#eq .eq-top .eq-defaut');
     const hb=[...document.querySelectorAll('#eq .eq-top .eq-act button')].filter(b=>b.offsetWidth).map(b=>Math.round(b.getBoundingClientRect().height));
-    return {chev:Math.round(Math.max(j.right-a.left,j.right-d.left)),hmax:Math.max(...hb),centre:Math.round(j.left+j.width/2-innerWidth/2)}});
+    return {chev:Math.round(Math.max(j.right-a.left,j.right-d.left)),hmax:Math.max(...hb),centre:(()=>{const e=r('#eq');return Math.round(j.left+j.width/2-(e.left+e.width/2))})()}});
   ok(bh.chev<=0&&bh.hmax<=40&&Math.abs(bh.centre)<=40,'barre du haut avec « Stratégie par défaut » : rien ne chevauche la journée ('+bh.chev+' px), boutons sur une ligne ('+bh.hmax+' px), journée au milieu (écart '+bh.centre+' px)');
 }
 await p.click('#eq .eq-defaut');await p.waitForTimeout(200);
@@ -1828,9 +1835,12 @@ ok(mobile||eg.haut<520,'le haut reste compact : '+eg.haut+' px');
 // téléphone, puis « N autres » —, avec les réponses du haut et « Pourquoi ce feu » : environ 500 px sur ordinateur (2 855 → 3 356 px
 // à 1 440 de large) et 1 000 px à 360 de large, quel que soit le nombre de comptes ; les budgets passent de 7 400 à 8 000 px au
 // téléphone et de 3 600 à 3 800 px sur ordinateur.)
-ok(eg.sh<(mobile?10000:4800),'avec '+egN.n+' comptes, la page reste compacte : '+eg.sh+' px (les trois étapes et la décision expliquée comprises)');
+// (7 novembre 2026 : dans la page, à côté du menu, la section est plus étroite que l'écran — 1 144 px sur un écran de 1 440 — et
+// son texte va plus souvent à la ligne : les budgets d'un ordinateur suivent sa largeur, ×1 440 / largeur.)
+const kL=await p.evaluate(()=>Math.max(1,1440/document.getElementById('eq').clientWidth));
+ok(eg.sh<(mobile?10000:4800*kL),'avec '+egN.n+' comptes, la page reste compacte : '+eg.sh+' px (les trois étapes et la décision expliquée comprises ; budget '+Math.round(mobile?10000:4800*kL)+')');
 ok(eg.lignes<=4&&/Voir compte par compte \(\d+\)/.test(eg.bt),'l’avis : '+eg.lignes+' cartes de comptes regroupées par conseil, puis « '+eg.bt+' »');
-ok(mobile||eg.av<1500,'l’avis tient sur un écran et demi : '+eg.av+' px (cartes '+eg.cols.join(' / ')+')');
+ok(mobile||eg.av<1500*kL,'l’avis tient sur un écran et demi : '+eg.av+' px (cartes '+eg.cols.join(' / ')+' ; budget '+Math.round(1500*kL)+')');
 ok(Math.max(0,...eg.ecarts)<=2,'les voyants d’une même rangée ont la même hauteur (écarts '+(eg.ecarts.join(', ')||'—')+' px)');
 await p.evaluate(()=>document.getElementById('eq-avis-s').scrollIntoView({block:'start'}));await p.waitForTimeout(100);await shot('empire_avis');
 await p.click('#eq .eq-av-plus');await p.waitForTimeout(150);
@@ -1881,7 +1891,9 @@ if(mobile){
 if(!etroit){
   await p.setViewportSize({width:1878,height:H});await p.waitForTimeout(400);
   const lg=await p.evaluate(()=>{const b=s=>document.querySelector('#eq '+s).getBoundingClientRect(),h=b('.eq-haut'),t=b('.eq-top'),n=b('.eq-nav'),v=b('.eq-vos');
-    return {g:Math.round(h.left),d:Math.round(innerWidth-h.right),t:Math.round(t.width),n:Math.round(n.width),vd:Math.round(innerWidth-v.right),w:innerWidth,sw:document.getElementById('eq').scrollWidth}});
+    // (la largeur de la section, plus celle de l'écran : à côté du menu depuis le 7 novembre 2026)
+    const E=document.getElementById('eq'),e=E.getBoundingClientRect(),W=E.clientWidth;
+    return {g:Math.round(h.left-e.left),d:Math.round(e.left+W-h.right),t:Math.round(t.width),n:Math.round(n.width),vd:Math.round(e.left+W-v.right),w:W,sw:E.scrollWidth}});
   ok(lg.g<=60&&lg.d<=60&&lg.vd<=60&&lg.t>=lg.w-1&&lg.n>=lg.w-1&&lg.sw<=lg.w,'1878 px : le contenu prend toute la largeur (marges de '+lg.g+' et '+lg.d+' px, voyants jusqu’à '+lg.vd+' px du bord, barre et sommaire sur '+lg.t+' px)');
   await shot('pleine_largeur');
   await p.setViewportSize({width:W,height:H});await p.waitForTimeout(400);

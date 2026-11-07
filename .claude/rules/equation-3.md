@@ -135,3 +135,26 @@ pastilles d'état de « Ce qui joue », de la légende et du guide.
 **À valider avec l'utilisateur** : le guide ouvert une fois pour tous ; « Ce qui joue aujourd'hui » sous le feu (un rappel des voyants,
 rangé par effet) ; les réponses descendues dans « Ton plan » ; « Valider mon plan » au bas du plan ; la phrase du feu en vue ; « Mes
 réglages » ; « Repartir de zéro » ; la bascule Tableau / Le chemin retirée de la barre ; les mots du guide.
+
+## Dans la page, plus en plein écran (7 novembre 2026)
+
+Demande de l'utilisateur : « la section Ma stratégie ne doit pas être en plein écran ». `#eq` reste un élément fixe (son code, son
+défilement, ses écrans intérieurs ne changent pas), mais **sous la barre du haut et sa bande défilante, à côté du menu** :
+- **Le cadre** (fin d'`equation.css`, nouveau design seulement ; l'ancien thème garde l'écran entier) : `--eqp-t/l/r/b` sur `html.v2` —
+  au-delà de 1 200 px, un panneau de verre aux mêmes marges que le menu qui flotte (12 px sous la bande, `--v-side` + 12 px à gauche,
+  12 px à droite et en bas, bordure `--lg-filet`, 20 px de rayon ; menu fermé, `v2-side-off`, 12 px à gauche) ; en dessous, toute la
+  largeur sous la barre (le menu y est un tiroir qui s'ouvre par-dessus). **z-index 85** : la barre (100), la bande (99) et le menu
+  (90) restent au-dessus et cliquables. Les écrans qui couvraient tout — les questions de départ (`.eq-cfg`), les réglages experts
+  (`.eq-st`), le message du bas (`.eq-toast`) — suivent le même cadre.
+- **Les seuils larges suivent la section** : `#eq{container:eqp/inline-size}` et les blocs de 1 560, 1 180, 1 100 et 1 000 px
+  (`equation.css`, et 1 100 px de `strategies.css`) sont des `@container eqp` ; ceux du téléphone (860 px et moins) restent des
+  `@media` (sous 1 200 px, la section a toute la largeur). Un `container-type` ne déplace pas les écrans fixés de l'intérieur (vérifié).
+- **Les voyants d'une même rangée ont la même hauteur** : `.eq-vos` en `align-items:stretch`, les familles en `auto 1fr` (plus
+  étroite, un nom passait sur deux lignes et sa tuile dépassait celles de la famille voisine).
+- **Le menu** : ouverte, « Ma stratégie » s'allume dans le menu et le fil d'Ariane de la barre le dit (`eqNavActif`, puis
+  `window.jdNavMaj` de `design/v3.js`, qui replace le repère qui glisse et le fil) ; fermée, l'entrée de la vue d'en dessous revient.
+  **Le menu mène ailleurs** : `switchView` est enveloppé — la section se ferme d'abord (ce qui n'était pas enregistré l'est).
+  `#eq` est une `region` (plus un `dialog` modal) ; Échap la ferme toujours.
+- Tests : `equation.mjs` (« la section s'ouvre dans la page » ; la journée centrée dans la section, les marges de 1 878 px mesurées
+  dans la section ; les budgets de hauteur d'un ordinateur ×1 440 / largeur de la section), `eqjour.mjs`, `planreel.mjs`,
+  `strategies.mjs`, `adresses.mjs`, `swing.mjs`.

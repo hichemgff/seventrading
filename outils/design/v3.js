@@ -148,6 +148,8 @@
     progres();placeInd();majCrumb();
     entree(document.querySelector('.view.active'));
   }
+  // Une section qui allume son entrée du menu sans changer de vue (Ma stratégie, equation.js) : le repère et le fil d'Ariane suivent.
+  window.jdNavMaj=function(){try{placeInd();majCrumb()}catch(e){console.error('v2:',e)}};
   var sw=window.switchView;
   if(typeof sw==='function'){
     window.switchView=function(){var r=sw.apply(this,arguments);try{apresVue()}catch(e){console.error('v2:',e)}return r};

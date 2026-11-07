@@ -2187,7 +2187,8 @@ function eqOuvrir(jour){
   var k=/^\d{4}-\d{2}-\d{2}$/.test(String(jour||''))?jour:eqAuj();
   var el=document.getElementById('eq');
   if(!el){
-    el=document.createElement('div');el.id='eq';el.setAttribute('data-casse','non');el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');
+    // Une section de la page, plus une fenêtre qui couvre tout (7 novembre 2026) : la barre du haut et le menu restent utilisables.
+    el=document.createElement('div');el.id='eq';el.setAttribute('data-casse','non');el.setAttribute('role','region');
     el.setAttribute('aria-label','Ma stratégie');
     document.body.appendChild(el);
     // Le sommaire : le défilement suit la lecture ; après un clic sur une pastille, elle reste allumée
@@ -2206,7 +2207,7 @@ function eqOuvrir(jour){
   // Chaque jour, tant que le plan du jour n'est pas validé : ta préparation, pas à pas (eqProfil.guidage ; les tests la coupent par
   // window.JD_GUIDE_JOUR = false, base.mjs). Elle tient lieu de « Comment ça marche » : l'explication attend la page.
   if(P0&&eqGuidageOn(P0)&&k===eqAuj()&&!EQ.f.posee&&window.JD_GUIDE_JOUR!==false){EQ.mode='pas';EQ.pas=0;EQ.chIntro=true;EQ.guide=false}
-  document.documentElement.classList.add('eq-actif');
+  document.documentElement.classList.add('eq-actif');eqNavActif(true);
   el.classList.add('on');el.classList.toggle('entree',!eqCalme());
   // La première fois (pas encore de stratégie) : les cinq questions d'abord.
   if(!eqProfil())eqCfgPrepare(0,true);
@@ -2224,7 +2225,7 @@ function eqFermer(){
   EQ.ouvert=false;EQ.sale=false;EQ.strat=false;EQ.cfg=null;EQ.voir=null;EQ.mode='tab';EQ.chRev=false;EQ.voirRetour=null;EQ.vueR=null;
   [EQ.io,EQ.ioH].forEach(function(o){if(o)try{o.disconnect()}catch(_){}});EQ.io=EQ.ioH=null;
   var el=document.getElementById('eq');if(el){el.classList.remove('on','entree')}
-  document.documentElement.classList.remove('eq-actif');
+  document.documentElement.classList.remove('eq-actif');eqNavActif(false);
   try{
     if(typeof currentView!=='undefined'){
       if(currentView==='account'&&typeof renderDays==='function')renderDays();
@@ -2238,6 +2239,18 @@ function eqFermer(){
   var b=EQ.avant;EQ.avant=null;if(b&&b.isConnected&&b.offsetParent)try{b.focus({preventScroll:true})}catch(_){}
 }
 window.ouvrirRituel=function(jour){eqOuvrir(jour)};
+// Ma stratégie dans la page (7 novembre 2026 : « elle ne doit pas être en plein écran ») : tant qu'elle est ouverte, le menu
+// l'allume (et le fil d'Ariane de la barre dit « Ma stratégie ») ; fermée, l'entrée de la vue d'en dessous revient.
+function eqNavActif(on){
+  try{
+    var v=typeof currentView!=='undefined'?currentView:'', nv=v==='compta-mensuel'?'compta-global':v, ph=typeof phaseVue==='function'?phaseVue():'';
+    document.querySelectorAll('.nav-item').forEach(function(n){
+      n.classList.toggle('active',on?n.dataset.view==='equation':(n.dataset.view===nv&&(!n.dataset.phase||n.dataset.phase===ph)))});
+    if(typeof window.jdNavMaj==='function')window.jdNavMaj();
+  }catch(_){}
+}
+// Le menu (ou tout autre chemin vers une vue) mène ailleurs : la section se ferme d'abord (ce qui n'est pas enregistré l'est).
+(function(){var sv=window.switchView;if(typeof sv==='function')window.switchView=function(){if(EQ.ouvert)eqFermer();return sv.apply(this,arguments)}})();
 window.fermerRituel=function(){eqFermer()};
 function eqAller(iso){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(String(iso||'')))return;

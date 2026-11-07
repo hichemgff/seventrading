@@ -19292,6 +19292,10 @@ html.eq-actif,html.eq-actif body{overflow:hidden!important}
   font-family:var(--v-sans,'Geist',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif);font-size:13.5px;line-height:1.45;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;
   scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent;scrollbar-color:light-dark(rgba(0,0,0,.135),rgba(255,255,255,.18)) transparent;scroll-padding-top:124px}@supports (color:light-dark(#000,#fff)){#eq{--e-v:light-dark(rgba(52,199,89,.55),rgba(48,209,88,.55));--e-v-l:light-dark(#248A3D,#30D158);--e-a-l:light-dark(#946802,#F8C46A);--e-a-p:light-dark(#896E37,#FFE2A8);--e-r:light-dark(#FF3B30,#FF453A);--e-r-l:light-dark(#D70015,#FF453A);--e-r-p:light-dark(#976A67,#FFCCC9);--e-tx:light-dark(#1D1D1F,#EDEDED);--e-mu:light-dark(rgba(60,60,67,.808),rgba(237,237,237,.64));--e-mu2:light-dark(rgba(60,60,67,.675),rgba(237,237,237,.45));--e-ln:light-dark(rgba(0,0,0,.06),rgba(255,255,255,.08));--e-iv:light-dark(#1D1D1F,#E6E1D3);--e-verre:linear-gradient(180deg,light-dark(rgba(0,0,0,.033),rgba(255,255,255,.055)),light-dark(rgba(0,0,0,.03),rgba(255,255,255,.015)) 40%),light-dark(rgba(255,255,255,.94),rgba(13,13,16,.82));--e-clair:linear-gradient(180deg,light-dark(rgba(0,0,0,.084),rgba(255,255,255,.14)),light-dark(rgba(0,0,0,.03),rgba(255,255,255,.05)))}}
 #eq.on{display:block}
+/* Les seuils larges (1 560, 1 180, 1 100, 1 000 px) suivent la largeur de la section, plus celle de l'écran (7 novembre 2026) :
+   dans la page, à côté du menu, elle est plus étroite que l'écran. Les seuils du téléphone (860 px et moins) restent ceux de l'écran :
+   sous 1 200 px, la section prend toute la largeur. */
+#eq{container:eqp/inline-size}
 #eq *,#eq *::before,#eq *::after{box-sizing:border-box}
 #eq svg{flex:0 0 auto}
 #eq svg[aria-hidden="true"]{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
@@ -19353,7 +19357,7 @@ html.eq-actif,html.eq-actif body{overflow:hidden!important}
 #eq .eq-aide-b,#eq .eq-strat-b,.eq-defaut{white-space:nowrap}
 /* Avec la pastille « Stratégie par défaut », les boutons voisins passent en icônes (bulles et libellés gardés) : la journée
    reste au milieu. */
-@media (max-width:1560px){
+@container eqp (max-width:1560px){
   #eq .eq-act:has(.eq-defaut) .eq-aide-b span,#eq .eq-act:has(.eq-defaut) .eq-strat-b span{display:none}
   #eq .eq-act:has(.eq-defaut) .eq-aide-b,#eq .eq-act:has(.eq-defaut) .eq-strat-b{padding:0 10px}
 }
@@ -19698,7 +19702,10 @@ html.eq-actif,html.eq-actif body{overflow:hidden!important}
 /* ── Les voyants (16 octobre 2026) : une section par famille, posées côte à côte tant qu'elles tiennent ; un voyant par
    paramètre — le symbole sur sa tuile (la couleur de la famille ne va que là), la pastille d'état (vert pour toi, orange à
    surveiller, rouge contre toi ; gris pour ce qui ne se note pas), son nom, son mot, une petite ligne. Un clic ouvre sa fiche. ── */
-.eq-vos{display:flex;flex-wrap:wrap;gap:26px 18px;align-items:flex-start;min-width:0}
+/* Les familles d'une même rangée ont la même hauteur, et leurs voyants aussi (7 novembre 2026 : dans la page, la section est plus
+   étroite, un nom passe sur deux lignes et sa tuile dépassait ses voisines d'une autre famille). */
+.eq-vos{display:flex;flex-wrap:wrap;gap:26px 18px;align-items:stretch;min-width:0}
+.eq-vos>.eq-fv{grid-template-rows:auto 1fr}
 .eq-fv{flex:var(--n) 1 calc(var(--n) * 168px + (var(--n) - 1) * 10px);display:grid;gap:12px;min-width:0}
 /* Une famille d'une seule tuile (Tes comptes sans arbre, une seule règle d'entrée) garde son titre sur une ligne : elle
    s'élargit plutôt que de faire descendre sa tuile sous celles de ses voisines. */
@@ -19844,7 +19851,7 @@ html.eq-actif,html.eq-actif body{overflow:hidden!important}
 .eq-dep-g.seul>.eq-dep-s{max-width:680px}
 /* (une colonne sous 1 000 px : côte à côte, la liste et l'arbre y coupaient les noms — « Tradeday 5… » trois fois ; et un nom
    passe à la ligne plutôt que d'être coupé : ce qui distingue « #1 » de « #2 » est à la fin) */
-@media (max-width:1000px){.eq-dep-g{grid-template-columns:minmax(0,1fr)}}
+@container eqp (max-width:1000px){.eq-dep-g{grid-template-columns:minmax(0,1fr)}}
 .eq-dep-l .eq-cj-n b{white-space:normal;overflow-wrap:break-word}
 .eq-dep-s{display:grid;gap:8px;min-width:0;align-content:start}
 .eq-dep-s h3{margin:0;font-size:15px;font-weight:650;letter-spacing:-.01em;color:#fff;color:light-dark(#1D1D1F,#fff)}
@@ -20780,7 +20787,7 @@ html.eq-actif,html.eq-actif body{overflow:hidden!important}
 @keyframes eqApparait{from{opacity:.06}to{opacity:1}}
 
 /* ── Écrans moyens ── */
-@media (max-width:1180px){
+@container eqp (max-width:1180px){
   .eq-rps{grid-template-columns:repeat(2,minmax(0,1fr))}
   .eq-hist-g{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .eq-hist-g>.eq-bloc:last-child{grid-column:1/-1}
@@ -20792,7 +20799,7 @@ html.eq-actif,html.eq-actif body{overflow:hidden!important}
 }
 /* Le plan, compte par compte, en cartes : chaque réglage sur sa ligne, son nom à gauche (l'en-tête des colonnes se tait) ; les
    réglages partent tous du même bord, juste après les noms (les − l'un sous l'autre), et ce qui demande l'attention dessous. */
-@media (max-width:1100px){
+@container eqp (max-width:1100px){
   #eq .eq-pl-th{display:none}
   #eq .eq-pl-r{grid-template-columns:30px minmax(0,1fr) 14px;row-gap:8px;padding:12px 16px}
   #eq .eq-pl-r>.eq-pl-c{grid-column:1/-1;display:grid;grid-template-columns:72px minmax(0,1fr);align-items:center;column-gap:8px;row-gap:4px}
@@ -21249,6 +21256,24 @@ html.v2-calme #eq,html.v2-calme #eq *,html.v2-calme #eq *::before,html.v2-calme 
   #eq .eq-dc-l{min-height:40px}
 }
 @media (prefers-reduced-motion:reduce){#eq,#eq *,#eq *::before,#eq *::after{animation:none!important;transition:none!important}}
+
+/* ─── Ma stratégie dans la page (7 novembre 2026 : « la section Ma stratégie ne doit pas être en plein écran ») ───
+   Plus d'écran entier par-dessus l'app : la section se loge sous la barre du haut et sa bande défilante, à côté du menu —
+   au-delà de 1 200 px, un panneau de verre aux mêmes marges que le menu qui flotte (v6.css) ; en dessous, toute la largeur
+   sous la barre (le menu y est un tiroir, qui s'ouvre par-dessus). La barre (z-index 100), la bande (99) et le menu (90)
+   restent au-dessus et cliquables : le menu mène ailleurs et referme la section (switchView, equation.js). Les écrans qui
+   couvraient tout (les questions de départ, les réglages experts, le message du bas) suivent le même cadre. L'ancien thème
+   garde l'écran entier. */
+html.v2{--eqp-t:calc(var(--bar-h) + var(--v2-tick,0px));--eqp-l:0px;--eqp-r:0px;--eqp-b:0px}
+@media(min-width:1200px){
+  html.v2{--eqp-t:calc(var(--bar-h) + var(--v2-tick,0px) + 12px);--eqp-l:calc(var(--v-side) + 12px);--eqp-r:12px;--eqp-b:12px}
+  html.v2.v2-side-off{--eqp-l:12px}
+  html.v2 #eq{border:1px solid var(--lg-filet,rgba(255,255,255,.1));border-radius:20px}@supports (color:light-dark(#000,#fff)){html.v2 #eq{border:1px solid var(--lg-filet,light-dark(rgba(0,0,0,.075),rgba(255,255,255,.1)))}}
+  html.v2 #eq .eq-cfg,html.v2 #eq .eq-st{border-radius:20px;overflow:hidden}
+}
+html.v2 #eq{inset:var(--eqp-t) var(--eqp-r) var(--eqp-b) var(--eqp-l);z-index:85}
+html.v2 #eq .eq-cfg,html.v2 #eq .eq-st{inset:var(--eqp-t) var(--eqp-r) var(--eqp-b) var(--eqp-l)}
+html.v2 #eq .eq-toast{left:calc(var(--eqp-l) + (100vw - var(--eqp-l) - var(--eqp-r)) / 2);bottom:calc(var(--eqp-b) + 26px);max-width:calc(100vw - var(--eqp-l) - var(--eqp-r) - 32px)}
 /* ═══ L'ÉQUATION DU RISQUE — LES STRATÉGIES (outils/equation/strategies.js) ═══
    Au style d'Apple, comme l'équation : verre gris, capsules et sélecteurs segmentés gris, la couleur d'une famille seulement
    dans sa tuile d'icône, le vert / l'ambre / le rouge seulement pour un niveau (pour toi, à surveiller, contre toi). */
@@ -21388,7 +21413,7 @@ html.v2-calme #eq,html.v2-calme #eq *,html.v2-calme #eq *::before,html.v2-calme 
 #eq .eq-stp:hover{background:#3A3A3C;background:light-dark(#D1D1D6,#3A3A3C)}
 #eq .eq-stp:disabled{cursor:default;opacity:.8}
 
-@media (max-width:1100px){
+@container eqp (max-width:1100px){
   .eq-stl{grid-template-columns:minmax(0,1fr)}
   .eq-std{position:static}
 }
@@ -96587,7 +96612,8 @@ function eqOuvrir(jour){
   var k=/^\d{4}-\d{2}-\d{2}$/.test(String(jour||''))?jour:eqAuj();
   var el=document.getElementById('eq');
   if(!el){
-    el=document.createElement('div');el.id='eq';el.setAttribute('data-casse','non');el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');
+    // Une section de la page, plus une fenêtre qui couvre tout (7 novembre 2026) : la barre du haut et le menu restent utilisables.
+    el=document.createElement('div');el.id='eq';el.setAttribute('data-casse','non');el.setAttribute('role','region');
     el.setAttribute('aria-label','Ma stratégie');
     document.body.appendChild(el);
     // Le sommaire : le défilement suit la lecture ; après un clic sur une pastille, elle reste allumée
@@ -96606,7 +96632,7 @@ function eqOuvrir(jour){
   // Chaque jour, tant que le plan du jour n'est pas validé : ta préparation, pas à pas (eqProfil.guidage ; les tests la coupent par
   // window.JD_GUIDE_JOUR = false, base.mjs). Elle tient lieu de « Comment ça marche » : l'explication attend la page.
   if(P0&&eqGuidageOn(P0)&&k===eqAuj()&&!EQ.f.posee&&window.JD_GUIDE_JOUR!==false){EQ.mode='pas';EQ.pas=0;EQ.chIntro=true;EQ.guide=false}
-  document.documentElement.classList.add('eq-actif');
+  document.documentElement.classList.add('eq-actif');eqNavActif(true);
   el.classList.add('on');el.classList.toggle('entree',!eqCalme());
   // La première fois (pas encore de stratégie) : les cinq questions d'abord.
   if(!eqProfil())eqCfgPrepare(0,true);
@@ -96624,7 +96650,7 @@ function eqFermer(){
   EQ.ouvert=false;EQ.sale=false;EQ.strat=false;EQ.cfg=null;EQ.voir=null;EQ.mode='tab';EQ.chRev=false;EQ.voirRetour=null;EQ.vueR=null;
   [EQ.io,EQ.ioH].forEach(function(o){if(o)try{o.disconnect()}catch(_){}});EQ.io=EQ.ioH=null;
   var el=document.getElementById('eq');if(el){el.classList.remove('on','entree')}
-  document.documentElement.classList.remove('eq-actif');
+  document.documentElement.classList.remove('eq-actif');eqNavActif(false);
   try{
     if(typeof currentView!=='undefined'){
       if(currentView==='account'&&typeof renderDays==='function')renderDays();
@@ -96638,6 +96664,18 @@ function eqFermer(){
   var b=EQ.avant;EQ.avant=null;if(b&&b.isConnected&&b.offsetParent)try{b.focus({preventScroll:true})}catch(_){}
 }
 window.ouvrirRituel=function(jour){eqOuvrir(jour)};
+// Ma stratégie dans la page (7 novembre 2026 : « elle ne doit pas être en plein écran ») : tant qu'elle est ouverte, le menu
+// l'allume (et le fil d'Ariane de la barre dit « Ma stratégie ») ; fermée, l'entrée de la vue d'en dessous revient.
+function eqNavActif(on){
+  try{
+    var v=typeof currentView!=='undefined'?currentView:'', nv=v==='compta-mensuel'?'compta-global':v, ph=typeof phaseVue==='function'?phaseVue():'';
+    document.querySelectorAll('.nav-item').forEach(function(n){
+      n.classList.toggle('active',on?n.dataset.view==='equation':(n.dataset.view===nv&&(!n.dataset.phase||n.dataset.phase===ph)))});
+    if(typeof window.jdNavMaj==='function')window.jdNavMaj();
+  }catch(_){}
+}
+// Le menu (ou tout autre chemin vers une vue) mène ailleurs : la section se ferme d'abord (ce qui n'est pas enregistré l'est).
+(function(){var sv=window.switchView;if(typeof sv==='function')window.switchView=function(){if(EQ.ouvert)eqFermer();return sv.apply(this,arguments)}})();
 window.fermerRituel=function(){eqFermer()};
 function eqAller(iso){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(String(iso||'')))return;
@@ -157756,6 +157794,8 @@ function jdMenuReplier(off){
     progres();placeInd();majCrumb();
     entree(document.querySelector('.view.active'));
   }
+  // Une section qui allume son entrée du menu sans changer de vue (Ma stratégie, equation.js) : le repère et le fil d'Ariane suivent.
+  window.jdNavMaj=function(){try{placeInd();majCrumb()}catch(e){console.error('v2:',e)}};
   var sw=window.switchView;
   if(typeof sw==='function'){
     window.switchView=function(){var r=sw.apply(this,arguments);try{apresVue()}catch(e){console.error('v2:',e)}return r};
