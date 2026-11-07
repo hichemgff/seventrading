@@ -1,8 +1,8 @@
 /* ═══ LA RÉSERVE DES CRÉATEURS (préfixe psa) ═══
-   Demande de l'utilisateur, 31 octobre 2026 : « mets les deltas au max pour hichemgff@gmail.com et eyniss.bouzned@gmail.com, pour
+   Demande de l'utilisateur, 31 octobre 2026 : « mets les Mint’or au max pour hichemgff@gmail.com et eyniss.bouzned@gmail.com, pour
    qu'on puisse payer tout et que je puisse tout tester ». Sur ces deux comptes seulement (l'adresse Gmail lue sans ses points ni
-   son « +étiquette »), le solde de deltas remonte à PSA_MAX dès qu'il passe sous PSA_SEUIL : une ligne au Grand Livre, « Réserve
-   des créateurs (essais) », et l'écriture du Pass comme pour toute récompense. Les deltas ne sont jamais publiés (psPublic) : les
+   son « +étiquette »), le solde de Mint’or remonte à PSA_MAX dès qu'il passe sous PSA_SEUIL : une ligne au Grand Livre, « Réserve
+   des créateurs (essais) », et l'écriture du Pass comme pour toute récompense. Les Mint’or ne sont jamais publiés (psPublic) : les
    autres membres n'en voient rien ; l'alpha, la gloire et le Classement ne bougent pas. */
 var PSA_MAX=1000000, PSA_SEUIL=500000, PSA_COMPTES=['hichemgff@gmail.com','eynissbouzned@gmail.com'];
 function psaCompte(){

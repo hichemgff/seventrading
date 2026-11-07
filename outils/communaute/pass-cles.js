@@ -1,7 +1,7 @@
 /* ══════════════════════════════════════════════════════════════════════
    LE PASS : LES CLÉS SECRÈTES (outils/communaute/pass-cles.js, préfixe psk, état PSK)
    Le « Have a secret key? » du Prop Pass de Lucid, au langage de Minotor (31 octobre 2026, lot 2 du Pass) : une clé
-   (« ARIANE-7KQ2X ») que les deux admins créent pour un live, un concours, un ami. Elle donne des deltas (20 000 au plus),
+   (« ARIANE-7KQ2X ») que les deux admins créent pour un live, un concours, un ami. Elle donne des Mint’or (20 000 au plus),
    des coffres (5 au plus) ou un objet échangeable (jamais un objet de départ, de la piste ni du treizième travail :
    pskObjetOk) — jamais de l'alpha, qui reste celui de la saison —, à un nombre de traders choisi, jusqu'à une date.
    · passCles/{code} = {r:{dr} | {co, n} | {o}, max, n, fin (ms), pris:{uid: ms}, cree, par, note} : un membre la lit par son
@@ -17,7 +17,7 @@ var PSK={occ:false,saisie:'',msg:'',ton:'',co:'',adm:{genre:'co',dr:'1000',co:'o
 var PSK_MOTS=['ARIANE','HERMES','MIDAS','ICARE','THESEE','ARGOS','DELPHES','OLYMPE','CNOSSOS','PLOUTOS'];
 var PSK_ALPHA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 var PSK_DUREES=[[1,'1 jour'],[7,'7 jours'],[30,'30 jours'],[90,'90 jours']];
-var PSK_GENRES=[['dr','Deltas'],['co','Coffre'],['o','Objet']];
+var PSK_GENRES=[['dr','Mint’or'],['co','Coffre'],['o','Objet']];
 var PSK_DR_MAX=20000, PSK_CO_MAX=5, PSK_MAX=10000;
 var PSK_MSG={
   format:'Cette clé n’existe pas. Vérifie les lettres.',
@@ -41,7 +41,7 @@ function pskAffiche(c){
 // Un objet qu'une clé peut donner : un objet échangeable du catalogue. Ceux de départ, de la piste de la saison (excl) et du
 // treizième travail restent à ceux qui les gagnent — ni clé, ni coffre, ni Néo-Agora, ni marché (comme psmEchangeable).
 function pskObjetOk(id){var o=typeof id==='string'?psObjet(id):null;return !!(o&&!o.excl&&!o.depart)}
-// La récompense d'une clé, assainie : des deltas (20 000 au plus), des coffres connus (5 au plus), un objet échangeable ;
+// La récompense d'une clé, assainie : des Mint’or (20 000 au plus), des coffres connus (5 au plus), un objet échangeable ;
 // jamais d'alpha. Rien de valable : null (une clé vers un objet de la piste : « Cette clé n'ouvre plus rien »).
 function pskRecompense(r){
   if(!r||typeof r!=='object'||Array.isArray(r))return null;
@@ -56,7 +56,7 @@ function pskRecLib(R){
   var p=[];
   if(R.o){var o=psObjet(R.o);if(o)p.push(o.nom)}
   if(R.co)p.push(PS_COFFRES[R.co].nom+(R.n>1?' ×'+R.n:''));
-  if(R.dr)p.push(psNb(R.dr)+' deltas');
+  if(R.dr)p.push(psNb(R.dr)+' Mint’or');
   return p.join(' · ');
 }
 // La fin d'une clé, en heure de Paris : « 12 novembre » (l'année si ce n'est pas celle-ci).
@@ -122,7 +122,7 @@ async function pskClic(){
     if(x.R.co){PSK.co=x.R.co;if(typeof PSU!=='undefined')PSU.cof=x.R.co}
     pskMsg('Clé déverrouillée · '+lib+(x.rendue?' (elle était déjà à toi : sa récompense t’est rendue)':''),'ok');
     var ap=x.R.o?psApercuHTML(x.R.o,'s'):x.R.co?psCoffreVisuel(x.R.co,'s'):psI('drachme');
-    psToast({t:'Clé déverrouillée · '+lib,b:x.R.co?'Dans tes coffres : ouvre-le quand tu veux.':x.R.o?(x.r&&x.r.doublon?'Déjà à toi : il devient '+psNb(x.r.dr)+' deltas.':'Dans ton trésor.'):'Ajoutés à tes deltas.',ap:ap,ms:3600});
+    psToast({t:'Clé déverrouillée · '+lib,b:x.R.co?'Dans tes coffres : ouvre-le quand tu veux.':x.R.o?(x.r&&x.r.doublon?'Déjà à toi : il devient '+psNb(x.r.dr)+' Mint’or.':'Dans ton trésor.'):'Ajoutés à tes Mint’or.',ap:ap,ms:3600});
     if(typeof psMajVue==='function')psMajVue();
     pskMsgPoser();
     return x;
@@ -168,7 +168,7 @@ function pskAdminHTML(){
   // réseau, la règle pas encore publiée) se retente aussi, une minute après (sinon il fallait recharger la page)
   if(!PSK.charge&&(PSK.ko?Date.now()-(PSK.koT||0)>6e4:(PSK.liste===null||Date.now()-(PSK.listeT||0)>6e4)))setTimeout(pskAdmCharger,0);
   var A=PSK.adm, ch;
-  if(A.genre==='dr')ch='<label class="pf-champ psk-ch">Combien de deltas<input id="psk-dr" type="text" inputmode="numeric" autocomplete="off" value="'+esc(A.dr)+'" oninput="PSK.adm.dr=this.value" aria-describedby="psk-dr-a"><em id="psk-dr-a">De 1 à '+psNb(PSK_DR_MAX)+'.</em></label>';
+  if(A.genre==='dr')ch='<label class="pf-champ psk-ch">Combien de Mint’or<input id="psk-dr" type="text" inputmode="numeric" autocomplete="off" value="'+esc(A.dr)+'" oninput="PSK.adm.dr=this.value" aria-describedby="psk-dr-a"><em id="psk-dr-a">De 1 à '+psNb(PSK_DR_MAX)+'.</em></label>';
   else if(A.genre==='co')ch='<div class="pf-champ psk-ch"><span id="psk-co-l">Quel coffre</span>'+pskSegHTML('psk-co','Quel coffre',PS_COFFRES_ORDRE.map(function(t){return [t,pskCoffreCourt(t)]}),A.co,'co')+'</div>'
     +'<label class="pf-champ psk-ch">Combien de coffres<input id="psk-n" type="text" inputmode="numeric" autocomplete="off" value="'+esc(A.n)+'" oninput="PSK.adm.n=this.value" aria-describedby="psk-n-a"><em id="psk-n-a">De 1 à '+PSK_CO_MAX+'.</em></label>';
   else ch='<div class="pf-champ psk-ch psk-large"><span>Quel objet</span>'+pskObjetsHTML()+'</div>';
@@ -176,7 +176,7 @@ function pskAdminHTML(){
     +'<button type="button" class="settings-btn" onclick="pskCopier(\''+PSK.cree.id+'\')">Copier</button></div>':'';
   return '<section class="settings-section pf-sec psk-adm" id="psk-adm" data-casse="non">'
     +'<div class="settings-section-title">Les clés secrètes · admin</div>'
-    +'<p class="psk-adm-n">Une clé pour un live, un concours, un ami : des deltas, des coffres ou un objet — jamais de l’alpha. Visible des seuls admins.</p>'
+    +'<p class="psk-adm-n">Une clé pour un live, un concours, un ami : des Mint’or, des coffres ou un objet — jamais de l’alpha. Visible des seuls admins.</p>'
     +'<div class="psk-grille">'
       +'<div class="pf-champ psk-ch psk-large"><span>Ce qu’elle donne</span>'+pskSegHTML('psk-genre','Ce qu’elle donne',PSK_GENRES,A.genre,'genre')+'</div>'
       +ch
@@ -262,7 +262,7 @@ function pskAdmMsg(t,ton){PSK.admMsg=t;PSK.admTon=ton||'';var m=document.getElem
 async function pskCreer(){
   if(!pskAdmin()||PSK.admOcc)return;
   var A=PSK.adm, r=null;
-  if(A.genre==='dr'){var dr=pskEntier(A.dr,1,PSK_DR_MAX);if(dr==null){pskAdmMsg('Des deltas : un nombre de 1 à '+psNb(PSK_DR_MAX)+'.','non');return}r={dr:dr}}
+  if(A.genre==='dr'){var dr=pskEntier(A.dr,1,PSK_DR_MAX);if(dr==null){pskAdmMsg('Des Mint’or : un nombre de 1 à '+psNb(PSK_DR_MAX)+'.','non');return}r={dr:dr}}
   else if(A.genre==='co'){var n=pskEntier(A.n,1,PSK_CO_MAX);if(!PS_COFFRES[A.co]||n==null){pskAdmMsg('Des coffres : de 1 à '+PSK_CO_MAX+'.','non');return}r={co:A.co,n:n}}
   else{if(!pskObjetOk(A.o)){pskAdmMsg('Choisis un objet.','non');return}r={o:A.o}}
   var max=pskEntier(A.max,1,PSK_MAX);if(max==null){pskAdmMsg('Combien de traders : un nombre de 1 à '+psNb(PSK_MAX)+'.','non');return}

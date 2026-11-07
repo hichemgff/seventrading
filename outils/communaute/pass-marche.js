@@ -2,15 +2,15 @@
    LE PASS : LE MARCHÉ DES TRADERS (outils/communaute/pass-marche.js ; préfixe psm, état PSM ; styles dans pass.css)
    Demande de l'utilisateur, 31 octobre 2026 (le Prop Pass de Lucid à l'appui) : « fais-moi un truc exceptionnel… adapte ça à
    Minotor Trading, bien évidemment avec notre design ». La place de marché entre joueurs de Lucid, au langage du Pass : dans la
-   Néo-Agora, à côté de la vitrine des dieux (inchangée), les traders s'échangent leurs objets contre des deltas.
+   Néo-Agora, à côté de la vitrine des dieux (inchangée), les traders s'échangent leurs objets contre des Mint’or.
    · Vendre : l'objet part en DÉPÔT (il quitte le trésor, une trace dans users/{uid}.pass.mk), PUIS l'annonce s'écrit
      (marche/{lid}) ; un échec rend l'objet. 7 jours, 5 annonces au plus, un prix de 40 % à 300 % du prix de référence.
      Les objets de départ, de la piste et des travaux restent liés au trader ; un profil privé achète mais ne vend pas.
-   · Acheter : la RÉSERVE des deltas (une trace), puis une transaction sur l'annonce (seule vérité) ; un échec certain les
+   · Acheter : la RÉSERVE des Mint’or (une trace), puis une transaction sur l'annonce (seule vérité) ; un échec certain les
      rend, une issue incertaine (le réseau) se tranche au règlement d'après l'annonce.
    · Le RÈGLEMENT (psmRegler) est idempotent : chacun règle son propre document d'après l'annonce (le vendeur reçoit ses
-     deltas moins la dîme d'Hermès, 10 %, brûlée ; l'acheteur, l'objet), puis le dit (rv, ra) — seulement depuis une session
-     suivante, quand la trace a sûrement atteint le serveur. Aucun objet ni delta ne se perd : chaque retrait du trésor a sa
+     Mint’or moins la dîme d'Hermès, 10 %, brûlée ; l'acheteur, l'objet), puis le dit (rv, ra) — seulement depuis une session
+     suivante, quand la trace a sûrement atteint le serveur. Aucun objet ni Mint’or ne se perd : chaque retrait du trésor a sa
      trace, chaque trace se solde sur l'annonce.
    · Les offres (marcheOffres) : moins que le prix affiché ; le vendeur accepte (l'annonce est réservée 24 h à l'auteur, à
      son prix) ou refuse ; l'auteur retire la sienne.
@@ -99,7 +99,7 @@ function psmEnVente(P){var M=psmTraces(P);return Object.keys(M).filter(function(
 // Le Trésor (pass.js, pass-carte.js) le montre « En vente », jamais « Pas encore à toi ».
 function psmDepot(P,id){var M=psmTraces(P), L=psmEnVente(P);for(var i=0;i<L.length;i++){var m=M[L[i]];if(m.o===id)return {lid:L[i],px:Number(m.px)||0}}return null}
 function psmPorte(P,id){var E=P&&P.eq||{};return Object.keys(E).some(function(k){return E[k]===id})}
-// L'objet revient dans le trésor (déjà là : 40 % de son prix en deltas, comme un doublon).
+// L'objet revient dans le trésor (déjà là : 40 % de son prix en Mint’or, comme un doublon).
 function psmRendre(P,lid,m){
   var o=psObjet(m.o), rb=0;
   if(P.inv[m.o]){rb=psRemb(m.o);P.dr+=rb}else P.inv[m.o]=1;
@@ -202,7 +202,7 @@ async function psmVendre(id,px){
   }finally{delete PSM.enVol[lid]}
 }
 
-/* ═══ ACHETER : la réserve des deltas, puis la transaction ═══ */
+/* ═══ ACHETER : la réserve des Mint’or, puis la transaction ═══ */
 async function psmAcheter(L){
   if(!psPeut())return {err:'connexion'};
   if(!PSM_ON)return {err:'ferme'};
@@ -217,7 +217,7 @@ async function psmAcheter(L){
   if(PSM.enVol[L.id]||psmTrace(P,L.id))return {err:'encours'};
   var T=psmTx();if(!T||!psmDb())return {err:'reseau'};
   PSM.enVol[L.id]=1;
-  // 1) la réserve : les deltas quittent le solde, la trace part tout de suite
+  // 1) la réserve : les Mint’or quittent le solde, la trace part tout de suite
   P.dr-=prix;P.mk[L.id]=psmT({k:'a',o:L.o,px:prix,ts:Date.now(),e:'envoi',q:L.vps});
   psChange(true);psSauverVite();
   var aps=psmPseudoAch(), err=null, quand=0;
@@ -242,7 +242,7 @@ async function psmAcheter(L){
       psChange(true);psSauverVite();
       return {ok:1,doublon:r.doublon,dr:r.dr};
     }
-    // un échec certain : les deltas reviennent
+    // un échec certain : les Mint’or reviennent
     if(err.psm||psmRefus(err)||err.code==='aborted'||err.code==='failed-precondition'||err.code==='not-found'){
       if(m&&m.k==='a'&&m.e==='envoi'){P2.dr+=Number(m.px)||0;delete P2.mk[L.id];psChange(true);psSauverVite()}
       return {err:err.psm==='prix'?'prix':err.psm==='moi'?'moi':'parti',prix:L.px};
@@ -394,7 +394,7 @@ async function psmCourse(){
         if(L.ra)apres.push(psmEtapeEffacer(L));
         return}
       if(!m||(m.e!=='paye'&&m.e!=='fini')){
-        // la vente se règle : les deltas moins la dîme d'Hermès (brûlée)
+        // la vente se règle : les Mint’or moins la dîme d'Hermès (brûlée)
         var net=psmNet(L.pxv), q=L.aps||'un trader';
         P.dr+=net;
         if((!m||m.e==='rendu')&&P.inv[L.o])delete P.inv[L.o];                     // l'objet est parti chez l'acheteur
@@ -743,8 +743,8 @@ function psmAchatBtn(L,P,grand){
   if(psmReserveAutre(L,moi))return '<span class="ps-cs">'+psI('verrou')+'Réservé jusqu’à '+psmJusqua(L.res.fin)+'</span>';
   if(psPossede(P,L.o))return '<span class="ps-cs fait">'+psI('coche')+'À toi</span>';
   var prix=psmPrixPour(L,moi), peut=P.dr>=prix, pour=psmPourMoi(L,moi);
-  return '<button type="button" class="ps-b ps-recl'+(peut?'':' off')+'" onclick="psmAcheterClic(\''+esc(L.id)+'\',this)" aria-label="'+esc('Acheter '+o.nom+' à '+L.vps+' pour '+psNb(prix)+' deltas'+(pour?', le prix de ton offre':''))+'"'
-    +(peut?'':' aria-disabled="true" data-tip="'+esc('Il te manque '+psNb(prix-P.dr)+' deltas')+'"')+'>'+(pour?'Ton prix · ':'')+'Acheter'+(grand?' · '+psDr(prix):'')+'</button>';
+  return '<button type="button" class="ps-b ps-recl'+(peut?'':' off')+'" onclick="psmAcheterClic(\''+esc(L.id)+'\',this)" aria-label="'+esc('Acheter '+o.nom+' à '+L.vps+' pour '+psNb(prix)+' Mint’or'+(pour?', le prix de ton offre':''))+'"'
+    +(peut?'':' aria-disabled="true" data-tip="'+esc('Il te manque '+psNb(prix-P.dr)+' Mint’or')+'"')+'>'+(pour?'Ton prix · ':'')+'Acheter'+(grand?' · '+psDr(prix):'')+'</button>';
 }
 // « Faire une offre » : pas sur sa propre annonce, un objet déjà à soi, une annonce réservée, ni une annonce à son prix plancher
 // (une offre doit être plus basse que le prix demandé, et pas sous le plancher : il n'en reste aucune).
@@ -791,7 +791,7 @@ function psmFormHTML(C,id){
     +'<div class="psm-f-h"><span class="psm-f-ap">'+psApercuHTML(id,'l')+'</span><span class="psm-f-t">'+psmCr(o)+'<b>'+esc(o.nom)+'</b>'
       +'<span class="psm-f-ref">Prix de référence '+psDr(B.ref)+'</span></span></div>'
     +(pt?'<p class="psm-note">'+psI('coche')+'<span>Tu le portes : choisis-en un autre d’abord.</span><button type="button" class="ps-b" onclick="psmRetirerPorte(\''+id+'\')">Le retirer</button></p>':'')
-    +'<label class="psm-f-l" for="psm-px">Ton prix en deltas</label>'
+    +'<label class="psm-f-l" for="psm-px">Ton prix en Mint’or</label>'
     +'<div class="psm-pxr"><button type="button" class="ps-b ps-rond" onclick="psmPxPas(-1)" aria-label="Baisser le prix de 10 %">−</button>'
       +'<span class="psm-pxc">'+psI('drachme')+'<input id="psm-px" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="7" value="'+esc(v)+'" aria-describedby="psm-px-d psm-px-e" aria-invalid="'+(!bon)+'" oninput="psmPxSaisie(this.value)" onkeydown="if(event.key===\'Enter\'){event.preventDefault();psmVendreClic()}"></span>'
       +'<button type="button" class="ps-b ps-rond" onclick="psmPxPas(1)" aria-label="Monter le prix de 10 %">+</button></div>'
@@ -799,8 +799,8 @@ function psmFormHTML(C,id){
       return '<button type="button" class="ps-b" onclick="psmPxFixe('+x[1]+')">'+x[0]+'</button>'}).join('')+'</div>'
     +'<dl class="psm-calc"><div><dt>La dîme d’Hermès (10 %)</dt><dd id="psm-dime">'+(bon?'−'+psDr(psmDime(px)):'—')+'</dd></div>'
       +'<div class="tot"><dt>Tu recevras</dt><dd id="psm-net">'+(bon?psDr(psmNet(px)):'—')+'</dd></div></dl>'
-    +'<p class="psm-f-d" id="psm-px-d">Entre '+psNb(B.min)+' et '+psNb(B.max)+' deltas. En vente 7 jours, puis il revient dans ton trésor.</p>'
-    +'<p class="psm-err" id="psm-px-e" role="alert">'+(bon||!v?'':'Entre Δ '+psNb(B.min)+' et Δ '+psNb(B.max))+'</p>'
+    +'<p class="psm-f-d" id="psm-px-d">Entre '+psNb(B.min)+' et '+psNb(B.max)+' Mint’or. En vente 7 jours, puis il revient dans ton trésor.</p>'
+    +'<p class="psm-err" id="psm-px-e" role="alert">'+(bon||!v?'':'Entre '+psNb(B.min)+' Mint’or'+' et '+psNb(B.max)+' Mint’or')+'</p>'
     +'<button type="button" class="ps-b ps-recl psm-go" onclick="psmVendreClic()"'+(bloque?' aria-disabled="true"':'')+'>Mettre en vente</button>'
   +'</div>';
 }
@@ -818,7 +818,7 @@ function psmPxSaisie(v){
   var d=document.getElementById('psm-dime'), n=document.getElementById('psm-net'), e=document.getElementById('psm-px-e'), i=document.getElementById('psm-px');
   if(d)d.innerHTML=bon?'−'+psDr(psmDime(px)):'—';
   if(n)n.innerHTML=bon?psDr(psmNet(px)):'—';
-  if(e)e.textContent=bon||!String(v).trim()?'':'Entre Δ '+psNb(B.min)+' et Δ '+psNb(B.max);
+  if(e)e.textContent=bon||!String(v).trim()?'':'Entre '+psNb(B.min)+' Mint’or'+' et '+psNb(B.max)+' Mint’or';
   if(i)i.setAttribute('aria-invalid',String(!bon));
 }
 function psmPxPose(px){var i=document.getElementById('psm-px');if(i)i.value=String(px);psmPxSaisie(String(px))}
@@ -840,17 +840,17 @@ async function psmVendreClic(){
   var id=PSM.choix;if(!id)return;
   var b=document.querySelector('#psm-f .psm-go');if(b&&b.dataset.occ)return;
   var i=document.getElementById('psm-px'), px=psmPxLu(i?i.value:PSM.px[id]), B=psmBornes(id), o=psObjet(id);
-  if(!(px>=B.min&&px<=B.max)){psmErreur('Entre Δ '+psNb(B.min)+' et Δ '+psNb(B.max));if(i)i.focus();return}
+  if(!(px>=B.min&&px<=B.max)){psmErreur('Entre '+psNb(B.min)+' Mint’or'+' et '+psNb(B.max)+' Mint’or');if(i)i.focus();return}
   if(b){b.dataset.occ='1';b.setAttribute('aria-busy','true')}
   var r=await psmVendre(id,px);
   if(b){delete b.dataset.occ;b.removeAttribute('aria-busy')}
   if(r.ok){
     PSM.choix='';delete PSM.px[id];
-    psToast({t:o.nom+' est en vente',b:'Δ '+psNb(px)+' jusqu’au '+psmDate(Date.now()+PSM_JOURS*864e5)+'. S’il part, tu reçois Δ '+psNb(psmNet(px))+'.',ap:psApercuHTML(id,'s')});
+    psToast({t:o.nom+' est en vente',b:''+psNb(px)+' Mint’or'+' jusqu’au '+psmDate(Date.now()+PSM_JOURS*864e5)+'. S’il part, tu reçois '+psNb(psmNet(px))+' Mint’or'+'.',ap:psApercuHTML(id,'s')});
     psmPage('ventes',true);return;
   }
   var t={porte:'Tu le portes : choisis-en un autre d’abord',max:'Tu as déjà '+PSM_MAX+' objets en vente',prive:'Passe ton profil en public pour vendre : le marché montre ton pseudo',
-    lie:'Cet objet reste lié à toi : il ne se vend pas',absent:'Cet objet n’est plus dans ton trésor',bornes:'Entre Δ '+psNb(B.min)+' et Δ '+psNb(B.max),
+    lie:'Cet objet reste lié à toi : il ne se vend pas',absent:'Cet objet n’est plus dans ton trésor',bornes:'Entre '+psNb(B.min)+' Mint’or'+' et '+psNb(B.max)+' Mint’or',
     reseau:'La mise en vente n’est pas partie : vérifie ta connexion. '+o.nom+' reste dans ton trésor.',ferme:'Le marché des traders est fermé pour l’instant'}[r.err]||'';
   if(r.err==='regle'){psToast({t:'Le marché des traders n’est pas encore ouvert',b:esc(o.nom)+' reste dans ton trésor.',ap:psApercuHTML(id,'s')});psOnglet('agora');return}
   if(r.err==='reseau')psToast({t:'Pas encore en vente',b:esc(t),ap:psApercuHTML(id,'s')});
@@ -873,7 +873,7 @@ function psmVentesHTML(C){
       var A=(PSM.mes||[]).find(function(x){return x.id===m.lid}), res=A&&A.res&&now<A.res.fin?A.res:null, o=psObjet(m.o);
       var nO=(PSM.offR||[]).filter(function(x){return x.lid===m.lid&&x.etat==='ouverte'}).length;
       var sous=m.e==='envoi'?'En route vers le marché…':'Jusqu’au '+psmDate(A?A.exp:(m.ts||now)+PSM_JOURS*864e5)
-        +(res?' · réservé à '+esc(psmNom(res.a))+' à Δ '+psNb(res.px)+' jusqu’à '+psmJusqua(res.fin):'')
+        +(res?' · réservé à '+esc(psmNom(res.a))+' à '+psNb(res.px)+' Mint’or'+' jusqu’à '+psmJusqua(res.fin):'')
         +(nO?' · <button type="button" class="ps-lien psm-lien-o" onclick="psmPage(\'offres\')">'+psPl(nO,'offre')+'</button>':'');
       return ligne(m,sous,psDr(m.px)+(m.e==='ouvert'?'<button type="button" class="ps-b" onclick="psmRetirerClic(\''+esc(m.lid)+'\')" aria-label="'+esc('Retirer '+o.nom+' du marché')+'">Retirer</button>':''));
     }).join('')+'</ul>'
@@ -893,7 +893,7 @@ function psmRetirerClic(lid){return psmUnGeste('l:'+lid,async function(){
   if(!ok)return;
   var r=await psmRetirer(lid);
   if(r.ok)psToast({t:o.nom,b:'De retour dans ton trésor.',ap:psApercuHTML(m.o,'s')});
-  else if(r.err==='parti')psToast({t:'Trop tard',b:esc(o.nom)+' vient de partir : tes deltas arrivent.',ap:psI('drachme')});
+  else if(r.err==='parti')psToast({t:'Trop tard',b:esc(o.nom)+' vient de partir : tes Mint’or arrivent.',ap:psI('drachme')});
   else if(r.err==='reseau')psToast({t:'Pas retiré',b:'Vérifie ta connexion, puis réessaie.',ap:psI('agora')});
   psmVueMaj();
 })}
@@ -909,18 +909,18 @@ function psmOffresHTML(C){
   var ligne=function(x,titre,sous,droite){return '<li class="psm-li psm-of '+x.etat+'" data-oid="'+esc(x.id)+'"><span class="psm-v">'+psmVignette(x.o)+'</span><span class="psm-li-t"><b>'+titre+'</b><em>'+sous+'</em></span><span class="psm-li-d">'+droite+'</span></li>'};
   var demande=function(lid){var m=psmTrace(P,lid);return m&&m.k==='v'?m.px:0};
   var sR=R.length?'<ul class="psm-l">'+R.map(function(x){var o=psObjet(x.o), d=demande(x.lid), A=(PSM.mes||[]).find(function(L){return L.id===x.lid});
-      var dr=x.etat==='ouverte'?'<button type="button" class="ps-b ps-recl" onclick="psmAccepterClic(\''+esc(x.id)+'\',this)" aria-label="'+esc('Accepter l’offre de '+x.dps+' : '+psNb(x.px)+' deltas pour '+o.nom)+'">Accepter</button>'
+      var dr=x.etat==='ouverte'?'<button type="button" class="ps-b ps-recl" onclick="psmAccepterClic(\''+esc(x.id)+'\',this)" aria-label="'+esc('Accepter l’offre de '+x.dps+' : '+psNb(x.px)+' Mint’or pour '+o.nom)+'">Accepter</button>'
           +'<button type="button" class="ps-lien" onclick="psmRefuserClic(\''+esc(x.id)+'\')" aria-label="'+esc('Refuser l’offre de '+x.dps)+'">Refuser</button>'
         :x.etat==='acceptee'?'<span class="ps-cs fait">'+psI('coche')+'Acceptée'+(A&&A.res&&A.res.oid===x.id&&now<A.res.fin?' · réservé jusqu’à '+psmJusqua(A.res.fin):'')+'</span>'
         :'<span class="ps-cs">'+(x.etat==='annulee'?'Retirée':'Refusée')+'</span>';
-      return ligne(x,'<span class="psm-of-q">'+esc(x.dps)+'</span> propose '+psDr(x.px),'pour '+esc(o.nom)+(d?' · tu demandes Δ '+psNb(d):'')+' · '+psmDate(x.cree),dr)}).join('')+'</ul>'
+      return ligne(x,'<span class="psm-of-q">'+esc(x.dps)+'</span> propose '+psDr(x.px),'pour '+esc(o.nom)+(d?' · tu demandes '+psNb(d)+' Mint’or':'')+' · '+psmDate(x.cree),dr)}).join('')+'</ul>'
     :'<p class="ps-vide-t">Aucune offre reçue. Quand un trader propose un prix pour un de tes objets en vente, tu l’acceptes ou tu la refuses ici.</p>';
   var sE=E.length?'<ul class="psm-l">'+E.map(function(x){var o=psObjet(x.o), m=psmTrace(P,x.lid), r=PSM.resE[x.lid]&&PSM.resE[x.lid].L, dr;
       if(x.etat==='ouverte')dr='<span class="ps-cs">En attente</span><button type="button" class="ps-lien" onclick="psmRetirerOffreClic(\''+esc(x.id)+'\')" aria-label="'+esc('Retirer ton offre pour '+o.nom)+'">Retirer</button>';
       else if(x.etat==='acceptee'&&m&&m.k==='a')dr='<span class="ps-cs fait">'+psI('coche')+'Achetée</span>';
       else if(x.etat==='acceptee'&&r&&psmPourMoi(r,moi)&&psmVisible(r)){var peut=P.dr>=r.res.px;
-        dr='<span class="ps-cs fait">'+psI('coche')+'Acceptée</span><button type="button" class="ps-b ps-recl'+(peut?'':' off')+'" onclick="psmAcheterClic(\''+esc(x.lid)+'\',this)" aria-label="'+esc('Acheter '+o.nom+' maintenant pour '+psNb(r.res.px)+' deltas')+'"'
-          +(peut?'':' aria-disabled="true" data-tip="'+esc('Il te manque '+psNb(r.res.px-P.dr)+' deltas')+'"')+'>Acheter maintenant</button>'}
+        dr='<span class="ps-cs fait">'+psI('coche')+'Acceptée</span><button type="button" class="ps-b ps-recl'+(peut?'':' off')+'" onclick="psmAcheterClic(\''+esc(x.lid)+'\',this)" aria-label="'+esc('Acheter '+o.nom+' maintenant pour '+psNb(r.res.px)+' Mint’or')+'"'
+          +(peut?'':' aria-disabled="true" data-tip="'+esc('Il te manque '+psNb(r.res.px-P.dr)+' Mint’or')+'"')+'>Acheter maintenant</button>'}
       else if(x.etat==='acceptee')dr='<span class="ps-cs">Réservation finie</span>';
       else dr='<span class="ps-cs">'+(x.etat==='annulee'?'Retirée':'Refusée')+'</span>';
       var sous='pour '+esc(o.nom)+' · à '+esc(psmNom(x.a))+(x.etat==='acceptee'&&r&&psmPourMoi(r,moi)?' · réservé pour toi jusqu’à '+psmJusqua(r.res.fin):' · '+psmDate(x.cree));
@@ -928,7 +928,7 @@ function psmOffresHTML(C){
     :'<p class="ps-vide-t">Aucune offre envoyée. Sur une annonce, « Faire une offre » propose ton prix au vendeur : s’il accepte, l’objet t’est réservé 24 h.</p>';
   return psSec('Reçues','Accepter réserve l’objet 24 h à son auteur, à son prix ; les autres offres sur lui sont refusées.',sR,'psm-sec-or',
       '<span class="ps-fin">'+psPl(R.filter(function(x){return x.etat==='ouverte'}).length,'offre')+' en attente</span>')
-    +psSec('Envoyées','Une offre ne bloque pas tes deltas : tu paies seulement si tu achètes.',sE,'psm-sec-oe',
+    +psSec('Envoyées','Une offre ne bloque pas tes Mint’or : tu paies seulement si tu achètes.',sE,'psm-sec-oe',
       '<span class="ps-fin">'+(E.filter(function(x){return x.etat==='ouverte'}).length)+' / '+PSM_OFFRES+'</span>');
 }
 
@@ -944,16 +944,16 @@ function psmAcheterClic(lid,b){return psmUnGeste('l:'+lid,async function(){
   if(!L||!psmVisible(L)){psToast({t:'Plus en vente',b:'Cette annonce vient de se fermer.',ap:psI('agora')});psmVueMaj();return}
   var o=psObjet(L.o), prix=psmPrixPour(L,moi);
   if(psPossede(P,L.o)){psToast({t:'Déjà à toi',b:esc(o.nom)+' est dans ton trésor.',ap:psApercuHTML(L.o,'s')});return}
-  if(P.dr<prix){psToast({t:'Il te manque '+psNb(prix-P.dr)+' deltas',b:'Les défis, la piste et les succès en rapportent.',ap:psI('drachme')});return}
+  if(P.dr<prix){psToast({t:'Il te manque '+psNb(prix-P.dr)+' Mint’or',b:'Les défis, la piste et les succès en rapportent.',ap:psI('drachme')});return}
   if(b&&b.getAttribute('aria-disabled')==='true')return;
-  var ok=typeof jdConfirmer==='function'?await jdConfirmer({titre:'Acheter '+o.nom+' ?',texte:'Tu paies '+psNb(prix)+' deltas à '+L.vps+'. L’objet entre dans ton trésor.',ok:'Acheter',annuler:'Garder mes deltas'}):true;
+  var ok=typeof jdConfirmer==='function'?await jdConfirmer({titre:'Acheter '+o.nom+' ?',texte:'Tu paies '+psNb(prix)+' Mint’or à '+L.vps+'. L’objet entre dans ton trésor.',ok:'Acheter',annuler:'Garder mes Mint’or'}):true;
   if(!ok)return;
   var r=await psmAcheter(L);
-  if(r.ok){psToast({t:o.nom,b:'À toi · acheté à '+esc(L.vps)+(r.doublon?' (déjà à toi : +'+psNb(r.dr)+' deltas)':'')+'.',ap:psApercuHTML(L.o,'s')});psmVueMaj();return}
-  if(r.err==='parti'){if(typeof jdAlerte==='function')jdAlerte({titre:'Trop tard',texte:'Quelqu’un l’a acheté juste avant toi : tes deltas te sont rendus.',type:'info'});psmVueMaj();return}
-  if(r.err==='prix'){if(typeof jdAlerte==='function')jdAlerte({titre:'Ta réservation est finie',texte:'Le prix est revenu à '+psNb(r.prix)+' deltas : tes deltas te sont rendus.',type:'info'});psmVueMaj();return}
+  if(r.ok){psToast({t:o.nom,b:'À toi · acheté à '+esc(L.vps)+(r.doublon?' (déjà à toi : +'+psNb(r.dr)+' Mint’or)':'')+'.',ap:psApercuHTML(L.o,'s')});psmVueMaj();return}
+  if(r.err==='parti'){if(typeof jdAlerte==='function')jdAlerte({titre:'Trop tard',texte:'Quelqu’un l’a acheté juste avant toi : tes Mint’or te sont rendus.',type:'info'});psmVueMaj();return}
+  if(r.err==='prix'){if(typeof jdAlerte==='function')jdAlerte({titre:'Ta réservation est finie',texte:'Le prix est revenu à '+psNb(r.prix)+' Mint’or : tes Mint’or te sont rendus.',type:'info'});psmVueMaj();return}
   if(r.err==='incertain'){psToast({t:'On vérifie ton achat',b:'La connexion a sauté : rien ne se perd, ton achat se règle dès qu’elle revient.',ap:psI('agora'),ms:4200});return}
-  if(r.err==='dr'){psToast({t:'Il te manque '+psNb(r.manque)+' deltas',b:'Les défis, la piste et les succès en rapportent.',ap:psI('drachme')});return}
+  if(r.err==='dr'){psToast({t:'Il te manque '+psNb(r.manque)+' Mint’or',b:'Les défis, la piste et les succès en rapportent.',ap:psI('drachme')});return}
   if(r.err==='deja'){psToast({t:'Déjà à toi',b:esc(o.nom)+' est dans ton trésor.',ap:psApercuHTML(L.o,'s')});return}
   if(r.err==='reservee'){psToast({t:'Réservé',b:'Un autre trader a la main sur cet objet jusqu’à '+psmJusqua(L.res.fin)+'.',ap:psI('verrou')});return}
   if(r.err==='reseau'){psToast({t:'Pas acheté',b:'Vérifie ta connexion, puis réessaie.',ap:psI('agora')})}
@@ -962,15 +962,15 @@ function psmOffrirClic(lid){return psmUnGeste('l:'+lid,async function(){
   var L=await psmAnnonceFraiche(lid), P=psEtat();
   if(!L||!psmVisible(L)){psToast({t:'Plus en vente',b:'Cette annonce vient de se fermer.',ap:psI('agora')});psmVueMaj();return}
   var o=psObjet(L.o), B=psmBornes(L.o), sug=Math.max(B.min,Math.round(L.px*.85/10)*10);if(sug>=L.px)sug=B.min;
-  if(!psmOffrable(L)){psToast({t:'Déjà à son prix le plus bas',b:esc(o.nom)+' est à Δ '+psNb(L.px)+' : on ne peut pas proposer moins.',ap:psApercuHTML(L.o,'s')});psmVueMaj();return}
+  if(!psmOffrable(L)){psToast({t:'Déjà à son prix le plus bas',b:esc(o.nom)+' est à '+psNb(L.px)+' Mint’or'+' : on ne peut pas proposer moins.',ap:psApercuHTML(L.o,'s')});psmVueMaj();return}
   if(typeof jdDemander!=='function')return;
-  var v=await jdDemander({titre:'Ta proposition pour '+o.nom,texte:'Le vendeur demande Δ '+psNb(L.px)+'. S’il accepte, l’objet t’est réservé 24 h à ton prix.',
-    type:'number',etiquette:'Ton prix en deltas',valeur:String(sug),ph:String(sug),ok:'Envoyer l’offre',annuler:'Annuler',requis:true});
+  var v=await jdDemander({titre:'Ta proposition pour '+o.nom,texte:'Le vendeur demande '+psNb(L.px)+' Mint’or'+'. S’il accepte, l’objet t’est réservé 24 h à ton prix.',
+    type:'number',etiquette:'Ton prix en Mint’or',valeur:String(sug),ph:String(sug),ok:'Envoyer l’offre',annuler:'Annuler',requis:true});
   if(v==null)return;
   var px=psmPxLu(v);
   var r=await psmOffrir(L,px);
-  if(r.ok){psToast({t:'Offre envoyée',b:esc(L.vps)+' la voit : s’il accepte, '+esc(o.nom)+' t’est réservé 24 h à Δ '+psNb(px)+'.',ap:psApercuHTML(L.o,'s')});psmVueMaj();return}
-  var t={bornes:'Propose entre Δ '+psNb(B.min)+' et Δ '+psNb(L.px-1)+'.',dr:'Il te manque '+psNb(r.manque||0)+' deltas pour ce prix.',double:'Tu as déjà une offre en attente pour cet objet.',
+  if(r.ok){psToast({t:'Offre envoyée',b:esc(L.vps)+' la voit : s’il accepte, '+esc(o.nom)+' t’est réservé 24 h à '+psNb(px)+' Mint’or'+'.',ap:psApercuHTML(L.o,'s')});psmVueMaj();return}
+  var t={bornes:'Propose entre '+psNb(B.min)+' Mint’or'+' et '+psNb(L.px-1)+' Mint’or'+'.',dr:'Il te manque '+psNb(r.manque||0)+' Mint’or pour ce prix.',double:'Tu as déjà une offre en attente pour cet objet.',
     max:'Tu as déjà '+PSM_OFFRES+' offres en attente : retires-en une dans « Offres ».',deja:'Cet objet est déjà dans ton trésor.',reservee:'Cet objet est réservé à un autre trader pour l’instant.',
     parti:'Cette annonce vient de se fermer.',regle:'Les offres ne sont pas encore ouvertes.',reseau:'L’offre n’est pas partie : vérifie ta connexion.',
     plancher:'Cet objet est déjà à son prix le plus bas.'}[r.err]||'L’offre n’est pas partie.';
@@ -979,7 +979,7 @@ function psmOffrirClic(lid){return psmUnGeste('l:'+lid,async function(){
 function psmAccepterClic(oid,b){return psmUnGeste('o:'+oid,async function(){
   var x=(PSM.offR||[]).find(function(O){return O.id===oid});if(!x)return;var o=psObjet(x.o)||{nom:'cet objet'};
   var ok=typeof jdConfirmer==='function'?await jdConfirmer({titre:'Accepter l’offre de '+x.dps+' ?',
-    texte:o.nom+' lui est réservé 24 h à '+psNb(x.px)+' deltas : s’il l’achète, tu reçois '+psNb(psmNet(x.px))+' deltas (après la dîme d’Hermès). Les autres offres sur cet objet sont refusées.',ok:'Accepter',annuler:'Pas maintenant'}):true;
+    texte:o.nom+' lui est réservé 24 h à '+psNb(x.px)+' Mint’or : s’il l’achète, tu reçois '+psNb(psmNet(x.px))+' Mint’or (après la dîme d’Hermès). Les autres offres sur cet objet sont refusées.',ok:'Accepter',annuler:'Pas maintenant'}):true;
   if(!ok)return;
   if(b){b.setAttribute('aria-busy','true')}
   var r=await psmAccepter(oid);
@@ -1040,10 +1040,10 @@ function psmVendreOuvrir(id){
   if(typeof ntfContenu==='function'){var bC=ntfContenu;ntfContenu=function(x){
     if(x&&x.t==='pass'&&typeof x.quoi==='string'&&x.quoi.indexOf('mk-')===0){
       var o=psObjet(x.o), nom=esc(o?o.nom:'Un objet'), ps=esc(x.ps||'Un trader');
-      if(x.quoi==='mk-vente')return {t:'Vendu',b:'<b>'+nom+'</b> est parti à '+ps+' : +'+psNb(x.n)+' deltas (après la dîme d’Hermès).',a:['pass','agora','ventes']};
-      if(x.quoi==='mk-offre')return {t:'Nouvelle offre',b:'<b>'+ps+'</b> propose Δ '+psNb(x.px)+' pour '+nom+'.',a:['pass','agora','offres']};
-      if(x.quoi==='mk-offre-ok')return {t:'Offre acceptée',b:'<b>'+ps+'</b> te réserve '+nom+' 24 h à Δ '+psNb(x.px)+'. Achète-le maintenant dans la Néo-Agora.',a:['pass','agora','offres']};
-      if(x.quoi==='mk-offre-non')return {t:'Offre refusée',b:'Ton offre de Δ '+psNb(x.px)+' pour '+nom+' n’a pas été retenue.',a:['pass','agora','offres']};
+      if(x.quoi==='mk-vente')return {t:'Vendu',b:'<b>'+nom+'</b> est parti à '+ps+' : +'+psNb(x.n)+' Mint’or (après la dîme d’Hermès).',a:['pass','agora','ventes']};
+      if(x.quoi==='mk-offre')return {t:'Nouvelle offre',b:'<b>'+ps+'</b> propose '+psNb(x.px)+' Mint’or'+' pour '+nom+'.',a:['pass','agora','offres']};
+      if(x.quoi==='mk-offre-ok')return {t:'Offre acceptée',b:'<b>'+ps+'</b> te réserve '+nom+' 24 h à '+psNb(x.px)+' Mint’or'+'. Achète-le maintenant dans la Néo-Agora.',a:['pass','agora','offres']};
+      if(x.quoi==='mk-offre-non')return {t:'Offre refusée',b:'Ton offre de '+psNb(x.px)+' Mint’or'+' pour '+nom+' n’a pas été retenue.',a:['pass','agora','offres']};
     }
     return bC.apply(this,arguments)}}
   if(typeof notifAller==='function'){var bN=notifAller;notifAller=function(type,id,x){

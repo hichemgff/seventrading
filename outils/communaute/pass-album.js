@@ -4,11 +4,11 @@
    Minotor Pass (les familles, la rareté, « Seulement les miennes »), la fiche d'une carte (son mythe ou son histoire, la leçon de
    trading, ses liens vers Learning et le dictionnaire), « Ce jour dans l'histoire des marchés ». Une carte se gagne — jamais ne
    s'achète : les tâches (la moisson d'une colonne), les coffres, l'Oracle de Delphes, les quêtes, le boss de la semaine, « Ce jour
-   dans l'histoire » ; une carte déjà à toi se change en deltas. Elle ne se vend pas au marché des traders (elle dit ce que tu as
+   dans l'histoire » ; une carte déjà à toi se change en Mint’or. Elle ne se vend pas au marché des traders (elle dit ce que tu as
    appris et tenu). users/{uid}.pass.cx = {carte: instant} ; cxNv : les dernières arrivées pas encore vues.
    ══════════════════════════════════════════════════════════════════════ */
 var PCD={}, PCD_L=[], PCD_FAMI={}, PCD_U={g:'tout',f:'',r:'tout',miens:false,vu:''};
-var PCD_DB=[0,10,25,60,150,400,1000];   // une carte en double : des deltas, selon sa rareté
+var PCD_DB=[0,10,25,60,150,400,1000];   // une carte en double : des Mint’or, selon sa rareté
 (function(){
   PCD_FAM.forEach(function(f){PCD_FAMI[f[0]]={id:f[0],nom:f[1],sous:f[2],ic:f[3],g:f[4],n:0}});
   PCD_BRUT.forEach(function(x){
@@ -149,7 +149,7 @@ function pcdCodexHTML(C){
   var p=tot?n/tot:0;
   var tete='<div class="pcd-tete"><div class="pcd-tete-k"><b>'+psNb(n)+'</b><span>sur '+psNb(tot)+' cartes</span></div>'
     +'<span class="ps-pg pcd-pg" role="img" aria-label="'+esc(n+' cartes sur '+tot)+'"><i style="--p:'+p.toFixed(3)+'"></i></span>'
-    +'<p class="pcd-tete-n">'+psI('collection')+'Les tâches (chaque moisson), les coffres, l’Oracle de Delphes, les quêtes, le boss de la semaine et « Ce jour dans l’histoire » donnent des cartes. Une carte en double se change en deltas.</p></div>';
+    +'<p class="pcd-tete-n">'+psI('collection')+'Les tâches (chaque moisson), les coffres, l’Oracle de Delphes, les quêtes, le boss de la semaine et « Ce jour dans l’histoire » donnent des cartes. Une carte en double se change en Mint’or.</p></div>';
   var H=pcdCeJour();
   return psSec('Le Codex','La mythologie grecque, les légendes du trading, les grands événements des marchés et la culture des traders : chaque carte, son histoire et sa leçon.',tete,'pcd-sec-t')
     +(H?psSec('Ce jour dans l’histoire des marchés','Chaque jour, l’événement des marchés de cette date — et sa carte.',pcdCeJourHTML(H,P),'pcd-sec-hj'):'')

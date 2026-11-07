@@ -150,7 +150,7 @@ function pqtQueteHTML(C,q){
       +'<span class="ps-cs'+(X.fini?' fait':'')+'">'+(X.fini?psI('coche')+'Terminée':X.e+' / '+q.e.length)+'</span></header>'
     +(X.e===0&&!X.fini?'<p class="pqt-q-i">'+esc(q.intro)+'</p>':'')
     +'<ol class="pqt-pas" aria-label="Les étapes">'+pas+'</ol>'+cur
-    +'<p class="pqt-q-b"><b>Au bout</b> '+esc((o?'le titre « '+o.nom+' »':'')+(I?', l’insigne « '+I.nom+' »':'')+(fin?', la carte '+fin.nom:''))+' · '+psNb(PQT_FIN.g)+' alpha · '+psNb(PQT_FIN.dr)+' deltas</p>'
+    +'<p class="pqt-q-b"><b>Au bout</b> '+esc((o?'le titre « '+o.nom+' »':'')+(I?', l’insigne « '+I.nom+' »':'')+(fin?', la carte '+fin.nom:''))+' · '+psNb(PQT_FIN.g)+' alpha · '+psNb(PQT_FIN.dr)+' Mint’or</p>'
   +'</article>';
 }
 var PQT_TACHE={dsc:['bilan du soir','bilans du soir'],dp:['journée parfaite','journées parfaites'],eq:['équation du risque posée','équations du risque posées'],

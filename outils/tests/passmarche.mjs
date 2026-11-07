@@ -2,7 +2,7 @@
 // dans la Néo-Agora, la sous-navigation (la vitrine des dieux inchangée), vendre (le dépôt d'abord, puis l'annonce ; les bornes,
 // cinq annonces au plus, l'objet porté, les objets liés, le profil privé), la vente réglée (la dîme d'Hermès, aucun double crédit,
 // rv seulement depuis une session suivante, l'annonce effacée une fois réglée des deux côtés), acheter (la réserve, la
-// transaction, la course perdue, déjà à toi, les deltas qui manquent), la reprise après une coupure, retirer et l'annonce
+// transaction, la course perdue, déjà à toi, les Mint’or qui manquent), la reprise après une coupure, retirer et l'annonce
 // expirée, les offres (faire, la réservation de 24 h, acheter au prix de l'offre, un tiers refusé, accepter, refuser, retirer),
 // le repli sans les règles Firestore, l'interface (le clavier, la recherche, les genres, le tri, rien de natif, rien qui déborde) ;
 // depuis la relecture : le filtre de la vitrine au clavier, un geste à la fois (double clic), l'écoute coupée par le menu, le focus
@@ -20,12 +20,12 @@ const shot=async n=>{await p.evaluate(()=>{const n=document.getElementById('psm-
   await p.waitForTimeout(250);await p.screenshot({path:S+'shots/passmarche_'+n+'_'+W+clair+'.png'})};
 let natives=0;p.on('dialog',d=>{natives++;d.dismiss()});
 const sp=s=>String(s||'').replace(/[\s  ]+/g,' ').trim();
-// Les tâches du Minotor Pass qui se cochent toutes seules (7 novembre 2026) sont coupées : les deltas de ce test restent les siens.
+// Les tâches du Minotor Pass qui se cochent toutes seules (7 novembre 2026) sont coupées : les Mint’or de ce test restent les siens.
 await p.evaluate(()=>{window.JD_TACHES_AUTO=false});
 await empireGros(p);await communaute(p,{dm:true});await passDemo(p,{marche:true});
 await p.evaluate(()=>{switchView('commu');soc.onglet='fil';soc.posts=null;soc.public=null;soc.partage=null;renderCommu();});
 await p.waitForTimeout(2600);
-// Des deltas et des objets à échanger ; un cadre porté (Pourpre de Tyr) ; un objet de la piste (Ardoise d'hoplite).
+// Des Mint’or et des objets à échanger ; un cadre porté (Pourpre de Tyr) ; un objet de la piste (Ardoise d'hoplite).
 await p.evaluate(()=>{const P=psEtat();P.dr=20000;['c-pourpre','b-aube','q-calme','t-scalpeur','k-marbre','c-marbre','c-bronze','c-ardoise'].forEach(id=>P.inv[id]=1);
   P.eq.c='c-pourpre';psChange(true)});
 const deborde=async(sel)=>p.evaluate(sel=>{const W=document.documentElement.clientWidth;
@@ -82,7 +82,7 @@ ok(R.bas.err==='bornes'&&R.haut.err==='bornes'&&R.inv===1&&R.n===0&&R.B.min===60
 await p.evaluate(()=>psmChoisir('q-calme'));await p.waitForTimeout(400);
 await p.fill('#psm-px','500');await p.waitForTimeout(150);
 R=await p.evaluate(()=>({e:document.getElementById('psm-px-e').textContent,inv:document.getElementById('psm-px').getAttribute('aria-invalid')}));
-ok(sp(R.e)==='Entre Δ 600 et Δ 4 500'&&R.inv==='true','le formulaire le dit : « Entre Δ 600 et Δ 4 500 »');
+ok(sp(R.e)==='Entre 600 Mint’or et 4 500 Mint’or'&&R.inv==='true','le formulaire le dit : « Entre 600 Mint’or et 4 500 Mint’or »');
 await p.fill('#psm-px','1500');await p.waitForTimeout(150);
 R=await p.evaluate(()=>({e:document.getElementById('psm-px-e').textContent,d:document.getElementById('psm-dime').textContent,n:document.getElementById('psm-net').textContent,
   ref:(document.querySelector('#psm-f .psm-f-ref')||{}).textContent}));
@@ -140,9 +140,9 @@ let E0=await etat();
 await regler();
 R=await p.evaluate(lid=>{const P=psEtat(), N=notifEtat(getUserData()), x=N.liste.find(y=>y.quoi==='mk-vente'&&y.lid===lid), C=x&&ntfContenu(x);
   return {dr:P.dr,e:P.mk[lid].e,n:P.mk[lid].n,tx:psTxLib(P.tx[0]),txdr:P.tx[0].dr,v:P.tot.ventes,mk:psSai(P).mk,C:C&&{t:C.t,b:C.b.replace(/<[^>]+>/g,''),a:C.a.join('/')}}},L1);
-ok(R.dr===E0.dr+1350&&R.e==='paye'&&R.n===1350,'la vente se règle : +1 350 deltas (1 500 moins la dîme d’Hermès, brûlée), la trace « paye »');
+ok(R.dr===E0.dr+1350&&R.e==='paye'&&R.n===1350,'la vente se règle : +1 350 Mint’or (1 500 moins la dîme d’Hermès, brûlée), la trace « paye »');
 ok(/vendu à Eyniss$/.test(R.tx)&&R.txdr===1350&&R.v===1&&R.mk>=1,'le Grand Livre (« … vendu à Eyniss », +1 350), tot.ventes et le compteur de la saison');
-ok(R.C&&R.C.t==='Vendu'&&/est parti à Eyniss : \+1 350 deltas \(après la dîme d’Hermès\)/.test(sp(R.C.b))&&R.C.a==='pass/agora/ventes','la notification : « Vendu · … est parti à Eyniss : +1 350 deltas (après la dîme d’Hermès) », vers « Mes ventes »');
+ok(R.C&&R.C.t==='Vendu'&&/est parti à Eyniss : \+1 350 Mint’or \(après la dîme d’Hermès\)/.test(sp(R.C.b))&&R.C.a==='pass/agora/ventes','la notification : « Vendu · … est parti à Eyniss : +1 350 Mint’or (après la dîme d’Hermès) », vers « Mes ventes »');
 E0=await etat();await regler();
 R=await p.evaluate(lid=>({dr:psEtat().dr,rv:(__db['marche/'+lid]||{}).rv}),L1);
 ok(R.dr===E0.dr&&R.rv===undefined,'une deuxième course : aucun double crédit ; rv attend une session suivante');
@@ -161,13 +161,13 @@ E0=await etat();
 await p.evaluate(()=>{const b=document.querySelector('#ps .psm-a[data-lid="u3-egee"] .psm-a-b .ps-recl');b.click();setTimeout(()=>b.click(),40)});
 let dlg=await fenetre();
 R=await p.evaluate(()=>({ov:document.querySelectorAll('.jda-ov').length,file:JDA.file.length}));
-ok(/Acheter Égée de liquidité \?/.test(dlg)&&/Tu paies 1 200 deltas à SniperNQ\. L’objet entre dans ton trésor\./.test(sp(dlg)),'acheter demande confirmation dans une fenêtre de l’app (« Tu paies 1 200 deltas à SniperNQ »)');
+ok(/Acheter Égée de liquidité \?/.test(dlg)&&/Tu paies 1 200 Mint’or à SniperNQ\. L’objet entre dans ton trésor\./.test(sp(dlg)),'acheter demande confirmation dans une fenêtre de l’app (« Tu paies 1 200 Mint’or à SniperNQ »)');
 await repondre('Acheter');await p.waitForTimeout(500);
 R0=await p.evaluate(()=>({ov:document.querySelectorAll('.jda-ov').length,file:JDA.file.length}));
 ok(R.ov===1&&R.file===0&&R0.ov===0&&R0.file===0,'un double clic sur « Acheter » n’ouvre qu’une fenêtre (aucune en file, aucune après)');
 const T3=await trace('b-egee');const A3=await db('marche/u3-egee');
 R=await p.evaluate(()=>({dr:psEtat().dr,inv:psEtat().inv['b-egee'],tx:psTxLib(psEtat().tx[0]),txdr:psEtat().tx[0].dr,am:psEtat().tot.achatsM}));
-ok(R.dr===E0.dr-1200&&R.inv===1&&T3&&T3.k==='a'&&T3.e==='recu','acheté : 1 200 deltas débités, l’objet dans le trésor, la trace « recu »');
+ok(R.dr===E0.dr-1200&&R.inv===1&&T3&&T3.k==='a'&&T3.e==='recu','acheté : 1 200 Mint’or débités, l’objet dans le trésor, la trace « recu »');
 ok(A3&&A3.etat==='vendu'&&A3.ach==='moi'&&A3.aps==='TomJedusor'&&A3.pxv===1200&&Number.isInteger(A3.vendu),'l’annonce : vendue (ach, aps, vendu, pxv) par une transaction ('+(await p.evaluate(()=>window.__tx||0))+')');
 ok(/acheté à SniperNQ$/.test(R.tx)&&R.txdr===-1200&&R.am===1,'le Grand Livre (« … acheté à SniperNQ », −1 200) et tot.achatsM');
 await regler();ok(!(await db('marche/u3-egee')).ra,'ra attend une session suivante');
@@ -187,9 +187,9 @@ await p.evaluate(()=>{psmAcheterClic('u3-patient')});
 await fenetre();await repondre('Acheter');
 dlg=await fenetre().catch(()=>'');
 R=await p.evaluate(()=>({dr:psEtat().dr,t:!!psEtat().mk['u3-patient'],inv:psEtat().inv['t-patient']}));
-ok(/Quelqu’un l’a acheté juste avant toi : tes deltas te sont rendus\./.test(dlg)&&R.dr===E0.dr&&!R.t&&!R.inv,'la course perdue : « Quelqu’un l’a acheté juste avant toi : tes deltas te sont rendus. », rien de perdu');
+ok(/Quelqu’un l’a acheté juste avant toi : tes Mint’or te sont rendus\./.test(dlg)&&R.dr===E0.dr&&!R.t&&!R.inv,'la course perdue : « Quelqu’un l’a acheté juste avant toi : tes Mint’or te sont rendus. », rien de perdu');
 await repondre('');
-// déjà à toi ; les deltas qui manquent
+// déjà à toi ; les Mint’or qui manquent
 R=await p.evaluate(async()=>{const now=Date.now();__db['marche/u4-egee']={v:1,vend:'u4',vps:'LeaScalp',o:'b-egee',t:'banniere',r:'rare',px:1300,cree:now,exp:now+5*864e5,etat:'ouvert'};
   window.__relancer();await new Promise(r=>setTimeout(r,300));
   return {r:await psmAcheter(psmLire('u4-egee',__db['marche/u4-egee'])),vu:(document.querySelector('#ps .psm-a[data-lid="u4-egee"] .psm-a-b')||{}).textContent||''}});
@@ -200,7 +200,7 @@ R=await p.evaluate(async()=>{const P=psEtat(), dr=P.dr;P.dr=100;psOnglet('agora'
   psmAcheterClic('u5-pourpre',b);await new Promise(r=>setTimeout(r,250));
   const t=(document.getElementById('ps-toast')||{}).textContent||'';P.dr=dr;psChange(true);
   return {off:b&&b.getAttribute('aria-disabled'),tip:b&&b.getAttribute('data-tip'),r,t}});
-ok(R.off==='true'&&sp(R.tip)==='Il te manque 8 900 deltas'&&R.r.err==='dr'&&R.r.manque===8900&&/Il te manque 8 900 deltas/.test(sp(R.t)),'les deltas qui manquent : « Il te manque 8 900 deltas » (le bouton, le geste)');
+ok(R.off==='true'&&sp(R.tip)==='Il te manque 8 900 Mint’or'&&R.r.err==='dr'&&R.r.manque===8900&&/Il te manque 8 900 Mint’or/.test(sp(R.t)),'les Mint’or qui manquent : « Il te manque 8 900 Mint’or » (le bouton, le geste)');
 await controle('le marché');
 
 /* ── 4. La reprise après une coupure (traces d'une session d'avant) ── */
@@ -209,7 +209,7 @@ R=await p.evaluate(async()=>{const P=psEtat(), now=Date.now(), vieux=now-36e5, J
   delete P.inv['c-meandre'];P.mk['moi-vieux1']={k:'v',o:'c-meandre',px:2000,ts:vieux,e:'envoi',s:'vieille',tc:vieux};
   // (b) une annonce ouverte sans trace, l'objet dans le trésor → il retourne au dépôt
   P.inv['b-sable']=1;__db['marche/moi-sans']={v:1,vend:'moi',vps:'TomJedusor',o:'b-sable',t:'banniere',r:'commun',px:300,cree:now-6e5,exp:now+6*J,etat:'ouvert'};
-  // (c) une réserve « envoi » et l'annonce pas vendue → les deltas reviennent
+  // (c) une réserve « envoi » et l'annonce pas vendue → les Mint’or reviennent
   out.dr0=P.dr;P.dr-=9000;P.mk['u5-pourpre']={k:'a',o:'b-pourpre',px:9000,ts:vieux,e:'envoi',s:'vieille',tc:vieux};
   // (d) un achat abouti sans trace → payé et reçu
   __db['marche/u4-veilleur']={v:1,vend:'u4',vps:'LeaScalp',o:'t-veilleur',t:'titre',r:'peucommun',px:900,cree:now-5*J,exp:now+2*J,etat:'vendu',ach:'moi',aps:'TomJedusor',vendu:now-6e4,pxv:900};
@@ -219,7 +219,7 @@ R=await p.evaluate(async()=>{const P=psEtat(), now=Date.now(), vieux=now-36e5, J
     c:!!Q.mk['u5-pourpre'],dr:Q.dr,d:[Q.inv['t-veilleur'],Q.mk['u4-veilleur']&&Q.mk['u4-veilleur'].e]})});
 ok(R.a[0]===1&&R.a[1]==='rendu','reprise : un dépôt d’une session d’avant sans annonce → l’objet revient');
 ok(!R.b[0]&&R.b[1]==='ouvert','reprise : une annonce ouverte sans trace, l’objet dans le trésor → il retourne au dépôt');
-ok(!R.c&&R.dr===R.dr0-900,'reprise : une réserve sans achat abouti → les 9 000 deltas reviennent ; un achat abouti sans trace → payé (900)');
+ok(!R.c&&R.dr===R.dr0-900,'reprise : une réserve sans achat abouti → les 9 000 Mint’or reviennent ; un achat abouti sans trace → payé (900)');
 ok(R.d[0]===1&&R.d[1]==='recu','reprise : l’achat abouti sans trace → l’objet reçu, la trace « recu »');
 
 /* ── 5. Retirer ; l'annonce expirée ── */
@@ -246,7 +246,7 @@ await page('marche');
 await p.waitForFunction(()=>document.querySelector('#ps .psm-a[data-lid="u5-pourpre"]'),null,{timeout:5000}).catch(()=>{});
 await p.evaluate(()=>document.querySelector('#ps .psm-a[data-lid="u5-pourpre"] [onclick*="psmOffrirClic"]').click());
 dlg=await fenetre();
-ok(/Ta proposition pour Comptoir de Tyr/.test(dlg)&&/Le vendeur demande Δ 9 000\. S’il accepte, l’objet t’est réservé 24 h à ton prix\./.test(sp(dlg)),'« Faire une offre » : une fenêtre de l’app (« Le vendeur demande Δ 9 000… réservé 24 h à ton prix »)');
+ok(/Ta proposition pour Comptoir de Tyr/.test(dlg)&&/Le vendeur demande 9 000 Mint’or\. S’il accepte, l’objet t’est réservé 24 h à ton prix\./.test(sp(dlg)),'« Faire une offre » : une fenêtre de l’app (« Le vendeur demande 9 000 Mint’or… réservé 24 h à ton prix »)');
 await p.evaluate(()=>{const i=[...document.querySelectorAll('.jda-ov')].pop().querySelector('.jda-in');i.value='7000';i.dispatchEvent(new Event('input',{bubbles:true}))});
 await repondre('Envoyer l’offre');await p.waitForTimeout(400);
 let O1=await p.evaluate(()=>{const k=Object.keys(__db).find(k=>k.startsWith('marcheOffres/')&&__db[k].lid==='u5-pourpre');return k?Object.assign({id:k.slice(13)},__db[k]):null});
@@ -256,7 +256,7 @@ ok(R.haut.err==='bornes'&&R.double.err==='double','une offre au prix affiché re
 await p.evaluate(oid=>{const now=Date.now();__db['marcheOffres/'+oid].etat='acceptee';__db['marche/u5-pourpre'].res={a:'moi',px:7000,fin:now+864e5,oid}},O1.id);
 await regler();
 R=await p.evaluate(oid=>{const x=notifEtat(getUserData()).liste.find(y=>y.quoi==='mk-offre-ok'&&y.oid===oid);const C=x&&ntfContenu(x);return C&&{t:C.t,b:C.b.replace(/<[^>]+>/g,'')}},O1.id);
-ok(R&&R.t==='Offre acceptée'&&/Marco\.ES te réserve Comptoir de Tyr 24 h à Δ 7 000/.test(sp(R.b)),'la notification : « Offre acceptée · Marco.ES te réserve Comptoir de Tyr 24 h à Δ 7 000 »');
+ok(R&&R.t==='Offre acceptée'&&/Marco\.ES te réserve Comptoir de Tyr 24 h à 7 000 Mint’or/.test(sp(R.b)),'la notification : « Offre acceptée · Marco.ES te réserve Comptoir de Tyr 24 h à 7 000 Mint’or »');
 // un tiers ne l'achète pas tant qu'elle t'est réservée (la règle, et le client)
 R=await p.evaluate(async()=>{let tiers='';currentUser.uid='u7';try{await fbFns.updateDoc(fbFns.doc(fbDb,'marche','u5-pourpre'),{etat:'vendu',ach:'u7',aps:'Yasmine_F',vendu:Date.now(),pxv:9000})}catch(e){tiers=e.code}currentUser.uid='moi';
   const L=psmLire('u5-pourpre',__db['marche/u5-pourpre']);L.res.a='u2';return {tiers,client:(await psmAcheter(L)).err}});
@@ -265,10 +265,10 @@ await page('offres');
 E0=await etat();
 R=await p.evaluate(()=>{const b=[...document.querySelectorAll('#ps .psm-sec-oe button')].find(x=>/Acheter maintenant/.test(x.textContent));return b?(b.click(),true):false});
 dlg=R?await fenetre():'';
-ok(R&&/Tu paies 7 000 deltas à Marco\.ES/.test(sp(dlg)),'« Acheter maintenant » : au prix de l’offre (7 000)');
+ok(R&&/Tu paies 7 000 Mint’or à Marco\.ES/.test(sp(dlg)),'« Acheter maintenant » : au prix de l’offre (7 000)');
 await repondre('Acheter');await p.waitForTimeout(400);
 R=await p.evaluate(()=>({dr:psEtat().dr,inv:psEtat().inv['b-pourpre'],pxv:__db['marche/u5-pourpre'].pxv,ach:__db['marche/u5-pourpre'].ach}));
-ok(R.dr===E0.dr-7000&&R.inv===1&&R.pxv===7000&&R.ach==='moi','acheté au prix de l’offre : 7 000 deltas, l’objet reçu');
+ok(R.dr===E0.dr-7000&&R.inv===1&&R.pxv===7000&&R.ach==='moi','acheté au prix de l’offre : 7 000 Mint’or, l’objet reçu');
 // le vendeur : deux offres reçues ; accepter réserve 24 h et refuse les autres ; refuser ; retirer la sienne
 await p.evaluate(()=>{const now=Date.now(), of=(id,de,dps,lid,o,px)=>{__db['marcheOffres/'+id]={de,dps,a:'moi',lid,o,px,cree:now,etat:'ouverte'}};
   of('of-u2','u2','Eyniss','moi-sans','b-sable',250);of('of-u4','u4','LeaScalp','moi-sans','b-sable',200);
@@ -276,7 +276,7 @@ await p.evaluate(()=>{const now=Date.now(), of=(id,de,dps,lid,o,px)=>{__db['marc
 await regler();
 R=await p.evaluate(()=>{const L=notifEtat(getUserData()).liste.filter(y=>y.quoi==='mk-offre');const x=L.find(y=>y.oid==='of-u2');const C=x&&ntfContenu(x);
   return {n:L.length,b:C&&C.b.replace(/<[^>]+>/g,''),badge:psmBadge(),tab:(document.querySelector('#ps-t-agora .ps-tn')||{}).textContent,lab:(document.getElementById('ps-t-agora')||{}).getAttribute('aria-label')}});
-ok(R.n===3&&/Eyniss propose Δ 250 pour Crète 3000/.test(sp(R.b)),'les offres reçues se disent une fois : « Nouvelle offre · Eyniss propose Δ 250 pour Crète 3000 »');
+ok(R.n===3&&/Eyniss propose 250 Mint’or pour Crète 3000/.test(sp(R.b)),'les offres reçues se disent une fois : « Nouvelle offre · Eyniss propose 250 Mint’or pour Crète 3000 »');
 ok(R.badge>=3&&R.tab===String(R.badge)&&/offres à voir/.test(R.lab||''),'la pastille de l’onglet Néo-Agora ('+R.tab+' · '+R.lab+')');
 await regler();R=await p.evaluate(()=>notifEtat(getUserData()).liste.filter(y=>y.quoi==='mk-offre').length);
 ok(R===3,'relire ne les redit pas (P.mkVu)');
@@ -288,7 +288,7 @@ R=await p.evaluate(()=>{const n=document.getElementById('psm-nav'), b=n.querySel
 ok(R.sw<=R.cw+1&&R.vu,'la sous-navigation tient dans sa largeur ('+R.sw+' ≤ '+R.cw+'), la pastille des offres (« '+R.b+' ») en vue');
 await p.evaluate(()=>{const b=document.querySelector('#ps [onclick*="psmAccepterClic(\'of-u2\'"]');b.click();b.click()});
 dlg=await fenetre();R=await p.evaluate(()=>({ov:document.querySelectorAll('.jda-ov').length,file:JDA.file.length}));
-ok(/Accepter l’offre de Eyniss \?/.test(dlg)&&/réservé 24 h à 250 deltas/.test(sp(dlg))&&R.ov===1&&R.file===0,'accepter demande confirmation (réservé 24 h à son prix ; une seule fenêtre au double clic)');
+ok(/Accepter l’offre de Eyniss \?/.test(dlg)&&/réservé 24 h à 250 Mint’or/.test(sp(dlg))&&R.ov===1&&R.file===0,'accepter demande confirmation (réservé 24 h à son prix ; une seule fenêtre au double clic)');
 await repondre('Accepter');await p.waitForTimeout(600);
 R=await p.evaluate(()=>({o2:__db['marcheOffres/of-u2'].etat,o4:__db['marcheOffres/of-u4'].etat,res:__db['marche/moi-sans'].res}));
 ok(R.o2==='acceptee'&&R.res&&R.res.a==='u2'&&R.res.px===250&&R.res.oid==='of-u2'&&Math.abs(R.res.fin-Date.now()-864e5)<6e4,'accepter : l’offre « acceptee », l’annonce réservée 24 h à son auteur, à son prix');

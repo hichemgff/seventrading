@@ -5,7 +5,7 @@
    n'enlève rien, améliore, innove ».
    Mythologie × trading × futur (30 octobre 2026) : l'an 3000, la Bourse est un labyrinthe quantique, les dieux de
    l'Olympe y tradent et le Minotaure en est le taureau. Les noms ont changé, le design et les identifiants non
-   (g = l'alpha, l'ancienne Gloire ; dr = les deltas, les anciennes drachmes).
+   (g = l'alpha, l'ancienne Gloire ; dr = les Mint’or, les anciennes drachmes).
    · La saison (PS_SAISONS : trois mois — la première, « Le Labyrinthe quantique », du 1er octobre 2026 au
      31 janvier 2027 : ce que tes données disent d'octobre compte déjà) ; l'alpha de la saison fait le niveau (1 à 100 : le niveau n demande 120 + 8n d'alpha de plus) et
      la ligue (Bronze, Argent, Or, Orichalque, Adamant, Minotaure).
@@ -14,7 +14,7 @@
      de positions. Ce que Minotor lit dans tes données (le bilan de Discipline, une journée parfaite, l'équation posée, une
      séance notée et commentée, une séance vérifiée, un payout certifié, un challenge validé — comptes réels) et ce que tu
      fais dans la Communauté (publier, commenter, liker, noter, voter, suivre, taguer ; les likes et les abonnés reçus), avec
-     un plafond par jour (PS_SRC). Les deltas (Δ), la monnaie du Pass, viennent des récompenses ; ils achètent des coffres et
+     un plafond par jour (PS_SRC). Les Mint’or, la monnaie du Pass, viennent des récompenses ; ils achètent des coffres et
      des objets à la Néo-Agora.
    · La piste de la saison a deux voies : la voie du trader (chaque niveau) et la voie d'Ariane, dont chaque récompense
      demande des bilans de Discipline dans la saison (le fil d'Ariane : 60 % du niveau, arrondi au-dessus).
@@ -141,13 +141,13 @@ var PS_COFFRES={
   minotaure:{id:'minotaure',nom:'Coffre du Minotaure',prix:5000,tir:{rare:40,epique:40,legendaire:18,mythique:2}}
 };
 var PS_COFFRES_ORDRE=['bronze','argent','or','minotaure'];
-// Un objet qu'on a déjà : il se change en deltas (40 % de son prix).
+// Un objet qu'on a déjà : il se change en Mint’or (40 % de son prix).
 function psRemb(id){var o=psObjet(id),r=o&&PS_RARE[o.r];return r?Math.round(r.prix*.4/10)*10:0}
 // Un objet du catalogue (seulement ses propres clés : « constructor » ou « __proto__ », lus dans un document d'un autre, ne sont pas des objets).
 function psObjet(id){return typeof PS_OBJ!=='undefined'&&typeof id==='string'&&Object.prototype.hasOwnProperty.call(PS_OBJ,id)?PS_OBJ[id]:null}
 
 /* ═══ L'ÉTAT : users/{uid}.pass ═══
-   {v, j:{jour:{source:nombre}}, jk:{iso, k:[clés du jour déjà comptées]}, tot:{source:nombre depuis le début}, dr (deltas),
+   {v, j:{jour:{source:nombre}}, jk:{iso, k:[clés du jour déjà comptées]}, tot:{source:nombre depuis le début}, dr (Mint’or),
    inv:{objet:1}, eq:{c,b,t,q,k, a,p,m (avatar, typographie, ambiance), in:[insignes portés], ch:[quatre chiffres]},
    co:{coffre:nombre}, rec:{saison:{a:[niveaux], b:[niveaux]}}, def:{j,s,m,pp}, suc:{id:palier},
    f:[traders suivis déjà comptés], ab:[abonnés déjà comptés], tx:[mouvements], vu:{s, n}, hist:{saison:{n,g,l,f,r,nb}},
@@ -447,8 +447,8 @@ function psVisite(){
 function psBonus(P,g,iso,k){if(!g)return;var j=iso||psAuj(), J=P.j[j]=P.j[j]||{};k=k||'b';J[k]=(Number(J[k])||0)+g}
 
 /* ═══ DONNER, DÉPENSER ═══
-   R = {dr, g, co:'or', o:'objet', c:'carte', cx:rareté} : des deltas, de l'alpha, un coffre, un objet (déjà à toi : 40 % de son prix),
-   une carte du Codex (déjà à toi : des deltas).
+   R = {dr, g, co:'or', o:'objet', c:'carte', cx:rareté} : des Mint’or, de l'alpha, un coffre, un objet (déjà à toi : 40 % de son prix),
+   une carte du Codex (déjà à toi : des Mint’or).
    o (facultatif) : {jour (le jour de l'alpha), sansTx (pas de ligne au Grand Livre : la fin de saison écrit la sienne), src (la
    source de l'alpha : b les défis et les succès d'avant, tk les tâches et les quêtes)}. */
 function psDonner(P,R,lib,k,o){
@@ -819,9 +819,9 @@ function psTravailReclamer(id,muet,C,o){
 }
 
 /* ═══ LES SUCCÈS ═══
-   Des échelles de cinq paliers, sur toute ton histoire : chaque palier donne des deltas, et un coffre dès le palier III. */
+   Des échelles de cinq paliers, sur toute ton histoire : chaque palier donne des Mint’or, et un coffre dès le palier III. */
 var PS_PALIERS=['I','II','III','IV','V'];
-// Un succès récompense toute l'histoire : des deltas et, dès le palier III, un coffre — jamais d'alpha, qui reste
+// Un succès récompense toute l'histoire : des Mint’or et, dès le palier III, un coffre — jamais d'alpha, qui reste
 // celle de la saison (un trader d'expérience ne prend pas la tête du classement de la saison le premier jour).
 var PS_SUC_R={dr:[100,250,600,1500,4000],co:['','','argent','or','minotaure']};
 var PS_SUC=[

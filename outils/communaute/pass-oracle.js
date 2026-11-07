@@ -3,8 +3,8 @@
    7 novembre 2026. Chaque jour (heure de Paris), trois questions : une des quiz des leçons de Learning, une du dictionnaire,
    une du Codex (parmi tes cartes quand tu en as assez, sinon tout le Codex). Les deux premières sont les mêmes pour toute la
    Communauté. Une réponse par question : la bonne est expliquée, avec un lien vers la leçon, la fiche du terme ou la carte.
-   Chaque bonne réponse : 15 alpha (45 au plus) ; les trois répondues : un jour d'Oracle (la série), 30 deltas ; les trois justes :
-   une carte du Codex. La série a ses paliers (3, 7, 14, 30, 60, 100 jours d'affilée : deltas, cartes, insignes et titres).
+   Chaque bonne réponse : 15 alpha (45 au plus) ; les trois répondues : un jour d'Oracle (la série), 30 Mint’or ; les trois justes :
+   une carte du Codex. La série a ses paliers (3, 7, 14, 30, 60, 100 jours d'affilée : Mint’or, cartes, insignes et titres).
    users/{uid}.pass.or = {j:{jour:{q:[3 questions], r:[réponses]}}, s:{n, der, max}, pal:{palier:1}, tot:{q, ok}}.
    Rien de natif : des boutons ; le vert et le rouge pleins seulement pour juste et faux (comme les quiz de Learning).
    ══════════════════════════════════════════════════════════════════════ */
@@ -118,7 +118,7 @@ function porOracleHTML(C){
     +'<span class="por-se-k"><span>Record <b>'+S.max+'</b></span><span>Justes <b>'+pct+' %</b></span><span>Répondues <b>'+psNb(tot.q||0)+'</b></span></span></div>';
   var pal='<ol class="por-pal">'+POR_PAL.map(function(z){var ok=!!X.O.pal[z[0]], Z=z[1], I=Z.ins&&typeof pqtInsInfo==='function'?pqtInsInfo(Z.ins):null;
       return '<li class="'+(ok?'ok':'')+'"><span class="ps-tu">'+(ok?psI('coche'):psI('oracle'))+'</span><span class="por-pal-t"><b>'+z[0]+' jours</b><em>'
-        +esc([psNb(Z.dr)+' deltas','une carte '+PS_RARE[PCD_RK[Z.cx]].nom].concat(I?['l’insigne et le titre « '+I.nom+' »']:[]).join(' · '))+'</em></span>'
+        +esc([psNb(Z.dr)+' Mint’or','une carte '+PS_RARE[PCD_RK[Z.cx]].nom].concat(I?['l’insigne et le titre « '+I.nom+' »']:[]).join(' · '))+'</em></span>'
         +'<span class="ps-cs'+(ok?' fait':'')+'">'+(ok?psI('coche')+'Atteint':S.n+' / '+z[0])+'</span></li>'}).join('')+'</ol>';
   return psSec('L’Oracle de Delphes','Trois questions chaque jour, tirées de Learning, du dictionnaire et de ton Codex : chaque bonne réponse expliquée.','<p class="por-etat" id="por-etat" role="status">'+esc(etat)+'</p><div class="por-qs">'+cartes+'</div>','por-sec-q',
       '<span class="ps-fin">'+psI('flamme')+esc(S.n+' '+(S.n>1?'jours':'jour')+' d’affilée')+'</span>')
