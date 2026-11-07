@@ -613,9 +613,11 @@ html.jd-swing #home-pf{display:none!important}
    lisible. La matière est celle du bouton (le verre sombre, le reflet du haut), sans ombre portée. */
 /* (puis, à sa demande : « mets plus d'opacité, un liquid glass comme fait Apple, que ce soit bien intégré, pas trop sombre » — le verre
    liquide d'Apple : clair et translucide, un flou fort qui laisse passer la couleur de la bannière, le reflet sur les bords) */
-#home-pf{--hp-verre:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.07) 46%,rgba(255,255,255,.1)),rgba(120,120,128,.14);
+/* (puis « plus d'opacité encore pour les plaques » : le verre plus dense — un gris d'Apple à moitié opaque sous le voile blanc —, la
+   bannière ne fait plus que teinter) */
+#home-pf{--hp-verre:linear-gradient(180deg,rgba(255,255,255,.17),rgba(255,255,255,.08) 46%,rgba(255,255,255,.11)),rgba(66,66,72,.58);
   --hp-arete:inset 0 1px 0 0 rgba(255,255,255,.42),inset 1px 0 0 0 rgba(255,255,255,.12),inset -1px 0 0 0 rgba(255,255,255,.08),inset 0 -1px 0 0 rgba(255,255,255,.1);
-  --hp-flou:blur(26px) saturate(185%) brightness(1.08)}
+  --hp-flou:blur(30px) saturate(170%) brightness(1.05)}
 #home-pf :is(.cm-ig-id,.cm-pf-4s,.hp-cit,.hp-net,#mt-lance){position:relative;border-radius:20px;background:var(--hp-verre);
   border:1px solid rgba(255,255,255,.2);box-shadow:var(--hp-arete)!important;
   -webkit-backdrop-filter:var(--hp-flou);backdrop-filter:var(--hp-flou)}
