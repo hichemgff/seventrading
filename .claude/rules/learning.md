@@ -169,6 +169,10 @@ de gain** ; une règle de prop firm se dit « selon la firme ».
   ni qui sort), les tableaux en cartes au téléphone, rien qui déborde, rien de natif, cibles de 40 px, mouvement réduit ; `dico.mjs`
   (le dictionnaire et la révision dans Learning) ; `lexique.mjs` (le survol) ; `sources.mjs` (aucune source interdite dans
   Learning) ; `apple.mjs` / `vert.mjs` / `clair.mjs` / `responsive.mjs` ont les états de Learning.
+- **Le Minotor Pass lit Learning** (7 novembre 2026, note `communaute-pass-5`) : une leçon lue (`lecons[id].lu`, 20 alpha), une carte
+  mémoire répondue et un quiz fini (`dicoMcAction`, `dicoQzAction`, `lrnQzAction` enveloppées : des tâches du tableau) ; **l'Oracle de
+  Delphes** pose chaque jour une question des quiz des leçons et une du dictionnaire, et renvoie à la leçon ou à la fiche ; les
+  cartes du Codex mènent à leurs leçons et à leurs termes (`lrnOuvrir`, `dicoOuvrir`).
 - **À valider avec l'utilisateur** : le nom des quatre onglets et leurs noms courts au téléphone ; les neuf parcours et leur
   ordre ; une leçon « lue » à la fin de sa page (6 s au moins) ou à la fin de son quiz ; la leçon du jour hors stratégies ; le quiz
   des leçons (tes lectures d'abord, deux questions au plus par leçon) ; les niveaux de chaque leçon ; l'annuaire des annonces et les

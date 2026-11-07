@@ -17,10 +17,11 @@ var ADR_VUES={home:'tableau-de-bord',risk:'discipline',riskday:'discipline',stat
   sim:'cycles',learning:'learning',commu:'communaute',admin:'admin'};
 var ADR_PHASES={challenge:'challenges',funded:'finances',live:'live',demo:'demo'};
 var ADR_LRN={biblio:'bibliotheque',dico:'dictionnaire',ent:'entrainement'};
-var ADR_CM={traders:'salle-des-traders',explorer:'explorer',pass:'pass',classement:'classement',comparer:'comparer',profil:'profil',messages:'messages'};
-// Les onglets du Pass (PSU.onglet ; la saison garde l'adresse du Pass) et, dans la Néo-Agora, les pages du marché des traders
-// (PSU.ag2, seulement quand le marché existe ; la vitrine des dieux garde l'adresse de la Néo-Agora).
-var ADR_PS={defis:'defis',coffres:'coffres',agora:'agora',collection:'tresor',carte:'carte',succes:'succes',activite:'grand-livre'};
+var ADR_CM={traders:'salle-des-traders',explorer:'explorer',pass:'minotor-pass',classement:'classement',comparer:'comparer',profil:'profil',messages:'messages'};
+// Les onglets du Minotor Pass (PSU.onglet ; la saison garde l'adresse du Pass) et, dans la Néo-Agora, les pages du marché des traders
+// (PSU.ag2, seulement quand le marché existe ; la vitrine des dieux garde l'adresse de la Néo-Agora). « Le Pass » s'appelle « Minotor
+// Pass » depuis le 7 novembre 2026 : #communaute/minotor-pass, et l'ancienne adresse #communaute/pass/… y mène toujours (remplacée).
+var ADR_PS={defis:'defis',quetes:'quetes',oracle:'oracle',codex:'codex',coffres:'coffres',agora:'agora',collection:'tresor',carte:'carte',succes:'succes',activite:'grand-livre'};
 var ADR_PS_AG={marche:'marche',vendre:'vendre',ventes:'ventes',offres:'offres'};
 // Le titre de l'onglet du navigateur (et de l'entrée d'historique) : « Statistiques — Minotor Trading ».
 var ADR_TITRES={'tableau-de-bord':'Tableau de bord',challenges:'Challenges',finances:'Financés',live:'Live',demo:'Démo',discipline:'Discipline',
@@ -28,14 +29,15 @@ var ADR_TITRES={'tableau-de-bord':'Tableau de bord',challenges:'Challenges',fina
   comptabilite:'Comptabilité','comptabilite/mois':'Comptabilité, mois par mois','comptabilite/journal':'Comptabilité, le journal',
   'coffre-fort':'Coffre-fort',comparateur:'Comparateur',guides:'Les guides des prop firms',cycles:'Cycles',learning:'Learning',
   'learning/bibliotheque':'Learning, la bibliothèque','learning/dictionnaire':'Learning, le dictionnaire','learning/entrainement':'Learning, s’entraîner',
-  communaute:'Communauté','communaute/salle-des-traders':'Communauté, la salle des traders','communaute/explorer':'Communauté, Explorer','communaute/pass':'Communauté, le Pass','communaute/classement':'Communauté, le Classement',
+  communaute:'Communauté','communaute/salle-des-traders':'Communauté, la salle des traders','communaute/explorer':'Communauté, Explorer','communaute/minotor-pass':'Communauté, le Minotor Pass','communaute/classement':'Communauté, le Classement',
   'communaute/comparer':'Communauté, Comparer','communaute/profil':'Communauté, mon profil','communaute/messages':'Communauté, les messages',
-  'communaute/pass/defis':'Communauté, le Pass, les défis','communaute/pass/coffres':'Communauté, le Pass, les coffres',
-  'communaute/pass/agora':'Communauté, le Pass, la Néo-Agora','communaute/pass/agora/marche':'Communauté, le Pass, le marché des traders',
-  'communaute/pass/agora/vendre':'Communauté, le Pass, vendre au marché','communaute/pass/agora/ventes':'Communauté, le Pass, mes ventes',
-  'communaute/pass/agora/offres':'Communauté, le Pass, les offres','communaute/pass/tresor':'Communauté, le Pass, le trésor',
-  'communaute/pass/carte':'Communauté, le Pass, ma carte','communaute/pass/succes':'Communauté, le Pass, les succès',
-  'communaute/pass/grand-livre':'Communauté, le Pass, le Grand Livre',
+  'communaute/minotor-pass/defis':'Communauté, le Minotor Pass, les tâches','communaute/minotor-pass/quetes':'Communauté, le Minotor Pass, les quêtes',
+  'communaute/minotor-pass/oracle':'Communauté, le Minotor Pass, l’Oracle de Delphes','communaute/minotor-pass/codex':'Communauté, le Minotor Pass, le Codex','communaute/minotor-pass/coffres':'Communauté, le Minotor Pass, les coffres',
+  'communaute/minotor-pass/agora':'Communauté, le Minotor Pass, la Néo-Agora','communaute/minotor-pass/agora/marche':'Communauté, le Minotor Pass, le marché des traders',
+  'communaute/minotor-pass/agora/vendre':'Communauté, le Minotor Pass, vendre au marché','communaute/minotor-pass/agora/ventes':'Communauté, le Minotor Pass, mes ventes',
+  'communaute/minotor-pass/agora/offres':'Communauté, le Minotor Pass, les offres','communaute/minotor-pass/tresor':'Communauté, le Minotor Pass, le trésor',
+  'communaute/minotor-pass/carte':'Communauté, le Minotor Pass, ma carte','communaute/minotor-pass/succes':'Communauté, le Minotor Pass, les succès',
+  'communaute/minotor-pass/grand-livre':'Communauté, le Minotor Pass, le Grand Livre',
   'communaute/revues':'Communauté, les revues demandées','communaute/revue':'Communauté, revue trade par trade',
   'communaute/classement/discipline':'Communauté, les ligues de discipline','communaute/classement/defis':'Communauté, les défis entre amis',
   admin:'Admin','mode-trading':'Mode Trading','ma-strategie':'Ma stratégie','mon-profil':'Mon profil'};
@@ -84,9 +86,9 @@ function adrVue(){
   }
   return ADR_VUES[v]||null;
 }
-// Le Pass : #communaute/pass, puis son onglet (#communaute/pass/coffres) et, dans la Néo-Agora, la page du marché des traders.
+// Le Minotor Pass : #communaute/minotor-pass, puis son onglet (#communaute/minotor-pass/coffres) et, dans la Néo-Agora, la page du marché des traders.
 function adrPass(){
-  var h='communaute/pass';if(typeof PSU==='undefined')return h;
+  var h='communaute/minotor-pass';if(typeof PSU==='undefined')return h;
   var o=ADR_PS[PSU.onglet];if(!o)return h;
   h+='/'+o;
   if(PSU.onglet==='agora'&&typeof PSU.ag2==='string'&&ADR_PS_AG[PSU.ag2]&&(typeof PSM_ON==='undefined'||PSM_ON))h+='/'+ADR_PS_AG[PSU.ag2];
@@ -217,6 +219,8 @@ function adrVers(r,s){
   }
   if(r==='communaute'){
     var c=Object.keys(ADR_CM).find(function(x){return ADR_CM[x]===s[1]})||'fil';
+    // l'ancienne adresse du Pass (#communaute/pass/…) mène au Minotor Pass, et la nouvelle la remplace dans l'historique
+    if(s[1]==='pass'){c='pass';ADR.remplacer=true}
     if(typeof soc==='undefined'){switchView('commu');return}
     if(c==='pass'&&typeof PSU!=='undefined'){adrVersPass(s,v);return}
     if(typeof cmvAdrVers==='function'&&cmvAdrVers(s,v))return;   // #communaute/revues, #communaute/revue/<pid> (revues.js)

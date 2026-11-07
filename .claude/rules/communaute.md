@@ -136,7 +136,7 @@ Note déplacée de CLAUDE.md le 26 octobre 2026, telle quelle. Elle se charge se
   les libellés passent à la ligne) ; puis **le pouls sur sa propre ligne** (`#cm-pouls`, `cmPoulsMontrer` : un événement des
   7 derniers jours toutes les 5 s — payout, série verte, séance partagée, post — la photo, la phrase, l'heure, qui change en fondu ;
   pause au survol, clic = le profil, la story ou le post ; les points de page au bout, gris #48484A, celui du moment #AEAEB2) ;
-  enfin **les six rubriques** en sélecteur segmenté d'Apple — **Le Fil · Explorer · Le Pass · Classement · Comparer · Mon profil**
+  enfin **les six rubriques** en sélecteur segmenté d'Apple — **Le Fil · Explorer · Minotor Pass · Classement · Comparer · Mon profil** (« Le Pass » jusqu'au 7 novembre 2026, note `communaute-pass-5`)
   (`#cm-tabs`, posées par `cmTabsBoutons` : `index.html` ne pose que la piste ; `cmTabsMaj`, `cmPil` : piste grise, pouce #5C5C61 ;
   flèches, Début, Fin ; pastille des demandes d'abonnement sur Mon profil, des récompenses à réclamer sur Le Pass — le rouge des
   badges, « 9+ » ; au téléphone, six colonnes égales au symbole au-dessus d'un nom court — Fil, Explorer, Pass, Podium, Comparer,

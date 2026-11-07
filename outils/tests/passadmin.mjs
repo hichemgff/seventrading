@@ -10,6 +10,8 @@ const W=+(process.argv[2]||1440),H=+(process.argv[3]||900);
 const {p,errs,fin}=await ouvrir(9136+(W%11),W,H,false);
 const ok=(c,m)=>{console.log((c?'OK   ':'ÉCHEC ')+m);if(!c)process.exitCode=1};
 let natives=0;p.on('dialog',d=>{natives++;d.dismiss()});
+// Les tâches du Minotor Pass qui se cochent toutes seules (7 novembre 2026) sont coupées : les deltas de ce test restent les siens.
+await p.evaluate(()=>{window.JD_TACHES_AUTO=false});
 await empireGros(p);await communaute(p,{dm:true});await passDemo(p);
 await p.evaluate(()=>{window.__sv=0;const f=window.psSauverVite;window.psSauverVite=function(){window.__sv++;return f.apply(this,arguments)}});
 

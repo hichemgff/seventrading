@@ -20,6 +20,8 @@ const shot=async n=>{await p.evaluate(()=>{const n=document.getElementById('psm-
   await p.waitForTimeout(250);await p.screenshot({path:S+'shots/passmarche_'+n+'_'+W+clair+'.png'})};
 let natives=0;p.on('dialog',d=>{natives++;d.dismiss()});
 const sp=s=>String(s||'').replace(/[\s  ]+/g,' ').trim();
+// Les tâches du Minotor Pass qui se cochent toutes seules (7 novembre 2026) sont coupées : les deltas de ce test restent les siens.
+await p.evaluate(()=>{window.JD_TACHES_AUTO=false});
 await empireGros(p);await communaute(p,{dm:true});await passDemo(p,{marche:true});
 await p.evaluate(()=>{switchView('commu');soc.onglet='fil';soc.posts=null;soc.public=null;soc.partage=null;renderCommu();});
 await p.waitForTimeout(2600);

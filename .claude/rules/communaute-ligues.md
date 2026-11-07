@@ -120,4 +120,6 @@ cases serrées, la zone réduite à son symbole, la barre d'un participant sous 
 - Les groupes formés au fil des arrivées (le premier qui a de la place) et le résultat tranché par chacun d'après les profils
   publics de la fin de semaine : un trader qui n'ouvre pas Minotor le dimanche soir publie un score qui n'a pas vu son dernier jour.
 - Les six défis, leurs seuils (5 jours, 2 et 3 jours au moins), la semaine du lundi au dimanche, huit invités et cinq défis au plus.
-- Pas de lien avec l'alpha du Pass pour l'instant (rien n'est donné pour une montée ou un défi réussi).
+- Pas de lien avec l'alpha du Pass pour une montée ou un défi réussi ; depuis le 7 novembre 2026, **relever un défi entre amis**
+  (l'accepter, `dfRepondre` enveloppée par `pass-donnees.js`) donne 20 alpha et compte pour une tâche de la semaine du Minotor Pass
+  (note `communaute-pass-5`).

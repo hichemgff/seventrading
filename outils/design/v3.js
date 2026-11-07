@@ -248,7 +248,8 @@
     ['v','Coffre-fort','coffre',function(){switchView('payout')}],
     ['l','Learning','livre',function(){switchView('learning')}],
     ['d','Learning · Dictionnaire','livre',function(){switchView('dico')}],
-    ['u','Communauté','commu',function(){switchView('commu')}]
+    ['u','Communauté','commu',function(){switchView('commu')}],
+    ['p','Minotor Pass','commu',function(){if(typeof psOuvrir==='function')psOuvrir('saison');else switchView('commu')}]
   ];
   // Les mêmes icônes au trait que la palette (⌘K).
   var ICA={
