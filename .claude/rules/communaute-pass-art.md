@@ -117,50 +117,43 @@ L'agent des profils de la Communauté l'appelle s'il existe (`typeof psArtVitrin
 
 ## Combien de cartes ont leur œuvre
 
-Voir le compte du registre (`node -e` sur `pass-art/registre.json`, ou le test `passart.mjs` qui l'écrit par famille). À la livraison
-du 7 novembre 2026 : **57 cartes** ont leur œuvre (et 6 bannières) — Olympiens 13 sur 13 (Arès depuis la suite du
-même jour : une tête de Mars, l'Arès des Romains, fragment de relief en marbre du Met, légendée telle quelle), Créatures 25 sur 37 (le Minotaure, Méduse, les Gorgones, l'Hydre, Cerbère, la Chimère, Pégase, le Sphinx, Polyphème,
-Typhon, les Sirènes, les Centaures, les Satyres, le lion de Némée, Géryon, les Griffons, puis — suite du même jour — le sanglier
-d'Érymanthe et le taureau de Crète portés par Héraclès, Ladon sur l'hydrie du peintre des Hespérides, les oiseaux du Stymphale
-(British Museum B 163), le dragon de Colchide — le « Jason » de Turner —, Python et le sanglier de Calydon sur des plaquettes de bronze
-de la Renaissance, les juments de Diomède sur un pion d'ivoire de 1150, la biche de Cérynie gravée par Aldegrever ; Scylla — un kylix
-d'argent doré du Met, illisible en or sur noir — et Chiron — le reflet du vernis — essayés puis écartés), Héros et mortels 11 sur 50 (Héraclès, Persée,
-Thésée, Jason, Achille, Ulysse, Pénélope, Bellérophon, Orphée, Ajax, Laocoon), Autres divinités 9 sur 30 (Perséphone, Hécate, Tyché, Niké,
-Pan, Asclépios, puis Triton — un camée de sardonyx —, les Muses — le sarcophage de leur concours avec les Sirènes — et les Charites — un
-miroir de bronze doré), Titans 8 sur 21 (Prométhée, Atlas, Éos, puis Cronos et Rhéa — la péliké où elle lui tend la pierre emmaillotée —,
-Séléné — le sarcophage d'Endymion —, Léto — son nom inscrit sur un cratère — et Hélios — son nom écrit autour du soleil sur un lécythe à
-fond blanc), Divinités primordiales 4 sur 14 (Éros, puis Nyx — sur le lécythe d'Hélios, que le Met nomme — et Héméra et Éther, une même
-image : l'eau-forte d'Ottley que le Met titre « la Nuit et ses enfants Aither et Hemera » ; Gaïa, l'emblème, reste en médaille), Lieux 14 sur 32 (Delphes : un trépied de bronze,
-l'emblème de l'oracle, légendé tel quel ; puis le Labyrinthe — une pièce d'argent de Cnossos qui le porte avec « ΚΝΩΣΙΩΝ », l'emblème —,
-Cnossos — une double hache minoenne —, Éleusis — le grand relief, Triptolème —, Épidaure — un fragment de sa tholos —, le Styx et les
-Enfers — les deux rives du Patinir du Prado —, le jardin des Hespérides — l'hydrie —, et des vues anciennes qui nomment le lieu :
-l'Acropole — le Parthénon de Church —, Mycènes — la porte des Lions chez Schliemann —, les Colonnes d'Héraclès — le rocher de Gibraltar
-vers 1885 —, l'Olympe — Edward Lear —, la mer Égée — Church —, l'Atlantide — la carte de Kircher, 1678), Objets 12 sur 29 (la foudre, le caducée, puis la Toison d'or — l'emblème :
-Phrixos sur le bélier, relief de Mélos —, un casque corinthien pour celui d'Hadès, la lyre d'Apollon, la double corne d'abondance d'un
-octodrachme d'or, le trident de Poséidon sur un tétradrachme, une bague d'or grecque pour l'anneau de Gygès, la pomme sur une plaquette
-du Jugement de Pâris, le cheval de Troie du pithos de Mykonos, les ailes de Dédale — dessin de Wagenschön —, l'outre d'Éole — gravure
-d'après Tibaldi ; chacun légendé tel qu'il est), Légendes du trading 7 sur 53 (Jesse Livermore, photographie de
-presse vers 1923, puis, à la suite du même jour, de vraies photographies du domaine public que la source nomme : John Pierpont Morgan par
-Steichen en 1903, Hetty Green en 1897, Keynes en 1929, Benjamin Graham en 1950, Paul Volcker au Bureau ovale en 1981, Muriel Siebert dans
-une publicité de sa maison de courtage des années 1970 ; les vivants, Dow et Bachelier — leur seule photo libre est trop petite — et
-Wyckoff — aucun portrait libre — restent en médaille), Grands événements 14 sur 108 (la VOC : une assiette à son monogramme ; la tulipomanie : la « Semper Augustus » ; les mers du Sud :
-la gravure de Hogarth ; le Jeudi noir : la foule devant la Bourse en 1929 ; puis le système de Law — la rue Quincampoix en 1720, estampe de
-Carnavalet —, le vendredi noir de l'or — le tableau des cours du 24 septembre 1869 —, les paniques de 1873 — les bureaux de Jay Cooke,
-gravure — et de 1907 — la foule de Wall Street —, le krach de 1929 — la foule à la fin d'octobre —, le Chicago Board of Trade — sa
-corbeille du blé en 1920 —, le premier Wall Street Journal — sa une —, la Fed — la une du 24 décembre 1913 —, Bretton Woods — Morgenthau
-ouvre la conférence — et le choc pétrolier — une station de l'Oregon sans essence, octobre 1973 ; Buttonwood — le document de 1792,
-`1792 Buttonwood Agreement.jpg` — raté par la limite de Commons, à reprendre ; le reste, sans image libre et sûre, en médaille) ; les mèmes, films et livres : 0 (des médailles, voulu). Les
-bannières : la saison 1 (la coupe à yeux, Thésée et le Minotaure), la saison 3 (le relief de Mélos), le Cyclope, Typhon, la Chimère,
-l'Hydre ; le Sphinx et les autres saisons prennent l'œuvre de leur carte ou du héros de leur mythe. Ratés par la limite de Commons, à
-reprendre : Ariane endormie (`Museo-Vaticano-sculture-02-Arianna.jpg`) ; pour les dieux (la licence
-encore à vérifier par le script) : Hypnos et Thanatos (`Euphronios krater side A MET L.2006.10.jpg`, leurs noms inscrits), Éris
-(`Eris Antikensammlung Berlin F1775.jpg`), Thémis (`Themis Aigeus Antikensammlung Berlin F2538.jpg`), Gaïa (`Birth Erikhthonios
-Staatliche Antikensammlungen 2413.jpg`), Hadès (`Amphora Hades Louvre G209.jpg`), Océan et Téthys (`Okeanos London 1971.11-1.1.jpg`, le
-dinos de Sophilos), Thétis (`Thetis Peleus Louvre G65.jpg`). Le reste du Codex a sa médaille guillochée. **À poursuivre** dans cet ordre : les autres
-héros (Hector, Pâris, Hélène, Médée, Icare…), les Titans et les primordiaux, les objets et les lieux (des motifs antiques génériques
-honnêtement légendés), puis les photos d'archives vraiment libres des légendes du trading (Livermore, Dow, J. P. Morgan — Bain News
-Service, Library of Congress) et des événements (la foule de Wall Street en 1929, la tulipomanie) — jamais un portrait inventé, ni
-une photo d'une personne vivante sans licence claire ; les mèmes, films et livres restent en médaille (jamais une affiche).
+Le compte exact : le test `passart.mjs` l'écrit par famille (« par famille : … »), ou `PSA_R` de `pass-art.js`. Au soir du 7 novembre
+2026, après la deuxième vague (cinq chantiers en parallèle, demande de l'utilisateur : « Continue d'illustrer les cartes qui restent ») :
+**139 cartes du Codex sur 451** (57 le matin), 29 bannières et 12 avatars d'objets (`cos:`, note `communaute-pass-cosmetiques`).
+
+| Famille | Œuvres | Ce qui les illustre (le détail de chaque image : `pass-art/registre.json`) |
+|---|---|---|
+| Olympiens | 13 / 13 | les douze du matin, puis Arès (une tête de Mars, « l'Arès des Romains », Met 18.145.49) |
+| Divinités primordiales | 4 / 14 | Éros ; Nyx (le lécythe d'Hélios), Héméra et Éther (une même eau-forte d'Ottley, titrée ainsi par le Met) ; Gaïa, l'emblème, en médaille |
+| Titans | 8 / 21 | Prométhée, Atlas, Éos ; Cronos et Rhéa (la péliké de la pierre emmaillotée), Séléné, Léto, Hélios (leurs noms inscrits) |
+| Autres divinités | 9 / 30 | Perséphone, Hécate, Tyché, Niké, Pan, Asclépios ; Triton (camée), les Muses (sarcophage), les Charites (miroir) |
+| Héros et mortels | 33 / 50 | les onze du matin ; Énée, Médée, Cassandre, Icare et Dédale, Andromède, Cadmos, Philoctète, Ariane (le camée « Dionysus and Ariadne »), Œdipe, Hector, Sisyphe, Ménélas et Hélène, Patrocle, Égée, Diomède, Eurydice, Narcisse, Agamemnon, Pélée, Méléagre |
+| Créatures | 25 / 37 | les seize du matin ; le sanglier d'Érymanthe, le taureau de Crète, Ladon, le dragon de Colchide (Turner), Python, les juments de Diomède, la biche de Cérynie, le sanglier de Calydon, les oiseaux du Stymphale |
+| Lieux | 14 / 32 | Delphes (un trépied) ; le Labyrinthe (la pièce de Cnossos, l'emblème), Cnossos (une labrys), Éleusis, Épidaure, le Styx et les Enfers (Patinir), les Hespérides, et des vues anciennes qui nomment le lieu (l'Acropole, Mycènes, les Colonnes d'Héraclès — Gibraltar —, l'Olympe, la mer Égée, l'Atlantide de Kircher) |
+| Objets | 12 / 29 | la foudre, le caducée ; la Toison d'or (Phrixos sur le bélier, l'emblème), un casque corinthien pour celui d'Hadès, la lyre (Apollon), la corne d'abondance, le trident, une bague grecque pour l'anneau de Gygès, la pomme (le Jugement de Pâris), le cheval de Troie (pithos de Mykonos), les ailes de Dédale, l'outre d'Éole — chacun légendé tel qu'il est |
+| Légendes du trading | 7 / 53 | Livermore ; J. P. Morgan, Hetty Green, Keynes, Graham, Volcker, Muriel Siebert (de vraies photos du domaine public) ; **jamais une personne vivante** |
+| Grands événements | 14 / 108 | la VOC, la tulipomanie, les mers du Sud, le Jeudi noir ; Law (1720), le vendredi noir de l'or (1869), les paniques de 1873 et 1907, le Mardi noir, le CBOT, le premier Wall Street Journal, la Fed (1913), Bretton Woods, le choc pétrolier (1973) ; le Black Monday reste en médaille (le test le veut) |
+| Mèmes, films, livres | 0 | des médailles, voulu (jamais une affiche ni une couverture) |
+
+**Les règles tenues par les cinq chantiers** : une œuvre ne va qu'à ce que sa source nomme (une identification douteuse — « so-called »,
+l'archer d'Égine « dit Pâris », l'« Atalante » du Vatican — est écartée) ; une image illisible en or sur noir à petite taille est
+rejetée (Scylla sur l'argent doré, Némésis sur une intaille, Nérée, Charon…) ; des œuvres **non antiques** sont admises quand elles
+nomment leur sujet (plaquettes de la Renaissance, Turner, Aldegrever, gravures, vues du XIXe siècle), et une même source sert parfois
+deux cartes en deux recadrages (le lécythe d'Hélios et de Nyx, la péliké de Cronos et Rhéa, l'hydrie des Hespérides, le Patinir).
+**Les cartes claires** : une gravure ou un vase à fond blanc donne un or pâle (Hélios, Nyx, Héméra, l'outre, la biche, les ailes,
+l'Atlantide, Mycènes, l'Olympe) — à valider avec l'utilisateur.
+
+**À reprendre** (Commons a répondu 429 presque toute la soirée ; depuis le correctif du 7 novembre, le script prend la vignette
+standard de 960 px, ou celle de 500 px en repli, et plus l'original) : Ariane endormie (`Museo-Vaticano-sculture-02-Arianna.jpg`,
+1 033 px : l'original refusé) ; Buttonwood (`1792 Buttonwood Agreement.jpg`) ; pour les dieux, la licence encore à vérifier par le
+script : Hypnos et Thanatos (`Euphronios krater side A MET L.2006.10.jpg`), Éris (`Eris Antikensammlung Berlin F1775.jpg`), Thémis
+(`Themis Aigeus Antikensammlung Berlin F2538.jpg`), Gaïa (`Birth Erikhthonios Staatliche Antikensammlungen 2413.jpg`), Hadès
+(`Amphora Hades Louvre G209.jpg`), Océan et Téthys (`Okeanos London 1971.11-1.1.jpg`), Thétis (`Thetis Peleus Louvre G65.jpg`) ;
+une adresse d'image du Met qui contient une espace (`…/DP102163 .jpg`) fait encore échouer le script. **Restent en médaille** faute
+d'œuvre sûre et lisible : les Titans et primordiaux sans image antique qui les nomme, les héros sans œuvre antique (Midas, Tantale,
+Deucalion, Hippolyte, Télémaque ; Pandore n'a que du CC BY-SA, refusé), douze créatures (les Cyclopes, les Hécatonchires, Échidna,
+les Harpies, Charybde, Scylla, Chiron, Talos, Argos, les Grées, le Phénix, les Érinyes), dix-sept objets, dix-huit lieux, les légendes
+vivantes ou sans photo libre (Dow et Bachelier : trop petites), et la plupart des événements (récents, ou sans image libre).
 
 ## Le poids
 
