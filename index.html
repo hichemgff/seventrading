@@ -15559,6 +15559,43 @@ html.jd-swing #home-pf{display:none!important}
 @container cmpf (max-width:599px){
   #home-pf .hp-bas{margin-top:16px;padding-top:16px}
 }
+
+/* Chaque partie écrite dans sa plaque de verre, comme « Mode Trading » (même jour, après l'aperçu : « les parties où c'est écrit
+   comme ici, faudrait les encadrer comme t'as fait avec le bouton Mode Trading pour que ça ressorte mieux ») — ton identité, tes 4
+   dernières semaines, la date et la phrase du jour, le bénéfice net : sur une bannière chargée (le labyrinthe), le texte reste
+   lisible. La matière est celle du bouton (le verre sombre, le reflet du haut), sans ombre portée. */
+/* (puis, à sa demande : « mets plus d'opacité, un liquid glass comme fait Apple, que ce soit bien intégré, pas trop sombre » — le verre
+   liquide d'Apple : clair et translucide, un flou fort qui laisse passer la couleur de la bannière, le reflet sur les bords) */
+#home-pf{--hp-verre:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.07) 46%,rgba(255,255,255,.1)),rgba(120,120,128,.14);
+  --hp-arete:inset 0 1px 0 0 rgba(255,255,255,.42),inset 1px 0 0 0 rgba(255,255,255,.12),inset -1px 0 0 0 rgba(255,255,255,.08),inset 0 -1px 0 0 rgba(255,255,255,.1);
+  --hp-flou:blur(26px) saturate(185%) brightness(1.08)}@supports (color:light-dark(#000,#fff)){#home-pf{--hp-verre:linear-gradient(180deg,light-dark(rgba(0,0,0,.096),rgba(255,255,255,.16)),light-dark(rgba(0,0,0,.042),rgba(255,255,255,.07)) 46%,light-dark(rgba(0,0,0,.06),rgba(255,255,255,.1))),light-dark(rgba(120,120,128,.077),rgba(120,120,128,.14));--hp-arete:inset 0 1px 0 0 rgba(255,255,255,.42),inset 1px 0 0 0 light-dark(rgba(0,0,0,.084),rgba(255,255,255,.12)),inset -1px 0 0 0 light-dark(rgba(0,0,0,.056),rgba(255,255,255,.08)),inset 0 -1px 0 0 rgba(255,255,255,.1)}}
+#home-pf :is(.cm-ig-id,.cm-pf-4s,.hp-cit,.hp-net,#mt-lance){position:relative;border-radius:20px;background:var(--hp-verre);
+  border:1px solid rgba(255,255,255,.2);border:1px solid light-dark(rgba(0,0,0,.15),rgba(255,255,255,.2));box-shadow:var(--hp-arete)!important;
+  -webkit-backdrop-filter:var(--hp-flou);backdrop-filter:var(--hp-flou)}
+#home-pf #mt-lance{border-radius:16px}
+#home-pf .cm-ig-id{padding:18px 22px 20px}
+/* (les plaques de ton identité et de tes 4 semaines, de la même hauteur : leurs bas alignés) */
+#home-pf .cm-ig-top{align-items:stretch}
+#home-pf .cm-ig-top>.cm-ig-av{align-self:start}
+#home-pf .cm-ig-h .cm-pf-4s{padding:18px 22px 20px;border:1px solid rgba(255,255,255,.2);border:1px solid light-dark(rgba(0,0,0,.15),rgba(255,255,255,.2))}
+#home-pf .hp-cit{display:flex;flex-direction:column;align-items:flex-start;gap:10px;max-width:720px;padding:16px 22px 18px}
+#home-pf .hp-cit>.home-quote{max-width:none}
+#home-pf .hp-net{padding:18px 22px 20px}
+#home-pf .hp-bas{border-top:0;padding-top:0;margin-top:16px;gap:16px 24px}
+#home-pf .hp-jour>#mt-lance{margin-top:0}
+@container cmpf (min-width:600px) and (max-width:819px){
+  #home-pf .cm-ig-h .cm-pf-4s{padding:14px 18px}
+}
+/* Au téléphone, la tête de ton profil se range en grille (son identité passe en display:contents) : une seule plaque pour toute la
+   tête, tes 4 semaines sous un filet. */
+@container cmpf (max-width:599px){
+  #home-pf .cm-ig-top{padding:14px 14px 16px;border-radius:20px;background:var(--hp-verre);border:1px solid rgba(255,255,255,.2);border:1px solid light-dark(rgba(0,0,0,.15),rgba(255,255,255,.2));
+    box-shadow:var(--hp-arete)!important;-webkit-backdrop-filter:var(--hp-flou);backdrop-filter:var(--hp-flou)}
+  #home-pf .cm-ig-id{padding:0}
+  #home-pf .cm-ig-h .cm-pf-4s{padding:14px 0 0;border:0;border-top:1px solid rgba(255,255,255,.16);border-top:1px solid light-dark(rgba(0,0,0,.12),rgba(255,255,255,.16));border-radius:0;background:none;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+  #home-pf .hp-cit,#home-pf .hp-net{padding:14px 14px 16px}
+  #home-pf .hp-bas{margin-top:12px;gap:12px}
+}
 /* ══════════════════════════════════════════════════════════════════
    DISCIPLINE — la page du bilan du soir (#dsc) et la fenêtre Configurer
    (#dsc-cfg, la matière du centre d'ajout), au style d'Apple (iOS 26 /
@@ -77057,10 +77094,12 @@ function accPfRendre(){
   if(!pf){
     pf=document.createElement('div');pf.id='home-pf';pf.className='cm cm-pf cm-ig hp';pf.setAttribute('data-casse','non');
     pf.innerHTML='<section class="cm-pf-hero cm-ig-h hp-c" aria-label="Ton profil et ta journée"><div class="hp-tete"></div>'
-      +'<div class="hp-bas"><div class="hp-jour"></div><div class="hp-net"></div></div></section>';
+      +'<div class="hp-bas"><div class="hp-jour"><div class="hp-cit"></div></div><div class="hp-net"></div></div></section>';
     hero.parentNode.insertBefore(pf,hero);
-    var j=pf.querySelector('.hp-jour');
-    ['home-date','home-quote','mt-lance'].forEach(function(id){var e=document.getElementById(id);if(e)j.appendChild(e)});
+    // (la date et la phrase du jour dans leur plaque, « Mode Trading » dessous)
+    var j=pf.querySelector('.hp-jour'),ci=pf.querySelector('.hp-cit');
+    ['home-date','home-quote'].forEach(function(id){var e=document.getElementById(id);if(e)ci.appendChild(e)});
+    var ml=document.getElementById('mt-lance');if(ml)j.appendChild(ml);
     var n=hero.querySelector('.home-net');if(n)pf.querySelector('.hp-net').appendChild(n);
     hero.classList.add('hp-vide');hero.setAttribute('aria-hidden','true');
   }

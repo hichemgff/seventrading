@@ -697,10 +697,12 @@ function accPfRendre(){
   if(!pf){
     pf=document.createElement('div');pf.id='home-pf';pf.className='cm cm-pf cm-ig hp';pf.setAttribute('data-casse','non');
     pf.innerHTML='<section class="cm-pf-hero cm-ig-h hp-c" aria-label="Ton profil et ta journée"><div class="hp-tete"></div>'
-      +'<div class="hp-bas"><div class="hp-jour"></div><div class="hp-net"></div></div></section>';
+      +'<div class="hp-bas"><div class="hp-jour"><div class="hp-cit"></div></div><div class="hp-net"></div></div></section>';
     hero.parentNode.insertBefore(pf,hero);
-    var j=pf.querySelector('.hp-jour');
-    ['home-date','home-quote','mt-lance'].forEach(function(id){var e=document.getElementById(id);if(e)j.appendChild(e)});
+    // (la date et la phrase du jour dans leur plaque, « Mode Trading » dessous)
+    var j=pf.querySelector('.hp-jour'),ci=pf.querySelector('.hp-cit');
+    ['home-date','home-quote'].forEach(function(id){var e=document.getElementById(id);if(e)ci.appendChild(e)});
+    var ml=document.getElementById('mt-lance');if(ml)j.appendChild(ml);
     var n=hero.querySelector('.home-net');if(n)pf.querySelector('.hp-net').appendChild(n);
     hero.classList.add('hp-vide');hero.setAttribute('aria-hidden','true');
   }
