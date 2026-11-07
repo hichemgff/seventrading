@@ -233,7 +233,7 @@ Comparer bien plus crédibles ». Injecté avec `sync.js` (styles avant `respons
   chaque compte vérifié. **Le Classement** (`stats.jours[jour].sv`, un jour compte une fois) : « N séances vérifiées » de la
   période à côté du pseudo de chaque ligne (`.cc-cl-se` dans `.cc-cl-nom`, le nombre seul quand la liste est étroite), sur le
   podium, dans « Ta place » (même pas encore classé), et une légende du sceau quand un classé en a (elle reste au téléphone). **Le profil** : « Trader vérifié · N séances vérifiées
-  par Tradovate » (sinon « trades importés » comme avant).
+  par Tradovate » (sinon « Trader vérifié » seul : « trades importés » retiré le 7 novembre 2026).
 - Test : `seancev.mjs` (1440 900, 390 844).
 
 ### Le nouveau compte détecté tout seul (`outils/tradovate/nouveau.js` + `nouveau.css`, préfixe `tvn`, état `TVN`)

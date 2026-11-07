@@ -297,7 +297,7 @@ Note déplacée de CLAUDE.md le 26 octobre 2026, telle quelle. Elle se charge se
   trois colonnes** — **la photo ronde** (`.cm-ro.xl`, 150 px ; l'anneau gris s'il a une story, un clic la montre) ; le pseudo et sa
   série, **Suivre** (capsule d'or) / **Modifier le profil**, partager, **les trois nombres d'Instagram** — publications, abonnés,
   abonnements —, des boutons (les abonnés et les abonnements ouvrent leur liste en feuille, `spListe`, en liste d'iOS ; les
-  publications mènent au mur), « Trader vérifié », privé, ville, « Trade depuis », la bio, les tags, ses prop firms (logos),
+  publications mènent au mur), « Trader vérifié » (seul : « · trades importés » retiré le 7 novembre 2026, « enlève la mention »), privé, ville (« Trade depuis » retiré le même jour : « enlève cette mention aussi » ; `P.depuis` reste calculé), la bio, les tags, ses prop firms (logos),
   « N demandes d'abonnement à accepter » sur le sien ; puis, derrière un filet, **ses 4 dernières semaines** (`svCal4HTML` :
   pastilles pleines vert / rouge toutes de même taille, point blanc les jours de payout certifié, aujourd'hui cerclé de gris). De
   600 à 820 px, les 4 semaines passent dessous ; sous 600 px, l'en-tête d'Instagram (la photo de 86 px à gauche, les nombres à

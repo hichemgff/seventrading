@@ -15537,6 +15537,46 @@ html.v2-calme #acc2 :is(.a2-pion,.a2-se-cum,.a2-pu-i,.a2-gk-k,.a2-se-svg rect,.a
 #acc2.a2-entree .a2-ca .cpt-md{animation:cpt-md-in 1.5s cubic-bezier(.22,.9,.25,1) both;animation-delay:calc(var(--d,0ms) + 200ms)}
 #acc2.a2-entree .a2-ca .cpt-md-t{animation:cpt-fondu .6s ease-out both;animation-delay:calc(var(--d,0ms) + 500ms)}
 html.v2-calme #acc2 .cpt-md,html.v2-calme #acc2 .cpt-md *{animation:none!important}
+
+/* ══════════ Ton profil de la Communauté en tête de l'accueil (7 novembre 2026) ══════════
+   La carte de ton profil (les styles de la Communauté : .cm-ig-h, sa bannière du Pass), puis, sous un filet, la date, la phrase du
+   jour et « Mode Trading » à gauche, le bénéfice net à droite. Le bandeau d'avant reste dans la page, caché. En Swing, le cockpit
+   prend sa place, comme avant. */
+.home-hero.hp-vide{display:none!important}
+html.jd-swing #home-pf{display:none!important}
+#home-pf{margin:0 0 24px}
+#home-pf .hp-bas{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:22px 48px;margin-top:24px;padding-top:24px;border-top:1px solid rgba(84,84,88,.45);border-top:1px solid light-dark(rgba(60,60,67,.225),rgba(84,84,88,.45));position:relative;z-index:1}
+#home-pf .hp-jour{display:flex;flex-direction:column;align-items:flex-start;gap:14px;min-width:0}
+#home-pf .hp-jour>.home-date{margin:0}
+#home-pf .hp-jour>.home-quote{margin:0;max-width:640px}
+#home-pf .hp-net{min-width:0;justify-self:end}
+#home-pf .hp-net>.home-net{margin:0}
+#home-pf .hp-tete{position:relative;z-index:1}
+@container cmpf (max-width:899px){
+  #home-pf .hp-bas{grid-template-columns:minmax(0,1fr);align-items:start;gap:20px}
+  #home-pf .hp-net{justify-self:stretch}
+}
+@container cmpf (max-width:599px){
+  #home-pf .hp-bas{margin-top:16px;padding-top:16px}
+}
+
+/* Plus de plaques : la bannière s'assombrit sous le texte (même jour, après les plaques de verre : « supprime les plaques et assombris
+   la bannière ; selon les bannières, des fois tu devras justement faire l'inverse, pour que les textes ressortent bien »). Un voile
+   noir réglé bannière par bannière (--hp-voile) : fort sur les bannières claires ou à motif (le labyrinthe, le méandre, l'or, l'aurore…),
+   léger sur celles déjà sombres (la nuit, l'ardoise) pour ne pas les éteindre. Dans la Communauté, l'en-tête du profil a déjà le sien
+   (pass.css, #view-commu). Éclairci d'un quart le même jour, une fois en ligne (« t'as un peu trop assombri »). */
+#home-pf{--hp-voile:linear-gradient(180deg,rgba(0,0,0,.3),rgba(0,0,0,.44))}@supports (color:light-dark(#000,#fff)){#home-pf{--hp-voile:linear-gradient(180deg,light-dark(rgba(0,0,0,.09),rgba(0,0,0,.3)),light-dark(rgba(0,0,0,.12),rgba(0,0,0,.44)))}}
+#home-pf .hp-c.ps-ban{background:var(--hp-voile),var(--ps-bg,linear-gradient(160deg,#141833,#07080f))!important}@supports (color:light-dark(#000,#fff)){#home-pf .hp-c.ps-ban{background:var(--hp-voile),var(--ps-bg,linear-gradient(160deg,#141833,light-dark(#FFFFFF,#07080f)))!important}}
+#home-pf .hp-c:is(.ps-b-labyrinthe,.ps-b-meandre,.ps-b-pourpre,.ps-b-bougies,.ps-b-egee){--hp-voile:linear-gradient(180deg,rgba(0,0,0,.44),rgba(0,0,0,.58))}@supports (color:light-dark(#000,#fff)){#home-pf .hp-c:is(.ps-b-labyrinthe,.ps-b-meandre,.ps-b-pourpre,.ps-b-bougies,.ps-b-egee){--hp-voile:linear-gradient(180deg,light-dark(rgba(0,0,0,.12),rgba(0,0,0,.44)),light-dark(rgba(255,255,255,.76),rgba(0,0,0,.58)))}}
+#home-pf .hp-c:is(.ps-b-or,.ps-b-aurore,.ps-b-aube,.ps-b-marbre,.ps-b-olympe,.ps-b-sable,.ps-b-minotaure){--hp-voile:linear-gradient(180deg,rgba(0,0,0,.38),rgba(0,0,0,.52))}@supports (color:light-dark(#000,#fff)){#home-pf .hp-c:is(.ps-b-or,.ps-b-aurore,.ps-b-aube,.ps-b-marbre,.ps-b-olympe,.ps-b-sable,.ps-b-minotaure){--hp-voile:linear-gradient(180deg,light-dark(rgba(0,0,0,.114),rgba(0,0,0,.38)),light-dark(rgba(255,255,255,.7),rgba(0,0,0,.52)))}}
+#home-pf .hp-c:is(.ps-b-nuit,.ps-b-ardoise){--hp-voile:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.16))}@supports (color:light-dark(#000,#fff)){#home-pf .hp-c:is(.ps-b-nuit,.ps-b-ardoise){--hp-voile:linear-gradient(180deg,light-dark(rgba(0,0,0,.025),rgba(0,0,0,.05)),light-dark(rgba(0,0,0,.048),rgba(0,0,0,.16)))}}
+#home-pf .hp-c.ps-ban .ps-ban-x{opacity:.1}
+/* Le haut de la carte à la hauteur du menu (même jour : « le menu et la section mon profil doivent être alignés ») : au-delà de
+   1 200 px, le menu flotte à 12 px sous la bande défilante (v6.css) ; la page, elle, commençait 32 px dessous (v2.css). */
+@media(min-width:1200px){html.v2:not(.jd-swing):not(.v2-side-off) #view-home>.container:has(>#home-pf){padding-top:12px!important}}
+#home-pf .hp-cit{display:flex;flex-direction:column;align-items:flex-start;gap:12px;max-width:720px}
+#home-pf .hp-cit>.home-quote{max-width:none}
+#home-pf .hp-jour>#mt-lance{margin-top:4px}
 /* ══════════════════════════════════════════════════════════════════
    DISCIPLINE — la page du bilan du soir (#dsc) et la fenêtre Configurer
    (#dsc-cfg, la matière du centre d'ajout), au style d'Apple (iOS 26 /
@@ -57364,7 +57404,7 @@ function spPageHTML(){
     +'<div class="sv-tete">'
       +'<div class="sv-id"><h2>'+esc(P.nom)+(st.serie>=2?'<span class="sf-serie">'+SF_IC.flamme+st.serie+'</span>':'')+'</h2>'
         +(P.moi&&socProfil().prive?'<div class="sv-li sv-li-prive">'+SV_IC.cadenas+'Profil privé <em>· visible par tes abonnés acceptés</em></div>':'')
-        +(verifie?'<div class="sv-li">'+SV_IC.verifie+'Trader vérifié <em>· trades importés</em></div>':'')
+        +(verifie?'<div class="sv-li">'+SV_IC.verifie+'Trader vérifié</div>':'')
         +(P.ville?'<div class="sv-li">'+SV_IC.pin+esc(P.ville)+'</div>':'')
         +'<div class="sv-act-b">'+(P.moi?'<button type="button" class="sv-suivre" onclick="spEditer()">Modifier le profil</button>'
             :'<button type="button" class="sv-suivre'+(suit?' on':'')+'" onclick="sfSuivre(\''+esc(uid)+'\')">'+sfEtatSuivi(uid).l+'</button>')
@@ -63030,6 +63070,8 @@ function homeFiltreRendre(R){
 
 function renderHome(){
   const data=ensureRiskShape(ensureAccountingShape(getUserData()||{}));
+  // Ton profil de la Communauté en tête (outils/accueil/accueil.js, 7 novembre 2026) : il remplace le bandeau « Bonjour ».
+  try{if(typeof accPfRendre==='function')accPfRendre()}catch(e){console.error('profil accueil:',e)}
   // Le pseudo de la Communauté ; à défaut le prénom, puis le début de l'adresse.
   const moi=typeof profilDonnees==='function'?profilDonnees():{};
   const appel=moi.pseudo||moi.prenom||(currentUser&&currentUser.email?currentUser.email.split('@')[0]:'');
@@ -77465,6 +77507,41 @@ function a2Phrase(){
     +'<blockquote class="hq-t"><p>'+a2E(t)+'</p></blockquote>'
     +'<div class="hq-a"><i aria-hidden="true"></i>'+(au?'<cite>'+a2E(au)+'</cite>':'<span>Phrase du jour</span>')+'</div>';
   e.classList.remove('hq-in');void e.offsetWidth;e.classList.add('hq-in');
+}
+
+/* ══════════ Ton profil de la Communauté en tête de l'accueil (7 novembre 2026) ══════════
+   Demande de l'utilisateur : « mon profil dans Communauté doit apparaître à la place de ça [le bandeau « Bonjour »], comme ça
+   quand les gens modifient leur profil dans Communauté ils peuvent voir les changements également sur leur tableau de bord ; par
+   contre tu me mixes ça avec le P&L et la phrase de motivation ainsi que le bouton Mode Trading ». La carte de ton profil (la même
+   tête que ta page de la Communauté, spTeteHTML de fil.js : ta photo, ton nom, tes chiffres, ton titre, ta bio, tes tags, tes prop
+   firms, tes 4 dernières semaines, ta bannière du Pass), et dessous, dans la même carte : la date, la phrase du jour et « Mode
+   Trading » à gauche, le bénéfice net et ses repères à droite. Ces éléments-là sont ceux du bandeau d'avant, déplacés une fois
+   (mêmes identifiants : a2Phrase, homeNetRendre, le Mode Trading les retrouvent) ; le bandeau d'avant reste caché dans la page. */
+/* La version de base gardée (choix de l'utilisateur, 7 novembre 2026 : « garde en mémoire la version de base au cas où je veux revenir
+   à avant ») : le bandeau « Bonjour » d'avant est toujours dans la page (index.html, .home-hero), caché tant que la carte du profil
+   est là. ACC_PROFIL_TETE = false le rend tel qu'il était (« Bonjour, Hichem », la date, la phrase du jour, « Mode Trading », le
+   bénéfice net), sans rien d'autre à changer. */
+var ACC_PROFIL_TETE=true;
+function accPfRendre(){
+  var hero=document.querySelector('#view-home .home-hero');if(!hero||!ACC_PROFIL_TETE)return;
+  var R=null;try{R=typeof cmAccueilProfil==='function'?cmAccueilProfil():null}catch(e){console.error('profil accueil:',e)}
+  if(!R)return;
+  var pf=document.getElementById('home-pf');
+  if(!pf){
+    pf=document.createElement('div');pf.id='home-pf';pf.className='cm cm-pf cm-ig hp';pf.setAttribute('data-casse','non');
+    pf.innerHTML='<section class="cm-pf-hero cm-ig-h hp-c" aria-label="Ton profil et ta journée"><div class="hp-tete"></div>'
+      +'<div class="hp-bas"><div class="hp-jour"><div class="hp-cit"></div></div><div class="hp-net"></div></div></section>';
+    hero.parentNode.insertBefore(pf,hero);
+    // (la date et la phrase du jour dans leur plaque, « Mode Trading » dessous)
+    var j=pf.querySelector('.hp-jour'),ci=pf.querySelector('.hp-cit');
+    ['home-date','home-quote'].forEach(function(id){var e=document.getElementById(id);if(e)ci.appendChild(e)});
+    var ml=document.getElementById('mt-lance');if(ml)j.appendChild(ml);
+    var n=hero.querySelector('.home-net');if(n)pf.querySelector('.hp-net').appendChild(n);
+    hero.classList.add('hp-vide');hero.setAttribute('aria-hidden','true');
+  }
+  pf.setAttribute('style',R.style);
+  pf.querySelector('.hp-c').className='cm-pf-hero cm-ig-h hp-c'+R.cls;
+  pf.querySelector('.hp-tete').innerHTML=R.html;
 }
 /* ══════════════════════════════════════════════════════════════════
    DISCIPLINE — le bilan du soir (l'ancien Risk Management)
@@ -108678,6 +108755,64 @@ function svPriveHTML(uid){
 /* ── La page d'un profil, façon Instagram : la photo ronde, le pseudo et ses boutons, les publications, les abonnés
    et les abonnements en chiffres, la bio, ses prop firms ; à droite, ses 4 dernières semaines ; ses records en
    bulles ; puis Aperçu (le mur de toutes ses publications), Trophées et, pour soi, Enregistrés. ── */
+/* La tête d'un profil (sa photo, son nom et ses chiffres, sa bio, ses 4 dernières semaines) : la page du profil et, pour le sien,
+   l'accueil (7 novembre 2026, demande de l'utilisateur : « mon profil dans Communauté doit apparaître à la place du bandeau, comme
+   ça quand les gens modifient leur profil dans Communauté ils voient les changements sur leur tableau de bord »). o.accueil : les
+   chiffres mènent au profil de la Communauté ; o.abonnes (une liste, ou false : pas encore lue), o.nPub (null : pas encore lu). */
+function spTeteHTML(uid,o){
+  o=o||{};
+  const P=spDonnees(uid), st=spStats(P.jours);
+  const abonnes=o.abonnes||spAbonnes(uid), e=sfEtatSuivi(uid);
+  // (sur l'accueil, ta photo garde le contour que tu portes du Pass : l'anneau de ta story le cacherait, et ta story se regarde dans la
+  // Communauté — remarque de l'utilisateur, 7 novembre 2026 : « pourquoi y'a pas le contour que j'ai mis dans Communauté ? »)
+  const story=o.accueil?null:sf.stories.find(function(x){return x.uid===uid}), iSt=story?sf.stories.indexOf(story):-1;
+  const live=typeof cmlEnDirect==='function'&&cmlEnDirect(uid);
+  const de=svIsoDec(todayISO(),-27);
+  const L4=Object.keys(P.jours).filter(function(i){return i>=de&&i<=todayISO()&&P.jours[i].pnl}), quatre=L4.length, v4=L4.filter(function(i){return P.jours[i].pnl>0}).length;
+  const verifie=svVerifie(uid), prive=P.moi&&socProfil().prive, posts=P.posts.filter(function(p){return !sfPrive(p.uid)});
+  const nSv=typeof tvvVoir==='function'&&tvvVoir()?Object.keys(P.jours||{}).filter(function(i){return Number((P.jours[i]||{}).sv)>0}).length:0;
+  const vMot=nSv?nSv+' séance'+(nSv>1?'s':'')+' vérifiée'+(nSv>1?'s':'')+' par Tradovate':'';   // plus de « trades importés » (7 novembre 2026 : « enlève la mention »)
+  const nPub=o.nPub!=null?o.nPub:posts.length, dem=P.moi?sfDemandes():[];
+  const lignes=(prive?'<span class="cm-pf-li prive">'+cmI('cadenas')+'Profil privé <em>· visible par tes abonnés acceptés</em></span>':'')
+    +(verifie||nSv?'<span class="cm-pf-li">'+cmI('verifie','ok')+'Trader vérifié'+(vMot?' <em>· '+esc(vMot)+'</em>':'')+'</span>':'')
+    +(P.ville?'<span class="cm-pf-li">'+cmI('pin')+esc(P.ville)+'</span>':'');
+  // Plus de « Trade depuis août 2026 » sous le nom (7 novembre 2026 : « enlève cette mention aussi ») ; P.depuis reste calculé.
+  const firmes=P.firmes.length?'<div class="cm-ig-f" aria-label="'+(P.moi?'Tes':'Ses')+' prop firms">'+P.firmes.map(function(f){
+    const sig=window.jdFirmeSigle?window.jdFirmeSigle(f):String(f).slice(0,2).toUpperCase(), L=fLogo(f);
+    return '<span data-tip="'+esc(f)+'"'+(L?' class="logo"':'')+'>'+(L||'<i>'+esc(sig)+'</i>')+'</span>';
+  }).join('')+'</div>':'';
+  const s=function(n,m){return n>1?m+'s':m};
+  const C=CM_COUV[(P.couv|0)%CM_COUV.length], ban=typeof psBanDe==='function'&&psBanDe(uid);
+  return {P:P,st:st,cls:ban?' ps-ban ps-'+ban:'',style:'--hc:'+C[0]+';--sc:'+C[1]+'%',
+    html:(typeof psBanX==='function'&&typeof psBanDe==='function'?psBanX(psBanDe(uid)):'')
+      +'<div class="cm-ig-top">'
+        +(live?'<span class="cm-pf-bl cm-ig-av cml-live" role="button" tabindex="0" onclick="cmlVoir(\''+esc(uid)+'\')" onkeydown="cmEntree(event)" aria-label="'+esc(P.moi?'Tu es en direct : ce que voient tes abonnés':P.nom+' est en direct : voir sa séance')+'" data-tip="'+(P.moi?'Ce que voient tes abonnés':'En direct : voir sa séance')+'">'+svBouclier(uid,P.nom,'xl')+'<i class="cml-pastille" aria-hidden="true">EN DIRECT</i>'
+          :'<span class="cm-pf-bl cm-ig-av'+(story?' story':'')+'"'+(story?' role="button" tabindex="0" onclick="sfStoryOuvrir('+iSt+')" onkeydown="cmEntree(event)" aria-label="Voir sa dernière séance" data-tip="Voir sa dernière séance"':'')+'>'+svBouclier(uid,P.nom,'xl'))
+          +(verifie||nSv?'<span class="cm-pf-ok" data-tip="'+esc('Trader vérifié'+(vMot?' : '+vMot:''))+'">'+cmI('verifie')+'</span>':'')+'</span>'
+        +'<div class="cm-ig-id">'
+          +'<div class="cm-ig-l1"><h2>'+esc(P.nom)+(typeof psSceauDe==='function'?psSceauDe(uid):'')+(st.serie>=2?'<span class="cm-serie" data-tip="'+st.serie+' séances vertes d’affilée">'+cmI('flamme')+st.serie+'</span>':'')+'</h2>'
+            +'<div class="cm-pf-act">'+(P.moi?'<button type="button" class="cm-btn cm-pf-edit" onclick="spEditer()">'+cmI('crayon')+'Modifier le profil</button>'
+                :'<button type="button" class="cm-btn c cm-pf-suivre'+(e.on?' on':' cm-dore')+'" onclick="sfSuivre(\''+esc(uid)+'\')">'+(e.on?cmI('check'):cmI('suivre'))+e.l+'</button>'
+                  +(typeof cmmAvec==='function'?'<button type="button" class="cm-btn cm-pf-msg" onclick="cmmAvec(\''+esc(uid)+'\')">'+cmI('avion')+'Message</button>':''))
+              +'<button type="button" class="cm-rond" onclick="spPartager(\''+esc(uid)+'\')" aria-label="Partager le profil" data-tip="Partager le profil">'+cmI('partage')+'</button></div></div>'
+          +'<div class="cm-ig-n">'
+            +'<button type="button" onclick="'+(o.accueil?'cmAccProfil()':'cmMurVoir()')+'"><b>'+(nPub==null||nPub<0?'–':nPub)+'</b><span>'+s(nPub,'publication')+'</span></button>'
+            +'<button type="button" onclick="'+(o.accueil&&!soc.public?'cmAccProfil()':'spListe(\''+esc(uid)+'\',\'abonnes\')')+'"><b>'+(o.abonnes===false?'–':abonnes.length)+'</b><span>'+s(abonnes.length,'abonné')+'</span></button>'
+            +'<button type="button" onclick="'+(o.accueil&&!soc.public?'cmAccProfil()':'spListe(\''+esc(uid)+'\',\'suivis\')')+'"><b>'+P.suivis.length+'</b><span>'+s(P.suivis.length,'abonnement')+'</span></button>'
+          +'</div>'
+          +'<div class="cm-ig-bio">'
+            +(typeof psTitreDe==='function'?psTitreDe(uid,'cm-ig-titre'):'')
+            +(lignes?'<div class="cm-pf-lis">'+lignes+'</div>':'')
+            +(P.bio?'<p class="cm-pf-bio">'+sfTexteHTML(P.bio)+'</p>':(P.moi?'<p class="cm-pf-bio vide">Ajoute une bio dans « Modifier le profil ».</p>':''))
+            +(typeof psCitationDe==='function'?psCitationDe(uid,'cm-ig-cit'):'')
+            +(P.tags.length?'<div class="cm-pf-tags">'+P.tags.map(function(t){return '<span>'+esc(t)+'</span>'}).join('')+'</div>':'')
+            +firmes
+          +'</div>'
+        +'</div>'
+        +'<div class="cm-pf-4s"><div class="cm-pf-4s-n"><span>4 dernières semaines</span><b>'+quatre+'</b><em>séance'+(quatre>1?'s':'')+(quatre?' · '+v4+' verte'+(v4>1?'s':''):'')+'</em></div>'+svCal4HTML(P.jours)+'</div>'
+      +'</div>'
+      +(dem.length?'<button type="button" class="cm-ig-dem" onclick="spListe(sfMoi(),\'abonnes\')">'+cmI('suivre')+'<span><b>'+cmPl(dem.length,'demande')+' d’abonnement</b> à accepter</span>'+cmI('droite')+'</button>':'')};
+}
 function spPageHTML(){
   sfIndexer(); sfConstruireStories();
   const uid=sf.profil||sfMoi(), moi=sfMoi();
@@ -108698,7 +108833,7 @@ function spPageHTML(){
   // Ses séances vérifiées (leurs trades viennent de Tradovate par la synchro : stats.jours[jour].sv) disent mieux
   // « Trader vérifié » que des trades importés — seulement pour qui a la synchro (Hichem, tvvVoir de verifiee.js).
   const nSv=typeof tvvVoir==='function'&&tvvVoir()?Object.keys(P.jours||{}).filter(function(i){return Number((P.jours[i]||{}).sv)>0}).length:0;
-  const vMot=nSv?nSv+' séance'+(nSv>1?'s':'')+' vérifiée'+(nSv>1?'s':'')+' par Tradovate':'trades importés';
+  const vMot=nSv?nSv+' séance'+(nSv>1?'s':'')+' vérifiée'+(nSv>1?'s':'')+' par Tradovate':'';
   const nPub=posts.length, dem=P.moi?sfDemandes():[];
   const ong=function(v,l,ic,n){return '<button type="button" role="tab" aria-selected="'+(tab===v)+'" class="'+(tab===v?'on':'')+'" onclick="sf.svTab=\''+v+'\';renderCommu()">'+cmI(ic)+'<span>'+l+'</span>'+(n!=null?'<em>'+n+'</em>':'')+'</button>'};
   var corps='';
@@ -108714,46 +108849,10 @@ function spPageHTML(){
   }
   else corps=(CM.murCh[uid]&&!CM.murs[uid]&&!posts.length?'<div class="cm-mur" data-carre aria-busy="true">'+[0,1,2,3,4,5,6,7].map(function(){return '<i class="sq cm-tuile-sq"></i>'}).join('')+'</div>'
     :cmMurHTML(posts,'mur:'+uid,P.moi?{t:'Partage ta première publication',s:'Ta séance et son graphique, un payout, une analyse : tout arrive ici, en mur.',b:'<button type="button" class="cm-btn cm-dore" onclick="sfComposer(true)">'+cmI('courbe')+'Partager ma séance</button>'}:{t:'Pas encore de publication',s:'Ses publications arriveront ici.'}));
-  const lignes=(prive?'<span class="cm-pf-li prive">'+cmI('cadenas')+'Profil privé <em>· visible par tes abonnés acceptés</em></span>':'')
-    +(verifie||nSv?'<span class="cm-pf-li">'+cmI('verifie','ok')+'Trader vérifié <em>· '+esc(vMot)+'</em></span>':'')
-    +(P.ville?'<span class="cm-pf-li">'+cmI('pin')+esc(P.ville)+'</span>':'')
-    +(P.depuis?'<span class="cm-pf-li">'+cmI('calendrier')+'Trade depuis '+esc(new Date(P.depuis+'T00:00:00').toLocaleDateString('fr-FR',{month:'long',year:'numeric'}))+'</span>':'');
-  const firmes=P.firmes.length?'<div class="cm-ig-f" aria-label="'+(P.moi?'Tes':'Ses')+' prop firms">'+P.firmes.map(function(f){
-    const sig=window.jdFirmeSigle?window.jdFirmeSigle(f):String(f).slice(0,2).toUpperCase(), L=fLogo(f);
-    return '<span data-tip="'+esc(f)+'"'+(L?' class="logo"':'')+'>'+(L||'<i>'+esc(sig)+'</i>')+'</span>';
-  }).join('')+'</div>':'';
-  const s=function(n,m){return n>1?m+'s':m};
-  return '<div class="cm-pf cm-ig" data-casse="non" style="--hc:'+C[0]+';--sc:'+C[1]+'%">'
+  const T=spTeteHTML(uid);
+  return '<div class="cm-pf cm-ig" data-casse="non" style="'+T.style+'">'
     +(uid!==moi?'<button type="button" class="cm-retour" onclick="sfProfilRetour()">'+cmI('gauche')+'Retour</button>':'')
-    +'<section class="cm-pf-hero cm-ig-h'+(typeof psBanDe==='function'&&psBanDe(uid)?' ps-ban ps-'+psBanDe(uid):'')+'" aria-label="Profil de '+esc(P.nom)+'">'
-      +(typeof psBanX==='function'&&typeof psBanDe==='function'?psBanX(psBanDe(uid)):'')
-      +'<div class="cm-ig-top">'
-        +(live?'<span class="cm-pf-bl cm-ig-av cml-live" role="button" tabindex="0" onclick="cmlVoir(\''+esc(uid)+'\')" onkeydown="cmEntree(event)" aria-label="'+esc(P.moi?'Tu es en direct : ce que voient tes abonnés':P.nom+' est en direct : voir sa séance')+'" data-tip="'+(P.moi?'Ce que voient tes abonnés':'En direct : voir sa séance')+'">'+svBouclier(uid,P.nom,'xl')+'<i class="cml-pastille" aria-hidden="true">EN DIRECT</i>'
-          :'<span class="cm-pf-bl cm-ig-av'+(story?' story':'')+'"'+(story?' role="button" tabindex="0" onclick="sfStoryOuvrir('+iSt+')" onkeydown="cmEntree(event)" aria-label="Voir sa dernière séance" data-tip="Voir sa dernière séance"':'')+'>'+svBouclier(uid,P.nom,'xl'))
-          +(verifie||nSv?'<span class="cm-pf-ok" data-tip="'+esc('Trader vérifié : '+vMot)+'">'+cmI('verifie')+'</span>':'')+'</span>'
-        +'<div class="cm-ig-id">'
-          +'<div class="cm-ig-l1"><h2>'+esc(P.nom)+(typeof psSceauDe==='function'?psSceauDe(uid):'')+(st.serie>=2?'<span class="cm-serie" data-tip="'+st.serie+' séances vertes d’affilée">'+cmI('flamme')+st.serie+'</span>':'')+'</h2>'
-            +'<div class="cm-pf-act">'+(P.moi?'<button type="button" class="cm-btn cm-pf-edit" onclick="spEditer()">'+cmI('crayon')+'Modifier le profil</button>'
-                :'<button type="button" class="cm-btn c cm-pf-suivre'+(e.on?' on':' cm-dore')+'" onclick="sfSuivre(\''+esc(uid)+'\')">'+(e.on?cmI('check'):cmI('suivre'))+e.l+'</button>'
-                  +(typeof cmmAvec==='function'?'<button type="button" class="cm-btn cm-pf-msg" onclick="cmmAvec(\''+esc(uid)+'\')">'+cmI('avion')+'Message</button>':''))
-              +'<button type="button" class="cm-rond" onclick="spPartager(\''+esc(uid)+'\')" aria-label="Partager le profil" data-tip="Partager le profil">'+cmI('partage')+'</button></div></div>'
-          +'<div class="cm-ig-n">'
-            +'<button type="button" onclick="cmMurVoir()"><b>'+nPub+'</b><span>'+s(nPub,'publication')+'</span></button>'
-            +'<button type="button" onclick="spListe(\''+esc(uid)+'\',\'abonnes\')"><b>'+abonnes.length+'</b><span>'+s(abonnes.length,'abonné')+'</span></button>'
-            +'<button type="button" onclick="spListe(\''+esc(uid)+'\',\'suivis\')"><b>'+P.suivis.length+'</b><span>'+s(P.suivis.length,'abonnement')+'</span></button>'
-          +'</div>'
-          +'<div class="cm-ig-bio">'
-            +(typeof psTitreDe==='function'?psTitreDe(uid,'cm-ig-titre'):'')
-            +(lignes?'<div class="cm-pf-lis">'+lignes+'</div>':'')
-            +(P.bio?'<p class="cm-pf-bio">'+sfTexteHTML(P.bio)+'</p>':(P.moi?'<p class="cm-pf-bio vide">Ajoute une bio dans « Modifier le profil ».</p>':''))
-            +(typeof psCitationDe==='function'?psCitationDe(uid,'cm-ig-cit'):'')
-            +(P.tags.length?'<div class="cm-pf-tags">'+P.tags.map(function(t){return '<span>'+esc(t)+'</span>'}).join('')+'</div>':'')
-            +firmes
-          +'</div>'
-        +'</div>'
-        +'<div class="cm-pf-4s"><div class="cm-pf-4s-n"><span>4 dernières semaines</span><b>'+quatre+'</b><em>séance'+(quatre>1?'s':'')+(quatre?' · '+v4+' verte'+(v4>1?'s':''):'')+'</em></div>'+svCal4HTML(P.jours)+'</div>'
-      +'</div>'
-      +(dem.length?'<button type="button" class="cm-ig-dem" onclick="spListe(sfMoi(),\'abonnes\')">'+cmI('suivre')+'<span><b>'+cmPl(dem.length,'demande')+' d’abonnement</b> à accepter</span>'+cmI('droite')+'</button>':'')
+    +'<section class="cm-pf-hero cm-ig-h'+T.cls+'" aria-label="Profil de '+esc(P.nom)+'">'+T.html
     +'</section>'
     +cmHlHTML(P,st,uid)
     +'<nav class="cm-rail cm-pf-tabs cm-ig-tabs" data-pil="pf" role="tablist" aria-label="Le profil"><i class="cm-pil" aria-hidden="true"></i>'
@@ -108896,10 +108995,37 @@ async function spEnregistrer(){
   spFermer(true);
   socPublier().catch(function(){});
   renderCommu();
+  if(typeof accPfRendre==='function')accPfRendre();
   sfToast('Profil mis à jour');
   if(live&&typeof cmlApresReglages==='function')cmlApresReglages(avant,live);
 }
 
+/* ── Ton profil sur l'accueil (7 novembre 2026) : la même tête que ta page de la Communauté (spTeteHTML), pour toi. Les chiffres
+   qui demandent la Communauté se lisent sans elle : tes publications (ton mur, cmMurCharger) et tes abonnés (les profils publics qui
+   te suivent, une requête) ; tant qu'ils ne sont pas lus, « – ». Lus, l'accueil se redessine (accPfRendre, accueil.js). ── */
+function cmAccAbonnes(){
+  var moi=sfMoi();if(!moi)return false;
+  if(soc.public)return spAbonnes(moi);
+  if(CM.accAbo&&CM.accAbo.uid===moi)return CM.accAbo.l;
+  var F=window.fbFns;
+  if(!CM.accAboCh&&F&&F.where&&window.fbDb){CM.accAboCh=1;
+    F.getDocs(F.query(F.collection(window.fbDb,'public'),F.where('suivis','array-contains',moi))).then(function(sn){
+      var P=socProfil(),ok=P.prive?(P.autorises||[]):null,l=[];
+      sn.forEach(function(x){if(x.id!==moi&&(!ok||ok.indexOf(x.id)>=0))l.push(x.id)});
+      CM.accAbo={uid:moi,l:l};CM.accAboCh=0;if(typeof accPfRendre==='function')accPfRendre();
+    }).catch(function(){CM.accAboCh=0;CM.accAbo={uid:moi,l:[]}});
+  }
+  return false;
+}
+function cmAccueilProfil(){
+  var moi=sfMoi();if(!moi||typeof spTeteHTML!=='function')return null;
+  sfIndexer();sfConstruireStories();
+  if(!CM.murs[moi]&&!CM.murCh[moi])Promise.resolve(cmMurCharger(moi)).then(function(){if(typeof accPfRendre==='function')accPfRendre()});
+  var nPub=CM.murs[moi]?null:(soc.posts?null:-1);
+  return spTeteHTML(moi,{accueil:true,abonnes:cmAccAbonnes(),nPub:nPub});
+}
+// Un chiffre de l'accueil mène à ton profil de la Communauté.
+function cmAccProfil(){if(typeof switchView==='function'&&currentView!=='commu')switchView('commu');sf.profil=null;sf.svTab='apercu';soc.onglet='profil';renderCommu();window.scrollTo({top:0,behavior:'auto'})}
 /* spDonnees (index.html) prend les publications du fil ; une fois le mur du membre lu, toutes les siennes. */
 (function(){
   var base=spDonnees;

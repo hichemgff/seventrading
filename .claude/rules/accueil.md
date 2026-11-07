@@ -10,6 +10,33 @@ Note déplacée de CLAUDE.md le 26 octobre 2026, telle quelle. Elle se charge se
 
 ### L'accueil (`outils/accueil/accueil.js` et `accueil.css`)
 
+**Ton profil de la Communauté en tête (7 novembre 2026, en ligne : la « version 1 », le voile sur toute la bannière ; la version B, l'ombre seulement derrière le texte, abandonnée — « j'aime pas du tout »)** — demande de l'utilisateur : « mon profil dans Communauté doit
+apparaître à la place de ça [le bandeau « Bonjour »], comme ça quand les gens modifient leur profil dans Communauté ils peuvent voir les
+changements également sur leur tableau de bord ; par contre tu me mixes ça avec le P&L et la phrase de motivation ainsi que le bouton
+Mode Trading ». `accPfRendre` (appelé par `renderHome`) pose `#home-pf` (`.cm.cm-pf.cm-ig.hp`, les styles de la Communauté) juste avant
+le bandeau d'avant, qui reste dans la page, caché (`.home-hero.hp-vide`) : **la tête de ton profil** (`cmAccueilProfil` → `spTeteHTML`
+de `communaute/fil.js`, la même fonction que la page du profil : ta photo et sa story ou ton direct, ton nom et ton sceau du Pass, ta
+série, « Modifier le profil » — la feuille de la Communauté, `spEditer` ; enregistré, l'accueil suit —, partager, tes publications,
+abonnés et abonnements — un clic mène à ton profil de la Communauté, `cmAccProfil` —, ton titre, vérifié, ville, ta
+bio, ta citation, tes tags, tes prop firms, tes 4 dernières semaines, ta bannière du Pass), puis sous un filet, **à gauche la date, la
+phrase du jour et « Mode Trading », à droite le bénéfice net** et ses repères — ces éléments-là sont ceux du bandeau d'avant, déplacés
+une fois dans la carte (mêmes identifiants : `a2Phrase`, `homeNetRendre`, `mtOuvrir` les retrouvent). « Bonjour, X » n'est plus en vue
+(`#home-hello` reste, caché). Hors de la Communauté, deux chiffres se lisent à part : tes publications (`cmMurCharger`) et tes abonnés
+(`cmAccAbonnes` : `public` où `suivis` contient ton uid ; un profil privé, ses abonnés acceptés seulement) — « – » tant qu'ils ne sont
+pas lus. En Swing, la carte se cache comme le bandeau d'avant. Sans membre connecté (aucun uid), le bandeau d'avant reste. **La version de base est gardée** (« garde en mémoire la version de base au cas où je veux revenir à avant ») : le bandeau « Bonjour » reste dans la page, caché ; `ACC_PROFIL_TETE = false` (`accueil.js`) le rend tel quel. Dans git, `main` juste avant la carte du profil : `0702dd6`. Test :
+`accueil.mjs` (bloc « Ton profil de la Communauté en tête »). **Plus de plaques : la bannière s'assombrit sous le texte** (même jour, après plusieurs essais de plaques de verre — encadrées
+« comme le bouton Mode Trading », puis en verre liquide de plus en plus transparent — : « supprime les plaques et assombris la bannière ;
+selon les bannières, des fois tu devras faire l'inverse, pour que les textes ressortent bien ») : un voile noir réglé bannière par
+bannière (`--hp-voile` dans `accueil.css` : fort sur les bannières à motif — labyrinthe, méandre, pourpre, bougies, Égée —, moyen sur
+les claires — or, aurore, aube, marbre, Olympe, sable, Minotaure —, léger sur les sombres — nuit, ardoise), **éclairci d'un quart** une fois en ligne (« t'as un peu trop assombri ») ; dans la Communauté,
+l'en-tête du profil a déjà le sien (pass.css, `#view-commu`). **Ta photo garde le contour du Pass que tu portes** (« pourquoi y'a pas
+le contour que j'ai mis dans Communauté ? ») : sur l'accueil, `spTeteHTML(…, {accueil:true})` ne pose pas l'anneau de ta story, qui
+cachait le cadre (pass.css : dans l'anneau d'une story, le cadre se tait). **Le haut de la carte est à la hauteur du menu** (« le menu et la section mon profil doivent être alignés ») : au-delà de
+1 200 px, la page de l'accueil commence à 12 px sous la bande défilante, comme le menu qui flotte (`accueil.css`, `:has(>#home-pf)` ;
+ni en Swing, ni le menu fermé). **Validé et en ligne** (« on garde la version 1 et on la déploie ») : la mise en
+page (le profil en haut, la journée et le net dessous), « Bonjour » retiré, les chiffres qui mènent au profil.
+
+
 La bascule Scalping · Swing est dans la barre du haut (`#jdm`) ; en mode Swing, le cockpit swing (`#sw`) remplace le bandeau et
 `#acc2` (voir « Les deux modes : Scalping et Swing »). Ce qui suit est l'accueil du mode Scalping, inchangé.
 Le bandeau « Bonjour » (`.home-hero` : salut, date, bénéfice net global, « Voir autrement » /

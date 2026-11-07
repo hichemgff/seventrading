@@ -188,6 +188,38 @@ await p.evaluate(()=>{const d=getUserData();window.__sv=JSON.stringify(d);d.acco
 const v=await p.evaluate(()=>({tr:!!document.querySelector('.a2-tresor .a2-vide'),ent:!document.querySelector('.a2-taux'),se:!!document.querySelector('.a2-seances .a2-vide')}));
 ok(v.tr&&v.ent&&v.se,'compte neuf : trésor et séances vides expliqués, pas de taux');
 await p.evaluate(()=>{userDataCache=JSON.parse(window.__sv);renderHome()});
+// ══════════ Ton profil de la Communauté en tête (7 novembre 2026) ══════════
+// Connecté (un membre de la Communauté) : la tête de ton profil remplace le bandeau « Bonjour » — ta photo, ton nom, tes chiffres, ta
+// bio, tes tags, tes prop firms, tes 4 dernières semaines —, et dans la même carte la date, la phrase du jour, « Mode Trading » et le
+// bénéfice net. Modifier le profil (la feuille de la Communauté) : l'accueil suit. En Swing, le cockpit prend sa place.
+await p.evaluate(()=>{currentUser=Object.assign(currentUser||{},{uid:'moi',email:'membre@exemple.com'});const d=getUserData();
+  d.social=Object.assign({},d.social,{pseudo:'Hichem',visible:true,bio:'Trading saved my life',ville:'Nice',tags:['Scalping','NQ'],couv:2});renderHome()});
+await p.waitForTimeout(500);
+const pf=await p.evaluate(()=>{const z=document.getElementById('home-pf');if(!z)return null;const h=document.querySelector('#view-home .home-hero');
+  return {vieux:getComputedStyle(h).display,nom:z.querySelector('.cm-ig-l1 h2').childNodes[0].textContent,n:[...z.querySelectorAll('.cm-ig-n span')].map(x=>x.textContent).join('|'),
+    bio:(z.querySelector('.cm-pf-bio')||{}).textContent,tags:[...z.querySelectorAll('.cm-pf-tags span')].map(x=>x.textContent).join(','),ville:/Nice/.test(z.textContent),
+    firmes:z.querySelectorAll('.cm-ig-f>span').length,s4:!!z.querySelector('.cm-pf-4s .cm-c4, .cm-pf-4s'),edit:!!z.querySelector('.cm-pf-edit'),
+    jour:['home-date','home-quote','mt-lance'].every(i=>!!z.querySelector('.hp-jour #'+i)),net:!!z.querySelector('.hp-net #h-net-global'),
+    q:(document.getElementById('home-quote')||{}).textContent.length,haut:Math.round(z.getBoundingClientRect().top)<300,av:!!z.querySelector('.cm-ig-av .cm-ro.xl')}});
+ok(pf&&pf.vieux==='none'&&pf.nom==='Hichem'&&pf.av&&/publication\|abonné\|abonnement/.test(pf.n)&&pf.bio==='Trading saved my life'&&pf.tags==='Scalping,NQ'&&pf.ville&&pf.firmes>0&&pf.s4&&pf.edit,
+  'connecté : la tête de ton profil de la Communauté remplace le bandeau (« '+(pf&&pf.nom)+' », '+(pf&&pf.n)+', '+(pf&&pf.firmes)+' prop firms, 4 dernières semaines, « Modifier le profil »)');
+ok(pf&&pf.jour&&pf.net&&pf.q>10,'dans la même carte : la date, la phrase du jour, « Mode Trading » et le bénéfice net');
+let pm2=await per('Ce mois');
+ok(pm2.on==='Ce mois'&&/Bénéfice net · /.test(pm2.lbl),'le sélecteur du net marche toujours dans la carte du profil ('+pm2.lbl+')');
+await per('Depuis le début');
+// Modifier le profil depuis l'accueil : la feuille de la Communauté ; enregistré, l'accueil suit.
+await p.click('#home-pf .cm-pf-edit');await p.waitForTimeout(400);
+const fe=await p.evaluate(()=>!!document.getElementById('sp-bio'));
+await p.fill('#sp-bio','Discipline avant tout');
+await p.evaluate(()=>{const b=[...document.querySelectorAll('#sf-prof button')].find(x=>/Enregistrer/.test(x.textContent));if(b)b.click()});await p.waitForTimeout(600);
+const bio2=await p.evaluate(()=>({b:(document.querySelector('#home-pf .cm-pf-bio')||{}).textContent,s:getUserData().social.bio}));
+ok(fe&&bio2.s==='Discipline avant tout'&&bio2.b==='Discipline avant tout','« Modifier le profil » depuis l’accueil : la feuille de la Communauté, et l’accueil suit (« '+bio2.b+' »)');
+const rien=await p.evaluate(()=>{const z=document.getElementById('home-pf'),r=[];z.querySelectorAll('*').forEach(e=>{const b=e.getBoundingClientRect(),q=z.getBoundingClientRect();if(b.width&&(b.right>q.right+1||b.left<q.left-1))r.push(e.className&&e.className.baseVal==null?e.className:e.tagName)});return [...new Set(r)].slice(0,5)});
+ok(!rien.length,'rien ne déborde de la carte du profil'+(rien.length?' : '+rien.join(', '):''));
+await p.screenshot({path:S+'shots/accueil_profil_'+W+'.png'});
+// En Swing, le cockpit prend la place (la carte du profil se cache comme le bandeau d'avant).
+const sw=await p.evaluate(()=>{document.documentElement.classList.add('jd-swing');const v=getComputedStyle(document.getElementById('home-pf')).display;document.documentElement.classList.remove('jd-swing');return v});
+ok(sw==='none','en Swing, la carte du profil se cache');
 ok(!natives.length,'aucune fenêtre native');
 ok(!errs.length,'aucune erreur '+errs.slice(0,3).join(' ; '));
 await fin();
