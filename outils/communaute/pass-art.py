@@ -281,7 +281,7 @@ def main():
                 k = e.get('k', 0)
                 url = o['primaryImage'] if k == 0 else o['additionalImages'][k - 1]
                 info = {'musee': 'The Metropolitan Museum of Art', 'court': 'The Met', 'numero': o.get('accessionNumber'), 'objet': o['objectID'],
-                        'titre_source': o.get('title'), 'date_source': o.get('objectDate'), 'licence': 'CC0 1.0 (Open Access, domaine public)',
+                        'titre_source': o.get('title') or o.get('objectName'), 'date_source': o.get('objectDate'), 'licence': 'CC0 1.0 (Open Access, domaine public)',
                         'lien': o.get('objectURL'), 'image': url}
             elif e['source'] == 'commons':
                 c = commons(e['fichier'])

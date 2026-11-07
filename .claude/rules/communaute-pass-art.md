@@ -119,15 +119,27 @@ L'agent des profils de la Communauté l'appelle s'il existe (`typeof psArtVitrin
 
 Voir le compte du registre (`node -e` sur `pass-art/registre.json`, ou le test `passart.mjs` qui l'écrit par famille). À la livraison
 du 7 novembre 2026 : **57 cartes** ont leur œuvre (et 6 bannières) — Olympiens 13 sur 13 (Arès depuis la suite du
-même jour : une tête de Mars, l'Arès des Romains, fragment de relief en marbre du Met, légendée telle quelle), Créatures 16 sur 37 (le Minotaure, Méduse, les Gorgones, l'Hydre, Cerbère, la Chimère, Pégase, le Sphinx, Polyphème,
-Typhon, les Sirènes, les Centaures, les Satyres, le lion de Némée, Géryon, les Griffons), Héros et mortels 11 sur 50 (Héraclès, Persée,
+même jour : une tête de Mars, l'Arès des Romains, fragment de relief en marbre du Met, légendée telle quelle), Créatures 25 sur 37 (le Minotaure, Méduse, les Gorgones, l'Hydre, Cerbère, la Chimère, Pégase, le Sphinx, Polyphème,
+Typhon, les Sirènes, les Centaures, les Satyres, le lion de Némée, Géryon, les Griffons, puis — suite du même jour — le sanglier
+d'Érymanthe et le taureau de Crète portés par Héraclès, Ladon sur l'hydrie du peintre des Hespérides, les oiseaux du Stymphale
+(British Museum B 163), le dragon de Colchide — le « Jason » de Turner —, Python et le sanglier de Calydon sur des plaquettes de bronze
+de la Renaissance, les juments de Diomède sur un pion d'ivoire de 1150, la biche de Cérynie gravée par Aldegrever ; Scylla — un kylix
+d'argent doré du Met, illisible en or sur noir — et Chiron — le reflet du vernis — essayés puis écartés), Héros et mortels 11 sur 50 (Héraclès, Persée,
 Thésée, Jason, Achille, Ulysse, Pénélope, Bellérophon, Orphée, Ajax, Laocoon), Autres divinités 9 sur 30 (Perséphone, Hécate, Tyché, Niké,
 Pan, Asclépios, puis Triton — un camée de sardonyx —, les Muses — le sarcophage de leur concours avec les Sirènes — et les Charites — un
 miroir de bronze doré), Titans 8 sur 21 (Prométhée, Atlas, Éos, puis Cronos et Rhéa — la péliké où elle lui tend la pierre emmaillotée —,
 Séléné — le sarcophage d'Endymion —, Léto — son nom inscrit sur un cratère — et Hélios — son nom écrit autour du soleil sur un lécythe à
 fond blanc), Divinités primordiales 4 sur 14 (Éros, puis Nyx — sur le lécythe d'Hélios, que le Met nomme — et Héméra et Éther, une même
-image : l'eau-forte d'Ottley que le Met titre « la Nuit et ses enfants Aither et Hemera » ; Gaïa, l'emblème, reste en médaille), Lieux 1 (Delphes : un trépied de bronze,
-l'emblème de l'oracle, légendé tel quel), Objets 2 (la foudre, le caducée), Légendes du trading 7 sur 53 (Jesse Livermore, photographie de
+image : l'eau-forte d'Ottley que le Met titre « la Nuit et ses enfants Aither et Hemera » ; Gaïa, l'emblème, reste en médaille), Lieux 14 sur 32 (Delphes : un trépied de bronze,
+l'emblème de l'oracle, légendé tel quel ; puis le Labyrinthe — une pièce d'argent de Cnossos qui le porte avec « ΚΝΩΣΙΩΝ », l'emblème —,
+Cnossos — une double hache minoenne —, Éleusis — le grand relief, Triptolème —, Épidaure — un fragment de sa tholos —, le Styx et les
+Enfers — les deux rives du Patinir du Prado —, le jardin des Hespérides — l'hydrie —, et des vues anciennes qui nomment le lieu :
+l'Acropole — le Parthénon de Church —, Mycènes — la porte des Lions chez Schliemann —, les Colonnes d'Héraclès — le rocher de Gibraltar
+vers 1885 —, l'Olympe — Edward Lear —, la mer Égée — Church —, l'Atlantide — la carte de Kircher, 1678), Objets 12 sur 29 (la foudre, le caducée, puis la Toison d'or — l'emblème :
+Phrixos sur le bélier, relief de Mélos —, un casque corinthien pour celui d'Hadès, la lyre d'Apollon, la double corne d'abondance d'un
+octodrachme d'or, le trident de Poséidon sur un tétradrachme, une bague d'or grecque pour l'anneau de Gygès, la pomme sur une plaquette
+du Jugement de Pâris, le cheval de Troie du pithos de Mykonos, les ailes de Dédale — dessin de Wagenschön —, l'outre d'Éole — gravure
+d'après Tibaldi ; chacun légendé tel qu'il est), Légendes du trading 7 sur 53 (Jesse Livermore, photographie de
 presse vers 1923, puis, à la suite du même jour, de vraies photographies du domaine public que la source nomme : John Pierpont Morgan par
 Steichen en 1903, Hetty Green en 1897, Keynes en 1929, Benjamin Graham en 1950, Paul Volcker au Bureau ovale en 1981, Muriel Siebert dans
 une publicité de sa maison de courtage des années 1970 ; les vivants, Dow et Bachelier — leur seule photo libre est trop petite — et

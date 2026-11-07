@@ -2220,6 +2220,506 @@
    "fx": 50,
    "fy": 26,
    "gamma": 0.9
+  },
+  {
+   "id": "toison",
+   "source": "met",
+   "oid": 248690,
+   "k": 0,
+   "crop": [
+    0.13,
+    0.0,
+    0.87,
+    0.985
+   ],
+   "tol": 0.12,
+   "sat": 0.2,
+   "titre": "Relief de Mélos en terre cuite : Phrixos sur le bélier à la toison d’or",
+   "fx": 55,
+   "fy": 45
+  },
+  {
+   "id": "sanglier",
+   "source": "met",
+   "oid": 248739,
+   "k": 0,
+   "crop": "auto",
+   "titre": "Relief de marbre : Héraclès porte le sanglier d’Érymanthe",
+   "date_fr": "27 av. J.-C. – 68 apr. J.-C.",
+   "fx": 50,
+   "fy": 25
+  },
+  {
+   "id": "taureau-crete",
+   "source": "met",
+   "oid": 254364,
+   "k": 0,
+   "crop": [
+    0.3,
+    0.26,
+    0.66,
+    0.74
+   ],
+   "vig": 0.5,
+   "titre": "Amphore à col à figures noires : Héraclès et le taureau",
+   "fx": 50,
+   "fy": 45
+  },
+  {
+   "id": "python",
+   "source": "met",
+   "oid": 195442,
+   "k": 0,
+   "crop": "auto",
+   "titre": "Plaquette de bronze italienne : Apollon vainqueur du serpent Python",
+   "fx": 50,
+   "fy": 45
+  },
+  {
+   "id": "juments",
+   "source": "met",
+   "oid": 463705,
+   "k": 0,
+   "crop": "auto",
+   "tol": 0.1,
+   "titre": "Pion de jeu en ivoire d’éléphant : Héraclès jette Diomède à ses juments mangeuses d’hommes",
+   "fx": 55,
+   "fy": 40
+  },
+  {
+   "id": "biche",
+   "source": "met",
+   "oid": 428687,
+   "k": 0,
+   "crop": [
+    0.04,
+    0.1,
+    0.96,
+    0.84
+   ],
+   "fond": "non",
+   "vig": 0.6,
+   "gamma": 1.45,
+   "q": 58,
+   "titre": "Heinrich Aldegrever, « Héraclès et la biche », gravure de la suite des Travaux d’Héraclès",
+   "fx": 50,
+   "fy": 40
+  },
+  {
+   "id": "sanglier-calydon",
+   "source": "met",
+   "oid": 460471,
+   "k": 0,
+   "crop": "auto",
+   "tol": 0.12,
+   "titre": "Plaquette de bronze italienne du Pseudo-Melioli : Méléagre chasse le sanglier",
+   "date_fr": "modèle du début du 16e siècle",
+   "fx": 55,
+   "fy": 55
+  },
+  {
+   "id": "stymphale",
+   "source": "commons",
+   "fichier": "Herakles Stymphalian BM B163.jpg",
+   "musee": "British Museum, Londres (photo : Jastrow, domaine public)",
+   "court": "British Museum",
+   "numero": "1843,1103.40 (B 163)",
+   "date_fr": "vers 540 av. J.-C.",
+   "crop": [
+    0.1,
+    0.02,
+    0.74,
+    1.0
+   ],
+   "fond": "non",
+   "vig": 0.45,
+   "titre": "Amphore attique à figures noires : Héraclès abat à la fronde les oiseaux du lac Stymphale",
+   "fx": 50,
+   "fy": 40
+  },
+  {
+   "id": "ladon",
+   "source": "met",
+   "oid": 251467,
+   "k": 0,
+   "crop": [
+    0.45,
+    0.33,
+    0.67,
+    0.68
+   ],
+   "vig": 0.4,
+   "titre": "Hydrie du peintre des Hespérides : le serpent enroulé autour de l’arbre aux pommes d’or",
+   "fx": 50,
+   "fy": 40
+  },
+  {
+   "id": "hesperides",
+   "source": "met",
+   "oid": 251467,
+   "k": 0,
+   "crop": [
+    0.22,
+    0.3,
+    0.8,
+    0.72
+   ],
+   "vig": 0.3,
+   "titre": "Hydrie du peintre des Hespérides : Héraclès au jardin des Hespérides, l’arbre aux pommes d’or et son serpent",
+   "fx": 50,
+   "fy": 45
+  },
+  {
+   "id": "dragon-colchide",
+   "source": "met",
+   "oid": 382911,
+   "k": 0,
+   "crop": [
+    0.38,
+    0.18,
+    0.68,
+    0.75
+   ],
+   "fond": "non",
+   "vig": 0.35,
+   "titre": "J. M. W. Turner, « Jason », planche du Liber Studiorum : Jason s’avance vers le dragon",
+   "date_fr": "1807",
+   "fx": 45,
+   "fy": 40,
+   "q": 62
+  },
+  {
+   "id": "casque-hades",
+   "source": "met",
+   "oid": 256133,
+   "k": 0,
+   "crop": "auto",
+   "titre": "Casque corinthien en bronze",
+   "fx": 50,
+   "fy": 45
+  },
+  {
+   "id": "lyre",
+   "source": "met",
+   "oid": 254795,
+   "k": 0,
+   "crop": [
+    0.36,
+    0.3,
+    0.66,
+    0.7
+   ],
+   "vig": 0.4,
+   "titre": "Lécythe à figures rouges du peintre de Nikon : Apollon et sa lyre",
+   "fx": 55,
+   "fy": 35
+  },
+  {
+   "id": "corne",
+   "source": "met",
+   "oid": 253074,
+   "k": 1,
+   "crop": "auto",
+   "titre": "Octodrachme d’or de Ptolémée II : la double corne d’abondance",
+   "fx": 50,
+   "fy": 45
+  },
+  {
+   "id": "trident",
+   "source": "met",
+   "oid": 255258,
+   "k": 1,
+   "crop": "auto",
+   "titre": "Tétradrachme d’argent de Démétrios Poliorcète : Poséidon appuyé sur son trident",
+   "fx": 50,
+   "fy": 40
+  },
+  {
+   "id": "anneau-gyges",
+   "source": "met",
+   "oid": 246046,
+   "k": 0,
+   "crop": "auto",
+   "tol": 0.12,
+   "titre": "Bague en or grecque",
+   "fx": 50,
+   "fy": 50
+  },
+  {
+   "id": "pomme-discorde",
+   "source": "met",
+   "oid": 207607,
+   "k": 0,
+   "crop": "auto",
+   "titre": "Plaquette de bronze du Maître IO. F. F. : le Jugement de Pâris, la pomme tendue aux trois déesses",
+   "fx": 35,
+   "fy": 50
+  },
+  {
+   "id": "cheval-troie",
+   "source": "commons",
+   "fichier": "Mykonos Pithos 2240 (Trojan Horse detail).jpg",
+   "musee": "Musée archéologique de Mykonos (photo : AbelDionis, CC0)",
+   "court": "Musée de Mykonos",
+   "numero": "2240",
+   "date_fr": "vers 670 av. J.-C.",
+   "crop": [
+    0.29,
+    0.02,
+    0.96,
+    0.98
+   ],
+   "fond": "non",
+   "vig": 0.45,
+   "titre": "Le pithos de Mykonos, jarre à reliefs : le cheval de Troie sur ses roues, des guerriers à ses fenêtres",
+   "fx": 60,
+   "fy": 40
+  },
+  {
+   "id": "ailes",
+   "source": "met",
+   "oid": 371214,
+   "k": 0,
+   "crop": [
+    0.3,
+    0.08,
+    0.95,
+    0.95
+   ],
+   "fond": "non",
+   "vig": 0.5,
+   "gamma": 1.4,
+   "titre": "Franz Xaver Wagenschön, « Dédale façonne en cire les ailes d’Icare », dessin",
+   "fx": 55,
+   "fy": 40
+  },
+  {
+   "id": "outre",
+   "source": "met",
+   "oid": 818319,
+   "k": 0,
+   "crop": [
+    0.11,
+    0.36,
+    0.89,
+    0.86
+   ],
+   "fond": "non",
+   "vig": 0.65,
+   "gamma": 1.6,
+   "lo": 2,
+   "hi": 99,
+   "q": 55,
+   "titre": "Bartolomeo Crivellari d’après Pellegrino Tibaldi : les compagnons d’Ulysse emportent l’outre où Éole a enfermé les vents",
+   "date_fr": "1756",
+   "fx": 45,
+   "fy": 50
+  },
+  {
+   "id": "labyrinthe",
+   "source": "met",
+   "oid": 247159,
+   "k": 1,
+   "crop": "auto",
+   "tol": 0.15,
+   "titre": "Pièce d’argent de Cnossos : le Labyrinthe, et le nom de la cité, « ΚΝΩΣΙΩΝ »",
+   "fx": 50,
+   "fy": 45
+  },
+  {
+   "id": "cnossos",
+   "source": "met",
+   "oid": 253597,
+   "k": 0,
+   "crop": "auto",
+   "tol": 0.13,
+   "sat": 0.2,
+   "titre": "Double hache minoenne en bronze (labrys), le symbole sacré de la Crète de Minos",
+   "fx": 50,
+   "fy": 30
+  },
+  {
+   "id": "eleusis",
+   "source": "met",
+   "oid": 248899,
+   "k": 0,
+   "crop": [
+    0.3,
+    0.02,
+    0.7,
+    0.56
+   ],
+   "fond": "non",
+   "vig": 0.45,
+   "titre": "Le grand relief d’Éleusis (copie romaine) : Triptolème entre Déméter et Perséphone",
+   "fx": 50,
+   "fy": 30,
+   "q": 64
+  },
+  {
+   "id": "epidaure",
+   "source": "met",
+   "oid": 248468,
+   "k": 0,
+   "crop": "auto",
+   "titre": "Fragment de marbre sculpté de la tholos du sanctuaire d’Asclépios à Épidaure",
+   "fx": 50,
+   "fy": 50
+  },
+  {
+   "id": "styx",
+   "source": "commons",
+   "fichier": "Crossing the River Styx.jpg",
+   "musee": "Musée du Prado, Madrid (domaine public)",
+   "court": "Musée du Prado",
+   "numero": "P001616",
+   "date_fr": "vers 1520–1524",
+   "crop": [
+    0.27,
+    0.0,
+    0.73,
+    1.0
+   ],
+   "fond": "non",
+   "vig": 0.35,
+   "titre": "Joachim Patinir, « Charon traversant le Styx », huile sur bois",
+   "fx": 50,
+   "fy": 60
+  },
+  {
+   "id": "enfers",
+   "source": "commons",
+   "fichier": "Crossing the River Styx.jpg",
+   "musee": "Musée du Prado, Madrid (domaine public)",
+   "court": "Musée du Prado",
+   "numero": "P001616",
+   "date_fr": "vers 1520–1524",
+   "crop": [
+    0.54,
+    0.0,
+    1.0,
+    1.0
+   ],
+   "fond": "non",
+   "vig": 0.35,
+   "titre": "Joachim Patinir, « Charon traversant le Styx » : la rive des Enfers et sa porte",
+   "fx": 60,
+   "fy": 50
+  },
+  {
+   "id": "atlantide",
+   "source": "commons",
+   "fichier": "Atlantis Kircher Mundus subterraneus 1678.jpg",
+   "musee": "Wikimedia Commons : gravure du « Mundus subterraneus » d’Athanasius Kircher, édition de 1678 (domaine public)",
+   "court": "Wikimedia Commons",
+   "numero": "",
+   "date_fr": "1678",
+   "crop": [
+    0.28,
+    0.02,
+    0.78,
+    0.98
+   ],
+   "fond": "non",
+   "vig": 0.55,
+   "gamma": 1.4,
+   "titre": "Athanasius Kircher, « Situs Insulae Atlantidis », la carte de l’Atlantide d’après Platon (le sud en haut)",
+   "fx": 50,
+   "fy": 50
+  },
+  {
+   "id": "acropole",
+   "source": "met",
+   "oid": 10482,
+   "k": 0,
+   "crop": [
+    0.24,
+    0.1,
+    0.64,
+    0.75
+   ],
+   "fond": "non",
+   "vig": 0.3,
+   "lo": 2,
+   "hi": 99.5,
+   "titre": "Frederic Edwin Church, « Le Parthénon », huile sur toile",
+   "fx": 50,
+   "fy": 35
+  },
+  {
+   "id": "mycenes",
+   "source": "met",
+   "oid": 912406,
+   "k": 2,
+   "crop": [
+    0.26,
+    0.05,
+    0.72,
+    0.92
+   ],
+   "fond": "non",
+   "vig": 0.3,
+   "titre": "La porte des Lions de Mycènes, gravure du « Mycènes » d’Heinrich Schliemann",
+   "fx": 50,
+   "fy": 35
+  },
+  {
+   "id": "colonnes",
+   "source": "met",
+   "oid": 263841,
+   "k": 0,
+   "crop": [
+    0.05,
+    0.25,
+    0.55,
+    0.85
+   ],
+   "fond": "non",
+   "vig": 0.35,
+   "titre": "Le rocher de Gibraltar, l’une des Colonnes d’Héraclès, photographie",
+   "date_fr": "années 1880–1890",
+   "fx": 50,
+   "fy": 50
+  },
+  {
+   "id": "olympe",
+   "source": "met",
+   "oid": 355390,
+   "k": 0,
+   "crop": [
+    0.43,
+    0.02,
+    0.77,
+    0.98
+   ],
+   "fond": "non",
+   "vig": 0.35,
+   "lo": 2,
+   "hi": 99.5,
+   "gamma": 1.15,
+   "clarte": 60,
+   "titre": "Edward Lear, « Le mont Olympe vu de Larissa, Thessalie », dessin",
+   "fx": 50,
+   "fy": 40
+  },
+  {
+   "id": "egee-mer",
+   "source": "met",
+   "oid": 10480,
+   "k": 0,
+   "crop": [
+    0.52,
+    0.0,
+    0.99,
+    1.0
+   ],
+   "fond": "non",
+   "vig": 0.3,
+   "lo": 1,
+   "hi": 99.8,
+   "titre": "Frederic Edwin Church, « La mer Égée », huile sur toile",
+   "fx": 50,
+   "fy": 40
   }
  ]
 }
