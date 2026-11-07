@@ -1386,6 +1386,710 @@
    "titre": "La tulipe « Semper Augustus », aquarelle du 17e siècle",
    "date": "17e siècle",
    "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "12.229.20",
+   "objet": 248690,
+   "titre_source": "Terracotta plaque",
+   "date_source": "ca. 450 BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/248690",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP2035.jpg",
+   "id": "toison",
+   "cartes": [
+    "toison"
+   ],
+   "fichiers": [
+    "pass-art/toison.webp",
+    "pass-art/toison-p.webp"
+   ],
+   "titre": "Relief de Mélos en terre cuite : Phrixos sur le bélier à la toison d’or",
+   "date": "vers 450 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "13.60",
+   "objet": 248739,
+   "titre_source": "Marble relief with Herakles carrying the Erymanthian Boar",
+   "date_source": "27 BCE–68 CE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/248739",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP118125.jpg",
+   "id": "sanglier",
+   "cartes": [
+    "sanglier"
+   ],
+   "fichiers": [
+    "pass-art/sanglier.webp",
+    "pass-art/sanglier-p.webp"
+   ],
+   "titre": "Relief de marbre : Héraclès porte le sanglier d’Érymanthe",
+   "date": "27 av. J.-C. – 68 apr. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "41.162.193",
+   "objet": 254364,
+   "titre_source": "Terracotta neck-amphora (jar) with Herakles and a bull",
+   "date_source": "ca. 520–510 BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/254364",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP103204.jpg",
+   "id": "taureau-crete",
+   "cartes": [
+    "taureau-crete"
+   ],
+   "fichiers": [
+    "pass-art/taureau-crete.webp",
+    "pass-art/taureau-crete-p.webp"
+   ],
+   "titre": "Amphore à col à figures noires : Héraclès et le taureau",
+   "date": "vers 520–510 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "26.14.10",
+   "objet": 195442,
+   "titre_source": "Apollo and the Serpent Python",
+   "date_source": "16th century",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/195442",
+   "image": "https://images.metmuseum.org/CRDImages/es/original/62660.jpg",
+   "id": "python",
+   "cartes": [
+    "python"
+   ],
+   "fichiers": [
+    "pass-art/python.webp",
+    "pass-art/python-p.webp"
+   ],
+   "titre": "Plaquette de bronze italienne : Apollon vainqueur du serpent Python",
+   "date": "16e siècle",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "16.106",
+   "objet": 463705,
+   "titre_source": "Game Piece with Hercules Throwing Diomedes to His Man-Eating Horses",
+   "date_source": "ca. 1150",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/463705",
+   "image": "https://images.metmuseum.org/CRDImages/md/original/sf16-106s1.jpg",
+   "id": "juments",
+   "cartes": [
+    "juments"
+   ],
+   "fichiers": [
+    "pass-art/juments.webp",
+    "pass-art/juments-p.webp"
+   ],
+   "titre": "Pion de jeu en ivoire d’éléphant : Héraclès jette Diomède à ses juments mangeuses d’hommes",
+   "date": "vers 1150",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "41.1.123",
+   "objet": 428687,
+   "titre_source": "Hercules and the Hind, from The Labors of Hercules",
+   "date_source": "1550",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/428687",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP836673.jpg",
+   "id": "biche",
+   "cartes": [
+    "biche"
+   ],
+   "fichiers": [
+    "pass-art/biche.webp",
+    "pass-art/biche-p.webp"
+   ],
+   "titre": "Heinrich Aldegrever, « Héraclès et la biche », gravure de la suite des Travaux d’Héraclès",
+   "date": "1550",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "1975.1.1327",
+   "objet": 460471,
+   "titre_source": "Meleager Hunting the Boar",
+   "date_source": "model early 16th century (possibly cast 17th century)",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/460471",
+   "image": "https://images.metmuseum.org/CRDImages/rl/original/1327r.jpg",
+   "id": "sanglier-calydon",
+   "cartes": [
+    "sanglier-calydon"
+   ],
+   "fichiers": [
+    "pass-art/sanglier-calydon.webp",
+    "pass-art/sanglier-calydon-p.webp"
+   ],
+   "titre": "Plaquette de bronze italienne du Pseudo-Melioli : Méléagre chasse le sanglier",
+   "date": "modèle du début du 16e siècle",
+   "sujet": ""
+  },
+  {
+   "musee": "British Museum, Londres (photo : Jastrow, domaine public)",
+   "court": "British Museum",
+   "numero": "1843,1103.40 (B 163)",
+   "titre_source": "Herakles Stymphalian BM B163.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Herakles_Stymphalian_BM_B163.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Herakles_Stymphalian_BM_B163.jpg/1280px-Herakles_Stymphalian_BM_B163.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "E Group",
+   "id": "stymphale",
+   "cartes": [
+    "stymphale"
+   ],
+   "fichiers": [
+    "pass-art/stymphale.webp",
+    "pass-art/stymphale-p.webp"
+   ],
+   "titre": "Amphore attique à figures noires : Héraclès abat à la fronde les oiseaux du lac Stymphale",
+   "date": "vers 540 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "24.97.5",
+   "objet": 251467,
+   "titre_source": "Terracotta hydria (water jar)",
+   "date_source": "early 4th century BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/251467",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP103203.jpg",
+   "id": "ladon",
+   "cartes": [
+    "ladon"
+   ],
+   "fichiers": [
+    "pass-art/ladon.webp",
+    "pass-art/ladon-p.webp"
+   ],
+   "titre": "Hydrie du peintre des Hespérides : le serpent enroulé autour de l’arbre aux pommes d’or",
+   "date": "début du 4e siècle av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "24.97.5",
+   "objet": 251467,
+   "titre_source": "Terracotta hydria (water jar)",
+   "date_source": "early 4th century BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/251467",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP103203.jpg",
+   "id": "hesperides",
+   "cartes": [
+    "hesperides"
+   ],
+   "fichiers": [
+    "pass-art/hesperides.webp",
+    "pass-art/hesperides-p.webp"
+   ],
+   "titre": "Hydrie du peintre des Hespérides : Héraclès au jardin des Hespérides, l’arbre aux pommes d’or et son serpent",
+   "date": "début du 4e siècle av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "28.97.6",
+   "objet": 382911,
+   "titre_source": "Jason, part I, plate 6 from \"Liber Studiorum\"",
+   "date_source": "June 11, 1807",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/382911",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP821313.jpg",
+   "id": "dragon-colchide",
+   "cartes": [
+    "dragon-colchide"
+   ],
+   "fichiers": [
+    "pass-art/dragon-colchide.webp",
+    "pass-art/dragon-colchide-p.webp"
+   ],
+   "titre": "J. M. W. Turner, « Jason », planche du Liber Studiorum : Jason s’avance vers le dragon",
+   "date": "1807",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "1992.180.2",
+   "objet": 256133,
+   "titre_source": "Bronze helmet of Corinthian type",
+   "date_source": "late 6th century BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/256133",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/260020.jpg",
+   "id": "casque-hades",
+   "cartes": [
+    "casque-hades"
+   ],
+   "fichiers": [
+    "pass-art/casque-hades.webp",
+    "pass-art/casque-hades-p.webp"
+   ],
+   "titre": "Casque corinthien en bronze",
+   "date": "fin du 6e siècle av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "53.224",
+   "objet": 254795,
+   "titre_source": "Terracotta lekythos (oil flask)",
+   "date_source": "ca. 460–450 BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/254795",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP109272.jpg",
+   "id": "lyre",
+   "cartes": [
+    "lyre"
+   ],
+   "fichiers": [
+    "pass-art/lyre.webp",
+    "pass-art/lyre-p.webp"
+   ],
+   "titre": "Lécythe à figures rouges du peintre de Nikon : Apollon et sa lyre",
+   "date": "vers 460–450 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "30.115.23",
+   "objet": 253074,
+   "titre_source": "Gold oktadrachm of Ptolemy II Philadelphos",
+   "date_source": "ca. 261–246 BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/253074",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP139892.jpg",
+   "id": "corne",
+   "cartes": [
+    "corne"
+   ],
+   "fichiers": [
+    "pass-art/corne.webp",
+    "pass-art/corne-p.webp"
+   ],
+   "titre": "Octodrachme d’or de Ptolémée II : la double corne d’abondance",
+   "date": "vers 261–246 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "67.265.30",
+   "objet": 255258,
+   "titre_source": "Silver tetradrachm of Demetrios Poliorketes",
+   "date_source": "ca. 289–288 BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/255258",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP-19391-002.jpg",
+   "id": "trident",
+   "cartes": [
+    "trident"
+   ],
+   "fichiers": [
+    "pass-art/trident.webp",
+    "pass-art/trident-p.webp"
+   ],
+   "titre": "Tétradrachme d’argent de Démétrios Poliorcète : Poséidon appuyé sur son trident",
+   "date": "vers 289–288 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "95.15.299",
+   "objet": 246046,
+   "titre_source": "Gold ring",
+   "date_source": "4th–3rd century BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/246046",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP257498-9515299.jpg",
+   "id": "anneau-gyges",
+   "cartes": [
+    "anneau-gyges"
+   ],
+   "fichiers": [
+    "pass-art/anneau-gyges.webp",
+    "pass-art/anneau-gyges-p.webp"
+   ],
+   "titre": "Bague en or grecque",
+   "date": "4e–3e siècle av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "1986.319.14",
+   "objet": 207607,
+   "titre_source": "The Judgment of Paris",
+   "date_source": "early 16th century",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/207607",
+   "image": "https://images.metmuseum.org/CRDImages/es/original/241105.jpg",
+   "id": "pomme-discorde",
+   "cartes": [
+    "pomme-discorde"
+   ],
+   "fichiers": [
+    "pass-art/pomme-discorde.webp",
+    "pass-art/pomme-discorde-p.webp"
+   ],
+   "titre": "Plaquette de bronze du Maître IO. F. F. : le Jugement de Pâris, la pomme tendue aux trois déesses",
+   "date": "début du 16e siècle",
+   "sujet": ""
+  },
+  {
+   "musee": "Musée archéologique de Mykonos (photo : AbelDionis, CC0)",
+   "court": "Musée de Mykonos",
+   "numero": "2240",
+   "titre_source": "Mykonos Pithos 2240 (Trojan Horse detail).jpg",
+   "date_source": "",
+   "licence": "CC0",
+   "lien": "https://commons.wikimedia.org/wiki/File:Mykonos_Pithos_2240_(Trojan_Horse_detail).jpg",
+   "image": "https://upload.wikimedia.org/wikipedia/commons/2/2e/Mykonos_Pithos_2240_%28Trojan_Horse_detail%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "auteur_photo": "AbelDionis",
+   "id": "cheval-troie",
+   "cartes": [
+    "cheval-troie"
+   ],
+   "fichiers": [
+    "pass-art/cheval-troie.webp",
+    "pass-art/cheval-troie-p.webp"
+   ],
+   "titre": "Le pithos de Mykonos, jarre à reliefs : le cheval de Troie sur ses roues, des guerriers à ses fenêtres",
+   "date": "vers 670 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "2006.58",
+   "objet": 371214,
+   "titre_source": "Daedalus Forming the Wings of Icarus out of Wax",
+   "date_source": "18th century",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/371214",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP804166.jpg",
+   "id": "ailes",
+   "cartes": [
+    "ailes"
+   ],
+   "fichiers": [
+    "pass-art/ailes.webp",
+    "pass-art/ailes-p.webp"
+   ],
+   "titre": "Franz Xaver Wagenschön, « Dédale façonne en cire les ailes d’Icare », dessin",
+   "date": "18e siècle",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "62.602.525(3)",
+   "objet": 818319,
+   "titre_source": "Plate 8: Ulysses receiving the winds in a leather bag from Aeolus",
+   "date_source": "1756",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/818319",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP885417.jpg",
+   "id": "outre",
+   "cartes": [
+    "outre"
+   ],
+   "fichiers": [
+    "pass-art/outre.webp",
+    "pass-art/outre-p.webp"
+   ],
+   "titre": "Bartolomeo Crivellari d’après Pellegrino Tibaldi : les compagnons d’Ulysse emportent l’outre où Éole a enfermé les vents",
+   "date": "1756",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "05.44.574",
+   "objet": 247159,
+   "titre_source": "Coin",
+   "date_source": "2nd–1st century BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/247159",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP257902.jpg",
+   "id": "labyrinthe",
+   "cartes": [
+    "labyrinthe"
+   ],
+   "fichiers": [
+    "pass-art/labyrinthe.webp",
+    "pass-art/labyrinthe-p.webp"
+   ],
+   "titre": "Pièce d’argent de Cnossos : le Labyrinthe, et le nom de la cité, « ΚΝΩΣΙΩΝ »",
+   "date": "2e–1er siècle av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "40.11.5",
+   "objet": 253597,
+   "titre_source": "Bronze double-ax",
+   "date_source": "ca. 1700–1450 BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/253597",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP-31383-001.jpg",
+   "id": "cnossos",
+   "cartes": [
+    "cnossos"
+   ],
+   "fichiers": [
+    "pass-art/cnossos.webp",
+    "pass-art/cnossos-p.webp"
+   ],
+   "titre": "Double hache minoenne en bronze (labrys), le symbole sacré de la Crète de Minos",
+   "date": "vers 1700–1450 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "14.130.9",
+   "objet": 248899,
+   "titre_source": "Ten marble fragments of the Great Eleusinian Relief",
+   "date_source": "ca. 27 BCE–14 CE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/248899",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DT203390.jpg",
+   "id": "eleusis",
+   "cartes": [
+    "eleusis"
+   ],
+   "fichiers": [
+    "pass-art/eleusis.webp",
+    "pass-art/eleusis-p.webp"
+   ],
+   "titre": "Le grand relief d’Éleusis (copie romaine) : Triptolème entre Déméter et Perséphone",
+   "date": "vers 27 av. J.-C.–14 apr. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "11.13.1",
+   "objet": 248468,
+   "titre_source": "Marble architectural fragment",
+   "date_source": "ca. 350 BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/248468",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP271316.jpg",
+   "id": "epidaure",
+   "cartes": [
+    "epidaure"
+   ],
+   "fichiers": [
+    "pass-art/epidaure.webp",
+    "pass-art/epidaure-p.webp"
+   ],
+   "titre": "Fragment de marbre sculpté de la tholos du sanctuaire d’Asclépios à Épidaure",
+   "date": "vers 350 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "Musée du Prado, Madrid (domaine public)",
+   "court": "Musée du Prado",
+   "numero": "P001616",
+   "titre_source": "Crossing the River Styx.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Crossing_the_River_Styx.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Crossing_the_River_Styx.jpg/1280px-Crossing_the_River_Styx.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "Joachim Patinir",
+   "id": "styx",
+   "cartes": [
+    "styx"
+   ],
+   "fichiers": [
+    "pass-art/styx.webp",
+    "pass-art/styx-p.webp"
+   ],
+   "titre": "Joachim Patinir, « Charon traversant le Styx », huile sur bois",
+   "date": "vers 1520–1524",
+   "sujet": ""
+  },
+  {
+   "musee": "Musée du Prado, Madrid (domaine public)",
+   "court": "Musée du Prado",
+   "numero": "P001616",
+   "titre_source": "Crossing the River Styx.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Crossing_the_River_Styx.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Crossing_the_River_Styx.jpg/1280px-Crossing_the_River_Styx.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "Joachim Patinir",
+   "id": "enfers",
+   "cartes": [
+    "enfers"
+   ],
+   "fichiers": [
+    "pass-art/enfers.webp",
+    "pass-art/enfers-p.webp"
+   ],
+   "titre": "Joachim Patinir, « Charon traversant le Styx » : la rive des Enfers et sa porte",
+   "date": "vers 1520–1524",
+   "sujet": ""
+  },
+  {
+   "musee": "Wikimedia Commons : gravure du « Mundus subterraneus » d’Athanasius Kircher, édition de 1678 (domaine public)",
+   "court": "Wikimedia Commons",
+   "numero": "",
+   "titre_source": "Atlantis Kircher Mundus subterraneus 1678.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Atlantis_Kircher_Mundus_subterraneus_1678.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Atlantis_Kircher_Mundus_subterraneus_1678.jpg/1280px-Atlantis_Kircher_Mundus_subterraneus_1678.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "Athanasius Kircher",
+   "id": "atlantide",
+   "cartes": [
+    "atlantide"
+   ],
+   "fichiers": [
+    "pass-art/atlantide.webp",
+    "pass-art/atlantide-p.webp"
+   ],
+   "titre": "Athanasius Kircher, « Situs Insulae Atlantidis », la carte de l’Atlantide d’après Platon (le sud en haut)",
+   "date": "1678",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "15.30.67",
+   "objet": 10482,
+   "titre_source": "The Parthenon",
+   "date_source": "1871",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/10482",
+   "image": "https://images.metmuseum.org/CRDImages/ad/original/DT1540.jpg",
+   "id": "acropole",
+   "cartes": [
+    "acropole"
+   ],
+   "fichiers": [
+    "pass-art/acropole.webp",
+    "pass-art/acropole-p.webp"
+   ],
+   "titre": "Frederic Edwin Church, « Le Parthénon », huile sur toile",
+   "date": "1871",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "DF221.M9 S3 1878 copy 2",
+   "objet": 912406,
+   "titre_source": "Mycenæ : a narrative of researches and discoveries at Mycenæ and Tiryns",
+   "date_source": "1878",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/912406",
+   "image": "https://images.metmuseum.org/CRDImages/li/original/b1035696-003.jpg",
+   "id": "mycenes",
+   "cartes": [
+    "mycenes"
+   ],
+   "fichiers": [
+    "pass-art/mycenes.webp",
+    "pass-art/mycenes-p.webp"
+   ],
+   "titre": "La porte des Lions de Mycènes, gravure du « Mycènes » d’Heinrich Schliemann",
+   "date": "1878",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "1983.1191.33",
+   "objet": 263841,
+   "titre_source": "[Rock of Gibraltar]",
+   "date_source": "1880s–90s",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/263841",
+   "image": "https://images.metmuseum.org/CRDImages/ph/original/DP71284.jpg",
+   "id": "colonnes",
+   "cartes": [
+    "colonnes"
+   ],
+   "fichiers": [
+    "pass-art/colonnes.webp",
+    "pass-art/colonnes-p.webp"
+   ],
+   "titre": "Le rocher de Gibraltar, l’une des Colonnes d’Héraclès, photographie",
+   "date": "années 1880–1890",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "1996.205",
+   "objet": 355390,
+   "titre_source": "Mount Olympus from Larissa, Thessaly, Greece",
+   "date_source": "1850–85",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/355390",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP805929.jpg",
+   "id": "olympe",
+   "cartes": [
+    "olympe"
+   ],
+   "fichiers": [
+    "pass-art/olympe.webp",
+    "pass-art/olympe-p.webp"
+   ],
+   "titre": "Edward Lear, « Le mont Olympe vu de Larissa, Thessalie », dessin",
+   "date": "1850–85",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "02.23",
+   "objet": 10480,
+   "titre_source": "The Aegean Sea",
+   "date_source": "ca. 1877",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/10480",
+   "image": "https://images.metmuseum.org/CRDImages/ad/original/ap02.23.jpg",
+   "id": "egee-mer",
+   "cartes": [
+    "egee-mer"
+   ],
+   "fichiers": [
+    "pass-art/egee-mer.webp",
+    "pass-art/egee-mer-p.webp"
+   ],
+   "titre": "Frederic Edwin Church, « La mer Égée », huile sur toile",
+   "date": "vers 1877",
+   "sujet": ""
   }
  ]
 }
