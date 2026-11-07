@@ -584,3 +584,25 @@ html.v2-calme #acc2 :is(.a2-pion,.a2-se-cum,.a2-pu-i,.a2-gk-k,.a2-se-svg rect,.a
 #acc2.a2-entree .a2-ca .cpt-md{animation:cpt-md-in 1.5s cubic-bezier(.22,.9,.25,1) both;animation-delay:calc(var(--d,0ms) + 200ms)}
 #acc2.a2-entree .a2-ca .cpt-md-t{animation:cpt-fondu .6s ease-out both;animation-delay:calc(var(--d,0ms) + 500ms)}
 html.v2-calme #acc2 .cpt-md,html.v2-calme #acc2 .cpt-md *{animation:none!important}
+
+/* ══════════ Ton profil de la Communauté en tête de l'accueil (7 novembre 2026) ══════════
+   La carte de ton profil (les styles de la Communauté : .cm-ig-h, sa bannière du Pass), puis, sous un filet, la date, la phrase du
+   jour et « Mode Trading » à gauche, le bénéfice net à droite. Le bandeau d'avant reste dans la page, caché. En Swing, le cockpit
+   prend sa place, comme avant. */
+.home-hero.hp-vide{display:none!important}
+html.jd-swing #home-pf{display:none!important}
+#home-pf{margin:0 0 24px}
+#home-pf .hp-bas{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:22px 48px;margin-top:24px;padding-top:24px;border-top:1px solid rgba(84,84,88,.45);position:relative;z-index:1}
+#home-pf .hp-jour{display:flex;flex-direction:column;align-items:flex-start;gap:14px;min-width:0}
+#home-pf .hp-jour>.home-date{margin:0}
+#home-pf .hp-jour>.home-quote{margin:0;max-width:640px}
+#home-pf .hp-net{min-width:0;justify-self:end}
+#home-pf .hp-net>.home-net{margin:0}
+#home-pf .hp-tete{position:relative;z-index:1}
+@container cmpf (max-width:899px){
+  #home-pf .hp-bas{grid-template-columns:minmax(0,1fr);align-items:start;gap:20px}
+  #home-pf .hp-net{justify-self:stretch}
+}
+@container cmpf (max-width:599px){
+  #home-pf .hp-bas{margin-top:16px;padding-top:16px}
+}

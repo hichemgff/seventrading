@@ -1902,6 +1902,62 @@ function svPriveHTML(uid){
 /* ── La page d'un profil, façon Instagram : la photo ronde, le pseudo et ses boutons, les publications, les abonnés
    et les abonnements en chiffres, la bio, ses prop firms ; à droite, ses 4 dernières semaines ; ses records en
    bulles ; puis Aperçu (le mur de toutes ses publications), Trophées et, pour soi, Enregistrés. ── */
+/* La tête d'un profil (sa photo, son nom et ses chiffres, sa bio, ses 4 dernières semaines) : la page du profil et, pour le sien,
+   l'accueil (7 novembre 2026, demande de l'utilisateur : « mon profil dans Communauté doit apparaître à la place du bandeau, comme
+   ça quand les gens modifient leur profil dans Communauté ils voient les changements sur leur tableau de bord »). o.accueil : les
+   chiffres mènent au profil de la Communauté ; o.abonnes (une liste, ou false : pas encore lue), o.nPub (null : pas encore lu). */
+function spTeteHTML(uid,o){
+  o=o||{};
+  const P=spDonnees(uid), st=spStats(P.jours);
+  const abonnes=o.abonnes||spAbonnes(uid), e=sfEtatSuivi(uid);
+  const story=sf.stories.find(function(x){return x.uid===uid}), iSt=story?sf.stories.indexOf(story):-1;
+  const live=typeof cmlEnDirect==='function'&&cmlEnDirect(uid);
+  const de=svIsoDec(todayISO(),-27);
+  const L4=Object.keys(P.jours).filter(function(i){return i>=de&&i<=todayISO()&&P.jours[i].pnl}), quatre=L4.length, v4=L4.filter(function(i){return P.jours[i].pnl>0}).length;
+  const verifie=svVerifie(uid), prive=P.moi&&socProfil().prive, posts=P.posts.filter(function(p){return !sfPrive(p.uid)});
+  const nSv=typeof tvvVoir==='function'&&tvvVoir()?Object.keys(P.jours||{}).filter(function(i){return Number((P.jours[i]||{}).sv)>0}).length:0;
+  const vMot=nSv?nSv+' séance'+(nSv>1?'s':'')+' vérifiée'+(nSv>1?'s':'')+' par Tradovate':'trades importés';
+  const nPub=o.nPub!=null?o.nPub:posts.length, dem=P.moi?sfDemandes():[];
+  const lignes=(prive?'<span class="cm-pf-li prive">'+cmI('cadenas')+'Profil privé <em>· visible par tes abonnés acceptés</em></span>':'')
+    +(verifie||nSv?'<span class="cm-pf-li">'+cmI('verifie','ok')+'Trader vérifié <em>· '+esc(vMot)+'</em></span>':'')
+    +(P.ville?'<span class="cm-pf-li">'+cmI('pin')+esc(P.ville)+'</span>':'')
+    +(P.depuis?'<span class="cm-pf-li">'+cmI('calendrier')+'Trade depuis '+esc(new Date(P.depuis+'T00:00:00').toLocaleDateString('fr-FR',{month:'long',year:'numeric'}))+'</span>':'');
+  const firmes=P.firmes.length?'<div class="cm-ig-f" aria-label="'+(P.moi?'Tes':'Ses')+' prop firms">'+P.firmes.map(function(f){
+    const sig=window.jdFirmeSigle?window.jdFirmeSigle(f):String(f).slice(0,2).toUpperCase(), L=fLogo(f);
+    return '<span data-tip="'+esc(f)+'"'+(L?' class="logo"':'')+'>'+(L||'<i>'+esc(sig)+'</i>')+'</span>';
+  }).join('')+'</div>':'';
+  const s=function(n,m){return n>1?m+'s':m};
+  const C=CM_COUV[(P.couv|0)%CM_COUV.length], ban=typeof psBanDe==='function'&&psBanDe(uid);
+  return {P:P,st:st,cls:ban?' ps-ban ps-'+ban:'',style:'--hc:'+C[0]+';--sc:'+C[1]+'%',
+    html:(typeof psBanX==='function'&&typeof psBanDe==='function'?psBanX(psBanDe(uid)):'')
+      +'<div class="cm-ig-top">'
+        +(live?'<span class="cm-pf-bl cm-ig-av cml-live" role="button" tabindex="0" onclick="cmlVoir(\''+esc(uid)+'\')" onkeydown="cmEntree(event)" aria-label="'+esc(P.moi?'Tu es en direct : ce que voient tes abonnés':P.nom+' est en direct : voir sa séance')+'" data-tip="'+(P.moi?'Ce que voient tes abonnés':'En direct : voir sa séance')+'">'+svBouclier(uid,P.nom,'xl')+'<i class="cml-pastille" aria-hidden="true">EN DIRECT</i>'
+          :'<span class="cm-pf-bl cm-ig-av'+(story?' story':'')+'"'+(story?' role="button" tabindex="0" onclick="sfStoryOuvrir('+iSt+')" onkeydown="cmEntree(event)" aria-label="Voir sa dernière séance" data-tip="Voir sa dernière séance"':'')+'>'+svBouclier(uid,P.nom,'xl'))
+          +(verifie||nSv?'<span class="cm-pf-ok" data-tip="'+esc('Trader vérifié : '+vMot)+'">'+cmI('verifie')+'</span>':'')+'</span>'
+        +'<div class="cm-ig-id">'
+          +'<div class="cm-ig-l1"><h2>'+esc(P.nom)+(typeof psSceauDe==='function'?psSceauDe(uid):'')+(st.serie>=2?'<span class="cm-serie" data-tip="'+st.serie+' séances vertes d’affilée">'+cmI('flamme')+st.serie+'</span>':'')+'</h2>'
+            +'<div class="cm-pf-act">'+(P.moi?'<button type="button" class="cm-btn cm-pf-edit" onclick="spEditer()">'+cmI('crayon')+'Modifier le profil</button>'
+                :'<button type="button" class="cm-btn c cm-pf-suivre'+(e.on?' on':' cm-dore')+'" onclick="sfSuivre(\''+esc(uid)+'\')">'+(e.on?cmI('check'):cmI('suivre'))+e.l+'</button>'
+                  +(typeof cmmAvec==='function'?'<button type="button" class="cm-btn cm-pf-msg" onclick="cmmAvec(\''+esc(uid)+'\')">'+cmI('avion')+'Message</button>':''))
+              +'<button type="button" class="cm-rond" onclick="spPartager(\''+esc(uid)+'\')" aria-label="Partager le profil" data-tip="Partager le profil">'+cmI('partage')+'</button></div></div>'
+          +'<div class="cm-ig-n">'
+            +'<button type="button" onclick="'+(o.accueil?'cmAccProfil()':'cmMurVoir()')+'"><b>'+(nPub==null||nPub<0?'–':nPub)+'</b><span>'+s(nPub,'publication')+'</span></button>'
+            +'<button type="button" onclick="'+(o.accueil&&!soc.public?'cmAccProfil()':'spListe(\''+esc(uid)+'\',\'abonnes\')')+'"><b>'+(o.abonnes===false?'–':abonnes.length)+'</b><span>'+s(abonnes.length,'abonné')+'</span></button>'
+            +'<button type="button" onclick="'+(o.accueil&&!soc.public?'cmAccProfil()':'spListe(\''+esc(uid)+'\',\'suivis\')')+'"><b>'+P.suivis.length+'</b><span>'+s(P.suivis.length,'abonnement')+'</span></button>'
+          +'</div>'
+          +'<div class="cm-ig-bio">'
+            +(typeof psTitreDe==='function'?psTitreDe(uid,'cm-ig-titre'):'')
+            +(lignes?'<div class="cm-pf-lis">'+lignes+'</div>':'')
+            +(P.bio?'<p class="cm-pf-bio">'+sfTexteHTML(P.bio)+'</p>':(P.moi?'<p class="cm-pf-bio vide">Ajoute une bio dans « Modifier le profil ».</p>':''))
+            +(typeof psCitationDe==='function'?psCitationDe(uid,'cm-ig-cit'):'')
+            +(P.tags.length?'<div class="cm-pf-tags">'+P.tags.map(function(t){return '<span>'+esc(t)+'</span>'}).join('')+'</div>':'')
+            +firmes
+          +'</div>'
+        +'</div>'
+        +'<div class="cm-pf-4s"><div class="cm-pf-4s-n"><span>4 dernières semaines</span><b>'+quatre+'</b><em>séance'+(quatre>1?'s':'')+(quatre?' · '+v4+' verte'+(v4>1?'s':''):'')+'</em></div>'+svCal4HTML(P.jours)+'</div>'
+      +'</div>'
+      +(dem.length?'<button type="button" class="cm-ig-dem" onclick="spListe(sfMoi(),\'abonnes\')">'+cmI('suivre')+'<span><b>'+cmPl(dem.length,'demande')+' d’abonnement</b> à accepter</span>'+cmI('droite')+'</button>':'')};
+}
 function spPageHTML(){
   sfIndexer(); sfConstruireStories();
   const uid=sf.profil||sfMoi(), moi=sfMoi();
@@ -1938,46 +1994,10 @@ function spPageHTML(){
   }
   else corps=(CM.murCh[uid]&&!CM.murs[uid]&&!posts.length?'<div class="cm-mur" data-carre aria-busy="true">'+[0,1,2,3,4,5,6,7].map(function(){return '<i class="sq cm-tuile-sq"></i>'}).join('')+'</div>'
     :cmMurHTML(posts,'mur:'+uid,P.moi?{t:'Partage ta première publication',s:'Ta séance et son graphique, un payout, une analyse : tout arrive ici, en mur.',b:'<button type="button" class="cm-btn cm-dore" onclick="sfComposer(true)">'+cmI('courbe')+'Partager ma séance</button>'}:{t:'Pas encore de publication',s:'Ses publications arriveront ici.'}));
-  const lignes=(prive?'<span class="cm-pf-li prive">'+cmI('cadenas')+'Profil privé <em>· visible par tes abonnés acceptés</em></span>':'')
-    +(verifie||nSv?'<span class="cm-pf-li">'+cmI('verifie','ok')+'Trader vérifié <em>· '+esc(vMot)+'</em></span>':'')
-    +(P.ville?'<span class="cm-pf-li">'+cmI('pin')+esc(P.ville)+'</span>':'')
-    +(P.depuis?'<span class="cm-pf-li">'+cmI('calendrier')+'Trade depuis '+esc(new Date(P.depuis+'T00:00:00').toLocaleDateString('fr-FR',{month:'long',year:'numeric'}))+'</span>':'');
-  const firmes=P.firmes.length?'<div class="cm-ig-f" aria-label="'+(P.moi?'Tes':'Ses')+' prop firms">'+P.firmes.map(function(f){
-    const sig=window.jdFirmeSigle?window.jdFirmeSigle(f):String(f).slice(0,2).toUpperCase(), L=fLogo(f);
-    return '<span data-tip="'+esc(f)+'"'+(L?' class="logo"':'')+'>'+(L||'<i>'+esc(sig)+'</i>')+'</span>';
-  }).join('')+'</div>':'';
-  const s=function(n,m){return n>1?m+'s':m};
-  return '<div class="cm-pf cm-ig" data-casse="non" style="--hc:'+C[0]+';--sc:'+C[1]+'%">'
+  const T=spTeteHTML(uid);
+  return '<div class="cm-pf cm-ig" data-casse="non" style="'+T.style+'">'
     +(uid!==moi?'<button type="button" class="cm-retour" onclick="sfProfilRetour()">'+cmI('gauche')+'Retour</button>':'')
-    +'<section class="cm-pf-hero cm-ig-h'+(typeof psBanDe==='function'&&psBanDe(uid)?' ps-ban ps-'+psBanDe(uid):'')+'" aria-label="Profil de '+esc(P.nom)+'">'
-      +(typeof psBanX==='function'&&typeof psBanDe==='function'?psBanX(psBanDe(uid)):'')
-      +'<div class="cm-ig-top">'
-        +(live?'<span class="cm-pf-bl cm-ig-av cml-live" role="button" tabindex="0" onclick="cmlVoir(\''+esc(uid)+'\')" onkeydown="cmEntree(event)" aria-label="'+esc(P.moi?'Tu es en direct : ce que voient tes abonnés':P.nom+' est en direct : voir sa séance')+'" data-tip="'+(P.moi?'Ce que voient tes abonnés':'En direct : voir sa séance')+'">'+svBouclier(uid,P.nom,'xl')+'<i class="cml-pastille" aria-hidden="true">EN DIRECT</i>'
-          :'<span class="cm-pf-bl cm-ig-av'+(story?' story':'')+'"'+(story?' role="button" tabindex="0" onclick="sfStoryOuvrir('+iSt+')" onkeydown="cmEntree(event)" aria-label="Voir sa dernière séance" data-tip="Voir sa dernière séance"':'')+'>'+svBouclier(uid,P.nom,'xl'))
-          +(verifie||nSv?'<span class="cm-pf-ok" data-tip="'+esc('Trader vérifié : '+vMot)+'">'+cmI('verifie')+'</span>':'')+'</span>'
-        +'<div class="cm-ig-id">'
-          +'<div class="cm-ig-l1"><h2>'+esc(P.nom)+(typeof psSceauDe==='function'?psSceauDe(uid):'')+(st.serie>=2?'<span class="cm-serie" data-tip="'+st.serie+' séances vertes d’affilée">'+cmI('flamme')+st.serie+'</span>':'')+'</h2>'
-            +'<div class="cm-pf-act">'+(P.moi?'<button type="button" class="cm-btn cm-pf-edit" onclick="spEditer()">'+cmI('crayon')+'Modifier le profil</button>'
-                :'<button type="button" class="cm-btn c cm-pf-suivre'+(e.on?' on':' cm-dore')+'" onclick="sfSuivre(\''+esc(uid)+'\')">'+(e.on?cmI('check'):cmI('suivre'))+e.l+'</button>'
-                  +(typeof cmmAvec==='function'?'<button type="button" class="cm-btn cm-pf-msg" onclick="cmmAvec(\''+esc(uid)+'\')">'+cmI('avion')+'Message</button>':''))
-              +'<button type="button" class="cm-rond" onclick="spPartager(\''+esc(uid)+'\')" aria-label="Partager le profil" data-tip="Partager le profil">'+cmI('partage')+'</button></div></div>'
-          +'<div class="cm-ig-n">'
-            +'<button type="button" onclick="cmMurVoir()"><b>'+nPub+'</b><span>'+s(nPub,'publication')+'</span></button>'
-            +'<button type="button" onclick="spListe(\''+esc(uid)+'\',\'abonnes\')"><b>'+abonnes.length+'</b><span>'+s(abonnes.length,'abonné')+'</span></button>'
-            +'<button type="button" onclick="spListe(\''+esc(uid)+'\',\'suivis\')"><b>'+P.suivis.length+'</b><span>'+s(P.suivis.length,'abonnement')+'</span></button>'
-          +'</div>'
-          +'<div class="cm-ig-bio">'
-            +(typeof psTitreDe==='function'?psTitreDe(uid,'cm-ig-titre'):'')
-            +(lignes?'<div class="cm-pf-lis">'+lignes+'</div>':'')
-            +(P.bio?'<p class="cm-pf-bio">'+sfTexteHTML(P.bio)+'</p>':(P.moi?'<p class="cm-pf-bio vide">Ajoute une bio dans « Modifier le profil ».</p>':''))
-            +(typeof psCitationDe==='function'?psCitationDe(uid,'cm-ig-cit'):'')
-            +(P.tags.length?'<div class="cm-pf-tags">'+P.tags.map(function(t){return '<span>'+esc(t)+'</span>'}).join('')+'</div>':'')
-            +firmes
-          +'</div>'
-        +'</div>'
-        +'<div class="cm-pf-4s"><div class="cm-pf-4s-n"><span>4 dernières semaines</span><b>'+quatre+'</b><em>séance'+(quatre>1?'s':'')+(quatre?' · '+v4+' verte'+(v4>1?'s':''):'')+'</em></div>'+svCal4HTML(P.jours)+'</div>'
-      +'</div>'
-      +(dem.length?'<button type="button" class="cm-ig-dem" onclick="spListe(sfMoi(),\'abonnes\')">'+cmI('suivre')+'<span><b>'+cmPl(dem.length,'demande')+' d’abonnement</b> à accepter</span>'+cmI('droite')+'</button>':'')
+    +'<section class="cm-pf-hero cm-ig-h'+T.cls+'" aria-label="Profil de '+esc(P.nom)+'">'+T.html
     +'</section>'
     +cmHlHTML(P,st,uid)
     +'<nav class="cm-rail cm-pf-tabs cm-ig-tabs" data-pil="pf" role="tablist" aria-label="Le profil"><i class="cm-pil" aria-hidden="true"></i>'
@@ -2120,10 +2140,37 @@ async function spEnregistrer(){
   spFermer(true);
   socPublier().catch(function(){});
   renderCommu();
+  if(typeof accPfRendre==='function')accPfRendre();
   sfToast('Profil mis à jour');
   if(live&&typeof cmlApresReglages==='function')cmlApresReglages(avant,live);
 }
 
+/* ── Ton profil sur l'accueil (7 novembre 2026) : la même tête que ta page de la Communauté (spTeteHTML), pour toi. Les chiffres
+   qui demandent la Communauté se lisent sans elle : tes publications (ton mur, cmMurCharger) et tes abonnés (les profils publics qui
+   te suivent, une requête) ; tant qu'ils ne sont pas lus, « – ». Lus, l'accueil se redessine (accPfRendre, accueil.js). ── */
+function cmAccAbonnes(){
+  var moi=sfMoi();if(!moi)return false;
+  if(soc.public)return spAbonnes(moi);
+  if(CM.accAbo&&CM.accAbo.uid===moi)return CM.accAbo.l;
+  var F=window.fbFns;
+  if(!CM.accAboCh&&F&&F.where&&window.fbDb){CM.accAboCh=1;
+    F.getDocs(F.query(F.collection(window.fbDb,'public'),F.where('suivis','array-contains',moi))).then(function(sn){
+      var P=socProfil(),ok=P.prive?(P.autorises||[]):null,l=[];
+      sn.forEach(function(x){if(x.id!==moi&&(!ok||ok.indexOf(x.id)>=0))l.push(x.id)});
+      CM.accAbo={uid:moi,l:l};CM.accAboCh=0;if(typeof accPfRendre==='function')accPfRendre();
+    }).catch(function(){CM.accAboCh=0;CM.accAbo={uid:moi,l:[]}});
+  }
+  return false;
+}
+function cmAccueilProfil(){
+  var moi=sfMoi();if(!moi||typeof spTeteHTML!=='function')return null;
+  sfIndexer();sfConstruireStories();
+  if(!CM.murs[moi]&&!CM.murCh[moi])Promise.resolve(cmMurCharger(moi)).then(function(){if(typeof accPfRendre==='function')accPfRendre()});
+  var nPub=CM.murs[moi]?null:(soc.posts?null:-1);
+  return spTeteHTML(moi,{accueil:true,abonnes:cmAccAbonnes(),nPub:nPub});
+}
+// Un chiffre de l'accueil mène à ton profil de la Communauté.
+function cmAccProfil(){if(typeof switchView==='function'&&currentView!=='commu')switchView('commu');sf.profil=null;sf.svTab='apercu';soc.onglet='profil';renderCommu();window.scrollTo({top:0,behavior:'auto'})}
 /* spDonnees (index.html) prend les publications du fil ; une fois le mur du membre lu, toutes les siennes. */
 (function(){
   var base=spDonnees;

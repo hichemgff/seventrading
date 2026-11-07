@@ -680,3 +680,31 @@ function a2Phrase(){
     +'<div class="hq-a"><i aria-hidden="true"></i>'+(au?'<cite>'+a2E(au)+'</cite>':'<span>Phrase du jour</span>')+'</div>';
   e.classList.remove('hq-in');void e.offsetWidth;e.classList.add('hq-in');
 }
+
+/* ══════════ Ton profil de la Communauté en tête de l'accueil (7 novembre 2026) ══════════
+   Demande de l'utilisateur : « mon profil dans Communauté doit apparaître à la place de ça [le bandeau « Bonjour »], comme ça
+   quand les gens modifient leur profil dans Communauté ils peuvent voir les changements également sur leur tableau de bord ; par
+   contre tu me mixes ça avec le P&L et la phrase de motivation ainsi que le bouton Mode Trading ». La carte de ton profil (la même
+   tête que ta page de la Communauté, spTeteHTML de fil.js : ta photo, ton nom, tes chiffres, ton titre, ta bio, tes tags, tes prop
+   firms, tes 4 dernières semaines, ta bannière du Pass), et dessous, dans la même carte : la date, la phrase du jour et « Mode
+   Trading » à gauche, le bénéfice net et ses repères à droite. Ces éléments-là sont ceux du bandeau d'avant, déplacés une fois
+   (mêmes identifiants : a2Phrase, homeNetRendre, le Mode Trading les retrouvent) ; le bandeau d'avant reste caché dans la page. */
+function accPfRendre(){
+  var hero=document.querySelector('#view-home .home-hero');if(!hero)return;
+  var R=null;try{R=typeof cmAccueilProfil==='function'?cmAccueilProfil():null}catch(e){console.error('profil accueil:',e)}
+  if(!R)return;
+  var pf=document.getElementById('home-pf');
+  if(!pf){
+    pf=document.createElement('div');pf.id='home-pf';pf.className='cm cm-pf cm-ig hp';pf.setAttribute('data-casse','non');
+    pf.innerHTML='<section class="cm-pf-hero cm-ig-h hp-c" aria-label="Ton profil et ta journée"><div class="hp-tete"></div>'
+      +'<div class="hp-bas"><div class="hp-jour"></div><div class="hp-net"></div></div></section>';
+    hero.parentNode.insertBefore(pf,hero);
+    var j=pf.querySelector('.hp-jour');
+    ['home-date','home-quote','mt-lance'].forEach(function(id){var e=document.getElementById(id);if(e)j.appendChild(e)});
+    var n=hero.querySelector('.home-net');if(n)pf.querySelector('.hp-net').appendChild(n);
+    hero.classList.add('hp-vide');hero.setAttribute('aria-hidden','true');
+  }
+  pf.setAttribute('style',R.style);
+  pf.querySelector('.hp-c').className='cm-pf-hero cm-ig-h hp-c'+R.cls;
+  pf.querySelector('.hp-tete').innerHTML=R.html;
+}
