@@ -35,6 +35,8 @@ const F="try{closeModal()}catch(e){};['closeChartModal','cpaFermer','dscCfgFerme
   +"document.querySelectorAll('#dsc-cfg,#obj-cfg,.cpa-ov,#vc-ov').forEach(e=>e.remove());document.querySelectorAll('.modal-overlay.active,.settings-overlay.active').forEach(m=>m.classList.remove('active'));";
 const etats=[
  ['accueil',"switchView('home')"],
+ // La Communauté sur l'accueil (outils/accueil/communaute.*) : remplie par la cloche, une salle de marché ouverte sur sa ligne.
+ ['accueil communauté',"switchView('home');(async()=>{if(typeof notifLire==='function')await notifLire();var A=NTF_AG.evts,T=NTF_AG.t;NTF_AG.evts=[{id:'acmx',titre:'CPI m/m',pays:'USD',ts:Date.now()+20*60e3,impact:'High',prevu:'0.3%',prec:'0.2%'}];NTF_AG.t=Date.now();ACM.sig={};acmMaj();NTF_AG.evts=A;NTF_AG.t=T;SL.meta={};var e=document.getElementById('acm');if(e)e.scrollIntoView({block:'start'})})()"],
  ['challenges',"switchView('dashboard');openPhase('challenge')"],['challenges liste',"switchView('dashboard');openPhase('challenge');accVue('vue','liste')"],
  ['financés',"switchView('dashboard');accVue('vue','cartes');openPhase('funded')"],['live',"switchView('dashboard');openPhase('live')"],
  ['fiche challenge',"openPhase('challenge');openAccountPage(Object.keys(getUserData().accounts).find(k=>getUserData().accounts[k].challenge&&!getUserData().accounts[k].challenge.state)||Object.keys(getUserData().accounts)[0])"],
