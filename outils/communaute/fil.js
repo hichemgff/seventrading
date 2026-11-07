@@ -159,8 +159,9 @@ function cmTabsBoutons(){
   const tab=function(t,l,i,c){return '<button type="button" role="tab" data-t="'+t+'" onclick="'
     +(t==='profil'?'sfProfil(sfMoi())':'socOnglet(\''+t+'\')')+'">'+cmI(i)+'<span class="cm-tab-l">'+l+'</span><span class="cm-tab-c" aria-hidden="true">'+c+'</span>'
     +(t==='profil'||t==='pass'?'<em class="cm-tab-n" hidden></em>':'')+'</button>'};
-  // Le Pass (pass.js) : la saison, les défis, les coffres, la Néo-Agora, le trésor, les succès.
-  return tab('fil','Le Fil','fil','Fil')+tab('explorer','Explorer','explorer','Explorer')+tab('pass','Le Pass','etincelle','Pass')+tab('classement','Classement','classement','Podium')
+  // Le Minotor Pass (pass.js ; « Le Pass » jusqu'au 7 novembre 2026, son nom court reste « Pass ») : la saison, les tâches, les
+  // quêtes, l'Oracle de Delphes, le Codex, les coffres, la Néo-Agora, le trésor, les succès.
+  return tab('fil','Le Fil','fil','Fil')+tab('explorer','Explorer','explorer','Explorer')+tab('pass','Minotor Pass','etincelle','Pass')+tab('classement','Classement','classement','Podium')
     +tab('comparer','Comparer <i class="cm-long">les séances</i>','comparer','Comparer')+tab('profil','Mon profil','profil','Profil');
 }
 function cmMonter(){

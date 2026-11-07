@@ -9,7 +9,8 @@
    · La saison (PS_SAISONS : trois mois — la première, « Le Labyrinthe quantique », du 1er octobre 2026 au
      31 janvier 2027 : ce que tes données disent d'octobre compte déjà) ; l'alpha de la saison fait le niveau (1 à 100 : le niveau n demande 120 + 8n d'alpha de plus) et
      la ligue (Bronze, Argent, Or, Orichalque, Adamant, Minotaure).
-   · L'alpha récompense les habitudes, jamais la prise de risque : rien ne demande de trader, de gagner ni de prendre plus
+   · L'alpha récompense d'abord les habitudes (depuis le 7 novembre 2026, le tableau des tâches compte aussi le trading et les
+     payouts des comptes réels, à la demande de l'utilisateur ; jamais un montant affiché). Avant :
      de positions. Ce que Minotor lit dans tes données (le bilan de Discipline, une journée parfaite, l'équation posée, une
      séance notée et commentée, une séance vérifiée, un payout certifié, un challenge validé — comptes réels) et ce que tu
      fais dans la Communauté (publier, commenter, liker, noter, voter, suivre, taguer ; les likes et les abonnés reçus), avec
@@ -34,7 +35,8 @@ var PS_SAISONS=[
   {id:'S3',n:3,nom:'L’Odyssée orbitale',de:'2027-05-01',a:'2027-07-31',mot:'Odyssée'},
   {id:'S4',n:4,nom:'Olympe Exchange',de:'2027-08-01',a:'2027-10-31',mot:'Olympe'}
 ];
-var PS_SAISONS_NOMS=['Les Douze Travaux','Argo Prime','L’Oracle de Delphes','Cnossos 3000'];
+// La septième s'appelait « L'Oracle de Delphes » : renommée le 7 novembre 2026, l'Oracle de Delphes étant devenu celui de chaque jour.
+var PS_SAISONS_NOMS=['Les Douze Travaux','Argo Prime','La Pythie quantique','Cnossos 3000'];
 function psPad(n){return (n<10?'0':'')+n}
 function psIso(x){return x.getFullYear()+'-'+psPad(x.getMonth()+1)+'-'+psPad(x.getDate())}
 function psDec(iso,n){var x=new Date(iso+'T12:00:00');x.setDate(x.getDate()+n);return psIso(x)}
@@ -106,9 +108,17 @@ var PS_SRC={
   tag:{l:'Trader tagué',g:5,max:15,ic:'arobase'},
   lr:{l:'Like reçu',g:3,max:150,ic:'coeur'},
   ab:{l:'Nouvel abonné',g:15,max:60,ic:'abonne'},
-  b:{l:'Défis et succès',g:1,max:1e9,ic:'trophee'}
+  // 7 novembre 2026 : Learning et l'Oracle, les revues, les salles de marché, les défis entre amis, la salle des traders
+  lec:{l:'Leçon de Learning lue',g:20,max:40,ic:'livre'},
+  orc:{l:'Bonne réponse à l’Oracle de Delphes',g:15,max:45,ic:'oracle'},
+  rvA:{l:'Revue de séance annotée',g:10,max:30,ic:'bulle'},
+  sal:{l:'Salle de marché',g:10,max:20,ic:'salle'},
+  sdt:{l:'Message dans la salle des traders',g:5,max:10,ic:'bulle'},
+  dfa:{l:'Défi entre amis relevé',g:20,max:20,ic:'defis'},
+  b:{l:'Défis et succès',g:1,max:1e9,ic:'trophee'},
+  tk:{l:'Tâches et quêtes',g:1,max:1e9,ic:'defis'}
 };
-var PS_SRC_DONNEES=['dsc','dp','eq','jr','sv','pay','chal'];
+var PS_SRC_DONNEES=['dsc','dp','eq','jr','sv','pay','chal','lec'];
 /* La séance vérifiée (sv), le premier pas « Relie un compte à Tradovate » (pp-tvx) et le succès « L'œil d'Argus » (verif)
    viennent de la synchro, qui n'est qu'au compte de Hichem (tvvVoir, outils/tradovate/verifiee.js ; 31 octobre 2026) : pour
    un autre membre, ils ne se montrent ni ne se comptent. */
@@ -155,7 +165,7 @@ function psEtat(d){
   if(!P){
     P=d.pass={v:1,j:{},tot:{},dr:PS_DEPART.dr,inv:{},eq:{k:'k-labyrinthe'},co:Object.assign({},PS_DEPART.co),rec:{},def:{},suc:{},f:[],ab:[],tx:[],vu:{}};
     PS_DEPART.inv.forEach(function(id){P.inv[id]=1});
-    P.tx.unshift({ts:Date.now(),k:'bienvenue',l:'Bienvenue dans le Pass',dr:PS_DEPART.dr,co:'bronze'});
+    P.tx.unshift({ts:Date.now(),k:'bienvenue',l:'Bienvenue dans le Minotor Pass',dr:PS_DEPART.dr,co:'bronze'});
     P.neuf=1;
     // Un Pass neuf naît en version 2 : ses objets de départ sont déjà dans le cadeau de bienvenue.
     if(psDepart2Prets()){PS_DEPART2.forEach(function(id){P.inv[id]=1});P.v=2}
@@ -234,6 +244,7 @@ function psChange(sans){
   if(!sans){try{psVerifierNiveau()}catch(e){console.error('pass :',e)}}
   try{if(typeof psMajVue==='function')psMajVue()}catch(e){console.error('pass, vue :',e)}
   psPublierBientot();
+  if(!PS.autoEnCours&&typeof psTachesBientot==='function')psTachesBientot();
 }
 
 /* ═══ CE QUE MINOTOR LIT DANS TES DONNÉES ═══
@@ -243,6 +254,33 @@ function psChange(sans){
 function psReel(d){
   var A={};Object.keys((d&&d.accounts)||{}).forEach(function(k){var a=d.accounts[k];if(a&&!(typeof estDemo==='function'&&estDemo(a)))A[k]=a});
   return A;
+}
+/* Le trading de chaque jour de Paris sur les comptes réels A : les trades des relevés (tv.trades, un trade une fois), sinon les
+   séances saisies (hors swing). {jour: {n, w, l, sw, sl, net, pk (le plus haut du P&L cumulé de la séance), fin, mic, j}}. */
+var PS_MICRO=/^M(NQ|ES|YM|2K|GC|CL|BT|ET|6[ABCEJ]|HG|SI)$/;
+function psLireTrading(A,auj){
+  var out={}, re=/^\d{4}-\d{2}-\d{2}$/, jr=function(iso){return out[iso]=out[iso]||{n:0,w:0,l:0,sw:0,sl:0,net:0,pk:0,fin:0,mic:0,j:0,_t:[]}};
+  Object.keys(A||{}).forEach(function(k){var a=A[k];if(!a)return;var vus={}, jt={};
+    // ses trades (les relevés des deux phases), puis ses séances saisies les jours où ce compte n'a pas de relevé
+    ['challenge','funded'].forEach(function(ph){var L=a[ph]&&a[ph].tv&&a[ph].tv.trades;if(!Array.isArray(L))return;
+      L.forEach(function(t){
+        if(!t)return;if(t.id){if(vus[t.id])return;vus[t.id]=1}
+        var P=typeof dsvParis==='function'?dsvParis(String(t.date||''),t.t0):null, iso=P&&P.d?P.d:String(t.date||'').slice(0,10);
+        if(!re.test(iso)||iso>auj)return;
+        var v=Number(t.net!=null?t.net:t.brut)||0, T=jr(iso);jt[iso]=1;T.n++;T.j=1;T.net+=v;if(v>0){T.w++;T.sw+=v}else if(v<0){T.l++;T.sl-=v}
+        if(PS_MICRO.test(String(t.racine||t.sym||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,3)))T.mic=1;
+        T._t.push([P&&isFinite(P.s)?P.s:0,v]);
+      })});
+    ['challenge','funded'].forEach(function(ph){((a[ph]&&a[ph].days)||[]).forEach(function(x){
+      if(!x||x.sw)return;var iso=String(x.date||'').slice(0,10);if(!re.test(iso)||iso>auj||jt[iso])return;
+      var pl=parseFloat(x.pl)||0;if(!pl&&!x.status&&!(Number(x.score)>0))return;
+      var T=jr(iso);T.j=1;T.net+=pl;
+    })});
+  });
+  Object.keys(out).forEach(function(iso){var T=out[iso];
+    if(T._t.length){T._t.sort(function(x,y){return x[0]-y[0]});var c=0;T._t.forEach(function(z){c+=z[1];if(c>T.pk)T.pk=c});T.fin=c}
+    delete T._t});
+  return out;
 }
 function psDonnees(d){
   d=d||getUserData()||{};
@@ -283,7 +321,25 @@ function psDonnees(d){
   }catch(e){}
   // Les challenges validés, comptes réels, au jour de leur validation.
   Object.keys(A).forEach(function(k){var a=A[k];if(a&&a.state==='passed'&&a.passedAt){var iso=String(a.passedAt).slice(0,10);if(iso<=auj){var x=mk(iso);x.chal=(x.chal||0)+1;vie.chal++}}});
-  PS.don={jours:J,vie:vie};PS.donSig=sig;PS.donD=d;PS.donT=Date.now();
+  /* 7 novembre 2026 — ce que lit le tableau des tâches, comptes réels seulement (psReel : jamais la démo) :
+     · les leçons de Learning lues (lec), au jour de leur lecture ;
+     · le trading du jour (psLireTrading) : trd (un jour tradé), tn (les allers-retours), mic (un micro), wl (plus de gagnants que de
+       perdants, 2 trades au moins), avg (la perte moyenne sous le gain moyen, 2 trades au moins), half (la moitié du plus haut de la
+       séance gardée), pos (une journée positive) — et, à part, D.tk[jour] = {n, w, l, sw, sl, net, j} pour les mesures de la semaine.
+       Ces nombres ne quittent jamais l'appareil et ne s'affichent jamais : seulement « fait » ou « pas encore » ;
+     · les payouts reçus (po, la comptabilité ; certifiés ou non), les comptes financés ouverts (fa), les comptes passés en Live (lv). */
+  try{var LR=(d.apprendre&&d.apprendre.lecons)||{};Object.keys(LR).forEach(function(id){var lu=String((LR[id]&&LR[id].lu)||'').slice(0,10);if(/^\d{4}-\d{2}-\d{2}$/.test(lu)&&lu<=auj){var x=mk(lu);x.lec=(x.lec||0)+1;vie.lecons=(vie.lecons||0)+1}})}catch(e){}
+  var TK={};
+  try{TK=psLireTrading(A,auj);Object.keys(TK).forEach(function(iso){var T=TK[iso], x=mk(iso);
+    if(T.j)x.trd=1;if(T.n)x.tn=T.n;if(T.mic)x.mic=1;if(T.n>=2&&T.w>T.l)x.wl=1;
+    if(T.n>=2&&T.w>=1&&(T.l===0||T.sw/T.w>T.sl/T.l))x.avg=1;if(T.pk>0&&T.fin>=T.pk*.5)x.half=1;if(T.j&&T.net>0)x.pos=1})}catch(e){console.error('pass, trading :',e)}
+  try{var Ar=d.accounts||{};((d.accounting&&d.accounting.payouts)||[]).forEach(function(r){
+      if(!r||!(Number(r.amount)>0)||r.attente)return;var ac=r.account&&Ar[r.account];if(ac&&typeof estDemo==='function'&&estDemo(ac))return;
+      var iso=String(r.date||'').slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(iso)||iso>auj)return;var x=mk(iso);x.po=(x.po||0)+1});
+    Object.keys(A).forEach(function(k){var a=A[k];if(!a)return;
+      var c=String(a.createdAt||'').slice(0,10);if((a.phase||'')==='funded'&&/^\d{4}-\d{2}-\d{2}$/.test(c)&&c<=auj){var x=mk(c);x.fa=(x.fa||0)+1}
+      if(typeof estLive==='function'&&estLive(a)){var l=String(a.liveAt||a.createdAt||'').slice(0,10);if(/^\d{4}-\d{2}-\d{2}$/.test(l)&&l<=auj){var y=mk(l);y.lv=(y.lv||0)+1}}})}catch(e){}
+  PS.don={jours:J,vie:vie,tk:TK};PS.donSig=sig;PS.donD=d;PS.donT=Date.now();
   return PS.don;
 }
 
@@ -351,8 +407,11 @@ function psMoisAvant(iso){var m=psDec((iso||psAuj()).slice(0,7)+'-01',-1).slice(
 /* ═══ COMPTER CE QUE TU FAIS ═══
    src : la source (PS_SRC) ; cle : un geste qui ne compte qu'une fois dans la journée (liker la même publication, la noter) ;
    n : combien. Le nombre est gardé même au-delà du plafond (les défis et les succès le lisent). */
+// Les sources sans alpha propre, comptées pour les tâches et les quêtes (les cartes mémoire révisées, les quiz finis, les jours
+// d'Oracle, « Ce jour dans l'histoire », les cartes du Codex gagnées, les boss vaincus, les quêtes finies).
+var PS_SRC_LIBRES={mem:1,qz:1,ord:1,his:1,cxg:1,boss:1,qf:1};
 function psCompter(src,cle,n){
-  if(!psPeut()||!PS_SRC[src])return 0;
+  if(!psPeut()||!(PS_SRC[src]||PS_SRC_LIBRES[src]))return 0;
   var d=getUserData(), P=psEtat(d), auj=psAuj();n=Number(n)||1;
   if(cle){
     if(!P.jk||P.jk.iso!==auj)P.jk={iso:auj,k:[]};
@@ -382,23 +441,27 @@ function psVisite(){
   if(!(P.j[auj]&&P.j[auj].vis))psCompter('vis');
 }
 // L'alpha d'un bonus (un défi, un travail), ajouté au jour (aujourd'hui ; à la fin d'une saison, son dernier jour).
-function psBonus(P,g,iso){if(!g)return;var j=iso||psAuj(), J=P.j[j]=P.j[j]||{};J.b=(Number(J.b)||0)+g}
+function psBonus(P,g,iso,k){if(!g)return;var j=iso||psAuj(), J=P.j[j]=P.j[j]||{};k=k||'b';J[k]=(Number(J[k])||0)+g}
 
 /* ═══ DONNER, DÉPENSER ═══
-   R = {dr, g, co:'or', o:'objet'} : des deltas, de l'alpha, un coffre, un objet (déjà à toi : 40 % de son prix).
-   o (facultatif) : {jour (le jour de l'alpha), sansTx (pas de ligne au Grand Livre : la fin de saison écrit la sienne)}. */
+   R = {dr, g, co:'or', o:'objet', c:'carte', cx:rareté} : des deltas, de l'alpha, un coffre, un objet (déjà à toi : 40 % de son prix),
+   une carte du Codex (déjà à toi : des deltas).
+   o (facultatif) : {jour (le jour de l'alpha), sansTx (pas de ligne au Grand Livre : la fin de saison écrit la sienne), src (la
+   source de l'alpha : b les défis et les succès d'avant, tk les tâches et les quêtes)}. */
 function psDonner(P,R,lib,k,o){
   if(!R)return {};
   o=o||{};
   var out={};
   if(R.dr){P.dr+=R.dr;out.dr=R.dr}
-  if(R.g){psBonus(P,R.g,o.jour);out.g=R.g}
+  if(R.g){psBonus(P,R.g,o.jour,o.src);out.g=R.g}
   if(R.co){P.co[R.co]=(Number(P.co[R.co])||0)+(R.n||1);out.co=R.co}
   if(R.o){
     if(psPossede(P,R.o)){var rb=psRemb(R.o);P.dr+=rb;out.doublon=R.o;out.dr=(out.dr||0)+rb}
     else{P.inv[R.o]=1;out.o=R.o}
   }
-  if(!o.sansTx)psTx(P,{k:k||'rec',l:lib||'Récompense',dr:out.dr||0,g:out.g||0,co:out.co||'',o:out.o||out.doublon||'',db:out.doublon?1:0});
+  // une carte du Codex (R.c : laquelle ; R.cx : une carte tirée de cette rareté, 1 à 6) — pass-album.js
+  if((R.c||R.cx)&&typeof pcdDonner==='function'){var cx=pcdDonner(P,R.c||{r:R.cx},lib,{sansTx:true,jour:o.jour});if(cx){out.carte=cx.id;if(cx.db){out.dr=(out.dr||0)+cx.dr;out.cdb=1}}}
+  if(!o.sansTx)psTx(P,{k:k||'rec',l:lib||'Récompense',dr:out.dr||0,g:out.g||0,co:out.co||'',o:out.o||out.doublon||'',db:out.doublon?1:0,c:out.carte||''});
   return out;
 }
 
@@ -441,14 +504,37 @@ function psReclamer(n,v,muet){
   return out;
 }
 
-/* ═══ LES DÉFIS ═══
-   Du jour (trois, les mêmes pour tous, tirés du jour) : une habitude et deux gestes de la Communauté ; de la semaine
-   (trois) ; le défi du mois (un) ; les premiers pas (une fois). Jamais un défi qui demande de trader. */
+/* ═══ LES DÉFIS : LE TABLEAU DES TÂCHES ═══
+   Demande de l'utilisateur, 7 novembre 2026 (une capture de l'« Aura Farm » de Lucid à l'appui, adaptée à Minotor) : un
+   tableau de tâches en quatre colonnes — du jour (remise à zéro à minuit, heure de Paris), de la semaine (le lundi), du mois
+   (le mois civil), de la saison. Chaque tâche se coche toute seule quand elle est faite (psTachesAuto : « Fait · ajouté à ton
+   alpha »), sa récompense en alpha à droite, sa progression quand elle se compte (« 2 / 10 ») ; « la moisson » d'une colonne
+   (toutes ses tâches faites) donne un coffre, de l'alpha et une carte du Codex. Les mêmes pour toute la Communauté (tirées du
+   jour, de la semaine, du mois par une graine). Ce qui compte, depuis cette demande : la discipline, le trading et le P&L des
+   comptes réels (jamais la démo, jamais un montant affiché : « semaine positive », jamais « +$1 200 »), les payouts, Learning et
+   l'Oracle, la vie de la Communauté. Les trois défis du jour d'avant, les trois de la semaine et le défi du mois y sont fondus. */
 var PS_DEF_HAB=[
   {id:'eq',t:'Pose ton équation du risque',q:1,src:'eq',ic:'equation',aller:'eq'},
   {id:'dsc',t:'Fais ton bilan du soir',q:1,src:'dsc',ic:'discipline',aller:'dsc'},
-  {id:'dp',t:'Tiens toutes tes règles aujourd’hui',q:1,src:'dp',ic:'etoile',aller:'dsc'}
+  {id:'dp',t:'Tiens toutes tes règles aujourd’hui',q:1,src:'dp',ic:'etoile',aller:'dsc',r:{g:50,dr:40}}
 ];
+// Le trading du jour (comptes réels seulement ; des trades au relevé, ou une séance saisie) : jamais un montant à l'écran.
+var PS_DEF_TR=[
+  {id:'t-mic',t:'Trade au moins une fois en micro',q:1,src:'mic',ic:'chal',aller:'mt',r:{g:40,dr:30}},
+  {id:'t-avg',t:'Garde ta perte moyenne sous ton gain moyen (2 trades au moins)',q:1,src:'avg',ic:'stats',aller:'mt',r:{g:50,dr:40}},
+  {id:'t-wl',t:'Gagne plus de trades que tu n’en perds (2 au moins)',q:1,src:'wl',ic:'stats',aller:'mt',r:{g:50,dr:40}},
+  {id:'t-half',t:'Garde au moins la moitié du plus haut de ta séance',q:1,src:'half',ic:'stats',aller:'mt',r:{g:60,dr:40}}
+];
+// Apprendre (Learning, le dictionnaire, l'Oracle de Delphes, le Codex).
+var PS_DEF_OR={id:'a-or',t:'Consulte l’Oracle de Delphes',q:1,src:'ord',ic:'oracle',aller:'oracle',r:{g:30,dr:30}};
+var PS_DEF_APP=[
+  {id:'a-lec',t:'Lis une leçon de Learning',q:1,src:'lec',ic:'livre',aller:'lec',r:{g:30,dr:30}},
+  {id:'a-mem',t:'Révise dix cartes mémoire',q:10,src:'mem',ic:'livre',aller:'mem',r:{g:30,dr:30}},
+  {id:'a-qz',t:'Termine un quiz de Learning',q:1,src:'qz',ic:'livre',aller:'quiz',r:{g:30,dr:30}},
+  {id:'a-his',t:'Lis « Ce jour dans l’histoire des marchés »',q:1,src:'his',ic:'calendrier',aller:'histoire',r:{g:20,dr:20}},
+  {id:'a-cx',t:'Gagne une carte du Codex',q:1,src:'cxg',ic:'collection',aller:'codex',r:{g:30,dr:30}}
+];
+// La Communauté (une salle de marché seulement les jours d'annonce forte : si = la condition du jour).
 var PS_DEF_SOC=[
   {id:'pub',t:'Publie dans le Fil',q:1,src:'pub',ic:'plume',aller:'pub'},
   {id:'com2',t:'Commente deux publications',q:2,src:'com',ic:'bulle',aller:'fil'},
@@ -456,36 +542,110 @@ var PS_DEF_SOC=[
   {id:'nt',t:'Note la séance d’un trader',q:1,src:'nt',ic:'etoile',aller:'fil'},
   {id:'sd',t:'Vote à un sondage',q:1,src:'sd',ic:'sondage',aller:'fil'},
   {id:'suiv',t:'Suis un nouveau trader',q:1,src:'suiv',ic:'suivre',aller:'explorer'},
-  {id:'tag',t:'Tague un trader avec @',q:1,src:'tag',ic:'arobase',aller:'fil'}
+  {id:'tag',t:'Tague un trader avec @',q:1,src:'tag',ic:'arobase',aller:'fil'},
+  {id:'rv',t:'Annote une revue de séance',q:1,src:'rvA',ic:'bulle',aller:'revues'},
+  {id:'sdt',t:'Écris dans la salle des traders',q:1,src:'sdt',ic:'bulle',aller:'traders'},
+  {id:'sal',t:'Entre dans une salle de marché',q:1,src:'sal',ic:'salle',aller:'salles',si:'annonce'}
 ];
-var PS_DEF_SEM=[
+var PS_DEF_SEM_TR=[
+  {id:'w-zero',t:'Zéro règle enfreinte cette semaine (3 bilans au moins)',q:3,m:'zero',ic:'discipline',aller:'dsc',r:{g:200,dr:150}},
+  {id:'w-ratio',t:'Un gain moyen au moins double de ta perte moyenne (10 trades au moins)',q:10,m:'ratio',ic:'stats',aller:'mt',r:{g:200,dr:150}},
+  {id:'w-ar10',t:'Clôture dix allers-retours',q:10,src:'tn',ic:'chal',aller:'mt',r:{g:120,dr:100}},
+  {id:'w-pos',t:'Une semaine positive (3 séances au moins)',q:3,m:'sempos',ic:'stats',aller:'mt',r:{g:200,dr:150}}
+];
+var PS_DEF_SEM_DSC=[
   {id:'s-dsc4',t:'Quatre bilans du soir',q:4,src:'dsc',ic:'discipline',aller:'dsc'},
   {id:'s-eq3',t:'Ton équation trois jours',q:3,src:'eq',ic:'equation',aller:'eq'},
+  {id:'s-dp2',t:'Deux journées parfaites',q:2,src:'dp',ic:'etoile',aller:'dsc'}
+];
+var PS_DEF_SEM_APP=[
+  {id:'s-or5',t:'Consulte l’Oracle cinq jours',q:5,src:'ord',ic:'oracle',aller:'oracle'},
+  {id:'s-lec3',t:'Lis trois leçons de Learning',q:3,src:'lec',ic:'livre',aller:'lec'},
+  {id:'s-mem30',t:'Révise trente cartes mémoire',q:30,src:'mem',ic:'livre',aller:'mem'},
+  {id:'s-qz2',t:'Termine deux quiz de Learning',q:2,src:'qz',ic:'livre',aller:'quiz'},
+  {id:'s-cx5',t:'Gagne cinq cartes du Codex',q:5,src:'cxg',ic:'collection',aller:'codex'}
+];
+var PS_DEF_SEM_SOC=[
   {id:'s-pub3',t:'Trois publications',q:3,src:'pub',ic:'plume',aller:'pub'},
   {id:'s-com10',t:'Dix commentaires',q:10,src:'com',ic:'bulle',aller:'fil'},
   {id:'s-lk25',t:'Vingt-cinq likes donnés',q:25,src:'lk',ic:'coeur',aller:'fil'},
   {id:'s-suiv3',t:'Trois nouveaux traders suivis',q:3,src:'suiv',ic:'suivre',aller:'explorer'},
-  {id:'s-dp2',t:'Deux journées parfaites',q:2,src:'dp',ic:'etoile',aller:'dsc'},
-  {id:'s-nt5',t:'Cinq séances notées',q:5,src:'nt',ic:'etoile',aller:'fil'}
+  {id:'s-nt5',t:'Cinq séances notées',q:5,src:'nt',ic:'etoile',aller:'fil'},
+  {id:'s-rv2',t:'Annote deux revues de séance',q:2,src:'rvA',ic:'bulle',aller:'revues'},
+  {id:'s-dfa',t:'Relève un défi entre amis',q:1,src:'dfa',ic:'defis',aller:'amis'}
 ];
+// Pour les anciens tests et la lecture du Grand Livre : la liste de toutes les tâches de la semaine.
+var PS_DEF_SEM=PS_DEF_SEM_TR.concat(PS_DEF_SEM_DSC,PS_DEF_SEM_APP,PS_DEF_SEM_SOC);
 var PS_DEF_MOIS=[
   {id:'m-dsc',t:'Vingt bilans du soir',q:20,src:'dsc',ic:'discipline',aller:'dsc',d:'Le fil d’Ariane, tenu tout le mois.'},
   {id:'m-eq',t:'Quinze équations posées',q:15,src:'eq',ic:'equation',aller:'eq',d:'L’oracle quant consulté avant chaque séance.'},
   {id:'m-dp',t:'Dix journées parfaites',q:10,src:'dp',ic:'etoile',aller:'dsc',d:'Toutes tes règles, tenues dix fois.'},
   {id:'m-pub',t:'Douze publications',q:12,src:'pub',ic:'plume',aller:'pub',d:'Raconte ton mois au Fil.'}
 ];
-var PS_DEF_R={jour:{g:40,dr:60},sem:{g:150,dr:200},mois:{g:400,dr:600,co:'or'},jourTout:{co:'bronze'},semTout:{co:'argent'}};
+// Les autres tâches du mois (le défi du mois, plus haut, garde son anneau et ses participants).
+var PS_DEF_MOIS_L=[
+  {id:'m-j10',t:'Trade dix jours différents',q:10,src:'trd',ic:'calendrier',aller:'mt',r:{g:400,dr:300}},
+  {id:'m-po',t:'Demande et reçois un payout',q:1,src:'po',ic:'payout',aller:'cert',r:{g:500,dr:400}},
+  {id:'m-chal',t:'Valide une phase d’évaluation',q:1,src:'chal',ic:'chal',aller:'mt',r:{g:500,dr:400}}
+];
+var PS_DEF_MOIS_APP=[
+  {id:'m-lec8',t:'Lis huit leçons de Learning',q:8,src:'lec',ic:'livre',aller:'lec',r:{g:300,dr:250}},
+  {id:'m-or20',t:'Consulte l’Oracle vingt jours',q:20,src:'ord',ic:'oracle',aller:'oracle',r:{g:300,dr:250}}
+];
+var PS_DEF_SAI=[
+  {id:'a-fin',t:'Passe une évaluation et active un compte financé',q:1,m:'evalfin',ic:'chal',aller:'mt',r:{g:1200,dr:800}},
+  {id:'a-po1',t:'Ton premier payout de la saison',q:1,src:'po',ic:'payout',aller:'cert',r:{g:1000,dr:600}},
+  {id:'a-live',t:'Passe un compte en Live',q:1,src:'lv',ic:'payout',aller:'mt',r:{g:1500,dr:1000}},
+  {id:'a-lec20',t:'Lis vingt leçons de Learning',q:20,src:'lec',ic:'livre',aller:'lec',r:{g:800,dr:500}},
+  {id:'a-cx60',t:'Gagne soixante cartes du Codex',q:60,src:'cxg',ic:'collection',aller:'codex',r:{g:800,dr:500}},
+  {id:'a-boss6',t:'Vaincs six boss de la semaine',q:6,src:'boss',ic:'relique',aller:'quetes',r:{g:1000,dr:600}},
+  {id:'a-quete',t:'Termine une quête',q:1,src:'qf',ic:'piste',aller:'quetes',r:{g:800,dr:500}}
+];
+// Ce que donne chaque tâche (sa récompense, sinon celle de sa colonne) et la moisson de chaque colonne (toutes faites).
+var PS_DEF_R={jour:{g:40,dr:40},sem:{g:150,dr:150},mois:{g:400,dr:600,co:'or'},moisL:{g:400,dr:300},sai:{g:1000,dr:600},
+  jourTout:{co:'bronze',g:60,cx:2},semTout:{co:'argent',g:200,cx:3},moisTout:{co:'argent',g:400,cx:4},saiTout:{co:'minotaure',g:1500,cx:5}};
+function psDefR(x,quand){return (x&&x.r)||PS_DEF_R[quand]||PS_DEF_R.jour}
 function psHash(s){var h=2166136261;s=String(s);for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 function psRng(seed){var a=seed>>>0;return function(){a=(a+0x6D2B79F5)>>>0;var t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296}}
 function psTirer(L,n,seed){var r=psRng(seed),c=L.slice(),out=[];while(out.length<n&&c.length)out.push(c.splice(Math.floor(r()*c.length),1)[0]);return out}
-function psDefisJour(iso){iso=iso||psAuj();return psTirer(PS_DEF_HAB,1,psHash('h'+iso)).concat(psTirer(PS_DEF_SOC,2,psHash('s'+iso)))}
-function psDefisSem(lun){return psTirer(PS_DEF_SEM,3,psHash('w'+lun))}
+// Un jour d'annonce forte américaine (le calendrier tenu à la main, MACRO_CAL) : la salle de marché s'ouvre.
+function psJourAnnonce(iso){try{var L=typeof macroDe==='function'?macroDe(iso):null;return !!(L&&L.length)}catch(e){return false}}
+function psDefSi(x,iso,a){if(!x.si)return true;if(x.si==='annonce'){for(var d=iso;d<=(a||iso);d=psDec(d,1))if(psJourAnnonce(d))return true;return false}return true}
+// Les six du jour : le trading, la discipline, l'Oracle, une autre tâche d'apprentissage, deux gestes de la Communauté.
+function psDefisJour(iso){
+  iso=iso||psAuj();
+  var soc=PS_DEF_SOC.filter(function(x){return psDefSi(x,iso)});
+  return psTirer(PS_DEF_TR,1,psHash('t'+iso)).concat(psTirer(PS_DEF_HAB,1,psHash('h'+iso)),[PS_DEF_OR],psTirer(PS_DEF_APP,1,psHash('a'+iso)),psTirer(soc,2,psHash('s'+iso)));
+}
+// Les cinq de la semaine : le trading, la discipline, l'apprentissage, deux gestes de la Communauté.
+function psDefisSem(lun){
+  return psTirer(PS_DEF_SEM_TR,1,psHash('wt'+lun)).concat(psTirer(PS_DEF_SEM_DSC,1,psHash('wd'+lun)),psTirer(PS_DEF_SEM_APP,1,psHash('wa'+lun)),psTirer(PS_DEF_SEM_SOC,2,psHash('w'+lun)));
+}
 function psDefiMois(mk){var m=Number(mk.slice(5,7))||1;return PS_DEF_MOIS[(m+Number(mk.slice(0,4)))%PS_DEF_MOIS.length]}
+function psDefisMoisL(mk){var m=Number(mk.slice(5,7))||1;return PS_DEF_MOIS_L.concat([PS_DEF_MOIS_APP[m%PS_DEF_MOIS_APP.length]])}
 // Le compte d'une source sur des jours (les données lues et le journal).
 function psCompte(C,src,de,a){
   var n=0;
   for(var iso=de;iso<=a;iso=psDec(iso,1)){n+=(Number((C.P.j[iso]||{})[src])||0)+(Number((C.D.jours[iso]||{})[src])||0)}
   return n;
+}
+/* Les mesures qui ne sont pas une simple somme (le trading de la semaine, la saison) : {v, manque}. Ce que le trading en dit se
+   lit dans C.D.tk (par jour : n trades, w gagnants, l perdants, sw et sl leurs sommes, net) ; rien n'en sort à l'écran. */
+var PS_DEF_M={
+  // zéro règle enfreinte : chaque bilan de la période est une journée parfaite ; un seul manqué et la tâche attend la semaine suivante
+  zero:function(C,de,a){var b=0,p=0;for(var iso=de;iso<=a;iso=psDec(iso,1)){var J=C.D.jours[iso]||{};if(J.dsc){b++;if(J.dp)p++}}return b>p?{v:0,manque:1}:{v:p}},
+  // un gain moyen au moins double de la perte moyenne, sur 10 trades au moins (la progression : les trades, jusqu'à 10)
+  ratio:function(C,de,a,q){var n=0,w=0,l=0,sw=0,sl=0;for(var iso=de;iso<=a;iso=psDec(iso,1)){var T=(C.D.tk||{})[iso];if(T){n+=T.n;w+=T.w;l+=T.l;sw+=T.sw;sl+=T.sl}}
+    if(n<q)return {v:n};var ok=w>0&&(l===0||sw/w>=2*(sl/l));return ok?{v:q}:{v:q-1,attente:1}},
+  // une semaine positive : trois séances au moins, et le net de la semaine au-dessus de zéro (jamais montré)
+  sempos:function(C,de,a,q){var s=0,net=0;for(var iso=de;iso<=a;iso=psDec(iso,1)){var T=(C.D.tk||{})[iso];if(T&&T.j){s++;net+=T.net}}
+    if(s<q)return {v:s};return net>0?{v:q}:{v:q-1,attente:1}},
+  // une évaluation passée et un compte financé activé dans la saison
+  evalfin:function(C,de,a){return {v:psCompte(C,'chal',de,a)>0&&psCompte(C,'fa',de,a)>0?1:0}}
+};
+function psDefMesure(C,x,de,a){
+  if(x.m&&PS_DEF_M[x.m])return PS_DEF_M[x.m](C,de,a,x.q)||{v:0};
+  return {v:psCompte(C,x.src,de,a)};
 }
 function psDefSt(P,cle,k){var x=P.def[cle];if(!x||x.k!==k)x=P.def[cle]={k:k,ok:[],tout:0};if(!Array.isArray(x.ok))x.ok=[];return x}
 // La même chose sans rien écrire (la fin de saison relit les défis de son dernier jour sans toucher à ceux d'aujourd'hui).
@@ -513,46 +673,86 @@ function psMesPosts(){var moi=typeof sfMoi==='function'?sfMoi():'';return ((type
 function psDefis(){var C=psCalc();return C?psDefisDe(C):null}
 // Les défis d'un calcul (la saison en cours ; une saison finie, lus à son dernier jour sans rien écrire : lire).
 function psDefisDe(C,lire){
-  var auj=C.jour.k, lun=C.sem.k, mk=C.mois.k, P=C.P, St=lire?psDefStLire:psDefSt;
-  var J=St(P,'j',auj), W=St(P,'s',lun), M=St(P,'m',mk);
+  var auj=C.jour.k, lun=C.sem.k, mk=C.mois.k, P=C.P, St=lire?psDefStLire:psDefSt, S=C.S;
+  var J=St(P,'j',auj), W=St(P,'s',lun), M=St(P,'m',mk), A=St(P,'a',S.id);
   var fin7=psDec(lun,6), mDe=mk+'-01', mFin=psIso(new Date(Number(mk.slice(0,4)),Number(mk.slice(5,7)),0,12));
-  var etat=function(x,v,ok){return {x:x,v:Math.min(v,x.q),q:x.q,fait:v>=x.q,pris:ok.indexOf(x.id)>=0}};
-  var jour=psDefisJour(auj).map(function(x){return etat(x,psCompte(C,x.src,auj,auj),J.ok)});
-  var sem=psDefisSem(lun).map(function(x){return etat(x,psCompte(C,x.src,lun,auj<fin7?auj:fin7),W.ok)});
-  var m0=psDefiMois(mk), mois=etat(m0,psCompte(C,m0.src,mDe,auj<mFin?auj:mFin),M.ok);
+  var etat=function(x,de,a,ok){var m=psDefMesure(C,x,de,a), v=Math.min(m.v,x.q);
+    return {x:x,v:v,q:x.q,fait:m.v>=x.q,pris:ok.indexOf(x.id)>=0,manque:!!m.manque,attente:!!m.attente}};
+  var aS=auj<fin7?auj:fin7, aM=auj<mFin?auj:mFin, aA=auj<S.a?auj:S.a;
+  var jour=psDefisJour(auj).map(function(x){return etat(x,auj,auj,J.ok)});
+  var sem=psDefisSem(lun).map(function(x){return etat(x,lun,aS,W.ok)});
+  var m0=psDefiMois(mk), mois=etat(m0,mDe,aM,M.ok);
+  var moisL=psDefisMoisL(mk).map(function(x){return etat(x,mDe,aM,M.ok)});
+  var sai=PS_DEF_SAI.map(function(x){return etat(x,S.de,aA,A.ok)});
   var pp=PS_PP.filter(function(x){return psSynchro()||!PS_SYNCHRO[x.id]}).map(function(x){var ok=false;try{ok=!!x.ok(C)}catch(e){}return {x:x,fait:ok,pris:((P.def.pp)||[]).indexOf(x.id)>=0}});
-  return {jour:jour,sem:sem,mois:mois,pp:pp,
-    jourTout:jour.every(function(e){return e.pris}),jourToutPris:!!J.tout,semTout:sem.every(function(e){return e.pris}),semToutPris:!!W.tout,
-    finJour:psDec(auj,1),finSem:psDec(lun,7),finMois:psDec(mFin,1)};
+  var tous=function(L){return L.every(function(e){return e.pris})};
+  return {jour:jour,sem:sem,mois:mois,moisL:moisL,sai:sai,pp:pp,
+    jourTout:tous(jour),jourToutPris:!!J.tout,semTout:tous(sem),semToutPris:!!W.tout,
+    moisTout:mois.pris&&tous(moisL),moisToutPris:!!M.tout,saiTout:tous(sai),saiToutPris:!!A.tout,
+    finJour:psDec(auj,1),finSem:psDec(lun,7),finMois:psDec(mFin,1),finSai:psDec(S.a,1)};
 }
+/* Réclamer une tâche (le geste de psTachesAuto, de « Tout réclamer », d'un bouton de secours) : quand = jour | sem | mois | sai | pp.
+   « mois » : le défi du mois (id vide ou le sien) ou une autre tâche du mois. La moisson d'une colonne vient avec sa dernière. */
 function psDefiReclamer(quand,id,muet){
   if(!psPeut())return null;
   var D=psDefis();if(!D)return null;
   var C=psCalc(), P=C.P, out=null;
-  // Les compteurs : à vie (tot.defJ, defS, defM : le succès des défis) et de la saison (psSai : les travaux de la saison).
-  var sai=psSai(P,C.S), plus=function(k){P.tot[k]=(Number(P.tot[k])||0)+1};
+  // Les compteurs : à vie (tot.defJ, defS, defM, defA : le succès des défis) et de la saison (psSai : les travaux de la saison).
+  var sai=psSai(P,C.S), plus=function(k){P.tot[k]=(Number(P.tot[k])||0)+1}, src={src:'tk'};
+  var moisson=function(St,L,R,lib,k){if(St.tout||!L.every(function(e){return e.pris}))return null;St.tout=1;return psDonner(P,R,lib,'defi',src)};
   if(quand==='pp'){
     var e=D.pp.find(function(z){return z.x.id===id});if(!e||!e.fait||e.pris)return null;
     P.def.pp=Array.isArray(P.def.pp)?P.def.pp:[];P.def.pp.push(id);
     out=psDonner(P,{dr:e.x.dr},'Premier pas : '+e.x.t,'pp');
   }else if(quand==='mois'){
-    if(!D.mois.fait||D.mois.pris)return null;
-    psDefSt(P,'m',C.mois.k).ok.push(D.mois.x.id);
-    out=psDonner(P,PS_DEF_R.mois,'Défi du mois : '+D.mois.x.t,'defi');
+    var Sm=psDefSt(P,'m',C.mois.k), classique=!id||id===D.mois.x.id, m=classique?D.mois:D.moisL.find(function(z){return z.x.id===id});
+    if(!m||!m.fait||m.pris)return null;
+    Sm.ok.push(m.x.id);m.pris=true;
+    out=psDonner(P,classique?PS_DEF_R.mois:psDefR(m.x,'moisL'),(classique?'Défi du mois : ':'Tâche du mois : ')+m.x.t,'defi',src);
     plus('defM');sai.dm++;
+    var bm=moisson(Sm,[D.mois].concat(D.moisL),PS_DEF_R.moisTout,'La moisson du mois');if(bm)out.bonus=bm;
+  }else if(quand==='sai'){
+    var Sa=psDefSt(P,'a',C.S.id), x=D.sai.find(function(z){return z.x.id===id});if(!x||!x.fait||x.pris)return null;
+    Sa.ok.push(id);x.pris=true;
+    out=psDonner(P,psDefR(x.x,'sai'),'Tâche de la saison : '+x.x.t,'defi',src);
+    plus('defA');sai.da=(Number(sai.da)||0)+1;
+    var ba=moisson(Sa,D.sai,PS_DEF_R.saiTout,'La moisson de la saison');if(ba)out.bonus=ba;
   }else{
     var L=quand==='sem'?D.sem:D.jour, St=quand==='sem'?psDefSt(P,'s',C.sem.k):psDefSt(P,'j',C.jour.k);
-    var x=L.find(function(z){return z.x.id===id});if(!x||!x.fait||x.pris)return null;
-    St.ok.push(id);
-    out=psDonner(P,quand==='sem'?PS_DEF_R.sem:PS_DEF_R.jour,(quand==='sem'?'Défi de la semaine : ':'Défi du jour : ')+x.x.t,'defi');
+    var y=L.find(function(z){return z.x.id===id});if(!y||!y.fait||y.pris)return null;
+    St.ok.push(id);y.pris=true;
+    out=psDonner(P,psDefR(y.x,quand==='sem'?'sem':'jour'),(quand==='sem'?'Défi de la semaine : ':'Défi du jour : ')+y.x.t,'defi',src);
     if(quand==='sem'){plus('defS');sai.ds++}else{plus('defJ');sai.dj++}
-    // Les trois du jour (de la semaine) relevés : le coffre en plus.
-    if(!St.tout&&L.every(function(z){return z.pris||z.x.id===id})){St.tout=1;var b=psDonner(P,quand==='sem'?PS_DEF_R.semTout:PS_DEF_R.jourTout,quand==='sem'?'Les trois défis de la semaine':'Les trois défis du jour','defi');out.bonus=b;
-      if(quand==='sem')sai.sw++}
+    // Toute la colonne : la moisson (un coffre, de l'alpha, une carte du Codex).
+    var b=moisson(St,L,quand==='sem'?PS_DEF_R.semTout:PS_DEF_R.jourTout,quand==='sem'?'La moisson de la semaine':'La moisson du jour');
+    if(b){out.bonus=b;if(quand==='sem')sai.sw++}
   }
   if(!muet)psChange();
   return out;
 }
+/* Les tâches se cochent toutes seules : ce qui est fait est réclamé d'office (le trader n'a rien à toucher) ; un message le dit
+   quand le Minotor Pass est à l'écran. Appelé à l'arrivée, après chaque changement, à l'ouverture du Pass et chaque demi-minute
+   tant qu'il est à l'écran. window.JD_TACHES_AUTO = false le coupe (les tests du Pass d'avant le tableau des tâches). */
+function psTachesAuto(){
+  if(window.JD_TACHES_AUTO===false||!psPeut()||PS.finEnCours||PS.autoEnCours)return null;
+  var D=psDefis();if(!D)return null;
+  var L=[];
+  D.jour.forEach(function(e){if(e.fait&&!e.pris)L.push(['jour',e.x.id,e.x.t])});
+  D.sem.forEach(function(e){if(e.fait&&!e.pris)L.push(['sem',e.x.id,e.x.t])});
+  if(D.mois.fait&&!D.mois.pris)L.push(['mois','',D.mois.x.t]);
+  D.moisL.forEach(function(e){if(e.fait&&!e.pris)L.push(['mois',e.x.id,e.x.t])});
+  D.sai.forEach(function(e){if(e.fait&&!e.pris)L.push(['sai',e.x.id,e.x.t])});
+  PS.autoEnCours=1;var B=[], Q=[];
+  try{L.forEach(function(z){var r=psDefiReclamer(z[0],z[1],true);if(r){r.t=z[2];r.q=z[0];B.push(r)}})}
+  catch(e){console.error('pass, tâches :',e)}
+  // puis les quêtes et le boss de la semaine (pass-quetes.js)
+  try{if(typeof pqtAuto==='function'){PS.ver++;PS.memo=null;Q=pqtAuto()||[]}}catch(e){console.error('pass, quêtes :',e)}
+  finally{PS.autoEnCours=0}
+  var ch=B.length||Q.length||(typeof PQT!=='undefined'&&PQT.chg);
+  if(ch){psChange();try{if(typeof psTachesDire==='function')psTachesDire(B,Q)}catch(e){}}
+  return B.length||Q.length?B.concat(Q):null;
+}
+function psTachesBientot(){clearTimeout(PS.tAuto);PS.tAuto=setTimeout(function(){try{psTachesAuto()}catch(e){console.error('pass, tâches :',e)}},450)}
 
 /* ═══ LES TRAVAUX DE LA SAISON ═══
    Douze travaux, comme Héraclès, comptés sur toute la saison (ce que Minotor lit dans tes données et ce que tu fais, ou les
@@ -673,7 +873,9 @@ function psAReclamer(){
   var n=0, piste=0, def=0, suc=0;
   for(var k=1;k<=C.N.n;k++){if(psCase(C,k,'a')==='pret')piste++;if(psCase(C,k,'b')==='pret')piste++}
   var D=psDefis();
-  if(D){D.jour.concat(D.sem).forEach(function(e){if(e.fait&&!e.pris)def++});if(D.mois.fait&&!D.mois.pris)def++;D.pp.forEach(function(e){if(e.fait&&!e.pris)def++})}
+  // les tâches du tableau se cochent toutes seules (psTachesAuto) : elles n'attendent pas qu'on les réclame — sauf quand c'est coupé
+  if(D){if(window.JD_TACHES_AUTO===false){D.jour.concat(D.sem,D.moisL,D.sai).forEach(function(e){if(e.fait&&!e.pris)def++});if(D.mois.fait&&!D.mois.pris)def++}
+    D.pp.forEach(function(e){if(e.fait&&!e.pris)def++})}
   // les travaux de la saison comptent avec les défis (l'onglet Défis)
   var tr=0;(psTravauxDe(C)||[]).forEach(function(e){if(e.fait&&!e.pris)tr++});def+=tr;
   (psSucces()||[]).forEach(function(e){if(e.pret)suc+=e.atteint-e.pris});
@@ -693,6 +895,8 @@ function psToutReclamer(){
     D.jour.forEach(function(e){if(e.fait&&!e.pris)add(psDefiReclamer('jour',e.x.id,true))});
     psDefis().sem.forEach(function(e){if(e.fait&&!e.pris)add(psDefiReclamer('sem',e.x.id,true))});
     if(psDefis().mois.fait&&!psDefis().mois.pris)add(psDefiReclamer('mois','',true));
+    psDefis().moisL.forEach(function(e){if(e.fait&&!e.pris)add(psDefiReclamer('mois',e.x.id,true))});
+    psDefis().sai.forEach(function(e){if(e.fait&&!e.pris)add(psDefiReclamer('sai',e.x.id,true))});
     psDefis().pp.forEach(function(e){if(e.fait&&!e.pris)add(psDefiReclamer('pp',e.x.id,true))});
     // les travaux de la saison (les douze, puis le treizième)
     var gT=0;while(gT++<PS_TRAVAUX.length+2){var T=(psTravaux()||[]).filter(function(e){return e.fait&&!e.pris});if(!T.length)break;T.forEach(function(e){add(psTravailReclamer(e.x.id,true))})}
@@ -738,15 +942,20 @@ function psFinale(A){
       if(psCase(C,n,v)!=='pret')return;
       psRecS(P,A)[v].push(n);add(psDonner(P,psRecompense(n,v),'Niveau '+n+(v==='b'?' · voie d’Ariane':' · voie du trader'),'piste',o),'piste');
     });
-    // les défis de son dernier jour, de sa dernière semaine, de son dernier mois ; les premiers pas
-    var D=psDefisDe(C,true);
-    [['j',D.jour,C.jour.k,PS_DEF_R.jour,PS_DEF_R.jourTout,'defJ','dj','Défi du jour : ','Les trois défis du jour'],
-     ['s',D.sem,C.sem.k,PS_DEF_R.sem,PS_DEF_R.semTout,'defS','ds','Défi de la semaine : ','Les trois défis de la semaine']].forEach(function(z){
-      var st=etat(z[0],z[2]);if(!st)return;
-      z[1].forEach(function(e){if(!e.fait||st.ok.indexOf(e.x.id)>=0)return;st.ok.push(e.x.id);add(psDonner(P,z[3],z[7]+e.x.t,'defi',o),'def');plus(z[5]);sai[z[6]]++});
-      if(!st.tout&&z[1].length&&z[1].every(function(e){return st.ok.indexOf(e.x.id)>=0})){st.tout=1;add(psDonner(P,z[4],z[8],'defi',o),'def');if(z[0]==='s')sai.sw++}
+    // les tâches de son dernier jour, de sa dernière semaine, de son dernier mois et de la saison ; les premiers pas
+    var D=psDefisDe(C,true), oT=Object.assign({src:'tk'},o);
+    [['j',D.jour,C.jour.k,'jour',PS_DEF_R.jourTout,'defJ','dj','Défi du jour : ','La moisson du jour'],
+     ['s',D.sem,C.sem.k,'sem',PS_DEF_R.semTout,'defS','ds','Défi de la semaine : ','La moisson de la semaine'],
+     ['a',D.sai,A.id,'sai',PS_DEF_R.saiTout,'defA','da','Tâche de la saison : ','La moisson de la saison']].forEach(function(z){
+      var st=z[0]==='a'?(P.def.a&&P.def.a.k&&P.def.a.k!==A.id?null:(P.def.a&&P.def.a.k===A.id?P.def.a:(P.def.a={k:A.id,ok:[],tout:0}))):etat(z[0],z[2]);if(!st)return;
+      if(!Array.isArray(st.ok))st.ok=[];
+      z[1].forEach(function(e){if(!e.fait||st.ok.indexOf(e.x.id)>=0)return;st.ok.push(e.x.id);add(psDonner(P,psDefR(e.x,z[3]),z[7]+e.x.t,'defi',oT),'def');plus(z[5]);sai[z[6]]=(Number(sai[z[6]])||0)+1});
+      if(!st.tout&&z[1].length&&z[1].every(function(e){return st.ok.indexOf(e.x.id)>=0})){st.tout=1;add(psDonner(P,z[4],z[8],'defi',oT),'def');if(z[0]==='s')sai.sw++}
     });
-    if(D.mois.fait){var sm=etat('m',C.mois.k);if(sm&&sm.ok.indexOf(D.mois.x.id)<0){sm.ok.push(D.mois.x.id);add(psDonner(P,PS_DEF_R.mois,'Défi du mois : '+D.mois.x.t,'defi',o),'def');plus('defM');sai.dm++}}
+    var Lm=[D.mois].concat(D.moisL), sm=etat('m',C.mois.k);
+    if(sm){Lm.forEach(function(e,i){if(!e.fait||sm.ok.indexOf(e.x.id)>=0)return;sm.ok.push(e.x.id);
+        add(psDonner(P,i?psDefR(e.x,'moisL'):PS_DEF_R.mois,(i?'Tâche du mois : ':'Défi du mois : ')+e.x.t,'defi',oT),'def');plus('defM');sai.dm++});
+      if(!sm.tout&&Lm.every(function(e){return sm.ok.indexOf(e.x.id)>=0})){sm.tout=1;add(psDonner(P,PS_DEF_R.moisTout,'La moisson du mois','defi',oT),'def')}}
     D.pp.forEach(function(e){if(!e.fait||e.pris)return;P.def.pp=Array.isArray(P.def.pp)?P.def.pp:[];if(P.def.pp.indexOf(e.x.id)>=0)return;P.def.pp.push(e.x.id);add(psDonner(P,{dr:e.x.dr},'Premier pas : '+e.x.t,'pp',o),'def')});
     // les travaux de la saison
     (psTravauxDe(C)||[]).forEach(function(e){if(e.fait&&!e.pris)add(psTravailReclamer(e.x.id,true,C,o),'tr')});
@@ -902,8 +1111,10 @@ var PS_EQ_T={c:'cadre',b:'banniere',t:'titre',q:'citation',k:'cert',a:'avatar',p
 var PS_CHIFFRES={pay:'Payouts certifiés',chal:'Challenges validés',fil:'Fils d’Ariane',sv:'Séances vérifiées',dj:'Défis relevés',su:'Paliers de succès',no:'Objets du trésor',ins:'Insignes'};
 var PS_CHIFFRES_DEF=['pay','chal','fil','sv'];
 // Un insigne du Classement de l'alpha : w1:2026-10-19 (la semaine), m3:2026-10 (le mois), s10:S1 (la saison), lg:or:S1 (la ligue finale).
-var PS_INS_RE=/^(?:(?:w|m)(?:1|3|10):\d{4}-\d{2}(?:-\d{2})?|s(?:1|3|10):S\d{1,4}|lg:[a-z]{2,16}:S\d{1,4})$/;
-function psInsOk(id){return typeof id==='string'&&id.length<=32&&PS_INS_RE.test(id)}
+// Depuis le 7 novembre 2026, aussi les insignes des mythes et des légendes (o:thesee, o:or30, o:cx-tit… : pass-quetes.js, PQT_INS),
+// reconnus seulement s'ils sont au catalogue.
+var PS_INS_RE=/^(?:(?:w|m)(?:1|3|10):\d{4}-\d{2}(?:-\d{2})?|s(?:1|3|10):S\d{1,4}|lg:[a-z]{2,16}:S\d{1,4}|o:[a-z0-9-]{2,20})$/;
+function psInsOk(id){return typeof id==='string'&&id.length<=32&&PS_INS_RE.test(id)&&(id.slice(0,2)!=='o:'||(typeof PQT_INS!=='undefined'&&Object.prototype.hasOwnProperty.call(PQT_INS,id)))}
 function psChOk(k){return typeof k==='string'&&Object.prototype.hasOwnProperty.call(PS_CHIFFRES,k)}
 function psEntier(x,max){x=Math.round(Number(x)||0);return Math.max(0,Math.min(max||1e9,x))}
 // Ce que P porte, prêt à publier : chaque emplacement avec un objet à lui et du bon genre ; ses insignes ; ses chiffres.
@@ -933,6 +1144,7 @@ function psJourCourt(iso){var x=new Date(iso+'T12:00:00');return (x.getDate()===
 // Ce qu'est un insigne : son nom entier (« Champion de la semaine du 19 oct. »), son titre et sa période (le médaillon), son symbole, sa couleur.
 function psInsInfo(id){
   if(!psInsOk(id))return null;
+  if(id.slice(0,2)==='o:')return typeof pqtInsInfo==='function'?pqtInsInfo(id):null;
   var m=id.match(/^(w|m|s)(1|3|10):(.+)$/);
   if(m){
     var k=m[1], t=m[2], v=m[3], T=PS_INS_T[t], r=PS_INS_R[k][t], de, per;
@@ -1086,9 +1298,42 @@ function psLirePublic(x){
 /* ═══ LES CROCHETS : ce que tu fais dans la Communauté ═══ */
 (function(){
   // Une publication (le Fil, le Swing, un repartage) : sf.pubie change seulement quand elle est partie.
+  // Garde-fou (7 novembre 2026) : une publication du compositeur sans contenu — moins de 15 caractères, rien de joint — ne compte pas.
   if(typeof cmApresPublier==='function'){var bA=cmApresPublier;cmApresPublier=function(){
-    try{if(typeof sf!=='undefined'&&sf.pubie&&sf.pubie!==PS.pubie){PS.pubie=sf.pubie;psCompter('pub','pub:'+sf.pubie)}}catch(e){}
+    try{if(typeof sf!=='undefined'&&sf.pubie&&sf.pubie!==PS.pubie){PS.pubie=sf.pubie;if(PS.pubVide)PS.pubVide=null;else psCompter('pub','pub:'+sf.pubie)}}catch(e){}
     return bA.apply(this,arguments)}}
+  if(typeof sfPublier==='function'){var bP=sfPublier;sfPublier=async function(){
+    try{var ta=document.getElementById('sf-ta'), tx=String((ta&&ta.value)||'').replace(/\s+/g,' ').trim();
+      var joint=(typeof soc!=='undefined'&&Array.isArray(soc.imgs)&&soc.imgs.length)||(typeof sf!=='undefined'&&(sf.att||sf.payId||sf.chalId||sf.sd));
+      PS.pubVide=tx.length<15&&!joint?1:null}catch(e){PS.pubVide=null}
+    return bP.apply(this,arguments)}}
+  // Une revue annotée (revues.js), une salle de marché (salles.js), un message dans la salle des traders (traders.js), un défi entre
+  // amis relevé (defis.js) : de l'alpha, et les tâches qui les comptent.
+  if(typeof cmvAnnoter==='function'){var bR=cmvAnnoter;cmvAnnoter=async function(){
+    var av=typeof CM!=='undefined'?CM.comNeuf:null, r=await bR.apply(this,arguments);
+    try{if(typeof CM!=='undefined'&&CM.comNeuf&&CM.comNeuf!==av)psCompter('rvA','rv:'+CM.comNeuf)}catch(e){}
+    return r}}
+  if(typeof slEntrer==='function'){var bL=slEntrer;slEntrer=async function(g){
+    var r=await bL.apply(this,arguments);
+    try{if(g&&g.id&&typeof SL!=='undefined'&&SL.entre===g.id&&!SL.ko)psCompter('sal','sal:'+g.id)}catch(e){}
+    return r}}
+  if(typeof sdtEnvoyer==='function'){var bT=sdtEnvoyer;sdtEnvoyer=async function(w){
+    var t=document.getElementById('sdt-'+w+'-ta'), av=String((t&&t.value)||'').trim(), r=await bT.apply(this,arguments);
+    try{var t2=document.getElementById('sdt-'+w+'-ta');if(av.length>=2&&t2&&!String(t2.value||'').trim())psCompter('sdt','sdt:'+Date.now())}catch(e){}
+    return r}}
+  if(typeof dfRepondre==='function'){var bF=dfRepondre;dfRepondre=function(id,oui){
+    var r=bF.apply(this,arguments);
+    try{var L=typeof lgEtat==='function'?lgEtat():null;if(oui&&L&&L.dr&&L.dr[id]&&L.dr[id].e==='ok')psCompter('dfa','dfa:'+id)}catch(e){}
+    return r}}
+  // Learning : une carte mémoire répondue, un quiz du lexique ou des leçons fini (une leçon lue se lit dans les données).
+  if(typeof dicoMcAction==='function'){var bM=dicoMcAction;dicoMcAction=function(k){
+    var r=bM.apply(this,arguments);try{if(k==='savais'||k==='revoir')psCompter('mem')}catch(e){}return r}}
+  if(typeof dicoQzAction==='function'){var bQ=dicoQzAction;dicoQzAction=function(k){
+    var av=typeof DICO!=='undefined'&&DICO.qz?!!DICO.qz.fini:true, r=bQ.apply(this,arguments);
+    try{if(k==='suivante'&&!av&&DICO.qz&&DICO.qz.fini)psCompter('qz')}catch(e){}return r}}
+  if(typeof lrnQzAction==='function'){var bQ2=lrnQzAction;lrnQzAction=function(k){
+    var av=typeof LRN!=='undefined'&&LRN.qz?!!LRN.qz.fini:true, r=bQ2.apply(this,arguments);
+    try{if(k==='suivante'&&!av&&LRN.qz&&LRN.qz.fini)psCompter('qz')}catch(e){}return r}}
   // Un commentaire : CM.comNeuf prend l'identifiant du commentaire parti.
   if(typeof sfCommenter==='function'){var bC=sfCommenter;sfCommenter=async function(){
     var av=typeof CM!=='undefined'?CM.comNeuf:null, r=await bC.apply(this,arguments);
@@ -1128,7 +1373,7 @@ function psLirePublic(x){
   // gagnés avant (la fin de saison au premier calcul), qui attendaient.
   if(typeof enterApp==='function'){var bE=enterApp;enterApp=async function(){
     var r=await bE.apply(this,arguments);
-    try{setTimeout(function(){if(!psPeut())return;psEtat();psVerifierNiveau();PS.dem=true;psInsFlush();psVisite();psInsignesVerifier();psPublierBientot()},2500)}catch(e){}
+    try{setTimeout(function(){if(!psPeut())return;psEtat();psVerifierNiveau();PS.dem=true;psInsFlush();psVisite();psInsignesVerifier();psPublierBientot();psTachesBientot()},2500)}catch(e){}
     return r}}
   // Un onglet resté ouvert : le jour qui change compte une nouvelle visite.
   setInterval(function(){try{if(PS.dem&&!document.hidden)psVisite()}catch(e){}},10*60000);

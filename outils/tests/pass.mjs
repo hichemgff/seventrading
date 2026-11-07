@@ -23,6 +23,9 @@
 // typographié au téléphone, l’aperçu d’une ambiance dans sa nappe, la consigne au doigt, recliquer « Système », vendre depuis l’aperçu.
 // Lot 5 (« 4 bis ») : les travaux de la saison et le treizième, « Le Défieur », les insignes du Classement de l'alpha, la fin de saison
 // forcée (rien ne se perd) et sa feuille « La saison 1 se referme ».
+// Depuis le 7 novembre 2026, le Pass s'appelle « Minotor Pass » (minotorpass.mjs vérifie le nouveau nom, le tableau des tâches, les
+// quêtes, l'Oracle, le Codex) ; ici, les tâches qui se cochent toutes seules sont coupées (window.JD_TACHES_AUTO = false) : les comptes
+// d'alpha, de deltas et de coffres de ce test restent ceux qu'il réclame lui-même. Le tableau a 6 tâches du jour, 5 de la semaine.
 //   node pass.mjs [largeur hauteur]   (1440 900 ; aussi 390 844 ; JD_CLAIR=1 : en clair ; JD_SANS3D=1 : le coffre s'ouvre sans la 3D)
 import {ouvrir,empireGros,S} from './base.mjs';
 import {communaute} from './sfmock.mjs';
@@ -36,6 +39,7 @@ const shot=async(n,full)=>{
   if(await p.evaluate(()=>!!(window.PS3&&PS3.S&&PS3.logiciel)).catch(()=>false)){console.log('(capture '+n+' : la scène 3D tourne en rendu logiciel, pas de capture)');return}
   return p.screenshot({path:S+'shots/pass_'+n+'_'+W+'.png',fullPage:!!full}).catch(e=>console.log('(capture '+n+' impossible : '+String(e.message).split('\n')[0]+')'))};
 let natives=0;p.on('dialog',d=>{natives++;d.dismiss()});
+await p.evaluate(()=>{window.JD_TACHES_AUTO=false});
 await empireGros(p);await communaute(p,{dm:true});await passDemo(p);
 await p.evaluate(()=>{switchView('commu');soc.onglet='fil';soc.posts=null;soc.public=null;soc.partage=null;renderCommu();});
 await p.waitForTimeout(2800);
@@ -56,7 +60,7 @@ const controle=async(nom)=>{
 /* ── 1. L'entrée : la capsule de la barre, l'onglet ── */
 let R=await p.evaluate(()=>{const c=document.getElementById('cmx-b-pass'), t=document.querySelector('#cm-tabs button[data-t="pass"]');
   return {chip:!!c,chipLab:c&&c.getAttribute('aria-label'),chipTxt:c&&c.textContent,tab:!!t,tabLab:t&&t.getAttribute('aria-label'),rec:psAReclamer().n}});
-ok(R.tab,'l’onglet « Le Pass » est dans les rubriques de la Communauté');
+ok(R.tab,'l’onglet « Minotor Pass » est dans les rubriques de la Communauté');
 if(!mobile)ok(R.chip&&/niveau 11, ligue Argent, 200 deltas, \d+ récompenses à réclamer/.test(R.chipLab||''),'la capsule de la barre : ton niveau et tes deltas ('+R.chipLab+')');
 ok(new RegExp(R.rec+' récompenses à réclamer').test(R.tabLab||''),'l’onglet dit ce qui attend ('+R.tabLab+')');
 if(!mobile){await p.click('#cmx-b-pass');}else{await p.evaluate(()=>psOuvrir())}
@@ -147,12 +151,14 @@ R=await p.evaluate(()=>{const L=[...document.querySelectorAll('#ps .ps-sec-rk .p
     st:L.map(x=>x.querySelector('.ps-rk-t em').textContent),gestes:L.map(x=>(x.querySelector('.ps-recl,.ps-lien')||{}).textContent||''),
     rond:L.filter(x=>x.classList.contains('fait')).every(x=>!!x.querySelector('.ps-rk-o svg')),pied:!!document.querySelector('#ps .ps-rk-pied .ps-lien'),
     note:(document.querySelector('#ps .ps-rk-note')||{}).textContent}});
-ok(R.n>=3&&R.n<=5&&R.t.slice(0,3).join('|')===R.j.join('|'),'ta récolte d’alpha : les trois défis du jour ('+R.t.slice(0,3).join(' · ')+')');
-ok(R.t.slice(3).every(t=>R.pp.indexOf(t)>=0)&&R.n-3<=2,'puis deux premiers pas qui restent ('+R.t.slice(3).join(' · ')+')');
-ok(R.st.every(s=>/^(Fait · ajouté à ton alpha|Fait · à réclamer|À faire|\d+ \/ \d+)$/.test(s))&&R.gestes.every(g=>/^(Réclamer|Y aller|)$/.test(g.trim())),'chaque ligne dit où elle en est et son geste ('+R.st.join(' · ')+')');
-ok(R.rond&&R.pied&&/compte quand tu ouvres l’app/.test(R.note||''),'le rond coché d’un défi fait, « Tous les défis », la note');
-const rk=await p.evaluate(()=>{const b=document.querySelector('#ps .ps-rk-l .ps-recl');if(!b)return null;const li=b.closest('.ps-rk');return {t:li.querySelector('.ps-rk-t b').textContent,dr:psCalc().P.dr}});
-if(rk){await p.click('#ps .ps-rk-l .ps-recl');await p.waitForTimeout(500);
+ok(R.n>=7&&R.n<=9&&R.t.slice(0,6).join('|')===R.j.join('|'),'ta récolte d’alpha : les six tâches du jour ('+R.t.slice(0,6).join(' · ')+')');
+ok(R.t[6]==='La moisson du jour'&&R.t.slice(7).every(t=>R.pp.indexOf(t)>=0)&&R.n-7<=2,'la moisson du jour, puis deux premiers pas qui restent ('+R.t.slice(7).join(' · ')+')');
+ok(R.st.every(s=>/^(Fait · ajouté à ton alpha|Fait · à réclamer|Fait · tes deltas sont arrivés|À faire|Pas encore|\d+ \/ \d+|\d+ sur \d+ tâches.*|Reçue.*)$/.test(s))&&R.gestes.every(g=>/^(Réclamer|Y aller|)$/.test(g.trim())),'chaque ligne dit où elle en est et son geste ('+R.st.join(' · ')+')');
+ok(R.rond&&R.pied&&/compte quand tu ouvres l’app/.test(R.note||''),'le rond coché d’une tâche faite, « Tout le tableau des tâches », la note');
+// (un premier pas : ses deltas ; une tâche faite se coche d'elle-même quand l'auto n'est pas coupée — minotorpass.mjs)
+const rk=await p.evaluate(()=>{const T=PS_PP.map(x=>x.t), b=[...document.querySelectorAll('#ps .ps-rk-l .ps-recl')].find(x=>T.indexOf(x.closest('.ps-rk').querySelector('.ps-rk-t b').textContent)>=0);if(!b)return null;
+  b.id='rk-essai';const li=b.closest('.ps-rk');return {t:li.querySelector('.ps-rk-t b').textContent,dr:psCalc().P.dr}});
+if(rk){await p.click('#rk-essai');await p.waitForTimeout(500);
   R=await p.evaluate(t=>({dr:psCalc().P.dr,foc:!!(document.activeElement&&document.activeElement.closest('.ps-sec-rk')),
     pp:PS_PP.some(x=>x.t===t),reste:[...document.querySelectorAll('#ps .ps-rk-t b')].some(x=>x.textContent===t),toast:(document.querySelector('#ps-toast.on')||{}).textContent}),rk.t);
   ok(R.dr>rk.dr&&R.foc&&/Premier pas|Défi relevé/.test(R.toast||''),'réclamer depuis la récolte : la récompense arrive, le focus reste dans la récolte ('+rk.t+')');
@@ -202,7 +208,7 @@ ok(R.h&&!R.colle,'revenu en haut, la plaque s’en va (le pupitre est revenu)'+(
 
 /* ── 4. Tout réclamer ── */
 // Les défis de la semaine sont tirés au sort chaque lundi : l'alpha attendu se lit dans les défis faits, pas encore pris.
-const avant=await p.evaluate(()=>{const D=psDefis(), gd=[].concat(D.jour.map(e=>[e,PS_DEF_R.jour.g]),D.sem.map(e=>[e,PS_DEF_R.sem.g]),[[D.mois,PS_DEF_R.mois.g]])
+const avant=await p.evaluate(()=>{const D=psDefis(), gd=[].concat(D.jour.map(e=>[e,psDefR(e.x,'jour').g]),D.sem.map(e=>[e,psDefR(e.x,'sem').g]),[[D.mois,PS_DEF_R.mois.g]],D.moisL.map(e=>[e,psDefR(e.x,'moisL').g]),D.sai.map(e=>[e,psDefR(e.x,'sai').g]))
   .reduce((t,[e,g])=>t+(e.fait&&!e.pris?g:0),0)+(psTravaux()||[]).reduce((t,e)=>t+(e.fait&&!e.pris?e.x.r.g||0:0),0);return {n:psAReclamer().n,g:psCalc().g,suc:psAReclamer().suc,gd}});
 await p.click('#ps .ps-rec .ps-or');await p.waitForTimeout(800);
 R=await p.evaluate(()=>({n:psAReclamer().n,g:psCalc().g,niv:psCalc().N.n,dr:psCalc().P.dr,co:psCalc().P.co,toast:(document.querySelector('#ps-toast.on')||{}).textContent}));
@@ -364,7 +370,7 @@ R=await p.evaluate(()=>{const N0=notifEtat(getUserData()).liste.length, lg=Objec
   const c=ntfContenu({t:'pass',quoi:'insigne',ins:lg});
   return {b0,p:notifBullesPossibles(),b:document.querySelectorAll('#ntf-banc .ntf-bul:not(.sort)').length,l:notifEtat(getUserData()).liste.length-N0,c:{t:c.t,b:c.b.replace(/<[^>]+>/g,''),a:c.a.join(',')}}});
 ok(R.b0===0&&R.b===0&&!R.p&&R.l===1,'la feuille ouverte : aucune bulle de la cloche par-dessus (celles d’avant s’en vont, une nouvelle reste dans la cloche)');
-ok(R.c.t==='Fin de saison'&&/^La saison 1 se referme : ta relique de la ligue \S+ et ton bilan de saison t’attendent dans le Pass\.$/.test(R.c.b)&&R.c.a==='pass,saison','la relique dans la cloche : « '+R.c.t+' · '+R.c.b+' » (jamais une place du Classement)');
+ok(R.c.t==='Fin de saison'&&/^La saison 1 se referme : ta relique de la ligue \S+ et ton bilan de saison t’attendent dans le Minotor Pass\.$/.test(R.c.b)&&R.c.a==='pass,saison','la relique dans la cloche : « '+R.c.t+' · '+R.c.b+' » (jamais une place du Classement)');
 await shot('fin');
 R=await p.evaluate(()=>({t:document.querySelectorAll('#ps-fin [title]').length,nat:document.querySelectorAll('#ps-fin select,#ps-fin input').length}));
 const dfin=await deborde('#ps-fin *');
@@ -638,9 +644,9 @@ await shot('succes',true);
 await p.click('#ps-t-defis');await p.waitForTimeout(700);
 R=await p.evaluate(()=>{const D=psDefis();return {j:D.jour.length,s:D.sem.length,m:!!D.mois,pp:D.pp.length,sync:psSynchro(),ppc:D.pp.some(e=>e.x.id==='pp-carte'),tvx:D.pp.some(e=>e.x.id==='pp-tvx'),
   sem4:D.sem.filter(e=>e.fait).every(e=>e.pris),semF:D.sem.filter(e=>e.fait).map(e=>e.x.t).join(', '),html:document.querySelectorAll('#ps .ps-df').length,an:(document.querySelector('#ps .ps-mo .ap-an')||{}).getAttribute&&document.querySelector('#ps .ps-mo .ap-an').getAttribute('aria-label')}});
-ok(R.j===3&&R.s===3&&R.m&&R.pp===(R.sync?14:13)&&R.ppc&&R.tvx===R.sync,'trois défis du jour, trois de la semaine, le défi du mois, 14 premiers pas (dont « Personnalise ta carte » ; 13 sans la synchro Tradovate : ni « Relie un compte à Tradovate »)');
+ok(R.j===6&&R.s===5&&R.m&&R.pp===(R.sync?14:13)&&R.ppc&&R.tvx===R.sync,'six tâches du jour, cinq de la semaine, le défi du mois, 14 premiers pas (dont « Personnalise ta carte » ; 13 sans la synchro Tradovate : ni « Relie un compte à Tradovate »)');
 ok(R.sem4===true,'les défis de la semaine déjà faits : réclamés avec le reste ('+(R.semF||'aucun cette semaine')+')');
-ok(/sur 20/.test(R.an||''),'le défi du mois dans l’anneau ('+R.an+')');
+ok(new RegExp('sur '+(await p.evaluate(()=>psDefis().mois.q))).test(R.an||''),'le défi du mois dans l’anneau ('+R.an+')');
 await shot('defis',true);
 await controle('les défis');
 
@@ -850,7 +856,7 @@ R=await p.evaluate(()=>({tabs:[...document.querySelectorAll('#ps-tabs [role=tab]
   psw:(v=>v?v.scrollWidth-v.clientWidth:-1)(document.querySelector('#psc-r-pseudo .psc-row-v')),
   // l'ordre attendu : « Ta photo », puis les avatars possédés (un coffre ouvert plus haut a pu en donner un autre), du plus rare au moins rare
   att:','+Object.keys(PS_OBJ).filter(id=>PS_OBJ[id].t==='avatar'&&psCalc().P.inv[id]).sort((a,b)=>PS_RARE[PS_OBJ[b].r].rang-PS_RARE[PS_OBJ[a].r].rang||(PS_OBJ[a].nom<PS_OBJ[b].nom?-1:1)).join(',')}));
-ok(R.tabs==='saison,defis,coffres,agora,collection,carte,succes,activite'&&R.sel==='true','huit onglets : « Ma carte » entre Trésor et Succès');
+ok(R.tabs==='saison,defis,quetes,oracle,codex,coffres,agora,collection,carte,succes,activite'&&R.sel==='true','onze onglets : « Ma carte » entre Trésor et Succès ; Quêtes, Oracle, Codex après les Défis');
 ok(R.rows==='pseudo,a,c,b,p,t,q,m,ch,in'&&R.carte,'Ma carte : dix sections (pseudo, avatar, cadre, bannière, typographie, titre, citation, ambiance, quatre chiffres, insignes) et ta carte en grand');
 ok(R.ex==='true'&&R.ops===R.att&&/,a-foudre,.*a-lune,.*a-taureau/.test(R.ops)&&/avatar/.test(R.rg||''),'la section Avatar dépliée : « Ta photo », puis tes avatars du plus rare au moins rare ('+R.ops.slice(1)+')');
 ok(R.ps==='TomJedusor','le pseudo, réglé dans Ta présence ('+R.ps+')');
@@ -863,7 +869,7 @@ ok(R.psw===0,'le pseudo s’affiche en entier (à 360 px, il n’était plus que
      sortie:document.documentElement.scrollWidth>document.documentElement.clientWidth+1}});
  await p.evaluate(()=>psOnglet('activite'));await p.waitForTimeout(500);
  let B=await barre();
- ok(!B.coupe&&!B.sortie&&B.on==='ps-t-activite'&&B.vu,'la barre des onglets ('+W+' px) : '+(B.tient?'les huit tiennent':'elle défile, le Grand Livre ouvert vient en vue')+(B.coupe?' — coupés : '+B.coupe:''));
+ ok(!B.coupe&&!B.sortie&&B.on==='ps-t-activite'&&B.vu,'la barre des onglets ('+W+' px) : '+(B.tient?'les onze tiennent':'elle défile, le Grand Livre ouvert vient en vue')+(B.coupe?' — coupés : '+B.coupe:''));
  await p.evaluate(()=>psOnglet('saison'));await p.waitForTimeout(500);B=await barre();
  ok(B.on==='ps-t-saison'&&B.vu,'puis la Saison revient en vue');
  await p.focus('#ps-t-saison');await p.keyboard.press('End');await p.waitForTimeout(500);
@@ -973,11 +979,11 @@ await p.mouse.move(4,500);await p.waitForTimeout(200);
 await p.click('#psc-r-ch');await p.waitForTimeout(300);
 R=await p.evaluate(()=>({on:[...document.querySelectorAll('#ps .psc-chb.on')].map(b=>b.id.slice(7)).join(','),dis:document.querySelectorAll('#ps .psc-ch .psc-chb[aria-disabled="true"]').length,n:document.querySelectorAll('#ps .psc-ch .psc-chb').length,
   sv:!!document.getElementById('psc-ch-sv'),k3:!!document.querySelector('#psc-carte .ps-tc-k.k3'),sync:psSynchro()}));
-ok(!R.sync&&R.n===7&&!R.sv&&R.on==='pay,chal,fil'&&R.dis===0&&R.k3,'Mes quatre chiffres : sept au choix sans la synchro (ni « Séances vérifiées »), les trois de départ portés, la carte en trois chiffres');
+ok(!R.sync&&R.n===9&&!R.sv&&R.on==='pay,chal,fil'&&R.dis===0&&R.k3,'Mes quatre chiffres : neuf au choix sans la synchro (dont les cartes du Codex et la série de l’Oracle) (ni « Séances vérifiées »), les trois de départ portés, la carte en trois chiffres');
 await p.click('#psc-ch-su');await p.waitForTimeout(400);
 R=await p.evaluate(()=>({ch:JSON.stringify(psCalc().P.eq.ch),dis:document.querySelectorAll('#ps .psc-ch .psc-chb[aria-disabled="true"]').length,
   tip:(document.querySelector('#psc-ch-dj')||{getAttribute(){}}).getAttribute('data-tip')}));
-ok(R.ch==='["pay","chal","fil","su"]'&&R.dis===3&&R.tip==='Quatre au plus : retire-en un d’abord','un quatrième s’ajoute ; les autres attendent (« '+R.tip+' »)');
+ok(R.ch==='["pay","chal","fil","su"]'&&R.dis===5&&R.tip==='Quatre au plus : retire-en un d’abord','un quatrième s’ajoute ; les autres attendent (« '+R.tip+' »)');
 await p.click('#psc-ch-dj',{force:true});await p.waitForTimeout(300);
 ok(await p.evaluate(()=>psCalc().P.eq.ch.length===4&&psCalc().P.eq.ch.indexOf('dj')<0),'un cinquième ne s’ajoute pas');
 await p.click('#psc-ch-su');await p.waitForTimeout(400);await p.click('#psc-ch-dj');await p.waitForTimeout(500);
@@ -992,7 +998,7 @@ R=await p.evaluate(()=>{const cu=currentUser, P=psEtat(), av=P.eq.ch;currentUser
   P.eq.ch=['sv','pay'];PS.ver++;PS.memo=null;r.cle=JSON.stringify(psChiffresCles(psEqPublic(P)));
   currentUser=cu;r.autre=JSON.stringify(psChiffresCles(psEqPublic(P)));r.carte=/Séances vérifiées/.test(psCarteDe(sfMoi()));
   P.eq.ch=av;PS.ver++;PS.memo=null;pscCorps();return r});
-ok(R.n===8&&R.on==='pay,chal,fil,sv'&&R.sv&&R.cle==='["sv","pay"]','avec la synchro (Hichem) : huit bascules, les quatre de départ dont « Séances vérifiées »');
+ok(R.n===10&&R.on==='pay,chal,fil,sv'&&R.sv&&R.cle==='["sv","pay"]','avec la synchro (Hichem) : dix bascules, les quatre de départ dont « Séances vérifiées »');
 ok(R.autre==='["pay"]'&&!R.carte,'sans la synchro, un « sv » choisi ne se montre pas (« '+R.autre+' »)');
 R=await p.evaluate(()=>{const P=psEtat(), av=P.eq.ch;P.eq.ch=['pay'];PS.ver++;PS.memo=null;pscCorps();const d=document.getElementById('psc-ch-pay').getAttribute('aria-disabled'), t=document.getElementById('psc-ch-pay').getAttribute('data-tip');
   pscChiffre('pay');const r={d,t,reste:JSON.stringify(P.eq.ch)};P.eq.ch=av;PS.ver++;PS.memo=null;pscCorps();return r});

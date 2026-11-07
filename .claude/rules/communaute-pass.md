@@ -9,6 +9,10 @@ paths:
 ---
 # Le Pass de la Communauté et taguer un trader
 
+**Le Pass s'appelle « Minotor Pass » depuis le 7 novembre 2026** (`#communaute/minotor-pass`, l'ancienne adresse y mène) : voir la
+partie 5 (`communaute-pass-5`), qui ajoute le tableau des tâches, le Codex, l'Oracle de Delphes, « Ce jour dans l'histoire des
+marchés », les quêtes et le boss de la semaine. Les identifiants (`ps*`, `pass`) n'ont pas changé.
+
 Note déplacée de CLAUDE.md le 26 octobre 2026, telle quelle. Elle se charge seule quand Claude lit ou modifie un fichier de ses chemins.
 
 ### Le Pass de la Communauté : la gamification (`outils/communaute/pass-donnees.js`, `pass-cosmetiques.js`, `pass.js`, `pass.css`)
