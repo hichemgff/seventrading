@@ -567,8 +567,9 @@ html.v2-calme .cm-post .cm-media img[data-pid],html.v2-calme .cm-post:not(.cm-in
   .cm-sheet-pied .cm-btn{flex:1 1 0}
   .cm-e-photo{gap:14px}
 }
-/* Au doigt (et sur un petit écran) : des cibles d'au moins 40 px. */
 @media (max-width:760px),(pointer:coarse){
+  /* Au doigt (et sur un petit écran) : des cibles d'au moins 40 px. (Le commentaire dans le groupe : juste avant lui, clair.py
+     prenait le groupe entier pour une règle et collait une jumelle claire de travers — « Voir les commentaires » en capsule grise.) */
   .cm-chip,.cm-jours button,.cm-e-tags button,.cm-ans button,.cm-tagon,.cm-neuf,.cm-retour,.cm-voir,.cm-lire{min-height:40px}
   .cm-ajout>button{min-height:40px}
   #view-commu .cm-ajout input{height:40px!important}

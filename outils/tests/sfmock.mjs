@@ -39,7 +39,8 @@ export async function communaute(p,opts={}){
         Object.keys(db).forEach(k=>{if(k.startsWith(pre)&&!k.slice(pre.length).includes('/'))l.push({id:k.slice(pre.length),d:db[k]})});
         (q.o||[]).forEach(o=>{if(o.t==='w'&&o.op==='=='){for(let i=l.length-1;i>=0;i--)if(l[i].d[o.f]!==o.v)l.splice(i,1)}
           if(o.t==='w'&&o.op==='array-contains'){for(let i=l.length-1;i>=0;i--)if(!Array.isArray(l[i].d[o.f])||l[i].d[o.f].indexOf(o.v)<0)l.splice(i,1)}});
-        (q.o||[]).forEach(o=>{if(o.t==='o')l.sort((a,b)=>(o.d==='desc'?-1:1)*((a.d[o.f]||0)-(b.d[o.f]||0)))});
+        // Comme Firestore : orderBy écarte les documents qui n'ont pas le champ (la salle des traders, sans « cree », n'est dans aucun fil).
+        (q.o||[]).forEach(o=>{if(o.t==='o'){for(let i=l.length-1;i>=0;i--)if(l[i].d[o.f]===undefined)l.splice(i,1);l.sort((a,b)=>(o.d==='desc'?-1:1)*((a.d[o.f]||0)-(b.d[o.f]||0)))}});
         const lim=(q.o||[]).find(o=>o.t==='l'); const r=lim?l.slice(0,lim.n):l;
         return {forEach:f=>r.forEach(x=>f({id:x.id,data:()=>JSON.parse(JSON.stringify(x.d))}))};
       },

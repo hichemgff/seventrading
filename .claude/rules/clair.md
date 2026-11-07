@@ -135,3 +135,15 @@ défaut et ne change pas d'un pixel** (le test le vérifie). L'ancien thème res
   contrôle des contrastes, comme le veut le WCAG. **`JD_CLAIR=1`**
   fait tourner n'importe quel test en clair
   (`base.mjs` pose `jd-apparence` avant le chargement) : `JD_CLAIR=1 node comptes.mjs`.
+
+## Piège : un commentaire juste avant une règle @ (relevé le 7 novembre 2026)
+
+`regles()` de `clair.py` reconnaît un groupe (`@media`, `@container`, `@keyframes`, `@supports`, `@layer`…) à son prélude qui commence
+par `@` ; **un commentaire posé juste avant** (entre l'accolade d'avant et le `@`) fait partie du prélude : le groupe entier est lu
+comme une seule règle, ses règles comme des déclarations coupées aux `;`, et une jumelle claire s'y colle de travers — du texte
+recopié en double, une déclaration posée sur le mauvais sélecteur, **dans le sombre aussi**. Exemple : « Voir les N commentaires » de
+la Communauté portait la capsule grise de `.cm-ajout .cm-re-x::before` (`fil.css` ; corrigé en rentrant le commentaire dans le groupe,
+de même `replays.css`). Le 7 novembre 2026, **184 groupes du site** ont encore ce motif (la plupart sans couleur, donc sans dégât) ;
+corriger `regles()` (retirer les commentaires du prélude avant de chercher le `@`) changerait le clair de tous ces groupes : à décider
+avec l'utilisateur, une passe à part avec `clair.mjs` et `clairaudit.mjs`. D'ici là : **un commentaire se met dans le groupe**, jamais
+juste avant.
