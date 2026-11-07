@@ -146,6 +146,13 @@ js = js + (CM / 'salles.js').read_text(encoding='utf-8')
 css = css.replace(_resp, (CM / 'traders.css').read_text(encoding='utf-8') + _resp, 1)
 js = js + (CM / 'traders.js').read_text(encoding='utf-8')
 
+# La Communauté sur l'accueil (outils/accueil/communaute.*, 7 novembre 2026) : le pupitre « La Communauté » sous le bandeau
+# « Bonjour » (en Swing, sous « Ta semaine ») — ce qui se passe maintenant et les dernières publications. Après tous les modules
+# de la Communauté, les salles, les ligues et la salle des traders, dont il lit l'état (il enveloppe renderHome, notifLire et
+# notifBadge), et avant les adresses. Styles avant responsive.css.
+css = css.replace(_resp, (ICI.parent / 'accueil' / 'communaute.css').read_text(encoding='utf-8') + _resp, 1)
+js = js + (ICI.parent / 'accueil' / 'communaute.js').read_text(encoding='utf-8')
+
 # Les adresses des sections (outils/adresses/adresses.js, 26 octobre 2026) : chaque écran a son adresse après le # (le bouton
 # retour revient à l'écran d'avant, un lien ou un rechargement rouvre la section). En tout dernier : il enveloppe la
 # navigation de tous les modules (switchView, les phases, la fiche, les rubriques, le Mode Trading, Ma stratégie…).
