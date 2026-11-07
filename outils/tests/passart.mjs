@@ -1,0 +1,201 @@
+// Les œuvres du Minotor Pass (7 novembre 2026, outils/communaute/pass-art.*, pass-art/) sur le Firestore simulé (sfmock.mjs, passdemo.mjs) :
+// le registre couvre chaque image (une licence libre : CC0 ou domaine public ; le musée, le numéro, le titre, la date, le lien), chaque
+// œuvre branchée existe et se charge (ses deux tailles, servies à /pass-art/ comme par Vercel), les cadres changent avec la rareté (la
+// grecque, les coins, les perles, l'émail), l'album, la fiche et la ligne de l'œuvre, « Ce jour », le boss et sa bannière, les quêtes,
+// la saison, les familles, la vitrine d'un trader (psArtVitrineHTML), les crédits de Mon profil ; les coffres 3D se dessinent sans
+// erreur (la vitrine, les portraits, l'ouverture), nets (multiéchantillonnage ou suréchantillonnage) ; rien de natif, aucun title,
+// rien qui déborde ; au téléphone (390, 360), en clair (JD_CLAIR=1). JD_SANS3D=1 : sans la partie 3D (plus rapide).
+//   node passart.mjs [largeur hauteur]   (1440 900 ; aussi 390 844 ; JD_DPR=2 pour des captures nettes)
+import {ouvrir,empireGros,S} from './base.mjs';
+import {communaute} from './sfmock.mjs';
+import {passDemo} from './passdemo.mjs';
+import fs from 'fs'; import path from 'path';
+const W=+(process.argv[2]||1440),H=+(process.argv[3]||900),mobile=W<760,suf=(process.env.JD_CLAIR==='1'?'clair_':'')+W;
+const RAC=path.resolve(S,'../../'), ART=path.join(RAC,'pass-art');
+const ok=(c,m)=>{console.log((c?'OK   ':'ÉCHEC ')+m);if(!c)process.exitCode=1};
+
+/* ── 1. Le registre (sans la page) : chaque image a sa source et une licence libre ; aucune image sans entrée ── */
+const REG=JSON.parse(fs.readFileSync(path.join(ART,'registre.json'),'utf8')).oeuvres;
+const fichiers=fs.readdirSync(ART).filter(f=>/\.webp$/.test(f));
+const couverts=new Set();REG.forEach(e=>(e.fichiers||[]).forEach(f=>couverts.add(path.basename(f))));
+ok(REG.length>0&&fichiers.every(f=>couverts.has(f)),'le registre couvre chaque image de pass-art/ ('+fichiers.length+' fichiers, '+REG.length+' œuvres)'+(fichiers.filter(f=>!couverts.has(f)).slice(0,3).join(' ')));
+ok(REG.every(e=>(e.fichiers||[]).length===2&&e.fichiers.every(f=>fs.existsSync(path.join(RAC,f)))),'chaque œuvre a ses deux tailles sur le disque');
+const libre=l=>/^(CC0|Public domain)/i.test(l||'');
+ok(REG.every(e=>libre(e.licence)),'chaque licence est libre (CC0 ou domaine public)'+(REG.filter(e=>!libre(e.licence)).map(e=>' '+e.id+' : '+e.licence).join('')));
+ok(REG.every(e=>e.musee&&e.titre&&e.titre_source&&e.lien&&/^https:\/\//.test(e.lien)&&(e.court!=='The Met'||(e.numero&&e.objet))),'chaque entrée dit son musée, son titre, sa source et son lien (le numéro d’objet du Met)');
+const poids=fichiers.reduce((s,f)=>s+fs.statSync(path.join(ART,f)).size,0), gros=fichiers.filter(f=>fs.statSync(path.join(ART,f)).size>190000);
+ok(!gros.length,'des fichiers légers (aucun au-delà de 190 Ko ; '+Math.round(poids/1024)+' Ko en tout)'+(gros.length?' : '+gros.join(' '):''));
+const vj=JSON.parse(fs.readFileSync(path.join(RAC,'vercel.json'),'utf8'));
+const iFs=vj.routes.findIndex(r=>r.handle==='filesystem'), bloque=vj.routes.slice(0,iFs).filter(r=>r.dest&&new RegExp('^'+r.src+'$').test('/pass-art/zeus.webp'));
+ok(iFs>=0&&!bloque.length&&!fs.readFileSync(path.join(RAC,'.vercelignore'),'utf8').split('\n').some(l=>/^\/?pass-art/.test(l.trim())),'Vercel sert /pass-art/ (le système de fichiers, rien ne le détourne ni ne l’écarte)');
+
+/* ── 2. La page ── */
+const {p,b,errs,fin}=await ouvrir(8540+(W%13),W,H,!process.env.JD_SANS3D);
+const shot=(n,full)=>p.screenshot({path:S+'shots/passart_'+n+'_'+suf+'.png',fullPage:!!full}).catch(e=>console.log('(capture '+n+' : '+String(e.message).split('\n')[0]+')'));
+let natives=0;p.on('dialog',d=>{natives++;d.dismiss()});
+const reqArt=[];p.on('response',r=>{if(/\/pass-art\//.test(r.url()))reqArt.push([r.url(),r.status()])});
+await empireGros(p);await communaute(p,{dm:true});await passDemo(p);
+// des cartes de toutes les raretés dans le Codex (avec et sans œuvre)
+await p.evaluate(()=>{const P=psEtat();P.cx=P.cx||{};const t=Date.now();
+  ['zeus','athena','minotaure','sphinx','heracles','polypheme','chaos','livermore','jeudinoir','stonks','blackmonday','toison','hydre','typhon','chimere'].forEach((id,i)=>{if(pcdCarte(id))P.cx[id]=t-i*864e5});});
+await p.evaluate(()=>{switchView('commu');soc.onglet='fil';soc.posts=null;soc.public=null;soc.partage=null;renderCommu();});
+await p.waitForTimeout(2200);
+const deborde=async()=>p.evaluate(()=>{const W=document.documentElement.clientWidth;
+  const coupe=e=>{for(let a=e.parentElement;a&&a!==document.body;a=a.parentElement){const o=getComputedStyle(a).overflowX;if(o==='hidden'||o==='clip'){const r=a.getBoundingClientRect();return r.left>=-1&&r.right<=W+1}}return false};
+  return [...document.querySelectorAll('#ps *,#pcd-f *')].filter(e=>{if(e.closest('#ps-piste,.ps-tabs,.ps-seg,.ps-plq,.ps-cofr,.psc-opts,#psa-defs'))return false;const r=e.getBoundingClientRect();return r.width>0&&(r.right>W+1||r.left<-1)&&!coupe(e)})
+    .slice(0,4).map(e=>e.tagName+'.'+String(e.className&&e.className.baseVal!==undefined?e.className.baseVal:e.className).slice(0,30)).join(', ')});
+const controle=async(nom)=>{
+  const R=await p.evaluate(()=>({t:document.querySelectorAll('#ps [title],#pcd-f [title]').length,hx:document.documentElement.scrollWidth-document.documentElement.clientWidth,
+    nat:document.querySelectorAll('#ps select,#ps input[type=checkbox]:not([hidden]),#pcd-f select').length}));
+  ok(R.t===0&&R.nat===0,nom+' : aucune bulle title, rien de natif');
+  ok(R.hx<=1,nom+' : pas de défilement horizontal ('+R.hx+')');
+  const d=await deborde();ok(!d,nom+' : rien ne sort de l’écran'+(d?' ('+d+')':''));
+};
+// les images d'une zone : chargées (décodées) une fois en vue
+const charger=async(sel)=>{await p.evaluate(async s=>{for(const i of document.querySelectorAll(s+' img.psa-i')){i.loading='eager';i.scrollIntoView({block:'center'});await new Promise(r=>setTimeout(r,30))}},sel);
+  await p.waitForFunction(s=>[...document.querySelectorAll(s+' img.psa-i')].every(i=>i.complete),sel,{timeout:20000}).catch(()=>{});
+  return p.evaluate(s=>{const L=[...document.querySelectorAll(s+' img.psa-i')];return {n:L.length,ok:L.filter(i=>i.naturalWidth>0).length,ko:L.filter(i=>!(i.naturalWidth>0)).map(i=>i.currentSrc||i.src).slice(0,3)}},sel)};
+
+/* ── 3. Chaque œuvre du registre de la page existe et se charge (ses deux tailles) ── */
+let R=await p.evaluate(async()=>{const L=Object.keys(PSA_R).map(k=>PSA_R[k][0]).filter((x,i,a)=>a.indexOf(x)===i), ko=[];
+  await Promise.all(L.flatMap(f=>[psaUrl(f),psaUrl(f,true)]).map(u=>new Promise(r=>{const i=new Image();i.onload=()=>{if(!(i.naturalWidth>0))ko.push(u);r()};i.onerror=()=>{ko.push(u);r()};i.src=u})));
+  const cartes=Object.keys(PSA_R).filter(k=>!/^L:/.test(k)), inconnues=cartes.filter(k=>!pcdCarte(k));
+  return {n:L.length,cartes:cartes.length,ko,inconnues,fam:PCD_FAM.map(f=>f[0]+' '+cartes.filter(k=>pcdCarte(k)&&pcdCarte(k).f===f[0]).length).join(', ')}});
+ok(R.n>0&&!R.ko.length,'les '+R.n+' œuvres du registre se chargent, en grand et en petit'+(R.ko.length?' — ratées : '+R.ko.slice(0,3).join(' '):''));
+ok(!R.inconnues.length,'chaque œuvre illustre une carte du Codex qui existe ('+R.cartes+' cartes)'+(R.inconnues.length?' — inconnues : '+R.inconnues.join(' '):''));
+console.log('     (par famille : '+R.fam+')');
+// le registre de la page et celui du dépôt disent la même chose
+R=await p.evaluate(()=>Object.keys(PSA_R).map(k=>PSA_R[k][0]));
+ok(R.every(f=>fichiers.includes(f+'.webp')&&fichiers.includes(f+'-p.webp')),'chaque œuvre de la page a ses fichiers dans pass-art/');
+
+/* ── 4. Les cadres selon la rareté ── */
+R=await p.evaluate(()=>{const rk=['commun','peucommun','rare','epique','legendaire','mythique'];
+  const ids=rk.map(r=>PCD_L.find(c=>c.rk===r).id), h=ids.map(id=>psArtHTML(id,'carte'));
+  const use=h.map(x=>(x.match(/href="#(psa-c-\d)"/)||[])[1]);
+  const sy=use.map(u=>document.getElementById(u)), m=sy.map(s=>s?s.innerHTML:'');
+  return {use,existe:sy.every(Boolean),diff:new Set(m).size,meandre:m.map(x=>/url\(#psa-me?-c-/.test(x)),perles:m.map(x=>(x.match(/<circle/g)||[]).length),
+    email:/psa-me-c-/.test(m[5]),metal:m.map(x=>(x.match(/url\(#psa-g-(\w+)\)/)||[])[1]),
+    vide:psArtHTML('nexistepas','carte')===''&&psArtHTML('boss:RIEN','boss')===''&&psArtHTML('saison:Rien','saison')==='',
+    rangs:['commun','mythique'].map(r=>{const c=PCD_L.find(x=>x.rk===r);return psArtHTML(c.id,'vignette').match(/psa-o-(\d)/)[1]})}});
+ok(R.existe&&R.use.join(' ')==='psa-c-1 psa-c-2 psa-c-3 psa-c-4 psa-c-5 psa-c-6'&&R.diff===6,'un cadre par rareté, six dessins différents ('+R.use.join(' ')+')');
+ok(!R.meandre[0]&&R.meandre.slice(1).every(Boolean),'la grecque gravée dès Héroïque (Mortel : deux sillons)');
+ok(R.metal.join(' ')==='fer bronze argent or or or2','du fer au bronze, à l’argent, à l’or ('+R.metal.join(', ')+')');
+ok(R.perles[4]>R.perles[3]+20&&R.perles[5]>R.perles[3]+20&&R.email,'Divin et Primordial : les perles ; Primordial : la grecque d’or sur l’émail noir');
+ok(R.vide,'un id inconnu : une chaîne vide');
+ok(R.rangs.join(' ')==='1 6','la vignette ronde suit aussi la rareté');
+// sans reflet holographique ni animation qui balaie le cadre
+R=await p.evaluate(()=>{const css=[...document.styleSheets].flatMap(s=>{try{return [...s.cssRules]}catch(e){return []}}).map(r=>r.cssText).filter(t=>/\.psa/.test(t)).join('\n');
+  return {holo:/holo|iridescen|conic-gradient|hue-rotate|@keyframes/i.test(css),anim:/animation\s*:/.test(css)}});
+ok(!R.holo&&!R.anim,'aucun reflet holographique, aucune animation sur les œuvres');
+
+/* ── 5. La saison : « Aujourd'hui dans le Minotor Pass » et sa bannière ── */
+await p.evaluate(()=>psOuvrir('saison'));await p.waitForTimeout(1400);
+R=await p.evaluate(()=>{const b=document.querySelector('#ps .ps-hub-ch .psa-l.t-saison'), t=b&&b.querySelector('.psa-l-t b'), boss=document.querySelector('#ps .ps-hub .psa-o');
+  return {b:!!b,t:t&&t.textContent,f:t&&getComputedStyle(t).fontFamily,boss:!!boss,cj:!!document.querySelector('#ps .pcd-hj-c .psa-o')}});
+ok(R.b&&/Labyrinthe|Toison|Odyssée|Olympe|Travaux|Argo|Pythie|Cnossos/.test(R.t||''),'la bannière de la saison en tête du chapitre ('+R.t+')');
+ok(/Cinzel/.test(R.f||''),'le nom de la saison dans la police gravée');
+ok(R.boss&&R.cj,'le boss du jour et « Ce jour » montrent leur œuvre (vignette ronde)');
+let im=await charger('#ps .ps-sec-hub');ok(im.n===im.ok,'les œuvres du jour se chargent ('+im.ok+'/'+im.n+')'+(im.ko.length?' '+im.ko.join(' '):''));
+await p.evaluate(()=>document.querySelector('#ps .ps-sec-hub').scrollIntoView({block:'start'}));await p.waitForTimeout(400);
+await shot('saison');await controle('la saison');
+
+/* ── 6. Les quêtes : le boss en bannière, chaque quête son héros, le fil de la saison ── */
+await p.evaluate(()=>psOuvrir('quetes'));await p.waitForTimeout(1200);
+R=await p.evaluate(()=>{const b=document.querySelector('#ps .pqt-boss .psa-l.t-boss'), q=document.querySelectorAll('#ps .pqt-q>header>.psa-o'), h4=document.querySelector('#ps .pqt-boss-t h4');
+  return {b:!!b,lab:b&&b.getAttribute('aria-label'),q:q.length,nq:PQT_QUETES.length,f:h4&&getComputedStyle(h4).fontFamily,fil:!!document.querySelector('#ps .psa-saison-q .psa-l')}});
+ok(R.b,'le boss de la semaine : sa bannière dans son cadre'+(R.lab?' ('+R.lab+')':''));
+ok(R.q===R.nq,'chaque quête montre son héros ('+R.q+'/'+R.nq+')');
+ok(/Cinzel/.test(R.f||''),'le nom du boss dans la police gravée');
+ok(R.fil,'le fil de la saison : sa bannière');
+im=await charger('#ps .pqt-sec-b');ok(im.n>0&&im.n===im.ok,'l’œuvre du boss se charge ('+im.ok+'/'+im.n+')');
+await p.evaluate(()=>document.querySelector('#ps .pqt-sec-b').scrollIntoView({block:'start'}));await p.waitForTimeout(400);
+await shot('boss');await controle('les quêtes');
+await p.evaluate(()=>document.querySelector('#ps .pqt-sec-q').scrollIntoView({block:'start'}));await p.waitForTimeout(300);await shot('quetes');
+
+/* ── 7. Le Codex : les familles, l'album, la fiche ── */
+await p.evaluate(()=>{PCD_U.g='tout';PCD_U.f='';PCD_U.r='tout';PCD_U.miens=false;psOuvrir('codex')});await p.waitForTimeout(1200);
+R=await p.evaluate(()=>({fm:document.querySelectorAll('#ps .pcd-fm>.psa-o').length,n:document.querySelectorAll('#ps .pcd-fm').length}));
+ok(R.fm>=8,'les familles de l’album montrent l’œuvre de leur carte emblème ('+R.fm+'/'+R.n+')');
+await p.evaluate(()=>document.querySelector('#ps .pcd-fams').scrollIntoView({block:'start'}));await p.waitForTimeout(400);await shot('familles');
+await p.evaluate(()=>pcdChoisir('f','oly'));await p.waitForTimeout(900);
+R=await p.evaluate(()=>{const L=[...document.querySelectorAll('#ps .pcd-c')], z=document.getElementById('pcd-c-zeus'), n=L.find(x=>x.classList.contains('non')&&x.querySelector('.psa-i'));
+  return {n:L.length,psa:L.filter(x=>x.querySelector(':scope>.psa-c')).length,zeus:!!(z&&z.querySelector('.psa-c img.psa-i')),
+    f:z&&getComputedStyle(z.querySelector('b')).fontFamily,non:n?getComputedStyle(n.querySelector('.psa-i')).filter:'',ratio:z?(()=>{const r=z.querySelector('.psa-c').getBoundingClientRect();return r.height/r.width})():0}});
+ok(R.n>0&&R.psa===R.n,'l’album : chaque carte dans son cadre ('+R.psa+'/'+R.n+')');
+ok(R.zeus&&Math.abs(R.ratio-4/3)<.02,'Zeus : son œuvre, au format de la carte (3:4)');
+ok(/Cinzel/.test(R.f||''),'le nom des cartes dans la police gravée');
+ok(/grayscale/.test(R.non),'une carte pas encore à toi : son œuvre dans l’ombre');
+im=await charger('#ps .pcd-gr');ok(im.n===im.ok,'les œuvres de l’album se chargent ('+im.ok+'/'+im.n+')');
+await p.evaluate(()=>document.querySelector('#ps .pcd-gr').scrollIntoView({block:'start'}));await p.waitForTimeout(500);await shot('album');await controle('l’album');
+// une carte sans œuvre : sa médaille guillochée (jamais une image inventée)
+await p.evaluate(()=>pcdChoisir('f','evt'));await p.waitForTimeout(800);
+R=await p.evaluate(()=>{const c=document.getElementById('pcd-c-blackmonday'), cp=c&&c.querySelector('.psa-cp'), j=document.getElementById('pcd-c-jeudinoir');
+  return {cp:!!cp,an:cp&&(cp.querySelector('.psa-cp-a')||{}).textContent,img:!!(c&&c.querySelector('img')),j:!!(j&&j.querySelector('img.psa-i'))===!!PSA_R.jeudinoir}});
+ok(R.cp&&R.an==='1987'&&!R.img,'le Black Monday (sans photo libre) : la médaille guillochée et son année, jamais une image inventée');
+ok(R.j,'le Jeudi noir : sa photographie d’archives du domaine public, s’il en a une au registre');
+await p.evaluate(()=>document.querySelector('#ps .pcd-gr').scrollIntoView({block:'start'}));await p.waitForTimeout(300);await shot('evenements');
+// la fiche de Zeus : la carte en grand, la ligne de l'œuvre
+await p.evaluate(()=>pcdChoisir('f','oly'));await p.waitForTimeout(600);
+await p.evaluate(()=>pcdFicheOuvrir('zeus'));await p.waitForTimeout(900);
+R=await p.evaluate(()=>{const f=document.getElementById('pcd-f'), c=f&&f.querySelector('.psa-c.t-fiche'), cr=f&&f.querySelector('.psa-cr');
+  return {c:!!c,lab:c&&c.getAttribute('aria-label'),cr:cr&&cr.textContent,h2:getComputedStyle(f.querySelector('h2')).fontFamily,w:c&&c.getBoundingClientRect().width}});
+ok(R.c&&/Met/.test(R.lab||''),'la fiche : la carte en grand, décrite pour un lecteur d’écran ('+R.lab+')');
+ok(/^Œuvre : .+ · The Met$/.test(R.cr||''),'la ligne discrète de l’œuvre ('+R.cr+')');
+ok(/Cinzel/.test(R.h2),'le nom de la fiche dans la police gravée');
+im=await charger('#pcd-f');ok(im.n===im.ok&&im.n>0,'l’œuvre de la fiche se charge');
+await p.waitForTimeout(300);await shot('fiche');await controle('la fiche');
+await p.keyboard.press('Escape');await p.waitForTimeout(400);
+ok(await p.evaluate(()=>!document.querySelector('#pcd-f.on')),'Échap ferme la fiche');
+
+/* ── 8. La vitrine d'un trader et ce qui est publié ── */
+R=await p.evaluate(()=>{const h=psArtVitrineHTML('moi',6), d=document.createElement('div');d.innerHTML=h;
+  const o=psPublic(), L=psLirePublic(Object.assign({},o,{vx:['zeus','zeus','xxx','minotaure',{}]})), v2=psArtVitrineHTML({vx:['minotaure','athena']},4), v3=psArtVitrineHTML({pass:{vx:['sphinx']}},2);
+  return {n:d.querySelectorAll('.psa-vit-c').length,r:[...d.querySelectorAll('.psa')].map(x=>+x.className.match(/\br(\d)\b/)[1]),pub:o&&o.vx,lu:L&&L.vx,v2:(v2.match(/psa-vit-c/g)||[]).length,v3:(v3.match(/psa-vit-c/g)||[]).length,vide:psArtVitrineHTML({vx:[]},3)}});
+ok(R.n>0&&R.n<=6&&R.r.every((x,i,a)=>!i||a[i-1]>=x),'ma vitrine : mes plus belles cartes, la plus rare d’abord ('+R.r.join(' ')+')');
+ok(Array.isArray(R.pub)&&R.pub.length<=6&&JSON.stringify(R.lu)==='["zeus","minotaure"]','publiées : six cartes au plus ; relues sans doublon ni inconnue');
+ok(R.v2===2&&R.v3===1&&R.vide==='','psArtVitrineHTML lit des données publiques ({vx} ou {pass:{vx}}) ; rien : une chaîne vide');
+
+/* ── 9. Les crédits de Mon profil → Mes données ── */
+R=await p.evaluate(async()=>{try{if(typeof openSettings==='function')openSettings();else if(typeof profilOuvrir==='function')profilOuvrir()}catch(e){}
+  await new Promise(r=>setTimeout(r,700));try{if(typeof profilRendre==='function')profilRendre()}catch(e){}
+  const s=document.querySelector('#pf-corps .pf-credits .psa-pf-cr');return {s:!!s,t:s&&s.textContent,n:document.querySelectorAll('#pf-corps .psa-pf-cr').length}});
+ok(R.s&&R.n===1&&/Metropolitan Museum of Art/.test(R.t)&&/CC0/.test(R.t),'Mon profil → Mes données : la ligne des œuvres dans les crédits, une fois');
+await p.evaluate(()=>{try{if(typeof closeSettings==='function')closeSettings()}catch(e){}});await p.waitForTimeout(300);
+
+/* ── 10. Les coffres 3D : ils se dessinent sans erreur, nets ── */
+if(!process.env.JD_SANS3D){
+  await p.evaluate(()=>{switchView('commu');psOuvrir('coffres')});
+  await p.waitForFunction(()=>window.PS3&&(PS3.pret||PS3.ko),null,{timeout:30000}).catch(()=>{});
+  const k3=await p.evaluate(()=>!!PS3.ko);
+  if(k3)console.log('(la 3D n’est pas là dans ce navigateur : la partie des coffres est passée)');
+  else{
+    await p.waitForFunction(()=>PS3.ko||(PS3.vit&&PS3.vit.n>0),null,{timeout:180000,polling:500}).catch(()=>{});
+    R=await p.evaluate(()=>{const V=PS3.vit, c=document.querySelector('canvas.ps3-vit'), E=PS3.vr;
+      return {n:V&&V.n,cv:!!c,w:c&&c.width,cw:c&&c.clientWidth,ss:E&&E.ss,aa:E&&E.r.getContextAttributes().antialias,mat:E&&E.mat,log:!!PS3.logiciel}});
+    ok(R.n>0&&R.cv,'la vitrine des coffres se dessine (le coffre d’Hermès)');
+    ok(R.aa||(R.w>=R.cw*1.9),'la vitrine est nette : multiéchantillonnage, sinon dessinée au double et réduite ('+(R.aa?'MSAA':R.w+' px pour '+R.cw)+')');
+    ok(R.mat&&/bois/.test(R.mat)&&/cuir/.test(R.mat),'des matières réalistes : '+R.mat);
+    await p.evaluate(()=>{const h=document.getElementById('ps-cofd-v');if(h)h.scrollIntoView({block:'center'})});await p.waitForTimeout(600);
+    await shot('vitrine');
+    await p.waitForFunction(()=>PS3.ko||PS3.pko||(!PS3.pf&&PS3_PORTRAITS.every(t=>PS3.portraits&&PS3.portraits[t]&&typeof PS3.portraits[t]==='object')),null,{timeout:300000,polling:1000}).catch(()=>{});
+    R=await p.evaluate(()=>({pko:!!PS3.pko,t:PS3_PORTRAITS.length,n:PS3_PORTRAITS.filter(t=>PS3.portraits&&PS3.portraits[t]&&PS3.portraits[t].url).length}));
+    ok(!R.pko&&R.n===R.t,'les portraits des coffres se font ('+R.n+'/'+R.t+')');
+    await p.evaluate(()=>{const r=document.getElementById('ps-cofr');if(r)r.scrollIntoView({block:'center'})});await p.waitForTimeout(500);await shot('portraits');
+    // l'ouverture : la scène se dessine (le temps figé), le rendu est multiéchantillonné ou adouci, sans erreur
+    const e0=errs.length;
+    await p.evaluate(()=>{const P=psEtat();P.co=P.co||{};P.co.or=(P.co.or||0)+1;psCofChoisir('or')});await p.waitForTimeout(400);
+    // (le geste qui ouvre prépare la scène 3D : un click() dans la page, comme pass.mjs)
+    await p.evaluate(()=>document.getElementById('ps-cofd-ouv').click());
+    await p.waitForFunction(()=>PS3.S||PS3.ko,null,{timeout:60000}).catch(()=>{});
+    R=await p.evaluate(()=>({s:!!PS3.S,ms:!!PS3.ms,fxaa:!!PS3.fxaa}));
+    ok(R.s&&(R.ms||R.fxaa),'l’ouverture en 3D : la scène, adoucie ('+(R.ms?'multiéchantillonnée':'FXAA')+')');
+    if(R.s){await p.evaluate(()=>{PS3.tFixe=2.2});await p.waitForTimeout(2500);await shot('ouverture');await p.evaluate(()=>{PS3.tFixe=null})}
+    ok(errs.length===e0,'aucune erreur pendant l’ouverture'+(errs.length>e0?' : '+errs.slice(e0,e0+2).join(' | '):''));
+    await p.keyboard.press('Escape');await p.waitForTimeout(500);
+  }
+}
+
+ok(natives===0,'aucune fenêtre native');
+const ko=reqArt.filter(x=>x[1]>=400);ok(!ko.length,'aucune image refusée par le serveur ('+reqArt.length+' demandées)'+(ko.length?' : '+ko[0].join(' '):''));
+ok(!errs.length,'aucune erreur'+(errs.length?' : '+errs.slice(0,3).join(' | '):''));
+await fin();

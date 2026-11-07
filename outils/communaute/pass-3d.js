@@ -15,12 +15,14 @@
    l'ouverture d'avant, en CSS (pass.js).
    ══════════════════════════════════════════════════════════════════════ */
 var PS3={pret:false,ch:null,ko:false,ren:null,comp:null,rp:null,bloom:null,env:null,raf:0,S:null,gl:null};
-// La matière de chaque coffre : le bois (ou la pierre) du corps, le métal des ferrures, les filets lumineux.
+// La matière de chaque coffre (7 novembre 2026 : « des coffres 3D de qualité » — de vraies matières, dessinées une fois en
+// textures : le bois et son fil, le cuir des sangles et ses coutures, le métal martelé, l'obsidienne) : le bois (ou la pierre) du
+// corps et ses deux teintes, le cuir des sangles, le métal des ferrures et ses rivets, les filets lumineux.
 var PS3_COF={
-  bronze:{corps:0x2b1a10,metal:0xB8733A,rugo:.32,bois:.62},
-  argent:{corps:0x1b1e25,metal:0xCDD3DC,rugo:.2,bois:.5},
-  or:{corps:0x15110d,metal:0xE3AA3C,rugo:.16,bois:.45},
-  minotaure:{corps:0x0b0a10,metal:0xD9A441,rugo:.18,bois:.3,cornes:true}
+  bronze:{corps:0x2b1a10,metal:0xB8733A,rugo:.3,bois:.62,essence:'chêne',b1:[118,76,42],b2:[58,32,16],cuir:[70,42,24],nomMetal:'bronze'},
+  argent:{corps:0x1b1e25,metal:0xCDD3DC,rugo:.2,bois:.5,essence:'noyer',b1:[86,60,42],b2:[34,22,15],cuir:[30,28,29],nomMetal:'argent'},
+  or:{corps:0x15110d,metal:0xE3AA3C,rugo:.17,bois:.45,essence:'ébène',b1:[52,36,26],b2:[16,11,8],cuir:[84,24,18],nomMetal:'or'},
+  minotaure:{corps:0x0b0a10,metal:0xD9A441,rugo:.18,bois:.3,cornes:true,pierre:true,essence:'obsidienne',b1:[30,27,36],b2:[6,6,9],cuir:[22,20,22],nomMetal:'or'}
 };
 // Ce que chaque rareté met en scène : l'attente (s), la colonne, la poussière de lumière, les rayons, l'éclat, la caméra.
 var PS3_R={
@@ -64,7 +66,7 @@ function ps3Prechauffer(){
 function ps3Moteur(){
   if(PS3.ren)return PS3.ren;
   var T=THREE, r=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
-  r.setPixelRatio(Math.min(window.devicePixelRatio||1,1.75));
+  r.setPixelRatio(Math.min(window.devicePixelRatio||1,PS3.logiciel?1:2));
   r.setClearColor(0x000000,1);
   r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1;
   r.domElement.className='ps3-cv';r.domElement.setAttribute('aria-hidden','true');
@@ -74,13 +76,27 @@ function ps3Moteur(){
   // Le post-traitement en demi-flottants (sinon les dégradés sombres de la lueur font des marches), puis la sortie en sRGB
   // avec un tramage d'un 255e (la passe finale maison).
   var hf={minFilter:T.LinearFilter,magFilter:T.LinearFilter,format:T.RGBAFormat,type:T.HalfFloatType};
-  PS3.comp=new T.EffectComposer(r,new T.WebGLRenderTarget(256,256,hf));
+  // Plus aucun bord en escalier : la scène passe par un tampon multiéchantillonné (WebGL 2 et une carte graphique), sinon la sortie
+  // l'adoucit d'un FXAA (le post-traitement perdait l'anticrénelage du canevas).
+  var ms=!PS3.logiciel&&!!T.WebGLMultisampleRenderTarget&&r.capabilities.isWebGL2&&r.extensions.has('EXT_color_buffer_float'), rt;
+  if(ms){rt=new T.WebGLMultisampleRenderTarget(256,256,hf);rt.samples=4}else rt=new T.WebGLRenderTarget(256,256,hf);
+  PS3.ms=ms;PS3.fxaa=!ms;
+  PS3.comp=new T.EffectComposer(r,rt);
   PS3.rp=new T.RenderPass(new T.Scene(),new T.PerspectiveCamera());
   PS3.bloom=new T.UnrealBloomPass(new T.Vector2(256,256),.5,.38,.92);
   [PS3.bloom.renderTargetBright].concat(PS3.bloom.renderTargetsHorizontal||[],PS3.bloom.renderTargetsVertical||[]).forEach(function(x){if(x&&x.texture)x.texture.type=T.HalfFloatType});
-  var sortie=new T.ShaderPass({uniforms:{tDiffuse:{value:null}},
+  var sortie=new T.ShaderPass({uniforms:{tDiffuse:{value:null},px:{value:new T.Vector2(1/256,1/256)},fx:{value:ms?0:1}},
     vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader:'uniform sampler2D tDiffuse;varying vec2 vUv;float rnd(vec2 c){return fract(sin(dot(c,vec2(12.9898,78.233)))*43758.5453);}void main(){vec4 c=texture2D(tDiffuse,vUv);vec3 s=LinearTosRGB(vec4(max(c.rgb,0.),1.)).rgb;s+=(rnd(gl_FragCoord.xy)-.5)/255.;gl_FragColor=vec4(s,1.);}'});
+    fragmentShader:'uniform sampler2D tDiffuse;uniform vec2 px;uniform float fx;varying vec2 vUv;float rnd(vec2 c){return fract(sin(dot(c,vec2(12.9898,78.233)))*43758.5453);}'
+      +'vec3 tx(vec2 u){return texture2D(tDiffuse,u).rgb;}float lu(vec3 c){return dot(min(c,vec3(4.)),vec3(.299,.587,.114));}'
+      +'void main(){vec3 c=tx(vUv);'
+      // le FXAA (sans multiéchantillonnage) : l'arête cherchée sur la luminance, adoucie le long d'elle
+      +'if(fx>.5){vec3 a1=tx(vUv+vec2(-1.,-1.)*px),a2=tx(vUv+vec2(1.,-1.)*px),a3=tx(vUv+vec2(-1.,1.)*px),a4=tx(vUv+vec2(1.,1.)*px);'
+      +'float l1=lu(a1),l2=lu(a2),l3=lu(a3),l4=lu(a4),lm=lu(c),mn=min(lm,min(min(l1,l2),min(l3,l4))),mx=max(lm,max(max(l1,l2),max(l3,l4)));'
+      +'vec2 d=vec2(-((l1+l2)-(l3+l4)),(l1+l3)-(l2+l4));float rd=max((l1+l2+l3+l4)*.03125,1./128.);float rc=1./(min(abs(d.x),abs(d.y))+rd);'
+      +'d=clamp(d*rc,-8.,8.)*px;vec3 A=.5*(tx(vUv+d*(-1./6.))+tx(vUv+d*(1./6.)));vec3 B=A*.5+.25*(tx(vUv-d*.5)+tx(vUv+d*.5));float lb=lu(B);c=(lb<mn||lb>mx)?A:B;}'
+      +'vec3 s=LinearTosRGB(vec4(max(c,0.),1.)).rgb;s+=(rnd(gl_FragCoord.xy)-.5)/255.;gl_FragColor=vec4(s,1.);}'});
+  PS3.sortie=sortie;
   PS3.comp.addPass(PS3.rp);PS3.comp.addPass(PS3.bloom);PS3.comp.addPass(sortie);
   PS3.ren=r;
   return r;
@@ -189,57 +205,171 @@ function ps3Scene(t,rar,doublon){
   }
   return S;
 }
-/* Le coffre en volume : le corps, ses ferrures, la serrure ; l'intérieur (le puits de lumière) et la fente ; le couvercle bombé
-   qui tourne autour de sa charnière (à l'arrière) ; les cornes du Minotaure. Les filets lumineux ont leur matière (éteinte au
-   départ, à la couleur col) : l'ouverture les allume battement après battement ; la vitrine les pose doux, les portraits les
-   laissent éteints. */
+/* ── Les matières dessinées (une fois, gardées pour toutes les scènes : PS3.tx) ──
+   Un bruit de valeur (fbm) en JavaScript, puis des textures en canevas : le bois (ses planches, son fil, ses nœuds), le cuir (son
+   grain et ses coutures), le grain du métal martelé, l'obsidienne veinée. Chacune a sa couleur (sRGB) et ses données (le relief dans
+   le rouge, que lit bumpMap ; la rugosité dans le vert, que lit roughnessMap). */
+function ps3Bruit(graine){
+  var P=new Uint8Array(512), V=new Float32Array(256), r=graine||7, i, j, t;
+  var al=function(){r=(r*16807)%2147483647;return r/2147483647};
+  for(i=0;i<256;i++){P[i]=i;V[i]=al()}
+  for(i=255;i>0;i--){j=Math.floor(al()*(i+1));t=P[i];P[i]=P[j];P[j]=t}
+  for(i=0;i<256;i++)P[i+256]=P[i];
+  var n=function(x,y){var xi=Math.floor(x), yi=Math.floor(y), xf=x-xi, yf=y-yi;xi&=255;yi&=255;
+    var a=V[P[P[xi]+yi]], b=V[P[P[xi+1]+yi]], c=V[P[P[xi]+yi+1]], d=V[P[P[xi+1]+yi+1]], u=xf*xf*(3-2*xf), v=yf*yf*(3-2*yf);
+    return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v};
+  return function(x,y,o){var s=0, f=1, am=.5;for(var k=0;k<(o||4);k++){s+=n(x*f,y*f)*am;f*=2.03;am*=.5}return s/(1-Math.pow(.5,o||4))};
+}
+function ps3Canevas(w,h,f){var c=document.createElement('canvas');c.width=w;c.height=h;var x=c.getContext('2d'), im=x.createImageData(w,h);f(im.data,w,h);x.putImageData(im,0,0);return c}
+function ps3Texture(c,srgb,rep){
+  var T=THREE, t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;
+  if(srgb)t.encoding=T.sRGBEncoding;if(rep)t.repeat.set(rep[0],rep[1]);return t;
+}
+// Le bois d'un coffre (b1 : la teinte claire, b2 : le fil sombre) : quatre planches, leur fil ondé, leurs joints, un nœud.
+function ps3TexBois(M){
+  var N=ps3Bruit(11+M.b1[0]), W=512, H=256, pl=4, ph=H/pl;
+  var c=ps3Canevas(W,H,function(d){
+    for(var y=0;y<H;y++){var p=Math.floor(y/ph), yl=y-p*ph, tein=.9+.2*N(p*3.1,7.7,1);
+      for(var x=0;x<W;x++){
+        var v=N(x*.004+p*5,y*.05+p*13,4)*7+y*.11, g=.5+.5*Math.sin(v*6.283), fin=N(x*.08,y*.8+p*3,2);
+        var k=Math.min(1,Math.pow(g,3)*.58+fin*.22);
+        // un nœud par planche (sa place tirée du bruit)
+        var nx=(N(p*7.3,1.1,1)*.8+.1)*W, ny=p*ph+ph*.5, dn=Math.hypot((x-nx)*.6,(y-ny)*1.4);if(dn<18)k=Math.min(1,k+.55*(1-dn/18));
+        var joint=yl<1.6||yl>ph-1.6?1:0, o=(y*W+x)*4;
+        for(var q=0;q<3;q++)d[o+q]=Math.max(0,Math.min(255,(M.b1[q]*(1-k)+M.b2[q]*k)*tein*(joint?.45:1)));
+        d[o+3]=255;
+      }}
+  });
+  var dt=ps3Canevas(W,H,function(d){
+    for(var y=0;y<H;y++){var p=Math.floor(y/ph), yl=y-p*ph;
+      for(var x=0;x<W;x++){var v=N(x*.004+p*5,y*.05+p*13,4)*7+y*.11, g=.5+.5*Math.sin(v*6.283), joint=yl<1.6||yl>ph-1.6, o=(y*W+x)*4;
+        d[o]=joint?20:150+g*60+N(x*.1,y*.9,2)*40;d[o+1]=200+g*40;d[o+2]=0;d[o+3]=255}}
+  });
+  return {map:ps3Texture(c,true),data:ps3Texture(dt,false),c:c,dc:dt};
+}
+// L'obsidienne du Minotaure : un noir profond, veiné de gris violet, presque poli.
+function ps3TexPierre(M){
+  var N=ps3Bruit(97), W=512, H=256;
+  var c=ps3Canevas(W,H,function(d){for(var y=0;y<H;y++)for(var x=0;x<W;x++){
+    var v=Math.abs(N(x*.006,y*.012,5)-.5), ve=Math.max(0,1-v*22), o=(y*W+x)*4, k=.6+.4*N(x*.02,y*.03,3);
+    for(var q=0;q<3;q++)d[o+q]=M.b2[q]*k+(M.b1[q]-M.b2[q])*ve*.9;d[o+3]=255}});
+  var dt=ps3Canevas(W,H,function(d){for(var y=0;y<H;y++)for(var x=0;x<W;x++){var o=(y*W+x)*4, v=Math.abs(N(x*.006,y*.012,5)-.5);
+    d[o]=128+N(x*.05,y*.05,3)*50;d[o+1]=150+Math.max(0,1-v*22)*90;d[o+2]=0;d[o+3]=255}});
+  return {map:ps3Texture(c,true),data:ps3Texture(dt,false)};
+}
+// Le cuir des sangles : un grain fin, des bords usés, une couture à chaque bord.
+function ps3TexCuir(M){
+  var N=ps3Bruit(31+M.cuir[0]), S=256;
+  var cout=function(x,y){var e=13, l=S-14, dans=(Math.abs(x-e)<1.3||Math.abs(x-l)<1.3)&&y>e&&y<l||(Math.abs(y-e)<1.3||Math.abs(y-l)<1.3)&&x>e&&x<l;
+    if(!dans)return 0;var t=(Math.abs(x-e)<1.3||Math.abs(x-l)<1.3)?y:x;return (t%9)<5.5?1:0};
+  var c=ps3Canevas(S,S,function(d){for(var y=0;y<S;y++)for(var x=0;x<S;x++){
+    var g=N(x*.35,y*.35,3), us=Math.min(1,Math.min(x,y,S-1-x,S-1-y)/26), k=(.78+.3*g)*(.72+.28*us), st=cout(x,y), o=(y*S+x)*4;
+    for(var q=0;q<3;q++)d[o+q]=st?Math.min(255,M.cuir[q]*1.9+46):Math.min(255,M.cuir[q]*k);d[o+3]=255}});
+  var dt=ps3Canevas(S,S,function(d){for(var y=0;y<S;y++)for(var x=0;x<S;x++){var o=(y*S+x)*4, st=cout(x,y);
+    d[o]=st?210:120+N(x*.35,y*.35,3)*90;d[o+1]=170+N(x*.2,y*.2,2)*70;d[o+2]=0;d[o+3]=255}});
+  return {map:ps3Texture(c,true),data:ps3Texture(dt,false)};
+}
+// Le métal martelé : de petites facettes (le relief) et un poli inégal (la rugosité).
+function ps3TexMetal(){
+  var N=ps3Bruit(53), S=256;
+  var dt=ps3Canevas(S,S,function(d){for(var y=0;y<S;y++)for(var x=0;x<S;x++){var o=(y*S+x)*4, m=N(x*.09,y*.09,3), b=N(x*.6,y*.02,2);
+    d[o]=100+m*120;d[o+1]=165+m*50+b*40;d[o+2]=0;d[o+3]=255}});
+  return {data:ps3Texture(dt,false,[2,2])};
+}
+function ps3Tex(M){
+  var X=PS3.tx||(PS3.tx={});
+  var k=M.essence;if(!X[k])X[k]=M.pierre?ps3TexPierre(M):ps3TexBois(M);
+  var kc='cuir-'+M.cuir.join('-');if(!X[kc])X[kc]=ps3TexCuir(M);
+  if(!X.metal)X.metal=ps3TexMetal();
+  return {bois:X[k],cuir:X[kc],metal:X.metal};
+}
+/* Un environnement léger (le rendu logiciel) : un studio dessiné sur les six faces d'un cube — un ciel sombre, une boîte à lumière
+   chaude au-dessus, un contre-jour froid, le sol noir — que les métaux reflètent sans passes de flou (ses niveaux de détail suffisent
+   à la rugosité). */
+function ps3EnvLeger(){
+  var T=THREE, S=64;
+  var face=function(f){var c=document.createElement('canvas');c.width=c.height=S;var x=c.getContext('2d'), g;
+    if(f==='py'){g=x.createRadialGradient(S/2,S/2,2,S/2,S/2,S*.62);g.addColorStop(0,'#fff6e6');g.addColorStop(.35,'#c9bca8');g.addColorStop(1,'#2a2622');x.fillStyle=g;x.fillRect(0,0,S,S)}
+    else if(f==='ny'){x.fillStyle='#050505';x.fillRect(0,0,S,S)}
+    else{g=x.createLinearGradient(0,0,0,S);g.addColorStop(0,f==='nz'?'#5d6a86':'#6e655a');g.addColorStop(.45,'#1c1b1a');g.addColorStop(1,'#060606');x.fillStyle=g;x.fillRect(0,0,S,S);
+      if(f==='pz'||f==='px'){x.fillStyle='rgba(255,236,206,.9)';x.fillRect(S*.18,S*.12,S*.3,S*.22)}
+      if(f==='nz'){x.fillStyle='rgba(190,206,255,.85)';x.fillRect(S*.55,S*.1,S*.25,S*.2)}}
+    return c};
+  var t=new T.CubeTexture(['px','nx','py','ny','pz','nz'].map(face));t.encoding=T.sRGBEncoding;t.needsUpdate=true;return t;
+}
+
+/* Le coffre en volume : le corps de bois (ou d'obsidienne) aux arêtes arrondies, ses sangles de cuir cousues, ses ferrures et ses
+   rivets de métal martelé, la serrure ; l'intérieur (le puits de lumière) et la fente ; le couvercle bombé de planches, cerclé de cuir,
+   qui tourne autour de sa charnière (à l'arrière) ; les cornes d'ivoire du Minotaure. Les filets lumineux ont leur matière (éteinte au
+   départ, à la couleur col) : l'ouverture les allume battement après battement ; la vitrine les pose doux, les portraits les laissent
+   éteints. Même modèle, mêmes noms et mêmes pièces animées qu'avant (cof, piv, filet, fond, fuite). */
 function ps3Coffre(T,M,col){
-  var rb=function(w,h,d,r){return T.RoundedBoxGeometry?new T.RoundedBoxGeometry(w,h,d,3,r):new T.BoxGeometry(w,h,d)};
+  var rb=function(w,h,d,r){return T.RoundedBoxGeometry?new T.RoundedBoxGeometry(w,h,d,6,r):new T.BoxGeometry(w,h,d)};
   var mat=function(o){return new T.MeshStandardMaterial(o)};
-  var bois=mat({color:M.corps,roughness:Math.max(.45,M.bois),metalness:.1,envMapIntensity:.25});
-  var metal=mat({color:M.metal,roughness:M.rugo,metalness:1,envMapIntensity:.85});
+  var X=null;try{X=ps3Tex(M)}catch(e){console.error('pass 3d, matières :',e)}
+  var bois=mat({color:X?0xffffff:M.corps,map:X&&X.bois.map,roughnessMap:X&&X.bois.data,bumpMap:X&&X.bois.data,bumpScale:M.pierre?.004:.012,
+    roughness:M.pierre?.32:Math.max(.55,M.bois+.12),metalness:M.pierre?.05:0,envMapIntensity:M.pierre?.9:.32});
+  // le couvercle : les mêmes planches, le fil dans le sens de la longueur
+  var boisL=bois;if(X&&!M.pierre){var m2=X.bois.map.clone(), d2=X.bois.data.clone();[m2,d2].forEach(function(t){t.center.set(.5,.5);t.rotation=Math.PI/2;t.repeat.set(.9,1.4);t.needsUpdate=true});
+    boisL=mat({map:m2,roughnessMap:d2,bumpMap:d2,bumpScale:.012,roughness:Math.max(.55,M.bois+.12),metalness:0,envMapIntensity:.32})}
+  var metal=mat({color:M.metal,roughness:M.rugo+.08,metalness:1,envMapIntensity:1,roughnessMap:X&&X.metal.data,bumpMap:X&&X.metal.data,bumpScale:.0016});
+  var cuir=mat({color:X?0xffffff:0x3a2416,map:X&&X.cuir.map,roughnessMap:X&&X.cuir.data,bumpMap:X&&X.cuir.data,bumpScale:.006,roughness:.72,metalness:0,envMapIntensity:.4});
   var filet=new T.MeshBasicMaterial({color:col.clone().multiplyScalar(0),toneMapped:false});
-  // Le coffre : le corps, ses ferrures, la serrure ; le couvercle bombé tourne autour de sa charnière (à l'arrière).
   var cof=new T.Group();
-  var corps=new T.Mesh(rb(2.4,1.2,1.5,.07),bois);corps.position.y=.6;cof.add(corps);
+  // le corps
+  var corps=new T.Mesh(rb(2.4,1.2,1.5,.09),bois);corps.position.y=.6;cof.add(corps);
+  // les sangles de cuir (de bas en haut, autour du corps) et leurs filets
   var bandes=[[-.86,0],[.86,0]];
-  bandes.forEach(function(b){var m=new T.Mesh(rb(.18,1.24,1.55,.03),metal);m.position.set(b[0],.6,0);cof.add(m);
-    var f=new T.Mesh(new T.PlaneGeometry(.035,.95),filet);f.position.set(b[0],.6,.778);cof.add(f)});
-  var bas=new T.Mesh(rb(2.48,.13,1.58,.03),metal);bas.position.y=.065;cof.add(bas);
-  var haut=new T.Mesh(rb(2.46,.11,1.56,.03),metal);haut.position.y=1.15;cof.add(haut);
+  bandes.forEach(function(b){var m=new T.Mesh(rb(.2,1.235,1.545,.035),cuir);m.position.set(b[0],.6,0);cof.add(m);
+    var f=new T.Mesh(new T.PlaneGeometry(.035,.95),filet);f.position.set(b[0],.6,.776);cof.add(f)});
+  // les ferrures : le pied, le bord haut, les quatre montants
+  var bas=new T.Mesh(rb(2.48,.13,1.58,.045),metal);bas.position.y=.065;cof.add(bas);
+  var haut=new T.Mesh(rb(2.46,.11,1.56,.04),metal);haut.position.y=1.15;cof.add(haut);
   var fh=new T.Mesh(new T.PlaneGeometry(2.2,.025),filet);fh.position.set(0,1.15,.786);cof.add(fh);
-  [[-1.16,-.71],[1.16,-.71],[-1.16,.71],[1.16,.71]].forEach(function(p){var m=new T.Mesh(rb(.16,1.26,.16,.03),metal);m.position.set(p[0],.6,p[1]);cof.add(m)});
-  var serr=new T.Mesh(rb(.38,.46,.09,.03),metal);serr.position.set(0,.98,.79);cof.add(serr);
-  var trou=new T.Mesh(new T.CircleGeometry(.055,24),filet);trou.position.set(0,1.0,.84);cof.add(trou);
+  [[-1.16,-.71],[1.16,-.71],[-1.16,.71],[1.16,.71]].forEach(function(p){var m=new T.Mesh(rb(.17,1.27,.17,.05),metal);m.position.set(p[0],.6,p[1]);cof.add(m)});
+  // la serrure : sa plaque, son trou, sa fente lumineuse
+  var serr=new T.Mesh(rb(.4,.48,.09,.04),metal);serr.position.set(0,.98,.79);cof.add(serr);
+  var trou=new T.Mesh(new T.CircleGeometry(.055,32),filet);trou.position.set(0,1.0,.84);cof.add(trou);
   var fente=new T.Mesh(new T.PlaneGeometry(.035,.1),filet);fente.position.set(0,.93,.84);cof.add(fente);
+  // les rivets (bombés) : sur les sangles, aux coins de la serrure, sur les montants
+  var riv=[], R=function(x,y,z,ax){riv.push([x,y,z,ax])};
+  bandes.forEach(function(b){[.24,.96].forEach(function(y){R(b[0],y,.774,'z');R(b[0],y,-.774,'z')})});
+  [[-.15,1.17],[.15,1.17],[-.15,.79],[.15,.79]].forEach(function(p){R(p[0],p[1],.836,'z')});
+  [[-1.16,.71],[1.16,.71],[-1.16,-.71],[1.16,-.71]].forEach(function(p){[.3,.9].forEach(function(y){R(p[0],y,p[1]+(p[1]>0?.087:-.087),'z')})});
+  var rg=new T.SphereGeometry(.034,16,10,0,Math.PI*2,0,Math.PI/2);rg.rotateX(Math.PI/2);rg.scale(1,1,.7);
+  var rivets=new T.InstancedMesh(rg,metal,riv.length), mx=new T.Matrix4(), qz=new T.Quaternion(), qb=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),Math.PI);
+  riv.forEach(function(p,i){mx.compose(new T.Vector3(p[0],p[1],p[2]),p[2]<0?qb:qz,new T.Vector3(1,1,1));rivets.setMatrixAt(i,mx)});cof.add(rivets);
   // L'intérieur : un puits de lumière (le fond s'allume à l'ouverture).
   var fond=new T.Mesh(new T.PlaneGeometry(2.2,1.3),new T.MeshBasicMaterial({color:col.clone().multiplyScalar(0),toneMapped:false}));
   fond.rotation.x=-Math.PI/2;fond.position.y=1.08;cof.add(fond);
   // La fente : la lumière qui fuit entre le corps et le couvercle.
   var fuite=new T.Mesh(new T.BoxGeometry(2.36,.03,1.46),new T.MeshBasicMaterial({color:col.clone().multiplyScalar(0),toneMapped:false}));
   fuite.position.y=1.215;cof.add(fuite);
-  // Le couvercle : un demi-cylindre aplati, ses ferrures, son moraillon ; le groupe pivote à l'arrière.
+  // Le couvercle : un demi-cylindre aplati de planches, ses sangles de cuir, son bord et son moraillon de métal ; le groupe pivote à
+  // l'arrière.
   var piv=new T.Group();piv.position.set(0,1.2,-.75);cof.add(piv);
-  var dome=new T.CylinderGeometry(.75,.75,2.4,48,1,false,0,Math.PI);dome.rotateZ(Math.PI/2);dome.scale(1,.72,1);
-  var cv=new T.Mesh(dome,bois);cv.position.z=.75;piv.add(cv);
-  bandes.forEach(function(b){var g=new T.CylinderGeometry(.775,.775,.18,48,1,false,0,Math.PI);g.rotateZ(Math.PI/2);g.scale(1,.72,1);
-    var m=new T.Mesh(g,metal);m.position.set(b[0],0,.75);piv.add(m)});
-  var bord=new T.Mesh(rb(2.46,.1,1.56,.03),metal);bord.position.set(0,.05,.75);piv.add(bord);
-  var mor=new T.Mesh(rb(.22,.3,.08,.03),metal);mor.position.set(0,-.02,1.53);piv.add(mor);
+  var dome=new T.CylinderGeometry(.75,.75,2.4,96,1,false,0,Math.PI);dome.rotateZ(Math.PI/2);dome.scale(1,.72,1);
+  var cv=new T.Mesh(dome,boisL);cv.position.z=.75;piv.add(cv);
+  bandes.forEach(function(b){var g=new T.CylinderGeometry(.772,.772,.2,96,1,false,0,Math.PI);g.rotateZ(Math.PI/2);g.scale(1,.72,1);
+    var m=new T.Mesh(g,cuir);m.position.set(b[0],0,.75);piv.add(m)});
+  var bord=new T.Mesh(rb(2.46,.1,1.56,.04),metal);bord.position.set(0,.05,.75);piv.add(bord);
+  var mor=new T.Mesh(rb(.22,.3,.08,.035),metal);mor.position.set(0,-.02,1.53);piv.add(mor);
   var fc=new T.Mesh(new T.PlaneGeometry(2.2,.022),filet);fc.position.set(0,.05,1.535);piv.add(fc);
   // le dessous du couvercle : un panneau sombre (on le voit une fois le coffre ouvert), éclairé par le dedans
   var dessous=new T.Mesh(new T.PlaneGeometry(2.34,1.44),mat({color:0x0d0c10,roughness:.7,metalness:.2,envMapIntensity:.2}));
   dessous.rotation.x=Math.PI/2;dessous.position.set(0,0,.75);piv.add(dessous);
-  // Le Minotaure : deux cornes d'or, effilées, qui s'écartent du couvercle.
+  // Le Minotaure : deux cornes d'ivoire, effilées et vernies, qui s'écartent du couvercle.
   if(M.cornes)[-1,1].forEach(function(s){
     var cb=new T.CatmullRomCurve3([new T.Vector3(s*.75,.32,.75),new T.Vector3(s*1.12,.55,.78),new T.Vector3(s*1.32,.98,.86),new T.Vector3(s*1.22,1.38,.95)]);
-    var g=new T.TubeGeometry(cb,40,.11,14,false), P=g.attributes.position, n=40;
-    for(var i=0;i<=n;i++){var c=cb.getPointAt(i/n), k=1-.88*i/n;for(var j=0;j<=14;j++){var a=i*15+j;P.setXYZ(a,c.x+(P.getX(a)-c.x)*k,c.y+(P.getY(a)-c.y)*k,c.z+(P.getZ(a)-c.z)*k)}}
+    var g=new T.TubeGeometry(cb,64,.11,20,false), P=g.attributes.position, n=64;
+    for(var i=0;i<=n;i++){var c=cb.getPointAt(i/n), k=1-.9*i/n;for(var j=0;j<=20;j++){var a=i*21+j;P.setXYZ(a,c.x+(P.getX(a)-c.x)*k,c.y+(P.getY(a)-c.y)*k,c.z+(P.getZ(a)-c.z)*k)}}
     g.computeVertexNormals();
-    var m=new T.Mesh(g,mat({color:0xEDE3CF,roughness:.35,metalness:.3,envMapIntensity:.9}));piv.add(m);
+    var iv=T.MeshPhysicalMaterial?new T.MeshPhysicalMaterial({color:0xEDE3CF,roughness:.42,metalness:0,clearcoat:.6,clearcoatRoughness:.25,envMapIntensity:.9})
+      :mat({color:0xEDE3CF,roughness:.4,metalness:0,envMapIntensity:.9});
+    var m=new T.Mesh(g,iv);piv.add(m);
   });
   cof.traverse(function(o){if(o.isMesh&&o.material!==filet&&o.material.type!=='MeshBasicMaterial'){o.castShadow=true;o.receiveShadow=true}});
-  return {cof:cof,piv:piv,filet:filet,fond:fond,fuite:fuite};
+  return {cof:cof,piv:piv,filet:filet,fond:fond,fuite:fuite,mat:(M.pierre?'obsidienne':'bois de '+M.essence)+', cuir, '+M.nomMetal+(M.cornes?', ivoire':'')+(X?'':' (sans textures)')};
 }
 // Des grains de lumière (points ronds et doux, additifs) : leurs positions vivent dans un tableau mis à jour à chaque image.
 function ps3Grains(sc,n,col){
@@ -257,6 +387,7 @@ function ps3Grains(sc,n,col){
 function ps3Cadrer(S){
   var T=THREE, r=PS3.ren, W=window.innerWidth, H=window.innerHeight;
   r.setSize(W,H,false);PS3.comp.setSize(W,H);
+  if(PS3.sortie){var dp=r.getPixelRatio();PS3.sortie.uniforms.px.value.set(1/(W*dp),1/(H*dp))}
   var ov=document.getElementById('ps-ouv'), sc=ov&&ov.querySelector('.ps-ouv-sc'), ob=ov&&ov.querySelector('.ps-ouv-obj');
   var R=sc?sc.getBoundingClientRect():{left:W/2-160,width:320,top:H/2-170,bottom:H/2+170};
   var px=Math.min(250,R.width*(W<600?.62:.8)), cx=R.left+R.width/2, cy=R.bottom-122;
@@ -577,7 +708,7 @@ function ps3Portrait(t,R){
   ps3Cadre(cam,B,t==='delta'?.05:.6,t==='delta'?.12:.32,.86);
   // le portrait (360 × 300, en double densité) se lit dans la même tâche que son rendu ; la vitrine reprend aussitôt sa taille
   var r=R.r, pr=r.getPixelRatio(), V=PS3.vit, d='';
-  r.setPixelRatio(PS3.logiciel?1:2);r.setSize(360,300,false);r.setClearColor(0x000000,0);
+  r.setPixelRatio(2);r.setSize(360,300,false);r.setClearColor(0x000000,0);
   r.render(sc,cam);
   try{d=r.domElement.toDataURL('image/webp',.86)}catch(e){}
   r.setPixelRatio(pr);
@@ -593,13 +724,15 @@ function ps3Portrait(t,R){
 /* ── La vitrine ── */
 function ps3VitMoteur(){
   if(PS3.vr)return PS3.vr;
-  var T=THREE, r=new T.WebGLRenderer({antialias:!PS3.logiciel,alpha:true});
-  r.setPixelRatio(PS3.logiciel?1:Math.min(window.devicePixelRatio||1,2));r.setClearColor(0x000000,0);
+  // l'anticrénelage : le multiéchantillonnage du canevas avec une carte graphique ; en rendu logiciel (sans lui), la vitrine est
+  // dessinée au double de sa taille et réduite par le navigateur (un suréchantillonnage : plus aucun bord en escalier)
+  var T=THREE, r=new T.WebGLRenderer({antialias:!PS3.logiciel,alpha:true}), ss=PS3.logiciel?2:1;
+  r.setPixelRatio(PS3.logiciel?2:Math.min(window.devicePixelRatio||1,2));r.setClearColor(0x000000,0);
   r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1;r.outputEncoding=T.sRGBEncoding;
   var cv=r.domElement;cv.className='ps3-vit';cv.setAttribute('aria-hidden','true');
   // rendu logiciel : sans l'environnement préfiltré (ses passes de flou coûtaient des dizaines de secondes sans carte graphique) ;
   // la lumière de studio s'éclaire un peu plus pour le métal (ps3Studio)
-  var E={r:r,env:PS3.logiciel?null:ps3Env(r)};
+  var E={r:r,env:PS3.logiciel?ps3EnvLeger():ps3Env(r),ss:ss,leger:!!PS3.logiciel};
   // un contexte perdu (trop de 3D ouverte ailleurs) : la vitrine rend la main au portrait
   cv.addEventListener('webglcontextlost',function(e){e.preventDefault();if(PS3.vr===E){PS3.vr=null;var V=PS3.vit;if(V)V.detruire()}},false);
   PS3.vr=E;return E;
@@ -612,8 +745,9 @@ function ps3Vitrine(hote,t){
   var col=new T.Color((PS_RARE[ps3Meilleure(t)]||PS_RARE.commun).c);
   var sc=new T.Scene();if(E.env)sc.environment=E.env;
   var K=ps3Coffre(T,PS3_COF[t],col);
-  K.filet.color.copy(col).multiplyScalar(.5);
+  K.filet.color.copy(col).multiplyScalar(.22);
   if(!E.env)ps3SansEnv(K.cof);
+  E.mat=K.mat;
   var piv=new T.Group();piv.add(K.cof);sc.add(piv);
   var tex=[ps3Ombre(sc,3.9,2.8)];
   ps3Studio(sc);

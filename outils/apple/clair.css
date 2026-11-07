@@ -451,3 +451,8 @@ html.v2.clair .sph-pf .sph-ban-c{background:url("data:image/svg+xml,%3Csvg xmlns
   radial-gradient(90% 150% at 8% 0%,hsl(var(--hc,228) var(--sc,8%) 46% / .62),transparent 68%),
   radial-gradient(70% 130% at 100% 100%,hsl(var(--hc,228) var(--sc,8%) 30% / .5),transparent 70%),linear-gradient(160deg,#18181B,#0B0B0D)}
 html.v2.clair .sph-pf .sph-ban::after{background:linear-gradient(180deg,transparent,rgba(0,0,0,.28))}
+/* Les œuvres du Minotor Pass (pass-art.css) : l'or sur le noir et le cadre de métal sont une matière, comme un certificat — elles
+   gardent leur dessin en clair (la carte posée sur la page blanche, un objet). Le nom gravé qui l'accompagne suit l'apparence ; la
+   ligne de l'œuvre de la fiche aussi. */
+html.v2.clair .psa{--jd-cs:dark;color-scheme:dark}
+html.v2.clair .pcd-c.non>.psa .psa-k{filter:saturate(.85) brightness(.88)}

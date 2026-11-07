@@ -238,3 +238,8 @@ Dans les autres notes, « les deltas » désignent désormais les Mint’or.
 - L'Oracle : trois questions, la série et ses paliers ; le vert et le rouge pleins pour juste et faux.
 - Les quêtes toutes ouvertes en même temps ; le boss tranché par une journée parfaite (le bilan jusqu'à dimanche) ; le Sphinx.
 - Les 32 insignes et les 19 titres, leurs noms.
+
+## La direction artistique (7 novembre 2026)
+
+Les œuvres des cartes, des boss et des saisons (l’or sur le noir, `pass-art/`), les cadres de rareté (la grecque gravée), la police
+gravée (Cinzel) et les coffres 3D aux vraies matières : note `communaute-pass-art` (`psArtHTML`, `psArtVitrineHTML`).

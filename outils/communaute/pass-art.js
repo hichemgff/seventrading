@@ -1,0 +1,285 @@
+/* ══════════════════════════════════════════════════════════════════════
+   LES ŒUVRES DU MINOTOR PASS (outils/communaute/pass-art.js, pass-art.css ; préfixe psa, état PSA ; 7 novembre 2026)
+   Demande de l'utilisateur : « il faut drastiquement améliorer les graphismes… ça fait très amateur », puis « fais-moi quelque
+   chose d'exceptionnel, je veux un vrai effet wow ». La direction artistique du Pass :
+   · les œuvres : de vraies œuvres antiques du domaine public (le Metropolitan Museum, Open Access CC0 ; Wikimedia Commons, seulement
+     le domaine public ou CC0), une par carte quand le musée identifie vraiment le personnage — jamais un faux ; traitées d'un seul
+     style, l'or de Minotor sur le noir (un duotone : le noir d'onyx, le bronze, l'or, le champagne ; le fond du musée effacé),
+     servies hors d'index.html (/pass-art/<nom>.webp, deux tailles, chargées à l'écran seulement) ;
+   · sans œuvre sûre (une légende du trading sans photo libre, un événement, un mème, un film, un livre, un mythe que nul musée
+     ne montre) : une médaille guillochée au même style — le symbole de la carte, son année — jamais un portrait inventé ;
+   · les cadres selon la rareté : la grecque gravée, du fer au bronze, à l'argent, à l'or, puis l'or orné et l'or émaillé de noir,
+     en SVG (nets à toutes les tailles), le cabochon de la rareté en bas ; aucun reflet holographique (retiré) ;
+   · la police gravée (Cinzel, déjà chargée par la page) pour le nom des cartes et des saisons ; celle d'Apple partout ailleurs.
+   Une seule entrée : psArtHTML(id, taille) — id : une carte du Codex (« zeus »), « boss:NFP », « saison:<nom ou S1> »,
+   « quete:thesee » ; taille : 'vignette' (ronde), 'carte' (l'album), 'fiche', 'boss', 'saison', 'mini' (ronde, plus petite).
+   Branchée par de petites enveloppes (pcdMedHTML, pqtQuetesHTML, pqtQueteHTML, pqtChapitreHTML, pcdFicheHTML, pcdCodexHTML,
+   psPublic, psLirePublic, profilRendre) : pass-album.js, pass-quetes.js et pass.js ne changent pas. psArtVitrineHTML(uid | données
+   publiques, n) : les plus belles cartes d'un trader, en petit (la vitrine de son profil).
+   Registre : PSA_R, écrit par outils/communaute/pass-art.py (ne pas l'éditer à la main) ; les sources et licences de chaque image
+   sont dans pass-art/registre.json.
+   ══════════════════════════════════════════════════════════════════════ */
+/*PSA-REGISTRE*/var PSA_R={"zeus":["zeus","Tétradrachme d’argent d’Alexandre le Grand : Zeus trônant, l’aigle sur la main","315–308 av. J.-C.","The Met",50,45],"heracles":["heracles","Tétradrachme d’argent d’Alexandre le Grand : Héraclès coiffé de la peau du lion","315–308 av. J.-C.","The Met",52,45],"minotaure":["minotaure","Amphore attique à figures noires : Thésée tue le Minotaure","vers 500 av. J.-C.","The Met",50,50],"athena":["athena","Statuette de bronze : Athéna fait s’envoler sa chouette","vers 460 av. J.-C.","The Met",55,30],"apollon":["apollon","Tête d’Apollon en marbre","vers 27 av. J.-C.–68 apr. J.-C.","The Met",50,45],"hermes":["hermes","Statue d’Hermès en marbre","1er ou 2e siècle apr. J.-C.","The Met",50,25],"dionysos":["dionysos","Statue de Dionysos appuyé sur une figure féminine (le « Dionysos Hope »)","27 av. J.-C.–68 apr. J.-C.","The Met",45,25],"artemis":["artemis","Buste d’Artémis en bronze","première moitié du 1er siècle apr. J.-C.","The Met",50,35],"sphinx":["sphinx","Chapiteau et sphinx de marbre, sommet d’une stèle funéraire attique","vers 530 av. J.-C.","The Met",62,25],"poseidon":["poseidon","Amphore de Nola à figures rouges : Poséidon et son trident","vers 470–465 av. J.-C.","The Met",50,35],"hephaistos":["hephaistos","Œnochoé à figures rouges : Héphaïstos ramené sur l’Olympe, sur son âne","vers 430–420 av. J.-C.","The Met",55,40],"demeter":["demeter","Le grand relief d’Éleusis (copie romaine) : Déméter","vers 27 av. J.-C.–14 apr. J.-C.","The Met",45,30],"aphrodite":["aphrodite","Statuette d’Aphrodite en bronze","fin du 2e ou 1er siècle av. J.-C.","The Met",50,25],"thesee":["thesee","Skyphos à figures rouges : Thésée s’élance contre le Minotaure","vers 470–460 av. J.-C.","The Met",50,30],"persee":["persee","Péliké à figures rouges : Persée tranche la tête de Méduse, sous le regard d’Athéna","vers 450–440 av. J.-C.","The Met",52,40],"jason":["jason","Cratère à colonnettes à figures rouges : Jason et Athéna","vers 470–460 av. J.-C.","The Met",45,35],"ulysse":["ulysse","Tête d’Ulysse du groupe de Polyphème, grotte de Tibère à Sperlonga","1er siècle apr. J.-C.","Musée de Sperlonga",50,40],"orphee":["orphee","Cratère en cloche à figures rouges : Orphée joue de la lyre parmi les Thraces","vers 440 av. J.-C.","The Met",50,40],"pegase":["pegase","Amphore à anse à figures rouges : Pégase","vers 330–310 av. J.-C.","The Met",50,45],"eros":["eros","Statuette de bronze : Éros court","1er–2e siècle apr. J.-C.","The Met",55,40],"meduse":["meduse","Médaillon de terre cuite à la tête de Méduse","2e siècle av. J.-C.","The Met",50,45],"gorgones":["gorgones","Antéfixe peinte en tête de Gorgone (gorgonéion)","vers 540 av. J.-C.","The Met",50,50],"centaures":["centaures","Statuette de centaure en bronze","fin du 6e–début du 5e siècle av. J.-C.","The Met",50,40],"satyres":["satyres","Tête de satyre en marbre","3e–1er siècle av. J.-C.","The Met",50,45],"sirenes":["sirenes","Statuette de sirène en bronze","vers 500 av. J.-C.","The Met",50,35],"griffons":["griffons","Tête de griffon en terre cuite","4e siècle av. J.-C.","The Met",50,45],"pan":["pan","Statue de Pan en marbre","1er siècle apr. J.-C.","The Met",50,25],"tyche":["tyche","Statuette de bronze de Tyché (la Fortune)","vers 1er siècle av. J.-C.–1er siècle apr. J.-C.","The Met",50,25],"hecate":["hecate","Hékataion de marbre : Hécate aux trois corps","1er–2e siècle apr. J.-C.","The Met",50,25],"asclepios":["asclepios","Tête d’une statuette d’Asclépios en marbre","3e–2e siècle av. J.-C.","The Met",50,45],"lion-nemee":["lion-nemee","Statuette : Héraclès étouffe le lion de Némée","","The Met",50,40],"L:S:Le Labyrinthe quantique":["S-labyrinthe","Coupe à yeux à figures noires : Thésée tue le Minotaure","vers 530 av. J.-C.","The Met",50,30],"L:S:L’Odyssée orbitale":["S-odyssee","Relief de Mélos : le retour d’Ulysse auprès de Pénélope","vers 460–450 av. J.-C.","The Met",50,40],"polypheme":["polypheme","Peinture murale de la villa impériale de Boscotrecase : Polyphème, le Cyclope, sur son rocher","dernière décennie du 1er siècle av. J.-C.","The Met",50,30],"L:polypheme":["b-polypheme","Peinture murale de la villa impériale de Boscotrecase : Polyphème et Galatée","dernière décennie du 1er siècle av. J.-C.","The Met",60,40],"typhon":["typhon","Hydrie chalcidienne : Zeus foudroie Typhon (le monstre ailé aux jambes de serpents)","vers 540–530 av. J.-C.","Antikensammlungen de Munich",55,35],"L:typhon":["b-typhon","Hydrie chalcidienne : Zeus foudroie Typhon","vers 540–530 av. J.-C.","Antikensammlungen de Munich",50,40],"chimere":["chimere","Coupe laconienne à figures noires : Bellérophon sur Pégase attaque la Chimère","vers 570–565 av. J.-C.","Getty Museum",50,60],"L:chimere":["b-chimere","Coupe laconienne à figures noires : Bellérophon sur Pégase attaque la Chimère","vers 570–565 av. J.-C.","Getty Museum",50,50],"cerbere":["cerbere","Amphore du peintre d’Andokidès : Cerbère, le chien à deux têtes, devant Héraclès","vers 520–510 av. J.-C.","Louvre",50,35],"hera":["hera","L’« Héra Campana », statue de marbre","2e siècle apr. J.-C.","Louvre",50,30],"hestia":["hestia","L’« Hestia Giustiniani », statue de marbre","copie romaine d’un original grec du 5e siècle av. J.-C.","Collection Torlonia",50,30],"penelope":["penelope","Relief de Mélos : Pénélope reconnaît Ulysse","vers 460–450 av. J.-C.","The Met",45,35],"geryon":["geryon","Statuette chypriote de calcaire : Géryon aux trois corps","probably début du 5e siècle av. J.-C.","The Met",50,40],"eos":["eos","Amphore de Nola à figures rouges : Éos, l’Aurore ailée","vers 480–470 av. J.-C.","The Met",50,40],"caducee":["caducee","Sommet de bronze d’un kérykeion, le bâton du héraut (le caducée)","fin du 6e–début du 5e siècle av. J.-C.","The Met",50,30],"foudre":["foudre","Amulette de calcédoine en forme de foudre","664–334 av. J.-C.","The Met",50,50],"delphes":["delphes","Trépied de bronze, l’emblème de l’oracle d’Apollon à Delphes","vers 525–500 av. J.-C.","The Met",50,30],"persephone":["persephone","Le grand relief d’Éleusis (copie romaine) : Perséphone","vers 27 av. J.-C.–14 apr. J.-C.","The Met",50,30],"nike":["nike","Statuette de terre cuite : Niké en vol","début du 3e siècle av. J.-C.","The Met",50,30],"hydre":["hydre","Hydrie de Caeré, du peintre de l’Aigle : l’Hydre de Lerne et ses têtes de serpents","vers 525 av. J.-C.","Getty Museum",40,45],"L:hydre":["b-hydre","Hydrie de Caeré, du peintre de l’Aigle : Héraclès combat l’Hydre de Lerne","vers 525 av. J.-C.","Getty Museum",50,45],"achille":["achille","Amphore d’Exékias : Achille (casqué) joue aux dés avec Ajax","540–530 av. J.-C.","Musées du Vatican",45,35],"ajax":["ajax","Amphore d’Exékias : Ajax joue aux dés avec Achille","540–530 av. J.-C.","Musées du Vatican",55,35],"atlas":["atlas","Coupe laconienne du peintre d’Arcésilas : Atlas porte le ciel","560–550 av. J.-C.","Musées du Vatican",50,40],"promethee":["promethee","Coupe laconienne du peintre d’Arcésilas : Prométhée enchaîné, l’aigle de Zeus","560–550 av. J.-C.","Musées du Vatican",50,40],"laocoon":["laocoon","Le groupe du Laocoon, marbre","1er siècle av. J.-C. – 1er siècle apr. J.-C.","Musées du Vatican",50,30],"bellerophon":["bellerophon","Coupe laconienne à figures noires : Bellérophon sur Pégase","vers 570–565 av. J.-C.","Getty Museum",50,40],"merssud":["merssud","William Hogarth, « The South Sea Scheme », gravure satirique sur la bulle des mers du Sud","1722","The Met",50,40],"voc":["voc","Assiette de porcelaine d’Arita au monogramme de la Compagnie néerlandaise des Indes orientales (VOC)","vers 1660","The Met",50,50],"livermore":["livermore","Jesse Livermore, photographie d’archives","vers 1923","Wikimedia Commons",50,35],"jeudinoir":["jeudinoir","La foule devant la Bourse de New York pendant le krach d’octobre 1929, photographie d’archives","octobre 1929","Wikimedia Commons",50,40],"tulipes":["tulipes","La tulipe « Semper Augustus », aquarelle du 17e siècle","17e siècle","Wikimedia Commons",50,35]};/*/PSA-REGISTRE*/
+var PSA={ctx:'',boss:'',sprite:false};
+var PSA_BASE='/pass-art/', PSA_V='1';
+var PSA_RANG={commun:1,peucommun:2,rare:3,epique:4,legendaire:5,mythique:6};
+var PSA_METAL=['','fer','bronze','argent','or','or','or2'], PSA_B=14;   // la largeur de la bande du cadre (sur 300 × 400)
+// La carte emblème de chaque famille de l'album (celle qui a l'œuvre la plus parlante).
+var PSA_FAM_EMB={pri:'gaia',tit:'promethee',oly:'zeus',die:'nike',her:'heracles',cre:'minotaure',lie:'delphes',obj:'toison',
+  leg:'livermore',evt:'jeudinoir',mem:'stonks',ecr:'wallstreet',liv:'reminiscences'};
+// Une saison sans bannière ni œuvre pour sa carte : l'œuvre du héros de son mythe.
+var PSA_SAI_ART={'Le Labyrinthe quantique':'minotaure','Opération Toison d’or':'jason','L’Odyssée orbitale':'ulysse','Olympe Exchange':'zeus',
+  'Les Douze Travaux':'heracles','Argo Prime':'jason','La Pythie quantique':'delphes','Cnossos 3000':'minotaure'};
+
+/* ── Le registre : une œuvre [fichier, titre, date, musée court, focale x, focale y] ; « L:<carte> » une bannière ── */
+function psaOeuvre(id){var e=Object.prototype.hasOwnProperty.call(PSA_R,id)?PSA_R[id]:null;return e&&e.length>=4?e:null}
+function psaLarge(id){return psaOeuvre('L:'+id)}
+function psaA(id){return !!psaOeuvre(id)}
+function psaUrl(f,p){return PSA_BASE+encodeURIComponent(f)+(p?'-p':'')+'.webp?v='+PSA_V}
+
+/* ── Les définitions partagées (une fois dans la page) : les métaux, la grecque, les cadres, la médaille guillochée ── */
+function psaSprite(){
+  if(PSA.sprite&&document.getElementById('psa-defs'))return;
+  if(!document.body)return;
+  var g=function(id,st){return '<linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="1">'+st.map(function(s){return '<stop offset="'+s[0]+'" stop-color="'+s[1]+'"/>'}).join('')+'</linearGradient>'};
+  var d=g('psa-g-fer',[[0,'#2b2825'],[.26,'#7a746c'],[.44,'#3b3733'],[.66,'#8a837b'],[.84,'#4a4540'],[1,'#24211e']])
+    +g('psa-g-bronze',[[0,'#4a2a12'],[.18,'#d6995f'],[.36,'#7c4a22'],[.54,'#f0bb80'],[.74,'#8e5b2e'],[.9,'#c98b52'],[1,'#3d220d']])
+    +g('psa-g-argent',[[0,'#50575f'],[.18,'#eef1f4'],[.36,'#88919b'],[.54,'#fbfcfd'],[.74,'#959ea8'],[.9,'#dfe3e8'],[1,'#454b52']])
+    +g('psa-g-or',[[0,'#6b4c1a'],[.17,'#f0d793'],[.33,'#ad8235'],[.5,'#fbedbe'],[.68,'#a87b30'],[.85,'#e8c97f'],[1,'#5f4314']])
+    +g('psa-g-or2',[[0,'#563a0d'],[.14,'#ffe7a3'],[.29,'#c18f2e'],[.47,'#fff5d2'],[.63,'#b5832a'],[.8,'#f6d98c'],[1,'#4b320a']])
+    +'<radialGradient id="psa-g-gemme" cx=".38" cy=".34" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".3" stop-color="#fff" stop-opacity="0"/></radialGradient>';
+  // la grecque : un sillon sombre et son arête claire (gravée dans le métal), ou l'or sur l'émail noir (Primordial)
+  var U=PSA_B, z=function(n){return +(n*U/12).toFixed(2)};
+  var cle='M'+z(1.6)+' '+z(10.4)+'V'+z(1.6)+'H'+z(9.4)+'V'+z(7.6)+'H'+z(4.6)+'V'+z(4.6)+'H'+z(7)+'M'+z(1.6)+' '+z(10.4)+'H'+z(13.6);
+  var motif=function(id,tr,email){return '<pattern id="'+id+'" width="'+U+'" height="'+U+'" patternUnits="userSpaceOnUse" patternTransform="'+tr+'">'
+    +(email?'<path d="'+cle+'" fill="none" stroke="#e9c97a" stroke-width="1.5"/>'
+      :'<path d="'+cle+'" fill="none" stroke="rgba(255,246,222,.55)" stroke-width="1.1" transform="translate(.55 .55)"/><path d="'+cle+'" fill="none" stroke="rgba(24,14,4,.82)" stroke-width="1.3"/>')
+    +'</pattern>'};
+  [['c',300,400],['l',640,360],['s',640,270]].forEach(function(F){var k=F[0], W=F[1], H=F[2], a=3, B=PSA_B;
+    [['',false],['e',true]].forEach(function(v){var p='psa-m'+v[0]+'-'+k+'-';
+      d+=motif(p+'t','translate(0 '+a+')',v[1])+motif(p+'b','translate('+W+' '+(H-a)+') rotate(180)',v[1])
+        +motif(p+'l','translate('+(a+B)+' 0) rotate(90)',v[1])+motif(p+'r','translate('+(W-a-B)+' '+H+') rotate(-90)',v[1])})});
+  // la médaille guillochée (les cartes sans œuvre) : des ellipses fines qui tournent, comme le fond d'un billet ou d'un cadran
+  var gu='', gu2='', perles='', i;
+  for(i=0;i<36;i++)gu+='<ellipse cx="100" cy="100" rx="78" ry="30" transform="rotate('+(i*5)+' 100 100)"/>';
+  for(i=0;i<24;i++)gu2+='<ellipse cx="100" cy="100" rx="46" ry="17" transform="rotate('+(i*7.5)+' 100 100)"/>';
+  for(i=0;i<60;i++){var t=i/60*Math.PI*2;perles+='<circle cx="'+(100+93*Math.cos(t)).toFixed(2)+'" cy="'+(100+93*Math.sin(t)).toFixed(2)+'" r="1.6"/>'}
+  var sy='<symbol id="psa-guil" viewBox="0 0 200 200"><g fill="none" stroke="url(#psa-g-or)" stroke-width=".42" opacity=".5">'+gu+'</g>'
+    +'<g fill="none" stroke="url(#psa-g-or)" stroke-width=".36" opacity=".38">'+gu2+'</g>'
+    +'<circle cx="100" cy="100" r="98" fill="none" stroke="url(#psa-g-or)" stroke-width="1.6"/><circle cx="100" cy="100" r="88.5" fill="none" stroke="url(#psa-g-or)" stroke-width=".9"/>'
+    +'<g fill="url(#psa-g-or)">'+perles+'</g></symbol>';
+  for(var r=1;r<=6;r++)sy+='<symbol id="psa-c-'+r+'" viewBox="0 0 300 400">'+psaCadre(300,400,r,'c')+'</symbol>'
+    +'<symbol id="psa-l-'+r+'" viewBox="0 0 640 360">'+psaCadre(640,360,r,'l')+'</symbol>'
+    +(r>=4?'<symbol id="psa-s-'+r+'" viewBox="0 0 640 270">'+psaCadre(640,270,r,'s')+'</symbol>':'')
+    +'<symbol id="psa-o-'+r+'" viewBox="0 0 100 100">'+psaAnneau(r)+'</symbol>';
+  var s=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  s.setAttribute('id','psa-defs');s.setAttribute('aria-hidden','true');s.setAttribute('focusable','false');
+  s.setAttribute('style','position:absolute;width:0;height:0;overflow:hidden');
+  s.innerHTML='<defs>'+d+'</defs>'+sy;
+  document.body.appendChild(s);PSA.sprite=true;
+}
+/* Un cadre de carte (W × H) pour la rareté r : le liseré, la bande de métal et sa grecque, le filet, les coins, les perles, le
+   cabochon de la rareté. Mortel : le fer, deux sillons ; Héroïque : le bronze et la grecque ; Titan : l'argent ; Olympien : l'or et
+   ses coins à rosace ; Divin : l'or ciselé, les perles ; Primordial : la grecque d'or sur l'émail noir, la palmette. */
+function psaCadre(W,H,r,k){
+  var M='url(#psa-g-'+PSA_METAL[r]+')', a=3, B=r<=1?7:PSA_B, i1=a+B, s='', f=function(n){return +n.toFixed(2)};
+  var rect=function(x,y,w,h,att){return '<rect x="'+f(x)+'" y="'+f(y)+'" width="'+f(w)+'" height="'+f(h)+'" '+att+'/>'};
+  s+=rect(.8,.8,W-1.6,H-1.6,'rx="7" fill="none" stroke="'+M+'" stroke-width="1.6"');
+  // la bande (un anneau de métal), puis sa grecque, côté par côté entre les coins
+  s+='<path fill-rule="evenodd" fill="'+(r===6?'#0d0905':M)+'" d="M'+a+' '+a+'H'+(W-a)+'V'+(H-a)+'H'+a+'ZM'+i1+' '+i1+'V'+(H-i1)+'H'+(W-i1)+'V'+i1+'Z"/>';
+  if(r>=2){var p='url(#psa-m'+(r===6?'e':'')+'-'+k+'-';
+    s+=rect(i1,a,W-2*i1,B,'fill="'+p+'t)"')+rect(i1,H-a-B,W-2*i1,B,'fill="'+p+'b)"')+rect(a,i1,B,H-2*i1,'fill="'+p+'l)"')+rect(W-a-B,i1,B,H-2*i1,'fill="'+p+'r)"')}
+  else s+=rect(a+B/2,a+B/2,W-2*a-B,H-2*a-B,'fill="none" stroke="rgba(20,14,8,.7)" stroke-width=".9"')+rect(a+B/2+.6,a+B/2+.6,W-2*a-B,H-2*a-B,'fill="none" stroke="rgba(255,250,240,.18)" stroke-width=".6"');
+  // les arêtes de la bande (le métal est épais) et le filet intérieur
+  s+=rect(a,a,W-2*a,H-2*a,'fill="none" stroke="rgba(0,0,0,.55)" stroke-width=".8"')+rect(i1,i1,W-2*i1,H-2*i1,'fill="none" stroke="rgba(0,0,0,.7)" stroke-width="1.2"');
+  if(r===6)s+=rect(a+.6,a+.6,W-2*a-1.2,H-2*a-1.2,'fill="none" stroke="'+M+'" stroke-width="1.1"')+rect(i1-.6,i1-.6,W-2*i1+1.2,H-2*i1+1.2,'fill="none" stroke="'+M+'" stroke-width="1.1"');
+  s+=rect(i1+1.8,i1+1.8,W-2*i1-3.6,H-2*i1-3.6,'rx="1.5" fill="none" stroke="'+M+'" stroke-width="'+(r>=4?1.3:1)+'"');
+  // les coins : un carré de métal et sa rosace gravée (Olympien et au-dessus), sinon un carré nu
+  if(r>=2)[[a,a],[W-a-B,a],[a,H-a-B],[W-a-B,H-a-B]].forEach(function(c){
+    s+=rect(c[0],c[1],B,B,'fill="'+(r===6?'#0d0905':M)+'" stroke="rgba(0,0,0,.6)" stroke-width=".7"');
+    if(r>=4){var x=c[0]+B/2, y=c[1]+B/2, st=r===6?'#e9c97a':'rgba(24,14,4,.85)';
+      s+='<circle cx="'+x+'" cy="'+y+'" r="3.6" fill="none" stroke="'+st+'" stroke-width=".9"/><circle cx="'+x+'" cy="'+y+'" r="1.3" fill="'+st+'"/>'
+        +'<path d="M'+(x-3.6)+' '+y+'H'+(x+3.6)+'M'+x+' '+(y-3.6)+'V'+(y+3.6)+'" stroke="'+st+'" stroke-width=".55"/>'}});
+  // les perles le long du filet (Divin, Primordial)
+  if(r>=5){var e=i1+5.4, pl='', nx=Math.round((W-2*e)/7.2), ny=Math.round((H-2*e)/7.2), j;
+    for(j=0;j<=nx;j++){var x=e+(W-2*e)*j/nx;pl+='<circle cx="'+f(x)+'" cy="'+f(e)+'" r="1.05"/><circle cx="'+f(x)+'" cy="'+f(H-e)+'" r="1.05"/>'}
+    for(j=1;j<ny;j++){var y=e+(H-2*e)*j/ny;pl+='<circle cx="'+f(e)+'" cy="'+f(y)+'" r="1.05"/><circle cx="'+f(W-e)+'" cy="'+f(y)+'" r="1.05"/>'}
+    s+='<g fill="'+(r===6?'#e9c97a':'#d8b36c')+'">'+pl+'</g>'}
+  // la palmette au milieu de la bande du haut (Primordial)
+  if(r===6){var cx=W/2, cy=a+B/2;
+    s+=rect(cx-15,a-.5,30,B+1,'rx="2" fill="#0d0905" stroke="'+M+'" stroke-width="1"')
+      +'<g fill="none" stroke="#e9c97a" stroke-width="1" stroke-linecap="round">'
+      +[-60,-35,-12,12,35,60].map(function(t){var rd=t*Math.PI/180;return '<path d="M'+cx+' '+(cy+4.6)+'Q'+f(cx+Math.sin(rd)*7)+' '+f(cy+1)+' '+f(cx+Math.sin(rd)*11)+' '+f(cy-3.6+Math.abs(t)/30)+'"/>'}).join('')
+      +'</g><circle cx="'+cx+'" cy="'+(cy+4.4)+'" r="1.4" fill="#e9c97a"/>'}
+  // le cabochon de la rareté, serti au milieu de la bande du bas
+  var rk=['','commun','peucommun','rare','epique','legendaire','mythique'][r], col=(typeof PS_RARE!=='undefined'&&PS_RARE[rk]||{c:'#A1A1A6'}).c, gx=W/2, gy=H-a-B/2;
+  s+=rect(gx-11,H-a-B-.5,22,B+1,'rx="2" fill="'+(r===6?'#0d0905':M)+'" stroke="rgba(0,0,0,.55)" stroke-width=".7"')
+    +'<circle cx="'+gx+'" cy="'+gy+'" r="'+(B/2-.4)+'" fill="'+M+'" stroke="rgba(0,0,0,.6)" stroke-width=".6"/>'
+    +'<circle cx="'+gx+'" cy="'+gy+'" r="'+(B/2-2)+'" fill="'+col+'"/><circle cx="'+gx+'" cy="'+gy+'" r="'+(B/2-2)+'" fill="url(#psa-g-gemme)"/>';
+  return s;
+}
+// L'anneau d'une vignette ronde (le même métal ; des perles gravées dès Olympien ; l'émail noir pour Primordial).
+function psaAnneau(r){
+  var M='url(#psa-g-'+PSA_METAL[r]+')', s='<circle cx="50" cy="50" r="47.4" fill="none" stroke="'+M+'" stroke-width="'+(r<=1?3.4:5)+'"/>'
+    +'<circle cx="50" cy="50" r="44.6" fill="none" stroke="rgba(0,0,0,.6)" stroke-width=".8"/>';
+  if(r===6)s+='<circle cx="50" cy="50" r="47.4" fill="none" stroke="#0d0905" stroke-width="2.4"/>';
+  if(r>=4){var p='';for(var i=0;i<32;i++){var t=i/32*Math.PI*2;p+='<circle cx="'+(50+47.4*Math.cos(t)).toFixed(2)+'" cy="'+(50+47.4*Math.sin(t)).toFixed(2)+'" r=".9"/>'}
+    s+='<g fill="'+(r===6?M:'rgba(24,14,4,.72)')+'">'+p+'</g>'}
+  return s+'<circle cx="50" cy="50" r="43.6" fill="none" stroke="'+M+'" stroke-width="1"/>';
+}
+
+/* ── Ce qu'un id désigne ── */
+function psaRang(c){return c&&PSA_RANG[c.rk]||1}
+function psaCarteDe(x){return typeof pcdCarte==='function'?pcdCarte(x):null}
+function psaInfo(id){
+  id=String(id||'');var i=id.indexOf(':'), k=i>0?id.slice(0,i):'carte', v=i>0?id.slice(i+1):id, c;
+  if(k==='carte'){c=psaCarteDe(v);if(!c)return null;
+    return {k:k,c:c,rg:psaRang(c),L:null,titre:c.nom,sous:'',art:psaA(c.id)?c.id:''}}
+  if(k==='boss'){if(typeof PQT_BOSS==='undefined')return null;
+    var B=PQT_BOSS[v]||Object.keys(PQT_BOSS).map(function(z){return PQT_BOSS[z]}).find(function(b){return b.c===v});if(!B)return null;
+    c=psaCarteDe(B.c);if(!c)return null;
+    return {k:k,c:c,rg:psaRang(c),L:psaLarge(B.c),titre:B.nom,sous:'',art:psaA(c.id)?c.id:''}}
+  if(k==='saison'){if(typeof PQT_SAISONS==='undefined')return null;
+    var S=typeof PS_SAISONS!=='undefined'?PS_SAISONS.find(function(s){return s.id===v||s.nom===v})||null:null;
+    if(!S&&typeof psSaison==='function'){var s0=psSaison();if(s0&&(s0.id===v||s0.nom===v))S=s0}
+    if(!S&&PQT_SAISONS[v])S={nom:v,n:0};
+    if(!S&&/^S\d+$/.test(v)&&typeof psSaisonId==='function')S=psSaisonId(v);
+    var M=S?PQT_SAISONS[S.nom]:null;if(!M)return null;
+    c=psaCarteDe(M.c);if(!c)return null;
+    var sa=psaA(c.id)?c.id:PSA_SAI_ART[S.nom]&&psaA(PSA_SAI_ART[S.nom])?PSA_SAI_ART[S.nom]:'';
+    return {k:k,c:c,rg:6,L:psaLarge('S:'+S.nom)||psaLarge(M.c),titre:S.nom,sous:S.n?'Saison '+S.n:'',art:sa}}
+  if(k==='quete'){var q=typeof pqtQuete==='function'?pqtQuete(v):null;if(!q)return null;
+    var a=[q.c].concat((q.e||[]).map(function(e){return e[4]})).find(function(x){return psaA(x)&&psaCarteDe(x)});
+    c=psaCarteDe(a||q.c);if(!c)return null;
+    return {k:k,c:c,rg:psaRang(psaCarteDe(q.c)||c),L:null,titre:q.nom,sous:'',art:a||''}}
+  return null;
+}
+
+/* ── L'image d'une œuvre (deux tailles, chargée quand elle approche de l'écran) ── */
+function psaImg(art,taille,alt){
+  var e=psaOeuvre(art);if(!e)return '';
+  var sizes=taille==='fiche'?'(max-width:640px) 66vw, 300px':taille==='mini'||taille==='vignette'?'72px':'(max-width:640px) 46vw, 190px';
+  return '<img class="psa-i" src="'+psaUrl(e[0],taille!=='fiche')+'" srcset="'+psaUrl(e[0],true)+' 240w, '+psaUrl(e[0])+' 600w" sizes="'+sizes+'" alt="'+esc(alt||'')+'"'
+    +' loading="lazy" decoding="async" draggable="false" style="object-position:'+(e[4]|0)+'% '+(e[5]|0)+'%">';
+}
+function psaImgLarge(L,alt){
+  return '<img class="psa-i" src="'+psaUrl(L[0])+'" srcset="'+psaUrl(L[0],true)+' 600w, '+psaUrl(L[0])+' 1200w" sizes="(max-width:640px) 94vw, 720px" alt="'+esc(alt||'')+'"'
+    +' loading="lazy" decoding="async" draggable="false" style="object-position:'+(L[4]|0)+'% '+(L[5]|0)+'%">';
+}
+/* ── La médaille guillochée d'une carte sans œuvre : le symbole de la carte, son année ── */
+function psaCompo(c,taille){
+  var sym=typeof pcdSym==='function'?pcdSym(c):'', an=c.an&&/^(evt|leg|ecr|liv)$/.test(c.f)?String(c.an):'';
+  return '<span class="psa-cp f-'+esc(c.f)+'" aria-hidden="true"><svg class="psa-cp-g" viewBox="0 0 200 200"><use href="#psa-guil"/></svg>'
+    +'<span class="psa-cp-s">'+sym+'</span>'+(an&&taille!=='vignette'&&taille!=='mini'?'<b class="psa-cp-a">'+esc(an)+'</b>':'')+'</span>';
+}
+/* ── psArtHTML : l'œuvre d'une carte du Codex, d'un boss, d'une saison ou d'une quête, dans son cadre ; '' si l'id n'existe pas ── */
+function psArtHTML(id,taille){
+  try{
+    var I=psaInfo(id);if(!I)return '';
+    psaSprite();
+    taille=taille||'carte';var c=I.c, r=I.rg, alt=I.art?psaAlt(I.art):'';
+    if(taille==='boss'||taille==='saison'){
+      // une bannière : l'œuvre en large si elle existe, sinon l'œuvre de la carte posée à droite, sur son propre fond assombri
+      var fond=I.L?psaImgLarge(I.L,''):I.art?'<span class="psa-l-fd" aria-hidden="true">'+psaImg(I.art,'fiche','')+'</span><span class="psa-l-p">'+psaImg(I.art,'fiche','')+'</span>'
+        :'<span class="psa-l-p psa-l-cp">'+psaCompo(c,'fiche')+'</span>';
+      if(I.L)alt=I.L[1]+(I.L[2]?', '+I.L[2]:'')+' ('+I.L[3]+')';
+      return '<span class="psa psa-l t-'+taille+' r'+r+(I.L?' a-l':I.art?' a-p':' a-cp')+'" data-psa="'+esc(id)+'"'+(alt?' role="img" aria-label="'+esc(alt)+'"':' aria-hidden="true"')+'>'
+        +'<span class="psa-f">'+fond+'<span class="psa-l-voile" aria-hidden="true"></span>'
+        +(taille==='saison'?'<span class="psa-l-t" aria-hidden="true">'+(I.sous?'<em>'+esc(I.sous)+'</em>':'')+'<b>'+esc(I.titre)+'</b></span>':'')+'</span>'
+        +(taille==='saison'?'<svg class="psa-k" viewBox="0 0 640 270" aria-hidden="true" focusable="false"><use href="#psa-s-'+Math.max(4,r)+'"/></svg></span>'
+          :'<svg class="psa-k" viewBox="0 0 640 360" aria-hidden="true" focusable="false"><use href="#psa-l-'+r+'"/></svg></span>');
+    }
+    var dedans=I.art?psaImg(I.art,taille,''):psaCompo(c,taille);
+    if(taille==='vignette'||taille==='mini')
+      return '<span class="psa psa-o t-'+taille+' r'+r+(I.art?'':' a-cp')+'" data-psa="'+esc(id)+'" aria-hidden="true"><span class="psa-f">'+dedans+'</span>'
+        +'<svg class="psa-k" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><use href="#psa-o-'+r+'"/></svg></span>';
+    return '<span class="psa psa-c t-'+taille+' r'+r+(I.art?'':' a-cp')+'" data-psa="'+esc(id)+'"'+(taille==='fiche'&&alt?' role="img" aria-label="'+esc(alt)+'"':' aria-hidden="true"')+'>'
+      +'<span class="psa-f">'+dedans+'</span>'
+      +'<svg class="psa-k" viewBox="0 0 300 400" aria-hidden="true" focusable="false"><use href="#psa-c-'+r+'"/></svg></span>';
+  }catch(e){console.error('pass, œuvre :',e);return ''}
+}
+function psaAlt(art){var e=psaOeuvre(art);return e?e[1]+(e[2]?', '+e[2]:'')+' ('+e[3]+')':''}
+// La ligne discrète de la fiche : « Œuvre : … · The Met ».
+function psaCredit(id){
+  var e=psaOeuvre(id);if(!e)return '';
+  return '<p class="psa-cr"><span>Œuvre : '+esc(e[1])+(e[2]?', '+esc(e[2]):'')+' · '+esc(e[3])+'</span></p>';
+}
+
+/* ── La vitrine d'un trader : ses plus belles cartes, en petit (la plus rare d'abord, une œuvre avant une médaille) ── */
+function psaPlusBelles(ids,n){
+  var L=(ids||[]).map(psaCarteDe).filter(Boolean);
+  L.sort(function(a,b){return psaRang(b)-psaRang(a)||(psaA(b.id)?1:0)-(psaA(a.id)?1:0)});
+  return L.slice(0,n).map(function(c){return c.id});
+}
+function psaVxLire(v){
+  if(!Array.isArray(v))return null;
+  return v.filter(function(z,i,a){return typeof z==='string'&&z.length<40&&psaCarteDe(z)&&a.indexOf(z)===i}).slice(0,6);
+}
+function psArtVitrineHTML(x,n){
+  try{
+    n=Math.max(1,Math.min(12,(n|0)||6));var ids=null, moi=typeof sfMoi==='function'?sfMoi():'';
+    if(typeof x==='string'){
+      if(x==='moi'||(moi&&x===moi)){var P=typeof psEtat==='function'?psEtat():null;ids=P&&P.cx?psaPlusBelles(Object.keys(P.cx),n):[]}
+      else{var D=typeof psDe==='function'?psDe(x):null;ids=D&&D.vx||[]}
+    }else if(x&&typeof x==='object'){
+      var v=Array.isArray(x.vx)?x.vx:x.pass&&typeof x.pass==='object'&&Array.isArray(x.pass.vx)?x.pass.vx:null;
+      ids=psaVxLire(v)||[];
+    }
+    ids=(ids||[]).slice(0,n);if(!ids.length)return '';
+    return '<div class="psa-vit" role="list" aria-label="Ses plus belles cartes du Codex">'+ids.map(function(id){var c=psaCarteDe(id), R=typeof PS_RARE!=='undefined'&&PS_RARE[c.rk]||{nom:''};
+      return '<span class="psa-vit-c" role="listitem" data-tip="'+esc(c.nom+' · '+R.nom)+'"><span class="cm-sr">'+esc(c.nom+', '+R.nom)+'</span>'+psArtHTML(id,'carte').replace(' t-carte ',' t-carte t-vit ')+'</span>'}).join('')+'</div>';
+  }catch(e){console.error('pass, vitrine :',e);return ''}
+}
+
+/* ── Les crédits de Mon profil → Mes données : la ligne des œuvres ── */
+function psaCreditsPoser(){
+  var b=document.querySelector('#pf-corps .pf-credits>div');if(!b||b.querySelector('.psa-pf-cr'))return;
+  var s=document.createElement('span');s.className='psa-pf-cr';
+  s.innerHTML='Les œuvres des cartes du Minotor Pass viennent des collections en accès libre du <a href="https://www.metmuseum.org/hubs/open-access" target="_blank" rel="noopener noreferrer">Metropolitan Museum of Art</a> (Open Access, CC0) et de <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a> (domaine public) ; chaque carte dit son œuvre et son musée.';
+  b.appendChild(s);
+}
+
+/* ── Les enveloppes : brancher les œuvres là où une carte, un boss, une quête ou une saison montrait son icône ── */
+(function(){
+  // la carte du Codex : son médaillon devient son œuvre (l'album, la fiche, « Ce jour », le boss du jour, l'ouverture d'un coffre)
+  if(typeof pcdMedHTML==='function'){var bM=pcdMedHTML;pcdMedHTML=function(c,cls){
+    if(c&&c.id){var t=PSA.ctx==='boss'&&cls==='xl'?'boss':cls==='xl'?'fiche':cls==='s'||cls==='g'?'vignette':'carte';
+      var h=psArtHTML(t==='boss'&&PSA.boss?'boss:'+PSA.boss:c.id,t);
+      if(h)return cls&&t==='vignette'?h.replace(' t-vignette ',' t-vignette v-'+cls+' '):h}
+    return bM.apply(this,arguments)}}
+  // le boss de la semaine en grand (l'onglet des quêtes) : sa bannière ; et le fil de la saison, la sienne
+  if(typeof pqtQuetesHTML==='function'){var bQ=pqtQuetesHTML;pqtQuetesHTML=function(C){
+    var X=null;try{X=pqtBossDe(C)}catch(e){}
+    PSA.ctx='boss';PSA.boss=X&&X.id||'';
+    var h;try{h=bQ.apply(this,arguments)}finally{PSA.ctx='';PSA.boss=''}
+    try{var S=C&&C.S, b=S?psArtHTML('saison:'+S.nom,'saison'):'';if(b)h=h.replace('<p class="pqt-my">','<div class="psa-saison-q">'+b+'</div><p class="pqt-my">')}catch(e){}
+    return h}}
+  // une quête : son héros (ou la première carte de ses étapes qui a son œuvre) à la place de l'icône
+  if(typeof pqtQueteHTML==='function'){var bQq=pqtQueteHTML;pqtQueteHTML=function(C,q){
+    var h=bQq.apply(this,arguments);
+    try{var a=q&&psArtHTML('quete:'+q.id,'vignette');if(a)h=h.replace(/<header><span class="ps-tu g">[\s\S]*?<\/svg><\/span>/,'<header>'+a.replace(' t-vignette ',' t-vignette v-q '))}catch(e){}
+    return h}}
+  // le chapitre de la saison (« Aujourd'hui dans le Minotor Pass ») : la bannière de la saison au-dessus
+  if(typeof pqtChapitreHTML==='function'){var bC=pqtChapitreHTML;pqtChapitreHTML=function(C){
+    var h=bC.apply(this,arguments);
+    try{var S=C&&C.S, b=h&&S?psArtHTML('saison:'+S.nom,'saison'):'';if(b)h=h.replace('<div class="ps-hub-ch">','<div class="ps-hub-ch psa-a">'+b)}catch(e){}
+    return h}}
+  // la fiche d'une carte : la ligne de l'œuvre (« Œuvre : … · The Met »)
+  if(typeof pcdFicheHTML==='function'){var bF=pcdFicheHTML;pcdFicheHTML=function(c){
+    var h=bF.apply(this,arguments);
+    try{var cr=c&&psaCredit(c.id);if(cr){var i=h.lastIndexOf('<p class="pcd-f-note">');h=i>=0?h.slice(0,i)+cr+h.slice(i):h.replace(/<\/div>$/,cr+'</div>')}}catch(e){}
+    return h}}
+  // l'album : chaque famille montre l'œuvre de sa carte emblème
+  if(typeof pcdCodexHTML==='function'){var bX=pcdCodexHTML;pcdCodexHTML=function(){
+    var h=bX.apply(this,arguments);
+    try{h=h.replace(/(<button type="button" class="pcd-fm" id="pcd-fm-([a-z]+)"[^>]*>)<span class="ps-tu g">[\s\S]*?<\/svg><\/span>/g,function(m,deb,f){
+      var id=PSA_FAM_EMB[f], a=id&&psArtHTML(id,'vignette');return a?deb+a.replace(' t-vignette ',' t-vignette v-fm '):m})}catch(e){}
+    return h}}
+  // ce que voient les autres : les six plus belles cartes (des identifiants du Codex, jamais un montant)
+  if(typeof psPublic==='function'){var bP=psPublic;psPublic=function(){var o=bP.apply(this,arguments);
+    try{if(o){var P=psEtat(), v=P&&P.cx?psaPlusBelles(Object.keys(P.cx),6):[];if(v.length)o.vx=v}}catch(e){}return o}}
+  if(typeof psLirePublic==='function'){var bL=psLirePublic;psLirePublic=function(x){var o=bL.apply(this,arguments);
+    try{if(o){var v=psaVxLire(x&&x.vx);if(v&&v.length)o.vx=v}}catch(e){}return o}}
+  // Mon profil → Mes données : la ligne des œuvres dans les crédits
+  if(typeof profilRendre==='function'){var bR=profilRendre;profilRendre=function(){var r=bR.apply(this,arguments);try{psaCreditsPoser()}catch(e){}return r}}
+})();

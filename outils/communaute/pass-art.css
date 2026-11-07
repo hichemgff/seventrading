@@ -1,0 +1,120 @@
+/* ══════════════════════════════════════════════════════════════════════
+   LES ŒUVRES DU MINOTOR PASS (outils/communaute/pass-art.css ; pass-art.js) — après pass-plus.css
+   L'œuvre (l'or sur le noir) dans son cadre de rareté (la grecque gravée, en SVG) ; la police gravée (Cinzel) pour le nom des
+   cartes et des saisons. Le cadre et l'œuvre sont une matière : ils restent sombres en clair (clair.css). Aucune ombre portée,
+   aucun reflet qui bouge : la lumière est dans le métal.
+   ══════════════════════════════════════════════════════════════════════ */
+.psa{position:relative;display:block;flex:0 0 auto;isolation:isolate;-webkit-user-select:none;user-select:none;color-scheme:dark}
+.psa-k{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.psa-f{position:absolute;overflow:hidden;background:#070605}
+.psa-i{display:block;width:100%;height:100%;object-fit:cover;-webkit-user-drag:none}
+/* la profondeur sous le métal : l'œuvre s'enfonce un peu sous le cadre (un voile, jamais une ombre portée) */
+.psa-c>.psa-f::after,.psa-l>.psa-f::after{content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(0,0,0,.42),rgba(0,0,0,0) 9%,rgba(0,0,0,0) 88%,rgba(0,0,0,.5)),linear-gradient(90deg,rgba(0,0,0,.35),rgba(0,0,0,0) 8%,rgba(0,0,0,0) 92%,rgba(0,0,0,.35))}
+
+/* ── La carte (3:4) : la fenêtre de l'œuvre s'arrête au filet du cadre (17 sur 300 × 400) ── */
+.psa-c{width:100%;aspect-ratio:3/4}
+.psa-c>.psa-f{top:4.25%;bottom:4.25%;left:5.67%;right:5.67%;border-radius:1px}
+.psa-c.r1>.psa-f{top:2.5%;bottom:2.5%;left:3.33%;right:3.33%}
+.psa-c.t-fiche{width:min(250px,62vw);margin:0 auto}
+.psa-c.t-vit{width:100%}
+
+/* ── La vignette ronde (le boss du jour, « Ce jour », une quête, une famille, l'ouverture d'un coffre) ── */
+.psa-o{width:56px;height:56px;border-radius:50%}
+.psa-o>.psa-f{inset:7%;border-radius:50%}
+.psa-o.v-s{width:40px;height:40px}
+.psa-o.v-g{width:68px;height:68px}
+.psa-o.v-q,.psa-o.v-fm{width:46px;height:46px}
+.psa-o.t-mini{width:36px;height:36px}
+
+/* ── La médaille guillochée (une carte sans œuvre) ── */
+.psa-cp{position:absolute;inset:0;display:grid;place-items:center;
+  background:radial-gradient(ellipse at 50% 46%,#1d150b 0%,#0e0a06 52%,#060504 100%)}
+.psa-cp-g{position:absolute;left:50%;top:46%;width:86%;aspect-ratio:1;height:auto;transform:translate(-50%,-50%)}
+.psa-o .psa-cp-g{width:112%;top:50%}
+.psa-cp-s{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);display:grid;place-items:center;width:34%;aspect-ratio:1;
+  border-radius:50%;background:radial-gradient(circle at 40% 35%,#2a1f10,#0b0805 70%);color:#e3c37e}
+.psa-o .psa-cp-s{top:50%;width:46%}
+.psa-cp-s .pcd-sym,.psa-cp-s .pcd-sym svg{display:grid;place-items:center;width:62%;height:62%;margin:auto}
+.psa-cp-s .pcd-sym{width:100%;height:100%}
+.psa-cp-s .pcd-sym .ps-ic,.psa-cp-s svg{width:60%;height:60%;color:#e8c983;fill:currentColor}
+.psa-cp-s .pcd-sym-c{font:600 clamp(14px,2.4em,40px)/1 Cinzel,Georgia,serif;color:#e8c983}
+.psa-cp-a{position:absolute;left:0;right:0;bottom:12%;text-align:center;font:600 clamp(13px,9cqi,30px)/1 Cinzel,Georgia,serif;letter-spacing:.08em;
+  background:linear-gradient(180deg,#fbeec1 0%,#e2bd6c 46%,#9c7330 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.psa-c>.psa-f{container-type:inline-size}
+
+/* ── La bannière (le boss : 16:9 ; la saison : 640 × 270) ── */
+.psa-l{width:100%;aspect-ratio:16/9}
+.psa-l>.psa-f{top:4.72%;bottom:4.72%;left:2.66%;right:2.66%;border-radius:1px}
+.psa-l.t-saison{aspect-ratio:640/270}
+.psa-l.t-saison>.psa-f{top:6.3%;bottom:6.3%}
+.psa-l-fd{position:absolute;inset:-12%;filter:blur(16px) brightness(.4) saturate(.9)}
+.psa-l-fd .psa-i{object-fit:cover}
+.psa-l-p{position:absolute;top:0;bottom:0;right:4%;aspect-ratio:3/4;height:100%;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 22%,#000 82%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 22%,#000 82%,transparent 100%)}
+.psa-l-cp{-webkit-mask-image:none;mask-image:none;right:6%}
+.psa-l-voile{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(5,4,3,.82) 0%,rgba(5,4,3,.42) 38%,rgba(5,4,3,0) 62%)}
+.psa-l.t-boss.a-l .psa-l-voile{background:linear-gradient(180deg,rgba(5,4,3,0) 55%,rgba(5,4,3,.45) 100%)}
+.psa-l-t{position:absolute;left:6%;bottom:13%;right:40%;display:flex;flex-direction:column;gap:4px}
+.psa-l-t em{font:600 11px/1.2 -apple-system,"SF Pro Text",Inter,sans-serif;font-style:normal;letter-spacing:.14em;text-transform:uppercase;color:rgba(242,226,186,.78)}
+.psa-l-t b{font:600 clamp(17px,4.6vw,30px)/1.08 Cinzel,Georgia,serif;letter-spacing:.03em;overflow-wrap:anywhere;
+  background:linear-gradient(180deg,#fff3cf 0%,#ead08a 42%,#b88b3c 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* ── La police gravée : le nom des cartes, des boss et des saisons (contre « la police système partout » d'apple.css, comme les
+   typographies du Pass : :is(…, #ap#ap#ap#ap#ap)) ── */
+html.v2 :is(#ps .pcd-c>b,#ps .pcd-hj-t b,#pcd-f .pcd-f-t h2,#ps .pqt-boss-t h4,#ps .ps-hub-l>b,.psa-l-t b,.psa-cp-a,.psa-cp-s .pcd-sym-c,#ap#ap#ap#ap#ap){
+  font-family:Cinzel,"Trajan Pro",Georgia,serif!important;font-weight:600!important;letter-spacing:.035em!important}
+html.v2 :is(#pcd-f .pcd-f-t h2,#ap#ap#ap#ap#ap){font-size:26px!important;letter-spacing:.045em!important}
+html.v2 :is(#ps .pqt-boss-t h4,#ap#ap#ap#ap#ap){font-size:23px!important}
+
+/* ── L'album : la carte entière dans sa tuile ── */
+.pcd-gr:has(.psa){grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:14px 12px}
+.pcd-c:has(>.psa){padding:10px 10px 12px;gap:9px;min-height:0;justify-content:flex-start}
+.pcd-c>.psa-c{transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+@media (hover:hover){.pcd-c:hover>.psa-c{transform:translateY(-2px)}}
+html.v2-calme .pcd-c>.psa-c{transition:none}
+.pcd-c:has(>.psa)>b{font-size:14px;line-height:1.2;text-align:center}
+.pcd-c:has(>.psa) .ps-cr{margin-top:-3px}
+/* pas encore à toi : l'œuvre dans l'ombre, le métal terni ; le cadenas et la rareté restent lisibles */
+.pcd-c.non>.psa .psa-f>.psa-i{filter:grayscale(1) brightness(.34) contrast(1.15)}
+.pcd-c.non>.psa .psa-cp{filter:grayscale(.85) brightness(.55)}
+.pcd-c.non>.psa .psa-k{filter:saturate(.8) brightness(.78)}
+.pcd-c:has(>.psa) .pcd-c-v{top:16px;right:16px;z-index:2;background:rgba(10,8,6,.78);color:#e9d7a8}
+.pcd-c:has(>.psa) .pcd-c-nv{top:16px;left:16px;z-index:2}
+/* les familles : l'œuvre de la carte emblème */
+.pcd-fm>.psa-o{margin:-4px 0}
+
+/* ── La fiche d'une carte : la carte en grand, au-dessus de son nom ── */
+.pcd-f-c:has(>.psa-c){flex-direction:column;align-items:center;text-align:center;gap:14px}
+.pcd-f-c:has(>.psa-c) .pcd-f-t{align-items:center}
+.psa-cr{display:flex;gap:6px;margin:2px 0 0;font:500 12px/1.4 -apple-system,"SF Pro Text",Inter,sans-serif;color:rgba(235,235,245,.5)}
+.psa-cr span{min-width:0}
+
+/* ── Le boss : la bannière au-dessus de son récit ── */
+.pqt-boss:has(.psa-l){grid-template-columns:minmax(0,1fr);gap:16px}
+.pqt-boss-v:has(.psa-l){max-width:760px}
+.ps-hub-l .psa-o{margin:-2px 0}
+
+/* ── La saison : la bannière en tête du chapitre et du fil ── */
+.ps-hub-ch.psa-a>.psa-l{margin:-4px -6px 8px;width:calc(100% + 12px)}
+.psa-saison-q{margin:0 0 14px}
+.psa-saison-q .psa-l{max-width:760px}
+
+/* ── La vitrine d'un trader (son profil) ── */
+.psa-vit{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;max-width:480px}
+.psa-vit-c{position:relative;display:block;min-width:0}
+.psa-vit .psa-c.r1>.psa-f{top:3%;bottom:3%;left:4%;right:4%}
+
+/* ── Les crédits de Mon profil ── */
+.pf-credits .psa-pf-cr{display:block;margin-top:6px}
+.pf-credits .psa-pf-cr a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+
+@media (max-width:640px){
+  .pcd-gr:has(.psa){grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px}
+  .pcd-c:has(>.psa){padding:8px 8px 10px}
+  .pcd-c:has(>.psa)>b{font-size:13px}
+  html.v2 :is(#pcd-f .pcd-f-t h2,#ap#ap#ap#ap#ap){font-size:23px!important}
+  .psa-l-t{right:30%;bottom:12%}
+  .psa-l-t em{font-size:10px}
+  .ps-hub-ch.psa-a>.psa-l{margin:-6px -8px 8px;width:calc(100% + 16px)}
+}
