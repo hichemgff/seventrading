@@ -46,7 +46,8 @@ const T=await p.evaluate(()=>{
 // Une couleur neutre : blanc, gris ou noir (les canaux ne s'écartent pas), quelle que soit l'opacité.
 const neutre=c=>{const m=(String(c).match(/[\d.]+/g)||[]).map(Number);return m.length>=3&&Math.max(m[0],m[1],m[2])-Math.min(m[0],m[1],m[2])<=12};
 const sansLis=v=>/^(none|normal)$/.test(String(v||'none'));
-ok(T.t==='fil,explorer,pass,classement,comparer,profil'&&T.ic.every(neutre),'les six rubriques (Le Fil, Explorer, Le Pass, Classement, Comparer, Mon profil), symboles blancs ou gris (plus de couleur d’identité) : '+T.ic.join(' · '));
+// « La salle » (la salle des traders, traders.js, 6 novembre 2026) se place après le Fil ; « Le Pass » est le Minotor Pass depuis le 7.
+ok(T.t==='fil,traders,explorer,pass,classement,comparer,profil'&&T.ic.every(neutre),'les sept rubriques (Le Fil, La salle, Explorer, Minotor Pass, Classement, Comparer, Mon profil), symboles blancs ou gris (plus de couleur d’identité) : '+T.t+' · '+T.ic.join(' · '));
 ok(T.on==='fil'&&T.sel==='fil'&&T.pilF==='rgb(92, 92, 97)'&&!T.pilB&&+T.pil>.9,'Le Fil choisi : le pouce gris d’Apple glisse dessous ('+T.pilF+')');
 ok(sansLis(T.lis)&&neutre(T.bord),'le pupitre : du verre sans liseré ni bord coloré');
 ok(T.instr===4&&!/\$|€/.test(T.seuil),'le pupitre : 4 instruments, aucun montant (« '+T.seuil.replace(/\s+/g,' ').slice(0,90)+'… »)');
@@ -56,7 +57,7 @@ await controle('le Fil');
 // Les rubriques au clavier.
 const kb=await p.evaluate(()=>{const b=document.querySelector('#cm-tabs [data-t=fil]');b.focus();return document.activeElement.dataset.t});
 await p.keyboard.press('ArrowRight');
-ok(kb==='fil'&&await p.evaluate(()=>document.activeElement.dataset.t)==='explorer','flèche droite : le focus passe à « Explorer »');
+ok(kb==='fil'&&await p.evaluate(()=>document.activeElement.dataset.t)==='traders','flèche droite : le focus passe à « La salle »');
 await p.keyboard.press('End');
 ok(await p.evaluate(()=>document.activeElement.dataset.t)==='profil','Fin : « Mon profil »');
 // Le compositeur, le menu d'un post, la recherche, une story.

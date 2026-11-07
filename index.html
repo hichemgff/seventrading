@@ -116682,6 +116682,9 @@ function psDonnees(d){
     Object.keys(A).forEach(function(k){var a=A[k];if(!a)return;
       var c=String(a.createdAt||'').slice(0,10);if((a.phase||'')==='funded'&&/^\d{4}-\d{2}-\d{2}$/.test(c)&&c<=auj){var x=mk(c);x.fa=(x.fa||0)+1}
       if(typeof estLive==='function'&&estLive(a)){var l=String(a.liveAt||a.createdAt||'').slice(0,10);if(/^\d{4}-\d{2}-\d{2}$/.test(l)&&l<=auj){var y=mk(l);y.lv=(y.lv||0)+1}}})}catch(e){}
+  // arr : un jour tradé de la semaine en cours où ta règle d'arrêt de la Discipline est tenue (la mesure des défis entre amis,
+  // dfJour de defis.js : comptes réels, jamais la démo). Seulement la semaine en cours : la tâche ne regarde qu'elle.
+  try{if(typeof dfJour==='function'){for(var ia=psLundi(auj);ia<=auj;ia=psDec(ia,1)){var oa=dfJour(ia);if(oa&&oa.tr&&oa.arret==='ok')mk(ia).arr=1}}}catch(e){}
   PS.don={jours:J,vie:vie,tk:TK};PS.donSig=sig;PS.donD=d;PS.donT=Date.now();
   return PS.don;
 }
@@ -116893,7 +116896,8 @@ var PS_DEF_SOC=[
 var PS_DEF_SEM_TR=[
   {id:'w-zero',t:'Zéro règle enfreinte cette semaine (3 bilans au moins)',q:3,m:'zero',ic:'discipline',aller:'dsc',r:{g:200,dr:150}},
   {id:'w-ratio',t:'Un gain moyen au moins double de ta perte moyenne (10 trades au moins)',q:10,m:'ratio',ic:'stats',aller:'mt',r:{g:200,dr:150}},
-  {id:'w-ar10',t:'Clôture dix allers-retours',q:10,src:'tn',ic:'chal',aller:'mt',r:{g:120,dr:100}},
+  // 7 novembre 2026 (choix de l'utilisateur) : « dix allers-retours » poussait à trop trader ; à sa place, la règle d'arrêt tenue.
+  {id:'w-arr4',t:'Tiens ta règle d’arrêt quatre jours tradés',q:4,src:'arr',ic:'discipline',aller:'dsc',r:{g:200,dr:150}},
   {id:'w-pos',t:'Une semaine positive (3 séances au moins)',q:3,m:'sempos',ic:'stats',aller:'mt',r:{g:200,dr:150}}
 ];
 var PS_DEF_SEM_DSC=[
@@ -117677,6 +117681,10 @@ function psLirePublic(x){
   if(typeof lrnQzAction==='function'){var bQ2=lrnQzAction;lrnQzAction=function(k){
     var av=typeof LRN!=='undefined'&&LRN.qz?!!LRN.qz.fini:true, r=bQ2.apply(this,arguments);
     try{if(k==='suivante'&&!av&&LRN.qz&&LRN.qz.fini)psCompter('qz')}catch(e){}return r}}
+  // Le quiz à la fin d'une leçon (lrnRepondre) : fini, il compte comme un quiz de Learning, une fois par leçon et par jour.
+  if(typeof lrnRepondre==='function'){var bR=lrnRepondre;lrnRepondre=function(){
+    var av=typeof LRN!=='undefined'&&LRN.lq?LRN.lq.rep.every(function(x){return x!=null}):true, r=bR.apply(this,arguments);
+    try{var lq=LRN.lq;if(!av&&lq&&lq.rep.every(function(x){return x!=null}))psCompter('qz','qzl:'+lq.id)}catch(e){}return r}}
   // Un commentaire : CM.comNeuf prend l'identifiant du commentaire parti.
   if(typeof sfCommenter==='function'){var bC=sfCommenter;sfCommenter=async function(){
     var av=typeof CM!=='undefined'?CM.comNeuf:null, r=await bC.apply(this,arguments);

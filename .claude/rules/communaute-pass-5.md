@@ -64,8 +64,9 @@ le suivant et son niveau). Une colonne au téléphone (860 px et moins).
     voter, suivre, taguer, **annoter une revue**, **écrire dans la salle des traders**, **entrer dans une salle de marché** — celle-ci
     seulement un jour d'annonce forte, `si:'annonce'`, `psJourAnnonce` sur `macroDe`). « Remise à zéro à minuit, heure de Paris ».
   - **Cette semaine** (cinq, `psDefisSem`) : une de trading (`PS_DEF_SEM_TR` : zéro règle enfreinte — trois bilans, aucune journée
-    manquée, sinon « la tâche revient lundi » ; un gain moyen au moins double de la perte moyenne sur dix trades ; dix
-    allers-retours ; une semaine positive après trois séances), une de discipline, une d'apprentissage, deux de la Communauté (dont
+    manquée, sinon « la tâche revient lundi » ; un gain moyen au moins double de la perte moyenne sur dix trades ; **la règle
+    d'arrêt tenue quatre jours tradés** (`w-arr4`, source `arr` : `dfJour` de defis.js, la semaine en cours, comptes réels — à la place
+    des « dix allers-retours », 7 novembre 2026, choix de l'utilisateur : la tâche poussait à trop trader) ; une semaine positive après trois séances), une de discipline, une d'apprentissage, deux de la Communauté (dont
     deux revues annotées, un défi entre amis relevé). Remise le lundi.
   - **Ce mois** : le défi du mois (`PS_DEF_MOIS`, son anneau et ses participants restent dans leur section) et quatre autres
     (`PS_DEF_MOIS_L` : trader dix jours différents, **demander et recevoir un payout**, **valider une phase d'évaluation** ; puis huit
@@ -207,11 +208,19 @@ tâche tient sur sa ligne (le rond, le titre, l'alpha, la flèche de 40 px), la 
 compte six tâches du jour, cinq de la semaine, onze onglets, neuf (dix) bascules ; `adresses.mjs` : `#communaute/minotor-pass/…`,
 les nouveaux onglets, l'ancienne adresse.
 
-## À valider avec l'utilisateur
+## Validé par l'utilisateur (7 novembre 2026 : « Oui fait tout et deploie »)
+
+- « Dix allers-retours » remplacé par « Tiens ta règle d'arrêt quatre jours tradés » ; le boss vaincu par une séance réelle et calme
+  le jour de l'annonce ; les règles des cartes (75 % de chances d'une nouvelle, un doublon en deltas, jamais au marché) ; les
+  plafonds de points par jour : gardés tels quels.
+- **Le quiz à la fin d'une leçon** de Learning (`lrnRepondre`, fini) compte maintenant comme un quiz de Learning (`qz`), une fois par
+  leçon et par jour (`qzl:<leçon>`).
+
+## À valider avec l'utilisateur (avant le 7 novembre)
 
 - Le nom court « Pass » au téléphone ; « La Pythie quantique » pour la septième saison.
 - Les tâches de trading (un micro, la perte moyenne sous le gain moyen, plus de gagnants que de perdants, la moitié du plus haut
-  gardée ; zéro règle enfreinte, un gain moyen double, **dix allers-retours** — une tâche de volume, à surveiller pour l'overtrading —,
+  gardée ; zéro règle enfreinte, un gain moyen double, la règle d'arrêt tenue quatre jours,
   une semaine positive ; dix jours tradés, un payout reçu, une phase validée ; l'évaluation et le financé, le premier payout, le Live)
   et leur alpha ; la moisson ; les nouvelles sources et leurs plafonds ; le garde-fou de 15 caractères.
 - Le Codex : 451 cartes et leurs textes (relire ce qui touche des personnes réelles) ; les cartes datées seulement le jour venu ou au

@@ -228,6 +228,19 @@ R=await p.evaluate(()=>{const P=psEtat(), n0=Number(P.tot.pub)||0;PS.pubVide=1;s
   PS.pubVide=null;sf.pubie='mp-plein';cmApresPublier();return [n0,n1,Number(P.tot.pub)||0]});
 ok(R[1]===R[0]&&R[2]===R[0]+1,'une publication vide ne compte pas, une publication avec du contenu oui');
 
+// 7 novembre 2026 (choix de l'utilisateur) : plus de « dix allers-retours » (la tâche poussait à trop trader) ; à sa place, la
+// règle d'arrêt tenue quatre jours tradés (la source arr, lue par dfJour de defis.js, comptes réels)
+R=await p.evaluate(()=>{const W=PS_DEF_SEM_TR, sans=!W.some(x=>/allers?-retours?/i.test(x.t)||x.src==='tn'), w=W.find(x=>x.id==='w-arr4');
+  const auj=psAuj(), vrai=window.dfJour;window.dfJour=iso=>iso===auj?{tr:true,arret:'ok'}:{tr:false,arret:null};
+  PS.don=null;PS.memo=null;const D=psDonnees(getUserData());window.dfJour=vrai;PS.don=null;PS.memo=null;
+  return {sans,w:!!w&&w.src==='arr'&&w.q===4,arr:(D.jours[auj]||{}).arr===1}});
+ok(R.sans&&R.w&&R.arr,'la semaine : « Tiens ta règle d’arrêt quatre jours tradés » à la place des dix allers-retours, et le jour tenu compte ('+JSON.stringify(R)+')');
+// le quiz à la fin d'une leçon de Learning compte comme un quiz fini, une fois par leçon et par jour
+R=await p.evaluate(()=>{const L=LRN_LECONS.find(l=>Array.isArray(l.q)&&l.q.length>=2);if(!L)return {l:false};
+  const P=psEtat(), q0=Number(P.tot.qz)||0, joue=()=>{LRN.page={id:L.i,t:'lecon'};LRN.lq={id:L.i,rep:L.q.map(()=>null)};L.q.forEach((x,k)=>lrnRepondre(k,x[2]))};
+  joue();const q1=Number(P.tot.qz)||0;joue();const q2=Number(P.tot.qz)||0;LRN.page=null;LRN.lq=null;return {l:true,q0,q1,q2}});
+ok(R.l&&R.q1===R.q0+1&&R.q2===R.q1,'le quiz d’une leçon fini compte comme un quiz de Learning, une seule fois par leçon et par jour ('+JSON.stringify(R)+')');
+
 /* ── 9. Les chiffres de la carte, la Succès : « Tes insignes » ── */
 await p.evaluate(()=>psOnglet('succes'));await p.waitForTimeout(600);
 R=await p.evaluate(()=>[...document.querySelectorAll('#ps .ps-ins b, #ps .ps-ins-t b, #ps .ps-ins')].map(x=>x.textContent).join(' | '));
