@@ -1,0 +1,101 @@
+---
+paths:
+  - "outils/equation/**"
+  - "api/equation.js"
+  - "outils/tests/equation.mjs"
+  - "outils/tests/strategies.mjs"
+  - "outils/tests/planreel.mjs"
+  - "outils/tests/eqplan.mjs"
+---
+# Ma stratégie : la refonte en trois étapes (partie 3)
+
+Demande de l'utilisateur (7 novembre 2026) : « modifier stratégie, c'est compliquée à utiliser et peu pratique et surtout pas
+compréhensible pour tout le monde, faut vraiment faire une refonte globale de toute la section (pas du design par contre) ; il faut
+qu'un débutant puisse comprendre et l'utiliser facilement et un expérimenté également… je veux voir une réelle différence en terme
+d'ergonomie et d'utilisation… simple et efficace mais complet ». Le moteur (lectures, feu, score, fiches, chemin, report, Discipline)
+et le design (verre sombre, capsules, gris d'Apple, couleurs d'état) ne changent pas : la page suit maintenant le geste du trader,
+dans l'ordre, avec ses mots. Elle remplace, dans les parties 1 et 2, ce qui est dit du haut, du sommaire, de la bascule Tableau /
+Le chemin, de « Refaire mon équation » et de la carte d'aide.
+
+## La page, dans l'ordre (`eqRendre`)
+`eqGuideHTML()` (seulement s'il est ouvert) → `eqEtape1HTML()` → `eqHautHTML()` → `eqComptesJourHTML()` → `eqVosHTML()` →
+`eqAvisHTML()` → `eqHistHTML()`. Trois **étapes**, chacune dans sa carte de verre `.eq-et` (`border-radius:28px`), son en-tête
+`eqEtHHTML(n, id, titre, phrase, fait, em, actions)` : le numéro dans un rond gris `.eq-et-n` (#3A3A3C), **✓ quand l'étape est faite**,
+le titre `h2` (« Étape n : » pour un lecteur d'écran, `.eq-sr`), sa phrase grise. La numérotation suit la fiche (`eqEtNums`) : sans
+forme (une fiche d'avant la forme), « Ton feu » est la 1, « Ton plan » la 2.
+
+1. **Ta forme** (`#eq-e1.eq-et.eq-e1`, `data-nav="eq-e1"`) : « Comment tu te sens aujourd'hui ? Seul toi peux le dire, et elle passe
+   avant tout le reste. » et les trois piles (`eqFormeChoixHTML('et')`, `.eq-fq.et`, côte à côte ; au téléphone l'une sous l'autre en
+   lignes), chacune avec ce qu'elle fait au feu (« Le feu ne change pas », « Le feu ne dépasse pas Prudence », « Stop : on ne trade
+   pas » — en gris ici, la couleur reste au feu). Les piles restent en vue une fois la forme dite (le choix coché, le focus reste dessus).
+2. **Ton feu** (`#eq-haut-s.eq-haut.eq-et.eq-e2`, `data-nav="eq-haut-s"`) : « Minotor a lu le marché, l'agenda et tes comptes : voici
+   ce qu'il en tire. » ; les trois lampes, le nom du feu (`.eq-titre`, un `p`, `data-f="h-haut"`), sa taille (`.eq-taille2`), **ce
+   qu'il veut dire en une phrase, en vue** (`.eq-dit` : `EQ_FEUX[f].phrase`, « Ta forme le limite aujourd'hui ») et, une fois allumé,
+   l'anneau du score à droite (`eqScoreAnneauHTML(S, 96)` ; plus d'anneau « 8 sur 9 réglés » avant). Pas allumé : « Pas encore
+   allumé · Il s'allume dès que tu as dit ta forme (étape 1) » ; des points notés encore à lire : « Encore N points à lire » et « Les
+   régler point par point » (le chemin). Puis **« Ce qui joue aujourd'hui »** (`eqJoueHTML`, `.eq-jq`) : les points notés rangés par ce
+   qu'ils font — **Contre toi**, **À surveiller** (une ligne par point : la pastille d'état des voyants, son nom, sa valeur et sa petite
+   ligne `eqVoDet`), **Pour toi** (en pastilles courtes) —, dans l'ordre de la page (`eqVoOrdre`) au sein de chaque groupe ; un clic
+   ouvre la fiche du point (`eqVoir`). Ni décompte ni seuils : ils restent dans « Comment c'est noté ».
+3. **Ton plan, compte par compte** (`#eq-cj-s.eq-cj.eq-et.eq-e3`, `data-nav="eq-cj-s"` ; « Ton plan » seul sans compte actif) :
+   « Minotor l'a préparé d'après ta journée. Ajuste avec − et + si tu veux : ça ne vaut que pour aujourd'hui. » ; à droite « Ton
+   point de départ » et **« Comptes visés · N »** (autrefois « Reporter sur N comptes ») ; puis la question mini / micro s'il le faut,
+   **les quatre réponses** (`eqReponsesHTML`, descendues du haut : **Ta taille**, **Quand entrer** — « de la 2e à la 4e séquence,
+   selon le compte · plus tard = plus sûr », ou « après la 2e séquence » —, **Le mouvement à attendre** — « ton amplitude :
+   attends-le avant d'entrer » —, **Tes heures**), le tableau (colonnes **Taille du jour · Quand entrer (T1 → T4) · Mouvement à
+   attendre · Feu** ; au téléphone Taille · Entrée · Mouvement), et **au bas, `eqFinHTML` (`footer#eq-fin.eq-fin`)** : « Valider mon
+   plan » (l'or), « Il ira sur tes 6 comptes et dans ta Discipline · Choisir mes comptes », **« Repartir de zéro »** (autrefois
+   « Refaire mon équation » ; la fenêtre de confirmation « Repartir de zéro ? ») ; validé, son état « Validé à 08:42 ».
+
+Ensuite **« Pourquoi ce feu »** (`eqVosHTML` : `section#eq-vos-s` = la bande `eqVosBarreHTML` + les voyants) : le titre (`h2#eq-vos-h`),
+« Les points que Minotor a lus. Un clic ouvre la fiche d'un point. », **la légende des pastilles** (`.eq-vos-leg` : pour toi, à
+surveiller, contre toi, hors de la note), la stratégie, « Comment c'est noté », **« Me guider point par point »** (le chemin, toujours
+là), les sources. Les familles gardent leur section (`#eq-f-…`) mais ne sont plus des étapes du rail (plus de `data-nav`).
+
+## La barre du haut et le rail
+- **La barre** (`eqBarreHTML`) : plus de bascule Tableau / Le chemin ; **« Comment ça marche »** (`.eq-aide-b`, `eqGuideBascule`) et
+  **« Mes réglages »** (`.eq-strat-b`, autrefois « Ta stratégie » : dans « Ma stratégie », deux fois le même mot ne disait pas ce que
+  faisait le bouton) ; en icônes quand la place manque (1 180 px et moins, ou avec la pastille « Stratégie par défaut »).
+- **Le rail** (`eqNavHTML`) : **1 Ta forme** (✓ dite) · **2 Ton feu** (son point et son nom) · **3 Ton plan** (✓ validé) ·
+  **Pourquoi ce feu** (le score quand le feu est allumé) · L'avis · Historique ; le numéro dans un petit rond `.eq-nv-n`. La première
+  étape est `eqNavPremier()` (`eq-e1`, ou `eq-haut-s` sans forme). **« Valider mon plan » collant** à droite tant que le bas de
+  « Ton plan » (`#eq-fin`) n'est pas à l'écran (`EQ.finVu`, IntersectionObserver ; caché sous 860 px comme avant).
+- **Le chemin** (`eqMode('pas')`) reste entier : « Me guider point par point » (dans « Pourquoi ce feu » et dans « Comment ça
+  marche »), « Les régler point par point » (étape 2), « Repartir de zéro ». Sa barre et celle d'une fiche disent **« ‹ Ma stratégie »**
+  (autrefois « ‹ L'équation ») et « ‹ Pas à pas » depuis le chemin.
+
+## « Comment ça marche » (`eqGuideHTML`, `section#eq-guide.eq-guide`)
+En tête de page, **ouvert de lui-même une fois** (`EQ.guide` à l'ouverture tant que `data.eqProfil.aide` n'est pas écrit — aussi pour
+les membres qui avaient déjà une stratégie : il présente la refonte ; la première fois, après les questions de « Mes réglages »), puis
+à la demande (la barre du haut). Il remplace la carte d'aide du plan (`eqAideHTML`, « Ton plan est prêt », retirée). Dedans : une
+phrase (« Chaque jour avant de trader, Minotor lit le marché, l'agenda et tes comptes, et te prépare un plan. Toi, tu fais trois
+choses. »), **les trois étapes** en cartes numérotées (Dis ta forme · Lis ton feu — Vert : ta taille normale, Prudence : demi-taille,
+tes setups les plus clairs, Stop : tu ne trades pas · Valide ton plan), puis **« Les mots à connaître »** (`eqMotsListe`, ceux de la
+stratégie du jour seulement : le feu, micro / mini avec ce que vaut un point du marché, séquence T1 → T4 et ses règles d'entrée quand la
+stratégie a un arbre, amplitude, les règles d'entrée — dynamique, matelas, ou celles d'une autre stratégie —, retracement, volatilité,
+prime time, annonce forte et « à plat »), **ouverts sur ordinateur, repliés au téléphone** (`EQ.motsOuv`, `eqMotsBascule`). « Compris »
+ou × (`eqGuideFin`) écrit `eqProfil.aide` et rend le focus à la première étape ; « Me guider point par point » ouvre le chemin.
+
+## Les mots, partout dans la section
+« L'équation » ne se dit plus à l'écran (les identifiants du code restent `eq*`, `ouvrirRituel`) : « Ton plan disait », « Tes plans
+passés », « Ce que Minotor regarde », « Minotor en tire ses seuils », « ton plan reste gardé », l'historique « Tes journées » et
+« N plans sur 30 jours », la stratégie d'origine « de Minotor », la règle de Discipline « La taille de ton plan, jamais plus » (les
+règles déjà créées gardent leur texte). « Ta stratégie » (le bouton, le titre de la configuration, les messages « gardée dans… »)
+devient « Mes réglages » ; la première question reste « Quelle est ta stratégie ? » et la valeur interne `baseSrc` reste
+`'Ta stratégie'`.
+
+## Rien ne saute sous le doigt
+Un réglage du plan peut changer ce qui joue aujourd'hui, plus haut (un clip trop gros passe « contre toi ») : `eqRendre` garde la
+commande touchée à la même place de l'écran (la page se décale d'autant ; si la commande disparaît, comme un ↺, une voisine de sa ligne
+sert de repère : `.eq-pl-r`, `.eq-cp`, `.eq-dep-l`, `.eq-rp`).
+
+## Tests
+`equation.mjs` (le guide ouvert la première fois, « Compris », la barre qui le rouvre ; le rail des étapes ; les trois étapes et leur ✓ ;
+« Repartir de zéro » ; la page avec 36 comptes sous 4 400 px sur ordinateur, 9 000 au téléphone, sans le guide), `eqplan.mjs` (l'ordre
+de la page, les réponses dans l'étape 3, l'ordre du clavier du plan, « Comptes visés · 6 », le guide à la place de la carte d'aide, un +
+au téléphone qui ne fait rien sauter même quand « Ce qui joue » change), `strategies.mjs`, `planreel.mjs` ; `apple.mjs` admet les
+pastilles d'état de « Ce qui joue », de la légende et du guide.
+
+**À valider avec l'utilisateur** : le guide ouvert une fois pour tous ; « Ce qui joue aujourd'hui » sous le feu (un rappel des voyants,
+rangé par effet) ; les réponses descendues dans « Ton plan » ; « Valider mon plan » au bas du plan ; la phrase du feu en vue ; « Mes
+réglages » ; « Repartir de zéro » ; la bascule Tableau / Le chemin retirée de la barre ; les mots du guide.

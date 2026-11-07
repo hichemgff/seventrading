@@ -53,7 +53,7 @@
    fermerRituel().
    ══════════════════════════════════════════════════════════════════ */
 var EQ={ouvert:false,k:null,f:null,mode:'tab',pas:0,auto:{},ctx:null,preFeu:null,tNote:null,tToast:null,vu:null,timer:null,
-  ouv:{},plus:{},grOuv:{},notes:{},hAjout:null,hAjoutG:null,strat:false,avisEd:false,navOn:'eq-haut-s',navLock:null,hautVu:true,io:null,ioH:null,flash:null,
+  ouv:{},plus:{},grOuv:{},notes:{},hAjout:null,hAjoutG:null,strat:false,avisEd:false,navOn:null,navLock:null,hautVu:true,finVu:null,guide:false,io:null,ioH:null,flash:null,
   cfg:null,mk:null,voir:null,cjOuv:false,lots:{},depOuv:false,depPlus:false,
   src:{marche:{e:'',t:0,m:null},mk:{},agenda:{e:'',t:0,evts:null},fil:{e:'',t:0,titres:null},cotes:{e:'',t:0,c:null},niveaux:{e:'',t:0,n:null}}};
 var EQ_LOCK=['dynamique','matelas'];
@@ -1755,7 +1755,7 @@ function eqAutoClip(C){
       return '<li><b>'+eqE(eqNoms(g.L))+'</b><span>'+eqE(g.v.split('|')[0])+'</span>'+(R.man?'<em class="'+(R.niv===0?'r':R.niv===1?'a':'v')+'">ta saisie : '+eqClipU(R.clip,ct)+'</em>':'')+'</li>'}).join('')
     +(Gc.length>8?'<li class="suite">+ '+eqPlur(Gc.slice(8).reduce(function(x,g){return x+g.L.length},0),'autre compte')+'</li>':'')+'</ul>'
     +'<p class="eq-d-p">Base : la taille de ta Discipline, sinon ta taille normale (Ta stratégie), sinon celle du compte, sinon ton clip habituel. Financé × '+eqNum(C.S.clipFin,2)+', live × '+eqNum(C.S.clipLive,2)+' ; drawdown restant sous '+C.S.clipDd+' % ou challenge à '+C.S.clipObj+' % de l’objectif × '+eqNum(C.S.clipAv,2)+' ; prudence × '+eqNum(C.S.clipPrud,2)+', volatilité extrême × '+eqNum(C.S.clipExt,2)+'. Au conseil ou en dessous = prudent ; un contrat (ou 25 %) de plus = standard ; au-delà = trop gros.'
-      +(ct==='micro'?' Tu trades le micro ('+M.micro+', '+eqCtVaut(M,'micro')+') : le plus petit contrat n’est jamais trop gros, même un jour de stop.':ct==='mini'?' Tu trades le mini ('+M.id+', '+eqCtVaut(M,'mini')+') : quand le conseil tombe sous un mini, il se dit aussi en micros ('+M.micro+', dix fois plus petit).':' Ton contrat (mini ou micro) n’est pas encore dit : dis-le dans la tuile ou dans Ta stratégie.')+'</p>';
+      +(ct==='micro'?' Tu trades le micro ('+M.micro+', '+eqCtVaut(M,'micro')+') : le plus petit contrat n’est jamais trop gros, même un jour de stop.':ct==='mini'?' Tu trades le mini ('+M.id+', '+eqCtVaut(M,'mini')+') : quand le conseil tombe sous un mini, il se dit aussi en micros ('+M.micro+', dix fois plus petit).':' Ton contrat (mini ou micro) n’est pas encore dit : dis-le dans la tuile ou dans Mes réglages.')+'</p>';
   return {niv:faible.niv,val:faible.clip,src:'Tes comptes',cpt:cpt,
     cle:{v:mx===0?'Aucune entrée':(mn===mx?eqNum(mn):eqNum(mn)+' → '+eqNum(mx))+' '+eqClipMot(mx,ct),s:mx===0&&pre==='stop'?'journée au stop':'ta taille du jour'+(ct?' · en '+(ct==='micro'?M.micro:M.id):'')},pq:pq,det:det,ct:ct,
     tip:'Conseil = base (ta Discipline, sinon ta taille normale, sinon le compte, sinon ton clip habituel) × type de compte × avancement × journée, arrondi à l’entier inférieur (au moins 1 ; un jour de stop, aucune entrée). Saisis ta taille du jour : le niveau suit. En micro, le plus petit contrat n’est jamais trop gros.'};
@@ -1903,7 +1903,7 @@ function eqAvisPropose(){
     else{
       GA.G.slice(0,4).forEach(function(g){L.push('· '+(g.L.length===1?eqLigneCompte(g.L[0]):eqLabelGroupe(g)+' : '+g.p.concat([eqFeuTxt(g.feu)]).join(' · ')))});
       var reste=GA.G.slice(4).reduce(function(x,g){return x+g.L.length},0);
-      if(reste)L.push('· Et '+eqPlur(reste,'autre compte')+', au conseil propre : le détail est dans l’équation.');
+      if(reste)L.push('· Et '+eqPlur(reste,'autre compte')+', au conseil propre : le détail est dans Ma stratégie.');
     }
   }
   var a=eqAlertes();L.push('Alertes');L=L.concat(a.length?a.map(function(x){return '· '+x}):['· Rien à signaler.']);
@@ -2070,7 +2070,7 @@ function eqPlanReel(k){
     var stop=f.feu==='stop'||cv===0,mx=Math.max.apply(null,P.map(function(p){return p.max}));
     if(stop){
       it.push({id:'taille',ok:false,txt:'journée au stop · '+eqPlur(P.length,'trade'),
-        tip:'Ton équation disait : aucune entrée'+(f.feu==='stop'?' (feu au stop)':'')+'. '+eqPlur(P.length,'trade')+' quand même, de '+dsvHM(P[0].s)+' à '+dsvHM(P[P.length-1].s)+' (heure de Paris).'});
+        tip:'Ton plan disait : aucune entrée'+(f.feu==='stop'?' (feu au stop)':'')+'. '+eqPlur(P.length,'trade')+' quand même, de '+dsvHM(P[0].s)+' à '+dsvHM(P[P.length-1].s)+' (heure de Paris).'});
     }else if(cv>0){
       var br=P.filter(function(p){return p.max>cv+1e-6});
       it.push(br.length?{id:'taille',ok:false,txt:fq(br[0].max)+' à '+dsvHM(br[0].tmax)+(br.length>1?' · et '+eqPlur(br.length-1,'autre fois','autres fois'):''),
@@ -2198,8 +2198,11 @@ function eqOuvrir(jour){
   // Le focus reviendra à ce qui a ouvert l'équation (le menu, la palette, le Mode Trading).
   if(!EQ.ouvert){var ae=document.activeElement;EQ.avant=ae&&ae!==document.body&&!el.contains(ae)?ae:null}
   EQ.k=k;EQ.f=eqFicheDe(k);EQ.mode='tab';EQ.pas=0;EQ.ouvert=true;EQ.vu=null;EQ.strat=false;EQ.avisEd=false;EQ.hAjout=null;EQ.cfg=null;
-  EQ.navOn='eq-haut-s';EQ.navLock=null;EQ.hautVu=true;EQ.notes={};EQ.flash=null;EQ.nivOuv=null;EQ.voir=null;EQ.chRev=false;EQ.cjOuv=false;EQ.repVoir=false;EQ.vueR=null;EQ.scTab=0;EQ.voirRetour=null;
+  EQ.navOn=null;EQ.navLock=null;EQ.hautVu=true;EQ.finVu=null;EQ.notes={};EQ.flash=null;EQ.nivOuv=null;EQ.voir=null;EQ.chRev=false;EQ.cjOuv=false;EQ.repVoir=false;EQ.vueR=null;EQ.scTab=0;EQ.voirRetour=null;
   EQ.lots={};EQ.depOuv=false;EQ.depPlus=false;
+  // « Comment ça marche » s'ouvre de lui-même une fois (eqProfil.aide), aux membres qui avaient déjà une stratégie aussi : il
+  // présente la refonte. La première fois, il attend la fin des questions de « Mes réglages ».
+  var P0=eqProfil();EQ.guide=!P0||!P0.aide;
   document.documentElement.classList.add('eq-actif');
   el.classList.add('on');el.classList.toggle('entree',!eqCalme());
   // La première fois (pas encore de stratégie) : les cinq questions d'abord.
@@ -2237,7 +2240,7 @@ function eqAller(iso){
   clearTimeout(EQ.tNote);
   if(EQ.sale&&EQ.f)eqEcrire();
   EQ.sale=false;EQ.k=iso;EQ.f=eqFicheDe(iso);EQ.vu=null;EQ.avisEd=false;EQ.hAjout=null;EQ.notes={};EQ.voir=null;EQ.repVoir=false;
-  EQ.navOn='eq-haut-s';EQ.navLock=null;EQ.hautVu=true;
+  EQ.navOn=null;EQ.navLock=null;EQ.hautVu=true;EQ.finVu=null;
   var el=document.getElementById('eq');if(el)el.scrollTop=0;
   eqCalculerAutos();eqRendre();
 }
@@ -2288,11 +2291,16 @@ function eqRendre(){
   // part de son haut — le tableau retrouve l'endroit où on l'avait laissé — et paraît en fondu, sans rien déplacer ; un nouveau
   // rendu de la même vue ne bouge rien. Seule « Ta stratégie » passe encore par-dessus : l'équation derrière est inerte.
   var vue=pas?'pas:'+EQ.pas:voir?'voir:'+EQ.voir:'tab',neuve=vue!==EQ.vueR,fondu=neuve&&EQ.vueR!=null&&!eqCalme();
+  // Rien ne saute sous le doigt (refonte du 7 novembre 2026) : un réglage du plan peut changer ce qui joue aujourd'hui, plus haut
+  // dans la page ; la commande touchée reste à la même place de l'écran (la page se décale d'autant).
+  // (la commande elle-même, sinon une voisine de sa ligne : un ↺ disparaît une fois cliqué)
+  var anc=null;if(fo&&!neuve){var ae0=el.querySelector('[data-f="'+fo+'"]');if(ae0){var zn=ae0.closest('.eq-pl-r,.eq-cp,.eq-dep-l,.eq-rp')||ae0;
+    anc=[fo].concat([].map.call(zn.querySelectorAll('[data-f]'),function(x){return x.getAttribute('data-f')})).map(function(k){var x=el.querySelector('[data-f="'+k+'"]');return x?{k:k,y:x.getBoundingClientRect().top}:null}).filter(Boolean)}}
   if(neuve&&EQ.vueR==='tab')EQ.scTab=sc;
   el.className='on'+(el.classList.contains('entree')&&EQ.vu===null&&!EQ.cfg?' entree':'')+(pas?' pas':'')+(voir?' voir':'')+(EQ.cfg?' cfg':'');
   var page=pas?eqCheminHTML(fondu,ine):voir?eqVfHTML(fondu,ine)
-    // Ton plan du jour d'abord (le feu et ses réponses), puis le plan compte par compte, puis « Pourquoi ce feu » et les voyants.
-    :'<main class="eq-main'+(fondu?' neuf':'')+'"'+ine+'>'+(mob?'<div class="eq-jour-m">'+eqJourHTML()+'</div>'+eqDefautHTML(true):'')+eqHautHTML()+eqComptesJourHTML()+eqVosBarreHTML()+eqVoyantsHTML()+eqAvisHTML()+eqHistHTML()+'</main>';
+    // Les trois étapes (ta forme, ton feu, ton plan compte par compte), puis « Pourquoi ce feu » et les voyants, l'avis, l'historique.
+    :'<main class="eq-main'+(fondu?' neuf':'')+'"'+ine+'>'+(mob?'<div class="eq-jour-m">'+eqJourHTML()+'</div>'+eqDefautHTML(true):'')+eqGuideHTML()+eqEtape1HTML()+eqHautHTML()+eqComptesJourHTML()+eqVosHTML()+eqAvisHTML()+eqHistHTML()+'</main>';
   el.innerHTML='<div class="eq-tete"'+ine+'>'+eqBarreHTML(mob)+(pas?eqChNavHTML():voir?eqVfNavHTML():eqNavHTML())+'</div>'
     +page+(EQ.cfg?eqCfgHTML():'')+(EQ.strat&&eqAdmin()?eqStratHTML():'');
   // Le message en cours (« Ta stratégie est enregistrée »…) et ce qu'entend un lecteur d'écran survivent au nouveau rendu.
@@ -2306,6 +2314,7 @@ function eqRendre(){
   var sp2=el.querySelector('.eq-st-c');if(sp2)sp2.scrollTop=ss;
   var rl2=el.querySelector('.eq-nav-r,.eq-chn-r');if(rl2){rl2.scrollLeft=rs;eqRailOmbres(rl2);if(neuve&&rl2.classList.contains('eq-chn-r'))eqChnCentrer(rl2)}
   if(fo){var b=el.querySelector('[data-f="'+fo+'"]');if(b&&!b.closest('[inert]')){try{b.focus({preventScroll:true});if(sel&&b.setSelectionRange)b.setSelectionRange(sel[0],sel[1])}catch(_){}}}
+  if(anc)anc.some(function(a){var x=el.querySelector('[data-f="'+a.k+'"]');if(!x)return false;var dy=x.getBoundingClientRect().top-a.y;if(Math.abs(dy)>1)el.scrollTop+=dy;return true});
   eqNavSuivre();
 }
 // Ce qu'annonce un lecteur d'écran (l'étape du chemin) : une région vivante qui survit aux rendus.
@@ -2313,7 +2322,7 @@ function eqDire(t){var v=document.getElementById('eq-vif');if(v){v.textContent='
 // La journée : ‹ date › et « Aujourd'hui » (dans la barre ; au début de la page sur téléphone).
 function eqJourHTML(){
   var k=EQ.k,auj=eqAuj(),t=k===auj?'Aujourd’hui':k===eqDecale(auj,1)?'Demain':k===eqDecale(auj,-1)?'Hier':'';
-  return '<div class="eq-jour" role="group" aria-label="La journée de l’équation">'
+  return '<div class="eq-jour" role="group" aria-label="La journée">'
     +'<button type="button" class="eq-rond" data-f="j-prec" onclick="eqDecaler(-1)" aria-label="Jour précédent">‹</button>'
     +'<label class="eq-date"><span>'+(t?'<em>'+t+'</em>':'')+'<i class="eq-dl">'+eqE(eqDate(k,{weekday:'long',day:'numeric',month:'long'}))+'</i><i class="eq-dc" aria-hidden="true">'+eqE(eqDate(k,{weekday:'short',day:'numeric',month:'short'}))+'</i></span>'
       +'<input type="date" value="'+k+'" onchange="eqAller(this.value)" aria-label="Choisir la journée"/></label>'
@@ -2334,10 +2343,12 @@ function eqBarreHTML(mob){
     +'<div class="eq-marque"><svg class="eq-sceau" viewBox="0 0 120 120" aria-hidden="true"><use href="#jd-seal"/></svg><div><b>Ma stratégie</b><small>Avant la séance · Paris '+(now.h<10?'0':'')+now.h+':'+(now.mi<10?'0':'')+now.mi+'</small></div></div>'
     +(mob?'':eqJourHTML())
     +'<div class="eq-act">'+(mob?'':eqDefautHTML())
-      +'<button type="button" class="eq-pil eq-strat-b'+(EQ.cfg?' on':'')+'" onclick="eqStratOuvrir()" aria-haspopup="dialog" aria-label="'+eqE('Ta stratégie ('+eqStActive().nom+') : tes réponses, et ce qu’elles règlent')+'" data-tip="'+eqE('Ta stratégie : '+eqStActive().nom+' · marché, amplitude, heures, annonces')+'">'+eqIco('reglage')+'<span>Ta stratégie</span></button>'
-      +'<div class="eq-rail" role="group" aria-label="Affichage">'
-      +'<button type="button" class="'+(EQ.mode==='tab'?'on':'')+'" aria-pressed="'+(EQ.mode==='tab')+'" aria-label="Tableau" data-tip="Tableau : tous les voyants" onclick="eqMode(\'tab\')">'+eqIco('grille')+'<span>Tableau</span></button>'
-      +'<button type="button" class="'+(EQ.mode==='pas'?'on':'')+'" aria-pressed="'+(EQ.mode==='pas')+'" aria-label="Le chemin" data-tip="Le chemin : une question par écran" onclick="eqMode(\'pas\')">'+eqIco('chemin')+'<span>Le chemin</span></button></div>'
+      // La refonte du 7 novembre 2026 (« compliquée à utiliser… pas compréhensible pour tout le monde ») : plus de bascule
+      // Tableau / Le chemin dans la barre (le pas à pas est dans la page : « Me guider point par point ») ; « Comment ça marche »
+      // ouvre l'explication en tête de page ; « Ta stratégie » devient « Mes réglages » (dans « Ma stratégie », deux fois le même
+      // mot ne disait pas ce que faisait le bouton).
+      +'<button type="button" class="eq-pil eq-aide-b'+(EQ.guide&&EQ.mode!=='pas'&&!EQ.voir?' on':'')+'" data-f="aide-b" onclick="eqGuideBascule()" aria-expanded="'+!!(EQ.guide&&EQ.mode!=='pas'&&!EQ.voir)+'" aria-controls="eq-guide" aria-label="Comment ça marche" data-tip="Comment ça marche : les trois étapes et les mots à connaître">'+eqIco('info')+'<span>Comment ça marche</span></button>'
+      +'<button type="button" class="eq-pil eq-strat-b'+(EQ.cfg?' on':'')+'" onclick="eqStratOuvrir()" aria-haspopup="dialog" aria-label="'+eqE('Mes réglages (stratégie '+eqStActive().nom+') : ta stratégie, ton marché, tes heures, tes annonces')+'" data-tip="'+eqE('Mes réglages · '+eqStActive().nom+' · marché, amplitude, heures, annonces')+'">'+eqIco('reglage')+'<span>Mes réglages</span></button>'
       +'<button type="button" class="eq-rond eq-x" onclick="eqFermer()" aria-label="Fermer Ma stratégie (Échap)" data-tip="Fermer (Échap)">'+eqIco('x')+'</button></div>'
   +'</header>';
 }
@@ -2363,20 +2374,24 @@ function eqIndicTxt(L){
   if(!L.length)return '';if(L.length===1&&L[0]==='carnet')return ' (la tendance au carnet est une indication, non notée)';
   return ' ('+eqEt(L.map(function(id){return eqMin1(eqP(id).name)}))+(L.length>1?' : des indications, non notées)':' : une indication, non notée)');
 }
+/* Le rail des étapes (refonte du 7 novembre 2026) : 1 Ta forme, 2 Ton feu, 3 Ton plan — chacune dit où elle en est (✓ dite,
+   le feu à sa couleur, ✓ validé) —, puis « Pourquoi ce feu » (le score quand le feu est allumé), l'avis et l'historique. Un clic
+   y mène. Tant que le bas de l'étape « Ton plan » n'est pas à l'écran, « Valider mon plan » reste à portée, à droite. */
+function eqNavPremier(){return eqAvecForme(EQ.f)?'eq-e1':'eq-haut-s'}
 function eqNavHTML(){
-  var S=eqScore(),on=EQ.navOn||'eq-haut-s',F=S.feu?EQ_FEUX[S.feu]:null,f=EQ.f,bas=EQ.hautVu===false;
+  var S=eqScore(),on=EQ.navOn||eqNavPremier(),F=S.feu?EQ_FEUX[S.feu]:null,f=EQ.f,bas=EQ.finVu===false,fo=S.avecForme?eqEtat('forme'):null,n=0;
   var pil=function(id,cls,st,inner,lab,tip){var a=on===id;
     return '<button type="button" class="eq-nv'+(cls?' '+cls:'')+(a?' on':'')+'" data-aller="'+id+'" data-f="nv-'+id+'"'+(st?' style="'+st+'"':'')+(a?' aria-current="true"':'')
       +' aria-label="'+eqE(lab)+'"'+(tip?' data-tip="'+eqE(tip)+'"':'')+' onclick="eqSection(this.dataset.aller)">'+inner+'</button>'};
-  var h=pil('eq-haut-s','feu '+(S.feu||'vide'),'','<i class="eq-nv-f"></i><b>'+(S.complet?S.aff:S.nb)+'<small>/'+(S.complet?S.affMax:S.n)+'</small></b><span class="eq-nv-fl">'+(F?F.court:'réglés')+'</span>',
-      (F?F.nom+', '+S.aff+' sur '+S.affMax:S.nb+' paramètres réglés sur '+S.n)+' : retour au haut de l’équation');
-  eqFamsVues().forEach(function(Fm){var sc=eqFamScore(Fm);
-    h+=pil('eq-f-'+Fm.id,'fam f-'+Fm.id,'--eq-c:'+Fm.c,'<i class="eq-nv-p"></i><span>'+eqE(Fm.nom)+'</span>'
-      +(Fm.id==='toi'?eqLvHTML([eqEtat('forme').niv]):sc?'<b>'+sc.s+'<small>/'+sc.max+'</small></b>'+eqLvHTML(sc.L):'<i class="eq-nv-c">'+eqIco('cadenas')+'</i>'),eqScoreTxt(Fm,sc),eqFamDit(Fm));
-  });
+  var num=function(){n++;return '<i class="eq-nv-n" aria-hidden="true">'+n+'</i>'},ok='<i class="eq-nv-ok" aria-hidden="true">'+eqIco('ok')+'</i>';
+  var h='';
+  if(fo)h+=pil('eq-e1','et'+(fo.niv!=null?' fait':''),'',num()+'<span>Ta forme</span>'+(fo.niv!=null?ok:''),'Étape '+n+' : ta forme'+(fo.niv!=null?', '+EQ_FORME_P.opts[fo.niv].toLowerCase():', à dire'));
+  h+=pil('eq-haut-s','et feu '+(S.feu||'vide'),'',num()+'<span>Ton feu</span><i class="eq-nv-f"></i>'+(F?'<span class="eq-nv-fl">'+F.court+'</span>':''),'Étape '+n+' : ton feu'+(F?', '+F.nom:', pas encore allumé'));
+  h+=pil('eq-cj-s','et'+(f.posee?' fait':''),'',num()+'<span>Ton plan</span>'+(f.posee?ok:''),'Étape '+n+' : ton plan, compte par compte'+(f.posee?', validé':''));
+  h+=pil('eq-vos-s','pq','',eqIco('grille')+'<span>Pourquoi ce feu</span>'+(S.complet&&F?'<b>'+S.aff+'<small>/'+S.affMax+'</small></b>':''),'Pourquoi ce feu : le détail des points lus'+(S.complet&&F?', '+S.aff+' sur '+S.affMax:''));
   h+=pil('eq-avis-s','avis','',eqIco('plume')+'<span>L’avis</span>','L’avis du jour');
-  h+=pil('eq-hist-s','hist','',eqIco('histo')+'<span>Historique</span>','Tes équations passées');
-  return '<nav class="eq-nav" aria-label="Les sections de l’équation"><div class="eq-nav-r" onscroll="eqRailOmbres(this)">'+h+'</div>'
+  h+=pil('eq-hist-s','hist','',eqIco('histo')+'<span>Historique</span>','Tes journées passées');
+  return '<nav class="eq-nav" aria-label="Les étapes de Ma stratégie"><div class="eq-nav-r" onscroll="eqRailOmbres(this)">'+h+'</div>'
     +(f.posee?'':'<div class="eq-nav-d'+(bas?' on':'')+'" aria-hidden="'+(!bas)+'"><button type="button" class="eq-nav-go" onclick="eqPoser()" tabindex="'+(bas?0:-1)+'">'+eqIco('ok')+'<span>Valider mon plan</span></button></div>')+'</nav>';
 }
 function eqSection(id){
@@ -2386,10 +2401,11 @@ function eqSection(id){
   var s=document.getElementById(id);if(!s)return;
   EQ.navOn=id;EQ.navLock=id;eqNavMaj();
   var doux=eqCalme()?'auto':'smooth';
-  if(id==='eq-haut-s')try{el.scrollTo({top:0,behavior:doux})}catch(_){el.scrollTop=0}
+  // (la première étape, sur ordinateur : le haut de la page ; au téléphone, la journée au-dessus reste au-dessus, l'étape vient sous la barre)
+  if(id===eqNavPremier()&&!eqMob()&&!document.getElementById('eq-guide'))try{el.scrollTo({top:0,behavior:doux})}catch(_){el.scrollTop=0}
   else s.scrollIntoView({block:'start',behavior:doux});
   // Le focus passe au titre de la section (au clavier, on continue dans la section ; un lecteur d'écran l'annonce).
-  var h=s.querySelector('.eq-titre,.eq-av-h b,h2');
+  var h=s.querySelector('.eq-et-h h2,.eq-titre,.eq-av-h b,h2');
   if(h){h.setAttribute('tabindex','-1');try{h.focus({preventScroll:true})}catch(_){}}
 }
 // La pastille de la section lue s'allume, sans redessiner la page ; sur le rail qui défile, elle vient au centre.
@@ -2399,7 +2415,7 @@ function eqNavMaj(){
   var r=el.querySelector('.eq-nav-r'),b=r&&r.querySelector('.eq-nv.on');
   if(r&&b&&r.scrollWidth>r.clientWidth+1){var x=Math.max(0,b.offsetLeft-(r.clientWidth-b.offsetWidth)/2);try{r.scrollTo({left:x,behavior:eqCalme()?'auto':'smooth'})}catch(_){r.scrollLeft=x}}
   var d=el.querySelector('.eq-nav-d');
-  if(d){var bas=EQ.hautVu===false;d.classList.toggle('on',bas);d.setAttribute('aria-hidden',String(!bas));var g=d.querySelector('button');if(g)g.tabIndex=bas?0:-1}
+  if(d){var bas=EQ.finVu===false;d.classList.toggle('on',bas);d.setAttribute('aria-hidden',String(!bas));var g=d.querySelector('button');if(g)g.tabIndex=bas?0:-1}
 }
 // Le rail du sommaire : un fondu au bord qui cache encore des pastilles.
 function eqRailOmbres(r){if(!r)return;var x=r.scrollLeft,m=r.scrollWidth-r.clientWidth;r.classList.toggle('fg',x>2);r.classList.toggle('fd',m-x>2)}
@@ -2419,16 +2435,17 @@ function eqNavSuivre(){
     if(vu&&vu!==EQ.navOn){EQ.navOn=vu;eqNavMaj()}
   },{root:el,rootMargin:'-'+(hh+12)+'px 0px -55% 0px'});
   secs.forEach(function(s){EQ.io.observe(s)});
-  var haut=document.getElementById('eq-haut-s');
-  if(haut){
-    EQ.ioH=new IntersectionObserver(function(es){var v=es[es.length-1].isIntersecting;if(v!==EQ.hautVu){EQ.hautVu=v;eqNavMaj()}},{root:el,rootMargin:'-'+hh+'px 0px 0px 0px'});
-    EQ.ioH.observe(haut);
-  }
+  // « Valider mon plan » au bas de l'étape « Ton plan » : tant qu'il n'est pas à l'écran, sa copie reste dans le rail.
+  var fin=document.getElementById('eq-fin');
+  if(fin){
+    EQ.ioH=new IntersectionObserver(function(es){var v=es[es.length-1].isIntersecting;if(v!==EQ.finVu){EQ.finVu=v;eqNavMaj()}},{root:el,rootMargin:'-'+hh+'px 0px 0px 0px'});
+    EQ.ioH.observe(fin);
+  }else if(EQ.finVu!==true){EQ.finVu=true;eqNavMaj()}
 }
 // En bas de page, l'historique (la dernière section) s'allume même s'il n'atteint pas la bande de lecture ; tout en haut, le feu.
 function eqDefile(){
   var el=document.getElementById('eq');if(!el||!EQ.ouvert||EQ.mode==='pas'||EQ.voir||EQ.navLock)return;
-  var id=el.scrollTop<8?'eq-haut-s':el.scrollTop+el.clientHeight>=el.scrollHeight-4?'eq-hist-s':null;
+  var id=el.scrollTop<8?eqNavPremier():el.scrollTop+el.clientHeight>=el.scrollHeight-4?'eq-hist-s':null;
   if(id&&id!==EQ.navOn){EQ.navOn=id;eqNavMaj()}
 }
 
@@ -2581,27 +2598,28 @@ function eqReponsesHTML(S,mode){
       var B=I.map(function(i){return b.cpt[i.nom]}).filter(Boolean),on={},non=B.filter(function(r){return !r.stop});
       non.forEach(function(r){on[Math.min(4,r.conseil)]=1});
       var ts=non.map(function(r){return r.au?5:r.conseil}),un=ts.length&&ts.every(function(t){return t===ts[0]});
-      var seq=function(t){return t>4?'au-delà de la 4e séquence':(t===1?'1re':t+'e')+' séquence'};
-      var sb=!non.length?'journée au stop · − pour choisir quand même':(un?seq(ts[0]):'selon le compte')+' · plus tard = plus sûr';
-      T.push({k:'entree',i:'branche',t:'Ton entrée',v:b.cle.v,s:[sb],go:'Régler',br:on,
-        lab:'Ton entrée : '+b.cle.v+', '+sb.replace(' · ',', ')+'. Tn : tu entres après la n-ième séquence amplitude, dynamique, matelas. Régler compte par compte.'});
+      var nth=function(t){return t===1?'1re':t+'e'},mn=Math.min.apply(null,ts),mx=Math.max.apply(null,ts);
+      var quand=un?(ts[0]>4?'au-delà de la 4e séquence':'après la '+nth(ts[0])+' séquence'):mx>4?'à partir de la '+nth(mn)+' séquence, selon le compte':'de la '+nth(mn)+' à la '+nth(mx)+' séquence, selon le compte';
+      var sb=!non.length?'journée au stop · − pour choisir quand même':quand+' · plus tard = plus sûr';
+      T.push({k:'entree',i:'branche',t:'Quand entrer',v:b.cle.v,s:[sb],go:'Régler',br:on,
+        lab:'Quand entrer : '+b.cle.v+', '+sb.replace(' · ',', ')+'. Tn : tu entres après la n-ième séquence amplitude, dynamique, matelas. Régler compte par compte.'});
     }
     // Ton amplitude : le seuil à attendre (« ≥ 65 pts », ou de 65 à 75 pts selon le compte).
     var am=A.amplitude;
     if(am&&am.cpt){
       var Sx=I.map(function(i){return am.cpt[i.nom]}).filter(Boolean).map(function(r){return r.seuil});
       if(Sx.length){var mn=Math.min.apply(null,Sx),mx=Math.max.apply(null,Sx),va=mn===mx?'≥ '+eqPts(mn,M):eqPts(mn,M,{nu:true})+' → '+eqPts(mx,M);
-        T.push({k:'ampl',i:'amplitude',t:'Ton amplitude',v:va,s:['le mouvement à attendre avant d’entrer'],go:'Régler',
-          lab:'Ton amplitude : '+va.replace('≥','au moins').replace('→','à')+', le mouvement à attendre avant d’entrer. Régler compte par compte.'})}
+        T.push({k:'ampl',i:'amplitude',t:'Le mouvement à attendre',v:va,s:['ton amplitude : attends-le avant d’entrer'],go:'Régler',
+          lab:'Le mouvement à attendre : '+va.replace('≥','au moins').replace('→','à')+', ton amplitude, avant d’entrer. Régler compte par compte.'})}
     }
   }
   // Ta fenêtre : la plus fréquente parmi les comptes (sinon tes heures), et la prochaine annonce forte, ce que tu fais autour.
   var F={},ordre=[];I.forEach(function(i){var t=eqFenTxt(i);if(F[t]==null){F[t]=0;ordre.push(t)}F[t]++});
   var fen=ordre.length?ordre.reduce(function(a,t){return F[t]>F[a]?t:a},ordre[0]):eqFenDef().t;
   var Mc=A.macro&&A.macro.R,pl=Mc&&Mc.plans&&Mc.plans.filter(function(x){return !auj||x.ts>Date.now()-15*60e3})[0];
-  var s1=ordre.length>1?'selon le compte':'tes heures',s2=pl?pl.nom+' '+pl.hm+' · '+eqAnnCourt(pl):EQ.src.agenda.e==='ok'?'pas d’annonce forte '+eqCeJour():'';
-  T.push({k:'fen',i:'horloge',t:'Ta fenêtre',v:fen||'—',s:[s1].concat(s2?[s2]:[]),go:'Voir',vo:pl?'macro':'heure',
-    lab:'Ta fenêtre : '+(fen||'—')+', '+s1+(s2?'. '+(pl?pl.nom+' à '+pl.hm+' : '+eqAnnCourt(pl):s2):'')+'. Voir sa fiche.'});
+  var s1=ordre.length>1?'selon le compte':'ta fenêtre de trading',s2=pl?pl.nom+' '+pl.hm+' · '+eqAnnCourt(pl):EQ.src.agenda.e==='ok'?'pas d’annonce forte '+eqCeJour():'';
+  T.push({k:'fen',i:'horloge',t:'Tes heures',v:fen||'—',s:[s1].concat(s2?[s2]:[]),go:'Voir',vo:pl?'macro':'heure',
+    lab:'Tes heures : '+(fen||'—')+', '+s1+(s2?'. '+(pl?pl.nom+' à '+pl.hm+' : '+eqAnnCourt(pl):s2):'')+'. Voir sa fiche.'});
   var vide=!eqActifs().length?'<div class="eq-rp vide"><b>Aucun compte actif</b><small>Ta taille et ton entrée se calculent compte par compte.</small></div>':'';
   var att=S&&S.avecForme&&S.forme==null&&!fin?'<p class="eq-rps-att">'+eqIco('coeur')+'Avant ta forme : ton plan peut encore se réduire.</p>':'';
   return '<div class="eq-rps'+(fin?' fin':'')+'" style="--n:'+(T.length+(vide?1:0))+'" role="group" aria-label="Ton plan, en '+(T.length+(vide?1:0))+' réponses">'+att+T.map(function(x){
@@ -2622,7 +2640,7 @@ function eqPlanVoir(col){
   try{s.scrollIntoView({block:'start',behavior:eqCalme()?'auto':'smooth'})}catch(_){s.scrollIntoView(true)}
   var c=s.querySelector('.eq-pl-r:not(.tous) [data-col="'+col+'"]'),b=c&&((!eqDoigt()&&c.querySelector('input'))||c.querySelector('button:not([disabled])'));
   if(b)try{b.focus({preventScroll:true})}catch(_){}
-  EQ.navOn=EQ.navLock='eq-haut-s';eqNavMaj();
+  EQ.navOn=EQ.navLock='eq-cj-s';eqNavMaj();
   if(!eqCalme()){var k='eq-pl-flash-'+col;s.classList.add(k);clearTimeout(EQ.tFlashPl);EQ.tFlashPl=setTimeout(function(){var x=document.getElementById('eq-cj-s');if(x)x.classList.remove(k)},1200)}
 }
 // Depuis le bout du chemin : le tableau revient (en haut), puis la colonne voulue.
@@ -2630,13 +2648,13 @@ function eqPlanDepuisFin(col){EQ.scTab=0;eqMode('tab');setTimeout(function(){eqP
 /* La question de ta forme, en trois piles (en forme, pas au top, pas en état) : dans le haut tant qu'elle n'est pas dite, dans
    sa fiche et en tête du chemin (o = 'ch' : de grandes cartes, les touches 1 2 3). */
 function eqFormeChoixHTML(o){
-  var e=eqEtat('forme'),ch=o==='ch',pre='fq'+(o?'-'+o:'');
+  var e=eqEtat('forme'),ch=o==='ch',fx=ch||o==='et',pre='fq'+(o?'-'+o:'');
   return '<div class="eq-fq'+(o?' '+o:'')+'" role="radiogroup" aria-labelledby="'+pre+'-t">'
     +'<p class="eq-fq-t" id="'+pre+'-t">Comment tu te sens aujourd’hui ?</p>'
     +[2,1,0].map(function(j,i){var on=e.niv===j;
       return '<button type="button" role="radio" aria-checked="'+on+'" class="eq-fq-b n'+j+(on?' on':'')+'" data-f="'+pre+'-'+j+'" onclick="eqNivChoisir(\'forme\','+j+')">'
         +eqBattHTML(j,ch?34:26)+'<span class="eq-fq-c"><b>'+eqE(EQ_FORME_P.opts[j])+'</b><small>'+eqE(EQ_FORME_DIT[j][0])+'</small>'
-        +(ch?'<em class="e-'+EQ_EC[j]+'">'+(j===2?'Le feu ne change pas':j===1?'Le feu ne dépasse pas Prudence':'Stop : on ne trade pas')+'</em>':'')+'</span>'
+        +(fx?'<em class="e-'+EQ_EC[j]+'">'+(j===2?'Le feu ne change pas':j===1?'Le feu ne dépasse pas Prudence':'Stop : on ne trade pas')+'</em>':'')+'</span>'
         +(ch?'<kbd>'+(i+1)+'</kbd>':'')+'<i class="eq-fq-ok" aria-hidden="true">'+eqIco('ok')+'</i></button>'}).join('')+'</div>';
 }
 // « Comment c'est noté » : les trois feux et leurs seuils, le décompte et la règle, repliés sous un seul bouton (#eq-regle).
@@ -2673,47 +2691,145 @@ function eqHdTexteHTML(){
   var t=n?'Il ira sur '+(tous?'tes '+n+' comptes':n>1?n+' comptes':'ton compte')+' et dans ta Discipline.':'Aucun compte visé : il reste gardé pour la journée.';
   return '<p class="eq-hd-t"><span>'+eqE(t)+'</span><button type="button" class="eq-lien" data-f="h-rep" onclick="eqRepVoir()">'+eqIco('lien')+'Choisir mes comptes</button></p>';
 }
+/* ══════════ La refonte du 7 novembre 2026 : trois étapes ══════════
+   Demande de l'utilisateur : « c'est compliquée à utiliser et peu pratique et surtout pas compréhensible pour tout le monde…
+   il faut qu'un débutant puisse comprendre et l'utiliser facilement et un expérimenté également… simple et efficace mais
+   complet » (pas le design). La page suit le geste du trader, dans l'ordre : 1 Ta forme (seul toi peux la dire), 2 Ton feu
+   (le verdict, ce qu'il veut dire, ce qui joue aujourd'hui), 3 Ton plan (ses réponses, compte par compte, et « Valider mon
+   plan » au bout) ; puis le détail (« Pourquoi ce feu »), l'avis et l'historique. Chaque étape a son numéro, qui passe à ✓
+   quand elle est faite. */
+function eqEtNums(){var a=eqAvecForme(EQ.f);return {forme:a?1:0,feu:a?2:1,plan:a?3:2}}
+function eqEtHHTML(n,hid,titre,dit,fait,em,extra){
+  return '<header class="eq-et-h"><span class="eq-et-n'+(fait?' fait':'')+'" aria-hidden="true">'+(fait?eqIco('ok'):n)+'</span>'
+    +'<div class="eq-et-ht"><h2 id="'+hid+'" data-f="h-'+hid+'" tabindex="-1"><span class="eq-sr">Étape '+n+(fait?', faite':'')+' : </span>'+eqE(titre)+(em?' <em>'+em+'</em>':'')+'</h2>'
+    +(dit?'<p>'+eqE(dit)+'</p>':'')+'</div>'+(extra||'')+'</header>';
+}
+// Étape 1 : ta forme, en trois piles ; ce que chacune fait au feu, dessous.
+function eqEtape1HTML(){
+  if(!eqAvecForme(EQ.f))return '';
+  var e=eqEtat('forme'),fait=e.niv!=null;
+  return '<section class="eq-et eq-e1'+(fait?' fait':'')+'" id="eq-e1" data-nav="eq-e1" aria-labelledby="eq-et1-h">'
+    +eqEtHHTML(1,'eq-et1-h','Ta forme','Comment tu te sens aujourd’hui ? Seul toi peux le dire, et elle passe avant tout le reste.',fait)
+    +eqFormeChoixHTML('et')+'</section>';
+}
+// Étape 2 : ton feu — les trois lampes, son nom, ce qu'il veut dire en une phrase, le score quand il est allumé ; puis ce qui
+// joue aujourd'hui (contre toi, à surveiller, pour toi : un clic ouvre la fiche du point).
 function eqHautHTML(){
-  var S=eqScore(),f=EQ.f,F=S.feu?EQ_FEUX[S.feu]:null,k=EQ.k,auj=eqAuj();
+  var S=eqScore(),f=EQ.f,F=S.feu?EQ_FEUX[S.feu]:null,k=EQ.k,auj=eqAuj(),N=eqEtNums();
   var sansForme=S.avecForme&&S.forme==null,autres=S.manque.filter(function(id){return id!=='forme'}).length;
-  var sur=(k===auj?'Ton plan du jour':k===eqDecale(auj,1)?'Ton plan de demain':'Ton plan du '+eqDate(k,{weekday:'long',day:'numeric',month:'long'}))
-    +(S.v1?' · écrit avant la refonte (sur 24)':'');
-  var titre=F?F.nom:sansForme&&!autres?'Ta forme d’abord':S.nb?'Encore '+(S.n-S.nb)+' à régler':'Pose ton équation';
-  var taille=F?F.taille:sansForme&&!autres?'Le feu s’allume dès que tu l’as dite.':'Le feu s’allume quand les paramètres notés sont réglés.';
+  var sur=(k===auj?'':k===eqDecale(auj,1)?'Pour demain':'Pour le '+eqDate(k,{weekday:'long',day:'numeric',month:'long'}))+(S.v1?(k===auj?'':' · ')+'écrit avant la refonte (sur 24)':'');
+  var titre=F?F.nom:autres?'Encore '+eqPlur(autres,'point')+' à lire':'Pas encore allumé';
+  var taille=F?F.taille:autres?'Le feu s’allume quand tous les points notés sont lus.':'Il s’allume dès que tu as dit ta forme'+(N.forme?' (étape '+N.forme+')':'')+'.';
   var dit=F?F.phrase+(S.parForme?' Ta forme le limite aujourd’hui.':'')
-    :(S.autos?eqPlur(S.autos,'paramètre')+' déjà rempli'+(S.autos>1?'s':'')+' pour toi : vérifie-les, règle les autres.':'Règle chaque paramètre sur ses trois niveaux : du rouge (contre toi) au vert (pour toi).');
-  var actions=(f.posee?eqPoseeHTML()
-      :'<button type="button" class="eq-go" data-f="go" onclick="eqPoser()">'+eqIco('ok')+'<span>Valider mon plan</span></button>'+eqHdTexteHTML())
-    +'<button type="button" class="eq-refaire" data-f="refaire" onclick="eqRefaire()">'+eqIco('refaire')+'<span>Refaire mon équation</span></button>';
-  return '<section class="eq-haut '+(S.feu||'neutre')+'" id="eq-haut-s" data-nav="eq-haut-s" aria-label="Ton plan du jour">'
+    :S.autos?eqPlur(S.autos,'point')+' déjà lu'+(S.autos>1?'s':'')+' pour toi par Minotor.':'';
+  var pas=autres?'<button type="button" class="eq-pas-go" data-f="h-chemin" onclick="eqMode(\'pas\')">'+eqIco('chemin')+'<span>Les régler point par point</span></button>':'';
+  return '<section class="eq-haut eq-et eq-e2 '+(S.feu||'neutre')+(F?' fait':'')+'" id="eq-haut-s" data-nav="eq-haut-s" aria-labelledby="eq-et2-h">'
+    +eqEtHHTML(N.feu,'eq-et2-h','Ton feu','Minotor a lu le marché, l’agenda et tes comptes : voici ce qu’il en tire.',!!F)
     +'<div class="eq-hv">'+eqFeu3HTML(S.feu)
-      +'<div class="eq-hv-t"><p class="eq-sur">'+eqE(sur)+'</p>'
-        +'<h1 class="eq-titre" data-f="h-haut" tabindex="-1">'+eqE(titre)+'</h1>'
-        +'<p class="eq-taille2" data-tip="'+eqE(dit)+'">'+eqE(taille)+'<span class="eq-sr"> '+eqE(dit)+'</span></p>'
-        +(sansForme?eqFormeChoixHTML(''):'')
+      +'<div class="eq-hv-t">'+(sur?'<p class="eq-sur">'+eqE(sur)+'</p>':'')
+        +'<p class="eq-titre" data-f="h-haut" tabindex="-1">'+eqE(titre)+'</p>'
+        +'<p class="eq-taille2">'+eqE(taille)+'</p>'
+        +(dit?'<p class="eq-dit">'+eqE(dit)+'</p>':'')
         +(S.parForme?'<p class="eq-retenu forme">'+eqIco('coeur')+'<span>Ta forme ('+eqE(EQ_FORME_P.opts[S.forme].toLowerCase())+') '+(S.forme===0?'met la journée au stop : aucune entrée.':'limite le feu à la prudence : demi-taille au plus.')+'</span></p>'
           :S.retenu?'<p class="eq-retenu">'+eqIco('alerte')+'<span>La journée seule (sans ton clip'+(S.nNotes===10?' ni ta branche':'')+') est '+(S.feu==='stop'?'au stop':'en prudence')+' : le feu ne peut pas être plus clément, même avec une petite taille.</span></p>':'')
-      +'</div></div>'
-    // Les réponses du plan (une fiche écrite avant la refonte, sur 24, n'en a pas) avant le score et les actions : on lit son
-    // plan, puis on le valide — l'ordre du clavier et d'un lecteur d'écran ; sur ordinateur, la grille les place dessous.
-    +(S.v1?'':eqReponsesHTML(S))
-    +'<div class="eq-hd">'+eqScoreAnneauHTML(S,112)+'<div class="eq-hd-a">'+actions+'</div></div>'
+        +pas
+      +'</div>'+(S.complet&&F?'<div class="eq-hd">'+eqScoreAnneauHTML(S,96)+'</div>':'')+'</div>'
+    +eqJoueHTML()
   +'</section>';
+}
+// Ce qui joue aujourd'hui : les points notés, rangés par ce qu'ils font (dans l'ordre de la page au sein de chaque groupe) —
+// contre toi et à surveiller avec leur valeur, pour toi en pastilles. Un clic ouvre la fiche du point.
+function eqJoueHTML(){
+  var f=EQ.f,notes=eqNotes(f),G={r:[],a:[],v:[]};
+  eqVoOrdre().filter(function(id){return notes.indexOf(id)>=0}).forEach(function(id){var e=eqEtat(id);if(e.niv!=null)G[EQ_EC[e.niv]].push(id)});
+  if(!G.r.length&&!G.a.length&&!G.v.length)return '';
+  var DIT={r:'contre toi',a:'à surveiller',v:'pour toi'};
+  var chip=function(id,c){var e=eqEtat(id),p=eqP(id),A=e.auto,court=c==='v',val=p.opts[e.niv];
+    if(id==='clipsize'&&A&&A.cle&&A.cle.v&&!e.ancien)val=A.cle.v;
+    var det=court?'':eqVoDet(id,e);if(det&&eqNorm(det)===eqNorm(val))det='';
+    return '<button type="button" class="eq-jq-c e-'+c+(court?' court':'')+'" data-id="'+id+'" data-f="jq-'+id+'" onclick="eqVoir(this.dataset.id)" aria-haspopup="dialog"'
+      +' aria-label="'+eqE(p.name+' : '+val+(det?' ('+det+')':'')+' — '+DIT[c]+'. Ouvrir sa fiche')+'"'+(court?' data-tip="'+eqE(val)+'"':'')+'>'
+      +'<span class="eq-jq-e" aria-hidden="true">'+(c==='v'?eqIco('ok'):c==='a'?'<b>!</b>':eqIco('x'))+'</span>'
+      +'<span class="eq-jq-n"><b>'+eqE(p.name)+'</b>'+(court?'':'<small>'+eqE(val+(det?' · '+det:''))+'</small>')+'</span></button>'};
+  var grp=function(c,t){return G[c].length?'<div class="eq-jq-g e-'+c+'"><p class="eq-jq-gt"><i aria-hidden="true"></i>'+t+'</p><div class="eq-jq-l">'+G[c].map(function(id){return chip(id,c)}).join('')+'</div></div>':''};
+  return '<div class="eq-jq" role="group" aria-labelledby="eq-jq-t"><p class="eq-jq-t" id="eq-jq-t">Ce qui joue aujourd’hui</p><div class="eq-jq-gs">'
+    +grp('r','Contre toi')+grp('a','À surveiller')+grp('v','Pour toi')+'</div></div>';
+}
+// Le bas de l'étape « Ton plan » : « Valider mon plan » (l'or), où il ira, et « Repartir de zéro » ; validé, son état.
+function eqFinHTML(){
+  var f=EQ.f;
+  return '<footer class="eq-fin" id="eq-fin">'
+    +(f.posee?eqPoseeHTML():'<button type="button" class="eq-go" data-f="go" onclick="eqPoser()">'+eqIco('ok')+'<span>Valider mon plan</span></button>'+eqHdTexteHTML())
+    +'<button type="button" class="eq-refaire" data-f="refaire" onclick="eqRefaire()" data-tip="Efface tes réglages du jour et reprend point par point">'+eqIco('refaire')+'<span>Repartir de zéro</span></button></footer>';
+}
+/* ── « Comment ça marche » : en tête de page, ouvert de lui-même une fois (eqProfil.aide) et à la demande (la barre du haut) —
+   les trois étapes, les trois feux et ce qu'ils veulent dire, puis les mots à connaître, ceux de ta stratégie seulement. ── */
+function eqMotsListe(){
+  var M=(EQ.ctx&&EQ.ctx.mk)||eqMk(),ordre=eqVoOrdre(),L=[];
+  var a=function(t,d){L.push([t,d])};
+  a('Le feu','Le résumé de ta journée : vert, prudence ou stop. Chaque point lu vaut 0, 1 ou 2 ; leur total, ramené sur 20, l’allume. Ta forme passe avant.');
+  a('Micro, mini','Le contrat que tu trades. En '+M.id+', un mini vaut '+eqCtVaut(M,'mini')+', un micro '+eqCtVaut(M,'micro')+'. Ta taille = combien de contrats par trade.');
+  if(EQ.auto.branche){var lk=EQ_LOCK.map(function(id){var p=eqP(id);return p?eqMin1(p.name):''}).filter(Boolean);
+    a('Séquence, T1 → T4','Une séquence : un mouvement d’au moins ton amplitude'+(lk.length?', puis '+eqEt(lk):'')+'. « Attends T2 » : tu entres après la 2e séquence. Plus tard, plus sûr.')}
+  if(ordre.indexOf('amplitude')>=0)a('Amplitude','La taille du mouvement à attendre avant d’entrer, en '+(M.u==='ticks'?'ticks':'points')+'. Minotor la lit sur les dernières séances.');
+  EQ_LOCK.forEach(function(id){var p=eqP(id),T=EQ_LOCK_TXT[id];if(!p)return;a(p.name,T?T.dit+' '+T.regle:(String(p.hint||'').trim()+' Sans elle, pas d’entrée.').trim())});
+  if(ordre.indexOf('retracement')>=0)a('Retracement','De combien le marché revient sur ses pas après un mouvement : « en rotation », il revient souvent ; « directionnel », il file sans revenir.');
+  if(ordre.indexOf('volatilite')>=0)a('Volatilité','L’agitation du marché, lue sur l’indice de la peur'+(M.vol&&M.vol[0]?' ('+M.vol[0]+')':'')+' et l’ATR : ni trop calme, ni trop nerveux.');
+  if(ordre.indexOf('heure')>=0)a('Prime time','Tes meilleures heures, lues dans tes séances passées.');
+  if(ordre.indexOf('macro')>=0)a('Annonce forte, à plat','Un chiffre qui fait bouger le marché (CPI, emploi, Fed…). « À plat » : aucune position ouverte autour de son heure.');
+  return L;
+}
+function eqGuideHTML(){
+  if(!EQ.guide)return '';
+  var N=eqEtNums(),et=[],Lm=eqMotsListe(),mo=EQ.motsOuv==null?!eqMob():!!EQ.motsOuv;
+  if(N.forme)et.push(['Dis ta forme','En forme, pas au top ou pas en état : seul toi le sais, et elle passe avant tout.']);
+  et.push(['Lis ton feu','']);
+  et.push(['Valide ton plan','Ta taille, quand entrer et tes heures, compte par compte : Minotor les prépare, tu ajustes si tu veux. Validé, il part dans tes comptes et ta Discipline.']);
+  var feux='<span class="eq-gd-feux"><span><i class="v"></i><b>Vert</b> ta taille normale</span><span><i class="a"></i><b>Prudence</b> demi-taille, tes setups les plus clairs</span><span><i class="r"></i><b>Stop</b> tu ne trades pas</span></span>';
+  return '<section class="eq-guide" id="eq-guide" aria-labelledby="eq-gd-h">'
+    +'<header class="eq-gd-h"><span class="eq-fv-i" aria-hidden="true">'+eqIco('info')+'</span><div><h2 id="eq-gd-h" data-f="h-guide" tabindex="-1">Comment ça marche</h2>'
+      +'<p>Chaque jour avant de trader, Minotor lit le marché, l’agenda et tes comptes, et te prépare un plan. Toi, tu fais trois choses.</p></div>'
+      +'<button type="button" class="eq-rond eq-gd-x" data-f="guide-x" onclick="eqGuideFin()" aria-label="Fermer l’explication" data-tip="Fermer">'+eqIco('x')+'</button></header>'
+    +'<ol class="eq-gd-et">'+et.map(function(x,i){return '<li><span class="eq-et-n" aria-hidden="true">'+(i+1)+'</span><div><b>'+eqE(x[0])+'</b>'+(x[1]?'<small>'+eqE(x[1])+'</small>':feux)+'</div></li>'}).join('')+'</ol>'
+    // Les mots à connaître : ouverts sur ordinateur, repliés au téléphone (la page reste courte), un clic les déplie.
+    +'<h3 class="eq-gd-st"><button type="button" data-f="guide-mots" aria-expanded="'+mo+'" aria-controls="eq-gd-mots" onclick="eqMotsBascule()">Les mots à connaître <small>'+Lm.length+'</small>'+eqIco('chevron')+'</button></h3>'
+    +'<dl class="eq-gd-mots" id="eq-gd-mots"'+(mo?'':' hidden')+'>'+(mo?Lm.map(function(m){return '<div><dt>'+eqE(m[0])+'</dt><dd>'+eqE(m[1])+'</dd></div>'}).join(''):'')+'</dl>'
+    +'<div class="eq-gd-a"><button type="button" class="eq-pas-go" data-f="guide-ch" onclick="eqGuideFin(true)">'+eqIco('chemin')+'<span>Me guider point par point</span></button>'
+      +'<button type="button" class="eq-pil" data-f="guide-ok" onclick="eqGuideFin()">'+eqIco('ok')+'Compris</button></div>'
+  +'</section>';
+}
+function eqMotsBascule(){var mo=EQ.motsOuv==null?!eqMob():!!EQ.motsOuv;EQ.motsOuv=!mo;eqRendre()}
+function eqGuideBascule(){
+  EQ.guide=!EQ.guide;
+  if(EQ.guide&&(EQ.mode==='pas'||EQ.voir)){EQ.mode='tab';EQ.voir=null;EQ.voirRetour=null;EQ.chRev=false;EQ.scTab=0}
+  eqRendre();
+  var el=document.getElementById('eq');
+  if(EQ.guide&&el){try{el.scrollTo({top:0,behavior:'auto'})}catch(_){el.scrollTop=0}var h=document.getElementById('eq-gd-h');if(h)try{h.focus({preventScroll:true})}catch(_){}}
+}
+// « Compris » (ou ×) : l'explication ne revient plus d'elle-même ; « Me guider point par point » ouvre le pas à pas.
+function eqGuideFin(chemin){
+  EQ.guide=false;
+  var d=eqData(),P=eqProfil(d);if(P&&!P.aide){P.aide=Date.now();d.eqProfil=P;saveUserData(d)}
+  if(chemin){eqMode('pas');return}
+  eqRendre();
+  var h=document.querySelector('#eq .eq-et-h h2');if(h)try{h.focus({preventScroll:true})}catch(_){}
 }
 /* « Pourquoi ce feu » : la bande au-dessus des voyants — la stratégie de la fiche, « Comment c'est noté » (les trois feux, le
    décompte, la règle), « Régler pas à pas » tant que des paramètres attendent, les sources. Les voyants eux-mêmes ne changent pas. */
 function eqVosBarreHTML(){
-  var S=eqScore(),rOuv=!!EQ.regleOuv;
-  return '<div class="eq-vos-bar" id="eq-vos-bar"><p class="eq-vos-t"><b>Pourquoi ce feu</b> <span>Un clic sur un voyant ouvre sa fiche.</span></p>'
+  var S=eqScore(),rOuv=!!EQ.regleOuv,b=function(c,ic,t){return '<span class="'+c+'"><i aria-hidden="true">'+ic+'</i>'+t+'</span>'};
+  return '<div class="eq-vos-bar" id="eq-vos-bar"><div class="eq-vos-t"><h2 id="eq-vos-h" data-f="h-vos" tabindex="-1">Pourquoi ce feu</h2><span>Les points que Minotor a lus. Un clic ouvre la fiche d’un point.</span>'
+      +'<p class="eq-vos-leg">'+b('v',eqIco('ok'),'pour toi')+b('a','<b>!</b>','à surveiller')+b('r',eqIco('x'),'contre toi')+b('h','<b>i</b>','hors de la note')+'</p></div>'
     +'<div class="eq-vos-a">'+(typeof eqStPastilleHTML==='function'&&!S.v1?eqStPastilleHTML():'')
       +'<button type="button" class="eq-info" data-f="h-info" aria-expanded="'+rOuv+'" aria-controls="eq-regle" onclick="eqRegleBascule()">'+eqIco('info')+'<span>Comment c’est noté</span>'+eqIco('chevron')+'</button>'
-      +(S.complet?'':'<button type="button" class="eq-pas-go" data-f="h-chemin" onclick="eqMode(\'pas\')">'+eqIco('chemin')+'<span>Régler pas à pas</span></button>')+'</div>'
+      +'<button type="button" class="eq-pas-go" data-f="vos-chemin" onclick="eqMode(\'pas\')">'+eqIco('chemin')+'<span>Me guider point par point</span></button></div>'
     +eqSourcesHTML()+eqRegleHTML(S)+'</div>';
 }
+function eqVosHTML(){return '<section class="eq-vos-s" id="eq-vos-s" data-nav="eq-vos-s" aria-labelledby="eq-vos-h">'+eqVosBarreHTML()+eqVoyantsHTML()+'</section>'}
 function eqReportHTML(){
   var f=EQ.f,d=getUserData()||{},A=d.accounts||{},act=eqActifs(),v2=!eqAncienne(f);
   var tete='<div class="eq-rep-h"><b>'+eqIco('lien')+'Reporter sur</b><em>'+(f.accs.length?eqPlur(f.accs.length,'compte visé','comptes visés'):'aucun compte')+'</em></div>';
-  if(!act.length)return '<div class="eq-rep">'+tete+'<p class="eq-rien">Aucun compte actif : l’équation reste gardée pour la journée.</p></div>';
+  if(!act.length)return '<div class="eq-rep">'+tete+'<p class="eq-rien">Aucun compte actif : ton plan reste gardé pour la journée.</p></div>';
   var pris=function(n){return f.accs.indexOf(n)>=0};
   // Les comptes démo forment leur section, « Démo », après les autres, avec leurs groupes linkés (jamais mêlés à un groupe réel) ;
   // hors de leur section (la liste repliée), un compte ou un groupe démo porte la pastille « Démo ».
@@ -2947,7 +3063,7 @@ function eqVoyantHTML(id){
 }
 function eqFamVoHTML(F){
   var sc=eqFamScore(F),pts=F.id==='toi'?'avant le feu':sc?sc.s+'/'+sc.max+' point'+(sc.max>1?'s':''):F.lock?'hors de la note':'',dit=eqFamDit(F);
-  return '<section class="eq-fv f-'+F.id+'" id="eq-f-'+F.id+'" data-nav="eq-f-'+F.id+'" style="--eq-c:'+F.c+';--n:'+F.ids.length+'" aria-labelledby="eq-fh-'+F.id+'">'
+  return '<section class="eq-fv f-'+F.id+'" id="eq-f-'+F.id+'" style="--eq-c:'+F.c+';--n:'+F.ids.length+'" aria-labelledby="eq-fh-'+F.id+'">'
     +'<header class="eq-fv-h"><span class="eq-fv-i" aria-hidden="true" data-tip="'+eqE(dit)+'">'+eqIco(F.i)+'</span><h2 id="eq-fh-'+F.id+'" data-f="h-'+F.id+'" tabindex="-1">'+eqE(F.nom)+'</h2>'
       +(pts?'<em>'+eqE(pts)+'</em>':'')+'<p class="eq-sr">'+eqE(dit)+(sc||F.id==='toi'?' '+eqE(eqScoreTxt(F,sc))+'.':'')+'</p></header>'
     +'<div class="eq-vo-l">'+F.ids.map(eqVoyantHTML).join('')+'</div></section>';
@@ -2961,9 +3077,9 @@ function eqVoyantsHTML(){return '<div class="eq-vos">'+eqFamsVues().map(eqFamVoH
    plan. « Tous tes comptes » règle tout d'un coup (− / + : un cran sur chacun ; une valeur tapée : la même pour tous). « Ton
    point de départ » règle durablement la taille normale et l'arbre ; « Reporter sur » choisit les comptes. ── */
 var EQ_PL_COL={
-  taille:{id:'clipsize',l:'Taille',th:'Taille du jour',tip:'Ta taille du jour, dans ton contrat. Conseil = ta taille normale × le type × l’avancement × la journée.'},
-  entree:{id:'branche',l:'Entrée',th:'Entrée (T1 → T4)',tip:'Tn : tu entres après la n-ième séquence amplitude → dynamique → matelas. Plus tard = plus sûr.'},
-  ampl:{id:'amplitude',l:'Amplitude',th:'Amplitude',tip:'Le mouvement à attendre avant d’entrer.'}};
+  taille:{id:'clipsize',l:'Taille',th:'Taille du jour',tip:'Combien de contrats par trade aujourd’hui. Conseil = ta taille normale × le type de compte × son avancement × la journée.'},
+  entree:{id:'branche',l:'Entrée',th:'Quand entrer (T1 → T4)',tip:'T2 : tu entres après la 2e séquence (amplitude → dynamique → matelas). Plus tard = plus sûr.'},
+  ampl:{id:'amplitude',l:'Mouvement',th:'Mouvement à attendre',tip:'L’amplitude : le mouvement à attendre avant d’entrer.'}};
 // Les colonnes du plan : la taille ; l'entrée pour une stratégie à arbre ; l'amplitude quand le marché est lu.
 function eqPlCols(){var A=EQ.auto;return (A.clipsize?['taille']:[]).concat(A.branche?['entree']:[],A.amplitude?['ampl']:[])}
 // Sous un réglage, seulement ce qui demande l'attention : une taille au-dessus du conseil, une saisie face à son conseil.
@@ -3077,17 +3193,6 @@ function eqCtQHTML(){
     +'<span class="eq-ct-b"><button type="button" class="eq-pil" data-f="ct-mini" onclick="eqContratChoisir(\'mini\')"><b>'+eqE(M.id)+'</b>mini · '+eqE(eqCtVaut(M,'mini'))+'</button>'
       +'<button type="button" class="eq-pil" data-f="ct-micro" onclick="eqContratChoisir(\'micro\')"><b>'+eqE(M.micro)+'</b>micro · '+eqE(eqCtVaut(M,'micro'))+'</button></span></div>';
 }
-// La carte d'aide, une seule fois (eqProfil.guide), aux membres qui ont déjà une stratégie aussi : elle annonce la nouveauté.
-function eqAideHTML(){
-  var P=eqProfil();if(!P||P.guide||EQ.k!==eqAuj()||!eqActifs().length)return '';var br=!!EQ.auto.branche;
-  return '<div class="eq-pl-aide" role="note">'+eqIco('info')+'<p><b>Ton plan est prêt.</b> '+(br?'Règle ta taille et ton entrée ici avec − et + : ça vaut pour aujourd’hui. Pour les jours suivants, règle ton point de départ (taille normale, arbre).'
-      :'Règle ta taille ici avec − et + : ça vaut pour aujourd’hui. Pour les jours suivants, règle ton point de départ (taille normale).')+'</p>'
-    +'<button type="button" class="eq-pil" data-f="pl-aide" onclick="eqAideFin()">Compris</button></div>';
-}
-function eqAideFin(){
-  var d=eqData(),P=eqProfil(d);if(!P)return;P.guide=Date.now();d.eqProfil=P;saveUserData(d);eqRendre();
-  var h=document.getElementById('eq-fh-cj');if(h)try{h.focus({preventScroll:true})}catch(_){}
-}
 /* L'arbre en boutons radio (T1 à T4 par type de compte) : la question de Ta stratégie (pre '', clic eqCfgChoisir) et « Ton point
    de départ » (pre 'dep', clic eqArbreChoisir). ← → passent d'un choix à l'autre ; Espace ou Entrée choisit. */
 function eqArbreChoixHTML(a,types,pre,clic){
@@ -3122,12 +3227,12 @@ function eqDepartHTML(){
     var types=EQ_TYPES.filter(function(t){return I.some(function(i){return i.type===t})}),manq=types.length<EQ_TYPES.length;
     arbre='<section class="eq-dep-s ar" aria-labelledby="eq-dep-ah"><h3 id="eq-dep-ah">Ton arbre</h3><p>La séquence à attendre d’office, par type de compte. La journée peut te faire entrer plus tard.</p>'
       +'<div class="eq-arb-ls">'+eqArbreChoixHTML(eqArbreNet(P.arbre),types,'dep','eqArbreChoisir')+'</div>'
-      +(manq?'<button type="button" class="eq-lien" data-f="dep-strat" onclick="eqStratOuvrir()">'+eqIco('reglage')+'Les autres types : dans Ta stratégie</button>':'')+'</section>';
+      +(manq?'<button type="button" class="eq-lien" data-f="dep-strat" onclick="eqStratOuvrir()">'+eqIco('reglage')+'Les autres types : dans Mes réglages</button>':'')+'</section>';
   }
   return '<p class="eq-dep-t">'+eqIco('info')+'<span>Chaque matin, Minotor part de là, puis réduit selon le compte et la journée. Les − / + du plan ne valent que pour '+eqCeJour()+'.</span></p>'
     +'<div class="eq-dep-g'+(arbre?'':' seul')+'"><section class="eq-dep-s" aria-labelledby="eq-dep-th"><h3 id="eq-dep-th">Ta taille normale</h3><p>Ta taille sur un jour sans prudence, compte par compte.</p>'
       +'<div class="eq-dep-ls">'+(lignes||'<p class="eq-cp-vide">Aucun compte visé.</p>')+'</div>'+plus+'</section>'+arbre+'</div>'
-    +'<p class="eq-dep-p">'+eqIco('ok')+'Gardé dans Ta stratégie.</p>';
+    +'<p class="eq-dep-p">'+eqIco('ok')+'Gardé dans Mes réglages.</p>';
 }
 function eqDepartBascule(){EQ.depOuv=!EQ.depOuv;eqRendre()}
 function eqDepPlusBascule(){EQ.depPlus=!EQ.depPlus;eqRendre()}
@@ -3140,7 +3245,12 @@ function eqDepartVoir(){
   var b=z.querySelector(eqDoigt()?'button:not([disabled])':'input:not([disabled]),button:not([disabled])');if(b)try{b.focus({preventScroll:true})}catch(_){}
 }
 function eqComptesJourHTML(){
-  var C=EQ.ctx||{},I=C.infos||[],acc=(getUserData()||{}).accounts||{},A=EQ.auto;if(!eqActifs().length)return '';
+  var C=EQ.ctx||{},I=C.infos||[],acc=(getUserData()||{}).accounts||{},A=EQ.auto,S=eqScore(),N=eqEtNums(),f=EQ.f,act=eqActifs().length;
+  var dit=act?'Minotor l’a préparé d’après ta journée. Ajuste avec − et + si tu veux : ça ne vaut que pour '+eqCeJour()+'.':'';
+  if(!act)return '<section class="eq-cj eq-pl eq-et eq-e3'+(f.posee?' fait':'')+'" id="eq-cj-s" data-nav="eq-cj-s" aria-labelledby="eq-fh-cj">'
+    +eqEtHHTML(N.plan,'eq-fh-cj','Ton plan',dit,!!f.posee)
+    +'<p class="eq-cj-vide">'+eqIco('info')+'<span>Aucun compte actif : ton plan reste gardé pour la journée.</span></p>'
+    +(S.v1?'':eqReponsesHTML(S))+eqFinHTML()+'</section>';
   var PR=null;try{PR=eqPlanReel(EQ.k)}catch(_){PR=null}
   var U=eqUnites(I).map(function(u){return u.g?u:{i:u.info,q:u.q,demo:u.demo}});
   // Six lignes sur ordinateur, quatre au téléphone ; au-delà, « N autres ».
@@ -3150,19 +3260,20 @@ function eqComptesJourHTML(){
     return '<span class="eq-cj-lg'+(F.length>1?' pile':'')+'">'+F.slice(0,3).map(function(fi){return '<i>'+((typeof fLogo==='function'&&fLogo(fi,'sm'))||eqE(fi.slice(0,1).toUpperCase()||'?'))+'</i>'}).join('')+'</span>'};
   var reste=U.length-L.length,rv=!!EQ.repVoir,n=eqVises().length,dv=!!EQ.depOuv&&auj;
   var th='<div class="eq-pl-th" aria-hidden="true"><span>Compte</span>'+cols.map(function(c){return '<span data-tip="'+eqE(EQ_PL_COL[c].tip)+'">'+eqE(EQ_PL_COL[c].th)+'</span>'}).join('')+'<span class="f">Feu</span></div>';
-  return '<section class="eq-cj eq-pl" id="eq-cj-s" data-nav="eq-haut-s" aria-labelledby="eq-fh-cj">'
-    +'<header class="eq-fv-h"><span class="eq-fv-i" aria-hidden="true" style="--eq-c:'+eqFam('clipsize').c+'">'+eqIco('portefeuille')+'</span><h2 id="eq-fh-cj" data-f="h-cj" tabindex="-1">Ton plan, compte par compte</h2>'
-      +'<em>'+eqPlur(I.length,'compte')+(PR?'<span class="eq-cj-pr"> · plan tenu sur '+PR.tenus+' / '+PR.L.length+(PR.auj?' pour l’instant':'')+'</span>':'')+(n?'':' · aucun visé')+'</em>'
-      +'<span class="eq-pl-act">'
-        +(auj?'<button type="button" class="eq-pl-dep'+(dv?' on':'')+'" data-f="pl-dep" aria-expanded="'+dv+'" aria-controls="eq-dep" onclick="eqDepartBascule()">'+eqIco('reglage')+'<span>Ton point de départ</span><small>taille normale'+(A.branche?' · arbre':'')+'</small>'+eqIco('chevron')+'</button>':'')
-        +'<button type="button" class="eq-cj-rep'+(rv?' on':'')+'" data-f="cj-rep" aria-expanded="'+rv+'" aria-controls="eq-cj-rep" onclick="eqRepVoir(!EQ.repVoir)">'+eqIco('lien')
-          +'<span>'+(n?'Reporter sur '+eqPlur(n,'compte'):'Choisir mes comptes')+'</span>'+eqIco('chevron')+'</button></span></header>'
-    +eqAideHTML()+eqCtQHTML()
+  var em=eqE(eqPlur(I.length,'compte'))+(PR?'<span class="eq-cj-pr"> · plan tenu sur '+PR.tenus+' / '+PR.L.length+(PR.auj?' pour l’instant':'')+'</span>':'')+(n?'':' · aucun visé');
+  var actions='<span class="eq-pl-act">'
+    +(auj?'<button type="button" class="eq-pl-dep'+(dv?' on':'')+'" data-f="pl-dep" aria-expanded="'+dv+'" aria-controls="eq-dep" onclick="eqDepartBascule()" data-tip="Ce dont Minotor part chaque matin : ta taille normale'+(A.branche?' et ton arbre':'')+'">'+eqIco('reglage')+'<span>Ton point de départ</span><small>taille normale'+(A.branche?' · arbre':'')+'</small>'+eqIco('chevron')+'</button>':'')
+    +'<button type="button" class="eq-cj-rep'+(rv?' on':'')+'" data-f="cj-rep" aria-expanded="'+rv+'" aria-controls="eq-cj-rep" onclick="eqRepVoir(!EQ.repVoir)" data-tip="Les comptes qui reçoivent ton plan quand tu le valides">'+eqIco('lien')
+      +'<span>'+(n?'Comptes visés · '+n:'Choisir mes comptes')+'</span>'+eqIco('chevron')+'</button></span>';
+  return '<section class="eq-cj eq-pl eq-et eq-e3'+(f.posee?' fait':'')+'" id="eq-cj-s" data-nav="eq-cj-s" aria-labelledby="eq-fh-cj">'
+    +eqEtHHTML(N.plan,'eq-fh-cj','Ton plan, compte par compte',dit,!!f.posee,em,actions)
     +(auj?'<div class="eq-dep" id="eq-dep" role="region" aria-label="Ton point de départ"'+(dv?'':' hidden')+'>'+(dv?eqDepartHTML():'')+'</div>':'')
     +'<div class="eq-cj-rp" id="eq-cj-rep"'+(rv?'':' hidden')+'>'+(rv?eqReportHTML():'')+'</div>'
+    +eqCtQHTML()+(S.v1?'':eqReponsesHTML(S))
     +(I.length&&cols.length?'<div class="eq-pl-tab" style="--nc:'+cols.length+'">'+th+(U.length>1?eqLotLigneHTML(cols,I.length):'')
       +'<div class="eq-cj-l" id="eq-cj-l">'+L.map(function(u,i){return eqSepDemoHTML(U,i,'cj')+eqPlLigneHTML(u,cols,PR,lg)}).join('')+'</div></div>':'')
     +(U.length>max?'<button type="button" class="eq-cp-plusl" data-f="cj-plus" aria-expanded="'+ouv+'" aria-controls="eq-cj-l" onclick="eqCjBascule()">'+(ouv?eqIco('moins')+'Replier':eqIco('plus')+reste+(reste>1?' autres':' autre'))+'</button>':'')
+    +eqFinHTML()
   +'</section>';
 }
 function eqCjBascule(){EQ.cjOuv=!EQ.cjOuv;eqRendre()}
@@ -3203,7 +3314,7 @@ function eqVfNavHTML(){
       return '<button type="button" class="'+(x===id?'now ':'')+st.c+'" data-f="vfp-'+x+'" data-id="'+x+'" onclick="eqVoirAller(this.dataset.id)" aria-label="'+eqE(eqP(x).name+' — '+st.t)+'" data-tip="'+eqE(eqP(x).name+' · '+st.t)+'"'+(x===id?' aria-current="page"':'')+'></button>'}).join('')
     +'</span></div>'}).join('');
   return '<nav class="eq-chn eq-vfn" aria-label="Les voyants">'
-    +'<button type="button" class="eq-pil eq-retour" data-f="vf-x" onclick="eqVoirFermer()" aria-label="'+(ch?'Revenir au chemin':'Revenir à l’équation')+' (Échap)" data-tip="'+(ch?'Revenir au chemin':'Revenir à l’équation')+' (Échap)">'+eqIco('retourG')+'<span>'+(ch?'Le chemin':'L’équation')+'</span></button>'
+    +'<button type="button" class="eq-pil eq-retour" data-f="vf-x" onclick="eqVoirFermer()" aria-label="'+(ch?'Revenir au pas à pas':'Revenir à Ma stratégie')+' (Échap)" data-tip="'+(ch?'Revenir au pas à pas':'Revenir à Ma stratégie')+' (Échap)">'+eqIco('retourG')+'<span>'+(ch?'Pas à pas':'Ma stratégie')+'</span></button>'
     +'<div class="eq-chn-r" onscroll="eqRailOmbres(this)">'+G+'</div>'
     +'<span class="eq-vf-fam"><span>'+eqE(F.nom)+'</span>'+(F.ids.length>1?'<small>'+(rang+1)+' sur '+F.ids.length+'</small>':'')+'</span>'
     +'<span class="eq-vf-nav"><button type="button" class="eq-rond" data-f="vf-prec" onclick="eqVoirDe(-1)" aria-label="Paramètre précédent" data-tip="Précédent (←)"'+(i>0?'':' disabled')+'>‹</button>'
@@ -3574,7 +3685,7 @@ function eqContratChoisir(ct){
   var d=eqData(),P=eqProfil(d)||Object.assign(eqProfilDefaut(d),{passe:true}),M=eqMarche(P.marche);
   P.contrat=ct==='micro'?'micro':'mini';P.maj=new Date().toISOString();d.eqProfil=P;saveUserData(d);
   eqCalculerAutos();if(EQ.f&&!EQ.f._neuf)eqEcrire();eqRendre();
-  eqToast('Ta taille se dit maintenant en '+(P.contrat==='micro'?'micros ('+M.micro+')':'minis ('+M.id+')')+' · à changer dans Ta stratégie');
+  eqToast('Ta taille se dit maintenant en '+(P.contrat==='micro'?'micros ('+M.micro+')':'minis ('+M.id+')')+' · à changer dans Mes réglages');
 }
 /* Une petite courbe (SVG) : valeurs, ligne de référence en pointillé, coupure entre deux séances,
    point final ; couleur pleine (v, r ou n). */
@@ -3633,17 +3744,17 @@ function eqHistHTML(){
     var autre=fp.j?fp:fs;
     phrase='Les jours au feu vert, tu fais en moyenne <b class="'+(fv.m>0?'pos':'neg')+'">'+eqUsd(fv.m)+'</b> ; les jours '+(autre.c==='prudence'?'en prudence':'au stop')+', <b class="'+(autre.m>0?'pos':'neg')+'">'+eqUsd(autre.m)+'</b>.';
   }else if(fv.j)phrase='Les jours au feu vert, tu fais en moyenne <b class="'+(fv.m>0?'pos':'neg')+'">'+eqUsd(fv.m)+'</b> ('+eqPlur(fv.j,'journée')+').';
-  else phrase='Pose ton équation avant chaque séance : jour après jour, tu verras ici ce que chaque feu t’a rapporté.';
+  else phrase='Valide ton plan avant chaque séance : jour après jour, tu verras ici ce que chaque feu t’a rapporté.';
   // Une indication (la tendance) n'est jamais un risque, même notée au rouge sur une fiche v3 : hors de ce classement.
   var rouges={};L30.forEach(function(x){x.sc.ids.forEach(function(id){if(EQ_INDIC.indexOf(id)<0)rouges[id]=(rouges[id]||0)+1})});
   var top=Object.keys(rouges).sort(function(a,b){return rouges[b]-rouges[a]}).slice(0,5),mxr=top.length?rouges[top[0]]:1;
   // Le score moyen, ramené sur 20 (les fiches d'avant sont sur 24).
   var moy=L30.filter(function(x){return x.sc.feu}),sm=moy.length?moy.reduce(function(a,x){return a+x.sc.s*20/x.sc.max},0)/moy.length:null;
-  return '<section class="eq-hist" id="eq-hist-s" data-nav="eq-hist-s" aria-labelledby="eq-fh-hist"><header class="eq-sec-h"><span class="eq-fam-i" aria-hidden="true" data-tip="Lu sur tes journées, jamais prédit.">'+eqIco('histo')+'</span><div><h2 id="eq-fh-hist" data-f="h-hist" tabindex="-1">Tes équations</h2><p class="eq-sr">Lu sur tes journées, jamais prédit.</p></div></header>'
+  return '<section class="eq-hist" id="eq-hist-s" data-nav="eq-hist-s" aria-labelledby="eq-fh-hist"><header class="eq-sec-h"><span class="eq-fam-i" aria-hidden="true" data-tip="Lu sur tes journées, jamais prédit.">'+eqIco('histo')+'</span><div><h2 id="eq-fh-hist" data-f="h-hist" tabindex="-1">Tes journées</h2><p class="eq-sr">Lu sur tes journées, jamais prédit.</p></div></header>'
     +'<div class="eq-hist-g">'
     +'<div class="eq-bloc"><header><b>'+eqIco('calendrier')+'Tes cinq dernières semaines</b><span class="eq-leg"><i class="stop"></i>Stop<i class="prudence"></i>Prudence<i class="vert"></i>Vert</span></header>'
       +'<div class="eq-cal">'+['L','M','M','J','V','S','D'].map(function(j){return '<em>'+j+'</em>'}).join('')+cases+'</div>'
-      +'<p class="eq-bloc-p">'+(L30.length?eqPlur(L30.length,'équation')+' sur 30 jours'+(sm!=null?' · score moyen <b>'+eqNum(sm,1)+' / 20</b>':''):'Aucune équation ces 30 derniers jours.')+' · un point = P&L du jour.</p></div>'
+      +'<p class="eq-bloc-p">'+(L30.length?eqPlur(L30.length,'plan')+' sur 30 jours'+(sm!=null?' · score moyen <b>'+eqNum(sm,1)+' / 20</b>':''):'Aucun plan ces 30 derniers jours.')+' · un point = P&L du jour.</p></div>'
     +'<div class="eq-bloc"><header><b>'+eqIco('histo')+'Ton feu et ton résultat</b></header>'
       +'<p class="eq-hist-ph">'+phrase+'</p>'
       +'<div class="eq-fr">'+feux.map(function(o){
@@ -3706,7 +3817,7 @@ function eqChNavHTML(){
   var h=G.map(function(g){return '<div class="eq-chn-g'+(g.L.indexOf(i)>=0?' on':'')+'" style="--eq-c:'+g.F.c+';--n:'+g.L.length+'"><span class="eq-chn-l"><i aria-hidden="true"></i>'+eqE(g.F.nom)+'</span><span class="eq-chn-s">'+g.L.map(seg).join('')+'</span></div>'}).join('')
     +'<div class="eq-chn-g fin'+(fin?' on':'')+'" style="--n:1"><span class="eq-chn-l">Ton feu</span><span class="eq-chn-s"><button type="button" class="fin'+(fin?' now':'')+'" data-f="chp-fin" onclick="eqPasAller('+N+')" aria-label="Fin du chemin : ton feu" data-tip="Ton feu"'+(fin?' aria-current="step"':'')+'></button></span></div>';
   return '<nav class="eq-chn" aria-label="Les étapes du chemin">'
-    +'<button type="button" class="eq-pil eq-retour" data-f="ch-x" onclick="eqMode(\'tab\')" aria-label="Revenir à l’équation (Échap)" data-tip="Revenir à l’équation (Échap)">'+eqIco('retourG')+'<span>L’équation</span></button>'
+    +'<button type="button" class="eq-pil eq-retour" data-f="ch-x" onclick="eqMode(\'tab\')" aria-label="Revenir à Ma stratégie (Échap)" data-tip="Revenir à Ma stratégie (Échap)">'+eqIco('retourG')+'<span>Ma stratégie</span></button>'
     +'<div class="eq-chn-r eq-ch-prog" onscroll="eqRailOmbres(this)">'+h+'</div>'
     +(fin?'':'<span class="eq-chn-n" aria-hidden="true">Étape '+(i+1)+' sur '+N+'</span>')+'</nav>';
 }
@@ -3790,14 +3901,14 @@ function eqCheminHTML(fondu,ine){
       +eqChTouchesHTML(note?1:0)
       +'<span class="eq-chp-pd"><button type="button" class="eq-ch-b '+prim[1]+'" data-f="ch-suiv" onclick="eqPasAller('+(i+1)+')"><span>'+prim[0]+'</span>'+eqIco('fleche')+'</button></span>';
   }
-  return '<main class="eq-chm eq-chp'+(fin?' fin':'')+(fondu?' neuf':'')+'" aria-label="Le chemin de ton équation"'+(Fc?' style="--eq-c:'+Fc.c+'"':'')+(ine||'')+'>'
+  return '<main class="eq-chm eq-chp'+(fin?' fin':'')+(fondu?' neuf':'')+'" aria-label="Pas à pas"'+(Fc?' style="--eq-c:'+Fc.c+'"':'')+(ine||'')+'>'
     +'<div class="eq-chp-in'+(fin?' fin':'')+'">'+corps+'</div>'
     +'<footer class="eq-ch-p eq-chp-pied"><div class="eq-chp-pin">'+pied+'</div></footer>'
   +'</main>';
 }
 // Les touches, au milieu de la barre du bas (sur ordinateur seulement).
 function eqChTouchesHTML(niv){
-  return '<p class="eq-ch-k" aria-hidden="true">'+(niv===1?'<span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd>niveau</span>':'')+'<span><kbd>←</kbd><kbd>→</kbd>étapes</span><span><kbd>Échap</kbd>l’équation</span></p>';
+  return '<p class="eq-ch-k" aria-hidden="true">'+(niv===1?'<span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd>niveau</span>':'')+'<span><kbd>←</kbd><kbd>→</kbd>étapes</span><span><kbd>Échap</kbd>retour</span></p>';
 }
 // Le chemin s'ouvre sur le premier paramètre noté encore à régler (ta forme d'abord), sinon sur ton feu.
 function eqMode(m){
@@ -3981,7 +4092,7 @@ function eqCfgEnregistrer(passe){
   d.eqProfil=P;saveUserData(d);
   EQ.cfg=null;EQ.strat=false;
   eqSources(!avant||avant.marche!==P.marche);eqCalculerAutos();if(EQ.f&&!EQ.f._neuf)eqEcrire();eqRendre();
-  eqToast(passe?'Stratégie conseillée gardée · à régler quand tu veux':'Ta stratégie est enregistrée · l’équation suit tes réponses');
+  eqToast(passe?'Stratégie conseillée gardée · à régler quand tu veux':'Tes réglages sont enregistrés · ton plan les suit');
   setTimeout(function(){var b=document.querySelector('#eq .eq-x');if(b&&EQ.ouvert)try{b.focus({preventScroll:true})}catch(_){}},40);
 }
 
@@ -4037,7 +4148,7 @@ function eqCfgE_amplitude(P){
       +'<label class="eq-amp-n"><input type="text" inputmode="decimal" data-f="amp-val" value="'+eqE(eqPts(v,M,{nu:true}).replace(/\s/g,''))+'" onchange="eqCfgAmpVal(this.value)" aria-label="Ton amplitude de base, en '+(M.u==='ticks'?'ticks':'points')+'"/><span>'+eqUnite(M)+'</span></label>'
       +'<button type="button" class="eq-amp-b" data-f="amp-plus" onclick="eqCfgAmp(1)" aria-label="Plus '+eqE(eqPts(M.pas,M))+'"'+(v>=M.max-1e-9?' disabled':'')+'>'+eqIco('plus')+'</button></div>'
     +'<p class="eq-amp-reco">'+(dif?'<em class="eq-reco">Conseillé : '+eqE(eqPts(R,M))+'</em><button type="button" class="eq-lien" data-f="amp-reco" onclick="EQ.cfg.P.ampMin='+R+';eqCfgMaj()">'+eqIco('retablir')+'Revenir au conseil</button>'
-      :'<em class="eq-reco">Conseillé</em><span>'+(fa!==1?eqE('pour '+stA.nom+' : '+eqFx(fa)+' fois la base du marché ('+eqPts(M.amp,M)+')'):M.id==='NQ'?'la base de départ de l’équation':'à la même échelle que 60 pts sur le Nasdaq : la même part d’une journée de '+eqE(eqMin1(M.nom)))+'</span>')+'</p></div>';
+      :'<em class="eq-reco">Conseillé</em><span>'+(fa!==1?eqE('pour '+stA.nom+' : '+eqFx(fa)+' fois la base du marché ('+eqPts(M.amp,M)+')'):M.id==='NQ'?'la base de départ de Minotor':'à la même échelle que 60 pts sur le Nasdaq : la même part d’une journée de '+eqE(eqMin1(M.nom)))+'</span>')+'</p></div>';
   // Ce que ça donne aujourd'hui, par type de compte.
   var ap;
   if(A.e==='ok'){var S2=A.S,x0=A.L[0].x;
@@ -4095,12 +4206,12 @@ function eqCfgE_annonces(P){
     return eqCfgCarte({k:'annonces',v:k,on:P.annonces===k,reco:k===(eqStConseil(P).annonces||'reduis'),ico:eqIco(ic[k]),titre:eqE(A.nom),desc:eqE(A.dit)})}).join(''),'Les annonces','g3 ann');
 }
 var EQ_CFG_DIT={
-  strategie:'Elle décide de ce que l’équation regarde et de ce qui est pour toi : chaque stratégie a ses conditions de marché, ses règles d’entrée et ses heures. Choisis-en une connue, ou crée la tienne.',
-  marche:'C’est le marché que l’équation lit partout : l’amplitude, le retracement, la volatilité, la tendance et où on se situe.',
+  strategie:'Elle décide de ce que Minotor regarde et de ce qui est pour toi : chaque stratégie a ses conditions de marché, ses règles d’entrée et ses heures. Choisis-en une connue, ou crée la tienne.',
+  marche:'C’est le marché que Minotor lit partout : l’amplitude, le retracement, la volatilité, la tendance et où on se situe.',
   amplitude:'Ton amplitude de base. Chaque matin, chaque compte l’ajuste selon son type et son avancement — plus il doit être protégé, plus il attend un grand mouvement — et selon la volatilité de la semaine passée.',
   heures:'Heure de Paris. Coche une ou plusieurs sessions, ajoute tes tranches : réunies, elles font la fenêtre de tout compte qui n’a pas ses horaires dans ta Discipline ; les 120 premières minutes de chaque tranche font ton prime time quand tes carnets manquent de trades.',
   arbre:'Tn : tu entres en contrarien après la n-ième séquence amplitude → dynamique → matelas. Plus le compte est sûr, plus il entre tard.',
-  annonces:'Les jours de CPI, de NFP ou de Fed : combien de temps l’annonce pèse dans l’équation, et ce que l’avis te rappelle.'
+  annonces:'Les jours de CPI, de NFP ou de Fed : combien de temps l’annonce pèse dans ton plan, et ce que l’avis te rappelle.'
 };
 // Le récapitulatif : une ligne par réponse, « Modifier », et ce que chaque réponse règle.
 function eqCfgRecap(P){
@@ -4153,17 +4264,17 @@ function eqCfgHTML(){
       return '<li class="'+(i<e?'fait':i===e?'cours':'')+'" style="--eq-c:'+Fx.c+'"><span>'+(i<e||rec?eqIco('ok'):'')+eqE(x.nom)+'</span><i></i></li>'}).join('')
     +'<li class="'+(rec?'cours':'')+' rec"><span>Récapitulatif</span><i></i></li></ol>';
   var corps=rec?eqCfgRecap(P):({strategie:eqCfgE_strategie,marche:eqCfgE_marche,amplitude:eqCfgE_amplitude,heures:eqCfgE_heures,arbre:eqCfgE_arbre,annonces:eqCfgE_annonces})[E.id](P);
-  var sur=rec?(c.prem?'Avant ta première équation':'Ta stratégie'):'Question '+(e+1)+' sur '+EQ_CFG.length+' · '+E.nom;
-  var titre=rec?(c.prem?'Ta stratégie, en '+nb+' réponses':'Ta stratégie'):E.q;
-  var dit=rec?'L’équation en tire ses seuils, en coulisse. Tu peux changer chaque réponse quand tu veux.':EQ_CFG_DIT[E.id];
+  var sur=rec?(c.prem?'Avant ton premier plan':'Mes réglages'):'Question '+(e+1)+' sur '+EQ_CFG.length+' · '+E.nom;
+  var titre=rec?(c.prem?'Tes réglages, en '+nb+' réponses':'Tes réglages'):E.q;
+  var dit=rec?'Minotor en tire ses seuils, en coulisse. Tu peux changer chaque réponse quand tu veux.':EQ_CFG_DIT[E.id];
   // (la première question de la première fois revient à l'accueil)
   var mod=!rec&&c.mod!=null,avant=mod?'Annuler':rec?(c.suite?'Retour':''):e>0||c.prem?'Retour':'';
   var go=rec?'Enregistrer ma stratégie':mod||!c.suite?'Valider':e===EQ_CFG.length-1?'Voir le récapitulatif':'Continuer';
   return '<div class="eq-cfg'+(anim?' entre':'')+'" id="eq-cfg" role="dialog" aria-modal="true" aria-labelledby="eq-cfg-h">'
-    +'<header class="eq-cfg-top"><div class="eq-marque"><span class="eq-logo">'+eqIco('reglage')+'</span><div><b>Ta stratégie</b><small>'+(c.prem?eqMaj1(nb)+' questions, en langage de trader':'Tes réponses règlent l’équation')+'</small></div></div>'
+    +'<header class="eq-cfg-top"><div class="eq-marque"><span class="eq-logo">'+eqIco('reglage')+'</span><div><b>Mes réglages</b><small>'+(c.prem?eqMaj1(nb)+' questions, en langage de trader':'Tes réponses règlent ton plan de chaque jour')+'</small></div></div>'
       +prog
       +'<div class="eq-cfg-act">'+(c.prem||(c.suite&&eqProfil()&&eqProfil().passe)?'<button type="button" class="eq-pil eq-cfg-passer" data-f="cfg-passer" onclick="eqCfgPasser()" data-tip="Garder la stratégie conseillée, à régler quand tu veux">Passer</button>':'')
-        +'<button type="button" class="eq-rond eq-cfg-x" data-f="cfg-x" onclick="eqCfgFermer()" aria-label="'+(c.prem?'Fermer l’équation (Échap au premier écran)':'Revenir à l’équation')+'">'+eqIco('x')+'</button></div></header>'
+        +'<button type="button" class="eq-rond eq-cfg-x" data-f="cfg-x" onclick="eqCfgFermer()" aria-label="'+(c.prem?'Fermer Ma stratégie (Échap au premier écran)':'Revenir à Ma stratégie')+'">'+eqIco('x')+'</button></div></header>'
     +'<div class="eq-cfg-main"><section class="eq-cfg-sc'+(rec?' rec':'')+(E&&E.id==='strategie'?' st':'')+'"'+(F?' style="--eq-c:'+F.c+'"':'')+'>'
       +'<p class="eq-cfg-sur">'+(E?'<span class="eq-cfg-si">'+eqIco(E.ico)+'</span>':'<span class="eq-cfg-si">'+eqIco('reglage')+'</span>')+eqE(sur)+'</p>'
       +'<h2 id="eq-cfg-h" tabindex="-1" data-f="cfg-h">'+eqE(titre).replace(/(\S+-\S+)/g,'<span class="eq-nw">$1</span>')+'</h2><p class="eq-cfg-dit">'+eqE(dit)+'</p>'
@@ -4186,7 +4297,7 @@ function eqStratHTML(){
   var fmt=function(x,v){var b=eqDefM(x,M),m=b.mult||1;return eqNum(Number((v*m).toFixed(6)),dec(b.pas*m))};
   var un=function(x){var b=eqDefM(x,M);return b.u||''};
   return '<div class="eq-st" role="dialog" aria-modal="true" aria-label="Réglages experts"><div class="eq-st-fond" onclick="eqStratFermer()"></div>'
-    +'<aside class="eq-st-p"><header class="eq-st-h"><div><b>'+eqIco('reglage')+'Réglages experts</b><small>Les seuils de l’équation, tels que ta stratégie les règle ('+eqE(M.nom)+'). '+(mod?eqPlur(mod,'surcharge','surcharges')+'.':'Aucune surcharge.')+'</small></div>'
+    +'<aside class="eq-st-p"><header class="eq-st-h"><div><b>'+eqIco('reglage')+'Réglages experts</b><small>Les seuils de Minotor, tels que ta stratégie les règle ('+eqE(M.nom)+'). '+(mod?eqPlur(mod,'surcharge','surcharges')+'.':'Aucune surcharge.')+'</small></div>'
       +'<button type="button" class="eq-rond eq-st-x" onclick="eqStratFermer()" aria-label="Fermer (Échap)">'+eqIco('x')+'</button></header>'
     +'<div class="eq-st-c">'+EQ_STRAT_G.map(function(g,gi){
       var L=vis.filter(function(x){return x.g===g[0]}),F=EQ_FAM_DE[g[0]]||null,Fp=gi?EQ_FAM_DE[EQ_STRAT_G[gi-1][0]]||null:null;
@@ -4329,7 +4440,7 @@ function eqTailleSet(nom,n){
   eqProfilEcrire(function(P){ct=eqContrat(P);var T=P.taille&&typeof P.taille==='object'?P.taille:{};
     if(v==null)delete T[nom];else T[nom]={n:v,ct:ct||null};
     if(Object.keys(T).length)P.taille=T;else delete P.taille});
-  var t=v==null?'Retour à la taille de ton compte':'Taille normale '+eqDe(eqNomCompte(nom))+' : '+eqClipU(v,ct)+' · gardée dans Ta stratégie';
+  var t=v==null?'Retour à la taille de ton compte':'Taille normale '+eqDe(eqNomCompte(nom))+' : '+eqClipU(v,ct)+' · gardée dans Mes réglages';
   eqToast(t);eqDire(t);
 }
 function eqTaillePas(nom,d){
@@ -4345,7 +4456,7 @@ function eqArbreChoisir(k,v){
   var t=String(k||'').replace(/^arbre-/,''),n=eqBorne(Math.round(+v),1,4);if(EQ_TYPES.indexOf(t)<0||!isFinite(n))return;
   var P0=eqProfilEff();if(eqArbreNet(P0.arbre)[t]===n)return;
   eqProfilEcrire(function(P){var a=eqArbreNet(P.arbre);a[t]=n;P.arbre=a});
-  var tx='Ton arbre : '+EQ_PH_MIN[t]+' en T'+n+' · gardé dans Ta stratégie';eqToast(tx);eqDire(tx);
+  var tx='Ton arbre : '+EQ_PH_MIN[t]+' en T'+n+' · gardé dans Mes réglages';eqToast(tx);eqDire(tx);
 }
 // Le seuil d'un compte : tapé dans l'unité du marché (ticks pour le pétrole), gardé en unités de prix, au tick près.
 function eqAmpPasDe(mk){return (mk||eqMk()).pas}
@@ -4560,7 +4671,7 @@ function eqEffacerFiche(f,k){
   if(d.rituals[k]===f||d.rituals[k])delete d.rituals[k];
   saveUserData(d);
   EQ.sale=false;EQ.f={v:5,eq:{},accs:(f.accs||[]).slice(),n:{},cpt:{},_neuf:true};
-  EQ.vu=null;EQ.avisEd=false;EQ.hAjout=null;EQ.notes={};EQ.nivOuv=null;EQ.pas=0;EQ.voir=null;EQ.navOn='eq-haut-s';EQ.navLock=null;EQ.hautVu=true;
+  EQ.vu=null;EQ.avisEd=false;EQ.hAjout=null;EQ.notes={};EQ.nivOuv=null;EQ.pas=0;EQ.voir=null;EQ.navOn=null;EQ.navLock=null;EQ.hautVu=true;EQ.finVu=null;
 }
 /* « Refaire mon équation » (choix de l'utilisateur, 16 octobre 2026 : « il faut que je puisse refaire le chemin de l'équation
    du risque ») : tes réglages du jour s'effacent, puis le chemin reprend, une question par écran — ta forme d'abord. Une
@@ -4571,10 +4682,10 @@ async function eqRefaire(){
     if(typeof jdConfirmer!=='function')return;
     // (rien n'a été reporté tant que le plan n'est pas validé)
     var n=f.posee?(f.accs||[]).length:0;
-    var ok=await jdConfirmer({titre:'Refaire ton équation ?',
-      texte:'Tes réglages du jour s’effacent (ta forme, tes niveaux, tes notes, tes réglages par compte et l’avis), puis tu reprends le chemin, une question par écran. Minotor relit le marché pour toi.'
+    var ok=await jdConfirmer({titre:'Repartir de zéro ?',
+      texte:'Tes réglages du jour s’effacent (ta forme, tes niveaux, tes notes, tes réglages par compte et l’avis), puis tu reprends point par point, une question par écran. Minotor relit le marché pour toi.'
         +(n?' Ce qu’elle avait reporté sur '+(n>1?'tes '+n+' comptes':'ton compte')+' s’efface aussi'+(f.poseeDsc?', et la case « Équation du risque » de ta Discipline se décoche.':'.'):''),
-      ok:'Refaire mon équation',annuler:'Annuler',danger:true});
+      ok:'Repartir de zéro',annuler:'Annuler',danger:true});
     if(!ok||!EQ.ouvert||EQ.f!==f||EQ.k!==k)return;
     eqEffacerFiche(f,k);
     eqCalculerAutos();

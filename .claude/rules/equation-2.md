@@ -9,6 +9,10 @@ paths:
 ---
 # L'équation du risque et ses stratégies (partie 2 sur 2)
 
+**Depuis le 7 novembre 2026, la page suit trois étapes (ta forme, ton feu, ton plan compte par compte) : voir la partie 3,
+`equation-3.md`, qui remplace ce qui est dit ici du haut, du sommaire, de la bascule Tableau / Le chemin, de « Refaire mon équation »
+et de la carte d'aide.**
+
 Note déplacée de CLAUDE.md le 26 octobre 2026, telle quelle. Elle se charge seule quand Claude lit ou modifie un fichier de ses chemins.
 
 - **La tête collante** `.eq-tete` : la barre (à gauche **le taureau de Minotor** `.eq-sceau`, comme dans le Mode Trading

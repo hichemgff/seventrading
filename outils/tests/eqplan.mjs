@@ -85,7 +85,7 @@ const ouvrirEq=async()=>{await p.evaluate(()=>ouvrirRituel());await pause(300);a
 await ouvrirEq();
 await p.waitForFunction(()=>EQ.src.marche.e==='ok'&&EQ.src.agenda.e==='ok'&&EQ.auto.clipsize&&EQ.auto.amplitude,null,{timeout:8000}).catch(()=>{});
 
-const tuiles=()=>p.evaluate(()=>{const r=document.querySelector('#eq-haut-s .eq-rps');if(!r)return null;
+const tuiles=()=>p.evaluate(()=>{const r=document.querySelector('#eq-cj-s .eq-rps');if(!r)return null;
   return {att:(r.querySelector('.eq-rps-att')||{}).textContent||'',n:r.querySelectorAll('.eq-rp').length,
     T:Object.fromEntries([...r.querySelectorAll('button.eq-rp')].map(b=>[b.dataset.k,{v:b.querySelector('.eq-rp-v').textContent,s:[...b.querySelectorAll('.eq-rp-s')].map(x=>x.textContent),
       br:[...b.querySelectorAll('.eq-rp-br i')].map(i=>(i.classList.contains('on')?'*':'')+i.textContent).join(','),lab:b.getAttribute('aria-label'),go:(b.querySelector('.eq-rp-go')||{}).textContent||''}]))}});
@@ -99,61 +99,66 @@ const vif=async()=>{await pause(80);return p.evaluate(()=>(document.getElementBy
 const cpt=(nom,id)=>p.evaluate(([nom,id])=>{const c=EQ.f.cpt&&EQ.f.cpt[nom];return c&&c[id]?JSON.parse(JSON.stringify(c[id])):null},[nom,id]);
 
 // ══════════ 1. L'arrivée : le haut répond, les comptes visés d'office, rien d'écrit ══════════
-const a0=await p.evaluate(()=>{const h=document.getElementById('eq-haut-s'),m=[...document.querySelector('#eq .eq-main').children].map(e=>e.id||e.className.split(' ')[0]);
-  return {sur:h.querySelector('.eq-sur').textContent,lab:h.getAttribute('aria-label'),go:(h.querySelector('.eq-go')||{}).textContent||'',hd:(h.querySelector('.eq-hd-t')||{}).textContent||'',
-    ordre:m.join(' > '),accs:EQ.f.accs.slice(),neuf:!!EQ.f._neuf,fiche:!!getUserData().rituals['2026-10-14'],ring:(h.querySelector('.eq-sa')||{style:{}}).style.getPropertyValue('--w'),
-    hbas:!!h.querySelector('.eq-hbas'),puces:h.querySelectorAll('.eq-hpp').length,nav:(document.querySelector('#eq-cj-s')||{getAttribute:()=>''}).getAttribute('data-nav')}});
+// (refonte du 7 novembre 2026 : trois étapes — ta forme, ton feu, ton plan compte par compte — et « Valider mon plan » au bas du plan ;
+// « Comment ça marche » ouvert en tête, une fois)
+const a0=await p.evaluate(()=>{const h=document.getElementById('eq-haut-s'),fin=document.getElementById('eq-fin'),m=[...document.querySelector('#eq .eq-main').children].map(e=>e.id||e.className.split(' ')[0]);
+  return {et:[...document.querySelectorAll('#eq .eq-main .eq-et-h')].map(x=>x.querySelector('.eq-et-n').textContent+' '+x.querySelector('h2').childNodes[1].textContent.trim()).join(' | '),
+    go:(fin&&fin.querySelector('.eq-go')||{}).textContent||'',hd:(fin&&fin.querySelector('.eq-hd-t')||{}).textContent||'',
+    ordre:m.join(' > '),accs:EQ.f.accs.slice(),neuf:!!EQ.f._neuf,fiche:!!getUserData().rituals['2026-10-14'],ring:!!h.querySelector('.eq-sa'),
+    nav:(document.querySelector('#eq-cj-s')||{getAttribute:()=>''}).getAttribute('data-nav')}});
 const ta0=await tuiles();
-ok(a0.sur==='Ton plan du jour'&&a0.lab==='Ton plan du jour'&&a0.ring==='112px'&&!a0.hbas&&!a0.puces,'le haut : « '+a0.sur+' », l’anneau plus petit (112 px), plus de pastilles ni de bande du bas');
-ok(ta0&&ta0.n===4&&/^Avant ta forme : ton plan peut encore se réduire\.$/.test(nb(ta0.att))&&Object.keys(ta0.T).join(',')==='taille,entree,ampl,fen','avant ta forme : les quatre réponses, et « '+(ta0&&nb(ta0.att))+' »');
-ok(/^eq-haut-s > eq-cj-s > eq-vos-bar > eq-vos/.test(a0.ordre.replace(/^eq-jour-m > (eq-defaut > )?/,''))&&a0.nav==='eq-haut-s','l’ordre de la page : le haut, ton plan compte par compte, « Pourquoi ce feu », les voyants ('+a0.ordre.slice(0,90)+')');
-ok(a0.go==='Valider mon plan'&&/^Il ira sur tes 6 comptes et dans ta Discipline\.Choisir mes comptes$/.test(nb(a0.hd)),'« Valider mon plan » ; « '+nb(a0.hd)+' »');
+ok(a0.et==='1 Ta forme | 2 Ton feu | 3 Ton plan, compte par compte'&&!a0.ring,'trois étapes numérotées : '+a0.et+' ; pas de score tant que le feu n’est pas allumé');
+ok(ta0&&ta0.n===4&&/^Avant ta forme : ton plan peut encore se réduire\.$/.test(nb(ta0.att))&&Object.keys(ta0.T).join(',')==='taille,entree,ampl,fen','avant ta forme : les quatre réponses du plan, et « '+(ta0&&nb(ta0.att))+' »');
+ok(/^eq-guide > eq-e1 > eq-haut-s > eq-cj-s > eq-vos-s > eq-avis-s > eq-hist-s$/.test(a0.ordre.replace(/^eq-jour-m > (eq-defaut > )?/,''))&&a0.nav==='eq-cj-s','l’ordre de la page : « Comment ça marche », les trois étapes, « Pourquoi ce feu », l’avis, l’historique ('+a0.ordre.slice(0,110)+')');
+ok(a0.go==='Valider mon plan'&&/^Il ira sur tes 6 comptes et dans ta Discipline\.Choisir mes comptes$/.test(nb(a0.hd)),'au bas du plan : « Valider mon plan » ; « '+nb(a0.hd)+' »');
 ok(a0.accs.join(',')==='MT-APEX,TD-1,TD-2,TD-3,MT-ALPHA,MT-TPT'&&a0.neuf&&!a0.fiche,'la première fois, le plan vise d’office tes six comptes réels ; ouvrir sans rien toucher n’écrit rien');
 await shot('arrivee');
-// Au doigt, dès l'arrivée (avant de valider : « Choisir mes comptes » est là) : chaque commande du haut fait 40 px.
+// Au doigt, dès l'arrivée : chaque commande des étapes fait 40 px.
 if(mobile){
-  const pt0=await p.evaluate(()=>[...document.querySelectorAll('#eq-haut-s button')].filter(b=>b.getClientRects().length&&!b.closest('[hidden]')).map(b=>({c:(b.getAttribute('data-f')||b.className),h:Math.round(b.getBoundingClientRect().height)})).filter(x=>x.h<40));
+  const pt0=await p.evaluate(()=>[...document.querySelectorAll('#eq-e1 button,#eq-haut-s button,#eq-fin button')].filter(b=>b.getClientRects().length&&!b.closest('[hidden]')).map(b=>({c:(b.getAttribute('data-f')||b.className),h:Math.round(b.getBoundingClientRect().height)})).filter(x=>x.h<40));
   ok(!pt0.length,'au doigt, à l’arrivée : chaque commande du haut fait au moins 40 px'+(pt0.length?' : '+pt0.slice(0,5).map(x=>x.c+' '+x.h).join(' | '):''));
 }
 
 // ══════════ 2. Ta forme dite : les réponses du plan ══════════
-await p.click('#eq-haut-s .eq-fq-b.n2');await pause(250);
+await p.click('#eq-e1 .eq-fq-b.n2');await pause(250);
 const ta=await tuiles();
 const T=ta&&ta.T||{};
 ok(ta&&!ta.att&&T.taille&&nb(T.taille.v)==='1 micro au plus'&&nb(T.taille.s[0])==='conseil du jour · 6 comptes · 2 $ le point'&&T.taille.go==='Régler',
   'ta taille : « '+(T.taille&&nb(T.taille.v))+' » — '+(T.taille&&nb(T.taille.s[0])));
-ok(T.entree&&nb(T.entree.v)==='Attends T2 → T4'&&T.entree.br==='T1,*T2,*T3,*T4'&&nb(T.entree.s[0])==='selon le compte · plus tard = plus sûr','ton entrée : « '+(T.entree&&nb(T.entree.v))+' », la piste '+(T.entree&&T.entree.br));
-ok(T.ampl&&nb(T.ampl.v)==='65 → 75 pts'&&nb(T.ampl.s[0])==='le mouvement à attendre avant d’entrer','ton amplitude : « '+(T.ampl&&nb(T.ampl.v))+' »');
-ok(T.fen&&nb(T.fen.v)==='15:30 → 17:30'&&nb(T.fen.s[0])==='selon le compte'&&/^CPI et Core CPI 14:30 · à plat 14:25 → 14:45$/.test(nb(T.fen.s[1]))&&T.fen.go==='Voir','ta fenêtre : « '+(T.fen&&nb(T.fen.v))+' » — '+(T.fen&&nb(T.fen.s.join(' | '))));
+ok(T.entree&&nb(T.entree.v)==='Attends T2 → T4'&&T.entree.br==='T1,*T2,*T3,*T4'&&nb(T.entree.s[0])==='de la 2e à la 4e séquence, selon le compte · plus tard = plus sûr','quand entrer : « '+(T.entree&&nb(T.entree.v))+' », la piste '+(T.entree&&T.entree.br)+' — '+(T.entree&&nb(T.entree.s[0])));
+ok(T.ampl&&nb(T.ampl.v)==='65 → 75 pts'&&nb(T.ampl.s[0])==='ton amplitude : attends-le avant d’entrer','le mouvement à attendre : « '+(T.ampl&&nb(T.ampl.v))+' »');
+ok(T.fen&&nb(T.fen.v)==='15:30 → 17:30'&&nb(T.fen.s[0])==='selon le compte'&&/^CPI et Core CPI 14:30 · à plat 14:25 → 14:45$/.test(nb(T.fen.s[1]))&&T.fen.go==='Voir','tes heures : « '+(T.fen&&nb(T.fen.v))+' » — '+(T.fen&&nb(T.fen.s.join(' | '))));
 ok(Object.values(T).every(x=>/\. (Régler compte par compte|Voir sa fiche)\.$/.test(x.lab))&&/^Ta taille : 1 micro au plus, conseil du jour sur 6 comptes\. Régler compte par compte\.$/.test(nb(T.taille.lab)),'chaque réponse est un bouton qui se dit en entier (« '+nb(T.taille.lab)+' »)');
-// Au clavier, le haut se lit dans l'ordre : les quatre réponses, puis « Valider mon plan », « Choisir mes comptes », « Refaire ».
-await p.focus('#eq-haut-s [data-f="h-haut"]');const tabs=[];for(let i=0;i<7;i++){await p.keyboard.press('Tab');tabs.push(await p.evaluate(()=>document.activeElement.getAttribute('data-f')))}
-ok(tabs.join(',')==='rp-taille,rp-entree,rp-ampl,rp-fen,go,h-rep,refaire','au clavier, le haut dans l’ordre du plan : '+tabs.join(' > '));
+// Au clavier, le plan se lit dans l'ordre : son titre, ton point de départ, tes comptes visés, les quatre réponses ; au bas, « Valider
+// mon plan », « Choisir mes comptes », « Repartir de zéro ».
+await p.focus('#eq-cj-s [data-f="h-eq-fh-cj"]');const tabs=[];for(let i=0;i<6;i++){await p.keyboard.press('Tab');tabs.push(await p.evaluate(()=>document.activeElement.getAttribute('data-f')))}
+await p.focus('#eq-fin [data-f="go"]');for(let i=0;i<2;i++){await p.keyboard.press('Tab');tabs.push(await p.evaluate(()=>document.activeElement.getAttribute('data-f')))}
+ok(tabs.join(',')==='pl-dep,cj-rep,rp-taille,rp-entree,rp-ampl,rp-fen,h-rep,refaire','au clavier, le plan dans l’ordre : '+tabs.join(' > '));
 await shot('forme');
 
 // ══════════ 3. Un clic sur une réponse : le plan, la bonne case ══════════
-await p.click('#eq-haut-s [data-f="rp-taille"]');await pause(300);
+await p.click('#eq-cj-s [data-f="rp-taille"]');await pause(300);
 // (le défilement doux se termine : sous charge, il dure plus que la pause)
 await p.waitForFunction(()=>{const s=document.getElementById('eq-cj-s'),t=document.querySelector('#eq .eq-tete');return s&&t&&Math.abs(s.getBoundingClientRect().top-t.getBoundingClientRect().bottom)<=40},null,{timeout:5000}).catch(()=>{});
 const v3=await p.evaluate(()=>{const s=document.getElementById('eq-cj-s'),t=document.querySelector('#eq .eq-tete'),a=document.activeElement;
   return {f:a&&a.getAttribute('data-f'),dans:!!(a&&a.closest('.eq-pl-r:not(.tous) [data-col="taille"]')),haut:Math.round(s.getBoundingClientRect().top-t.getBoundingClientRect().bottom),nav:EQ.navOn}});
-ok(v3.dans&&v3.f==='pl-cl-0'&&v3.nav==='eq-haut-s'&&v3.haut>=-4&&v3.haut<=40,'« Régler » ta taille : le plan vient sous la barre ('+v3.haut+' px), le focus dans la taille du premier compte ('+v3.f+')');
-await p.click('#eq-haut-s [data-f="rp-entree"]');await pause(400);
+ok(v3.dans&&v3.f==='pl-cl-0'&&v3.nav==='eq-cj-s'&&v3.haut>=-4&&v3.haut<=40,'« Régler » ta taille : le plan vient sous la barre ('+v3.haut+' px), le focus dans la taille du premier compte ('+v3.f+')');
+await p.click('#eq-cj-s [data-f="rp-entree"]');await pause(400);
 ok(await p.evaluate(()=>!!document.activeElement.closest('.eq-pl-r:not(.tous) [data-col="entree"]')),'« Régler » ton entrée : le focus dans l’entrée du premier compte');
 // Au doigt (pointer: coarse), « Régler » ta taille met le focus sur un − / + : le clavier du téléphone ne s'ouvre pas.
 const cdp=await p.context().newCDPSession(p);await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});await pause(200);
-await p.evaluate(()=>{document.getElementById('eq').scrollTop=0});await pause(100);await p.click('#eq-haut-s [data-f="rp-taille"]');await pause(400);
+await p.evaluate(()=>{document.getElementById('eq').scrollTop=0});await pause(100);await p.click('#eq-cj-s [data-f="rp-taille"]');await pause(400);
 const vd=await p.evaluate(()=>({c:matchMedia('(pointer:coarse)').matches,t:document.activeElement.tagName,f:document.activeElement.getAttribute('data-f')}));
 await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:false});await pause(200);
 ok(vd.c&&vd.t==='BUTTON'&&/^pl-cl-0-[mp]$/.test(vd.f||''),'au doigt, « Régler » ta taille : le focus sur un − / + du premier compte ('+vd.f+'), pas dans le champ');
 
 // ══════════ 4. Ton plan, compte par compte ══════════
 const pl=await p.evaluate(()=>{const s=document.getElementById('eq-cj-s'),tab=s.querySelector('.eq-pl-tab');
-  return {h2:s.querySelector('h2').textContent,em:s.querySelector('.eq-fv-h em').textContent,lignes:s.querySelectorAll('.eq-cj-l>.eq-cj-r').length,tous:!!tab.querySelector(':scope>.eq-pl-r.tous'),
+  return {h2:s.querySelector('h2').childNodes[1].textContent.trim(),em:s.querySelector('.eq-et-h h2 em').textContent,lignes:s.querySelectorAll('.eq-cj-l>.eq-cj-r').length,tous:!!tab.querySelector(':scope>.eq-pl-r.tous'),
     tousDans:!!s.querySelector('.eq-cj-l .eq-pl-r.tous'),cases:[...s.querySelectorAll('.eq-cj-l>.eq-cj-r')].every(r=>r.querySelectorAll('.eq-pl-c').length===3&&r.getAttribute('role')==='group'),
     th:[...s.querySelectorAll('.eq-pl-th>span')].map(x=>x.textContent).join('|'),dep:(s.querySelector('[data-f="pl-dep"]')||{}).textContent||'',rep:(s.querySelector('[data-f="cj-rep"]')||{}).textContent||''}});
 ok(pl.h2==='Ton plan, compte par compte'&&nb(pl.em)==='6 comptes'&&pl.lignes===(etroit?4:6)&&pl.tous&&!pl.tousDans&&pl.cases,'« '+pl.h2+' » : '+pl.lignes+' lignes (trois réglages chacune ; quatre au téléphone, puis « 2 autres »), la ligne « Tous tes comptes » hors de la liste');
-ok(pl.th==='Compte|Taille du jour|Entrée (T1 → T4)|Amplitude|Feu'&&/Ton point de départ/.test(pl.dep)&&/Reporter sur 6 comptes/.test(pl.rep),'les colonnes « '+pl.th+' » ; « Ton point de départ » et « Reporter sur 6 comptes »');
+ok(pl.th==='Compte|Taille du jour|Quand entrer (T1 → T4)|Mouvement à attendre|Feu'&&/Ton point de départ/.test(pl.dep)&&/Comptes visés · 6/.test(nb(pl.rep)),'les colonnes « '+pl.th+' » ; « Ton point de départ » et « Comptes visés · 6 »');
 let L0=await ligne('Apex EOD 50K');
 ok(L0&&L0.taille.v==='1'&&L0.entree.att==='Attends T2'&&L0.ampl.v==='65'&&L0.feu==='prudence'&&!L0.taille.cons&&!L0.taille.ret&&/base 2 \(ta discipline\)/i.test(L0.taille.tip)&&/arbre|Ton arbre/i.test(L0.entree.tip)&&/base 60/i.test(nb(L0.ampl.tip))&&/Apex EOD 50K, Challenge/.test(L0.lab),
   'Apex : 1 micro, « Attends T2 », 65 pts, son feu ; le calcul dans la bulle de chaque case (« '+L0.taille.tip.slice(0,70)+'… »), rien d’autre en vue');
@@ -231,7 +236,7 @@ await p.click('#eq-cj-s [data-f="pl-dep"]');await pause(250);
 const d0=await p.evaluate(()=>{const nb=s=>String(s==null?'':s).replace(/[\u00A0\u202F]/g,' ').replace(/\s+/g,' ').trim(),z=document.getElementById('eq-dep'),b=document.querySelector('#eq [data-f="pl-dep"]');
   return {ex:b.getAttribute('aria-expanded'),ctrl:b.getAttribute('aria-controls'),vu:!!z&&!z.hidden,role:z&&z.getAttribute('role'),t:z?nb(z.textContent):'',
     ro:[...z.querySelectorAll('.eq-dep-l.ro')].map(l=>nb(l.textContent)),n:z.querySelectorAll('.eq-dep-l').length,arb:z.querySelectorAll('.eq-arb-p [role="radio"]').length}});
-ok(d0.ex==='true'&&d0.ctrl==='eq-dep'&&d0.vu&&d0.role==='region'&&/Chaque matin, Minotor part de là/.test(d0.t)&&/Gardé dans Ta stratégie/.test(d0.t),'« Ton point de départ » s’ouvre (aria-expanded, région)');
+ok(d0.ex==='true'&&d0.ctrl==='eq-dep'&&d0.vu&&d0.role==='region'&&/Chaque matin, Minotor part de là/.test(d0.t)&&/Gardé dans Mes réglages/.test(d0.t),'« Ton point de départ » s’ouvre (aria-expanded, région)');
 ok(d0.n===6&&d0.ro.length===1&&/^Apex EOD 50K.*2 micros · fixée par ta Discipline$/.test(d0.ro[0])&&d0.arb===12,'une ligne par compte ; Apex en lecture seule (« '+d0.ro[0]+' ») ; l’arbre de trois types (12 choix)');
 const de6=await p.evaluate(()=>({dep:[...document.querySelectorAll('#eq-dep [data-k="dep"]')].map(i=>i.getAttribute('aria-label')).find(l=>/Alpha/.test(l))||'',pl:document.querySelector('#eq-cj-s [data-f="pl-cl-0"]').getAttribute('aria-label')}));
 ok(de6.dep==='Taille normale d’Alpha Zero 50K, en micros'&&de6.pl==='Taille du jour d’Apex EOD 50K, en micros','« d’ » devant une voyelle : « '+de6.dep+' », « '+de6.pl+' »');
@@ -244,7 +249,7 @@ await p.click('#eq-dep [data-f="dep-tn-1-p"]');await pause(250);
 let P1=await p.evaluate(()=>JSON.parse(JSON.stringify(getUserData().eqProfil.taille||null)));
 let td1=await p.evaluate(()=>({nb:0,c:EQ.auto.clipsize.cpt['TD-1'].conseil,b:EQ.auto.clipsize.cpt['TD-1'].base,src:EQ.ctx.infos.find(i=>i.nom==='TD-1').baseSrc,
   l:document.querySelectorAll('#eq-dep .eq-dep-l')[1].textContent.replace(/\s+/g,' '),toast:document.getElementById('eq-toast').textContent}));
-ok(P1&&JSON.stringify(P1['TD-1'])==='{"n":3,"ct":"micro"}'&&td1.b===3&&td1.src==='Ta stratégie'&&td1.c===1&&/réglée ici/.test(td1.l)&&/Taille normale de Tradeday 50K #1 : 3 micros · gardée dans Ta stratégie/.test(td1.toast),
+ok(P1&&JSON.stringify(P1['TD-1'])==='{"n":3,"ct":"micro"}'&&td1.b===3&&td1.src==='Ta stratégie'&&td1.c===1&&/réglée ici/.test(td1.l)&&/Taille normale de Tradeday 50K #1 : 3 micros · gardée dans Mes réglages/.test(td1.toast),
   '+ sur un Tradeday : eqProfil.taille = '+JSON.stringify(P1&&P1['TD-1'])+', sa base 3 (« réglée ici »), son conseil en prudence : 1 micro');
 await p.click('#eq-dep [data-f="dep-tn-1-p"]');await pause(250);
 td1=await p.evaluate(()=>({c:EQ.auto.clipsize.cpt['TD-1'].conseil,n:getUserData().eqProfil.taille['TD-1'].n}));
@@ -269,22 +274,23 @@ ok(ar2.f==='dep-arb-challenge-1'&&ar2.a===2&&await p.evaluate(()=>getUserData().
 await shot('depart');
 await p.click('#eq-cj-s [data-f="pl-dep"]');await pause(150);
 
-// ══════════ 7. La carte d'aide, une seule fois ══════════
-const ai=await p.evaluate(()=>({vu:!!document.querySelector('#eq-cj-s .eq-pl-aide'),t:(document.querySelector('#eq-cj-s .eq-pl-aide')||{}).textContent||'',role:(document.querySelector('#eq-cj-s .eq-pl-aide')||{getAttribute:()=>''}).getAttribute('role')}));
-ok(ai.vu&&ai.role==='note'&&/Ton plan est prêt\./.test(ai.t)&&/point de départ/.test(ai.t),'la carte « Ton plan est prêt » (rôle note)');
-await p.click('#eq-cj-s [data-f="pl-aide"]');await pause(200);
-const ai2=await p.evaluate(()=>({vu:!!document.querySelector('#eq-cj-s .eq-pl-aide'),g:getUserData().eqProfil.guide,f:document.activeElement&&document.activeElement.id}));
-ok(!ai2.vu&&ai2.g>0&&ai2.f==='eq-fh-cj','« Compris » : eqProfil.guide écrit, la carte s’en va, le focus sur le titre du plan');
+// ══════════ 7. « Comment ça marche », une seule fois (il remplace la carte d'aide du plan, 7 novembre 2026) ══════════
+const ai=await p.evaluate(()=>({vu:!!document.getElementById('eq-guide'),pl:!!document.querySelector('#eq-cj-s .eq-pl-aide'),t:(document.getElementById('eq-guide')||{}).textContent||''}));
+ok(ai.vu&&!ai.pl&&/Comment ça marche/.test(ai.t)&&/Valide ton plan/.test(ai.t),'« Comment ça marche » en tête, plus de carte d’aide dans le plan');
+await p.click('#eq [data-f="guide-ok"]');await pause(200);
+const ai2=await p.evaluate(()=>({vu:!!document.getElementById('eq-guide'),g:getUserData().eqProfil.aide,f:document.activeElement&&document.activeElement.getAttribute('data-f')}));
+ok(!ai2.vu&&ai2.g>0&&ai2.f==='h-eq-et1-h','« Compris » : eqProfil.aide écrit, l’explication s’en va, le focus sur la première étape');
 
 // ══════════ 8. « Pourquoi ce feu » : la bande au-dessus des voyants ══════════
-const vb=await p.evaluate(()=>{const b=document.getElementById('eq-vos-bar');return {t:nb0(b.querySelector('.eq-vos-t').textContent),info:!!b.querySelector('[data-f="h-info"][aria-controls="eq-regle"]'),
+const vb=await p.evaluate(()=>{const b=document.getElementById('eq-vos-bar');return {t:[...b.querySelectorAll('.eq-vos-t>h2,.eq-vos-t>span')].map(x=>x.textContent).concat([...b.querySelectorAll('.eq-vos-leg>span')].map(x=>x.lastChild.textContent)).join(' | '),info:!!b.querySelector('[data-f="h-info"][aria-controls="eq-regle"]'),
   srcs:b.querySelectorAll('.eq-src').length,regle:!!b.querySelector('#eq-regle[hidden]'),stp:!!b.querySelector('.eq-stp'),avant:b.nextElementSibling&&b.nextElementSibling.className};
   function nb0(s){return String(s).replace(/\s+/g,' ').trim()}});
-ok(vb.t==='Pourquoi ce feu Un clic sur un voyant ouvre sa fiche.'&&vb.info&&vb.srcs===5&&vb.regle&&vb.stp&&vb.avant==='eq-vos','« Pourquoi ce feu » : la stratégie, « Comment c’est noté » (replié), les cinq sources, juste au-dessus des voyants');
+ok(vb.t==='Pourquoi ce feu | Les points que Minotor a lus. Un clic ouvre la fiche d’un point. | pour toi | à surveiller | contre toi | hors de la note'&&vb.info&&vb.srcs===5&&vb.regle&&vb.stp&&vb.avant==='eq-vos',
+  '« Pourquoi ce feu » : la légende des pastilles, la stratégie, « Comment c’est noté » (replié), les cinq sources, juste au-dessus des voyants ('+vb.t+')');
 
 // ══════════ 9. Valider mon plan : ce qui est affiché est ce qui part ══════════
 await p.evaluate(()=>{document.getElementById('eq').scrollTop=0});await pause(100);
-await p.click('#eq-haut-s .eq-go');await pause(300);
+await p.click('#eq-fin .eq-go');await pause(300);
 const vp=await p.evaluate(()=>{const d=getUserData(),A=d.accounts,k='2026-10-14',j=n=>{const a=A[n],pd=a[a.phase];return (pd.days.find(x=>x.date===k)||{}).risk||null};
   return {n:['MT-APEX','TD-1','TD-2','TD-3','MT-ALPHA','MT-TPT'].filter(j).length,toast:document.getElementById('eq-toast').textContent,etat:nb0((document.querySelector('#eq .eq-posee')||{}).textContent||''),accs:d.rituals[k].accs.length};
   function nb0(s){return String(s).replace(/\s+/g,' ').trim()}});
@@ -329,26 +335,26 @@ const vo=await p.evaluate(()=>({jour:(document.querySelector('#eq-vo-jour .eq-vo
 ok(/^\+\$273 en moyenne · −1 : CPI$/.test(nb(vo.jour))&&/^marché (directionnel|en rotation|mixte)$/.test(vo.ret),'les petites lignes : Jour « '+nb(vo.jour)+' », Retracement « '+vo.ret+' »');
 
 // ══════════ 13. Rien de natif ni qui déborde ; les cibles au doigt ══════════
-const deb=await p.evaluate(()=>{const out=[];document.querySelectorAll('#eq-haut-s *,#eq-cj-s *').forEach(e=>{const r=e.getBoundingClientRect();if(!r.width||e.closest('[hidden]'))return;
-    const b=e.closest('.eq-rp,.eq-pl-r,.eq-dep,.eq-pl-tab,.eq-haut');if(!b||b===e)return;const q=b.getBoundingClientRect();if(r.right>q.right+1||r.left<q.left-1)out.push((e.className&&e.className.baseVal!=null?e.className.baseVal:e.className)||e.tagName)});
+const deb=await p.evaluate(()=>{const out=[];document.querySelectorAll('#eq-e1 *,#eq-haut-s *,#eq-cj-s *').forEach(e=>{const r=e.getBoundingClientRect();if(!r.width||e.closest('[hidden]'))return;
+    const b=e.closest('.eq-rp,.eq-pl-r,.eq-dep,.eq-pl-tab,.eq-jq-c,.eq-et');if(!b||b===e)return;const q=b.getBoundingClientRect();if(r.right>q.right+1||r.left<q.left-1)out.push((e.className&&e.className.baseVal!=null?e.className.baseVal:e.className)||e.tagName)});
   const m=document.getElementById('eq');if(m.scrollWidth>m.clientWidth+1)out.push('défilement horizontal');return [...new Set(out)].slice(0,6)});
-ok(!deb.length,'rien ne déborde du haut ni du plan'+(deb.length?' : '+deb.join(', '):''));
+ok(!deb.length,'rien ne déborde des trois étapes'+(deb.length?' : '+deb.join(', '):''));
 ok(await p.evaluate(()=>!document.querySelectorAll('#eq [title]').length&&!document.querySelectorAll('#eq select').length&&!document.querySelectorAll('#eq input[type=checkbox]').length),'ni title, ni menu natif, ni case native');
 if(mobile){
-  const petits=await p.evaluate(()=>[...document.querySelectorAll('#eq-haut-s button,#eq-cj-s button,#eq-cj-s input')].filter(b=>b.getClientRects().length&&!b.closest('[hidden]')).map(b=>({c:(b.getAttribute('data-f')||b.className),h:Math.round(b.getBoundingClientRect().height)})).filter(x=>x.h<40));
-  ok(!petits.length,'au doigt : chaque commande du haut et du plan fait au moins 40 px'+(petits.length?' : '+petits.slice(0,5).map(x=>x.c+' '+x.h).join(' | '):''));
-  // « Ton point de départ » et « Reporter sur N comptes » se lisent en entier (ni coupés, ni sur deux lignes).
+  const petits=await p.evaluate(()=>[...document.querySelectorAll('#eq-e1 button,#eq-haut-s button,#eq-cj-s button,#eq-cj-s input')].filter(b=>b.getClientRects().length&&!b.closest('[hidden]')).map(b=>({c:(b.getAttribute('data-f')||b.className),h:Math.round(b.getBoundingClientRect().height)})).filter(x=>x.h<40));
+  ok(!petits.length,'au doigt : chaque commande des trois étapes fait au moins 40 px'+(petits.length?' : '+petits.slice(0,5).map(x=>x.c+' '+x.h).join(' | '):''));
+  // « Ton point de départ » et « Comptes visés · N » se lisent en entier (ni coupés, ni sur deux lignes).
   const act=await p.evaluate(()=>[...document.querySelectorAll('#eq-cj-s .eq-pl-act>button>span')].map(s=>({t:s.textContent,coupe:s.scrollWidth>s.clientWidth+1,h:Math.round(s.getBoundingClientRect().height)})));
   ok(act.length===2&&act.every(x=>!x.coupe&&x.h<=22),'au téléphone, « Ton point de départ » et « '+(act[1]&&act[1].t)+' » en entier'+(act.some(x=>x.coupe||x.h>22)?' : '+JSON.stringify(act):''));
   // Un + ne fait rien sauter sous le doigt : ↺ garde sa place dans la ligne Tous, qui ne grandit pas (ni à l'aller, ni au retour).
   const pos=f=>p.evaluate(f=>{const b=document.querySelector('#eq [data-f="'+f+'"]'),e=document.getElementById('eq'),r=b.getBoundingClientRect();
-    return {x:Math.round(r.left),y:Math.round(r.top+e.scrollTop),tous:Math.round(document.querySelector('#eq-cj-s .eq-pl-r.tous').getBoundingClientRect().height)}},f);
+    return {x:Math.round(r.left),y:Math.round(r.top),tous:Math.round(document.querySelector('#eq-cj-s .eq-pl-r.tous').getBoundingClientRect().height)}},f);
   const meme=(a,b)=>a.x===b.x&&a.y===b.y&&a.tous===b.tous;
   await p.evaluate(()=>document.querySelector('#eq [data-f="pl-cl-0-p"]').scrollIntoView({block:'center'}));await pause(150);
   const j0=await pos('pl-cl-0-p');await p.click('#eq [data-f="pl-cl-0-p"]');await pause(200);const j1=await pos('pl-cl-0-p');
   const k0=await pos('pl-br-0-p');await p.click('#eq [data-f="pl-br-0-p"]');await pause(200);const k1=await pos('pl-br-0-p');
   await p.click('#eq [data-f="pl-br-0-r"]');await pause(200);await p.click('#eq [data-f="pl-cl-0-r"]');await pause(200);const j2=await pos('pl-cl-0-p');
-  ok(meme(j0,j1)&&meme(k0,k1)&&meme(j0,j2),'au téléphone, un + sur la taille ou l’entrée d’Apex ne fait rien sauter (son + et la ligne Tous immobiles : '+[j0,j1,j2].map(o=>o.y+'/'+o.tous).join(' → ')+'), ↺ non plus');
+  ok(meme(j0,j1)&&meme(k0,k1)&&meme(j0,j2),'au téléphone, un + sur la taille ou l’entrée d’Apex ne fait rien sauter sous le doigt, même quand ce qui joue aujourd’hui change plus haut (son + à la même place de l’écran et la ligne Tous immobiles : '+[j0,j1,j2].map(o=>o.y+'/'+o.tous).join(' → ')+'), ↺ non plus');
 }
 if(carte){const cc=await p.evaluate(()=>{const r=document.querySelector('#eq-cj-s .eq-cj-l>.eq-cj-r'),l=r.querySelector('.eq-pl-l');return {th:getComputedStyle(document.querySelector('#eq .eq-pl-th')).display,l:l&&getComputedStyle(l).display}});
   ok(cc.th==='none'&&cc.l!=='none','sous 1 100 px : le plan en cartes, chaque réglage dit son nom');
@@ -361,7 +367,7 @@ await p.evaluate(()=>{const s=document.getElementById('eq-cj-s');s.scrollIntoVie
 
 // Un autre jour, le plan ne dit pas « aujourd’hui » : demain (« ne valent que pour demain »), vendredi 16 (« ce jour-là »).
 const autreJour=async n=>{await p.evaluate(n=>eqAller(eqDecale(eqAuj(),n)),n);await pause(300);await p.clock.runFor(1500);await pause(300);
-  return p.evaluate(()=>{EQ.depOuv=true;eqRendre();return {fen:[...document.querySelectorAll('#eq-haut-s [data-f="rp-fen"] .eq-rp-s')].map(x=>x.textContent).join(' | '),dep:(document.querySelector('#eq-dep .eq-dep-t')||{}).textContent||''}})};
+  return p.evaluate(()=>{EQ.depOuv=true;eqRendre();return {fen:[...document.querySelectorAll('#eq-cj-s [data-f="rp-fen"] .eq-rp-s')].map(x=>x.textContent).join(' | '),dep:(document.querySelector('#eq-dep .eq-dep-t')||{}).textContent||''}})};
 const dj1=await autreJour(1),dj2=await autreJour(2);
 await p.evaluate(()=>{EQ.depOuv=false;eqAller(eqAuj())});await pause(300);await p.clock.runFor(1500);await pause(300);
 ok(/ne valent que pour demain\./.test(dj1.dep)&&/pas d’annonce forte ce jour-là/.test(dj2.fen)&&/ne valent que pour ce jour-là\./.test(dj2.dep)&&!/aujourd’hui/.test(dj1.fen+dj1.dep+dj2.fen+dj2.dep),
@@ -370,7 +376,7 @@ ok(/ne valent que pour demain\./.test(dj1.dep)&&/pas d’annonce forte ce jour-l
 // ══════════ 14. Le mouvement réduit ══════════
 await p.emulateMedia({reducedMotion:'reduce'});await pause(100);
 await p.evaluate(()=>{document.getElementById('eq').scrollTop=0});
-await p.click('#eq-haut-s [data-f="rp-ampl"]');await pause(150);
+await p.click('#eq-cj-s [data-f="rp-ampl"]');await pause(150);
 ok(await p.evaluate(()=>!document.querySelector('#eq-cj-s[class*="eq-pl-flash"]')&&getComputedStyle(document.querySelector('#eq .eq-rp')).transitionDuration.split(',').every(x=>parseFloat(x)===0)),'mouvement réduit : ni éclat de colonne ni transition');
 await p.emulateMedia({reducedMotion:'no-preference'});
 
@@ -395,7 +401,7 @@ ok(await p.evaluate(()=>!document.getElementById('eq').classList.contains('on')&
 await ouvrirEq();
 await p.click('#eq-cfg .eq-cfg-passer');await pause(300);await p.clock.runFor(300);await pause(200);
 ok(await p.evaluate(()=>{const P=getUserData().eqProfil;return P&&P.passe===true&&!document.getElementById('eq-cfg')}),'« Commencer avec la stratégie conseillée » : la stratégie conseillée, passée');
-ok(await p.evaluate(()=>!!document.querySelector('#eq-cj-s .eq-pl-aide')),'puis la carte d’aide du plan, une fois');
+ok(await p.evaluate(()=>!!document.getElementById('eq-guide')),'puis « Comment ça marche », une fois');
 await p.evaluate(()=>fermerRituel());await pause(150);
 
 // ══════════ 16. Beaucoup de comptes ══════════

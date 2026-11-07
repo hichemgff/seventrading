@@ -186,7 +186,7 @@ ok(E.st==='silver'&&E.ver>=5&&!E.br&&!E.dyn&&!E.mat&&E.r.every(Boolean)&&E.compt
 ok(E.A.ret&&E.A.ret[0]===1&&E.A.ret[1]===2&&E.ret==='n1'&&E.A.vol[0]===2&&E.vol==='n2'&&E.regime==='ideale','les niveaux remis dans son ordre : « Net » (le retracement du jour) devient « à surveiller », « Idéale » reste pour toi ; le régime lit la lecture d’origine');
 ok(E.car==='i'&&E.pos&&E.pos!=='i'&&E.lock==='e-sb1,e-sb2,e-sb3'&&E.conseil===''&&E.indic==='carnet'&&E.notes==='amplitude,retracement,jour,heure,volatilite,clipsize,position,macro','la tendance en indication, où on se situe notée ('+E.notes+')');
 ok(/16:00 → 17:00/.test(E.heure),'l’heure : sa fenêtre de New York, à Paris ('+E.heure+')');
-ok(E.stp&&/Silver Bullet/.test(E.stp.t)&&!E.stp.dis&&/ICT Silver Bullet/.test(E.strB),'la pastille du haut et « Ta stratégie » la nomment');
+ok(E.stp&&/Silver Bullet/.test(E.stp.t)&&!E.stp.dis&&/ICT Silver Bullet/.test(E.strB),'la pastille du haut et « Mes réglages » la nomment');
 if(mobile)ok(await p.evaluate(()=>document.querySelector('#eq .eq-stp').getBoundingClientRect().height>=39.5),'au doigt, la pastille de la stratégie fait 40 px');
 await shot('3_eq_silver');
 // La famille d'une seule tuile garde son titre sur une ligne.
@@ -218,7 +218,7 @@ ok(C1&&C1.n===3&&C1.noms==='Liquidité prise|Déplacement et FVG|Dans la fenêtr
 await p.keyboard.press('Escape');await pause(300);
 
 // ══════════ 6. L'avis, poser, le report ══════════
-await clic('#eq [data-f="fq-2"]',400);
+await clic('#eq [data-f="fq-et-2"]',400);
 const AV=await p.evaluate(()=>eqAvisPropose());
 ok(/Ta stratégie : ICT Silver Bullet\./.test(AV)&&/Liquidité prise, déplacement et FVG et dans la fenêtre à chaque entrée, sinon pas d’entrée\./.test(AV)&&!/branche|attends T/i.test(AV),
   'l’avis nomme ta stratégie et rappelle ses règles (les sigles gardés : « FVG »), sans branche');
@@ -255,7 +255,7 @@ const P8=await p.evaluate(()=>({prog:[...document.querySelectorAll('#eq-cfg .eq-
 ok(/Arbre/.test(P8.prog)&&P8.heures==='ouverture'&&P8.amp===60&&P8.ann==='reduis','l’origine reprend ses réglages conseillés (l’ouverture, 60 pts, je réduis) et la question de l’arbre revient');
 await clic('#eq-cfg .eq-cfg-go',350);
 const r8=await p.evaluate(()=>({h:document.querySelector('#eq-cfg-h').textContent,t:[...document.querySelectorAll('#eq-cfg [data-f^="rec-"]')].map(b=>b.dataset.f).join(',')}));
-ok(r8.h==='Ta stratégie'&&r8.t==='rec-strategie,rec-marche,rec-amplitude,rec-heures,rec-arbre,rec-annonces','retour au récapitulatif : six réponses, l’arbre revenu ('+r8.t+')');
+ok(r8.h==='Tes réglages'&&r8.t==='rec-strategie,rec-marche,rec-amplitude,rec-heures,rec-arbre,rec-annonces','retour au récapitulatif : six réponses, l’arbre revenu ('+r8.t+')');
 await clic('#eq-cfg .eq-cfg-go',600);await p.clock.runFor(400);await pause(300);
 E=await V();
 const F8=await p.evaluate(()=>{const f=getUserData().rituals['2026-10-12'];return {st:f.st.id,e1:f.eq['e-sb1'],strat:getUserData().eqProfil.strat}});
@@ -317,7 +317,7 @@ ok(K.S.entree.length===4&&K.S.entree[3].nom==='Volume au-dessus de la moyenne','
 await clic('#eq-cfg .eq-cfg-go',400);
 const F9=await p.evaluate(()=>({cree:!!(EQ.cfg&&EQ.cfg.cree),h:document.querySelector('#eq-cfg-h').textContent,t:[...document.querySelectorAll('#eq-cfg [data-f^="rec-"]')].map(b=>b.dataset.f).join(','),
   txt:document.querySelector('#eq-cfg .eq-cfg-main').textContent,persos:EQ.cfg.persos.length,strat:EQ.cfg.P.strat,arbre:!!EQ.cfg.P.arbre,mod:EQ.cfg.mod,d:getUserData().eqStrategies}));
-ok(!F9.cree&&F9.h==='Ta stratégie'&&/rec-arbre/.test(F9.t)&&/Ma cassure de 15:30/.test(F9.txt)&&F9.persos===1&&/^p/.test(F9.strat)&&F9.arbre&&F9.mod==null&&F9.d===undefined,
+ok(!F9.cree&&F9.h==='Tes réglages'&&/rec-arbre/.test(F9.t)&&/Ma cassure de 15:30/.test(F9.txt)&&F9.persos===1&&/^p/.test(F9.strat)&&F9.arbre&&F9.mod==null&&F9.d===undefined,
   '« Utiliser cette stratégie » : retour au récapitulatif (ouvert par « Modifier »), elle est choisie, l’arbre en question ; rien d’écrit avant « Enregistrer »');
 await shot('8_recap');
 await clic('#eq-cfg .eq-cfg-go',600);await p.clock.runFor(400);await pause(300);

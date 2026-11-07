@@ -62,7 +62,7 @@ EQ_ICO.corbeille='<path d="M5 7h14M10 7V5h4v2M6.5 7l1 12.5h9l1-12.5"/>';
    matelas, celles de l'équation d'origine). conseil : {heures, annonces, amp (× l'amplitude conseillée du marché)}.
    Des faits vérifiables seulement (l'origine), et une méthode décrite, jamais un conseil d'achat ou de vente. */
 var EQ_STRATS=[
-  {id:'minotor',nom:'Contrarien Minotor',court:'Contrarien',style:'contrarien',origine:'La stratégie d’origine de l’équation',
+  {id:'minotor',nom:'Contrarien Minotor',court:'Contrarien',style:'contrarien',origine:'La stratégie d’origine de Minotor',
     dit:'Tu entres à contre-courant, après une ou plusieurs séquences amplitude → dynamique → matelas : plus tard l’entrée, plus elle est sûre.',
     etapes:['Le marché fait un mouvement d’au moins ton seuil d’amplitude.','Le mouvement est rapide : la dynamique est là.','Le vendeur corrige et forme le matelas.','Tu entres en contrarien à la branche de ton arbre (T1 à T4).'],
     aime:'Un marché qui va et vient : des retours nets, une volatilité normale, le prix près d’un niveau.',
@@ -169,7 +169,7 @@ var EQ_ST_SUGG=[
   ['Bougie de confirmation clôturée','Une bougie clôturée confirme le signal ; une mèche ne suffit pas.'],
   ['Dans le sens de la tendance du jour','Pas d’entrée contre la tendance de la séance.'],
   ['Pas d’entrée juste avant une annonce','Rien dans les minutes qui précèdent une annonce à fort impact.'],
-  ['Taille du plan respectée','La taille de l’équation, jamais plus.']
+  ['Taille du plan respectée','La taille de ton plan, jamais plus.']
 ];
 
 /* ══════════ Le moteur ══════════ */
@@ -326,7 +326,7 @@ function eqStDetailHTML(st,P){
   return '<div class="eq-std-h"><span class="eq-std-i" aria-hidden="true">'+eqStIco(st)+'</span><div><b>'+eqE(st.nom)+'</b><small>'+eqE(eqStStyleNom(st)+(st.origine?' · '+st.origine:''))+'</small></div></div>'
     +(st.dit?'<p class="eq-std-dit">'+eqE(st.dit)+'</p>':'')
     +(st.etapes&&st.etapes.length?'<div class="eq-std-s"><h4>Comment elle marche</h4><ol class="eq-std-et">'+st.etapes.map(function(t){return '<li>'+eqE(t)+'</li>'}).join('')+'</ol></div>':'')
-    +'<div class="eq-std-s"><h4>Ce que l’équation regarde</h4><ul class="eq-std-p">'+lignes+'</ul>'
+    +'<div class="eq-std-s"><h4>Ce que Minotor regarde</h4><ul class="eq-std-p">'+lignes+'</ul>'
       +'<p class="eq-std-n">Toujours notés : ton jour, tes heures, ta taille. Ta forme passe avant le feu.</p></div>'
     +'<div class="eq-std-s"><h4>À chaque entrée</h4>'+(regles.length?'<ul class="eq-std-rg">'+regles.map(function(r){return '<li><span aria-hidden="true">'+eqIco('cadenas')+'</span><div><b>'+eqE(r.nom)+'</b>'+(r.dit?'<small>'+eqE(r.dit)+'</small>':'')+'</div></li>'}).join('')+'</ul>':'<p class="eq-std-n">Aucune règle d’entrée.</p>')+'</div>'
     +'<div class="eq-std-s"><h4>Ses réglages conseillés</h4><ul class="eq-std-c">'+reg.map(function(x){return '<li><span aria-hidden="true">'+eqIco(x[0])+'</span><em>'+eqE(x[1])+'</em><b>'+eqE(x[2])+'</b></li>'}).join('')+'</ul>'
@@ -392,7 +392,7 @@ function eqStModifier(id){
 async function eqStSupprimer(id){
   var c=EQ.cfg;if(!c||EQ._stEnCours)return;var st=(c.persos||[]).find(function(s){return s.id===id});if(!st)return;
   var ok=true;
-  if(typeof jdConfirmer==='function'){EQ._stEnCours=1;try{ok=await jdConfirmer({titre:'Supprimer « '+st.nom+' » ?',texte:'Tes équations passées gardent son nom et ses réglages. Rien n’est retiré avant « Enregistrer ma stratégie ».',ok:'Supprimer',annuler:'Garder',danger:true})}finally{EQ._stEnCours=0}}
+  if(typeof jdConfirmer==='function'){EQ._stEnCours=1;try{ok=await jdConfirmer({titre:'Supprimer « '+st.nom+' » ?',texte:'Tes plans passés gardent son nom et ses réglages. Rien n’est retiré avant « Enregistrer ma stratégie ».',ok:'Supprimer',annuler:'Garder',danger:true})}finally{EQ._stEnCours=0}}
   if(!ok||!EQ.cfg)return;
   c.persos=c.persos.filter(function(s){return s.id!==id});
   if((c.P.strat||'minotor')===id)eqStChoisir('minotor');else eqCfgMaj();
@@ -499,7 +499,7 @@ function eqStCrMarche(x){
           +'<button type="button" class="eq-rond" data-f="cr-o-'+id+'-'+c+'-d" onclick="eqStCrOrdre(\''+id+'\','+c+',1)" aria-label="'+eqE('Descendre « '+L[c]+' »')+'"'+(j===2?' disabled':'')+'>'+eqIco('descendre')+'</button></span></li>'}).join('')+'</ol>'}
     else if(r==='note')ordre='<p class="eq-cr-a">'+eqE('Plus il y a de grands mouvements, mieux c’est : franche pour toi, insuffisante contre toi.')+'</p>';
     return '<li class="eq-cr-p r-'+r+'"><div class="eq-cr-ph"><span class="eq-std-pi" style="--eq-c:'+F.c+'" aria-hidden="true">'+eqIco((EQ_META[id]||{}).i||'cible')+'</span>'
-      +'<div><b>'+eqE(EQ_ST_NOMS[id])+'</b><small>'+eqE(r==='indic'?'Lue et montrée, sans compter dans la note.':r==='off'?'L’équation ne la regarde pas.':'Elle compte dans la note : range ses lectures.')+'</small></div>'
+      +'<div><b>'+eqE(EQ_ST_NOMS[id])+'</b><small>'+eqE(r==='indic'?'Lue et montrée, sans compter dans la note.':r==='off'?'Minotor ne la regarde pas.':'Elle compte dans la note : range ses lectures.')+'</small></div>'
       +'<div class="eq-cr-seg" role="radiogroup" aria-label="'+eqE(EQ_ST_NOMS[id]+' : notée, indication ou ignorée')+'">'+roles+'</div></div>'+ordre+'</li>'}).join('')+'</ul>'
     +'<p class="eq-cfg-n">'+eqIco('info')+'Toujours notés : ton jour, tes heures, ta taille (le clip size). Ta forme passe avant le feu.</p></div>';
 }
@@ -521,7 +521,7 @@ function eqStCrEntreeHTML(x){
 }
 var EQ_ST_CR_DIT={
   idee:'Donne-lui un nom et pars d’une stratégie proche : tu ajustes ensuite ce qu’elle attend du marché et tes règles d’entrée.',
-  marche:'Pour chaque lecture de l’équation : notée, une simple indication, ou ignorée. Notée, range ses trois lectures, de la meilleure à la pire pour ta stratégie.',
+  marche:'Pour chaque lecture de Minotor : notée, une simple indication, ou ignorée. Notée, range ses trois lectures, de la meilleure à la pire pour ta stratégie.',
   entree:'Tes règles non négociables : sans elles, pas d’entrée. Elles ne comptent pas de points ; chacune peut rejoindre ta Discipline.'
 };
 function eqStCreerHTML(){

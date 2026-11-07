@@ -90,7 +90,7 @@ ok(V.sans===null,'sans équation ce jour-là : rien à comparer');
 // 3. L'équation : « Tes comptes aujourd'hui »
 await p.evaluate(()=>ouvrirRituel());await p.waitForTimeout(1200);
 const Q=await p.evaluate(()=>{const s=document.getElementById('eq-cj-s');if(!s)return null;
-  return {tete:s.querySelector('.eq-fv-h em').innerText.replace(/\s+/g,' '),
+  return {tete:s.querySelector('.eq-et-h h2 em').innerText.replace(/\s+/g,' '),
     lignes:[...s.querySelectorAll('.eq-cj-r')].map(r=>({nom:r.querySelector('.eq-cj-n b').innerText,pr:r.querySelector('.eq-pr')?r.querySelector('.eq-pr').className.replace('eq-pr','').trim()+' · '+r.querySelector('.eq-pr').innerText.replace(/\s+/g,' ').trim():''})),
     tips:[...s.querySelectorAll('.eq-pr-i')].every(e=>e.getAttribute('data-tip')&&e.tabIndex===0),
     deborde:[...s.querySelectorAll('.eq-pr')].some(e=>e.scrollWidth>e.clientWidth+1||e.getBoundingClientRect().right>innerWidth+1)}});

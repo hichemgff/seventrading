@@ -130,7 +130,7 @@ note : `outils/<zone>/**` et les tests de la zone).
 | `comparateur`, `-2` | le comparateur de prop firms, ses données, guides, correctifs Firestore, marchés, popularité |
 | `propfirms-cycles` | logos des firmes, création d'un compte depuis le comparateur, Cycles, Réinvestir |
 | `trading`, `-2`, `-3`, `-4`, `trading-cartes` | le Mode Trading, l'assistant, les news expliquées (le sens mesuré, les red teams), la bibliothèque, les fonctions `api/` du marché ; la carte thermique (le Nasdaq 100 et six autres marchés, les logos des entreprises) |
-| `equation`, `-2` | l'équation du risque et ses stratégies |
+| `equation`, `-2`, `-3` | Ma stratégie (l'équation du risque) et ses stratégies ; la refonte en trois étapes du 7 novembre 2026 (`-3`) |
 | `tradovate`, `-2` | la synchro Tradovate (extension), séances vérifiées, nouveau compte, payout détecté, horloge, voix, direct |
 | `compta` | la comptabilité, le centre d'ajout, la lecture des captures (OCR), le bilan |
 | `stats`, `stats-marche` | les Statistiques (une seule page, l'argent réel) ; « Le marché » et le marché lu pour ta stratégie |

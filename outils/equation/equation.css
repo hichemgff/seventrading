@@ -85,19 +85,13 @@ html.eq-actif,html.eq-actif body{overflow:hidden!important}
 /* Les actions gardent leur ligne : la colonne de droite prend leur largeur (la marque, à gauche, se coupe la première) —
    avant, « Stratégie par défaut » débordait sur la journée et « Pas à pas » s'écrivait sur trois lignes. */
 #eq .eq-act>*{flex:0 0 auto}
-#eq .eq-rail button,#eq .eq-strat-b,.eq-defaut{white-space:nowrap}
+#eq .eq-aide-b,#eq .eq-strat-b,.eq-defaut{white-space:nowrap}
 /* Avec la pastille « Stratégie par défaut », les boutons voisins passent en icônes (bulles et libellés gardés) : la journée
    reste au milieu. */
 @media (max-width:1560px){
-  #eq .eq-act:has(.eq-defaut) .eq-rail button span,#eq .eq-act:has(.eq-defaut) .eq-strat-b span{display:none}
-  #eq .eq-act:has(.eq-defaut) .eq-rail button{padding:0 11px}
-  #eq .eq-act:has(.eq-defaut) .eq-strat-b{padding:0 10px}
+  #eq .eq-act:has(.eq-defaut) .eq-aide-b span,#eq .eq-act:has(.eq-defaut) .eq-strat-b span{display:none}
+  #eq .eq-act:has(.eq-defaut) .eq-aide-b,#eq .eq-act:has(.eq-defaut) .eq-strat-b{padding:0 10px}
 }
-.eq-rail{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid var(--e-ln)}
-#eq .eq-rail button{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 13px;border-radius:999px;font-size:12.5px;font-weight:500;color:var(--e-mu);background:transparent;border:1px solid transparent;transition:color .2s,background .2s}
-#eq .eq-rail button svg{width:15px;height:15px}
-#eq .eq-rail button:hover{color:#fff}
-#eq .eq-rail button.on{color:#fff;background:var(--e-clair);border-color:rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.16)!important}
 
 /* Le sommaire : une pastille par section ; celle de la section lue s'allume (à sa couleur, pour une famille). */
 .eq-nav{display:flex;align-items:center;gap:12px;height:48px;margin:0 auto;padding:0 var(--eq-gout) 6px}
@@ -143,11 +137,11 @@ html.eq-actif,html.eq-actif body{overflow:hidden!important}
 /* ── Le haut (16 octobre 2026, planche « L'équation du risque, en images ») : le feu en trois lampes et la taille ; à droite
    le score dans l'anneau d'Activité, « Valider mon plan » (l'or de l'action principale) et « Refaire mon équation » (la
    capsule de verre) ; dessous, sur toute la largeur, les quatre réponses du plan (31 octobre 2026). ── */
-.eq-haut{position:relative;border-radius:28px;padding:26px 30px 22px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'hv hd' 'rp rp';column-gap:32px;row-gap:18px;align-items:center}
+.eq-haut{position:relative;border-radius:28px;padding:22px 26px 22px}
 .eq-haut>*{position:relative;min-width:0}
-.eq-hv{grid-area:hv;display:flex;align-items:center;gap:26px;min-width:0}
-.eq-hd{grid-area:hd;display:flex;align-items:center;gap:24px}
-.eq-hd-a{display:grid;gap:10px;width:236px}
+.eq-hv{display:flex;align-items:center;gap:24px;min-width:0;margin-top:16px}
+.eq-hv>.eq-hv-t{flex:1 1 auto}
+.eq-hd{flex:0 0 auto;display:flex;align-items:center}
 /* Le feu : trois lampes pleines dans leur boîtier, comme un vrai feu ; la lampe allumée à sa couleur, les autres éteintes. */
 .eq-feu3{flex:0 0 auto;display:grid;gap:9px;padding:9px;border-radius:999px;background:#0A0A0B;border:1px solid rgba(255,255,255,.08)}
 .eq-feu3 i{display:block;width:30px;height:30px;border-radius:50%;background:#2C2C2E}
@@ -574,11 +568,6 @@ html.eq-actif,html.eq-actif body{overflow:hidden!important}
 @keyframes eqPlFlash{0%,25%{background:rgba(255,255,255,.09)}100%{background:transparent}}
 #eq .eq-pl-flash-taille .eq-pl-c[data-col="taille"],#eq .eq-pl-flash-entree .eq-pl-c[data-col="entree"],#eq .eq-pl-flash-ampl .eq-pl-c[data-col="ampl"]{animation:eqPlFlash 1.2s ease-out}
 /* La carte d'aide, une seule fois. */
-.eq-pl-aide{display:flex;align-items:center;gap:12px;padding:12px 14px 12px 16px;border-radius:16px;background:rgba(118,118,128,.14)}
-.eq-pl-aide>svg{width:18px;height:18px;flex:0 0 auto;color:#fff}
-.eq-pl-aide p{flex:1 1 auto;margin:0;font-size:13px;line-height:1.5;color:var(--e-mu)}
-.eq-pl-aide b{color:#fff;font-weight:600}
-#eq .eq-pl-aide .eq-pil{flex:0 0 auto}
 /* Ton point de départ : la taille normale de chaque compte (lecture seule quand la Discipline la fixe) et l'arbre. */
 .eq-dep{display:grid;gap:14px;padding:18px;border-radius:20px;background:var(--e-verre);border:1px solid rgba(255,255,255,.085);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)!important;animation:eqDet .3s ease-out}
 .eq-dep-t,.eq-dep-p{margin:0;display:flex;align-items:flex-start;gap:9px;font-size:13px;line-height:1.5;color:var(--e-mu)}
@@ -610,7 +599,7 @@ html.eq-actif,html.eq-actif body{overflow:hidden!important}
 /* « Pourquoi ce feu » : la bande au-dessus des voyants (la stratégie, « Comment c'est noté », le pas à pas, les sources). */
 .eq-vos-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin-bottom:-14px;min-width:0}
 .eq-vos-t{margin:0 6px 0 0;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;min-width:0}
-.eq-vos-t b{font-size:20px;font-weight:700;letter-spacing:-.02em;color:#fff}
+.eq-vos-t h2{margin:0;font-size:20px;font-weight:700;letter-spacing:-.02em;color:#fff;text-transform:none;outline:0}
 .eq-vos-t span{font-size:12.5px;color:var(--e-mu)}
 .eq-vos-a{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 /* (les sources sur leur ligne, à droite : quand elles arrivent — l'heure de chacune —, la bande ne change pas de hauteur et rien ne
@@ -749,7 +738,7 @@ html.eq-actif,html.eq-actif body{overflow:hidden!important}
 
 .eq-t-hint{display:block;margin-top:2px;font-size:13px;line-height:1.4;color:var(--e-mu)}
 /* Un titre reçoit le focus par le code (un lecteur d'écran l'annonce) : pas de cadre autour. */
-#eq .eq-cfg-sc h2:focus,#eq .eq-cfg-sc h2:focus-visible,#eq :is(.eq-ch-t,.eq-titre,.eq-fv-h h2,.eq-sec-h h2):focus{outline:0!important;box-shadow:none!important}
+#eq .eq-cfg-sc h2:focus,#eq .eq-cfg-sc h2:focus-visible,#eq :is(.eq-ch-t,.eq-titre,.eq-fv-h h2,.eq-sec-h h2,.eq-et-h h2,.eq-gd-h h2,.eq-vos-t h2):focus{outline:0!important;box-shadow:none!important}
 /* Le pourquoi : en entier, en tête de « Détail » (avec d'où vient la donnée et son heure). La consigne d'une tuile
    sans lecture automatique reste en vue. */
 .eq-pq{margin:0;font-size:12.5px;line-height:1.55;color:rgba(237,237,237,.82)}
@@ -1526,25 +1515,14 @@ html.eq-actif,html.eq-actif body{overflow:hidden!important}
 @keyframes eqApparait{from{opacity:.06}to{opacity:1}}
 
 /* ── Écrans moyens ── */
-@media (max-width:1320px){
-  .eq-haut{column-gap:24px}
-  .eq-hd{gap:18px}
-}
 @media (max-width:1180px){
-  /* (sur une colonne, les réponses avant le score et les actions : l'ordre de la page, comme au téléphone) */
-  .eq-haut{grid-template-columns:minmax(0,1fr);grid-template-areas:'hv' 'rp' 'hd'}
   .eq-rps{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .eq-hd{justify-content:flex-start}
-  .eq-hd-a{width:auto;flex:1 1 auto;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
-  .eq-hd-a>.eq-hd-t{grid-column:1/-1;text-align:left;justify-items:start}
-  .eq-hd-a>.eq-posee{grid-column:1/-1}
   .eq-hist-g{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .eq-hist-g>.eq-bloc:last-child{grid-column:1/-1}
   #eq .eq-nv .eq-lv{display:none}
-  /* La barre du haut se serre : « Tableau », « Le chemin » et « Ta stratégie » en icônes (bulles et libellés gardés). */
-  #eq .eq-rail button span,#eq .eq-strat-b span{display:none}
-  #eq .eq-rail button{padding:0 11px}
-  #eq .eq-strat-b{padding:0 10px}
+  /* La barre du haut se serre : « Comment ça marche » et « Mes réglages » en icônes (bulles et libellés gardés). */
+  #eq .eq-aide-b span,#eq .eq-strat-b span{display:none}
+  #eq .eq-aide-b,#eq .eq-strat-b{padding:0 10px}
   .eq-act .eq-defaut span{display:none}
 }
 /* Le plan, compte par compte, en cartes : chaque réglage sur sa ligne, son nom à gauche (l'en-tête des colonnes se tait) ; les
@@ -1585,7 +1563,7 @@ html.eq-actif,html.eq-actif body{overflow:hidden!important}
   .eq-main{padding:14px 16px 80px;gap:28px}
   .eq-jour-m .eq-jour{justify-content:space-between;gap:8px}
   .eq-jour-m .eq-date{flex:1 1 auto;justify-content:center}
-  .eq-haut{padding:20px 18px 16px;border-radius:24px;row-gap:14px}
+  .eq-haut{padding:18px 16px 16px;border-radius:24px}
   #eq .eq-rp{padding:12px 13px 11px}
   .eq-rp-v{font-size:19px}
   .eq-vos-bar{margin-bottom:-10px}
@@ -1672,25 +1650,13 @@ html.eq-actif,html.eq-actif body{overflow:hidden!important}
   .eq-logo{width:34px;height:34px;border-radius:10px}
   .eq-sceau{width:34px;height:34px}
   .eq-top .eq-marque{gap:10px}
-  #eq .eq-rail button span{display:none}
-  #eq .eq-rail button{padding:0 11px}
   .eq-act{gap:6px}
   .eq-date{padding:0 12px}
-  /* Le haut au téléphone (la planche) : les lampes et le titre, l'anneau du score à droite ; les actions sur toute la largeur. */
-  /* Le haut au téléphone (la planche) : les lampes, le titre et l'anneau du score sur trois lignes ; dessous, sur toute la
-     largeur, ce qui compte (ou la question de ta forme), puis les actions. */
-  .eq-haut{padding:16px 14px 12px;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:none;column-gap:12px;row-gap:2px}
-  .eq-hv,.eq-hv-t,.eq-hd{display:contents}
-  .eq-hv>.eq-feu3{grid-column:1;grid-row:1/4;align-self:start;gap:6px;padding:6px}
+  /* Le feu au téléphone : les lampes en petit à gauche du titre, l'anneau du score à droite. */
+  .eq-hv{gap:14px;align-items:flex-start}
+  .eq-hv>.eq-feu3{gap:6px;padding:6px}
   .eq-hv>.eq-feu3 i{width:20px;height:20px}
-  .eq-hv-t>.eq-sur{grid-column:2;grid-row:1}
-  .eq-hv-t>.eq-titre{grid-column:2;grid-row:2}
-  .eq-hv-t>.eq-taille2{grid-column:2;grid-row:3}
-  .eq-hv-t>:is(.eq-fq,.eq-retenu){grid-column:1/-1;grid-row:4}
-  .eq-haut>.eq-rps{grid-column:1/-1;grid-row:5;margin-top:14px;padding-top:14px}
-  .eq-hd>.eq-sa{grid-column:3;grid-row:1/4;align-self:start;--w:88px!important}
-  .eq-hd-a{grid-area:auto;grid-column:1/-1;grid-row:6;grid-template-columns:minmax(0,1fr);margin-top:14px}
-  .eq-hd-a>.eq-hd-t{text-align:center;justify-items:center}
+  .eq-hd>.eq-sa{--w:72px!important}
   .eq-rp-v{font-size:18px}
   .eq-rp-s{font-size:11.5px}
   #eq .eq-pl-dep small{display:none}
@@ -1698,8 +1664,6 @@ html.eq-actif,html.eq-actif body{overflow:hidden!important}
   .eq-pl-act{flex:1 1 100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
   #eq .eq-pl-act>button{justify-content:center;min-width:0;padding:0 12px}
   #eq .eq-pl-act>button>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .eq-pl-aide{flex-wrap:wrap;padding:12px 14px}
-  .eq-pl-aide p{flex:1 1 220px}
   .eq-dep-l{grid-template-columns:30px minmax(0,1fr) auto;row-gap:4px}
   .eq-dep-l>.eq-cp-v{grid-column:2/-1;grid-row:2;justify-self:start}
   .eq-dep-l>.eq-dep-src{grid-column:3;grid-row:1}
@@ -1801,8 +1765,6 @@ html.eq-actif,html.eq-actif body{overflow:hidden!important}
   #eq .eq-rond,#eq .eq-x{width:40px;height:40px}
   .eq-date{height:40px}
   #eq .eq-pil,#eq .eq-nav-go{height:40px}
-  #eq .eq-rail button{height:36px}
-  .eq-rail{padding:2px}
   #eq .eq-nv{height:40px}
   #eq .eq-s3{min-height:44px}
   #eq .eq-chip{height:40px}
@@ -1839,4 +1801,131 @@ html.eq-actif,html.eq-actif body{overflow:hidden!important}
 
 /* ── Mouvement réduit ── */
 html.v2-calme #eq,html.v2-calme #eq *,html.v2-calme #eq *::before,html.v2-calme #eq *::after{animation:none!important;transition:none!important}
+/* ══════════ La refonte du 7 novembre 2026 : trois étapes ══════════
+   (« compliquée à utiliser… pas compréhensible pour tout le monde » ; pas le design : les mêmes verres, capsules, gris d'Apple)
+   Chaque étape dans sa carte de verre — 1 Ta forme, 2 Ton feu, 3 Ton plan —, son numéro dans un rond gris qui passe à ✓ quand
+   elle est faite ; « Valider mon plan » au bas de la troisième ; « Comment ça marche » en tête de page quand on l'ouvre. */
+.eq-et{position:relative;min-width:0;border-radius:28px;padding:22px 26px 24px;background:var(--e-verre);border:1px solid var(--e-ln);box-shadow:inset 0 1px 0 rgba(255,255,255,.11)!important}
+.eq-et-h{display:flex;align-items:flex-start;flex-wrap:wrap;gap:10px 14px;min-width:0}
+.eq-et-n{flex:0 0 auto;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:700;color:#fff;background:#3A3A3C;font-variant-numeric:tabular-nums}
+.eq-et-n svg{width:16px;height:16px;stroke-width:2.6!important}
+.eq-et-ht{flex:1 1 220px;display:grid;gap:3px;min-width:0;padding-top:3px}
+.eq-et-ht h2{margin:0;font-size:20px;font-weight:700;letter-spacing:-.02em;line-height:1.2;color:#fff;text-transform:none;outline:0}
+.eq-et-ht h2 em{font-style:normal;font-size:13px;font-weight:500;letter-spacing:0;color:var(--e-mu);margin-left:4px}
+.eq-et-ht p{margin:0;font-size:13.5px;line-height:1.45;color:var(--e-mu);max-width:760px}
+.eq-et-h>.eq-pl-act{align-self:center}
+/* Étape 1 : les trois piles côte à côte, ce qu'elles font au feu dessous (la question dite par le titre). */
+.eq-fq.et{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0 0}
+.eq-fq.et .eq-fq-t{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important}
+#eq .eq-fq.et .eq-fq-b{min-height:68px;padding:10px 40px 10px 14px}
+/* (ce qu'une pile fait au feu, en gris : la couleur reste au feu et aux pastilles d'état) */
+.eq-fq.et .eq-fq-c em.e-v,.eq-fq.et .eq-fq-c em.e-a,.eq-fq.et .eq-fq-c em.e-r{color:var(--e-mu);font-weight:500}
+/* Étape 2 : le feu, son nom, sa taille, ce qu'il veut dire ; l'anneau du score à droite quand il est allumé. */
+.eq-e2 .eq-titre{font-size:clamp(34px,3.2vw,48px)}
+.eq-e2.neutre .eq-titre{font-size:clamp(26px,2.4vw,34px);color:#fff}
+.eq-dit{margin:2px 0 0;max-width:680px;font-size:14.5px;line-height:1.45;color:var(--e-mu)}
+.eq-hv-t>.eq-pas-go{justify-self:start;margin-top:8px}
+/* Ce qui joue aujourd'hui : trois colonnes (contre toi, à surveiller, pour toi), un point par bouton ; la pastille d'état est
+   celle des voyants. */
+.eq-jq{margin-top:20px;padding-top:16px;border-top:1px solid var(--e-ln);display:grid;gap:12px}
+.eq-jq-t{margin:0;font-size:13px;font-weight:600;color:#fff}
+.eq-jq-gs{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px 18px;align-items:start}
+.eq-jq-g{display:grid;gap:7px;min-width:0}
+.eq-jq-gt{margin:0;display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--e-mu)}
+.eq-jq-gt i{width:8px;height:8px;border-radius:50%}
+.eq-jq-g.e-r .eq-jq-gt i{background:#FF453A}.eq-jq-g.e-a .eq-jq-gt i{background:#F5A524}.eq-jq-g.e-v .eq-jq-gt i{background:#30D158}
+.eq-jq-l{display:grid;gap:6px}
+.eq-jq-g.e-v .eq-jq-l{display:flex;flex-wrap:wrap}
+#eq .eq-jq-c{display:flex;align-items:center;gap:10px;min-width:0;min-height:44px;padding:7px 12px 7px 9px;border-radius:14px;text-align:left;color:#fff;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.06);transition:background .2s,transform .15s}
+#eq .eq-jq-c:hover{background:rgba(255,255,255,.08)}
+#eq .eq-jq-c:active{transform:scale(.98)}
+#eq .eq-jq-c.court{min-height:34px;padding:4px 12px 4px 6px;border-radius:999px}
+.eq-jq-e{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;color:#fff}
+.eq-jq-e svg{width:12px;height:12px;stroke-width:2.6!important}
+.eq-jq-e b{font-size:13px;font-weight:800;line-height:1}
+.eq-jq-c.e-r .eq-jq-e{background:#FF453A}.eq-jq-c.e-a .eq-jq-e{background:#F5A524}.eq-jq-c.e-v .eq-jq-e{background:#30D158}
+.eq-jq-c.court .eq-jq-e{width:20px;height:20px}
+.eq-jq-n{display:grid;gap:1px;min-width:0}
+.eq-jq-n b{font-size:13.5px;font-weight:600;line-height:1.25}
+.eq-jq-c.court .eq-jq-n b{font-size:12.5px;font-weight:500}
+.eq-jq-n small{font-size:12px;line-height:1.35;color:var(--e-mu)}
+/* Étape 3 : la carte du plan — ses réponses, le tableau des comptes, « Valider mon plan » au bas. */
+.eq-cj.eq-et{display:grid;gap:14px}
+.eq-cj.eq-et>.eq-rps{padding-top:0;border-top:0}
+.eq-cj-vide{margin:0;display:flex;align-items:center;gap:9px;font-size:13.5px;color:var(--e-mu)}
+.eq-cj-vide svg{width:16px;height:16px;flex:0 0 auto}
+.eq-fin{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-top:4px;padding-top:18px;border-top:1px solid var(--e-ln)}
+#eq .eq-fin>.eq-go{width:auto;min-width:250px}
+.eq-fin>.eq-hd-t{margin:0;justify-items:start;text-align:left}
+.eq-fin>.eq-posee{flex:0 1 auto}
+#eq .eq-fin>.eq-refaire{width:auto;height:40px;margin-left:auto;font-size:13.5px}
+#eq .eq-fin>.eq-refaire svg{width:15px;height:15px}
+/* Le rail des étapes : le numéro dans son rond, ✓ quand l'étape est faite. */
+.eq-nv-n{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;font-style:normal;font-size:11px;font-weight:700;color:#fff;background:#3A3A3C}
+#eq .eq-nv.on .eq-nv-n{background:#5C5C61}
+.eq-nv-ok{display:grid;place-items:center;color:var(--e-mu);font-style:normal}
+.eq-nv-ok svg{width:13px!important;height:13px!important;stroke-width:2.6!important}
+/* « Pourquoi ce feu » : la légende des pastilles. */
+.eq-vos-leg{flex:1 0 100%;margin:2px 0 0;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--e-mu)}
+.eq-vos-leg>span{display:inline-flex;align-items:center;gap:6px}
+.eq-vos-leg i{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;color:#fff;font-style:normal;border:1.5px solid #48484A}
+.eq-vos-leg i svg{width:10px;height:10px;stroke-width:2.8!important}
+.eq-vos-leg i b{font-size:11px;font-weight:800;line-height:1}
+.eq-vos-leg .v i{background:#30D158;border:0}.eq-vos-leg .a i{background:#F5A524;border:0}.eq-vos-leg .r i{background:#FF453A;border:0}
+.eq-vos-s{display:grid;gap:34px;min-width:0}
+.eq-vos-s>.eq-vos-bar{margin-bottom:-14px}
+/* « Comment ça marche » : les trois étapes, les feux, puis les mots à connaître. */
+.eq-guide{position:relative;min-width:0;border-radius:28px;padding:22px 26px 24px;background:var(--e-verre);border:1px solid var(--e-ln);box-shadow:inset 0 1px 0 rgba(255,255,255,.11)!important;display:grid;gap:18px}
+.eq-gd-h{display:flex;align-items:flex-start;gap:12px;min-width:0}
+.eq-gd-h>div{flex:1 1 auto;display:grid;gap:4px;min-width:0}
+.eq-gd-h h2{margin:0;font-size:22px;font-weight:700;letter-spacing:-.02em;color:#fff;text-transform:none;outline:0}
+.eq-gd-h p{margin:0;font-size:14px;line-height:1.45;color:var(--e-mu);max-width:720px}
+.eq-gd-h .eq-fv-i{color:#fff;background:#3A3A3C}
+.eq-gd-et{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.eq-gd-et li{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.045)}
+.eq-gd-et li>div{display:grid;gap:4px;min-width:0}
+.eq-gd-et b{font-size:15px;font-weight:650;color:#fff}
+.eq-gd-et small{font-size:12.5px;line-height:1.45;color:var(--e-mu)}
+.eq-gd-feux{display:grid;gap:5px}
+.eq-gd-feux>span{display:flex;align-items:center;gap:8px;font-size:12.5px;line-height:1.35;color:var(--e-mu)}
+.eq-gd-feux b{font-size:12.5px;font-weight:600;color:#fff}
+.eq-gd-feux i{width:10px;height:10px;border-radius:50%;flex:0 0 auto}
+.eq-gd-feux i.v{background:#30D158}.eq-gd-feux i.a{background:#F5A524}.eq-gd-feux i.r{background:#FF453A}
+.eq-gd-st{margin:4px 0 -6px}
+#eq .eq-gd-st button{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0;font-size:13px;font-weight:600;color:#fff;background:none;border:0}
+#eq .eq-gd-st button svg{width:11px;height:11px;transition:transform .25s}
+#eq .eq-gd-st button[aria-expanded="true"] svg{transform:rotate(180deg)}
+#eq .eq-gd-st button small{font-size:12px;font-weight:500;color:var(--e-mu)}
+.eq-gd-mots{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 22px}
+.eq-gd-mots>div{display:grid;align-content:start;gap:3px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.06);min-width:0}
+.eq-gd-mots dt{font-size:13.5px;font-weight:600;color:#fff}
+.eq-gd-mots dd{margin:0;font-size:12.5px;line-height:1.45;color:var(--e-mu)}
+.eq-gd-a{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+#eq .eq-gd-a .eq-pas-go{height:36px}
+#eq .eq-gd-a .eq-pil{height:36px;padding:0 16px;gap:7px}
+#eq .eq-aide-b.on{background:rgba(255,255,255,.14)}
+@media (max-width:860px){
+  .eq-et,.eq-guide{padding:18px 16px 18px;border-radius:24px}
+  .eq-fin{gap:10px}
+  #eq .eq-fin>.eq-go{flex:1 1 100%;min-width:0}
+  .eq-fin>.eq-hd-t{flex:1 1 100%;justify-items:center;text-align:center}
+  #eq .eq-fin>.eq-refaire{flex:1 1 100%;margin-left:0}
+  .eq-et-ht h2{font-size:18px}
+  .eq-gd-a{justify-content:stretch}
+  #eq .eq-gd-a>button{flex:1 1 180px;justify-content:center}
+}
+@media (max-width:560px){
+  /* Ta forme au téléphone : les trois piles l'une sous l'autre, en lignes (la pile à gauche, ce qu'elle fait au feu dessous). */
+  .eq-fq.et:not(.x){grid-template-columns:minmax(0,1fr);gap:8px}
+  #eq .eq-fq.et .eq-fq-b{flex-direction:row;align-items:center;min-height:62px;padding:9px 40px 9px 12px}
+  #eq .eq-fq.et .eq-fq-ok{top:50%;right:12px;margin-top:-11px;width:22px;height:22px}
+  .eq-e2 .eq-titre{font-size:30px}
+  .eq-e2.neutre .eq-titre{font-size:22px}
+  .eq-dit{font-size:13.5px}
+  .eq-jq-gs{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:560px),(pointer:coarse){
+  #eq .eq-jq-c.court{min-height:40px}
+  #eq .eq-gd-a .eq-pas-go,#eq .eq-gd-a .eq-pil{height:40px}
+}
 @media (prefers-reduced-motion:reduce){#eq,#eq *,#eq *::before,#eq *::after{animation:none!important;transition:none!important}}
