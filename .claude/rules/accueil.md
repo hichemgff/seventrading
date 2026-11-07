@@ -28,10 +28,12 @@ pas lus. En Swing, la carte se cache comme le bandeau d'avant. Sans membre conne
 « comme le bouton Mode Trading », puis en verre liquide de plus en plus transparent — : « supprime les plaques et assombris la bannière ;
 selon les bannières, des fois tu devras faire l'inverse, pour que les textes ressortent bien ») : un voile noir réglé bannière par
 bannière (`--hp-voile` dans `accueil.css` : fort sur les bannières à motif — labyrinthe, méandre, pourpre, bougies, Égée —, moyen sur
-les claires — or, aurore, aube, marbre, Olympe, sable, Minotaure —, léger sur les sombres — nuit, ardoise) ; dans la Communauté,
+les claires — or, aurore, aube, marbre, Olympe, sable, Minotaure —, léger sur les sombres — nuit, ardoise), **éclairci d'un quart** une fois en ligne (« t'as un peu trop assombri ») ; dans la Communauté,
 l'en-tête du profil a déjà le sien (pass.css, `#view-commu`). **Ta photo garde le contour du Pass que tu portes** (« pourquoi y'a pas
 le contour que j'ai mis dans Communauté ? ») : sur l'accueil, `spTeteHTML(…, {accueil:true})` ne pose pas l'anneau de ta story, qui
-cachait le cadre (pass.css : dans l'anneau d'une story, le cadre se tait). **À valider avec l'utilisateur** (aperçu de la branche) : la mise en
+cachait le cadre (pass.css : dans l'anneau d'une story, le cadre se tait). **Le haut de la carte est à la hauteur du menu** (« le menu et la section mon profil doivent être alignés ») : au-delà de
+1 200 px, la page de l'accueil commence à 12 px sous la bande défilante, comme le menu qui flotte (`accueil.css`, `:has(>#home-pf)` ;
+ni en Swing, ni le menu fermé). **Validé et en ligne** (« on garde la version 1 et on la déploie ») : la mise en
 page (le profil en haut, la journée et le net dessous), « Bonjour » retiré, les chiffres qui mènent au profil.
 
 
