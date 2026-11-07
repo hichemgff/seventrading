@@ -13,34 +13,35 @@
 .ps-lv.mini{height:17px;padding:0 6px 0 5px;font-size:10.5px;margin-left:5px}
 .ps-lv.mini>i{width:6px;height:6px}
 
-/* ═══ LES CADRES : un anneau autour de la photo (border transparente + fond en anneau) ═══ */
-html.v2 img.ps-cad{border:2px solid transparent!important;padding:1.5px!important;object-fit:cover;
-  background:linear-gradient(#0b0b0d,#0b0b0d) padding-box,var(--ps-a,#3A3A3C) border-box!important}
-html.v2 .jd-av.ps-cad{border:2px solid transparent!important;
+/* ═══ LES CADRES : un anneau de métal gravé autour de la photo (7 novembre 2026, pass-cosmetiques.js : PS_CAD, psCadSVG) ═══
+   La bordure (transparente) laisse voir l'anneau, posé en fond de toute la boîte (--ps-cadre : son image, 100 % × 100 % ; plus --ps-a,
+   devenu un nombre — @property de pass-plus.css, l'anneau de la piste — qui effaçait les cadres) ; la photo le
+   couvre au milieu. La bordure suit la taille de la photo (0,28 em : chaque photo de la Communauté a sa police à un tiers de sa
+   taille), de 1,5 à 14 px : la bande de métal fait environ un dixième du diamètre, nette de 18 à 150 px. */
+html.v2 img.ps-cad{border:clamp(1.5px,.28em,14px) solid transparent!important;padding:0!important;object-fit:cover;
+  background:linear-gradient(#0b0b0d,#0b0b0d) padding-box,var(--ps-cadre,#3A3A3C) border-box!important}
+html.v2 .jd-av.ps-cad{border:clamp(1.5px,.28em,14px) solid transparent!important;padding:0!important;
   background:radial-gradient(90% 90% at 22% 18%,hsl(var(--h,40) 78% 64% / .95),transparent 62%) padding-box,
     radial-gradient(110% 110% at 88% 92%,hsl(calc(var(--h,40) + 55) 72% 44% / .95),transparent 66%) padding-box,
-    linear-gradient(160deg,hsl(calc(var(--h,40) + 20) 40% 20%),#0b0b0e) padding-box,var(--ps-a,#3A3A3C) border-box!important}
-html.v2 :is(.cm-av.xs,.cc-av.mini).ps-cad{border-width:1.5px!important;padding:1px!important}
-html.v2 :is(.cm-av.l,.cc-champ-av .cc-av,.cc-pod-av .cc-av).ps-cad{border-width:3px!important;padding:2px!important}
-html.v2 :is(.cm-av.xl,.cm-ig-av .cm-av,.ps-tc-av .cm-av).ps-cad{border-width:4px!important;padding:3px!important}
+    linear-gradient(160deg,hsl(calc(var(--h,40) + 20) 40% 20%),#0b0b0e) padding-box,var(--ps-cadre,#3A3A3C) border-box!important}
 /* dans l'anneau d'une story ou du direct, le cadre se tait (l'anneau suffit) */
 html.v2 :is(.cm-ring,.cml-live,.cm-ig-av.story) .ps-cad{border-width:0!important;padding:0!important}
-.ps-c-verre{--ps-a:linear-gradient(140deg,rgba(255,255,255,.95),rgba(255,255,255,.3) 45%,rgba(255,255,255,.8))}
-.ps-c-ardoise{--ps-a:linear-gradient(140deg,#C7C7CC,#636366 55%,#AEAEB2)}
-.ps-c-nuit{--ps-a:linear-gradient(140deg,#7C87FF,#1B235E 60%,#4F5BD5)}
-.ps-c-acier{--ps-a:conic-gradient(from 30deg,#F2F2F7,#636366,#E5E5EA,#48484A,#F2F2F7)}
-.ps-c-marbre{--ps-a:conic-gradient(from 10deg,#FBFAF7,#CFCAC0,#FFFFFF,#B9B3A8,#F2EFE9,#D8D3CA,#FBFAF7)}
-.ps-c-bronze{--ps-a:conic-gradient(from 40deg,#F0B985,#8A5428,#E2A26C,#6B3F1C,#F0B985)}
-.ps-c-egee{--ps-a:conic-gradient(from 0deg,#8FD0FF,#0A5CC2,#C9E8FF,#0B4FA8,#8FD0FF)}
-.ps-c-meandre{--ps-a:repeating-conic-gradient(from 0deg,#EBDDB0 0deg 9deg,#2A2418 9deg 13deg)}
-.ps-c-fil{--ps-a:repeating-conic-gradient(from 0deg,#F6E3A0 0deg 7deg,#B9892C 7deg 14deg)}
-.ps-c-aurore{--ps-a:conic-gradient(from 200deg,#FF9F6B,#FFD6A8,#C77DFF,#7A6BFF,#FF9F6B)}
-.ps-c-pourpre{--ps-a:conic-gradient(from 0deg,#E2A6FF,#5B1E8C,#C77DFF,#3D1060,#E2A6FF)}
-.ps-c-obsidienne{--ps-a:conic-gradient(from 0deg,#8E8E93,#000,#C7C7CC,#0b0b0d,#8E8E93)}
-.ps-c-labyrinthe{--ps-a:repeating-conic-gradient(from 0deg,#F3DC8A 0deg 6deg,#3A2A08 6deg 8deg,#E7C25A 8deg 14deg,#2A1E06 14deg 16deg)}
-.ps-c-or{--ps-a:conic-gradient(from 20deg,#FFF3C2,#C9971F,#FFE38A,#8A6512,#FFF3C2)}
-.ps-c-minotaure{--ps-a:conic-gradient(from 0deg,#FF4FB0,#FFC93C,#FF8AD0,#7A1F52,#FF4FB0)}
-.ps-c-olympe{--ps-a:conic-gradient(from 0deg,#FFFFFF,#BDE3FF,#FFE38A,#E2A6FF,#FFFFFF)}
+.ps-c-verre{--ps-cadre:linear-gradient(140deg,rgba(255,255,255,.95),rgba(255,255,255,.3) 45%,rgba(255,255,255,.8))}
+.ps-c-ardoise{--ps-cadre:linear-gradient(140deg,#C7C7CC,#636366 55%,#AEAEB2)}
+.ps-c-nuit{--ps-cadre:linear-gradient(140deg,#7C87FF,#1B235E 60%,#4F5BD5)}
+.ps-c-acier{--ps-cadre:conic-gradient(from 30deg,#F2F2F7,#636366,#E5E5EA,#48484A,#F2F2F7)}
+.ps-c-marbre{--ps-cadre:conic-gradient(from 10deg,#FBFAF7,#CFCAC0,#FFFFFF,#B9B3A8,#F2EFE9,#D8D3CA,#FBFAF7)}
+.ps-c-bronze{--ps-cadre:conic-gradient(from 40deg,#F0B985,#8A5428,#E2A26C,#6B3F1C,#F0B985)}
+.ps-c-egee{--ps-cadre:conic-gradient(from 0deg,#8FD0FF,#0A5CC2,#C9E8FF,#0B4FA8,#8FD0FF)}
+.ps-c-meandre{--ps-cadre:repeating-conic-gradient(from 0deg,#EBDDB0 0deg 9deg,#2A2418 9deg 13deg)}
+.ps-c-fil{--ps-cadre:repeating-conic-gradient(from 0deg,#F6E3A0 0deg 7deg,#B9892C 7deg 14deg)}
+.ps-c-aurore{--ps-cadre:conic-gradient(from 200deg,#FF9F6B,#FFD6A8,#C77DFF,#7A6BFF,#FF9F6B)}
+.ps-c-pourpre{--ps-cadre:conic-gradient(from 0deg,#E2A6FF,#5B1E8C,#C77DFF,#3D1060,#E2A6FF)}
+.ps-c-obsidienne{--ps-cadre:conic-gradient(from 0deg,#8E8E93,#000,#C7C7CC,#0b0b0d,#8E8E93)}
+.ps-c-labyrinthe{--ps-cadre:repeating-conic-gradient(from 0deg,#F3DC8A 0deg 6deg,#3A2A08 6deg 8deg,#E7C25A 8deg 14deg,#2A1E06 14deg 16deg)}
+.ps-c-or{--ps-cadre:conic-gradient(from 20deg,#FFF3C2,#C9971F,#FFE38A,#8A6512,#FFF3C2)}
+.ps-c-minotaure{--ps-cadre:conic-gradient(from 0deg,#FF4FB0,#FFC93C,#FF8AD0,#7A1F52,#FF4FB0)}
+.ps-c-olympe{--ps-cadre:conic-gradient(from 0deg,#FFFFFF,#BDE3FF,#FFE38A,#E2A6FF,#FFFFFF)}
 
 /* ═══ LES BANNIÈRES ═══ */
 .ps-ban{position:relative;isolation:isolate;background:var(--ps-bg,linear-gradient(160deg,#141833,#07080f))}
@@ -1126,11 +1127,11 @@ html.v2-calme .ps *,html.v2-calme .ps-ouv *{animation:none!important;transition:
    ══════════════════════════════════════════════════════════════════════ */
 
 /* ═══ LES AVATARS : un fond (le dégradé de l'objet) et un glyphe blanc, à la place de la photo ═══ */
-html.v2 .jd-av.ps-avt{background:var(--av-bg,#1C1C1E)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)!important;color:#fff!important;text-shadow:none!important;
+html.v2 .jd-av.ps-avt{background:#060504!important;box-shadow:none!important;color:#fff!important;text-shadow:none!important;
   align-items:center;justify-content:center;place-items:center;overflow:hidden}
-html.v2 .jd-av.ps-avt.ps-cad{background:var(--av-bg,#1C1C1E) padding-box,var(--ps-a,#3A3A3C) border-box!important}
-.ps-avt>svg{position:relative;z-index:1;flex:0 0 auto;width:56%;height:56%;fill:#fff}
-.ps-avt>svg path{fill:#fff}
+html.v2 .jd-av.ps-avt.ps-cad{background:linear-gradient(#060504,#060504) padding-box,var(--ps-cadre,#3A3A3C) border-box!important}
+.ps-avt>svg:not(.ps-avt-m){position:relative;z-index:1;flex:0 0 auto;width:56%;height:56%;fill:#fff}
+.ps-avt>svg:not(.ps-avt-m) path{fill:#fff}
 .ps-avt>.ps-avt-s{width:78%;height:78%}
 .ps-a-taureau{--av-bg:radial-gradient(120% 120% at 30% 20%,#56565D 0%,#1C1C1E 52%,#08080A 100%)}
 .ps-a-sablier{--av-bg:linear-gradient(155deg,#E2C08A 0%,#9C6E33 55%,#3E2A12 100%)}
@@ -1144,9 +1145,8 @@ html.v2 .jd-av.ps-avt.ps-cad{background:var(--av-bg,#1C1C1E) padding-box,var(--p
 .ps-a-marteau{--av-bg:linear-gradient(160deg,#FFA474 0%,#8A3A14 55%,#250C04 100%)}
 .ps-a-oracle{--av-bg:radial-gradient(120% 120% at 40% 25%,#EBC6FF 0%,#9B4DDB 45%,#260D44 100%)}
 .ps-a-cyber{--av-bg:linear-gradient(160deg,#3A0B4E 0%,#12031F 60%,#050109 100%)}
-/* le Cyber-Minotaure : le taureau sur une grille néon */
-.ps-a-cyber::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-  background:repeating-linear-gradient(90deg,rgba(255,79,216,.45) 0 1px,transparent 1px 20%),repeating-linear-gradient(0deg,rgba(77,163,255,.38) 0 1px,transparent 1px 20%)}
+/* (7 novembre 2026) les avatars sont des pièces antiques ou des médailles guillochées, l'or sur l'onyx : pass-cosmetiques.css ; les
+   --av-bg ci-dessus ne servent plus qu'à un aperçu d'autrefois (le fond est l'onyx #060504). */
 
 /* ═══ LES TYPOGRAPHIES : seulement le pseudo de la carte, de la plaque, du podium et de l'en-tête du profil (jamais le Fil) ═══
    --pol-k : une police large (Orbitron, Monoton) se fait plus petite pour garder la même place. La seule exception à « la police

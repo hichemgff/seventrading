@@ -212,6 +212,7 @@ def traiter(src, e, nom, tailles):
     vals = L[obj] if obj.sum() > 100 else L.ravel()
     lo, hi = np.percentile(vals, e.get('lo', 1.0)), np.percentile(vals, e.get('hi', 99.6))
     L = np.clip((L - lo) / max(1e-3, hi - lo), 0, 1)
+    if e.get('inv'): L = 1 - L   # une gravure, un dessin à l'encre (le trait sombre sur le papier) : le trait devient l'or, le papier le noir
     Li = Image.fromarray((L * 255).astype(np.uint8))
     if e.get('lisse'): Li = Li.filter(ImageFilter.MedianFilter(e['lisse']))   # une fresque granuleuse : le grain du mur adouci
     Li = Li.filter(ImageFilter.UnsharpMask(radius=max(4, int(WW * 0.03)), percent=e.get('clarte', 45), threshold=0))
@@ -259,7 +260,7 @@ def main():
     for e in S['oeuvres']:
         nom = e['id']
         fmt = e.get('format', 'carte'); wide = fmt in ('large', 'saison')
-        tailles = {'large': [(1200, 675), (600, 338)], 'saison': [(1280, 540), (640, 270)]}.get(fmt, [(600, 800), (240, 320)])
+        tailles = {'large': [(1200, 675), (600, 338)], 'saison': [(1280, 540), (640, 270)], 'avatar': [(320, 320), (112, 112)]}.get(fmt, [(600, 800), (240, 320)])   # avatar : les objets du Pass (cos-…)
         f0 = os.path.join(SORTIE, nom + '.webp')
         try:
             if e['source'] == 'met':
