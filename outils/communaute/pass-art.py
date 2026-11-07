@@ -50,8 +50,11 @@ def get(url, essais=5):
             if i == essais - 1: raise
             time.sleep((20 if '429' in str(e) else 2) * (i + 1))
 
+def cache_nom(url, ext='.jpg'):
+    return os.path.join(CACHE, hashlib.sha1(url.encode()).hexdigest()[:20] + ext)
+
 def cache(url, ext='.jpg'):
-    f = os.path.join(CACHE, hashlib.sha1(url.encode()).hexdigest()[:20] + ext)
+    f = cache_nom(url, ext)
     if not os.path.exists(f):
         b = get(url); open(f, 'wb').write(b)
         if 'wikimedia' in url: time.sleep(4)   # Commons limite les requêtes : une image toutes les quatre secondes
@@ -77,7 +80,17 @@ def commons(fichier):
     lic = re.sub('<[^>]+>', '', (m.get('LicenseShortName') or {}).get('value', '')).strip()
     if not any(lic.lower().startswith(l.lower()) for l in LICENCES_LIBRES):
         raise SystemExit('Commons %s : licence « %s » refusée (seulement le domaine public ou CC0)' % (fichier, lic))
-    return {'url': ii.get('thumburl') or ii['url'], 'orig': ii['url'], 'page': ii.get('descriptionurl'), 'licence': lic,
+    url = ii.get('thumburl') or ii['url']
+    # Plus étroite que 1 280 px, l'image revient en original : Wikimedia en limite le téléchargement (429, Retry-After de 600 s,
+    # « use thumbnail images in sizes listed on https://w.wiki/GHai ») ; on prend alors sa vignette standard de 960 px
+    # (sauf si l'original est déjà en cache : une image déjà faite ne change pas).
+    # Plus étroite encore (500 à 960 px), l'original reste tenté, et sa vignette de 500 px sert de repli s'il est refusé.
+    base = ii['url'].split('?')[0]; w = ii.get('width') or 0; repli = None
+    if '/thumb/' not in url and re.search(r'\.(jpe?g|png)$', base, re.I) and not os.path.exists(cache_nom(url)):
+        vig = lambda p: base.replace('/wikipedia/commons/', '/wikipedia/commons/thumb/', 1) + '/%dpx-' % p + base.rsplit('/', 1)[1]
+        if w > 960: url = vig(960)
+        elif w > 500: repli = vig(500)
+    return {'url': url, 'repli': repli, 'orig': ii['url'], 'page': ii.get('descriptionurl'), 'licence': lic,
             'auteur': re.sub('<[^>]+>', '', (m.get('Artist') or {}).get('value', '')).strip()[:200]}
 
 def date_fr(d):
@@ -278,11 +291,18 @@ def main():
             else:
                 raise SystemExit('source inconnue : %s' % e['source'])
             if tout or nom in args or not os.path.exists(f0):
-                src = cache(url)
+                try:
+                    src = cache(url)
+                except Exception:
+                    if e['source'] != 'commons' or not c.get('repli'): raise
+                    url = info['image'] = c['repli']; src = cache(url)   # l'original refusé : sa vignette standard de 500 px
                 fichiers = traiter(src, e, nom, tailles)
                 print('fait', nom, ' '.join('%s %d o' % (f, os.path.getsize(os.path.join(RACINE, f))) for f in fichiers))
             else:
                 fichiers = [os.path.join('pass-art', nom + '.webp'), os.path.join('pass-art', nom + '-p.webp')]
+                # l'image n'est pas refaite : le registre garde la source d'où elle a été tirée (l'original ou sa vignette)
+                prec = {x['id']: x for x in REG_AVANT}.get(nom)
+                if prec and prec.get('image') and prec.get('titre_source') == info.get('titre_source'): info['image'] = prec['image']
         except SystemExit:
             raise
         except Exception as err:
