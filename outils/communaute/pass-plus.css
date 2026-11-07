@@ -1,0 +1,265 @@
+/* ══════════════════════════════════════════════════════════════════════
+   LE MINOTOR PASS, 7 NOVEMBRE 2026 (outils/communaute/pass-plus.css, après pass.css)
+   « Aujourd'hui dans le Minotor Pass », le tableau des tâches, les quêtes et le boss de la semaine, l'Oracle de Delphes, le Codex et
+   « Ce jour dans l'histoire des marchés » — au langage du Pass : le verre, les tuiles grises au symbole blanc, la rareté dans son seul
+   point de couleur, des capsules grises ; l'or reste à « Tout réclamer ». Le vert plein dit ce qui est fait (ou juste), le rouge
+   plein une réponse fausse ; jamais un dégradé. Rien ne bouge seul ; le mouvement réduit n'a rien à couper.
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ── Aujourd'hui dans le Minotor Pass ── */
+.ps-hub{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ps-hub-t{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;min-width:0;padding:16px;border-radius:20px;background:rgba(118,118,128,.12);color:#fff;cursor:pointer}
+.ps-hub-t:hover{background:rgba(118,118,128,.18)}
+.ps-hub-t:focus-visible{outline:2px solid rgba(255,255,255,.85);outline-offset:2px}
+.ps-hub-t>b{font:700 17px/1.25 -apple-system,"SF Pro Display",Inter,sans-serif;letter-spacing:-.01em;color:#fff}
+.ps-hub-t>span:not(.ps-sur):not(.ps-hub-l){font:500 13px/1.35 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.62)}
+.ps-hub-t>em.ps-lien{margin-top:auto;font-style:normal;padding:4px 0 0;min-height:0}
+.ps-hub-l{display:flex;align-items:center;gap:10px;min-width:0}
+.ps-hub-l b{font:700 17px/1.25 -apple-system,"SF Pro Display",Inter,sans-serif;color:#fff;min-width:0}
+.ps-hub-hj{cursor:default}
+.ps-hub-hj:hover{background:rgba(118,118,128,.12)}
+.ps-hub-ch{display:flex;flex-direction:column;gap:6px;margin-top:12px;padding:14px 16px;border-radius:18px;border:1px solid #2C2C2E}
+.ps-hub-ch>b{font:700 16px/1.25 -apple-system,"SF Pro Display",Inter,sans-serif;color:#fff}
+.ps-hub-ch>p{margin:0;font:500 14px/1.45 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.78)}
+.ps-hub-ch>em{font:500 12.5px/1.35 -apple-system,Inter,sans-serif;font-style:normal;color:rgba(235,235,245,.5)}
+.ps-hub-ch>.ps-lien{align-self:flex-start}
+
+/* ── Le tableau des tâches : quatre colonnes ── */
+.ptk-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:start}
+.ptk-col{min-width:0;padding:14px 14px 6px;border-radius:20px;background:rgba(118,118,128,.1)}
+.ptk-col>header{display:flex;flex-direction:column;gap:3px;padding:0 2px 8px;border-bottom:1px solid #2C2C2E}
+.ptk-col h4{margin:0;font:750 17px/1.2 -apple-system,"SF Pro Display",Inter,sans-serif;letter-spacing:-.01em;color:#fff}
+.ptk-col header p{margin:0;font:500 12px/1.35 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.55)}
+.ptk-col header time{font-variant-numeric:tabular-nums;color:rgba(235,235,245,.7)}
+.ps-rk.ptk-r{grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;padding:10px 0}
+.ps-rk.ptk-r .ps-rk-t b{font-size:13.5px;line-height:1.3}
+.ps-rk.ptk-r .ps-rk-t em{font-size:12px}
+.ps-rk.ptk-r .ps-rk-o{width:20px;height:20px}
+.ps-rk.ptk-r .ps-rk-o .ps-ic{width:12px;height:12px}
+.ps-rk .ps-pg{max-width:none;width:100%;height:4px;margin-top:2px}
+.ps-rk.ptk-r .ps-recl{min-height:30px;padding:0 10px;font-size:12px}
+.ps-rk-va{min-height:30px;min-width:30px;justify-content:center;padding:0;color:rgba(235,235,245,.55)}
+.ps-rk.ps-mois{grid-template-columns:auto minmax(0,1fr) auto}
+.ps-rk.ps-mois .ps-rk-r{flex-wrap:nowrap}
+.ps-rk.ptk-r.ps-mois{grid-template-columns:auto minmax(0,1fr);row-gap:6px}
+.ps-rk.ptk-r.ps-mois .ps-rk-r{grid-column:2;justify-content:flex-start;max-width:none}
+.ps-rk.ps-mois .ps-rch .ps-co{width:20px;height:18px}
+
+/* ── Le boss de la semaine, les quêtes, le fil de la saison ── */
+.pqt-boss{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:start;padding:18px;border-radius:22px;background:rgba(118,118,128,.12)}
+.pqt-boss-t{display:flex;flex-direction:column;gap:8px;min-width:0}
+.pqt-boss-t h4{margin:0;font:800 24px/1.15 -apple-system,"SF Pro Display",Inter,sans-serif;letter-spacing:-.02em;color:#fff}
+.pqt-boss-t p{margin:0;font:500 14px/1.45 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.78)}
+.pqt-boss-t p.pqt-boss-r b{color:#fff;margin-right:4px}
+.pqt-boss-rc{display:flex;flex-wrap:wrap;gap:6px}
+.pqt-boss .ps-cs{align-self:flex-start;white-space:normal;line-height:1.3}
+.pqt-qs{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.pqt-q{display:flex;flex-direction:column;gap:10px;min-width:0;padding:16px;border-radius:20px;background:rgba(118,118,128,.1)}
+.pqt-q>header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px}
+.pqt-q h4{margin:0;font:750 17px/1.2 -apple-system,"SF Pro Display",Inter,sans-serif;color:#fff}
+.pqt-q header em{display:block;font:500 12.5px/1.3 -apple-system,Inter,sans-serif;font-style:normal;color:rgba(235,235,245,.55)}
+.pqt-q-i{margin:0;font:500 13.5px/1.45 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.7)}
+.pqt-pas{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.pqt-pas li{display:inline-grid;place-items:center}
+.pqt-p-o{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#2C2C2E;color:rgba(235,235,245,.6);font:650 11.5px/1 -apple-system,Inter,sans-serif;font-variant-numeric:tabular-nums}
+.pqt-pas li.ok .pqt-p-o{background:#30D158;color:#fff}
+.pqt-pas li.ici .pqt-p-o{background:#5C5C61;color:#fff}
+.pqt-p-o .ps-ic{width:13px;height:13px}
+.pqt-q-e{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:16px;border:1px solid #2C2C2E}
+.pqt-q-e>b{font:700 15.5px/1.25 -apple-system,Inter,sans-serif;color:#fff}
+.pqt-q-e>p{margin:0;font:500 13.5px/1.45 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.72)}
+.pqt-q-t{font:600 13px/1.3 -apple-system,Inter,sans-serif;color:#fff}
+.pqt-q-e .ps-df-p{display:flex;align-items:center;gap:8px}
+.pqt-q-e .ps-df-p .ps-pg{flex:1 1 auto;max-width:none}
+.pqt-q-e .ps-df-p em{font:600 12px/1 -apple-system,Inter,sans-serif;font-style:normal;color:rgba(235,235,245,.62);font-variant-numeric:tabular-nums}
+.pqt-q-r{display:flex;flex-wrap:wrap;gap:6px}
+.pqt-q-b,.pqt-q-fin{margin:0;font:500 12.5px/1.4 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.55)}
+.pqt-q-b b{color:rgba(235,235,245,.85);margin-right:4px}
+.pqt-q-fin{display:flex;align-items:flex-start;gap:6px;color:rgba(235,235,245,.8)}
+.pqt-q-fin .ps-ic{width:15px;height:15px;color:#30D158;flex:0 0 auto;margin-top:1px}
+.pqt-my{margin:0 0 12px;font:500 14.5px/1.5 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.8)}
+.pqt-ch{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.pqt-ch li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid #2C2C2E}
+.pqt-ch-n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#2C2C2E;color:rgba(235,235,245,.6);font:700 12px/1 -apple-system,Inter,sans-serif}
+.pqt-ch li.ouvert .pqt-ch-n{background:#3A3A3C;color:#fff}
+.pqt-ch li.ici .pqt-ch-n{background:#5C5C61}
+.pqt-ch-t{display:flex;flex-direction:column;gap:3px;min-width:0}
+.pqt-ch-t b{font:700 15px/1.25 -apple-system,Inter,sans-serif;color:#fff}
+.pqt-ch li:not(.ouvert) .pqt-ch-t b{color:rgba(235,235,245,.55)}
+.pqt-ch-t span{font:500 13.5px/1.45 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.72)}
+.pqt-ch-t em{display:inline-flex;align-items:center;gap:5px;font:500 12.5px/1.3 -apple-system,Inter,sans-serif;font-style:normal;color:rgba(235,235,245,.5)}
+.pqt-ch-t em .ps-ic{width:12px;height:12px}
+
+/* ── L'Oracle de Delphes ── */
+.por-etat{margin:0 0 12px;font:500 13px/1.35 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.6)}
+.por-qs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
+.por-q{display:flex;flex-direction:column;gap:10px;min-width:0;padding:16px;border-radius:20px;background:rgba(118,118,128,.1)}
+.por-q h4{display:flex;gap:10px;margin:0;font:700 16px/1.3 -apple-system,"SF Pro Display",Inter,sans-serif;color:#fff}
+.por-q-n{flex:0 0 auto;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#3A3A3C;font-size:12px}
+.por-def{margin:0;padding:10px 12px;border-radius:14px;background:#1C1C1E;font:500 13.5px/1.45 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.85)}
+.por-def .dc2-cache{font-style:normal;color:rgba(235,235,245,.45)}
+.por-ops{display:flex;flex-direction:column;gap:6px}
+.por-op{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 12px 8px 8px;border:0;border-radius:14px;background:#2C2C2E;color:#fff;cursor:pointer;text-align:left;
+  font:500 13.5px/1.35 -apple-system,Inter,sans-serif}
+.por-op:hover{background:#3A3A3C}
+.por-op:focus-visible{outline:2px solid rgba(255,255,255,.85);outline-offset:2px}
+.por-op-n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#3A3A3C;font:700 12px/1 -apple-system,Inter,sans-serif}
+.por-op-n .ps-ic{width:14px;height:14px}
+.por-op.off{opacity:.55;cursor:default}
+.por-op.off:hover{background:#2C2C2E}
+.por-op.juste{background:#30D158;color:#fff;cursor:default}
+.por-op.juste .por-op-n{background:rgba(0,0,0,.18)}
+.por-op.faux{background:#FF453A;color:#fff;cursor:default}
+.por-op.faux .por-op-n{background:rgba(0,0,0,.18)}
+.por-exp{font:500 13px/1.45 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.78)}
+.por-exp b{color:#fff}
+.por-exp .ps-lien{display:inline-flex;padding:2px 0;min-height:0}
+.por-se{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;margin-bottom:14px}
+.por-se-n{display:flex;align-items:baseline;gap:8px}
+.por-se-n b{font:800 44px/1 -apple-system,"SF Pro Display",Inter,sans-serif;letter-spacing:-.03em;color:#fff;font-variant-numeric:tabular-nums}
+.por-se-n em{font:600 14px/1.2 -apple-system,Inter,sans-serif;font-style:normal;color:rgba(235,235,245,.62)}
+.por-se-k{display:flex;flex-wrap:wrap;gap:6px}
+.por-se-k span{padding:6px 10px;border-radius:999px;background:#2C2C2E;font:500 12.5px/1 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.62)}
+.por-se-k b{color:#fff;font-variant-numeric:tabular-nums}
+.por-pal{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.por-pal li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;background:rgba(118,118,128,.1)}
+.por-pal-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.por-pal-t b{font:700 14px/1.2 -apple-system,Inter,sans-serif;color:#fff}
+.por-pal-t em{font:500 12px/1.3 -apple-system,Inter,sans-serif;font-style:normal;color:rgba(235,235,245,.55)}
+
+/* ── Le Codex ── */
+.pcd-med{position:relative;flex:0 0 auto;display:inline-grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#3A3A3C;color:#fff}
+.pcd-med>.ps-rd{position:absolute;right:-1px;bottom:-1px;width:14px;height:14px;box-sizing:border-box;border:2.5px solid #1C1C1E}
+.pcd-med.s{width:34px;height:34px}
+.pcd-med.s>.ps-rd{width:10px;height:10px;border-width:2px}
+.pcd-med.g{width:60px;height:60px}
+.pcd-med.xl{width:96px;height:96px}
+.pcd-med.xl>.ps-rd{width:20px;height:20px;border-width:3.5px;right:2px;bottom:2px}
+.pcd-sym{display:inline-grid;place-items:center;line-height:1}
+.pcd-sym .ps-ic{width:24px;height:24px}
+.pcd-med.s .pcd-sym .ps-ic{width:16px;height:16px}
+.pcd-med.g .pcd-sym .ps-ic{width:28px;height:28px}
+.pcd-med.xl .pcd-sym .ps-ic{width:44px;height:44px}
+.pcd-sym-c{font:700 24px/1 -apple-system,"SF Pro Display",Inter,sans-serif}
+.pcd-sym-t svg{width:30px;height:30px}
+.pcd-med.s .pcd-sym-t svg{width:20px;height:20px}
+.pcd-med.g .pcd-sym-t svg{width:36px;height:36px}
+.pcd-med.xl .pcd-sym-t svg{width:58px;height:58px}
+.pcd-med.s .pcd-sym-c{font-size:16px}
+.pcd-med.g .pcd-sym-c{font-size:28px}
+.pcd-med.xl .pcd-sym-c{font-size:46px}
+.pcd-tete{display:flex;flex-direction:column;gap:10px}
+.pcd-tete-k{display:flex;align-items:baseline;gap:8px}
+.pcd-tete-k b{font:800 40px/1 -apple-system,"SF Pro Display",Inter,sans-serif;letter-spacing:-.03em;color:#fff;font-variant-numeric:tabular-nums}
+.pcd-tete-k span{font:600 14px/1.2 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.62)}
+.ps-pg.pcd-pg{max-width:none;width:100%;height:8px}
+.pcd-tete-n{display:flex;gap:8px;align-items:flex-start;margin:0;font:500 13px/1.45 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.6)}
+.pcd-tete-n .ps-ic{width:15px;height:15px;flex:0 0 auto;margin-top:1px}
+.pcd-filtres{display:flex;flex-direction:column;gap:0}
+.pcd-fl2{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap}
+.pcd-fl2 .ps-seg{flex:1 1 auto;margin-bottom:0}
+.pcd-fl2{margin-bottom:14px}
+@media (min-width:641px){.ps-seg.pcd-fam{flex-wrap:wrap}.ps-seg.pcd-fam button{flex:0 0 auto}}
+.pcd-fams{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.pcd-fm{all:unset;box-sizing:border-box;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;width:100%;padding:14px 16px;border-radius:18px;background:rgba(118,118,128,.12);color:#fff;cursor:pointer}
+.pcd-fm:hover{background:rgba(118,118,128,.2)}
+.pcd-fm:focus-visible{outline:2px solid rgba(255,255,255,.85);outline-offset:2px}
+.pcd-fm>.ps-ic{width:14px;height:14px;color:rgba(235,235,245,.5)}
+.pcd-fm-t{display:flex;flex-direction:column;gap:4px;min-width:0}
+.pcd-fm-t b{font:700 15.5px/1.25 -apple-system,Inter,sans-serif;color:#fff}
+.pcd-fm-t em{font:500 12.5px/1.35 -apple-system,Inter,sans-serif;font-style:normal;color:rgba(235,235,245,.55)}
+.pcd-fm-p{display:flex;align-items:center;gap:8px}
+.pcd-fm-p .ps-pg{flex:1 1 auto;max-width:none}
+.pcd-fm-p>span:last-child{font:600 12px/1 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.62);font-variant-numeric:tabular-nums}
+.pcd-plus{margin:14px auto 0;display:flex}
+.pcd-gr{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.pcd-c{all:unset;box-sizing:border-box;position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;height:100%;min-height:150px;padding:16px 10px 12px;border-radius:18px;
+  background:rgba(118,118,128,.12);text-align:center;cursor:pointer}
+.pcd-c:hover{background:rgba(118,118,128,.2)}
+.pcd-c:focus-visible{outline:2px solid rgba(255,255,255,.85);outline-offset:2px}
+.pcd-c>b{font:650 13.5px/1.25 -apple-system,Inter,sans-serif;color:#fff;overflow-wrap:anywhere}
+.pcd-c .ps-cr{justify-content:center;font-size:11px}
+.pcd-c.non .pcd-med{background:#2C2C2E;color:rgba(235,235,245,.45)}
+.pcd-c.non>b{color:rgba(235,235,245,.6)}
+.pcd-c-v{position:absolute;top:8px;right:8px;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#2C2C2E;color:rgba(235,235,245,.6)}
+.pcd-c-v .ps-ic{width:12px;height:12px}
+.pcd-c-nv{position:absolute;top:8px;left:8px;padding:3px 7px;border-radius:999px;background:#FF453A;color:#fff;font:700 10.5px/1 -apple-system,Inter,sans-serif;font-style:normal}
+.pcd-hj{display:flex;flex-direction:column;gap:10px;min-width:0}
+.pcd-hj-c{display:flex;align-items:center;gap:14px;min-width:0}
+.pcd-hj-t{display:flex;flex-direction:column;gap:3px;min-width:0}
+.pcd-hj-t em{font:600 12px/1.2 -apple-system,Inter,sans-serif;font-style:normal;color:rgba(235,235,245,.55);font-variant-numeric:tabular-nums}
+.pcd-hj-t b{font:750 18px/1.2 -apple-system,"SF Pro Display",Inter,sans-serif;color:#fff}
+.pcd-hj-t span{font:500 13px/1.35 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.62)}
+.pcd-hj.court .pcd-hj-t b{font-size:16px}
+.pcd-hj-x{margin:0;font:500 14px/1.5 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.78)}
+.pcd-hj-a{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:auto}
+.ps-hub-hj .pcd-hj{height:100%}
+/* la fiche d'une carte (la fenêtre de verre du Pass) */
+.pcd-f-b{gap:14px}
+.pcd-f-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pcd-f-nav{display:flex;gap:6px}
+.pcd-f-c{display:flex;align-items:center;gap:18px;min-width:0}
+.pcd-f-t{display:flex;flex-direction:column;gap:4px;min-width:0}
+.pcd-f-t em{font:600 13px/1.2 -apple-system,Inter,sans-serif;font-style:normal;color:rgba(235,235,245,.6)}
+.pcd-f-t h2{margin:0;font:800 28px/1.1 -apple-system,"SF Pro Display",Inter,sans-serif;letter-spacing:-.03em;color:#fff;overflow-wrap:anywhere}
+.pcd-f-t p{margin:0;font:500 14px/1.35 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.65)}
+.pcd-f-x{margin:0;font:500 15px/1.55 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.88)}
+.pcd-f-non{display:flex;gap:8px;align-items:flex-start;color:rgba(235,235,245,.65)}
+.pcd-f-non .ps-ic{width:16px;height:16px;flex:0 0 auto;margin-top:2px}
+.pcd-f-src{margin:0;font:500 13px/1.4 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.6)}
+.pcd-f-src b{color:#fff;margin-right:4px}
+.pcd-f-le{display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:18px;background:rgba(118,118,128,.14)}
+.pcd-f-le p{margin:0;font:600 14.5px/1.5 -apple-system,Inter,sans-serif;color:#fff}
+.pcd-f-l{display:flex;flex-direction:column;gap:6px}
+.pcd-lien{all:unset;box-sizing:border-box;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;min-height:44px;padding:8px 12px;border-radius:14px;background:#2C2C2E;color:#fff;cursor:pointer}
+.pcd-lien:hover{background:#3A3A3C}
+.pcd-lien:focus-visible{outline:2px solid rgba(255,255,255,.85);outline-offset:2px}
+.pcd-lien>span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.pcd-lien em{font:600 11.5px/1.2 -apple-system,Inter,sans-serif;font-style:normal;color:rgba(235,235,245,.55)}
+.pcd-lien b{font:600 14px/1.3 -apple-system,Inter,sans-serif;color:#fff}
+.pcd-lien .ps-ic{width:16px;height:16px}
+.pcd-f-a{display:flex;align-items:center;gap:6px;margin:0;font:500 12.5px/1.3 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.6)}
+.pcd-f-a .ps-ic{width:14px;height:14px;color:#30D158}
+.pcd-f-note{margin:0;font:500 11.5px/1.4 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.42)}
+html.pcd-on{overflow:hidden}
+/* le coffre ouvert : la carte du Codex qui vient avec */
+.ps-ouv-cx{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0 0;font:500 13.5px/1.35 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.8)}
+.ps-ouv-cx b{color:#fff}
+
+/* ── La largeur ── */
+@media (max-width:1180px){
+  .ptk-g{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .por-qs{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:860px){
+  .ps-hub{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:640px){
+  .ptk-g{grid-template-columns:minmax(0,1fr)}
+  .ptk-col{padding:12px 12px 4px}
+  .ps-rk.ps-mois{grid-template-columns:auto minmax(0,1fr);row-gap:6px}
+  .ps-rk.ps-mois .ps-rk-r{grid-column:2;justify-content:flex-start;flex-wrap:wrap}
+  .pqt-boss{grid-template-columns:minmax(0,1fr);gap:12px}
+  .pqt-boss-v .pcd-med.xl{width:72px;height:72px}
+  .pqt-boss-t h4{font-size:21px}
+  .pqt-qs{grid-template-columns:minmax(0,1fr)}
+  .pcd-gr{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .pcd-fams{grid-template-columns:minmax(0,1fr)}
+  .pcd-c{min-height:140px;padding:14px 8px 10px}
+  .pcd-tete-k b{font-size:34px}
+  .pcd-f-c{gap:14px}
+  .pcd-f-c .pcd-med.xl{width:72px;height:72px}
+  .pcd-f-t h2{font-size:23px}
+  .pcd-f.ps-fs{place-items:end center;padding:0}
+  .pcd-f .ps-fs-b{width:100%;max-height:92dvh;border-radius:26px 26px 0 0;padding:20px 16px calc(18px + env(safe-area-inset-bottom))}
+  .ps-rk-va{min-width:40px;min-height:40px}
+  /* une tâche du tableau tient sur sa ligne : le rond, le titre, l'alpha, la flèche */
+  .ps-rk.ptk-r{grid-template-columns:auto minmax(0,1fr) auto auto;row-gap:0}
+  .ps-rk.ptk-r .ps-rk-r{grid-column:auto;justify-content:flex-end}
+  .ps-rk.ptk-r>.ps-lien,.ps-rk.ptk-r>.ps-recl{grid-column:auto;justify-self:end}
+  .ps-rk.ptk-r.ps-mois{grid-template-columns:auto minmax(0,1fr);row-gap:6px}
+  .ps-rk.ptk-r.ps-mois .ps-rk-r{grid-column:2;justify-content:flex-start}
+  .ps-rk.ptk-r .ps-recl{min-height:40px}
+  .por-op{min-height:48px}
+  .pcd-lien{min-height:48px}
+}

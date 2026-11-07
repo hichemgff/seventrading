@@ -518,7 +518,7 @@ function psEditPhoto(){
   if(!el||!a)return;
   el.innerHTML=psCadrer(psAvNu(moi,psPseudoMoi(),''),moi);
   var t=document.querySelector('#sf-prof .cm-e-photo span');
-  if(t&&!t.querySelector('.ps-e-av'))t.insertAdjacentHTML('beforeend','<em class="ps-e-av">Dans la Communauté, ton avatar du Pass ('+esc(psObjet(a).nom)+') la remplace : tu le changes dans « Ma carte ».</em>');
+  if(t&&!t.querySelector('.ps-e-av'))t.insertAdjacentHTML('beforeend','<em class="ps-e-av">Dans la Communauté, ton avatar du Minotor Pass ('+esc(psObjet(a).nom)+') la remplace : tu le changes dans « Ma carte ».</em>');
 }
 /* ═══ LES CROCHETS : l'avatar et le cadre sur chaque photo, le sceau après chaque pseudo, l'habillage des certificats ═══ */
 (function(){

@@ -9,7 +9,7 @@ membre a vraiment, en production :
     le payout ou le compte détectés tout seuls ;
   - jamais le drawdown des challenges réels (à l'essai : en production, seulement les comptes démo et le live de
     Take Profit Trader) ;
-  - jamais le marché des traders ni les clés secrètes du Pass (fermés) ;
+  - jamais le marché des traders ni les clés secrètes du Minotor Pass (fermés) ;
   - jamais de montant au Classement ni sur les profils, jamais un conseil, jamais FinancialJuice, Forex Factory ni TradingView.
 Chaque page : le haut, des rangées (texte + instrument animé ou capture), « Tout ce que fait … », un texte qui s'allume,
 sa FAQ, les autres produits, le dernier appel.
@@ -88,7 +88,7 @@ def faq(Q, sujet=''):
 PROD = [('comptes', 'Mes comptes', 'Challenges, financés, live, démo et payouts'), ('comptabilite', 'Comptabilité', 'Dépenses, payouts, coffre-fort'),
         ('statistiques', 'Statistiques', 'Ton edge, ton calendrier, le marché'), ('discipline', 'Discipline', 'Tes règles, chaque soir'),
         ('objectifs', 'Objectifs', 'Ta semaine et ton mois'), ('ma-strategie', 'Ma stratégie', 'Ton plan du jour'),
-        ('mode-trading', 'Mode Trading', 'La salle de séance'), ('communaute', 'Communauté', 'Le Fil, le Classement, le Pass'),
+        ('mode-trading', 'Mode Trading', 'La salle de séance'), ('communaute', 'Communauté', 'Le Fil, le Classement, le Minotor Pass'),
         ('learning', 'Learning', 'Leçons et dictionnaire'), ('comparateur', 'Le comparateur', 'Gratuit, sans inscription')]
 SUITE = {'comptes': ['comptabilite', 'ma-strategie', 'comparateur'], 'comptabilite': ['comptes', 'statistiques', 'objectifs'],
          'statistiques': ['discipline', 'ma-strategie', 'comptabilite'], 'discipline': ['ma-strategie', 'objectifs', 'statistiques'],
@@ -381,8 +381,8 @@ ecrire('mode-trading', {"chemin": "mode-trading/", "menu": "mode-trading", "titr
 
 # ───────────────────────── Communauté ─────────────────────────
 ecrire('communaute', {"chemin": "communaute/", "menu": "communaute", "titre": "La Communauté des traders de prop firms",
-  "description": "Le Fil de séances façon Strava, les Replays, Explorer, le Classement sans montant, Comparer, les messages, les payouts certifiés et le Pass de saison."},
-  hero('Communauté', 'Les traders qui <em>avancent avec toi</em>.', 'Le Fil de séances façon Strava, les Replays façon Instagram, un Classement sans aucun montant, et le Pass de saison : la Bourse en labyrinthe quantique.', 'commu', 'La Communauté de Minotor', ('tel-commu', 'argent', 'La Communauté sur iPhone')),
+  "description": "Le Fil de séances façon Strava, les Replays, Explorer, le Classement sans montant, Comparer, les messages, les payouts certifiés et le Minotor Pass."},
+  hero('Communauté', 'Les traders qui <em>avancent avec toi</em>.', 'Le Fil de séances façon Strava, les Replays façon Instagram, un Classement sans aucun montant, et le Minotor Pass : la Bourse en labyrinthe quantique.', 'commu', 'La Communauté de Minotor', ('tel-commu', 'argent', 'La Communauté sur iPhone')),
   rangees(
     rangee('Le Fil', 'Raconte ta séance.', 'Partage ta séance avec son vrai graphique, ton payout avec son certificat, ton challenge validé, ton bilan du mois, une analyse, un sondage. Ta séance se rejoue : les bougies, la courbe du P&L, chaque trade annoncé.',
       ['<b>Stories</b>, likes, commentaires, repartages, enregistrés', '<b>Noter une séance</b> sur 5 étoiles', '<b>Les $cashtags</b> : qui a tradé ce contrat aujourd\'hui'], INST_FIL),
@@ -390,8 +390,8 @@ ecrire('communaute', {"chemin": "communaute/", "menu": "communaute", "titre": "L
       ['<b>Les Replays</b> sur ton profil', '<b>À la une</b> dans Explorer', '<b>Sondages</b> : 2 à 4 réponses, de 1 heure à 7 jours'], capt('commu-explorer', 'Explorer et les Replays'), True),
     rangee('Classement', 'Sans jamais un montant.', 'Trois classements : l\'alpha de la saison, les payouts certifiés, les challenges validés. Aujourd\'hui, la semaine, le mois ou depuis le début ; tous les traders ou tes abonnements. Seuls les payouts avec certificat comptent.',
       ['<b>Ta place</b> et ce qu\'il te manque pour passer devant', '<b>Les ligues</b> de la saison et les champions', '<b>Comparer</b> : vos séances côte à côte, la même bougie'], capt('commu-classement', 'Le Classement')),
-    rangee('Le Pass de saison', 'Saison 1 : le Labyrinthe quantique.', 'L\'an 3000 : la Bourse est un labyrinthe quantique, les dieux de l\'Olympe y tradent, le Minotaure en est le taureau. L\'alpha récompense tes habitudes (ton bilan de Discipline, ton équation, une séance notée, un payout certifié), jamais la prise de risque.',
-      ['<b>La piste</b> à deux voies, du niveau 1 au niveau 100', '<b>Les défis</b> et les travaux de la saison', '<b>Les coffres</b> en 3D, le Trésor, ta carte de trader'], capt('commu-pass', 'Le Pass de saison'), True)),
+    rangee('Le Minotor Pass', 'Saison 1 : le Labyrinthe quantique.', 'L\'an 3000 : la Bourse est un labyrinthe quantique, les dieux de l\'Olympe y tradent, le Minotaure en est le taureau. L\'alpha récompense tes habitudes — ton bilan de Discipline, ton équation, Learning et l\'Oracle de Delphes — et ton trading sur tes comptes réels, sans jamais afficher un montant.',
+      ['<b>La piste</b> à deux voies, du niveau 1 au niveau 100', '<b>Le tableau des tâches</b>, les quêtes et le boss de la semaine', '<b>Le Codex</b>, l\'Oracle de Delphes, les coffres en 3D'], capt('commu-pass', 'Le Minotor Pass'), True)),
   fonctions('Tout ce que fait la Communauté.', [
     ('Partager', 'Le Fil, les Replays, les messages', [
       ('bulle', 'Le compositeur', 'Ta séance (son graphique), photos, payout (son certificat), bilan du mois, challenge, actu macro, sondage.'),
@@ -410,9 +410,10 @@ ecrire('communaute', {"chemin": "communaute/", "menu": "communaute", "titre": "L
       ('podium', 'Trois classements', 'Alpha, payouts, challenges validés : sans aucun montant.'),
       ('chemin', 'Comparer', 'Vos séances côte à côte sur l\'heure de Paris, rejouées, et la même bougie.'),
       ('personne', 'Ton profil', 'Façon Instagram : publications, abonnés, records à la une, Replays, trophées ; public ou privé.')]),
-    ('Le Pass de saison', 'Saison 1 · Le Labyrinthe quantique', [
+    ('Le Minotor Pass', 'Saison 1 · Le Labyrinthe quantique', [
       ('chemin', 'La piste', 'Deux voies : la voie du trader et la voie d\'Ariane, ouverte par tes bilans.'),
-      ('cible', 'Les défis', 'Du jour, de la semaine, du mois, et les travaux de la saison.'),
+      ('cible', 'Les tâches', 'Du jour, de la semaine, du mois et de la saison, cochées toutes seules ; les quêtes, le boss de la semaine.'),
+      ('carte', 'Le Codex', 'Des centaines de cartes : la mythologie grecque, les légendes du trading, les grands krachs, la culture des traders.'),
       ('coffre', 'Les coffres', 'D\'Hermès, de Ploutos, de Midas, du Minotaure : chances et contenu montrés en entier.'),
       ('trophee', 'Le Trésor', 'Cadres, bannières, titres, avatars, ambiances, habillages de certificat.'),
       ('carte', 'Ma carte', 'Ta carte de trader, tes insignes, à partager.'),
@@ -421,7 +422,7 @@ ecrire('communaute', {"chemin": "communaute/", "menu": "communaute", "titre": "L
   faq([('Les autres voient-ils combien je gagne ?', 'Non. Aucun montant au Classement ni sur les profils. Seuls s\'affichent ce que tu publies toi-même : le net d\'une séance partagée, un payout, ton bilan du mois.'),
        ('Comment un payout est-il certifié ?', 'Tu ranges le certificat de ta prop firm dans ton coffre-fort : la Communauté voit « Certifié », jamais le document.'),
        ('Mon profil peut-il rester privé ?', 'Oui : en privé, on te demande à suivre. Tu choisis aussi d\'apparaître ou non dans le Classement et dans Comparer.'),
-       ('Le Pass m\'oblige-t-il à trader plus ?', 'Jamais. L\'alpha récompense tes habitudes (bilan de Discipline, équation, séance notée, payout certifié), jamais le nombre de trades ni le risque.'),
+       ('Le Minotor Pass m\'oblige-t-il à trader plus ?', 'Non. Ton trading y compte, sur tes comptes réels et sans jamais afficher un montant, mais l\'alpha vient d\'abord de tes habitudes : bilan de Discipline, équation, Learning, l\'Oracle de Delphes, la Communauté.'),
        ('Qu\'est-ce que l\'alpha ?', 'La monnaie de la saison : elle fait monter ton niveau sur la piste et ta ligue au Classement.'),
        ('Puis-je envoyer des messages privés ?', 'Oui : une boîte principale et les demandes, que tu acceptes, bloques ou supprimes.')]),
   autres('communaute'), final('Rejoins les traders de Minotor.'))

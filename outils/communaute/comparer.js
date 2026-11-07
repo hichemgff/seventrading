@@ -892,7 +892,7 @@ function socClassementHTML(){
       '<button type="button" class="cc-btn" onclick="ccPresOuvrir()">'+CC_IC.profil+'<span>Régler ma présence</span></button>');
   else if(!classes.length)vide=brd==='gloire'
     ?ccVideHTML(CC_IC.etincelle||CC_IC.trophee,'Pas encore d’alpha '+ccClPerLib(),'Un bilan de Discipline, une équation posée, une publication : ton alpha vient de tes habitudes.',
-      '<button type="button" class="cc-btn" onclick="psOuvrir(\'defis\')">'+CC_IC.trophee+'<span>Ouvrir mon Pass</span></button>')
+      '<button type="button" class="cc-btn" onclick="psOuvrir(\'defis\')">'+CC_IC.trophee+'<span>Ouvrir mon Minotor Pass</span></button>')
     :brd==='chal'
     ?ccVideHTML(CC_IC.check,'Pas encore de challenge validé '+ccClPerLib(),'Le champion arrive au premier challenge validé sur un compte réel.',perB)
     :ccVideHTML(CC_IC.trophee,'Pas encore de payout certifié '+ccClPerLib(),'Le champion arrive au premier payout encaissé avec son certificat.',
@@ -907,7 +907,7 @@ function socClassementHTML(){
     +(autres.length?ccClSansHTML(autres):'')
     +(brd==='gloire'?ccRecordsGloireHTML(L):ccRecordsHTML())
     +'<p class="cc-cl-leg">'
-      +(brd==='gloire'?'<em>L’alpha de la saison récompense les habitudes : le bilan de Discipline, l’équation du risque, '+(ccVerif()?'les séances vérifiées et notées':'les séances notées')+', la Communauté. Jamais un montant, jamais la prise de risque. </em>':'')
+      +(brd==='gloire'?'<em>L’alpha de la saison récompense les habitudes : le bilan de Discipline, l’équation du risque, '+(ccVerif()?'les séances vérifiées et notées':'les séances notées')+', la Communauté, Learning et l’Oracle ; le tableau des tâches y ajoute le trading des comptes réels. Jamais un montant affiché, jamais un compte démo. </em>':'')
       +(L.some(function(x){return x.sv})?'<span class="cc-leg-sv">'+ccSceau()+'séances vérifiées : leurs trades viennent de Tradovate</span>':'')
       +'<em>Seuls les payouts qui ont le certificat de la prop firm, rangé dans le coffre-fort, comptent ; les challenges validés viennent des comptes réels, jamais d’un compte démo. '
       +'À égalité, le montant des payouts départage, sans jamais être affiché. Les profils privés n’apparaissent pas. Aucun montant n’est montré : seulement des nombres.</em></p>'

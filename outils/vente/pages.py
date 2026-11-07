@@ -31,7 +31,7 @@ PRODUITS = [  # (clé, chemin, nom, description, symbole : le même que dans le 
   ('objectifs', 'objectifs/', 'Objectifs', 'Ta semaine et ton mois, en chiffres', 'flag'),
   ('ma-strategie', 'ma-strategie/', 'Ma stratégie', 'Ton plan du jour, compte par compte', 'function'),
   ('mode-trading', 'mode-trading/', 'Mode Trading', 'La salle de séance, en direct', 'desktopcomputer'),
-  ('communaute', 'communaute/', 'Communauté', 'Le Fil, le Classement, le Pass de saison', 'person_2'),
+  ('communaute', 'communaute/', 'Communauté', 'Le Fil, le Classement, le Minotor Pass', 'person_2'),
   ('learning', 'learning/', 'Learning', 'Leçons, parcours et dictionnaire', 'book'),
 ]
 SF_CMP, SF_TARIF = 'arrow_right_arrow_left', 'tag'
