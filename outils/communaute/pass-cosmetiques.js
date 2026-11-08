@@ -113,7 +113,64 @@ var PS_OBJ={
   'm-forge':{t:'ambiance',nom:'Forge d’Héphaïstos',r:'rare'},
   'm-tyr':{t:'ambiance',nom:'Pourpre de Tyr',r:'rare'},
   'm-midas':{t:'ambiance',nom:'Or de Midas',r:'epique'},
-  'm-cnossos':{t:'ambiance',nom:'Néon de Cnossos',r:'legendaire'}
+  'm-cnossos':{t:'ambiance',nom:'Néon de Cnossos',r:'legendaire'},
+  /* Les objets du 7 novembre 2026 (la direction artistique des objets : pass-cosmetiques.css, note communaute-pass-cosmetiques) :
+     des cadres de métal gravé, des bannières d'œuvres antiques, des avatars de pièces et de têtes antiques. Jamais un identifiant
+     ancien renommé ni retiré : seulement des ajouts (ils entrent d'eux-mêmes dans les coffres, la Néo-Agora et le marché). */
+  'c-fer':{t:'cadre',nom:'Fer de Sparte',r:'commun'},
+  'c-cuivre':{t:'cadre',nom:'Cuivre de Chypre',r:'commun'},
+  'c-orichalque':{t:'cadre',nom:'Orichalque de l’Atlantide',r:'peucommun'},
+  'c-attique':{t:'cadre',nom:'Vase attique',r:'peucommun'},
+  'c-laurion':{t:'cadre',nom:'Argent du Laurion',r:'rare'},
+  'c-lapis':{t:'cadre',nom:'Lapis de Babylone',r:'rare'},
+  'c-electrum':{t:'cadre',nom:'Électrum de Crésus',r:'epique'},
+  'c-ivoire':{t:'cadre',nom:'Ivoire de Cnossos',r:'epique'},
+  'c-caducee':{t:'cadre',nom:'Caducée d’Hermès',r:'legendaire'},
+  'c-achille':{t:'cadre',nom:'Bouclier d’Achille',r:'legendaire'},
+  'c-ouroboros':{t:'cadre',nom:'Ouroboros des cycles',r:'mythique'},
+  'c-adamant':{t:'cadre',nom:'Adamant des Titans',r:'mythique'},
+  'b-egibi':{t:'banniere',nom:'Le relevé des Egibi',r:'commun'},
+  'b-poseidonia':{t:'banniere',nom:'Colonnes de Poséidonia',r:'commun'},
+  'b-balance':{t:'banniere',nom:'La balance du marchand',r:'peucommun'},
+  'b-char':{t:'banniere',nom:'Le char de Mycènes',r:'peucommun'},
+  'b-quadriges':{t:'banniere',nom:'Course des quadriges',r:'rare'},
+  'b-ariane':{t:'banniere',nom:'Le fil d’Ariane',r:'rare'},
+  'b-attelage':{t:'banniere',nom:'L’attelage d’or',r:'epique'},
+  'b-noeud':{t:'banniere',nom:'Le nœud d’Héraclès',r:'epique'},
+  'b-griffon':{t:'banniere',nom:'Le griffon, gardien de l’or',r:'legendaire'},
+  'b-dionysos':{t:'banniere',nom:'Triomphe de Dionysos',r:'mythique'},
+  // les bannières du trading (8 novembre 2026 : « Fais des bannières trading aussi ! ») : les Bourses, les banques, les quais, la panique
+  'b-wallstreet':{t:'banniere',nom:'Le temple de Wall Street',r:'commun'},
+  'b-douane':{t:'banniere',nom:'Le péage d’Hermès',r:'commun'},
+  'b-greenock':{t:'banniere',nom:'Le quai des Argonautes',r:'peucommun'},
+  'b-royal':{t:'banniere',nom:'L’agora de Londres',r:'peucommun'},
+  'b-banque':{t:'banniere',nom:'Le trésor de la Banque',r:'rare'},
+  'b-rotonde':{t:'banniere',nom:'La rotonde des agioteurs',r:'rare'},
+  'b-brongniart':{t:'banniere',nom:'Le temple de Brongniart',r:'epique'},
+  'b-beurs':{t:'banniere',nom:'La cour des marchands',r:'epique'},
+  'b-panique':{t:'banniere',nom:'L’heure de Pan',r:'legendaire'},
+  'b-oudebeurs':{t:'banniere',nom:'La première Bourse',r:'mythique'},
+  'a-chouette':{t:'avatar',nom:'Chouette d’Athènes',r:'commun'},
+  'a-aigle':{t:'avatar',nom:'Aigle de Macédoine',r:'commun'},
+  'a-arethuse':{t:'avatar',nom:'Aréthuse de Syracuse',r:'peucommun'},
+  'a-zeus':{t:'avatar',nom:'Zeus de Philippe',r:'peucommun'},
+  'a-athena':{t:'avatar',nom:'Athéna du Laurion',r:'rare'},
+  'a-nike':{t:'avatar',nom:'Niké d’Alexandre',r:'rare'},
+  'a-alexandre':{t:'avatar',nom:'Alexandre aux cornes d’Ammon',r:'epique'},
+  'a-meduse':{t:'avatar',nom:'Gorgone d’or',r:'epique'},
+  'a-athena-or':{t:'avatar',nom:'Athéna casquée d’or',r:'legendaire'},
+  'a-demetrios':{t:'avatar',nom:'Démétrios aux cornes de taureau',r:'legendaire'},
+  'a-cresus':{t:'avatar',nom:'Lion et taureau de Crésus',r:'mythique'},
+  'a-minotaure':{t:'avatar',nom:'Minotaure du peintre de Pan',r:'mythique'},
+  't-chouette':{t:'titre',nom:'Gardien de la chouette',r:'commun'},
+  't-pesee':{t:'titre',nom:'Maître de la balance',r:'peucommun'},
+  't-cycles':{t:'titre',nom:'Lecteur des cycles',r:'rare'},
+  't-argo':{t:'titre',nom:'Pilote de l’Argo',r:'epique'},
+  't-cresus':{t:'titre',nom:'Héritier de Crésus',r:'legendaire'},
+  'q-balance':{t:'citation',nom:'La balance ne ment jamais.',r:'commun'},
+  'q-ariane':{t:'citation',nom:'Mon fil, c’est mon plan.',r:'peucommun'},
+  'q-cycles':{t:'citation',nom:'Tout cycle revient : je l’attends.',r:'rare'},
+  'q-oracle':{t:'citation',nom:'L’Oracle parle, le marché tranche.',r:'epique'}
 };
 var PS_TYPE_NOM={cadre:'Cadre',banniere:'Bannière',titre:'Titre',citation:'Citation',cert:'Certificat',avatar:'Avatar',police:'Typographie',ambiance:'Ambiance'};
 // D'où vient un objet de la saison (la piste) ; les autres : les coffres et la Néo-Agora.
@@ -202,6 +259,350 @@ var PS_AMB={
   'm-cnossos':{a:'77,163,255',l:'255,79,216',l2:'77,163,255',n1:'10,26,92',n2:'42,8,56'}
 };
 
+/* ═══════════════════════════════════════════════════════════════════════════════════════════════════════════
+   LES OBJETS DESSINÉS (7 novembre 2026) — au niveau des cartes illustrées du Codex (note communaute-pass-cosmetiques)
+   Demande de l'utilisateur : « refaire et rajouter tout ce qui est cadre, avatar, bannière… tout ce qu'on peut avoir pour
+   améliorer sa carte » (après « ça fait très amateur », « je veux un vrai effet wow »).
+   · les cadres : un anneau de métal gravé en SVG (PS_CAD : le métal, l'émail de la bande, l'ornement — la grecque, les perles,
+     les oves, les vagues, la torsade… —, le haut — les cornes, la palmette, la tête de l'ouroboros), posé en fond de la bordure de
+     la photo (une image data: par cadre, écrite une fois dans <style id="ps-cos-css"> : nette à toute taille, de 18 à 150 px) ;
+   · les avatars : de vraies pièces et têtes antiques (le Met, l'or sur le noir de pass-art.py : /pass-art/cos-a-….webp) ; les douze
+     d'avant deviennent des médailles guillochées (le symbole en or sur l'onyx, comme les cartes du Codex sans œuvre) ;
+   · les bannières : de vraies œuvres en large (frises, reliefs, vases, gravures : /pass-art/cos-b-….webp), sinon un décor gravé ;
+   · la carte de trader : l'œuvre en haut, le texte sur l'onyx, le cadre de la carte selon la rareté de ce qu'on porte (psaCadre).
+   ═══════════════════════════════════════════════════════════════════════════════════════════════════════════ */
+// Les métaux (un dégradé en biais : la lumière vient d'en haut à gauche), les mêmes ors que les cadres du Codex (psaSprite).
+var PS_METAL={
+  fer:[[0,'#2b2825'],[.26,'#7a746c'],[.44,'#3b3733'],[.66,'#8a837b'],[.84,'#4a4540'],[1,'#24211e']],
+  bronze:[[0,'#4a2a12'],[.18,'#d6995f'],[.36,'#7c4a22'],[.54,'#f0bb80'],[.74,'#8e5b2e'],[.9,'#c98b52'],[1,'#3d220d']],
+  argent:[[0,'#50575f'],[.18,'#eef1f4'],[.36,'#88919b'],[.54,'#fbfcfd'],[.74,'#959ea8'],[.9,'#dfe3e8'],[1,'#454b52']],
+  or:[[0,'#6b4c1a'],[.17,'#f0d793'],[.33,'#ad8235'],[.5,'#fbedbe'],[.68,'#a87b30'],[.85,'#e8c97f'],[1,'#5f4314']],
+  or2:[[0,'#563a0d'],[.14,'#ffe7a3'],[.29,'#c18f2e'],[.47,'#fff5d2'],[.63,'#b5832a'],[.8,'#f6d98c'],[1,'#4b320a']],
+  cuivre:[[0,'#4a1f0e'],[.18,'#e9946a'],[.36,'#8c3f20'],[.54,'#f6b48e'],[.74,'#9a4a26'],[.9,'#d98058'],[1,'#3d180a']],
+  acier:[[0,'#2e353d'],[.2,'#d5dde6'],[.38,'#6d7884'],[.55,'#f1f5f9'],[.74,'#7a8692'],[.9,'#c3ccd6'],[1,'#262c33']],
+  orichalque:[[0,'#5a2a0c'],[.18,'#f2b06a'],[.36,'#a35a22'],[.54,'#ffd09a'],[.74,'#9c5420'],[.9,'#e6a060'],[1,'#4a220a']],
+  electrum:[[0,'#5e5638'],[.18,'#f4ecca'],[.36,'#a89c6c'],[.54,'#fffbea'],[.74,'#a59866'],[.9,'#e8dfb6'],[1,'#4c452c']],
+  ivoire:[[0,'#7a6a4a'],[.2,'#f7eedb'],[.4,'#cdbb94'],[.56,'#fffaf0'],[.76,'#c9b48a'],[1,'#6e5e40']],
+  marbre:[[0,'#a39d93'],[.2,'#fbfaf7'],[.45,'#d9d4cb'],[.6,'#ffffff'],[.8,'#d2ccc1'],[1,'#958f85']],
+  ardoise:[[0,'#1e2226'],[.22,'#6f7983'],[.4,'#353b42'],[.58,'#8b959f'],[.78,'#3e454c'],[1,'#1a1d21']],
+  terre:[[0,'#5a2410'],[.2,'#e08a4c'],[.4,'#a8521f'],[.58,'#f0a066'],[.8,'#a24c1c'],[1,'#4a1c0a']],
+  obsidienne:[[0,'#030304'],[.22,'#3a3a42'],[.38,'#0b0b0d'],[.55,'#55555e'],[.72,'#0d0d10'],[1,'#020203']],
+  verre:[[0,'#7d858e'],[.25,'#f4f7fa'],[.45,'#a9b1ba'],[.6,'#ffffff'],[.8,'#9aa3ad'],[1,'#d9dfe6']],
+  adamant:[[0,'#15181c'],[.2,'#9aa6b4'],[.36,'#2a3038'],[.52,'#dfe7f0'],[.7,'#323a44'],[.88,'#8a96a4'],[1,'#101317']]
+};
+// Les émaux de la bande (la nuit, l'Égée, l'aurore, la pourpre, le lapis, le noir).
+var PS_EMAIL={nuit:['#16235e','#070b22'],egee:['#155a9e','#06213f'],aurore:['#8a3550','#c97a3c'],pourpre:['#5a1784','#22063a'],
+  lapis:['#2848b0','#0d1d5c'],noir:['#16110a','#050403'],neon:['#0b0b0d','#020203']};
+/* Chaque cadre : m le métal, e l'émail de la bande, o l'ornement, h le haut, l le liseré (un autre métal aux bords), p des perles en
+   plus. Du Mortel au Primordial, comme les cadres des cartes : le fer et la pierre, le bronze, l'argent, l'or, l'or ciselé, l'or sur
+   l'émail noir. Chacun garde l'idée de son nom (l'Égée a ses vagues, Tyr sa pourpre, Nyx ses étoiles, Mycènes ses spirales…). */
+var PS_CAD={
+  'c-verre':{m:'verre',o:'facettes'},
+  'c-ardoise':{m:'ardoise',o:'sillons'},
+  'c-nuit':{m:'fer',e:'nuit',o:'etoiles'},
+  'c-fer':{m:'fer',o:'martele'},
+  'c-cuivre':{m:'cuivre',o:'points'},
+  'c-acier':{m:'acier',o:'rivets'},
+  'c-marbre':{m:'marbre',o:'veines',l:'bronze'},
+  'c-bronze':{m:'bronze',o:'grecque'},
+  'c-orichalque':{m:'orichalque',o:'torsade'},
+  'c-attique':{m:'terre',o:'grecque',noir:1},
+  'c-egee':{m:'argent',e:'egee',o:'vagues'},
+  'c-meandre':{m:'argent',e:'neon',o:'grecque'},
+  'c-fil':{m:'argent',o:'fil',l:'or'},
+  'c-laurion':{m:'argent',o:'perles'},
+  'c-lapis':{m:'or',e:'lapis',o:'rosettes'},
+  'c-aurore':{m:'or',e:'aurore',o:'rayons'},
+  'c-pourpre':{m:'or',e:'pourpre',o:'perles'},
+  'c-obsidienne':{m:'obsidienne',o:'filets',l:'or'},
+  'c-electrum':{m:'electrum',o:'oves'},
+  'c-ivoire':{m:'ivoire',o:'labrys',l:'or'},
+  'c-labyrinthe':{m:'or2',o:'labyrinthe'},
+  'c-or':{m:'or2',o:'spirales'},
+  'c-caducee':{m:'or2',o:'caducee',h:'ailes'},
+  'c-achille':{m:'or2',o:'bouclier'},
+  'c-minotaure':{m:'or2',e:'noir',o:'circuit',h:'cornes'},
+  'c-olympe':{m:'or2',e:'noir',o:'grecque',h:'palmette',p:1},
+  'c-ouroboros':{m:'or2',e:'noir',o:'ecailles',h:'tete'},
+  'c-adamant':{m:'adamant',o:'diamant',l:'or2'}
+};
+/* L'anneau d'un cadre, en SVG autonome (viewBox 100 × 100 ; il est posé en fond de la bordure, que la photo laisse voir) : la bande
+   de métal de 41,2 à 49,7 ; l'ornement entre 43,6 et 47,8, dessiné une fois en haut puis tourné (des <use>, petits) ; les arêtes du
+   métal (un liseré clair, des filets sombres) ; le haut (les cornes, la palmette, la tête) par-dessus. */
+var PS_CAD_SVG={};
+function psCadSVG(id){
+  if(PS_CAD_SVG[id])return PS_CAD_SVG[id];
+  var D=PS_CAD[id];if(!D)return '';
+  var f=function(n){return +(+n).toFixed(2)}, B0=47.8, B1=43.6, H=B0-B1, Y0=50-B0, Y1=50-B1, YM=(Y0+Y1)/2, RM=(B0+B1)/2;
+  var grad=function(gid,st,u){return '<linearGradient id="'+gid+'"'+(u?' gradientUnits="userSpaceOnUse" x1="8" y1="4" x2="92" y2="96"':' x1="0" y1="0" x2="1" y2="1"')+'>'
+    +st.map(function(s){return '<stop offset="'+s[0]+'" stop-color="'+s[1]+'"/>'}).join('')+'</linearGradient>'};
+  var cercle=function(r,att){return '<circle cx="50" cy="50" r="'+f(r)+'" fill="none" '+att+'/>'};
+  var anneau=function(r1,r2){var c=function(r){return 'M'+f(50-r)+' 50a'+f(r)+' '+f(r)+' 0 1 0 '+f(2*r)+' 0a'+f(r)+' '+f(r)+' 0 1 0 '+f(-2*r)+' 0'};return c(r1)+c(r2)};
+  // un motif dessiné en haut (x autour de 50, y de Y0 à Y1), répété n fois autour (décalé d'un demi-pas si dec)
+  var tour=function(gid,n,att,dec){var s='';for(var i=0;i<n;i++)s+='<use href="#'+gid+'" transform="rotate('+f((i+(dec?.5:0))*360/n)+' 50 50)"/>';return '<g '+att+'>'+s+'</g>'};
+  var M=PS_METAL[D.m]||PS_METAL.or, emailC=D.e?PS_EMAIL[D.e]:null, clair=/^(argent|marbre|verre|ivoire|electrum|acier)$/.test(D.m);
+  var defs=grad('m',M,1)+grad('mt',M)+(D.l?grad('l',PS_METAL[D.l],1)+grad('lt',PS_METAL[D.l]):'')
+    +'<radialGradient id="p" cx=".36" cy=".32" r=".75"><stop offset="0" stop-color="#fffaf0"/><stop offset=".35" stop-color="'+M[3][1]+'"/><stop offset="1" stop-color="'+M[2][1]+'"/></radialGradient>'
+    +(emailC?'<radialGradient id="e" cx=".5" cy=".5" r=".5"><stop offset=".84" stop-color="'+emailC[1]+'"/><stop offset=".92" stop-color="'+emailC[0]+'"/><stop offset="1" stop-color="'+emailC[1]+'"/></radialGradient>':'');
+  var orn=D.e||D.noir?'url(#'+(D.l?'lt':'mt')+')':'', S='', o=D.o, w;
+  // le sillon gravé : un trait sombre et son arête claire (la lumière d'en haut à gauche)
+  var grave=function(gid,n,ep,dec){return tour(gid,n,'fill="none" stroke="rgba(255,246,222,'+(clair?.75:.5)+')" stroke-width="'+f(ep*.8)+'" transform="translate(.3 .3)"',dec)
+    +tour(gid,n,'fill="none" stroke="rgba(22,13,4,'+(clair?.6:.82)+')" stroke-width="'+ep+'" stroke-linecap="round" stroke-linejoin="round"',dec)};
+  var trace=function(gid,n,ep,coul,dec){return tour(gid,n,'fill="none" stroke="'+coul+'" stroke-width="'+ep+'" stroke-linecap="round" stroke-linejoin="round"',dec)};
+  var plein=function(gid,n,coul,dec,extra){return tour(gid,n,'fill="'+coul+'"'+(extra||''),dec)};
+  var sym='';
+  // la bande : le métal, puis l'émail entre les deux filets
+  S+='<path fill-rule="evenodd" fill="#0a0806" d="'+anneau(41.6,37)+'"/><path fill-rule="evenodd" fill="url(#m)" d="'+anneau(49.7,41.2)+'"/>';
+  if(emailC)S+='<path fill-rule="evenodd" fill="url(#e)" d="'+anneau(B0+.15,B1-.15)+'"/>';
+  if(o==='sillons'){S+=cercle(46.5,'stroke="rgba(22,13,4,.8)" stroke-width=".7"')+cercle(46.2,'stroke="rgba(255,246,222,.45)" stroke-width=".4"')
+    +cercle(44.6,'stroke="rgba(22,13,4,.8)" stroke-width=".7"')+cercle(44.3,'stroke="rgba(255,246,222,.45)" stroke-width=".4"')}
+  else if(o==='facettes'){ // le cristal taillé : des facettes claires et sombres
+    w=2*Math.PI*49.7/24;
+    sym+='<path id="fa" d="M50 0.3L'+f(50+w/2)+' 0.3L50 8.8Z"/><path id="fb" d="M50 0.3L'+f(50-w/2)+' 0.3L50 8.8Z"/>';
+    S+=plein('fa',24,'rgba(255,255,255,.55)')+plein('fb',24,'rgba(40,50,60,.35)');
+    S+=cercle(45.4,'stroke="rgba(255,255,255,.7)" stroke-width=".5"')}
+  else if(o==='etoiles'){ // Nyx : des étoiles à quatre branches et des points d'argent sur l'émail de la nuit
+    sym+='<path id="et" d="M50 '+f(YM-1.9)+'L'+f(50+.45)+' '+f(YM-.45)+'L'+f(50+1.9)+' '+f(YM)+'L'+f(50+.45)+' '+f(YM+.45)+'L50 '+f(YM+1.9)+'L'+f(50-.45)+' '+f(YM+.45)+'L'+f(50-1.9)+' '+f(YM)+'L'+f(50-.45)+' '+f(YM-.45)+'Z"/>'
+      +'<circle id="pt" cx="50" cy="'+f(YM+.9)+'" r=".42"/>';
+    S+=plein('et',14,'#dfe3ea')+plein('pt',14,'#9aa6c4',1)}
+  else if(o==='martele'){ // le fer martelé : des coups de marteau, deux sillons, quatre clous
+    var mt='';for(var i=0;i<38;i++){var a=i*9.47*Math.PI/180, rr=RM+((i*7)%5-2)*.55;mt+='<ellipse cx="'+f(50+rr*Math.cos(a))+'" cy="'+f(50+rr*Math.sin(a))+'" rx="1.25" ry=".75" transform="rotate('+f(i*9.47+90)+' '+f(50+rr*Math.cos(a))+' '+f(50+rr*Math.sin(a))+')"/>'}
+    S+='<g fill="rgba(0,0,0,.28)">'+mt+'</g><g fill="rgba(255,240,220,.12)" transform="translate(-.25 -.25)">'+mt+'</g>';
+    sym+='<circle id="cl" cx="50" cy="'+f(YM)+'" r="1.45"/>';S+=plein('cl',4,'url(#p)','',' stroke="rgba(0,0,0,.6)" stroke-width=".35"')}
+  else if(o==='points'){ // le cuivre : un pointillé repoussé entre deux sillons
+    sym+='<circle id="po" cx="50" cy="'+f(YM)+'" r=".62"/>';
+    S+=cercle(47.2,'stroke="rgba(22,13,4,.7)" stroke-width=".55"')+cercle(44.2,'stroke="rgba(22,13,4,.7)" stroke-width=".55"')+plein('po',56,'url(#p)','',' stroke="rgba(40,14,4,.55)" stroke-width=".25"')}
+  else if(o==='rivets'){ // l'acier d'Héphaïstos : des rivets bombés, deux sillons
+    sym+='<circle id="ri" cx="50" cy="'+f(YM)+'" r="1.35"/>';
+    S+=cercle(47.4,'stroke="rgba(10,14,18,.65)" stroke-width=".5"')+cercle(44,'stroke="rgba(10,14,18,.65)" stroke-width=".5"')
+      +plein('ri',16,'url(#p)','',' stroke="rgba(10,14,18,.7)" stroke-width=".35"')}
+  else if(o==='veines'){ // le marbre : des veines grises qui ondulent
+    [[3,0,.8,'rgba(90,86,80,.55)'],[5,1.3,.55,'rgba(120,114,104,.5)'],[2,2.6,.45,'rgba(150,140,128,.45)']].forEach(function(v){
+      var d='';for(var t=0;t<=360;t+=6){var a=t*Math.PI/180, r=RM+1.7*Math.sin(a*v[0]+v[1])+.6*Math.sin(a*11+v[1]*2);d+=(t?'L':'M')+f(50+r*Math.cos(a))+' '+f(50+r*Math.sin(a))}
+      S+='<path d="'+d+'Z" fill="none" stroke="'+v[3]+'" stroke-width="'+v[2]+'"/>'})}
+  else if(o==='grecque'){ // la grecque (le méandre), gravée dans le métal, ou en or sur l'émail
+    var n=D.e||D.noir?30:34;w=2*Math.PI*RM/n;var X=function(u){return f(50-w/2+u*w)}, Yv=function(v){return f(Y0+.45+v*(H-.9))};
+    sym+='<path id="gr" d="M'+X(.08)+' '+Yv(1)+'V'+Yv(0)+'H'+X(.78)+'V'+Yv(.72)+'H'+X(.36)+'V'+Yv(.38)+'H'+X(.56)+'M'+X(.08)+' '+Yv(1)+'H'+X(1.08)+'"/>';
+    S+=D.noir?trace('gr',n,.85,'#1a0d06'):orn?trace('gr',n,.8,orn):grave('gr',n,.75)}
+  else if(o==='vagues'){ // l'Égée : la vague courante (le « chien courant »), l'argent sur l'émail de la mer
+    var n2=18;w=2*Math.PI*RM/n2;var X2=function(u){return f(50-w/2+u*w)}, Y2=function(v){return f(Y0+.4+v*(H-.8))};
+    sym+='<path id="va" d="M'+X2(0)+' '+Y2(1)+'C'+X2(.3)+' '+Y2(1)+' '+X2(.38)+' '+Y2(.05)+' '+X2(.66)+' '+Y2(.05)+'C'+X2(.92)+' '+Y2(.05)+' '+X2(.92)+' '+Y2(.62)+' '+X2(.7)+' '+Y2(.62)
+      +'C'+X2(.55)+' '+Y2(.62)+' '+X2(.55)+' '+Y2(.38)+' '+X2(.68)+' '+Y2(.36)+'M'+X2(.66)+' '+Y2(1)+'H'+X2(1)+'"/>';
+    S+=trace('va',n2,.75,orn)}
+  else if(o==='fil'){ // le fil d'or optique : un fil d'or qui court sur l'argent, et son reflet
+    var d1='', d2='';for(var t2=0;t2<=360;t2+=2.5){var a2=t2*Math.PI/180, r1=RM+1.55*Math.sin(a2*20), r2=RM-1.55*Math.sin(a2*20);
+      d1+=(t2?'L':'M')+f(50+r1*Math.cos(a2))+' '+f(50+r1*Math.sin(a2));d2+=(t2?'L':'M')+f(50+r2*Math.cos(a2))+' '+f(50+r2*Math.sin(a2))}
+    S+='<path d="'+d2+'Z" fill="none" stroke="rgba(30,34,40,.45)" stroke-width=".55"/><path d="'+d1+'Z" fill="none" stroke="rgba(60,40,8,.6)" stroke-width="1.25"/><path d="'+d1+'Z" fill="none" stroke="url(#l)" stroke-width=".85"/>'}
+  else if(o==='perles'){ // les perles (Laurion : l'argent ; Tyr : l'or sur la pourpre)
+    sym+='<circle id="pe" cx="50" cy="'+f(YM)+'" r="1.18"/>';
+    S+=(emailC?'':cercle(47.75,'stroke="rgba(22,13,4,.55)" stroke-width=".4"')+cercle(43.65,'stroke="rgba(22,13,4,.55)" stroke-width=".4"'))
+      +plein('pe',44,'url(#p)','',' stroke="rgba(30,18,4,.55)" stroke-width=".25"')}
+  else if(o==='rosettes'){ // le lapis de Babylone : des rosettes d'or sur l'émail bleu
+    var pet='';for(var j=0;j<8;j++){var aj=j*Math.PI/4;pet+='<circle cx="'+f(50+1.05*Math.cos(aj))+'" cy="'+f(YM+1.05*Math.sin(aj))+'" r=".62"/>'}
+    sym+='<g id="ro">'+pet+'<circle cx="50" cy="'+f(YM)+'" r=".55" fill="#2848b0"/></g><circle id="rp" cx="50" cy="'+f(YM)+'" r=".38"/>';
+    S+=plein('ro',16,'url(#mt)')+plein('rp',16,'url(#mt)',1)}
+  else if(o==='rayons'){ // Éos : les rayons de l'aurore, longs et courts, sur l'émail rose et ambre
+    sym+='<path id="ry" d="M50 '+f(Y0+.3)+'V'+f(Y1-.3)+'"/><path id="rc" d="M50 '+f(Y0+.3)+'V'+f(YM)+'"/>';
+    S+=trace('ry',24,1.05,'url(#mt)')+trace('rc',24,.75,'url(#mt)',1)}
+  else if(o==='filets'){ // l'obsidienne : le verre noir, deux filets d'or et des éclats
+    S+=cercle(47.5,'stroke="url(#l)" stroke-width=".45"')+cercle(43.9,'stroke="url(#l)" stroke-width=".45"');
+    sym+='<path id="ec" d="M50 '+f(YM-1)+'L'+f(50.6)+' '+f(YM)+'L50 '+f(YM+1)+'L'+f(49.4)+' '+f(YM)+'Z"/>';S+=plein('ec',9,'url(#lt)')}
+  else if(o==='torsade'){ // l'orichalque : la torsade (une corde de métal)
+    var n3=40;w=2*Math.PI*RM/n3;
+    sym+='<path id="to" d="M'+f(50-w*.62)+' '+f(Y1-.2)+'C'+f(50-w*.2)+' '+f(Y1-.4)+' '+f(50+w*.1)+' '+f(Y0+.2)+' '+f(50+w*.62)+' '+f(Y0+.2)+'"/>';
+    S+=tour('to',n3,'fill="none" stroke="rgba(255,236,200,.6)" stroke-width="'+f(w*.32)+'" transform="translate(-.2 -.2)"')+tour('to',n3,'fill="none" stroke="rgba(40,16,2,.75)" stroke-width=".45"')}
+  else if(o==='oves'){ // l'électrum : les oves et les dards
+    var n4=26;w=2*Math.PI*RM/n4;
+    sym+='<ellipse id="ov" cx="50" cy="'+f(YM)+'" rx="'+f(w*.3)+'" ry="'+f(H*.4)+'"/><path id="da" d="M'+f(50+w/2)+' '+f(Y0+.4)+'V'+f(Y1-.6)+'"/>';
+    S+=tour('ov',n4,'fill="url(#p)" stroke="rgba(40,32,10,.65)" stroke-width=".35"')+trace('da',n4,.45,'rgba(40,32,10,.7)')}
+  else if(o==='labrys'){ // l'ivoire de Cnossos : la double hache (le labrys) en or
+    sym+='<path id="lb" d="M50 '+f(Y0+.3)+'V'+f(Y1-.3)+'M'+f(50-2.3)+' '+f(YM-1.75)+'Q50 '+f(YM)+' '+f(50-2.3)+' '+f(YM+1.75)+'Q'+f(50-1.2)+' '+f(YM)+' '+f(50-2.3)+' '+f(YM-1.75)
+      +'M'+f(50+2.3)+' '+f(YM-1.75)+'Q50 '+f(YM)+' '+f(50+2.3)+' '+f(YM+1.75)+'Q'+f(50+1.2)+' '+f(YM)+' '+f(50+2.3)+' '+f(YM-1.75)+'"/>';
+    S+=tour('lb',16,'fill="url(#lt)" stroke="url(#lt)" stroke-width=".45" stroke-linejoin="round"')}
+  else if(o==='labyrinthe'){ // le labyrinthe : trois allées concentriques, leurs passages et leurs murs
+    var murs=function(r,gaps){var d='';for(var g=0;g<gaps.length;g++){var a1=(gaps[g]+7)*Math.PI/180, a2=(gaps[(g+1)%gaps.length]-7+(g+1===gaps.length?360:0))*Math.PI/180;
+      d+='M'+f(50+r*Math.cos(a1))+' '+f(50+r*Math.sin(a1))+'A'+r+' '+r+' 0 '+((a2-a1)>Math.PI?1:0)+' 1 '+f(50+r*Math.cos(a2))+' '+f(50+r*Math.sin(a2))}return d};
+    var rad=function(a,r1,r2){a=a*Math.PI/180;return 'M'+f(50+r1*Math.cos(a))+' '+f(50+r1*Math.sin(a))+'L'+f(50+r2*Math.cos(a))+' '+f(50+r2*Math.sin(a))};
+    var dl=murs(47.6,[-90,30,150])+murs(45.7,[-30,90,210])+murs(43.8,[-90,30,150]);
+    [-60,0,60,120,180,240].forEach(function(a,k){dl+=rad(a,k%2?43.8:45.7,k%2?45.7:47.6)});
+    sym+='<path id="la" d="'+dl+'"/>';S+=grave('la',1,1.05)}
+  else if(o==='spirales'){ // l'or de Mycènes : la spirale courante, repoussée
+    var n5=16;w=2*Math.PI*RM/n5;var sp='';for(var q=0;q<=16;q++){var aq=q*.62, rq=.25+q*.11;sp+=(q?'L':'M')+f(50+rq*Math.cos(aq))+' '+f(YM+rq*Math.sin(aq))}
+    sym+='<path id="sp" d="'+sp+'M'+f(50+.25+16*.11)+' '+f(YM)+'C'+f(50+w*.35)+' '+f(YM-1.8)+' '+f(50+w*.62)+' '+f(YM+1.8)+' '+f(50+w-1.9)+' '+f(YM)+'"/>';
+    S+=grave('sp',n5,.65)}
+  else if(o==='caducee'){ // le caducée : deux serpents qui s'enlacent (l'or et le bronze)
+    var d3='', d4='';for(var t3=0;t3<=360;t3+=2.5){var a3=t3*Math.PI/180, s3=Math.sin(a3*16);
+      d3+=(t3?'L':'M')+f(50+(RM+1.6*s3)*Math.cos(a3))+' '+f(50+(RM+1.6*s3)*Math.sin(a3));d4+=(t3?'L':'M')+f(50+(RM-1.6*s3)*Math.cos(a3))+' '+f(50+(RM-1.6*s3)*Math.sin(a3))}
+    S+='<path d="'+d4+'Z" fill="none" stroke="rgba(40,24,4,.7)" stroke-width="1.35"/><path d="'+d4+'Z" fill="none" stroke="#b07a32" stroke-width=".85"/>'
+      +'<path d="'+d3+'Z" fill="none" stroke="rgba(40,24,4,.7)" stroke-width="1.35"/><path d="'+d3+'Z" fill="none" stroke="#fff0c0" stroke-width=".85"/>'}
+  else if(o==='bouclier'){ // le bouclier d'Achille : des zones concentriques, des perles, des hachures
+    sym+='<circle id="bp" cx="50" cy="'+f(YM+.15)+'" r=".55"/><path id="bh" d="M50 '+f(Y0+.2)+'V'+f(Y0+1.2)+'"/>';
+    S+=cercle(46.55,'stroke="rgba(40,24,4,.7)" stroke-width=".45"')+cercle(44.45,'stroke="rgba(40,24,4,.7)" stroke-width=".45"')
+      +plein('bp',48,'url(#p)')+trace('bh',72,.35,'rgba(40,24,4,.7)')}
+  else if(o==='circuit'){ // le Cyber-Minotaure : des pistes d'or sur l'émail noir, leurs nœuds
+    var n6=12;w=2*Math.PI*RM/n6;
+    sym+='<path id="ci" d="M'+f(50-w/2)+' '+f(YM)+'H'+f(50-w*.15)+'L'+f(50+w*.05)+' '+f(Y0+.8)+'H'+f(50+w*.3)+'M'+f(50+w*.12)+' '+f(Y1-.8)+'H'+f(50+w/2)+'"/>'
+      +'<g id="cn"><circle cx="'+f(50+w*.3)+'" cy="'+f(Y0+.8)+'" r=".85"/><circle cx="'+f(50+w*.12)+'" cy="'+f(Y1-.8)+'" r=".85"/></g>';
+    S+=trace('ci',n6,.85,'url(#mt)')+plein('cn',n6,'url(#mt)')}
+  else if(o==='ecailles'){ // l'Ouroboros : les écailles du serpent, l'or sur le noir
+    var n7=40;w=2*Math.PI*RM/n7;
+    sym+='<path id="ea" d="M'+f(50-w/2)+' '+f(Y0+.35)+'A'+f(w/2)+' '+f(w/2)+' 0 0 0 '+f(50+w/2)+' '+f(Y0+.35)+'"/><path id="eb" d="M'+f(50-w/2)+' '+f(YM)+'A'+f(w/2)+' '+f(w/2)+' 0 0 0 '+f(50+w/2)+' '+f(YM)+'"/>';
+    S+=trace('ea',n7,.55,'url(#mt)')+trace('eb',n7,.55,'url(#mt)',1)}
+  else if(o==='diamant'){ // l'adamant : une taille de diamant, des facettes claires et sombres
+    var n8=28;w=2*Math.PI*RM/n8;
+    sym+='<path id="da1" d="M'+f(50-w/2)+' '+f(Y0)+'L50 '+f(YM)+'L'+f(50+w/2)+' '+f(Y0)+'Z"/><path id="da2" d="M'+f(50-w/2)+' '+f(Y1)+'L50 '+f(YM)+'L'+f(50+w/2)+' '+f(Y1)+'Z"/>';
+    S+=plein('da1',n8,'rgba(230,238,248,.42)')+plein('da2',n8,'rgba(0,0,0,.38)')+cercle(B0,'stroke="url(#l)" stroke-width=".5"')+cercle(B1,'stroke="url(#l)" stroke-width=".5"')}
+  // des perles en plus (Primordial : la grecque d'or et ses perles), juste sous le bord
+  if(D.p){sym+='<circle id="pp" cx="50" cy="'+f(Y0-1.05)+'" r=".5"/>';S+=plein('pp',64,'url(#mt)')}
+  // les arêtes : le liseré extérieur (le métal du cadre ou son liseré), les filets sombres, l'arête claire, le liseré intérieur
+  var L=D.l?'url(#l)':'url(#m)';
+  S+=cercle(49.05,'stroke="'+L+'" stroke-width="1.3"')+cercle(49.68,'stroke="rgba(0,0,0,.75)" stroke-width=".6"')+cercle(48.35,'stroke="rgba(255,250,232,.32)" stroke-width=".35"')
+    +cercle(B0+.25,'stroke="rgba(0,0,0,.5)" stroke-width=".45"')+cercle(B1-.3,'stroke="rgba(0,0,0,.5)" stroke-width=".45"')
+    +cercle(42.35,'stroke="'+L+'" stroke-width="1.15"')+cercle(41.45,'stroke="rgba(0,0,0,.85)" stroke-width=".9"');
+  // le haut : les cornes du Minotaure, la palmette de l'Olympe, la tête de l'Ouroboros, les ailes du caducée
+  if(D.h==='cornes')S+='<g transform="translate(50 4.6) scale(1.22) translate(-50 -4.6)"><path d="M41.2 6.4C41.6 3.3 44.4 1.6 46.2 1.4C44.6 2.6 44 4.2 45.2 5.6C46.6 4.7 48.2 4.4 50 4.4C51.8 4.4 53.4 4.7 54.8 5.6C56 4.2 55.4 2.6 53.8 1.4C55.6 1.6 58.4 3.3 58.8 6.4C56.6 7.4 53.4 7.9 50 7.9C46.6 7.9 43.4 7.4 41.2 6.4Z" fill="url(#mt)" stroke="#120a03" stroke-width=".45"/>'
+    +'<circle cx="47.6" cy="6.1" r=".42" fill="#120a03"/><circle cx="52.4" cy="6.1" r=".42" fill="#120a03"/></g>';
+  if(D.h==='palmette'){S+='<path d="M44.6 7.9H55.4V1.2H44.6Z" fill="'+PS_EMAIL.noir[0]+'" stroke="url(#mt)" stroke-width=".5"/><g fill="none" stroke="url(#mt)" stroke-width=".55" stroke-linecap="round">'
+    +[-62,-36,-12,12,36,62].map(function(t){var rd=t*Math.PI/180;return '<path d="M50 7.1Q'+f(50+Math.sin(rd)*2.6)+' 5.6 '+f(50+Math.sin(rd)*4.2)+' '+f(3.4+Math.abs(t)/40)+'"/>'}).join('')+'</g><circle cx="50" cy="7" r=".6" fill="url(#mt)"/>'}
+  if(D.h==='tete')S+='<path d="M45.6 4.6C46.4 1.8 50.6 1.2 53.4 2.6C55.4 3.6 55.6 5.6 54.2 6.8C52.2 8.2 48 8 46.4 6.6C45.9 6.1 45.5 5.4 45.6 4.6Z" fill="url(#mt)" stroke="#120a03" stroke-width=".45"/>'
+    +'<circle cx="52.3" cy="4.3" r=".55" fill="#120a03"/><path d="M54.3 5.6L56.4 5.2M54.3 5.6L56.2 6.3" stroke="#120a03" stroke-width=".35" stroke-linecap="round"/>';
+  if(D.h==='ailes')S+='<g fill="url(#mt)" stroke="#2a1a04" stroke-width=".3"><path d="M49 5.2C47.2 3.4 44.2 2.6 41.8 3.2C43.4 3.8 44.2 4.4 44.6 5.2C43.4 5.1 42.4 5.3 41.6 5.9C43.6 6.4 46.6 6.4 49 5.2Z"/>'
+    +'<path d="M51 5.2C52.8 3.4 55.8 2.6 58.2 3.2C56.6 3.8 55.8 4.4 55.4 5.2C56.6 5.1 57.6 5.3 58.4 5.9C56.4 6.4 53.4 6.4 51 5.2Z"/></g><circle cx="50" cy="5.2" r="1.05" fill="url(#mt)" stroke="#2a1a04" stroke-width=".3"/>';
+  return PS_CAD_SVG[id]='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs>'+defs+sym+'</defs>'+S+'</svg>';
+}
+function psCadUrl(id){var s=psCadSVG(id);return s?psSvgUri(s):''}
+
+/* Les avatars : une pièce ou une tête antique (art : /pass-art/<art>.webp, l'or sur le noir) ou une médaille guillochée (g : le symbole
+   de jdSF en or sur l'onyx ; « sceau » : le taureau de Minotor). cv : les couleurs d'avant (l'image de la carte n'en a plus besoin). */
+PS_AV['a-chouette']={art:'cos-a-chouette'};PS_AV['a-aigle']={art:'cos-a-aigle'};PS_AV['a-arethuse']={art:'cos-a-arethuse'};
+PS_AV['a-zeus']={art:'cos-a-zeus'};PS_AV['a-athena']={art:'cos-a-athena'};PS_AV['a-nike']={art:'cos-a-nike'};
+PS_AV['a-alexandre']={art:'cos-a-alexandre'};PS_AV['a-meduse']={art:'cos-a-meduse'};PS_AV['a-athena-or']={art:'cos-a-athena-or'};
+PS_AV['a-demetrios']={art:'cos-a-demetrios'};PS_AV['a-cresus']={art:'cos-a-cresus'};PS_AV['a-minotaure']={art:'cos-a-minotaure'};
+/* Les bannières (refaites le 8 novembre 2026 : « Les bannières sont dégueulasses, faut faire beaucoup mieux ») : une scène plein cadre
+   (art : un tableau, une gravure, une photographie du domaine public, cadrés de l'intérieur — jamais le bord d'un objet), ou un décor
+   gravé (deco : les bougies de Delphes) ; fx, fy : le point focal, gardé en vue quand la bannière est rognée (la bande du profil, le
+   podium : background-position) — le sujet est dans la moitié haute, le texte se pose sur le bas qui s'enfonce dans le noir. */
+var PS_BAN={
+  'b-nuit':{art:'cos-b-nuit',fx:45,fy:40},'b-ardoise':{art:'cos-b-ardoise',fx:50,fy:40},'b-sable':{art:'cos-b-sable',fx:40,fy:45},
+  'b-egibi':{art:'cos-b-egibi',fx:40,fy:42},'b-poseidonia':{art:'cos-b-poseidonia',fx:45,fy:40},
+  'b-marbre':{art:'cos-b-marbre',fx:45,fy:38},'b-aube':{art:'cos-b-aube',fx:40,fy:35},'b-balance':{art:'cos-b-balance',fx:50,fy:40},
+  'b-char':{art:'cos-b-char',fx:55,fy:40},
+  'b-egee':{art:'cos-b-egee',fx:62,fy:40},'b-bougies':{deco:'bougies',fx:60,fy:40},'b-quadriges':{art:'cos-b-quadriges',fx:58,fy:48},
+  'b-ariane':{art:'cos-b-ariane',fx:60,fy:38},
+  'b-labyrinthe':{art:'cos-b-labyrinthe',fx:50,fy:40},'b-meandre':{art:'cos-b-meandre',fx:62,fy:48},'b-aurore':{art:'cos-b-aurore',fx:60,fy:35},
+  'b-attelage':{art:'cos-b-attelage',fx:52,fy:42},'b-noeud':{art:'cos-b-noeud',fx:55,fy:35},
+  'b-pourpre':{art:'cos-b-pourpre',fx:50,fy:40},'b-or':{art:'cos-b-or',fx:50,fy:38},'b-griffon':{art:'cos-b-griffon',fx:40,fy:40},
+  'b-minotaure':{art:'cos-b-minotaure',fx:40,fy:40},'b-olympe':{art:'cos-b-olympe',fx:66,fy:34},'b-dionysos':{art:'cos-b-dionysos',fx:45,fy:36},
+  // le trading
+  'b-wallstreet':{art:'cos-b-wallstreet',fx:42,fy:40},'b-douane':{art:'cos-b-douane',fx:50,fy:40},
+  'b-greenock':{art:'cos-b-greenock',fx:60,fy:40},'b-royal':{art:'cos-b-royal',fx:50,fy:45},
+  'b-banque':{art:'cos-b-banque',fx:50,fy:40},'b-rotonde':{art:'cos-b-rotonde',fx:50,fy:45},
+  'b-brongniart':{art:'cos-b-brongniart',fx:50,fy:42},'b-beurs':{art:'cos-b-beurs',fx:62,fy:40},
+  'b-panique':{art:'cos-b-panique',fx:50,fy:38},'b-oudebeurs':{art:'cos-b-oudebeurs',fx:55,fy:40}
+};
+// L'œuvre d'un objet au registre des images (pass-art.py : « cos:<id> », « L:cos:<id> » pour une bannière) : [fichier, titre, date, musée].
+function psCosOeuvre(id){
+  if(typeof PSA_R==='undefined')return null;var k=(PS_BAN[id]?'L:':'')+'cos:'+id;
+  var e=Object.prototype.hasOwnProperty.call(PSA_R,k)?PSA_R[k]:null;return e&&e.length>=4?e:null;
+}
+function psCosUrl(f,p){return (typeof psaUrl==='function'?psaUrl(f,p):'/pass-art/'+encodeURIComponent(f)+(p?'-p':'')+'.webp')}
+/* Le décor gravé des bougies de Delphes (redessiné le 8 novembre 2026) : la nuit sur le Parnasse, une colonnade dorique dont les fûts
+   montent et descendent comme les bougies d'un graphique — une tendance qui monte, des replis —, chaque colonne coiffée de sa mèche et
+   de sa flamme. Une bougie qui baisse est un fût creux (le métal assombri, un filet), jamais une couleur : l'or seul, sur l'onyx ; le
+   marbre poli du stylobate reflète la colonnade ; une grecque court sur la marche ; un grain d'argent. 1 200 × 675, comme les œuvres. */
+function psBanDecoSVG(k){
+  if(k!=='bougies')return '';
+  var f=function(n){return +n.toFixed(1)}, C=[.30,.37,.33,.42,.48,.44,.53,.50,.59,.66,.61,.70,.77,.73,.86], N=C.length, sol=560, Hm=430;
+  var col='', fl='', gq='', x0=74, pas=(1200-2*x0)/(N-1), w=34;
+  for(var i=0;i<N;i++){var cx=x0+i*pas, x=cx-w/2, h=C[i]*Hm, y=sol-h, creux=i>0&&C[i]<C[i-1], m=18+((i*37)%5)*9;
+    // le fût et ses cannelures, la hachure du burin par-dessus (un fût creux : un filet d'or) ; l'échine et l'abaque ; la base
+    col+='<g opacity="'+(creux?.8:1)+'"><rect x="'+f(x)+'" y="'+f(y)+'" width="'+w+'" height="'+f(h)+'" fill="url(#'+(creux?'fc':'fp')+')"/>'
+      +'<path d="M'+f(x+5.5)+' '+f(y+4)+'V'+f(sol-3)+'M'+f(x+11.5)+' '+f(y+4)+'V'+f(sol-3)+'M'+f(x+17)+' '+f(y+4)+'V'+f(sol-3)+'M'+f(x+22.5)+' '+f(y+4)+'V'+f(sol-3)+'M'+f(x+28.5)+' '+f(y+4)+'V'+f(sol-3)+'" stroke="#1a1006" stroke-opacity=".42" stroke-width="1.1"/>'
+      +'<rect x="'+f(x)+'" y="'+f(y)+'" width="'+w+'" height="'+f(h)+'" fill="url(#hb)"/>'
+      +(creux?'<rect x="'+f(x+.6)+'" y="'+f(y+.6)+'" width="'+(w-1.2)+'" height="'+f(h-1.2)+'" fill="none" stroke="#e8c983" stroke-opacity=".55" stroke-width="1.2"/>':'')
+      +'<path d="M'+f(x-1)+' '+f(y)+'Q'+f(cx)+' '+f(y+2)+' '+f(x+w+1)+' '+f(y)+'L'+f(x+w+7)+' '+f(y-8)+'H'+f(x-7)+'Z" fill="url(#or)"/>'
+      +'<rect x="'+f(x-9)+'" y="'+f(y-15)+'" width="'+(w+18)+'" height="7" fill="url(#or)"/>'
+      +'<path d="M'+f(x-9)+' '+f(y-14.4)+'H'+f(x+w+9)+'" stroke="#fff6dc" stroke-opacity=".7" stroke-width=".8"/>'
+      +'<rect x="'+f(x-5)+'" y="'+f(sol-6)+'" width="'+(w+10)+'" height="6" fill="url(#or)"/></g>';
+    // la mèche et la flamme : la bougie du graphique, allumée
+    var ym=y-15, yt=ym-m;
+    fl+='<path d="M'+f(cx)+' '+f(ym)+'V'+f(yt+6)+'" stroke="url(#me)" stroke-width="1.6"/>'
+      +'<circle cx="'+f(cx)+'" cy="'+f(yt)+'" r="22" fill="url(#ha)"/>'
+      +'<ellipse cx="'+f(cx)+'" cy="'+f(yt)+'" rx="3.6" ry="7.5" fill="url(#fm)"/>'}
+  // la grecque sur la marche du bas
+  for(var j=0;j<60;j++){var X=6+j*20;gq+='M'+X+' 600V588H'+(X+15)+'V597H'+(X+5)+'V592H'+(X+10)}
+  // quelques étoiles, toujours au même endroit
+  var st='', r=7;for(var q=0;q<46;q++){r=(r*16807)%2147483647;var sx=r%1200;r=(r*16807)%2147483647;var sy=r%300;r=(r*16807)%2147483647;
+    st+='<circle cx="'+sx+'" cy="'+sy+'" r="'+(r%3===0?1.1:.7)+'" fill="#fff3d4" fill-opacity="'+(.18+(r%5)*.08).toFixed(2)+'"/>'}
+  var or=PS_METAL.or.map(function(z){return '<stop offset="'+z[0]+'" stop-color="'+z[1]+'"/>'}).join('');
+  var crete='M0 512L70 486L150 498L240 452L310 470L392 430L470 462L560 418L640 446L716 404L802 440L884 396L960 428L1046 386L1130 420L1200 402';
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" preserveAspectRatio="xMidYMid slice"><defs>'
+    +'<linearGradient id="or" x1="0" y1="0" x2="1" y2="1">'+or+'</linearGradient>'
+    +'<linearGradient id="ci" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#040302"/><stop offset=".5" stop-color="#0d0905"/><stop offset=".8" stop-color="#21160a"/><stop offset=".83" stop-color="#090604"/><stop offset="1" stop-color="#040302"/></linearGradient>'
+    +'<radialGradient id="lu" cx=".66" cy=".62" r=".6"><stop offset="0" stop-color="#e9be6e" stop-opacity=".34"/><stop offset=".42" stop-color="#9a6b26" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>'
+    +'<linearGradient id="fp" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1c1307"/><stop offset=".12" stop-color="#5e4217"/><stop offset=".3" stop-color="#d6b062"/><stop offset=".42" stop-color="#fff0c4"/><stop offset=".55" stop-color="#e2bf74"/><stop offset=".78" stop-color="#77521e"/><stop offset="1" stop-color="#1e1408"/></linearGradient>'
+    +'<linearGradient id="fc" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0c0804"/><stop offset=".3" stop-color="#3e2b10"/><stop offset=".44" stop-color="#7c5b25"/><stop offset=".58" stop-color="#3a280e"/><stop offset="1" stop-color="#0c0804"/></linearGradient>'
+    +'<pattern id="hb" width="5" height="3" patternUnits="userSpaceOnUse"><path d="M0 .5H5" stroke="#0a0602" stroke-opacity=".22" stroke-width=".7"/></pattern>'
+    +'<linearGradient id="me" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffe7a8" stop-opacity=".95"/><stop offset="1" stop-color="#ffe7a8" stop-opacity=".25"/></linearGradient>'
+    +'<radialGradient id="fm"><stop offset="0" stop-color="#fffdf6"/><stop offset=".45" stop-color="#ffe6a6"/><stop offset="1" stop-color="#e6a94c" stop-opacity="0"/></radialGradient>'
+    +'<radialGradient id="ha"><stop offset="0" stop-color="#ffd98c" stop-opacity=".32"/><stop offset="1" stop-color="#ffd98c" stop-opacity="0"/></radialGradient>'
+    +'<linearGradient id="ms" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></linearGradient>'
+    +'<mask id="mr" maskUnits="userSpaceOnUse" x="0" y="604" width="1200" height="71"><rect x="0" y="604" width="1200" height="71" fill="url(#ms)"/></mask>'
+    +'<filter id="gr" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 .9  0 0 0 0 .7  0 0 0 .07 0"/></filter>'
+    +'</defs>'
+    +'<rect width="1200" height="675" fill="url(#ci)"/><rect width="1200" height="675" fill="url(#lu)"/>'+st
+    // le Parnasse à l'horizon, son arête dans la lumière
+    +'<path d="'+crete+'V560H0Z" fill="#160f07"/><path d="'+crete+'" fill="none" stroke="#c99b4c" stroke-opacity=".35" stroke-width="1"/>'
+    +col+fl
+    // le stylobate : trois marches, leurs arêtes qui prennent la lumière, la grecque
+    +'<rect x="26" y="560" width="1148" height="12" fill="#2a1d0b"/><rect x="14" y="572" width="1172" height="14" fill="#1f1508"/><rect x="2" y="586" width="1196" height="18" fill="#170f06"/>'
+    +'<path d="M26 560.6H1174M14 572.6H1186M2 586.6H1198" stroke="#f3dc9e" stroke-opacity=".75" stroke-width="1.1"/>'
+    +'<path d="'+gq+'" fill="none" stroke="url(#or)" stroke-width="1.5" opacity=".8"/>'
+    // le reflet dans le marbre poli
+    +'<g mask="url(#mr)"><g transform="translate(0 1164) scale(1 -1)" opacity=".5">'+col+'</g></g>'
+    +'<rect width="1200" height="675" filter="url(#gr)"/></svg>';
+}
+/* Le fond d'une bannière en CSS (--ps-bg) : l'œuvre, couverte et cadrée sur son point (image-set : la petite à 1x, la grande à 2x),
+   sur l'onyx ; ou le décor gravé. '' : la bannière garde son dégradé d'avant (pass.css). */
+function psBanFond(id,grand){
+  var B=PS_BAN[id];if(!B)return '';
+  var pos=(B.fx!=null?B.fx:50)+'% '+(B.fy!=null?B.fy:50)+'%';
+  if(B.deco)return grand?'':'url("data:image/svg+xml;charset=utf-8,'+encodeURIComponent(psBanDecoSVG(B.deco))+'") '+pos+'/cover no-repeat,#060504';
+  var e=psCosOeuvre(id);if(!e)return '';
+  // grand : la grande image dès la simple densité (l'en-tête d'un profil fait toute la largeur : la petite y serait floue)
+  if(grand)return 'url("'+psCosUrl(e[0])+'") '+pos+'/cover no-repeat,#060504';
+  return 'image-set(url("'+psCosUrl(e[0],true)+'") 1x,url("'+psCosUrl(e[0])+'") 2x) '+pos+'/cover no-repeat,#060504';
+}
+/* Une seule feuille de style écrite au premier besoin : chaque cadre (--ps-a : son anneau) et chaque bannière (--ps-bg : son œuvre).
+   Elle passe après pass.css (dans <head>, à la fin) : ses règles de même poids l'emportent sur les dégradés d'avant. */
+var PS_COS_ST=false, PS_COS_R={};
+// Une image SVG en adresse data: (compacte : les guillemets simples, seuls # < > % { } encodés).
+function psSvgUri(x){return 'data:image/svg+xml,'+x.replace(/"/g,"'").replace(/\s+/g,' ').replace(/[#<>%{}]/g,function(c){return '%'+c.charCodeAt(0).toString(16).toUpperCase()})}
+function psCosStyle(){
+  if(PS_COS_ST||typeof document==='undefined'||!document.head||typeof PSA_R==='undefined')return;
+  PS_COS_ST=true;if(document.getElementById('ps-cos-css'))return;
+  // les bannières tout de suite (de courtes adresses d'images) ; les cadres, les médailles et les cadres de carte au premier besoin (psCosRegle)
+  var css='';
+  Object.keys(PS_BAN).forEach(function(id){var b=psBanFond(id), l=psBanFond(id,true);if(b)css+='.ps-'+id+'{--ps-bg:'+b+(l?';--ps-bg-l:'+l:'')+'}\n'});
+  var st=document.createElement('style');st.id='ps-cos-css';st.textContent=css;document.head.appendChild(st);
+}
+/* La règle d'un dessin, écrite la première fois qu'il paraît : un cadre (c-…), une médaille (im-<métal>), le cadre d'une carte (tc<r>). */
+function psCosRegle(k){
+  if(PS_COS_R[k])return;if(!PS_COS_ST)psCosStyle();
+  var st=document.getElementById('ps-cos-css');if(!st||!st.sheet)return;
+  var r='';
+  if(PS_CAD[k])r='.ps-'+k+'{--ps-cadre:url("'+psCadUrl(k)+'") 0 0/100% 100% no-repeat}';
+  else if(/^im-/.test(k)){var m=k.slice(3);if(PS_METAL[m])r='.ps-'+k+'{--ps-im:url("'+psSvgUri(psInsMedSVG(m))+'");--ps-im-c:'+PS_METAL[m][m==="adamant"?3:1][1]+'}'}
+  else if(/^tc[1-6]$/.test(k))r='.ps-tc2.r'+k.slice(2)+'>.ps-tc-fr{border-image-source:url("'+psSvgUri(psTcCadreSVG(+k.slice(2)))+'")}';
+  if(!r)return;
+  try{st.sheet.insertRule(r,st.sheet.cssRules.length);PS_COS_R[k]=1}catch(e){}
+}
+// La rareté la plus haute de ce qu'on porte (le cadre de la carte de trader, comme celui d'une carte du Codex) : 1 à 6.
+function psCarteRang(eq){
+  var r=1;['c','b','a','t','q','p','m','k'].forEach(function(f){var o=eq&&psObjet(eq[f]);if(o&&!o.depart&&PS_RARE[o.r])r=Math.max(r,PS_RARE[o.r].rang)});
+  return r;
+}
+
 /* ═══ CE QUE PORTE UN TRADER ═══ */
 function psEqDe(uid){var p=typeof psDe==='function'?psDe(uid):null;return (p&&p.eq)||{}}
 function psCadreDe(uid){var c=psEqDe(uid).c;return c&&PS_OBJ[c]&&PS_OBJ[c].t==='cadre'?c:''}
@@ -233,11 +634,40 @@ function psPoliceCharger(id){
     return Promise.race([document.fonts.load((F.i?'italic ':'')+F.w+' 40px "'+F.fam+'"'),new Promise(function(ok){setTimeout(ok,4000)})]).then(function(){return true},function(){return false});
   });
 }
-// Le glyphe d'un avatar : un symbole blanc de jdSF, ou le sceau de Minotor (le taureau).
+/* Le dedans d'un avatar : la pièce ou la tête antique (son image, la petite jusqu'à 56 px, la grande au-delà : srcset), sinon la
+   médaille guillochée — l'onyx, le guillochis d'or des cartes du Codex, un grènetis, le symbole en or gravé (ou le taureau de Minotor ;
+   le Cyber-Minotaure sur sa grille d'or). */
 function psAvGlyphe(id){
   var A=PS_AV[id];if(!A)return '';
-  if(A.g==='sceau')return '<svg class="ps-avt-s" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><use href="#jd-seal"/></svg>';
-  return typeof jdSF==='function'?jdSF(A.g,'ps-avt-g'):'';
+  psCosDefs();
+  if(A.art){var e=typeof PSA_R!=='undefined'&&PSA_R['cos:'+id]?PSA_R['cos:'+id]:null, f=e?e[0]:A.art;
+    return '<img class="ps-avt-i" src="'+psCosUrl(f,true)+'" srcset="'+psCosUrl(f,true)+' 112w, '+psCosUrl(f)+' 320w" sizes="(min-width:1px) 56px" alt="" loading="lazy" decoding="async" draggable="false">'}
+  var g=A.g==='sceau'?'<image href="'+psSceauHref()+'" x="20" y="20" width="60" height="60"/>'
+    :(typeof JD_SF!=='undefined'&&JD_SF[A.g]?'<g transform="translate(23 23) scale(.964)"><path d="'+JD_SF[A.g]+'" fill="rgba(0,0,0,.7)" transform="translate(.9 .9)"/><path d="'+JD_SF[A.g]+'" fill="url(#ps-cos-or)"/></g>':'');
+  return '<svg class="ps-avt-m" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="50" fill="url(#ps-cos-onyx)"/>'
+    +'<use href="#ps-cos-guil" width="100" height="100" opacity="'+(A.grille?.35:.6)+'"/>'+(A.grille?'<use href="#ps-cos-grille" width="100" height="100"/>':'')
+    +'<use href="#ps-cos-grain" width="100" height="100"/>'+g+'</svg>';
+}
+// L'image du taureau de Minotor (le sceau de la page), pour une médaille.
+function psSceauHref(){var i=document.querySelector('#jd-seal image');return i?i.getAttribute('href'):''}
+/* Les définitions des médailles (une fois dans la page, comme celles du Codex) : l'onyx, l'or, le guillochis, le grènetis, la grille. */
+function psCosDefs(){
+  if(document.getElementById('ps-cos-defs')||!document.body)return;
+  psCosStyle();
+  var gu='', gu2='', gr='', i;
+  for(i=0;i<30;i++)gu+='<ellipse cx="50" cy="50" rx="40" ry="15" transform="rotate('+(i*6)+' 50 50)"/>';
+  for(i=0;i<20;i++)gu2+='<ellipse cx="50" cy="50" rx="24" ry="9" transform="rotate('+(i*9)+' 50 50)"/>';
+  for(i=0;i<56;i++){var t=i/56*Math.PI*2;gr+='<circle cx="'+(50+45.6*Math.cos(t)).toFixed(2)+'" cy="'+(50+45.6*Math.sin(t)).toFixed(2)+'" r="1.05"/>'}
+  var gl='';for(i=1;i<10;i++)gl+='M'+(i*10)+' 4V96M4 '+(i*10)+'H96';
+  var s=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  s.setAttribute('id','ps-cos-defs');s.setAttribute('aria-hidden','true');s.setAttribute('focusable','false');s.setAttribute('style','position:absolute;width:0;height:0;overflow:hidden');
+  s.innerHTML='<defs><radialGradient id="ps-cos-onyx" cx=".42" cy=".36" r=".72"><stop offset="0" stop-color="#2a2014"/><stop offset=".6" stop-color="#110d08"/><stop offset="1" stop-color="#050403"/></radialGradient>'
+    +'<linearGradient id="ps-cos-or" x1="0" y1="0" x2="1" y2="1">'+PS_METAL.or2.map(function(z){return '<stop offset="'+z[0]+'" stop-color="'+z[1]+'"/>'}).join('')+'</linearGradient></defs>'
+    +'<symbol id="ps-cos-guil" viewBox="0 0 100 100"><g fill="none" stroke="url(#ps-cos-or)" stroke-width=".32" opacity=".55">'+gu+'</g><g fill="none" stroke="url(#ps-cos-or)" stroke-width=".28" opacity=".4">'+gu2+'</g>'
+      +'<circle cx="50" cy="50" r="48.6" fill="none" stroke="url(#ps-cos-or)" stroke-width=".9" opacity=".8"/></symbol>'
+    +'<symbol id="ps-cos-grain" viewBox="0 0 100 100"><g fill="url(#ps-cos-or)" opacity=".75">'+gr+'</g></symbol>'
+    +'<symbol id="ps-cos-grille" viewBox="0 0 100 100"><path d="'+gl+'" fill="none" stroke="url(#ps-cos-or)" stroke-width=".5" opacity=".5"/></symbol>';
+  document.body.appendChild(s);
 }
 /* Un avatar à la place de la photo : la balise d'origine (une image ou les initiales) devient une pastille aux mêmes classes et aux
    mêmes attributs (son clic, aria-hidden…), son fond et son glyphe ; un cadre se pose ensuite dessus (psCadrer). */
@@ -249,7 +679,7 @@ function psAvatarForce(h,id){
   var fin=m[0].length;
   if(m[1]==='span'){var i=h.indexOf('</span>',fin);fin=i<0?h.length:i+7}
   if(!/(^|\s)jd-av(\s|$)/.test(cls))cls+=' jd-av';
-  return '<span class="'+cls.trim()+' ps-avt ps-'+id+'"'+at+'>'+psAvGlyphe(id)+'</span>'+h.slice(fin);
+  return '<span class="'+cls.trim()+' ps-avt '+(PS_AV[id].art?'ps-avt-a':'ps-avt-d')+' ps-'+id+'"'+at+'>'+psAvGlyphe(id)+'</span>'+h.slice(fin);
 }
 function psAvatarAppliquer(h,uid){if(!h||!uid)return h;var a=psAvDe(uid);return a?psAvatarForce(h,a):h}
 // Une photo de la Communauté habillée de ce que porte le trader : son avatar, puis son cadre (un seul calcul de ce qu'il porte).
@@ -283,12 +713,12 @@ function psCitationDe(uid,cls){
   var q=psEqDe(uid).q, o=q&&PS_OBJ[q];if(!o||o.t!=='citation')return '';
   return '<q class="ps-cit'+(cls?' '+cls:'')+'">'+esc(o.nom)+'</q>';
 }
-function psBanDe(uid){var b=psEqDe(uid).b;return b&&PS_OBJ[b]&&PS_OBJ[b].t==='banniere'?b:''}
+function psBanDe(uid){if(!PS_COS_ST)psCosStyle();var b=psEqDe(uid).b;return b&&PS_OBJ[b]&&PS_OBJ[b].t==='banniere'?b:''}
 // Le cadre posé sur un avatar (une image ou les initiales) : sa classe, que pass.css dessine.
 function psCadrer(h,uid){
   if(!h||!uid)return h;
   var c=psCadreDe(uid);if(!c)return h;
-  return h.replace('class="','class="ps-cad ps-'+c+' ');
+  psCosRegle(c);return h.replace('class="','class="ps-cad ps-'+c+' ');
 }
 
 /* ═══ L'APERÇU D'UN OBJET (le trésor, la Néo-Agora, la piste, un coffre ouvert) ═══ */
@@ -317,9 +747,9 @@ function psApercuHTML(id,taille){
     return '<span class="'+cls+'" aria-hidden="true" style="--kc:'+S.c+';--kl:'+S.l+'"><span class="ps-ap-k"><svg viewBox="0 0 100 100" class="ps-ap-lab"><use href="#ps-lab"/></svg><span class="ps-ap-k-v"><svg viewBox="0 0 120 120"><use href="#jd-seal"/></svg></span><b>$</b></span></span>'}
   return '';
 }
-function psCadrerForce(h,id){return h.replace('class="','class="ps-cad ps-'+id+' ')}
+function psCadrerForce(h,id){psCosRegle(id);return h.replace('class="','class="ps-cad ps-'+id+' ')}
 // Le taureau en filigrane de la bannière du Minotaure.
-function psBanX(id){return id==='b-minotaure'?'<span class="ps-ban-x" aria-hidden="true"><svg viewBox="0 0 120 120"><use href="#jd-seal"/></svg></span>':''}
+function psBanX(id){return id==='b-minotaure'&&!psBanFond(id)?'<span class="ps-ban-x" aria-hidden="true"><svg viewBox="0 0 120 120"><use href="#jd-seal"/></svg></span>':''}
 // Le labyrinthe crétois des aperçus de certificat (un symbole SVG posé une fois dans la page).
 function psSymboles(){
   if(document.getElementById('ps-sym'))return;
@@ -336,16 +766,66 @@ function psSymboles(){
    o : {uid, pseudo, n, l, g, eq, k:[[libellé, valeur]], moi, cls}. La bannière en fond, la photo (ou l'avatar) dans son cadre et
    le sceau du niveau, le pseudo dans sa typographie, le titre, la ligue et la saison ; l'alpha vers le niveau suivant ; ses quatre
    chiffres ; ses insignes ; la citation. L'ambiance (eq.m) donne l'accent de la barre d'alpha et du filet (rien d'autre). */
+/* Le cadre de la carte (comme celui d'une carte du Codex, selon la rareté la plus haute de ce qu'on porte : le fer, le bronze et sa
+   grecque, l'argent, l'or et ses rosettes, l'or ciselé et ses perles, la grecque d'or sur l'émail noir) : une image en neuf parts
+   (border-image), les coins fixes, les bords qui se répètent (la grecque se recale), nette à toute taille ; le cabochon de la rareté
+   au milieu du bas et, pour le Primordial, la palmette au milieu du haut. */
+var PS_TC_CAD={};
+function psTcCadreSVG(r){
+  if(PS_TC_CAD[r])return PS_TC_CAD[r];
+  var met=['','fer','bronze','argent','or','or','or2'][r]||'fer', M=PS_METAL[met], f=function(n){return +(+n).toFixed(2)};
+  var N=96, C=24, a=1.4, B=r<=1?8.5:12.5, i1=a+B, noir=r===6, s='';
+  var band=noir?'#0d0905':'url(#m)';
+  // la bande, son liseré extérieur (un coin à peine arrondi), ses arêtes
+  s+='<path fill-rule="evenodd" fill="'+band+'" d="M'+(a+3)+' '+a+'H'+(N-a-3)+'Q'+(N-a)+' '+a+' '+(N-a)+' '+(a+3)+'V'+(N-a-3)+'Q'+(N-a)+' '+(N-a)+' '+(N-a-3)+' '+(N-a)+'H'+(a+3)+'Q'+a+' '+(N-a)+' '+a+' '+(N-a-3)+'V'+(a+3)+'Q'+a+' '+a+' '+(a+3)+' '+a+'Z'
+    +'M'+i1+' '+i1+'V'+(N-i1)+'H'+(N-i1)+'V'+i1+'Z"/>';
+  s+='<rect x=".7" y=".7" width="'+(N-1.4)+'" height="'+(N-1.4)+'" rx="4" fill="none" stroke="url(#m)" stroke-width="1.3"/>';
+  // la grecque sur chaque bord (quatre motifs par bord, entre les coins), gravée dans le métal, ou l'or sur l'émail noir
+  if(r>=2){var U=(N-2*C)/4, y0=a+1.6, y1=i1-1.6, h=y1-y0, t='';
+    for(var k=0;k<4;k++){var x=C+k*U, X=function(u){return f(x+u*U)}, Y=function(v){return f(y0+v*h)};
+      t+='M'+X(.08)+' '+Y(1)+'V'+Y(0)+'H'+X(.78)+'V'+Y(.72)+'H'+X(.36)+'V'+Y(.38)+'H'+X(.56)+'M'+X(.08)+' '+Y(1)+'H'+X(1.08)}
+    var bords=function(st){return '<g fill="none" '+st+'><path d="'+t+'"/><path d="'+t+'" transform="rotate(90 48 48)"/><path d="'+t+'" transform="rotate(180 48 48)"/><path d="'+t+'" transform="rotate(270 48 48)"/></g>'};
+    s+=noir?bords('stroke="url(#m)" stroke-width="1.15"'):bords('stroke="rgba(255,246,222,.5)" stroke-width=".95" transform="translate(.45 .45)"')+bords('stroke="rgba(22,13,4,.82)" stroke-width="1.1"')}
+  else s+='<rect x="'+f(a+B/2-.9)+'" y="'+f(a+B/2-.9)+'" width="'+f(N-2*a-B+1.8)+'" height="'+f(N-2*a-B+1.8)+'" fill="none" stroke="rgba(20,14,8,.75)" stroke-width=".8"/>'
+    +'<rect x="'+f(a+B/2+.9)+'" y="'+f(a+B/2+.9)+'" width="'+f(N-2*a-B-1.8)+'" height="'+f(N-2*a-B-1.8)+'" fill="none" stroke="rgba(20,14,8,.75)" stroke-width=".8"/>';
+  s+='<rect x="'+i1+'" y="'+i1+'" width="'+(N-2*i1)+'" height="'+(N-2*i1)+'" fill="none" stroke="rgba(0,0,0,.75)" stroke-width="1"/>';
+  if(noir)s+='<rect x="'+f(a+.7)+'" y="'+f(a+.7)+'" width="'+f(N-2*a-1.4)+'" height="'+f(N-2*a-1.4)+'" rx="2.5" fill="none" stroke="url(#m)" stroke-width="1"/><rect x="'+f(i1-.6)+'" y="'+f(i1-.6)+'" width="'+f(N-2*i1+1.2)+'" height="'+f(N-2*i1+1.2)+'" fill="none" stroke="url(#m)" stroke-width="1"/>';
+  // le filet intérieur
+  s+='<rect x="'+f(i1+1.9)+'" y="'+f(i1+1.9)+'" width="'+f(N-2*i1-3.8)+'" height="'+f(N-2*i1-3.8)+'" fill="none" stroke="url(#m)" stroke-width="'+(r>=4?1.3:1)+'"/>';
+  // les coins : un carré de métal (ou d'émail) et sa rosette gravée dès Olympien
+  if(r>=2)[[a,a],[N-a-B,a],[a,N-a-B],[N-a-B,N-a-B]].forEach(function(c){
+    s+='<rect x="'+f(c[0])+'" y="'+f(c[1])+'" width="'+B+'" height="'+B+'" fill="'+band+'" stroke="'+(noir?'url(#m)':'rgba(0,0,0,.6)')+'" stroke-width=".8"/>';
+    if(r>=4){var x=c[0]+B/2, y=c[1]+B/2, st=noir?'#e9c97a':'rgba(24,14,4,.85)';
+      s+='<circle cx="'+f(x)+'" cy="'+f(y)+'" r="3.7" fill="none" stroke="'+st+'" stroke-width=".9"/><circle cx="'+f(x)+'" cy="'+f(y)+'" r="1.35" fill="'+st+'"/>'
+        +'<path d="M'+f(x-3.7)+' '+f(y)+'H'+f(x+3.7)+'M'+f(x)+' '+f(y-3.7)+'V'+f(y+3.7)+'" stroke="'+st+'" stroke-width=".55"/>'}});
+  // les perles le long du filet (Divin, Primordial)
+  if(r>=5){var e=i1+5.2, pl='', z;for(z=e;z<=N-e+.1;z+=6.4)pl+='<circle cx="'+f(z)+'" cy="'+f(e)+'" r="1.05"/><circle cx="'+f(z)+'" cy="'+f(N-e)+'" r="1.05"/><circle cx="'+f(e)+'" cy="'+f(z)+'" r="1.05"/><circle cx="'+f(N-e)+'" cy="'+f(z)+'" r="1.05"/>';
+    s+='<g fill="'+(noir?'#e9c97a':'#d8b36c')+'">'+pl+'</g>'}
+  return PS_TC_CAD[r]='<svg xmlns="http://www.w3.org/2000/svg" width="'+N+'" height="'+N+'" viewBox="0 0 '+N+' '+N+'"><defs><linearGradient id="m" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="96" y2="96">'
+    +M.map(function(z){return '<stop offset="'+z[0]+'" stop-color="'+z[1]+'"/>'}).join('')+'</linearGradient></defs>'+s+'</svg>';
+}
+// La palmette du Primordial (au milieu du haut de la carte) et le cabochon de la rareté (au milieu du bas).
+function psTcOrnHTML(r){
+  var col=['','commun','peucommun','rare','epique','legendaire','mythique'][r], C=PS_RARE[col]||PS_RARE.commun;
+  var gem='<span class="ps-tc-gem" aria-hidden="true"><svg viewBox="0 0 30 14"><rect x=".5" y=".5" width="29" height="13" rx="2" fill="'+(r===6?'#0d0905':'url(#ps-cos-or)')+'" stroke="rgba(0,0,0,.6)"/>'
+    +'<circle cx="15" cy="7" r="5.6" fill="url(#ps-cos-or)" stroke="rgba(0,0,0,.6)" stroke-width=".6"/><circle cx="15" cy="7" r="3.9" fill="'+C.c+'"/><circle cx="13.7" cy="5.6" r="1.4" fill="#fff" opacity=".6"/></svg></span>';
+  if(r!==6)return gem;
+  var p='';[-60,-35,-12,12,35,60].forEach(function(t){var rd=t*Math.PI/180;p+='<path d="M20 12Q'+(20+Math.sin(rd)*7).toFixed(1)+' 8 '+(20+Math.sin(rd)*11).toFixed(1)+' '+(3.6+Math.abs(t)/30).toFixed(1)+'"/>'});
+  return gem+'<span class="ps-tc-pal" aria-hidden="true"><svg viewBox="0 0 40 14"><rect x=".5" y=".5" width="39" height="13" rx="2" fill="#0d0905" stroke="url(#ps-cos-or)"/><g fill="none" stroke="#e9c97a" stroke-width="1" stroke-linecap="round">'+p+'</g><circle cx="20" cy="12" r="1.4" fill="#e9c97a"/></svg></span>';
+}
 function psCarteHTML(o){
   o=o||{};var eq=o.eq||{}, n=o.n|0, L=n?psLigue(n):null, ban=eq.b&&PS_OBJ[eq.b]?eq.b:'b-nuit', S=psSaison();
+  psCosDefs();
   var av=psAvNu(o.uid,o.pseudo||'?','xl');
   if(eq.a&&PS_AV[eq.a])av=psAvatarForce(av,eq.a);
   if(eq.c&&PS_OBJ[eq.c])av=psCadrerForce(av,eq.c);
-  var N=o.N||(o.g!=null?psNiveau(o.g):null), tq=eq.t&&PS_OBJ[eq.t], qq=eq.q&&PS_OBJ[eq.q];
+  var N=o.N||(o.g!=null?psNiveau(o.g):null), tq=eq.t&&PS_OBJ[eq.t], qq=eq.q&&PS_OBJ[eq.q], rg=psCarteRang(eq);
+  psCosRegle('tc'+rg);
   var pol=eq.p&&PS_POL[eq.p]&&PS_POL[eq.p].fam?psPolClsId(eq.p):'', amb=eq.m&&PS_AMB[eq.m]?psAmbClsId(eq.m):'';
   var K=o.k||[], ins=Array.isArray(eq.in)?eq.in.filter(function(x){return typeof psInsOk!=='function'||psInsOk(x)}).slice(0,3):[];
-  return '<div class="ps-tc ps-ban ps-'+ban+amb+(o.cls?' '+o.cls:'')+'" data-carre data-lx="non" data-casse="non">'
-    +psBanX(ban)
+  return '<div class="ps-tc ps-tc2 r'+rg+' ps-ban ps-'+ban+amb+(o.cls?' '+o.cls:'')+'" data-carre data-lx="non" data-casse="non" data-r="'+rg+'">'
+    +'<span class="ps-tc-art" aria-hidden="true"></span><span class="ps-tc-fr" aria-hidden="true"></span>'+psTcOrnHTML(rg)
+    +'<span class="ps-tc-sa" aria-hidden="true">Saison '+(S.n||1)+'</span>'
     +'<div class="ps-tc-h">'
       +'<span class="ps-tc-av">'+av+(n?'<span class="ps-tc-em l-'+L.id+'" aria-hidden="true"><b>'+n+'</b></span>':'')+'</span>'
       +'<span class="ps-tc-id"><b class="ps-tc-ps'+pol+'">'+esc(o.pseudo||'Trader')+'</b>'
@@ -356,7 +836,7 @@ function psCarteHTML(o){
       +'<span class="ps-tc-xp-p" role="img" aria-label="'+(N.max?'Niveau maximal':'Niveau '+(N.n+1)+' dans '+psNb(N.reste)+' alpha')+'"><i style="--p:'+N.p.toFixed(3)+'"></i></span>'
       +'<span class="ps-tc-xp-s">'+(N.max?'Niveau maximal':'Niveau '+(N.n+1)+' dans '+psNb(N.reste))+'</span></div>':'')
     +(K.length?'<div class="ps-tc-k'+(K.length===3?' k3':'')+'" style="--n:'+K.length+'">'+K.map(function(x){return '<span><b>'+esc(String(x[1]))+'</b><em>'+esc(x[0])+'</em></span>'}).join('')+'</div>':'')
-    +(ins.length?'<div class="ps-tc-in" role="list" aria-label="Insignes">'+ins.map(function(id){return psInsMiniHTML(id)}).join('')+'</div>':'')
+    +(ins.length?'<div class="ps-tc-in" role="list" aria-label="Insignes" style="--ni:'+ins.length+'">'+ins.map(function(id){return psTcInsHTML(id)}).join('')+'</div>':'')
     +(qq?'<q class="ps-cit ps-tc-q">'+esc(qq.nom)+'</q>':'')
     +'<span class="ps-tc-m" aria-hidden="true"><svg viewBox="0 0 120 120"><use href="#jd-seal"/></svg>MINOTOR</span>'
   +'</div>';
@@ -372,7 +852,30 @@ function psChVu(k){return psChOk(k)&&(psSynchroCarte()||!(typeof PS_SYNCHRO!=='u
    relique). nu : sans nom ni bulle (la bascule de « Ma carte » le dit à côté). */
 function psInsMiniHTML(id,nu){
   var I=typeof psInsInfo==='function'?psInsInfo(id):null;if(!I)return '';
-  return '<span class="ps-tc-ins'+(I.k==='lg'?' lg':'')+'"'+(nu?' aria-hidden="true"':' role="listitem" aria-label="'+esc(I.nom)+'" data-tip="'+esc(I.nom)+'"')+'>'+psI(I.ic)+'<i style="--c:'+I.c+'" aria-hidden="true"></i></span>';
+  var met=psInsMetal(I);psCosRegle('im-'+met);
+  return '<span class="ps-tc-ins ps-im-'+met+(I.k==='lg'?' lg':'')+'"'+(nu?' aria-hidden="true"':' role="listitem" aria-label="'+esc(I.nom)+'" data-tip="'+esc(I.nom)+'"')+'>'+psI(I.ic)+'<i style="--c:'+I.c+'" aria-hidden="true"></i></span>';
+}
+/* Le métal d'un insigne (une médaille frappée, comme une pièce) : l'or pour une première place, l'argent pour le podium, le bronze
+   pour le top 10 ; la relique, le métal de sa ligue (l'orichalque, l'adamant…) ; un insigne des mythes, selon sa rareté. */
+function psInsMetal(I){
+  if(!I)return 'bronze';
+  if(I.k==='lg')return {bronze:'bronze',argent:'argent',or:'or',platine:'orichalque',diamant:'adamant',minotaure:'or2'}[I.lg]||'bronze';
+  if(I.t==='1')return 'or';if(I.t==='3')return 'argent';if(I.t==='10')return 'bronze';
+  var rg=PS_RARE[I.r]?PS_RARE[I.r].rang:2;return rg>=6?'or2':rg>=4?'or':rg>=3?'argent':'bronze';
+}
+// Un insigne sur la carte : la médaille, son titre et sa période (deux lignes).
+function psTcInsHTML(id){
+  var I=typeof psInsInfo==='function'?psInsInfo(id):null;if(!I)return '';
+  return '<span class="ps-tc-iw" role="none">'+psInsMiniHTML(id)+'<span class="ps-tc-iw-t" aria-hidden="true"><b>'+esc(I.titre)+'</b><em>'+esc(I.per)+'</em></span></span>';
+}
+// La médaille d'un insigne, en image (le fond de .ps-im-<métal>) : le métal frappé, son grènetis, le champ d'onyx et son filet.
+function psInsMedSVG(met){
+  var M=PS_METAL[met]||PS_METAL.bronze, g='';
+  for(var i=0;i<36;i++){var t=i/36*Math.PI*2;g+='<circle cx="'+(20+17.1*Math.cos(t)).toFixed(2)+'" cy="'+(20+17.1*Math.sin(t)).toFixed(2)+'" r=".62"/>'}
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><defs><linearGradient id="m" x1="0" y1="0" x2="1" y2="1">'+M.map(function(z){return '<stop offset="'+z[0]+'" stop-color="'+z[1]+'"/>'}).join('')+'</linearGradient>'
+    +'<radialGradient id="o" cx=".42" cy=".36" r=".7"><stop offset="0" stop-color="#2a2014"/><stop offset="1" stop-color="#070605"/></radialGradient></defs>'
+    +'<circle cx="20" cy="20" r="19.6" fill="url(#m)"/><circle cx="20" cy="20" r="19.5" fill="none" stroke="rgba(0,0,0,.6)" stroke-width=".6"/><g fill="rgba(30,18,4,.6)">'+g+'</g>'
+    +'<circle cx="20" cy="20" r="15.2" fill="url(#o)"/><circle cx="20" cy="20" r="15.2" fill="none" stroke="rgba(0,0,0,.8)" stroke-width="1"/><circle cx="20" cy="20" r="14.1" fill="none" stroke="url(#m)" stroke-width=".55"/></svg>';
 }
 /* « Mes quatre chiffres » (eq.ch, quatre au plus, parmi PS_CHIFFRES ; ceux de départ sinon) et leur valeur : pour soi, le calcul
    d'ici ; pour un autre, son profil public (stats) et son Pass publié (k, f, ins). Jamais un montant. */
@@ -410,75 +913,126 @@ function psCarteDe(uid,cls,sur){
   return psCarteHTML({uid:uid,pseudo:nom,n:p?p.n:0,g:p&&p.n?p.g:null,eq:eq,k:k,cls:cls});
 }
 
-/* ═══ LA CARTE EN IMAGE (1080 × 1350) : la télécharger, la partager ═══ */
+/* ═══ LA CARTE EN IMAGE (1080 × 1350) : la télécharger, la partager ═══
+   La même carte que dans la page (psCarteHTML) : l'œuvre de la bannière en haut qui s'enfonce dans l'onyx, le cadre de la carte selon
+   la rareté de ce qu'on porte (ses neuf parts), le cabochon et la palmette, la photo (ou la pièce, la médaille) dans son anneau de
+   métal, le niveau, le pseudo dans sa typographie, le titre, la ligue, l'alpha, les chiffres, les insignes, la citation. */
+function psCvImg(src){return typeof vcImage==='function'?vcImage(src):new Promise(function(ok){if(!src)return ok(null);var i=new Image();i.onload=function(){ok(i)};i.onerror=function(){ok(null)};i.src=src})}
+// Une image SVG à une taille donnée (son width / height posés : nette quand on la dessine).
+function psCvSvg(svg,w,h){return psCvImg(psSvgUri(svg.replace('<svg xmlns="http://www.w3.org/2000/svg"','<svg xmlns="http://www.w3.org/2000/svg" width="'+Math.round(w)+'" height="'+Math.round(h)+'"')))}
+// Le cadre de la carte en neuf parts : les coins à leur taille, les bords répétés (la grecque se recale, comme border-image: round).
+async function psCvCadre(x,r,W,H,cs){
+  var k=cs/24, im=await psCvImg(psSvgUri(psTcCadreSVG(r).replace('width="96" height="96"','width="'+Math.round(96*k)+'" height="'+Math.round(96*k)+'"')));
+  if(!im)return;var T=96*k, S=24*k, Mi=48*k, n=Math.max(1,Math.round((W-2*cs)/(2*cs))), tw=(W-2*cs)/n, m=Math.max(1,Math.round((H-2*cs)/(2*cs))), th=(H-2*cs)/m, i;
+  x.drawImage(im,0,0,S,S,0,0,cs,cs);x.drawImage(im,T-S,0,S,S,W-cs,0,cs,cs);x.drawImage(im,0,T-S,S,S,0,H-cs,cs,cs);x.drawImage(im,T-S,T-S,S,S,W-cs,H-cs,cs,cs);
+  for(i=0;i<n;i++){x.drawImage(im,S,0,Mi,S,cs+i*tw,0,tw+.5,cs);x.drawImage(im,S,T-S,Mi,S,cs+i*tw,H-cs,tw+.5,cs)}
+  for(i=0;i<m;i++){x.drawImage(im,0,S,S,Mi,0,cs+i*th,cs,th+.5);x.drawImage(im,T-S,S,S,Mi,W-cs,cs+i*th,cs,th+.5)}
+}
+// Le cabochon de la rareté et la palmette du Primordial, en images autonomes (l'or dans leur propre dégradé).
+function psTcOrnSVG(h){
+  var d='<defs><linearGradient id="o" x1="0" y1="0" x2="1" y2="1">'+PS_METAL.or2.map(function(z){return '<stop offset="'+z[0]+'" stop-color="'+z[1]+'"/>'}).join('')+'</linearGradient></defs>';
+  return h.replace(/url\(#ps-cos-or\)/g,'url(#o)').replace(/<svg viewBox="([^"]+)">/,function(m,v){return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+v+'">'+d});
+}
 async function psCarteImage(uid){
   uid=uid||(typeof sfMoi==='function'?sfMoi():'');
   if(typeof vcPolices==='function')try{await vcPolices()}catch(e){}
+  try{if(document.fonts&&document.fonts.load)await Promise.race([document.fonts.load('600 30px Cinzel'),new Promise(function(r){setTimeout(r,1500)})])}catch(e){}
+  psCosDefs();
   var p=psDe(uid)||{n:0,eq:{}}, eq=p.eq||{}, nom=(sf.noms&&sf.noms[uid])||'Trader', C=p.moi&&typeof psCalc==='function'?psCalc():null;
-  var N=C?C.N:(p.n?psNiveau(p.g||psSeuil(p.n)):null), L=p.n?psLigue(p.n):null, S=psSaison();
-  var W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;var x=cv.getContext('2d');
-  var B=PS_BAN_CV[eq.b]||PS_BAN_CV['b-nuit'];
-  // le fond : la bannière
-  var g=x.createLinearGradient(0,0,W*.4,H);g.addColorStop(0,B.f[0]);g.addColorStop(1,B.f[1]);x.fillStyle=g;x.fillRect(0,0,W,H);
-  g=x.createRadialGradient(W*.82,H*.08,10,W*.82,H*.08,W*.95);g.addColorStop(0,B.l);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
-  var seal=document.querySelector('#jd-seal image'), bull=typeof vcImage==='function'?await vcImage(seal?seal.getAttribute('href'):''):null;
-  psCvMotif(x,B.m,W,H,bull);
-  // l'ambiance : sa nappe sur la bannière (et son accent sur la barre d'alpha, plus bas)
+  var N=C?C.N:(p.n?psNiveau(p.g||psSeuil(p.n)):null), L=p.n?psLigue(p.n):null, S=psSaison(), rg=psCarteRang(eq);
+  var ban=eq.b&&PS_OBJ[eq.b]?eq.b:'b-nuit', BA=PS_BAN[ban]||{};
+  var W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;var x=cv.getContext('2d'), g;
+  x.fillStyle='#080706';x.fillRect(0,0,W,H);
+  // l'œuvre de la bannière en haut (couverte, cadrée sur son point), sinon son décor gravé, sinon son dégradé d'avant
+  var AH=Math.round(W*9/16), oe=psCosOeuvre(ban), art=oe?await psCvImg(psCosUrl(oe[0])):(BA.deco?await psCvSvg(psBanDecoSVG(BA.deco),1200,675):null);
+  if(art){var sc=Math.max(W/art.width,AH/art.height), dw=art.width*sc, dh=art.height*sc, fx=(BA.fx!=null?BA.fx:50)/100, fy=(BA.fy!=null?BA.fy:50)/100;
+    x.drawImage(art,Math.min(0,Math.max(W-dw,W/2-dw*fx)),Math.min(0,Math.max(AH-dh,AH/2-dh*fy)),dw,dh)}
+  else{var B=PS_BAN_CV[ban]||PS_BAN_CV['b-nuit'];g=x.createLinearGradient(0,0,W*.4,AH);g.addColorStop(0,B.f[0]);g.addColorStop(1,B.f[1]);x.fillStyle=g;x.fillRect(0,0,W,AH)}
+  g=x.createLinearGradient(0,0,0,AH);[[0,.82],[.09,.5],[.21,0],[.42,0],[.6,.55],[.76,.9],[1,1]].forEach(function(z){g.addColorStop(z[0],'rgba(8,7,6,'+z[1]+')')});
+  x.fillStyle=g;x.fillRect(0,0,W,AH+1);
+  // l'ambiance : sa nappe (et son accent sur la barre d'alpha, plus bas)
   var M=eq.m&&PS_AMB[eq.m];
-  if(M){g=x.createRadialGradient(W*.12,H*.04,10,W*.12,H*.04,W*1.05);g.addColorStop(0,'rgba('+M.l+',.42)');g.addColorStop(.55,'rgba('+M.n1+',.28)');g.addColorStop(1,'rgba('+M.n2+',0)');x.fillStyle=g;x.fillRect(0,0,W,H);
-    if(M.l2){g=x.createRadialGradient(W*.92,H*.5,10,W*.92,H*.5,W*.8);g.addColorStop(0,'rgba('+M.l2+',.3)');g.addColorStop(1,'rgba('+M.l2+',0)');x.fillStyle=g;x.fillRect(0,0,W,H)}}
+  if(M){g=x.createRadialGradient(W*.12,H*.04,10,W*.12,H*.04,W*1.05);g.addColorStop(0,'rgba('+M.l+',.34)');g.addColorStop(.55,'rgba('+M.n1+',.22)');g.addColorStop(1,'rgba('+M.n2+',0)');x.fillStyle=g;x.fillRect(0,0,W,H);
+    if(M.l2){g=x.createRadialGradient(W*.92,H*.5,10,W*.92,H*.5,W*.8);g.addColorStop(0,'rgba('+M.l2+',.24)');g.addColorStop(1,'rgba('+M.l2+',0)');x.fillStyle=g;x.fillRect(0,0,W,H)}}
   // la typographie du pseudo (chargée avant de dessiner)
   var F=eq.p&&PS_POL[eq.p]&&PS_POL[eq.p].fam?PS_POL[eq.p]:null;
   if(F)try{await psPoliceCharger(eq.p)}catch(e){}
-  // le voile du bas, pour lire
-  g=x.createLinearGradient(0,H*.42,0,H);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.72)');x.fillStyle=g;x.fillRect(0,0,W,H);
-  // la marque
-  if(bull)x.drawImage(bull,80,78,68,68);
-  x.fillStyle='#FFFFFF';x.font='600 30px -apple-system, Inter, sans-serif';x.textBaseline='alphabetic';x.fillText('MINOTOR',164,118);
-  x.fillStyle='rgba(243,220,138,.85)';x.font='600 14px -apple-system, Inter, sans-serif';x.fillText('TRADING',166,142);
-  x.textAlign='right';x.fillStyle='rgba(255,255,255,.7)';x.font='600 22px -apple-system, Inter, sans-serif';x.fillText('Saison '+S.n+' · '+S.nom,W-80,118);x.textAlign='left';
-  // la photo et son cadre
-  var cx=W/2, cy=470, R=170;
-  var Cc=PS_CADRE_CV[eq.c];
-  if(Cc&&x.createConicGradient){var cg=x.createConicGradient(0,cx,cy);Cc.concat([Cc[0]]).forEach(function(c,i,a){cg.addColorStop(i/(a.length-1),c)});x.fillStyle=cg;x.beginPath();x.arc(cx,cy,R+16,0,Math.PI*2);x.fill()}
-  else{x.fillStyle='rgba(255,255,255,.18)';x.beginPath();x.arc(cx,cy,R+6,0,Math.PI*2);x.fill()}
-  x.fillStyle='#000';x.beginPath();x.arc(cx,cy,R+5,0,Math.PI*2);x.fill();
+  // le cadre de la carte, le cabochon, la palmette
+  var CS=58;await psCvCadre(x,rg,W,H,CS);
+  var orn=psTcOrnHTML(rg), mg=/<span class="ps-tc-gem"[^>]*>(<svg[\s\S]*?<\/svg>)<\/span>/.exec(orn), mp=/<span class="ps-tc-pal"[^>]*>(<svg[\s\S]*?<\/svg>)<\/span>/.exec(orn);
+  if(mg){var gi=await psCvSvg(psTcOrnSVG(mg[1]),90,42);if(gi)x.drawImage(gi,W/2-45,H-38,90,42)}
+  if(mp){var pi=await psCvSvg(psTcOrnSVG(mp[1]),120,42);if(pi)x.drawImage(pi,W/2-60,-4,120,42)}
+  // la saison, la marque
+  var seal=document.querySelector('#jd-seal image'), bull=await psCvImg(seal?seal.getAttribute('href'):'');
+  x.textBaseline='alphabetic';x.fillStyle='rgba(255,243,212,.82)';x.font='600 26px Cinzel, Georgia, serif';
+  x.save();x.shadowColor='rgba(0,0,0,.85)';x.shadowBlur=10;if(x.letterSpacing!==undefined)x.letterSpacing='5px';x.fillText('SAISON '+(S.n||1),88,118);
+  x.textAlign='right';x.fillText('MINOTOR',W-88,118);var mw=x.measureText('MINOTOR').width;x.restore();if(x.letterSpacing!==undefined)x.letterSpacing='0px';
+  if(bull)x.drawImage(bull,W-88-mw-56,82,46,46);
+  x.textAlign='left';
+  // la photo dans son anneau de métal : l'anneau (le cadre porté) puis la photo par-dessus, comme dans la page
+  var cx=W/2, cy=488, T=160, R=Math.round(T*.815);
+  if(eq.c&&PS_CAD[eq.c]){var ri=await psCvSvg(psCadSVG(eq.c),2*T,2*T);if(ri)x.drawImage(ri,cx-T,cy-T,2*T,2*T)}
+  else{x.fillStyle='rgba(255,243,212,.16)';x.beginPath();x.arc(cx,cy,R+5,0,Math.PI*2);x.fill()}
   var A=eq.a&&PS_AV[eq.a];
-  var src=!A&&typeof sf!=='undefined'&&sf.av&&sf.av[uid], img=src&&typeof vcImage==='function'?await vcImage(src):null;
+  var src=!A&&typeof sf!=='undefined'&&sf.av&&sf.av[uid], img=src?await psCvImg(src):null, aart=A&&A.art?await psCvImg(psCosUrl(A.art)):null;
   x.save();x.beginPath();x.arc(cx,cy,R,0,Math.PI*2);x.clip();
-  if(A)psCvAvatar(x,A,cx,cy,R,bull);
+  if(aart)x.drawImage(aart,cx-R,cy-R,2*R,2*R);
+  else if(A)psCvAvatar(x,A,cx,cy,R,bull);
   else if(img)x.drawImage(img,cx-R,cy-R,2*R,2*R);
   else{var h=typeof sfHue==='function'?sfHue(uid):40;var gg=x.createLinearGradient(cx-R,cy-R,cx+R,cy+R);gg.addColorStop(0,'hsl('+h+',70%,55%)');gg.addColorStop(1,'hsl('+(h+40)+',60%,22%)');x.fillStyle=gg;x.fillRect(cx-R,cy-R,2*R,2*R);
     x.fillStyle='#fff';x.font='700 120px -apple-system, Inter, sans-serif';x.textAlign='center';x.fillText((typeof sfIni==='function'?sfIni(nom):nom.slice(0,2)).toUpperCase(),cx,cy+42);x.textAlign='left'}
   x.restore();
-  // l'emblème du niveau
-  if(L){var ex=cx+R*.78, ey=cy+R*.78;psCvEmbleme(x,ex,ey,54,L,p.n)}
+  if(L)psCvEmbleme(x,cx+T*.76,cy+T*.74,50,L,p.n);
   // le pseudo, le titre, la ligue
-  x.textAlign='center';x.fillStyle='#FFFFFF';x.font=F?(F.i?'italic ':'')+F.w+' '+Math.round(76*F.k)+'px "'+F.fam+'", -apple-system, Inter, sans-serif':'800 76px -apple-system, Inter, sans-serif';
-  var t=nom;while(x.measureText(t).width>W-160&&t.length>3)t=t.slice(0,-1);x.fillText(t,cx,cy+R+128);
+  var y=cy+T+84;
+  x.textAlign='center';x.fillStyle='#FFFFFF';x.font=F?(F.i?'italic ':'')+F.w+' '+Math.round(74*F.k)+'px "'+F.fam+'", -apple-system, Inter, sans-serif':'800 74px -apple-system, Inter, sans-serif';
+  var t=nom;while(x.measureText(t).width>W-200&&t.length>3)t=t.slice(0,-1);x.fillText(t,cx,y);
   var tq=eq.t&&PS_OBJ[eq.t];
-  if(tq){x.font='600 34px -apple-system, Inter, sans-serif';x.fillStyle='rgba(235,235,245,.78)';x.fillText(tq.nom,cx,cy+R+180)}
-  if(L){x.font='600 26px -apple-system, Inter, sans-serif';x.fillStyle=L.c;x.fillText('Ligue '+L.nom.toUpperCase()+' · NIVEAU '+p.n,cx,cy+R+(tq?228:180))}
+  if(tq){y+=48;x.font='600 32px -apple-system, Inter, sans-serif';x.fillStyle='rgba(235,235,245,.82)';var tw2=x.measureText(tq.nom).width;x.fillText(tq.nom,cx+10,y);
+    x.fillStyle=PS_RARE[tq.r].c;x.beginPath();x.arc(cx-tw2/2-12,y-11,7,0,Math.PI*2);x.fill()}
+  y+=42;x.font='600 25px -apple-system, Inter, sans-serif';x.fillStyle='rgba(235,235,245,.66)';
+  x.fillText(L?'Ligue '+L.nom+' · Niveau '+p.n:'Pas encore dans la saison',cx,y);
   // l'alpha vers le niveau suivant
-  if(N){var bx=140,by=1010,bw=W-280;x.fillStyle='#2C2C2E';psCvRR(x,bx,by,bw,16,8);x.fill();x.fillStyle=M?'rgb('+M.a+')':'#FFFFFF';psCvRR(x,bx,by,Math.max(16,bw*N.p),16,8);x.fill();
-    x.font='600 24px -apple-system, Inter, sans-serif';x.fillStyle='rgba(235,235,245,.7)';x.fillText(psNb(N.g)+' alpha · '+(N.max?'niveau maximal':'niveau '+(N.n+1)+' dans '+psNb(N.reste)),cx,by+56)}
-  // la citation
+  if(N){y+=34;var bx=150,bw=W-300;x.fillStyle='rgba(255,255,255,.1)';psCvRR(x,bx,y,bw,12,6);x.fill();x.fillStyle=M?'rgb('+M.a+')':'#F2F2F7';psCvRR(x,bx,y,Math.max(12,bw*N.p),12,6);x.fill();
+    y+=44;x.font='600 23px -apple-system, Inter, sans-serif';x.fillStyle='rgba(235,235,245,.66)';x.fillText(psNb(N.g)+' alpha · '+(N.max?'niveau maximal':'niveau '+(N.n+1)+' dans '+psNb(N.reste)),cx,y)}
+  // les chiffres (jamais un montant) sous un filet
+  var V=psChiffresVal(uid,p,(((typeof soc!=='undefined'&&soc.public)||[]).find(function(u){return u&&u.uid===uid})||{}).stats), K=psChiffresCles(eq);
+  if(K.length){y+=32;x.fillStyle=M?'rgba('+M.a+',.42)':'rgba(255,243,212,.16)';x.fillRect(120,y,W-240,2);
+    var cw=(W-240)/K.length;K.forEach(function(k,i){var X=120+cw*i+cw/2;x.fillStyle='#fff';x.font='750 50px -apple-system, Inter, sans-serif';x.fillText(psNb(V[k]||0),X,y+64);
+      x.fillStyle='rgba(235,235,245,.6)';x.font='500 21px -apple-system, Inter, sans-serif';x.fillText(PS_CHIFFRES[k],X,y+94)});y+=94}
+  // les insignes : la médaille frappée, son titre
+  var ins=Array.isArray(eq.in)?eq.in.filter(function(z){return typeof psInsOk!=='function'||psInsOk(z)}).slice(0,3):[];
+  if(ins.length){y+=28;var iw=(W-240)/ins.length;
+    for(var q=0;q<ins.length;q++){var I=psInsInfo(ins[q]);if(!I)continue;var met=psInsMetal(I), X0=120+iw*q+iw/2, mi=await psCvSvg(psInsMedSVG(met),64,64);
+      if(mi)x.drawImage(mi,X0-32,y,64,64);
+      var nm=typeof PS_SF!=='undefined'&&PS_SF[I.ic]||I.ic, dd=typeof JD_SF!=='undefined'&&JD_SF[nm];
+      if(dd&&typeof Path2D==='function'){x.save();x.translate(X0-15,y+17);x.scale(30/56,30/56);x.fillStyle=PS_METAL[met][met==='adamant'?3:1][1];x.fill(new Path2D(dd));x.restore()}
+      x.fillStyle='#fff';x.font='650 21px -apple-system, Inter, sans-serif';var it=I.titre;while(x.measureText(it).width>iw-20&&it.length>3)it=it.slice(0,-1);x.fillText(it,X0,y+92);
+      x.fillStyle='rgba(235,235,245,.58)';x.font='500 19px -apple-system, Inter, sans-serif';x.fillText(I.per,X0,y+118)}
+    y+=118}
+  // la citation, l'adresse
   var qq=eq.q&&PS_OBJ[eq.q];
-  if(qq){x.font='italic 500 40px "Cormorant Garamond", Georgia, serif';x.fillStyle='rgba(255,255,255,.88)';x.fillText('« '+qq.nom+' »',cx,1170)}
-  x.font='600 22px -apple-system, Inter, sans-serif';x.fillStyle='rgba(255,255,255,.55)';x.fillText('minotortrading.com',cx,H-70);
+  if(qq&&y<H-140){x.font='italic 500 38px "Cormorant Garamond", Georgia, serif';x.fillStyle='rgba(255,243,212,.88)';var qt='« '+qq.nom+' »';while(x.measureText(qt).width>W-220&&qt.length>8)qt=qt.slice(0,-3)+'… »';x.fillText(qt,cx,Math.min(H-128,Math.max(y+62,H-190)))}
+  x.font='600 21px -apple-system, Inter, sans-serif';x.fillStyle='rgba(255,243,212,.5)';x.fillText('minotortrading.com',cx,H-82);
   x.textAlign='left';
   return cv;
 }
-// Un avatar dans l'image (le cercle est déjà découpé) : son fond, sa grille néon s'il en a une, son glyphe blanc (ou le taureau).
+// Un avatar dans l'image (le cercle est déjà découpé) : la médaille guillochée — l'onyx, le guillochis d'or, le grènetis, le symbole en
+// or (ou le taureau de Minotor, le Cyber-Minotaure sur sa grille d'or).
 function psCvAvatar(x,A,cx,cy,R,bull){
-  var g=x.createLinearGradient(cx-R,cy-R,cx+R*.6,cy+R);g.addColorStop(0,A.cv[0]);g.addColorStop(.55,A.cv[1]);g.addColorStop(1,A.cv[2]);
+  var g=x.createRadialGradient(cx-R*.16,cy-R*.28,R*.05,cx,cy,R*1.05);g.addColorStop(0,'#2a2014');g.addColorStop(.6,'#110d08');g.addColorStop(1,'#050403');
   x.fillStyle=g;x.fillRect(cx-R,cy-R,2*R,2*R);
-  if(A.grille){x.save();x.lineWidth=2;
-    for(var i=-R;i<=R;i+=R/5){x.strokeStyle='rgba(255,79,216,.45)';x.beginPath();x.moveTo(cx+i,cy-R);x.lineTo(cx+i,cy+R);x.stroke();
-      x.strokeStyle='rgba(77,163,255,.4)';x.beginPath();x.moveTo(cx-R,cy+i);x.lineTo(cx+R,cy+i);x.stroke()}x.restore()}
-  if(A.g==='sceau'){if(bull){var s=R*1.42;x.drawImage(bull,cx-s/2,cy-s/2,s,s)}return}
+  var or=x.createLinearGradient(cx-R,cy-R,cx+R,cy+R);PS_METAL.or2.forEach(function(z){or.addColorStop(z[0],z[1])});
+  x.save();x.strokeStyle=or;x.globalAlpha=A.grille?.2:.32;x.lineWidth=R*.0065;
+  for(var i=0;i<30;i++){x.beginPath();x.ellipse(cx,cy,R*.8,R*.3,i*Math.PI/30,0,Math.PI*2);x.stroke()}
+  x.globalAlpha=A.grille?.5:.75;x.fillStyle=or;for(var j=0;j<56;j++){var t=j/56*Math.PI*2;x.beginPath();x.arc(cx+R*.912*Math.cos(t),cy+R*.912*Math.sin(t),R*.021,0,Math.PI*2);x.fill()}
+  if(A.grille){x.globalAlpha=.5;x.lineWidth=R*.01;for(var k=-4;k<=4;k++){x.beginPath();x.moveTo(cx+k*R/5,cy-R);x.lineTo(cx+k*R/5,cy+R);x.moveTo(cx-R,cy+k*R/5);x.lineTo(cx+R,cy+k*R/5);x.stroke()}}
+  x.restore();
+  if(A.g==='sceau'){if(bull){var s=R*1.2;x.drawImage(bull,cx-s/2,cy-s/2,s,s)}return}
   var d=typeof JD_SF!=='undefined'&&JD_SF[A.g];if(!d||typeof Path2D!=='function')return;
-  var t=R*1.08;x.save();x.translate(cx-t/2,cy-t/2);x.scale(t/56,t/56);x.fillStyle='#FFFFFF';x.fill(new Path2D(d));x.restore();
+  var tt=R*1.12;x.save();x.translate(cx-tt/2,cy-tt/2);x.scale(tt/56,tt/56);var P=new Path2D(d);
+  x.save();x.translate(.9,.9);x.fillStyle='rgba(0,0,0,.7)';x.fill(P);x.restore();
+  var go=x.createLinearGradient(0,0,56,56);PS_METAL.or2.forEach(function(z){go.addColorStop(z[0],z[1])});x.fillStyle=go;x.fill(P);x.restore();
 }
 function psCvRR(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
 function psCvEmbleme(x,cx,cy,r,L,n){
@@ -522,6 +1076,8 @@ function psEditPhoto(){
 }
 /* ═══ LES CROCHETS : l'avatar et le cadre sur chaque photo, le sceau après chaque pseudo, l'habillage des certificats ═══ */
 (function(){
+  // La feuille des cadres, des bannières et des médailles : une fois tout le script lu (le registre des œuvres, PSA_R, vient après).
+  setTimeout(function(){try{psCosStyle()}catch(e){}},0);
   // L'avatar du Pass remplace la photo (puis le cadre se pose dessus), partout où cmAv et sfAvatar la dessinent.
   if(typeof cmAv==='function'){var bA=cmAv;PS.cmAv0=bA;cmAv=function(uid){var h=bA.apply(this,arguments);try{return psHabiller(h,uid)}catch(e){return h}}}
   if(typeof sfAvatar==='function'){var bS=sfAvatar;sfAvatar=function(uid){var h=bS.apply(this,arguments);try{return psHabiller(h,uid)}catch(e){return h}}}

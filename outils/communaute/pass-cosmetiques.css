@@ -1,0 +1,102 @@
+/* ══════════════════════════════════════════════════════════════════════
+   LES OBJETS DU MINOTOR PASS, DESSINÉS (outils/communaute/pass-cosmetiques.css ; 7 novembre 2026)
+   Au niveau des cartes illustrées du Codex (pass-art.css) : l'or de Minotor sur l'onyx, le métal gravé, la police gravée.
+   · les avatars : une pièce ou une tête antique, ou une médaille guillochée (pass-cosmetiques.js : psAvGlyphe) ;
+   · la carte de trader (.ps-tc2) : l'œuvre de la bannière en haut, qui s'enfonce dans l'onyx, le texte dessous, le cadre de la carte
+     selon la rareté de ce qu'on porte (border-image), le cabochon de la rareté, la palmette du Primordial ;
+   · les insignes : des médailles frappées (le métal de la place : l'or, l'argent, le bronze ; la relique, celui de sa ligue) ;
+   · « Ma carte » : des aperçus grands et nets dans chaque rangée.
+   Les cadres (l'anneau, --ps-a) et les bannières (--ps-bg) sont écrits par psCosStyle (<style id="ps-cos-css">), les tailles des
+   cadres dans pass.css. Rien ne bouge ni ne brille : aucun reflet, aucune animation sur une œuvre.
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ═══ LES AVATARS : la pièce ou la médaille remplit la photo ═══ */
+.ps-avt>.ps-avt-i,.ps-avt>.ps-avt-m{flex:0 0 auto;display:block;width:100%!important;height:100%!important;border-radius:50%;object-fit:cover}
+.ps-avt-a,.ps-avt-d{color-scheme:dark}
+
+/* ═══ LES INSIGNES : des médailles frappées ═══ */
+.ps-tc-ins[class*="ps-im-"],.ps-ins-m[class*="ps-im-"]{background:var(--ps-im) center/100% 100% no-repeat,#070605!important;border:0!important;color:var(--ps-im-c,#f6d98c)!important}
+.ps-tc-ins[class*="ps-im-"]>svg,.ps-ins-m[class*="ps-im-"]>.ps-ic{width:44%!important;height:44%!important}
+.ps-ins-m[class*="ps-im-"]>.ps-rd,.ps-tc-ins[class*="ps-im-"]>i{border-color:#070605!important}
+
+/* ═══ LA CARTE DE TRADER : l'œuvre en haut, le texte sur l'onyx, le cadre selon la rareté ═══ */
+.ps-tc.ps-tc2{background:#080706!important;border-radius:9px;padding:30px 26px 32px;gap:12px;overflow:hidden;isolation:isolate;color:#fff;color-scheme:dark}
+.ps-tc.ps-tc2::after{display:none}
+.ps-tc2>.ps-tc-art{position:absolute;left:0;right:0;top:0;aspect-ratio:16/9;max-height:64%;z-index:-1;background:var(--ps-bg,#101012);pointer-events:none}
+/* le voile (8 novembre 2026, les bannières refaites en scènes plein cadre) : un rien en haut pour « Saison 1 » et la marque, la scène
+   claire jusqu'à la moitié, puis un fondu franc sous l'avatar et le pseudo (posés plus bas : la scène se voit) */
+.ps-tc2>.ps-tc-art::after{content:'';position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(8,7,6,.82) 0%,rgba(8,7,6,.5) 9%,rgba(8,7,6,0) 21%,rgba(8,7,6,0) 48%,rgba(8,7,6,.58) 64%,rgba(8,7,6,.9) 79%,#080706 100%)}
+.ps-tc2>.ps-tc-fr{position:absolute;inset:0;z-index:3;pointer-events:none;border:22px solid transparent;border-image-slice:24;border-image-width:22px;border-image-repeat:round;border-image-outset:0}
+.ps-tc2>.ps-tc-gem,.ps-tc2>.ps-tc-pal{position:absolute;left:50%;z-index:4;pointer-events:none;transform:translateX(-50%);line-height:0}
+.ps-tc2>.ps-tc-gem{bottom:-1px;width:34px;height:16px}
+.ps-tc2>.ps-tc-pal{top:-1px;width:46px;height:16px}
+.ps-tc2>.ps-tc-gem>svg,.ps-tc2>.ps-tc-pal>svg{width:100%;height:100%;display:block}
+.ps-tc2>.ps-tc-sa{position:absolute;top:30px;left:30px;font:600 10.5px/1 Cinzel,Georgia,serif;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,243,212,.8)}
+/* « Saison 1 » et la marque restent lisibles sur une scène claire (les bannières du trading, en plein jour) : le voile du haut plus dense
+   et une ombre portée sur le texte seul (8 novembre 2026) */
+.ps-tc2>.ps-tc-sa,.ps-tc2 .ps-tc-m{text-shadow:0 1px 2px rgba(0,0,0,.9),0 0 10px rgba(0,0,0,.75)}
+.ps-tc2 .ps-tc-m svg{filter:drop-shadow(0 1px 2px rgba(0,0,0,.85))}
+html.v2 :is(.ps-tc2>.ps-tc-sa,#ap#ap#ap#ap#ap){font-family:Cinzel,Georgia,serif!important}
+.ps-tc2>.ps-tc-m{top:27px;right:30px;color:rgba(255,243,212,.72)}
+.ps-tc2>.ps-tc-h{margin-top:clamp(84px,33%,150px)}
+.ps-tc2 .ps-tc-av .cm-av{width:96px;height:96px;font-size:32px}
+.ps-tc2 .ps-tc-id{padding-top:22px}
+.ps-tc2 .ps-tc-k{border-top-color:rgba(255,243,212,.16)}
+.ps-tc2.ps-amb .ps-tc-k{border-top-color:rgba(var(--amb-a),.42)}
+.ps-tc2 .ps-tc-xp-p{background:rgba(255,255,255,.1)}
+.ps-tc2 .ps-tc-q{padding-top:2px;color:rgba(255,243,212,.86)}
+/* les insignes : une médaille, son titre et sa période */
+.ps-tc2 .ps-tc-in{display:grid;grid-template-columns:repeat(var(--ni,3),minmax(0,1fr));gap:10px 12px}
+.ps-tc-iw{display:flex;align-items:center;gap:8px;min-width:0}
+.ps-tc-iw>.ps-tc-ins{width:36px;height:36px;flex:0 0 auto}
+.ps-tc-iw-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ps-tc-iw-t b{font:650 11.5px/1.15 -apple-system,Inter,sans-serif;color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ps-tc-iw-t em{font:500 10.5px/1.15 -apple-system,Inter,sans-serif;font-style:normal;color:rgba(235,235,245,.6);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* la carte en petit (l'aperçu d'un objet, la feuille du profil) */
+.psc-ap-tc .ps-tc.ps-tc2{padding:26px 22px 28px}
+.psc-ap-tc .ps-tc2 .ps-tc-av .cm-av{width:80px;height:80px;font-size:26px}
+.psc-ap-tc .ps-tc2>.ps-tc-fr{border-width:18px;border-image-width:18px}
+.psc-ap-tc .ps-tc2>.ps-tc-sa{top:25px;left:25px}
+.psc-ap-tc .ps-tc2>.ps-tc-m{top:22px;right:25px}
+
+/* ═══ « MA CARTE » : des aperçus grands et nets ═══ */
+.psc-op{width:136px}
+.psc-op-ap{height:92px}
+.psc-op-ap .ps-ap-cadre .cm-av,.psc-op-ap .ps-ap-avatar .cm-av{width:80px;height:80px;font-size:26px}
+.psc-op-ap .ps-ap-cadre.t-s .cm-av,.psc-op-ap .ps-ap-avatar.t-s .cm-av{width:80px;height:80px;font-size:26px}
+.psc-op-ap .ps-ap-banniere,.psc-op-ap .ps-ap-banniere.t-s{width:120px;height:68px;border-radius:10px}
+.psc-op-ap .ps-ap-banniere .ps-ap-ban-av .cm-av{width:26px;height:26px;font-size:9px}
+.psc-op-ap .ps-ap-ambiance,.psc-op-ap .ps-ap-ambiance.t-s{width:120px;height:68px;border-radius:10px}
+.psc-op-ap .ps-ap-police.t-s{padding:12px 12px;min-width:112px}
+.psc-op-ap .ps-ap-police.t-s .ps-ap-pol{max-width:112px;font-size:calc(19px*var(--pol-k,1))}
+.psc-op-ap .ps-ap-titre,.psc-op-ap .ps-ap-citation{max-width:120px;min-height:68px;display:flex;align-items:center;justify-content:center;background:#141210;border:1px solid rgba(255,243,212,.1)}
+.psc-op-ap .ps-ap-citation .ps-cit{font-size:13px}
+.psc-op-ap .ps-ap-vide{width:80px;height:80px}
+/* la rareté d'un objet : son point, et un filet de sa couleur sous l'aperçu */
+.psc-op[class*=" r-"]::after{content:'';position:absolute;left:28%;right:28%;bottom:4px;height:2px;border-radius:2px;background:var(--rc,#636366);opacity:.75}
+.psc-op.r-commun{--rc:#A1A1A6}.psc-op.r-peucommun{--rc:#C98A55}.psc-op.r-rare{--rc:#3A9BFF}.psc-op.r-epique{--rc:#BF5AF2}.psc-op.r-legendaire{--rc:#FFC93C}.psc-op.r-mythique{--rc:#FF4FB0}
+.psc-chb .ps-tc-ins{width:36px;height:36px}
+
+/* ═══ LE TRÉSOR ET LA NÉO-AGORA : l'objet plus grand dans sa case ═══ */
+:is(.ps-ob-ap,.ps-agc-ap) .ps-ap-cadre .cm-av,:is(.ps-ob-ap,.ps-agc-ap) .ps-ap-avatar .cm-av{width:68px;height:68px;font-size:22px}
+:is(.ps-ob-ap,.ps-agc-ap) .ps-ap-banniere{width:124px;height:70px;border-radius:12px}
+
+@media (max-width:640px){
+  /* ═══ LE TÉLÉPHONE ═══ (le commentaire dans son groupe : clair.py lit mal un commentaire posé juste avant une règle @) */
+  /* la carte : un cadre plus fin, l'avatar plus petit (les tests lisent 22 px × k pour le pseudo typographié) */
+  .ps-tc.ps-tc2{padding:24px 18px 26px}
+  .ps-tc2>.ps-tc-fr{border-width:17px;border-image-width:17px}
+  .ps-tc2>.ps-tc-sa{top:23px;left:23px;font-size:9.5px}
+  .ps-tc2>.ps-tc-m{top:20px;right:22px}
+  .ps-tc2 .ps-tc-av .cm-av{width:78px;height:78px;font-size:25px}
+  .ps-tc2 .ps-tc-id{padding-top:16px}
+  .ps-tc2 .ps-tc-in{gap:8px 6px}
+  .ps-tc-iw{flex-direction:column;align-items:center;text-align:center;gap:5px}
+  .ps-tc-iw-t{align-items:center;max-width:100%}
+  .ps-tc-iw>.ps-tc-ins{width:34px;height:34px}
+  .psc-op{width:118px}
+  .psc-op-ap{height:84px}
+  .psc-op-ap .ps-ap-cadre .cm-av,.psc-op-ap .ps-ap-avatar .cm-av,.psc-op-ap .ps-ap-cadre.t-s .cm-av,.psc-op-ap .ps-ap-avatar.t-s .cm-av{width:72px;height:72px}
+  .psc-op-ap .ps-ap-banniere,.psc-op-ap .ps-ap-banniere.t-s,.psc-op-ap .ps-ap-ambiance,.psc-op-ap .ps-ap-ambiance.t-s{width:104px;height:59px}
+}

@@ -1,0 +1,5111 @@
+{
+ "note": "Les œuvres du Minotor Pass : chaque image, sa source et sa licence (outils/communaute/pass-art.py).",
+ "oeuvres": [
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "2021.40.80",
+   "objet": 330160,
+   "titre_source": "Silver tetradrachm",
+   "date_source": "ca. 440–404 BC",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/330160",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/KN366REV.JPG",
+   "id": "cos-a-chouette",
+   "cartes": [
+    "cos:a-chouette"
+   ],
+   "fichiers": [
+    "pass-art/cos-a-chouette.webp",
+    "pass-art/cos-a-chouette-p.webp"
+   ],
+   "titre": "Tétradrachme d’argent d’Athènes (revers) : la chouette d’Athéna",
+   "date": "vers 440–404 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "67.265.31",
+   "objet": 255259,
+   "titre_source": "Silver tetradrachm of Perseus",
+   "date_source": "ca. 178–168 BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/255259",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/LC-67_265_31-02.jpg",
+   "id": "cos-a-aigle",
+   "cartes": [
+    "cos:a-aigle"
+   ],
+   "fichiers": [
+    "pass-art/cos-a-aigle.webp",
+    "pass-art/cos-a-aigle-p.webp"
+   ],
+   "titre": "Tétradrachme d’argent de Persée, roi de Macédoine (revers) : un aigle",
+   "date": "vers 178–168 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "05.44.295",
+   "objet": 247140,
+   "titre_source": "Silver dekadrachm",
+   "date_source": "400–390 BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/247140",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP-18347-001.jpg",
+   "id": "cos-a-arethuse",
+   "cartes": [
+    "cos:a-arethuse"
+   ],
+   "fichiers": [
+    "pass-art/cos-a-arethuse.webp",
+    "pass-art/cos-a-arethuse-p.webp"
+   ],
+   "titre": "Décadrachme d’argent de Syracuse, signé Euainétos : la tête d’une nymphe (Aréthuse) entourée de dauphins",
+   "date": "400–390 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "2021.40.81",
+   "objet": 330165,
+   "titre_source": "Silver Tetradrachm of Philip II",
+   "date_source": "ca. 359–355 BC",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/330165",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/KN371a.jpg",
+   "id": "cos-a-zeus",
+   "cartes": [
+    "cos:a-zeus"
+   ],
+   "fichiers": [
+    "pass-art/cos-a-zeus.webp",
+    "pass-art/cos-a-zeus-p.webp"
+   ],
+   "titre": "Tétradrachme d’argent de Philippe II de Macédoine : la tête de Zeus",
+   "date": "vers 359–355 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "2021.40.80",
+   "objet": 330160,
+   "titre_source": "Silver tetradrachm",
+   "date_source": "ca. 440–404 BC",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/330160",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/KN366.JPG",
+   "id": "cos-a-athena",
+   "cartes": [
+    "cos:a-athena"
+   ],
+   "fichiers": [
+    "pass-art/cos-a-athena.webp",
+    "pass-art/cos-a-athena-p.webp"
+   ],
+   "titre": "Tétradrachme d’argent d’Athènes : la tête d’Athéna casquée",
+   "date": "vers 440–404 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "2021.40.75",
+   "objet": 330140,
+   "titre_source": "Gold stater",
+   "date_source": "ca. 330–320 BC",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/330140",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/LC-2021_40_75-20210414-02.jpg",
+   "id": "cos-a-nike",
+   "cartes": [
+    "cos:a-nike"
+   ],
+   "fichiers": [
+    "pass-art/cos-a-nike.webp",
+    "pass-art/cos-a-nike-p.webp"
+   ],
+   "titre": "Statère d’or de Macédoine (revers) : Niké, la Victoire",
+   "date": "vers 330–320 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "05.44.430",
+   "objet": 247148,
+   "titre_source": "Silver tetradrachm of Lysimachos",
+   "date_source": "297–281 BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/247148",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP-19392-001.jpg",
+   "id": "cos-a-alexandre",
+   "cartes": [
+    "cos:a-alexandre"
+   ],
+   "fichiers": [
+    "pass-art/cos-a-alexandre.webp",
+    "pass-art/cos-a-alexandre-p.webp"
+   ],
+   "titre": "Tétradrachme d’argent de Lysimaque : la tête d’Alexandre le Grand aux cornes d’Ammon",
+   "date": "297–281 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "74.51.3397b",
+   "objet": 242831,
+   "titre_source": "Gold pendant in the form of a gorgoneion (Gorgon's face)",
+   "date_source": "ca. 450 BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/242831",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP-12501-004.jpg",
+   "id": "cos-a-meduse",
+   "cartes": [
+    "cos:a-meduse"
+   ],
+   "fichiers": [
+    "pass-art/cos-a-meduse.webp",
+    "pass-art/cos-a-meduse-p.webp"
+   ],
+   "titre": "Pendentif d’or en forme de gorgonéion (le visage de la Gorgone)",
+   "date": "vers 450 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "2021.40.75",
+   "objet": 330140,
+   "titre_source": "Gold stater",
+   "date_source": "ca. 330–320 BC",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/330140",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/LC-2021_40_75-20210414-01.jpg",
+   "id": "cos-a-athena-or",
+   "cartes": [
+    "cos:a-athena-or"
+   ],
+   "fichiers": [
+    "pass-art/cos-a-athena-or.webp",
+    "pass-art/cos-a-athena-or-p.webp"
+   ],
+   "titre": "Statère d’or de Macédoine : la tête d’Athéna au casque corinthien",
+   "date": "vers 330–320 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "67.265.30",
+   "objet": 255258,
+   "titre_source": "Silver tetradrachm of Demetrios Poliorketes",
+   "date_source": "ca. 289–288 BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/255258",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP-19391-001.jpg",
+   "id": "cos-a-demetrios",
+   "cartes": [
+    "cos:a-demetrios"
+   ],
+   "fichiers": [
+    "pass-art/cos-a-demetrios.webp",
+    "pass-art/cos-a-demetrios-p.webp"
+   ],
+   "titre": "Tétradrachme d’argent de Démétrios Poliorcète : son portrait aux cornes de taureau",
+   "date": "vers 289–288 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "26.59.2",
+   "objet": 252454,
+   "titre_source": "Gold stater",
+   "date_source": "ca. 560–546 BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/252454",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP-17994-001.jpg",
+   "id": "cos-a-cresus",
+   "cartes": [
+    "cos:a-cresus"
+   ],
+   "fichiers": [
+    "pass-art/cos-a-cresus.webp",
+    "pass-art/cos-a-cresus-p.webp"
+   ],
+   "titre": "Statère d’or de Lydie, du temps de Crésus : le lion face au taureau",
+   "date": "vers 560–546 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "76.12.7",
+   "objet": 244858,
+   "titre_source": "Terracotta skyphos (deep drinking cup)",
+   "date_source": "ca. 470–460 BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/244858",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP-18922-002.jpg",
+   "id": "cos-a-minotaure",
+   "cartes": [
+    "cos:a-minotaure"
+   ],
+   "fichiers": [
+    "pass-art/cos-a-minotaure.webp",
+    "pass-art/cos-a-minotaure-p.webp"
+   ],
+   "titre": "Skyphos attique à figures rouges du peintre de Pan : le Minotaure",
+   "date": "vers 470–460 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "2019.167.2",
+   "objet": 439343,
+   "titre_source": "Copenhagen Harbor by Moonlight",
+   "date_source": "1846",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/439343",
+   "image": "https://images.metmuseum.org/CRDImages/ep/original/DP-17567-001.jpg",
+   "id": "cos-b-nuit",
+   "cartes": [
+    "cos:b-nuit"
+   ],
+   "fichiers": [
+    "pass-art/cos-b-nuit.webp",
+    "pass-art/cos-b-nuit-p.webp"
+   ],
+   "titre": "Johan Christian Dahl : le port de Copenhague au clair de lune",
+   "date": "1846",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "59.533.1671(29)",
+   "objet": 744543,
+   "titre_source": "Lloyd's Subscription Room",
+   "date_source": "1809",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/744543",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP880684.jpg",
+   "id": "cos-b-ardoise",
+   "cartes": [
+    "cos:b-ardoise"
+   ],
+   "fichiers": [
+    "pass-art/cos-b-ardoise.webp",
+    "pass-art/cos-b-ardoise-p.webp"
+   ],
+   "titre": "Rowlandson et Pugin : la salle des souscriptions du Lloyd’s (Microcosm of London)",
+   "date": "1809",
+   "sujet": ""
+  },
+  {
+   "musee": "J. Paul Getty Museum (Wikimedia Commons)",
+   "court": "Getty",
+   "numero": "95.PB.7",
+   "titre_source": "Rembrandt Harmensz. van Rijn - The Abduction of Europa - Google Art Project.jpg",
+   "date_source": "1632",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Rembrandt_Harmensz._van_Rijn_-_The_Abduction_of_Europa_-_Google_Art_Project.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/Rembrandt_Harmensz._van_Rijn_-_The_Abduction_of_Europa_-_Google_Art_Project.jpg/1280px-Rembrandt_Harmensz._van_Rijn_-_The_Abduction_of_Europa_-_Google_Art_Project.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "Rembrandt",
+   "id": "cos-b-sable",
+   "cartes": [
+    "cos:b-sable"
+   ],
+   "fichiers": [
+    "pass-art/cos-b-sable.webp",
+    "pass-art/cos-b-sable-p.webp"
+   ],
+   "titre": "Rembrandt : l’Enlèvement d’Europe",
+   "date": "1632",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "2023.674",
+   "objet": 891634,
+   "titre_source": "The Tower of Babel or Birs Nimrud Restored",
+   "date_source": "ca. 1885",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/891634",
+   "image": "https://images.metmuseum.org/CRDImages/an/original/DP-33329-001.jpg",
+   "id": "cos-b-egibi",
+   "cartes": [
+    "cos:b-egibi"
+   ],
+   "fichiers": [
+    "pass-art/cos-b-egibi.webp",
+    "pass-art/cos-b-egibi-p.webp"
+   ],
+   "titre": "William Simpson : la tour de Babel (Birs Nimrud) restituée",
+   "date": "vers 1885",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "45.31",
+   "objet": 363075,
+   "titre_source": "View showing the remains of a large enclosure of columns..., from Différentes vues de quelques Restes de trois grands Edifices qui subsistent encore dans le milieu de l'ancienne Ville de Pesto autrement Posidonia qui est située dans la Lucanie (Different views of some of the remains of three great edifces that still exist at teh center of the ancient city of Pesto, or Posidonia [Paestum], which is siutated in Lucania)",
+   "date_source": "ca. 1748",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/363075",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP828237.jpg",
+   "id": "cos-b-poseidonia",
+   "cartes": [
+    "cos:b-poseidonia"
+   ],
+   "fichiers": [
+    "pass-art/cos-b-poseidonia.webp",
+    "pass-art/cos-b-poseidonia-p.webp"
+   ],
+   "titre": "Piranèse : les colonnes d’un grand temple de Paestum, l’antique Poséidonia (gravure)",
+   "date": "vers 1748",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "15.30.67",
+   "objet": 10482,
+   "titre_source": "The Parthenon",
+   "date_source": "1871",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/10482",
+   "image": "https://images.metmuseum.org/CRDImages/ad/original/DT1540.jpg",
+   "id": "cos-b-marbre",
+   "cartes": [
+    "cos:b-marbre"
+   ],
+   "fichiers": [
+    "pass-art/cos-b-marbre.webp",
+    "pass-art/cos-b-marbre-p.webp"
+   ],
+   "titre": "Frederic Edwin Church : le Parthénon",
+   "date": "1871",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "1975.280.2",
+   "objet": 437979,
+   "titre_source": "Ship by Moonlight",
+   "date_source": "",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/437979",
+   "image": "https://images.metmuseum.org/CRDImages/ep/original/DP-23290-001.jpg",
+   "id": "cos-b-aube",
+   "cartes": [
+    "cos:b-aube"
+   ],
+   "fichiers": [
+    "pass-art/cos-b-aube.webp",
+    "pass-art/cos-b-aube-p.webp"
+   ],
+   "titre": "Ivan Aïvazovski : un navire au clair de lune",
+   "date": "non daté (Ivan Aïvazovski, 1817–1900)",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "59.533.1671(19)",
+   "objet": 744545,
+   "titre_source": "Corn Exchange, Mark Lane",
+   "date_source": "September 1, 1808",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/744545",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP880685.jpg",
+   "id": "cos-b-balance",
+   "cartes": [
+    "cos:b-balance"
+   ],
+   "fichiers": [
+    "pass-art/cos-b-balance.webp",
+    "pass-art/cos-b-balance-p.webp"
+   ],
+   "titre": "Rowlandson et Pugin : la Bourse aux grains de Mark Lane (Microcosm of London)",
+   "date": "1er septembre 1808",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "62.168",
+   "objet": 335650,
+   "titre_source": "Apollo Driving the Chariot of the Rising Sun",
+   "date_source": "1527–85",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/335650",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP808159.jpg",
+   "id": "cos-b-char",
+   "cartes": [
+    "cos:b-char"
+   ],
+   "fichiers": [
+    "pass-art/cos-b-char.webp",
+    "pass-art/cos-b-char-p.webp"
+   ],
+   "titre": "Luca Cambiaso : Apollon conduisant le char du soleil levant (dessin à la plume)",
+   "date": "Luca Cambiaso, 1527–1585",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "02.23",
+   "objet": 10480,
+   "titre_source": "The Aegean Sea",
+   "date_source": "ca. 1877",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/10480",
+   "image": "https://images.metmuseum.org/CRDImages/ad/original/ap02.23.jpg",
+   "id": "cos-b-egee",
+   "cartes": [
+    "cos:b-egee"
+   ],
+   "fichiers": [
+    "pass-art/cos-b-egee.webp",
+    "pass-art/cos-b-egee-p.webp"
+   ],
+   "titre": "Frederic Edwin Church : la mer Égée",
+   "date": "vers 1877",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "87.25",
+   "objet": 435702,
+   "titre_source": "The Horse Fair",
+   "date_source": "1852–55",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/435702",
+   "image": "https://images.metmuseum.org/CRDImages/ep/original/DP-23550-001.jpg",
+   "id": "cos-b-quadriges",
+   "cartes": [
+    "cos:b-quadriges"
+   ],
+   "fichiers": [
+    "pass-art/cos-b-quadriges.webp",
+    "pass-art/cos-b-quadriges-p.webp"
+   ],
+   "titre": "Rosa Bonheur : le Marché aux chevaux",
+   "date": "1852–55",
+   "sujet": ""
+  },
+  {
+   "musee": "Collection particulière (Wikimedia Commons)",
+   "court": "Wikimedia Commons",
+   "numero": "",
+   "titre_source": "Ariadne by John William Waterhouse (1898).jpg",
+   "date_source": "1898",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Ariadne_by_John_William_Waterhouse_(1898).jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Ariadne_by_John_William_Waterhouse_%281898%29.jpg/1280px-Ariadne_by_John_William_Waterhouse_%281898%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "John William Waterhouse",
+   "id": "cos-b-ariane",
+   "cartes": [
+    "cos:b-ariane"
+   ],
+   "fichiers": [
+    "pass-art/cos-b-ariane.webp",
+    "pass-art/cos-b-ariane-p.webp"
+   ],
+   "titre": "John William Waterhouse : Ariane",
+   "date": "1898",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "37.45.3(30)",
+   "objet": 362798,
+   "titre_source": "The Gothic Arch, from \"Carceri d'invenzione\" (Imaginary Prisons)",
+   "date_source": "ca. 1749–50",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/362798",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP828196.jpg",
+   "id": "cos-b-labyrinthe",
+   "cartes": [
+    "cos:b-labyrinthe"
+   ],
+   "fichiers": [
+    "pass-art/cos-b-labyrinthe.webp",
+    "pass-art/cos-b-labyrinthe-p.webp"
+   ],
+   "titre": "Piranèse : l’Arc gothique (Prisons imaginaires)",
+   "date": "vers 1749–50",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "08.228",
+   "objet": 10497,
+   "titre_source": "View from Mount Holyoke, Northampton, Massachusetts, after a Thunderstorm—The Oxbow",
+   "date_source": "1836",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/10497",
+   "image": "https://images.metmuseum.org/CRDImages/ad/original/DP-12550-001.jpg",
+   "id": "cos-b-meandre",
+   "cartes": [
+    "cos:b-meandre"
+   ],
+   "fichiers": [
+    "pass-art/cos-b-meandre.webp",
+    "pass-art/cos-b-meandre-p.webp"
+   ],
+   "titre": "Thomas Cole : vue du mont Holyoke après un orage, le méandre de l’Oxbow",
+   "date": "1836",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "43.118",
+   "objet": 436843,
+   "titre_source": "Apollo and Aurora",
+   "date_source": "1671",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/436843",
+   "image": "https://images.metmuseum.org/CRDImages/ep/original/DP145403.jpg",
+   "id": "cos-b-aurore",
+   "cartes": [
+    "cos:b-aurore"
+   ],
+   "fichiers": [
+    "pass-art/cos-b-aurore.webp",
+    "pass-art/cos-b-aurore-p.webp"
+   ],
+   "titre": "Gérard de Lairesse : Apollon et l’Aurore",
+   "date": "1671",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "1977.1.3",
+   "objet": 437790,
+   "titre_source": "Allegory of the Planets and Continents",
+   "date_source": "1752",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/437790",
+   "image": "https://images.metmuseum.org/CRDImages/ep/original/DP-14286-007.jpg",
+   "id": "cos-b-attelage",
+   "cartes": [
+    "cos:b-attelage"
+   ],
+   "fichiers": [
+    "pass-art/cos-b-attelage.webp",
+    "pass-art/cos-b-attelage-p.webp"
+   ],
+   "titre": "Giambattista Tiepolo : allégorie des planètes et des continents (Apollon et les chevaux du soleil)",
+   "date": "1752",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "22.67.80",
+   "objet": 361891,
+   "titre_source": "Hercules and Antaeus",
+   "date_source": "ca. 1517–18",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/361891",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP875775.jpg",
+   "id": "cos-b-noeud",
+   "cartes": [
+    "cos:b-noeud"
+   ],
+   "fichiers": [
+    "pass-art/cos-b-noeud.webp",
+    "pass-art/cos-b-noeud-p.webp"
+   ],
+   "titre": "Ugo da Carpi : Hercule et Antée (gravure en camaïeu)",
+   "date": "vers 1517–18",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "55.119",
+   "objet": 435908,
+   "titre_source": "The Trojan Women Setting Fire to Their Fleet",
+   "date_source": "ca. 1643",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/435908",
+   "image": "https://images.metmuseum.org/CRDImages/ep/original/DP226145.jpg",
+   "id": "cos-b-pourpre",
+   "cartes": [
+    "cos:b-pourpre"
+   ],
+   "fichiers": [
+    "pass-art/cos-b-pourpre.webp",
+    "pass-art/cos-b-pourpre-p.webp"
+   ],
+   "titre": "Claude Lorrain : les Troyennes incendiant leur flotte",
+   "date": "vers 1643",
+   "sujet": ""
+  },
+  {
+   "musee": "Alte Pinakothek, Munich (Wikimedia Commons)",
+   "court": "Alte Pinakothek",
+   "numero": "528",
+   "titre_source": "Midas und Bacchus, um 1624.jpg",
+   "date_source": "vers 1624–1630",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Midas_und_Bacchus,_um_1624.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Midas_und_Bacchus%2C_um_1624.jpg/1280px-Midas_und_Bacchus%2C_um_1624.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "Nicolas Poussin",
+   "id": "cos-b-or",
+   "cartes": [
+    "cos:b-or"
+   ],
+   "fichiers": [
+    "pass-art/cos-b-or.webp",
+    "pass-art/cos-b-or-p.webp"
+   ],
+   "titre": "Nicolas Poussin : Midas et Bacchus",
+   "date": "vers 1624–1630",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "2002.482.9",
+   "objet": 358992,
+   "titre_source": "A Griffin",
+   "date_source": "1662–63",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/358992",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP823908.jpg",
+   "id": "cos-b-griffon",
+   "cartes": [
+    "cos:b-griffon"
+   ],
+   "fichiers": [
+    "pass-art/cos-b-griffon.webp",
+    "pass-art/cos-b-griffon-p.webp"
+   ],
+   "titre": "Wenceslaus Hollar : un griffon (eau-forte)",
+   "date": "1662–63",
+   "sujet": ""
+  },
+  {
+   "musee": "Tate, Londres (Wikimedia Commons)",
+   "court": "Tate",
+   "numero": "N01847",
+   "titre_source": "George Frederic Watts - The Minotaur - Google Art Project.jpg",
+   "date_source": "1885",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:George_Frederic_Watts_-_The_Minotaur_-_Google_Art_Project.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/George_Frederic_Watts_-_The_Minotaur_-_Google_Art_Project.jpg/1280px-George_Frederic_Watts_-_The_Minotaur_-_Google_Art_Project.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "George Frederic Watts",
+   "id": "cos-b-minotaure",
+   "cartes": [
+    "cos:b-minotaure"
+   ],
+   "fichiers": [
+    "pass-art/cos-b-minotaure.webp",
+    "pass-art/cos-b-minotaure-p.webp"
+   ],
+   "titre": "George Frederic Watts : le Minotaure",
+   "date": "1885",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "1975.131.200",
+   "objet": 355546,
+   "titre_source": "Joshua Commanding the Sun to Stand Still Upon Gibeon (Joshua: 10: 12–14)",
+   "date_source": "ca. 1822",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/355546",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP821098.jpg",
+   "id": "cos-b-olympe",
+   "cartes": [
+    "cos:b-olympe"
+   ],
+   "fichiers": [
+    "pass-art/cos-b-olympe.webp",
+    "pass-art/cos-b-olympe-p.webp"
+   ],
+   "titre": "John Martin : Josué arrêtant le soleil sur Gabaon (dessin)",
+   "date": "vers 1822",
+   "sujet": ""
+  },
+  {
+   "musee": "National Gallery, Londres (Wikimedia Commons)",
+   "court": "National Gallery",
+   "numero": "NG35",
+   "titre_source": "Titian - Bacchus and Ariadne - Google Art Project.jpg",
+   "date_source": "1520–1523",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Titian_-_Bacchus_and_Ariadne_-_Google_Art_Project.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Titian_-_Bacchus_and_Ariadne_-_Google_Art_Project.jpg/1280px-Titian_-_Bacchus_and_Ariadne_-_Google_Art_Project.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "Titian",
+   "id": "cos-b-dionysos",
+   "cartes": [
+    "cos:b-dionysos"
+   ],
+   "fichiers": [
+    "pass-art/cos-b-dionysos.webp",
+    "pass-art/cos-b-dionysos-p.webp"
+   ],
+   "titre": "Titien : Bacchus et Ariane",
+   "date": "1520–1523",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "54.90.6",
+   "objet": 387627,
+   "titre_source": "Wall Street, New York",
+   "date_source": "1848",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/387627",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/190910.jpg",
+   "id": "cos-b-wallstreet",
+   "cartes": [
+    "cos:b-wallstreet"
+   ],
+   "fichiers": [
+    "pass-art/cos-b-wallstreet.webp",
+    "pass-art/cos-b-wallstreet-p.webp"
+   ],
+   "titre": "Wall Street, New York (dessin anonyme)",
+   "date": "1848",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "59.533.1671(16)",
+   "objet": 744370,
+   "titre_source": "The Long Room, Custom House",
+   "date_source": "July 1, 1808",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/744370",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP874000.jpg",
+   "id": "cos-b-douane",
+   "cartes": [
+    "cos:b-douane"
+   ],
+   "fichiers": [
+    "pass-art/cos-b-douane.webp",
+    "pass-art/cos-b-douane-p.webp"
+   ],
+   "titre": "Rowlandson et Pugin : la Long Room de la douane de Londres (Microcosm of London)",
+   "date": "1er juillet 1808",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "1979.488",
+   "objet": 12024,
+   "titre_source": "The Custom House at Greenock, Scotland",
+   "date_source": "1828",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/12024",
+   "image": "https://images.metmuseum.org/CRDImages/ad/original/DP115732.jpg",
+   "id": "cos-b-greenock",
+   "cartes": [
+    "cos:b-greenock"
+   ],
+   "fichiers": [
+    "pass-art/cos-b-greenock.webp",
+    "pass-art/cos-b-greenock-p.webp"
+   ],
+   "titre": "Robert Salmon : la douane de Greenock, en Écosse",
+   "date": "1828",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "29.102.128",
+   "objet": 361560,
+   "titre_source": "Royal Exchange",
+   "date_source": "1647",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/361560",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP823176.jpg",
+   "id": "cos-b-royal",
+   "cartes": [
+    "cos:b-royal"
+   ],
+   "fichiers": [
+    "pass-art/cos-b-royal.webp",
+    "pass-art/cos-b-royal-p.webp"
+   ],
+   "titre": "Wenceslaus Hollar : le Royal Exchange de Londres (eau-forte)",
+   "date": "1647",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "59.533.569",
+   "objet": 392948,
+   "titre_source": "The Great Hall, Bank of England",
+   "date_source": "February 1, 1808",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/392948",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP874006.jpg",
+   "id": "cos-b-banque",
+   "cartes": [
+    "cos:b-banque"
+   ],
+   "fichiers": [
+    "pass-art/cos-b-banque.webp",
+    "pass-art/cos-b-banque-p.webp"
+   ],
+   "titre": "Rowlandson et Pugin : le grand hall de la Banque d’Angleterre (Microcosm of London)",
+   "date": "1er février 1808",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "59.533.457",
+   "objet": 811056,
+   "titre_source": "The Bank",
+   "date_source": "January 1792",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/811056",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP884407.jpg",
+   "id": "cos-b-rotonde",
+   "cartes": [
+    "cos:b-rotonde"
+   ],
+   "fichiers": [
+    "pass-art/cos-b-rotonde.webp",
+    "pass-art/cos-b-rotonde-p.webp"
+   ],
+   "titre": "Thomas Rowlandson : « The Bank », la foule sous la rotonde de la Banque",
+   "date": "janvier 1792",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "1978.671.9.23",
+   "objet": 262465,
+   "titre_source": "La Bourse",
+   "date_source": "1850s–60s",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/262465",
+   "image": "https://images.metmuseum.org/CRDImages/ph/original/DP-43768-023.jpg",
+   "id": "cos-b-brongniart",
+   "cartes": [
+    "cos:b-brongniart"
+   ],
+   "fichiers": [
+    "pass-art/cos-b-brongniart.webp",
+    "pass-art/cos-b-brongniart-p.webp"
+   ],
+   "titre": "Édouard Baldus : la Bourse de Paris (photographie)",
+   "date": "années 1850–1860",
+   "sujet": ""
+  },
+  {
+   "musee": "Amsterdam Museum (Wikimedia Commons)",
+   "court": "Amsterdam Museum",
+   "numero": "SA 3025",
+   "titre_source": "SA 3025-De binnenplaats van de Beurs van Hendrick de Keyser.jpg",
+   "date_source": "vers 1670–1690",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:SA_3025-De_binnenplaats_van_de_Beurs_van_Hendrick_de_Keyser.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/SA_3025-De_binnenplaats_van_de_Beurs_van_Hendrick_de_Keyser.jpg/1280px-SA_3025-De_binnenplaats_van_de_Beurs_van_Hendrick_de_Keyser.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "Job Adriaenszoon Berckheyde",
+   "id": "cos-b-beurs",
+   "cartes": [
+    "cos:b-beurs"
+   ],
+   "fichiers": [
+    "pass-art/cos-b-beurs.webp",
+    "pass-art/cos-b-beurs-p.webp"
+   ],
+   "titre": "Job Berckheyde : la cour de la Bourse de Hendrick de Keyser, à Amsterdam",
+   "date": "vers 1670–1690",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "54.90.136",
+   "objet": 10353,
+   "titre_source": "Wall Street, Half Past Two, October 13, 1857",
+   "date_source": "1857",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/10353",
+   "image": "https://images.metmuseum.org/CRDImages/ad/original/ap54.90.136.jpg",
+   "id": "cos-b-panique",
+   "cartes": [
+    "cos:b-panique"
+   ],
+   "fichiers": [
+    "pass-art/cos-b-panique.webp",
+    "pass-art/cos-b-panique-p.webp"
+   ],
+   "titre": "James H. Cafferty : Wall Street, deux heures et demie, le 13 octobre 1857 (la panique)",
+   "date": "1857",
+   "sujet": ""
+  },
+  {
+   "musee": "Museum Boijmans Van Beuningen, Rotterdam (Wikimedia Commons)",
+   "court": "Boijmans",
+   "numero": "1043 (OK)",
+   "titre_source": "Berckheyde, Job Adriaensz.—Binnenplaats van de Oude Beurs te Amsterdam na 1668—c.1670—Museum Boijmans Van Beuningen—1043 (OK)—WD item Q19924911.jpg",
+   "date_source": "vers 1670",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Berckheyde,_Job_Adriaensz.%E2%80%94Binnenplaats_van_de_Oude_Beurs_te_Amsterdam_na_1668%E2%80%94c.1670%E2%80%94Museum_Boijmans_Van_Beuningen%E2%80%941043_(OK)%E2%80%94WD_item_Q19924911.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Berckheyde%2C_Job_Adriaensz.%E2%80%94Binnenplaats_van_de_Oude_Beurs_te_Amsterdam_na_1668%E2%80%94c.1670%E2%80%94Museum_Boijmans_Van_Beuningen%E2%80%941043_%28OK%29%E2%80%94WD_item_Q19924911.jpg/1280px-Berckheyde%2C_Job_Adriaensz.%E2%80%94Binnenplaats_van_de_Oude_Beurs_te_Amsterdam_na_1668%E2%80%94c.1670%E2%80%94Museum_Boijmans_Van_Beuningen%E2%80%941043_%28OK%29%E2%80%94WD_item_Q19924911.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "Job Adriaenszoon Berckheyde",
+   "id": "cos-b-oudebeurs",
+   "cartes": [
+    "cos:b-oudebeurs"
+   ],
+   "fichiers": [
+    "pass-art/cos-b-oudebeurs.webp",
+    "pass-art/cos-b-oudebeurs-p.webp"
+   ],
+   "titre": "Job Berckheyde : la cour de la Vieille Bourse d’Amsterdam",
+   "date": "vers 1670",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "05.44.388",
+   "objet": 247146,
+   "titre_source": "Silver tetradrachm",
+   "date_source": "315–308 BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/247146",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP139641.jpg",
+   "id": "zeus",
+   "cartes": [
+    "zeus"
+   ],
+   "fichiers": [
+    "pass-art/zeus.webp",
+    "pass-art/zeus-p.webp"
+   ],
+   "titre": "Tétradrachme d’argent d’Alexandre le Grand : Zeus trônant, l’aigle sur la main",
+   "date": "315–308 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "05.44.388",
+   "objet": 247146,
+   "titre_source": "Silver tetradrachm",
+   "date_source": "315–308 BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/247146",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP138744.jpg",
+   "id": "heracles",
+   "cartes": [
+    "heracles"
+   ],
+   "fichiers": [
+    "pass-art/heracles.webp",
+    "pass-art/heracles-p.webp"
+   ],
+   "titre": "Tétradrachme d’argent d’Alexandre le Grand : Héraclès coiffé de la peau du lion",
+   "date": "315–308 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "21.88.92",
+   "objet": 251112,
+   "titre_source": "Terracotta neck-amphora (jar)",
+   "date_source": "ca. 500 BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/251112",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP229126.jpg",
+   "id": "minotaure",
+   "cartes": [
+    "minotaure"
+   ],
+   "fichiers": [
+    "pass-art/minotaure.webp",
+    "pass-art/minotaure-p.webp"
+   ],
+   "titre": "Amphore attique à figures noires : Thésée tue le Minotaure",
+   "date": "vers 500 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "50.11.1",
+   "objet": 254648,
+   "titre_source": "Bronze statuette of Athena flying her owl",
+   "date_source": "ca. 460 BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/254648",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP324650.jpg",
+   "id": "athena",
+   "cartes": [
+    "athena"
+   ],
+   "fichiers": [
+    "pass-art/athena.webp",
+    "pass-art/athena-p.webp"
+   ],
+   "titre": "Statuette de bronze : Athéna fait s’envoler sa chouette",
+   "date": "vers 460 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "59.77",
+   "objet": 255057,
+   "titre_source": "Marble head of Apollo",
+   "date_source": "ca. 27 BCE–68 CE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/255057",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP-14287-056.jpg",
+   "id": "apollon",
+   "cartes": [
+    "apollon"
+   ],
+   "fichiers": [
+    "pass-art/apollon.webp",
+    "pass-art/apollon-p.webp"
+   ],
+   "titre": "Tête d’Apollon en marbre",
+   "date": "vers 27 av. J.-C.–68 apr. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "56.234.15",
+   "objet": 254925,
+   "titre_source": "Marble statue of Hermes",
+   "date_source": "1st or 2nd century CE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/254925",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP253642.jpg",
+   "id": "hermes",
+   "cartes": [
+    "hermes"
+   ],
+   "fichiers": [
+    "pass-art/hermes.webp",
+    "pass-art/hermes-p.webp"
+   ],
+   "titre": "Statue d’Hermès en marbre",
+   "date": "1er ou 2e siècle apr. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "1990.247",
+   "objet": 255973,
+   "titre_source": "Statue of Dionysos leaning on a female figure (\"Hope Dionysos\")",
+   "date_source": "27 BCE–68 CE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/255973",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DT6494.jpg",
+   "id": "dionysos",
+   "cartes": [
+    "dionysos"
+   ],
+   "fichiers": [
+    "pass-art/dionysos.webp",
+    "pass-art/dionysos-p.webp"
+   ],
+   "titre": "Statue de Dionysos appuyé sur une figure féminine (le « Dionysos Hope »)",
+   "date": "27 av. J.-C.–68 apr. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "49.21.2",
+   "objet": 254618,
+   "titre_source": "Bronze bust of Artemis",
+   "date_source": "1st half of the 1st century CE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/254618",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP20783.jpg",
+   "id": "artemis",
+   "cartes": [
+    "artemis"
+   ],
+   "fichiers": [
+    "pass-art/artemis.webp",
+    "pass-art/artemis-p.webp"
+   ],
+   "titre": "Buste d’Artémis en bronze",
+   "date": "première moitié du 1er siècle apr. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "11.185d, x",
+   "objet": 248501,
+   "titre_source": "Marble capital and finial in the form of a sphinx",
+   "date_source": "ca. 530 BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/248501",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP-19517-001.jpg",
+   "id": "sphinx",
+   "cartes": [
+    "sphinx"
+   ],
+   "fichiers": [
+    "pass-art/sphinx.webp",
+    "pass-art/sphinx-p.webp"
+   ],
+   "titre": "Chapiteau et sphinx de marbre, sommet d’une stèle funéraire attique",
+   "date": "vers 530 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "41.162.17",
+   "objet": 254184,
+   "titre_source": "Terracotta Nolan neck-amphora (jar)",
+   "date_source": "ca. 470–465 BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/254184",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP114822.jpg",
+   "id": "poseidon",
+   "cartes": [
+    "poseidon"
+   ],
+   "fichiers": [
+    "pass-art/poseidon.webp",
+    "pass-art/poseidon-p.webp"
+   ],
+   "titre": "Amphore de Nola à figures rouges : Poséidon et son trident",
+   "date": "vers 470–465 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "08.258.22",
+   "objet": 248094,
+   "titre_source": "Terracotta oinochoe: chous (jug)",
+   "date_source": "ca. 430–420 BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/248094",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP105806.jpg",
+   "id": "hephaistos",
+   "cartes": [
+    "hephaistos"
+   ],
+   "fichiers": [
+    "pass-art/hephaistos.webp",
+    "pass-art/hephaistos-p.webp"
+   ],
+   "titre": "Œnochoé à figures rouges : Héphaïstos ramené sur l’Olympe, sur son âne",
+   "date": "vers 430–420 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "14.130.9",
+   "objet": 248899,
+   "titre_source": "Ten marble fragments of the Great Eleusinian Relief",
+   "date_source": "ca. 27 BCE–14 CE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/248899",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DT203390.jpg",
+   "id": "demeter",
+   "cartes": [
+    "demeter"
+   ],
+   "fichiers": [
+    "pass-art/demeter.webp",
+    "pass-art/demeter-p.webp"
+   ],
+   "titre": "Le grand relief d’Éleusis (copie romaine) : Déméter",
+   "date": "vers 27 av. J.-C.–14 apr. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "35.122",
+   "objet": 253504,
+   "titre_source": "Bronze statuette of Aphrodite",
+   "date_source": "late 2nd or 1st century BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/253504",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/176140.jpg",
+   "id": "aphrodite",
+   "cartes": [
+    "aphrodite"
+   ],
+   "fichiers": [
+    "pass-art/aphrodite.webp",
+    "pass-art/aphrodite-p.webp"
+   ],
+   "titre": "Statuette d’Aphrodite en bronze",
+   "date": "fin du 2e ou 1er siècle av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "76.12.7",
+   "objet": 244858,
+   "titre_source": "Terracotta skyphos (deep drinking cup)",
+   "date_source": "ca. 470–460 BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/244858",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP-18922-001.jpg",
+   "id": "thesee",
+   "cartes": [
+    "thesee"
+   ],
+   "fichiers": [
+    "pass-art/thesee.webp",
+    "pass-art/thesee-p.webp"
+   ],
+   "titre": "Skyphos à figures rouges : Thésée s’élance contre le Minotaure",
+   "date": "vers 470–460 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "45.11.1",
+   "objet": 254523,
+   "titre_source": "Terracotta pelike (jar)",
+   "date_source": "ca. 450–440 BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/254523",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DT352033.jpg",
+   "id": "persee",
+   "cartes": [
+    "persee"
+   ],
+   "fichiers": [
+    "pass-art/persee.webp",
+    "pass-art/persee-p.webp"
+   ],
+   "titre": "Péliké à figures rouges : Persée tranche la tête de Méduse, sous le regard d’Athéna",
+   "date": "vers 450–440 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "34.11.7",
+   "objet": 253427,
+   "titre_source": "Terracotta column-krater (bowl for mixing wine and water)",
+   "date_source": "ca. 470–460 BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/253427",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP153296.jpg",
+   "id": "jason",
+   "cartes": [
+    "jason"
+   ],
+   "fichiers": [
+    "pass-art/jason.webp",
+    "pass-art/jason-p.webp"
+   ],
+   "titre": "Cratère à colonnettes à figures rouges : Jason et Athéna",
+   "date": "vers 470–460 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "Musée archéologique de Sperlonga (domaine public)",
+   "court": "Musée de Sperlonga",
+   "numero": "",
+   "titre_source": "Head Odysseus MAR Sperlonga.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Head_Odysseus_MAR_Sperlonga.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Head_Odysseus_MAR_Sperlonga.jpg/1280px-Head_Odysseus_MAR_Sperlonga.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "Jastrow",
+   "id": "ulysse",
+   "cartes": [
+    "ulysse"
+   ],
+   "fichiers": [
+    "pass-art/ulysse.webp",
+    "pass-art/ulysse-p.webp"
+   ],
+   "titre": "Tête d’Ulysse du groupe de Polyphème, grotte de Tibère à Sperlonga",
+   "date": "1er siècle apr. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "24.97.30",
+   "objet": 251491,
+   "titre_source": "Terracotta bell-krater (bowl for mixing wine and water)",
+   "date_source": "ca. 440 BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/251491",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/GR9.jpg",
+   "id": "orphee",
+   "cartes": [
+    "orphee"
+   ],
+   "fichiers": [
+    "pass-art/orphee.webp",
+    "pass-art/orphee-p.webp"
+   ],
+   "titre": "Cratère en cloche à figures rouges : Orphée joue de la lyre parmi les Thraces",
+   "date": "vers 440 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "06.1021.240",
+   "objet": 247403,
+   "titre_source": "Terracotta bail-amphora (jar)",
+   "date_source": "ca. 330–310 BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/247403",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP111877.jpg",
+   "id": "pegase",
+   "cartes": [
+    "pegase"
+   ],
+   "fichiers": [
+    "pass-art/pegase.webp",
+    "pass-art/pegase-p.webp"
+   ],
+   "titre": "Amphore à anse à figures rouges : Pégase",
+   "date": "vers 330–310 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "97.22.5",
+   "objet": 246683,
+   "titre_source": "Bronze statuette of Eros running",
+   "date_source": "1st–2nd century CE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/246683",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP20332.jpg",
+   "id": "eros",
+   "cartes": [
+    "eros"
+   ],
+   "fichiers": [
+    "pass-art/eros.webp",
+    "pass-art/eros-p.webp"
+   ],
+   "titre": "Statuette de bronze : Éros court",
+   "date": "1er–2e siècle apr. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "98.8.30",
+   "objet": 246742,
+   "titre_source": "Terracotta reilef roundel with head of Medusa",
+   "date_source": "2nd century BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/246742",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP229135.jpg",
+   "id": "meduse",
+   "cartes": [
+    "meduse"
+   ],
+   "fichiers": [
+    "pass-art/meduse.webp",
+    "pass-art/meduse-p.webp"
+   ],
+   "titre": "Médaillon de terre cuite à la tête de Méduse",
+   "date": "2e siècle av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "39.11.9",
+   "objet": 253581,
+   "titre_source": "Terracotta painted gorgoneion antefix (roof tile)",
+   "date_source": "ca. 540 BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/253581",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP233549.jpg",
+   "id": "gorgones",
+   "cartes": [
+    "gorgones"
+   ],
+   "fichiers": [
+    "pass-art/gorgones.webp",
+    "pass-art/gorgones-p.webp"
+   ],
+   "titre": "Antéfixe peinte en tête de Gorgone (gorgonéion)",
+   "date": "vers 540 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "17.190.2070",
+   "objet": 249226,
+   "titre_source": "Bronze statuette of a centaur",
+   "date_source": "late 6th–early 5th century BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/249226",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP20939.jpg",
+   "id": "centaures",
+   "cartes": [
+    "centaures"
+   ],
+   "fichiers": [
+    "pass-art/centaures.webp",
+    "pass-art/centaures-p.webp"
+   ],
+   "titre": "Statuette de centaure en bronze",
+   "date": "fin du 6e–début du 5e siècle av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "14.130.10",
+   "objet": 248900,
+   "titre_source": "Marble head of a satyr",
+   "date_source": "3rd–1st century BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/248900",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP271334.jpg",
+   "id": "satyres",
+   "cartes": [
+    "satyres"
+   ],
+   "fichiers": [
+    "pass-art/satyres.webp",
+    "pass-art/satyres-p.webp"
+   ],
+   "titre": "Tête de satyre en marbre",
+   "date": "3e–1er siècle av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "1996.42",
+   "objet": 256250,
+   "titre_source": "Bronze statuette of a siren",
+   "date_source": "ca. 500 BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/256250",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP-12758-003.jpg",
+   "id": "sirenes",
+   "cartes": [
+    "sirenes"
+   ],
+   "fichiers": [
+    "pass-art/sirenes.webp",
+    "pass-art/sirenes-p.webp"
+   ],
+   "titre": "Statuette de sirène en bronze",
+   "date": "vers 500 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "26.164.7",
+   "objet": 252572,
+   "titre_source": "Terracotta head of a griffin",
+   "date_source": "4th century BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/252572",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP229200.jpg",
+   "id": "griffons",
+   "cartes": [
+    "griffons"
+   ],
+   "fichiers": [
+    "pass-art/griffons.webp",
+    "pass-art/griffons-p.webp"
+   ],
+   "titre": "Tête de griffon en terre cuite",
+   "date": "4e siècle av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "1992.11.71",
+   "objet": 256127,
+   "titre_source": "Marble statue of Pan",
+   "date_source": "1st century CE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/256127",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DT6835.jpg",
+   "id": "pan",
+   "cartes": [
+    "pan"
+   ],
+   "fichiers": [
+    "pass-art/pan.webp",
+    "pass-art/pan-p.webp"
+   ],
+   "titre": "Statue de Pan en marbre",
+   "date": "1er siècle apr. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "96.9.409",
+   "objet": 246414,
+   "titre_source": "Bronze statuette of Tyche/Fortuna",
+   "date_source": "ca. 1st century BCE–1st century CE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/246414",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP-14287-150.jpg",
+   "id": "tyche",
+   "cartes": [
+    "tyche"
+   ],
+   "fichiers": [
+    "pass-art/tyche.webp",
+    "pass-art/tyche-p.webp"
+   ],
+   "titre": "Statuette de bronze de Tyché (la Fortune)",
+   "date": "vers 1er siècle av. J.-C.–1er siècle apr. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "1987.11.2",
+   "objet": 255881,
+   "titre_source": "Marble hekataion (statuette of triple-bodied Hekate) and the three Graces",
+   "date_source": "1st–2nd century CE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/255881",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP271787.jpg",
+   "id": "hecate",
+   "cartes": [
+    "hecate"
+   ],
+   "fichiers": [
+    "pass-art/hecate.webp",
+    "pass-art/hecate-p.webp"
+   ],
+   "titre": "Hékataion de marbre : Hécate aux trois corps",
+   "date": "1er–2e siècle apr. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "17.194.836",
+   "objet": 250062,
+   "titre_source": "Head of a marble statuette of Asklepios",
+   "date_source": "3rd–2nd century BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/250062",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/LC-17_194_836.jpg",
+   "id": "asclepios",
+   "cartes": [
+    "asclepios"
+   ],
+   "fichiers": [
+    "pass-art/asclepios.webp",
+    "pass-art/asclepios-p.webp"
+   ],
+   "titre": "Tête d’une statuette d’Asclépios en marbre",
+   "date": "3e–2e siècle av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "09.221.22",
+   "objet": 248159,
+   "titre_source": "Statuette of Herakles with the lion",
+   "date_source": "",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/248159",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP20457.jpg",
+   "id": "lion-nemee",
+   "cartes": [
+    "lion-nemee"
+   ],
+   "fichiers": [
+    "pass-art/lion-nemee.webp",
+    "pass-art/lion-nemee-p.webp"
+   ],
+   "titre": "Statuette : Héraclès étouffe le lion de Némée",
+   "date": "",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "09.221.39",
+   "objet": 248177,
+   "titre_source": "Terracotta kylix: eye-cup (drinking cup)",
+   "date_source": "ca. 530 BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/248177",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP116987.jpg",
+   "id": "S-labyrinthe",
+   "cartes": [
+    "S:Le Labyrinthe quantique"
+   ],
+   "fichiers": [
+    "pass-art/S-labyrinthe.webp",
+    "pass-art/S-labyrinthe-p.webp"
+   ],
+   "titre": "Coupe à yeux à figures noires : Thésée tue le Minotaure",
+   "date": "vers 530 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "30.11.9",
+   "objet": 253053,
+   "titre_source": "Terracotta plaque",
+   "date_source": "ca. 460–450 BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/253053",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/gr30.11.9.R.jpg",
+   "id": "S-odyssee",
+   "cartes": [
+    "S:L’Odyssée orbitale"
+   ],
+   "fichiers": [
+    "pass-art/S-odyssee.webp",
+    "pass-art/S-odyssee-p.webp"
+   ],
+   "titre": "Relief de Mélos : le retour d’Ulysse auprès de Pénélope",
+   "date": "vers 460–450 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "20.192.17",
+   "objet": 250946,
+   "titre_source": "Wall painting: Polyphemus and Galatea in a landscape, from the imperial villa at Boscotrecase",
+   "date_source": "last decade of the 1st century BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/250946",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP140711.jpg",
+   "id": "polypheme",
+   "cartes": [
+    "polypheme"
+   ],
+   "fichiers": [
+    "pass-art/polypheme.webp",
+    "pass-art/polypheme-p.webp"
+   ],
+   "titre": "Peinture murale de la villa impériale de Boscotrecase : Polyphème, le Cyclope, sur son rocher",
+   "date": "dernière décennie du 1er siècle av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "20.192.17",
+   "objet": 250946,
+   "titre_source": "Wall painting: Polyphemus and Galatea in a landscape, from the imperial villa at Boscotrecase",
+   "date_source": "last decade of the 1st century BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/250946",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP140711.jpg",
+   "id": "b-polypheme",
+   "cartes": [
+    "polypheme"
+   ],
+   "fichiers": [
+    "pass-art/b-polypheme.webp",
+    "pass-art/b-polypheme-p.webp"
+   ],
+   "titre": "Peinture murale de la villa impériale de Boscotrecase : Polyphème et Galatée",
+   "date": "dernière décennie du 1er siècle av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "Staatliche Antikensammlungen, Munich (photo : Bibi Saint-Pol, domaine public)",
+   "court": "Antikensammlungen de Munich",
+   "numero": "596",
+   "titre_source": "Typhon Staatliche Antikensammlungen 596.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Typhon_Staatliche_Antikensammlungen_596.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Typhon_Staatliche_Antikensammlungen_596.jpg/1280px-Typhon_Staatliche_Antikensammlungen_596.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "User:Bibi Saint-Pol",
+   "id": "typhon",
+   "cartes": [
+    "typhon"
+   ],
+   "fichiers": [
+    "pass-art/typhon.webp",
+    "pass-art/typhon-p.webp"
+   ],
+   "titre": "Hydrie chalcidienne : Zeus foudroie Typhon (le monstre ailé aux jambes de serpents)",
+   "date": "vers 540–530 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "Staatliche Antikensammlungen, Munich (photo : Bibi Saint-Pol, domaine public)",
+   "court": "Antikensammlungen de Munich",
+   "numero": "596",
+   "titre_source": "Typhon Staatliche Antikensammlungen 596.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Typhon_Staatliche_Antikensammlungen_596.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Typhon_Staatliche_Antikensammlungen_596.jpg/1280px-Typhon_Staatliche_Antikensammlungen_596.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "User:Bibi Saint-Pol",
+   "id": "b-typhon",
+   "cartes": [
+    "typhon"
+   ],
+   "fichiers": [
+    "pass-art/b-typhon.webp",
+    "pass-art/b-typhon-p.webp"
+   ],
+   "titre": "Hydrie chalcidienne : Zeus foudroie Typhon",
+   "date": "vers 540–530 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "J. Paul Getty Museum, Los Angeles (Open Content, domaine public)",
+   "court": "Getty Museum",
+   "numero": "85.AE.121",
+   "titre_source": "Lakonian Black-Figure Kylix; detached fragments.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Lakonian_Black-Figure_Kylix;_detached_fragments.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Lakonian_Black-Figure_Kylix%3B_detached_fragments.jpg/1280px-Lakonian_Black-Figure_Kylix%3B_detached_fragments.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "The J. Paul Getty Museum, Villa Collection, Malibu, California\n\nDigital image courtesy of the Getty's Open Content Program.",
+   "id": "chimere",
+   "cartes": [
+    "chimere"
+   ],
+   "fichiers": [
+    "pass-art/chimere.webp",
+    "pass-art/chimere-p.webp"
+   ],
+   "titre": "Coupe laconienne à figures noires : Bellérophon sur Pégase attaque la Chimère",
+   "date": "vers 570–565 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "J. Paul Getty Museum, Los Angeles (Open Content, domaine public)",
+   "court": "Getty Museum",
+   "numero": "85.AE.121",
+   "titre_source": "Lakonian Black-Figure Kylix; detached fragments.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Lakonian_Black-Figure_Kylix;_detached_fragments.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Lakonian_Black-Figure_Kylix%3B_detached_fragments.jpg/1280px-Lakonian_Black-Figure_Kylix%3B_detached_fragments.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "The J. Paul Getty Museum, Villa Collection, Malibu, California\n\nDigital image courtesy of the Getty's Open Content Program.",
+   "id": "b-chimere",
+   "cartes": [
+    "chimere"
+   ],
+   "fichiers": [
+    "pass-art/b-chimere.webp",
+    "pass-art/b-chimere-p.webp"
+   ],
+   "titre": "Coupe laconienne à figures noires : Bellérophon sur Pégase attaque la Chimère",
+   "date": "vers 570–565 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "Musée du Louvre, Paris (photo : Jastrow, domaine public)",
+   "court": "Louvre",
+   "numero": "F 204",
+   "titre_source": "Herakles Kerberos Louvre F204.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Herakles_Kerberos_Louvre_F204.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Herakles_Kerberos_Louvre_F204.jpg/1280px-Herakles_Kerberos_Louvre_F204.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "Andokides Painter",
+   "id": "cerbere",
+   "cartes": [
+    "cerbere"
+   ],
+   "fichiers": [
+    "pass-art/cerbere.webp",
+    "pass-art/cerbere-p.webp"
+   ],
+   "titre": "Amphore du peintre d’Andokidès : Cerbère, le chien à deux têtes, devant Héraclès",
+   "date": "vers 520–510 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "Musée du Louvre, Paris (photo : Jastrow, domaine public)",
+   "court": "Louvre",
+   "numero": "Ma 2283",
+   "titre_source": "Hera Campana Louvre Ma2283.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Hera_Campana_Louvre_Ma2283.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Hera_Campana_Louvre_Ma2283.jpg/1280px-Hera_Campana_Louvre_Ma2283.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "Marie-Lan Nguyen",
+   "id": "hera",
+   "cartes": [
+    "hera"
+   ],
+   "fichiers": [
+    "pass-art/hera.webp",
+    "pass-art/hera-p.webp"
+   ],
+   "titre": "L’« Héra Campana », statue de marbre",
+   "date": "2e siècle apr. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "Collection Torlonia, Rome (domaine public)",
+   "court": "Collection Torlonia",
+   "numero": "MT 490",
+   "titre_source": "Hestia Giustiniani Torlonia Collection MT490.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Hestia_Giustiniani_Torlonia_Collection_MT490.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Hestia_Giustiniani_Torlonia_Collection_MT490.jpg/1280px-Hestia_Giustiniani_Torlonia_Collection_MT490.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "Marie-Lan Taÿ Pamart",
+   "id": "hestia",
+   "cartes": [
+    "hestia"
+   ],
+   "fichiers": [
+    "pass-art/hestia.webp",
+    "pass-art/hestia-p.webp"
+   ],
+   "titre": "L’« Hestia Giustiniani », statue de marbre",
+   "date": "copie romaine d’un original grec du 5e siècle av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "30.11.9",
+   "objet": 253053,
+   "titre_source": "Terracotta plaque",
+   "date_source": "ca. 460–450 BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/253053",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/gr30.11.9.R.jpg",
+   "id": "penelope",
+   "cartes": [
+    "penelope"
+   ],
+   "fichiers": [
+    "pass-art/penelope.webp",
+    "pass-art/penelope-p.webp"
+   ],
+   "titre": "Relief de Mélos : Pénélope reconnaît Ulysse",
+   "date": "vers 460–450 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "74.51.2587",
+   "objet": 242138,
+   "titre_source": "Limestone statuette of Geryon",
+   "date_source": "probably early 5th century BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/242138",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP121767.jpg",
+   "id": "geryon",
+   "cartes": [
+    "geryon"
+   ],
+   "fichiers": [
+    "pass-art/geryon.webp",
+    "pass-art/geryon-p.webp"
+   ],
+   "titre": "Statuette chypriote de calcaire : Géryon aux trois corps",
+   "date": "probably début du 5e siècle av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "25.189.3",
+   "objet": 251934,
+   "titre_source": "Terracotta Nolan neck-amphora (jar)",
+   "date_source": "ca. 480–470 BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/251934",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP102421.jpg",
+   "id": "eos",
+   "cartes": [
+    "eos"
+   ],
+   "fichiers": [
+    "pass-art/eos.webp",
+    "pass-art/eos-p.webp"
+   ],
+   "titre": "Amphore de Nola à figures rouges : Éos, l’Aurore ailée",
+   "date": "vers 480–470 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "1989.281.57",
+   "objet": 255934,
+   "titre_source": "Bronze finial of a kerykeion (herald's staff)",
+   "date_source": "late 6th–early 5th century BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/255934",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP21009.jpg",
+   "id": "caducee",
+   "cartes": [
+    "caducee"
+   ],
+   "fichiers": [
+    "pass-art/caducee.webp",
+    "pass-art/caducee-p.webp"
+   ],
+   "titre": "Sommet de bronze d’un kérykeion, le bâton du héraut (le caducée)",
+   "date": "fin du 6e–début du 5e siècle av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "74.51.4457",
+   "objet": 243725,
+   "titre_source": "Chalcedony amulet, thunderbolt",
+   "date_source": "664–334 BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/243725",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/74514457.jpg",
+   "id": "foudre",
+   "cartes": [
+    "foudre"
+   ],
+   "fichiers": [
+    "pass-art/foudre.webp",
+    "pass-art/foudre-p.webp"
+   ],
+   "titre": "Amulette de calcédoine en forme de foudre",
+   "date": "664–334 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "60.11.11",
+   "objet": 255068,
+   "titre_source": "Bronze tripod",
+   "date_source": "ca. 525–500 BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/255068",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP250509.jpg",
+   "id": "delphes",
+   "cartes": [
+    "delphes"
+   ],
+   "fichiers": [
+    "pass-art/delphes.webp",
+    "pass-art/delphes-p.webp"
+   ],
+   "titre": "Trépied de bronze, l’emblème de l’oracle d’Apollon à Delphes",
+   "date": "vers 525–500 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "14.130.9",
+   "objet": 248899,
+   "titre_source": "Ten marble fragments of the Great Eleusinian Relief",
+   "date_source": "ca. 27 BCE–14 CE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/248899",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DT203390.jpg",
+   "id": "persephone",
+   "cartes": [
+    "persephone"
+   ],
+   "fichiers": [
+    "pass-art/persephone.webp",
+    "pass-art/persephone-p.webp"
+   ],
+   "titre": "Le grand relief d’Éleusis (copie romaine) : Perséphone",
+   "date": "vers 27 av. J.-C.–14 apr. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "06.1077",
+   "objet": 247495,
+   "titre_source": "Terracotta statuette of a Nike flying",
+   "date_source": "early 3rd century BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/247495",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/LC-06_1077-01-1.jpg",
+   "id": "nike",
+   "cartes": [
+    "nike"
+   ],
+   "fichiers": [
+    "pass-art/nike.webp",
+    "pass-art/nike-p.webp"
+   ],
+   "titre": "Statuette de terre cuite : Niké en vol",
+   "date": "début du 3e siècle av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "J. Paul Getty Museum, Los Angeles (Open Content, CC0)",
+   "court": "Getty Museum",
+   "numero": "83.AE.346",
+   "titre_source": "Caeretan hydria by Eagle Painter, detail of Herakles - Getty Museum (83.AE.346).jpg",
+   "date_source": "",
+   "licence": "CC0",
+   "lien": "https://commons.wikimedia.org/wiki/File:Caeretan_hydria_by_Eagle_Painter,_detail_of_Herakles_-_Getty_Museum_(83.AE.346).jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Caeretan_hydria_by_Eagle_Painter%2C_detail_of_Herakles_-_Getty_Museum_%2883.AE.346%29.jpg/1280px-Caeretan_hydria_by_Eagle_Painter%2C_detail_of_Herakles_-_Getty_Museum_%2883.AE.346%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "J. Paul Getty Museum",
+   "id": "hydre",
+   "cartes": [
+    "hydre"
+   ],
+   "fichiers": [
+    "pass-art/hydre.webp",
+    "pass-art/hydre-p.webp"
+   ],
+   "titre": "Hydrie de Caeré, du peintre de l’Aigle : l’Hydre de Lerne et ses têtes de serpents",
+   "date": "vers 525 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "J. Paul Getty Museum, Los Angeles (Open Content, CC0)",
+   "court": "Getty Museum",
+   "numero": "83.AE.346",
+   "titre_source": "Caeretan hydria by Eagle Painter, detail of Herakles - Getty Museum (83.AE.346).jpg",
+   "date_source": "",
+   "licence": "CC0",
+   "lien": "https://commons.wikimedia.org/wiki/File:Caeretan_hydria_by_Eagle_Painter,_detail_of_Herakles_-_Getty_Museum_(83.AE.346).jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Caeretan_hydria_by_Eagle_Painter%2C_detail_of_Herakles_-_Getty_Museum_%2883.AE.346%29.jpg/1280px-Caeretan_hydria_by_Eagle_Painter%2C_detail_of_Herakles_-_Getty_Museum_%2883.AE.346%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "J. Paul Getty Museum",
+   "id": "b-hydre",
+   "cartes": [
+    "hydre"
+   ],
+   "fichiers": [
+    "pass-art/b-hydre.webp",
+    "pass-art/b-hydre-p.webp"
+   ],
+   "titre": "Hydrie de Caeré, du peintre de l’Aigle : Héraclès combat l’Hydre de Lerne",
+   "date": "vers 525 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "Musées du Vatican, Museo Gregoriano Etrusco (photo : Daderot, domaine public)",
+   "court": "Musées du Vatican",
+   "numero": "16757",
+   "titre_source": "Achilles and Ajax playing dice, detail, Attic black-figured amphora, signed by Exekias as both painter and potter, 540-530 BC, inv. 16757 - Museo Gregoriano Etrusco - Vatican Museums - DSC01051.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Achilles_and_Ajax_playing_dice,_detail,_Attic_black-figured_amphora,_signed_by_Exekias_as_both_painter_and_potter,_540-530_BC,_inv._16757_-_Museo_Gregoriano_Etrusco_-_Vatican_Museums_-_DSC01051.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Achilles_and_Ajax_playing_dice%2C_detail%2C_Attic_black-figured_amphora%2C_signed_by_Exekias_as_both_painter_and_potter%2C_540-530_BC%2C_inv._16757_-_Museo_Gregoriano_Etrusco_-_Vatican_Museums_-_DSC01051.jpg/1280px-thumbnail.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "Daderot",
+   "id": "achille",
+   "cartes": [
+    "achille"
+   ],
+   "fichiers": [
+    "pass-art/achille.webp",
+    "pass-art/achille-p.webp"
+   ],
+   "titre": "Amphore d’Exékias : Achille (casqué) joue aux dés avec Ajax",
+   "date": "540–530 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "Musées du Vatican, Museo Gregoriano Etrusco (photo : Daderot, domaine public)",
+   "court": "Musées du Vatican",
+   "numero": "16757",
+   "titre_source": "Achilles and Ajax playing dice, detail, Attic black-figured amphora, signed by Exekias as both painter and potter, 540-530 BC, inv. 16757 - Museo Gregoriano Etrusco - Vatican Museums - DSC01051.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Achilles_and_Ajax_playing_dice,_detail,_Attic_black-figured_amphora,_signed_by_Exekias_as_both_painter_and_potter,_540-530_BC,_inv._16757_-_Museo_Gregoriano_Etrusco_-_Vatican_Museums_-_DSC01051.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Achilles_and_Ajax_playing_dice%2C_detail%2C_Attic_black-figured_amphora%2C_signed_by_Exekias_as_both_painter_and_potter%2C_540-530_BC%2C_inv._16757_-_Museo_Gregoriano_Etrusco_-_Vatican_Museums_-_DSC01051.jpg/1280px-thumbnail.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "Daderot",
+   "id": "ajax",
+   "cartes": [
+    "ajax"
+   ],
+   "fichiers": [
+    "pass-art/ajax.webp",
+    "pass-art/ajax-p.webp"
+   ],
+   "titre": "Amphore d’Exékias : Ajax joue aux dés avec Achille",
+   "date": "540–530 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "Musées du Vatican, Museo Gregoriano Etrusco (photo : Daderot, domaine public)",
+   "court": "Musées du Vatican",
+   "numero": "16592",
+   "titre_source": "Prometheus and Atlas, Laconian black-figure kylix, by the Arkesilas Painter, 560-550 BC, inv. 16592 - Museo Gregoriano Etrusco - Vatican Museums - DSC01069.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Prometheus_and_Atlas,_Laconian_black-figure_kylix,_by_the_Arkesilas_Painter,_560-550_BC,_inv._16592_-_Museo_Gregoriano_Etrusco_-_Vatican_Museums_-_DSC01069.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Prometheus_and_Atlas%2C_Laconian_black-figure_kylix%2C_by_the_Arkesilas_Painter%2C_560-550_BC%2C_inv._16592_-_Museo_Gregoriano_Etrusco_-_Vatican_Museums_-_DSC01069.jpg/1280px-Prometheus_and_Atlas%2C_Laconian_black-figure_kylix%2C_by_the_Arkesilas_Painter%2C_560-550_BC%2C_inv._16592_-_Museo_Gregoriano_Etrusco_-_Vatican_Museums_-_DSC01069.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "Daderot",
+   "id": "atlas",
+   "cartes": [
+    "atlas"
+   ],
+   "fichiers": [
+    "pass-art/atlas.webp",
+    "pass-art/atlas-p.webp"
+   ],
+   "titre": "Coupe laconienne du peintre d’Arcésilas : Atlas porte le ciel",
+   "date": "560–550 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "Musées du Vatican, Museo Gregoriano Etrusco (photo : Daderot, domaine public)",
+   "court": "Musées du Vatican",
+   "numero": "16592",
+   "titre_source": "Prometheus and Atlas, Laconian black-figure kylix, by the Arkesilas Painter, 560-550 BC, inv. 16592 - Museo Gregoriano Etrusco - Vatican Museums - DSC01069.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Prometheus_and_Atlas,_Laconian_black-figure_kylix,_by_the_Arkesilas_Painter,_560-550_BC,_inv._16592_-_Museo_Gregoriano_Etrusco_-_Vatican_Museums_-_DSC01069.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Prometheus_and_Atlas%2C_Laconian_black-figure_kylix%2C_by_the_Arkesilas_Painter%2C_560-550_BC%2C_inv._16592_-_Museo_Gregoriano_Etrusco_-_Vatican_Museums_-_DSC01069.jpg/1280px-Prometheus_and_Atlas%2C_Laconian_black-figure_kylix%2C_by_the_Arkesilas_Painter%2C_560-550_BC%2C_inv._16592_-_Museo_Gregoriano_Etrusco_-_Vatican_Museums_-_DSC01069.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "Daderot",
+   "id": "promethee",
+   "cartes": [
+    "promethee"
+   ],
+   "fichiers": [
+    "pass-art/promethee.webp",
+    "pass-art/promethee-p.webp"
+   ],
+   "titre": "Coupe laconienne du peintre d’Arcésilas : Prométhée enchaîné, l’aigle de Zeus",
+   "date": "560–550 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "Musées du Vatican, Museo Pio-Clementino (photo : Jastrow, domaine public)",
+   "court": "Musées du Vatican",
+   "numero": "1059, 1064, 1067",
+   "titre_source": "Laocoon Pio-Clementino Inv1059-1064-1067 n3.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Laocoon_Pio-Clementino_Inv1059-1064-1067_n3.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Laocoon_Pio-Clementino_Inv1059-1064-1067_n3.jpg/1280px-Laocoon_Pio-Clementino_Inv1059-1064-1067_n3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "Agesander, Athenedoros and Polydorus",
+   "id": "laocoon",
+   "cartes": [
+    "laocoon"
+   ],
+   "fichiers": [
+    "pass-art/laocoon.webp",
+    "pass-art/laocoon-p.webp"
+   ],
+   "titre": "Le groupe du Laocoon, marbre",
+   "date": "1er siècle av. J.-C. – 1er siècle apr. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "J. Paul Getty Museum, Los Angeles (Open Content, domaine public)",
+   "court": "Getty Museum",
+   "numero": "85.AE.121",
+   "titre_source": "Lakonian Black-Figure Kylix; detached fragments.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Lakonian_Black-Figure_Kylix;_detached_fragments.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Lakonian_Black-Figure_Kylix%3B_detached_fragments.jpg/1280px-Lakonian_Black-Figure_Kylix%3B_detached_fragments.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "The J. Paul Getty Museum, Villa Collection, Malibu, California\n\nDigital image courtesy of the Getty's Open Content Program.",
+   "id": "bellerophon",
+   "cartes": [
+    "bellerophon"
+   ],
+   "fichiers": [
+    "pass-art/bellerophon.webp",
+    "pass-art/bellerophon-p.webp"
+   ],
+   "titre": "Coupe laconienne à figures noires : Bellérophon sur Pégase",
+   "date": "vers 570–565 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "32.35(252)",
+   "objet": 396205,
+   "titre_source": "The South Sea Scheme",
+   "date_source": "1722",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/396205",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP824513.jpg",
+   "id": "merssud",
+   "cartes": [
+    "merssud"
+   ],
+   "fichiers": [
+    "pass-art/merssud.webp",
+    "pass-art/merssud-p.webp"
+   ],
+   "titre": "William Hogarth, « The South Sea Scheme », gravure satirique sur la bulle des mers du Sud",
+   "date": "1722",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "2002.447.40",
+   "objet": 49294,
+   "titre_source": "Plate with Monogram of the Dutch East India Company",
+   "date_source": "ca. 1660",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/49294",
+   "image": "https://images.metmuseum.org/CRDImages/as/original/DP244342.jpg",
+   "id": "voc",
+   "cartes": [
+    "voc"
+   ],
+   "fichiers": [
+    "pass-art/voc.webp",
+    "pass-art/voc-p.webp"
+   ],
+   "titre": "Assiette de porcelaine d’Arita au monogramme de la Compagnie néerlandaise des Indes orientales (VOC)",
+   "date": "vers 1660",
+   "sujet": ""
+  },
+  {
+   "musee": "Wikimedia Commons : photographie de presse, vers 1923 (domaine public)",
+   "court": "Wikimedia Commons",
+   "numero": "",
+   "titre_source": "Jesse Livermore (c. 1923).jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Jesse_Livermore_(c._1923).jpg",
+   "image": "https://upload.wikimedia.org/wikipedia/commons/5/5f/Jesse_Livermore_%28c._1923%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "auteur_photo": "Unknown authorUnknown author",
+   "id": "livermore",
+   "cartes": [
+    "livermore"
+   ],
+   "fichiers": [
+    "pass-art/livermore.webp",
+    "pass-art/livermore-p.webp"
+   ],
+   "titre": "Jesse Livermore, photographie d’archives",
+   "date": "vers 1923",
+   "sujet": ""
+  },
+  {
+   "musee": "Wikimedia Commons : photographie d’archives, octobre 1929 (domaine public)",
+   "court": "Wikimedia Commons",
+   "numero": "",
+   "titre_source": "Crowd outside nyse.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Crowd_outside_nyse.jpg",
+   "image": "https://upload.wikimedia.org/wikipedia/commons/e/e1/Crowd_outside_nyse.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "auteur_photo": "US-gov",
+   "id": "jeudinoir",
+   "cartes": [
+    "jeudinoir"
+   ],
+   "fichiers": [
+    "pass-art/jeudinoir.webp",
+    "pass-art/jeudinoir-p.webp"
+   ],
+   "titre": "La foule devant la Bourse de New York pendant le krach d’octobre 1929, photographie d’archives",
+   "date": "octobre 1929",
+   "sujet": ""
+  },
+  {
+   "musee": "Wikimedia Commons : aquarelle anonyme du 17e siècle (domaine public)",
+   "court": "Wikimedia Commons",
+   "numero": "",
+   "titre_source": "Semper Augustus Tulip 17th century.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Semper_Augustus_Tulip_17th_century.jpg",
+   "image": "https://upload.wikimedia.org/wikipedia/commons/c/cc/Semper_Augustus_Tulip_17th_century.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "auteur_photo": "Unknown artistUnknown artist",
+   "id": "tulipes",
+   "cartes": [
+    "tulipes"
+   ],
+   "fichiers": [
+    "pass-art/tulipes.webp",
+    "pass-art/tulipes-p.webp"
+   ],
+   "titre": "La tulipe « Semper Augustus », aquarelle du 17e siècle",
+   "date": "17e siècle",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "18.145.49",
+   "objet": 250709,
+   "titre_source": "Marble relief fragment with the head of Mars",
+   "date_source": "early 3rd century CE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/250709",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP119223.jpg",
+   "id": "ares",
+   "cartes": [
+    "ares"
+   ],
+   "fichiers": [
+    "pass-art/ares.webp",
+    "pass-art/ares-p.webp"
+   ],
+   "titre": "Tête de Mars, l’Arès des Romains : fragment de relief en marbre",
+   "date": "début du 3e siècle apr. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "06.1021.144",
+   "objet": 247308,
+   "titre_source": "Terracotta pelike (jar)",
+   "date_source": "ca. 460–450 BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/247308",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP161808.jpg",
+   "id": "rhea",
+   "cartes": [
+    "rhea"
+   ],
+   "fichiers": [
+    "pass-art/rhea.webp",
+    "pass-art/rhea-p.webp"
+   ],
+   "titre": "Péliké à figures rouges : Rhéa tend à Cronos la pierre emmaillotée",
+   "date": "vers 460–450 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "06.1021.144",
+   "objet": 247308,
+   "titre_source": "Terracotta pelike (jar)",
+   "date_source": "ca. 460–450 BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/247308",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP161808.jpg",
+   "id": "cronos",
+   "cartes": [
+    "cronos"
+   ],
+   "fichiers": [
+    "pass-art/cronos.webp",
+    "pass-art/cronos-p.webp"
+   ],
+   "titre": "Péliké à figures rouges : Cronos reçoit de Rhéa la pierre emmaillotée",
+   "date": "vers 460–450 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "47.100.4a, b",
+   "objet": 254590,
+   "titre_source": "Marble sarcophagus with the myth of Selene and Endymion",
+   "date_source": "early 3rd century CE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/254590",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP142561.jpg",
+   "id": "selene",
+   "cartes": [
+    "selene"
+   ],
+   "fichiers": [
+    "pass-art/selene.webp",
+    "pass-art/selene-p.webp"
+   ],
+   "titre": "Sarcophage de marbre : Séléné descend de son char vers Endymion endormi",
+   "date": "début du 3e siècle apr. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "06.1205",
+   "objet": 247587,
+   "titre_source": "Sardonyx cameo with a nereid riding on Triton's back",
+   "date_source": "1st century BCE–1st century CE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/247587",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP-17888-001.jpg",
+   "id": "triton",
+   "cartes": [
+    "triton"
+   ],
+   "fichiers": [
+    "pass-art/triton.webp",
+    "pass-art/triton-p.webp"
+   ],
+   "titre": "Camée de sardonyx : une Néréide portée par Triton",
+   "date": "1er siècle av. J.-C.–1er siècle apr. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "10.104",
+   "objet": 248205,
+   "titre_source": "Marble sarcophagus with the contest between the Muses and the Sirens",
+   "date_source": "3rd quarter of 3rd century CE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/248205",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP138718.jpg",
+   "id": "muses",
+   "cartes": [
+    "muses"
+   ],
+   "fichiers": [
+    "pass-art/muses.webp",
+    "pass-art/muses-p.webp"
+   ],
+   "titre": "Sarcophage du concours des Muses et des Sirènes : deux des Muses et leurs lyres",
+   "date": "troisième quart du 3e siècle apr. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "1987.11.1",
+   "objet": 255880,
+   "titre_source": "Gilded bronze mirror with the Three Graces",
+   "date_source": "mid-2nd century CE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/255880",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DT8597.jpg",
+   "id": "charites",
+   "cartes": [
+    "charites"
+   ],
+   "fichiers": [
+    "pass-art/charites.webp",
+    "pass-art/charites-p.webp"
+   ],
+   "titre": "Miroir de bronze doré : les trois Charites (les Grâces)",
+   "date": "milieu du 2e siècle apr. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "24.97.96",
+   "objet": 251523,
+   "titre_source": "Terracotta bell-krater (bowl for mixing wine and water)",
+   "date_source": "ca. 460–450 BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/251523",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP-17387-001.jpg",
+   "id": "leto",
+   "cartes": [
+    "leto"
+   ],
+   "fichiers": [
+    "pass-art/leto.webp",
+    "pass-art/leto-p.webp"
+   ],
+   "titre": "Cratère en cloche à figures rouges : Léto, son nom inscrit, auprès d’Apollon",
+   "date": "vers 460–450 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "41.162.29",
+   "objet": 254196,
+   "titre_source": "Terracotta lekythos (oil flask)",
+   "date_source": "ca. 500 BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/254196",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP225321.jpg",
+   "id": "helios",
+   "cartes": [
+    "helios"
+   ],
+   "fichiers": [
+    "pass-art/helios.webp",
+    "pass-art/helios-p.webp"
+   ],
+   "titre": "Lécythe à figures noires sur fond blanc : Hélios se lève sur son quadrige, son nom écrit autour du soleil",
+   "date": "vers 500 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "41.162.29",
+   "objet": 254196,
+   "titre_source": "Terracotta lekythos (oil flask)",
+   "date_source": "ca. 500 BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/254196",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/LC-41_162_29-01.jpg",
+   "id": "nyx",
+   "cartes": [
+    "nyx"
+   ],
+   "fichiers": [
+    "pass-art/nyx.webp",
+    "pass-art/nyx-p.webp"
+   ],
+   "titre": "Lécythe à figures noires sur fond blanc : Nyx, la Nuit, s’éloigne sur son char quand le Soleil se lève",
+   "date": "vers 500 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "63.517.4",
+   "objet": 649972,
+   "titre_source": "Mother and children [Night and Her Children Aither and Hemera, from Hesiod's \"Theogony\"]",
+   "date_source": "1803–28",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/649972",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP836158.jpg",
+   "id": "hemera",
+   "cartes": [
+    "hemera",
+    "ether"
+   ],
+   "fichiers": [
+    "pass-art/hemera.webp",
+    "pass-art/hemera-p.webp"
+   ],
+   "titre": "Eau-forte de William Young Ottley : la Nuit et ses enfants, l’Éther et le Jour (Héméra), d’après la Théogonie d’Hésiode",
+   "date": "1803–1828",
+   "sujet": ""
+  },
+  {
+   "musee": "New York Public Library, via Wikimedia Commons : photographie d’archives, octobre 1907 (domaine public)",
+   "court": "Wikimedia Commons",
+   "numero": "",
+   "titre_source": "1907 Panic.png",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:1907_Panic.png",
+   "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/18/1907_Panic.png/960px-1907_Panic.png",
+   "auteur_photo": "Unknown authorUnknown author",
+   "id": "panique1907",
+   "cartes": [
+    "panique1907"
+   ],
+   "fichiers": [
+    "pass-art/panique1907.webp",
+    "pass-art/panique1907-p.webp"
+   ],
+   "titre": "La foule à Wall Street pendant la panique bancaire d’octobre 1907, photographie d’archives",
+   "date": "octobre 1907",
+   "sujet": ""
+  },
+  {
+   "musee": "Wikimedia Commons : photographie de presse (Associated Press), fin octobre 1929 (domaine public)",
+   "court": "Wikimedia Commons",
+   "numero": "",
+   "titre_source": "Crowds gathering outside New York Stock Exchange (4).jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Crowds_gathering_outside_New_York_Stock_Exchange_(4).jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Crowds_gathering_outside_New_York_Stock_Exchange_%284%29.jpg/1280px-Crowds_gathering_outside_New_York_Stock_Exchange_%284%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "Associated Press",
+   "id": "mardinoir",
+   "cartes": [
+    "mardinoir"
+   ],
+   "fichiers": [
+    "pass-art/mardinoir.webp",
+    "pass-art/mardinoir-p.webp"
+   ],
+   "titre": "La foule à Wall Street après le krach de la fin d’octobre 1929, photographie de presse",
+   "date": "fin octobre 1929",
+   "sujet": ""
+  },
+  {
+   "musee": "Library of Congress, via Wikimedia Commons : gravure sur bois, 1873 (domaine public)",
+   "court": "Wikimedia Commons",
+   "numero": "LCCN 90707110",
+   "titre_source": "Scenes in Wall Street during the panic. Jay Cooke & Company's office LCCN90707110.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Scenes_in_Wall_Street_during_the_panic._Jay_Cooke_%26_Company%27s_office_LCCN90707110.jpg",
+   "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/66/Scenes_in_Wall_Street_during_the_panic._Jay_Cooke_%26_Company%27s_office_LCCN90707110.jpg/960px-Scenes_in_Wall_Street_during_the_panic._Jay_Cooke_%26_Company%27s_office_LCCN90707110.jpg",
+   "auteur_photo": "Miscellaneous Items in High Demand, PPOC, Library of Congress",
+   "id": "panique1873",
+   "cartes": [
+    "panique1873"
+   ],
+   "fichiers": [
+    "pass-art/panique1873.webp",
+    "pass-art/panique1873-p.webp"
+   ],
+   "titre": "Wall Street pendant la panique de 1873 : devant les bureaux de Jay Cooke & Company, gravure sur bois",
+   "date": "1873",
+   "sujet": ""
+  },
+  {
+   "musee": "Paris Musées (musée Carnavalet), via Wikimedia Commons : estampe (CC0)",
+   "court": "Wikimedia Commons",
+   "numero": "G.13190",
+   "titre_source": "Rue Quincampoix En l'année 1720, G.13190.jpg",
+   "date_source": "",
+   "licence": "CC0",
+   "lien": "https://commons.wikimedia.org/wiki/File:Rue_Quincampoix_En_l%27ann%C3%A9e_1720,_G.13190.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Rue_Quincampoix_En_l%27ann%C3%A9e_1720%2C_G.13190.jpg/1280px-Rue_Quincampoix_En_l%27ann%C3%A9e_1720%2C_G.13190.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "Humblot, Antoine (en 1758), graveur",
+   "id": "law",
+   "cartes": [
+    "law"
+   ],
+   "fichiers": [
+    "pass-art/law.webp",
+    "pass-art/law-p.webp"
+   ],
+   "titre": "La rue Quincampoix en 1720, où s’échangeaient les actions du système de Law, estampe",
+   "date": "vers 1720",
+   "sujet": ""
+  },
+  {
+   "musee": "National Archives des États-Unis (Documerica), via Wikimedia Commons : photographie de David Falconer, octobre 1973 (domaine public)",
+   "court": "Wikimedia Commons",
+   "numero": "NARA 555412",
+   "titre_source": "OUT OF GASOLINE SIGNS WERE INCREASINGLY EVIDENT IN OREGON DURING THE MONTH OF OCTOBER, 1973. STATIONS SUCH AS THIS... - NARA - 555412.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:OUT_OF_GASOLINE_SIGNS_WERE_INCREASINGLY_EVIDENT_IN_OREGON_DURING_THE_MONTH_OF_OCTOBER,_1973._STATIONS_SUCH_AS_THIS..._-_NARA_-_555412.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/OUT_OF_GASOLINE_SIGNS_WERE_INCREASINGLY_EVIDENT_IN_OREGON_DURING_THE_MONTH_OF_OCTOBER%2C_1973._STATIONS_SUCH_AS_THIS..._-_NARA_-_555412.jpg/1280px-OUT_OF_GASOLINE_SIGNS_WERE_INCREASINGLY_EVIDENT_IN_OREGON_DURING_THE_MONTH_OF_OCTOBER%2C_1973._STATIONS_SUCH_AS_THIS..._-_NARA_-_555412.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "David Falconer",
+   "id": "petrole1973",
+   "cartes": [
+    "petrole1973"
+   ],
+   "fichiers": [
+    "pass-art/petrole1973.webp",
+    "pass-art/petrole1973-p.webp"
+   ],
+   "titre": "« Plus d’essence » : une station-service de l’Oregon pendant la pénurie d’octobre 1973, photographie de David Falconer",
+   "date": "octobre 1973",
+   "sujet": ""
+  },
+  {
+   "musee": "Library of Congress, via Wikimedia Commons : photographie, 24 septembre 1869 (domaine public)",
+   "court": "Wikimedia Commons",
+   "numero": "LCCN 2006685436",
+   "titre_source": "New York Gold Room bulletin board on Black Friday, Sept. 24, 1869 LCCN2006685436.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:New_York_Gold_Room_bulletin_board_on_Black_Friday,_Sept._24,_1869_LCCN2006685436.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/New_York_Gold_Room_bulletin_board_on_Black_Friday%2C_Sept._24%2C_1869_LCCN2006685436.jpg/1280px-New_York_Gold_Room_bulletin_board_on_Black_Friday%2C_Sept._24%2C_1869_LCCN2006685436.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "Garfield, James A. (James Abram), 1831-1881.",
+   "id": "blackfriday1869",
+   "cartes": [
+    "blackfriday1869"
+   ],
+   "fichiers": [
+    "pass-art/blackfriday1869.webp",
+    "pass-art/blackfriday1869-p.webp"
+   ],
+   "titre": "Le tableau des cours de la salle de l’or de New York le jour du vendredi noir, 24 septembre 1869, photographie",
+   "date": "24 septembre 1869",
+   "sujet": ""
+  },
+  {
+   "musee": "Library of Congress, via Wikimedia Commons : photographie d’Edward Steichen, 1903 (domaine public)",
+   "court": "Wikimedia Commons",
+   "numero": "LCCN 93516912",
+   "titre_source": "John Pierpont Morgan, half-length portrait, seated, facing slightly right LCCN93516912.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:John_Pierpont_Morgan,_half-length_portrait,_seated,_facing_slightly_right_LCCN93516912.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/John_Pierpont_Morgan%2C_half-length_portrait%2C_seated%2C_facing_slightly_right_LCCN93516912.jpg/1280px-John_Pierpont_Morgan%2C_half-length_portrait%2C_seated%2C_facing_slightly_right_LCCN93516912.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "Steichen, Edward, 1879-1973, photographer",
+   "id": "jpmorgan",
+   "cartes": [
+    "jpmorgan"
+   ],
+   "fichiers": [
+    "pass-art/jpmorgan.webp",
+    "pass-art/jpmorgan-p.webp"
+   ],
+   "titre": "John Pierpont Morgan, portrait photographique d’Edward Steichen, 1903",
+   "date": "1903",
+   "sujet": ""
+  },
+  {
+   "musee": "Wikimedia Commons : photographie, 1929 (domaine public)",
+   "court": "Wikimedia Commons",
+   "numero": "",
+   "titre_source": "John Maynard Keynes 1929.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:John_Maynard_Keynes_1929.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/John_Maynard_Keynes_1929.jpg/1280px-John_Maynard_Keynes_1929.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "Unknown authorUnknown author",
+   "id": "keynes",
+   "cartes": [
+    "keynes"
+   ],
+   "fichiers": [
+    "pass-art/keynes.webp",
+    "pass-art/keynes-p.webp"
+   ],
+   "titre": "John Maynard Keynes, photographie, 1929",
+   "date": "1929",
+   "sujet": ""
+  },
+  {
+   "musee": "Ronald Reagan Presidential Library (National Archives), via Wikimedia Commons : photographie de la Maison-Blanche, 14 décembre 1981 (domaine public)",
+   "court": "Wikimedia Commons",
+   "numero": "",
+   "titre_source": "President Ronald Reagan Paul Volcker Meeting to Discuss Monetary Policy with Paul Volker in Oval Office - DPLA - e04117f4897610a724c267cdf855ce73.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:President_Ronald_Reagan_Paul_Volcker_Meeting_to_Discuss_Monetary_Policy_with_Paul_Volker_in_Oval_Office_-_DPLA_-_e04117f4897610a724c267cdf855ce73.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/President_Ronald_Reagan_Paul_Volcker_Meeting_to_Discuss_Monetary_Policy_with_Paul_Volker_in_Oval_Office_-_DPLA_-_e04117f4897610a724c267cdf855ce73.jpg/1280px-President_Ronald_Reagan_Paul_Volcker_Meeting_to_Discuss_Monetary_Policy_with_Paul_Volker_in_Oval_Office_-_DPLA_-_e04117f4897610a724c267cdf855ce73.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "President (1981-1989 : Reagan). White House Photographic Office. 1981-1989",
+   "id": "volcker",
+   "cartes": [
+    "volcker"
+   ],
+   "fichiers": [
+    "pass-art/volcker.webp",
+    "pass-art/volcker-p.webp"
+   ],
+   "titre": "Paul Volcker, président de la Fed, dans le Bureau ovale, photographie de la Maison-Blanche, 14 décembre 1981",
+   "date": "14 décembre 1981",
+   "sujet": ""
+  },
+  {
+   "musee": "Wikimedia Commons : photographie, 23 mars 1950 (domaine public)",
+   "court": "Wikimedia Commons",
+   "numero": "",
+   "titre_source": "Benjamin Graham (1894-1976) portrait on 23 March 1950.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Benjamin_Graham_(1894-1976)_portrait_on_23_March_1950.jpg",
+   "image": "https://upload.wikimedia.org/wikipedia/commons/2/2a/Benjamin_Graham_%281894-1976%29_portrait_on_23_March_1950.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "auteur_photo": "AnonymousUnknown author",
+   "id": "graham",
+   "cartes": [
+    "graham"
+   ],
+   "fichiers": [
+    "pass-art/graham.webp",
+    "pass-art/graham-p.webp"
+   ],
+   "titre": "Benjamin Graham, portrait photographique, 1950",
+   "date": "23 mars 1950",
+   "sujet": ""
+  },
+  {
+   "musee": "Wikimedia Commons : publicité de Muriel Siebert & Co., années 1970 (domaine public)",
+   "court": "Wikimedia Commons",
+   "numero": "",
+   "titre_source": "Muriel Siebert advertisement.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Muriel_Siebert_advertisement.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Muriel_Siebert_advertisement.jpg/1280px-Muriel_Siebert_advertisement.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "Muriel Siebert &amp; Co., Inc.",
+   "id": "siebert",
+   "cartes": [
+    "siebert"
+   ],
+   "fichiers": [
+    "pass-art/siebert.webp",
+    "pass-art/siebert-p.webp"
+   ],
+   "titre": "Muriel Siebert dans une publicité de sa maison de courtage, années 1970",
+   "date": "années 1970",
+   "sujet": ""
+  },
+  {
+   "musee": "Library of Congress, via Wikimedia Commons : photographie, 1920 (domaine public)",
+   "court": "Wikimedia Commons",
+   "numero": "LCCN 2013646364",
+   "titre_source": "In the wheat pit of the Board of Trade of the city of Chicago LCCN2013646364.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:In_the_wheat_pit_of_the_Board_of_Trade_of_the_city_of_Chicago_LCCN2013646364.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/In_the_wheat_pit_of_the_Board_of_Trade_of_the_city_of_Chicago_LCCN2013646364.jpg/1280px-In_the_wheat_pit_of_the_Board_of_Trade_of_the_city_of_Chicago_LCCN2013646364.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "Miscellaneous Items in High Demand, PPOC, Library of Congress",
+   "id": "cbot",
+   "cartes": [
+    "cbot"
+   ],
+   "fichiers": [
+    "pass-art/cbot.webp",
+    "pass-art/cbot-p.webp"
+   ],
+   "titre": "La corbeille du blé du Chicago Board of Trade, photographie, 1920",
+   "date": "1920",
+   "sujet": ""
+  },
+  {
+   "musee": "Wikimedia Commons : photographie, juillet 1944 (domaine public)",
+   "court": "Wikimedia Commons",
+   "numero": "",
+   "titre_source": "Morgenthau Bretton Woods opening 1944.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Morgenthau_Bretton_Woods_opening_1944.jpg",
+   "image": "https://upload.wikimedia.org/wikipedia/commons/9/9d/Morgenthau_Bretton_Woods_opening_1944.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "auteur_photo": "",
+   "id": "brettonwoods",
+   "cartes": [
+    "brettonwoods"
+   ],
+   "fichiers": [
+    "pass-art/brettonwoods.webp",
+    "pass-art/brettonwoods-p.webp"
+   ],
+   "titre": "Henry Morgenthau prononce le discours d’ouverture de la conférence de Bretton Woods, photographie, juillet 1944",
+   "date": "juillet 1944",
+   "sujet": ""
+  },
+  {
+   "musee": "Wikimedia Commons : coupure de presse, 24 décembre 1913 (domaine public)",
+   "court": "Wikimedia Commons",
+   "numero": "",
+   "titre_source": "Fed Reserve.JPG",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Fed_Reserve.JPG",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Fed_Reserve.JPG/1280px-Fed_Reserve.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "",
+   "id": "fed1913",
+   "cartes": [
+    "fed1913"
+   ],
+   "fichiers": [
+    "pass-art/fed1913.webp",
+    "pass-art/fed1913-p.webp"
+   ],
+   "titre": "« President’s signature enacts currency law » : la signature du Federal Reserve Act à la une d’un journal du 24 décembre 1913",
+   "date": "24 décembre 1913",
+   "sujet": ""
+  },
+  {
+   "musee": "Wikimedia Commons : la une du premier numéro, 8 juillet 1889 (domaine public)",
+   "court": "Wikimedia Commons",
+   "numero": "",
+   "titre_source": "The Wall Street Journal first issue.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:The_Wall_Street_Journal_first_issue.jpg",
+   "image": "https://upload.wikimedia.org/wikipedia/commons/c/c4/The_Wall_Street_Journal_first_issue.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "auteur_photo": "Dow Jones &amp; Company",
+   "id": "wsj1889",
+   "cartes": [
+    "wsj1889"
+   ],
+   "fichiers": [
+    "pass-art/wsj1889.webp",
+    "pass-art/wsj1889-p.webp"
+   ],
+   "titre": "La une du premier numéro du Wall Street Journal, 8 juillet 1889",
+   "date": "8 juillet 1889",
+   "sujet": ""
+  },
+  {
+   "musee": "Wikimedia Commons : l’acte manuscrit du 17 mai 1792 (domaine public)",
+   "court": "Wikimedia Commons",
+   "numero": "",
+   "titre_source": "1792 Buttonwood Agreement.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:1792_Buttonwood_Agreement.jpg",
+   "image": "https://upload.wikimedia.org/wikipedia/commons/e/e6/1792_Buttonwood_Agreement.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "auteur_photo": "Founding and Subsequent Fathers",
+   "id": "buttonwood",
+   "cartes": [
+    "buttonwood"
+   ],
+   "fichiers": [
+    "pass-art/buttonwood.webp",
+    "pass-art/buttonwood-p.webp"
+   ],
+   "titre": "L’accord de Buttonwood : le texte et les signatures des vingt-quatre courtiers de New York",
+   "date": "17 mai 1792",
+   "sujet": ""
+  },
+  {
+   "musee": "Library of Congress, via Wikimedia Commons : photographie de Hollinger & Rockey, 1897 (domaine public)",
+   "court": "Wikimedia Commons",
+   "numero": "LCCN 2005685231",
+   "titre_source": "Hetty Howland Robinson Green, 1835-1916, half-length portrait, seated LCCN2005685231.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Hetty_Howland_Robinson_Green,_1835-1916,_half-length_portrait,_seated_LCCN2005685231.jpg",
+   "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Hetty_Howland_Robinson_Green%2C_1835-1916%2C_half-length_portrait%2C_seated_LCCN2005685231.jpg/960px-Hetty_Howland_Robinson_Green%2C_1835-1916%2C_half-length_portrait%2C_seated_LCCN2005685231.jpg",
+   "auteur_photo": "Miscellaneous Items in High Demand, PPOC, Library of Congress",
+   "id": "green",
+   "cartes": [
+    "green"
+   ],
+   "fichiers": [
+    "pass-art/green.webp",
+    "pass-art/green-p.webp"
+   ],
+   "titre": "Hetty Green, portrait photographique, 1897",
+   "date": "1897",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "12.229.20",
+   "objet": 248690,
+   "titre_source": "Terracotta plaque",
+   "date_source": "ca. 450 BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/248690",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP2035.jpg",
+   "id": "toison",
+   "cartes": [
+    "toison"
+   ],
+   "fichiers": [
+    "pass-art/toison.webp",
+    "pass-art/toison-p.webp"
+   ],
+   "titre": "Relief de Mélos en terre cuite : Phrixos sur le bélier à la toison d’or",
+   "date": "vers 450 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "13.60",
+   "objet": 248739,
+   "titre_source": "Marble relief with Herakles carrying the Erymanthian Boar",
+   "date_source": "27 BCE–68 CE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/248739",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP118125.jpg",
+   "id": "sanglier",
+   "cartes": [
+    "sanglier"
+   ],
+   "fichiers": [
+    "pass-art/sanglier.webp",
+    "pass-art/sanglier-p.webp"
+   ],
+   "titre": "Relief de marbre : Héraclès porte le sanglier d’Érymanthe",
+   "date": "27 av. J.-C. – 68 apr. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "41.162.193",
+   "objet": 254364,
+   "titre_source": "Terracotta neck-amphora (jar) with Herakles and a bull",
+   "date_source": "ca. 520–510 BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/254364",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP103204.jpg",
+   "id": "taureau-crete",
+   "cartes": [
+    "taureau-crete"
+   ],
+   "fichiers": [
+    "pass-art/taureau-crete.webp",
+    "pass-art/taureau-crete-p.webp"
+   ],
+   "titre": "Amphore à col à figures noires : Héraclès et le taureau",
+   "date": "vers 520–510 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "26.14.10",
+   "objet": 195442,
+   "titre_source": "Apollo and the Serpent Python",
+   "date_source": "16th century",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/195442",
+   "image": "https://images.metmuseum.org/CRDImages/es/original/62660.jpg",
+   "id": "python",
+   "cartes": [
+    "python"
+   ],
+   "fichiers": [
+    "pass-art/python.webp",
+    "pass-art/python-p.webp"
+   ],
+   "titre": "Plaquette de bronze italienne : Apollon vainqueur du serpent Python",
+   "date": "16e siècle",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "16.106",
+   "objet": 463705,
+   "titre_source": "Game Piece with Hercules Throwing Diomedes to His Man-Eating Horses",
+   "date_source": "ca. 1150",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/463705",
+   "image": "https://images.metmuseum.org/CRDImages/md/original/sf16-106s1.jpg",
+   "id": "juments",
+   "cartes": [
+    "juments"
+   ],
+   "fichiers": [
+    "pass-art/juments.webp",
+    "pass-art/juments-p.webp"
+   ],
+   "titre": "Pion de jeu en ivoire d’éléphant : Héraclès jette Diomède à ses juments mangeuses d’hommes",
+   "date": "vers 1150",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "41.1.123",
+   "objet": 428687,
+   "titre_source": "Hercules and the Hind, from The Labors of Hercules",
+   "date_source": "1550",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/428687",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP836673.jpg",
+   "id": "biche",
+   "cartes": [
+    "biche"
+   ],
+   "fichiers": [
+    "pass-art/biche.webp",
+    "pass-art/biche-p.webp"
+   ],
+   "titre": "Heinrich Aldegrever, « Héraclès et la biche », gravure de la suite des Travaux d’Héraclès",
+   "date": "1550",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "1975.1.1327",
+   "objet": 460471,
+   "titre_source": "Meleager Hunting the Boar",
+   "date_source": "model early 16th century (possibly cast 17th century)",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/460471",
+   "image": "https://images.metmuseum.org/CRDImages/rl/original/1327r.jpg",
+   "id": "sanglier-calydon",
+   "cartes": [
+    "sanglier-calydon"
+   ],
+   "fichiers": [
+    "pass-art/sanglier-calydon.webp",
+    "pass-art/sanglier-calydon-p.webp"
+   ],
+   "titre": "Plaquette de bronze italienne du Pseudo-Melioli : Méléagre chasse le sanglier",
+   "date": "modèle du début du 16e siècle",
+   "sujet": ""
+  },
+  {
+   "musee": "British Museum, Londres (photo : Jastrow, domaine public)",
+   "court": "British Museum",
+   "numero": "1843,1103.40 (B 163)",
+   "titre_source": "Herakles Stymphalian BM B163.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Herakles_Stymphalian_BM_B163.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Herakles_Stymphalian_BM_B163.jpg/1280px-Herakles_Stymphalian_BM_B163.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "E Group",
+   "id": "stymphale",
+   "cartes": [
+    "stymphale"
+   ],
+   "fichiers": [
+    "pass-art/stymphale.webp",
+    "pass-art/stymphale-p.webp"
+   ],
+   "titre": "Amphore attique à figures noires : Héraclès abat à la fronde les oiseaux du lac Stymphale",
+   "date": "vers 540 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "24.97.5",
+   "objet": 251467,
+   "titre_source": "Terracotta hydria (water jar)",
+   "date_source": "early 4th century BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/251467",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP103203.jpg",
+   "id": "ladon",
+   "cartes": [
+    "ladon"
+   ],
+   "fichiers": [
+    "pass-art/ladon.webp",
+    "pass-art/ladon-p.webp"
+   ],
+   "titre": "Hydrie du peintre des Hespérides : le serpent enroulé autour de l’arbre aux pommes d’or",
+   "date": "début du 4e siècle av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "24.97.5",
+   "objet": 251467,
+   "titre_source": "Terracotta hydria (water jar)",
+   "date_source": "early 4th century BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/251467",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP103203.jpg",
+   "id": "hesperides",
+   "cartes": [
+    "hesperides"
+   ],
+   "fichiers": [
+    "pass-art/hesperides.webp",
+    "pass-art/hesperides-p.webp"
+   ],
+   "titre": "Hydrie du peintre des Hespérides : Héraclès au jardin des Hespérides, l’arbre aux pommes d’or et son serpent",
+   "date": "début du 4e siècle av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "28.97.6",
+   "objet": 382911,
+   "titre_source": "Jason, part I, plate 6 from \"Liber Studiorum\"",
+   "date_source": "June 11, 1807",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/382911",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP821313.jpg",
+   "id": "dragon-colchide",
+   "cartes": [
+    "dragon-colchide"
+   ],
+   "fichiers": [
+    "pass-art/dragon-colchide.webp",
+    "pass-art/dragon-colchide-p.webp"
+   ],
+   "titre": "J. M. W. Turner, « Jason », planche du Liber Studiorum : Jason s’avance vers le dragon",
+   "date": "1807",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "1992.180.2",
+   "objet": 256133,
+   "titre_source": "Bronze helmet of Corinthian type",
+   "date_source": "late 6th century BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/256133",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/260020.jpg",
+   "id": "casque-hades",
+   "cartes": [
+    "casque-hades"
+   ],
+   "fichiers": [
+    "pass-art/casque-hades.webp",
+    "pass-art/casque-hades-p.webp"
+   ],
+   "titre": "Casque corinthien en bronze",
+   "date": "fin du 6e siècle av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "53.224",
+   "objet": 254795,
+   "titre_source": "Terracotta lekythos (oil flask)",
+   "date_source": "ca. 460–450 BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/254795",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP109272.jpg",
+   "id": "lyre",
+   "cartes": [
+    "lyre"
+   ],
+   "fichiers": [
+    "pass-art/lyre.webp",
+    "pass-art/lyre-p.webp"
+   ],
+   "titre": "Lécythe à figures rouges du peintre de Nikon : Apollon et sa lyre",
+   "date": "vers 460–450 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "30.115.23",
+   "objet": 253074,
+   "titre_source": "Gold oktadrachm of Ptolemy II Philadelphos",
+   "date_source": "ca. 261–246 BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/253074",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP139892.jpg",
+   "id": "corne",
+   "cartes": [
+    "corne"
+   ],
+   "fichiers": [
+    "pass-art/corne.webp",
+    "pass-art/corne-p.webp"
+   ],
+   "titre": "Octodrachme d’or de Ptolémée II : la double corne d’abondance",
+   "date": "vers 261–246 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "67.265.30",
+   "objet": 255258,
+   "titre_source": "Silver tetradrachm of Demetrios Poliorketes",
+   "date_source": "ca. 289–288 BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/255258",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP-19391-002.jpg",
+   "id": "trident",
+   "cartes": [
+    "trident"
+   ],
+   "fichiers": [
+    "pass-art/trident.webp",
+    "pass-art/trident-p.webp"
+   ],
+   "titre": "Tétradrachme d’argent de Démétrios Poliorcète : Poséidon appuyé sur son trident",
+   "date": "vers 289–288 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "95.15.299",
+   "objet": 246046,
+   "titre_source": "Gold ring",
+   "date_source": "4th–3rd century BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/246046",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP257498-9515299.jpg",
+   "id": "anneau-gyges",
+   "cartes": [
+    "anneau-gyges"
+   ],
+   "fichiers": [
+    "pass-art/anneau-gyges.webp",
+    "pass-art/anneau-gyges-p.webp"
+   ],
+   "titre": "Bague en or grecque",
+   "date": "4e–3e siècle av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "1986.319.14",
+   "objet": 207607,
+   "titre_source": "The Judgment of Paris",
+   "date_source": "early 16th century",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/207607",
+   "image": "https://images.metmuseum.org/CRDImages/es/original/241105.jpg",
+   "id": "pomme-discorde",
+   "cartes": [
+    "pomme-discorde"
+   ],
+   "fichiers": [
+    "pass-art/pomme-discorde.webp",
+    "pass-art/pomme-discorde-p.webp"
+   ],
+   "titre": "Plaquette de bronze du Maître IO. F. F. : le Jugement de Pâris, la pomme tendue aux trois déesses",
+   "date": "début du 16e siècle",
+   "sujet": ""
+  },
+  {
+   "musee": "Musée archéologique de Mykonos (photo : AbelDionis, CC0)",
+   "court": "Musée de Mykonos",
+   "numero": "2240",
+   "titre_source": "Mykonos Pithos 2240 (Trojan Horse detail).jpg",
+   "date_source": "",
+   "licence": "CC0",
+   "lien": "https://commons.wikimedia.org/wiki/File:Mykonos_Pithos_2240_(Trojan_Horse_detail).jpg",
+   "image": "https://upload.wikimedia.org/wikipedia/commons/2/2e/Mykonos_Pithos_2240_%28Trojan_Horse_detail%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "auteur_photo": "AbelDionis",
+   "id": "cheval-troie",
+   "cartes": [
+    "cheval-troie"
+   ],
+   "fichiers": [
+    "pass-art/cheval-troie.webp",
+    "pass-art/cheval-troie-p.webp"
+   ],
+   "titre": "Le pithos de Mykonos, jarre à reliefs : le cheval de Troie sur ses roues, des guerriers à ses fenêtres",
+   "date": "vers 670 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "2006.58",
+   "objet": 371214,
+   "titre_source": "Daedalus Forming the Wings of Icarus out of Wax",
+   "date_source": "18th century",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/371214",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP804166.jpg",
+   "id": "ailes",
+   "cartes": [
+    "ailes"
+   ],
+   "fichiers": [
+    "pass-art/ailes.webp",
+    "pass-art/ailes-p.webp"
+   ],
+   "titre": "Franz Xaver Wagenschön, « Dédale façonne en cire les ailes d’Icare », dessin",
+   "date": "18e siècle",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "62.602.525(3)",
+   "objet": 818319,
+   "titre_source": "Plate 8: Ulysses receiving the winds in a leather bag from Aeolus",
+   "date_source": "1756",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/818319",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP885417.jpg",
+   "id": "outre",
+   "cartes": [
+    "outre"
+   ],
+   "fichiers": [
+    "pass-art/outre.webp",
+    "pass-art/outre-p.webp"
+   ],
+   "titre": "Bartolomeo Crivellari d’après Pellegrino Tibaldi : les compagnons d’Ulysse emportent l’outre où Éole a enfermé les vents",
+   "date": "1756",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "05.44.574",
+   "objet": 247159,
+   "titre_source": "Coin",
+   "date_source": "2nd–1st century BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/247159",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP257902.jpg",
+   "id": "labyrinthe",
+   "cartes": [
+    "labyrinthe"
+   ],
+   "fichiers": [
+    "pass-art/labyrinthe.webp",
+    "pass-art/labyrinthe-p.webp"
+   ],
+   "titre": "Pièce d’argent de Cnossos : le Labyrinthe, et le nom de la cité, « ΚΝΩΣΙΩΝ »",
+   "date": "2e–1er siècle av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "40.11.5",
+   "objet": 253597,
+   "titre_source": "Bronze double-ax",
+   "date_source": "ca. 1700–1450 BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/253597",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP-31383-001.jpg",
+   "id": "cnossos",
+   "cartes": [
+    "cnossos"
+   ],
+   "fichiers": [
+    "pass-art/cnossos.webp",
+    "pass-art/cnossos-p.webp"
+   ],
+   "titre": "Double hache minoenne en bronze (labrys), le symbole sacré de la Crète de Minos",
+   "date": "vers 1700–1450 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "14.130.9",
+   "objet": 248899,
+   "titre_source": "Ten marble fragments of the Great Eleusinian Relief",
+   "date_source": "ca. 27 BCE–14 CE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/248899",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DT203390.jpg",
+   "id": "eleusis",
+   "cartes": [
+    "eleusis"
+   ],
+   "fichiers": [
+    "pass-art/eleusis.webp",
+    "pass-art/eleusis-p.webp"
+   ],
+   "titre": "Le grand relief d’Éleusis (copie romaine) : Triptolème entre Déméter et Perséphone",
+   "date": "vers 27 av. J.-C.–14 apr. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "11.13.1",
+   "objet": 248468,
+   "titre_source": "Marble architectural fragment",
+   "date_source": "ca. 350 BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/248468",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP271316.jpg",
+   "id": "epidaure",
+   "cartes": [
+    "epidaure"
+   ],
+   "fichiers": [
+    "pass-art/epidaure.webp",
+    "pass-art/epidaure-p.webp"
+   ],
+   "titre": "Fragment de marbre sculpté de la tholos du sanctuaire d’Asclépios à Épidaure",
+   "date": "vers 350 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "Musée du Prado, Madrid (domaine public)",
+   "court": "Musée du Prado",
+   "numero": "P001616",
+   "titre_source": "Crossing the River Styx.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Crossing_the_River_Styx.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Crossing_the_River_Styx.jpg/1280px-Crossing_the_River_Styx.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "Joachim Patinir",
+   "id": "styx",
+   "cartes": [
+    "styx"
+   ],
+   "fichiers": [
+    "pass-art/styx.webp",
+    "pass-art/styx-p.webp"
+   ],
+   "titre": "Joachim Patinir, « Charon traversant le Styx », huile sur bois",
+   "date": "vers 1520–1524",
+   "sujet": ""
+  },
+  {
+   "musee": "Musée du Prado, Madrid (domaine public)",
+   "court": "Musée du Prado",
+   "numero": "P001616",
+   "titre_source": "Crossing the River Styx.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Crossing_the_River_Styx.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Crossing_the_River_Styx.jpg/1280px-Crossing_the_River_Styx.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "Joachim Patinir",
+   "id": "enfers",
+   "cartes": [
+    "enfers"
+   ],
+   "fichiers": [
+    "pass-art/enfers.webp",
+    "pass-art/enfers-p.webp"
+   ],
+   "titre": "Joachim Patinir, « Charon traversant le Styx » : la rive des Enfers et sa porte",
+   "date": "vers 1520–1524",
+   "sujet": ""
+  },
+  {
+   "musee": "Wikimedia Commons : gravure du « Mundus subterraneus » d’Athanasius Kircher, édition de 1678 (domaine public)",
+   "court": "Wikimedia Commons",
+   "numero": "",
+   "titre_source": "Atlantis Kircher Mundus subterraneus 1678.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Atlantis_Kircher_Mundus_subterraneus_1678.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Atlantis_Kircher_Mundus_subterraneus_1678.jpg/1280px-Atlantis_Kircher_Mundus_subterraneus_1678.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "Athanasius Kircher",
+   "id": "atlantide",
+   "cartes": [
+    "atlantide"
+   ],
+   "fichiers": [
+    "pass-art/atlantide.webp",
+    "pass-art/atlantide-p.webp"
+   ],
+   "titre": "Athanasius Kircher, « Situs Insulae Atlantidis », la carte de l’Atlantide d’après Platon (le sud en haut)",
+   "date": "1678",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "15.30.67",
+   "objet": 10482,
+   "titre_source": "The Parthenon",
+   "date_source": "1871",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/10482",
+   "image": "https://images.metmuseum.org/CRDImages/ad/original/DT1540.jpg",
+   "id": "acropole",
+   "cartes": [
+    "acropole"
+   ],
+   "fichiers": [
+    "pass-art/acropole.webp",
+    "pass-art/acropole-p.webp"
+   ],
+   "titre": "Frederic Edwin Church, « Le Parthénon », huile sur toile",
+   "date": "1871",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "DF221.M9 S3 1878 copy 2",
+   "objet": 912406,
+   "titre_source": "Mycenæ : a narrative of researches and discoveries at Mycenæ and Tiryns",
+   "date_source": "1878",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/912406",
+   "image": "https://images.metmuseum.org/CRDImages/li/original/b1035696-003.jpg",
+   "id": "mycenes",
+   "cartes": [
+    "mycenes"
+   ],
+   "fichiers": [
+    "pass-art/mycenes.webp",
+    "pass-art/mycenes-p.webp"
+   ],
+   "titre": "La porte des Lions de Mycènes, gravure du « Mycènes » d’Heinrich Schliemann",
+   "date": "1878",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "1983.1191.33",
+   "objet": 263841,
+   "titre_source": "[Rock of Gibraltar]",
+   "date_source": "1880s–90s",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/263841",
+   "image": "https://images.metmuseum.org/CRDImages/ph/original/DP71284.jpg",
+   "id": "colonnes",
+   "cartes": [
+    "colonnes"
+   ],
+   "fichiers": [
+    "pass-art/colonnes.webp",
+    "pass-art/colonnes-p.webp"
+   ],
+   "titre": "Le rocher de Gibraltar, l’une des Colonnes d’Héraclès, photographie",
+   "date": "années 1880–1890",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "1996.205",
+   "objet": 355390,
+   "titre_source": "Mount Olympus from Larissa, Thessaly, Greece",
+   "date_source": "1850–85",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/355390",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP805929.jpg",
+   "id": "olympe",
+   "cartes": [
+    "olympe"
+   ],
+   "fichiers": [
+    "pass-art/olympe.webp",
+    "pass-art/olympe-p.webp"
+   ],
+   "titre": "Edward Lear, « Le mont Olympe vu de Larissa, Thessalie », dessin",
+   "date": "1850–85",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "02.23",
+   "objet": 10480,
+   "titre_source": "The Aegean Sea",
+   "date_source": "ca. 1877",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/10480",
+   "image": "https://images.metmuseum.org/CRDImages/ad/original/ap02.23.jpg",
+   "id": "egee-mer",
+   "cartes": [
+    "egee-mer"
+   ],
+   "fichiers": [
+    "pass-art/egee-mer.webp",
+    "pass-art/egee-mer-p.webp"
+   ],
+   "titre": "Frederic Edwin Church, « La mer Égée », huile sur toile",
+   "date": "vers 1877",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "08.170.80",
+   "objet": 248033,
+   "titre_source": "Silver denarius of Julius Caesar",
+   "date_source": "47–46 BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/248033",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/LC-08_170_80-20210526-1.jpg",
+   "id": "enee",
+   "cartes": [
+    "enee"
+   ],
+   "fichiers": [
+    "pass-art/enee.webp",
+    "pass-art/enee-p.webp"
+   ],
+   "titre": "Denier d’argent de Jules César : Énée emporte son père Anchise et le Palladion",
+   "date": "47–46 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "23.160.86",
+   "objet": 251419,
+   "titre_source": "Marble relief fragment with the head of Medea",
+   "date_source": "1st–2nd century CE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/251419",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/263089.jpg",
+   "id": "medee",
+   "cartes": [
+    "medee"
+   ],
+   "fichiers": [
+    "pass-art/medee.webp",
+    "pass-art/medee-p.webp"
+   ],
+   "titre": "Fragment de relief en marbre : la tête de Médée",
+   "date": "1er–2e siècle apr. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "53.11.2",
+   "objet": 254775,
+   "titre_source": "Gold ring with intaglio of Kassandra",
+   "date_source": "ca. 400–380 BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/254775",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/256870.jpg",
+   "id": "cassandre",
+   "cartes": [
+    "cassandre"
+   ],
+   "fichiers": [
+    "pass-art/cassandre.webp",
+    "pass-art/cassandre-p.webp"
+   ],
+   "titre": "Bague d’or : Cassandre au Palladion, intaille gravée à son nom",
+   "date": "vers 400–380 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "1972.118.115",
+   "objet": 255426,
+   "titre_source": "Relief of Daedalus and Icarus",
+   "date_source": "",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/255426",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/217696.jpg",
+   "id": "icare",
+   "cartes": [
+    "icare"
+   ],
+   "fichiers": [
+    "pass-art/icare.webp",
+    "pass-art/icare-p.webp"
+   ],
+   "titre": "Relief de marbre : Dédale et Icare",
+   "date": "",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "1972.118.115",
+   "objet": 255426,
+   "titre_source": "Relief of Daedalus and Icarus",
+   "date_source": "",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/255426",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/217696.jpg",
+   "id": "dedale",
+   "cartes": [
+    "dedale"
+   ],
+   "fichiers": [
+    "pass-art/dedale.webp",
+    "pass-art/dedale-p.webp"
+   ],
+   "titre": "Relief de marbre : Dédale façonne les ailes d’Icare",
+   "date": "",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "20.192.16",
+   "objet": 250945,
+   "titre_source": "Wall painting: Perseus and Andromeda in landscape, from the imperial villa at Boscotrecase",
+   "date_source": "last decade of the 1st century BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/250945",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP143696.jpg",
+   "id": "andromede",
+   "cartes": [
+    "andromede"
+   ],
+   "fichiers": [
+    "pass-art/andromede.webp",
+    "pass-art/andromede-p.webp"
+   ],
+   "titre": "Peinture murale de la villa impériale de Boscotrecase : Andromède enchaînée au rocher",
+   "date": "dernière décennie du 1er siècle av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "Musées du Vatican, Museo Gregoriano Etrusco (photo : Daderot, domaine public)",
+   "court": "Musées du Vatican",
+   "numero": "16541",
+   "titre_source": "Oedipus being questioned by the Sphinx, Attic red-figured kylix, by the Oedipus Painter, 470-460 BC, inv. 16541 - Museo Gregoriano Etrusco - Vatican Museums - DSC01041.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Oedipus_being_questioned_by_the_Sphinx,_Attic_red-figured_kylix,_by_the_Oedipus_Painter,_470-460_BC,_inv._16541_-_Museo_Gregoriano_Etrusco_-_Vatican_Museums_-_DSC01041.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Oedipus_being_questioned_by_the_Sphinx%2C_Attic_red-figured_kylix%2C_by_the_Oedipus_Painter%2C_470-460_BC%2C_inv._16541_-_Museo_Gregoriano_Etrusco_-_Vatican_Museums_-_DSC01041.jpg/1280px-thumbnail.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "Daderot",
+   "id": "oedipe",
+   "cartes": [
+    "oedipe"
+   ],
+   "fichiers": [
+    "pass-art/oedipe.webp",
+    "pass-art/oedipe-p.webp"
+   ],
+   "titre": "Coupe attique à figures rouges du peintre d’Œdipe : le Sphinx interroge Œdipe",
+   "date": "470–460 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "Staatliche Antikensammlungen, Munich (photo : Bibi Saint-Pol, domaine public)",
+   "court": "Antikensammlungen de Munich",
+   "numero": "2307",
+   "titre_source": "Hektor arming Staatliche Antikensammlungen 2307.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Hektor_arming_Staatliche_Antikensammlungen_2307.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Hektor_arming_Staatliche_Antikensammlungen_2307.jpg/1280px-Hektor_arming_Staatliche_Antikensammlungen_2307.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "Euthymides",
+   "id": "hector",
+   "cartes": [
+    "hector"
+   ],
+   "fichiers": [
+    "pass-art/hector.webp",
+    "pass-art/hector-p.webp"
+   ],
+   "titre": "Amphore d’Euthymidès : Hector revêt ses armes entre Priam et Hécube",
+   "date": "vers 510 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "Staatliche Antikensammlungen, Munich (photo : Bibi Saint-Pol, domaine public)",
+   "court": "Antikensammlungen de Munich",
+   "numero": "1494",
+   "titre_source": "Nekyia Staatliche Antikensammlungen 1494 n2.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Nekyia_Staatliche_Antikensammlungen_1494_n2.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Nekyia_Staatliche_Antikensammlungen_1494_n2.jpg/1280px-Nekyia_Staatliche_Antikensammlungen_1494_n2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "Swing Painter",
+   "id": "sisyphe",
+   "cartes": [
+    "sisyphe"
+   ],
+   "fichiers": [
+    "pass-art/sisyphe.webp",
+    "pass-art/sisyphe-p.webp"
+   ],
+   "titre": "Amphore attique à figures noires du peintre de la Balançoire : Sisyphe roule son rocher aux Enfers, sous le regard de Perséphone",
+   "date": "vers 530 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "07.286.66",
+   "objet": 247946,
+   "titre_source": "Terracotta calyx-krater (bowl for mixing wine and water)",
+   "date_source": "ca. 450 BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/247946",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP232623.jpg",
+   "id": "cadmos",
+   "cartes": [
+    "cadmos"
+   ],
+   "fichiers": [
+    "pass-art/cadmos.webp",
+    "pass-art/cadmos-p.webp"
+   ],
+   "titre": "Cratère en calice à figures rouges : Cadmos lève une pierre contre le serpent d’Arès",
+   "date": "vers 450 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "56.171.58",
+   "objet": 254917,
+   "titre_source": "Terracotta squat lekythos (oil flask)",
+   "date_source": "ca. 420 BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/254917",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP165159.jpg",
+   "id": "philoctete",
+   "cartes": [
+    "philoctete"
+   ],
+   "fichiers": [
+    "pass-art/philoctete.webp",
+    "pass-art/philoctete-p.webp"
+   ],
+   "titre": "Lécythe à figures rouges : Philoctète blessé, abandonné sur l’île de Lemnos",
+   "date": "vers 420 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "Antikensammlung, Berlin (photo : Bibi Saint-Pol, domaine public)",
+   "court": "Antikensammlung de Berlin",
+   "numero": "F 2278",
+   "titre_source": "Akhilleus Patroklos Antikensammlung Berlin F2278.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Akhilleus_Patroklos_Antikensammlung_Berlin_F2278.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Akhilleus_Patroklos_Antikensammlung_Berlin_F2278.jpg/1280px-Akhilleus_Patroklos_Antikensammlung_Berlin_F2278.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "Sosias (potter, signed). Painting attributed to the Sosias Painter (name piece for Beazley, overriding attribution) or the Kleophrades Painter (Robertson) or Euthymides (Ohly-Dumm)",
+   "id": "patrocle",
+   "cartes": [
+    "patrocle"
+   ],
+   "fichiers": [
+    "pass-art/patrocle.webp",
+    "pass-art/patrocle-p.webp"
+   ],
+   "titre": "Coupe de Sosias : Achille panse le bras de Patrocle, blessé par une flèche",
+   "date": "vers 500 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "Glyptothèque de Munich (photo : Vassil, CC0)",
+   "court": "Glyptothèque de Munich",
+   "numero": "304",
+   "titre_source": "Glyptothek Munich Diomedes 17 10 2016.jpg",
+   "date_source": "",
+   "licence": "CC0",
+   "lien": "https://commons.wikimedia.org/wiki/File:Glyptothek_Munich_Diomedes_17_10_2016.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/Glyptothek_Munich_Diomedes_17_10_2016.jpg/1280px-Glyptothek_Munich_Diomedes_17_10_2016.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "Vassil",
+   "id": "diomede",
+   "cartes": [
+    "diomede"
+   ],
+   "fichiers": [
+    "pass-art/diomede.webp",
+    "pass-art/diomede-p.webp"
+   ],
+   "titre": "Le « Diomède de Munich », statue de marbre d’après Crésilas",
+   "date": "copie romaine d’un original grec de 440–430 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "Staatliche Antikensammlungen, Munich (photo : Bibi Saint-Pol, domaine public)",
+   "court": "Antikensammlungen de Munich",
+   "numero": "2425",
+   "titre_source": "Helene Menelaos Staatliche Antikensammlungen 2425.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Helene_Menelaos_Staatliche_Antikensammlungen_2425.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Helene_Menelaos_Staatliche_Antikensammlungen_2425.jpg/1280px-Helene_Menelaos_Staatliche_Antikensammlungen_2425.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "Tyszkiewicz Painter",
+   "id": "menelas",
+   "cartes": [
+    "menelas"
+   ],
+   "fichiers": [
+    "pass-art/menelas.webp",
+    "pass-art/menelas-p.webp"
+   ],
+   "titre": "Hydrie du peintre de Tyszkiewicz : Ménélas reprend Hélène à Troie",
+   "date": "vers 480 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "Staatliche Antikensammlungen, Munich (photo : Bibi Saint-Pol, domaine public)",
+   "court": "Antikensammlungen de Munich",
+   "numero": "2425",
+   "titre_source": "Helene Menelaos Staatliche Antikensammlungen 2425.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Helene_Menelaos_Staatliche_Antikensammlungen_2425.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Helene_Menelaos_Staatliche_Antikensammlungen_2425.jpg/1280px-Helene_Menelaos_Staatliche_Antikensammlungen_2425.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "Tyszkiewicz Painter",
+   "id": "helene",
+   "cartes": [
+    "helene"
+   ],
+   "fichiers": [
+    "pass-art/helene.webp",
+    "pass-art/helene-p.webp"
+   ],
+   "titre": "Hydrie du peintre de Tyszkiewicz : Hélène, reprise par Ménélas à Troie",
+   "date": "vers 480 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "Antikensammlung, Berlin (photo : Bibi Saint-Pol, domaine public)",
+   "court": "Antikensammlung de Berlin",
+   "numero": "F 2538",
+   "titre_source": "Themis Aigeus Antikensammlung Berlin F2538 n2.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Themis_Aigeus_Antikensammlung_Berlin_F2538_n2.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/Themis_Aigeus_Antikensammlung_Berlin_F2538_n2.jpg/1280px-Themis_Aigeus_Antikensammlung_Berlin_F2538_n2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "Kodros Painter",
+   "id": "egee",
+   "cartes": [
+    "egee"
+   ],
+   "fichiers": [
+    "pass-art/egee.webp",
+    "pass-art/egee-p.webp"
+   ],
+   "titre": "Coupe du peintre de Codros : le roi Égée consulte Thémis, à Delphes",
+   "date": "440–430 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "Musée archéologique national de Naples ; photographie de 1896, Rijksmuseum, Amsterdam (CC0)",
+   "court": "Rijksmuseum (photographie de 1896)",
+   "numero": "RP-F-00-8249",
+   "titre_source": "Reliëf met Hermes, Orpheus en Eurydice in het Museo Nazionale te Napels Orpheus und Eurydike. (titel op object), RP-F-00-8249.jpg",
+   "date_source": "",
+   "licence": "CC0",
+   "lien": "https://commons.wikimedia.org/wiki/File:Reli%C3%ABf_met_Hermes,_Orpheus_en_Eurydice_in_het_Museo_Nazionale_te_Napels_Orpheus_und_Eurydike._(titel_op_object),_RP-F-00-8249.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/Reli%C3%ABf_met_Hermes%2C_Orpheus_en_Eurydice_in_het_Museo_Nazionale_te_Napels_Orpheus_und_Eurydike._%28titel_op_object%29%2C_RP-F-00-8249.jpg/1280px-Reli%C3%ABf_met_Hermes%2C_Orpheus_en_Eurydice_in_het_Museo_Nazionale_te_Napels_Orpheus_und_Eurydike._%28titel_op_object%29%2C_RP-F-00-8249.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "Rijksmuseum",
+   "id": "eurydice",
+   "cartes": [
+    "eurydice"
+   ],
+   "fichiers": [
+    "pass-art/eurydice.webp",
+    "pass-art/eurydice-p.webp"
+   ],
+   "titre": "Relief d’Orphée, Eurydice et Hermès, au musée de Naples : Eurydice, son nom gravé au-dessus d’elle",
+   "date": "copie romaine d’un original grec de vers 420 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "Musées du Vatican ; carte postale de Rome, vers 1920 (domaine public)",
+   "court": "Musées du Vatican",
+   "numero": "",
+   "titre_source": "Museo-Vaticano-sculture-02-Arianna.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Museo-Vaticano-sculture-02-Arianna.jpg",
+   "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0a/Museo-Vaticano-sculture-02-Arianna.jpg/960px-Museo-Vaticano-sculture-02-Arianna.jpg",
+   "auteur_photo": "Text:  Ed.Ris. E.G.D.V.Roma",
+   "id": "ariane",
+   "cartes": [
+    "ariane"
+   ],
+   "fichiers": [
+    "pass-art/ariane.webp",
+    "pass-art/ariane-p.webp"
+   ],
+   "titre": "Ariane endormie, statue de marbre des musées du Vatican",
+   "date": "copie romaine (2e siècle) d’un original hellénistique",
+   "sujet": ""
+  },
+  {
+   "musee": "Pompéi, peinture murale (reproduction du domaine public, CC0)",
+   "court": "Pompéi",
+   "numero": "",
+   "titre_source": "Narcissus on a Pompeian fresco.jpg",
+   "date_source": "",
+   "licence": "CC0",
+   "lien": "https://commons.wikimedia.org/wiki/File:Narcissus_on_a_Pompeian_fresco.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Narcissus_on_a_Pompeian_fresco.jpg/1280px-Narcissus_on_a_Pompeian_fresco.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "Unknown authorUnknown author",
+   "id": "narcisse",
+   "cartes": [
+    "narcisse"
+   ],
+   "fichiers": [
+    "pass-art/narcisse.webp",
+    "pass-art/narcisse-p.webp"
+   ],
+   "titre": "Peinture murale de Pompéi : Narcisse, la lance à la main, son visage reflété dans la source",
+   "date": "avant 79 apr. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "Musée archéologique national de Tarente (photo : Jastrow, domaine public)",
+   "court": "Musée archéologique de Tarente",
+   "numero": "",
+   "titre_source": "Lekanis Agamemnon MNA Taranto.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Lekanis_Agamemnon_MNA_Taranto.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Lekanis_Agamemnon_MNA_Taranto.jpg/1280px-Lekanis_Agamemnon_MNA_Taranto.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "Jastrow",
+   "id": "agamemnon",
+   "cartes": [
+    "agamemnon"
+   ],
+   "fichiers": [
+    "pass-art/agamemnon.webp",
+    "pass-art/agamemnon-p.webp"
+   ],
+   "titre": "Couvercle de lékanis attique, cercle du peintre de Meidias : Agamemnon trône, le sceptre à la main, nommé par l’inscription",
+   "date": "410–400 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "Cabinet des médailles, Bibliothèque nationale de France, Paris (photo : Jastrow, domaine public)",
+   "court": "Cabinet des médailles (BnF)",
+   "numero": "539",
+   "titre_source": "Thetis Peleus Cdm Paris 539.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Thetis_Peleus_Cdm_Paris_539.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/Thetis_Peleus_Cdm_Paris_539.jpg/1280px-Thetis_Peleus_Cdm_Paris_539.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "Douris",
+   "id": "pelee",
+   "cartes": [
+    "pelee"
+   ],
+   "fichiers": [
+    "pass-art/pelee.webp",
+    "pass-art/pelee-p.webp"
+   ],
+   "titre": "Coupe de Douris : Pélée s’empare de Thétis",
+   "date": "vers 490 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "Musées du Capitole, Rome (photo : Jastrow, domaine public)",
+   "court": "Musées du Capitole",
+   "numero": "MC 917",
+   "titre_source": "Calydonian hunt Musei Capitolini MC917.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Calydonian_hunt_Musei_Capitolini_MC917.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Calydonian_hunt_Musei_Capitolini_MC917.jpg/1280px-Calydonian_hunt_Musei_Capitolini_MC917.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "",
+   "id": "meleagre",
+   "cartes": [
+    "meleagre"
+   ],
+   "fichiers": [
+    "pass-art/meleagre.webp",
+    "pass-art/meleagre-p.webp"
+   ],
+   "titre": "Sarcophage de la chasse de Calydon : Méléagre, au centre, frappe le sanglier de sa lance",
+   "date": "époque romaine",
+   "sujet": ""
+  },
+  {
+   "musee": "Glyptothèque de Munich (photo : Bibi Saint-Pol, domaine public)",
+   "court": "Glyptothèque de Munich",
+   "numero": "W-XI",
+   "titre_source": "Aphaia pediment Paris W-XI Glyptothek Munich 81.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Aphaia_pediment_Paris_W-XI_Glyptothek_Munich_81.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Aphaia_pediment_Paris_W-XI_Glyptothek_Munich_81.jpg/1280px-Aphaia_pediment_Paris_W-XI_Glyptothek_Munich_81.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "",
+   "id": "paris",
+   "cartes": [
+    "paris"
+   ],
+   "fichiers": [
+    "pass-art/paris.webp",
+    "pass-art/paris-p.webp"
+   ],
+   "titre": "L’archer troyen dit « Pâris », fronton ouest du temple d’Aphaïa à Égine",
+   "date": "vers 505–500 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "Musées du Vatican (photo : Jastrow, domaine public)",
+   "court": "Musées du Vatican",
+   "numero": "inv. 2784",
+   "titre_source": "Atalanta Vatican Inv2784.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Atalanta_Vatican_Inv2784.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Atalanta_Vatican_Inv2784.jpg/1280px-Atalanta_Vatican_Inv2784.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "Pasiteles",
+   "id": "atalante",
+   "cartes": [
+    "atalante"
+   ],
+   "fichiers": [
+    "pass-art/atalante.webp",
+    "pass-art/atalante-p.webp"
+   ],
+   "titre": "Statue dite « Atalante » : une jeune fille, la palme de la victoire sur le tronc",
+   "date": "1er siècle av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "Museo nazionale Cerite, Cerveteri, autrefois au Metropolitan Museum (photo du domaine public)",
+   "court": "Museo nazionale Cerite",
+   "numero": "",
+   "titre_source": "Euphronios krater side A MET L.2006.10.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Euphronios_krater_side_A_MET_L.2006.10.jpg",
+   "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Euphronios_krater_side_A_MET_L.2006.10.jpg/960px-Euphronios_krater_side_A_MET_L.2006.10.jpg",
+   "auteur_photo": "Jaime Ardiles-Arce (photographer). Krater by Euphronios (painter) and Euxitheos (potter).",
+   "id": "hypnos",
+   "cartes": [
+    "hypnos",
+    "thanatos"
+   ],
+   "fichiers": [
+    "pass-art/hypnos.webp",
+    "pass-art/hypnos-p.webp"
+   ],
+   "titre": "Cratère d’Euphronios : Hypnos et Thanatos, le Sommeil et la Mort, emportent le corps de Sarpédon sous le regard d’Hermès",
+   "date": "vers 515 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "Antikensammlung de Berlin ; dessin publié par Eduard Gerhard en 1846 (domaine public)",
+   "court": "Antikensammlung, Berlin",
+   "numero": "F 2538",
+   "titre_source": "Themis Aigeus Antikensammlung Berlin F2538.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Themis_Aigeus_Antikensammlung_Berlin_F2538.jpg",
+   "image": "https://upload.wikimedia.org/wikipedia/commons/7/79/Themis_Aigeus_Antikensammlung_Berlin_F2538.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "auteur_photo": "Kodros Painter",
+   "id": "themis",
+   "cartes": [
+    "themis"
+   ],
+   "fichiers": [
+    "pass-art/themis.webp",
+    "pass-art/themis-p.webp"
+   ],
+   "titre": "Coupe du peintre de Kodros : Thémis, assise sur le trépied de Delphes, rend l’oracle au roi Égée (dessin d’Eduard Gerhard)",
+   "date": "440–430 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "Staatliche Antikensammlungen, Munich (photo : Bibi Saint-Pol, domaine public)",
+   "court": "Antikensammlungen, Munich",
+   "numero": "2413",
+   "titre_source": "Birth Erikhthonios Staatliche Antikensammlungen 2413.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Birth_Erikhthonios_Staatliche_Antikensammlungen_2413.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Birth_Erikhthonios_Staatliche_Antikensammlungen_2413.jpg/1280px-Birth_Erikhthonios_Staatliche_Antikensammlungen_2413.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "Hermonax",
+   "id": "gaia",
+   "cartes": [
+    "gaia"
+   ],
+   "fichiers": [
+    "pass-art/gaia.webp",
+    "pass-art/gaia-p.webp"
+   ],
+   "titre": "Stamnos d’Hermonax : Gaïa, la Terre, sort du sol et tend le petit Érichthonios à Athéna",
+   "date": "470–460 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "Musée du Louvre (photo : Jastrow, domaine public)",
+   "court": "Musée du Louvre",
+   "numero": "G 209",
+   "titre_source": "Amphora Hades Louvre G209.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Amphora_Hades_Louvre_G209.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Amphora_Hades_Louvre_G209.jpg/1280px-Amphora_Hades_Louvre_G209.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "Oionokles Painter",
+   "id": "hades",
+   "cartes": [
+    "hades"
+   ],
+   "fichiers": [
+    "pass-art/hades.webp",
+    "pass-art/hades-p.webp"
+   ],
+   "titre": "Amphore du peintre d’Oionoklès : Hadès, couronné, le sceptre et la corne d’abondance, devant Perséphone",
+   "date": "vers 470 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "Musée du Louvre (photo : Jastrow, domaine public)",
+   "court": "Musée du Louvre",
+   "numero": "G 65",
+   "titre_source": "Thetis Peleus Louvre G65.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Thetis_Peleus_Louvre_G65.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Thetis_Peleus_Louvre_G65.jpg/1280px-Thetis_Peleus_Louvre_G65.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "Pioneer Group or Smikros",
+   "id": "thetis",
+   "cartes": [
+    "thetis"
+   ],
+   "fichiers": [
+    "pass-art/thetis.webp",
+    "pass-art/thetis-p.webp"
+   ],
+   "titre": "Péliké attique à figures rouges : Pélée s’empare de Thétis",
+   "date": "vers 510–500 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "53.601.338(5)",
+   "objet": 343581,
+   "titre_source": "Phaeton, from \"The Four Disgracers\"",
+   "date_source": "1588",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/343581",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP108230.jpg",
+   "id": "phaeton",
+   "cartes": [
+    "phaeton"
+   ],
+   "fichiers": [
+    "pass-art/phaeton.webp",
+    "pass-art/phaeton-p.webp"
+   ],
+   "titre": "Hendrick Goltzius, Phaéton précipité du ciel, des « Quatre Disgraciés » (burin)",
+   "date": "1588",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "53.601.338(3)",
+   "objet": 343579,
+   "titre_source": "Tantalus, from \"The Four Disgracers\"",
+   "date_source": "1588",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/343579",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP108228.jpg",
+   "id": "tantale",
+   "cartes": [
+    "tantale"
+   ],
+   "fichiers": [
+    "pass-art/tantale.webp",
+    "pass-art/tantale-p.webp"
+   ],
+   "titre": "Hendrick Goltzius, Tantale, des « Quatre Disgraciés » (burin)",
+   "date": "1588",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "51.501.3937",
+   "objet": 401014,
+   "titre_source": "Plate 101: Bacchus Granting Midas's Wish (Ob restitutum Silenum Midae a Baccho Defertur optio), from Ovid's 'Metamorphoses'",
+   "date_source": "1606",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/401014",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP866554.jpg",
+   "id": "midas",
+   "cartes": [
+    "midas"
+   ],
+   "fichiers": [
+    "pass-art/midas.webp",
+    "pass-art/midas-p.webp"
+   ],
+   "titre": "Antonio Tempesta, Bacchus accorde son vœu à Midas (Métamorphoses d’Ovide, planche 101, eau-forte)",
+   "date": "1606",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "18.48.2-48",
+   "objet": 377890,
+   "titre_source": "Deucalion et Pyrrha",
+   "date_source": "1644",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/377890",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP818102.jpg",
+   "id": "deucalion",
+   "cartes": [
+    "deucalion"
+   ],
+   "fichiers": [
+    "pass-art/deucalion.webp",
+    "pass-art/deucalion-p.webp"
+   ],
+   "titre": "Stefano della Bella, Deucalion et Pyrrha jetant les pierres derrière eux (Jeu de la mythologie, eau-forte)",
+   "date": "1644",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "41.72(2.82)",
+   "objet": 394458,
+   "titre_source": "Statues of the Dioscuri at the Quirinal, Rome, from \"Speculum Romanae Magnificentiae\"",
+   "date_source": "1546",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/394458",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP870567.jpg",
+   "id": "dioscures",
+   "cartes": [
+    "dioscures"
+   ],
+   "fichiers": [
+    "pass-art/dioscures.webp",
+    "pass-art/dioscures-p.webp"
+   ],
+   "titre": "Gravure anonyme : les statues des Dioscures au Quirinal, à Rome (Speculum Romanae Magnificentiae)",
+   "date": "1546",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "40.52.74",
+   "objet": 418478,
+   "titre_source": "Pandore (Pandora)",
+   "date_source": "ca. 1625",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/418478",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP890512.jpg",
+   "id": "pandore",
+   "cartes": [
+    "pandore"
+   ],
+   "fichiers": [
+    "pass-art/pandore.webp",
+    "pass-art/pandore-p.webp"
+   ],
+   "titre": "Jacques Callot, Pandore (eau-forte)",
+   "date": "vers 1625",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "1991.267",
+   "objet": 337685,
+   "titre_source": "Antigone Gives Token Burial to the Body of Her Brother Polynices",
+   "date_source": "1835–98",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/337685",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP807380.jpg",
+   "id": "antigone",
+   "cartes": [
+    "antigone"
+   ],
+   "fichiers": [
+    "pass-art/antigone.webp",
+    "pass-art/antigone-p.webp"
+   ],
+   "titre": "Jules-Eugène Lenepveu, Antigone donne une sépulture symbolique à son frère Polynice (aquarelle et plume)",
+   "date": "1835–1898",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "53.600.1078",
+   "objet": 394653,
+   "titre_source": "Arrival of Telemachus at the Island of Calypso",
+   "date_source": "",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/394653",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP826273.jpg",
+   "id": "telemaque",
+   "cartes": [
+    "telemaque"
+   ],
+   "fichiers": [
+    "pass-art/telemaque.webp",
+    "pass-art/telemaque-p.webp"
+   ],
+   "titre": "Antoine Jean Duclos, « Arrivée de Télémaque dans l’île de Calypso », guidé par Mentor (eau-forte et burin, d’après le Télémaque de Fénelon)",
+   "date": "XVIIIe siècle",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "38.14.2",
+   "objet": 365941,
+   "titre_source": "Arachne",
+   "date_source": "1884",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/365941",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP872951.jpg",
+   "id": "arachne",
+   "cartes": [
+    "arachne"
+   ],
+   "fichiers": [
+    "pass-art/arachne.webp",
+    "pass-art/arachne-p.webp"
+   ],
+   "titre": "Otto Henry Bacher, Arachné, la tisserande prise dans une toile d’araignée (eau-forte)",
+   "date": "1884",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "19.73.89",
+   "objet": 359998,
+   "titre_source": "Nemesis (The Great Fortune)",
+   "date_source": "1501–2",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/359998",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP820486.jpg",
+   "id": "nemesis",
+   "cartes": [
+    "nemesis"
+   ],
+   "fichiers": [
+    "pass-art/nemesis.webp",
+    "pass-art/nemesis-p.webp"
+   ],
+   "titre": "Albrecht Dürer, Némésis (« La Grande Fortune », burin)",
+   "date": "1501–1502",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "2012.136.318.2",
+   "objet": 397520,
+   "titre_source": "Plate 16: Hebe in a niche with her hands in the air, running to the left while looking to the right, from a series of mythological gods and goddesses",
+   "date_source": "1526",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/397520",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP832199.jpg",
+   "id": "hebe",
+   "cartes": [
+    "hebe"
+   ],
+   "fichiers": [
+    "pass-art/hebe.webp",
+    "pass-art/hebe-p.webp"
+   ],
+   "titre": "Gian Giacomo Caraglio, Hébé dans une niche (burin, d’une suite des dieux et déesses)",
+   "date": "1526",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "51.501.3960",
+   "objet": 400990,
+   "titre_source": "Plate 109: Iris Giving Sleep Juno's Command (Iris Somno Iunonis mandata exponit), from Ovid's 'Metamorphoses'",
+   "date_source": "1606",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/400990",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP866556.jpg",
+   "id": "iris",
+   "cartes": [
+    "iris"
+   ],
+   "fichiers": [
+    "pass-art/iris.webp",
+    "pass-art/iris-p.webp"
+   ],
+   "titre": "Antonio Tempesta, Iris porte au Sommeil l’ordre de Junon (Métamorphoses d’Ovide, planche 109, eau-forte)",
+   "date": "1606",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "51.501.3961",
+   "objet": 400991,
+   "titre_source": "Plate 110: Morpheus, as Ceyx, Appearing to Alcyone (Morpheus Ceycis corpus Halcyoni representat), from Ovid's 'Metamorphoses'",
+   "date_source": "1606",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/400991",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP866557.jpg",
+   "id": "morphee",
+   "cartes": [
+    "morphee"
+   ],
+   "fichiers": [
+    "pass-art/morphee.webp",
+    "pass-art/morphee-p.webp"
+   ],
+   "titre": "Antonio Tempesta, Morphée, sous les traits de Céyx, apparaît à Alcyone (Métamorphoses d’Ovide, planche 110, eau-forte)",
+   "date": "1606",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "17.50.16-125",
+   "objet": 367537,
+   "titre_source": "The Three Fates Clotho, Lachesis, and Atropos",
+   "date_source": "1558–59",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/367537",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP821347.jpg",
+   "id": "moires",
+   "cartes": [
+    "moires"
+   ],
+   "fichiers": [
+    "pass-art/moires.webp",
+    "pass-art/moires-p.webp"
+   ],
+   "titre": "Giorgio Ghisi, les trois Parques — les Moires — Clotho, Lachésis et Atropos (burin)",
+   "date": "1558–1559",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "53.601.336(74)",
+   "objet": 398931,
+   "titre_source": "Spes (copy)",
+   "date_source": "late 17th century",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/398931",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP259123.jpg",
+   "id": "elpis",
+   "cartes": [
+    "elpis"
+   ],
+   "fichiers": [
+    "pass-art/elpis.webp",
+    "pass-art/elpis-p.webp"
+   ],
+   "titre": "Anonyme hollandais, l’Espérance — Spes — en prière, l’ancre à ses pieds (burin, copie)",
+   "date": "fin du 17e siècle",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "62.602.525(3)",
+   "objet": 818319,
+   "titre_source": "Plate 8: Ulysses receiving the winds in a leather bag from Aeolus",
+   "date_source": "1756",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/818319",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP885417.jpg",
+   "id": "eole",
+   "cartes": [
+    "eole"
+   ],
+   "fichiers": [
+    "pass-art/eole.webp",
+    "pass-art/eole-p.webp"
+   ],
+   "titre": "Bartolomeo Crivellari, Éole remet à Ulysse les vents enfermés dans une outre (planche 8, eau-forte et burin)",
+   "date": "1756",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "49.97.283",
+   "objet": 392832,
+   "titre_source": "Jupiter at left in the form of a shepherd accompanied by Mnemosyne, set within an elaborate cartouche, from \"Loves, Rages and Jealousies of Juno\"",
+   "date_source": "1531–76",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/392832",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP812649.jpg",
+   "id": "mnemosyne",
+   "cartes": [
+    "mnemosyne"
+   ],
+   "fichiers": [
+    "pass-art/mnemosyne.webp",
+    "pass-art/mnemosyne-p.webp"
+   ],
+   "titre": "Giulio Bonasone, Jupiter en berger auprès de Mnémosyne (burin, des « Amours, rages et jalousies de Junon »)",
+   "date": "1531–76",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "51.501.3982",
+   "objet": 400982,
+   "titre_source": "Plate 131: Scylla Changed by Circe's Spell (Scylla Circes veneficÿs in monstrum marinum), from Ovid's 'Metamorphoses'",
+   "date_source": "1606",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/400982",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP866536.jpg",
+   "id": "scylla",
+   "cartes": [
+    "scylla"
+   ],
+   "fichiers": [
+    "pass-art/scylla.webp",
+    "pass-art/scylla-p.webp"
+   ],
+   "titre": "Antonio Tempesta, Scylla changée en monstre marin par Circé (Métamorphoses d’Ovide, planche 131, eau-forte)",
+   "date": "1606",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "62.602.1036(8)",
+   "objet": 820035,
+   "titre_source": "Book 3, Fable 1: Achille and Chiron, from \"Fables Nouvelles\"",
+   "date_source": "1719",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/820035",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP884589.jpg",
+   "id": "chiron",
+   "cartes": [
+    "chiron"
+   ],
+   "fichiers": [
+    "pass-art/chiron.webp",
+    "pass-art/chiron-p.webp"
+   ],
+   "titre": "Nicolas Henry Tardieu, Achille et le centaure Chiron (Fables nouvelles, livre III, fable 1, eau-forte et burin)",
+   "date": "1719",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "49.97.287",
+   "objet": 392836,
+   "titre_source": "Juno frightened by the Furies, set within a decorative frame, from \"Loves, Rages and Jealousies of Juno\"",
+   "date_source": "1531–76",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/392836",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP812645.jpg",
+   "id": "erinyes",
+   "cartes": [
+    "erinyes"
+   ],
+   "fichiers": [
+    "pass-art/erinyes.webp",
+    "pass-art/erinyes-p.webp"
+   ],
+   "titre": "Giulio Bonasone, Junon effrayée par les Furies — les Érinyes — (burin, des « Amours, rages et jalousies de Junon »)",
+   "date": "1531–76",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "57.650.349(6)",
+   "objet": 419276,
+   "titre_source": "Le Phénix se Brulant (The Phoenix is Burning), plate 7 from \"Lux Claustri ou La Lumière du Cloitre\" (The Light of the Cloisters)",
+   "date_source": "1621–35",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/419276",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP890719.jpg",
+   "id": "phenix",
+   "cartes": [
+    "phenix"
+   ],
+   "fichiers": [
+    "pass-art/phenix.webp",
+    "pass-art/phenix-p.webp"
+   ],
+   "titre": "Jacques Callot, « Le Phénix se brûlant » (Lux Claustri, planche 7, eau-forte)",
+   "date": "1621–35",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "64.682.102",
+   "objet": 392735,
+   "titre_source": "Epimetheus opening Pandora's box",
+   "date_source": "1531–76",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/392735",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP812748.jpg",
+   "id": "jarre",
+   "cartes": [
+    "jarre"
+   ],
+   "fichiers": [
+    "pass-art/jarre.webp",
+    "pass-art/jarre-p.webp"
+   ],
+   "titre": "Giulio Bonasone, Épiméthée ouvrant la « boîte » de Pandore : une jarre marquée SPES, d’où s’échappent les maux (burin)",
+   "date": "1531–76",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "41.72(2.65)",
+   "objet": 402701,
+   "titre_source": "Hercules with the apples of the Hesperides, from \"Speculum Romanae Magnificentiae\"",
+   "date_source": "1581",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/402701",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP870230.jpg",
+   "id": "pommes-or",
+   "cartes": [
+    "pommes-or"
+   ],
+   "fichiers": [
+    "pass-art/pommes-or.webp",
+    "pass-art/pommes-or-p.webp"
+   ],
+   "titre": "Diana Scultori, Hercule et les pommes des Hespérides, une statue antique (burin du Speculum Romanae Magnificentiae)",
+   "date": "1581",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "49.97.255",
+   "objet": 679285,
+   "titre_source": "The Trojans hauling the wooden horse into Troy",
+   "date_source": "1545",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/679285",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP845310_ff.jpg",
+   "id": "troie",
+   "cartes": [
+    "troie"
+   ],
+   "fichiers": [
+    "pass-art/troie.webp",
+    "pass-art/troie-p.webp"
+   ],
+   "titre": "Giulio Bonasone, les Troyens font entrer le cheval de bois dans Troie (burin)",
+   "date": "1545",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "17.37.150",
+   "objet": 345269,
+   "titre_source": "Apollo sitting on Parnassus surrounded by the muses and famous poets",
+   "date_source": "ca. 1517–20",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/345269",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP854160.jpg",
+   "id": "parnasse",
+   "cartes": [
+    "parnasse"
+   ],
+   "fichiers": [
+    "pass-art/parnasse.webp",
+    "pass-art/parnasse-p.webp"
+   ],
+   "titre": "Marcantonio Raimondi, Apollon sur le Parnasse, entouré des Muses et des poètes (burin d’après Raphaël)",
+   "date": "vers 1517–20",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "66.747.111",
+   "objet": 365699,
+   "titre_source": "Cadmus Founding Thebes",
+   "date_source": "ca. 1543–44",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/365699",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP822146.jpg",
+   "id": "thebes",
+   "cartes": [
+    "thebes"
+   ],
+   "fichiers": [
+    "pass-art/thebes.webp",
+    "pass-art/thebes-p.webp"
+   ],
+   "titre": "Maître de l’histoire de Cadmus, Cadmos fondant Thèbes (eau-forte)",
+   "date": "vers 1543–44",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "2019.381",
+   "objet": 820155,
+   "titre_source": "Iphigenia accompanied by Pylades recognises Orestes, whom she is about to sacrifice",
+   "date_source": "1776",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/820155",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP888965.jpg",
+   "id": "oreste",
+   "cartes": [
+    "oreste"
+   ],
+   "fichiers": [
+    "pass-art/oreste.webp",
+    "pass-art/oreste-p.webp"
+   ],
+   "titre": "Giovanni David, Iphigénie, accompagnée de Pylade, reconnaît Oreste (eau-forte)",
+   "date": "1776",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "51.501.3861",
+   "objet": 400896,
+   "titre_source": "Plate 10: Mercury Killing Argos (Argus a Mercurio iugulatur), from Ovid's 'Metamorphoses'",
+   "date_source": "1606",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/400896",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP866544.jpg",
+   "id": "argos",
+   "cartes": [
+    "argos"
+   ],
+   "fichiers": [
+    "pass-art/argos.webp",
+    "pass-art/argos-p.webp"
+   ],
+   "titre": "Antonio Tempesta, Mercure tue Argos (Métamorphoses d’Ovide, planche 10, eau-forte)",
+   "date": "1606",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "51.501.3986",
+   "objet": 401169,
+   "titre_source": "Plate 135: Circe Changing Ulysses' Men into Swine (Ulyssis soci a Circe in porcos), from Ovid's 'Metamorphoses'",
+   "date_source": "1606",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/401169",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP864226.jpg",
+   "id": "aea",
+   "cartes": [
+    "aea"
+   ],
+   "fichiers": [
+    "pass-art/aea.webp",
+    "pass-art/aea-p.webp"
+   ],
+   "titre": "Antonio Tempesta, Circé change en porcs les compagnons d’Ulysse (Métamorphoses d’Ovide, planche 135, eau-forte)",
+   "date": "1606",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "41.72(2.110)",
+   "objet": 402848,
+   "titre_source": "Diomedes with the Palladium in his left hand, from \"Speculum Romanae Magnificentiae\"",
+   "date_source": "1582",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/402848",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP870251.jpg",
+   "id": "palladion",
+   "cartes": [
+    "palladion"
+   ],
+   "fichiers": [
+    "pass-art/palladion.webp",
+    "pass-art/palladion-p.webp"
+   ],
+   "titre": "Pieter Perret, Diomède tenant le Palladion, une statue antique (Speculum Romanae Magnificentiae, burin)",
+   "date": "1582",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "64.682.102",
+   "objet": 392735,
+   "titre_source": "Epimetheus opening Pandora's box",
+   "date_source": "1531–76",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/392735",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP812748.jpg",
+   "id": "epimethee",
+   "cartes": [
+    "epimethee"
+   ],
+   "fichiers": [
+    "pass-art/epimethee.webp",
+    "pass-art/epimethee-p.webp"
+   ],
+   "titre": "Giulio Bonasone, Épiméthée ouvrant la « boîte » de Pandore (burin)",
+   "date": "1531–76",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "53.600.1078",
+   "objet": 394653,
+   "titre_source": "Arrival of Telemachus at the Island of Calypso",
+   "date_source": "",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/394653",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP826273.jpg",
+   "id": "ogygie",
+   "cartes": [
+    "ogygie"
+   ],
+   "fichiers": [
+    "pass-art/ogygie.webp",
+    "pass-art/ogygie-p.webp"
+   ],
+   "titre": "Antoine Jean Duclos, « Arrivée de Télémaque dans l’île de Calypso », Ogygie (eau-forte et burin, d’après le Télémaque de Fénelon)",
+   "date": "XVIIIe siècle",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "2012.136.193",
+   "objet": 399356,
+   "titre_source": "Diana accepts the huntsman Orion into her company (Diane admettant en sa compagnie le chasseur orion)",
+   "date_source": "1540–83",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/399356",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP834127.jpg",
+   "id": "orion",
+   "cartes": [
+    "orion"
+   ],
+   "fichiers": [
+    "pass-art/orion.webp",
+    "pass-art/orion-p.webp"
+   ],
+   "titre": "Étienne Delaune, Diane admet le chasseur Orion dans sa compagnie (eau-forte)",
+   "date": "1540–83",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "51.501.3923",
+   "objet": 401059,
+   "titre_source": "Plate 72: Scylla Watching Minos from the Castle Walls (Minois pulchritudine inflammatur Scylla), from Ovid's 'Metamorphoses'",
+   "date_source": "1606",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/401059",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP866519.jpg",
+   "id": "minos",
+   "cartes": [
+    "minos"
+   ],
+   "fichiers": [
+    "pass-art/minos.webp",
+    "pass-art/minos-p.webp"
+   ],
+   "titre": "Antonio Tempesta, Scylla regarde Minos depuis les remparts (Métamorphoses d’Ovide, planche 72, eau-forte)",
+   "date": "1606",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "53.600.3581",
+   "objet": 700810,
+   "titre_source": "The Elysian Fields; set design from 'La Monarchia Latina Trionfante'",
+   "date_source": "1678",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/700810",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP874704.jpg",
+   "id": "elysees",
+   "cartes": [
+    "elysees"
+   ],
+   "fichiers": [
+    "pass-art/elysees.webp",
+    "pass-art/elysees-p.webp"
+   ],
+   "titre": "Mathäus Küsel, les Champs Élysées, décor de théâtre pour « La Monarchia Latina Trionfante » (eau-forte)",
+   "date": "1678",
+   "sujet": ""
+  }
+ ]
+}

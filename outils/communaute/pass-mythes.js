@@ -179,7 +179,7 @@ pcdAj('her',[
    Le vaincre : le jour de l'annonce, ton bilan du soir fait et toutes tes règles tenues (une journée parfaite). Sans annonce forte,
    le Sphinx : trois journées parfaites dans la semaine. */
 var PQT_BOSS={
-  NFP:{nom:'Le Cyclope du NFP',c:'polypheme',ic:'eye_slash',an:'NFP',quoi:'l’emploi américain',
+  NFP:{nom:'Le Cyclope du NFP',c:'polypheme',ic:'cyclope',an:'NFP',quoi:'l’emploi américain',
     txt:'Le premier vendredi du mois, le Cyclope de l’emploi ouvre son œil unique : le NFP fait bondir le Nasdaq en une seconde. Comme Ulysse, on le vainc en restant « Personne » — petite taille, aucune entrée sur le chiffre.'},
   FOMC:{nom:'Le Typhon de la Fed',c:'typhon',ic:'waveform',an:'FOMC',quoi:'la Fed',
     txt:'Le Typhon aux cent têtes se lève quand la Fed parle : décision, conférence ou compte rendu, le marché change de visage en quelques minutes. Zeus l’a vaincu en tenant bon.'},

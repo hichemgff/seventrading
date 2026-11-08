@@ -23,6 +23,7 @@ var ADR_CM={traders:'salle-des-traders',explorer:'explorer',pass:'minotor-pass',
 // Pass » depuis le 7 novembre 2026 : #communaute/minotor-pass, et l'ancienne adresse #communaute/pass/… y mène toujours (remplacée).
 var ADR_PS={defis:'defis',quetes:'quetes',oracle:'oracle',codex:'codex',coffres:'coffres',agora:'agora',collection:'tresor',carte:'carte',succes:'succes',activite:'grand-livre'};
 var ADR_PS_AG={marche:'marche',vendre:'vendre',ventes:'ventes',offres:'offres'};
+var ADR_PS_GR={collection:'collection',boutique:'boutique',profil:'profil'};
 // Le titre de l'onglet du navigateur (et de l'entrée d'historique) : « Statistiques — Minotor Trading ».
 var ADR_TITRES={'tableau-de-bord':'Tableau de bord',challenges:'Challenges',finances:'Financés',live:'Live',demo:'Démo',discipline:'Discipline',
   statistiques:'Statistiques','statistiques/marche':'Le marché',calendrier:'Calendrier',objectifs:'Objectifs',empire:'Empire',
@@ -82,6 +83,8 @@ function adrVue(){
     if(typeof cmvAdr==='function'){var rv=cmvAdr();if(rv)return rv}
     // Le Classement → Discipline (ligues.js) : les ligues de la semaine, ou les défis entre amis.
     if(soc.onglet==='classement'&&typeof lgAdr==='function'){var lg=lgAdr();if(lg)return lg}
+    // Le profil d'un autre trader (sphere.js, 7 novembre 2026) : #communaute/trader/<pseudo>, le lien de « Partager le profil ».
+    if(typeof sphAdr==='function'){var tr=sphAdr();if(tr)return tr}
     return ADR_CM[soc.onglet]?'communaute/'+ADR_CM[soc.onglet]:'communaute';
   }
   return ADR_VUES[v]||null;
@@ -97,6 +100,9 @@ function adrPass(){
 // Aller à un onglet du Pass (et à une page du marché des traders) : avant d'ouvrir le Pass, ou sur place s'il est à l'écran.
 function adrVersPass(s,v){
   var o=Object.keys(ADR_PS).find(function(x){return ADR_PS[x]===s[2]})||'saison';
+  // les cinq onglets (7 novembre 2026) : #communaute/minotor-pass/collection, /boutique, /profil mènent à la page qu'ils ouvrent
+  // (la dernière vue du groupe, sinon la première) et son adresse les remplace dans l'historique ; chaque page garde la sienne
+  if(ADR_PS_GR[s[2]]&&typeof PSU!=='undefined'){var g=ADR_PS_GR[s[2]];o=(PSU.sous&&PSU.sous[g])||(typeof PS_GROUPES!=='undefined'?(PS_GROUPES.find(function(G){return G[0]===g})||[0,0,0,['saison']])[3][0]:'saison');ADR.remplacer=true}
   if(typeof PS_ONGLETS!=='undefined'&&!PS_ONGLETS.some(function(x){return x[0]===o}))o='saison';
   var ag=o==='agora'&&('ag2' in PSU)?(Object.keys(ADR_PS_AG).find(function(x){return ADR_PS_AG[x]===s[3]})||'vitrine'):null;
   if(v==='commu'&&soc.onglet==='pass'&&document.getElementById('ps')){
@@ -126,6 +132,7 @@ function adrTitre(h){
     if(s[0]==='compte'){var d=getUserData(),k=adrComptes().slug[s[1]];if(k&&d.accounts[k])t=nomCompte(d.accounts[k])}
     else if(s[0]==='groupe'){var l=lkParId(adrGroupes().slug[s[1]]);if(l)t=l.nom}
     else if(s[0]==='guides'&&s[1]){var f=(cpfFirmes()||[]).find(function(x){return x.id===s[1]});if(f)t=f.nom}
+    else if(s[0]==='communaute'&&s[1]==='trader'&&s[2])t='Communauté, '+decodeURIComponent(s[2]);
     else if(s[0]==='learning'&&s[2]){var x=s[1]==='parcours'?lrnParcoursDe(s[2]):lrnLecon(s[2]);if(x&&(x.t||x.nom))t=x.t||x.nom}
   }catch(_){}
   if(t)document.title=t+' — '+ADR_MARQUE;
@@ -225,6 +232,7 @@ function adrVers(r,s){
     if(c==='pass'&&typeof PSU!=='undefined'){adrVersPass(s,v);return}
     if(typeof cmvAdrVers==='function'&&cmvAdrVers(s,v))return;   // #communaute/revues, #communaute/revue/<pid> (revues.js)
     if(c==='classement'&&typeof lgVers==='function'&&lgVers(s,v))return;
+    if(typeof sphAdrVers==='function'&&sphAdrVers(s,v))return;   // #communaute/trader/<pseudo> (sphere.js)
     if(v==='commu'){if(soc.onglet!==c)socOnglet(c);return}
     soc.onglet=c;switchView('commu');return;
   }

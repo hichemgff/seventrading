@@ -38,6 +38,13 @@
       "continue": true
     },
     {
+      "src": "/pass-art/(.*)\\.webp",
+      "headers": {
+        "Cache-Control": "public, max-age=2592000"
+      },
+      "continue": true
+    },
+    {
       "src": "/app/",
       "status": 308,
       "headers": {

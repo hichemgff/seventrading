@@ -254,7 +254,10 @@ await ecrire(pa,'Premier message pendant ton absence');await pause(1400);await e
 await attendre(()=>pb.evaluate(()=>{const e=document.querySelector('#cm-tabs button[data-t="traders"] .cm-tab-n');return e&&!e.hidden&&e.textContent==='2'}),6000);
 {const r=await pb.evaluate(()=>{const b=document.querySelector('#cm-tabs button[data-t="traders"]'),e=b.querySelector('.cm-tab-n');return {n:e.hidden?'':e.textContent,l:b.getAttribute('aria-label')}});
  ok(r.n==='2'&&/2 messages non lus/.test(r.l),'sur le Fil : « 2 » sur l’onglet de la salle ('+r.l+')');}
-{const v=store['posts/salle-des-traders'].votes;ok(!v.u2,'partie dans le Fil : sa présence s’efface');}
+// (depuis le 7 novembre 2026, le signe de vie de la Communauté peut revenir, o = 'f' : « Là maintenant » du Fil, sphere.js —
+// la salle ne le compte pas)
+{const v=store['posts/salle-des-traders'].votes;ok(!v.u2||v.u2.o==='f','partie dans le Fil : sa présence dans la salle s’efface'+(v.u2?' (la Communauté : o = f)':''));
+ const n=await pa.evaluate(()=>(typeof sdtPresents==='function'?sdtPresents():[]).map(x=>x.uid).join(','));ok(!/u2/.test(n),'la salle ne la compte plus ('+n+')');}
 await pb.evaluate(()=>socOnglet('traders'));await pause(600);
 ok(await pb.evaluate(()=>document.querySelector('#cm-tabs button[data-t="traders"] .cm-tab-n').hidden),'de retour dans la salle : plus de non lus');
 // La molette sur la discussion (bug du 7 novembre 2026) : les messages défilent, puis la page une fois la liste au bout.

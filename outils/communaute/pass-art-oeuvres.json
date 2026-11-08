@@ -1,0 +1,4585 @@
+{
+ "note": "Les œuvres du Minotor Pass : une entrée par image (outils/communaute/pass-art.py). crop = la boîte [x0, y0, x1, y1] en fractions de l'image source (auto : l'objet entier) ; fond = auto (le fond clair du musée effacé) ou non ; vig = les bords d'une scène à fond perdu qui s'enfoncent dans le noir ; fx, fy = le point à garder en vue (en %) quand la vignette est carrée ; cartes = les cartes du Codex qu'elle illustre ; format = large pour une bannière (le boss, la saison).",
+ "oeuvres": [
+  {
+   "id": "cos-a-chouette",
+   "source": "met",
+   "oid": 330160,
+   "k": 1,
+   "crop": [
+    0.05,
+    0.05,
+    0.95,
+    0.95
+   ],
+   "fond": "non",
+   "vig": 0.7,
+   "format": "avatar",
+   "cartes": [
+    "cos:a-chouette"
+   ],
+   "titre": "Tétradrachme d’argent d’Athènes (revers) : la chouette d’Athéna",
+   "fx": 50,
+   "fy": 50,
+   "date_fr": "vers 440–404 av. J.-C."
+  },
+  {
+   "id": "cos-a-aigle",
+   "source": "met",
+   "oid": 255259,
+   "k": 1,
+   "crop": "auto",
+   "marge": 0.01,
+   "format": "avatar",
+   "cartes": [
+    "cos:a-aigle"
+   ],
+   "titre": "Tétradrachme d’argent de Persée, roi de Macédoine (revers) : un aigle",
+   "fx": 50,
+   "fy": 50
+  },
+  {
+   "id": "cos-a-arethuse",
+   "source": "met",
+   "oid": 247140,
+   "k": 0,
+   "crop": "auto",
+   "marge": 0.01,
+   "format": "avatar",
+   "cartes": [
+    "cos:a-arethuse"
+   ],
+   "titre": "Décadrachme d’argent de Syracuse, signé Euainétos : la tête d’une nymphe (Aréthuse) entourée de dauphins",
+   "fx": 50,
+   "fy": 50
+  },
+  {
+   "id": "cos-a-zeus",
+   "source": "met",
+   "oid": 330165,
+   "k": 0,
+   "crop": [
+    0.07,
+    0.05,
+    0.93,
+    0.95
+   ],
+   "fond": "non",
+   "vig": 0.7,
+   "format": "avatar",
+   "cartes": [
+    "cos:a-zeus"
+   ],
+   "titre": "Tétradrachme d’argent de Philippe II de Macédoine : la tête de Zeus",
+   "fx": 50,
+   "fy": 50,
+   "date_fr": "vers 359–355 av. J.-C."
+  },
+  {
+   "id": "cos-a-athena",
+   "source": "met",
+   "oid": 330160,
+   "k": 0,
+   "crop": [
+    0.05,
+    0.05,
+    0.95,
+    0.95
+   ],
+   "fond": "non",
+   "vig": 0.7,
+   "format": "avatar",
+   "cartes": [
+    "cos:a-athena"
+   ],
+   "titre": "Tétradrachme d’argent d’Athènes : la tête d’Athéna casquée",
+   "fx": 50,
+   "fy": 50,
+   "date_fr": "vers 440–404 av. J.-C."
+  },
+  {
+   "id": "cos-a-nike",
+   "source": "met",
+   "oid": 330140,
+   "k": 1,
+   "crop": "auto",
+   "marge": 0.01,
+   "format": "avatar",
+   "cartes": [
+    "cos:a-nike"
+   ],
+   "titre": "Statère d’or de Macédoine (revers) : Niké, la Victoire",
+   "fx": 50,
+   "fy": 50,
+   "date_fr": "vers 330–320 av. J.-C."
+  },
+  {
+   "id": "cos-a-alexandre",
+   "source": "met",
+   "oid": 247148,
+   "k": 0,
+   "crop": "auto",
+   "marge": 0.01,
+   "format": "avatar",
+   "cartes": [
+    "cos:a-alexandre"
+   ],
+   "titre": "Tétradrachme d’argent de Lysimaque : la tête d’Alexandre le Grand aux cornes d’Ammon",
+   "fx": 50,
+   "fy": 50
+  },
+  {
+   "id": "cos-a-meduse",
+   "source": "met",
+   "oid": 242831,
+   "k": 0,
+   "crop": [
+    0.3,
+    0.41,
+    0.71,
+    0.76
+   ],
+   "format": "avatar",
+   "cartes": [
+    "cos:a-meduse"
+   ],
+   "titre": "Pendentif d’or en forme de gorgonéion (le visage de la Gorgone)",
+   "fx": 50,
+   "fy": 50
+  },
+  {
+   "id": "cos-a-athena-or",
+   "source": "met",
+   "oid": 330140,
+   "k": 0,
+   "crop": "auto",
+   "marge": 0.01,
+   "format": "avatar",
+   "cartes": [
+    "cos:a-athena-or"
+   ],
+   "titre": "Statère d’or de Macédoine : la tête d’Athéna au casque corinthien",
+   "fx": 50,
+   "fy": 50,
+   "date_fr": "vers 330–320 av. J.-C."
+  },
+  {
+   "id": "cos-a-demetrios",
+   "source": "met",
+   "oid": 255258,
+   "k": 0,
+   "crop": "auto",
+   "marge": 0.01,
+   "format": "avatar",
+   "cartes": [
+    "cos:a-demetrios"
+   ],
+   "titre": "Tétradrachme d’argent de Démétrios Poliorcète : son portrait aux cornes de taureau",
+   "fx": 50,
+   "fy": 50
+  },
+  {
+   "id": "cos-a-cresus",
+   "source": "met",
+   "oid": 252454,
+   "k": 0,
+   "crop": "auto",
+   "marge": 0.0,
+   "format": "avatar",
+   "cartes": [
+    "cos:a-cresus"
+   ],
+   "titre": "Statère d’or de Lydie, du temps de Crésus : le lion face au taureau",
+   "fx": 50,
+   "fy": 50
+  },
+  {
+   "id": "cos-a-minotaure",
+   "source": "met",
+   "oid": 244858,
+   "k": 1,
+   "crop": [
+    0.325,
+    0.3,
+    0.645,
+    0.68
+   ],
+   "fond": "non",
+   "vig": 0.5,
+   "format": "avatar",
+   "cartes": [
+    "cos:a-minotaure"
+   ],
+   "titre": "Skyphos attique à figures rouges du peintre de Pan : le Minotaure",
+   "fx": 50,
+   "fy": 50
+  },
+  {
+   "id": "cos-b-nuit",
+   "source": "met",
+   "oid": 439343,
+   "k": 0,
+   "crop": [
+    0.0,
+    0.0,
+    1.0,
+    1.0
+   ],
+   "ay": 0.45,
+   "format": "banniere",
+   "cartes": [
+    "cos:b-nuit"
+   ],
+   "titre": "Johan Christian Dahl : le port de Copenhague au clair de lune",
+   "fx": 45,
+   "fy": 40,
+   "q": 70
+  },
+  {
+   "id": "cos-b-ardoise",
+   "source": "met",
+   "oid": 744543,
+   "k": 0,
+   "crop": [
+    0.05,
+    0.06,
+    0.95,
+    0.86
+   ],
+   "ay": 0.45,
+   "format": "banniere",
+   "cartes": [
+    "cos:b-ardoise"
+   ],
+   "titre": "Rowlandson et Pugin : la salle des souscriptions du Lloyd’s (Microcosm of London)",
+   "date_fr": "1809",
+   "fx": 50,
+   "fy": 40,
+   "gamma": 1.15,
+   "q": 58
+  },
+  {
+   "id": "cos-b-sable",
+   "source": "commons",
+   "fichier": "Rembrandt Harmensz. van Rijn - The Abduction of Europa - Google Art Project.jpg",
+   "musee": "J. Paul Getty Museum (Wikimedia Commons)",
+   "court": "Getty",
+   "numero": "95.PB.7",
+   "date": "1632",
+   "crop": [
+    0.0,
+    0.0,
+    1.0,
+    1.0
+   ],
+   "ay": 0.5,
+   "format": "banniere",
+   "cartes": [
+    "cos:b-sable"
+   ],
+   "titre": "Rembrandt : l’Enlèvement d’Europe",
+   "date_fr": "1632",
+   "fx": 40,
+   "fy": 45,
+   "q": 70
+  },
+  {
+   "id": "cos-b-egibi",
+   "source": "met",
+   "oid": 891634,
+   "k": 0,
+   "crop": [
+    0.0,
+    0.0,
+    1.0,
+    1.0
+   ],
+   "ay": 0.3,
+   "format": "banniere",
+   "cartes": [
+    "cos:b-egibi"
+   ],
+   "titre": "William Simpson : la tour de Babel (Birs Nimrud) restituée",
+   "fx": 40,
+   "fy": 42,
+   "q": 60,
+   "gamma": 1.3
+  },
+  {
+   "id": "cos-b-poseidonia",
+   "source": "met",
+   "oid": 363075,
+   "k": 0,
+   "crop": [
+    0.06,
+    0.1,
+    0.94,
+    0.8
+   ],
+   "ay": 0.3,
+   "format": "banniere",
+   "cartes": [
+    "cos:b-poseidonia"
+   ],
+   "titre": "Piranèse : les colonnes d’un grand temple de Paestum, l’antique Poséidonia (gravure)",
+   "fx": 45,
+   "fy": 40,
+   "gamma": 1.45,
+   "noir": 0.08,
+   "lisse": 3,
+   "nettete": 0.4,
+   "q": 56
+  },
+  {
+   "id": "cos-b-marbre",
+   "source": "met",
+   "oid": 10482,
+   "k": 0,
+   "crop": [
+    0.005,
+    0.0,
+    0.985,
+    1.0
+   ],
+   "ay": 0.3,
+   "format": "banniere",
+   "cartes": [
+    "cos:b-marbre"
+   ],
+   "titre": "Frederic Edwin Church : le Parthénon",
+   "fx": 45,
+   "fy": 38,
+   "gamma": 1.1,
+   "q": 66
+  },
+  {
+   "id": "cos-b-aube",
+   "source": "met",
+   "oid": 437979,
+   "k": 0,
+   "crop": [
+    0.06,
+    0.06,
+    0.94,
+    0.94
+   ],
+   "ay": 0.4,
+   "format": "banniere",
+   "cartes": [
+    "cos:b-aube"
+   ],
+   "titre": "Ivan Aïvazovski : un navire au clair de lune",
+   "date_fr": "non daté (Ivan Aïvazovski, 1817–1900)",
+   "fx": 40,
+   "fy": 35,
+   "lisse": 5,
+   "nettete": 0.0,
+   "clarte": 0.35,
+   "q": 72
+  },
+  {
+   "id": "cos-b-balance",
+   "source": "met",
+   "oid": 744545,
+   "k": 0,
+   "crop": [
+    0.05,
+    0.04,
+    0.95,
+    0.83
+   ],
+   "ay": 0.45,
+   "format": "banniere",
+   "cartes": [
+    "cos:b-balance"
+   ],
+   "titre": "Rowlandson et Pugin : la Bourse aux grains de Mark Lane (Microcosm of London)",
+   "date_fr": "1er septembre 1808",
+   "fx": 50,
+   "fy": 40,
+   "gamma": 1.15,
+   "q": 56,
+   "lisse": 3,
+   "nettete": 0.4
+  },
+  {
+   "id": "cos-b-char",
+   "source": "met",
+   "oid": 335650,
+   "k": 0,
+   "crop": [
+    0.05,
+    0.05,
+    0.95,
+    0.95
+   ],
+   "ay": 0.3,
+   "format": "banniere",
+   "cartes": [
+    "cos:b-char"
+   ],
+   "titre": "Luca Cambiaso : Apollon conduisant le char du soleil levant (dessin à la plume)",
+   "date_fr": "Luca Cambiaso, 1527–1585",
+   "fx": 55,
+   "fy": 40,
+   "inv": 1,
+   "q": 64
+  },
+  {
+   "id": "cos-b-egee",
+   "source": "met",
+   "oid": 10480,
+   "k": 0,
+   "crop": [
+    0.0,
+    0.0,
+    1.0,
+    0.9
+   ],
+   "ay": 0.2,
+   "format": "banniere",
+   "cartes": [
+    "cos:b-egee"
+   ],
+   "titre": "Frederic Edwin Church : la mer Égée",
+   "fx": 62,
+   "fy": 40,
+   "q": 66
+  },
+  {
+   "id": "cos-b-quadriges",
+   "source": "met",
+   "oid": 435702,
+   "k": 0,
+   "crop": [
+    0.05,
+    0.1,
+    0.95,
+    0.92
+   ],
+   "ay": 0.55,
+   "format": "banniere",
+   "cartes": [
+    "cos:b-quadriges"
+   ],
+   "titre": "Rosa Bonheur : le Marché aux chevaux",
+   "fx": 58,
+   "fy": 48,
+   "q": 70
+  },
+  {
+   "id": "cos-b-ariane",
+   "source": "commons",
+   "fichier": "Ariadne by John William Waterhouse (1898).jpg",
+   "musee": "Collection particulière (Wikimedia Commons)",
+   "date": "1898",
+   "crop": [
+    0.0,
+    0.0,
+    1.0,
+    1.0
+   ],
+   "ay": 0.5,
+   "format": "banniere",
+   "cartes": [
+    "cos:b-ariane"
+   ],
+   "titre": "John William Waterhouse : Ariane",
+   "date_fr": "1898",
+   "fx": 60,
+   "fy": 38,
+   "q": 64
+  },
+  {
+   "id": "cos-b-labyrinthe",
+   "source": "met",
+   "oid": 362798,
+   "k": 0,
+   "crop": [
+    0.06,
+    0.06,
+    0.94,
+    0.9
+   ],
+   "ay": 0.3,
+   "format": "banniere",
+   "cartes": [
+    "cos:b-labyrinthe"
+   ],
+   "titre": "Piranèse : l’Arc gothique (Prisons imaginaires)",
+   "fx": 50,
+   "fy": 40,
+   "gamma": 1.5,
+   "noir": 0.1,
+   "clarte": 0.45,
+   "nettete": 0.0,
+   "lisse": 3,
+   "doux": 0.5,
+   "q": 60
+  },
+  {
+   "id": "cos-b-meandre",
+   "source": "met",
+   "oid": 10497,
+   "k": 0,
+   "crop": [
+    0.0,
+    0.1,
+    1.0,
+    1.0
+   ],
+   "ay": 0.6,
+   "format": "banniere",
+   "cartes": [
+    "cos:b-meandre"
+   ],
+   "titre": "Thomas Cole : vue du mont Holyoke après un orage, le méandre de l’Oxbow",
+   "fx": 62,
+   "fy": 48,
+   "q": 66
+  },
+  {
+   "id": "cos-b-aurore",
+   "source": "met",
+   "oid": 436843,
+   "k": 0,
+   "crop": [
+    0.012,
+    0.0,
+    0.985,
+    0.55
+   ],
+   "ay": 0.15,
+   "format": "banniere",
+   "cartes": [
+    "cos:b-aurore"
+   ],
+   "titre": "Gérard de Lairesse : Apollon et l’Aurore",
+   "fx": 60,
+   "fy": 35,
+   "gamma": 1.5,
+   "noir": 0.06,
+   "q": 70
+  },
+  {
+   "id": "cos-b-attelage",
+   "source": "met",
+   "oid": 437790,
+   "k": 0,
+   "crop": [
+    0.24,
+    0.36,
+    0.76,
+    0.62
+   ],
+   "ay": 0.6,
+   "format": "banniere",
+   "cartes": [
+    "cos:b-attelage"
+   ],
+   "titre": "Giambattista Tiepolo : allégorie des planètes et des continents (Apollon et les chevaux du soleil)",
+   "fx": 52,
+   "fy": 42,
+   "gamma": 1.6,
+   "noir": 0.08,
+   "q": 58,
+   "lisse": 3,
+   "nettete": 0.4
+  },
+  {
+   "id": "cos-b-noeud",
+   "source": "met",
+   "oid": 361891,
+   "k": 0,
+   "crop": [
+    0.08,
+    0.18,
+    0.92,
+    0.6
+   ],
+   "ay": 0.4,
+   "format": "banniere",
+   "cartes": [
+    "cos:b-noeud"
+   ],
+   "titre": "Ugo da Carpi : Hercule et Antée (gravure en camaïeu)",
+   "fx": 55,
+   "fy": 35,
+   "lisse": 3,
+   "nettete": 0.4,
+   "q": 54,
+   "gamma": 1.25,
+   "doux": 0.6
+  },
+  {
+   "id": "cos-b-pourpre",
+   "source": "met",
+   "oid": 435908,
+   "k": 0,
+   "crop": [
+    0.006,
+    0.0,
+    0.99,
+    0.86
+   ],
+   "ay": 0.3,
+   "format": "banniere",
+   "cartes": [
+    "cos:b-pourpre"
+   ],
+   "titre": "Claude Lorrain : les Troyennes incendiant leur flotte",
+   "fx": 50,
+   "fy": 40,
+   "q": 64
+  },
+  {
+   "id": "cos-b-or",
+   "source": "commons",
+   "fichier": "Midas und Bacchus, um 1624.jpg",
+   "musee": "Alte Pinakothek, Munich (Wikimedia Commons)",
+   "court": "Alte Pinakothek",
+   "numero": "528",
+   "date": "vers 1624–1630",
+   "crop": [
+    0.0,
+    0.0,
+    1.0,
+    1.0
+   ],
+   "ay": 0.3,
+   "format": "banniere",
+   "cartes": [
+    "cos:b-or"
+   ],
+   "titre": "Nicolas Poussin : Midas et Bacchus",
+   "date_fr": "vers 1624–1630",
+   "fx": 50,
+   "fy": 38,
+   "q": 64
+  },
+  {
+   "id": "cos-b-griffon",
+   "source": "met",
+   "oid": 358992,
+   "k": 0,
+   "crop": [
+    0.17,
+    0.17,
+    0.75,
+    0.66
+   ],
+   "ay": 0.4,
+   "format": "banniere",
+   "cartes": [
+    "cos:b-griffon"
+   ],
+   "titre": "Wenceslaus Hollar : un griffon (eau-forte)",
+   "fx": 40,
+   "fy": 40,
+   "inv": 1,
+   "gamma": 1.15,
+   "lisse": 3,
+   "nettete": 0.3,
+   "q": 54,
+   "doux": 0.55
+  },
+  {
+   "id": "cos-b-minotaure",
+   "source": "commons",
+   "fichier": "George Frederic Watts - The Minotaur - Google Art Project.jpg",
+   "musee": "Tate, Londres (Wikimedia Commons)",
+   "court": "Tate",
+   "numero": "N01847",
+   "date": "1885",
+   "crop": [
+    0.0,
+    0.22,
+    1.0,
+    0.75
+   ],
+   "ay": 0.35,
+   "format": "banniere",
+   "cartes": [
+    "cos:b-minotaure"
+   ],
+   "titre": "George Frederic Watts : le Minotaure",
+   "date_fr": "1885",
+   "fx": 40,
+   "fy": 40,
+   "gamma": 1.35,
+   "clarte": 0.7,
+   "noir": 0.08,
+   "q": 64
+  },
+  {
+   "id": "cos-b-olympe",
+   "source": "met",
+   "oid": 355546,
+   "k": 0,
+   "crop": [
+    0.07,
+    0.07,
+    0.97,
+    0.95
+   ],
+   "ay": 0.2,
+   "format": "banniere",
+   "cartes": [
+    "cos:b-olympe"
+   ],
+   "titre": "John Martin : Josué arrêtant le soleil sur Gabaon (dessin)",
+   "fx": 66,
+   "fy": 34,
+   "gamma": 1.15,
+   "q": 62
+  },
+  {
+   "id": "cos-b-dionysos",
+   "source": "commons",
+   "fichier": "Titian - Bacchus and Ariadne - Google Art Project.jpg",
+   "musee": "National Gallery, Londres (Wikimedia Commons)",
+   "court": "National Gallery",
+   "numero": "NG35",
+   "date": "1520–1523",
+   "crop": [
+    0.0,
+    0.0,
+    1.0,
+    0.7
+   ],
+   "ay": 0.15,
+   "format": "banniere",
+   "cartes": [
+    "cos:b-dionysos"
+   ],
+   "titre": "Titien : Bacchus et Ariane",
+   "date_fr": "1520–1523",
+   "fx": 45,
+   "fy": 36,
+   "q": 62
+  },
+  {
+   "id": "cos-b-wallstreet",
+   "source": "met",
+   "oid": 387627,
+   "k": 0,
+   "crop": [
+    0.02,
+    0.05,
+    0.96,
+    0.95
+   ],
+   "ay": 0.45,
+   "format": "banniere",
+   "cartes": [
+    "cos:b-wallstreet"
+   ],
+   "titre": "Wall Street, New York (dessin anonyme)",
+   "fx": 42,
+   "fy": 40,
+   "q": 60,
+   "gamma": 1.3
+  },
+  {
+   "id": "cos-b-douane",
+   "source": "met",
+   "oid": 744370,
+   "k": 0,
+   "crop": [
+    0.08,
+    0.06,
+    0.92,
+    0.83
+   ],
+   "ay": 0.45,
+   "format": "banniere",
+   "cartes": [
+    "cos:b-douane"
+   ],
+   "titre": "Rowlandson et Pugin : la Long Room de la douane de Londres (Microcosm of London)",
+   "date_fr": "1er juillet 1808",
+   "fx": 50,
+   "fy": 40,
+   "gamma": 1.2,
+   "q": 56,
+   "lisse": 3,
+   "nettete": 0.4
+  },
+  {
+   "id": "cos-b-greenock",
+   "source": "met",
+   "oid": 12024,
+   "k": 0,
+   "crop": [
+    0.02,
+    0.03,
+    0.98,
+    0.97
+   ],
+   "ay": 0.5,
+   "format": "banniere",
+   "cartes": [
+    "cos:b-greenock"
+   ],
+   "titre": "Robert Salmon : la douane de Greenock, en Écosse",
+   "fx": 60,
+   "fy": 40,
+   "q": 64
+  },
+  {
+   "id": "cos-b-royal",
+   "source": "met",
+   "oid": 361560,
+   "k": 0,
+   "crop": [
+    0.02,
+    0.26,
+    0.98,
+    0.97
+   ],
+   "ay": 0.7,
+   "format": "banniere",
+   "cartes": [
+    "cos:b-royal"
+   ],
+   "titre": "Wenceslaus Hollar : le Royal Exchange de Londres (eau-forte)",
+   "fx": 50,
+   "fy": 45,
+   "inv": 1,
+   "lisse": 3,
+   "nettete": 0.4,
+   "q": 60
+  },
+  {
+   "id": "cos-b-banque",
+   "source": "met",
+   "oid": 392948,
+   "k": 0,
+   "crop": [
+    0.08,
+    0.06,
+    0.92,
+    0.82
+   ],
+   "ay": 0.45,
+   "format": "banniere",
+   "cartes": [
+    "cos:b-banque"
+   ],
+   "titre": "Rowlandson et Pugin : le grand hall de la Banque d’Angleterre (Microcosm of London)",
+   "date_fr": "1er février 1808",
+   "fx": 50,
+   "fy": 40,
+   "gamma": 1.3,
+   "noir": 0.06,
+   "q": 56,
+   "lisse": 3,
+   "nettete": 0.4
+  },
+  {
+   "id": "cos-b-rotonde",
+   "source": "met",
+   "oid": 811056,
+   "k": 0,
+   "crop": [
+    0.21,
+    0.2,
+    0.76,
+    0.7
+   ],
+   "ay": 0.35,
+   "format": "banniere",
+   "cartes": [
+    "cos:b-rotonde"
+   ],
+   "titre": "Thomas Rowlandson : « The Bank », la foule sous la rotonde de la Banque",
+   "date_fr": "janvier 1792",
+   "fx": 50,
+   "fy": 45,
+   "inv": 1,
+   "lisse": 3,
+   "nettete": 0.4,
+   "q": 60
+  },
+  {
+   "id": "cos-b-brongniart",
+   "source": "met",
+   "oid": 262465,
+   "k": 0,
+   "crop": [
+    0.15,
+    0.22,
+    0.79,
+    0.8
+   ],
+   "ay": 0.6,
+   "format": "banniere",
+   "cartes": [
+    "cos:b-brongniart"
+   ],
+   "titre": "Édouard Baldus : la Bourse de Paris (photographie)",
+   "date_fr": "années 1850–1860",
+   "fx": 50,
+   "fy": 42,
+   "gamma": 1.7,
+   "noir": 0.1,
+   "q": 62
+  },
+  {
+   "id": "cos-b-beurs",
+   "source": "commons",
+   "fichier": "SA 3025-De binnenplaats van de Beurs van Hendrick de Keyser.jpg",
+   "musee": "Amsterdam Museum (Wikimedia Commons)",
+   "court": "Amsterdam Museum",
+   "numero": "SA 3025",
+   "date": "vers 1670–1690",
+   "crop": [
+    0.0,
+    0.0,
+    1.0,
+    1.0
+   ],
+   "ay": 0.55,
+   "format": "banniere",
+   "cartes": [
+    "cos:b-beurs"
+   ],
+   "titre": "Job Berckheyde : la cour de la Bourse de Hendrick de Keyser, à Amsterdam",
+   "date_fr": "vers 1670–1690",
+   "fx": 62,
+   "fy": 40,
+   "q": 64
+  },
+  {
+   "id": "cos-b-panique",
+   "source": "met",
+   "oid": 10353,
+   "k": 0,
+   "crop": [
+    0.0,
+    0.25,
+    1.0,
+    0.8
+   ],
+   "ay": 0.3,
+   "format": "banniere",
+   "cartes": [
+    "cos:b-panique"
+   ],
+   "titre": "James H. Cafferty : Wall Street, deux heures et demie, le 13 octobre 1857 (la panique)",
+   "fx": 50,
+   "fy": 38,
+   "gamma": 1.3,
+   "noir": 0.08,
+   "q": 60
+  },
+  {
+   "id": "cos-b-oudebeurs",
+   "source": "commons",
+   "fichier": "Berckheyde, Job Adriaensz.—Binnenplaats van de Oude Beurs te Amsterdam na 1668—c.1670—Museum Boijmans Van Beuningen—1043 (OK)—WD item Q19924911.jpg",
+   "musee": "Museum Boijmans Van Beuningen, Rotterdam (Wikimedia Commons)",
+   "court": "Boijmans",
+   "numero": "1043 (OK)",
+   "date": "vers 1670",
+   "crop": [
+    0.0,
+    0.0,
+    1.0,
+    1.0
+   ],
+   "ay": 0.6,
+   "format": "banniere",
+   "cartes": [
+    "cos:b-oudebeurs"
+   ],
+   "titre": "Job Berckheyde : la cour de la Vieille Bourse d’Amsterdam",
+   "date_fr": "vers 1670",
+   "fx": 55,
+   "fy": 40,
+   "q": 62
+  },
+  {
+   "id": "zeus",
+   "source": "met",
+   "oid": 247146,
+   "k": 1,
+   "crop": [
+    0.17,
+    0.13,
+    0.81,
+    0.82
+   ],
+   "titre": "Tétradrachme d’argent d’Alexandre le Grand : Zeus trônant, l’aigle sur la main",
+   "fx": 50,
+   "fy": 45
+  },
+  {
+   "id": "heracles",
+   "source": "met",
+   "oid": 247146,
+   "k": 0,
+   "crop": [
+    0.15,
+    0.17,
+    0.84,
+    0.85
+   ],
+   "titre": "Tétradrachme d’argent d’Alexandre le Grand : Héraclès coiffé de la peau du lion",
+   "fx": 52,
+   "fy": 45
+  },
+  {
+   "id": "minotaure",
+   "source": "met",
+   "oid": 251112,
+   "k": 0,
+   "crop": [
+    0.35,
+    0.37,
+    0.66,
+    0.62
+   ],
+   "vig": 0.75,
+   "gamma": 1.2,
+   "hi": 99.9,
+   "titre": "Amphore attique à figures noires : Thésée tue le Minotaure",
+   "fx": 50,
+   "fy": 50
+  },
+  {
+   "id": "athena",
+   "source": "met",
+   "oid": 254648,
+   "k": 0,
+   "crop": [
+    0.15,
+    0.12,
+    0.75,
+    0.62
+   ],
+   "titre": "Statuette de bronze : Athéna fait s’envoler sa chouette",
+   "fx": 55,
+   "fy": 30
+  },
+  {
+   "id": "apollon",
+   "source": "met",
+   "oid": 255057,
+   "k": 0,
+   "crop": [
+    0.12,
+    0.08,
+    0.9,
+    0.8
+   ],
+   "titre": "Tête d’Apollon en marbre",
+   "fx": 50,
+   "fy": 45
+  },
+  {
+   "id": "hermes",
+   "source": "met",
+   "oid": 254925,
+   "k": 0,
+   "crop": [
+    0.28,
+    0.08,
+    0.72,
+    0.56
+   ],
+   "titre": "Statue d’Hermès en marbre",
+   "fx": 50,
+   "fy": 25
+  },
+  {
+   "id": "dionysos",
+   "source": "met",
+   "oid": 255973,
+   "k": 0,
+   "crop": [
+    0.15,
+    0.03,
+    0.85,
+    0.5
+   ],
+   "titre": "Statue de Dionysos appuyé sur une figure féminine (le « Dionysos Hope »)",
+   "fx": 45,
+   "fy": 25
+  },
+  {
+   "id": "artemis",
+   "source": "met",
+   "oid": 254618,
+   "k": 0,
+   "crop": [
+    0.37,
+    0.14,
+    0.71,
+    0.5
+   ],
+   "titre": "Buste d’Artémis en bronze",
+   "fx": 50,
+   "fy": 35
+  },
+  {
+   "id": "sphinx",
+   "source": "met",
+   "oid": 248501,
+   "k": 0,
+   "crop": [
+    0.1,
+    0.06,
+    0.88,
+    0.56
+   ],
+   "titre": "Chapiteau et sphinx de marbre, sommet d’une stèle funéraire attique",
+   "fx": 62,
+   "fy": 25
+  },
+  {
+   "id": "poseidon",
+   "source": "met",
+   "oid": 254184,
+   "k": 0,
+   "crop": [
+    0.3,
+    0.34,
+    0.7,
+    0.8
+   ],
+   "titre": "Amphore de Nola à figures rouges : Poséidon et son trident",
+   "fx": 50,
+   "fy": 35
+  },
+  {
+   "id": "hephaistos",
+   "source": "met",
+   "oid": 248094,
+   "k": 0,
+   "crop": [
+    0.5,
+    0.26,
+    0.82,
+    0.68
+   ],
+   "titre": "Œnochoé à figures rouges : Héphaïstos ramené sur l’Olympe, sur son âne",
+   "fx": 55,
+   "fy": 40
+  },
+  {
+   "id": "demeter",
+   "source": "met",
+   "oid": 248899,
+   "k": 0,
+   "crop": [
+    0.0,
+    0.02,
+    0.42,
+    0.56
+   ],
+   "fond": "non",
+   "vig": 0.45,
+   "titre": "Le grand relief d’Éleusis (copie romaine) : Déméter",
+   "fx": 45,
+   "fy": 30
+  },
+  {
+   "id": "aphrodite",
+   "source": "met",
+   "oid": 253504,
+   "k": 0,
+   "crop": [
+    0.18,
+    0.02,
+    0.82,
+    0.62
+   ],
+   "titre": "Statuette d’Aphrodite en bronze",
+   "fx": 50,
+   "fy": 25
+  },
+  {
+   "id": "thesee",
+   "source": "met",
+   "oid": 244858,
+   "k": 0,
+   "crop": [
+    0.37,
+    0.33,
+    0.74,
+    0.72
+   ],
+   "titre": "Skyphos à figures rouges : Thésée s’élance contre le Minotaure",
+   "fx": 50,
+   "fy": 30
+  },
+  {
+   "id": "persee",
+   "source": "met",
+   "oid": 254523,
+   "k": 0,
+   "crop": [
+    0.24,
+    0.22,
+    0.8,
+    0.86
+   ],
+   "titre": "Péliké à figures rouges : Persée tranche la tête de Méduse, sous le regard d’Athéna",
+   "fx": 52,
+   "fy": 40
+  },
+  {
+   "id": "jason",
+   "source": "met",
+   "oid": 253427,
+   "k": 0,
+   "crop": [
+    0.24,
+    0.36,
+    0.64,
+    0.76
+   ],
+   "titre": "Cratère à colonnettes à figures rouges : Jason et Athéna",
+   "fx": 45,
+   "fy": 35
+  },
+  {
+   "id": "ulysse",
+   "source": "commons",
+   "fichier": "Head Odysseus MAR Sperlonga.jpg",
+   "musee": "Musée archéologique de Sperlonga (domaine public)",
+   "court": "Musée de Sperlonga",
+   "numero": "",
+   "date_fr": "1er siècle apr. J.-C.",
+   "crop": [
+    0.0,
+    0.0,
+    1.0,
+    1.0
+   ],
+   "fond": "non",
+   "vig": 0.3,
+   "titre": "Tête d’Ulysse du groupe de Polyphème, grotte de Tibère à Sperlonga",
+   "fx": 50,
+   "fy": 40
+  },
+  {
+   "id": "orphee",
+   "source": "met",
+   "oid": 251491,
+   "k": 0,
+   "crop": [
+    0.13,
+    0.13,
+    0.41,
+    0.57
+   ],
+   "titre": "Cratère en cloche à figures rouges : Orphée joue de la lyre parmi les Thraces",
+   "fx": 50,
+   "fy": 40
+  },
+  {
+   "id": "pegase",
+   "source": "met",
+   "oid": 247403,
+   "k": 0,
+   "crop": [
+    0.36,
+    0.44,
+    0.78,
+    0.66
+   ],
+   "titre": "Amphore à anse à figures rouges : Pégase",
+   "fx": 50,
+   "fy": 45
+  },
+  {
+   "id": "eros",
+   "source": "met",
+   "oid": 246683,
+   "k": 0,
+   "crop": "auto",
+   "titre": "Statuette de bronze : Éros court",
+   "fx": 55,
+   "fy": 40
+  },
+  {
+   "id": "meduse",
+   "source": "met",
+   "oid": 246742,
+   "k": 0,
+   "crop": "auto",
+   "titre": "Médaillon de terre cuite à la tête de Méduse",
+   "fx": 50,
+   "fy": 45
+  },
+  {
+   "id": "gorgones",
+   "source": "met",
+   "oid": 253581,
+   "k": 0,
+   "crop": "auto",
+   "titre": "Antéfixe peinte en tête de Gorgone (gorgonéion)",
+   "fx": 50,
+   "fy": 50
+  },
+  {
+   "id": "centaures",
+   "source": "met",
+   "oid": 249226,
+   "k": 0,
+   "crop": "auto",
+   "titre": "Statuette de centaure en bronze",
+   "fx": 50,
+   "fy": 40
+  },
+  {
+   "id": "satyres",
+   "source": "met",
+   "oid": 248900,
+   "k": 0,
+   "crop": "auto",
+   "titre": "Tête de satyre en marbre",
+   "fx": 50,
+   "fy": 45
+  },
+  {
+   "id": "sirenes",
+   "source": "met",
+   "oid": 256250,
+   "k": 0,
+   "crop": "auto",
+   "titre": "Statuette de sirène en bronze",
+   "fx": 50,
+   "fy": 35
+  },
+  {
+   "id": "griffons",
+   "source": "met",
+   "oid": 252572,
+   "k": 0,
+   "crop": "auto",
+   "titre": "Tête de griffon en terre cuite",
+   "fx": 50,
+   "fy": 45
+  },
+  {
+   "id": "pan",
+   "source": "met",
+   "oid": 256127,
+   "k": 0,
+   "crop": [
+    0.15,
+    0.0,
+    0.85,
+    0.75
+   ],
+   "titre": "Statue de Pan en marbre",
+   "fx": 50,
+   "fy": 25
+  },
+  {
+   "id": "tyche",
+   "source": "met",
+   "oid": 246414,
+   "k": 0,
+   "crop": "auto",
+   "titre": "Statuette de bronze de Tyché (la Fortune)",
+   "fx": 50,
+   "fy": 25
+  },
+  {
+   "id": "hecate",
+   "source": "met",
+   "oid": 255881,
+   "k": 0,
+   "crop": "auto",
+   "titre": "Hékataion de marbre : Hécate aux trois corps",
+   "fx": 50,
+   "fy": 25
+  },
+  {
+   "id": "asclepios",
+   "source": "met",
+   "oid": 250062,
+   "k": 0,
+   "crop": "auto",
+   "titre": "Tête d’une statuette d’Asclépios en marbre",
+   "fx": 50,
+   "fy": 45
+  },
+  {
+   "id": "lion-nemee",
+   "source": "met",
+   "oid": 248159,
+   "k": 0,
+   "crop": [
+    0.25,
+    0.05,
+    0.85,
+    0.44
+   ],
+   "titre": "Statuette : Héraclès étouffe le lion de Némée",
+   "fx": 50,
+   "fy": 40
+  },
+  {
+   "id": "S-labyrinthe",
+   "source": "met",
+   "oid": 248177,
+   "k": 0,
+   "crop": [
+    0.16,
+    0.1,
+    0.84,
+    0.6
+   ],
+   "format": "saison",
+   "titre": "Coupe à yeux à figures noires : Thésée tue le Minotaure",
+   "cartes": [
+    "S:Le Labyrinthe quantique"
+   ],
+   "fx": 50,
+   "fy": 30
+  },
+  {
+   "id": "S-odyssee",
+   "source": "met",
+   "oid": 253053,
+   "k": 0,
+   "crop": [
+    0.0,
+    0.05,
+    1.0,
+    0.6
+   ],
+   "format": "saison",
+   "fond": "non",
+   "titre": "Relief de Mélos : le retour d’Ulysse auprès de Pénélope",
+   "cartes": [
+    "S:L’Odyssée orbitale"
+   ],
+   "fx": 50,
+   "fy": 40
+  },
+  {
+   "id": "polypheme",
+   "source": "met",
+   "oid": 250946,
+   "k": 3,
+   "crop": [
+    0.62,
+    0.0,
+    1.0,
+    0.82
+   ],
+   "fond": "non",
+   "vig": 0.4,
+   "lo": 2,
+   "hi": 99.4,
+   "clarte": 70,
+   "gamma": 1.05,
+   "titre": "Peinture murale de la villa impériale de Boscotrecase : Polyphème, le Cyclope, sur son rocher",
+   "date_fr": "dernière décennie du 1er siècle av. J.-C.",
+   "fx": 50,
+   "fy": 30,
+   "lisse": 3
+  },
+  {
+   "id": "b-polypheme",
+   "source": "met",
+   "oid": 250946,
+   "k": 3,
+   "crop": [
+    0.0,
+    0.0,
+    1.0,
+    0.75
+   ],
+   "fond": "non",
+   "lo": 2,
+   "hi": 99.4,
+   "clarte": 35,
+   "gamma": 1.05,
+   "format": "large",
+   "cartes": [
+    "polypheme"
+   ],
+   "titre": "Peinture murale de la villa impériale de Boscotrecase : Polyphème et Galatée",
+   "date_fr": "dernière décennie du 1er siècle av. J.-C.",
+   "fx": 60,
+   "fy": 40,
+   "q": 60,
+   "lisse": 3
+  },
+  {
+   "id": "typhon",
+   "source": "commons",
+   "fichier": "Typhon Staatliche Antikensammlungen 596.jpg",
+   "musee": "Staatliche Antikensammlungen, Munich (photo : Bibi Saint-Pol, domaine public)",
+   "court": "Antikensammlungen de Munich",
+   "numero": "596",
+   "date_fr": "vers 540–530 av. J.-C.",
+   "crop": [
+    0.28,
+    0.0,
+    0.83,
+    1.0
+   ],
+   "fond": "non",
+   "vig": 0.45,
+   "titre": "Hydrie chalcidienne : Zeus foudroie Typhon (le monstre ailé aux jambes de serpents)",
+   "fx": 55,
+   "fy": 35
+  },
+  {
+   "id": "b-typhon",
+   "source": "commons",
+   "fichier": "Typhon Staatliche Antikensammlungen 596.jpg",
+   "musee": "Staatliche Antikensammlungen, Munich (photo : Bibi Saint-Pol, domaine public)",
+   "court": "Antikensammlungen de Munich",
+   "numero": "596",
+   "date_fr": "vers 540–530 av. J.-C.",
+   "crop": [
+    0.0,
+    0.1,
+    1.0,
+    0.82
+   ],
+   "fond": "non",
+   "format": "large",
+   "cartes": [
+    "typhon"
+   ],
+   "titre": "Hydrie chalcidienne : Zeus foudroie Typhon",
+   "fx": 50,
+   "fy": 40
+  },
+  {
+   "id": "chimere",
+   "source": "commons",
+   "fichier": "Lakonian Black-Figure Kylix; detached fragments.jpg",
+   "musee": "J. Paul Getty Museum, Los Angeles (Open Content, domaine public)",
+   "court": "Getty Museum",
+   "numero": "85.AE.121",
+   "date_fr": "vers 570–565 av. J.-C.",
+   "crop": [
+    0.25,
+    0.08,
+    0.82,
+    0.93
+   ],
+   "titre": "Coupe laconienne à figures noires : Bellérophon sur Pégase attaque la Chimère",
+   "fx": 50,
+   "fy": 60
+  },
+  {
+   "id": "b-chimere",
+   "source": "commons",
+   "fichier": "Lakonian Black-Figure Kylix; detached fragments.jpg",
+   "musee": "J. Paul Getty Museum, Los Angeles (Open Content, domaine public)",
+   "court": "Getty Museum",
+   "numero": "85.AE.121",
+   "date_fr": "vers 570–565 av. J.-C.",
+   "crop": [
+    0.06,
+    0.06,
+    0.96,
+    0.95
+   ],
+   "format": "large",
+   "cartes": [
+    "chimere"
+   ],
+   "titre": "Coupe laconienne à figures noires : Bellérophon sur Pégase attaque la Chimère",
+   "fx": 50,
+   "fy": 50
+  },
+  {
+   "id": "cerbere",
+   "source": "commons",
+   "fichier": "Herakles Kerberos Louvre F204.jpg",
+   "musee": "Musée du Louvre, Paris (photo : Jastrow, domaine public)",
+   "court": "Louvre",
+   "numero": "F 204",
+   "date_fr": "vers 520–510 av. J.-C.",
+   "crop": [
+    0.46,
+    0.22,
+    1.0,
+    1.0
+   ],
+   "fond": "non",
+   "vig": 0.75,
+   "titre": "Amphore du peintre d’Andokidès : Cerbère, le chien à deux têtes, devant Héraclès",
+   "fx": 50,
+   "fy": 35
+  },
+  {
+   "id": "hera",
+   "source": "commons",
+   "fichier": "Hera Campana Louvre Ma2283.jpg",
+   "musee": "Musée du Louvre, Paris (photo : Jastrow, domaine public)",
+   "court": "Louvre",
+   "numero": "Ma 2283",
+   "date_fr": "2e siècle apr. J.-C.",
+   "crop": [
+    0.2,
+    0.0,
+    0.85,
+    0.42
+   ],
+   "titre": "L’« Héra Campana », statue de marbre",
+   "fx": 50,
+   "fy": 30
+  },
+  {
+   "id": "hestia",
+   "source": "commons",
+   "fichier": "Hestia Giustiniani Torlonia Collection MT490.jpg",
+   "musee": "Collection Torlonia, Rome (domaine public)",
+   "court": "Collection Torlonia",
+   "numero": "MT 490",
+   "date_fr": "copie romaine d’un original grec du 5e siècle av. J.-C.",
+   "crop": [
+    0.18,
+    0.0,
+    0.82,
+    0.46
+   ],
+   "titre": "L’« Hestia Giustiniani », statue de marbre",
+   "fx": 50,
+   "fy": 30
+  },
+  {
+   "id": "penelope",
+   "source": "met",
+   "oid": 253053,
+   "k": 0,
+   "crop": [
+    0.3,
+    0.06,
+    0.78,
+    0.94
+   ],
+   "fond": "non",
+   "vig": 0.35,
+   "titre": "Relief de Mélos : Pénélope reconnaît Ulysse",
+   "fx": 45,
+   "fy": 35
+  },
+  {
+   "id": "geryon",
+   "source": "met",
+   "oid": 242138,
+   "k": 0,
+   "crop": "auto",
+   "titre": "Statuette chypriote de calcaire : Géryon aux trois corps",
+   "fx": 50,
+   "fy": 40
+  },
+  {
+   "id": "eos",
+   "source": "met",
+   "oid": 251934,
+   "k": 0,
+   "crop": [
+    0.22,
+    0.28,
+    0.78,
+    0.78
+   ],
+   "titre": "Amphore de Nola à figures rouges : Éos, l’Aurore ailée",
+   "fx": 50,
+   "fy": 40
+  },
+  {
+   "id": "caducee",
+   "source": "met",
+   "oid": 255934,
+   "k": 0,
+   "crop": "auto",
+   "titre": "Sommet de bronze d’un kérykeion, le bâton du héraut (le caducée)",
+   "fx": 50,
+   "fy": 30
+  },
+  {
+   "id": "foudre",
+   "source": "met",
+   "oid": 243725,
+   "k": 0,
+   "crop": "auto",
+   "titre": "Amulette de calcédoine en forme de foudre",
+   "fx": 50,
+   "fy": 50
+  },
+  {
+   "id": "delphes",
+   "source": "met",
+   "oid": 255068,
+   "k": 0,
+   "crop": "auto",
+   "titre": "Trépied de bronze, l’emblème de l’oracle d’Apollon à Delphes",
+   "fx": 50,
+   "fy": 30
+  },
+  {
+   "id": "persephone",
+   "source": "met",
+   "oid": 248899,
+   "k": 0,
+   "crop": [
+    0.58,
+    0.02,
+    1.0,
+    0.56
+   ],
+   "fond": "non",
+   "vig": 0.45,
+   "titre": "Le grand relief d’Éleusis (copie romaine) : Perséphone",
+   "fx": 50,
+   "fy": 30
+  },
+  {
+   "id": "nike",
+   "source": "met",
+   "oid": 247495,
+   "k": 0,
+   "crop": "auto",
+   "titre": "Statuette de terre cuite : Niké en vol",
+   "fx": 50,
+   "fy": 30
+  },
+  {
+   "id": "hydre",
+   "source": "commons",
+   "fichier": "Caeretan hydria by Eagle Painter, detail of Herakles - Getty Museum (83.AE.346).jpg",
+   "musee": "J. Paul Getty Museum, Los Angeles (Open Content, CC0)",
+   "court": "Getty Museum",
+   "numero": "83.AE.346",
+   "date_fr": "vers 525 av. J.-C.",
+   "crop": [
+    0.04,
+    0.24,
+    0.5,
+    0.76
+   ],
+   "vig": 0.55,
+   "titre": "Hydrie de Caeré, du peintre de l’Aigle : l’Hydre de Lerne et ses têtes de serpents",
+   "fx": 40,
+   "fy": 45
+  },
+  {
+   "id": "b-hydre",
+   "source": "commons",
+   "fichier": "Caeretan hydria by Eagle Painter, detail of Herakles - Getty Museum (83.AE.346).jpg",
+   "musee": "J. Paul Getty Museum, Los Angeles (Open Content, CC0)",
+   "court": "Getty Museum",
+   "numero": "83.AE.346",
+   "date_fr": "vers 525 av. J.-C.",
+   "crop": [
+    0.04,
+    0.22,
+    0.96,
+    0.78
+   ],
+   "format": "large",
+   "cartes": [
+    "hydre"
+   ],
+   "titre": "Hydrie de Caeré, du peintre de l’Aigle : Héraclès combat l’Hydre de Lerne",
+   "fx": 50,
+   "fy": 45
+  },
+  {
+   "id": "achille",
+   "source": "commons",
+   "fichier": "Achilles and Ajax playing dice, detail, Attic black-figured amphora, signed by Exekias as both painter and potter, 540-530 BC, inv. 16757 - Museo Gregoriano Etrusco - Vatican Museums - DSC01051.jpg",
+   "musee": "Musées du Vatican, Museo Gregoriano Etrusco (photo : Daderot, domaine public)",
+   "court": "Musées du Vatican",
+   "numero": "16757",
+   "date_fr": "540–530 av. J.-C.",
+   "crop": [
+    0.04,
+    0.02,
+    0.5,
+    0.98
+   ],
+   "fond": "non",
+   "vig": 0.75,
+   "titre": "Amphore d’Exékias : Achille (casqué) joue aux dés avec Ajax",
+   "fx": 45,
+   "fy": 35
+  },
+  {
+   "id": "ajax",
+   "source": "commons",
+   "fichier": "Achilles and Ajax playing dice, detail, Attic black-figured amphora, signed by Exekias as both painter and potter, 540-530 BC, inv. 16757 - Museo Gregoriano Etrusco - Vatican Museums - DSC01051.jpg",
+   "musee": "Musées du Vatican, Museo Gregoriano Etrusco (photo : Daderot, domaine public)",
+   "court": "Musées du Vatican",
+   "numero": "16757",
+   "date_fr": "540–530 av. J.-C.",
+   "crop": [
+    0.5,
+    0.02,
+    0.96,
+    0.98
+   ],
+   "fond": "non",
+   "vig": 0.75,
+   "titre": "Amphore d’Exékias : Ajax joue aux dés avec Achille",
+   "fx": 55,
+   "fy": 35
+  },
+  {
+   "id": "atlas",
+   "source": "commons",
+   "fichier": "Prometheus and Atlas, Laconian black-figure kylix, by the Arkesilas Painter, 560-550 BC, inv. 16592 - Museo Gregoriano Etrusco - Vatican Museums - DSC01069.jpg",
+   "musee": "Musées du Vatican, Museo Gregoriano Etrusco (photo : Daderot, domaine public)",
+   "court": "Musées du Vatican",
+   "numero": "16592",
+   "date_fr": "560–550 av. J.-C.",
+   "crop": [
+    0.1,
+    0.12,
+    0.5,
+    0.88
+   ],
+   "fond": "non",
+   "vig": 0.5,
+   "titre": "Coupe laconienne du peintre d’Arcésilas : Atlas porte le ciel",
+   "fx": 50,
+   "fy": 40
+  },
+  {
+   "id": "promethee",
+   "source": "commons",
+   "fichier": "Prometheus and Atlas, Laconian black-figure kylix, by the Arkesilas Painter, 560-550 BC, inv. 16592 - Museo Gregoriano Etrusco - Vatican Museums - DSC01069.jpg",
+   "musee": "Musées du Vatican, Museo Gregoriano Etrusco (photo : Daderot, domaine public)",
+   "court": "Musées du Vatican",
+   "numero": "16592",
+   "date_fr": "560–550 av. J.-C.",
+   "crop": [
+    0.46,
+    0.1,
+    0.9,
+    0.88
+   ],
+   "fond": "non",
+   "vig": 0.5,
+   "titre": "Coupe laconienne du peintre d’Arcésilas : Prométhée enchaîné, l’aigle de Zeus",
+   "fx": 50,
+   "fy": 40
+  },
+  {
+   "id": "laocoon",
+   "source": "commons",
+   "fichier": "Laocoon Pio-Clementino Inv1059-1064-1067 n3.jpg",
+   "musee": "Musées du Vatican, Museo Pio-Clementino (photo : Jastrow, domaine public)",
+   "court": "Musées du Vatican",
+   "numero": "1059, 1064, 1067",
+   "date_fr": "1er siècle av. J.-C. – 1er siècle apr. J.-C.",
+   "crop": [
+    0.0,
+    0.0,
+    1.0,
+    0.75
+   ],
+   "fond": "non",
+   "vig": 0.4,
+   "titre": "Le groupe du Laocoon, marbre",
+   "fx": 50,
+   "fy": 30
+  },
+  {
+   "id": "bellerophon",
+   "source": "commons",
+   "fichier": "Lakonian Black-Figure Kylix; detached fragments.jpg",
+   "musee": "J. Paul Getty Museum, Los Angeles (Open Content, domaine public)",
+   "court": "Getty Museum",
+   "numero": "85.AE.121",
+   "date_fr": "vers 570–565 av. J.-C.",
+   "crop": [
+    0.3,
+    0.06,
+    0.78,
+    0.6
+   ],
+   "titre": "Coupe laconienne à figures noires : Bellérophon sur Pégase",
+   "fx": 50,
+   "fy": 40
+  },
+  {
+   "id": "merssud",
+   "source": "met",
+   "oid": 396205,
+   "k": 0,
+   "crop": [
+    0.37,
+    0.19,
+    0.67,
+    0.69
+   ],
+   "fond": "non",
+   "vig": 0.6,
+   "titre": "William Hogarth, « The South Sea Scheme », gravure satirique sur la bulle des mers du Sud",
+   "fx": 50,
+   "fy": 32,
+   "q": 58,
+   "plat": 0.04,
+   "hi": 97,
+   "gamma": 1.4,
+   "plafond": 0.92,
+   "inv": true
+  },
+  {
+   "id": "voc",
+   "source": "met",
+   "oid": 49294,
+   "k": 0,
+   "crop": "auto",
+   "titre": "Assiette de porcelaine d’Arita au monogramme de la Compagnie néerlandaise des Indes orientales (VOC)",
+   "fx": 50,
+   "fy": 50
+  },
+  {
+   "id": "livermore",
+   "source": "commons",
+   "fichier": "Jesse Livermore (c. 1923).jpg",
+   "musee": "Wikimedia Commons : photographie de presse, vers 1923 (domaine public)",
+   "court": "Wikimedia Commons",
+   "numero": "",
+   "date_fr": "vers 1923",
+   "crop": [
+    0.05,
+    0.02,
+    0.95,
+    0.75
+   ],
+   "fond": "non",
+   "vig": 0.4,
+   "titre": "Jesse Livermore, photographie d’archives",
+   "fx": 50,
+   "fy": 35
+  },
+  {
+   "id": "jeudinoir",
+   "source": "commons",
+   "fichier": "Crowd outside nyse.jpg",
+   "musee": "Wikimedia Commons : photographie d’archives, octobre 1929 (domaine public)",
+   "court": "Wikimedia Commons",
+   "numero": "",
+   "date_fr": "octobre 1929",
+   "crop": [
+    0.0,
+    0.0,
+    1.0,
+    1.0
+   ],
+   "fond": "non",
+   "vig": 0.35,
+   "titre": "La foule devant la Bourse de New York pendant le krach d’octobre 1929, photographie d’archives",
+   "fx": 50,
+   "fy": 40
+  },
+  {
+   "id": "tulipes",
+   "source": "commons",
+   "fichier": "Semper Augustus Tulip 17th century.jpg",
+   "musee": "Wikimedia Commons : aquarelle anonyme du 17e siècle (domaine public)",
+   "court": "Wikimedia Commons",
+   "numero": "",
+   "date_fr": "17e siècle",
+   "crop": [
+    0.1,
+    0.03,
+    0.88,
+    0.9
+   ],
+   "titre": "La tulipe « Semper Augustus », aquarelle du 17e siècle",
+   "fx": 50,
+   "fy": 30,
+   "tol": 0.08,
+   "sat": 0.2
+  },
+  {
+   "id": "ares",
+   "source": "met",
+   "oid": 250709,
+   "k": 1,
+   "crop": "auto",
+   "marge": 0.06,
+   "titre": "Tête de Mars, l’Arès des Romains : fragment de relief en marbre",
+   "fx": 50,
+   "fy": 45
+  },
+  {
+   "id": "rhea",
+   "source": "met",
+   "oid": 247308,
+   "k": 0,
+   "crop": [
+    0.265,
+    0.33,
+    0.495,
+    0.72
+   ],
+   "titre": "Péliké à figures rouges : Rhéa tend à Cronos la pierre emmaillotée",
+   "fx": 50,
+   "fy": 15
+  },
+  {
+   "id": "cronos",
+   "source": "met",
+   "oid": 247308,
+   "k": 0,
+   "crop": [
+    0.475,
+    0.33,
+    0.705,
+    0.72
+   ],
+   "titre": "Péliké à figures rouges : Cronos reçoit de Rhéa la pierre emmaillotée",
+   "fx": 50,
+   "fy": 15
+  },
+  {
+   "id": "selene",
+   "source": "met",
+   "oid": 254590,
+   "k": 1,
+   "crop": [
+    0.1,
+    0.02,
+    0.5,
+    0.98
+   ],
+   "fond": "non",
+   "vig": 0.5,
+   "titre": "Sarcophage de marbre : Séléné descend de son char vers Endymion endormi",
+   "fx": 45,
+   "fy": 30
+  },
+  {
+   "id": "triton",
+   "source": "met",
+   "oid": 247587,
+   "k": 0,
+   "crop": [
+    0.15,
+    0.15,
+    0.62,
+    0.78
+   ],
+   "titre": "Camée de sardonyx : une Néréide portée par Triton",
+   "fx": 40,
+   "fy": 40
+  },
+  {
+   "id": "muses",
+   "source": "met",
+   "oid": 248205,
+   "k": 0,
+   "crop": [
+    0.495,
+    0.285,
+    0.66,
+    0.725
+   ],
+   "fond": "non",
+   "vig": 0.45,
+   "titre": "Sarcophage du concours des Muses et des Sirènes : deux des Muses et leurs lyres",
+   "fx": 45,
+   "fy": 20,
+   "date_fr": "troisième quart du 3e siècle apr. J.-C."
+  },
+  {
+   "id": "charites",
+   "source": "met",
+   "oid": 255880,
+   "k": 0,
+   "crop": [
+    0.27,
+    0.1,
+    0.75,
+    0.93
+   ],
+   "titre": "Miroir de bronze doré : les trois Charites (les Grâces)",
+   "fx": 50,
+   "fy": 25,
+   "q": 60
+  },
+  {
+   "id": "leto",
+   "source": "met",
+   "oid": 251523,
+   "k": 0,
+   "crop": [
+    0.215,
+    0.3,
+    0.4,
+    0.69
+   ],
+   "titre": "Cratère en cloche à figures rouges : Léto, son nom inscrit, auprès d’Apollon",
+   "fx": 50,
+   "fy": 20
+  },
+  {
+   "id": "helios",
+   "source": "met",
+   "oid": 254196,
+   "k": 1,
+   "crop": [
+    0.33,
+    0.37,
+    0.62,
+    0.66
+   ],
+   "fond": "non",
+   "vig": 0.85,
+   "titre": "Lécythe à figures noires sur fond blanc : Hélios se lève sur son quadrige, son nom écrit autour du soleil",
+   "fx": 50,
+   "fy": 45,
+   "inv": true,
+   "plat": 0.12,
+   "hi": 97,
+   "gamma": 1.15
+  },
+  {
+   "id": "nyx",
+   "source": "met",
+   "oid": 254196,
+   "k": 4,
+   "crop": [
+    0.44,
+    0.0,
+    0.64,
+    0.72
+   ],
+   "fond": "non",
+   "vig": 0.7,
+   "titre": "Lécythe à figures noires sur fond blanc : Nyx, la Nuit, s’éloigne sur son char quand le Soleil se lève",
+   "fx": 50,
+   "fy": 15,
+   "inv": true,
+   "plat": 0.12,
+   "hi": 97,
+   "gamma": 1.15
+  },
+  {
+   "id": "hemera",
+   "source": "met",
+   "oid": 649972,
+   "k": 0,
+   "crop": [
+    0.22,
+    0.16,
+    0.78,
+    0.86
+   ],
+   "fond": "non",
+   "vig": 0.45,
+   "gamma": 0.85,
+   "titre": "Eau-forte de William Young Ottley : la Nuit et ses enfants, l’Éther et le Jour (Héméra), d’après la Théogonie d’Hésiode",
+   "fx": 50,
+   "fy": 30,
+   "date_fr": "1803–1828",
+   "cartes": [
+    "hemera",
+    "ether"
+   ],
+   "q": 60,
+   "plat": 0.04,
+   "lo": 1,
+   "hi": 96,
+   "inv": true,
+   "s": 0.15
+  },
+  {
+   "id": "panique1907",
+   "source": "commons",
+   "fichier": "1907 Panic.png",
+   "musee": "New York Public Library, via Wikimedia Commons : photographie d’archives, octobre 1907 (domaine public)",
+   "court": "Wikimedia Commons",
+   "numero": "",
+   "date_fr": "octobre 1907",
+   "crop": [
+    0.035,
+    0.0,
+    0.965,
+    1.0
+   ],
+   "fond": "non",
+   "vig": 0.35,
+   "titre": "La foule à Wall Street pendant la panique bancaire d’octobre 1907, photographie d’archives",
+   "fx": 50,
+   "fy": 40
+  },
+  {
+   "id": "mardinoir",
+   "source": "commons",
+   "fichier": "Crowds gathering outside New York Stock Exchange (4).jpg",
+   "musee": "Wikimedia Commons : photographie de presse (Associated Press), fin octobre 1929 (domaine public)",
+   "court": "Wikimedia Commons",
+   "numero": "",
+   "date_fr": "fin octobre 1929",
+   "crop": [
+    0.18,
+    0.1,
+    0.66,
+    0.95
+   ],
+   "fond": "non",
+   "vig": 0.35,
+   "titre": "La foule à Wall Street après le krach de la fin d’octobre 1929, photographie de presse",
+   "fx": 50,
+   "fy": 40
+  },
+  {
+   "id": "panique1873",
+   "source": "commons",
+   "fichier": "Scenes in Wall Street during the panic. Jay Cooke & Company's office LCCN90707110.jpg",
+   "musee": "Library of Congress, via Wikimedia Commons : gravure sur bois, 1873 (domaine public)",
+   "court": "Wikimedia Commons",
+   "numero": "LCCN 90707110",
+   "date_fr": "1873",
+   "crop": [
+    0.0,
+    0.06,
+    1.0,
+    1.0
+   ],
+   "fond": "non",
+   "vig": 0.75,
+   "titre": "Wall Street pendant la panique de 1873 : devant les bureaux de Jay Cooke & Company, gravure sur bois",
+   "fx": 50,
+   "fy": 40,
+   "clarte": 60,
+   "s": 0.25,
+   "plat": 0.03,
+   "lo": 34,
+   "hi": 97,
+   "gamma": 2.2,
+   "plafond": 0.8
+  },
+  {
+   "id": "law",
+   "source": "commons",
+   "fichier": "Rue Quincampoix En l'année 1720, G.13190.jpg",
+   "musee": "Paris Musées (musée Carnavalet), via Wikimedia Commons : estampe (CC0)",
+   "court": "Wikimedia Commons",
+   "numero": "G.13190",
+   "date_fr": "vers 1720",
+   "crop": [
+    0.275,
+    0.1,
+    0.725,
+    0.96
+   ],
+   "fond": "non",
+   "vig": 0.75,
+   "titre": "La rue Quincampoix en 1720, où s’échangeaient les actions du système de Law, estampe",
+   "fx": 50,
+   "fy": 45,
+   "q": 50,
+   "nettete": 30,
+   "plat": 0.03,
+   "lo": 38,
+   "hi": 97,
+   "gamma": 2.3,
+   "s": 0.25,
+   "plafond": 0.78
+  },
+  {
+   "id": "petrole1973",
+   "source": "commons",
+   "fichier": "OUT OF GASOLINE SIGNS WERE INCREASINGLY EVIDENT IN OREGON DURING THE MONTH OF OCTOBER, 1973. STATIONS SUCH AS THIS... - NARA - 555412.jpg",
+   "musee": "National Archives des États-Unis (Documerica), via Wikimedia Commons : photographie de David Falconer, octobre 1973 (domaine public)",
+   "court": "Wikimedia Commons",
+   "numero": "NARA 555412",
+   "date_fr": "octobre 1973",
+   "crop": [
+    0.0,
+    0.0,
+    1.0,
+    1.0
+   ],
+   "fond": "non",
+   "vig": 0.5,
+   "titre": "« Plus d’essence » : une station-service de l’Oregon pendant la pénurie d’octobre 1973, photographie de David Falconer",
+   "fx": 50,
+   "fy": 45,
+   "gamma": 1.2,
+   "plafond": 0.85
+  },
+  {
+   "id": "blackfriday1869",
+   "source": "commons",
+   "fichier": "New York Gold Room bulletin board on Black Friday, Sept. 24, 1869 LCCN2006685436.jpg",
+   "musee": "Library of Congress, via Wikimedia Commons : photographie, 24 septembre 1869 (domaine public)",
+   "court": "Wikimedia Commons",
+   "numero": "LCCN 2006685436",
+   "date_fr": "24 septembre 1869",
+   "crop": [
+    0.06,
+    0.0,
+    0.68,
+    0.92
+   ],
+   "fond": "non",
+   "vig": 0.3,
+   "titre": "Le tableau des cours de la salle de l’or de New York le jour du vendredi noir, 24 septembre 1869, photographie",
+   "fx": 50,
+   "fy": 45
+  },
+  {
+   "id": "jpmorgan",
+   "source": "commons",
+   "fichier": "John Pierpont Morgan, half-length portrait, seated, facing slightly right LCCN93516912.jpg",
+   "musee": "Library of Congress, via Wikimedia Commons : photographie d’Edward Steichen, 1903 (domaine public)",
+   "court": "Wikimedia Commons",
+   "numero": "LCCN 93516912",
+   "date_fr": "1903",
+   "crop": [
+    0.11,
+    0.045,
+    0.694,
+    0.675
+   ],
+   "fond": "non",
+   "vig": 0.55,
+   "gamma": 0.85,
+   "clarte": 50,
+   "titre": "John Pierpont Morgan, portrait photographique d’Edward Steichen, 1903",
+   "fx": 50,
+   "fy": 30,
+   "lo": 6
+  },
+  {
+   "id": "keynes",
+   "source": "commons",
+   "fichier": "John Maynard Keynes 1929.jpg",
+   "musee": "Wikimedia Commons : photographie, 1929 (domaine public)",
+   "court": "Wikimedia Commons",
+   "numero": "",
+   "date_fr": "1929",
+   "crop": [
+    0.31,
+    0.0,
+    0.89,
+    1.0
+   ],
+   "fond": "non",
+   "vig": 0.35,
+   "titre": "John Maynard Keynes, photographie, 1929",
+   "fx": 44,
+   "fy": 27
+  },
+  {
+   "id": "volcker",
+   "source": "commons",
+   "fichier": "President Ronald Reagan Paul Volcker Meeting to Discuss Monetary Policy with Paul Volker in Oval Office - DPLA - e04117f4897610a724c267cdf855ce73.jpg",
+   "musee": "Ronald Reagan Presidential Library (National Archives), via Wikimedia Commons : photographie de la Maison-Blanche, 14 décembre 1981 (domaine public)",
+   "court": "Wikimedia Commons",
+   "numero": "",
+   "date_fr": "14 décembre 1981",
+   "crop": [
+    0.46,
+    0.12,
+    0.83,
+    0.87
+   ],
+   "fond": "non",
+   "vig": 0.35,
+   "titre": "Paul Volcker, président de la Fed, dans le Bureau ovale, photographie de la Maison-Blanche, 14 décembre 1981",
+   "fx": 46,
+   "fy": 25
+  },
+  {
+   "id": "graham",
+   "source": "commons",
+   "fichier": "Benjamin Graham (1894-1976) portrait on 23 March 1950.jpg",
+   "musee": "Wikimedia Commons : photographie, 23 mars 1950 (domaine public)",
+   "court": "Wikimedia Commons",
+   "numero": "",
+   "date_fr": "23 mars 1950",
+   "crop": [
+    0.06,
+    0.0,
+    0.99,
+    1.0
+   ],
+   "fond": "non",
+   "vig": 0.35,
+   "titre": "Benjamin Graham, portrait photographique, 1950",
+   "fx": 48,
+   "fy": 22
+  },
+  {
+   "id": "siebert",
+   "source": "commons",
+   "fichier": "Muriel Siebert advertisement.jpg",
+   "musee": "Wikimedia Commons : publicité de Muriel Siebert & Co., années 1970 (domaine public)",
+   "court": "Wikimedia Commons",
+   "numero": "",
+   "date_fr": "années 1970",
+   "crop": [
+    0.54,
+    0.47,
+    1.0,
+    0.95
+   ],
+   "fond": "non",
+   "vig": 0.85,
+   "titre": "Muriel Siebert dans une publicité de sa maison de courtage, années 1970",
+   "fx": 38,
+   "fy": 25,
+   "lo": 8,
+   "gamma": 1.25,
+   "s": 0.18
+  },
+  {
+   "id": "cbot",
+   "source": "commons",
+   "fichier": "In the wheat pit of the Board of Trade of the city of Chicago LCCN2013646364.jpg",
+   "musee": "Library of Congress, via Wikimedia Commons : photographie, 1920 (domaine public)",
+   "court": "Wikimedia Commons",
+   "numero": "LCCN 2013646364",
+   "date_fr": "1920",
+   "crop": [
+    0.2,
+    0.0,
+    0.8,
+    1.0
+   ],
+   "fond": "non",
+   "vig": 0.35,
+   "titre": "La corbeille du blé du Chicago Board of Trade, photographie, 1920",
+   "fx": 50,
+   "fy": 45
+  },
+  {
+   "id": "brettonwoods",
+   "source": "commons",
+   "fichier": "Morgenthau Bretton Woods opening 1944.jpg",
+   "musee": "Wikimedia Commons : photographie, juillet 1944 (domaine public)",
+   "court": "Wikimedia Commons",
+   "numero": "",
+   "date_fr": "juillet 1944",
+   "crop": [
+    0.2,
+    0.0,
+    0.8,
+    1.0
+   ],
+   "fond": "non",
+   "vig": 0.35,
+   "titre": "Henry Morgenthau prononce le discours d’ouverture de la conférence de Bretton Woods, photographie, juillet 1944",
+   "fx": 50,
+   "fy": 45
+  },
+  {
+   "id": "fed1913",
+   "source": "commons",
+   "fichier": "Fed Reserve.JPG",
+   "musee": "Wikimedia Commons : coupure de presse, 24 décembre 1913 (domaine public)",
+   "court": "Wikimedia Commons",
+   "numero": "",
+   "date_fr": "24 décembre 1913",
+   "crop": [
+    0.0,
+    0.0,
+    1.0,
+    0.75
+   ],
+   "fond": "non",
+   "vig": 0.5,
+   "titre": "« President’s signature enacts currency law » : la signature du Federal Reserve Act à la une d’un journal du 24 décembre 1913",
+   "fx": 50,
+   "fy": 40,
+   "inv": true,
+   "plat": 0.04,
+   "hi": 92,
+   "gamma": 1.2,
+   "positif": [
+    [
+     0.03,
+     0.44,
+     0.47,
+     0.85
+    ]
+   ],
+   "positif_gamma": 1.6
+  },
+  {
+   "id": "wsj1889",
+   "source": "commons",
+   "fichier": "The Wall Street Journal first issue.jpg",
+   "musee": "Wikimedia Commons : la une du premier numéro, 8 juillet 1889 (domaine public)",
+   "court": "Wikimedia Commons",
+   "numero": "",
+   "date_fr": "8 juillet 1889",
+   "crop": [
+    0.0,
+    0.0,
+    1.0,
+    1.0
+   ],
+   "fond": "non",
+   "vig": 0.45,
+   "titre": "La une du premier numéro du Wall Street Journal, 8 juillet 1889",
+   "fx": 50,
+   "fy": 30,
+   "inv": true,
+   "plat": 0.04,
+   "hi": 90,
+   "gamma": 1.1
+  },
+  {
+   "id": "buttonwood",
+   "source": "commons",
+   "fichier": "1792 Buttonwood Agreement.jpg",
+   "musee": "Wikimedia Commons : l’acte manuscrit du 17 mai 1792 (domaine public)",
+   "court": "Wikimedia Commons",
+   "numero": "",
+   "date_fr": "17 mai 1792",
+   "crop": [
+    0.03,
+    0.02,
+    0.97,
+    0.98
+   ],
+   "fond": "non",
+   "inv": true,
+   "plat": 0.04,
+   "hi": 92,
+   "gamma": 1.1,
+   "vig": 0.4,
+   "titre": "L’accord de Buttonwood : le texte et les signatures des vingt-quatre courtiers de New York",
+   "fx": 50,
+   "fy": 30
+  },
+  {
+   "id": "green",
+   "source": "commons",
+   "fichier": "Hetty Howland Robinson Green, 1835-1916, half-length portrait, seated LCCN2005685231.jpg",
+   "musee": "Library of Congress, via Wikimedia Commons : photographie de Hollinger & Rockey, 1897 (domaine public)",
+   "court": "Wikimedia Commons",
+   "numero": "LCCN 2005685231",
+   "date_fr": "1897",
+   "crop": [
+    0.12,
+    0.11,
+    0.84,
+    0.72
+   ],
+   "fond": "non",
+   "vig": 0.3,
+   "titre": "Hetty Green, portrait photographique, 1897",
+   "fx": 50,
+   "fy": 26,
+   "gamma": 0.9
+  },
+  {
+   "id": "toison",
+   "source": "met",
+   "oid": 248690,
+   "k": 0,
+   "crop": [
+    0.13,
+    0.0,
+    0.87,
+    0.985
+   ],
+   "tol": 0.12,
+   "sat": 0.2,
+   "titre": "Relief de Mélos en terre cuite : Phrixos sur le bélier à la toison d’or",
+   "fx": 55,
+   "fy": 45
+  },
+  {
+   "id": "sanglier",
+   "source": "met",
+   "oid": 248739,
+   "k": 0,
+   "crop": "auto",
+   "titre": "Relief de marbre : Héraclès porte le sanglier d’Érymanthe",
+   "date_fr": "27 av. J.-C. – 68 apr. J.-C.",
+   "fx": 50,
+   "fy": 25
+  },
+  {
+   "id": "taureau-crete",
+   "source": "met",
+   "oid": 254364,
+   "k": 0,
+   "crop": [
+    0.3,
+    0.26,
+    0.66,
+    0.74
+   ],
+   "vig": 0.5,
+   "titre": "Amphore à col à figures noires : Héraclès et le taureau",
+   "fx": 50,
+   "fy": 45
+  },
+  {
+   "id": "python",
+   "source": "met",
+   "oid": 195442,
+   "k": 0,
+   "crop": "auto",
+   "titre": "Plaquette de bronze italienne : Apollon vainqueur du serpent Python",
+   "fx": 50,
+   "fy": 45
+  },
+  {
+   "id": "juments",
+   "source": "met",
+   "oid": 463705,
+   "k": 0,
+   "crop": "auto",
+   "tol": 0.1,
+   "titre": "Pion de jeu en ivoire d’éléphant : Héraclès jette Diomède à ses juments mangeuses d’hommes",
+   "fx": 55,
+   "fy": 40
+  },
+  {
+   "id": "biche",
+   "source": "met",
+   "oid": 428687,
+   "k": 0,
+   "crop": [
+    0.22,
+    0.17,
+    0.95,
+    0.8
+   ],
+   "fond": "non",
+   "vig": 0.6,
+   "gamma": 1.4,
+   "q": 58,
+   "titre": "Heinrich Aldegrever, « Héraclès et la biche », gravure de la suite des Travaux d’Héraclès",
+   "fx": 58,
+   "fy": 30,
+   "plat": 0.04,
+   "hi": 97,
+   "plafond": 0.92,
+   "inv": true
+  },
+  {
+   "id": "sanglier-calydon",
+   "source": "met",
+   "oid": 460471,
+   "k": 0,
+   "crop": "auto",
+   "tol": 0.12,
+   "titre": "Plaquette de bronze italienne du Pseudo-Melioli : Méléagre chasse le sanglier",
+   "date_fr": "modèle du début du 16e siècle",
+   "fx": 55,
+   "fy": 55
+  },
+  {
+   "id": "stymphale",
+   "source": "commons",
+   "fichier": "Herakles Stymphalian BM B163.jpg",
+   "musee": "British Museum, Londres (photo : Jastrow, domaine public)",
+   "court": "British Museum",
+   "numero": "1843,1103.40 (B 163)",
+   "date_fr": "vers 540 av. J.-C.",
+   "crop": [
+    0.1,
+    0.02,
+    0.74,
+    1.0
+   ],
+   "fond": "non",
+   "vig": 0.45,
+   "titre": "Amphore attique à figures noires : Héraclès abat à la fronde les oiseaux du lac Stymphale",
+   "fx": 50,
+   "fy": 40
+  },
+  {
+   "id": "ladon",
+   "source": "met",
+   "oid": 251467,
+   "k": 0,
+   "crop": [
+    0.45,
+    0.33,
+    0.67,
+    0.68
+   ],
+   "vig": 0.4,
+   "titre": "Hydrie du peintre des Hespérides : le serpent enroulé autour de l’arbre aux pommes d’or",
+   "fx": 50,
+   "fy": 40
+  },
+  {
+   "id": "hesperides",
+   "source": "met",
+   "oid": 251467,
+   "k": 0,
+   "crop": [
+    0.22,
+    0.3,
+    0.8,
+    0.72
+   ],
+   "vig": 0.3,
+   "titre": "Hydrie du peintre des Hespérides : Héraclès au jardin des Hespérides, l’arbre aux pommes d’or et son serpent",
+   "fx": 50,
+   "fy": 45
+  },
+  {
+   "id": "dragon-colchide",
+   "source": "met",
+   "oid": 382911,
+   "k": 0,
+   "crop": [
+    0.38,
+    0.18,
+    0.68,
+    0.75
+   ],
+   "fond": "non",
+   "vig": 0.35,
+   "titre": "J. M. W. Turner, « Jason », planche du Liber Studiorum : Jason s’avance vers le dragon",
+   "date_fr": "1807",
+   "fx": 45,
+   "fy": 40,
+   "q": 62
+  },
+  {
+   "id": "casque-hades",
+   "source": "met",
+   "oid": 256133,
+   "k": 0,
+   "crop": "auto",
+   "titre": "Casque corinthien en bronze",
+   "fx": 50,
+   "fy": 45
+  },
+  {
+   "id": "lyre",
+   "source": "met",
+   "oid": 254795,
+   "k": 0,
+   "crop": [
+    0.36,
+    0.3,
+    0.66,
+    0.7
+   ],
+   "vig": 0.4,
+   "titre": "Lécythe à figures rouges du peintre de Nikon : Apollon et sa lyre",
+   "fx": 55,
+   "fy": 35
+  },
+  {
+   "id": "corne",
+   "source": "met",
+   "oid": 253074,
+   "k": 1,
+   "crop": "auto",
+   "titre": "Octodrachme d’or de Ptolémée II : la double corne d’abondance",
+   "fx": 50,
+   "fy": 45
+  },
+  {
+   "id": "trident",
+   "source": "met",
+   "oid": 255258,
+   "k": 1,
+   "crop": "auto",
+   "titre": "Tétradrachme d’argent de Démétrios Poliorcète : Poséidon appuyé sur son trident",
+   "fx": 50,
+   "fy": 40
+  },
+  {
+   "id": "anneau-gyges",
+   "source": "met",
+   "oid": 246046,
+   "k": 0,
+   "crop": "auto",
+   "tol": 0.12,
+   "titre": "Bague en or grecque",
+   "fx": 50,
+   "fy": 50
+  },
+  {
+   "id": "pomme-discorde",
+   "source": "met",
+   "oid": 207607,
+   "k": 0,
+   "crop": "auto",
+   "titre": "Plaquette de bronze du Maître IO. F. F. : le Jugement de Pâris, la pomme tendue aux trois déesses",
+   "fx": 35,
+   "fy": 50
+  },
+  {
+   "id": "cheval-troie",
+   "source": "commons",
+   "fichier": "Mykonos Pithos 2240 (Trojan Horse detail).jpg",
+   "musee": "Musée archéologique de Mykonos (photo : AbelDionis, CC0)",
+   "court": "Musée de Mykonos",
+   "numero": "2240",
+   "date_fr": "vers 670 av. J.-C.",
+   "crop": [
+    0.29,
+    0.02,
+    0.96,
+    0.98
+   ],
+   "fond": "non",
+   "vig": 0.45,
+   "titre": "Le pithos de Mykonos, jarre à reliefs : le cheval de Troie sur ses roues, des guerriers à ses fenêtres",
+   "fx": 60,
+   "fy": 40
+  },
+  {
+   "id": "ailes",
+   "source": "met",
+   "oid": 371214,
+   "k": 0,
+   "crop": [
+    0.28,
+    0.08,
+    0.78,
+    0.92
+   ],
+   "fond": "non",
+   "vig": 0.7,
+   "gamma": 1.25,
+   "titre": "Franz Xaver Wagenschön, « Dédale façonne en cire les ailes d’Icare », dessin",
+   "fx": 58,
+   "fy": 40,
+   "lo": 62,
+   "hi": 99.5,
+   "s": 0.15,
+   "plafond": 0.92
+  },
+  {
+   "id": "outre",
+   "source": "met",
+   "oid": 818319,
+   "k": 0,
+   "crop": [
+    0.11,
+    0.36,
+    0.89,
+    0.86
+   ],
+   "fond": "non",
+   "vig": 0.95,
+   "gamma": 1.3,
+   "lo": 62,
+   "hi": 99.5,
+   "q": 55,
+   "titre": "Bartolomeo Crivellari d’après Pellegrino Tibaldi : les compagnons d’Ulysse emportent l’outre où Éole a enfermé les vents",
+   "date_fr": "1756",
+   "fx": 45,
+   "fy": 50,
+   "s": 0.15,
+   "plafond": 0.92
+  },
+  {
+   "id": "labyrinthe",
+   "source": "met",
+   "oid": 247159,
+   "k": 1,
+   "crop": "auto",
+   "tol": 0.15,
+   "titre": "Pièce d’argent de Cnossos : le Labyrinthe, et le nom de la cité, « ΚΝΩΣΙΩΝ »",
+   "fx": 50,
+   "fy": 45
+  },
+  {
+   "id": "cnossos",
+   "source": "met",
+   "oid": 253597,
+   "k": 0,
+   "crop": "auto",
+   "tol": 0.13,
+   "sat": 0.2,
+   "titre": "Double hache minoenne en bronze (labrys), le symbole sacré de la Crète de Minos",
+   "fx": 50,
+   "fy": 30
+  },
+  {
+   "id": "eleusis",
+   "source": "met",
+   "oid": 248899,
+   "k": 0,
+   "crop": [
+    0.3,
+    0.02,
+    0.7,
+    0.56
+   ],
+   "fond": "non",
+   "vig": 0.45,
+   "titre": "Le grand relief d’Éleusis (copie romaine) : Triptolème entre Déméter et Perséphone",
+   "fx": 50,
+   "fy": 30,
+   "q": 64
+  },
+  {
+   "id": "epidaure",
+   "source": "met",
+   "oid": 248468,
+   "k": 0,
+   "crop": "auto",
+   "titre": "Fragment de marbre sculpté de la tholos du sanctuaire d’Asclépios à Épidaure",
+   "fx": 50,
+   "fy": 50
+  },
+  {
+   "id": "styx",
+   "source": "commons",
+   "fichier": "Crossing the River Styx.jpg",
+   "musee": "Musée du Prado, Madrid (domaine public)",
+   "court": "Musée du Prado",
+   "numero": "P001616",
+   "date_fr": "vers 1520–1524",
+   "crop": [
+    0.27,
+    0.0,
+    0.73,
+    1.0
+   ],
+   "fond": "non",
+   "vig": 0.35,
+   "titre": "Joachim Patinir, « Charon traversant le Styx », huile sur bois",
+   "fx": 50,
+   "fy": 60
+  },
+  {
+   "id": "enfers",
+   "source": "commons",
+   "fichier": "Crossing the River Styx.jpg",
+   "musee": "Musée du Prado, Madrid (domaine public)",
+   "court": "Musée du Prado",
+   "numero": "P001616",
+   "date_fr": "vers 1520–1524",
+   "crop": [
+    0.54,
+    0.0,
+    1.0,
+    1.0
+   ],
+   "fond": "non",
+   "vig": 0.35,
+   "titre": "Joachim Patinir, « Charon traversant le Styx » : la rive des Enfers et sa porte",
+   "fx": 60,
+   "fy": 50
+  },
+  {
+   "id": "atlantide",
+   "source": "commons",
+   "fichier": "Atlantis Kircher Mundus subterraneus 1678.jpg",
+   "musee": "Wikimedia Commons : gravure du « Mundus subterraneus » d’Athanasius Kircher, édition de 1678 (domaine public)",
+   "court": "Wikimedia Commons",
+   "numero": "",
+   "date_fr": "1678",
+   "crop": [
+    0.28,
+    0.02,
+    0.78,
+    0.98
+   ],
+   "fond": "non",
+   "vig": 0.6,
+   "gamma": 1.15,
+   "titre": "Athanasius Kircher, « Situs Insulae Atlantidis », la carte de l’Atlantide d’après Platon (le sud en haut)",
+   "fx": 50,
+   "fy": 50,
+   "inv": true,
+   "plat": 0.03,
+   "hi": 92
+  },
+  {
+   "id": "acropole",
+   "source": "met",
+   "oid": 10482,
+   "k": 0,
+   "crop": [
+    0.24,
+    0.1,
+    0.64,
+    0.75
+   ],
+   "fond": "non",
+   "vig": 0.3,
+   "lo": 2,
+   "hi": 99.5,
+   "titre": "Frederic Edwin Church, « Le Parthénon », huile sur toile",
+   "fx": 50,
+   "fy": 35
+  },
+  {
+   "id": "mycenes",
+   "source": "met",
+   "oid": 912406,
+   "k": 2,
+   "crop": [
+    0.26,
+    0.05,
+    0.72,
+    0.92
+   ],
+   "fond": "non",
+   "vig": 0.65,
+   "titre": "La porte des Lions de Mycènes, gravure du « Mycènes » d’Heinrich Schliemann",
+   "fx": 50,
+   "fy": 35,
+   "lo": 30,
+   "hi": 99.5,
+   "gamma": 1.5,
+   "s": 0.2,
+   "plafond": 0.95,
+   "lisse": 3,
+   "clarte": 60
+  },
+  {
+   "id": "colonnes",
+   "source": "met",
+   "oid": 263841,
+   "k": 0,
+   "crop": [
+    0.05,
+    0.25,
+    0.55,
+    0.85
+   ],
+   "fond": "non",
+   "vig": 0.6,
+   "titre": "Le rocher de Gibraltar, l’une des Colonnes d’Héraclès, photographie",
+   "date_fr": "années 1880–1890",
+   "fx": 50,
+   "fy": 50,
+   "lo": 25,
+   "hi": 99.5,
+   "gamma": 1.6,
+   "s": 0.2,
+   "haut": [
+    0.85,
+    0.45
+   ]
+  },
+  {
+   "id": "olympe",
+   "source": "met",
+   "oid": 355390,
+   "k": 0,
+   "crop": [
+    0.43,
+    0.02,
+    0.77,
+    0.98
+   ],
+   "fond": "non",
+   "vig": 0.7,
+   "lo": 18,
+   "hi": 99.6,
+   "gamma": 1.8,
+   "clarte": 60,
+   "titre": "Edward Lear, « Le mont Olympe vu de Larissa, Thessalie », dessin",
+   "fx": 50,
+   "fy": 40,
+   "mix": [
+    0.9,
+    0.3,
+    -0.2
+   ],
+   "s": 0.22,
+   "plafond": 0.9
+  },
+  {
+   "id": "egee-mer",
+   "source": "met",
+   "oid": 10480,
+   "k": 0,
+   "crop": [
+    0.52,
+    0.0,
+    0.99,
+    1.0
+   ],
+   "fond": "non",
+   "vig": 0.5,
+   "lo": 8,
+   "hi": 99.8,
+   "titre": "Frederic Edwin Church, « La mer Égée », huile sur toile",
+   "fx": 50,
+   "fy": 40,
+   "gamma": 1.35,
+   "s": 0.18,
+   "haut": [
+    0.45,
+    0.4
+   ]
+  },
+  {
+   "id": "enee",
+   "source": "met",
+   "oid": 248033,
+   "k": 2,
+   "crop": "auto",
+   "titre": "Denier d’argent de Jules César : Énée emporte son père Anchise et le Palladion",
+   "fx": 50,
+   "fy": 40
+  },
+  {
+   "id": "medee",
+   "source": "met",
+   "oid": 251419,
+   "k": 0,
+   "crop": "auto",
+   "flou": 3.0,
+   "titre": "Fragment de relief en marbre : la tête de Médée",
+   "fx": 55,
+   "fy": 50
+  },
+  {
+   "id": "cassandre",
+   "source": "met",
+   "oid": 254775,
+   "k": 0,
+   "crop": [
+    0.345,
+    0.32,
+    0.665,
+    0.675
+   ],
+   "fond": "non",
+   "vig": 0.7,
+   "titre": "Bague d’or : Cassandre au Palladion, intaille gravée à son nom",
+   "fx": 50,
+   "fy": 45
+  },
+  {
+   "id": "icare",
+   "source": "met",
+   "oid": 255426,
+   "k": 0,
+   "crop": [
+    0.36,
+    0.1,
+    0.94,
+    0.94
+   ],
+   "fond": "non",
+   "vig": 0.4,
+   "titre": "Relief de marbre : Dédale et Icare",
+   "fx": 50,
+   "fy": 30
+  },
+  {
+   "id": "dedale",
+   "source": "met",
+   "oid": 255426,
+   "k": 0,
+   "crop": [
+    0.02,
+    0.15,
+    0.6,
+    0.95
+   ],
+   "fond": "non",
+   "vig": 0.4,
+   "titre": "Relief de marbre : Dédale façonne les ailes d’Icare",
+   "fx": 45,
+   "fy": 40
+  },
+  {
+   "id": "andromede",
+   "source": "met",
+   "oid": 250945,
+   "k": 3,
+   "crop": [
+    0.5,
+    0.2,
+    0.84,
+    0.84
+   ],
+   "fond": "non",
+   "vig": 0.5,
+   "lo": 3,
+   "hi": 99.5,
+   "gamma": 1.15,
+   "clarte": 25,
+   "lisse": 5,
+   "titre": "Peinture murale de la villa impériale de Boscotrecase : Andromède enchaînée au rocher",
+   "fx": 50,
+   "fy": 35
+  },
+  {
+   "id": "oedipe",
+   "source": "commons",
+   "fichier": "Oedipus being questioned by the Sphinx, Attic red-figured kylix, by the Oedipus Painter, 470-460 BC, inv. 16541 - Museo Gregoriano Etrusco - Vatican Museums - DSC01041.jpg",
+   "musee": "Musées du Vatican, Museo Gregoriano Etrusco (photo : Daderot, domaine public)",
+   "court": "Musées du Vatican",
+   "numero": "16541",
+   "date_fr": "470–460 av. J.-C.",
+   "crop": [
+    0.35,
+    0.24,
+    0.66,
+    0.74
+   ],
+   "fond": "non",
+   "vig": 0.6,
+   "titre": "Coupe attique à figures rouges du peintre d’Œdipe : le Sphinx interroge Œdipe",
+   "fx": 45,
+   "fy": 45
+  },
+  {
+   "id": "hector",
+   "source": "commons",
+   "fichier": "Hektor arming Staatliche Antikensammlungen 2307.jpg",
+   "musee": "Staatliche Antikensammlungen, Munich (photo : Bibi Saint-Pol, domaine public)",
+   "court": "Antikensammlungen de Munich",
+   "numero": "2307",
+   "date_fr": "vers 510 av. J.-C.",
+   "crop": [
+    0.25,
+    0.06,
+    0.69,
+    0.86
+   ],
+   "fond": "non",
+   "vig": 0.55,
+   "titre": "Amphore d’Euthymidès : Hector revêt ses armes entre Priam et Hécube",
+   "fx": 50,
+   "fy": 30
+  },
+  {
+   "id": "sisyphe",
+   "source": "commons",
+   "fichier": "Nekyia Staatliche Antikensammlungen 1494 n2.jpg",
+   "musee": "Staatliche Antikensammlungen, Munich (photo : Bibi Saint-Pol, domaine public)",
+   "court": "Antikensammlungen de Munich",
+   "numero": "1494",
+   "date_fr": "vers 530 av. J.-C.",
+   "crop": [
+    0.28,
+    0.04,
+    0.98,
+    0.96
+   ],
+   "fond": "non",
+   "vig": 0.55,
+   "titre": "Amphore attique à figures noires du peintre de la Balançoire : Sisyphe roule son rocher aux Enfers, sous le regard de Perséphone",
+   "fx": 50,
+   "fy": 40
+  },
+  {
+   "id": "cadmos",
+   "source": "met",
+   "oid": 247946,
+   "k": 0,
+   "crop": [
+    0.31,
+    0.26,
+    0.67,
+    0.66
+   ],
+   "fond": "non",
+   "vig": 0.55,
+   "titre": "Cratère en calice à figures rouges : Cadmos lève une pierre contre le serpent d’Arès",
+   "fx": 40,
+   "fy": 40
+  },
+  {
+   "id": "philoctete",
+   "source": "met",
+   "oid": 254917,
+   "k": 0,
+   "crop": [
+    0.31,
+    0.37,
+    0.69,
+    0.85
+   ],
+   "fond": "non",
+   "vig": 0.7,
+   "titre": "Lécythe à figures rouges : Philoctète blessé, abandonné sur l’île de Lemnos",
+   "fx": 50,
+   "fy": 35
+  },
+  {
+   "id": "patrocle",
+   "source": "commons",
+   "fichier": "Akhilleus Patroklos Antikensammlung Berlin F2278.jpg",
+   "musee": "Antikensammlung, Berlin (photo : Bibi Saint-Pol, domaine public)",
+   "court": "Antikensammlung de Berlin",
+   "numero": "F 2278",
+   "date_fr": "vers 500 av. J.-C.",
+   "crop": [
+    0.07,
+    0.12,
+    0.62,
+    0.86
+   ],
+   "fond": "non",
+   "vig": 0.5,
+   "titre": "Coupe de Sosias : Achille panse le bras de Patrocle, blessé par une flèche",
+   "fx": 35,
+   "fy": 35
+  },
+  {
+   "id": "diomede",
+   "source": "commons",
+   "fichier": "Glyptothek Munich Diomedes 17 10 2016.jpg",
+   "musee": "Glyptothèque de Munich (photo : Vassil, CC0)",
+   "court": "Glyptothèque de Munich",
+   "numero": "304",
+   "date_fr": "copie romaine d’un original grec de 440–430 av. J.-C.",
+   "crop": [
+    0.1,
+    0.06,
+    0.62,
+    0.98
+   ],
+   "fond": "non",
+   "vig": 0.6,
+   "hi": 99,
+   "titre": "Le « Diomède de Munich », statue de marbre d’après Crésilas",
+   "fx": 40,
+   "fy": 30
+  },
+  {
+   "id": "menelas",
+   "source": "commons",
+   "fichier": "Helene Menelaos Staatliche Antikensammlungen 2425.jpg",
+   "musee": "Staatliche Antikensammlungen, Munich (photo : Bibi Saint-Pol, domaine public)",
+   "court": "Antikensammlungen de Munich",
+   "numero": "2425",
+   "date_fr": "vers 480 av. J.-C.",
+   "crop": [
+    0.06,
+    0.04,
+    0.54,
+    0.88
+   ],
+   "fond": "non",
+   "vig": 0.55,
+   "titre": "Hydrie du peintre de Tyszkiewicz : Ménélas reprend Hélène à Troie",
+   "fx": 45,
+   "fy": 25
+  },
+  {
+   "id": "helene",
+   "source": "commons",
+   "fichier": "Helene Menelaos Staatliche Antikensammlungen 2425.jpg",
+   "musee": "Staatliche Antikensammlungen, Munich (photo : Bibi Saint-Pol, domaine public)",
+   "court": "Antikensammlungen de Munich",
+   "numero": "2425",
+   "date_fr": "vers 480 av. J.-C.",
+   "crop": [
+    0.5,
+    0.04,
+    0.96,
+    0.88
+   ],
+   "fond": "non",
+   "vig": 0.55,
+   "titre": "Hydrie du peintre de Tyszkiewicz : Hélène, reprise par Ménélas à Troie",
+   "fx": 50,
+   "fy": 25
+  },
+  {
+   "id": "egee",
+   "source": "commons",
+   "fichier": "Themis Aigeus Antikensammlung Berlin F2538 n2.jpg",
+   "musee": "Antikensammlung, Berlin (photo : Bibi Saint-Pol, domaine public)",
+   "court": "Antikensammlung de Berlin",
+   "numero": "F 2538",
+   "date_fr": "440–430 av. J.-C.",
+   "crop": [
+    0.2,
+    0.14,
+    0.86,
+    0.9
+   ],
+   "fond": "non",
+   "vig": 0.45,
+   "titre": "Coupe du peintre de Codros : le roi Égée consulte Thémis, à Delphes",
+   "fx": 70,
+   "fy": 35
+  },
+  {
+   "id": "eurydice",
+   "source": "commons",
+   "fichier": "Reliëf met Hermes, Orpheus en Eurydice in het Museo Nazionale te Napels Orpheus und Eurydike. (titel op object), RP-F-00-8249.jpg",
+   "musee": "Musée archéologique national de Naples ; photographie de 1896, Rijksmuseum, Amsterdam (CC0)",
+   "court": "Rijksmuseum (photographie de 1896)",
+   "numero": "RP-F-00-8249",
+   "date_fr": "copie romaine d’un original grec de vers 420 av. J.-C.",
+   "crop": [
+    0.33,
+    0.2,
+    0.71,
+    0.6
+   ],
+   "fond": "non",
+   "vig": 0.5,
+   "lisse": 3,
+   "titre": "Relief d’Orphée, Eurydice et Hermès, au musée de Naples : Eurydice, son nom gravé au-dessus d’elle",
+   "fx": 50,
+   "fy": 35
+  },
+  {
+   "id": "ariane",
+   "source": "commons",
+   "crop": [
+    0.5,
+    0.06,
+    0.92,
+    0.84
+   ],
+   "titre": "Ariane endormie, statue de marbre des musées du Vatican",
+   "fx": 60,
+   "fy": 25,
+   "fichier": "Museo-Vaticano-sculture-02-Arianna.jpg",
+   "musee": "Musées du Vatican ; carte postale de Rome, vers 1920 (domaine public)",
+   "court": "Musées du Vatican",
+   "numero": "",
+   "date_fr": "copie romaine (2e siècle) d’un original hellénistique",
+   "fond": "non",
+   "vig": 0.45,
+   "lo": 3
+  },
+  {
+   "id": "narcisse",
+   "source": "commons",
+   "fichier": "Narcissus on a Pompeian fresco.jpg",
+   "musee": "Pompéi, peinture murale (reproduction du domaine public, CC0)",
+   "court": "Pompéi",
+   "numero": "",
+   "date_fr": "avant 79 apr. J.-C.",
+   "crop": [
+    0.28,
+    0.1,
+    0.98,
+    1.0
+   ],
+   "fond": "non",
+   "vig": 0.45,
+   "lo": 2,
+   "clarte": 70,
+   "lisse": 5,
+   "titre": "Peinture murale de Pompéi : Narcisse, la lance à la main, son visage reflété dans la source",
+   "fx": 72,
+   "fy": 25
+  },
+  {
+   "id": "agamemnon",
+   "source": "commons",
+   "fichier": "Lekanis Agamemnon MNA Taranto.jpg",
+   "musee": "Musée archéologique national de Tarente (photo : Jastrow, domaine public)",
+   "court": "Musée archéologique de Tarente",
+   "numero": "",
+   "date_fr": "410–400 av. J.-C.",
+   "crop": [
+    0.02,
+    0.02,
+    1.0,
+    0.98
+   ],
+   "fond": "non",
+   "vig": 0.45,
+   "titre": "Couvercle de lékanis attique, cercle du peintre de Meidias : Agamemnon trône, le sceptre à la main, nommé par l’inscription",
+   "fx": 45,
+   "fy": 25
+  },
+  {
+   "id": "pelee",
+   "source": "commons",
+   "fichier": "Thetis Peleus Cdm Paris 539.jpg",
+   "musee": "Cabinet des médailles, Bibliothèque nationale de France, Paris (photo : Jastrow, domaine public)",
+   "court": "Cabinet des médailles (BnF)",
+   "numero": "539",
+   "date_fr": "vers 490 av. J.-C.",
+   "crop": [
+    0.18,
+    0.08,
+    0.78,
+    0.86
+   ],
+   "fond": "non",
+   "vig": 0.5,
+   "clarte": 35,
+   "lisse": 3,
+   "titre": "Coupe de Douris : Pélée s’empare de Thétis",
+   "fx": 52,
+   "fy": 28
+  },
+  {
+   "id": "meleagre",
+   "source": "commons",
+   "fichier": "Calydonian hunt Musei Capitolini MC917.jpg",
+   "musee": "Musées du Capitole, Rome (photo : Jastrow, domaine public)",
+   "court": "Musées du Capitole",
+   "numero": "MC 917",
+   "date_fr": "époque romaine",
+   "crop": [
+    0.36,
+    0.0,
+    0.7,
+    1.0
+   ],
+   "fond": "non",
+   "vig": 0.5,
+   "titre": "Sarcophage de la chasse de Calydon : Méléagre, au centre, frappe le sanglier de sa lance",
+   "fx": 40,
+   "fy": 22
+  },
+  {
+   "id": "paris",
+   "source": "commons",
+   "fichier": "Aphaia pediment Paris W-XI Glyptothek Munich 81.jpg",
+   "musee": "Glyptothèque de Munich (photo : Bibi Saint-Pol, domaine public)",
+   "court": "Glyptothèque de Munich",
+   "numero": "W-XI",
+   "date_fr": "vers 505–500 av. J.-C.",
+   "crop": [
+    0.24,
+    0.05,
+    0.99,
+    0.86
+   ],
+   "fond": "non",
+   "vig": 0.6,
+   "lo": 30,
+   "gamma": 1.1,
+   "titre": "L’archer troyen dit « Pâris », fronton ouest du temple d’Aphaïa à Égine",
+   "fx": 62,
+   "fy": 22
+  },
+  {
+   "id": "atalante",
+   "source": "commons",
+   "fichier": "Atalanta Vatican Inv2784.jpg",
+   "musee": "Musées du Vatican (photo : Jastrow, domaine public)",
+   "court": "Musées du Vatican",
+   "numero": "inv. 2784",
+   "date_fr": "1er siècle av. J.-C.",
+   "crop": [
+    0.1,
+    0.02,
+    0.92,
+    0.62
+   ],
+   "titre": "Statue dite « Atalante » : une jeune fille, la palme de la victoire sur le tronc",
+   "fx": 50,
+   "fy": 20
+  },
+  {
+   "id": "hypnos",
+   "source": "commons",
+   "fichier": "Euphronios krater side A MET L.2006.10.jpg",
+   "musee": "Museo nazionale Cerite, Cerveteri, autrefois au Metropolitan Museum (photo du domaine public)",
+   "court": "Museo nazionale Cerite",
+   "numero": "",
+   "date_fr": "vers 515 av. J.-C.",
+   "crop": [
+    0.22,
+    0.04,
+    0.78,
+    0.86
+   ],
+   "fond": "non",
+   "vig": 0.5,
+   "mix": [
+    1.0,
+    0.2,
+    -0.9
+   ],
+   "lo": 5,
+   "hi": 99.5,
+   "gamma": 1.1,
+   "cartes": [
+    "hypnos",
+    "thanatos"
+   ],
+   "titre": "Cratère d’Euphronios : Hypnos et Thanatos, le Sommeil et la Mort, emportent le corps de Sarpédon sous le regard d’Hermès",
+   "fx": 50,
+   "fy": 40
+  },
+  {
+   "id": "themis",
+   "source": "commons",
+   "fichier": "Themis Aigeus Antikensammlung Berlin F2538.jpg",
+   "musee": "Antikensammlung de Berlin ; dessin publié par Eduard Gerhard en 1846 (domaine public)",
+   "court": "Antikensammlung, Berlin",
+   "numero": "F 2538",
+   "date_fr": "440–430 av. J.-C.",
+   "crop": [
+    0.14,
+    0.12,
+    0.56,
+    0.9
+   ],
+   "fond": "non",
+   "vig": 0.5,
+   "titre": "Coupe du peintre de Kodros : Thémis, assise sur le trépied de Delphes, rend l’oracle au roi Égée (dessin d’Eduard Gerhard)",
+   "fx": 50,
+   "fy": 25
+  },
+  {
+   "id": "gaia",
+   "source": "commons",
+   "fichier": "Birth Erikhthonios Staatliche Antikensammlungen 2413.jpg",
+   "musee": "Staatliche Antikensammlungen, Munich (photo : Bibi Saint-Pol, domaine public)",
+   "court": "Antikensammlungen, Munich",
+   "numero": "2413",
+   "date_fr": "470–460 av. J.-C.",
+   "crop": [
+    0.02,
+    0.3,
+    0.62,
+    0.86
+   ],
+   "fond": "non",
+   "vig": 0.55,
+   "mix": [
+    1.0,
+    0.2,
+    -0.9
+   ],
+   "lo": 5,
+   "hi": 99.5,
+   "gamma": 1.1,
+   "titre": "Stamnos d’Hermonax : Gaïa, la Terre, sort du sol et tend le petit Érichthonios à Athéna",
+   "fx": 30,
+   "fy": 70
+  },
+  {
+   "id": "hades",
+   "source": "commons",
+   "fichier": "Amphora Hades Louvre G209.jpg",
+   "musee": "Musée du Louvre (photo : Jastrow, domaine public)",
+   "court": "Musée du Louvre",
+   "numero": "G 209",
+   "date_fr": "vers 470 av. J.-C.",
+   "crop": [
+    0.18,
+    0.05,
+    0.95,
+    1.0
+   ],
+   "fond": "non",
+   "vig": 0.55,
+   "mix": [
+    1.0,
+    0.2,
+    -0.9
+   ],
+   "lo": 5,
+   "hi": 99.5,
+   "gamma": 1.1,
+   "titre": "Amphore du peintre d’Oionoklès : Hadès, couronné, le sceptre et la corne d’abondance, devant Perséphone",
+   "fx": 55,
+   "fy": 22
+  },
+  {
+   "id": "thetis",
+   "source": "commons",
+   "fichier": "Thetis Peleus Louvre G65.jpg",
+   "musee": "Musée du Louvre (photo : Jastrow, domaine public)",
+   "court": "Musée du Louvre",
+   "numero": "G 65",
+   "date_fr": "vers 510–500 av. J.-C.",
+   "crop": [
+    0.08,
+    0.12,
+    0.66,
+    0.92
+   ],
+   "fond": "non",
+   "vig": 0.55,
+   "mix": [
+    1.0,
+    0.2,
+    -0.9
+   ],
+   "lo": 5,
+   "hi": 99.5,
+   "gamma": 1.1,
+   "titre": "Péliké attique à figures rouges : Pélée s’empare de Thétis",
+   "fx": 45,
+   "fy": 30
+  },
+  {
+   "id": "phaeton",
+   "source": "met",
+   "oid": 343581,
+   "k": 0,
+   "crop": [
+    0.161,
+    0,
+    0.839,
+    0.9
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "inv": 1,
+   "lisse": 5,
+   "clarte": 15,
+   "gamma": 1.4,
+   "fx": 50,
+   "fy": 40,
+   "cartes": [
+    "phaeton"
+   ],
+   "titre": "Hendrick Goltzius, Phaéton précipité du ciel, des « Quatre Disgraciés » (burin)"
+  },
+  {
+   "id": "tantale",
+   "source": "met",
+   "oid": 343579,
+   "k": 0,
+   "crop": [
+    0.22,
+    0.13,
+    0.78,
+    0.86
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "lisse": 3,
+   "clarte": 40,
+   "gamma": 1.5,
+   "fx": 50,
+   "fy": 45,
+   "cartes": [
+    "tantale"
+   ],
+   "titre": "Hendrick Goltzius, Tantale, des « Quatre Disgraciés » (burin)",
+   "s": 0.25,
+   "lo": 3
+  },
+  {
+   "id": "midas",
+   "source": "met",
+   "oid": 401014,
+   "k": 0,
+   "crop": [
+    0.415,
+    0.06,
+    0.945,
+    0.86
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "lisse": 3,
+   "clarte": 40,
+   "gamma": 1.5,
+   "fx": 50,
+   "fy": 25,
+   "cartes": [
+    "midas"
+   ],
+   "titre": "Antonio Tempesta, Bacchus accorde son vœu à Midas (Métamorphoses d’Ovide, planche 101, eau-forte)",
+   "s": 0.25,
+   "lo": 3
+  },
+  {
+   "id": "deucalion",
+   "source": "met",
+   "oid": 377890,
+   "k": 0,
+   "crop": [
+    0.06,
+    0.1,
+    0.52,
+    0.92
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "inv": 1,
+   "lisse": 5,
+   "clarte": 15,
+   "gamma": 1.4,
+   "fx": 40,
+   "fy": 30,
+   "cartes": [
+    "deucalion"
+   ],
+   "titre": "Stefano della Bella, Deucalion et Pyrrha jetant les pierres derrière eux (Jeu de la mythologie, eau-forte)"
+  },
+  {
+   "id": "dioscures",
+   "source": "met",
+   "oid": 394458,
+   "k": 0,
+   "crop": [
+    0.44,
+    0.02,
+    0.88,
+    0.82
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "lisse": 3,
+   "clarte": 40,
+   "gamma": 1.5,
+   "fx": 50,
+   "fy": 30,
+   "cartes": [
+    "dioscures"
+   ],
+   "titre": "Gravure anonyme : les statues des Dioscures au Quirinal, à Rome (Speculum Romanae Magnificentiae)",
+   "s": 0.25,
+   "lo": 3
+  },
+  {
+   "id": "pandore",
+   "source": "met",
+   "oid": 418478,
+   "k": 0,
+   "crop": [
+    0.36,
+    0.275,
+    0.7,
+    0.925
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "inv": 1,
+   "lisse": 5,
+   "clarte": 15,
+   "gamma": 1.4,
+   "fx": 50,
+   "fy": 55,
+   "cartes": [
+    "pandore"
+   ],
+   "titre": "Jacques Callot, Pandore (eau-forte)"
+  },
+  {
+   "id": "antigone",
+   "source": "met",
+   "oid": 337685,
+   "k": 0,
+   "crop": [
+    0.232,
+    0.025,
+    0.728,
+    0.875
+   ],
+   "fond": "non",
+   "vig": 0.7,
+   "gamma": 1.1,
+   "fx": 50,
+   "fy": 30,
+   "cartes": [
+    "antigone"
+   ],
+   "titre": "Jules-Eugène Lenepveu, Antigone donne une sépulture symbolique à son frère Polynice (aquarelle et plume)",
+   "date_fr": "1835–1898"
+  },
+  {
+   "id": "telemaque",
+   "source": "met",
+   "oid": 394653,
+   "k": 0,
+   "crop": [
+    0.226,
+    0.325,
+    0.494,
+    0.775
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "lisse": 3,
+   "clarte": 40,
+   "gamma": 1.5,
+   "fx": 50,
+   "fy": 35,
+   "cartes": [
+    "telemaque"
+   ],
+   "titre": "Antoine Jean Duclos, « Arrivée de Télémaque dans l’île de Calypso », guidé par Mentor (eau-forte et burin, d’après le Télémaque de Fénelon)",
+   "date_fr": "XVIIIe siècle",
+   "s": 0.25,
+   "lo": 3
+  },
+  {
+   "id": "arachne",
+   "source": "met",
+   "oid": 365941,
+   "k": 0,
+   "crop": [
+    0.161,
+    0.03,
+    0.839,
+    0.69
+   ],
+   "fond": "non",
+   "vig": 0.75,
+   "inv": 1,
+   "lisse": 3,
+   "clarte": 25,
+   "gamma": 1.15,
+   "fx": 50,
+   "fy": 35,
+   "cartes": [
+    "arachne"
+   ],
+   "titre": "Otto Henry Bacher, Arachné, la tisserande prise dans une toile d’araignée (eau-forte)"
+  },
+  {
+   "id": "nemesis",
+   "source": "met",
+   "oid": 359998,
+   "k": 0,
+   "crop": [
+    0.139,
+    0,
+    0.761,
+    0.6
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "inv": 1,
+   "lisse": 5,
+   "clarte": 15,
+   "gamma": 1.4,
+   "fx": 50,
+   "fy": 30,
+   "cartes": [
+    "nemesis"
+   ],
+   "titre": "Albrecht Dürer, Némésis (« La Grande Fortune », burin)",
+   "date_fr": "1501–1502"
+  },
+  {
+   "id": "hebe",
+   "source": "met",
+   "oid": 397520,
+   "k": 0,
+   "crop": [
+    0,
+    0.055,
+    1,
+    0.785
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "lisse": 3,
+   "clarte": 40,
+   "gamma": 1.5,
+   "fx": 50,
+   "fy": 20,
+   "cartes": [
+    "hebe"
+   ],
+   "titre": "Gian Giacomo Caraglio, Hébé dans une niche (burin, d’une suite des dieux et déesses)",
+   "s": 0.25,
+   "lo": 3
+  },
+  {
+   "id": "iris",
+   "source": "met",
+   "oid": 400990,
+   "k": 0,
+   "crop": [
+    0.45,
+    0.03,
+    0.95,
+    0.85
+   ],
+   "fond": "non",
+   "vig": 0.85,
+   "lisse": 3,
+   "clarte": 40,
+   "gamma": 1.5,
+   "fx": 50,
+   "fy": 30,
+   "cartes": [
+    "iris"
+   ],
+   "titre": "Antonio Tempesta, Iris porte au Sommeil l’ordre de Junon (Métamorphoses d’Ovide, planche 109, eau-forte)",
+   "s": 0.25,
+   "lo": 3
+  },
+  {
+   "id": "morphee",
+   "source": "met",
+   "oid": 400991,
+   "k": 0,
+   "crop": [
+    0.186,
+    0.05,
+    0.714,
+    0.85
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "lisse": 3,
+   "clarte": 40,
+   "gamma": 1.5,
+   "fx": 40,
+   "fy": 30,
+   "cartes": [
+    "morphee"
+   ],
+   "titre": "Antonio Tempesta, Morphée, sous les traits de Céyx, apparaît à Alcyone (Métamorphoses d’Ovide, planche 110, eau-forte)",
+   "s": 0.25,
+   "lo": 3
+  },
+  {
+   "id": "moires",
+   "source": "met",
+   "oid": 367537,
+   "k": 0,
+   "crop": [
+    0.099,
+    0.025,
+    0.501,
+    0.875
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "lisse": 3,
+   "clarte": 40,
+   "gamma": 1.5,
+   "fx": 50,
+   "fy": 30,
+   "cartes": [
+    "moires"
+   ],
+   "titre": "Giorgio Ghisi, les trois Parques — les Moires — Clotho, Lachésis et Atropos (burin)",
+   "date_fr": "1558–1559",
+   "s": 0.25,
+   "lo": 3
+  },
+  {
+   "id": "elpis",
+   "cartes": [
+    "elpis"
+   ],
+   "source": "met",
+   "oid": 398931,
+   "k": 0,
+   "crop": [
+    0.11,
+    0.145,
+    0.895,
+    0.872
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "gamma": 1.5,
+   "s": 0.25,
+   "lisse": 3,
+   "clarte": 40,
+   "lo": 3,
+   "fx": 50,
+   "fy": 15,
+   "titre": "Anonyme hollandais, l’Espérance — Spes — en prière, l’ancre à ses pieds (burin, copie)"
+  },
+  {
+   "id": "eole",
+   "source": "met",
+   "oid": 818319,
+   "k": 0,
+   "crop": [
+    0.112,
+    0,
+    0.888,
+    0.5
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "lisse": 3,
+   "clarte": 40,
+   "gamma": 1.5,
+   "fx": 50,
+   "fy": 30,
+   "cartes": [
+    "eole"
+   ],
+   "titre": "Bartolomeo Crivellari, Éole remet à Ulysse les vents enfermés dans une outre (planche 8, eau-forte et burin)",
+   "s": 0.25,
+   "lo": 3
+  },
+  {
+   "id": "mnemosyne",
+   "source": "met",
+   "oid": 392832,
+   "k": 0,
+   "crop": [
+    0.281,
+    0.225,
+    0.719,
+    0.675
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "lisse": 3,
+   "clarte": 40,
+   "gamma": 1.5,
+   "fx": 50,
+   "fy": 30,
+   "cartes": [
+    "mnemosyne"
+   ],
+   "titre": "Giulio Bonasone, Jupiter en berger auprès de Mnémosyne (burin, des « Amours, rages et jalousies de Junon »)",
+   "s": 0.25,
+   "lo": 3
+  },
+  {
+   "id": "scylla",
+   "source": "met",
+   "oid": 400982,
+   "k": 0,
+   "crop": [
+    0.302,
+    0.05,
+    0.838,
+    0.85
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "lisse": 3,
+   "clarte": 40,
+   "gamma": 1.5,
+   "fx": 50,
+   "fy": 30,
+   "cartes": [
+    "scylla"
+   ],
+   "titre": "Antonio Tempesta, Scylla changée en monstre marin par Circé (Métamorphoses d’Ovide, planche 131, eau-forte)",
+   "s": 0.25,
+   "lo": 3
+  },
+  {
+   "id": "chiron",
+   "source": "met",
+   "oid": 820035,
+   "k": 0,
+   "crop": [
+    0.033,
+    0.075,
+    0.567,
+    0.925
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "lisse": 3,
+   "clarte": 40,
+   "gamma": 1.5,
+   "fx": 50,
+   "fy": 35,
+   "cartes": [
+    "chiron"
+   ],
+   "titre": "Nicolas Henry Tardieu, Achille et le centaure Chiron (Fables nouvelles, livre III, fable 1, eau-forte et burin)",
+   "s": 0.25,
+   "lo": 3
+  },
+  {
+   "id": "erinyes",
+   "source": "met",
+   "oid": 392836,
+   "k": 0,
+   "crop": [
+    0.165,
+    0.275,
+    0.575,
+    0.705
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "lisse": 3,
+   "clarte": 40,
+   "gamma": 1.5,
+   "fx": 50,
+   "fy": 30,
+   "cartes": [
+    "erinyes"
+   ],
+   "titre": "Giulio Bonasone, Junon effrayée par les Furies — les Érinyes — (burin, des « Amours, rages et jalousies de Junon »)",
+   "s": 0.25,
+   "lo": 3
+  },
+  {
+   "id": "phenix",
+   "source": "met",
+   "oid": 419276,
+   "k": 0,
+   "crop": [
+    0.37,
+    0.17,
+    0.63,
+    0.63
+   ],
+   "fond": "non",
+   "vig": 0.75,
+   "inv": 1,
+   "lisse": 3,
+   "clarte": 25,
+   "gamma": 1.15,
+   "fx": 50,
+   "fy": 40,
+   "cartes": [
+    "phenix"
+   ],
+   "titre": "Jacques Callot, « Le Phénix se brûlant » (Lux Claustri, planche 7, eau-forte)"
+  },
+  {
+   "id": "jarre",
+   "source": "met",
+   "oid": 392735,
+   "k": 0,
+   "crop": [
+    0.218,
+    0.25,
+    0.982,
+    0.95
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "lisse": 3,
+   "clarte": 40,
+   "gamma": 1.5,
+   "fx": 60,
+   "fy": 60,
+   "cartes": [
+    "jarre"
+   ],
+   "titre": "Giulio Bonasone, Épiméthée ouvrant la « boîte » de Pandore : une jarre marquée SPES, d’où s’échappent les maux (burin)",
+   "s": 0.25,
+   "lo": 3
+  },
+  {
+   "id": "pommes-or",
+   "source": "met",
+   "oid": 402701,
+   "k": 0,
+   "crop": [
+    0.077,
+    0.05,
+    0.923,
+    0.85
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "inv": 1,
+   "lisse": 5,
+   "clarte": 15,
+   "gamma": 1.4,
+   "fx": 50,
+   "fy": 30,
+   "cartes": [
+    "pommes-or"
+   ],
+   "titre": "Diana Scultori, Hercule et les pommes des Hespérides, une statue antique (burin du Speculum Romanae Magnificentiae)"
+  },
+  {
+   "id": "troie",
+   "source": "met",
+   "oid": 679285,
+   "k": 0,
+   "crop": [
+    0.08,
+    0,
+    0.46,
+    0.72
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "lisse": 3,
+   "clarte": 40,
+   "gamma": 1.5,
+   "fx": 50,
+   "fy": 5,
+   "cartes": [
+    "troie"
+   ],
+   "titre": "Giulio Bonasone, les Troyens font entrer le cheval de bois dans Troie (burin)",
+   "s": 0.25,
+   "lo": 3
+  },
+  {
+   "id": "parnasse",
+   "source": "met",
+   "oid": 345269,
+   "k": 0,
+   "crop": [
+    0.326,
+    0.12,
+    0.674,
+    0.72
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "inv": 1,
+   "lisse": 5,
+   "clarte": 15,
+   "gamma": 1.4,
+   "fx": 50,
+   "fy": 40,
+   "cartes": [
+    "parnasse"
+   ],
+   "titre": "Marcantonio Raimondi, Apollon sur le Parnasse, entouré des Muses et des poètes (burin d’après Raphaël)"
+  },
+  {
+   "id": "thebes",
+   "source": "met",
+   "oid": 365699,
+   "k": 0,
+   "crop": [
+    0.188,
+    0,
+    0.812,
+    1.0
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "lisse": 3,
+   "clarte": 40,
+   "gamma": 1.5,
+   "fx": 50,
+   "fy": 40,
+   "cartes": [
+    "thebes"
+   ],
+   "titre": "Maître de l’histoire de Cadmus, Cadmos fondant Thèbes (eau-forte)",
+   "s": 0.25,
+   "lo": 3
+  },
+  {
+   "id": "oreste",
+   "source": "met",
+   "oid": 820155,
+   "k": 0,
+   "crop": [
+    0.22,
+    0.1,
+    0.66,
+    0.9
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "gamma": 1.5,
+   "s": 0.25,
+   "lisse": 3,
+   "clarte": 40,
+   "lo": 3,
+   "fx": 50,
+   "fy": 25,
+   "cartes": [
+    "oreste"
+   ],
+   "titre": "Giovanni David, Iphigénie, accompagnée de Pylade, reconnaît Oreste (eau-forte)"
+  },
+  {
+   "id": "argos",
+   "source": "met",
+   "oid": 400896,
+   "k": 0,
+   "crop": [
+    0.3,
+    0.04,
+    0.9,
+    0.86
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "gamma": 1.5,
+   "s": 0.25,
+   "lisse": 3,
+   "clarte": 40,
+   "lo": 3,
+   "fx": 50,
+   "fy": 40,
+   "cartes": [
+    "argos"
+   ],
+   "titre": "Antonio Tempesta, Mercure tue Argos (Métamorphoses d’Ovide, planche 10, eau-forte)"
+  },
+  {
+   "id": "aea",
+   "source": "met",
+   "oid": 401169,
+   "k": 0,
+   "crop": [
+    0.18,
+    0.04,
+    0.7,
+    0.84
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "gamma": 1.5,
+   "s": 0.25,
+   "lisse": 3,
+   "clarte": 40,
+   "lo": 3,
+   "fx": 50,
+   "fy": 20,
+   "cartes": [
+    "aea"
+   ],
+   "titre": "Antonio Tempesta, Circé change en porcs les compagnons d’Ulysse (Métamorphoses d’Ovide, planche 135, eau-forte)"
+  },
+  {
+   "id": "palladion",
+   "source": "met",
+   "oid": 402848,
+   "k": 0,
+   "crop": [
+    0.6,
+    0.05,
+    0.9,
+    0.42
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "gamma": 1.5,
+   "s": 0.25,
+   "lisse": 3,
+   "clarte": 40,
+   "lo": 3,
+   "fx": 50,
+   "fy": 30,
+   "cartes": [
+    "palladion"
+   ],
+   "titre": "Pieter Perret, Diomède tenant le Palladion, une statue antique (Speculum Romanae Magnificentiae, burin)"
+  },
+  {
+   "id": "epimethee",
+   "source": "met",
+   "oid": 392735,
+   "k": 0,
+   "crop": [
+    0.04,
+    0.4,
+    0.64,
+    0.95
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "gamma": 1.5,
+   "s": 0.25,
+   "lisse": 3,
+   "clarte": 40,
+   "lo": 3,
+   "fx": 50,
+   "fy": 20,
+   "cartes": [
+    "epimethee"
+   ],
+   "titre": "Giulio Bonasone, Épiméthée ouvrant la « boîte » de Pandore (burin)"
+  },
+  {
+   "id": "ogygie",
+   "source": "met",
+   "oid": 394653,
+   "k": 0,
+   "crop": [
+    0.0,
+    0.0,
+    0.45,
+    0.75
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "gamma": 1.5,
+   "s": 0.25,
+   "lisse": 3,
+   "clarte": 40,
+   "lo": 3,
+   "fx": 50,
+   "fy": 30,
+   "cartes": [
+    "ogygie"
+   ],
+   "titre": "Antoine Jean Duclos, « Arrivée de Télémaque dans l’île de Calypso », Ogygie (eau-forte et burin, d’après le Télémaque de Fénelon)",
+   "date_fr": "XVIIIe siècle"
+  },
+  {
+   "id": "orion",
+   "source": "met",
+   "oid": 399356,
+   "k": 0,
+   "crop": [
+    0.4,
+    0.28,
+    0.66,
+    0.66
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "gamma": 1.5,
+   "s": 0.25,
+   "lisse": 3,
+   "clarte": 40,
+   "lo": 3,
+   "fx": 50,
+   "fy": 20,
+   "cartes": [
+    "orion"
+   ],
+   "titre": "Étienne Delaune, Diane admet le chasseur Orion dans sa compagnie (eau-forte)"
+  },
+  {
+   "id": "minos",
+   "source": "met",
+   "oid": 401059,
+   "k": 0,
+   "crop": [
+    0.42,
+    0.02,
+    0.97,
+    0.9
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "gamma": 1.5,
+   "s": 0.25,
+   "lisse": 3,
+   "clarte": 40,
+   "lo": 3,
+   "fx": 50,
+   "fy": 20,
+   "cartes": [
+    "minos"
+   ],
+   "titre": "Antonio Tempesta, Scylla regarde Minos depuis les remparts (Métamorphoses d’Ovide, planche 72, eau-forte)"
+  },
+  {
+   "id": "elysees",
+   "source": "met",
+   "oid": 700810,
+   "k": 0,
+   "crop": [
+    0.24,
+    0.02,
+    0.76,
+    0.97
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "gamma": 1.5,
+   "s": 0.25,
+   "lisse": 3,
+   "clarte": 40,
+   "lo": 3,
+   "fx": 50,
+   "fy": 40,
+   "cartes": [
+    "elysees"
+   ],
+   "titre": "Mathäus Küsel, les Champs Élysées, décor de théâtre pour « La Monarchia Latina Trionfante » (eau-forte)"
+  }
+ ]
+}

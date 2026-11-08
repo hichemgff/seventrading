@@ -1,0 +1,315 @@
+/* ══════════════════════════════════════════════════════════════════════
+   LA COMMUNAUTÉ, UNE AUTRE SPHÈRE (outils/communaute/sphere.css, avec sphere.js ; 7 novembre 2026)
+   Le mouvement (les écrans qui entrent dans le sens du geste, les nombres qui défilent, le cœur qui éclot), la présence
+   (« Là maintenant », la pastille blanche), le profil en vitrine (la bannière, la photo qui la chevauche, les records en
+   étagère), le Classement qui bouge, la barre d'onglets du téléphone ; au style d'Apple de Minotor : le vert et le rouge pour
+   l'argent seulement, l'or pour l'action principale seule, des gris d'Apple pour tout le reste. Rien ne bouge en mouvement
+   réduit. Aucun commentaire juste avant une règle @ (clair.py prendrait le groupe pour une règle).
+   ══════════════════════════════════════════════════════════════════════ */
+:root{
+  --sph-ressort:cubic-bezier(.3,1.18,.4,1);
+  --sph-vif:cubic-bezier(.34,1.5,.5,1);
+  --sph-carte:#0F0F11;
+}
+@supports (animation-timing-function:linear(0,1)){
+  :root{
+    --sph-ressort:linear(0,.006,.025 2.8%,.101 6.1%,.539 18.9%,.721 25.3%,.849 31.5%,.937 38.1%,.968 41.8%,.991 45.7%,1.006 50.1%,1.015 55%,1.017 63.9%,1.001);
+    --sph-vif:linear(0,.009,.035 2.1%,.141,.281 6.7%,.723 12.9%,.938 16.7%,1.017,1.077,1.121,1.149 24.3%,1.159,1.163,1.161,1.154 29.9%,1.129 32.8%,1.051 39.6%,1.017 43.1%,.991,.977 51%,.974 53.8%,.975 57.1%,.997 69.8%,1.003 76.9%,1);
+  }
+}
+
+/* ═══ LES ÉCRANS QUI ENTRENT DANS LE SENS DU GESTE ═══ */
+#soc-host.sph-in-av{animation:sph-av .44s var(--sph-ressort) both}
+#soc-host.sph-in-ar{animation:sph-ar .44s var(--sph-ressort) both}
+#soc-host.sph-in-d{animation:sph-d .38s var(--sph-ressort) both}
+#soc-host.sph-in-g{animation:sph-g .38s var(--sph-ressort) both}
+#soc-host.sph-in-f{animation:sph-f .34s var(--sph-ressort) both}
+@keyframes sph-av{from{opacity:0;transform:translate3d(28px,0,0)}to{opacity:1;transform:none}}
+@keyframes sph-ar{from{opacity:0;transform:translate3d(-28px,0,0)}to{opacity:1;transform:none}}
+@keyframes sph-d{from{opacity:0;transform:translate3d(16px,0,0)}to{opacity:1;transform:none}}
+@keyframes sph-g{from{opacity:0;transform:translate3d(-16px,0,0)}to{opacity:1;transform:none}}
+@keyframes sph-f{from{opacity:0;transform:translate3d(0,8px,0)}to{opacity:1;transform:none}}
+
+/* ═══ LES NOMBRES QUI DÉFILENT ═══
+   Le nouveau nombre entre par le bas (par le haut s'il baisse), l'ancien (::before) sort de l'autre côté ; la découpe ne
+   garde que la hauteur de la ligne (clip-path : la ligne de base ne bouge pas). */
+.sph-rl{position:relative;display:inline-block;clip-path:inset(0 -60px)}
+.sph-rl::before{content:attr(data-sph-de);position:absolute;left:0;top:0;white-space:nowrap;pointer-events:none;animation:sph-rl-out .5s var(--sph-ressort) both}
+.sph-rl-n{display:inline-block;animation:sph-rl-in .5s var(--sph-ressort) both}
+.sph-rl-b::before{animation-name:sph-rl-out-b}
+.sph-rl-b .sph-rl-n{animation-name:sph-rl-in-b}
+@keyframes sph-rl-in{from{opacity:0;transform:translateY(85%)}to{opacity:1;transform:none}}
+@keyframes sph-rl-out{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-85%)}}
+@keyframes sph-rl-in-b{from{opacity:0;transform:translateY(-85%)}to{opacity:1;transform:none}}
+@keyframes sph-rl-out-b{from{opacity:1;transform:none}to{opacity:0;transform:translateY(85%)}}
+
+/* ═══ LE DOUBLE TOUCHER : UN CŒUR QUI ÉCLOT ═══
+   Le cœur blanc s'ouvre là où l'on a tapé (il passe un peu sa taille, revient, se pose), puis monte et s'efface : 0,8 s, une
+   seule fois, rien autour. Le cœur des gestes rebondit avec lui. */
+#view-commu .cm-eclat svg,.cm-pv .cm-eclat svg{width:104px;height:104px;left:-52px;top:-52px;animation:sph-eclot .82s linear forwards}
+@keyframes sph-eclot{
+  0%{opacity:0;transform:scale(.2) rotate(-14deg)}
+  16%{opacity:1;transform:scale(1.14) rotate(5deg)}
+  30%{transform:scale(.93) rotate(-2deg)}
+  43%{transform:scale(1.04) rotate(0)}
+  56%{transform:scale(1)}
+  76%{opacity:1;transform:scale(1) translateY(0)}
+  100%{opacity:0;transform:scale(.84) translateY(-30px)}
+}
+#view-commu .cm-respect.pop svg,.cm-pv .cm-respect.pop svg{animation:sph-pop .52s linear}
+@keyframes sph-pop{0%{transform:scale(.7)}30%{transform:scale(1.24)}55%{transform:scale(.92)}75%{transform:scale(1.04)}100%{transform:scale(1)}}
+.cm-act-b:active svg{transform:scale(.86);transition:transform .12s}
+
+/* ═══ LA PRÉSENCE ═══ */
+.sph-la-z:empty{display:none}
+.sph-la{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;margin:0 0 14px;padding:8px 14px 8px 12px;border-radius:18px;
+  border:1px solid var(--cm-filet);background-color:var(--cm-teinte);background-image:var(--cm-voile);color:inherit;text-align:left;cursor:pointer;
+  transition:background-color .2s,transform .25s var(--sph-ressort)}
+.sph-la:hover{background-color:rgba(44,44,48,.7)}
+.sph-la:active{transform:scale(.985)}
+.sph-la.sph-arrive{animation:sph-tombe .5s var(--sph-ressort) both}
+@keyframes sph-tombe{from{opacity:0;transform:translateY(-10px) scale(.98)}to{opacity:1;transform:none}}
+.sph-la-p{position:relative;display:grid;place-items:center;flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:#2C2C2E}
+.sph-la-p i{width:11px;height:11px;border-radius:50%;background:#F5F5F7}
+.sph-la-t{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1 1 auto}
+.sph-la-t b{font-size:15px;font-weight:650;letter-spacing:-.012em;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sph-la-t em{font-style:normal;font-size:12.5px;color:rgba(235,235,245,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sph-la-pile{display:flex;align-items:center;flex:0 0 auto}
+.sph-la-a{position:relative;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#1C1C1E;border:2px solid #141416;animation:sph-pose .45s var(--sph-ressort) both}
+.sph-la-a+.sph-la-a{margin-left:-9px}
+.sph-la-a:nth-child(2){animation-delay:.04s}.sph-la-a:nth-child(3){animation-delay:.08s}.sph-la-a:nth-child(4){animation-delay:.12s}.sph-la-a:nth-child(5){animation-delay:.16s}
+.sph-la-a .cm-av{width:26px;height:26px;font-size:9.5px;border-radius:50%}
+.sph-la-a.live{border-color:#FF453A}
+.sph-la-plus{margin-left:6px;font-size:12px;font-weight:650;color:rgba(235,235,245,.6)}
+.sph-la-ch{width:15px;height:15px;flex:0 0 auto;color:rgba(235,235,245,.42)}
+@keyframes sph-pose{from{opacity:0;transform:translateX(8px) scale(.8)}to{opacity:1;transform:none}}
+/* la pastille blanche « là maintenant » : sur une photo, en bas à droite */
+.sph-pip{position:absolute;right:1px;bottom:1px;width:13px;height:13px;border-radius:50%;background:#F5F5F7;border:2.5px solid #000;pointer-events:none;z-index:2}
+.cm-ring.sph-on{position:relative}
+.cm-ring.sph-on>.sph-pip{right:2px;bottom:2px;width:15px;height:15px;border-width:3px}
+.cm-post-h.sph-on{position:relative}
+.cm-xp-av.sph-on{position:relative}
+.cm-xp-av.sph-on>.sph-pip{right:3px;bottom:3px;width:15px;height:15px;border-width:3px;border-color:#1C1C1E}
+.cm-post-h.sph-on>.sph-pip{left:29px;top:29px;right:auto;bottom:auto;width:12px;height:12px;border-color:#101012;pointer-events:auto}
+.sph-av-la{position:relative;display:inline-grid;flex:0 0 auto}
+.sph-av-la.live>.cm-av{outline:2px solid #FF453A;outline-offset:2px}
+.sph-av-la>.sph-pip{border-color:#1C1C1E}
+.sph-av-la.live>.sph-pip{display:none}
+.sph-la-intro{margin:0 0 6px;font-size:13px;line-height:1.45;color:rgba(235,235,245,.6)}
+.sph-la-reg{margin-top:14px}
+.sph-la-l .cm-l-t em{display:block}
+/* sur un profil : « Là maintenant · dans la salle des traders » */
+.sph-la-pf{display:inline-flex;align-items:center;gap:7px;height:26px;padding:0 11px 0 9px;border-radius:999px;background:rgba(118,118,128,.2);font-size:12.5px;font-weight:600;color:#fff;white-space:nowrap}
+.sph-la-pf .sph-pip{position:static;width:8px;height:8px;border:0}
+.sph-la-pf em{font-style:normal;font-weight:500;color:rgba(235,235,245,.6)}
+.sph-la-pf.live .sph-pip{background:#FF453A}
+
+/* ═══ LE PROFIL EN VITRINE ═══
+   L'en-tête : la bannière en tête (celle du Pass que le trader porte, sinon sa couverture sur le dédale de Minotor), le verre
+   du site dessous ; la photo chevauche la bannière, cerclée de la couleur de la carte ; le nom, sous lui le titre du Pass,
+   « Là maintenant » et les insignes ; les actions à droite (au téléphone, sur toute la largeur sous la bio). */
+#view-commu .cm-pf.sph-pf .cm-ig-h.sph-h{padding:0 0 28px;background-image:var(--cm-voile)}
+.sph-pf .sph-ban{position:relative;isolation:isolate;height:clamp(150px,15vw,214px);overflow:hidden;border-radius:0}
+.sph-pf .sph-ban.ps-ban{background:var(--ps-bg-l,var(--ps-bg,#101012))}
+.sph-pf .sph-ban.ps-ban .ps-ban-x{opacity:.18}
+.sph-pf .sph-ban-c{background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23FFFFFF' stroke-opacity='.045' stroke-width='1.2'%3E%3Cpath d='M6 6h52v52H6z M14 14h36v36H14z M22 22h20v20H22z M32 6v8 M32 50v8 M6 32h8 M50 32h8'/%3E%3C/g%3E%3C/svg%3E"),
+  radial-gradient(90% 150% at 8% 0%,hsl(var(--hc,228) var(--sc,8%) 46% / .62),transparent 68%),
+  radial-gradient(70% 130% at 100% 100%,hsl(var(--hc,228) var(--sc,8%) 30% / .5),transparent 70%),
+  linear-gradient(160deg,#18181B,#0B0B0D)}
+.sph-pf .sph-ban::after{content:'';position:absolute;inset:auto 0 0;height:46%;background:linear-gradient(180deg,transparent,rgba(0,0,0,.28));pointer-events:none}
+#view-commu .cm-pf.sph-pf .cm-ig-top{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"av nom act" "av sous act" "n n s4" "bio bio s4";
+  grid-template-rows:auto auto auto 1fr;column-gap:24px;row-gap:0;align-items:start;padding:0 32px}
+#view-commu .cm-pf.sph-pf :is(.cm-ig-id,.cm-ig-l1){display:contents}
+#view-commu .cm-pf.sph-pf .cm-ig-av{grid-area:av;align-self:start;margin-top:-72px;border:5px solid var(--sph-carte);border-radius:50%;background:var(--sph-carte)}
+#view-commu .cm-pf.sph-pf .cm-ig-av .cm-ro.xl{width:136px;height:136px}
+#view-commu .cm-pf.sph-pf .cm-ig-av.story .cm-ro.xl{width:128px;height:128px}
+#view-commu .cm-pf.sph-pf .cm-ig-av .cm-ro.xl .cm-av{font-size:44px}
+#view-commu .cm-pf.sph-pf .cm-ig-l1 h2{grid-area:nom;align-self:end;padding-top:16px;font-size:30px;letter-spacing:-.03em}
+#view-commu .cm-pf.sph-pf .sph-sous{grid-area:sous;align-self:start;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;min-width:0;padding-top:8px}
+#view-commu .cm-pf.sph-pf .cm-pf-act{grid-area:act;align-self:center;justify-content:flex-end;padding-top:14px}
+#view-commu .cm-pf.sph-pf .cm-ig-n{grid-area:n;margin-top:20px;gap:2px 26px}
+#view-commu .cm-pf.sph-pf .cm-ig-bio{grid-area:bio;margin-top:14px}
+#view-commu .cm-pf.sph-pf .cm-ig-h .cm-pf-4s{grid-area:s4;align-self:start;margin-top:22px}
+#view-commu .cm-pf.sph-pf .cm-ig-dem{margin:20px 32px 0;width:auto}
+.sph-pf .sph-sous .ps-titre{font-size:13.5px}
+.sph-ins{display:inline-flex;align-items:center;gap:6px}
+.sph-ins .ps-tc-ins{width:28px;height:28px;background:#1C1C1E;border-color:rgba(255,255,255,.1)}
+.sph-ins .ps-tc-ins>svg{width:15px;height:15px}
+.sph-ins .ps-tc-ins>i{width:9px;height:9px;border-color:var(--sph-carte)}
+/* l'arrivée sur un profil (cm-entre, fil.js) : la bannière se pose, la photo monte sur elle, puis le nom, ce qui le suit, les
+   nombres, la bio et les actions, en cascade de 40 ms (l'identité est en display:contents : chaque morceau a sa part) */
+.sph-pf.cm-entre .sph-ban{animation:sph-ban .62s var(--sph-ressort) both}
+.sph-pf.cm-entre :is(.cm-ig-l1 h2,.sph-sous,.cm-ig-n,.cm-ig-bio,.cm-pf-act){animation:cm-t-monte .5s var(--sph-ressort) both}
+.sph-pf.cm-entre .cm-ig-l1 h2{animation-delay:.12s}
+.sph-pf.cm-entre .sph-sous{animation-delay:.16s}
+.sph-pf.cm-entre .cm-ig-n{animation-delay:.2s}
+.sph-pf.cm-entre .cm-ig-bio{animation-delay:.24s}
+.sph-pf.cm-entre .cm-pf-act{animation-delay:.28s}
+@keyframes sph-ban{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
+/* la vitrine du Codex (le Pass), puis les records en étagère : une tuile par record, le chiffre en grand */
+.sph-vit{display:flex;flex-direction:column;gap:12px;min-width:0}
+.sph-hl-t{margin:6px 0 -6px}
+#view-commu .sph-pf .cm-hl{gap:10px;padding:2px 2px 6px}
+#view-commu .sph-pf .cm-hl-i{width:136px;min-height:118px;align-items:flex-start;justify-content:flex-start;gap:4px;padding:14px 14px 13px;border-radius:20px;
+  border:1px solid var(--cm-filet);background-color:var(--cm-teinte);background-image:var(--cm-voile);text-align:left;transition:transform .3s var(--sph-ressort),background-color .2s}
+#view-commu .sph-pf :is(.cm-hl-r,.cm-hl-in){display:contents}
+#view-commu .sph-pf .cm-hl-in>svg{width:20px;height:20px;margin-bottom:auto;color:rgba(235,235,245,.6)}
+#view-commu .sph-pf .cm-hl-in b{max-width:100%;margin-top:14px;font-size:24px;line-height:1.05;letter-spacing:-.035em}
+#view-commu .sph-pf .cm-hl-i em{max-width:100%;font-size:12.5px;color:rgba(235,235,245,.6)}
+#view-commu .sph-pf .cm-hl-i.viz .cm-hl-in>svg.cm-hl-an{width:72px;height:34px;margin:6px 0 0}
+#view-commu .sph-pf .cm-hl-i.viz .cm-hl-duo{margin:4px 0 0}
+#view-commu .sph-pf .cm-hl-i.viz .cm-hl-duo .cm-av{width:38px;height:38px;font-size:13px;border-color:var(--sph-carte)}
+#view-commu .sph-pf .cm-hl-i.vide{opacity:.55}
+#view-commu .sph-pf .cm-hl-i.vide .cm-hl-in>svg{width:20px;height:20px;color:rgba(235,235,245,.42)}
+#view-commu .sph-pf .cm-hl-i.vide em::after{content:'À venir';display:block;margin-top:2px;font-size:11.5px;color:rgba(235,235,245,.42)}
+#view-commu .sph-pf button.cm-hl-i:hover{background-color:rgba(44,44,48,.72)}
+#view-commu .sph-pf button.cm-hl-i:active{transform:scale(.97)}
+/* la feuille « Partager le profil » */
+.sph-sheet-pt .cm-sheet-b{display:flex;flex-direction:column;gap:16px}
+.sph-pt-c{display:flex;justify-content:center}
+.sph-pt-c .ps-tc{width:100%;max-width:420px}
+.sph-pt-l{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;border-radius:16px;background:rgba(118,118,128,.14)}
+.sph-pt-li{display:flex;align-items:center;gap:11px;min-width:0;flex:1 1 auto}
+.sph-pt-li>svg{width:20px;height:20px;flex:0 0 auto;color:rgba(235,235,245,.6)}
+.sph-pt-li>span{display:flex;flex-direction:column;min-width:0}
+.sph-pt-li b{font-size:14px;font-weight:650;color:#fff}
+.sph-pt-li em{font-style:normal;font-size:12.5px;color:rgba(235,235,245,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sph-pt-l .cm-btn{flex:0 0 auto}
+.sph-pt-a{display:flex;flex-wrap:wrap;gap:10px}
+.sph-pt-a .cm-btn{flex:1 1 160px;justify-content:center}
+.sph-pt-n{margin:0;font-size:12.5px;color:rgba(235,235,245,.42)}
+.sph-sheet-pt .cm-sheet-b{container:sphpt / inline-size}
+
+/* ═══ LE CLASSEMENT QUI BOUGE ═══
+   Depuis ta dernière visite : ▲ en blanc, ▼ en gris, « Nouveau » ; une place n'est pas un gain (ni vert ni rouge). */
+.sph-mv{display:inline-flex;align-items:center;gap:2px;height:18px;margin-left:6px;padding:0 6px;border-radius:999px;font-size:11px;font-weight:700;line-height:1;
+  font-variant-numeric:tabular-nums;white-space:nowrap;vertical-align:middle;animation:sph-mv .5s var(--sph-ressort) .25s both}
+.sph-mv i{font-style:normal;font-size:8px}
+.sph-mv.monte{color:#fff;background:rgba(255,255,255,.14)}
+.sph-mv.descend{color:rgba(235,235,245,.6);background:rgba(118,118,128,.18)}
+.sph-mv.neuf{color:rgba(235,235,245,.78);background:rgba(118,118,128,.18);font-weight:650;letter-spacing:.01em}
+@keyframes sph-mv{from{opacity:0;transform:translateY(4px) scale(.9)}to{opacity:1;transform:none}}
+.sph-fl{position:relative;z-index:1;transition:transform .56s var(--sph-ressort)}
+.sph-fl-n{animation:sph-f .42s var(--sph-ressort) both}
+
+/* ═══ LE FIL, AU CORDEAU ═══
+   « Voir les N commentaires » : du texte gris, jamais une capsule ; la note d'une séance sur une ligne ; « Liké par » à
+   sa place ; les stories dans un anneau d'argent tant qu'elles ne sont pas vues. */
+html.v2 #view-commu .cm-voir,html.v2 .cm-pv .cm-voir{background:none!important;padding:3px 0;border-radius:0;color:rgba(235,235,245,.6)}
+html.v2 #view-commu .cm-voir:hover,html.v2 .cm-pv .cm-voir:hover{color:#fff}
+#view-commu .cm-post .cm-note{margin:2px 0 6px}
+#view-commu .cm-post .cm-qui-r{margin:4px 0 2px}
+#view-commu .cm-ring:not(.vu){background:conic-gradient(from 210deg,#F5F5F7,#8E8E93 30%,#E5E5EA 55%,#8E8E93 80%,#F5F5F7)}
+#view-commu .cm-story{transition:transform .28s var(--sph-ressort)}
+#view-commu .cm-story:active{transform:scale(.94)}
+#view-commu .cm-neuf.on{animation:sph-tombe .5s var(--sph-ressort) both}
+/* les chargements : des squelettes immobiles, à la forme de ce qui arrive (rien ne palpite) */
+#view-commu .cm .sq,.cm-pv .sq{animation:none!important}
+#view-commu .cm-post.cm-sq .cm-sq-m{height:auto;aspect-ratio:4/3;max-height:420px;background:#141416}
+
+@media (max-width:900px){
+  /* ═══ AU TÉLÉPHONE ═══ la barre d'onglets flottante : un pouce de verre clair, des libellés qui tiennent */
+  html.v2 .cmx-onglets .cm-tabs .cm-pil{background:rgba(255,255,255,.15)!important;border-radius:23px!important;transition:transform .5s var(--sph-ressort),width .5s var(--sph-ressort),height .3s var(--sph-ressort),opacity .2s!important}
+  .cmx-onglets .cm-tabs>button .cm-tab-c{font-size:10px;letter-spacing:-.03em}
+  html.v2 .cmx-onglets .cm-tabs>button{padding:0 1px}
+  html.v2 .cmx-onglets .cm-tabs>button{transition:height .3s var(--sph-ressort),color .25s}
+  html.v2 .cmx-onglets .cm-tabs>button:active svg{transform:scale(.88);transition:transform .12s}
+}
+@media (max-width:640px){
+  #view-commu .cm-s-mot{display:none}
+  /* le pupitre du Fil, plus serré : le Fil commence plus haut (les stories dans le premier écran) */
+  html.v2.cmx #view-commu #cm-seuil .cm-s-instr{margin-top:4px;padding-top:12px}
+  html.v2.cmx #view-commu #cm-seuil .cm-s-instr>.cm-in-moral{padding-top:10px}
+  html.v2.cmx #view-commu #cm-seuil .cm-s-bas{padding-top:2px;padding-bottom:4px}
+  html.v2.cmx #view-commu .sph-la{margin-bottom:10px}
+  #view-commu:not(.x) #soc-profil .cm-pres:not(.ouvert) .cm-pres-puces{display:none}
+}
+@media (max-width:380px){
+  .cmx-onglets .cm-tabs>button .cm-tab-c{font-size:9.5px;letter-spacing:-.03em}
+  html.v2 .cmx-onglets{left:7px;right:7px;padding:4px}
+}
+@container sphpt (max-width:440px){
+  .sph-pt-l{flex-wrap:wrap}
+  .sph-pt-li{flex:1 1 100%}
+  .sph-pt-li em{white-space:normal;overflow-wrap:anywhere}
+  .sph-pt-l .cm-btn{flex:1 1 100%;justify-content:center}
+}
+@container cmfil (max-width:460px){
+  .cm-compo:not(.deplie) .cm-cr[data-cr=macro]{display:none}
+  .cm-filtres .cm-secs>button svg{display:none}
+  /* l'en-tête d'une publication : le pseudo entier avant la série (elle reste sur son profil) */
+  #view-commu .cm-post-h .cm-qui-1 .cm-serie{display:none}
+  .cm-filtres .cm-secs>button{padding:0 6px;font-size:13.5px}
+  .sph-la{padding:8px 12px 8px 10px;gap:10px}
+  .sph-la-pile .sph-la-a:nth-child(n+4){display:none}
+}
+@container cmpf (min-width:820px){
+  #view-commu .sph-pf .cm-hl-li{flex:1 1 136px;max-width:220px}
+  #view-commu .sph-pf .cm-hl{-webkit-mask-image:none;mask-image:none}
+  #view-commu .sph-pf .cm-hl-i{width:100%}
+}
+@container cmpf (min-width:600px) and (max-width:819px){
+  #view-commu .cm-pf.sph-pf .cm-ig-top{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"av act" "nom nom" "sous sous" "n n" "bio bio" "s4 s4";grid-template-rows:none;padding:0 24px}
+  #view-commu .cm-pf.sph-pf .cm-ig-av{margin-top:-60px}
+  #view-commu .cm-pf.sph-pf .cm-ig-av .cm-ro.xl{width:112px;height:112px}
+  #view-commu .cm-pf.sph-pf .cm-ig-av.story .cm-ro.xl{width:104px;height:104px}
+  #view-commu .cm-pf.sph-pf .cm-ig-l1 h2{padding-top:12px}
+  #view-commu .cm-pf.sph-pf .cm-pf-act{align-self:end;padding-top:0}
+  #view-commu .cm-pf.sph-pf .cm-ig-h .cm-pf-4s{grid-area:s4;margin-top:20px}
+}
+@container cmpf (max-width:599px){
+  #view-commu .cm-pf.sph-pf .cm-ig-h.sph-h{padding:0 0 18px;border-radius:24px}
+  .sph-pf .sph-ban{height:124px}
+  #view-commu .cm-pf.sph-pf .cm-ig-top{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"av n" "nom nom" "sous sous" "bio bio" "act act" "s4 s4";grid-template-rows:none;column-gap:14px;padding:0 16px}
+  #view-commu .cm-pf.sph-pf .cm-ig-av{margin-top:-46px;border-width:4px}
+  #view-commu .cm-pf.sph-pf .cm-ig-av .cm-ro.xl{width:88px;height:88px}
+  #view-commu .cm-pf.sph-pf .cm-ig-av.story .cm-ro.xl{width:80px;height:80px}
+  #view-commu .cm-pf.sph-pf .cm-ig-av .cm-ro.xl .cm-av{font-size:30px}
+  #view-commu .cm-pf.sph-pf .cm-ig-n{align-self:end;flex-wrap:nowrap;gap:4px;margin:0;padding-bottom:2px;justify-content:space-around}
+  #view-commu .cm-pf.sph-pf .cm-ig-n>*{flex:1 1 0;min-width:0}
+  #view-commu .cm-pf.sph-pf .cm-ig-l1 h2{padding-top:12px;font-size:24px}
+  #view-commu .cm-pf.sph-pf .sph-sous{padding-top:6px}
+  #view-commu .cm-pf.sph-pf .cm-ig-bio{margin-top:12px}
+  #view-commu .cm-pf.sph-pf .cm-pf-act{width:100%;margin-top:16px;padding:0;justify-content:stretch}
+  #view-commu .cm-pf.sph-pf .cm-pf-act>.cm-btn{flex:1 1 0;min-width:0}
+  #view-commu .cm-pf.sph-pf .cm-pf-act>.cm-pf-defi{flex:0 0 44px;width:44px;padding:0;justify-content:center}
+  #view-commu .cm-pf.sph-pf .cm-pf-act>.cm-pf-defi>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  #view-commu .cm-pf.sph-pf .cm-pf-act>.cm-rond{flex:0 0 auto}
+  #view-commu .cm-pf.sph-pf .cm-ig-h .cm-pf-4s{margin-top:16px}
+  #view-commu .cm-pf.sph-pf .cm-ig-dem{margin:14px 16px 0}
+  #view-commu .sph-pf .cm-hl{margin:0 -16px;padding:2px 16px 6px;gap:8px}
+  #view-commu .sph-pf .cm-hl-i{width:118px;min-height:108px;padding:12px 12px 11px;border-radius:18px}
+  #view-commu .sph-pf .cm-hl-in b{font-size:21px;margin-top:10px}
+  #view-commu .sph-pf .cm-hl-i em{font-size:12px}
+}
+@container cmpf (max-width:400px){
+  #view-commu .cm-pf.sph-pf .cm-ig-top{column-gap:10px}
+  #view-commu .cm-pf.sph-pf .cm-ig-n>*{padding:6px 0}
+  #view-commu .cm-pf.sph-pf .cm-ig-n span{font-size:11px;letter-spacing:-.02em}
+  #view-commu .cm-pf.sph-pf .cm-ig-av .cm-ro.xl{width:80px;height:80px}
+  #view-commu .cm-pf.sph-pf .cm-ig-av.story .cm-ro.xl{width:72px;height:72px}
+  #view-commu .cm-pf.sph-pf .cm-ig-av{margin-top:-42px}
+}
+
+@container cmpf (max-width:340px){
+  #view-commu .cm-pf.sph-pf .cm-ig-top{column-gap:8px}
+  #view-commu .cm-pf.sph-pf .cm-ig-av{margin-top:-36px;border-width:3px}
+  #view-commu .cm-pf.sph-pf .cm-ig-av .cm-ro.xl{width:64px;height:64px}
+  #view-commu .cm-pf.sph-pf .cm-ig-av.story .cm-ro.xl{width:58px;height:58px}
+  #view-commu .cm-pf.sph-pf .cm-ig-av .cm-ro.xl .cm-av{font-size:22px}
+  #view-commu .cm-pf.sph-pf .cm-ig-n{gap:2px}
+  #view-commu .cm-pf.sph-pf .cm-ig-n span{font-size:10.5px;letter-spacing:-.03em}
+  #view-commu .cm-pf.sph-pf .cm-ig-n b{font-size:16px}
+}
+
+/* ═══ MOINS DE MOUVEMENT : RIEN NE BOUGE ═══ */
+html.v2-calme :is(#soc-host,.sph-rl-n,.sph-la,.sph-la-a,.sph-mv,.sph-fl,.sph-fl-n,#view-commu .cm-eclat svg,#view-commu .cm-respect.pop svg,#view-commu .cm-neuf.on,#view-commu .cm-story,.cmx-onglets .cm-tabs .cm-pil){animation:none!important;transition:none!important}
+html.v2-calme .sph-rl::before{display:none;animation:none!important}
+@media (prefers-reduced-motion:reduce){
+  :is(#soc-host,.sph-rl-n,.sph-la,.sph-la-a,.sph-mv,.sph-fl,.sph-fl-n,#view-commu .cm-story){animation:none!important;transition:none!important}
+  .sph-rl::before{display:none}
+}
+@container cmfil (max-width:460px){
+  #view-commu .cm-post .cm-note:not(.mien) .cm-note-t:not(:has(b)){display:none}
+}

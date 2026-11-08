@@ -128,7 +128,8 @@ function sdtPresence(on){
 }
 function sdtPresents(){
   var V=(SDT.doc&&SDT.doc.votes)||{}, lim=Date.now()-SDT_PRES, L=[];
-  Object.keys(V).forEach(function(u){var v=V[u];if(v&&Number(v.s)>=lim)L.push({uid:u,p:v.p||'',s:Number(v.s),o:v.o==='m'?'m':'c'})});
+  // o = 'f' : un trader qui parcourt la Communauté ailleurs que dans la salle (sphere.js, « Là maintenant ») — pas un connecté
+  Object.keys(V).forEach(function(u){var v=V[u];if(v&&v.o!=='f'&&Number(v.s)>=lim)L.push({uid:u,p:v.p||'',s:Number(v.s),o:v.o==='m'?'m':'c'})});
   // moi d'abord quand j'y suis, puis les plus récents
   var moi=sdtMoi();
   return L.sort(function(a,b){return (b.uid===moi)-(a.uid===moi)||b.s-a.s});

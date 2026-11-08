@@ -66,6 +66,18 @@ html.v2.clair #soc-host .cc-pod-c:not(.vide){--jd-cs:dark;color-scheme:dark;colo
 html.v2.clair #ps .ps-barre::before{background:linear-gradient(180deg,#EBEBF0 calc(100% - 18px),rgba(235,235,240,0))}
 html.v2.clair #ps .ps-plq{background:rgba(255,255,255,.9);border:1px solid rgba(60,60,67,.12)}
 html.v2.clair #ps .ps-plq-av{--jd-cs:dark;color-scheme:dark}
+/* Le Minotor Pass rendu professionnel (7 novembre 2026) : le pouce des cinq onglets et des pages d'un groupe, blanc à l'ombre d'iOS ;
+   « +40 α » qui file et les pastilles de « Tout réclamer » en verre blanc ; l'explication du ⓘ sur le gris du fond groupé ; la
+   carte du Codex qui se retourne reste un objet sombre (son dos et sa face), comme un certificat ; le bas de l'écran s'efface dans le
+   gris de la page sous la barre d'onglets */
+html.v2.clair :is(#ps .ps-tabs-ind,#jdc#jdc#jdc#jdc#jdc){background:#FFFFFF!important;box-shadow:0 0 0 .5px rgba(0,0,0,.04),0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04)!important}
+html.v2.clair :is(#ps .ps-tabs>button.on,#ps .ps-sous>button.on,#jdc#jdc#jdc#jdc#jdc){color:#1D1D1F!important}
+html.v2.clair .ps-info-p{background:#F2F2F7;color:rgba(60,60,67,.82)}
+html.v2.clair :is(.ps-vol,#ps-toast .ps-toast-pile .ps-tp,#jdc#jdc#jdc#jdc#jdc){background:#FFFFFF!important;color:#1D1D1F!important;border-color:rgba(60,60,67,.14)!important;box-shadow:0 4px 14px rgba(0,0,0,.14)!important}
+html.v2.clair :is(#ps-toast .ps-tp b,.ps-vol b,#jdc#jdc#jdc#jdc#jdc){color:#1D1D1F!important}
+html.v2.clair .ps-rv-c{--jd-cs:dark;color-scheme:dark;color:#fff}
+html.v2.clair .ps-rv::before{background:radial-gradient(60% 45% at 50% 48%,rgba(255,255,255,.35),rgba(235,235,240,.55) 70%)}
+html.v2.clair.cmx #cmx-fondu{background:linear-gradient(180deg,rgba(235,235,240,0),rgba(235,235,240,.6) 38%,rgba(235,235,240,.95) 72%)}
 /* Le Pass, lot 3 (31 octobre 2026) : un avatar, l'aperçu d'une ambiance et l'aperçu du vrai certificat gardent leurs couleurs (des
    objets) ; la nappe d'une ambiance dans le haut de ton Pass, ta plaque et son aperçu se fait plus légère sur le clair ; le pouce de
    l'interrupteur « Seulement les miens » prend la petite ombre d'iOS. */
@@ -424,3 +436,23 @@ html.v2.clair #acm .acm-m-lg{background:#D1D1D6}
 html.v2.clair #acm .acm-pile>.acm-av{border-color:#FFFFFF}
 html.v2.clair #acm .acm-etat{background:#F2F2F7}
 html.v2.clair #acm .acm-l-sq .acm-p-m,html.v2.clair #acm .acm-l-sq .acm-p-c i,html.v2.clair #acm .acm-now.acm-sq i{background:#E5E5EA}
+/* La Communauté, une autre sphère (outils/communaute/sphere.*, 7 novembre 2026) : la pastille « là maintenant » en noir d'Apple
+   (blanche, elle disparaissait sur le blanc), cerclée de la couleur de ce qui est derrière elle (le fond groupé, une carte blanche) ;
+   la photo d'un profil cerclée de la carte ; la bannière garde son sombre (une image, comme celles du Pass). */
+html.v2.clair{--sph-carte:#FFFFFF}
+html.v2.clair :is(.sph-pip,.sph-la-p i,#jdc#jdc#jdc#jdc#jdc){background:#1D1D1F}
+html.v2.clair .cm-ring.sph-on>.sph-pip{border-color:#F2F2F7}
+html.v2.clair :is(.cm-post-h.sph-on>.sph-pip,.sph-av-la>.sph-pip,#jdc#jdc#jdc#jdc#jdc){border-color:#FFFFFF}
+html.v2.clair .sph-la-a{border-color:#FFFFFF}
+html.v2.clair .cm-xp-av.sph-on>.sph-pip{border-color:#FFFFFF}
+html.v2.clair .sph-la-pf .sph-pip{background:#1D1D1F}
+html.v2.clair .sph-la-pf.live .sph-pip{background:#FF3B30}
+html.v2.clair .sph-pf .sph-ban-c{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23FFFFFF' stroke-opacity='.045' stroke-width='1.2'%3E%3Cpath d='M6 6h52v52H6z M14 14h36v36H14z M22 22h20v20H22z M32 6v8 M32 50v8 M6 32h8 M50 32h8'/%3E%3C/g%3E%3C/svg%3E"),
+  radial-gradient(90% 150% at 8% 0%,hsl(var(--hc,228) var(--sc,8%) 46% / .62),transparent 68%),
+  radial-gradient(70% 130% at 100% 100%,hsl(var(--hc,228) var(--sc,8%) 30% / .5),transparent 70%),linear-gradient(160deg,#18181B,#0B0B0D)}
+html.v2.clair .sph-pf .sph-ban::after{background:linear-gradient(180deg,transparent,rgba(0,0,0,.28))}
+/* Les œuvres du Minotor Pass (pass-art.css) : l'or sur le noir et le cadre de métal sont une matière, comme un certificat — elles
+   gardent leur dessin en clair (la carte posée sur la page blanche, un objet). Le nom gravé qui l'accompagne suit l'apparence ; la
+   ligne de l'œuvre de la fiche aussi. */
+html.v2.clair .psa{--jd-cs:dark;color-scheme:dark}
+html.v2.clair .pcd-c.non>.psa .psa-k{filter:saturate(.85) brightness(.88)}

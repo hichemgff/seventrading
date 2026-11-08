@@ -123,8 +123,8 @@
 .cmr-nav .cm-rond svg{width:19px;height:19px;stroke-width:2.2}
 .cmr-nav .cm-rond:disabled{opacity:.3;cursor:default}
 
-/* ═══ Au téléphone : le dessin sur toute la largeur, les gestes en barre dessous ═══ */
 @media (max-width:640px){
+  /* ═══ Au téléphone : le dessin sur toute la largeur, les gestes en barre dessous ═══ */
   .cmr{background:#000;-webkit-backdrop-filter:none;backdrop-filter:none}
   .cmr-tete{height:52px;padding:0 8px 0 16px;background:linear-gradient(180deg,#000 55%,rgba(0,0,0,0))}
   .cmr-titre{font-size:19px}
