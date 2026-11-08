@@ -19,14 +19,14 @@ Note déplacée de CLAUDE.md le 26 octobre 2026, telle quelle. Elle se charge se
     bio, ville, tags, couverture, firmes, `suivis`, et `geo` = `{la, lo}` arrondis à 0,1° seulement si le membre a choisi
     d'apparaître dans « Autour de moi » ; pour un profil privé : `prive:true`, `autorises` (abonnés acceptés), rien d'autre.
   - `public/{uid}.pass`, version 2 (31 octobre 2026, voir « Le Pass de la Communauté (partie 2) ») : en plus, `eq.a`, `eq.p`, `eq.m`
-    (l'avatar, la typographie, l'ambiance portés), `eq.in` (trois insignes au plus), `eq.ch` (quatre chiffres au plus), `k:{dj, su, no}`
+    (l'avatar, la typographie, l'ambiance portés ; `eq.m` ni publié ni relu depuis le 8 novembre 2026, les ambiances retirées), `eq.in` (trois insignes au plus), `eq.ch` (quatre chiffres au plus), `k:{dj, su, no}`
     (défis du jour de la saison, paliers de succès pris, objets possédés), `wp:{k, g}` et `mp:{k, g}` (l'alpha de la semaine et du mois
     d'avant), `sp:{s, n, g, l}` (la saison d'avant), `ins` (les 24 derniers insignes) — relus en les vérifiant (`psLirePublic`). La
     règle de `public/{uid}` ne limite pas ses champs : rien à publier dans la console pour eux.
   - `users/{uid}.pass`, version 2 (`v:2`) : en plus, `mk` et `mkVu` (le marché des traders), `cles` (les clés secrètes utilisées),
     `sai:{saison:{dj, ds, dm, sw, co, mk, tr}}` (les compteurs de la saison), `ins:{insigne:ms}` et `insVu` (les insignes),
     `tot.defJ`, `tot.defS`, `tot.defM` (les défis réclamés à vie) ; trois objets de départ de plus (`a-taureau`, `p-systeme`,
-    `m-olympe`, jamais portés d'office) ; une clé inconnue n'y est jamais effacée. Depuis le lot 5 (31 octobre 2026, voir « Le Pass de la
+    `m-olympe` — l'ambiance, retirée le 8 novembre 2026 : gardée sans effet —, jamais portés d'office) ; une clé inconnue n'y est jamais effacée. Depuis le lot 5 (31 octobre 2026, voir « Le Pass de la
     Communauté (partie 4) ») : `sai[saison].tr` (les travaux de la saison réclamés), `sai[saison].fin` (le bilan de fin de saison : `{s, n,
     g, l, f, r, nb, rem, ins, ts, vu}` — ce qui a été remis d'office, montré une fois), `hist[saison]` = `{n, g, l, f, r, nb}`, `insVu` =
     `{w (lundi), m (mois), s (saison)}` : les périodes déjà jugées pour les insignes ; au Grand Livre (`tx`), les mouvements `travail`,

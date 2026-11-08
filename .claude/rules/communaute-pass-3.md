@@ -14,6 +14,9 @@ l'utilisateur et les décisions du chef de projet sont en tête de la partie 2 ;
 
 ## Lot 3 — Le trésor en grand, les avatars, les typographies, les ambiances et « Ma carte » (31 octobre 2026)
 
+Les ambiances sont **retirées depuis le 8 novembre 2026** (« Enlève les ambiances, ça sert à rien ») : ce qui en est dit ici est
+l'historique ; « Ma carte » a neuf sections, le Trésor sept genres — note `communaute-pass-cosmetiques`, « Les ambiances retirées ».
+
 ### Les trois nouvelles familles (`pass-cosmetiques.js`)
 
 - **Les avatars** (`t:'avatar'`, emplacement `a` ; `PS_AV` : le glyphe — un symbole blanc de `jdSF`, ou le sceau du taureau — et

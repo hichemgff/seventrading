@@ -25,8 +25,9 @@ const ANCIENS={cadre:{'c-verre':'commun','c-ardoise':'commun','c-nuit':'commun',
   citation:{'q-plan':'commun','q-trade':'commun','q-stop':'commun','q-ego':'peucommun','q-patience':'peucommun','q-fil':'rare','q-calme':'rare','q-process':'epique','q-temps':'epique','q-labyrinthe':'legendaire'},
   cert:{'k-labyrinthe':'commun','k-bronze':'peucommun','k-marbre':'rare','k-egee':'rare','k-obsidienne':'epique','k-pourpre':'epique','k-minotaure':'legendaire'},
   avatar:{'a-taureau':'commun','a-sablier':'commun','a-flamme':'commun','a-lune':'peucommun','a-soleil':'peucommun','a-boussole':'peucommun','a-oeil':'rare','a-foudre':'rare','a-egide':'epique','a-marteau':'epique','a-oracle':'legendaire','a-cyber':'mythique'},
-  police:{'p-systeme':'commun','p-hoplite':'commun','p-terminal':'peucommun','p-inscription':'peucommun','p-quantique':'rare','p-neon':'rare','p-olympe':'epique','p-oracle':'legendaire','p-cyber':'mythique'},
-  ambiance:{'m-olympe':'commun','m-eos':'commun','m-egee':'peucommun','m-marbre':'peucommun','m-forge':'rare','m-tyr':'rare','m-midas':'epique','m-cnossos':'legendaire'}};
+  police:{'p-systeme':'commun','p-hoplite':'commun','p-terminal':'peucommun','p-inscription':'peucommun','p-quantique':'rare','p-neon':'rare','p-olympe':'epique','p-oracle':'legendaire','p-cyber':'mythique'}};
+// Les ambiances, retirées du Pass le 8 novembre 2026 (« Enlève les ambiances, ça sert à rien ») : plus aucune au catalogue ni à l'écran.
+const AMB_RETIREES=['m-olympe','m-eos','m-egee','m-marbre','m-forge','m-tyr','m-midas','m-cnossos','m-londres','m-newyork','m-asie','m-cloture','m-salle','m-ouranos'];
 const EXCL_AVANT={'c-ardoise':'A10','c-acier':'A40','c-egee':'A80','c-fil':'B10','c-labyrinthe':'A50','c-minotaure':'A100','b-marbre':'A70','b-labyrinthe':'A25','b-meandre':'B30','b-or':'B70','b-minotaure':'B100'};
 
 /* ── 1. Le registre des images (sans la page) : les objets dessinés (cos-…) ── */
@@ -152,36 +153,92 @@ R=await p.evaluate(()=>{const L=[...document.querySelectorAll('#soc-host .ps-cad
   return {n:L.length,ok:L.filter(bon).length,ko:L.filter(e=>!bon(e)).slice(0,3).map(e=>e.className+' '+getComputedStyle(e).borderTopWidth+' '+getComputedStyle(e).fontSize)}});
 ok(R.n>0&&R.ok===R.n,'le Fil : '+R.n+' photos encadrées, chacune son anneau de métal'+(R.ko&&R.ko.length?' — '+R.ko.join(' | '):''));
 
-/* ── 7 bis. La vague 4 (8 novembre 2026) : le cadre en lunette fine, les ambiances en lumière et matière, la pièce des Mint’or,
-   les objets du trading ── */
+/* ── 7 bis. La vague 4 (8 novembre 2026) : le cadre en lunette fine, la pièce des Mint’or, les objets du trading (les ambiances en
+   lumière et matière de la vague 4 sont parties le même jour : une ambiance portée ne teint plus rien) ── */
 await p.evaluate(()=>{const P=psEtat();Object.assign(P.eq,{c:'c-laurion',b:'b-banque',m:'m-tyr'});['a','t','q','p','k'].forEach(f=>delete P.eq[f]);psChange(true);psOuvrir('carte')});
 await p.waitForTimeout(1400);
 R=await p.evaluate(()=>{const c=document.querySelector('#psc-carte .ps-tc'), cs=getComputedStyle(c), fr=c.querySelector('.ps-tc-fr'), fcs=getComputedStyle(fr), b4=getComputedStyle(fr,'::before');
   const gem=c.querySelector('.ps-tc-gem svg'), gp=gem&&gem.querySelector('ellipse[fill^="url"]');
   return {r:c.dataset.r,rad:parseFloat(cs.borderTopLeftRadius),tw:parseFloat(cs.getPropertyValue('--tc-w')),biw:parseFloat(fcs.borderImageWidth),rep:fcs.borderImageRepeat,
     grav:/data:image\/svg/.test(b4.borderImageSource),grep:b4.borderImageRepeat,gem:!!gp&&/ps-cos-gem-3/.test(gp.getAttribute('fill')),gemTrait:gem?getComputedStyle(gem).stroke:'',
-    amb:/ps-amb ps-m-tyr/.test(c.className),ambX:/data:image\/svg/.test(getComputedStyle(c,'::after').backgroundImage),ambMode:getComputedStyle(c,'::after').mixBlendMode,
+    amb:/ps-amb|ps-m-/.test(c.className),apres:getComputedStyle(c,'::after').display,
     bar:getComputedStyle(c.querySelector('.ps-tc-xp-p>i')).backgroundColor}});
 ok(+R.r===3&&R.rad===R.tw&&R.biw===R.tw&&(R.tw===28||R.tw===24)&&R.rep==='stretch','le cadre : une lunette aux coins des cartes du site ('+R.rad+' px), sa bande étirée d’un coin à l’autre');
 ok(R.grav&&R.grep==='round'&&R.gem&&R.gemTrait==='none','le cadre : la grecque gravée le long des bords droits ; le cabochon de la rareté (Titan), sans trait hérité');
-ok(R.amb&&R.ambX&&R.ambMode==='screen'&&R.bar==='rgb(214, 196, 232)','l’ambiance dans la carte : sa matière et sa lueur en « écran », la barre d’alpha sobre ('+R.bar+')');
-R=await p.evaluate(()=>{const ko=[];Object.keys(PS_AMB).forEach(id=>{const s=psAmbMatSVG(id), d=new DOMParser().parseFromString(s,'image/svg+xml');if(d.querySelector('parsererror')||!PS_OBJ[id]||PS_OBJ[id].t!=='ambiance')ko.push(id)});
-  const t=psApercuHTML('m-londres','m'), h=document.createElement('div');h.innerHTML=t;document.body.appendChild(h);const n=h.querySelector('.ps-ap-amb-n'), x=n&&/data:image\/svg/.test(getComputedStyle(n).backgroundImage);h.remove();
-  return {n:Object.keys(PS_AMB).length,ko,x}});
-ok(R.n===14&&!R.ko.length&&R.x,'les ambiances : '+R.n+' (six du trading), chacune sa matière (un SVG valide), montrée dans son aperçu'+(R.ko.length?' — '+R.ko.join(' '):''));
+ok(!R.amb&&R.apres==='none'&&R.bar==='rgb(242, 242, 247)','une ambiance portée (m-tyr, dans une sauvegarde d’avant) ne teint plus la carte : ni lueur ni matière, la barre d’alpha sobre ('+R.bar+')');
 R=await p.evaluate(()=>{const s=psI('drachme'), h=document.createElement('div');h.innerHTML=s+psApercuHTML('a-ours','m');document.body.appendChild(h);
   const sv=h.querySelector('svg.ps-dr-ic'), med=h.querySelector('svg.ps-avt-m');
   const r={use:/href="#ps-mintor"/.test(s),sym:!!document.querySelector('#ps-mint-defs symbol#ps-mintor'),trait:getComputedStyle(sv).stroke,medTrait:med?getComputedStyle(med).stroke:'?',
     seul:!new DOMParser().parseFromString(psMintSVG(true,64),'image/svg+xml').querySelector('parsererror'),cmx:document.documentElement.classList.contains('cmx')};h.remove();return r});
 ok(R.use&&R.sym&&R.seul&&R.trait==='none'&&R.medTrait==='none','la pièce des Mint’or : un seul symbole frappé (#ps-mintor), sans trait hérité'+(R.cmx?' en plein écran':'')+', ni sur les médailles');
 R=await p.evaluate(()=>{const V=['c-ticker','c-corbeille','c-chandeliers','c-carnet','c-cloche','c-hausse','a-cloche','a-colonnes','a-chandeliers','a-ours','a-taureau-hausse','a-taureau-ours',
-    'm-londres','m-newyork','m-asie','m-cloture','m-salle','m-ouranos','t-cloche','t-carnet','t-spread','t-asie','t-volatilite','t-krach','q-tendance','q-rumeur','q-pertes','q-escalier','q-solvable','q-cloche'];
+    't-cloche','t-carnet','t-spread','t-asie','t-volatilite','t-krach','q-tendance','q-rumeur','q-pertes','q-escalier','q-solvable','q-cloche'];
   const ko=V.filter(id=>{const o=PS_OBJ[id];return !o||o.excl||o.depart||!psCoffrePool(o.r).includes(id)||(typeof psmEchangeable==='function'&&!psmEchangeable(id))});
   const par={};V.forEach(id=>{const o=PS_OBJ[id];if(!o)return;par[o.t]=par[o.t]||new Set();par[o.t].add(o.r)});
   const svgKo=V.filter(id=>/^c-/.test(id)).filter(id=>new DOMParser().parseFromString(psCadSVG(id),'image/svg+xml').querySelector('parsererror'));
   const avKo=V.filter(id=>/^a-/.test(id)).filter(id=>!/url\(#ps-cos-or\)/.test(psAvGlyphe(id)));
   return {n:V.length,ko,six:Object.keys(par).every(t=>par[t].size===6),svgKo,avKo}});
-ok(R.n===30&&!R.ko.length&&R.six&&!R.svgKo.length&&!R.avKo.length,'les objets du trading : '+R.n+' (cadres, avatars, ambiances, titres, citations), chaque genre sur les six raretés, dans les coffres et au marché, chacun son dessin'+(R.ko.length?' — '+R.ko.join(' '):''));
+ok(R.n===24&&!R.ko.length&&R.six&&!R.svgKo.length&&!R.avKo.length,'les objets du trading : '+R.n+' (cadres, avatars, titres, citations ; les six ambiances retirées), chaque genre sur les six raretés, dans les coffres et au marché, chacun son dessin'+(R.ko.length?' — '+R.ko.join(' '):''));
+
+/* ── 7 ter. Les ambiances retirées (8 novembre 2026 : « Enlève les ambiances, ça sert à rien ») : plus aucune nulle part — le
+   catalogue, « Ma carte », le Trésor, la Néo-Agora, les coffres, le marché, les clés secrètes ; une sauvegarde qui en garde (portée,
+   au trésor, en vente, au Grand Livre) s'ouvre sans erreur et sans teinte ── */
+const errAvant=errs.length, AMB_SRC='["\'(]('+AMB_RETIREES.join('|')+')\\b';
+R=await p.evaluate(A=>{
+  const catalogue=Object.keys(PS_OBJ).filter(id=>PS_OBJ[id].t==='ambiance'||/^m-/.test(id)).concat(A.filter(id=>psObjet(id)));
+  const genres=[PS_TYPES,PS_AG_F,typeof PSM_GENRES!=='undefined'?PSM_GENRES:[]].some(L=>L.some(x=>x[0]==='ambiance'))||'ambiance' in PS_TYPE_NOM
+    ||'m' in PS_EQ_T||'ambiance' in PS_SANS||PSC_SEC.some(x=>x.f==='m'||x.t==='ambiance')||PS_DEPART2.some(id=>/^m-/.test(id));
+  const restes=['PS_AMB','PS_AMB_MAT','psAmbMatSVG','psCvAmbiance','psAmbDe','psAmbCls','psAmbClsId','pscAmbEnv','psAmbMaj'].filter(n=>typeof window[n]!=='undefined');
+  const coffres=Object.keys(PS_RARE).flatMap(r=>psCoffrePool(r)).filter(id=>/^m-/.test(id));
+  let ag=[];for(let i=0;i<90;i++){const V=psAgora(psDec(psAuj(),i));ag=ag.concat([V.une].concat(V.items).filter(id=>/^m-/.test(id)))}
+  const marche=typeof psmEchangeable==='function'?A.filter(id=>psmEchangeable(id)||psmVisible({o:id,etat:'ouvert',exp:Date.now()+864e5,px:1000})).length:0;
+  const cles=typeof pskObjetOk==='function'?A.filter(id=>pskObjetOk(id)).length:0;
+  const pub=psLirePublic({s:psSaison().id,n:3,g:300,eq:{m:'m-tyr',a:'a-taureau'}});
+  return {catalogue,genres,restes,coffres,ag,marche,cles,retire:A.every(id=>psRetire(id))&&!psRetire('c-verre')&&!psRetire('a-taureau'),lu:!('m' in pub.eq)&&pub.eq.a==='a-taureau'};
+},AMB_RETIREES);
+ok(!R.catalogue.length&&!R.genres&&!R.restes.length,'plus aucune ambiance au catalogue, dans les genres (Trésor, Néo-Agora, marché, Ma carte, objets de départ) ni dans le code'+(R.catalogue.length||R.restes.length?' — '+R.catalogue.concat(R.restes).join(' '):''));
+ok(!R.coffres.length&&!R.ag.length&&!R.marche&&!R.cles&&R.retire,'les coffres, quatre-vingt-dix vitrines de la Néo-Agora, le marché et les clés secrètes : aucune ambiance (psRetire les reconnaît)');
+ok(R.lu,'l’ambiance publiée d’un autre trader n’est pas relue (psLirePublic)');
+// une sauvegarde d'avant : des ambiances au trésor, une portée, une en vente sans annonce, leurs lignes au Grand Livre
+R=await p.evaluate(()=>{const P=psEtat();['m-olympe','m-tyr','m-cnossos','m-ouranos'].forEach(id=>P.inv[id]=1);P.eq.m='m-tyr';
+  P.mk['essai-amb']={k:'v',o:'m-salle',px:4000,ts:Date.now(),e:'ouvert'};
+  psTx(P,{k:'coffre',l:'Coffre de Midas ouvert',o:'m-midas',dr:0,co:'or'});psTx(P,{k:'depart2',l:'De nouveaux objets de départ : un avatar, une typographie, une ambiance'});
+  psTx(P,{k:'achat',l:'Carnet d’Ouranos acheté à la Néo-Agora',o:'m-ouranos',dr:-20000});psTx(P,{k:'porte',l:'Pourpre de Tyr porté',o:'m-tyr'});
+  psTx(P,{k:'mk-vente',l:'Salle des marchés orbitale mis en vente',o:'m-salle',px:4000});
+  const n=psNbObjets(P), sans=Object.keys(P.inv).filter(id=>P.inv[id]&&!psRetire(id)).length;
+  PS.ver++;PS.memo=null;PS.deMoi=null;const pub=psPublic();
+  return {n:n===sans,m:!('m' in psEtat().eq),pub:!('m' in pub.eq),k:pub.k.no===sans}});
+ok(R.n&&R.k,'une ambiance au trésor ou en vente ne compte pas parmi « Objets du trésor » (ni sur la carte publiée)');
+ok(R.m&&R.pub,'une ambiance portée (eq.m) s’efface à la lecture et ne se publie pas');
+const sansAmb=async(nom,ouvrirPage)=>{await p.evaluate(ouvrirPage);await p.waitForTimeout(900);
+  const r=await p.evaluate(src=>{const ps=document.getElementById('ps'), h=ps?ps.innerHTML:'';return {cls:document.querySelectorAll('.ps-amb,[class*="ps-m-"],.psc-ap-amb,.ps-ap-ambiance').length,
+    mot:/ambiance/i.test(ps?ps.textContent:''),id:new RegExp(src).test(h),s:(document.getElementById('ps-salle')||{}).className||'',q:(document.getElementById('ps-plq')||{}).className||''}},AMB_SRC);
+  ok(!r.cls&&!r.mot&&!r.id&&!/amb/.test(r.s+' '+r.q),nom+' : aucune ambiance (ni teinte, ni mot, ni objet)');return r};
+await sansAmb('le Trésor',()=>{PSU.col='ambiance';PSU.rar='tout';PSU.miens=false;PSU.vu='';psOuvrir('collection')});
+ok(await p.evaluate(()=>PSU.col==='cadre'&&[...document.querySelectorAll('#ps-col-seg [role=radio]')].length===7),'le Trésor : sept genres, un genre « ambiance » gardé d’avant revient aux cadres');
+await sansAmb('la Néo-Agora',()=>{PSU.ag='tout';PSU.ag2='vitrine';psOuvrir('agora')});
+await sansAmb('les coffres',()=>psOuvrir('coffres'));
+await sansAmb('le Grand Livre',()=>psOuvrir('activite'));
+R=await p.evaluate(()=>{const t=document.getElementById('ps').textContent;return {coffre:/Coffre de Midas ouvert/.test(t),depart:/un avatar, une typographie/.test(t)}});
+ok(R.coffre&&R.depart,'le Grand Livre : les lignes d’une ambiance (portée, achetée, mise en vente) se taisent, le coffre qui en avait donné une garde sa ligne sans son nom');
+await sansAmb('Ma carte',()=>{PSC.ouv='';PSC.sv=null;psOuvrir('carte')});
+R=await p.evaluate(()=>({rows:[...document.querySelectorAll('#ps .psc-it')].map(x=>x.dataset.f).join(','),
+  bar:(b=>b?getComputedStyle(b).backgroundColor:'')(document.querySelector('#psc-carte .ps-tc .ps-tc-xp-p>i')),apres:(c=>c?getComputedStyle(c,'::after').display:'')(document.querySelector('#psc-carte .ps-tc'))}));
+ok(R.rows==='pseudo,a,c,b,p,t,q,ch,in','Ma carte : neuf lignes, plus de ligne « Ambiance » ('+R.rows+')');
+ok(R.bar==='rgb(242, 242, 247)'&&R.apres==='none','la carte de trader : l’onyx sans lumière d’ambiance, la barre d’alpha sobre ('+R.bar+')');
+// les deux captures demandées (au téléphone, JD_DPR=2) : la liste de « Ma carte » sans la ligne Ambiance, la carte de trader
+await p.evaluate(()=>{const l=document.querySelector('#psc .psc-list');if(l)l.scrollIntoView({block:'center'})});await p.waitForTimeout(700);
+await p.locator('#psc .psc-list').screenshot({path:S+'shots/passcos_sansamb-liste_'+suf+'.png'}).catch(e=>console.log('(capture liste : '+String(e.message).split('\n')[0]+')'));
+await p.evaluate(()=>{const c=document.querySelector('#psc-carte .ps-tc');if(c)c.scrollIntoView({block:'center'})});await p.waitForTimeout(900);
+await p.locator('#psc-carte .ps-tc').screenshot({path:S+'shots/passcos_sansamb-carte_'+suf+'.png'}).catch(e=>console.log('(capture carte : '+String(e.message).split('\n')[0]+')'));
+// l'image partagée : sur le noir (plus de nappe d'ambiance autour de la carte) ; le bilan de saison, la bannière
+R=await p.evaluate(async()=>{const c=await psCarteImage();const d=c.getContext('2d').getImageData(8,8,1,1).data;
+  const P=psEtat(), S=psSaison(), x=psSai(P,S), av=x.fin;x.fin={s:S.id,n:11,g:2400,l:'argent',f:6,r:0,nb:0,rem:{n:0},ins:[],ts:Date.now(),vu:1};
+  let b=null;try{b=await psSaisonImage(S.id)}catch(e){b={err:String(e.message)}}if(av===undefined)delete x.fin;else x.fin=av;
+  return {w:c.width,px:[d[0],d[1],d[2]].join(','),bw:b&&b.width,berr:b&&b.err}});
+ok(R.w===1080&&R.px==='0,0,0','la carte en image : posée sur le noir, sans ambiance autour ('+R.px+')');
+ok(R.bw===1080,'le bilan de saison en image : sa bannière (plus d’ambiance)'+(R.berr?' — '+R.berr:''));
+ok(errs.length===errAvant,'une sauvegarde qui garde des ambiances s’ouvre sans erreur'+(errs.length>errAvant?' : '+errs.slice(errAvant,errAvant+3).join(' | '):''));
 
 /* ── 8. Partout : rien de natif, aucun title, rien qui déborde ── */
 await p.evaluate(()=>psOuvrir('carte'));await p.waitForTimeout(1200);

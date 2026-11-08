@@ -136,10 +136,10 @@ function psRendre(h){
   if(!C){h.innerHTML='<div class="ps ps-vide" data-casse="non"><p>Connecte-toi pour ouvrir ton Minotor Pass.</p></div>';return}
   var neuf=!document.getElementById('ps');
   h.innerHTML='<div class="ps'+(neuf&&PSU.arr&&!psCalmeU()?' ps-arrive':'')+'" id="ps" data-casse="non" data-lx="non" data-o="'+PSU.onglet+'">'
-    +'<section class="ps-salle'+psAmbCls(sfMoi())+'" id="ps-salle" aria-label="Ton Minotor Pass">'+psHeroHTML(C)+'</section>'
+    +'<section class="ps-salle" id="ps-salle" aria-label="Ton Minotor Pass">'+psHeroHTML(C)+'</section>'
     // La barre collante : ta plaque (quand le pupitre est parti) au-dessus des onglets.
     +'<div class="ps-barre" id="ps-barre">'
-      +'<div class="ps-plq'+psAmbCls(sfMoi())+'" id="ps-plq" role="region" aria-label="Ta plaque de trader" hidden inert>'+psPlaqueHTML(C)+'</div>'
+      +'<div class="ps-plq" id="ps-plq" role="region" aria-label="Ta plaque de trader" hidden inert>'+psPlaqueHTML(C)+'</div>'
       +'<nav class="ps-tabs" id="ps-tabs" role="tablist" aria-label="Minotor Pass" onkeydown="psTabsTouche(event)">'+psTabsHTML()+'</nav>'
     +'</div>'
     +'<div class="ps-corps" id="ps-corps" role="tabpanel" aria-labelledby="'+psCorpsLab()+'">'+psCorpsHTML(C)+'</div>'
@@ -165,14 +165,6 @@ function psApres(neuf){
   psCompteurs(neuf);
   psTicDemarrer();
   psChipMaj();
-}
-
-// L'ambiance que tu portes : le haut de ton Pass et ta plaque (rien d'autre dans l'app ; jamais le vert, le rouge ni l'or de l'action).
-function psAmbMaj(){
-  var c=psAmbCls(sfMoi());
-  ['ps-salle','ps-plq'].forEach(function(i){var el=document.getElementById(i);if(!el)return;
-    [].slice.call(el.classList).forEach(function(k){if(k==='ps-amb'||/^ps-m-/.test(k))el.classList.remove(k)});
-    c.trim().split(/\s+/).filter(Boolean).forEach(function(k){el.classList.add(k)})});
 }
 
 /* ═══ LA BARRE COLLANTE : sous la barre de la Communauté, jamais dessous ═══
@@ -941,7 +933,7 @@ function psPortraitsPoser(){
     var h=z.dataset.h;paires.forEach(function(q){if(h.indexOf(q[0])>=0)h=h.split(q[0]).join(q[1])});z.dataset.h=h});
 }
 /* ── L'Agora ── */
-var PS_AG_F=[['tout','Tout'],['cadre','Cadres'],['banniere','Bannières'],['titre','Titres'],['citation','Citations'],['cert','Certificats'],['avatar','Avatars'],['police','Typographies'],['ambiance','Ambiances']];
+var PS_AG_F=[['tout','Tout'],['cadre','Cadres'],['banniere','Bannières'],['titre','Titres'],['citation','Citations'],['cert','Certificats'],['avatar','Avatars'],['police','Typographies']];
 function psAgoraHTML(C){
   var A=psAgora(), P=C.P, U=psObjet(A.une), aU=!!P.inv[A.une];
   var une='<div class="ps-une r-'+U.r+'"><span class="ps-une-ap">'+psApercuHTML(A.une,'l')+'</span>'
@@ -977,7 +969,7 @@ function psSegTouche(e){
    téléphone et jusqu'à 980 px, dans une feuille du bas ; porter, retirer et vendre restent des boutons à part. ── */
 var PS_RAR_F=[['tout','Toutes']].concat(Object.keys(PS_RARE).map(function(r){return [r,PS_RARE[r].nom]}));
 // « Sans » : ce qu'on porte quand on ne porte rien de ce genre (pas pour l'habillage ni la typographie : leur base est un objet).
-var PS_SANS={cadre:'Sans cadre',banniere:'La bannière de départ',titre:'Sans titre',citation:'Sans citation',avatar:'Ta photo',ambiance:'Sans ambiance'};
+var PS_SANS={cadre:'Sans cadre',banniere:'La bannière de départ',titre:'Sans titre',citation:'Sans citation',avatar:'Ta photo'};
 // Ce que porte P dans un emplacement : sans typographie choisie, celle du système.
 function psPorte(P,f){return (P.eq&&P.eq[f])||(f==='p'?'p-systeme':'')}
 function psCollectionHTML(C){
@@ -1075,8 +1067,13 @@ var PS_TX_SUC={'Main de fer':'L’Égide','L’oracle':'L’Oracle quant','Le pl
   'L’agora':'Le Symposium','Le desk':'Le Symposium','Le meneur':'Le Colosse de Rhodes','Le leader':'Le Colosse de Rhodes','Le mentor':'Mentor',
   'Le fidèle':'Pénélope','Toujours à l’ouverture':'Pénélope','Chasseur de trésors':'L’Argonaute','Les exécutions':'L’Argonaute',
   'Le collectionneur':'Le trésor de Crésus','Le portefeuille':'Le trésor de Crésus','La constance':'Le fil d’Ariane'};
+// Les ambiances ont quitté le Pass (8 novembre 2026 : « Enlève les ambiances, ça sert à rien ») : les mouvements qui en parlaient (portée,
+// achetée, vendue, au marché) ne se montrent plus ; un coffre ou une récompense qui en avait donné une garde sa ligne, sans son nom.
+var PS_TX_OBJET=['porte','vente','achat','mk-vente','mk-vendu','mk-achat','mk-retour'];
+function psTxRetire(t){return !!(t&&t.o&&PS_TX_OBJET.indexOf(t.k)>=0&&typeof psRetire==='function'&&psRetire(t.o))}
 function psTxLib(t){
   var o=t.o&&psObjet(t.o), K=t.co&&PS_COFFRES[t.co];
+  if(t.k==='depart2')return 'De nouveaux objets de départ : un avatar, une typographie';
   if(t.k==='porte'&&o)return o.nom+' porté';
   if(t.k==='vente'&&o)return o.nom+' vendu';
   if(t.k==='achat')return o?o.nom+' acheté à la Néo-Agora':K?K.nom+' acheté':String(t.l||'');
@@ -1095,7 +1092,7 @@ function psActiviteHTML(C){
     return '<li>'+page+'<span class="ps-act-t"><b>+'+psNb(x.g)+' alpha</b><span class="ps-act-l">'+det+'</span></span></li>';
   }).join('')+'</ol>':'<p class="ps-vide-t">Ton alpha de la saison s’écrira ici, jour après jour.</p>';
   // les 40 derniers mouvements, puis les fins de saison plus anciennes (leur « Revoir le bilan » reste, psTx les garde)
-  var tx=C.P.tx.slice(0,40).concat(C.P.tx.slice(40).filter(function(t){return !!t&&t.k==='fin'})).map(function(t){
+  var tx=C.P.tx.slice(0,40).concat(C.P.tx.slice(40).filter(function(t){return !!t&&t.k==='fin'})).filter(function(t){return !psTxRetire(t)}).map(function(t){
     var fin=t.k==='fin', ins=t.k==='insigne'&&t.ins&&psInsInfo(t.ins);
     var ic=ins?psInsMedHTML(t.ins,'mini'):fin?psI('eclat'):t.co?psCoffreVisuel(t.co,'xs'):t.o?'<i class="ps-rd g" style="--c:'+psRareC(t.o)+'"></i>':psI(t.dr<0?'agora':'eclat');
     var v=(t.dr?'<b class="'+(t.dr<0?'moins':'')+'">'+(t.dr>0?'+':'−')+psNb(Math.abs(t.dr))+'</b>'+psI('drachme'):'')+(t.g?'<b>+'+psNb(t.g)+' alpha</b>':'');
@@ -1196,7 +1193,7 @@ function psAcheterClic(id,b){
   psToast({t:o.nom,b:'À toi · porte-le depuis ton trésor.',ap:psApercuHTML(id,'s')});
 }
 var PS_PORTE_MSG={avatar:'Ton avatar remplace ta photo partout dans la Communauté.',police:'Ton pseudo prend cette typographie : ta carte, ta plaque, le podium, ton profil.',
-  ambiance:'Ta carte, le haut de ton Minotor Pass et ta plaque prennent cette ambiance.',cert:'Tes prochains certificats la portent ; ceux déjà publiés gardent leur habillage.'};
+  cert:'Tes prochains certificats la portent ; ceux déjà publiés gardent leur habillage.'};
 function psPorterClic(id){if(psEquiper(id)){var o=psObjet(id);psToast({t:o.nom,b:PS_PORTE_MSG[o.t]||'Tu le portes maintenant, partout dans la Communauté.',ap:psApercuHTML(id,'s')})}}
 function psRetirerClic(type){psRetirer(type)}
 async function psVendreClic(id){
@@ -1399,7 +1396,7 @@ document.addEventListener('keydown',function(e){
     if(e.shiftKey&&i<=0){e.preventDefault();L[L.length-1].focus()}else if(!e.shiftKey&&(i===L.length-1||i<0)){e.preventDefault();L[0].focus()}}
 },true);
 
-/* Le bilan de saison en image (1 080 × 1 350) : la bannière (ou l'ambiance) que tu portes, la saison, ton niveau dans son emblème,
+/* Le bilan de saison en image (1 080 × 1 350) : la bannière que tu portes, la saison, ton niveau dans son emblème,
    ta ligue, ton pseudo, ton alpha, ta place si on la sait, tes fils d'Ariane, tes insignes de la saison ; minotortrading.com.
    Jamais un montant. */
 function psFsEmbleme(x,cx,cy,r,L,n){
@@ -1419,16 +1416,12 @@ async function psSaisonImage(sid){
   var moi=typeof sfMoi==='function'?sfMoi():'', eq=psEqPublic(P), nom=(typeof socProfil==='function'&&socProfil().pseudo)||(typeof sf!=='undefined'&&sf.noms&&sf.noms[moi])||'Trader';
   var n=psEntier(f.n,PS_NMAX)||1, L=psLigue(n);
   var W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;var x=cv.getContext('2d');
-  // le fond : l'ambiance portée (s'il y en a), sinon la bannière
-  var M=typeof PS_AMB!=='undefined'&&eq.m&&PS_AMB[eq.m], B=PS_BAN_CV[eq.b]||PS_BAN_CV['b-nuit'];
-  // (vague 4) l'ambiance par psCvAmbiance : la nappe, la lueur et la matière — ses couleurs sont des triplets r,g,b, qu'un
-  // addColorStop refusait tels quels (l'image du bilan échouait avec une ambiance portée)
-  var g;
-  if(M&&typeof psCvAmbiance==='function')await psCvAmbiance(x,eq.m,0,0,W,H,'nappe');
-  else{g=x.createLinearGradient(0,0,W*.4,H);g.addColorStop(0,B.f[0]);g.addColorStop(1,B.f[1]);x.fillStyle=g;x.fillRect(0,0,W,H);
-    g=x.createRadialGradient(W*.5,H*.36,10,W*.5,H*.36,W*.9);g.addColorStop(0,B.l);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,H)}
+  // le fond : la bannière portée (les ambiances, qui pouvaient la remplacer, ont quitté le Pass le 8 novembre 2026)
+  var B=PS_BAN_CV[eq.b]||PS_BAN_CV['b-nuit'];
+  var g=x.createLinearGradient(0,0,W*.4,H);g.addColorStop(0,B.f[0]);g.addColorStop(1,B.f[1]);x.fillStyle=g;x.fillRect(0,0,W,H);
+  g=x.createRadialGradient(W*.5,H*.36,10,W*.5,H*.36,W*.9);g.addColorStop(0,B.l);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
   var seal=document.querySelector('#jd-seal image'), bull=typeof vcImage==='function'?await vcImage(seal?seal.getAttribute('href'):''):null;
-  if(!M)psCvMotif(x,B.m,W,H,bull);
+  psCvMotif(x,B.m,W,H,bull);
   g=x.createLinearGradient(0,H*.5,0,H);g.addColorStop(0,'rgba(0,0,0,.15)');g.addColorStop(1,'rgba(0,0,0,.78)');x.fillStyle=g;x.fillRect(0,0,W,H);
   // la marque, la saison
   x.textBaseline='alphabetic';
@@ -1487,7 +1480,6 @@ function psMajVue(){
   var q=document.getElementById('ps-plq');if(q){var hq=psPlaqueHTML(C);if(q.dataset.h!==hq){q.innerHTML=hq;q.dataset.h=hq}}
   psTabsMaj(false);
   var c=document.getElementById('ps-corps');if(c){var hc=psCorpsHTML(C);if(c.dataset.h!==hc){c.innerHTML=hc;c.dataset.h=hc;psPisteCaler(false);psCofApres();psSegCaler();psIndPoser(document.getElementById('ps-sous'),false);psInfoAppliquer()}}
-  psAmbMaj();
   if(typeof pscApres==='function')pscApres();
   psCompteurs(false);
   if(fid){var f=document.getElementById(fid);if(f&&f!==document.activeElement){f.focus({preventScroll:true});if(sel&&f.setSelectionRange)try{f.setSelectionRange(sel[0],sel[1],sel[2])}catch(e){}}}

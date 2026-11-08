@@ -14,13 +14,13 @@
 // de chaque rareté font 100 %, la chance de chaque objet est celle du tirage), la vitrine 3D qu'on fait tourner (rien ne tourne
 // seul ; jetée en quittant l'onglet) ou son repli, les portraits 3D (sessionStorage, jamais localStorage) dans la rangée et la piste,
 // l'ouverture en 3D inchangée. Les clés secrètes : passcles.mjs.
-// Lot 3 : huit onglets ; le trésor en grand (huit genres, la rareté, « Seulement les miens », la vignette qui ouvre l'aperçu, l'aperçu
+// Lot 3 : huit onglets ; le trésor en grand (sept genres, la rareté, « Seulement les miens », la vignette qui ouvre l'aperçu, l'aperçu
 // du vrai certificat en 1 080 × 1 350, la feuille du bas au téléphone) ; les avatars (le Fil, ta plaque, ton Pass publié), les
-// typographies (ta carte, ta plaque, le podium et l'en-tête d'un profil — jamais le Fil), les ambiances (ta carte, le haut de ton
-// Pass, ta plaque — jamais le vert ni le rouge) ; « Ma carte » (dix sections, survoler sans porter, porter, au clavier, quatre
-// chiffres au plus, trois insignes au plus) ; le 14e premier pas. Relecture du lot 3 : les genres et les raretés du trésor tiennent à
-// 1 280 et 1 024 px, Or de Midas loin de l’or de l’action, le message de « Porter » centré en trois lignes au plus, le pseudo
-// typographié au téléphone, l’aperçu d’une ambiance dans sa nappe, la consigne au doigt, recliquer « Système », vendre depuis l’aperçu.
+// typographies (ta carte, ta plaque, le podium et l'en-tête d'un profil — jamais le Fil) ; « Ma carte » (neuf sections, survoler sans
+// porter, porter, au clavier, quatre chiffres au plus, trois insignes au plus) ; le 14e premier pas. Les ambiances, retirées le
+// 8 novembre 2026 : aucune au catalogue ni à l'écran, une ambiance au trésor et un eq.m restés dans la sauvegarde ne teignent rien.
+// Relecture du lot 3 : les genres et les raretés du trésor tiennent à 1 280 et 1 024 px, le message de « Porter » centré en trois
+// lignes au plus, le pseudo typographié au téléphone, la consigne au doigt, recliquer « Système », vendre depuis l’aperçu.
 // Lot 5 (« 4 bis ») : les travaux de la saison et le treizième, « Le Défieur », les insignes du Classement de l'alpha, la fin de saison
 // forcée (rien ne se perd) et sa feuille « La saison 1 se referme ».
 // Depuis le 7 novembre 2026, le Pass s'appelle « Minotor Pass » (minotorpass.mjs vérifie le nouveau nom, le tableau des tâches, les
@@ -679,24 +679,24 @@ R=await p.evaluate(()=>{const P=psEtat();const av={mk:P.mk,ins:P.ins,sai:P.sai};
   const r={mk:P.mk&&!Array.isArray(P.mk)&&typeof P.mk==='object',ins:!!P.ins&&typeof P.ins==='object',sai:!!P.sai&&typeof P.sai==='object',cles:typeof P.cles==='object',mkVu:typeof P.mkVu==='object',insVu:typeof P.insVu==='object',zz:P.zz&&P.zz.garde===1};
   delete P.zz;P.mk=av.mk;P.ins=av.ins;P.sai=av.sai;return r});
 ok(Object.values(R).every(Boolean),'l’état : mk, mkVu, cles, sai, ins, insVu normalisés, une clé inconnue gardée');
-// La version 2 : les trois objets de départ (un avatar, une typographie, une ambiance), une seule fois, jamais portés d'office ;
-// tant que le catalogue ne les connaît pas, rien ne se donne.
-R=await p.evaluate(()=>{const P=psEtat(), ids=['a-taureau','p-systeme','m-olympe'], T=['avatar','police','ambiance'], ajout=[];
+// La version 2 : les objets de départ (un avatar, une typographie ; l'ambiance de départ est partie avec les autres le 8 novembre
+// 2026), une seule fois, jamais portés d'office ; tant que le catalogue ne les connaît pas, rien ne se donne.
+R=await p.evaluate(()=>{const P=psEtat(), ids=['a-taureau','p-systeme'], T=['avatar','police'], ajout=[];
   const sauve=JSON.parse(JSON.stringify(P)), tx=x=>P.tx.filter(t=>t.k==='depart2').length, r={};
   const absents=ids.filter(id=>!psObjet(id));
   if(absents.length){P.v=1;ids.forEach(id=>delete P.inv[id]);psEtat();r.attend=P.v===1&&ids.every(id=>!P.inv[id])&&tx()===0}else r.attend=true;
   ids.forEach((id,i)=>{if(!psObjet(id)){PS_OBJ[id]={t:T[i],nom:'Essai '+id,r:'commun',depart:1};ajout.push(id)}});
   P.v=1;ids.forEach(id=>delete P.inv[id]);const n0=tx();
   psEtat();r.v=P.v;r.inv=ids.every(id=>P.inv[id]===1);r.une=tx()===n0+1;
-  psEtat();psEtat();r.encore=tx()===n0+1;r.porte=['a','p','m'].every(f=>!P.eq[f]);
+  psEtat();psEtat();r.encore=tx()===n0+1;r.porte=['a','p','m'].every(f=>!P.eq[f]);r.dep2=JSON.stringify(PS_DEPART2);
   r.lib=(P.tx.find(t=>t.k==='depart2')||{}).l;
   // un Pass neuf naît en version 2, ses objets de départ dans le cadeau de bienvenue, sans ce mouvement
   const d={};psEtat(d);r.neuf=d.pass.v===2&&ids.every(id=>d.pass.inv[id])&&!d.pass.tx.some(t=>t.k==='depart2');
   ajout.forEach(id=>delete PS_OBJ[id]);Object.keys(P).forEach(k=>delete P[k]);Object.assign(P,sauve);PS.ver++;PS.memo=null;
   return r});
 ok(R.attend,'sans les objets de départ au catalogue, rien d’inconnu ne se donne (la version attend)');
-ok(R.v===2&&R.inv&&R.une&&R.encore&&R.porte,'P.v = 2 : les trois objets de départ, une seule fois, rien de porté d’office');
-ok(R.lib==='De nouveaux objets de départ : un avatar, une typographie, une ambiance'&&R.neuf,'le Grand Livre le dit ; un Pass neuf les a dès la bienvenue');
+ok(R.v===2&&R.inv&&R.une&&R.encore&&R.porte&&R.dep2==='["a-taureau","p-systeme"]','P.v = 2 : les deux objets de départ (plus d’ambiance), une seule fois, rien de porté d’office');
+ok(R.lib==='De nouveaux objets de départ : un avatar, une typographie'&&R.neuf,'le Grand Livre le dit ; un Pass neuf les a dès la bienvenue');
 // Posséder : le trésor ou un dépôt au marché ; un doublon se compte partout.
 R=await p.evaluate(()=>{const P=psEtat(), id=Object.keys(PS_OBJ).find(i=>!P.inv[i]&&!PS_OBJ[i].depart&&!PS_OBJ[i].excl), dr=P.dr, n0=psNbObjets(P);
   P.mk={'moi-essai':{k:'v',o:id,px:1000,ts:Date.now(),e:'ouvert'}};
@@ -735,25 +735,25 @@ ok(R.n===0&&R.eq==='{"c":"c-or","in":["w3:2026-10-19","lg:or:S1","m10:2026-09"],
 ok(R.k==='{"dj":0,"su":7,"no":10000}'&&R.wp==='{"k":"2026-10-19","g":0}'&&R.mp===null&&R.sp==='{"s":"S1","n":100,"g":12000,"l":"minotaure"}'&&R.ins===9,'les chiffres bornés, wp, mp et sp vérifiés, les insignes sans doublon (24 au plus) — même d’une autre saison');
 const lw=await p.evaluate(()=>psDec(psLundi(psAuj()),-7));
 ok(R.u6&&JSON.stringify(R.u6.ins)==='["w1:'+lw+'"]'&&R.u6.wp&&R.u6.wp.g===1600&&R.u6.wp.k===lw&&R.u6.mp&&R.u6.mp.g===6400&&R.u6.k&&R.u6.k.dj===32,'le Pass de QuantKid (passdemo) : champion de la semaine d’avant, son alpha de la semaine et du mois d’avant');
-ok(await p.evaluate(()=>{const a=psDe('u6').eq;return (psObjet('a-cyber')?a.a==='a-cyber'&&a.p==='p-cyber'&&a.m==='m-cnossos':!a.a&&!a.p&&!a.m)&&(psObjet('p-inscription')?psDe('u3').eq.p==='p-inscription':!psDe('u3').eq.p)}),
-  'son avatar, sa typographie, son ambiance : lus quand le catalogue les connaît, sinon écartés');
+ok(await p.evaluate(()=>{const a=psDe('u6').eq;return (psObjet('a-cyber')?a.a==='a-cyber'&&a.p==='p-cyber':!a.a&&!a.p)&&!('m' in a)&&(psObjet('p-inscription')?psDe('u3').eq.p==='p-inscription':!psDe('u3').eq.p)}),
+  'son avatar, sa typographie : lus quand le catalogue les connaît, sinon écartés ; son ambiance (m-cnossos, retirée le 8 novembre 2026) écartée');
 
-/* ── 12 ter. Le trésor en grand (lot 3) : huit genres, la rareté, « Seulement les miens », l'aperçu ── */
+/* ── 12 ter. Le trésor en grand (lot 3) : sept genres (huit avant le retrait des ambiances), la rareté, « Seulement les miens », l'aperçu ── */
 const clair=process.env.JD_CLAIR==='1', AP=mobile?'#psc-sh-b':'#psc-apc';
 await p.evaluate(()=>psOuvrir('collection'));await p.waitForTimeout(1400);
 await p.evaluate(()=>{PSU.col='cadre';PSU.rar='tout';PSU.miens=false;PSU.vu='';psOnglet('collection')});await p.waitForTimeout(400);
 R=await p.evaluate(()=>{const n=t=>Object.keys(PS_OBJ).filter(id=>PS_OBJ[id].t===t).length, P=psCalc().P, sw=document.getElementById('ps-col-miens'), v=document.querySelector('#ps .ps-ob button.ps-ob-ap');
-  return {seg:[...document.querySelectorAll('#ps-col-seg [role=radio]')].map(b=>b.textContent),av:n('avatar'),pol:n('police'),amb:n('ambiance'),
-    dep:['a-taureau','p-systeme','m-olympe'].every(id=>psObjet(id)&&psObjet(id).depart&&P.inv[id])&&P.v===2,
+  return {seg:[...document.querySelectorAll('#ps-col-seg [role=radio]')].map(b=>b.textContent),av:n('avatar'),pol:n('police'),amb:n('ambiance')+Object.keys(PS_OBJ).filter(id=>/^m-/.test(id)).length,
+    dep:['a-taureau','p-systeme'].every(id=>psObjet(id)&&psObjet(id).depart&&P.inv[id])&&P.v===2&&!psObjet('m-olympe'),
     rar:[...document.querySelectorAll('#ps-col-rar [role=radio]')].map(b=>b.textContent.trim()).join(','),sw:sw&&sw.getAttribute('role'),swc:sw&&sw.getAttribute('aria-checked'),
     vign:document.querySelectorAll('#ps .ps-ob button.ps-ob-ap').length,aria:v&&v.getAttribute('aria-label'),pr:v&&v.getAttribute('aria-pressed'),
-    agf:PS_AG_F.map(x=>x[0]).slice(-3).join(','),sansAv:PS_SANS.avatar}});
-ok(R.seg.length===8&&/^Avatars/.test(R.seg[5])&&/^Typographies/.test(R.seg[6])&&/^Ambiances/.test(R.seg[7]),'le trésor : huit genres, dont les avatars, les typographies et les ambiances');
-ok(R.av===30&&R.pol===9&&R.amb===14,'30 avatars (12 pièces et têtes antiques de plus, 7 novembre 2026, et 6 médailles du trading, vague 4 : passcos.mjs), 9 typographies, 14 ambiances au catalogue (6 du trading, vague 4)');
-ok(R.dep,'les trois objets de départ (Taureau de Minotor, Système, Nuit de l’Olympe) sont dans ton trésor, version 2');
+    agf:PS_AG_F.map(x=>x[0]).slice(-2).join(','),agn:PS_AG_F.length,sansAv:PS_SANS.avatar}});
+ok(R.seg.length===7&&/^Avatars/.test(R.seg[5])&&/^Typographies/.test(R.seg[6])&&!R.seg.some(x=>/Ambiance/.test(x)),'le trésor : sept genres, dont les avatars et les typographies (plus d’ambiances)');
+ok(R.av===30&&R.pol===9&&R.amb===0,'30 avatars (12 pièces et têtes antiques de plus, 7 novembre 2026, et 6 médailles du trading, vague 4 : passcos.mjs), 9 typographies, aucune ambiance au catalogue (retirées le 8 novembre 2026)');
+ok(R.dep,'les deux objets de départ (Taureau de Minotor, Système) sont dans ton trésor, version 2');
 ok(R.rar==='Toutes,Mortel,Héroïque,Titan,Olympien,Divin,Primordial'&&R.sw==='switch'&&R.swc==='false','le filtre de rareté et l’interrupteur maison « Seulement les miens » (role=switch, rien de natif)');
 ok(R.vign>0&&/^Voir .+ en grand$/.test(R.aria||'')&&/^(true|false)$/.test(R.pr||''),'chaque vignette est un bouton (« '+R.aria+' », aria-pressed)');
-ok(R.agf==='avatar,police,ambiance','la vitrine de la Néo-Agora se filtre aussi par avatar, typographie, ambiance');
+ok(R.agf==='avatar,police'&&R.agn===8,'la vitrine de la Néo-Agora se filtre aussi par avatar et typographie (plus par ambiance)');
 // Au-dessus du téléphone, les genres et les raretés passent à la ligne (relecture du 31 octobre 2026 : ils défilaient sans barre ni
 // indice, hors d'atteinte d'une molette) : à 1 280 et 1 024 px, chacun tient dans la boîte visible de son groupe.
 if(!mobile){
@@ -823,12 +823,10 @@ await p.keyboard.press('Enter');await p.waitForTimeout(900);
 R=await p.evaluate(()=>{const a=document.activeElement;return {inv:!!psCalc().P.inv['t-minotaure'],foc:a&&a.id,anneau:a&&getComputedStyle(a).outlineStyle}});
 ok(!R.inv&&/^psc-ap-h(-sh)?$/.test(R.foc||'')&&R.anneau==='none','« Vendre à la Néo-Agora » depuis l’aperçu : l’objet part, le focus va au titre de l’aperçu ('+R.foc+')');
 await fermer();
-// L'aperçu d'une ambiance : ta carte entière dans sa nappe (l'accent seul de la barre d'alpha ne la montrait presque pas)
-id3=await voir('ambiance',()=>'m-tyr');
-R=await p.evaluate(AP=>{const e=document.querySelector(AP+' .psc-ap-amb.ps-m-tyr'), c=e&&e.querySelector('.ps-tc.ps-m-tyr');return {e:!!e,c:!!c,op:e?parseFloat(getComputedStyle(e,'::before').opacity):0}},AP);
-ok(R.e&&R.c&&Math.abs(R.op-(clair?.22:.55))<.01,'l’aperçu d’une ambiance : ta carte dans sa nappe (Pourpre de Tyr, à '+R.op+')');
-await shot('tresor_ambiance');
-await fermer();
+// Les ambiances ont quitté le Pass (8 novembre 2026) : plus d'aperçu d'une ambiance, même possédée
+R=await p.evaluate(()=>{const P=psCalc().P, av=P.inv['m-tyr'];P.inv['m-tyr']=1;const h=pscApercuPanneau('m-tyr'), o=psApercuHTML('m-tyr','m');if(!av)delete P.inv['m-tyr'];
+  return {vide:/Choisis un objet/.test(h)&&!/ps-amb|psc-ap-amb|ps-m-/.test(h),o:o===''}});
+ok(R.vide&&R.o,'une ambiance (Pourpre de Tyr), même au trésor, n’a plus d’aperçu');
 // L'aperçu d'un habillage : le VRAI certificat (vcDessiner, 1 080 × 1 350), avec l'habillage, même sans le posséder
 id3=await voir('cert',()=>'k-pourpre');
 await p.waitForFunction(AP=>{const c=document.querySelector(AP+' .psc-ap-cert canvas');return !!c&&c.width===1080&&c.height===1350},AP,{timeout:20000}).catch(()=>{});
@@ -848,7 +846,8 @@ ok(R.ex,'sans payout ni challenge validé : un exemple, marqué « Exemple » (s
 await fermer();
 await controle('le trésor en grand');
 
-/* ── 12 quater. « Ma carte » (lot 3) : dix sections, l'avatar, la typographie, l'ambiance, les quatre chiffres, les insignes ── */
+/* ── 12 quater. « Ma carte » (lot 3) : neuf sections (dix avant le retrait des ambiances), l'avatar, la typographie, les quatre
+   chiffres, les insignes ; une ambiance au trésor (m-cnossos) n'y paraît pas ── */
 await p.evaluate(()=>{const P=psCalc().P;['a-lune','a-foudre','p-inscription','m-cnossos'].forEach(id=>P.inv[id]=1);P.ins['w1:'+psDec(psLundi(psAuj()),-7)]=Date.now();PS.ver++;PS.memo=null;
   ['a','p','m'].forEach(f=>delete P.eq[f]);delete P.eq.ch;delete P.eq.in;PSC.ouv='a';PSC.sv=null});
 await ong('carte');await p.waitForTimeout(700);
@@ -860,7 +859,7 @@ R=await p.evaluate(()=>({tabs:[...document.querySelectorAll('#ps-tabs [role=tab]
   // l'ordre attendu : « Ta photo », puis les avatars possédés (un coffre ouvert plus haut a pu en donner un autre), du plus rare au moins rare
   att:','+Object.keys(PS_OBJ).filter(id=>PS_OBJ[id].t==='avatar'&&psCalc().P.inv[id]).sort((a,b)=>PS_RARE[PS_OBJ[b].r].rang-PS_RARE[PS_OBJ[a].r].rang||(PS_OBJ[a].nom<PS_OBJ[b].nom?-1:1)).join(',')}));
 ok(R.tabs==='saison,defis,collection,boutique,profil'&&R.sel==='true/true','cinq onglets (7 novembre 2026) : « Ma carte » dans le Profil, avec les Succès et le Grand Livre');
-ok(R.rows==='pseudo,a,c,b,p,t,q,m,ch,in'&&R.carte,'Ma carte : dix sections (pseudo, avatar, cadre, bannière, typographie, titre, citation, ambiance, quatre chiffres, insignes) et ta carte en grand');
+ok(R.rows==='pseudo,a,c,b,p,t,q,ch,in'&&R.carte,'Ma carte : neuf sections (pseudo, avatar, cadre, bannière, typographie, titre, citation, quatre chiffres, insignes ; plus d’ambiance) et ta carte en grand');
 ok(R.ex==='true'&&R.ops===R.att&&/,a-foudre,.*a-lune,.*a-taureau/.test(R.ops)&&/avatar/.test(R.rg||''),'la section Avatar dépliée : « Ta photo », puis tes avatars du plus rare au moins rare ('+R.ops.slice(1)+')');
 ok(R.ps==='TomJedusor','le pseudo, réglé dans Ta présence ('+R.ps+')');
 ok(R.psw===0,'le pseudo s’affiche en entier (à 360 px, il n’était plus que « To… » ; '+R.psw+' px cachés)');
@@ -954,30 +953,22 @@ R=await p.evaluate(()=>{const P=psEtat(), av=P.eq.p;delete P.eq.p;PS.ver++;PS.me
   const b=document.getElementById('psc-op-p-p-systeme'), chk=b&&b.getAttribute('aria-checked'), v=PS.ver;if(b)b.click();
   const r={chk,eq:P.eq.p||'',v:PS.ver-v,toast:!!document.querySelector('#ps-toast.on')};P.eq.p=av;PS.ver++;PS.memo=null;pscCorps();return r});
 ok(R.chk==='true'&&!R.eq&&R.v===0&&!R.toast,'recliquer « Système », déjà porté : rien ne s’écrit ni ne se publie, aucun message');
-// l'ambiance : ta carte, le haut de ton Pass, ta plaque
-await p.click('#psc-r-m');await p.waitForTimeout(300);
-await p.click('#psc-op-m-m-cnossos');await p.waitForTimeout(600);
-M=await message();
-R=await p.evaluate(()=>{const s=document.getElementById('ps-salle'), q=document.getElementById('ps-plq'), tc=document.querySelector('#psc-carte .ps-tc'), bar=tc&&tc.querySelector('.ps-tc-xp-p>i');
-  return {s:s.className,q:q.className,tc:tc&&tc.className,bar:bar&&getComputedStyle(bar).backgroundColor,op:parseFloat(getComputedStyle(s,'::before').opacity),
-    // jamais le vert ni le rouge d'Apple, ni l'or de l'action (#F3DC8A, le texte et le fond de la capsule d'or) : à plus de 40 de chacun
-    jamais:(()=>{const T=['48,209,88','255,69,58','243,220,138','241,219,148','222,186,82','212,175,55'].map(x=>x.split(',').map(Number));
-      return Object.keys(PS_AMB).every(k=>['a','l','l2'].every(c=>{const v=PS_AMB[k][c];if(!v)return true;const q=v.split(',').map(Number);return T.every(t=>Math.hypot(q[0]-t[0],q[1]-t[1],q[2]-t[2])>40)}))})(),
-    // les couleurs du CSS (.ps-m-…, l'écran) et de PS_AMB (les images) sont les mêmes
-    meme:Object.keys(PS_AMB).every(k=>{const e=document.createElement('i');e.className='ps-'+k;document.body.appendChild(e);const cs=getComputedStyle(e), n=x=>x.replace(/\s/g,'');
-      const r=n(cs.getPropertyValue('--amb-a'))===PS_AMB[k].a&&n(cs.getPropertyValue('--amb-l'))===PS_AMB[k].l;e.remove();return r}),
-    ail:document.querySelectorAll('#ps-corps .ps-amb:not(.ps-tc):not(.ps-ap-ambiance)').length}});
-ok(/ps-amb ps-m-cnossos/.test(R.s)&&/ps-amb ps-m-cnossos/.test(R.q)&&/ps-amb ps-m-cnossos/.test(R.tc||''),'une ambiance : ta carte, le haut de ton Pass et ta plaque');
-ok(R.bar==='rgb(196, 214, 255)'&&Math.abs(R.op-(clair?.22:.55))<.01,'… l’accent de la barre d’alpha de ta carte (un bleu pâle et sobre depuis la vague 4 : le bleu électrique d’avant), la nappe du haut du Pass à '+R.op);
-ok(R.jamais&&R.meme&&R.ail===0,'jamais le vert, le rouge ni l’or de l’action (à plus de 40 de chacun ; le CSS et PS_AMB disent les mêmes couleurs) ; rien d’autre ne prend l’ambiance');
-ok(M&&M.l<=3,'le message d’une ambiance : '+(M&&M.l)+' ligne(s)');
-await shot('macarte_porte');
-// survoler une autre ambiance : ta carte dans sa nappe (celle du haut du Pass), la carte garde sa taille et sa place ; rien n'est porté
-const c0=await p.evaluate(()=>{const r=document.querySelector('#psc-carte .ps-tc').getBoundingClientRect();return [Math.round(r.left),Math.round(r.width),Math.round(r.height)].join(',')});
-await p.hover('#psc-op-m-m-olympe');await p.waitForTimeout(300);
-R=await p.evaluate(()=>{const e=document.querySelector('#psc-carte>.psc-ap-amb.ps-m-olympe'), r=document.querySelector('#psc-carte .ps-tc').getBoundingClientRect();
-  return {e:!!e,op:e?parseFloat(getComputedStyle(e,'::before').opacity):0,c:[Math.round(r.left),Math.round(r.width),Math.round(r.height)].join(','),eq:psCalc().P.eq.m}});
-ok(R.e&&Math.abs(R.op-(clair?.22:.55))<.01&&R.c===c0&&R.eq==='m-cnossos','survoler une ambiance la montre dans sa nappe autour de ta carte ('+R.op+'), la carte garde sa taille ; rien n’est porté');
+// Les ambiances retirées (8 novembre 2026) : une ambiance au trésor (m-cnossos) et une ambiance portée restée dans la sauvegarde
+// (eq.m) ne teignent rien — ni la carte, ni le haut du Pass, ni la plaque ; eq.m s'efface (psEtat) et ne se publie pas.
+R=await p.evaluate(()=>{const P=psEtat(), bar=()=>{const b=document.querySelector('#psc-carte .ps-tc .ps-tc-xp-p>i');return b?getComputedStyle(b).backgroundColor:''}, b0=bar();
+  P.inv['m-cnossos']=1;P.eq.m='m-cnossos';const avant=P.eq.m;psEtat();const efface=!('m' in P.eq);P.eq.m='m-cnossos';PS.ver++;PS.memo=null;PS.deMoi=null;
+  const pub=psPublic(), moi=psDe(sfMoi());
+  // la carte dessinée avec un eq.m tel quel (sans passer par psEtat) : rien ne la teint
+  const tc=psCarteHTML({uid:sfMoi(),pseudo:'Essai',n:5,g:500,eq:{b:'b-nuit',m:'m-cnossos'}});
+  psMajVue();
+  return {avant,efface,pub:!('m' in ((pub&&pub.eq)||{})),moi:!('m' in ((moi&&moi.eq)||{})),b0,tc:!/ps-amb|ps-m-/.test(tc)}});
+await p.waitForTimeout(700);
+R=Object.assign(R,await p.evaluate(()=>{const b=document.querySelector('#psc-carte .ps-tc .ps-tc-xp-p>i'), s=document.getElementById('ps-salle'), q=document.getElementById('ps-plq');
+  return {b1:b?getComputedStyle(b).backgroundColor:'',amb:document.querySelectorAll('.ps-amb,[class*="ps-m-"],.psc-ap-amb,.ps-ap-ambiance').length,
+    s:s&&s.className,q:q&&q.className,ligne:!document.getElementById('psc-r-m'),eq:'m' in psEtat().eq,av:/ambiance/i.test(document.getElementById('ps').textContent)}}));
+ok(R.avant==='m-cnossos'&&R.efface&&R.pub&&R.moi&&!R.eq&&R.tc,'une ambiance portée restée dans la sauvegarde : effacée à la lecture (psEtat), jamais publiée ; une carte qui la porte encore ne prend aucune teinte');
+ok(R.amb===0&&!/amb/.test(R.s+' '+R.q)&&R.ligne&&!R.av,'aucune ambiance à l’écran : ni la ligne « Ambiance » de Ma carte, ni une teinte sur ta carte, le haut du Pass ou ta plaque');
+ok(!!R.b1&&R.b1===R.b0,'la barre d’alpha de ta carte garde l’accent sobre du sans-ambiance ('+R.b1+')');
 await p.mouse.move(4,500);await p.waitForTimeout(200);
 // « Mes quatre chiffres » : quatre au plus, une au moins, dans l'ordre choisi. « Séances vérifiées » n'est qu'à qui a la synchro
 // Tradovate (le compte de Hichem, 31 octobre 2026) : le membre des tests (tom@jedusor.fr) a sept bascules et trois chiffres de départ.
@@ -1016,7 +1007,7 @@ ok(R.in===R.pub&&/^\["w1:/.test(R.in||'')&&R.carte===1&&/^Champion de la semaine
 await controle('Ma carte');
 // Le Fil : ton avatar à la place de ta photo ; jamais de typographie ni d'ambiance
 await p.evaluate(()=>{soc.onglet='fil';renderCommu()});await p.waitForTimeout(1600);
-R=await p.evaluate(()=>({av:document.querySelectorAll('#soc-host .ps-avt.ps-a-lune').length,pol:document.querySelectorAll('#soc-host .cm-post .ps-pol, #soc-host .cm-post [data-pol]').length,amb:document.querySelectorAll('#soc-host .ps-amb').length,
+R=await p.evaluate(()=>({av:document.querySelectorAll('#soc-host .ps-avt.ps-a-lune').length,pol:document.querySelectorAll('#soc-host .cm-post .ps-pol, #soc-host .cm-post [data-pol]').length,amb:document.querySelectorAll('#soc-host .ps-amb,#soc-host [class*="ps-m-"]').length,
   photo:document.querySelectorAll('#soc-host img.cm-av').length}));
 ok(R.av>0,'dans le Fil, ton avatar remplace ta photo ('+R.av+' fois)');
 ok(R.pol===0&&R.amb===0,'jamais de typographie ni d’ambiance dans le Fil');
@@ -1031,12 +1022,12 @@ ok(R.av,'… et son avatar Cyber-Minotaure à la place de sa photo');
 await p.evaluate(()=>{sf.svTab='trophees';renderCommu()});await p.waitForTimeout(1000);
 R=await p.evaluate(()=>{const c=document.querySelector('.cm-ig-carte .ps-tc');return {cls:c&&c.className,ps:c&&c.querySelector('.ps-tc-ps').className,av:!!(c&&c.querySelector('.ps-avt.ps-a-cyber')),
   ff:c&&getComputedStyle(c.querySelector('.ps-tc-ps')).fontFamily,k:c?c.querySelectorAll('.ps-tc-k>span').length:0}});
-ok(/ps-amb ps-m-cnossos/.test(R.cls||'')&&/ps-p-cyber/.test(R.ps||'')&&/Monoton/.test(R.ff||'')&&R.av,'sa carte (Trophées) : son avatar, sa typographie, son ambiance');
+ok(!/ps-amb|ps-m-/.test(R.cls||'')&&/ps-p-cyber/.test(R.ps||'')&&/Monoton/.test(R.ff||'')&&R.av,'sa carte (Trophées) : son avatar, sa typographie ; son ambiance publiée d’avant (m-cnossos) ne teint plus rien');
 ok(R.k>=1&&R.k<=4,'quatre chiffres au plus sur sa carte ('+R.k+')');
 await shot('profil_u6');
-// La carte en image : avec l'avatar, la typographie et l'ambiance
+// La carte en image : avec l'avatar et la typographie (une ambiance restée dans la sauvegarde n'y change rien)
 R=await p.evaluate(async()=>{const c=await psCarteImage(sfMoi());if(!c)return null;const d=c.getContext('2d').getImageData(540,470,1,1).data;return {w:c.width,h:c.height,px:[d[0],d[1],d[2]]}});
-ok(R&&R.w===1080&&R.h===1350,'la carte en image (1 080 × 1 350), avec ton avatar, ta typographie et ton ambiance');
+ok(R&&R.w===1080&&R.h===1350,'la carte en image (1 080 × 1 350), avec ton avatar et ta typographie');
 await p.evaluate(()=>{sf.svTab='apercu';psOuvrir('carte')});await p.waitForTimeout(1200);
 
 /* ── 13. Le clavier dans les onglets ── */
