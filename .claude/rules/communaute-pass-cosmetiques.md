@@ -59,26 +59,74 @@ border-box` est invalide en entier : `linear-gradient(#060504,#060504) padding-b
 - `psAvatarForce` pose `ps-avt-a` (une pièce) ou `ps-avt-d` (une médaille) ; le fond de l'avatar est l'onyx `#060504` (les `--av-bg` d'avant
   ne servent plus) ; l'avatar porté remplace toujours la photo partout dans la Communauté (rien n'a changé de ce côté).
 
-## Les bannières : de vraies œuvres en large (`PS_BAN`, `psBanFond`, `psCosStyle`)
+## Les bannières : des scènes plein cadre (`PS_BAN`, `psBanFond`, `psCosStyle` ; refaites le 8 novembre 2026)
 
-- `PS_BAN[id]` = `art` (`/pass-art/cos-b-<id>.webp`, 1 200 × 675 et 600 × 338) et `fx`, `fy` (le point gardé quand elle est rognée), ou
-  `deco` (un décor gravé : « Les bougies de Delphes », une colonnade dorique dont les fûts montent et descendent comme des bougies,
-  `psBanDecoSVG`). `psCosStyle` écrit `--ps-bg` de chaque bannière (`image-set` : la petite à 1x, la grande à 2x, sur l'onyx) : **la carte,
-  l'en-tête du profil (`.sph-ban`, `.cm-ig-h.ps-ban`), le podium du Classement, les aperçus** la prennent d'eux-mêmes. Le taureau en
-  filigrane (`psBanX`) ne se pose plus sur une bannière qui a son œuvre.
-- **Les quatorze d'avant** : Nuit sur le Nasdaq (Séléné et Endymion), Ardoise du desk (le compte d'une caravane, tablette cunéiforme),
-  Crète 3000 (un larnax minoen), Marbre du parquet (les Muses et les Sirènes), Pré-marché sur l'Égée (un navire géométrique), Égée de
-  liquidité (une Néréide sur un Triton), Labyrinthe du carnet (un labyrinthe dessiné en micrographie : le texte fait les murs), Méandre de
-  néon (les méandres d'un cratère géométrique), Éos (le camée de l'Aurore), Comptoir de Tyr (le cortège de chars d'Amathonte), Feuille d'or
-  de Midas (un diadème d'or), Minotaure haussier (Thésée et le Minotaure, Taléidès), Olympe orbital (le Conseil des dieux, Zoboli).
-- **Dix de plus** : Le relevé des Egibi (les banquiers de Babylone), Colonnes de Poséidonia (Piranèse) (Mortel) ; La balance du marchand
-  (la pesée des marchandises, Taléidès), Le char de Mycènes (Héroïque) ; Course des quadriges (le décadrachme de Syracuse), Le fil d'Ariane
-  (Titan) ; L'attelage d'or, Le nœud d'Héraclès (Olympien) ; Le griffon, gardien de l'or (Divin) ; Triomphe de Dionysos (Primordial).
+Verdict de l'utilisateur, au téléphone, devant les 24 bannières du 7 novembre : **« Les bannières sont dégueulasses, faut faire beaucoup
+mieux. »** C'étaient des photos d'objets de musée (vases, sarcophages, tablettes, plaques) coupés avec leurs bords (demi-cercles, silhouettes
+de vase, fonds gris ou blancs dans les coins, papier jauni), des reliefs surchargés devenus une bouillie sépia en bande étroite ; sur la
+carte, un fouillis derrière le pseudo. Puis : **« Fais des bannières trading aussi ! »** (dix de plus, plus bas).
+
+- **La règle** : une bannière est **une scène plein cadre, en largeur, sans aucun bord d'objet** — un paysage, une mer, un ciel, une
+  architecture, une perspective, une scène peinte ou gravée — tirée d'un vrai tableau, d'une estampe ou d'une photographie du domaine
+  public, **cadrée de l'intérieur** (jamais la marge du papier, le bord de la plaque, le liseré de la toile ni le cadre doré). Chacune
+  **garde l'idée de son nom** ; **la rareté se voit** (Mortel sobre → Primordial grandiose). Identifiants, noms et raretés inchangés.
+- `PS_BAN[id]` = `art` (`/pass-art/cos-b-<id>.webp`, 1 200 × 675 et 600 × 338) ou `deco` (les bougies de Delphes), et **`fx`, `fy` : le
+  point focal**, que gardent les recadrages (la bande du profil, le podium : `background-position`). `psCosStyle` écrit `--ps-bg`
+  (`image-set` : la petite à 1x, la grande à 2x, sur l'onyx : la carte, le podium, les aperçus) et **`--ps-bg-l`** (`psBanFond(id, true)` :
+  la grande dès la simple densité) que prend **l'en-tête du profil** (`.sph-ban`, `.cm-ig-h.ps-ban`) — il fait toute la largeur, la petite y
+  était floue. Le taureau en filigrane (`psBanX`) ne se pose pas sur une bannière qui a son œuvre.
+- **Le traitement « bannière »** (`format: "banniere"`, `traiter_banniere` de `pass-art.py` ; les autres images gardent le leur) : le
+  recadrage reste **dans** l'œuvre (il rétrécit au 16:9 — `ax`, `ay` disent où —, puis une marge de sûreté de 1,5 % de chaque côté,
+  `rogne` ; jamais de noir ajouté) ; la luminance (`mix`) étalée entre ses percentiles ; **la clarté** (un contraste local qui sculpte,
+  `clarte`, `rayon`), **la netteté fine** (`nettete`), `lisse` (un médian contre la trame d'une toile ou d'un papier) ; **la courbe** : un
+  point noir (`noir` : de vrais noirs), le `gamma`, une courbe en S (`s`) ; **le dégradé d'une gravure de luxe** (`STOPS_BAN` : l'onyx, un
+  bronze sombre, un or franc au milieu, des lumières champagne — moins de bruns moyens que le duotone des cartes, plus de « vieille photo
+  sépia ») ; les bords qui s'apaisent autour du point focal (`vig`) et, au besoin, le bas qui s'enfonce dans le noir (`bas`) ; un grain
+  d'argent d'un pixel à la taille finale (`grain`) ; **la qualité webp la plus haute sous 180 Ko** (de `q` jusqu'à 34, `cible`), `doux` (un
+  flou d'un demi-pixel) pour une gravure très fouillée.
+- **La composition pour le texte** : le sujet dans la moitié haute de l'œuvre — la carte de trader et l'image partagée en montrent le haut,
+  l'avatar, le pseudo et les chiffres se posent dessous, sur le fondu.
+- **Les 23 œuvres** (le Met d'abord ; Commons seulement en domaine public, vérifié par le script ; numéros d'inventaire) — **Mortel** : Nuit
+  sur le Nasdaq (J. C. Dahl, le port de Copenhague au clair de lune, 2019.167.2), Ardoise du desk (Rowlandson et Pugin, la salle des
+  souscriptions du Lloyd's, 59.533.1671(29)), Crète 3000 (Rembrandt, l'Enlèvement d'Europe — le taureau qui l'emporte vers la Crète —, Getty
+  95.PB.7), Le relevé des Egibi (William Simpson, la tour de Babel restituée, 2023.674), Colonnes de Poséidonia (Piranèse, Paestum, 45.31,
+  cadrée dans la plaque) ; **Héroïque** : Marbre du parquet (Church, le Parthénon, 15.30.67), Pré-marché sur l'Égée (Aïvazovski, un navire au
+  clair de lune, 1975.280.2), La balance du marchand (la Bourse aux grains de Mark Lane, 59.533.1671(19)), Le char de Mycènes (Cambiaso,
+  Apollon conduisant le char du soleil levant, le dessin à la plume en or sur noir, 62.168) ; **Titan** : Égée de liquidité (Church, la mer
+  Égée, 02.23), Les bougies de Delphes (le décor gravé), Course des quadriges (Rosa Bonheur, le Marché aux chevaux, 87.25), Le fil d'Ariane
+  (Waterhouse, Ariane endormie, le navire de Thésée au loin ; Commons) ; **Olympien** : Labyrinthe du carnet (Piranèse, l’Arc gothique
+  des Prisons imaginaires, 37.45.3(30)), Méandre de néon (Thomas Cole, l'Oxbow, 08.228), Éos, l'ouverture (Lairesse, Apollon et l'Aurore,
+  43.118), L'attelage d'or (Tiepolo, Apollon et les chevaux du soleil, 1977.1.3), Le nœud d'Héraclès (Ugo da Carpi, Hercule et Antée,
+  22.67.80) ; **Divin** : Comptoir de Tyr (Claude Lorrain, les Troyennes incendiant leur flotte, 55.119), Feuille d'or de Midas (Poussin,
+  Midas et Bacchus, Alte Pinakothek ; Commons), Le griffon, gardien de l'or (Hollar, un griffon, en or sur noir, 2002.482.9) ; **Primordial** :
+  Minotaure haussier (G. F. Watts, le Minotaure, Tate ; Commons), Olympe orbital (John Martin, Josué arrêtant le soleil sur Gabaon,
+  1975.131.200), Triomphe de Dionysos (Titien, Bacchus et Ariane, National Gallery ; Commons).
+- **Les bougies de Delphes, redessinées** (`psBanDecoSVG`, 1 200 × 675) : la nuit sur le Parnasse, une colonnade dorique dont les fûts
+  montent et descendent comme les bougies d'un graphique (une tendance qui monte, des replis), chaque colonne coiffée de sa mèche et de sa
+  flamme ; une bougie qui baisse est un fût creux (le métal assombri, un filet d'or), **jamais une couleur** ; le stylobate et sa grecque,
+  le reflet dans le marbre poli, quelques étoiles, un grain (`feTurbulence`).
+- **Les dix bannières du trading** (8 novembre 2026 ; ni de départ ni de la piste : les coffres, la Néo-Agora — jamais le Primordial —, le
+  marché, aux prix de leur rareté) : Le temple de Wall Street (`b-wallstreet`, Mortel : Wall Street en 1848, dessin anonyme, 54.90.6), Le
+  péage d'Hermès (`b-douane`, Mortel : la Long Room de la douane de Londres, 59.533.1671(16)), Le quai des Argonautes (`b-greenock`,
+  Héroïque : Robert Salmon, la douane de Greenock, 1979.488), L'agora de Londres (`b-royal`, Héroïque : Hollar, le Royal Exchange, l'eau-forte
+  en or sur noir, 29.102.128), Le trésor de la Banque (`b-banque`, Titan : le grand hall de la Banque d'Angleterre, 59.533.569), La rotonde
+  des agioteurs (`b-rotonde`, Titan : Rowlandson, « The Bank », 59.533.457), Le temple de Brongniart (`b-brongniart`, Olympien : Baldus, la
+  Bourse de Paris, 1978.671.9.23), La cour des marchands (`b-beurs`, Olympien : Berckheyde, la cour de la Bourse d'Amsterdam, Amsterdam
+  Museum SA 3025 ; Commons), L'heure de Pan (`b-panique`, Divin : Cafferty, Wall Street le 13 octobre 1857, la panique, 54.90.136), La
+  première Bourse (`b-oudebeurs`, Primordial : Berckheyde, la Vieille Bourse d'Amsterdam, Boijmans 1043 ; Commons).
+- **Écarté en chemin** (à ne pas reprendre) : une gravure qui porte du modelé, inversée (le négatif d'une photo : Claude, Tempesta, les
+  Prisons) ; les eaux-fortes trop fouillées pour une petite taille (Callot, Cort, Agostino Veneziano) ; les fonds de papier ou de toile
+  clairs (le Paestum de Gérôme, le Liber Studiorum de Turner : la vieille photo) ; un portrait recadré en largeur (Isenbrant, Christus) ;
+  le Taureau de Potter (une scène de ferme) ; **Les Taureaux et les Ours de W. H. Beard** (1879) : l'original de 750 px, refusé par Commons
+  (429), trop petit de toute façon pour 1 200 px.
 
 ## La carte de trader au niveau des cartes du Codex (`psCarteHTML` → `.ps-tc.ps-tc2`)
 
-- **L'œuvre de la bannière en haut** (`.ps-tc-art`, 16:9 de la largeur, 64 % de la hauteur au plus), **qui s'enfonce dans l'onyx** (un voile
-  du haut — pour la saison et la marque — puis du bas) ; **le texte sur l'onyx** `#080706` (la carte reste une matière sombre en clair).
+- **L'œuvre de la bannière en haut** (`.ps-tc-art`, 16:9 de la largeur, 64 % de la hauteur au plus), **qui s'enfonce dans l'onyx** ; **le
+  texte sur l'onyx** `#080706` (la carte reste une matière sombre en clair). Depuis le 8 novembre 2026, **la scène se voit** : l'avatar et
+  le pseudo descendent (`.ps-tc2>.ps-tc-h` : `clamp(84px, 33%, 150px)`, 25 % avant), le voile ne garde qu'un rien en haut (0,5, pour
+  « Saison 1 » et la marque), la scène claire de 16 à 48 %, puis un fondu franc (0,58 à 64 %, 0,9 à 79 %) sous l'avatar et le pseudo ;
+  l'image partagée (`psCarteImage`) suit le même voile.
 - **Le cadre de la carte selon la rareté la plus haute de ce qu'on porte** (`psCarteRang(eq)` : les objets de départ ne comptent pas ;
   `data-r`, `.r1` → `.r6`) : le fer et deux sillons, le bronze et sa grecque, l'argent, l'or et ses rosettes, l'or ciselé et ses perles,
   la grecque d'or sur l'émail noir — **en neuf parts** (`psTcCadreSVG(r)`, 96 × 96, `border-image` de `.ps-tc-fr`, 22 px ; 17 au téléphone ;
@@ -111,22 +159,24 @@ Chaque rangée de « Ma carte » (`.psc-op`, 136 px ; 118 au téléphone) : un c
   noires vu de près : le trait sombre devient l'or, le papier le noir). Mes entrées sont **en tête du tableau, préfixées `cos-`** ; leurs
   `cartes` sont `cos:<objet>` (au registre court `PSA_R` : `cos:a-…`, `L:cos:b-…` pour une bannière, lus par `psCosOeuvre`). `passart.mjs` ne
   les prend pas pour des cartes du Codex (il vérifie qu'elles nomment un objet du Pass).
-- **Le Met seulement** (Open Access, `isPublicDomain` vérifié par le script), un titre honnête en français (ce que le musée montre) :
-  2021.40.80 (Athènes : Athéna, la chouette), 67.265.31 (Persée de Macédoine : un aigle), 05.44.295 (Syracuse, Euainétos : la nymphe ; le
-  quadrige), 2021.40.81 (Philippe II : Zeus), 2021.40.75 (statère d'or : Athéna, Niké), 05.44.430 (Lysimaque : Alexandre), 74.51.3397b
-  (gorgonéion d'or), 67.265.30 (Démétrios Poliorcète), 26.59.2 (Lydie, Crésus), 76.12.7 (le peintre de Pan : le Minotaure) ; 47.100.4a, b
-  (Séléné et Endymion), 66.245.10 (le compte d'une caravane), 1996.521a, b (larnax minoen), 10.104 (Muses et Sirènes), 34.11.2 (cratère
-  géométrique : le navire, les méandres), 1993.11.2 (Néréide et Triton), 2014.96(12) (labyrinthe micrographique), 10.132.2 (camée de
-  l'Aurore), 74.51.2453 (sarcophage d'Amathonte), 06.1217.1 (diadème en fronton), 47.11.5 (Taléidès : Thésée et le Minotaure, la pesée),
-  2002.540.1 (Zoboli), 79.7.21 (les Egibi), 45.31 (Piranèse, Paestum), 90.12a, b (Thésée et Ariane), 55.11.5 (le triomphe de Dionysos),
-  74.51.966 (cratère mycénien), 07.286.84 (cratère des Satyres laineux), 58.11.5 (le nœud d'Héraclès), 24.97.13 (le griffon).
-- **Le poids** : `pass-art/` +3,8 Mo (35 images, 70 fichiers ; une bannière de 50 à 190 Ko, un petit avatar de 2 à 4 Ko), chargées à
-  l'écran seulement ; `index.html` +67 Ko (du code : `pass-cosmetiques.js`, `pass-cosmetiques.css`, leurs jumelles du clair).
+- **Les avatars : le Met seulement** (Open Access, `isPublicDomain` vérifié par le script), un titre honnête en français (ce que le musée
+  montre) : 2021.40.80 (Athènes : Athéna, la chouette), 67.265.31 (Persée de Macédoine : un aigle), 05.44.295 (Syracuse, Euainétos : la
+  nymphe), 2021.40.81 (Philippe II : Zeus), 2021.40.75 (statère d'or : Athéna, Niké), 05.44.430 (Lysimaque : Alexandre), 74.51.3397b
+  (gorgonéion d'or), 67.265.30 (Démétrios Poliorcète), 26.59.2 (Lydie, Crésus), 76.12.7 (le peintre de Pan : le Minotaure). **Les
+  bannières** (8 novembre 2026) : le Met d'abord, et six tableaux de Commons en domaine public, vérifié par le script (Getty, Alte
+  Pinakothek, Tate, National Gallery, Amsterdam Museum, Boijmans, une collection particulière ; `musee`, `court`, `numero` écrits dans
+  l'entrée) — la liste plus haut. Les œuvres de bannière d'avant (sarcophages, tablettes, vases, camée, diadèmes, Zoboli) ont quitté
+  `pass-art-oeuvres.json` et `pass-art/`.
+- **Le cache** : les bannières refaites gardent leur nom de fichier ; `psaUrl` leur donne `?v=` de **`PSA_VB`** (« 2 ») au lieu de `PSA_V`
+  (les autres œuvres ne se rechargent pas) — à augmenter si on les refait encore (`Cache-Control` d'un mois sur `/pass-art/*.webp`).
+- **Le poids** : `pass-art/` +3,3 Mo le 8 novembre 2026 (les 33 œuvres de bannière : 6,79 Mo, 66 fichiers ; une grande de 140 à 180 Ko,
+  une petite de 20 à 70 Ko ; 3,48 Mo avant pour 23), chargées à l'écran seulement ; `index.html` +8 Ko (16 915 112 → 16 922 946 octets : les dix objets, `PS_BAN`, le décor
+  des bougies redessiné). Avant : +3,8 Mo et +67 Ko (les objets dessinés du 7 novembre).
 
 ## L'économie et les sauvegardes : rien ne change
 
 Aucun identifiant ancien renommé ni retiré (le test les liste, avec leur genre et leur rareté) ; la piste de la saison inchangée ; **les
-nouveaux objets** (12 cadres, 10 bannières, 12 avatars, 5 titres, 4 citations ; sur les six raretés) ne sont ni de départ ni de la piste :
+nouveaux objets** (12 cadres, 10 bannières — et 10 du trading le 8 novembre 2026 —, 12 avatars, 5 titres, 4 citations ; sur les six raretés) ne sont ni de départ ni de la piste :
 ils entrent d'eux-mêmes dans les coffres (`psCoffrePool`, les chances par rareté inchangées — celles par objet baissent un peu), la vitrine
 de la Néo-Agora (jamais un Primordial) et le marché des traders (`psmEchangeable`), aux prix de leur rareté (`PS_RARE`). **Aucune règle
 Firestore** : `public/{uid}` ne limite pas ses champs, et l'objet d'une annonce du marché (`o`, 40 caractères au plus) les accepte ;
@@ -141,12 +191,24 @@ posé sur une photo de 24 et de 150 px, sa bande pleine à 24 px et des teintes 
 (chargée, ses deux tailles) ou sa médaille, son décor ; « Ma carte » (de grands aperçus, l'anneau de chaque cadre), la carte (le cadre de la
 rareté, la palmette, le cabochon, l'œuvre en haut, la pièce dans son anneau, les insignes en médailles, rien ne bouge) ; la carte en image ;
 le Fil (chaque photo encadrée son anneau) ; rien de natif, aucun title, rien ne déborde, aucune erreur. `pass.mjs` compte 24 avatars.
+Le 8 novembre 2026 (les bannières refaites, dix de plus) : `passcos`, `passart`, `JD_SANS3D=1 pass`, `sphere`, `geoo`, `sfeed` en 1440 900
+et 390 844, `passcos` aussi en `JD_CLAIR=1` ; les bannières vues dans leur contexte (la carte, l'image partagée, l'en-tête du profil, la
+rangée de « Ma carte », le Trésor) au téléphone en `JD_DPR=2` et à 1440. Pour en refaire une : un essai hors du dépôt (le traitement
+appelé sur le cache, puis la carte simulée, la bande 5:1 du profil et la tuile 120 × 68 côte à côte) évite de régénérer pour rien.
 
 ## À valider avec l'utilisateur
 
 - Les dessins des cadres et leurs noms nouveaux ; la bande à un dixième du diamètre ; le cristal taillé de « Verre holographique » (le nom
   reste, sans reflet).
 - Les douze avatars d'avant en médailles guillochées (plutôt que des pièces : leur symbole n'est pas une œuvre sûre) ; les pièces choisies.
-- Les bannières choisies (les tablettes cunéiformes de comptes pour l'Ardoise et les Egibi, Piranèse pour Poséidonia, le labyrinthe en
-  micrographie) ; « Les bougies de Delphes » en décor gravé.
+- **Les bannières refaites (8 novembre 2026)** : les 23 œuvres et leurs recadrages ; quelques lectures libres du nom à confirmer — Crète
+  3000 (Europe enlevée vers la Crète, Rembrandt), Le relevé des Egibi (Babel restituée : Babylone, pas un relevé), Course des quadriges (le
+  Marché aux chevaux : des chevaux lancés, pas un cirque — les gravures de cirque du Met sont trop fouillées en petit), Le nœud d'Héraclès
+  (Hercule et Antée, une lutte, pas le nœud), Olympe orbital (le Josué de John Martin : une cité céleste dans l'orage, pas l'Olympe nommé),
+  Minotaure haussier (le Minotaure de Watts, de dos, qui guette la mer) ; Pré-marché sur l'Égée et Nuit sur le Nasdaq, deux nuits de
+  lune (un navire, un port) ; « Les bougies de Delphes » redessinées en colonnade-graphique ; la carte où la scène se voit davantage.
+- **Les dix bannières du trading** : leurs noms (Le temple de Wall Street, Le péage d'Hermès, Le quai des Argonautes, L'agora de Londres,
+  Le trésor de la Banque, La rotonde des agioteurs, Le temple de Brongniart, La cour des marchands, L'heure de Pan, La première Bourse) et
+  leurs raretés ; toutes des Bourses, des banques, des douanes et des quais anciens (pas de photo du parquet du NYSE : Commons répondait
+  429 ; pas de graphique dessiné en plus des bougies de Delphes).
 - La carte : l'œuvre en haut, le cadre selon l'objet le plus rare porté, « SAISON 1 » en Cinzel ; les insignes en métal selon la place.

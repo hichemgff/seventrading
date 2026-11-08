@@ -217,306 +217,93 @@
   {
    "id": "cos-b-nuit",
    "source": "met",
-   "oid": 254590,
-   "k": 1,
+   "oid": 439343,
+   "k": 0,
    "crop": [
     0.0,
     0.0,
     1.0,
-    0.72
+    1.0
    ],
-   "fond": "non",
-   "vig": 0.35,
-   "format": "large",
+   "ay": 0.45,
+   "format": "banniere",
    "cartes": [
     "cos:b-nuit"
    ],
-   "titre": "Sarcophage de marbre : le mythe de Séléné et d’Endymion",
-   "fx": 50,
+   "titre": "Johan Christian Dahl : le port de Copenhague au clair de lune",
+   "fx": 45,
    "fy": 40,
-   "q": 55
+   "q": 70
   },
   {
    "id": "cos-b-ardoise",
    "source": "met",
-   "oid": 325851,
+   "oid": 744543,
    "k": 0,
    "crop": [
-    0.14,
-    0.22,
-    0.86,
-    0.66
+    0.05,
+    0.06,
+    0.95,
+    0.86
    ],
-   "fond": "non",
-   "vig": 0.35,
-   "format": "large",
+   "ay": 0.45,
+   "format": "banniere",
    "cartes": [
     "cos:b-ardoise"
    ],
-   "titre": "Tablette cunéiforme : le compte d’une caravane (comptoir marchand assyrien)",
+   "titre": "Rowlandson et Pugin : la salle des souscriptions du Lloyd’s (Microcosm of London)",
+   "date_fr": "1809",
    "fx": 50,
-   "fy": 45,
-   "q": 55
+   "fy": 40,
+   "gamma": 1.15,
+   "q": 58
   },
   {
    "id": "cos-b-sable",
-   "source": "met",
-   "oid": 256844,
-   "k": 0,
+   "source": "commons",
+   "fichier": "Rembrandt Harmensz. van Rijn - The Abduction of Europa - Google Art Project.jpg",
+   "musee": "J. Paul Getty Museum (Wikimedia Commons)",
+   "court": "Getty",
+   "numero": "95.PB.7",
+   "date": "1632",
    "crop": [
-    0.1,
-    0.36,
-    0.62,
-    0.78
+    0.0,
+    0.0,
+    1.0,
+    1.0
    ],
-   "fond": "non",
-   "vig": 0.4,
-   "format": "large",
+   "ay": 0.5,
+   "format": "banniere",
    "cartes": [
     "cos:b-sable"
    ],
-   "titre": "Larnax minoen en terre cuite (coffre funéraire peint)",
-   "fx": 50,
+   "titre": "Rembrandt : l’Enlèvement d’Europe",
+   "date_fr": "1632",
+   "fx": 40,
    "fy": 45,
-   "q": 55
-  },
-  {
-   "id": "cos-b-marbre",
-   "source": "met",
-   "oid": 248205,
-   "k": 0,
-   "crop": [
-    0.28,
-    0.15,
-    0.72,
-    0.85
-   ],
-   "fond": "non",
-   "vig": 0.35,
-   "format": "large",
-   "cartes": [
-    "cos:b-marbre"
-   ],
-   "titre": "Sarcophage de marbre : le concours des Muses et des Sirènes",
-   "fx": 50,
-   "fy": 45,
-   "q": 55,
-   "date_fr": "troisième quart du 3e siècle apr. J.-C."
-  },
-  {
-   "id": "cos-b-aube",
-   "source": "met",
-   "oid": 253422,
-   "k": 2,
-   "crop": [
-    0.0,
-    0.18,
-    1.0,
-    0.92
-   ],
-   "fond": "non",
-   "vig": 0.35,
-   "inv": 1,
-   "format": "large",
-   "cartes": [
-    "cos:b-aube"
-   ],
-   "titre": "Cratère attique d’époque géométrique : un navire et ses rameurs (photographie du décor)",
-   "fx": 50,
-   "fy": 50,
-   "q": 55
-  },
-  {
-   "id": "cos-b-egee",
-   "source": "met",
-   "oid": 256164,
-   "k": 0,
-   "crop": [
-    0.1,
-    0.12,
-    0.9,
-    0.95
-   ],
-   "fond": "auto",
-   "vig": 0.4,
-   "format": "large",
-   "cartes": [
-    "cos:b-egee"
-   ],
-   "titre": "Lunette de marbre : une Néréide chevauche un Triton",
-   "fx": 50,
-   "fy": 50,
-   "q": 55,
-   "date_fr": "premier quart du 2e siècle apr. J.-C."
-  },
-  {
-   "id": "cos-b-labyrinthe",
-   "source": "met",
-   "oid": 735626,
-   "k": 0,
-   "crop": [
-    0.2,
-    0.3,
-    0.86,
-    0.72
-   ],
-   "fond": "non",
-   "inv": 1,
-   "vig": 0.3,
-   "format": "large",
-   "cartes": [
-    "cos:b-labyrinthe"
-   ],
-   "titre": "Dessin micrographique en forme de labyrinthe (anonyme)",
-   "fx": 50,
-   "fy": 50,
-   "q": 55
-  },
-  {
-   "id": "cos-b-meandre",
-   "source": "met",
-   "oid": 253422,
-   "k": 0,
-   "crop": [
-    0.22,
-    0.1,
-    0.8,
-    0.42
-   ],
-   "fond": "non",
-   "vig": 0.4,
-   "format": "large",
-   "cartes": [
-    "cos:b-meandre"
-   ],
-   "titre": "Cratère attique d’époque géométrique : les méandres du col",
-   "fx": 50,
-   "fy": 40,
-   "q": 55
-  },
-  {
-   "id": "cos-b-aurore",
-   "source": "met",
-   "oid": 248266,
-   "k": 0,
-   "crop": "auto",
-   "marge": 0.02,
-   "format": "large",
-   "cartes": [
-    "cos:b-aurore"
-   ],
-   "titre": "Camée de sardonyx : l’Aurore mène son char",
-   "fx": 50,
-   "fy": 50,
-   "q": 55
-  },
-  {
-   "id": "cos-b-pourpre",
-   "source": "met",
-   "oid": 242006,
-   "k": 3,
-   "crop": [
-    0.14,
-    0.42,
-    0.86,
-    0.86
-   ],
-   "fond": "non",
-   "vig": 0.35,
-   "format": "large",
-   "cartes": [
-    "cos:b-pourpre"
-   ],
-   "titre": "Le sarcophage d’Amathonte (Chypre) : un cortège de chars",
-   "fx": 50,
-   "fy": 50,
-   "q": 48
-  },
-  {
-   "id": "cos-b-or",
-   "source": "met",
-   "oid": 247590,
-   "k": 0,
-   "crop": [
-    0.3,
-    0.25,
-    0.7,
-    0.75
-   ],
-   "format": "large",
-   "cartes": [
-    "cos:b-or"
-   ],
-   "titre": "Diadème d’or en forme de fronton",
-   "fx": 50,
-   "fy": 50,
-   "q": 55
-  },
-  {
-   "id": "cos-b-minotaure",
-   "source": "met",
-   "oid": 254578,
-   "k": 0,
-   "crop": [
-    0.26,
-    0.27,
-    0.76,
-    0.56
-   ],
-   "fond": "non",
-   "vig": 0.45,
-   "format": "large",
-   "cartes": [
-    "cos:b-minotaure"
-   ],
-   "titre": "Amphore attique à figures noires, du peintre Taléidès : Thésée et le Minotaure",
-   "fx": 50,
-   "fy": 45,
-   "q": 55
-  },
-  {
-   "id": "cos-b-olympe",
-   "source": "met",
-   "oid": 359180,
-   "k": 0,
-   "crop": [
-    0.14,
-    0.1,
-    0.86,
-    0.9
-   ],
-   "fond": "non",
-   "vig": 0.35,
-   "format": "large",
-   "cartes": [
-    "cos:b-olympe"
-   ],
-   "titre": "Giacomo Zoboli : le Conseil des dieux (dessin)",
-   "fx": 50,
-   "fy": 45,
-   "q": 55,
-   "date_fr": "non daté (Giacomo Zoboli, 1681–1767)"
+   "q": 70
   },
   {
    "id": "cos-b-egibi",
    "source": "met",
-   "oid": 321543,
+   "oid": 891634,
    "k": 0,
    "crop": [
-    0.22,
-    0.28,
-    0.78,
-    0.72
+    0.0,
+    0.0,
+    1.0,
+    1.0
    ],
-   "fond": "auto",
-   "format": "large",
+   "ay": 0.3,
+   "format": "banniere",
    "cartes": [
     "cos:b-egibi"
    ],
-   "titre": "Tablette cunéiforme : un relevé de compte des archives des Egibi, banquiers de Babylone",
-   "fx": 50,
-   "fy": 50,
-   "q": 45
+   "titre": "William Simpson : la tour de Babel (Birs Nimrud) restituée",
+   "fx": 40,
+   "fy": 42,
+   "q": 60,
+   "gamma": 1.3
   },
   {
    "id": "cos-b-poseidonia",
@@ -524,197 +311,692 @@
    "oid": 363075,
    "k": 0,
    "crop": [
-    0.04,
     0.06,
-    0.96,
+    0.1,
+    0.94,
     0.8
    ],
-   "fond": "non",
-   "inv": 1,
-   "vig": 0.3,
-   "format": "large",
+   "ay": 0.3,
+   "format": "banniere",
    "cartes": [
     "cos:b-poseidonia"
    ],
-   "titre": "Piranèse : les colonnes d’un grand édifice de Paestum, l’antique Poséidonia (gravure)",
-   "fx": 50,
-   "fy": 45,
-   "q": 42,
-   "lisse": 3
+   "titre": "Piranèse : les colonnes d’un grand temple de Paestum, l’antique Poséidonia (gravure)",
+   "fx": 45,
+   "fy": 40,
+   "gamma": 1.45,
+   "noir": 0.08,
+   "lisse": 3,
+   "nettete": 0.4,
+   "q": 56
+  },
+  {
+   "id": "cos-b-marbre",
+   "source": "met",
+   "oid": 10482,
+   "k": 0,
+   "crop": [
+    0.005,
+    0.0,
+    0.985,
+    1.0
+   ],
+   "ay": 0.3,
+   "format": "banniere",
+   "cartes": [
+    "cos:b-marbre"
+   ],
+   "titre": "Frederic Edwin Church : le Parthénon",
+   "fx": 45,
+   "fy": 38,
+   "gamma": 1.1,
+   "q": 66
+  },
+  {
+   "id": "cos-b-aube",
+   "source": "met",
+   "oid": 437979,
+   "k": 0,
+   "crop": [
+    0.06,
+    0.06,
+    0.94,
+    0.94
+   ],
+   "ay": 0.4,
+   "format": "banniere",
+   "cartes": [
+    "cos:b-aube"
+   ],
+   "titre": "Ivan Aïvazovski : un navire au clair de lune",
+   "date_fr": "non daté (Ivan Aïvazovski, 1817–1900)",
+   "fx": 40,
+   "fy": 35,
+   "lisse": 5,
+   "nettete": 0.0,
+   "clarte": 0.35,
+   "q": 72
   },
   {
    "id": "cos-b-balance",
    "source": "met",
-   "oid": 254578,
-   "k": 2,
+   "oid": 744545,
+   "k": 0,
    "crop": [
-    0.25,
-    0.3,
-    0.75,
-    0.56
+    0.05,
+    0.04,
+    0.95,
+    0.83
    ],
-   "fond": "non",
-   "inv": 1,
-   "vig": 0.45,
-   "format": "large",
+   "ay": 0.45,
+   "format": "banniere",
    "cartes": [
     "cos:b-balance"
    ],
-   "titre": "Amphore attique à figures noires, du peintre Taléidès : la pesée des marchandises",
+   "titre": "Rowlandson et Pugin : la Bourse aux grains de Mark Lane (Microcosm of London)",
+   "date_fr": "1er septembre 1808",
    "fx": 50,
-   "fy": 45,
-   "q": 55
-  },
-  {
-   "id": "cos-b-quadriges",
-   "source": "met",
-   "oid": 247140,
-   "k": 1,
-   "crop": [
-    0.222,
-    0.245,
-    0.765,
-    0.545
-   ],
-   "marge": 0.0,
-   "format": "large",
-   "cartes": [
-    "cos:b-quadriges"
-   ],
-   "titre": "Décadrachme d’argent de Syracuse (revers) : un quadrige couronné par la Victoire",
-   "fx": 50,
-   "fy": 50,
-   "q": 45,
-   "fond": "auto",
-   "lisse": 3
-  },
-  {
-   "id": "cos-b-ariane",
-   "source": "met",
-   "oid": 245585,
-   "k": 0,
-   "crop": [
-    0.1,
-    0.42,
-    0.9,
-    0.8
-   ],
-   "fond": "auto",
-   "vig": 0.35,
-   "format": "large",
-   "cartes": [
-    "cos:b-ariane"
-   ],
-   "titre": "Sarcophage de marbre aux guirlandes : le mythe de Thésée et d’Ariane",
-   "fx": 50,
-   "fy": 50,
-   "q": 55
-  },
-  {
-   "id": "cos-b-dionysos",
-   "source": "met",
-   "oid": 254819,
-   "k": 1,
-   "crop": [
-    0.06,
-    0.18,
-    0.94,
-    0.86
-   ],
-   "fond": "auto",
-   "vig": 0.35,
-   "format": "large",
-   "cartes": [
-    "cos:b-dionysos"
-   ],
-   "titre": "Sarcophage de marbre : le triomphe de Dionysos et les Saisons",
-   "fx": 50,
-   "fy": 50,
-   "q": 55
+   "fy": 40,
+   "gamma": 1.15,
+   "q": 56,
+   "lisse": 3,
+   "nettete": 0.4
   },
   {
    "id": "cos-b-char",
    "source": "met",
-   "oid": 240554,
+   "oid": 335650,
    "k": 0,
    "crop": [
-    0.12,
-    0.3,
-    0.88,
-    0.62
+    0.05,
+    0.05,
+    0.95,
+    0.95
    ],
-   "fond": "non",
-   "vig": 0.45,
-   "q": 55,
-   "format": "large",
+   "ay": 0.3,
+   "format": "banniere",
    "cartes": [
     "cos:b-char"
    ],
-   "titre": "Cratère mycénien en terre cuite : un char et ses chevaux",
+   "titre": "Luca Cambiaso : Apollon conduisant le char du soleil levant (dessin à la plume)",
+   "date_fr": "Luca Cambiaso, 1527–1585",
+   "fx": 55,
+   "fy": 40,
+   "inv": 1,
+   "q": 64
+  },
+  {
+   "id": "cos-b-egee",
+   "source": "met",
+   "oid": 10480,
+   "k": 0,
+   "crop": [
+    0.0,
+    0.0,
+    1.0,
+    0.9
+   ],
+   "ay": 0.2,
+   "format": "banniere",
+   "cartes": [
+    "cos:b-egee"
+   ],
+   "titre": "Frederic Edwin Church : la mer Égée",
+   "fx": 62,
+   "fy": 40,
+   "q": 66
+  },
+  {
+   "id": "cos-b-quadriges",
+   "source": "met",
+   "oid": 435702,
+   "k": 0,
+   "crop": [
+    0.05,
+    0.1,
+    0.95,
+    0.92
+   ],
+   "ay": 0.55,
+   "format": "banniere",
+   "cartes": [
+    "cos:b-quadriges"
+   ],
+   "titre": "Rosa Bonheur : le Marché aux chevaux",
+   "fx": 58,
+   "fy": 48,
+   "q": 70
+  },
+  {
+   "id": "cos-b-ariane",
+   "source": "commons",
+   "fichier": "Ariadne by John William Waterhouse (1898).jpg",
+   "musee": "Collection particulière (Wikimedia Commons)",
+   "date": "1898",
+   "crop": [
+    0.0,
+    0.0,
+    1.0,
+    1.0
+   ],
+   "ay": 0.5,
+   "format": "banniere",
+   "cartes": [
+    "cos:b-ariane"
+   ],
+   "titre": "John William Waterhouse : Ariane",
+   "date_fr": "1898",
+   "fx": 60,
+   "fy": 38,
+   "q": 64
+  },
+  {
+   "id": "cos-b-labyrinthe",
+   "source": "met",
+   "oid": 362798,
+   "k": 0,
+   "crop": [
+    0.06,
+    0.06,
+    0.94,
+    0.9
+   ],
+   "ay": 0.3,
+   "format": "banniere",
+   "cartes": [
+    "cos:b-labyrinthe"
+   ],
+   "titre": "Piranèse : l’Arc gothique (Prisons imaginaires)",
    "fx": 50,
-   "fy": 50
+   "fy": 40,
+   "gamma": 1.5,
+   "noir": 0.1,
+   "clarte": 0.45,
+   "nettete": 0.0,
+   "lisse": 3,
+   "doux": 0.5,
+   "q": 60
+  },
+  {
+   "id": "cos-b-meandre",
+   "source": "met",
+   "oid": 10497,
+   "k": 0,
+   "crop": [
+    0.0,
+    0.1,
+    1.0,
+    1.0
+   ],
+   "ay": 0.6,
+   "format": "banniere",
+   "cartes": [
+    "cos:b-meandre"
+   ],
+   "titre": "Thomas Cole : vue du mont Holyoke après un orage, le méandre de l’Oxbow",
+   "fx": 62,
+   "fy": 48,
+   "q": 66
+  },
+  {
+   "id": "cos-b-aurore",
+   "source": "met",
+   "oid": 436843,
+   "k": 0,
+   "crop": [
+    0.012,
+    0.0,
+    0.985,
+    0.55
+   ],
+   "ay": 0.15,
+   "format": "banniere",
+   "cartes": [
+    "cos:b-aurore"
+   ],
+   "titre": "Gérard de Lairesse : Apollon et l’Aurore",
+   "fx": 60,
+   "fy": 35,
+   "gamma": 1.5,
+   "noir": 0.06,
+   "q": 70
   },
   {
    "id": "cos-b-attelage",
    "source": "met",
-   "oid": 247964,
-   "k": 1,
+   "oid": 437790,
+   "k": 0,
    "crop": [
-    0.15,
-    0.35,
-    0.85,
-    0.67
+    0.24,
+    0.36,
+    0.76,
+    0.62
    ],
-   "fond": "non",
-   "vig": 0.45,
-   "q": 55,
-   "format": "large",
+   "ay": 0.6,
+   "format": "banniere",
    "cartes": [
     "cos:b-attelage"
    ],
-   "titre": "Cratère à volutes attique à figures rouges, du peintre des Satyres laineux : un char et son attelage",
-   "fx": 50,
-   "fy": 50
+   "titre": "Giambattista Tiepolo : allégorie des planètes et des continents (Apollon et les chevaux du soleil)",
+   "fx": 52,
+   "fy": 42,
+   "gamma": 1.6,
+   "noir": 0.08,
+   "q": 58,
+   "lisse": 3,
+   "nettete": 0.4
   },
   {
    "id": "cos-b-noeud",
    "source": "met",
-   "oid": 254978,
+   "oid": 361891,
    "k": 0,
    "crop": [
-    0.3,
-    0.25,
-    0.7,
-    0.75
+    0.08,
+    0.18,
+    0.92,
+    0.6
    ],
-   "q": 55,
-   "format": "large",
+   "ay": 0.4,
+   "format": "banniere",
    "cartes": [
     "cos:b-noeud"
    ],
-   "titre": "Diadème d’or à brides croisées et nœud d’Héraclès serti de grenats",
+   "titre": "Ugo da Carpi : Hercule et Antée (gravure en camaïeu)",
+   "fx": 55,
+   "fy": 35,
+   "lisse": 3,
+   "nettete": 0.4,
+   "q": 54,
+   "gamma": 1.25,
+   "doux": 0.6
+  },
+  {
+   "id": "cos-b-pourpre",
+   "source": "met",
+   "oid": 435908,
+   "k": 0,
+   "crop": [
+    0.006,
+    0.0,
+    0.99,
+    0.86
+   ],
+   "ay": 0.3,
+   "format": "banniere",
+   "cartes": [
+    "cos:b-pourpre"
+   ],
+   "titre": "Claude Lorrain : les Troyennes incendiant leur flotte",
    "fx": 50,
-   "fy": 50
+   "fy": 40,
+   "q": 64
+  },
+  {
+   "id": "cos-b-or",
+   "source": "commons",
+   "fichier": "Midas und Bacchus, um 1624.jpg",
+   "musee": "Alte Pinakothek, Munich (Wikimedia Commons)",
+   "court": "Alte Pinakothek",
+   "numero": "528",
+   "date": "vers 1624–1630",
+   "crop": [
+    0.0,
+    0.0,
+    1.0,
+    1.0
+   ],
+   "ay": 0.3,
+   "format": "banniere",
+   "cartes": [
+    "cos:b-or"
+   ],
+   "titre": "Nicolas Poussin : Midas et Bacchus",
+   "date_fr": "vers 1624–1630",
+   "fx": 50,
+   "fy": 38,
+   "q": 64
   },
   {
    "id": "cos-b-griffon",
    "source": "met",
-   "oid": 251474,
-   "k": 1,
+   "oid": 358992,
+   "k": 0,
    "crop": [
-    0.08,
-    0.12,
-    0.92,
-    0.85
+    0.17,
+    0.17,
+    0.75,
+    0.66
    ],
-   "q": 55,
-   "format": "large",
+   "ay": 0.4,
+   "format": "banniere",
    "cartes": [
     "cos:b-griffon"
    ],
-   "titre": "Sarcophage de marbre du mythe d’Endymion (un petit côté) : un griffon",
+   "titre": "Wenceslaus Hollar : un griffon (eau-forte)",
+   "fx": 40,
+   "fy": 40,
+   "inv": 1,
+   "gamma": 1.15,
+   "lisse": 3,
+   "nettete": 0.3,
+   "q": 54,
+   "doux": 0.55
+  },
+  {
+   "id": "cos-b-minotaure",
+   "source": "commons",
+   "fichier": "George Frederic Watts - The Minotaur - Google Art Project.jpg",
+   "musee": "Tate, Londres (Wikimedia Commons)",
+   "court": "Tate",
+   "numero": "N01847",
+   "date": "1885",
+   "crop": [
+    0.0,
+    0.22,
+    1.0,
+    0.75
+   ],
+   "ay": 0.35,
+   "format": "banniere",
+   "cartes": [
+    "cos:b-minotaure"
+   ],
+   "titre": "George Frederic Watts : le Minotaure",
+   "date_fr": "1885",
+   "fx": 40,
+   "fy": 40,
+   "gamma": 1.35,
+   "clarte": 0.7,
+   "noir": 0.08,
+   "q": 64
+  },
+  {
+   "id": "cos-b-olympe",
+   "source": "met",
+   "oid": 355546,
+   "k": 0,
+   "crop": [
+    0.07,
+    0.07,
+    0.97,
+    0.95
+   ],
+   "ay": 0.2,
+   "format": "banniere",
+   "cartes": [
+    "cos:b-olympe"
+   ],
+   "titre": "John Martin : Josué arrêtant le soleil sur Gabaon (dessin)",
+   "fx": 66,
+   "fy": 34,
+   "gamma": 1.15,
+   "q": 62
+  },
+  {
+   "id": "cos-b-dionysos",
+   "source": "commons",
+   "fichier": "Titian - Bacchus and Ariadne - Google Art Project.jpg",
+   "musee": "National Gallery, Londres (Wikimedia Commons)",
+   "court": "National Gallery",
+   "numero": "NG35",
+   "date": "1520–1523",
+   "crop": [
+    0.0,
+    0.0,
+    1.0,
+    0.7
+   ],
+   "ay": 0.15,
+   "format": "banniere",
+   "cartes": [
+    "cos:b-dionysos"
+   ],
+   "titre": "Titien : Bacchus et Ariane",
+   "date_fr": "1520–1523",
+   "fx": 45,
+   "fy": 36,
+   "q": 62
+  },
+  {
+   "id": "cos-b-wallstreet",
+   "source": "met",
+   "oid": 387627,
+   "k": 0,
+   "crop": [
+    0.02,
+    0.05,
+    0.96,
+    0.95
+   ],
+   "ay": 0.45,
+   "format": "banniere",
+   "cartes": [
+    "cos:b-wallstreet"
+   ],
+   "titre": "Wall Street, New York (dessin anonyme)",
+   "fx": 42,
+   "fy": 40,
+   "q": 60,
+   "gamma": 1.3
+  },
+  {
+   "id": "cos-b-douane",
+   "source": "met",
+   "oid": 744370,
+   "k": 0,
+   "crop": [
+    0.08,
+    0.06,
+    0.92,
+    0.83
+   ],
+   "ay": 0.45,
+   "format": "banniere",
+   "cartes": [
+    "cos:b-douane"
+   ],
+   "titre": "Rowlandson et Pugin : la Long Room de la douane de Londres (Microcosm of London)",
+   "date_fr": "1er juillet 1808",
+   "fx": 50,
+   "fy": 40,
+   "gamma": 1.2,
+   "q": 56,
+   "lisse": 3,
+   "nettete": 0.4
+  },
+  {
+   "id": "cos-b-greenock",
+   "source": "met",
+   "oid": 12024,
+   "k": 0,
+   "crop": [
+    0.02,
+    0.03,
+    0.98,
+    0.97
+   ],
+   "ay": 0.5,
+   "format": "banniere",
+   "cartes": [
+    "cos:b-greenock"
+   ],
+   "titre": "Robert Salmon : la douane de Greenock, en Écosse",
+   "fx": 60,
+   "fy": 40,
+   "q": 64
+  },
+  {
+   "id": "cos-b-royal",
+   "source": "met",
+   "oid": 361560,
+   "k": 0,
+   "crop": [
+    0.02,
+    0.26,
+    0.98,
+    0.97
+   ],
+   "ay": 0.7,
+   "format": "banniere",
+   "cartes": [
+    "cos:b-royal"
+   ],
+   "titre": "Wenceslaus Hollar : le Royal Exchange de Londres (eau-forte)",
+   "fx": 50,
+   "fy": 45,
+   "inv": 1,
+   "lisse": 3,
+   "nettete": 0.4,
+   "q": 60
+  },
+  {
+   "id": "cos-b-banque",
+   "source": "met",
+   "oid": 392948,
+   "k": 0,
+   "crop": [
+    0.08,
+    0.06,
+    0.92,
+    0.82
+   ],
+   "ay": 0.45,
+   "format": "banniere",
+   "cartes": [
+    "cos:b-banque"
+   ],
+   "titre": "Rowlandson et Pugin : le grand hall de la Banque d’Angleterre (Microcosm of London)",
+   "date_fr": "1er février 1808",
+   "fx": 50,
+   "fy": 40,
+   "gamma": 1.3,
+   "noir": 0.06,
+   "q": 56,
+   "lisse": 3,
+   "nettete": 0.4
+  },
+  {
+   "id": "cos-b-rotonde",
+   "source": "met",
+   "oid": 811056,
+   "k": 0,
+   "crop": [
+    0.21,
+    0.2,
+    0.76,
+    0.7
+   ],
+   "ay": 0.35,
+   "format": "banniere",
+   "cartes": [
+    "cos:b-rotonde"
+   ],
+   "titre": "Thomas Rowlandson : « The Bank », la foule sous la rotonde de la Banque",
+   "date_fr": "janvier 1792",
+   "fx": 50,
+   "fy": 45,
+   "inv": 1,
+   "lisse": 3,
+   "nettete": 0.4,
+   "q": 60
+  },
+  {
+   "id": "cos-b-brongniart",
+   "source": "met",
+   "oid": 262465,
+   "k": 0,
+   "crop": [
+    0.15,
+    0.22,
+    0.79,
+    0.8
+   ],
+   "ay": 0.6,
+   "format": "banniere",
+   "cartes": [
+    "cos:b-brongniart"
+   ],
+   "titre": "Édouard Baldus : la Bourse de Paris (photographie)",
+   "date_fr": "années 1850–1860",
+   "fx": 50,
+   "fy": 42,
+   "gamma": 1.7,
+   "noir": 0.1,
+   "q": 62
+  },
+  {
+   "id": "cos-b-beurs",
+   "source": "commons",
+   "fichier": "SA 3025-De binnenplaats van de Beurs van Hendrick de Keyser.jpg",
+   "musee": "Amsterdam Museum (Wikimedia Commons)",
+   "court": "Amsterdam Museum",
+   "numero": "SA 3025",
+   "date": "vers 1670–1690",
+   "crop": [
+    0.0,
+    0.0,
+    1.0,
+    1.0
+   ],
+   "ay": 0.55,
+   "format": "banniere",
+   "cartes": [
+    "cos:b-beurs"
+   ],
+   "titre": "Job Berckheyde : la cour de la Bourse de Hendrick de Keyser, à Amsterdam",
+   "date_fr": "vers 1670–1690",
    "fx": 62,
-   "fy": 45
+   "fy": 40,
+   "q": 64
+  },
+  {
+   "id": "cos-b-panique",
+   "source": "met",
+   "oid": 10353,
+   "k": 0,
+   "crop": [
+    0.0,
+    0.25,
+    1.0,
+    0.8
+   ],
+   "ay": 0.3,
+   "format": "banniere",
+   "cartes": [
+    "cos:b-panique"
+   ],
+   "titre": "James H. Cafferty : Wall Street, deux heures et demie, le 13 octobre 1857 (la panique)",
+   "fx": 50,
+   "fy": 38,
+   "gamma": 1.3,
+   "noir": 0.08,
+   "q": 60
+  },
+  {
+   "id": "cos-b-oudebeurs",
+   "source": "commons",
+   "fichier": "Berckheyde, Job Adriaensz.—Binnenplaats van de Oude Beurs te Amsterdam na 1668—c.1670—Museum Boijmans Van Beuningen—1043 (OK)—WD item Q19924911.jpg",
+   "musee": "Museum Boijmans Van Beuningen, Rotterdam (Wikimedia Commons)",
+   "court": "Boijmans",
+   "numero": "1043 (OK)",
+   "date": "vers 1670",
+   "crop": [
+    0.0,
+    0.0,
+    1.0,
+    1.0
+   ],
+   "ay": 0.6,
+   "format": "banniere",
+   "cartes": [
+    "cos:b-oudebeurs"
+   ],
+   "titre": "Job Berckheyde : la cour de la Vieille Bourse d’Amsterdam",
+   "date_fr": "vers 1670",
+   "fx": 55,
+   "fy": 40,
+   "q": 62
   },
   {
    "id": "zeus",

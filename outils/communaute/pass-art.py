@@ -14,7 +14,7 @@ traitement de Minotor — l'or sur le noir (un duotone : le noir, le bronze, l'o
 et réécrit le registre court de outils/communaute/pass-art.js (entre /*PSA-REGISTRE*/ et /*/PSA-REGISTRE*/).
 Les originaux restent en cache hors du dépôt (~/.cache/minotor-pass-art, ou PASS_ART_CACHE). Puis : python3 -I outils/comparateur/injecte.py.
 """
-import json, os, re, sys, time, hashlib, urllib.request, urllib.parse
+import io, json, os, re, sys, time, hashlib, urllib.request, urllib.parse
 from collections import deque
 from PIL import Image, ImageFilter, ImageOps
 import numpy as np
@@ -259,6 +259,109 @@ def traiter(src, e, nom, tailles):
         fichiers.append(os.path.relpath(f, RACINE))
     return fichiers
 
+# ── Les bannières du Pass (format « banniere », 7 novembre 2026) : une scène plein cadre, cadrée de l'intérieur de l'œuvre ──
+# Une gravure de luxe plutôt qu'une vieille photo sépia : de vrais noirs, un or franc au milieu, des lumières champagne ; le
+# contraste local qui sculpte la scène, la netteté fine, un grain d'argent ; jamais le bord du papier, de la plaque ou du cadre
+# (le recadrage reste DANS l'œuvre : il rétrécit au format, il ne complète jamais avec du noir).
+STOPS_BAN = [(0.00, (5, 4, 3)), (0.09, (12, 9, 6)), (0.24, (40, 28, 12)), (0.42, (98, 69, 28)), (0.58, (160, 118, 50)),
+             (0.73, (212, 168, 88)), (0.87, (241, 214, 152)), (1.00, (255, 248, 230))]
+
+
+def lut_ban():
+    x = np.linspace(0, 1, 256); out = np.zeros((256, 3), dtype=np.float32)
+    for c in range(3):
+        out[:, c] = np.interp(x, [s[0] for s in STOPS_BAN], [s[1][c] for s in STOPS_BAN])
+    return out
+LUT_BAN = lut_ban()
+
+
+def flou(L, r):
+    """Un flou presque gaussien d'une luminance en flottants (trois passes de boîte, en sommes cumulées ; r : l'écart type)."""
+    k = max(1, int(round(np.sqrt(12 * r * r / 3 + 1))) // 2)   # le demi-côté de la boîte pour trois passes
+
+    def boite(z, ax):
+        p = np.pad(z, [((k + 1, k) if a == ax else (0, 0)) for a in range(2)], mode='edge')
+        c = np.cumsum(p, axis=ax, dtype=np.float64)
+        n = 2 * k + 1
+        return ((np.take(c, range(n, c.shape[ax]), axis=ax) - np.take(c, range(0, c.shape[ax] - n), axis=ax)) / n).astype(np.float32)
+    z = np.asarray(L, dtype=np.float32)
+    for _ in range(3):
+        z = boite(boite(z, 0), 1)
+    return z
+
+
+def traiter_banniere(src, e, nom, tailles):
+    im = Image.open(src); im = ImageOps.exif_transpose(im).convert('RGB')
+    if e.get('rot'): im = im.rotate(-e['rot'], resample=Image.BICUBIC, expand=False)
+    W0, H0 = im.size
+    TW, TH = tailles[0]; ratio = TW / TH
+    x0, y0, x1, y1 = e.get('crop', [0, 0, 1, 1])
+    bx0, by0, bx1, by1 = x0 * W0, y0 * H0, x1 * W0, y1 * H0
+    bw, bh = bx1 - bx0, by1 - by0
+    ax, ay = e.get('ax', 0.5), e.get('ay', 0.5)   # où garder la boîte quand elle rétrécit au format (0 : à gauche / en haut)
+    if bw / bh > ratio:
+        nw = bh * ratio; bx0 = bx0 + (bw - nw) * ax; bw = nw
+    else:
+        nh = bw / ratio; by0 = by0 + (bh - nh) * ay; bh = nh
+    # une marge de sûreté rentrée (1,5 % de chaque côté, au même format) : jamais le liseré d'un cadre, d'une toile ou d'une plaque
+    rg = e.get('rogne', 0.015); bx0 += bw * rg; by0 += bh * rg; bw *= 1 - 2 * rg; bh *= 1 - 2 * rg
+    box = (int(round(bx0)), int(round(by0)), int(round(bx0 + bw)), int(round(by0 + bh)))
+    c = im.crop(box)
+    # le travail à 1,5 fois la grande taille (au plus la définition de l'original) : la netteté, puis une réduction propre
+    WW = min(c.width, int(TW * 1.5)); HH = int(round(WW / ratio))
+    c = c.resize((WW, HH), Image.LANCZOS)
+    a = np.asarray(c, dtype=np.float32) / 255.0
+    mx = e.get('mix', [0.30, 0.59, 0.11])   # le mélange des couches : un ciel bleu plus sombre, une lumière chaude plus claire…
+    L = a[..., 0] * mx[0] + a[..., 1] * mx[1] + a[..., 2] * mx[2]
+    if e.get('lisse'): L = np.asarray(Image.fromarray((L * 255).astype(np.uint8)).filter(ImageFilter.MedianFilter(e['lisse'])), np.float32) / 255.0
+    lo, hi = np.percentile(L, e.get('lo', 0.6)), np.percentile(L, e.get('hi', 99.7))
+    L = np.clip((L - lo) / max(1e-3, hi - lo), 0, 1)
+    if e.get('inv'): L = 1 - L   # une gravure au trait : le trait devient l'or, le papier le noir
+    # le contraste local (la « clarté ») : la scène se sculpte, les grandes masses gardent leur valeur
+    r = max(6, WW * e.get('rayon', 0.022))
+    L = np.clip(L + e.get('clarte', 0.55) * (L - flou(L, r)), 0, 1)
+    # le détail fin, sans halo
+    L = np.clip(L + e.get('nettete', 0.7) * (L - flou(L, 1.1)), 0, 1)
+    # la courbe : le point noir (de vrais noirs), le gamma, une courbe en S (des ors qui brillent)
+    b = e.get('noir', 0.05); L = np.clip((L - b) / (1 - b), 0, 1)
+    L = np.power(L, e.get('gamma', 1.0))
+    s = e.get('s', 0.22); L = np.clip(L + s * (L - 0.5) * (1 - np.abs(2 * L - 1)), 0, 1)
+    col = LUT_BAN[np.clip((L * 255).round().astype(np.int32), 0, 255)]
+    # la composition pour le texte : les bords qui s'apaisent autour du point focal, et, si on le demande, le bas qui s'enfonce
+    # dans le noir (là où se posent le pseudo et les chiffres)
+    yy, xx = np.mgrid[0:HH, 0:WW]
+    fx, fy = e.get('fx', 50) / 100.0, e.get('fy', 40) / 100.0
+    rr = np.sqrt(((xx / WW - fx) / 0.75) ** 2 + ((yy / HH - fy) / 0.75) ** 2)
+    t = np.clip((rr - 0.45) / 0.7, 0, 1); t = t * t * (3 - 2 * t)
+    k = e.get('vig', 0.3) * t
+    bas = e.get('bas', 0.0)
+    if bas:
+        d0 = e.get('bas_de', 0.55); u = np.clip((yy / HH - d0) / (1 - d0), 0, 1)
+        k = 1 - (1 - k) * (1 - bas * u * u * (3 - 2 * u))
+    col = col * (1 - k)[..., None] + np.array([5, 4, 3], np.float32) * k[..., None]
+    img = Image.fromarray(np.clip(col, 0, 255).astype(np.uint8))
+    fichiers = []
+    for i, (tw, th) in enumerate(tailles):
+        f = os.path.join(SORTIE, nom + ('' if i == 0 else '-p') + '.webp')
+        r1 = img.resize((tw, th), Image.LANCZOS)
+        # une gravure très fouillée (un trait par pixel) : adoucie d'un rien pour tenir sous la limite de poids
+        if i == 0 and e.get('doux'): r1 = r1.filter(ImageFilter.GaussianBlur(e['doux']))
+        x = np.asarray(r1, np.float32)
+        # le grain d'argent, à la taille finale (un pixel : pas de marches dans l'or, rien de flou), plus fin dans les noirs
+        g = np.random.default_rng(11 + i).normal(0, e.get('grain', 0.8), x.shape[:2])[..., None]
+        x = x + g * (0.35 + 0.65 * np.clip(x.mean(axis=2, keepdims=True) / 90.0, 0, 1))
+        im8 = Image.fromarray(np.clip(x, 0, 255).astype(np.uint8))
+        # la qualité la plus haute qui tient sous la cible (la grande : 180 Ko au plus, sous la limite de 190 Ko du dépôt)
+        q = e.get('q', 72) if i == 0 else e.get('qp', 74); cible = e.get('cible', 180000) if i == 0 else 70000
+        while True:
+            buf = io.BytesIO(); im8.save(buf, 'WEBP', quality=q, method=6)
+            if buf.tell() <= cible or q <= 34: break
+            q -= 3
+        open(f + '.tmp', 'wb').write(buf.getvalue()); os.replace(f + '.tmp', f)   # d'un coup : jamais un fichier à moitié écrit servi
+        fichiers.append(os.path.relpath(f, RACINE))
+    return fichiers
+
+
 REG_AVANT = []
 
 def main():
@@ -272,8 +375,9 @@ def main():
     rates = []
     for e in S['oeuvres']:
         nom = e['id']
-        fmt = e.get('format', 'carte'); wide = fmt in ('large', 'saison')
-        tailles = {'large': [(1200, 675), (600, 338)], 'saison': [(1280, 540), (640, 270)], 'avatar': [(320, 320), (112, 112)]}.get(fmt, [(600, 800), (240, 320)])   # avatar : les objets du Pass (cos-…)
+        fmt = e.get('format', 'carte'); wide = fmt in ('large', 'saison', 'banniere')
+        tailles = {'large': [(1200, 675), (600, 338)], 'banniere': [(1200, 675), (600, 338)], 'saison': [(1280, 540), (640, 270)],
+                   'avatar': [(320, 320), (112, 112)]}.get(fmt, [(600, 800), (240, 320)])   # avatar, banniere : les objets du Pass (cos-…)
         f0 = os.path.join(SORTIE, nom + '.webp')
         try:
             if e['source'] == 'met':
@@ -297,7 +401,7 @@ def main():
                 except Exception:
                     if e['source'] != 'commons' or not c.get('repli'): raise
                     url = info['image'] = c['repli']; src = cache(url)   # l'original refusé : sa vignette standard de 500 px
-                fichiers = traiter(src, e, nom, tailles)
+                fichiers = (traiter_banniere if fmt == 'banniere' else traiter)(src, e, nom, tailles)
                 print('fait', nom, ' '.join('%s %d o' % (f, os.path.getsize(os.path.join(RACINE, f))) for f in fichiers))
             else:
                 fichiers = [os.path.join('pass-art', nom + '.webp'), os.path.join('pass-art', nom + '-p.webp')]

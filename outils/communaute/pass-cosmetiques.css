@@ -23,8 +23,10 @@
 .ps-tc.ps-tc2{background:#080706!important;border-radius:9px;padding:30px 26px 32px;gap:12px;overflow:hidden;isolation:isolate;color:#fff;color-scheme:dark}
 .ps-tc.ps-tc2::after{display:none}
 .ps-tc2>.ps-tc-art{position:absolute;left:0;right:0;top:0;aspect-ratio:16/9;max-height:64%;z-index:-1;background:var(--ps-bg,#101012);pointer-events:none}
+/* le voile (8 novembre 2026, les bannières refaites en scènes plein cadre) : un rien en haut pour « Saison 1 » et la marque, la scène
+   claire jusqu'à la moitié, puis un fondu franc sous l'avatar et le pseudo (posés plus bas : la scène se voit) */
 .ps-tc2>.ps-tc-art::after{content:'';position:absolute;inset:0;
-  background:linear-gradient(180deg,rgba(8,7,6,.62) 0%,rgba(8,7,6,.06) 22%,rgba(8,7,6,.2) 40%,rgba(8,7,6,.8) 64%,rgba(8,7,6,.95) 80%,#080706 100%)}
+  background:linear-gradient(180deg,rgba(8,7,6,.5) 0%,rgba(8,7,6,0) 16%,rgba(8,7,6,0) 48%,rgba(8,7,6,.58) 64%,rgba(8,7,6,.9) 79%,#080706 100%)}
 .ps-tc2>.ps-tc-fr{position:absolute;inset:0;z-index:3;pointer-events:none;border:22px solid transparent;border-image-slice:24;border-image-width:22px;border-image-repeat:round;border-image-outset:0}
 .ps-tc2>.ps-tc-gem,.ps-tc2>.ps-tc-pal{position:absolute;left:50%;z-index:4;pointer-events:none;transform:translateX(-50%);line-height:0}
 .ps-tc2>.ps-tc-gem{bottom:-1px;width:34px;height:16px}
@@ -33,7 +35,7 @@
 .ps-tc2>.ps-tc-sa{position:absolute;top:30px;left:30px;font:600 10.5px/1 Cinzel,Georgia,serif;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,243,212,.8)}
 html.v2 :is(.ps-tc2>.ps-tc-sa,#ap#ap#ap#ap#ap){font-family:Cinzel,Georgia,serif!important}
 .ps-tc2>.ps-tc-m{top:27px;right:30px;color:rgba(255,243,212,.72)}
-.ps-tc2>.ps-tc-h{margin-top:clamp(64px,25%,118px)}
+.ps-tc2>.ps-tc-h{margin-top:clamp(84px,33%,150px)}
 .ps-tc2 .ps-tc-av .cm-av{width:96px;height:96px;font-size:32px}
 .ps-tc2 .ps-tc-id{padding-top:22px}
 .ps-tc2 .ps-tc-k{border-top-color:rgba(255,243,212,.16)}

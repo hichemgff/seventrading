@@ -749,7 +749,7 @@ html.ps-ouv-on{overflow:hidden}
 /* ═══ LE PROFIL : le titre, la citation, la bannière, la carte ═══ */
 .cm-ig-titre{margin-bottom:6px}
 .cm-ig-cit{margin-top:8px;font-size:16px}
-html.v2 #view-commu .cm-ig-h.ps-ban{background:linear-gradient(180deg,rgba(0,0,0,.4),rgba(0,0,0,.66)),var(--ps-bg)!important}
+html.v2 #view-commu .cm-ig-h.ps-ban{background:linear-gradient(180deg,rgba(0,0,0,.4),rgba(0,0,0,.66)),var(--ps-bg-l,var(--ps-bg))!important}
 .cm-ig-h.ps-ban .ps-ban-x{opacity:.12}
 .cm-ig-carte{margin-bottom:26px}
 .cm-ig-carte .ps-tc{max-width:460px}

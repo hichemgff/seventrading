@@ -268,13 +268,13 @@
   {
    "musee": "The Metropolitan Museum of Art",
    "court": "The Met",
-   "numero": "47.100.4a, b",
-   "objet": 254590,
-   "titre_source": "Marble sarcophagus with the myth of Selene and Endymion",
-   "date_source": "early 3rd century CE",
+   "numero": "2019.167.2",
+   "objet": 439343,
+   "titre_source": "Copenhagen Harbor by Moonlight",
+   "date_source": "1846",
    "licence": "CC0 1.0 (Open Access, domaine public)",
-   "lien": "https://www.metmuseum.org/art/collection/search/254590",
-   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP142561.jpg",
+   "lien": "https://www.metmuseum.org/art/collection/search/439343",
+   "image": "https://images.metmuseum.org/CRDImages/ep/original/DP-17567-001.jpg",
    "id": "cos-b-nuit",
    "cartes": [
     "cos:b-nuit"
@@ -283,20 +283,20 @@
     "pass-art/cos-b-nuit.webp",
     "pass-art/cos-b-nuit-p.webp"
    ],
-   "titre": "Sarcophage de marbre : le mythe de Séléné et d’Endymion",
-   "date": "début du 3e siècle apr. J.-C.",
+   "titre": "Johan Christian Dahl : le port de Copenhague au clair de lune",
+   "date": "1846",
    "sujet": ""
   },
   {
    "musee": "The Metropolitan Museum of Art",
    "court": "The Met",
-   "numero": "66.245.10",
-   "objet": 325851,
-   "titre_source": "Cuneiform tablet: caravan account",
-   "date_source": "ca. 20th–19th century BCE",
+   "numero": "59.533.1671(29)",
+   "objet": 744543,
+   "titre_source": "Lloyd's Subscription Room",
+   "date_source": "1809",
    "licence": "CC0 1.0 (Open Access, domaine public)",
-   "lien": "https://www.metmuseum.org/art/collection/search/325851",
-   "image": "https://images.metmuseum.org/CRDImages/an/original/DP-13441-005.jpg",
+   "lien": "https://www.metmuseum.org/art/collection/search/744543",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP880684.jpg",
    "id": "cos-b-ardoise",
    "cartes": [
     "cos:b-ardoise"
@@ -305,20 +305,20 @@
     "pass-art/cos-b-ardoise.webp",
     "pass-art/cos-b-ardoise-p.webp"
    ],
-   "titre": "Tablette cunéiforme : le compte d’une caravane (comptoir marchand assyrien)",
-   "date": "vers 20e–19e siècle av. J.-C.",
+   "titre": "Rowlandson et Pugin : la salle des souscriptions du Lloyd’s (Microcosm of London)",
+   "date": "1809",
    "sujet": ""
   },
   {
-   "musee": "The Metropolitan Museum of Art",
-   "court": "The Met",
-   "numero": "1996.521a, b",
-   "objet": 256844,
-   "titre_source": "Terracotta larnax (chest-shaped coffin)",
-   "date_source": "mid-13th century BCE",
-   "licence": "CC0 1.0 (Open Access, domaine public)",
-   "lien": "https://www.metmuseum.org/art/collection/search/256844",
-   "image": "https://images.metmuseum.org/CRDImages/gr/original/DT4108.jpg",
+   "musee": "J. Paul Getty Museum (Wikimedia Commons)",
+   "court": "Getty",
+   "numero": "95.PB.7",
+   "titre_source": "Rembrandt Harmensz. van Rijn - The Abduction of Europa - Google Art Project.jpg",
+   "date_source": "1632",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Rembrandt_Harmensz._van_Rijn_-_The_Abduction_of_Europa_-_Google_Art_Project.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/Rembrandt_Harmensz._van_Rijn_-_The_Abduction_of_Europa_-_Google_Art_Project.jpg/1280px-Rembrandt_Harmensz._van_Rijn_-_The_Abduction_of_Europa_-_Google_Art_Project.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "Rembrandt",
    "id": "cos-b-sable",
    "cartes": [
     "cos:b-sable"
@@ -327,240 +327,20 @@
     "pass-art/cos-b-sable.webp",
     "pass-art/cos-b-sable-p.webp"
    ],
-   "titre": "Larnax minoen en terre cuite (coffre funéraire peint)",
-   "date": "milieu du 13e siècle av. J.-C.",
+   "titre": "Rembrandt : l’Enlèvement d’Europe",
+   "date": "1632",
    "sujet": ""
   },
   {
    "musee": "The Metropolitan Museum of Art",
    "court": "The Met",
-   "numero": "10.104",
-   "objet": 248205,
-   "titre_source": "Marble sarcophagus with the contest between the Muses and the Sirens",
-   "date_source": "3rd quarter of 3rd century CE",
+   "numero": "2023.674",
+   "objet": 891634,
+   "titre_source": "The Tower of Babel or Birs Nimrud Restored",
+   "date_source": "ca. 1885",
    "licence": "CC0 1.0 (Open Access, domaine public)",
-   "lien": "https://www.metmuseum.org/art/collection/search/248205",
-   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP138718.jpg",
-   "id": "cos-b-marbre",
-   "cartes": [
-    "cos:b-marbre"
-   ],
-   "fichiers": [
-    "pass-art/cos-b-marbre.webp",
-    "pass-art/cos-b-marbre-p.webp"
-   ],
-   "titre": "Sarcophage de marbre : le concours des Muses et des Sirènes",
-   "date": "troisième quart du 3e siècle apr. J.-C.",
-   "sujet": ""
-  },
-  {
-   "musee": "The Metropolitan Museum of Art",
-   "court": "The Met",
-   "numero": "34.11.2",
-   "objet": 253422,
-   "titre_source": "Terracotta krater",
-   "date_source": "ca. 775 BCE",
-   "licence": "CC0 1.0 (Open Access, domaine public)",
-   "lien": "https://www.metmuseum.org/art/collection/search/253422",
-   "image": "https://images.metmuseum.org/CRDImages/gr/original/krater001.jpg",
-   "id": "cos-b-aube",
-   "cartes": [
-    "cos:b-aube"
-   ],
-   "fichiers": [
-    "pass-art/cos-b-aube.webp",
-    "pass-art/cos-b-aube-p.webp"
-   ],
-   "titre": "Cratère attique d’époque géométrique : un navire et ses rameurs (photographie du décor)",
-   "date": "vers 775 av. J.-C.",
-   "sujet": ""
-  },
-  {
-   "musee": "The Metropolitan Museum of Art",
-   "court": "The Met",
-   "numero": "1993.11.2",
-   "objet": 256164,
-   "titre_source": "Marble lunette with Nereid riding Triton",
-   "date_source": "1st quarter of 2nd century CE",
-   "licence": "CC0 1.0 (Open Access, domaine public)",
-   "lien": "https://www.metmuseum.org/art/collection/search/256164",
-   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP-14287-113.jpg",
-   "id": "cos-b-egee",
-   "cartes": [
-    "cos:b-egee"
-   ],
-   "fichiers": [
-    "pass-art/cos-b-egee.webp",
-    "pass-art/cos-b-egee-p.webp"
-   ],
-   "titre": "Lunette de marbre : une Néréide chevauche un Triton",
-   "date": "premier quart du 2e siècle apr. J.-C.",
-   "sujet": ""
-  },
-  {
-   "musee": "The Metropolitan Museum of Art",
-   "court": "The Met",
-   "numero": "2014.96(12)",
-   "objet": 735626,
-   "titre_source": "Micrographic Design in the Shape of a Labyrinth",
-   "date_source": "early 17th century",
-   "licence": "CC0 1.0 (Open Access, domaine public)",
-   "lien": "https://www.metmuseum.org/art/collection/search/735626",
-   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP-12235-026.jpg",
-   "id": "cos-b-labyrinthe",
-   "cartes": [
-    "cos:b-labyrinthe"
-   ],
-   "fichiers": [
-    "pass-art/cos-b-labyrinthe.webp",
-    "pass-art/cos-b-labyrinthe-p.webp"
-   ],
-   "titre": "Dessin micrographique en forme de labyrinthe (anonyme)",
-   "date": "début du 17e siècle",
-   "sujet": ""
-  },
-  {
-   "musee": "The Metropolitan Museum of Art",
-   "court": "The Met",
-   "numero": "34.11.2",
-   "objet": 253422,
-   "titre_source": "Terracotta krater",
-   "date_source": "ca. 775 BCE",
-   "licence": "CC0 1.0 (Open Access, domaine public)",
-   "lien": "https://www.metmuseum.org/art/collection/search/253422",
-   "image": "https://images.metmuseum.org/CRDImages/gr/original/DT223240.jpg",
-   "id": "cos-b-meandre",
-   "cartes": [
-    "cos:b-meandre"
-   ],
-   "fichiers": [
-    "pass-art/cos-b-meandre.webp",
-    "pass-art/cos-b-meandre-p.webp"
-   ],
-   "titre": "Cratère attique d’époque géométrique : les méandres du col",
-   "date": "vers 775 av. J.-C.",
-   "sujet": ""
-  },
-  {
-   "musee": "The Metropolitan Museum of Art",
-   "court": "The Met",
-   "numero": "10.132.2",
-   "objet": 248266,
-   "titre_source": "Sardonyx cameo of Aurora driving her chariot",
-   "date_source": "1st century BCE–1st century CE",
-   "licence": "CC0 1.0 (Open Access, domaine public)",
-   "lien": "https://www.metmuseum.org/art/collection/search/248266",
-   "image": "https://images.metmuseum.org/CRDImages/gr/original/SF101322edited.jpg",
-   "id": "cos-b-aurore",
-   "cartes": [
-    "cos:b-aurore"
-   ],
-   "fichiers": [
-    "pass-art/cos-b-aurore.webp",
-    "pass-art/cos-b-aurore-p.webp"
-   ],
-   "titre": "Camée de sardonyx : l’Aurore mène son char",
-   "date": "1er siècle av. J.-C.–1er siècle apr. J.-C.",
-   "sujet": ""
-  },
-  {
-   "musee": "The Metropolitan Museum of Art",
-   "court": "The Met",
-   "numero": "74.51.2453",
-   "objet": 242006,
-   "titre_source": "Limestone sarcophagus: the Amathus sarcophagus",
-   "date_source": "2nd quarter of the 5th century BCE",
-   "licence": "CC0 1.0 (Open Access, domaine public)",
-   "lien": "https://www.metmuseum.org/art/collection/search/242006",
-   "image": "https://images.metmuseum.org/CRDImages/gr/original/DT257.jpg",
-   "id": "cos-b-pourpre",
-   "cartes": [
-    "cos:b-pourpre"
-   ],
-   "fichiers": [
-    "pass-art/cos-b-pourpre.webp",
-    "pass-art/cos-b-pourpre-p.webp"
-   ],
-   "titre": "Le sarcophage d’Amathonte (Chypre) : un cortège de chars",
-   "date": "deuxième quart du 5e siècle av. J.-C.",
-   "sujet": ""
-  },
-  {
-   "musee": "The Metropolitan Museum of Art",
-   "court": "The Met",
-   "numero": "06.1217.1",
-   "objet": 247590,
-   "titre_source": "Pediment-shaped gold diadem",
-   "date_source": "ca. 330–300 BCE",
-   "licence": "CC0 1.0 (Open Access, domaine public)",
-   "lien": "https://www.metmuseum.org/art/collection/search/247590",
-   "image": "https://images.metmuseum.org/CRDImages/gr/original/DT11661.jpg",
-   "id": "cos-b-or",
-   "cartes": [
-    "cos:b-or"
-   ],
-   "fichiers": [
-    "pass-art/cos-b-or.webp",
-    "pass-art/cos-b-or-p.webp"
-   ],
-   "titre": "Diadème d’or en forme de fronton",
-   "date": "vers 330–300 av. J.-C.",
-   "sujet": ""
-  },
-  {
-   "musee": "The Metropolitan Museum of Art",
-   "court": "The Met",
-   "numero": "47.11.5",
-   "objet": 254578,
-   "titre_source": "Terracotta amphora (jar)",
-   "date_source": "ca. 540–530 BCE",
-   "licence": "CC0 1.0 (Open Access, domaine public)",
-   "lien": "https://www.metmuseum.org/art/collection/search/254578",
-   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP116930.jpg",
-   "id": "cos-b-minotaure",
-   "cartes": [
-    "cos:b-minotaure"
-   ],
-   "fichiers": [
-    "pass-art/cos-b-minotaure.webp",
-    "pass-art/cos-b-minotaure-p.webp"
-   ],
-   "titre": "Amphore attique à figures noires, du peintre Taléidès : Thésée et le Minotaure",
-   "date": "vers 540–530 av. J.-C.",
-   "sujet": ""
-  },
-  {
-   "musee": "The Metropolitan Museum of Art",
-   "court": "The Met",
-   "numero": "2002.540.1",
-   "objet": 359180,
-   "titre_source": "Council of the Gods",
-   "date_source": "n.d.",
-   "licence": "CC0 1.0 (Open Access, domaine public)",
-   "lien": "https://www.metmuseum.org/art/collection/search/359180",
-   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP331998.jpg",
-   "id": "cos-b-olympe",
-   "cartes": [
-    "cos:b-olympe"
-   ],
-   "fichiers": [
-    "pass-art/cos-b-olympe.webp",
-    "pass-art/cos-b-olympe-p.webp"
-   ],
-   "titre": "Giacomo Zoboli : le Conseil des dieux (dessin)",
-   "date": "non daté (Giacomo Zoboli, 1681–1767)",
-   "sujet": ""
-  },
-  {
-   "musee": "The Metropolitan Museum of Art",
-   "court": "The Met",
-   "numero": "79.7.21",
-   "objet": 321543,
-   "titre_source": "Cuneiform tablet: account statement, Egibi archive",
-   "date_source": "ca. 6th century BCE",
-   "licence": "CC0 1.0 (Open Access, domaine public)",
-   "lien": "https://www.metmuseum.org/art/collection/search/321543",
-   "image": "https://images.metmuseum.org/CRDImages/an/original/DP-43982-001.jpg",
+   "lien": "https://www.metmuseum.org/art/collection/search/891634",
+   "image": "https://images.metmuseum.org/CRDImages/an/original/DP-33329-001.jpg",
    "id": "cos-b-egibi",
    "cartes": [
     "cos:b-egibi"
@@ -569,8 +349,8 @@
     "pass-art/cos-b-egibi.webp",
     "pass-art/cos-b-egibi-p.webp"
    ],
-   "titre": "Tablette cunéiforme : un relevé de compte des archives des Egibi, banquiers de Babylone",
-   "date": "vers 6e siècle av. J.-C.",
+   "titre": "William Simpson : la tour de Babel (Birs Nimrud) restituée",
+   "date": "vers 1885",
    "sujet": ""
   },
   {
@@ -591,20 +371,64 @@
     "pass-art/cos-b-poseidonia.webp",
     "pass-art/cos-b-poseidonia-p.webp"
    ],
-   "titre": "Piranèse : les colonnes d’un grand édifice de Paestum, l’antique Poséidonia (gravure)",
+   "titre": "Piranèse : les colonnes d’un grand temple de Paestum, l’antique Poséidonia (gravure)",
    "date": "vers 1748",
    "sujet": ""
   },
   {
    "musee": "The Metropolitan Museum of Art",
    "court": "The Met",
-   "numero": "47.11.5",
-   "objet": 254578,
-   "titre_source": "Terracotta amphora (jar)",
-   "date_source": "ca. 540–530 BCE",
+   "numero": "15.30.67",
+   "objet": 10482,
+   "titre_source": "The Parthenon",
+   "date_source": "1871",
    "licence": "CC0 1.0 (Open Access, domaine public)",
-   "lien": "https://www.metmuseum.org/art/collection/search/254578",
-   "image": "https://images.metmuseum.org/CRDImages/gr/original/GR191.jpg",
+   "lien": "https://www.metmuseum.org/art/collection/search/10482",
+   "image": "https://images.metmuseum.org/CRDImages/ad/original/DT1540.jpg",
+   "id": "cos-b-marbre",
+   "cartes": [
+    "cos:b-marbre"
+   ],
+   "fichiers": [
+    "pass-art/cos-b-marbre.webp",
+    "pass-art/cos-b-marbre-p.webp"
+   ],
+   "titre": "Frederic Edwin Church : le Parthénon",
+   "date": "1871",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "1975.280.2",
+   "objet": 437979,
+   "titre_source": "Ship by Moonlight",
+   "date_source": "",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/437979",
+   "image": "https://images.metmuseum.org/CRDImages/ep/original/DP-23290-001.jpg",
+   "id": "cos-b-aube",
+   "cartes": [
+    "cos:b-aube"
+   ],
+   "fichiers": [
+    "pass-art/cos-b-aube.webp",
+    "pass-art/cos-b-aube-p.webp"
+   ],
+   "titre": "Ivan Aïvazovski : un navire au clair de lune",
+   "date": "non daté (Ivan Aïvazovski, 1817–1900)",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "59.533.1671(19)",
+   "objet": 744545,
+   "titre_source": "Corn Exchange, Mark Lane",
+   "date_source": "September 1, 1808",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/744545",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP880685.jpg",
    "id": "cos-b-balance",
    "cartes": [
     "cos:b-balance"
@@ -613,86 +437,20 @@
     "pass-art/cos-b-balance.webp",
     "pass-art/cos-b-balance-p.webp"
    ],
-   "titre": "Amphore attique à figures noires, du peintre Taléidès : la pesée des marchandises",
-   "date": "vers 540–530 av. J.-C.",
+   "titre": "Rowlandson et Pugin : la Bourse aux grains de Mark Lane (Microcosm of London)",
+   "date": "1er septembre 1808",
    "sujet": ""
   },
   {
    "musee": "The Metropolitan Museum of Art",
    "court": "The Met",
-   "numero": "05.44.295",
-   "objet": 247140,
-   "titre_source": "Silver dekadrachm",
-   "date_source": "400–390 BCE",
+   "numero": "62.168",
+   "objet": 335650,
+   "titre_source": "Apollo Driving the Chariot of the Rising Sun",
+   "date_source": "1527–85",
    "licence": "CC0 1.0 (Open Access, domaine public)",
-   "lien": "https://www.metmuseum.org/art/collection/search/247140",
-   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP-18347-002.jpg",
-   "id": "cos-b-quadriges",
-   "cartes": [
-    "cos:b-quadriges"
-   ],
-   "fichiers": [
-    "pass-art/cos-b-quadriges.webp",
-    "pass-art/cos-b-quadriges-p.webp"
-   ],
-   "titre": "Décadrachme d’argent de Syracuse (revers) : un quadrige couronné par la Victoire",
-   "date": "400–390 av. J.-C.",
-   "sujet": ""
-  },
-  {
-   "musee": "The Metropolitan Museum of Art",
-   "court": "The Met",
-   "numero": "90.12a, b",
-   "objet": 245585,
-   "titre_source": "Marble sarcophagus with garlands and the myth of Theseus and Ariadne",
-   "date_source": "ca. 130–150 CE",
-   "licence": "CC0 1.0 (Open Access, domaine public)",
-   "lien": "https://www.metmuseum.org/art/collection/search/245585",
-   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP138720.jpg",
-   "id": "cos-b-ariane",
-   "cartes": [
-    "cos:b-ariane"
-   ],
-   "fichiers": [
-    "pass-art/cos-b-ariane.webp",
-    "pass-art/cos-b-ariane-p.webp"
-   ],
-   "titre": "Sarcophage de marbre aux guirlandes : le mythe de Thésée et d’Ariane",
-   "date": "vers 130–150 apr. J.-C.",
-   "sujet": ""
-  },
-  {
-   "musee": "The Metropolitan Museum of Art",
-   "court": "The Met",
-   "numero": "55.11.5",
-   "objet": 254819,
-   "titre_source": "Marble sarcophagus with the Triumph of Dionysos and the Seasons",
-   "date_source": "ca. 260–270 CE",
-   "licence": "CC0 1.0 (Open Access, domaine public)",
-   "lien": "https://www.metmuseum.org/art/collection/search/254819",
-   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP138717.jpg",
-   "id": "cos-b-dionysos",
-   "cartes": [
-    "cos:b-dionysos"
-   ],
-   "fichiers": [
-    "pass-art/cos-b-dionysos.webp",
-    "pass-art/cos-b-dionysos-p.webp"
-   ],
-   "titre": "Sarcophage de marbre : le triomphe de Dionysos et les Saisons",
-   "date": "vers 260–270 apr. J.-C.",
-   "sujet": ""
-  },
-  {
-   "musee": "The Metropolitan Museum of Art",
-   "court": "The Met",
-   "numero": "74.51.966",
-   "objet": 240554,
-   "titre_source": "Terracotta chariot krater",
-   "date_source": "ca. 1300–1230 BCE",
-   "licence": "CC0 1.0 (Open Access, domaine public)",
-   "lien": "https://www.metmuseum.org/art/collection/search/240554",
-   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP257901.jpg",
+   "lien": "https://www.metmuseum.org/art/collection/search/335650",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP808159.jpg",
    "id": "cos-b-char",
    "cartes": [
     "cos:b-char"
@@ -701,20 +459,152 @@
     "pass-art/cos-b-char.webp",
     "pass-art/cos-b-char-p.webp"
    ],
-   "titre": "Cratère mycénien en terre cuite : un char et ses chevaux",
-   "date": "vers 1300–1230 av. J.-C.",
+   "titre": "Luca Cambiaso : Apollon conduisant le char du soleil levant (dessin à la plume)",
+   "date": "Luca Cambiaso, 1527–1585",
    "sujet": ""
   },
   {
    "musee": "The Metropolitan Museum of Art",
    "court": "The Met",
-   "numero": "07.286.84",
-   "objet": 247964,
-   "titre_source": "Terracotta volute-krater (bowl for mixing wine and water)",
-   "date_source": "ca. 450 BCE",
+   "numero": "02.23",
+   "objet": 10480,
+   "titre_source": "The Aegean Sea",
+   "date_source": "ca. 1877",
    "licence": "CC0 1.0 (Open Access, domaine public)",
-   "lien": "https://www.metmuseum.org/art/collection/search/247964",
-   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP119137.jpg",
+   "lien": "https://www.metmuseum.org/art/collection/search/10480",
+   "image": "https://images.metmuseum.org/CRDImages/ad/original/ap02.23.jpg",
+   "id": "cos-b-egee",
+   "cartes": [
+    "cos:b-egee"
+   ],
+   "fichiers": [
+    "pass-art/cos-b-egee.webp",
+    "pass-art/cos-b-egee-p.webp"
+   ],
+   "titre": "Frederic Edwin Church : la mer Égée",
+   "date": "vers 1877",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "87.25",
+   "objet": 435702,
+   "titre_source": "The Horse Fair",
+   "date_source": "1852–55",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/435702",
+   "image": "https://images.metmuseum.org/CRDImages/ep/original/DP-23550-001.jpg",
+   "id": "cos-b-quadriges",
+   "cartes": [
+    "cos:b-quadriges"
+   ],
+   "fichiers": [
+    "pass-art/cos-b-quadriges.webp",
+    "pass-art/cos-b-quadriges-p.webp"
+   ],
+   "titre": "Rosa Bonheur : le Marché aux chevaux",
+   "date": "1852–55",
+   "sujet": ""
+  },
+  {
+   "musee": "Collection particulière (Wikimedia Commons)",
+   "court": "Wikimedia Commons",
+   "numero": "",
+   "titre_source": "Ariadne by John William Waterhouse (1898).jpg",
+   "date_source": "1898",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Ariadne_by_John_William_Waterhouse_(1898).jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Ariadne_by_John_William_Waterhouse_%281898%29.jpg/1280px-Ariadne_by_John_William_Waterhouse_%281898%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "John William Waterhouse",
+   "id": "cos-b-ariane",
+   "cartes": [
+    "cos:b-ariane"
+   ],
+   "fichiers": [
+    "pass-art/cos-b-ariane.webp",
+    "pass-art/cos-b-ariane-p.webp"
+   ],
+   "titre": "John William Waterhouse : Ariane",
+   "date": "1898",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "37.45.3(30)",
+   "objet": 362798,
+   "titre_source": "The Gothic Arch, from \"Carceri d'invenzione\" (Imaginary Prisons)",
+   "date_source": "ca. 1749–50",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/362798",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP828196.jpg",
+   "id": "cos-b-labyrinthe",
+   "cartes": [
+    "cos:b-labyrinthe"
+   ],
+   "fichiers": [
+    "pass-art/cos-b-labyrinthe.webp",
+    "pass-art/cos-b-labyrinthe-p.webp"
+   ],
+   "titre": "Piranèse : l’Arc gothique (Prisons imaginaires)",
+   "date": "vers 1749–50",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "08.228",
+   "objet": 10497,
+   "titre_source": "View from Mount Holyoke, Northampton, Massachusetts, after a Thunderstorm—The Oxbow",
+   "date_source": "1836",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/10497",
+   "image": "https://images.metmuseum.org/CRDImages/ad/original/DP-12550-001.jpg",
+   "id": "cos-b-meandre",
+   "cartes": [
+    "cos:b-meandre"
+   ],
+   "fichiers": [
+    "pass-art/cos-b-meandre.webp",
+    "pass-art/cos-b-meandre-p.webp"
+   ],
+   "titre": "Thomas Cole : vue du mont Holyoke après un orage, le méandre de l’Oxbow",
+   "date": "1836",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "43.118",
+   "objet": 436843,
+   "titre_source": "Apollo and Aurora",
+   "date_source": "1671",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/436843",
+   "image": "https://images.metmuseum.org/CRDImages/ep/original/DP145403.jpg",
+   "id": "cos-b-aurore",
+   "cartes": [
+    "cos:b-aurore"
+   ],
+   "fichiers": [
+    "pass-art/cos-b-aurore.webp",
+    "pass-art/cos-b-aurore-p.webp"
+   ],
+   "titre": "Gérard de Lairesse : Apollon et l’Aurore",
+   "date": "1671",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "1977.1.3",
+   "objet": 437790,
+   "titre_source": "Allegory of the Planets and Continents",
+   "date_source": "1752",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/437790",
+   "image": "https://images.metmuseum.org/CRDImages/ep/original/DP-14286-007.jpg",
    "id": "cos-b-attelage",
    "cartes": [
     "cos:b-attelage"
@@ -723,20 +613,20 @@
     "pass-art/cos-b-attelage.webp",
     "pass-art/cos-b-attelage-p.webp"
    ],
-   "titre": "Cratère à volutes attique à figures rouges, du peintre des Satyres laineux : un char et son attelage",
-   "date": "vers 450 av. J.-C.",
+   "titre": "Giambattista Tiepolo : allégorie des planètes et des continents (Apollon et les chevaux du soleil)",
+   "date": "1752",
    "sujet": ""
   },
   {
    "musee": "The Metropolitan Museum of Art",
    "court": "The Met",
-   "numero": "58.11.5",
-   "objet": 254978,
-   "titre_source": "Gold cross-strap diadem with a Herakles knot set with five garnets",
-   "date_source": "ca. 300–250 BCE",
+   "numero": "22.67.80",
+   "objet": 361891,
+   "titre_source": "Hercules and Antaeus",
+   "date_source": "ca. 1517–18",
    "licence": "CC0 1.0 (Open Access, domaine public)",
-   "lien": "https://www.metmuseum.org/art/collection/search/254978",
-   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP-14794-010.jpg",
+   "lien": "https://www.metmuseum.org/art/collection/search/361891",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP875775.jpg",
    "id": "cos-b-noeud",
    "cartes": [
     "cos:b-noeud"
@@ -745,20 +635,64 @@
     "pass-art/cos-b-noeud.webp",
     "pass-art/cos-b-noeud-p.webp"
    ],
-   "titre": "Diadème d’or à brides croisées et nœud d’Héraclès serti de grenats",
-   "date": "vers 300–250 av. J.-C.",
+   "titre": "Ugo da Carpi : Hercule et Antée (gravure en camaïeu)",
+   "date": "vers 1517–18",
    "sujet": ""
   },
   {
    "musee": "The Metropolitan Museum of Art",
    "court": "The Met",
-   "numero": "24.97.13",
-   "objet": 251474,
-   "titre_source": "Marble sarcophagus with the myth of Endymion",
-   "date_source": "mid-2nd century CE",
+   "numero": "55.119",
+   "objet": 435908,
+   "titre_source": "The Trojan Women Setting Fire to Their Fleet",
+   "date_source": "ca. 1643",
    "licence": "CC0 1.0 (Open Access, domaine public)",
-   "lien": "https://www.metmuseum.org/art/collection/search/251474",
-   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP-14287-044.jpg",
+   "lien": "https://www.metmuseum.org/art/collection/search/435908",
+   "image": "https://images.metmuseum.org/CRDImages/ep/original/DP226145.jpg",
+   "id": "cos-b-pourpre",
+   "cartes": [
+    "cos:b-pourpre"
+   ],
+   "fichiers": [
+    "pass-art/cos-b-pourpre.webp",
+    "pass-art/cos-b-pourpre-p.webp"
+   ],
+   "titre": "Claude Lorrain : les Troyennes incendiant leur flotte",
+   "date": "vers 1643",
+   "sujet": ""
+  },
+  {
+   "musee": "Alte Pinakothek, Munich (Wikimedia Commons)",
+   "court": "Alte Pinakothek",
+   "numero": "528",
+   "titre_source": "Midas und Bacchus, um 1624.jpg",
+   "date_source": "vers 1624–1630",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Midas_und_Bacchus,_um_1624.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Midas_und_Bacchus%2C_um_1624.jpg/1280px-Midas_und_Bacchus%2C_um_1624.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "Nicolas Poussin",
+   "id": "cos-b-or",
+   "cartes": [
+    "cos:b-or"
+   ],
+   "fichiers": [
+    "pass-art/cos-b-or.webp",
+    "pass-art/cos-b-or-p.webp"
+   ],
+   "titre": "Nicolas Poussin : Midas et Bacchus",
+   "date": "vers 1624–1630",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "2002.482.9",
+   "objet": 358992,
+   "titre_source": "A Griffin",
+   "date_source": "1662–63",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/358992",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP823908.jpg",
    "id": "cos-b-griffon",
    "cartes": [
     "cos:b-griffon"
@@ -767,8 +701,294 @@
     "pass-art/cos-b-griffon.webp",
     "pass-art/cos-b-griffon-p.webp"
    ],
-   "titre": "Sarcophage de marbre du mythe d’Endymion (un petit côté) : un griffon",
-   "date": "milieu du 2e siècle apr. J.-C.",
+   "titre": "Wenceslaus Hollar : un griffon (eau-forte)",
+   "date": "1662–63",
+   "sujet": ""
+  },
+  {
+   "musee": "Tate, Londres (Wikimedia Commons)",
+   "court": "Tate",
+   "numero": "N01847",
+   "titre_source": "George Frederic Watts - The Minotaur - Google Art Project.jpg",
+   "date_source": "1885",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:George_Frederic_Watts_-_The_Minotaur_-_Google_Art_Project.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/George_Frederic_Watts_-_The_Minotaur_-_Google_Art_Project.jpg/1280px-George_Frederic_Watts_-_The_Minotaur_-_Google_Art_Project.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "George Frederic Watts",
+   "id": "cos-b-minotaure",
+   "cartes": [
+    "cos:b-minotaure"
+   ],
+   "fichiers": [
+    "pass-art/cos-b-minotaure.webp",
+    "pass-art/cos-b-minotaure-p.webp"
+   ],
+   "titre": "George Frederic Watts : le Minotaure",
+   "date": "1885",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "1975.131.200",
+   "objet": 355546,
+   "titre_source": "Joshua Commanding the Sun to Stand Still Upon Gibeon (Joshua: 10: 12–14)",
+   "date_source": "ca. 1822",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/355546",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP821098.jpg",
+   "id": "cos-b-olympe",
+   "cartes": [
+    "cos:b-olympe"
+   ],
+   "fichiers": [
+    "pass-art/cos-b-olympe.webp",
+    "pass-art/cos-b-olympe-p.webp"
+   ],
+   "titre": "John Martin : Josué arrêtant le soleil sur Gabaon (dessin)",
+   "date": "vers 1822",
+   "sujet": ""
+  },
+  {
+   "musee": "National Gallery, Londres (Wikimedia Commons)",
+   "court": "National Gallery",
+   "numero": "NG35",
+   "titre_source": "Titian - Bacchus and Ariadne - Google Art Project.jpg",
+   "date_source": "1520–1523",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Titian_-_Bacchus_and_Ariadne_-_Google_Art_Project.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Titian_-_Bacchus_and_Ariadne_-_Google_Art_Project.jpg/1280px-Titian_-_Bacchus_and_Ariadne_-_Google_Art_Project.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "Titian",
+   "id": "cos-b-dionysos",
+   "cartes": [
+    "cos:b-dionysos"
+   ],
+   "fichiers": [
+    "pass-art/cos-b-dionysos.webp",
+    "pass-art/cos-b-dionysos-p.webp"
+   ],
+   "titre": "Titien : Bacchus et Ariane",
+   "date": "1520–1523",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "54.90.6",
+   "objet": 387627,
+   "titre_source": "Wall Street, New York",
+   "date_source": "1848",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/387627",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/190910.jpg",
+   "id": "cos-b-wallstreet",
+   "cartes": [
+    "cos:b-wallstreet"
+   ],
+   "fichiers": [
+    "pass-art/cos-b-wallstreet.webp",
+    "pass-art/cos-b-wallstreet-p.webp"
+   ],
+   "titre": "Wall Street, New York (dessin anonyme)",
+   "date": "1848",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "59.533.1671(16)",
+   "objet": 744370,
+   "titre_source": "The Long Room, Custom House",
+   "date_source": "July 1, 1808",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/744370",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP874000.jpg",
+   "id": "cos-b-douane",
+   "cartes": [
+    "cos:b-douane"
+   ],
+   "fichiers": [
+    "pass-art/cos-b-douane.webp",
+    "pass-art/cos-b-douane-p.webp"
+   ],
+   "titre": "Rowlandson et Pugin : la Long Room de la douane de Londres (Microcosm of London)",
+   "date": "1er juillet 1808",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "1979.488",
+   "objet": 12024,
+   "titre_source": "The Custom House at Greenock, Scotland",
+   "date_source": "1828",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/12024",
+   "image": "https://images.metmuseum.org/CRDImages/ad/original/DP115732.jpg",
+   "id": "cos-b-greenock",
+   "cartes": [
+    "cos:b-greenock"
+   ],
+   "fichiers": [
+    "pass-art/cos-b-greenock.webp",
+    "pass-art/cos-b-greenock-p.webp"
+   ],
+   "titre": "Robert Salmon : la douane de Greenock, en Écosse",
+   "date": "1828",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "29.102.128",
+   "objet": 361560,
+   "titre_source": "Royal Exchange",
+   "date_source": "1647",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/361560",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP823176.jpg",
+   "id": "cos-b-royal",
+   "cartes": [
+    "cos:b-royal"
+   ],
+   "fichiers": [
+    "pass-art/cos-b-royal.webp",
+    "pass-art/cos-b-royal-p.webp"
+   ],
+   "titre": "Wenceslaus Hollar : le Royal Exchange de Londres (eau-forte)",
+   "date": "1647",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "59.533.569",
+   "objet": 392948,
+   "titre_source": "The Great Hall, Bank of England",
+   "date_source": "February 1, 1808",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/392948",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP874006.jpg",
+   "id": "cos-b-banque",
+   "cartes": [
+    "cos:b-banque"
+   ],
+   "fichiers": [
+    "pass-art/cos-b-banque.webp",
+    "pass-art/cos-b-banque-p.webp"
+   ],
+   "titre": "Rowlandson et Pugin : le grand hall de la Banque d’Angleterre (Microcosm of London)",
+   "date": "1er février 1808",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "59.533.457",
+   "objet": 811056,
+   "titre_source": "The Bank",
+   "date_source": "January 1792",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/811056",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP884407.jpg",
+   "id": "cos-b-rotonde",
+   "cartes": [
+    "cos:b-rotonde"
+   ],
+   "fichiers": [
+    "pass-art/cos-b-rotonde.webp",
+    "pass-art/cos-b-rotonde-p.webp"
+   ],
+   "titre": "Thomas Rowlandson : « The Bank », la foule sous la rotonde de la Banque",
+   "date": "janvier 1792",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "1978.671.9.23",
+   "objet": 262465,
+   "titre_source": "La Bourse",
+   "date_source": "1850s–60s",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/262465",
+   "image": "https://images.metmuseum.org/CRDImages/ph/original/DP-43768-023.jpg",
+   "id": "cos-b-brongniart",
+   "cartes": [
+    "cos:b-brongniart"
+   ],
+   "fichiers": [
+    "pass-art/cos-b-brongniart.webp",
+    "pass-art/cos-b-brongniart-p.webp"
+   ],
+   "titre": "Édouard Baldus : la Bourse de Paris (photographie)",
+   "date": "années 1850–1860",
+   "sujet": ""
+  },
+  {
+   "musee": "Amsterdam Museum (Wikimedia Commons)",
+   "court": "Amsterdam Museum",
+   "numero": "SA 3025",
+   "titre_source": "SA 3025-De binnenplaats van de Beurs van Hendrick de Keyser.jpg",
+   "date_source": "vers 1670–1690",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:SA_3025-De_binnenplaats_van_de_Beurs_van_Hendrick_de_Keyser.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/SA_3025-De_binnenplaats_van_de_Beurs_van_Hendrick_de_Keyser.jpg/1280px-SA_3025-De_binnenplaats_van_de_Beurs_van_Hendrick_de_Keyser.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "Job Adriaenszoon Berckheyde",
+   "id": "cos-b-beurs",
+   "cartes": [
+    "cos:b-beurs"
+   ],
+   "fichiers": [
+    "pass-art/cos-b-beurs.webp",
+    "pass-art/cos-b-beurs-p.webp"
+   ],
+   "titre": "Job Berckheyde : la cour de la Bourse de Hendrick de Keyser, à Amsterdam",
+   "date": "vers 1670–1690",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "54.90.136",
+   "objet": 10353,
+   "titre_source": "Wall Street, Half Past Two, October 13, 1857",
+   "date_source": "1857",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/10353",
+   "image": "https://images.metmuseum.org/CRDImages/ad/original/ap54.90.136.jpg",
+   "id": "cos-b-panique",
+   "cartes": [
+    "cos:b-panique"
+   ],
+   "fichiers": [
+    "pass-art/cos-b-panique.webp",
+    "pass-art/cos-b-panique-p.webp"
+   ],
+   "titre": "James H. Cafferty : Wall Street, deux heures et demie, le 13 octobre 1857 (la panique)",
+   "date": "1857",
+   "sujet": ""
+  },
+  {
+   "musee": "Museum Boijmans Van Beuningen, Rotterdam (Wikimedia Commons)",
+   "court": "Boijmans",
+   "numero": "1043 (OK)",
+   "titre_source": "Berckheyde, Job Adriaensz.—Binnenplaats van de Oude Beurs te Amsterdam na 1668—c.1670—Museum Boijmans Van Beuningen—1043 (OK)—WD item Q19924911.jpg",
+   "date_source": "vers 1670",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Berckheyde,_Job_Adriaensz.%E2%80%94Binnenplaats_van_de_Oude_Beurs_te_Amsterdam_na_1668%E2%80%94c.1670%E2%80%94Museum_Boijmans_Van_Beuningen%E2%80%941043_(OK)%E2%80%94WD_item_Q19924911.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Berckheyde%2C_Job_Adriaensz.%E2%80%94Binnenplaats_van_de_Oude_Beurs_te_Amsterdam_na_1668%E2%80%94c.1670%E2%80%94Museum_Boijmans_Van_Beuningen%E2%80%941043_%28OK%29%E2%80%94WD_item_Q19924911.jpg/1280px-Berckheyde%2C_Job_Adriaensz.%E2%80%94Binnenplaats_van_de_Oude_Beurs_te_Amsterdam_na_1668%E2%80%94c.1670%E2%80%94Museum_Boijmans_Van_Beuningen%E2%80%941043_%28OK%29%E2%80%94WD_item_Q19924911.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "Job Adriaenszoon Berckheyde",
+   "id": "cos-b-oudebeurs",
+   "cartes": [
+    "cos:b-oudebeurs"
+   ],
+   "fichiers": [
+    "pass-art/cos-b-oudebeurs.webp",
+    "pass-art/cos-b-oudebeurs-p.webp"
+   ],
+   "titre": "Job Berckheyde : la cour de la Vieille Bourse d’Amsterdam",
+   "date": "vers 1670",
    "sujet": ""
   },
   {
