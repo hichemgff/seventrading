@@ -262,11 +262,11 @@ const panneauHist = async () => { await p.evaluate(() => openSettings()); await 
   const el = document.getElementById('tvx-pref'); if (!el) return {};
   const guides = [...el.querySelectorAll('.tvx-guide')].map(g => g.textContent);
   const lie = [...el.querySelectorAll('.tvx-lie')].find(l => /HIST-1/.test(l.textContent));
-  return { guide: guides.some(t => /HIST-1/.test(t) && /Rapports.*Performance/.test(t) && /Download CSV/.test(t)), importe: !!(lie && /✓ historique importé/.test(lie.textContent)) };
+  return { guide: guides.some(t => /HIST-1/.test(t) && /Rapports.*Performance/.test(t) && /Plage personnalisée/.test(t) && /Aller/.test(t) && /Télécharger le CSV/.test(t)), importe: !!(lie && /✓ historique importé/.test(lie.textContent)) };
 }); try { await p.evaluate(() => closeSettings()); } catch (e) {} await pause(150); return r; };
 // ── 11a. À la liaison, l'étape guidée (les trois clics) s'affiche pour ce compte ──
 let pg = await panneauHist();
-ok(pg.guide && !pg.importe, 'à la liaison, le panneau guide l’import : Rapports → Performance → Download CSV, pour HIST-1');
+ok(pg.guide && !pg.importe, 'à la liaison, le panneau guide l’import : Rapports → Performance → Plage personnalisée → Aller, pour HIST-1');
 // Un relevé pour un compte NON relié : rien, pas d'accusé (il attend dans l'extension).
 await ext('histo', { env: 'demo', compte: 'INCONNU-1', csv: CSVH, emp: 'eX', cle: 'demo|INCONNU-1' });
 await pause(300);
@@ -289,6 +289,273 @@ ok(pg.importe && !pg.guide, 'l’historique importé : le panneau dit « ✓ his
 await ext('histo', { env: 'demo', compte: 'HIST-1', csv: CSVH, emp: 'e2', cle: 'demo|HIST-1' });
 await pause(400);
 ok((await carnetH()).length === 3, 'le même relevé rejoué ne double rien');
+
+// ── 12. 0.6 : L'HISTORIQUE DU SOLDE — un compte qu'on relie arrive avec ses journées passées, sans rien ouvrir ──
+// (8 novembre 2026 : « quand une personne connecte un compte qui a déjà du PNL, ça importe ça de manière automatique »)
+const FN = await p.evaluate(() => {
+  const A = getUserData().accounts;
+  const nom = Object.keys(A).find(k => A[k].phase === 'funded' && (A[k].state || 'active') === 'active' && !A[k].tvx);
+  const pd = A[nom].funded;
+  // Une séance déjà là, saisie à la main : jamais touchée. Ni payout, ni relevé.
+  pd.days = [{ date: '2026-10-20', pl: 150, status: 'validated', validated: true, notes: 'à la main', sessions: [], score: 0, plages: [] }];
+  pd.retraits = []; pd.tv = { frais: 1.3, trades: [], fraisJour: {} };
+  A[nom].tvx = { env: 'demo', id: 66, nom: 'PA-66' };
+  return nom;
+});
+const U = (iso, hms) => Date.parse(iso + 'T' + (hms || '14:00:00') + 'Z');
+const tvxRep = n => p.evaluate(async n => { await tvxRepriseSolde(n); }, n);
+const CBL = [
+  { ts: U('2026-10-10'), td: '2026-10-10', t: 'TradePaired', v: 999, fp: 1 },        // avant l'ouverture du compte : pas compté
+  { ts: U('2026-10-15', '12:00:00'), td: '2026-10-15', t: 'Deposit', v: 50000, fp: 0 }, // l'ouverture
+  { ts: U('2026-10-16'), td: '2026-10-16', t: 'TradePaired', v: 300, fp: 1 },
+  { ts: U('2026-10-16', '14:00:01'), td: '2026-10-16', t: 'Commission', v: -4.5, fp: 1 },
+  { ts: U('2026-10-16', '15:10:00'), td: '2026-10-16', t: 'TradePaired', v: -100, fp: 1 },
+  { ts: U('2026-10-20'), td: '2026-10-20', t: 'TradePaired', v: 500, fp: 1 },          // le jour saisi à la main
+  { ts: U('2026-10-21'), td: '2026-10-21', t: 'Commission', v: -2, fp: 0 },            // des frais seuls : pas une séance
+  { ts: U('2026-10-22'), td: '2026-10-22', t: 'Withdrawal', v: -1000, fp: 0 },         // l'argent sorti : un payout ?
+  { ts: U('2026-10-23'), td: '2026-10-23', t: 'TradePaired', v: -80.25, fp: 1 },
+  { ts: U('2026-10-24'), td: '2026-10-24', t: 'Mystere', v: 10, fp: 0 },               // un genre inconnu : ignoré
+  { ts: T('13:40:00'), td: auj, t: 'TradePaired', v: 40, fp: 1 }                        // aujourd'hui : le direct le porte
+];
+const joursF = () => p.evaluate(n => (getUserData().accounts[n].funded.days || []).map(d => ({ date: String(d.date || '').slice(0, 10), pl: d.pl, st: d.status, notes: d.notes, tvs: d.tvs || null })), FN);
+// La lecture seule, sans rien écrire (tvxSoldeLire) : le départ, les journées, l'argent sorti.
+const lu = await p.evaluate(L => { const R = tvxSoldeLire(L, 'Europe/Paris', true); return { debut: R.debut, jours: R.jours, retraits: R.retraits }; }, CBL);
+ok(lu.debut === '2026-10-15' && !lu.jours['2026-10-10'], 'le départ : le dépôt d’ouverture, ce qui le précède n’est pas compté');
+ok(lu.jours['2026-10-16'] && lu.jours['2026-10-16'].v === 195.5 && lu.jours['2026-10-16'].n === 2 && lu.jours['2026-10-16'].f === -4.5, 'le P&L d’un jour : ses trades et ses frais (195,50 $, 2 trades)');
+ok(lu.jours['2026-10-21'] && lu.jours['2026-10-21'].n === 0 && !lu.jours['2026-10-24'], 'des frais seuls : un jour sans trade ; un genre inconnu n’est pas compté');
+ok(lu.retraits.length === 1 && lu.retraits[0].m === 1000 && lu.retraits[0].td === '2026-10-22', 'l’argent sorti d’un financé est lu (1 000 $ le 22 octobre)');
+// Le même historique pour un challenge : un ajustement est un reset, l'argent sorti n'est pas un payout.
+const luC = await p.evaluate(() => tvxSoldeLire([
+  { ts: Date.parse('2026-10-27T14:00:00Z'), t: 'TradePaired', v: 400, fp: 1 },
+  { ts: Date.parse('2026-10-28T09:00:00Z'), t: 'ManualAdjustment', v: -400, fp: 0 },
+  { ts: Date.parse('2026-10-29T14:00:00Z'), t: 'TradePaired', v: 120, fp: 1 },
+  { ts: Date.parse('2026-10-30T14:00:00Z'), t: 'Withdrawal', v: -50, fp: 0 }], 'Europe/Paris', false));
+ok(Object.keys(luC.jours).join() === '2026-10-29' && !luC.retraits.length, 'un challenge : le reset coupe l’historique d’avant, aucun payout proposé');
+// L'historique arrive de l'extension.
+await p.evaluate(() => { window.__page.length = 0; });
+await ext('cbl', { cle: 'demo|66', s: 200, liste: CBL, diag: { n: CBL.length, cles: ['delta'], types: ['Commission', 'Deposit', 'TradePaired', 'Withdrawal'] }, emp: 'c1' });
+await pause(700);
+let jf = await joursF();
+const j16 = jf.find(d => d.date === '2026-10-16'), j23 = jf.find(d => d.date === '2026-10-23'), j20 = jf.find(d => d.date === '2026-10-20');
+ok(jf.length === 3, 'deux séances reprises, une déjà là (' + jf.length + ' séances : ' + jf.map(d => d.date).join(', ') + ')');
+ok(j16 && j16.pl === 195.5 && j16.st === 'validated' && j16.tvs && j16.tvs.n === 2, 'le 16 octobre : +195,50 $, frais compris, marquée « reprise du solde »');
+ok(j23 && j23.pl === -80.25 && j23.st === 'failed', 'le 23 octobre : −80,25 $');
+ok(j20 && j20.pl === 150 && j20.notes === 'à la main' && !j20.tvs, 'la séance saisie à la main n’est pas touchée');
+ok(!jf.some(d => d.date === auj || d.date === '2026-10-21' || d.date === '2026-10-10'), 'ni aujourd’hui, ni un jour de frais seuls, ni l’avant de l’ouverture');
+ok(jf.map(d => d.date).join() === '2026-10-16,2026-10-20,2026-10-23', 'les séances sont rangées dans l’ordre des dates');
+const toastC = await p.evaluate(() => { const l = [...document.querySelectorAll('#tvx-banc .tvx-toast')]; return l.length ? l[l.length - 1].textContent : ''; });
+ok(/2 séances reprises de ton historique Tradovate/.test(toastC), 'une bulle l’annonce : ' + JSON.stringify(toastC.slice(0, 70)));
+ok((await pageMsgs()).some(m => m.type === 'cblAck' && m.cle === 'demo|66' && m.emp === 'c1'), 'l’historique est accusé (l’extension ne le redonne plus)');
+const prop = await p.evaluate(n => { const L = tvpEnAttente(n); const h = tvpBandeauHTML(n); return { L: L.map(r => ({ td: r.td, m: r.montant, h: r.h })), h }; }, FN);
+ok(prop.L.length === 1 && prop.L[0].m === 1000 && prop.L[0].td === '2026-10-22' && prop.L[0].h === 1, 'l’argent sorti devient une proposition de payout (1 000 $ le 22 octobre)');
+ok(/Dans l’historique de ton solde Tradovate/.test(prop.h) && !/NaN|undefined/.test(prop.h), 'le bandeau de la fiche la dit, sans solde d’avant ni d’après');
+// Le panneau : où en est l'historique, et le solde face à celui de Tradovate.
+const panneauF = async () => { await p.evaluate(() => openSettings()); await pause(400); const r = await p.evaluate(() => {
+  const el = document.getElementById('tvx-pref'); if (!el) return {};
+  const lie = [...el.querySelectorAll('.tvx-lie')].find(l => /PA-66/.test(l.textContent));
+  const guide = [...el.querySelectorAll('.tvx-guide')].find(g => /PA-66/.test(g.textContent));
+  return { lie: lie ? lie.textContent : '', guide: guide ? guide.textContent : '', ecart: lie ? !!lie.querySelector('.tvx-ecart') : false };
+}); try { await p.evaluate(() => closeSettings()); } catch (e) {} await pause(150); return r; };
+let pf = await panneauF();
+ok(/✓ 3 jours repris/.test(pf.lie) && /2 séances reprises de ton solde Tradovate, depuis le 16 octobre 2026 ; 1 déjà dans Minotor/.test(pf.lie), 'le panneau dit ce qui a été repris : ' + JSON.stringify(pf.lie.slice(0, 120)));
+ok(/Le détail de chaque trade \(facultatif\)/.test(pf.guide), 'l’étape guidée devient facultative : le détail des trades');
+// Le solde de Tradovate face à celui de Minotor.
+const soldeM = await p.evaluate(n => cptEtat(n, getUserData(), 'funded').solde, FN);
+await p.evaluate(a => { const x = getUserData().accounts[a.n].tvx; x.cb = { td: a.auj, amt: a.s, pnl: 0, ts: Date.now() }; }, { n: FN, auj, s: soldeM });
+pf = await panneauF();
+ok(/le même dans Minotor/.test(pf.lie) && !pf.ecart, 'le même solde des deux côtés : il le dit');
+await p.evaluate(a => { getUserData().accounts[a.n].tvx.cb.amt = a.s - 1000; }, { n: FN, s: soldeM });
+pf = await panneauF();
+ok(pf.ecart && /écart −\$1,000\.00/.test(pf.lie), 'un écart (le payout pas encore enregistré) se voit en orange : ' + JSON.stringify((pf.lie.match(/Solde.*$/) || [''])[0].slice(0, 90)));
+// Relu plus tard (une autre empreinte) : rien ne double, le panneau dit la même chose.
+await ext('cbl', { cle: 'demo|66', s: 200, liste: CBL, diag: { n: CBL.length }, emp: 'c2' });
+await pause(500);
+jf = await joursF();
+ok(jf.length === 3 && (await p.evaluate(n => tvpEnAttente(n).length, FN)) === 1, 'relu plus tard : aucune séance ni proposition en double');
+pf = await panneauF();
+ok(/2 séances reprises/.test(pf.lie), 'le panneau garde ce qui a été repris : ' + JSON.stringify(pf.lie.slice(0, 160)));
+// Le relevé Performance arrive ensuite : la séance reprise prend ses trades (et n'est plus une reprise).
+await ext('histo', { env: 'demo', compte: 'PA-66', csv: ['symbol,buyFillId,sellFillId,qty,buyPrice,sellPrice,pnl,boughtTimestamp,soldTimestamp',
+  'MNQZ6,701,702,1,21000,21050,100,10/16/2026 16:00:00,10/16/2026 16:05:00'].join('\r\n'), emp: 'p1', cle: 'demo|PA-66' });
+await pause(600);
+jf = await joursF();
+const j16b = jf.find(d => d.date === '2026-10-16');
+ok(jf.length === 3 && j16b && !j16b.tvs && j16b.pl !== 195.5, 'le relevé Performance réécrit la séance reprise d’après ses trades (' + (j16b && j16b.pl) + ')');
+// Un refus de Tradovate : dit dans le panneau, l'étape guidée reste.
+await p.evaluate(() => { const A = getUserData().accounts; const n = Object.keys(A).find(k => A[k].phase === 'challenge' && (A[k].state || 'active') === 'active' && !A[k].tvx); A[n].tvx = { env: 'demo', id: 67, nom: 'EVAL-67' }; window.__n67 = n; });
+await ext('cbl', { cle: 'demo|67', s: 404, liste: null, diag: { n: 0 }, emp: 'r1' });
+await pause(400);
+const pr = await (async () => { await p.evaluate(() => openSettings()); await pause(400); const r = await p.evaluate(() => {
+  const el = document.getElementById('tvx-pref'); const lie = el && [...el.querySelectorAll('.tvx-lie')].find(l => /EVAL-67/.test(l.textContent));
+  const guide = el && [...el.querySelectorAll('.tvx-guide')].find(g => /EVAL-67/.test(g.textContent));
+  return { lie: lie ? lie.textContent : '', guide: guide ? guide.textContent : '' }; }); try { await p.evaluate(() => closeSettings()); } catch (e) {} await pause(150); return r; })();
+ok(!/historique du solde/.test(pr.lie) && /Récupérer tout l’historique de ce compte/.test(pr.guide), 'un refus de Tradovate (une 0.6) : rien d’inutile dans le panneau, l’étape guidée reste');
+ok((await pageMsgs()).some(m => m.type === 'cblAck' && m.cle === 'demo|67'), '… et il est accusé (redemandé par l’extension après six heures)');
+
+// ── 12 bis. Le compte live de Take Profit Trader (8 novembre 2026, le vrai compte de l'utilisateur) : une seule ligne,
+// « NewSession », porte toute sa journée du vendredi ; et chez Tradovate son solde part de 0 $, pas de la taille du compte. ──
+const jsN = await p.evaluate(() => {
+  const R1 = tvxSoldeLire([{ ts: Date.parse('2026-11-06T22:00:00Z'), t: 'NewSession', v: 932.28, fp: 0 }], 'Europe/Paris', true);
+  const R2 = tvxSoldeLire([{ ts: Date.parse('2026-11-08T23:00:00Z'), t: 'NewSession', v: 50, fp: 0 }, { ts: Date.parse('2026-11-04T23:30:00Z'), t: 'NewSession', v: 0, fp: 0 }], 'Europe/Paris', true);
+  const R3 = tvxSoldeLire([{ ts: Date.parse('2026-11-05T15:00:00Z'), t: 'TradePaired', v: 100, fp: 1 }, { ts: Date.parse('2026-11-05T22:00:00Z'), t: 'NewSession', v: 100, fp: 0 }], 'Europe/Paris', true);
+  return { r1: R1.jours, r2: R2.jours, r3: R3.jours, s1: R1.somme };
+});
+ok(jsN.r1['2026-11-06'] && jsN.r1['2026-11-06'].v === 932.28 && jsN.r1['2026-11-06'].s === 1 && jsN.s1 === 932.28, 'une ligne « NewSession » du vendredi soir porte le P&L du vendredi (+932,28 $)');
+ok(Object.keys(jsN.r2).join() === '2026-11-06', 'une ligne de séance passée le dimanche soir revient au vendredi ; une ligne à 0 $ n’est pas une journée');
+ok(jsN.r3['2026-11-05'] && jsN.r3['2026-11-05'].v === 100, 'avec des trades dans l’historique, la ligne de séance ne les redouble pas');
+const LV = await p.evaluate(() => {
+  const A = getUserData().accounts;
+  const nom = Object.keys(A).find(k => A[k].phase === 'funded' && (A[k].state || 'active') === 'active' && !A[k].tvx);
+  const pd = A[nom].funded; pd.days = []; pd.retraits = []; pd.tv = { frais: 1.3, trades: [], fraisJour: {} };
+  A[nom].live = true; A[nom].size = 25000;
+  // Relié, son solde déjà lu : $932.28 (le live part de 0 $ chez Tradovate).
+  A[nom].tvx = { env: 'live', id: 2171512, nom: '2171512', cb: { td: '2026-11-09', amt: 932.28, pnl: 0, ts: Date.now() } };
+  return nom;
+});
+await ext('cbl', { cle: 'live|2171512', s: 200, liste: [{ ts: Date.parse('2026-11-06T22:00:00Z'), td: '2026-11-09', t: 'NewSession', v: 932.28, fp: 0 }], diag: { n: 1, cles: ['delta'], types: ['NewSession'] }, emp: 'tpt1' });
+await pause(600);
+const lv = await p.evaluate(n => { const a = getUserData().accounts[n]; return { days: a.funded.days.map(d => [String(d.date).slice(0, 10), d.pl, d.tvs]), cbl: a.tvx.cbl }; }, LV);
+ok(lv.days.length === 1 && lv.days[0][0] === '2026-11-06' && lv.days[0][1] === 932.28 && lv.days[0][2] && lv.days[0][2].s === 1, 'le compte live reçoit sa séance du vendredi 6 novembre : +932,28 $ (' + JSON.stringify(lv.days) + ')');
+ok(lv.cbl && lv.cbl.depart === 0 && lv.cbl.v === 2, 'son solde de départ chez Tradovate est lu : 0 $');
+const panneauLV = async () => { await p.evaluate(() => openSettings()); await pause(400); const r = await p.evaluate(() => {
+  const el = document.getElementById('tvx-pref'); const lie = el && [...el.querySelectorAll('.tvx-lie')].find(l => /2171512/.test(l.textContent));
+  return lie ? { t: lie.textContent, ecart: !!lie.querySelector('.tvx-ecart') } : { t: '' }; }); try { await p.evaluate(() => closeSettings()); } catch (e) {} await pause(150); return r; };
+let plv = await panneauLV();
+ok(/Gain \+\$932\.28 · le même dans Minotor/.test(plv.t) && !plv.ecart && !/24,067/.test(plv.t), 'le panneau compare les gains : « Gain +$932.28 · le même dans Minotor » (' + JSON.stringify((plv.t.match(/Gain.*?Minotor[^·]*/) || [''])[0]) + ')');
+// Rien de reconnu : le panneau montre ce que Tradovate a donné.
+await ext('cbl', { cle: 'live|2171512', s: 200, liste: [{ ts: Date.parse('2026-11-06T22:00:00Z'), t: 'Mystere', v: 12.5, fp: 0 }], diag: { n: 2, cles: ['amount', 'cashChangeType'], types: ['Mystere'] }, emp: 'tpt2' });
+await pause(500);
+plv = await panneauLV();
+ok(!/Mystere|Aucune journée/.test(plv.t) && (await p.evaluate(n => (getUserData().accounts[n].tvx.cbl.ex || [])[0], LV)).t === 'Mystere', 'rien de reconnu : gardé pour le diagnostic, rien d’inutile dans le panneau (0.8)');
+ok(!/Gain/.test(plv.t) && (await p.evaluate(n => getUserData().accounts[n].tvx.cbl.depart, LV)) === undefined, '… et sans rien de reconnu, pas de départ deviné ni de gain comparé');
+// La relecture : un historique lu par la version d'avant est redemandé à l'extension (sans rien redemander à Tradovate).
+await p.evaluate(n => { const x = getUserData().accounts[n].tvx; delete x.cbl.v; x.cbl.emp = 'vieux'; window.__page.length = 0; TVX.relu = {}; }, LV);
+await p.evaluate(() => window.postMessage({ source: 'minotor-tvx-ext', type: 'hello' }, location.origin));
+await pause(900);
+const pm = await pageMsgs();
+ok(pm.some(m => m.type === 'cblAck' && m.cle === 'live|2171512' && m.emp === 'relire-2') && pm.some(m => m.type === 'whois'), 'un historique lu par la version d’avant est redemandé à l’extension (accusé remplacé, puis un tirage)');
+await ext('cbl', { cle: 'live|2171512', s: 200, liste: [{ ts: Date.parse('2026-11-06T22:00:00Z'), t: 'NewSession', v: 932.28, fp: 0 }], diag: { n: 1 }, emp: 'vieux' });
+await pause(500);
+ok((await p.evaluate(n => getUserData().accounts[n].tvx.cbl.v, LV)) === 2 && (await pageMsgs()).some(m => m.type === 'cblAck' && m.emp === 'vieux'), '… relu avec la lecture d’aujourd’hui (même empreinte), puis accusé');
+
+// ── 12 ter. 0.7 : toutes les sources à la fois — les soldes jour par jour prennent le relais quand les mouvements du solde ne
+// disent rien ; le panneau dit ce que chaque source a donné ; des trades passés arrivés par leurs exécutions marquent l'historique. ──
+const sj = await p.evaluate(() => {
+  const A = tvxSoldesJours([{ td: '2026-11-09', amt: 932.28, pnl: 0 }, { td: '2026-11-06', amt: 0, pnl: 1027 }]);
+  const B = tvxSoldesJours([{ td: '2026-11-04', amt: 25000, pnl: 0 }, { td: '2026-11-05', amt: 25300, pnl: 310 }, { td: '2026-11-06', amt: 24800, pnl: 200 }]);
+  return { a: A.jours, ad: A.depart, am: A.mode, b: B.jours, bm: B.mode };
+});
+ok(sj.a['2026-11-06'] && sj.a['2026-11-06'].v === 932.28 && sj.a['2026-11-06'].f === -94.72 && sj.ad === 0 && sj.am === 'debut', 'les soldes jour par jour : le vendredi vaut l’écart du solde (+932,28 $, frais −94,72 $), départ 0 $');
+ok(sj.b['2026-11-05'] && sj.b['2026-11-05'].v === 300 && sj.b['2026-11-06'] && sj.b['2026-11-06'].v === 200, 'un retrait le même jour (le solde baisse de 500 $) laisse le P&L réalisé (+200 $)');
+const LV2 = await p.evaluate(n => { const a = getUserData().accounts[n]; a.funded.days = []; delete a.tvx.cbl; return n; }, LV);
+await ext('cbl', { cle: 'live|2171512', s: 200, liste: [{ ts: Date.parse('2026-11-08T23:00:00Z'), t: 'NewSession', v: 0, fp: 0 }], diag: { n: 1 },
+  cbh: [{ td: '2026-11-06', amt: 0, pnl: 1027 }, { td: '2026-11-09', amt: 932.28, pnl: 0 }],
+  src: { executions: { s: 200, n: 0 }, trades: { s: 404, n: 0 }, ordres: { s: 200, n: 3, de: '2026-11-06', a: '2026-11-06' }, soldes: { s: 200, n: 2, de: '2026-11-06', a: '2026-11-09' }, mouvements: { s: 200, n: 1, de: '2026-11-08', a: '2026-11-08' } }, emp: 'tpt3' });
+await pause(600);
+const lv2 = await p.evaluate(n => { const a = getUserData().accounts[n]; return { days: a.funded.days.map(d => [String(d.date).slice(0, 10), d.pl, d.tvs]), cbl: a.tvx.cbl }; }, LV2);
+ok(lv2.days.length === 1 && lv2.days[0][0] === '2026-11-06' && lv2.days[0][1] === 932.28 && lv2.days[0][2].c === 1 && lv2.cbl.par === 'soldes' && lv2.cbl.depart === 0, 'sans journée dans les mouvements, les soldes jour par jour donnent la séance du vendredi (+932,28 $)');
+plv = await panneauLV();
+ok(/1 séance reprise de tes soldes Tradovate jour par jour/.test(plv.t) && !/Tradovate a donné/.test(plv.t) && lv2.cbl.src && lv2.cbl.src.ordres.n === 3, 'le panneau dit la séance reprise ; ce que chaque source a donné reste gardé (diagnostic)');
+ok(/Gain \+\$932\.28 · le même dans Minotor/.test(plv.t), '… et le gain est le même des deux côtés');
+// Les trades passés sont arrivés par leurs exécutions : l'historique est marqué importé, l'étape guidée s'efface.
+await p.evaluate(n => { const a = getUserData().accounts[n]; delete a.tvx.histo; delete a.tvx.cbl; }, LV2);
+await ext('cbl', { cle: 'live|2171512', s: 200, liste: [], diag: { n: 0 }, src: { executions: { s: 200, n: 94, de: '2026-11-06', a: '2026-11-06' }, trades: { s: 200, n: 47, de: '2026-11-06', a: '2026-11-06' } }, emp: 'tpt4' });
+await pause(500);
+const h4 = await p.evaluate(n => getUserData().accounts[n].tvx.histo, LV2);
+plv = await panneauLV();
+ok(!!h4 && /✓ historique importé/.test(plv.t), 'des trades passés arrivés par leurs exécutions : « ✓ historique importé » (' + JSON.stringify(plv.t.slice(0, 120)) + ')');
+
+// ── 13. 0.8 : le relevé vu par « Aller » (le geste de l'utilisateur, 8 novembre 2026 : « aller dans Rapports, choisir la
+// date ou une plage personnalisée et cliquer sur Aller ») — sans identifiants d'exécution : il ne remplit que les journées vides. ──
+await p.evaluate(n => { const a = getUserData().accounts[n]; a.funded.days = []; delete a.tvx.histo; delete a.tvx.cbl;
+  a.funded.tv = { frais: 1.3, fraisJour: {}, trades: [{ id: '9-10', sym: 'MNQZ6', qty: 1, sens: 'L', ent: 27000, sor: 27010, brut: 20, date: '2026-11-05', t0: '15:31:00', t1: '15:33:00', sec: 120, o: 'x' }] }; }, LV);
+const VUE = ['symbol,qty,buyPrice,sellPrice,pnl,boughtTimestamp,soldTimestamp,buyFillId,sellFillId',
+  '"MNQZ6","1","27000.00","27050.00","$100.00","11/05/2026 16:00:00","11/05/2026 16:02:00","v1","w1"',
+  '"MNQZ6","1","27132.50","27145.50","$26.00","11/06/2026 15:32:33","11/06/2026 15:33:10","v2","w2"',
+  '"MNQZ6","1","27132.50","27145.50","$26.00","11/06/2026 15:32:33","11/06/2026 15:33:10","v3","w3"',
+  '"MNQZ6","1","27100.00","27082.50","$(35.00)","11/06/2026 15:34:28","11/06/2026 15:35:13","v4","w4"'].join('\n');
+await p.evaluate(() => { window.__page.length = 0; });
+await ext('histo', { env: 'live', compte: '2171512', csv: VUE, vue: 1, emp: 'vue1', cle: 'live|2171512' });
+await pause(700);
+const vu13 = await p.evaluate(n => { const a = getUserData().accounts[n]; return { tr: a.funded.tv.trades.map(t => [t.date, t.brut, t.o, t.id]), days: a.funded.days.map(d => [String(d.date).slice(0, 10), d.pl]), histo: a.tvx.histo }; }, LV);
+const t06 = vu13.tr.filter(t => t[0] === '2026-11-06');
+ok(t06.length === 3 && t06.filter(t => t[1] === 26).length === 2 && t06.some(t => t[1] === -35) && t06.every(t => t[2] === 'h'), 'la vue « Aller » range le vendredi : 3 trades, les deux identiques gardés, la perte lue « $(35.00) » (' + JSON.stringify(t06) + ')');
+ok(vu13.tr.filter(t => t[0] === '2026-11-05').length === 1, 'une journée qui a déjà ses trades (le direct) n’est pas touchée');
+ok(vu13.days.some(d => d[0] === '2026-11-06') && !!vu13.histo, 'la séance du vendredi est créée, l’historique marqué importé');
+ok((await pageMsgs()).some(m => m.type === 'histoAck' && m.emp === 'vue1'), 'le relevé est accusé');
+await ext('histo', { env: 'live', compte: '2171512', csv: VUE, vue: 1, emp: 'vue2', cle: 'live|2171512' });
+await pause(500);
+ok((await p.evaluate(n => getUserData().accounts[n].funded.tv.trades.length, LV)) === 4, 'le même relevé rouvert ne double rien');
+
+// ── 14. 0.9 : la reprise du solde (le gain manquant, tout de suite), les frais réels du relevé, et le relevé que l'extension
+// ouvre seule (8 novembre 2026 : « que ça l'importe automatiquement » ; « le total n'est pas bon… il faut récupérer le montant ici »). ──
+const prep14 = () => p.evaluate(n => { const a = getUserData().accounts[n]; a.funded.days = []; a.funded.retraits = []; a.funded.tv = { frais: 1.3, trades: [], fraisJour: {} };
+  a.tvx = { env: 'live', id: 2171512, nom: '2171512', cb: { td: '2026-11-09', amt: 932.28, pnl: 0, ts: Date.now() } }; window.__page.length = 0; }, LV);
+await prep14();
+// Le jour attendu : le dernier jour de semaine passé (le compte n'a aucune séance).
+const J14 = await p.evaluate(() => { const j = new Date(todayISO() + 'T12:00:00Z'); do { j.setUTCDate(j.getUTCDate() - 1); } while (j.getUTCDay() === 0 || j.getUTCDay() === 6); return j.toISOString().slice(0, 10); });
+const soldes14 = (pnl, amt) => ext('soldes', { soldes: { 'live|2171512': [{ cid: 2171512, td: '2026-11-09', pnl, amt, ts: Date.now() }] } });
+await soldes14(50, 932.28);
+await pause(500);
+ok((await p.evaluate(n => getUserData().accounts[n].funded.days.length, LV)) === 0, 'une séance en cours (du P&L réalisé aujourd’hui) : la reprise attend qu’elle soit close');
+await soldes14(0, 932.28);
+await pause(600);
+const r14 = await p.evaluate(n => { const a = getUserData().accounts[n]; return { days: a.funded.days.map(d => [String(d.date).slice(0, 10), d.pl, d.tvs]), rep: a.tvx.rep }; }, LV);
+ok(r14.days.length === 1 && r14.days[0][0] === J14 && r14.days[0][1] === 932.28 && r14.days[0][2] && r14.days[0][2].r === 1 && r14.rep && r14.rep.d === J14, 'la reprise du solde : +932,28 $ au dernier jour de semaine passé (' + JSON.stringify(r14.days) + ')');
+const toast14 = await p.evaluate(() => { const l = [...document.querySelectorAll('#tvx-banc .tvx-toast')]; return l.length ? l[l.length - 1].textContent : ''; });
+ok(/Reprise du solde Tradovate : \+\$932\.28/.test(toast14), 'une bulle l’annonce : ' + JSON.stringify(toast14.slice(0, 70)));
+await soldes14(0, 1200);
+await pause(400);
+ok((await p.evaluate(n => getUserData().accounts[n].funded.days.length, LV)) === 1, 'une seule reprise par compte');
+let plv14 = await panneauLV();
+ok(/Reprise du solde Tradovate : \+\$932\.28 au /.test(plv14.t), 'le panneau dit la reprise');
+// Minotor dit à l'extension quel relevé ouvrir (un compte sans historique), et le panneau dit où elle en est.
+await p.evaluate(() => { window.__page.length = 0; window.postMessage({ source: 'minotor-tvx-ext', type: 'hello' }, location.origin); });
+await pause(400);
+const rd14 = (await pageMsgs()).filter(m => m.type === 'ready').pop();
+ok(rd14 && Array.isArray(rd14.releves) && rd14.releves.includes('live|2171512'), '« ready » donne à l’extension les comptes dont elle ouvre le relevé : ' + JSON.stringify(rd14 && rd14.releves));
+await ext('auto', { auto: { 'live|2171512': { at: Date.now(), etat: 'bouton', n: 1 } } });
+await pause(300);
+plv14 = await panneauLV();
+ok(/ne trouve pas le bouton Rapports/.test(plv14.t), 'le panneau dit où en est le relevé ouvert seul (le bouton introuvable)');
+// Le relevé arrive (vue « Aller », avec son bloc ALL TRADES) : la reprise devient les vrais trades, avec les frais réels.
+const md = iso => iso.slice(5, 7) + '/' + iso.slice(8, 10) + '/' + iso.slice(0, 4);
+const VUE14 = ['symbol,qty,buyPrice,sellPrice,pnl,boughtTimestamp,soldTimestamp,buyFillId,sellFillId',
+  '"MNQZ6","1","27132.50","27145.50","$26.00","' + md(J14) + ' 15:32:33","' + md(J14) + ' 15:33:10","v1","w1"',
+  '"MNQZ6","1","27132.50","27145.50","$26.00","' + md(J14) + ' 15:32:33","' + md(J14) + ' 15:33:10","v2","w2"',
+  '"MNQZ6","1","27100.00","27082.50","$(35.00)","' + md(J14) + ' 15:34:28","' + md(J14) + ' 15:35:13","v3","w3"'].join('\n');
+await ext('histo', { env: 'live', compte: '2171512', csv: VUE14, vue: 1, res: { frais: 4.5, contrats: 6, brut: 17, net: 12.5 }, emp: 'r14', cle: 'live|2171512' });
+await pause(700);
+const f14 = await p.evaluate(a => { const x = getUserData().accounts[a.n]; const d = x.funded.days.find(d => String(d.date).slice(0, 10) === a.j); return { pl: d && d.pl, tvs: d && d.tvs, fj: x.funded.tv.fraisJour[a.j], hfr: x.tvx.hfr, histo: x.tvx.histo, n: x.funded.days.length }; }, { n: LV, j: J14 });
+ok(f14.n === 1 && f14.pl === 12.5 && !f14.tvs && f14.fj === 4.5 && f14.hfr === 1 && !!f14.histo, 'le relevé remplace la reprise par ses trades, avec les frais réels de Tradovate : 17 − 4,50 = +12,50 $ (' + JSON.stringify(f14) + ')');
+await p.evaluate(() => { window.__page.length = 0; window.postMessage({ source: 'minotor-tvx-ext', type: 'hello' }, location.origin); });
+await pause(400);
+const rd14b = (await pageMsgs()).filter(m => m.type === 'ready').pop();
+ok(rd14b && !rd14b.releves.includes('live|2171512'), 'l’historique et ses frais réels sont là : l’extension n’ouvre plus ce relevé');
+// Des trades de la vue « Aller » d'avant la 0.9 (sans frais réels) : rouvert pour ses frais, qui s'appliquent aux trades déjà là.
+await p.evaluate(n => { const x = getUserData().accounts[n]; delete x.tvx.hfr; x.funded.tv.fraisJour = {}; }, LV);
+await p.evaluate(() => { window.__page.length = 0; window.postMessage({ source: 'minotor-tvx-ext', type: 'hello' }, location.origin); });
+await pause(400);
+ok(((await pageMsgs()).filter(m => m.type === 'ready').pop() || { releves: [] }).releves.includes('live|2171512'), 'des trades lus sur la vue « Aller » sans leurs frais réels : l’extension rouvrira ce relevé');
+await ext('histo', { env: 'live', compte: '2171512', csv: VUE14, vue: 1, res: { frais: 4.5, contrats: 6, brut: 17, net: 12.5 }, emp: 'r14b', cle: 'live|2171512' });
+await pause(600);
+const f14b = await p.evaluate(a => { const x = getUserData().accounts[a.n]; return { pl: x.funded.days.find(d => String(d.date).slice(0, 10) === a.j).pl, n: x.funded.tv.trades.length, hfr: x.tvx.hfr }; }, { n: LV, j: J14 });
+ok(f14b.pl === 12.5 && f14b.n === 3 && f14b.hfr === 1, '… et ses frais réels s’appliquent aux trades déjà là, sans les doubler (' + JSON.stringify(f14b) + ')');
+// Une reprise datée d'un jour sans trade dans le relevé s'en va quand le relevé arrive.
+await prep14();
+await soldes14(0, 932.28);
+await pause(600);
+const J14m = await p.evaluate(j => { const d = new Date(j + 'T12:00:00Z'); do { d.setUTCDate(d.getUTCDate() - 1); } while (d.getUTCDay() === 0 || d.getUTCDay() === 6); return d.toISOString().slice(0, 10); }, J14);
+await ext('histo', { env: 'live', compte: '2171512', csv: VUE14.split(md(J14)).join(md(J14m)), vue: 1, res: { frais: 4.5, contrats: 6 }, emp: 'r14c', cle: 'live|2171512' });
+await pause(700);
+const g14 = await p.evaluate(n => getUserData().accounts[n].funded.days.map(d => [String(d.date).slice(0, 10), d.pl, d.tvs || null]), LV);
+ok(g14.length === 1 && g14[0][0] === J14m && g14[0][1] === 12.5, 'une reprise restée sans trade s’en va quand le relevé arrive (' + JSON.stringify(g14) + ')');
+// Un financé dont le solde est sous Minotor : jamais écrit en perte (peut-être un payout pas encore enregistré).
+const neg14 = await p.evaluate(n => { const a = getUserData().accounts[n]; delete a.tvx.histo; delete a.tvx.rep; delete a.tvx.cbl;
+  const E = cptEtat(n, getUserData(), 'funded'); a.tvx.cb = { td: '2026-11-09', amt: E.solde - 500, pnl: 0, ts: Date.now() }; return { n: a.funded.days.length }; }, FN);
+await tvxRep(FN);
+const neg14b = await p.evaluate(n => { const a = getUserData().accounts[n]; return { n: a.funded.days.length, rep: a.tvx.rep }; }, FN);
+ok(neg14b.n === neg14.n && neg14b.rep && neg14b.rep.non === 1, 'un financé dont le solde est sous Minotor : pas de perte écrite, le panneau le dira');
 
 ok(errs.length === 0, 'aucune erreur de page' + (errs.length ? ' — ' + errs.slice(0, 3).join(' | ') : ''));
 await fin();

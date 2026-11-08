@@ -295,113 +295,68 @@ comptabilité, le cycle du compte et le certificat sont prêts. » Injecté apr�
   (et pas d'un frais), et ce que `realizedPnL` compte des commissions.
 - Test : `tvpayout.mjs` (1440 900, 390 844) ; de bout en bout avec la vraie extension dans `tvxe2e.mjs`.
 
-### L'horloge de ta position (`outils/trading/horloge.js` + `horloge.css`, préfixe `mth`, état `MTH` ; extension 0.5)
+### L'historique d'un compte dès qu'on le relie (extension 0.6, 8 novembre 2026)
 
-Une des idées de la synchro choisies par l'utilisateur (18 octobre 2026) : « Dès que tu entres, un anneau se remplit avec le
-temps passé en position, posé sur tes propres durées : « En position depuis 6 min · tes gagnants durent 2 min, tes perdants
-9 min » ». Injecté avec le Mode Trading, après `news.*`.
-- **Où** : dans le Mode Trading seulement (`mtOuvrir` / `mtFermer` enveloppés ; une seconde, `mthTic` ; `jd-tvx-positions`
-  redessine), **un îlot en bas à gauche de la salle** (`#mt-hor`, z-index 28 : sous les bulles, les titres en grand, la pause,
-  le compte à rebours et l'explication d'une news ; au téléphone, sur toute la largeur en bas, les bulles de l'assistant
-  au-dessus de lui ; entre 861 et 999 px aussi), le verre épais d'Apple ; **il ne prend pas la souris** (les blocs dessous
-  restent cliquables), sauf « +N » et « ×N comptes » qui ont leur bulle ; la salle garde de la place en bas (`html.mth-on`).
-  Une salle redessinée (un autre format) le retrouve à la seconde suivante.
-- **Ce qu'il dit** : l'anneau d'Activité (piste `#3A3A3C`, arc plein au gris d'Apple, départ à midi) et le temps au centre
-  (« 2:17 ») ; « En position depuis 2 min » ; la position (« Long 2 MNQ à 21,034.25 », le contrat par sa racine `sgRacine`) et
-  le compte (`nomDe`) ; **tes durées** (`mthDurees` : la médiane de tes trades gagnants et celle de tes perdants, nets du barème,
-  sur les 100 derniers trades du compte, cinq de chaque au moins ; sinon sur tous tes comptes, « (tous tes comptes) » ; sinon
-  « Pas encore assez de trades pour tes durées » et un tour de 10 min). **L'anneau** fait le tour en la plus longue des deux
-  durées ; un cran marque la plus courte. Quand tes perdants durent plus que tes gagnants : au-delà de tes gagnants, « Au-delà de
-  tes gagnants » et l'anneau à **l'ambre des alertes de la salle** (`#F5A524` : un avertissement, jamais le rouge d'une perte —
-  c'est du temps, pas de l'argent), puis « Au-delà de tes perdants » (l'anneau plein) ; des gagnants plus longs : « Au-delà de ta
-  durée habituelle », sans ambre. Une position d'un autre jour : « En position depuis un autre jour », l'anneau vide.
-- **Plusieurs positions** : une même position copiée sur les comptes d'un groupe (même contrat, même sens, ouverte à dix
-  secondes près, `mthPositions`) n'en fait qu'une, « ×3 comptes » (bulle : les comptes) ; la plus ancienne en tête, « +N » pour
-  les autres (bulle : chacune).
-- **Un lecteur d'écran** l'entend par la région polie de la salle (`mtVif`) : la position quand elle change, l'état quand il
-  change (« Au-delà de tes gagnants : 2 min en position »), « Plus de position ouverte » — jamais le temps à chaque seconde.
-- Rien sans position, ni quand l'onglet Tradovate se tait (2 min 30), ni la synchro en pause. Mouvement réduit : ni arrivée
-  animée, ni transition de l'anneau.
-- Test : `mthorloge.mjs` (1440 900, 390 844 ; l'horloge de Playwright fait passer le temps) ; de bout en bout avec la vraie
-  extension dans `tvxe2e.mjs`.
-
-### Ta voix au moment du trade (`outils/trading/voix.js` + `voix.css`, préfixe `mtv`, état `MTV`)
-
-Le bonus du débrief qui s'écrit tout seul (même liste d'idées, 18 octobre 2026) : « un bouton dans le Mode Trading pour dire
-cinq secondes au moment d'un trade : au replay, ta voix est posée à l'instant exact ». Injecté après `horloge.*`.
-- **« Dire »** dans la barre du Mode Trading (`mtvBouton`, `mtBarre` enveloppé ; juste avant « Pause », le symbole du micro —
-  `MT_ICO.micro` —, l'icône seule sous 1 180 px ; enfoncé pendant l'enregistrement) : **cinq secondes** (`MTV_MS`) de ta voix.
-  **L'instant gardé est celui du clic** (`ts`, le moment du trade), même si le navigateur demande d'abord le micro. **La
-  plaque** sous la barre (`#mt-voix`, z-index 31, le verre épais d'Apple) : l'anneau qui se remplit en cinq secondes autour du
-  point d'enregistrement, le compte à rebours, le niveau de la voix en barres pleines grises, **ce que tu dis écrit en direct**
-  (la retranscription de `vocal.js`, `vxSRDemarrer`), « Posée à 15:42:10 · Apex 50K » ; « Terminer » plus tôt (capsule teintée
-  d'or), « Annuler » ; **Échap** annule (le Mode Trading reste ouvert : `mtClavier` enveloppé). Ouvrir la salle range une bulle
-  de la cloche arrivée juste avant (elle reste dans la cloche).
-- **Sur quel compte** (`mtvCible`) : ceux de ta position ouverte (la synchro, `mthPositions` de l'horloge : une position
-  copiée sur un groupe = tous ses comptes), ou de la dernière vue il y a moins de trois minutes (une voix dite juste après la
-  sortie) ; sinon ton seul compte en séance ; sinon **« Sur quel compte ? »** dans la plaque (`mtvChoix` : tes groupes linkés
-  — un choix pour tout le groupe — puis tes autres comptes en séance ; le focus sur le premier ; « Ne pas garder », Échap).
-- **Gardée** (`mtvGarder`) : le son dans la réserve du coffre-fort (`vaultPut`) ; sa fiche dans **la séance du jour** de
-  chaque compte (`d.vocaux`, la forme de `vocal.js` plus `ts` — l'instant exact, en ms —, `mt: 1` et `txt` — ce que tu as dit ;
-  la séance est créée à sa date si elle n'existe pas encore, à sa place dans l'ordre : les trades de la synchro la rempliront) ;
-  ce que tu as dit dans ses notes (« 15:42:10 · Je rentre long sur la cassure. ») ; la copie dans Firestore (`vxEnvoyer`).
-  Elle apparaît dans la liste des vocaux de la séance (le lecteur maison de `vocal.js`).
-- **Sur le graphique de la séance** (`sgMonter` enveloppé ; `sgGraphes[cle]` garde maintenant aussi `prim`, `off`, `pas`,
-  `barres` et `T`) : **un repère au micro à l'instant exact** de chaque voix du Mode Trading (`mtvPoser` / `mtvPlacer` :
-  l'abscisse calculée comme celle des trades, la bougie puis sa fraction, `mtvX` ; un bouton rond gris en haut du graphique et
-  un filet gris plein jusqu'en bas ; suivi au défilement et au zoom, `subscribeVisibleLogicalRangeChange`, et au
-  redimensionnement) ; un clic **l'écoute** (`mtvEcouter` → `vxJouer`, le repère s'allume tant qu'elle parle). **« Rejouer avec
-  ta voix »** au pied du graphique (`mtvRejouer`) : la séance se rejoue (6 s de marché toutes les 100 ms, `MTV_PAS` /
-  `MTV_TIC` : les bougies et les trades à mesure, `prim.rejeu`, le cadrage gardé), et **à l'instant d'une voix, elle s'arrête,
-  ta voix se fait entendre, puis elle reprend** ; à la fin, toute la séance revient ; un second clic la met en pause
-  (« Reprendre »). Une autre unité de temps refait le graphique et ses repères.
-- Test : `mtvoix.mjs` (1440 900, 390 844 ; micro et retranscription simulés, bougies simulées).
-
-### En direct dans la Communauté (`outils/communaute/direct.js` + `direct.css`, préfixe `cml`, état `CML`)
-
-Une des idées de la synchro choisies par l'utilisateur (18 octobre 2026) : « Quand tu trades, un anneau « En direct » entoure ta
-photo, comme sur Instagram. Tes abonnés voient tes trades apparaître sur les bougies avec quelques minutes de différé, pour que
-personne ne te copie en temps réel. Le net n'apparaît que si tu le choisis, et tout reste au choix du trader. » Injecté après
-`explorer.*` (styles avant `responsive.css`). **À l'écran, ce retard s'appelle « décalage »** (demande de l'utilisateur, 29 octobre
-2026 : « enlève la mention différé de partout sur le site ») : « avec 5 minutes de décalage », le réglage « Décalage », « Décalé de
-5 min », « à plat, avec le décalage » ; la note garde « le différé » pour la mécanique (`del`).
-- **Au choix du trader** (Communauté → Mon profil → Modifier le profil → Confidentialité, sous « Ma story » : `cmlReglagesHTML`,
-  lu par `cmlReglagesLire`, appliqué par `spEnregistrer` → `cmlApresReglages`) : « En direct pendant que tu trades » (éteint par
-  défaut), le décalage (« Décalage » : 5 · 10 · 15 min, sélecteur segmenté) et « Montrer mon net » (éteint par défaut) n'apparaissent qu'une fois
-  le direct allumé ; `data.social.direct = {on, del, net}` ; le brouillon de la feuille et « Abandonner les changements ? » les
-  connaissent. Sans compte relié à Tradovate, la feuille dit que le direct suit la synchro.
-- **L'écriture** (l'onglet du trader : `cmlPublier`, à chaque position reçue — `jd-tvx-positions` —, après chaque relevé écrit —
-  `tvAppliquer` enveloppé — et chaque minute — `cmlDemarrer`, appelé par `enterApp`) : `direct/{uid}` = `{uid, p (pseudo), deb,
-  maj, del, sym, tr, pos, n, net?, fin}` — `tr` : les trades d'aujourd'hui **de la synchro** (`o:'x'`) des comptes reliés, **déjà
-  sortis il y a plus que le différé** (`'e|x|ent|sor|sens|qty'`, secondes UTC ; une position copiée sur un groupe n'en fait
-  qu'une ; 120 au plus) ; `pos` : la position ouverte **depuis plus que le différé** (`'e|prix|sens|qty'`) ; `net` (frais du
-  barème déduits) **seulement si le trader le montre**. **Le différé est tenu à la source** : rien de plus récent ne quitte
-  l'onglet (pas même la position). En direct = une position ouverte, ou un trade sorti depuis moins de 30 min (`CML_ACTIF`) ;
-  sinon le document se dit fini (`fin`, trades retirés). Une écriture au plus toutes les 30 s quand quelque chose change, une par
-  minute pour dire « toujours là » ; changer le différé ou cacher son net republie à l'instant ; éteindre ferme le direct à
-  l'instant (`cmlPublier(true)`). **Allumer vérifie la règle tout de suite** (`cmlSonder` : ton direct s'il a lieu, sinon un
-  document « fini ») : refusée, une fenêtre `jdAlerte` le dit (« Le direct n'est pas encore ouvert »), la feuille aussi
-  (`cmlReglagesMaj`, `CML.ko` : plus rien ne part de la séance).
-- **La lecture** (`cmlLire`, `cmlSuivre` : `renderCommu` enveloppé, puis chaque minute tant que la Communauté est ouverte) :
-  `direct/{uid}` de chaque trader **suivi** (`socProfil().suivis`, 80 au plus ; `getDoc`, copié) ; en direct = pas fini, écrit il
-  y a moins de 3 min (`cmlEnDirect`, `CML_FRAIS`). Le tien n'est pas relu : ce que tu viens d'écrire (`cmlMoi`). `cmlListe` = toi
-  d'abord, puis tes abonnements en direct.
-- **L'anneau** (comme sur Instagram) : celui des stories passé **au rouge des badges d'Apple** (`#FF453A`, l'exception de la
-  pastille de la cloche ; exempté dans `apple.mjs`) et **la pastille « EN DIRECT »** posée sur son bord du bas (`.cml-pastille`) —
-  **dans le rail du Fil** (`sfStoriesHTML` : `cmlStoryHTML`, « Ta séance » ou le pseudo, « depuis 15:31 » ; **le direct prend la
-  place de la story** le temps qu'il dure), **sur la photo du profil** (`.cm-ig-av.cml-live`, un bouton : « Eyniss est en direct :
-  voir sa séance », le tien « Tu es en direct : ce que voient tes abonnés ») et **sur les cartes d'Explorer** (`.cm-xp-av.cml-live`).
-  Quand quelqu'un s'allume ou s'arrête (`jd-cml-direct`, `cmlMajVue`), **seul ce qui change est redessiné** : le rail à sa place
-  (le compositeur garde ce qui est tapé, le focus suit son anneau) ; le profil ou Explorer seulement si l'état montré change et
-  qu'aucun champ n'a la main.
-- **La visionneuse** (`cmlVoir`, `#cm-live`, le verre épais d'Apple, dialogue modal, focus gardé, Échap rend le focus à l'anneau ;
-  au téléphone, une feuille qui monte du bas) : la photo, le pseudo (« Ta séance en direct » pour toi, « Ce que voient tes
-  abonnés »), « EN DIRECT » ou « Terminé », « Décalé de 5 min · depuis 14:50 » ; **ses trades sur les vraies bougies du contrat**
-  (`sgCharger` / `sgCreer` / `sgTradesPrimitive`, comme le graphique de la séance ; **les bougies aussi s'arrêtent au différé**),
-  sa position ouverte (l'entrée seule) ; Trades et gagnants, le net (s'il le montre) sinon **les points** (« le net reste privé »),
-  la position (« Short 1 · depuis 15:31 », ou « à plat, avec le décalage ») ; relue toutes les 30 s.
-- **À vérifier sur un vrai compte** : que les positions et les trades de la synchro arrivent assez vite pour qu'un direct de 5 min
-  « vive » (le différé s'ajoute au retard de l'onglet Tradovate).
-- Test : `cmdirect.mjs` (1440 900, 390 844 ; Firestore simulé de `sfmock.mjs`, heure fixée, bougies simulées).
-
-### À faire avant un lancement public (dans l'étude)
+Demande de l'utilisateur : « je veux que quand une personne connecte un compte qui a déjà du PNL, ça importe ça de manière
+automatique » (il voyait le compte détecté, mais la carte restait vide sans l'étape guidée du relevé Performance).
+- **Ce que fait l'extension** : pour chaque compte **relié** (et lui seul), une fois, `hook.js` envoie
+  `cashBalanceLog/deps\n<id>\nmasterid=<compte>\n` sur **la socket de trading que l'appli a déjà ouverte et authentifiée** —
+  sans lire ni porter le jeton (la promesse « jamais ton jeton » tient), seulement quand l'instantané de cette socket connaît le
+  compte (`demander`, appelé à chaque `publier`), avec un identifiant à part (`97…`, `RID_PFX`) que l'appli ne connaît pas ; une
+  minute sans réponse, il n'attend plus. La réponse est lue dans le même écouteur (`lireReponses` → `TVXParse.reponses`) et
+  **réduite** par `parse.js` : `journalSolde` (`{ts, td, t: cashChangeType, v: delta, fp}`, ni commentaire ni opérateur) et
+  `diagSolde` (le nombre, les champs, les genres — jamais un montant) ; publiée `{dir:'hook', v:2, cbl:{env, cid, s, liste, diag}}`.
+  - Les comptes à demander viennent du **pont** (`bridge.js`, monde isolé, qui lit le disque de l'extension) :
+    `{dir:'pont', type:'demandes', liste}` = `envoyer` sans `cbl` (ou un échec de plus de six heures), redit à chaque changement
+    d'`envoyer` ou de `cbl`.
+  - `sw.js` : `cbl` (`{env|compte: {at, s, emp, liste, diag}}`, seulement un compte relié ; un échec gardé avec son code),
+    `cblAck` (`{env|compte: emp}`) ; livré dans `pull`/`ready` (`cbl: cblEnAttente()`) ; un compte délié perd les deux
+    (`oublierCbl` au `ready`) : relié de nouveau, il est redemandé. `minotor.js` relaie `cbl` / `cblAck`. Version **0.6.0**.
+  - C'est la seule requête de l'extension (la « voie 2 » du 18 octobre demandait le relevé sur la même socket : 404 — les relevés
+    vivent sur `rpt-*`). **Pas encore essayée sur un vrai compte** : si Tradovate refuse ou répond autrement, le panneau le dit
+    (le code, et quand rien n'est lisible, les genres vus) — c'est ce qu'il faut demander à l'utilisateur pour corriger.
+- **Le côté Minotor** (`sync.js`, `appliquerCbl`, dans la file `TVX.file`) : `tvsLire(liste, tz, financé)` (`window.tvxSoldeLire`)
+  — le genre d'un mouvement (`tvsGenre` : frais d'abord — une commission porte aussi son exécution —, trade, retrait, mouvement,
+  autre), **le départ** (le dernier dépôt ou ajustement : l'ouverture du compte, un reset ; pour un financé, seulement un
+  mouvement qui remet de l'argent), le P&L de chaque jour (trades et frais, à la date du fuseau du relevé comme `tvLire`), l'argent
+  sorti d'un financé. Puis :
+  - **une séance par jour de trading** où le compte n'en a pas (`emptyDay`, `pl` = le net payé par Tradovate, statut d'après le
+    signe, à sa place dans l'ordre des dates, `jourPlisSuivre`) marquée `d.tvs = {n, f}` (reprise du solde : le P&L sans ses
+    trades) ; **jamais** une séance déjà là (saisie, relevé), ni un jour de frais seuls, ni **aujourd'hui** (le direct le porte),
+    ni l'avant d'un `depuis` ;
+  - **l'argent sorti d'un financé** (pas cramé) : une proposition de payout de `payout.js` (`h:1`, `id` `h<date>-<montant>`, au moins
+    `TVP_MIN`, pas déjà enregistré `tvpDeja`) ; une seule notification (la plus récente) ; le bandeau de la fiche dit « Dans
+    l'historique de ton solde Tradovate, $X sont sortis du compte ce jour-là, sans trade. » ;
+  - `acc.tvx.cbl` = `{at, s, emp, diag, jours, n (les séances reprises, d'avant comprises), deja, de}` ; bulle « N séances
+    reprises de ton historique Tradovate » ; `cblAck` à l'extension (un échec aussi).
+  - **Le relevé Performance reste** pour le détail trade par trade : `tvAppliquer` (base d'`index.html`) réécrit une séance reprise
+    d'après ses trades et retire `d.tvs`.
+- **Mon profil → Synchro Tradovate** : sous le compte relié, `cblLigne` (« L'historique de son solde arrive tout seul dès que ton
+  onglet Tradovate est ouvert. » ; « N séances reprises de ton solde Tradovate, depuis le … ; M déjà dans Minotor. » ; « Tradovate
+  n'a pas donné l'historique du solde (code 404) : il reste le relevé Performance. » ; « Aucune journée de trading passée… (N
+  lignes : genres) »), la marque « ✓ N jours repris », et **le solde face à Minotor** (`soldeLigne` : `acc.tvx.cb.amt` contre
+  `cptEtat(…).solde` — « le même dans Minotor », sinon les deux et, dès 5 $, « écart » en orange `.tvx-ecart`). L'étape guidée
+  devient « Le détail de chaque trade (facultatif) » quand le solde a donné les journées.
+- **Le test de bout en bout ne touche plus Tradovate** (même jour) : l'agent proxy de l'environnement menait les sockets de
+  `tvxe2e.mjs` jusqu'au vrai `demo.tradovateapi.com` malgré `--host-resolver-rules` (une socket s'ouvrait, « o » reçu) ; elles
+  sont maintenant simulées par `ctx.routeWebSocket` (`wsRoutes`, `wsRecus`, `wsRepond`).
+- **Le premier vrai essai** (même jour, le live Take Profit Trader 25K de l'utilisateur, une journée de 47 trades le vendredi 6
+  novembre, +$932.28) : Tradovate a répondu, **une seule ligne, `NewSession`**, que la lecture ignorait (« Aucune journée de
+  trading passée… (1 ligne : NewSession) ») ; et le panneau disait « écart −$24,067.72 » : chez Tradovate, **le solde de ce live
+  part de 0 $**, pas de la taille du compte. Corrigé côté Minotor seulement (pas d'extension à réinstaller) :
+  - le genre `session` (`/session|settle/`) : **sans aucun trade dans l'historique**, chaque ligne de séance non nulle porte le P&L
+    de la journée qu'elle clôt, déjà net (`tvsJourSession` : l'heure de New York, après 15 h le jour même, avant la veille, un
+    week-end ramené au vendredi ; marque `d.tvs.s`) ; avec des trades, elle est laissée (elle les redoublerait) ;
+  - **le départ chez Tradovate** : `cbl.depart` = le solde lu (`acc.tvx.cb.amt`) moins tout ce qui a bougé depuis l'ouverture
+    (`R.somme`) ; `soldeLigne` compare **les gains** (« Gain +$932.28 · le même dans Minotor », sinon les deux et l'écart), avec
+    pour secours la taille du compte seulement quand le solde en est proche (à moins de 50 %), sinon rien ;
+  - **la relecture** (`CBL_V` = 2, `cblRelire` à chaque `ready`) : un historique lu par une version d'avant est redemandé à
+    l'extension, qui l'a gardé sur son disque — Minotor remplace son accusé (`cblAck` `relire-2`) puis tire (`whois`) ; rien n'est
+    redemandé à Tradovate ;
+  - rien de reconnu : le panneau montre les dernières lignes telles quelles (`cbl.ex` : genre, jour, montant), et des lignes sans
+    montant lisible avec leurs champs (`diag.cles`).
+- **La suite** : la 0.7 (toutes les sources) puis **la 0.8, qui ne demande plus rien** (Tradovate n'y donne que la séance en
+  cours) et lit le relevé vu par « Aller » : partie 2.
+- Tests : `tvxparse.mjs` (`journalSolde`, `diagSolde`, `reponses`), `tvxsw.mjs` (gardé, livré, accusé, délié, l'échec),
+  `tvsync.mjs` sections 12 et 12 bis (1440 900, 390 844 ; le live TPT, la relecture), `tvxe2e.mjs` (la demande sur la socket, la
+  réponse jusqu'aux séances et au payout).

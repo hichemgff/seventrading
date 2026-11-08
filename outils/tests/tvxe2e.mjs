@@ -4,7 +4,9 @@
  * le module de Minotor (outils/tradovate/sync.js) dans index.html.
  *
  * Rien ne sort vers Tradovate : trader.tradovate.com est une page simulée (routée,
- * avec une CSP comme la vraie), ses sockets ouvrent vers 127.0.0.1:9 (refusé), et
+ * avec une CSP comme la vraie), ses sockets sont simulées par Playwright
+ * (routeWebSocket : jamais de connexion au vrai serveur ; ce que la page y envoie est
+ * gardé — depuis la 0.8, l'extension n'y envoie rien), et
  * le test pose les trames, au format de Tradovate, sur la vraie socket enveloppée
  * par le crochet. minotortrading.com est routé vers l'index.html du dépôt.
  *
@@ -15,7 +17,8 @@
  * le défaut de la v0.1) ; la socket du marché jamais lue ; la synchro en pause puis
  * reprise ; l'onglet Minotor fermé, puis rouvert ; le popup ; l'historique (le relevé Performance) ; et depuis la
  * 0.5, la position ouverte jusqu'à l'horloge du Mode Trading, et le solde d'un financé qui baisse sans trade (le payout
- * détecté).
+ * détecté) ; depuis la 0.8, rien n'est envoyé à Tradovate, et le relevé vu par « Aller » (HTML) range les séances
+ * passées.
  *
  *   node outils/tests/tvxe2e.mjs 1440 900
  */
@@ -107,11 +110,37 @@ const CSVH = [
   'MNQZ6,0.01,0,0.25,701,702,1,21000,21012,24,10/03/2026 15:31:00,10/03/2026 15:33:00,120',
   'MNQZ6,0.01,0,0.25,703,704,2,21010,21030,80,10/06/2026 16:00:00,10/06/2026 16:05:00,300'
 ].join('\r\n');
+// La vue « Aller » du relevé (0.8) : les tableaux de la page, dont celui des trades — le 28 octobre, un ordre scindé en deux
+// lignes identiques et une perte notée « $(35.00) » ; un script dans la page, que le crochet ne doit jamais exécuter.
+const HTMLV = '<div><h3>ALL TRADES</h3><table><tr><td>Gross P/L</td><td>$17.00</td></tr></table><script>window.__xss = 1</script>'
+  + '<h3>TRADES</h3><table><tr><th>SYMBOL</th><th>QTY</th><th>BUY PRICE</th><th>BUY TIME</th><th>DURATION</th><th>SELL TIME</th><th>SELL PRICE</th><th>P&amp;L</th></tr>'
+  + '<tr><td>MNQZ6</td><td>1</td><td>21132.50</td><td>10/28/2026 15:32:33</td><td>37sec</td><td>10/28/2026 15:33:10</td><td>21145.50</td><td>$26.00</td></tr>'
+  + '<tr><td>MNQZ6</td><td>1</td><td>21132.50</td><td>10/28/2026 15:32:33</td><td>37sec</td><td>10/28/2026 15:33:10</td><td>21145.50</td><td>$26.00</td></tr>'
+  + '<tr><td>MNQZ6</td><td>1</td><td>21100.00</td><td>10/28/2026 15:34:28</td><td>45sec</td><td>10/28/2026 15:35:13</td><td>21082.50</td><td>$(35.00)</td></tr></table></div>';
+// 0.9 : le relevé du financé, que l'extension ouvre seule — son bloc ALL TRADES (les frais réels : $3.00) et deux trades du
+// 21 octobre (brut +$10).
+const HTMLF = '<table><tr><td>Gross P/L</td><td>$10.00</td></tr><tr><td># of Contracts</td><td>4</td></tr><tr><td>Trade Fees &amp; Comm.</td><td>$(3.00)</td></tr><tr><td>Total P/L</td><td>$7.00</td></tr></table>'
+  + '<table><tr><th>SYMBOL</th><th>QTY</th><th>BUY PRICE</th><th>BUY TIME</th><th>DURATION</th><th>SELL TIME</th><th>SELL PRICE</th><th>P&amp;L</th></tr>'
+  + '<tr><td>MNQZ6</td><td>1</td><td>21000.00</td><td>10/21/2026 15:31:00</td><td>1min</td><td>10/21/2026 15:32:00</td><td>21005.00</td><td>$10.00</td></tr>'
+  + '<tr><td>MNQZ6</td><td>1</td><td>21010.00</td><td>10/21/2026 15:40:00</td><td>1min</td><td>10/21/2026 15:41:00</td><td>21010.00</td><td>$0.00</td></tr></table>';
 await ctx.route('https://rpt-demo.tradovateapi.com/**', r => {
   // Comme le serveur de Tradovate : un relevé cross-origin avec un jeton en en-tête → pré-vol CORS.
   const cors = { 'access-control-allow-origin': 'https://trader.tradovate.com', 'access-control-allow-headers': 'authorization,content-type', 'access-control-allow-methods': 'POST,OPTIONS' };
   if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: cors, body: '' });
+  // 0.8 : la vue « Aller » rend le relevé en HTML (ses tableaux, dont celui des trades), sans identifiants d'exécution.
+  if (/"representationType":"html"/.test(r.request().postData() || '')) return r.fulfill({ status: 200, headers: Object.assign({ 'content-type': 'application/json' }, cors), body: JSON.stringify({ data: /PA-APEX-123456-02/.test(r.request().postData() || '') ? HTMLF : HTMLV }) });
   r.fulfill({ status: 200, headers: Object.assign({ 'content-type': 'application/json' }, cors), body: JSON.stringify({ data: CSVH }) });
+});
+
+// Les sockets de Tradovate sont simulées ici, jamais ouvertes vers le vrai serveur (8 novembre 2026 : l'agent proxy de
+// l'environnement de test les menait jusqu'à demo.tradovateapi.com malgré --host-resolver-rules). Ce que la page y envoie
+// est gardé (depuis la 0.8, l'extension n'y envoie rien).
+const wsRoutes = [], wsRecus = [];
+await ctx.routeWebSocket(/tradovateapi\.com/, ws => {
+  wsRoutes.push(ws.url());
+  ws.onMessage(m => {
+    const t = String(m); wsRecus.push({ url: ws.url(), m: t });
+  });
 });
 
 // ── L'extension ──
@@ -200,7 +229,7 @@ function trade(n, h0, h1, achat, vente, q, court, pnlJour) {
 
 // ── L'onglet Tradovate ──
 const tv = await ctx.newPage(); suivre(tv, 'tradovate');
-const sockets = []; tv.on('websocket', w => sockets.push(w.url()));
+// (les sockets ouvertes sont comptées par wsRoutes, plus haut : routeWebSocket les simule toutes)
 await tv.goto('https://trader.tradovate.com/welcome');
 const crochet = await tv.evaluate(() => ({ hook: window.__tvxHook === true, parse: !!window.TVXParse }));
 ok(crochet.hook && crochet.parse, 'le crochet est dans la page Tradovate, malgré sa CSP');
@@ -355,8 +384,88 @@ const prop = await attendre(() => m.evaluate(k => { const a = getUserData().acco
   const r = (a.tvx.retraits || [])[0], n = (N.liste || []).find(x => x.t === 'tvx-payout' && x.k === k); return r && n ? { m: r.montant, td: r.td, n: n.montant } : null; }, F.k), 6000);
 ok(prop && prop.m === 1500 && prop.n === 1500 && prop.td === auj, 'le solde baisse de $1,500 sans trade : « Payout détecté » sur ' + F.lib);
 
+// ── 0.8 : rien n'est demandé à Tradovate ; le relevé vu par « Aller » range les séances passées ──
+// (8 novembre 2026 : sur le vrai compte, la socket ne donne que la séance en cours ; « il faut aller dans Rapports, choisir la
+// date ou une plage personnalisée et cliquer sur Aller ».)
+ok(wsRecus.length === 0, 'l’extension n’a rien envoyé à Tradovate, même après deux liaisons : ' + JSON.stringify(wsRecus.map(x => x.m.split('\n')[0])));
+const avant28 = (await carnet()).length;
+await tv.evaluate(a => window.__rapport(a.url, JSON.stringify({ name: 'Performance', params: [{ name: 'account', value: 'APEX-123456-07' }], representationType: 'html', timezone: 0 })), { url: REPORT });
+const v28 = await attendre(() => m.evaluate(n => { const a = getUserData().accounts[n].challenge; const t = (a.tv.trades || []).filter(x => x.date === '2026-10-28'); const d = (a.days || []).find(x => String(x.date).slice(0, 10) === '2026-10-28'); return t.length && d ? { n: t.length, bruts: t.map(x => x.brut).sort(), o: t.every(x => x.o === 'h'), pl: d.pl } : null; }, C.nom), 8000);
+ok(v28 && v28.n === 3 && v28.bruts.join() === '-35,26,26' && v28.o, 'la vue « Aller » du relevé range le 28 octobre : 3 trades, l’ordre scindé gardé en deux, la perte lue (' + JSON.stringify(v28) + ')');
+ok((await carnet()).length === avant28 + 3, '… et rien d’autre n’entre (' + ((await carnet()).length - avant28) + ' trades)');
+ok(!(await tv.evaluate(() => window.__xss)), '… le script de la page du relevé n’a pas été exécuté');
+await tv.evaluate(a => window.__rapport(a.url, JSON.stringify({ name: 'Performance', params: [{ name: 'account', value: 'APEX-123456-07' }], representationType: 'html', timezone: 0 })), { url: REPORT });
+await pause(1500);
+ok((await carnet()).length === avant28 + 3, 'rouvrir la même vue ne double rien');
+// L'onglet Tradovate rechargé : toujours rien vers Tradovate.
+await tv.reload(); await tv.evaluate(() => window.__ouvrir());
+await tv.evaluate(s => window.__recevoir(0, s), SNAP);
+await pause(1500);
+ok(wsRecus.length === 0, 'l’onglet Tradovate rechargé n’envoie toujours rien');
+
+// ── 0.9 : le relevé que l'extension ouvre seule (« que ça l'importe automatiquement », 8 novembre 2026) ──
+// L'interface de Tradovate, simulée : le compte affiché en haut (le financé), un onglet de graphique et sa croix, un bouton
+// d'ordre, le bouton « Rapports » du rail, et la fenêtre « Rapports du compte » qu'il ouvre (Performance, la liste Date, Aller,
+// Télécharger le CSV, la croix). L'extension ne doit cliquer que sur Rapports, Performance, Aller et la croix de la fenêtre.
+await tv.evaluate(a => {
+  window.__ordre = 0; window.__ongletFerme = 0; window.__ouvertures = 0; window.__compteAffiche = a.compte;
+  const h = document.createElement('div'); h.style.cssText = 'position:fixed;top:0;left:0;right:0;height:40px;background:#111;color:#fff;font:14px sans-serif';
+  h.innerHTML = '<span>COMPTE</span> <span id="tv-compte">' + a.compte + '</span> <span id="onglet">MNQZ6 <span id="onglet-x">×</span></span> <button id="acheter">Marché</button>';
+  document.body.appendChild(h);
+  // (la CSP de la page simulée refuse les attributs style : les tailles passent par le CSSOM)
+  Object.assign(document.getElementById('onglet-x').style, { display: 'inline-block', width: '16px', height: '16px' });
+  document.getElementById('onglet-x').addEventListener('click', () => { window.__ongletFerme++; });
+  document.getElementById('acheter').addEventListener('click', () => { window.__ordre++; });
+  const r = document.createElement('div'); r.style.cssText = 'position:fixed;right:0;top:60px;width:40px';
+  r.innerHTML = '<i id="btn-rapports" title="Rapports"></i>';
+  document.body.appendChild(r);
+  Object.assign(document.getElementById('btn-rapports').style, { display: 'inline-block', width: '24px', height: '24px', background: '#555' });
+  document.getElementById('btn-rapports').addEventListener('click', () => {
+    if (document.getElementById('rap-modale')) return;
+    window.__ouvertures++;
+    const m = document.createElement('div'); m.id = 'rap-modale'; m.style.cssText = 'position:fixed;top:50px;left:50px;width:900px;height:600px;background:#222;color:#fff';
+    m.innerHTML = '<span id="rap-x">×</span>'
+      + '<h1>Rapports du compte</h1><div>LIVE •' + window.__compteAffiche + '</div>'
+      + '<div><button>Performance</button><button>Ordres</button><button>Position History</button></div>'
+      + '<div><select id="rap-date"><option value="">--</option><option value="jour" selected>Aujourd’hui</option><option value="semaine">Cette semaine</option><option value="annee">Cette année</option></select>'
+      + '<button id="rap-aller">Aller</button><button>Télécharger le CSV</button><button>Télécharger le PDF</button></div>';
+    document.body.appendChild(m);
+    Object.assign(document.getElementById('rap-x').style, { position: 'absolute', top: '8px', right: '8px', width: '20px', height: '20px', display: 'inline-block' });
+    document.getElementById('rap-x').addEventListener('click', () => m.remove());
+    document.getElementById('rap-aller').addEventListener('click', () => {
+      window.__periode = document.getElementById('rap-date').value;
+      window.__rapport(a.url, JSON.stringify({ name: 'Performance', params: [{ name: 'account', value: window.__compteAffiche }], representationType: 'html', periode: window.__periode, timezone: 0 }));
+    });
+  });
+}, { compte: 'PA-APEX-123456-02', url: REPORT });
+// L'onglet a été rechargé : l'instantané redit le financé.
+await tv.evaluate(s => window.__recevoir(0, s), 'a' + JSON.stringify([props('account', { id: 89, name: 'PA-APEX-123456-02', userId: 7, active: true })]));
+// Minotor redit ses comptes à relever (la synchro en pause puis reprise) : le script de l'onglet Tradovate se réveille.
+const relancer = async () => { await m.evaluate(() => { tvxActiver(null); }); await pause(400); await m.evaluate(() => { tvxActiver(null); }); };
+ok(((await disque()).releves || []).includes('demo|89'), '0.9 : Minotor a donné à l’extension le compte dont elle ouvre le relevé (le financé, sans historique)');
+// Une position ouverte : rien.
+await tv.evaluate(s => window.__recevoir(0, s), 'a' + JSON.stringify([props('position', { id: 302, accountId: 89, contractId: 200, tradeDate: td, netPos: 1, netPrice: 21000, prevPos: 0 }, 'Updated')]));
+ok(!!(await attendre(async () => { const d = await disque(); return d.pos && d.pos['demo|89'] && d.pos['demo|89'].liste.length === 1; }, 4000)), '… une position est ouverte sur le financé');
+await relancer();
+await pause(6000);
+ok((await tv.evaluate(() => window.__ouvertures)) === 0 && !((await disque()).autoHisto || {})['demo|89'], 'avec une position ouverte, l’extension ne touche à rien');
+// À plat : elle ouvre le relevé, choisit « Cette année », clique Aller, et referme.
+await tv.evaluate(s => window.__recevoir(0, s), 'a' + JSON.stringify([props('position', { id: 302, accountId: 89, contractId: 200, tradeDate: td, netPos: 0, netPrice: null, prevPos: 0 }, 'Updated')]));
+await attendre(async () => { const d = await disque(); return d.pos && !(d.pos['demo|89'] && d.pos['demo|89'].liste.length); }, 4000);
+await relancer();
+const au = await attendre(async () => { const d = await disque(); return d.autoHisto && d.autoHisto['demo|89']; }, 20000);
+ok(au && au.etat === 'ok', 'à plat, l’extension ouvre seule le relevé du compte affiché : ' + JSON.stringify(au));
+const ui = await tv.evaluate(() => ({ ouv: window.__ouvertures, per: window.__periode, modale: !!document.getElementById('rap-modale'), ordre: window.__ordre, onglet: window.__ongletFerme }));
+ok(ui.ouv === 1 && ui.per === 'annee' && !ui.modale, '… « Cette année », Aller, puis la fenêtre refermée (' + JSON.stringify(ui) + ')');
+ok(ui.ordre === 0 && ui.onglet === 0, '… sans jamais toucher au bouton d’ordre ni à la croix de l’onglet du graphique');
+const f21 = await attendre(() => m.evaluate(k => { const a = getUserData().accounts[k]; const t = (a.funded.tv.trades || []).filter(x => x.date === '2026-10-21'); const d = (a.funded.days || []).find(x => String(x.date).slice(0, 10) === '2026-10-21'); return t.length === 2 && d ? { pl: d.pl, fj: a.funded.tv.fraisJour['2026-10-21'], hfr: a.tvx.hfr } : null; }, F.k), 8000);
+ok(f21 && f21.pl === 7 && f21.fj === 3 && f21.hfr === 1, '… ses trades du 21 octobre arrivent dans Minotor avec les frais réels de Tradovate : 10 − 3 = +7 $ (' + JSON.stringify(f21) + ')');
+await relancer();
+await pause(6000);
+ok((await tv.evaluate(() => window.__ouvertures)) === 1, 'l’historique est là : le relevé n’est plus rouvert');
+
 // ── Rien vers Tradovate, rien de cassé ──
-ok(sockets.every(u => /^wss:\/\/(demo|md-demo)\.tradovateapi\.com\//.test(u)) && sockets.length === 2, 'seules les deux sockets de la page simulée ont été ouvertes (l’extension n’en ouvre aucune)');
+ok(wsRoutes.every(u => /^wss:\/\/(demo|md-demo)\.tradovateapi\.com\//.test(u)) && wsRoutes.length === 4, 'seules les sockets de la page simulée ont été ouvertes, deux par chargement (l’extension n’en ouvre aucune) : ' + wsRoutes.length);
 ok(errs.length === 0, 'aucune erreur de page' + (errs.length ? ' — ' + errs.slice(0, 4).join(' | ') : ''));
 await ctx.close();
 console.log(ko ? ('\n✗ ' + ko + ' échec(s)') : '\n✓ tvxe2e : tout passe');

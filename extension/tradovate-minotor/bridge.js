@@ -14,7 +14,8 @@
     try {
       if (d.histo && d.histo.csv) {
         // Le relevé « Performance » que le trader vient d'ouvrir : tout l'historique du compte.
-        chrome.runtime.sendMessage({ k: 'histo', env: d.histo.env, compte: d.histo.compte, csv: d.histo.csv }, function () { void chrome.runtime.lastError; });
+        // vue : 1 quand il a été lu sur la vue « Aller » (HTML, 0.8), sans les identifiants des exécutions.
+        chrome.runtime.sendMessage({ k: 'histo', env: d.histo.env, compte: d.histo.compte, csv: d.histo.csv, vue: d.histo.vue ? 1 : 0, res: d.histo.res || null }, function () { void chrome.runtime.lastError; });
         return;
       }
       chrome.runtime.sendMessage({
@@ -27,4 +28,5 @@
       }, function () { void chrome.runtime.lastError; });
     } catch (e) { /* extension rechargée : la page Tradovate doit être rechargée */ }
   }, false);
+
 })();

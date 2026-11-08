@@ -3,8 +3,13 @@
  * Il enveloppe window.WebSocket pour ÉCOUTER, en lecture seule, le flux que
  * l'appli Tradovate reçoit déjà. Il ne touche jamais à ce que l'appli ENVOIE
  * (la trame « authorize » y porte le jeton en clair), ni au stockage de session,
- * ni aux en-têtes. Il ne rejoue aucune requête. C'est ce qui permet de dire
- * honnêtement : « nous ne voyons jamais ton mot de passe ni ton jeton ».
+ * ni aux en-têtes. Il n'envoie aucune requête et ne rejoue aucune de celles de
+ * l'appli. C'est ce qui permet de dire honnêtement : « nous ne voyons jamais ton
+ * mot de passe ni ton jeton ».
+ *
+ * (0.6 et 0.7, le 8 novembre 2026, lui faisaient demander l'historique d'un compte
+ * relié sur la socket de l'appli ; le vrai compte de l'utilisateur a montré que
+ * Tradovate n'y donne que la séance en cours : la 0.8 ne demande plus rien.)
  *
  * Le magasin des entités vit ICI, le temps de la page : le service worker de
  * l'extension, lui, est endormi par Chrome après 30 s sans activité (Manifest V3)
@@ -51,7 +56,11 @@
     try { rows = TVXParse.rows(st, env); cpt = TVXParse.comptes(st, env); sld = TVXParse.soldes(st); pos = TVXParse.positions ? TVXParse.positions(st, env) : []; } catch (e) { return; }
     var maintenant = Date.now(), complet = maintenant - (complets[env] || 0) >= TOUT_MS;
     var sig = JSON.stringify([cpt, sld, pos]);
-    var neuf = complet ? rows : rows.filter(function (r) { return !publies[env + '|' + r.id]; });
+    // Chaque minute, tout repart (le worker reprend ce qu'il aurait manqué) — sauf l'historique de plus de trois jours, déjà
+    // parti une fois (0.7 : des centaines de trades passés ne repartent pas chaque minute).
+    var recent = maintenant - 3 * 864e5;
+    var neuf = complet ? rows.filter(function (r) { return !publies[env + '|' + r.id] || (r.ts || r.tb || 0) >= recent; })
+      : rows.filter(function (r) { return !publies[env + '|' + r.id]; });
     if (!complet && !neuf.length && sig === sigs[env]) return;   // rien de neuf
     neuf.forEach(function (r) { publies[env + '|' + r.id] = 1; });
     sigs[env] = sig;
@@ -121,12 +130,33 @@
   }
   function publierHisto(env, compte, texte) {
     if (!env || typeof texte !== 'string') return;
-    var csv = texte;
+    var csv = texte, vue = 0, res = null;
     if (csv.charAt(0) === '{') { try { var j = JSON.parse(csv); if (j && typeof j.data === 'string') csv = j.data; } catch (e) {} }
+    // 0.8 : le relevé vu par « Aller » arrive en HTML — on en lit le tableau des trades (jamais un script : DOMParser
+    // n'exécute rien), mis au format CSV que Minotor sait lire. C'est le geste que fait le trader (8 novembre 2026 :
+    // « il faut aller dans Rapports, choisir la date ou une plage personnalisée et cliquer sur Aller »). 0.9 : et son bloc
+    // ALL TRADES (les frais réels, que Minotor met à la place du barème).
+    if (csv && csv.indexOf('buyFillId') < 0 && /<t[dh][\s>]/i.test(csv)) {
+      var lignes = lignesHtml(csv);
+      csv = TVXParse.tableauPerf(lignes); res = TVXParse.resumePerf(lignes); vue = 1;
+    }
     if (!csv || csv.indexOf('buyFillId') < 0) return;      // pas un relevé Performance aller-retour
-    var emp = env + '|' + (compte || '') + '|' + csv.length + '|' + csv.slice(0, 80);
+    var emp = env + '|' + (compte || '') + '|' + csv.length + '|' + csv.slice(0, 80) + '|' + csv.slice(-80) + '|' + JSON.stringify(res);
     if (histoVus[emp]) return; histoVus[emp] = 1;
-    try { window.postMessage({ __tvx: 1, dir: 'hook', v: 2, histo: { env: env, compte: compte || '', csv: csv } }, window.location.origin); } catch (e) {}
+    try { window.postMessage({ __tvx: 1, dir: 'hook', v: 2, histo: { env: env, compte: compte || '', csv: csv, vue: vue, res: res } }, window.location.origin); } catch (e) {}
+  }
+  // Les lignes des tableaux d'une page HTML : une liste de cellules (texte) par ligne.
+  function lignesHtml(html) {
+    try {
+      var doc = new DOMParser().parseFromString(html, 'text/html'), out = [];
+      var trs = doc.querySelectorAll('tr');
+      for (var i = 0; i < trs.length; i++) {
+        var c = [], cs = trs[i].querySelectorAll('th,td');
+        for (var k = 0; k < cs.length; k++) c.push(String(cs[k].textContent || '').replace(/\s+/g, ' ').trim());
+        if (c.length) out.push(c);
+      }
+      return out;
+    } catch (e) { return []; }
   }
 
   function enveloppeHttp() {
