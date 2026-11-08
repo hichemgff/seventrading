@@ -29,6 +29,36 @@ confettis, ni son, ni « or liquide », ni le design « tout trading » (retiré
 - **Les bannières du Pass ont leur propre traitement** (`format: "banniere"`, `traiter_banniere`, 8 novembre 2026 : une scène plein cadre,
   une gravure de luxe — `STOPS_BAN` —, la qualité la plus haute sous 180 Ko ; note `communaute-pass-cosmetiques`) ; les autres images
   (cartes, boss, saisons, avatars) gardent celui-ci, inchangé.
+- **Les cartes claires passent en or sur noir** (8 novembre 2026, « Fais tout » de l'utilisateur) : une gravure, une eau-forte, un dessin,
+  un vase à fond blanc, une carte ancienne ou un journal donnaient un or pâle — le papier en champagne — au milieu des cartes sombres.
+  Des réglages de plus dans `traiter`, **chacun absent par défaut** (les autres images ne changent pas d'un octet) : `plat` (le papier
+  ramené à un même blanc, `papier` : un maximum local pris sur une image réduite, puis adouci — les taches, le ton de la plaque, l'ombre
+  d'un vase qui tourne s'effacent, le trait reste), `inv` (le trait devient l'or, le papier le noir), `positif` (une photographie dans
+  une page inversée garde son sens : le portrait de Wilson dans le journal de 1913), `mix` (le mélange des couches), `plafond` (le
+  clair qui reste l'or, sans monter au champagne), `haut` ([force, jusqu'où] : un ciel ou une marge claire du haut qui s'enfonce dans le
+  noir). **Le regard de l'utilisateur sur la première passe** : Hélios, Nyx, l'Atlantide, les tulipes, le Wall Street Journal, les
+  Colonnes « réussis » ; Héméra et Éther « devenue une bouillie brune » (le trait lissé, `lisse` 7, et passé en clé basse : **ne jamais
+  lisser le trait d'une eau-forte**) ; la biche, les ailes, les mers du Sud, l'outre « à peine changées » (une clé basse douce laisse une
+  gravure en sépia moyen partout : il faut des noirs francs **et** un or vif). **Trois façons, choisies en regardant** :
+  - **le trait d'or net sur le noir** (`inv`, `plat` 0,04, `hi` 96 à 97, `gamma` 0,85 à 1,4, `plafond` 0,92 à 1) pour ce qui est fait de
+    traits — un vase à fond blanc (Hélios, Nyx), une carte (l'Atlantide), un journal (le Wall Street Journal, la Fed), un manuscrit
+    (l'accord de Buttonwood), et une gravure au trait **recadrée sur son sujet** : Héméra et Éther (l'eau-forte d'Ottley ; « le trait de
+    l'eau-forte doit devenir d'or net sur le noir »), la biche (Aldegrever, recadrée sur Héraclès et la biche), les mers du Sud (Hogarth,
+    recadrée sur le manège « Whel Ride ») ;
+  - **la clé basse par le point noir** (sans `plat`, `lo` 58 à 65 : la moitié sombre de l'œuvre tombe dans le noir, `gamma` 1,25 à 1,3,
+    `plafond` 0,92, `vig` jusqu'à 0,95) pour un lavis ou une gravure aux grands corps modelés, que l'inversion change en négatif (des
+    figures en rayons X, essayé et écarté) : les ailes de Dédale (Wagenschön, recadré sur Icare), l'outre d'Éole (Crivellari) ; Mycènes,
+    Law et la panique de 1873 gardent la clé basse de la première passe (`plat` 0,03, `lo` 30 à 38, `gamma` 1,5 à 2,3) ;
+  - **une photographie n'est jamais inversée** : elle garde son modelé, seul son fond s'assombrit (`vig`, `haut`) — Muriel Siebert, la
+    pénurie d'essence de 1973, la gravure de presse de la panique de 1873, Gibraltar (les Colonnes) ; l'Olympe de Lear par le rouge
+    (`mix` [0,9, 0,3, −0,2], un ciel sombre au-dessus des neiges), la mer Égée de Church (`haut`).
+  Les essais écartés : le trait seul (un contour tiré de la gravure, sombre et boueux) et une clé basse par le ton local (des taches,
+  plus de gravure). **Une photo de vase à figures rouges qui brille** (le reflet blanc sur le vernis noir) : `mix` [1, 0,2, −0,9] — le
+  reflet (clair dans les trois couches) tombe dans le noir, la terre orangée reste l'or : Gaïa, Hadès, Thétis, Hypnos et Thanatos. Les
+  reliefs de marbre (Déméter, Perséphone, Éleusis, Icare et Dédale, Cassandre) gardent leur matière de statue dorée. Une image qui
+  change : `PSA_V` monte (« 2 » le 8 novembre 2026 : la production était à « 1 »). **Pour une carte claire nouvelle** : essayer hors du
+  dépôt (le traitement appelé sur le cache, côte à côte avec des cartes sombres — Zeus, Persée, Hector — **en 3:4 et en vignette ronde**,
+  car une gravure fine se lit en ton moyen une fois réduite), et regarder : une inversion qui fait un négatif est écartée.
 - **Les fichiers** : `pass-art/<nom>.webp` (600 × 800 ; une bannière 1 200 × 675, une saison 1 280 × 540) et `<nom>-p.webp`
   (240 × 320, 600 × 338, 640 × 270), qualité 70, **servis par Vercel à `/pass-art/…`** (le système de fichiers après les routes de
   `/app` ; `vercel.json` : `Cache-Control` d'un mois pour `/pass-art/*.webp` ; `?v=` de `PSA_V` à changer quand une image change),
@@ -42,8 +72,10 @@ confettis, ni son, ni « or liquide », ni le design « tout trading » (retiré
   `"auto"`, `fond`, `vig`, `lo`/`hi`/`gamma`/`clarte`, `fx`/`fy` — le point gardé en vue d'une vignette ronde —, `format`, `cartes`,
   `titre` en français, `date_fr`). **Refaire** : `python3 -I outils/communaute/pass-art.py` (ce qui manque ; `--tout` ; des noms),
   puis `python3 -I outils/comparateur/injecte.py`. Les originaux restent en cache hors du dépôt (`~/.cache/minotor-pass-art` ou
-  `PASS_ART_CACHE`). **Commons limite les requêtes** (429) : le script attend (une image toutes les 4 s, des reprises), et une source
-  muette laisse l'image d'avant (« ratés (à refaire) »). **Les originaux sont refusés** (429, Retry-After de 600 s : « use thumbnail
+  `PASS_ART_CACHE`). **Commons limite les requêtes** (429) : le script attend (une image toutes les 4 s, des reprises ; depuis le
+  8 novembre 2026, le temps que dit `Retry-After` quand il est de deux minutes au plus, au-delà il n'insiste pas), et une source
+  muette laisse l'image d'avant (« ratés (à refaire) »). **Une adresse d'image qui porte une espace ou un accent** (le Met :
+  « …/DP102163 .jpg », le lécythe 251043) est encodée par `get` ; le cache garde le nom tiré de l'adresse telle que la source la donne. **Les originaux sont refusés** (429, Retry-After de 600 s : « use thumbnail
   images in sizes listed on https://w.wiki/GHai ») : une image plus étroite que 1 280 px, que l'API rend en original, est prise en
   vignette standard de 960 px, et de 500 px en repli quand l'original de 500 à 960 px est refusé (`commons`, `repli` ; un original
   déjà en cache reste lu, et une image qui n'est pas refaite garde au registre la source d'où elle a été tirée) — c'est ce qui faisait rater la panique de 1907, Hetty Green et la panique de 1873. Une image qu'aucune entrée ne garde est effacée.
@@ -122,37 +154,35 @@ L'agent des profils de la Communauté l'appelle s'il existe (`typeof psArtVitrin
 
 Le compte exact : le test `passart.mjs` l'écrit par famille (« par famille : … »), ou `PSA_R` de `pass-art.js`. Au soir du 7 novembre
 2026, après la deuxième vague (cinq chantiers en parallèle, demande de l'utilisateur : « Continue d'illustrer les cartes qui restent ») :
-**139 cartes du Codex sur 451** (57 le matin), 29 bannières et 12 avatars d'objets (`cos:`, note `communaute-pass-cosmetiques`) ; le 8 novembre 2026, les bannières refaites en scènes plein cadre (33 œuvres et le décor des bougies : 34 bannières, dont 10 du trading).
+**139 cartes du Codex sur 451** (57 le matin), 29 bannières et 12 avatars d'objets (`cos:`, note `communaute-pass-cosmetiques`) ; le 8 novembre 2026, les bannières refaites en scènes plein cadre (33 œuvres et le décor des bougies : 34 bannières, dont 10 du trading),
+puis **149 cartes** (les cartes claires passées en or sur noir ; Gaïa, Thémis, Hypnos, Thanatos, Éris, Hadès, Thétis, Pâris, Atalante,
+Buttonwood).
 
 | Famille | Œuvres | Ce qui les illustre (le détail de chaque image : `pass-art/registre.json`) |
 |---|---|---|
 | Olympiens | 13 / 13 | les douze du matin, puis Arès (une tête de Mars, « l'Arès des Romains », Met 18.145.49) |
-| Divinités primordiales | 4 / 14 | Éros ; Nyx (le lécythe d'Hélios), Héméra et Éther (une même eau-forte d'Ottley, titrée ainsi par le Met) ; Gaïa, l'emblème, en médaille |
-| Titans | 8 / 21 | Prométhée, Atlas, Éos ; Cronos et Rhéa (la péliké de la pierre emmaillotée), Séléné, Léto, Hélios (leurs noms inscrits) |
-| Autres divinités | 9 / 30 | Perséphone, Hécate, Tyché, Niké, Pan, Asclépios ; Triton (camée), les Muses (sarcophage), les Charites (miroir) |
-| Héros et mortels | 33 / 50 | les onze du matin ; Énée, Médée, Cassandre, Icare et Dédale, Andromède, Cadmos, Philoctète, Ariane (le camée « Dionysus and Ariadne »), Œdipe, Hector, Sisyphe, Ménélas et Hélène, Patrocle, Égée, Diomède, Eurydice, Narcisse, Agamemnon, Pélée, Méléagre |
+| Divinités primordiales | 5 / 14 | Éros ; Nyx (le lécythe d'Hélios), Héméra et Éther (une même eau-forte d'Ottley, titrée ainsi par le Met) ; Gaïa, l'emblème (le stamnos d'Hermonax : elle sort du sol et tend Érichthonios à Athéna, 8 novembre 2026) |
+| Titans | 9 / 21 | Prométhée, Atlas, Éos ; Cronos et Rhéa (la péliké de la pierre emmaillotée), Séléné, Léto, Hélios (leurs noms inscrits) ; Thémis (la coupe du peintre de Kodros, dessin de Gerhard) |
+| Autres divinités | 14 / 30 | Perséphone, Hécate, Tyché, Niké, Pan, Asclépios ; Triton (camée), les Muses (sarcophage), les Charites (miroir) ; le 8 novembre 2026, Hypnos et Thanatos (le cratère d'Euphronios, une image pour les deux), Éris (une coupe à figures noires, son nom inscrit), Hadès (l'amphore du Louvre G 209), Thétis (la péliké du Louvre G 65) |
+| Héros et mortels | 35 / 50 | les onze du matin ; Énée, Médée, Cassandre, Icare et Dédale, Andromède, Cadmos, Philoctète, Ariane, Œdipe, Hector, Sisyphe, Ménélas et Hélène, Patrocle, Égée, Diomède, Eurydice, Narcisse, Agamemnon, Pélée, Méléagre ; le 8 novembre 2026, Pâris et Atalante (les œuvres que les musées disent eux-mêmes « dites »), et Ariane passe du camée à l'Ariane endormie du Vatican |
 | Créatures | 25 / 37 | les seize du matin ; le sanglier d'Érymanthe, le taureau de Crète, Ladon, le dragon de Colchide (Turner), Python, les juments de Diomède, la biche de Cérynie, le sanglier de Calydon, les oiseaux du Stymphale |
 | Lieux | 14 / 32 | Delphes (un trépied) ; le Labyrinthe (la pièce de Cnossos, l'emblème), Cnossos (une labrys), Éleusis, Épidaure, le Styx et les Enfers (Patinir), les Hespérides, et des vues anciennes qui nomment le lieu (l'Acropole, Mycènes, les Colonnes d'Héraclès — Gibraltar —, l'Olympe, la mer Égée, l'Atlantide de Kircher) |
 | Objets | 12 / 29 | la foudre, le caducée ; la Toison d'or (Phrixos sur le bélier, l'emblème), un casque corinthien pour celui d'Hadès, la lyre (Apollon), la corne d'abondance, le trident, une bague grecque pour l'anneau de Gygès, la pomme (le Jugement de Pâris), le cheval de Troie (pithos de Mykonos), les ailes de Dédale, l'outre d'Éole — chacun légendé tel qu'il est |
 | Légendes du trading | 7 / 53 | Livermore ; J. P. Morgan, Hetty Green, Keynes, Graham, Volcker, Muriel Siebert (de vraies photos du domaine public) ; **jamais une personne vivante** |
-| Grands événements | 14 / 108 | la VOC, la tulipomanie, les mers du Sud, le Jeudi noir ; Law (1720), le vendredi noir de l'or (1869), les paniques de 1873 et 1907, le Mardi noir, le CBOT, le premier Wall Street Journal, la Fed (1913), Bretton Woods, le choc pétrolier (1973) ; le Black Monday reste en médaille (le test le veut) |
+| Grands événements | 15 / 108 | la VOC, la tulipomanie, les mers du Sud, le Jeudi noir ; Law (1720), le vendredi noir de l'or (1869), les paniques de 1873 et 1907, le Mardi noir, le CBOT, le premier Wall Street Journal, la Fed (1913), Bretton Woods, le choc pétrolier (1973) ; l'accord de Buttonwood (1792, l'acte manuscrit, 8 novembre 2026) ; le Black Monday reste en médaille (le test le veut) |
 | Mèmes, films, livres | 0 | des médailles, voulu (jamais une affiche ni une couverture) |
 
-**Les règles tenues par les cinq chantiers** : une œuvre ne va qu'à ce que sa source nomme (une identification douteuse — « so-called »,
-l'archer d'Égine « dit Pâris », l'« Atalante » du Vatican — est écartée) ; une image illisible en or sur noir à petite taille est
+**Les règles tenues par les cinq chantiers** : une œuvre ne va qu'à ce que sa source nomme ; une identification que le musée donne
+lui-même pour « dite » (« so-called ») n'entre que **légendée telle quelle** (8 novembre 2026, « Fais tout » de l'utilisateur :
+« L'archer troyen dit « Pâris » », la « Statue dite « Atalante » ») ; une image illisible en or sur noir à petite taille est
 rejetée (Scylla sur l'argent doré, Némésis sur une intaille, Nérée, Charon…) ; des œuvres **non antiques** sont admises quand elles
 nomment leur sujet (plaquettes de la Renaissance, Turner, Aldegrever, gravures, vues du XIXe siècle), et une même source sert parfois
 deux cartes en deux recadrages (le lécythe d'Hélios et de Nyx, la péliké de Cronos et Rhéa, l'hydrie des Hespérides, le Patinir).
-**Les cartes claires** : une gravure ou un vase à fond blanc donne un or pâle (Hélios, Nyx, Héméra, l'outre, la biche, les ailes,
-l'Atlantide, Mycènes, l'Olympe) — à valider avec l'utilisateur.
+**Les cartes claires** : passées en or sur noir le 8 novembre 2026 (voir « Le style »).
 
-**À reprendre** (Commons a répondu 429 presque toute la soirée ; depuis le correctif du 7 novembre, le script prend la vignette
-standard de 960 px, ou celle de 500 px en repli, et plus l'original) : Ariane endormie (`Museo-Vaticano-sculture-02-Arianna.jpg`,
-1 033 px : l'original refusé) ; Buttonwood (`1792 Buttonwood Agreement.jpg`) ; pour les dieux, la licence encore à vérifier par le
-script : Hypnos et Thanatos (`Euphronios krater side A MET L.2006.10.jpg`), Éris (`Eris Antikensammlung Berlin F1775.jpg`), Thémis
-(`Themis Aigeus Antikensammlung Berlin F2538.jpg`), Gaïa (`Birth Erikhthonios Staatliche Antikensammlungen 2413.jpg`), Hadès
-(`Amphora Hades Louvre G209.jpg`), Océan et Téthys (`Okeanos London 1971.11-1.1.jpg`), Thétis (`Thetis Peleus Louvre G65.jpg`) ;
-une adresse d'image du Met qui contient une espace (`…/DP102163 .jpg`) fait encore échouer le script. **Restent en médaille** faute
+**Repris le 8 novembre 2026** (la licence vérifiée par le script, l'image tirée de Commons sans le marteler) : Ariane endormie (la
+carte postale ancienne du Vatican, meilleure que le camée), Buttonwood, Hypnos et Thanatos, Éris, Thémis, Gaïa, Hadès, Thétis ; Pâris et
+Atalante. **Refusé** : Océan et Téthys (`Okeanos London 1971.11-1.1.jpg`, CC BY-SA 4.0 : la photo du British Museum). **Restent en médaille** faute
 d'œuvre sûre et lisible : les Titans et primordiaux sans image antique qui les nomme, les héros sans œuvre antique (Midas, Tantale,
 Deucalion, Hippolyte, Télémaque ; Pandore n'a que du CC BY-SA, refusé), douze créatures (les Cyclopes, les Hécatonchires, Échidna,
 les Harpies, Charybde, Scylla, Chiron, Talos, Argos, les Grées, le Phénix, les Érinyes), dix-sept objets, dix-huit lieux, les légendes
@@ -162,7 +192,8 @@ vivantes ou sans photo libre (Dow et Bachelier : trop petites), et la plupart de
 
 `index.html` : **+55 Ko** (16 661 967 → 16 717 264 octets : `pass-art.js` 33 Ko avec son registre, `pass-art.css` 9 Ko, les matières de
 `pass-3d.js`). Le dépôt : `pass-art/` **4,9 Mo** (5 097 637 octets : 126 images webp et `registre.json`), hors d'`index.html`, chargées
-à l'écran seulement.
+à l'écran seulement. Le 8 novembre 2026 (les cartes claires et dix cartes de plus) : `index.html` +1,8 Ko (le registre court) ;
+`pass-art/` 19,9 Mo (198 images en deux tailles et `registre.json`, les bannières refaites comprises).
 
 ## Tests
 

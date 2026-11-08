@@ -1915,17 +1915,22 @@
    "oid": 396205,
    "k": 0,
    "crop": [
-    0.24,
-    0.08,
-    0.76,
-    0.82
+    0.37,
+    0.19,
+    0.67,
+    0.69
    ],
    "fond": "non",
-   "vig": 0.5,
+   "vig": 0.6,
    "titre": "William Hogarth, « The South Sea Scheme », gravure satirique sur la bulle des mers du Sud",
    "fx": 50,
-   "fy": 40,
-   "q": 58
+   "fy": 32,
+   "q": 58,
+   "plat": 0.04,
+   "hi": 97,
+   "gamma": 1.4,
+   "plafond": 0.92,
+   "inv": true
   },
   {
    "id": "voc",
@@ -1986,14 +1991,16 @@
    "numero": "",
    "date_fr": "17e siècle",
    "crop": [
-    0.06,
-    0.0,
-    0.94,
-    0.86
+    0.1,
+    0.03,
+    0.88,
+    0.9
    ],
    "titre": "La tulipe « Semper Augustus », aquarelle du 17e siècle",
    "fx": 50,
-   "fy": 35
+   "fy": 30,
+   "tol": 0.08,
+   "sat": 0.2
   },
   {
    "id": "ares",
@@ -2129,10 +2136,14 @@
     0.66
    ],
    "fond": "non",
-   "vig": 0.7,
+   "vig": 0.85,
    "titre": "Lécythe à figures noires sur fond blanc : Hélios se lève sur son quadrige, son nom écrit autour du soleil",
    "fx": 50,
-   "fy": 45
+   "fy": 45,
+   "inv": true,
+   "plat": 0.12,
+   "hi": 97,
+   "gamma": 1.15
   },
   {
    "id": "nyx",
@@ -2146,10 +2157,14 @@
     0.72
    ],
    "fond": "non",
-   "vig": 0.6,
+   "vig": 0.7,
    "titre": "Lécythe à figures noires sur fond blanc : Nyx, la Nuit, s’éloigne sur son char quand le Soleil se lève",
    "fx": 50,
-   "fy": 15
+   "fy": 15,
+   "inv": true,
+   "plat": 0.12,
+   "hi": 97,
+   "gamma": 1.15
   },
   {
    "id": "hemera",
@@ -2157,23 +2172,28 @@
    "oid": 649972,
    "k": 0,
    "crop": [
-    0.18,
-    0.1,
-    0.82,
+    0.22,
+    0.16,
+    0.78,
     0.86
    ],
    "fond": "non",
-   "vig": 0.6,
-   "gamma": 1.3,
+   "vig": 0.45,
+   "gamma": 0.85,
    "titre": "Eau-forte de William Young Ottley : la Nuit et ses enfants, l’Éther et le Jour (Héméra), d’après la Théogonie d’Hésiode",
    "fx": 50,
-   "fy": 25,
+   "fy": 30,
    "date_fr": "1803–1828",
    "cartes": [
     "hemera",
     "ether"
    ],
-   "q": 60
+   "q": 60,
+   "plat": 0.04,
+   "lo": 1,
+   "hi": 96,
+   "inv": true,
+   "s": 0.15
   },
   {
    "id": "panique1907",
@@ -2230,12 +2250,17 @@
     1.0
    ],
    "fond": "non",
-   "vig": 0.35,
+   "vig": 0.75,
    "titre": "Wall Street pendant la panique de 1873 : devant les bureaux de Jay Cooke & Company, gravure sur bois",
    "fx": 50,
    "fy": 40,
    "clarte": 60,
-   "s": 0.15
+   "s": 0.25,
+   "plat": 0.03,
+   "lo": 34,
+   "hi": 97,
+   "gamma": 2.2,
+   "plafond": 0.8
   },
   {
    "id": "law",
@@ -2252,12 +2277,18 @@
     0.96
    ],
    "fond": "non",
-   "vig": 0.35,
+   "vig": 0.75,
    "titre": "La rue Quincampoix en 1720, où s’échangeaient les actions du système de Law, estampe",
    "fx": 50,
    "fy": 45,
    "q": 50,
-   "nettete": 30
+   "nettete": 30,
+   "plat": 0.03,
+   "lo": 38,
+   "hi": 97,
+   "gamma": 2.3,
+   "s": 0.25,
+   "plafond": 0.78
   },
   {
    "id": "petrole1973",
@@ -2274,10 +2305,12 @@
     1.0
    ],
    "fond": "non",
-   "vig": 0.35,
+   "vig": 0.5,
    "titre": "« Plus d’essence » : une station-service de l’Oregon pendant la pénurie d’octobre 1973, photographie de David Falconer",
    "fx": 50,
-   "fy": 45
+   "fy": 45,
+   "gamma": 1.2,
+   "plafond": 0.85
   },
   {
    "id": "blackfriday1869",
@@ -2397,10 +2430,13 @@
     0.95
    ],
    "fond": "non",
-   "vig": 0.3,
+   "vig": 0.85,
    "titre": "Muriel Siebert dans une publicité de sa maison de courtage, années 1970",
    "fx": 38,
-   "fy": 25
+   "fy": 25,
+   "lo": 8,
+   "gamma": 1.25,
+   "s": 0.18
   },
   {
    "id": "cbot",
@@ -2457,10 +2493,23 @@
     0.75
    ],
    "fond": "non",
-   "vig": 0.3,
+   "vig": 0.5,
    "titre": "« President’s signature enacts currency law » : la signature du Federal Reserve Act à la une d’un journal du 24 décembre 1913",
    "fx": 50,
-   "fy": 40
+   "fy": 40,
+   "inv": true,
+   "plat": 0.04,
+   "hi": 92,
+   "gamma": 1.2,
+   "positif": [
+    [
+     0.03,
+     0.44,
+     0.47,
+     0.85
+    ]
+   ],
+   "positif_gamma": 1.6
   },
   {
    "id": "wsj1889",
@@ -2477,8 +2526,36 @@
     1.0
    ],
    "fond": "non",
-   "vig": 0.3,
+   "vig": 0.45,
    "titre": "La une du premier numéro du Wall Street Journal, 8 juillet 1889",
+   "fx": 50,
+   "fy": 30,
+   "inv": true,
+   "plat": 0.04,
+   "hi": 90,
+   "gamma": 1.1
+  },
+  {
+   "id": "buttonwood",
+   "source": "commons",
+   "fichier": "1792 Buttonwood Agreement.jpg",
+   "musee": "Wikimedia Commons : l’acte manuscrit du 17 mai 1792 (domaine public)",
+   "court": "Wikimedia Commons",
+   "numero": "",
+   "date_fr": "17 mai 1792",
+   "crop": [
+    0.03,
+    0.02,
+    0.97,
+    0.98
+   ],
+   "fond": "non",
+   "inv": true,
+   "plat": 0.04,
+   "hi": 92,
+   "gamma": 1.1,
+   "vig": 0.4,
+   "titre": "L’accord de Buttonwood : le texte et les signatures des vingt-quatre courtiers de New York",
    "fx": 50,
    "fy": 30
   },
@@ -2574,18 +2651,22 @@
    "oid": 428687,
    "k": 0,
    "crop": [
-    0.04,
-    0.1,
-    0.96,
-    0.84
+    0.22,
+    0.17,
+    0.95,
+    0.8
    ],
    "fond": "non",
    "vig": 0.6,
-   "gamma": 1.45,
+   "gamma": 1.4,
    "q": 58,
    "titre": "Heinrich Aldegrever, « Héraclès et la biche », gravure de la suite des Travaux d’Héraclès",
-   "fx": 50,
-   "fy": 40
+   "fx": 58,
+   "fy": 30,
+   "plat": 0.04,
+   "hi": 97,
+   "plafond": 0.92,
+   "inv": true
   },
   {
    "id": "sanglier-calydon",
@@ -2763,17 +2844,21 @@
    "oid": 371214,
    "k": 0,
    "crop": [
-    0.3,
+    0.28,
     0.08,
-    0.95,
-    0.95
+    0.78,
+    0.92
    ],
    "fond": "non",
-   "vig": 0.5,
-   "gamma": 1.4,
+   "vig": 0.7,
+   "gamma": 1.25,
    "titre": "Franz Xaver Wagenschön, « Dédale façonne en cire les ailes d’Icare », dessin",
-   "fx": 55,
-   "fy": 40
+   "fx": 58,
+   "fy": 40,
+   "lo": 62,
+   "hi": 99.5,
+   "s": 0.15,
+   "plafond": 0.92
   },
   {
    "id": "outre",
@@ -2787,15 +2872,17 @@
     0.86
    ],
    "fond": "non",
-   "vig": 0.65,
-   "gamma": 1.6,
-   "lo": 2,
-   "hi": 99,
+   "vig": 0.95,
+   "gamma": 1.3,
+   "lo": 62,
+   "hi": 99.5,
    "q": 55,
    "titre": "Bartolomeo Crivellari d’après Pellegrino Tibaldi : les compagnons d’Ulysse emportent l’outre où Éole a enfermé les vents",
    "date_fr": "1756",
    "fx": 45,
-   "fy": 50
+   "fy": 50,
+   "s": 0.15,
+   "plafond": 0.92
   },
   {
    "id": "labyrinthe",
@@ -2903,11 +2990,14 @@
     0.98
    ],
    "fond": "non",
-   "vig": 0.55,
-   "gamma": 1.4,
+   "vig": 0.6,
+   "gamma": 1.15,
    "titre": "Athanasius Kircher, « Situs Insulae Atlantidis », la carte de l’Atlantide d’après Platon (le sud en haut)",
    "fx": 50,
-   "fy": 50
+   "fy": 50,
+   "inv": true,
+   "plat": 0.03,
+   "hi": 92
   },
   {
    "id": "acropole",
@@ -2940,10 +3030,17 @@
     0.92
    ],
    "fond": "non",
-   "vig": 0.3,
+   "vig": 0.65,
    "titre": "La porte des Lions de Mycènes, gravure du « Mycènes » d’Heinrich Schliemann",
    "fx": 50,
-   "fy": 35
+   "fy": 35,
+   "lo": 30,
+   "hi": 99.5,
+   "gamma": 1.5,
+   "s": 0.2,
+   "plafond": 0.95,
+   "lisse": 3,
+   "clarte": 60
   },
   {
    "id": "colonnes",
@@ -2957,11 +3054,19 @@
     0.85
    ],
    "fond": "non",
-   "vig": 0.35,
+   "vig": 0.6,
    "titre": "Le rocher de Gibraltar, l’une des Colonnes d’Héraclès, photographie",
    "date_fr": "années 1880–1890",
    "fx": 50,
-   "fy": 50
+   "fy": 50,
+   "lo": 25,
+   "hi": 99.5,
+   "gamma": 1.6,
+   "s": 0.2,
+   "haut": [
+    0.85,
+    0.45
+   ]
   },
   {
    "id": "olympe",
@@ -2975,14 +3080,21 @@
     0.98
    ],
    "fond": "non",
-   "vig": 0.35,
-   "lo": 2,
-   "hi": 99.5,
-   "gamma": 1.15,
+   "vig": 0.7,
+   "lo": 18,
+   "hi": 99.6,
+   "gamma": 1.8,
    "clarte": 60,
    "titre": "Edward Lear, « Le mont Olympe vu de Larissa, Thessalie », dessin",
    "fx": 50,
-   "fy": 40
+   "fy": 40,
+   "mix": [
+    0.9,
+    0.3,
+    -0.2
+   ],
+   "s": 0.22,
+   "plafond": 0.9
   },
   {
    "id": "egee-mer",
@@ -2996,12 +3108,18 @@
     1.0
    ],
    "fond": "non",
-   "vig": 0.3,
-   "lo": 1,
+   "vig": 0.5,
+   "lo": 8,
    "hi": 99.8,
    "titre": "Frederic Edwin Church, « La mer Égée », huile sur toile",
    "fx": 50,
-   "fy": 40
+   "fy": 40,
+   "gamma": 1.35,
+   "s": 0.18,
+   "haut": [
+    0.45,
+    0.4
+   ]
   },
   {
    "id": "enee",
@@ -3315,13 +3433,24 @@
   },
   {
    "id": "ariane",
-   "source": "met",
-   "oid": 247586,
-   "k": 0,
-   "crop": "auto",
-   "titre": "Camée de sardoine : Dionysos et Ariane sur leur char",
-   "fx": 50,
-   "fy": 40
+   "source": "commons",
+   "crop": [
+    0.5,
+    0.06,
+    0.92,
+    0.84
+   ],
+   "titre": "Ariane endormie, statue de marbre des musées du Vatican",
+   "fx": 60,
+   "fy": 25,
+   "fichier": "Museo-Vaticano-sculture-02-Arianna.jpg",
+   "musee": "Musées du Vatican ; carte postale de Rome, vers 1920 (domaine public)",
+   "court": "Musées du Vatican",
+   "numero": "",
+   "date_fr": "copie romaine (2e siècle) d’un original hellénistique",
+   "fond": "non",
+   "vig": 0.45,
+   "lo": 3
   },
   {
    "id": "narcisse",
@@ -3407,6 +3536,202 @@
    "titre": "Sarcophage de la chasse de Calydon : Méléagre, au centre, frappe le sanglier de sa lance",
    "fx": 40,
    "fy": 22
+  },
+  {
+   "id": "paris",
+   "source": "commons",
+   "fichier": "Aphaia pediment Paris W-XI Glyptothek Munich 81.jpg",
+   "musee": "Glyptothèque de Munich (photo : Bibi Saint-Pol, domaine public)",
+   "court": "Glyptothèque de Munich",
+   "numero": "W-XI",
+   "date_fr": "vers 505–500 av. J.-C.",
+   "crop": [
+    0.24,
+    0.05,
+    0.99,
+    0.86
+   ],
+   "fond": "non",
+   "vig": 0.6,
+   "lo": 30,
+   "gamma": 1.1,
+   "titre": "L’archer troyen dit « Pâris », fronton ouest du temple d’Aphaïa à Égine",
+   "fx": 62,
+   "fy": 22
+  },
+  {
+   "id": "atalante",
+   "source": "commons",
+   "fichier": "Atalanta Vatican Inv2784.jpg",
+   "musee": "Musées du Vatican (photo : Jastrow, domaine public)",
+   "court": "Musées du Vatican",
+   "numero": "inv. 2784",
+   "date_fr": "1er siècle av. J.-C.",
+   "crop": [
+    0.1,
+    0.02,
+    0.92,
+    0.62
+   ],
+   "titre": "Statue dite « Atalante » : une jeune fille, la palme de la victoire sur le tronc",
+   "fx": 50,
+   "fy": 20
+  },
+  {
+   "id": "hypnos",
+   "source": "commons",
+   "fichier": "Euphronios krater side A MET L.2006.10.jpg",
+   "musee": "Museo nazionale Cerite, Cerveteri, autrefois au Metropolitan Museum (photo du domaine public)",
+   "court": "Museo nazionale Cerite",
+   "numero": "",
+   "date_fr": "vers 515 av. J.-C.",
+   "crop": [
+    0.22,
+    0.04,
+    0.78,
+    0.86
+   ],
+   "fond": "non",
+   "vig": 0.5,
+   "mix": [
+    1.0,
+    0.2,
+    -0.9
+   ],
+   "lo": 5,
+   "hi": 99.5,
+   "gamma": 1.1,
+   "cartes": [
+    "hypnos",
+    "thanatos"
+   ],
+   "titre": "Cratère d’Euphronios : Hypnos et Thanatos, le Sommeil et la Mort, emportent le corps de Sarpédon sous le regard d’Hermès",
+   "fx": 50,
+   "fy": 40
+  },
+  {
+   "id": "eris",
+   "source": "commons",
+   "fichier": "Eris Antikensammlung Berlin F1775.jpg",
+   "musee": "Antikensammlung de Berlin (domaine public)",
+   "court": "Antikensammlung, Berlin",
+   "numero": "F 1775",
+   "date_fr": "575–525 av. J.-C.",
+   "crop": [
+    0.06,
+    0.02,
+    0.94,
+    0.98
+   ],
+   "fond": "non",
+   "vig": 0.35,
+   "titre": "Coupe attique à figures noires : Éris, la Discorde, ailée, son nom inscrit",
+   "fx": 50,
+   "fy": 28
+  },
+  {
+   "id": "themis",
+   "source": "commons",
+   "fichier": "Themis Aigeus Antikensammlung Berlin F2538.jpg",
+   "musee": "Antikensammlung de Berlin ; dessin publié par Eduard Gerhard en 1846 (domaine public)",
+   "court": "Antikensammlung, Berlin",
+   "numero": "F 2538",
+   "date_fr": "440–430 av. J.-C.",
+   "crop": [
+    0.14,
+    0.12,
+    0.56,
+    0.9
+   ],
+   "fond": "non",
+   "vig": 0.5,
+   "titre": "Coupe du peintre de Kodros : Thémis, assise sur le trépied de Delphes, rend l’oracle au roi Égée (dessin d’Eduard Gerhard)",
+   "fx": 50,
+   "fy": 25
+  },
+  {
+   "id": "gaia",
+   "source": "commons",
+   "fichier": "Birth Erikhthonios Staatliche Antikensammlungen 2413.jpg",
+   "musee": "Staatliche Antikensammlungen, Munich (photo : Bibi Saint-Pol, domaine public)",
+   "court": "Antikensammlungen, Munich",
+   "numero": "2413",
+   "date_fr": "470–460 av. J.-C.",
+   "crop": [
+    0.02,
+    0.3,
+    0.62,
+    0.86
+   ],
+   "fond": "non",
+   "vig": 0.55,
+   "mix": [
+    1.0,
+    0.2,
+    -0.9
+   ],
+   "lo": 5,
+   "hi": 99.5,
+   "gamma": 1.1,
+   "titre": "Stamnos d’Hermonax : Gaïa, la Terre, sort du sol et tend le petit Érichthonios à Athéna",
+   "fx": 30,
+   "fy": 70
+  },
+  {
+   "id": "hades",
+   "source": "commons",
+   "fichier": "Amphora Hades Louvre G209.jpg",
+   "musee": "Musée du Louvre (photo : Jastrow, domaine public)",
+   "court": "Musée du Louvre",
+   "numero": "G 209",
+   "date_fr": "vers 470 av. J.-C.",
+   "crop": [
+    0.18,
+    0.05,
+    0.95,
+    1.0
+   ],
+   "fond": "non",
+   "vig": 0.55,
+   "mix": [
+    1.0,
+    0.2,
+    -0.9
+   ],
+   "lo": 5,
+   "hi": 99.5,
+   "gamma": 1.1,
+   "titre": "Amphore du peintre d’Oionoklès : Hadès, couronné, le sceptre et la corne d’abondance, devant Perséphone",
+   "fx": 55,
+   "fy": 22
+  },
+  {
+   "id": "thetis",
+   "source": "commons",
+   "fichier": "Thetis Peleus Louvre G65.jpg",
+   "musee": "Musée du Louvre (photo : Jastrow, domaine public)",
+   "court": "Musée du Louvre",
+   "numero": "G 65",
+   "date_fr": "vers 510–500 av. J.-C.",
+   "crop": [
+    0.08,
+    0.12,
+    0.66,
+    0.92
+   ],
+   "fond": "non",
+   "vig": 0.55,
+   "mix": [
+    1.0,
+    0.2,
+    -0.9
+   ],
+   "lo": 5,
+   "hi": 99.5,
+   "gamma": 1.1,
+   "titre": "Péliké attique à figures rouges : Pélée s’empare de Thétis",
+   "fx": 45,
+   "fy": 30
   }
  ]
 }

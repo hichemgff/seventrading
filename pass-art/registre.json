@@ -2951,6 +2951,28 @@
    "sujet": ""
   },
   {
+   "musee": "Wikimedia Commons : l’acte manuscrit du 17 mai 1792 (domaine public)",
+   "court": "Wikimedia Commons",
+   "numero": "",
+   "titre_source": "1792 Buttonwood Agreement.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:1792_Buttonwood_Agreement.jpg",
+   "image": "https://upload.wikimedia.org/wikipedia/commons/e/e6/1792_Buttonwood_Agreement.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "auteur_photo": "Founding and Subsequent Fathers",
+   "id": "buttonwood",
+   "cartes": [
+    "buttonwood"
+   ],
+   "fichiers": [
+    "pass-art/buttonwood.webp",
+    "pass-art/buttonwood-p.webp"
+   ],
+   "titre": "L’accord de Buttonwood : le texte et les signatures des vingt-quatre courtiers de New York",
+   "date": "17 mai 1792",
+   "sujet": ""
+  },
+  {
    "musee": "Library of Congress, via Wikimedia Commons : photographie de Hollinger & Rockey, 1897 (domaine public)",
    "court": "Wikimedia Commons",
    "numero": "LCCN 2005685231",
@@ -4051,15 +4073,15 @@
    "sujet": ""
   },
   {
-   "musee": "The Metropolitan Museum of Art",
-   "court": "The Met",
-   "numero": "06.1204",
-   "objet": 247586,
-   "titre_source": "Sardonyx cameo with Dionysus and Ariadne",
-   "date_source": "1st century BCE–1st century CE",
-   "licence": "CC0 1.0 (Open Access, domaine public)",
-   "lien": "https://www.metmuseum.org/art/collection/search/247586",
-   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP155534.jpg",
+   "musee": "Musées du Vatican ; carte postale de Rome, vers 1920 (domaine public)",
+   "court": "Musées du Vatican",
+   "numero": "",
+   "titre_source": "Museo-Vaticano-sculture-02-Arianna.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Museo-Vaticano-sculture-02-Arianna.jpg",
+   "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0a/Museo-Vaticano-sculture-02-Arianna.jpg/960px-Museo-Vaticano-sculture-02-Arianna.jpg",
+   "auteur_photo": "Text:  Ed.Ris. E.G.D.V.Roma",
    "id": "ariane",
    "cartes": [
     "ariane"
@@ -4068,8 +4090,8 @@
     "pass-art/ariane.webp",
     "pass-art/ariane-p.webp"
    ],
-   "titre": "Camée de sardoine : Dionysos et Ariane sur leur char",
-   "date": "1er siècle av. J.-C.–1er siècle apr. J.-C.",
+   "titre": "Ariane endormie, statue de marbre des musées du Vatican",
+   "date": "copie romaine (2e siècle) d’un original hellénistique",
    "sujet": ""
   },
   {
@@ -4158,6 +4180,183 @@
    ],
    "titre": "Sarcophage de la chasse de Calydon : Méléagre, au centre, frappe le sanglier de sa lance",
    "date": "époque romaine",
+   "sujet": ""
+  },
+  {
+   "musee": "Glyptothèque de Munich (photo : Bibi Saint-Pol, domaine public)",
+   "court": "Glyptothèque de Munich",
+   "numero": "W-XI",
+   "titre_source": "Aphaia pediment Paris W-XI Glyptothek Munich 81.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Aphaia_pediment_Paris_W-XI_Glyptothek_Munich_81.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Aphaia_pediment_Paris_W-XI_Glyptothek_Munich_81.jpg/1280px-Aphaia_pediment_Paris_W-XI_Glyptothek_Munich_81.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "",
+   "id": "paris",
+   "cartes": [
+    "paris"
+   ],
+   "fichiers": [
+    "pass-art/paris.webp",
+    "pass-art/paris-p.webp"
+   ],
+   "titre": "L’archer troyen dit « Pâris », fronton ouest du temple d’Aphaïa à Égine",
+   "date": "vers 505–500 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "Musées du Vatican (photo : Jastrow, domaine public)",
+   "court": "Musées du Vatican",
+   "numero": "inv. 2784",
+   "titre_source": "Atalanta Vatican Inv2784.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Atalanta_Vatican_Inv2784.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Atalanta_Vatican_Inv2784.jpg/1280px-Atalanta_Vatican_Inv2784.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "Pasiteles",
+   "id": "atalante",
+   "cartes": [
+    "atalante"
+   ],
+   "fichiers": [
+    "pass-art/atalante.webp",
+    "pass-art/atalante-p.webp"
+   ],
+   "titre": "Statue dite « Atalante » : une jeune fille, la palme de la victoire sur le tronc",
+   "date": "1er siècle av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "Museo nazionale Cerite, Cerveteri, autrefois au Metropolitan Museum (photo du domaine public)",
+   "court": "Museo nazionale Cerite",
+   "numero": "",
+   "titre_source": "Euphronios krater side A MET L.2006.10.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Euphronios_krater_side_A_MET_L.2006.10.jpg",
+   "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Euphronios_krater_side_A_MET_L.2006.10.jpg/960px-Euphronios_krater_side_A_MET_L.2006.10.jpg",
+   "auteur_photo": "Jaime Ardiles-Arce (photographer). Krater by Euphronios (painter) and Euxitheos (potter).",
+   "id": "hypnos",
+   "cartes": [
+    "hypnos",
+    "thanatos"
+   ],
+   "fichiers": [
+    "pass-art/hypnos.webp",
+    "pass-art/hypnos-p.webp"
+   ],
+   "titre": "Cratère d’Euphronios : Hypnos et Thanatos, le Sommeil et la Mort, emportent le corps de Sarpédon sous le regard d’Hermès",
+   "date": "vers 515 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "Antikensammlung de Berlin (domaine public)",
+   "court": "Antikensammlung, Berlin",
+   "numero": "F 1775",
+   "titre_source": "Eris Antikensammlung Berlin F1775.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Eris_Antikensammlung_Berlin_F1775.jpg",
+   "image": "https://upload.wikimedia.org/wikipedia/commons/7/73/Eris_Antikensammlung_Berlin_F1775.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "auteur_photo": "",
+   "id": "eris",
+   "cartes": [
+    "eris"
+   ],
+   "fichiers": [
+    "pass-art/eris.webp",
+    "pass-art/eris-p.webp"
+   ],
+   "titre": "Coupe attique à figures noires : Éris, la Discorde, ailée, son nom inscrit",
+   "date": "575–525 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "Antikensammlung de Berlin ; dessin publié par Eduard Gerhard en 1846 (domaine public)",
+   "court": "Antikensammlung, Berlin",
+   "numero": "F 2538",
+   "titre_source": "Themis Aigeus Antikensammlung Berlin F2538.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Themis_Aigeus_Antikensammlung_Berlin_F2538.jpg",
+   "image": "https://upload.wikimedia.org/wikipedia/commons/7/79/Themis_Aigeus_Antikensammlung_Berlin_F2538.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "auteur_photo": "Kodros Painter",
+   "id": "themis",
+   "cartes": [
+    "themis"
+   ],
+   "fichiers": [
+    "pass-art/themis.webp",
+    "pass-art/themis-p.webp"
+   ],
+   "titre": "Coupe du peintre de Kodros : Thémis, assise sur le trépied de Delphes, rend l’oracle au roi Égée (dessin d’Eduard Gerhard)",
+   "date": "440–430 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "Staatliche Antikensammlungen, Munich (photo : Bibi Saint-Pol, domaine public)",
+   "court": "Antikensammlungen, Munich",
+   "numero": "2413",
+   "titre_source": "Birth Erikhthonios Staatliche Antikensammlungen 2413.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Birth_Erikhthonios_Staatliche_Antikensammlungen_2413.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Birth_Erikhthonios_Staatliche_Antikensammlungen_2413.jpg/1280px-Birth_Erikhthonios_Staatliche_Antikensammlungen_2413.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "Hermonax",
+   "id": "gaia",
+   "cartes": [
+    "gaia"
+   ],
+   "fichiers": [
+    "pass-art/gaia.webp",
+    "pass-art/gaia-p.webp"
+   ],
+   "titre": "Stamnos d’Hermonax : Gaïa, la Terre, sort du sol et tend le petit Érichthonios à Athéna",
+   "date": "470–460 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "Musée du Louvre (photo : Jastrow, domaine public)",
+   "court": "Musée du Louvre",
+   "numero": "G 209",
+   "titre_source": "Amphora Hades Louvre G209.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Amphora_Hades_Louvre_G209.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Amphora_Hades_Louvre_G209.jpg/1280px-Amphora_Hades_Louvre_G209.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "Oionokles Painter",
+   "id": "hades",
+   "cartes": [
+    "hades"
+   ],
+   "fichiers": [
+    "pass-art/hades.webp",
+    "pass-art/hades-p.webp"
+   ],
+   "titre": "Amphore du peintre d’Oionoklès : Hadès, couronné, le sceptre et la corne d’abondance, devant Perséphone",
+   "date": "vers 470 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "Musée du Louvre (photo : Jastrow, domaine public)",
+   "court": "Musée du Louvre",
+   "numero": "G 65",
+   "titre_source": "Thetis Peleus Louvre G65.jpg",
+   "date_source": "",
+   "licence": "Public domain",
+   "lien": "https://commons.wikimedia.org/wiki/File:Thetis_Peleus_Louvre_G65.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Thetis_Peleus_Louvre_G65.jpg/1280px-Thetis_Peleus_Louvre_G65.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "auteur_photo": "Pioneer Group or Smikros",
+   "id": "thetis",
+   "cartes": [
+    "thetis"
+   ],
+   "fichiers": [
+    "pass-art/thetis.webp",
+    "pass-art/thetis-p.webp"
+   ],
+   "titre": "Péliké attique à figures rouges : Pélée s’empare de Thétis",
+   "date": "vers 510–500 av. J.-C.",
    "sujet": ""
   }
  ]
