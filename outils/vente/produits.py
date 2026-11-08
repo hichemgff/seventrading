@@ -415,7 +415,7 @@ ecrire('communaute', {"chemin": "communaute/", "menu": "communaute", "titre": "L
       ('cible', 'Les tâches', 'Du jour, de la semaine, du mois et de la saison, cochées toutes seules ; les quêtes, le boss de la semaine.'),
       ('carte', 'Le Codex', 'Des centaines de cartes : la mythologie grecque, les légendes du trading, les grands krachs, la culture des traders.'),
       ('coffre', 'Les coffres', 'D\'Hermès, de Ploutos, de Midas, du Minotaure : chances et contenu montrés en entier.'),
-      ('trophee', 'Le Trésor', 'Cadres, bannières, titres, avatars, ambiances, habillages de certificat.'),
+      ('trophee', 'Le Trésor', 'Cadres, bannières, titres, avatars, habillages de certificat.'),
       ('carte', 'Ma carte', 'Ta carte de trader, tes insignes, à partager.'),
       ('podium', 'Les ligues', 'Bronze, Argent, Or, Orichalque, Adamant, Minotaure.')])]),
   allume('Le trading en prop firm se vit souvent seul. <em>Plus maintenant.</em>'),

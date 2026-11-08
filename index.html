@@ -28250,8 +28250,9 @@ html.v2-calme .ps *,html.v2-calme .ps-ouv *{animation:none!important;transition:
 @media (prefers-reduced-motion:reduce){.ps *,.ps-ouv *,.ps-toast{animation:none!important;transition:none!important}}
 
 /* ══════════════════════════════════════════════════════════════════════
-   LOT 3 (31 octobre 2026) : les avatars, les typographies et les ambiances ; le trésor en grand et son aperçu ; « Ma carte »
-   (pass-carte.js). Les objets gardent leurs couleurs (ce sont des objets) ; l'interface du Pass reste aux gris d'Apple.
+   LOT 3 (31 octobre 2026) : les avatars, les typographies (et les ambiances, retirées le 8 novembre 2026) ; le trésor en grand
+   et son aperçu ; « Ma carte » (pass-carte.js). Les objets gardent leurs couleurs (ce sont des objets) ; l'interface du Pass
+   reste aux gris d'Apple.
    ══════════════════════════════════════════════════════════════════════ */
 
 /* ═══ LES AVATARS : un fond (le dégradé de l'objet) et un glyphe blanc, à la place de la photo ═══ */
@@ -28307,37 +28308,7 @@ html.v2 :is(.cm-ig-l1 h2:has(>[data-pol="p-oracle"]),#ap#ap#ap#ap#ap){--pol-k:.8
 html.v2 :is(.cm-ig-l1 h2:has(>[data-pol="p-cyber"]),#ap#ap#ap#ap#ap){--pol-k:.8;font-family:"Monoton",-apple-system,Inter,sans-serif!important;font-weight:400!important;letter-spacing:.02em!important}
 @container cmpf (max-width:599px){html.v2 .cm-ig-l1 h2:has(>[data-pol]){font-size:calc(22px*var(--pol-k,1))}}
 
-/* ═══ LES AMBIANCES (en triplets r,g,b : --amb-a l'accent, --amb-l la lueur, --amb-n1 / --amb-n2 la nappe ; --amb-x la matière) ═══
-   Refaites le 8 novembre 2026 (vague 4 : « retravaille également les ambiances ») : plus des dégradés saturés plaqués, une lumière
-   d'ambiance au style du site — une teinte discrète dans le verre, une lueur douce, une matière (les étoiles de la nuit, le veinage du
-   marbre, les braises de la forge, le pourpre profond… : psAmbMatSVG, écrite au premier besoin dans --amb-x). Elles habillent ta carte
-   (la lueur et la matière dans l'onyx, l'accent sobre de la barre d'alpha et du filet), le haut de TON Pass et ta plaque — rien
-   d'autre ; jamais le vert, le rouge ni l'or de l'action. Les mêmes couleurs dans PS_AMB (les images). */
-.ps-m-olympe{--amb-a:196,206,236;--amb-l:120,140,220;--amb-n1:22,27,46;--amb-n2:8,9,16}
-.ps-m-eos{--amb-a:240,206,190;--amb-l:232,150,128;--amb-n1:52,30,42;--amb-n2:16,10,14}
-.ps-m-egee{--amb-a:178,212,236;--amb-l:70,140,210;--amb-n1:8,34,58;--amb-n2:3,12,22}
-.ps-m-marbre{--amb-a:228,222,210;--amb-l:232,226,214;--amb-n1:52,50,47;--amb-n2:20,19,18}
-.ps-m-forge{--amb-a:234,180,170;--amb-l:236,118,52;--amb-n1:48,22,10;--amb-n2:14,7,4}
-.ps-m-tyr{--amb-a:214,196,232;--amb-l:150,80,200;--amb-n1:46,16,64;--amb-n2:14,5,20}
-.ps-m-midas{--amb-a:236,230,212;--amb-l:196,160,120;--amb-n1:46,36,16;--amb-n2:14,11,5}
-.ps-m-cnossos{--amb-a:196,214,255;--amb-l:220,90,200;--amb-l2:80,150,255;--amb-n1:14,22,70;--amb-n2:24,8,36}
-.ps-m-londres{--amb-a:210,216,222;--amb-l:150,165,185;--amb-n1:30,34,40;--amb-n2:11,12,14}
-.ps-m-newyork{--amb-a:226,212,196;--amb-l:255,150,96;--amb-l2:90,130,200;--amb-n1:20,26,40;--amb-n2:8,9,14}
-.ps-m-asie{--amb-a:214,220,236;--amb-l:170,186,230;--amb-n1:16,20,40;--amb-n2:6,7,14}
-.ps-m-cloture{--amb-a:232,210,214;--amb-l:214,120,150;--amb-l2:120,96,190;--amb-n1:40,20,44;--amb-n2:12,7,14}
-.ps-m-salle{--amb-a:200,228,240;--amb-l:80,190,230;--amb-n1:8,28,40;--amb-n2:4,9,14}
-.ps-m-ouranos{--amb-a:222,214,250;--amb-l:160,140,255;--amb-l2:110,200,255;--amb-n1:24,16,52;--amb-n2:7,5,16}
-/* la barre d'alpha et le filet des chiffres : l'accent, pâle et sobre (une teinte, jamais une couleur vive) */
-.ps-tc.ps-amb .ps-tc-xp-p>i{background:rgb(var(--amb-a))}
-.ps-tc.ps-amb .ps-tc-k{border-top-color:rgba(var(--amb-a),.24)}
-/* le haut de ton Pass : une lueur douce et la matière, comme la couverture d'un profil (sous le mot géant) */
-.ps-salle.ps-amb::before{content:'';position:absolute;inset:0;z-index:-2;pointer-events:none;border-radius:inherit;opacity:.55;
-  background:var(--amb-x,none) center/cover no-repeat,radial-gradient(64% 90% at 10% 0%,rgba(var(--amb-l),.36),transparent 64%),radial-gradient(56% 80% at 100% 100%,rgba(var(--amb-l2,var(--amb-l)),.16),transparent 66%),
-    linear-gradient(165deg,rgba(var(--amb-n1),.85),rgba(var(--amb-n2),0) 74%)}
-/* ta plaque : la même lueur, à gauche */
-.ps-plq.ps-amb{isolation:isolate}
-.ps-plq.ps-amb::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;opacity:.6;background:radial-gradient(55% 170% at 0% 50%,rgba(var(--amb-l),.34),transparent 72%)}
-/* ═══ LES APERÇUS DES TROIS FAMILLES ═══ */
+/* ═══ LES APERÇUS DES FAMILLES DU LOT 3 (l'avatar, la typographie) ═══ */
 .ps-ap-avatar .cm-av{width:56px;height:56px}
 .ps-ap-avatar.t-s .cm-av{width:44px;height:44px}
 .ps-ap-avatar.t-l .cm-av{width:120px;height:120px}
@@ -28349,15 +28320,6 @@ html.v2 :is(.cm-ig-l1 h2:has(>[data-pol="p-cyber"]),#ap#ap#ap#ap#ap){--pol-k:.8;
 .ps-ap-police.t-s .ps-ap-pol{max-width:88px;font-size:calc(15px*var(--pol-k,1))}
 .ps-ap-police.t-s em{display:none}
 .ps-ap-police.t-l .ps-ap-pol{max-width:220px;font-size:calc(30px*var(--pol-k,1))}
-/* l'aperçu d'une ambiance (vague 4) : un éclat de sa matière dans le verre sombre — la lueur qui vient d'en haut, la matière, et en
-   bas la barre d'alpha telle qu'elle sera, un filet sobre ; plus de dégradé saturé */
-.ps-ap-ambiance{width:84px;height:54px;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.1);border:1px solid light-dark(rgba(0,0,0,.075),rgba(255,255,255,.1));background:#0E0E10;background:light-dark(#FFFFFF,#0E0E10)}
-.ps-ap-amb-n{position:absolute;inset:0;background:var(--amb-x,none) center/cover no-repeat,radial-gradient(110% 120% at 18% -10%,rgba(var(--amb-l),.42),transparent 62%),radial-gradient(80% 90% at 100% 110%,rgba(var(--amb-l2,var(--amb-l)),.18),transparent 70%),linear-gradient(165deg,rgb(var(--amb-n1)),rgb(var(--amb-n2)) 78%)}
-.ps-ap-amb-b{position:absolute;left:12%;right:12%;bottom:14%;height:3px;border-radius:999px;background:rgba(255,255,255,.12);background:light-dark(rgba(0,0,0,.072),rgba(255,255,255,.12));overflow:hidden}
-.ps-ap-amb-b>i{display:block;width:58%;height:100%;border-radius:inherit;background:rgb(var(--amb-a))}
-.ps-ap-ambiance.t-s{width:70px;height:46px;border-radius:10px}
-.ps-ap-ambiance.t-l{width:220px;height:130px;border-radius:20px}
-.ps-ap-ambiance.t-l .ps-ap-amb-b{height:4px}
 
 /* ═══ LA CARTE : ses chiffres (un à quatre), ses insignes ═══ */
 .ps-tc-k[style*="--n:3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -28376,7 +28338,7 @@ html.v2 :is(.cm-ig-l1 h2:has(>[data-pol="p-cyber"]),#ap#ap#ap#ap#ap){--pol-k:.8;
 /* au-dessus du téléphone, les genres et les raretés passent à la ligne au lieu de défiler : rien de caché qu'une molette ne
    pourrait atteindre ; au téléphone, le défilement au doigt reste */
 @media (min-width:641px){#ps-col-seg,#ps-col-rar{flex-wrap:wrap;row-gap:2px}}
-/* les huit genres : deux rangées de quatre plutôt qu'un genre seul sur sa ligne (ils tiennent sur une rangée au-delà) */
+/* les sept genres : deux rangées de quatre plutôt qu'un genre seul sur sa ligne (ils tiennent sur une rangée au-delà) */
 @media (min-width:641px) and (max-width:1400px){#ps-col-seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (min-width:641px) and (max-width:1300px){.ps-tr-f{flex-wrap:wrap}.ps-tr-f>.ps-seg{flex-basis:100%}.ps-tr-f>.ps-sw{margin-left:auto}}
 /* l'interrupteur maison : un bouton role=switch (rien de natif), au dessin de ceux d'iOS */
@@ -28401,16 +28363,6 @@ button.ps-ob-ap:focus-visible{outline:2px solid rgba(255,255,255,.85);outline:2p
 .psc-ap-tc .ps-tc-av .cm-av{width:76px;height:76px;font-size:24px}
 .psc-ap-tc .ps-tc-ps{font-size:22px}
 .psc-ap-tc .ps-tc-ps.ps-pol{font-size:calc(22px*var(--pol-k))}
-/* l'aperçu d'une ambiance (le trésor, le survol de « Ma carte ») : ta carte dans sa nappe, celle du haut de ton Pass (.55 ; .22 en
-   clair) — l'accent seul ne la montrait presque pas */
-.psc-ap-amb{position:relative;isolation:isolate;padding:14px;border-radius:30px}
-.psc-ap-amb::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;opacity:.55;
-  background:var(--amb-x,none) center/cover no-repeat,radial-gradient(64% 90% at 10% 0%,rgba(var(--amb-l),.36),transparent 64%),radial-gradient(56% 80% at 100% 100%,rgba(var(--amb-l2,var(--amb-l)),.16),transparent 66%),
-    linear-gradient(165deg,rgba(var(--amb-n1),.85),rgba(var(--amb-n2),0) 74%)}
-/* dans « Ma carte », la nappe déborde autour de la carte : au survol, la carte garde sa taille et sa place ; dans la colonne du
-   trésor, elle déborde sur les côtés (dans la marge du panneau) : la carte garde la largeur des autres aperçus */
-#psc-carte>.psc-ap-amb{margin:-14px}
-#psc-apc .psc-ap-amb{margin:0 -14px}
 .psc-ap-t{display:flex;flex-direction:column;gap:4px;min-width:0}
 .psc-ap-t h3{margin:0;font:800 24px/1.12 -apple-system,"SF Pro Display",Inter,sans-serif;letter-spacing:-.025em;color:#fff;color:light-dark(#1D1D1F,#fff);overflow-wrap:anywhere}
 /* après « Vendre à la Néo-Agora », le focus va au titre de l'aperçu (un repère, pas une commande : pas d'anneau) */
@@ -29138,10 +29090,6 @@ html svg:is(.ps-avt-m,.ps-dr-ic,.ps-tc-gs){stroke:none;stroke-width:1px;fill:non
 /* --tc-w : la tranche du cadre et le rayon des coins (les cartes du site : 28 px, 24 au téléphone et en petit) */
 .ps-tc.ps-tc2{--tc-w:28px;background:#080706!important;background:light-dark(#FFFFFF,#080706)!important;border-radius:var(--tc-w);padding:30px 26px 32px;gap:12px;overflow:hidden;isolation:isolate;color:#fff;color:light-dark(#1D1D1F,#fff);color-scheme:var(--jd-cs,dark)}
 .ps-tc.ps-tc2::after{display:none}
-/* l'ambiance dans la carte (vague 4) : sa lueur qui monte du bas, un peu de lumière en haut à gauche et sa matière, en « écran » sur
-   l'onyx et l'œuvre (elle éclaire, elle ne couvre rien) ; sous le texte, le cadre et le cabochon */
-.ps-tc.ps-tc2.ps-amb::after{display:block;content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;mix-blend-mode:screen;
-  opacity:.62;background:var(--amb-x,none) center/cover no-repeat,radial-gradient(120% 55% at 50% 108%,rgba(var(--amb-l),.36),transparent 72%),radial-gradient(90% 45% at 0% 0%,rgba(var(--amb-l2,var(--amb-l)),.16),transparent 70%)}
 .ps-tc2>.ps-tc-art{position:absolute;left:0;right:0;top:0;aspect-ratio:16/9;max-height:64%;z-index:-1;background:var(--ps-bg,#101012);pointer-events:none}@supports (color:light-dark(#000,#fff)){.ps-tc2>.ps-tc-art{background:var(--ps-bg,light-dark(#FFFFFF,#101012))}}
 /* le voile (8 novembre 2026, les bannières refaites en scènes plein cadre) : un rien en haut pour « Saison 1 » et la marque, la scène
    claire jusqu'à la moitié, puis un fondu franc sous l'avatar et le pseudo (posés plus bas : la scène se voit) */
@@ -29166,7 +29114,6 @@ html.v2 :is(.ps-tc2>.ps-tc-sa,#ap#ap#ap#ap#ap){font-family:Cinzel,Georgia,serif!
 .ps-tc2 .ps-tc-av .cm-av{width:96px;height:96px;font-size:32px}
 .ps-tc2 .ps-tc-id{padding-top:22px}
 .ps-tc2 .ps-tc-k{border-top-color:rgba(255,243,212,.16);border-top-color:light-dark(rgba(0,0,0,.12),rgba(255,243,212,.16))}
-.ps-tc2.ps-amb .ps-tc-k{border-top-color:rgba(var(--amb-a),.24)}
 .ps-tc2 .ps-tc-xp-p{background:rgba(255,255,255,.1);background:light-dark(rgba(0,0,0,.06),rgba(255,255,255,.1))}
 .ps-tc2 .ps-tc-q{padding-top:2px;color:rgba(255,243,212,.86);color:light-dark(rgba(60,60,67,.92),rgba(255,243,212,.86))}
 /* les insignes : une médaille, son titre et sa période */
@@ -29190,7 +29137,6 @@ html.v2 :is(.ps-tc2>.ps-tc-sa,#ap#ap#ap#ap#ap){font-family:Cinzel,Georgia,serif!
 .psc-op-ap .ps-ap-cadre.t-s .cm-av,.psc-op-ap .ps-ap-avatar.t-s .cm-av{width:80px;height:80px;font-size:26px}
 .psc-op-ap .ps-ap-banniere,.psc-op-ap .ps-ap-banniere.t-s{width:120px;height:68px;border-radius:10px}
 .psc-op-ap .ps-ap-banniere .ps-ap-ban-av .cm-av{width:26px;height:26px;font-size:9px}
-.psc-op-ap .ps-ap-ambiance,.psc-op-ap .ps-ap-ambiance.t-s{width:120px;height:68px;border-radius:10px}
 .psc-op-ap .ps-ap-police.t-s{padding:12px 12px;min-width:112px}
 .psc-op-ap .ps-ap-police.t-s .ps-ap-pol{max-width:112px;font-size:calc(19px*var(--pol-k,1))}
 .psc-op-ap .ps-ap-titre,.psc-op-ap .ps-ap-citation{max-width:120px;min-height:68px;display:flex;align-items:center;justify-content:center;background:#141210;background:light-dark(#FFFFFF,#141210);border:1px solid rgba(255,243,212,.1);border:1px solid light-dark(rgba(0,0,0,.075),rgba(255,243,212,.1))}
@@ -29221,7 +29167,7 @@ html.v2 :is(.ps-tc2>.ps-tc-sa,#ap#ap#ap#ap#ap){font-family:Cinzel,Georgia,serif!
   .psc-op{width:118px}
   .psc-op-ap{height:84px}
   .psc-op-ap .ps-ap-cadre .cm-av,.psc-op-ap .ps-ap-avatar .cm-av,.psc-op-ap .ps-ap-cadre.t-s .cm-av,.psc-op-ap .ps-ap-avatar.t-s .cm-av{width:72px;height:72px}
-  .psc-op-ap .ps-ap-banniere,.psc-op-ap .ps-ap-banniere.t-s,.psc-op-ap .ps-ap-ambiance,.psc-op-ap .ps-ap-ambiance.t-s{width:104px;height:59px}
+  .psc-op-ap .ps-ap-banniere,.psc-op-ap .ps-ap-banniere.t-s{width:104px;height:59px}
 }
 /* Le Minotor Pass pour les deux admins (pass-admin-tout.js) : la mention « Admin · tout débloqué », sous la saison du pupitre.
    La pastille grise d'Apple (.ap-badge) ; rien d'autre. */
@@ -43399,13 +43345,10 @@ html.v2.clair :is(#ps-toast .ps-tp b,.ps-vol b,#jdc#jdc#jdc#jdc#jdc){color:#1D1D
 html.v2.clair .ps-rv-c{--jd-cs:dark;color-scheme:dark;color:#fff}
 html.v2.clair .ps-rv::before{background:radial-gradient(60% 45% at 50% 48%,rgba(255,255,255,.35),rgba(235,235,240,.55) 70%)}
 html.v2.clair.cmx #cmx-fondu{background:linear-gradient(180deg,rgba(235,235,240,0),rgba(235,235,240,.6) 38%,rgba(235,235,240,.95) 72%)}
-/* Le Pass, lot 3 (31 octobre 2026) : un avatar, l'aperçu d'une ambiance et l'aperçu du vrai certificat gardent leurs couleurs (des
-   objets) ; la nappe d'une ambiance dans le haut de ton Pass, ta plaque et son aperçu se fait plus légère sur le clair ; le pouce de
-   l'interrupteur « Seulement les miens » prend la petite ombre d'iOS. */
-html.v2.clair :is(.ps-avt,.ps-ap-ambiance,.psc-ap-cert){--jd-cs:dark;color-scheme:dark;color:var(--v-ink,#fff)}
-html.v2.clair .ps-salle.ps-amb::before{opacity:.22}
-html.v2.clair .ps-plq.ps-amb::before{opacity:.18}
-html.v2.clair .psc-ap-amb::before{opacity:.22}
+/* Le Pass, lot 3 (31 octobre 2026) : un avatar et l'aperçu du vrai certificat gardent leurs couleurs (des objets) ; le pouce de
+   l'interrupteur « Seulement les miens » prend la petite ombre d'iOS. (Les ambiances et leur nappe ont quitté le Pass le 8 novembre
+   2026.) */
+html.v2.clair :is(.ps-avt,.psc-ap-cert){--jd-cs:dark;color-scheme:dark;color:var(--v-ink,#fff)}
 html.v2.clair .ps-sw-t>i{box-shadow:0 0 0 .5px rgba(0,0,0,.04),0 3px 8px rgba(0,0,0,.15),0 3px 1px rgba(0,0,0,.06)!important}
 /* La feuille de fin de saison (« La saison 1 se referme ») : le voile des fenêtres de l'app en clair (.modal-overlay) — sa jumelle
    blanche posait la feuille blanche sur une page blanche, qu'un filet seul séparait. */
@@ -117926,10 +117869,14 @@ var PS_COFFRES_ORDRE=['bronze','argent','or','minotaure'];
 function psRemb(id){var o=psObjet(id),r=o&&PS_RARE[o.r];return r?Math.round(r.prix*.4/10)*10:0}
 // Un objet du catalogue (seulement ses propres clés : « constructor » ou « __proto__ », lus dans un document d'un autre, ne sont pas des objets).
 function psObjet(id){return typeof PS_OBJ!=='undefined'&&typeof id==='string'&&Object.prototype.hasOwnProperty.call(PS_OBJ,id)?PS_OBJ[id]:null}
+/* Les ambiances (m-…) ont quitté le Pass le 8 novembre 2026 (« Enlève les ambiances, ça sert à rien ») : celles qu'un trader possède
+   restent dans son trésor (P.inv) sans rien faire — ni montrées, ni comptées, ni vendues —, celle qu'il portait (eq.m) s'efface
+   (psEtat) ; une annonce au marché des traders revient à son vendeur comme une annonce retirée (psmCourse) ; rien n'est remboursé. */
+function psRetire(id){return typeof id==='string'&&/^m-[a-z0-9-]{1,40}$/.test(id)&&!psObjet(id)}
 
 /* ═══ L'ÉTAT : users/{uid}.pass ═══
    {v, j:{jour:{source:nombre}}, jk:{iso, k:[clés du jour déjà comptées]}, tot:{source:nombre depuis le début}, dr (Mint’or),
-   inv:{objet:1}, eq:{c,b,t,q,k, a,p,m (avatar, typographie, ambiance), in:[insignes portés], ch:[quatre chiffres]},
+   inv:{objet:1}, eq:{c,b,t,q,k, a,p (avatar, typographie), in:[insignes portés], ch:[quatre chiffres]} (eq.m, l'ambiance, retirée),
    co:{coffre:nombre}, rec:{saison:{a:[niveaux], b:[niveaux]}}, def:{j,s,m,pp}, suc:{id:palier},
    f:[traders suivis déjà comptés], ab:[abonnés déjà comptés], tx:[mouvements], vu:{s, n}, hist:{saison:{n,g,l,f,r,nb}},
    mk:{annonce:trace} et mkVu:{} (le marché des traders), cles:{code:ms} (les clés secrètes), sai:{saison:{dj,ds,dm,sw,co,mk,tr,
@@ -117937,8 +117884,9 @@ function psObjet(id){return typeof PS_OBJ!=='undefined'&&typeof id==='string'&&O
    insignes du Classement et les périodes déjà jugées)}.
    Une clé qu'on ne connaît pas n'est jamais effacée (un appareil plus récent a pu l'écrire). */
 var PS_DEPART={inv:['c-verre','b-nuit','t-apprenti','q-plan','k-labyrinthe'],dr:200,co:{bronze:1}};
-// Les objets de départ de la version 2 (un avatar, une typographie, une ambiance), donnés une fois à chacun, jamais portés d'office.
-var PS_DEPART2=['a-taureau','p-systeme','m-olympe'];
+// Les objets de départ de la version 2 (un avatar, une typographie), donnés une fois à chacun, jamais portés d'office. L'ambiance de
+// départ (m-olympe) en est partie avec les autres le 8 novembre 2026 : ceux qui l'ont reçue la gardent dans leur trésor, sans effet.
+var PS_DEPART2=['a-taureau','p-systeme'];
 function psEtat(d){
   d=d||(typeof getUserData==='function'&&getUserData());
   if(!d)return null;
@@ -117954,10 +117902,12 @@ function psEtat(d){
   ['j','tot','inv','eq','co','rec','def','suc','vu','hist','mk','mkVu','cles','sai','ins','insVu'].forEach(function(k){if(!P[k]||typeof P[k]!=='object'||Array.isArray(P[k]))P[k]={}});
   ['f','ab','tx'].forEach(function(k){if(!Array.isArray(P[k]))P[k]=[]});
   if(typeof P.dr!=='number'||!isFinite(P.dr))P.dr=0;
+  // l'ambiance portée (retirée) ne teint plus rien : effacée ici, en mémoire, elle part à la prochaine écriture normale du Pass
+  if(Object.prototype.hasOwnProperty.call(P.eq,'m'))delete P.eq.m;
   if(!(Number(P.v)>=2))psDepartV2(P);
   return P;
 }
-// Les trois objets de départ existent-ils déjà dans le catalogue (le lot des avatars, typographies et ambiances) ?
+// Les objets de départ de la version 2 existent-ils déjà dans le catalogue (le lot des avatars et des typographies) ?
 function psDepart2Prets(){return PS_DEPART2.every(function(id){return !!psObjet(id)})}
 /* La version 2 du Pass : une seule fois, les objets de départ qui manquent (rien de porté d'office), un mouvement au Grand
    Livre, P.v = 2. Tant que le catalogue ne les connaît pas, rien ne se donne et la version attend (jamais un objet inconnu). */
@@ -117965,7 +117915,7 @@ function psDepartV2(P){
   if(!P||Number(P.v)>=2||!psDepart2Prets())return false;
   var don=PS_DEPART2.filter(function(id){return !P.inv[id]});
   don.forEach(function(id){P.inv[id]=1});
-  if(don.length)psTx(P,{k:'depart2',l:'De nouveaux objets de départ : un avatar, une typographie, une ambiance'});
+  if(don.length)psTx(P,{k:'depart2',l:'De nouveaux objets de départ : un avatar, une typographie'});
   P.v=2;
   if(psPeut())psSauver();
   return true;
@@ -117994,9 +117944,9 @@ function psPossede(P,id){
 function psNbObjets(P){
   if(!P)return 0;
   var vu={}, n=0;
-  Object.keys(P.inv||{}).forEach(function(id){if(P.inv[id]&&!vu[id]){vu[id]=1;n++}});
+  Object.keys(P.inv||{}).forEach(function(id){if(P.inv[id]&&!vu[id]&&!psRetire(id)){vu[id]=1;n++}});
   var M=P.mk&&typeof P.mk==='object'?P.mk:{};
-  Object.keys(M).forEach(function(k){var m=M[k];if(m&&m.k==='v'&&typeof m.o==='string'&&(m.e==='envoi'||m.e==='ouvert')&&!vu[m.o]){vu[m.o]=1;n++}});
+  Object.keys(M).forEach(function(k){var m=M[k];if(m&&m.k==='v'&&typeof m.o==='string'&&(m.e==='envoi'||m.e==='ouvert')&&!vu[m.o]&&!psRetire(m.o)){vu[m.o]=1;n++}});
   return n;
 }
 function psPeut(){return !!(typeof currentUser!=='undefined'&&currentUser&&typeof getUserData==='function'&&getUserData()&&!(typeof adminVueActive==='function'&&adminVueActive()))}
@@ -118821,7 +118771,7 @@ function psAcheter(id){
 
 /* ═══ LA COLLECTION : porter, retirer, vendre ═══ */
 var PS_TYPES=[['cadre','c','Cadres'],['banniere','b','Bannières'],['titre','t','Titres'],['citation','q','Citations'],['cert','k','Certificats'],
-  ['avatar','a','Avatars'],['police','p','Typographies'],['ambiance','m','Ambiances']];
+  ['avatar','a','Avatars'],['police','p','Typographies']];
 function psFente(type){var x=PS_TYPES.find(function(z){return z[0]===type});return x?x[1]:''}
 function psEquiper(id){
   if(!psPeut())return false;
@@ -118834,8 +118784,7 @@ function psEquiper(id){
 function psRetirer(type){
   if(!psPeut())return;
   var P=psEtat(), f=psFente(type);if(!f)return;
-  // l'habillage revient au labyrinthe de départ ; un avatar, une typographie, une ambiance retirés : la photo, la police du
-  // système, aucune teinte
+  // l'habillage revient au labyrinthe de départ ; un avatar, une typographie retirés : la photo, la police du système
   if(f==='k')P.eq.k='k-labyrinthe';else delete P.eq[f];
   psChange(true);
 }
@@ -118885,13 +118834,14 @@ function psNotifier(x){
 
 /* ═══ CE QUE VOIENT LES AUTRES : public/{uid}.pass ═══
    {s, n, g, l, w:{k,g}, m:{k,g}, d:{k,g}, f, eq, dm} et, depuis la version 2 :
-   · eq porte aussi a (avatar), p (typographie), m (ambiance), in (trois insignes au plus), ch (quatre chiffres au plus) ;
+   · eq porte aussi a (avatar), p (typographie), in (trois insignes au plus), ch (quatre chiffres au plus) ; m (l'ambiance) n'est
+     plus publié ni relu depuis le 8 novembre 2026 (les ambiances ont quitté le Pass) ;
    · k:{dj (défis du jour relevés dans la saison), su (paliers de succès pris), no (objets possédés)} — les chiffres de la carte ;
    · wp:{k (le lundi d'avant), g}, mp:{k (le mois d'avant), g}, sp:{s, n, g, l} (la saison d'avant) — les insignes du Classement ;
    · ins : les 24 derniers insignes gagnés.
    Tout se relit en le vérifiant (psLirePublic) : un objet du bon genre, un insigne au bon format, un chiffre connu. */
 // Les emplacements de ce qu'on porte et le genre d'objet de chacun.
-var PS_EQ_T={c:'cadre',b:'banniere',t:'titre',q:'citation',k:'cert',a:'avatar',p:'police',m:'ambiance'};
+var PS_EQ_T={c:'cadre',b:'banniere',t:'titre',q:'citation',k:'cert',a:'avatar',p:'police'};
 // « Mes quatre chiffres » de la carte de trader (eq.ch, quatre au plus ; jamais un montant) et ceux d'une carte qui n'en a pas choisi.
 var PS_CHIFFRES={pay:'Payouts certifiés',chal:'Challenges validés',fil:'Fils d’Ariane',sv:'Séances vérifiées',dj:'Défis relevés',su:'Paliers de succès',no:'Objets du trésor',ins:'Insignes'};
 var PS_CHIFFRES_DEF=['pay','chal','fil','sv'];
@@ -119179,8 +119129,9 @@ function psLirePublic(x){
    · les habillages de certificat : la matière des certificats de payout et de challenge validé que le trader dessine
      (le labyrinthe, la lentille et la lueur ; le montant reste vert, le record reste en or) ;
    · (lot 3, 31 octobre 2026) les avatars, à la place de la photo partout dans la Communauté ; les typographies, celle du pseudo de
-     la carte, de la plaque, du podium et de l'en-tête du profil (jamais le Fil) ; les ambiances, la teinte de la carte, du haut de
-     ton Pass, de ta plaque et de tes images partagées (jamais le vert, le rouge ni l'or de l'action).
+     la carte, de la plaque, du podium et de l'en-tête du profil (jamais le Fil). Les ambiances (m-…) ont quitté le Pass le
+     8 novembre 2026 (« Enlève les ambiances, ça sert à rien ») : plus dans le catalogue ; celles qu'un trader possède ou portait
+     restent dans sa sauvegarde sans rien teindre (psRetire, pass-donnees.js).
    Six raretés (PS_RARE : Mortel, Héroïque, Titan, Olympien, Divin, Primordial) ; excl = seulement sur la piste de la saison ; depart = donnés au départ. Le sceau du niveau
    (une capsule grise, le point à la couleur de la ligue, le niveau) suit le pseudo dans le Fil et le Classement.
    ══════════════════════════════════════════════════════════════════════ */
@@ -119277,15 +119228,6 @@ var PS_OBJ={
   'p-olympe':{t:'police',nom:'Olympe',r:'epique'},
   'p-oracle':{t:'police',nom:'Oracle',r:'legendaire'},
   'p-cyber':{t:'police',nom:'Cyber-Minotaure',r:'mythique'},
-  // Les ambiances : la teinte de ta carte, du haut de ton Pass, de ta plaque et de tes images partagées
-  'm-olympe':{t:'ambiance',nom:'Nuit de l’Olympe',r:'commun',depart:1},
-  'm-eos':{t:'ambiance',nom:'Aube d’Éos',r:'commun'},
-  'm-egee':{t:'ambiance',nom:'Égée profonde',r:'peucommun'},
-  'm-marbre':{t:'ambiance',nom:'Marbre du Parthénon',r:'peucommun'},
-  'm-forge':{t:'ambiance',nom:'Forge d’Héphaïstos',r:'rare'},
-  'm-tyr':{t:'ambiance',nom:'Pourpre de Tyr',r:'rare'},
-  'm-midas':{t:'ambiance',nom:'Or de Midas',r:'epique'},
-  'm-cnossos':{t:'ambiance',nom:'Néon de Cnossos',r:'legendaire'},
   /* Les objets du 7 novembre 2026 (la direction artistique des objets : pass-cosmetiques.css, note communaute-pass-cosmetiques) :
      des cadres de métal gravé, des bannières d'œuvres antiques, des avatars de pièces et de têtes antiques. Jamais un identifiant
      ancien renommé ni retiré : seulement des ajouts (ils entrent d'eux-mêmes dans les coffres, la Néo-Agora et le marché). */
@@ -119344,8 +119286,8 @@ var PS_OBJ={
   'q-cycles':{t:'citation',nom:'Tout cycle revient : je l’attends.',r:'rare'},
   'q-oracle':{t:'citation',nom:'L’Oracle parle, le marché tranche.',r:'epique'},
   /* Les objets du trading (vague 4, 8 novembre 2026 : « ajoute encore des éléments trading ») — six cadres, six avatars, six
-     ambiances, six titres, six citations, sur les six raretés ; ni de départ ni de la piste : les coffres, la Néo-Agora (jamais un
-     Primordial) et le marché, aux prix de leur rareté. Les citations sont des proverbes de marché, sans nom (« Le marché peut rester
+     titres, six citations (et six ambiances, retirées le même jour avec les autres), sur les six raretés ; ni de départ ni de la
+     piste : les coffres, la Néo-Agora (jamais un Primordial) et le marché, aux prix de leur rareté. Les citations sont des proverbes de marché, sans nom (« Le marché peut rester
      irrationnel… », souvent prêté à Keynes, n'a pas de source sûre : il reste un proverbe). */
   'c-ticker':{t:'cadre',nom:'Ruban du téléscripteur',r:'commun'},
   'c-corbeille':{t:'cadre',nom:'Corbeille de Brongniart',r:'peucommun'},
@@ -119359,12 +119301,6 @@ var PS_OBJ={
   'a-ours':{t:'avatar',nom:'L’Ours de la baisse',r:'epique'},
   'a-taureau-hausse':{t:'avatar',nom:'Le Taureau de la hausse',r:'legendaire'},
   'a-taureau-ours':{t:'avatar',nom:'Le Taureau et l’Ours',r:'mythique'},
-  'm-londres':{t:'ambiance',nom:'Brume de Londres',r:'commun'},
-  'm-newyork':{t:'ambiance',nom:'Ouverture de New York',r:'peucommun'},
-  'm-asie':{t:'ambiance',nom:'Session de Séléné',r:'rare'},
-  'm-cloture':{t:'ambiance',nom:'Clôture d’Hespéros',r:'epique'},
-  'm-salle':{t:'ambiance',nom:'Salle des marchés orbitale',r:'legendaire'},
-  'm-ouranos':{t:'ambiance',nom:'Carnet d’Ouranos',r:'mythique'},
   't-cloche':{t:'titre',nom:'Sonneur de la cloche',r:'commun'},
   't-carnet':{t:'titre',nom:'Lecteur du carnet',r:'peucommun'},
   't-spread':{t:'titre',nom:'Funambule du spread',r:'rare'},
@@ -119378,7 +119314,7 @@ var PS_OBJ={
   'q-solvable':{t:'citation',nom:'Le marché peut rester irrationnel plus longtemps que tu ne restes solvable.',r:'legendaire'},
   'q-cloche':{t:'citation',nom:'Personne ne sonne la cloche au sommet.',r:'mythique'}
 };
-var PS_TYPE_NOM={cadre:'Cadre',banniere:'Bannière',titre:'Titre',citation:'Citation',cert:'Certificat',avatar:'Avatar',police:'Typographie',ambiance:'Ambiance'};
+var PS_TYPE_NOM={cadre:'Cadre',banniere:'Bannière',titre:'Titre',citation:'Citation',cert:'Certificat',avatar:'Avatar',police:'Typographie'};
 // D'où vient un objet de la saison (la piste) ; les autres : les coffres et la Néo-Agora.
 function psObjSource(id){
   var o=psObjet(id);if(!o)return '';
@@ -119452,136 +119388,6 @@ var PS_POL={
   'p-oracle':{fam:'Cinzel Decorative',w:700,k:.82,q:'Cinzel+Decorative:wght@700'},
   'p-cyber':{fam:'Monoton',w:400,k:.8,q:'Monoton'}
 };
-/* Les ambiances (en triplets r,g,b : le mode clair ne les retouche pas) : a l'accent (la barre d'alpha et le filet de la carte : pâle et
-   sobre), l la lueur (l2 une seconde), n1 et n2 la nappe sombre, x la matière (psAmbMatSVG). Jamais le vert ni le rouge d'Apple, jamais
-   l'or de l'action principale. Refaites le 8 novembre 2026 (vague 4 : « retravaille également les ambiances ») : une lumière d'ambiance
-   et une matière au lieu des dégradés saturés ; mêmes identifiants, mêmes noms ; six de plus, du trading (Londres, New York, l'Asie,
-   la clôture, la salle des marchés, le carnet d'ordres). */
-var PS_AMB={
-  'm-olympe':{a:'196,206,236',l:'120,140,220',n1:'22,27,46',n2:'8,9,16',x:'etoiles'},
-  'm-eos':{a:'240,206,190',l:'232,150,128',n1:'52,30,42',n2:'16,10,14',x:'aube'},
-  'm-egee':{a:'178,212,236',l:'70,140,210',n1:'8,34,58',n2:'3,12,22',x:'vagues'},
-  'm-marbre':{a:'228,222,210',l:'232,226,214',n1:'52,50,47',n2:'20,19,18',x:'veines'},
-  'm-forge':{a:'234,180,170',l:'236,118,52',n1:'48,22,10',n2:'14,7,4',x:'braises'},
-  'm-tyr':{a:'214,196,232',l:'150,80,200',n1:'46,16,64',n2:'14,5,20',x:'pourpre'},
-  'm-midas':{a:'236,230,212',l:'196,160,120',n1:'46,36,16',n2:'14,11,5',x:'feuilles'},   // or blanc et vieil or sourd : jamais l'or de l'action
-  'm-cnossos':{a:'196,214,255',l:'220,90,200',l2:'80,150,255',n1:'14,22,70',n2:'24,8,36',x:'labyrinthe'},
-  // le trading (vague 4) : la brume de Londres à l'ouverture de l'Europe, les fenêtres de Manhattan à 15 h 30, la lune de la session
-  // d'Asie, l'étoile du soir à la clôture, les écrans de la salle des marchés, le ciel en carnet d'ordres
-  'm-londres':{a:'210,216,222',l:'150,165,185',n1:'30,34,40',n2:'11,12,14',x:'brume'},
-  'm-newyork':{a:'226,212,196',l:'255,150,96',l2:'90,130,200',n1:'20,26,40',n2:'8,9,14',x:'fenetres'},
-  'm-asie':{a:'214,220,236',l:'170,186,230',n1:'16,20,40',n2:'6,7,14',x:'lune'},
-  'm-cloture':{a:'232,210,214',l:'214,120,150',l2:'120,96,190',n1:'40,20,44',n2:'12,7,14',x:'hesperos'},
-  'm-salle':{a:'200,228,240',l:'80,190,230',n1:'8,28,40',n2:'4,9,14',x:'ecrans'},
-  'm-ouranos':{a:'222,214,250',l:'160,140,255',l2:'110,200,255',n1:'24,16,52',n2:'7,5,16',x:'carnet'}
-};
-/* La matière d'une ambiance : un SVG de 400 × 300 (couvrant : preserveAspectRatio slice), transparent, des traits et des points fins et
-   peu opaques, tirés d'un hasard fixe (la même matière partout : la carte, la nappe, l'aperçu, l'image partagée). w, h : la taille de
-   l'image (un canevas) ; sinon 400 × 300. Jamais d'animation : une matière, pas un décor qui bouge. */
-var PS_AMB_MAT={};
-function psAmbMatSVG(id,w,h){
-  var A=PS_AMB[id];if(!A)return '';
-  var k=id+'|'+(w||'')+'|'+(h||'');if(PS_AMB_MAT[k])return PS_AMB_MAT[k];
-  var g=0;for(var i=0;i<id.length;i++)g=(g*31+id.charCodeAt(i))>>>0;
-  var rnd=function(){g=(g*1664525+1013904223)>>>0;return g/4294967296}, f=function(n){return +(+n).toFixed(1)};
-  var L=A.l, L2=A.l2||A.l, C=A.a, s='', d='', j, x, y;
-  var rgba=function(c,o){return 'rgba('+c+','+o+')'};
-  var halo=function(cx,cy,r,c,o){return '<circle cx="'+f(cx)+'" cy="'+f(cy)+'" r="'+f(r)+'" fill="'+rgba(c,o)+'"/>'};
-  if(A.x==='etoiles'||A.x==='lune'||A.x==='carnet'||A.x==='hesperos'){
-    // un ciel : des étoiles fines, quelques-unes plus vives
-    for(j=0;j<(A.x==='etoiles'?110:60);j++){x=rnd()*400;y=rnd()*(A.x==='hesperos'?190:300);var r=rnd()<.9?.35+rnd()*.5:.9+rnd()*.5;s+=halo(x,y,r,rnd()<.5?C:'255,255,255',(.25+rnd()*.55).toFixed(2))}
-  }
-  if(A.x==='lune'){s+='<defs><radialGradient id="h"><stop offset="0" stop-color="'+rgba(L,.5)+'"/><stop offset=".22" stop-color="'+rgba(L,.18)+'"/><stop offset="1" stop-color="'+rgba(L,0)+'"/></radialGradient></defs>'
-    +'<circle cx="320" cy="62" r="120" fill="url(#h)"/><circle cx="320" cy="62" r="17" fill="'+rgba(C,.5)+'"/><circle cx="314" cy="58" r="15.5" fill="'+rgba(A.n2,.3)+'"/>'}
-  if(A.x==='hesperos'){
-    // l'étoile du soir au-dessus de l'horizon, les bandes du couchant
-    s+='<defs><radialGradient id="h"><stop offset="0" stop-color="'+rgba(C,.9)+'"/><stop offset=".12" stop-color="'+rgba(L,.4)+'"/><stop offset="1" stop-color="'+rgba(L,0)+'"/></radialGradient></defs><circle cx="96" cy="70" r="44" fill="url(#h)"/>';
-    for(j=0;j<7;j++){y=205+j*13;d+='M0 '+f(y)+'C120 '+f(y-6-j)+' 280 '+f(y+6)+' 400 '+f(y-4)}
-    s+='<path d="'+d+'" fill="none" stroke="'+rgba(L,.22)+'" stroke-width=".7"/>';d='';
-  }
-  if(A.x==='carnet'){
-    // le ciel en carnet d'ordres : de part et d'autre du milieu, des rangées d'étoiles plus ou moins longues (les acheteurs à gauche,
-    // les vendeurs à droite), qui pâlissent en s'éloignant du prix
-    for(j=0;j<12;j++){y=40+j*19;var nl=Math.round(4+rnd()*14), nr=Math.round(4+rnd()*14), o=(.75-j*.045).toFixed(2);
-      for(var q=0;q<nl;q++)s+=halo(192-q*7,y,.9,L,o);for(q=0;q<nr;q++)s+=halo(208+q*7,y,.9,L2,o)}
-    s+='<path d="M200 28V270" stroke="'+rgba(C,.28)+'" stroke-width=".6" stroke-dasharray="1 4"/>';
-  }
-  if(A.x==='aube'){
-    s+='<defs><radialGradient id="h" cx=".5" cy="1" r=".9"><stop offset="0" stop-color="'+rgba(L,.42)+'"/><stop offset="1" stop-color="'+rgba(L,0)+'"/></radialGradient></defs><rect width="400" height="300" fill="url(#h)"/>';
-    for(j=0;j<9;j++){y=180+j*13;d+='M0 '+f(y)+'C100 '+f(y-8)+' 300 '+f(y+8)+' 400 '+f(y)}
-    s+='<path d="'+d+'" fill="none" stroke="'+rgba(C,.2)+'" stroke-width=".6"/>';
-  }
-  if(A.x==='vagues'){
-    // des reflets de l'eau : des lignes ondées, serrées, irrégulières
-    for(j=0;j<22;j++){y=8+j*13.5+rnd()*4;var a=2+rnd()*5, p=50+rnd()*60, ph=rnd()*p;d='M-20 '+f(y);for(x=-20;x<=420;x+=p/2)d+='Q'+f(x+p/4)+' '+f(y+(((x+ph)/(p/2))%2<1?-a:a))+' '+f(x+p/2)+' '+f(y);
-      s+='<path d="'+d+'" fill="none" stroke="'+rgba(j%3?L:C,(.08+rnd()*.14).toFixed(2))+'" stroke-width="'+(.4+rnd()*.5).toFixed(2)+'"/>'}
-  }
-  if(A.x==='veines'){
-    // le veinage du marbre : de longues veines fines qui se divisent
-    for(j=0;j<7;j++){x=-30;y=rnd()*300;d='M'+f(x)+' '+f(y);var cy=y;
-      for(var t=0;t<5;t++){var nx=x+90+rnd()*40, ny=cy+(rnd()-.45)*80;d+='C'+f(x+30)+' '+f(cy+(rnd()-.5)*50)+' '+f(nx-30)+' '+f(ny+(rnd()-.5)*50)+' '+f(nx)+' '+f(ny);x=nx;cy=ny}
-      s+='<path d="'+d+'" fill="none" stroke="'+rgba(j%2?C:'255,255,255',(.1+rnd()*.14).toFixed(2))+'" stroke-width="'+(.4+rnd()*1.1).toFixed(2)+'"/>'}
-  }
-  if(A.x==='braises'){
-    // des braises qui montent de la forge : plus denses et plus vives en bas
-    s+='<defs><radialGradient id="h"><stop offset="0" stop-color="'+rgba(L,.9)+'"/><stop offset="1" stop-color="'+rgba(L,0)+'"/></radialGradient></defs>';
-    for(j=0;j<70;j++){x=rnd()*400;y=300-Math.pow(rnd(),1.8)*300;var rr=.4+rnd()*1.2;
-      s+=rnd()<.18?'<circle cx="'+f(x)+'" cy="'+f(y)+'" r="'+f(rr*4)+'" fill="url(#h)" opacity="'+(.3+y/600).toFixed(2)+'"/>':halo(x,y,rr,rnd()<.4?C:L,(.25+y/500).toFixed(2))}
-  }
-  if(A.x==='pourpre'){
-    // le pourpre profond : une soie moirée, deux familles de courbes fines presque parallèles
-    for(j=0;j<40;j++){y=-40+j*9;d+='M-10 '+f(y)+'C130 '+f(y+40)+' 270 '+f(y-20)+' 410 '+f(y+50)}
-    s+='<path d="'+d+'" fill="none" stroke="'+rgba(L,.1)+'" stroke-width=".5"/>';d='';
-    for(j=0;j<40;j++){y=-40+j*9.4;d+='M-10 '+f(y+14)+'C130 '+f(y+44)+' 270 '+f(y-6)+' 410 '+f(y+52)}
-    s+='<path d="'+d+'" fill="none" stroke="'+rgba(C,.06)+'" stroke-width=".45"/>';
-  }
-  if(A.x==='feuilles'){
-    // des éclats de feuille d'or, épars
-    for(j=0;j<30;j++){x=rnd()*400;y=rnd()*300;var e=2+rnd()*5, an=rnd()*6.28;var pts=[];for(var v=0;v<4;v++){var b=an+v*1.57+(rnd()-.5)*.6, rv=e*(.6+rnd()*.6);pts.push(f(x+Math.cos(b)*rv)+','+f(y+Math.sin(b)*rv))}
-      s+='<polygon points="'+pts.join(' ')+'" fill="'+rgba(rnd()<.5?C:L,(.18+rnd()*.3).toFixed(2))+'"/>'}
-  }
-  if(A.x==='labyrinthe'){
-    // les murs du labyrinthe de Cnossos, en deux lueurs
-    for(j=0;j<6;j++){var m=18+j*22, ga=(j*53)%(400-2*m);d='M'+f(m+ga)+' '+m+'H'+(400-m)+'V'+(300-m)+'H'+m+'V'+m+'H'+f(m+ga-14);
-      s+='<path d="'+d+'" fill="none" stroke="'+rgba(j%2?L:L2,(.2-j*.02).toFixed(2))+'" stroke-width=".7"/>'}
-  }
-  if(A.x==='brume'){
-    // la brume de Londres : de grandes nappes horizontales, douces
-    s+='<defs><radialGradient id="h"><stop offset="0" stop-color="'+rgba(L,.3)+'"/><stop offset="1" stop-color="'+rgba(L,0)+'"/></radialGradient></defs>';
-    for(j=0;j<9;j++)s+='<ellipse cx="'+f(rnd()*400)+'" cy="'+f(60+rnd()*240)+'" rx="'+f(120+rnd()*120)+'" ry="'+f(10+rnd()*18)+'" fill="url(#h)"/>';
-  }
-  if(A.x==='fenetres'){
-    // Manhattan à l'ouverture : des tours et leurs fenêtres allumées, en bas ; le ciel encore bleu au-dessus
-    x=0;while(x<400){var bw=22+rnd()*34, bh=60+rnd()*120, top=300-bh;
-      s+='<rect x="'+f(x)+'" y="'+f(top)+'" width="'+f(bw-3)+'" height="'+f(bh)+'" fill="'+rgba(A.n2,.5)+'"/>';
-      for(y=top+6;y<298;y+=7)for(var wx=x+3;wx<x+bw-6;wx+=5)if(rnd()<.26)s+='<rect x="'+f(wx)+'" y="'+f(y)+'" width="2.2" height="3" fill="'+rgba(rnd()<.8?L:C,(.18+rnd()*.34).toFixed(2))+'"/>';
-      x+=bw}
-  }
-  if(A.x==='ecrans'){
-    // la salle des marchés : des rangées d'écrans, chacun sa petite courbe
-    for(j=0;j<4;j++)for(var c=0;c<8;c++){x=10+c*49;y=170+j*30;var sw=42-j*2, sh=22;
-      s+='<rect x="'+f(x)+'" y="'+f(y)+'" width="'+f(sw)+'" height="'+sh+'" rx="2" fill="none" stroke="'+rgba(L,(.32-j*.06).toFixed(2))+'" stroke-width=".6"/>';
-      var pl='M'+f(x+3)+' '+f(y+sh-5);for(var u=1;u<=8;u++)pl+='L'+f(x+3+u*(sw-6)/8)+' '+f(y+4+rnd()*(sh-9));
-      s+='<path d="'+pl+'" fill="none" stroke="'+rgba(C,(.3-j*.05).toFixed(2))+'" stroke-width=".55"/>'}
-    for(j=0;j<40;j++)s+=halo(rnd()*400,rnd()*150,.5,L,(.2+rnd()*.3).toFixed(2));
-  }
-  return PS_AMB_MAT[k]='<svg xmlns="http://www.w3.org/2000/svg"'+(w?' width="'+Math.round(w)+'" height="'+Math.round(h)+'"':'')+' viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">'+s+'</svg>';
-}
-/* Une ambiance dans un canevas (la carte en image, le bilan de saison). mode 'nappe' : ce qui entoure (la nappe sombre, la lueur, la
-   matière) ; 'carte' : dans la carte, en « écran » (la lueur du bas, la matière). */
-async function psCvAmbiance(x,id,X,Y,W,H,mode){
-  var A=PS_AMB[id];if(!A)return;
-  var g, mat=await psCvImg(psSvgUri(psAmbMatSVG(id,W,H)));
-  x.save();
-  if(mode==='carte'){x.globalCompositeOperation='screen';x.globalAlpha=.62;
-    g=x.createRadialGradient(X+W/2,Y+H*1.08,10,X+W/2,Y+H*1.08,W*.75);g.addColorStop(0,'rgba('+A.l+',.36)');g.addColorStop(1,'rgba('+A.l+',0)');x.fillStyle=g;x.fillRect(X,Y,W,H);
-    g=x.createRadialGradient(X,Y,10,X,Y,W*.7);g.addColorStop(0,'rgba('+(A.l2||A.l)+',.16)');g.addColorStop(1,'rgba('+(A.l2||A.l)+',0)');x.fillStyle=g;x.fillRect(X,Y,W,H)}
-  else{g=x.createLinearGradient(X,Y,X+W*.45,Y+H);g.addColorStop(0,'rgb('+A.n1+')');g.addColorStop(.78,'rgb('+A.n2+')');g.addColorStop(1,'rgb('+A.n2+')');x.fillStyle=g;x.fillRect(X,Y,W,H);
-    g=x.createRadialGradient(X+W*.1,Y,10,X+W*.1,Y,W*.95);g.addColorStop(0,'rgba('+A.l+',.4)');g.addColorStop(1,'rgba('+A.l+',0)');x.fillStyle=g;x.fillRect(X,Y,W,H);
-    g=x.createRadialGradient(X+W,Y+H,10,X+W,Y+H,W*.8);g.addColorStop(0,'rgba('+(A.l2||A.l)+',.18)');g.addColorStop(1,'rgba('+(A.l2||A.l)+',0)');x.fillStyle=g;x.fillRect(X,Y,W,H)}
-  if(mat)x.drawImage(mat,X,Y,W,H);
-  x.restore();
-}
 
 /* ═══════════════════════════════════════════════════════════════════════════════════════════════════════════
    LES OBJETS DESSINÉS (7 novembre 2026) — au niveau des cartes illustrées du Codex (note communaute-pass-cosmetiques)
@@ -119989,13 +119795,12 @@ function psCosRegle(k){
   else if(/^im-/.test(k)){var m=k.slice(3);if(PS_METAL[m])r='.ps-'+k+'{--ps-im:url("'+psSvgUri(psInsMedSVG(m))+'");--ps-im-c:'+PS_METAL[m][m==="adamant"?3:1][1]+'}'}
   else if(/^tc[1-6]$/.test(k)){var rg=+k.slice(2), gv=psTcGravSVG(rg);r=['.ps-tc2.r'+rg+'>.ps-tc-fr{border-image-source:url("'+psSvgUri(psTcCadreSVG(rg))+'")}'];
     if(gv)r.push('.ps-tc2.r'+rg+'>.ps-tc-fr::before{border-image-source:url("'+psSvgUri(gv)+'")}')}
-  else if(/^amb-m-/.test(k)&&typeof PS_AMB!=='undefined'&&PS_AMB[k.slice(4)])r='.ps-'+k.slice(4)+'{--amb-x:url("'+psSvgUri(psAmbMatSVG(k.slice(4)))+'")}';
   if(!r)return;
   try{(Array.isArray(r)?r:[r]).forEach(function(x){st.sheet.insertRule(x,st.sheet.cssRules.length)});PS_COS_R[k]=1}catch(e){}
 }
 // La rareté la plus haute de ce qu'on porte (le cadre de la carte de trader, comme celui d'une carte du Codex) : 1 à 6.
 function psCarteRang(eq){
-  var r=1;['c','b','a','t','q','p','m','k'].forEach(function(f){var o=eq&&psObjet(eq[f]);if(o&&!o.depart&&PS_RARE[o.r])r=Math.max(r,PS_RARE[o.r].rang)});
+  var r=1;['c','b','a','t','q','p','k'].forEach(function(f){var o=eq&&psObjet(eq[f]);if(o&&!o.depart&&PS_RARE[o.r])r=Math.max(r,PS_RARE[o.r].rang)});
   return r;
 }
 
@@ -120004,18 +119809,14 @@ function psEqDe(uid){var p=typeof psDe==='function'?psDe(uid):null;return (p&&p.
 function psCadreDe(uid){var c=psEqDe(uid).c;return c&&PS_OBJ[c]&&PS_OBJ[c].t==='cadre'?c:''}
 function psRareC(id){var o=psObjet(id);return o&&PS_RARE[o.r]?PS_RARE[o.r].c:'#8E8E93'}
 function psRareNom(id){var o=psObjet(id);return o&&PS_RARE[o.r]?PS_RARE[o.r].nom:''}
-// L'avatar, la typographie et l'ambiance que porte un trader (un objet du bon genre, sinon rien).
+// L'avatar et la typographie que porte un trader (un objet du bon genre, sinon rien).
 function psEqT(uid,f,t){var id=psEqDe(uid)[f], o=psObjet(id);return o&&o.t===t?id:''}
 function psAvDe(uid){var a=psEqT(uid,'a','avatar');return a&&PS_AV[a]?a:''}
 function psPolDe(uid){var p=psEqT(uid,'p','police');return p&&PS_POL[p]&&PS_POL[p].fam?p:''}
-function psAmbDe(uid){var m=psEqT(uid,'m','ambiance');return m&&PS_AMB[m]?m:''}
 /* La typographie d'un pseudo : sa classe (et sa police chargée à la demande). Seulement la carte de trader, la plaque, le podium et
    l'en-tête du profil (par le sceau, data-pol) ; jamais le Fil. */
 function psPolClsId(id){if(!id||!PS_POL[id]||!PS_POL[id].fam)return '';psPoliceCharger(id);return ' ps-pol ps-'+id}
 function psPolCls(uid){return psPolClsId(psPolDe(uid))}
-// L'ambiance d'un trader : la classe qui pose ses couleurs (--amb-a, --amb-l, --amb-n1, --amb-n2).
-function psAmbClsId(id){if(!id||!PS_AMB[id])return '';psCosRegle('amb-'+id);return ' ps-amb ps-'+id}
-function psAmbCls(uid){return psAmbClsId(psAmbDe(uid))}
 /* Google Fonts, à la demande : une seule balise par police (display=swap : le pseudo s'écrit tout de suite dans la police du
    système, puis la sienne) ; la promesse dit quand elle est prête (l'image de la carte l'attend). Hors ligne : le système. */
 var PS_POL_URL='https://fonts.googleapis.com/css2?family=';
@@ -120140,7 +119941,6 @@ function psApercuHTML(id,taille){
   if(o.t==='cadre')return '<span class="'+cls+'" aria-hidden="true">'+psCadrerForce(psAvMoi(t==='s'?'m':'l'),id)+'</span>';
   if(o.t==='avatar'){var moi=typeof sfMoi==='function'?sfMoi():'';return '<span class="'+cls+'" aria-hidden="true">'+psAvatarForce(psAvNu(moi,psPseudoMoi(),t==='s'?'m':'l'),id)+'</span>'}
   if(o.t==='police')return '<span class="'+cls+'" aria-hidden="true"><b class="ps-ap-pol'+(PS_POL[id]&&PS_POL[id].fam?psPolClsId(id):' ps-pol ps-p-systeme')+'">'+esc(psPseudoMoi())+'</b><em>Aa · 123</em></span>';
-  if(o.t==='ambiance')return '<span class="'+cls+psAmbClsId(id)+'" aria-hidden="true"><i class="ps-ap-amb-n"></i><i class="ps-ap-amb-b"><i></i></i></span>';
   if(o.t==='banniere')return '<span class="'+cls+' ps-ban ps-'+id+'" aria-hidden="true">'+psBanX(id)+'<span class="ps-ap-ban-av">'+psAvMoi('s')+'</span></span>';
   if(o.t==='titre')return '<span class="'+cls+'" aria-hidden="true"><span class="ps-titre" data-r="'+o.r+'"><i style="--c:'+PS_RARE[o.r].c+'"></i>'+esc(o.nom)+'</span></span>';
   if(o.t==='citation')return '<span class="'+cls+'" aria-hidden="true"><q class="ps-cit">'+esc(o.nom)+'</q></span>';
@@ -120166,7 +119966,7 @@ function psSymboles(){
 /* ═══ LA CARTE DE TRADER ═══
    o : {uid, pseudo, n, l, g, eq, k:[[libellé, valeur]], moi, cls}. La bannière en fond, la photo (ou l'avatar) dans son cadre et
    le sceau du niveau, le pseudo dans sa typographie, le titre, la ligue et la saison ; l'alpha vers le niveau suivant ; ses quatre
-   chiffres ; ses insignes ; la citation. L'ambiance (eq.m) donne l'accent de la barre d'alpha et du filet (rien d'autre). */
+   chiffres ; ses insignes ; la citation. */
 /* Le cadre de la carte (refait le 8 novembre 2026, vague 4 : « le cadre est trop éloigné de la direction artistique du site : fais en
    sorte qu'il se fonde plus dans le design actuel, sans le dénaturer ») : une lunette de métal fine aux coins arrondis comme les cartes
    du site, la lumière dans le métal plutôt qu'un motif chargé — selon la rareté la plus haute de ce qu'on porte : le fer et son sillon,
@@ -120239,9 +120039,9 @@ function psCarteHTML(o){
   if(eq.c&&PS_OBJ[eq.c])av=psCadrerForce(av,eq.c);
   var N=o.N||(o.g!=null?psNiveau(o.g):null), tq=eq.t&&PS_OBJ[eq.t], qq=eq.q&&PS_OBJ[eq.q], rg=psCarteRang(eq);
   psCosRegle('tc'+rg);
-  var pol=eq.p&&PS_POL[eq.p]&&PS_POL[eq.p].fam?psPolClsId(eq.p):'', amb=eq.m&&PS_AMB[eq.m]?psAmbClsId(eq.m):'';
+  var pol=eq.p&&PS_POL[eq.p]&&PS_POL[eq.p].fam?psPolClsId(eq.p):'';
   var K=o.k||[], ins=Array.isArray(eq.in)?eq.in.filter(function(x){return typeof psInsOk!=='function'||psInsOk(x)}).slice(0,3):[];
-  return '<div class="ps-tc ps-tc2 r'+rg+' ps-ban ps-'+ban+amb+(o.cls?' '+o.cls:'')+'" data-carre data-lx="non" data-casse="non" data-r="'+rg+'">'
+  return '<div class="ps-tc ps-tc2 r'+rg+' ps-ban ps-'+ban+(o.cls?' '+o.cls:'')+'" data-carre data-lx="non" data-casse="non" data-r="'+rg+'">'
     +'<span class="ps-tc-art" aria-hidden="true"></span><span class="ps-tc-fr" aria-hidden="true"></span>'+psTcOrnHTML(rg)
     +'<span class="ps-tc-sa" aria-hidden="true">Saison '+(S.n||1)+'</span>'
     +'<div class="ps-tc-h">'
@@ -120359,13 +120159,12 @@ async function psCarteImage(uid){
   psCosDefs();
   var p=psDe(uid)||{n:0,eq:{}}, eq=p.eq||{}, nom=(sf.noms&&sf.noms[uid])||'Trader', C=p.moi&&typeof psCalc==='function'?psCalc():null;
   var N=C?C.N:(p.n?psNiveau(p.g||psSeuil(p.n)):null), L=p.n?psLigue(p.n):null, S=psSaison(), rg=psCarteRang(eq);
-  var ban=eq.b&&PS_OBJ[eq.b]?eq.b:'b-nuit', BA=PS_BAN[ban]||{}, M=eq.m&&PS_AMB[eq.m];
+  var ban=eq.b&&PS_OBJ[eq.b]?eq.b:'b-nuit', BA=PS_BAN[ban]||{};
   var W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;var x=cv.getContext('2d'), g;
-  /* l'écrin (vague 4) : la carte, aux coins arrondis comme dans la page, posée sur ce qui l'entoure — la nappe et la matière de
-     l'ambiance portée, sinon le noir ; dessinée ensuite à la taille de l'image, réduite d'un rien et centrée */
+  /* l'écrin (vague 4) : la carte, aux coins arrondis comme dans la page, posée sur le noir (sans ambiance depuis le 8 novembre
+     2026) ; dessinée ensuite à la taille de l'image, réduite d'un rien et centrée */
   var MG=40, ech=(W-2*MG)/W, oy=(H-H*ech)/2, RC=80;
   x.fillStyle='#000';x.fillRect(0,0,W,H);
-  if(M)await psCvAmbiance(x,eq.m,0,0,W,H,'nappe');
   x.save();x.translate(MG,oy);x.scale(ech,ech);psCvRR(x,0,0,W,H,RC);x.clip();
   x.fillStyle='#080706';x.fillRect(0,0,W,H);
   // l'œuvre de la bannière en haut (couverte, cadrée sur son point), sinon son décor gravé, sinon son dégradé d'avant
@@ -120375,8 +120174,6 @@ async function psCarteImage(uid){
   else{var B=PS_BAN_CV[ban]||PS_BAN_CV['b-nuit'];g=x.createLinearGradient(0,0,W*.4,AH);g.addColorStop(0,B.f[0]);g.addColorStop(1,B.f[1]);x.fillStyle=g;x.fillRect(0,0,W,AH)}
   g=x.createLinearGradient(0,0,0,AH);[[0,.82],[.09,.5],[.21,0],[.42,0],[.6,.55],[.76,.9],[1,1]].forEach(function(z){g.addColorStop(z[0],'rgba(8,7,6,'+z[1]+')')});
   x.fillStyle=g;x.fillRect(0,0,W,AH+1);
-  // l'ambiance dans la carte : sa lueur et sa matière, en « écran » (comme .ps-tc2.ps-amb::after) ; son accent sur la barre d'alpha, plus bas
-  if(M)await psCvAmbiance(x,eq.m,0,0,W,H,'carte');
   // la typographie du pseudo (chargée avant de dessiner)
   var F=eq.p&&PS_POL[eq.p]&&PS_POL[eq.p].fam?PS_POL[eq.p]:null;
   if(F)try{await psPoliceCharger(eq.p)}catch(e){}
@@ -120415,11 +120212,11 @@ async function psCarteImage(uid){
   y+=42;x.font='600 25px -apple-system, Inter, sans-serif';x.fillStyle='rgba(235,235,245,.66)';
   x.fillText(L?'Ligue '+L.nom+' · Niveau '+p.n:'Pas encore dans la saison',cx,y);
   // l'alpha vers le niveau suivant
-  if(N){y+=34;var bx=150,bw=W-300;x.fillStyle='rgba(255,255,255,.1)';psCvRR(x,bx,y,bw,12,6);x.fill();x.fillStyle=M?'rgb('+M.a+')':'#F2F2F7';psCvRR(x,bx,y,Math.max(12,bw*N.p),12,6);x.fill();
+  if(N){y+=34;var bx=150,bw=W-300;x.fillStyle='rgba(255,255,255,.1)';psCvRR(x,bx,y,bw,12,6);x.fill();x.fillStyle='#F2F2F7';psCvRR(x,bx,y,Math.max(12,bw*N.p),12,6);x.fill();
     y+=44;x.font='600 23px -apple-system, Inter, sans-serif';x.fillStyle='rgba(235,235,245,.66)';x.fillText(psNb(N.g)+' alpha · '+(N.max?'niveau maximal':'niveau '+(N.n+1)+' dans '+psNb(N.reste)),cx,y)}
   // les chiffres (jamais un montant) sous un filet
   var V=psChiffresVal(uid,p,(((typeof soc!=='undefined'&&soc.public)||[]).find(function(u){return u&&u.uid===uid})||{}).stats), K=psChiffresCles(eq);
-  if(K.length){y+=32;x.fillStyle=M?'rgba('+M.a+',.24)':'rgba(255,243,212,.16)';x.fillRect(120,y,W-240,2);
+  if(K.length){y+=32;x.fillStyle='rgba(255,243,212,.16)';x.fillRect(120,y,W-240,2);
     var cw=(W-240)/K.length;K.forEach(function(k,i){var X=120+cw*i+cw/2;x.fillStyle='#fff';x.font='750 50px -apple-system, Inter, sans-serif';x.fillText(psNb(V[k]||0),X,y+64);
       x.fillStyle='rgba(235,235,245,.6)';x.font='500 21px -apple-system, Inter, sans-serif';x.fillText(PS_CHIFFRES[k],X,y+94)});y+=94}
   // les insignes : la médaille frappée, son titre
@@ -120663,10 +120460,10 @@ function psRendre(h){
   if(!C){h.innerHTML='<div class="ps ps-vide" data-casse="non"><p>Connecte-toi pour ouvrir ton Minotor Pass.</p></div>';return}
   var neuf=!document.getElementById('ps');
   h.innerHTML='<div class="ps'+(neuf&&PSU.arr&&!psCalmeU()?' ps-arrive':'')+'" id="ps" data-casse="non" data-lx="non" data-o="'+PSU.onglet+'">'
-    +'<section class="ps-salle'+psAmbCls(sfMoi())+'" id="ps-salle" aria-label="Ton Minotor Pass">'+psHeroHTML(C)+'</section>'
+    +'<section class="ps-salle" id="ps-salle" aria-label="Ton Minotor Pass">'+psHeroHTML(C)+'</section>'
     // La barre collante : ta plaque (quand le pupitre est parti) au-dessus des onglets.
     +'<div class="ps-barre" id="ps-barre">'
-      +'<div class="ps-plq'+psAmbCls(sfMoi())+'" id="ps-plq" role="region" aria-label="Ta plaque de trader" hidden inert>'+psPlaqueHTML(C)+'</div>'
+      +'<div class="ps-plq" id="ps-plq" role="region" aria-label="Ta plaque de trader" hidden inert>'+psPlaqueHTML(C)+'</div>'
       +'<nav class="ps-tabs" id="ps-tabs" role="tablist" aria-label="Minotor Pass" onkeydown="psTabsTouche(event)">'+psTabsHTML()+'</nav>'
     +'</div>'
     +'<div class="ps-corps" id="ps-corps" role="tabpanel" aria-labelledby="'+psCorpsLab()+'">'+psCorpsHTML(C)+'</div>'
@@ -120692,14 +120489,6 @@ function psApres(neuf){
   psCompteurs(neuf);
   psTicDemarrer();
   psChipMaj();
-}
-
-// L'ambiance que tu portes : le haut de ton Pass et ta plaque (rien d'autre dans l'app ; jamais le vert, le rouge ni l'or de l'action).
-function psAmbMaj(){
-  var c=psAmbCls(sfMoi());
-  ['ps-salle','ps-plq'].forEach(function(i){var el=document.getElementById(i);if(!el)return;
-    [].slice.call(el.classList).forEach(function(k){if(k==='ps-amb'||/^ps-m-/.test(k))el.classList.remove(k)});
-    c.trim().split(/\s+/).filter(Boolean).forEach(function(k){el.classList.add(k)})});
 }
 
 /* ═══ LA BARRE COLLANTE : sous la barre de la Communauté, jamais dessous ═══
@@ -121468,7 +121257,7 @@ function psPortraitsPoser(){
     var h=z.dataset.h;paires.forEach(function(q){if(h.indexOf(q[0])>=0)h=h.split(q[0]).join(q[1])});z.dataset.h=h});
 }
 /* ── L'Agora ── */
-var PS_AG_F=[['tout','Tout'],['cadre','Cadres'],['banniere','Bannières'],['titre','Titres'],['citation','Citations'],['cert','Certificats'],['avatar','Avatars'],['police','Typographies'],['ambiance','Ambiances']];
+var PS_AG_F=[['tout','Tout'],['cadre','Cadres'],['banniere','Bannières'],['titre','Titres'],['citation','Citations'],['cert','Certificats'],['avatar','Avatars'],['police','Typographies']];
 function psAgoraHTML(C){
   var A=psAgora(), P=C.P, U=psObjet(A.une), aU=!!P.inv[A.une];
   var une='<div class="ps-une r-'+U.r+'"><span class="ps-une-ap">'+psApercuHTML(A.une,'l')+'</span>'
@@ -121504,7 +121293,7 @@ function psSegTouche(e){
    téléphone et jusqu'à 980 px, dans une feuille du bas ; porter, retirer et vendre restent des boutons à part. ── */
 var PS_RAR_F=[['tout','Toutes']].concat(Object.keys(PS_RARE).map(function(r){return [r,PS_RARE[r].nom]}));
 // « Sans » : ce qu'on porte quand on ne porte rien de ce genre (pas pour l'habillage ni la typographie : leur base est un objet).
-var PS_SANS={cadre:'Sans cadre',banniere:'La bannière de départ',titre:'Sans titre',citation:'Sans citation',avatar:'Ta photo',ambiance:'Sans ambiance'};
+var PS_SANS={cadre:'Sans cadre',banniere:'La bannière de départ',titre:'Sans titre',citation:'Sans citation',avatar:'Ta photo'};
 // Ce que porte P dans un emplacement : sans typographie choisie, celle du système.
 function psPorte(P,f){return (P.eq&&P.eq[f])||(f==='p'?'p-systeme':'')}
 function psCollectionHTML(C){
@@ -121602,8 +121391,13 @@ var PS_TX_SUC={'Main de fer':'L’Égide','L’oracle':'L’Oracle quant','Le pl
   'L’agora':'Le Symposium','Le desk':'Le Symposium','Le meneur':'Le Colosse de Rhodes','Le leader':'Le Colosse de Rhodes','Le mentor':'Mentor',
   'Le fidèle':'Pénélope','Toujours à l’ouverture':'Pénélope','Chasseur de trésors':'L’Argonaute','Les exécutions':'L’Argonaute',
   'Le collectionneur':'Le trésor de Crésus','Le portefeuille':'Le trésor de Crésus','La constance':'Le fil d’Ariane'};
+// Les ambiances ont quitté le Pass (8 novembre 2026 : « Enlève les ambiances, ça sert à rien ») : les mouvements qui en parlaient (portée,
+// achetée, vendue, au marché) ne se montrent plus ; un coffre ou une récompense qui en avait donné une garde sa ligne, sans son nom.
+var PS_TX_OBJET=['porte','vente','achat','mk-vente','mk-vendu','mk-achat','mk-retour'];
+function psTxRetire(t){return !!(t&&t.o&&PS_TX_OBJET.indexOf(t.k)>=0&&typeof psRetire==='function'&&psRetire(t.o))}
 function psTxLib(t){
   var o=t.o&&psObjet(t.o), K=t.co&&PS_COFFRES[t.co];
+  if(t.k==='depart2')return 'De nouveaux objets de départ : un avatar, une typographie';
   if(t.k==='porte'&&o)return o.nom+' porté';
   if(t.k==='vente'&&o)return o.nom+' vendu';
   if(t.k==='achat')return o?o.nom+' acheté à la Néo-Agora':K?K.nom+' acheté':String(t.l||'');
@@ -121622,7 +121416,7 @@ function psActiviteHTML(C){
     return '<li>'+page+'<span class="ps-act-t"><b>+'+psNb(x.g)+' alpha</b><span class="ps-act-l">'+det+'</span></span></li>';
   }).join('')+'</ol>':'<p class="ps-vide-t">Ton alpha de la saison s’écrira ici, jour après jour.</p>';
   // les 40 derniers mouvements, puis les fins de saison plus anciennes (leur « Revoir le bilan » reste, psTx les garde)
-  var tx=C.P.tx.slice(0,40).concat(C.P.tx.slice(40).filter(function(t){return !!t&&t.k==='fin'})).map(function(t){
+  var tx=C.P.tx.slice(0,40).concat(C.P.tx.slice(40).filter(function(t){return !!t&&t.k==='fin'})).filter(function(t){return !psTxRetire(t)}).map(function(t){
     var fin=t.k==='fin', ins=t.k==='insigne'&&t.ins&&psInsInfo(t.ins);
     var ic=ins?psInsMedHTML(t.ins,'mini'):fin?psI('eclat'):t.co?psCoffreVisuel(t.co,'xs'):t.o?'<i class="ps-rd g" style="--c:'+psRareC(t.o)+'"></i>':psI(t.dr<0?'agora':'eclat');
     var v=(t.dr?'<b class="'+(t.dr<0?'moins':'')+'">'+(t.dr>0?'+':'−')+psNb(Math.abs(t.dr))+'</b>'+psI('drachme'):'')+(t.g?'<b>+'+psNb(t.g)+' alpha</b>':'');
@@ -121723,7 +121517,7 @@ function psAcheterClic(id,b){
   psToast({t:o.nom,b:'À toi · porte-le depuis ton trésor.',ap:psApercuHTML(id,'s')});
 }
 var PS_PORTE_MSG={avatar:'Ton avatar remplace ta photo partout dans la Communauté.',police:'Ton pseudo prend cette typographie : ta carte, ta plaque, le podium, ton profil.',
-  ambiance:'Ta carte, le haut de ton Minotor Pass et ta plaque prennent cette ambiance.',cert:'Tes prochains certificats la portent ; ceux déjà publiés gardent leur habillage.'};
+  cert:'Tes prochains certificats la portent ; ceux déjà publiés gardent leur habillage.'};
 function psPorterClic(id){if(psEquiper(id)){var o=psObjet(id);psToast({t:o.nom,b:PS_PORTE_MSG[o.t]||'Tu le portes maintenant, partout dans la Communauté.',ap:psApercuHTML(id,'s')})}}
 function psRetirerClic(type){psRetirer(type)}
 async function psVendreClic(id){
@@ -121926,7 +121720,7 @@ document.addEventListener('keydown',function(e){
     if(e.shiftKey&&i<=0){e.preventDefault();L[L.length-1].focus()}else if(!e.shiftKey&&(i===L.length-1||i<0)){e.preventDefault();L[0].focus()}}
 },true);
 
-/* Le bilan de saison en image (1 080 × 1 350) : la bannière (ou l'ambiance) que tu portes, la saison, ton niveau dans son emblème,
+/* Le bilan de saison en image (1 080 × 1 350) : la bannière que tu portes, la saison, ton niveau dans son emblème,
    ta ligue, ton pseudo, ton alpha, ta place si on la sait, tes fils d'Ariane, tes insignes de la saison ; minotortrading.com.
    Jamais un montant. */
 function psFsEmbleme(x,cx,cy,r,L,n){
@@ -121946,16 +121740,12 @@ async function psSaisonImage(sid){
   var moi=typeof sfMoi==='function'?sfMoi():'', eq=psEqPublic(P), nom=(typeof socProfil==='function'&&socProfil().pseudo)||(typeof sf!=='undefined'&&sf.noms&&sf.noms[moi])||'Trader';
   var n=psEntier(f.n,PS_NMAX)||1, L=psLigue(n);
   var W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;var x=cv.getContext('2d');
-  // le fond : l'ambiance portée (s'il y en a), sinon la bannière
-  var M=typeof PS_AMB!=='undefined'&&eq.m&&PS_AMB[eq.m], B=PS_BAN_CV[eq.b]||PS_BAN_CV['b-nuit'];
-  // (vague 4) l'ambiance par psCvAmbiance : la nappe, la lueur et la matière — ses couleurs sont des triplets r,g,b, qu'un
-  // addColorStop refusait tels quels (l'image du bilan échouait avec une ambiance portée)
-  var g;
-  if(M&&typeof psCvAmbiance==='function')await psCvAmbiance(x,eq.m,0,0,W,H,'nappe');
-  else{g=x.createLinearGradient(0,0,W*.4,H);g.addColorStop(0,B.f[0]);g.addColorStop(1,B.f[1]);x.fillStyle=g;x.fillRect(0,0,W,H);
-    g=x.createRadialGradient(W*.5,H*.36,10,W*.5,H*.36,W*.9);g.addColorStop(0,B.l);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,H)}
+  // le fond : la bannière portée (les ambiances, qui pouvaient la remplacer, ont quitté le Pass le 8 novembre 2026)
+  var B=PS_BAN_CV[eq.b]||PS_BAN_CV['b-nuit'];
+  var g=x.createLinearGradient(0,0,W*.4,H);g.addColorStop(0,B.f[0]);g.addColorStop(1,B.f[1]);x.fillStyle=g;x.fillRect(0,0,W,H);
+  g=x.createRadialGradient(W*.5,H*.36,10,W*.5,H*.36,W*.9);g.addColorStop(0,B.l);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
   var seal=document.querySelector('#jd-seal image'), bull=typeof vcImage==='function'?await vcImage(seal?seal.getAttribute('href'):''):null;
-  if(!M)psCvMotif(x,B.m,W,H,bull);
+  psCvMotif(x,B.m,W,H,bull);
   g=x.createLinearGradient(0,H*.5,0,H);g.addColorStop(0,'rgba(0,0,0,.15)');g.addColorStop(1,'rgba(0,0,0,.78)');x.fillStyle=g;x.fillRect(0,0,W,H);
   // la marque, la saison
   x.textBaseline='alphabetic';
@@ -122014,7 +121804,6 @@ function psMajVue(){
   var q=document.getElementById('ps-plq');if(q){var hq=psPlaqueHTML(C);if(q.dataset.h!==hq){q.innerHTML=hq;q.dataset.h=hq}}
   psTabsMaj(false);
   var c=document.getElementById('ps-corps');if(c){var hc=psCorpsHTML(C);if(c.dataset.h!==hc){c.innerHTML=hc;c.dataset.h=hc;psPisteCaler(false);psCofApres();psSegCaler();psIndPoser(document.getElementById('ps-sous'),false);psInfoAppliquer()}}
-  psAmbMaj();
   if(typeof pscApres==='function')pscApres();
   psCompteurs(false);
   if(fid){var f=document.getElementById(fid);if(f&&f!==document.activeElement){f.focus({preventScroll:true});if(sel&&f.setSelectionRange)try{f.setSelectionRange(sel[0],sel[1],sel[2])}catch(e){}}}
@@ -123420,18 +123209,19 @@ async function pskSupprimer(id){
 /* ══════════════════════════════════════════════════════════════════════
    LE PASS : « MA CARTE » ET L'APERÇU EN GRAND DU TRÉSOR (outils/communaute/pass-carte.js, avec pass.css ; préfixe psc, état PSC)
    Lot 3 du Pass inspiré du Prop Pass de Lucid (31 octobre 2026), au langage de Minotor :
-   · l'onglet « Ma carte » (entre Trésor et Succès) : à gauche une liste groupée d'iOS en dix sections — le pseudo (réglé dans
-     « Ta présence »), l'avatar, le cadre, la bannière, la typographie, le titre, la citation, l'ambiance, « Mes quatre chiffres »
-     et les insignes ; une section dépliée montre ce que tu possèdes en rangée (survoler ou parcourir au clavier le montre sur ta
-     carte sans le porter, un clic ou Entrée le porte) ; à droite ta carte en grand, collée sous la barre du Pass ;
+   · l'onglet « Ma carte » (entre Trésor et Succès) : à gauche une liste groupée d'iOS en neuf sections — le pseudo (réglé dans
+     « Ta présence »), l'avatar, le cadre, la bannière, la typographie, le titre, la citation, « Mes quatre chiffres » et les
+     insignes (l'ambiance en est partie le 8 novembre 2026) ; une section dépliée montre ce que tu possèdes en rangée
+     (survoler ou parcourir au clavier le montre sur ta carte sans le porter, un clic ou Entrée le porte) ; à droite ta carte en
+     grand, collée sous la barre du Pass ;
    · l'aperçu en grand du Trésor (pscApercuPanneau) : l'objet en situation — un cadre sur ta photo et dans une ligne du Fil ; une
-     bannière, un titre, une citation, un avatar, une typographie ou une ambiance sur ta carte entière ; un habillage sur TON VRAI
+     bannière, un titre, une citation, un avatar ou une typographie sur ta carte entière ; un habillage sur TON VRAI
      certificat (vcDessiner : ton dernier payout, sinon ton dernier challenge validé, sinon un exemple marqué « Exemple ») — puis
      son nom, sa rareté, d'où il vient et ses gestes (porter, retirer, vendre à la Néo-Agora ; le marché des traders s'il est là).
    Rien de natif, aucun title ; rien ne bouge en mouvement réduit ; une seule capsule d'or (« Tout réclamer », ailleurs).
    ══════════════════════════════════════════════════════════════════════ */
 var PSC={ouv:'a',sv:null,cv:{},cvL:[],tCv:0};
-// Les dix sections de « Ma carte » : l'emplacement de ce qu'on porte (eq), le libellé, le genre d'objet, le symbole.
+// Les neuf sections de « Ma carte » : l'emplacement de ce qu'on porte (eq), le libellé, le genre d'objet, le symbole.
 var PSC_SEC=[
   {f:'pseudo',l:'Pseudo',ic:'tag'},
   {f:'a',l:'Avatar',t:'avatar',ic:'profil',plus:'avatars'},
@@ -123440,13 +123230,12 @@ var PSC_SEC=[
   {f:'p',l:'Typographie',t:'police',ic:'aa',plus:'typographies'},
   {f:'t',l:'Titre',t:'titre',ic:'titre',plus:'titres'},
   {f:'q',l:'Citation',t:'citation',ic:'citation',plus:'citations'},
-  {f:'m',l:'Ambiance',t:'ambiance',ic:'eclat',plus:'ambiances'},
   {f:'ch',l:'Mes quatre chiffres',ic:'chiffres'},
   {f:'in',l:'Insignes',ic:'trophee'}
 ];
 // Ce que dit « Sans » quand on le choisit.
 var PSC_SANS_MSG={avatar:'Ta photo revient partout dans la Communauté.',cadre:'Ta photo n’a plus de cadre.',titre:'Plus de titre sous ton pseudo.',
-  citation:'Plus de citation sur ta carte.',ambiance:'Ta carte reprend ses couleurs.',banniere:'Ta carte reprend la bannière de départ.',police:'Ton pseudo reprend la police du système.'};
+  citation:'Plus de citation sur ta carte.',banniere:'Ta carte reprend la bannière de départ.',police:'Ton pseudo reprend la police du système.'};
 function pscI(n){
   if(n==='aa')return '<svg class="ps-ic" viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="17" text-anchor="middle" font-size="14" font-weight="700" font-family="-apple-system,Inter,sans-serif">Aa</text></svg>';
   if(n==='citation')return '<svg class="ps-ic" viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="23" text-anchor="middle" font-size="26" font-weight="700" font-family="Georgia,serif">“</text></svg>';
@@ -123474,8 +123263,6 @@ function pscConsigne(){
   return mm('(hover:none)')?'Touche un objet pour le porter : ta carte'+(mm('(max-width:980px)')?', en haut,':'')+' le montre.'
     :'Survole un objet pour le voir sur ta carte, un clic pour le porter.';
 }
-// L'aperçu d'une ambiance : la carte dans sa nappe (celle du haut de ton Pass), pas seulement l'accent de sa barre.
-function pscAmbEnv(h,id){if(!(id&&typeof PS_AMB!=='undefined'&&PS_AMB[id]))return h;if(typeof psCosRegle==='function')psCosRegle('amb-'+id);return '<div class="psc-ap-amb ps-'+id+'">'+h+'</div>'}
 // La valeur d'une section : ce que tu portes (ou « Sans »).
 function pscValeur(s,P){
   if(s.f==='pseudo'){var S=typeof socProfil==='function'?socProfil():{};return S.pseudo||'À choisir'}
@@ -123555,7 +123342,7 @@ function pscSurvol(f,id){
   PSC.sv=sv;
   var el=document.getElementById('psc-carte');if(!el)return;
   var o=sv&&sv.id?psObjet(sv.id):null, s=sv?pscSec(sv.f):null;
-  el.innerHTML=pscAmbEnv(psCarteDe(sfMoi(),'psc-tc'+(sv?' psc-sv':''),sv),sv&&sv.f==='m'?sv.id:'')
+  el.innerHTML=psCarteDe(sfMoi(),'psc-tc'+(sv?' psc-sv':''),sv)
     +(sv?'<span class="psc-sv-n">'+esc('Aperçu · '+(o?o.nom:(s&&PS_SANS[s.t])||'Sans')+' · un clic pour le porter')+'</span>':'');
 }
 function pscSortie(e){var g=e.currentTarget;if(!e.relatedTarget||!g.contains(e.relatedTarget))pscSurvol()}
@@ -123620,7 +123407,7 @@ function pscApercuPanneau(id,s){
     +'<span class="psc-ap-li" aria-hidden="true"><i></i><i></i></span></div>';
   else if(o.t==='cert')sc='<div class="psc-ap-cert att" data-k="'+id+'" role="img" aria-label="'+esc('Ton certificat avec l’habillage '+o.nom)+'"><span class="psc-ap-att">Le certificat se dessine…</span></div>'
     +'<p class="psc-ap-src"></p><p class="psc-ap-n">Pour tes prochains certificats : ceux déjà publiés gardent leur habillage.</p>';
-  else sc='<div class="psc-ap-tc">'+pscAmbEnv(psCarteDe(moi,'psc-tc-ap',{f:f,id:id}),o.t==='ambiance'?id:'')+'</div>';
+  else sc='<div class="psc-ap-tc">'+psCarteDe(moi,'psc-tc-ap',{f:f,id:id})+'</div>';
   var G=[];
   if(a){
     if(on){G.push('<span class="ps-cs fait">'+psI('coche')+'Porté</span>');
@@ -123770,8 +123557,8 @@ var PSM_DIME=0.10, PSM_JOURS=7, PSM_MAX=5, PSM_OFFRES=10, PSM_RES=864e5, PSM_TRA
 // Les pages de la Néo-Agora : [clé, nom, nom court du téléphone].
 var PSM_PAGES=[['vitrine','La vitrine des dieux','Vitrine'],['marche','Le marché des traders','Marché'],['vendre','Vendre','Vendre'],['ventes','Mes ventes','Ventes'],['offres','Offres','Offres']];
 var PSM_GENRES=[['tout','Tout'],['cadre','Cadres'],['banniere','Bannières'],['titre','Titres'],['citation','Citations'],['cert','Certificats'],
-  ['avatar','Avatars'],['police','Typographies'],['ambiance','Ambiances']];
-var PSM_GENRE_NOM={cadre:'Cadre',banniere:'Bannière',titre:'Titre',citation:'Citation',cert:'Certificat',avatar:'Avatar',police:'Typographie',ambiance:'Ambiance'};
+  ['avatar','Avatars'],['police','Typographies']];
+var PSM_GENRE_NOM={cadre:'Cadre',banniere:'Bannière',titre:'Titre',citation:'Citation',cert:'Certificat',avatar:'Avatar',police:'Typographie'};
 // Les tris : [clé, nom, nom court du téléphone].
 var PSM_TRIS=[['rares','Les plus rares','Rares'],['prix','Les moins chers','Moins chers'],['recents','Les plus récents','Récents']];
 // geste : un geste en cours par annonce (l:lid) ou par offre (o:oid) — un double clic n'ouvre pas deux fenêtres.
@@ -124127,6 +123914,8 @@ async function psmCourse(){
     var o=psObjet(L.o), nom=o?o.nom:'Un objet';
     if(L.etat==='ouvert'){
       if(!PSM_ON||!(L.exp>now)){apres.push(psmEtapeRetirer(L));return}            // expirée (ou le marché coupé) : elle se retire, l'objet revient
+      // une ambiance (retirée du Pass le 8 novembre 2026) : son annonce se retire comme une autre, l'objet revient au vendeur
+      if(typeof psRetire==='function'&&psRetire(L.o)){apres.push(psmEtapeRetirer(L));return}
       if(!m){                                                                      // une annonce sans trace
         if(P.inv[L.o]){delete P.inv[L.o];M[L.id]=psmT({k:'v',o:L.o,px:L.px,ts:L.cree||now,e:'ouvert'});ch=true}   // l'objet retourne au dépôt
         else apres.push(psmEtapeRetirer(L));                                       // sans objet derrière elle : elle se retire
@@ -124186,7 +123975,7 @@ async function psmCourse(){
     PSM.offR.forEach(function(x){
       if(x.etat==='ouverte'){
         var L=mesIds[x.lid];
-        if(!L||L.etat!=='ouvert'||!(L.exp>now)){x.etat='refusee';apres.push(psmEtapeOffre(x.id,'refusee'));return}
+        if(!L||L.etat!=='ouvert'||!(L.exp>now)||(typeof psRetire==='function'&&psRetire(L.o))){x.etat='refusee';apres.push(psmEtapeOffre(x.id,'refusee'));return}
         if(!P.mkVu['o:'+x.id]){P.mkVu['o:'+x.id]=now;ch=true;notifs.push({quoi:'mk-offre',o:x.o,ps:x.dps,px:x.px,oid:x.id,lid:x.lid})}
       }else if(now-x.cree>7*864e5)apres.push(psmEtapeOffreEffacer(x.id));
     });
@@ -124349,8 +124138,9 @@ async function psmUnGeste(k,fn){
 function psmBadge(){
   if(!PSM_ON||PSM.ko==='regle'||!psPeut())return 0;
   var moi=psmMoi(), P=psEtat(), now=Date.now(), n=0;
-  (PSM.offR||[]).forEach(function(x){if(x.etat==='ouverte'&&x.a===moi)n++});
-  (PSM.offE||[]).forEach(function(x){var v=P&&P.mkVu&&P.mkVu['a:'+x.id];if(x.etat==='acceptee'&&v&&now-v<PSM_RES&&!(P.mk&&P.mk[x.lid]))n++});
+  // seulement ce que la page des offres montre : un objet que le catalogue connaît (pas une ambiance, retirée le 8 novembre 2026)
+  (PSM.offR||[]).forEach(function(x){if(x.etat==='ouverte'&&x.a===moi&&psObjet(x.o))n++});
+  (PSM.offE||[]).forEach(function(x){var v=P&&P.mkVu&&P.mkVu['a:'+x.id];if(x.etat==='acceptee'&&v&&now-v<PSM_RES&&!(P.mk&&P.mk[x.lid])&&psObjet(x.o))n++});
   return n;
 }
 function psmNavHTML(){
@@ -126538,9 +126328,10 @@ function psaCreditsPoser(){
    Un déblocage VIRTUEL, calculé à l'affichage : rien n'est écrit dans la sauvegarde (users/{uid}.pass.inv, .cx, .ins restent les
    vrais) ni dans le profil publié (public/{uid}.pass : k.no, ins, od, vx restent les vrais), sauf ce que l'admin PORTE (le cadre,
    l'avatar, la bannière, les insignes… choisis : P.eq et sa ligne « … porté » au Grand Livre, publiés comme d'habitude).
-   - Les objets (PS_OBJ, tous les genres : cadres, avatars, bannières, titres, citations, typographies, ambiances, habillages de
-     certificat, ceux de la piste et des travaux) : possédés dans le Trésor, « Ma carte », l'aperçu, la carte de trader, la piste
-     (« Les grandes récompenses »), et portables (psEquiper) ; ce qui est porté se voit partout (psEqPublic).
+   - Les objets (PS_OBJ, tous les genres : cadres, avatars, bannières, titres, citations, typographies, habillages de certificat,
+     ceux de la piste et des travaux ; les ambiances ont quitté le catalogue le 8 novembre 2026, elles ne se débloquent plus) :
+     possédés dans le Trésor, « Ma carte », l'aperçu, la carte de trader, la piste (« Les grandes récompenses »), et portables
+     (psEquiper) ; ce qui est porté se voit partout (psEqPublic).
    - Le Codex (pcdA, pcdNb) : chaque carte à soi dans l'album et la fiche (son histoire, sa leçon) ; « Ce jour dans l'histoire »
      reste réel (la lire donne la vraie carte).
    - Les insignes (psInsListe) : ceux des mythes (PQT_INS), les places du Classement de la semaine et du mois d'avant et de la

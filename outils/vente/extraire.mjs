@@ -11,7 +11,7 @@ const RACINE=path.resolve(S,'../..'), SORTIE=path.join(RACINE,'vente');
 const seulement=process.argv[2]; // « donnees » ou « captures »
 
 const {p,errs,fin}=await ouvrir(8460,1440,900,false);
-if(seulement!=='captures'&&seulement!=='pieces'){
+if(seulement!=='captures'&&seulement!=='pieces'&&seulement!=='seance'){
   const d=await p.evaluate(()=>{
     const logos={}, firmes={};
     const L=cpfOffres('eval').filter(o=>cpfMarcheDe(o.f)==='futures').map(o=>{
@@ -32,7 +32,7 @@ if(seulement!=='captures'&&seulement!=='pieces'){
   fs.writeFileSync(path.join(SORTIE,'resume.json'),JSON.stringify(d));
   console.log('offres',d.offres.length,'firmes',Object.keys(d.firmes).length);
 }
-if(seulement!=='donnees'&&seulement!=='pieces'){
+if(seulement!=='donnees'&&seulement!=='pieces'&&seulement!=='seance'){
   await installerDemo(p);
   await p.evaluate(()=>{const o=document.getElementById('login-overlay');if(o)o.style.display='none';const b=document.getElementById('boot-overlay');if(b)b.style.display='none'});
   const vues=[['accueil','home'],['comptes','dashboard'],['stats','stats'],['compta','compta-global'],['commu','commu'],['discipline','risk'],['comparateur','comparateur'],['objectifs','goals'],['coffre','payout']];
@@ -109,6 +109,44 @@ if(seulement==='pieces'){
   await p.evaluate(()=>eqOuvrir());await p.waitForTimeout(2500);await piece('strategie','.eq-hv');await p.evaluate(()=>eqFermer());await p.waitForTimeout(800);
   await p.evaluate(()=>mtOuvrir());await p.waitForTimeout(4500);await piece('chrono','.mt-b.mt-b-chrono');
   for(const f of vues){execFileSync('convert',[f,'-quality','88','-define','webp:alpha-quality=100',f.replace(/\.png$/,'.webp')]);fs.unlinkSync(f)}
+}
+// La séance : le Mode Trading un jeudi de séance (15:25 à Paris), avec des données de démonstration — les cours, le fil Minotor, la carte
+// thermique du Nasdaq 100 (le relevé réel de mt-biblio.json), le calendrier de la journée — au lieu des sources absentes du serveur des
+// tests (« Source indisponible ») et du week-end (« Marché fermé »). Écrit vente/img/trading.webp et piece-chrono.webp.
+// JD_DPR=2 node ../vente/extraire.mjs seance
+if(seulement==='seance'){
+  const {createRequire}=await import('module');const require=createRequire(import.meta.url);
+  const T0=Date.parse('2026-11-05T14:25:00Z');
+  const evt=(titre,iso,impact,prevu='',prec='')=>({id:'s'+iso+titre,titre,pays:'USD',ts:Date.parse(iso),impact,prevu,prec});
+  const agenda={t:T0,evts:[evt('Unemployment Claims','2026-11-05T13:30:00Z','Medium','221K','218K'),evt('ISM Services PMI','2026-11-05T15:00:00Z','High','51.0','50.8'),
+    evt('Non-Farm Employment Change','2026-11-06T13:30:00Z','High','120K','142K'),evt('Unemployment Rate','2026-11-06T13:30:00Z','High','4.3%','4.3%')],
+    faibles:[evt('Natural Gas Storage','2026-11-05T15:30:00Z','Low','48B','52B')],sem:[{de:'2026-11-02',a:'2026-11-08'}]};
+  const titres=[[T0-41*60e3,'US stocks open higher as tech leads gains'],[T0-33*60e3,'US initial jobless claims 219K vs 221K expected'],
+    [T0-24*60e3,'Treasury yields edge lower ahead of ISM services data'],[T0-15*60e3,'Oil slips as US inventories build for a second week'],
+    [T0-7*60e3,'Nasdaq 100 futures extend gains, up 0.6% on the day'],[T0-2*60e3,'Fed officials signal patience on further rate moves']];
+  const fil={t:T0,rg:true,titres:titres.map(([d,t],i)=>({id:'v'+i,t,d,l:''})).sort((a,b)=>b.d-a.d)};
+  const sp=(a,b,n=24)=>Array.from({length:n},(_,i)=>+(a+(b-a)*i/(n-1)+Math.sin(i)*(b-a)*.15).toFixed(2));
+  const cote=(p,pc)=>({p,pc,pct:(p-pc)/pc*100,s:sp(pc,p)});
+  const cotes={t:T0,cotes:{NQ:cote(25412,25260),ES:cote(6872.5,6851.25),YM:cote(47120,47010),RTY:cote(2511.4,2498.2),VIX:cote(16.2,16.9),VXN:cote(21.1,21.9),
+    DXY:cote(99.42,99.6),US10Y:cote(4.081,4.112),GC:cote(4002.5,3988),CL:cote(60.2,61.05),BTC:cote(101704,100950),
+    NVDA:cote(201.1,197.4),AAPL:cote(271.3,269.8),MSFT:cote(511.2,508.4),AMZN:cote(249.9,246.1),META:cote(625.2,619.9),GOOGL:cote(284.7,281.2),AVGO:cote(352.4,341.7),TSLA:cote(446.8,452.3)}};
+  const ndx=Object.assign({t:T0},require('../../api/marche.js').ndxLire(JSON.parse(fs.readFileSync(path.join(RACINE,'outils/tests/mt-biblio.json'),'utf8')).ndx));
+  await p.route(/\/api\/(fil|agenda|marche|taux)/,r=>{const u=new URL(r.request().url()),q=u.searchParams.get('q');
+    const body=/\/api\/fil/.test(u.pathname)?fil:/\/api\/agenda/.test(u.pathname)?agenda:/\/api\/taux/.test(u.pathname)?{t:T0}:q==='ndx'?ndx:q==='niveaux'?{t:T0,niveaux:{}}:q==='resultats'?{t:T0,resultats:[]}:q==='direct'?{t:T0}:cotes;
+    r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(body)})});
+  await installerDemo(p);
+  await p.evaluate(()=>{for(const id of ['login-overlay','boot-overlay']){const o=document.getElementById(id);if(o)o.style.display='none'}});
+  await p.clock.install({time:T0});
+  await p.evaluate(()=>{scrollTo(0,0);switchView('home')});await p.waitForTimeout(1500);
+  await p.evaluate(()=>mtOuvrir());await p.waitForTimeout(6000);
+  await p.screenshot({path:path.join(SORTIE,'img','trading.png')});console.log('capture trading (séance)');
+  const r=await p.evaluate(()=>{const e=document.querySelector('.mt-b.mt-b-chrono');if(!e)return null;
+    for(let a=e.parentElement;a;a=a.parentElement){a.style.setProperty('background','transparent','important');a.style.setProperty('backdrop-filter','none','important')}
+    for(let a=e;a&&a!==document.documentElement;a=a.parentElement)for(const x of a.parentElement.children)if(x!==a)x.style.visibility='hidden';
+    const b=e.getBoundingClientRect();return {x:b.left,y:b.top,width:b.width,height:b.height}});
+  if(r){await p.waitForTimeout(800);await p.screenshot({path:path.join(SORTIE,'img','piece-chrono.png'),omitBackground:true,clip:r});console.log('pièce chrono (séance)')}
+  for(const n of ['trading','piece-chrono']){const f=path.join(SORTIE,'img',n+'.png');if(!fs.existsSync(f))continue;
+    execFileSync('convert',[f].concat(n==='trading'?['-resize','1440x']:[],['-quality',n==='trading'?'82':'88','-define','webp:alpha-quality=100',f.replace(/\.png$/,'.webp')]));fs.unlinkSync(f)}
 }
 console.log('erreurs',errs.length,errs.slice(0,3).join(' | '));
 await fin();

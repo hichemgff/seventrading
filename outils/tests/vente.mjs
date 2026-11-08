@@ -34,7 +34,12 @@ for(const chemin of PAGES){
   verif(nom+' : images '+g.casse.join(' '),!g.casse.length);verif(nom+' : indexable (plus de noindex : la page de vente est l\'adresse principale)',!/noindex/.test(g.robots||''));
   for(const l of g.liens){const f=path.join(R,l.endsWith('/')?l+'index.html':l);verif(nom+' : lien '+l,fs.existsSync(f))}
   if(chemin===''){
-    verif('accueil : galerie (6 pastilles)',(await p.$$('.points button')).length===6);
+    // la visite : neuf chapitres ; un clic sur un chapitre y mène (l'écran et le chapitre suivent le défilement)
+    verif('accueil : la visite (9 chapitres)',(await p.$$('.visite-liste li')).length===9&&(await p.$$('.visite .fenetre-ecrans img')).length===9);
+    await p.evaluate(()=>document.querySelector('.visite-liste li:nth-child(7) button').click());await p.waitForTimeout(1600);
+    const vis=await p.evaluate(()=>[[...document.querySelectorAll('.visite-liste li')].findIndex(l=>l.classList.contains('actif')),[...document.querySelectorAll('.visite .fenetre-ecrans img')].findIndex(i=>i.classList.contains('actif'))]);
+    verif('accueil : la visite suit le chapitre choisi ('+vis+')',vis[0]===6&&vis[1]===6);
+    verif('accueil : les cartes annotées (6 notes)',(await p.$$('.ca-note')).length===6);
     verif('accueil : bande des firmes',(await p.$$('[data-bande] .firme-puce')).length>20);
     verif('accueil : aperçu du comparateur (5)',(await p.$$('.apercu-ligne')).length===5);
     verif('accueil : 6 notifications au plus',(await p.$$('.notif')).length<=4);

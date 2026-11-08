@@ -257,3 +257,28 @@
     if(document.fonts&&document.fonts.ready)document.fonts.ready.then(place);
   });
 })();
+/* L'accueil refait : --p des sections [data-p] (0 quand elles entrent, 1 quand leur haut atteint le cinquième de l'écran), et la visite
+   collante (le chapitre suit le défilement ; un clic sur un chapitre y mène). */
+(function(){
+  'use strict';
+  var calme=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function borne(x){return x<0?0:x>1?1:x}
+  var P=[].slice.call(document.querySelectorAll('[data-p]')),V=[].slice.call(document.querySelectorAll('[data-visite]'));
+  if(!P.length&&!V.length)return;
+  var visites=V.map(function(v){
+    var L=[].slice.call(v.querySelectorAll('.visite-liste li')),E=[].slice.call(v.querySelectorAll('.fenetre-ecrans img')),
+        PI=[].slice.call(v.querySelectorAll('.visite-pieces img')),D=[].slice.call(v.querySelectorAll('.visite-points i')),n=L.length,cour=0;
+    function va(i){if(i===cour)return;cour=i;
+      L.forEach(function(l,j){l.classList.toggle('actif',j===i)});E.forEach(function(e,j){e.classList.toggle('actif',j===i)});
+      PI.forEach(function(p){p.classList.toggle('actif',+p.getAttribute('data-i')===i)});D.forEach(function(d,j){d.classList.toggle('actif',j===i)})}
+    L.forEach(function(l,i){var b=l.querySelector('button');if(b)b.addEventListener('click',function(){
+      var y=v.getBoundingClientRect().top+scrollY+(i+.5)/n*(v.offsetHeight-innerHeight);scrollTo({top:y,behavior:calme?'auto':'smooth'})})});
+    return function(){var r=v.getBoundingClientRect(),p=borne(-r.top/Math.max(1,r.height-innerHeight));va(Math.min(n-1,Math.floor(p*n)))};
+  });
+  var attend=false;
+  function maj(){attend=false;var H=innerHeight;
+    if(!calme)P.forEach(function(el){var r=el.getBoundingClientRect();if(r.bottom<-H||r.top>2*H)return;el.style.setProperty('--p',borne((H-r.top)/(H*.8)).toFixed(3))});
+    visites.forEach(function(f){f()})}
+  function demande(){if(!attend){attend=true;requestAnimationFrame(maj)}}
+  addEventListener('scroll',demande,{passive:true});addEventListener('resize',demande);maj();
+})();

@@ -25,7 +25,8 @@ export async function passDemo(p,o={}){
     }
     // Le Pass des autres traders (public/{uid}.pass) : niveaux, ligues, alpha de la semaine, du mois, du jour, objets portés ;
     // et (version 2) l'alpha de la semaine et du mois d'avant (wp, mp), leurs insignes (QuantKid, champion de la semaine
-    // d'avant), leurs chiffres (k) et l'avatar, la typographie et l'ambiance qu'ils portent (a, p, m : les objets du lot 3).
+    // d'avant), leurs chiffres (k) et l'avatar, la typographie et l'ambiance qu'ils portent (a, p, m : les objets du lot 3). Les
+    // ambiances ont quitté le Pass le 8 novembre 2026 : le m-cnossos de QuantKid reste, une publication d'avant qui doit être ignorée.
     const auj=psAuj(), lun=psLundi(auj), mois=auj.slice(0,7), lw=psDec(lun,-7), mp=psDec(mois+'-01',-1).slice(0,7);
     const P={
       u2:{n:24,g:5100,f:14,w:620,m:2400,d:90,wp:540,mp:2100,eq:{c:'c-egee',b:'b-egee',t:'t-hoplite',q:'q-stop'}},
