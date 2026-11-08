@@ -4907,6 +4907,28 @@
    "titre": "Antonio Tempesta, Scylla regarde Minos depuis les remparts (Métamorphoses d’Ovide, planche 72, eau-forte)",
    "date": "1606",
    "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "53.600.3581",
+   "objet": 700810,
+   "titre_source": "The Elysian Fields; set design from 'La Monarchia Latina Trionfante'",
+   "date_source": "1678",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/700810",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP874704.jpg",
+   "id": "elysees",
+   "cartes": [
+    "elysees"
+   ],
+   "fichiers": [
+    "pass-art/elysees.webp",
+    "pass-art/elysees-p.webp"
+   ],
+   "titre": "Mathäus Küsel, les Champs Élysées, décor de théâtre pour « La Monarchia Latina Trionfante » (eau-forte)",
+   "date": "1678",
+   "sujet": ""
   }
  ]
 }

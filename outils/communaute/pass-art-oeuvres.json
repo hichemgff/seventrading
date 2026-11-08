@@ -4250,6 +4250,31 @@
     "minos"
    ],
    "titre": "Antonio Tempesta, Scylla regarde Minos depuis les remparts (Métamorphoses d’Ovide, planche 72, eau-forte)"
+  },
+  {
+   "id": "elysees",
+   "source": "met",
+   "oid": 700810,
+   "k": 0,
+   "crop": [
+    0.24,
+    0.02,
+    0.76,
+    0.97
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "gamma": 1.5,
+   "s": 0.25,
+   "lisse": 3,
+   "clarte": 40,
+   "lo": 3,
+   "fx": 50,
+   "fy": 40,
+   "cartes": [
+    "elysees"
+   ],
+   "titre": "Mathäus Küsel, les Champs Élysées, décor de théâtre pour « La Monarchia Latina Trionfante » (eau-forte)"
   }
  ]
 }
