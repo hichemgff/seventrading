@@ -149,5 +149,28 @@ store6.ingest(P.frames('a' + JSON.stringify([{ s: 200, i: 1, d: { users: [{ id: 
   positions: [{ id: 79, accountId: 88, contractId: 200, netPos: -2, netPrice: 21000, prevPos: 0 }] } }])));
 eq('les positions de l’instantané', P.positions(store6, 'demo').map(x => x.q), [-2]);
 
+// ── 0.6 : l'historique du solde (la réponse de cashBalanceLog/deps) ──
+const CBL = [
+  { id: 1, accountId: 88, timestamp: '2026-11-02T14:00:00Z', tradeDate: { year: 2026, month: 11, day: 2 }, cashChangeType: 'TradePaired', delta: 312.5, fillPairId: 9, comment: 'secret', senderId: 4 },
+  { id: 2, accountId: 88, timestamp: '2026-11-02T14:00:01Z', tradeDate: { year: 2026, month: 11, day: 2 }, cashChangeType: 'Commission', delta: -2.58, fillId: 11 },
+  { id: 3, accountId: 88, timestamp: '2026-11-03T15:00:00Z', cashChangeType: 'Withdrawal', delta: -1000 },
+  { id: 4, accountId: 88, timestamp: 'pas une date', cashChangeType: 'TradePaired', delta: 'abc' },
+  { id: 5, accountId: 88, cashChangeType: 'Deposit', amount: 50000 }
+];
+const J = P.journalSolde(CBL);
+eq('journalSolde : les mouvements lisibles, réduits', J, [
+  { ts: Date.parse('2026-11-02T14:00:00Z'), td: '2026-11-02', t: 'TradePaired', v: 312.5, fp: 1 },
+  { ts: Date.parse('2026-11-02T14:00:01Z'), td: '2026-11-02', t: 'Commission', v: -2.58, fp: 1 },
+  { ts: Date.parse('2026-11-03T15:00:00Z'), td: '', t: 'Withdrawal', v: -1000, fp: 0 }
+]);
+t('journalSolde : ni commentaire ni opérateur', !JSON.stringify(J).includes('secret') && !JSON.stringify(J).includes('senderId'));
+t('journalSolde : une réponse qui n’est pas une liste → null', P.journalSolde({ errorText: 'x' }) === null && P.journalSolde(null) === null);
+const D = P.diagSolde(CBL);
+t('diagSolde : le nombre, les champs, les genres — jamais un montant', D.n === 5 && D.cles.includes('delta') && D.types.join() === 'Commission,Deposit,TradePaired,Withdrawal' && !JSON.stringify(D).includes('312'));
+const tr = 'a' + JSON.stringify([{ s: 200, i: 970000123, d: CBL }, { s: 200, i: 5, d: {} }]);
+const rep = P.reponses(tr, i => i === 970000123);
+t('reponses : seulement les ids demandés', rep.length === 1 && rep[0].i === 970000123 && Array.isArray(rep[0].d));
+t('reponses : une trame illisible → rien', P.reponses('a[{', () => true).length === 0 && P.reponses('o', () => true).length === 0);
+
 console.log((ko ? '✗' : '✓') + ' parse.js : ' + ok + ' passent, ' + ko + ' échouent');
 process.exit(ko ? 1 : 0);

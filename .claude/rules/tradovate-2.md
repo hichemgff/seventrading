@@ -19,6 +19,118 @@ paths:
 
 Note déplacée de CLAUDE.md le 26 octobre 2026, telle quelle. Elle se charge seule quand Claude lit ou modifie un fichier de ses chemins.
 
+(Les sections « L'horloge de ta position », « Ta voix au moment du trade », « En direct dans la Communauté » et « À faire avant un lancement public » ont quitté la partie 1 le 8 novembre 2026, telles quelles, pour qu'elle reste sous 40 000 caractères.)
+
+### L'horloge de ta position (`outils/trading/horloge.js` + `horloge.css`, préfixe `mth`, état `MTH` ; extension 0.5)
+
+Une des idées de la synchro choisies par l'utilisateur (18 octobre 2026) : « Dès que tu entres, un anneau se remplit avec le
+temps passé en position, posé sur tes propres durées : « En position depuis 6 min · tes gagnants durent 2 min, tes perdants
+9 min » ». Injecté avec le Mode Trading, après `news.*`.
+- **Où** : dans le Mode Trading seulement (`mtOuvrir` / `mtFermer` enveloppés ; une seconde, `mthTic` ; `jd-tvx-positions`
+  redessine), **un îlot en bas à gauche de la salle** (`#mt-hor`, z-index 28 : sous les bulles, les titres en grand, la pause,
+  le compte à rebours et l'explication d'une news ; au téléphone, sur toute la largeur en bas, les bulles de l'assistant
+  au-dessus de lui ; entre 861 et 999 px aussi), le verre épais d'Apple ; **il ne prend pas la souris** (les blocs dessous
+  restent cliquables), sauf « +N » et « ×N comptes » qui ont leur bulle ; la salle garde de la place en bas (`html.mth-on`).
+  Une salle redessinée (un autre format) le retrouve à la seconde suivante.
+- **Ce qu'il dit** : l'anneau d'Activité (piste `#3A3A3C`, arc plein au gris d'Apple, départ à midi) et le temps au centre
+  (« 2:17 ») ; « En position depuis 2 min » ; la position (« Long 2 MNQ à 21,034.25 », le contrat par sa racine `sgRacine`) et
+  le compte (`nomDe`) ; **tes durées** (`mthDurees` : la médiane de tes trades gagnants et celle de tes perdants, nets du barème,
+  sur les 100 derniers trades du compte, cinq de chaque au moins ; sinon sur tous tes comptes, « (tous tes comptes) » ; sinon
+  « Pas encore assez de trades pour tes durées » et un tour de 10 min). **L'anneau** fait le tour en la plus longue des deux
+  durées ; un cran marque la plus courte. Quand tes perdants durent plus que tes gagnants : au-delà de tes gagnants, « Au-delà de
+  tes gagnants » et l'anneau à **l'ambre des alertes de la salle** (`#F5A524` : un avertissement, jamais le rouge d'une perte —
+  c'est du temps, pas de l'argent), puis « Au-delà de tes perdants » (l'anneau plein) ; des gagnants plus longs : « Au-delà de ta
+  durée habituelle », sans ambre. Une position d'un autre jour : « En position depuis un autre jour », l'anneau vide.
+- **Plusieurs positions** : une même position copiée sur les comptes d'un groupe (même contrat, même sens, ouverte à dix
+  secondes près, `mthPositions`) n'en fait qu'une, « ×3 comptes » (bulle : les comptes) ; la plus ancienne en tête, « +N » pour
+  les autres (bulle : chacune).
+- **Un lecteur d'écran** l'entend par la région polie de la salle (`mtVif`) : la position quand elle change, l'état quand il
+  change (« Au-delà de tes gagnants : 2 min en position »), « Plus de position ouverte » — jamais le temps à chaque seconde.
+- Rien sans position, ni quand l'onglet Tradovate se tait (2 min 30), ni la synchro en pause. Mouvement réduit : ni arrivée
+  animée, ni transition de l'anneau.
+- Test : `mthorloge.mjs` (1440 900, 390 844 ; l'horloge de Playwright fait passer le temps) ; de bout en bout avec la vraie
+  extension dans `tvxe2e.mjs`.
+
+### Ta voix au moment du trade (`outils/trading/voix.js` + `voix.css`, préfixe `mtv`, état `MTV`)
+
+Le bonus du débrief qui s'écrit tout seul (même liste d'idées, 18 octobre 2026) : « un bouton dans le Mode Trading pour dire
+cinq secondes au moment d'un trade : au replay, ta voix est posée à l'instant exact ». Injecté après `horloge.*`.
+- **« Dire »** dans la barre du Mode Trading (`mtvBouton`, `mtBarre` enveloppé ; juste avant « Pause », le symbole du micro —
+  `MT_ICO.micro` —, l'icône seule sous 1 180 px ; enfoncé pendant l'enregistrement) : **cinq secondes** (`MTV_MS`) de ta voix.
+  **L'instant gardé est celui du clic** (`ts`, le moment du trade), même si le navigateur demande d'abord le micro. **La
+  plaque** sous la barre (`#mt-voix`, z-index 31, le verre épais d'Apple) : l'anneau qui se remplit en cinq secondes autour du
+  point d'enregistrement, le compte à rebours, le niveau de la voix en barres pleines grises, **ce que tu dis écrit en direct**
+  (la retranscription de `vocal.js`, `vxSRDemarrer`), « Posée à 15:42:10 · Apex 50K » ; « Terminer » plus tôt (capsule teintée
+  d'or), « Annuler » ; **Échap** annule (le Mode Trading reste ouvert : `mtClavier` enveloppé). Ouvrir la salle range une bulle
+  de la cloche arrivée juste avant (elle reste dans la cloche).
+- **Sur quel compte** (`mtvCible`) : ceux de ta position ouverte (la synchro, `mthPositions` de l'horloge : une position
+  copiée sur un groupe = tous ses comptes), ou de la dernière vue il y a moins de trois minutes (une voix dite juste après la
+  sortie) ; sinon ton seul compte en séance ; sinon **« Sur quel compte ? »** dans la plaque (`mtvChoix` : tes groupes linkés
+  — un choix pour tout le groupe — puis tes autres comptes en séance ; le focus sur le premier ; « Ne pas garder », Échap).
+- **Gardée** (`mtvGarder`) : le son dans la réserve du coffre-fort (`vaultPut`) ; sa fiche dans **la séance du jour** de
+  chaque compte (`d.vocaux`, la forme de `vocal.js` plus `ts` — l'instant exact, en ms —, `mt: 1` et `txt` — ce que tu as dit ;
+  la séance est créée à sa date si elle n'existe pas encore, à sa place dans l'ordre : les trades de la synchro la rempliront) ;
+  ce que tu as dit dans ses notes (« 15:42:10 · Je rentre long sur la cassure. ») ; la copie dans Firestore (`vxEnvoyer`).
+  Elle apparaît dans la liste des vocaux de la séance (le lecteur maison de `vocal.js`).
+- **Sur le graphique de la séance** (`sgMonter` enveloppé ; `sgGraphes[cle]` garde maintenant aussi `prim`, `off`, `pas`,
+  `barres` et `T`) : **un repère au micro à l'instant exact** de chaque voix du Mode Trading (`mtvPoser` / `mtvPlacer` :
+  l'abscisse calculée comme celle des trades, la bougie puis sa fraction, `mtvX` ; un bouton rond gris en haut du graphique et
+  un filet gris plein jusqu'en bas ; suivi au défilement et au zoom, `subscribeVisibleLogicalRangeChange`, et au
+  redimensionnement) ; un clic **l'écoute** (`mtvEcouter` → `vxJouer`, le repère s'allume tant qu'elle parle). **« Rejouer avec
+  ta voix »** au pied du graphique (`mtvRejouer`) : la séance se rejoue (6 s de marché toutes les 100 ms, `MTV_PAS` /
+  `MTV_TIC` : les bougies et les trades à mesure, `prim.rejeu`, le cadrage gardé), et **à l'instant d'une voix, elle s'arrête,
+  ta voix se fait entendre, puis elle reprend** ; à la fin, toute la séance revient ; un second clic la met en pause
+  (« Reprendre »). Une autre unité de temps refait le graphique et ses repères.
+- Test : `mtvoix.mjs` (1440 900, 390 844 ; micro et retranscription simulés, bougies simulées).
+
+### En direct dans la Communauté (`outils/communaute/direct.js` + `direct.css`, préfixe `cml`, état `CML`)
+
+Une des idées de la synchro choisies par l'utilisateur (18 octobre 2026) : « Quand tu trades, un anneau « En direct » entoure ta
+photo, comme sur Instagram. Tes abonnés voient tes trades apparaître sur les bougies avec quelques minutes de différé, pour que
+personne ne te copie en temps réel. Le net n'apparaît que si tu le choisis, et tout reste au choix du trader. » Injecté après
+`explorer.*` (styles avant `responsive.css`). **À l'écran, ce retard s'appelle « décalage »** (demande de l'utilisateur, 29 octobre
+2026 : « enlève la mention différé de partout sur le site ») : « avec 5 minutes de décalage », le réglage « Décalage », « Décalé de
+5 min », « à plat, avec le décalage » ; la note garde « le différé » pour la mécanique (`del`).
+- **Au choix du trader** (Communauté → Mon profil → Modifier le profil → Confidentialité, sous « Ma story » : `cmlReglagesHTML`,
+  lu par `cmlReglagesLire`, appliqué par `spEnregistrer` → `cmlApresReglages`) : « En direct pendant que tu trades » (éteint par
+  défaut), le décalage (« Décalage » : 5 · 10 · 15 min, sélecteur segmenté) et « Montrer mon net » (éteint par défaut) n'apparaissent qu'une fois
+  le direct allumé ; `data.social.direct = {on, del, net}` ; le brouillon de la feuille et « Abandonner les changements ? » les
+  connaissent. Sans compte relié à Tradovate, la feuille dit que le direct suit la synchro.
+- **L'écriture** (l'onglet du trader : `cmlPublier`, à chaque position reçue — `jd-tvx-positions` —, après chaque relevé écrit —
+  `tvAppliquer` enveloppé — et chaque minute — `cmlDemarrer`, appelé par `enterApp`) : `direct/{uid}` = `{uid, p (pseudo), deb,
+  maj, del, sym, tr, pos, n, net?, fin}` — `tr` : les trades d'aujourd'hui **de la synchro** (`o:'x'`) des comptes reliés, **déjà
+  sortis il y a plus que le différé** (`'e|x|ent|sor|sens|qty'`, secondes UTC ; une position copiée sur un groupe n'en fait
+  qu'une ; 120 au plus) ; `pos` : la position ouverte **depuis plus que le différé** (`'e|prix|sens|qty'`) ; `net` (frais du
+  barème déduits) **seulement si le trader le montre**. **Le différé est tenu à la source** : rien de plus récent ne quitte
+  l'onglet (pas même la position). En direct = une position ouverte, ou un trade sorti depuis moins de 30 min (`CML_ACTIF`) ;
+  sinon le document se dit fini (`fin`, trades retirés). Une écriture au plus toutes les 30 s quand quelque chose change, une par
+  minute pour dire « toujours là » ; changer le différé ou cacher son net republie à l'instant ; éteindre ferme le direct à
+  l'instant (`cmlPublier(true)`). **Allumer vérifie la règle tout de suite** (`cmlSonder` : ton direct s'il a lieu, sinon un
+  document « fini ») : refusée, une fenêtre `jdAlerte` le dit (« Le direct n'est pas encore ouvert »), la feuille aussi
+  (`cmlReglagesMaj`, `CML.ko` : plus rien ne part de la séance).
+- **La lecture** (`cmlLire`, `cmlSuivre` : `renderCommu` enveloppé, puis chaque minute tant que la Communauté est ouverte) :
+  `direct/{uid}` de chaque trader **suivi** (`socProfil().suivis`, 80 au plus ; `getDoc`, copié) ; en direct = pas fini, écrit il
+  y a moins de 3 min (`cmlEnDirect`, `CML_FRAIS`). Le tien n'est pas relu : ce que tu viens d'écrire (`cmlMoi`). `cmlListe` = toi
+  d'abord, puis tes abonnements en direct.
+- **L'anneau** (comme sur Instagram) : celui des stories passé **au rouge des badges d'Apple** (`#FF453A`, l'exception de la
+  pastille de la cloche ; exempté dans `apple.mjs`) et **la pastille « EN DIRECT »** posée sur son bord du bas (`.cml-pastille`) —
+  **dans le rail du Fil** (`sfStoriesHTML` : `cmlStoryHTML`, « Ta séance » ou le pseudo, « depuis 15:31 » ; **le direct prend la
+  place de la story** le temps qu'il dure), **sur la photo du profil** (`.cm-ig-av.cml-live`, un bouton : « Eyniss est en direct :
+  voir sa séance », le tien « Tu es en direct : ce que voient tes abonnés ») et **sur les cartes d'Explorer** (`.cm-xp-av.cml-live`).
+  Quand quelqu'un s'allume ou s'arrête (`jd-cml-direct`, `cmlMajVue`), **seul ce qui change est redessiné** : le rail à sa place
+  (le compositeur garde ce qui est tapé, le focus suit son anneau) ; le profil ou Explorer seulement si l'état montré change et
+  qu'aucun champ n'a la main.
+- **La visionneuse** (`cmlVoir`, `#cm-live`, le verre épais d'Apple, dialogue modal, focus gardé, Échap rend le focus à l'anneau ;
+  au téléphone, une feuille qui monte du bas) : la photo, le pseudo (« Ta séance en direct » pour toi, « Ce que voient tes
+  abonnés »), « EN DIRECT » ou « Terminé », « Décalé de 5 min · depuis 14:50 » ; **ses trades sur les vraies bougies du contrat**
+  (`sgCharger` / `sgCreer` / `sgTradesPrimitive`, comme le graphique de la séance ; **les bougies aussi s'arrêtent au différé**),
+  sa position ouverte (l'entrée seule) ; Trades et gagnants, le net (s'il le montre) sinon **les points** (« le net reste privé »),
+  la position (« Short 1 · depuis 15:31 », ou « à plat, avec le décalage ») ; relue toutes les 30 s.
+- **À vérifier sur un vrai compte** : que les positions et les trades de la synchro arrivent assez vite pour qu'un direct de 5 min
+  « vive » (le différé s'ajoute au retard de l'onglet Tradovate).
+- Test : `cmdirect.mjs` (1440 900, 390 844 ; Firestore simulé de `sfmock.mjs`, heure fixée, bougies simulées).
+
+### À faire avant un lancement public (dans l'étude)
 1. **Un essai sur un vrai compte de prop firm** (Apex ou Lucid) : les `buyFillId/sellFillId` du relevé « Performance »
    égalent-ils les ids des fills ? Le brut recalculé égale-t-il le `pnl` au centime ? L'instantané couvre-t-il la journée
    en cours seule (d'où les trous quand l'onglet est fermé — le CSV reste le filet) ? `fillFee` est-il rempli sur les

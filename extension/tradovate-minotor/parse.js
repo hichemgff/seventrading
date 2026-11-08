@@ -273,9 +273,42 @@
     return out.sort(function (a, b) { return String(a.cid).localeCompare(String(b.cid)) || a.sym.localeCompare(b.sym); });
   }
 
+  /* L'historique du solde d'un compte (0.6) : la réponse de « cashBalanceLog/deps », réduite à ce que Minotor en lit —
+   * l'heure (ts, ms UTC), la journée de bourse (td), le genre du mouvement (t : TradePaired, Commission, Withdrawal…),
+   * son montant (v, le delta) et s'il vient d'une exécution (fp). Rien d'autre : ni commentaire, ni identifiant
+   * d'opérateur. Un mouvement sans montant lisible est laissé. null si la réponse n'est pas une liste. */
+  function journalSolde(d) {
+    if (!Array.isArray(d)) return null;
+    var out = [];
+    d.forEach(function (e) {
+      if (!e || typeof e !== 'object' || e.delta == null) return;
+      var v = Number(e.delta);
+      if (!isFinite(v)) return;
+      out.push({ ts: ms(e.timestamp), td: tdIso(e.tradeDate), t: String(e.cashChangeType || ''),
+        v: Math.round(v * 100) / 100, fp: (e.fillPairId != null || e.fillId != null) ? 1 : 0 });
+    });
+    return out;
+  }
+  // Ce que la réponse a d'utile au diagnostic, sans aucun montant : le nombre de lignes, les champs, les genres vus.
+  function diagSolde(d) {
+    if (!Array.isArray(d)) return { n: 0, cles: [], types: [], liste: false };
+    var cles = {}, types = {};
+    d.slice(0, 50).forEach(function (e) { if (e && typeof e === 'object') Object.keys(e).forEach(function (k) { cles[k] = 1; }); });
+    d.forEach(function (e) { if (e && e.cashChangeType != null) types[String(e.cashChangeType)] = 1; });
+    return { n: d.length, cles: Object.keys(cles).sort().slice(0, 30), types: Object.keys(types).sort().slice(0, 30), liste: true };
+  }
+  // Les réponses à des requêtes dans une trame « a[...] » : [{i, s, d}] (seulement celles dont l'id est demandé).
+  function reponses(data, veut) {
+    if (typeof data !== 'string' || data.charAt(0) !== 'a') return [];
+    var arr; try { arr = JSON.parse(data.slice(1)); } catch (e) { return []; }
+    if (!Array.isArray(arr)) return [];
+    return arr.filter(function (x) { return x && typeof x === 'object' && x.i != null && veut(x.i); });
+  }
+
   var API = {
     envDeUrl: envDeUrl, frames: frames, Store: Store, rows: rows,
-    comptes: comptes, soldes: soldes, positions: positions, racine: racine, tdIso: tdIso, VPP: VPP
+    comptes: comptes, soldes: soldes, positions: positions, racine: racine, tdIso: tdIso, VPP: VPP,
+    journalSolde: journalSolde, diagSolde: diagSolde, reponses: reponses
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   if (root) root.TVXParse = API;

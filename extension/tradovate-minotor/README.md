@@ -3,7 +3,9 @@
 Elle lit, **en lecture seule**, les trades que Tradovate affiche déjà dans
 l'onglet du trader (`trader.tradovate.com`) et les envoie à son journal
 **Minotor Trading**, à mesure qu'ils passent. Elle ne voit jamais le mot de
-passe ni le jeton Tradovate, n'envoie rien à Tradovate, ne passe aucun ordre.
+passe ni le jeton Tradovate et ne passe aucun ordre. Elle ne demande qu'une chose à
+Tradovate, une fois par compte relié : **l'historique de son solde** (une lecture,
+sur la connexion que la page a déjà ouverte — voir « Depuis la 0.6 »).
 
 C'est la voie « navigateur » étudiée avant de coder : elle contourne le fait que
 l'API de Tradovate est fermée aux comptes de prop firms, parce qu'elle n'appelle
@@ -32,8 +34,8 @@ trader.tradovate.com                              minotortrading.com
   calculés (les neufs aussitôt, tout une fois par minute). Il observe **aussi**,
   en lecture seule, la *réponse* du relevé **« Performance »** que le trader ouvre
   dans Tradovate (tout l'historique du compte) et le nom du compte dans les
-  *paramètres* de ce relevé — jamais l'en-tête `Authorization` (le jeton), jamais
-  une requête de notre fait : le trader reste le seul à demander son relevé.
+  *paramètres* de ce relevé — jamais l'en-tête `Authorization` (le jeton). Sa
+  seule requête : l'historique du solde d'un compte relié (0.6, plus bas).
 - **`bridge.js`** (monde isolé) — relaie du monde principal au service worker
   (la CSP de Tradovate interdit au monde principal d'appeler l'extérieur).
 - **`sw.js`** — **sans état en mémoire** (Chrome l'endort après 30 s sans
@@ -50,6 +52,21 @@ trade) et ses **positions ouvertes** (la position de Tradovate, `netPos` /
 `netPrice`, et l'heure où elle s'est ouverte, lue sur les exécutions du jour :
 l'horloge de la position du Mode Trading) — toujours lus dans le flux que l'onglet
 reçoit déjà, seulement pour les comptes reliés à Minotor.
+
+**Depuis la 0.6 : l'historique d'un compte dès qu'on le relie.** Un compte qui a
+déjà du P&L arrive dans Minotor avec ses journées passées, sans rien ouvrir : pour
+chaque compte relié à Minotor (et lui seul), une fois, `hook.js` envoie
+`cashBalanceLog/deps?masterid=<compte>` sur la socket de trading que l'appli a déjà
+ouverte et authentifiée — **sans lire ni porter le jeton** (la socket l'a déjà),
+avec un identifiant de requête à part (97…) que l'appli ne connaît pas. La réponse
+(les mouvements du solde : les trades payés, les commissions, l'argent sorti) est
+réduite par `parse.js` (`journalSolde` : l'heure, la journée, le genre, le montant)
+et va à Minotor, qui en fait **une séance par jour de trading** (le P&L du jour,
+frais compris) là où il n'en a pas, et propose l'argent sorti d'un financé comme un
+payout. Le détail trade par trade (heures, prix) reste au relevé « Performance ».
+Le pont (`bridge.js`) donne au crochet les comptes à demander (`envoyer` sans `cbl`
+sur le disque) ; un échec est gardé avec son diagnostic (le code, les champs, les
+genres vus — jamais un montant) et redemandé après six heures.
 
 **Transport v1 : par l'onglet Minotor ouvert, sans aucun secret.** Les trades
 attendent dans l'extension tant qu'aucun onglet Minotor n'est ouvert dans le

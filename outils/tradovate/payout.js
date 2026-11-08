@@ -114,7 +114,10 @@ function tvpBandeauHTML(k){
   var L=tvpEnAttente(k);if(!L.length)return '';
   var P=L[L.length-1], q=String(k).replace(/'/g,'');
   return '<div class="cvl tvp" role="status" data-tvp="'+esc(P.id)+'" data-casse="non"><span class="cvl-tu ok" aria-hidden="true">'+(tvpSF('money_dollar_circle')||'$')+'</span>'
-    +'<div class="cvl-t"><b>Payout détecté : '+tvpUsd(P.montant)+' le '+esc(tvpJour(P.td))+'</b><em>Ton solde Tradovate est à '+tvpUsd(P.apres)+' ; tes trades le portaient à '+tvpUsd(P.attendu!=null?P.attendu:P.avant)+'. Un payout ?</em></div>'
+    +'<div class="cvl-t"><b>Payout détecté : '+tvpUsd(P.montant)+' le '+esc(tvpJour(P.td))+'</b><em>'+(P.h
+      // Lu dans l'historique du solde, à la liaison du compte (sync.js, extension 0.6) : pas de solde d'avant ni d'après.
+      ?'Dans l’historique de ton solde Tradovate, '+tvpUsd(P.montant)+' sont sortis du compte ce jour-là, sans trade.'+(L.length>1?' '+(L.length-1)+' autre'+(L.length>2?'s':'')+' à voir ensuite.':'')+' Un payout ?'
+      :'Ton solde Tradovate est à '+tvpUsd(P.apres)+' ; tes trades le portaient à '+tvpUsd(P.attendu!=null?P.attendu:P.avant)+'. Un payout ?')+'</em></div>'
     +'<div class="cvl-a"><button type="button" class="cvl-b or" onclick="event.stopPropagation();tvpEnregistrer(\''+q+'\',\''+esc(P.id)+'\')">'+(tvpSF('checkmark')||'')+'L’enregistrer</button>'
     +'<button type="button" class="cvl-b" onclick="event.stopPropagation();tvpNon(\''+q+'\',\''+esc(P.id)+'\')">Ce n’est pas un payout</button></div></div>';
 }

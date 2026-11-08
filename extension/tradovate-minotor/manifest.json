@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Minotor pour Tradovate",
-  "version": "0.5.0",
-  "description": "Envoie tes trades, tes soldes et tes positions Tradovate à ton journal Minotor Trading, en lecture seule.",
+  "version": "0.6.0",
+  "description": "Envoie tes trades, tes soldes, tes positions et l'historique de tes comptes Tradovate à ton journal Minotor Trading, en lecture seule.",
   "icons": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" },
   "permissions": ["storage", "alarms"],
   "host_permissions": [

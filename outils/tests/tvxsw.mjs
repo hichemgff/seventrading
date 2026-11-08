@@ -214,6 +214,35 @@ async function run() {
   await sw({ k: 'tv', env: 'demo', rows: [], comptes: CPT, soldes: SLD2, positions: [], complet: true });
   t('… puis l’entrée s’efface', !(await sw({ k: 'pull' })).positions['demo|88']);
 
+  // ── 0.6 : l'historique du solde d'un compte relié (le crochet l'a demandé à Tradovate) ──
+  await sw({ k: 'ready', uid: 'u1', envoyer: ['demo|88'] }, { origin: 'https://minotortrading.com' });
+  const LISTE = [{ ts: horloge - 3 * 864e5, td: '2026-11-06', t: 'TradePaired', v: 240, fp: 1 }, { ts: horloge - 3 * 864e5, td: '2026-11-06', t: 'Commission', v: -3.1, fp: 1 }];
+  majP = local.maj; horloge += 1000;
+  await sw({ k: 'cbl', env: 'demo', cid: 77, s: 200, liste: LISTE, diag: { n: 2 } });
+  t('l’historique d’un compte non relié n’est pas gardé', !(local.cbl || {})['demo|77'] && local.maj === majP);
+  await sw({ k: 'cbl', env: 'demo', cid: 88, s: 200, liste: LISTE, diag: { n: 2, cles: ['delta'], types: ['Commission', 'TradePaired'] } });
+  t('l’historique d’un compte relié est gardé sur le disque et réveille Minotor', local.cbl && local.cbl['demo|88'] && local.cbl['demo|88'].s === 200 && local.maj !== majP);
+  r = await sw({ k: 'pull' });
+  t('pull le rend (liste, code, empreinte)', Array.isArray(r.cbl) && r.cbl.length === 1 && r.cbl[0].cle === 'demo|88' && r.cbl[0].liste.length === 2 && r.cbl[0].s === 200 && !!r.cbl[0].emp);
+  const empC = r.cbl[0].emp;
+  sw = demarrer();
+  r = await sw({ k: 'pull' });
+  t('après un redémarrage, il attend toujours Minotor', r.cbl.length === 1 && r.cbl[0].emp === empC);
+  await sw({ k: 'cblAck', cle: 'demo|88', emp: empC });
+  r = await sw({ k: 'pull' });
+  t('accusé par Minotor, il ne se redonne plus', r.cbl.length === 0);
+  majP = local.maj;
+  await sw({ k: 'cbl', env: 'demo', cid: 88, s: 200, liste: LISTE, diag: { n: 2 } });
+  t('le même historique redit ne réveille pas Minotor', local.maj === majP && (await sw({ k: 'pull' })).cbl.length === 0);
+  // Délier : son historique et son accusé s'en vont (relié de nouveau, il sera redemandé).
+  await sw({ k: 'ready', uid: 'u1', envoyer: [] }, { origin: 'https://minotortrading.com' });
+  t('délié : l’historique et l’accusé quittent le disque', !(local.cbl || {})['demo|88'] && !(local.cblAck || {})['demo|88']);
+  // Un échec (Tradovate refuse) : gardé avec son code, dit une fois à Minotor.
+  await sw({ k: 'ready', uid: 'u1', envoyer: ['demo|88'] }, { origin: 'https://minotortrading.com' });
+  await sw({ k: 'cbl', env: 'demo', cid: 88, s: 404, liste: null, diag: { n: 0, liste: false } });
+  r = await sw({ k: 'pull' });
+  t('un refus de Tradovate est gardé avec son code et dit à Minotor', r.cbl.length === 1 && r.cbl[0].s === 404 && r.cbl[0].liste === null && local.cbl['demo|88'].at === horloge);
+
   console.log((ko ? '\n✗' : '\n✓') + ' sw.js : ' + ok + ' passent, ' + ko + ' échouent');
   process.exit(ko ? 1 : 0);
 }

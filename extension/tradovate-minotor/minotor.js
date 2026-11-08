@@ -4,13 +4,14 @@
  * un serveur : l'extension se contente de remettre à la page ce qu'elle a lu
  * dans l'onglet Tradovate, et la page l'écrit elle-même, par son chemin habituel.
  *
- * Messages page → extension : {source:'minotor-tvx-page', type:'whois'|'ready'|'ack'|'histoAck'}
- *   (ack porte lotId et les ids des trades rangés ; histoAck porte cle et emp)
- * Messages extension → page : {source:'minotor-tvx-ext', type:'hello'|'comptes'|'lot'|'histo'|'soldes'|'positions'}
- *   (soldes : les soldes du jour des comptes reliés ; positions : leurs positions ouvertes, {at, liste}) */
+ * Messages page → extension : {source:'minotor-tvx-page', type:'whois'|'ready'|'ack'|'histoAck'|'cblAck'}
+ *   (ack porte lotId et les ids des trades rangés ; histoAck et cblAck portent cle et emp)
+ * Messages extension → page : {source:'minotor-tvx-ext', type:'hello'|'comptes'|'lot'|'histo'|'cbl'|'soldes'|'positions'}
+ *   (soldes : les soldes du jour des comptes reliés ; positions : leurs positions ouvertes, {at, liste} ;
+ *   cbl, 0.6 : l'historique du solde d'un compte relié, {cle, s, liste, diag, emp}) */
 (function () {
   'use strict';
-  var VER = '0.5.0';
+  var VER = '0.6.0';
 
   function versPage(type, extra) {
     try { window.postMessage(Object.assign({ source: 'minotor-tvx-ext', type: type, ver: VER }, extra || {}), window.location.origin); } catch (e) {}
@@ -33,6 +34,8 @@
     }
     if (r.lots) r.lots.forEach(function (lot) { versPage('lot', { lot: lot }); });
     if (r.histo) r.histo.forEach(function (h) { versPage('histo', { env: h.env, compte: h.compte, csv: h.csv, emp: h.emp, cle: h.cle }); });
+    // L'historique du solde d'un compte relié (0.6) : redit à chaque tirage tant que Minotor ne l'a pas accusé.
+    if (r.cbl) r.cbl.forEach(function (c) { versPage('cbl', { cle: c.cle, s: c.s, liste: c.liste, diag: c.diag, emp: c.emp }); });
     // Les soldes (un payout se lit dans le solde qui baisse sans trade) et les positions (l'horloge de la position) :
     // seulement quand ils changent ; une position ouverte se redit à chaque tirage (son heure de fraîcheur, at).
     if (r.soldes) { var s1 = JSON.stringify(r.soldes); if (s1 !== soldesVus) { soldesVus = s1; versPage('soldes', { soldes: r.soldes }); } }
@@ -54,6 +57,7 @@
     if (d.type === 'ready') { auWorker({ k: 'ready', uid: d.uid, envoyer: d.envoyer || [] }).then(pousser); return; }
     if (d.type === 'ack') { auWorker({ k: 'ack', lotId: d.lotId, ids: Array.isArray(d.ids) ? d.ids : undefined }); return; }
     if (d.type === 'histoAck') { auWorker({ k: 'histoAck', cle: d.cle, emp: d.emp }); return; }
+    if (d.type === 'cblAck') { auWorker({ k: 'cblAck', cle: d.cle, emp: d.emp }); return; }
   }, false);
 
   // Un trade attend Minotor (maj), ou un compte Tradovate apparaît : on tire.

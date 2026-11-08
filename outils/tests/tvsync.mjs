@@ -290,6 +290,107 @@ await ext('histo', { env: 'demo', compte: 'HIST-1', csv: CSVH, emp: 'e2', cle: '
 await pause(400);
 ok((await carnetH()).length === 3, 'le même relevé rejoué ne double rien');
 
+// ── 12. 0.6 : L'HISTORIQUE DU SOLDE — un compte qu'on relie arrive avec ses journées passées, sans rien ouvrir ──
+// (8 novembre 2026 : « quand une personne connecte un compte qui a déjà du PNL, ça importe ça de manière automatique »)
+const FN = await p.evaluate(() => {
+  const A = getUserData().accounts;
+  const nom = Object.keys(A).find(k => A[k].phase === 'funded' && (A[k].state || 'active') === 'active' && !A[k].tvx);
+  const pd = A[nom].funded;
+  // Une séance déjà là, saisie à la main : jamais touchée. Ni payout, ni relevé.
+  pd.days = [{ date: '2026-10-20', pl: 150, status: 'validated', validated: true, notes: 'à la main', sessions: [], score: 0, plages: [] }];
+  pd.retraits = []; pd.tv = { frais: 1.3, trades: [], fraisJour: {} };
+  A[nom].tvx = { env: 'demo', id: 66, nom: 'PA-66' };
+  return nom;
+});
+const U = (iso, hms) => Date.parse(iso + 'T' + (hms || '14:00:00') + 'Z');
+const CBL = [
+  { ts: U('2026-10-10'), td: '2026-10-10', t: 'TradePaired', v: 999, fp: 1 },        // avant l'ouverture du compte : pas compté
+  { ts: U('2026-10-15', '12:00:00'), td: '2026-10-15', t: 'Deposit', v: 50000, fp: 0 }, // l'ouverture
+  { ts: U('2026-10-16'), td: '2026-10-16', t: 'TradePaired', v: 300, fp: 1 },
+  { ts: U('2026-10-16', '14:00:01'), td: '2026-10-16', t: 'Commission', v: -4.5, fp: 1 },
+  { ts: U('2026-10-16', '15:10:00'), td: '2026-10-16', t: 'TradePaired', v: -100, fp: 1 },
+  { ts: U('2026-10-20'), td: '2026-10-20', t: 'TradePaired', v: 500, fp: 1 },          // le jour saisi à la main
+  { ts: U('2026-10-21'), td: '2026-10-21', t: 'Commission', v: -2, fp: 0 },            // des frais seuls : pas une séance
+  { ts: U('2026-10-22'), td: '2026-10-22', t: 'Withdrawal', v: -1000, fp: 0 },         // l'argent sorti : un payout ?
+  { ts: U('2026-10-23'), td: '2026-10-23', t: 'TradePaired', v: -80.25, fp: 1 },
+  { ts: U('2026-10-24'), td: '2026-10-24', t: 'Mystere', v: 10, fp: 0 },               // un genre inconnu : ignoré
+  { ts: T('13:40:00'), td: auj, t: 'TradePaired', v: 40, fp: 1 }                        // aujourd'hui : le direct le porte
+];
+const joursF = () => p.evaluate(n => (getUserData().accounts[n].funded.days || []).map(d => ({ date: String(d.date || '').slice(0, 10), pl: d.pl, st: d.status, notes: d.notes, tvs: d.tvs || null })), FN);
+// La lecture seule, sans rien écrire (tvxSoldeLire) : le départ, les journées, l'argent sorti.
+const lu = await p.evaluate(L => { const R = tvxSoldeLire(L, 'Europe/Paris', true); return { debut: R.debut, jours: R.jours, retraits: R.retraits }; }, CBL);
+ok(lu.debut === '2026-10-15' && !lu.jours['2026-10-10'], 'le départ : le dépôt d’ouverture, ce qui le précède n’est pas compté');
+ok(lu.jours['2026-10-16'] && lu.jours['2026-10-16'].v === 195.5 && lu.jours['2026-10-16'].n === 2 && lu.jours['2026-10-16'].f === -4.5, 'le P&L d’un jour : ses trades et ses frais (195,50 $, 2 trades)');
+ok(lu.jours['2026-10-21'] && lu.jours['2026-10-21'].n === 0 && !lu.jours['2026-10-24'], 'des frais seuls : un jour sans trade ; un genre inconnu n’est pas compté');
+ok(lu.retraits.length === 1 && lu.retraits[0].m === 1000 && lu.retraits[0].td === '2026-10-22', 'l’argent sorti d’un financé est lu (1 000 $ le 22 octobre)');
+// Le même historique pour un challenge : un ajustement est un reset, l'argent sorti n'est pas un payout.
+const luC = await p.evaluate(() => tvxSoldeLire([
+  { ts: Date.parse('2026-10-27T14:00:00Z'), t: 'TradePaired', v: 400, fp: 1 },
+  { ts: Date.parse('2026-10-28T09:00:00Z'), t: 'ManualAdjustment', v: -400, fp: 0 },
+  { ts: Date.parse('2026-10-29T14:00:00Z'), t: 'TradePaired', v: 120, fp: 1 },
+  { ts: Date.parse('2026-10-30T14:00:00Z'), t: 'Withdrawal', v: -50, fp: 0 }], 'Europe/Paris', false));
+ok(Object.keys(luC.jours).join() === '2026-10-29' && !luC.retraits.length, 'un challenge : le reset coupe l’historique d’avant, aucun payout proposé');
+// L'historique arrive de l'extension.
+await p.evaluate(() => { window.__page.length = 0; });
+await ext('cbl', { cle: 'demo|66', s: 200, liste: CBL, diag: { n: CBL.length, cles: ['delta'], types: ['Commission', 'Deposit', 'TradePaired', 'Withdrawal'] }, emp: 'c1' });
+await pause(700);
+let jf = await joursF();
+const j16 = jf.find(d => d.date === '2026-10-16'), j23 = jf.find(d => d.date === '2026-10-23'), j20 = jf.find(d => d.date === '2026-10-20');
+ok(jf.length === 3, 'deux séances reprises, une déjà là (' + jf.length + ' séances : ' + jf.map(d => d.date).join(', ') + ')');
+ok(j16 && j16.pl === 195.5 && j16.st === 'validated' && j16.tvs && j16.tvs.n === 2, 'le 16 octobre : +195,50 $, frais compris, marquée « reprise du solde »');
+ok(j23 && j23.pl === -80.25 && j23.st === 'failed', 'le 23 octobre : −80,25 $');
+ok(j20 && j20.pl === 150 && j20.notes === 'à la main' && !j20.tvs, 'la séance saisie à la main n’est pas touchée');
+ok(!jf.some(d => d.date === auj || d.date === '2026-10-21' || d.date === '2026-10-10'), 'ni aujourd’hui, ni un jour de frais seuls, ni l’avant de l’ouverture');
+ok(jf.map(d => d.date).join() === '2026-10-16,2026-10-20,2026-10-23', 'les séances sont rangées dans l’ordre des dates');
+const toastC = await p.evaluate(() => { const l = [...document.querySelectorAll('#tvx-banc .tvx-toast')]; return l.length ? l[l.length - 1].textContent : ''; });
+ok(/2 séances reprises de ton historique Tradovate/.test(toastC), 'une bulle l’annonce : ' + JSON.stringify(toastC.slice(0, 70)));
+ok((await pageMsgs()).some(m => m.type === 'cblAck' && m.cle === 'demo|66' && m.emp === 'c1'), 'l’historique est accusé (l’extension ne le redonne plus)');
+const prop = await p.evaluate(n => { const L = tvpEnAttente(n); const h = tvpBandeauHTML(n); return { L: L.map(r => ({ td: r.td, m: r.montant, h: r.h })), h }; }, FN);
+ok(prop.L.length === 1 && prop.L[0].m === 1000 && prop.L[0].td === '2026-10-22' && prop.L[0].h === 1, 'l’argent sorti devient une proposition de payout (1 000 $ le 22 octobre)');
+ok(/Dans l’historique de ton solde Tradovate/.test(prop.h) && !/NaN|undefined/.test(prop.h), 'le bandeau de la fiche la dit, sans solde d’avant ni d’après');
+// Le panneau : où en est l'historique, et le solde face à celui de Tradovate.
+const panneauF = async () => { await p.evaluate(() => openSettings()); await pause(400); const r = await p.evaluate(() => {
+  const el = document.getElementById('tvx-pref'); if (!el) return {};
+  const lie = [...el.querySelectorAll('.tvx-lie')].find(l => /PA-66/.test(l.textContent));
+  const guide = [...el.querySelectorAll('.tvx-guide')].find(g => /PA-66/.test(g.textContent));
+  return { lie: lie ? lie.textContent : '', guide: guide ? guide.textContent : '', ecart: lie ? !!lie.querySelector('.tvx-ecart') : false };
+}); try { await p.evaluate(() => closeSettings()); } catch (e) {} await pause(150); return r; };
+let pf = await panneauF();
+ok(/✓ 3 jours repris/.test(pf.lie) && /2 séances reprises de ton solde Tradovate, depuis le 16 octobre 2026 ; 1 déjà dans Minotor/.test(pf.lie), 'le panneau dit ce qui a été repris : ' + JSON.stringify(pf.lie.slice(0, 120)));
+ok(/Le détail de chaque trade \(facultatif\)/.test(pf.guide), 'l’étape guidée devient facultative : le détail des trades');
+// Le solde de Tradovate face à celui de Minotor.
+const soldeM = await p.evaluate(n => cptEtat(n, getUserData(), 'funded').solde, FN);
+await p.evaluate(a => { const x = getUserData().accounts[a.n].tvx; x.cb = { td: a.auj, amt: a.s, pnl: 0, ts: Date.now() }; }, { n: FN, auj, s: soldeM });
+pf = await panneauF();
+ok(/le même dans Minotor/.test(pf.lie) && !pf.ecart, 'le même solde des deux côtés : il le dit');
+await p.evaluate(a => { getUserData().accounts[a.n].tvx.cb.amt = a.s - 1000; }, { n: FN, s: soldeM });
+pf = await panneauF();
+ok(pf.ecart && /écart −\$1,000\.00/.test(pf.lie), 'un écart (le payout pas encore enregistré) se voit en orange : ' + JSON.stringify((pf.lie.match(/Solde.*$/) || [''])[0].slice(0, 90)));
+// Relu plus tard (une autre empreinte) : rien ne double, le panneau dit la même chose.
+await ext('cbl', { cle: 'demo|66', s: 200, liste: CBL, diag: { n: CBL.length }, emp: 'c2' });
+await pause(500);
+jf = await joursF();
+ok(jf.length === 3 && (await p.evaluate(n => tvpEnAttente(n).length, FN)) === 1, 'relu plus tard : aucune séance ni proposition en double');
+pf = await panneauF();
+ok(/2 séances reprises/.test(pf.lie), 'le panneau garde ce qui a été repris : ' + JSON.stringify(pf.lie.slice(0, 160)));
+// Le relevé Performance arrive ensuite : la séance reprise prend ses trades (et n'est plus une reprise).
+await ext('histo', { env: 'demo', compte: 'PA-66', csv: ['symbol,buyFillId,sellFillId,qty,buyPrice,sellPrice,pnl,boughtTimestamp,soldTimestamp',
+  'MNQZ6,701,702,1,21000,21050,100,10/16/2026 16:00:00,10/16/2026 16:05:00'].join('\r\n'), emp: 'p1', cle: 'demo|PA-66' });
+await pause(600);
+jf = await joursF();
+const j16b = jf.find(d => d.date === '2026-10-16');
+ok(jf.length === 3 && j16b && !j16b.tvs && j16b.pl !== 195.5, 'le relevé Performance réécrit la séance reprise d’après ses trades (' + (j16b && j16b.pl) + ')');
+// Un refus de Tradovate : dit dans le panneau, l'étape guidée reste.
+await p.evaluate(() => { const A = getUserData().accounts; const n = Object.keys(A).find(k => A[k].phase === 'challenge' && (A[k].state || 'active') === 'active' && !A[k].tvx); A[n].tvx = { env: 'demo', id: 67, nom: 'EVAL-67' }; window.__n67 = n; });
+await ext('cbl', { cle: 'demo|67', s: 404, liste: null, diag: { n: 0 }, emp: 'r1' });
+await pause(400);
+const pr = await (async () => { await p.evaluate(() => openSettings()); await pause(400); const r = await p.evaluate(() => {
+  const el = document.getElementById('tvx-pref'); const lie = el && [...el.querySelectorAll('.tvx-lie')].find(l => /EVAL-67/.test(l.textContent));
+  const guide = el && [...el.querySelectorAll('.tvx-guide')].find(g => /EVAL-67/.test(g.textContent));
+  return { lie: lie ? lie.textContent : '', guide: guide ? guide.textContent : '' }; }); try { await p.evaluate(() => closeSettings()); } catch (e) {} await pause(150); return r; })();
+ok(/n’a pas donné l’historique du solde \(code 404\)/.test(pr.lie) && /Récupérer tout l’historique de ce compte/.test(pr.guide), 'un refus de Tradovate : le panneau le dit, l’étape guidée reste');
+ok((await pageMsgs()).some(m => m.type === 'cblAck' && m.cle === 'demo|67'), '… et il est accusé (redemandé par l’extension après six heures)');
+
 ok(errs.length === 0, 'aucune erreur de page' + (errs.length ? ' — ' + errs.slice(0, 3).join(' | ') : ''));
 await fin();
 console.log(ko ? ('\n✗ ' + ko + ' échec(s)') : '\n✓ tvsync : tout passe');

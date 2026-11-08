@@ -4,7 +4,9 @@
  * le module de Minotor (outils/tradovate/sync.js) dans index.html.
  *
  * Rien ne sort vers Tradovate : trader.tradovate.com est une page simulée (routée,
- * avec une CSP comme la vraie), ses sockets ouvrent vers 127.0.0.1:9 (refusé), et
+ * avec une CSP comme la vraie), ses sockets sont simulées par Playwright
+ * (routeWebSocket : jamais de connexion au vrai serveur ; ce que la page y envoie est
+ * gardé, et le serveur simulé répond à la demande de l'historique du solde, 0.6), et
  * le test pose les trames, au format de Tradovate, sur la vraie socket enveloppée
  * par le crochet. minotortrading.com est routé vers l'index.html du dépôt.
  *
@@ -15,7 +17,8 @@
  * le défaut de la v0.1) ; la socket du marché jamais lue ; la synchro en pause puis
  * reprise ; l'onglet Minotor fermé, puis rouvert ; le popup ; l'historique (le relevé Performance) ; et depuis la
  * 0.5, la position ouverte jusqu'à l'horloge du Mode Trading, et le solde d'un financé qui baisse sans trade (le payout
- * détecté).
+ * détecté) ; depuis la 0.6, l'historique du solde d'un compte relié, demandé une fois sur la socket de trading,
+ * jusqu'aux séances passées et au payout proposé.
  *
  *   node outils/tests/tvxe2e.mjs 1440 900
  */
@@ -114,6 +117,19 @@ await ctx.route('https://rpt-demo.tradovateapi.com/**', r => {
   r.fulfill({ status: 200, headers: Object.assign({ 'content-type': 'application/json' }, cors), body: JSON.stringify({ data: CSVH }) });
 });
 
+// Les sockets de Tradovate sont simulées ici, jamais ouvertes vers le vrai serveur (8 novembre 2026 : l'agent proxy de
+// l'environnement de test les menait jusqu'à demo.tradovateapi.com malgré --host-resolver-rules). Ce que la page y envoie
+// est gardé ; le serveur simulé répond à la demande de l'historique du solde (0.6) quand le test le lui dit (wsRepond).
+const wsRoutes = [], wsRecus = []; let wsRepond = null;
+await ctx.routeWebSocket(/tradovateapi\.com/, ws => {
+  wsRoutes.push(ws.url());
+  ws.onMessage(m => {
+    const t = String(m); wsRecus.push({ url: ws.url(), m: t });
+    const q = /^cashBalanceLog\/deps\n(\d+)\nmasterid=(\d+)\n$/.exec(t);
+    if (q && wsRepond && wsRepond[q[2]]) ws.send('a' + JSON.stringify([{ s: 200, i: Number(q[1]), d: wsRepond[q[2]] }]));
+  });
+});
+
 // ── L'extension ──
 let sw = ctx.serviceWorkers()[0] || await ctx.waitForEvent('serviceworker', { timeout: 15000 });
 const EXT_ID = sw.url().split('/')[2];
@@ -200,7 +216,7 @@ function trade(n, h0, h1, achat, vente, q, court, pnlJour) {
 
 // ── L'onglet Tradovate ──
 const tv = await ctx.newPage(); suivre(tv, 'tradovate');
-const sockets = []; tv.on('websocket', w => sockets.push(w.url()));
+// (les sockets ouvertes sont comptées par wsRoutes, plus haut : routeWebSocket les simule toutes)
 await tv.goto('https://trader.tradovate.com/welcome');
 const crochet = await tv.evaluate(() => ({ hook: window.__tvxHook === true, parse: !!window.TVXParse }));
 ok(crochet.hook && crochet.parse, 'le crochet est dans la page Tradovate, malgré sa CSP');
@@ -355,8 +371,49 @@ const prop = await attendre(() => m.evaluate(k => { const a = getUserData().acco
   const r = (a.tvx.retraits || [])[0], n = (N.liste || []).find(x => x.t === 'tvx-payout' && x.k === k); return r && n ? { m: r.montant, td: r.td, n: n.montant } : null; }, F.k), 6000);
 ok(prop && prop.m === 1500 && prop.n === 1500 && prop.td === auj, 'le solde baisse de $1,500 sans trade : « Payout détecté » sur ' + F.lib);
 
+// ── 0.6 : l'historique du solde d'un compte relié, demandé une fois à Tradovate sur la socket déjà ouverte ──
+// (8 novembre 2026 : « quand une personne connecte un compte qui a déjà du PNL, ça importe ça de manière automatique »)
+const U = (d, h) => d + 'T' + (h || '14:00:00') + '.000Z';
+const L88 = [
+  { id: 1, accountId: 88, timestamp: U('2026-09-30', '09:00:00'), cashChangeType: 'Deposit', delta: 50000 },
+  { id: 2, accountId: 88, timestamp: U('2026-10-03'), cashChangeType: 'TradePaired', delta: 64, fillPairId: 5 },   // la séance du 3 est déjà là (le relevé)
+  { id: 3, accountId: 88, timestamp: U('2026-10-08'), cashChangeType: 'TradePaired', delta: 150, fillPairId: 6, comment: 'NE-DOIT-PAS-PASSER' },
+  { id: 4, accountId: 88, timestamp: U('2026-10-08', '14:00:02'), cashChangeType: 'Commission', delta: -2.6, fillId: 61 }
+];
+const L89 = [
+  { id: 11, accountId: 89, timestamp: U('2026-10-14', '09:00:00'), cashChangeType: 'Deposit', delta: 50000 },
+  { id: 12, accountId: 89, timestamp: U('2026-10-20'), cashChangeType: 'TradePaired', delta: 500, fillPairId: 7 },
+  { id: 13, accountId: 89, timestamp: U('2026-10-27'), cashChangeType: 'Withdrawal', delta: -1000 }
+];
+const demandesCbl = () => wsRecus.filter(x => /^cashBalanceLog\//.test(x.m));
+const avantCbl = demandesCbl().length;
+ok(avantCbl >= 1 && demandesCbl().every(x => /^wss:\/\/demo\./.test(x.url)), 'à la liaison, l’extension a demandé l’historique du solde sur la socket de trading (jamais celle du marché)');
+// Le serveur simulé répond désormais ; l'onglet Tradovate rouvert (le cas d'un trader qui relie puis revient sur Tradovate).
+wsRepond = { 88: L88, 89: L89 };
+await tv.reload(); await tv.evaluate(() => window.__ouvrir());
+await tv.evaluate(s => window.__recevoir(0, s), SNAP);
+await tv.evaluate(s => window.__recevoir(0, s), 'a' + JSON.stringify([props('account', { id: 89, name: 'PA-APEX-123456-02', userId: 7, active: true })]));
+ok(!!(await attendre(async () => { const d = await disque(); return d.cbl && d.cbl['demo|88'] && d.cbl['demo|89'] && d.cbl['demo|88'].s === 200 && d.cbl['demo|89'].s === 200; }, 8000)), 'Tradovate répond : le worker garde les deux historiques');
+const apres = demandesCbl().slice(avantCbl);
+const dem = apres.map(x => /^cashBalanceLog\/deps\n(97\d+)\nmasterid=(\d+)\n$/.exec(x.m)).filter(Boolean);
+ok(dem.length === 2 && dem.map(x => x[2]).sort().join() === '88,89', 'une demande par compte relié, une fois, avec un identifiant à part (97…) : ' + JSON.stringify(apres.map(x => x.m.replace(/\n/g, '⏎'))));
+ok(wsRecus.every(x => !/authorize|JETON|Bearer/i.test(x.m)) && wsRecus.every(x => /^cashBalanceLog\/deps\n/.test(x.m)), 'rien d’autre n’est envoyé à Tradovate, jamais un jeton (la socket est déjà authentifiée)');
+ok(!JSON.stringify((await disque()).cbl || {}).includes('NE-DOIT-PAS-PASSER'), '… la réponse est réduite : ni commentaire ni opérateur sur le disque');
+const s08 = await attendre(() => m.evaluate(n => { const d = (getUserData().accounts[n].challenge.days || []).find(x => String(x.date).slice(0, 10) === '2026-10-08'); return d ? { pl: d.pl, tvs: d.tvs } : null; }, C.nom), 6000);
+ok(s08 && s08.pl === 147.4 && s08.tvs, 'le challenge relié reçoit sa séance passée du 8 octobre : +147,40 $ frais compris (' + JSON.stringify(s08) + ')');
+ok((await m.evaluate(n => (getUserData().accounts[n].challenge.days || []).filter(x => String(x.date).slice(0, 10) === '2026-10-03').length, C.nom)) === 1, '… la séance du 3 octobre (du relevé) n’est pas doublée');
+const f20 = await attendre(() => m.evaluate(k => { const a = getUserData().accounts[k]; const d = (a.funded.days || []).find(x => String(x.date).slice(0, 10) === '2026-10-20'); const r = (a.tvx.retraits || []).find(x => x.h); return d && r ? { pl: d.pl, m: r.montant, td: r.td } : null; }, F.k), 6000);
+ok(f20 && f20.pl === 500 && f20.m === 1000 && f20.td === '2026-10-27', 'le financé relié reçoit sa séance du 20 octobre (+500 $) et son payout du 27 proposé (1 000 $)');
+ok(!!(await attendre(async () => { const d = await disque(); return d.cblAck && d.cblAck['demo|88'] === d.cbl['demo|88'].emp && d.cblAck['demo|89'] === d.cbl['demo|89'].emp; }, 5000)), 'Minotor les accuse : l’extension ne les redonne plus');
+// L'onglet Tradovate rechargé encore : rien n'est redemandé (l'historique est là).
+const n2 = demandesCbl().length;
+await tv.reload(); await tv.evaluate(() => window.__ouvrir());
+await tv.evaluate(s => window.__recevoir(0, s), SNAP);
+await pause(1500);
+ok(demandesCbl().length === n2, 'l’onglet Tradovate rechargé ne redemande rien');
+
 // ── Rien vers Tradovate, rien de cassé ──
-ok(sockets.every(u => /^wss:\/\/(demo|md-demo)\.tradovateapi\.com\//.test(u)) && sockets.length === 2, 'seules les deux sockets de la page simulée ont été ouvertes (l’extension n’en ouvre aucune)');
+ok(wsRoutes.every(u => /^wss:\/\/(demo|md-demo)\.tradovateapi\.com\//.test(u)) && wsRoutes.length === 6, 'seules les sockets de la page simulée ont été ouvertes, deux par chargement (l’extension n’en ouvre aucune) : ' + wsRoutes.length);
 ok(errs.length === 0, 'aucune erreur de page' + (errs.length ? ' — ' + errs.slice(0, 4).join(' | ') : ''));
 await ctx.close();
 console.log(ko ? ('\n✗ ' + ko + ' échec(s)') : '\n✓ tvxe2e : tout passe');

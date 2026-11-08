@@ -3,8 +3,15 @@
  * Il enveloppe window.WebSocket pour ÉCOUTER, en lecture seule, le flux que
  * l'appli Tradovate reçoit déjà. Il ne touche jamais à ce que l'appli ENVOIE
  * (la trame « authorize » y porte le jeton en clair), ni au stockage de session,
- * ni aux en-têtes. Il ne rejoue aucune requête. C'est ce qui permet de dire
- * honnêtement : « nous ne voyons jamais ton mot de passe ni ton jeton ».
+ * ni aux en-têtes. Il ne rejoue aucune requête de l'appli. C'est ce qui permet de
+ * dire honnêtement : « nous ne voyons jamais ton mot de passe ni ton jeton ».
+ *
+ * Une seule demande de notre fait (0.6) : pour un compte que le trader a relié à
+ * Minotor, une fois, l'historique de son solde (« cashBalanceLog/deps », une
+ * lecture) sur la socket que l'appli a déjà ouverte et authentifiée — sans lire
+ * ni porter le jeton : la socket l'a déjà. Minotor en fait les séances passées
+ * du compte (le P&L de chaque jour, frais compris) dès la liaison. Jamais un
+ * ordre, jamais une écriture.
  *
  * Le magasin des entités vit ICI, le temps de la page : le service worker de
  * l'extension, lui, est endormi par Chrome après 30 s sans activité (Manifest V3)
@@ -35,6 +42,7 @@
   var plans = {};         // env → publication prévue
   var complets = {};      // env → heure de la dernière publication complète
   var TOUT_MS = 60000;    // une publication complète par minute
+  var socks = {};         // env → la socket de trading de la page (pour la seule demande de l'historique du solde)
 
   // Un préfiltre : on n'analyse que les trames qui portent nos entités.
   function utile(s) {
@@ -47,6 +55,7 @@
   function publier(env) {
     plans[env] = 0;
     var st = stores[env]; if (!st) return;
+    demander(env);                          // l'historique du solde d'un compte relié, si la socket le connaît maintenant
     var rows, cpt, sld, pos;
     try { rows = TVXParse.rows(st, env); cpt = TVXParse.comptes(st, env); sld = TVXParse.soldes(st); pos = TVXParse.positions ? TVXParse.positions(st, env) : []; } catch (e) { return; }
     var maintenant = Date.now(), complet = maintenant - (complets[env] || 0) >= TOUT_MS;
@@ -68,10 +77,13 @@
     var env = TVXParse.envDeUrl(url);
     if (!env) return;                       // ni md, ni replay, ni tryit, ni risk-monitor
     if (!stores[env]) stores[env] = new TVXParse.Store();
+    socks[env] = sock;
     try {
       sock.addEventListener('message', function (ev) {
         var data = ev && ev.data;
         if (typeof data !== 'string') return;
+        // La réponse à notre demande de l'historique du solde (un id à nous, jamais celui d'une requête de l'appli).
+        if (nAttente && data.indexOf('"i":' + RID_PFX) >= 0) setTimeout(function () { lireReponses(env, data); }, 0);
         if (!utile(data)) {
           // Un battement (« h ») ou une trame sans nos entités : une fois par minute, tout repart.
           if (Date.now() - (complets[env] || 0) >= TOUT_MS) bientot(env, 0);
@@ -88,6 +100,58 @@
       }, { passive: true });
     } catch (e) {}
   }
+
+  /* ── L'historique du solde d'un compte relié (0.6) ──
+   *
+   * Le pont (bridge.js) nous donne les comptes reliés à Minotor dont l'historique
+   * n'est pas encore là. Pour chacun, une fois par page, dès que l'instantané de
+   * la socket le connaît (elle est donc authentifiée), on envoie sur cette socket
+   * « cashBalanceLog/deps » : les mouvements du solde du compte (les trades payés,
+   * les commissions, l'argent sorti). Nos requêtes ont des ids à part (97…), que
+   * l'appli ne connaît pas ; on n'en publie que la réduction de parse.js
+   * (journalSolde) et un diagnostic sans montant. */
+  var RID_PFX = '97';
+  var rid = 970000000 + Math.floor(Math.random() * 90000) * 100;
+  var voulus = {};        // env|id → 1 : les comptes dont Minotor attend l'historique du solde
+  var demandes = {};      // env|id → 1 : déjà demandé pendant cette page
+  var attente = {};       // id de requête → {env, id}
+  var nAttente = 0;
+  function demander(env) {
+    var sock = socks[env], st = stores[env];
+    if (!sock || sock.readyState !== 1 || !st) return;
+    Object.keys(voulus).forEach(function (k) {
+      var i = k.indexOf('|'), e = k.slice(0, i), id = k.slice(i + 1);
+      if (e !== env || demandes[k] || !st.account[id]) return;   // pas encore dans l'instantané : la socket n'est pas prête
+      demandes[k] = 1;
+      var r = ++rid;
+      attente[r] = { env: env, id: id }; nAttente++;
+      try { sock.send('cashBalanceLog/deps\n' + r + '\nmasterid=' + id + '\n'); }
+      catch (x) { delete attente[r]; nAttente--; demandes[k] = 0; }
+      // Sans réponse en une minute, on n'attend plus (la page suivante redemandera).
+      setTimeout(function () { if (attente[r]) { delete attente[r]; nAttente--; } }, 60000);
+    });
+  }
+  function lireReponses(env, data) {
+    var L = TVXParse.reponses(data, function (i) { return !!attente[i]; });
+    L.forEach(function (x) {
+      var q = attente[x.i]; if (!q) return;
+      delete attente[x.i]; nAttente--;
+      var s = Number(x.s) || 0, liste = s === 200 ? TVXParse.journalSolde(x.d) : null;
+      var diag = TVXParse.diagSolde(x.d);
+      try {
+        window.postMessage({ __tvx: 1, dir: 'hook', v: 2, cbl: { env: q.env, cid: Number(q.id) || q.id, s: s, liste: liste, diag: diag } }, window.location.origin);
+      } catch (e) {}
+    });
+  }
+  // Le pont : {__tvx:1, dir:'pont', type:'demandes', liste:['demo|123', …]}.
+  window.addEventListener('message', function (ev) {
+    if (ev.source !== window) return;
+    var d = ev.data;
+    if (!d || d.__tvx !== 1 || d.dir !== 'pont' || d.type !== 'demandes' || !Array.isArray(d.liste)) return;
+    voulus = {};
+    d.liste.forEach(function (k) { if (typeof k === 'string' && /^(demo|live)\|[^|]+$/.test(k)) voulus[k] = 1; });
+    Object.keys(socks).forEach(demander);
+  }, false);
 
   /* ── L'historique : le relevé « Performance » que le trader ouvre dans Tradovate ──
    *

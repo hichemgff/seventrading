@@ -12,17 +12,21 @@
  *             le solde du compte et son heure (Minotor y voit un payout : le solde qui baisse sans trade) ;
  *   pos     : {env|compte : {at, liste}}, ses positions ouvertes (l'horloge de la position) ;
  *   maj     : change quand un trade attend Minotor (l'onglet Minotor l'écoute) ;
- *   origine : l'adresse du dernier onglet Minotor qui s'est présenté.
+ *   origine : l'adresse du dernier onglet Minotor qui s'est présenté ;
+ *   cbl     : {env|compte : {at, s, emp, liste, diag}}, l'historique du solde d'un compte relié (0.6 : le crochet le
+ *             demande une fois à Tradovate) ; cblAck : {env|compte : emp}, celui que Minotor a déjà rangé.
  * Dans chrome.storage.session (survit au sommeil du worker) : la santé du flux.
  * Il ne contacte jamais Tradovate ni aucun serveur : il relaie seulement, de
- * l'onglet Tradovate vers l'onglet Minotor du même navigateur. */
+ * l'onglet Tradovate vers l'onglet Minotor du même navigateur (la seule demande de
+ * l'extension à Tradovate, l'historique du solde d'un compte relié, part de
+ * l'onglet Tradovate lui-même, sur sa connexion déjà ouverte). */
 'use strict';
 
-var CLES = ['file', 'envoye', 'comptes', 'envoyer', 'uid', 'rp', 'origine', 'maj', 'histo', 'histoAck', 'pos'];
+var CLES = ['file', 'envoye', 'comptes', 'envoyer', 'uid', 'rp', 'origine', 'maj', 'histo', 'histoAck', 'pos', 'cbl', 'cblAck'];
 var JOURS = 10;                             // au-delà, le relevé CSV prend le relais
 // histo    : {env|compte : {csv, at, emp}}, le relevé « Performance » capté (tout l'historique) ;
 // histoAck : {env|compte : emp}, le relevé déjà importé par Minotor.
-var S = { file: {}, envoye: {}, comptes: {}, envoyer: [], uid: '', rp: {}, origine: '', maj: 0, histo: {}, histoAck: {}, pos: {} };
+var S = { file: {}, envoye: {}, comptes: {}, envoyer: [], uid: '', rp: {}, origine: '', maj: 0, histo: {}, histoAck: {}, pos: {}, cbl: {}, cblAck: {} };
 var sante = {};                             // env → {derniere}
 var pret = charger();
 
@@ -36,6 +40,7 @@ function charger() {
         S.envoyer = Array.isArray(o.envoyer) ? o.envoyer : []; S.uid = o.uid || '';
         S.rp = o.rp || {}; S.origine = o.origine || ''; S.maj = o.maj || 0;
         S.histo = o.histo || {}; S.histoAck = o.histoAck || {}; S.pos = o.pos || {};
+        S.cbl = o.cbl || {}; S.cblAck = o.cblAck || {};
         un();
       });
     } catch (e) { un(); }
@@ -188,6 +193,46 @@ function histoEnAttente() {
 }
 function accuserHisto(cle, emp) { if (cle && emp) { S.histoAck[cle] = emp; sauver(['histoAck']); } }
 
+// ── L'historique du solde d'un compte relié (0.6) ──
+// Le crochet l'a demandé à Tradovate (sa liste déjà réduite : heure, journée, genre, montant). On le garde pour Minotor,
+// seulement pour un compte relié ; un échec (s ≠ 200) aussi, avec son diagnostic : le pont ne redemande qu'après six heures.
+function empCbl(c) {
+  var l = c.liste || [], h = 0, t = JSON.stringify(l);
+  for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0;
+  return c.s + ':' + l.length + ':' + h;
+}
+function recevoirCbl(m) {
+  var env = m.env; if (env !== 'demo' && env !== 'live') return;
+  if (m.cid == null) return;
+  var cle = env + '|' + m.cid;
+  if (S.envoyer.indexOf(cle) < 0) return;    // plus relié entre-temps : on ne garde rien
+  var c = { at: Date.now(), s: Number(m.s) || 0, liste: Array.isArray(m.liste) ? m.liste : null, diag: m.diag || null };
+  c.emp = empCbl(c);
+  var cur = S.cbl[cle];
+  if (cur && cur.emp === c.emp && cur.s === 200) return;
+  S.cbl[cle] = c;
+  S.maj = Date.now();                        // l'onglet Minotor écoute ce changement
+  sauver(['cbl', 'maj']);
+}
+// Ce qui attend Minotor : l'historique d'un compte relié pas encore rangé (ou un échec pas encore dit).
+function cblEnAttente() {
+  var out = [];
+  S.envoyer.forEach(function (cle) {
+    var c = S.cbl[cle]; if (!c || S.cblAck[cle] === c.emp) return;
+    out.push({ cle: cle, s: c.s, liste: c.liste, diag: c.diag, emp: c.emp });
+  });
+  return out;
+}
+function accuserCbl(cle, emp) { if (cle && emp) { S.cblAck[cle] = emp; sauver(['cblAck']); } }
+// Un compte délié : son historique et son accusé s'en vont (relié de nouveau, il sera redemandé).
+function oublierCbl() {
+  var ch = false;
+  Object.keys(S.cbl).concat(Object.keys(S.cblAck)).forEach(function (cle) {
+    if (S.envoyer.indexOf(cle) < 0 && (S.cbl[cle] || S.cblAck[cle])) { delete S.cbl[cle]; delete S.cblAck[cle]; ch = true; }
+  });
+  return ch;
+}
+
 // À l'installation : la page de bienvenue, une fois.
 chrome.runtime.onInstalled.addListener(function (d) {
   if (d && d.reason === 'install') {
@@ -200,19 +245,21 @@ chrome.runtime.onMessage.addListener(function (msg, sender, repondre) {
     if (!msg || !msg.k) { repondre({}); return; }
     if (msg.k === 'tv') { recevoir(msg); repondre({ ok: 1 }); return; }
     if (msg.k === 'histo') { recevoirHisto(msg); repondre({ ok: 1 }); return; }
-    if (msg.k === 'pull') { repondre({ comptes: S.comptes, lots: lotsEnAttente(), histo: histoEnAttente(), soldes: soldesLies(), positions: positionsLiees() }); return; }
+    if (msg.k === 'cbl') { recevoirCbl(msg); repondre({ ok: 1 }); return; }
+    if (msg.k === 'pull') { repondre({ comptes: S.comptes, lots: lotsEnAttente(), histo: histoEnAttente(), cbl: cblEnAttente(), soldes: soldesLies(), positions: positionsLiees() }); return; }
     if (msg.k === 'ready') {
       S.uid = String(msg.uid || '');
       S.envoyer = Array.isArray(msg.envoyer) ? msg.envoyer.slice() : [];
       var o = '';
       try { o = (sender && (sender.origin || (sender.url && new URL(sender.url).origin))) || ''; } catch (e) {}
       if (/^https:\/\//.test(o)) S.origine = o;
-      sauver(['uid', 'envoyer', 'origine']);
-      repondre({ comptes: S.comptes, lots: lotsEnAttente(), histo: histoEnAttente(), soldes: soldesLies(), positions: positionsLiees() });
+      sauver(oublierCbl() ? ['uid', 'envoyer', 'origine', 'cbl', 'cblAck'] : ['uid', 'envoyer', 'origine']);
+      repondre({ comptes: S.comptes, lots: lotsEnAttente(), histo: histoEnAttente(), cbl: cblEnAttente(), soldes: soldesLies(), positions: positionsLiees() });
       return;
     }
     if (msg.k === 'ack') { accuser(msg.lotId, msg.ids); repondre({ ok: 1 }); return; }
     if (msg.k === 'histoAck') { accuserHisto(msg.cle, msg.emp); repondre({ ok: 1 }); return; }
+    if (msg.k === 'cblAck') { accuserCbl(msg.cle, msg.emp); repondre({ ok: 1 }); return; }
     if (msg.k === 'etat') {
       var n = 0; lotsEnAttente().forEach(function (l) { n += l.rows.length; });
       var np = 0; Object.keys(positionsLiees()).forEach(function (k) { np += (S.pos[k].liste || []).length; });
