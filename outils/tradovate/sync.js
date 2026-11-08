@@ -484,7 +484,9 @@
     // toujours la taille du compte (le live de Take Profit Trader part de 0 $) : c'est lui qui rend les gains comparables.
     var cbS = x.cb || (acc.tvx && acc.tvx.cb);
     etat.somme = R.somme;
-    if (cbS && cbS.amt != null && isFinite(Number(cbS.amt))) etat.depart = Math.round((Number(cbS.amt) - R.somme) * 100) / 100;
+    // Seulement quand l'historique dit quelque chose (une ouverture, ou des journées reconnues) : vide, il ferait passer tout
+    // le solde pour le départ, et le panneau dirait « le même » à tort.
+    if (cbS && cbS.amt != null && isFinite(Number(cbS.amt)) && (R.debut || total)) etat.depart = Math.round((Number(cbS.amt) - R.somme) * 100) / 100;
     // Rien de reconnu : quelques lignes telles que Tradovate les a données (genre, jour, montant), pour savoir quoi corriger.
     if (!total) etat.ex = R.L.slice(-4).map(function (e) { return { t: String(e.t || '?').slice(0, 30), d: e.ts ? tvxLocal(Number(e.ts), tz).iso : String(e.td || ''), v: Math.round(Number(e.v) * 100) / 100 }; });
     acc.tvx = Object.assign({}, x, { cbl: etat });

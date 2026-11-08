@@ -426,6 +426,7 @@ await ext('cbl', { cle: 'live|2171512', s: 200, liste: [{ ts: Date.parse('2026-1
 await pause(500);
 plv = await panneauLV();
 ok(/Mystere le 6 novembre 2026 : \+\$12\.50/.test(plv.t), 'rien de reconnu : le panneau dit ce que Tradovate a donné (' + JSON.stringify((plv.t.match(/\(Mystere[^)]*\)/) || [''])[0]) + ')');
+ok(!/Gain/.test(plv.t) && (await p.evaluate(n => getUserData().accounts[n].tvx.cbl.depart, LV)) === undefined, '… et sans rien de reconnu, pas de départ deviné ni de gain comparé');
 // La relecture : un historique lu par la version d'avant est redemandé à l'extension (sans rien redemander à Tradovate).
 await p.evaluate(n => { const x = getUserData().accounts[n].tvx; delete x.cbl.v; x.cbl.emp = 'vieux'; window.__page.length = 0; TVX.relu = {}; }, LV);
 await p.evaluate(() => window.postMessage({ source: 'minotor-tvx-ext', type: 'hello' }, location.origin));
