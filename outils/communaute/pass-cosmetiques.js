@@ -290,7 +290,7 @@ var PS_AMB={
   'm-eos':{a:'240,206,190',l:'232,150,128',n1:'52,30,42',n2:'16,10,14',x:'aube'},
   'm-egee':{a:'178,212,236',l:'70,140,210',n1:'8,34,58',n2:'3,12,22',x:'vagues'},
   'm-marbre':{a:'228,222,210',l:'232,226,214',n1:'52,50,47',n2:'20,19,18',x:'veines'},
-  'm-forge':{a:'240,196,168',l:'236,118,52',n1:'48,22,10',n2:'14,7,4',x:'braises'},
+  'm-forge':{a:'234,180,170',l:'236,118,52',n1:'48,22,10',n2:'14,7,4',x:'braises'},
   'm-tyr':{a:'214,196,232',l:'150,80,200',n1:'46,16,64',n2:'14,5,20',x:'pourpre'},
   'm-midas':{a:'236,230,212',l:'196,160,120',n1:'46,36,16',n2:'14,11,5',x:'feuilles'},   // or blanc et vieil or sourd : jamais l'or de l'action
   'm-cnossos':{a:'196,214,255',l:'220,90,200',l2:'80,150,255',n1:'14,22,70',n2:'24,8,36',x:'labyrinthe'},
@@ -382,7 +382,7 @@ function psAmbMatSVG(id,w,h){
     // Manhattan à l'ouverture : des tours et leurs fenêtres allumées, en bas ; le ciel encore bleu au-dessus
     x=0;while(x<400){var bw=22+rnd()*34, bh=60+rnd()*120, top=300-bh;
       s+='<rect x="'+f(x)+'" y="'+f(top)+'" width="'+f(bw-3)+'" height="'+f(bh)+'" fill="'+rgba(A.n2,.5)+'"/>';
-      for(y=top+6;y<298;y+=7)for(var wx=x+3;wx<x+bw-6;wx+=5)if(rnd()<.32)s+='<rect x="'+f(wx)+'" y="'+f(y)+'" width="2.2" height="3" fill="'+rgba(rnd()<.8?L:C,(.25+rnd()*.5).toFixed(2))+'"/>';
+      for(y=top+6;y<298;y+=7)for(var wx=x+3;wx<x+bw-6;wx+=5)if(rnd()<.26)s+='<rect x="'+f(wx)+'" y="'+f(y)+'" width="2.2" height="3" fill="'+rgba(rnd()<.8?L:C,(.18+rnd()*.34).toFixed(2))+'"/>';
       x+=bw}
   }
   if(A.x==='ecrans'){
