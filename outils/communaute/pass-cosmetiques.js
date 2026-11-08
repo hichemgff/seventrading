@@ -1039,14 +1039,14 @@ function psTcGravSVG(r){
    en or sur l'émail, au milieu du haut). seul : un SVG autonome (l'image de la carte), sinon les dégradés de #ps-cos-defs. */
 function psTcGemSVG(r,seul){
   var gm=seul?'m':'ps-cos-m-'+(PS_TC_MET[r]||'fer'), gp=seul?'p':'ps-cos-gem-'+r;
-  return '<svg class="ps-tc-gs"'+(seul?' xmlns="http://www.w3.org/2000/svg"':'')+' viewBox="0 0 34 15">'+(seul?'<defs>'+psTcGemDefs(r,'m','p')+'</defs>':'')
+  return '<svg'+(seul?' xmlns="http://www.w3.org/2000/svg"':' class="ps-tc-gs"')+' viewBox="0 0 34 15">'+(seul?'<defs>'+psTcGemDefs(r,'m','p')+'</defs>':'')
     +'<path d="M3 15C3 8 7.5 2 17 2S31 8 31 15Z" fill="'+(r===6?'#0b0805':'url(#'+gm+')')+'" stroke="'+(r===6?'url(#'+gm+')':'rgba(0,0,0,.55)')+'" stroke-width=".7"/>'
     +'<ellipse cx="17" cy="9.4" rx="6.6" ry="4.1" fill="#050403"/><ellipse cx="17" cy="9.4" rx="5.7" ry="3.4" fill="url(#'+gp+')"/><ellipse cx="17" cy="9.4" rx="6.6" ry="4.1" fill="none" stroke="url(#'+gm+')" stroke-width=".6"/></svg>';
 }
 function psTcPalSVG(seul){
   var p='';[-58,-34,-12,12,34,58].forEach(function(t){var rd=t*Math.PI/180;p+='<path d="M17 12Q'+(17+Math.sin(rd)*5).toFixed(1)+' 8.4 '+(17+Math.sin(rd)*8.6).toFixed(1)+' '+(4.4+Math.abs(t)/34).toFixed(1)+'"/>'});
   var gm=seul?'m':'ps-cos-m-or2';
-  return '<svg class="ps-tc-gs"'+(seul?' xmlns="http://www.w3.org/2000/svg"':'')+' viewBox="0 0 34 15">'+(seul?'<defs>'+psTcGemDefs(6,'m','p')+'</defs>':'')
+  return '<svg'+(seul?' xmlns="http://www.w3.org/2000/svg"':' class="ps-tc-gs"')+' viewBox="0 0 34 15">'+(seul?'<defs>'+psTcGemDefs(6,'m','p')+'</defs>':'')
     +'<path d="M3 0C3 7 7.5 13 17 13S31 7 31 0Z" fill="#0b0805" stroke="url(#'+gm+')" stroke-width=".7"/><g fill="none" stroke="#e6c97c" stroke-width=".8" stroke-linecap="round">'+p+'</g><circle cx="17" cy="11.6" r="1" fill="#e6c97c"/></svg>';
 }
 // les dégradés d'un cabochon : le métal de la rareté (im), la pierre (ip : sa couleur, un point de lumière en haut à gauche)

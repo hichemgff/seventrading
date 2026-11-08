@@ -309,6 +309,9 @@ dessin). La batterie : `passcos`, `passart`, `JD_SANS3D=1 pass`, `passpro`, `min
 après (même trader, même rareté, même ambiance), quatre raretés, les quatorze ambiances et cinq sur la carte, la pièce de 14 à 64 px et dans
 la plaque, la planche des objets, l'image partagée, le clair.
 
+**Le poids** : `index.html` +31 Ko (16 930 558 → 16 961 653 octets : les matières, la pièce, les trente objets, la lunette) ; aucune
+image de plus dans `pass-art/` (tout est dessiné en SVG).
+
 ### À valider avec l'utilisateur (vague 4)
 
 - La lunette de 8 (plutôt que 6 et un filet, ou deux filets) ; la grecque seulement sur les bords droits ; les coins à 28 px ; l'écrin de
