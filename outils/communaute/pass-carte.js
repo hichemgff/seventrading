@@ -56,7 +56,7 @@ function pscConsigne(){
     :'Survole un objet pour le voir sur ta carte, un clic pour le porter.';
 }
 // L'aperçu d'une ambiance : la carte dans sa nappe (celle du haut de ton Pass), pas seulement l'accent de sa barre.
-function pscAmbEnv(h,id){return id&&typeof PS_AMB!=='undefined'&&PS_AMB[id]?'<div class="psc-ap-amb ps-'+id+'">'+h+'</div>':h}
+function pscAmbEnv(h,id){if(!(id&&typeof PS_AMB!=='undefined'&&PS_AMB[id]))return h;if(typeof psCosRegle==='function')psCosRegle('amb-'+id);return '<div class="psc-ap-amb ps-'+id+'">'+h+'</div>'}
 // La valeur d'une section : ce que tu portes (ou « Sans »).
 function pscValeur(s,P){
   if(s.f==='pseudo'){var S=typeof socProfil==='function'?socProfil():{};return S.pseudo||'À choisir'}

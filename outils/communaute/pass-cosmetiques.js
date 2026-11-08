@@ -246,18 +246,136 @@ var PS_POL={
   'p-oracle':{fam:'Cinzel Decorative',w:700,k:.82,q:'Cinzel+Decorative:wght@700'},
   'p-cyber':{fam:'Monoton',w:400,k:.8,q:'Monoton'}
 };
-/* Les ambiances (en triplets r,g,b : le mode clair ne les retouche pas) : a l'accent (la barre d'alpha et le filet de la carte),
-   l la lueur de la nappe, n1 et n2 la nappe. Jamais le vert ni le rouge d'Apple, jamais l'or de l'action principale. */
+/* Les ambiances (en triplets r,g,b : le mode clair ne les retouche pas) : a l'accent (la barre d'alpha et le filet de la carte : pâle et
+   sobre), l la lueur (l2 une seconde), n1 et n2 la nappe sombre, x la matière (psAmbMatSVG). Jamais le vert ni le rouge d'Apple, jamais
+   l'or de l'action principale. Refaites le 8 novembre 2026 (vague 4 : « retravaille également les ambiances ») : une lumière d'ambiance
+   et une matière au lieu des dégradés saturés ; mêmes identifiants, mêmes noms ; six de plus, du trading (Londres, New York, l'Asie,
+   la clôture, la salle des marchés, le carnet d'ordres). */
 var PS_AMB={
-  'm-olympe':{a:'175,192,255',l:'120,140,255',n1:'27,35,64',n2:'10,13,24'},
-  'm-eos':{a:'255,179,138',l:'255,150,120',n1:'74,36,72',n2:'22,12,26'},
-  'm-egee':{a:'90,176,255',l:'64,150,255',n1:'6,41,79',n2:'2,20,40'},
-  'm-marbre':{a:'232,220,196',l:'236,232,222',n1:'74,72,68',n2:'31,30,28'},
-  'm-forge':{a:'255,170,112',l:'255,124,48',n1:'58,26,8',n2:'18,8,4'},
-  'm-tyr':{a:'199,125,255',l:'176,96,255',n1:'61,16,96',n2:'18,4,31'},
-  'm-midas':{a:'236,230,212',l:'196,160,120',n1:'58,42,8',n2:'18,13,3'},   // or blanc et vieil or sourd : jamais l'or de l'action
-  'm-cnossos':{a:'77,163,255',l:'255,79,216',l2:'77,163,255',n1:'10,26,92',n2:'42,8,56'}
+  'm-olympe':{a:'196,206,236',l:'120,140,220',n1:'22,27,46',n2:'8,9,16',x:'etoiles'},
+  'm-eos':{a:'240,206,190',l:'232,150,128',n1:'52,30,42',n2:'16,10,14',x:'aube'},
+  'm-egee':{a:'178,212,236',l:'70,140,210',n1:'8,34,58',n2:'3,12,22',x:'vagues'},
+  'm-marbre':{a:'228,222,210',l:'232,226,214',n1:'52,50,47',n2:'20,19,18',x:'veines'},
+  'm-forge':{a:'240,196,168',l:'236,118,52',n1:'48,22,10',n2:'14,7,4',x:'braises'},
+  'm-tyr':{a:'214,196,232',l:'150,80,200',n1:'46,16,64',n2:'14,5,20',x:'pourpre'},
+  'm-midas':{a:'236,230,212',l:'196,160,120',n1:'46,36,16',n2:'14,11,5',x:'feuilles'},   // or blanc et vieil or sourd : jamais l'or de l'action
+  'm-cnossos':{a:'196,214,255',l:'220,90,200',l2:'80,150,255',n1:'14,22,70',n2:'24,8,36',x:'labyrinthe'},
+  // le trading (vague 4) : la brume de Londres à l'ouverture de l'Europe, les fenêtres de Manhattan à 15 h 30, la lune de la session
+  // d'Asie, l'étoile du soir à la clôture, les écrans de la salle des marchés, le ciel en carnet d'ordres
+  'm-londres':{a:'210,216,222',l:'150,165,185',n1:'30,34,40',n2:'11,12,14',x:'brume'},
+  'm-newyork':{a:'226,212,196',l:'255,150,96',l2:'90,130,200',n1:'20,26,40',n2:'8,9,14',x:'fenetres'},
+  'm-asie':{a:'214,220,236',l:'170,186,230',n1:'16,20,40',n2:'6,7,14',x:'lune'},
+  'm-cloture':{a:'232,210,214',l:'214,120,150',l2:'120,96,190',n1:'40,20,44',n2:'12,7,14',x:'hesperos'},
+  'm-salle':{a:'200,228,240',l:'80,190,230',n1:'8,28,40',n2:'4,9,14',x:'ecrans'},
+  'm-ouranos':{a:'222,214,250',l:'160,140,255',l2:'110,200,255',n1:'24,16,52',n2:'7,5,16',x:'carnet'}
 };
+/* La matière d'une ambiance : un SVG de 400 × 300 (couvrant : preserveAspectRatio slice), transparent, des traits et des points fins et
+   peu opaques, tirés d'un hasard fixe (la même matière partout : la carte, la nappe, l'aperçu, l'image partagée). w, h : la taille de
+   l'image (un canevas) ; sinon 400 × 300. Jamais d'animation : une matière, pas un décor qui bouge. */
+var PS_AMB_MAT={};
+function psAmbMatSVG(id,w,h){
+  var A=PS_AMB[id];if(!A)return '';
+  var k=id+'|'+(w||'')+'|'+(h||'');if(PS_AMB_MAT[k])return PS_AMB_MAT[k];
+  var g=0;for(var i=0;i<id.length;i++)g=(g*31+id.charCodeAt(i))>>>0;
+  var rnd=function(){g=(g*1664525+1013904223)>>>0;return g/4294967296}, f=function(n){return +(+n).toFixed(1)};
+  var L=A.l, L2=A.l2||A.l, C=A.a, s='', d='', j, x, y;
+  var rgba=function(c,o){return 'rgba('+c+','+o+')'};
+  var halo=function(cx,cy,r,c,o){return '<circle cx="'+f(cx)+'" cy="'+f(cy)+'" r="'+f(r)+'" fill="'+rgba(c,o)+'"/>'};
+  if(A.x==='etoiles'||A.x==='lune'||A.x==='carnet'||A.x==='hesperos'){
+    // un ciel : des étoiles fines, quelques-unes plus vives
+    for(j=0;j<(A.x==='etoiles'?110:60);j++){x=rnd()*400;y=rnd()*(A.x==='hesperos'?190:300);var r=rnd()<.9?.35+rnd()*.5:.9+rnd()*.5;s+=halo(x,y,r,rnd()<.5?C:'255,255,255',(.25+rnd()*.55).toFixed(2))}
+  }
+  if(A.x==='lune'){s+='<defs><radialGradient id="h"><stop offset="0" stop-color="'+rgba(L,.5)+'"/><stop offset=".22" stop-color="'+rgba(L,.18)+'"/><stop offset="1" stop-color="'+rgba(L,0)+'"/></radialGradient></defs>'
+    +'<circle cx="320" cy="62" r="120" fill="url(#h)"/><circle cx="320" cy="62" r="17" fill="'+rgba(C,.5)+'"/><circle cx="314" cy="58" r="15.5" fill="'+rgba(A.n2,.3)+'"/>'}
+  if(A.x==='hesperos'){
+    // l'étoile du soir au-dessus de l'horizon, les bandes du couchant
+    s+='<defs><radialGradient id="h"><stop offset="0" stop-color="'+rgba(C,.9)+'"/><stop offset=".12" stop-color="'+rgba(L,.4)+'"/><stop offset="1" stop-color="'+rgba(L,0)+'"/></radialGradient></defs><circle cx="96" cy="70" r="44" fill="url(#h)"/>';
+    for(j=0;j<7;j++){y=205+j*13;d+='M0 '+f(y)+'C120 '+f(y-6-j)+' 280 '+f(y+6)+' 400 '+f(y-4)}
+    s+='<path d="'+d+'" fill="none" stroke="'+rgba(L,.22)+'" stroke-width=".7"/>';d='';
+  }
+  if(A.x==='carnet'){
+    // le ciel en carnet d'ordres : de part et d'autre du milieu, des rangées d'étoiles plus ou moins longues (les acheteurs à gauche,
+    // les vendeurs à droite), qui pâlissent en s'éloignant du prix
+    for(j=0;j<12;j++){y=40+j*19;var nl=Math.round(4+rnd()*14), nr=Math.round(4+rnd()*14), o=(.75-j*.045).toFixed(2);
+      for(var q=0;q<nl;q++)s+=halo(192-q*7,y,.9,L,o);for(q=0;q<nr;q++)s+=halo(208+q*7,y,.9,L2,o)}
+    s+='<path d="M200 28V270" stroke="'+rgba(C,.28)+'" stroke-width=".6" stroke-dasharray="1 4"/>';
+  }
+  if(A.x==='aube'){
+    s+='<defs><radialGradient id="h" cx=".5" cy="1" r=".9"><stop offset="0" stop-color="'+rgba(L,.42)+'"/><stop offset="1" stop-color="'+rgba(L,0)+'"/></radialGradient></defs><rect width="400" height="300" fill="url(#h)"/>';
+    for(j=0;j<9;j++){y=180+j*13;d+='M0 '+f(y)+'C100 '+f(y-8)+' 300 '+f(y+8)+' 400 '+f(y)}
+    s+='<path d="'+d+'" fill="none" stroke="'+rgba(C,.2)+'" stroke-width=".6"/>';
+  }
+  if(A.x==='vagues'){
+    // des reflets de l'eau : des lignes ondées, serrées, irrégulières
+    for(j=0;j<22;j++){y=8+j*13.5+rnd()*4;var a=2+rnd()*5, p=50+rnd()*60, ph=rnd()*p;d='M-20 '+f(y);for(x=-20;x<=420;x+=p/2)d+='Q'+f(x+p/4)+' '+f(y+(((x+ph)/(p/2))%2<1?-a:a))+' '+f(x+p/2)+' '+f(y);
+      s+='<path d="'+d+'" fill="none" stroke="'+rgba(j%3?L:C,(.08+rnd()*.14).toFixed(2))+'" stroke-width="'+(.4+rnd()*.5).toFixed(2)+'"/>'}
+  }
+  if(A.x==='veines'){
+    // le veinage du marbre : de longues veines fines qui se divisent
+    for(j=0;j<7;j++){x=-30;y=rnd()*300;d='M'+f(x)+' '+f(y);var cy=y;
+      for(var t=0;t<5;t++){var nx=x+90+rnd()*40, ny=cy+(rnd()-.45)*80;d+='C'+f(x+30)+' '+f(cy+(rnd()-.5)*50)+' '+f(nx-30)+' '+f(ny+(rnd()-.5)*50)+' '+f(nx)+' '+f(ny);x=nx;cy=ny}
+      s+='<path d="'+d+'" fill="none" stroke="'+rgba(j%2?C:'255,255,255',(.1+rnd()*.14).toFixed(2))+'" stroke-width="'+(.4+rnd()*1.1).toFixed(2)+'"/>'}
+  }
+  if(A.x==='braises'){
+    // des braises qui montent de la forge : plus denses et plus vives en bas
+    s+='<defs><radialGradient id="h"><stop offset="0" stop-color="'+rgba(L,.9)+'"/><stop offset="1" stop-color="'+rgba(L,0)+'"/></radialGradient></defs>';
+    for(j=0;j<70;j++){x=rnd()*400;y=300-Math.pow(rnd(),1.8)*300;var rr=.4+rnd()*1.2;
+      s+=rnd()<.18?'<circle cx="'+f(x)+'" cy="'+f(y)+'" r="'+f(rr*4)+'" fill="url(#h)" opacity="'+(.3+y/600).toFixed(2)+'"/>':halo(x,y,rr,rnd()<.4?C:L,(.25+y/500).toFixed(2))}
+  }
+  if(A.x==='pourpre'){
+    // le pourpre profond : une soie moirée, deux familles de courbes fines presque parallèles
+    for(j=0;j<40;j++){y=-40+j*9;d+='M-10 '+f(y)+'C130 '+f(y+40)+' 270 '+f(y-20)+' 410 '+f(y+50)}
+    s+='<path d="'+d+'" fill="none" stroke="'+rgba(L,.1)+'" stroke-width=".5"/>';d='';
+    for(j=0;j<40;j++){y=-40+j*9.4;d+='M-10 '+f(y+14)+'C130 '+f(y+44)+' 270 '+f(y-6)+' 410 '+f(y+52)}
+    s+='<path d="'+d+'" fill="none" stroke="'+rgba(C,.06)+'" stroke-width=".45"/>';
+  }
+  if(A.x==='feuilles'){
+    // des éclats de feuille d'or, épars
+    for(j=0;j<30;j++){x=rnd()*400;y=rnd()*300;var e=2+rnd()*5, an=rnd()*6.28;var pts=[];for(var v=0;v<4;v++){var b=an+v*1.57+(rnd()-.5)*.6, rv=e*(.6+rnd()*.6);pts.push(f(x+Math.cos(b)*rv)+','+f(y+Math.sin(b)*rv))}
+      s+='<polygon points="'+pts.join(' ')+'" fill="'+rgba(rnd()<.5?C:L,(.18+rnd()*.3).toFixed(2))+'"/>'}
+  }
+  if(A.x==='labyrinthe'){
+    // les murs du labyrinthe de Cnossos, en deux lueurs
+    for(j=0;j<6;j++){var m=18+j*22, ga=(j*53)%(400-2*m);d='M'+f(m+ga)+' '+m+'H'+(400-m)+'V'+(300-m)+'H'+m+'V'+m+'H'+f(m+ga-14);
+      s+='<path d="'+d+'" fill="none" stroke="'+rgba(j%2?L:L2,(.2-j*.02).toFixed(2))+'" stroke-width=".7"/>'}
+  }
+  if(A.x==='brume'){
+    // la brume de Londres : de grandes nappes horizontales, douces
+    s+='<defs><radialGradient id="h"><stop offset="0" stop-color="'+rgba(L,.3)+'"/><stop offset="1" stop-color="'+rgba(L,0)+'"/></radialGradient></defs>';
+    for(j=0;j<9;j++)s+='<ellipse cx="'+f(rnd()*400)+'" cy="'+f(60+rnd()*240)+'" rx="'+f(120+rnd()*120)+'" ry="'+f(10+rnd()*18)+'" fill="url(#h)"/>';
+  }
+  if(A.x==='fenetres'){
+    // Manhattan à l'ouverture : des tours et leurs fenêtres allumées, en bas ; le ciel encore bleu au-dessus
+    x=0;while(x<400){var bw=22+rnd()*34, bh=60+rnd()*120, top=300-bh;
+      s+='<rect x="'+f(x)+'" y="'+f(top)+'" width="'+f(bw-3)+'" height="'+f(bh)+'" fill="'+rgba(A.n2,.5)+'"/>';
+      for(y=top+6;y<298;y+=7)for(var wx=x+3;wx<x+bw-6;wx+=5)if(rnd()<.32)s+='<rect x="'+f(wx)+'" y="'+f(y)+'" width="2.2" height="3" fill="'+rgba(rnd()<.8?L:C,(.25+rnd()*.5).toFixed(2))+'"/>';
+      x+=bw}
+  }
+  if(A.x==='ecrans'){
+    // la salle des marchés : des rangées d'écrans, chacun sa petite courbe
+    for(j=0;j<4;j++)for(var c=0;c<8;c++){x=10+c*49;y=170+j*30;var sw=42-j*2, sh=22;
+      s+='<rect x="'+f(x)+'" y="'+f(y)+'" width="'+f(sw)+'" height="'+sh+'" rx="2" fill="none" stroke="'+rgba(L,(.32-j*.06).toFixed(2))+'" stroke-width=".6"/>';
+      var pl='M'+f(x+3)+' '+f(y+sh-5);for(var u=1;u<=8;u++)pl+='L'+f(x+3+u*(sw-6)/8)+' '+f(y+4+rnd()*(sh-9));
+      s+='<path d="'+pl+'" fill="none" stroke="'+rgba(C,(.3-j*.05).toFixed(2))+'" stroke-width=".55"/>'}
+    for(j=0;j<40;j++)s+=halo(rnd()*400,rnd()*150,.5,L,(.2+rnd()*.3).toFixed(2));
+  }
+  return PS_AMB_MAT[k]='<svg xmlns="http://www.w3.org/2000/svg"'+(w?' width="'+Math.round(w)+'" height="'+Math.round(h)+'"':'')+' viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">'+s+'</svg>';
+}
+/* Une ambiance dans un canevas (la carte en image, le bilan de saison). mode 'nappe' : ce qui entoure (la nappe sombre, la lueur, la
+   matière) ; 'carte' : dans la carte, en « écran » (la lueur du bas, la matière). */
+async function psCvAmbiance(x,id,X,Y,W,H,mode){
+  var A=PS_AMB[id];if(!A)return;
+  var g, mat=await psCvImg(psSvgUri(psAmbMatSVG(id,W,H)));
+  x.save();
+  if(mode==='carte'){x.globalCompositeOperation='screen';x.globalAlpha=.62;
+    g=x.createRadialGradient(X+W/2,Y+H*1.08,10,X+W/2,Y+H*1.08,W*.75);g.addColorStop(0,'rgba('+A.l+',.36)');g.addColorStop(1,'rgba('+A.l+',0)');x.fillStyle=g;x.fillRect(X,Y,W,H);
+    g=x.createRadialGradient(X,Y,10,X,Y,W*.7);g.addColorStop(0,'rgba('+(A.l2||A.l)+',.16)');g.addColorStop(1,'rgba('+(A.l2||A.l)+',0)');x.fillStyle=g;x.fillRect(X,Y,W,H)}
+  else{g=x.createLinearGradient(X,Y,X+W*.45,Y+H);g.addColorStop(0,'rgb('+A.n1+')');g.addColorStop(.78,'rgb('+A.n2+')');g.addColorStop(1,'rgb('+A.n2+')');x.fillStyle=g;x.fillRect(X,Y,W,H);
+    g=x.createRadialGradient(X+W*.1,Y,10,X+W*.1,Y,W*.95);g.addColorStop(0,'rgba('+A.l+',.4)');g.addColorStop(1,'rgba('+A.l+',0)');x.fillStyle=g;x.fillRect(X,Y,W,H);
+    g=x.createRadialGradient(X+W,Y+H,10,X+W,Y+H,W*.8);g.addColorStop(0,'rgba('+(A.l2||A.l)+',.18)');g.addColorStop(1,'rgba('+(A.l2||A.l)+',0)');x.fillStyle=g;x.fillRect(X,Y,W,H)}
+  if(mat)x.drawImage(mat,X,Y,W,H);
+  x.restore();
+}
 
 /* ═══════════════════════════════════════════════════════════════════════════════════════════════════════════
    LES OBJETS DESSINÉS (7 novembre 2026) — au niveau des cartes illustrées du Codex (note communaute-pass-cosmetiques)
@@ -593,9 +711,11 @@ function psCosRegle(k){
   var r='';
   if(PS_CAD[k])r='.ps-'+k+'{--ps-cadre:url("'+psCadUrl(k)+'") 0 0/100% 100% no-repeat}';
   else if(/^im-/.test(k)){var m=k.slice(3);if(PS_METAL[m])r='.ps-'+k+'{--ps-im:url("'+psSvgUri(psInsMedSVG(m))+'");--ps-im-c:'+PS_METAL[m][m==="adamant"?3:1][1]+'}'}
-  else if(/^tc[1-6]$/.test(k))r='.ps-tc2.r'+k.slice(2)+'>.ps-tc-fr{border-image-source:url("'+psSvgUri(psTcCadreSVG(+k.slice(2)))+'")}';
+  else if(/^tc[1-6]$/.test(k)){var rg=+k.slice(2), gv=psTcGravSVG(rg);r=['.ps-tc2.r'+rg+'>.ps-tc-fr{border-image-source:url("'+psSvgUri(psTcCadreSVG(rg))+'")}'];
+    if(gv)r.push('.ps-tc2.r'+rg+'>.ps-tc-fr::before{border-image-source:url("'+psSvgUri(gv)+'")}')}
+  else if(/^amb-m-/.test(k)&&typeof PS_AMB!=='undefined'&&PS_AMB[k.slice(4)])r='.ps-'+k.slice(4)+'{--amb-x:url("'+psSvgUri(psAmbMatSVG(k.slice(4)))+'")}';
   if(!r)return;
-  try{st.sheet.insertRule(r,st.sheet.cssRules.length);PS_COS_R[k]=1}catch(e){}
+  try{(Array.isArray(r)?r:[r]).forEach(function(x){st.sheet.insertRule(x,st.sheet.cssRules.length)});PS_COS_R[k]=1}catch(e){}
 }
 // La rareté la plus haute de ce qu'on porte (le cadre de la carte de trader, comme celui d'une carte du Codex) : 1 à 6.
 function psCarteRang(eq){
@@ -618,7 +738,7 @@ function psAmbDe(uid){var m=psEqT(uid,'m','ambiance');return m&&PS_AMB[m]?m:''}
 function psPolClsId(id){if(!id||!PS_POL[id]||!PS_POL[id].fam)return '';psPoliceCharger(id);return ' ps-pol ps-'+id}
 function psPolCls(uid){return psPolClsId(psPolDe(uid))}
 // L'ambiance d'un trader : la classe qui pose ses couleurs (--amb-a, --amb-l, --amb-n1, --amb-n2).
-function psAmbClsId(id){return id&&PS_AMB[id]?' ps-amb ps-'+id:''}
+function psAmbClsId(id){if(!id||!PS_AMB[id])return '';psCosRegle('amb-'+id);return ' ps-amb ps-'+id}
 function psAmbCls(uid){return psAmbClsId(psAmbDe(uid))}
 /* Google Fonts, à la demande : une seule balise par police (display=swap : le pseudo s'écrit tout de suite dans la police du
    système, puis la sienne) ; la promesse dit quand elle est prête (l'image de la carte l'attend). Hors ligne : le système. */
@@ -662,7 +782,10 @@ function psCosDefs(){
   var s=document.createElementNS('http://www.w3.org/2000/svg','svg');
   s.setAttribute('id','ps-cos-defs');s.setAttribute('aria-hidden','true');s.setAttribute('focusable','false');s.setAttribute('style','position:absolute;width:0;height:0;overflow:hidden');
   s.innerHTML='<defs><radialGradient id="ps-cos-onyx" cx=".42" cy=".36" r=".72"><stop offset="0" stop-color="#2a2014"/><stop offset=".6" stop-color="#110d08"/><stop offset="1" stop-color="#050403"/></radialGradient>'
-    +'<linearGradient id="ps-cos-or" x1="0" y1="0" x2="1" y2="1">'+PS_METAL.or2.map(function(z){return '<stop offset="'+z[0]+'" stop-color="'+z[1]+'"/>'}).join('')+'</linearGradient></defs>'
+    +'<linearGradient id="ps-cos-or" x1="0" y1="0" x2="1" y2="1">'+PS_METAL.or2.map(function(z){return '<stop offset="'+z[0]+'" stop-color="'+z[1]+'"/>'}).join('')+'</linearGradient>'
+    // les métaux et les pierres des cabochons de la carte de trader (psTcGemSVG)
+    +['fer','bronze','argent','or','or2'].map(function(m){return '<linearGradient id="ps-cos-m-'+m+'" x1="0" y1="0" x2="1" y2="1">'+PS_METAL[m].map(function(z){return '<stop offset="'+z[0]+'" stop-color="'+z[1]+'"/>'}).join('')+'</linearGradient>'}).join('')
+    +[1,2,3,4,5,6].map(function(r){return psTcGemDefs(r,'','ps-cos-gem-'+r)}).join('')+'</defs>'
     +'<symbol id="ps-cos-guil" viewBox="0 0 100 100"><g fill="none" stroke="url(#ps-cos-or)" stroke-width=".32" opacity=".55">'+gu+'</g><g fill="none" stroke="url(#ps-cos-or)" stroke-width=".28" opacity=".4">'+gu2+'</g>'
       +'<circle cx="50" cy="50" r="48.6" fill="none" stroke="url(#ps-cos-or)" stroke-width=".9" opacity=".8"/></symbol>'
     +'<symbol id="ps-cos-grain" viewBox="0 0 100 100"><g fill="url(#ps-cos-or)" opacity=".75">'+gr+'</g></symbol>'
@@ -766,52 +889,69 @@ function psSymboles(){
    o : {uid, pseudo, n, l, g, eq, k:[[libellé, valeur]], moi, cls}. La bannière en fond, la photo (ou l'avatar) dans son cadre et
    le sceau du niveau, le pseudo dans sa typographie, le titre, la ligue et la saison ; l'alpha vers le niveau suivant ; ses quatre
    chiffres ; ses insignes ; la citation. L'ambiance (eq.m) donne l'accent de la barre d'alpha et du filet (rien d'autre). */
-/* Le cadre de la carte (comme celui d'une carte du Codex, selon la rareté la plus haute de ce qu'on porte : le fer, le bronze et sa
-   grecque, l'argent, l'or et ses rosettes, l'or ciselé et ses perles, la grecque d'or sur l'émail noir) : une image en neuf parts
-   (border-image), les coins fixes, les bords qui se répètent (la grecque se recale), nette à toute taille ; le cabochon de la rareté
-   au milieu du bas et, pour le Primordial, la palmette au milieu du haut. */
-var PS_TC_CAD={};
+/* Le cadre de la carte (refait le 8 novembre 2026, vague 4 : « le cadre est trop éloigné de la direction artistique du site : fais en
+   sorte qu'il se fonde plus dans le design actuel, sans le dénaturer ») : une lunette de métal fine aux coins arrondis comme les cartes
+   du site, la lumière dans le métal plutôt qu'un motif chargé — selon la rareté la plus haute de ce qu'on porte : le fer et son sillon,
+   le bronze, l'argent, l'or, l'or ciselé (la grecque gravée dans le métal), la grecque d'or sur l'émail noir du Primordial.
+   Deux couches en neuf parts (border-image, tranche de 30 sur 120 = le rayon des coins) : la bande (psTcCadreSVG, étirée : son dégradé
+   de métal court d'un coin à l'autre sans couture) et la grecque gravée (psTcGravSVG, répétée : elle se recale le long des bords droits,
+   jamais dans les coins) ; le cabochon de la rareté serti au milieu du bas, la palmette du Primordial au milieu du haut (psTcOrnHTML).
+   Trois variantes essayées côte à côte (une lunette de 6 et un filet intérieur, ce biseau de 8, deux filets et la grecque entre eux) :
+   le biseau garde la grecque lisible sans double cadre. */
+var PS_TC_CAD={}, PS_TC_GRAV={}, PS_TC_MET={1:'fer',2:'bronze',3:'argent',4:'or',5:'or2',6:'or2'}, PS_TC_B=8;
+var PS_TC_RG=['','commun','peucommun','rare','epique','legendaire','mythique'];
+// un rectangle aux coins arrondis, à d du bord (les arcs concentriques des coins : centre à 30, 30)
+function psTcRR(d){var r=30-d, f=function(n){return +(+n).toFixed(2)}, R=f(r)+' '+f(r)+' 0 0 1 ';
+  return 'M30 '+f(d)+'H90A'+R+f(120-d)+' 30V90A'+R+'90 '+f(120-d)+'H30A'+R+f(d)+' 90V30A'+R+'30 '+f(d)+'Z'}
 function psTcCadreSVG(r){
   if(PS_TC_CAD[r])return PS_TC_CAD[r];
-  var met=['','fer','bronze','argent','or','or','or2'][r]||'fer', M=PS_METAL[met], f=function(n){return +(+n).toFixed(2)};
-  var N=96, C=24, a=1.4, B=r<=1?8.5:12.5, i1=a+B, noir=r===6, s='';
-  var band=noir?'#0d0905':'url(#m)';
-  // la bande, son liseré extérieur (un coin à peine arrondi), ses arêtes
-  s+='<path fill-rule="evenodd" fill="'+band+'" d="M'+(a+3)+' '+a+'H'+(N-a-3)+'Q'+(N-a)+' '+a+' '+(N-a)+' '+(a+3)+'V'+(N-a-3)+'Q'+(N-a)+' '+(N-a)+' '+(N-a-3)+' '+(N-a)+'H'+(a+3)+'Q'+a+' '+(N-a)+' '+a+' '+(N-a-3)+'V'+(a+3)+'Q'+a+' '+a+' '+(a+3)+' '+a+'Z'
-    +'M'+i1+' '+i1+'V'+(N-i1)+'H'+(N-i1)+'V'+i1+'Z"/>';
-  s+='<rect x=".7" y=".7" width="'+(N-1.4)+'" height="'+(N-1.4)+'" rx="4" fill="none" stroke="url(#m)" stroke-width="1.3"/>';
-  // la grecque sur chaque bord (quatre motifs par bord, entre les coins), gravée dans le métal, ou l'or sur l'émail noir
-  if(r>=2){var U=(N-2*C)/4, y0=a+1.6, y1=i1-1.6, h=y1-y0, t='';
-    for(var k=0;k<4;k++){var x=C+k*U, X=function(u){return f(x+u*U)}, Y=function(v){return f(y0+v*h)};
-      t+='M'+X(.08)+' '+Y(1)+'V'+Y(0)+'H'+X(.78)+'V'+Y(.72)+'H'+X(.36)+'V'+Y(.38)+'H'+X(.56)+'M'+X(.08)+' '+Y(1)+'H'+X(1.08)}
-    var bords=function(st){return '<g fill="none" '+st+'><path d="'+t+'"/><path d="'+t+'" transform="rotate(90 48 48)"/><path d="'+t+'" transform="rotate(180 48 48)"/><path d="'+t+'" transform="rotate(270 48 48)"/></g>'};
-    s+=noir?bords('stroke="url(#m)" stroke-width="1.15"'):bords('stroke="rgba(255,246,222,.5)" stroke-width=".95" transform="translate(.45 .45)"')+bords('stroke="rgba(22,13,4,.82)" stroke-width="1.1"')}
-  else s+='<rect x="'+f(a+B/2-.9)+'" y="'+f(a+B/2-.9)+'" width="'+f(N-2*a-B+1.8)+'" height="'+f(N-2*a-B+1.8)+'" fill="none" stroke="rgba(20,14,8,.75)" stroke-width=".8"/>'
-    +'<rect x="'+f(a+B/2+.9)+'" y="'+f(a+B/2+.9)+'" width="'+f(N-2*a-B-1.8)+'" height="'+f(N-2*a-B-1.8)+'" fill="none" stroke="rgba(20,14,8,.75)" stroke-width=".8"/>';
-  s+='<rect x="'+i1+'" y="'+i1+'" width="'+(N-2*i1)+'" height="'+(N-2*i1)+'" fill="none" stroke="rgba(0,0,0,.75)" stroke-width="1"/>';
-  if(noir)s+='<rect x="'+f(a+.7)+'" y="'+f(a+.7)+'" width="'+f(N-2*a-1.4)+'" height="'+f(N-2*a-1.4)+'" rx="2.5" fill="none" stroke="url(#m)" stroke-width="1"/><rect x="'+f(i1-.6)+'" y="'+f(i1-.6)+'" width="'+f(N-2*i1+1.2)+'" height="'+f(N-2*i1+1.2)+'" fill="none" stroke="url(#m)" stroke-width="1"/>';
-  // le filet intérieur
-  s+='<rect x="'+f(i1+1.9)+'" y="'+f(i1+1.9)+'" width="'+f(N-2*i1-3.8)+'" height="'+f(N-2*i1-3.8)+'" fill="none" stroke="url(#m)" stroke-width="'+(r>=4?1.3:1)+'"/>';
-  // les coins : un carré de métal (ou d'émail) et sa rosette gravée dès Olympien
-  if(r>=2)[[a,a],[N-a-B,a],[a,N-a-B],[N-a-B,N-a-B]].forEach(function(c){
-    s+='<rect x="'+f(c[0])+'" y="'+f(c[1])+'" width="'+B+'" height="'+B+'" fill="'+band+'" stroke="'+(noir?'url(#m)':'rgba(0,0,0,.6)')+'" stroke-width=".8"/>';
-    if(r>=4){var x=c[0]+B/2, y=c[1]+B/2, st=noir?'#e9c97a':'rgba(24,14,4,.85)';
-      s+='<circle cx="'+f(x)+'" cy="'+f(y)+'" r="3.7" fill="none" stroke="'+st+'" stroke-width=".9"/><circle cx="'+f(x)+'" cy="'+f(y)+'" r="1.35" fill="'+st+'"/>'
-        +'<path d="M'+f(x-3.7)+' '+f(y)+'H'+f(x+3.7)+'M'+f(x)+' '+f(y-3.7)+'V'+f(y+3.7)+'" stroke="'+st+'" stroke-width=".55"/>'}});
-  // les perles le long du filet (Divin, Primordial)
-  if(r>=5){var e=i1+5.2, pl='', z;for(z=e;z<=N-e+.1;z+=6.4)pl+='<circle cx="'+f(z)+'" cy="'+f(e)+'" r="1.05"/><circle cx="'+f(z)+'" cy="'+f(N-e)+'" r="1.05"/><circle cx="'+f(e)+'" cy="'+f(z)+'" r="1.05"/><circle cx="'+f(N-e)+'" cy="'+f(z)+'" r="1.05"/>';
-    s+='<g fill="'+(noir?'#e9c97a':'#d8b36c')+'">'+pl+'</g>'}
-  return PS_TC_CAD[r]='<svg xmlns="http://www.w3.org/2000/svg" width="'+N+'" height="'+N+'" viewBox="0 0 '+N+' '+N+'"><defs><linearGradient id="m" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="96" y2="96">'
+  var M=PS_METAL[PS_TC_MET[r]||'fer'], noir=r===6, B=PS_TC_B, s='';
+  // la bande (l'émail noir du Primordial), ses arêtes : l'arête claire dehors, la gorge sombre dedans, le biseau
+  s+='<path fill-rule="evenodd" fill="'+(noir?'#0b0805':'url(#m)')+'" d="'+psTcRR(0)+psTcRR(B)+'"/>';
+  if(noir)s+='<path fill="none" stroke="url(#m)" stroke-width="1.1" d="'+psTcRR(.55)+'"/><path fill="none" stroke="url(#m)" stroke-width="1.1" d="'+psTcRR(B-.55)+'"/>';
+  else s+='<path fill="none" stroke="rgba(255,250,236,.62)" stroke-width=".6" d="'+psTcRR(.3)+'"/><path fill="none" stroke="rgba(0,0,0,.35)" stroke-width=".6" d="'+psTcRR(1.2)+'"/>'
+    +'<path fill="none" stroke="rgba(255,250,236,.3)" stroke-width=".5" d="'+psTcRR(B-1.1)+'"/><path fill="none" stroke="rgba(0,0,0,.62)" stroke-width=".7" d="'+psTcRR(B-.35)+'"/>';
+  // l'or ciselé du Divin : un filet d'or fin, juste dedans
+  if(r===5)s+='<path fill="none" stroke="url(#m)" stroke-opacity=".55" stroke-width=".5" d="'+psTcRR(B+2.2)+'"/>';
+  // le Mortel : un seul sillon au milieu de la bande
+  if(r===1)s+='<path fill="none" stroke="rgba(0,0,0,.5)" stroke-width=".55" d="'+psTcRR(B/2-.2)+'"/><path fill="none" stroke="rgba(255,255,255,.2)" stroke-width=".45" d="'+psTcRR(B/2+.35)+'"/>';
+  return PS_TC_CAD[r]='<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><defs><linearGradient id="m" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="120" y2="120">'
     +M.map(function(z){return '<stop offset="'+z[0]+'" stop-color="'+z[1]+'"/>'}).join('')+'</linearGradient></defs>'+s+'</svg>';
 }
-// La palmette du Primordial (au milieu du haut de la carte) et le cabochon de la rareté (au milieu du bas).
+// La grecque des bords droits (les tranches du milieu de 30 à 90, répétées) : gravée dans le métal (un sillon et son arête claire), ou
+// l'or sur l'émail noir ; rien pour le Mortel. Neuf motifs par tranche.
+function psTcGravSVG(r){
+  if(r<2)return '';if(PS_TC_GRAV[r])return PS_TC_GRAV[r];
+  var f=function(n){return +(+n).toFixed(2)}, B=PS_TC_B, y0=1.25, h=B-2.5, k=9, U=60/k, t='';
+  for(var i=0;i<k;i++){var x=30+i*U, X=function(u){return f(x+u*U)}, Y=function(q){return f(y0+q*h)};
+    t+='M'+X(0)+' '+Y(1)+'V'+Y(0)+'H'+X(.78)+'V'+Y(.72)+'H'+X(.36)+'V'+Y(.38)+'H'+X(.56)+'M'+X(0)+' '+Y(1)+'H'+X(1)}
+  var g=function(st){return '<g fill="none" stroke-linecap="square" '+st+'><path d="'+t+'"/><path d="'+t+'" transform="rotate(90 60 60)"/><path d="'+t+'" transform="rotate(180 60 60)"/><path d="'+t+'" transform="rotate(270 60 60)"/></g>'};
+  var s=r===6?g('stroke="#e6c97c" stroke-width=".67"'):g('stroke="rgba(255,248,226,.42)" stroke-width=".54" transform="translate(.3 .3)"')+g('stroke="rgba(18,10,2,.62)" stroke-width=".62"');
+  return PS_TC_GRAV[r]='<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">'+s+'</svg>';
+}
+/* Le cabochon de la rareté (une pierre ovale sertie dans un petit dôme du métal, au milieu du bas) et la palmette du Primordial (gravée
+   en or sur l'émail, au milieu du haut). seul : un SVG autonome (l'image de la carte), sinon les dégradés de #ps-cos-defs. */
+function psTcGemSVG(r,seul){
+  var gm=seul?'m':'ps-cos-m-'+(PS_TC_MET[r]||'fer'), gp=seul?'p':'ps-cos-gem-'+r;
+  return '<svg'+(seul?' xmlns="http://www.w3.org/2000/svg"':'')+' viewBox="0 0 34 15">'+(seul?'<defs>'+psTcGemDefs(r,'m','p')+'</defs>':'')
+    +'<path d="M3 15C3 8 7.5 2 17 2S31 8 31 15Z" fill="'+(r===6?'#0b0805':'url(#'+gm+')')+'" stroke="'+(r===6?'url(#'+gm+')':'rgba(0,0,0,.55)')+'" stroke-width=".7"/>'
+    +'<ellipse cx="17" cy="9.4" rx="6.6" ry="4.1" fill="#050403"/><ellipse cx="17" cy="9.4" rx="5.7" ry="3.4" fill="url(#'+gp+')"/><ellipse cx="17" cy="9.4" rx="6.6" ry="4.1" fill="none" stroke="url(#'+gm+')" stroke-width=".6"/></svg>';
+}
+function psTcPalSVG(seul){
+  var p='';[-58,-34,-12,12,34,58].forEach(function(t){var rd=t*Math.PI/180;p+='<path d="M17 12Q'+(17+Math.sin(rd)*5).toFixed(1)+' 8.4 '+(17+Math.sin(rd)*8.6).toFixed(1)+' '+(4.4+Math.abs(t)/34).toFixed(1)+'"/>'});
+  var gm=seul?'m':'ps-cos-m-or2';
+  return '<svg'+(seul?' xmlns="http://www.w3.org/2000/svg"':'')+' viewBox="0 0 34 15">'+(seul?'<defs>'+psTcGemDefs(6,'m','p')+'</defs>':'')
+    +'<path d="M3 0C3 7 7.5 13 17 13S31 7 31 0Z" fill="#0b0805" stroke="url(#'+gm+')" stroke-width=".7"/><g fill="none" stroke="#e6c97c" stroke-width=".8" stroke-linecap="round">'+p+'</g><circle cx="17" cy="11.6" r="1" fill="#e6c97c"/></svg>';
+}
+// les dégradés d'un cabochon : le métal de la rareté (im), la pierre (ip : sa couleur, un point de lumière en haut à gauche)
+function psTcGemDefs(r,im,ip){
+  var C=PS_RARE[PS_TC_RG[r]]||PS_RARE.commun, M=PS_METAL[PS_TC_MET[r]||'fer'];
+  return (im?'<linearGradient id="'+im+'" x1="0" y1="0" x2="1" y2="1">'+M.map(function(z){return '<stop offset="'+z[0]+'" stop-color="'+z[1]+'"/>'}).join('')+'</linearGradient>':'')
+    +'<radialGradient id="'+ip+'" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".28" stop-color="'+C.c+'"/><stop offset="1" stop-color="'+C.c+'" stop-opacity=".55"/></radialGradient>';
+}
 function psTcOrnHTML(r){
-  var col=['','commun','peucommun','rare','epique','legendaire','mythique'][r], C=PS_RARE[col]||PS_RARE.commun;
-  var gem='<span class="ps-tc-gem" aria-hidden="true"><svg viewBox="0 0 30 14"><rect x=".5" y=".5" width="29" height="13" rx="2" fill="'+(r===6?'#0d0905':'url(#ps-cos-or)')+'" stroke="rgba(0,0,0,.6)"/>'
-    +'<circle cx="15" cy="7" r="5.6" fill="url(#ps-cos-or)" stroke="rgba(0,0,0,.6)" stroke-width=".6"/><circle cx="15" cy="7" r="3.9" fill="'+C.c+'"/><circle cx="13.7" cy="5.6" r="1.4" fill="#fff" opacity=".6"/></svg></span>';
-  if(r!==6)return gem;
-  var p='';[-60,-35,-12,12,35,60].forEach(function(t){var rd=t*Math.PI/180;p+='<path d="M20 12Q'+(20+Math.sin(rd)*7).toFixed(1)+' 8 '+(20+Math.sin(rd)*11).toFixed(1)+' '+(3.6+Math.abs(t)/30).toFixed(1)+'"/>'});
-  return gem+'<span class="ps-tc-pal" aria-hidden="true"><svg viewBox="0 0 40 14"><rect x=".5" y=".5" width="39" height="13" rx="2" fill="#0d0905" stroke="url(#ps-cos-or)"/><g fill="none" stroke="#e9c97a" stroke-width="1" stroke-linecap="round">'+p+'</g><circle cx="20" cy="12" r="1.4" fill="#e9c97a"/></svg></span>';
+  var gem='<span class="ps-tc-gem" aria-hidden="true">'+psTcGemSVG(r)+'</span>';
+  return r===6?gem+'<span class="ps-tc-pal" aria-hidden="true">'+psTcPalSVG()+'</span>':gem;
 }
 function psCarteHTML(o){
   o=o||{};var eq=o.eq||{}, n=o.n|0, L=n?psLigue(n):null, ban=eq.b&&PS_OBJ[eq.b]?eq.b:'b-nuit', S=psSaison();
@@ -922,16 +1062,17 @@ function psCvImg(src){return typeof vcImage==='function'?vcImage(src):new Promis
 function psCvSvg(svg,w,h){return psCvImg(psSvgUri(svg.replace('<svg xmlns="http://www.w3.org/2000/svg"','<svg xmlns="http://www.w3.org/2000/svg" width="'+Math.round(w)+'" height="'+Math.round(h)+'"')))}
 // Le cadre de la carte en neuf parts : les coins à leur taille, les bords répétés (la grecque se recale, comme border-image: round).
 async function psCvCadre(x,r,W,H,cs){
-  var k=cs/24, im=await psCvImg(psSvgUri(psTcCadreSVG(r).replace('width="96" height="96"','width="'+Math.round(96*k)+'" height="'+Math.round(96*k)+'"')));
-  if(!im)return;var T=96*k, S=24*k, Mi=48*k, n=Math.max(1,Math.round((W-2*cs)/(2*cs))), tw=(W-2*cs)/n, m=Math.max(1,Math.round((H-2*cs)/(2*cs))), th=(H-2*cs)/m, i;
-  x.drawImage(im,0,0,S,S,0,0,cs,cs);x.drawImage(im,T-S,0,S,S,W-cs,0,cs,cs);x.drawImage(im,0,T-S,S,S,0,H-cs,cs,cs);x.drawImage(im,T-S,T-S,S,S,W-cs,H-cs,cs,cs);
-  for(i=0;i<n;i++){x.drawImage(im,S,0,Mi,S,cs+i*tw,0,tw+.5,cs);x.drawImage(im,S,T-S,Mi,S,cs+i*tw,H-cs,tw+.5,cs)}
-  for(i=0;i<m;i++){x.drawImage(im,0,S,S,Mi,0,cs+i*th,cs,th+.5);x.drawImage(im,T-S,S,S,Mi,W-cs,cs+i*th,cs,th+.5)}
-}
-// Le cabochon de la rareté et la palmette du Primordial, en images autonomes (l'or dans leur propre dégradé).
-function psTcOrnSVG(h){
-  var d='<defs><linearGradient id="o" x1="0" y1="0" x2="1" y2="1">'+PS_METAL.or2.map(function(z){return '<stop offset="'+z[0]+'" stop-color="'+z[1]+'"/>'}).join('')+'</linearGradient></defs>';
-  return h.replace(/url\(#ps-cos-or\)/g,'url(#o)').replace(/<svg viewBox="([^"]+)">/,function(m,v){return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+v+'">'+d});
+  // les deux couches de la page : la bande étirée (son métal d'un coin à l'autre), la grecque répétée sur les bords droits
+  var T=Math.round(120*cs/30), taille=function(s){return s.replace('width="120" height="120"','width="'+T+'" height="'+T+'"')};
+  var bande=await psCvImg(psSvgUri(taille(psTcCadreSVG(r)))), gv=psTcGravSVG(r), grav=gv?await psCvImg(psSvgUri(taille(gv))):null;
+  var S=T/4, Mi=T/2, L=W-2*cs, Hh=H-2*cs;
+  if(bande){
+    x.drawImage(bande,0,0,S,S,0,0,cs,cs);x.drawImage(bande,T-S,0,S,S,W-cs,0,cs,cs);x.drawImage(bande,0,T-S,S,S,0,H-cs,cs,cs);x.drawImage(bande,T-S,T-S,S,S,W-cs,H-cs,cs,cs);
+    x.drawImage(bande,S,0,Mi,S,cs,0,L,cs);x.drawImage(bande,S,T-S,Mi,S,cs,H-cs,L,cs);
+    x.drawImage(bande,0,S,S,Mi,0,cs,cs,Hh);x.drawImage(bande,T-S,S,S,Mi,W-cs,cs,cs,Hh)}
+  if(grav){var n=Math.max(1,Math.round(L/(2*cs))), tw=L/n, m=Math.max(1,Math.round(Hh/(2*cs))), th=Hh/m, i;
+    for(i=0;i<n;i++){x.drawImage(grav,S,0,Mi,S,cs+i*tw,0,tw,cs);x.drawImage(grav,S,T-S,Mi,S,cs+i*tw,H-cs,tw,cs)}
+    for(i=0;i<m;i++){x.drawImage(grav,0,S,S,Mi,0,cs+i*th,cs,th);x.drawImage(grav,T-S,S,S,Mi,W-cs,cs+i*th,cs,th)}}
 }
 async function psCarteImage(uid){
   uid=uid||(typeof sfMoi==='function'?sfMoi():'');
@@ -940,8 +1081,14 @@ async function psCarteImage(uid){
   psCosDefs();
   var p=psDe(uid)||{n:0,eq:{}}, eq=p.eq||{}, nom=(sf.noms&&sf.noms[uid])||'Trader', C=p.moi&&typeof psCalc==='function'?psCalc():null;
   var N=C?C.N:(p.n?psNiveau(p.g||psSeuil(p.n)):null), L=p.n?psLigue(p.n):null, S=psSaison(), rg=psCarteRang(eq);
-  var ban=eq.b&&PS_OBJ[eq.b]?eq.b:'b-nuit', BA=PS_BAN[ban]||{};
+  var ban=eq.b&&PS_OBJ[eq.b]?eq.b:'b-nuit', BA=PS_BAN[ban]||{}, M=eq.m&&PS_AMB[eq.m];
   var W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;var x=cv.getContext('2d'), g;
+  /* l'écrin (vague 4) : la carte, aux coins arrondis comme dans la page, posée sur ce qui l'entoure — la nappe et la matière de
+     l'ambiance portée, sinon le noir ; dessinée ensuite à la taille de l'image, réduite d'un rien et centrée */
+  var MG=40, ech=(W-2*MG)/W, oy=(H-H*ech)/2, RC=80;
+  x.fillStyle='#000';x.fillRect(0,0,W,H);
+  if(M)await psCvAmbiance(x,eq.m,0,0,W,H,'nappe');
+  x.save();x.translate(MG,oy);x.scale(ech,ech);psCvRR(x,0,0,W,H,RC);x.clip();
   x.fillStyle='#080706';x.fillRect(0,0,W,H);
   // l'œuvre de la bannière en haut (couverte, cadrée sur son point), sinon son décor gravé, sinon son dégradé d'avant
   var AH=Math.round(W*9/16), oe=psCosOeuvre(ban), art=oe?await psCvImg(psCosUrl(oe[0])):(BA.deco?await psCvSvg(psBanDecoSVG(BA.deco),1200,675):null);
@@ -950,18 +1097,15 @@ async function psCarteImage(uid){
   else{var B=PS_BAN_CV[ban]||PS_BAN_CV['b-nuit'];g=x.createLinearGradient(0,0,W*.4,AH);g.addColorStop(0,B.f[0]);g.addColorStop(1,B.f[1]);x.fillStyle=g;x.fillRect(0,0,W,AH)}
   g=x.createLinearGradient(0,0,0,AH);[[0,.82],[.09,.5],[.21,0],[.42,0],[.6,.55],[.76,.9],[1,1]].forEach(function(z){g.addColorStop(z[0],'rgba(8,7,6,'+z[1]+')')});
   x.fillStyle=g;x.fillRect(0,0,W,AH+1);
-  // l'ambiance : sa nappe (et son accent sur la barre d'alpha, plus bas)
-  var M=eq.m&&PS_AMB[eq.m];
-  if(M){g=x.createRadialGradient(W*.12,H*.04,10,W*.12,H*.04,W*1.05);g.addColorStop(0,'rgba('+M.l+',.34)');g.addColorStop(.55,'rgba('+M.n1+',.22)');g.addColorStop(1,'rgba('+M.n2+',0)');x.fillStyle=g;x.fillRect(0,0,W,H);
-    if(M.l2){g=x.createRadialGradient(W*.92,H*.5,10,W*.92,H*.5,W*.8);g.addColorStop(0,'rgba('+M.l2+',.24)');g.addColorStop(1,'rgba('+M.l2+',0)');x.fillStyle=g;x.fillRect(0,0,W,H)}}
+  // l'ambiance dans la carte : sa lueur et sa matière, en « écran » (comme .ps-tc2.ps-amb::after) ; son accent sur la barre d'alpha, plus bas
+  if(M)await psCvAmbiance(x,eq.m,0,0,W,H,'carte');
   // la typographie du pseudo (chargée avant de dessiner)
   var F=eq.p&&PS_POL[eq.p]&&PS_POL[eq.p].fam?PS_POL[eq.p]:null;
   if(F)try{await psPoliceCharger(eq.p)}catch(e){}
-  // le cadre de la carte, le cabochon, la palmette
-  var CS=58;await psCvCadre(x,rg,W,H,CS);
-  var orn=psTcOrnHTML(rg), mg=/<span class="ps-tc-gem"[^>]*>(<svg[\s\S]*?<\/svg>)<\/span>/.exec(orn), mp=/<span class="ps-tc-pal"[^>]*>(<svg[\s\S]*?<\/svg>)<\/span>/.exec(orn);
-  if(mg){var gi=await psCvSvg(psTcOrnSVG(mg[1]),90,42);if(gi)x.drawImage(gi,W/2-45,H-38,90,42)}
-  if(mp){var pi=await psCvSvg(psTcOrnSVG(mp[1]),120,42);if(pi)x.drawImage(pi,W/2-60,-4,120,42)}
+  // le cadre de la carte (sa tranche = le rayon des coins), le cabochon, la palmette
+  var CS=RC;await psCvCadre(x,rg,W,H,CS);
+  var gi=await psCvSvg(psTcGemSVG(rg,true),96,42);if(gi)x.drawImage(gi,W/2-48,H-42,96,42);
+  if(rg===6){var pi=await psCvSvg(psTcPalSVG(true),96,42);if(pi)x.drawImage(pi,W/2-48,0,96,42)}
   // la saison, la marque
   var seal=document.querySelector('#jd-seal image'), bull=await psCvImg(seal?seal.getAttribute('href'):'');
   x.textBaseline='alphabetic';x.fillStyle='rgba(255,243,212,.82)';x.font='600 26px Cinzel, Georgia, serif';
@@ -997,7 +1141,7 @@ async function psCarteImage(uid){
     y+=44;x.font='600 23px -apple-system, Inter, sans-serif';x.fillStyle='rgba(235,235,245,.66)';x.fillText(psNb(N.g)+' alpha · '+(N.max?'niveau maximal':'niveau '+(N.n+1)+' dans '+psNb(N.reste)),cx,y)}
   // les chiffres (jamais un montant) sous un filet
   var V=psChiffresVal(uid,p,(((typeof soc!=='undefined'&&soc.public)||[]).find(function(u){return u&&u.uid===uid})||{}).stats), K=psChiffresCles(eq);
-  if(K.length){y+=32;x.fillStyle=M?'rgba('+M.a+',.42)':'rgba(255,243,212,.16)';x.fillRect(120,y,W-240,2);
+  if(K.length){y+=32;x.fillStyle=M?'rgba('+M.a+',.24)':'rgba(255,243,212,.16)';x.fillRect(120,y,W-240,2);
     var cw=(W-240)/K.length;K.forEach(function(k,i){var X=120+cw*i+cw/2;x.fillStyle='#fff';x.font='750 50px -apple-system, Inter, sans-serif';x.fillText(psNb(V[k]||0),X,y+64);
       x.fillStyle='rgba(235,235,245,.6)';x.font='500 21px -apple-system, Inter, sans-serif';x.fillText(PS_CHIFFRES[k],X,y+94)});y+=94}
   // les insignes : la médaille frappée, son titre
@@ -1014,7 +1158,7 @@ async function psCarteImage(uid){
   var qq=eq.q&&PS_OBJ[eq.q];
   if(qq&&y<H-140){x.font='italic 500 38px "Cormorant Garamond", Georgia, serif';x.fillStyle='rgba(255,243,212,.88)';var qt='« '+qq.nom+' »';while(x.measureText(qt).width>W-220&&qt.length>8)qt=qt.slice(0,-3)+'… »';x.fillText(qt,cx,Math.min(H-128,Math.max(y+62,H-190)))}
   x.font='600 21px -apple-system, Inter, sans-serif';x.fillStyle='rgba(255,243,212,.5)';x.fillText('minotortrading.com',cx,H-82);
-  x.textAlign='left';
+  x.textAlign='left';x.restore();
   return cv;
 }
 // Un avatar dans l'image (le cercle est déjà découpé) : la médaille guillochée — l'onyx, le guillochis d'or, le grènetis, le symbole en

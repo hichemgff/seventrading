@@ -1386,9 +1386,12 @@ async function psSaisonImage(sid){
   var W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;var x=cv.getContext('2d');
   // le fond : l'ambiance portée (s'il y en a), sinon la bannière
   var M=typeof PS_AMB!=='undefined'&&eq.m&&PS_AMB[eq.m], B=PS_BAN_CV[eq.b]||PS_BAN_CV['b-nuit'];
-  var f0=M&&M.n1?[M.n1,M.n2||'#07080f']:B.f, lu=M&&M.l?M.l:B.l;
-  var g=x.createLinearGradient(0,0,W*.4,H);g.addColorStop(0,f0[0]);g.addColorStop(1,f0[1]);x.fillStyle=g;x.fillRect(0,0,W,H);
-  g=x.createRadialGradient(W*.5,H*.36,10,W*.5,H*.36,W*.9);g.addColorStop(0,lu);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
+  // (vague 4) l'ambiance par psCvAmbiance : la nappe, la lueur et la matière — ses couleurs sont des triplets r,g,b, qu'un
+  // addColorStop refusait tels quels (l'image du bilan échouait avec une ambiance portée)
+  var g;
+  if(M&&typeof psCvAmbiance==='function')await psCvAmbiance(x,eq.m,0,0,W,H,'nappe');
+  else{g=x.createLinearGradient(0,0,W*.4,H);g.addColorStop(0,B.f[0]);g.addColorStop(1,B.f[1]);x.fillStyle=g;x.fillRect(0,0,W,H);
+    g=x.createRadialGradient(W*.5,H*.36,10,W*.5,H*.36,W*.9);g.addColorStop(0,B.l);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,H)}
   var seal=document.querySelector('#jd-seal image'), bull=typeof vcImage==='function'?await vcImage(seal?seal.getAttribute('href'):''):null;
   if(!M)psCvMotif(x,B.m,W,H,bull);
   g=x.createLinearGradient(0,H*.5,0,H);g.addColorStop(0,'rgba(0,0,0,.15)');g.addColorStop(1,'rgba(0,0,0,.78)');x.fillStyle=g;x.fillRect(0,0,W,H);

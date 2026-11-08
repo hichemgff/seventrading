@@ -20,17 +20,25 @@
 .ps-ins-m[class*="ps-im-"]>.ps-rd,.ps-tc-ins[class*="ps-im-"]>i{border-color:#070605!important}
 
 /* ═══ LA CARTE DE TRADER : l'œuvre en haut, le texte sur l'onyx, le cadre selon la rareté ═══ */
-.ps-tc.ps-tc2{background:#080706!important;border-radius:9px;padding:30px 26px 32px;gap:12px;overflow:hidden;isolation:isolate;color:#fff;color-scheme:dark}
+/* --tc-w : la tranche du cadre et le rayon des coins (les cartes du site : 28 px, 24 au téléphone et en petit) */
+.ps-tc.ps-tc2{--tc-w:28px;background:#080706!important;border-radius:var(--tc-w);padding:30px 26px 32px;gap:12px;overflow:hidden;isolation:isolate;color:#fff;color-scheme:dark}
 .ps-tc.ps-tc2::after{display:none}
+/* l'ambiance dans la carte (vague 4) : sa lueur qui monte du bas, un peu de lumière en haut à gauche et sa matière, en « écran » sur
+   l'onyx et l'œuvre (elle éclaire, elle ne couvre rien) ; sous le texte, le cadre et le cabochon */
+.ps-tc.ps-tc2.ps-amb::after{display:block;content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;mix-blend-mode:screen;
+  opacity:.62;background:var(--amb-x,none) center/cover no-repeat,radial-gradient(120% 55% at 50% 108%,rgba(var(--amb-l),.36),transparent 72%),radial-gradient(90% 45% at 0% 0%,rgba(var(--amb-l2,var(--amb-l)),.16),transparent 70%)}
 .ps-tc2>.ps-tc-art{position:absolute;left:0;right:0;top:0;aspect-ratio:16/9;max-height:64%;z-index:-1;background:var(--ps-bg,#101012);pointer-events:none}
 /* le voile (8 novembre 2026, les bannières refaites en scènes plein cadre) : un rien en haut pour « Saison 1 » et la marque, la scène
    claire jusqu'à la moitié, puis un fondu franc sous l'avatar et le pseudo (posés plus bas : la scène se voit) */
 .ps-tc2>.ps-tc-art::after{content:'';position:absolute;inset:0;
   background:linear-gradient(180deg,rgba(8,7,6,.82) 0%,rgba(8,7,6,.5) 9%,rgba(8,7,6,0) 21%,rgba(8,7,6,0) 48%,rgba(8,7,6,.58) 64%,rgba(8,7,6,.9) 79%,#080706 100%)}
-.ps-tc2>.ps-tc-fr{position:absolute;inset:0;z-index:3;pointer-events:none;border:22px solid transparent;border-image-slice:24;border-image-width:22px;border-image-repeat:round;border-image-outset:0}
+/* le cadre (vague 4) : la bande de métal étirée d'un coin à l'autre (.ps-tc-fr), la grecque gravée répétée le long des bords droits
+   (::before) ; la tranche (30 sur 120) = le rayon des coins de la carte */
+.ps-tc2>.ps-tc-fr{position:absolute;inset:0;z-index:3;pointer-events:none;border-style:solid;border-color:transparent;border-width:var(--tc-w);border-image-slice:30;border-image-width:var(--tc-w);border-image-repeat:stretch;border-image-outset:0;border-radius:var(--tc-w)}
+.ps-tc2>.ps-tc-fr::before{content:'';position:absolute;inset:calc(-1*var(--tc-w));border-style:solid;border-color:transparent;border-width:var(--tc-w);border-image-slice:30;border-image-width:var(--tc-w);border-image-repeat:round;border-image-outset:0}
 .ps-tc2>.ps-tc-gem,.ps-tc2>.ps-tc-pal{position:absolute;left:50%;z-index:4;pointer-events:none;transform:translateX(-50%);line-height:0}
-.ps-tc2>.ps-tc-gem{bottom:-1px;width:34px;height:16px}
-.ps-tc2>.ps-tc-pal{top:-1px;width:46px;height:16px}
+.ps-tc2>.ps-tc-gem{bottom:0;width:34px;height:15px}
+.ps-tc2>.ps-tc-pal{top:0;width:34px;height:15px}
 .ps-tc2>.ps-tc-gem>svg,.ps-tc2>.ps-tc-pal>svg{width:100%;height:100%;display:block}
 .ps-tc2>.ps-tc-sa{position:absolute;top:30px;left:30px;font:600 10.5px/1 Cinzel,Georgia,serif;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,243,212,.8)}
 /* « Saison 1 » et la marque restent lisibles sur une scène claire (les bannières du trading, en plein jour) : le voile du haut plus dense
@@ -43,7 +51,7 @@ html.v2 :is(.ps-tc2>.ps-tc-sa,#ap#ap#ap#ap#ap){font-family:Cinzel,Georgia,serif!
 .ps-tc2 .ps-tc-av .cm-av{width:96px;height:96px;font-size:32px}
 .ps-tc2 .ps-tc-id{padding-top:22px}
 .ps-tc2 .ps-tc-k{border-top-color:rgba(255,243,212,.16)}
-.ps-tc2.ps-amb .ps-tc-k{border-top-color:rgba(var(--amb-a),.42)}
+.ps-tc2.ps-amb .ps-tc-k{border-top-color:rgba(var(--amb-a),.24)}
 .ps-tc2 .ps-tc-xp-p{background:rgba(255,255,255,.1)}
 .ps-tc2 .ps-tc-q{padding-top:2px;color:rgba(255,243,212,.86)}
 /* les insignes : une médaille, son titre et sa période */
@@ -56,7 +64,7 @@ html.v2 :is(.ps-tc2>.ps-tc-sa,#ap#ap#ap#ap#ap){font-family:Cinzel,Georgia,serif!
 /* la carte en petit (l'aperçu d'un objet, la feuille du profil) */
 .psc-ap-tc .ps-tc.ps-tc2{padding:26px 22px 28px}
 .psc-ap-tc .ps-tc2 .ps-tc-av .cm-av{width:80px;height:80px;font-size:26px}
-.psc-ap-tc .ps-tc2>.ps-tc-fr{border-width:18px;border-image-width:18px}
+.psc-ap-tc .ps-tc.ps-tc2{--tc-w:24px}
 .psc-ap-tc .ps-tc2>.ps-tc-sa{top:25px;left:25px}
 .psc-ap-tc .ps-tc2>.ps-tc-m{top:22px;right:25px}
 
@@ -86,7 +94,7 @@ html.v2 :is(.ps-tc2>.ps-tc-sa,#ap#ap#ap#ap#ap){font-family:Cinzel,Georgia,serif!
   /* ═══ LE TÉLÉPHONE ═══ (le commentaire dans son groupe : clair.py lit mal un commentaire posé juste avant une règle @) */
   /* la carte : un cadre plus fin, l'avatar plus petit (les tests lisent 22 px × k pour le pseudo typographié) */
   .ps-tc.ps-tc2{padding:24px 18px 26px}
-  .ps-tc2>.ps-tc-fr{border-width:17px;border-image-width:17px}
+  .ps-tc.ps-tc2{--tc-w:24px}
   .ps-tc2>.ps-tc-sa{top:23px;left:23px;font-size:9.5px}
   .ps-tc2>.ps-tc-m{top:20px;right:22px}
   .ps-tc2 .ps-tc-av .cm-av{width:78px;height:78px;font-size:25px}
