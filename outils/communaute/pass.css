@@ -708,6 +708,11 @@ html.ps-ouv-on{overflow:hidden}
 .ps-ouv.dbl .ps-ouv-geant{display:none}
 .ps-ouv.dbl:not(.p3d){background:rgba(0,0,0,.92)}
 .ps-ouv.dbl .ps-ouv-face{scale:.8}
+/* Le doublon en 3D : la scène reste derrière la carte (le coffre, la pièce, le socle éclairé) ; une ombre douce sous le texte le garde
+   lisible (« Divin · Cadre » se perdait sur l'or du socle) et efface les éclats tombés derrière lui. */
+.ps-ouv.dbl.p3d .ps-ouv-t{position:relative;isolation:isolate}
+.ps-ouv.dbl.p3d .ps-ouv-t::before{content:"";position:absolute;z-index:-1;inset:-30px -64px -22px;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(0,0,0,.86),rgba(0,0,0,.7) 62%,rgba(0,0,0,0))}
 .ps-ouv.calme .ps-ouv-champ{opacity:1}
 .ps-ouv.joue:not(.p3d) .ps-ouv-champ{animation:ps-champ .7s ease 1.05s both}
 @keyframes ps-champ{from{opacity:0}to{opacity:1}}

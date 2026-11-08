@@ -133,7 +133,10 @@ ok(await p.evaluate(()=>!PS3.S&&!PS3.raf&&!document.querySelector('canvas.ps3-cv
 /* ── 2. « Passer » : la capsule de verre (après 0,4 s) va droit à la sphère, puis à la carte ── */
 // (le geste, dans la même tâche que l'horloge posée à 1 s : en rendu logiciel, une image dure parfois plus d'une seconde, et un clic de
 // Playwright arriverait après la sphère, quand il n'y a plus rien à passer)
-await p.evaluate(()=>{const P=psEtat();P.co.minotaure=(P.co.minotaure||0)+1;psTirRarete=()=>'mythique';psHasard=window.__h;PS.ver++;PS.memo=null;psCofChoisir('minotaure')});await p.waitForTimeout(350);
+// (un objet neuf, jamais tiré au hasard : un Primordial déjà à soi serait un doublon, qui passe à la pièce et non à la sphère)
+await p.evaluate(()=>{const P=psEtat();P.co.minotaure=(P.co.minotaure||0)+1;psTirRarete=()=>'mythique';
+  const pool=psCoffrePool('mythique'), id=pool.find(i=>!psPossede(P,i))||pool[0];if(psPossede(P,id))delete P.inv[id];
+  psHasard=()=>(pool.indexOf(id)+.5)/pool.length;PS.ver++;PS.memo=null;psCofChoisir('minotaure')});await p.waitForTimeout(350);
 await p.evaluate(()=>document.getElementById('ps-cofd-ouv').click());
 await p.waitForFunction(()=>PS3.S,null,{timeout:60000}).catch(()=>{});
 let R=await p.evaluate(()=>{const b=document.querySelector('.ps-ouv-passer'), cs=getComputedStyle(b);return {h:b.hidden,an:b.getAnimations().map(a=>a.animationName+'@'+a.effect.getTiming().delay).join(','),t:b.getAttribute('title'),tip:b.getAttribute('data-tip'),txt:b.textContent,tag:b.tagName}});
