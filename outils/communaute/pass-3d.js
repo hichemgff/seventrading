@@ -1,18 +1,24 @@
 /* ══════════════════════════════════════════════════════════════════════
    LE PASS : L'OUVERTURE D'UN COFFRE EN 3D (outils/communaute/pass-3d.js, préfixe ps3, état PS3)
    Demande de l'utilisateur, 30 octobre 2026 : « l'animation de l'ouverture des coffres, fais-moi une vraie animation 3D
-   de qualité, quelque chose avec un vrai effet wow ». Une scène three.js (r128, chargée à la demande par m3Charger, comme le
-   monde) derrière la fenêtre d'ouverture (#ps-ouv) :
-   · le coffre en volume, à la matière de son dieu — Hermès le bronze, Ploutos l'argent, Midas l'or, le Minotaure
-     l'obsidienne, ses cornes et ses filets — tombe du ciel et se pose (le sol tremble, la poussière s'écarte) ;
-   · il tremble de plus en plus, la lumière fuit par la fente et ses filets s'allument ; plus la rareté est haute, plus
-     l'attente est longue, et la lumière monte d'un palier à chaque battement (Mortel, puis Héroïque, Titan…) ;
-   · le couvercle saute : une colonne de lumière à la couleur de la rareté, une onde au sol, l'éclat (bloom), une
-     poussière de lumière qui s'élève ; Divin et Primordial ajoutent des rayons qui tournent et la caméra qui tourne ;
-   · une relique de cristal sort du coffre, monte, éclate : la carte de l'objet (le HTML de toujours) prend sa place ;
-   · un doublon : des pièces des Mint’or jaillissent (l'objet se change en Mint’or).
-   Ni confettis, ni son. Un clic passe au résultat ; Échap ferme. Sans WebGL, sans three (hors ligne) ou en mouvement réduit :
-   l'ouverture d'avant, en CSS (pass.js).
+   de qualité, quelque chose avec un vrai effet wow ». Refaite le 8 novembre 2026 en motion design, d'après le storyboard
+   validé par l'utilisateur (note communaute-pass-ouverture) — la mythologie grecque mêlée au trading et au futur :
+   A le faisceau : le noir, la brume, un faisceau tombe d'un oculus de temple ; le coffre chute dans la lumière, en noir et
+     blanc (seul l'or de ses ferrures brille) ;
+   B l'impact : il frappe un socle rond de pierre noire, gravé du labyrinthe de Cnossos (le dessus), la grecque sur sa tranche, une
+     couronne de petites lumières sur le bord comme un cadran de marché ; la caméra secouée, des éclats de pierre qui volent et
+     retombent, la poussière s'écarte ;
+   C les ondes : des anneaux de grecque gravée s'élargissent derrière lui ; il tremble de plus en plus, la lumière fuit par la
+     fente (blanche) ;
+   D l'éclair : le disque d'Hélios traverse l'écran ; le couvercle se décroche (un claquement de lumière) ;
+   E les stèles : des stèles géantes s'allument derrière lui et alternent nos œuvres or sur noir et le trading gravé en or ;
+   F le nom : retour au noir, le nom du coffre s'écrit en lettres de lumière gravées ; le couvercle s'ouvre, la couleur paraît ;
+   G la rareté : son nom empilé en colonne et répété en géant, flou ; la couleur monte de palier en palier (Mortel, Héroïque…)
+     jusqu'à la rareté tirée, puis s'arrête dans une impulsion ; une sphère de lumière sort du coffre et flotte ;
+   H la sphère grossit et remplit l'écran ; I la carte de l'objet (le HTML de #ps-ouv) paraît sur un champ de sa couleur.
+   Plus la rareté est haute, plus il y a d'étapes (PS3_PH). Un doublon : la sphère se condense en une pièce de Mint’or qui tourne
+   et se pose. Ni confettis, ni son, ni rayons qui tournent. « Passer » (un clic, Entrée, Espace) va droit à la sphère. Sans WebGL,
+   sans three (hors ligne) ou en mouvement réduit : l'ouverture en CSS (pass.js), habillée du même champ de couleur.
    ══════════════════════════════════════════════════════════════════════ */
 var PS3={pret:false,ch:null,ko:false,ren:null,comp:null,rp:null,bloom:null,env:null,raf:0,S:null,gl:null};
 // La matière de chaque coffre (7 novembre 2026 : « des coffres 3D de qualité » — de vraies matières, dessinées une fois en
@@ -24,17 +30,31 @@ var PS3_COF={
   or:{corps:0x15110d,metal:0xE3AA3C,rugo:.17,bois:.45,essence:'ébène',b1:[52,36,26],b2:[16,11,8],cuir:[84,24,18],nomMetal:'or'},
   minotaure:{corps:0x0b0a10,metal:0xD9A441,rugo:.18,bois:.3,cornes:true,pierre:true,essence:'obsidienne',b1:[30,27,36],b2:[6,6,9],cuir:[22,20,22],nomMetal:'or'}
 };
-// Ce que chaque rareté met en scène : l'attente (s), la colonne, la poussière de lumière, les rayons, l'éclat, la caméra.
+// Les durées validées par l'utilisateur (s), phase par phase : A le faisceau, B l'impact, C les ondes, D l'éclair, E les stèles,
+// F le nom, G la rareté, H la sphère, I la carte (0 : la phase n'existe pas pour cette rareté). Un doublon garde A à G, puis sa fin
+// (la pièce, PS3_DBL) remplace H et I.
+var PS3_PH={
+  commun:[.45,.45,0,0,0,.35,.45,.25,.65],
+  peucommun:[.5,.55,.5,0,0,.5,.6,.25,.7],
+  rare:[.5,.6,.8,.4,0,.65,.7,.3,.85],
+  epique:[.55,.7,1,.45,.8,.7,.75,.3,.75],
+  legendaire:[.55,.75,1.4,.5,1.1,.8,.85,.35,1],
+  mythique:[.55,.75,2,.55,1.35,.9,1,.4,1.2]
+};
+var PS3_PH_K='ABCDEFGHI', PS3_DBL=1, PS3_PASSER=.3;
+// Ce que chaque rareté met en scène en plus : les anneaux de grecque (C), le rayon de la sphère, l'éclat, la poussière de lumière.
 var PS3_R={
-  commun:{att:.95,col:.6,mot:70,ray:0,bl:.5,orb:.05},
-  peucommun:{att:1.05,col:.72,mot:100,ray:0,bl:.62,orb:.07},
-  rare:{att:1.2,col:.85,mot:140,ray:0,bl:.75,orb:.12},
-  epique:{att:1.4,col:1,mot:180,ray:5,bl:.9,orb:.2},
-  legendaire:{att:1.7,col:1.2,mot:230,ray:8,bl:1.08,orb:.3},
-  mythique:{att:2,col:1.42,mot:290,ray:12,bl:1.25,orb:.42}
+  commun:{ann:0,sph:.3,bl:.55,mot:50},
+  peucommun:{ann:1,sph:.36,bl:.62,mot:70},
+  rare:{ann:2,sph:.42,bl:.72,mot:100},
+  epique:{ann:3,sph:.48,bl:.82,mot:130},
+  legendaire:{ann:4,sph:.54,bl:.95,mot:170},
+  mythique:{ann:6,sph:.6,bl:1.08,mot:210}
 };
 var PS3_ORDRE=['commun','peucommun','rare','epique','legendaire','mythique'];
 var PS3_EXTRAS=['geometries/RoundedBoxGeometry','environments/RoomEnvironment'];
+// Les œuvres des stèles (E) : les petites images du Codex, servies à /pass-art/ (or sur noir), chargées pendant la chute.
+var PS3_OEUVRES=['zeus','minotaure','labyrinthe'];
 
 /* ── Charger three (une fois) : le cœur et le post-traitement de m3Charger, puis nos trois extras ── */
 function ps3Webgl(){
@@ -48,6 +68,8 @@ function ps3Webgl(){
   return PS3.gl;
 }
 function ps3Prechauffer(){
+  // la police gravée des noms (Cinzel, déjà dans la page) : ses graisses chargées d'avance pour les canevas de l'ouverture
+  try{if(document.fonts&&!PS3.pol){PS3.pol=1;['700 64px Cinzel','900 64px Cinzel'].forEach(function(f){document.fonts.load(f).catch(function(){})})}}catch(e){}
   if(PS3.pret||PS3.ch||PS3.ko||!ps3Webgl()||typeof m3Charger!=='function'||typeof m3Script!=='function')return PS3.ch;
   var base=['https://cdn.jsdelivr.net/npm/three@0.128.0/','https://unpkg.com/three@0.128.0/'];
   PS3.ch=m3Charger().then(function(){
@@ -61,12 +83,14 @@ function ps3Prechauffer(){
   }).catch(function(){PS3.ko=true});
   return PS3.ch;
 }
+// Le rendu léger : sans carte graphique (le rendu logiciel). window.JD_PS3_PLEIN (les captures des tests) force le rendu entier.
+function ps3Logiciel(){return !!PS3.logiciel&&!window.JD_PS3_PLEIN}
 
 /* ── Le moteur : un seul rendu (le canevas revient à chaque ouverture), une scène par ouverture ── */
 function ps3Moteur(){
   if(PS3.ren)return PS3.ren;
-  var T=THREE, r=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
-  r.setPixelRatio(Math.min(window.devicePixelRatio||1,PS3.logiciel?1:2));
+  var T=THREE, lg=ps3Logiciel(), r=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
+  r.setPixelRatio(Math.min(window.devicePixelRatio||1,lg?1:2));
   r.setClearColor(0x000000,1);
   r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1;
   r.domElement.className='ps3-cv';r.domElement.setAttribute('aria-hidden','true');
@@ -87,6 +111,10 @@ function ps3Moteur(){
   PS3.rp=new T.RenderPass(new T.Scene(),new T.PerspectiveCamera());
   PS3.bloom=new T.UnrealBloomPass(new T.Vector2(256,256),.5,.38,.92);
   [PS3.bloom.renderTargetBright].concat(PS3.bloom.renderTargetsHorizontal||[],PS3.bloom.renderTargetsVertical||[]).forEach(function(x){if(x&&x.texture)x.texture.type=T.HalfFloatType});
+  // une lueur serrée autour de ce qui brille : les niveaux les plus larges du flou (qui voilaient tout l'écran de gris) pèsent peu
+  var bf=PS3.bloom.compositeMaterial&&PS3.bloom.compositeMaterial.uniforms.bloomFactors;if(bf)bf.value=[1,.82,.52,.2,.05];
+  // sans carte graphique, la lueur se calcule à demi-résolution de plus (ses passes de flou sont le gros du travail)
+  if(lg){var bs=PS3.bloom.setSize;PS3.bloom.setSize=function(w,h){bs.call(this,Math.max(2,Math.round(w/2)),Math.max(2,Math.round(h/2)))}}
   var sortie=new T.ShaderPass({uniforms:{tDiffuse:{value:null},px:{value:new T.Vector2(1/256,1/256)},fx:{value:ms?0:1}},
     vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader:'uniform sampler2D tDiffuse;uniform vec2 px;uniform float fx;varying vec2 vUv;float rnd(vec2 c){return fract(sin(dot(c,vec2(12.9898,78.233)))*43758.5453);}'
@@ -117,23 +145,6 @@ function ps3Lueur(){
   g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.25,'rgba(255,255,255,.55)');g.addColorStop(.6,'rgba(255,255,255,.12)');g.addColorStop(1,'rgba(255,255,255,0)');
   x.fillStyle=g;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c);
 }
-function ps3Runes(){
-  var N=1024, c=document.createElement('canvas');c.width=c.height=N;var x=c.getContext('2d'), m=N/2;
-  x.translate(m,m);x.strokeStyle='#fff';x.fillStyle='#fff';x.lineCap='square';
-  [[.47,3],[.42,1.5],[.3,2],[.27,1]].forEach(function(r){x.lineWidth=r[1]*2;x.beginPath();x.arc(0,0,N*r[0],0,Math.PI*2);x.stroke()});
-  // le méandre (la grecque) entre les deux cercles du milieu
-  var n=40, r0=N*.31, r1=N*.405;x.lineWidth=5;
-  for(var i=0;i<n;i++){
-    x.save();x.rotate(i/n*Math.PI*2);var w=(r1-r0), a=Math.PI*2*r0/n*.9;
-    x.beginPath();x.moveTo(-a/2,-r0);x.lineTo(-a/2,-r0-w*.85);x.lineTo(a/2,-r0-w*.85);x.lineTo(a/2,-r0-w*.3);x.lineTo(-a/6,-r0-w*.3);x.lineTo(-a/6,-r0-w*.6);x.lineTo(a/4,-r0-w*.6);x.stroke();x.restore();
-  }
-  // l'alphabet grec, tout autour
-  var L='ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ';x.font='700 '+Math.round(N*.034)+'px Georgia, serif';x.textAlign='center';x.textBaseline='middle';
-  for(var j=0;j<L.length;j++){x.save();x.rotate(j/L.length*Math.PI*2);x.fillText(L[j],0,-N*.445);x.restore()}
-  // des repères fins, comme un cadran
-  x.lineWidth=2;for(var k=0;k<120;k++){x.save();x.rotate(k/120*Math.PI*2);x.beginPath();x.moveTo(0,-N*.27);x.lineTo(0,-N*.27+(k%5?8:18));x.stroke();x.restore()}
-  return new THREE.CanvasTexture(c);
-}
 // La face de la pièce des Mint’or (vague 4) : la même que le symbole #ps-mintor de la page (pass.js : psMintCorps) — le listel d'or,
 // le champ d'onyx, le grènetis, le « M » aux cornes de taureau frappé en or —, dessinée au canevas (Path2D) pour la 3D.
 function ps3Delta(N){
@@ -155,77 +166,164 @@ function ps3Cannelure(){
   for(var i=0;i<128;i++){x.fillStyle=i%2?'#202020':'#e0e0e0';x.fillRect(i*4,0,4,4)}
   var t=new THREE.CanvasTexture(c);t.wrapS=THREE.RepeatWrapping;return t;
 }
-/* ── La scène : le coffre, le sol, les lumières, la colonne, les rayons, l'onde, la poussière, la relique, les pièces ── */
-function ps3Scene(t,rar,doublon){
-  var T=THREE, M=PS3_COF[t]||PS3_COF.bronze, Rg=PS3_R[rar]||PS3_R.commun, col=new T.Color((PS_RARE[rar]||PS_RARE.commun).c);
-  var S={T:T,M:M,Rg:Rg,col:col,rar:rar,doublon:!!doublon,t0:0,sc:new T.Scene(),cam:new T.PerspectiveCamera(32,1,.1,120),tex:[],vit:false};
-  var sc=S.sc;sc.background=new T.Color(0x000000);sc.fog=new T.FogExp2(0x000000,.07);
-  if(PS3.env)sc.environment=PS3.env;
-  var lueur=ps3Lueur();S.tex.push(lueur);
-  var mat=function(o){return new T.MeshStandardMaterial(o)};
-  // Le coffre (ps3Coffre : le même pour l'ouverture, la vitrine et les portraits).
-  var K=ps3Coffre(T,M,col);
-  S.filet=K.filet;S.cof=K.cof;S.fond=K.fond;S.fuite=K.fuite;S.piv=K.piv;sc.add(K.cof);
-  // Le sol : sombre, presque miroir ; sa lueur à la couleur de la rareté.
-  var sol=new T.Mesh(new T.CircleGeometry(60,64),mat({color:0x070708,roughness:.82,metalness:0,envMapIntensity:.06}));
-  sol.rotation.x=-Math.PI/2;sc.add(sol);
-  // l'ombre de contact : une tache noire et douce sous le coffre (elle suit sa chute)
-  var omb=new T.Mesh(new T.PlaneGeometry(3.8,2.9),new T.MeshBasicMaterial({map:lueur,color:0x000000,transparent:true,opacity:.85,depthWrite:false}));
-  omb.rotation.x=-Math.PI/2;omb.position.y=.012;sc.add(omb);S.omb=omb;
-  // le cercle des runes : un méandre grec et les lettres de l'alphabet, qui s'allume au sol pendant l'attente et tourne
-  var rt=ps3Runes();S.tex.push(rt);
-  var runes=new T.Mesh(new T.PlaneGeometry(6.4,6.4),new T.MeshBasicMaterial({map:rt,color:col.clone(),transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false}));
-  runes.rotation.x=-Math.PI/2;runes.position.y=.015;sc.add(runes);S.runes=runes;
-  var halo=new T.Mesh(new T.PlaneGeometry(5.5,5.5),new T.MeshBasicMaterial({map:lueur,color:col,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false}));
-  halo.rotation.x=-Math.PI/2;halo.position.y=.01;sc.add(halo);S.halo=halo;
-  // Les lumières : la clé (et ses ombres), le contre-jour à la couleur de la rareté, le dedans du coffre.
-  sc.add(new T.HemisphereLight(0x9fb0ff,0x000000,.12));
-  var cle=new T.SpotLight(0xfff3e0,3,30,.24,.85,1.4);cle.position.set(3.2,8.5,6);cle.target.position.set(0,.7,0);sc.add(cle);sc.add(cle.target);
-  var contre=new T.SpotLight(col,2.6,24,.3,.9,1.2);contre.position.set(-3.5,5.5,-6);contre.target.position.set(0,1,0);sc.add(contre);sc.add(contre.target);S.contre=contre;
-  var face=new T.PointLight(0xffe7c7,.35,20,2);face.position.set(0,1.6,5);sc.add(face);
-  var dedans=new T.PointLight(col,0,9,2);dedans.position.set(0,1.5,.1);sc.add(dedans);S.dedans=dedans;
-  // La colonne de lumière (un cylindre ouvert, plus clair au pied et sur les bords, qui ruisselle) et son cœur.
-  var colonne=function(rb0,rh,a){
-    var g=new T.CylinderGeometry(rh,rb0,10,64,1,true);g.translate(0,5,0);
-    var m=new T.ShaderMaterial({uniforms:{c:{value:col.clone()},k:{value:0},t:{value:0},a:{value:a}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,
-      vertexShader:'varying vec2 vU;varying float vF;void main(){vU=uv;vec4 mv=modelViewMatrix*vec4(position,1.);vec3 n=normalize(normalMatrix*normal);vF=1.-abs(dot(n,normalize(-mv.xyz)));gl_Position=projectionMatrix*mv;}',
-      fragmentShader:'uniform vec3 c;uniform float k;uniform float t;uniform float a;varying vec2 vU;varying float vF;void main(){float h=pow(1.-vU.y,1.5);float s=.78+.22*sin(vU.y*34.-t*6.+vU.x*25.13);float al=h*(.5+.5*pow(vF,1.3))*s*k*a;gl_FragColor=vec4(c*al,al);}'});
-    var o=new T.Mesh(g,m);o.position.y=1.15;o.scale.y=.001;sc.add(o);return o;
-  };
-  S.col=colonne(.62,1.25,.55);S.coeur=colonne(.22,.42,1.5);
-  // Les rayons (Épique et au-dessus) : des pales de lumière qui tournent autour de l'axe.
-  S.rayons=new T.Group();S.rayons.position.y=1.2;sc.add(S.rayons);
-  for(var i=0;i<Rg.ray;i++){
-    var g=new T.PlaneGeometry(.42,8);g.translate(0,4,0);
-    var m=new T.ShaderMaterial({uniforms:{c:{value:col.clone()},k:{value:0}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,
-      vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-      fragmentShader:'uniform vec3 c;uniform float k;varying vec2 vU;void main(){float x=1.-abs(vU.x-.5)*2.;float a=pow(1.-vU.y,1.8)*x*x*k;gl_FragColor=vec4(c*a,a);}'});
-    var p=new T.Mesh(g,m), ang=i/Rg.ray*Math.PI*2;p.rotation.order='YXZ';p.rotation.y=ang;p.rotation.z=.32+.22*((i*37)%5)/5;S.rayons.add(p);
-  }
-  // L'onde au sol : deux anneaux qui s'élargissent.
-  S.ondes=[0,1].map(function(){var m=new T.Mesh(new T.RingGeometry(.92,1,96),new T.MeshBasicMaterial({color:col,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false}));
-    m.rotation.x=-Math.PI/2;m.position.y=.02;sc.add(m);return m});
-  // La poussière de l'atterrissage : un anneau de grains gris qui s'écarte.
-  S.pous=ps3Grains(sc,48,new T.Color(0x8e8e93));
-  // La poussière de lumière : attirée par la fente pendant l'attente, puis elle s'élève dans la colonne.
-  S.mots=ps3Grains(sc,Rg.mot,col);
-  // La relique : un cristal à facettes à la couleur de la rareté, et son halo.
-  var cr=new T.OctahedronGeometry(.4,0);cr.scale(1,1.55,1);
-  var relique=new T.Mesh(cr,mat({color:col,emissive:col,emissiveIntensity:1.1,roughness:.08,metalness:.35,flatShading:true,envMapIntensity:1.6,transparent:true,opacity:0}));
-  relique.position.set(0,.9,0);relique.scale.setScalar(.01);sc.add(relique);S.rel=relique;
-  var aura=new T.Sprite(new T.SpriteMaterial({map:lueur,color:col,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false}));
-  aura.scale.setScalar(2.6);relique.add(aura);S.aura=aura;
-  // Les pièces des Mint’or d'un doublon.
-  if(doublon){
-    var dt=ps3Delta(256), cn=ps3Cannelure();cn.repeat.set(1,1);S.tex.push(dt,cn);
-    var ors=mat({color:0xE7C25A,roughness:.22,metalness:1,envMapIntensity:1.3,bumpMap:cn,bumpScale:.004}), face2=mat({map:dt,roughness:.3,metalness:.85,envMapIntensity:1.2});
-    var pg=new T.CylinderGeometry(.17,.17,.035,32);
-    S.pieces=[];
-    for(var k=0;k<16;k++){var pc=new T.Mesh(pg,[ors,face2,face2]);pc.castShadow=true;pc.visible=false;sc.add(pc);
-      var an=k/16*Math.PI*2+Math.random()*.3, vr=1.1+Math.random()*1.6;
-      S.pieces.push({m:pc,p:new T.Vector3(0,1.25,0),v:new T.Vector3(Math.cos(an)*vr,4.2+Math.random()*2.4,Math.sin(an)*vr*.8+.6),w:new T.Vector3(Math.random()*14-7,Math.random()*6-3,Math.random()*14-7),pose:false})}
-  }
-  return S;
+
+/* ── Les dessins de l'ouverture (des canevas, faits une fois et gardés dans PS3.tx quand la police est là) ── */
+// Un hasard fixe (mulberry32) : la même scène à chaque ouverture d'une rareté, et la même image quand on la rejoue (PS3.tFixe).
+function ps3Alea(g){return function(){g|=0;g=g+0x6D2B79F5|0;var t=Math.imul(g^g>>>15,1|g);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}}
+// Cinzel prête ? (sinon les canevas prennent Georgia et seront redessinés quand elle arrive)
+function ps3Police(){try{return !!(document.fonts&&document.fonts.check('900 40px Cinzel'))}catch(e){return false}}
+var PS3_SERIF='Cinzel,"Trajan Pro",Georgia,serif';
+function ps3Canv(w,h){var c=document.createElement('canvas');c.width=w;c.height=h;return c}
+function ps3CTex(c,srgb){var T=THREE, t=new T.CanvasTexture(c);t.minFilter=T.LinearFilter;t.generateMipmaps=false;if(srgb)t.encoding=T.sRGBEncoding;return t}
+// L'or de Minotor (les dégradés des cadres du Pass, psa-g-or) en travers d'un rectangle.
+function ps3Or(x,x0,y0,x1,y1){var g=x.createLinearGradient(x0,y0,x1,y1);[[0,'#6b4c1a'],[.17,'#f0d793'],[.33,'#ad8235'],[.5,'#fbedbe'],[.68,'#a87b30'],[.85,'#e8c97f'],[1,'#5f4314']].forEach(function(s){g.addColorStop(s[0],s[1])});return g}
+// La clé de la grecque du Pass (pass-art.js, psaSprite) : un crochet sur sa ligne de base, dans une case de 12 sur 12.
+function ps3Cle(x,ox,oy,u){
+  var z=function(n){return n*u/12};
+  x.moveTo(ox+z(1.6),oy+z(10.4));x.lineTo(ox+z(1.6),oy+z(1.6));x.lineTo(ox+z(9.4),oy+z(1.6));x.lineTo(ox+z(9.4),oy+z(7.6));
+  x.lineTo(ox+z(4.6),oy+z(7.6));x.lineTo(ox+z(4.6),oy+z(4.6));x.lineTo(ox+z(7),oy+z(4.6));
+  x.moveTo(ox+z(1.6),oy+z(10.4));x.lineTo(ox+z(13.6),oy+z(10.4));
+}
+// Du grain de pierre (des points fins tirés d'un hasard fixe).
+function ps3Grain(x,w,h,n,a){var r=ps3Alea(91);for(var i=0;i<n;i++){var v=Math.floor(40+r()*90);x.fillStyle='rgba('+v+','+v+','+(v+4)+','+(a*(.4+r()*.6)).toFixed(3)+')';x.fillRect(r()*w,r()*h,1+r()*1.6,1+r()*1.6)}}
+/* Le labyrinthe de Cnossos : le labyrinthe classique à sept circuits (le chemin 3-2-1-4-7-6-5, puis le centre), dessiné en cercles
+   concentriques, tous ses demi-tours sur l'axe — l'axe (l'entrée) tourné vers la caméra, devant le coffre. Les murs : [mur, début,
+   fin] (angles depuis l'axe, a : la largeur angulaire d'un couloir) ; les radiales : [angle, du mur, au mur]. */
+function ps3LabyTracer(x,c,R0,pas,a){
+  var D=Math.PI*2, r=function(k){return R0-k*pas};
+  [[0,a,D],[1,2*a,D-a],[2,a,D-2*a],[3,0,D-a],[4,a,D],[5,2*a,D-a],[6,a,D-2*a],[7,0,D-a]].forEach(function(m){
+    x.moveTo(c+r(m[0])*Math.cos(m[1]),c+r(m[0])*Math.sin(m[1]));x.arc(c,c,r(m[0]),m[1],m[2])});
+  [[0,0,7],[a,0,2],[a,4,6],[D-a,1,3],[D-a,5,7]].forEach(function(q){var co=Math.cos(q[0]), si=Math.sin(q[0]);
+    x.moveTo(c+r(q[1])*co,c+r(q[1])*si);x.lineTo(c+r(q[2])*co,c+r(q[2])*si)});
+}
+/* Le socle : son dessus (la pierre noire polie, le labyrinthe gravé — sa couleur, son relief et le masque de ses sillons, que la
+   lumière parcourt) et sa tranche (la grecque gravée entre deux filets). Le dessus d'un CylinderGeometry : le canevas couvre le
+   disque, +x du canevas vers l'avant (z), le haut du canevas vers la droite (x). */
+var PS3_SOCLE={R:3.15,H:.62,mur:2.93,pas:.268,a:.106};
+function ps3TexSocle(N){
+  var X=PS3.tx||(PS3.tx={}), k='socle-'+N;if(X[k])return X[k];
+  var c=N/2, s=c/PS3_SOCLE.R, R0=PS3_SOCLE.mur*s, pas=PS3_SOCLE.pas*s, g=Math.max(3,.1*s), A=PS3_SOCLE.a;
+  // la couleur : la pierre noire, son poli plus clair au milieu, les sillons sombres et leur arête claire, deux filets au bord
+  var cc=ps3Canv(N,N), x=cc.getContext('2d'), gr=x.createRadialGradient(c,c,0,c,c,c);
+  gr.addColorStop(0,'#141416');gr.addColorStop(.7,'#0e0e10');gr.addColorStop(1,'#09090a');x.fillStyle=gr;x.fillRect(0,0,N,N);
+  ps3Grain(x,N,N,N*3,.16);
+  x.lineCap='round';x.lineJoin='round';
+  x.beginPath();ps3LabyTracer(x,c,R0,pas,A);x.lineWidth=g+N/340;x.strokeStyle='rgba(120,120,128,.42)';x.stroke();
+  x.beginPath();ps3LabyTracer(x,c,R0,pas,A);x.lineWidth=g;x.strokeStyle='#040405';x.stroke();
+  x.save();x.translate(-N/900,-N/900);x.beginPath();ps3LabyTracer(x,c,R0,pas,A);x.lineWidth=Math.max(1,N/700);x.strokeStyle='rgba(170,170,180,.22)';x.stroke();x.restore();
+  [[3.06,1.4,'rgba(150,150,160,.5)'],[3.11,N/300,'#050506']].forEach(function(f){x.beginPath();x.arc(c,c,f[0]*s,0,Math.PI*2);x.lineWidth=f[1];x.strokeStyle=f[2];x.stroke()});
+  // le relief : gris moyen, les sillons creusés
+  var cb=ps3Canv(N,N), b=cb.getContext('2d');b.fillStyle='#808080';b.fillRect(0,0,N,N);b.lineCap='round';
+  b.filter='blur('+Math.max(1,N/600)+'px)';b.beginPath();ps3LabyTracer(b,c,R0,pas,A);b.lineWidth=g;b.strokeStyle='#141414';b.stroke();
+  b.beginPath();b.arc(c,c,3.11*s,0,Math.PI*2);b.lineWidth=N/300;b.stroke();
+  // le masque des sillons (la lumière qui les parcourt) : blanc sur noir, adouci
+  var cm=ps3Canv(N,N), m=cm.getContext('2d');m.fillStyle='#000';m.fillRect(0,0,N,N);m.lineCap='round';
+  m.filter='blur('+Math.max(1,N/420)+'px)';m.beginPath();ps3LabyTracer(m,c,R0,pas,A);m.lineWidth=g*.62;m.strokeStyle='#fff';m.stroke();
+  // la tranche : la grecque gravée entre deux filets (la case de la clé est carrée sur le pourtour : 2 répétitions du canevas)
+  var W=N*2, H=Math.round(N/8), ct=ps3Canv(W,H), t=ct.getContext('2d'), ctb=ps3Canv(W,H), tb=ctb.getContext('2d');
+  t.fillStyle='#101012';t.fillRect(0,0,W,H);ps3Grain(t,W,H,W*2,.14);tb.fillStyle='#808080';tb.fillRect(0,0,W,H);
+  var u=H*.4, n=Math.round(W/u), du=W/n, y0=H*.27;
+  [[t,'rgba(150,150,160,.45)','#050506',1],[tb,null,'#141414',0]].forEach(function(z){var q=z[0];q.lineCap='square';
+    if(z[1]){q.beginPath();for(var i=0;i<n;i++)ps3Cle(q,i*du+H/700,y0+H/700,du);q.lineWidth=Math.max(2,H/30);q.strokeStyle=z[1];q.stroke()}
+    q.beginPath();for(var j=0;j<n;j++)ps3Cle(q,j*du,y0,du);q.lineWidth=Math.max(2,H/38);q.strokeStyle=z[2];q.stroke();
+    [H*.12,H*.9].forEach(function(yy){q.beginPath();q.moveTo(0,yy);q.lineTo(W,yy);q.lineWidth=Math.max(1.5,H/50);q.strokeStyle=z[2];q.stroke();
+      if(z[1]){q.beginPath();q.moveTo(0,yy+H/40);q.lineTo(W,yy+H/40);q.lineWidth=1;q.strokeStyle=z[1];q.stroke()}})});
+  var T=THREE, rep=function(tt){tt.wrapS=T.RepeatWrapping;tt.repeat.set(2,1);return tt};
+  var R={haut:ps3Texture(cc,true),relief:ps3Texture(cb,false),masque:ps3CTex(cm,false),tranche:rep(ps3Texture(ct,true)),trancheR:rep(ps3Texture(ctb,false))};
+  [R.haut,R.relief].forEach(function(tt){tt.wrapS=tt.wrapT=T.ClampToEdgeWrapping});
+  X[k]=R;return R;
+}
+// La case de la grecque des anneaux (C) : la clé blanche sur le transparent, répétée tout autour de l'anneau.
+function ps3TexMeandre(){
+  var X=PS3.tx||(PS3.tx={});if(X.meandre)return X.meandre;
+  var c=ps3Canv(128,128), x=c.getContext('2d');x.lineCap='square';x.lineJoin='miter';
+  x.strokeStyle='#fff';x.lineWidth=13;x.beginPath();ps3Cle(x,0,-4,128);x.stroke();
+  var t=ps3CTex(c,false);t.wrapS=THREE.RepeatWrapping;X.meandre=t;return t;
+}
+// Le nom d'un coffre sur deux lignes : « COFFRE DU » en petit, « MINOTAURE » en grand.
+function ps3NomLignes(nom){
+  var m=/^(Coffre (?:du|des|de la|de))\s+(.+)$/i.exec(nom||'')||/^(Coffre)\s+(.+)$/i.exec(nom||'');
+  return m?[m[1].toUpperCase(),m[2].toUpperCase()]:['',String(nom||'').toUpperCase()];
+}
+// Des lettres de lumière gravées (F) : un contour de lumière, un cœur à peine allumé, la lueur autour (Cinzel).
+function ps3TexNom(nom,N){
+  var X=PS3.tx||(PS3.tx={}), k='nom2-'+nom+'-'+N;if(X[k])return X[k];
+  var L=ps3NomLignes(nom), W=N, H=N/2, c=ps3Canv(W,H), x=c.getContext('2d');
+  x.textAlign='center';x.textBaseline='alphabetic';try{x.letterSpacing='0.06em'}catch(e){}
+  var f2=H*.4;x.font='900 '+f2+'px '+PS3_SERIF;var w2=x.measureText(L[1]).width;if(w2>W*.9)f2*=W*.9/w2;
+  var f1=Math.min(f2*.42,H*.17), y1=H*.3, y2=y1+f2*.98;
+  var trace=function(t,f,y,poids,esp){x.font=poids+' '+f+'px '+PS3_SERIF;try{x.letterSpacing=esp}catch(e){}
+    x.shadowColor='rgba(255,255,255,.42)';x.shadowBlur=f*.16;x.lineJoin='round';
+    x.lineWidth=Math.max(1.2,f*.045);x.strokeStyle='rgba(255,255,255,.95)';x.strokeText(t,W/2,y);
+    x.shadowBlur=0;var g=x.createLinearGradient(0,y-f*.8,0,y);g.addColorStop(0,'rgba(255,255,255,.2)');g.addColorStop(.55,'rgba(255,255,255,.05)');g.addColorStop(1,'rgba(255,255,255,.12)');
+    x.fillStyle=g;x.fillText(t,W/2,y);
+    x.lineWidth=Math.max(.8,f*.012);x.strokeStyle='rgba(255,255,255,.55)';x.save();x.translate(0,f*.035);x.strokeText(t,W/2,y);x.restore()};
+  if(L[0])trace(L[0],f1,y1,'700','0.32em');
+  trace(L[1],f2,y2,'900','0.06em');
+  var t=ps3CTex(c,false);if(ps3Police())X[k]=t;else PS3.txPol=true;return t;
+}
+// Le nom d'une rareté, une ligne de la colonne (G) : blanc, sa lueur cuite autour.
+function ps3TexMot(mot,N){
+  var X=PS3.tx||(PS3.tx={}), k='mot-'+mot+'-'+N;if(X[k])return X[k];
+  var W=N, H=N/4, c=ps3Canv(W,H), x=c.getContext('2d');x.textAlign='center';x.textBaseline='middle';
+  var f=H*.62;x.font='800 '+f+'px '+PS3_SERIF;try{x.letterSpacing='0.16em'}catch(e){}
+  var w=x.measureText(mot).width;if(w>W*.94){f*=W*.94/w;x.font='800 '+f+'px '+PS3_SERIF}
+  x.shadowColor='rgba(255,255,255,.85)';x.shadowBlur=f*.28;x.fillStyle='#fff';x.fillText(mot,W/2,H*.54);x.shadowBlur=0;x.fillText(mot,W/2,H*.54);
+  var t=ps3CTex(c,false);if(ps3Police())X[k]=t;else PS3.txPol=true;return t;
+}
+// Le même nom en géant et flou (G), en travers de l'écran : sa largeur suit le mot (t.ps3r = largeur / hauteur).
+function ps3TexGeant(mot,N){
+  var X=PS3.tx||(PS3.tx={}), k='geant-'+mot+'-'+N;if(X[k])return X[k];
+  var H=N/4, f=H*.74, m=ps3Canv(8,8).getContext('2d');m.font='900 '+f+'px '+PS3_SERIF;try{m.letterSpacing='0.04em'}catch(e){}
+  var W=Math.min(N*2,Math.ceil(m.measureText(mot).width+H*.6)), c=ps3Canv(W,H), x=c.getContext('2d');
+  x.font=m.font;try{x.letterSpacing='0.04em'}catch(e){}x.textAlign='center';x.textBaseline='middle';x.filter='blur('+Math.round(H*.045)+'px)';x.fillStyle='#fff';x.fillText(mot,W/2,H*.53);
+  var t=ps3CTex(c,false);t.ps3r=W/H;if(ps3Police())X[k]=t;else PS3.txPol=true;return t;
+}
+/* Le trading gravé en or (E) : un graphique en chandeliers (creux quand ça monte, plein quand ça baisse, comme le cadre
+   « Chandeliers gravés ») et un ruban de cotations, sur le noir des œuvres, au trait d'une estampe (des hachures fines). */
+function ps3Planche(x,W,H){
+  x.fillStyle='#060504';x.fillRect(0,0,W,H);
+  x.save();x.globalAlpha=.07;x.strokeStyle=ps3Or(x,0,0,W,H);x.lineWidth=1;x.beginPath();for(var i=-H;i<W;i+=5){x.moveTo(i,0);x.lineTo(i+H,H)}x.stroke();x.restore();
+  x.strokeStyle=ps3Or(x,0,0,W,H);x.lineWidth=Math.max(1.5,W/120);x.strokeRect(W*.04,W*.04,W*.92,H-W*.08);x.lineWidth=Math.max(1,W/240);x.strokeRect(W*.065,W*.065,W*.87,H-W*.13);
+}
+function ps3TexChandeliers(W,H,graine){
+  var X=PS3.tx||(PS3.tx={}), k='chand-'+W+'-'+graine;if(X[k])return X[k];
+  var c=ps3Canv(W,H), x=c.getContext('2d');ps3Planche(x,W,H);
+  var or=ps3Or(x,0,0,W,H), r=ps3Alea(graine), n=15, p=50, P=[];
+  for(var i=0;i<n;i++){var o=p, cl=o+(r()-.38)*9, hi=Math.max(o,cl)+r()*4, lo=Math.min(o,cl)-r()*4;P.push([o,cl,hi,lo]);p=cl}
+  var mn=Math.min.apply(null,P.map(function(q){return q[3]})), mx=Math.max.apply(null,P.map(function(q){return q[2]}));
+  var x0=W*.13, x1=W*.87, y0=H*.22, y1=H*.8, Y=function(v){return y1-(v-mn)/(mx-mn||1)*(y1-y0)};
+  x.globalAlpha=.22;x.strokeStyle=or;x.lineWidth=1;for(var g=0;g<5;g++){var yy=y0+(y1-y0)*g/4;x.beginPath();x.moveTo(x0,yy);x.lineTo(x1,yy);x.stroke()}x.globalAlpha=1;
+  var dx=(x1-x0)/n, bw=dx*.56;x.lineWidth=Math.max(1,W/150);
+  P.forEach(function(q,i){var cx=x0+dx*(i+.5), up=q[1]>=q[0], ya=Y(Math.max(q[0],q[1])), yb=Y(Math.min(q[0],q[1]));
+    x.strokeStyle=or;x.fillStyle=or;x.beginPath();x.moveTo(cx,Y(q[2]));x.lineTo(cx,ya);x.moveTo(cx,yb);x.lineTo(cx,Y(q[3]));x.stroke();
+    if(up)x.strokeRect(cx-bw/2,ya,bw,Math.max(2,yb-ya));else x.fillRect(cx-bw/2,ya,bw,Math.max(2,yb-ya))});
+  x.fillStyle=or;x.textAlign='center';x.font='700 '+Math.round(H*.055)+'px '+PS3_SERIF;try{x.letterSpacing='0.2em'}catch(e){}
+  x.fillText('NASDAQ · 5 MIN',W/2,H*.15);x.font='600 '+Math.round(H*.04)+'px '+PS3_SERIF;x.fillText('LE LABYRINTHE DES COURS',W/2,H*.9);
+  var t=ps3CTex(c,true);if(ps3Police())X[k]=t;else PS3.txPol=true;return t;
+}
+function ps3TexRuban(W,H){
+  var X=PS3.tx||(PS3.tx={}), k='ruban-'+W;if(X[k])return X[k];
+  var c=ps3Canv(W,H), x=c.getContext('2d');ps3Planche(x,W,H);
+  var or=ps3Or(x,0,0,W,H), L=[['NQ',1,'21 486,25'],['ES',0,'6 012,50'],['YM',1,'44 120'],['GC',1,'2 685,4'],['CL',0,'71,32'],['6E',1,'1,0842']];
+  x.fillStyle=or;x.strokeStyle=or;x.textBaseline='middle';x.font='700 '+Math.round(H*.05)+'px '+PS3_SERIF;x.textAlign='center';try{x.letterSpacing='0.22em'}catch(e){}
+  x.fillText('COTATIONS',W/2,H*.13);
+  var y0=H*.21, dy=(H*.88-y0)/L.length;
+  L.forEach(function(l,i){var y=y0+dy*(i+.5);
+    x.globalAlpha=.35;x.lineWidth=1;x.beginPath();x.moveTo(W*.1,y0+dy*i);x.lineTo(W*.9,y0+dy*i);x.stroke();x.globalAlpha=1;
+    x.font='700 '+Math.round(H*.058)+'px '+PS3_SERIF;try{x.letterSpacing='0.08em'}catch(e){}x.textAlign='left';x.fillText(l[0],W*.12,y);
+    var tx=W*.36, s=H*.022;x.beginPath();if(l[1]){x.moveTo(tx-s,y+s*.7);x.lineTo(tx+s,y+s*.7);x.lineTo(tx,y-s*.9)}else{x.moveTo(tx-s,y-s*.7);x.lineTo(tx+s,y-s*.7);x.lineTo(tx,y+s*.9)}x.closePath();if(l[1])x.stroke();else x.fill();
+    x.font='600 '+Math.round(H*.05)+'px '+PS3_SERIF;try{x.letterSpacing='0.02em'}catch(e){}x.textAlign='right';x.fillText(l[2],W*.88,y)});
+  var t=ps3CTex(c,true);if(ps3Police())X[k]=t;else PS3.txPol=true;return t;
+}
+// Le noir et blanc des premières phases (A à E) : les matières de la scène se teignent de gris, sauf le métal — l'or des ferrures
+// brille seul ; uMono (partagé) passe à 0 quand la couleur paraît (F). Une seule fonction pour toutes (le même programme compilé).
+var PS3_MONO=function(sh){sh.uniforms.uMono=this.userData.mono;
+  sh.fragmentShader='uniform float uMono;\n'+sh.fragmentShader.replace('#include <fog_fragment>','#include <fog_fragment>\n\tgl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(dot(gl_FragColor.rgb,vec3(.2126,.7152,.0722))),uMono);')};
+function ps3MonoPatch(obj,U){
+  var vus=[];
+  obj.traverse(function(o){var m=o.material;(Array.isArray(m)?m:m?[m]:[]).forEach(function(x){
+    if(vus.indexOf(x)>=0||!x.isMeshStandardMaterial||x.metalness>=.9)return;vus.push(x);x.userData.mono=U;x.onBeforeCompile=PS3_MONO})});
 }
 /* ── Les matières dessinées (une fois, gardées pour toutes les scènes : PS3.tx) ──
    Un bruit de valeur (fbm) en JavaScript, puis des textures en canevas : le bois (ses planches, son fil, ses nœuds), le cuir (son
@@ -405,7 +503,189 @@ function ps3Grains(sc,n,col){
   return {o:o,g:g,P:P,Z:Z,A:A,G:G,n:n};
 }
 
-/* ── Le cadrage : le coffre se pose au pied de la scène HTML, sa relique monte jusqu'à la carte ── */
+/* ══════════════════════════════════════════════════════════════════════
+   L'OUVERTURE (8 novembre 2026) : le minutage, la scène, la caméra, une image à l'instant t
+   ══════════════════════════════════════════════════════════════════════ */
+// Le minutage d'une ouverture (s) : chaque phase [début, fin] (une phase absente : début = fin), X la fin d'un doublon (la pièce),
+// rev l'instant où la carte paraît (--p3-rev), txt celui où le texte et les boutons commencent à venir (ils sont là à fin).
+function ps3Minutage(rar,dbl){
+  var d=PS3_PH[rar]||PS3_PH.commun, M={}, t=0;
+  for(var i=0;i<9;i++){var k=PS3_PH_K[i];if(dbl&&(k==='H'||k==='I')){M[k]=[t,t];continue}M[k]=[t,t+d[i]];t+=d[i]}
+  M.X=dbl?[t,t+PS3_DBL]:[t,t];if(dbl)t+=PS3_DBL;
+  M.fin=t;M.rev=dbl?M.X[0]+.32:M.I[0];M.txt=Math.max(M.rev+.25,M.fin-.42);
+  return M;
+}
+function ps3Clamp(x){return x<0?0:x>1?1:x}
+function ps3Ease(x){return 1-Math.pow(1-ps3Clamp(x),3)}
+function ps3EaseIn(x){x=ps3Clamp(x);return x*x*x}
+function ps3Lisse(x){x=ps3Clamp(x);return x*x*(3-2*x)}
+function ps3Ressort(x){x=ps3Clamp(x);var c=1.70158;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)}
+// L'avancement d'une phase à l'instant t (0 avant, 1 après ; une phase absente : 1 dès son instant)
+function ps3Av(S,k,t){var p=S.ph[k], d=p[1]-p[0];return d>0?ps3Clamp((t-p[0])/d):t>=p[0]?1:0}
+function ps3PhaseDe(S,t){var K='ABCDEFGHIX';for(var i=0;i<K.length;i++){var p=S.ph[K[i]];if(p[1]>p[0]&&t<p[1])return K[i]}return 'fin'}
+
+/* Les œuvres des stèles : chargées pendant la chute (le cache du navigateur les garde pour la fois suivante) ; en rendu léger, réduites. */
+function ps3Oeuvres(S){
+  S.oeuvres=[null,null,null];
+  var base=typeof PSA_BASE!=='undefined'?PSA_BASE:'/pass-art/', v=typeof PSA_V!=='undefined'?PSA_V:'1';
+  PS3_OEUVRES.forEach(function(id,i){
+    var im=new Image();im.decoding='async';
+    im.onload=function(){if(PS3.S!==S)return;var T=THREE, tx;
+      if(S.leger){var c=ps3Canv(120,160);c.getContext('2d').drawImage(im,0,0,120,160);tx=ps3CTex(c,true)}
+      else{tx=new T.Texture(im);tx.encoding=T.sRGBEncoding;tx.minFilter=T.LinearFilter;tx.generateMipmaps=false;tx.needsUpdate=true}
+      S.tex.push(tx);S.oeuvres[i]=tx};
+    im.src=base+id+'-p.webp?v='+v;
+  });
+}
+// L'image d'une stèle au battement i : une œuvre, puis le trading gravé, en alternance (une œuvre pas encore là : la gravure).
+function ps3SteleTex(S,i){
+  var s=['o0','ch','o1','ru','o2','ch2'][i%6];
+  if(s[0]==='o')return S.oeuvres[+s[1]]||(i%4<2?S.txRu:S.txCh2);
+  return s==='ch'?S.txCh:s==='ru'?S.txRu:S.txCh2;
+}
+function ps3Garde(S,t){if(t&&!(PS3.tx&&Object.keys(PS3.tx).some(function(k){return PS3.tx[k]===t})))S.tex.push(t);return t}
+
+/* ── La scène : le coffre, le socle gravé, le faisceau, les éclats, les anneaux, Hélios, les stèles, le nom, la rareté, la
+   sphère, la pièce d'un doublon. Tout est posé une fois (les lumières aussi : leur nombre ne change jamais, pas de recompilation) ;
+   ps3Image les règle à chaque instant. ── */
+function ps3Scene(t,rar,doublon){
+  var T=THREE, M=PS3_COF[t]||PS3_COF.bronze, Rg=PS3_R[rar]||PS3_R.commun, col=new T.Color((PS_RARE[rar]||PS_RARE.commun).c);
+  var lg=ps3Logiciel(), leger=lg||Math.min(window.innerWidth,window.innerHeight)<560;
+  var S={T:T,M:M,Rg:Rg,col:col,rar:rar,t:t,doublon:!!doublon,lg:lg,leger:leger,t0:0,sc:new T.Scene(),cam:new T.PerspectiveCamera(32,1,.1,240),tex:[],vit:false,obs:{}};
+  S.ph=ps3Minutage(rar,doublon);S.ri=Math.max(0,PS3_ORDRE.indexOf(rar));
+  S.paliers=PS3_ORDRE.slice(0,S.ri+1).map(function(k){return new T.Color(PS_RARE[k].c)});
+  S.noms=PS3_ORDRE.slice(0,S.ri+1).map(function(k){return PS_RARE[k].nom.toUpperCase()});
+  S.vue=new T.Color(1,1,1);S.blanc=new T.Color(1,1,1);S.mono={value:1};
+  var sc=S.sc;sc.background=new T.Color(0);sc.fog=new T.FogExp2(0,.03);
+  if(PS3.env)sc.environment=PS3.env;
+  var lueur=ps3Lueur();S.tex.push(lueur);
+  var mat=function(o){return new T.MeshStandardMaterial(o)};
+  var add=function(o){o.transparent=true;o.depthWrite=false;o.blending=T.AdditiveBlending;o.toneMapped=false;return o};
+  var vs='varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
+  // Le coffre (ps3Coffre : le même pour l'ouverture, la vitrine et les portraits), en noir et blanc jusqu'à F, sauf son métal.
+  var K=ps3Coffre(T,M,col);
+  S.filet=K.filet;S.cof=K.cof;S.fond=K.fond;S.fuite=K.fuite;S.piv=K.piv;sc.add(K.cof);
+  ps3MonoPatch(K.cof,S.mono);
+  // Le socle : la pierre noire, le labyrinthe gravé dessus, la grecque sur la tranche ; son dessus à y = 0 (le coffre s'y pose).
+  var SO=PS3_SOCLE, X=ps3TexSocle(lg?512:1024);
+  var pierre=mat({color:0xffffff,map:X.tranche,bumpMap:X.trancheR,bumpScale:.014,roughness:.46,metalness:.2,envMapIntensity:.32});
+  var dessus=mat({color:0xffffff,map:X.haut,bumpMap:X.relief,bumpScale:.022,roughness:.3,metalness:.28,envMapIntensity:.34});
+  var socle=new T.Mesh(new T.CylinderGeometry(SO.R,SO.R*1.015,SO.H,leger?80:128,1,false),[pierre,dessus,mat({color:0x050506,roughness:.9})]);
+  socle.position.y=-SO.H/2;sc.add(socle);
+  var sol=new T.Mesh(new T.CircleGeometry(80,64),new T.MeshBasicMaterial({color:0x000000}));
+  sol.rotation.x=-Math.PI/2;sol.position.y=-SO.H;sc.add(sol);
+  // la lumière qui parcourt les sillons du labyrinthe (l'onde de l'impact, la couleur de la rareté)
+  S.lab=new T.Mesh(new T.CircleGeometry(SO.R*.99,leger?80:128),new T.ShaderMaterial(add({uniforms:{m:{value:X.masque},c:{value:new T.Color(1,1,1)},k:{value:1},o:{value:-1},b:{value:0},R:{value:SO.R}},
+    vertexShader:'uniform float R;varying vec2 vU;void main(){vec4 w=modelMatrix*vec4(position,1.);vU=vec2(.5+.5*w.z/R,.5+.5*w.x/R);gl_Position=projectionMatrix*viewMatrix*w;}',
+    fragmentShader:'uniform sampler2D m;uniform vec3 c;uniform float k,o,b;varying vec2 vU;void main(){float a=texture2D(m,vU).r;float r=length(vU-.5)*2.;'
+      +'float w=o<0.?0.:exp(-pow((r-o)*6.5,2.))*1.6;float al=a*(w+b)*k;gl_FragColor=vec4(c*al,al);}'})));
+  S.lab.rotation.x=-Math.PI/2;S.lab.position.y=.006;sc.add(S.lab);
+  // la couronne de petites lumières sur le bord, comme un cadran de marché (un repère plus fort toutes les six)
+  var nL=leger?64:96, gL=new T.BufferGeometry(), PL=new Float32Array(nL*3), AL=new Float32Array(nL);
+  for(var i=0;i<nL;i++){var a=i/nL*Math.PI*2;PL[i*3]=Math.sin(a)*(SO.R-.075);PL[i*3+1]=.02;PL[i*3+2]=Math.cos(a)*(SO.R-.075);AL[i]=i}
+  gL.setAttribute('position',new T.BufferAttribute(PL,3));gL.setAttribute('ai',new T.BufferAttribute(AL,1));
+  S.cour=new T.Points(gL,new T.ShaderMaterial(add({uniforms:{c:{value:new T.Color(1,1,1)},k:{value:0},on:{value:0},tete:{value:-9},n:{value:nL},px:{value:400}},
+    vertexShader:'attribute float ai;uniform float on,tete,n,px;varying float vB;void main(){float a=ai/n*6.2831853;float d=abs(mod(a+3.14159265,6.2831853)-3.14159265);'
+      +'float maj=mod(ai,6.)<.5?1.:.5;float sw=smoothstep(on*3.3-.14,on*3.3,d);float dt=abs(mod(a-tete+3.14159265,6.2831853)-3.14159265);'
+      +'vB=maj*(1.-sw)+exp(-dt*dt*70.)*1.8;vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=(maj>.9?1.3:1.)*.25*px/max(.1,-mv.z);gl_Position=projectionMatrix*mv;}',
+    fragmentShader:'uniform vec3 c;uniform float k;varying float vB;void main(){float d=length(gl_PointCoord-.5);float a=smoothstep(.5,.08,d);a*=a*vB*k;gl_FragColor=vec4(mix(c,vec3(1.),.3)*a,a);}'})));
+  S.cour.frustumCulled=false;sc.add(S.cour);
+  // l'ombre de contact (elle suit la chute) et la lueur de la rareté sur le socle
+  S.omb=new T.Mesh(new T.PlaneGeometry(3.8,2.9),new T.MeshBasicMaterial({map:lueur,color:0x000000,transparent:true,opacity:.85,depthWrite:false}));
+  S.omb.rotation.x=-Math.PI/2;S.omb.position.y=.012;sc.add(S.omb);
+  S.halo=new T.Mesh(new T.PlaneGeometry(6.4,6.4),new T.MeshBasicMaterial(add({map:lueur,color:col.clone(),opacity:0})));
+  S.halo.rotation.x=-Math.PI/2;S.halo.position.y=.014;sc.add(S.halo);
+  // Les lumières (toutes posées d'emblée) : le ciel bas, la clé, le contre-jour, l'appoint, le dedans du coffre, le faisceau, la sphère.
+  S.hemi=new T.HemisphereLight(0x9fb0ff,0x000000,.1);sc.add(S.hemi);
+  S.cle=new T.SpotLight(0xfff3e0,0,30,.26,.85,1.4);S.cle.position.set(3.2,8.5,6);S.cle.target.position.set(0,.7,0);sc.add(S.cle);sc.add(S.cle.target);
+  S.contre=new T.SpotLight(0xffffff,0,26,.32,.9,1.2);S.contre.position.set(-3.5,5.5,-6);S.contre.target.position.set(0,1,0);sc.add(S.contre);sc.add(S.contre.target);
+  S.face=new T.PointLight(0xffe7c7,0,7,2);S.face.position.set(0,1.6,4.2);sc.add(S.face);
+  S.dedans=new T.PointLight(0xffffff,0,9,2);S.dedans.position.set(0,1.5,.1);sc.add(S.dedans);
+  S.lFx=new T.SpotLight(0xffffff,0,60,.27,.6,1);S.lFx.position.set(0,12,0);S.lFx.target.position.set(0,0,0);sc.add(S.lFx);sc.add(S.lFx.target);
+  S.lSph=new T.PointLight(col.clone(),0,10,2);sc.add(S.lSph);
+  // A. Le faisceau : un cône de lumière depuis l'oculus (plus dense au milieu, il ruisselle), sa flaque sur le socle, la brume
+  // éclairée derrière lui, l'oculus lui-même. Sa hauteur est posée par ps3Cadrer (juste au-dessus de l'image).
+  var gF=new T.CylinderGeometry(.55,1.95,1,48,1,true);gF.translate(0,-.5,0);
+  S.fx=new T.Mesh(gF,new T.ShaderMaterial(add({uniforms:{k:{value:0},rev:{value:0},t:{value:0}},side:T.DoubleSide,
+    vertexShader:'varying vec2 vU;varying float vF;void main(){vU=uv;vec4 mv=modelViewMatrix*vec4(position,1.);vec3 n=normalize(normalMatrix*normal);vF=abs(dot(n,normalize(-mv.xyz)));gl_Position=projectionMatrix*mv;}',
+    fragmentShader:'uniform float k,rev,t;varying vec2 vU;varying float vF;void main(){float h=vU.y;float a=pow(vF,1.8)*(.28+.72*h)*k;'
+      +'a*=.84+.16*sin(vU.x*62.83+t*.7)*sin(vU.x*25.13-t*.45);a*=smoothstep(1.-rev-.07,1.-rev+.01,h);gl_FragColor=vec4(vec3(a),a);}'})));
+  sc.add(S.fx);
+  S.flaque=new T.Mesh(new T.PlaneGeometry(5,5),new T.MeshBasicMaterial(add({map:lueur,color:0xffffff,opacity:0})));
+  S.flaque.rotation.x=-Math.PI/2;S.flaque.position.y=.016;sc.add(S.flaque);
+  S.brume=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial(add({map:lueur,color:0xffffff,opacity:0,fog:false})));S.brume.position.z=-3.6;sc.add(S.brume);
+  S.ocu=new T.Mesh(new T.CircleGeometry(.66,48),new T.MeshBasicMaterial({color:0x000000,toneMapped:false,fog:false,side:T.DoubleSide}));S.ocu.rotation.x=Math.PI/2;sc.add(S.ocu);
+  S.ocuH=new T.Sprite(new T.SpriteMaterial(add({map:lueur,color:0xffffff,opacity:0,fog:false})));sc.add(S.ocuH);
+  // la brume dans le faisceau : des grains qui flottent et descendent lentement dans la lumière
+  var ra=ps3Alea(5);S.mouches=ps3Grains(sc,leger?22:44,new T.Color(1,1,1));S.mouches.G.forEach(function(g){g.h=ra();g.a=ra()*Math.PI*2;g.r=Math.sqrt(ra())*.92;g.sz=.03+ra()*.05});
+  // B. Les éclats de pierre (instanciés, d'un hasard fixe) et la poussière de l'impact.
+  var rr=ps3Alea(17+S.ri*31), nE=leger?14:36, gE=new T.IcosahedronGeometry(1,0);gE.scale(1,.62,.86);
+  var mE=mat({color:0x2c2c30,roughness:.5,metalness:.12,flatShading:true,envMapIntensity:.7});
+  S.eclats={m:new T.InstancedMesh(gE,mE,nE),L:[],part:false,o:new T.Object3D()};S.eclats.m.frustumCulled=false;sc.add(S.eclats.m);
+  for(var e=0;e<nE;e++)S.eclats.L.push({p:new T.Vector3(),v:new T.Vector3(),w:new T.Vector3(rr()*16-8,rr()*12-6,rr()*16-8),r:new T.Euler(rr()*6,rr()*6,rr()*6),
+    s:new T.Vector3(.05+rr()*.11,.04+rr()*.08,.05+rr()*.1),a:rr()*Math.PI*2,r0:1.05+rr()*.55,vr:1.4+rr()*3.6,vy:2.4+rr()*4.6,pose:false});
+  ps3MonoPatch(S.eclats.m,S.mono);
+  S.pous=ps3Grains(sc,leger?32:48,new T.Color(0x8e8e93));
+  // C. Les ondes : des anneaux de grecque gravée qui s'élargissent derrière le coffre, dans le plan vertical.
+  S.anneaux=[];var mt=ps3TexMeandre();
+  for(var q=0;q<Rg.ann;q++){
+    var an=new T.Mesh(new T.PlaneGeometry(1,1),new T.ShaderMaterial(add({uniforms:{m:{value:mt},k:{value:0},r:{value:.2},lw:{value:.04},n:{value:34},c:{value:new T.Color(1,1,1)}},vertexShader:vs,
+      fragmentShader:'uniform sampler2D m;uniform vec3 c;uniform float k,r,lw,n;varying vec2 vU;void main(){vec2 p=(vU-.5)*2.;float d=length(p);float b=(d-(r-lw*.5))/lw;'
+        +'if(b<-.9||b>1.9)discard;float an=atan(p.y,p.x)/6.2831853+.5;float m1=texture2D(m,vec2(an*n,1.-clamp(b,0.,1.))).a*step(0.,b)*step(b,1.);'
+        +'float fil=exp(-pow((b+.12)*11.,2.))+exp(-pow((b-1.12)*11.,2.));float gl=exp(-pow((b-.5)*1.4,2.))*.16;'
+        +'float a=(m1*.95+fil*.75+gl)*k;gl_FragColor=vec4(c*a,a);}'})));
+    an.position.set(0,.78,-1.3);an.scale.setScalar(16);an.visible=false;sc.add(an);S.anneaux.push(an)}
+  // D. Le disque d'Hélios : un grand disque de lumière (le bord assombri, de fins cercles gravés, sa couronne) qui traverse l'écran.
+  S.hel=new T.Mesh(new T.PlaneGeometry(1,1),new T.ShaderMaterial(add({uniforms:{k:{value:0},c:{value:new T.Color(1,1,1)}},vertexShader:vs,
+    fragmentShader:'uniform float k;uniform vec3 c;varying vec2 vU;void main(){vec2 p=(vU-.5)*2.;float d=length(p);'
+      +'float disc=smoothstep(.56,.548,d);float limb=mix(1.,.6,pow(clamp(d/.56,0.,1.),2.4));float gr=.95+.05*sin(d*130.);'
+      +'float cor=exp(-max(0.,d-.55)*7.5)*.34*smoothstep(1.,.9,d);float a=(disc*limb*gr*.95+cor*(1.-disc))*k;gl_FragColor=vec4(c*a,a);}'})));
+  S.hel.visible=false;sc.add(S.hel);
+  // E. Les stèles : trois dalles de pierre (corniche, fronton, socle) et leur image allumée, qui change en rythme.
+  var cS=lg?[120,160]:[240,320];
+  S.txCh=ps3Garde(S,ps3TexChandeliers(cS[0],cS[1],7));S.txCh2=ps3Garde(S,ps3TexChandeliers(cS[0],cS[1],23));S.txRu=ps3Garde(S,ps3TexRuban(cS[0],cS[1]));
+  var pS=mat({color:0x101013,roughness:.72,metalness:.08,envMapIntensity:.16});
+  var stele=function(w,h){var g=new T.Group(), B=function(x,y,z){return new T.Mesh(new T.BoxGeometry(x,y,z),pS)};
+    g.add(B(w,h,.3));var co=B(w+.34,.22,.44);co.position.y=h/2+.11;g.add(co);var so=B(w+.3,.3,.44);so.position.y=-h/2-.15;g.add(so);
+    var sh=new T.Shape();sh.moveTo(-(w+.34)/2,0);sh.lineTo((w+.34)/2,0);sh.lineTo(0,.5);sh.closePath();
+    var fg=new T.ExtrudeGeometry(sh,{depth:.34,bevelEnabled:false});fg.translate(0,0,-.17);var fr=new T.Mesh(fg,pS);fr.position.y=h/2+.22;g.add(fr);
+    var pw=w-.44, ph=pw*4/3, pan=new T.Mesh(new T.PlaneGeometry(pw,ph),new T.MeshBasicMaterial({map:S.txCh,color:0x000000,toneMapped:false}));pan.position.set(0,-.04,.152);g.add(pan);
+    var lu=new T.Mesh(new T.PlaneGeometry(w*2.3,h*1.7),new T.MeshBasicMaterial(add({map:lueur,color:0x000000,fog:false})));lu.position.set(0,0,-.4);g.add(lu);
+    g.visible=false;sc.add(g);return {g:g,pan:pan,lu:lu}};
+  S.steles=Rg&&S.ph.E[1]>S.ph.E[0]?[stele(3.1,4.5),stele(2.6,3.8),stele(2.6,3.8)]:[];
+  // F. Le nom du coffre, en lettres de lumière gravées (Titan et au-dessus), qui s'écrit de gauche à droite.
+  if(S.ri>=2){var tn=ps3Garde(S,ps3TexNom((typeof PS_COFFRES!=='undefined'&&PS_COFFRES[t]||{}).nom||'',lg?512:1024));
+    S.nom=new T.Mesh(new T.PlaneGeometry(1,.5),new T.ShaderMaterial(add({uniforms:{m:{value:tn},k:{value:0},w:{value:0},c:{value:new T.Color(1,1,1)}},vertexShader:vs,
+      fragmentShader:'uniform sampler2D m;uniform vec3 c;uniform float k,w;varying vec2 vU;void main(){float x=texture2D(m,vU).a;float v=smoothstep(w,w-.05,vU.x);float b=exp(-pow((vU.x-w)*34.,2.));'
+        +'float a=x*(v+b*1.2)*k;gl_FragColor=vec4(c*a,a);}'})));
+    S.nom.visible=false;sc.add(S.nom)}
+  // G. La rareté : son nom empilé en colonne (des lignes de lumière) et répété en géant, flou ; Mortel : le mot seul.
+  S.motsT=S.noms.map(function(n){return ps3Garde(S,ps3TexMot(n,lg?256:512))});
+  S.geantsT=S.ri>=1?S.noms.map(function(n){return ps3Garde(S,ps3TexGeant(n,lg?512:1024))}):null;
+  S.nl=S.ri>=1?9:1;
+  S.colonne=new T.Mesh(new T.PlaneGeometry(1,1),new T.ShaderMaterial(add({uniforms:{m:{value:S.motsT[0]},k:{value:0},n:{value:S.nl},rev:{value:1},c:{value:new T.Color(1,1,1)}},vertexShader:vs,
+    fragmentShader:'uniform sampler2D m;uniform vec3 c;uniform float k,n,rev;varying vec2 vU;void main(){float y=vU.y*n;float li=floor(y);float x=texture2D(m,vec2(vU.x,fract(y))).a;'
+      +'float on=smoothstep(li-.3,li+.7,rev*n);float r=n>1.5?li/(n-1.):.4;float br=.42+.58*exp(-pow((r-.58)*2.,2.));float a=x*on*br*k;gl_FragColor=vec4(mix(c,vec3(1.),.12)*a,a);}'})));
+  S.colonne.visible=false;sc.add(S.colonne);
+  if(S.geantsT){S.geant=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial(add({map:S.geantsT[0],color:0x000000,fog:false})));S.geant.visible=false;sc.add(S.geant)}
+  // La sphère de lumière : une coquille (plus vive sur son bord, comme du verre) et un cœur, additifs ; sa lumière éclaire le coffre.
+  var sg=leger?28:48;
+  S.sph=new T.Group();S.sph.visible=false;sc.add(S.sph);
+  S.sphC=new T.Mesh(new T.SphereGeometry(1,sg,Math.round(sg*.66)),new T.ShaderMaterial(add({uniforms:{c:{value:col.clone()},k:{value:0},t:{value:0}},side:T.DoubleSide,
+    vertexShader:'varying vec3 vN,vV,vP;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);vP=position;gl_Position=projectionMatrix*mv;}',
+    fragmentShader:'uniform vec3 c;uniform float k,t;varying vec3 vN,vV,vP;void main(){float f=1.-abs(dot(vN,vV));float fr=pow(f,2.3);'
+      +'float ve=sin(vP.x*6.+t*1.4)*sin(vP.y*5.-t*1.1)*sin(vP.z*7.+t*.8);float a=(fr*1.25+.07+.05*ve)*k;gl_FragColor=vec4(mix(c,vec3(1.),fr*.18)*a,a);}'})));
+  S.sph.add(S.sphC);
+  S.sphN=new T.Sprite(new T.SpriteMaterial(add({map:lueur,color:col.clone(),opacity:1,fog:false})));S.sphN.scale.setScalar(2.5);S.sph.add(S.sphN);
+  // La pièce des Mint’or d'un doublon (la face frappée du « M » aux cornes, la tranche cannelée) et sa lueur.
+  if(doublon){var Pd=ps3PieceDelta();S.piece=Pd.g;Pd.tex.forEach(function(x){S.tex.push(x)});S.piece.visible=false;sc.add(S.piece);
+    S.pieceL=new T.Sprite(new T.SpriteMaterial(add({map:lueur,color:col.clone(),opacity:0,fog:false})));sc.add(S.pieceL)}
+  // La poussière de lumière : blanche vers la fente pendant l'attente, puis elle monte de la bouche du coffre.
+  S.mots=ps3Grains(sc,Math.round(Rg.mot*(leger?.55:1)),new T.Color(1,1,1));
+  return S;
+}
+
+/* ── Le cadrage : le coffre se pose au pied de la scène HTML ; la sphère flotte au centre de la carte ── */
 function ps3Cadrer(S){
   var T=THREE, r=PS3.ren, W=window.innerWidth, H=window.innerHeight;
   r.setSize(W,H,false);PS3.comp.setSize(W,H);
@@ -414,66 +694,123 @@ function ps3Cadrer(S){
   var R=sc?sc.getBoundingClientRect():{left:W/2-160,width:320,top:H/2-170,bottom:H/2+170};
   var px=Math.min(250,R.width*(W<600?.62:.8)), cx=R.left+R.width/2, cy=R.bottom-122;
   var tan=Math.tan(T.MathUtils.degToRad(S.cam.fov/2));
-  S.dist=2.5*H/(2*tan*px);S.cx=cx;S.cy=cy;S.W=W;S.H=H;
+  S.dist=2.5*H/(2*tan*px);S.cx=cx;S.cy=cy;S.W=W;S.H=H;S.tan=tan;S.asp=W/H;
   S.cam.aspect=W/H;S.cam.setViewOffset(W,H,W/2-cx,H/2-cy,W,H);S.cam.updateProjectionMatrix();
-  ps3Camera(S,0,1.06,0);
-  // La relique monte jusqu'au centre de la carte HTML (l'intersection du rayon de ce point avec le plan du coffre).
+  // La sphère flotte au centre de la carte HTML (le rayon de ce point, vu de la caméra posée, coupe le plan du coffre).
+  ps3Camera(S,0,1,.21,0,0);
   var O=ob?ob.getBoundingClientRect():{left:cx-100,width:200,top:R.top,height:176};
   var nd=new T.Vector2(((O.left+O.width/2)/W)*2-1,-((O.top+O.height/2)/H)*2+1), rc=new T.Raycaster();
   S.cam.updateMatrixWorld();rc.setFromCamera(nd,S.cam);
   var pt=new T.Vector3();if(rc.ray.intersectPlane(new T.Plane(new T.Vector3(0,0,1),0),pt)){S.relY=Math.max(2,Math.min(4.6,pt.y));S.relX=pt.x}else{S.relY=3;S.relX=0}
-  var pts=r.getPixelRatio()*H*.5;S.mots.o.material.uniforms.px.value=pts;S.pous.o.material.uniforms.px.value=pts;
+  S.sc.fog.density=.42/S.dist;
+  // ce qu'on voit à une profondeur z : la demi-largeur (le coffre est au milieu de l'écran, à peu près)
+  var hw=function(z){return (S.dist-z)*tan*S.asp}, hh=function(z){return (S.dist-z)*tan};
+  // A. La chute part juste au-dessus de l'image (la caméra large de A), l'oculus juste au-dessus d'elle.
+  var haut=.95+(cy/H)*2*hh(0)*1.62;S.yHaut=haut-.15;S.ocuY=haut-.35;
+  S.fx.scale.set(1,S.ocuY,1);S.fx.position.y=S.ocuY;S.lFx.position.set(0,S.ocuY,0);S.lFx.distance=S.ocuY+8;
+  S.ocu.visible=false;S.ocuH.position.y=S.ocuY;S.ocuH.scale.setScalar(5.2);
+  S.brume.scale.set(hw(-3.6)*3,S.ocuY*1.5,1);S.brume.position.y=S.ocuY*.42;
+  // D. Hélios traverse l'écran derrière le coffre ; E. les stèles derrière lui (rapprochées sur un écran étroit).
+  var zH=-4.8, rH=Math.min(2.5,hw(zH)*.46);S.hel.scale.setScalar(rH*2/.56);S.hel.position.set(0,1.95,zH);S.helX0=-(hw(zH)+rH*1.4);S.helX1=-S.helX0;
+  if(S.steles.length){var zS=-6.4, xs=Math.min(4.7,hw(zS)*.66);
+    S.steles[0].g.position.set(0,2.5,zS);S.steles[1].g.position.set(-xs,2.15,zS+.7);S.steles[2].g.position.set(xs,2.15,zS+.7);
+    S.steles[1].g.rotation.y=.34;S.steles[2].g.rotation.y=-.34}
+  // F. le nom au-dessus du coffre (là où la carte paraîtra) ; G. la colonne de la rareté derrière lui, le mot géant en travers.
+  if(S.nom){var wn=Math.min(3.5,hw(-.3)*1.62);S.nom.scale.set(wn,wn,1);S.nom.position.set(S.relX,S.relY+.06,-.3)}
+  var wc=Math.min(3,hw(-1.2)*1.45), lh=wc*.25*.62;
+  if(S.nl>1){S.colonne.scale.set(wc,lh*S.nl,1);S.colonne.position.set(0,1.75+lh*S.nl/2,-2.3)}
+  else{S.colonne.scale.set(wc*.9,wc*.9*.25,1);S.colonne.position.set(S.relX,S.relY+1.15,-1.6)}
+  if(S.geant){var hg=Math.min(2.5,hh(-4.6)*.5);S.geant.userData.h=hg;S.geant.position.set(0,2.05,-4.6)}
+  // C. les anneaux s'élargissent jusqu'au bord de l'écran ; H. la sphère grossit jusqu'à couvrir l'écran (son bord au-delà des coins)
+  S.rAnn=Math.max(2.4,Math.min(5.6,Math.max(hw(-1.3),hh(-1.3)*.62)));
+  S.rMax=1.4*Math.hypot(hh(0),hw(0));
+  var pts=r.getPixelRatio()*H*.5;S.mots.o.material.uniforms.px.value=pts;S.pous.o.material.uniforms.px.value=pts;S.cour.material.uniforms.px.value=pts;S.mouches.o.material.uniforms.px.value=pts;
   PS3.bloom.resolution.set(W,H);
 }
-// La caméra tourne autour du coffre (az), s'approche (k : la distance relative) et tremble (sec).
-function ps3Camera(S,az,k,sec){
-  var d=S.dist*k, el=.21, cible=new THREE.Vector3(0,.95,0);
-  S.cam.position.set(Math.sin(az)*Math.cos(el)*d,cible.y+Math.sin(el)*d,Math.cos(az)*Math.cos(el)*d);
-  if(sec){S.cam.position.x+=(Math.random()-.5)*sec;S.cam.position.y+=(Math.random()-.5)*sec}
-  S.cam.lookAt(cible);
+// La caméra : elle regarde le coffre posé (le point visé reste au pied de la scène HTML), à la distance k, à la hauteur el, tournée
+// de az autour de lui ; sx, sy la secouent (un à-coup, sans la réorienter).
+function ps3Camera(S,az,k,el,sx,sy){
+  var d=S.dist*k, cy=.95;
+  S.cam.position.set(Math.sin(az)*Math.cos(el)*d,cy+Math.sin(el)*d,Math.cos(az)*Math.cos(el)*d);
+  S.cam.lookAt(0,cy,0);
+  if(sx||sy){S.cam.position.x+=sx;S.cam.position.y+=sy}
 }
+// Le parcours de la caméra : des clés [t, k, el, az] aux bornes des phases présentes, lissées entre elles. A : large et un peu haute
+// (le faisceau, la brume) ; B : coupe franche à l'impact, plus près et plus haut (le labyrinthe), puis elle se pose ; C : elle
+// s'approche ; E : elle recule (les stèles) ; F : elle revient ; H : elle entre dans la lumière.
+function ps3CamCles(S){
+  var P=S.ph, C=[], d=function(k){return P[k][1]>P[k][0]}, c=function(t,k,el,az){C.push([t,k,el,az])};
+  c(0,1.62,.32,-.04);c(P.B[0]-.001,1.34,.26,-.015);c(P.B[0],.97,.37,0);c(P.B[1],.95,.25,0);
+  if(d('C'))c(P.C[1],.9,.23,.05);if(d('D'))c(P.D[1],.93,.23,-.03);if(d('E'))c(P.E[1],1.1,.2,-.07);
+  c(P.F[1],1,.21,0);c(P.G[1],.98,.21,0);if(S.doublon)c(P.X[1],1,.21,0);else c(P.H[1],.9,.21,0);
+  C.sort(function(a,b){return a[0]-b[0]});return C;
+}
+function ps3CamA(S,t){var C=S.cles;if(t<=C[0][0])return C[0];
+  for(var i=0;i<C.length-1;i++){var a=C[i], b=C[i+1];if(t<b[0]){var f=ps3Lisse((t-a[0])/Math.max(1e-4,b[0]-a[0]));return [t,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f,a[3]+(b[3]-a[3])*f]}}
+  return C[C.length-1]}
 
 /* ── Jouer : le minutage, puis une image après l'autre ── */
 function ps3Jouer(ov,t,o,R,r){
   if(!PS3.pret||!ps3Webgl())return null;
   try{ps3Moteur()}catch(e){PS3.ko=true;return null}
   ps3Arreter();
-  var S;try{S=ps3Scene(t,o.r,r.doublon)}catch(e){console.error('pass 3d :',e);return null}
-  var Rg=S.Rg;
-  // Le minutage (s) : la chute, l'impact, l'attente, l'ouverture, la relique, la carte, le texte.
-  S.tImp=.55;S.tAnt=.85;S.tOuv=S.tAnt+Rg.att;S.tRev=S.tOuv+1.05;S.tTxt=S.tRev+.45;
-  // Les paliers de lumière de l'attente : de la plus petite rareté jusqu'à la sienne.
-  var i=PS3_ORDRE.indexOf(o.r);S.paliers=PS3_ORDRE.slice(0,Math.max(1,i+1)).map(function(k){return new THREE.Color(PS_RARE[k].c)});
-  S.vue=new THREE.Color();
+  var S;try{S=ps3Scene(t,o.r,r&&r.doublon)}catch(e){console.error('pass 3d :',e);return null}
+  // les battements de l'attente (C) : un anneau à chacun, de plus en plus rapprochés
+  var P=S.ph, nA=S.Rg.ann, dC=P.C[1]-P.C[0];S.batT=[];
+  for(var i=0;i<nA;i++)S.batT.push(P.C[0]+dC*(nA>1?.05+.78*Math.pow(i/(nA-1),.82):.2));
+  S.tImp=P.B[0];S.tRev=P.rev;S.tTxt=P.txt;S.tFin=P.fin;S.cles=ps3CamCles(S);
+  ps3Oeuvres(S);
   var cv=PS3.ren.domElement;ov.insertBefore(cv,ov.firstChild);
   PS3.rp.scene=S.sc;PS3.rp.camera=S.cam;PS3.S=S;
-  ps3Cadrer(S);
+  ps3Cadrer(S);ps3Image(S,0,0);
   S.t0=performance.now();S.prec=S.t0;
   var boucle=function(now){
     if(PS3.S!==S)return;
     PS3.raf=requestAnimationFrame(boucle);
-    if(window.innerWidth!==S.W||window.innerHeight!==S.H)ps3Cadrer(S);
+    var taille=window.innerWidth!==S.W||window.innerHeight!==S.H;if(taille)ps3Cadrer(S);
     var dt=Math.min(.05,(now-S.prec)/1000);S.prec=now;
-    if(PS3.tFixe!=null){if(S.fixe!==PS3.tFixe){S.fixe=PS3.tFixe;S.tf=S.tf||0;if(S.tf>S.fixe)S.tf=0;while(S.tf<S.fixe){S.tf=Math.min(S.fixe,S.tf+1/60);ps3Image(S,S.tf,1/60)}}}
-    else ps3Image(S,(now-S.t0)/1000,dt);
-    PS3.comp.render(dt);
+    // le temps figé (les captures et les tests) : la scène rejouée de 0 à t par pas de 1/60 s, la page (CSS) calée au même instant
+    if(PS3.tFixe!=null){
+      if(S.fixe!==PS3.tFixe||taille){S.fixe=PS3.tFixe;S.tf=S.tf||0;if(S.tf>S.fixe){S.tf=0;ps3Remettre(S)}
+        while(S.tf<S.fixe){S.tf=Math.min(S.fixe,S.tf+1/60);ps3Image(S,S.tf,1/60)}
+        ps3CssCaler(ov,S.fixe,S);PS3.comp.render(1/60);S.rendu=S.fixe}
+      return}
+    // le temps figé relâché : la scène et la page repartent de l'instant où elles étaient
+    if(S.fixe!=null){S.t0=now-S.fixe*1000;S.fixe=null;S.tf=0;try{ov.getAnimations({subtree:true}).forEach(function(a){a.play()})}catch(e){}}
+    var te=(now-S.t0)/1000;
+    // la scène posée (la carte est là) : plus aucune image, sauf si la fenêtre change de taille
+    if(S.dort&&!taille)return;
+    ps3Image(S,te,dt);PS3.comp.render(dt);
+    if(te>S.tFin+.8)S.dort=true;
     // Le filet : une fois le coffre posé, l'image doit montrer quelque chose ; une image toute noire (un pilote qui ne dessine rien)
     // retire le canevas — la scène de la page reste, le résultat suit — et les ouvertures suivantes passent sans 3D.
-    if(!S.vu&&PS3.tFixe==null&&now-S.t0>900){S.vu=true;if(ps3Noir(PS3.ren)){PS3.ko=true;cancelAnimationFrame(PS3.raf);PS3.raf=0;if(cv.parentNode)cv.parentNode.removeChild(cv)}}
+    if(!S.vu&&now-S.t0>900){S.vu=true;if(ps3Noir(PS3.ren)){PS3.ko=true;cancelAnimationFrame(PS3.raf);PS3.raf=0;if(cv.parentNode)cv.parentNode.removeChild(cv)}}
   };
   PS3.raf=requestAnimationFrame(boucle);
-  return {rev:S.tRev,txt:S.tTxt};
+  return {rev:S.tRev,txt:S.tTxt,fin:S.tFin,dbl:S.doublon};
 }
-// Passer au résultat (un clic pendant la scène) : le coffre s'ouvre tout de suite, la carte suit.
+// Les animations CSS de la fenêtre calées sur le temps figé (la carte, le champ, le texte : comme la scène).
+function ps3CssCaler(ov,t,S){try{if(ov&&ov.getAnimations)ov.getAnimations({subtree:true}).forEach(function(a){a.pause();a.currentTime=t*1000})}catch(e){}
+  var pa=ov&&ov.querySelector('.ps-ouv-passer');if(pa&&S&&ov.classList.contains('p3d'))pa.hidden=t>=S.tTxt+.2}
+// Rejouer depuis 0 (le temps figé qui recule) : les éclats, la poussière et la lumière repartent de rien.
+function ps3Remettre(S){
+  S.eclats.part=false;S.eclats.cache=false;S.eclats.L.forEach(function(e){e.pose=false});
+  [S.pous,S.mots].forEach(function(D){D.G.forEach(function(g){g.etat=0;g.vie=0})});
+}
+// « Passer » (un clic, Entrée, Espace, la capsule) : tout de suite à la sphère (H, 0,3 s), puis la carte ; un doublon, à sa pièce.
 function ps3Passer(){
-  var S=PS3.S;if(!S||S.vit)return false;
-  var t=(performance.now()-S.t0)/1000;
-  // la carte paraît déjà : le clic ne fait rien (il ne ferme pas la fenêtre avant que le texte soit posé)
+  var S=PS3.S;if(!S)return false;
+  if(S.vit)return {rien:true};
+  var t=(performance.now()-S.t0)/1000, P=S.ph;
   if(t>=S.tRev)return t<S.tTxt+.8?{rien:true}:false;
-  S.vit=true;var cible=Math.max(t,S.tOuv-.02);S.t0-=(cible-t)*1000;
-  // la carte et le texte n'attendent plus que la relique (0,6 s)
-  S.tRev=cible+.6;S.tTxt=S.tRev+.3;
-  return {rev:.6,txt:.9};
+  var cible=S.doublon?P.X[0]:P.H[0];
+  if(t>=cible-.02)return {rien:true};
+  S.vit=true;S.saute=true;S.t0-=(cible-t)*1000;
+  if(S.doublon){P.rev=cible+PS3_PASSER}
+  else{P.H=[cible,cible+PS3_PASSER];P.I=[P.H[1],P.H[1]+.85];P.rev=P.H[1]}
+  P.txt=P.rev+.4;P.fin=Math.max(S.doublon?P.X[1]:P.I[1],P.txt+.42);
+  S.tRev=P.rev;S.tTxt=P.txt;S.tFin=P.fin;S.cles=ps3CamCles(S);
+  return {rev:PS3_PASSER,txt:PS3_PASSER+.4};
 }
 function ps3Arreter(){
   if(PS3.raf)cancelAnimationFrame(PS3.raf);PS3.raf=0;
@@ -486,84 +823,154 @@ function ps3Arreter(){
   var cv=PS3.ren&&PS3.ren.domElement;if(cv&&cv.parentNode)cv.parentNode.removeChild(cv);
 }
 
-/* ── Une image : tout ce qui bouge, à l'instant t (s) ── */
-function ps3Ease(x){return 1-Math.pow(1-Math.max(0,Math.min(1,x)),3)}
+/* ── Une image : tout ce qui bouge, à l'instant t (s) — presque tout est une fonction de t (rejouer, passer : la même image) ── */
 function ps3Image(S,t,dt){
-  var T=THREE, Rg=S.Rg, cof=S.cof, ouvert=t>=S.tOuv, u=t-S.tOuv;
-  // 1. La chute et l'impact (un petit rebond), puis le coffre se tasse et revient.
-  var y=0;
-  if(t<S.tImp){var f=t/S.tImp;y=4.6*(1-f*f)}
-  else if(t<S.tAnt){var b=(t-S.tImp)/(S.tAnt-S.tImp);y=.16*Math.sin(b*Math.PI)*(1-b)}
-  cof.position.y=y;
-  var sq=t>=S.tImp&&t<S.tImp+.18?1-.07*Math.sin((t-S.tImp)/.18*Math.PI):1;
-  if(ouvert&&u<.3)sq*=1-.05*Math.sin(u/.3*Math.PI);
+  var P=S.ph, Rg=S.Rg, cof=S.cof, dbl=S.doublon, O=S.obs;
+  var dA=P.A[1]-P.A[0], dC=P.C[1]-P.C[0], dD=P.D[1]-P.D[0], dE=P.E[1]-P.E[0], dF=P.F[1]-P.F[0], dG=P.G[1]-P.G[0];
+  var pC=ps3Av(S,'C',t), pH=ps3Av(S,'H',t), u=t-P.B[0];
+  S.phase=ps3PhaseDe(S,t);
+  // Les instants clés : le couvercle se décroche (D), il s'ouvre et la couleur paraît (F), la rareté monte puis l'impulsion (G).
+  var tPop=P.D[0]+.5*dD, tOuv=P.F[0]+.08*dF, tCoul=P.F[0]+.1*dF;
+  var np=S.paliers.length, dMont=dG*(np>1?.6:.3), tImpu=P.G[0]+dMont, fin3=dbl?P.X[0]+.3:P.I[1]+1;
+  // les battements de l'attente (C) : une impulsion qui retombe à chacun
+  var bat=0;for(var b=0;b<S.batT.length;b++){var db=t-S.batT[b];if(db>=0&&db<.6)bat=Math.max(bat,Math.exp(-db*9))}
+  // 1. La chute (A, un peu plus vite à chaque instant), l'impact (B : un petit rebond, le coffre se tasse).
+  var y=0, f=ps3Clamp((t-.05*dA)/(.95*dA));
+  if(t<P.B[0])y=S.yHaut*(1-f*f);
+  else if(u<.34){var bb=u/.34;y=.13*Math.sin(bb*Math.PI)*(1-bb)}
+  cof.position.y=y;O.y=y;
+  var sq=u>=0&&u<.17?1-.085*Math.sin(u/.17*Math.PI):1;
   cof.scale.set(1+(1-sq)*.6,sq,1+(1-sq)*.6);
-  var hs=Math.min(1,y/4.6);S.omb.scale.setScalar(1+hs*.8);S.omb.material.opacity=.85*(1-hs*.85);
-  // 2. L'attente : le coffre tremble de plus en plus, la lumière monte d'un palier à chaque battement.
-  var ant=t>=S.tAnt&&!ouvert?(t-S.tAnt)/Rg.att:ouvert?1:0;
-  var amp=!ouvert&&t>=S.tAnt?(.004+.028*ant*ant)*(1+PS3_ORDRE.indexOf(S.rar)*.12):0;
-  cof.rotation.z=amp?Math.sin(t*57)*amp:0;cof.rotation.x=amp?Math.sin(t*43+1)*amp*.5:0;
-  var np=S.paliers.length, pi=ouvert?np-1:Math.min(np-1,Math.floor(ant*np)), pf=ouvert?1:(ant*np)%1;
-  S.vue.copy(S.paliers[pi]);
-  var bat=!ouvert&&t>=S.tAnt?Math.exp(-pf*7):0;
-  var lum=t<S.tAnt?0:ouvert?Math.max(.6,2.6*Math.exp(-u*1.6)):(.25+1.5*ant)+bat*1.2;
-  S.filet.color.copy(S.vue).multiplyScalar(lum*1.4);
-  S.fuite.material.color.copy(S.vue).multiplyScalar(ouvert?0:lum*2.2);
-  // à chaque palier, le couvercle se soulève un instant (il veut s'ouvrir)
-  var leve=!ouvert&&t>=S.tAnt?.045*bat+.012*Math.sin(t*31)*ant:0;
-  // 3. L'ouverture : le couvercle saute (un ressort amorti), le dedans s'allume, la colonne monte.
-  var ang=0;
-  if(ouvert){var w=11, z=.32;ang=1.98*(1-Math.exp(-z*w*u)*Math.cos(w*Math.sqrt(1-z*z)*u))}
-  S.piv.rotation.x=-(ang+leve);
-  S.fond.material.color.copy(S.vue).multiplyScalar(ouvert?1.2+1.1*Math.exp(-u*2.5):lum*.3);
-  S.dedans.color.copy(S.vue);S.dedans.intensity=ouvert?2.5+6*Math.exp(-u*2.2):lum*.6;
-  S.contre.color.copy(S.vue);
-  var cp=ouvert?ps3Ease(u/.45):0, souffle=1+.08*Math.sin(t*2.4);
-  S.col.scale.y=Math.max(.001,cp);S.col.material.uniforms.k.value=cp*Rg.col*(.75+.9*Math.exp(-u*1.8))*souffle;S.col.material.uniforms.t.value=t;S.col.material.uniforms.c.value.copy(S.vue);
-  S.coeur.scale.y=Math.max(.001,ouvert?ps3Ease(u/.3):0);S.coeur.material.uniforms.k.value=(ouvert?1:0)*Rg.col*(.5+.8*Math.exp(-u*2.4));S.coeur.material.uniforms.t.value=t*1.4;S.coeur.material.uniforms.c.value.copy(S.vue);
-  S.rayons.rotation.y=t*.35;S.rayons.children.forEach(function(p,i){p.material.uniforms.k.value=ouvert?ps3Ease(u/.6)*(.28+.12*Math.sin(t*1.7+i))*(1+1.4*Math.exp(-u*2)):0;p.material.uniforms.c.value.copy(S.vue)});
-  S.runes.material.color.copy(S.vue);S.runes.rotation.z=t*.12;
-  S.runes.material.opacity=t<S.tAnt?0:ouvert?.28+.5*Math.exp(-u*2.2):(.08+.42*ant)*(1+.6*bat);
-  S.runes.scale.setScalar(ouvert?1+.06*ps3Ease(u/.6):1);
-  S.halo.material.color.copy(S.vue);S.halo.material.opacity=t<S.tAnt?0:ouvert?.3+.35*Math.exp(-u*1.5):.06+.2*ant;
-  // L'onde au sol, à l'impact (petite, grise) et à l'ouverture (deux anneaux à la couleur de la rareté).
-  S.ondes.forEach(function(o,i){
-    var d=ouvert?u-i*.16:-1;
-    if(d>=0&&d<1.3){var e=ps3Ease(d/1.3);o.scale.setScalar(1+e*(6+i*2));o.material.opacity=(1-e)*(.9-i*.3);o.material.color.copy(S.vue)}
-    else o.material.opacity=0;
-  });
-  // 4. Les grains : la poussière de l'impact, la lumière qui tourne vers la fente puis s'élève.
-  ps3Poussiere(S,t,dt);ps3Lumiere(S,t,dt,ouvert,u);
-  // 5. La relique : elle sort, monte en tournant jusqu'à la carte, puis éclate (la carte HTML prend sa place).
-  var rel=S.rel;
-  if(ouvert&&t<S.tRev+.3){
-    var a=ps3Ease((u-.12)/(S.tRev-S.tOuv-.12));
-    rel.position.set(S.relX*a,1+(S.relY-1)*a,0);
-    rel.rotation.y+=dt*(1.5+11*(1-a));rel.rotation.x=.25*Math.sin(t*2);
-    var fin=t>S.tRev?(t-S.tRev)/.3:0;
-    rel.scale.setScalar(Math.max(.01,(.2+.8*a)*(1+fin*.9)));
-    rel.material.opacity=u<.12?0:Math.max(0,1-fin);rel.material.emissiveIntensity=1.1+3*fin;
-    S.aura.material.opacity=(u<.12?0:.9*(1-fin))+fin*.6*(1-fin)*4;
-  }else{rel.material.opacity=0;S.aura.material.opacity=0}
-  // 6. Les pièces des Mint’or d'un doublon : elles jaillissent, tournent, retombent et rebondissent.
-  if(S.pieces)S.pieces.forEach(function(c){
-    c.m.visible=ouvert;if(!ouvert||c.pose)return;
-    c.v.y-=9.8*dt;c.p.addScaledVector(c.v,dt);
-    c.m.rotation.x+=c.w.x*dt;c.m.rotation.y+=c.w.y*dt;c.m.rotation.z+=c.w.z*dt;
-    if(c.p.y<.02){c.p.y=.02;if(Math.abs(c.v.y)<1.1){c.pose=true;c.m.rotation.set(0,c.m.rotation.y,0)}else{c.v.y*=-.36;c.v.x*=.6;c.v.z*=.6;c.w.multiplyScalar(.5)}}
-    c.m.position.copy(c.p);
-  });
-  // 7. La caméra (elle s'approche pendant l'attente, tremble à l'impact et à l'ouverture, tourne pour les grandes raretés)
-  //    et l'éclat (le bloom, l'exposition).
-  var sec=(t>=S.tImp&&t<S.tImp+.22?.09*(1-(t-S.tImp)/.22):0)+(ouvert&&u<.35?.16*(1-u/.35):0)+(!ouvert&&t>=S.tAnt?.012*ant*bat:0);
-  var k=1.06-.13*ps3Ease((t-S.tAnt)/Math.max(.1,Rg.att))+(ouvert?.06*ps3Ease(u/1.2):0);
-  var az=ouvert?Rg.orb*Math.sin(u*.42)*ps3Ease(u/1.5):0;
-  ps3Camera(S,az,k,sec);
-  PS3.bloom.strength=Rg.bl*(.32+.32*Math.min(1,lum/2.6))+(ouvert?.95*Math.exp(-u*4.5):0);
-  PS3.ren.toneMappingExposure=1+(ouvert?.5*Math.exp(-u*5):0);
+  var hs=Math.min(1,y/Math.max(1,S.yHaut));S.omb.scale.setScalar(1+hs*.8);S.omb.material.opacity=.85*(1-hs*.85);
+  // il tremble de plus en plus (C), saute quand le couvercle se décroche (D), frémit (E) ; il se tourne vers nous en tombant
+  var amp=0;
+  if(t>=P.C[0]&&t<P.F[0]){if(t<P.C[1])amp=(.004+.03*pC*pC)*(1+S.ri*.1)+bat*.02;else if(t<P.D[1])amp=.022+(t>=tPop?.03*Math.exp(-(t-tPop)*8):0);else amp=.01}
+  cof.rotation.y=t<P.B[0]?-.42*(1-ps3Ease(f)):0;
+  cof.rotation.z=amp?Math.sin(t*57)*amp:t<P.B[0]?.05*Math.sin(f*6)*(1-f):0;cof.rotation.x=amp?Math.sin(t*43+1)*amp*.5:0;
+  // 2. Le couvercle : il se soulève à chaque battement (C), se décroche et reste entrouvert (D, E), s'ouvre (F, un ressort amorti).
+  var lev=0;
+  if(u>=0&&u<.4)lev=.035*Math.exp(-u*9)*Math.abs(Math.sin(u*38));
+  if(t>=P.C[0]&&t<P.C[1])lev=.05*bat+.01*Math.sin(t*31)*pC;
+  if(dD>0&&t>=P.D[0]&&t<P.F[0]){if(t<tPop)lev=.015+.025*Math.abs(Math.sin(t*40))*(t-P.D[0])/Math.max(.05,tPop-P.D[0]);else{var up=t-tPop;lev=.1+.07*Math.exp(-up*8)*Math.cos(up*30)+(t>=P.E[0]?.012*Math.sin(t*9):0)}}
+  var ang=lev;
+  if(t>=tOuv){var uo=t-tOuv, w=10, z=.36, l0=dD>0?.1:0;ang=l0+(1.98-l0)*(1-Math.exp(-z*w*uo)*Math.cos(w*Math.sqrt(1-z*z)*uo))}
+  S.piv.rotation.x=-ang;O.couv=ang;
+  // 3. Le noir et blanc jusqu'à F (seul l'or du métal), puis la couleur ; la lumière blanche, puis celle de la rareté, palier après palier.
+  S.mono.value=t<tCoul?1:1-ps3Ease((t-tCoul)/Math.max(.18,.5*dF));O.sat=1-S.mono.value;
+  var pal=0;if(t>=P.G[0])pal=t>=tImpu?np-1:Math.min(np-1,Math.floor((t-P.G[0])/dMont*np));
+  S.pal=pal;O.pal=t>=P.G[0]?pal:-1;
+  var kc=t<tCoul?0:Math.min(1,(t-tCoul)/.22);S.vue.copy(S.blanc).lerp(S.paliers[pal],kc);
+  var tSw=t>=tImpu?tImpu:P.G[0]+pal*dMont/np, sw=t-tSw, pul=t>=P.G[0]?Math.exp(-sw*10)*.5:0, imp=t>=tImpu?Math.exp(-(t-tImpu)*5.5):0;
+  // la lumière qui fuit : blanche (C, D, E), le claquement quand le couvercle se décroche ; puis le dedans s'allume (F, G)
+  var lum=0, clq=dD>0&&t>=tPop?Math.exp(-(t-tPop)*11):0;
+  if(t>=P.C[0]&&t<P.D[0])lum=.18+.62*pC+bat*.8;
+  else if(t>=P.D[0]&&t<P.E[0])lum=.7+.8*clq;
+  else if(t>=P.E[0]&&t<P.F[0])lum=.75+.1*Math.sin(t*13);
+  var ouv=t>=tOuv, ue=t-tOuv, kin=ouv?(1.25+1.1*Math.exp(-ue*2.5)+pul+imp*1.4)*(1-.45*ps3Ease(pH)):0;
+  S.filet.color.copy(S.vue).multiplyScalar(ouv?kin*.7:lum*.9);
+  S.fuite.material.color.copy(S.vue).multiplyScalar(ouv?Math.max(0,1-ue*6)*lum*1.4:lum*1.4);
+  S.fond.material.color.copy(S.vue).multiplyScalar(ouv?kin:lum*.3);
+  S.dedans.color.copy(S.vue);S.dedans.intensity=ouv?2.4+5*Math.exp(-ue*2.2)+imp*3:lum*.6;
+  S.contre.color.copy(S.vue);S.contre.intensity=u<0?.15:t<tCoul?1.4:2.5+imp*1.5;
+  // 4. Le faisceau, la brume, l'oculus ; la lumière de la scène (la clé s'allume à l'impact) ; tout s'éteint au retour au noir (F).
+  var kf=t<P.B[0]?ps3Ease(t/.16):t<P.C[0]?1:t<P.D[0]?.78:t<P.E[0]?.58:t<P.F[0]?.44:.44-.32*ps3Ease((t-P.F[0])/Math.max(.1,.5*dF));
+  if(t>=P.G[0])kf=.1*(1-pH);
+  S.fx.material.uniforms.k.value=kf*.5;S.fx.material.uniforms.rev.value=ps3Ease(t/.2);S.fx.material.uniforms.t.value=t;
+  S.lFx.intensity=kf*4.4;S.flaque.material.opacity=kf*.5;S.flaque.scale.setScalar(1+(1-kf)*.2);
+  S.brume.material.opacity=(t<P.B[0]?.12:.07*Math.max(0,1-u/Math.max(.2,P.B[1]-P.B[0])))*Math.min(1,t/.18);
+  S.ocu.material.color.setScalar(kf*2.6);S.ocuH.material.opacity=kf*.85;O.kf=kf;
+  var Mo=S.mouches, kb=t<P.B[0]?Math.min(1,t/.25):Math.max(0,1-u/.8);
+  for(var mi=0;mi<Mo.n;mi++){var g=Mo.G[mi], hy=((g.h-t*.045)%1+1)%1, yy=hy*S.ocuY, rc=(.55+1.4*(1-hy))*g.r, aa=g.a+t*.25;
+    Mo.P[mi*3]=Math.cos(aa)*rc;Mo.P[mi*3+1]=yy;Mo.P[mi*3+2]=Math.sin(aa)*rc;Mo.Z[mi]=g.sz;Mo.A[mi]=kb*.55*Math.sin(hy*Math.PI)}
+  Mo.g.attributes.position.needsUpdate=true;Mo.g.attributes.al.needsUpdate=true;Mo.g.attributes.sz.needsUpdate=true;
+  S.cle.intensity=u<0?.35:t<P.F[0]?2.1:2.4;S.face.intensity=u<0?.1:.38;
+  // 5. Le socle : l'onde de l'impact parcourt le labyrinthe (blanche), puis ses sillons gardent la couleur de la rareté ; la couronne
+  //    de lumières s'allume à l'impact, un repère court tout autour pendant l'attente, puis la couleur.
+  var U=S.lab.material.uniforms, oi=u>=0&&u<.9&&!S.saute?u/.9*1.18:-1, o2=t>=tImpu&&t<tImpu+.9?(t-tImpu)/.9*1.18:-1;
+  U.o.value=o2>=0?o2:oi;U.c.value.copy(o2>=0||t>=tCoul?S.vue:S.blanc);
+  U.b.value=(t>=P.C[0]&&t<P.F[0]?.05+.12*bat:0)+(t>=tCoul?(.14+.06*Math.sin(t*3)+pul*.3)*(1-pH):0);
+  var Uc=S.cour.material.uniforms;Uc.on.value=u<0?0:ps3Ease(u/.5);Uc.tete.value=t>=P.C[0]&&t<P.F[0]?(t-P.C[0])*7.5:-9;
+  Uc.c.value.copy(t>=tCoul?S.vue:S.blanc);Uc.k.value=u<0?0:(t<P.F[0]?1:.8+imp*.6)*(1-pH);
+  S.halo.material.color.copy(S.vue);S.halo.material.opacity=t>=tCoul?(.22+.18*Math.exp(-ue*2)+imp*.3)*(1-pH):0;
+  // 6. Les éclats, la poussière, la poussière de lumière.
+  ps3Eclats(S,t,dt);ps3Poussiere(S,t,dt);ps3Lumiere(S,t,dt,tOuv,fin3);
+  // 7. C. Les anneaux de grecque, à chaque battement : ils s'élargissent et s'éteignent.
+  var mxA=0;S.anneaux.forEach(function(a,i){var ua=t-S.batT[i], L=1.15;
+    if(ua<0||ua>L||S.saute&&t>=P.F[0]){a.visible=false;return}a.visible=true;var e=ps3Ease(ua/L), Ua=a.material.uniforms;
+    Ua.r.value=(1.15+S.rAnn*e)/8;Ua.lw.value=(.26+.1*e)/8;Ua.k.value=Math.min(1,ua/.07)*Math.pow(1-ua/L,1.4)*(.85+.04*S.ri);mxA=Math.max(mxA,Ua.k.value)});
+  O.ann=mxA;
+  // 8. D. Hélios traverse l'écran (à vitesse presque égale, un peu plus lent aux bords).
+  if(dD>0&&t>=P.D[0]&&t<P.D[1]){var hd=(t-P.D[0])/dD, eh=hd*.65+ps3Lisse(hd)*.35;S.hel.visible=true;S.hel.position.x=S.helX0+(S.helX1-S.helX0)*eh;
+    S.hel.material.uniforms.k.value=Math.min(1,hd*7)*Math.min(1,(1-hd)*7)*1.2;O.hel=S.hel.material.uniforms.k.value}else{S.hel.visible=false;O.hel=0}
+  // 9. E. Les stèles s'allument (en vacillant, l'une après l'autre), changent d'image en rythme, puis s'éteignent (retour au noir).
+  var mxS=0;
+  if(S.steles.length){var ue2=t-P.E[0], nb=Math.max(3,Math.round(dE/.21)), bt=dE/nb;
+    S.steles.forEach(function(s,i){var on=ue2-i*.07;if(ue2<0||on<0||t>=P.F[0]+.18){s.g.visible=false;return}s.g.visible=true;
+      var vac=on<.04?.55:on<.07?.12:on<.11?.85:1, off=t>P.F[0]?Math.max(0,1-(t-P.F[0])/.16):1, k=vac*off, bi=Math.floor(Math.min(ue2,dE-.001)/bt);
+      var tx=ps3SteleTex(S,bi+i*2);if(s.pan.material.map!==tx)s.pan.material.map=tx;
+      var fl=Math.exp(-((ue2%bt))*13)*.4;s.pan.material.color.setScalar(k*(1.05+fl));s.lu.material.color.setRGB(k*.3,k*.25,k*.16);mxS=Math.max(mxS,k)})}
+  O.ste=mxS;
+  // 10. F. Le nom s'écrit en lumière (Titan et au-dessus), puis s'efface quand la rareté arrive.
+  if(S.nom){var tn0=P.F[0]+.06*dF, tn1=P.F[0]+.66*dF, out=t>P.G[0]?1-ps3Clamp((t-P.G[0])/(.3*dG)):1;
+    if(t>=tn0&&out>0&&!(S.saute&&t>=P.G[1])){S.nom.visible=true;var wn=ps3Ease((t-tn0)/(tn1-tn0));S.nom.material.uniforms.w.value=wn*1.1;S.nom.material.uniforms.k.value=out*.9;O.nom=wn*out}
+    else{S.nom.visible=false;O.nom=0}}else O.nom=0;
+  // 11. G. La rareté : la colonne et le mot géant, au palier du moment (les lignes s'allument du bas vers le haut à chaque palier) ;
+  //     l'impulsion à la rareté tirée ; ils s'effacent quand la sphère grossit (H) ou se condense (doublon).
+  var kG=0;
+  if(t>=P.G[0]&&t<fin3){var fade=(dbl?1-ps3Clamp((t-P.X[0])/.25):1-ps3Ease(pH*1.3))*Math.min(1,(t-P.G[0])/.08);
+    kG=fade*(1+imp*.5+pul*.35);
+    var Ucol=S.colonne.material.uniforms;S.colonne.visible=kG>0;Ucol.m.value=S.motsT[pal];Ucol.rev.value=S.nl>1?ps3Clamp(sw/.14):1;Ucol.c.value.copy(S.paliers[pal]);Ucol.k.value=kG*.78;
+    if(S.geant){var gt=S.geantsT[pal], hg=S.geant.userData.h||2.2;S.geant.visible=kG>0;S.geant.material.map=gt;S.geant.scale.set(hg*(gt.ps3r||4),hg,1);
+      S.geant.material.color.copy(S.paliers[pal]).multiplyScalar(fade*(.26+imp*.24+pul*.12))}}
+  else{S.colonne.visible=false;if(S.geant)S.geant.visible=false}
+  O.col=kG;
+  // 12. La sphère : elle sort du coffre à l'impulsion, monte jusqu'au centre de la carte et flotte ; H : elle grossit jusqu'à
+  //     remplir l'écran ; un doublon : elle se condense (0,3 s) en une pièce.
+  var tS0=tImpu-.04;
+  if(t>=tS0&&t<fin3){var us=t-tS0, dS=Math.max(.2,P.G[1]-tS0), e=ps3Ease(us/dS), Rs=Rg.sph*(.3+.7*ps3Ease(us/(.55*dS)));
+    var ys=1+(S.relY-1)*e+.05*Math.sin(t*3.2)*e, xs=S.relX*e, ks=1+imp*.6;
+    if(!dbl&&t>=P.H[0]){var hp=ps3Av(S,'H',t);Rs=Rg.sph+(S.rMax-Rg.sph)*Math.pow(hp,2.1);ks=(1.1+.5*Math.sin(hp*Math.PI))*(1-.22*hp)}
+    if(dbl&&t>=P.X[0]){var xc=ps3Clamp((t-P.X[0])/.3);Rs*=Math.max(.01,1-ps3Lisse(xc));ks=1+2.5*Math.sin(xc*Math.PI)}
+    S.sph.visible=true;S.sph.position.set(xs,ys,0);S.sph.scale.setScalar(Rs);
+    S.sphC.material.uniforms.k.value=.95*ks;S.sphC.material.uniforms.t.value=t;S.sphC.material.uniforms.c.value.copy(S.paliers[np-1]);
+    S.sphN.material.color.copy(S.paliers[np-1]).lerp(S.blanc,.24+(dbl?0:.36*pH)).multiplyScalar(1.05*ks);
+    S.lSph.position.copy(S.sph.position);S.lSph.color.copy(S.paliers[np-1]);S.lSph.intensity=2.4*ks*Math.min(1,us/.2);O.sph=Rs}
+  else{S.sph.visible=false;S.lSph.intensity=0;O.sph=0}
+  // 13. Le doublon : la pièce des Mint’or naît de l'éclat, tourne (trois tours, de plus en plus lents), descend et se pose debout
+  //     devant le coffre, sa face vers nous (un petit rebond).
+  if(S.piece){var ux=t-P.X[0];
+    if(ux>=.2){var a1=ps3Clamp((ux-.2)/.62), sp=.34*ps3Ressort(Math.min(1,(ux-.2)/.18)), ep=ps3Lisse(a1), yP=S.relY+(.36-S.relY)*ep, hop=0;
+      if(a1>=1){var ub=ux-.82;hop=.07*Math.abs(Math.sin(Math.min(1,ub/.22)*Math.PI))*Math.max(0,1-ub/.22)}
+      S.piece.visible=true;S.piece.position.set(S.relX*(1-ep),yP+hop,1.15*ep);S.piece.rotation.set(0,Math.PI*6*(1-Math.pow(1-a1,3)),0);S.piece.scale.setScalar(sp);
+      S.pieceL.position.copy(S.piece.position);S.pieceL.position.z-=.2;S.pieceL.scale.setScalar(2.2);S.pieceL.material.color.copy(S.paliers[np-1]);S.pieceL.material.opacity=.55-.25*a1;O.piece=sp}
+    else{S.piece.visible=false;S.pieceL.material.opacity=0;O.piece=0}}
+  // 14. La caméra et ses secousses (l'impact, le couvercle qui se décroche, l'impulsion, les battements) — sans hasard.
+  var c=ps3CamA(S,t), sec=(u>=0&&u<.32&&!S.saute?.2*(1-u/.32):0)+(clq*.12)+(t>=tImpu&&t<tImpu+.22?.07*(1-(t-tImpu)/.22):0)+bat*.02;
+  ps3Camera(S,c[3],c[1],c[2],sec*(Math.sin(t*97.3)+Math.sin(t*61.7+1.3))*.5,sec*(Math.sin(t*83.1+.7)+Math.sin(t*47.9+2.1))*.5);
+  // 15. L'éclat : le bloom et l'exposition, à chaque temps fort.
+  var bl=.36+kf*.12+(u>=0&&u<1&&!S.saute?1.1*Math.exp(-u*7):0)+.25*pC+bat*.3+clq*.35+(O.hel?.1:0)+(mxS?.1:0)+(O.nom?.2:0)+pul*.4+imp*1+(t>=P.H[0]&&!dbl?.5*Math.sin(Math.min(1,pH)*Math.PI)-.2*pH:0);
+  if(dbl&&t>=P.X[0])bl+=1.2*Math.exp(-Math.pow((t-P.X[0]-.26)*9,2));
+  PS3.bloom.strength=bl*Rg.bl;
+  PS3.ren.toneMappingExposure=1+(u>=0&&u<.6&&!S.saute?.35*Math.exp(-u*8):0)+clq*.12+imp*.25+(t>=P.H[0]&&!dbl?.18*Math.sin(Math.min(1,pH)*Math.PI):0);
+}
+// Les éclats de pierre : ils partent de la base du coffre à l'impact, volent, tournent, retombent sur le socle (ou au sol), rebondissent
+// et restent (un hasard fixe : la même gerbe quand on rejoue).
+function ps3Eclats(S,t,dt){
+  var E=S.eclats, u=t-S.tImp, o=E.o, L=E.L, n=L.length, R=PS3_SOCLE.R, i;
+  if(!E.part){
+    if(u>=0&&u<.3&&!S.saute){E.part=true;L.forEach(function(e){e.p.set(Math.sin(e.a)*e.r0,.06,Math.cos(e.a)*e.r0);e.v.set(Math.sin(e.a)*e.vr,e.vy,Math.cos(e.a)*e.vr);e.pose=false})}
+    else{if(!E.cache){for(i=0;i<n;i++){o.position.set(0,-60,0);o.scale.setScalar(.0001);o.updateMatrix();E.m.setMatrixAt(i,o.matrix)}E.m.instanceMatrix.needsUpdate=true;E.cache=true}S.obs.eclats=0;return}}
+  var mob=0;
+  for(i=0;i<n;i++){var e=L[i];
+    if(!e.pose){e.v.y-=13*dt;e.p.addScaledVector(e.v,dt);e.r.x+=e.w.x*dt;e.r.y+=e.w.y*dt;e.r.z+=e.w.z*dt;
+      var sol=(Math.hypot(e.p.x,e.p.z)<R?0:-PS3_SOCLE.H)+e.s.y*.55;
+      if(e.p.y<sol){e.p.y=sol;if(Math.abs(e.v.y)<1.3){e.pose=true;e.r.x*=.15;e.r.z*=.15}else{e.v.y*=-.3;e.v.x*=.55;e.v.z*=.55;e.w.multiplyScalar(.45)}}
+      mob++}
+    o.position.copy(e.p);o.rotation.copy(e.r);o.scale.copy(e.s);o.updateMatrix();E.m.setMatrixAt(i,o.matrix)}
+  E.m.instanceMatrix.needsUpdate=true;S.obs.eclats=mob;
 }
 function ps3Poussiere(S,t,dt){
-  var D=S.pous, part=t>=S.tImp&&t<S.tImp+1.2;
+  var D=S.pous, part=t>=S.tImp&&t<S.tImp+1.2&&!S.saute;
   for(var i=0;i<D.n;i++){
     var g=D.G[i];
     if(part&&g.etat===0){var a=i/D.n*Math.PI*2;g.p.set(Math.cos(a)*1.3,.05,Math.sin(a)*.95);g.v.set(Math.cos(a)*(1.8+Math.random()*1.6),.4+Math.random()*.6,Math.sin(a)*(1.4+Math.random()*1.2));g.vie=0;g.dur=.8+Math.random()*.5;g.etat=1}
@@ -573,25 +980,25 @@ function ps3Poussiere(S,t,dt){
   }
   D.g.attributes.position.needsUpdate=true;D.g.attributes.al.needsUpdate=true;D.g.attributes.sz.needsUpdate=true;
 }
-function ps3Lumiere(S,t,dt,ouvert,u){
-  var L=S.mots, fente=new THREE.Vector3(0,1.22+S.cof.position.y,0);
+// La poussière de lumière : pendant l'attente (C à E), des grains naissent autour du coffre et tournent en spirale vers la fente ;
+// le couvercle ouvert (F, G), tout jaillit de la bouche du coffre, puis une lumière continue monte ; plus rien quand la sphère grossit.
+function ps3Lumiere(S,t,dt,tOuv,fin3){
+  var L=S.mots, P=S.ph, att=t>=P.C[0]&&t<tOuv, ouvert=t>=tOuv&&t<Math.min(fin3,S.doublon?P.X[0]+.3:P.H[0]+.15), u=t-tOuv, fente=new THREE.Vector3(0,1.22+S.cof.position.y,0);
   for(var i=0;i<L.n;i++){
     var g=L.G[i];
-    if(!ouvert){
-      // l'attente : des grains naissent autour du coffre et tournent en spirale vers la fente
-      if(t<S.tAnt){L.A[i]=0;continue}
+    if(!att&&!ouvert){L.A[i]=0;g.etat=g.etat===1?0:g.etat;continue}
+    if(att){
       if(g.etat!==1){var a=Math.random()*Math.PI*2, rr=2.6+Math.random()*2.2;g.p.set(Math.cos(a)*rr,.3+Math.random()*2.6,Math.sin(a)*rr*.8);g.vie=0;g.dur=1+Math.random()*1.2;g.etat=1}
       g.vie+=dt;var dx=fente.x-g.p.x, dz=fente.z-g.p.z;
       g.p.x+=(dx*1.6-dz*1.9)*dt;g.p.z+=(dz*1.6+dx*1.9)*dt;g.p.y+=(fente.y-g.p.y)*1.4*dt;
-      var d=Math.hypot(dx,dz);L.A[i]=Math.min(1,g.vie*2)*.7;if(d<.35||g.vie>g.dur)g.etat=0;
+      var d=Math.hypot(dx,dz);L.A[i]=Math.min(1,g.vie*2)*.55;if(d<.35||g.vie>g.dur)g.etat=0;
     }else{
-      // l'ouverture : tout jaillit de la bouche du coffre, puis une lumière continue monte dans la colonne
       if(g.etat!==2&&g.etat!==3){var a2=Math.random()*Math.PI*2, f=Math.random();g.p.set(Math.cos(a2)*.6*f,1.25,Math.sin(a2)*.45*f);
         var sp=u<.2?1:0;g.v.set(Math.cos(a2)*(sp?2+Math.random()*3:.3),sp?3+Math.random()*6:.6+Math.random()*1.4,Math.sin(a2)*(sp?2+Math.random()*3:.3));
-        g.vie=0;g.dur=sp?1.4+Math.random()*1.6:2+Math.random()*2.5;g.etat=sp?2:3;g.ph=Math.random()*6.28}
+        g.vie=0;g.dur=sp?1.2+Math.random()*1.4:1.6+Math.random()*2;g.etat=sp?2:3;g.ph=Math.random()*6.28}
       g.vie+=dt;
       if(g.etat===2){g.v.multiplyScalar(1-1.8*dt);g.v.y+=.6*dt}
-      var sw=.9*dt;var x=g.p.x, z=g.p.z;g.p.x=x*Math.cos(sw)-z*Math.sin(sw);g.p.z=x*Math.sin(sw)+z*Math.cos(sw);
+      var sw=.9*dt, x=g.p.x, z=g.p.z;g.p.x=x*Math.cos(sw)-z*Math.sin(sw);g.p.z=x*Math.sin(sw)+z*Math.cos(sw);
       g.p.addScaledVector(g.v,dt);
       var fv=g.vie/g.dur;L.A[i]=fv<1?Math.sin(Math.min(1,fv)*Math.PI)*(g.etat===2?1:.7):0;
       if(fv>=1)g.etat=0;

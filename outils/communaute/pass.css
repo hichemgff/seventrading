@@ -675,7 +675,7 @@ html.v2-calme #ps .ps-barre::before{transition:none}
   opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s;--jd-cs:dark;color-scheme:dark}
 .ps-ouv.on{opacity:1;visibility:visible;transition:opacity .3s}
 html.ps-ouv-on{overflow:hidden}
-.ps-ouv-b{display:flex;flex-direction:column;align-items:center;gap:16px;max-width:440px;text-align:center}
+.ps-ouv-b{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:16px;max-width:440px;text-align:center}
 .ps-ouv-sc{position:relative;width:320px;height:340px;max-width:calc(100vw - 40px)}
 .ps-ouv-lum{position:absolute;left:50%;top:-30px;width:340px;height:300px;margin-left:-170px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--rc) 50%,transparent) 0%,transparent 100%);opacity:.9}
 .ps-ouv-cof{position:absolute;left:50%;bottom:0;transform:translateX(-50%)}
@@ -687,7 +687,7 @@ html.ps-ouv-on{overflow:hidden}
 .ps-ouv-dos,.ps-ouv-face{position:absolute;inset:0;display:grid;place-items:center;border-radius:28px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .ps-ouv-dos{background:#1C1C1E;border:1px solid rgba(255,255,255,.12)}
 .ps-ouv-dos svg{width:58%;height:58%}
-.ps-ouv-face{background:rgba(28,28,30,.92);border:1px solid rgba(255,255,255,.12);transform:rotateY(180deg)}
+.ps-ouv-face{background:rgba(18,18,20,.9);border:1px solid color-mix(in srgb,var(--rc) 55%,transparent);transform:rotateY(180deg)}
 .ps-ouv-face .ps-ap{transform:scale(.9)}
 .ps-ouv-obj>span{transform-style:preserve-3d}
 .ps-ouv.on .ps-ouv-dos{transform:rotateY(-180deg)}
@@ -698,6 +698,40 @@ html.ps-ouv-on{overflow:hidden}
 .ps-ouv-t p b{color:#fff}
 .ps-ouv-a{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .ps-ouv-a .ps-b{min-height:44px;padding:0 20px;font-size:15px}
+/* Le champ (8 novembre 2026) : la couleur de la rareté qui part du centre de la carte et se fond dans le noir — jamais un aplat
+   (l'or du Divin reste une lumière) —, la rareté répétée en géant et floue derrière ; un doublon : le noir et une lueur douce. */
+.ps-ouv-champ{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;opacity:0;
+  background:radial-gradient(118% 74% at 50% var(--ch-y,40%),color-mix(in srgb,var(--rc) 56%,#000) 0%,color-mix(in srgb,var(--rc) 30%,#000) 24%,color-mix(in srgb,var(--rc) 12%,#000) 50%,#000 82%)}
+.ps-ouv-geant{position:absolute;left:50%;top:var(--ch-y,40%);transform:translate(-50%,-52%);white-space:nowrap;line-height:1;
+  font-weight:900;font-size:clamp(96px,26vw,300px);letter-spacing:.04em;color:color-mix(in srgb,var(--rc) 20%,transparent);filter:blur(10px)}
+.ps-ouv.dbl .ps-ouv-champ{background:radial-gradient(56% 38% at 50% var(--ch-y,40%),color-mix(in srgb,var(--rc) 22%,transparent) 0%,color-mix(in srgb,var(--rc) 7%,transparent) 48%,transparent 74%)}
+.ps-ouv.dbl .ps-ouv-geant{display:none}
+.ps-ouv.dbl:not(.p3d){background:rgba(0,0,0,.92)}
+.ps-ouv.dbl .ps-ouv-face{scale:.8}
+.ps-ouv.calme .ps-ouv-champ{opacity:1}
+.ps-ouv.joue:not(.p3d) .ps-ouv-champ{animation:ps-champ .7s ease 1.05s both}
+@keyframes ps-champ{from{opacity:0}to{opacity:1}}
+/* Le nom du coffre en lettres de lumière gravées (Cinzel : le contour allumé, le cœur à peine) : posé en mouvement réduit, venu avec le
+   coffre sans la 3D ; la 3D l'écrit dans sa scène. */
+.ps-ouv-nom{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px;line-height:1;color:#fff;text-shadow:0 0 16px rgba(255,255,255,.32)}
+.ps-ouv-nom span{font-weight:700;font-size:12px;letter-spacing:.34em;color:rgba(255,255,255,.82)}
+.ps-ouv-nom b{font-weight:900;font-size:clamp(28px,8.4vw,42px);letter-spacing:.06em;color:rgba(255,255,255,.12);-webkit-text-stroke:1.2px rgba(255,255,255,.92)}
+html.v2 :is(.ps-ouv-nom span,.ps-ouv-nom b,.ps-ouv-geant,#ap#ap#ap#ap#ap){font-family:Cinzel,"Trajan Pro",Georgia,serif!important}
+.ps-ouv.p3d .ps-ouv-nom{display:none}
+.ps-ouv.joue:not(.p3d) .ps-ouv-nom{animation:ps-fondu .5s ease .25s both}
+/* Mouvement réduit : la carte seule sur son champ (ni le coffre, ni sa lumière). */
+.ps-ouv.calme .ps-ouv-sc{height:176px}
+.ps-ouv.calme :is(.ps-ouv-cof,.ps-ouv-lum,.ps-ouv-dos){display:none}
+/* « Passer » : une capsule de verre en haut à droite, après 0,4 s, le temps de la scène 3D. */
+.ps-ouv-passer{position:absolute;z-index:3;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));min-height:36px;padding:0 16px;border-radius:999px;cursor:pointer;
+  border:.5px solid rgba(255,255,255,.22);background:rgba(118,118,128,.26);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);
+  color:#F2F2F7;font:600 15px/1 -apple-system,"SF Pro Text",Inter,sans-serif;letter-spacing:-.01em}
+.ps-ouv-passer:hover{background:rgba(118,118,128,.36)}
+.ps-ouv-passer:focus-visible{outline:2px solid rgba(255,255,255,.85);outline-offset:2px}
+.ps-ouv-passer[hidden],.ps-ouv:not(.p3d) .ps-ouv-passer,.ps-ouv.p3d-vite .ps-ouv-passer{display:none}
+.ps-ouv.p3d.joue .ps-ouv-passer{animation:ps3-pas-in .3s ease .4s both,ps3-pas-out .25s ease var(--p3-rev,2.6s) forwards}
+@keyframes ps3-pas-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@keyframes ps3-pas-out{to{opacity:0;visibility:hidden}}
 /* Le mouvement : le coffre se pose et frémit, le couvercle se lève, la lumière, l'objet monte et se retourne, puis le texte. */
 .ps-ouv.joue .ps-ouv-cof{animation:ps-co-pose .5s cubic-bezier(.2,1.3,.4,1) both,ps-co-fremit .5s ease .5s both}
 .ps-ouv.joue .ps-co-l{transform-box:fill-box;transform-origin:15% 100%;animation:ps-co-l .5s cubic-bezier(.3,1.4,.5,1) 1s both}
@@ -713,20 +747,23 @@ html.ps-ouv-on{overflow:hidden}
 @keyframes ps-obj{from{transform:translate(-50%,90px) scale(.3);opacity:0}to{transform:translateX(-50%);opacity:1}}
 @keyframes ps-dos{from{transform:rotateY(0)}to{transform:rotateY(-180deg)}}
 @keyframes ps-face{from{transform:rotateY(180deg)}to{transform:rotateY(0)}}
-/* L'ouverture en 3D (pass-3d.js, 30 octobre 2026) : le canevas couvre l'écran derrière la fenêtre ; le coffre en CSS se
-   retire ; la carte de l'objet paraît quand la relique éclate (--p3-rev), le texte et les boutons après (--p3-txt) ; un clic
-   pendant la scène passe au résultat (p3d-vite). Pendant le chargement de three (1,2 s au plus), la fenêtre attend (p3d-att). */
-.ps-ouv>.ps3-cv{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;z-index:0;animation:ps3-cv .45s ease both}
+/* L'ouverture en 3D (pass-3d.js) : le canevas couvre l'écran derrière la fenêtre ; le coffre en CSS se retire ; la carte paraît sur
+   son champ au début de I (--p3-rev), le texte et les boutons à la fin (--p3-txt) ; « Passer » va droit à la sphère (p3d-vite :
+   la carte 0,3 s après). Pendant le chargement de three (1,2 s au plus), la fenêtre attend (p3d-att). */
+.ps-ouv>.ps3-cv{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;z-index:0;animation:ps3-cv .15s ease both}
+.ps-ouv.on.p3d{transition:opacity .15s}
 @keyframes ps3-cv{from{opacity:0}to{opacity:1}}
-.ps-ouv:is(.p3d,.p3d-att)>.ps-ouv-b{position:relative;z-index:1}
 .ps-ouv.p3d-att>.ps-ouv-b{visibility:hidden}
 .ps-ouv.p3d :is(.ps-ouv-cof,.ps-ouv-lum,.ps-ouv-dos){display:none}
-.ps-ouv.p3d .ps-ouv-face{transform:none;border-color:color-mix(in srgb,var(--rc) 55%,transparent);background:rgba(18,18,20,.9)}
+.ps-ouv.p3d .ps-ouv-face{transform:none}
 .ps-ouv.joue.p3d .ps-ouv-face{animation:none}
+.ps-ouv.joue.p3d .ps-ouv-champ{animation:ps-champ .3s ease calc(var(--p3-rev,2.6s) - .06s) both}
 .ps-ouv.joue.p3d .ps-ouv-obj{animation:ps3-obj .7s cubic-bezier(.2,1.25,.3,1) var(--p3-rev,2.6s) both}
-.ps-ouv.joue.p3d :is(.ps-ouv-t,.ps-ouv-a){animation:ps-fondu .45s ease var(--p3-txt,3s) both}
-.ps-ouv.joue.p3d.p3d-vite .ps-ouv-obj{animation:ps3-obj-v .6s cubic-bezier(.2,1.25,.3,1) .5s both}
-.ps-ouv.joue.p3d.p3d-vite :is(.ps-ouv-t,.ps-ouv-a){animation:ps3-fondu-v .4s ease .8s both}
+.ps-ouv.joue.p3d :is(.ps-ouv-t,.ps-ouv-a){animation:ps-fondu .42s ease var(--p3-txt,3s) both}
+.ps-ouv.joue.p3d.p3d-vite .ps-ouv-champ{animation:ps-champ-v .3s ease .24s both}
+.ps-ouv.joue.p3d.p3d-vite .ps-ouv-obj{animation:ps3-obj-v .6s cubic-bezier(.2,1.25,.3,1) .3s both}
+.ps-ouv.joue.p3d.p3d-vite :is(.ps-ouv-t,.ps-ouv-a){animation:ps3-fondu-v .4s ease .7s both}
+@keyframes ps-champ-v{from{opacity:0}to{opacity:1}}
 @keyframes ps3-obj{0%{opacity:0;transform:translateX(-50%) scale(.3);filter:brightness(3) blur(8px)}55%{opacity:1;filter:brightness(1.5) blur(0)}100%{opacity:1;transform:translateX(-50%);filter:none}}
 @keyframes ps3-obj-v{0%{opacity:0;transform:translateX(-50%) scale(.3);filter:brightness(3) blur(8px)}55%{opacity:1;filter:brightness(1.5) blur(0)}100%{opacity:1;transform:translateX(-50%);filter:none}}
 @keyframes ps3-fondu-v{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}

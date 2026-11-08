@@ -1229,29 +1229,36 @@ function psAller(k){
 }
 
 /* ═══ OUVRIR UN COFFRE ═══
-   En 3D (pass-3d.js, 30 octobre 2026) : le coffre tombe, tremble, la lumière fuit, il s'ouvre dans une colonne de lumière, une
-   relique monte et la carte de l'objet prend sa place ; un clic passe au résultat. Sans WebGL ou sans three, ou en mouvement
-   réduit, l'ouverture d'avant : la page s'assombrit, le coffre se pose, son couvercle se lève, une lumière à la couleur de la
-   rareté, l'objet monte et se retourne. Puis sa rareté, son nom, « Nouveau » ou ce qu'il rapporte en Mint’or. Ni confettis,
-   ni son. Échap ferme. */
+   En 3D (pass-3d.js ; refaite le 8 novembre 2026 d'après le storyboard validé, note communaute-pass-ouverture) : le faisceau,
+   l'impact sur le socle gravé du labyrinthe, les ondes, l'éclair d'Hélios, les stèles, le nom du coffre en lumière, la rareté qui
+   monte de palier en palier, la sphère qui remplit l'écran ; la carte de l'objet paraît sur un champ de sa couleur (--p3-rev), le
+   texte et les boutons à la fin (--p3-txt). « Passer » (la capsule, un clic, Entrée, Espace) va droit à la sphère. Un doublon : la
+   pièce des Mint’or, la carte plus petite, « Déjà à toi ». Sans WebGL ou sans three : l'ouverture d'avant en CSS (le coffre se
+   pose, son couvercle se lève, l'objet monte et se retourne), habillée du même champ ; en mouvement réduit, la carte sur son champ,
+   le nom du coffre et la rareté posés, tout de suite. Ni confettis, ni son. Échap ferme. */
 function psOuvrirClic(t,b){
   var r=psCoffreOuvrir(t);if(!r)return;
   PSU.ouvAvant=b||document.activeElement;
   var ov=document.getElementById('ps-ouv');
   if(!ov){ov=document.createElement('div');ov.id='ps-ouv';ov.className='ps-ouv';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-labelledby','ps-ouv-t');ov.setAttribute('data-casse','non');ov.setAttribute('data-lx','non');document.body.appendChild(ov);
     ov.addEventListener('mousedown',function(e){
-      if(e.target.closest&&e.target.closest('.ps-ouv-a'))return;
+      if(e.target.closest&&e.target.closest('.ps-ouv-a,.ps-ouv-passer'))return;
       if(psOuvPasser())return;
       if(e.target===ov||e.target.classList.contains('ps3-cv'))psOuvFermer();
     })}
-  var o=psObjet(r.o), R=PS_RARE[o.r], P=psEtat(), reste=Number(P.co[t])||0, porter=!r.doublon&&o.t!=='cert';
+  var o=psObjet(r.o), R=PS_RARE[o.r], P=psEtat(), reste=Number(P.co[t])||0, porter=!r.doublon&&o.t!=='cert', calme=psCalmeU();
+  var NL=typeof ps3NomLignes==='function'?ps3NomLignes(PS_COFFRES[t].nom):['',PS_COFFRES[t].nom.toUpperCase()];
   ov.style.setProperty('--rc',R.c);
-  ov.innerHTML='<div class="ps-ouv-b r-'+o.r+'">'
+  // le champ de la couleur (du centre vers le noir) et la rareté en géant, floue ; la capsule « Passer » (la 3D seulement)
+  ov.innerHTML='<div class="ps-ouv-champ" aria-hidden="true"><span class="ps-ouv-geant">'+esc(R.nom.toUpperCase())+'</span></div>'
+    +'<button type="button" class="ps-ouv-passer" onclick="psOuvPasser()" hidden>Passer</button>'
+    +'<div class="ps-ouv-b r-'+o.r+'">'
+    +'<p class="ps-ouv-nom" aria-hidden="true">'+(NL[0]?'<span>'+esc(NL[0])+'</span>':'')+'<b>'+esc(NL[1])+'</b></p>'
     +'<div class="ps-ouv-sc" aria-hidden="true"><span class="ps-ouv-lum"></span><span class="ps-ouv-cof">'+psCoffreSVG(t,'l')+'</span>'
       +'<span class="ps-ouv-obj"><span class="ps-ouv-dos"><svg viewBox="0 0 120 120"><use href="#jd-seal"/></svg></span><span class="ps-ouv-face">'+psApercuHTML(r.o,'l')+'</span></span></div>'
     +'<div class="ps-ouv-t"><span class="ps-cr"><i class="ps-rd" style="--c:'+R.c+'"></i>'+R.nom+' · '+PS_TYPE_NOM[o.t]+'</span>'
       +'<h2 id="ps-ouv-t">'+esc(o.nom)+'</h2>'
-      +'<p>'+(r.doublon?'Déjà dans ton trésor : il devient <b>'+psNb(r.dr)+' Mint’or</b>.':'<b>Nouveau</b> dans ton trésor.')+'</p>'
+      +'<p>'+(r.doublon?'<b>Déjà à toi</b> · +'+psNb(r.dr)+' Mint’or':'<b>Nouveau</b> dans ton trésor.')+'</p>'
       // et une carte du Codex (pass-album.js)
       +(r.carte&&typeof pcdCarte==='function'&&pcdCarte(r.carte)?'<p class="ps-ouv-cx">'+pcdMedHTML(pcdCarte(r.carte),'s')+'<span>Et une carte du Codex : <b>'+esc(pcdCarte(r.carte).nom)+'</b>'+(r.carteDb?' — déjà à toi, elle devient des Mint’or':'')+'</span></p>':'')+'</div>'
     +'<div class="ps-ouv-a">'
@@ -1261,13 +1268,16 @@ function psOuvrirClic(t,b){
   +'</div>';
   document.documentElement.classList.add('ps-ouv-on');
   var to=document.getElementById('ps-toast');if(to)to.classList.remove('on');
-  ov.classList.remove('on','joue','p3d','p3d-vite','p3d-att');void ov.offsetWidth;ov.classList.add('on');
+  ov.classList.remove('on','joue','p3d','p3d-vite','p3d-att','calme','dbl');ov.classList.toggle('dbl',!!r.doublon);ov.classList.toggle('calme',calme);
+  void ov.offsetWidth;ov.classList.add('on');psOuvChamp(ov);
   var cle=PSU.ouvN=(PSU.ouvN||0)+1;
   var lancer=function(){
     if(PSU.ouvN!==cle||!ov.classList.contains('on'))return;
     ov.classList.remove('p3d-att');
-    var A=!psCalmeU()&&typeof ps3Jouer==='function'?ps3Jouer(ov,t,o,R,r):null;
-    if(A){ov.classList.add('p3d');ov.style.setProperty('--p3-rev',A.rev.toFixed(2)+'s');ov.style.setProperty('--p3-txt',A.txt.toFixed(2)+'s')}
+    // la scène 3D se cale sur la mise en page de la 3D (le nom du coffre est alors dans la scène, pas dans la page)
+    var A=null;if(!psCalmeU()&&typeof ps3Jouer==='function'){ov.classList.add('p3d');A=ps3Jouer(ov,t,o,R,r);if(!A)ov.classList.remove('p3d')}
+    if(A){ov.style.setProperty('--p3-rev',A.rev.toFixed(2)+'s');ov.style.setProperty('--p3-txt',A.txt.toFixed(2)+'s');var pa=ov.querySelector('.ps-ouv-passer');if(pa)pa.hidden=false}
+    psOuvChamp(ov);
     if(!psCalmeU())ov.classList.add('joue');
     psOuvFocus(psCalmeU()?0:A?A.txt*1000+200:1500);
   };
@@ -1278,22 +1288,26 @@ function psOuvrirClic(t,b){
   var vif=document.getElementById('ps-vif');if(!vif){vif=document.createElement('div');vif.id='ps-vif';vif.className='cm-sr';vif.setAttribute('aria-live','polite');document.body.appendChild(vif)}
   vif.textContent=PS_COFFRES[t].nom+' ouvert : '+o.nom+', '+R.nom+(r.doublon?', déjà à toi, '+r.dr+' Mint’or':', nouveau')+(r.carte&&typeof pcdCarte==='function'&&pcdCarte(r.carte)?'. Et une carte du Codex : '+pcdCarte(r.carte).nom:'');
 }
+// Le centre du champ de couleur : à la hauteur de la carte.
+function psOuvChamp(ov){var ob=ov&&ov.querySelector('.ps-ouv-obj');if(!ob)return;var R=ob.getBoundingClientRect();if(R.height)ov.style.setProperty('--ch-y',((R.top+R.height/2)/(window.innerHeight||1)*100).toFixed(1)+'%')}
+// Le texte posé : le focus va au premier bouton (aussi depuis « Passer », qui s'en va).
 function psOuvFocus(ms){
   var ov=document.getElementById('ps-ouv');clearTimeout(PSU.ouvF);
-  PSU.ouvF=setTimeout(function(){var f=ov&&ov.classList.contains('on')&&ov.querySelector('.ps-ouv-a .ps-b');if(f&&!ov.contains(document.activeElement))f.focus({preventScroll:true})},ms);
+  PSU.ouvF=setTimeout(function(){if(!ov||!ov.classList.contains('on'))return;var pa=ov.querySelector('.ps-ouv-passer'), sur=!!pa&&document.activeElement===pa;if(pa)pa.hidden=true;
+    var f=ov.querySelector('.ps-ouv-a .ps-b');if(f&&(sur||!ov.contains(document.activeElement)))f.focus({preventScroll:true})},ms);
 }
-// Un clic (ou Entrée, Espace) pendant la scène 3D : on passe au résultat.
+// « Passer » (la capsule, un clic, Entrée ou Espace pendant la scène 3D) : droit à la sphère, puis la carte.
 function psOuvPasser(){
   var ov=document.getElementById('ps-ouv');if(!ov||!ov.classList.contains('p3d')||typeof ps3Passer!=='function')return false;
   var v=ps3Passer();if(!v)return false;if(v.rien)return true;
-  ov.classList.add('p3d-vite');psOuvFocus(v.txt*1000+200);
+  ov.classList.add('p3d-vite');var pa=ov.querySelector('.ps-ouv-passer');if(pa&&document.activeElement!==pa)pa.hidden=true;psOuvFocus(v.txt*1000+200);
   return true;
 }
 function psOuvFermer(enchaine){
   var ov=document.getElementById('ps-ouv');if(!ov)return;
   if(typeof ps3Arreter==='function')ps3Arreter();
   clearTimeout(PSU.ouvF);PSU.ouvN=(PSU.ouvN||0)+1;
-  ov.classList.remove('on','joue','p3d','p3d-vite','p3d-att');
+  ov.classList.remove('on','joue','p3d','p3d-vite','p3d-att','calme');
   if(!enchaine){document.documentElement.classList.remove('ps-ouv-on');var b=PSU.ouvAvant;if(b&&b.isConnected)b.focus({preventScroll:true});else psFocusSuivant()}
 }
 document.addEventListener('keydown',function(e){
@@ -1301,7 +1315,7 @@ document.addEventListener('keydown',function(e){
   if(!ov||!ov.classList.contains('on'))return;
   if(e.key==='Escape'){e.preventDefault();e.stopPropagation();psOuvFermer();return}
   if((e.key==='Enter'||e.key===' ')&&!ov.contains(document.activeElement)&&psOuvPasser()){e.preventDefault();return}
-  if(e.key==='Tab'){var L=[].slice.call(ov.querySelectorAll('button'));if(!L.length)return;var i=L.indexOf(document.activeElement);
+  if(e.key==='Tab'){var L=[].slice.call(ov.querySelectorAll('button:not([hidden])'));if(!L.length)return;var i=L.indexOf(document.activeElement);
     if(e.shiftKey&&i<=0){e.preventDefault();L[L.length-1].focus()}else if(!e.shiftKey&&i===L.length-1){e.preventDefault();L[0].focus()}}
 },true);
 
