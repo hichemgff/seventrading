@@ -2,6 +2,8 @@
 paths:
   - "outils/communaute/traders.*"
   - "outils/tests/traders.mjs"
+  - "outils/communaute/salle-live.*"
+  - "outils/tests/sallelive.mjs"
 ---
 # La salle des traders (`outils/communaute/traders.*`, préfixe `sdt`, état `SDT`)
 
@@ -118,3 +120,64 @@ Le même vote porte aussi **`o = 'f'`** : un trader qui parcourt la Communauté 
 blanche ; voir la note `communaute-sphere`). **`sdtPresents` l'écarte** : la salle ne compte toujours que ceux qui l'ont sous les
 yeux (`'c'`, `'m'`). En entrant dans la salle, `sdtBattre` réécrit `'c'` tout de suite ; en la quittant, `sdtPresence(false)` efface
 le vote, puis le signe de vie de la Communauté revient dans les 15 s.
+
+## La salle en direct (`outils/communaute/salle-live.*`, préfixe `sdl`, état `SDL` ; 8 novembre 2026)
+
+Demande de l'utilisateur, mot pour mot : « Maintenant que cela fonctionne on va améliorer la salle ou on peut échanger et intégrer le
+fait de pouvoir voir en temps réel pour ceux qui ont fais la synchronisation tradovate de leur compte, un anneau indiquant qu'ils sont
+en train de trader et surtout le PNL en direct ! […] je veux que La salle soit l'endroit pour pouvoir échanger pendant qu'on trade et
+qu'on puisse voir le PNL en cours en temps réel des personnes présentes dans "La salle" rajoute d'autres fonctionnalités que tu trouves
+pertinente ». Injecté juste après `traders.*` (styles avant `responsive.css`). **Aucune règle Firestore ni fonction `api/` nouvelle.**
+
+- **Réservé comme toute la synchro** (`sdlPermis` = `cmlPermis` = `tvxAutorise` : les deux admins aujourd'hui) : publier son direct
+  **et le voir** ; pour un autre membre, ni tableau, ni anneau, ni P&L, ni séance partagée (`sdtVisible` écarte ces messages de la
+  discussion et des non lus). S'ouvrira de lui-même avec la synchro.
+- **Ce qui part** : le signe de vie de la salle (`votes.<uid>`, la seule clé que les règles publiées laissent écrire) emporte `lv` —
+  `{v:1, a (en séance : une position ouverte ou un trade sorti il y a moins de 30 min), pos (en position), pt (depuis quand), n (trades
+  du jour), g (gagnants), x (comptes), deb, der, sym (MNQ), pnl, dn (le dernier trade), c (la courbe : « secondes depuis deb:P&L cumulé »,
+  48 points au plus)}` — `pnl`, `dn` et `c` **seulement si le trader montre son P&L** ; et `k` = ses bravos du jour (`{uid: ms}`, 20 au
+  plus). **Jamais le sens, la taille ni le prix d'une position** (la salle sert à échanger, pas à copier). Le calcul (`sdlCalcul`) :
+  les trades du jour venus de Tradovate (`o` = `x` ou `h`) des comptes reliés, jamais un compte démo, une copie d'un compte à l'autre
+  comptée une fois (comme le direct et Comparer), le net par `tvNet` (frais du compte) ; la position par `tvxPositions`.
+  `sdtPresence` appelle `sdlEnrichir` ; Firestore refuse `undefined` : un champ absent n'est jamais écrit.
+- **Le temps réel** : `sync.js` émet `jd-tvx-trades` après chaque lot rangé (et `jd-tvx-positions` existait) → `sdlMaj` réécrit le vote
+  si la séance a changé (2,5 s au plus entre deux écritures, `SDL_PAS`), plus un contrôle toutes les 4 s tant que la salle est à
+  l'écran. Mesuré dans le test : 2,4 s du lot de l'extension à l'écran de l'autre trader. **En séance, la présence tient quand
+  Minotor est caché** (`sdtTient` dans `sdtBattre` et `sdtPresMaj` de `traders.js`) : on trade dans l'onglet Tradovate.
+- **Les réglages** (`social.salle = {direct, pnl, maj}`) : la première fois, l'invitation « Ton direct dans la salle » (« Activer mon
+  direct » en or : direct et P&L ; « Plus tard ») ; ensuite « Ton direct · P&L montré / privé / coupé » dans la tête ouvre deux
+  interrupteurs maison (`role=switch`) — « Me montrer en séance dans la salle », « Montrer mon P&L du jour ». Couper le P&L le retire
+  aussi des moments déjà montrés (le montant d'un moment ne s'affiche que tant que son trader montre son P&L).
+- **Le tableau « En séance maintenant »** (`#sdl-c`, entre la plaque et la discussion) : « En direct », le titre, « 1 en séance · 1 en
+  position · 4 trades aujourd'hui » ; **la prochaine annonce forte** de l'agenda (`slSalles` des salles de marché : son nom, son heure,
+  le compte à rebours, « Rejoindre sa salle de marché » quand elle est ouverte, l'orange quand elle approche) ; **une carte par trader**
+  (`.sdl-k`, un conteneur : seule ou à deux sur un grand écran, elle passe **sur scène**, la courbe en grand à droite dès 600 px) — la
+  photo dans **l'anneau du direct** (le rouge des badges, une bordure à 2 px) et « En direct », le pseudo, « En position · depuis 4 min »
+  (le point orange de ce qui attend), « À plat · dernier trade il y a 3 min » ou « Séance terminée à 11:20 », **le P&L du jour en
+  grand** (vert ou rouge pleins, `data-montant="salle"` ; il défile quand il change, `sphRouler`), **la courbe en marches** (verte
+  au-dessus de zéro, rouge en dessous, grise à zéro, coupée exactement à zéro, l'heure du début et du dernier trade dessous), trades,
+  réussite, contrat, « ×2 comptes » ; « P&L privé » s'il le cache ; « Bravo » (une fois par trader et par jour ; « Applaudi », le nombre
+  reçu ; « Eyniss t'applaudit » 12 s sur sa carte) ; sur la sienne, « Ce que la salle voit de toi » et **« Partager dans la
+  discussion »** (un message `m = {t:'pl', n, g, pnl, c, deb, der, sym, pos, x, h}` : la carte de sa séance à cet instant, `sdlMsgHTML`).
+  Puis **« Le fil de la séance »** (ce qui vient de se passer, vu pendant la visite : « TomJedusor a clôturé un trade +$98.98 », « entre en
+  position », « termine sa séance », « Eyniss t'applaudit » ; deux colonnes au plus) et la phrase du bas.
+- **Ailleurs dans la salle** : l'anneau autour de la photo d'un trader en séance **dans la discussion** (`.sdt-m-a[data-u]`, `sdlAnneaux`)
+  et **la colonne des connectés** (son P&L du jour et « En position » / « À plat » à droite) ; **le bloc du Mode Trading** : la rangée
+  « En séance » au-dessus de la discussion (`#sdl-m` : la photo dans l'anneau, le pseudo, le P&L arrondi ou « En position »), la liste
+  raccourcie d'autant (`:has`) pour que le champ reste dans le bloc.
+- **Coûts** : une écriture par changement de séance (un trade, une position) et par signe de vie ; une lecture par écriture et par
+  trader qui a la Communauté ouverte. À surveiller si la salle grandit.
+- **Pièges** : la classe globale `.pos` (verte) — la position s'écrit `en-pos` ; le dictionnaire au survol soulignait P&L, Tradovate,
+  MNQ — `data-lx="non"` sur `#sdl-c` et `#sdl-m`.
+
+### À valider avec l'utilisateur
+- Le P&L du jour montré seulement si le trader le choisit (« Activer mon direct » allume les deux d'un coup) ; jamais la position
+  elle-même ; le P&L **réalisé** (le P&L latent d'une position ouverte demanderait les cours en temps réel, que l'extension ne lit pas).
+- Réservé aux membres de la synchro (les deux admins), voir et publier.
+- « Bravo », le fil de la séance, la prochaine annonce forte, « Partager dans la discussion ».
+
+Test : `sallelive.mjs` (1440 900, 390 844 ; `JD_CLAIR=1`) — deux navigateurs sur le Firestore commun de `traders.mjs` : l'invitation,
+« Activer mon direct », le vote (rien d'autre que la séance), la carte chez l'autre, un lot de l'extension qui change le P&L en temps
+réel, la position sans rien d'elle, la présence dans un onglet caché, l'anneau (discussion, connectés), Bravo, le P&L privé, la séance
+partagée, la rangée du Mode Trading et son champ dans le bloc, le direct coupé, un membre sans la synchro, rien de natif, aucune écriture
+refusée.

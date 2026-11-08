@@ -117,15 +117,19 @@ async function sdtCreer(){
 function sdtBattre(){
   clearInterval(SDT.tB);
   sdtPresence(true);
-  SDT.tB=setInterval(function(){if(!sdtLa()){clearInterval(SDT.tB);SDT.tB=0;return}sdtVerifier();if(!document.hidden&&sdtLa())sdtPresence(true)},SDT_BATT);
+  SDT.tB=setInterval(function(){if(!sdtLa()){clearInterval(SDT.tB);SDT.tB=0;return}sdtVerifier();if((!document.hidden||sdtTient())&&sdtLa())sdtPresence(true)},SDT_BATT);
 }
 function sdtPresence(on){
   var F=window.fbFns, db=window.fbDb, moi=sdtMoi();if(!F||!db||!moi)return;
   if(on&&!SDT.doc)return;   // la salle n'existe pas encore : sdtCreer s'en charge
-  var m={};m['votes.'+moi]=on?{s:Date.now(),p:sdtPseudo(),o:SDT.ici.m?'m':'c'}:(F.deleteField?F.deleteField():null);
+  var v=null;if(on){v={s:Date.now(),p:sdtPseudo(),o:SDT.ici.m?'m':'c'};if(typeof sdlEnrichir==='function')try{sdlEnrichir(v)}catch(_){}}
+  var m={};m['votes.'+moi]=on?v:(F.deleteField?F.deleteField():null);
   if(on)SDT.batT=Date.now();
   try{Promise.resolve(F.updateDoc(F.doc(db,'posts',SDT_ID),m)).catch(function(){})}catch(_){}
 }
+// En séance (salle-live.js : le direct allumé, un trade il y a moins de 30 min ou une position ouverte), la présence tient
+// même quand Minotor est caché : on trade dans l'onglet Tradovate.
+function sdtTient(){return typeof sdlTient==='function'&&sdlTient()}
 function sdtPresents(){
   var V=(SDT.doc&&SDT.doc.votes)||{}, lim=Date.now()-SDT_PRES, L=[];
   // o = 'f' : un trader qui parcourt la Communauté ailleurs que dans la salle (sphere.js, « Là maintenant ») — pas un connecté
@@ -153,12 +157,13 @@ function sdtCharpente(w){
       +'<button type="button" class="sdt-neufs" id="sdt-'+w+'-neufs" hidden onclick="sdtEnBas(\''+w+'\',true)">'+sdtI('bas')+'<span>Nouveaux messages</span></button>'
       +form
     +'</section>';
-  if(!cm)return '<div class="sdt sdt-m" id="sdt-m" data-casse="non">'+disc+'</div>';
+  if(!cm)return '<div class="sdt sdt-m" id="sdt-m" data-casse="non"><div class="sdl-m" id="sdl-m" data-lx="non" hidden></div>'+disc+'</div>';
   return '<section class="sdt sdt-c" id="sdt-c" data-casse="non" aria-labelledby="sdt-c-t">'
     +'<header class="sdt-tete"><div class="sdt-tete-t"><span class="sdt-live"><i></i>Ouverte en permanence</span>'
       +'<h2 id="sdt-c-t">La salle des traders</h2>'
       +'<p>Discute du marché en direct avec les traders connectés, partage tes captures et tes vidéos pendant que tu trades. Elle est aussi dans le Mode Trading.</p></div>'
       +'<button type="button" class="cm-btn sdt-vers-mt" onclick="sdtVersMT()">'+sdtI('trading')+'<span>Ouvrir le Mode Trading</span></button></header>'
+    +'<section class="sdl" id="sdl-c" aria-labelledby="sdl-t" data-lx="non" hidden></section>'
     +'<div class="sdt-g">'+disc
       +'<aside class="sdt-cote" aria-labelledby="sdt-c-ct"><h3 id="sdt-c-ct">Connectés</h3><div id="sdt-c-liste" class="sdt-liste"></div>'
         +'<p class="sdt-cote-n">Un trader est connecté quand il a la salle sous les yeux, ici ou dans le Mode Trading.</p></aside>'
@@ -217,7 +222,7 @@ function mtB_salle(el,x){
 /* ═══ LES CONNECTÉS ═══ */
 function sdtPresMaj(){
   // un signe de vie qui a pris du retard (un onglet resté caché) repart tout de suite
-  if(sdtLa()&&SDT.doc&&!document.hidden){var mv=((SDT.doc.votes||{})[sdtMoi()]);if((!mv||Date.now()-Number(mv.s||0)>SDT_BATT+5000)&&Date.now()-SDT.batT>5000)sdtPresence(true)}
+  if(sdtLa()&&SDT.doc&&(!document.hidden||sdtTient())){var mv=((SDT.doc.votes||{})[sdtMoi()]);if((!mv||Date.now()-Number(mv.s||0)>SDT_BATT+5000)&&Date.now()-SDT.batT>5000)sdtPresence(true)}
   var L=sdtPresents(), n=L.length;
   var pile='<span class="cm-pile" aria-hidden="true">'+L.slice(0,4).map(function(x){return '<span class="cm-pile-a">'+sdtAv(x.uid,sdtNom(x.uid,x.p),false)+'</span>'}).join('')+'</span>';
   var txt=n?sdtPl(n,'trader')+' connecté'+(n>1?'s':''):'Personne pour l’instant';
@@ -230,11 +235,13 @@ function sdtPresMaj(){
   var li=document.getElementById('sdt-c-liste');
   if(li){
     var moi=sdtMoi();
-    var h2=n?'<ul>'+L.map(function(x){return '<li>'+sdtAv(x.uid,sdtNom(x.uid,x.p))+'<span class="sdt-l-t"><b>'+sdtE(x.uid===moi?'Toi':sdtNom(x.uid,x.p))+'</b>'
-      +'<em>'+(x.o==='m'?sdtI('trading')+'Dans le Mode Trading':sdtI('commu')+'Dans la Communauté')+'</em></span></li>'}).join('')+'</ul>'
+    var live=typeof sdlEnSeance==='function'?sdlEnSeance:function(){return false}, li2=typeof sdlListeHTML==='function'?sdlListeHTML:function(){return ''};
+    var h2=n?'<ul>'+L.map(function(x){return '<li'+(live(x.uid)?' class="sdl-on"':'')+'>'+sdtAv(x.uid,sdtNom(x.uid,x.p))+'<span class="sdt-l-t"><b>'+sdtE(x.uid===moi?'Toi':sdtNom(x.uid,x.p))+'</b>'
+      +'<em>'+(x.o==='m'?sdtI('trading')+'Dans le Mode Trading':sdtI('commu')+'Dans la Communauté')+'</em></span>'+li2(x.uid)+'</li>'}).join('')+'</ul>'
       :'<p class="sdt-liste-v">Personne n’est connecté pour l’instant.</p>';
     if(li.dataset.h!==h2){li.dataset.h=h2;li.innerHTML=h2}
   }
+  if(typeof sdlVoir==='function')sdlVoir();
 }
 
 /* ═══ LE CHAMP ═══ */
@@ -460,13 +467,16 @@ async function sdtRetirer(id){
 
 /* ═══ LA DISCUSSION ═══ */
 function sdtFluxTous(){sdtFluxMaj('c');sdtFluxMaj('m')}
+// Une séance partagée (salle-live.js) vient de la synchro : seulement pour les membres qu'elle sert, comme tout le direct.
+function sdtVisible(M){return !(M&&M.m&&M.m.t==='pl')||(typeof sdlPermis==='function'&&sdlPermis())}
 function sdtJourTxt(ts){
   var j=sdtJ(ts), auj=sdtJ(Date.now()), hier=sdtJ(Date.now()-864e5);
   if(j===auj)return 'Aujourd’hui';if(j===hier)return 'Hier';
   try{return new Date(ts).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',timeZone:'Europe/Paris'})}catch(_){return j}
 }
 function sdtMediaHTML(M,w){
-  var m=M.m;if(!m||!m.k)return '';
+  var m=M.m;if(m&&m.t==='pl')return typeof sdlMsgHTML==='function'?sdlMsgHTML(M):'';
+  if(!m||!m.k)return '';
   var nom=sdtNom(M.uid,M.pseudo), r=m.w&&m.h?' style="aspect-ratio:'+m.w+' / '+m.h+'"':'';
   if(m.t==='img')return '<button type="button" class="sdt-md sdt-img"'+r+' onclick="sdtVoir(\''+sdtE(M.id)+'\')" aria-label="Agrandir la photo de '+sdtE(nom)+'">'
     +'<img alt="" data-sdt-img="'+sdtE(m.k)+'"'+(SDT.img[m.k]?' src="'+SDT.img[m.k]+'"':'')+'/></button>';
@@ -478,7 +488,7 @@ function sdtMediaHTML(M,w){
 }
 function sdtMsgHTML(M,w,adm,moi){
   var mien=M.uid===moi, nom=mien?'Toi':sdtNom(M.uid,M.pseudo), c=Number(M.cree)||0;
-  return '<span class="sdt-m-a">'+sdtAv(M.uid,M.pseudo||'?',w==='m'?false:undefined)+'</span>'
+  return '<span class="sdt-m-a" data-u="'+sdtE(M.uid||'')+'">'+sdtAv(M.uid,M.pseudo||'?',w==='m'?false:undefined)+'</span>'
     +'<div class="sdt-m-c"><span class="sdt-m-h"><b>'+sdtE(nom)+'</b><time datetime="'+new Date(c).toISOString()+'">'+sdtE(sdtHM(c))+'</time></span>'
       +(M.texte?'<p>'+sdtE(String(M.texte).slice(0,SDT_MAX))+'</p>':'')+sdtMediaHTML(M,w)+'</div>'
     +((mien||adm)&&SDT.ko!=='regle'?'<button type="button" class="sdt-m-x" onclick="sdtRetirer(\''+sdtE(M.id)+'\')" aria-label="Retirer ce message">'+sdtI('croix')+'</button>':'');
@@ -495,6 +505,7 @@ function sdtFluxMaj(w){
   // l'ordre voulu : un séparateur par jour, puis les messages
   var veut=[], jour='', avant='', avantT=0;
   SDT.msgs.forEach(function(M){
+    if(!sdtVisible(M))return;
     var c=Number(M.cree)||0, j=sdtJ(c);
     if(j!==jour){jour=j;veut.push({k:'j-'+j,j:c});avant=''}
     var suite=avant===M.uid&&c-avantT<5*60e3;avant=M.uid;avantT=c;
@@ -527,6 +538,7 @@ function sdtFluxMaj(w){
   else if(n>n0&&f.dataset.n!=='0'){V.neufs+=n-n0;var b=document.getElementById('sdt-'+w+'-neufs');if(b){b.hidden=false;b.querySelector('span').textContent=V.neufs>1?V.neufs+' nouveaux messages':'1 nouveau message'}}
   f.dataset.n=String(n);
   if(bas)sdtLu();
+  if(typeof sdlAnneauxMaj==='function')try{sdlAnneauxMaj()}catch(_){}
 }
 function sdtDefile(w){
   var f=document.getElementById('sdt-'+w+'-flux');if(!f)return;var V=sdtVue(w);
@@ -605,7 +617,7 @@ function sdtVoirFermer(vite){
 
 /* ═══ LES NON LUS (l'onglet de la Communauté) ═══ */
 function sdtNonLus(){
-  var moi=sdtMoi();return SDT.msgs.filter(function(M){return M.uid!==moi&&(Number(M.cree)||0)>SDT.vu}).length;
+  var moi=sdtMoi();return SDT.msgs.filter(function(M){return M.uid!==moi&&(Number(M.cree)||0)>SDT.vu&&sdtVisible(M)}).length;
 }
 function sdtLu(){
   var dernier=SDT.msgs.length?Number(SDT.msgs[SDT.msgs.length-1].cree)||0:0;
