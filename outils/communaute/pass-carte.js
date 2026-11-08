@@ -1,18 +1,19 @@
 /* ══════════════════════════════════════════════════════════════════════
    LE PASS : « MA CARTE » ET L'APERÇU EN GRAND DU TRÉSOR (outils/communaute/pass-carte.js, avec pass.css ; préfixe psc, état PSC)
    Lot 3 du Pass inspiré du Prop Pass de Lucid (31 octobre 2026), au langage de Minotor :
-   · l'onglet « Ma carte » (entre Trésor et Succès) : à gauche une liste groupée d'iOS en dix sections — le pseudo (réglé dans
-     « Ta présence »), l'avatar, le cadre, la bannière, la typographie, le titre, la citation, l'ambiance, « Mes quatre chiffres »
-     et les insignes ; une section dépliée montre ce que tu possèdes en rangée (survoler ou parcourir au clavier le montre sur ta
-     carte sans le porter, un clic ou Entrée le porte) ; à droite ta carte en grand, collée sous la barre du Pass ;
+   · l'onglet « Ma carte » (entre Trésor et Succès) : à gauche une liste groupée d'iOS en neuf sections — le pseudo (réglé dans
+     « Ta présence »), l'avatar, le cadre, la bannière, la typographie, le titre, la citation, « Mes quatre chiffres » et les
+     insignes (l'ambiance en est partie le 8 novembre 2026) ; une section dépliée montre ce que tu possèdes en rangée
+     (survoler ou parcourir au clavier le montre sur ta carte sans le porter, un clic ou Entrée le porte) ; à droite ta carte en
+     grand, collée sous la barre du Pass ;
    · l'aperçu en grand du Trésor (pscApercuPanneau) : l'objet en situation — un cadre sur ta photo et dans une ligne du Fil ; une
-     bannière, un titre, une citation, un avatar, une typographie ou une ambiance sur ta carte entière ; un habillage sur TON VRAI
+     bannière, un titre, une citation, un avatar ou une typographie sur ta carte entière ; un habillage sur TON VRAI
      certificat (vcDessiner : ton dernier payout, sinon ton dernier challenge validé, sinon un exemple marqué « Exemple ») — puis
      son nom, sa rareté, d'où il vient et ses gestes (porter, retirer, vendre à la Néo-Agora ; le marché des traders s'il est là).
    Rien de natif, aucun title ; rien ne bouge en mouvement réduit ; une seule capsule d'or (« Tout réclamer », ailleurs).
    ══════════════════════════════════════════════════════════════════════ */
 var PSC={ouv:'a',sv:null,cv:{},cvL:[],tCv:0};
-// Les dix sections de « Ma carte » : l'emplacement de ce qu'on porte (eq), le libellé, le genre d'objet, le symbole.
+// Les neuf sections de « Ma carte » : l'emplacement de ce qu'on porte (eq), le libellé, le genre d'objet, le symbole.
 var PSC_SEC=[
   {f:'pseudo',l:'Pseudo',ic:'tag'},
   {f:'a',l:'Avatar',t:'avatar',ic:'profil',plus:'avatars'},
@@ -21,13 +22,12 @@ var PSC_SEC=[
   {f:'p',l:'Typographie',t:'police',ic:'aa',plus:'typographies'},
   {f:'t',l:'Titre',t:'titre',ic:'titre',plus:'titres'},
   {f:'q',l:'Citation',t:'citation',ic:'citation',plus:'citations'},
-  {f:'m',l:'Ambiance',t:'ambiance',ic:'eclat',plus:'ambiances'},
   {f:'ch',l:'Mes quatre chiffres',ic:'chiffres'},
   {f:'in',l:'Insignes',ic:'trophee'}
 ];
 // Ce que dit « Sans » quand on le choisit.
 var PSC_SANS_MSG={avatar:'Ta photo revient partout dans la Communauté.',cadre:'Ta photo n’a plus de cadre.',titre:'Plus de titre sous ton pseudo.',
-  citation:'Plus de citation sur ta carte.',ambiance:'Ta carte reprend ses couleurs.',banniere:'Ta carte reprend la bannière de départ.',police:'Ton pseudo reprend la police du système.'};
+  citation:'Plus de citation sur ta carte.',banniere:'Ta carte reprend la bannière de départ.',police:'Ton pseudo reprend la police du système.'};
 function pscI(n){
   if(n==='aa')return '<svg class="ps-ic" viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="17" text-anchor="middle" font-size="14" font-weight="700" font-family="-apple-system,Inter,sans-serif">Aa</text></svg>';
   if(n==='citation')return '<svg class="ps-ic" viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="23" text-anchor="middle" font-size="26" font-weight="700" font-family="Georgia,serif">“</text></svg>';
@@ -55,8 +55,6 @@ function pscConsigne(){
   return mm('(hover:none)')?'Touche un objet pour le porter : ta carte'+(mm('(max-width:980px)')?', en haut,':'')+' le montre.'
     :'Survole un objet pour le voir sur ta carte, un clic pour le porter.';
 }
-// L'aperçu d'une ambiance : la carte dans sa nappe (celle du haut de ton Pass), pas seulement l'accent de sa barre.
-function pscAmbEnv(h,id){if(!(id&&typeof PS_AMB!=='undefined'&&PS_AMB[id]))return h;if(typeof psCosRegle==='function')psCosRegle('amb-'+id);return '<div class="psc-ap-amb ps-'+id+'">'+h+'</div>'}
 // La valeur d'une section : ce que tu portes (ou « Sans »).
 function pscValeur(s,P){
   if(s.f==='pseudo'){var S=typeof socProfil==='function'?socProfil():{};return S.pseudo||'À choisir'}
@@ -136,7 +134,7 @@ function pscSurvol(f,id){
   PSC.sv=sv;
   var el=document.getElementById('psc-carte');if(!el)return;
   var o=sv&&sv.id?psObjet(sv.id):null, s=sv?pscSec(sv.f):null;
-  el.innerHTML=pscAmbEnv(psCarteDe(sfMoi(),'psc-tc'+(sv?' psc-sv':''),sv),sv&&sv.f==='m'?sv.id:'')
+  el.innerHTML=psCarteDe(sfMoi(),'psc-tc'+(sv?' psc-sv':''),sv)
     +(sv?'<span class="psc-sv-n">'+esc('Aperçu · '+(o?o.nom:(s&&PS_SANS[s.t])||'Sans')+' · un clic pour le porter')+'</span>':'');
 }
 function pscSortie(e){var g=e.currentTarget;if(!e.relatedTarget||!g.contains(e.relatedTarget))pscSurvol()}
@@ -201,7 +199,7 @@ function pscApercuPanneau(id,s){
     +'<span class="psc-ap-li" aria-hidden="true"><i></i><i></i></span></div>';
   else if(o.t==='cert')sc='<div class="psc-ap-cert att" data-k="'+id+'" role="img" aria-label="'+esc('Ton certificat avec l’habillage '+o.nom)+'"><span class="psc-ap-att">Le certificat se dessine…</span></div>'
     +'<p class="psc-ap-src"></p><p class="psc-ap-n">Pour tes prochains certificats : ceux déjà publiés gardent leur habillage.</p>';
-  else sc='<div class="psc-ap-tc">'+pscAmbEnv(psCarteDe(moi,'psc-tc-ap',{f:f,id:id}),o.t==='ambiance'?id:'')+'</div>';
+  else sc='<div class="psc-ap-tc">'+psCarteDe(moi,'psc-tc-ap',{f:f,id:id})+'</div>';
   var G=[];
   if(a){
     if(on){G.push('<span class="ps-cs fait">'+psI('coche')+'Porté</span>');

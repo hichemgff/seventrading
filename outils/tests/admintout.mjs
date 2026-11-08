@@ -128,7 +128,7 @@ for(const [i,email] of ADMINS.entries()){
     return {R,ok,pub:Object.keys(R).every(f=>eqP[f]===R[f]),fil:Object.keys(R).every(f=>(moi.eq||{})[f]===R[f]),
       cadre:psCadreDe(sfMoi())===R.c,pp:(psDefis()&&psDefis().pp||[]).find(x=>x.x.id==='pp-cadre')};
   });
-  ok(Object.keys(port.ok).length===8&&Object.values(port.ok).every(Boolean),nom+' : un objet virtuel de chaque genre se porte ('+Object.values(port.R).join(', ')+')');
+  ok(Object.keys(port.ok).length===7&&Object.values(port.ok).every(Boolean),nom+' : un objet virtuel de chaque genre se porte (sept genres, sans les ambiances retirées : '+Object.values(port.R).join(', ')+')');
   ok(port.pub&&port.fil&&port.cadre,nom+' : ce qui est porté se montre (le Fil, la carte) et se publie (public.pass.eq)');
   ok(!port.pp||!port.pp.fait||tomAvant.inv.length===0,nom+' : le premier pas « Porte un cadre » ne se fait pas avec un cadre virtuel ('+JSON.stringify(port.pp&&{fait:port.pp.fait,pris:port.pp.pris})+')');
   const fil=await p.evaluate(c=>{switchView('commu');soc.onglet='fil';renderCommu();return new Promise(r=>setTimeout(()=>r(document.querySelectorAll('#soc-host .ps-avt, #soc-host [class*="ps-c-"]').length),900))},port.R.c);

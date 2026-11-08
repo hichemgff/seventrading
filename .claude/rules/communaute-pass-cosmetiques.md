@@ -151,7 +151,7 @@ citation, « minotortrading.com ». Les images sont du même site (`/pass-art/`,
 ## « Ma carte » et le Trésor : de grands aperçus
 
 Chaque rangée de « Ma carte » (`.psc-op`, 136 px ; 118 au téléphone) : un cadre ou un avatar sur une photo de 80 px (72), une bannière en
-120 × 68, une ambiance de même, une typographie, un titre, une citation sur l'onyx ; sous l'aperçu, **un filet de la couleur de sa rareté**
+120 × 68, une ambiance de même (retirée le 8 novembre 2026, plus bas), une typographie, un titre, une citation sur l'onyx ; sous l'aperçu, **un filet de la couleur de sa rareté**
 (en plus de son point). Le Trésor et la Néo-Agora : le cadre et l'avatar à 68 px, la bannière en 124 × 70.
 
 ## Les images (`pass-art.py`, `pass-art-oeuvres.json`)
@@ -258,6 +258,9 @@ encore des éléments trading également ! »** Rien de ce qu'il a retiré ne re
 
 ### Les ambiances : une lumière et une matière (`PS_AMB`, `psAmbMatSVG`, `psCvAmbiance`, `--amb-x`)
 
+**Retirées le jour même** (« Enlève les ambiances, ça sert à rien ») : ce qui suit est l'historique ; voir « Les ambiances retirées »,
+à la fin de la note.
+
 - Plus de dégradés saturés plaqués : **une teinte discrète, une lueur douce et une matière** — Nuit de l'Olympe (les étoiles), Aube d'Éos
   (l'horizon et ses bandes), Égée profonde (des reflets d'eau ondés), Marbre du Parthénon (le veinage), Forge d'Héphaïstos (des braises
   qui montent), Pourpre de Tyr (une soie moirée), Or de Midas (des éclats de feuille d'or), Néon de Cnossos (les murs du labyrinthe en
@@ -299,7 +302,7 @@ pas (les chances par rareté inchangées, celles par objet baissent un peu).
 |---|---|---|---|---|---|---|
 | Cadre | Ruban du téléscripteur (`c-ticker`, l'acier : perforations, cotes et flèches gravées) | Corbeille de Brongniart (`c-corbeille`, le bronze : la balustrade) | Chandeliers gravés (`c-chandeliers`, l'argent : creux quand ça monte, plein quand ça baisse) | Carnet d'ordres d'Hermès (`c-carnet`, l'or : les barres de profondeur) | Cloche de Wall Street (`c-cloche`, l'or ciselé, la grecque, la cloche en haut) | Hausse et baisse de l'Olympe (`c-hausse`, chevrons d'or sur l'émail noir, les cornes, des perles) |
 | Avatar (médaille) | Cloche de l'ouverture (`a-cloche`) | Colonnes de la Bourse (`a-colonnes`) | Chandeliers d'Hermès (`a-chandeliers`) | L'Ours de la baisse (`a-ours`) | Le Taureau de la hausse (`a-taureau-hausse`) | Le Taureau et l'Ours (`a-taureau-ours`, sur la grille d'or) |
-| Ambiance | Brume de Londres (`m-londres`) | Ouverture de New York (`m-newyork` : les fenêtres de Manhattan) | Session de Séléné (`m-asie` : la lune) | Clôture d'Hespéros (`m-cloture` : l'étoile du soir) | Salle des marchés orbitale (`m-salle` : les écrans) | Carnet d'Ouranos (`m-ouranos` : le ciel en carnet d'ordres) |
+| Ambiance (retirées) | Brume de Londres (`m-londres`) | Ouverture de New York (`m-newyork` : les fenêtres de Manhattan) | Session de Séléné (`m-asie` : la lune) | Clôture d'Hespéros (`m-cloture` : l'étoile du soir) | Salle des marchés orbitale (`m-salle` : les écrans) | Carnet d'Ouranos (`m-ouranos` : le ciel en carnet d'ordres) |
 | Titre | Sonneur de la cloche | Lecteur du carnet | Funambule du spread | Veilleur de la session d'Asie | Dompteur de la volatilité | Survivant des krachs |
 | Citation | La tendance est ton amie. | Achète la rumeur, vends la nouvelle. | Coupe tes pertes, laisse courir tes gains. | Le marché monte par l'escalier et descend par l'ascenseur. | Le marché peut rester irrationnel plus longtemps que tu ne restes solvable. | Personne ne sonne la cloche au sommet. |
 
@@ -331,6 +334,38 @@ image de plus dans `pass-art/` (tout est dessiné en SVG).
 
 - La lunette de 8 (plutôt que 6 et un filet, ou deux filets) ; la grecque seulement sur les bords droits ; les coins à 28 px ; l'écrin de
   l'image partagée (la carte arrondie sur sa nappe ou sur le noir).
-- Les quatorze matières et leurs couleurs plus sourdes ; la barre d'alpha pâle ; l'ambiance qui éclaire aussi l'œuvre en « écran ».
+- ~~Les quatorze matières et leurs couleurs plus sourdes ; la barre d'alpha pâle ; l'ambiance qui éclaire aussi l'œuvre en « écran ».~~
+  Sans objet : les ambiances sont retirées (plus bas).
 - La pièce : le « M » aux cornes (plutôt que le sceau du taureau, illisible à 14 px) ; la tranche cannelée.
 - Les trente objets du trading, leurs noms et leurs raretés ; les avatars en médailles dessinées (l'ours, le taureau).
+
+## Les ambiances retirées (8 novembre 2026)
+
+Demande de l'utilisateur, au téléphone : **« Enlève les ambiances, ça sert à rien. »** Ajoutées à la liste de ce qu'il a retiré
+(CLAUDE.md) : ne jamais les réintroduire. Les autres genres et leurs identifiants n'ont pas bougé ; aucune règle Firestore.
+- **Le catalogue** : les quatorze objets `m-…` (`t:'ambiance'`) quittent `PS_OBJ` ; plus de genre « ambiance » (`PS_TYPES`,
+  `PS_TYPE_NOM`, `PS_EQ_T`, `PS_AG_F`, `PSM_GENRES`, `PS_SANS`, `PS_PORTE_MSG`) ; « Ma carte » a **neuf sections** (plus de ligne
+  « Ambiance », `PSC_SEC`) ; le Trésor **sept genres** ; `PS_DEPART2` = l'avatar et la typographie (le Grand Livre : « De nouveaux
+  objets de départ : un avatar, une typographie », aussi pour les lignes d'avant). Les coffres et la Néo-Agora tirent parmi les autres
+  objets de la même rareté (chances par rareté et prix inchangés ; la vitrine du jour a changé le 8 novembre). La page de vente de
+  la Communauté (`produits.py`, régénérée) ne les nomme plus dans « Le Trésor ».
+- **Le code retiré** : `PS_AMB`, `psAmbMatSVG`, `psCvAmbiance`, `psAmbDe`, `psAmbCls(Id)`, `psAmbMaj`, `pscAmbEnv`, la règle `amb-` de
+  `psCosRegle`, l'aperçu `.ps-ap-ambiance`, les nappes (`.ps-salle.ps-amb`, `.ps-plq.ps-amb`, `.psc-ap-amb`), `.ps-tc2.ps-amb::after`,
+  les classes `.ps-m-…` et leurs jumelles du clair. **La carte** garde la lunette de la vague 4 sur l'onyx, la barre d'alpha `#F2F2F7`
+  et le filet `rgba(255,243,212,.16)` ; **l'image partagée** pose la carte sur le noir ; **le bilan de saison** prend sa bannière ;
+  `psCarteRang` ne compte plus `m`. `index.html` : −19 Ko (17 034 962 → 17 015 757 octets).
+- **Les sauvegardes** (`psRetire(id)`, pass-donnees.js : un `m-…` que le catalogue ne connaît pas) : une ambiance possédée reste dans
+  `P.inv` sans rien faire (ni montrée, ni comptée par `psNbObjets` — « Objets du trésor », « Le trésor de Crésus » —, ni vendue) ;
+  `eq.m` s'efface à la lecture (`psEtat`) et part à la prochaine écriture normale ; il n'est plus publié ni relu (`PS_EQ_T`), une carte
+  qui le porte encore ne prend aucune teinte. **Rien n'est remboursé** (le code n'a aucun mécanisme pour un objet retiré du jeu).
+- **Le Grand Livre** (`psTxRetire`) : les lignes d'une ambiance portée, achetée, vendue ou passée au marché se taisent ; un coffre ou
+  une récompense qui en avait donné une garde sa ligne, sans son nom.
+- **Le marché des traders** : une annonce d'ambiance ne se montre plus (`psmVisible`) ni ne s'achète ; **celle d'un trader lui revient
+  comme une annonce retirée** (`psmCourse`, (A) : `psmEtapeRetirer`, l'objet au trésor par `psmRendre`), l'offre reçue pour elle est
+  refusée, rien ne s'écrit chez les autres ; la pastille ne compte que les offres d'un objet connu (`psmBadge`).
+- Tests : `passcos.mjs` « 7 ter » (plus aucune ambiance au catalogue, dans les genres, les coffres, 90 vitrines, le marché, les clés ;
+  une sauvegarde avec `eq.m`, des ambiances au trésor, en vente et au Grand Livre s'ouvre sans erreur ni teinte — le Trésor, la
+  Néo-Agora, les coffres, le Grand Livre, Ma carte, l'image, le bilan ; deux captures, `shots/passcos_sansamb-*`) ; `passmarche.mjs`
+  (une annonce d'ambiance à soi retirée, l'offre refusée, celle d'un autre intacte et invisible) ; adaptés : `pass.mjs` (deux objets de
+  départ, sept genres, neuf sections, l'aperçu et le survol d'une ambiance remplacés par leur absence), `passcos.mjs` (« 7 bis », les
+  24 objets du trading), `admintout.mjs` (sept genres portés).

@@ -151,6 +151,10 @@ et étagère ensemble à chaque hauteur), au téléphone le fondu du bas, les no
 animations (une tâche, « +40 α », le compteur, les Mint’or, un niveau, une carte, « Tout réclamer ») puis leur absence en mouvement
 réduit ; des captures de chaque page. Adaptés aux cinq onglets : `minotorpass.mjs`, `pass.mjs` (`ong(page)` : l'onglet puis la page),
 `passmarche.mjs` (la pastille de la Boutique), `adresses.mjs` (`#ps-s-coffres`).
+**Relevé le 8 novembre 2026** (au retrait des ambiances, sans lien avec lui) : « le compteur a défilé jusqu'au nouveau total (1 740) »
+échoue en 1440 900 et 390 844, **aussi sur le commit d'avant** (8c31a32) — la réclamation d'une tâche fige la page environ 1,3 s, le
+compteur ne part qu'à 2,2 s et le test le lit à 2,05 s (1 714). À regarder : le temps du dessin après une réclamation, ou l'attente
+du test.
 
 ## À valider avec l'utilisateur
 

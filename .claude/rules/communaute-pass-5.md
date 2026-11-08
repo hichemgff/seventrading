@@ -16,7 +16,7 @@ travaux, les insignes du Classement, la fin de saison — **tout reste**, rien n
   la culture trading (même, personnalité connues, évènements connues, ect.. tout ce qui touche de prêt ou de loin au trading) faut
   faire beaucoup mieux que ça ».
 - Puis, par le chef de projet : **le nom est « Minotor Pass »** (pas « L'Odyssée », proposé d'abord) ; **garder** la gamification du
-  profil (avatar, bannière, typographie, ambiance…), les coffres, les clés, le Trésor, le marché (« top ») ; **des points inspirés
+  profil (avatar, bannière, typographie, ambiance — retirée le 8 novembre 2026 —…), les coffres, les clés, le Trésor, le marché (« top ») ; **des points inspirés
   de l'« Aura Farm » de Lucid** (sa capture), adaptés à Minotor : un tableau de tâches en colonnes — du jour, de la semaine, du mois,
   de la saison —, cochées toutes seules, leur alpha à droite, leur progression, une récompense quand une colonne est entière ;
   **ce qui donne des points** : les payouts, **le P&L** (cela change la règle d'avant : le trading compte), la discipline, Learning et

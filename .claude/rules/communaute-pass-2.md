@@ -32,7 +32,9 @@ P5 (les travaux, les insignes, la fin de saison). Chaque lot ajoute sa section i
 
 - **L'état** (`psEtat`) normalise aussi `mk`, `mkVu` (le marché), `cles` (les clés secrètes), `sai` (les compteurs de la saison),
   `ins`, `insVu` (les insignes) : des objets ; **une clé inconnue n'est jamais effacée** (un appareil plus récent a pu l'écrire).
-- **La version 2** (`psDepartV2`, `PS_DEPART2`) : une seule fois, les trois objets de départ qui manquent — `a-taureau` (un avatar),
+- **La version 2** (`psDepartV2`, `PS_DEPART2` ; **deux objets depuis le 8 novembre 2026** : l'ambiance `m-olympe` est retirée avec
+  les autres, le Grand Livre dit « un avatar, une typographie » — note `communaute-pass-cosmetiques`, « Les ambiances retirées ») :
+  une seule fois, les trois objets de départ qui manquent — `a-taureau` (un avatar),
   `p-systeme` (une typographie), `m-olympe` (une ambiance) —, **jamais portés d'office**, un mouvement au Grand Livre (`k:'depart2'`,
   « De nouveaux objets de départ : un avatar, une typographie, une ambiance »), puis `P.v = 2` et l'écriture. **Tant que le catalogue
   ne les connaît pas** (`psDepart2Prets` : `psObjet` de chacun ; le lot 3 les ajoute à `PS_OBJ`), rien ne se donne et la version
@@ -51,7 +53,8 @@ P5 (les travaux, les insignes, la fin de saison). Chaque lot ajoute sa section i
   (`psAlphaEntre(S.de, aujourd'hui)` redonne l'alpha de la saison) ; `psMoisAvant(iso)` = `{k, de, a}` du mois d'avant. **`psElaguer`
   garde désormais le mois d'avant en entier** (en plus de la saison et de sa semaine d'avant) : son alpha se publie (`mp`).
 - **Ce que voient les autres** (`public/{uid}.pass`, version 2) — `psPublic` publie en plus :
-  - dans `eq` : `a`, `p`, `m` (avatar, typographie, ambiance : un objet à soi **du bon genre**, `PS_EQ_T`), `in` (trois insignes au plus,
+  - dans `eq` : `a`, `p`, `m` (avatar, typographie, ambiance — `m` ni publié ni relu depuis le 8 novembre 2026, les ambiances
+    retirées — : un objet à soi **du bon genre**, `PS_EQ_T`), `in` (trois insignes au plus,
     gagnés), `ch` (quatre chiffres au plus, `PS_CHIFFRES` : pay, chal, fil, sv, dj, su, no, ins ; par défaut `PS_CHIFFRES_DEF`) —
     `psEqPublic(P)` ;
   - `k` : `{dj (défis du jour de la saison), su (paliers de succès pris), no (objets possédés)}` — `psChiffresK` ;

@@ -24,8 +24,8 @@ var PSM_DIME=0.10, PSM_JOURS=7, PSM_MAX=5, PSM_OFFRES=10, PSM_RES=864e5, PSM_TRA
 // Les pages de la Néo-Agora : [clé, nom, nom court du téléphone].
 var PSM_PAGES=[['vitrine','La vitrine des dieux','Vitrine'],['marche','Le marché des traders','Marché'],['vendre','Vendre','Vendre'],['ventes','Mes ventes','Ventes'],['offres','Offres','Offres']];
 var PSM_GENRES=[['tout','Tout'],['cadre','Cadres'],['banniere','Bannières'],['titre','Titres'],['citation','Citations'],['cert','Certificats'],
-  ['avatar','Avatars'],['police','Typographies'],['ambiance','Ambiances']];
-var PSM_GENRE_NOM={cadre:'Cadre',banniere:'Bannière',titre:'Titre',citation:'Citation',cert:'Certificat',avatar:'Avatar',police:'Typographie',ambiance:'Ambiance'};
+  ['avatar','Avatars'],['police','Typographies']];
+var PSM_GENRE_NOM={cadre:'Cadre',banniere:'Bannière',titre:'Titre',citation:'Citation',cert:'Certificat',avatar:'Avatar',police:'Typographie'};
 // Les tris : [clé, nom, nom court du téléphone].
 var PSM_TRIS=[['rares','Les plus rares','Rares'],['prix','Les moins chers','Moins chers'],['recents','Les plus récents','Récents']];
 // geste : un geste en cours par annonce (l:lid) ou par offre (o:oid) — un double clic n'ouvre pas deux fenêtres.
@@ -381,6 +381,8 @@ async function psmCourse(){
     var o=psObjet(L.o), nom=o?o.nom:'Un objet';
     if(L.etat==='ouvert'){
       if(!PSM_ON||!(L.exp>now)){apres.push(psmEtapeRetirer(L));return}            // expirée (ou le marché coupé) : elle se retire, l'objet revient
+      // une ambiance (retirée du Pass le 8 novembre 2026) : son annonce se retire comme une autre, l'objet revient au vendeur
+      if(typeof psRetire==='function'&&psRetire(L.o)){apres.push(psmEtapeRetirer(L));return}
       if(!m){                                                                      // une annonce sans trace
         if(P.inv[L.o]){delete P.inv[L.o];M[L.id]=psmT({k:'v',o:L.o,px:L.px,ts:L.cree||now,e:'ouvert'});ch=true}   // l'objet retourne au dépôt
         else apres.push(psmEtapeRetirer(L));                                       // sans objet derrière elle : elle se retire
@@ -440,7 +442,7 @@ async function psmCourse(){
     PSM.offR.forEach(function(x){
       if(x.etat==='ouverte'){
         var L=mesIds[x.lid];
-        if(!L||L.etat!=='ouvert'||!(L.exp>now)){x.etat='refusee';apres.push(psmEtapeOffre(x.id,'refusee'));return}
+        if(!L||L.etat!=='ouvert'||!(L.exp>now)||(typeof psRetire==='function'&&psRetire(L.o))){x.etat='refusee';apres.push(psmEtapeOffre(x.id,'refusee'));return}
         if(!P.mkVu['o:'+x.id]){P.mkVu['o:'+x.id]=now;ch=true;notifs.push({quoi:'mk-offre',o:x.o,ps:x.dps,px:x.px,oid:x.id,lid:x.lid})}
       }else if(now-x.cree>7*864e5)apres.push(psmEtapeOffreEffacer(x.id));
     });
@@ -603,8 +605,9 @@ async function psmUnGeste(k,fn){
 function psmBadge(){
   if(!PSM_ON||PSM.ko==='regle'||!psPeut())return 0;
   var moi=psmMoi(), P=psEtat(), now=Date.now(), n=0;
-  (PSM.offR||[]).forEach(function(x){if(x.etat==='ouverte'&&x.a===moi)n++});
-  (PSM.offE||[]).forEach(function(x){var v=P&&P.mkVu&&P.mkVu['a:'+x.id];if(x.etat==='acceptee'&&v&&now-v<PSM_RES&&!(P.mk&&P.mk[x.lid]))n++});
+  // seulement ce que la page des offres montre : un objet que le catalogue connaît (pas une ambiance, retirée le 8 novembre 2026)
+  (PSM.offR||[]).forEach(function(x){if(x.etat==='ouverte'&&x.a===moi&&psObjet(x.o))n++});
+  (PSM.offE||[]).forEach(function(x){var v=P&&P.mkVu&&P.mkVu['a:'+x.id];if(x.etat==='acceptee'&&v&&now-v<PSM_RES&&!(P.mk&&P.mk[x.lid])&&psObjet(x.o))n++});
   return n;
 }
 function psmNavHTML(){

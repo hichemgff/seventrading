@@ -235,6 +235,31 @@ const Ts=await trace('t-scalpeur');
 await p.evaluate(lid=>{__db['marche/'+lid].exp=Date.now()-1000},Ts.lid);await regler();
 R=await p.evaluate(lid=>({inv:psEtat().inv['t-scalpeur'],e:psEtat().mk[lid].e}),Ts.lid);
 ok(R.inv===1&&R.e==='rendu'&&!(await db('marche/'+Ts.lid)),'une annonce expirée : retirée, l’objet revient');
+// Les ambiances, retirées du Pass le 8 novembre 2026 : une annonce d'ambiance déjà au marché ne bloque rien. Elle ne se montre plus ;
+// la mienne me revient comme une annonce retirée (l'objet au trésor, sans effet, rien de remboursé) et l'offre reçue pour elle est
+// refusée ; celle d'un autre trader n'est pas touchée (rien ne s'écrit chez les autres), elle ne s'achète plus.
+R=await p.evaluate(async()=>{const P=psEtat(), now=Date.now(), J=864e5;
+  P.mk['moi-amb']={k:'v',o:'m-tyr',px:3000,ts:now-J,e:'ouvert',s:'vieille',tc:now-J};delete P.inv['m-tyr'];
+  __db['marche/moi-amb']={v:1,vend:'moi',vps:'TomJedusor',o:'m-tyr',t:'ambiance',r:'rare',px:3000,cree:now-J,exp:now+6*J,etat:'ouvert'};
+  __db['marcheOffres/o-amb']={de:'u4',dps:'LeaScalp',a:'moi',lid:'moi-amb',o:'m-tyr',px:2000,cree:now-6e4,etat:'ouverte'};
+  __db['marche/u4-amb']={v:1,vend:'u4',vps:'LeaScalp',o:'m-cnossos',t:'ambiance',r:'legendaire',px:9000,cree:now-J,exp:now+6*J,etat:'ouvert'};
+  const autre=JSON.stringify(__db['marche/u4-amb']), dr=P.dr, n=psNbObjets(P);
+  psChange(true);PSM.regle=null;await psmRegler(true);
+  const Q=psEtat(), lu=psmLire('u4-amb',__db['marche/u4-amb']);
+  return {inv:Q.inv['m-tyr'],e:Q.mk['moi-amb']&&Q.mk['moi-amb'].e,annonce:!!__db['marche/moi-amb'],offre:(__db['marcheOffres/o-amb']||{}).etat,
+    autre:JSON.stringify(__db['marche/u4-amb'])===autre,dr:Q.dr===dr,n:psNbObjets(Q)===n,vis:psmVisible(lu),achat:(await psmAcheter(lu)).err,
+    badge:psmBadge(),tx:psTxRetire(Q.tx.find(t=>t.k==='mk-retour'&&t.o==='m-tyr')||{})}});
+ok(R.inv===1&&R.e==='rendu'&&!R.annonce&&R.dr&&R.n,'une ambiance en vente : son annonce se retire, l’objet revient au trésor (sans effet, ni compté), rien de remboursé');
+ok(R.offre==='refusee'&&R.autre&&!R.vis&&R.achat==='absent'&&R.tx,'l’offre reçue pour elle est refusée ; l’annonce d’un autre n’est pas touchée, ne se montre pas, ne s’achète pas ; le Grand Livre se tait');
+await page('marche');
+R=await p.evaluate(()=>({l:!!document.querySelector('#ps [data-lid="u4-amb"],#ps [data-lid="moi-amb"]'),g:/Ambiance/.test((document.getElementById('psm-genres')||{}).textContent||''),
+  t:/m-(tyr|cnossos)/.test(document.getElementById('ps').innerHTML)}));
+await page('ventes');
+R.v=await p.evaluate(()=>!!document.querySelector('#ps [data-lid="moi-amb"]')||/m-tyr/.test(document.getElementById('ps').innerHTML));
+await page('offres');
+R.o=await p.evaluate(()=>!!document.querySelector('#ps [data-oid="o-amb"]'));
+ok(!R.l&&!R.g&&!R.t&&!R.v&&!R.o,'le marché, « Mes ventes » et « Offres » : aucune ambiance (ni annonce, ni genre, ni offre)');
+await p.evaluate(()=>{delete __db['marche/u4-amb'];delete __db['marcheOffres/o-amb']});
 await page('ventes');
 R=await p.evaluate(()=>[...document.querySelectorAll('#ps .psm-page .ps-sec-h h3')].map(h=>h.textContent));
 ok(['En vente','Vendus','Revenus dans ton trésor','Mes achats'].every(t=>R.includes(t)),'« Mes ventes » : en vente, vendus, revenus dans ton trésor, mes achats');
