@@ -42,13 +42,23 @@ def lut():
 LUT = lut()
 
 def get(url, essais=5):
+    # une adresse qui porte une espace ou un accent (le Met : « …/DP102163 .jpg ») est encodée ; ce qui l'est déjà (%20, %27) ne change
+    # pas, et le cache garde le nom tiré de l'adresse telle que la source la donne
+    url = urllib.parse.quote(url, safe=":/?#[]@!$&'()*+,;=%~")
     for i in range(essais):
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=90) as r:
                 return r.read()
         except Exception as e:
             if i == essais - 1: raise
-            time.sleep((20 if '429' in str(e) else 2) * (i + 1))
+            # Commons limite les requêtes (429) et dit combien attendre (Retry-After) : on attend ce qu'il demande, une seule
+            # requête à la fois ; au-delà de deux minutes (un original refusé : 600 s), inutile d'insister
+            ra = getattr(e, 'headers', None) and e.headers.get('Retry-After')
+            if '429' in str(e) and ra and ra.isdigit():
+                if int(ra) > 120: raise
+                time.sleep(int(ra) + 2 + 3 * i)
+            else:
+                time.sleep((20 if '429' in str(e) else 2) * (i + 1))
 
 def cache_nom(url, ext='.jpg'):
     return os.path.join(CACHE, hashlib.sha1(url.encode()).hexdigest()[:20] + ext)
@@ -177,6 +187,17 @@ def fond_masque(a, tol, sat):
                 for y, x in c: vu[y, x] = True
     return vu
 
+def papier(L, r):
+    """Le niveau du papier (ou du fond clair d'un vase) autour de chaque point : le plus clair alentour — un maximum local pris sur
+    une image réduite, puis adouci — ; r : le rayon, en fraction de la largeur. Diviser la lumière par lui efface les taches, le ton
+    de la plaque et l'ombre d'un vase qui tourne, et garde le trait."""
+    h, w = L.shape; f = max(1, int(round(w * r / 3)))
+    H2, W2 = -(-h // f) * f, -(-w // f) * f
+    p = np.pad(L, ((0, H2 - h), (0, W2 - w)), mode='edge').reshape(H2 // f, f, W2 // f, f).max(axis=(1, 3))
+    im = Image.fromarray((np.clip(p, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(2))
+    return np.asarray(im.resize((w, h), Image.BILINEAR), np.float32) / 255.0
+
+
 def traiter(src, e, nom, tailles):
     im = Image.open(src); im = ImageOps.exif_transpose(im).convert('RGB')
     if e.get('rot'): im = im.rotate(-e['rot'], resample=Image.BICUBIC, expand=True, fillcolor=(235, 235, 235))
@@ -221,11 +242,22 @@ def traiter(src, e, nom, tailles):
         fond = hors
     obj = fond < 0.5
     # la lumière : la luminance, étalée entre ses percentiles sur l'objet seul, puis la « clarté » (un contraste local doux)
-    L = a[..., 0] * 0.30 + a[..., 1] * 0.59 + a[..., 2] * 0.11
+    mx = e.get('mix', [0.30, 0.59, 0.11])   # le mélange des couches (un ciel bleu plus sombre : plus de rouge, moins de bleu)
+    L = a[..., 0] * mx[0] + a[..., 1] * mx[1] + a[..., 2] * mx[2]
+    # une gravure, un dessin, un vase à fond blanc (8 novembre 2026) : le papier ramené à un même blanc avant d'être passé au noir
+    if e.get('plat'): L = np.clip(L / np.maximum(papier(L, e['plat']), 0.08), 0, 1)
     vals = L[obj] if obj.sum() > 100 else L.ravel()
     lo, hi = np.percentile(vals, e.get('lo', 1.0)), np.percentile(vals, e.get('hi', 99.6))
     L = np.clip((L - lo) / max(1e-3, hi - lo), 0, 1)
-    if e.get('inv'): L = 1 - L   # une gravure, un dessin à l'encre (le trait sombre sur le papier) : le trait devient l'or, le papier le noir
+    if e.get('inv'):
+        # une gravure, un dessin à l'encre, un vase à fond blanc (le trait sombre sur le papier) : le trait devient l'or, le papier le noir
+        Lp = L; L = 1 - L
+        if e.get('positif'):
+            # une photographie dans la page (un portrait dans un journal) : elle reste dans son sens, jamais en négatif
+            m = np.zeros_like(L)
+            for x0, y0, x1, y1 in e['positif']: m[int(y0 * HH):int(y1 * HH), int(x0 * WW):int(x1 * WW)] = 1
+            m = np.asarray(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(WW * 0.004)), np.float32) / 255.0
+            L = L * (1 - m) + np.power(Lp, e.get('positif_gamma', 1.0)) * m
     Li = Image.fromarray((L * 255).astype(np.uint8))
     if e.get('lisse'): Li = Li.filter(ImageFilter.MedianFilter(e['lisse']))   # une fresque granuleuse : le grain du mur adouci
     Li = Li.filter(ImageFilter.UnsharpMask(radius=max(4, int(WW * 0.03)), percent=e.get('clarte', 45), threshold=0))
@@ -234,6 +266,7 @@ def traiter(src, e, nom, tailles):
     g = e.get('gamma', 0.95); L = np.power(np.clip(L, 0, 1), g)
     # une légère courbe en S (des noirs profonds, des ors qui brillent)
     L = L + e.get('s', 0.10) * (L - 0.5) * (1 - np.abs(2 * L - 1))
+    if e.get('plafond'): L = L * e['plafond']   # un papier clair qui reste l'or, sans monter au champagne
     idx = np.clip((L * 255).round().astype(np.int32), 0, 255)
     col = LUT[idx]
     # une scène à fond perdu (un vase vu de près) : ses bords s'enfoncent dans le noir, l'œuvre sort de l'ombre
@@ -242,6 +275,10 @@ def traiter(src, e, nom, tailles):
         rr = np.sqrt(((xx0 - WW / 2) / (WW / 2)) ** 2 + ((yy0 - HH / 2) / (HH / 2)) ** 2)
         t = np.clip((rr - 0.55) / 0.6, 0, 1); t = t * t * (3 - 2 * t)
         col = col * (1 - e['vig'] * t)[..., None] + FOND * (e['vig'] * t)[..., None]
+    # un ciel ou une marge claire en haut : le haut qui s'enfonce dans le noir ([force, jusqu'où], en fraction de la hauteur)
+    if e.get('haut'):
+        fh, jh = e['haut']; u = np.clip(1 - np.arange(HH, dtype=np.float32) / (HH * jh), 0, 1); u = u * u * (3 - 2 * u)
+        k = (fh * u)[:, None, None]; col = col * (1 - k) + FOND * k
     # le fond : le noir d'onyx, une lueur à peine plus chaude au centre
     yy, xx = np.mgrid[0:HH, 0:WW]
     r = np.sqrt(((xx - WW / 2) / (WW / 2)) ** 2 + ((yy - HH * 0.46) / (HH / 2)) ** 2)
