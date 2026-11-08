@@ -28,8 +28,9 @@ const controle=async(nom)=>{
   const R=await p.evaluate(()=>({t:document.querySelectorAll('#ps [title],#pcd-f [title],#soc-host [title]').length,hx:document.documentElement.scrollWidth-document.documentElement.clientWidth,
     nat:document.querySelectorAll('#ps select,#ps input[type=checkbox]:not([hidden]),#pcd-f select').length,
     // jamais un montant : ni « $ » ni « € » collés à un nombre dans le Minotor Pass
-    // (le « $ » dessiné dans l'aperçu d'un habillage de certificat n'en est pas un : les aperçus d'objets sont écartés)
-    usd:(()=>{const ps=document.getElementById('ps');if(!ps)return null;const c=ps.cloneNode(true);c.querySelectorAll('.ps-ap,[class*="ps-ap-"],svg').forEach(x=>x.remove());
+    // (le « $ » dessiné dans l'aperçu d'un habillage de certificat n'en est pas un : les aperçus d'objets sont écartés ; ni une question de l'Oracle,
+    // .por-q — tirée de Learning ou du dictionnaire, son exemple chiffré « Compte 100K, drawdown 6 000 $ » n'est pas l'argent du trader)
+    usd:(()=>{const ps=document.getElementById('ps');if(!ps)return null;const c=ps.cloneNode(true);c.querySelectorAll('.ps-ap,[class*="ps-ap-"],svg,.por-q').forEach(x=>x.remove());
       return c.textContent.match(/\$ ?\d|\d ?\$|\d ?€/g)})()}));
   ok(R.t===0&&R.nat===0,nom+' : aucune bulle title, rien de natif');
   ok(R.hx<=1,nom+' : pas de défilement horizontal ('+R.hx+')');

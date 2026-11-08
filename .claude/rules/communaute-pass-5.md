@@ -215,7 +215,7 @@ La monnaie du Minotor Pass se dit **Mint’or** à l'écran (invariable : « 1 6
 partout : la plaque, l'en-tête, les tâches, les coffres, la Néo-Agora (« Entre 600 Mint’or et 4 500 Mint’or » : le nombre puis le nom, plus
 de « Δ » écrit devant un prix), le Trésor, les clés secrètes (`PSK_GENRES`), l'Oracle, le Codex, les quêtes, la cloche. **Les identifiants ne
 changent pas** (`dr`, `P.dr`, `psDr`, `psDeltaVisuel`, `ps3Delta`, la clé `'delta'` des portraits 3D) et **la pièce Δ reste dessinée comme
-avant** (un intitulé ne change jamais le design). Le « delta » du trading (l'order flow, au dictionnaire) n'a rien à voir et garde son nom.
+avant** (un intitulé ne change jamais le design) — redessinée le 8 novembre 2026 à la demande de l'utilisateur (« retravaille le logo des Mint'or ») : une pièce d'or frappée, le « M » aux cornes, note `communaute-pass-cosmetiques` (vague 4). Le « delta » du trading (l'order flow, au dictionnaire) n'a rien à voir et garde son nom.
 Dans les autres notes, « les deltas » désignent désormais les Mint’or.
 
 ## Validé par l'utilisateur (7 novembre 2026 : « Oui fait tout et deploie »)

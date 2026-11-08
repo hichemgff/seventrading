@@ -749,7 +749,7 @@ R=await p.evaluate(()=>{const n=t=>Object.keys(PS_OBJ).filter(id=>PS_OBJ[id].t==
     vign:document.querySelectorAll('#ps .ps-ob button.ps-ob-ap').length,aria:v&&v.getAttribute('aria-label'),pr:v&&v.getAttribute('aria-pressed'),
     agf:PS_AG_F.map(x=>x[0]).slice(-3).join(','),sansAv:PS_SANS.avatar}});
 ok(R.seg.length===8&&/^Avatars/.test(R.seg[5])&&/^Typographies/.test(R.seg[6])&&/^Ambiances/.test(R.seg[7]),'le trésor : huit genres, dont les avatars, les typographies et les ambiances');
-ok(R.av===24&&R.pol===9&&R.amb===8,'24 avatars (12 pièces et têtes antiques de plus, 7 novembre 2026 : passcos.mjs), 9 typographies, 8 ambiances au catalogue');
+ok(R.av===30&&R.pol===9&&R.amb===14,'30 avatars (12 pièces et têtes antiques de plus, 7 novembre 2026, et 6 médailles du trading, vague 4 : passcos.mjs), 9 typographies, 14 ambiances au catalogue (6 du trading, vague 4)');
 ok(R.dep,'les trois objets de départ (Taureau de Minotor, Système, Nuit de l’Olympe) sont dans ton trésor, version 2');
 ok(R.rar==='Toutes,Mortel,Héroïque,Titan,Olympien,Divin,Primordial'&&R.sw==='switch'&&R.swc==='false','le filtre de rareté et l’interrupteur maison « Seulement les miens » (role=switch, rien de natif)');
 ok(R.vign>0&&/^Voir .+ en grand$/.test(R.aria||'')&&/^(true|false)$/.test(R.pr||''),'chaque vignette est un bouton (« '+R.aria+' », aria-pressed)');
@@ -929,11 +929,11 @@ await p.click('#psc-o-a .psc-plus');await p.waitForTimeout(700);
 R=await p.evaluate(()=>({o:PSU.onglet,ag:PSU.ag2,g:typeof PSM!=='undefined'&&PSM.genre,q:typeof PSM!=='undefined'&&PSM.q,on:(document.querySelector('#psm-genres [aria-checked=true]')||{}).textContent,
   t:!!document.querySelector('#psm-t-marche[aria-selected=true]'),marche:typeof psmTrouver==='function',col:PSU.col,n:document.querySelectorAll('#ps .ps-ob[data-id]').length}));
 ok(R.marche?R.o==='agora'&&R.ag==='marche'&&R.g==='avatar'&&R.q===''&&R.t&&R.on==='Avatars':R.o==='collection'&&R.col==='avatar'&&R.n===12,
-  R.marche?'« Trouver d’autres avatars » ouvre le marché des traders, sur les avatars':'« Trouver d’autres avatars » ouvre le trésor des avatars (les vingt-quatre, où les trouver)');
+  R.marche?'« Trouver d’autres avatars » ouvre le marché des traders, sur les avatars':'« Trouver d’autres avatars » ouvre le trésor des avatars (les trente, où les trouver)');
 // sans le marché (pass-marche.js absent) : le trésor de ce genre
 R=await p.evaluate(()=>{const f=window.psmTrouver;window.psmTrouver=undefined;try{pscTrouver('avatar')}finally{window.psmTrouver=f}
   return {o:PSU.onglet,col:PSU.col,n:document.querySelectorAll('#ps .ps-ob[data-id]').length,miens:PSU.miens}});
-ok(R.o==='collection'&&R.col==='avatar'&&!R.miens&&R.n===24,'sans le marché : le trésor des avatars (les vingt-quatre, où les trouver)');
+ok(R.o==='collection'&&R.col==='avatar'&&!R.miens&&R.n===30,'sans le marché : le trésor des avatars (les trente, où les trouver)');
 if(await p.evaluate(()=>typeof PSM!=='undefined')){await p.evaluate(()=>{PSM.genre='tout';PSU.ag2='vitrine'})}
 await ong('carte');await p.waitForTimeout(500);
 // la typographie : ta carte et ta plaque, chargée à la demande
@@ -968,7 +968,7 @@ R=await p.evaluate(()=>{const s=document.getElementById('ps-salle'), q=document.
       const r=n(cs.getPropertyValue('--amb-a'))===PS_AMB[k].a&&n(cs.getPropertyValue('--amb-l'))===PS_AMB[k].l;e.remove();return r}),
     ail:document.querySelectorAll('#ps-corps .ps-amb:not(.ps-tc):not(.ps-ap-ambiance)').length}});
 ok(/ps-amb ps-m-cnossos/.test(R.s)&&/ps-amb ps-m-cnossos/.test(R.q)&&/ps-amb ps-m-cnossos/.test(R.tc||''),'une ambiance : ta carte, le haut de ton Pass et ta plaque');
-ok(R.bar==='rgb(77, 163, 255)'&&Math.abs(R.op-(clair?.22:.55))<.01,'… l’accent de la barre d’alpha de ta carte (bleu électrique), la nappe du haut du Pass à '+R.op);
+ok(R.bar==='rgb(196, 214, 255)'&&Math.abs(R.op-(clair?.22:.55))<.01,'… l’accent de la barre d’alpha de ta carte (un bleu pâle et sobre depuis la vague 4 : le bleu électrique d’avant), la nappe du haut du Pass à '+R.op);
 ok(R.jamais&&R.meme&&R.ail===0,'jamais le vert, le rouge ni l’or de l’action (à plus de 40 de chacun ; le CSS et PS_AMB disent les mêmes couleurs) ; rien d’autre ne prend l’ambiance');
 ok(M&&M.l<=3,'le message d’une ambiance : '+(M&&M.l)+' ligne(s)');
 await shot('macarte_porte');

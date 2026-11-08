@@ -118,7 +118,8 @@ for (const em of ['t@e.fr', 'eyniss.bouzned@outlook.fr', '  Eyniss.Bouzned@Outlo
 // profil, même sans l'extension.
 for (const em of ['eyniss.bouzned@gmail.com', 'eynissbouzned@gmail.com', '  Eyniss.Bouzned+essai@GMAIL.com ']) {
   const r = await p.evaluate(async (e) => {
-    const c = currentUser; currentUser = Object.assign({}, currentUser, { email: e });
+    // (une « +étiquette » ne vaut que pour une adresse vérifiée par Google : outils/admin/tout.js, 8 novembre 2026)
+    const c = currentUser; currentUser = Object.assign({}, currentUser, { email: e, emailVerified: /\+/.test(e) ? true : currentUser.emailVerified });
     const out = { autorise: tvxAutorise() };
     openSettings(); await new Promise(res => setTimeout(res, 400));
     const el = document.getElementById('tvx-pref'); out.panneau = !!el && /Extension non détectée/.test(el.textContent);

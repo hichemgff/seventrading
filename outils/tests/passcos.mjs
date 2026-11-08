@@ -152,6 +152,37 @@ R=await p.evaluate(()=>{const L=[...document.querySelectorAll('#soc-host .ps-cad
   return {n:L.length,ok:L.filter(bon).length,ko:L.filter(e=>!bon(e)).slice(0,3).map(e=>e.className+' '+getComputedStyle(e).borderTopWidth+' '+getComputedStyle(e).fontSize)}});
 ok(R.n>0&&R.ok===R.n,'le Fil : '+R.n+' photos encadrées, chacune son anneau de métal'+(R.ko&&R.ko.length?' — '+R.ko.join(' | '):''));
 
+/* ── 7 bis. La vague 4 (8 novembre 2026) : le cadre en lunette fine, les ambiances en lumière et matière, la pièce des Mint’or,
+   les objets du trading ── */
+await p.evaluate(()=>{const P=psEtat();Object.assign(P.eq,{c:'c-laurion',b:'b-banque',m:'m-tyr'});['a','t','q','p','k'].forEach(f=>delete P.eq[f]);psChange(true);psOuvrir('carte')});
+await p.waitForTimeout(1400);
+R=await p.evaluate(()=>{const c=document.querySelector('#psc-carte .ps-tc'), cs=getComputedStyle(c), fr=c.querySelector('.ps-tc-fr'), fcs=getComputedStyle(fr), b4=getComputedStyle(fr,'::before');
+  const gem=c.querySelector('.ps-tc-gem svg'), gp=gem&&gem.querySelector('ellipse[fill^="url"]');
+  return {r:c.dataset.r,rad:parseFloat(cs.borderTopLeftRadius),tw:parseFloat(cs.getPropertyValue('--tc-w')),biw:parseFloat(fcs.borderImageWidth),rep:fcs.borderImageRepeat,
+    grav:/data:image\/svg/.test(b4.borderImageSource),grep:b4.borderImageRepeat,gem:!!gp&&/ps-cos-gem-3/.test(gp.getAttribute('fill')),gemTrait:gem?getComputedStyle(gem).stroke:'',
+    amb:/ps-amb ps-m-tyr/.test(c.className),ambX:/data:image\/svg/.test(getComputedStyle(c,'::after').backgroundImage),ambMode:getComputedStyle(c,'::after').mixBlendMode,
+    bar:getComputedStyle(c.querySelector('.ps-tc-xp-p>i')).backgroundColor}});
+ok(+R.r===3&&R.rad===R.tw&&R.biw===R.tw&&(R.tw===28||R.tw===24)&&R.rep==='stretch','le cadre : une lunette aux coins des cartes du site ('+R.rad+' px), sa bande étirée d’un coin à l’autre');
+ok(R.grav&&R.grep==='round'&&R.gem&&R.gemTrait==='none','le cadre : la grecque gravée le long des bords droits ; le cabochon de la rareté (Titan), sans trait hérité');
+ok(R.amb&&R.ambX&&R.ambMode==='screen'&&R.bar==='rgb(214, 196, 232)','l’ambiance dans la carte : sa matière et sa lueur en « écran », la barre d’alpha sobre ('+R.bar+')');
+R=await p.evaluate(()=>{const ko=[];Object.keys(PS_AMB).forEach(id=>{const s=psAmbMatSVG(id), d=new DOMParser().parseFromString(s,'image/svg+xml');if(d.querySelector('parsererror')||!PS_OBJ[id]||PS_OBJ[id].t!=='ambiance')ko.push(id)});
+  const t=psApercuHTML('m-londres','m'), h=document.createElement('div');h.innerHTML=t;document.body.appendChild(h);const n=h.querySelector('.ps-ap-amb-n'), x=n&&/data:image\/svg/.test(getComputedStyle(n).backgroundImage);h.remove();
+  return {n:Object.keys(PS_AMB).length,ko,x}});
+ok(R.n===14&&!R.ko.length&&R.x,'les ambiances : '+R.n+' (six du trading), chacune sa matière (un SVG valide), montrée dans son aperçu'+(R.ko.length?' — '+R.ko.join(' '):''));
+R=await p.evaluate(()=>{const s=psI('drachme'), h=document.createElement('div');h.innerHTML=s+psApercuHTML('a-ours','m');document.body.appendChild(h);
+  const sv=h.querySelector('svg.ps-dr-ic'), med=h.querySelector('svg.ps-avt-m');
+  const r={use:/href="#ps-mintor"/.test(s),sym:!!document.querySelector('#ps-mint-defs symbol#ps-mintor'),trait:getComputedStyle(sv).stroke,medTrait:med?getComputedStyle(med).stroke:'?',
+    seul:!new DOMParser().parseFromString(psMintSVG(true,64),'image/svg+xml').querySelector('parsererror'),cmx:document.documentElement.classList.contains('cmx')};h.remove();return r});
+ok(R.use&&R.sym&&R.seul&&R.trait==='none'&&R.medTrait==='none','la pièce des Mint’or : un seul symbole frappé (#ps-mintor), sans trait hérité'+(R.cmx?' en plein écran':'')+', ni sur les médailles');
+R=await p.evaluate(()=>{const V=['c-ticker','c-corbeille','c-chandeliers','c-carnet','c-cloche','c-hausse','a-cloche','a-colonnes','a-chandeliers','a-ours','a-taureau-hausse','a-taureau-ours',
+    'm-londres','m-newyork','m-asie','m-cloture','m-salle','m-ouranos','t-cloche','t-carnet','t-spread','t-asie','t-volatilite','t-krach','q-tendance','q-rumeur','q-pertes','q-escalier','q-solvable','q-cloche'];
+  const ko=V.filter(id=>{const o=PS_OBJ[id];return !o||o.excl||o.depart||!psCoffrePool(o.r).includes(id)||(typeof psmEchangeable==='function'&&!psmEchangeable(id))});
+  const par={};V.forEach(id=>{const o=PS_OBJ[id];if(!o)return;par[o.t]=par[o.t]||new Set();par[o.t].add(o.r)});
+  const svgKo=V.filter(id=>/^c-/.test(id)).filter(id=>new DOMParser().parseFromString(psCadSVG(id),'image/svg+xml').querySelector('parsererror'));
+  const avKo=V.filter(id=>/^a-/.test(id)).filter(id=>!/url\(#ps-cos-or\)/.test(psAvGlyphe(id)));
+  return {n:V.length,ko,six:Object.keys(par).every(t=>par[t].size===6),svgKo,avKo}});
+ok(R.n===30&&!R.ko.length&&R.six&&!R.svgKo.length&&!R.avKo.length,'les objets du trading : '+R.n+' (cadres, avatars, ambiances, titres, citations), chaque genre sur les six raretés, dans les coffres et au marché, chacun son dessin'+(R.ko.length?' — '+R.ko.join(' '):''));
+
 /* ── 8. Partout : rien de natif, aucun title, rien qui déborde ── */
 await p.evaluate(()=>psOuvrir('carte'));await p.waitForTimeout(1200);
 R=await p.evaluate(()=>({t:document.querySelectorAll('#ps [title]').length,nat:document.querySelectorAll('#ps select,#ps input[type=checkbox]:not([hidden])').length,hx:document.documentElement.scrollWidth-document.documentElement.clientWidth}));
