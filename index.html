@@ -153945,7 +153945,23 @@ function swuProfilMaj(){
     });
     return { map: map, envoyer: envoyer };
   }
-  function envoyerReady() { if (TVX.ext && on() && uid() && tvxAutorise()) versExt('ready', { uid: uid(), envoyer: liens().envoyer }); }
+  function envoyerReady() { if (TVX.ext && on() && uid() && tvxAutorise()) { versExt('ready', { uid: uid(), envoyer: liens().envoyer }); cblRelire(); } }
+  /* L'historique du solde lu par une version d'avant de Minotor (CBL_V) : l'extension le garde sur son disque ; on le lui
+     redemande (son accusé remplacé, puis un tirage) pour le relire avec la lecture d'aujourd'hui — sans rien redemander à
+     Tradovate, et sans changer d'extension. Une fois par compte et par chargement. */
+  var CBL_V = 2;
+  function cblRelire() {
+    var d = (typeof getUserData === 'function') ? getUserData() : null; if (!d || !d.accounts) return;
+    TVX.relu = TVX.relu || {};
+    var a = false;
+    Object.keys(d.accounts).forEach(function (n) {
+      var x = d.accounts[n].tvx; if (!x || !x.cbl || x.cbl.s !== 200 || x.cbl.v === CBL_V) return;
+      var cle = x.env + '|' + x.id; if (TVX.relu[cle]) return;
+      TVX.relu[cle] = 1; a = true;
+      versExt('cblAck', { cle: cle, emp: 'relire-' + CBL_V });
+    });
+    if (a) setTimeout(function () { versExt('whois'); }, 400);
+  }
   function marquerExt() { try { document.documentElement.dataset.tvxExt = '1'; } catch (e) {} }
 
   function surMessage(ev) {
@@ -154182,8 +154198,21 @@ function swuProfilMaj(){
     if (/commission|fee|clearing|exchange|nfa|routing|brokerage/.test(t)) return 'frais';
     if ((e && e.fp) || /trade|pair|realiz|pnl|deliver/.test(t)) return 'trade';
     if (/withdraw|payout/.test(t)) return 'retrait';
+    // Le passage d'une séance à la suivante (« NewSession ») : le P&L de la séance close entre dans le solde (8 novembre
+    // 2026, le compte live Take Profit Trader de l'utilisateur : une seule ligne, NewSession, pour toute sa journée).
+    if (/session|settle/.test(t)) return 'session';
     if (/deposit|transfer|adjust|reset|credit|initial|fund/.test(t)) return 'mouv';
     return 'autre';
+  }
+  /* La journée de bourse qu'une ligne de séance clôt : la dernière séance close à son heure (une séance se ferme l'après-midi
+     de New York ; une ligne passée la nuit ou le week-end revient au dernier jour ouvré). */
+  function tvsJourSession(e) {
+    if (!e.ts) return String(e.td || '').slice(0, 10);
+    var ny = tvxLocal(Number(e.ts), 'America/New_York');
+    var j = new Date(ny.iso + 'T12:00:00Z');
+    if (ny.hms < '15:00:00') j.setUTCDate(j.getUTCDate() - 1);
+    while (j.getUTCDay() === 0 || j.getUTCDay() === 6) j.setUTCDate(j.getUTCDate() - 1);
+    return j.toISOString().slice(0, 10);
   }
   /* Les journées de trading, lues dans l'historique du solde : le P&L de chaque jour (trades et frais, à la date du
      fuseau du relevé, comme tvLire), l'argent sorti d'un financé, et le départ — le dernier dépôt ou ajustement (l'ouverture
@@ -154195,22 +154224,32 @@ function swuProfilMaj(){
       .slice().sort(function (a, b) { return (Number(a.ts) || 0) - (Number(b.ts) || 0); });
     var deb = -1;
     L.forEach(function (e, i) { var v = Number(e.v); if (tvsGenre(e) === 'mouv' && v !== 0 && (!finance || v > 0)) deb = i; });
-    var J = {}, R = [], G = {};
+    var J = {}, R = [], G = {}, SE = [], nT = 0, somme = 0;
     L.forEach(function (e, i) {
       var g = tvsGenre(e), v = Number(e.v);
       G[String(e.t || '?')] = g;
       if (i <= deb) return;
+      somme += v;                                       // tout ce qui a bougé le solde depuis le départ
+      if (g === 'session') { if (v) SE.push(e); return; }
       var iso = e.ts ? tvxLocal(Number(e.ts), tz).iso : String(e.td || '').slice(0, 10);
       if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return;
       if (g === 'trade' || g === 'frais') {
         var j = J[iso] = J[iso] || { v: 0, n: 0, f: 0 };
-        j.v += v; if (g === 'trade') j.n++; else j.f += v;
+        j.v += v; if (g === 'trade') { j.n++; nT++; } else j.f += v;
       } else if (finance && (g === 'retrait' || (g === 'mouv' && v < 0))) {
         R.push({ td: iso, m: Math.round(-v * 100) / 100, ts: Number(e.ts) || 0 });
       }
     });
+    // Sans aucun trade dans l'historique, ce sont les lignes de séance qui portent le P&L de chaque journée (déjà net de
+    // ses frais) ; avec des trades, elles redoubleraient ce qu'ils disent : on les laisse.
+    if (!nT) SE.forEach(function (e) {
+      var iso = tvsJourSession(e); if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return;
+      var j = J[iso] = J[iso] || { v: 0, n: 0, f: 0 };
+      j.v += Number(e.v); j.n++; j.s = 1;
+    });
     Object.keys(J).forEach(function (k) { J[k].v = Math.round(J[k].v * 100) / 100; J[k].f = Math.round(J[k].f * 100) / 100; });
-    return { jours: J, retraits: R.filter(function (r) { return r.m > 0; }), debut: deb >= 0 && L[deb].ts ? tvxLocal(Number(L[deb].ts), tz).iso : null, genres: G };
+    return { jours: J, retraits: R.filter(function (r) { return r.m > 0; }), debut: deb >= 0 && L[deb].ts ? tvxLocal(Number(L[deb].ts), tz).iso : null, genres: G,
+      somme: Math.round(somme * 100) / 100, L: L };
   }
   window.tvxSoldeLire = tvsLire;
   function sauverMuet(d) { try { window.jdSauverMuet = 1; return saveUserData(d); } finally { window.jdSauverMuet = 0; } }
@@ -154219,7 +154258,7 @@ function swuProfilMaj(){
     var nom = compteDe(m.cle);
     if (!nom) return;                                   // pas (ou plus) relié : on n'accuse pas
     var d0 = getUserData(), x0 = (d0.accounts[nom].tvx) || {};
-    if (x0.cbl && x0.cbl.emp === m.emp) { versExt('cblAck', { cle: m.cle, emp: m.emp }); return; }
+    if (x0.cbl && x0.cbl.emp === m.emp && x0.cbl.v === CBL_V) { versExt('cblAck', { cle: m.cle, emp: m.emp }); return; }
     var ph = phaseDe(nom, d0);
     var C = (typeof tvCtxDe === 'function') ? tvCtxDe(nom, ph) : null;
     if (!C) return;                                     // pas de carnet : on réessaiera au prochain tirage
@@ -154227,7 +154266,7 @@ function swuProfilMaj(){
     if (!Array.isArray(pd.days)) pd.days = [];
     // Ce que Minotor garde de la réponse : son code, et un diagnostic sans montant (les champs, les genres vus).
     var g = m.diag && typeof m.diag === 'object' ? m.diag : null;
-    var etat = { at: todayISOsafe(), s: Number(m.s) || 0, emp: String(m.emp || '') };
+    var etat = { at: todayISOsafe(), s: Number(m.s) || 0, emp: String(m.emp || ''), v: CBL_V, lus: Array.isArray(m.liste) ? m.liste.length : 0 };
     if (g) etat.diag = { n: Number(g.n) || 0, types: (Array.isArray(g.types) ? g.types : []).slice(0, 20).map(String), cles: (Array.isArray(g.cles) ? g.cles : []).slice(0, 30).map(String) };
     if (etat.s !== 200 || !Array.isArray(m.liste)) {
       acc.tvx = Object.assign({}, x, { cbl: etat });
@@ -154257,6 +154296,7 @@ function swuProfilMaj(){
       dd.status = j.v > 0 ? 'validated' : (j.v < 0 ? 'failed' : 'zero');
       dd.validated = dd.status === 'validated';
       dd.tvs = { n: j.n, f: j.f };                      // reprise du solde Tradovate : le P&L du jour, sans ses trades
+      if (j.s) dd.tvs.s = 1;                            // lu sur la ligne de fin de séance (le nombre de trades n'est pas connu)
       var at = -1;
       for (var q = 0; q < pd.days.length; q++) { var dq = String(pd.days[q].date || '').slice(0, 10); if (dq && dq > iso) { at = q; break; } }
       if (at < 0) pd.days.push(dd); else pd.days.splice(at, 0, dd);
@@ -154285,6 +154325,13 @@ function swuProfilMaj(){
     }
     etat.jours = total; etat.n = repris; etat.deja = deja;
     if (prem) etat.de = prem;
+    // Le solde de départ du compte chez Tradovate : le solde lu moins tout ce qui l'a bougé depuis l'ouverture. Il n'est pas
+    // toujours la taille du compte (le live de Take Profit Trader part de 0 $) : c'est lui qui rend les gains comparables.
+    var cbS = x.cb || (acc.tvx && acc.tvx.cb);
+    etat.somme = R.somme;
+    if (cbS && cbS.amt != null && isFinite(Number(cbS.amt))) etat.depart = Math.round((Number(cbS.amt) - R.somme) * 100) / 100;
+    // Rien de reconnu : quelques lignes telles que Tradovate les a données (genre, jour, montant), pour savoir quoi corriger.
+    if (!total) etat.ex = R.L.slice(-4).map(function (e) { return { t: String(e.t || '?').slice(0, 30), d: e.ts ? tvxLocal(Number(e.ts), tz).iso : String(e.td || ''), v: Math.round(Number(e.v) * 100) / 100 }; });
     acc.tvx = Object.assign({}, x, { cbl: etat });
     try { if (cree) await saveUserData(d); else await sauverMuet(d); } catch (e) {}
     if (cree) { toastCbl(nom, cree); redessiner(nom); }
@@ -154517,19 +154564,31 @@ function swuProfilMaj(){
     if (cb.s !== 200) return x.histo ? '' : '<span class="tvx-cbl">Tradovate n’a pas donné l’historique du solde' + (cb.s ? ' (code ' + esc(String(cb.s)) + ')' : '') + ' : il reste le relevé Performance.</span>';
     if (cb.n) return '<span class="tvx-cbl">' + cb.n + ' séance' + (cb.n > 1 ? 's' : '') + ' reprise' + (cb.n > 1 ? 's' : '') + ' de ton solde Tradovate' + (cb.de ? ', depuis le ' + esc(jourCourt(cb.de)) : '') + (cb.deja ? ' ; ' + cb.deja + ' déjà dans Minotor' : '') + '.</span>';
     if (cb.jours) return '<span class="tvx-cbl">Ses journées passées étaient déjà dans Minotor.</span>';
-    var g = cb.diag && cb.diag.n ? ' (' + cb.diag.n + ' ligne' + (cb.diag.n > 1 ? 's' : '') + (cb.diag.types && cb.diag.types.length ? ' : ' + esc(cb.diag.types.join(', ')) : '') + ')' : '';
+    var g = '';
+    if (cb.ex && cb.ex.length) g = ' (' + cb.ex.map(function (e) { return esc(e.t) + (e.d ? ' le ' + esc(jourCourt(e.d)) : '') + ' : ' + (e.v > 0 ? '+' : '') + tvxUsd(e.v); }).join(' ; ') + ')';
+    else if (cb.diag && cb.diag.n) {
+      g = ' (' + cb.diag.n + ' ligne' + (cb.diag.n > 1 ? 's' : '') + (cb.diag.types && cb.diag.types.length ? ' : ' + esc(cb.diag.types.join(', ')) : '');
+      if (cb.lus != null && cb.diag.n > cb.lus) g += ' — ' + (cb.diag.n - cb.lus) + ' sans montant lisible' + (cb.diag.cles && cb.diag.cles.length ? ', champs : ' + esc(cb.diag.cles.join(', ')) : '');
+      g += ')';
+    }
     return '<span class="tvx-cbl">Aucune journée de trading passée dans l’historique de son solde' + g + '.</span>';
   }
   function jourCourt(iso) { var t = new Date(String(iso).slice(0, 10) + 'T12:00:00'); return isNaN(t) ? iso : t.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }); }
-  // Le solde que Tradovate donne, face à celui de Minotor (départ + séances − payouts) : l'écart se voit.
+  /* Le gain que Tradovate donne, face à celui de Minotor (séances − payouts) : l'écart se voit. Le gain, pas le solde : chez
+     Tradovate, le solde de départ n'est pas toujours la taille du compte (le live de Take Profit Trader part de 0 $ — bug du
+     8 novembre 2026 : « écart −$24,067.72 » sur un compte à +$932.28). Le départ vient de l'historique du solde (cbl.depart) ;
+     sans lui, la taille du compte seulement quand le solde en est proche, sinon rien n'est dit. */
   function soldeLigne(n, d) {
-    var a = d.accounts[n], cb = a && a.tvx && a.tvx.cb;
+    var a = d.accounts[n], x = a && a.tvx, cb = x && x.cb;
     if (!cb || cb.amt == null || !isFinite(Number(cb.amt)) || typeof cptEtat !== 'function' || a.state === 'blown') return '';
     var E; try { E = cptEtat(n, d, phaseDe(n, d)); } catch (e) { return ''; }
-    if (!E || !isFinite(E.solde)) return '';
-    var t = Number(cb.amt), m = Math.round(E.solde * 100) / 100, ec = Math.round((t - m) * 100) / 100;
-    if (Math.abs(ec) < 1) return '<span class="tvx-solde">Solde ' + tvxUsd(t) + ' · le même dans Minotor.</span>';
-    return '<span class="tvx-solde">Solde Tradovate ' + tvxUsd(t) + ' · dans Minotor ' + tvxUsd(m)
+    if (!E || !isFinite(E.solde) || !isFinite(E.size)) return '';
+    var t = Number(cb.amt), dep = x.cbl && x.cbl.s === 200 && isFinite(Number(x.cbl.depart)) && x.cbl.depart != null ? Number(x.cbl.depart) : null;
+    if (dep == null && E.size > 0 && Math.abs(t - E.size) < E.size * 0.5) dep = E.size;
+    if (dep == null) return '';
+    var gt = Math.round((t - dep) * 100) / 100, gm = Math.round((E.solde - E.size) * 100) / 100, ec = Math.round((gt - gm) * 100) / 100;
+    if (Math.abs(ec) < 1) return '<span class="tvx-solde">Gain ' + (gt > 0 ? '+' : '') + tvxUsd(gt) + ' · le même dans Minotor.</span>';
+    return '<span class="tvx-solde">Gain chez Tradovate ' + (gt > 0 ? '+' : '') + tvxUsd(gt) + ' · dans Minotor ' + (gm > 0 ? '+' : '') + tvxUsd(gm)
       + (Math.abs(ec) >= 5 ? ' · <em class="tvx-ecart">écart ' + (ec > 0 ? '+' : '') + tvxUsd(ec) + '</em>' : '') + '</span>';
   }
 

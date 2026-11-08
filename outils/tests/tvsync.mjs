@@ -391,6 +391,51 @@ const pr = await (async () => { await p.evaluate(() => openSettings()); await pa
 ok(/n’a pas donné l’historique du solde \(code 404\)/.test(pr.lie) && /Récupérer tout l’historique de ce compte/.test(pr.guide), 'un refus de Tradovate : le panneau le dit, l’étape guidée reste');
 ok((await pageMsgs()).some(m => m.type === 'cblAck' && m.cle === 'demo|67'), '… et il est accusé (redemandé par l’extension après six heures)');
 
+// ── 12 bis. Le compte live de Take Profit Trader (8 novembre 2026, le vrai compte de l'utilisateur) : une seule ligne,
+// « NewSession », porte toute sa journée du vendredi ; et chez Tradovate son solde part de 0 $, pas de la taille du compte. ──
+const jsN = await p.evaluate(() => {
+  const R1 = tvxSoldeLire([{ ts: Date.parse('2026-11-06T22:00:00Z'), t: 'NewSession', v: 932.28, fp: 0 }], 'Europe/Paris', true);
+  const R2 = tvxSoldeLire([{ ts: Date.parse('2026-11-08T23:00:00Z'), t: 'NewSession', v: 50, fp: 0 }, { ts: Date.parse('2026-11-04T23:30:00Z'), t: 'NewSession', v: 0, fp: 0 }], 'Europe/Paris', true);
+  const R3 = tvxSoldeLire([{ ts: Date.parse('2026-11-05T15:00:00Z'), t: 'TradePaired', v: 100, fp: 1 }, { ts: Date.parse('2026-11-05T22:00:00Z'), t: 'NewSession', v: 100, fp: 0 }], 'Europe/Paris', true);
+  return { r1: R1.jours, r2: R2.jours, r3: R3.jours, s1: R1.somme };
+});
+ok(jsN.r1['2026-11-06'] && jsN.r1['2026-11-06'].v === 932.28 && jsN.r1['2026-11-06'].s === 1 && jsN.s1 === 932.28, 'une ligne « NewSession » du vendredi soir porte le P&L du vendredi (+932,28 $)');
+ok(Object.keys(jsN.r2).join() === '2026-11-06', 'une ligne de séance passée le dimanche soir revient au vendredi ; une ligne à 0 $ n’est pas une journée');
+ok(jsN.r3['2026-11-05'] && jsN.r3['2026-11-05'].v === 100, 'avec des trades dans l’historique, la ligne de séance ne les redouble pas');
+const LV = await p.evaluate(() => {
+  const A = getUserData().accounts;
+  const nom = Object.keys(A).find(k => A[k].phase === 'funded' && (A[k].state || 'active') === 'active' && !A[k].tvx);
+  const pd = A[nom].funded; pd.days = []; pd.retraits = []; pd.tv = { frais: 1.3, trades: [], fraisJour: {} };
+  A[nom].live = true; A[nom].size = 25000;
+  // Relié, son solde déjà lu : $932.28 (le live part de 0 $ chez Tradovate).
+  A[nom].tvx = { env: 'live', id: 2171512, nom: '2171512', cb: { td: '2026-11-09', amt: 932.28, pnl: 0, ts: Date.now() } };
+  return nom;
+});
+await ext('cbl', { cle: 'live|2171512', s: 200, liste: [{ ts: Date.parse('2026-11-06T22:00:00Z'), td: '2026-11-09', t: 'NewSession', v: 932.28, fp: 0 }], diag: { n: 1, cles: ['delta'], types: ['NewSession'] }, emp: 'tpt1' });
+await pause(600);
+const lv = await p.evaluate(n => { const a = getUserData().accounts[n]; return { days: a.funded.days.map(d => [String(d.date).slice(0, 10), d.pl, d.tvs]), cbl: a.tvx.cbl }; }, LV);
+ok(lv.days.length === 1 && lv.days[0][0] === '2026-11-06' && lv.days[0][1] === 932.28 && lv.days[0][2] && lv.days[0][2].s === 1, 'le compte live reçoit sa séance du vendredi 6 novembre : +932,28 $ (' + JSON.stringify(lv.days) + ')');
+ok(lv.cbl && lv.cbl.depart === 0 && lv.cbl.v === 2, 'son solde de départ chez Tradovate est lu : 0 $');
+const panneauLV = async () => { await p.evaluate(() => openSettings()); await pause(400); const r = await p.evaluate(() => {
+  const el = document.getElementById('tvx-pref'); const lie = el && [...el.querySelectorAll('.tvx-lie')].find(l => /2171512/.test(l.textContent));
+  return lie ? { t: lie.textContent, ecart: !!lie.querySelector('.tvx-ecart') } : { t: '' }; }); try { await p.evaluate(() => closeSettings()); } catch (e) {} await pause(150); return r; };
+let plv = await panneauLV();
+ok(/Gain \+\$932\.28 · le même dans Minotor/.test(plv.t) && !plv.ecart && !/24,067/.test(plv.t), 'le panneau compare les gains : « Gain +$932.28 · le même dans Minotor » (' + JSON.stringify((plv.t.match(/Gain.*?Minotor[^·]*/) || [''])[0]) + ')');
+// Rien de reconnu : le panneau montre ce que Tradovate a donné.
+await ext('cbl', { cle: 'live|2171512', s: 200, liste: [{ ts: Date.parse('2026-11-06T22:00:00Z'), t: 'Mystere', v: 12.5, fp: 0 }], diag: { n: 2, cles: ['amount', 'cashChangeType'], types: ['Mystere'] }, emp: 'tpt2' });
+await pause(500);
+plv = await panneauLV();
+ok(/Mystere le 6 novembre 2026 : \+\$12\.50/.test(plv.t), 'rien de reconnu : le panneau dit ce que Tradovate a donné (' + JSON.stringify((plv.t.match(/\(Mystere[^)]*\)/) || [''])[0]) + ')');
+// La relecture : un historique lu par la version d'avant est redemandé à l'extension (sans rien redemander à Tradovate).
+await p.evaluate(n => { const x = getUserData().accounts[n].tvx; delete x.cbl.v; x.cbl.emp = 'vieux'; window.__page.length = 0; TVX.relu = {}; }, LV);
+await p.evaluate(() => window.postMessage({ source: 'minotor-tvx-ext', type: 'hello' }, location.origin));
+await pause(900);
+const pm = await pageMsgs();
+ok(pm.some(m => m.type === 'cblAck' && m.cle === 'live|2171512' && m.emp === 'relire-2') && pm.some(m => m.type === 'whois'), 'un historique lu par la version d’avant est redemandé à l’extension (accusé remplacé, puis un tirage)');
+await ext('cbl', { cle: 'live|2171512', s: 200, liste: [{ ts: Date.parse('2026-11-06T22:00:00Z'), t: 'NewSession', v: 932.28, fp: 0 }], diag: { n: 1 }, emp: 'vieux' });
+await pause(500);
+ok((await p.evaluate(n => getUserData().accounts[n].tvx.cbl.v, LV)) === 2 && (await pageMsgs()).some(m => m.type === 'cblAck' && m.emp === 'vieux'), '… relu avec la lecture d’aujourd’hui (même empreinte), puis accusé');
+
 ok(errs.length === 0, 'aucune erreur de page' + (errs.length ? ' — ' + errs.slice(0, 3).join(' | ') : ''));
 await fin();
 console.log(ko ? ('\n✗ ' + ko + ' échec(s)') : '\n✓ tvsync : tout passe');

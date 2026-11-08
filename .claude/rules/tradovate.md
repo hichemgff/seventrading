@@ -340,5 +340,21 @@ automatique » (il voyait le compte détecté, mais la carte restait vide sans l
 - **Le test de bout en bout ne touche plus Tradovate** (même jour) : l'agent proxy de l'environnement menait les sockets de
   `tvxe2e.mjs` jusqu'au vrai `demo.tradovateapi.com` malgré `--host-resolver-rules` (une socket s'ouvrait, « o » reçu) ; elles
   sont maintenant simulées par `ctx.routeWebSocket` (`wsRoutes`, `wsRecus`, `wsRepond`).
+- **Le premier vrai essai** (même jour, le live Take Profit Trader 25K de l'utilisateur, une journée de 47 trades le vendredi 6
+  novembre, +$932.28) : Tradovate a répondu, **une seule ligne, `NewSession`**, que la lecture ignorait (« Aucune journée de
+  trading passée… (1 ligne : NewSession) ») ; et le panneau disait « écart −$24,067.72 » : chez Tradovate, **le solde de ce live
+  part de 0 $**, pas de la taille du compte. Corrigé côté Minotor seulement (pas d'extension à réinstaller) :
+  - le genre `session` (`/session|settle/`) : **sans aucun trade dans l'historique**, chaque ligne de séance non nulle porte le P&L
+    de la journée qu'elle clôt, déjà net (`tvsJourSession` : l'heure de New York, après 15 h le jour même, avant la veille, un
+    week-end ramené au vendredi ; marque `d.tvs.s`) ; avec des trades, elle est laissée (elle les redoublerait) ;
+  - **le départ chez Tradovate** : `cbl.depart` = le solde lu (`acc.tvx.cb.amt`) moins tout ce qui a bougé depuis l'ouverture
+    (`R.somme`) ; `soldeLigne` compare **les gains** (« Gain +$932.28 · le même dans Minotor », sinon les deux et l'écart), avec
+    pour secours la taille du compte seulement quand le solde en est proche (à moins de 50 %), sinon rien ;
+  - **la relecture** (`CBL_V` = 2, `cblRelire` à chaque `ready`) : un historique lu par une version d'avant est redemandé à
+    l'extension, qui l'a gardé sur son disque — Minotor remplace son accusé (`cblAck` `relire-2`) puis tire (`whois`) ; rien n'est
+    redemandé à Tradovate ;
+  - rien de reconnu : le panneau montre les dernières lignes telles quelles (`cbl.ex` : genre, jour, montant), et des lignes sans
+    montant lisible avec leurs champs (`diag.cles`).
 - Tests : `tvxparse.mjs` (`journalSolde`, `diagSolde`, `reponses`), `tvxsw.mjs` (gardé, livré, accusé, délié, l'échec),
-  `tvsync.mjs` section 12 (1440 900, 390 844), `tvxe2e.mjs` (la demande sur la socket, la réponse jusqu'aux séances et au payout).
+  `tvsync.mjs` sections 12 et 12 bis (1440 900, 390 844 ; le live TPT, la relecture), `tvxe2e.mjs` (la demande sur la socket, la
+  réponse jusqu'aux séances et au payout).
