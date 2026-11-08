@@ -305,10 +305,44 @@
     return arr.filter(function (x) { return x && typeof x === 'object' && x.i != null && veut(x.i); });
   }
 
+  /* 0.7 : les soldes d'un compte jour par jour (la réponse de « cashBalance/deps ») — un par journée de bourse : la journée,
+   * le solde du compte (amount), le P&L réalisé de la journée (realizedPnL) et l'heure. Seulement ce compte. */
+  function soldesHisto(d, cid) {
+    if (!Array.isArray(d)) return null;
+    var out = [];
+    d.forEach(function (e) {
+      if (!e || typeof e !== 'object' || (cid != null && e.accountId != null && String(e.accountId) !== String(cid))) return;
+      var td = tdIso(e.tradeDate); if (!td || e.amount == null || !isFinite(Number(e.amount))) return;
+      out.push({ td: td, amt: Math.round(Number(e.amount) * 100) / 100, pnl: Math.round((Number(e.realizedPnL) || 0) * 100) / 100, ts: ms(e.timestamp) });
+    });
+    return out.sort(function (a, b) { return a.td < b.td ? -1 : a.td > b.td ? 1 : 0; });
+  }
+  /* Ce qu'une source a donné pour un compte, sans montant : le code, le nombre de lignes du compte, la première et la dernière
+   * journée. Pour les exécutions et leurs paires, le compte se lit par l'ordre (magasin). r = {s, d} ou rien (pas demandée). */
+  function etendue(type, r, store, cid) {
+    if (!r) return null;
+    var o = { s: Number(r.s) || 0, n: 0, de: '', a: '' };
+    if (!Array.isArray(r.d)) return o;
+    var c = String(cid);
+    r.d.forEach(function (e) {
+      if (!e || typeof e !== 'object') return;
+      var compte = null, jour = '';
+      if (type === 'fill') { compte = compteDuFill(store, e); jour = tdIso(e.tradeDate) || isoDe(e.timestamp); }
+      else if (type === 'fillPair') { var f = store && store.fill[e.buyFillId]; compte = f ? compteDuFill(store, f) : null; jour = f ? (tdIso(f.tradeDate) || isoDe(f.timestamp)) : ''; }
+      else { compte = e.accountId; jour = tdIso(e.tradeDate) || isoDe(e.timestamp); }
+      if (compte == null || String(compte) !== c) return;
+      o.n++;
+      if (jour && (!o.de || jour < o.de)) o.de = jour;
+      if (jour && (!o.a || jour > o.a)) o.a = jour;
+    });
+    return o;
+  }
+  function isoDe(t) { var x = ms(t); return x == null ? '' : new Date(x).toISOString().slice(0, 10); }
+
   var API = {
     envDeUrl: envDeUrl, frames: frames, Store: Store, rows: rows,
     comptes: comptes, soldes: soldes, positions: positions, racine: racine, tdIso: tdIso, VPP: VPP,
-    journalSolde: journalSolde, diagSolde: diagSolde, reponses: reponses
+    journalSolde: journalSolde, diagSolde: diagSolde, reponses: reponses, soldesHisto: soldesHisto, etendue: etendue
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   if (root) root.TVXParse = API;

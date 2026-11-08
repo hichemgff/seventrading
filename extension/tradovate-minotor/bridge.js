@@ -17,7 +17,8 @@
     try {
       if (d.cbl && d.cbl.env) {
         // L'historique du solde d'un compte relié (0.6), réduit par le crochet : le service worker le garde pour Minotor.
-        chrome.runtime.sendMessage({ k: 'cbl', env: d.cbl.env, cid: d.cbl.cid, s: d.cbl.s, liste: Array.isArray(d.cbl.liste) ? d.cbl.liste : null, diag: d.cbl.diag || null }, function () { void chrome.runtime.lastError; });
+        chrome.runtime.sendMessage({ k: 'cbl', env: d.cbl.env, cid: d.cbl.cid, s: d.cbl.s, liste: Array.isArray(d.cbl.liste) ? d.cbl.liste : null, diag: d.cbl.diag || null,
+          cbh: Array.isArray(d.cbl.cbh) ? d.cbl.cbh : null, src: d.cbl.src || null }, function () { void chrome.runtime.lastError; });
         return;
       }
       if (d.histo && d.histo.csv) {
@@ -36,8 +37,9 @@
     } catch (e) { /* extension rechargée : la page Tradovate doit être rechargée */ }
   }, false);
 
-  /* Les demandes (0.6) : les comptes reliés à Minotor (`envoyer`) dont l'historique du solde n'est pas encore là
-   * (`cbl`), ou n'a pas pu être lu depuis plus de six heures. Le crochet les demande à Tradovate, une fois par page.
+  /* Les demandes (0.6) : les comptes reliés à Minotor (`envoyer`) dont l'historique n'est pas encore là (`cbl`), ou a
+   * été lu par une version d'avant (0.7 : `fv` 3, toutes les sources), ou n'a pas pu être lu depuis plus de six heures. Le
+   * crochet les demande à Tradovate, une fois par page.
    * Relu à chaque changement de ces clés (un compte qu'on vient de relier part tout de suite). */
   var REPRISE_MS = 6 * 3600e3;
   function demandes() {
@@ -48,7 +50,7 @@
         var env = Array.isArray(o.envoyer) ? o.envoyer : [], cbl = o.cbl || {}, m = Date.now();
         var liste = env.filter(function (cle) {
           var c = cbl[cle];
-          return !c || (c.s !== 200 && m - (c.at || 0) > REPRISE_MS);
+          return !c || c.fv !== 3 || (c.s !== 200 && m - (c.at || 0) > REPRISE_MS);
         });
         try { window.postMessage({ __tvx: 1, dir: 'pont', type: 'demandes', liste: liste }, window.location.origin); } catch (e) {}
       });

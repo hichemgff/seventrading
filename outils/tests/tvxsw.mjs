@@ -131,15 +131,29 @@ async function run() {
   await sw({ k: 'ack', lotId: 'demo|99' });
   t('un accusé sans ids accuse tout le compte', (await sw({ k: 'pull' })).lots.length === 0);
 
-  // 9. Au-delà de 10 jours, un trade quitte la file (et son accusé avec lui).
+  // 9. Au-delà de 10 jours, un trade déjà rangé quitte la file ; l'accusé d'un compte relié reste (0.7 : republié, le trade
+  // ne repart pas vers Minotor).
   horloge = Date.parse('2026-10-29T10:00:00Z');
   await sw({ k: 'tv', env: 'demo', rows: [R('400-401', 88, '13:00', { tb: Date.parse('2026-10-29T09:00:00Z'), ts: Date.parse('2026-10-29T09:01:00Z'), td: '2026-10-29' })], comptes: CPT, soldes: [] });
-  t('les trades de plus de 10 jours sont élagués', !local.file['demo|88']['101-103'] && !local.envoye['demo|88']['101-103'] && local.file['demo|88']['400-401']);
+  t('les trades rangés de plus de 10 jours sont élagués', !local.file['demo|88']['101-103'] && local.file['demo|88']['400-401']);
+  t('… l’accusé d’un compte relié reste', !!local.envoye['demo|88']['101-103']);
+  const majE = local.maj;
+  await sw({ k: 'tv', env: 'demo', rows: [R('101-103', 88, '13:31')], comptes: CPT, soldes: [], complet: true });
+  t('… et republié, le vieux trade rangé ne repart pas', !local.file['demo|88']['101-103'] && local.maj === majE);
+  // 0.7 : l'historique d'un compte relié (un trade de trois semaines, demandé à la liaison) attend Minotor, même vieux.
+  await sw({ k: 'tv', env: 'demo', rows: [R('050-051', 88, '14:00', { tb: Date.parse('2026-10-08T14:00:00Z'), ts: Date.parse('2026-10-08T14:02:00Z'), td: '2026-10-08' })], comptes: CPT, soldes: [] });
+  t('un trade passé d’un compte relié, pas encore rangé, n’est pas élagué', !!local.file['demo|88']['050-051']);
   r = await sw({ k: 'pull' });
-  t('… et le trade du jour attend', r.lots.length === 1 && r.lots[0].rows[0].id === '400-401');
+  t('… et il part vers Minotor', r.lots.some(l => l.id === 'demo|88' && l.rows.some(x => x.id === '050-051')));
+  await sw({ k: 'ack', lotId: 'demo|88', ids: ['050-051'] });
+  await sw({ k: 'tv', env: 'demo', rows: [], comptes: CPT, soldes: [] });
+  await sw({ k: 'tv', env: 'demo', rows: [R('400-402', 88, '13:05', { tb: Date.parse('2026-10-29T09:05:00Z'), ts: Date.parse('2026-10-29T09:06:00Z'), td: '2026-10-29' })], comptes: CPT, soldes: [] });
+  t('… une fois rangé, il quitte la file à son tour', !local.file['demo|88']['050-051'] && !!local.envoye['demo|88']['050-051']);
+  r = await sw({ k: 'pull' });
+  t('… et le trade du jour attend', r.lots.length === 1 && r.lots[0].rows[0].id === '400-401' && r.lots[0].rows.length === 2);
 
   // 10. L'état pour le popup compte les trades en attente.
-  t('le popup sait combien de trades attendent', (await sw({ k: 'etat' })).enAttente === 1);
+  t('le popup sait combien de trades attendent', (await sw({ k: 'etat' })).enAttente === 2);   // 400-401 et 400-402 (la section 9)
 
   // 11. L'HISTORIQUE : le relevé « Performance » capté (tous les trades passés du compte).
   //     Les comptes 88 (APEX-123456-07) et 99 (TPT-777) sont reliés ; le relevé attend le compte relié,
@@ -242,6 +256,15 @@ async function run() {
   await sw({ k: 'cbl', env: 'demo', cid: 88, s: 404, liste: null, diag: { n: 0, liste: false } });
   r = await sw({ k: 'pull' });
   t('un refus de Tradovate est gardé avec son code et dit à Minotor', r.cbl.length === 1 && r.cbl[0].s === 404 && r.cbl[0].liste === null && local.cbl['demo|88'].at === horloge);
+  // 0.7 : les soldes jour par jour et ce que chaque source a donné passent avec l'historique ; marqué fv 3.
+  const CBH = [{ td: '2026-11-06', amt: 0, pnl: 1027, ts: horloge }, { td: '2026-11-09', amt: 932.28, pnl: 0, ts: horloge }];
+  const SRC = { executions: { s: 200, n: 94, de: '2026-11-06', a: '2026-11-06' }, mouvements: { s: 200, n: 1, de: '2026-11-06', a: '2026-11-06' } };
+  await sw({ k: 'cbl', env: 'demo', cid: 88, s: 200, liste: [{ ts: horloge, t: 'NewSession', v: 0, fp: 0 }], diag: { n: 1 }, cbh: CBH, src: SRC });
+  r = await sw({ k: 'pull' });
+  t('0.7 : les soldes jour par jour et les sources passent jusqu’à Minotor', r.cbl.length === 1 && JSON.stringify(r.cbl[0].cbh) === JSON.stringify(CBH) && r.cbl[0].src.executions.n === 94 && local.cbl['demo|88'].fv === 3);
+  const empS = r.cbl[0].emp;
+  await sw({ k: 'cbl', env: 'demo', cid: 88, s: 200, liste: [{ ts: horloge, t: 'NewSession', v: 0, fp: 0 }], diag: { n: 1 }, cbh: CBH.slice(0, 1), src: SRC });
+  t('… des soldes différents font une autre empreinte', (await sw({ k: 'pull' })).cbl[0].emp !== empS);
 
   console.log((ko ? '\n✗' : '\n✓') + ' sw.js : ' + ok + ' passent, ' + ko + ' échouent');
   process.exit(ko ? 1 : 0);

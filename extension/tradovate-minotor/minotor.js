@@ -8,10 +8,10 @@
  *   (ack porte lotId et les ids des trades rangés ; histoAck et cblAck portent cle et emp)
  * Messages extension → page : {source:'minotor-tvx-ext', type:'hello'|'comptes'|'lot'|'histo'|'cbl'|'soldes'|'positions'}
  *   (soldes : les soldes du jour des comptes reliés ; positions : leurs positions ouvertes, {at, liste} ;
- *   cbl, 0.6 : l'historique du solde d'un compte relié, {cle, s, liste, diag, emp}) */
+ *   cbl, 0.6 : l'historique du solde d'un compte relié, {cle, s, liste, diag, cbh, src, emp} — cbh et src depuis la 0.7) */
 (function () {
   'use strict';
-  var VER = '0.6.0';
+  var VER = '0.7.0';
 
   function versPage(type, extra) {
     try { window.postMessage(Object.assign({ source: 'minotor-tvx-ext', type: type, ver: VER }, extra || {}), window.location.origin); } catch (e) {}
@@ -35,7 +35,7 @@
     if (r.lots) r.lots.forEach(function (lot) { versPage('lot', { lot: lot }); });
     if (r.histo) r.histo.forEach(function (h) { versPage('histo', { env: h.env, compte: h.compte, csv: h.csv, emp: h.emp, cle: h.cle }); });
     // L'historique du solde d'un compte relié (0.6) : redit à chaque tirage tant que Minotor ne l'a pas accusé.
-    if (r.cbl) r.cbl.forEach(function (c) { versPage('cbl', { cle: c.cle, s: c.s, liste: c.liste, diag: c.diag, emp: c.emp }); });
+    if (r.cbl) r.cbl.forEach(function (c) { versPage('cbl', { cle: c.cle, s: c.s, liste: c.liste, diag: c.diag, cbh: c.cbh, src: c.src, emp: c.emp }); });
     // Les soldes (un payout se lit dans le solde qui baisse sans trade) et les positions (l'horloge de la position) :
     // seulement quand ils changent ; une position ouverte se redit à chaque tirage (son heure de fraîcheur, at).
     if (r.soldes) { var s1 = JSON.stringify(r.soldes); if (s1 !== soldesVus) { soldesVus = s1; versPage('soldes', { soldes: r.soldes }); } }

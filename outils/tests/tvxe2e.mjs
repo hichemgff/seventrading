@@ -125,8 +125,12 @@ await ctx.routeWebSocket(/tradovateapi\.com/, ws => {
   wsRoutes.push(ws.url());
   ws.onMessage(m => {
     const t = String(m); wsRecus.push({ url: ws.url(), m: t });
-    const q = /^cashBalanceLog\/deps\n(\d+)\nmasterid=(\d+)\n$/.exec(t);
-    if (q && wsRepond && wsRepond[q[2]]) ws.send('a' + JSON.stringify([{ s: 200, i: Number(q[1]), d: wsRepond[q[2]] }]));
+    // 0.7 : toutes les sources — les mouvements, les soldes et les ordres d'un compte ; les exécutions, leurs paires, les contrats.
+    const q = /^([a-zA-Z]+\/[a-zA-Z]+)\n(\d+)\n(?:masterid=(\d+)|ids=([\d,]+))?\n$/.exec(t);
+    if (!q || !wsRepond) return;
+    const R = { 'cashBalanceLog/deps': (wsRepond.cbl || {})[q[3]], 'cashBalance/deps': (wsRepond.cb || {})[q[3]], 'order/deps': (wsRepond.ord || {})[q[3]],
+      'fill/list': wsRepond.fills, 'fillPair/list': wsRepond.pairs, 'contract/items': wsRepond.contrats }[q[1]];
+    ws.send('a' + JSON.stringify([{ s: 200, i: Number(q[2]), d: R || [] }]));
   });
 });
 
@@ -389,7 +393,13 @@ const demandesCbl = () => wsRecus.filter(x => /^cashBalanceLog\//.test(x.m));
 const avantCbl = demandesCbl().length;
 ok(avantCbl >= 1 && demandesCbl().every(x => /^wss:\/\/demo\./.test(x.url)), 'à la liaison, l’extension a demandé l’historique du solde sur la socket de trading (jamais celle du marché)');
 // Le serveur simulé répond désormais ; l'onglet Tradovate rouvert (le cas d'un trader qui relie puis revient sur Tradovate).
-wsRepond = { 88: L88, 89: L89 };
+// 0.7 : une exécution aller-retour du 28 octobre sur le compte 88, sur un contrat que l'onglet ne connaît pas (MESZ6).
+const PASSE = { fills: [{ id: 801, orderId: 980, contractId: 201, timestamp: U('2026-10-28', '14:00:00'), tradeDate: { year: 2026, month: 10, day: 28 }, action: 'Buy', qty: 1, price: 5800, active: true },
+    { id: 802, orderId: 981, contractId: 201, timestamp: U('2026-10-28', '14:05:00'), tradeDate: { year: 2026, month: 10, day: 28 }, action: 'Sell', qty: 1, price: 5810, active: true }],
+  pairs: [{ id: 501, positionId: 77, buyFillId: 801, sellFillId: 802, qty: 1, buyPrice: 5800, sellPrice: 5810, active: true }],
+  ord: { 88: [{ id: 980, accountId: 88, contractId: 201 }, { id: 981, accountId: 88, contractId: 201 }] },
+  contrats: [{ id: 201, name: 'MESZ6', contractMaturityId: 21 }] };
+wsRepond = Object.assign({ cbl: { 88: L88, 89: L89 }, cb: { 89: [{ id: 5, accountId: 89, tradeDate: { year: 2026, month: 10, day: 20 }, amount: 50000, realizedPnL: 500 }] } }, PASSE);
 await tv.reload(); await tv.evaluate(() => window.__ouvrir());
 await tv.evaluate(s => window.__recevoir(0, s), SNAP);
 await tv.evaluate(s => window.__recevoir(0, s), 'a' + JSON.stringify([props('account', { id: 89, name: 'PA-APEX-123456-02', userId: 7, active: true })]));
@@ -397,7 +407,14 @@ ok(!!(await attendre(async () => { const d = await disque(); return d.cbl && d.c
 const apres = demandesCbl().slice(avantCbl);
 const dem = apres.map(x => /^cashBalanceLog\/deps\n(97\d+)\nmasterid=(\d+)\n$/.exec(x.m)).filter(Boolean);
 ok(dem.length === 2 && dem.map(x => x[2]).sort().join() === '88,89', 'une demande par compte relié, une fois, avec un identifiant à part (97…) : ' + JSON.stringify(apres.map(x => x.m.replace(/\n/g, '⏎'))));
-ok(wsRecus.every(x => !/authorize|JETON|Bearer/i.test(x.m)) && wsRecus.every(x => /^cashBalanceLog\/deps\n/.test(x.m)), 'rien d’autre n’est envoyé à Tradovate, jamais un jeton (la socket est déjà authentifiée)');
+const EPS = /^(cashBalanceLog\/deps|cashBalance\/deps|order\/deps|fill\/list|fillPair\/list|contract\/items)\n97\d+\n/;
+ok(wsRecus.every(x => !/authorize|JETON|Bearer/i.test(x.m)) && wsRecus.every(x => EPS.test(x.m)), 'seules des lectures de l’historique partent vers Tradovate, jamais un jeton : ' + JSON.stringify([...new Set(wsRecus.map(x => x.m.split('\n')[0]))]));
+const eps = apres.length ? wsRecus.slice(wsRecus.indexOf(apres[0])).map(x => x.m.split('\n')[0]) : [];
+ok(['cashBalance/deps', 'order/deps', 'fill/list', 'fillPair/list', 'contract/items'].every(e => eps.includes(e)) && eps.filter(e => e === 'fill/list').length === 1, '0.7 : toutes les sources, les listes une fois par page, les contrats inconnus ensuite : ' + JSON.stringify(eps));
+const t28 = await attendre(() => m.evaluate(n => { const a = getUserData().accounts[n].challenge; const t = (a.tv.trades || []).find(x => x.id === '801-802'); const d = (a.days || []).find(x => String(x.date).slice(0, 10) === '2026-10-28'); return t && d ? { sym: t.sym, brut: t.brut, date: t.date, pl: d.pl, o: t.o } : null; }, C.nom), 8000);
+ok(t28 && t28.sym === 'MESZ6' && t28.brut === 50 && t28.date === '2026-10-28' && typeof t28.pl === 'number', '0.7 : une exécution passée du 28 octobre arrive comme un trade, avec sa séance (' + JSON.stringify(t28) + ')');
+const srcP = await attendre(() => m.evaluate(n => { const c = getUserData().accounts[n].tvx.cbl; return c && c.src && c.src.trades ? c.src : null; }, C.nom), 5000);
+ok(srcP && srcP.trades.n === 1 && srcP.executions.n === 2 && srcP.ordres.n === 2 && srcP.trades.de === '2026-10-28', '… et Minotor sait ce que chaque source a donné : ' + JSON.stringify(srcP));
 ok(!JSON.stringify((await disque()).cbl || {}).includes('NE-DOIT-PAS-PASSER'), '… la réponse est réduite : ni commentaire ni opérateur sur le disque');
 const s08 = await attendre(() => m.evaluate(n => { const d = (getUserData().accounts[n].challenge.days || []).find(x => String(x.date).slice(0, 10) === '2026-10-08'); return d ? { pl: d.pl, tvs: d.tvs } : null; }, C.nom), 6000);
 ok(s08 && s08.pl === 147.4 && s08.tvs, 'le challenge relié reçoit sa séance passée du 8 octobre : +147,40 $ frais compris (' + JSON.stringify(s08) + ')');

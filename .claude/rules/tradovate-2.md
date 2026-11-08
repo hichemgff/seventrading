@@ -21,6 +21,44 @@ Note déplacée de CLAUDE.md le 26 octobre 2026, telle quelle. Elle se charge se
 
 (Les sections « L'horloge de ta position », « Ta voix au moment du trade », « En direct dans la Communauté » et « À faire avant un lancement public » ont quitté la partie 1 le 8 novembre 2026, telles quelles, pour qu'elle reste sous 40 000 caractères.)
 
+### L'historique d'un compte, toutes les sources (extension 0.7, 8 novembre 2026)
+
+Suite de « L'historique d'un compte dès qu'on le relie » (partie 1). L'utilisateur, après la correction de `NewSession` :
+« l'historique n'arrive toujours pas ! » — sur son live Take Profit Trader, les mouvements du solde (`cashBalanceLog/deps`) ne
+portent pas les trades (une ligne `NewSession`). La 0.7 demande donc **toutes les sources à la fois**, une fois par compte relié
+et par page, sur la socket de trading (lectures seules, jamais le jeton, ids `97…`) :
+- **par compte** : `cashBalanceLog/deps`, `cashBalance/deps` (les soldes jour par jour), `order/deps` (les ordres : ils disent à
+  quel compte va une exécution) ; **une fois par page** : `fill/list` et `fillPair/list` (les exécutions et leurs paires), puis
+  `contract/items?ids=…` pour les contrats que le magasin ne connaît pas (`contratsManquants`, 200 au plus).
+- **Les exécutions, leurs paires, les ordres et les contrats** entrent dans le magasin du crochet (`ingest`, `TYPE_DE`) comme le
+  flux du jour : `rows()` en fait des trades, publiés comme d'habitude (`publier`), donc rangés par `appliquerLot` avec **les
+  mêmes identifiants que le relevé** (jamais de doublon, `o:'x'`). La publication complète de chaque minute ne republie que les
+  trades de moins de trois jours (et les neufs) : l'historique ne repart pas chaque minute.
+- `finir(S)` (toutes les réponses, ou 30 s) publie pour chaque compte `{cbl:{env, cid, s, liste, diag, cbh, src}}` : `cbh` =
+  `soldesHisto` (`{td, amt, pnl, ts}` par journée, ce compte seul) ; `src` = ce que chaque source a donné (`etendue` : le code, le
+  nombre de lignes **de ce compte** — les exécutions par leur ordre, les paires par leur exécution d'achat —, la première et la
+  dernière journée ; jamais un montant). **Tradovate n'a rien répondu pour un compte : rien n'est publié** (sinon un historique
+  vide aurait bloqué la demande six heures ; la page suivante redemande).
+- `sw.js` : `cbl` porte `fv: 3`, `cbh`, `src` (dans l'empreinte) ; **l'élagage garde le trade passé d'un compte relié tant que
+  Minotor ne l'a pas rangé**, et l'accusé d'un compte relié reste (un vieux trade rangé, republié, ne repart pas : `recevoir` saute
+  un trade déjà accusé). `bridge.js` redemande un historique d'une version d'avant (`fv !== 3`). `minotor.js` relaie `cbh`, `src`.
+  Version **0.7.0**.
+- **Minotor** (`appliquerCbl`) : quand les mouvements du solde ne disent aucune journée, **les soldes jour par jour prennent le
+  relais** (`tvsSoldesJours`, `window.tvxSoldesJours` : le net d'une journée = l'écart du solde d'un jour à l'autre, la lecture
+  « début » ou « fin » de journée choisie sur celle qui colle au P&L réalisé ; un écart trop loin du P&L — un retrait ce jour-là —
+  laisse le P&L réalisé ; le solde de départ ; marque `d.tvs.c`, `cbl.par = 'soldes'`) ; un échec des mouvements n'est plus un
+  échec quand les soldes répondent. Des trades passés arrivés par leurs exécutions (`src.trades.n`) **marquent l'historique
+  importé** (`acc.tvx.histo` : « ✓ historique importé », l'étape guidée s'efface ; « 47 trades de ce compte repris de Tradovate,
+  avec leurs heures et leurs prix »). `cbl.src` gardé (`srcPropre`) ; **le panneau dit ce que chaque source a donné**
+  (`srcLigne`, `.tvx-src` : « Tradovate a donné : 94 exécutions (6 nov.) · 47 trades · 3 ordres · 2 soldes de jour (6 nov. → 9
+  nov.) · 1 mouvement du solde », une source refusée avec son code) — c'est ce qu'il faut demander à l'utilisateur si rien
+  n'arrive.
+- **Pas encore essayée sur un vrai compte** : on ne sait pas si `fill/list` rend les exécutions archivées (d'avant la séance en
+  cours) ; la ligne des sources le dira.
+- Tests : `tvxparse.mjs` (`soldesHisto`, `etendue`), `tvxsw.mjs` (l'élagage et l'accusé gardé, `cbh`/`src`), `tvsync.mjs`
+  section 12 ter (les soldes jour par jour, la ligne des sources, l'historique par les exécutions), `tvxe2e.mjs` (le serveur
+  simulé répond à toutes les sources : une exécution du 28 octobre sur un contrat inconnu devient un trade et sa séance).
+
 ### L'horloge de ta position (`outils/trading/horloge.js` + `horloge.css`, préfixe `mth`, état `MTH` ; extension 0.5)
 
 Une des idées de la synchro choisies par l'utilisateur (18 octobre 2026) : « Dès que tu entres, un anneau se remplit avec le

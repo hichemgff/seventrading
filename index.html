@@ -154252,6 +154252,32 @@ function swuProfilMaj(){
       somme: Math.round(somme * 100) / 100, L: L };
   }
   window.tvxSoldeLire = tvsLire;
+  /* 0.7 : les journées lues dans les soldes jour par jour (cashBalance : la journée, le solde, le P&L réalisé — brut). Le net
+     d'une journée = l'écart du solde d'un jour à l'autre ; on ne sait pas d'avance si le solde d'une journée est celui de son
+     début ou de sa fin : on garde la lecture qui colle le mieux au P&L réalisé. Un écart trop loin de ce P&L (un retrait ce
+     jour-là) laisse le P&L réalisé. Rend aussi le solde de départ. */
+  function tvsSoldesJours(cbh) {
+    var L = (Array.isArray(cbh) ? cbh : []).filter(function (x) { return x && /^\d{4}-\d{2}-\d{2}$/.test(String(x.td)) && isFinite(Number(x.amt)); })
+      .slice().sort(function (a, b) { return a.td < b.td ? -1 : a.td > b.td ? 1 : 0; });
+    var eA = 0, nA = 0, eB = 0, nB = 0;
+    L.forEach(function (x, i) {
+      var p = Number(x.pnl) || 0; if (!p) return;
+      if (L[i + 1]) { eA += Math.abs((L[i + 1].amt - x.amt) - p); nA++; }
+      if (L[i - 1]) { eB += Math.abs((x.amt - L[i - 1].amt) - p); nB++; }
+    });
+    var mode = nA && (!nB || eA / nA <= eB / nB) ? 'debut' : (nB ? 'fin' : '');
+    var J = {}, r2 = function (v) { return Math.round(v * 100) / 100; };
+    L.forEach(function (x, i) {
+      var p = Number(x.pnl) || 0; if (!p) return;
+      var net = mode === 'debut' && L[i + 1] ? L[i + 1].amt - x.amt : (mode === 'fin' && L[i - 1] ? x.amt - L[i - 1].amt : null);
+      var v = net != null && Math.abs(net - p) <= Math.abs(p) * 0.25 + 50 ? net : p;
+      J[x.td] = { v: r2(v), n: 1, f: r2(v - p), c: 1 };
+    });
+    var dep = null;
+    if (L.length) dep = mode === 'fin' ? r2(L[0].amt - (J[L[0].td] ? J[L[0].td].v : 0)) : L[0].amt;
+    return { jours: J, depart: dep, mode: mode };
+  }
+  window.tvxSoldesJours = tvsSoldesJours;
   function sauverMuet(d) { try { window.jdSauverMuet = 1; return saveUserData(d); } finally { window.jdSauverMuet = 0; } }
   async function appliquerCbl(m) {
     if (!m || !m.cle || !on() || !tvxAutorise()) return;
@@ -154268,7 +154294,12 @@ function swuProfilMaj(){
     var g = m.diag && typeof m.diag === 'object' ? m.diag : null;
     var etat = { at: todayISOsafe(), s: Number(m.s) || 0, emp: String(m.emp || ''), v: CBL_V, lus: Array.isArray(m.liste) ? m.liste.length : 0 };
     if (g) etat.diag = { n: Number(g.n) || 0, types: (Array.isArray(g.types) ? g.types : []).slice(0, 20).map(String), cles: (Array.isArray(g.cles) ? g.cles : []).slice(0, 30).map(String) };
-    if (etat.s !== 200 || !Array.isArray(m.liste)) {
+    // Ce que chaque source a donné (0.7) : gardé, sans montant, pour le panneau.
+    if (m.src && typeof m.src === 'object') etat.src = srcPropre(m.src);
+    var aCbh = Array.isArray(m.cbh) && m.cbh.length;
+    var trS0 = etat.src && etat.src.trades;
+    if (trS0 && trS0.s === 200 && trS0.n > 0 && !x.histo) x = Object.assign({}, x, { histo: todayISOsafe() });   // voir plus bas
+    if ((etat.s !== 200 || !Array.isArray(m.liste)) && !aCbh) {
       acc.tvx = Object.assign({}, x, { cbl: etat });
       try { await sauverMuet(d); } catch (e) {}
       rafraichirPanneau();
@@ -154277,13 +154308,19 @@ function swuProfilMaj(){
     }
     var tz = (typeof sgFuseau === 'function') ? sgFuseau() : 'Europe/Paris';
     var fin = ph === 'funded';
-    var R = tvsLire(m.liste, tz, fin);
+    var R = tvsLire(Array.isArray(m.liste) ? m.liste : [], tz, fin);
+    // Les mouvements du solde ne disent aucune journée : les soldes jour par jour prennent le relais (0.7).
+    var JJ = R.jours, parSoldes = null;
+    if (!Object.keys(JJ).some(function (k) { return JJ[k].n; }) && aCbh) {
+      parSoldes = tvsSoldesJours(m.cbh);
+      if (Object.keys(parSoldes.jours).length) JJ = parSoldes.jours; else parSoldes = null;
+    }
     var auj = tvxLocal(Date.now(), tz).iso;
     // repris = les journées que le solde a données (créées maintenant ou à une lecture d'avant) ; deja = celles que Minotor
     // avait déjà (saisies, relevé) : un historique relu plus tard dit toujours la même chose.
     var avant = pd.days.slice(), cree = 0, deja = 0, repris = 0, total = 0, prem = '';
-    Object.keys(R.jours).sort().forEach(function (iso) {
-      var j = R.jours[iso];
+    Object.keys(JJ).sort().forEach(function (iso) {
+      var j = JJ[iso];
       if (!j.n || iso >= auj) return;                   // un jour de frais seuls n'est pas une séance ; aujourd'hui, le direct le porte
       if (x.depuis && iso < x.depuis) return;           // un plancher éventuel (après un reset) reste respecté
       total++;
@@ -154297,6 +154334,7 @@ function swuProfilMaj(){
       dd.validated = dd.status === 'validated';
       dd.tvs = { n: j.n, f: j.f };                      // reprise du solde Tradovate : le P&L du jour, sans ses trades
       if (j.s) dd.tvs.s = 1;                            // lu sur la ligne de fin de séance (le nombre de trades n'est pas connu)
+      if (j.c) dd.tvs.c = 1;                            // lu dans les soldes jour par jour (0.7)
       var at = -1;
       for (var q = 0; q < pd.days.length; q++) { var dq = String(pd.days[q].date || '').slice(0, 10); if (dq && dq > iso) { at = q; break; } }
       if (at < 0) pd.days.push(dd); else pd.days.splice(at, 0, dd);
@@ -154331,9 +154369,13 @@ function swuProfilMaj(){
     etat.somme = R.somme;
     // Seulement quand l'historique dit quelque chose (une ouverture, ou des journées reconnues) : vide, il ferait passer tout
     // le solde pour le départ, et le panneau dirait « le même » à tort.
-    if (cbS && cbS.amt != null && isFinite(Number(cbS.amt)) && (R.debut || total)) etat.depart = Math.round((Number(cbS.amt) - R.somme) * 100) / 100;
+    if (parSoldes && parSoldes.depart != null) etat.depart = parSoldes.depart;
+    else if (cbS && cbS.amt != null && isFinite(Number(cbS.amt)) && (R.debut || total)) etat.depart = Math.round((Number(cbS.amt) - R.somme) * 100) / 100;
     // Rien de reconnu : quelques lignes telles que Tradovate les a données (genre, jour, montant), pour savoir quoi corriger.
+    if (parSoldes) etat.par = 'soldes';
     if (!total) etat.ex = R.L.slice(-4).map(function (e) { return { t: String(e.t || '?').slice(0, 30), d: e.ts ? tvxLocal(Number(e.ts), tz).iso : String(e.td || ''), v: Math.round(Number(e.v) * 100) / 100 }; });
+    // (Plus haut : les trades passés arrivés par leurs exécutions — 0.7, rangés juste avant par appliquerLot — marquent
+    // l'historique importé, x.histo.)
     acc.tvx = Object.assign({}, x, { cbl: etat });
     try { if (cree) await saveUserData(d); else await sauverMuet(d); } catch (e) {}
     if (cree) { toastCbl(nom, cree); redessiner(nom); }
@@ -154515,11 +154557,11 @@ function swuProfilMaj(){
       if (relies.length) {
         h += '<div class="tvx-relies">';
         relies.forEach(function (n) {
-          var x = d.accounts[n].tvx, cb = x.cbl || null, ok = !!(cb && cb.s === 200);
+          var x = d.accounts[n].tvx, cb = x.cbl || null, ok = !!(cb && (cb.s === 200 || cb.jours));
           var marque = x.histo ? ' · <em class="tvx-ok">✓ historique importé</em>'
             : ok && cb.jours ? ' · <em class="tvx-ok">✓ ' + cb.jours + ' jour' + (cb.jours > 1 ? 's' : '') + ' repris</em>' : '';
           h += '<div class="tvx-lie"><div><b>' + esc(typeof nomDe === 'function' ? nomDe(n) : n) + (estDemoMinotor(d.accounts[n]) && typeof jdDemoPil === 'function' ? jdDemoPil() : '') + '</b>'
-            + '<span>' + esc(x.nom) + ' · ' + envHTML(x.env) + marque + '</span>' + cblLigne(x) + soldeLigne(n, d) + '</div>'
+            + '<span>' + esc(x.nom) + ' · ' + envHTML(x.env) + marque + '</span>' + cblLigne(x) + (x.cbl ? srcLigne(x.cbl.src) : '') + soldeLigne(n, d) + '</div>'
             + '<button type="button" class="settings-btn tvx-x" onclick="tvxDelier(\'' + esc(n).replace(/'/g, "\\'") + '\')">Délier</button></div>';
           // L'étape guidée : tant que le relevé n'est pas importé, les trois clics à faire dans Tradovate — pour tout
           // l'historique, ou, quand le solde l'a déjà donné jour par jour, pour le détail de chaque trade.
@@ -154563,8 +154605,10 @@ function swuProfilMaj(){
   function cblLigne(x) {
     var cb = x.cbl;
     if (!cb) return x.histo ? '' : '<span class="tvx-cbl">L’historique de son solde arrive tout seul dès que ton onglet Tradovate est ouvert.</span>';
-    if (cb.s !== 200) return x.histo ? '' : '<span class="tvx-cbl">Tradovate n’a pas donné l’historique du solde' + (cb.s ? ' (code ' + esc(String(cb.s)) + ')' : '') + ' : il reste le relevé Performance.</span>';
-    if (cb.n) return '<span class="tvx-cbl">' + cb.n + ' séance' + (cb.n > 1 ? 's' : '') + ' reprise' + (cb.n > 1 ? 's' : '') + ' de ton solde Tradovate' + (cb.de ? ', depuis le ' + esc(jourCourt(cb.de)) : '') + (cb.deja ? ' ; ' + cb.deja + ' déjà dans Minotor' : '') + '.</span>';
+    var tr = cb.src && cb.src.trades && cb.src.trades.s === 200 ? cb.src.trades.n : 0;
+    if (tr && !cb.n) return '<span class="tvx-cbl">' + tr + ' trade' + (tr > 1 ? 's' : '') + ' de ce compte repris de Tradovate, avec leurs heures et leurs prix.</span>';
+    if (cb.s !== 200 && !cb.n && !cb.jours) return x.histo ? '' : '<span class="tvx-cbl">Tradovate n’a pas donné l’historique du solde' + (cb.s ? ' (code ' + esc(String(cb.s)) + ')' : '') + ' : il reste le relevé Performance.</span>';
+    if (cb.n) return '<span class="tvx-cbl">' + cb.n + ' séance' + (cb.n > 1 ? 's' : '') + ' reprise' + (cb.n > 1 ? 's' : '') + (cb.par === 'soldes' ? ' de tes soldes Tradovate jour par jour' : ' de ton solde Tradovate') + (cb.de ? ', depuis le ' + esc(jourCourt(cb.de)) : '') + (cb.deja ? ' ; ' + cb.deja + ' déjà dans Minotor' : '') + '.</span>';
     if (cb.jours) return '<span class="tvx-cbl">Ses journées passées étaient déjà dans Minotor.</span>';
     var g = '';
     if (cb.ex && cb.ex.length) g = ' (' + cb.ex.map(function (e) { return esc(e.t) + (e.d ? ' le ' + esc(jourCourt(e.d)) : '') + ' : ' + (e.v > 0 ? '+' : '') + tvxUsd(e.v); }).join(' ; ') + ')';
@@ -154575,6 +154619,31 @@ function swuProfilMaj(){
     }
     return '<span class="tvx-cbl">Aucune journée de trading passée dans l’historique de son solde' + g + '.</span>';
   }
+  /* Ce que Tradovate a donné, source par source (0.7) : « 94 exécutions (6 nov.) · 2 soldes de jour · 1 mouvement du solde ».
+     Une source refusée dit son code. */
+  var SRC_NOMS = [['executions', 'exécution', 'exécutions'], ['trades', 'trade', 'trades'], ['ordres', 'ordre', 'ordres'],
+    ['soldes', 'solde de jour', 'soldes de jour'], ['mouvements', 'mouvement du solde', 'mouvements du solde']];
+  function srcPropre(src) {
+    var o = {};
+    SRC_NOMS.forEach(function (k) {
+      var x = src[k[0]]; if (!x || typeof x !== 'object') return;
+      o[k[0]] = { s: Number(x.s) || 0, n: Number(x.n) || 0, de: /^\d{4}-\d{2}-\d{2}$/.test(String(x.de)) ? x.de : '', a: /^\d{4}-\d{2}-\d{2}$/.test(String(x.a)) ? x.a : '' };
+    });
+    return o;
+  }
+  function srcLigne(src) {
+    if (!src) return '';
+    var p = [];
+    SRC_NOMS.forEach(function (k) {
+      var x = src[k[0]]; if (!x) return;
+      if (x.s !== 200) { p.push(k[2] + ' : code ' + esc(String(x.s || '?'))); return; }
+      var t = x.n + ' ' + (x.n > 1 ? k[2] : k[1]);
+      if (x.n && x.de) t += ' (' + esc(jourMini(x.de)) + (x.a && x.a !== x.de ? ' → ' + esc(jourMini(x.a)) : '') + ')';
+      p.push(t);
+    });
+    return p.length ? '<span class="tvx-cbl tvx-src">Tradovate a donné : ' + p.join(' · ') + '.</span>' : '';
+  }
+  function jourMini(iso) { var t = new Date(String(iso).slice(0, 10) + 'T12:00:00'); return isNaN(t) ? iso : t.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }); }
   function jourCourt(iso) { var t = new Date(String(iso).slice(0, 10) + 'T12:00:00'); return isNaN(t) ? iso : t.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }); }
   /* Le gain que Tradovate donne, face à celui de Minotor (séances − payouts) : l'écart se voit. Le gain, pas le solde : chez
      Tradovate, le solde de départ n'est pas toujours la taille du compte (le live de Take Profit Trader part de 0 $ — bug du
@@ -154585,7 +154654,7 @@ function swuProfilMaj(){
     if (!cb || cb.amt == null || !isFinite(Number(cb.amt)) || typeof cptEtat !== 'function' || a.state === 'blown') return '';
     var E; try { E = cptEtat(n, d, phaseDe(n, d)); } catch (e) { return ''; }
     if (!E || !isFinite(E.solde) || !isFinite(E.size)) return '';
-    var t = Number(cb.amt), dep = x.cbl && x.cbl.s === 200 && isFinite(Number(x.cbl.depart)) && x.cbl.depart != null ? Number(x.cbl.depart) : null;
+    var t = Number(cb.amt), dep = x.cbl && x.cbl.depart != null && isFinite(Number(x.cbl.depart)) ? Number(x.cbl.depart) : null;
     if (dep == null && E.size > 0 && Math.abs(t - E.size) < E.size * 0.5) dep = E.size;
     if (dep == null) return '';
     var gt = Math.round((t - dep) * 100) / 100, gm = Math.round((E.solde - E.size) * 100) / 100, ec = Math.round((gt - gm) * 100) / 100;

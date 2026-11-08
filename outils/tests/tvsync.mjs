@@ -437,6 +437,33 @@ await ext('cbl', { cle: 'live|2171512', s: 200, liste: [{ ts: Date.parse('2026-1
 await pause(500);
 ok((await p.evaluate(n => getUserData().accounts[n].tvx.cbl.v, LV)) === 2 && (await pageMsgs()).some(m => m.type === 'cblAck' && m.emp === 'vieux'), '… relu avec la lecture d’aujourd’hui (même empreinte), puis accusé');
 
+// ── 12 ter. 0.7 : toutes les sources à la fois — les soldes jour par jour prennent le relais quand les mouvements du solde ne
+// disent rien ; le panneau dit ce que chaque source a donné ; des trades passés arrivés par leurs exécutions marquent l'historique. ──
+const sj = await p.evaluate(() => {
+  const A = tvxSoldesJours([{ td: '2026-11-09', amt: 932.28, pnl: 0 }, { td: '2026-11-06', amt: 0, pnl: 1027 }]);
+  const B = tvxSoldesJours([{ td: '2026-11-04', amt: 25000, pnl: 0 }, { td: '2026-11-05', amt: 25300, pnl: 310 }, { td: '2026-11-06', amt: 24800, pnl: 200 }]);
+  return { a: A.jours, ad: A.depart, am: A.mode, b: B.jours, bm: B.mode };
+});
+ok(sj.a['2026-11-06'] && sj.a['2026-11-06'].v === 932.28 && sj.a['2026-11-06'].f === -94.72 && sj.ad === 0 && sj.am === 'debut', 'les soldes jour par jour : le vendredi vaut l’écart du solde (+932,28 $, frais −94,72 $), départ 0 $');
+ok(sj.b['2026-11-05'] && sj.b['2026-11-05'].v === 300 && sj.b['2026-11-06'] && sj.b['2026-11-06'].v === 200, 'un retrait le même jour (le solde baisse de 500 $) laisse le P&L réalisé (+200 $)');
+const LV2 = await p.evaluate(n => { const a = getUserData().accounts[n]; a.funded.days = []; delete a.tvx.cbl; return n; }, LV);
+await ext('cbl', { cle: 'live|2171512', s: 200, liste: [{ ts: Date.parse('2026-11-08T23:00:00Z'), t: 'NewSession', v: 0, fp: 0 }], diag: { n: 1 },
+  cbh: [{ td: '2026-11-06', amt: 0, pnl: 1027 }, { td: '2026-11-09', amt: 932.28, pnl: 0 }],
+  src: { executions: { s: 200, n: 0 }, trades: { s: 404, n: 0 }, ordres: { s: 200, n: 3, de: '2026-11-06', a: '2026-11-06' }, soldes: { s: 200, n: 2, de: '2026-11-06', a: '2026-11-09' }, mouvements: { s: 200, n: 1, de: '2026-11-08', a: '2026-11-08' } }, emp: 'tpt3' });
+await pause(600);
+const lv2 = await p.evaluate(n => { const a = getUserData().accounts[n]; return { days: a.funded.days.map(d => [String(d.date).slice(0, 10), d.pl, d.tvs]), cbl: a.tvx.cbl }; }, LV2);
+ok(lv2.days.length === 1 && lv2.days[0][0] === '2026-11-06' && lv2.days[0][1] === 932.28 && lv2.days[0][2].c === 1 && lv2.cbl.par === 'soldes' && lv2.cbl.depart === 0, 'sans journée dans les mouvements, les soldes jour par jour donnent la séance du vendredi (+932,28 $)');
+plv = await panneauLV();
+ok(/1 séance reprise de tes soldes Tradovate jour par jour/.test(plv.t) && /Tradovate a donné : 0 exécution · trades : code 404 · 3 ordres \(6 nov\.\) · 2 soldes de jour \(6 nov\. → 9 nov\.\) · 1 mouvement du solde/.test(plv.t), 'le panneau dit ce que chaque source a donné : ' + JSON.stringify((plv.t.match(/Tradovate a donné[^.]*\.[^.]*\.[^.]*\./) || [''])[0].slice(0, 160)));
+ok(/Gain \+\$932\.28 · le même dans Minotor/.test(plv.t), '… et le gain est le même des deux côtés');
+// Les trades passés sont arrivés par leurs exécutions : l'historique est marqué importé, l'étape guidée s'efface.
+await p.evaluate(n => { const a = getUserData().accounts[n]; delete a.tvx.histo; delete a.tvx.cbl; }, LV2);
+await ext('cbl', { cle: 'live|2171512', s: 200, liste: [], diag: { n: 0 }, src: { executions: { s: 200, n: 94, de: '2026-11-06', a: '2026-11-06' }, trades: { s: 200, n: 47, de: '2026-11-06', a: '2026-11-06' } }, emp: 'tpt4' });
+await pause(500);
+const h4 = await p.evaluate(n => getUserData().accounts[n].tvx.histo, LV2);
+plv = await panneauLV();
+ok(!!h4 && /✓ historique importé/.test(plv.t) && /47 trades de ce compte repris de Tradovate/.test(plv.t), 'des trades passés arrivés par leurs exécutions : « ✓ historique importé » (' + JSON.stringify(plv.t.slice(0, 120)) + ')');
+
 ok(errs.length === 0, 'aucune erreur de page' + (errs.length ? ' — ' + errs.slice(0, 3).join(' | ') : ''));
 await fin();
 console.log(ko ? ('\n✗ ' + ko + ' échec(s)') : '\n✓ tvsync : tout passe');

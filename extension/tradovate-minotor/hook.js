@@ -6,12 +6,12 @@
  * ni aux en-têtes. Il ne rejoue aucune requête de l'appli. C'est ce qui permet de
  * dire honnêtement : « nous ne voyons jamais ton mot de passe ni ton jeton ».
  *
- * Une seule demande de notre fait (0.6) : pour un compte que le trader a relié à
- * Minotor, une fois, l'historique de son solde (« cashBalanceLog/deps », une
- * lecture) sur la socket que l'appli a déjà ouverte et authentifiée — sans lire
- * ni porter le jeton : la socket l'a déjà. Minotor en fait les séances passées
- * du compte (le P&L de chaque jour, frais compris) dès la liaison. Jamais un
- * ordre, jamais une écriture.
+ * Nos seules demandes (0.6, 0.7) : pour un compte que le trader a relié à
+ * Minotor, une fois, son historique (les mouvements et les soldes de son compte,
+ * ses ordres, ses exécutions et leurs paires : des lectures) sur la socket que
+ * l'appli a déjà ouverte et authentifiée — sans lire ni porter le jeton : la
+ * socket l'a déjà. Minotor en fait les séances passées du compte dès la
+ * liaison. Jamais un ordre, jamais une écriture.
  *
  * Le magasin des entités vit ICI, le temps de la page : le service worker de
  * l'extension, lui, est endormi par Chrome après 30 s sans activité (Manifest V3)
@@ -60,7 +60,11 @@
     try { rows = TVXParse.rows(st, env); cpt = TVXParse.comptes(st, env); sld = TVXParse.soldes(st); pos = TVXParse.positions ? TVXParse.positions(st, env) : []; } catch (e) { return; }
     var maintenant = Date.now(), complet = maintenant - (complets[env] || 0) >= TOUT_MS;
     var sig = JSON.stringify([cpt, sld, pos]);
-    var neuf = complet ? rows : rows.filter(function (r) { return !publies[env + '|' + r.id]; });
+    // Chaque minute, tout repart (le worker reprend ce qu'il aurait manqué) — sauf l'historique de plus de trois jours, déjà
+    // parti une fois (0.7 : des centaines de trades passés ne repartent pas chaque minute).
+    var recent = maintenant - 3 * 864e5;
+    var neuf = complet ? rows.filter(function (r) { return !publies[env + '|' + r.id] || (r.ts || r.tb || 0) >= recent; })
+      : rows.filter(function (r) { return !publies[env + '|' + r.id]; });
     if (!complet && !neuf.length && sig === sigs[env]) return;   // rien de neuf
     neuf.forEach(function (r) { publies[env + '|' + r.id] = 1; });
     sigs[env] = sig;
@@ -101,47 +105,107 @@
     } catch (e) {}
   }
 
-  /* ── L'historique du solde d'un compte relié (0.6) ──
+  /* ── L'historique d'un compte relié (0.6, élargi en 0.7) ──
    *
    * Le pont (bridge.js) nous donne les comptes reliés à Minotor dont l'historique
    * n'est pas encore là. Pour chacun, une fois par page, dès que l'instantané de
-   * la socket le connaît (elle est donc authentifiée), on envoie sur cette socket
-   * « cashBalanceLog/deps » : les mouvements du solde du compte (les trades payés,
-   * les commissions, l'argent sorti). Nos requêtes ont des ids à part (97…), que
-   * l'appli ne connaît pas ; on n'en publie que la réduction de parse.js
-   * (journalSolde) et un diagnostic sans montant. */
+   * la socket le connaît (elle est donc authentifiée), on lui demande sur cette
+   * socket — en lecture seule, jamais le jeton — :
+   *   cashBalanceLog/deps : les mouvements de son solde (0.6) ;
+   *   cashBalance/deps    : ses soldes jour par jour (0.7) ;
+   *   order/deps          : ses ordres (0.7 : ils disent à quel compte va une exécution) ;
+   * et, une fois par page pour tous les comptes : fill/list et fillPair/list (ses
+   * exécutions et leurs paires), puis contract/items pour les contrats inconnus.
+   * 0.7 (8 novembre 2026) : le premier essai réel (le live Take Profit Trader de
+   * l'utilisateur) n'a donné qu'une ligne « NewSession » dans les mouvements du
+   * solde ; on demande donc toutes les sources à la fois. Les exécutions, leurs
+   * paires, les ordres et les contrats passés entrent dans le magasin comme ceux
+   * du jour : rows() en fait des trades, publiés comme d'habitude (mêmes
+   * identifiants que le relevé : jamais de doublon). Le reste part à Minotor
+   * réduit, avec ce que chaque source a donné (etendue : le code, le nombre de
+   * lignes du compte, la première et la dernière journée — jamais un montant).
+   * Nos requêtes ont des ids à part (97…), que l'appli ne connaît pas. */
   var RID_PFX = '97';
   var rid = 970000000 + Math.floor(Math.random() * 90000) * 100;
-  var voulus = {};        // env|id → 1 : les comptes dont Minotor attend l'historique du solde
+  var voulus = {};        // env|id → 1 : les comptes dont Minotor attend l'historique
   var demandes = {};      // env|id → 1 : déjà demandé pendant cette page
-  var attente = {};       // id de requête → {env, id}
+  var listes = {};        // env → 1 : fill/list et fillPair/list déjà demandés pendant cette page
+  var attente = {};       // id de requête → {S (la sonde), cle}
   var nAttente = 0;
   function demander(env) {
     var sock = socks[env], st = stores[env];
     if (!sock || sock.readyState !== 1 || !st) return;
+    var ids = [];
     Object.keys(voulus).forEach(function (k) {
       var i = k.indexOf('|'), e = k.slice(0, i), id = k.slice(i + 1);
       if (e !== env || demandes[k] || !st.account[id]) return;   // pas encore dans l'instantané : la socket n'est pas prête
-      demandes[k] = 1;
-      var r = ++rid;
-      attente[r] = { env: env, id: id }; nAttente++;
-      try { sock.send('cashBalanceLog/deps\n' + r + '\nmasterid=' + id + '\n'); }
-      catch (x) { delete attente[r]; nAttente--; demandes[k] = 0; }
-      // Sans réponse en une minute, on n'attend plus (la page suivante redemandera).
-      setTimeout(function () { if (attente[r]) { delete attente[r]; nAttente--; } }, 60000);
+      demandes[k] = 1; ids.push(id);
     });
+    if (!ids.length) return;
+    var S = { env: env, sock: sock, ids: ids, att: 0, res: {}, fini: false, contrats: false, listes: !listes[env] };
+    ids.forEach(function (id) {
+      envoyer(S, 'cbl|' + id, 'cashBalanceLog/deps', 'masterid=' + id);
+      envoyer(S, 'cb|' + id, 'cashBalance/deps', 'masterid=' + id);
+      envoyer(S, 'ord|' + id, 'order/deps', 'masterid=' + id);
+    });
+    if (S.listes) { listes[env] = 1; envoyer(S, 'fill', 'fill/list', ''); envoyer(S, 'fillPair', 'fillPair/list', ''); }
+    setTimeout(function () { finir(S); }, 30000);      // une source muette n'empêche pas les autres
   }
+  function envoyer(S, cle, ep, q) {
+    var r = ++rid;
+    attente[r] = { S: S, cle: cle }; nAttente++; S.att++;
+    try { S.sock.send(ep + '\n' + r + '\n' + q + '\n'); }
+    catch (x) { delete attente[r]; nAttente--; S.att--; S.res[cle] = { s: -1 }; }
+    setTimeout(function () { if (attente[r]) { delete attente[r]; nAttente--; } }, 60000);
+  }
+  // Ce qui entre dans le magasin (comme le flux du jour) : les exécutions, leurs paires, les ordres, les contrats.
+  var TYPE_DE = { fill: 'fill', fillPair: 'fillPair', ord: 'order', contrats: 'contract' };
   function lireReponses(env, data) {
     var L = TVXParse.reponses(data, function (i) { return !!attente[i]; });
     L.forEach(function (x) {
       var q = attente[x.i]; if (!q) return;
       delete attente[x.i]; nAttente--;
-      var s = Number(x.s) || 0, liste = s === 200 ? TVXParse.journalSolde(x.d) : null;
-      var diag = TVXParse.diagSolde(x.d);
-      try {
-        window.postMessage({ __tvx: 1, dir: 'hook', v: 2, cbl: { env: q.env, cid: Number(q.id) || q.id, s: s, liste: liste, diag: diag } }, window.location.origin);
-      } catch (e) {}
+      var S = q.S, s = Number(x.s) || 0, t = TYPE_DE[q.cle.split('|')[0]];
+      S.res[q.cle] = { s: s, d: x.d };
+      if (t && s === 200 && Array.isArray(x.d)) {
+        try { stores[S.env].ingest(x.d.map(function (e) { return { t: t, ev: 'Created', e: e }; })); } catch (e) {}
+        bientot(S.env, 250);
+      }
+      S.att--;
+      contratsManquants(S);
+      if (S.att <= 0) finir(S);
     });
+  }
+  // Les contrats des exécutions passées que le magasin ne connaît pas encore (rows() attend leur nom).
+  function contratsManquants(S) {
+    if (S.contrats || !S.res.fill || S.res.fill.s !== 200 || !Array.isArray(S.res.fill.d)) return;
+    var st = stores[S.env], vu = {}, ids = [];
+    S.res.fill.d.forEach(function (f) { var c = f && f.contractId; if (c != null && !st.contract[c] && !vu[c]) { vu[c] = 1; ids.push(c); } });
+    S.contrats = true;
+    if (ids.length) envoyer(S, 'contrats', 'contract/items', 'ids=' + ids.slice(0, 200).join(','));
+  }
+  function finir(S) {
+    if (S.fini) return;
+    S.fini = true;
+    var st = stores[S.env];
+    try { publier(S.env); } catch (e) {}
+    S.ids.forEach(function (id) {
+      // Tradovate n'a rien répondu pour ce compte : rien n'est publié (la page suivante redemandera).
+      if (!S.res['cbl|' + id] && !S.res['cb|' + id] && !S.res['ord|' + id]) return;
+      var cbl = S.res['cbl|' + id] || { s: 0 }, cb = S.res['cb|' + id];
+      var src = {
+        mouvements: TVXParse.etendue('cbl', S.res['cbl|' + id], st, id),
+        soldes: TVXParse.etendue('cb', cb, st, id),
+        ordres: TVXParse.etendue('order', S.res['ord|' + id], st, id),
+        executions: TVXParse.etendue('fill', S.res.fill, st, id),
+        trades: TVXParse.etendue('fillPair', S.res.fillPair, st, id)
+      };
+      var o = { env: S.env, cid: Number(id) || id, s: Number(cbl.s) || 0,
+        liste: cbl.s === 200 ? TVXParse.journalSolde(cbl.d) : null, diag: TVXParse.diagSolde(cbl.d),
+        cbh: cb && cb.s === 200 ? TVXParse.soldesHisto(cb.d, id) : null, src: src };
+      try { window.postMessage({ __tvx: 1, dir: 'hook', v: 2, cbl: o }, window.location.origin); } catch (e) {}
+    });
+    S.res = {};
   }
   // Le pont : {__tvx:1, dir:'pont', type:'demandes', liste:['demo|123', …]}.
   window.addEventListener('message', function (ev) {

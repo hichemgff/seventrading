@@ -4,8 +4,8 @@ Elle lit, **en lecture seule**, les trades que Tradovate affiche déjà dans
 l'onglet du trader (`trader.tradovate.com`) et les envoie à son journal
 **Minotor Trading**, à mesure qu'ils passent. Elle ne voit jamais le mot de
 passe ni le jeton Tradovate et ne passe aucun ordre. Elle ne demande qu'une chose à
-Tradovate, une fois par compte relié : **l'historique de son solde** (une lecture,
-sur la connexion que la page a déjà ouverte — voir « Depuis la 0.6 »).
+Tradovate, une fois par compte relié : **son historique** (des lectures, sur la
+connexion que la page a déjà ouverte — voir « Depuis la 0.6 » et « la 0.7 »).
 
 C'est la voie « navigateur » étudiée avant de coder : elle contourne le fait que
 l'API de Tradovate est fermée aux comptes de prop firms, parce qu'elle n'appelle
@@ -67,6 +67,19 @@ payout. Le détail trade par trade (heures, prix) reste au relevé « Performanc
 Le pont (`bridge.js`) donne au crochet les comptes à demander (`envoyer` sans `cbl`
 sur le disque) ; un échec est gardé avec son diagnostic (le code, les champs, les
 genres vus — jamais un montant) et redemandé après six heures.
+
+**La 0.7 : toutes les sources à la fois.** Le premier essai réel (un compte live
+de Take Profit Trader) n'a donné qu'une ligne `NewSession` dans les mouvements du
+solde. À la liaison, le crochet demande donc aussi `cashBalance/deps` (les soldes
+jour par jour), `order/deps` (les ordres du compte), et une fois par page
+`fill/list` et `fillPair/list` (les exécutions et leurs paires), puis
+`contract/items` pour les contrats inconnus. Les exécutions passées entrent dans le
+magasin comme celles du jour : `rows()` en fait des trades, publiés comme
+d'habitude (mêmes identifiants que le relevé) ; le worker garde un trade passé d'un
+compte relié tant que Minotor ne l'a pas reçu, et l'accusé reste (republié chaque
+minute, il ne repart pas). Minotor reçoit aussi les soldes jour par jour (`cbh`) et
+ce que chaque source a donné (`src` : le code, le nombre de lignes du compte, la
+première et la dernière journée), que Mon profil affiche.
 
 **Transport v1 : par l'onglet Minotor ouvert, sans aucun secret.** Les trades
 attendent dans l'extension tant qu'aucun onglet Minotor n'est ouvert dans le

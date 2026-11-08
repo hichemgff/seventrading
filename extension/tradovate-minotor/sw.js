@@ -13,8 +13,9 @@
  *   pos     : {env|compte : {at, liste}}, ses positions ouvertes (l'horloge de la position) ;
  *   maj     : change quand un trade attend Minotor (l'onglet Minotor l'écoute) ;
  *   origine : l'adresse du dernier onglet Minotor qui s'est présenté ;
- *   cbl     : {env|compte : {at, s, emp, liste, diag}}, l'historique du solde d'un compte relié (0.6 : le crochet le
- *             demande une fois à Tradovate) ; cblAck : {env|compte : emp}, celui que Minotor a déjà rangé.
+ *   cbl     : {env|compte : {at, fv, s, emp, liste, diag, cbh, src}}, l'historique d'un compte relié (0.6 : le crochet le
+ *             demande une fois à Tradovate ; 0.7, fv 3 : les soldes jour par jour et ce que chaque source a donné) ;
+ *             cblAck : {env|compte : emp}, celui que Minotor a déjà rangé.
  * Dans chrome.storage.session (survit au sommeil du worker) : la santé du flux.
  * Il ne contacte jamais Tradovate ni aucun serveur : il relaie seulement, de
  * l'onglet Tradovate vers l'onglet Minotor du même navigateur (la seule demande de
@@ -53,13 +54,18 @@ function sauver(cles) {
   try { chrome.storage.local.set(o); } catch (e) {}
 }
 
-// Un trade de plus de 10 jours quitte la file (et son accusé avec lui).
+// Un trade de plus de 10 jours quitte la file (et son accusé avec lui) — sauf, depuis la 0.7, le trade passé d'un compte
+// relié que Minotor n'a pas encore reçu (l'historique demandé à la liaison) ; et l'accusé d'un compte relié reste : republié,
+// le trade ne repart pas vers Minotor.
 function elaguer() {
   var limite = Date.now() - JOURS * 864e5;
   Object.keys(S.file).forEach(function (cle) {
-    var f = S.file[cle], e = S.envoye[cle] || {};
+    var f = S.file[cle], e = S.envoye[cle] || {}, lie = S.envoyer.indexOf(cle) >= 0;
     Object.keys(f).forEach(function (id) {
-      if ((f[id].ts || f[id].tb || 0) < limite) { delete f[id]; delete e[id]; }
+      if ((f[id].ts || f[id].tb || 0) >= limite) return;
+      if (lie && !e[id]) return;
+      delete f[id];
+      if (!lie) delete e[id];
     });
   });
 }
@@ -78,7 +84,7 @@ function recevoir(m) {
   (m.rows || []).forEach(function (r) {
     if (!r || r.id == null || r.cid == null) return;
     var cle = env + '|' + r.cid, f = S.file[cle] = S.file[cle] || {}, id = String(r.id);
-    if (f[id]) return;                      // déjà là : la publication complète de chaque minute ne double rien
+    if (f[id] || (S.envoye[cle] || {})[id]) return;   // déjà là, ou déjà rangé par Minotor : rien ne repart
     f[id] = r; change = true;
     if (S.envoyer.indexOf(cle) >= 0 && !(S.envoye[cle] || {})[id]) attend = true;
   });
@@ -197,7 +203,7 @@ function accuserHisto(cle, emp) { if (cle && emp) { S.histoAck[cle] = emp; sauve
 // Le crochet l'a demandé à Tradovate (sa liste déjà réduite : heure, journée, genre, montant). On le garde pour Minotor,
 // seulement pour un compte relié ; un échec (s ≠ 200) aussi, avec son diagnostic : le pont ne redemande qu'après six heures.
 function empCbl(c) {
-  var l = c.liste || [], h = 0, t = JSON.stringify(l);
+  var l = c.liste || [], h = 0, t = JSON.stringify([l, c.cbh || null, c.src || null]);
   for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0;
   return c.s + ':' + l.length + ':' + h;
 }
@@ -206,7 +212,8 @@ function recevoirCbl(m) {
   if (m.cid == null) return;
   var cle = env + '|' + m.cid;
   if (S.envoyer.indexOf(cle) < 0) return;    // plus relié entre-temps : on ne garde rien
-  var c = { at: Date.now(), s: Number(m.s) || 0, liste: Array.isArray(m.liste) ? m.liste : null, diag: m.diag || null };
+  var c = { at: Date.now(), fv: 3, s: Number(m.s) || 0, liste: Array.isArray(m.liste) ? m.liste : null, diag: m.diag || null,
+    cbh: Array.isArray(m.cbh) ? m.cbh : null, src: m.src || null };
   c.emp = empCbl(c);
   var cur = S.cbl[cle];
   if (cur && cur.emp === c.emp && cur.s === 200) return;
@@ -219,7 +226,7 @@ function cblEnAttente() {
   var out = [];
   S.envoyer.forEach(function (cle) {
     var c = S.cbl[cle]; if (!c || S.cblAck[cle] === c.emp) return;
-    out.push({ cle: cle, s: c.s, liste: c.liste, diag: c.diag, emp: c.emp });
+    out.push({ cle: cle, s: c.s, liste: c.liste, diag: c.diag, cbh: c.cbh || null, src: c.src || null, emp: c.emp });
   });
   return out;
 }

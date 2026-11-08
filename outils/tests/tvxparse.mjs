@@ -172,5 +172,22 @@ const rep = P.reponses(tr, i => i === 970000123);
 t('reponses : seulement les ids demandés', rep.length === 1 && rep[0].i === 970000123 && Array.isArray(rep[0].d));
 t('reponses : une trame illisible → rien', P.reponses('a[{', () => true).length === 0 && P.reponses('o', () => true).length === 0);
 
+// ── 0.7 : les soldes jour par jour, et ce que chaque source a donné ──
+const CB = [{ id: 1, accountId: 88, tradeDate: { year: 2026, month: 11, day: 9 }, amount: 932.28, realizedPnL: 0, timestamp: '2026-11-08T23:00:00Z' },
+  { id: 2, accountId: 88, tradeDate: { year: 2026, month: 11, day: 6 }, amount: 0, realizedPnL: 1027, timestamp: '2026-11-05T23:00:00Z' },
+  { id: 3, accountId: 99, tradeDate: { year: 2026, month: 11, day: 6 }, amount: 5, realizedPnL: 1 }];
+eq('soldesHisto : ce compte, dans l’ordre des journées', P.soldesHisto(CB, 88).map(x => [x.td, x.amt, x.pnl]), [['2026-11-06', 0, 1027], ['2026-11-09', 932.28, 0]]);
+t('soldesHisto : une réponse qui n’est pas une liste → null', P.soldesHisto({}, 88) === null);
+const st7 = new P.Store();
+st7.ingest([{ t: 'order', ev: 'Created', e: { id: 900, accountId: 88 } }, { t: 'order', ev: 'Created', e: { id: 901, accountId: 99 } },
+  { t: 'fill', ev: 'Created', e: { id: 1, orderId: 900, timestamp: '2026-11-06T15:00:00Z', tradeDate: { year: 2026, month: 11, day: 6 } } },
+  { t: 'fill', ev: 'Created', e: { id: 2, orderId: 900, timestamp: '2026-10-28T15:00:00Z', tradeDate: { year: 2026, month: 10, day: 28 } } },
+  { t: 'fill', ev: 'Created', e: { id: 3, orderId: 901, timestamp: '2026-11-02T15:00:00Z' } }]);
+const fl = [st7.fill[1], st7.fill[2], st7.fill[3]];
+eq('etendue : les exécutions d’un compte (par leur ordre), première et dernière journée', P.etendue('fill', { s: 200, d: fl }, st7, 88), { s: 200, n: 2, de: '2026-10-28', a: '2026-11-06' });
+eq('etendue : les paires par leur exécution d’achat', P.etendue('fillPair', { s: 200, d: [{ id: 7, buyFillId: 2, sellFillId: 1 }] }, st7, '88'), { s: 200, n: 1, de: '2026-10-28', a: '2026-10-28' });
+eq('etendue : une source refusée dit son code', P.etendue('cb', { s: 404, d: { errorText: 'x' } }, st7, 88), { s: 404, n: 0, de: '', a: '' });
+t('etendue : une source pas demandée → null', P.etendue('cb', undefined, st7, 88) === null);
+
 console.log((ko ? '✗' : '✓') + ' parse.js : ' + ok + ' passent, ' + ko + ' échouent');
 process.exit(ko ? 1 : 0);
