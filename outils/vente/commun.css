@@ -627,3 +627,27 @@ footer{border-top:1px solid var(--line);padding:64px 0 44px;font-size:14px;color
 /* « Où que tu en sois » : la phase avec son symbole, comme dans le menu de l'appli */
 .phase-t{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:rgba(235,235,245,.7)}
 .phase-t .tu{width:34px;height:34px;border-radius:9px}.phase-t .tu .sf{width:20px;height:20px}
+
+/* ───────── Le haut de l'accueil : le mur du Codex (8 novembre 2026, proposition 4 choisie par l'utilisateur) ─────────
+   Les cartes du Codex du Minotor Pass (pass-art/, des œuvres antiques du domaine public en or sur noir) en sept colonnes qui
+   montent et descendent, sur un plan incliné ; un voile sombre au centre garde le titre lisible. Rien ne bouge en mouvement réduit. */
+.hero-codex{min-height:100svh;display:grid;place-items:center;padding:110px 0 90px;isolation:isolate}
+.hero-codex .enveloppe{position:relative;z-index:3}
+.hero-codex h1{text-shadow:0 2px 30px rgba(0,0,0,.6)}
+.hero-codex .chapeau{color:rgba(235,235,245,.78);text-shadow:0 1px 18px rgba(0,0,0,.8)}
+.fond.codex{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.codex-plan{position:absolute;left:50%;top:50%;width:max(1700px,150vw);height:200%;display:flex;gap:18px;justify-content:center;
+  transform:translate(-50%,-50%) perspective(1600px) rotateX(24deg) rotateZ(-9deg);transform-style:preserve-3d}
+.codex-col{flex:0 0 clamp(150px,13vw,200px)}
+.codex-piste{display:flex;flex-direction:column;gap:18px;animation:codex-monte var(--d,80s) linear infinite;will-change:transform}
+.codex-col:nth-child(even) .codex-piste{animation-name:codex-descend}
+@keyframes codex-monte{from{transform:translateY(0)}to{transform:translateY(calc(-50% - 9px))}}
+@keyframes codex-descend{from{transform:translateY(calc(-50% - 9px))}to{transform:translateY(0)}}
+.codex-piste img{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;border-radius:16px;border:1px solid rgba(233,199,95,.16);background:#0B0A08}
+.codex-voile{position:absolute;inset:0;background:
+  radial-gradient(ellipse 52% 50% at 50% 50%,rgba(0,0,0,.9),rgba(0,0,0,.7) 55%,rgba(0,0,0,.36) 100%),
+  linear-gradient(#000 0,rgba(0,0,0,.2) 22%,rgba(0,0,0,0) 50%,rgba(0,0,0,.4) 82%,#000 100%)}
+@media (max-width:700px){.codex-col{flex-basis:118px}.codex-plan,.codex-piste{gap:12px}
+  @keyframes codex-monte{from{transform:translateY(0)}to{transform:translateY(calc(-50% - 6px))}}
+  @keyframes codex-descend{from{transform:translateY(calc(-50% - 6px))}to{transform:translateY(0)}}}
+@media (prefers-reduced-motion:reduce){.codex-piste{animation:none}}

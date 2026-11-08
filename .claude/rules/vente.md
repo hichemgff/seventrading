@@ -284,3 +284,14 @@ nous c'est Apple… c'est pas les mêmes icônes », « même la FAQ c'est basiq
   `vente/img/piece-*.webp` — les deux cartes de l'écran d'accès (`auCartes`), le bilan, les Statistiques, la Discipline, les Objectifs,
   Ma stratégie, le chrono des news (agenda fictif de la semaine), un post du Fil, les payouts certifiés, un parcours de Learning.
   Une pièce large (`piece(…, large=True)`) prend toute la largeur à sa taille de l'appli (`.rangee.pleine`, le texte au-dessus).
+
+## Le haut de l'accueil : le mur du Codex (8 novembre 2026)
+
+Demande : « refais l'animation de l'hero… reprends le design en animation de ce qu'on a fait avec la Communauté… inspiration art,
+mythologie ; plusieurs propositions ». Quatre maquettes montrées en aperçu (la fresque des grandes scènes en fondu, le fil d'Ariane
+qui trace le dédale jusqu'à la pièce de Cnossos, le vase qui tourne en 3D, le mur du Codex) ; **choisi : le mur du Codex** (« va pour
+la 4 »). `mur_codex()` dans `pages.py` (le repère `<div class="mur-codex"></div>` de l'accueil) : les cartes du Codex du Minotor Pass
+(`pass-art/<nom>-p.webp`, 240 × 320, des œuvres antiques du domaine public en or sur noir — note `communaute-pass-art`) en sept
+colonnes qui montent et descendent (`.codex-piste`, 70 à 110 s le tour) sur un plan incliné (`.codex-plan`), un voile sombre au centre
+(`.codex-voile`) ; le hero tient l'écran (`.hero-codex`, 100svh). Les pages produit gardent le dédale. Mouvement réduit : immobile.
+`serveur.mjs` sert aussi `/pass-art/` (comme Vercel).
