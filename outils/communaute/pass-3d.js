@@ -674,7 +674,7 @@ function ps3Ombre(sc,l,p){
 // La pièce des Mint’or en volume : la tranche d'or et ses deux faces frappées.
 function ps3PieceDelta(){
   var T=THREE, g=new T.Group(), tx=ps3Delta(512), cn=ps3Cannelure();
-  var or=new T.MeshStandardMaterial({color:0xE7C25A,roughness:.22,metalness:1,envMapIntensity:1.2,bumpMap:cn,bumpScale:.02});
+  var or=new T.MeshStandardMaterial({color:0xE7C25A,roughness:.22,metalness:1,envMapIntensity:1.2,bumpMap:cn,bumpScale:.01});
   var c=new T.Mesh(new T.CylinderGeometry(1,1,.16,72),or);c.rotation.x=Math.PI/2;g.add(c);
   var mf=new T.MeshStandardMaterial({map:tx,roughness:.32,metalness:.85,envMapIntensity:1.1});
   [1,-1].forEach(function(s){var f=new T.Mesh(new T.CircleGeometry(.985,72),mf);f.position.z=s*.081;if(s<0)f.rotation.y=Math.PI;g.add(f)});

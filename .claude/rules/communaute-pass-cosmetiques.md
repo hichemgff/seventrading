@@ -275,7 +275,9 @@ encore des éléments trading également ! »** Rien de ce qu'il a retiré ne re
   `ps3-portrait-v2-` (refaits une fois).
 - **Le trait hérité** : `.cmx svg` (socle.css, la Communauté en plein écran — la vue du téléphone) donne à tout SVG `stroke: currentColor`,
   hérité par ce qui n'en dit pas : un liseré blanc autour de l'ancienne pièce (la capture de l'utilisateur), du grènetis et du symbole des
-  médailles guillochées, du cabochon. `html svg:is(.ps-avt-m, .ps-dr-ic, .ps-tc-gs) { stroke: none }` (pass-cosmetiques.css).
+  médailles guillochées, du cabochon. `html svg:is(.ps-avt-m, .ps-dr-ic, .ps-tc-gs) { stroke: none }` (pass-cosmetiques.css). **Reste à
+  voir** : les SVG des œuvres du Codex (`.psa`, `psa-cp-g`, `psa-k`) héritent du même trait en plein écran (relevé, pas touché : la note
+  `communaute-pass-art`).
 
 ### Les objets du trading (trente, sur les six raretés)
 
@@ -305,7 +307,9 @@ sans trait hérité, l'ambiance dans la carte (sa matière en « écran », la b
 dans l'aperçu), la pièce (un seul symbole, sans trait hérité en plein écran ni sur les médailles), les trente objets du trading (six raretés
 par genre, les coffres, le marché, chacun son dessin). **`pass.mjs` compte 30 avatars et 14 ambiances** (24 et 8 avant : un compte, pas un
 dessin). La batterie : `passcos`, `passart`, `JD_SANS3D=1 pass`, `passpro`, `minotorpass`, `passmarche`, `sphere`, `geoo`, `sfeed`,
-`sources` en 1440 900 et 390 844, `passcos` aussi en `JD_CLAIR=1`. Les captures (au téléphone en `JD_DPR=2`, et à 1440) : la carte avant et
+`sources` en 1440 900 et 390 844, `passcos` aussi en `JD_CLAIR=1` — tous verts, sauf un contrôle de `minotorpass` qui échoue **aussi sur le
+commit d'avant** (8cde556) : « l'Oracle : aucun montant à l'écran » — la question du dictionnaire tirée pour le 8 novembre 2026 explique
+un terme par un exemple chiffré (« Compte 100K, drawdown 6 000 $… »), un contenu qui dépend du jour, pas de cette vague. Les captures (au téléphone en `JD_DPR=2`, et à 1440) : la carte avant et
 après (même trader, même rareté, même ambiance), quatre raretés, les quatorze ambiances et cinq sur la carte, la pièce de 14 à 64 px et dans
 la plaque, la planche des objets, l'image partagée, le clair.
 
