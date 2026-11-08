@@ -139,6 +139,17 @@ var PS_OBJ={
   'b-noeud':{t:'banniere',nom:'Le nœud d’Héraclès',r:'epique'},
   'b-griffon':{t:'banniere',nom:'Le griffon, gardien de l’or',r:'legendaire'},
   'b-dionysos':{t:'banniere',nom:'Triomphe de Dionysos',r:'mythique'},
+  // les bannières du trading (8 novembre 2026 : « Fais des bannières trading aussi ! ») : les Bourses, les banques, les quais, la panique
+  'b-wallstreet':{t:'banniere',nom:'Le temple de Wall Street',r:'commun'},
+  'b-douane':{t:'banniere',nom:'Le péage d’Hermès',r:'commun'},
+  'b-greenock':{t:'banniere',nom:'Le quai des Argonautes',r:'peucommun'},
+  'b-royal':{t:'banniere',nom:'L’agora de Londres',r:'peucommun'},
+  'b-banque':{t:'banniere',nom:'Le trésor de la Banque',r:'rare'},
+  'b-rotonde':{t:'banniere',nom:'La rotonde des agioteurs',r:'rare'},
+  'b-brongniart':{t:'banniere',nom:'Le temple de Brongniart',r:'epique'},
+  'b-beurs':{t:'banniere',nom:'La cour des marchands',r:'epique'},
+  'b-panique':{t:'banniere',nom:'L’heure de Pan',r:'legendaire'},
+  'b-oudebeurs':{t:'banniere',nom:'La première Bourse',r:'mythique'},
   'a-chouette':{t:'avatar',nom:'Chouette d’Athènes',r:'commun'},
   'a-aigle':{t:'avatar',nom:'Aigle de Macédoine',r:'commun'},
   'a-arethuse':{t:'avatar',nom:'Aréthuse de Syracuse',r:'peucommun'},
@@ -467,16 +478,27 @@ PS_AV['a-chouette']={art:'cos-a-chouette'};PS_AV['a-aigle']={art:'cos-a-aigle'};
 PS_AV['a-zeus']={art:'cos-a-zeus'};PS_AV['a-athena']={art:'cos-a-athena'};PS_AV['a-nike']={art:'cos-a-nike'};
 PS_AV['a-alexandre']={art:'cos-a-alexandre'};PS_AV['a-meduse']={art:'cos-a-meduse'};PS_AV['a-athena-or']={art:'cos-a-athena-or'};
 PS_AV['a-demetrios']={art:'cos-a-demetrios'};PS_AV['a-cresus']={art:'cos-a-cresus'};PS_AV['a-minotaure']={art:'cos-a-minotaure'};
-/* Les bannières : une œuvre en large (art) ou un décor gravé (deco : les bougies de Delphes) ; fx, fy : le point gardé en vue quand
-   la bannière est rognée (la carte, l'en-tête du profil, le podium). */
+/* Les bannières (refaites le 8 novembre 2026 : « Les bannières sont dégueulasses, faut faire beaucoup mieux ») : une scène plein cadre
+   (art : un tableau, une gravure, une photographie du domaine public, cadrés de l'intérieur — jamais le bord d'un objet), ou un décor
+   gravé (deco : les bougies de Delphes) ; fx, fy : le point focal, gardé en vue quand la bannière est rognée (la bande du profil, le
+   podium : background-position) — le sujet est dans la moitié haute, le texte se pose sur le bas qui s'enfonce dans le noir. */
 var PS_BAN={
-  'b-nuit':{art:'cos-b-nuit',fy:38},'b-ardoise':{art:'cos-b-ardoise'},'b-sable':{art:'cos-b-sable'},'b-marbre':{art:'cos-b-marbre',fy:40},
-  'b-aube':{art:'cos-b-aube'},'b-egee':{art:'cos-b-egee'},'b-bougies':{deco:'bougies'},'b-labyrinthe':{art:'cos-b-labyrinthe'},
-  'b-meandre':{art:'cos-b-meandre',fy:35},'b-aurore':{art:'cos-b-aurore'},'b-pourpre':{art:'cos-b-pourpre'},'b-or':{art:'cos-b-or'},
-  'b-minotaure':{art:'cos-b-minotaure',fy:42},'b-olympe':{art:'cos-b-olympe',fy:40},
-  'b-egibi':{art:'cos-b-egibi'},'b-poseidonia':{art:'cos-b-poseidonia',fy:45},'b-balance':{art:'cos-b-balance',fy:45},'b-char':{art:'cos-b-char'},
-  'b-quadriges':{art:'cos-b-quadriges'},'b-ariane':{art:'cos-b-ariane'},'b-attelage':{art:'cos-b-attelage'},'b-noeud':{art:'cos-b-noeud'},
-  'b-griffon':{art:'cos-b-griffon',fy:40},'b-dionysos':{art:'cos-b-dionysos'}
+  'b-nuit':{art:'cos-b-nuit',fx:45,fy:40},'b-ardoise':{art:'cos-b-ardoise',fx:50,fy:40},'b-sable':{art:'cos-b-sable',fx:40,fy:45},
+  'b-egibi':{art:'cos-b-egibi',fx:40,fy:42},'b-poseidonia':{art:'cos-b-poseidonia',fx:45,fy:40},
+  'b-marbre':{art:'cos-b-marbre',fx:45,fy:38},'b-aube':{art:'cos-b-aube',fx:40,fy:35},'b-balance':{art:'cos-b-balance',fx:50,fy:40},
+  'b-char':{art:'cos-b-char',fx:55,fy:40},
+  'b-egee':{art:'cos-b-egee',fx:62,fy:40},'b-bougies':{deco:'bougies',fx:60,fy:40},'b-quadriges':{art:'cos-b-quadriges',fx:58,fy:48},
+  'b-ariane':{art:'cos-b-ariane',fx:60,fy:38},
+  'b-labyrinthe':{art:'cos-b-labyrinthe',fx:50,fy:40},'b-meandre':{art:'cos-b-meandre',fx:62,fy:48},'b-aurore':{art:'cos-b-aurore',fx:60,fy:35},
+  'b-attelage':{art:'cos-b-attelage',fx:52,fy:42},'b-noeud':{art:'cos-b-noeud',fx:55,fy:35},
+  'b-pourpre':{art:'cos-b-pourpre',fx:50,fy:40},'b-or':{art:'cos-b-or',fx:50,fy:38},'b-griffon':{art:'cos-b-griffon',fx:40,fy:40},
+  'b-minotaure':{art:'cos-b-minotaure',fx:40,fy:40},'b-olympe':{art:'cos-b-olympe',fx:66,fy:34},'b-dionysos':{art:'cos-b-dionysos',fx:45,fy:36},
+  // le trading
+  'b-wallstreet':{art:'cos-b-wallstreet',fx:42,fy:40},'b-douane':{art:'cos-b-douane',fx:50,fy:40},
+  'b-greenock':{art:'cos-b-greenock',fx:60,fy:40},'b-royal':{art:'cos-b-royal',fx:50,fy:45},
+  'b-banque':{art:'cos-b-banque',fx:50,fy:40},'b-rotonde':{art:'cos-b-rotonde',fx:50,fy:45},
+  'b-brongniart':{art:'cos-b-brongniart',fx:50,fy:42},'b-beurs':{art:'cos-b-beurs',fx:62,fy:40},
+  'b-panique':{art:'cos-b-panique',fx:50,fy:38},'b-oudebeurs':{art:'cos-b-oudebeurs',fx:55,fy:40}
 };
 // L'œuvre d'un objet au registre des images (pass-art.py : « cos:<id> », « L:cos:<id> » pour une bannière) : [fichier, titre, date, musée].
 function psCosOeuvre(id){
@@ -484,30 +506,71 @@ function psCosOeuvre(id){
   var e=Object.prototype.hasOwnProperty.call(PSA_R,k)?PSA_R[k]:null;return e&&e.length>=4?e:null;
 }
 function psCosUrl(f,p){return (typeof psaUrl==='function'?psaUrl(f,p):'/pass-art/'+encodeURIComponent(f)+(p?'-p':'')+'.webp')}
-// Le décor gravé des bougies de Delphes : une colonnade dont les fûts montent et descendent comme des bougies, l'or sur l'onyx.
+/* Le décor gravé des bougies de Delphes (redessiné le 8 novembre 2026) : la nuit sur le Parnasse, une colonnade dorique dont les fûts
+   montent et descendent comme les bougies d'un graphique — une tendance qui monte, des replis —, chaque colonne coiffée de sa mèche et
+   de sa flamme. Une bougie qui baisse est un fût creux (le métal assombri, un filet), jamais une couleur : l'or seul, sur l'onyx ; le
+   marbre poli du stylobate reflète la colonnade ; une grecque court sur la marche ; un grain d'argent. 1 200 × 675, comme les œuvres. */
 function psBanDecoSVG(k){
   if(k!=='bougies')return '';
-  var s='', f=function(n){return +n.toFixed(1)}, H=[46,62,40,70,58,78,52,86,66,92,74,60,82,96,70,88];
-  for(var i=0;i<16;i++){var x=24+i*72, h=H[i]*2.4, y=330-h, w=34, haut=i%3!==1;
-    // le fût (un cylindre : le dégradé en travers), ses cannelures, le chapiteau dorique (l'abaque, l'échine), la base, la mèche
-    s+='<path d="M'+(x+w/2)+' '+f(y-30)+'V'+f(y-8)+'M'+(x+w/2)+' '+f(y+h+5)+'V'+f(y+h+22)+'" stroke="url(#g)" stroke-width="2.4" opacity="'+(haut?1:.6)+'"/>'
-      +'<g opacity="'+(haut?1:.62)+'"><rect x="'+x+'" y="'+f(y)+'" width="'+w+'" height="'+f(h)+'" fill="url(#c)"/>'
-      +'<path d="M'+(x+7)+' '+f(y+3)+'V'+f(y+h-2)+'M'+(x+13.5)+' '+f(y+3)+'V'+f(y+h-2)+'M'+(x+20.5)+' '+f(y+3)+'V'+f(y+h-2)+'M'+(x+27)+' '+f(y+3)+'V'+f(y+h-2)+'" stroke="rgba(20,12,3,.5)" stroke-width="1.3"/>'
-      +'<path d="M'+(x-2)+' '+f(y)+'Q'+(x+w/2)+' '+f(y-1)+' '+(x+w+2)+' '+f(y)+'L'+(x+w+7)+' '+f(y-7)+'H'+(x-7)+'Z" fill="url(#g)"/>'
-      +'<rect x="'+(x-8)+'" y="'+f(y-12)+'" width="'+(w+16)+'" height="5" fill="url(#g)"/><rect x="'+(x-4)+'" y="'+f(y+h)+'" width="'+(w+8)+'" height="5" fill="url(#g)"/></g>'}
-  var gq='';for(var j=0;j<40;j++){var X=j*30;gq+='M'+X+' 370V352H'+(X+22)+'V364H'+(X+8)+'V358H'+(X+15)}
-  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">'
-    +PS_METAL.or.map(function(z){return '<stop offset="'+z[0]+'" stop-color="'+z[1]+'"/>'}).join('')+'</linearGradient>'
-    +'<linearGradient id="c" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a3412"/><stop offset=".3" stop-color="#fbe7a8"/><stop offset=".55" stop-color="#c0913a"/><stop offset="1" stop-color="#3a2808"/></linearGradient>'+'<radialGradient id="h" cx=".5" cy=".42" r=".7"><stop offset="0" stop-color="#2a1d0c"/><stop offset="1" stop-color="#060504"/></radialGradient></defs>'
-    +'<rect width="1200" height="400" fill="url(#h)"/><path d="M0 340H1200" stroke="url(#g)" stroke-width="2"/><path d="'+gq+'" fill="none" stroke="url(#g)" stroke-width="2.4" opacity=".7"/>'+s+'</svg>';
+  var f=function(n){return +n.toFixed(1)}, C=[.30,.37,.33,.42,.48,.44,.53,.50,.59,.66,.61,.70,.77,.73,.86], N=C.length, sol=560, Hm=430;
+  var col='', fl='', gq='', x0=74, pas=(1200-2*x0)/(N-1), w=34;
+  for(var i=0;i<N;i++){var cx=x0+i*pas, x=cx-w/2, h=C[i]*Hm, y=sol-h, creux=i>0&&C[i]<C[i-1], m=18+((i*37)%5)*9;
+    // le fût et ses cannelures, la hachure du burin par-dessus (un fût creux : un filet d'or) ; l'échine et l'abaque ; la base
+    col+='<g opacity="'+(creux?.8:1)+'"><rect x="'+f(x)+'" y="'+f(y)+'" width="'+w+'" height="'+f(h)+'" fill="url(#'+(creux?'fc':'fp')+')"/>'
+      +'<path d="M'+f(x+5.5)+' '+f(y+4)+'V'+f(sol-3)+'M'+f(x+11.5)+' '+f(y+4)+'V'+f(sol-3)+'M'+f(x+17)+' '+f(y+4)+'V'+f(sol-3)+'M'+f(x+22.5)+' '+f(y+4)+'V'+f(sol-3)+'M'+f(x+28.5)+' '+f(y+4)+'V'+f(sol-3)+'" stroke="#1a1006" stroke-opacity=".42" stroke-width="1.1"/>'
+      +'<rect x="'+f(x)+'" y="'+f(y)+'" width="'+w+'" height="'+f(h)+'" fill="url(#hb)"/>'
+      +(creux?'<rect x="'+f(x+.6)+'" y="'+f(y+.6)+'" width="'+(w-1.2)+'" height="'+f(h-1.2)+'" fill="none" stroke="#e8c983" stroke-opacity=".55" stroke-width="1.2"/>':'')
+      +'<path d="M'+f(x-1)+' '+f(y)+'Q'+f(cx)+' '+f(y+2)+' '+f(x+w+1)+' '+f(y)+'L'+f(x+w+7)+' '+f(y-8)+'H'+f(x-7)+'Z" fill="url(#or)"/>'
+      +'<rect x="'+f(x-9)+'" y="'+f(y-15)+'" width="'+(w+18)+'" height="7" fill="url(#or)"/>'
+      +'<path d="M'+f(x-9)+' '+f(y-14.4)+'H'+f(x+w+9)+'" stroke="#fff6dc" stroke-opacity=".7" stroke-width=".8"/>'
+      +'<rect x="'+f(x-5)+'" y="'+f(sol-6)+'" width="'+(w+10)+'" height="6" fill="url(#or)"/></g>';
+    // la mèche et la flamme : la bougie du graphique, allumée
+    var ym=y-15, yt=ym-m;
+    fl+='<path d="M'+f(cx)+' '+f(ym)+'V'+f(yt+6)+'" stroke="url(#me)" stroke-width="1.6"/>'
+      +'<circle cx="'+f(cx)+'" cy="'+f(yt)+'" r="22" fill="url(#ha)"/>'
+      +'<ellipse cx="'+f(cx)+'" cy="'+f(yt)+'" rx="3.6" ry="7.5" fill="url(#fm)"/>'}
+  // la grecque sur la marche du bas
+  for(var j=0;j<60;j++){var X=6+j*20;gq+='M'+X+' 600V588H'+(X+15)+'V597H'+(X+5)+'V592H'+(X+10)}
+  // quelques étoiles, toujours au même endroit
+  var st='', r=7;for(var q=0;q<46;q++){r=(r*16807)%2147483647;var sx=r%1200;r=(r*16807)%2147483647;var sy=r%300;r=(r*16807)%2147483647;
+    st+='<circle cx="'+sx+'" cy="'+sy+'" r="'+(r%3===0?1.1:.7)+'" fill="#fff3d4" fill-opacity="'+(.18+(r%5)*.08).toFixed(2)+'"/>'}
+  var or=PS_METAL.or.map(function(z){return '<stop offset="'+z[0]+'" stop-color="'+z[1]+'"/>'}).join('');
+  var crete='M0 512L70 486L150 498L240 452L310 470L392 430L470 462L560 418L640 446L716 404L802 440L884 396L960 428L1046 386L1130 420L1200 402';
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" preserveAspectRatio="xMidYMid slice"><defs>'
+    +'<linearGradient id="or" x1="0" y1="0" x2="1" y2="1">'+or+'</linearGradient>'
+    +'<linearGradient id="ci" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#040302"/><stop offset=".5" stop-color="#0d0905"/><stop offset=".8" stop-color="#21160a"/><stop offset=".83" stop-color="#090604"/><stop offset="1" stop-color="#040302"/></linearGradient>'
+    +'<radialGradient id="lu" cx=".66" cy=".62" r=".6"><stop offset="0" stop-color="#e9be6e" stop-opacity=".34"/><stop offset=".42" stop-color="#9a6b26" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>'
+    +'<linearGradient id="fp" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1c1307"/><stop offset=".12" stop-color="#5e4217"/><stop offset=".3" stop-color="#d6b062"/><stop offset=".42" stop-color="#fff0c4"/><stop offset=".55" stop-color="#e2bf74"/><stop offset=".78" stop-color="#77521e"/><stop offset="1" stop-color="#1e1408"/></linearGradient>'
+    +'<linearGradient id="fc" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0c0804"/><stop offset=".3" stop-color="#3e2b10"/><stop offset=".44" stop-color="#7c5b25"/><stop offset=".58" stop-color="#3a280e"/><stop offset="1" stop-color="#0c0804"/></linearGradient>'
+    +'<pattern id="hb" width="5" height="3" patternUnits="userSpaceOnUse"><path d="M0 .5H5" stroke="#0a0602" stroke-opacity=".22" stroke-width=".7"/></pattern>'
+    +'<linearGradient id="me" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffe7a8" stop-opacity=".95"/><stop offset="1" stop-color="#ffe7a8" stop-opacity=".25"/></linearGradient>'
+    +'<radialGradient id="fm"><stop offset="0" stop-color="#fffdf6"/><stop offset=".45" stop-color="#ffe6a6"/><stop offset="1" stop-color="#e6a94c" stop-opacity="0"/></radialGradient>'
+    +'<radialGradient id="ha"><stop offset="0" stop-color="#ffd98c" stop-opacity=".32"/><stop offset="1" stop-color="#ffd98c" stop-opacity="0"/></radialGradient>'
+    +'<linearGradient id="ms" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></linearGradient>'
+    +'<mask id="mr" maskUnits="userSpaceOnUse" x="0" y="604" width="1200" height="71"><rect x="0" y="604" width="1200" height="71" fill="url(#ms)"/></mask>'
+    +'<filter id="gr" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 .9  0 0 0 0 .7  0 0 0 .07 0"/></filter>'
+    +'</defs>'
+    +'<rect width="1200" height="675" fill="url(#ci)"/><rect width="1200" height="675" fill="url(#lu)"/>'+st
+    // le Parnasse à l'horizon, son arête dans la lumière
+    +'<path d="'+crete+'V560H0Z" fill="#160f07"/><path d="'+crete+'" fill="none" stroke="#c99b4c" stroke-opacity=".35" stroke-width="1"/>'
+    +col+fl
+    // le stylobate : trois marches, leurs arêtes qui prennent la lumière, la grecque
+    +'<rect x="26" y="560" width="1148" height="12" fill="#2a1d0b"/><rect x="14" y="572" width="1172" height="14" fill="#1f1508"/><rect x="2" y="586" width="1196" height="18" fill="#170f06"/>'
+    +'<path d="M26 560.6H1174M14 572.6H1186M2 586.6H1198" stroke="#f3dc9e" stroke-opacity=".75" stroke-width="1.1"/>'
+    +'<path d="'+gq+'" fill="none" stroke="url(#or)" stroke-width="1.5" opacity=".8"/>'
+    // le reflet dans le marbre poli
+    +'<g mask="url(#mr)"><g transform="translate(0 1164) scale(1 -1)" opacity=".5">'+col+'</g></g>'
+    +'<rect width="1200" height="675" filter="url(#gr)"/></svg>';
 }
 /* Le fond d'une bannière en CSS (--ps-bg) : l'œuvre, couverte et cadrée sur son point (image-set : la petite à 1x, la grande à 2x),
    sur l'onyx ; ou le décor gravé. '' : la bannière garde son dégradé d'avant (pass.css). */
-function psBanFond(id){
+function psBanFond(id,grand){
   var B=PS_BAN[id];if(!B)return '';
   var pos=(B.fx!=null?B.fx:50)+'% '+(B.fy!=null?B.fy:50)+'%';
-  if(B.deco)return 'url("data:image/svg+xml;charset=utf-8,'+encodeURIComponent(psBanDecoSVG(B.deco))+'") '+pos+'/cover no-repeat,#060504';
+  if(B.deco)return grand?'':'url("data:image/svg+xml;charset=utf-8,'+encodeURIComponent(psBanDecoSVG(B.deco))+'") '+pos+'/cover no-repeat,#060504';
   var e=psCosOeuvre(id);if(!e)return '';
+  // grand : la grande image dès la simple densité (l'en-tête d'un profil fait toute la largeur : la petite y serait floue)
+  if(grand)return 'url("'+psCosUrl(e[0])+'") '+pos+'/cover no-repeat,#060504';
   return 'image-set(url("'+psCosUrl(e[0],true)+'") 1x,url("'+psCosUrl(e[0])+'") 2x) '+pos+'/cover no-repeat,#060504';
 }
 /* Une seule feuille de style écrite au premier besoin : chaque cadre (--ps-a : son anneau) et chaque bannière (--ps-bg : son œuvre).
@@ -520,7 +583,7 @@ function psCosStyle(){
   PS_COS_ST=true;if(document.getElementById('ps-cos-css'))return;
   // les bannières tout de suite (de courtes adresses d'images) ; les cadres, les médailles et les cadres de carte au premier besoin (psCosRegle)
   var css='';
-  Object.keys(PS_BAN).forEach(function(id){var b=psBanFond(id);if(b)css+='.ps-'+id+'{--ps-bg:'+b+'}\n'});
+  Object.keys(PS_BAN).forEach(function(id){var b=psBanFond(id), l=psBanFond(id,true);if(b)css+='.ps-'+id+'{--ps-bg:'+b+(l?';--ps-bg-l:'+l:'')+'}\n'});
   var st=document.createElement('style');st.id='ps-cos-css';st.textContent=css;document.head.appendChild(st);
 }
 /* La règle d'un dessin, écrite la première fois qu'il paraît : un cadre (c-…), une médaille (im-<métal>), le cadre d'une carte (tc<r>). */
@@ -881,11 +944,11 @@ async function psCarteImage(uid){
   var W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;var x=cv.getContext('2d'), g;
   x.fillStyle='#080706';x.fillRect(0,0,W,H);
   // l'œuvre de la bannière en haut (couverte, cadrée sur son point), sinon son décor gravé, sinon son dégradé d'avant
-  var AH=Math.round(W*9/16), oe=psCosOeuvre(ban), art=oe?await psCvImg(psCosUrl(oe[0])):(BA.deco?await psCvSvg(psBanDecoSVG(BA.deco),1200,400):null);
+  var AH=Math.round(W*9/16), oe=psCosOeuvre(ban), art=oe?await psCvImg(psCosUrl(oe[0])):(BA.deco?await psCvSvg(psBanDecoSVG(BA.deco),1200,675):null);
   if(art){var sc=Math.max(W/art.width,AH/art.height), dw=art.width*sc, dh=art.height*sc, fx=(BA.fx!=null?BA.fx:50)/100, fy=(BA.fy!=null?BA.fy:50)/100;
     x.drawImage(art,Math.min(0,Math.max(W-dw,W/2-dw*fx)),Math.min(0,Math.max(AH-dh,AH/2-dh*fy)),dw,dh)}
   else{var B=PS_BAN_CV[ban]||PS_BAN_CV['b-nuit'];g=x.createLinearGradient(0,0,W*.4,AH);g.addColorStop(0,B.f[0]);g.addColorStop(1,B.f[1]);x.fillStyle=g;x.fillRect(0,0,W,AH)}
-  g=x.createLinearGradient(0,0,0,AH);[[0,.62],[.22,.06],[.4,.2],[.64,.8],[.8,.95],[1,1]].forEach(function(z){g.addColorStop(z[0],'rgba(8,7,6,'+z[1]+')')});
+  g=x.createLinearGradient(0,0,0,AH);[[0,.5],[.16,0],[.42,0],[.6,.55],[.76,.9],[1,1]].forEach(function(z){g.addColorStop(z[0],'rgba(8,7,6,'+z[1]+')')});
   x.fillStyle=g;x.fillRect(0,0,W,AH+1);
   // l'ambiance : sa nappe (et son accent sur la barre d'alpha, plus bas)
   var M=eq.m&&PS_AMB[eq.m];

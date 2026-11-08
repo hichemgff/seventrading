@@ -110,7 +110,7 @@
    « Là maintenant » et les insignes ; les actions à droite (au téléphone, sur toute la largeur sous la bio). */
 #view-commu .cm-pf.sph-pf .cm-ig-h.sph-h{padding:0 0 28px;background-image:var(--cm-voile)}
 .sph-pf .sph-ban{position:relative;isolation:isolate;height:clamp(150px,15vw,214px);overflow:hidden;border-radius:0}
-.sph-pf .sph-ban.ps-ban{background:var(--ps-bg,#101012)}
+.sph-pf .sph-ban.ps-ban{background:var(--ps-bg-l,var(--ps-bg,#101012))}
 .sph-pf .sph-ban.ps-ban .ps-ban-x{opacity:.18}
 .sph-pf .sph-ban-c{background:
   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23FFFFFF' stroke-opacity='.045' stroke-width='1.2'%3E%3Cpath d='M6 6h52v52H6z M14 14h36v36H14z M22 22h20v20H22z M32 6v8 M32 50v8 M6 32h8 M50 32h8'/%3E%3C/g%3E%3C/svg%3E"),

@@ -26,6 +26,9 @@ confettis, ni son, ni « or liquide », ni le design « tout trading » (retiré
   un grain d'un pixel (pas de marches dans le webp). **Choisi et tenu** : un seul style, l'or sur le noir (pas de couleurs
   naturelles) — un vase à figures rouges devient des figures d'or sur le noir, un marbre une statue dorée, une pièce d'argent une
   pièce d'or (les Mint'or).
+- **Les bannières du Pass ont leur propre traitement** (`format: "banniere"`, `traiter_banniere`, 8 novembre 2026 : une scène plein cadre,
+  une gravure de luxe — `STOPS_BAN` —, la qualité la plus haute sous 180 Ko ; note `communaute-pass-cosmetiques`) ; les autres images
+  (cartes, boss, saisons, avatars) gardent celui-ci, inchangé.
 - **Les fichiers** : `pass-art/<nom>.webp` (600 × 800 ; une bannière 1 200 × 675, une saison 1 280 × 540) et `<nom>-p.webp`
   (240 × 320, 600 × 338, 640 × 270), qualité 70, **servis par Vercel à `/pass-art/…`** (le système de fichiers après les routes de
   `/app` ; `vercel.json` : `Cache-Control` d'un mois pour `/pass-art/*.webp` ; `?v=` de `PSA_V` à changer quand une image change),
@@ -119,7 +122,7 @@ L'agent des profils de la Communauté l'appelle s'il existe (`typeof psArtVitrin
 
 Le compte exact : le test `passart.mjs` l'écrit par famille (« par famille : … »), ou `PSA_R` de `pass-art.js`. Au soir du 7 novembre
 2026, après la deuxième vague (cinq chantiers en parallèle, demande de l'utilisateur : « Continue d'illustrer les cartes qui restent ») :
-**139 cartes du Codex sur 451** (57 le matin), 29 bannières et 12 avatars d'objets (`cos:`, note `communaute-pass-cosmetiques`).
+**139 cartes du Codex sur 451** (57 le matin), 29 bannières et 12 avatars d'objets (`cos:`, note `communaute-pass-cosmetiques`) ; le 8 novembre 2026, les bannières refaites en scènes plein cadre (33 œuvres et le décor des bougies : 34 bannières, dont 10 du trading).
 
 | Famille | Œuvres | Ce qui les illustre (le détail de chaque image : `pass-art/registre.json`) |
 |---|---|---|
