@@ -3283,13 +3283,13 @@
   {
    "musee": "The Metropolitan Museum of Art",
    "court": "The Met",
-   "numero": "2000.155",
-   "objet": 339798,
-   "titre_source": "Standing Female Figure with an Anchor (Spes)",
-   "date_source": "1600–30",
+   "numero": "53.601.336(74)",
+   "objet": 398931,
+   "titre_source": "Spes (copy)",
+   "date_source": "late 17th century",
    "licence": "CC0 1.0 (Open Access, domaine public)",
-   "lien": "https://www.metmuseum.org/art/collection/search/339798",
-   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP802903.jpg",
+   "lien": "https://www.metmuseum.org/art/collection/search/398931",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP259123.jpg",
    "id": "elpis",
    "cartes": [
     "elpis"
@@ -3298,8 +3298,8 @@
     "pass-art/elpis.webp",
     "pass-art/elpis-p.webp"
    ],
-   "titre": "Hinrich Degener, l’Espérance (Spes), figure féminine à l’ancre (dessin à la plume et au lavis)",
-   "date": "1600–1630",
+   "titre": "Anonyme hollandais, l’Espérance — Spes — en prière, l’ancre à ses pieds (burin, copie)",
+   "date": "fin du 17e siècle",
    "sujet": ""
   },
   {
@@ -3388,28 +3388,6 @@
    ],
    "titre": "Nicolas Henry Tardieu, Achille et le centaure Chiron (Fables nouvelles, livre III, fable 1, eau-forte et burin)",
    "date": "1719",
-   "sujet": ""
-  },
-  {
-   "musee": "The Metropolitan Museum of Art",
-   "court": "The Met",
-   "numero": "67.95.7",
-   "objet": 339797,
-   "titre_source": "The Harpies Driven from the Table of King Phineus by Zetes and Calais",
-   "date_source": "n.d.",
-   "licence": "CC0 1.0 (Open Access, domaine public)",
-   "lien": "https://www.metmuseum.org/art/collection/search/339797",
-   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP812262.jpg",
-   "id": "harpies",
-   "cartes": [
-    "harpies"
-   ],
-   "fichiers": [
-    "pass-art/harpies.webp",
-    "pass-art/harpies-p.webp"
-   ],
-   "titre": "François Verdier, les Harpies chassées de la table du roi Phinée par Zétès et Calaïs (dessin à la pierre noire et au lavis)",
-   "date": "François Verdier, 1651–1730",
    "sujet": ""
   },
   {
@@ -4752,6 +4730,182 @@
    ],
    "titre": "Sarcophage de la chasse de Calydon : Méléagre, au centre, frappe le sanglier de sa lance",
    "date": "époque romaine",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "2019.381",
+   "objet": 820155,
+   "titre_source": "Iphigenia accompanied by Pylades recognises Orestes, whom she is about to sacrifice",
+   "date_source": "1776",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/820155",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP888965.jpg",
+   "id": "oreste",
+   "cartes": [
+    "oreste"
+   ],
+   "fichiers": [
+    "pass-art/oreste.webp",
+    "pass-art/oreste-p.webp"
+   ],
+   "titre": "Giovanni David, Iphigénie, accompagnée de Pylade, reconnaît Oreste (eau-forte)",
+   "date": "1776",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "51.501.3861",
+   "objet": 400896,
+   "titre_source": "Plate 10: Mercury Killing Argos (Argus a Mercurio iugulatur), from Ovid's 'Metamorphoses'",
+   "date_source": "1606",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/400896",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP866544.jpg",
+   "id": "argos",
+   "cartes": [
+    "argos"
+   ],
+   "fichiers": [
+    "pass-art/argos.webp",
+    "pass-art/argos-p.webp"
+   ],
+   "titre": "Antonio Tempesta, Mercure tue Argos (Métamorphoses d’Ovide, planche 10, eau-forte)",
+   "date": "1606",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "51.501.3986",
+   "objet": 401169,
+   "titre_source": "Plate 135: Circe Changing Ulysses' Men into Swine (Ulyssis soci a Circe in porcos), from Ovid's 'Metamorphoses'",
+   "date_source": "1606",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/401169",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP864226.jpg",
+   "id": "aea",
+   "cartes": [
+    "aea"
+   ],
+   "fichiers": [
+    "pass-art/aea.webp",
+    "pass-art/aea-p.webp"
+   ],
+   "titre": "Antonio Tempesta, Circé change en porcs les compagnons d’Ulysse (Métamorphoses d’Ovide, planche 135, eau-forte)",
+   "date": "1606",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "41.72(2.110)",
+   "objet": 402848,
+   "titre_source": "Diomedes with the Palladium in his left hand, from \"Speculum Romanae Magnificentiae\"",
+   "date_source": "1582",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/402848",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP870251.jpg",
+   "id": "palladion",
+   "cartes": [
+    "palladion"
+   ],
+   "fichiers": [
+    "pass-art/palladion.webp",
+    "pass-art/palladion-p.webp"
+   ],
+   "titre": "Pieter Perret, Diomède tenant le Palladion, une statue antique (Speculum Romanae Magnificentiae, burin)",
+   "date": "1582",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "64.682.102",
+   "objet": 392735,
+   "titre_source": "Epimetheus opening Pandora's box",
+   "date_source": "1531–76",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/392735",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP812748.jpg",
+   "id": "epimethee",
+   "cartes": [
+    "epimethee"
+   ],
+   "fichiers": [
+    "pass-art/epimethee.webp",
+    "pass-art/epimethee-p.webp"
+   ],
+   "titre": "Giulio Bonasone, Épiméthée ouvrant la « boîte » de Pandore (burin)",
+   "date": "1531–76",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "53.600.1078",
+   "objet": 394653,
+   "titre_source": "Arrival of Telemachus at the Island of Calypso",
+   "date_source": "",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/394653",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP826273.jpg",
+   "id": "ogygie",
+   "cartes": [
+    "ogygie"
+   ],
+   "fichiers": [
+    "pass-art/ogygie.webp",
+    "pass-art/ogygie-p.webp"
+   ],
+   "titre": "Antoine Jean Duclos, « Arrivée de Télémaque dans l’île de Calypso », Ogygie (eau-forte et burin, d’après le Télémaque de Fénelon)",
+   "date": "XVIIIe siècle",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "2012.136.193",
+   "objet": 399356,
+   "titre_source": "Diana accepts the huntsman Orion into her company (Diane admettant en sa compagnie le chasseur orion)",
+   "date_source": "1540–83",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/399356",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP834127.jpg",
+   "id": "orion",
+   "cartes": [
+    "orion"
+   ],
+   "fichiers": [
+    "pass-art/orion.webp",
+    "pass-art/orion-p.webp"
+   ],
+   "titre": "Étienne Delaune, Diane admet le chasseur Orion dans sa compagnie (eau-forte)",
+   "date": "1540–83",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "51.501.3923",
+   "objet": 401059,
+   "titre_source": "Plate 72: Scylla Watching Minos from the Castle Walls (Minois pulchritudine inflammatur Scylla), from Ovid's 'Metamorphoses'",
+   "date_source": "1606",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/401059",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP866519.jpg",
+   "id": "minos",
+   "cartes": [
+    "minos"
+   ],
+   "fichiers": [
+    "pass-art/minos.webp",
+    "pass-art/minos-p.webp"
+   ],
+   "titre": "Antonio Tempesta, Scylla regarde Minos depuis les remparts (Métamorphoses d’Ovide, planche 72, eau-forte)",
+   "date": "1606",
    "sujet": ""
   }
  ]
