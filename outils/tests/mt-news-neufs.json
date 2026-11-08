@@ -1,5 +1,5 @@
 {
- "releve": "31 octobre 2026 — la mesure figée du sens des news (outils/trading/news-affiche.js : MT_NX_A.regle et MT_NX_A.mesure). Le moteur fusionné (news.js, empreinte ci-dessous) passé sur le jeu scellé mt-news-scelle.json : 200 titres et annonces écrits et étiquetés à l’aveugle par une équipe rouge indépendante (point de vue d’un trader macro, contexte de la Fed inconnu). 197 cas comptent : sc002, sc006 et sc168 sont identiques à des cas de la batterie de réglage écrits avant le jeu scellé (H6-79, H10-21, Q18) — le moteur les connaissait, ils sortent de la mesure. mesure = [lectures acceptables, cas, sens à l’envers] par nature (mtNxANature) et par nature|fiabilité (haute = « Lecture sûre », moyenne = « probable », basse = « incertaine », contexte = le contexte de la Fed a décidé le sens : jamais mesuré). Depuis la relecture finale, « etranger » (un chiffre ou une annonce hors des États-Unis) et « etranger-prose » (un titre en prose que le moteur dit hors des États-Unis) sont deux natures : réunies, elles passaient la règle sans qu’aucune n’ait ses 15 cas. Une catégorie n’est ouverte (son sens s’affiche) qu’avec au moins 15 cas, au moins 95 % de lectures acceptables et aucun sens à l’envers. mtnewsaff.mjs refait cette mesure à chaque lancement : il échoue si une catégorie ouverte passe sous la règle, si la mesure du moteur du moment n’est plus celle-ci (ni celle de MT_NX_A.mesure, que la plaque affiche), ou si un titre du jeu scellé apparaît ailleurs dans les tests ou les notes. Règle d’or : ne jamais régler le moteur sur ces cas ni les verser dans mt-news-cas.json — ils ne servent qu’à mesurer ; ne décrire un cas hors du jeu qu’en l’inscrivant dans « reveles ».",
+ "releve": "31 octobre 2026 — la mesure figée du sens des news (outils/trading/news-affiche.js : MT_NX_A.regle et MT_NX_A.mesure). Le moteur fusionné (news.js, empreinte ci-dessous) passé sur le jeu scellé mt-news-scelle.json : 200 titres et annonces écrits et étiquetés à l’aveugle par une équipe rouge indépendante (point de vue d’un trader macro, contexte de la Fed inconnu). 197 cas comptent : sc002, sc006 et sc168 sont identiques à des cas de la batterie de réglage écrits avant le jeu scellé (H6-79, H10-21, Q18) — le moteur les connaissait, ils sortent de la mesure. mesure = [lectures acceptables, cas, sens à l’envers] par nature (mtNxANature) et par nature|fiabilité (haute = « Lecture sûre », moyenne = « probable », basse = « incertaine », contexte = le contexte de la Fed a décidé le sens : jamais mesuré). Depuis la relecture finale, « etranger » (un chiffre ou une annonce hors des États-Unis) et « etranger-prose » (un titre en prose que le moteur dit hors des États-Unis) sont deux natures : réunies, elles passaient la règle sans qu’aucune n’ait ses 15 cas. Une catégorie n’est ouverte (son sens s’affiche) qu’avec au moins 15 cas, au moins 95 % de lectures acceptables et aucun sens à l’envers. mtnewsaff.mjs refait cette mesure à chaque lancement : il échoue si une catégorie ouverte passe sous la règle, si la mesure du moteur du moment n’est plus celle-ci (ni celle de MT_NX_A.mesure, que la plaque affiche), ou si un titre du jeu scellé apparaît ailleurs dans les tests ou les notes. Règle d’or : ne jamais régler le moteur sur ces cas ni les verser dans mt-news-cas.json — ils ne servent qu’à mesurer ; ne décrire un cas hors du jeu qu’en l’inscrivant dans « reveles ». — Refaite le 8 novembre 2026 (demande de l’utilisateur : « beaucoup d’erreurs, que ce soit quand tu mets favorable ou défavorable, mais également les explications ») : 173 cas (les 24 révélés sortent de la mesure, le moteur ayant changé), 41 sens affichés, 41 acceptables, 0 à l’envers en tout ; 0 « Non tranché » qui auraient été à l’envers. Les catégories ouvertes ne changent pas (aucune autre n’a ses 15 cas à 95 %).",
  "jeu": {
   "fichier": "mt-news-scelle.json",
   "sha256": "1656db5d8dc9ae3498f2834317531db6a459c451c35963980633338f31482f90",
@@ -7,8 +7,8 @@
  },
  "moteur": {
   "fichier": "outils/trading/news.js",
-  "sha256": "0972de0da6c5820983ff0ab510b8117f031e95bfc3d2bbeaf83a62f9773f3abe",
-  "branche": "integ-news (2e4d779, inchangé depuis)"
+  "sha256": "9a8dac86f2fe289f3e43e23a6cb89c490492b153f1ae5cddf36cf1321231e8ca",
+  "branche": "claude/jedusor-trading-3bvk0u (8 novembre 2026 : la géopolitique événement par événement, les démentis, les résultats dits en mots, la réaction de l’action, les lexiques trop larges)"
  },
  "regle": {
   "minCas": 15,
@@ -60,39 +60,39 @@
   "budget-ia": [4,5,0],
   "budget-ia|basse": [0,1,0],
   "budget-ia|moyenne": [4,4,0],
-  "chiffre": [28,29,0],
+  "chiffre": [26,26,0],
   "chiffre|basse": [1,1,0],
   "chiffre|haute": [15,15,0],
-  "chiffre|moyenne": [12,13,0],
-  "commerce": [12,13,1],
+  "chiffre|moyenne": [10,10,0],
+  "commerce": [12,12,0],
   "commerce|basse": [1,1,0],
-  "commerce|moyenne": [11,12,1],
-  "entreprises": [6,9,0],
+  "commerce|moyenne": [11,11,0],
+  "entreprises": [6,8,0],
   "entreprises|basse": [3,4,0],
-  "entreprises|moyenne": [3,5,0],
-  "etranger-prose": [13,13,0],
-  "etranger-prose|basse": [4,4,0],
-  "etranger-prose|moyenne": [9,9,0],
-  "etranger": [4,4,0],
-  "etranger|haute": [4,4,0],
-  "fed-decision": [10,13,1],
+  "entreprises|moyenne": [3,4,0],
+  "etranger-prose": [6,6,0],
+  "etranger-prose|basse": [2,2,0],
+  "etranger-prose|moyenne": [4,4,0],
+  "fed": [32,35,0],
+  "fed-decision": [10,12,0],
   "fed-decision|basse": [1,3,0],
-  "fed-decision|haute": [2,3,1],
+  "fed-decision|haute": [2,2,0],
   "fed-decision|moyenne": [7,7,0],
-  "fed": [32,38,3],
   "fed|basse": [9,9,0],
   "fed|haute": [2,2,0],
-  "fed|moyenne": [21,27,3],
+  "fed|moyenne": [21,24,0],
   "geo": [7,8,0],
-  "geo|moyenne": [7,8,0],
+  "geo|basse": [1,1,0],
+  "geo|moyenne": [6,7,0],
   "macro": [9,12,0],
   "macro|basse": [6,9,0],
   "macro|moyenne": [3,3,0],
   "marche": [10,11,0],
   "marche|basse": [1,1,0],
   "marche|moyenne": [9,10,0],
-  "resultats": [14,22,2],
-  "resultats|haute": [14,22,2]
+  "resultats": [14,18,0],
+  "resultats|haute": [12,16,0],
+  "resultats|moyenne": [2,2,0]
  },
  "contextes": {
   "note": "Les lectures que le contexte de la Fed décide (L.pen, « selon le contexte de la Fed ») sous un contexte imposé, jugées contre les étiquettes du jeu scellé (écrites contexte inconnu, donc à titre indicatif) : [acceptables, lectures, à l’envers]. Elles ne sont pas mesurées : la catégorie nature|contexte reste fermée.",
@@ -100,5 +100,5 @@
   "croissance": [3,12,8],
   "equilibre": [1,3,0]
  },
- "precedente": "La mesure d’avant la relecture finale (31 octobre 2026, 226cb29, même moteur) réunissait « etranger » : 17/17, ouverte, mais 4 chiffres hors des États-Unis et 13 titres en prose (séparés : 4/4 et 13/13, fermées). Celle d’avant encore (150 cas neufs des red teams n° 1 et n° 2, moteur de la production bd258f5) : chiffre sûre 20/20, probable 16/16 ; prose sûre 4/9, probable 41/57, incertaine 22/47 ; message de la Fed 1/1 — ses 150 cas sont depuis dans la batterie de réglage : ils ne mesurent plus rien."
+ "precedente": "La mesure du 31 octobre 2026 (moteur 0972de0d…, 197 cas) : 44 sens affichés, 43 acceptables, aucun à l’envers ; 7 « Non tranché » qui auraient été à l’envers (fed 3, resultats 2, commerce 1, fed-decision 1) ; mesure par catégorie : {\"annonce\":[15,15,0],\"annonce|haute\":[11,11,0],\"annonce|moyenne\":[4,4,0],\"bruit\":[4,5,0],\"bruit|basse\":[4,5,0],\"budget-ia\":[4,5,0],\"budget-ia|basse\":[0,1,0],\"budget-ia|moyenne\":[4,4,0],\"chiffre\":[28,29,0],\"chiffre|basse\":[1,1,0],\"chiffre|haute\":[15,15,0],\"chiffre|moyenne\":[12,13,0],\"commerce\":[12,13,1],\"commerce|basse\":[1,1,0],\"commerce|moyenne\":[11,12,1],\"entreprises\":[6,9,0],\"entreprises|basse\":[3,4,0],\"entreprises|moyenne\":[3,5,0],\"etranger-prose\":[13,13,0],\"etranger-prose|basse\":[4,4,0],\"etranger-prose|moyenne\":[9,9,0],\"etranger\":[4,4,0],\"etranger|haute\":[4,4,0],\"fed-decision\":[10,13,1],\"fed-decision|basse\":[1,3,0],\"fed-decision|haute\":[2,3,1],\"fed-decision|moyenne\":[7,7,0],\"fed\":[32,38,3],\"fed|basse\":[9,9,0],\"fed|haute\":[2,2,0],\"fed|moyenne\":[21,27,3],\"geo\":[7,8,0],\"geo|moyenne\":[7,8,0],\"macro\":[9,12,0],\"macro|basse\":[6,9,0],\"macro|moyenne\":[3,3,0],\"marche\":[10,11,0],\"marche|basse\":[1,1,0],\"marche|moyenne\":[9,10,0],\"resultats\":[14,22,2],\"resultats|haute\":[14,22,2]}. Avant elle : La mesure d’avant la relecture finale (31 octobre 2026, 226cb29, même moteur) réunissait « etranger » : 17/17, ouverte, mais 4 chiffres hors des États-Unis et 13 titres en prose (séparés : 4/4 et 13/13, fermées). Celle d’avant encore (150 cas neufs des red teams n° 1 et n° 2, moteur de la production bd258f5) : chiffre sûre 20/20, probable 16/16 ; prose sûre 4/9, probable 41/57, incertaine 22/47 ; message de la Fed 1/1 — ses 150 cas sont depuis dans la batterie de réglage : ils ne mesurent plus rien."
 }

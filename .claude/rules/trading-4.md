@@ -180,3 +180,55 @@ cas sont depuis dans la batterie de réglage : ils ne mesurent plus rien ; la me
     - sur les 211 vrais titres de `mt-news.json`, aucun thème ni niveau ne change ; 4 verdicts changent, tous de sources étrangères (BCE, RBA, un responsable allemand) ;
     - le moteur pèse 292 Ko (+34 Ko).
   - Test : `mtnews.mjs`.
+
+## Le fil Minotor, 8 novembre 2026
+
+Demande de l'utilisateur : « il faut vraiment améliorer tes analyses sur le fil Minotor, beaucoup d'erreurs, que ce soit quand tu mets
+favorable ou défavorable, mais également les explications : il faut être plus précis et surtout plus juste, améliore ça au maximum ».
+Sans IA (son choix du 31 octobre). Le jeu scellé n'a servi qu'à mesurer, une fois à la fin (des comptes par catégorie, jamais un cas).
+- **Le constat** : le fil réel du 7 et du 8 novembre (la confrontation entre les États-Unis et l'Iran, les Houthis contre l'Arabie
+  saoudite, l'Ukraine) passé dans le moteur — une enquête du ministère de la Justice lue comme une menace militaire, les réserves d'or de
+  la Chine lues comme « des tensions avec la Chine » (le lexique comptait `ban@`, qui attrapait « bank » ; `miss@` attrapait « missile »),
+  « Polls close… results expected » lu comme des résultats d'entreprise, une attaque revendiquée contre Aramco laissée neutre, un appel
+  du Qatar à éviter l'escalade lu comme une escalade, un démenti lu comme ce qu'il dément ; partout « Une tension géopolitique : attaque,
+  menace ou escalade » ; pour un titre « Non tranché », « Waller, de la Fed, s'exprime sur la suite de sa politique ».
+- **La géopolitique, événement par événement** (`mtNxGeoEvt`, `mtNxGeoApplique`, `mtNxGeoSens`, `mtNxGeoPq`, `mtNxGeoNq` ; anglais et
+  français) : la sorte (`L.geo.k` : `petrole` — une attaque contre des installations ou des pétroliers —, `navire`, `frappe`, `intercepte`,
+  `alerte`, `fin` — fin d'alerte, exercice prévu, exercices terminés —, `explosions`, `dementi`, `appel` — un pays tiers appelle au calme —,
+  `nego`, `blocus` — dont la fermeture d'un détroit —, `menace`, `manoeuvres`, `routine` — « 32 avions détectés autour de Taïwan » —,
+  `diplo`, `politique`), la cible (« des sites pétroliers d'Aramco », « des pétroliers », « un aéroport »…), l'acteur (« les Houthis du
+  Yémen », « la défense civile saoudienne »… ; `partie` = une partie au conflit, `attaquant`), la source (« selon les médias d'État
+  iraniens », « l'agence semi-officielle Tasnim », Xinhua, Reuters…), la revendication (`revX` explicite « revendiquée », sinon
+  « annoncée »), ce qui n'est pas confirmé (`nc`, « l'Arabie saoudite ne l'a pas confirmée »), ce qui rassure (`rassure` : exportations
+  intactes, équipage sain et sauf), une frappe envisagée (`envisage`), un incident sans attaque (`incident` : un cargo en feu → neutre),
+  la guerre en Ukraine (`ukr` : ampleur faible). Le verdict, l'ampleur, l'importance et la fiabilité suivent la sorte ; un renversement ou
+  une négation lus par le moteur (« halts strikes », « will not close the Strait », « rejects offer to resume talks ») gardent la lecture
+  du moteur. Le thème géopolitique a besoin d'un ancrage (`MT_NX_GEO_ANCRE`). « Ce qui s'est passé » d'un titre non tranché dit
+  l'événement (`mtNxASujet`, `case 'geo'`) ; les nuances disent la source partie au conflit, l'information non confirmée, le baril.
+- **Ailleurs** : les réserves de change ou d'or (`L.reserves`, neutre), un rapport de positions CFTC (`L.positions`, neutre), Pékin qui
+  s'oppose et promet des mesures (`L.oppose`, défavorable s'il annonce une riposte), « constructive, but no agreement yet » (neutre),
+  « tariffs won't come down » (défavorable), « refrain from strikes » (renverse), un déstockage de pétrole (AIE, réserve stratégique :
+  favorable), « take a December cut off the table » (`mtNxNegsApres` : « off the table » juste après le signal nie), les pourparlers qui
+  échouent même sans détente lue avant. **Les résultats** (`mtNxResultats`) : dits en mots (« Revenue Beats », « Expense Outlook Well Above
+  Estimates », « Guidance Falls Short » — seulement dans un titre de résultats), la réaction de l'action écrite dans le titre (« Shares
+  Down 8% After Hours » : `R.rx`, c'est elle qui tranche), deux écarts légers opposés sans prévision → neutre ; la phrase les dit tous
+  (`mtNxResMots`, `mtNxResRx`).
+- **Les sujets précis d'un titre non tranché** (`news-affiche.js`) : la Fed (`mtNxAFedSujets` : « Waller, de la Fed, parle d'une baisse
+  de taux en décembre et du marché du travail » ; Powell et les membres connus), les droits de douane (`mtNxADouaneSujet` : « Trump annonce
+  des droits de douane de 100 % sur la Chine, à partir du 1er novembre »), des résultats avec leurs chiffres (le `res` gardé).
+- **Le marché qui tranche** : seulement sur un titre qui compte (`mtNxACompte` : important, urgent, chiffre, résultats, annonce) ; tout
+  autre titre important dans la fenêtre rend l'attribution impossible (« Impossible d'isoler ce titre »), plus seulement un urgent.
+- **La mesure du 8 novembre** (jeu scellé, 173 cas — les 24 révélés sortent, le moteur ayant changé ; `mt-news-neufs.json`,
+  `MT_NX_A.mesure`) : 41 sens affichés, 41 acceptables, **aucune lecture à l'envers sur les 173**, ni affichée ni « Non tranché » (avant :
+  7, dans fed, resultats, commerce, fed-decision) ; chiffre 26/26, annonce 15/15, commerce 12/12, fed 32/35, geo 7/8, resultats 14/18,
+  macro 9/12. Aucune autre catégorie n'atteint ses 15 cas à 95 % : les catégories ouvertes ne changent pas (annonce, chiffre).
+  **Le jeu à l'aveugle du 8 novembre** (un trader macro indépendant, sans accès au dépôt, étiquetant 100 titres du fil réel et 160 titres
+  neufs avant tout passage dans le moteur) : moteur d'avant 134/160 justes, 8 à l'envers → 153/160, aucun à l'envers ; le fil réel 89/100
+  → 100/100. Ces 250 cas sont depuis dans la batterie (`N8F-`, `N8N-`) ; ils ne mesurent plus rien. Les 7 où l'étiquette et le moteur
+  divergent encore sont dans `ecarts` (`mt-news-cas.json`), hors du compte : un mouvement du marché décrit (le VIX, une clôture record, un
+  avis de banque) que l'étiquette dit neutre et le moteur lit dans son sens, « CPI cools but core services re-accelerates », un « unless »
+  qui donne un double tranchant, une offre sous condition des Houthis, un propos de Daly.
+- Tests : `mtnews.mjs` (1 885 cas, 100 %), `mtnewsaff.mjs` (le garde-fou, la nouvelle mesure, un titre anodin sans lecture du marché, les
+  sujets précis de Logan et de Trump), `mtrade.mjs` (l'anglais et sa traduction disent la même chose : 2 écarts tolérés, le Kazakhstan et
+  le MI5).
+

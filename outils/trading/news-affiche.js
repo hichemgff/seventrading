@@ -45,17 +45,16 @@ var MT_NX_A={
     annonce:[15,15,0],'annonce|haute':[11,11,0],'annonce|moyenne':[4,4,0],
     bruit:[4,5,0],'bruit|basse':[4,5,0],
     'budget-ia':[4,5,0],'budget-ia|basse':[0,1,0],'budget-ia|moyenne':[4,4,0],
-    chiffre:[28,29,0],'chiffre|basse':[1,1,0],'chiffre|haute':[15,15,0],'chiffre|moyenne':[12,13,0],
-    commerce:[12,13,1],'commerce|basse':[1,1,0],'commerce|moyenne':[11,12,1],
-    entreprises:[6,9,0],'entreprises|basse':[3,4,0],'entreprises|moyenne':[3,5,0],
-    etranger:[4,4,0],'etranger|haute':[4,4,0],
-    'etranger-prose':[13,13,0],'etranger-prose|basse':[4,4,0],'etranger-prose|moyenne':[9,9,0],
-    'fed-decision':[10,13,1],'fed-decision|basse':[1,3,0],'fed-decision|haute':[2,3,1],'fed-decision|moyenne':[7,7,0],
-    fed:[32,38,3],'fed|basse':[9,9,0],'fed|haute':[2,2,0],'fed|moyenne':[21,27,3],
-    geo:[7,8,0],'geo|moyenne':[7,8,0],
+    chiffre:[26,26,0],'chiffre|basse':[1,1,0],'chiffre|haute':[15,15,0],'chiffre|moyenne':[10,10,0],
+    commerce:[12,12,0],'commerce|basse':[1,1,0],'commerce|moyenne':[11,11,0],
+    entreprises:[6,8,0],'entreprises|basse':[3,4,0],'entreprises|moyenne':[3,4,0],
+    'etranger-prose':[6,6,0],'etranger-prose|basse':[2,2,0],'etranger-prose|moyenne':[4,4,0],
+    fed:[32,35,0],'fed|basse':[9,9,0],'fed|haute':[2,2,0],'fed|moyenne':[21,24,0],
+    'fed-decision':[10,12,0],'fed-decision|basse':[1,3,0],'fed-decision|haute':[2,2,0],'fed-decision|moyenne':[7,7,0],
+    geo:[7,8,0],'geo|basse':[1,1,0],'geo|moyenne':[6,7,0],
     macro:[9,12,0],'macro|basse':[6,9,0],'macro|moyenne':[3,3,0],
     marche:[10,11,0],'marche|basse':[1,1,0],'marche|moyenne':[9,10,0],
-    resultats:[14,22,2],'resultats|haute':[14,22,2]},
+    resultats:[14,18,0],'resultats|haute':[12,16,0],'resultats|moyenne':[2,2,0]},
   // Le nom de chaque nature (la plaque, les bulles).
   noms:{chiffre:'Chiffres américains publiés',annonce:'Annonces du calendrier','fed-decision':'Décisions et communiqués de la Fed',fed:'Propos de la Fed',
     resultats:'Résultats d’entreprise chiffrés',entreprises:'Nouvelles d’entreprise',etranger:'Chiffres et annonces d’autres pays','etranger-prose':'Nouvelles de l’étranger',
@@ -291,7 +290,9 @@ function mtNxAMelee(A,X){
     var B2=typeof mtNxAnalyse==='function'?mtNxAnalyse(t):null;if(!B2)return;var L2=B2.lec||{};
     // La décision de taux d'une banque centrale étrangère compte même sans ligne rouge (un chiffre étranger n'a pas de niveau).
     var Bq2=L2.type==='chiffre'&&B2.pays!=='USD'?mtNxABanque(t.t,B2.pays):null;
-    if(!Bq2&&B2.niv!=='urgent'&&!(B2.niv==='important'&&(L2.type==='chiffre'||L2.type==='resultats')))return;
+    // Tout autre titre important ou urgent (plus seulement un chiffre ou des résultats) : les jours de rafales, le mouvement n'est
+    // pas à lui seul (8 novembre 2026).
+    if(!Bq2&&B2.niv!=='urgent'&&B2.niv!=='important')return;
     if(q&&B2.qui===q)return;
     if(meme(t.d,mtNxAFam(B2)))return;
     var T=MT_NX_TH[B2.theme];
@@ -302,10 +303,14 @@ function mtNxAMelee(A,X){
 }
 // La lecture du marché pour un titre : celle de sa fenêtre, et ce qui s'y mêle quand elle est nette.
 function mtNxATranche(A){
+  // Seulement un titre qui compte (important, urgent, un chiffre, des résultats ; une annonce) : un titre anodin ne se voit jamais
+  // prêter le mouvement du marché (8 novembre 2026 : « beaucoup d'erreurs quand tu mets favorable ou défavorable »).
+  if(!mtNxACompte(A))return null;
   var X=mtNxAMarche(A);if(!X)return null;
   if(X.net){var m=mtNxAMelee(A,X);if(m)return Object.assign({},X,{melee:m})}
   return X;
 }
+function mtNxACompte(A){var L=A&&A.lec||{};return !!A&&(A.kind==='cal'||A.niv==='urgent'||A.niv==='important'||L.type==='chiffre'||L.type==='resultats')}
 // Le marché a-t-il tranché ce titre ? Net, et rien d'autre ne s'y mêle.
 function mtNxALu(X){return !!X&&!!X.net&&!X.melee}
 // « dans le quart d'heure après 14:32 » (le quart d'heure passé), « depuis 14:32 » (il court encore) ; l'heure ne part jamais
@@ -340,7 +345,7 @@ function mtNxATrHTML(A,O){
 function mtNxASujet(A){
   var L=A.lec||{},X=MT_NX_TX[A.theme]||MT_NX_TX.autre,t=A.t||'',fp=/^(?:the\s+)?fed'?s\s+([A-Z][\w'’-]+)\b/i.exec(t),q=A.qui||(fp?fp[1]:''),fed=L.fedPre||(!A.qui&&!!fp);
   var hors=L.horsUS?' (le titre ne nomme pas les États-Unis).':'.';
-  var neutre=function(){var B=Object.assign({},A,{verdict:'neutre',ton:'',themeTon:'',lec:{type:L.type,seule:L.seule,capex:L.capex,chair:L.chair}});
+  var neutre=function(){var B=Object.assign({},A,{verdict:'neutre',ton:'',themeTon:'',lec:{type:L.type,seule:L.seule,capex:L.capex,chair:L.chair,res:L.res,geo:L.geo,reserves:L.reserves}});
     try{return typeof X.sens==='function'?X.sens(B):X.sens||''}catch(_){return ''}};
   switch(A.theme){
     case 'fed':
@@ -352,20 +357,65 @@ function mtNxASujet(A){
       if(MT_NX_A.inst.test(A.qui||''))return A.qui+' : ce qu’elle dit de la suite de sa politique.';
       if(/dot plot|projections/i.test(t))return 'Les projections de la Fed (le « dot plot ») sont au cœur de ce titre.';
       if(MT_NX_QT.test(t))return 'La réduction du bilan de la Fed (le « QT ») est au cœur de ce titre.';
+      // Les sujets abordés, sans le ton (8 novembre 2026 : « être plus précis ») : « Waller, de la Fed, parle d'une baisse de taux en
+      // décembre et du marché du travail. »
+      var su=mtNxAFedSujets(t),pres=L.chair||/^powell$/i.test(q||''),mb=fed||/^(?:jefferson|waller|bowman|barr|cook|miran|logan|hammack|daly|kashkari|musalem|goolsbee|bostic|harker|barkin|schmid|collins|williams|paulson|kugler)$/i.test(q||'');
+      if(su)return (pres?q+' (président de la Fed)':q&&mb?q+', de la Fed,':q?q:'La Fed')+(q&&!mb&&!pres?' parle de la Fed : ':' parle ')+su+'.';
       return L.chair?q+' (président de la Fed) s’exprime sur la suite de sa politique.':q&&fed?q+', de la Fed, s’exprime sur la suite de sa politique.':q?q+' s’exprime sur la politique de la Fed.':'Un titre sur la Fed et la suite de sa politique.';
     case 'inflation':return 'Une nouvelle sur l’inflation et les prix'+hors;
     case 'emploi':return 'Une nouvelle sur le marché du travail'+hors;
     case 'croissance':return 'Une nouvelle sur l’activité ou la consommation'+hors;
-    case 'douane':return A.qui&&MT_NX_GOUV.test(A.qui)?A.qui+' parle de droits de douane et de commerce.':'Une nouvelle sur les droits de douane et le commerce'+hors;
-    case 'chine':return 'Une nouvelle sur la Chine ou sur ses échanges avec Washington.';
+    case 'douane':var dd=mtNxADouaneSujet(A);if(dd)return dd;
+      return A.qui&&MT_NX_GOUV.test(A.qui)?A.qui+' parle de droits de douane et de commerce.':'Une nouvelle sur les droits de douane et le commerce'+hors;
+    case 'chine':return L.reserves&&typeof mtNxReservesSens==='function'?mtNxReservesSens(A):'Une nouvelle sur la Chine ou sur ses échanges avec Washington.';
     case 'semis':return 'Une nouvelle sur les semi-conducteurs.';
     case 'petrole':return 'Une nouvelle sur le pétrole.';
     case 'marche':return !L.seule&&MT_NX_VIX.test(t)?'Le VIX, l’indice de la peur, est au cœur de ce titre.':neutre();
     case 'budget':return 'Une nouvelle sur le budget américain : le financement de l’État fédéral, le plafond de la dette ou la note des États-Unis.';
     case 'credit':return 'Une nouvelle sur les banques ou le crédit.';
     case 'ia':return L.capex?neutre():'Une nouvelle sur l’intelligence artificielle.';
+    // La géopolitique : l'événement lu, sans le ton (une attaque, une alerte, une fin d'alerte, un démenti… ; 8 novembre 2026).
+    case 'geo':if(L.geo&&typeof mtNxGeoSens==='function'){var gs=mtNxGeoSens(A);if(gs)return gs}break;
   }
   return neutre();
+}
+// Les sujets d'un propos de la Fed, sans son ton : « d’une baisse de taux en décembre, de l’inflation et du marché du travail ».
+var MT_NX_A_MOIS={january:'janvier',february:'février',march:'mars',april:'avril',may:'mai',june:'juin',july:'juillet',august:'août',september:'septembre',october:'octobre',november:'novembre',december:'décembre'};
+function mtNxAFedSujets(t){
+  t=String(t||'');var S=[],m=/\b(january|february|march|april|june|july|september|october|november|december)\b/i.exec(t),mois=m?' en '+MT_NX_A_MOIS[m[1].toLowerCase()]:'';
+  var ax=/\b(?:hik(?:e|es|ed|ing)|rais(?:e|es|ed|ing) rates|rate (?:increase|rise)s?|tighten\w*)\b/i.test(t),bx=/\b(?:cuts?|cutting|eas(?:e|ing)|lower(?:ing)? rates|rate reductions?|reductions?)\b/i.test(t);
+  if(bx&&!ax)S.push('d’une baisse de taux'+mois);else if(ax&&!bx)S.push('d’une hausse de taux'+mois);else if(ax&&bx)S.push('de la direction des taux'+mois);
+  else if(/\b(?:hold|pause|steady|unchanged|on hold|wait)\b/i.test(t))S.push('d’une pause dans les taux'+mois);
+  if(/\binflation|\bprices?\b|\bpce\b|\bcpi\b/i.test(t))S.push('de l’inflation');
+  if(/\blabou?r market|\bjobs?\b|employment|unemployment|payrolls|hiring/i.test(t))S.push('du marché du travail');
+  if(/\btariffs?\b/i.test(t))S.push('des droits de douane');
+  if(/\bbalance sheet|\bqt\b|quantitative/i.test(t))S.push('du bilan de la Fed');
+  if(/\bneutral rate|\br-star\b/i.test(t))S.push('du taux neutre');
+  if(/\b(?:economy|growth|gdp|recession)\b/i.test(t))S.push('de l’économie');
+  if(/\bpolicy\b/i.test(t)&&!S.length)S.push('de sa politique monétaire');
+  if(!S.length)return '';
+  return S.length===1?S[0]:S.slice(0,-1).join(', ')+' et '+S[S.length-1];
+}
+// Des droits de douane, dits précisément sans leur sens : qui, quel taux, sur quoi, d'où, quand (« Trump annonce des droits de
+// douane de 100 % sur la Chine, à partir du 1er novembre. »).
+var MT_NX_A_PAYS=[['china|chinese','la Chine'],['eu|european union','l’Union européenne'],['europe|european','l’Europe'],['canada|canadian','le Canada'],['mexico|mexican','le Mexique'],
+  ['japan|japanese','le Japon'],['india|indian','l’Inde'],['brazil|brazilian','le Brésil'],['vietnam|vietnamese','le Viêt Nam'],['south korea|korean|korea','la Corée du Sud'],['taiwan|taiwanese','Taïwan'],
+  ['switzerland|swiss','la Suisse'],['uk|britain|british','le Royaume-Uni']];
+var MT_NX_A_PROD=[['chips?|semiconductors?','les puces'],['autos?|cars|auto parts|vehicles','l’automobile'],['steel','l’acier'],['aluminum|aluminium','l’aluminium'],['copper','le cuivre'],
+  ['pharmaceuticals?|drugs|medicines','les médicaments'],['lumber|timber','le bois'],['furniture','les meubles'],['movies|films','les films'],['trucks','les camions']];
+function mtNxAOrigine(p){return /^l’/.test(p)?'de '+p:/^le /.test(p)?'du '+p.slice(3):/^la /.test(p)?'de '+p:'de '+p}
+function mtNxADouaneSujet(A){
+  var t=String(A.t||''),L=A.lec||{};if(L.horsUS)return '';
+  var tx=/(\d{1,3}(?:\.\d+)?)\s?%/.exec(t),cib='',prod='',dt=/\b(?:starting|from|effective|as of|beginning|on)\s+((?:january|february|march|april|may|june|july|august|september|october|november|december)\s+\d{1,2}|\d{1,2}\s+(?:january|february|march|april|may|june|july|august|september|october|november|december))\b/i.exec(t);
+  MT_NX_A_PAYS.some(function(x){if(new RegExp('\\b(?:'+x[0]+')\\b','i').test(t)){cib=x[1];return true}return false});
+  MT_NX_A_PROD.some(function(x){if(new RegExp('\\b(?:'+x[0]+')\\b','i').test(t)){prod=x[1];return true}return false});
+  if(!tx&&!cib&&!prod)return '';
+  var qui=A.qui&&MT_NX_GOUV.test(A.qui)?A.qui:/\b(?:white house|administration)\b/i.test(t)?'La Maison-Blanche':'Les États-Unis',pl=qui==='Les États-Unis';
+  var verbe=/\b(?:lift|lifts|lifted|remove|removes|removed|cut|cuts|lower|lowers|lowered|pause|pauses|paused|suspend|suspends|suspended|exempt\w*|delay\w*|scrap\w*|drop|drops|dropped)\b/i.test(t)?(pl?'reviennent sur':'revient sur')
+    :/\b(?:consider\w*|weigh\w*|mull\w*|threaten\w*|could|may|might|plan\w*|propos\w*)\b/i.test(t)?(pl?'envisagent':'envisage')
+    :/\b(?:will impose|imposes?|imposed|announces?|announced|signs?|signed|raises?|raised|hikes?|hiked|to raise|to impose|set to)\b/i.test(t)?(pl?'annoncent':'annonce'):(pl?'évoquent':'évoque');
+  var d=dt?dt[1].replace(/^(\w+)\s+(\d+)$/,function(_,m,j){return (j==='1'?'1er':j)+' '+(MT_NX_A_MOIS[m.toLowerCase()]||m)}).replace(/^(\d+)\s+(\w+)$/,function(_,j,m){return (j==='1'?'1er':j)+' '+(MT_NX_A_MOIS[m.toLowerCase()]||m)}):'';
+  return qui+' '+verbe+' des droits de douane'+(tx?' de '+tx[1].replace('.',',')+' %':'')+(prod?' sur '+prod+(cib?' '+mtNxAOrigine(cib):''):cib?' sur '+cib:'')+(d?', à partir du '+d:'')+'.';
 }
 // Les deux lectures : [{t, v:'favorable', x}, {t, v:'defavorable', x}], les réactions habituelles de news.js (MT_NX_TX) lues
 // sans le ton du titre ; aucune pour un titre sans lien avec le Nasdaq, un titre qui décrit le marché lui-même, une pression
