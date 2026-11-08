@@ -21,6 +21,54 @@ Note déplacée de CLAUDE.md le 26 octobre 2026, telle quelle. Elle se charge se
 
 (Les sections « L'horloge de ta position », « Ta voix au moment du trade », « En direct dans la Communauté » et « À faire avant un lancement public » ont quitté la partie 1 le 8 novembre 2026, telles quelles, pour qu'elle reste sous 40 000 caractères.)
 
+### La reprise du solde, le relevé ouvert tout seul et ses frais réels (extension 0.9, 8 novembre 2026)
+
+Demandes de l'utilisateur : « il faudrait un moyen pour que ça l'importe automatiquement sans que j'aie besoin d'aller sur la page
+Rapports Performance » — choix parmi deux voies sans jeton (le prendre reste exclu) : **« les deux »** — ; puis « le total n'est pas
+bon, ça doit être un souci de frais, il faut récupérer le montant ici » (le bloc ALL TRADES : Trade Fees & Comm. $(94.72), Total
+P/L $932.28).
+- **La reprise du solde** (Minotor, `sync.js` : `repriseSolde`, après chaque lecture du solde dans `recevoirSoldes`, dans la file
+  `TVX.file` ; `window.tvxRepriseSolde`) : le gain chez Tradovate (le solde `acc.tvx.cb.amt` moins son départ, `departTv` : celui de
+  l'historique du solde s'il est connu, sinon la taille du compte quand le solde en est à moins de 50 %, sinon 0 $ quand le solde est
+  sous la moitié de la taille — le live de Take Profit Trader, dont le solde est le profit) face à celui de Minotor (`cptEtat` :
+  solde − taille) ; l'écart (au moins `REP_MIN` = 5 $) devient **une séance « Reprise du solde »** au dernier jour de semaine passé
+  sans séance (`dernierJourLibre`, marque `d.tvs.r`), bulle « Reprise du solde Tradovate : +$932.28 ». Une seule fois par compte
+  (`acc.tvx.rep = {at, v, d}`) ; jamais quand l'historique est là (`x.histo`), ni pendant une séance (`cb.pnl` non nul : le solde ne
+  compte peut-être pas encore le jour), ni avec une séance d'aujourd'hui dans Minotor, ni une perte d'un financé (`rep.non` : un
+  payout pas encore enregistré ? le panneau le dit). **Quand le relevé arrive**, `tvAppliquer` réécrit la journée d'après ses trades
+  (et retire `tvs`) et `retirerReprises` retire une reprise restée sans trades (une reprise où le trader a écrit reste, à 0 $).
+- **Les frais réels du relevé** : le crochet lit aussi le bloc ALL TRADES de la vue « Aller » (`resumePerf` : `{frais, contrats,
+  brut, net}`, dans le message `histo` → `res`, jusqu'à la page ; l'empreinte du worker le compte) ; `appliquerHisto` (`fraisReleve`,
+  `window.tvxFraisReleve`) les répartit sur les journées du relevé au prorata des contrats, dans `tv.fraisJour` (à la place du
+  barème du comparateur), là où le carnet a autant de trades que le relevé ce jour-là — aussi sur des trades déjà là (une vue
+  « Aller » lue avant la 0.9) ; `acc.tvx.hfr` (frais réels), `hsr` (une vue lue sans eux). Bulle « Frais réels de Tradovate
+  appliqués ».
+- **Le relevé ouvert tout seul** (`releve.js`, nouveau script de contenu, monde isolé, `document_idle`, sur les pages Tradovate) :
+  Minotor donne au `ready` les comptes à relever (`releves` : `aRelever` — reliés, sans historique, ou dont les trades viennent d'une
+  vue « Aller » sans frais réels : ids `v<n>-w<n>` sans `hfr`) ; le worker les garde (`releves`, seulement des comptes reliés).
+  Chaque minute (et 3 s après un changement de `releves` ou du chemin appris), si un de ces comptes est **affiché** en haut de
+  Tradovate (`affiche` : son nom, à moins de 140 px du haut), **sans aucune position ouverte** (`pos`), et que **le trader n'agit
+  pas** (20 s sans vrai geste, ou l'onglet caché), `tenter` : le bouton « Rapports » (`boutonRapports` : title, aria-label, bulle
+  `/rapports|reports/`, sinon le chemin retenu quand le trader l'a ouvert lui-même, `cheminRapports`), la fenêtre « Rapports du
+  compte » (`fenetre` : un « Aller » dans un bloc qui porte « Performance » et « Télécharger le CSV ») **pour ce compte**
+  (`deCompte`, sinon `compte`), l'onglet « Performance », la liste Date → **« Cette année »** (setter natif, `input` + `change`),
+  **Aller**, la réponse captée par le crochet (`recu`), puis la croix **en haut à droite de la fenêtre seulement** (`fermer` :
+  jamais une autre croix — celle d'un onglet de graphique —, jamais Échap). Jamais un bouton d'ordre (`INTERDIT`), une fenêtre de
+  rapports déjà ouverte est au trader (`deja`), un vrai geste arrête tout (`geste`). Où il en est : `autoHisto` (`{env|compte:
+  {at, etat, n}}` ; une tentative par compte toutes les six heures, cinq minutes après un geste) ; le worker ne l'écrit jamais et
+  le relit pour Minotor (`avecAuto`, `auto` dans `pull`/`ready` ; `minotor.js` le relaie quand il change). Mon profil
+  (`autoLigne`) : « Relevé ouvert tout seul… », « ne trouve pas le bouton Rapports : ouvre-le une fois toi-même, elle retiendra le
+  chemin », « montrait un autre compte », ou ce qui a manqué ; l'étape guidée le dit en tête.
+- **Un défaut du worker corrigé** (même jour, vu par le test) : une position refermée d'un compte que la publication ne nomme pas
+  (un onglet rechargé) restait ouverte ; la liste publiée est complète : une position gardée qui n'y est plus est refermée.
+- **Pas encore essayé sur le vrai Tradovate** : le bouton Rapports a-t-il un nom lisible (sinon, le chemin appris au premier clic du
+  trader), la liste Date est-elle une vraie liste (`select`), la croix est-elle en haut à droite de la fenêtre.
+- Tests : `tvxparse.mjs` (`resumePerf`), `tvxsw.mjs` (`releves`, `auto` relu, `res`, la position refermée), `tvsync.mjs` section 14
+  (la reprise — attendre la fin d'une séance, une seule, le panneau —, `releves` au `ready`, l'état du relevé, les frais réels qui
+  remplacent la reprise, sur des trades déjà là, une reprise sans trades retirée, un financé sous Minotor jamais écrit en perte),
+  `tvxe2e.mjs` (l'interface simulée : rien avec une position ouverte ; à plat, Rapports → Performance → « Cette année » → Aller → la
+  croix, jamais le bouton d'ordre ni la croix de l'onglet ; les trades et les frais réels dans Minotor ; plus rouvert ensuite).
+
 ### Le relevé vu par « Aller », et plus aucune demande à Tradovate (extension 0.8, 8 novembre 2026)
 
 **Le verdict du vrai compte** (le live Take Profit Trader de l'utilisateur, avec la 0.7) : « Tradovate a donné : 0 exécution · 0

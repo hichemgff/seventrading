@@ -198,13 +198,28 @@ async function run() {
   const emV = hv && hv.emp;
   await sw({ k: 'histo', env: 'demo', compte: 'APEX-123456-07', csv: CSVV.slice(0, -10) + 'v9","w99"', vue: 1 });
   t('… une autre période (même début, même longueur) a une autre empreinte', (await sw({ k: 'pull' })).histo.find(h => h.compte === 'APEX-123456-07').emp !== emV);
+  // 0.9 : les frais réels du relevé passent ; le même relevé avec ses frais est un autre relevé (il repart vers Minotor).
+  const RES = { frais: 94.72, contrats: 148, brut: 1027, net: 932.28 };
+  const emAvant = (await sw({ k: 'pull' })).histo.find(h => h.compte === 'APEX-123456-07').emp;
+  await sw({ k: 'histo', env: 'demo', compte: 'APEX-123456-07', csv: CSVV.slice(0, -10) + 'v9","w99"', vue: 1, res: RES });
+  const hr = (await sw({ k: 'pull' })).histo.find(h => h.compte === 'APEX-123456-07');
+  t('0.9 : le relevé et ses frais réels passent jusqu’à Minotor (une autre empreinte)', hr && JSON.stringify(hr.res) === JSON.stringify(RES) && hr.emp !== emAvant);
+  // 0.9 : les comptes dont l'onglet Tradovate ouvre le relevé (seulement des comptes reliés), et où il en est.
+  await sw({ k: 'ready', uid: 'u1', envoyer: ['demo|88', 'demo|99'], releves: ['demo|88', 'demo|12345'] }, { origin: 'https://minotortrading.com' });
+  t('0.9 : ready garde les comptes à relever, reliés seulement', JSON.stringify(local.releves) === JSON.stringify(['demo|88']));
+  local.autoHisto = { 'demo|88': { at: horloge, etat: 'ok', n: 1 } };
+  r = await sw({ k: 'pull' });
+  t('… et pull dit où en est le relevé ouvert seul (relu sur le disque)', r.auto && r.auto['demo|88'] && r.auto['demo|88'].etat === 'ok');
+  await sw({ k: 'tv', env: 'demo', rows: [], comptes: CPT, soldes: [] });
+  t('… le worker ne l’écrase jamais', local.autoHisto && local.autoHisto['demo|88'] && local.autoHisto['demo|88'].etat === 'ok');
 
   // 12. 0.5 : LES SOLDES ET LES POSITIONS des comptes reliés (88 et 99 le sont).
   horloge += 5000;
   const POS = [{ cid: 88, cnom: 'APEX-123456-07', env: 'demo', sym: 'MNQZ6', q: 2, px: 21053, vpp: 2, t0: horloge - 60000 }];
   const SLD2 = [{ cid: 88, td: '2026-11-09', pnl: 120, amt: 26420.5, ts: horloge }];
   let majP = local.maj;
-  await sw({ k: 'tv', env: 'demo', rows: [], comptes: CPT.concat([{ env: 'demo', id: 77, nom: 'NON-RELIE', nickname: '', taille: null }]), soldes: SLD2, positions: POS.concat([{ cid: 77, cnom: 'NON-RELIE', env: 'demo', sym: 'MESZ6', q: 1, px: 5800, vpp: 5, t0: horloge }]), complet: false });
+  const P77t0 = horloge;
+  await sw({ k: 'tv', env: 'demo', rows: [], comptes: CPT.concat([{ env: 'demo', id: 77, nom: 'NON-RELIE', nickname: '', taille: null }]), soldes: SLD2, positions: POS.concat([{ cid: 77, cnom: 'NON-RELIE', env: 'demo', sym: 'MESZ6', q: 1, px: 5800, vpp: 5, t0: P77t0 }]), complet: false });
   t('une position ouverte d’un compte relié réveille Minotor', local.maj !== majP);
   r = await sw({ k: 'pull' });
   t('pull rend ses positions (et l’heure de fraîcheur)', r.positions && r.positions['demo|88'] && r.positions['demo|88'].liste.length === 1 && r.positions['demo|88'].liste[0].q === 2 && r.positions['demo|88'].at === horloge);
@@ -213,7 +228,9 @@ async function run() {
   // La même publication : rien ne bouge.
   majP = local.maj;
   const nP = ecrits.filter(w => w.zone === 'local').length;
-  await sw({ k: 'tv', env: 'demo', rows: [], comptes: CPT, soldes: SLD2, positions: POS, complet: false });
+  // (la même publication, la position du compte non relié comprise : la liste publiée est complète, une position absente est
+  // refermée)
+  await sw({ k: 'tv', env: 'demo', rows: [], comptes: CPT.concat([{ env: 'demo', id: 77, nom: 'NON-RELIE', nickname: '', taille: null }]), soldes: SLD2, positions: POS.concat([{ cid: 77, cnom: 'NON-RELIE', env: 'demo', sym: 'MESZ6', q: 1, px: 5800, vpp: 5, t0: P77t0 }]), complet: false });
   t('la même position redite ne réveille pas Minotor et n’écrit rien', local.maj === majP && ecrits.filter(w => w.zone === 'local').length === nP);
   // La publication complète de chaque minute, la position toujours ouverte : Minotor est réveillé (sa fraîcheur).
   horloge += 60000;
@@ -236,6 +253,11 @@ async function run() {
   t('à plat : Minotor est réveillé, la liste vide part', local.maj !== majP && r.positions['demo|88'] && r.positions['demo|88'].liste.length === 0);
   await sw({ k: 'tv', env: 'demo', rows: [], comptes: CPT, soldes: SLD2, positions: [], complet: true });
   t('… puis l’entrée s’efface', !(await sw({ k: 'pull' })).positions['demo|88']);
+  // 0.9 : une position d'un compte que la publication ne nomme pas (un onglet rechargé) se referme quand elle n'y est plus.
+  await sw({ k: 'tv', env: 'demo', rows: [], comptes: CPT, soldes: SLD2, positions: [{ cid: 89, cnom: 'PA-X', env: 'demo', sym: 'MNQZ6', q: 1, px: 21000, vpp: 2, t0: horloge }], complet: false });
+  t('0.9 : la position d’un compte que la publication ne nomme pas est gardée…', local.pos['demo|89'] && local.pos['demo|89'].liste.length === 1);
+  await sw({ k: 'tv', env: 'demo', rows: [], comptes: CPT, soldes: SLD2, positions: [], complet: false });
+  t('… et refermée quand la liste publiée ne l’a plus', !local.pos['demo|89'] || local.pos['demo|89'].liste.length === 0);
 
   // ── 0.6 : l'historique du solde d'un compte relié (le crochet l'a demandé à Tradovate) ──
   await sw({ k: 'ready', uid: 'u1', envoyer: ['demo|88'] }, { origin: 'https://minotortrading.com' });

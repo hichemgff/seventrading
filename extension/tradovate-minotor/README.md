@@ -3,8 +3,9 @@
 Elle lit, **en lecture seule**, les trades que Tradovate affiche déjà dans
 l'onglet du trader (`trader.tradovate.com`) et les envoie à son journal
 **Minotor Trading**, à mesure qu'ils passent. Elle ne voit jamais le mot de
-passe ni le jeton Tradovate, n'envoie rien à Tradovate, ne passe aucun ordre (la 0.6
-et la 0.7 demandaient l'historique d'un compte : retiré en 0.8, voir plus bas).
+passe ni le jeton Tradovate, n'envoie rien à Tradovate de son fait, ne passe aucun ordre
+(la 0.6 et la 0.7 demandaient l'historique d'un compte : retiré en 0.8 ; la 0.9 ouvre le
+relevé dans l'appli, comme le trader le ferait — voir plus bas).
 
 C'est la voie « navigateur » étudiée avant de coder : elle contourne le fait que
 l'API de Tradovate est fermée aux comptes de prop firms, parce qu'elle n'appelle
@@ -94,6 +95,21 @@ prix, heures, P&L ; ce relevé ne donne pas les identifiants des exécutions : c
 ligne reçoit les siens, `v<n>`/`w<n>`). Publié avec `vue: 1` ; Minotor n'en garde que
 les journées où le compte n'a encore aucun trade (le direct, un CSV, le relevé
 téléchargé gardent les leurs).
+
+**La 0.9 : le relevé ouvert pour toi, et ses frais réels.** Choix de l'utilisateur
+(« les deux ») : Minotor reprend tout de suite le gain manquant d'après le solde, et
+l'extension ouvre elle-même le relevé (`releve.js`, monde isolé) pour un compte relié
+qui n'a pas encore son historique (`releves`, donné par Minotor au `ready`) — quand ce
+compte est affiché en haut de Tradovate, qu'aucune position n'est ouverte et que le
+trader ne touche à rien (20 s sans geste, ou l'onglet caché). Elle ne clique que sur le
+bouton « Rapports » (trouvé par son nom, ou par le chemin retenu quand le trader l'a
+ouvert lui-même) puis, dans la fenêtre « Rapports du compte » : « Performance », la
+liste « Date » (« Cette année »), « Aller », et la croix en haut à droite de la fenêtre.
+Jamais un bouton d'ordre, jamais un autre compte, jamais Échap ; un geste du trader
+l'arrête. C'est l'appli qui fait la requête : jamais le jeton. Où elle en est :
+`autoHisto` (relu par le worker pour Minotor). Le crochet lit aussi le bloc
+« ALL TRADES » du relevé (`resumePerf` : les frais réels, les contrats, le brut, le
+net) : Minotor les met à la place du barème du comparateur.
 
 **Transport v1 : par l'onglet Minotor ouvert, sans aucun secret.** Les trades
 attendent dans l'extension tant qu'aucun onglet Minotor n'est ouvert dans le

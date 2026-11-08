@@ -11,7 +11,7 @@
  *   cbl, 0.6 : l'historique du solde d'un compte relié, {cle, s, liste, diag, cbh, src, emp} — cbh et src depuis la 0.7) */
 (function () {
   'use strict';
-  var VER = '0.8.0';
+  var VER = '0.9.0';
 
   function versPage(type, extra) {
     try { window.postMessage(Object.assign({ source: 'minotor-tvx-ext', type: type, ver: VER }, extra || {}), window.location.origin); } catch (e) {}
@@ -33,7 +33,9 @@
       if (sig !== comptesVus) { comptesVus = sig; versPage('comptes', { liste: liste }); }
     }
     if (r.lots) r.lots.forEach(function (lot) { versPage('lot', { lot: lot }); });
-    if (r.histo) r.histo.forEach(function (h) { versPage('histo', { env: h.env, compte: h.compte, csv: h.csv, emp: h.emp, cle: h.cle, vue: h.vue ? 1 : 0 }); });
+    if (r.histo) r.histo.forEach(function (h) { versPage('histo', { env: h.env, compte: h.compte, csv: h.csv, emp: h.emp, cle: h.cle, vue: h.vue ? 1 : 0, res: h.res || null }); });
+    // 0.9 : où en est le relevé que l'onglet Tradovate ouvre seul — seulement quand ça change.
+    if (r.auto) { var s0 = JSON.stringify(r.auto); if (s0 !== autoVu) { autoVu = s0; versPage('auto', { auto: r.auto }); } }
     // L'historique du solde d'un compte relié (0.6) : redit à chaque tirage tant que Minotor ne l'a pas accusé.
     if (r.cbl) r.cbl.forEach(function (c) { versPage('cbl', { cle: c.cle, s: c.s, liste: c.liste, diag: c.diag, cbh: c.cbh, src: c.src, emp: c.emp }); });
     // Les soldes (un payout se lit dans le solde qui baisse sans trade) et les positions (l'horloge de la position) :
@@ -45,7 +47,7 @@
       if (s2 !== positionsVues || ouvertes) { positionsVues = s2; versPage('positions', { positions: r.positions }); }
     }
   }
-  var soldesVus = '', positionsVues = '';
+  var soldesVus = '', positionsVues = '', autoVu = '';
 
   function tirer() { auWorker({ k: 'pull' }).then(pousser); }
 
@@ -54,7 +56,7 @@
     var d = ev.data;
     if (!d || d.source !== 'minotor-tvx-page') return;
     if (d.type === 'whois') { versPage('hello'); tirer(); return; }
-    if (d.type === 'ready') { auWorker({ k: 'ready', uid: d.uid, envoyer: d.envoyer || [] }).then(pousser); return; }
+    if (d.type === 'ready') { auWorker({ k: 'ready', uid: d.uid, envoyer: d.envoyer || [], releves: Array.isArray(d.releves) ? d.releves : [] }).then(pousser); return; }
     if (d.type === 'ack') { auWorker({ k: 'ack', lotId: d.lotId, ids: Array.isArray(d.ids) ? d.ids : undefined }); return; }
     if (d.type === 'histoAck') { auWorker({ k: 'histoAck', cle: d.cle, emp: d.emp }); return; }
     if (d.type === 'cblAck') { auWorker({ k: 'cblAck', cle: d.cle, emp: d.emp }); return; }
@@ -63,7 +65,7 @@
   // Un trade attend Minotor (maj), ou un compte Tradovate apparaît : on tire.
   try {
     chrome.storage.onChanged.addListener(function (ch, zone) {
-      if (zone === 'local' && (ch.maj || ch.comptes)) tirer();
+      if (zone === 'local' && (ch.maj || ch.comptes || ch.autoHisto)) tirer();
     });
   } catch (e) {}
 

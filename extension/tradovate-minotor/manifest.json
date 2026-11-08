@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Minotor pour Tradovate",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "Envoie tes trades, tes soldes, tes positions et l'historique de ton relevé Tradovate à ton journal Minotor Trading, en lecture seule.",
   "icons": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" },
   "permissions": ["storage", "alarms"],
@@ -31,6 +31,13 @@
       "matches": ["https://trader.tradovate.com/*", "https://web-trader.ninjatrader.com/*"],
       "js": ["bridge.js"],
       "run_at": "document_start",
+      "world": "ISOLATED",
+      "all_frames": false
+    },
+    {
+      "matches": ["https://trader.tradovate.com/*", "https://web-trader.ninjatrader.com/*"],
+      "js": ["releve.js"],
+      "run_at": "document_idle",
       "world": "ISOLATED",
       "all_frames": false
     },

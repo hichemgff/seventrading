@@ -370,12 +370,33 @@
     if (!out.length) return '';
     return 'symbol,qty,buyPrice,sellPrice,pnl,boughtTimestamp,soldTimestamp,buyFillId,sellFillId\n' + out.join('\n');
   }
+  /* 0.9 : le bloc « ALL TRADES » du même relevé — ses frais réels (« Trade Fees & Comm. »), ses contrats, son brut et son net
+   * (demande de l'utilisateur, 8 novembre 2026 : « le total n'est pas bon, il faut récupérer le montant ici »). Le premier de
+   * chaque libellé (les blocs PROFIT et LOSING TRADES ne les ont pas). null s'il n'y a pas de frais. */
+  function montantVue(s) {
+    var t = String(s == null ? '' : s).replace(/[$\s,]/g, ''), neg = /^\(.*\)$/.test(t) || /^-/.test(t);
+    var n = parseFloat(t.replace(/[()\-]/g, ''));
+    return isFinite(n) ? (neg ? -n : n) : null;
+  }
+  var RES_VUE = { tradefeesandcomm: 'frais', tradefeesandcommission: 'frais', ofcontracts: 'contrats', grosspl: 'brut', grosspandl: 'brut', totalpl: 'net', totalpandl: 'net' };
+  function resumePerf(lignes) {
+    if (!Array.isArray(lignes)) return null;
+    var o = {};
+    lignes.forEach(function (L) {
+      if (!Array.isArray(L) || L.length < 2) return;
+      var k = RES_VUE[cleCol(L[0])]; if (!k || o[k] != null) return;
+      var v = montantVue(L[1]); if (v != null) o[k] = v;
+    });
+    if (o.frais == null) return null;
+    o.frais = Math.abs(o.frais);
+    return o;
+  }
 
   var API = {
     envDeUrl: envDeUrl, frames: frames, Store: Store, rows: rows,
     comptes: comptes, soldes: soldes, positions: positions, racine: racine, tdIso: tdIso, VPP: VPP,
     journalSolde: journalSolde, diagSolde: diagSolde, reponses: reponses, soldesHisto: soldesHisto, etendue: etendue,
-    tableauPerf: tableauPerf
+    tableauPerf: tableauPerf, resumePerf: resumePerf
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   if (root) root.TVXParse = API;

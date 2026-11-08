@@ -130,16 +130,20 @@
   }
   function publierHisto(env, compte, texte) {
     if (!env || typeof texte !== 'string') return;
-    var csv = texte, vue = 0;
+    var csv = texte, vue = 0, res = null;
     if (csv.charAt(0) === '{') { try { var j = JSON.parse(csv); if (j && typeof j.data === 'string') csv = j.data; } catch (e) {} }
     // 0.8 : le relevé vu par « Aller » arrive en HTML — on en lit le tableau des trades (jamais un script : DOMParser
     // n'exécute rien), mis au format CSV que Minotor sait lire. C'est le geste que fait le trader (8 novembre 2026 :
-    // « il faut aller dans Rapports, choisir la date ou une plage personnalisée et cliquer sur Aller »).
-    if (csv && csv.indexOf('buyFillId') < 0 && /<t[dh][\s>]/i.test(csv)) { csv = TVXParse.tableauPerf(lignesHtml(csv)); vue = 1; }
+    // « il faut aller dans Rapports, choisir la date ou une plage personnalisée et cliquer sur Aller »). 0.9 : et son bloc
+    // ALL TRADES (les frais réels, que Minotor met à la place du barème).
+    if (csv && csv.indexOf('buyFillId') < 0 && /<t[dh][\s>]/i.test(csv)) {
+      var lignes = lignesHtml(csv);
+      csv = TVXParse.tableauPerf(lignes); res = TVXParse.resumePerf(lignes); vue = 1;
+    }
     if (!csv || csv.indexOf('buyFillId') < 0) return;      // pas un relevé Performance aller-retour
-    var emp = env + '|' + (compte || '') + '|' + csv.length + '|' + csv.slice(0, 80) + '|' + csv.slice(-80);
+    var emp = env + '|' + (compte || '') + '|' + csv.length + '|' + csv.slice(0, 80) + '|' + csv.slice(-80) + '|' + JSON.stringify(res);
     if (histoVus[emp]) return; histoVus[emp] = 1;
-    try { window.postMessage({ __tvx: 1, dir: 'hook', v: 2, histo: { env: env, compte: compte || '', csv: csv, vue: vue } }, window.location.origin); } catch (e) {}
+    try { window.postMessage({ __tvx: 1, dir: 'hook', v: 2, histo: { env: env, compte: compte || '', csv: csv, vue: vue, res: res } }, window.location.origin); } catch (e) {}
   }
   // Les lignes des tableaux d'une page HTML : une liste de cellules (texte) par ligne.
   function lignesHtml(html) {

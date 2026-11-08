@@ -23,11 +23,11 @@
  * l'onglet Tradovate lui-même, sur sa connexion déjà ouverte). */
 'use strict';
 
-var CLES = ['file', 'envoye', 'comptes', 'envoyer', 'uid', 'rp', 'origine', 'maj', 'histo', 'histoAck', 'pos', 'cbl', 'cblAck'];
+var CLES = ['file', 'envoye', 'comptes', 'envoyer', 'uid', 'rp', 'origine', 'maj', 'histo', 'histoAck', 'pos', 'cbl', 'cblAck', 'releves'];
 var JOURS = 10;                             // au-delà, le relevé CSV prend le relais
 // histo    : {env|compte : {csv, at, emp}}, le relevé « Performance » capté (tout l'historique) ;
 // histoAck : {env|compte : emp}, le relevé déjà importé par Minotor.
-var S = { file: {}, envoye: {}, comptes: {}, envoyer: [], uid: '', rp: {}, origine: '', maj: 0, histo: {}, histoAck: {}, pos: {}, cbl: {}, cblAck: {} };
+var S = { file: {}, envoye: {}, comptes: {}, envoyer: [], uid: '', rp: {}, origine: '', maj: 0, histo: {}, histoAck: {}, pos: {}, cbl: {}, cblAck: {}, releves: [] };
 var sante = {};                             // env → {derniere}
 var pret = charger();
 
@@ -41,7 +41,7 @@ function charger() {
         S.envoyer = Array.isArray(o.envoyer) ? o.envoyer : []; S.uid = o.uid || '';
         S.rp = o.rp || {}; S.origine = o.origine || ''; S.maj = o.maj || 0;
         S.histo = o.histo || {}; S.histoAck = o.histoAck || {}; S.pos = o.pos || {};
-        S.cbl = o.cbl || {}; S.cblAck = o.cblAck || {};
+        S.cbl = o.cbl || {}; S.cblAck = o.cblAck || {}; S.releves = Array.isArray(o.releves) ? o.releves : [];
         un();
       });
     } catch (e) { un(); }
@@ -109,6 +109,9 @@ function recevoir(m) {
     var parPos = {}, at = Date.now();
     (m.comptes || []).forEach(function (c) { if (c && c.id != null) parPos[env + '|' + c.id] = []; });
     m.positions.forEach(function (p) { if (p && p.cid != null) (parPos[env + '|' + p.cid] = parPos[env + '|' + p.cid] || []).push(p); });
+    // La liste publiée est complète pour ce serveur : une position gardée qui n'y est plus est refermée (même pour un compte
+    // que la publication ne nomme pas — un onglet rechargé ne redit pas toujours tous ses comptes).
+    Object.keys(S.pos).forEach(function (k) { if (k.indexOf(env + '|') === 0 && !parPos[k]) parPos[k] = []; });
     Object.keys(parPos).forEach(function (cle) {
       var avant = S.pos[cle] ? JSON.stringify(S.pos[cle].liste) : '[]', l = parPos[cle], lie = S.envoyer.indexOf(cle) >= 0;
       if (avant !== JSON.stringify(l)) { if (lie) attend = true; change = true; }
@@ -176,12 +179,12 @@ function recevoirHisto(m) {
   var env = m.env; if (env !== 'demo' && env !== 'live') return;
   var compte = String(m.compte || ''), csv = String(m.csv || '');
   if (!csv) return;
-  var emp = csv.length + ':' + csv.slice(0, 80) + ':' + csv.slice(-80);   // deux périodes du relevé ne se confondent pas
+  var emp = csv.length + ':' + csv.slice(0, 80) + ':' + csv.slice(-80) + ':' + JSON.stringify(m.res || null);   // deux périodes (ou un relevé avec ses frais) ne se confondent pas
   var key = env + '|' + compte, cur = S.histo[key];
   sante[env] = { derniere: Date.now() };
   try { chrome.storage.session.set({ sante: sante }); } catch (e) {}
   if (cur && cur.emp === emp) return;        // le même relevé : rien à refaire
-  S.histo[key] = { csv: csv, at: Date.now(), emp: emp, vue: m.vue ? 1 : 0 };
+  S.histo[key] = { csv: csv, at: Date.now(), emp: emp, vue: m.vue ? 1 : 0, res: m.res || null };
   elaguerHisto();
   if (compteLie(env, compte)) S.maj = Date.now();   // l'onglet Minotor écoute ce changement
   sauver(['histo', 'histoAck', 'maj']);
@@ -193,7 +196,7 @@ function histoEnAttente() {
     var h = S.histo[key]; if (S.histoAck[key] === h.emp) return;
     var i = key.indexOf('|'), env = key.slice(0, i), nom = key.slice(i + 1);
     if (!compteLie(env, nom)) return;
-    out.push({ cle: key, env: env, compte: nom, csv: h.csv, emp: h.emp, vue: h.vue ? 1 : 0 });
+    out.push({ cle: key, env: env, compte: nom, csv: h.csv, emp: h.emp, vue: h.vue ? 1 : 0, res: h.res || null });
   });
   return out;
 }
@@ -240,6 +243,13 @@ function oublierCbl() {
   return ch;
 }
 
+// 0.9 : où en est le relevé que l'onglet Tradovate ouvre seul (releve.js écrit `autoHisto` sur le disque ; le worker ne le
+// garde pas en mémoire — il ne l'écrase jamais — : il le relit pour Minotor).
+function avecAuto(o, repondre) {
+  try { chrome.storage.local.get(['autoHisto'], function (x) { void chrome.runtime.lastError; o.auto = (x && x.autoHisto) || {}; repondre(o); }); }
+  catch (e) { o.auto = {}; repondre(o); }
+}
+
 // À l'installation : la page de bienvenue, une fois.
 chrome.runtime.onInstalled.addListener(function (d) {
   if (d && d.reason === 'install') {
@@ -253,15 +263,17 @@ chrome.runtime.onMessage.addListener(function (msg, sender, repondre) {
     if (msg.k === 'tv') { recevoir(msg); repondre({ ok: 1 }); return; }
     if (msg.k === 'histo') { recevoirHisto(msg); repondre({ ok: 1 }); return; }
     if (msg.k === 'cbl') { recevoirCbl(msg); repondre({ ok: 1 }); return; }
-    if (msg.k === 'pull') { repondre({ comptes: S.comptes, lots: lotsEnAttente(), histo: histoEnAttente(), cbl: cblEnAttente(), soldes: soldesLies(), positions: positionsLiees() }); return; }
+    if (msg.k === 'pull') { avecAuto({ comptes: S.comptes, lots: lotsEnAttente(), histo: histoEnAttente(), cbl: cblEnAttente(), soldes: soldesLies(), positions: positionsLiees() }, repondre); return; }
     if (msg.k === 'ready') {
       S.uid = String(msg.uid || '');
       S.envoyer = Array.isArray(msg.envoyer) ? msg.envoyer.slice() : [];
+      // 0.9 : les comptes dont l'onglet Tradovate ouvre lui-même le relevé (releve.js) ; seulement des comptes reliés.
+      S.releves = (Array.isArray(msg.releves) ? msg.releves : []).filter(function (c) { return S.envoyer.indexOf(c) >= 0; });
       var o = '';
       try { o = (sender && (sender.origin || (sender.url && new URL(sender.url).origin))) || ''; } catch (e) {}
       if (/^https:\/\//.test(o)) S.origine = o;
-      sauver(oublierCbl() ? ['uid', 'envoyer', 'origine', 'cbl', 'cblAck'] : ['uid', 'envoyer', 'origine']);
-      repondre({ comptes: S.comptes, lots: lotsEnAttente(), histo: histoEnAttente(), cbl: cblEnAttente(), soldes: soldesLies(), positions: positionsLiees() });
+      sauver(oublierCbl() ? ['uid', 'envoyer', 'origine', 'releves', 'cbl', 'cblAck'] : ['uid', 'envoyer', 'origine', 'releves']);
+      avecAuto({ comptes: S.comptes, lots: lotsEnAttente(), histo: histoEnAttente(), cbl: cblEnAttente(), soldes: soldesLies(), positions: positionsLiees() }, repondre);
       return;
     }
     if (msg.k === 'ack') { accuser(msg.lotId, msg.ids); repondre({ ok: 1 }); return; }

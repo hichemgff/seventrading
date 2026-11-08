@@ -100,7 +100,19 @@
     });
     return { map: map, envoyer: envoyer };
   }
-  function envoyerReady() { if (TVX.ext && on() && uid() && tvxAutorise()) { versExt('ready', { uid: uid(), envoyer: liens().envoyer }); cblRelire(); } }
+  function envoyerReady() { if (TVX.ext && on() && uid() && tvxAutorise()) { versExt('ready', { uid: uid(), envoyer: liens().envoyer, releves: aRelever() }); cblRelire(); } }
+  /* 0.9 : les comptes reliés dont l'extension ouvre elle-même le relevé (releve.js) : sans historique, ou dont l'historique a
+     été lu sur la vue « Aller » sans ses frais réels (des trades v<n>-w<n> d'avant la 0.9, ou acc.tvx.hsr). */
+  function aRelever() {
+    var d = (typeof getUserData === 'function') ? getUserData() : null, out = [];
+    if (!d || !d.accounts) return out;
+    Object.keys(d.accounts).forEach(function (n) {
+      var a = d.accounts[n], x = a.tvx; if (!x || x.env == null || x.id == null || a.state === 'blown') return;
+      var sansFrais = !x.hfr && (x.hsr || ((a[phaseDe(n, d)] || {}).tv || { trades: [] }).trades.some(function (t) { return /^v\d+-w\d+$/.test(String(t.id)); }));
+      if (!x.histo || sansFrais) out.push(x.env + '|' + x.id);
+    });
+    return out;
+  }
   /* L'historique du solde lu par une version d'avant de Minotor (CBL_V) : l'extension le garde sur son disque ; on le lui
      redemande (son accusé remplacé, puis un tirage) pour le relire avec la lecture d'aujourd'hui — sans rien redemander à
      Tradovate, et sans changer d'extension. Une fois par compte et par chargement. */
@@ -156,6 +168,7 @@
     // positions ouvertes (l'horloge de la position du Mode Trading, outils/trading/horloge.js).
     if (d.type === 'soldes') { recevoirSoldes(d.soldes || {}); return; }
     if (d.type === 'positions') { recevoirPositions(d.positions || {}); return; }
+    if (d.type === 'auto') { TVX.auto = d.auto && typeof d.auto === 'object' ? d.auto : {}; rafraichirPanneau(); return; }
     if (d.type === 'histo') {
       // Le relevé « Performance » capté : tout l'historique du compte, dans la même file.
       TVX.file = (TVX.file || Promise.resolve()).then(function () { return appliquerHisto(d); })
@@ -175,6 +188,8 @@
     Object.keys(S).forEach(function (cle) {
       var nom = compteDe(cle); if (!nom || !Array.isArray(S[cle])) return;
       if (typeof window.tvpSoldes === 'function') { try { window.tvpSoldes(nom, S[cle]); } catch (e) { console.error('Synchro Tradovate (solde) :', e); } }
+      // La reprise du solde, dans la file des lots (après les trades qui arrivent avec lui).
+      TVX.file = (TVX.file || Promise.resolve()).then(function () { return repriseSolde(nom); }).catch(function (e) { console.error('Synchro Tradovate (reprise) :', e); });
     });
   }
   function recevoirPositions(P) {
@@ -319,27 +334,138 @@
       if (ex) { if (tvxConfirmer(ex, t, 'h')) conf++; return; }
       deja[t.id] = t; sign[tvxSign(t)] = t; neuf.push(t);
     });
-    if (!neuf.length) {
-      // Tout était déjà au carnet (un relevé déposé avant la liaison) : l'historique est là, et ce que Tradovate redit
-      // à l'identique devient vérifié.
-      var marquer = x.id != null && !x.histo;
-      if (marquer) acc.tvx = Object.assign({}, x, { histo: todayISOsafe() });
-      if (conf || marquer) { try { await saveUserData(d); } catch (e) {} }
-      if (conf) { toastVerifies(nom, conf); redessiner(nom); }
-      rafraichirPanneau();
-    }
     if (neuf.length) {
       C.tv.trades = (typeof tvTrier === 'function') ? tvTrier(C.tv.trades.concat(neuf)) : C.tv.trades.concat(neuf);
       var MAX = (typeof TV_MAX === 'number') ? TV_MAX : 3000;
       if (C.tv.trades.length > MAX) C.tv.trades = C.tv.trades.slice(-MAX);
-      if (x.id != null) acc.tvx = Object.assign({}, x, { vu: Date.now(), histo: todayISOsafe() });
+    }
+    // 0.9 : les vrais frais du relevé (demande de l'utilisateur, 8 novembre 2026 : « le total n'est pas bon, ça doit être un
+    // souci de frais, il faut récupérer le montant ici » — la ligne « Trade Fees & Comm. » du bloc ALL TRADES). Le barème du
+    // comparateur laisse la place à ce que Tradovate a vraiment facturé, journée par journée (fraisJour, au prorata des
+    // contrats), là où le carnet a tous les trades de la journée du relevé.
+    var FJ = h.vue && h.res ? fraisReleve(h.res, trades, C.tv.trades) : null, aFrais = false;
+    if (FJ) Object.keys(FJ).forEach(function (iso) { if (C.tv.fraisJour[iso] !== FJ[iso]) { C.tv.fraisJour[iso] = FJ[iso]; aFrais = true; } });
+    if (!neuf.length && !aFrais) {
+      // Tout était déjà au carnet (un relevé déposé avant la liaison) : l'historique est là, et ce que Tradovate redit
+      // à l'identique devient vérifié.
+      var marquer = x.id != null && (!x.histo || (FJ && !x.hfr));
+      if (marquer) acc.tvx = Object.assign({}, x, { histo: x.histo || todayISOsafe() }, FJ ? { hfr: 1 } : {});
+      if (conf || marquer) { try { await saveUserData(d); } catch (e) {} }
+      if (conf) { toastVerifies(nom, conf); redessiner(nom); }
+      rafraichirPanneau();
+    } else {
+      if (x.id != null) {
+        var x2 = Object.assign({}, x, { vu: Date.now(), histo: todayISOsafe() });
+        if (FJ) { x2.hfr = 1; delete x2.hsr; } else if (h.vue && !x2.hfr) x2.hsr = 1;   // lu sans ses frais réels : à relire
+        acc.tvx = x2;
+      }
+      // Le relevé est là : une reprise du solde qui n'a pas reçu de trades (une journée regroupée) s'en va.
+      if (neuf.length) retirerReprises(C);
       try { await tvAppliquer(true, C); } catch (e) { try { await saveUserData(d); } catch (_) {} }
-      toastHisto(nom, neuf.length);
+      if (neuf.length) toastHisto(nom, neuf.length);
+      else toast('Frais réels de Tradovate appliqués · ' + esc((typeof nomDe === 'function') ? nomDe(nom) : nom), 'Tes séances passées comptent maintenant ce que Tradovate t’a vraiment facturé.');
       redessiner(nom);
       rafraichirPanneau();                              // le panneau de Mon profil passe à « ✓ historique importé »
     }
     versExt('histoAck', { cle: h.cle, emp: h.emp });
   }
+  /* Les frais réels d'un relevé (son bloc ALL TRADES : {frais, contrats, brut, net}), répartis sur ses journées au prorata
+     des contrats. Seulement les journées dont le carnet a autant de trades que le relevé (ses trades, et rien d'autre). */
+  function fraisReleve(res, rt, ct) {
+    if (!res || res.frais == null || !isFinite(Number(res.frais))) return null;
+    var F = Math.abs(Number(res.frais)), q = {}, n = {}, tot = 0, nc = {};
+    rt.forEach(function (t) { q[t.date] = (q[t.date] || 0) + (Number(t.qty) || 0); n[t.date] = (n[t.date] || 0) + 1; tot += Number(t.qty) || 0; });
+    if (!tot) return null;
+    ct.forEach(function (t) { nc[t.date] = (nc[t.date] || 0) + 1; });
+    var jours = Object.keys(q).sort(), out = {}, cumul = 0, tous = jours.every(function (j) { return nc[j] === n[j]; });
+    jours.forEach(function (j, i) {
+      var v = tous && i === jours.length - 1 ? Math.round((F - cumul) * 100) / 100 : Math.round(F * q[j] / tot * 100) / 100;
+      cumul += v;
+      if (nc[j] === n[j]) out[j] = Math.max(0, v);
+    });
+    return Object.keys(out).length ? out : null;
+  }
+  window.tvxFraisReleve = fraisReleve;
+  // Les reprises du solde restées sans trades (tvAppliquer retire la marque d'une journée qui a reçu les siens) : retirées ;
+  // une reprise où le trader a écrit (notes, note, vocal, vidéo) reste, à 0 $.
+  function retirerReprises(C) {
+    var avant = C.pd.days.slice(), garde = [];
+    C.pd.days.forEach(function (dd) {
+      if (!(dd && dd.tvs && dd.tvs.r)) { garde.push(dd); return; }
+      if (String(dd.notes || '').trim() || dd.score || (dd.vocaux && dd.vocaux.length) || dd.video) { delete dd.tvs; dd.pl = 0; dd.status = 'zero'; dd.validated = false; garde.push(dd); }
+    });
+    if (garde.length === C.pd.days.length && garde.every(function (dd, i) { return dd === avant[i]; })) return false;
+    C.pd.days.length = 0; garde.forEach(function (dd) { C.pd.days.push(dd); });
+    try { if (typeof jourPlisSuivre === 'function') jourPlisSuivre(C.nom + '|' + C.phase, avant, C.pd.days); } catch (e) {}
+    return true;
+  }
+
+  /* ── La reprise du solde (8 novembre 2026, choix de l'utilisateur : « les deux » — la reprise tout de suite, et le relevé que
+     l'extension ouvre seule) ──
+     Tradovate ne donne les séances passées que dans ses relevés. Dès la liaison, Minotor lit donc le solde du compte : le gain
+     que Tradovate y voit (le solde moins son départ) face à celui de Minotor (ses séances moins ses payouts) ; l'écart est
+     ajouté en une séance « Reprise du solde » datée du dernier jour de semaine passé sans séance (marque d.tvs.r). Le relevé,
+     quand il arrive, la remplace par les vrais trades (retirerReprises). Une seule fois par compte (acc.tvx.rep) ; jamais quand
+     l'historique est déjà là ; jamais pendant une séance (du P&L réalisé aujourd'hui : le solde ne le compte peut-être pas
+     encore) ; jamais une perte d'un financé (ce serait peut-être un payout pas encore enregistré : le panneau le dit). */
+  var REP_MIN = 5;
+  function departTv(x, amt, size) {
+    if (x.cbl && x.cbl.depart != null && isFinite(Number(x.cbl.depart))) return Number(x.cbl.depart);
+    if (size > 0 && Math.abs(amt - size) < size * 0.5) return size;   // le solde part de la taille du compte (la plupart des firmes)
+    if (size > 0 && amt >= 0 && amt < size * 0.5) return 0;          // le solde, c'est le profit (le live de Take Profit Trader)
+    return null;
+  }
+  function dernierJourLibre(pd, auj) {
+    var pris = {}; (pd.days || []).forEach(function (dd) { pris[String(dd.date || '').slice(0, 10)] = 1; });
+    var j = new Date(auj + 'T12:00:00Z');
+    for (var k = 0; k < 21; k++) {
+      j.setUTCDate(j.getUTCDate() - 1);
+      var w = j.getUTCDay(), iso = j.toISOString().slice(0, 10);
+      if (w !== 0 && w !== 6 && !pris[iso]) return iso;
+    }
+    return '';
+  }
+  async function repriseSolde(nom) {
+    if (!on() || !tvxAutorise()) return;
+    var d = getUserData(), acc = d && d.accounts && d.accounts[nom], x = acc && acc.tvx;
+    if (!x || x.histo || x.rep || acc.state === 'blown' || !x.cb || typeof cptEtat !== 'function') return;
+    var amt = Number(x.cb.amt);
+    if (!isFinite(amt) || Number(x.cb.pnl)) return;     // une séance en cours : on attend qu'elle soit close
+    var ph = phaseDe(nom, d), pd = acc[ph];
+    if (!pd || typeof pd !== 'object') return;
+    var tz = (typeof sgFuseau === 'function') ? sgFuseau() : 'Europe/Paris', auj = tvxLocal(Date.now(), tz).iso;
+    if ((pd.days || []).some(function (dd) { return String(dd.date || '').slice(0, 10) >= auj && (parseFloat(dd.pl) || 0) !== 0; })) return;
+    var E; try { E = cptEtat(nom, d, ph); } catch (e) { return; }
+    if (!E || !isFinite(E.solde) || !isFinite(E.size)) return;
+    var dep = departTv(x, amt, E.size); if (dep == null) return;
+    var gt = Math.round((amt - dep) * 100) / 100, gm = Math.round((E.solde - E.size) * 100) / 100, ec = Math.round((gt - gm) * 100) / 100;
+    var rep = { at: todayISOsafe(), v: ec };
+    if (Math.abs(ec) < REP_MIN) rep.v = 0;
+    else if (ec < 0 && ph === 'funded') rep.non = 1;    // peut-être un payout pas encore enregistré : on ne l'écrit pas en perte
+    else {
+      if (!Array.isArray(pd.days)) pd.days = [];
+      var jour = dernierJourLibre(pd, auj); if (!jour) return;
+      var avant = pd.days.slice();
+      var dd = (typeof emptyDay === 'function') ? emptyDay() : { pl: 0, notes: '', validated: false, status: '', date: '', sessions: [], score: 0, plages: [] };
+      dd.date = jour; dd.pl = ec; dd.status = ec > 0 ? 'validated' : 'failed'; dd.validated = ec > 0;
+      dd.tvs = { r: 1 };
+      var at = -1;
+      for (var q = 0; q < pd.days.length; q++) { var dq = String(pd.days[q].date || '').slice(0, 10); if (dq && dq > jour) { at = q; break; } }
+      if (at < 0) pd.days.push(dd); else pd.days.splice(at, 0, dd);
+      try { if (typeof jourPlisSuivre === 'function') jourPlisSuivre(nom + '|' + ph, avant, pd.days); } catch (e) {}
+      if (ph === 'funded' && !(pd.phaseTotal > 0) && typeof objectifGlobal === 'function') { try { pd.phaseTotal = objectifGlobal(pd, 'funded'); } catch (e) {} }
+      rep.d = jour;
+    }
+    acc.tvx = Object.assign({}, x, { rep: rep });
+    try { if (rep.d) await saveUserData(d); else await sauverMuet(d); } catch (e) {}
+    if (rep.d) {
+      var nm = (typeof nomDe === 'function') ? nomDe(nom) : nom;
+      toast('Reprise du solde Tradovate : ' + (ec > 0 ? '+' : '') + tvxUsd(ec) + ' · ' + esc(nm), 'Ajoutés au ' + jourCourt(rep.d) + '. Le détail des trades arrivera avec ton relevé Performance.');
+      redessiner(nom);
+    }
+    rafraichirPanneau();
+  }
+  window.tvxRepriseSolde = function (nom) { return repriseSolde(nom); };
   function todayISOsafe() { return (typeof todayISO === 'function') ? todayISO() : new Date().toISOString().slice(0, 10); }
 
   /* ── L'historique du solde d'un compte qu'on relie (extension 0.6) ──
@@ -721,12 +847,13 @@
           var marque = x.histo ? ' · <em class="tvx-ok">✓ historique importé</em>'
             : ok && cb.jours ? ' · <em class="tvx-ok">✓ ' + cb.jours + ' jour' + (cb.jours > 1 ? 's' : '') + ' repris</em>' : '';
           h += '<div class="tvx-lie"><div><b>' + esc(typeof nomDe === 'function' ? nomDe(n) : n) + (estDemoMinotor(d.accounts[n]) && typeof jdDemoPil === 'function' ? jdDemoPil() : '') + '</b>'
-            + '<span>' + esc(x.nom) + ' · ' + envHTML(x.env) + marque + '</span>' + cblLigne(x) + soldeLigne(n, d) + '</div>'
+            + '<span>' + esc(x.nom) + ' · ' + envHTML(x.env) + marque + '</span>' + cblLigne(x) + repLigne(x) + autoLigne(x) + soldeLigne(n, d) + '</div>'
             + '<button type="button" class="settings-btn tvx-x" onclick="tvxDelier(\'' + esc(n).replace(/'/g, "\\'") + '\')">Délier</button></div>';
           // L'étape guidée : tant que le relevé n'est pas importé, les trois clics à faire dans Tradovate — pour tout
           // l'historique, ou, quand le solde l'a déjà donné jour par jour, pour le détail de chaque trade.
           if (!x.histo) {
             h += '<div class="tvx-guide"><div class="tvx-guide-t">' + (ok && cb.jours ? 'Le détail de chaque trade (facultatif)' : 'Récupérer tout l’historique de ce compte') + '</div>'
+              + '<div class="tvx-guide-f tvx-guide-a">L’extension ouvre ce relevé toute seule dans Tradovate quand ce compte y est affiché et que tu n’as aucune position. Tu peux aussi le faire toi-même :</div>'
               + '<ol class="tvx-guide-l">'
               + '<li>Dans <b>Tradovate</b>, ouvre <b>Rapports</b> (onglet <b>Performance</b>) sur le compte <b>' + esc(x.nom) + '</b>.</li>'
               + '<li>Dans <b>Date</b>, choisis <b>Plage personnalisée</b> depuis l’ouverture du compte (ou <b>Semaine dernière</b>, <b>Ce mois</b>…).</li>'
@@ -781,6 +908,26 @@
       o[k[0]] = { s: Number(x.s) || 0, n: Number(x.n) || 0, de: /^\d{4}-\d{2}-\d{2}$/.test(String(x.de)) ? x.de : '', a: /^\d{4}-\d{2}-\d{2}$/.test(String(x.a)) ? x.a : '' };
     });
     return o;
+  }
+  // La reprise du solde (repriseSolde), tant que le relevé n'est pas arrivé.
+  function repLigne(x) {
+    var r = x.rep; if (!r || x.histo) return '';
+    if (r.d) return '<span class="tvx-cbl">Reprise du solde Tradovate : ' + (r.v > 0 ? '+' : '') + tvxUsd(r.v) + ' au ' + esc(jourCourt(r.d)) + ', en attendant le détail de ton relevé.</span>';
+    if (r.non) return '<span class="tvx-cbl">Ton solde Tradovate est ' + tvxUsd(-r.v) + ' sous celui de Minotor : un payout pas encore enregistré ? Le relevé tranchera.</span>';
+    return '';
+  }
+  // Le relevé que l'extension ouvre seule (releve.js, 0.9) : où elle en est pour ce compte.
+  var AUTO_ETAPES = { fenetre: 'la fenêtre des rapports', date: 'la période', aller: 'le bouton Aller', reponse: 'la réponse du relevé', perf: 'l’onglet Performance' };
+  function autoLigne(x) {
+    if (x.histo && !x.hsr) return '';
+    var a = TVX.auto && TVX.auto[x.env + '|' + x.id];
+    if (!TVX.ext) return '';
+    if (!a) return '<span class="tvx-cbl">L’extension ouvrira son relevé toute seule dès que ce compte sera affiché dans Tradovate, sans position ouverte.</span>';
+    var h = a.at ? new Date(a.at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '';
+    if (a.etat === 'ok') return '<span class="tvx-cbl">Relevé ouvert tout seul dans Tradovate' + (h ? ' à ' + h : '') + ' : tes séances arrivent.</span>';
+    if (a.etat === 'bouton') return '<span class="tvx-cbl">L’extension ne trouve pas le bouton Rapports de Tradovate : ouvre-le une fois toi-même, elle retiendra le chemin.</span>';
+    if (a.etat === 'compte') return '<span class="tvx-cbl">Le relevé ouvert montrait un autre compte : affiche ce compte dans Tradovate (en haut, « Compte »).</span>';
+    return '<span class="tvx-cbl">L’extension n’a pas pu lire ton relevé (' + esc(AUTO_ETAPES[a.etat] || a.etat || '?') + ') : ouvre-le une fois toi-même, comme ci-dessous.</span>';
   }
   function jourCourt(iso) { var t = new Date(String(iso).slice(0, 10) + 'T12:00:00'); return isNaN(t) ? iso : t.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }); }
   /* Le gain que Tradovate donne, face à celui de Minotor (séances − payouts) : l'écart se voit. Le gain, pas le solde : chez

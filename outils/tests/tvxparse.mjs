@@ -202,5 +202,9 @@ t('tableauPerf : deux lignes identiques (un ordre scindé) restent deux trades, 
 t('tableauPerf : les prix, les heures et le P&L tels quels', cv[3] === '"MNQZ6","1","27100.00","27082.50","$(35.00)","11/06/2026 15:34:28","11/06/2026 15:35:13","v3","w3"');
 t('tableauPerf : sans tableau des trades → rien', P.tableauPerf([['Gross P/L', '$1']]) === '' && P.tableauPerf(null) === '');
 
+// ── 0.9 : le bloc ALL TRADES du relevé (les frais réels) ──
+eq('resumePerf : frais, contrats, brut, net', P.resumePerf([['ALL TRADES'], ['Gross P/L', '$1,027.00'], ['# of Trades', '47'], ['# of Contracts', '148'], ['Trade Fees & Comm.', '$(94.72)'], ['Total P/L', '$932.28'], ['Total Loss', '$(550.50)']]), { brut: 1027, contrats: 148, frais: 94.72, net: 932.28 });
+t('resumePerf : sans la ligne des frais → null', P.resumePerf([['Gross P/L', '$1']]) === null);
+
 console.log((ko ? '✗' : '✓') + ' parse.js : ' + ok + ' passent, ' + ko + ' échouent');
 process.exit(ko ? 1 : 0);
