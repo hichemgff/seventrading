@@ -170,7 +170,41 @@ var PS_OBJ={
   'q-balance':{t:'citation',nom:'La balance ne ment jamais.',r:'commun'},
   'q-ariane':{t:'citation',nom:'Mon fil, c’est mon plan.',r:'peucommun'},
   'q-cycles':{t:'citation',nom:'Tout cycle revient : je l’attends.',r:'rare'},
-  'q-oracle':{t:'citation',nom:'L’Oracle parle, le marché tranche.',r:'epique'}
+  'q-oracle':{t:'citation',nom:'L’Oracle parle, le marché tranche.',r:'epique'},
+  /* Les objets du trading (vague 4, 8 novembre 2026 : « ajoute encore des éléments trading ») — six cadres, six avatars, six
+     ambiances, six titres, six citations, sur les six raretés ; ni de départ ni de la piste : les coffres, la Néo-Agora (jamais un
+     Primordial) et le marché, aux prix de leur rareté. Les citations sont des proverbes de marché, sans nom (« Le marché peut rester
+     irrationnel… », souvent prêté à Keynes, n'a pas de source sûre : il reste un proverbe). */
+  'c-ticker':{t:'cadre',nom:'Ruban du téléscripteur',r:'commun'},
+  'c-corbeille':{t:'cadre',nom:'Corbeille de Brongniart',r:'peucommun'},
+  'c-chandeliers':{t:'cadre',nom:'Chandeliers gravés',r:'rare'},
+  'c-carnet':{t:'cadre',nom:'Carnet d’ordres d’Hermès',r:'epique'},
+  'c-cloche':{t:'cadre',nom:'Cloche de Wall Street',r:'legendaire'},
+  'c-hausse':{t:'cadre',nom:'Hausse et baisse de l’Olympe',r:'mythique'},
+  'a-cloche':{t:'avatar',nom:'Cloche de l’ouverture',r:'commun'},
+  'a-colonnes':{t:'avatar',nom:'Colonnes de la Bourse',r:'peucommun'},
+  'a-chandeliers':{t:'avatar',nom:'Chandeliers d’Hermès',r:'rare'},
+  'a-ours':{t:'avatar',nom:'L’Ours de la baisse',r:'epique'},
+  'a-taureau-hausse':{t:'avatar',nom:'Le Taureau de la hausse',r:'legendaire'},
+  'a-taureau-ours':{t:'avatar',nom:'Le Taureau et l’Ours',r:'mythique'},
+  'm-londres':{t:'ambiance',nom:'Brume de Londres',r:'commun'},
+  'm-newyork':{t:'ambiance',nom:'Ouverture de New York',r:'peucommun'},
+  'm-asie':{t:'ambiance',nom:'Session de Séléné',r:'rare'},
+  'm-cloture':{t:'ambiance',nom:'Clôture d’Hespéros',r:'epique'},
+  'm-salle':{t:'ambiance',nom:'Salle des marchés orbitale',r:'legendaire'},
+  'm-ouranos':{t:'ambiance',nom:'Carnet d’Ouranos',r:'mythique'},
+  't-cloche':{t:'titre',nom:'Sonneur de la cloche',r:'commun'},
+  't-carnet':{t:'titre',nom:'Lecteur du carnet',r:'peucommun'},
+  't-spread':{t:'titre',nom:'Funambule du spread',r:'rare'},
+  't-asie':{t:'titre',nom:'Veilleur de la session d’Asie',r:'epique'},
+  't-volatilite':{t:'titre',nom:'Dompteur de la volatilité',r:'legendaire'},
+  't-krach':{t:'titre',nom:'Survivant des krachs',r:'mythique'},
+  'q-tendance':{t:'citation',nom:'La tendance est ton amie.',r:'commun'},
+  'q-rumeur':{t:'citation',nom:'Achète la rumeur, vends la nouvelle.',r:'peucommun'},
+  'q-pertes':{t:'citation',nom:'Coupe tes pertes, laisse courir tes gains.',r:'rare'},
+  'q-escalier':{t:'citation',nom:'Le marché monte par l’escalier et descend par l’ascenseur.',r:'epique'},
+  'q-solvable':{t:'citation',nom:'Le marché peut rester irrationnel plus longtemps que tu ne restes solvable.',r:'legendaire'},
+  'q-cloche':{t:'citation',nom:'Personne ne sonne la cloche au sommet.',r:'mythique'}
 };
 var PS_TYPE_NOM={cadre:'Cadre',banniere:'Bannière',titre:'Titre',citation:'Citation',cert:'Certificat',avatar:'Avatar',police:'Typographie',ambiance:'Ambiance'};
 // D'où vient un objet de la saison (la piste) ; les autres : les coffres et la Néo-Agora.
@@ -442,7 +476,15 @@ var PS_CAD={
   'c-minotaure':{m:'or2',e:'noir',o:'circuit',h:'cornes'},
   'c-olympe':{m:'or2',e:'noir',o:'grecque',h:'palmette',p:1},
   'c-ouroboros':{m:'or2',e:'noir',o:'ecailles',h:'tete'},
-  'c-adamant':{m:'adamant',o:'diamant',l:'or2'}
+  'c-adamant':{m:'adamant',o:'diamant',l:'or2'},
+  // le trading (vague 4) : le ruban du téléscripteur, la balustrade de la corbeille, des chandeliers, le carnet d'ordres, la cloche,
+  // la hausse et la baisse
+  'c-ticker':{m:'acier',o:'ticker'},
+  'c-corbeille':{m:'bronze',o:'corbeille'},
+  'c-chandeliers':{m:'argent',o:'chandeliers'},
+  'c-carnet':{m:'or',o:'carnet'},
+  'c-cloche':{m:'or2',o:'grecque',h:'cloche'},
+  'c-hausse':{m:'or2',e:'noir',o:'hausse',h:'cornes',p:1}
 };
 /* L'anneau d'un cadre, en SVG autonome (viewBox 100 × 100 ; il est posé en fond de la bordure, que la photo laisse voir) : la bande
    de métal de 41,2 à 49,7 ; l'ornement entre 43,6 et 47,8, dessiné une fois en haut puis tourné (des <use>, petits) ; les arêtes du
@@ -468,6 +510,8 @@ function psCadSVG(id){
     +tour(gid,n,'fill="none" stroke="rgba(22,13,4,'+(clair?.6:.82)+')" stroke-width="'+ep+'" stroke-linecap="round" stroke-linejoin="round"',dec)};
   var trace=function(gid,n,ep,coul,dec){return tour(gid,n,'fill="none" stroke="'+coul+'" stroke-width="'+ep+'" stroke-linecap="round" stroke-linejoin="round"',dec)};
   var plein=function(gid,n,coul,dec,extra){return tour(gid,n,'fill="'+coul+'"'+(extra||''),dec)};
+  // une suite de motifs différents, posés à tour de rôle (n en tout)
+  var serie=function(ids,n,att){var s='';for(var i=0;i<n;i++)s+='<use href="#'+ids[i%ids.length]+'" transform="rotate('+f(i*360/n)+' 50 50)"/>';return '<g '+att+'>'+s+'</g>'};
   var sym='';
   // la bande : le métal, puis l'émail entre les deux filets
   S+='<path fill-rule="evenodd" fill="#0a0806" d="'+anneau(41.6,37)+'"/><path fill-rule="evenodd" fill="url(#m)" d="'+anneau(49.7,41.2)+'"/>';
@@ -570,6 +614,31 @@ function psCadSVG(id){
     var n8=28;w=2*Math.PI*RM/n8;
     sym+='<path id="da1" d="M'+f(50-w/2)+' '+f(Y0)+'L50 '+f(YM)+'L'+f(50+w/2)+' '+f(Y0)+'Z"/><path id="da2" d="M'+f(50-w/2)+' '+f(Y1)+'L50 '+f(YM)+'L'+f(50+w/2)+' '+f(Y1)+'Z"/>';
     S+=plein('da1',n8,'rgba(230,238,248,.42)')+plein('da2',n8,'rgba(0,0,0,.38)')+cercle(B0,'stroke="url(#l)" stroke-width=".5"')+cercle(B1,'stroke="url(#l)" stroke-width=".5"')}
+  // le trading (vague 4)
+  else if(o==='ticker'){ // le ruban du téléscripteur : ses perforations sur les deux bords, les cotes qui défilent (des traits et des flèches gravés)
+    sym+='<circle id="tp" cx="50" cy="'+f(Y0+.55)+'" r=".34"/><circle id="tq" cx="50" cy="'+f(Y1-.55)+'" r=".34"/>'
+      +'<path id="tm" d="M49.15 '+f(YM+.85)+'L50 '+f(YM-.85)+'L50.85 '+f(YM+.85)+'Z"/><path id="tn" d="M49.15 '+f(YM-.85)+'L50 '+f(YM+.85)+'L50.85 '+f(YM-.85)+'Z"/>'
+      +'<path id="tl" d="M49.3 '+f(YM)+'H50.7"/>';
+    S+=plein('tp',72,'rgba(10,14,18,.7)')+plein('tq',72,'rgba(10,14,18,.7)',1)
+      +serie(['tm','tl','tl','tn','tl','tm','tm','tl'],40,'fill="rgba(10,14,18,.72)" stroke="rgba(10,14,18,.72)" stroke-width=".4"')}
+  else if(o==='corbeille'){ // la corbeille de la Bourse : sa balustrade, deux mains courantes et des balustres
+    var yb0=Y0+.55, yb1=Y1-.55, ym2=yb0+(yb1-yb0)*.62;
+    sym+='<path id="bl" d="M49.55 '+f(yb0)+'H50.45V'+f(yb0+.45)+'Q51.15 '+f(ym2)+' 50.45 '+f(yb1-.3)+'V'+f(yb1)+'H49.55V'+f(yb1-.3)+'Q48.85 '+f(ym2)+' 49.55 '+f(yb0+.45)+'Z"/>';
+    S+=cercle(B0-.35,'stroke="rgba(30,16,4,.75)" stroke-width=".6"')+cercle(B0-.8,'stroke="rgba(255,236,206,.4)" stroke-width=".35"')
+      +cercle(B1+.35,'stroke="rgba(30,16,4,.75)" stroke-width=".6"')+plein('bl',30,'url(#p)','',' stroke="rgba(30,16,4,.6)" stroke-width=".25"')}
+  else if(o==='chandeliers'){ // des chandeliers gravés : une mèche et un corps, creux quand ça monte, plein quand ça baisse — jamais une couleur
+    var KC=[[.08,.78,.22,.6,0],[.15,.94,.32,.76,1],[.04,.7,.16,.5,0],[0,.62,.08,.42,0]], idc=[];
+    KC.forEach(function(k,i){var yy=function(q){return f(Y0+.3+q*(H-.6))};
+      sym+='<g id="cd'+i+'"><path d="M50 '+yy(k[0])+'V'+yy(k[2])+'M50 '+yy(k[3])+'V'+yy(k[1])+'"/><rect x="49.45" y="'+yy(k[2])+'" width="1.1" height="'+f((k[3]-k[2])*(H-.6))+'"'+(k[4]?'':' fill="none"')+'/></g>';idc.push('cd'+i)});
+    S+=serie(idc,36,'fill="rgba(20,24,30,.8)" stroke="rgba(20,24,30,.8)" stroke-width=".32"')}
+  else if(o==='carnet'){ // le carnet d'ordres : des barres de profondeur gravées, longues près du prix, plus courtes au loin
+    var LG=[1,.82,.64,.5,.38,.28,.38,.5,.64,.82], idb=[];
+    LG.forEach(function(l,i){sym+='<path id="cb'+i+'" d="M50 '+f(Y1-.45)+'V'+f(Y1-.45-l*(H-.9))+'"/>';idb.push('cb'+i)});
+    S+=serie(idb,60,'fill="none" stroke="rgba(255,246,222,.45)" stroke-width=".4" transform="translate(.25 .25)"')
+      +serie(idb,60,'fill="none" stroke="rgba(22,13,4,.8)" stroke-width=".62" stroke-linecap="round"')}
+  else if(o==='hausse'){ // la hausse et la baisse : des chevrons d'or qui montent et qui descendent sur l'émail noir — jamais une couleur
+    sym+='<path id="hu" d="M48.9 '+f(YM+.85)+'L50 '+f(YM-.85)+'L51.1 '+f(YM+.85)+'"/><path id="hd" d="M48.9 '+f(YM-.85)+'L50 '+f(YM+.85)+'L51.1 '+f(YM-.85)+'"/>';
+    S+=serie(['hu','hu','hd','hu','hd','hd'],36,'fill="none" stroke="url(#mt)" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round"')}
   // des perles en plus (Primordial : la grecque d'or et ses perles), juste sous le bord
   if(D.p){sym+='<circle id="pp" cx="50" cy="'+f(Y0-1.05)+'" r=".5"/>';S+=plein('pp',64,'url(#mt)')}
   // les arêtes : le liseré extérieur (le métal du cadre ou son liseré), les filets sombres, l'arête claire, le liseré intérieur
@@ -586,6 +655,9 @@ function psCadSVG(id){
     +'<circle cx="52.3" cy="4.3" r=".55" fill="#120a03"/><path d="M54.3 5.6L56.4 5.2M54.3 5.6L56.2 6.3" stroke="#120a03" stroke-width=".35" stroke-linecap="round"/>';
   if(D.h==='ailes')S+='<g fill="url(#mt)" stroke="#2a1a04" stroke-width=".3"><path d="M49 5.2C47.2 3.4 44.2 2.6 41.8 3.2C43.4 3.8 44.2 4.4 44.6 5.2C43.4 5.1 42.4 5.3 41.6 5.9C43.6 6.4 46.6 6.4 49 5.2Z"/>'
     +'<path d="M51 5.2C52.8 3.4 55.8 2.6 58.2 3.2C56.6 3.8 55.8 4.4 55.4 5.2C56.6 5.1 57.6 5.3 58.4 5.9C56.4 6.4 53.4 6.4 51 5.2Z"/></g><circle cx="50" cy="5.2" r="1.05" fill="url(#mt)" stroke="#2a1a04" stroke-width=".3"/>';
+  // la cloche de Wall Street (vague 4), en haut
+  if(D.h==='cloche')S+='<path d="M46.4 7.9C46.6 5.6 47.4 3.3 50 3.3C52.6 3.3 53.4 5.6 53.6 7.9L54.6 8.6H45.4Z" fill="url(#mt)" stroke="#2a1a04" stroke-width=".4" stroke-linejoin="round"/>'
+    +'<path d="M48.9 3.4Q50 1.2 51.1 3.4" fill="none" stroke="url(#mt)" stroke-width=".7"/><circle cx="50" cy="9.2" r=".75" fill="url(#mt)" stroke="#2a1a04" stroke-width=".3"/>';
   return PS_CAD_SVG[id]='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs>'+defs+sym+'</defs>'+S+'</svg>';
 }
 function psCadUrl(id){var s=psCadSVG(id);return s?psSvgUri(s):''}
@@ -596,6 +668,38 @@ PS_AV['a-chouette']={art:'cos-a-chouette'};PS_AV['a-aigle']={art:'cos-a-aigle'};
 PS_AV['a-zeus']={art:'cos-a-zeus'};PS_AV['a-athena']={art:'cos-a-athena'};PS_AV['a-nike']={art:'cos-a-nike'};
 PS_AV['a-alexandre']={art:'cos-a-alexandre'};PS_AV['a-meduse']={art:'cos-a-meduse'};PS_AV['a-athena-or']={art:'cos-a-athena-or'};
 PS_AV['a-demetrios']={art:'cos-a-demetrios'};PS_AV['a-cresus']={art:'cos-a-cresus'};PS_AV['a-minotaure']={art:'cos-a-minotaure'};
+/* Les avatars du trading (vague 4) : des médailles guillochées comme les douze d'avant, leur symbole frappé en or — la cloche de
+   l'ouverture et les colonnes de la Bourse (des symboles de la page), et des glyphes dessinés ici sur la même grille de 56 : des
+   chandeliers (creux quand ça monte, plein quand ça baisse), l'ours, le taureau, le taureau et l'ours face à face. d : l'or (fr : sa
+   règle de remplissage), dk : les détails sombres frappés dedans (les yeux, les naseaux), dl : des traits sombres. */
+function psGlE(cx,cy,rx,ry){var k=.5523,f=function(n){return +(+n).toFixed(2)};
+  return 'M'+f(cx-rx)+' '+f(cy)+'C'+f(cx-rx)+' '+f(cy-ry*k)+' '+f(cx-rx*k)+' '+f(cy-ry)+' '+f(cx)+' '+f(cy-ry)+'C'+f(cx+rx*k)+' '+f(cy-ry)+' '+f(cx+rx)+' '+f(cy-ry*k)+' '+f(cx+rx)+' '+f(cy)
+    +'C'+f(cx+rx)+' '+f(cy+ry*k)+' '+f(cx+rx*k)+' '+f(cy+ry)+' '+f(cx)+' '+f(cy+ry)+'C'+f(cx-rx*k)+' '+f(cy+ry)+' '+f(cx-rx)+' '+f(cy+ry*k)+' '+f(cx-rx)+' '+f(cy)+'Z'}
+function psGlR(x0,y0,x1,y1){return 'M'+x0+' '+y0+'L'+x1+' '+y0+'L'+x1+' '+y1+'L'+x0+' '+y1+'Z'}
+// un tracé (M, L, C, Z seulement) réduit et déplacé : chaque paire de nombres (x, y) → (x s + tx, y s + ty)
+function psGlT(d,s,tx,ty){var i=0;return d.replace(/-?\d*\.?\d+/g,function(n){var v=+n, r=(i++%2)?v*s+ty:v*s+tx;return String(+r.toFixed(2))})}
+var PS_GL_TAUREAU={
+  d:'M20 15C14 15 8 12 7 5C10 9 15 11.5 21 11.5Z'+'M35 11.5C41 11.5 46 9 49 5C48 12 42 15 36 15Z'
+    +'M19 21C16 22 12 22 9 21C11 18 15 17 19 18Z'+'M37 18C41 17 45 18 47 21C44 22 40 22 37 21Z'
+    +'M20 12C24 10.5 32 10.5 36 12C38.5 13.5 39 17 38 21C37 27 35.5 33 34 37L22 37C20.5 33 19 27 18 21C17 17 17.5 13.5 20 12Z'
+    +psGlE(28,41,8.5,6),
+  dk:psGlE(23.2,23,1.8,1.4)+psGlE(32.8,23,1.8,1.4)+psGlE(24.8,41.4,1.7,2.1)+psGlE(31.2,41.4,1.7,2.1)
+};
+var PS_GL_OURS={
+  d:psGlE(16.5,12.5,6.6,6.4)+psGlE(39.5,12.5,6.6,6.4)+psGlE(28,29,17,16),
+  dk:psGlE(16.5,12.8,3.1,3)+psGlE(39.5,12.8,3.1,3)+psGlE(21.5,26,1.7,1.9)+psGlE(34.5,26,1.7,1.9)+'M24.4 33.2C25.8 32.2 30.2 32.2 31.6 33.2C31.4 35.4 29.6 37 28 37C26.4 37 24.6 35.4 24.4 33.2Z',
+  dl:'M28 37L28 39.6M24.8 40.4C26.2 41.6 29.8 41.6 31.2 40.4M20.6 36.6C21.8 31.4 34.2 31.4 35.4 36.6'
+};
+var PS_GL_CHAND=psGlR(15.2,10,16.8,18)+psGlR(11.5,18,20.5,34)+psGlR(13.6,20.1,18.4,31.9)+psGlR(15.2,34,16.8,44)
+  +psGlR(27.2,14,28.8,22)+psGlR(23.5,22,32.5,40)+psGlR(27.2,40,28.8,48)
+  +psGlR(39.2,5,40.8,12)+psGlR(35.5,12,44.5,28)+psGlR(37.6,14.1,42.4,25.9)+psGlR(39.2,28,40.8,36);
+PS_AV['a-cloche']={g:'bell_fill'};
+PS_AV['a-colonnes']={g:'building_columns'};
+PS_AV['a-chandeliers']={d:PS_GL_CHAND,fr:'evenodd'};
+PS_AV['a-ours']={d:PS_GL_OURS.d,dk:PS_GL_OURS.dk,dl:PS_GL_OURS.dl};
+PS_AV['a-taureau-hausse']={d:PS_GL_TAUREAU.d,dk:PS_GL_TAUREAU.dk};
+// le taureau et l'ours face à face, chacun aux deux tiers ; sur la grille d'or des Primordiaux
+PS_AV['a-taureau-ours']={grille:1,d:psGlT(PS_GL_TAUREAU.d,.6,-.6,11)+psGlT(PS_GL_OURS.d,.6,22.4,10.6),dk:psGlT(PS_GL_TAUREAU.dk,.6,-.6,11)+psGlT(PS_GL_OURS.dk,.6,22.4,10.6),dl:psGlT(PS_GL_OURS.dl,.6,22.4,10.6)};
 /* Les bannières (refaites le 8 novembre 2026 : « Les bannières sont dégueulasses, faut faire beaucoup mieux ») : une scène plein cadre
    (art : un tableau, une gravure, une photographie du domaine public, cadrés de l'intérieur — jamais le bord d'un objet), ou un décor
    gravé (deco : les bougies de Delphes) ; fx, fy : le point focal, gardé en vue quand la bannière est rognée (la bande du profil, le
@@ -762,8 +866,10 @@ function psAvGlyphe(id){
   psCosDefs();
   if(A.art){var e=typeof PSA_R!=='undefined'&&PSA_R['cos:'+id]?PSA_R['cos:'+id]:null, f=e?e[0]:A.art;
     return '<img class="ps-avt-i" src="'+psCosUrl(f,true)+'" srcset="'+psCosUrl(f,true)+' 112w, '+psCosUrl(f)+' 320w" sizes="(min-width:1px) 56px" alt="" loading="lazy" decoding="async" draggable="false">'}
+  var gd=A.d||(typeof JD_SF!=='undefined'&&JD_SF[A.g]), fr=A.fr?' fill-rule="'+A.fr+'"':'';
   var g=A.g==='sceau'?'<image href="'+psSceauHref()+'" x="20" y="20" width="60" height="60"/>'
-    :(typeof JD_SF!=='undefined'&&JD_SF[A.g]?'<g transform="translate(23 23) scale(.964)"><path d="'+JD_SF[A.g]+'" fill="rgba(0,0,0,.7)" transform="translate(.9 .9)"/><path d="'+JD_SF[A.g]+'" fill="url(#ps-cos-or)"/></g>':'');
+    :(gd?'<g transform="translate(23 23) scale(.964)"><path d="'+gd+'" fill="rgba(0,0,0,.7)" transform="translate(.9 .9)"'+fr+'/><path d="'+gd+'" fill="url(#ps-cos-or)"'+fr+'/>'
+      +(A.dk?'<path d="'+A.dk+'" fill="#0b0805"/>':'')+(A.dl?'<path d="'+A.dl+'" fill="none" stroke="#0b0805" stroke-width="1.4" stroke-linecap="round"/>':'')+'</g>':'');
   return '<svg class="ps-avt-m" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="50" fill="url(#ps-cos-onyx)"/>'
     +'<use href="#ps-cos-guil" width="100" height="100" opacity="'+(A.grille?.35:.6)+'"/>'+(A.grille?'<use href="#ps-cos-grille" width="100" height="100"/>':'')
     +'<use href="#ps-cos-grain" width="100" height="100"/>'+g+'</svg>';
@@ -933,14 +1039,14 @@ function psTcGravSVG(r){
    en or sur l'émail, au milieu du haut). seul : un SVG autonome (l'image de la carte), sinon les dégradés de #ps-cos-defs. */
 function psTcGemSVG(r,seul){
   var gm=seul?'m':'ps-cos-m-'+(PS_TC_MET[r]||'fer'), gp=seul?'p':'ps-cos-gem-'+r;
-  return '<svg'+(seul?' xmlns="http://www.w3.org/2000/svg"':'')+' viewBox="0 0 34 15">'+(seul?'<defs>'+psTcGemDefs(r,'m','p')+'</defs>':'')
+  return '<svg class="ps-tc-gs"'+(seul?' xmlns="http://www.w3.org/2000/svg"':'')+' viewBox="0 0 34 15">'+(seul?'<defs>'+psTcGemDefs(r,'m','p')+'</defs>':'')
     +'<path d="M3 15C3 8 7.5 2 17 2S31 8 31 15Z" fill="'+(r===6?'#0b0805':'url(#'+gm+')')+'" stroke="'+(r===6?'url(#'+gm+')':'rgba(0,0,0,.55)')+'" stroke-width=".7"/>'
     +'<ellipse cx="17" cy="9.4" rx="6.6" ry="4.1" fill="#050403"/><ellipse cx="17" cy="9.4" rx="5.7" ry="3.4" fill="url(#'+gp+')"/><ellipse cx="17" cy="9.4" rx="6.6" ry="4.1" fill="none" stroke="url(#'+gm+')" stroke-width=".6"/></svg>';
 }
 function psTcPalSVG(seul){
   var p='';[-58,-34,-12,12,34,58].forEach(function(t){var rd=t*Math.PI/180;p+='<path d="M17 12Q'+(17+Math.sin(rd)*5).toFixed(1)+' 8.4 '+(17+Math.sin(rd)*8.6).toFixed(1)+' '+(4.4+Math.abs(t)/34).toFixed(1)+'"/>'});
   var gm=seul?'m':'ps-cos-m-or2';
-  return '<svg'+(seul?' xmlns="http://www.w3.org/2000/svg"':'')+' viewBox="0 0 34 15">'+(seul?'<defs>'+psTcGemDefs(6,'m','p')+'</defs>':'')
+  return '<svg class="ps-tc-gs"'+(seul?' xmlns="http://www.w3.org/2000/svg"':'')+' viewBox="0 0 34 15">'+(seul?'<defs>'+psTcGemDefs(6,'m','p')+'</defs>':'')
     +'<path d="M3 0C3 7 7.5 13 17 13S31 7 31 0Z" fill="#0b0805" stroke="url(#'+gm+')" stroke-width=".7"/><g fill="none" stroke="#e6c97c" stroke-width=".8" stroke-linecap="round">'+p+'</g><circle cx="17" cy="11.6" r="1" fill="#e6c97c"/></svg>';
 }
 // les dégradés d'un cabochon : le métal de la rareté (im), la pierre (ip : sa couleur, un point de lumière en haut à gauche)
@@ -1173,10 +1279,13 @@ function psCvAvatar(x,A,cx,cy,R,bull){
   if(A.grille){x.globalAlpha=.5;x.lineWidth=R*.01;for(var k=-4;k<=4;k++){x.beginPath();x.moveTo(cx+k*R/5,cy-R);x.lineTo(cx+k*R/5,cy+R);x.moveTo(cx-R,cy+k*R/5);x.lineTo(cx+R,cy+k*R/5);x.stroke()}}
   x.restore();
   if(A.g==='sceau'){if(bull){var s=R*1.2;x.drawImage(bull,cx-s/2,cy-s/2,s,s)}return}
-  var d=typeof JD_SF!=='undefined'&&JD_SF[A.g];if(!d||typeof Path2D!=='function')return;
-  var tt=R*1.12;x.save();x.translate(cx-tt/2,cy-tt/2);x.scale(tt/56,tt/56);var P=new Path2D(d);
-  x.save();x.translate(.9,.9);x.fillStyle='rgba(0,0,0,.7)';x.fill(P);x.restore();
-  var go=x.createLinearGradient(0,0,56,56);PS_METAL.or2.forEach(function(z){go.addColorStop(z[0],z[1])});x.fillStyle=go;x.fill(P);x.restore();
+  var d=A.d||(typeof JD_SF!=='undefined'&&JD_SF[A.g]);if(!d||typeof Path2D!=='function')return;
+  var tt=R*1.12, fr=A.fr||'nonzero';x.save();x.translate(cx-tt/2,cy-tt/2);x.scale(tt/56,tt/56);var P=new Path2D(d);
+  x.save();x.translate(.9,.9);x.fillStyle='rgba(0,0,0,.7)';x.fill(P,fr);x.restore();
+  var go=x.createLinearGradient(0,0,56,56);PS_METAL.or2.forEach(function(z){go.addColorStop(z[0],z[1])});x.fillStyle=go;x.fill(P,fr);
+  if(A.dk){x.fillStyle='#0b0805';x.fill(new Path2D(A.dk))}
+  if(A.dl){x.strokeStyle='#0b0805';x.lineWidth=1.4;x.lineCap='round';x.stroke(new Path2D(A.dl))}
+  x.restore();
 }
 function psCvRR(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
 function psCvEmbleme(x,cx,cy,r,L,n){

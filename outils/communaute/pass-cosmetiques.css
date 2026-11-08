@@ -10,6 +10,12 @@
    cadres dans pass.css. Rien ne bouge ni ne brille : aucun reflet, aucune animation sur une œuvre.
    ══════════════════════════════════════════════════════════════════════ */
 
+/* ═══ AUCUN TRAIT HÉRITÉ (vague 4) ═══
+   .cmx svg (socle.css : la Communauté en plein écran, la vue du téléphone) donne à tout SVG un trait de la couleur du texte, hérité par
+   ce qui n'en dit pas : un liseré blanc autour du grènetis et du symbole des médailles, de la pièce des Mint’or (la capture de
+   l'utilisateur) et du cabochon de la carte. Ces dessins n'en veulent pas. */
+html svg:is(.ps-avt-m,.ps-dr-ic,.ps-tc-gs){stroke:none;stroke-width:1px;fill:none}
+
 /* ═══ LES AVATARS : la pièce ou la médaille remplit la photo ═══ */
 .ps-avt>.ps-avt-i,.ps-avt>.ps-avt-m{flex:0 0 auto;display:block;width:100%!important;height:100%!important;border-radius:50%;object-fit:cover}
 .ps-avt-a,.ps-avt-d{color-scheme:dark}
