@@ -3610,26 +3610,6 @@
    "fy": 40
   },
   {
-   "id": "eris",
-   "source": "commons",
-   "fichier": "Eris Antikensammlung Berlin F1775.jpg",
-   "musee": "Antikensammlung de Berlin (domaine public)",
-   "court": "Antikensammlung, Berlin",
-   "numero": "F 1775",
-   "date_fr": "575–525 av. J.-C.",
-   "crop": [
-    0.06,
-    0.02,
-    0.94,
-    0.98
-   ],
-   "fond": "non",
-   "vig": 0.35,
-   "titre": "Coupe attique à figures noires : Éris, la Discorde, ailée, son nom inscrit",
-   "fx": 50,
-   "fy": 28
-  },
-  {
    "id": "themis",
    "source": "commons",
    "fichier": "Themis Aigeus Antikensammlung Berlin F2538.jpg",

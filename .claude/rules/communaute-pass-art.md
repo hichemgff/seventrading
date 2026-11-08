@@ -222,3 +222,7 @@ natif, aucun title, rien qui déborde, aucune image refusée, aucune erreur.
 - La carte qui se retourne quand on la gagne (`.ps-rv-face`, 232 × 322) : l'œuvre à 120 px de large (108 au téléphone), le nom gravé.
 - `passpro.mjs` remplace `psArtHTML` le temps d'un contrôle puis la remet (elle existe) ; le Cyclope du NFP : le médaillon sans
   l'œuvre, sa fresque avec. `pass.mjs` lit la bannière d'un profil dans `.sph-ban` (Communauté « dans une autre sphère »).
+
+**Éris retirée à la fusion (8 novembre 2026)** : Commons donne `Eris Antikensammlung Berlin F1775.jpg` en domaine public, mais c'est une
+photo d'un vase (un objet en relief, dont la photo a ses propres droits) reprise du site du musée de Berlin — licence douteuse, donc la
+médaille reste. Une photo d'objet en trois dimensions n'est admise que si son auteur l'a lui-même versée en domaine public ou en CC0.
