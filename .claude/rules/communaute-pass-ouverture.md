@@ -19,8 +19,13 @@ ni le tirage (`psCoffreOuvrir`).
   de sortie maison (sRGB, tramage, FXAA) ; **le tampon multiéchantillonné reste retiré** (`var ms=false`) ; **le filet `ps3Noir`** (une
   image toute noire 0,9 s après le départ retire le canevas, `PS3.ko`) ; un seul rendu (`PS3.ren`), une scène par ouverture, jetée par
   `ps3Arreter`. Le bloom serre sa lueur (`bloomFactors` [1, 0,82, 0,52, 0,2, 0,05] : ses niveaux les plus larges voilaient l'écran de gris).
-- **Les quatre coffres** (`ps3Coffre`, `PS3_COF` : Hermès chêne, Ploutos noyer, Midas ébène, Minotaure obsidienne et cornes d'ivoire ;
-  sangles de cuir, rivets, métal martelé) et leurs pièces animées (`cof`, `piv`, `filet`, `fond`, `fuite`) ; la vitrine et les portraits.
+- **Les quatre coffres** (`ps3Coffre`, `PS3_COF`), **refaits le 8 novembre 2026** (« ce qui me dérange, c'est le design des boîtes » :
+  note `communaute-pass-art`, « Les coffres 3D ») — la malle de voyage d'Hermès, la mallette d'aluminium de Ploutos, la mallette noire que
+  l'or gagne de Midas, la caisse blindée du Minotaure — et leurs pièces animées (`cof`, `piv`, `filet`, `fond`, `fuite`, plus `yF` : la
+  hauteur de la fente, d'où partent la poussière de lumière et la sphère) ; leur encombrement reste celui des coffres de bois ; la vitrine
+  et les portraits. Rien de la chorégraphie, des phases, des durées, du doublon, de « Passer » ni du mouvement réduit ne change.
+- **Le tampon de profondeur passe à 24 bits** (`stencilBuffer:true` sur le rendu du post-traitement, 8 novembre 2026) : en 16 bits (le
+  défaut de three r128), des surfaces proches se battaient (le dessous d'un couvercle ouvert et sa doublure, les filets gravés).
 - **`PS3.tFixe = t`** rejoue la scène de 0 à t par pas de 1/60 s — et, depuis cette refonte, **cale aussi les animations CSS de la
   fenêtre** sur le même instant (`ps3CssCaler` : chaque animation de `#ps-ouv` mise en pause à t, « Passer » caché après le texte) : une
   capture à t montre la scène et la page au même moment. `S.rendu` = le dernier t dessiné (les captures l'attendent). Remis à `null`,
@@ -165,10 +170,18 @@ l'ordre), la sphère à 6,67, elle grossit à 7,20 (×14), la carte à 7,50, tou
 contrôle instable du compteur (« le compteur a défilé jusqu'au nouveau total », note `communaute-pass-6` : il échoue aussi sur le
 commit d'avant, cc1fadb, trois fois sur cinq — le compteur arrive 0,1 à 0,25 s après la lecture du test).
 
+**Avec les quatre nouveaux coffres** (8 novembre 2026, 1440 900 et 390 844) : `coffreouv` 167 sur 167 aux deux tailles (le minutage et
+les signes des phases inchangés), `pass` 297 et 296, `pass` sans la 3D 284 et 283, `passart` 67 (dont les quatre coffres), `passcles`
+68, `passpro` 61 et 64 (son contrôle instable du compteur est passé), `geoo` (320 × 599), `sfeed` sans erreur.
+
 **Le poids** : `index.html` +47 Ko (17 015 757 → 17 062 311 octets ; `pass-3d.js` de 64 à 104 Ko). Aucune image de plus (tout est dessiné
 au canevas ; les œuvres des stèles sont celles de `pass-art/`).
 
 ## À valider avec l'utilisateur
+
+- **Les nouveaux coffres dans la scène** (8 novembre 2026) : le noir et blanc où seul le métal brille (le bronze de la malle, l'or de
+  Midas), le puits qui s'allume quand le couvercle s'ouvre, le dessous sombre du couvercle derrière la sphère, le labyrinthe et l'écusson
+  du Minotaure qui s'allument en blanc puis à la couleur de la rareté.
 
 - Le socle : le labyrinthe classique en cercles concentriques (ses demi-tours devant le coffre) plutôt que le labyrinthe carré de la pièce
   de Cnossos ; la couronne de lumières ; la grecque de la tranche.

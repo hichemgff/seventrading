@@ -174,7 +174,20 @@ if(!process.env.JD_SANS3D){
       return {n:V&&V.n,cv:!!c,w:c&&c.width,cw:c&&c.clientWidth,ss:E&&E.ss,aa:E&&E.r.getContextAttributes().antialias,mat:E&&E.mat,log:!!PS3.logiciel}});
     ok(R.n>0&&R.cv,'la vitrine des coffres se dessine (le coffre d’Hermès)');
     ok(R.aa||(R.w>=R.cw*1.9),'la vitrine est nette : multiéchantillonnage, sinon dessinée au double et réduite ('+(R.aa?'MSAA':R.w+' px pour '+R.cw)+')');
-    ok(R.mat&&/bois/.test(R.mat)&&/cuir/.test(R.mat),'des matières réalistes : '+R.mat);
+    ok(R.mat&&/toile/.test(R.mat)&&/cuir/.test(R.mat)&&!/sans textures/.test(R.mat),'des matières réalistes : '+R.mat);
+    // les quatre coffres (8 novembre 2026 : la malle, la mallette d'aluminium, la mallette de Midas, la caisse blindée) : leurs matières
+    // dites, dessinées (des textures sur au moins trois matières), le studio des coffres sur chacune, les pièces que l'ouverture anime
+    R=await p.evaluate(()=>{const T=THREE, o={};
+      ['bronze','argent','or','minotaure'].forEach(t=>{const K=ps3Coffre(T,PS3_COF[t],new T.Color(1,1,1));let tx=0,env=0,std=0,tri=0;
+        K.cof.traverse(x=>{if(x.geometry){const n=x.geometry.index?x.geometry.index.count:x.geometry.attributes.position.count;tri+=n/3*(x.isInstancedMesh?x.count:1)}
+          const m=x.material;if(!m||!m.isMeshStandardMaterial)return;std++;if(m.map||m.bumpMap||m.roughnessMap)tx++;if(m.envMap)env++});
+        o[t]={mat:K.mat,tx,std,env,tri:Math.round(tri),pieces:!!(K.cof&&K.piv&&K.filet&&K.fond&&K.fuite&&K.piv.parent===K.cof)};
+        K.cof.traverse(x=>{if(x.geometry)x.geometry.dispose()})});
+      return o});
+    const ATT={bronze:[/toile monogramm/,/cuir/,/bronze/],argent:[/aluminium/,/chrome/,/autocollant/],or:[/laque/,/or martel/],minotaure:[/titane/,/blindage/,/obsidienne/]};
+    for(const t in ATT){const r=R[t];
+      ok(r&&r.pieces&&ATT[t].every(x=>x.test(r.mat))&&!/sans textures/.test(r.mat)&&r.tx>=3&&r.env===r.std&&r.tri<40000,
+        'le coffre '+t+' : '+(r&&r.mat)+' ('+(r&&r.tx)+' matières dessinées sur '+(r&&r.std)+', le studio sur '+(r&&r.env)+', '+(r&&r.tri)+' triangles, les pièces animées)')}
     await p.evaluate(()=>{const h=document.getElementById('ps-cofd-v');if(h)h.scrollIntoView({block:'center'})});await p.waitForTimeout(600);
     await shot('vitrine');
     await p.waitForFunction(()=>PS3.ko||PS3.pko||(!PS3.pf&&PS3_PORTRAITS.every(t=>PS3.portraits&&PS3.portraits[t]&&typeof PS3.portraits[t]==='object')),null,{timeout:300000,polling:1000}).catch(()=>{});
