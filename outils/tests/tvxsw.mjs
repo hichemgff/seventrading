@@ -189,6 +189,15 @@ async function run() {
   horloge += 11 * 864e5;                        // 11 jours plus tard
   await sw({ k: 'histo', env: 'demo', compte: 'APEX-123456-07', csv: CSV + ' encore' });
   t('un relevé de plus de 10 jours est élagué', !local.histo['demo|APEX-NON-RELIÉ'] && !!local.histo['demo|APEX-123456-07']);
+  // 0.8 : le relevé lu sur la vue « Aller » garde sa marque jusqu'à Minotor ; deux périodes au même début ne se confondent pas.
+  const CSVV = 'symbol,qty,buyPrice,sellPrice,pnl,boughtTimestamp,soldTimestamp,buyFillId,sellFillId\n"MNQZ6","1","27132.50","27145.50","$26.00","11/06/2026 15:32:33","11/06/2026 15:33:10","v1","w1"';
+  await sw({ k: 'histo', env: 'demo', compte: 'APEX-123456-07', csv: CSVV, vue: 1 });
+  r = await sw({ k: 'pull' });
+  const hv = r.histo.find(h => h.compte === 'APEX-123456-07');
+  t('0.8 : la vue « Aller » garde sa marque jusqu’à Minotor', hv && hv.vue === 1 && hv.csv === CSVV);
+  const emV = hv && hv.emp;
+  await sw({ k: 'histo', env: 'demo', compte: 'APEX-123456-07', csv: CSVV.slice(0, -10) + 'v9","w99"', vue: 1 });
+  t('… une autre période (même début, même longueur) a une autre empreinte', (await sw({ k: 'pull' })).histo.find(h => h.compte === 'APEX-123456-07').emp !== emV);
 
   // 12. 0.5 : LES SOLDES ET LES POSITIONS des comptes reliés (88 et 99 le sont).
   horloge += 5000;

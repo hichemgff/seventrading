@@ -11,7 +11,7 @@
  *   cbl, 0.6 : l'historique du solde d'un compte relié, {cle, s, liste, diag, cbh, src, emp} — cbh et src depuis la 0.7) */
 (function () {
   'use strict';
-  var VER = '0.7.0';
+  var VER = '0.8.0';
 
   function versPage(type, extra) {
     try { window.postMessage(Object.assign({ source: 'minotor-tvx-ext', type: type, ver: VER }, extra || {}), window.location.origin); } catch (e) {}
@@ -33,7 +33,7 @@
       if (sig !== comptesVus) { comptesVus = sig; versPage('comptes', { liste: liste }); }
     }
     if (r.lots) r.lots.forEach(function (lot) { versPage('lot', { lot: lot }); });
-    if (r.histo) r.histo.forEach(function (h) { versPage('histo', { env: h.env, compte: h.compte, csv: h.csv, emp: h.emp, cle: h.cle }); });
+    if (r.histo) r.histo.forEach(function (h) { versPage('histo', { env: h.env, compte: h.compte, csv: h.csv, emp: h.emp, cle: h.cle, vue: h.vue ? 1 : 0 }); });
     // L'historique du solde d'un compte relié (0.6) : redit à chaque tirage tant que Minotor ne l'a pas accusé.
     if (r.cbl) r.cbl.forEach(function (c) { versPage('cbl', { cle: c.cle, s: c.s, liste: c.liste, diag: c.diag, cbh: c.cbh, src: c.src, emp: c.emp }); });
     // Les soldes (un payout se lit dans le solde qui baisse sans trade) et les positions (l'horloge de la position) :

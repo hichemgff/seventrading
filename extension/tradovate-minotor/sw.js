@@ -176,12 +176,12 @@ function recevoirHisto(m) {
   var env = m.env; if (env !== 'demo' && env !== 'live') return;
   var compte = String(m.compte || ''), csv = String(m.csv || '');
   if (!csv) return;
-  var emp = csv.length + ':' + csv.slice(0, 80);
+  var emp = csv.length + ':' + csv.slice(0, 80) + ':' + csv.slice(-80);   // deux périodes du relevé ne se confondent pas
   var key = env + '|' + compte, cur = S.histo[key];
   sante[env] = { derniere: Date.now() };
   try { chrome.storage.session.set({ sante: sante }); } catch (e) {}
   if (cur && cur.emp === emp) return;        // le même relevé : rien à refaire
-  S.histo[key] = { csv: csv, at: Date.now(), emp: emp };
+  S.histo[key] = { csv: csv, at: Date.now(), emp: emp, vue: m.vue ? 1 : 0 };
   elaguerHisto();
   if (compteLie(env, compte)) S.maj = Date.now();   // l'onglet Minotor écoute ce changement
   sauver(['histo', 'histoAck', 'maj']);
@@ -193,15 +193,15 @@ function histoEnAttente() {
     var h = S.histo[key]; if (S.histoAck[key] === h.emp) return;
     var i = key.indexOf('|'), env = key.slice(0, i), nom = key.slice(i + 1);
     if (!compteLie(env, nom)) return;
-    out.push({ cle: key, env: env, compte: nom, csv: h.csv, emp: h.emp });
+    out.push({ cle: key, env: env, compte: nom, csv: h.csv, emp: h.emp, vue: h.vue ? 1 : 0 });
   });
   return out;
 }
 function accuserHisto(cle, emp) { if (cle && emp) { S.histoAck[cle] = emp; sauver(['histoAck']); } }
 
-// ── L'historique du solde d'un compte relié (0.6) ──
-// Le crochet l'a demandé à Tradovate (sa liste déjà réduite : heure, journée, genre, montant). On le garde pour Minotor,
-// seulement pour un compte relié ; un échec (s ≠ 200) aussi, avec son diagnostic : le pont ne redemande qu'après six heures.
+// ── L'historique du solde d'un compte relié (0.6, 0.7) ──
+// Le crochet de la 0.6 et de la 0.7 le demandait à Tradovate ; la 0.8 ne demande plus rien (Tradovate n'y donne que la séance
+// en cours). Gardé pour ce qu'un disque d'avant porte encore : Minotor le lit, l'accuse, et il part avec un compte délié.
 function empCbl(c) {
   var l = c.liste || [], h = 0, t = JSON.stringify([l, c.cbh || null, c.src || null]);
   for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0;

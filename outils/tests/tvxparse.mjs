@@ -189,5 +189,18 @@ eq('etendue : les paires par leur exécution d’achat', P.etendue('fillPair', {
 eq('etendue : une source refusée dit son code', P.etendue('cb', { s: 404, d: { errorText: 'x' } }, st7, 88), { s: 404, n: 0, de: '', a: '' });
 t('etendue : une source pas demandée → null', P.etendue('cb', undefined, st7, 88) === null);
 
+// ── 0.8 : le relevé vu par « Aller » (HTML) → le CSV que Minotor lit ──
+const VUE = [['ALL TRADES'], ['Gross P/L', '$1,027.00'], ['TRADES'],
+  ['SYMBOL', 'QTY', 'BUY PRICE', 'BUY TIME', 'DURATION', 'SELL TIME', 'SELL PRICE', 'P&L'],
+  ['MNQZ6', '1', '27132.50', '11/06/2026 15:32:33', '37sec', '11/06/2026 15:33:10', '27145.50', '$26.00'],
+  ['MNQZ6', '1', '27132.50', '11/06/2026 15:32:33', '37sec', '11/06/2026 15:33:10', '27145.50', '$26.00'],
+  ['MNQZ6', '1', '27100.00', '11/06/2026 15:34:28', '45sec', '11/06/2026 15:35:13', '27082.50', '$(35.00)'],
+  ['', '', '', '', '', '', '', '']];
+const cv = P.tableauPerf(VUE).split('\n');
+t('tableauPerf : l’en-tête que Minotor lit, une ligne par trade', cv[0] === 'symbol,qty,buyPrice,sellPrice,pnl,boughtTimestamp,soldTimestamp,buyFillId,sellFillId' && cv.length === 4);
+t('tableauPerf : deux lignes identiques (un ordre scindé) restent deux trades, chacune ses identifiants', /"v1","w1"$/.test(cv[1]) && /"v2","w2"$/.test(cv[2]) && cv[1].replace(/"v1","w1"$/, '') === cv[2].replace(/"v2","w2"$/, ''));
+t('tableauPerf : les prix, les heures et le P&L tels quels', cv[3] === '"MNQZ6","1","27100.00","27082.50","$(35.00)","11/06/2026 15:34:28","11/06/2026 15:35:13","v3","w3"');
+t('tableauPerf : sans tableau des trades → rien', P.tableauPerf([['Gross P/L', '$1']]) === '' && P.tableauPerf(null) === '');
+
 console.log((ko ? '✗' : '✓') + ' parse.js : ' + ok + ' passent, ' + ko + ' échouent');
 process.exit(ko ? 1 : 0);

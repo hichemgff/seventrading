@@ -21,7 +21,38 @@ Note déplacée de CLAUDE.md le 26 octobre 2026, telle quelle. Elle se charge se
 
 (Les sections « L'horloge de ta position », « Ta voix au moment du trade », « En direct dans la Communauté » et « À faire avant un lancement public » ont quitté la partie 1 le 8 novembre 2026, telles quelles, pour qu'elle reste sous 40 000 caractères.)
 
-### L'historique d'un compte, toutes les sources (extension 0.7, 8 novembre 2026)
+### Le relevé vu par « Aller », et plus aucune demande à Tradovate (extension 0.8, 8 novembre 2026)
+
+**Le verdict du vrai compte** (le live Take Profit Trader de l'utilisateur, avec la 0.7) : « Tradovate a donné : 0 exécution · 0
+trade · 0 ordre · 1 solde de jour (7 nov.) · 1 mouvement du solde » et la ligne `NewSession` à $0.00 — **sur la socket de trading,
+Tradovate ne donne que la séance en cours** ; les séances passées ne vivent que dans ses relevés (le serveur `rpt-*`, jeton requis).
+L'utilisateur a décrit le geste qui les montre : « il faut aller dans Rapports, ensuite choisir la date ou une plage personnalisée
+et cliquer sur Aller, et on a l'historique ». Et la 0.4.1 ne lisait que « Télécharger le CSV » : la vue « Aller » arrive en HTML.
+- **Extension 0.8.0 : de nouveau purement passive.** Toutes les demandes de la 0.6 et de la 0.7 sont retirées du crochet (plus de
+  `demander`, de socket gardée, d'ids `97…`) et du pont (plus de `demandes`) ; la promesse redit « n'envoie rien à Tradovate »
+  (`welcome.html`, `README.md`). `sw.js` garde le traitement de `cbl` pour ce qu'un disque d'avant porte encore ; l'élagage
+  qui garde un trade passé non rangé d'un compte relié reste.
+- **La vue « Aller » lue** (`publierHisto` de `hook.js`) : une réponse du relevé Performance sans `buyFillId` mais avec des
+  cellules de tableau passe par `lignesHtml` (`DOMParser`, qui n'exécute aucun script) puis `TVXParse.tableauPerf` : l'en-tête
+  « SYMBOL · QTY · BUY PRICE · BUY TIME · DURATION · SELL TIME · SELL PRICE · P&L » cherché parmi les lignes (`COLS_VUE`), une
+  ligne de CSV par trade (`symbol,qty,buyPrice,sellPrice,pnl,boughtTimestamp,soldTimestamp,buyFillId,sellFillId`, les
+  identifiants inventés `v<n>`/`w<n>` : deux lignes identiques, un ordre scindé, restent deux trades). Publié `histo` avec
+  `vue: 1` (pont, worker, relais : `vue` passe jusqu'à la page) ; l'empreinte du worker lit aussi la fin du relevé (deux
+  périodes au même début ne se confondent pas).
+- **Minotor** (`appliquerHisto`, `h.vue`) : ce relevé sans identifiants **ne remplit que les journées où le compte n'a encore
+  aucun trade** (le direct, un CSV, le relevé téléchargé gardent les leurs ; rouvrir la même vue ne double rien), ses trades
+  marqués `o:'h'` ; puis `tvAppliquer` comme d'habitude (séances, barème). Le panneau ne dit plus rien de l'historique du solde
+  sauf s'il a servi (des séances reprises) ; **l'étape guidée** suit le geste de l'utilisateur : Rapports (onglet Performance) sur
+  ce compte → Date : « Plage personnalisée » depuis l'ouverture (ou « Semaine dernière », « Ce mois »…) → **Aller** (ou
+  « Télécharger le CSV ») ; « Dès que le relevé s'affiche, Minotor range tout seul tes séances passées… ».
+- **Pas encore essayée sur le vrai relevé** : que la réponse de « Aller » porte bien le tableau des trades (la note du 18 octobre
+  dit qu'elle arrive en HTML) et le compte dans les paramètres de la requête.
+- Tests : `tvxparse.mjs` (`tableauPerf`), `tvxsw.mjs` (`vue`, l'empreinte), `tvsync.mjs` section 13 (la vue « Aller » : les
+  lignes identiques gardées, « $(35.00) », une journée déjà tradée laissée, rouvrir ne double rien ; le panneau et l'étape
+  guidée), `tvxe2e.mjs` (rien n'est envoyé à Tradovate, même après deux liaisons et un rechargement ; la vue « Aller » servie en
+  HTML avec un script qui ne s'exécute pas : trois trades du 28 octobre et leur séance).
+
+### L'historique d'un compte, toutes les sources (extension 0.7, 8 novembre 2026 — retirée par la 0.8)
 
 Suite de « L'historique d'un compte dès qu'on le relie » (partie 1). L'utilisateur, après la correction de `NewSession` :
 « l'historique n'arrive toujours pas ! » — sur son live Take Profit Trader, les mouvements du solde (`cashBalanceLog/deps`) ne

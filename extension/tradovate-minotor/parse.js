@@ -339,10 +339,43 @@
   }
   function isoDe(t) { var x = ms(t); return x == null ? '' : new Date(x).toISOString().slice(0, 10); }
 
+  /* 0.8 : le relevé « Performance » vu par « Aller » (Go) arrive en HTML, pas en CSV. Ses lignes de tableau (une liste de
+   * cellules par ligne, lues par le crochet) → le CSV que Minotor sait lire (tvLire) : symbole, quantité, prix, heures, P&L.
+   * L'en-tête est cherché parmi les lignes (« SYMBOL · QTY · BUY PRICE · BUY TIME · DURATION · SELL TIME · SELL PRICE ·
+   * P&L ») ; le relevé n'y donne pas les identifiants des exécutions : chaque ligne reçoit les siens (v<n>, w<n>), pour que
+   * deux lignes identiques (un ordre scindé) restent deux trades. '' si aucun tableau de trades n'est trouvé. */
+  function cleCol(s) { return String(s == null ? '' : s).trim().toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]/g, ''); }
+  var COLS_VUE = { symbol: ['symbol', 'contract'], qty: ['qty', 'quantity'], buyPrice: ['buyprice'], sellPrice: ['sellprice'],
+    pnl: ['pandl', 'pnl', 'pl'], boughtTimestamp: ['buytime', 'boughttimestamp', 'boughttime'], soldTimestamp: ['selltime', 'soldtimestamp', 'soldtime'] };
+  function tableauPerf(lignes) {
+    if (!Array.isArray(lignes)) return '';
+    var col = null, out = [], n = 0;
+    var q = function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
+    for (var i = 0; i < lignes.length; i++) {
+      var L = Array.isArray(lignes[i]) ? lignes[i] : [];
+      if (!col) {
+        var cles = L.map(cleCol), c = {}, ok = true;
+        Object.keys(COLS_VUE).forEach(function (k) {
+          var j = -1; COLS_VUE[k].some(function (a) { j = cles.indexOf(a); return j >= 0; });
+          if (j < 0) ok = false; c[k] = j;
+        });
+        if (ok) col = c;
+        continue;
+      }
+      var v = {}; Object.keys(col).forEach(function (k) { v[k] = L[col[k]] == null ? '' : String(L[col[k]]).trim(); });
+      if (!v.symbol || !/\d/.test(v.qty) || !/\d/.test(v.boughtTimestamp) || !/\d/.test(v.soldTimestamp)) continue;
+      n++;
+      out.push([v.symbol, v.qty, v.buyPrice, v.sellPrice, v.pnl, v.boughtTimestamp, v.soldTimestamp, 'v' + n, 'w' + n].map(q).join(','));
+    }
+    if (!out.length) return '';
+    return 'symbol,qty,buyPrice,sellPrice,pnl,boughtTimestamp,soldTimestamp,buyFillId,sellFillId\n' + out.join('\n');
+  }
+
   var API = {
     envDeUrl: envDeUrl, frames: frames, Store: Store, rows: rows,
     comptes: comptes, soldes: soldes, positions: positions, racine: racine, tdIso: tdIso, VPP: VPP,
-    journalSolde: journalSolde, diagSolde: diagSolde, reponses: reponses, soldesHisto: soldesHisto, etendue: etendue
+    journalSolde: journalSolde, diagSolde: diagSolde, reponses: reponses, soldesHisto: soldesHisto, etendue: etendue,
+    tableauPerf: tableauPerf
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   if (root) root.TVXParse = API;

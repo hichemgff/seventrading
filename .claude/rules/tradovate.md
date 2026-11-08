@@ -355,7 +355,8 @@ automatique » (il voyait le compte détecté, mais la carte restait vide sans l
     redemandé à Tradovate ;
   - rien de reconnu : le panneau montre les dernières lignes telles quelles (`cbl.ex` : genre, jour, montant), et des lignes sans
     montant lisible avec leurs champs (`diag.cles`).
-- **La suite, l'extension 0.7 (toutes les sources à la fois)** : partie 2, « L'historique d'un compte, toutes les sources ».
+- **La suite** : la 0.7 (toutes les sources) puis **la 0.8, qui ne demande plus rien** (Tradovate n'y donne que la séance en
+  cours) et lit le relevé vu par « Aller » : partie 2.
 - Tests : `tvxparse.mjs` (`journalSolde`, `diagSolde`, `reponses`), `tvxsw.mjs` (gardé, livré, accusé, délié, l'échec),
   `tvsync.mjs` sections 12 et 12 bis (1440 900, 390 844 ; le live TPT, la relecture), `tvxe2e.mjs` (la demande sur la socket, la
   réponse jusqu'aux séances et au payout).

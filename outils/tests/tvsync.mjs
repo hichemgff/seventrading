@@ -262,11 +262,11 @@ const panneauHist = async () => { await p.evaluate(() => openSettings()); await 
   const el = document.getElementById('tvx-pref'); if (!el) return {};
   const guides = [...el.querySelectorAll('.tvx-guide')].map(g => g.textContent);
   const lie = [...el.querySelectorAll('.tvx-lie')].find(l => /HIST-1/.test(l.textContent));
-  return { guide: guides.some(t => /HIST-1/.test(t) && /Rapports.*Performance/.test(t) && /Download CSV/.test(t)), importe: !!(lie && /✓ historique importé/.test(lie.textContent)) };
+  return { guide: guides.some(t => /HIST-1/.test(t) && /Rapports.*Performance/.test(t) && /Plage personnalisée/.test(t) && /Aller/.test(t) && /Télécharger le CSV/.test(t)), importe: !!(lie && /✓ historique importé/.test(lie.textContent)) };
 }); try { await p.evaluate(() => closeSettings()); } catch (e) {} await pause(150); return r; };
 // ── 11a. À la liaison, l'étape guidée (les trois clics) s'affiche pour ce compte ──
 let pg = await panneauHist();
-ok(pg.guide && !pg.importe, 'à la liaison, le panneau guide l’import : Rapports → Performance → Download CSV, pour HIST-1');
+ok(pg.guide && !pg.importe, 'à la liaison, le panneau guide l’import : Rapports → Performance → Plage personnalisée → Aller, pour HIST-1');
 // Un relevé pour un compte NON relié : rien, pas d'accusé (il attend dans l'extension).
 await ext('histo', { env: 'demo', compte: 'INCONNU-1', csv: CSVH, emp: 'eX', cle: 'demo|INCONNU-1' });
 await pause(300);
@@ -388,7 +388,7 @@ const pr = await (async () => { await p.evaluate(() => openSettings()); await pa
   const el = document.getElementById('tvx-pref'); const lie = el && [...el.querySelectorAll('.tvx-lie')].find(l => /EVAL-67/.test(l.textContent));
   const guide = el && [...el.querySelectorAll('.tvx-guide')].find(g => /EVAL-67/.test(g.textContent));
   return { lie: lie ? lie.textContent : '', guide: guide ? guide.textContent : '' }; }); try { await p.evaluate(() => closeSettings()); } catch (e) {} await pause(150); return r; })();
-ok(/n’a pas donné l’historique du solde \(code 404\)/.test(pr.lie) && /Récupérer tout l’historique de ce compte/.test(pr.guide), 'un refus de Tradovate : le panneau le dit, l’étape guidée reste');
+ok(!/historique du solde/.test(pr.lie) && /Récupérer tout l’historique de ce compte/.test(pr.guide), 'un refus de Tradovate (une 0.6) : rien d’inutile dans le panneau, l’étape guidée reste');
 ok((await pageMsgs()).some(m => m.type === 'cblAck' && m.cle === 'demo|67'), '… et il est accusé (redemandé par l’extension après six heures)');
 
 // ── 12 bis. Le compte live de Take Profit Trader (8 novembre 2026, le vrai compte de l'utilisateur) : une seule ligne,
@@ -425,7 +425,7 @@ ok(/Gain \+\$932\.28 · le même dans Minotor/.test(plv.t) && !plv.ecart && !/24
 await ext('cbl', { cle: 'live|2171512', s: 200, liste: [{ ts: Date.parse('2026-11-06T22:00:00Z'), t: 'Mystere', v: 12.5, fp: 0 }], diag: { n: 2, cles: ['amount', 'cashChangeType'], types: ['Mystere'] }, emp: 'tpt2' });
 await pause(500);
 plv = await panneauLV();
-ok(/Mystere le 6 novembre 2026 : \+\$12\.50/.test(plv.t), 'rien de reconnu : le panneau dit ce que Tradovate a donné (' + JSON.stringify((plv.t.match(/\(Mystere[^)]*\)/) || [''])[0]) + ')');
+ok(!/Mystere|Aucune journée/.test(plv.t) && (await p.evaluate(n => (getUserData().accounts[n].tvx.cbl.ex || [])[0], LV)).t === 'Mystere', 'rien de reconnu : gardé pour le diagnostic, rien d’inutile dans le panneau (0.8)');
 ok(!/Gain/.test(plv.t) && (await p.evaluate(n => getUserData().accounts[n].tvx.cbl.depart, LV)) === undefined, '… et sans rien de reconnu, pas de départ deviné ni de gain comparé');
 // La relecture : un historique lu par la version d'avant est redemandé à l'extension (sans rien redemander à Tradovate).
 await p.evaluate(n => { const x = getUserData().accounts[n].tvx; delete x.cbl.v; x.cbl.emp = 'vieux'; window.__page.length = 0; TVX.relu = {}; }, LV);
@@ -454,7 +454,7 @@ await pause(600);
 const lv2 = await p.evaluate(n => { const a = getUserData().accounts[n]; return { days: a.funded.days.map(d => [String(d.date).slice(0, 10), d.pl, d.tvs]), cbl: a.tvx.cbl }; }, LV2);
 ok(lv2.days.length === 1 && lv2.days[0][0] === '2026-11-06' && lv2.days[0][1] === 932.28 && lv2.days[0][2].c === 1 && lv2.cbl.par === 'soldes' && lv2.cbl.depart === 0, 'sans journée dans les mouvements, les soldes jour par jour donnent la séance du vendredi (+932,28 $)');
 plv = await panneauLV();
-ok(/1 séance reprise de tes soldes Tradovate jour par jour/.test(plv.t) && /Tradovate a donné : 0 exécution · trades : code 404 · 3 ordres \(6 nov\.\) · 2 soldes de jour \(6 nov\. → 9 nov\.\) · 1 mouvement du solde/.test(plv.t), 'le panneau dit ce que chaque source a donné : ' + JSON.stringify((plv.t.match(/Tradovate a donné[^.]*\.[^.]*\.[^.]*\./) || [''])[0].slice(0, 160)));
+ok(/1 séance reprise de tes soldes Tradovate jour par jour/.test(plv.t) && !/Tradovate a donné/.test(plv.t) && lv2.cbl.src && lv2.cbl.src.ordres.n === 3, 'le panneau dit la séance reprise ; ce que chaque source a donné reste gardé (diagnostic)');
 ok(/Gain \+\$932\.28 · le même dans Minotor/.test(plv.t), '… et le gain est le même des deux côtés');
 // Les trades passés sont arrivés par leurs exécutions : l'historique est marqué importé, l'étape guidée s'efface.
 await p.evaluate(n => { const a = getUserData().accounts[n]; delete a.tvx.histo; delete a.tvx.cbl; }, LV2);
@@ -462,7 +462,29 @@ await ext('cbl', { cle: 'live|2171512', s: 200, liste: [], diag: { n: 0 }, src: 
 await pause(500);
 const h4 = await p.evaluate(n => getUserData().accounts[n].tvx.histo, LV2);
 plv = await panneauLV();
-ok(!!h4 && /✓ historique importé/.test(plv.t) && /47 trades de ce compte repris de Tradovate/.test(plv.t), 'des trades passés arrivés par leurs exécutions : « ✓ historique importé » (' + JSON.stringify(plv.t.slice(0, 120)) + ')');
+ok(!!h4 && /✓ historique importé/.test(plv.t), 'des trades passés arrivés par leurs exécutions : « ✓ historique importé » (' + JSON.stringify(plv.t.slice(0, 120)) + ')');
+
+// ── 13. 0.8 : le relevé vu par « Aller » (le geste de l'utilisateur, 8 novembre 2026 : « aller dans Rapports, choisir la
+// date ou une plage personnalisée et cliquer sur Aller ») — sans identifiants d'exécution : il ne remplit que les journées vides. ──
+await p.evaluate(n => { const a = getUserData().accounts[n]; a.funded.days = []; delete a.tvx.histo; delete a.tvx.cbl;
+  a.funded.tv = { frais: 1.3, fraisJour: {}, trades: [{ id: '9-10', sym: 'MNQZ6', qty: 1, sens: 'L', ent: 27000, sor: 27010, brut: 20, date: '2026-11-05', t0: '15:31:00', t1: '15:33:00', sec: 120, o: 'x' }] }; }, LV);
+const VUE = ['symbol,qty,buyPrice,sellPrice,pnl,boughtTimestamp,soldTimestamp,buyFillId,sellFillId',
+  '"MNQZ6","1","27000.00","27050.00","$100.00","11/05/2026 16:00:00","11/05/2026 16:02:00","v1","w1"',
+  '"MNQZ6","1","27132.50","27145.50","$26.00","11/06/2026 15:32:33","11/06/2026 15:33:10","v2","w2"',
+  '"MNQZ6","1","27132.50","27145.50","$26.00","11/06/2026 15:32:33","11/06/2026 15:33:10","v3","w3"',
+  '"MNQZ6","1","27100.00","27082.50","$(35.00)","11/06/2026 15:34:28","11/06/2026 15:35:13","v4","w4"'].join('\n');
+await p.evaluate(() => { window.__page.length = 0; });
+await ext('histo', { env: 'live', compte: '2171512', csv: VUE, vue: 1, emp: 'vue1', cle: 'live|2171512' });
+await pause(700);
+const vu13 = await p.evaluate(n => { const a = getUserData().accounts[n]; return { tr: a.funded.tv.trades.map(t => [t.date, t.brut, t.o, t.id]), days: a.funded.days.map(d => [String(d.date).slice(0, 10), d.pl]), histo: a.tvx.histo }; }, LV);
+const t06 = vu13.tr.filter(t => t[0] === '2026-11-06');
+ok(t06.length === 3 && t06.filter(t => t[1] === 26).length === 2 && t06.some(t => t[1] === -35) && t06.every(t => t[2] === 'h'), 'la vue « Aller » range le vendredi : 3 trades, les deux identiques gardés, la perte lue « $(35.00) » (' + JSON.stringify(t06) + ')');
+ok(vu13.tr.filter(t => t[0] === '2026-11-05').length === 1, 'une journée qui a déjà ses trades (le direct) n’est pas touchée');
+ok(vu13.days.some(d => d[0] === '2026-11-06') && !!vu13.histo, 'la séance du vendredi est créée, l’historique marqué importé');
+ok((await pageMsgs()).some(m => m.type === 'histoAck' && m.emp === 'vue1'), 'le relevé est accusé');
+await ext('histo', { env: 'live', compte: '2171512', csv: VUE, vue: 1, emp: 'vue2', cle: 'live|2171512' });
+await pause(500);
+ok((await p.evaluate(n => getUserData().accounts[n].funded.tv.trades.length, LV)) === 4, 'le même relevé rouvert ne double rien');
 
 ok(errs.length === 0, 'aucune erreur de page' + (errs.length ? ' — ' + errs.slice(0, 3).join(' | ') : ''));
 await fin();

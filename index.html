@@ -154148,9 +154148,14 @@ function swuProfilMaj(){
     if (!C) return;                                     // pas de carnet : on réessaiera au prochain tirage
     var deja = {}; C.tv.trades.forEach(function (t) { deja[t.id] = t; });
     var sign = {}; C.tv.trades.forEach(function (t) { sign[tvxSign(t)] = t; });
+    // 0.8 : le relevé lu sur la vue « Aller » (h.vue) n'a pas les identifiants des exécutions ; il ne remplit que les journées
+    // où le compte n'a encore aucun trade (le direct, un CSV, le relevé téléchargé gardent les leurs), et deux lignes
+    // identiques (un ordre scindé) y restent deux trades.
+    var avecTrades = {}; if (h.vue) C.tv.trades.forEach(function (t) { avecTrades[t.date] = 1; });
     var neuf = [], conf = 0;
     trades.forEach(function (t) {
       if (x.depuis && t.date < x.depuis) return;        // un plancher éventuel (après un reset) reste respecté
+      if (h.vue) { if (!avecTrades[t.date]) { t.o = 'h'; neuf.push(t); } return; }
       // Le relevé vient de Tradovate lui-même (la réponse que l'extension a captée, pas un fichier retouché) :
       // ses trades sont marqués o:'h' ; un trade déjà là (même paire d'exécutions, ou importé autrement) n'est pas
       // doublé, mais devient vérifié s'il est identique.
@@ -154561,20 +154566,20 @@ function swuProfilMaj(){
           var marque = x.histo ? ' · <em class="tvx-ok">✓ historique importé</em>'
             : ok && cb.jours ? ' · <em class="tvx-ok">✓ ' + cb.jours + ' jour' + (cb.jours > 1 ? 's' : '') + ' repris</em>' : '';
           h += '<div class="tvx-lie"><div><b>' + esc(typeof nomDe === 'function' ? nomDe(n) : n) + (estDemoMinotor(d.accounts[n]) && typeof jdDemoPil === 'function' ? jdDemoPil() : '') + '</b>'
-            + '<span>' + esc(x.nom) + ' · ' + envHTML(x.env) + marque + '</span>' + cblLigne(x) + (x.cbl ? srcLigne(x.cbl.src) : '') + soldeLigne(n, d) + '</div>'
+            + '<span>' + esc(x.nom) + ' · ' + envHTML(x.env) + marque + '</span>' + cblLigne(x) + soldeLigne(n, d) + '</div>'
             + '<button type="button" class="settings-btn tvx-x" onclick="tvxDelier(\'' + esc(n).replace(/'/g, "\\'") + '\')">Délier</button></div>';
           // L'étape guidée : tant que le relevé n'est pas importé, les trois clics à faire dans Tradovate — pour tout
           // l'historique, ou, quand le solde l'a déjà donné jour par jour, pour le détail de chaque trade.
           if (!x.histo) {
             h += '<div class="tvx-guide"><div class="tvx-guide-t">' + (ok && cb.jours ? 'Le détail de chaque trade (facultatif)' : 'Récupérer tout l’historique de ce compte') + '</div>'
               + '<ol class="tvx-guide-l">'
-              + '<li>Dans <b>Tradovate</b>, ouvre <b>Rapports&nbsp;→&nbsp;Performance</b>.</li>'
-              + '<li>Choisis <b>' + esc(x.nom) + '</b> et la période depuis l’ouverture du compte.</li>'
-              + '<li>Clique sur <b>Download CSV</b>.</li>'
+              + '<li>Dans <b>Tradovate</b>, ouvre <b>Rapports</b> (onglet <b>Performance</b>) sur le compte <b>' + esc(x.nom) + '</b>.</li>'
+              + '<li>Dans <b>Date</b>, choisis <b>Plage personnalisée</b> depuis l’ouverture du compte (ou <b>Semaine dernière</b>, <b>Ce mois</b>…).</li>'
+              + '<li>Clique sur <b>Aller</b> (ou <b>Télécharger le CSV</b>).</li>'
               + '</ol>'
               + '<div class="tvx-guide-f">' + (ok && cb.jours
                 ? 'Minotor complète tes séances passées avec leurs trades (heures, prix, sens), sans doublon. Le P&amp;L de chaque jour, lui, est déjà là.'
-                : 'Minotor range tout seul tes trades passés sur la carte, sans doublon. À faire une fois par compte ; le direct, lui, arrive tout seul pendant que tu trades.') + '</div></div>';
+                : 'Dès que le relevé s’affiche, Minotor range tout seul tes séances passées sur la carte, sans doublon : Tradovate ne les donne que dans ses relevés. À faire une fois par compte, ton onglet Minotor ouvert ; le direct, lui, arrive tout seul pendant que tu trades.') + '</div></div>';
           }
         });
         h += '</div>';
@@ -154604,23 +154609,14 @@ function swuProfilMaj(){
      ce que Minotor a vu, pour qu'on sache quoi corriger). */
   function cblLigne(x) {
     var cb = x.cbl;
-    if (!cb) return x.histo ? '' : '<span class="tvx-cbl">L’historique de son solde arrive tout seul dès que ton onglet Tradovate est ouvert.</span>';
-    var tr = cb.src && cb.src.trades && cb.src.trades.s === 200 ? cb.src.trades.n : 0;
-    if (tr && !cb.n) return '<span class="tvx-cbl">' + tr + ' trade' + (tr > 1 ? 's' : '') + ' de ce compte repris de Tradovate, avec leurs heures et leurs prix.</span>';
-    if (cb.s !== 200 && !cb.n && !cb.jours) return x.histo ? '' : '<span class="tvx-cbl">Tradovate n’a pas donné l’historique du solde' + (cb.s ? ' (code ' + esc(String(cb.s)) + ')' : '') + ' : il reste le relevé Performance.</span>';
+    // 0.8 : l'extension ne demande plus rien à Tradovate (il n'y donne que la séance en cours) ; ce qu'une 0.6 ou une 0.7 a
+    // rapporté n'est dit que s'il a servi (des séances reprises).
+    if (!cb || !(cb.n || cb.jours)) return '';
     if (cb.n) return '<span class="tvx-cbl">' + cb.n + ' séance' + (cb.n > 1 ? 's' : '') + ' reprise' + (cb.n > 1 ? 's' : '') + (cb.par === 'soldes' ? ' de tes soldes Tradovate jour par jour' : ' de ton solde Tradovate') + (cb.de ? ', depuis le ' + esc(jourCourt(cb.de)) : '') + (cb.deja ? ' ; ' + cb.deja + ' déjà dans Minotor' : '') + '.</span>';
-    if (cb.jours) return '<span class="tvx-cbl">Ses journées passées étaient déjà dans Minotor.</span>';
-    var g = '';
-    if (cb.ex && cb.ex.length) g = ' (' + cb.ex.map(function (e) { return esc(e.t) + (e.d ? ' le ' + esc(jourCourt(e.d)) : '') + ' : ' + (e.v > 0 ? '+' : '') + tvxUsd(e.v); }).join(' ; ') + ')';
-    else if (cb.diag && cb.diag.n) {
-      g = ' (' + cb.diag.n + ' ligne' + (cb.diag.n > 1 ? 's' : '') + (cb.diag.types && cb.diag.types.length ? ' : ' + esc(cb.diag.types.join(', ')) : '');
-      if (cb.lus != null && cb.diag.n > cb.lus) g += ' — ' + (cb.diag.n - cb.lus) + ' sans montant lisible' + (cb.diag.cles && cb.diag.cles.length ? ', champs : ' + esc(cb.diag.cles.join(', ')) : '');
-      g += ')';
-    }
-    return '<span class="tvx-cbl">Aucune journée de trading passée dans l’historique de son solde' + g + '.</span>';
+    return '<span class="tvx-cbl">Ses journées passées étaient déjà dans Minotor.</span>';
   }
-  /* Ce que Tradovate a donné, source par source (0.7) : « 94 exécutions (6 nov.) · 2 soldes de jour · 1 mouvement du solde ».
-     Une source refusée dit son code. */
+  /* Ce que chaque source de Tradovate a donné (0.7 : le code, le nombre de lignes, la première et la dernière journée), gardé
+     avec l'historique du solde. */
   var SRC_NOMS = [['executions', 'exécution', 'exécutions'], ['trades', 'trade', 'trades'], ['ordres', 'ordre', 'ordres'],
     ['soldes', 'solde de jour', 'soldes de jour'], ['mouvements', 'mouvement du solde', 'mouvements du solde']];
   function srcPropre(src) {
@@ -154631,19 +154627,6 @@ function swuProfilMaj(){
     });
     return o;
   }
-  function srcLigne(src) {
-    if (!src) return '';
-    var p = [];
-    SRC_NOMS.forEach(function (k) {
-      var x = src[k[0]]; if (!x) return;
-      if (x.s !== 200) { p.push(k[2] + ' : code ' + esc(String(x.s || '?'))); return; }
-      var t = x.n + ' ' + (x.n > 1 ? k[2] : k[1]);
-      if (x.n && x.de) t += ' (' + esc(jourMini(x.de)) + (x.a && x.a !== x.de ? ' → ' + esc(jourMini(x.a)) : '') + ')';
-      p.push(t);
-    });
-    return p.length ? '<span class="tvx-cbl tvx-src">Tradovate a donné : ' + p.join(' · ') + '.</span>' : '';
-  }
-  function jourMini(iso) { var t = new Date(String(iso).slice(0, 10) + 'T12:00:00'); return isNaN(t) ? iso : t.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }); }
   function jourCourt(iso) { var t = new Date(String(iso).slice(0, 10) + 'T12:00:00'); return isNaN(t) ? iso : t.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }); }
   /* Le gain que Tradovate donne, face à celui de Minotor (séances − payouts) : l'écart se voit. Le gain, pas le solde : chez
      Tradovate, le solde de départ n'est pas toujours la taille du compte (le live de Take Profit Trader part de 0 $ — bug du

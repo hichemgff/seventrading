@@ -3,9 +3,8 @@
 Elle lit, **en lecture seule**, les trades que Tradovate affiche déjà dans
 l'onglet du trader (`trader.tradovate.com`) et les envoie à son journal
 **Minotor Trading**, à mesure qu'ils passent. Elle ne voit jamais le mot de
-passe ni le jeton Tradovate et ne passe aucun ordre. Elle ne demande qu'une chose à
-Tradovate, une fois par compte relié : **son historique** (des lectures, sur la
-connexion que la page a déjà ouverte — voir « Depuis la 0.6 » et « la 0.7 »).
+passe ni le jeton Tradovate, n'envoie rien à Tradovate, ne passe aucun ordre (la 0.6
+et la 0.7 demandaient l'historique d'un compte : retiré en 0.8, voir plus bas).
 
 C'est la voie « navigateur » étudiée avant de coder : elle contourne le fait que
 l'API de Tradovate est fermée aux comptes de prop firms, parce qu'elle n'appelle
@@ -34,8 +33,9 @@ trader.tradovate.com                              minotortrading.com
   calculés (les neufs aussitôt, tout une fois par minute). Il observe **aussi**,
   en lecture seule, la *réponse* du relevé **« Performance »** que le trader ouvre
   dans Tradovate (tout l'historique du compte) et le nom du compte dans les
-  *paramètres* de ce relevé — jamais l'en-tête `Authorization` (le jeton). Sa
-  seule requête : l'historique du solde d'un compte relié (0.6, plus bas).
+  *paramètres* de ce relevé — jamais l'en-tête `Authorization` (le jeton), jamais
+  une requête de notre fait : le trader reste le seul à demander son relevé (par
+  « Télécharger le CSV », ou par « Aller » depuis la 0.8).
 - **`bridge.js`** (monde isolé) — relaie du monde principal au service worker
   (la CSP de Tradovate interdit au monde principal d'appeler l'extérieur).
 - **`sw.js`** — **sans état en mémoire** (Chrome l'endort après 30 s sans
@@ -80,6 +80,20 @@ compte relié tant que Minotor ne l'a pas reçu, et l'accusé reste (republié c
 minute, il ne repart pas). Minotor reçoit aussi les soldes jour par jour (`cbh`) et
 ce que chaque source a donné (`src` : le code, le nombre de lignes du compte, la
 première et la dernière journée), que Mon profil affiche.
+
+**La 0.8 : de nouveau passive, et le relevé lu par « Aller ».** Le vrai compte de
+l'utilisateur (le live Take Profit Trader, 8 novembre 2026) a tranché : sur la socket
+de trading, Tradovate ne donne que la séance en cours (0 exécution, 0 ordre, un solde,
+une ligne `NewSession` à 0 $) ; les séances passées ne vivent que dans ses relevés.
+La 0.8 retire donc toutes les demandes (plus aucune requête de notre fait) et lit
+aussi **la vue « Aller »** du relevé Performance — le geste que fait le trader :
+Rapports → la période (une « Plage personnalisée ») → Aller. Elle arrive en HTML :
+le crochet en lit les lignes de tableau (`DOMParser`, qui n'exécute rien) et
+`parse.js` (`tableauPerf`) en fait le CSV que Minotor sait lire (symbole, quantité,
+prix, heures, P&L ; ce relevé ne donne pas les identifiants des exécutions : chaque
+ligne reçoit les siens, `v<n>`/`w<n>`). Publié avec `vue: 1` ; Minotor n'en garde que
+les journées où le compte n'a encore aucun trade (le direct, un CSV, le relevé
+téléchargé gardent les leurs).
 
 **Transport v1 : par l'onglet Minotor ouvert, sans aucun secret.** Les trades
 attendent dans l'extension tant qu'aucun onglet Minotor n'est ouvert dans le
