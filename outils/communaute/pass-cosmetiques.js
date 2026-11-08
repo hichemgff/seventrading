@@ -948,7 +948,7 @@ async function psCarteImage(uid){
   if(art){var sc=Math.max(W/art.width,AH/art.height), dw=art.width*sc, dh=art.height*sc, fx=(BA.fx!=null?BA.fx:50)/100, fy=(BA.fy!=null?BA.fy:50)/100;
     x.drawImage(art,Math.min(0,Math.max(W-dw,W/2-dw*fx)),Math.min(0,Math.max(AH-dh,AH/2-dh*fy)),dw,dh)}
   else{var B=PS_BAN_CV[ban]||PS_BAN_CV['b-nuit'];g=x.createLinearGradient(0,0,W*.4,AH);g.addColorStop(0,B.f[0]);g.addColorStop(1,B.f[1]);x.fillStyle=g;x.fillRect(0,0,W,AH)}
-  g=x.createLinearGradient(0,0,0,AH);[[0,.5],[.16,0],[.42,0],[.6,.55],[.76,.9],[1,1]].forEach(function(z){g.addColorStop(z[0],'rgba(8,7,6,'+z[1]+')')});
+  g=x.createLinearGradient(0,0,0,AH);[[0,.82],[.09,.5],[.21,0],[.42,0],[.6,.55],[.76,.9],[1,1]].forEach(function(z){g.addColorStop(z[0],'rgba(8,7,6,'+z[1]+')')});
   x.fillStyle=g;x.fillRect(0,0,W,AH+1);
   // l'ambiance : sa nappe (et son accent sur la barre d'alpha, plus bas)
   var M=eq.m&&PS_AMB[eq.m];
@@ -965,8 +965,8 @@ async function psCarteImage(uid){
   // la saison, la marque
   var seal=document.querySelector('#jd-seal image'), bull=await psCvImg(seal?seal.getAttribute('href'):'');
   x.textBaseline='alphabetic';x.fillStyle='rgba(255,243,212,.82)';x.font='600 26px Cinzel, Georgia, serif';
-  if(x.letterSpacing!==undefined)x.letterSpacing='5px';x.fillText('SAISON '+(S.n||1),88,118);
-  x.textAlign='right';x.fillText('MINOTOR',W-88,118);var mw=x.measureText('MINOTOR').width;if(x.letterSpacing!==undefined)x.letterSpacing='0px';
+  x.save();x.shadowColor='rgba(0,0,0,.85)';x.shadowBlur=10;if(x.letterSpacing!==undefined)x.letterSpacing='5px';x.fillText('SAISON '+(S.n||1),88,118);
+  x.textAlign='right';x.fillText('MINOTOR',W-88,118);var mw=x.measureText('MINOTOR').width;x.restore();if(x.letterSpacing!==undefined)x.letterSpacing='0px';
   if(bull)x.drawImage(bull,W-88-mw-56,82,46,46);
   x.textAlign='left';
   // la photo dans son anneau de métal : l'anneau (le cadre porté) puis la photo par-dessus, comme dans la page

@@ -212,3 +212,8 @@ appelé sur le cache, puis la carte simulée, la bande 5:1 du profil et la tuile
   leurs raretés ; toutes des Bourses, des banques, des douanes et des quais anciens (pas de photo du parquet du NYSE : Commons répondait
   429 ; pas de graphique dessiné en plus des bougies de Delphes).
 - La carte : l'œuvre en haut, le cadre selon l'objet le plus rare porté, « SAISON 1 » en Cinzel ; les insignes en métal selon la place.
+
+## La tête de la carte sur une scène claire (8 novembre 2026)
+Les bannières du trading en plein jour (la Bourse d'Amsterdam, Brongniart, Wall Street) mangeaient « Saison 1 » et la marque : le voile
+du haut de `.ps-tc-art::after` est plus dense (0,82 → 0,5 à 9 % → 0 à 21 %), le texte seul a une ombre portée (`.ps-tc-sa`, `.ps-tc-m` et son
+sceau) ; l'image partagée (`psCarteImage`) reprend le même voile et une ombre sur « SAISON » et « MINOTOR ».
