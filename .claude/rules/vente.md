@@ -295,3 +295,26 @@ la 4 »). `mur_codex()` dans `pages.py` (le repère `<div class="mur-codex"></di
 colonnes qui montent et descendent (`.codex-piste`, 70 à 110 s le tour) sur un plan incliné (`.codex-plan`), un voile sombre au centre
 (`.codex-voile`) ; le hero tient l'écran (`.hero-codex`, 100svh). Les pages produit gardent le dédale. Mouvement réduit : immobile.
 `serveur.mjs` sert aussi `/pass-art/` (comme Vercel).
+
+## L'accueil refait : plus d'info, plus visuel, plus animé (8 novembre 2026)
+
+Demande : « la page d'accueil ne contient pas assez d'info et c'est pas assez visuel, il manque des animations, c'est trop plat…
+je suis pas fan de comment ça marche ! tu minimises notre produit… il faut que ça soit beaucoup plus visuel et représentatif ».
+Retirés : la galerie « Les points forts », la grille des produits à instruments et **le récit « Comment ça marche » (trois étapes)**.
+À la place, dans l'ordre, après le mur du Codex, l'écran qui se pose, la bande et le texte qui s'allume :
+- **La visite** (`.visite[data-visite]`, `--n` chapitres) : collante, neuf chapitres (Mes comptes → Learning), chacun son symbole, sa
+  phrase et son détail ; l'écran de l'appli change dans une fenêtre (`.fenetre`, barre « minotortrading.com/app ») et se rapproche
+  lentement de sa zone utile (`--fx`, `--fy`) ; la carte de compte sort de l'écran au premier chapitre (les autres morceaux doublaient
+  ce que l'écran montre : retirés) ; un clic sur un chapitre y mène ; au téléphone, l'écran en haut et le seul chapitre en cours.
+- **Les cartes annotées** (`.cartes-ann`) : les deux vraies cartes (challenge en mode boss, financé) et six notes reliées à leurs zones
+  (`--y` en % de la carte : 5, 27, 51 à gauche ; 27, 69, 86 à droite) ; les cartes se redressent avec `--p`.
+- **Le vrai net** (`.vrai-net`) : le bilan, puis chaque dépense, chaque payout, euros et dollars.
+- **La salle de séance** (`.salle`) : le Mode Trading dans sa fenêtre, le chrono qui en sort, quatre faits (l'impact en barres).
+- **La Communauté** (`.commu-v`) : l'iPhone, un post du Fil et les payouts certifiés qui glissent avec `--p`, puis le Minotor Pass et un
+  éventail de cartes du Codex qui s'ouvre.
+- **Tout Minotor** (`.autres.tout`) : les onze pages, symbole et chevron.
+`--p` (fin de `commun.js`, `[data-p]`) : 0 quand la section entre par le bas, 1 quand son haut atteint le cinquième de l'écran.
+**La capture du Mode Trading** : `JD_DPR=2 node ../vente/extraire.mjs seance` — un jeudi de séance à 15:25 (horloge de Playwright),
+cours, fil Minotor, carte thermique (`mt-biblio.json`) et calendrier de démonstration ; sans cela, le serveur des tests montrait
+« Source indisponible » et le week-end « Marché fermé ». Tests : `vente.mjs` (la visite, ses neuf chapitres, le clic ; les six notes),
+`vente-audit.mjs` (les images tournées ou rognées exprès ignorées).
