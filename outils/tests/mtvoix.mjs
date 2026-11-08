@@ -184,10 +184,10 @@ ok(M&&M.vu&&M.x>M.xe&&M.x<M.xx&&M.n===M.N,'en 1 min (le graphique s’ouvre en 5
 // ── 8. La liste des vocaux de la séance ──
 ok(await p.evaluate(a=>!!document.querySelector('#dc-'+a.i+' .vx-i[data-vx="'+a.id+'"]'),{i:D.A.i,id:v1.id}),'la voix est aussi dans la liste des vocaux de la séance (le lecteur maison)');
 
-// ── 9. La synchro n'est qu'au compte de Hichem (31 octobre 2026) : pour un autre membre, puis l'autre admin, la voix ne suit
+// ── 9. La synchro n'est qu'au compte de Hichem (31 octobre 2026) : pour un autre membre, puis une adresse voisine de celle d'un admin (l'autre admin a la synchro depuis le 8 novembre 2026), la voix ne suit
 // aucune position (elle va au compte en séance s'il est seul, sinon elle se choisit) ──
-for(const em of ['t@e.fr','eyniss.bouzned@gmail.com']){
-  const qui=em==='t@e.fr'?'un membre':'l’autre admin';
+for(const em of ['t@e.fr','eyniss.bouzned@outlook.fr']){
+  const qui=em==='t@e.fr'?'un membre':'l’adresse voisine d’un admin';
   await p.evaluate(e=>{currentUser=Object.assign({},currentUser,{email:e});tvxDemarrer();MTV.dernier=null;
     window.postMessage({source:'minotor-tvx-ext',type:'positions',positions:{'demo|91':{at:Date.now(),liste:[{cid:91,cnom:'APEX-91',env:'demo',sym:'MNQZ6',q:2,px:21010,vpp:2,t0:Date.now()-60000}]}}},location.origin)},em);
   await att(400);

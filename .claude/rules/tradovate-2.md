@@ -32,8 +32,9 @@ Note déplacée de CLAUDE.md le 26 octobre 2026, telle quelle. Elle se charge se
 ### Tests
 
 Depuis le 31 octobre 2026, le membre de chaque test du côté Minotor de la synchro est Hichem (`hichemgff@gmail.com`, la seule
-adresse qui l'a) ; chacun refait aussi le tour avec un autre membre (`t@e.fr`) et avec l'autre admin
-(`eyniss.bouzned@gmail.com`) : rien. `tvxparse` et `tvxsw`, qui ne regardent que l'extension, ne changent pas.
+adresse qui l'a jusqu'au 8 novembre 2026 ; depuis, l'autre admin aussi : `tvsync.mjs` le vérifie sous ses deux écritures) ; chacun refait
+aussi le tour avec un autre membre (`t@e.fr`) et avec une adresse voisine de celle d'un admin hors de Gmail (`eyniss.bouzned@outlook.fr`,
+autrefois l'autre admin, `eyniss.bouzned@gmail.com`) : rien. `tvxparse` et `tvxsw`, qui ne regardent que l'extension, ne changent pas.
 
 - `node outils/tests/tvxparse.mjs` — le cœur de lecture sur des trames synthétiques (long, short, retournement,
   idempotence, archivage, paire sans contrat qui attend, comptes, soldes ; 0.5 : le solde du compte et son heure, les positions

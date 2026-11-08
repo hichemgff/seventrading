@@ -15,8 +15,10 @@
  *   ext → page : {source:'minotor-tvx-ext',  type:'hello'|'comptes'|'lot'}
  *
  * Réservée au compte de Hichem (demande de l'utilisateur, 31 octobre 2026 : « enlève la synchro tradovate, ça c'est
- * que pour hichemgff@gmail.com ») : tvxAutorise() est vrai seulement quand le membre connecté est hichemgff@gmail.com.
- * Pour tout autre membre — l'autre admin compris, et quoi qu'il ait installé —, rien de la synchro ne tourne ni ne se
+ * que pour hichemgff@gmail.com ») : tvxAutorise() est vrai seulement quand le membre connecté est hichemgff@gmail.com —
+ * et, depuis le 8 novembre 2026 (« aient accès à tout, comme ça on peut tout tester »), l'autre admin aussi : adtAdmin
+ * (outils/admin/tout.js) reconnaît les deux, l'adresse Gmail lue sans points ni « +étiquette ».
+ * Pour tout autre membre — quoi qu'il ait installé —, rien de la synchro ne tourne ni ne se
  * voit : ni écoute ni poignée de main avec l'extension (elle ne reçoit jamais « ready »), ni panneau, ni bulle, ni
  * notification de la synchro (celles qu'un passage d'avant a laissées dans la cloche partent), ni horloge de la position,
  * ni direct, ni sceau « Vérifiée » (verifiee.js, et chaque module qui les montre, lisent ce même prédicat). Ce qui marche
@@ -35,7 +37,7 @@
     return (window.currentUser && window.currentUser.uid) || '';
   }
 
-  /* ── Qui a la synchro : le seul compte de Hichem ── */
+  /* ── Qui a la synchro : le compte de Hichem, et les deux admins (adtAdmin, outils/admin/tout.js : retiré, Hichem seul) ── */
   var TVX_EMAILS = ['hichemgff@gmail.com'];
   // L'adresse du membre connecté, en minuscules et sans espaces ('' tant que personne n'est connecté). Le « let
   // currentUser » d'index.html, jamais window.currentUser : une propriété posée sur window ne donne pas la synchro.
@@ -44,7 +46,7 @@
     try { if (typeof currentUser !== 'undefined' && currentUser && currentUser.email) e = currentUser.email; } catch (_) {}
     return String(e || '').replace(/\s+/g, '').toLowerCase();
   }
-  function tvxAutorise() { var e = tvxEmail(); return !!e && TVX_EMAILS.indexOf(e) >= 0; }
+  function tvxAutorise() { var e = tvxEmail(); return !!e && (TVX_EMAILS.indexOf(e) >= 0 || (typeof adtAdmin === 'function' && adtAdmin(e))); }
   window.tvxAutorise = tvxAutorise;
   // Un membre connecté qui n'a pas la synchro (avant la connexion, on ne sait pas encore qui c'est).
   function horsSynchro() { return !!tvxEmail() && !tvxAutorise(); }
@@ -456,8 +458,9 @@
     var d = (typeof getUserData === 'function') ? getUserData() : null;
     if (!d) return '';
     var relies = Object.keys(d.accounts || {}).filter(function (n) { return d.accounts[n].tvx; });
-    // Sans l'extension ni compte relié, le panneau ne s'affiche que pour un admin (Hichem l'est).
-    if (!TVX.ext && !relies.length && !(typeof adminAutorise === 'function' && adminAutorise())) return '';
+    // Sans l'extension ni compte relié, le panneau ne s'affiche que pour un admin (les deux le sont ; adtAdmin lit aussi l'adresse
+    // Gmail sans ses points).
+    if (!TVX.ext && !relies.length && !((typeof adminAutorise === 'function' && adminAutorise()) || (typeof adtAdmin === 'function' && adtAdmin(tvxEmail())))) return '';
     var vus = Object.keys(TVX.vus).filter(function (cle) { return !relies.some(function (n) { return (d.accounts[n].tvx.env + '|' + d.accounts[n].tvx.id) === cle; }) && !ignores()[cle]; });
     var actif = on();
     // L'état dit la vérité : « active » (vert) ne veut pas dire qu'un compte est relié.

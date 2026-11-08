@@ -73,11 +73,11 @@ B=await lire();
 ok(B&&!/Ta note sur 10/.test(B.pied),'notée : il ne reste que le vocal ('+(B&&B.pied)+')');
 
 // La fin de séance (synchro Tradovate) : « Ta séance est prête » dans la cloche, qui ouvre la séance — seulement pour Hichem
-// (la synchro n'est qu'à son compte, tvxAutorise, 31 octobre 2026) : un autre membre, puis l'autre admin, n'en ont pas.
-for(const em of ['t@e.fr','eyniss.bouzned@gmail.com']){
+// (la synchro n'est qu'à son compte, tvxAutorise, 31 octobre 2026) : un autre membre, puis une adresse voisine de celle d'un admin (l'autre admin a la synchro depuis le 8 novembre 2026), n'en ont pas.
+for(const em of ['t@e.fr','eyniss.bouzned@outlook.fr']){
   const n=await p.evaluate(async a=>{currentUser={uid:'u-dbf',email:a.em};window.DBF_FIN=200;dbfVeiller('A',a.auj);await new Promise(r=>setTimeout(r,500));
     return notifEtat(getUserData()).liste.filter(e=>e.t==='debrief').length},{em,auj:D.auj});
-  ok(n===0,(em==='t@e.fr'?'un membre':'l’autre admin')+' : la fin de séance ne se signale pas (pas de « Ta séance est prête »)');
+  ok(n===0,(em==='t@e.fr'?'un membre':'l’adresse voisine d’un admin')+' : la fin de séance ne se signale pas (pas de « Ta séance est prête »)');
 }
 await p.evaluate(()=>{currentUser={uid:'u-dbf',email:'hichemgff@gmail.com'}});
 const nt=await p.evaluate(async D=>{

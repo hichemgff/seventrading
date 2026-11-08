@@ -148,10 +148,10 @@ await soldes({'demo|71':[{cid:71,td:J2,pnl:0,amt:44336,ts:ts+2*864e5+60e3}]});
 E=await etat();ok(E.cb.amt===47336&&E.ret.length===nAvant,'la synchro en pause : rien n’est lu');
 await p.evaluate(()=>localStorage.removeItem('jd-tvx-on'));
 
-// ── 13. La synchro n'est qu'au compte de Hichem (31 octobre 2026) : un autre membre, puis l'autre admin, n'ont rien du payout
+// ── 13. La synchro n'est qu'au compte de Hichem (31 octobre 2026) : un autre membre, puis une adresse voisine de celle d'un admin (l'autre admin a la synchro depuis le 8 novembre 2026), n'ont rien du payout
 // détecté — ni lecture des soldes, ni proposition, ni « Payout détecté » dans la cloche, ni bandeau, ni fenêtre ──
-for(const em of ['t@e.fr','eyniss.bouzned@gmail.com']){
-  const qui=em==='t@e.fr'?'un membre':'l’autre admin';
+for(const em of ['t@e.fr','eyniss.bouzned@outlook.fr']){
+  const qui=em==='t@e.fr'?'un membre':'l’adresse voisine d’un admin';
   await p.evaluate(e=>{currentUser=Object.assign({},currentUser,{email:e});tvxDemarrer();switchView('home')},em);await pause(300);
   await soldes({'demo|71':[{cid:71,td:J2,pnl:0,amt:41336,ts:ts+2*864e5+120e3}]});
   E=await etat();

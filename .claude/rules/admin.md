@@ -4,6 +4,8 @@ paths:
   - "api/membre.js"
   - "outils/tests/admin.mjs"
   - "outils/tests/membreapi.mjs"
+  - "outils/tests/admintout.mjs"
+  - "outils/communaute/pass-admin-tout.*"
 ---
 # L'admin, la modération des membres
 
@@ -222,3 +224,74 @@ soi-même** (`amoCible`) : leur dossier n'a pas les boutons.
 - **À valider avec l'utilisateur** : les durées (7 jours, 30 jours, sans limite — par défaut) ; la Communauté retirée par défaut ; la
   marque « supprimé » qui reste (et « Retirer de la liste ») ; les commentaires et les messages privés d'un membre supprimé qui restent ;
   aucune adresse de contact sur l'écran du membre (« contacte l'équipe Minotor »).
+
+## Les deux admins ont accès à tout (`outils/admin/tout.js`, préfixe `adt` ; `outils/communaute/pass-admin-tout.*`, préfixe `pat` ; 8 novembre 2026)
+
+Demande de l'utilisateur : « Fais en sorte que hichemgff@gmail.com & eynissbouzned@gmail.com aient accès à tout, comme ça on peut tout
+tester ; on est les admins, donc débloque-nous tout ce qu'il y a à débloquer. » **Pour ces deux comptes seulement** ; tout autre membre ne
+voit aucune différence. **`ADMIN_EMAILS` et les règles Firestore ne changent pas** (les outils d'admin restent sur l'adresse exacte, que
+`admin()` des règles vérifie).
+- **Qui** (`adtAdmin(email?)`, sans argument : `currentUser.email`, le `let` d'`index.html`) : `ADT_COMPTES = ['hichemgff@gmail.com',
+  'eynissbouzned@gmail.com']`, l'adresse lue par `adtCanon` (minuscules, sans espaces ; une adresse Gmail sans ses points ni sa
+  « +étiquette », comme `psaCompte` de la réserve des créateurs) — `eyniss.bouzned@gmail.com` et `eynissbouzned@gmail.com` sont la même
+  boîte. La fonction existe dès le début du script (déclarée) ; ses variables, seulement quand `tout.js` a tourné (d'ici là, personne).
+- **L'Empire** (fermé pour tous, `EMP_DISPO` reste `false`, note `empire`) : `empDispo` enveloppé — vrai pour eux, quel que soit
+  l'interrupteur ou `window.JD_EMPIRE` des tests : le menu sans la capsule « Bientôt », ⌘K, G puis E, `#empire`, la bascule
+  Scalping · Swing, le monde en 3D. `appliquerAccesAdmin` (appelé par `enterApp`) est enveloppé pour rappeler `ebtMaj` (`adtMaj`).
+- **Le monde en 3D** : ce que le parcours débloque — les personnages `MD_SKINS`, les montures et chars `MDVH_CAT`, les décors
+  `MDD_CAT`, les quartiers `MDD_QUARTIERS` — a son prédicat `ok(F)` enveloppé une fois (vrai pour eux). Rien d'autre n'est écrit (un
+  personnage porté, un décor acheté avec l'or du monde se gardent comme d'habitude) ; la page de l'Empire montre aussi leurs personnages
+  débloqués.
+- **La synchro Tradovate** : `tvxAutorise` de `sync.js` = Hichem (`TVX_EMAILS`) **ou** `adtAdmin` ; le panneau de Mon profil sans
+  l'extension aussi (`adtAdmin` à côté d'`adminAutorise`). Tout ce qu'elle nourrit suit (séances vérifiées, direct, horloge, payout
+  détecté, nouveau compte, « Séances vérifiées » de la carte du Pass). Les tests qui vérifiaient « l'autre admin : rien » prennent une
+  adresse voisine hors de Gmail (`eyniss.bouzned@outlook.fr`) ; `tvsync.mjs` vérifie qu'Eyniss l'a (ses deux écritures).
+- **Le Minotor Pass entier, sans rien écrire** (`pass-admin-tout.js`, injecté après les autres modules du Pass ; voir la note
+  `communaute-pass-cosmetiques`, « Les admins ») : un déblocage **virtuel**, calculé à l'affichage, jamais dans la vue lecture seule d'un
+  membre (`adminVueActive`).
+  - **Comment** : `P.inv` n'est jamais remplacé dans les données ; **pendant un dessin du Pass** (des fonctions synchrones, enveloppées
+    par `patEnvVue` : `psCollectionHTML`, `pscCarteHTML`, `pcdCodexHTML`, `psInsignesHTML`, `psGrandesHTML`, `pscApercuPanneau`,
+    `pscSurvol`, `pscVoir`, `pscInsigne`, `psCarteDe`, `psEquiper`, `vcTon`, `pcdFicheHTML`, `pcdFicheVoisine`, `pcdTuileHTML`), le trésor
+    de l'admin est servi par **un Proxy** (`patAvec`) qui ajoute les objets du catalogue **à la lecture** — ses écritures et ses clés
+    restent celles du vrai trésor (une copie JSON ou Firestore n'en voit que le vrai) —, puis il reprend sa place (`finally`). **Tout ce
+    qui donne, compte ou vend repasse au réel** (`patEnvReel`, `PAT.r`), même appelé pendant un dessin : `psCalc`, `psDe` (le Pass tel
+    qu'il se publie : « Les champions de l'alpha » lisent ses vrais insignes), `psChiffresVal`, `pqtOd`, `psStatsMoi`, les succès, les
+    défis, les badges, `psPublic`, `psDonner`, `pcdDonner`, `pcdJalons`, `psInsDonner`, les coffres, `psAcheter`, `psVendre`, les
+    réclamations, les tâches, les quêtes, la Néo-Agora (`psAgoraHTML`), les coffres (`psCoffresHTML`, `psCofDetailHTML`), « Ce jour dans
+    l'histoire » (`pcdCeJourHTML` : le lire donne la vraie carte), `psmVendre`, `psmAcheter`, `psmVendreOuvrir`. Le code asynchrone (le
+    marché, les écritures) tourne toujours hors d'un dessin : réel.
+  - **Ce qui se voit** : la mention **« Admin · tout débloqué »** sous la saison du pupitre (`patMentionHTML`, la pastille grise
+    `.ap-badge` et le cadenas ouvert, sa bulle `data-tip` ; `pass-admin-tout.css`) ; le Trésor entier (chaque genre « N/N », « N objets sur
+    N », ni cadenas ni « Pas encore à toi » — `psPossede` virtuel pendant un dessin) ; « Ma carte » (chaque objet de chaque genre,
+    les insignes) ; l'aperçu d'un objet virtuel (« Porter », « Débloqué pour les admins · … », jamais « Vendre à la Néo-Agora » ni
+    « Mettre en vente au marché » — `psmPeutVendre` enveloppé —, et sa vignette du Trésor sans « Vendre ») ; le Codex complet (`pcdA`,
+    `pcdNb` : « 451 sur 451 », la fiche et sa leçon, « Débloquée pour les admins : elle n'est pas encore dans ton vrai Codex » au lieu
+    de la date d'arrivée) ; les insignes (`psInsListe` : les 32 des mythes `PQT_INS`, Champion / Podium / Top 10 de la semaine et du
+    mois d'avant et de la saison, les reliques des six ligues — `patInsTous`, gardé pour la journée) ; les grandes récompenses de la
+    piste « À toi » ; **chaque chapitre du fil de la saison** se lit (`pqtChapitreDuJour` : le chapitre en cours reste le vrai, le
+    suivant garde « s'ouvre au niveau N »).
+  - **Ce qui se porte et se publie** : `psEquiper` accepte un objet virtuel ; `psEqPublic` (toujours, pas seulement pendant un dessin)
+    garde chaque emplacement porté d'un objet du catalogue du bon genre et les insignes portés bien formés — la photo de l'admin dans le
+    Fil, sa carte, son profil, le Classement, et `public/{uid}.pass.eq`. C'est **la seule chose virtuelle écrite** (`P.eq`, et la ligne
+    « … porté » du Grand Livre), comme demandé.
+  - **L'économie reste réelle** : les Mint'or et l'alpha (le test le vérifie), « Tout réclamer » et les pastilles des onglets (le même
+    nombre que pour un membre), un objet donné par un coffre ou une récompense (jamais un doublon à cause du virtuel), la Néo-Agora
+    (« Acheter » pour ce qui n'est pas vraiment à soi) et le contenu des coffres (« À toi » pour le vrai trésor), le marché des
+    traders (la page « Vendre » liste `Object.keys(P.inv)` : le vrai ; `psmVendre` refuse), `psVendre` (refuse : « absent »), le
+    premier pas « Porte un cadre » (un cadre virtuel ne le fait pas : `PS_PP`, `pp-cadre` enveloppé ; « Personnalise ta carte » lit
+    déjà le vrai trésor), les succès, les quêtes, les jalons du Codex, la série de l'Oracle (sa question du Codex tirée des vraies
+    cartes). Le Pass publié garde les vrais nombres (`k.no`, `ins`, `od.cx`, `vx`).
+  - **Retirer** : `pass-admin-tout.*` hors des tuples d'`injecte.py` ; ce qui est porté sans l'avoir ne se montre plus (`psEqPublic`
+    d'origine le filtre), rien d'autre à défaire.
+- **Restent réservés, exprès** : l'import Notion (`NOTION_IMPORT_EMAILS` : Hichem importe ses propres données), le passage automatique
+  du compte de Hichem en profil privé (`explorer.js`, `index.html`), la migration de ses comptes Take Profit Trader (`migrTptLive`) et
+  l'écriture champ par champ de son document à cause de Before 30 (`B30_DOCS`) — des réglages de ses données, pas des fonctions à tester.
+  Les outils d'admin (`adminAutorise`) restent sur `ADMIN_EMAILS` exact : ils dépendent des règles Firestore (`admin()`), qui ne lisent
+  que l'adresse exacte. **Ce que le client ne peut pas ouvrir** : ce qu'une règle Firestore pas encore publiée ferme pour tous (le
+  marché des traders, les clés secrètes, le direct, la messagerie…) — c'est la console qui l'ouvre.
+- **Le risque connu** : la lecture sans points vaut pour Gmail seulement ; un compte e-mail / mot de passe créé à l'adresse
+  « hichem.gff@gmail.com » par un autre (Firebase ne la confond pas avec celle de Hichem) aurait ces déblocages — de l'affichage, son
+  propre Empire, sa propre synchro, et ce qu'il porte publié. Comme pour la réserve des créateurs (`pass-admin.js`).
+- Test : `admintout.mjs` (1440 900, 390 844 ; `JD_DPR=2` pour des captures nettes, `shots/admintout_*`) — un membre, Hichem, Eyniss
+  sous trois écritures, la vue lecture seule d'un membre, le membre de nouveau.
+

@@ -43,11 +43,11 @@ js = js + ''.join((MO / f).read_text(encoding='utf-8') for f in ('monde-terre.js
 # discipline (ligues.*) et les défis entre amis (defis.*), après les mentions. Les styles passent
 # juste avant responsive.css (donc avant or-verre / or-rare), le code après le Mode Trading et l'équation.
 CM = ICI.parent / 'communaute'
-_cm_css = ''.join((CM / f).read_text(encoding='utf-8') for f in ('socle.css', 'fil.css', 'comparer.css', 'publier.css', 'explorer.css', 'direct.css', 'plein.css', 'messages.css', 'marche.css', 'vivant.css', 'replays.css', 'pass.css', 'pass-plus.css', 'pass-art.css', 'pass-cosmetiques.css', 'mentions.css', 'revues.css', 'ligues.css', 'defis.css'))
+_cm_css = ''.join((CM / f).read_text(encoding='utf-8') for f in ('socle.css', 'fil.css', 'comparer.css', 'publier.css', 'explorer.css', 'direct.css', 'plein.css', 'messages.css', 'marche.css', 'vivant.css', 'replays.css', 'pass.css', 'pass-plus.css', 'pass-art.css', 'pass-cosmetiques.css', 'pass-admin-tout.css', 'mentions.css', 'revues.css', 'ligues.css', 'defis.css'))
 _resp = (ICI.parent / 'responsive' / 'responsive.css').read_text(encoding='utf-8')
 assert _resp in css, 'responsive.css introuvable dans la feuille assemblée'
 css = css.replace(_resp, _cm_css + _resp, 1)
-js = js + ''.join((CM / f).read_text(encoding='utf-8') for f in ('fil.js', 'comparer.js', 'publier.js', 'explorer.js', 'direct.js', 'plein.js', 'messages.js', 'marche.js', 'vivant.js', 'replays.js', 'pass-donnees.js', 'pass-cosmetiques.js', 'pass.js', 'pass-3d.js', 'pass-cles.js', 'pass-carte.js', 'pass-marche.js', 'pass-admin.js', 'pass-codex.js', 'pass-codex-2.js', 'pass-mythes.js', 'pass-album.js', 'pass-oracle.js', 'pass-quetes.js', 'pass-art.js', 'mentions.js', 'revues.js', 'ligues.js', 'defis.js'))
+js = js + ''.join((CM / f).read_text(encoding='utf-8') for f in ('fil.js', 'comparer.js', 'publier.js', 'explorer.js', 'direct.js', 'plein.js', 'messages.js', 'marche.js', 'vivant.js', 'replays.js', 'pass-donnees.js', 'pass-cosmetiques.js', 'pass.js', 'pass-3d.js', 'pass-cles.js', 'pass-carte.js', 'pass-marche.js', 'pass-admin.js', 'pass-codex.js', 'pass-codex-2.js', 'pass-mythes.js', 'pass-album.js', 'pass-oracle.js', 'pass-quetes.js', 'pass-art.js', 'pass-admin-tout.js', 'mentions.js', 'revues.js', 'ligues.js', 'defis.js'))
 # Les comptes (outils/comptes/) : Challenges, Financés, Live — le pupitre, la barre, les cartes, la liste,
 # la fiche, et la feuille « Saisir ma séance » (seance.*). Styles avant responsive.css ; code en dernier (il remplace renderAccounts et carteCompte,
 # que la couche v2, plus bas dans la page, enveloppe ensuite).
@@ -71,6 +71,10 @@ js = js + (AP / 'lexique.js').read_text(encoding='utf-8') + ''.join((AP / (f + '
 EM = ICI.parent / 'empire'
 css = css.replace(_resp, ''.join((EM / f).read_text(encoding='utf-8') for f in ('empire.css', 'bientot.css')) + _resp, 1)
 js = js + ''.join((EM / f).read_text(encoding='utf-8') for f in ('empire.js', 'bientot.js'))
+# Les deux admins ont accès à tout (outils/admin/tout.js, 8 novembre 2026) : l'Empire ouvert pour eux (empDispo), ce que le
+# parcours débloque dans le monde en 3D, la synchro Tradovate (adtAdmin, lu par sync.js). Après le monde et bientot.js, dont il
+# enveloppe empDispo ; le Minotor Pass entier, lui, est dans communaute/pass-admin-tout.* (après les autres modules du Pass).
+js = js + (ADM / 'tout.js').read_text(encoding='utf-8')
 # Les cycles d'achat (outils/cycles/) : la page « Cycles » (vue sim) en salle de contrôle — le pupitre, le panier, les
 # cartes des prop firms, le plan. Styles avant responsive.css (donc avant or-verre / or-rare / vert), code après les
 # autres modules : il remplace renderSim dans le nouveau design (l'ancien thème garde le sien).

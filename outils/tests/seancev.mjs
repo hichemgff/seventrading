@@ -26,7 +26,7 @@ await p.route('**/api/bougies**',r=>{
 await empireGros(p);await communaute(p,{});
 // La synchro (et donc les séances vérifiées) n'est qu'au compte de Hichem (tvxAutorise, 31 octobre 2026) : le membre du
 // test est Hichem, son profil gardé public (le compte de Hichem passe sinon en privé tout seul, socPublier) ; la section 9 bis
-// refait le tour avec un autre membre et avec l'autre admin : rien de vérifié nulle part.
+// refait le tour avec un autre membre et avec une adresse voisine de celle d'un admin (les deux admins ont la synchro depuis le 8 novembre 2026) : rien de vérifié nulle part.
 await p.evaluate(()=>{currentUser=Object.assign({},currentUser,{email:'hichemgff@gmail.com'});const d=getUserData();
   d.social=Object.assign({},d.social,{prive:false});d.migrations=Object.assign({},d.migrations,{tptLive:true})});
 
@@ -285,10 +285,10 @@ await p.evaluate(()=>{sfProfil('u3')});await pause(1200);
 await p.evaluate(()=>{sfProfil('u4')});await pause(1000);
 ok(await p.evaluate(()=>[...document.querySelectorAll('.cm-pf-li')].some(e=>e.textContent.trim()==='Trader vérifié')&&![...document.querySelectorAll('.cm-pf-li,.cm-pf-ok')].some(e=>/trades importés/.test(e.textContent+(e.dataset.tip||'')))),'un trader sans séance vérifiée : « Trader vérifié », sans « trades importés » (retiré le 7 novembre 2026)');
 
-// ── 9 bis. Un autre membre, puis l'autre admin : aucune séance vérifiée nulle part (la synchro n'est qu'à Hichem) ──
+// ── 9 bis. Un autre membre, puis une adresse voisine de celle d'un admin (l'autre admin a la synchro depuis le 8 novembre 2026) : aucune séance vérifiée nulle part (la synchro n'est qu'à Hichem) ──
 const P1id=P1&&P1.id;
-for(const em of ['tom@jedusor.fr','eyniss.bouzned@gmail.com']){
-  const qui=em==='tom@jedusor.fr'?'un membre':'l’autre admin';
+for(const em of ['tom@jedusor.fr','eyniss.bouzned@outlook.fr']){
+  const qui=em==='tom@jedusor.fr'?'un membre':'l’adresse voisine d’un admin';
   await p.evaluate(e=>{currentUser=Object.assign({},currentUser,{email:e})},em);
   // Le moteur : ses trades de la synchro ne comptent plus comme venus de Tradovate ; rien de vérifié n'est publié.
   {const m=await p.evaluate(K=>{const d=getUserData(),a=d.accounts[K.k],pd=a.challenge,day=pd.days.find(x=>String(x.date).slice(0,10)===K.D1);
