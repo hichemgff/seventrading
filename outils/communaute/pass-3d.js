@@ -10,7 +10,7 @@
    · le couvercle saute : une colonne de lumière à la couleur de la rareté, une onde au sol, l'éclat (bloom), une
      poussière de lumière qui s'élève ; Divin et Primordial ajoutent des rayons qui tournent et la caméra qui tourne ;
    · une relique de cristal sort du coffre, monte, éclate : la carte de l'objet (le HTML de toujours) prend sa place ;
-   · un doublon : des pièces Δ jaillissent (l'objet se change en Mint’or).
+   · un doublon : des pièces des Mint’or jaillissent (l'objet se change en Mint’or).
    Ni confettis, ni son. Un clic passe au résultat ; Échap ferme. Sans WebGL, sans three (hors ligne) ou en mouvement réduit :
    l'ouverture d'avant, en CSS (pass.js).
    ══════════════════════════════════════════════════════════════════════ */
@@ -102,7 +102,7 @@ function ps3Moteur(){
   return r;
 }
 
-/* ── Les textures dessinées (une lueur ronde, la pièce Δ) ── */
+/* ── Les textures dessinées (une lueur ronde, la pièce des Mint’or) ── */
 function ps3Lueur(){
   var c=document.createElement('canvas');c.width=c.height=128;var x=c.getContext('2d'), g=x.createRadialGradient(64,64,0,64,64,64);
   g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.25,'rgba(255,255,255,.55)');g.addColorStop(.6,'rgba(255,255,255,.12)');g.addColorStop(1,'rgba(255,255,255,0)');
@@ -125,14 +125,27 @@ function ps3Runes(){
   x.lineWidth=2;for(var k=0;k<120;k++){x.save();x.rotate(k/120*Math.PI*2);x.beginPath();x.moveTo(0,-N*.27);x.lineTo(0,-N*.27+(k%5?8:18));x.stroke();x.restore()}
   return new THREE.CanvasTexture(c);
 }
+// La face de la pièce des Mint’or (vague 4) : la même que le symbole #ps-mintor de la page (pass.js : psMintCorps) — le listel d'or,
+// le champ d'onyx, le grènetis, le « M » aux cornes de taureau frappé en or —, dessinée au canevas (Path2D) pour la 3D.
 function ps3Delta(N){
-  N=N||128;var c=document.createElement('canvas');c.width=c.height=N;var x=c.getContext('2d');x.scale(N/128,N/128);
-  x.fillStyle='#E7C25A';x.fillRect(0,0,128,128);
-  x.strokeStyle='#8A6512';x.lineWidth=7;x.beginPath();x.arc(64,64,52,0,Math.PI*2);x.stroke();
-  x.lineWidth=9;x.lineJoin='round';x.strokeStyle='#5E4300';x.beginPath();x.moveTo(64,30);x.lineTo(96,90);x.lineTo(32,90);x.closePath();x.stroke();
+  N=N||128;var c=document.createElement('canvas');c.width=c.height=N;var x=c.getContext('2d'), k=N/64;x.scale(k,k);
+  var or=x.createLinearGradient(0,0,64,64);[[0,'#fff0bd'],[.22,'#f3cf72'],[.48,'#b8862a'],[.7,'#f6d98c'],[1,'#7a5414']].forEach(function(z){or.addColorStop(z[0],z[1])});
+  x.fillStyle=or;x.fillRect(0,0,64,64);
+  x.lineWidth=1.2;x.strokeStyle='rgba(36,22,4,.85)';
+  var on=x.createRadialGradient(25.6,21.8,1,32,32,26.4);on.addColorStop(0,'#2a2014');on.addColorStop(.62,'#110d08');on.addColorStop(1,'#050403');
+  x.beginPath();x.arc(32,32,26.4,0,Math.PI*2);x.fillStyle=on;x.fill();x.stroke();
+  x.globalAlpha=.7;x.lineWidth=.55;x.strokeStyle=or;x.beginPath();x.arc(32,32,25.4,0,Math.PI*2);x.stroke();x.globalAlpha=1;
+  x.fillStyle=or;x.globalAlpha=.8;for(var i=0;i<40;i++){var t=i/40*Math.PI*2;x.beginPath();x.arc(32+23.4*Math.cos(t),32+23.4*Math.sin(t),.72,0,Math.PI*2);x.fill()}x.globalAlpha=1;
+  var m=typeof PS_MINT_M!=='undefined'?new Path2D(PS_MINT_M):null;
+  if(m){x.lineCap='round';x.lineJoin='round';x.lineWidth=4.6;x.save();x.translate(.6,.9);x.strokeStyle='rgba(0,0,0,.7)';x.stroke(m);x.restore();x.strokeStyle=or;x.stroke(m)}
   var t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t;
 }
-
+// La tranche cannelée (vague 4) : des stries fines tout autour, en relief (bumpMap du côté du cylindre).
+function ps3Cannelure(){
+  var c=document.createElement('canvas');c.width=512;c.height=4;var x=c.getContext('2d');
+  for(var i=0;i<128;i++){x.fillStyle=i%2?'#202020':'#e0e0e0';x.fillRect(i*4,0,4,4)}
+  var t=new THREE.CanvasTexture(c);t.wrapS=THREE.RepeatWrapping;return t;
+}
 /* ── La scène : le coffre, le sol, les lumières, la colonne, les rayons, l'onde, la poussière, la relique, les pièces ── */
 function ps3Scene(t,rar,doublon){
   var T=THREE, M=PS3_COF[t]||PS3_COF.bronze, Rg=PS3_R[rar]||PS3_R.commun, col=new T.Color((PS_RARE[rar]||PS_RARE.commun).c);
@@ -193,10 +206,10 @@ function ps3Scene(t,rar,doublon){
   relique.position.set(0,.9,0);relique.scale.setScalar(.01);sc.add(relique);S.rel=relique;
   var aura=new T.Sprite(new T.SpriteMaterial({map:lueur,color:col,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false}));
   aura.scale.setScalar(2.6);relique.add(aura);S.aura=aura;
-  // Les pièces Δ d'un doublon.
+  // Les pièces des Mint’or d'un doublon.
   if(doublon){
-    var dt=ps3Delta();S.tex.push(dt);
-    var ors=mat({color:0xE7C25A,roughness:.22,metalness:1,envMapIntensity:1.3}), face2=mat({map:dt,roughness:.3,metalness:.85,envMapIntensity:1.2});
+    var dt=ps3Delta(256), cn=ps3Cannelure();cn.repeat.set(1,1);S.tex.push(dt,cn);
+    var ors=mat({color:0xE7C25A,roughness:.22,metalness:1,envMapIntensity:1.3,bumpMap:cn,bumpScale:.004}), face2=mat({map:dt,roughness:.3,metalness:.85,envMapIntensity:1.2});
     var pg=new T.CylinderGeometry(.17,.17,.035,32);
     S.pieces=[];
     for(var k=0;k<16;k++){var pc=new T.Mesh(pg,[ors,face2,face2]);pc.castShadow=true;pc.visible=false;sc.add(pc);
@@ -520,7 +533,7 @@ function ps3Image(S,t,dt){
     rel.material.opacity=u<.12?0:Math.max(0,1-fin);rel.material.emissiveIntensity=1.1+3*fin;
     S.aura.material.opacity=(u<.12?0:.9*(1-fin))+fin*.6*(1-fin)*4;
   }else{rel.material.opacity=0;S.aura.material.opacity=0}
-  // 6. Les pièces Δ d'un doublon : elles jaillissent, tournent, retombent et rebondissent.
+  // 6. Les pièces des Mint’or d'un doublon : elles jaillissent, tournent, retombent et rebondissent.
   if(S.pieces)S.pieces.forEach(function(c){
     c.m.visible=ouvert;if(!ouvert||c.pose)return;
     c.v.y-=9.8*dt;c.p.addScaledVector(c.v,dt);
@@ -579,7 +592,7 @@ function ps3Lumiere(S,t,dt,ouvert,u){
 
 /* ══════════════════════════════════════════════════════════════════════
    LES PORTRAITS ET LA VITRINE (le Pass inspiré du Prop Pass de Lucid, lot 2, 31 octobre 2026)
-   · Les portraits (ps3Portrait) : chaque coffre fermé, et la pièce Δ, dessinés une fois en 3D, vus de trois quarts, filets
+   · Les portraits (ps3Portrait) : chaque coffre fermé, et la pièce des Mint’or, dessinés une fois en 3D, vus de trois quarts, filets
      éteints, sous une lumière de studio, sur un fond transparent, dans un petit rendu à part jeté ensuite : une image gardée
      pour la visite (PS3.portraits et sessionStorage — jamais localStorage, qui garde les copies de secours de la sauvegarde).
      psCoffreVisuel (pass.js) la pose partout où un coffre se montre (la piste, les coffres, les messages, le Grand Livre) ;
@@ -589,7 +602,7 @@ function ps3Lumiere(S,t,dt,ouvert,u){
      du tout en mouvement réduit. Une image n'est dessinée que quand l'angle (ou la taille) change. Jetée en changeant de coffre ;
      son rendu, en quittant l'onglet (ps3VitrineFin).
    ══════════════════════════════════════════════════════════════════════ */
-var PS3_PORTRAIT_CLE='ps3-portrait-v1-';
+var PS3_PORTRAIT_CLE='ps3-portrait-v2-';
 var PS3_PORTRAITS=['bronze','argent','or','minotaure','delta'];
 // La plus haute rareté qu'un coffre peut donner (les filets de la vitrine en prennent la couleur, doucement).
 function ps3Meilleure(t){
@@ -658,14 +671,14 @@ function ps3Ombre(sc,l,p){
   var T=THREE, lu=ps3Lueur(), o=new T.Mesh(new T.PlaneGeometry(l,p),new T.MeshBasicMaterial({map:lu,color:0x000000,transparent:true,opacity:.7,depthWrite:false}));
   o.rotation.x=-Math.PI/2;o.position.y=.01;sc.add(o);return lu;
 }
-// La pièce Δ en volume : la tranche d'or et ses deux faces frappées.
+// La pièce des Mint’or en volume : la tranche d'or et ses deux faces frappées.
 function ps3PieceDelta(){
-  var T=THREE, g=new T.Group(), tx=ps3Delta(512);
-  var or=new T.MeshStandardMaterial({color:0xE7C25A,roughness:.22,metalness:1,envMapIntensity:1.2});
+  var T=THREE, g=new T.Group(), tx=ps3Delta(512), cn=ps3Cannelure();
+  var or=new T.MeshStandardMaterial({color:0xE7C25A,roughness:.22,metalness:1,envMapIntensity:1.2,bumpMap:cn,bumpScale:.02});
   var c=new T.Mesh(new T.CylinderGeometry(1,1,.16,72),or);c.rotation.x=Math.PI/2;g.add(c);
   var mf=new T.MeshStandardMaterial({map:tx,roughness:.32,metalness:.85,envMapIntensity:1.1});
   [1,-1].forEach(function(s){var f=new T.Mesh(new T.CircleGeometry(.985,72),mf);f.position.z=s*.081;if(s<0)f.rotation.y=Math.PI;g.add(f)});
-  return {g:g,tex:[tx]};
+  return {g:g,tex:[tx,cn]};
 }
 /* Cadrer la caméra : vue depuis (az, el), elle recule jusqu'à ce que la boîte B (ses huit coins) tienne dans la marge, centrée. */
 function ps3Cadre(cam,B,az,el,marge){

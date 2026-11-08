@@ -52,10 +52,45 @@ var PS_CYCLOPE='M28 15C14.6 15 5.2 25.6 3 29.5c-.4.7-.4 1.5 0 2.2C5.2 35.6 14.6 
   +'M28 21a9.5 9.5 0 1 0 0 19 9.5 9.5 0 1 0 0-19Zm0 5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 1 1 0-9Z'
   +'M26 27.4a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 1 0 0-3.4Z'
   +'M11.4 9.6c-.9.2-1.4 1-1.2 1.9.2.9 1 1.4 1.9 1.2 5.3-1.1 10.5-1.6 15.9-1.6s10.6.5 15.9 1.6c.9.2 1.7-.3 1.9-1.2.2-.9-.3-1.7-1.2-1.9-5.5-1.2-11-1.8-16.6-1.8s-11.1.6-16.6 1.8Z';
+/* La pièce des Mint’or (vague 4, 8 novembre 2026 : « retravaille également le logo des Mint'or ») : une pièce d'or frappée, au langage
+   des médailles du Pass (les insignes, les avatars guillochés) — la tranche cannelée, le listel d'or et son arête de lumière, le champ
+   d'onyx, un grènetis, et frappé au milieu le « M » de Minotor dont les jambages se recourbent en cornes de taureau. Un seul symbole
+   (#ps-mintor, posé une fois dans la page : psMintDefs), lisible de 14 à 64 px ; psMintSVG(true) le donne autonome (une image). */
+var PS_MINT_M='M16.5 19.5C19.5 20.5 22 23 22 27.5V43M22 27.5L32 39L42 27.5M42 43V27.5C42 23 44.5 20.5 47.5 19.5';
+function psMintCorps(o){
+  // o : les identifiants des dégradés (l'or, l'onyx)
+  var g='';for(var i=0;i<40;i++){var t=i/40*Math.PI*2;g+='<circle cx="'+(32+23.4*Math.cos(t)).toFixed(2)+'" cy="'+(32+23.4*Math.sin(t)).toFixed(2)+'" r=".72"/>'}
+  return '<circle cx="32" cy="32" r="31.7" fill="url(#'+o.or+')" stroke="none"/>'
+    +'<circle cx="32" cy="32" r="31" fill="none" stroke="rgba(58,36,6,.55)" stroke-width="1.3" stroke-dasharray="1.52 1.52"/>'
+    +'<circle cx="32" cy="32" r="31.6" fill="none" stroke="rgba(40,24,4,.7)" stroke-width=".5"/>'
+    +'<path d="M8.6 20.4A26 26 0 0 1 22 7.6" fill="none" stroke="rgba(255,250,228,.75)" stroke-width="1" stroke-linecap="round"/>'
+    +'<circle cx="32" cy="32" r="26.4" fill="url(#'+o.onyx+')" stroke="rgba(36,22,4,.85)" stroke-width="1.2"/>'
+    +'<circle cx="32" cy="32" r="25.4" fill="none" stroke="url(#'+o.or+')" stroke-width=".55" opacity=".7"/>'
+    +'<g fill="url(#'+o.or+')" stroke="none" opacity=".8">'+g+'</g>'
+    +'<path d="'+PS_MINT_M+'" fill="none" stroke="rgba(0,0,0,.7)" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" transform="translate(.6 .9)"/>'
+    +'<path d="'+PS_MINT_M+'" fill="none" stroke="url(#'+o.or+')" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>';
+}
+function psMintGrad(or,onyx){
+  return '<linearGradient id="'+or+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0bd"/><stop offset=".22" stop-color="#f3cf72"/><stop offset=".48" stop-color="#b8862a"/><stop offset=".7" stop-color="#f6d98c"/><stop offset="1" stop-color="#7a5414"/></linearGradient>'
+    +'<radialGradient id="'+onyx+'" cx=".4" cy=".34" r=".72"><stop offset="0" stop-color="#2a2014"/><stop offset=".62" stop-color="#110d08"/><stop offset="1" stop-color="#050403"/></radialGradient>';
+}
+function psMintDefs(){
+  if(typeof document==='undefined'||!document.body||document.getElementById('ps-mint-defs'))return;
+  var s=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  s.setAttribute('id','ps-mint-defs');s.setAttribute('aria-hidden','true');s.setAttribute('focusable','false');s.setAttribute('style','position:absolute;width:0;height:0;overflow:hidden');
+  s.innerHTML='<defs>'+psMintGrad('ps-mint-or','ps-mint-onyx')+'</defs><symbol id="ps-mintor" viewBox="0 0 64 64">'+psMintCorps({or:'ps-mint-or',onyx:'ps-mint-onyx'})+'</symbol>';
+  document.body.appendChild(s);
+}
+function psMintSVG(seul,w){
+  if(seul)return '<svg xmlns="http://www.w3.org/2000/svg"'+(w?' width="'+w+'" height="'+w+'"':'')+' viewBox="0 0 64 64"><defs>'+psMintGrad('o','n')+'</defs>'+psMintCorps({or:'o',onyx:'n'})+'</svg>';
+  psMintDefs();
+  return '<use href="#ps-mintor"/>';
+}
 function psI(n,cls){
   if(n==='cyclope')return '<svg class="ps-ic'+(cls?' '+cls:'')+'" viewBox="0 0 56 56" aria-hidden="true"><path fill-rule="evenodd" d="'+PS_CYCLOPE+'"/></svg>';
   if(n==='arobase')return '<svg class="ps-ic ps-ic-tr'+(cls?' '+cls:'')+'" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0zm0 0v1.5a2.5 2.5 0 0 0 5 0V12a9 9 0 1 0-3.5 7.1"/></svg>';
-  if(n==='drachme')return '<svg class="ps-ic ps-dr-ic'+(cls?' '+cls:'')+'" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" fill="#E7C25A"/><circle cx="12" cy="12" r="7" fill="none" stroke="#8A6512" stroke-width="1.2"/><path d="M12 7.6l4 7.6H8z" fill="none" stroke="#5E4300" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+  // la pièce des Mint’or (« drachme » : l'identifiant d'avant reste) : le symbole frappé #ps-mintor
+  if(n==='drachme')return '<svg class="ps-ic ps-dr-ic'+(cls?' '+cls:'')+'" viewBox="0 0 64 64" aria-hidden="true">'+psMintSVG()+'</svg>';
   var s=PS_SF[n];
   // un nom de symbole d'Apple donné tel quel (les quêtes, le boss de la semaine : pass-mythes.js)
   if(!s&&typeof JD_SF!=='undefined'&&JD_SF[n])s=n;
@@ -536,7 +571,7 @@ function psColHTML(C,n){
     +psCaseHTML(C,n,'b')+'</div>';
 }
 // Le visuel d'un coffre (la piste, les coffres, les récompenses, les messages, le Grand Livre) : son portrait en 3D (pass-3d.js,
-// fait une fois par visite quand l'onglet Coffres s'ouvre), sinon le dessin d'avant. La pièce Δ de même (psDeltaVisuel).
+// fait une fois par visite quand l'onglet Coffres s'ouvre), sinon le dessin d'avant. La pièce des Mint’or de même (psDeltaVisuel).
 function psCoffreVisuel(t,taille){
   var u=typeof ps3PortraitUrl==='function'&&PS_COFFRES[t]?ps3PortraitUrl(t):'';
   if(u)return '<img class="ps-co ps-co-'+t+' ps-co-3d'+(taille?' t-'+taille:'')+'" src="'+u+'" alt="" aria-hidden="true" draggable="false">';

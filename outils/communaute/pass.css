@@ -144,7 +144,7 @@ html.v2 #ps .ps-b.ps-or:hover,html.v2 .ps-ouv .ps-b.ps-or:hover{background:var(-
 .ps-lien .ps-ic{width:14px;height:14px}
 .ps-ic{width:18px;height:18px;flex:0 0 auto;fill:currentColor}
 svg.ps-ic path,svg.ps-ic text{fill:currentColor}
-.ps-dr-ic path{fill:none!important}
+.ps-dr-ic{overflow:visible}
 svg.ps-ic-tr path{fill:none!important;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .ps-tu{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#3A3A3C;color:#fff;flex:0 0 auto}
 .ps-tu .ps-ic{width:18px;height:18px}
@@ -356,7 +356,7 @@ html.v2-calme #ps .ps-barre::before{transition:none}
 .ps-cs.fait{color:#30D158}
 .ps-cs.ar{color:rgba(235,235,245,.75)}
 .ps-ap-dr .ps-dr-ic{width:44px;height:44px}
-/* la pièce Δ en portrait 3D (psDeltaVisuel) : l'image (6:5) aux tailles de la pièce dessinée */
+/* la pièce des Mint’or en portrait 3D (psDeltaVisuel) : l'image (6:5) aux tailles de la pièce dessinée */
 .ps-dr-3d{display:block;width:60px;height:50px;object-fit:contain;-webkit-user-drag:none;user-select:none}
 .ps-rc .ps-ap-dr .ps-dr-3d{width:88px;height:74px}
 .ps-rc.b .ps-ap-dr .ps-dr-3d{width:72px;height:60px}
