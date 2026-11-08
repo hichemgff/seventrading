@@ -247,6 +247,13 @@ personne ne te copie en temps réel. Le net n'apparaît que si tu le choisis, et
   « vive » (le différé s'ajoute au retard de l'onglet Tradovate).
 - Test : `cmdirect.mjs` (1440 900, 390 844 ; Firestore simulé de `sfmock.mjs`, heure fixée, bougies simulées).
 
+### La salle en direct (8 novembre 2026)
+
+La synchro nourrit aussi **« En séance maintenant » de la salle des traders** (`outils/communaute/salle-live.js`, note
+`communaute-traders`) : l'anneau du direct et le P&L du jour en temps réel des traders reliés qui sont dans la salle. `sync.js` émet
+**`jd-tvx-trades`** (`detail: {nom, n}`) après chaque lot rangé par `appliquerLot` : la salle réécrit le direct tout de suite. Réservé comme
+le reste (`cmlPermis` → `tvxAutorise`) ; jamais le sens, la taille ni le prix d'une position.
+
 ### À faire avant un lancement public (dans l'étude)
 1. **Un essai sur un vrai compte de prop firm** (Apex ou Lucid) : les `buyFillId/sellFillId` du relevé « Performance »
    égalent-ils les ids des fills ? Le brut recalculé égale-t-il le `pnl` au centime ? L'instantané couvre-t-il la journée

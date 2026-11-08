@@ -149,6 +149,10 @@ js = js + (CM / 'salles.js').read_text(encoding='utf-8')
 # marché (il enveloppe renderCommu, cmTabsBoutons, cmTabsMaj, switchView, cmmEchap) et avant les adresses.
 css = css.replace(_resp, (CM / 'traders.css').read_text(encoding='utf-8') + _resp, 1)
 js = js + (CM / 'traders.js').read_text(encoding='utf-8')
+# La salle en direct (outils/communaute/salle-live.*, 8 novembre 2026) : « En séance maintenant », l'anneau du direct et le P&L
+# du jour en temps réel des traders reliés à Tradovate qui sont dans la salle. Juste après la salle des traders.
+css = css.replace(_resp, (CM / 'salle-live.css').read_text(encoding='utf-8') + _resp, 1)
+js = js + (CM / 'salle-live.js').read_text(encoding='utf-8')
 
 # La Communauté, une autre sphère (outils/communaute/sphere.*, 7 novembre 2026) : les écrans qui entrent dans le sens du geste,
 # les nombres qui défilent, la présence en direct (« Là maintenant »), le profil en vitrine, le Classement qui bouge. Après tous

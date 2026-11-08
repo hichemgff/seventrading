@@ -266,6 +266,8 @@
       try { await tvAppliquer(true, C); } catch (e) { try { await saveUserData(d); } catch (_) {} }
       annoncer(lot, nom, neuf);
       redessiner(nom);
+      // La salle des traders (outils/communaute/salle-live.js) : le direct se réécrit tout de suite.
+      try { window.dispatchEvent(new CustomEvent('jd-tvx-trades', { detail: { nom: nom, n: neuf.length } })); } catch (e) {}
       // La séance du jour continue : son débrief arrivera quand plus aucun trade ne viendra (outils/comptes/debrief.js).
       var der = neuf.reduce(function (m, t) { return t.date > m ? t.date : m; }, '');
       if (typeof dbfVeiller === 'function' && der) dbfVeiller(nom, der);

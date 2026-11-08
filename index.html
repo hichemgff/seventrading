@@ -38084,7 +38084,7 @@ html.v2-calme .sl *{transition:none!important;animation:none!important}
    ══════════════════════════════════════════════════════════════════════ */
 .sdt{--sdt-mu:rgba(235,235,245,.6);--sdt-mu2:rgba(235,235,245,.42);--sdt-ln:rgba(84,84,88,.45);--sdt-remp:rgba(118,118,128,.16);
   --sdt-filet:rgba(255,255,255,.085);--sdt-tuile:#2C2C2E;--sdt-ecran:#0E0E10;--sdt-direct:#FF453A;
-  min-width:0;max-width:100%;color:#fff;color:light-dark(#1D1D1F,#fff);font-family:var(--ap-font,-apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,system-ui,sans-serif)}@supports (color:light-dark(#000,#fff)){.sdt{--sdt-mu:light-dark(rgba(60,60,67,.78),rgba(235,235,245,.6));--sdt-mu2:light-dark(rgba(60,60,67,.654),rgba(235,235,245,.42));--sdt-ln:light-dark(rgba(84,84,88,.248),rgba(84,84,88,.45));--sdt-remp:light-dark(rgba(118,118,128,.088),rgba(118,118,128,.16));--sdt-filet:light-dark(rgba(0,0,0,.064),rgba(255,255,255,.085));--sdt-tuile:light-dark(#E5E5EA,#2C2C2E);--sdt-ecran:light-dark(#FFFFFF,#0E0E10);--sdt-direct:light-dark(#FF3B30,#FF453A)}}
+  min-width:0;max-width:100%;color:#fff;color:light-dark(#1D1D1F,#fff);font-family:var(--ap-font,-apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,system-ui,sans-serif)}@supports (color:light-dark(#000,#fff)){.sdt{--sdt-mu:light-dark(rgba(60,60,67,.78),rgba(235,235,245,.6));--sdt-mu2:light-dark(rgba(60,60,67,.654),rgba(235,235,245,.42));--sdt-ln:light-dark(rgba(60,60,67,.225),rgba(84,84,88,.45));--sdt-remp:light-dark(rgba(118,118,128,.088),rgba(118,118,128,.16));--sdt-filet:light-dark(rgba(0,0,0,.064),rgba(255,255,255,.085));--sdt-tuile:light-dark(#E5E5EA,#2C2C2E);--sdt-ecran:light-dark(#FFFFFF,#0E0E10);--sdt-direct:light-dark(#FF3B30,#FF453A)}}
 .sdt svg{flex:none}
 .sdt svg.jd-sf,.sdt-lb svg.jd-sf{width:18px;height:18px}
 .sdt .cm-sr,.sdt-lb .cm-sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -38274,6 +38274,187 @@ html.v2 :is(.sdt-champ textarea,#sdtc#sdtc#sdtc#sdtc#sdtc):focus{outline:none!im
   .sdt-neufs{height:40px}
 }
 @media (pointer:coarse){.sdt-o,.sdt-env,.sdt-m-x{min-width:40px;min-height:40px}}
+
+/* ══════════════════════════════════════════════════════════════════════
+   LA SALLE EN DIRECT (outils/communaute/salle-live.js ; préfixe sdl) — « En séance maintenant » dans la rubrique de la salle,
+   la rangée du Mode Trading, l'anneau du direct autour des photos (le rouge des badges, comme le direct de la Communauté),
+   le P&L du jour en vert ou en rouge pleins, la courbe en marches coupée à zéro, l'orange de la position qui attend.
+   ══════════════════════════════════════════════════════════════════════ */
+.sdl{min-width:0;padding:18px 20px 16px;border-radius:22px;background-color:var(--cm-teinte,rgba(20,20,22,.6));background-image:var(--cm-voile,none);border:1px solid var(--cm-filet,var(--sdt-filet));box-shadow:none;container:sdl/inline-size}@supports (color:light-dark(#000,#fff)){.sdl{background-color:var(--cm-teinte,light-dark(rgba(255,255,255,.78),rgba(20,20,22,.6)));background-image:var(--cm-voile,none)}}
+.sdl[hidden],.sdl-m[hidden]{display:none}
+.sdl svg.jd-sf,.sdl-m svg.jd-sf,.sdl-msg svg.jd-sf{width:16px;height:16px}
+
+/* ── La tête ── */
+.sdl-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px 16px;flex-wrap:wrap}
+.sdl-h-t{min-width:0;flex:1 1 280px}
+.sdl-h-k{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:var(--sdt-mu)}
+.sdl-h-k i{width:7px;height:7px;border-radius:50%;background:var(--sdt-direct,#FF453A)}@supports (color:light-dark(#000,#fff)){.sdl-h-k i{background:var(--sdt-direct,light-dark(#FF3B30,#FF453A))}}
+.sdl-h h3{margin:6px 0 2px;font-family:var(--ap-font-d,-apple-system,BlinkMacSystemFont,'SF Pro Display',Inter,system-ui,sans-serif);font-size:22px;line-height:1.15;font-weight:700;letter-spacing:-.022em;color:#fff;color:light-dark(#1D1D1F,#fff)}
+.sdl-h-s{margin:0;font-size:13.5px;line-height:1.4;color:var(--sdt-mu);font-variant-numeric:tabular-nums}
+.sdl-h-b{flex:none;max-width:100%}
+.sdl-h-b span{overflow:hidden;text-overflow:ellipsis}
+
+/* ── Les réglages et l'invitation ── */
+.sdl-rg{margin:14px 0 0;border-radius:16px;background:var(--sdt-remp);overflow:hidden}
+.sdl-rg ul{list-style:none;margin:0;padding:0}
+.sdl-rg li{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 14px}
+.sdl-rg li+li{border-top:1px solid var(--sdt-ln)}
+.sdl-rg-t{display:flex;flex-direction:column;gap:3px;min-width:0}
+.sdl-rg-t b{font-size:14.5px;font-weight:550;color:#fff;color:light-dark(#1D1D1F,#fff)}
+.sdl-rg-t em{font-style:normal;font-size:12.5px;line-height:1.4;color:var(--sdt-mu)}
+.sdl-sw{all:unset;box-sizing:border-box;position:relative;flex:none;width:50px;height:24px;border-radius:999px;background:#39393D;background:light-dark(#D1D1D6,#39393D);cursor:pointer;transition:background .25s}
+.sdl-sw i{position:absolute;top:2px;left:2px;width:28px;height:20px;border-radius:999px;background:#fff;transition:transform .3s var(--cm-ressort,ease)}
+.sdl-sw[aria-checked="true"]{background:#30D158;background:light-dark(#34C759,#30D158)}
+.sdl-sw[aria-checked="true"] i{transform:translateX(18px)}
+.sdl-sw:focus-visible{outline:2px solid rgba(255,255,255,.85);outline:2px solid light-dark(rgba(0,0,0,.637),rgba(255,255,255,.85));outline-offset:2px}
+.sdl-inv{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:14px 0 0;padding:14px 16px;border-radius:16px;background:var(--sdt-remp)}
+.sdl-inv-i{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#3A3A3C;background:light-dark(#D1D1D6,#3A3A3C);color:#fff;color:light-dark(#1D1D1F,#fff)}
+.sdl-inv-i svg.jd-sf{width:20px;height:20px}
+.sdl-inv-x{flex:1 1 280px;min-width:0}
+.sdl-inv-x b{font-size:15px;font-weight:650;color:#fff;color:light-dark(#1D1D1F,#fff)}
+.sdl-inv-x p{margin:3px 0 0;font-size:13px;line-height:1.45;color:var(--sdt-mu)}
+.sdl-inv-a{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ── La prochaine annonce forte ── */
+.sdl-an{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 0;padding:10px 12px 10px 14px;border-radius:14px;background:var(--sdt-remp)}
+.sdl-an>svg.jd-sf{color:#AEAEB2;color:light-dark(#5D5D5F,#AEAEB2)}
+.sdl-an-x{flex:1 1 220px;min-width:0;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.sdl-an-x b{font-size:14px;font-weight:650;color:#fff;color:light-dark(#1D1D1F,#fff)}
+.sdl-an-x>span{font-size:13px;color:var(--sdt-mu);font-variant-numeric:tabular-nums}
+.sdl-an.ouv .sdl-an-t{color:#FF9F43;color:light-dark(#C93400,#FF9F43);font-weight:600}
+.sdl-an-b{height:32px;padding:0 14px;font-size:13px}
+
+/* ── Les cartes ── */
+.sdl-cartes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin:14px 0 0;min-width:0}
+/* une carte est un conteneur : seule (ou à deux sur un grand écran), elle passe sur scène — la courbe en grand à droite */
+.sdl-k{position:relative;min-width:0;padding:14px 14px 12px;border-radius:18px;background:#1C1C1E;background:light-dark(#FFFFFF,#1C1C1E);border:1px solid var(--sdt-filet);container:sdlk/inline-size}
+.sdl-k-in{display:flex;flex-direction:column;gap:10px;min-width:0}
+.sdl-k.fini{background:rgba(28,28,30,.6);background:light-dark(rgba(255,255,255,.78),rgba(28,28,30,.6))}
+.sdl-k.sdl-in{animation:sdl-in .42s var(--sph-ressort,cubic-bezier(.2,.8,.2,1)) both}
+@keyframes sdl-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.sdl-k-h{display:flex;align-items:center;gap:10px;min-width:0}
+.sdl-av{position:relative;flex:none;display:inline-grid;place-items:center;border-radius:50%}
+.sdl-k .sdl-av .cm-av{width:40px;height:40px;font-size:14px}
+/* l'anneau du direct : le rouge des badges, à 2 px de la photo (une bordure, jamais une ombre) */
+.sdl-av.on .cm-av,.sdt-m-a.sdl-on .cm-av,.sdt-liste li.sdl-on .cm-av{outline:2px solid #FF453A;outline:2px solid light-dark(#FF3B30,#FF453A);outline-offset:2px}
+.sdl-pil{position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);display:inline-flex;align-items:center;height:15px;padding:0 5px;border-radius:4px;background:#FF453A;background:light-dark(#FF3B30,#FF453A);color:#fff;color:light-dark(#1D1D1F,#fff);
+  font-style:normal;font-size:8.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;border:2px solid #1C1C1E;border:2px solid light-dark(#FFFFFF,#1C1C1E)}
+.sdl-k-q{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.sdl-k-q b{font-size:15px;font-weight:650;color:#fff;color:light-dark(#1D1D1F,#fff);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sdl-et{display:flex;align-items:center;gap:6px;min-width:0;font-style:normal;font-size:12.5px;color:var(--sdt-mu);font-variant-numeric:tabular-nums}
+.sdl-et>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.sdl-pt{flex:none;width:7px;height:7px;border-radius:50%;background:#FF9F43;background:light-dark(#FF9500,#FF9F43)}
+.sdl-et.en-pos{color:rgba(235,235,245,.86);color:light-dark(rgba(60,60,67,.92),rgba(235,235,245,.86))}
+.sdl-bv{all:unset;box-sizing:border-box;flex:none;display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 10px;border-radius:999px;background:#2C2C2E;background:light-dark(#E5E5EA,#2C2C2E);color:#fff;color:light-dark(#1D1D1F,#fff);font-size:12.5px;font-weight:600;cursor:pointer}
+.sdl-bv:hover{background:#3A3A3C;background:light-dark(#D1D1D6,#3A3A3C)}
+.sdl-bv:focus-visible{outline:2px solid rgba(255,255,255,.8);outline:2px solid light-dark(rgba(0,0,0,.6),rgba(255,255,255,.8));outline-offset:2px}
+.sdl-bv.fait{background:#5C5C61;background:light-dark(#FFFFFF,#5C5C61)}
+.sdl-bv b,.sdl-bv-n b{font-weight:700;font-variant-numeric:tabular-nums}
+.sdl-bv svg.jd-sf,.sdl-bv-n svg.jd-sf{width:14px;height:14px}
+.sdl-bv-n{flex:none;display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 10px;border-radius:999px;background:#2C2C2E;background:light-dark(#E5E5EA,#2C2C2E);color:#fff;color:light-dark(#1D1D1F,#fff);font-size:12.5px}
+.sdl-k-v{display:flex;align-items:baseline;gap:8px;min-width:0;margin-top:2px}
+.sdl-pnl{font-family:var(--ap-font-d,-apple-system,BlinkMacSystemFont,'SF Pro Display',Inter,system-ui,sans-serif);font-size:30px;line-height:1.05;font-weight:700;letter-spacing:-.025em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sdl-pnl.hausse,.sdl-li b.hausse,.sdl-ch b.hausse,.sdl-mo b.hausse{color:#30D158;color:light-dark(#248A3D,#30D158)}
+.sdl-pnl.baisse,.sdl-li b.baisse,.sdl-ch b.baisse,.sdl-mo b.baisse{color:#FF453A;color:light-dark(#D70015,#FF453A)}
+.sdl-pnl.egal,.sdl-li b.egal,.sdl-ch b.egal,.sdl-mo b.egal{color:#fff;color:light-dark(#1D1D1F,#fff)}
+.sdl-k-v em{font-style:normal;font-size:12.5px;color:var(--sdt-mu2)}
+.sdl-k-v.prive{min-height:32px;align-items:center}
+.sdl-prive{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:600;color:var(--sdt-mu)}
+.sdl-c{display:flex;flex-direction:column;gap:4px;min-width:0}
+.sdl-c-s{position:relative;display:block;height:56px;min-width:0}
+.sdl-c svg{display:block;width:100%;height:100%;overflow:visible}
+.sdl-c-z{stroke:#3A3A3C;stroke:light-dark(#D1D1D6,#3A3A3C);stroke-width:1}
+.sdl-c-h,.sdl-c-b,.sdl-c-n{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.sdl-c-h{stroke:#30D158;stroke:light-dark(#34C759,#30D158)}
+.sdl-c-b{stroke:#FF453A;stroke:light-dark(#FF3B30,#FF453A)}
+.sdl-c-n{stroke:#8E8E93}
+.sdl-c-ax{display:flex;justify-content:space-between;font-size:11px;color:var(--sdt-mu2);font-variant-numeric:tabular-nums}
+.sdl-c-p{position:absolute;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:#fff;pointer-events:none}
+.sdl-c-p.hausse{background:#30D158;background:light-dark(#34C759,#30D158)}.sdl-c-p.baisse{background:#FF453A;background:light-dark(#FF3B30,#FF453A)}
+.sdl-k-s{list-style:none;display:flex;gap:0;margin:0;padding:10px 0 0;border-top:1px solid var(--sdt-ln);min-width:0}
+.sdl-k-s li{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:1px;padding:0 8px}
+.sdl-k-s li:first-child{padding-left:0}
+.sdl-k-s li+li{border-left:1px solid var(--sdt-ln)}
+.sdl-k-s b{font-size:15px;font-weight:650;color:#fff;color:light-dark(#1D1D1F,#fff);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sdl-k-s span{font-size:11.5px;color:var(--sdt-mu2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sdl-k-moi{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.sdl-part{height:32px;padding:0 12px;font-size:12.5px;max-width:100%}
+.sdl-part span{overflow:hidden;text-overflow:ellipsis}
+.sdl-k-vu{font-size:11.5px;color:var(--sdt-mu2)}
+.sdl-toi{position:absolute;left:12px;right:12px;bottom:12px;display:flex;align-items:center;gap:8px;margin:0;padding:8px 12px;border-radius:12px;background:#3A3A3C;background:light-dark(#D1D1D6,#3A3A3C);color:#fff;color:light-dark(#1D1D1F,#fff);font-size:13px;font-weight:600}
+.sdl-toi{animation:sdl-in .36s var(--sph-ressort,ease) both}
+.sdl-vide{display:flex;align-items:center;gap:10px;grid-column:1/-1;margin:0;padding:12px 2px;font-size:13.5px;line-height:1.45;color:var(--sdt-mu)}
+.sdl-vide svg.jd-sf{width:20px;height:20px;color:#AEAEB2;color:light-dark(#5D5D5F,#AEAEB2)}
+
+/* ── Le fil de la séance ── */
+.sdl-mo{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--sdt-ln)}
+.sdl-mo h4{margin:0 0 6px;font-size:12px;font-weight:650;letter-spacing:.05em;text-transform:uppercase;color:var(--sdt-mu2)}
+.sdl-mo ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(max(260px,calc(50% - 16px)),1fr));gap:2px 24px}
+.sdl-mo li{display:flex;align-items:center;gap:9px;min-width:0;padding:5px 0;font-size:13px;color:rgba(235,235,245,.86);color:light-dark(rgba(60,60,67,.92),rgba(235,235,245,.86))}
+.sdl-mo li .cm-av{flex:none;width:22px;height:22px;font-size:9px}
+.sdl-mo li>span{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sdl-mo li b{font-weight:650;font-variant-numeric:tabular-nums}
+.sdl-mo time{flex:none;font-size:11.5px;color:var(--sdt-mu2);font-variant-numeric:tabular-nums}
+.sdl-pied{margin:12px 0 0;font-size:12px;line-height:1.45;color:var(--sdt-mu2)}
+
+/* ── Les connectés : le P&L du jour à droite ── */
+.sdt-liste li .sdt-l-t{flex:1 1 auto}
+.sdl-li{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:1px;margin-left:auto;text-align:right}
+.sdl-li b{font-size:13.5px;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sdl-li em{font-style:normal;font-size:11.5px;color:var(--sdt-mu2);white-space:nowrap}
+.sdl-li.en-pos em{color:#FF9F43;color:light-dark(#C93400,#FF9F43)}
+
+/* ── La séance partagée dans la discussion ── */
+.sdl-msg{display:flex;flex-direction:column;gap:6px;width:min(100%,340px);margin:6px 0 2px;padding:12px 14px;border-radius:16px;background:#1C1C1E;background:light-dark(#FFFFFF,#1C1C1E);border:1px solid var(--sdt-filet)}
+.sdl-msg-k{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--sdt-mu)}
+.sdl-msg-k svg.jd-sf{width:14px;height:14px}
+.sdl-msg .sdl-pnl{font-size:26px}
+.sdl-msg .sdl-c-s{height:46px}
+.sdl-msg-s{font-size:12.5px;color:var(--sdt-mu);font-variant-numeric:tabular-nums}
+
+/* ── Le Mode Trading : une rangée au-dessus de la discussion ── */
+.sdl-m{display:flex;align-items:center;gap:10px;min-width:0;margin:0 0 8px;padding:0 0 8px;border-bottom:1px solid var(--sdt-ln)}
+.sdl-m-k{flex:none;display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:650;letter-spacing:.05em;text-transform:uppercase;color:var(--sdt-mu)}
+.sdl-m-k i{width:6px;height:6px;border-radius:50%;background:#FF453A;background:light-dark(#FF3B30,#FF453A)}
+.sdl-m-l{flex:1 1 auto;min-width:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.sdl-m-l::-webkit-scrollbar{display:none}
+.sdl-ch{flex:none;display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 10px 0 5px;border-radius:999px;background:#2C2C2E;background:light-dark(#E5E5EA,#2C2C2E)}
+.sdl-ch .cm-av{width:24px;height:24px;font-size:9px}
+.sdl-ch .sdl-av.on .cm-av{outline-offset:1px}
+.sdl-ch-t{display:flex;flex-direction:column;line-height:1.1}
+.sdl-ch-t em{font-style:normal;font-size:11px;color:var(--sdt-mu);max-width:96px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sdl-ch-t b{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sdl-ch.en-pos .sdl-ch-t b.egal{color:#FF9F43;color:light-dark(#C93400,#FF9F43)}
+/* la rangée prend sa place dans la hauteur fixe de la discussion (sinon le champ sortirait du bloc) */
+#mt .sdt-m:has(>.sdl-m:not([hidden])) .sdt-flux{height:286px}
+
+@container sdlk (min-width:600px){
+  .sdl-k-in{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);grid-template-areas:"h c" "v c" "s c" "m c";column-gap:32px;row-gap:12px;align-items:start}
+  .sdl-k-h{grid-area:h}.sdl-k-v{grid-area:v}.sdl-k-s{grid-area:s}.sdl-k-moi{grid-area:m}
+  .sdl-k-in>.sdl-c{grid-area:c;align-self:stretch}
+  .sdl-k-in>.sdl-c .sdl-c-s{flex:1 1 auto;height:auto;min-height:150px}
+  .sdl-k .sdl-av .cm-av{width:48px;height:48px;font-size:16px}
+  .sdl-k-q b{font-size:17px}
+  .sdl-pnl{font-size:40px}
+  .sdl-toi{left:auto;width:300px}
+}
+@container sdl (max-width:560px){
+  /* les cartes à l'étroit, au téléphone */
+  .sdl-cartes{grid-template-columns:minmax(0,1fr)}
+  .sdl-mo ol{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:640px){
+  .sdl{padding:16px 14px 14px;border-radius:18px}
+  .sdl-h h3{font-size:20px}
+  .sdl-h-b{width:100%;height:40px}
+  .sdl-bv,.sdl-bv-n{height:40px;padding:0 12px}
+  .sdl-part,.sdl-an-b{height:40px}
+  .sdl-sw{width:50px;height:30px}
+  .sdl-sw i{top:3px;height:24px}
+  .sdl-inv-a .cm-btn{flex:1 1 0;height:40px}
+}
+html.v2-calme :is(.sdl-k.sdl-in,.sdl-toi),html.v2-calme .sdl-sw,html.v2-calme .sdl-sw i{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){:is(.sdl-k.sdl-in,.sdl-toi),.sdl-sw,.sdl-sw i{animation:none!important;transition:none!important}}
 /* ══════════════════════════════════════════════════════════════════════
    LA COMMUNAUTÉ, UNE AUTRE SPHÈRE (outils/communaute/sphere.css, avec sphere.js ; 7 novembre 2026)
    Le mouvement (les écrans qui entrent dans le sens du geste, les nombres qui défilent, le cœur qui éclot), la présence
@@ -43763,6 +43944,12 @@ html.v2.clair .sph-pf .sph-ban::after{background:linear-gradient(180deg,transpar
    ligne de l'œuvre de la fiche aussi. */
 html.v2.clair .psa{--jd-cs:dark;color-scheme:dark}
 html.v2.clair .pcd-c.non>.psa .psa-k{filter:saturate(.85) brightness(.88)}
+/* La salle en direct (outils/communaute/salle-live.css) : « Bravo » et « Applaudi » restent des capsules grises en clair ; la pastille
+   « En direct » se détache de la carte blanche. */
+html.v2.clair .sdl-bv,html.v2.clair .sdl-bv-n{background:#E5E5EA;color:#1D1D1F}
+html.v2.clair .sdl-bv:hover{background:#D1D1D6}
+html.v2.clair .sdl-bv.fait{background:#C7C7CC}
+html.v2.clair .sdl-pil{border-color:#fff}
 </style>
 <!--/JD-CLAIR-->
 </head>
@@ -155026,6 +155213,8 @@ function swuProfilMaj(){
       try { await tvAppliquer(true, C); } catch (e) { try { await saveUserData(d); } catch (_) {} }
       annoncer(lot, nom, neuf);
       redessiner(nom);
+      // La salle des traders (outils/communaute/salle-live.js) : le direct se réécrit tout de suite.
+      try { window.dispatchEvent(new CustomEvent('jd-tvx-trades', { detail: { nom: nom, n: neuf.length } })); } catch (e) {}
       // La séance du jour continue : son débrief arrivera quand plus aucun trade ne viendra (outils/comptes/debrief.js).
       var der = neuf.reduce(function (m, t) { return t.date > m ? t.date : m; }, '');
       if (typeof dbfVeiller === 'function' && der) dbfVeiller(nom, der);
@@ -160333,15 +160522,19 @@ async function sdtCreer(){
 function sdtBattre(){
   clearInterval(SDT.tB);
   sdtPresence(true);
-  SDT.tB=setInterval(function(){if(!sdtLa()){clearInterval(SDT.tB);SDT.tB=0;return}sdtVerifier();if(!document.hidden&&sdtLa())sdtPresence(true)},SDT_BATT);
+  SDT.tB=setInterval(function(){if(!sdtLa()){clearInterval(SDT.tB);SDT.tB=0;return}sdtVerifier();if((!document.hidden||sdtTient())&&sdtLa())sdtPresence(true)},SDT_BATT);
 }
 function sdtPresence(on){
   var F=window.fbFns, db=window.fbDb, moi=sdtMoi();if(!F||!db||!moi)return;
   if(on&&!SDT.doc)return;   // la salle n'existe pas encore : sdtCreer s'en charge
-  var m={};m['votes.'+moi]=on?{s:Date.now(),p:sdtPseudo(),o:SDT.ici.m?'m':'c'}:(F.deleteField?F.deleteField():null);
+  var v=null;if(on){v={s:Date.now(),p:sdtPseudo(),o:SDT.ici.m?'m':'c'};if(typeof sdlEnrichir==='function')try{sdlEnrichir(v)}catch(_){}}
+  var m={};m['votes.'+moi]=on?v:(F.deleteField?F.deleteField():null);
   if(on)SDT.batT=Date.now();
   try{Promise.resolve(F.updateDoc(F.doc(db,'posts',SDT_ID),m)).catch(function(){})}catch(_){}
 }
+// En séance (salle-live.js : le direct allumé, un trade il y a moins de 30 min ou une position ouverte), la présence tient
+// même quand Minotor est caché : on trade dans l'onglet Tradovate.
+function sdtTient(){return typeof sdlTient==='function'&&sdlTient()}
 function sdtPresents(){
   var V=(SDT.doc&&SDT.doc.votes)||{}, lim=Date.now()-SDT_PRES, L=[];
   // o = 'f' : un trader qui parcourt la Communauté ailleurs que dans la salle (sphere.js, « Là maintenant ») — pas un connecté
@@ -160369,12 +160562,13 @@ function sdtCharpente(w){
       +'<button type="button" class="sdt-neufs" id="sdt-'+w+'-neufs" hidden onclick="sdtEnBas(\''+w+'\',true)">'+sdtI('bas')+'<span>Nouveaux messages</span></button>'
       +form
     +'</section>';
-  if(!cm)return '<div class="sdt sdt-m" id="sdt-m" data-casse="non">'+disc+'</div>';
+  if(!cm)return '<div class="sdt sdt-m" id="sdt-m" data-casse="non"><div class="sdl-m" id="sdl-m" data-lx="non" hidden></div>'+disc+'</div>';
   return '<section class="sdt sdt-c" id="sdt-c" data-casse="non" aria-labelledby="sdt-c-t">'
     +'<header class="sdt-tete"><div class="sdt-tete-t"><span class="sdt-live"><i></i>Ouverte en permanence</span>'
       +'<h2 id="sdt-c-t">La salle des traders</h2>'
       +'<p>Discute du marché en direct avec les traders connectés, partage tes captures et tes vidéos pendant que tu trades. Elle est aussi dans le Mode Trading.</p></div>'
       +'<button type="button" class="cm-btn sdt-vers-mt" onclick="sdtVersMT()">'+sdtI('trading')+'<span>Ouvrir le Mode Trading</span></button></header>'
+    +'<section class="sdl" id="sdl-c" aria-labelledby="sdl-t" data-lx="non" hidden></section>'
     +'<div class="sdt-g">'+disc
       +'<aside class="sdt-cote" aria-labelledby="sdt-c-ct"><h3 id="sdt-c-ct">Connectés</h3><div id="sdt-c-liste" class="sdt-liste"></div>'
         +'<p class="sdt-cote-n">Un trader est connecté quand il a la salle sous les yeux, ici ou dans le Mode Trading.</p></aside>'
@@ -160433,7 +160627,7 @@ function mtB_salle(el,x){
 /* ═══ LES CONNECTÉS ═══ */
 function sdtPresMaj(){
   // un signe de vie qui a pris du retard (un onglet resté caché) repart tout de suite
-  if(sdtLa()&&SDT.doc&&!document.hidden){var mv=((SDT.doc.votes||{})[sdtMoi()]);if((!mv||Date.now()-Number(mv.s||0)>SDT_BATT+5000)&&Date.now()-SDT.batT>5000)sdtPresence(true)}
+  if(sdtLa()&&SDT.doc&&(!document.hidden||sdtTient())){var mv=((SDT.doc.votes||{})[sdtMoi()]);if((!mv||Date.now()-Number(mv.s||0)>SDT_BATT+5000)&&Date.now()-SDT.batT>5000)sdtPresence(true)}
   var L=sdtPresents(), n=L.length;
   var pile='<span class="cm-pile" aria-hidden="true">'+L.slice(0,4).map(function(x){return '<span class="cm-pile-a">'+sdtAv(x.uid,sdtNom(x.uid,x.p),false)+'</span>'}).join('')+'</span>';
   var txt=n?sdtPl(n,'trader')+' connecté'+(n>1?'s':''):'Personne pour l’instant';
@@ -160446,11 +160640,13 @@ function sdtPresMaj(){
   var li=document.getElementById('sdt-c-liste');
   if(li){
     var moi=sdtMoi();
-    var h2=n?'<ul>'+L.map(function(x){return '<li>'+sdtAv(x.uid,sdtNom(x.uid,x.p))+'<span class="sdt-l-t"><b>'+sdtE(x.uid===moi?'Toi':sdtNom(x.uid,x.p))+'</b>'
-      +'<em>'+(x.o==='m'?sdtI('trading')+'Dans le Mode Trading':sdtI('commu')+'Dans la Communauté')+'</em></span></li>'}).join('')+'</ul>'
+    var live=typeof sdlEnSeance==='function'?sdlEnSeance:function(){return false}, li2=typeof sdlListeHTML==='function'?sdlListeHTML:function(){return ''};
+    var h2=n?'<ul>'+L.map(function(x){return '<li'+(live(x.uid)?' class="sdl-on"':'')+'>'+sdtAv(x.uid,sdtNom(x.uid,x.p))+'<span class="sdt-l-t"><b>'+sdtE(x.uid===moi?'Toi':sdtNom(x.uid,x.p))+'</b>'
+      +'<em>'+(x.o==='m'?sdtI('trading')+'Dans le Mode Trading':sdtI('commu')+'Dans la Communauté')+'</em></span>'+li2(x.uid)+'</li>'}).join('')+'</ul>'
       :'<p class="sdt-liste-v">Personne n’est connecté pour l’instant.</p>';
     if(li.dataset.h!==h2){li.dataset.h=h2;li.innerHTML=h2}
   }
+  if(typeof sdlVoir==='function')sdlVoir();
 }
 
 /* ═══ LE CHAMP ═══ */
@@ -160676,13 +160872,16 @@ async function sdtRetirer(id){
 
 /* ═══ LA DISCUSSION ═══ */
 function sdtFluxTous(){sdtFluxMaj('c');sdtFluxMaj('m')}
+// Une séance partagée (salle-live.js) vient de la synchro : seulement pour les membres qu'elle sert, comme tout le direct.
+function sdtVisible(M){return !(M&&M.m&&M.m.t==='pl')||(typeof sdlPermis==='function'&&sdlPermis())}
 function sdtJourTxt(ts){
   var j=sdtJ(ts), auj=sdtJ(Date.now()), hier=sdtJ(Date.now()-864e5);
   if(j===auj)return 'Aujourd’hui';if(j===hier)return 'Hier';
   try{return new Date(ts).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',timeZone:'Europe/Paris'})}catch(_){return j}
 }
 function sdtMediaHTML(M,w){
-  var m=M.m;if(!m||!m.k)return '';
+  var m=M.m;if(m&&m.t==='pl')return typeof sdlMsgHTML==='function'?sdlMsgHTML(M):'';
+  if(!m||!m.k)return '';
   var nom=sdtNom(M.uid,M.pseudo), r=m.w&&m.h?' style="aspect-ratio:'+m.w+' / '+m.h+'"':'';
   if(m.t==='img')return '<button type="button" class="sdt-md sdt-img"'+r+' onclick="sdtVoir(\''+sdtE(M.id)+'\')" aria-label="Agrandir la photo de '+sdtE(nom)+'">'
     +'<img alt="" data-sdt-img="'+sdtE(m.k)+'"'+(SDT.img[m.k]?' src="'+SDT.img[m.k]+'"':'')+'/></button>';
@@ -160694,7 +160893,7 @@ function sdtMediaHTML(M,w){
 }
 function sdtMsgHTML(M,w,adm,moi){
   var mien=M.uid===moi, nom=mien?'Toi':sdtNom(M.uid,M.pseudo), c=Number(M.cree)||0;
-  return '<span class="sdt-m-a">'+sdtAv(M.uid,M.pseudo||'?',w==='m'?false:undefined)+'</span>'
+  return '<span class="sdt-m-a" data-u="'+sdtE(M.uid||'')+'">'+sdtAv(M.uid,M.pseudo||'?',w==='m'?false:undefined)+'</span>'
     +'<div class="sdt-m-c"><span class="sdt-m-h"><b>'+sdtE(nom)+'</b><time datetime="'+new Date(c).toISOString()+'">'+sdtE(sdtHM(c))+'</time></span>'
       +(M.texte?'<p>'+sdtE(String(M.texte).slice(0,SDT_MAX))+'</p>':'')+sdtMediaHTML(M,w)+'</div>'
     +((mien||adm)&&SDT.ko!=='regle'?'<button type="button" class="sdt-m-x" onclick="sdtRetirer(\''+sdtE(M.id)+'\')" aria-label="Retirer ce message">'+sdtI('croix')+'</button>':'');
@@ -160711,6 +160910,7 @@ function sdtFluxMaj(w){
   // l'ordre voulu : un séparateur par jour, puis les messages
   var veut=[], jour='', avant='', avantT=0;
   SDT.msgs.forEach(function(M){
+    if(!sdtVisible(M))return;
     var c=Number(M.cree)||0, j=sdtJ(c);
     if(j!==jour){jour=j;veut.push({k:'j-'+j,j:c});avant=''}
     var suite=avant===M.uid&&c-avantT<5*60e3;avant=M.uid;avantT=c;
@@ -160743,6 +160943,7 @@ function sdtFluxMaj(w){
   else if(n>n0&&f.dataset.n!=='0'){V.neufs+=n-n0;var b=document.getElementById('sdt-'+w+'-neufs');if(b){b.hidden=false;b.querySelector('span').textContent=V.neufs>1?V.neufs+' nouveaux messages':'1 nouveau message'}}
   f.dataset.n=String(n);
   if(bas)sdtLu();
+  if(typeof sdlAnneauxMaj==='function')try{sdlAnneauxMaj()}catch(_){}
 }
 function sdtDefile(w){
   var f=document.getElementById('sdt-'+w+'-flux');if(!f)return;var V=sdtVue(w);
@@ -160821,7 +161022,7 @@ function sdtVoirFermer(vite){
 
 /* ═══ LES NON LUS (l'onglet de la Communauté) ═══ */
 function sdtNonLus(){
-  var moi=sdtMoi();return SDT.msgs.filter(function(M){return M.uid!==moi&&(Number(M.cree)||0)>SDT.vu}).length;
+  var moi=sdtMoi();return SDT.msgs.filter(function(M){return M.uid!==moi&&(Number(M.cree)||0)>SDT.vu&&sdtVisible(M)}).length;
 }
 function sdtLu(){
   var dernier=SDT.msgs.length?Number(SDT.msgs[SDT.msgs.length-1].cree)||0:0;
@@ -160891,6 +161092,489 @@ function sdtNonLusMaj(){
     if(typeof ADR_TITRES==='object'&&ADR_TITRES&&!ADR_TITRES['communaute/salle-des-traders'])ADR_TITRES['communaute/salle-des-traders']='Communauté, la salle des traders';
   }
   adr();if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',adr);else setTimeout(adr,0);
+})();
+
+/* ══════════════════════════════════════════════════════════════════════
+   LA SALLE EN DIRECT (outils/communaute/salle-live.js ; préfixe sdl, état SDL) — 8 novembre 2026.
+   Demande de l'utilisateur : « que La salle soit l'endroit pour pouvoir échanger pendant qu'on trade et qu'on puisse voir le
+   PNL en cours en temps réel des personnes présentes », « un anneau indiquant qu'ils sont en train de trader ».
+   Un trader relié à Tradovate qui allume son direct (social.salle) fait porter à son signe de vie dans la salle
+   (votes.<uid> de posts/salle-des-traders, la seule clé que les règles publiées le laissent écrire : aucune règle nouvelle)
+   ce que la salle montre de lui : en séance ou non, en position ou à plat (jamais le sens ni la taille), ses trades du jour,
+   sa réussite, et, s'il le choisit, son P&L du jour et sa courbe. Il se réécrit dès qu'un trade arrive de Tradovate.
+   Réservé, comme toute la synchro, aux membres qu'elle sert (cmlPermis → tvxAutorise) : les autres ne voient rien.
+   ══════════════════════════════════════════════════════════════════════ */
+var SDL_ACTIF=30*60e3, SDL_PAS=2500, SDL_PTS=48, SDL_MOMENTS=6, SDL_BRAVOS=20;
+var SDL={ecrit:'',tEcrit:0,tAtt:0,tC:0,tT:0,reg:false,avant:{},vu:false,moments:[],mVus:{},bravoVu:{},k:null,kLu:false,nClip:0,tPart:0,toi:null};
+
+function sdlPermis(){return typeof cmlPermis==='function'?cmlPermis():(typeof tvxAutorise==='function'&&tvxAutorise())}
+function sdlLie(){return typeof cmlSyncLiee==='function'?cmlSyncLiee():false}
+function sdlPeut(){return sdlPermis()&&sdlLie()}
+function sdlReg(d){
+  d=d||(typeof getUserData==='function'?getUserData():null)||{};
+  var s=d.social&&d.social.salle||null;
+  return {choisi:!!s,direct:!!(s&&s.direct===true),pnl:!!(s&&s.pnl===true)};
+}
+function sdlMoi(){return typeof sdtMoi==='function'?sdtMoi():''}
+function sdlE(s){return typeof sdtE==='function'?sdtE(s):String(s==null?'':s)}
+function sdlSF(n,c){return typeof jdSF==='function'?jdSF(n,c||'sdl-sf'):''}
+function sdlCalme(){return typeof sdtCalme==='function'&&sdtCalme()}
+function sdlHM(ms){return typeof sdtHM==='function'?sdtHM(ms):''}
+function sdlJ(ms){return typeof sdtJ==='function'?sdtJ(ms):''}
+function sdlR2(v){return Math.round((Number(v)||0)*100)/100}
+function sdlUsd(v){
+  var n=sdlR2(v), a=Math.abs(n);
+  return (n>0?'+':n<0?'−':'')+'$'+a.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function sdlUsdCourt(v){var n=Math.round(Number(v)||0);return (n>0?'+':n<0?'−':'')+'$'+Math.abs(n).toLocaleString('en-US')}
+function sdlTon(v){v=Number(v)||0;return v>0.004?'hausse':v<-0.004?'baisse':'egal'}
+function sdlDuree(ms){
+  var s=Math.max(0,Math.floor(ms/1000));
+  if(s<60)return s+' s';
+  var m=Math.floor(s/60);if(m<60)return m+' min';
+  var h=Math.floor(m/60),r=m%60;return h+' h '+String(r).padStart(2,'0');
+}
+function sdlIlYa(ms){var d=Date.now()-ms;return d<45e3?'à l’instant':'il y a '+sdlDuree(d)}
+function sdlNom(uid,p){return uid===sdlMoi()?'Toi':(typeof sdtNom==='function'?sdtNom(uid,p):(p||'Un trader'))}
+function sdlSig(o){try{return JSON.stringify(o==null?null:o)}catch(_){return ''}}
+
+/* ═══ CE QUE JE PUBLIE ═══ */
+// Ma séance du jour, d'après les trades arrivés de Tradovate (la synchro : o = 'x' le direct, 'h' le relevé capté) des
+// comptes reliés (jamais un compte démo) : une copie d'un compte à l'autre ne compte qu'une fois (comme le direct et Comparer).
+function sdlCalcul(now){
+  now=now||Date.now();
+  var d=typeof getUserData==='function'?getUserData():null;if(!d||!d.accounts)return null;
+  var R=sdlReg(d), auj=typeof todayISO==='function'?todayISO():'', tz=typeof sgFuseau==='function'?sgFuseau():'Europe/Paris';
+  var vus={}, L=[], comptes={}, sym='', deb=Infinity;
+  Object.keys(d.accounts).forEach(function(k){
+    var a=d.accounts[k];if(!a||!a.tvx||a.demo)return;
+    ['challenge','funded'].forEach(function(ph){
+      var pd=a[ph];if(!pd||!pd.tv||!Array.isArray(pd.tv.trades))return;
+      var f=null;try{f=typeof tvTauxFn==='function'?tvTauxFn(pd,a):null}catch(_){f=null}
+      pd.tv.trades.forEach(function(t){
+        if(!t||t.date!==auj||(t.o!=='x'&&t.o!=='h'))return;
+        var e=typeof sgUtc==='function'?sgUtc(t.date,t.t0,tz):NaN;if(!isFinite(e))return;
+        var x=e+Math.max(0,Number(t.sec)||0);
+        comptes[k]=1;
+        var cle=[e,x,t.ent,t.sor,t.sens,t.qty].join('|');
+        if(vus[cle])return;vus[cle]=1;
+        var n=Number(t.brut)||0;if(f&&typeof tvNet==='function')try{n=tvNet(t,f)}catch(_){}
+        L.push({e:e*1000,x:x*1000,n:n});deb=Math.min(deb,e*1000);
+        if(!sym&&typeof sgRacine==='function')sym=sgRacine(t.sym)||'';
+      });
+    });
+  });
+  // La position ouverte (la synchro, fraîche) : en position ou à plat — ni son sens, ni sa taille, ni son prix ne partent.
+  var P=typeof tvxPositions==='function'?tvxPositions():[], pos=0, pt=0;
+  (P||[]).forEach(function(p){
+    if(!p||!Number(p.q))return;
+    var a=p.nom&&d.accounts[p.nom];if(a&&a.demo)return;
+    pos=1;if(p.nom)comptes[p.nom]=1;
+    var t0=Number(p.t0);if(p.t0!=null&&isFinite(t0)&&t0>0)pt=pt?Math.min(pt,t0):t0;
+    if(!sym&&typeof sgRacine==='function')sym=sgRacine(p.sym)||'';
+  });
+  if(!L.length&&!pos)return null;
+  if(pt)deb=Math.min(deb,pt);
+  L.sort(function(a,b){return a.x-b.x||a.e-b.e});
+  var net=0,g=0;L.forEach(function(t){net+=t.n;if(t.n>0.004)g++});
+  var der=L.length?L[L.length-1].x:0;
+  var lv={v:1,a:(pos||(der&&now-der<SDL_ACTIF))?1:0,pos:pos,n:L.length,g:g,x:Math.max(1,Object.keys(comptes).length),deb:isFinite(deb)?deb:now,der:der,sym:String(sym||'').slice(0,8)};
+  if(pt)lv.pt=pt;
+  if(R.pnl){
+    lv.pnl=sdlR2(net);
+    if(L.length){lv.dn=sdlR2(L[L.length-1].n);lv.c=sdlCourbeCode(L,lv.deb)}
+  }
+  return lv;
+}
+// La courbe : « secondes depuis le début:P&L cumulé en dollars » par trade sorti, 48 points au plus (le dernier toujours).
+function sdlCourbeCode(L,deb){
+  var cum=0, P=L.map(function(t){cum+=t.n;return [Math.max(0,Math.round((t.x-deb)/1000)),Math.round(cum)]});
+  if(P.length>SDL_PTS){var Q=[],pas=(P.length-1)/(SDL_PTS-1);for(var i=0;i<SDL_PTS;i++)Q.push(P[Math.round(i*pas)]);P=Q}
+  return P.map(function(p){return p[0]+':'+p[1]}).join(';');
+}
+// Ce qu'un vote de la salle porte, relu en le vérifiant (un autre membre l'a écrit).
+function sdlLire(v){
+  if(!v||typeof v!=='object'||v.v!==1)return null;
+  var N=function(x,lo,hi){x=Number(x);return isFinite(x)&&x>=lo&&x<=hi?x:null};
+  var n=N(v.n,0,5000), g=N(v.g,0,5000), deb=N(v.deb,1e12,4e12);if(n==null||deb==null)return null;
+  var o={a:v.a?1:0,pos:v.pos?1:0,n:Math.round(n),g:Math.min(Math.round(g||0),Math.round(n)),x:Math.round(N(v.x,1,99)||1),deb:deb,der:N(v.der,0,4e12)||0,
+    pt:N(v.pt,1e12,4e12)||0,sym:String(v.sym||'').replace(/[^A-Z0-9]/gi,'').slice(0,8).toUpperCase()};
+  var pnl=N(v.pnl,-1e8,1e8);if(pnl!=null){o.pnl=pnl;var dn=N(v.dn,-1e8,1e8);if(dn!=null)o.dn=dn;o.c=sdlCourbeLire(v.c)}
+  return o;
+}
+function sdlCourbeLire(s){
+  if(typeof s!=='string'||s.length>2400)return [];
+  var P=[];s.split(';').some(function(x){var q=x.split(':'),t=Number(q[0]),v=Number(q[1]);if(isFinite(t)&&isFinite(v)&&t>=0&&Math.abs(v)<1e8)P.push([t,v]);return P.length>=SDL_PTS});
+  return P;
+}
+// Mes bravos du jour : {uid: ms}, vingt au plus (gardés dans mon vote : ils survivent à un rechargement).
+function sdlBravos(){
+  var auj=sdlJ(Date.now());
+  if(!SDL.kLu&&typeof SDT!=='undefined'&&SDT.doc){SDL.kLu=true;var mv=(SDT.doc.votes||{})[sdlMoi()];if(mv&&mv.k&&typeof mv.k==='object'&&!SDL.k){SDL.k={};Object.keys(mv.k).forEach(function(u){var t=Number(mv.k[u]);if(isFinite(t)&&sdlJ(t)===auj)SDL.k[u]=t})}}
+  var K=SDL.k||{}, o={}, n=0;
+  Object.keys(K).sort(function(a,b){return K[b]-K[a]}).forEach(function(u){if(n<SDL_BRAVOS&&sdlJ(K[u])===auj){o[u]=K[u];n++}});
+  return n?o:null;
+}
+// traders.js l'appelle à chaque signe de vie (sdtPresence) : le vote emporte mon direct et mes bravos.
+function sdlEnrichir(v){
+  if(!v||!sdlPermis())return v;
+  var R=sdlReg(), lv=R.direct&&sdlPeut()?sdlCalcul(Date.now()):null, k=sdlBravos();
+  if(lv)v.lv=lv;
+  if(k)v.k=k;
+  SDL.ecrit=sdlSig(lv)+'|'+sdlSig(k);SDL.tEcrit=Date.now();
+  return v;
+}
+// Le direct se réécrit dès que ma séance change (un trade arrivé, une position ouverte ou fermée), une fois par 2,5 s au plus.
+function sdlMaj(){
+  if(!sdlPermis()||typeof SDT==='undefined'||!SDT.doc||typeof sdtLa!=='function'||!sdtLa())return;
+  var R=sdlReg(), lv=R.direct&&sdlPeut()?sdlCalcul(Date.now()):null, sig=sdlSig(lv)+'|'+sdlSig(sdlBravos());
+  if(sig===SDL.ecrit)return;
+  var att=SDL_PAS-(Date.now()-SDL.tEcrit);
+  clearTimeout(SDL.tAtt);
+  if(att>0){SDL.tAtt=setTimeout(sdlMaj,att+30);return}
+  if(typeof sdtPresence==='function')sdtPresence(true);
+}
+// En séance, ma présence tient même quand Minotor est dans un autre onglet (on trade dans l'onglet Tradovate).
+function sdlTient(){
+  if(!sdlPermis())return false;
+  var R=sdlReg();if(!R.direct||!sdlPeut())return false;
+  var lv=sdlCalcul(Date.now());return !!(lv&&lv.a);
+}
+
+/* ═══ CE QUE LA SALLE VOIT ═══ */
+function sdlLives(){
+  if(!sdlPermis()||typeof SDT==='undefined'||!SDT.doc||typeof sdtPresents!=='function')return [];
+  var V=SDT.doc.votes||{}, moi=sdlMoi(), L=[];
+  sdtPresents().forEach(function(x){var v=V[x.uid], lv=sdlLire(v&&v.lv);if(lv)L.push({uid:x.uid,p:x.p,o:x.o,s:x.s,lv:lv})});
+  return L.sort(function(a,b){return (b.uid===moi)-(a.uid===moi)||b.lv.a-a.lv.a||b.lv.pos-a.lv.pos||Math.max(b.lv.der,b.lv.pt)-Math.max(a.lv.der,a.lv.pt)});
+}
+function sdlLive(uid){
+  if(!sdlPermis()||typeof SDT==='undefined'||!SDT.doc)return null;
+  var x=sdlLives().filter(function(y){return y.uid===uid})[0];return x||null;
+}
+// Les bravos reçus aujourd'hui : un par trader qui m'a applaudi (son vote garde ses bravos du jour).
+function sdlBravosDe(uid){
+  var V=(typeof SDT!=='undefined'&&SDT.doc&&SDT.doc.votes)||{}, auj=sdlJ(Date.now()), L=[];
+  Object.keys(V).forEach(function(w){var k=V[w]&&V[w].k;if(w!==uid&&k&&typeof k==='object'&&isFinite(Number(k[uid]))&&sdlJ(Number(k[uid]))===auj)L.push({de:w,p:V[w].p||'',t:Number(k[uid])})});
+  return L.sort(function(a,b){return b.t-a.t});
+}
+
+/* ─── Les moments de la séance : ce qui vient de se passer dans la salle ─── */
+function sdlMoment(m){
+  var cle=m.k+'|'+m.u+'|'+(m.a||'')+'|'+Math.round(m.t/1000);
+  if(SDL.mVus[cle])return;SDL.mVus[cle]=1;
+  SDL.moments.push(m);SDL.moments.sort(function(a,b){return b.t-a.t});
+  if(SDL.moments.length>SDL_MOMENTS*2)SDL.moments.length=SDL_MOMENTS*2;
+}
+function sdlObserver(L){
+  if(typeof SDT==='undefined'||!SDT.docVu)return;      // la salle pas encore lue : rien à comparer
+  var now=Date.now(), prem=!SDL.vu, moi=sdlMoi();
+  L.forEach(function(x){
+    var A=SDL.avant[x.uid], lv=x.lv;
+    if(!A){
+      // la première fois qu'on le voit : ce qui s'est passé il y a peu (un trade sorti, une position ouverte)
+      if(lv.der&&now-lv.der<15*60e3)sdlMoment({k:'trade',u:x.uid,p:x.p,t:lv.der,n:lv.dn});
+      if(lv.pos&&lv.pt&&now-lv.pt<15*60e3)sdlMoment({k:'pos',u:x.uid,p:x.p,t:lv.pt});
+    }else{
+      if(lv.n>A.n)sdlMoment({k:'trade',u:x.uid,p:x.p,t:lv.der||now,n:lv.dn,m:lv.n-A.n});
+      if(lv.pos&&!A.pos)sdlMoment({k:'pos',u:x.uid,p:x.p,t:lv.pt||now});
+      if(!lv.a&&A.a)sdlMoment({k:'fin',u:x.uid,p:x.p,t:now});
+    }
+    SDL.avant[x.uid]={n:lv.n,pos:lv.pos,a:lv.a};
+  });
+  // les bravos : qui applaudit qui (le vote de chacun garde ses bravos du jour)
+  var V=(typeof SDT!=='undefined'&&SDT.doc&&SDT.doc.votes)||{}, auj=sdlJ(now);
+  Object.keys(V).forEach(function(w){
+    var k=V[w]&&V[w].k;if(!k||typeof k!=='object')return;
+    Object.keys(k).forEach(function(u){
+      var t=Number(k[u]);if(!isFinite(t)||sdlJ(t)!==auj)return;
+      var c=w+'>'+u;if(SDL.bravoVu[c]>=t)return;
+      var neuf=SDL.bravoVu[c]!==undefined||!prem;SDL.bravoVu[c]=t;
+      if(neuf||now-t<10*60e3){
+        sdlMoment({k:'bravo',u:w,p:V[w].p||'',a:u,ap:(V[u]&&V[u].p)||'',t:t});
+        if(u===moi&&w!==moi&&neuf)SDL.toi={de:w,p:V[w].p||'',t:now};
+      }
+    });
+  });
+  SDL.vu=true;
+}
+
+/* ═══ LE TABLEAU « EN SÉANCE MAINTENANT » (la rubrique) ═══ */
+function sdlAv(uid,p,clic){return typeof sdtAv==='function'?sdtAv(uid,typeof sdtNom==='function'?sdtNom(uid,p):p,clic):''}
+function sdlEtatHTML(lv){
+  if(lv.pos)return '<i class="sdl-pt" aria-hidden="true"></i><span>En position'+(lv.pt?' · depuis <span class="sdl-t" data-t0="'+lv.pt+'">'+sdlDuree(Date.now()-lv.pt)+'</span>':'')+'</span>';
+  if(lv.a)return '<span>À plat · dernier trade <span class="sdl-t" data-t0="'+lv.der+'" data-ily="1">'+sdlIlYa(lv.der)+'</span></span>';
+  return '<span>Séance terminée'+(lv.der?' à '+sdlE(sdlHM(lv.der)):'')+'</span>';
+}
+function sdlStatsHTML(lv){
+  var r=lv.n?Math.round(lv.g/lv.n*100):null;
+  return '<ul class="sdl-k-s">'
+    +'<li><b>'+lv.n+'</b><span>trade'+(lv.n>1?'s':'')+'</span></li>'
+    +'<li><b>'+(r==null?'—':r+' %')+'</b><span>réussite</span></li>'
+    +(lv.sym?'<li><b>'+sdlE(lv.sym)+'</b><span>contrat</span></li>':'')
+    +(lv.x>1?'<li><b>×'+lv.x+'</b><span>comptes</span></li>':'')
+  +'</ul>';
+}
+// La courbe du P&L du jour, en marches : verte au-dessus de zéro, rouge en dessous, grise à zéro ; un trait plein. Chaque
+// marche est coupée exactement à zéro (une montée qui passe de −40 à +80 : rouge jusqu'à zéro, verte ensuite).
+function sdlCourbeSVG(lv,cls){
+  var P=(lv.c||[]).slice();if(!P.length)return '';
+  P.unshift([0,0]);
+  var W=240,H=56,pad=5, t1=Math.max(1,P[P.length-1][0]), lo=0, hi=0;
+  P.forEach(function(p){lo=Math.min(lo,p[1]);hi=Math.max(hi,p[1])});
+  if(hi===lo){hi=lo+1}
+  var X=function(t){return Math.round((t/t1*(W-8)+4)*10)/10}, Y=function(v){return Math.round((pad+(hi-v)/(hi-lo)*(H-2*pad))*10)/10};
+  var D={h:'',b:'',z:''}, trait=function(x1,y1,x2,y2,v){var k=v>0?'h':v<0?'b':'z';D[k]+='M'+x1+' '+y1+(y1===y2?' H'+x2:' V'+y2)};
+  for(var i=0;i<P.length;i++){
+    var x=X(P[i][0]), v=P[i][1];
+    if(i>0){var a=P[i-1][1];
+      if(a!==v){if((a>=0&&v>=0)||(a<=0&&v<=0))trait(x,Y(a),x,Y(v),a+v);else{trait(x,Y(a),x,Y(0),a);trait(x,Y(0),x,Y(v),v)}}}
+    if(i+1<P.length)trait(x,Y(v),X(P[i+1][0]),Y(v),v);
+  }
+  var last=P[P.length-1], z=Y(0);
+  return '<span class="sdl-c '+(cls||'')+'" aria-hidden="true"><span class="sdl-c-s"><svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" focusable="false">'
+    +'<line class="sdl-c-z" x1="0" x2="'+W+'" y1="'+z+'" y2="'+z+'" vector-effect="non-scaling-stroke"/>'
+    +(D.z?'<path class="sdl-c-n" d="'+D.z+'" vector-effect="non-scaling-stroke"/>':'')
+    +(D.h?'<path class="sdl-c-h" d="'+D.h+'" vector-effect="non-scaling-stroke"/>':'')
+    +(D.b?'<path class="sdl-c-b" d="'+D.b+'" vector-effect="non-scaling-stroke"/>':'')
+    +'</svg><i class="sdl-c-p '+sdlTon(last[1])+'" style="left:'+(X(last[0])/W*100).toFixed(2)+'%;top:'+(Y(last[1])/H*100).toFixed(2)+'%"></i></span>'
+    +'<span class="sdl-c-ax"><time>'+sdlE(sdlHM(lv.deb))+'</time><time>'+sdlE(sdlHM(lv.deb+t1*1000))+'</time></span></span>';
+}
+function sdlCarteSig(x){var b=sdlBravosDe(x.uid);return sdlSig(x.lv)+'|'+x.p+'|'+b.length+'|'+(SDL.k&&SDL.k[x.uid]?1:0)+'|'+sdlReg().pnl}
+function sdlCarteHTML(x){
+  var lv=x.lv, moi=x.uid===sdlMoi(), nom=sdlNom(x.uid,x.p), B=sdlBravosDe(x.uid), fait=!!(SDL.k&&SDL.k[x.uid]&&sdlJ(SDL.k[x.uid])===sdlJ(Date.now()));
+  var pnl=lv.pnl!=null;
+  var etat=lv.pos?'en position':lv.a?'à plat':'séance terminée';
+  var lab=nom+(lv.a?', en séance':'')+', '+etat+', '+lv.n+' trade'+(lv.n>1?'s':'')+(pnl?', P&L du jour '+sdlUsd(lv.pnl):', P&L privé');
+  var bravo=moi?(B.length?'<span class="sdl-bv-n" aria-label="'+B.length+' bravo'+(B.length>1?'s':'')+' reçu'+(B.length>1?'s':'')+'">'+sdlSF('hand_thumbsup')+'<b>'+B.length+'</b></span>':'')
+    :'<button type="button" class="sdl-bv'+(fait?' fait':'')+'" onclick="sdlBravo(\''+sdlE(x.uid)+'\')" aria-pressed="'+fait+'" aria-label="'+(fait?'Tu as applaudi ':'Applaudir ')+sdlE(nom)+(B.length?' · '+B.length+' bravo'+(B.length>1?'s':''):'')+'" data-tip="'+(fait?'Tu l’as applaudi aujourd’hui':'Bravo pour sa séance')+'">'
+      +sdlSF('hand_thumbsup')+'<span>'+(fait?'Applaudi':'Bravo')+'</span>'+(B.length?'<b>'+B.length+'</b>':'')+'</button>';
+  var toi=moi&&SDL.toi&&Date.now()-SDL.toi.t<12e3?'<p class="sdl-toi" role="status">'+sdlSF('hand_thumbsup')+'<span>'+sdlE(sdlNom(SDL.toi.de,SDL.toi.p))+' t’applaudit</span></p>':'';
+  return '<div class="sdl-k-in"><div class="sdl-k-h">'
+      +'<span class="sdl-av'+(lv.a?' on':'')+'">'+sdlAv(x.uid,x.p,moi?false:undefined)+(lv.a?'<i class="sdl-pil">En direct</i>':'')+'</span>'
+      +'<span class="sdl-k-q"><b>'+sdlE(nom)+'</b><em class="sdl-et'+(lv.pos?' en-pos':'')+'">'+sdlEtatHTML(lv)+'</em></span>'
+      +bravo
+    +'</div>'
+    +(pnl?'<div class="sdl-k-v"><span class="sdl-pnl '+sdlTon(lv.pnl)+'" data-montant="salle">'+sdlUsd(lv.pnl)+'</span><em>aujourd’hui</em></div>'+sdlCourbeSVG(lv)
+      :'<div class="sdl-k-v prive"><span class="sdl-prive">'+sdlSF('eye_slash')+'<span>P&amp;L privé</span></span></div>')
+    +sdlStatsHTML(lv)
+    +(moi?'<div class="sdl-k-moi">'+(pnl?'<button type="button" class="cm-btn sdl-part" onclick="sdlPartager()">'+sdlSF('square_arrow_up')+'<span>Partager dans la discussion</span></button>':'')
+      +'<span class="sdl-k-vu">Ce que la salle voit de toi</span></div>':'')
+    +'</div>'+toi
+    +'<span class="cm-sr">'+sdlE(lab)+'</span>';
+}
+function sdlSommeHTML(L){
+  var a=L.filter(function(x){return x.lv.a}).length, p=L.filter(function(x){return x.lv.pos}).length, n=L.reduce(function(s,x){return s+x.lv.n},0);
+  if(!L.length)return 'Personne n’est en séance pour l’instant';
+  return [a?a+' en séance':'',p?p+' en position':'',n?n+' trade'+(n>1?'s':'')+' aujourd’hui':''].filter(Boolean).join(' · ')||L.length+' trader'+(L.length>1?'s':'')+' ont tradé aujourd’hui';
+}
+// La prochaine annonce forte (les salles de marché, salles.js) : on trade ensemble, on la voit venir ensemble.
+function sdlAnnonce(){
+  if(typeof slSalles!=='function')return null;
+  var now=Date.now(), L=slSalles()||[];
+  for(var i=0;i<L.length;i++){var g=L[i];if(!g||!isFinite(g.ts0))continue;if(now<g.fin&&g.ts0-now<6*36e5)return g}
+  return null;
+}
+function sdlAnnonceHTML(){
+  var g=sdlAnnonce();if(!g)return '';
+  var now=Date.now(), ph=typeof slPhase==='function'?slPhase(g,now):(now<g.ts0?'bientot':'apres'), ouv=ph==='avant'||ph==='apres';
+  var quand=now<g.ts0?'<span class="sdl-an-t" data-ann="'+g.ts0+'">'+sdlAnnDans(g.ts0-now)+'</span>':'<span class="sdl-an-t">publiée à '+sdlE(sdlHM(g.ts0))+'</span>';
+  return '<div class="sdl-an'+(ouv?' ouv':'')+'">'+sdlSF('calendar')+'<span class="sdl-an-x"><b>'+sdlE(g.nom||'Annonce forte')+'</b><span>'+sdlE(sdlHM(g.ts0))+' · '+quand+'</span></span>'
+    +'<button type="button" class="cm-btn sdl-an-b" onclick="sdlAnnonceOuvrir(\''+sdlE(g.id)+'\')">'+(ouv?'Rejoindre sa salle de marché':'Sa salle de marché')+'</button></div>';
+}
+function sdlAnnDans(ms){
+  if(ms<=0)return 'maintenant';
+  if(ms<36e5&&typeof slChrono==='function')return 'dans '+slChrono(ms);
+  return typeof slDans==='function'?slDans(ms):'dans '+sdlDuree(ms);
+}
+function sdlAnnonceOuvrir(id){if(typeof slOuvrir==='function')slOuvrir(id)}
+function sdlMomentsHTML(){
+  var moi=sdlMoi(), now=Date.now();
+  var L=SDL.moments.filter(function(m){return now-m.t<3*36e5}).slice(0,SDL_MOMENTS);
+  if(!L.length)return '';
+  return '<section class="sdl-mo" aria-labelledby="sdl-mo-t"><h4 id="sdl-mo-t">Le fil de la séance</h4><ol>'+L.map(function(m){
+    var qui=m.u===moi?'Tu':sdlE(sdlNom(m.u,m.p)), tx='';
+    // le montant d'un trade, seulement tant que son trader montre son P&L (il peut l'avoir caché depuis)
+    var X=m.k==='trade'&&m.n!=null?sdlLive(m.u):null, mt=X&&X.lv.pnl!=null;
+    if(m.k==='trade')tx=(m.u===moi?'Tu as clôturé ':qui+' a clôturé ')+(m.m>1?m.m+' trades':'un trade')+(mt?' <b class="'+sdlTon(m.n)+'" data-montant="salle">'+sdlUsd(m.n)+'</b>':'');
+    else if(m.k==='pos')tx=(m.u===moi?'Tu entres':qui+' entre')+' en position';
+    else if(m.k==='fin')tx=(m.u===moi?'Tu termines ta séance':qui+' termine sa séance');
+    else if(m.k==='bravo')tx=(m.a===moi?qui+' t’applaudit':(m.u===moi?'Tu applaudis ':qui+' applaudit ')+sdlE(sdlNom(m.a,m.ap)));
+    return '<li class="k-'+m.k+'">'+sdlAv(m.u,m.p,false)+'<span>'+tx+'</span><time>'+sdlE(sdlHM(m.t))+'</time></li>';
+  }).join('')+'</ol></section>';
+}
+function sdlReglagesHTML(){
+  var R=sdlReg(), sw=function(k,on,t,s){return '<li><span class="sdl-rg-t"><b>'+t+'</b><em>'+s+'</em></span><button type="button" role="switch" class="sdl-sw" aria-checked="'+on+'" onclick="sdlChoisir(\''+k+'\')" aria-label="'+t+'"><i aria-hidden="true"></i></button></li>'};
+  return '<div class="sdl-rg" id="sdl-rg"><ul>'
+    +sw('direct',R.direct,'Me montrer en séance dans la salle','L’anneau du direct, en position ou à plat, tes trades du jour et ta réussite. Jamais le sens ni la taille d’une position.')
+    +sw('pnl',R.direct&&R.pnl,'Montrer mon P&amp;L du jour','Ton P&amp;L de la journée et sa courbe, en direct, d’après tes trades arrivés de Tradovate.')
+  +'</ul></div>';
+}
+function sdlInviteHTML(){
+  return '<div class="sdl-inv" role="region" aria-labelledby="sdl-inv-t"><span class="sdl-inv-i" aria-hidden="true">'+sdlSF('dot_radiowaves_left_right')+'</span>'
+    +'<div class="sdl-inv-x"><b id="sdl-inv-t">Ton direct dans la salle</b><p>Ton compte est relié à Tradovate : la salle peut voir que tu trades, l’anneau du direct autour de ta photo, et ton P&amp;L du jour en temps réel. Jamais le sens ni la taille de tes positions.</p></div>'
+    +'<div class="sdl-inv-a"><button type="button" class="cm-btn cm-dore" onclick="sdlActiver()">Activer mon direct</button><button type="button" class="cm-btn" onclick="sdlPlusTard()">Plus tard</button></div></div>';
+}
+function sdlTeteHTML(L){
+  var R=sdlReg(), peut=sdlPeut(), etat=R.direct?(R.pnl?'Ton direct · P&amp;L montré':'Ton direct · P&amp;L privé'):'Ton direct · coupé';
+  return '<header class="sdl-h"><div class="sdl-h-t"><span class="sdl-h-k"><i></i>En direct</span><h3 id="sdl-t">En séance maintenant</h3>'
+      +'<p class="sdl-h-s" id="sdl-som">'+sdlE(sdlSommeHTML(L))+'</p></div>'
+    +(peut&&R.choisi?'<button type="button" class="cm-btn sdl-h-b" onclick="sdlReglagesBascule()" aria-expanded="'+!!SDL.reg+'" aria-controls="sdl-rg">'+sdlSF('dot_radiowaves_left_right')+'<span>'+etat+'</span></button>':'')
+  +'</header>';
+}
+function sdlTableauMaj(L){
+  var z=document.getElementById('sdl-c');if(!z)return;
+  if(!sdlPermis()){if(z.innerHTML)z.innerHTML='';z.hidden=true;return}
+  z.hidden=false;
+  var R=sdlReg(), peut=sdlPeut();
+  // la charpente du tableau : posée une fois, puis chaque partie se met à jour (une carte ne se redessine que si elle change)
+  var sigT=JSON.stringify([peut,R.choisi,R.direct,R.pnl,!!SDL.reg]);
+  if(z.dataset.sig!==sigT){
+    z.dataset.sig=sigT;
+    z.innerHTML='<div id="sdl-tete"></div>'+(peut&&R.choisi&&SDL.reg?sdlReglagesHTML():'')+(peut&&!R.choisi?sdlInviteHTML():'')
+      +'<div id="sdl-an"></div><div class="sdl-cartes" id="sdl-cartes" role="list" aria-labelledby="sdl-t"></div><div id="sdl-mo"></div>'
+      +'<p class="sdl-pied">Le P&amp;L de chaque trader est celui de ses trades du jour arrivés de Tradovate, montré seulement s’il l’a choisi. Jamais le sens ni la taille d’une position : la salle sert à échanger, pas à copier.</p>';
+  }
+  var t=document.getElementById('sdl-tete'), th=sdlTeteHTML(L);if(t&&t.dataset.h!==th){t.dataset.h=th;t.innerHTML=th}
+  var an=document.getElementById('sdl-an'), ah=sdlAnnonceHTML(), ak=ah.replace(/<span class="sdl-an-t" data-ann="\d+">[^<]*<\/span>/,'');
+  if(an&&an.dataset.k!==ak){an.dataset.k=ak;an.innerHTML=ah}
+  var C=document.getElementById('sdl-cartes');
+  if(C){
+    if(!L.length){var vh='<p class="sdl-vide">'+sdlSF('waveform_path_ecg')+'<span>Dès qu’un trader relié à Tradovate trade, il apparaît ici, l’anneau du direct autour de sa photo, avec son P&amp;L du jour en temps réel.</span></p>';if(C.dataset.v!==vh){C.dataset.v=vh;C.innerHTML=vh;}}
+    else{
+      if(C.dataset.v){C.dataset.v='';C.innerHTML=''}
+      var garde={};L.forEach(function(x){garde[x.uid]=1});
+      [].slice.call(C.children).forEach(function(el){if(!garde[el.dataset.u])el.remove()});
+      var prec=null;
+      L.forEach(function(x){
+        var el=C.querySelector('.sdl-k[data-u="'+(window.CSS&&CSS.escape?CSS.escape(x.uid):x.uid)+'"]'), sig=sdlCarteSig(x)+'|'+(SDL.toi&&x.uid===sdlMoi()&&Date.now()-SDL.toi.t<12e3?1:0), neuf=!el;
+        if(!el){el=document.createElement('article');el.dataset.u=x.uid;el.setAttribute('role','listitem');if(!sdlCalme()&&SDL.vu)el.classList.add('sdl-in')}
+        el.className='sdl-k'+(x.lv.a?' a':' fini')+(x.lv.pos?' en-pos':'')+(x.uid===sdlMoi()?' moi':'')+(el.classList.contains('sdl-in')?' sdl-in':'');
+        if(el.dataset.sig!==sig){
+          var ancien=el.querySelector('.sdl-pnl'), de=ancien?ancien.textContent:null;
+          el.dataset.sig=sig;el.innerHTML=sdlCarteHTML(x);
+          var nv=el.querySelector('.sdl-pnl');
+          if(!neuf&&nv&&de!=null&&de!==nv.textContent&&typeof sphRouler==='function')sphRouler(nv,de,nv.textContent);
+        }
+        var att=prec?prec.nextSibling:C.firstChild;if(att!==el)C.insertBefore(el,att);prec=el;
+      });
+    }
+  }
+  var mo=document.getElementById('sdl-mo'), mh=sdlMomentsHTML();if(mo&&mo.dataset.h!==mh){mo.dataset.h=mh;mo.innerHTML=mh}
+}
+
+/* ═══ LE MODE TRADING : une rangée au-dessus de la discussion ═══ */
+function sdlMTMaj(L){
+  var z=document.getElementById('sdl-m');if(!z)return;
+  var M=sdlPermis()?L.filter(function(x){return x.lv.a||x.lv.n}):[];
+  var h=M.length?'<span class="sdl-m-k"><i></i>En séance</span><div class="sdl-m-l">'+M.slice(0,6).map(function(x){
+      var lv=x.lv, v=lv.pnl!=null?'<b class="'+sdlTon(lv.pnl)+'" data-montant="salle">'+sdlUsdCourt(lv.pnl)+'</b>':'<b class="egal">'+(lv.pos?'En position':lv.n+' trade'+(lv.n>1?'s':''))+'</b>';
+      return '<span class="sdl-ch'+(lv.pos?' en-pos':'')+'"><span class="sdl-av'+(lv.a?' on':'')+'">'+sdlAv(x.uid,x.p,false)+'</span><span class="sdl-ch-t"><em>'+sdlE(sdlNom(x.uid,x.p))+'</em>'+v+'</span></span>';
+    }).join('')+'</div>':'';
+  if(z.dataset.h!==h){z.dataset.h=h;z.innerHTML=h;z.hidden=!h}
+}
+
+/* ═══ L'ANNEAU DANS LA DISCUSSION ET LES CONNECTÉS ═══ */
+function sdlAnneauxMaj(){sdlAnneaux(sdlLives())}
+function sdlEnSeance(uid){var x=sdlLive(uid);return !!(x&&x.lv.a)}
+function sdlAnneaux(L){
+  var on={};L.forEach(function(x){if(x.lv.a)on[x.uid]=1});
+  [].forEach.call(document.querySelectorAll('.sdt-m-a[data-u]'),function(a){var b=!!on[a.dataset.u];if(a.classList.contains('sdl-on')!==b)a.classList.toggle('sdl-on',b)});
+}
+// La ligne d'un connecté (traders.js, sdtPresMaj) : son P&L du jour, ou « En position », à droite.
+function sdlListeHTML(uid){
+  var x=sdlLive(uid);if(!x)return '';
+  var lv=x.lv;
+  return '<span class="sdl-li'+(lv.pos?' en-pos':'')+'">'+(lv.pnl!=null?'<b class="'+sdlTon(lv.pnl)+'" data-montant="salle">'+sdlUsdCourt(lv.pnl)+'</b>':'')
+    +'<em>'+(lv.pos?'En position':lv.a?'À plat':'Terminée')+'</em></span>';
+}
+
+/* ═══ TOUT METTRE À JOUR (chaque signe de vie de la salle) ═══ */
+function sdlVoir(){
+  try{
+    var L=sdlLives();
+    sdlObserver(L);
+    sdlTableauMaj(L);sdlMTMaj(L);sdlAnneaux(L);
+    sdlHorloge();
+  }catch(e){console.error('salle en direct :',e)}
+}
+// L'horloge : les durées (« depuis 4 min ») et le compte à rebours de l'annonce, une fois par seconde tant que la salle est là.
+function sdlHorloge(){
+  var la=typeof sdtLa==='function'&&sdtLa();
+  if(la&&!SDL.tT)SDL.tT=setInterval(sdlTic,1000);
+  if(!la&&SDL.tT){clearInterval(SDL.tT);SDL.tT=0}
+  if(la&&sdlPeut()&&!SDL.tC)SDL.tC=setInterval(sdlMaj,4000);
+  if((!la||!sdlPeut())&&SDL.tC){clearInterval(SDL.tC);SDL.tC=0}
+}
+function sdlTic(){
+  if(document.hidden)return;
+  var now=Date.now();
+  [].forEach.call(document.querySelectorAll('.sdl-t[data-t0]'),function(s){var t0=Number(s.dataset.t0),tx=s.dataset.ily?sdlIlYa(t0):sdlDuree(now-t0);if(s.textContent!==tx)s.textContent=tx});
+  [].forEach.call(document.querySelectorAll('.sdl-an-t[data-ann]'),function(s){var tx=sdlAnnDans(Number(s.dataset.ann)-now);if(s.textContent!==tx)s.textContent=tx});
+  // le bandeau « … t'applaudit » de ta carte part au bout de 12 s
+  if(SDL.toi&&now-SDL.toi.t>12e3&&now-SDL.toi.t<14e3)sdlVoir();
+}
+
+/* ═══ LES GESTES ═══ */
+async function sdlReglagesEcrire(s){
+  var d=getUserData();if(!d)return;
+  d.social=d.social||{};d.social.salle=Object.assign({},d.social.salle||{},s,{maj:Date.now()});
+  sdlVoir();
+  SDL.ecrit='';sdlMaj();
+  try{await saveUserData(d)}catch(e){if(typeof jdAlerte==='function')jdAlerte({titre:'Réglage non enregistré',texte:'Le réseau ne répond pas. Réessaie dans un instant.',type:'err'})}
+}
+function sdlActiver(){sdlReglagesEcrire({direct:true,pnl:true});var b=document.querySelector('#sdl-c .sdl-h-b');if(b)try{b.focus({preventScroll:true})}catch(_){}}
+function sdlPlusTard(){sdlReglagesEcrire({direct:false,pnl:false})}
+function sdlReglagesBascule(){SDL.reg=!SDL.reg;sdlVoir();var b=document.querySelector('#sdl-c .sdl-h-b');if(b)try{b.focus({preventScroll:true})}catch(_){}}
+function sdlChoisir(k){
+  var R=sdlReg(), s={direct:R.direct,pnl:R.pnl};
+  if(k==='direct'){s.direct=!R.direct;if(!s.direct)s.pnl=false}
+  else{s.pnl=!(R.direct&&R.pnl);if(s.pnl)s.direct=true}
+  sdlReglagesEcrire(s);
+  setTimeout(function(){var b=document.querySelector('#sdl-rg .sdl-sw[onclick*="\''+k+'\'"]');if(b)try{b.focus({preventScroll:true})}catch(_){}},0);
+}
+// Bravo : une fois par trader et par jour ; il part dans mon vote (le seul endroit que je puisse écrire).
+function sdlBravo(uid){
+  if(!uid||uid===sdlMoi()||!sdlPermis())return;
+  sdlBravos();
+  SDL.k=SDL.k||{};
+  if(SDL.k[uid]&&sdlJ(SDL.k[uid])===sdlJ(Date.now()))return;
+  SDL.k[uid]=Date.now();
+  sdlVoir();
+  clearTimeout(SDL.tAtt);SDL.tEcrit=0;sdlMaj();
+}
+// Partager ma séance en cours dans la discussion : un message qui porte son P&L, sa courbe et ses chiffres à cet instant.
+async function sdlPartager(){
+  var F=window.fbFns, db=window.fbDb, moi=sdlMoi();if(!F||!db||!moi||typeof SDT_ID==='undefined')return;
+  if(!sdlPeut()||!sdlReg().pnl)return;
+  var pseudo=typeof sdtPseudo==='function'?sdtPseudo():'';if(!pseudo){if(typeof sdtNote==='function')sdtNote('c','Choisis d’abord ton pseudo.');return}
+  if(Date.now()-SDL.tPart<8000){if(typeof sdtNote==='function')sdtNote('c','Un instant entre deux partages.');return}
+  var lv=sdlCalcul(Date.now());if(!lv||lv.pnl==null)return;
+  SDL.tPart=Date.now();
+  var m={t:'pl',n:lv.n,g:lv.g,pnl:lv.pnl,c:lv.c||'',deb:lv.deb,der:lv.der,sym:lv.sym||'',pos:lv.pos,x:lv.x,h:Date.now()};
+  try{
+    await F.addDoc(F.collection(db,'posts',SDT_ID,'comments'),{uid:moi,pseudo:pseudo,texte:'',cree:Date.now(),m:m});
+    if(typeof sdtEnBas==='function')sdtEnBas('c');
+  }catch(e){SDL.tPart=0;if(typeof sdtNote==='function')sdtNote('c',typeof sdtRefus==='function'&&sdtRefus(e)?'Ta séance n’est pas partie : Firestore l’a refusée.':'Ta séance n’est pas partie : le réseau ne répond pas.')}
+}
+// Le message d'une séance partagée (traders.js, sdtMediaHTML) : la carte au même dessin que le tableau.
+function sdlMsgHTML(M){
+  var m=M&&M.m;if(!m||m.t!=='pl')return '';
+  var lv=sdlLire({v:1,a:0,pos:m.pos,n:m.n,g:m.g,x:m.x,deb:m.deb,der:m.der,sym:m.sym,pnl:m.pnl,c:m.c});if(!lv||lv.pnl==null)return '';
+  var r=lv.n?Math.round(lv.g/lv.n*100):null, h=Number(m.h)||Number(M.cree)||0;
+  return '<div class="sdl-msg" role="group" aria-label="Sa séance à '+sdlE(sdlHM(h))+' : P&amp;L du jour '+sdlE(sdlUsd(lv.pnl))+', '+lv.n+' trades">'
+    +'<span class="sdl-msg-k">'+sdlSF('waveform_path_ecg')+'Sa séance à '+sdlE(sdlHM(h))+(lv.pos?' · en position':'')+'</span>'
+    +'<span class="sdl-pnl '+sdlTon(lv.pnl)+'" data-montant="salle">'+sdlUsd(lv.pnl)+'</span>'
+    +sdlCourbeSVG(lv,'msg')
+    +'<span class="sdl-msg-s">'+lv.n+' trade'+(lv.n>1?'s':'')+(r!=null?' · '+r+' % de réussite':'')+(lv.sym?' · '+sdlE(lv.sym):'')+(lv.x>1?' · ×'+lv.x+' comptes':'')+'</span></div>';
+}
+
+/* ═══ LES BRANCHEMENTS ═══ */
+(function(){
+  // Un trade arrive de Tradovate (sync.js), une position change : le direct se réécrit tout de suite.
+  window.addEventListener('jd-tvx-trades',function(){setTimeout(sdlMaj,60)});
+  window.addEventListener('jd-tvx-positions',function(){setTimeout(sdlMaj,60)});
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)sdlVoir()});
 })();
 /* ══════════════════════════════════════════════════════════════════════
    LA COMMUNAUTÉ, UNE AUTRE SPHÈRE (outils/communaute/sphere.js et sphere.css, préfixe sph, état SPH ; 7 novembre 2026)
