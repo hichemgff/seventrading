@@ -120,7 +120,7 @@ tête de la partie 2.
   - **en clair**, le voile des fenêtres de l'app (`rgba(0,0,0,.405)`, `clair.css`) : sa jumelle blanche posait la feuille blanche sur une
     page blanche.
 - **Le bilan en image** (`psSaisonImage`, 1 080 × 1 350, `psSaisonPartager` : le partage du téléphone, sinon le téléchargement
-  « Minotor-bilan-saison-1.png ») : l'ambiance portée (lot 3, `PS_AMB`), sinon la bannière ; la marque, « La saison 1 se referme »,
+  « Minotor-bilan-saison-1.png ») : l'ambiance portée (lot 3, `PS_AMB` ; retirée le 8 novembre 2026 : la bannière seule), sinon la bannière ; la marque, « La saison 1 se referme »,
   l'emblème du niveau, le pseudo, « NIVEAU 11 · LIGUE ARGENT », l'alpha, la place, les fils d'Ariane, les insignes de la saison (leur
   symbole dessiné par `Path2D`), « minotortrading.com ». **Jamais un montant.**
 

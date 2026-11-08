@@ -29,10 +29,6 @@ html svg:is(.ps-avt-m,.ps-dr-ic,.ps-tc-gs){stroke:none;stroke-width:1px;fill:non
 /* --tc-w : la tranche du cadre et le rayon des coins (les cartes du site : 28 px, 24 au téléphone et en petit) */
 .ps-tc.ps-tc2{--tc-w:28px;background:#080706!important;border-radius:var(--tc-w);padding:30px 26px 32px;gap:12px;overflow:hidden;isolation:isolate;color:#fff;color-scheme:dark}
 .ps-tc.ps-tc2::after{display:none}
-/* l'ambiance dans la carte (vague 4) : sa lueur qui monte du bas, un peu de lumière en haut à gauche et sa matière, en « écran » sur
-   l'onyx et l'œuvre (elle éclaire, elle ne couvre rien) ; sous le texte, le cadre et le cabochon */
-.ps-tc.ps-tc2.ps-amb::after{display:block;content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;mix-blend-mode:screen;
-  opacity:.62;background:var(--amb-x,none) center/cover no-repeat,radial-gradient(120% 55% at 50% 108%,rgba(var(--amb-l),.36),transparent 72%),radial-gradient(90% 45% at 0% 0%,rgba(var(--amb-l2,var(--amb-l)),.16),transparent 70%)}
 .ps-tc2>.ps-tc-art{position:absolute;left:0;right:0;top:0;aspect-ratio:16/9;max-height:64%;z-index:-1;background:var(--ps-bg,#101012);pointer-events:none}
 /* le voile (8 novembre 2026, les bannières refaites en scènes plein cadre) : un rien en haut pour « Saison 1 » et la marque, la scène
    claire jusqu'à la moitié, puis un fondu franc sous l'avatar et le pseudo (posés plus bas : la scène se voit) */
@@ -57,7 +53,6 @@ html.v2 :is(.ps-tc2>.ps-tc-sa,#ap#ap#ap#ap#ap){font-family:Cinzel,Georgia,serif!
 .ps-tc2 .ps-tc-av .cm-av{width:96px;height:96px;font-size:32px}
 .ps-tc2 .ps-tc-id{padding-top:22px}
 .ps-tc2 .ps-tc-k{border-top-color:rgba(255,243,212,.16)}
-.ps-tc2.ps-amb .ps-tc-k{border-top-color:rgba(var(--amb-a),.24)}
 .ps-tc2 .ps-tc-xp-p{background:rgba(255,255,255,.1)}
 .ps-tc2 .ps-tc-q{padding-top:2px;color:rgba(255,243,212,.86)}
 /* les insignes : une médaille, son titre et sa période */
@@ -81,7 +76,6 @@ html.v2 :is(.ps-tc2>.ps-tc-sa,#ap#ap#ap#ap#ap){font-family:Cinzel,Georgia,serif!
 .psc-op-ap .ps-ap-cadre.t-s .cm-av,.psc-op-ap .ps-ap-avatar.t-s .cm-av{width:80px;height:80px;font-size:26px}
 .psc-op-ap .ps-ap-banniere,.psc-op-ap .ps-ap-banniere.t-s{width:120px;height:68px;border-radius:10px}
 .psc-op-ap .ps-ap-banniere .ps-ap-ban-av .cm-av{width:26px;height:26px;font-size:9px}
-.psc-op-ap .ps-ap-ambiance,.psc-op-ap .ps-ap-ambiance.t-s{width:120px;height:68px;border-radius:10px}
 .psc-op-ap .ps-ap-police.t-s{padding:12px 12px;min-width:112px}
 .psc-op-ap .ps-ap-police.t-s .ps-ap-pol{max-width:112px;font-size:calc(19px*var(--pol-k,1))}
 .psc-op-ap .ps-ap-titre,.psc-op-ap .ps-ap-citation{max-width:120px;min-height:68px;display:flex;align-items:center;justify-content:center;background:#141210;border:1px solid rgba(255,243,212,.1)}
@@ -112,5 +106,5 @@ html.v2 :is(.ps-tc2>.ps-tc-sa,#ap#ap#ap#ap#ap){font-family:Cinzel,Georgia,serif!
   .psc-op{width:118px}
   .psc-op-ap{height:84px}
   .psc-op-ap .ps-ap-cadre .cm-av,.psc-op-ap .ps-ap-avatar .cm-av,.psc-op-ap .ps-ap-cadre.t-s .cm-av,.psc-op-ap .ps-ap-avatar.t-s .cm-av{width:72px;height:72px}
-  .psc-op-ap .ps-ap-banniere,.psc-op-ap .ps-ap-banniere.t-s,.psc-op-ap .ps-ap-ambiance,.psc-op-ap .ps-ap-ambiance.t-s{width:104px;height:59px}
+  .psc-op-ap .ps-ap-banniere,.psc-op-ap .ps-ap-banniere.t-s{width:104px;height:59px}
 }

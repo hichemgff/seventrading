@@ -1122,8 +1122,9 @@ html.v2-calme .ps *,html.v2-calme .ps-ouv *{animation:none!important;transition:
 @media (prefers-reduced-motion:reduce){.ps *,.ps-ouv *,.ps-toast{animation:none!important;transition:none!important}}
 
 /* ══════════════════════════════════════════════════════════════════════
-   LOT 3 (31 octobre 2026) : les avatars, les typographies et les ambiances ; le trésor en grand et son aperçu ; « Ma carte »
-   (pass-carte.js). Les objets gardent leurs couleurs (ce sont des objets) ; l'interface du Pass reste aux gris d'Apple.
+   LOT 3 (31 octobre 2026) : les avatars, les typographies (et les ambiances, retirées le 8 novembre 2026) ; le trésor en grand
+   et son aperçu ; « Ma carte » (pass-carte.js). Les objets gardent leurs couleurs (ce sont des objets) ; l'interface du Pass
+   reste aux gris d'Apple.
    ══════════════════════════════════════════════════════════════════════ */
 
 /* ═══ LES AVATARS : un fond (le dégradé de l'objet) et un glyphe blanc, à la place de la photo ═══ */
@@ -1179,37 +1180,7 @@ html.v2 :is(.cm-ig-l1 h2:has(>[data-pol="p-oracle"]),#ap#ap#ap#ap#ap){--pol-k:.8
 html.v2 :is(.cm-ig-l1 h2:has(>[data-pol="p-cyber"]),#ap#ap#ap#ap#ap){--pol-k:.8;font-family:"Monoton",-apple-system,Inter,sans-serif!important;font-weight:400!important;letter-spacing:.02em!important}
 @container cmpf (max-width:599px){html.v2 .cm-ig-l1 h2:has(>[data-pol]){font-size:calc(22px*var(--pol-k,1))}}
 
-/* ═══ LES AMBIANCES (en triplets r,g,b : --amb-a l'accent, --amb-l la lueur, --amb-n1 / --amb-n2 la nappe ; --amb-x la matière) ═══
-   Refaites le 8 novembre 2026 (vague 4 : « retravaille également les ambiances ») : plus des dégradés saturés plaqués, une lumière
-   d'ambiance au style du site — une teinte discrète dans le verre, une lueur douce, une matière (les étoiles de la nuit, le veinage du
-   marbre, les braises de la forge, le pourpre profond… : psAmbMatSVG, écrite au premier besoin dans --amb-x). Elles habillent ta carte
-   (la lueur et la matière dans l'onyx, l'accent sobre de la barre d'alpha et du filet), le haut de TON Pass et ta plaque — rien
-   d'autre ; jamais le vert, le rouge ni l'or de l'action. Les mêmes couleurs dans PS_AMB (les images). */
-.ps-m-olympe{--amb-a:196,206,236;--amb-l:120,140,220;--amb-n1:22,27,46;--amb-n2:8,9,16}
-.ps-m-eos{--amb-a:240,206,190;--amb-l:232,150,128;--amb-n1:52,30,42;--amb-n2:16,10,14}
-.ps-m-egee{--amb-a:178,212,236;--amb-l:70,140,210;--amb-n1:8,34,58;--amb-n2:3,12,22}
-.ps-m-marbre{--amb-a:228,222,210;--amb-l:232,226,214;--amb-n1:52,50,47;--amb-n2:20,19,18}
-.ps-m-forge{--amb-a:234,180,170;--amb-l:236,118,52;--amb-n1:48,22,10;--amb-n2:14,7,4}
-.ps-m-tyr{--amb-a:214,196,232;--amb-l:150,80,200;--amb-n1:46,16,64;--amb-n2:14,5,20}
-.ps-m-midas{--amb-a:236,230,212;--amb-l:196,160,120;--amb-n1:46,36,16;--amb-n2:14,11,5}
-.ps-m-cnossos{--amb-a:196,214,255;--amb-l:220,90,200;--amb-l2:80,150,255;--amb-n1:14,22,70;--amb-n2:24,8,36}
-.ps-m-londres{--amb-a:210,216,222;--amb-l:150,165,185;--amb-n1:30,34,40;--amb-n2:11,12,14}
-.ps-m-newyork{--amb-a:226,212,196;--amb-l:255,150,96;--amb-l2:90,130,200;--amb-n1:20,26,40;--amb-n2:8,9,14}
-.ps-m-asie{--amb-a:214,220,236;--amb-l:170,186,230;--amb-n1:16,20,40;--amb-n2:6,7,14}
-.ps-m-cloture{--amb-a:232,210,214;--amb-l:214,120,150;--amb-l2:120,96,190;--amb-n1:40,20,44;--amb-n2:12,7,14}
-.ps-m-salle{--amb-a:200,228,240;--amb-l:80,190,230;--amb-n1:8,28,40;--amb-n2:4,9,14}
-.ps-m-ouranos{--amb-a:222,214,250;--amb-l:160,140,255;--amb-l2:110,200,255;--amb-n1:24,16,52;--amb-n2:7,5,16}
-/* la barre d'alpha et le filet des chiffres : l'accent, pâle et sobre (une teinte, jamais une couleur vive) */
-.ps-tc.ps-amb .ps-tc-xp-p>i{background:rgb(var(--amb-a))}
-.ps-tc.ps-amb .ps-tc-k{border-top-color:rgba(var(--amb-a),.24)}
-/* le haut de ton Pass : une lueur douce et la matière, comme la couverture d'un profil (sous le mot géant) */
-.ps-salle.ps-amb::before{content:'';position:absolute;inset:0;z-index:-2;pointer-events:none;border-radius:inherit;opacity:.55;
-  background:var(--amb-x,none) center/cover no-repeat,radial-gradient(64% 90% at 10% 0%,rgba(var(--amb-l),.36),transparent 64%),radial-gradient(56% 80% at 100% 100%,rgba(var(--amb-l2,var(--amb-l)),.16),transparent 66%),
-    linear-gradient(165deg,rgba(var(--amb-n1),.85),rgba(var(--amb-n2),0) 74%)}
-/* ta plaque : la même lueur, à gauche */
-.ps-plq.ps-amb{isolation:isolate}
-.ps-plq.ps-amb::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;opacity:.6;background:radial-gradient(55% 170% at 0% 50%,rgba(var(--amb-l),.34),transparent 72%)}
-/* ═══ LES APERÇUS DES TROIS FAMILLES ═══ */
+/* ═══ LES APERÇUS DES FAMILLES DU LOT 3 (l'avatar, la typographie) ═══ */
 .ps-ap-avatar .cm-av{width:56px;height:56px}
 .ps-ap-avatar.t-s .cm-av{width:44px;height:44px}
 .ps-ap-avatar.t-l .cm-av{width:120px;height:120px}
@@ -1221,15 +1192,6 @@ html.v2 :is(.cm-ig-l1 h2:has(>[data-pol="p-cyber"]),#ap#ap#ap#ap#ap){--pol-k:.8;
 .ps-ap-police.t-s .ps-ap-pol{max-width:88px;font-size:calc(15px*var(--pol-k,1))}
 .ps-ap-police.t-s em{display:none}
 .ps-ap-police.t-l .ps-ap-pol{max-width:220px;font-size:calc(30px*var(--pol-k,1))}
-/* l'aperçu d'une ambiance (vague 4) : un éclat de sa matière dans le verre sombre — la lueur qui vient d'en haut, la matière, et en
-   bas la barre d'alpha telle qu'elle sera, un filet sobre ; plus de dégradé saturé */
-.ps-ap-ambiance{width:84px;height:54px;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.1);background:#0E0E10}
-.ps-ap-amb-n{position:absolute;inset:0;background:var(--amb-x,none) center/cover no-repeat,radial-gradient(110% 120% at 18% -10%,rgba(var(--amb-l),.42),transparent 62%),radial-gradient(80% 90% at 100% 110%,rgba(var(--amb-l2,var(--amb-l)),.18),transparent 70%),linear-gradient(165deg,rgb(var(--amb-n1)),rgb(var(--amb-n2)) 78%)}
-.ps-ap-amb-b{position:absolute;left:12%;right:12%;bottom:14%;height:3px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden}
-.ps-ap-amb-b>i{display:block;width:58%;height:100%;border-radius:inherit;background:rgb(var(--amb-a))}
-.ps-ap-ambiance.t-s{width:70px;height:46px;border-radius:10px}
-.ps-ap-ambiance.t-l{width:220px;height:130px;border-radius:20px}
-.ps-ap-ambiance.t-l .ps-ap-amb-b{height:4px}
 
 /* ═══ LA CARTE : ses chiffres (un à quatre), ses insignes ═══ */
 .ps-tc-k[style*="--n:3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -1248,7 +1210,7 @@ html.v2 :is(.cm-ig-l1 h2:has(>[data-pol="p-cyber"]),#ap#ap#ap#ap#ap){--pol-k:.8;
 /* au-dessus du téléphone, les genres et les raretés passent à la ligne au lieu de défiler : rien de caché qu'une molette ne
    pourrait atteindre ; au téléphone, le défilement au doigt reste */
 @media (min-width:641px){#ps-col-seg,#ps-col-rar{flex-wrap:wrap;row-gap:2px}}
-/* les huit genres : deux rangées de quatre plutôt qu'un genre seul sur sa ligne (ils tiennent sur une rangée au-delà) */
+/* les sept genres : deux rangées de quatre plutôt qu'un genre seul sur sa ligne (ils tiennent sur une rangée au-delà) */
 @media (min-width:641px) and (max-width:1400px){#ps-col-seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (min-width:641px) and (max-width:1300px){.ps-tr-f{flex-wrap:wrap}.ps-tr-f>.ps-seg{flex-basis:100%}.ps-tr-f>.ps-sw{margin-left:auto}}
 /* l'interrupteur maison : un bouton role=switch (rien de natif), au dessin de ceux d'iOS */
@@ -1273,16 +1235,6 @@ button.ps-ob-ap:focus-visible{outline:2px solid rgba(255,255,255,.85);outline-of
 .psc-ap-tc .ps-tc-av .cm-av{width:76px;height:76px;font-size:24px}
 .psc-ap-tc .ps-tc-ps{font-size:22px}
 .psc-ap-tc .ps-tc-ps.ps-pol{font-size:calc(22px*var(--pol-k))}
-/* l'aperçu d'une ambiance (le trésor, le survol de « Ma carte ») : ta carte dans sa nappe, celle du haut de ton Pass (.55 ; .22 en
-   clair) — l'accent seul ne la montrait presque pas */
-.psc-ap-amb{position:relative;isolation:isolate;padding:14px;border-radius:30px}
-.psc-ap-amb::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;opacity:.55;
-  background:var(--amb-x,none) center/cover no-repeat,radial-gradient(64% 90% at 10% 0%,rgba(var(--amb-l),.36),transparent 64%),radial-gradient(56% 80% at 100% 100%,rgba(var(--amb-l2,var(--amb-l)),.16),transparent 66%),
-    linear-gradient(165deg,rgba(var(--amb-n1),.85),rgba(var(--amb-n2),0) 74%)}
-/* dans « Ma carte », la nappe déborde autour de la carte : au survol, la carte garde sa taille et sa place ; dans la colonne du
-   trésor, elle déborde sur les côtés (dans la marge du panneau) : la carte garde la largeur des autres aperçus */
-#psc-carte>.psc-ap-amb{margin:-14px}
-#psc-apc .psc-ap-amb{margin:0 -14px}
 .psc-ap-t{display:flex;flex-direction:column;gap:4px;min-width:0}
 .psc-ap-t h3{margin:0;font:800 24px/1.12 -apple-system,"SF Pro Display",Inter,sans-serif;letter-spacing:-.025em;color:#fff;overflow-wrap:anywhere}
 /* après « Vendre à la Néo-Agora », le focus va au titre de l'aperçu (un repère, pas une commande : pas d'anneau) */

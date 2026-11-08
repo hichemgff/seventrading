@@ -145,10 +145,14 @@ var PS_COFFRES_ORDRE=['bronze','argent','or','minotaure'];
 function psRemb(id){var o=psObjet(id),r=o&&PS_RARE[o.r];return r?Math.round(r.prix*.4/10)*10:0}
 // Un objet du catalogue (seulement ses propres clés : « constructor » ou « __proto__ », lus dans un document d'un autre, ne sont pas des objets).
 function psObjet(id){return typeof PS_OBJ!=='undefined'&&typeof id==='string'&&Object.prototype.hasOwnProperty.call(PS_OBJ,id)?PS_OBJ[id]:null}
+/* Les ambiances (m-…) ont quitté le Pass le 8 novembre 2026 (« Enlève les ambiances, ça sert à rien ») : celles qu'un trader possède
+   restent dans son trésor (P.inv) sans rien faire — ni montrées, ni comptées, ni vendues —, celle qu'il portait (eq.m) s'efface
+   (psEtat) ; une annonce au marché des traders revient à son vendeur comme une annonce retirée (psmCourse) ; rien n'est remboursé. */
+function psRetire(id){return typeof id==='string'&&/^m-[a-z0-9-]{1,40}$/.test(id)&&!psObjet(id)}
 
 /* ═══ L'ÉTAT : users/{uid}.pass ═══
    {v, j:{jour:{source:nombre}}, jk:{iso, k:[clés du jour déjà comptées]}, tot:{source:nombre depuis le début}, dr (Mint’or),
-   inv:{objet:1}, eq:{c,b,t,q,k, a,p,m (avatar, typographie, ambiance), in:[insignes portés], ch:[quatre chiffres]},
+   inv:{objet:1}, eq:{c,b,t,q,k, a,p (avatar, typographie), in:[insignes portés], ch:[quatre chiffres]} (eq.m, l'ambiance, retirée),
    co:{coffre:nombre}, rec:{saison:{a:[niveaux], b:[niveaux]}}, def:{j,s,m,pp}, suc:{id:palier},
    f:[traders suivis déjà comptés], ab:[abonnés déjà comptés], tx:[mouvements], vu:{s, n}, hist:{saison:{n,g,l,f,r,nb}},
    mk:{annonce:trace} et mkVu:{} (le marché des traders), cles:{code:ms} (les clés secrètes), sai:{saison:{dj,ds,dm,sw,co,mk,tr,
@@ -156,8 +160,9 @@ function psObjet(id){return typeof PS_OBJ!=='undefined'&&typeof id==='string'&&O
    insignes du Classement et les périodes déjà jugées)}.
    Une clé qu'on ne connaît pas n'est jamais effacée (un appareil plus récent a pu l'écrire). */
 var PS_DEPART={inv:['c-verre','b-nuit','t-apprenti','q-plan','k-labyrinthe'],dr:200,co:{bronze:1}};
-// Les objets de départ de la version 2 (un avatar, une typographie, une ambiance), donnés une fois à chacun, jamais portés d'office.
-var PS_DEPART2=['a-taureau','p-systeme','m-olympe'];
+// Les objets de départ de la version 2 (un avatar, une typographie), donnés une fois à chacun, jamais portés d'office. L'ambiance de
+// départ (m-olympe) en est partie avec les autres le 8 novembre 2026 : ceux qui l'ont reçue la gardent dans leur trésor, sans effet.
+var PS_DEPART2=['a-taureau','p-systeme'];
 function psEtat(d){
   d=d||(typeof getUserData==='function'&&getUserData());
   if(!d)return null;
@@ -173,10 +178,12 @@ function psEtat(d){
   ['j','tot','inv','eq','co','rec','def','suc','vu','hist','mk','mkVu','cles','sai','ins','insVu'].forEach(function(k){if(!P[k]||typeof P[k]!=='object'||Array.isArray(P[k]))P[k]={}});
   ['f','ab','tx'].forEach(function(k){if(!Array.isArray(P[k]))P[k]=[]});
   if(typeof P.dr!=='number'||!isFinite(P.dr))P.dr=0;
+  // l'ambiance portée (retirée) ne teint plus rien : effacée ici, en mémoire, elle part à la prochaine écriture normale du Pass
+  if(Object.prototype.hasOwnProperty.call(P.eq,'m'))delete P.eq.m;
   if(!(Number(P.v)>=2))psDepartV2(P);
   return P;
 }
-// Les trois objets de départ existent-ils déjà dans le catalogue (le lot des avatars, typographies et ambiances) ?
+// Les objets de départ de la version 2 existent-ils déjà dans le catalogue (le lot des avatars et des typographies) ?
 function psDepart2Prets(){return PS_DEPART2.every(function(id){return !!psObjet(id)})}
 /* La version 2 du Pass : une seule fois, les objets de départ qui manquent (rien de porté d'office), un mouvement au Grand
    Livre, P.v = 2. Tant que le catalogue ne les connaît pas, rien ne se donne et la version attend (jamais un objet inconnu). */
@@ -184,7 +191,7 @@ function psDepartV2(P){
   if(!P||Number(P.v)>=2||!psDepart2Prets())return false;
   var don=PS_DEPART2.filter(function(id){return !P.inv[id]});
   don.forEach(function(id){P.inv[id]=1});
-  if(don.length)psTx(P,{k:'depart2',l:'De nouveaux objets de départ : un avatar, une typographie, une ambiance'});
+  if(don.length)psTx(P,{k:'depart2',l:'De nouveaux objets de départ : un avatar, une typographie'});
   P.v=2;
   if(psPeut())psSauver();
   return true;
@@ -213,9 +220,9 @@ function psPossede(P,id){
 function psNbObjets(P){
   if(!P)return 0;
   var vu={}, n=0;
-  Object.keys(P.inv||{}).forEach(function(id){if(P.inv[id]&&!vu[id]){vu[id]=1;n++}});
+  Object.keys(P.inv||{}).forEach(function(id){if(P.inv[id]&&!vu[id]&&!psRetire(id)){vu[id]=1;n++}});
   var M=P.mk&&typeof P.mk==='object'?P.mk:{};
-  Object.keys(M).forEach(function(k){var m=M[k];if(m&&m.k==='v'&&typeof m.o==='string'&&(m.e==='envoi'||m.e==='ouvert')&&!vu[m.o]){vu[m.o]=1;n++}});
+  Object.keys(M).forEach(function(k){var m=M[k];if(m&&m.k==='v'&&typeof m.o==='string'&&(m.e==='envoi'||m.e==='ouvert')&&!vu[m.o]&&!psRetire(m.o)){vu[m.o]=1;n++}});
   return n;
 }
 function psPeut(){return !!(typeof currentUser!=='undefined'&&currentUser&&typeof getUserData==='function'&&getUserData()&&!(typeof adminVueActive==='function'&&adminVueActive()))}
@@ -1040,7 +1047,7 @@ function psAcheter(id){
 
 /* ═══ LA COLLECTION : porter, retirer, vendre ═══ */
 var PS_TYPES=[['cadre','c','Cadres'],['banniere','b','Bannières'],['titre','t','Titres'],['citation','q','Citations'],['cert','k','Certificats'],
-  ['avatar','a','Avatars'],['police','p','Typographies'],['ambiance','m','Ambiances']];
+  ['avatar','a','Avatars'],['police','p','Typographies']];
 function psFente(type){var x=PS_TYPES.find(function(z){return z[0]===type});return x?x[1]:''}
 function psEquiper(id){
   if(!psPeut())return false;
@@ -1053,8 +1060,7 @@ function psEquiper(id){
 function psRetirer(type){
   if(!psPeut())return;
   var P=psEtat(), f=psFente(type);if(!f)return;
-  // l'habillage revient au labyrinthe de départ ; un avatar, une typographie, une ambiance retirés : la photo, la police du
-  // système, aucune teinte
+  // l'habillage revient au labyrinthe de départ ; un avatar, une typographie retirés : la photo, la police du système
   if(f==='k')P.eq.k='k-labyrinthe';else delete P.eq[f];
   psChange(true);
 }
@@ -1104,13 +1110,14 @@ function psNotifier(x){
 
 /* ═══ CE QUE VOIENT LES AUTRES : public/{uid}.pass ═══
    {s, n, g, l, w:{k,g}, m:{k,g}, d:{k,g}, f, eq, dm} et, depuis la version 2 :
-   · eq porte aussi a (avatar), p (typographie), m (ambiance), in (trois insignes au plus), ch (quatre chiffres au plus) ;
+   · eq porte aussi a (avatar), p (typographie), in (trois insignes au plus), ch (quatre chiffres au plus) ; m (l'ambiance) n'est
+     plus publié ni relu depuis le 8 novembre 2026 (les ambiances ont quitté le Pass) ;
    · k:{dj (défis du jour relevés dans la saison), su (paliers de succès pris), no (objets possédés)} — les chiffres de la carte ;
    · wp:{k (le lundi d'avant), g}, mp:{k (le mois d'avant), g}, sp:{s, n, g, l} (la saison d'avant) — les insignes du Classement ;
    · ins : les 24 derniers insignes gagnés.
    Tout se relit en le vérifiant (psLirePublic) : un objet du bon genre, un insigne au bon format, un chiffre connu. */
 // Les emplacements de ce qu'on porte et le genre d'objet de chacun.
-var PS_EQ_T={c:'cadre',b:'banniere',t:'titre',q:'citation',k:'cert',a:'avatar',p:'police',m:'ambiance'};
+var PS_EQ_T={c:'cadre',b:'banniere',t:'titre',q:'citation',k:'cert',a:'avatar',p:'police'};
 // « Mes quatre chiffres » de la carte de trader (eq.ch, quatre au plus ; jamais un montant) et ceux d'une carte qui n'en a pas choisi.
 var PS_CHIFFRES={pay:'Payouts certifiés',chal:'Challenges validés',fil:'Fils d’Ariane',sv:'Séances vérifiées',dj:'Défis relevés',su:'Paliers de succès',no:'Objets du trésor',ins:'Insignes'};
 var PS_CHIFFRES_DEF=['pay','chal','fil','sv'];

@@ -5,9 +5,10 @@
    Un déblocage VIRTUEL, calculé à l'affichage : rien n'est écrit dans la sauvegarde (users/{uid}.pass.inv, .cx, .ins restent les
    vrais) ni dans le profil publié (public/{uid}.pass : k.no, ins, od, vx restent les vrais), sauf ce que l'admin PORTE (le cadre,
    l'avatar, la bannière, les insignes… choisis : P.eq et sa ligne « … porté » au Grand Livre, publiés comme d'habitude).
-   - Les objets (PS_OBJ, tous les genres : cadres, avatars, bannières, titres, citations, typographies, ambiances, habillages de
-     certificat, ceux de la piste et des travaux) : possédés dans le Trésor, « Ma carte », l'aperçu, la carte de trader, la piste
-     (« Les grandes récompenses »), et portables (psEquiper) ; ce qui est porté se voit partout (psEqPublic).
+   - Les objets (PS_OBJ, tous les genres : cadres, avatars, bannières, titres, citations, typographies, habillages de certificat,
+     ceux de la piste et des travaux ; les ambiances ont quitté le catalogue le 8 novembre 2026, elles ne se débloquent plus) :
+     possédés dans le Trésor, « Ma carte », l'aperçu, la carte de trader, la piste (« Les grandes récompenses »), et portables
+     (psEquiper) ; ce qui est porté se voit partout (psEqPublic).
    - Le Codex (pcdA, pcdNb) : chaque carte à soi dans l'album et la fiche (son histoire, sa leçon) ; « Ce jour dans l'histoire »
      reste réel (la lire donne la vraie carte).
    - Les insignes (psInsListe) : ceux des mythes (PQT_INS), les places du Classement de la semaine et du mois d'avant et de la
