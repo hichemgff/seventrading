@@ -78,7 +78,9 @@ function ps3Moteur(){
   var hf={minFilter:T.LinearFilter,magFilter:T.LinearFilter,format:T.RGBAFormat,type:T.HalfFloatType};
   // Plus aucun bord en escalier : la scène passe par un tampon multiéchantillonné (WebGL 2 et une carte graphique), sinon la sortie
   // l'adoucit d'un FXAA (le post-traitement perdait l'anticrénelage du canevas).
-  var ms=!PS3.logiciel&&!!T.WebGLMultisampleRenderTarget&&r.capabilities.isWebGL2&&r.extensions.has('EXT_color_buffer_float'), rt;
+  // 8 novembre 2026 : le tampon multiéchantillonné rendait un carré noir sur de vraies cartes graphiques (capture de l'utilisateur ; les
+  // tests, en rendu logiciel, ne passaient jamais par lui) : la sortie l'adoucit toujours d'un FXAA, le chemin éprouvé.
+  var ms=false, rt;
   if(ms){rt=new T.WebGLMultisampleRenderTarget(256,256,hf);rt.samples=4}else rt=new T.WebGLRenderTarget(256,256,hf);
   PS3.ms=ms;PS3.fxaa=!ms;
   PS3.comp=new T.EffectComposer(r,rt);
@@ -100,6 +102,13 @@ function ps3Moteur(){
   PS3.comp.addPass(PS3.rp);PS3.comp.addPass(PS3.bloom);PS3.comp.addPass(sortie);
   PS3.ren=r;
   return r;
+}
+
+// Une image toute noire ? Lue juste après le rendu (le tampon n'est pas encore effacé) : 25 points au centre de la scène.
+function ps3Noir(r){
+  try{var gl=r.getContext(), w=gl.drawingBufferWidth, h=gl.drawingBufferHeight, px=new Uint8Array(4), mx=0;
+    for(var i=1;i<=5;i++)for(var j=1;j<=5;j++){gl.readPixels(Math.floor(w*(.2+.6*i/6)),Math.floor(h*(.2+.6*j/6)),1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);mx=Math.max(mx,px[0],px[1],px[2])}
+    return mx<4}catch(e){return false}
 }
 
 /* ── Les textures dessinées (une lueur ronde, la pièce Δ) ── */
@@ -435,6 +444,9 @@ function ps3Jouer(ov,t,o,R,r){
     if(PS3.tFixe!=null){if(S.fixe!==PS3.tFixe){S.fixe=PS3.tFixe;S.tf=S.tf||0;if(S.tf>S.fixe)S.tf=0;while(S.tf<S.fixe){S.tf=Math.min(S.fixe,S.tf+1/60);ps3Image(S,S.tf,1/60)}}}
     else ps3Image(S,(now-S.t0)/1000,dt);
     PS3.comp.render(dt);
+    // Le filet : une fois le coffre posé, l'image doit montrer quelque chose ; une image toute noire (un pilote qui ne dessine rien)
+    // retire le canevas — la scène de la page reste, le résultat suit — et les ouvertures suivantes passent sans 3D.
+    if(!S.vu&&PS3.tFixe==null&&now-S.t0>900){S.vu=true;if(ps3Noir(PS3.ren)){PS3.ko=true;cancelAnimationFrame(PS3.raf);PS3.raf=0;if(cv.parentNode)cv.parentNode.removeChild(cv)}}
   };
   PS3.raf=requestAnimationFrame(boucle);
   return {rev:S.tRev,txt:S.tTxt};
