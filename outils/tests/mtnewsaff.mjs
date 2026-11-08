@@ -92,6 +92,10 @@ function mesurer(k){
   regime('');return {M,L};
 }
 const {M:MS,L:LS}=mesurer('');
+// Figer la mesure (8 novembre 2026) : JD_MESURE_JSON=<fichier> écrit la mesure du moteur du moment — des comptes par catégorie,
+// jamais un cas (la règle d'or du jeu scellé) —, à recopier dans mt-news-neufs.json et MT_NX_A.mesure.
+if(process.env.JD_MESURE_JSON)fs.writeFileSync(process.env.JD_MESURE_JSON,JSON.stringify({mesure:MS,cas:LS.length,moteur:sha(NEWS),affiches:LS.filter(x=>x.vu).length,
+  affichesJustes:LS.filter(x=>x.vu&&x.juste).length,envers:LS.filter(x=>x.envers).length,nonTranchesEnvers:LS.filter(x=>x.inc&&x.envers).length}));
 const passe=k=>{const m=MS[k];return !!m&&m[1]>=AX.minCas&&m[0]/m[1]>=AX.juste&&!m[2]};
 const cle=k=>k.split('|')[0]+(k.includes('|')?'1':'0')+k;
 const cats=[...new Set([...Object.keys(MS),...Object.keys(FIG.mesure||{}),...Object.keys(RG)])].sort((a,b)=>cle(a).localeCompare(cle(b)));
@@ -189,11 +193,12 @@ info(sha(NEWS)===FIG.moteur.sha256?'moteur mesuré : news.js '+FIG.moteur.sha256
   ok(!ko.length&&n2>=50,'les deux lectures ('+n2+' titres) : le sujet sans le ton, ▲ puis ▼ avec leurs réactions habituelles, aucun mécanisme, aucun chiffre inventé, aucun conseil'
     +(ko.length?' — '+ko.slice(0,8).join(' | ')+(ko.length>8?' … (+'+(ko.length-8)+')':''):''));
   const A=lireT("Fed's Logan pours cold water on hopes for a December rate cut"),O=ctx.mtNxLecture(A,{});O.tr=null;O.inc=true;ctx.mtNxADeuxSens(A,O);
-  ok(/^Logan, de la Fed, s’exprime sur la suite de sa politique\.$/.test(O.sens)&&/« colombe »/.test(O.scen[0].t)&&/« faucon »/.test(O.scen[1].t)&&/^Selon la façon dont le marché le lit\. D’habitude, il tranche/.test(O.nq),
+  // (8 novembre 2026 : le sujet dit précisément, sans le ton — « parle d’une baisse de taux en décembre »)
+  ok(/^Logan, de la Fed, parle d’une baisse de taux en décembre\.$/.test(O.sens)&&/« colombe »/.test(O.scen[0].t)&&/« faucon »/.test(O.scen[1].t)&&/^Selon la façon dont le marché le lit\. D’habitude, il tranche/.test(O.nq),
     'Logan : « '+O.sens+' » ; « '+O.scen[0].t+' » ▲ · « '+O.scen[1].t+' » ▼ ; « '+O.nq.slice(0,40)+'… »');
   const Am=lireT('Micron Q1 EPS $1.79 vs. Est. $1.75; Q2 EPS Guidance $1.43 vs. Est. $1.92','',true),Om=ctx.mtNxLecture(Am,{});Om.tr=null;Om.inc=ctx.mtNxAIncertain(Am);if(Om.inc)ctx.mtNxADeuxSens(Am,Om);
   const cm=ctx.mtNxACarteHTML(Am,Om,'').replace(/<[^>]+>/g,'|');
-  ok(Om.inc&&/1,79 \$/.test(Om.sens)&&Om.scen&&/salue la publication/.test(Om.scen[0].t)&&/la prévision et la réaction de l’action/.test(cm)&&/Résultats d’entreprise chiffrés · \d+ bien lus sur \d+ titres d’essai, \d+ à l’envers/.test(cm),
+  ok(Om.inc&&/1,79 \$/.test(Om.sens)&&Om.scen&&/salue la publication/.test(Om.scen[0].t)&&/la prévision et la réaction de l’action/.test(cm)&&/Résultats d’entreprise chiffrés · \d+ bien lus sur \d+ titres d’essai(?:, \d+ à l’envers)?/.test(cm),
     'des résultats chiffrés (Micron : BPA battu, prévision manquée) ne tranchent plus : leurs chiffres tels quels, « '+(Om.scen||[{}])[0].t+' » / « '+(Om.scen||[{},{}])[1].t+' », ce qui a été mesuré');}
 
 // Le marché tranche : des bougies de 5 min fabriquées (le NQ), relatives à maintenant.
@@ -204,16 +209,18 @@ info(sha(NEWS)===FIG.moteur.sha256?'moteur mesuré : news.js '+FIG.moteur.sha256
   const t0=j0-6*M5+60e3;   // un titre une minute après le début d'une bougie, il y a 29 minutes : le quart d'heure est passé
   const i0=B.findIndex(b=>b[0]<=t0&&t0<b[0]+M5),fen=(pct,dec)=>{const b=B.map(x=>x.slice()),a=i0+(dec||0),o=b[a][1];for(let m=0;m<3;m++){const oo=m?b[a+m-1][4]:o,c=o*(1+pct/100*(m+1)/3);b[a+m]=[b[a+m][0],oo,Math.max(oo,c),Math.min(oo,c),c]}
     for(let m=a+3;m<b.length;m++){const c0=b[m-1][4],r=b[m][4]/b[m][1];b[m]=[b[m][0],c0,c0*1.0002,c0*.9998,c0*r]}return b};
-  pose(B);const X0=ctx.mtNxATranche({kind:'fil',d:t0});
+  pose(B);const X0=ctx.mtNxATranche({kind:'fil',niv:'important',d:t0});
   ok(X0&&X0.complet&&!X0.net&&X0.n===3&&X0.deb===B[i0][0]&&X0.sigma>.03&&X0.sigma<.08&&Math.abs(X0.seuil-Math.max(.2,2.5*X0.sigma*Math.sqrt(3)))<1e-12,'le seuil : max(0,20 %, 2,5 × l’écart habituel d’une bougie ('
     +(X0&&X0.sigma.toFixed(3))+' %) × √3) = '+(X0&&X0.seuil.toFixed(3))+' % ; un marché calme ne tranche pas');
   const s=X0.seuil;
-  pose(fen(-(s-.01)));const Xa=ctx.mtNxATranche({kind:'fil',d:t0});
-  pose(fen(-(s+.005)));const Xb=ctx.mtNxATranche({kind:'fil',d:t0});
-  pose(fen(s+.3));const Xc=ctx.mtNxATranche({kind:'fil',d:t0});
+  // Un titre anodin (ni important, ni urgent, ni chiffre, ni résultats) ne se voit jamais prêter le mouvement (8 novembre 2026).
+  ok(ctx.mtNxATranche({kind:'fil',d:t0})===null&&ctx.mtNxATranche({kind:'fil',d:t0,niv:'',lec:{type:'theme'}})===null,'un titre anodin : aucune lecture du marché, jamais le mouvement prêté');
+  pose(fen(-(s-.01)));const Xa=ctx.mtNxATranche({kind:'fil',niv:'important',d:t0});
+  pose(fen(-(s+.005)));const Xb=ctx.mtNxATranche({kind:'fil',niv:'important',d:t0});
+  pose(fen(s+.3));const Xc=ctx.mtNxATranche({kind:'fil',niv:'important',d:t0});
   ok(Xa&&!Xa.net&&Xb&&Xb.net&&Xb.sens==='defavorable'&&Xc&&Xc.net&&Xc.sens==='favorable','sous le seuil (−'+(s-.01).toFixed(3)+' %) : rien ; au seuil (−'+(s+.005).toFixed(3)+' %) : ▼ ; au-dessus (+'+(s+.3).toFixed(2)+' %) : ▲');
   // Un titre tombé après la 3e minute de sa bougie : la fenêtre part de la suivante (pas trois minutes d'avant le titre).
-  {const tt=B[i0][0]+4*60e3;pose(fen(.9,1));const Xt=ctx.mtNxATranche({kind:'fil',d:tt}),tt2=B[i0][0]+2*60e3+59e3,Xu=ctx.mtNxATranche({kind:'fil',d:tt2});
+  {const tt=B[i0][0]+4*60e3;pose(fen(.9,1));const Xt=ctx.mtNxATranche({kind:'fil',niv:'important',d:tt}),tt2=B[i0][0]+2*60e3+59e3,Xu=ctx.mtNxATranche({kind:'fil',niv:'important',d:tt2});
     ok(Xt&&Xt.deb===B[i0+1][0]&&Xt.net&&Xu&&Xu.deb===B[i0][0],'un titre tombé à la 4e minute de sa bougie : la fenêtre part de la bougie suivante (un titre à 2 min 59 s : de la sienne)');}
   // La ligne de la plaque : « Le marché l'a lu », « à l'inverse » d'un sens affiché, « n'a pas tranché ».
   const Ach=Object.assign(lireT('US CPI MoM Actual 0.4% (Forecast 0.3%, Previous 0.4%)'),{kind:'fil',d:t0}),Apr=Object.assign(lireT("Fed's Logan pours cold water on hopes for a December rate cut"),{kind:'fil',d:t0});
@@ -288,16 +295,16 @@ info(sha(NEWS)===FIG.moteur.sha256?'moteur mesuré : news.js '+FIG.moteur.sha256
       'un sens affiché que le quart d’heure a suivi : plus « réagit à l’inverse de l’habitude », mais « Depuis, le marché est reparti dans l’autre sens. » ; à l’inverse dès le quart d’heure, la nuance reste');}
   // Trop tôt, trop tard, en cours, marché fermé, source muette, l'écart de la même heure.
   pose(fen(-.6));
-  const tard=ctx.mtNxATranche({kind:'fil',d:now-25*3600e3}),tot=ctx.mtNxATranche({kind:'fil',d:now-2*60e3});
-  const pause=B.find(b=>new Date(b[0]).getUTCHours()===20&&new Date(b[0]).getUTCMinutes()===55),ferme=pause?ctx.mtNxATranche({kind:'fil',d:pause[0]+5*M5+60e3}):'?';
-  const encours=(()=>{const b=fen(.9).slice(0,i0+2);RX[R.sym]={t:now,d:{b,p:b[b.length-1][4],maj:b[b.length-1][0]+120e3}};return ctx.mtNxATranche({kind:'fil',d:t0})})();
-  delete RX[R.sym];const muet=ctx.mtNxATranche({kind:'fil',d:t0});
+  const tard=ctx.mtNxATranche({kind:'fil',niv:'important',d:now-25*3600e3}),tot=ctx.mtNxATranche({kind:'fil',niv:'important',d:now-2*60e3});
+  const pause=B.find(b=>new Date(b[0]).getUTCHours()===20&&new Date(b[0]).getUTCMinutes()===55),ferme=pause?ctx.mtNxATranche({kind:'fil',niv:'important',d:pause[0]+5*M5+60e3}):'?';
+  const encours=(()=>{const b=fen(.9).slice(0,i0+2);RX[R.sym]={t:now,d:{b,p:b[b.length-1][4],maj:b[b.length-1][0]+120e3}};return ctx.mtNxATranche({kind:'fil',niv:'important',d:t0})})();
+  delete RX[R.sym];const muet=ctx.mtNxATranche({kind:'fil',niv:'important',d:t0});
   ok(tard===null&&tot===null&&ferme===null&&encours&&!encours.complet&&encours.n===2&&encours.net&&muet===null,
     'rien avant 3 minutes ni après 24 h ; rien quand le marché était fermé à l’instant du titre (la pause des futures) ; en cours : « depuis » ; source muette : rien');
   // L'écart habituel de la même heure les jours d'avant : une heure agitée (l'ouverture) relève le seuil même après trois heures calmes.
   {const b=B.map(x=>x.slice()),h=new Date(b[i0][0]).getUTCHours(),mi=new Date(b[i0][0]).getUTCMinutes();
     for(let m=0;m<i0;m++){const d=new Date(b[m][0]);if(b[m][0]<b[i0][0]-12*3600e3&&Math.abs((d.getUTCHours()*60+d.getUTCMinutes())-(h*60+mi))<=30){const o=b[m][1],c=o*(1+.004*(m%2?1:-1));b[m]=[b[m][0],o,Math.max(o,c),Math.min(o,c),c]}}
-    pose(b);const Xh=ctx.mtNxATranche({kind:'fil',d:t0});
+    pose(b);const Xh=ctx.mtNxATranche({kind:'fil',niv:'important',d:t0});
     ok(Xh&&Xh.sigma>X0.sigma*3&&Xh.seuil>s,'l’écart habituel de la même heure les jours d’avant (une heure agitée) relève le seuil : '+(Xh&&Xh.seuil.toFixed(2))+' % au lieu de '+s.toFixed(2)+' %');}
   // La même heure se compte à New York : la semaine où New York passe à l'heure d'hiver (dimanche 1er novembre 2026), le lundi
   // 2 à 9:31 (14:31 UTC) se compare à l'ouverture des jours d'avant (13:30 UTC), pas à 14:30 UTC (10:30 à New York).
@@ -416,12 +423,12 @@ const ouvrirNx=async id=>{await p.evaluate(id=>{const b=document.querySelector('
 const fermerNx=async()=>{await p.keyboard.press('Escape');await p.clock.runFor(400);await p.waitForTimeout(150)};
 await ouvrirNx('a1');
 let nx=await nxLire();
-ok(nx.vu&&nx.v==='Non tranché'&&/\binc\b/.test(nx.vcls)&&nx.sous==='Minotor ne tranche pas ; le marché, lui, a tranché.'&&/^Propos de la Fed · \d+ bien lus sur \d+ titres d’essai, \d+ à l’envers$/.test(nx.cf)&&nx.cfVu
+ok(nx.vu&&nx.v==='Non tranché'&&/\binc\b/.test(nx.vcls)&&nx.sous==='Minotor ne tranche pas ; le marché, lui, a tranché.'&&/^Propos de la Fed · \d+ bien lus sur \d+ titres d’essai(?:, \d+ à l’envers)?$/.test(nx.cf)&&nx.cfVu
   &&/sur au moins 15 titres d’essai écrits à l’aveugle/.test(nx.cftip)&&/chiffres américains publiés \(\d+ sur \d+\)/.test(nx.cftip)&&!!nx.amp&&!nx.mc&&!/deux sens|ambigu/.test(nx.txt),
   'la plaque de Logan : la carte « Non tranché » — pourquoi, en clair (« '+nx.sous+' »), et ce qui a été mesuré, lisible sans survol (« '+nx.cf+' ») —, l’ampleur habituelle, aucun mécanisme');
 ok(nx.trA==='net'&&/\bdef\b/.test(nx.trCls)&&nx.trAvant&&/^Le marché l’a lu : plutôt défavorable · NQ −0,\d\d % dans le quart d’heure après\s15:3\d$/.test(nx.tr),'en tête du verdict : « '+nx.tr+' »');
 ok(nx.sc.length===2&&/^fav( on)?\|S’il est lu « colombe »/.test(nx.sc[0])&&/^def on\|S’il est lu « faucon ».*Lu ainsi par le marché.*Plutôt défavorable/.test(nx.sc[1])
-  &&/^Logan, de la Fed, s’exprime sur la suite de sa politique\.$/.test(nx.p[0])&&/il a retenu la lecture marquée/.test(nx.txt)&&!/se montre plutôt « colombe »/.test(nx.txt),
+  &&/^Logan, de la Fed, parle d’une baisse de taux en décembre\.$/.test(nx.p[0])&&/il a retenu la lecture marquée/.test(nx.txt)&&!/se montre plutôt « colombe »/.test(nx.txt),
   'les deux lectures (« colombe » ▲, « faucon » ▼ « Lu ainsi par le marché »), le sujet sans le ton (« '+nx.p[0]+' »)');
 ok(!nx.titles&&!nx.hors.length&&!/différé|retard|achète|vends/i.test(nx.txt)&&(mobile?nx.l===0&&nx.rr===nx.w&&Math.abs(nx.b-nx.h)<=1:true),'rien de natif, aucun title, rien ne déborde'+(nx.hors.length?' · '+nx.hors.join(', '):'')+(mobile?', la feuille en bas d’écran':''));
 await p.screenshot({path:S+'shots/mtnewsaff_plaque_'+W+(clair?'_clair':'')+'.png'});
@@ -429,7 +436,7 @@ await p.screenshot({path:S+'shots/mtnewsaff_plaque_'+W+(clair?'_clair':'')+'.png
 await p.focus('#mt-nx .mt-nx-p');await p.keyboard.press('ArrowRight');await p.clock.runFor(300);await p.waitForTimeout(200);
 nx=await nxLire();if(!/Trump/.test(nx.txt)){await p.keyboard.press('ArrowLeft');await p.keyboard.press('ArrowLeft');await p.clock.runFor(300);await p.waitForTimeout(200);nx=await nxLire()}
 ok(/Trump/.test(nx.txt)&&nx.v==='Non tranché'&&nx.trA==='egal'&&/^Le marché n’a pas tranché · NQ [+−]?0,0\d % dans le quart d’heure après\s16:1\d, dans son bruit habituel$/.test(nx.tr)
-  &&nx.sc.length===2&&/droits de douane reculent/.test(nx.sc[0])&&!/Lu ainsi par le marché/.test(nx.txt)&&/^Trump parle de droits de douane et de commerce\.$/.test(nx.p[0]),
+  &&nx.sc.length===2&&/droits de douane reculent/.test(nx.sc[0])&&!/Lu ainsi par le marché/.test(nx.txt)&&/^Trump (?:évoque|annonce|envisage) des droits de douane sur les puces\.$/.test(nx.p[0]),
   'Trump : « '+nx.tr+' » ; ses deux lectures ; « '+nx.p[0]+' »');
 await fermerNx();
 // Le CPI : son ▼ affiché, le marché à l'inverse.

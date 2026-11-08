@@ -208,7 +208,7 @@ rate cut » lu « colombe », « Supreme Court strikes down Trump's tariffs » l
   lecture à règles n'est pas « sûre ».
 - **Les red teams n° 1 et n° 2** (31 octobre 2026 : les négations comptées, les reculs en chaîne, les mots masqués, la fiabilité
   resserrée, leurs mesures et leurs limites) : la partie 4 de cette note (`trading-4.md`).
-- **Tests** : `mtnews.mjs` (sans navigateur : la batterie `mt-news-cas.json` — 1 601 titres, 34 annonces, écrits à la main, 100 % des
+- **Tests** : `mtnews.mjs` (sans navigateur : la batterie `mt-news-cas.json` — 1 851 titres (dont 250 du 8 novembre 2026), 34 annonces, 100 % des
   attentes, aucun verdict à l'envers —, les 32 cas du contexte de la Fed, 12 tournures de la Fed, la pression politique, la menace
   écartée, une nomination, les unités, 9 formats de résultats, l'anglais seul = avec la traduction (411 titres), les textes des red
   teams n° 1 et n° 2 (liquidités, adjudication, grève, acteur sous-entendu des droits de douane, coûts, barre, « mais » non lu ;
@@ -251,17 +251,12 @@ version (31 octobre au soir), après une relecture indépendante qui avait refus
   jamais été mesuré (le jeu le suppose inconnu) → toujours fermé ; sous un contexte imposé, ces lectures contrediraient les étiquettes
   2 fois sur 12 (« inflation ») et 8 fois sur 12 (« croissance »). Restent hors de la règle : les scénarios du compte à rebours, une
   annonce avant son chiffre (« Selon le chiffre », « Selon le ton ») et une lecture de l'IA (inactive, jamais mesurée).
-- **La mesure du 31 octobre** (moteur fusionné d'`integ-news`, `news.js` 0972de0d… ; `outils/tests/mt-news-neufs.json`, recopiée dans
-  `MT_NX_A.mesure` que la plaque affiche) — [acceptables/cas, à l'envers] : **ouvertes** `annonce` 15/15 (haute 11/11, moyenne 4/4),
-  `chiffre` 28/29 (haute 15/15, moyenne 12/13, basse 1/1) ; **fermées** `fed` 32/38, 3 à l'envers (moyenne 21/27) ; `resultats` 14/22,
-  2 à l'envers ; `fed-decision` 10/13, 1 à l'envers ; `commerce` 12/13, 1 à l'envers ; `etranger-prose` 13/13 ; `macro` 9/12 ;
-  `marche` 10/11 ; `entreprises` 6/9 ; `geo` 7/8 ; `budget-ia` 4/5 ; `bruit` 4/5 ; `etranger` 4/4. Au total 44 sens affichés sur 197 :
-  43 acceptables, **aucun à l'envers** ; 153 « Non tranché », dont 7 qui auraient été à l'envers. Vrais titres du fil
-  (`mt-news.json`) : 49 « Non tranché » sur 51 titres à pastille (96 %). Contrôle secondaire, les 109 titres neufs de la relecture
-  finale (hors du dépôt) : 35 sens affichés, 34 acceptables, 0 à l'envers (avant la séparation, « etranger » en montrait 3 à
-  l'envers : des détentes avec la Chine lues ▼). Ces chiffres sont une mesure, pas une promesse : 28 sur 29 ne garantit pas 95 %. La
-  mesure d'avant (150 cas, moteur bd258f5) ne vaut plus : ses cas sont dans la batterie.
-- **Le garde-fou** (`mtnewsaff.mjs`, à chaque lancement) : refait la mesure avec le moteur du moment et **échoue** si une catégorie
+- **La mesure** : celle du 31 octobre (197 cas : 44 sens affichés, 43 acceptables, aucun à l’envers ; 7 « Non tranché » qui auraient été
+  à l’envers) est remplacée par celle du **8 novembre 2026** — voir la note `trading-4` (« Le fil Minotor, 8 novembre 2026 ») ; elle est
+  figée dans `mt-news-neufs.json` (`precedente` garde celle d’avant) et recopiée dans `MT_NX_A.mesure`, que la plaque affiche. Ces
+  chiffres sont une mesure, pas une promesse.
+- **Le garde-fou** (`mtnewsaff.mjs`, à chaque lancement ; `JD_MESURE_JSON=<fichier>` y écrit la mesure du moment, des comptes par
+  catégorie seulement, pour la figer) : refait la mesure avec le moteur du moment et **échoue** si une catégorie
   ouverte passe sous la règle, si la mesure n'est plus celle de `mt-news-neufs.json` ni de `MT_NX_A.mesure`, si le jeu scellé a changé
   (empreinte), ou si un de ses titres apparaît ailleurs (tests, données, notes). Changer le moteur : refaire la mesure, la figer aux deux endroits,
   revoir la règle — et ne jamais regarder le jeu scellé pour corriger. Rouvrir une catégorie fermée : le décider avec l'utilisateur ;
