@@ -1,0 +1,5 @@
+/* Le Minotor Pass pour les deux admins (pass-admin-tout.js) : la mention « Admin · tout débloqué », sous la saison du pupitre.
+   La pastille grise d'Apple (.ap-badge) ; rien d'autre. */
+#ps .pat-adm{align-self:flex-start;max-width:100%;margin:2px 0 0}
+#ps .pat-adm .ps-ic{width:13px;height:13px;flex:0 0 auto}
+#ps .pat-adm>span:not(.cm-sr){overflow:hidden;text-overflow:ellipsis}

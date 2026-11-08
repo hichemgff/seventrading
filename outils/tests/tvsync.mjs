@@ -66,7 +66,7 @@ const RL = { id: '101-103', sym: 'MNQZ6', q: 2, pa: 21000.25, pv: 21010.25, vpp:
 // L'heure locale de 13:31:02 UTC aujourd'hui, à Paris et à New York (l'heure d'été change selon le jour du test).
 const HL = await p.evaluate(ms => { const f = tz => new Date(ms).toLocaleTimeString('fr-FR', { timeZone: tz, hour: '2-digit', minute: '2-digit', second: '2-digit' }); return { paris: f('Europe/Paris'), ny: f('America/New_York') }; }, T('13:31:02'));
 
-// ── 0. La synchro n'est qu'au compte de Hichem (31 octobre 2026) : un membre, puis l'autre admin, n'en ont rien ──
+// ── 0. La synchro n'est qu'au compte de Hichem (31 octobre 2026) : un membre, puis une adresse voisine de celle d'un admin (l'autre admin a la synchro depuis le 8 novembre 2026), n'en ont rien ──
 // Même avec l'extension qui parle, et même avec un compte relié d'un passage d'avant : ni écoute, ni « ready », ni trade
 // rangé, ni position, ni notification, ni panneau ; et les notifications de la synchro déjà dans la cloche partent.
 const sansSynchro = (email) => p.evaluate(async (a) => {
@@ -100,9 +100,9 @@ const sansSynchro = (email) => p.evaluate(async (a) => {
   delete A[a.nom].tvx; d.notifs = { liste: [], vu: 0, abonnes: [], posts: {}, rep: 0 };
   return r;
 }, { em: email, nom: C.nom, RL, auj });
-for (const em of ['t@e.fr', 'eyniss.bouzned@gmail.com', '  Eyniss.Bouzned@Gmail.com ']) {
+for (const em of ['t@e.fr', 'eyniss.bouzned@outlook.fr', '  Eyniss.Bouzned@Outlook.FR ']) {
   const r = await sansSynchro(em);
-  const qui = em.trim().startsWith('t@') ? 'un membre' : 'l’autre admin' + (em !== em.trim() ? ' (casse et espaces)' : '');
+  const qui = em.trim().startsWith('t@') ? 'un membre' : 'l’adresse voisine d’un admin' + (em !== em.trim() ? ' (casse et espaces)' : '');
   ok(!r.autorise, qui + ' : tvxAutorise() est faux');
   ok(!r.envoye.length, qui + ' : rien n’est envoyé à l’extension (ni whois, ni ready, ni accusé) — ' + JSON.stringify(r.envoye));
   ok(!r.ecoute && !r.ext && !r.attr && !r.vus, qui + ' : on n’écoute plus l’extension, rien n’en est gardé (ext, data-tvx-ext, comptes vus)');
@@ -113,7 +113,22 @@ for (const em of ['t@e.fr', 'eyniss.bouzned@gmail.com', '  Eyniss.Bouzned@Gmail.
   ok(!r.panneau && !r.mot, qui + ' : Mon profil n’a ni panneau ni mention « Synchro Tradovate »');
 }
 
-// ── 0 bis. Hichem : sans l'extension, le panneau (« Extension non détectée ») ──
+// ── 0 bis. Les deux admins ont la synchro (8 novembre 2026 : « aient accès à tout » ; adtAdmin d'outils/admin/tout.js) : Eyniss
+// sous ses deux écritures (l'adresse Gmail lue sans points ni « +étiquette »), avec la casse et les espaces ; son panneau dans Mon
+// profil, même sans l'extension.
+for (const em of ['eyniss.bouzned@gmail.com', 'eynissbouzned@gmail.com', '  Eyniss.Bouzned+essai@GMAIL.com ']) {
+  const r = await p.evaluate(async (e) => {
+    const c = currentUser; currentUser = Object.assign({}, currentUser, { email: e });
+    const out = { autorise: tvxAutorise() };
+    openSettings(); await new Promise(res => setTimeout(res, 400));
+    const el = document.getElementById('tvx-pref'); out.panneau = !!el && /Extension non détectée/.test(el.textContent);
+    try { closeSettings(); } catch (_) { document.querySelectorAll('.modal-overlay.open,.modal-overlay.show').forEach(m => m.classList.remove('open', 'show')); }
+    currentUser = c; return out;
+  }, em);
+  ok(r.autorise && r.panneau, 'l’autre admin (' + em.trim() + ') : tvxAutorise() est vrai, son panneau dans Mon profil');
+}
+
+// ── 0 ter. Hichem : sans l'extension, le panneau (« Extension non détectée ») ──
 const panneauSans = async (email) => p.evaluate(async (em) => {
   currentUser = Object.assign({}, currentUser, { email: em });
   openSettings(); await new Promise(r => setTimeout(r, 400));

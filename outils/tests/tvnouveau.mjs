@@ -14,9 +14,9 @@ const pause=ms=>p.waitForTimeout(ms);
 const shot=n=>p.screenshot({path:S+'shots/tvn_'+n+'_'+W+'.png'});
 let natives=0;p.on('dialog',d=>{natives++;d.dismiss()});
 await empireGros(p);
-// ── 0. La synchro n'est qu'au compte de Hichem (31 octobre 2026) : pour un membre, puis l'autre admin, un compte qui
+// ── 0. La synchro n'est qu'au compte de Hichem (31 octobre 2026) : pour un membre, puis une adresse voisine de celle d'un admin (l'autre admin a la synchro depuis le 8 novembre 2026), un compte qui
 // apparaît dans Tradovate ne se propose pas — ni cloche, ni bulle, ni feuille, même depuis une notification restée là.
-for(const em of ['t@e.fr','eyniss.bouzned@gmail.com']){
+for(const em of ['t@e.fr','eyniss.bouzned@outlook.fr']){
   const r=await p.evaluate(async em=>{
     window.fbFns=null;currentUser={uid:'u-tvn',email:em};
     tvxDemarrer();
@@ -29,7 +29,7 @@ for(const em of ['t@e.fr','eyniss.bouzned@gmail.com']){
     return {notif:(N.liste||[]).some(x=>x.t==='tvx-compte'),nv:Object.keys(N.nv||{}).some(k=>/^tvn:/.test(k)),
       bulle:!!document.querySelector('#ntf-banc .ntf-bul'),feuille:!!document.getElementById('tvn')};
   },em);
-  const qui=em==='t@e.fr'?'un membre':'l’autre admin';
+  const qui=em==='t@e.fr'?'un membre':'l’adresse voisine d’un admin';
   ok(!r.notif&&!r.nv&&!r.bulle,qui+' : un compte Tradovate qui apparaît ne se propose pas (ni cloche, ni bulle)');
   ok(!r.feuille,qui+' : la feuille « Nouveau compte Tradovate » ne s’ouvre pas, même depuis une notification');
 }

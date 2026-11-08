@@ -37,7 +37,7 @@ await p.clock.setFixedTime(new Date(T0));
 await empireGros(p);await communaute(p,{});
 // Le direct vit de la synchro, qui n'est qu'au compte de Hichem (tvxAutorise, 31 octobre 2026) : le membre du test est Hichem,
 // son profil gardé public (le compte de Hichem passe sinon en privé tout seul, socPublier) ; la section 6 refait le tour avec
-// un autre membre et avec l'autre admin : pas de direct du tout.
+// un autre membre et avec une adresse voisine de celle d'un admin (les deux admins ont la synchro depuis le 8 novembre 2026) : pas de direct du tout.
 await p.evaluate(()=>{currentUser=Object.assign({},currentUser,{email:'hichemgff@gmail.com'});const d=getUserData();
   d.social=Object.assign({},d.social,{prive:false});d.migrations=Object.assign({},d.migrations,{tptLive:true})});
 const C=await p.evaluate(()=>{
@@ -265,10 +265,10 @@ if(mobile){
   ok(V&&V.r.l>=0&&V.r.rt<=W&&V.r.b<=H&&!V.deb,'la visionneuse tient dans l’écran, rien ne déborde');
   await p.keyboard.press('Escape');
 }
-// ── 6. La synchro n'est qu'au compte de Hichem : un autre membre, puis l'autre admin, n'ont pas de direct ──
+// ── 6. La synchro n'est qu'au compte de Hichem : un autre membre, puis une adresse voisine de celle d'un admin (l'autre admin a la synchro depuis le 8 novembre 2026), n'ont pas de direct ──
 // Ni publier le sien, ni lire celui de ceux qu'il suit (Eyniss est en direct), ni anneau, ni visionneuse, ni réglage.
-for(const em of ['t@e.fr','eyniss.bouzned@gmail.com']){
-  const qui=em==='t@e.fr'?'un membre':'l’autre admin';
+for(const em of ['t@e.fr','eyniss.bouzned@outlook.fr']){
+  const qui=em==='t@e.fr'?'un membre':'l’adresse voisine d’un admin';
   await p.evaluate(e=>{currentUser=Object.assign({},currentUser,{email:e});tvxDemarrer();const d=getUserData();d.social.direct={on:true,del:5,net:true};
     window.__direct=JSON.stringify(window.__db['direct/moi']||null);
     const now=Date.now();window.__db['direct/u2']=Object.assign({},window.__db['direct/u2'],{maj:now-20000,fin:0})},em);

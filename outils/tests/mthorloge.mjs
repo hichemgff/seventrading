@@ -172,9 +172,9 @@ await pos({'demo|91':[{cid:91,cnom:'APEX-91',env:'demo',sym:'MNQZ6',q:1,px:21100
 ok(await p.evaluate(()=>{const e=document.getElementById('mt-hor');return !!e&&getComputedStyle(e).animationName==='none'&&getComputedStyle(e.querySelector('.mth-arc')).transitionDuration.split(',').every(x=>parseFloat(x)===0)}),'mouvement réduit : ni animation d’arrivée ni transition de l’anneau');
 await p.evaluate(()=>document.documentElement.classList.remove('v2-calme'));
 
-// ── 13. La synchro n'est qu'au compte de Hichem (31 octobre 2026) : pour un autre membre, puis l'autre admin, pas d'horloge ──
-for(const em of ['t@e.fr','eyniss.bouzned@gmail.com']){
-  const qui=em==='t@e.fr'?'un membre':'l’autre admin';
+// ── 13. La synchro n'est qu'au compte de Hichem (31 octobre 2026) : pour un autre membre, puis une adresse voisine de celle d'un admin (l'autre admin a la synchro depuis le 8 novembre 2026), pas d'horloge ──
+for(const em of ['t@e.fr','eyniss.bouzned@outlook.fr']){
+  const qui=em==='t@e.fr'?'un membre':'l’adresse voisine d’un admin';
   await p.evaluate(e=>{currentUser=Object.assign({},currentUser,{email:e});tvxDemarrer();mtFermer();mtOuvrir()},em);await run(1600);
   await pos({'demo|91':[{cid:91,cnom:'APEX-91',env:'demo',sym:'MNQZ6',q:1,px:21100,vpp:2,t0}]});await run(1100);
   ok(!(await ilot())&&!(await p.evaluate(()=>document.documentElement.classList.contains('mth-on'))),qui+' : une position arrive, le Mode Trading ouvert : pas d’horloge');

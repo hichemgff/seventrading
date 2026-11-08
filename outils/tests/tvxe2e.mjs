@@ -137,10 +137,10 @@ async function ouvrirMinotor(donnees) {
 let m = await ouvrirMinotor(null);
 
 // ── La synchro n'est qu'au compte de Hichem (tvxAutorise, 31 octobre 2026) ──
-// Connecté sous un autre compte — un membre, puis l'autre admin —, Minotor se tait devant la vraie extension : il cesse de
+// Connecté sous un autre compte — un membre, puis une adresse voisine de celle d'un admin (l'autre admin a la synchro depuis le 8 novembre 2026) —, Minotor se tait devant la vraie extension : il cesse de
 // l'écouter, ne dit jamais « ready » (le worker ne retient aucun onglet Minotor) et Mon profil n'a pas de panneau.
-for (const em of ['t@e.fr', 'eyniss.bouzned@gmail.com']) {
-  const qui = em === 't@e.fr' ? 'un membre' : 'l’autre admin';
+for (const em of ['t@e.fr', 'eyniss.bouzned@outlook.fr']) {
+  const qui = em === 't@e.fr' ? 'un membre' : 'l’adresse voisine d’un admin';
   const r = await m.evaluate(async e => {
     window.fbFns = null; currentUser = { uid: 'u-e2e', email: e }; tvxDemarrer();
     await new Promise(res => setTimeout(res, 2200));

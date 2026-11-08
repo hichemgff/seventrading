@@ -3,6 +3,7 @@ paths:
   - "outils/communaute/pass-cosmetiques.*"
   - "outils/communaute/pass-carte.js"
   - "outils/tests/passcos.mjs"
+  - "outils/communaute/pass-admin-tout.*"
 ---
 # Le Minotor Pass : les objets qu'on porte, dessinés (7 novembre 2026)
 
@@ -217,3 +218,13 @@ appelé sur le cache, puis la carte simulée, la bande 5:1 du profil et la tuile
 Les bannières du trading en plein jour (la Bourse d'Amsterdam, Brongniart, Wall Street) mangeaient « Saison 1 » et la marque : le voile
 du haut de `.ps-tc-art::after` est plus dense (0,82 → 0,5 à 9 % → 0 à 21 %), le texte seul a une ombre portée (`.ps-tc-sa`, `.ps-tc-m` et son
 sceau) ; l'image partagée (`psCarteImage`) reprend le même voile et une ombre sur « SAISON » et « MINOTOR ».
+
+## Les admins : tout le Pass débloqué, sans rien écrire (8 novembre 2026)
+Pour hichemgff@gmail.com et eyniss.bouzned@gmail.com seulement (`pass-admin-tout.js`, préfixe `pat`, après les autres modules du
+Pass) : chaque objet de `PS_OBJ` possédé et portable (le Trésor, « Ma carte », l'aperçu, la carte), le Codex complet, tous les insignes,
+chaque chapitre du fil de la saison, et « Admin · tout débloqué » dans le pupitre — **à l'affichage seulement** : `P.inv` est servi par un
+Proxy le temps d'un dessin, tout ce qui donne, compte ou vend repasse au réel, seul ce que l'admin porte (`P.eq`) s'écrit et se publie.
+**Pour qui touche ce fichier ou `pass-carte.js`** : une nouvelle fonction qui dessine la possession (un `P.inv[id]`, `psPossede`, `pcdA`)
+s'ajoute à la liste `patEnvVue` ; une nouvelle fonction qui donne, compte ou vend, à `patEnvReel` ; le lien « Vendre » d'une vignette et
+le bouton « Vendre à la Néo-Agora » de l'aperçu sont retirés par motif (`psVendreClic('…')`, `id="psc-ap-ven…"`) : les garder ainsi.
+Voir la note `admin`, « Les deux admins ont accès à tout ». Test : `admintout.mjs`.
