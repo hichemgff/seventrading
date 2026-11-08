@@ -123062,13 +123062,16 @@ function ps3Eclats(S,t,dt){
   if(!E.part){
     if(u>=0&&u<.3&&!S.saute){E.part=true;L.forEach(function(e){e.p.set(Math.sin(e.a)*e.r0,.06,Math.cos(e.a)*e.r0);e.v.set(Math.sin(e.a)*e.vr,e.vy,Math.cos(e.a)*e.vr);e.pose=false})}
     else{if(!E.cache){for(i=0;i<n;i++){o.position.set(0,-60,0);o.scale.setScalar(.0001);o.updateMatrix();E.m.setMatrixAt(i,o.matrix)}E.m.instanceMatrix.needsUpdate=true;E.cache=true}S.obs.eclats=0;return}}
+  // Un doublon garde la scène derrière la carte : les éclats tombés s'effacent quand la sphère se condense en pièce (0,45 s), sinon
+  // ils jonchent le sol autour du texte (relecture du 8 novembre 2026).
+  var X=S.ph.X, kx=X[1]>X[0]?Math.max(.0001,1-ps3Lisse((t-X[0])/.45)):1;
   var mob=0;
   for(i=0;i<n;i++){var e=L[i];
     if(!e.pose){e.v.y-=13*dt;e.p.addScaledVector(e.v,dt);e.r.x+=e.w.x*dt;e.r.y+=e.w.y*dt;e.r.z+=e.w.z*dt;
       var sol=(Math.hypot(e.p.x,e.p.z)<R?0:-PS3_SOCLE.H)+e.s.y*.55;
       if(e.p.y<sol){e.p.y=sol;if(Math.abs(e.v.y)<1.3){e.pose=true;e.r.x*=.15;e.r.z*=.15}else{e.v.y*=-.3;e.v.x*=.55;e.v.z*=.55;e.w.multiplyScalar(.45)}}
       mob++}
-    o.position.copy(e.p);o.rotation.copy(e.r);o.scale.copy(e.s);o.updateMatrix();E.m.setMatrixAt(i,o.matrix)}
+    o.position.copy(e.p);o.rotation.copy(e.r);o.scale.copy(e.s).multiplyScalar(kx);o.updateMatrix();E.m.setMatrixAt(i,o.matrix)}
   E.m.instanceMatrix.needsUpdate=true;S.obs.eclats=mob;
 }
 function ps3Poussiere(S,t,dt){

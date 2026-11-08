@@ -106,7 +106,9 @@ cannelée), qui **tourne** (trois tours, de plus en plus lents), descend et **se
 rebond). La carte paraît 0,32 s après le début de X, **plus petite** (`.ps-ouv.dbl .ps-ouv-face` : `scale: .8`), **« Déjà à toi · +X
 Mint’or »**, **sur le noir avec une lueur douce de la rareté** (le champ d'un doublon est une lueur, la 3D reste visible ; pas de mot
 géant). **Une ombre douce sous le texte** (`.ps-ouv.dbl.p3d .ps-ouv-t::before`, un dégradé radial noir, relecture du 8 novembre
-2026) : le socle éclairé derrière rendait « Divin · Cadre » presque illisible, et des éclats tombés passaient sous les lignes.
+2026) : le socle éclairé derrière rendait « Divin · Cadre » presque illisible, et des éclats tombés passaient sous les lignes. **Les
+éclats s'effacent** quand la sphère se condense (`ps3Eclats` : leur taille va à zéro en 0,45 s depuis le début de X) — ils jonchaient
+le sol autour du texte, surtout sur ordinateur.
 
 ## « Passer », le mouvement réduit, sans WebGL, le rendu léger
 
