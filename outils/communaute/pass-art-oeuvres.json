@@ -3712,6 +3712,874 @@
    "titre": "Péliké attique à figures rouges : Pélée s’empare de Thétis",
    "fx": 45,
    "fy": 30
+  },
+  {
+   "id": "phaeton",
+   "source": "met",
+   "oid": 343581,
+   "k": 0,
+   "crop": [
+    0.161,
+    0,
+    0.839,
+    0.9
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "inv": 1,
+   "lisse": 5,
+   "clarte": 15,
+   "gamma": 1.4,
+   "fx": 50,
+   "fy": 40,
+   "cartes": [
+    "phaeton"
+   ],
+   "titre": "Hendrick Goltzius, Phaéton précipité du ciel, des « Quatre Disgraciés » (burin)"
+  },
+  {
+   "id": "tantale",
+   "source": "met",
+   "oid": 343579,
+   "k": 0,
+   "crop": [
+    0.22,
+    0.13,
+    0.78,
+    0.86
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "lisse": 3,
+   "clarte": 40,
+   "gamma": 1.5,
+   "fx": 50,
+   "fy": 45,
+   "cartes": [
+    "tantale"
+   ],
+   "titre": "Hendrick Goltzius, Tantale, des « Quatre Disgraciés » (burin)",
+   "s": 0.25,
+   "lo": 3
+  },
+  {
+   "id": "midas",
+   "source": "met",
+   "oid": 401014,
+   "k": 0,
+   "crop": [
+    0.415,
+    0.06,
+    0.945,
+    0.86
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "lisse": 3,
+   "clarte": 40,
+   "gamma": 1.5,
+   "fx": 50,
+   "fy": 25,
+   "cartes": [
+    "midas"
+   ],
+   "titre": "Antonio Tempesta, Bacchus accorde son vœu à Midas (Métamorphoses d’Ovide, planche 101, eau-forte)",
+   "s": 0.25,
+   "lo": 3
+  },
+  {
+   "id": "deucalion",
+   "source": "met",
+   "oid": 377890,
+   "k": 0,
+   "crop": [
+    0.06,
+    0.1,
+    0.52,
+    0.92
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "inv": 1,
+   "lisse": 5,
+   "clarte": 15,
+   "gamma": 1.4,
+   "fx": 40,
+   "fy": 30,
+   "cartes": [
+    "deucalion"
+   ],
+   "titre": "Stefano della Bella, Deucalion et Pyrrha jetant les pierres derrière eux (Jeu de la mythologie, eau-forte)"
+  },
+  {
+   "id": "dioscures",
+   "source": "met",
+   "oid": 394458,
+   "k": 0,
+   "crop": [
+    0.44,
+    0.02,
+    0.88,
+    0.82
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "lisse": 3,
+   "clarte": 40,
+   "gamma": 1.5,
+   "fx": 50,
+   "fy": 30,
+   "cartes": [
+    "dioscures"
+   ],
+   "titre": "Gravure anonyme : les statues des Dioscures au Quirinal, à Rome (Speculum Romanae Magnificentiae)",
+   "s": 0.25,
+   "lo": 3
+  },
+  {
+   "id": "pandore",
+   "source": "met",
+   "oid": 418478,
+   "k": 0,
+   "crop": [
+    0.36,
+    0.275,
+    0.7,
+    0.925
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "inv": 1,
+   "lisse": 5,
+   "clarte": 15,
+   "gamma": 1.4,
+   "fx": 50,
+   "fy": 55,
+   "cartes": [
+    "pandore"
+   ],
+   "titre": "Jacques Callot, Pandore (eau-forte)"
+  },
+  {
+   "id": "antigone",
+   "source": "met",
+   "oid": 337685,
+   "k": 0,
+   "crop": [
+    0.232,
+    0.025,
+    0.728,
+    0.875
+   ],
+   "fond": "non",
+   "vig": 0.7,
+   "gamma": 1.1,
+   "fx": 50,
+   "fy": 30,
+   "cartes": [
+    "antigone"
+   ],
+   "titre": "Jules-Eugène Lenepveu, Antigone donne une sépulture symbolique à son frère Polynice (aquarelle et plume)",
+   "date_fr": "1835–1898"
+  },
+  {
+   "id": "telemaque",
+   "source": "met",
+   "oid": 394653,
+   "k": 0,
+   "crop": [
+    0.226,
+    0.325,
+    0.494,
+    0.775
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "lisse": 3,
+   "clarte": 40,
+   "gamma": 1.5,
+   "fx": 50,
+   "fy": 35,
+   "cartes": [
+    "telemaque"
+   ],
+   "titre": "Antoine Jean Duclos, « Arrivée de Télémaque dans l’île de Calypso », guidé par Mentor (eau-forte et burin, d’après le Télémaque de Fénelon)",
+   "date_fr": "XVIIIe siècle",
+   "s": 0.25,
+   "lo": 3
+  },
+  {
+   "id": "arachne",
+   "source": "met",
+   "oid": 365941,
+   "k": 0,
+   "crop": [
+    0.161,
+    0.03,
+    0.839,
+    0.69
+   ],
+   "fond": "non",
+   "vig": 0.75,
+   "inv": 1,
+   "lisse": 3,
+   "clarte": 25,
+   "gamma": 1.15,
+   "fx": 50,
+   "fy": 35,
+   "cartes": [
+    "arachne"
+   ],
+   "titre": "Otto Henry Bacher, Arachné, la tisserande prise dans une toile d’araignée (eau-forte)"
+  },
+  {
+   "id": "nemesis",
+   "source": "met",
+   "oid": 359998,
+   "k": 0,
+   "crop": [
+    0.139,
+    0,
+    0.761,
+    0.6
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "inv": 1,
+   "lisse": 5,
+   "clarte": 15,
+   "gamma": 1.4,
+   "fx": 50,
+   "fy": 30,
+   "cartes": [
+    "nemesis"
+   ],
+   "titre": "Albrecht Dürer, Némésis (« La Grande Fortune », burin)",
+   "date_fr": "1501–1502"
+  },
+  {
+   "id": "hebe",
+   "source": "met",
+   "oid": 397520,
+   "k": 0,
+   "crop": [
+    0,
+    0.055,
+    1,
+    0.785
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "lisse": 3,
+   "clarte": 40,
+   "gamma": 1.5,
+   "fx": 50,
+   "fy": 20,
+   "cartes": [
+    "hebe"
+   ],
+   "titre": "Gian Giacomo Caraglio, Hébé dans une niche (burin, d’une suite des dieux et déesses)",
+   "s": 0.25,
+   "lo": 3
+  },
+  {
+   "id": "iris",
+   "source": "met",
+   "oid": 400990,
+   "k": 0,
+   "crop": [
+    0.45,
+    0.03,
+    0.95,
+    0.85
+   ],
+   "fond": "non",
+   "vig": 0.85,
+   "lisse": 3,
+   "clarte": 40,
+   "gamma": 1.5,
+   "fx": 50,
+   "fy": 30,
+   "cartes": [
+    "iris"
+   ],
+   "titre": "Antonio Tempesta, Iris porte au Sommeil l’ordre de Junon (Métamorphoses d’Ovide, planche 109, eau-forte)",
+   "s": 0.25,
+   "lo": 3
+  },
+  {
+   "id": "morphee",
+   "source": "met",
+   "oid": 400991,
+   "k": 0,
+   "crop": [
+    0.186,
+    0.05,
+    0.714,
+    0.85
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "lisse": 3,
+   "clarte": 40,
+   "gamma": 1.5,
+   "fx": 40,
+   "fy": 30,
+   "cartes": [
+    "morphee"
+   ],
+   "titre": "Antonio Tempesta, Morphée, sous les traits de Céyx, apparaît à Alcyone (Métamorphoses d’Ovide, planche 110, eau-forte)",
+   "s": 0.25,
+   "lo": 3
+  },
+  {
+   "id": "moires",
+   "source": "met",
+   "oid": 367537,
+   "k": 0,
+   "crop": [
+    0.099,
+    0.025,
+    0.501,
+    0.875
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "lisse": 3,
+   "clarte": 40,
+   "gamma": 1.5,
+   "fx": 50,
+   "fy": 30,
+   "cartes": [
+    "moires"
+   ],
+   "titre": "Giorgio Ghisi, les trois Parques — les Moires — Clotho, Lachésis et Atropos (burin)",
+   "date_fr": "1558–1559",
+   "s": 0.25,
+   "lo": 3
+  },
+  {
+   "id": "elpis",
+   "cartes": [
+    "elpis"
+   ],
+   "source": "met",
+   "oid": 398931,
+   "k": 0,
+   "crop": [
+    0.11,
+    0.145,
+    0.895,
+    0.872
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "gamma": 1.5,
+   "s": 0.25,
+   "lisse": 3,
+   "clarte": 40,
+   "lo": 3,
+   "fx": 50,
+   "fy": 15,
+   "titre": "Anonyme hollandais, l’Espérance — Spes — en prière, l’ancre à ses pieds (burin, copie)"
+  },
+  {
+   "id": "eole",
+   "source": "met",
+   "oid": 818319,
+   "k": 0,
+   "crop": [
+    0.112,
+    0,
+    0.888,
+    0.5
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "lisse": 3,
+   "clarte": 40,
+   "gamma": 1.5,
+   "fx": 50,
+   "fy": 30,
+   "cartes": [
+    "eole"
+   ],
+   "titre": "Bartolomeo Crivellari, Éole remet à Ulysse les vents enfermés dans une outre (planche 8, eau-forte et burin)",
+   "s": 0.25,
+   "lo": 3
+  },
+  {
+   "id": "mnemosyne",
+   "source": "met",
+   "oid": 392832,
+   "k": 0,
+   "crop": [
+    0.281,
+    0.225,
+    0.719,
+    0.675
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "lisse": 3,
+   "clarte": 40,
+   "gamma": 1.5,
+   "fx": 50,
+   "fy": 30,
+   "cartes": [
+    "mnemosyne"
+   ],
+   "titre": "Giulio Bonasone, Jupiter en berger auprès de Mnémosyne (burin, des « Amours, rages et jalousies de Junon »)",
+   "s": 0.25,
+   "lo": 3
+  },
+  {
+   "id": "scylla",
+   "source": "met",
+   "oid": 400982,
+   "k": 0,
+   "crop": [
+    0.302,
+    0.05,
+    0.838,
+    0.85
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "lisse": 3,
+   "clarte": 40,
+   "gamma": 1.5,
+   "fx": 50,
+   "fy": 30,
+   "cartes": [
+    "scylla"
+   ],
+   "titre": "Antonio Tempesta, Scylla changée en monstre marin par Circé (Métamorphoses d’Ovide, planche 131, eau-forte)",
+   "s": 0.25,
+   "lo": 3
+  },
+  {
+   "id": "chiron",
+   "source": "met",
+   "oid": 820035,
+   "k": 0,
+   "crop": [
+    0.033,
+    0.075,
+    0.567,
+    0.925
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "lisse": 3,
+   "clarte": 40,
+   "gamma": 1.5,
+   "fx": 50,
+   "fy": 35,
+   "cartes": [
+    "chiron"
+   ],
+   "titre": "Nicolas Henry Tardieu, Achille et le centaure Chiron (Fables nouvelles, livre III, fable 1, eau-forte et burin)",
+   "s": 0.25,
+   "lo": 3
+  },
+  {
+   "id": "erinyes",
+   "source": "met",
+   "oid": 392836,
+   "k": 0,
+   "crop": [
+    0.165,
+    0.275,
+    0.575,
+    0.705
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "lisse": 3,
+   "clarte": 40,
+   "gamma": 1.5,
+   "fx": 50,
+   "fy": 30,
+   "cartes": [
+    "erinyes"
+   ],
+   "titre": "Giulio Bonasone, Junon effrayée par les Furies — les Érinyes — (burin, des « Amours, rages et jalousies de Junon »)",
+   "s": 0.25,
+   "lo": 3
+  },
+  {
+   "id": "phenix",
+   "source": "met",
+   "oid": 419276,
+   "k": 0,
+   "crop": [
+    0.37,
+    0.17,
+    0.63,
+    0.63
+   ],
+   "fond": "non",
+   "vig": 0.75,
+   "inv": 1,
+   "lisse": 3,
+   "clarte": 25,
+   "gamma": 1.15,
+   "fx": 50,
+   "fy": 40,
+   "cartes": [
+    "phenix"
+   ],
+   "titre": "Jacques Callot, « Le Phénix se brûlant » (Lux Claustri, planche 7, eau-forte)"
+  },
+  {
+   "id": "jarre",
+   "source": "met",
+   "oid": 392735,
+   "k": 0,
+   "crop": [
+    0.218,
+    0.25,
+    0.982,
+    0.95
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "lisse": 3,
+   "clarte": 40,
+   "gamma": 1.5,
+   "fx": 60,
+   "fy": 60,
+   "cartes": [
+    "jarre"
+   ],
+   "titre": "Giulio Bonasone, Épiméthée ouvrant la « boîte » de Pandore : une jarre marquée SPES, d’où s’échappent les maux (burin)",
+   "s": 0.25,
+   "lo": 3
+  },
+  {
+   "id": "pommes-or",
+   "source": "met",
+   "oid": 402701,
+   "k": 0,
+   "crop": [
+    0.077,
+    0.05,
+    0.923,
+    0.85
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "inv": 1,
+   "lisse": 5,
+   "clarte": 15,
+   "gamma": 1.4,
+   "fx": 50,
+   "fy": 30,
+   "cartes": [
+    "pommes-or"
+   ],
+   "titre": "Diana Scultori, Hercule et les pommes des Hespérides, une statue antique (burin du Speculum Romanae Magnificentiae)"
+  },
+  {
+   "id": "troie",
+   "source": "met",
+   "oid": 679285,
+   "k": 0,
+   "crop": [
+    0.08,
+    0,
+    0.46,
+    0.72
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "lisse": 3,
+   "clarte": 40,
+   "gamma": 1.5,
+   "fx": 50,
+   "fy": 5,
+   "cartes": [
+    "troie"
+   ],
+   "titre": "Giulio Bonasone, les Troyens font entrer le cheval de bois dans Troie (burin)",
+   "s": 0.25,
+   "lo": 3
+  },
+  {
+   "id": "parnasse",
+   "source": "met",
+   "oid": 345269,
+   "k": 0,
+   "crop": [
+    0.326,
+    0.12,
+    0.674,
+    0.72
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "inv": 1,
+   "lisse": 5,
+   "clarte": 15,
+   "gamma": 1.4,
+   "fx": 50,
+   "fy": 40,
+   "cartes": [
+    "parnasse"
+   ],
+   "titre": "Marcantonio Raimondi, Apollon sur le Parnasse, entouré des Muses et des poètes (burin d’après Raphaël)"
+  },
+  {
+   "id": "thebes",
+   "source": "met",
+   "oid": 365699,
+   "k": 0,
+   "crop": [
+    0.188,
+    0,
+    0.812,
+    1.0
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "lisse": 3,
+   "clarte": 40,
+   "gamma": 1.5,
+   "fx": 50,
+   "fy": 40,
+   "cartes": [
+    "thebes"
+   ],
+   "titre": "Maître de l’histoire de Cadmus, Cadmos fondant Thèbes (eau-forte)",
+   "s": 0.25,
+   "lo": 3
+  },
+  {
+   "id": "oreste",
+   "source": "met",
+   "oid": 820155,
+   "k": 0,
+   "crop": [
+    0.22,
+    0.1,
+    0.66,
+    0.9
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "gamma": 1.5,
+   "s": 0.25,
+   "lisse": 3,
+   "clarte": 40,
+   "lo": 3,
+   "fx": 50,
+   "fy": 25,
+   "cartes": [
+    "oreste"
+   ],
+   "titre": "Giovanni David, Iphigénie, accompagnée de Pylade, reconnaît Oreste (eau-forte)"
+  },
+  {
+   "id": "argos",
+   "source": "met",
+   "oid": 400896,
+   "k": 0,
+   "crop": [
+    0.3,
+    0.04,
+    0.9,
+    0.86
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "gamma": 1.5,
+   "s": 0.25,
+   "lisse": 3,
+   "clarte": 40,
+   "lo": 3,
+   "fx": 50,
+   "fy": 40,
+   "cartes": [
+    "argos"
+   ],
+   "titre": "Antonio Tempesta, Mercure tue Argos (Métamorphoses d’Ovide, planche 10, eau-forte)"
+  },
+  {
+   "id": "aea",
+   "source": "met",
+   "oid": 401169,
+   "k": 0,
+   "crop": [
+    0.18,
+    0.04,
+    0.7,
+    0.84
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "gamma": 1.5,
+   "s": 0.25,
+   "lisse": 3,
+   "clarte": 40,
+   "lo": 3,
+   "fx": 50,
+   "fy": 20,
+   "cartes": [
+    "aea"
+   ],
+   "titre": "Antonio Tempesta, Circé change en porcs les compagnons d’Ulysse (Métamorphoses d’Ovide, planche 135, eau-forte)"
+  },
+  {
+   "id": "palladion",
+   "source": "met",
+   "oid": 402848,
+   "k": 0,
+   "crop": [
+    0.6,
+    0.05,
+    0.9,
+    0.42
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "gamma": 1.5,
+   "s": 0.25,
+   "lisse": 3,
+   "clarte": 40,
+   "lo": 3,
+   "fx": 50,
+   "fy": 30,
+   "cartes": [
+    "palladion"
+   ],
+   "titre": "Pieter Perret, Diomède tenant le Palladion, une statue antique (Speculum Romanae Magnificentiae, burin)"
+  },
+  {
+   "id": "epimethee",
+   "source": "met",
+   "oid": 392735,
+   "k": 0,
+   "crop": [
+    0.04,
+    0.4,
+    0.64,
+    0.95
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "gamma": 1.5,
+   "s": 0.25,
+   "lisse": 3,
+   "clarte": 40,
+   "lo": 3,
+   "fx": 50,
+   "fy": 20,
+   "cartes": [
+    "epimethee"
+   ],
+   "titre": "Giulio Bonasone, Épiméthée ouvrant la « boîte » de Pandore (burin)"
+  },
+  {
+   "id": "ogygie",
+   "source": "met",
+   "oid": 394653,
+   "k": 0,
+   "crop": [
+    0.0,
+    0.0,
+    0.45,
+    0.75
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "gamma": 1.5,
+   "s": 0.25,
+   "lisse": 3,
+   "clarte": 40,
+   "lo": 3,
+   "fx": 50,
+   "fy": 30,
+   "cartes": [
+    "ogygie"
+   ],
+   "titre": "Antoine Jean Duclos, « Arrivée de Télémaque dans l’île de Calypso », Ogygie (eau-forte et burin, d’après le Télémaque de Fénelon)",
+   "date_fr": "XVIIIe siècle"
+  },
+  {
+   "id": "orion",
+   "source": "met",
+   "oid": 399356,
+   "k": 0,
+   "crop": [
+    0.4,
+    0.28,
+    0.66,
+    0.66
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "gamma": 1.5,
+   "s": 0.25,
+   "lisse": 3,
+   "clarte": 40,
+   "lo": 3,
+   "fx": 50,
+   "fy": 20,
+   "cartes": [
+    "orion"
+   ],
+   "titre": "Étienne Delaune, Diane admet le chasseur Orion dans sa compagnie (eau-forte)"
+  },
+  {
+   "id": "minos",
+   "source": "met",
+   "oid": 401059,
+   "k": 0,
+   "crop": [
+    0.42,
+    0.02,
+    0.97,
+    0.9
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "gamma": 1.5,
+   "s": 0.25,
+   "lisse": 3,
+   "clarte": 40,
+   "lo": 3,
+   "fx": 50,
+   "fy": 20,
+   "cartes": [
+    "minos"
+   ],
+   "titre": "Antonio Tempesta, Scylla regarde Minos depuis les remparts (Métamorphoses d’Ovide, planche 72, eau-forte)"
+  },
+  {
+   "id": "elysees",
+   "source": "met",
+   "oid": 700810,
+   "k": 0,
+   "crop": [
+    0.24,
+    0.02,
+    0.76,
+    0.97
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "gamma": 1.5,
+   "s": 0.25,
+   "lisse": 3,
+   "clarte": 40,
+   "lo": 3,
+   "fx": 50,
+   "fy": 40,
+   "cartes": [
+    "elysees"
+   ],
+   "titre": "Mathäus Küsel, les Champs Élysées, décor de théâtre pour « La Monarchia Latina Trionfante » (eau-forte)"
   }
  ]
 }

@@ -154,7 +154,7 @@ L'agent des profils de la Communauté l'appelle s'il existe (`typeof psArtVitrin
 
 Le compte exact : le test `passart.mjs` l'écrit par famille (« par famille : … »), ou `PSA_R` de `pass-art.js`. Au soir du 7 novembre
 2026, après la deuxième vague (cinq chantiers en parallèle, demande de l'utilisateur : « Continue d'illustrer les cartes qui restent ») :
-**139 cartes du Codex sur 451** (57 le matin), 29 bannières et 12 avatars d'objets (`cos:`, note `communaute-pass-cosmetiques`) ; le 8 novembre 2026, les bannières refaites en scènes plein cadre (33 œuvres et le décor des bougies : 34 bannières, dont 10 du trading),
+**183 cartes du Codex sur 451** (57 le matin), 29 bannières et 12 avatars d'objets (`cos:`, note `communaute-pass-cosmetiques`) ; le 8 novembre 2026, les bannières refaites en scènes plein cadre (33 œuvres et le décor des bougies : 34 bannières, dont 10 du trading),
 puis **149 cartes** (les cartes claires passées en or sur noir ; Gaïa, Thémis, Hypnos, Thanatos, Éris, Hadès, Thétis, Pâris, Atalante,
 Buttonwood).
 
@@ -162,16 +162,43 @@ Buttonwood).
 |---|---|---|
 | Olympiens | 13 / 13 | les douze du matin, puis Arès (une tête de Mars, « l'Arès des Romains », Met 18.145.49) |
 | Divinités primordiales | 5 / 14 | Éros ; Nyx (le lécythe d'Hélios), Héméra et Éther (une même eau-forte d'Ottley, titrée ainsi par le Met) ; Gaïa, l'emblème (le stamnos d'Hermonax : elle sort du sol et tend Érichthonios à Athéna, 8 novembre 2026) |
-| Titans | 9 / 21 | Prométhée, Atlas, Éos ; Cronos et Rhéa (la péliké de la pierre emmaillotée), Séléné, Léto, Hélios (leurs noms inscrits) ; Thémis (la coupe du peintre de Kodros, dessin de Gerhard) |
-| Autres divinités | 14 / 30 | Perséphone, Hécate, Tyché, Niké, Pan, Asclépios ; Triton (camée), les Muses (sarcophage), les Charites (miroir) ; le 8 novembre 2026, Hypnos et Thanatos (le cratère d'Euphronios, une image pour les deux), Éris (une coupe à figures noires, son nom inscrit), Hadès (l'amphore du Louvre G 209), Thétis (la péliké du Louvre G 65) |
-| Héros et mortels | 35 / 50 | les onze du matin ; Énée, Médée, Cassandre, Icare et Dédale, Andromède, Cadmos, Philoctète, Ariane, Œdipe, Hector, Sisyphe, Ménélas et Hélène, Patrocle, Égée, Diomède, Eurydice, Narcisse, Agamemnon, Pélée, Méléagre ; le 8 novembre 2026, Pâris et Atalante (les œuvres que les musées disent eux-mêmes « dites »), et Ariane passe du camée à l'Ariane endormie du Vatican |
-| Créatures | 25 / 37 | les seize du matin ; le sanglier d'Érymanthe, le taureau de Crète, Ladon, le dragon de Colchide (Turner), Python, les juments de Diomède, la biche de Cérynie, le sanglier de Calydon, les oiseaux du Stymphale |
-| Lieux | 14 / 32 | Delphes (un trépied) ; le Labyrinthe (la pièce de Cnossos, l'emblème), Cnossos (une labrys), Éleusis, Épidaure, le Styx et les Enfers (Patinir), les Hespérides, et des vues anciennes qui nomment le lieu (l'Acropole, Mycènes, les Colonnes d'Héraclès — Gibraltar —, l'Olympe, la mer Égée, l'Atlantide de Kircher) |
-| Objets | 12 / 29 | la foudre, le caducée ; la Toison d'or (Phrixos sur le bélier, l'emblème), un casque corinthien pour celui d'Hadès, la lyre (Apollon), la corne d'abondance, le trident, une bague grecque pour l'anneau de Gygès, la pomme (le Jugement de Pâris), le cheval de Troie (pithos de Mykonos), les ailes de Dédale, l'outre d'Éole — chacun légendé tel qu'il est |
+| Titans | 11 / 21 | Prométhée, Atlas, Éos ; Cronos et Rhéa (la péliké de la pierre emmaillotée), Séléné, Léto, Hélios (leurs noms inscrits) ; **8 novembre (estampes)** : Mnémosyne (Bonasone, Jupiter en berger auprès d'elle), Épiméthée (Bonasone, ouvrant la jarre) ; Thémis (la coupe du peintre de Kodros, dessin de Gerhard) |
+| Autres divinités | 20 / 30 | Perséphone, Hécate, Tyché, Niké, Pan, Asclépios ; Triton (camée), les Muses (sarcophage), les Charites (miroir) ; **8 novembre (estampes)** : Némésis (Dürer), Hébé (Caraglio), Iris et Morphée (Tempesta), les Moires (Ghisi), Éole (Crivellari), Elpis (une « Spes » hollandaise) ; Hypnos et Thanatos (le cratère d'Euphronios, une image pour les deux), Hadès (l'amphore du Louvre G 209), Thétis (la péliké du Louvre G 65) — Éris retirée (licence douteuse) |
+| Héros et mortels | 47 / 50 | les onze du matin ; Énée, Médée, Cassandre, Icare et Dédale, Andromède, Cadmos, Philoctète, Ariane (l'Ariane endormie du Vatican, à la place du camée), Œdipe, Hector, Sisyphe, Ménélas et Hélène, Patrocle, Égée, Diomède, Eurydice, Narcisse, Agamemnon, Pélée, Méléagre ; **8 novembre (estampes)** : Phaéton et Tantale (Goltzius, les « Disgraciés »), Midas et Minos (Tempesta), Deucalion (della Bella), les Dioscures (le Speculum), Pandore (Callot), Antigone (Lenepveu, une aquarelle), Télémaque (Duclos), Arachné (Bacher), Oreste (Giovanni David), Orion (Delaune) ; Pâris et Atalante (les œuvres que les musées disent eux-mêmes « dites », légendées ainsi) |
+| Créatures | 30 / 37 | les seize du matin ; le sanglier d'Érymanthe, le taureau de Crète, Ladon, le dragon de Colchide (Turner), Python, les juments de Diomède, la biche de Cérynie, le sanglier de Calydon, les oiseaux du Stymphale ; **8 novembre (estampes)** : Scylla et Argos (Tempesta), Chiron (Tardieu), les Érinyes (Bonasone), le Phénix (Callot) |
+| Lieux | 20 / 32 | Delphes (un trépied) ; le Labyrinthe (la pièce de Cnossos, l'emblème), Cnossos (une labrys), Éleusis, Épidaure, le Styx et les Enfers (Patinir), les Hespérides, et des vues anciennes qui nomment le lieu (l'Acropole, Mycènes, les Colonnes d'Héraclès — Gibraltar —, l'Olympe, la mer Égée, l'Atlantide de Kircher) ; **8 novembre (estampes)** : Troie (Bonasone, le cheval qui entre), Thèbes (le Maître de Cadmus), le Parnasse (Marcantonio), l'île d'Éa (Tempesta, Circé), Ogygie (Duclos, l'île de Calypso), les Champs Élysées (Küsel, un décor de théâtre) |
+| Objets | 15 / 29 | la foudre, le caducée ; la Toison d'or (Phrixos sur le bélier, l'emblème), un casque corinthien pour celui d'Hadès, la lyre (Apollon), la corne d'abondance, le trident, une bague grecque pour l'anneau de Gygès, la pomme (le Jugement de Pâris), le cheval de Troie (pithos de Mykonos), les ailes de Dédale, l'outre d'Éole — chacun légendé tel qu'il est ; **8 novembre (estampes)** : la jarre de Pandore (Bonasone, marquée SPES), les pommes d'or (Diana Scultori, l'Hercule du Speculum), le Palladion (Perret, dans la main de Diomède) |
 | Légendes du trading | 7 / 53 | Livermore ; J. P. Morgan, Hetty Green, Keynes, Graham, Volcker, Muriel Siebert (de vraies photos du domaine public) ; **jamais une personne vivante** |
 | Grands événements | 15 / 108 | la VOC, la tulipomanie, les mers du Sud, le Jeudi noir ; Law (1720), le vendredi noir de l'or (1869), les paniques de 1873 et 1907, le Mardi noir, le CBOT, le premier Wall Street Journal, la Fed (1913), Bretton Woods, le choc pétrolier (1973) ; l'accord de Buttonwood (1792, l'acte manuscrit, 8 novembre 2026) ; le Black Monday reste en médaille (le test le veut) |
 | Mèmes, films, livres | 0 | des médailles, voulu (jamais une affiche ni une couverture) |
 
+**La troisième vague, des estampes (8 novembre 2026)** — l'utilisateur a validé des œuvres non antiques pour les cartes
+mythologiques sans œuvre antique sûre (« Fais tout ») : **35 cartes de plus** (139 → 174 au compte de `passart.mjs` ; un autre chantier
+fait en parallèle Pâris, Atalante, Ariane, Gaïa, Hadès, Thémis, Éris, Hypnos, Thanatos, Océan, Téthys, Thétis), **toutes du Met**
+(`isPublicDomain`, le titre du musée nomme le sujet ; le Met a retiré sa recherche `v1/search` le 1er octobre 2026 : c'est
+`v1.1/search`, paginée par `offset` et `limit`). Les Métamorphoses de Tempesta (1606), les « Quatre Disgraciés » de Goltzius, Bonasone
+(les « Amours, rages et jalousies de Junon »), Ghisi, Caraglio, Dürer, Callot, le Speculum Romanae Magnificentiae, Crivellari (l'Odyssée
+de Tibaldi, 1756), Tardieu (les Fables nouvelles, 1719), Duclos, Delaune, Giovanni David, Küsel ; deux dessins gardés de la vague
+précédente (l'Antigone de Lenepveu ; la « Spes » de Degener remplacée par une estampe). Une même estampe sert deux cartes en deux
+recadrages : Bonasone pour la jarre et Épiméthée, Duclos pour Télémaque et Ogygie. **Le traitement des estampes** : `inv` (le trait
+d'or sur le noir) **seulement pour une eau-forte au trait sur beaucoup de papier blanc** (Phaéton, Pandore, Arachné, Némésis, le Phénix,
+les pommes d'or, le Parnasse, Deucalion) ; **un burin modelé n'est pas inversé** (inversé, il devient le négatif d'une photo : des ombres
+blanches, des visages noirs — comme les bannières l'avaient montré) : `gamma` 1,5, `s` 0,25, `clarte` 40, `lisse` 3, `lo` 3, `fond:"non"`,
+`vig` 0,8 — les tailles serrées donnent le noir, les lumières l'or. **Écartés** (illisibles en petit, ou le sujet n'est pas nommé) : les
+Harpies (le dessin de Verdier, retiré), Orion de Bellange, le Tartare et l'Élysée de Barry, Chaos de Bonasone (« Litigium… du corps de
+Chaos », une allégorie obscure), la Colchide et l'Argo de Boyvin (le navire invisible dans son cartouche), l'Hippolyte de Tempesta (le
+fils de Thésée, pas la reine des Amazones), l'« Iris au bain » de Cars (une bergère galante), les caricatures (Rowlandson, Daumier,
+Gillray). **Restent en médaille**, faute d'estampe du Met qui les nomme : dix primordiaux (Chaos, Ouranos, Pontos, Tartare, Érèbe, les
+Ourea, Phanès, Ananké, Chronos ; Gaïa à l'autre chantier), onze Titans (Hypérion, Théia, Cœos, Phœbé, Crios, Japet, Ménétios, Astéria ;
+Océan, Téthys, Thémis à l'autre chantier), quatorze divinités (Kairos, Ploutos, Protée, Nérée, Maïa, Charon, Até, Phobos et Deimos, Métis ;
+Hadès, Éris, Hypnos, Thanatos, Thétis à l'autre chantier), Nestor, Hippolyte, Cécrops (Pâris et Atalante à l'autre chantier), sept
+créatures (les Cyclopes, les Hécatonchires, Échidna, Charybde, Talos, les Grées, les Harpies), quatorze objets (l'Égide, les sandales
+ailées, le fil d'Ariane, l'arc d'Ulysse, le talon d'Achille, l'ambroisie, le bouclier d'Achille, la harpé, la ceinture d'Hippolyte,
+l'omphalos, l'Argo, le lotus, la moly, la kibisis), douze lieux (la Crète, Ithaque, le Léthé, la Colchide, l'Othrys, Sparte, Délos, les
+Symplégades, Dodone, Olympie, Mékôné, les écuries d'Augias).
+
+**Les règles tenues par les cinq chantiers** : une œuvre ne va qu'à ce que sa source nomme (une identification douteuse — « so-called »,
+l'archer d'Égine « dit Pâris », l'« Atalante » du Vatican — est écartée) ; une image illisible en or sur noir à petite taille est
 **Les règles tenues par les cinq chantiers** : une œuvre ne va qu'à ce que sa source nomme ; une identification que le musée donne
 lui-même pour « dite » (« so-called ») n'entre que **légendée telle quelle** (8 novembre 2026, « Fais tout » de l'utilisateur :
 « L'archer troyen dit « Pâris » », la « Statue dite « Atalante » ») ; une image illisible en or sur noir à petite taille est
@@ -182,7 +209,7 @@ deux cartes en deux recadrages (le lécythe d'Hélios et de Nyx, la péliké de 
 
 **Repris le 8 novembre 2026** (la licence vérifiée par le script, l'image tirée de Commons sans le marteler) : Ariane endormie (la
 carte postale ancienne du Vatican, meilleure que le camée), Buttonwood, Hypnos et Thanatos, Éris, Thémis, Gaïa, Hadès, Thétis ; Pâris et
-Atalante. **Refusé** : Océan et Téthys (`Okeanos London 1971.11-1.1.jpg`, CC BY-SA 4.0 : la photo du British Museum). **Restent en médaille** faute
+Atalante. **Refusé** : Océan et Téthys (`Okeanos London 1971.11-1.1.jpg`, CC BY-SA 4.0 : la photo du British Museum). **Restaient en médaille** au soir du 7 novembre (la troisième vague, plus haut, en a illustré une partie), faute
 d'œuvre sûre et lisible : les Titans et primordiaux sans image antique qui les nomme, les héros sans œuvre antique (Midas, Tantale,
 Deucalion, Hippolyte, Télémaque ; Pandore n'a que du CC BY-SA, refusé), douze créatures (les Cyclopes, les Hécatonchires, Échidna,
 les Harpies, Charybde, Scylla, Chiron, Talos, Argos, les Grées, le Phénix, les Érinyes), dix-sept objets, dix-huit lieux, les légendes
