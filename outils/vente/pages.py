@@ -313,7 +313,7 @@ def comparateur():
 
 def main():
     SORTIE.mkdir(exist_ok=True)
-    for f in ('commun.css', 'commun.js', 'motion.js'):
+    for f in ('commun.css', 'commun.js', 'motion.js', 'accroche.js', 'revelation.js', 'revelation.css'):
         shutil.copyfile(ICI / f, SORTIE / f)
     comparateur()
     global LAB_V
