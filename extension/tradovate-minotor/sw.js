@@ -122,7 +122,8 @@ function recevoir(m) {
   }
   if (attend) S.maj = Date.now();           // l'onglet Minotor écoute ce changement
   if (change || attend) { elaguer(); sauver(); }
-  sante[env] = { derniere: Date.now() };
+  // 0.10 : le diagnostic du flux (combien d'exécutions, de paires, de trades ; ce qui manque) — le popup et Minotor le montrent.
+  sante[env] = { derniere: Date.now(), diag: m.diag && typeof m.diag === 'object' ? m.diag : (sante[env] && sante[env].diag) || null };
   try { chrome.storage.session.set({ sante: sante }); } catch (e) {}
 }
 
@@ -263,7 +264,7 @@ chrome.runtime.onMessage.addListener(function (msg, sender, repondre) {
     if (msg.k === 'tv') { recevoir(msg); repondre({ ok: 1 }); return; }
     if (msg.k === 'histo') { recevoirHisto(msg); repondre({ ok: 1 }); return; }
     if (msg.k === 'cbl') { recevoirCbl(msg); repondre({ ok: 1 }); return; }
-    if (msg.k === 'pull') { avecAuto({ comptes: S.comptes, lots: lotsEnAttente(), histo: histoEnAttente(), cbl: cblEnAttente(), soldes: soldesLies(), positions: positionsLiees() }, repondre); return; }
+    if (msg.k === 'pull') { avecAuto({ comptes: S.comptes, lots: lotsEnAttente(), histo: histoEnAttente(), cbl: cblEnAttente(), soldes: soldesLies(), positions: positionsLiees(), flux: sante }, repondre); return; }
     if (msg.k === 'ready') {
       S.uid = String(msg.uid || '');
       S.envoyer = Array.isArray(msg.envoyer) ? msg.envoyer.slice() : [];
@@ -273,7 +274,7 @@ chrome.runtime.onMessage.addListener(function (msg, sender, repondre) {
       try { o = (sender && (sender.origin || (sender.url && new URL(sender.url).origin))) || ''; } catch (e) {}
       if (/^https:\/\//.test(o)) S.origine = o;
       sauver(oublierCbl() ? ['uid', 'envoyer', 'origine', 'releves', 'cbl', 'cblAck'] : ['uid', 'envoyer', 'origine', 'releves']);
-      avecAuto({ comptes: S.comptes, lots: lotsEnAttente(), histo: histoEnAttente(), cbl: cblEnAttente(), soldes: soldesLies(), positions: positionsLiees() }, repondre);
+      avecAuto({ comptes: S.comptes, lots: lotsEnAttente(), histo: histoEnAttente(), cbl: cblEnAttente(), soldes: soldesLies(), positions: positionsLiees(), flux: sante }, repondre);
       return;
     }
     if (msg.k === 'ack') { accuser(msg.lotId, msg.ids); repondre({ ok: 1 }); return; }

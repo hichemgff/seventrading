@@ -169,6 +169,8 @@
     if (d.type === 'soldes') { recevoirSoldes(d.soldes || {}); return; }
     if (d.type === 'positions') { recevoirPositions(d.positions || {}); return; }
     if (d.type === 'auto') { TVX.auto = d.auto && typeof d.auto === 'object' ? d.auto : {}; rafraichirPanneau(); return; }
+    // 0.10 : ce que l'onglet Tradovate a lu du jour (exécutions, paires, trades, ce qui manque), pour Mon profil.
+    if (d.type === 'flux') { TVX.flux = d.flux && typeof d.flux === 'object' ? d.flux : {}; rafraichirPanneau(); return; }
     if (d.type === 'histo') {
       // Le relevé « Performance » capté : tout l'historique du compte, dans la même file.
       TVX.file = (TVX.file || Promise.resolve()).then(function () { return appliquerHisto(d); })
@@ -837,7 +839,7 @@
     var h = '<div class="pf-pref tvx-pref" id="tvx-pref"><div style="flex:1">'
       + '<b>Synchro Tradovate</b>'
       + '<span>Tes trades arrivent tout seuls dans Minotor pendant que tu trades, via l’extension de navigateur. En lecture seule : jamais ton mot de passe.</span>'
-      + '<div class="tvx-etat">' + etat + '</div>';
+      + '<div class="tvx-etat">' + etat + '</div>' + (TVX.ext && actif ? fluxLigne() : '');
 
     if (!TVX.ext) {
       h += '<div class="tvx-aide">Installe l’extension « Minotor pour Tradovate » dans ce navigateur (Chrome, Edge, Brave ou Arc), ouvre <b>trader.tradovate.com</b>, puis reviens ici.</div>';
@@ -930,6 +932,25 @@
     if (a.etat === 'bouton') return '<span class="tvx-cbl">L’extension ne trouve pas le bouton Rapports de Tradovate : ouvre-le une fois toi-même, elle retiendra le chemin.</span>';
     if (a.etat === 'compte') return '<span class="tvx-cbl">Le relevé ouvert montrait un autre compte : affiche ce compte dans Tradovate (en haut, « Compte »).</span>';
     return '<span class="tvx-cbl">L’extension n’a pas pu lire ton relevé (' + esc(AUTO_ETAPES[a.etat] || a.etat || '?') + ') : ouvre-le une fois toi-même, comme ci-dessous.</span>';
+  }
+  /* Ce que l'onglet Tradovate a lu aujourd'hui (extension 0.10) : les exécutions, les trades qui en sortent, et ce qui en
+     retient (le contrat — le symbole —, l'ordre — le compte —, la position du jour). Rien quand l'onglet se tait. */
+  function fluxLigne() {
+    var F = TVX.flux || {}, L = [];
+    Object.keys(F).forEach(function (env) {
+      var x = F[env], g = x && x.diag;
+      if (!g || Date.now() - Number(x.derniere || 0) > 150000) return;
+      var pl = function (n, s, p) { return n + ' ' + (n > 1 ? p : s); };
+      var t = (Object.keys(F).length > 1 ? (env === 'live' ? 'Live · ' : 'Démo · ') : '') + 'Aujourd’hui, ton onglet Tradovate a lu '
+        + pl(g.exec || 0, 'exécution', 'exécutions') + ' → ' + pl(g.trades || 0, 'trade', 'trades') + (g.secours ? ' (dont ' + g.secours + (g.secours > 1 ? ' appariés' : ' apparié') + ' par Minotor)' : '');
+      var m = [];
+      if (g.attente) m.push(pl(g.attente, 'trade s’apparie', 'trades s’apparient') + ' (quelques secondes)');
+      if (g.contrat) m.push(pl(g.contrat, 'trade attend', 'trades attendent') + ' son contrat : recharge l’onglet Tradovate');
+      if (g.compte) m.push(pl(g.compte, 'exécution attend', 'exécutions attendent') + ' son ordre : recharge l’onglet Tradovate');
+      if (g.incomplet || g.position) m.push('une partie des exécutions du jour manque : recharge l’onglet Tradovate');
+      L.push('<span class="tvx-flux">' + esc(t) + (m.length ? ' · <em class="tvx-ecart">' + esc(m.join(' · ')) + '</em>' : '') + '.</span>');
+    });
+    return L.join('');
   }
   function jourCourt(iso) { var t = new Date(String(iso).slice(0, 10) + 'T12:00:00'); return isNaN(t) ? iso : t.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }); }
   /* Le gain que Tradovate donne, face à celui de Minotor (séances − payouts) : l'écart se voit. Le gain, pas le solde : chez

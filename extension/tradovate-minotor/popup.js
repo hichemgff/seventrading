@@ -32,6 +32,18 @@ function rendre(e) {
   });
   document.getElementById('tx-vide').hidden = comptes.length > 0;
 
+  // 0.10 : ce que l'onglet Tradovate a lu aujourd'hui (exécutions → trades), et ce qui retient un trade.
+  var fx = document.getElementById('tx-flux'), lignes = [];
+  ['demo', 'live'].forEach(function (env) {
+    var x = sante[env], g = x && x.diag;
+    if (!g || Date.now() - (x.derniere || 0) > 150000) return;
+    var t = (env === 'live' ? 'Live' : 'Démo') + ' · aujourd’hui : ' + (g.exec || 0) + ' exécution' + (g.exec > 1 ? 's' : '') + ' → ' + (g.trades || 0) + ' trade' + (g.trades > 1 ? 's' : '');
+    if (g.contrat) t += ' · ' + g.contrat + ' sans contrat (recharge l’onglet Tradovate)';
+    if (g.compte) t += ' · ' + g.compte + ' sans compte';
+    lignes.push(t);
+  });
+  if (fx) { fx.hidden = !lignes.length; fx.textContent = lignes.join(' — '); }
+
   // Des trades lus qui attendent l'onglet Minotor.
   var att = document.getElementById('tx-att'), n = Number(e.enAttente) || 0;
   att.hidden = !n;

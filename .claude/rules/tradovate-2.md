@@ -21,6 +21,36 @@ Note déplacée de CLAUDE.md le 26 octobre 2026, telle quelle. Elle se charge se
 
 (Les sections « L'horloge de ta position », « Ta voix au moment du trade », « En direct dans la Communauté » et « À faire avant un lancement public » ont quitté la partie 1 le 8 novembre 2026, telles quelles, pour qu'elle reste sous 40 000 caractères.)
 
+### La journée en direct sans passer par Rapports (extension 0.10, 9 novembre 2026)
+
+L'utilisateur, le lendemain de la 0.9 : « j'ai toujours besoin, même la deuxième fois, d'aller dans Rapports pour que le P&L se
+mette à jour » — **les trades du jour n'arrivaient pas en direct** sur le vrai compte. Cause la plus probable (le vrai flux n'a pas
+été vu) : le préfiltre `utile()` de `hook.js` exigeait des mots (`users`, `fills`, `positions`, `fillPair`…) ; l'appli reçoit son
+instantané **en morceaux** (`splitResponses`, documenté par Tradovate) et ses contrats **un par un** (`contract/find`, un objet) — le
+morceau des ordres (le compte d'une exécution) et le contrat (le symbole) étaient jetés : `rows()` n'émettait rien. Et l'appli web ne
+s'abonne peut-être pas aux `fillPair` (« entityTypes » au choix du client).
+- **`hook.js`** : toute trame `"e":"props"` ou `"s":200` est lue ; 9 s après une exécution, une publication de plus (le secours).
+- **`parse.js`** : `snapshot` lit une réponse à une seule entité (`devinerType` reconnaît aussi l'exécution — jamais un rapport
+  d'exécution, `execType`/`ordStatus` —, l'ordre, la position, le solde, le compte) ; **le secours** (`secours`, dans `rows`) apparie
+  les exécutions d'un compte, d'un contrat et d'un jour **premier entré premier sorti**, à partir de `prevPos` (la position d'hier,
+  refermée d'abord, sans ligne), seulement si la position du jour est connue et que ses `bought`/`sold` égalent la somme des
+  exécutions (sinon rien n'est deviné), jamais une exécution que Tradovate a déjà appariée (`pris`) ni une paire qu'elle a donnée,
+  et **8 s après la sortie** (`SECOURS_MS`) : la vraie paire a les mêmes identifiants (`achat-vente`). `diag(store, env)` : exécutions,
+  paires, trades, appariés par le secours, en attente, sans contrat, sans compte, sans position, incomplet — jamais un montant.
+- **Le diagnostic** voyage avec chaque publication (`diag` → pont → worker : `sante[env].diag`, montré par le popup via `etat`,
+  livré à Minotor dans `pull`/`ready` : `flux`) ; `minotor.js` (0.10.0) le relaie quand il change (`type: 'flux'`) ; Minotor
+  (`TVX.flux`, `fluxLigne`) l'écrit sous l'état du panneau : « Aujourd'hui, ton onglet Tradovate a lu 12 exécutions → 6 trades (dont 6
+  appariés par Minotor) », et ce qui retient (« 1 trade attend son contrat : recharge l'onglet Tradovate »). **C'est la ligne à demander
+  à l'utilisateur** si un trade n'arrive toujours pas.
+- **Pas encore vu sur le vrai flux** : que l'appli lise bien son contrat par une réponse de la socket de trading, que la position porte
+  `bought`/`sold` et `prevPos`, et que Tradovate apparie premier entré premier sorti (sinon la vraie paire, quand elle vient, prend la
+  place : le secours ne double jamais une exécution appariée).
+- Tests : `tvxparse.mjs` (75 : les morceaux, le contrat lu seul, le rapport d'exécution écarté, le secours avec la position d'hier, le
+  short, l'attente de 8 s, la vraie paire égale ou dans un autre ordre, une exécution qui manque, le contrat qui arrive plus tard),
+  `tvxsw.mjs` (77 : le diagnostic gardé, livré, gardé sans nouveau), `tvxe2e.mjs` (le cas du vrai compte, dans la vraie extension :
+  les ordres dans un morceau sans « users », le contrat par `contract/find`, deux exécutions sans paire → le trade dans Minotor ; la
+  ligne de Mon profil), `tvsync.mjs`.
+
 ### La reprise du solde, le relevé ouvert tout seul et ses frais réels (extension 0.9, 8 novembre 2026)
 
 Demandes de l'utilisateur : « il faudrait un moyen pour que ça l'importe automatiquement sans que j'aie besoin d'aller sur la page

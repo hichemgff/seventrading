@@ -111,6 +111,25 @@ l'arrête. C'est l'appli qui fait la requête : jamais le jeton. Où elle en est
 « ALL TRADES » du relevé (`resumePerf` : les frais réels, les contrats, le brut, le
 net) : Minotor les met à la place du barème du comparateur.
 
+**La 0.10 : la journée en direct, sans passer par Rapports.** Le vrai compte de
+l'utilisateur (9 novembre 2026) : « j'ai toujours besoin, même la deuxième fois,
+d'aller dans Rapports pour que le P&L se mette à jour » — les trades du jour
+n'arrivaient pas. Le préfiltre du crochet n'analysait que les trames contenant
+certains mots (`users`, `fills`, `positions`…) ; or l'appli reçoit son instantané
+en morceaux (`splitResponses`) et ses contrats un par un (`contract/find`) : le
+morceau des ordres (le compte de chaque exécution) et la réponse du contrat (le
+symbole) étaient jetés, et aucun trade ne sortait. Désormais : toute trame « props »
+ou réponse réussite (`"s":200`) est lue ; une réponse qui porte UNE entité (contrat,
+échéance, produit, ordre, exécution, position, solde, compte) est reconnue à ses
+champs (un rapport d'exécution n'est jamais pris pour une exécution) ; et quand
+Tradovate ne donne pas la paire d'exécutions (l'appli ne s'y abonne pas toujours),
+**le secours l'apparie lui-même**, premier entré premier sorti comme Tradovate, à
+partir de la position du matin (`prevPos`, refermée d'abord), seulement quand toutes
+les exécutions du jour sont là (`bought`/`sold` de la position), 8 s après la sortie
+(la vraie paire, si elle vient, a les mêmes identifiants). Le diagnostic (`diag` :
+exécutions, paires, trades, ce qui manque — jamais un montant) part avec chaque
+publication : le popup et Minotor (Mon profil → Synchro Tradovate) le montrent.
+
 **Transport v1 : par l'onglet Minotor ouvert, sans aucun secret.** Les trades
 attendent dans l'extension tant qu'aucun onglet Minotor n'est ouvert dans le
 même navigateur. Une v2 (dépôt dans le nuage, pour le téléphone) est décrite

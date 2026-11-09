@@ -82,10 +82,14 @@
    * le corps seul ; on devine par les champs (un contrat a name + contractMaturityId). */
   function snapshot(out, d) {
     if (d && typeof d === 'object' && !Array.isArray(d)) {
+      var vu = false;
       Object.keys(PLURIELS).forEach(function (k) {
         var l = d[k];
-        if (Array.isArray(l)) for (var i = 0; i < l.length; i++) pousser(out, PLURIELS[k], 'Created', l[i]);
+        if (Array.isArray(l)) { vu = true; for (var i = 0; i < l.length; i++) pousser(out, PLURIELS[k], 'Created', l[i]); }
       });
+      // 0.10 : la lecture d'UNE entité, que l'appli demande pour elle-même (contract/find, contract/item, product/find…) :
+      // c'est souvent ainsi qu'arrive le contrat qu'on trade (son nom, MNQZ5), qui n'est pas toujours dans l'instantané.
+      if (!vu) { var type = devinerType(d); if (type) pousser(out, type, 'Updated', d); }
       return;
     }
     if (Array.isArray(d)) {
@@ -103,7 +107,15 @@
     if (e.valuePerPoint != null) return 'product';
     if (e.productId != null && e.expirationMonth !== undefined) return 'contractMaturity';
     if (e.buyFillId != null && e.sellFillId != null) return 'fillPair';
+    // 0.10 : les listes que l'appli demande pour ses onglets (ordres, exécutions, positions, soldes, comptes). Un rapport
+    // d'exécution (execType, ordStatus) n'est jamais pris pour une exécution.
+    if (e.accountId != null && e.realizedPnL !== undefined) return 'cashBalance';
+    if (e.accountId != null && e.contractId != null && e.netPos !== undefined) return 'position';
+    if (e.orderId != null && e.contractId != null && e.price != null && (e.action === 'Buy' || e.action === 'Sell')
+        && e.execType === undefined && e.ordStatus === undefined) return 'fill';
+    if (e.accountId != null && e.ordStatus !== undefined && e.execType === undefined) return 'order';
     if (e.clearingFee !== undefined || e.commission !== undefined) return 'fillFee';
+    if (e.name != null && e.userId != null && e.accountType !== undefined) return 'account';
     return null;
   }
 
@@ -185,41 +197,123 @@
    * une ligne, reliée à ses deux fills, au contrat et au produit. On n'émet une
    * ligne que lorsqu'on a tout ce qu'il faut : les deux fills (donc les heures),
    * le symbole et la valeur du point. Les paires incomplètes attendent le reste
-   * du flux. Jamais de P&L deviné. */
-  function rows(store, env) {
-    var out = [];
+   * du flux. Jamais de P&L deviné.
+   * 0.10 : quand Tradovate ne donne pas la paire (l'appli web ne s'abonne pas toujours aux fillPairs), le secours
+   * l'apparie lui-même, premier entré premier sorti comme Tradovate (`secours`), 8 s après la sortie (le temps que la
+   * vraie paire arrive : elle a les mêmes identifiants). `info` (facultatif) reçoit ce qui manque, pour le diagnostic. */
+  var SECOURS_MS = 8000;
+  function ligne(store, env, b, s, q, pa, pv) {
+    var tb = ms(b.timestamp), ts = ms(s.timestamp);
+    if (tb == null || ts == null) return { manque: 'heure' };
+    var contractId = b.contractId != null ? b.contractId : s.contractId;
+    var sym = symDuContrat(store, contractId);
+    if (!sym) return { manque: 'contrat' };
+    var vpp = vppDuContrat(store, contractId, sym);
+    if (vpp == null) return { manque: 'valeur' };
+    var cid = compteDuFill(store, b);
+    if (cid == null) cid = compteDuFill(store, s);
+    if (cid == null) return { manque: 'compte' };
+    var acc = store.account[cid];
+    return { row: {
+      id: b.id + '-' + s.id,
+      sym: sym,
+      q: Math.abs(Number(q) || 0),
+      pa: Number(pa),
+      pv: Number(pv),
+      vpp: vpp,
+      tb: tb, ts: ts,
+      td: tdIso(b.tradeDate || s.tradeDate),
+      cid: cid,
+      cnom: acc && acc.name ? String(acc.name) : String(cid),
+      env: env || null
+    } };
+  }
+  function rows(store, env, now, info) {
+    now = now || Date.now();
+    var out = [], pris = {}, vues = {};
     var keys = Object.keys(store.fillPair);
     for (var i = 0; i < keys.length; i++) {
       var fp = store.fillPair[keys[i]];
       if (!fp || fp.buyFillId == null || fp.sellFillId == null) continue;
+      var q = Math.abs(Number(fp.qty) || 0);
+      pris[fp.buyFillId] = (pris[fp.buyFillId] || 0) + q; pris[fp.sellFillId] = (pris[fp.sellFillId] || 0) + q;
+      vues[fp.buyFillId + '-' + fp.sellFillId] = 1;
       var bf = store.fill[fp.buyFillId], sf = store.fill[fp.sellFillId];
-      if (!bf || !sf) continue;
-      var tb = ms(bf.timestamp), ts = ms(sf.timestamp);
-      if (tb == null || ts == null) continue;
-      var contractId = bf.contractId != null ? bf.contractId : sf.contractId;
-      var sym = symDuContrat(store, contractId);
-      if (!sym) continue;
-      var vpp = vppDuContrat(store, contractId, sym);
-      if (vpp == null) continue;
-      var cid = compteDuFill(store, bf);
-      if (cid == null) cid = compteDuFill(store, sf);
-      if (cid == null) continue;
-      var acc = store.account[cid];
-      out.push({
-        id: fp.buyFillId + '-' + fp.sellFillId,
-        sym: sym,
-        q: Math.abs(Number(fp.qty) || 0),
-        pa: Number(fp.buyPrice),
-        pv: Number(fp.sellPrice),
-        vpp: vpp,
-        tb: tb, ts: ts,
-        td: tdIso(bf.tradeDate || sf.tradeDate),
-        cid: cid,
-        cnom: acc && acc.name ? String(acc.name) : String(cid),
-        env: env || null
-      });
+      if (!bf || !sf) { if (info) info.sansExec = (info.sansExec || 0) + 1; continue; }
+      var r = ligne(store, env, bf, sf, fp.qty, fp.buyPrice, fp.sellPrice);
+      if (r.row) out.push(r.row); else if (info) info[r.manque] = (info[r.manque] || 0) + 1;
     }
+    if (info) info.paires = keys.length;
+    secours(store, env, now, pris, vues, out, info);
     return out;
+  }
+  /* Le secours : les exécutions du jour d'un compte et d'un contrat appariées premier entré premier sorti, à partir de la
+   * position du matin (prevPos : refermée d'abord, sans ligne — son exécution d'ouverture est d'un autre jour). Seulement
+   * quand on a TOUTES les exécutions du jour : leur somme égale ce que la position dit avoir acheté et vendu (bought,
+   * sold). Jamais une paire que Tradovate a donnée, ni une exécution qu'elle a déjà appariée. */
+  function secours(store, env, now, pris, vues, out, info) {
+    var G = {};
+    Object.keys(store.fill).forEach(function (id) {
+      var f = store.fill[id];
+      if (!f || f.active === false || (f.action !== 'Buy' && f.action !== 'Sell')) return;
+      var t = ms(f.timestamp), q = Math.abs(Number(f.qty) || 0);
+      if (t == null || !q || f.contractId == null) return;
+      var cid = compteDuFill(store, f);
+      if (cid == null) { if (info) info.sansCompte = (info.sansCompte || 0) + 1; return; }
+      var k = cid + '|' + f.contractId + '|' + tdIso(f.tradeDate);
+      (G[k] = G[k] || []).push({ f: f, t: t, q: q, s: f.action === 'Buy' ? 1 : -1 });
+    });
+    if (info) info.exec = Object.keys(store.fill).length;
+    Object.keys(G).forEach(function (k) {
+      var p = k.split('|'), cid = p[0], contractId = p[1], td = p[2];
+      // toutes ses exécutions déjà appariées par Tradovate : rien à faire (ni à dire)
+      if (!G[k].some(function (x) { return (pris[x.f.id] || 0) < x.q; })) return;
+      var pos = null;
+      Object.keys(store.position).some(function (pk) {
+        var x = store.position[pk];
+        if (x && String(x.accountId) === cid && String(x.contractId) === contractId && tdIso(x.tradeDate) === td) { pos = x; return true; }
+        return false;
+      });
+      if (!pos) { if (info) info.sansPosition = (info.sansPosition || 0) + 1; return; }
+      var L = G[k].sort(function (a, b) { return a.t - b.t || (Number(a.f.id) - Number(b.f.id)); });
+      var achat = 0, vente = 0;
+      L.forEach(function (x) { if (x.s > 0) achat += x.q; else vente += x.q; });
+      if ((pos.bought != null && Number(pos.bought) !== achat) || (pos.sold != null && Number(pos.sold) !== vente)) {
+        if (info) info.incomplet = (info.incomplet || 0) + 1; return;
+      }
+      var prev = Number(pos.prevPos) || 0;
+      var file = prev ? [{ fantome: true, s: prev > 0 ? 1 : -1, reste: Math.abs(prev) }] : [];
+      L.forEach(function (x) {
+        var reste = x.q;
+        while (reste > 0 && file.length && file[0].s === -x.s) {
+          var lot = file[0], q = Math.min(lot.reste, reste);
+          if (!lot.fantome) paire(lot.x, x, q);
+          lot.reste -= q; reste -= q;
+          if (!lot.reste) file.shift();
+        }
+        if (reste > 0) file.push({ x: x, s: x.s, reste: reste });
+      });
+    });
+    function paire(a, b, q) {
+      var buy = a.s > 0 ? a : b, sell = a.s > 0 ? b : a;
+      var bf = buy.f, sf = sell.f;
+      if (vues[bf.id + '-' + sf.id]) return;                                          // Tradovate l'a donnée
+      if ((pris[bf.id] || 0) >= Math.abs(Number(bf.qty) || 0) || (pris[sf.id] || 0) >= Math.abs(Number(sf.qty) || 0)) return;
+      if (now - Math.max(buy.t, sell.t) < SECOURS_MS) { if (info) info.attente = (info.attente || 0) + 1; return; }
+      var r = ligne(store, env, bf, sf, q, bf.price, sf.price);
+      if (r.row) { out.push(r.row); if (info) info.secours = (info.secours || 0) + 1; }
+      else if (info) info[r.manque] = (info[r.manque] || 0) + 1;
+    }
+  }
+  /* Le diagnostic du flux (0.10), pour le popup et Mon profil : combien d'exécutions, de paires et de trades l'onglet a
+   * lus, et ce qui manque (le contrat, le compte, la position…). Que des nombres, jamais un montant. */
+  function diag(store, env, now) {
+    var info = {};
+    var L = rows(store, env, now, info);
+    return { at: now || Date.now(), exec: info.exec || 0, paires: info.paires || 0, trades: L.length, secours: info.secours || 0,
+      attente: info.attente || 0, contrat: info.contrat || 0, compte: (info.compte || 0) + (info.sansCompte || 0),
+      position: info.sansPosition || 0, incomplet: info.incomplet || 0, sansExec: info.sansExec || 0,
+      contrats: Object.keys(store.contract).length, ordres: Object.keys(store.order).length, comptes: Object.keys(store.account).length };
   }
 
   // La liste des comptes vus dans le flux, pour proposer la liaison à Minotor.
@@ -393,7 +487,7 @@
   }
 
   var API = {
-    envDeUrl: envDeUrl, frames: frames, Store: Store, rows: rows,
+    envDeUrl: envDeUrl, frames: frames, Store: Store, rows: rows, diag: diag, SECOURS_MS: SECOURS_MS,
     comptes: comptes, soldes: soldes, positions: positions, racine: racine, tdIso: tdIso, VPP: VPP,
     journalSolde: journalSolde, diagSolde: diagSolde, reponses: reponses, soldesHisto: soldesHisto, etendue: etendue,
     tableauPerf: tableauPerf, resumePerf: resumePerf
