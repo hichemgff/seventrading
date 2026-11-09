@@ -211,6 +211,26 @@ def gabarits(contenu):
     return re.sub(r'\{\{iphone\s+([\w-]+)(?:\s+(gris|argent))?(?:\s+"([^"]*)")?\s*\}\}',
                   lambda m: iphone(m.group(1), m.group(2) or 'gris', m.group(3) or ''), contenu)
 
+ECRANS = None
+
+def vivants(contenu):
+    """Chaque image d'un écran de l'appli (img/<nom>.webp) devient l'écran lui-même, en HTML (vente/ecrans/<nom>.html, écrit par
+    ecrans.mjs), dans une <iframe> à l'échelle (9 novembre 2026 : « tout doit être en HTML, pas en screen »)."""
+    global ECRANS
+    if ECRANS is None:
+        f = SORTIE / 'ecrans' / 'index.json'
+        ECRANS = json.loads(f.read_text(encoding='utf-8')) if f.exists() else {}
+    def un(m):
+        nom, attrs = m.group(1), m.group(2)
+        if nom not in ECRANS: return m.group(0)
+        w, h = ECRANS[nom]
+        alt = re.search(r'alt="([^"]*)"', attrs); alt = alt.group(1) if alt else ''
+        pret = 'fetchpriority="high"' in attrs
+        role = (' role="img" aria-label="%s"' % alt) if alt else ' aria-hidden="true"'
+        return ('<span class="vif"%s style="--w:%d;--h:%d"><iframe src="%secrans/%s.html" width="%d" height="%d"%s tabindex="-1" aria-hidden="true"'
+                ' scrolling="no"></iframe></span>') % (role, w, h, BASE, nom, w, h, '' if pret else ' loading="lazy"')
+    return re.sub(r'<img src="' + re.escape(BASE) + r'img/([\w-]+)\.webp"([^>]*)>', un, contenu)
+
 def page(reg, contenu):
     titre = reg['titre']
     plein = titre if titre.startswith('Minotor') else titre + ' — Minotor Trading'
@@ -327,6 +347,7 @@ def main():
         cible = SORTIE / reg['chemin'] / 'index.html'
         cible.parent.mkdir(parents=True, exist_ok=True)
         contenu = gabarits(brut[m.end():].replace('/vente/', BASE))
+        contenu = vivants(contenu)
         cible.write_text(page(reg, contenu), encoding='utf-8')
         faites.append(BASE + reg['chemin'])
     print('pages :', ' '.join(faites))

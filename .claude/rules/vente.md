@@ -356,3 +356,24 @@ reproposer ces directions.
 : les pages ne disent jamais « prop firms de futures » seul ; elles disent futures, forex et CFD, crypto (comme le comparateur).
 `extraire.mjs donnees` compte toutes les offres (le champ `m` donne le marché) : 76 firmes, 1 777 offres au 9 novembre 2026.
 L'avertissement sur les risques cite les futures, le forex, les CFD et les cryptomonnaies.
+
+## Les écrans de l'appli en vrai HTML, plus de captures (9 novembre 2026)
+
+Demande : « je veux juste que ce soit du vrai HTML, pas des screens… tous les aperçus de l'app, tout doit être en HTML », « les pages
+doivent être belles visuellement et avec beaucoup de données dessus », « sur le tableau de bord, la carte avec le profil, tu devrais
+mettre une bannière dessus pour montrer le potentiel ».
+- **`outils/vente/ecrans.mjs`** (`cd outils/tests && node ../vente/ecrans.mjs [nom…]`) ouvre l'appli avec le trader de démonstration
+  et écrit, pour chaque image `img/<nom>.webp` des pages, **une page autonome `vente/ecrans/<nom>.html`** : tout ce qui est visible dans
+  la fenêtre (`document.body`, coupé à la hauteur de l'écran), chaque élément avec son style calculé (le photographe : différence avec
+  un iframe vierge, tailles exactes, `::before`/`::after` en règles, canvas en image, styles identiques en classes préfixées ; un fixe
+  devient absolu, un collant reprend sa place, les titres deviennent des div), **les symboles et dégradés SVG appelés** (`#jd-seal`…)
+  recopiés à part, sans commentaires ni script. Les pièces (`piece-*`) : le morceau seul, sur fond transparent. Les écrans du
+  téléphone (`tel-*`) : 402 × 786. Le Mode Trading (`trading`, `piece-chrono`) : le jeudi de séance de `demo-seance.mjs`. Les tailles :
+  `vente/ecrans/index.json`. `VERIF=<dossier>` enregistre aussi la capture de l'appli, pour comparer.
+- **La bannière** : le trader de démonstration porte « La cour des marchands » (`b-beurs`, Olympien) — choisie parmi six bannières de
+  Bourse : sur les claires (Brongniart), le texte de la carte du profil ne se lit plus, dans l'appli même. `BANNIERE=<id>` pour essayer.
+- **L'affichage** : `pages.py` (`vivants()`) remplace chaque `<img src="/vente/img/<nom>.webp">` qui a son écran par
+  `<span class="vif" style="--w;--h"><iframe src="ecrans/<nom>.html" loading="lazy">` ; `commun.js` règle `--k` (largeur de la boîte sur
+  `--w`, `ResizeObserver`) et l'iframe, à la taille de l'appli, se met à l'échelle. Chaque emplacement reprend ce que faisait son image
+  (`.ecran .vif`, `.ip-ecran .vif`, `.diapo .vif`, `.piece .vif`, `.piece-cartes .vif`). Rien ne s'y clique (`pointer-events:none`).
+- **À relancer** quand l'appli change (comme les captures autrefois). Les `img/*.webp` restent pour `og.png` et en repli.

@@ -829,3 +829,21 @@ footer{border-top:1px solid var(--line);padding:64px 0 44px;font-size:14px;color
 .demo .notif b{font-size:12.5px}.demo .notif .ic{width:28px;height:28px;font-size:13px}
 @media (max-width:860px){.demo .fil-notifs{display:none}}
 @media (prefers-reduced-motion:reduce){.demo-curseur,.demo-clic{display:none}}
+
+/* ═══ Les écrans de l'appli en vrai HTML (9 novembre 2026 : « tout doit être en HTML, pas en screen ») ═══
+   pages.py remplace chaque image d'écran par .vif > iframe (vente/ecrans/<nom>.html, à la taille de l'appli : --w × --h) ; commun.js règle
+   --k (la largeur de la boîte sur --w) ; chaque emplacement reprend ce que faisait son image. Rien ne s'y clique. */
+.vif{display:block;position:relative;overflow:hidden;width:100%;aspect-ratio:var(--w)/var(--h)}
+.vif iframe{position:absolute;left:0;top:0;display:block;border:0;width:calc(var(--w)*1px);height:calc(var(--h)*1px);transform-origin:0 0;
+  transform:scale(var(--k,.5));pointer-events:none;background:transparent;color-scheme:dark}
+.ecran .vif{border-radius:13px;background:#0A0A0B}
+.ip-ecran .vif{position:absolute;left:0;right:0;top:12.6em;bottom:7.8em;width:100%;height:calc(100% - 20.4em);aspect-ratio:auto;border-radius:0}
+.diapo .vif{position:absolute;left:9%;top:30%;width:100%;border-radius:16px 0 0 0;
+  box-shadow:0 0 0 1px rgba(255,255,255,.1),0 30px 80px rgba(0,0,0,.6);transform:translateY(8%) scale(1.02);opacity:.55;transition:transform 1.4s var(--doux),opacity 1.2s var(--doux)}
+.diapo.actif .vif{transform:none;opacity:1}
+@media (max-width:700px){.diapo .vif{top:42%;left:7%;width:150%}}
+.piece .vif{width:100%;overflow:visible}
+.piece-cartes .vif{width:min(320px,46%)}
+.piece-cartes .vif+.vif{margin-top:clamp(28px,5vw,64px)}
+.produit-instrument .piece-cartes.petites .vif{width:min(236px,44%)}
+.produit-instrument .piece-cartes.petites .vif+.vif{margin-top:38px}

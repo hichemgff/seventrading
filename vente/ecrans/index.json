@@ -1,0 +1,126 @@
+{
+ "accueil": [
+  1440,
+  900
+ ],
+ "comptes": [
+  1440,
+  900
+ ],
+ "stats": [
+  1440,
+  900
+ ],
+ "compta": [
+  1440,
+  900
+ ],
+ "commu": [
+  1440,
+  900
+ ],
+ "discipline": [
+  1440,
+  900
+ ],
+ "comparateur": [
+  1440,
+  900
+ ],
+ "objectifs": [
+  1440,
+  900
+ ],
+ "coffre": [
+  1440,
+  900
+ ],
+ "learning": [
+  1440,
+  900
+ ],
+ "calendrier": [
+  1440,
+  900
+ ],
+ "commu-classement": [
+  1440,
+  900
+ ],
+ "commu-explorer": [
+  1440,
+  900
+ ],
+ "commu-pass": [
+  1440,
+  900
+ ],
+ "strategie": [
+  1440,
+  900
+ ],
+ "tel-accueil": [
+  402,
+  786
+ ],
+ "tel-comptes": [
+  402,
+  786
+ ],
+ "tel-commu": [
+  402,
+  786
+ ],
+ "piece-carte-challenge": [
+  320,
+  599
+ ],
+ "piece-carte-finance": [
+  320,
+  599
+ ],
+ "piece-stats": [
+  410,
+  312
+ ],
+ "piece-stats-salle": [
+  1088,
+  520
+ ],
+ "piece-bilan": [
+  1086,
+  300
+ ],
+ "piece-discipline": [
+  1088,
+  423
+ ],
+ "piece-objectifs": [
+  1088,
+  441
+ ],
+ "piece-learning": [
+  355,
+  227
+ ],
+ "piece-strategie": [
+  1013,
+  132
+ ],
+ "trading": [
+  1440,
+  900
+ ],
+ "piece-chrono": [
+  456,
+  938
+ ],
+ "piece-post": [
+  991,
+  723
+ ],
+ "piece-payouts": [
+  360,
+  194
+ ]
+}

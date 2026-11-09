@@ -319,3 +319,12 @@
     minuteur=setTimeout(etape,2600);
   });
 })();
+
+/* Les écrans de l'appli en HTML (.vif, pages.py) : l'iframe, à la taille de l'appli, se met à l'échelle de sa boîte (--k). */
+(function(){
+  var V=[].slice.call(document.querySelectorAll('.vif'));if(!V.length)return;
+  function k(v){var w=parseFloat(v.style.getPropertyValue('--w'))||1440;if(v.clientWidth)v.style.setProperty('--k',(v.clientWidth/w).toFixed(5))}
+  V.forEach(k);
+  if('ResizeObserver' in window){var ro=new ResizeObserver(function(L){L.forEach(function(e){k(e.target)})});V.forEach(function(v){ro.observe(v)})}
+  else addEventListener('resize',function(){V.forEach(k)});
+})();
