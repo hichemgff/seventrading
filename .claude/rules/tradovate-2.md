@@ -15,7 +15,7 @@ paths:
   - "outils/tests/mtvoix.mjs"
   - "outils/tests/cmdirect.mjs"
 ---
-# La synchro Tradovate et ce qu'elle nourrit (partie 2 sur 2)
+# La synchro Tradovate et ce qu'elle nourrit (partie 2 sur 3)
 
 Note déplacée de CLAUDE.md le 26 octobre 2026, telle quelle. Elle se charge seule quand Claude lit ou modifie un fichier de ses chemins.
 

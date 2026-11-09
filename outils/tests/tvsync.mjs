@@ -622,6 +622,40 @@ ok(neg14b.n === neg14.n && neg14b.rep && neg14b.rep.non === 1, 'un financé dont
   ok(d15.histo && d15.hde === '2026-11-06' && d15.tv === 1 && d15.ven.length === 1 && !d15.ven[0][1], '« Cette année » : vendredi arrive avec ses trades à la place de la reprise, l’historique est importé (' + JSON.stringify(d15) + ')');
 }
 
+// ── 16. 0.10.2 (« toujours la même chose, le chiffre ne colle pas… ça importe que la session d'aujourd'hui ») : les relevés que
+// l'extension garde sont relus une fois par la lecture d'aujourd'hui ; le tarif réel de Tradovate (frais / contrats) est appris d'un
+// relevé et donne les frais des séances en direct ; un relevé de plusieurs journées ne remplace pas les frais exacts d'une journée.
+{
+  await p.evaluate(n => { const x = getUserData().accounts[n]; delete x.tvx.hv; window.__page.length = 0; }, LV);
+  await ext('hello', { ver: '0.10.2' }); await pause(800);
+  const m16 = await pageMsgs();
+  ok(m16.some(m => m.type === 'histoAck' && m.cle === 'live|2171512' && m.emp === 'relire-3') && m16.some(m => m.type === 'whois'), 'les relevés gardés par l’extension sont redemandés une fois (relire-3), puis tirés');
+  ok((await p.evaluate(n => getUserData().accounts[n].tvx.hv, LV)) === 3, '… une fois par compte (hv = 3)');
+  const f16 = await p.evaluate(n => { const x = getUserData().accounts[n]; return { fpc: x.tvx.fpc, hder: x.tvx.hder }; }, LV);
+  ok(f16.fpc === 0.64, 'le tarif réel appris du relevé : 2,56 $ / 4 contrats = 0,64 $ par contrat (' + f16.fpc + ')');
+  // une séance en direct d'un jour sans relevé : ses frais au tarif réel
+  const J3 = '2026-11-03', T3 = h => Date.parse(J3 + 'T' + h + 'Z');
+  await ext('lot', { lot: { id: 'live|2171512', env: 'live', cid: 2171512, cnom: '2171512', at: 1, rows: [{ id: '8101-8102', sym: 'MNQZ6', q: 2, pa: 27000, pv: 27010, vpp: 2, tb: T3('14:00:00'), ts: T3('14:02:00'), td: J3 }], rp: [] } });
+  await pause(700);
+  const g16 = await p.evaluate(a => { const x = getUserData().accounts[a.n].funded; return { fj: x.tv.fraisJour[a.j], src: (x.tv.fraisS || {})[a.j], pl: (x.days.find(d => String(d.date).slice(0, 10) === a.j) || {}).pl }; }, { n: LV, j: J3 });
+  ok(g16.fj === 1.28 && g16.src === 'f' && g16.pl === 38.72, 'une séance en direct sans relevé : ses frais au tarif réel (2 contrats × 0,64 = 1,28 $), la séance à +38,72 $ (' + JSON.stringify(g16) + ')');
+  // les frais exacts d'un relevé d'une journée restent quand un relevé de plusieurs journées arrive
+  const auj = await p.evaluate(() => todayISO());
+  const avant = await p.evaluate(a => getUserData().accounts[a.n].funded.tv.fraisJour[a.auj], { n: LV, auj });
+  const md3 = iso => iso.slice(5, 7) + '/' + iso.slice(8, 10) + '/' + iso.slice(0, 4);
+  const lignes = await p.evaluate(a => getUserData().accounts[a.n].funded.tv.trades.filter(t => t.date === a.auj || t.date === '2026-11-03').map(t => ({ d: t.date, q: t.qty, e: t.ent, s: t.sor, t0: t.t0, t1: t.t1, sens: t.sens, b: t.brut })), { n: LV, auj });
+  const CSV16 = ['symbol,qty,buyPrice,sellPrice,pnl,boughtTimestamp,soldTimestamp,buyFillId,sellFillId'].concat(lignes.map((t, i) => {
+    const L = t.sens === 'L', bp = L ? t.e : t.s, sp = L ? t.s : t.e, bt = L ? t.t0 : t.t1, st = L ? t.t1 : t.t0;
+    return '"MNQZ6","' + t.q + '","' + bp + '","' + sp + '","' + (t.b < 0 ? '$(' + Math.abs(t.b).toFixed(2) + ')' : '$' + t.b.toFixed(2)) + '","' + md3(t.d) + ' ' + bt + '","' + md3(t.d) + ' ' + st + '","v' + i + '","w' + i + '"'; })).join('\n');
+  await ext('histo', { env: 'live', compte: '2171512', csv: CSV16, vue: 1, res: { frais: 10, contrats: 7 }, emp: 'r16', cle: 'live|2171512' });
+  await pause(800);
+  const h16 = await p.evaluate(a => { const x = getUserData().accounts[a.n].funded.tv; return { auj: x.fraisJour[a.auj], j3: x.fraisJour['2026-11-03'], s: x.fraisS }; }, { n: LV, auj });
+  ok(h16.auj === avant && h16.s[auj] === 'r1', 'un relevé de plusieurs journées ne remplace pas les frais exacts d’un relevé d’une journée (' + h16.auj + ')');
+  ok(h16.s['2026-11-03'] === 'r' && h16.j3 !== 1.28, '… mais remplace le tarif estimé d’une séance en direct (' + h16.j3 + ', ' + h16.s['2026-11-03'] + ')');
+  const pan16 = await panneauLV();
+  ok(/Dernier relevé lu à \d\d:\d\d : du 3 novembre 2026 au \d+ novembre 2026 · \d+ trades sur 2 journées · frais réels 1,4286 \$ par contrat/.test(pan16.t), 'Mon profil dit le dernier relevé lu : « ' + (pan16.t.match(/Dernier relevé lu[^.]*/) || [''])[0] + ' »');
+}
+
 ok(errs.length === 0, 'aucune erreur de page' + (errs.length ? ' — ' + errs.slice(0, 3).join(' | ') : ''));
 await fin();
 console.log(ko ? ('\n✗ ' + ko + ' échec(s)') : '\n✓ tvsync : tout passe');
