@@ -29,18 +29,18 @@ for(const chemin of PAGES){
       document.querySelectorAll('[data-anim],[data-mots],.mot>span').forEach(e=>{const r=e.getBoundingClientRect();
         if(r.height&&r.top>0&&r.bottom<vh*.9){const cs=getComputedStyle(e);if(+cs.opacity<.5)out.push('caché : '+nomEl(e)+' « '+e.textContent.trim().slice(0,40)+' »')}});
       // 2. ce qui dépasse à droite ou à gauche de l'écran (hors défilés voulus)
-      document.querySelectorAll('main *').forEach(e=>{if(e.closest('.galerie,.defile,.pose,.cpf-zone,.fond,.fil-notifs,.liste-vive,.fenetre-ecrans,.visite-pieces,.scene3d'))return;const r=e.getBoundingClientRect();
+      document.querySelectorAll('main *').forEach(e=>{if(e.closest('.galerie,.defile,.pose,.cpf-zone,.fond,.fil-notifs,.liste-vive,.fenetre-ecrans,.visite-pieces,.scene3d,.fen'))return;const r=e.getBoundingClientRect();
         if(r.width&&r.height&&r.top<vh&&r.bottom>0&&(r.right>vw+1||r.left<-1))out.push('déborde : '+nomEl(e)+' ['+Math.round(r.left)+'→'+Math.round(r.right)+']')});
       // 3. du texte coupé (une ligne qui ne tient pas, sans points de suspension voulus)
-      document.querySelectorAll('main h1,main h2,main h3,main p,main b,main small,main span,main a,main button,main div').forEach(e=>{if(e.closest('.cpf-zone,.liste-vive'))return;
+      document.querySelectorAll('main h1,main h2,main h3,main p,main b,main small,main span,main a,main button,main div').forEach(e=>{if(e.closest('.cpf-zone,.liste-vive,.fen'))return;
         const r=e.getBoundingClientRect();if(!r.width||r.top>vh||r.bottom<0)return;const cs=getComputedStyle(e);
         if(e.childElementCount===0&&e.textContent.trim()&&e.scrollWidth>e.clientWidth+2&&cs.overflow!=='visible'&&cs.textOverflow!=='ellipsis')out.push('coupé : '+nomEl(e)+' « '+e.textContent.trim().slice(0,40)+' »')});
       // 4. deux blocs de texte qui se chevauchent
-      const T=[...document.querySelectorAll('main h1,main h2,main h3,main p')].filter(e=>!e.closest('.cpf-zone,.pose,.diapo,.memo,details:not([open])')).map(e=>[e,e.getBoundingClientRect()]).filter(([e,r])=>r.width&&r.top<vh&&r.bottom>0&&getComputedStyle(e).opacity>.5);
+      const T=[...document.querySelectorAll('main h1,main h2,main h3,main p')].filter(e=>!e.closest('.cpf-zone,.pose,.diapo,.memo,.fen,details:not([open])')).map(e=>[e,e.getBoundingClientRect()]).filter(([e,r])=>r.width&&r.top<vh&&r.bottom>0&&getComputedStyle(e).opacity>.5);
       for(let a=0;a<T.length;a++)for(let c=a+1;c<T.length;c++){const [ea,A]=T[a],[eb,B]=T[c];if(ea.contains(eb)||eb.contains(ea))continue;
         const ix=Math.min(A.right,B.right)-Math.max(A.left,B.left),iy=Math.min(A.bottom,B.bottom)-Math.max(A.top,B.top);if(ix>4&&iy>4)out.push('chevauche : '+nomEl(ea)+' / '+nomEl(eb))}
       // 5. les images déformées ou vides
-      document.querySelectorAll('main img').forEach(e=>{const r=e.getBoundingClientRect();if(!r.width||r.top>vh||r.bottom<0||e.closest('.visite-pieces,.scene3d,.fenetre-ecrans'))return; // tournées exprès :
+      document.querySelectorAll('main img').forEach(e=>{const r=e.getBoundingClientRect();if(!r.width||r.top>vh||r.bottom<0||e.closest('.visite-pieces,.scene3d,.fenetre-ecrans,.fen'))return; // tournées exprès :
         if(e.complete&&!e.naturalWidth&&!/jsdelivr/.test(e.src))out.push('image vide : '+e.getAttribute('src'));
         const cs=getComputedStyle(e);if(cs.objectFit==='fill'&&e.naturalWidth){const k=(r.width/r.height)/(e.naturalWidth/e.naturalHeight);if(k<.97||k>1.03)out.push('image déformée : '+e.getAttribute('src')+' ×'+k.toFixed(2))}});
       return out;

@@ -34,15 +34,15 @@ for(const chemin of PAGES){
   verif(nom+' : images '+g.casse.join(' '),!g.casse.length);verif(nom+' : indexable (plus de noindex : la page de vente est l\'adresse principale)',!/noindex/.test(g.robots||''));
   for(const l of g.liens){const f=path.join(R,l.endsWith('/')?l+'index.html':l);verif(nom+' : lien '+l,fs.existsSync(f))}
   if(chemin===''){
-    // les scènes de motion : huit, chacune montée avec ses vrais morceaux de l'appli (instantanes/)
-    const sc=await p.evaluate(()=>[...document.querySelectorAll('[data-scene]')].map(s=>[s.dataset.scene,s.classList.contains('mo-pret'),[...s.querySelectorAll('[data-inst]')].every(i=>i.querySelector(':scope>:not(style)'))]));
-    verif('accueil : huit scènes ('+sc.length+')',sc.length===8);
-    verif('accueil : chaque scène montée avec ses morceaux ('+sc.filter(x=>!(x[1]&&x[2])).map(x=>x[0]).join(' ')+')',sc.every(x=>x[1]&&x[2]));
-    // la scène de Mes comptes : au milieu de son défilement, le P&L de la carte a fini de défiler
-    const pl=await p.evaluate(async()=>{const s=document.querySelector('[data-scene=comptes]');scrollTo(0,s.offsetTop+s.offsetHeight*.55);await new Promise(r=>setTimeout(r,500));return (s.querySelector('.cpt-pl')||{}).textContent});
-    verif('accueil : le P&L de la carte défile jusqu\'à +$2,140 ('+pl+')',pl==='+$2,140');
+    // les chapitres : l'appli entière, vivante — huit fenêtres montées avec leurs écrans (instantanes/)
+    const ch=await p.evaluate(()=>[...document.querySelectorAll('[data-chapitre]')].map(s=>[s.dataset.chapitre,s.classList.contains('ch-pret'),s.querySelectorAll('.fen-vue,.fen-ov').length,!!s.querySelector('.fen-coque')]));
+    verif('accueil : huit chapitres ('+ch.length+')',ch.length===8);
+    verif('accueil : chaque fenêtre montée avec ses écrans ('+ch.filter(x=>!(x[1]&&x[2]&&x[3])).map(x=>x[0]).join(' ')+')',ch.every(x=>x[1]&&x[2]&&x[3]));
+    // le Mode Trading : au bout du chapitre, le chrono de l'annonce est à 00:00 et son cadre est rouge
+    const chr=await p.evaluate(async()=>{const s=document.querySelector('[data-chapitre=trading]');scrollTo(0,s.offsetTop+s.offsetHeight-innerHeight);await new Promise(r=>setTimeout(r,600));
+      const c=[...s.querySelectorAll('.fen-ov *')].filter(x=>!x.childElementCount&&/^\d{2}:\d{2}$/.test(x.textContent.trim())).sort((a,b)=>b.getBoundingClientRect().height-a.getBoundingClientRect().height)[0];return c&&[c.textContent,(c.closest('.mt-b')||{style:{}}).style.outline]});
+    verif('accueil : le chrono du Mode Trading arrive à 00:00, cadre rouge ('+chr+')',chr&&chr[0]==='00:00'&&/255, 69, 58|#FF453A|rgb\(255, 69, 58\)/i.test(chr[1]));
     verif('accueil : bande des firmes',(await p.$$('[data-bande] .firme-puce')).length>20);
-    verif('accueil : aperçu du comparateur (5)',(await p.$$('.apercu-ligne')).length===5);
     // les écrans de l'appli en 3D : six (cinq écrans et l'iPhone) ; l'arc s'ouvre au défilement (--q de 0 à 1)
     const t0=await p.evaluate(()=>[...document.querySelectorAll('.allume .m')].map(m=>+getComputedStyle(m).getPropertyValue('--w')||0));
     verif('accueil : le texte qui s\'allume ('+t0.length+' mots)',t0.length>20);

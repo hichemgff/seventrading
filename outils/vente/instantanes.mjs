@@ -24,7 +24,7 @@ await p.evaluate(() => {
   document.body.appendChild(ifr); const D = ifr.contentDocument; D.open(); D.write('<!DOCTYPE html><html><body></body></html>'); D.close();
   const defauts = {};
   function defaut(el, pseudo) {
-    const ns = el.namespaceURI, tag = el.localName, k = ns + tag + (pseudo || '');
+    const ns = el.namespaceURI, tag = /^h[1-6]$/.test(el.localName) ? 'div' : el.localName, k = ns + tag + (pseudo || '');
     if (defauts[k]) return defauts[k];
     const e = ns === 'http://www.w3.org/2000/svg' ? D.createElementNS(ns, tag) : D.createElement(tag);
     let hote = e;
@@ -42,13 +42,16 @@ await p.evaluate(() => {
     }
     return out;
   }
-  window.__instantane = function (racine, pre) {
+  window.__instantane = function (racine, pre, limite) {
+    const haut0 = racine.getBoundingClientRect().top;
     pre = (pre || 'x').replace(/[^a-z0-9]/gi, '') + '-';
     const regles = []; let n = 0;
     const copie = racine.cloneNode(true);
+    const titres = [];
     const src = [racine, ...racine.querySelectorAll('*')], dst = [copie, ...copie.querySelectorAll('*')];
     src.forEach((el, i) => {
-      const c = dst[i]; if (!c) return;
+      const c = dst[i]; if (!c || (i && !copie.contains(c))) return;
+      if (limite && i && el.getBoundingClientRect().top - haut0 > limite) {c.remove(); return}
       const cs = getComputedStyle(el);
       if (cs.display === 'none') {c.remove(); return}
       if (el.localName === 'canvas') {try {const img = document.createElement('img'); img.src = el.toDataURL('image/png');
@@ -57,7 +60,8 @@ await p.evaluate(() => {
       // collant ou fixe dans l'appli : hors de l'appli, il resterait collé à la page de vente ; il reprend sa place dans le flux
       // le morceau lui-même se pose où la page de vente le met : ni position, ni décalage, ni marge venus de l'appli
       if (i === 0) props = props.filter(x => !/^(position|top|bottom|left|right|inset|margin[a-z-]*|transform|translate|scale|rotate):/.test(x));
-      if (cs.position === 'sticky' || cs.position === 'fixed') props = props.filter(x => !/^(position|top|bottom|left|right|inset):/.test(x)).concat(cs.position === 'sticky' ? ['position:relative'] : []);
+      if (i && cs.position === 'sticky') props = props.filter(x => !/^(position|top|bottom|left|right|inset):/.test(x)).concat(['position:relative']);
+      if (i && cs.position === 'fixed') props = props.map(x => x === 'position:fixed' ? 'position:absolute' : x);   // le fond fixe d'une fenêtre reste derrière
       // les mesures exactes du rendu, pour que le morceau tienne pareil hors de l'appli
       if (!(el instanceof SVGElement) || el.localName === 'svg') {const r = el.getBoundingClientRect();
         if (cs.display !== 'inline') {props.push('box-sizing:border-box', 'flex-shrink:0', 'width:' + r.width + 'px', 'height:' + r.height + 'px')}}  // tailles finales : rien ne rétrécit
@@ -67,9 +71,11 @@ await p.evaluate(() => {
         const cl = pre + 'ps' + (++n); c.classList.add(cl); regles.push('.' + cl + ps + '{' + diff(el, ps).join(';') + ';content:' + pc.content + '}');
       }
       if (el.localName === 'input' || el.localName === 'textarea') {c.setAttribute('value', el.value); if (el.localName === 'textarea') c.textContent = el.value}
+      if (/^h[1-6]$/.test(c.localName)) titres.push(c);
       ['id', 'title', 'data-tip', 'onclick', 'onmouseenter', 'onmouseleave', 'oninput', 'onchange', 'onkeydown', 'tabindex', 'contenteditable'].forEach(a => c.removeAttribute(a));
       [...c.attributes].forEach(a => {if (/^on/.test(a.name)) c.removeAttribute(a.name)});
     });
+    titres.forEach(h => {const d = document.createElement('div'); [...h.attributes].forEach(x => d.setAttribute(x.name, x.value)); while (h.firstChild) d.appendChild(h.firstChild); h.replaceWith(d)});
     // les styles identiques deviennent une classe partagée (s<n>) : le morceau pèse bien moins lourd
     const classes = new Map();
     [copie, ...copie.querySelectorAll('[style]')].forEach(c => {const st = c.getAttribute('style'); if (!st) return;
@@ -92,7 +98,7 @@ async function prends(nom, prepare, selecteur, i = 0) {
     if (!r) {console.log('absent', nom, selecteur); return}
     const corps = '<!-- Instantané de l\'appli (outils/vente/instantanes.mjs) : ' + nom + ', ' + r.w + ' × ' + r.h + ' px -->\n' +
       (r.css ? '<style>' + r.css + '</style>' : '') + r.html;
-    fs.writeFileSync(path.join(SORTIE, nom + '.html'), corps);
+    fs.writeFileSync(path.join(SORTIE, nom + '.html'), corps.replace(/https?:\/\/(localhost|127\.0\.0\.1):\d+/g, ''))  // les adresses du serveur des tests deviennent relatives à la racine;
     console.log('instantané', nom, r.w + '×' + r.h, Math.round(corps.length / 1024) + ' Ko');
   } catch (e) {console.log('raté', nom, e.message.slice(0, 160))}
 }
@@ -140,6 +146,62 @@ if (!seuls.length || seuls.some(n => /^mt-/.test(n))) {
   await prends('mt-briefing', MT, '.mt-b');
   await prends('mt-fil', MT, '.mt-b', 3);
   await prends('mt-comptes', MT, '.mt-b', 2);
+}
+
+// ─── L'appli entière, écran par écran (9 novembre 2026 : « l'appli en entier dans une fenêtre ») ───
+// Pour chaque écran : la barre du haut (coque-barre), le bandeau des comptes (coque-tick), le menu (menu-<nom>, l'écran du moment en
+// surbrillance) et la vue (vue-<nom>, ses 2 400 premiers pixels). Une fenêtre (ov-<nom>) pour ce qui s'ouvre par-dessus.
+async function ecrit(nom, r) {
+  const corps = '<!-- Instantané de l\'appli (outils/vente/instantanes.mjs) : ' + nom + ', ' + r.w + ' × ' + r.h + ' px @ ' + r.x + ',' + r.y + ' -->\n' + (r.css ? '<style>' + r.css + '</style>' : '') + r.html;
+  fs.writeFileSync(path.join(SORTIE, nom + '.html'), corps.replace(/https?:\/\/(localhost|127\.0\.0\.1):\d+/g, ''))  // les adresses du serveur des tests deviennent relatives à la racine; console.log('écran', nom, r.w + '×' + r.h, Math.round(corps.length / 1024) + ' Ko');
+}
+async function prendsEcran(nom, prepare, coque) {
+  if (seuls.length && !seuls.includes('ecran-' + nom)) return;
+  try {
+    await p.evaluate(prepare); await p.waitForTimeout(2600); await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(2200);
+    const R = await p.evaluate(([nom, coque]) => {
+      const pos = e => {const b = e.getBoundingClientRect(); return {x: Math.round(b.left), y: Math.round(b.top)}};
+      const prends = (e, pre, lim) => e && Object.assign(__instantane(e, pre, lim), pos(e));
+      return {barre: coque ? prends(document.querySelector('.hud-bar'), 'cb') : null, tick: coque ? prends(document.querySelector('.v2-tick'), 'ct') : null,
+        menu: prends(document.querySelector('#sidebar'), 'm' + nom), vue: prends(document.querySelector('.view.active'), 'v' + nom, 2400)};
+    }, [nom, !!coque]);
+    if (R.barre) await ecrit('coque-barre', R.barre); if (R.tick) await ecrit('coque-tick', R.tick);
+    if (R.menu) await ecrit('menu-' + nom, R.menu); if (R.vue) await ecrit('vue-' + nom, R.vue);
+  } catch (e) {console.log('raté écran', nom, e.message.slice(0, 160))}
+}
+async function prendsFenetre(nom, prepare, sel) {
+  if (seuls.length && !seuls.includes('ov-' + nom)) return;
+  try {
+    await p.evaluate(prepare); await p.waitForTimeout(3200);
+    const r = await p.evaluate(([s, n]) => {const e = typeof s === 'string' ? document.querySelector(s) : null; if (!e) return null;
+      const b = e.getBoundingClientRect(); return Object.assign(__instantane(e, 'o' + n, 2400), {x: Math.round(b.left), y: Math.round(b.top)})}, [sel, nom]);
+    if (r) await ecrit('ov-' + nom, r); else console.log('fenêtre absente', nom, sel);
+  } catch (e) {console.log('raté fenêtre', nom, e.message.slice(0, 160))}
+}
+const V = v => new Function("scrollTo(0,0);switchView('" + v + "')");
+await prendsEcran('accueil', V('home'), true);
+await prendsEcran('comptes', () => {scrollTo(0, 0); switchView('dashboard'); openPhase('challenge')});
+await prendsEcran('fiche', () => {const d = getUserData(); const n = Object.keys(d.accounts).find(k => d.accounts[k].challenge && !d.accounts[k].demo); openAccountPage(n)});
+await prendsFenetre('seance', () => {sjOuvrir('main')}, '#sj .sj');
+await p.evaluate(() => {if (typeof sjFermer === 'function') sjFermer(true)});
+await prendsEcran('compta', V('compta-global'));
+await prendsEcran('coffre', V('payout'));
+await prendsEcran('stats', V('stats'));
+await prendsEcran('calendrier', V('calendar'));
+await prendsEcran('discipline', V('risk'));
+await prendsEcran('objectifs', V('goals'));
+await prendsEcran('learning', V('learning'));
+await prendsEcran('comparateur', V('comparateur'));
+await prendsEcran('commu', V('commu'));
+await prendsEcran('classement', () => {scrollTo(0, 0); switchView('commu'); socOnglet('classement')});
+await prendsEcran('pass', () => {scrollTo(0, 0); switchView('commu'); socOnglet('pass')});
+await prendsFenetre('strategie', () => {switchView('home'); if (typeof eqOuvrir === 'function') eqOuvrir()},
+  '#eq');
+await p.evaluate(() => {if (typeof eqFermer === 'function') eqFermer()});
+if (!seuls.length || seuls.includes('ov-trading')) {
+  const {preparerSeance} = await import('./demo-seance.mjs'); const T0 = await preparerSeance(p, RACINE);
+  await p.clock.install({time: T0}); await p.evaluate(() => {scrollTo(0, 0); switchView('home')}); await p.waitForTimeout(1200);
+  await prendsFenetre('trading', () => {if (!document.querySelector('.mt-b')) mtOuvrir()}, '#mt');
 }
 console.log('erreurs', errs.length, errs.slice(0, 3).join(' | '));
 await fin();

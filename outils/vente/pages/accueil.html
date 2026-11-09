@@ -1,10 +1,10 @@
 <!--{"chemin": "", "menu": "", "titre": "Minotor Trading — Le cockpit des traders de prop firms", "description": "Challenges, comptes financés, payouts et dépenses : Minotor suit tout ton parcours de trader de prop firms de futures, et compare les challenges des prop firms avec le score Minotor.", "tete_avant": "<script>/* Un membre déjà connecté (repère posé par l'appli) ou un ancien lien de l'appli (minotortrading.com/#…) va tout droit dans l'appli, à /app ; « /?presentation » (le logo de l'écran d'accès) garde la présentation. */\n(function(){try{var q=location.search,h=location.hash;if(/presentation/.test(q))return;if((h&&h.length>1&&h!=='#haut')||localStorage.getItem('mn-membre')==='1')location.replace('/app'+h)}catch(e){}})();</script>\n", "pied": "<script src=\"/vente/motion.js\" defer></script>"}-->
-<!-- L'ACCUEIL — à la manière des pages produit d'Apple : le tableau de bord qui se construit en 3D, le texte qui s'allume, sept scènes de motion, la visite
+<!-- L'ACCUEIL — à la manière des pages produit d'Apple : l'appli éclatée qui se rassemble, le texte qui s'allume, sept chapitres où l'appli entière vit toute seule, la visite
      écran par écran, les cartes annotées, le vrai net, la salle de séance, la Communauté, tout Minotor, les grands chiffres,
      l'aperçu du comparateur. -->
-<section class="mo mo-tableau" data-scene="tableau" data-haut style="--h:240">
-  <div class="mo-colle">
-    <div class="enveloppe mo-titre centre">
+<section class="ch ch-haut" data-chapitre="haut" style="--h:260" data-etapes='[{"vue":"accueil"}]'>
+  <div class="ch-colle">
+    <div class="enveloppe ch-titre centre">
     <a class="pastille" href="/vente/comparateur/" data-anim><span class="neuf">Gratuit</span><span>Le comparateur des prop firms<span class="pc"> de futures</span></span><span class="fl">→</span></a>
     <h1 data-mots>Le cockpit des traders de <em>prop firms</em>.</h1>
     <p class="chapeau" data-anim style="--i:3">Challenges, comptes financés, payouts et dépenses : Minotor suit tout ton parcours, séance après séance, et te dit enfin ce que tes prop firms t'ont vraiment rapporté.</p>
@@ -14,7 +14,7 @@
     </div>
     <p class="hero-note" data-anim style="--i:5">En français · Sur ordinateur et téléphone</p>
     </div>
-    <div class="mo-scene"><div class="mo-plateau"><div class="mo-inst base" data-inst="accueil-haut"></div><div class="mo-inst g" data-inst="carte"></div><div class="mo-inst d" data-inst="carte-finance"></div><div class="mo-inst h" data-inst="payouts"></div></div></div>
+    <div class="ch-scene"><div class="ch-fen"></div></div>
   </div>
 </section>
 
@@ -30,72 +30,55 @@
   </div>
 </section>
 
-<!-- Les scènes : de vrais morceaux de l'appli qui s'animent au défilement (motion.js, instantanes/) -->
-<section class="mo mo-comptes" data-scene="comptes" style="--h:300">
-  <div class="mo-colle">
-    <div class="enveloppe mo-g">
-      <div class="mo-texte"><div class="sur-titre">Mes comptes</div><h2>Chaque compte, <em>décortiqué</em>.</h2><p class="mo-chapeau">Une vraie carte de Minotor, couche par couche : ta firme et son objectif, ta médaille, ta courbe, tes séances.</p><ol class="mo-legendes"><li class="mo-legende" data-de="120"><b>Le mode boss</b><span>dès 50 % de l'objectif, la carte annonce le reste à faire</span></li><li class="mo-legende" data-de="300"><b>La médaille</b><span>le pourcentage qui compte, en challenge comme en financé</span></li><li class="mo-legende" data-de="480"><b>Ta courbe et tes séances</b><span>chaque séance, une barre ; la courbe face à l'objectif</span></li><li class="mo-legende" data-de="700"><b>Tous tes comptes</b><span>challenges, financés, live et démo, côte à côte</span></li></ol></div>
-      <div class="mo-scene"><div class="mo-plateau"><div class="mo-inst " data-inst="carte"></div><div class="mo-inst " data-inst="carte-finance"></div></div></div>
-    </div>
-  </div>
+<!-- Les chapitres : l'appli entière, vivante (motion.js, instantanes/) -->
+<section class="ch" data-chapitre="comptes" style="--h:420" data-etapes='[{&quot;vue&quot;: &quot;accueil&quot;}, {&quot;vue&quot;: &quot;comptes&quot;, &quot;clic&quot;: &quot;Challenges&quot;, &quot;sortie&quot;: &quot;.account-card&quot;, &quot;defile&quot;: 700, &quot;vers&quot;: 120}, {&quot;vue&quot;: &quot;fiche&quot;, &quot;clic&quot;: &quot;Apex 50K #1&quot;, &quot;clicVue&quot;: true, &quot;defile&quot;: 260}, {&quot;ov&quot;: &quot;ov-seance&quot;, &quot;clic&quot;: &quot;Saisir ma séance&quot;, &quot;clicVue&quot;: true}]'>
+  <div class="ch-colle"><div class="enveloppe ch-g">
+    <div class="ch-texte"><div class="sur-titre">Mes comptes</div><h2>Chaque compte, <em>sous contrôle</em>.</h2><p class="ch-chapeau">Challenges, financés, live et démo : chaque compte a sa carte, sa fiche et ses séances.</p><ol class="ch-etapes"><li class="ch-etape"><b>Le tableau de bord</b><span>ton net global, tes comptes et la Communauté, d'un coup d'œil</span></li><li class="ch-etape"><b>Une carte par compte</b><span>l'objectif qui se remplit, la médaille, la courbe, le mode boss dès 50 %</span></li><li class="ch-etape"><b>La fiche du compte</b><span>ton parcours, les règles de ta firme, toutes tes séances</span></li><li class="ch-etape"><b>Saisir ma séance</b><span>le jour, le résultat, le montant : la carte suit toute seule</span></li></ol></div>
+    <div class="ch-scene"><div class="ch-fen"></div></div>
+  </div></div>
 </section>
 
-<section class="mo mo-seance inverse" data-scene="seance" style="--h:300">
-  <div class="mo-colle">
-    <div class="enveloppe mo-g">
-      <div class="mo-texte"><div class="sur-titre">Saisir ma séance</div><h2>Ta séance, <em>en deux gestes</em>.</h2><p class="mo-chapeau">Le jour, le résultat, le montant : la carte du compte se met à jour toute seule.</p><ol class="mo-legendes"><li class="mo-legende" data-de="120"><b>Le jour</b><span>aujourd'hui, ou les derniers jours de bourse</span></li><li class="mo-legende" data-de="420"><b>Le résultat et le montant</b><span>gain, breakeven ou perte, le net de la séance</span></li><li class="mo-legende" data-de="760"><b>Enregistrer</b><span>la carte, la courbe et tes statistiques suivent</span></li></ol></div>
-      <div class="mo-scene"><div class="mo-plateau"><div class="mo-pile"><div class="mo-inst " data-inst="seance-vide"></div><div class="mo-inst " data-inst="seance-pleine"></div></div><div class="mo-inst apres" data-inst="carte"></div></div></div>
-    </div>
-  </div>
+<section class="ch inverse" data-chapitre="compta" style="--h:340" data-etapes='[{&quot;vue&quot;: &quot;compta&quot;, &quot;sortie&quot;: &quot;.cp-bilan&quot;, &quot;defile&quot;: 900, &quot;vers&quot;: -120}, {&quot;vue&quot;: &quot;coffre&quot;, &quot;clic&quot;: &quot;Coffre-fort&quot;, &quot;defile&quot;: 800}]'>
+  <div class="ch-colle"><div class="enveloppe ch-g">
+    <div class="ch-texte"><div class="sur-titre">Comptabilité</div><h2>Tes prop firms te paient, <em>ou tu les finances</em> ?</h2><p class="ch-chapeau">Chaque challenge acheté, chaque payout, firme par firme, en dollars et en euros.</p><ol class="ch-etapes"><li class="ch-etape"><b>Le bilan</b><span>ton net global, pour 1 $ investi, firme par firme</span></li><li class="ch-etape"><b>Le coffre-fort</b><span>tes payouts et tes certificats, à l'abri</span></li></ol></div>
+    <div class="ch-scene"><div class="ch-fen"></div></div>
+  </div></div>
 </section>
 
-<section class="mo mo-compta centre" data-scene="compta" style="--h:300">
-  <div class="mo-colle">
-    <div class="enveloppe mo-g">
-      <div class="mo-texte"><div class="sur-titre">Comptabilité</div><h2>Tes prop firms te paient, <em>ou tu les finances</em> ?</h2><p class="mo-chapeau">Chaque challenge acheté, chaque payout, firme par firme : la réponse tient en un chiffre.</p><ol class="mo-legendes"><li class="mo-legende" data-de="80"><b>Firme par firme</b><span>ce que tu as dépensé, ce que tu as reçu</span></li><li class="mo-legende" data-de="500"><b>Le bilan</b><span>ton net global, en dollars et en euros</span></li><li class="mo-legende" data-de="800"><b>Pour 1 $ investi</b><span>ce que tes prop firms te rendent vraiment</span></li></ol></div>
-      <div class="mo-scene"><div class="mo-plateau"><div class="mo-pile"><div class="mo-inst " data-inst="firmes"></div><div class="mo-inst " data-inst="bilan"></div></div></div></div>
-    </div>
-  </div>
+<section class="ch" data-chapitre="stats" style="--h:340" data-etapes='[{&quot;vue&quot;: &quot;stats&quot;, &quot;sortie&quot;: &quot;.st2-salle&quot;, &quot;defile&quot;: 1000, &quot;vers&quot;: 120}, {&quot;vue&quot;: &quot;calendrier&quot;, &quot;clic&quot;: &quot;Calendrier&quot;, &quot;defile&quot;: 500}]'>
+  <div class="ch-colle"><div class="enveloppe ch-g">
+    <div class="ch-texte"><div class="sur-titre">Statistiques</div><h2>Ton edge, <em>sans te mentir</em>.</h2><p class="ch-chapeau">Le P&L de trading sur l'argent réel, tes heures, tes erreurs, et le calendrier de tes séances.</p><ol class="ch-etapes"><li class="ch-etape"><b>Ton P&L</b><span>face à la période d'avant, avec ses quatre chiffres clés</span></li><li class="ch-etape"><b>Le calendrier</b><span>chaque jour coloré par son résultat, mois par mois</span></li></ol></div>
+    <div class="ch-scene"><div class="ch-fen"></div></div>
+  </div></div>
 </section>
 
-<section class="mo mo-stats centre" data-scene="stats" style="--h:300">
-  <div class="mo-colle">
-    <div class="enveloppe mo-g">
-      <div class="mo-texte"><div class="sur-titre">Statistiques</div><h2>Ton edge, <em>jour après jour</em>.</h2><p class="mo-chapeau">La carte de tes séances, puis ton P&L de trading et ses quatre chiffres clés, sur l'argent réel.</p><ol class="mo-legendes"><li class="mo-legende" data-de="80"><b>La carte des séances</b><span>chaque jour coloré par son résultat</span></li><li class="mo-legende" data-de="540"><b>Ton P&L</b><span>face à la période d'avant</span></li><li class="mo-legende" data-de="760"><b>Les quatre chiffres</b><span>un trade en moyenne, profit factor, trades gagnants, plus grosse baisse</span></li></ol></div>
-      <div class="mo-scene"><div class="mo-plateau"><div class="mo-pile"><div class="mo-inst " data-inst="calendrier-seances"></div><div class="mo-inst " data-inst="stats"></div></div></div></div>
-    </div>
-  </div>
+<section class="ch inverse" data-chapitre="discipline" style="--h:420" data-etapes='[{&quot;vue&quot;: &quot;discipline&quot;, &quot;sortie&quot;: &quot;.dsc-salle&quot;, &quot;defile&quot;: 700, &quot;vers&quot;: -120}, {&quot;vue&quot;: &quot;objectifs&quot;, &quot;clic&quot;: &quot;Objectifs&quot;, &quot;sortie&quot;: &quot;.obj-salle&quot;, &quot;defile&quot;: 600, &quot;vers&quot;: -120}, {&quot;ov&quot;: &quot;ov-strategie&quot;, &quot;clic&quot;: &quot;Ma stratégie&quot;}]'>
+  <div class="ch-colle"><div class="enveloppe ch-g">
+    <div class="ch-texte"><div class="sur-titre">Discipline, objectifs et stratégie</div><h2>Tes règles, <em>tenues chaque jour</em>.</h2><p class="ch-chapeau">Ta discipline cochée chaque soir, tes objectifs de la semaine, et ton plan du jour.</p><ol class="ch-etapes"><li class="ch-etape"><b>La Discipline</b><span>tes règles, ta série, les 35 derniers jours</span></li><li class="ch-etape"><b>Les Objectifs</b><span>ta semaine et ton mois, avec leur rythme</span></li><li class="ch-etape"><b>Ma stratégie</b><span>ta forme, ton feu, ton plan du jour</span></li></ol></div>
+    <div class="ch-scene"><div class="ch-fen"></div></div>
+  </div></div>
 </section>
 
-<section class="mo mo-discipline centre" data-scene="discipline" style="--h:320">
-  <div class="mo-colle">
-    <div class="enveloppe mo-g">
-      <div class="mo-texte"><div class="sur-titre">Discipline et Ma stratégie</div><h2>Tes règles, <em>tenues chaque jour</em>.</h2><p class="mo-chapeau">Tu coches ce que tu as tenu, la série monte, et ta forme du jour règle ton plan.</p><ol class="mo-legendes"><li class="mo-legende" data-de="160"><b>Tes règles</b><span>pour tous tes comptes ou compte par compte</span></li><li class="mo-legende" data-de="540"><b>Ta discipline</b><span>la série, les 35 derniers jours, règle par règle</span></li><li class="mo-legende" data-de="820"><b>Ta forme du jour</b><span>elle règle ta taille, ton entrée et ta fenêtre</span></li></ol></div>
-      <div class="mo-scene"><div class="mo-plateau"><div class="mo-pile"><div class="mo-inst " data-inst="regles"></div><div class="mo-inst " data-inst="discipline"></div><div class="mo-inst " data-inst="strategie"></div></div></div></div>
-    </div>
-  </div>
+<section class="ch" data-chapitre="trading" style="--h:300" data-etapes='[{&quot;vue&quot;: &quot;accueil&quot;}, {&quot;ov&quot;: &quot;ov-trading&quot;, &quot;clic&quot;: &quot;Mode Trading&quot;, &quot;chrono&quot;: true}]'>
+  <div class="ch-colle"><div class="enveloppe ch-g">
+    <div class="ch-texte"><div class="sur-titre">Mode Trading</div><h2>Pendant la séance, <em>un seul écran</em>.</h2><p class="ch-chapeau">Le briefing, le chrono des annonces, tes comptes et leurs règles, le fil Minotor : la salle de séance.</p><ol class="ch-etapes"><li class="ch-etape"><b>Ouvrir la salle</b><span>un clic depuis le menu</span></li><li class="ch-etape"><b>Le chrono des news</b><span>la prochaine annonce forte à la seconde ; le cadre s'allume avant</span></li></ol></div>
+    <div class="ch-scene"><div class="ch-fen"></div></div>
+  </div></div>
 </section>
 
-<section class="mo mo-trading inverse" data-scene="trading" style="--h:300">
-  <div class="mo-colle">
-    <div class="enveloppe mo-g">
-      <div class="mo-texte"><div class="sur-titre">Mode Trading</div><h2>Pendant la séance, <em>un seul écran</em>.</h2><p class="mo-chapeau">Le chrono de l'annonce qui arrive, le cadre qui s'allume, le fil Minotor en direct.</p><ol class="mo-legendes"><li class="mo-legende" data-de="120"><b>Le chrono des news</b><span>la prochaine annonce à fort impact, à la seconde</span></li><li class="mo-legende" data-de="500"><b>Le cadre qui prévient</b><span>ambre 5 minutes avant, rouge à 1 minute</span></li><li class="mo-legende" data-de="760"><b>Le fil Minotor</b><span>les titres qui comptent, en direct</span></li></ol></div>
-      <div class="mo-scene"><div class="mo-plateau"><div class="mo-inst " data-inst="mt-chrono"></div><div class="mo-inst " data-inst="mt-fil"></div></div></div>
-    </div>
-  </div>
+<section class="ch" data-chapitre="commu" style="--h:420" data-etapes='[{&quot;vue&quot;: &quot;commu&quot;, &quot;menu&quot;: false, &quot;sortie&quot;: &quot;.cm-post&quot;, &quot;defile&quot;: 800, &quot;vers&quot;: 120}, {&quot;vue&quot;: &quot;classement&quot;, &quot;menu&quot;: false, &quot;clic&quot;: &quot;Classement&quot;, &quot;clicVue&quot;: true, &quot;defile&quot;: 600}, {&quot;vue&quot;: &quot;pass&quot;, &quot;menu&quot;: false, &quot;clic&quot;: &quot;Minotor Pass&quot;, &quot;clicVue&quot;: true, &quot;defile&quot;: 900}]'>
+  <div class="ch-colle"><div class="enveloppe ch-g">
+    <div class="ch-texte"><div class="sur-titre">Communauté</div><h2>Tu ne trades <em>plus jamais seul</em>.</h2><p class="ch-chapeau">Le Fil des séances publiées, le Classement sans un seul montant, et le Minotor Pass de la saison.</p><ol class="ch-etapes"><li class="ch-etape"><b>Le Fil</b><span>les séances publiées, leurs graphiques, les payouts certifiés</span></li><li class="ch-etape"><b>Le Classement</b><span>les payouts du mois, sans montant ; les ligues de discipline</span></li><li class="ch-etape"><b>Le Minotor Pass</b><span>une saison, des défis, des coffres et un Codex de 451 cartes</span></li></ol></div>
+    <div class="ch-scene"><div class="ch-fen"></div></div>
+  </div></div>
 </section>
 
-<section class="mo mo-commu" data-scene="commu" style="--h:300">
-  <div class="mo-colle">
-    <div class="enveloppe mo-g">
-      <div class="mo-texte"><div class="sur-titre">Communauté</div><h2>Tu ne trades <em>plus jamais seul</em>.</h2><p class="mo-chapeau">Les séances que les traders publient, leurs payouts certifiés, ta semaine — sans un montant au Classement.</p><ol class="mo-legendes"><li class="mo-legende" data-de="100"><b>Le Fil</b><span>les séances publiées, leur graphique et leur net</span></li><li class="mo-legende" data-de="420"><b>Les payouts certifiés</b><span>le Classement du mois, sans montant</span></li><li class="mo-legende" data-de="640"><b>Ta semaine</b><span>tes séances, ta série verte, tes likes</span></li></ol></div>
-      <div class="mo-scene"><div class="mo-plateau"><div class="mo-inst " data-inst="post"></div><div class="mo-inst " data-inst="payouts"></div><div class="mo-inst " data-inst="semaine"></div></div></div>
-    </div>
-  </div>
+<section class="ch inverse" data-chapitre="apprendre" style="--h:340" data-etapes='[{&quot;vue&quot;: &quot;learning&quot;, &quot;sortie&quot;: &quot;.lrn-pcc&quot;, &quot;defile&quot;: 700, &quot;vers&quot;: -120}, {&quot;vue&quot;: &quot;comparateur&quot;, &quot;defile&quot;: 900}]'>
+  <div class="ch-colle"><div class="enveloppe ch-g">
+    <div class="ch-texte"><div class="sur-titre">Learning et comparateur</div><h2>Apprendre le métier, <em>choisir sa firme</em>.</h2><p class="ch-chapeau">Des leçons et un dictionnaire pour progresser ; le comparateur pour trouver le challenge qui te ressemble.</p><ol class="ch-etapes"><li class="ch-etape"><b>Learning</b><span>des leçons, des parcours, 268 termes, des quiz</span></li><li class="ch-etape"><b>Le comparateur</b><span>440 comptes de 29 prop firms, classés par le score Minotor</span></li></ol></div>
+    <div class="ch-scene"><div class="ch-fen"></div></div>
+  </div></div>
 </section>
-
-<!-- Tout Minotor : chaque page produit -->
-<section style="padding-top:0"><div class="enveloppe"><div class="tete-section"><div class="sur-titre" data-anim>Tout Minotor</div><h2 data-mots>Chaque section, en détail.</h2></div><div class="autres tout"><a class="verre lumiere" href="/vente/comptes/" data-anim style="--i:0">{{tuile creditcard}}<span><b>Mes comptes</b><small>Challenges, financés, live, démo</small></span>{{sf chevron_right}}</a><a class="verre lumiere" href="/vente/comptabilite/" data-anim style="--i:1">{{tuile money_dollar_circle}}<span><b>Comptabilité</b><small>Dépenses, payouts, coffre-fort</small></span>{{sf chevron_right}}</a><a class="verre lumiere" href="/vente/statistiques/" data-anim style="--i:2">{{tuile chart_bar}}<span><b>Statistiques</b><small>Ton edge, ton calendrier, le marché</small></span>{{sf chevron_right}}</a><a class="verre lumiere" href="/vente/discipline/" data-anim style="--i:0">{{tuile checkmark_shield}}<span><b>Discipline</b><small>Tes règles, cochées chaque soir</small></span>{{sf chevron_right}}</a><a class="verre lumiere" href="/vente/objectifs/" data-anim style="--i:1">{{tuile flag}}<span><b>Objectifs</b><small>Ta semaine et ton mois</small></span>{{sf chevron_right}}</a><a class="verre lumiere" href="/vente/ma-strategie/" data-anim style="--i:2">{{tuile function}}<span><b>Ma stratégie</b><small>Ton plan du jour</small></span>{{sf chevron_right}}</a><a class="verre lumiere" href="/vente/mode-trading/" data-anim style="--i:0">{{tuile desktopcomputer}}<span><b>Mode Trading</b><small>La salle de séance</small></span>{{sf chevron_right}}</a><a class="verre lumiere" href="/vente/communaute/" data-anim style="--i:1">{{tuile person_2}}<span><b>Communauté</b><small>Le Fil, le Classement, le Pass</small></span>{{sf chevron_right}}</a><a class="verre lumiere" href="/vente/learning/" data-anim style="--i:2">{{tuile book}}<span><b>Learning</b><small>Leçons, parcours, dictionnaire</small></span>{{sf chevron_right}}</a><a class="verre lumiere" href="/vente/comparateur/" data-anim style="--i:0">{{tuile arrow_right_arrow_left}}<span><b>Le comparateur</b><small>Gratuit, sans inscription</small></span>{{sf chevron_right}}</a><a class="verre lumiere" href="/vente/tarifs/" data-anim style="--i:1">{{tuile tag}}<span><b>Tarifs</b><small>Les formules arrivent</small></span>{{sf chevron_right}}</a></div></div></section>
 
 <!-- Les grands chiffres (des faits vérifiables, pas des promesses) -->
 <section>
@@ -104,36 +87,6 @@
       <div data-anim><div class="grand" data-compte="440">440</div><p>comptes d'évaluation comparés, prix et promos compris</p></div>
       <div data-anim style="--i:1"><div class="grand" data-compte="29">29</div><p>prop firms de futures, avec leurs règles de drawdown et de payout</p></div>
       <div data-anim style="--i:2"><div class="grand" data-compte="0" data-suf=" €">0 €</div><p>pour comparer les prop firms et lire leurs guides</p></div>
-    </div>
-  </div>
-</section>
-
-<!-- L'aperçu du comparateur -->
-<section>
-  <div class="enveloppe">
-    <div class="rangee">
-      <div class="rangee-texte">
-        <div class="sur-titre" data-anim>Le comparateur · gratuit</div>
-        <h2 data-mots>Trouve le challenge qui te <em>ressemble</em>.</h2>
-        <p class="chapeau" data-anim><span data-nb="offres">440</span> comptes d'évaluation chez <span data-nb="firmes">29</span> prop firms de futures, classés par le score Minotor : le prix, les règles et la confiance, sur 10.</p>
-        <div class="actions" data-anim><a class="btn btn-verre" href="/vente/comparateur/">Ouvrir le comparateur <span class="fl">→</span></a></div>
-      </div>
-      <div class="verre lumiere vivant" style="padding:18px" data-anim="zoom">
-        <div class="inst-h" style="padding:4px 6px 10px"><b>Le meilleur score en 50K</b><span class="lbl">une formule par firme</span></div>
-        <div class="apercu" data-apercu="50000"></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- Pour qui -->
-<section>
-  <div class="enveloppe">
-    <div class="tete-section"><div class="sur-titre" data-anim>Pour qui</div><h2 data-mots>Où que tu en sois.</h2></div>
-    <div class="grille-3">
-      <article class="carte verre lumiere" data-anim><div class="phase-t">{{tuile scope}}<span>Challenge</span></div><h3 style="margin-top:18px">Tu passes ton premier challenge</h3><p>Le bon compte au bon prix, l'objectif qui se remplit séance après séance, les règles de ta firme toujours sous les yeux.</p></article>
-      <article class="carte verre lumiere" data-anim style="--i:1"><div class="phase-t">{{tuile creditcard}}<span>Financé</span></div><h3 style="margin-top:18px">Tu jongles entre plusieurs financés</h3><p>Les comptes copiés en groupe, le prochain payout de chacun, les règles de chaque firme, et ton net en un coup d'œil.</p></article>
-      <article class="carte verre lumiere" data-anim style="--i:2"><div class="phase-t">{{tuile dot_radiowaves_left_right}}<span>Live</span></div><h3 style="margin-top:18px">Tu trades en live</h3><p>Des statistiques sur ton argent réel, le Mode Trading pendant la séance, et une communauté de traders qui publient leurs vrais résultats.</p></article>
     </div>
   </div>
 </section>

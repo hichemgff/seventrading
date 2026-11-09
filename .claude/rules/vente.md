@@ -370,3 +370,35 @@ même animation ! Et tu prends des vidéos, c'est pas ça que je t'ai demandé �
 - **Retirés de l'accueil** : la scène des écrans en 3D et le curseur de l'écran central, la visite, les cartes annotées, le vrai net, la
   salle de séance, la Communauté à iPhone (leurs styles restent dans `commun.css`, à nettoyer une fois validé).
 - Tests : `vente.mjs` (huit scènes montées avec leurs morceaux ; au milieu de la scène Mes comptes, le P&L arrive à +$2,140).
+
+## L'appli entière, vivante, sur toute la page (9 novembre 2026, aperçu)
+
+Retour sur l'aperçu des scènes : « pas assez bien… mal exécuté… ça ressemble pas forcément à l'app… tu minimises notre produit… tu le
+fais pas sur toute la page, tu laisses des choses d'avant ». Choix posés à l'utilisateur, et ses réponses : **l'appli entière dans une
+fenêtre** (pas des morceaux isolés), **toutes les sections ouvertes aux membres**, **les blocs d'avant refaits en motion ou retirés**.
+- **Les écrans** (`instantanes.mjs`, `prendsEcran` / `prendsFenetre` ; `node ../vente/instantanes.mjs ecran-<nom> … ov-<nom>`) : pour
+  chaque écran, la barre du haut (`coque-barre`, 1 440 × 64 à 0,0), le bandeau des comptes (`coque-tick`, à 0,64), le menu
+  (`menu-<nom>`, 260 × 776 à 12,112, l'écran en surbrillance) et la vue (`vue-<nom>`, à 0,100, ses 2 400 premiers pixels) ; les
+  fenêtres par-dessus (`ov-seance`, `ov-strategie`, `ov-trading`). Leur place est écrite dans l'en-tête (`… px @ x,y`). Les écrans :
+  accueil, comptes, fiche, compta, coffre, stats, calendrier, discipline, objectifs, learning, comparateur, commu, classement, pass (la
+  Communauté n'a pas de menu). Pièges réglés : un élément **fixe** devient absolu (le fond fixe du Mode Trading repoussait tout de
+  900 px), un collant reprend sa place ; les **titres** h1…h6 deviennent des div (styles calculés contre une div : la page garde un seul
+  h1) ; les adresses du serveur des tests (`http://localhost:…`) deviennent relatives. Les morceaux isolés d'avant sont retirés du dépôt.
+- **Le moteur** (`motion.js`, réécrit) : `fenetre()` recompose l'appli (1 440 × 900, à l'échelle) dans une fenêtre (barre « minotortrading.com/app ») ;
+  `chapitre()` enchaîne les étapes d'un chapitre (`data-etapes` : `vue`, `menu`, `ov`, `clic` — l'intitulé du menu ou, avec `clicVue`,
+  un texte de la vue —, `defile`, `sortie` — le panneau qui sort de la fenêtre en 3D, une copie au-dessus —, `vers`, `chrono`). À chaque
+  étape : le curseur va cliquer (seulement si la cible est dans la fenêtre), l'écran et le menu changent, la vue défile, ses chiffres
+  défilent, ses courbes se tracent, ses barres poussent ; le panneau clé sort, grandit et revient. **Piège** : plusieurs Web Animations
+  sur un même élément — seule la première tient son état de départ (`fill:'both'`), les suivantes `forwards`, sinon la dernière créée
+  l'emporte dès le début. Au téléphone, la fenêtre cadre la zone de contenu (sans le menu, `translateX(-285px)`).
+- **La page** : le haut (le titre, puis l'appli éclatée en couches — menu, barre, bandeau, panneaux — qui se rassemble), la bande des
+  firmes, le texte qui s'allume, **sept chapitres** — Mes comptes (accueil → Challenges → la fiche d'Apex 50K #1 → « Saisir ma séance »),
+  Comptabilité (→ Coffre-fort), Statistiques (→ Calendrier), Discipline (→ Objectifs → Ma stratégie), Mode Trading (le chrono de l'ISM
+  jusqu'à 00:00, cadre ambre puis rouge), Communauté (le Fil → Classement → Minotor Pass), Learning et comparateur —, les grands chiffres,
+  la FAQ, le dernier appel. **Retirés** : « Tout Minotor », l'aperçu du comparateur, « Où que tu en sois », les scènes de morceaux.
+  Le texte d'un chapitre est en bandeau au-dessus (le titre à gauche, ses étapes à droite, qui s'allument) ; la fenêtre en grand
+  (`min(1180px, 92vw, (100svh − 290px) × 1440/930)`).
+- Tests : `vente.mjs` (huit fenêtres montées avec leurs écrans ; le chrono à 00:00 en rouge au bout du Mode Trading) ; l'audit ignore
+  ce qui est dans une fenêtre (`.fen`).
+- **À faire** : les vieux styles (`.mo-*`, `.scene3d`, `.visite`, `.cartes-ann`…) restent dans `commun.css` ; au téléphone, le Mode
+  Trading (pleine largeur) est coupé à gauche par le cadrage du contenu.
