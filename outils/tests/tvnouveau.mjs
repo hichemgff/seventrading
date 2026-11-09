@@ -166,10 +166,10 @@ await p.keyboard.press('Escape');await pause(400);
 {const r=await p.evaluate(()=>({ouvert:!!document.getElementById('tvn'),f:document.activeElement&&document.activeElement.id,notif:(notifEtat(getUserData()).liste||[]).some(y=>y.id==='tvn-demo|505')}));
  ok(!r.ouvert&&r.f==='ret'&&r.notif,'Échap ferme la feuille, rend le focus ; la proposition reste dans la cloche');}
 
-// ── 7. Mon profil : « Créer dans Minotor » à côté d'un compte à relier ──
-await p.evaluate(async()=>{openSettings();await new Promise(r=>setTimeout(r,500))});
+// ── 7. Mes comptes (Mon profil jusqu'au 9 novembre 2026) : « Créer dans Minotor » à côté d'un compte à relier ──
+await p.evaluate(async()=>{openPhase('challenge');await new Promise(r=>setTimeout(r,500))});
 {const r=await p.evaluate(()=>{const el=document.getElementById('tvx-pref');const b=el&&[...el.querySelectorAll('.tvx-cree')];return {n:b?b.length:0,txt:el?el.innerText:''}});
- ok(r.n>=1&&/APEX-000005-01/.test(r.txt),'Mon profil : « Créer dans Minotor » à côté du compte à relier');
+ ok(r.n>=1&&/APEX-000005-01/.test(r.txt),'Mes comptes : « Créer dans Minotor » à côté du compte à relier');
  await p.evaluate(()=>{const b=[...document.querySelectorAll('#tvx-pref .tvx-cree')][0];b.click()});await pause(400);
  ok(await p.evaluate(()=>!!document.getElementById('tvn')&&TVN.cle==='demo|505'),'… qui ouvre la feuille de ce compte');
  if(mobile){await pause(500);const m=await p.evaluate(()=>{const s=document.querySelector('#tvn .tvn').getBoundingClientRect(),c=[...document.querySelectorAll('#tvn button')].filter(b=>b.offsetParent&&b.getBoundingClientRect().height<40).map(b=>b.className+':'+Math.round(b.getBoundingClientRect().height));

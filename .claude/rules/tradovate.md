@@ -75,7 +75,8 @@ rien ne tourne, rien ne se montre, rien ne dit qu'il y a une synchro.
 
 ### L'extension (`extension/tradovate-minotor/`, hors Vercel)
 
-**Jamais servie par Vercel** (`extension` dans `.vercelignore`), suivie par git. Manifest V3, pour Chrome, Edge, Brave et
+**Jamais servie par Vercel** (`extension` dans `.vercelignore`), suivie par git — **son zip, si** (9 novembre 2026 : le lien de Mes comptes,
+`telechargements/minotor-tradovate.zip`, construit par `python3 -I outils/tradovate/empaqueter.py` ; voir la partie 3). Manifest V3, pour Chrome, Edge, Brave et
 Arc (puis Firefox 128+ ; Safari demande un accord écrit de Tradovate, règle 5.2.2 d'Apple). Licence MIT. **Version 0.5.0**
 (18 octobre 2026) : **le solde et les positions**, pour deux idées choisies par l'utilisateur — le payout détecté tout seul et
 l'horloge de ta position (voir plus bas). Le crochet publie en plus, pour chaque compte, **le solde du compte et son heure**

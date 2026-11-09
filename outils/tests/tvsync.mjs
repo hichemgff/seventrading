@@ -95,8 +95,11 @@ const sansSynchro = (email) => p.evaluate(async (a) => {
   delete A[a.nom].tvx; await tvxLierCle('demo|99', a.nom); r.lie = A[a.nom].tvx && A[a.nom].tvx.id;
   openSettings(); await new Promise(res => setTimeout(res, 400));
   const pr = document.getElementById('pf-s-pref') || document.querySelector('.settings-overlay') || document.body;
-  r.panneau = !!document.getElementById('tvx-pref'); r.mot = /Synchro Tradovate|synchro Tradovate/.test(pr.textContent);
+  r.mot = /Synchro Tradovate|synchro Tradovate/.test(pr.textContent);
   try { closeSettings(); } catch (e) { document.querySelectorAll('.modal-overlay.open,.modal-overlay.show').forEach(m => m.classList.remove('open', 'show')); }
+  // 9 novembre 2026 : la synchro vit dans Mes comptes (comptes-sync.js) — ni plaque, ni pastille pour lui
+  openPhase('challenge'); await new Promise(res => setTimeout(res, 400));
+  r.panneau = !!document.getElementById('tsc') || !!document.getElementById('tvx-pref') || !!document.querySelector('.tsc-pt');
   delete A[a.nom].tvx; d.notifs = { liste: [], vu: 0, abonnes: [], posts: {}, rep: 0 };
   return r;
 }, { em: email, nom: C.nom, RL, auj });
@@ -110,7 +113,7 @@ for (const em of ['t@e.fr', 'eyniss.bouzned@outlook.fr', '  Eyniss.Bouzned@Outlo
   ok(r.positions === 0, qui + ' : aucune position (tvxPositions vide)');
   ok(!r.propose && JSON.stringify(r.notifs) === JSON.stringify(['respect']), qui + ' : aucun « Nouveau compte Tradovate », et les notifications de la synchro déjà là partent (reste : ' + JSON.stringify(r.notifs) + ')');
   ok(!r.lie, qui + ' : relier un compte ne fait rien');
-  ok(!r.panneau && !r.mot, qui + ' : Mon profil n’a ni panneau ni mention « Synchro Tradovate »');
+  ok(!r.panneau && !r.mot, qui + ' : ni plaque « Synchro Tradovate » dans Mes comptes, ni mention dans Mon profil');
 }
 
 // ── 0 bis. Les deux admins ont la synchro (8 novembre 2026 : « aient accès à tout » ; adtAdmin d'outils/admin/tout.js) : Eyniss
@@ -121,18 +124,18 @@ for (const em of ['eyniss.bouzned@gmail.com', 'eynissbouzned@gmail.com', '  Eyni
     // (une « +étiquette » ne vaut que pour une adresse vérifiée par Google : outils/admin/tout.js, 8 novembre 2026)
     const c = currentUser; currentUser = Object.assign({}, currentUser, { email: e, emailVerified: /\+/.test(e) ? true : currentUser.emailVerified });
     const out = { autorise: tvxAutorise() };
-    openSettings(); await new Promise(res => setTimeout(res, 400));
+    openPhase('challenge'); await new Promise(res => setTimeout(res, 400));
     const el = document.getElementById('tvx-pref'); out.panneau = !!el && /Extension non détectée/.test(el.textContent);
     try { closeSettings(); } catch (_) { document.querySelectorAll('.modal-overlay.open,.modal-overlay.show').forEach(m => m.classList.remove('open', 'show')); }
     currentUser = c; return out;
   }, em);
-  ok(r.autorise && r.panneau, 'l’autre admin (' + em.trim() + ') : tvxAutorise() est vrai, son panneau dans Mon profil');
+  ok(r.autorise && r.panneau, 'l’autre admin (' + em.trim() + ') : tvxAutorise() est vrai, sa plaque « Synchro Tradovate » dans Mes comptes');
 }
 
 // ── 0 ter. Hichem : sans l'extension, le panneau (« Extension non détectée ») ──
 const panneauSans = async (email) => p.evaluate(async (em) => {
   currentUser = Object.assign({}, currentUser, { email: em });
-  openSettings(); await new Promise(r => setTimeout(r, 400));
+  openPhase('challenge'); await new Promise(r => setTimeout(r, 400));
   const el = document.getElementById('tvx-pref');
   const r = el ? { la: true, txt: el.textContent, html: el.innerHTML } : { la: false };
   try { closeSettings(); } catch (e) { document.querySelectorAll('.modal-overlay.open,.modal-overlay.show').forEach(m => m.classList.remove('open', 'show')); }
@@ -234,14 +237,20 @@ await pause(400);
 const ny = await p.evaluate(() => { const t = getUserData().accounts[window.__ny].challenge.tv.trades[0]; return t ? { date: t.date, t0: t.t0 } : null; });
 ok(ny && ny.date === auj && ny.t0 === HL.ny, 'à New York, 13:31 UTC devient ' + HL.ny + ' : ' + JSON.stringify(ny));
 
-// ── 10. Mon profil → le panneau montre le compte relié ──
-await p.evaluate(() => openSettings()); await pause(500);
-await p.evaluate(() => { const a = [...document.querySelectorAll('#pf-s-pref .pf-pref b')].find(b => /Synchro Tradovate/.test(b.textContent)); if (a) a.scrollIntoView(); });
+// ── 10. Mes comptes → la plaque « Synchro Tradovate » montre le compte relié (Mon profil jusqu'au 9 novembre 2026) ──
+// __synchro(motif) : ouvre Mes comptes sur la phase du compte relié dont le nom Tradovate répond au motif (le premier relié sans motif).
+await p.evaluate(() => { window.__synchro = async (re) => {
+  const A = getUserData().accounts, R = re ? new RegExp(re) : null;
+  const n = Object.keys(A).find(k => A[k].tvx && (!R || R.test(String(A[k].tvx.nom) + ' ' + String(A[k].tvx.id))));
+  const ph = n && typeof tvxPhaseCompte === 'function' ? tvxPhaseCompte(n) : 'challenge';
+  try { closeSettings(); } catch (e) {}
+  openPhase(ph || 'challenge'); await new Promise(r => setTimeout(r, 350)); return ph; }; });
+await p.evaluate(() => __synchro()); await pause(200);
 const panneau = await p.evaluate(() => {
   const el = document.getElementById('tvx-pref'); if (!el) return null;
   return { relies: el.querySelectorAll('.tvx-lie').length, texte: /Reliée|synchro active|présente/.test(el.textContent), sw: !!el.querySelector('.pf-sw') };
 });
-ok(panneau && panneau.relies >= 1, 'le panneau Mon profil liste le(s) compte(s) relié(s) (' + (panneau && panneau.relies) + ')');
+ok(panneau && panneau.relies >= 1, 'la plaque de Mes comptes liste le(s) compte(s) relié(s) de la phase (' + (panneau && panneau.relies) + ')');
 ok(panneau && panneau.texte && panneau.sw, '… avec l’état et l’interrupteur de synchro');
 await p.screenshot({ path: S + 'shots/tvsync_profil_' + W + '.png' });
 try { await p.evaluate(() => closeSettings()); } catch (e) {}
@@ -265,7 +274,7 @@ const CSVH = [
 ].join('\r\n');
 const carnetH = () => p.evaluate(n => (getUserData().accounts[n].challenge.tv.trades || []).map(t => ({ id: t.id, date: t.date, brut: t.brut })), HN);
 // Le panneau, pour le compte Tradovate « HIST-1 » : l'étape guidée est-elle là, l'historique est-il importé ?
-const panneauHist = async () => { await p.evaluate(() => openSettings()); await pause(400); const r = await p.evaluate(() => {
+const panneauHist = async () => { await p.evaluate(() => __synchro('HIST-1')); await pause(200); const r = await p.evaluate(() => {
   const el = document.getElementById('tvx-pref'); if (!el) return {};
   const guides = [...el.querySelectorAll('.tvx-guide')].map(g => g.textContent);
   const lie = [...el.querySelectorAll('.tvx-lie')].find(l => /HIST-1/.test(l.textContent));
@@ -357,7 +366,7 @@ const prop = await p.evaluate(n => { const L = tvpEnAttente(n); const h = tvpBan
 ok(prop.L.length === 1 && prop.L[0].m === 1000 && prop.L[0].td === '2026-10-22' && prop.L[0].h === 1, 'l’argent sorti devient une proposition de payout (1 000 $ le 22 octobre)');
 ok(/Dans l’historique de ton solde Tradovate/.test(prop.h) && !/NaN|undefined/.test(prop.h), 'le bandeau de la fiche la dit, sans solde d’avant ni d’après');
 // Le panneau : où en est l'historique, et le solde face à celui de Tradovate.
-const panneauF = async () => { await p.evaluate(() => openSettings()); await pause(400); const r = await p.evaluate(() => {
+const panneauF = async () => { await p.evaluate(() => __synchro('PA-66')); await pause(200); const r = await p.evaluate(() => {
   const el = document.getElementById('tvx-pref'); if (!el) return {};
   const lie = [...el.querySelectorAll('.tvx-lie')].find(l => /PA-66/.test(l.textContent));
   const guide = [...el.querySelectorAll('.tvx-guide')].find(g => /PA-66/.test(g.textContent));
@@ -392,7 +401,7 @@ ok(jf.length === 3 && j16b && !j16b.tvs && j16b.pl !== 195.5, 'le relevé Perfor
 await p.evaluate(() => { const A = getUserData().accounts; const n = Object.keys(A).find(k => A[k].phase === 'challenge' && (A[k].state || 'active') === 'active' && !A[k].tvx); A[n].tvx = { env: 'demo', id: 67, nom: 'EVAL-67' }; window.__n67 = n; });
 await ext('cbl', { cle: 'demo|67', s: 404, liste: null, diag: { n: 0 }, emp: 'r1' });
 await pause(400);
-const pr = await (async () => { await p.evaluate(() => openSettings()); await pause(400); const r = await p.evaluate(() => {
+const pr = await (async () => { await p.evaluate(() => __synchro('EVAL-67')); await pause(200); const r = await p.evaluate(() => {
   const el = document.getElementById('tvx-pref'); const lie = el && [...el.querySelectorAll('.tvx-lie')].find(l => /EVAL-67/.test(l.textContent));
   const guide = el && [...el.querySelectorAll('.tvx-guide')].find(g => /EVAL-67/.test(g.textContent));
   return { lie: lie ? lie.textContent : '', guide: guide ? guide.textContent : '' }; }); try { await p.evaluate(() => closeSettings()); } catch (e) {} await pause(150); return r; })();
@@ -424,7 +433,7 @@ await pause(600);
 const lv = await p.evaluate(n => { const a = getUserData().accounts[n]; return { days: a.funded.days.map(d => [String(d.date).slice(0, 10), d.pl, d.tvs]), cbl: a.tvx.cbl }; }, LV);
 ok(lv.days.length === 1 && lv.days[0][0] === '2026-11-06' && lv.days[0][1] === 932.28 && lv.days[0][2] && lv.days[0][2].s === 1, 'le compte live reçoit sa séance du vendredi 6 novembre : +932,28 $ (' + JSON.stringify(lv.days) + ')');
 ok(lv.cbl && lv.cbl.depart === 0 && lv.cbl.v === 2, 'son solde de départ chez Tradovate est lu : 0 $');
-const panneauLV = async () => { await p.evaluate(() => openSettings()); await pause(400); const r = await p.evaluate(() => {
+const panneauLV = async () => { await p.evaluate(() => __synchro('2171512')); await pause(200); const r = await p.evaluate(() => {
   const el = document.getElementById('tvx-pref'); const lie = el && [...el.querySelectorAll('.tvx-lie')].find(l => /2171512/.test(l.textContent));
   return lie ? { t: lie.textContent, ecart: !!lie.querySelector('.tvx-ecart') } : { t: '' }; }); try { await p.evaluate(() => closeSettings()); } catch (e) {} await pause(150); return r; };
 let plv = await panneauLV();

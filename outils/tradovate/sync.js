@@ -982,7 +982,7 @@
       var c = TVX.vus[cle];
       // La cloche le propose (outils/tradovate/nouveau.js) : le créer dans Minotor, sa prop firm devinée, ou le relier.
       if (typeof window.tvnProposer === 'function') { try { if (window.tvnProposer(cle, c)) return; } catch (e) {} }
-      toast('Nouveau compte Tradovate : ' + esc(c.nom || c.id), 'Relie-le à un compte Minotor dans Mon profil → Synchro Tradovate.');
+      toast('Nouveau compte Tradovate : ' + esc(c.nom || c.id), 'Relie-le à un compte Minotor dans Mes comptes → Synchro Tradovate.');
     });
   }
   function ignores() { var d = getUserData(); return (d && d.tvsync && d.tvsync.ignores) || {}; }
@@ -1057,32 +1057,61 @@
     return '<span class="tvx-env" data-tip="' + esc(env === 'live' ? 'Le serveur réel de Tradovate.' : 'Le serveur démo de Tradovate, celui des comptes des prop firms aussi : ce n’est pas un compte démo de Minotor.') + '">'
       + (env === 'live' ? 'Tradovate live' : 'Tradovate démo') + '</span>';
   }
-  function tvSyncProfilHTML() {
+  /* 9 novembre 2026 (demande de l'utilisateur : « déplacer les infos qu'on retrouve dans Mon profil concernant la synchronisation
+     dans Mes comptes (challenge, financé, live et démo) : ça doit être visible dans Mes comptes, pas dans Mon profil ») : le
+     panneau ne se dessine plus que pour une phase de Mes comptes (opts.phase : challenge, funded, live, demo — comptes-sync.js) ;
+     sans phase (l'appel de Mon profil), rien. Une phase montre ses comptes reliés et les comptes détectés dans Tradovate qui lui
+     reviennent (la phase devinée par tvnDevine). */
+  function phaseMesComptes(n, d) {
+    var a = d.accounts[n]; if (estDemoMinotor(a)) return 'demo';
+    var ph = phaseDe(n, d);
+    return ph === 'funded' && typeof estLive === 'function' && estLive(a) ? 'live' : ph;
+  }
+  function phaseDetecte(c) {
+    try { var t = typeof window.tvnDevine === 'function' ? window.tvnDevine(c).type : ''; return t === 'funded' || t === 'live' ? t : 'challenge'; } catch (e) { return 'challenge'; }
+  }
+  // Les comptes vus dans Tradovate, ni reliés ni ignorés, et la phase où ils se rangeraient (les pastilles de Mes comptes).
+  window.tvxDetectes = function () {
+    if (!tvxAutorise() || !on()) return [];
+    var d = (typeof getUserData === 'function') ? getUserData() : null; if (!d || !d.accounts) return [];
+    var lies = {}; Object.keys(d.accounts).forEach(function (n) { var x = d.accounts[n].tvx; if (x) lies[x.env + '|' + x.id] = 1; });
+    var ig = ignores();
+    return Object.keys(TVX.vus).filter(function (cle) { return !lies[cle] && !ig[cle]; }).map(function (cle) {
+      var c = TVX.vus[cle] || {};
+      return { cle: cle, nom: String(c.nom || c.id || cle), env: c.env, taille: c.taille || 0, phase: phaseDetecte(c), c: c };
+    });
+  };
+  window.tvxPhaseCompte = function (n) { var d = getUserData(); return d && d.accounts && d.accounts[n] ? phaseMesComptes(n, d) : ''; };
+  function tvSyncProfilHTML(opts) {
+    var ph = opts && opts.phase; if (!ph) return '';          // plus dans Mon profil : dans Mes comptes, phase par phase
     // La synchro est celle de Hichem seulement : pour tout autre membre, pas même le panneau (ni son nom).
     if (!tvxAutorise()) return '';
     var d = (typeof getUserData === 'function') ? getUserData() : null;
     if (!d) return '';
-    var relies = Object.keys(d.accounts || {}).filter(function (n) { return d.accounts[n].tvx; });
+    var tous = Object.keys(d.accounts || {}).filter(function (n) { return d.accounts[n].tvx; });
+    var relies = tous.filter(function (n) { return phaseMesComptes(n, d) === ph; });
     // Sans l'extension ni compte relié, le panneau ne s'affiche que pour un admin (les deux le sont ; adtAdmin lit aussi l'adresse
     // Gmail sans ses points).
-    if (!TVX.ext && !relies.length && !((typeof adminAutorise === 'function' && adminAutorise()) || (typeof adtAdmin === 'function' && adtAdmin(tvxEmail())))) return '';
-    var vus = Object.keys(TVX.vus).filter(function (cle) { return !relies.some(function (n) { return (d.accounts[n].tvx.env + '|' + d.accounts[n].tvx.id) === cle; }) && !ignores()[cle]; });
+    if (!TVX.ext && !tous.length && !((typeof adminAutorise === 'function' && adminAutorise()) || (typeof adtAdmin === 'function' && adtAdmin(tvxEmail())))) return '';
+    var vusTous = Object.keys(TVX.vus).filter(function (cle) { return !tous.some(function (n) { return (d.accounts[n].tvx.env + '|' + d.accounts[n].tvx.id) === cle; }) && !ignores()[cle]; });
+    var vus = vusTous.filter(function (cle) { return phaseDetecte(TVX.vus[cle]) === ph; });
     var actif = on();
     // L'état dit la vérité : « active » (vert) ne veut pas dire qu'un compte est relié.
     var etat;
     if (!TVX.ext) etat = '<span class="tvx-pt"></span> Extension non détectée';
     else if (!actif) etat = '<span class="tvx-pt att"></span> Extension présente · synchro en pause';
     else if (relies.length) etat = '<span class="tvx-pt on"></span> ' + relies.length + ' compte' + (relies.length > 1 ? 's' : '') + ' relié' + (relies.length > 1 ? 's' : '') + ' · synchro active';
-    else if (vus.length) etat = '<span class="tvx-pt on"></span> Extension active · choisis un compte à relier';
+    else if (vus.length) etat = '<span class="tvx-pt on"></span> Extension active · ' + (vus.length > 1 ? vus.length + ' comptes détectés' : '1 compte détecté') + ' à relier';
+    else if (tous.length) etat = '<span class="tvx-pt on"></span> Synchro active · aucun compte de cette phase relié';
     else etat = '<span class="tvx-pt att"></span> Extension active · en attente de ton onglet Tradovate';
 
-    var h = '<div class="pf-pref tvx-pref" id="tvx-pref"><div style="flex:1">'
+    var h = '<div class="pf-pref tvx-pref" id="tvx-pref" data-phase="' + esc(ph) + '"><div style="flex:1">'
       + '<b>Synchro Tradovate</b>'
       + '<span>Tes trades arrivent tout seuls dans Minotor pendant que tu trades, via l’extension de navigateur. En lecture seule : jamais ton mot de passe.</span>'
       + '<div class="tvx-etat">' + etat + '</div>' + (TVX.ext && actif ? fluxLigne() + relDiagLigne() : '');
 
     if (!TVX.ext) {
-      h += '<div class="tvx-aide">Installe l’extension « Minotor pour Tradovate » dans ce navigateur (Chrome, Edge, Brave ou Arc), ouvre <b>trader.tradovate.com</b>, puis reviens ici.</div>';
+      h += '<div class="tvx-aide">Installe l’extension « Minotor pour Tradovate » dans ce navigateur (Chrome, Edge, Brave ou Arc : les étapes et le lien juste en dessous), ouvre <b>trader.tradovate.com</b>, puis reviens ici.</div>';
     } else {
       if (relies.length) {
         h += '<div class="tvx-relies">';
@@ -1111,7 +1140,7 @@
         h += '</div>';
       }
       if (vus.length) {
-        h += '<div class="tvx-vus"><div class="tvx-vus-t">Comptes Tradovate vus, à relier :</div>';
+        h += '<div class="tvx-vus"><div class="tvx-vus-t">Détectés dans Tradovate, à relier :</div>';
         vus.forEach(function (cle) {
           var c = TVX.vus[cle];
           h += '<div class="tvx-vu"><div><b>' + esc(c.nom || c.id) + '</b><span>' + envHTML(c.env) + (c.taille ? ' · $' + Math.round(c.taille / 1000) + 'K' : '') + '</span></div>'
@@ -1121,7 +1150,9 @@
         });
         h += '</div>';
       }
-      if (!relies.length && !vus.length) {
+      if (!relies.length && !vus.length && (tous.length || vusTous.length)) {
+        h += '<div class="tvx-aide">Aucun compte de cette phase n’est relié. Un compte détecté dans Tradovate apparaît dans la phase qui lui correspond (une pastille sur Challenges, Financés ou Live) ; tu peux le relier à n’importe quel compte Minotor.</div>';
+      } else if (!relies.length && !vus.length) {
         h += '<div class="tvx-aide">Ouvre <b>trader.tradovate.com</b>, connecte-toi et va jusqu’à tes comptes : ils apparaîtront ici, à relier. Si tu viens de mettre l’extension à jour, <b>recharge l’onglet Tradovate</b> — un onglet ouvert avant la mise à jour garde l’ancien code et ne parle plus à l’extension.</div>';
       }
     }
@@ -1264,8 +1295,11 @@
   }
 
   function rafraichirPanneau() {
+    // Mes comptes : la plaque de la synchro (le panneau dedans), les pastilles des phases, le bloc de « Nouveau compte »
+    // (comptes-sync.js, un redessin par rafale) ; sans elle, le panneau seul
+    if (typeof window.tscMaj === 'function') { try { window.tscMaj(); } catch (e) {} return; }
     var pref = document.getElementById('tvx-pref');
-    if (pref && pref.parentNode) { var tmp = document.createElement('div'); tmp.innerHTML = tvSyncProfilHTML(); var neuf = tmp.firstChild; if (neuf) pref.parentNode.replaceChild(neuf, pref); }
+    if (pref && pref.parentNode) { var tmp = document.createElement('div'); tmp.innerHTML = tvSyncProfilHTML({ phase: pref.getAttribute('data-phase') }); var neuf = tmp.firstChild; if (neuf) pref.parentNode.replaceChild(neuf, pref); else pref.remove(); }
   }
 
   /* ── Démarrage ── */

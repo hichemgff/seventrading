@@ -36850,6 +36850,85 @@ html.v2 .tvn-ov .tvn-verre{box-shadow:inset 0 1px 0 0 rgba(255,255,255,.2),inset
 html:has(.tvn-ov) #tvx-banc{visibility:hidden}
 html.v2-calme .tvn-ov,html.v2-calme .tvn-ov *{transition:none!important;animation:none!important}
 @media (prefers-reduced-motion:reduce){.tvn-ov,.tvn-ov *{transition:none!important;animation:none!important}}
+/* La synchro Tradovate dans Mes comptes (comptes-sync.js, 9 novembre 2026) : la plaque de la phase, les pastilles des phases,
+   le bloc de « Nouveau compte ». Le gris d'Apple ; le vert pour une synchro active, l'orange pour ce qui attend ; la pastille au
+   rouge des badges (comme la cloche) ; l'or pour l'action principale seule (« Créer et relier », « Télécharger l'extension »). */
+
+/* ── La plaque ── */
+html.v2 #tsc{margin:0 0 18px;border-radius:20px;background:rgba(118,118,128,.14);background:light-dark(rgba(118,118,128,.077),rgba(118,118,128,.14));color:#FFFFFF;color:light-dark(#1D1D1F,#FFFFFF);overflow:hidden}
+html.v2 #tsc .tsc-tete{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:12px 16px;cursor:pointer}
+html.v2 #tsc .tsc-tete:focus-visible{outline:2px solid rgba(255,255,255,.55);outline:2px solid light-dark(rgba(0,0,0,.413),rgba(255,255,255,.55));outline-offset:-3px;border-radius:20px}
+html.v2 .tsc-tu{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:#3A3A3C;background:light-dark(#D1D1D6,#3A3A3C);color:#FFFFFF;color:light-dark(#1D1D1F,#FFFFFF);flex:0 0 auto}
+html.v2 .tsc-ic{width:18px;height:18px}
+html.v2 #tsc .tsc-tt{display:grid;gap:2px;min-width:0}
+html.v2 #tsc .tsc-tt b{font-size:15px;font-weight:600;line-height:1.3;color:#FFFFFF;color:light-dark(#1D1D1F,#FFFFFF)}
+html.v2 #tsc .tsc-tt em,html.v2 .tsc-wiz-e em{font-style:normal;font-size:13px;line-height:1.4;color:rgba(235,235,245,.62);color:light-dark(rgba(60,60,67,.794),rgba(235,235,245,.62));display:flex;align-items:center;gap:7px;min-width:0}
+html.v2 .tsc-etat{width:8px;height:8px;border-radius:50%;background:#8E8E93;flex:0 0 8px}
+html.v2 .tsc-etat.on{background:#30D158;background:light-dark(#34C759,#30D158)}
+html.v2 .tsc-etat.att{background:#FF9F43;background:light-dark(#FF9500,#FF9F43)}
+html.v2 #tsc .tsc-chev{font-style:normal;font-size:20px;line-height:1;color:rgba(235,235,245,.45);color:light-dark(rgba(60,60,67,.675),rgba(235,235,245,.45));transition:transform .2s}
+html.v2 #tsc.ouvert .tsc-chev{transform:rotate(90deg)}
+html.v2 #tsc .tsc-corps{display:none;padding:0 16px 16px}
+html.v2 #tsc.ouvert .tsc-corps{display:block}
+/* le panneau de sync.js dans la plaque : sans le filet ni le retrait d'une ligne de Mon profil */
+html.v2 #tsc .tvx-pref{border-top:1px solid rgba(255,255,255,.08);border-top:1px solid light-dark(rgba(0,0,0,.06),rgba(255,255,255,.08));padding:14px 0 0;margin:0}
+html.v2 #tsc .tvx-pref>div:first-child>b{display:none}
+html.v2 #tsc .tvx-pref>div:first-child>span:first-of-type{font-size:13px}
+html.v2 #tsc .tvx-lie,html.v2 #tsc .tvx-vu{background:rgba(255,255,255,.05);background:light-dark(rgba(0,0,0,.03),rgba(255,255,255,.05));border-color:rgba(255,255,255,.08);border-color:light-dark(rgba(0,0,0,.06),rgba(255,255,255,.08))}
+
+/* ── La pastille : un compte détecté dans Tradovate, à relier ── */
+.tsc-pt{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;margin-left:7px;border-radius:9px;box-sizing:border-box;
+  background:#FF453A;background:light-dark(#FF3B30,#FF453A);color:#FFFFFF;color:light-dark(#1D1D1F,#FFFFFF);font:600 11px/1 -apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',sans-serif;letter-spacing:0;vertical-align:1px}
+.nav-item>.tsc-pt{margin-left:auto}
+html.v2 #tsc .tsc-pt{margin:0}
+
+/* ── Comment ça marche ? ── */
+html.v2 .tsc-aide{margin-top:14px;border-radius:14px;background:rgba(255,255,255,.04);background:light-dark(rgba(0,0,0,.03),rgba(255,255,255,.04))}
+html.v2 .tsc-aide-b{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:8px;padding:11px 14px;cursor:pointer;font-size:13.5px;font-weight:600;color:#FFFFFF;color:light-dark(#1D1D1F,#FFFFFF)}
+html.v2 .tsc-aide-b em{font-style:normal;font-weight:400;color:rgba(235,235,245,.5);color:light-dark(rgba(60,60,67,.71),rgba(235,235,245,.5));margin-left:auto}
+html.v2 .tsc-aide-b i{font-style:normal;font-size:18px;line-height:1;color:rgba(235,235,245,.45);color:light-dark(rgba(60,60,67,.675),rgba(235,235,245,.45));transition:transform .2s}
+html.v2 .tsc-aide.ouvert .tsc-aide-b i{transform:rotate(90deg)}
+html.v2 .tsc-aide-b:focus-visible{outline:2px solid rgba(255,255,255,.55);outline:2px solid light-dark(rgba(0,0,0,.413),rgba(255,255,255,.55));outline-offset:-2px;border-radius:14px}
+html.v2 .tsc-aide-c{display:none;padding:0 14px 14px}
+html.v2 .tsc-aide.ouvert .tsc-aide-c{display:block}
+html.v2 .tsc-etapes{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px;font-size:13px;line-height:1.5;color:rgba(235,235,245,.72);color:light-dark(rgba(60,60,67,.864),rgba(235,235,245,.72))}
+html.v2 .tsc-etapes b{color:#FFFFFF;color:light-dark(#1D1D1F,#FFFFFF);font-weight:600}
+html.v2 .tsc-etapes span{display:block;margin-top:6px;font-size:12.5px;color:rgba(235,235,245,.55);color:light-dark(rgba(60,60,67,.745),rgba(235,235,245,.55))}
+html.v2 .tsc-etapes code{font:12px ui-monospace,'SF Mono',Menlo,monospace;padding:1px 5px;border-radius:5px;background:rgba(255,255,255,.08);background:light-dark(rgba(0,0,0,.048),rgba(255,255,255,.08));color:#FFFFFF;color:light-dark(#1D1D1F,#FFFFFF)}
+html.v2 a.tsc-dl{display:flex;width:max-content;max-width:100%;align-items:center;gap:8px;margin-top:8px;height:36px;padding:0 15px;border-radius:999px;box-sizing:border-box;
+  text-decoration:none;font-size:13.5px;font-weight:600;color:var(--ov-txt,#F1DB94);background:var(--ov-fond,rgba(201,162,39,.2));transition:background .2s}@supports (color:light-dark(#000,#fff)){html.v2 a.tsc-dl{color:light-dark(color-mix(in oklab,var(--ov-txt,#F1DB94) 75%,#000),var(--ov-txt,#F1DB94))}}
+html.v2 a.tsc-dl:hover{background:rgba(201,162,39,.28)}
+html.v2 .tsc-dl-ic{width:15px;height:15px}
+html.v2 .tsc-promesse{margin:12px 0 0;font-size:12px;line-height:1.5;color:rgba(235,235,245,.5);color:light-dark(rgba(60,60,67,.71),rgba(235,235,245,.5))}
+
+/* ── « Nouveau compte » : la synchronisation automatique ── */
+html.v2 .tsc-wiz-c{border-radius:14px;background:rgba(118,118,128,.14);background:light-dark(rgba(118,118,128,.077),rgba(118,118,128,.14));padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+html.v2 .tsc-wiz-e{display:flex;align-items:center;gap:12px}
+html.v2 .tsc-wiz-e>span:last-child{display:grid;gap:2px;min-width:0}
+html.v2 .tsc-wiz-e b{font-size:14px;font-weight:600;color:#FFFFFF;color:light-dark(#1D1D1F,#FFFFFF)}
+html.v2 .tsc-wiz-l{display:flex;flex-direction:column;gap:6px}
+html.v2 .tsc-wiz-r{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.05);background:light-dark(rgba(0,0,0,.03),rgba(255,255,255,.05))}
+html.v2 .tsc-wiz-r>span{display:grid;gap:2px;min-width:0}
+html.v2 .tsc-wiz-r b{font-size:13.5px;font-weight:600;color:#FFFFFF;color:light-dark(#1D1D1F,#FFFFFF);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.v2 .tsc-wiz-r em{font-style:normal;font-size:12px;color:rgba(235,235,245,.55);color:light-dark(rgba(60,60,67,.745),rgba(235,235,245,.55))}
+html.v2 .tsc-wiz-q{font-size:12.5px;color:rgba(235,235,245,.62);color:light-dark(rgba(60,60,67,.794),rgba(235,235,245,.62))}
+html.v2 .tsc-wiz .tsc-aide{margin-top:0;background:rgba(255,255,255,.04);background:light-dark(rgba(0,0,0,.03),rgba(255,255,255,.04))}
+html.v2 .tsc-b{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;height:34px;padding:0 14px;border-radius:999px;cursor:pointer;white-space:nowrap;
+  font-size:13px;font-weight:600;color:#FFFFFF;color:light-dark(#1D1D1F,#FFFFFF);background:rgba(255,255,255,.075);background:light-dark(rgba(0,0,0,.045),rgba(255,255,255,.075));transition:background .2s}
+html.v2 .tsc-b:hover{background:rgba(255,255,255,.12);background:light-dark(rgba(0,0,0,.072),rgba(255,255,255,.12))}
+html.v2 .tsc-b.dore{color:var(--ov-txt,#F1DB94);background:var(--ov-fond,rgba(201,162,39,.2))}@supports (color:light-dark(#000,#fff)){html.v2 .tsc-b.dore{color:light-dark(color-mix(in oklab,var(--ov-txt,#F1DB94) 75%,#000),var(--ov-txt,#F1DB94))}}
+html.v2 .tsc-b.dore:hover{background:rgba(201,162,39,.28)}
+html.v2 .tsc-b:focus-visible,html.v2 a.tsc-dl:focus-visible{outline:2px solid rgba(255,255,255,.55);outline:2px solid light-dark(rgba(0,0,0,.413),rgba(255,255,255,.55));outline-offset:2px}
+
+@media (max-width:640px){
+  html.v2 #tsc .tsc-tete{padding:12px 14px;gap:10px}
+  html.v2 #tsc .tsc-corps{padding:0 14px 14px}
+  html.v2 .tsc-wiz-r{flex-wrap:wrap}
+  html.v2 .tsc-wiz-r .tsc-b{height:40px;flex:1 1 auto;justify-content:center}
+  html.v2 a.tsc-dl{height:40px}
+}
+@media (prefers-reduced-motion:reduce){html.v2 #tsc .tsc-chev,html.v2 .tsc-aide-b i{transition:none}}
+html.v2-calme #tsc .tsc-chev,html.v2-calme .tsc-aide-b i{transition:none}
 /* ══════════ La sauvegarde (outils/sauvegarde/) : le bandeau d'une écriture qui échoue, récupérer depuis une copie ══════════
    Le bandeau reste en bas de l'écran tant qu'une écriture est refusée (ou que l'espace approche 1 Mo) : la plaque de verre
    d'Apple, une pastille ronde (rouge : pas enregistré ; orange : presque plein), le titre, la raison, « Réessayer ». */
@@ -115055,7 +115134,7 @@ function cmlReglagesHTML(v){
       +cmSwitch('sp-direct-net',!!net,'Montrer mon net','Sinon, tes abonnés voient tes entrées et tes sorties en points, jamais le montant.')
     +'</div>'
     +cmlKoHTML()
-    +(cmlSyncLiee()?'':'<p class="cm-e-live-n">Le direct suit la synchro Tradovate : relie un compte dans Mon profil → Préférences, tes trades arriveront d’eux-mêmes.</p>')
+    +(cmlSyncLiee()?'':'<p class="cm-e-live-n">Le direct suit la synchro Tradovate : relie un compte dans Mes comptes → Synchro Tradovate, tes trades arriveront d’eux-mêmes.</p>')
   +'</div>';
 }
 function cmlKoHTML(){return CML.ko?'<p class="cm-e-live-ko" role="status">'+(typeof cmI==='function'?cmI('cadenas'):'')+'<span>Le direct n’est pas encore ouvert : la règle Firestore « direct » doit être publiée. Tant qu’elle ne l’est pas, rien ne part.</span></p>':''}
@@ -156552,7 +156631,7 @@ function swuProfilMaj(){
       var c = TVX.vus[cle];
       // La cloche le propose (outils/tradovate/nouveau.js) : le créer dans Minotor, sa prop firm devinée, ou le relier.
       if (typeof window.tvnProposer === 'function') { try { if (window.tvnProposer(cle, c)) return; } catch (e) {} }
-      toast('Nouveau compte Tradovate : ' + esc(c.nom || c.id), 'Relie-le à un compte Minotor dans Mon profil → Synchro Tradovate.');
+      toast('Nouveau compte Tradovate : ' + esc(c.nom || c.id), 'Relie-le à un compte Minotor dans Mes comptes → Synchro Tradovate.');
     });
   }
   function ignores() { var d = getUserData(); return (d && d.tvsync && d.tvsync.ignores) || {}; }
@@ -156627,32 +156706,61 @@ function swuProfilMaj(){
     return '<span class="tvx-env" data-tip="' + esc(env === 'live' ? 'Le serveur réel de Tradovate.' : 'Le serveur démo de Tradovate, celui des comptes des prop firms aussi : ce n’est pas un compte démo de Minotor.') + '">'
       + (env === 'live' ? 'Tradovate live' : 'Tradovate démo') + '</span>';
   }
-  function tvSyncProfilHTML() {
+  /* 9 novembre 2026 (demande de l'utilisateur : « déplacer les infos qu'on retrouve dans Mon profil concernant la synchronisation
+     dans Mes comptes (challenge, financé, live et démo) : ça doit être visible dans Mes comptes, pas dans Mon profil ») : le
+     panneau ne se dessine plus que pour une phase de Mes comptes (opts.phase : challenge, funded, live, demo — comptes-sync.js) ;
+     sans phase (l'appel de Mon profil), rien. Une phase montre ses comptes reliés et les comptes détectés dans Tradovate qui lui
+     reviennent (la phase devinée par tvnDevine). */
+  function phaseMesComptes(n, d) {
+    var a = d.accounts[n]; if (estDemoMinotor(a)) return 'demo';
+    var ph = phaseDe(n, d);
+    return ph === 'funded' && typeof estLive === 'function' && estLive(a) ? 'live' : ph;
+  }
+  function phaseDetecte(c) {
+    try { var t = typeof window.tvnDevine === 'function' ? window.tvnDevine(c).type : ''; return t === 'funded' || t === 'live' ? t : 'challenge'; } catch (e) { return 'challenge'; }
+  }
+  // Les comptes vus dans Tradovate, ni reliés ni ignorés, et la phase où ils se rangeraient (les pastilles de Mes comptes).
+  window.tvxDetectes = function () {
+    if (!tvxAutorise() || !on()) return [];
+    var d = (typeof getUserData === 'function') ? getUserData() : null; if (!d || !d.accounts) return [];
+    var lies = {}; Object.keys(d.accounts).forEach(function (n) { var x = d.accounts[n].tvx; if (x) lies[x.env + '|' + x.id] = 1; });
+    var ig = ignores();
+    return Object.keys(TVX.vus).filter(function (cle) { return !lies[cle] && !ig[cle]; }).map(function (cle) {
+      var c = TVX.vus[cle] || {};
+      return { cle: cle, nom: String(c.nom || c.id || cle), env: c.env, taille: c.taille || 0, phase: phaseDetecte(c), c: c };
+    });
+  };
+  window.tvxPhaseCompte = function (n) { var d = getUserData(); return d && d.accounts && d.accounts[n] ? phaseMesComptes(n, d) : ''; };
+  function tvSyncProfilHTML(opts) {
+    var ph = opts && opts.phase; if (!ph) return '';          // plus dans Mon profil : dans Mes comptes, phase par phase
     // La synchro est celle de Hichem seulement : pour tout autre membre, pas même le panneau (ni son nom).
     if (!tvxAutorise()) return '';
     var d = (typeof getUserData === 'function') ? getUserData() : null;
     if (!d) return '';
-    var relies = Object.keys(d.accounts || {}).filter(function (n) { return d.accounts[n].tvx; });
+    var tous = Object.keys(d.accounts || {}).filter(function (n) { return d.accounts[n].tvx; });
+    var relies = tous.filter(function (n) { return phaseMesComptes(n, d) === ph; });
     // Sans l'extension ni compte relié, le panneau ne s'affiche que pour un admin (les deux le sont ; adtAdmin lit aussi l'adresse
     // Gmail sans ses points).
-    if (!TVX.ext && !relies.length && !((typeof adminAutorise === 'function' && adminAutorise()) || (typeof adtAdmin === 'function' && adtAdmin(tvxEmail())))) return '';
-    var vus = Object.keys(TVX.vus).filter(function (cle) { return !relies.some(function (n) { return (d.accounts[n].tvx.env + '|' + d.accounts[n].tvx.id) === cle; }) && !ignores()[cle]; });
+    if (!TVX.ext && !tous.length && !((typeof adminAutorise === 'function' && adminAutorise()) || (typeof adtAdmin === 'function' && adtAdmin(tvxEmail())))) return '';
+    var vusTous = Object.keys(TVX.vus).filter(function (cle) { return !tous.some(function (n) { return (d.accounts[n].tvx.env + '|' + d.accounts[n].tvx.id) === cle; }) && !ignores()[cle]; });
+    var vus = vusTous.filter(function (cle) { return phaseDetecte(TVX.vus[cle]) === ph; });
     var actif = on();
     // L'état dit la vérité : « active » (vert) ne veut pas dire qu'un compte est relié.
     var etat;
     if (!TVX.ext) etat = '<span class="tvx-pt"></span> Extension non détectée';
     else if (!actif) etat = '<span class="tvx-pt att"></span> Extension présente · synchro en pause';
     else if (relies.length) etat = '<span class="tvx-pt on"></span> ' + relies.length + ' compte' + (relies.length > 1 ? 's' : '') + ' relié' + (relies.length > 1 ? 's' : '') + ' · synchro active';
-    else if (vus.length) etat = '<span class="tvx-pt on"></span> Extension active · choisis un compte à relier';
+    else if (vus.length) etat = '<span class="tvx-pt on"></span> Extension active · ' + (vus.length > 1 ? vus.length + ' comptes détectés' : '1 compte détecté') + ' à relier';
+    else if (tous.length) etat = '<span class="tvx-pt on"></span> Synchro active · aucun compte de cette phase relié';
     else etat = '<span class="tvx-pt att"></span> Extension active · en attente de ton onglet Tradovate';
 
-    var h = '<div class="pf-pref tvx-pref" id="tvx-pref"><div style="flex:1">'
+    var h = '<div class="pf-pref tvx-pref" id="tvx-pref" data-phase="' + esc(ph) + '"><div style="flex:1">'
       + '<b>Synchro Tradovate</b>'
       + '<span>Tes trades arrivent tout seuls dans Minotor pendant que tu trades, via l’extension de navigateur. En lecture seule : jamais ton mot de passe.</span>'
       + '<div class="tvx-etat">' + etat + '</div>' + (TVX.ext && actif ? fluxLigne() + relDiagLigne() : '');
 
     if (!TVX.ext) {
-      h += '<div class="tvx-aide">Installe l’extension « Minotor pour Tradovate » dans ce navigateur (Chrome, Edge, Brave ou Arc), ouvre <b>trader.tradovate.com</b>, puis reviens ici.</div>';
+      h += '<div class="tvx-aide">Installe l’extension « Minotor pour Tradovate » dans ce navigateur (Chrome, Edge, Brave ou Arc : les étapes et le lien juste en dessous), ouvre <b>trader.tradovate.com</b>, puis reviens ici.</div>';
     } else {
       if (relies.length) {
         h += '<div class="tvx-relies">';
@@ -156681,7 +156789,7 @@ function swuProfilMaj(){
         h += '</div>';
       }
       if (vus.length) {
-        h += '<div class="tvx-vus"><div class="tvx-vus-t">Comptes Tradovate vus, à relier :</div>';
+        h += '<div class="tvx-vus"><div class="tvx-vus-t">Détectés dans Tradovate, à relier :</div>';
         vus.forEach(function (cle) {
           var c = TVX.vus[cle];
           h += '<div class="tvx-vu"><div><b>' + esc(c.nom || c.id) + '</b><span>' + envHTML(c.env) + (c.taille ? ' · $' + Math.round(c.taille / 1000) + 'K' : '') + '</span></div>'
@@ -156691,7 +156799,9 @@ function swuProfilMaj(){
         });
         h += '</div>';
       }
-      if (!relies.length && !vus.length) {
+      if (!relies.length && !vus.length && (tous.length || vusTous.length)) {
+        h += '<div class="tvx-aide">Aucun compte de cette phase n’est relié. Un compte détecté dans Tradovate apparaît dans la phase qui lui correspond (une pastille sur Challenges, Financés ou Live) ; tu peux le relier à n’importe quel compte Minotor.</div>';
+      } else if (!relies.length && !vus.length) {
         h += '<div class="tvx-aide">Ouvre <b>trader.tradovate.com</b>, connecte-toi et va jusqu’à tes comptes : ils apparaîtront ici, à relier. Si tu viens de mettre l’extension à jour, <b>recharge l’onglet Tradovate</b> — un onglet ouvert avant la mise à jour garde l’ancien code et ne parle plus à l’extension.</div>';
       }
     }
@@ -156834,8 +156944,11 @@ function swuProfilMaj(){
   }
 
   function rafraichirPanneau() {
+    // Mes comptes : la plaque de la synchro (le panneau dedans), les pastilles des phases, le bloc de « Nouveau compte »
+    // (comptes-sync.js, un redessin par rafale) ; sans elle, le panneau seul
+    if (typeof window.tscMaj === 'function') { try { window.tscMaj(); } catch (e) {} return; }
     var pref = document.getElementById('tvx-pref');
-    if (pref && pref.parentNode) { var tmp = document.createElement('div'); tmp.innerHTML = tvSyncProfilHTML(); var neuf = tmp.firstChild; if (neuf) pref.parentNode.replaceChild(neuf, pref); }
+    if (pref && pref.parentNode) { var tmp = document.createElement('div'); tmp.innerHTML = tvSyncProfilHTML({ phase: pref.getAttribute('data-phase') }); var neuf = tmp.firstChild; if (neuf) pref.parentNode.replaceChild(neuf, pref); else pref.remove(); }
   }
 
   /* ── Démarrage ── */
@@ -157429,6 +157542,215 @@ function tvpOuvrir(k,id){
   var P=(acc.tvx&&acc.tvx.retraits||[]).find(function(r){return r.id===id});
   if(P&&!P.etat)setTimeout(function(){tvpEnregistrer(k,id)},250);
 }
+/* ═══ MINOTOR — LA SYNCHRO TRADOVATE DANS MES COMPTES (outils/tradovate/comptes-sync.js, préfixe tsc, état TSC) ═══
+   Demande de l'utilisateur, 9 novembre 2026 : « Il faut ajouter dans les comptes, quand on ajoute un compte, le fait de pouvoir
+   synchroniser automatiquement les comptes et faire l'explication de comment ça fonctionne ainsi que le lien de l'extension ;
+   ensuite, quand un compte est détecté, mettre une pastille pour indiquer à la personne qu'un compte est détecté — à côté de
+   Challenges, Financés, Live, Démo — et également envoyer une notification ; ensuite déplacer les infos qu'on retrouve dans Mon
+   profil concernant la synchronisation dans Mes comptes (challenge, financé, live et démo) : ça doit être visible dans Mes comptes,
+   pas dans Mon profil. »
+   - La plaque « Synchro Tradovate » (#tsc) sous la barre de Mes comptes, phase par phase : son en-tête (l'état, les comptes reliés
+     et détectés de la phase) qui se replie ; dedans, le panneau de sync.js filtré sur la phase (tvSyncProfilHTML({phase})) et
+     « Comment ça marche ? » (les trois étapes, le lien de l'extension, son installation).
+   - Les pastilles : sur Challenges, Financés, Live et Démo (la bascule de Mes comptes et le menu), le nombre de comptes détectés
+     dans Tradovate, ni reliés ni ignorés, rangés dans la phase devinée (tvxDetectes de sync.js). La notification « Nouveau compte
+     Tradovate » existe déjà (nouveau.js, une par compte).
+   - « Nouveau compte » : à la première étape, « Synchronisation automatique » — les comptes détectés (« Créer et relier »), relier
+     le compte qu'on crée à l'un d'eux, l'explication et le lien de l'extension.
+   Réservé comme toute la synchro (tvxAutorise : les deux admins aujourd'hui) : pour un autre membre, rien. */
+var TSC_EXT = { ver: '0.10.6', url: '/telechargements/minotor-tradovate.zip' };
+var TSC = { aide: null };
+function tscOk() { try { return typeof tvxAutorise === 'function' && tvxAutorise(); } catch (e) { return false; } }
+function tscPhase() { try { return typeof phaseVue === 'function' ? phaseVue() : 'challenge'; } catch (e) { return 'challenge'; } }
+function tscDetectes() { try { return typeof tvxDetectes === 'function' ? tvxDetectes() : []; } catch (e) { return []; } }
+function tscEsc(s) { return typeof esc === 'function' ? esc(s) : String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+var TSC_NOMS = { challenge: 'Challenges', funded: 'Financés', live: 'Live', demo: 'Démo' };
+// Le symbole de la synchro (deux flèches en cercle), au trait.
+function tscIc(c) {
+  return '<svg class="' + (c || 'tsc-ic') + '" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'
+    + '<path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20v-4h-4"/></svg>';
+}
+function tscOuvert(defaut) { try { var v = localStorage.getItem('jd-tsc-ouv'); return v === '1' ? true : v === '0' ? false : defaut; } catch (e) { return defaut; } }
+
+/* ── Comment ça marche, et le lien de l'extension ── */
+function tscAideHTML(ouvert) {
+  var o = TSC.aide == null ? !!ouvert : TSC.aide;
+  return '<div class="tsc-aide' + (o ? ' ouvert' : '') + '">'
+    + '<button type="button" class="tsc-aide-b" aria-expanded="' + o + '" onclick="tscAide(this)"><span>Comment ça marche ?</span><em>Installer l’extension</em><i aria-hidden="true">›</i></button>'
+    + '<div class="tsc-aide-c">'
+    + '<ol class="tsc-etapes">'
+    + '<li><b>Installe l’extension « Minotor pour Tradovate »</b> dans ton navigateur (Chrome, Edge, Brave ou Arc).'
+    + '<a class="tsc-dl" href="' + TSC_EXT.url + '" download="minotor-tradovate.zip">' + tscIc('tsc-dl-ic') + 'Télécharger l’extension · version ' + TSC_EXT.ver + '</a>'
+    + '<span>Décompresse le fichier, ouvre <code>chrome://extensions</code>, active le <b>mode développeur</b> (en haut à droite), clique sur <b>Charger l’extension non empaquetée</b> et choisis le dossier <b>tradovate-minotor</b>. Pour une nouvelle version : retire l’ancienne, installe la nouvelle, puis recharge ton onglet Tradovate.</span></li>'
+    + '<li><b>Ouvre Tradovate</b> (trader.tradovate.com) dans le même navigateur et connecte-toi : l’extension voit tes comptes, et Minotor te les propose ici — une pastille sur la phase du compte et une notification.</li>'
+    + '<li><b>Relie chaque compte</b> à son compte Minotor, ou crée-le d’un clic : tes trades arrivent en direct pendant que tu trades, et ton historique depuis tes rapports Tradovate, que l’extension ouvre toute seule quand tu n’as aucune position.</li>'
+    + '</ol>'
+    + '<p class="tsc-promesse">En lecture seule : l’extension lit ce que ton onglet Tradovate reçoit déjà. Elle n’envoie aucun ordre et ne voit jamais ton mot de passe ni ton jeton de connexion. Garde ton onglet Minotor ouvert dans le même navigateur pour recevoir tes trades.</p>'
+    + '</div></div>';
+}
+function tscAide(b) {
+  var box = b && b.closest('.tsc-aide'); if (!box) return;
+  var o = !box.classList.contains('ouvert'); TSC.aide = o;
+  box.classList.toggle('ouvert', o); b.setAttribute('aria-expanded', String(o));
+}
+
+/* ── La plaque de Mes comptes ── */
+function tscResume(ph, D) {
+  var d = typeof getUserData === 'function' ? getUserData() : null, n = 0;
+  if (d && d.accounts) Object.keys(d.accounts).forEach(function (k) { if (d.accounts[k].tvx && typeof tvxPhaseCompte === 'function' && tvxPhaseCompte(k) === ph) n++; });
+  var ext = !!(window.TVX && TVX.ext), on = true; try { on = localStorage.getItem('jd-tvx-on') !== '0'; } catch (e) {}
+  var det = D.filter(function (x) { return x.phase === ph; }).length, p = [];
+  if (!ext) p.push('Extension non installée');
+  else if (!on) p.push('En pause sur cet appareil');
+  if (n) p.push(n + ' compte' + (n > 1 ? 's' : '') + ' relié' + (n > 1 ? 's' : ''));
+  if (det) p.push(det + ' détecté' + (det > 1 ? 's' : '') + ' à relier');
+  if (ext && on && !n && !det) p.push('Aucun compte de cette phase relié');
+  return { t: p.join(' · '), n: n, det: det, ext: ext, on: on, etat: !ext ? '' : !on ? 'att' : n || det ? 'on' : 'att' };
+}
+function tscRendre() {
+  var hote = document.getElementById('view-dashboard'), box = document.getElementById('tsc');
+  if (!tscOk() || !hote) { if (box) box.remove(); return; }
+  var ph = tscPhase(), D = tscDetectes(), R = tscResume(ph, D);
+  var corps = typeof tvSyncProfilHTML === 'function' ? tvSyncProfilHTML({ phase: ph }) : '';
+  if (!corps) { if (box) box.remove(); return; }
+  if (!box) {
+    box = document.createElement('section'); box.id = 'tsc'; box.className = 'tsc';
+    box.setAttribute('data-casse', 'non'); box.setAttribute('data-lx', 'non'); box.setAttribute('aria-label', 'Synchro Tradovate');
+    var bar = document.getElementById('acc-bar'), grille = document.getElementById('accounts-grid');
+    if (grille && grille.parentNode) grille.parentNode.insertBefore(box, grille);
+    else if (bar && bar.parentNode) bar.parentNode.insertBefore(box, bar.nextSibling);
+    else (hote.querySelector('.container') || hote).appendChild(box);
+  }
+  // ouverte d'office quand il y a quelque chose à faire (un compte détecté, l'extension à installer) ; sinon le dernier choix du
+  // trader (dépliée tant qu'il ne l'a pas repliée : « ça doit être visible dans Mes comptes »)
+  var ouv = R.det || !R.ext ? true : tscOuvert(true);
+  // ne pas redessiner sous les doigts du trader (une liste ouverte, un champ)
+  if (box.contains(document.activeElement) && /SELECT|INPUT/.test((document.activeElement || {}).tagName || '')) return;
+  var html = '<button type="button" class="tsc-tete" aria-expanded="' + ouv + '" aria-controls="tsc-corps" onclick="tscBasculer()">'
+    + '<span class="tsc-tu">' + tscIc() + '</span>'
+    + '<span class="tsc-tt"><b>Synchro Tradovate</b><em><i class="tsc-etat ' + R.etat + '"></i>' + tscEsc(R.t) + '</em></span>'
+    + (R.det ? '<span class="tsc-pt" role="img" aria-label="' + R.det + ' compte' + (R.det > 1 ? 's' : '') + ' détecté' + (R.det > 1 ? 's' : '') + '">' + (R.det > 9 ? '9+' : R.det) + '</span>' : '')
+    + '<i class="tsc-chev" aria-hidden="true">›</i></button>'
+    + '<div class="tsc-corps" id="tsc-corps">' + corps + tscAideHTML(!R.ext) + '</div>';
+  // rien n'a changé : on ne touche à rien (la synchro parle souvent : flux, soldes, positions)
+  var cls = 'tsc' + (ouv ? ' ouvert' : '');
+  if (box._tsc === html && box.className === cls && box.getAttribute('data-phase') === ph) return;
+  box.className = cls; box.setAttribute('data-phase', ph);
+  box.innerHTML = html; box._tsc = html;
+}
+function tscBasculer() {
+  var box = document.getElementById('tsc'); if (!box) return;
+  var o = !box.classList.contains('ouvert');
+  try { localStorage.setItem('jd-tsc-ouv', o ? '1' : '0'); } catch (e) {}
+  box.classList.toggle('ouvert', o);
+  var b = box.querySelector('.tsc-tete'); if (b) b.setAttribute('aria-expanded', String(o));
+}
+
+/* ── Les pastilles des phases : la bascule de Mes comptes et le menu ── */
+function tscPastilles() {
+  var c = { challenge: 0, funded: 0, live: 0, demo: 0 };
+  if (tscOk()) tscDetectes().forEach(function (x) { c[x.phase] = (c[x.phase] || 0) + 1; });
+  var ids = { challenge: 'btn-c', funded: 'btn-f', live: 'btn-l', demo: 'btn-d' };
+  var poser = function (el, n, ph) {
+    if (!el) return;
+    var p = el.querySelector(':scope>.tsc-pt');
+    if (!n) { if (p) p.remove(); return; }
+    if (!p) { p = document.createElement('span'); p.className = 'tsc-pt'; p.setAttribute('role', 'img'); el.appendChild(p); }
+    p.textContent = n > 9 ? '9+' : String(n);
+    var t = n + ' compte' + (n > 1 ? 's' : '') + ' Tradovate détecté' + (n > 1 ? 's' : '') + ' : à relier dans ' + TSC_NOMS[ph];
+    p.setAttribute('aria-label', t); p.setAttribute('data-tip', t);
+  };
+  Object.keys(ids).forEach(function (ph) {
+    poser(document.getElementById(ids[ph]), c[ph], ph);
+    document.querySelectorAll('.nav-item[data-phase="' + ph + '"]').forEach(function (el) { poser(el, c[ph], ph); });
+  });
+  return c;
+}
+
+/* ── « Nouveau compte » : la synchronisation automatique ── */
+function tscWizMaj() {
+  var st = document.querySelector('#size-picker-overlay .wiz-step[data-step="0"]'), box = document.getElementById('wiz-tvx');
+  if (!tscOk() || !st) { if (box) box.remove(); return; }
+  if (typeof wizState === 'undefined' || wizState.reel || wizState.src) { if (box) box.remove(); return; }   // passer en réel, dupliquer : rien
+  if (!box) {
+    box = document.createElement('div'); box.id = 'wiz-tvx'; box.className = 'tsc-wiz'; box.setAttribute('data-lx', 'non'); box.setAttribute('data-casse', 'non');
+    var apres = document.getElementById('wiz-type-hint');
+    if (apres && apres.parentNode === st) st.insertBefore(box, apres.nextSibling); else st.appendChild(box);
+  }
+  if (box.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;
+  var D = tscDetectes(), ext = !!(window.TVX && TVX.ext), n = wizState.n || 1;
+  if (wizState.tvxCle && !D.some(function (x) { return x.cle === wizState.tvxCle; })) wizState.tvxCle = '';
+  var h = '<div class="wiz-label" style="margin-top:20px">Synchronisation automatique</div><div class="tsc-wiz-c">'
+    + '<div class="tsc-wiz-e"><span class="tsc-tu">' + tscIc() + '</span><span><b>Tradovate</b><em><i class="tsc-etat ' + (ext ? 'on' : '') + '"></i>'
+    + (ext ? (D.length ? D.length + ' compte' + (D.length > 1 ? 's' : '') + ' détecté' + (D.length > 1 ? 's' : '') + ', pas encore dans Minotor' : 'Extension active : tes comptes Tradovate apparaîtront ici') : 'Extension non installée : ce compte se remplira à la main, ou par ton relevé') + '</em></span></div>';
+  if (D.length) {
+    h += '<div class="tsc-wiz-l">';
+    D.forEach(function (x) {
+      var dv = typeof tvnDevine === 'function' ? tvnDevine(x.c) : null, f = dv && dv.f && typeof tvnFirme === 'function' ? tvnFirme(dv.f) : null;
+      var sous = (f ? f.nom + (dv.t ? ' ' + Math.round(dv.t / 1000) + 'K' : '') + ' ? · ' : '') + TSC_NOMS[x.phase] + ' · ' + (x.env === 'live' ? 'Tradovate live' : 'Tradovate démo');
+      h += '<div class="tsc-wiz-r"><span><b>' + tscEsc(x.nom) + '</b><em>' + tscEsc(sous) + '</em></span>'
+        + (typeof tvnOuvrir === 'function' ? '<button type="button" class="tsc-b dore" onclick="tscWizCreer(\'' + tscEsc(x.cle) + '\')">Créer et relier</button>' : '') + '</div>';
+    });
+    h += '</div>';
+    if (n === 1) {
+      var opt = function (v, t) { var on = (wizState.tvxCle || '') === v; return '<button type="button" role="radio" aria-checked="' + on + '" class="lk-wiz-o' + (on ? ' on' : '') + '" data-v="' + tscEsc(v) + '" onclick="tscWizRelier(this.dataset.v)"><i aria-hidden="true"></i><span>' + tscEsc(t) + '</span></button>'; };
+      h += '<div class="tsc-wiz-q">Ou relier le compte que tu crées ici à :</div><div class="lk-wiz" role="radiogroup" aria-label="Relier ce compte à Tradovate">'
+        + opt('', 'Ne pas le relier') + D.map(function (x) { return opt(x.cle, x.nom); }).join('') + '</div>';
+    } else h += '<div class="wiz-hint">Pour créer plusieurs comptes d’un coup, relie-les ensuite dans Mes comptes → Synchro Tradovate.</div>';
+  }
+  h += tscAideHTML(!ext) + '</div>';
+  box.innerHTML = h;
+}
+function tscWizRelier(v) { if (typeof wizState === 'undefined') return; wizState.tvxCle = v || ''; tscWizMaj(); }
+function tscWizCreer(cle) {
+  try { if (typeof closeSizePicker === 'function') closeSizePicker(); } catch (e) {}
+  if (typeof tvnOuvrir === 'function') tvnOuvrir(cle);
+}
+
+/* ── Tout, quand quelque chose change (sync.js appelle tscMaj après chaque changement de la synchro) ── */
+function tscMajMaintenant() {
+  TSC.plan = 0;
+  tscPastilles();
+  try { if (typeof currentView === 'undefined' || currentView === 'dashboard') tscRendre(); } catch (e) {}
+  var ov = document.getElementById('size-picker-overlay');
+  if (ov && ov.classList.contains('active')) tscWizMaj();
+}
+// Un seul redessin pour une rafale de messages de la synchro (250 ms au plus) : le direct passe avant.
+function tscMaj() { if (TSC.plan) return; TSC.plan = setTimeout(tscMajMaintenant, 250); }
+window.tscMaj = tscMaj;
+(function () {
+  var env = function (nom, apres) {
+    var o = window[nom]; if (typeof o !== 'function' || o._tsc) return;
+    var f = function () { var r = o.apply(this, arguments); try { apres.apply(this, arguments); } catch (e) {} return r; };
+    f._tsc = 1; window[nom] = f;
+  };
+  // Mes comptes redessiné, une autre phase : la plaque et les pastilles suivent
+  env('renderAccounts', function () { tscPastilles(); tscRendre(); });
+  env('applyPhase', function () { tscPastilles(); tscRendre(); });
+  // « Nouveau compte » : le bloc de la synchro à la première étape
+  env('renderWiz', function () { tscWizMaj(); });
+  // le compte créé, relié au compte Tradovate choisi (un seul compte à la fois)
+  var oC = window.createAccountFromWizard;
+  if (typeof oC === 'function' && !oC._tsc) {
+    window.createAccountFromWizard = function () {
+      var cle = typeof wizState !== 'undefined' && (wizState.n || 1) === 1 ? wizState.tvxCle || '' : '';
+      var d0 = typeof getUserData === 'function' ? getUserData() : null, avant = d0 && d0.accounts ? Object.keys(d0.accounts) : [];
+      var r = oC.apply(this, arguments);
+      if (cle && tscOk()) {
+        var d1 = getUserData(), neufs = d1 && d1.accounts ? Object.keys(d1.accounts).filter(function (k) { return avant.indexOf(k) < 0; }) : [];
+        if (neufs.length === 1 && typeof tvxLierCle === 'function') {
+          Promise.resolve(tvxLierCle(cle, neufs[0])).then(function () {
+            if (typeof toast === 'function') toast('Compte relié à Tradovate', tscEsc(typeof nomDe === 'function' ? nomDe(neufs[0]) : neufs[0]) + ' recevra ses trades tout seul.');
+          }).catch(function () {});
+        }
+      }
+      if (typeof wizState !== 'undefined') wizState.tvxCle = '';
+      return r;
+    };
+    window.createAccountFromWizard._tsc = 1;
+  }
+  setTimeout(tscPastilles, 0);
+})();
 
 /* ═══ Les comptes démo (outils/demo/) ═══
    Demande de l'utilisateur, 18 octobre 2026 : « intégrer les comptes démo pour les personnes qui veulent tracker des
