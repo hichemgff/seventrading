@@ -205,27 +205,8 @@ def laby():
     return ('<svg class="laby" viewBox="%.2f %.2f %.2f %.2f" aria-hidden="true"><use class="laby-murs" href="%slabyrinthe.svg#m"/>'
             '<use class="laby-fil" href="%slabyrinthe.svg#s"/></svg>') % (-LAB_V, -LAB_V, 2 * LAB_V, 2 * LAB_V, BASE, BASE)
 
-# Le mur du Codex (le haut de l'accueil, choisi par l'utilisateur le 8 novembre 2026 parmi quatre propositions) : les cartes du
-# Codex du Minotor Pass — de vraies œuvres antiques du domaine public, en or sur noir (pass-art/, note communaute-pass-art) — en
-# colonnes qui montent et descendent sur un plan incliné, derrière un voile qui garde le titre lisible.
-CODEX = ['minotaure', 'ariane', 'dedale', 'icare', 'minos', 'labyrinthe', 'zeus', 'athena', 'poseidon', 'pegase', 'hermes', 'heracles',
-         'persee', 'meduse', 'apollon', 'artemis', 'achille', 'hector', 'helene', 'jason', 'medee', 'orphee', 'promethee', 'pandore',
-         'phaeton', 'midas', 'cerbere', 'hydre', 'chimere', 'nike', 'eos', 'nyx', 'helios', 'cheval-troie', 'cnossos', 'delphes',
-         'aphrodite', 'ares', 'hera', 'demeter', 'hades', 'hephaistos']
-
-def mur_codex(colonnes=7, par_colonne=6):
-    L = [k for k in CODEX if (RACINE / 'pass-art' / (k + '-p.webp')).exists()]
-    if len(L) < par_colonne: sys.exit('mur du Codex : les œuvres de pass-art/ manquent')
-    h = '<div class="codex-plan">'
-    for c in range(colonnes):
-        cartes = ''.join('<img src="/pass-art/%s-p.webp" alt="" width="240" height="320" decoding="async">' % L[(c * 5 + q) % len(L)]
-                         for q in range(par_colonne))
-        h += '<div class="codex-col" style="--d:%ds"><div class="codex-piste">%s%s</div></div>' % (70 + (c * 13) % 40, cartes, cartes)
-    return h + '</div><div class="codex-voile"></div>'
-
 def gabarits(contenu):
     contenu = contenu.replace('<div class="grille"></div>', laby())
-    contenu = contenu.replace('<div class="mur-codex"></div>', mur_codex())
     contenu = re.sub(r'\{\{(sf|tuile)\s+(\w+)\s*\}\}', lambda m: (sf if m.group(1) == 'sf' else tuile)(m.group(2)), contenu)
     return re.sub(r'\{\{iphone\s+([\w-]+)(?:\s+(gris|argent))?(?:\s+"([^"]*)")?\s*\}\}',
                   lambda m: iphone(m.group(1), m.group(2) or 'gris', m.group(3) or ''), contenu)

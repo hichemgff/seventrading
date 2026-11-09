@@ -318,3 +318,25 @@ Retirés : la galerie « Les points forts », la grille des produits à instrume
 cours, fil Minotor, carte thermique (`mt-biblio.json`) et calendrier de démonstration ; sans cela, le serveur des tests montrait
 « Source indisponible » et le week-end « Marché fermé ». Tests : `vente.mjs` (la visite, ses neuf chapitres, le clic ; les six notes),
 `vente-audit.mjs` (les images tournées ou rognées exprès ignorées).
+
+## Le haut de l'accueil : les écrans de l'appli en 3D et le motion (9 novembre 2026)
+
+Après le mur du Codex (« trop art, pas assez trading ») et un premier jet en WebGL — le taureau du logo extrudé en or au centre d'un
+anneau de bougies, montré en vidéo seulement : « ça fait site IA et amateur » —, la demande : « relaisse-moi le style Apple qu'on avait
+fait ! Mais il faut que ce soient les screens de nos sections de l'app qui soient 3D et animés », puis « rajoute-moi le motion aussi »
+(il avait montré getlayers.ai/templates et prompt-motion.com : la 3D et le mouvement de ces modèles, **avec notre branding**). Écartés :
+le fil d'Ariane (« pas fan »), le Codex en haut de page et dans la Communauté, le taureau en WebGL (code retiré). **L'écran qui se pose
+(`.pose`) est retiré** : la scène le remplace.
+- **Le haut** (`.hero-scene[data-q]`) : le titre centré sur le noir, puis **la scène** (`.scene3d` > `.scene3d-plateau[data-pointeur]`) :
+  le tableau de bord au centre, Mes comptes et Statistiques de part et d'autre, Comptabilité et Mode Trading plus loin (`.e3.g1/.d1/.g2/.d2`,
+  `--x` en vw, `--z`, `--ry`), l'iPhone (Mes comptes) devant à droite ; reflet au sol (`-webkit-box-reflect`). Les écrans **arrivent du
+  fond** à l'ouverture (`.e3-in`, `e3-arrive`, décalés par `--k`), le plateau **suit le pointeur** (`--mx`, `--my`) et **s'ouvre au
+  défilement** (`--q` : le centre avance, les côtés reculent et s'effacent). Au téléphone : le centre, deux côtés, l'iPhone.
+- **Le motion** (`.demo[data-demo]`, sur l'écran central) : un curseur va cliquer dans le menu de l'appli (Challenges, Statistiques,
+  Comptabilité, Mode Trading, puis la croix), une onde marque le clic, l'écran change (fondu et léger recul) ; deux notifications
+  façon macOS arrivent (`.fil-notifs`, `data-max="2"`). Les points du menu sont en % de la capture (6,6 % ; 25,6 / 65 / 86,8 / 51,4 %) :
+  **à revoir si les captures changent de mise en page**. Le curseur ne bouge que si la scène est à l'écran et l'onglet visible.
+- **La 3D ailleurs** : la visite bascule l'écran qui part (`.sort`) et celui qui arrive, et sa fenêtre s'incline au fil des chapitres
+  (`--vp`) ; la fenêtre du Mode Trading se relève comme posée sur un bureau ; le Minotor Pass en fenêtre inclinée (`.fenetre-3d`,
+  `commu-pass.webp`) ; l'iPhone de la Communauté pivote (`--p`).
+- Tests : `vente.mjs` (six écrans en 3D, `--q` de 0 à 1) ; l'audit ignore `.scene3d`.

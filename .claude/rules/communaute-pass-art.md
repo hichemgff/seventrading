@@ -16,7 +16,8 @@ confettis, ni son, ni « or liquide », ni le design « tout trading » (retiré
 
 - **Les œuvres** : de vraies œuvres antiques, **seulement du domaine public** — le Metropolitan Museum (API, `isPublicDomain`, Open
   Access CC0) et Wikimedia Commons (**seulement « Public domain » ou « CC0 »**, vérifié à la source par le script ; photos de Jastrow,
-  Bibi Saint-Pol, Daderot, le Getty et le Walters en Open Content). **Une œuvre ne va qu'à la carte que le musée identifie vraiment**
+  Bibi Saint-Pol, Daderot, le Getty et le Walters en Open Content) ; depuis le 9 novembre 2026 (les grands événements), la Library
+  of Congress (`source: "loc"`, `lccn`) et la NASA (`source: "nasa"`, voir « Les grands événements des marchés »). **Une œuvre ne va qu'à la carte que le musée identifie vraiment**
   (son titre, ses étiquettes — `tags` du Met —, l'inscription du vase) ; sans œuvre sûre, rien de faux : la médaille guillochée.
 - **Le traitement** (`outils/communaute/pass-art.py`) : un **duotone or sur noir** (le noir d'onyx `#060504`, le bronze, l'or, le
   champagne `#FFF3D4` ; `STOPS`), la lumière de l'œuvre étalée entre ses percentiles, une « clarté » (contraste local) et une netteté
@@ -69,7 +70,7 @@ confettis, ni son, ni « or liquide », ni le design « tout trading » (retiré
   la source, la licence, le lien, l'auteur de la photo pour Commons, les cartes illustrées, les fichiers) ; dans la page, le registre
   court `PSA_R` (entre `/*PSA-REGISTRE*/`, écrit par le script : `[fichier, titre, date, musée court, focale x, focale y]`, « L:<carte> »
   ou « L:S:<saison> » pour une bannière). Le choix est dans `outils/communaute/pass-art-oeuvres.json` (une ligne par image : `source`
-  met | commons, `oid` et `k` — l'image principale ou une des autres — ou `fichier`, `crop` [x0, y0, x1, y1] en fractions ou
+  met | commons | loc (9 novembre 2026), `oid` et `k` — l'image principale ou une des autres — ou `fichier`, `crop` [x0, y0, x1, y1] en fractions ou
   `"auto"`, `fond`, `vig`, `lo`/`hi`/`gamma`/`clarte`, `fx`/`fy` — le point gardé en vue d'une vignette ronde —, `format`, `cartes`,
   `titre` en français, `date_fr`). **Refaire** : `python3 -I outils/communaute/pass-art.py` (ce qui manque ; `--tout` ; des noms),
   puis `python3 -I outils/comparateur/injecte.py`. Les originaux restent en cache hors du dépôt (`~/.cache/minotor-pass-art` ou
@@ -83,7 +84,8 @@ confettis, ni son, ni « or liquide », ni le design « tout trading » (retiré
 - **Les crédits** : la fiche d'une carte dit son œuvre en une ligne discrète (`.psa-cr` : « Œuvre : Tétradrachme d'argent d'Alexandre
   le Grand : Zeus trônant…, 315–308 av. J.-C. · The Met ») ; **Mon profil → Mes données → Crédits** a sa ligne (`.psa-pf-cr`,
   `psaCreditsPoser` après `profilRendre` : « Les œuvres des cartes du Minotor Pass viennent des collections en accès libre du
-  Metropolitan Museum of Art (Open Access, CC0) et de Wikimedia Commons (domaine public)… »), sous celle de Lightweight Charts.
+  Metropolitan Museum of Art (Open Access, CC0), de Wikimedia Commons (domaine public ou CC0), de la Library of Congress (sans
+  restriction connue) et de la NASA (domaine public)… »), sous celle de Lightweight Charts.
 
 ## Les cadres selon la rareté (`psaCadre`, `psaAnneau`, en SVG : nets à toutes les tailles)
 
@@ -151,9 +153,9 @@ Buttonwood).
 | Créatures | 30 / 37 | les seize du matin ; le sanglier d'Érymanthe, le taureau de Crète, Ladon, le dragon de Colchide (Turner), Python, les juments de Diomède, la biche de Cérynie, le sanglier de Calydon, les oiseaux du Stymphale ; **8 novembre (estampes)** : Scylla et Argos (Tempesta), Chiron (Tardieu), les Érinyes (Bonasone), le Phénix (Callot) |
 | Lieux | 20 / 32 | Delphes (un trépied) ; le Labyrinthe (la pièce de Cnossos, l'emblème), Cnossos (une labrys), Éleusis, Épidaure, le Styx et les Enfers (Patinir), les Hespérides, et des vues anciennes qui nomment le lieu (l'Acropole, Mycènes, les Colonnes d'Héraclès — Gibraltar —, l'Olympe, la mer Égée, l'Atlantide de Kircher) ; **8 novembre (estampes)** : Troie (Bonasone, le cheval qui entre), Thèbes (le Maître de Cadmus), le Parnasse (Marcantonio), l'île d'Éa (Tempesta, Circé), Ogygie (Duclos, l'île de Calypso), les Champs Élysées (Küsel, un décor de théâtre) |
 | Objets | 15 / 29 | la foudre, le caducée ; la Toison d'or (Phrixos sur le bélier, l'emblème), un casque corinthien pour celui d'Hadès, la lyre (Apollon), la corne d'abondance, le trident, une bague grecque pour l'anneau de Gygès, la pomme (le Jugement de Pâris), le cheval de Troie (pithos de Mykonos), les ailes de Dédale, l'outre d'Éole — chacun légendé tel qu'il est ; **8 novembre (estampes)** : la jarre de Pandore (Bonasone, marquée SPES), les pommes d'or (Diana Scultori, l'Hercule du Speculum), le Palladion (Perret, dans la main de Diomède) |
-| Légendes du trading | 7 / 53 | Livermore ; J. P. Morgan, Hetty Green, Keynes, Graham, Volcker, Muriel Siebert (de vraies photos du domaine public) ; **jamais une personne vivante** |
-| Grands événements | 15 / 108 | la VOC, la tulipomanie, les mers du Sud, le Jeudi noir ; Law (1720), le vendredi noir de l'or (1869), les paniques de 1873 et 1907, le Mardi noir, le CBOT, le premier Wall Street Journal, la Fed (1913), Bretton Woods, le choc pétrolier (1973) ; l'accord de Buttonwood (1792, l'acte manuscrit, 8 novembre 2026) ; le Black Monday reste en médaille (le test le veut) |
-| Mèmes, films, livres | 0 | des médailles, voulu (jamais une affiche ni une couverture) |
+| Légendes du trading | 53 / 53 | Livermore ; J. P. Morgan, Hetty Green, Keynes, Graham, Volcker, Muriel Siebert (de vraies photos du domaine public) ; **jamais une personne vivante** ; **9 novembre 2026, 38 de plus** : le lieu, l'objet ou l'époque de leur légende, légendés tels qu'ils sont (note `communaute-pass-art-2`) ; **le soir, les 8 dernières** (les indicateurs en instruments qui mesurent ou en graphiques anciens, Janus pour Kahneman, le sablier pour Munger, Pascal pour Black-Scholes-Merton, le siège du CME pour Melamed : « Les dernières cartes du trading ») : plus aucune médaille |
+| Grands événements | 108 / 108 | les quinze d'avant (la VOC, la tulipomanie, les mers du Sud, Law, Buttonwood, le CBOT, le vendredi noir de l'or, les paniques de 1873 et 1907, le premier Wall Street Journal, la Fed, les jeudi et mardi noirs, Bretton Woods, le choc pétrolier) ; **78 de plus le 9 novembre 2026** (voir « Les grands événements des marchés ») ; **le soir, les 15 dernières** (« Les dernières cartes du trading », note `communaute-pass-art-2`) : plus aucune médaille |
+| Mèmes, films, livres | 64 / 64 | **9 novembre 2026** (l'utilisateur : « des visuels pour les cartes trading et culture ») : jamais une affiche, une couverture, une image de film ni l'image d'un mème — une scène du domaine public qui raconte la carte, légendée telle qu'elle est (voir « La culture illustrée ») |
 
 **La troisième vague, des estampes (8 novembre 2026)** — l'utilisateur a validé des œuvres non antiques pour les cartes
 mythologiques sans œuvre antique sûre (« Fais tout ») : **35 cartes de plus** (139 → 174 au compte de `passart.mjs` ; un autre chantier
@@ -198,12 +200,18 @@ Deucalion, Hippolyte, Télémaque ; Pandore n'a que du CC BY-SA, refusé), douze
 les Harpies, Charybde, Scylla, Chiron, Talos, Argos, les Grées, le Phénix, les Érinyes), dix-sept objets, dix-huit lieux, les légendes
 vivantes ou sans photo libre (Dow et Bachelier : trop petites), et la plupart des événements (récents, ou sans image libre).
 
+## Le trading et la culture illustrés (9 novembre 2026)
+
+Les légendes du trading, les grands événements des marchés et la culture (mèmes, films, livres) : note `communaute-pass-art-2`.
+
 ## Le poids
 
 `index.html` : **+55 Ko** (16 661 967 → 16 717 264 octets : `pass-art.js` 33 Ko avec son registre, `pass-art.css` 9 Ko, les matières de
 `pass-3d.js`). Le dépôt : `pass-art/` **4,9 Mo** (5 097 637 octets : 126 images webp et `registre.json`), hors d'`index.html`, chargées
 à l'écran seulement. Le 8 novembre 2026 (les cartes claires et dix cartes de plus) : `index.html` +1,8 Ko (le registre court) ;
-`pass-art/` 19,9 Mo (198 images en deux tailles et `registre.json`, les bannières refaites comprises). Les coffres 3D : note
+`pass-art/` 19,9 Mo (198 images en deux tailles et `registre.json`, les bannières refaites comprises). Les grands événements
+(9 novembre 2026) : 78 images, `pass-art/` +8,2 Mo ; `index.html` +12 Ko (le registre court). La culture (9 novembre
+2026) : `index.html` +9 Ko (le registre court, les crédits) ; `pass-art/` +5,9 Mo (128 fichiers, 176 Ko au plus). Les coffres 3D : note
 `communaute-pass-coffres`.
 
 ## Tests
@@ -213,8 +221,9 @@ couvre chaque image avec une licence libre et son musée (les versions larges de
 leur zone dite, la même dans la page, chacune à sa taille), rien au-delà de 190 Ko, Vercel sert `/pass-art/` ; chaque œuvre de la page
 existe et se charge (ses deux tailles) et illustre une carte qui existe ; un cadre par rareté (six dessins, la grecque dès Héroïque,
 du fer à l'or, les perles et l'émail), sans reflet ni animation ; la saison et sa bannière, le boss en bannière, chaque quête son
-héros, les familles, l'album (le format 3:4, la police gravée, une carte pas encore à toi dans l'ombre), une médaille pour le Jeudi
-noir, la fiche et la ligne de l'œuvre, Échap ; la vitrine (`psArtVitrineHTML`, `vx` publié et relu) ; les crédits de Mon profil ; les
+héros, les familles, l'album (le format 3:4, la police gravée, une carte pas encore à toi dans l'ombre), une médaille pour une carte
+sans œuvre (le Flash Crash, son entrée retirée de `PSA_R` le temps du contrôle puis remise et son éclair revenu — depuis le soir du
+9 novembre 2026, toutes les cartes du trading ont leur œuvre ; avant, le Flash Crash puis le Black Monday sans œuvre), la fiche et la ligne de l'œuvre, Échap ; la vitrine (`psArtVitrineHTML`, `vx` publié et relu) ; les crédits de Mon profil ; les
 coffres 3D (la vitrine dessinée et nette, ses matières — toile et cuir pour Hermès —, les portraits, l'ouverture adoucie — MSAA ou FXAA
 — sans erreur ; depuis le 8 novembre 2026, **chacun des quatre coffres** : ses matières dites — toile monogrammée, cuir, bronze ;
 marbre veiné, argent poli, frise niellée, pièces (le Trésor de Ploutos : son encombrement, mesuré instance par instance, et son toit accroché
