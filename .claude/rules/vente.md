@@ -377,3 +377,32 @@ mettre une bannière dessus pour montrer le potentiel ».
   `--w`, `ResizeObserver`) et l'iframe, à la taille de l'appli, se met à l'échelle. Chaque emplacement reprend ce que faisait son image
   (`.ecran .vif`, `.ip-ecran .vif`, `.diapo .vif`, `.piece .vif`, `.piece-cartes .vif`). Rien ne s'y clique (`pointer-events:none`).
 - **À relancer** quand l'appli change (comme les captures autrefois). Les `img/*.webp` restent pour `og.png` et en repli.
+
+## Repartir sur de bonnes bases : analyse, concurrence et structure (9-10 novembre 2026)
+
+Demande : « analyse notre app en profondeur… la meilleure page de vente possible… la concurrence… une structure pour repartir sur
+de bonnes bases ». Rien n'est construit encore : la prochaine étape proposée est **une maquette grise sur l'aperçu de la branche**
+(les sections dans l'ordre, le vrai texte, sans animation), puis le design et le dédale. Méthode : message → maquette → texte →
+preuves → design → mesure (Vercel Web Analytics, suivi des inscriptions).
+- **Ses choix** :
+  - « ce serait minimiser Minotor de ne pas expliquer et montrer toutes les pages de notre app » : **toutes les pages restent
+    montrées et expliquées**, l'accueil les range en quatre chapitres (Suivre ton parcours : Mes comptes, Objectifs, Comparateur ;
+    Compter ton argent : Comptabilité, Statistiques ; Trader avec méthode : Ma stratégie, Mode Trading, Discipline ; Progresser
+    ensemble : Communauté, Learning), chacune avec sa promesse, son vrai écran en HTML, trois fonctions et le lien vers sa page
+    produit. Les neuf pages produit restent.
+  - 10 novembre 2026 : « je ne veux pas fermer le marché aux non-français, le site sera en anglais avant le lancement » : **le français
+    et l'euro ne sont pas des arguments de positionnement** ; les pages doivent pouvoir passer en anglais (un texte par langue).
+  - Même jour : « la synchro sera faite aussi avant le lancement » : à l'ouverture de la synchro Tradovate à tous, la page la montre
+    (les plateformes juste après le haut, comme les concurrents). **D'ici là, la règle plus haut tient** : rien sur la page en ligne.
+- **La concurrence** (recherche du 9 novembre 2026) : TradeZella (35 à 99 $/mois ; son « PropFirm Sync » fait déjà dépenses,
+  payouts, règles et rentabilité par firme, dépenses lues dans la banque), TradesViz (gratuit, 20 à 30 $ ; règles de 37+ firmes,
+  ni frais ni payouts), TraderSync (30 à 80 $), Edgewonk (197 $/an), Tradervue, Trademetria, FX Replay, Tradesyncer (suivi des
+  dépenses à la main), PropFirmMap (comparateur de 171 firmes et suivi de challenge, gratuit : le plus proche), PropFirmMatch
+  (affiliation, note Trustpilot suspendue). Leurs pages : nombre d'utilisateurs en haut, logos des brokers (l'import), fonctions,
+  avis, FAQ. **Donc ne jamais écrire que Minotor est seul à faire le vrai net.** Ce qui le distingue : tout le parcours de prop
+  firm dans un outil (« remplace cinq outils »), les règles de 76 firmes déjà remplies, le bilan en plusieurs devises, une
+  communauté classée sur des payouts certifiés, le design.
+- **La structure proposée de l'accueil** : le haut (la promesse du vrai net, un seul bouton, le vrai bilan visible sans défiler, le
+  dédale) → bande de confiance (76 firmes, 1 777 offres, tous les marchés) → le problème et un mini-calculateur du vrai net →
+  « Remplace cinq outils » → tout Minotor en quatre chapitres → la saisie du soir (ou la synchro, une fois ouverte) → Où que tu en
+  sois → Pourquoi Minotor → FAQ des objections → appel final. Pas encore validée par l'utilisateur.
