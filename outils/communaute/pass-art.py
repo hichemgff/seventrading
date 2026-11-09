@@ -4,12 +4,16 @@
   python3 -I outils/communaute/pass-art.py            # fabrique ce qui manque
   python3 -I outils/communaute/pass-art.py --tout     # refait toutes les images
   python3 -I outils/communaute/pass-art.py zeus hydre # refait ces cartes seulement
+  python3 -I outils/communaute/pass-art.py --large [cos-b-nuit …]   # les versions larges des bannières seulement (9 novembre 2026)
 
 Lit pass-art-oeuvres.json (le choix : la carte, l'œuvre, son recadrage), vérifie la licence à la source (le Met : isPublicDomain,
-Open Access CC0 ; Wikimedia Commons : « Public domain » ou « CC0 » seulement), télécharge l'image, la recadre et lui donne le
+Open Access CC0 ; Wikimedia Commons : « Public domain » ou « CC0 » seulement ; la Library of Congress, `source: "loc"` et son
+numéro (`loc`, ou `lccn` par les « Prints & Photographs ») : « No known restrictions », le domaine public, ou la division des cartes et
+sa phrase « free to use and reuse » ; la NASA : une œuvre du gouvernement des États-Unis), télécharge l'image, la recadre et lui donne le
 traitement de Minotor — l'or sur le noir (un duotone : le noir, le bronze, l'or, le champagne), le fond du musée effacé —, puis
 écrit à la racine du dépôt :
   pass-art/<nom>.webp (la grande : 600 × 800, ou 1200 × 675 pour une bannière) et pass-art/<nom>-p.webp (la petite : 240 × 320, ou 600 × 338) ;
+  pour une bannière qui a `l`, sa version large (l'en-tête d'un profil) : pass-art/<nom>-l.webp (2640 × 440) et <nom>-l-p.webp (1320 × 220) ;
   pass-art/registre.json : le registre des sources (musée, numéro, titre, date, licence, lien), une entrée par image ;
 et réécrit le registre court de outils/communaute/pass-art.js (entre /*PSA-REGISTRE*/ et /*/PSA-REGISTRE*/).
 Les originaux restent en cache hors du dépôt (~/.cache/minotor-pass-art, ou PASS_ART_CACHE). Puis : python3 -I outils/comparateur/injecte.py.
@@ -102,6 +106,128 @@ def commons(fichier):
         elif w > 500: repli = vig(500)
     return {'url': url, 'repli': repli, 'orig': ii['url'], 'page': ii.get('descriptionurl'), 'licence': lic,
             'auteur': re.sub('<[^>]+>', '', (m.get('Artist') or {}).get('value', '')).strip()[:200]}
+
+def loc(num, tif=False):
+    """La Library of Congress (loc.gov, 9 novembre 2026) : la notice d'un numéro (LCCN) ; seulement « No known restrictions on
+    publication » ou le domaine public lus dans la notice. L'image : la plus grande de service (1 024 px), ou l'original (TIFF) quand
+    l'entrée le demande (`tif`) — un recadrage serré."""
+    f = os.path.join(CACHE, 'loc-%s.json' % num)
+    if not os.path.exists(f):
+        b = get('https://www.loc.gov/item/%s/?fo=json' % num); open(f, 'wb').write(b)
+    d = json.load(open(f)); it = d['item']
+    ra = it.get('rights_advisory') or ''
+    ra = ' '.join(ra) if isinstance(ra, list) else ra
+    # la division des cartes (Geography and Map Division) n'écrit pas d'avis sur la notice : « free to use and reuse unless a Rights
+    # Advisory statement is present » — sans avis, sa phrase vaut
+    dr = re.sub('<[^>]+>', '', ' '.join(it.get('rights') or []) if isinstance(it.get('rights'), list) else str(it.get('rights') or ''))
+    if not ra and re.search(r'free to use and reuse unless a Rights Advisory', dr):
+        ra = 'Free to use and reuse (Geography and Map Division)'
+    if not re.search(r'no known restrictions|public domain|free to use and reuse', ra, re.I):
+        raise SystemExit('Library of Congress %s : « %s » (seulement « No known restrictions » ou le domaine public)' % (num, ra[:80]))
+    imgs = []
+    for r in d.get('resources', [])[:1]:
+        for x in (r.get('files') or [[]])[0]:
+            if (x.get('mimetype') or '').startswith('image/'): imgs.append(x)
+    jpg = max((x for x in imgs if x['url'].endswith('.jpg')), key=lambda x: x.get('width') or 0)
+    url = jpg['url']
+    if tif:
+        t = [x['url'] for x in imgs if x['url'].endswith('.tif')]
+        if t: url = t[-1] if tif == 'a' else t[0]
+    titre = it.get('title') or ''
+    titre = titre[0] if isinstance(titre, list) else titre
+    rep = it.get('reproduction_number') or ''
+    rep = rep[0] if isinstance(rep, list) else rep
+    return {'url': url, 'page': 'https://www.loc.gov/item/%s/' % num, 'titre': titre, 'date': it.get('date') or '',
+            'numero': 'LCCN %s' % num + (' · ' + rep.split(' (')[0] if rep else ''),
+            'licence': 'Public domain (Library of Congress : « %s »)' % ra.split(' See ')[0].strip().rstrip('.'),
+            'auteur': ', '.join(it.get('contributor_names') or it.get('creators') or [])[:200] if isinstance(it.get('contributor_names') or [], list) else ''}
+
+# La Library of Congress (9 novembre 2026, les grands événements des marchés) : la notice (l'API des « Prints & Photographs »,
+# /pictures/item/<numéro>/?fo=json, plus sûre que /item/ qui tombe souvent) ; seulement ce qu'elle dit libre — « No known restrictions
+# on publication » (Detroit Publishing, Bain, Harris & Ewing, Highsmith, Gottscho-Schleisner…), « No known copyright restriction »
+# (le New York World-Telegram), le domaine public ; l'image : sa grande version (1 024 px, `large`), `k` = la ressource.
+def loc_pp(lccn):
+    f = os.path.join(CACHE, 'loc-%s.json' % lccn)
+    if not os.path.exists(f):
+        try: b = get('https://www.loc.gov/pictures/item/%s/?fo=json' % lccn)
+        except Exception as x:
+            if '404' not in str(x): raise
+            b = get('https://www.loc.gov/item/%s/?fo=json' % lccn)   # une notice que l'ancienne API ne connaît pas
+        open(f, 'wb').write(b)
+    d = json.load(open(f)); it = d['item']
+    droits = it.get('rights_information') or it.get('rights_advisory') or ''
+    if isinstance(droits, list): droits = ' '.join(droits)
+    droits = re.sub(r'\s+', ' ', droits).strip()
+    if not re.match(r'(no known (copyright )?restrictions?\b|public domain)', droits, re.I):
+        raise SystemExit('LoC %s : droits « %s » refusés (seulement « No known restrictions » ou le domaine public)' % (lccn, droits[:80]))
+    return d, droits
+
+def loc_image(d, k=0):
+    # la grande version (1 024 px) : `large` dans la notice des « Prints & Photographs », sinon le plus grand JPEG des fichiers
+    # (la notice revient parfois sous la forme de /item/)
+    r = d['resources'][k]
+    if r.get('large') and 'notdig' not in r['large']: return r['large']
+    js = [f for g in r.get('files') or [] for f in (g if isinstance(g, list) else [g]) if f.get('mimetype') == 'image/jpeg' and (f.get('width') or 0) <= 2000]
+    if not js: raise ValueError('LoC : aucune image JPEG (pas numérisée)')
+    return max(js, key=lambda f: f.get('width') or 0)['url']
+
+# La NASA (images-api.nasa.gov) : une œuvre du gouvernement des États-Unis, sans droit d'auteur — sauf ce qu'un partenaire signe
+# (l'ESA, la JAXA, une agence de presse) : refusé.
+def nasa(nid):
+    f = os.path.join(CACHE, 'nasa-%s.json' % re.sub(r'[^\w.-]', '_', nid))
+    if not os.path.exists(f):
+        m = json.loads(get('https://images-api.nasa.gov/search?' + urllib.parse.urlencode({'nasa_id': nid})))['collection']['items'][0]['data'][0]
+        a = [x['href'] for x in json.loads(get('https://images-api.nasa.gov/asset/' + urllib.parse.quote(nid)))['collection']['items']]
+        open(f, 'w').write(json.dumps({'m': m, 'a': a}))
+    d = json.load(open(f)); m = d['m']
+    qui = ' '.join(str(m.get(k, '')) for k in ('photographer', 'secondary_creator', 'description', 'title'))
+    if re.search(r'\bESA\b|JAXA|Roscosmos|CSA|©|copyright|Getty|Reuters|AP Photo', qui, re.I):
+        raise SystemExit('NASA %s : un partenaire ou des droits sont nommés (%s)' % (nid, qui[:80]))
+    url = next((h for h in d['a'] if '~large.' in h), None) or next((h for h in d['a'] if '~orig.' in h), d['a'][0])
+    return m, url.replace('http://', 'https://')
+
+# La Library of Congress et la NASA (9 novembre 2026, les cartes de la culture : une scène du domaine public qui raconte un mème,
+# un film ou un livre ; trois chantiers à la fois, ne pas marteler Commons). La LoC : seulement « No known restrictions » ou le
+# domaine public lus sur la notice ; le TIFF maître s'il reste raisonnable (60 Mo au plus), sinon la plus grande image servie (`v.jpg`), sinon `r.jpg`.
+# La NASA : une œuvre du gouvernement des États-Unis (domaine public), la plus grande des images de l'asset (`~large`, `~orig`).
+def loc_c(pk):
+    f = os.path.join(CACHE, 'loc-%s.json' % pk)
+    if not os.path.exists(f):
+        b = get('https://www.loc.gov/pictures/item/%s/?fo=json' % pk); open(f, 'wb').write(b)
+    d = json.load(open(f)); it = d['item']
+    droits = ' '.join(str(it.get(k) or '') for k in ('rights_information', 'rights_advisory')).strip()
+    if not re.search(r'no known restrictions|public domain', droits, re.I):
+        raise SystemExit('LoC %s : droits « %s » refusés (seulement « No known restrictions » ou le domaine public)' % (pk, droits[:120]))
+    r = (d.get('resources') or [{}])[0]
+    if 'files' in r:   # la notice au format récent de loc.gov : des listes de fichiers {mimetype, size, width, url}
+        fs = [x for g in r['files'] for x in g]
+        tif = [x for x in fs if x.get('mimetype') == 'image/tiff' and 0 < (x.get('size') or 0) <= 60e6]
+        jpg = sorted([x for x in fs if x.get('mimetype') == 'image/jpeg'], key=lambda x: -(x.get('width') or 0))
+        cand = [x['url'] for x in tif + jpg]
+    else:
+        cand = [r.get('larger') if str(r.get('larger', '')).endswith('.tif') and 0 < (r.get('larger_s') or 0) <= 60e6 else None,
+                r.get('large') if str(r.get('large', '')).endswith('.jpg') and (r.get('large_s') or 0) > 0 else None, r.get('medium'), r.get('small')]
+    url = next((u for u in cand if u), None)
+    if not url: raise SystemExit('LoC %s : aucune image' % pk)
+    lien = it.get('link') or 'https://www.loc.gov/pictures/item/%s/' % pk
+    if lien.startswith('//'): lien = 'https:' + lien
+    return {'url': url, 'titre': it.get('title'), 'date': it.get('created_published_date'),
+            'numero': (it.get('reproduction_number') or it.get('call_number') or '').strip().split('\n')[0].strip(), 'lien': lien, 'droits': droits}
+
+
+def nasa_c(nid):
+    f = os.path.join(CACHE, 'nasa-%s.json' % hashlib.sha1(nid.encode()).hexdigest()[:16])
+    if not os.path.exists(f):
+        b1 = get('https://images-api.nasa.gov/search?' + urllib.parse.urlencode({'nasa_id': nid}))
+        b2 = get('https://images-api.nasa.gov/asset/' + urllib.parse.quote(nid))
+        open(f, 'w').write(json.dumps({'s': json.loads(b1), 'a': json.loads(b2)}))
+    d = json.load(open(f)); m = d['s']['collection']['items'][0]['data'][0]
+    hs = [x['href'].replace('http://', 'https://') for x in d['a']['collection']['items']]
+    url = next((h for suf in ('~large.jpg', '~orig.jpg', '~medium.jpg') for h in hs if h.endswith(suf)), None)
+    if not url: raise SystemExit('NASA %s : aucune image' % nid)
+    return {'url': url, 'titre': m.get('title'), 'date': (m.get('date_created') or '')[:10], 'centre': m.get('center'),
+            'lien': 'https://images.nasa.gov/details/' + urllib.parse.quote(nid)}
+
 
 def date_fr(d):
     """La date du musée en français (« ca. 460 BCE » → « vers 460 av. J.-C. ») ; une entrée peut donner la sienne (date_fr)."""
@@ -312,11 +438,14 @@ def lut_ban():
 LUT_BAN = lut_ban()
 
 
-def flou(L, r):
-    """Un flou presque gaussien d'une luminance en flottants (trois passes de boîte, en sommes cumulées ; r : l'écart type)."""
-    k = max(1, int(round(np.sqrt(12 * r * r / 3 + 1))) // 2)   # le demi-côté de la boîte pour trois passes
+def flou(L, r, ry=None):
+    """Un flou presque gaussien d'une luminance en flottants (trois passes de boîte, en sommes cumulées ; r : l'écart type ;
+    ry : un autre écart type en hauteur — la version large étire sa scène en largeur, elle garde ses lignes d'horizon)."""
+    demi = lambda s: max(1, int(round(np.sqrt(12 * s * s / 3 + 1))) // 2)   # le demi-côté de la boîte pour trois passes
+    kx = demi(r); ky = kx if ry is None else demi(ry)
 
     def boite(z, ax):
+        k = ky if ax == 0 else kx
         p = np.pad(z, [((k + 1, k) if a == ax else (0, 0)) for a in range(2)], mode='edge')
         c = np.cumsum(p, axis=ax, dtype=np.float64)
         n = 2 * k + 1
@@ -327,11 +456,15 @@ def flou(L, r):
     return z
 
 
-def traiter_banniere(src, e, nom, tailles):
+def ban_ouvrir(src, e):
     im = Image.open(src); im = ImageOps.exif_transpose(im).convert('RGB')
     if e.get('rot'): im = im.rotate(-e['rot'], resample=Image.BICUBIC, expand=False)
+    return im
+
+
+def ban_boite(im, e, ratio):
+    """La boîte de la scène dans l'original (en pixels, flottants) : le recadrage `crop` rétréci au format, puis la marge de sûreté."""
     W0, H0 = im.size
-    TW, TH = tailles[0]; ratio = TW / TH
     x0, y0, x1, y1 = e.get('crop', [0, 0, 1, 1])
     bx0, by0, bx1, by1 = x0 * W0, y0 * H0, x1 * W0, y1 * H0
     bw, bh = bx1 - bx0, by1 - by0
@@ -342,11 +475,115 @@ def traiter_banniere(src, e, nom, tailles):
         nh = bw / ratio; by0 = by0 + (bh - nh) * ay; bh = nh
     # une marge de sûreté rentrée (1,5 % de chaque côté, au même format) : jamais le liseré d'un cadre, d'une toile ou d'une plaque
     rg = e.get('rogne', 0.015); bx0 += bw * rg; by0 += bh * rg; bw *= 1 - 2 * rg; bh *= 1 - 2 * rg
+    return bx0, by0, bw, bh
+
+
+def traiter_banniere(src, e, nom, tailles):
+    im = ban_ouvrir(src, e)
+    TW, TH = tailles[0]; ratio = TW / TH
+    bx0, by0, bw, bh = ban_boite(im, e, ratio)
     box = (int(round(bx0)), int(round(by0)), int(round(bx0 + bw)), int(round(by0 + bh)))
     c = im.crop(box)
     # le travail à 1,5 fois la grande taille (au plus la définition de l'original) : la netteté, puis une réduction propre
     WW = min(c.width, int(TW * 1.5)); HH = int(round(WW / ratio))
     c = c.resize((WW, HH), Image.LANCZOS)
+    col = ban_couleurs(c, e)
+    img = Image.fromarray(np.clip(col, 0, 255).astype(np.uint8))
+    fichiers = []
+    for i, (tw, th) in enumerate(tailles):
+        f = os.path.join(SORTIE, nom + ('' if i == 0 else '-p') + '.webp')
+        r1 = img.resize((tw, th), Image.LANCZOS)
+        # une gravure très fouillée (un trait par pixel) : adoucie d'un rien pour tenir sous la limite de poids
+        if i == 0 and e.get('doux'): r1 = r1.filter(ImageFilter.GaussianBlur(e['doux']))
+        # la qualité la plus haute qui tient sous la cible (la grande : 180 Ko au plus, sous la limite de 190 Ko du dépôt)
+        ban_ecrire(r1, e, f, 11 + i, e.get('q', 72) if i == 0 else e.get('qp', 74), e.get('cible', 180000) if i == 0 else 70000)
+        fichiers.append(os.path.relpath(f, RACINE))
+    return fichiers
+
+
+# ── La version large des bannières (9 novembre 2026) : la bande de l'en-tête d'un profil de la Communauté ──
+# Une bande très basse (de 3:1 au téléphone à 7:1 et plus sur un grand écran) : la scène 16:9 y était rognée en haut et en bas,
+# le sujet coupé. La version large pose LA ZONE DU SUJET (`l.zone` : une boîte de l'original, dans l'œuvre — jamais le bord du
+# papier, de la plaque ni du cadre — ; d'office la scène 16:9 entière) sur toute la hauteur d'une bande de 6:1, au milieu, et
+# prolonge ses deux côtés dans la même gravure : un fond tiré de la scène elle-même (reprise au-delà de ses bords, puis très
+# floutée — le reflet ne se voit plus — et assombrie), sur lequel la zone se pose en fondu, et qui s'éteint jusqu'au noir d'onyx
+# aux deux bouts — ni couture ni bande nette. La page la pose sur toute la hauteur de la bande (`auto 100%`) : la zone se voit
+# en entier à toutes les largeurs ; au-delà de 6:1, l'onyx de la page continue celui des bouts.
+LARGE = [(2640, 440), (1320, 220)]   # la grande : la double densité et le téléphone ; la petite : la simple densité (214 px de haut)
+
+
+def traiter_large(src, e, nom, tailles=LARGE):
+    L = e.get('l') or {}
+    im = ban_ouvrir(src, e)
+    W0, H0 = im.size
+    if L.get('zone'):   # la zone du sujet, en fractions de l'original (dans l'œuvre : jamais le bord du papier ni du cadre)
+        x0, y0, x1, y1 = L['zone']; bx0, by0, bw, bh = x0 * W0, y0 * H0, (x1 - x0) * W0, (y1 - y0) * H0
+    else:
+        bx0, by0, bw, bh = ban_boite(im, e, 1200 / 675)
+    TW, TH = tailles[0]
+    HH = int(round(TH * 1.5)); WC = int(round(HH * TW / TH)); WZ = int(round(HH * bw / bh))
+    if WZ > WC - 40: raise SystemExit('%s : la zone de la version large est plus large que la bande' % nom)
+    c = im.crop((int(round(bx0)), int(round(by0)), int(round(bx0 + bw)), int(round(by0 + bh)))).resize((WZ, HH), Image.LANCZOS)
+    # le même traitement que la 16:9 (sa clarté rapportée à la hauteur) ; les bords de la zone presque pas assombris : c'est
+    # l'extension qui s'éteint
+    e2 = dict(e); e2.update({'vig': L.get('vig', 0.1), 'bas': L.get('bas', 0.0), 'fx': L.get('fx', 50), 'fy': L.get('fy', 50)})
+    for k2 in ('gamma', 'noir', 'clarte', 'lo', 'hi', 's'):
+        if k2 in L: e2[k2] = L[k2]
+    col = ban_couleurs(c, e2, rayon_h=16 / 9)
+    # l'extension, dans la lumière de la gravure (sa valeur sur le dégradé STOPS_BAN, retrouvée couleur par couleur : assombrie, elle
+    # reste de l'or — jamais un beige gris) : la scène reprise au-delà de ses bords (une continuité de tons : le ciel en haut, le sol
+    # en bas)…
+    pg = (WC - WZ) // 2; pd = WC - WZ - pg
+    xx = np.arange(WC, dtype=np.float32)
+    d = np.maximum(np.maximum(pg - xx, xx - (pg + WZ - 1)), 0)
+    lum = LUT_BAN @ np.array([0.30, 0.59, 0.11], np.float32)   # croissante d'un bout à l'autre du dégradé
+    V = np.interp(col @ np.array([0.30, 0.59, 0.11], np.float32), lum, np.linspace(0, 1, 256)).astype(np.float32)
+    fond = np.pad(V, ((0, 0), (pg, pd)), mode='symmetric')
+    D = np.where(xx < pg, pg, pd).astype(np.float32)
+    u = np.clip(d / np.maximum(D, 1), 0, 1)
+    # … très floutée : deux flous, l'un près de la zone (la scène s'y prolonge sans qu'aucune forme ne s'y répète), l'autre bien
+    # plus fort au loin (une lumière, plus une image) ; assombrie, elle s'éteint jusqu'à l'onyx aux deux bouts
+    vf = L.get('vfac', 0.7); s1 = L.get('flou1', 60); sf = L.get('flou', 200)
+    t = np.clip(u / L.get('loin', 0.35), 0, 1); t = (t * t * (3 - 2 * t))[None, :]
+    fond = flou(fond, s1, s1 * vf) * (1 - t) + flou(fond, sf, sf * vf) * t
+    fond = fond * (L.get('fond', 0.85) * (1 - u) ** L.get('fondu', 1.6))[None, :]
+    out = np.stack([np.interp(fond, np.linspace(0, 1, 256), LUT_BAN[:, ch]) for ch in range(3)], axis=-1).astype(np.float32)
+    # la zone en fondu sur son fond (`plume` : la part de sa largeur, de chaque côté, qui passe du fond à la scène)
+    pl = max(1, int(WZ * L.get('plume', 0.14))); zx = np.arange(WZ, dtype=np.float32)
+    a_ = np.clip(np.minimum(zx + 0.5, WZ - zx - 0.5) / pl, 0, 1); a_ = (a_ * a_ * (3 - 2 * a_))[None, :, None]
+    out[:, pg:pg + WZ] = col * a_ + out[:, pg:pg + WZ] * (1 - a_)
+    img = Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
+    fichiers = []
+    for i, (tw, th) in enumerate(tailles):
+        f1 = os.path.join(SORTIE, nom + ('-l' if i == 0 else '-l-p') + '.webp')
+        r1 = img.resize((tw, th), Image.LANCZOS)
+        if i == 0 and e.get('doux'): r1 = r1.filter(ImageFilter.GaussianBlur(e['doux']))
+        # légères : 150 Ko au plus pour la grande, 50 Ko pour la petite
+        ban_ecrire(r1, e, f1, 21 + i, L.get('q', 72) if i == 0 else L.get('qp', 74), L.get('cible', 150000) if i == 0 else 50000)
+        fichiers.append(os.path.relpath(f1, RACINE))
+    return fichiers, round(WZ / WC, 3)
+
+
+def ban_ecrire(r1, e, f, graine, q, cible):
+    """Le grain d'argent posé à la taille finale, puis le webp de la qualité la plus haute qui tient sous la cible (`q` → 34)."""
+    x = np.asarray(r1, np.float32)
+    # le grain d'argent, à la taille finale (un pixel : pas de marches dans l'or, rien de flou), plus fin dans les noirs
+    g = np.random.default_rng(graine).normal(0, e.get('grain', 0.8), x.shape[:2])[..., None]
+    x = x + g * (0.35 + 0.65 * np.clip(x.mean(axis=2, keepdims=True) / 90.0, 0, 1))
+    im8 = Image.fromarray(np.clip(x, 0, 255).astype(np.uint8))
+    while True:
+        buf = io.BytesIO(); im8.save(buf, 'WEBP', quality=q, method=6)
+        if buf.tell() <= cible or q <= 34: break
+        q -= 3
+    open(f + '.tmp', 'wb').write(buf.getvalue()); os.replace(f + '.tmp', f)   # d'un coup : jamais un fichier à moitié écrit servi
+    return q
+
+
+def ban_couleurs(c, e, rayon_h=None):
+    """Le traitement « bannière » d'une boîte déjà mise à sa taille de travail (une image PIL) : la gravure de luxe, en couleurs
+    flottantes (HH × WW × 3). `rayon_h` : la clarté rapportée à la hauteur (la version large : une boîte d'un autre format garde
+    le même modelé qu'en 16:9)."""
+    WW, HH = c.size
     a = np.asarray(c, dtype=np.float32) / 255.0
     mx = e.get('mix', [0.30, 0.59, 0.11])   # le mélange des couches : un ciel bleu plus sombre, une lumière chaude plus claire…
     L = a[..., 0] * mx[0] + a[..., 1] * mx[1] + a[..., 2] * mx[2]
@@ -355,7 +592,7 @@ def traiter_banniere(src, e, nom, tailles):
     L = np.clip((L - lo) / max(1e-3, hi - lo), 0, 1)
     if e.get('inv'): L = 1 - L   # une gravure au trait : le trait devient l'or, le papier le noir
     # le contraste local (la « clarté ») : la scène se sculpte, les grandes masses gardent leur valeur
-    r = max(6, WW * e.get('rayon', 0.022))
+    r = max(6, (WW if rayon_h is None else HH * rayon_h) * e.get('rayon', 0.022))
     L = np.clip(L + e.get('clarte', 0.55) * (L - flou(L, r)), 0, 1)
     # le détail fin, sans halo
     L = np.clip(L + e.get('nettete', 0.7) * (L - flou(L, 1.1)), 0, 1)
@@ -375,28 +612,7 @@ def traiter_banniere(src, e, nom, tailles):
     if bas:
         d0 = e.get('bas_de', 0.55); u = np.clip((yy / HH - d0) / (1 - d0), 0, 1)
         k = 1 - (1 - k) * (1 - bas * u * u * (3 - 2 * u))
-    col = col * (1 - k)[..., None] + np.array([5, 4, 3], np.float32) * k[..., None]
-    img = Image.fromarray(np.clip(col, 0, 255).astype(np.uint8))
-    fichiers = []
-    for i, (tw, th) in enumerate(tailles):
-        f = os.path.join(SORTIE, nom + ('' if i == 0 else '-p') + '.webp')
-        r1 = img.resize((tw, th), Image.LANCZOS)
-        # une gravure très fouillée (un trait par pixel) : adoucie d'un rien pour tenir sous la limite de poids
-        if i == 0 and e.get('doux'): r1 = r1.filter(ImageFilter.GaussianBlur(e['doux']))
-        x = np.asarray(r1, np.float32)
-        # le grain d'argent, à la taille finale (un pixel : pas de marches dans l'or, rien de flou), plus fin dans les noirs
-        g = np.random.default_rng(11 + i).normal(0, e.get('grain', 0.8), x.shape[:2])[..., None]
-        x = x + g * (0.35 + 0.65 * np.clip(x.mean(axis=2, keepdims=True) / 90.0, 0, 1))
-        im8 = Image.fromarray(np.clip(x, 0, 255).astype(np.uint8))
-        # la qualité la plus haute qui tient sous la cible (la grande : 180 Ko au plus, sous la limite de 190 Ko du dépôt)
-        q = e.get('q', 72) if i == 0 else e.get('qp', 74); cible = e.get('cible', 180000) if i == 0 else 70000
-        while True:
-            buf = io.BytesIO(); im8.save(buf, 'WEBP', quality=q, method=6)
-            if buf.tell() <= cible or q <= 34: break
-            q -= 3
-        open(f + '.tmp', 'wb').write(buf.getvalue()); os.replace(f + '.tmp', f)   # d'un coup : jamais un fichier à moitié écrit servi
-        fichiers.append(os.path.relpath(f, RACINE))
-    return fichiers
+    return col * (1 - k)[..., None] + np.array([5, 4, 3], np.float32) * k[..., None]
 
 
 REG_AVANT = []
@@ -408,6 +624,7 @@ def main():
     except Exception: REG_AVANT = []
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     tout = '--tout' in sys.argv
+    seul_l = '--large' in sys.argv   # les versions larges seulement (les 16:9 ne sont refaites que si elles manquent)
     reg = []; court = {}
     rates = []
     for e in S['oeuvres']:
@@ -430,9 +647,42 @@ def main():
                 info = {'musee': e.get('musee', 'Wikimedia Commons'), 'court': e.get('court', 'Wikimedia Commons'), 'numero': e.get('numero', ''),
                         'titre_source': e['fichier'], 'date_source': e.get('date', ''), 'licence': c['licence'], 'lien': c['page'], 'image': url,
                         'auteur_photo': c['auteur']}
+            elif e['source'] == 'loc':
+                if e.get('loc'):
+                    c = loc(e['loc'], e.get('tif'))
+                    url = c['url']
+                    info = {'musee': e.get('musee', 'Library of Congress, Prints & Photographs Division'), 'court': 'Library of Congress',
+                            'numero': c['numero'], 'titre_source': c['titre'], 'date_source': c['date'], 'licence': c['licence'],
+                            'lien': c['page'], 'image': url, 'auteur_photo': c['auteur']}
+                elif e.get('lccn'):
+                    d, droits = loc_pp(e['lccn']); it = d['item']
+                    url = loc_image(d, e.get('k', 0))
+                    qui = '; '.join(x.get('title', '') for x in it.get('creators') or [])
+                    info = {'musee': 'Library of Congress, Prints & Photographs Division' + (' (%s)' % qui if qui else ''), 'court': 'Library of Congress',
+                            'numero': it.get('reproduction_number') or ('LCCN ' + e['lccn']), 'objet': e['lccn'],
+                            'titre_source': it.get('title'), 'date_source': it.get('date') or it.get('created_published_date') or '',
+                            'licence': 'Public domain — Library of Congress : « %s »' % droits[:160], 'lien': 'https://www.loc.gov/pictures/item/%s/' % e['lccn'],
+                            'image': url, 'auteur_photo': qui[:200]}
+                else:
+                    c = loc_c(e['oid']); url = c['url']
+                    info = {'musee': 'Library of Congress, Prints and Photographs Division', 'court': 'Library of Congress', 'numero': c['numero'] or str(e['oid']),
+                            'objet': str(e['oid']), 'titre_source': c['titre'], 'date_source': c['date'],
+                            'licence': 'Public domain (Library of Congress : « %s »)' % c['droits'].rstrip('.'), 'lien': c['lien'], 'image': url}
+            elif e['source'] == 'nasa':
+                if e.get('nasa'):
+                    m, url = nasa(e['nasa'])
+                    info = {'musee': 'NASA (%s)' % m.get('center', ''), 'court': 'NASA', 'numero': e['nasa'], 'objet': e['nasa'],
+                            'titre_source': m.get('title'), 'date_source': (m.get('date_created') or '')[:10],
+                            'licence': 'Public domain — NASA, œuvre du gouvernement des États-Unis', 'lien': 'https://images.nasa.gov/details/' + urllib.parse.quote(e['nasa']),
+                            'image': url, 'auteur_photo': (m.get('photographer') or m.get('secondary_creator') or 'NASA')[:200]}
+                else:
+                    c = nasa_c(e['oid']); url = c['url']
+                    info = {'musee': 'NASA (%s)' % (c['centre'] or 'images.nasa.gov'), 'court': 'NASA', 'numero': e['oid'], 'objet': e['oid'],
+                            'titre_source': c['titre'], 'date_source': c['date'], 'licence': 'Public domain (NASA, œuvre du gouvernement des États-Unis)',
+                            'lien': c['lien'], 'image': url}
             else:
                 raise SystemExit('source inconnue : %s' % e['source'])
-            if tout or nom in args or not os.path.exists(f0):
+            if ((tout or nom in args) and not seul_l) or not os.path.exists(f0):
                 try:
                     src = cache(url)
                 except Exception:
@@ -445,6 +695,16 @@ def main():
                 # l'image n'est pas refaite : le registre garde la source d'où elle a été tirée (l'original ou sa vignette)
                 prec = {x['id']: x for x in REG_AVANT}.get(nom)
                 if prec and prec.get('image') and prec.get('titre_source') == info.get('titre_source'): info['image'] = prec['image']
+            # la version large d'une bannière (l'en-tête d'un profil) : `l` dans l'entrée ; tirée du même original que la 16:9
+            if fmt == 'banniere' and 'l' in e:
+                fl0 = os.path.join(SORTIE, nom + '-l.webp')
+                prec = {x['id']: x for x in REG_AVANT}.get(nom) or {}
+                if tout or nom in args or (seul_l and not args) or not os.path.exists(fl0) or 'zone_l' not in prec:
+                    fl, bz = traiter_large(cache(info['image']), e, nom)
+                    print('fait', nom, '(large)', ' '.join('%s %d o' % (f, os.path.getsize(os.path.join(RACINE, f))) for f in fl))
+                else:
+                    fl, bz = prec['fichiers_l'], prec['zone_l']
+                info['fichiers_l'] = fl; info['zone_l'] = bz
         except SystemExit:
             raise
         except Exception as err:
@@ -459,8 +719,10 @@ def main():
                      'sujet': e.get('sujet', '')})
         reg.append(info)
         # le registre court de la page : [fichier, titre, date, musée court, focale x, focale y] ; « L:<carte> » pour une bannière
+        # (une bannière qui a sa version large : en 7e, la part de sa largeur qu'y prend la zone du sujet — la page la cale)
         for c in info['cartes']:
-            court[('L:' if wide else '') + c] = [nom, e['titre'], info['date'], info['court'], e.get('fx', 50), e.get('fy', 42)]
+            court[('L:' if wide else '') + c] = [nom, e['titre'], info['date'], info['court'], e.get('fx', 50), e.get('fy', 42)] + (
+                [info['zone_l']] if info.get('fichiers_l') else [])
     if rates: print('ratés (à refaire) :', ' '.join(rates))
     json.dump({'note': 'Les œuvres du Minotor Pass : chaque image, sa source et sa licence (outils/communaute/pass-art.py).',
                'oeuvres': reg}, open(os.path.join(SORTIE, 'registre.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
@@ -469,10 +731,11 @@ def main():
     js2 = re.sub(r'/\*PSA-REGISTRE\*/.*?/\*/PSA-REGISTRE\*/', lambda m: bloc, js, count=1, flags=re.S)
     if js2 == js and bloc not in js: raise SystemExit('pass-art.js : marques du registre introuvables')
     open(JS, 'w', encoding='utf-8').write(js2)
-    garde = {os.path.basename(f) for x in reg for f in x['fichiers']}
+    garde = {os.path.basename(f) for x in reg for f in x['fichiers'] + x.get('fichiers_l', [])}
     for f in os.listdir(SORTIE):
         if f.endswith('.webp') and f not in garde and not rates: os.remove(os.path.join(SORTIE, f)); print('retiré', f)
     tot = sum(os.path.getsize(os.path.join(SORTIE, f)) for f in os.listdir(SORTIE))
     print('ok', len(reg), 'images,', len(court), 'cartes,', tot, 'octets dans pass-art/')
 
-main()
+if __name__ == '__main__':
+    main()

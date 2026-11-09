@@ -17,9 +17,16 @@ const ok=(c,m)=>{console.log((c?'OK   ':'ÉCHEC ')+m);if(!c)process.exitCode=1};
 /* ── 1. Le registre (sans la page) : chaque image a sa source et une licence libre ; aucune image sans entrée ── */
 const REG=JSON.parse(fs.readFileSync(path.join(ART,'registre.json'),'utf8')).oeuvres;
 const fichiers=fs.readdirSync(ART).filter(f=>/\.webp$/.test(f));
-const couverts=new Set();REG.forEach(e=>(e.fichiers||[]).forEach(f=>couverts.add(path.basename(f))));
+const couverts=new Set();REG.forEach(e=>(e.fichiers||[]).concat(e.fichiers_l||[]).forEach(f=>couverts.add(path.basename(f))));   // fichiers_l : la version large d'une bannière
 ok(REG.length>0&&fichiers.every(f=>couverts.has(f)),'le registre couvre chaque image de pass-art/ ('+fichiers.length+' fichiers, '+REG.length+' œuvres)'+(fichiers.filter(f=>!couverts.has(f)).slice(0,3).join(' ')));
 ok(REG.every(e=>(e.fichiers||[]).length===2&&e.fichiers.every(f=>fs.existsSync(path.join(RAC,f)))),'chaque œuvre a ses deux tailles sur le disque');
+// la version large d'une bannière du Pass (l'en-tête d'un profil, 9 novembre 2026) : ses deux fichiers (-l, -l-p), légers (150 et 50 Ko au
+// plus), la part de la zone du sujet dite (zone_l) ; chaque bannière qui a son œuvre en a une
+const larges=REG.filter(e=>e.fichiers_l), banOeuvres=REG.filter(e=>/^cos-b-/.test(e.id));
+const lKo=larges.filter(e=>!(e.fichiers_l.length===2&&/-l\.webp$/.test(e.fichiers_l[0])&&/-l-p\.webp$/.test(e.fichiers_l[1])&&e.fichiers_l.every(f=>fs.existsSync(path.join(RAC,f)))
+  &&fs.statSync(path.join(RAC,e.fichiers_l[0])).size<=150000&&fs.statSync(path.join(RAC,e.fichiers_l[1])).size<=50000&&e.zone_l>0.15&&e.zone_l<0.6)).map(e=>e.id);
+const lPoids=larges.reduce((t,e)=>t+e.fichiers_l.reduce((u,f)=>u+fs.statSync(path.join(RAC,f)).size,0),0);
+ok(banOeuvres.length>0&&larges.length===banOeuvres.length&&!lKo.length,'chaque bannière a sa version large ('+larges.length+' sur '+banOeuvres.length+', '+Math.round(lPoids/1024)+' Ko en tout), légère, sa zone dite'+(lKo.length?' — '+lKo.join(' '):''));
 const libre=l=>/^(CC0|Public domain)/i.test(l||'');
 ok(REG.every(e=>libre(e.licence)),'chaque licence est libre (CC0 ou domaine public)'+(REG.filter(e=>!libre(e.licence)).map(e=>' '+e.id+' : '+e.licence).join('')));
 ok(REG.every(e=>e.musee&&e.titre&&e.titre_source&&e.lien&&/^https:\/\//.test(e.lien)&&(e.court!=='The Met'||(e.numero&&e.objet))),'chaque entrée dit son musée, son titre, sa source et son lien (le numéro d’objet du Met)');
@@ -37,7 +44,7 @@ const reqArt=[];p.on('response',r=>{if(/\/pass-art\//.test(r.url()))reqArt.push(
 await empireGros(p);await communaute(p,{dm:true});await passDemo(p);
 // des cartes de toutes les raretés dans le Codex (avec et sans œuvre)
 await p.evaluate(()=>{const P=psEtat();P.cx=P.cx||{};const t=Date.now();
-  ['zeus','athena','minotaure','sphinx','heracles','polypheme','chaos','livermore','jeudinoir','stonks','blackmonday','toison','hydre','typhon','chimere'].forEach((id,i)=>{if(pcdCarte(id))P.cx[id]=t-i*864e5});});
+  ['zeus','athena','minotaure','sphinx','heracles','polypheme','chaos','livermore','jeudinoir','stonks','flashcrash','toison','hydre','typhon','chimere'].forEach((id,i)=>{if(pcdCarte(id))P.cx[id]=t-i*864e5});});
 await p.evaluate(()=>{switchView('commu');soc.onglet='fil';soc.posts=null;soc.public=null;soc.partage=null;renderCommu();});
 await p.waitForTimeout(2200);
 const deborde=async()=>p.evaluate(()=>{const W=document.documentElement.clientWidth;
@@ -67,6 +74,14 @@ console.log('     (par famille : '+R.fam+')');
 // le registre de la page et celui du dépôt disent la même chose
 R=await p.evaluate(()=>Object.keys(PSA_R).map(k=>PSA_R[k][0]));
 ok(R.every(f=>fichiers.includes(f+'.webp')&&fichiers.includes(f+'-p.webp')),'chaque œuvre de la page a ses fichiers dans pass-art/');
+// les versions larges : la page dit la même zone que le dépôt, et chaque image se charge à sa taille (2 640 × 440, 1 320 × 220)
+R=await p.evaluate(async()=>{const L=Object.keys(PSA_R).filter(k=>/^L:cos:b-/.test(k)), r={n:0,zones:{},ko:[]};
+  for(const k of L){const e=PSA_R[k];if(e.length<7)continue;r.n++;r.zones[e[0]]=e[6];
+    for(const [u,w,h] of [[psaUrl(e[0]+'-l'),2640,440],[psaUrl(e[0]+'-l',true),1320,220]]){
+      const t=await new Promise(q=>{const i=new Image();i.onload=()=>q(i.naturalWidth+'x'+i.naturalHeight);i.onerror=()=>q('');i.src=u});
+      if(t!==w+'x'+h||!/\?v=/.test(u))r.ko.push(u+' '+t)}}
+  return r});
+ok(R.n===larges.length&&larges.every(e=>R.zones[e.id]===e.zone_l)&&!R.ko.length,'les '+R.n+' versions larges de la page : la même zone qu’au dépôt, chacune se charge à sa taille'+(R.ko.length?' — '+R.ko.slice(0,3).join(' '):''));
 
 /* ── 4. Les cadres selon la rareté ── */
 R=await p.evaluate(()=>{const rk=['commun','peucommun','rare','epique','legendaire','mythique'];
@@ -129,9 +144,9 @@ im=await charger('#ps .pcd-gr');ok(im.n===im.ok,'les œuvres de l’album se cha
 await p.evaluate(()=>document.querySelector('#ps .pcd-gr').scrollIntoView({block:'start'}));await p.waitForTimeout(500);await shot('album');await controle('l’album');
 // une carte sans œuvre : sa médaille guillochée (jamais une image inventée)
 await p.evaluate(()=>pcdChoisir('f','evt'));await p.waitForTimeout(800);
-R=await p.evaluate(()=>{const c=document.getElementById('pcd-c-blackmonday'), cp=c&&c.querySelector('.psa-cp'), j=document.getElementById('pcd-c-jeudinoir');
+R=await p.evaluate(()=>{const c=document.getElementById('pcd-c-flashcrash'), cp=c&&c.querySelector('.psa-cp'), j=document.getElementById('pcd-c-jeudinoir');
   return {cp:!!cp,an:cp&&(cp.querySelector('.psa-cp-a')||{}).textContent,img:!!(c&&c.querySelector('img')),j:!!(j&&j.querySelector('img.psa-i'))===!!PSA_R.jeudinoir}});
-ok(R.cp&&R.an==='1987'&&!R.img,'le Black Monday (sans photo libre) : la médaille guillochée et son année, jamais une image inventée');
+ok(R.cp&&R.an==='2010'&&!R.img,'le Flash Crash (sans image libre qui le raconte) : la médaille guillochée et son année, jamais une image inventée');
 ok(R.j,'le Jeudi noir : sa photographie d’archives du domaine public, s’il en a une au registre');
 await p.evaluate(()=>document.querySelector('#ps .pcd-gr').scrollIntoView({block:'start'}));await p.waitForTimeout(300);await shot('evenements');
 // la fiche de Zeus : la carte en grand, la ligne de l'œuvre
@@ -174,7 +189,30 @@ if(!process.env.JD_SANS3D){
       return {n:V&&V.n,cv:!!c,w:c&&c.width,cw:c&&c.clientWidth,ss:E&&E.ss,aa:E&&E.r.getContextAttributes().antialias,mat:E&&E.mat,log:!!PS3.logiciel}});
     ok(R.n>0&&R.cv,'la vitrine des coffres se dessine (le coffre d’Hermès)');
     ok(R.aa||(R.w>=R.cw*1.9),'la vitrine est nette : multiéchantillonnage, sinon dessinée au double et réduite ('+(R.aa?'MSAA':R.w+' px pour '+R.cw)+')');
-    ok(R.mat&&/bois/.test(R.mat)&&/cuir/.test(R.mat),'des matières réalistes : '+R.mat);
+    ok(R.mat&&/toile/.test(R.mat)&&/cuir/.test(R.mat)&&!/sans textures/.test(R.mat),'des matières réalistes : '+R.mat);
+    // les quatre coffres (8 novembre 2026 : la malle, la mallette d'aluminium, la mallette de Midas, la caisse blindée) : leurs matières
+    // dites, dessinées (des textures sur au moins trois matières), le studio des coffres sur chacune, les pièces que l'ouverture anime
+    R=await p.evaluate(()=>{const T=THREE, o={};
+      ['bronze','argent','or','minotaure'].forEach(t=>{const K=ps3Coffre(T,PS3_COF[t],new T.Color(1,1,1));let tx=0,env=0,std=0,tri=0;
+        K.cof.traverse(x=>{if(x.geometry){const n=x.geometry.index?x.geometry.index.count:x.geometry.attributes.position.count;tri+=n/3*(x.isInstancedMesh?x.count:1)}
+          const m=x.material;if(!m||!m.isMeshStandardMaterial)return;std++;if(m.map||m.bumpMap||m.roughnessMap)tx++;if(m.envMap)env++});
+        // l'encombrement, instance par instance (Box3.setFromObject ne lit que la géométrie d'un InstancedMesh, à son origine)
+        K.cof.updateMatrixWorld(true);const B=new T.Box3(), b=new T.Box3(), m=new T.Matrix4();
+        K.cof.traverse(x=>{if(!x.geometry)return;x.geometry.computeBoundingBox();
+          if(x.isInstancedMesh)for(let i=0;i<x.count;i++){x.getMatrixAt(i,m);B.union(b.copy(x.geometry.boundingBox).applyMatrix4(m).applyMatrix4(x.matrixWorld))}
+          else B.union(b.copy(x.geometry.boundingBox).applyMatrix4(x.matrixWorld))});
+        o[t]={mat:K.mat,tx,std,env,tri:Math.round(tri),pieces:!!(K.cof&&K.piv&&K.filet&&K.fond&&K.fuite&&K.piv.parent===K.cof),
+          l:+(B.max.x-B.min.x).toFixed(2),h:+(B.max.y-B.min.y).toFixed(2),pz:+K.piv.position.z.toFixed(3),py:+K.piv.position.y.toFixed(3),yF:K.yF};
+        K.cof.traverse(x=>{if(x.geometry)x.geometry.dispose()})});
+      return o});
+    // Ploutos, le Trésor (9 novembre 2026) : le marbre veiné, l'argent poli et brossé, la frise niellée, les pièces d'or ; un temple de
+    // l'encombrement des autres (2,4 à 2,7 de large, 1,4 à 1,8 de haut), son toit (le couvercle) accroché à l'arrière, à la hauteur de la fente
+    const ATT={bronze:[/toile monogramm/,/cuir/,/bronze/],argent:[/marbre veiné/,/argent poli/,/frise niellée/,/pièces/],or:[/laque/,/or martel/],minotaure:[/titane/,/blindage/,/obsidienne/]};
+    for(const t in ATT){const r=R[t];
+      ok(r&&r.pieces&&ATT[t].every(x=>x.test(r.mat))&&!/sans textures/.test(r.mat)&&r.tx>=3&&r.env===r.std&&r.tri<40000,
+        'le coffre '+t+' : '+(r&&r.mat)+' ('+(r&&r.tx)+' matières dessinées sur '+(r&&r.std)+', le studio sur '+(r&&r.env)+', '+(r&&r.tri)+' triangles, les pièces animées)')}
+    {const r=R.argent;ok(r&&!/mallette|aluminium|autocollant/.test(r.mat)&&r.l>=2.4&&r.l<=2.7&&r.h>=1.4&&r.h<=1.8&&r.pz<0&&r.py===r.yF&&r.tx>=6,
+      'le Trésor de Ploutos : '+(r&&r.l)+' × '+(r&&r.h)+' (l’encombrement des autres), le toit accroché à l’arrière (z '+(r&&r.pz)+') à la fente ('+(r&&r.py)+'), '+(r&&r.tx)+' matières dessinées')}
     await p.evaluate(()=>{const h=document.getElementById('ps-cofd-v');if(h)h.scrollIntoView({block:'center'})});await p.waitForTimeout(600);
     await shot('vitrine');
     await p.waitForFunction(()=>PS3.ko||PS3.pko||(!PS3.pf&&PS3_PORTRAITS.every(t=>PS3.portraits&&PS3.portraits[t]&&typeof PS3.portraits[t]==='object')),null,{timeout:300000,polling:1000}).catch(()=>{});

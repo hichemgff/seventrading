@@ -522,12 +522,16 @@ if(!R.ko){
   // un autre coffre : une autre scène dans le même rendu
   await p.evaluate(()=>psCofChoisir('or'));await p.waitForTimeout(500);
   ok(await p.evaluate(()=>PS3.vit&&PS3.vit.t==='or'&&!!document.querySelector('#ps-cofd-v.v3d canvas.ps3-vit')),'un autre coffre : sa vitrine (Midas)');
-  // les portraits 3D : dans la rangée, gardés pour la visite (sessionStorage), jamais dans localStorage
+  // les portraits 3D : dans la rangée, gardés pour la visite (sessionStorage), jamais dans localStorage — sous leur clé du moment
+  // (PS3_PORTRAIT_CLE : « ps3-portrait-v2- » depuis la pièce des Mint’or de la vague 4 ; le test lisait encore « v1 ». Depuis la pièce
+  // du Labyrinthe, 9 novembre 2026, la pièce a sa clé à elle, ps3PortraitCle('delta') → « …mintor2 » : l'ancien portrait n'est plus relu)
   R=await p.evaluate(()=>{let ls=0;try{for(let i=0;i<localStorage.length;i++)if(/portrait/.test(localStorage.key(i)))ls++}catch(e){}
-    let ss=0;try{ss=PS3_PORTRAITS.filter(t=>/^data:image\/(webp|png);base64,/.test(sessionStorage.getItem('ps3-portrait-v1-'+t)||'')).length}catch(e){}
-    return {img:document.querySelectorAll('#ps-cofr img.ps-co-3d').length,blob:[...document.querySelectorAll('#ps-cofr img.ps-co-3d')].every(i=>/^blob:/.test(i.src)&&i.naturalWidth>0),ss,ls,pko:!!PS3.pko}});
+    const K=t=>typeof ps3PortraitCle==='function'?ps3PortraitCle(t):PS3_PORTRAIT_CLE+t;
+    let ss=0, vieux=false;try{ss=PS3_PORTRAITS.filter(t=>/^data:image\/(webp|png);base64,/.test(sessionStorage.getItem(K(t))||'')).length;vieux=sessionStorage.getItem(PS3_PORTRAIT_CLE+'delta')!==null}catch(e){}
+    return {img:document.querySelectorAll('#ps-cofr img.ps-co-3d').length,blob:[...document.querySelectorAll('#ps-cofr img.ps-co-3d')].every(i=>/^blob:/.test(i.src)&&i.naturalWidth>0),ss,ls,cle:K('delta'),vieux,pko:!!PS3.pko}});
   ok(R.pko||(R.img===4&&R.blob),'les portraits 3D des coffres dans la rangée ('+R.img+' images)');
   ok(R.pko||(R.ss===5&&R.ls===0),'gardés pour la visite : sessionStorage ('+R.ss+'), jamais localStorage ('+R.ls+')');
+  ok(R.pko||(/mintor2$/.test(R.cle)&&!R.vieux),'la pièce des Mint’or sous sa clé neuve ('+R.cle+'), jamais sous l’ancienne');
   await shot('coffres');
 }else ok(R.svg&&!R.cv,'sans WebGL : le dessin du coffre dans la vitrine');
 await p.evaluate(()=>{const s=document.querySelector('#ps .ps-sec-cof');window.scrollTo(0,0)});
@@ -540,11 +544,12 @@ R=await p.evaluate(()=>{const o=document.getElementById('ps-ouv');return {on:o&&
 ok(R.on&&R.role==='dialog'&&R.modal==='true'&&R.lab==='ps-ouv-t'&&R.fig,'ouvrir un coffre : une fenêtre (dialog modal), la page figée');
 await shot('ouvre1');
 if(!SANS3D){
-// La scène 3D : le canevas derrière la fenêtre, le coffre en CSS retiré, la carte qui attend que la relique éclate.
+// La scène 3D : le canevas derrière la fenêtre, le coffre en CSS retiré, la carte qui paraît sur son champ au début de I (la sphère a
+// rempli l'écran ; l'ouverture refaite le 8 novembre 2026 : plus de relique — le détail de ses phases : coffreouv.mjs).
 R=await p.evaluate(()=>{const o=document.getElementById('ps-ouv'), ob=o.querySelector('.ps-ouv-obj');
   return {p3d:o.classList.contains('p3d'),cv:!!o.querySelector(':scope>canvas.ps3-cv'),s:!!PS3.S,an:getComputedStyle(ob).animationName,del:parseFloat(getComputedStyle(ob).animationDelay),
     rev:PS3.S&&PS3.S.tRev,cof:getComputedStyle(o.querySelector('.ps-ouv-cof')).display,cvh:o.querySelector('canvas.ps3-cv').getAttribute('aria-hidden')}});
-ok(R.p3d&&R.cv&&R.s&&R.an==='ps3-obj'&&Math.abs(R.del-R.rev)<.02&&R.cof==='none'&&R.cvh==='true','l’ouverture en 3D : la scène derrière la fenêtre, la carte paraît quand la relique éclate ('+(R.rev||0).toFixed(2)+' s)');
+ok(R.p3d&&R.cv&&R.s&&R.an==='ps3-obj'&&Math.abs(R.del-R.rev)<.02&&R.cof==='none'&&R.cvh==='true','l’ouverture en 3D : la scène derrière la fenêtre, la carte paraît sur son champ au début de I ('+(R.rev||0).toFixed(2)+' s)');
 // un clic pendant la scène passe au résultat : la carte tout de suite, puis le texte et le focus
 // (le geste, dans la même tâche que l'horloge reculée : sur une machine chargée, un clic de Playwright arrivait après la fin de la
 // scène — il fermait alors la fenêtre, et le clic suivant tombait sur la barre de la Communauté, qui se fermait)

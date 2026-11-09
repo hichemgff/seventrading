@@ -52,44 +52,129 @@ var PS_CYCLOPE='M28 15C14.6 15 5.2 25.6 3 29.5c-.4.7-.4 1.5 0 2.2C5.2 35.6 14.6 
   +'M28 21a9.5 9.5 0 1 0 0 19 9.5 9.5 0 1 0 0-19Zm0 5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 1 1 0-9Z'
   +'M26 27.4a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 1 0 0-3.4Z'
   +'M11.4 9.6c-.9.2-1.4 1-1.2 1.9.2.9 1 1.4 1.9 1.2 5.3-1.1 10.5-1.6 15.9-1.6s10.6.5 15.9 1.6c.9.2 1.7-.3 1.9-1.2.2-.9-.3-1.7-1.2-1.9-5.5-1.2-11-1.8-16.6-1.8s-11.1.6-16.6 1.8Z';
-/* La pièce des Mint’or (vague 4, 8 novembre 2026 : « retravaille également le logo des Mint'or ») : une pièce d'or frappée, au langage
-   des médailles du Pass (les insignes, les avatars guillochés) — la tranche cannelée, le listel d'or et son arête de lumière, le champ
-   d'onyx, un grènetis, et frappé au milieu le « M » de Minotor dont les jambages se recourbent en cornes de taureau. Un seul symbole
-   (#ps-mintor, posé une fois dans la page : psMintDefs), lisible de 14 à 64 px ; psMintSVG(true) le donne autonome (une image). */
+/* La pièce des Mint’or : la pièce du Labyrinthe (9 novembre 2026 : « Refais-moi les Mint'or, j'aime pas du tout, fais-moi quelque
+   chose d'exceptionnel »). D'après les statères de Cnossos (le Minotaure d'un côté, le labyrinthe de l'autre) : un flan d'or frappé au
+   marteau, un peu irrégulier, le coin frappé un peu de côté ; à l'avers la tête du Minotaure de face, ses cornes balayées dessinent le
+   « M » de Minotor, la légende MINT’OR en capitales de Cinzel et un grènetis ; au revers (la 3D, pass-3d.js) le labyrinthe carré de
+   Cnossos et, en son cœur, une bougie qui monte. Deux symboles dans la page (psMintDefs) : #ps-mintor, la pièce entière (44 à 64 px :
+   les aperçus de la piste) et #ps-mintor-p, la petite (14 à 30 px : un disque d'or, son liseré et la silhouette de la tête
+   cornue) ; psI('drachme') pose les deux, la feuille de style montre la bonne selon la place (pass.css, « la pièce des Mint’or »).
+   Les tracés (la tête, la légende) servent aussi aux canevas de la 3D (ps3Delta). PS_MINT_M reste : le monogramme de la malle d'Hermès. */
 var PS_MINT_M='M16.5 19.5C19.5 20.5 22 23 22 27.5V43M22 27.5L32 39L42 27.5M42 43V27.5C42 23 44.5 20.5 47.5 19.5';
+var PS_MINT={
+  // la tête du Minotaure, sur la grille de 64 de la pièce : la moitié gauche en courbes de Bézier depuis le creux du front (v), la
+  // corne qui monte et se recourbe, l'oreille, la joue, le mufle ; la droite en miroir (psMintTete)
+  v:[32,29.2],
+  g:[[30.8,27.2,29.6,25.4,28,23.8],[26.4,22.2,23.6,21.2,21.4,19.8],[19.4,18.4,18.4,15.4,17.6,11.4],[16.2,13.6,14.8,16.6,14.6,19.4],
+    [14.4,22.4,16.2,25.2,18.6,26.6],[19.4,27,20,27.4,20.2,27.8],[20,30.2,20.2,33,21.2,35.6],[22.2,38,23,39.6,23,41.8],
+    [23,44,23.4,46,25.2,47.2],[27,48.4,29.4,48.6,32,48.6]],
+  oreille:'M20.2 27.8C17.4 27.2 14.6 28 12.4 29.8C14.6 31.8 17.8 32.4 20.4 31.6Z',
+  oeil:'M22.9 33.1C24.6 32.3 27 32.9 28.5 34.6C26.6 35.5 24.1 35.1 22.9 33.1Z',
+  sourcil:'M22.2 31.3C24.6 30.7 27.6 31.4 29.4 33.4',
+  narine:'M27 44.6C28.8 44.2 29.8 45.6 29.2 46.8C28.4 47.4 26.8 46.6 27 44.6Z',
+  mufle:'M23.2 41.6C27.4 40 36.6 40 40.8 41.6',
+  anneaux:'M15 23C17 22.4 19.6 21.6 22.2 20.4M14.7 19.8C16.4 19.6 18.4 19.2 20.2 18.4',
+  meches:'M29.2 30.6c.8 1.3 2 1.5 2.8.4M34.8 30.6c-.8 1.3-2 1.5-2.8.4M30.4 33.2c.6.9 1.1 1 1.6.4M33.6 33.2c-.6.9-1.1 1-1.6.4',
+  // l'arête polie : la lumière court sur le bord des cornes et le V du front — le « M »
+  arete:'M17.2 13.4C17.8 16.4 18.8 18.4 21 19.8C23.6 21.6 27 22.4 28.8 24.8C30 26.4 31 28 32 29.8C33 28 34 26.4 35.2 24.8C37 22.4 40.4 21.6 43 19.8C45.2 18.4 46.2 16.4 46.8 13.4',
+  // le coin frappé un peu de côté : son centre, le grènetis, la légende (un arc du bas, les lettres debout)
+  c:[32.4,31.7], gr:26, lg:24.4, lh:4,
+  // MINT’OR en Cinzel (900) : les contours de la police (capitale = 100, pied à 0, y vers le bas) et leur chasse
+  gl:{
+    M:['M115 -102 116 -83 69 -13Q69 -13 68 -11Q66 -8 65 -4Q63 0 63 3H62L54 -11ZM12 -10V0H-4V-1Q-3 -1 -2 -1Q-1 -1 -1 -1Q3 -1 6 -4Q9 -6 9 -10ZM20 -8Q20 -8 20 -8Q20 -8 20 -7Q20 -5 22 -3Q23 -1 26 -1H28V0H19V-8ZM22 -102H23L29 -84L19 0H8ZM23 -102 73 -33 62 3 19 -57ZM116 -102 131 0H100L93 -52L115 -102ZM126 -10H129Q130 -6 133 -4Q136 -1 140 -1Q140 -1 141 -1Q142 -1 142 -1V0H126ZM99 -8H100V0H91V-1H94Q96 -1 98 -3Q99 -5 99 -7Q99 -8 99 -8Q99 -8 99 -8Z',138.3],
+    I:['M45 -100V0H15V-100ZM16 -10V0H4V-1Q4 -1 5 -1Q6 -1 6 -1Q10 -1 12 -4Q15 -7 15 -10ZM16 -90H15Q15 -93 12 -96Q10 -99 6 -99Q6 -99 5 -99Q4 -99 4 -99V-100H16ZM44 -10H45Q45 -7 47 -4Q50 -1 54 -1Q54 -1 55 -1Q55 -1 56 -1V0H44ZM44 -90V-100H56V-99Q55 -99 55 -99Q54 -99 54 -99Q50 -99 47 -96Q45 -93 45 -90Z',59.7],
+    N:['M14 -102 110 -16 112 2 16 -84ZM15 -10V0H3V-1Q3 -1 4 -1Q5 -1 6 -1Q9 -1 12 -4Q14 -7 14 -10ZM44 -10Q44 -7 46 -4Q49 -1 52 -1Q53 -1 54 -1Q55 -1 55 -1V0H43V-10ZM14 -102 44 -71 44 0H14V-84Q14 -93 13 -97Q12 -102 12 -102ZM112 -100V-16Q112 -10 112 -6Q113 -2 113 0Q113 2 113 2H112L82 -31V-100ZM123 -100V-99Q123 -99 122 -99Q120 -99 120 -99Q117 -99 114 -96Q112 -94 112 -90H111V-100ZM71 -100H83V-90H82Q82 -94 80 -96Q77 -99 73 -99Q73 -99 72 -99Q71 -99 71 -99Z',125.9],
+    T:['M65 -100V0H35V-100ZM98 -100V-93H1V-100ZM98 -93V-73L97 -73V-74Q97 -83 92 -88Q87 -93 79 -93V-93ZM98 -103V-99L81 -100Q84 -100 88 -101Q91 -101 94 -102Q97 -102 98 -103ZM36 -10V0H24V-1Q24 -1 25 -1Q26 -1 26 -1Q30 -1 32 -4Q35 -7 35 -10ZM64 -10H65Q65 -7 67 -4Q70 -1 74 -1Q74 -1 75 -1Q76 -1 76 -1V0H64ZM21 -93V-93Q13 -93 8 -88Q3 -83 3 -74V-73L1 -73V-93ZM1 -103Q3 -102 6 -102Q9 -101 12 -101Q16 -100 19 -100L1 -99Z',99.7],
+    '’':['M10 -119Q14 -121 18 -121Q23 -121 26 -119Q30 -117 32 -112Q36 -106 35 -98Q34 -91 30 -86Q26 -80 20 -77Q14 -74 6 -75L6 -77Q9 -79 11 -82Q13 -84 13 -88Q13 -93 9 -97Q6 -100 5 -105Q5 -109 6 -113Q7 -117 10 -119Z',39.7],
+    O:['M64 -102Q83 -102 96 -96Q109 -90 117 -78Q124 -66 124 -50Q124 -34 117 -22Q109 -10 96 -4Q83 2 64 2Q46 2 33 -4Q19 -10 12 -22Q5 -34 5 -50Q5 -66 12 -78Q19 -90 33 -96Q46 -102 64 -102ZM64 -5Q73 -5 79 -10Q86 -16 89 -26Q92 -36 92 -50Q92 -64 89 -74Q86 -84 79 -90Q73 -95 64 -95Q56 -95 49 -90Q43 -84 40 -74Q37 -64 37 -50Q37 -36 40 -26Q43 -16 49 -10Q56 -5 64 -5Z',129.3],
+    R:['M44 -100H61Q67 -100 74 -99Q81 -98 86 -95Q92 -92 95 -87Q99 -81 99 -73Q99 -68 97 -62Q95 -56 90 -52Q85 -47 76 -46Q82 -44 86 -40Q91 -36 93 -32Q94 -31 95 -29Q96 -27 98 -24Q99 -21 101 -18Q103 -15 105 -12Q109 -8 111 -6Q114 -3 116 -2Q119 -2 122 -1V0H104Q96 0 88 -1Q81 -2 75 -5Q69 -9 65 -16Q63 -19 62 -21Q61 -24 61 -26Q60 -29 60 -31Q59 -33 59 -35Q58 -37 58 -39Q56 -44 54 -46Q52 -48 50 -49V-50Q51 -50 51 -50Q52 -50 52 -50Q56 -50 60 -52Q63 -54 65 -58Q67 -62 68 -68Q68 -69 68 -70Q68 -72 68 -74Q67 -84 63 -88Q58 -93 52 -93Q51 -93 50 -93Q49 -93 47 -93Q46 -93 45 -93Q45 -93 45 -94Q44 -96 44 -98Q44 -100 44 -100ZM45 -100V0H16V-100ZM16 -10V0H5V-1Q5 -1 6 -1Q7 -1 7 -1Q11 -1 13 -4Q16 -7 16 -10ZM16 -90H16Q16 -93 13 -96Q11 -99 7 -99Q7 -99 6 -99Q5 -99 5 -99V-100H16ZM45 -10H45Q45 -7 48 -4Q51 -1 55 -1Q55 -1 56 -1Q56 -1 56 -1V0H45Z',113.3]
+  }
+};
+// Le flan frappé au marteau : un disque un peu irrégulier (le rayon selon l'angle), un bord un peu écrasé en bas à droite.
+function psMintFlanR(t){return 1+.011*Math.sin(2*t+.7)+.008*Math.sin(3*t+2.1)+.006*Math.sin(5*t+.3)-.012*Math.pow(Math.max(0,Math.cos(t-.62)),8)}
+function psMintFlan(R,n,cx,cy){
+  var P=[], i, s;for(i=0;i<n;i++){var t=i/n*Math.PI*2, r=R*psMintFlanR(t);P.push([cx+r*Math.cos(t),cy+r*Math.sin(t)])}
+  // une courbe lisse par ces points (Catmull-Rom en Bézier)
+  s='M'+P[0][0].toFixed(2)+' '+P[0][1].toFixed(2);
+  for(i=0;i<n;i++){var a=P[(i-1+n)%n], b=P[i], c=P[(i+1)%n], d=P[(i+2)%n];
+    s+='C'+[b[0]+(c[0]-a[0])/6,b[1]+(c[1]-a[1])/6,c[0]-(d[0]-b[0])/6,c[1]-(d[1]-b[1])/6,c[0],c[1]].map(function(v){return v.toFixed(2)}).join(' ')}
+  return s+'Z';
+}
+// La tête entière (la moitié gauche, puis la droite en miroir, à rebours).
+function psMintTete(){
+  if(PS_MINT.d)return PS_MINT.d;
+  var g=PS_MINT.g, v=PS_MINT.v, s='M'+v.join(' '), i, c, p, m=function(x){return +(64-x).toFixed(2)};
+  for(i=0;i<g.length;i++)s+='C'+g[i].join(' ');
+  for(i=g.length-1;i>=0;i--){c=g[i];p=i?g[i-1].slice(4):v;s+='C'+[m(c[2]),c[3],m(c[0]),c[1],m(p[0]),p[1]].join(' ')}
+  return (PS_MINT.d=s+'Z');
+}
+// Les lettres de la légende sur l'arc du bas (de gauche à droite, le pied vers le bord) : [tracé, x, y, angle en degrés, échelle, chasse].
+function psMintLettres(){
+  if(PS_MINT.lt)return PS_MINT.lt;
+  var txt='MINT’OR', esp=9, R=PS_MINT.lg, k=PS_MINT.lh/100, c=PS_MINT.c, L=0, i, a, out=[];
+  for(i=0;i<txt.length;i++)L+=PS_MINT.gl[txt[i]][1]+(i<txt.length-1?esp:0);
+  a=Math.PI/2+L*k/R/2;
+  for(i=0;i<txt.length;i++){var G=PS_MINT.gl[txt[i]], w=G[1]*k, am=a-w/2/R;
+    out.push([G[0],c[0]+R*Math.cos(am),c[1]+R*Math.sin(am),(am-Math.PI/2)*180/Math.PI,k,G[1]]);
+    a-=(w+esp*k)/R}
+  return (PS_MINT.lt=out);
+}
+function psMintSym(d){return '<path d="'+d+'"/><path d="'+d+'" transform="matrix(-1 0 0 1 64 0)"/>'}
+function psMintLegende(dx,dy){
+  return psMintLettres().map(function(l){return '<path d="'+l[0]+'" transform="translate('+(l[1]+(dx||0)).toFixed(2)+' '+(l[2]+(dy||0)).toFixed(2)+') rotate('+l[3].toFixed(2)+') scale('+l[4]+') translate('+(-l[5]/2)+' 0)"/>'}).join('');
+}
+// La pièce entière (32 px et plus). o : les identifiants des dégradés (l'or du flan, le champ, le relief).
 function psMintCorps(o){
-  // o : les identifiants des dégradés (l'or, l'onyx)
-  var g='';for(var i=0;i<40;i++){var t=i/40*Math.PI*2;g+='<circle cx="'+(32+23.4*Math.cos(t)).toFixed(2)+'" cy="'+(32+23.4*Math.sin(t)).toFixed(2)+'" r=".72"/>'}
-  return '<circle cx="32" cy="32" r="31.7" fill="url(#'+o.or+')" stroke="none"/>'
-    +'<circle cx="32" cy="32" r="31" fill="none" stroke="rgba(58,36,6,.55)" stroke-width="1.3" stroke-dasharray="1.52 1.52"/>'
-    +'<circle cx="32" cy="32" r="31.6" fill="none" stroke="rgba(40,24,4,.7)" stroke-width=".5"/>'
-    +'<path d="M8.6 20.4A26 26 0 0 1 22 7.6" fill="none" stroke="rgba(255,250,228,.75)" stroke-width="1" stroke-linecap="round"/>'
-    +'<circle cx="32" cy="32" r="26.4" fill="url(#'+o.onyx+')" stroke="rgba(36,22,4,.85)" stroke-width="1.2"/>'
-    +'<circle cx="32" cy="32" r="25.4" fill="none" stroke="url(#'+o.or+')" stroke-width=".55" opacity=".7"/>'
-    +'<g fill="url(#'+o.or+')" stroke="none" opacity=".8">'+g+'</g>'
-    +'<path d="'+PS_MINT_M+'" fill="none" stroke="rgba(0,0,0,.7)" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" transform="translate(.6 .9)"/>'
-    +'<path d="'+PS_MINT_M+'" fill="none" stroke="url(#'+o.or+')" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>';
+  var c=PS_MINT.c, g='', i, t, tete=psMintTete(), flan=psMintFlan(31.2,28,32,32);
+  for(i=0;i<52;i++){t=i/52*Math.PI*2;g+='<circle cx="'+(c[0]+PS_MINT.gr*Math.cos(t)).toFixed(2)+'" cy="'+(c[1]+PS_MINT.gr*Math.sin(t)).toFixed(2)+'" r=".78"/>'}
+  return '<path d="'+flan+'" fill="url(#'+o.or+')"/>'
+    // l'arête du flan : sombre au bord, la lumière en haut à gauche
+    +'<path d="'+flan+'" fill="none" stroke="#2B1A04" stroke-width="1.1" stroke-opacity=".85"/>'
+    +'<path d="'+psMintFlan(29.6,28,32,32)+'" fill="none" stroke="#5A3A0A" stroke-width=".7" stroke-opacity=".55"/>'
+    +'<path d="M7.4 20.6A27 27 0 0 1 22.6 6.4" fill="none" stroke="#FFF7DC" stroke-width=".9" stroke-linecap="round" stroke-opacity=".85"/>'
+    // le champ frappé, un peu plus sombre et mat ; le grènetis et la légende en relief (leur ombre, puis l'or)
+    +'<circle cx="'+c[0]+'" cy="'+c[1]+'" r="27.2" fill="url(#'+o.ch+')"/>'
+    +'<g fill="#3A2507" fill-opacity=".55" transform="translate(.35 .45)">'+g+'</g><g fill="url(#'+o.tt+')">'+g+'</g>'
+    +'<g fill="#3A2507" fill-opacity=".6">'+psMintLegende(.3,.4)+'</g><g fill="url(#'+o.tt+')">'+psMintLegende()+'</g>'
+    // la tête : son ombre portée, le relief et son contour de patine, puis ce qui est gravé
+    +'<g fill="#2A1803" fill-opacity=".6" transform="translate(.7 .9)"><path d="'+tete+'"/>'+psMintSym(PS_MINT.oreille)+'</g>'
+    +'<g fill="url(#'+o.tt+')" stroke="#3A2507" stroke-width=".55" stroke-linejoin="round">'+psMintSym(PS_MINT.oreille)+'<path d="'+tete+'"/></g>'
+    +'<g fill="#3A2507">'+psMintSym(PS_MINT.oeil)+psMintSym(PS_MINT.narine)+'</g>'
+    +'<g fill="none" stroke="#3A2507" stroke-width=".55" stroke-linecap="round" stroke-opacity=".85">'+psMintSym(PS_MINT.anneaux)+psMintSym(PS_MINT.sourcil)+'<path d="'+PS_MINT.mufle+'"/><path d="'+PS_MINT.meches+'"/></g>'
+    +'<path d="'+PS_MINT.arete+'" fill="none" stroke="#FFFBEA" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".85" transform="translate(0 .6)"/>';
 }
-function psMintGrad(or,onyx){
-  return '<linearGradient id="'+or+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0bd"/><stop offset=".22" stop-color="#f3cf72"/><stop offset=".48" stop-color="#b8862a"/><stop offset=".7" stop-color="#f6d98c"/><stop offset="1" stop-color="#7a5414"/></linearGradient>'
-    +'<radialGradient id="'+onyx+'" cx=".4" cy=".34" r=".72"><stop offset="0" stop-color="#2a2014"/><stop offset=".62" stop-color="#110d08"/><stop offset="1" stop-color="#050403"/></radialGradient>';
+// La petite (14 à 30 px) : le disque d'or, son liseré, la lumière sur le bord et la silhouette de la tête cornue — rien de plus.
+function psMintCorpsP(o){
+  return '<circle cx="32" cy="32" r="31.4" fill="url(#'+o.or+')"/>'
+    +'<circle cx="32" cy="32" r="31" fill="none" stroke="#3A2306" stroke-width="1" stroke-opacity=".9"/>'
+    +'<circle cx="32" cy="32" r="27.3" fill="none" stroke="#3A2306" stroke-width="2.2"/>'
+    +'<path d="M8.6 21.4A25.6 25.6 0 0 1 21.4 8.6" fill="none" stroke="#FFF6D6" stroke-width="1.6" stroke-linecap="round" stroke-opacity=".8"/>'
+    +'<g fill="#3A2306">'+psMintSym(PS_MINT.oreille)+'<path d="'+psMintTete()+'"/></g>';
 }
+function psMintGrad(p){
+  return '<linearGradient id="'+p+'or" x1=".15" y1=".05" x2=".85" y2=".95"><stop offset="0" stop-color="#FFF2C4"/><stop offset=".28" stop-color="#F0CB6A"/><stop offset=".58" stop-color="#C38E2C"/><stop offset=".82" stop-color="#8A5C16"/><stop offset="1" stop-color="#5A3A0A"/></linearGradient>'
+    +'<radialGradient id="'+p+'ch" cx=".42" cy=".36" r=".7"><stop offset="0" stop-color="#E4BA5C"/><stop offset=".6" stop-color="#B27F25"/><stop offset="1" stop-color="#7C5313"/></radialGradient>'
+    +'<linearGradient id="'+p+'tt" x1=".2" y1="0" x2=".75" y2="1"><stop offset="0" stop-color="#FFF8DC"/><stop offset=".35" stop-color="#F8DC8C"/><stop offset=".7" stop-color="#D9A540"/><stop offset="1" stop-color="#A36F1E"/></linearGradient>';
+}
+function psMintIds(p){return {or:p+'or',ch:p+'ch',tt:p+'tt'}}
 function psMintDefs(){
   if(typeof document==='undefined'||!document.body||document.getElementById('ps-mint-defs'))return;
   var s=document.createElementNS('http://www.w3.org/2000/svg','svg');
   s.setAttribute('id','ps-mint-defs');s.setAttribute('aria-hidden','true');s.setAttribute('focusable','false');s.setAttribute('style','position:absolute;width:0;height:0;overflow:hidden');
-  s.innerHTML='<defs>'+psMintGrad('ps-mint-or','ps-mint-onyx')+'</defs><symbol id="ps-mintor" viewBox="0 0 64 64">'+psMintCorps({or:'ps-mint-or',onyx:'ps-mint-onyx'})+'</symbol>';
+  s.innerHTML='<defs>'+psMintGrad('ps-mint-')+'</defs><symbol id="ps-mintor" viewBox="0 0 64 64">'+psMintCorps(psMintIds('ps-mint-'))+'</symbol>'
+    +'<symbol id="ps-mintor-p" viewBox="0 0 64 64">'+psMintCorpsP(psMintIds('ps-mint-'))+'</symbol>';
   document.body.appendChild(s);
 }
+// seul : une image autonome (sa taille w choisit la petite sous 32 px) ; sinon les deux symboles de la page.
 function psMintSVG(seul,w){
-  if(seul)return '<svg xmlns="http://www.w3.org/2000/svg"'+(w?' width="'+w+'" height="'+w+'"':'')+' viewBox="0 0 64 64"><defs>'+psMintGrad('o','n')+'</defs>'+psMintCorps({or:'o',onyx:'n'})+'</svg>';
+  if(seul)return '<svg xmlns="http://www.w3.org/2000/svg"'+(w?' width="'+w+'" height="'+w+'"':'')+' viewBox="0 0 64 64"><defs>'+psMintGrad('m')+'</defs>'+(w&&w<32?psMintCorpsP:psMintCorps)(psMintIds('m'))+'</svg>';
   psMintDefs();
-  return '<use href="#ps-mintor"/>';
+  return '<use class="ps-mint-p" href="#ps-mintor-p"/><use class="ps-mint-g" href="#ps-mintor"/>';
 }
 function psI(n,cls){
   if(n==='cyclope')return '<svg class="ps-ic'+(cls?' '+cls:'')+'" viewBox="0 0 56 56" aria-hidden="true"><path fill-rule="evenodd" d="'+PS_CYCLOPE+'"/></svg>';
   if(n==='arobase')return '<svg class="ps-ic ps-ic-tr'+(cls?' '+cls:'')+'" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0zm0 0v1.5a2.5 2.5 0 0 0 5 0V12a9 9 0 1 0-3.5 7.1"/></svg>';
-  // la pièce des Mint’or (« drachme » : l'identifiant d'avant reste) : le symbole frappé #ps-mintor
+  // la pièce des Mint’or (« drachme » : l'identifiant d'avant reste) : la petite et la grande, la feuille de style choisit
   if(n==='drachme')return '<svg class="ps-ic ps-dr-ic'+(cls?' '+cls:'')+'" viewBox="0 0 64 64" aria-hidden="true">'+psMintSVG()+'</svg>';
   var s=PS_SF[n];
   // un nom de symbole d'Apple donné tel quel (les quêtes, le boss de la semaine : pass-mythes.js)
@@ -757,14 +842,91 @@ function psDefiMoisParticipants(M){
 }
 
 /* ── Coffres ── */
+/* Le dessin d'un coffre (sans WebGL, et avant que les portraits 3D soient faits ; 8 novembre 2026 : les mêmes objets que la 3D) : vu de
+   face, son dessus et son flanc droit — la malle d'Hermès (la toile monogrammée, le cuir noir, le bronze), le Trésor de Ploutos (le
+   temple de marbre et d'argent, sa frise de bougies, la corne d'abondance du fronton ; 9 novembre 2026), la mallette de Midas (la laque noire, la moitié d'or, la main), la
+   caisse blindée du Minotaure (le titane, le labyrinthe de lumière, l'écusson, les cornes). Le corps (.ps-co-c) et le couvercle
+   (.ps-co-l, que l'ouverture sans 3D soulève) ; des formes simples, nettes de 28 à 180 px. */
 function psCoffreSVG(t,taille){
-  var c={bronze:['#E2A26C','#6B3F1C'],argent:['#E5E5EA','#636366'],or:['#FFE38A','#8A6512'],minotaure:['#FF8AD0','#5c0f3b']}[t]||['#AEAEB2','#3A3A3C'];
-  return '<svg class="ps-co ps-co-'+t+(taille?' t-'+taille:'')+'" viewBox="0 0 120 100" aria-hidden="true"><defs><linearGradient id="psg-'+t+'-'+(taille||'m')+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+c[0]+'"/><stop offset="1" stop-color="'+c[1]+'"/></linearGradient></defs>'
-    +'<g class="ps-co-c"><rect x="14" y="44" width="92" height="48" rx="8" fill="#141416"/><rect x="14" y="44" width="92" height="48" rx="8" fill="url(#psg-'+t+'-'+(taille||'m')+')" opacity=".9"/>'
-    +'<rect x="20" y="50" width="80" height="36" rx="5" fill="#0b0b0d" opacity=".55"/><path d="M14 60h92" stroke="#0b0b0d" stroke-opacity=".5" stroke-width="2"/></g>'
-    +'<g class="ps-co-l"><path d="M14 46c0-14 10-26 24-26h44c14 0 24 12 24 26z" fill="url(#psg-'+t+'-'+(taille||'m')+')"/><path d="M14 46h92" stroke="#0b0b0d" stroke-opacity=".55" stroke-width="2"/>'
-    +'<rect x="52" y="38" width="16" height="18" rx="4" fill="#0b0b0d" opacity=".85"/><circle cx="60" cy="47" r="3" fill="'+c[0]+'"/></g>'
-    +'<svg x="44" y="58" width="32" height="32" viewBox="0 0 120 120"><use href="#jd-seal" opacity=".85"/></svg></svg>';
+  var k=t+'-'+(taille||'m'), id=function(n){return 'psg-'+n+'-'+k}, u=function(n){return 'url(#'+id(n)+')'};
+  var lg=function(n,s,v){return '<linearGradient id="'+id(n)+'" x1="0" y1="0" x2="'+(v?0:1)+'" y2="1">'+s.map(function(q){return '<stop offset="'+q[0]+'" stop-color="'+q[1]+'"/>'}).join('')+'</linearGradient>'};
+  var or=[[0,'#FFE7A6'],[.45,'#D9A646'],[1,'#8A6017']], d='', c='', l='';
+  if(t==='argent'){
+    // le Trésor de Ploutos (9 novembre 2026) : le socle de marbre (le premier degré noir et son bandeau des cotes), quatre colonnes
+    // d'argent, la cella de marbre noir et sa porte d'argent, l'architrave et la frise niellée de bougies ; le toit d'argent et son fronton
+    // (le couvercle), la corne d'abondance et les pièces de Mint'or dans le tympan noir, l'acrotère
+    d=lg('m',[[0,'#F6F4F0'],[1,'#D3D1CC']],1)+lg('n',[[0,'#2A2A2F'],[1,'#08080A']],1)+lg('o',or)
+      +lg('a',[[0,'#7E848C'],[.28,'#F4F6F8'],[.52,'#B9BEC6'],[.78,'#E9ECEF'],[1,'#7A8088']])+lg('r',[[0,'#EEF0F3'],[1,'#9EA4AC']],1);
+    var col=function(x,y,h){return '<rect x="'+x+'" y="'+y+'" width="7" height="'+h+'" fill="'+u('a')+'"/><path d="M'+(x+2.3)+' '+y+'v'+h+'M'+(x+4.7)+' '+y+'v'+h+'" stroke="#6E747C" stroke-width=".5"/>'
+      +'<rect x="'+(x-1.6)+'" y="'+(y-2.2)+'" width="10.2" height="2.4" rx=".6" fill="#E9ECEF"/><circle cx="'+(x-.8)+'" cy="'+(y-.6)+'" r="1.3" fill="#C3C8CF" stroke="#5E646C" stroke-width=".45"/><circle cx="'+(x+7.8)+'" cy="'+(y-.6)+'" r="1.3" fill="#C3C8CF" stroke="#5E646C" stroke-width=".45"/>'
+      +'<rect x="'+(x-1)+'" y="'+(y+h-1.2)+'" width="9" height="1.6" rx=".5" fill="#D6DAE0"/>'};
+    var fr='';for(var i=0;i<9;i++){var fx=15+i*9.6;fr+='<path d="M'+fx+' 41.6v3.6M'+(fx+.9)+' 41.6v3.6" stroke="#1B1D21" stroke-width=".55"/><rect x="'+(fx+2.6)+'" y="43.4" width="1.3" height="1.4" fill="none" stroke="#1B1D21" stroke-width=".45"/><rect x="'+(fx+4.7)+'" y="42.6" width="1.3" height="1.4" fill="#1B1D21"/><rect x="'+(fx+6.8)+'" y="41.9" width="1.3" height="1.6" fill="none" stroke="#1B1D21" stroke-width=".45"/>'}
+    c='<path d="M104 86 L114 78 V85 L104 93Z" fill="#0B0B0D"/><rect x="6" y="86" width="98" height="7" fill="'+u('n')+'"/>'
+      +'<path d="M9 89.5H101" stroke="#C9CDD3" stroke-width=".8" stroke-dasharray="4 1.4 1.4 1.4"/><path d="M6 86.2H104 L114 78.2" fill="none" stroke="#E9ECEF" stroke-width=".7"/>'
+      +'<path d="M101 82 L110.5 74.4 V78.4 L101 86Z" fill="#B9B7B2"/><rect x="9" y="82" width="92" height="4" fill="'+u('m')+'"/>'
+      +'<path d="M98 78 L107 70.8 V74.8 L98 82Z" fill="#AFADA8"/><path d="M12 78 L21 70.8 H107 L98 78Z" fill="#E4E2DD"/><rect x="12" y="78" width="86" height="4" fill="'+u('m')+'"/>'
+      +'<path d="M15.5 76.6 L22 71.6 H104 L97.5 76.6Z" fill="none" stroke="#2B2D31" stroke-width=".5" stroke-dasharray="1.2 .8"/>'
+      +col(98.5,47.5,23.5)
+      +'<path d="M86.5 48 L93 43 V71 L86.5 76Z" fill="#050506"/><rect x="29.5" y="48" width="57" height="28" fill="'+u('n')+'"/>'
+      +'<path d="M36 55 q6 5 3 12 M71 52 q-4 9 4 16 M80 60 q-3 3 -1 8" fill="none" stroke="#8E8F96" stroke-width=".5" opacity=".7"/>'
+      +'<rect x="48" y="58" width="20" height="18" fill="#DDE0E5"/><rect x="49.4" y="59.4" width="8" height="16.6" fill="'+u('r')+'"/><rect x="58.6" y="59.4" width="8" height="16.6" fill="'+u('r')+'"/>'
+      +'<path d="M50.6 60.8h5.6v6.4h-5.6zM59.8 60.8h5.6v6.4h-5.6zM50.6 68.6h5.6v6.2h-5.6zM59.8 68.6h5.6v6.2h-5.6z" fill="none" stroke="#1B1D21" stroke-width=".5"/>'
+      +col(14,54,24)+col(89,54,24)
+      +'<path d="M100 40.5 L110 32.5 V43 L100 51Z" fill="#B9B7B2"/><rect x="10" y="46" width="90" height="5" fill="'+u('m')+'"/><rect x="10" y="40.5" width="90" height="5.5" fill="'+u('a')+'"/>'+fr
+      +'<path d="M10 46H100" stroke="#E9ECEF" stroke-width=".6"/>';
+    l='<path d="M103 36 L113 28 V32.5 L103 40.5Z" fill="#B9B7B2"/><rect x="7" y="36" width="96" height="4.5" fill="'+u('m')+'"/><path d="M7 40.4H103" stroke="#E9ECEF" stroke-width=".6"/>'
+      +'<path d="M55 14 L65 6 L113 28 L103 36Z" fill="'+u('r')+'"/>'
+      +'<path d="M57 12.4 L105 34.4 M59 10.8 L107 32.8 M61 9.2 L109 31.2 M63 7.6 L111 29.6" stroke="#7E848C" stroke-width=".55"/><path d="M55 14 L65 6" stroke="#F4F6F8" stroke-width="1.3"/>'
+      +'<path d="M7 36 L55 14 L103 36Z" fill="'+u('m')+'"/><path d="M16.5 34.6 L55 17.6 L93.5 34.6Z" fill="'+u('n')+'"/>'
+      +'<path d="M30.8 31.2 q-2.4 -1.4 .2 -3 q2.2 -.8 3 1.6 q8.6 2.4 19.6 -5.2 l3.6 4.2 q-12.8 8.2 -26.4 2.4z" fill="'+u('a')+'" stroke="#E9ECEF" stroke-width=".35"/>'
+      +'<path d="M40 31.2 q-1 -2.4 .6 -4.4 M47 29.4 q-1 -2.6 .8 -4.6" fill="none" stroke="#6E747C" stroke-width=".45"/>'
+      +'<ellipse cx="55.4" cy="26.7" rx="1.6" ry="2.9" transform="rotate(-40 55.4 26.7)" fill="#0B0B0D" stroke="'+u('o')+'" stroke-width=".9"/>'
+      +[[59,25.6],[62.6,27.2],[66,29],[69.4,30.7],[72.8,32.2],[76.6,33.2],[80.6,33.6],[84.4,33.7],[70.4,33.6],[64.4,32.6],[88,33.8]].map(function(q){return '<circle cx="'+q[0]+'" cy="'+q[1]+'" r="1.45" fill="'+u('o')+'" stroke="#3a2a0c" stroke-width=".35"/>'}).join('')
+      +'<path d="M52.6 13.6 c-2.4 -1.6 -2.4 -4.6 -.6 -5.2 c.4 -1.6 2 -2.6 3 -1.4 c1 -1.2 2.6 -.2 3 1.4 c1.8 .6 1.8 3.6 -.6 5.2z" fill="#E9ECEF" stroke="#7E848C" stroke-width=".35"/>';
+  }else if(t==='or'){
+    d=lg('o',or)+lg('n',[[0,'#34343A'],[.5,'#0E0E10'],[1,'#030304']],1)+'<clipPath id="'+id('c')+'"><rect x="9" y="54" width="90" height="38" rx="9"/></clipPath><clipPath id="'+id('k')+'"><rect x="9" y="40" width="90" height="17" rx="7"/></clipPath>';
+    c='<path d="M99 58 L109 50 V84 L99 92Z" fill="#B8862E"/><rect x="9" y="54" width="90" height="38" rx="9" fill="'+u('n')+'"/>'
+      +'<path clip-path="url(#'+id('c')+')" d="M54 54 C49 60 57 66 51 72 C46 78 55 84 50 92 H100 V54Z" fill="'+u('o')+'"/>'
+      +'<path d="M50 66 q-7 3 -14 1 M51 80 q-9 -1 -15 5 M36 67 q-5 2 -8 -1" fill="none" stroke="#E2B04C" stroke-width="1" stroke-linecap="round"/>'
+      +'<g fill="none" stroke-linecap="round"><path d="M44 79v-6 M46.6 78v-8 M49.2 78v-8.6 M51.8 78.6v-7 M53.4 82 l3 -2.6" stroke="#050505" stroke-width="3.6"/><path d="M44 79v-6 M46.6 78v-8 M49.2 78v-8.6 M51.8 78.6v-7 M53.4 82 l3 -2.6" stroke="'+u('o')+'" stroke-width="2"/></g>'
+      +'<ellipse cx="48.6" cy="82" rx="5.2" ry="4.6" fill="'+u('o')+'" stroke="#050505" stroke-width=".8"/>'
+      +'<rect x="21" y="53" width="7" height="8" rx="1.4" fill="'+u('o')+'"/><rect x="80" y="53" width="7" height="8" rx="1.4" fill="'+u('o')+'"/><rect x="51" y="55" width="6" height="4" rx="1" fill="'+u('o')+'"/>';
+    l='<path d="M99 42 L109 34 V50 L99 58Z" fill="#C99A3C"/><path d="M9 42 L19 34 H109 L99 42Z" fill="#17171A"/><path d="M54 42 C52 39 58 37 56 34 H109 L99 42Z" fill="#E6BA5A"/>'
+      +'<rect x="9" y="40" width="90" height="17" rx="7" fill="'+u('n')+'"/><path clip-path="url(#'+id('k')+')" d="M53 40 C49 45 56 50 52 57 H100 V40Z" fill="'+u('o')+'"/>'
+      +'<path d="M50 45 q-9 1 -16 -2 M34 43 q-4 3 -9 2" fill="none" stroke="#E2B04C" stroke-width="1" stroke-linecap="round"/>'
+      +'<path d="M49 38.5 q0 -8 11 -8 q11 0 11 8" fill="none" stroke="'+u('o')+'" stroke-width="2.8" stroke-linecap="round"/>'
+      +'<rect x="21.5" y="52" width="6" height="5" rx="1" fill="'+u('o')+'"/><rect x="80.5" y="52" width="6" height="5" rx="1" fill="'+u('o')+'"/>';
+  }else if(t==='minotaure'){
+    var p='#FF4FB0';
+    d=lg('t',[[0,'#4A4C53'],[.5,'#202227'],[1,'#0B0C0E']],1)+lg('o',or)+lg('h',[[0,'#8C8C94'],[.35,'#3A3A40'],[1,'#0E0E10']]);
+    c='<path d="M102 58 L112 50 V84 L102 92Z" fill="#17181B"/><path d="M13 54 H96 L102 60 V86 L96 92 H13 L7 86 V60Z" fill="'+u('t')+'"/>'
+      +'<rect x="19" y="58" width="71" height="31" rx="2" fill="#0B0C0E"/>'
+      +'<path d="M54.5 87 H21 V60 H88 V87 H58.5 M54.5 84 H24 V63 H85 V84 H58.5 M54.5 81 H27 V66 H82 V81 H58.5 M54.5 87 V81 M58.5 87 V81" fill="none" stroke="'+p+'" stroke-width=".9"/>'
+      +'<rect x="38" y="68.5" width="33" height="10" rx="1.4" fill="'+u('o')+'"/><rect x="39.6" y="70" width="29.8" height="7" rx="1" fill="#070708"/><rect x="43" y="72.9" width="23" height="1.3" rx=".6" fill="'+p+'"/>'
+      +'<path d="M9 61 V85 M100 61 V85" stroke="'+p+'" stroke-width="1.3"/><rect x="11" y="55" width="6" height="6" rx="1" fill="#55575E"/><rect x="92" y="55" width="6" height="6" rx="1" fill="#55575E"/>'
+      +'<circle cx="14" cy="58" r="1" fill="#E2B04C"/><circle cx="95" cy="58" r="1" fill="#E2B04C"/>';
+    l='<path d="M20 39 C6 34 1 19 11 5 C14 19 22 27 35 31Z" fill="'+u('h')+'" stroke="#9A9AA2" stroke-width=".6"/><path d="M94 39 C108 34 113 19 103 5 C100 19 92 27 79 31Z" fill="'+u('h')+'" stroke="#9A9AA2" stroke-width=".6"/>'
+      +'<path d="M22.5 35.6 l8.4 -4.2 M91.5 35.6 l-8.4 -4.2" stroke="'+u('o')+'" stroke-width="2.4"/>'
+      +'<path d="M102 46 L112 38 V50 L102 58Z" fill="#1A1B1F"/><path d="M13 40 L23 32 H106 L96 40Z" fill="#33353B"/><path d="M96 40 L106 32 L112 38 L102 46Z" fill="#26282D"/>'
+      +'<path d="M7 46 L13 40 H96 L102 46 V55 H7Z" fill="'+u('t')+'"/><rect x="17" y="48.6" width="75" height="1.4" fill="'+p+'"/><path d="M40 36 H80" stroke="'+p+'" stroke-width=".9"/>';
+  }else{
+    var br='#C69A5B', cu='#1A1716';
+    d=lg('t',[[0,'#D8CBAE'],[1,'#B6A47F']],1)
+      +'<pattern id="'+id('p')+'" width="11" height="11" patternUnits="userSpaceOnUse" patternTransform="translate(2 1)"><path d="M1 5V1.2L3 3.4L5 1.2V5" stroke="#5A3E24" stroke-width="1.1" fill="none" stroke-linejoin="round"/><circle cx="8.4" cy="8.4" r=".95" fill="#5A3E24"/></pattern>';
+    c='<path d="M98 52 L109 43 V83 L98 92Z" fill="#9C8B6A"/><path d="M98 52 L109 43 V83 L98 92Z" fill="'+u('p')+'" opacity=".6"/>'
+      +'<rect x="10" y="52" width="88" height="40" fill="'+u('t')+'"/><rect x="10" y="52" width="88" height="40" fill="'+u('p')+'"/>'
+      +'<path d="M10 66H98 M10 79H98 M98 66 L109 57 M98 79 L109 70" stroke="'+cu+'" stroke-width="2.4"/>'
+      +'<path d="M10 52H98V92H10Z M98 52 L109 43 V83 L98 92" fill="none" stroke="'+cu+'" stroke-width="3" stroke-linejoin="round"/>'
+      +'<rect x="47" y="54" width="14" height="11" rx="1.5" fill="'+br+'"/><circle cx="54" cy="58.6" r="1.4" fill="#141210"/><rect x="53.4" y="59" width="1.2" height="3" fill="#141210"/>'
+      +'<rect x="25" y="52.5" width="7" height="6" rx="1" fill="'+br+'"/><rect x="76" y="52.5" width="7" height="6" rx="1" fill="'+br+'"/>'
+      +'<path d="M7 89h7v6h-7z M94 89h7v6h-7z M7 49h7v6h-7z M94 49h7v6h-7z" fill="'+br+'"/>';
+    l='<path d="M98 36 L109 27 V43 L98 52Z" fill="#9C8B6A"/><path d="M10 36 L21 27 H109 L98 36Z" fill="#E6DBC2"/><path d="M10 36 L21 27 H109 L98 36Z" fill="'+u('p')+'" opacity=".5"/>'
+      +'<rect x="10" y="36" width="88" height="16" fill="'+u('t')+'"/><rect x="10" y="36" width="88" height="16" fill="'+u('p')+'"/>'
+      +'<path d="M10 36H98V52H10Z M10 36 L21 27 H109 L98 36 M98 52 L109 43 V27" fill="none" stroke="'+cu+'" stroke-width="3" stroke-linejoin="round"/>'
+      +'<path d="M50 32 q0 -6 9 -6 q9 0 9 6" fill="none" stroke="'+cu+'" stroke-width="2.6" stroke-linecap="round"/><path d="M48 31.5h4 M66 31.5h4" stroke="'+br+'" stroke-width="2"/>'
+      +'<path d="M7 33h7v6h-7z M94 33h7v6h-7z M106 24h6v6h-6z" fill="'+br+'"/><rect x="26" y="47" width="5" height="5" rx="1" fill="'+br+'"/><rect x="77" y="47" width="5" height="5" rx="1" fill="'+br+'"/>';
+  }
+  return '<svg class="ps-co ps-co-'+t+(taille?' t-'+taille:'')+'" viewBox="0 0 120 100" aria-hidden="true"><defs>'+d+'</defs><g class="ps-co-c">'+c+'</g><g class="ps-co-l">'+l+'</g></svg>';
 }
 /* ── Coffres (le lot 2 du Pass inspiré du Prop Pass de Lucid, 31 octobre 2026) : la rangée des quatre coffres (un sélecteur au
    clavier), « Une clé secrète ? » (pass-cles.js), puis le panneau du coffre choisi — la vitrine en 3D qu'on fait tourner à la
@@ -1229,29 +1391,38 @@ function psAller(k){
 }
 
 /* ═══ OUVRIR UN COFFRE ═══
-   En 3D (pass-3d.js, 30 octobre 2026) : le coffre tombe, tremble, la lumière fuit, il s'ouvre dans une colonne de lumière, une
-   relique monte et la carte de l'objet prend sa place ; un clic passe au résultat. Sans WebGL ou sans three, ou en mouvement
-   réduit, l'ouverture d'avant : la page s'assombrit, le coffre se pose, son couvercle se lève, une lumière à la couleur de la
-   rareté, l'objet monte et se retourne. Puis sa rareté, son nom, « Nouveau » ou ce qu'il rapporte en Mint’or. Ni confettis,
-   ni son. Échap ferme. */
+   En 3D (pass-3d.js ; refaite le 8 novembre 2026 d'après le storyboard validé, note communaute-pass-ouverture) : le faisceau,
+   l'impact sur le socle gravé du labyrinthe, les ondes, l'éclair d'Hélios, les stèles, le nom du coffre en lumière, la rareté qui
+   monte de palier en palier, la sphère qui remplit l'écran ; la carte de l'objet paraît sur un champ de sa couleur (--p3-rev), le
+   texte et les boutons à la fin (--p3-txt). « Passer » (la capsule, un clic, Entrée, Espace) va droit à la sphère. Un doublon : la
+   pièce des Mint’or, la carte plus petite, « Déjà à toi ». Sans WebGL ou sans three : l'ouverture d'avant en CSS (le coffre se
+   pose, son couvercle se lève, l'objet monte et se retourne), habillée du même champ ; en mouvement réduit, la carte sur son champ,
+   le nom du coffre et la rareté posés, tout de suite. Ni confettis, ni son. Échap ferme. */
 function psOuvrirClic(t,b){
   var r=psCoffreOuvrir(t);if(!r)return;
+  // une carte du Codex qui se retournait (gagnée juste avant, ou celle de ce coffre) s'efface : l'ouverture la montre
+  if(typeof psRvTaire==='function')psRvTaire();
   PSU.ouvAvant=b||document.activeElement;
   var ov=document.getElementById('ps-ouv');
   if(!ov){ov=document.createElement('div');ov.id='ps-ouv';ov.className='ps-ouv';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-labelledby','ps-ouv-t');ov.setAttribute('data-casse','non');ov.setAttribute('data-lx','non');document.body.appendChild(ov);
     ov.addEventListener('mousedown',function(e){
-      if(e.target.closest&&e.target.closest('.ps-ouv-a'))return;
+      if(e.target.closest&&e.target.closest('.ps-ouv-a,.ps-ouv-passer'))return;
       if(psOuvPasser())return;
       if(e.target===ov||e.target.classList.contains('ps3-cv'))psOuvFermer();
     })}
-  var o=psObjet(r.o), R=PS_RARE[o.r], P=psEtat(), reste=Number(P.co[t])||0, porter=!r.doublon&&o.t!=='cert';
+  var o=psObjet(r.o), R=PS_RARE[o.r], P=psEtat(), reste=Number(P.co[t])||0, porter=!r.doublon&&o.t!=='cert', calme=psCalmeU();
+  var NL=typeof ps3NomLignes==='function'?ps3NomLignes(PS_COFFRES[t].nom):['',PS_COFFRES[t].nom.toUpperCase()];
   ov.style.setProperty('--rc',R.c);
-  ov.innerHTML='<div class="ps-ouv-b r-'+o.r+'">'
+  // le champ de la couleur (du centre vers le noir) et la rareté en géant, floue ; la capsule « Passer » (la 3D seulement)
+  ov.innerHTML='<div class="ps-ouv-champ" aria-hidden="true"><span class="ps-ouv-geant">'+esc(R.nom.toUpperCase())+'</span></div>'
+    +'<button type="button" class="ps-ouv-passer" onclick="psOuvPasser()" hidden>Passer</button>'
+    +'<div class="ps-ouv-b r-'+o.r+'">'
+    +'<p class="ps-ouv-nom" aria-hidden="true">'+(NL[0]?'<span>'+esc(NL[0])+'</span>':'')+'<b>'+esc(NL[1])+'</b></p>'
     +'<div class="ps-ouv-sc" aria-hidden="true"><span class="ps-ouv-lum"></span><span class="ps-ouv-cof">'+psCoffreSVG(t,'l')+'</span>'
       +'<span class="ps-ouv-obj"><span class="ps-ouv-dos"><svg viewBox="0 0 120 120"><use href="#jd-seal"/></svg></span><span class="ps-ouv-face">'+psApercuHTML(r.o,'l')+'</span></span></div>'
     +'<div class="ps-ouv-t"><span class="ps-cr"><i class="ps-rd" style="--c:'+R.c+'"></i>'+R.nom+' · '+PS_TYPE_NOM[o.t]+'</span>'
       +'<h2 id="ps-ouv-t">'+esc(o.nom)+'</h2>'
-      +'<p>'+(r.doublon?'Déjà dans ton trésor : il devient <b>'+psNb(r.dr)+' Mint’or</b>.':'<b>Nouveau</b> dans ton trésor.')+'</p>'
+      +'<p>'+(r.doublon?'<b>Déjà à toi</b> · +'+psNb(r.dr)+' Mint’or':'<b>Nouveau</b> dans ton trésor.')+'</p>'
       // et une carte du Codex (pass-album.js)
       +(r.carte&&typeof pcdCarte==='function'&&pcdCarte(r.carte)?'<p class="ps-ouv-cx">'+pcdMedHTML(pcdCarte(r.carte),'s')+'<span>Et une carte du Codex : <b>'+esc(pcdCarte(r.carte).nom)+'</b>'+(r.carteDb?' — déjà à toi, elle devient des Mint’or':'')+'</span></p>':'')+'</div>'
     +'<div class="ps-ouv-a">'
@@ -1261,13 +1432,16 @@ function psOuvrirClic(t,b){
   +'</div>';
   document.documentElement.classList.add('ps-ouv-on');
   var to=document.getElementById('ps-toast');if(to)to.classList.remove('on');
-  ov.classList.remove('on','joue','p3d','p3d-vite','p3d-att');void ov.offsetWidth;ov.classList.add('on');
+  ov.classList.remove('on','joue','p3d','p3d-vite','p3d-att','calme','dbl');ov.classList.toggle('dbl',!!r.doublon);ov.classList.toggle('calme',calme);
+  void ov.offsetWidth;ov.classList.add('on');psOuvChamp(ov);
   var cle=PSU.ouvN=(PSU.ouvN||0)+1;
   var lancer=function(){
     if(PSU.ouvN!==cle||!ov.classList.contains('on'))return;
     ov.classList.remove('p3d-att');
-    var A=!psCalmeU()&&typeof ps3Jouer==='function'?ps3Jouer(ov,t,o,R,r):null;
-    if(A){ov.classList.add('p3d');ov.style.setProperty('--p3-rev',A.rev.toFixed(2)+'s');ov.style.setProperty('--p3-txt',A.txt.toFixed(2)+'s')}
+    // la scène 3D se cale sur la mise en page de la 3D (le nom du coffre est alors dans la scène, pas dans la page)
+    var A=null;if(!psCalmeU()&&typeof ps3Jouer==='function'){ov.classList.add('p3d');A=ps3Jouer(ov,t,o,R,r);if(!A)ov.classList.remove('p3d')}
+    if(A){ov.style.setProperty('--p3-rev',A.rev.toFixed(2)+'s');ov.style.setProperty('--p3-txt',A.txt.toFixed(2)+'s');var pa=ov.querySelector('.ps-ouv-passer');if(pa)pa.hidden=false}
+    psOuvChamp(ov);
     if(!psCalmeU())ov.classList.add('joue');
     psOuvFocus(psCalmeU()?0:A?A.txt*1000+200:1500);
   };
@@ -1278,22 +1452,26 @@ function psOuvrirClic(t,b){
   var vif=document.getElementById('ps-vif');if(!vif){vif=document.createElement('div');vif.id='ps-vif';vif.className='cm-sr';vif.setAttribute('aria-live','polite');document.body.appendChild(vif)}
   vif.textContent=PS_COFFRES[t].nom+' ouvert : '+o.nom+', '+R.nom+(r.doublon?', déjà à toi, '+r.dr+' Mint’or':', nouveau')+(r.carte&&typeof pcdCarte==='function'&&pcdCarte(r.carte)?'. Et une carte du Codex : '+pcdCarte(r.carte).nom:'');
 }
+// Le centre du champ de couleur : à la hauteur de la carte.
+function psOuvChamp(ov){var ob=ov&&ov.querySelector('.ps-ouv-obj');if(!ob)return;var R=ob.getBoundingClientRect();if(R.height)ov.style.setProperty('--ch-y',((R.top+R.height/2)/(window.innerHeight||1)*100).toFixed(1)+'%')}
+// Le texte posé : le focus va au premier bouton (aussi depuis « Passer », qui s'en va).
 function psOuvFocus(ms){
   var ov=document.getElementById('ps-ouv');clearTimeout(PSU.ouvF);
-  PSU.ouvF=setTimeout(function(){var f=ov&&ov.classList.contains('on')&&ov.querySelector('.ps-ouv-a .ps-b');if(f&&!ov.contains(document.activeElement))f.focus({preventScroll:true})},ms);
+  PSU.ouvF=setTimeout(function(){if(!ov||!ov.classList.contains('on'))return;var pa=ov.querySelector('.ps-ouv-passer'), sur=!!pa&&document.activeElement===pa;if(pa)pa.hidden=true;
+    var f=ov.querySelector('.ps-ouv-a .ps-b');if(f&&(sur||!ov.contains(document.activeElement)))f.focus({preventScroll:true})},ms);
 }
-// Un clic (ou Entrée, Espace) pendant la scène 3D : on passe au résultat.
+// « Passer » (la capsule, un clic, Entrée ou Espace pendant la scène 3D) : droit à la sphère, puis la carte.
 function psOuvPasser(){
   var ov=document.getElementById('ps-ouv');if(!ov||!ov.classList.contains('p3d')||typeof ps3Passer!=='function')return false;
   var v=ps3Passer();if(!v)return false;if(v.rien)return true;
-  ov.classList.add('p3d-vite');psOuvFocus(v.txt*1000+200);
+  ov.classList.add('p3d-vite');var pa=ov.querySelector('.ps-ouv-passer');if(pa&&document.activeElement!==pa)pa.hidden=true;psOuvFocus(v.txt*1000+200);
   return true;
 }
 function psOuvFermer(enchaine){
   var ov=document.getElementById('ps-ouv');if(!ov)return;
   if(typeof ps3Arreter==='function')ps3Arreter();
   clearTimeout(PSU.ouvF);PSU.ouvN=(PSU.ouvN||0)+1;
-  ov.classList.remove('on','joue','p3d','p3d-vite','p3d-att');
+  ov.classList.remove('on','joue','p3d','p3d-vite','p3d-att','calme');
   if(!enchaine){document.documentElement.classList.remove('ps-ouv-on');var b=PSU.ouvAvant;if(b&&b.isConnected)b.focus({preventScroll:true});else psFocusSuivant()}
 }
 document.addEventListener('keydown',function(e){
@@ -1301,7 +1479,7 @@ document.addEventListener('keydown',function(e){
   if(!ov||!ov.classList.contains('on'))return;
   if(e.key==='Escape'){e.preventDefault();e.stopPropagation();psOuvFermer();return}
   if((e.key==='Enter'||e.key===' ')&&!ov.contains(document.activeElement)&&psOuvPasser()){e.preventDefault();return}
-  if(e.key==='Tab'){var L=[].slice.call(ov.querySelectorAll('button'));if(!L.length)return;var i=L.indexOf(document.activeElement);
+  if(e.key==='Tab'){var L=[].slice.call(ov.querySelectorAll('button:not([hidden])'));if(!L.length)return;var i=L.indexOf(document.activeElement);
     if(e.shiftKey&&i<=0){e.preventDefault();L[L.length-1].focus()}else if(!e.shiftKey&&i===L.length-1){e.preventDefault();L[0].focus()}}
 },true);
 
@@ -1620,14 +1798,18 @@ function psNiveauMonte(v0,v1){
 }
 /* Une carte du Codex gagnée : elle se retourne au milieu de l'écran, puis file vers l'onglet Collection (l'album). Rien ne s'arrête :
    la carte ne prend pas la main (elle ne se touche pas), un lecteur d'écran l'entend ; trois au plus d'affilée, puis un message. */
+// Pas pendant l'ouverture d'un coffre, la fiche d'une carte ni la fin de saison, qui montrent déjà la carte (9 novembre 2026 : la carte
+// tirée par un coffre était vue par la page juste avant que la fenêtre de l'ouverture se pose, et se retournait par-dessus le coffre).
+function psRvCouvert(){var h=document.documentElement.classList;return h.contains('ps-ouv-on')||h.contains('pcd-on')||h.contains('ps-fin-on')}
+function psRvTaire(){PSU.rvFile=[];document.querySelectorAll('.ps-rv').forEach(function(e){e.remove()})}
 function psCartesReveler(ids){
-  if(psCalmeU()||typeof pcdCarte!=='function')return;
+  if(psCalmeU()||typeof pcdCarte!=='function'||psRvCouvert())return;
   PSU.rvFile=(PSU.rvFile||[]).concat(ids.filter(function(id){return pcdCarte(id)}));
   if(!PSU.rvEn)psCarteSuivante();
 }
 function psCarteSuivante(){
   var F=PSU.rvFile||[];
-  if(!F.length||!document.getElementById('ps')){PSU.rvEn=0;PSU.rvFile=[];PSU.rvN=0;return}
+  if(!F.length||!document.getElementById('ps')||psRvCouvert()){PSU.rvEn=0;PSU.rvFile=[];PSU.rvN=0;return}
   if((PSU.rvN||0)>=3){var n=F.length;PSU.rvFile=[];PSU.rvEn=0;PSU.rvN=0;psToast({t:n>1?n+' autres cartes dans ton Codex':'Une autre carte dans ton Codex',b:'Elles t’attendent dans la Collection.',ap:psI('collection')});return}
   var id=F.shift(), c=pcdCarte(id);PSU.rvEn=1;PSU.rvN=(PSU.rvN||0)+1;
   var R=pcdRare(c), ov=document.createElement('div');ov.className='ps-rv r-'+c.rk;ov.setAttribute('aria-hidden','true');ov.setAttribute('data-casse','non');ov.setAttribute('data-lx','non');

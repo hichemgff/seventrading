@@ -30,12 +30,16 @@ html.v2 .tvx-cree { font-size: 12.5px; padding: 6px 12px; }
 }
 html.v2 .tvx-x { font-size: 12.5px; padding: 6px 12px; }
 html.v2 .tvx-lie span em.tvx-ok { font-style: normal; color: #30D158; }
+/* 0.6 : l'historique du solde d'un compte relié, et son solde face à celui de Minotor (l'écart en orange : ce qui attend). */
+html.v2 .tvx-lie span.tvx-cbl, html.v2 .tvx-lie span.tvx-solde { display: block; margin-top: 3px; font-size: 11.5px; line-height: 1.45; color: var(--ap-txt3, rgba(235,235,245,.45)); }
+html.v2 .tvx-lie span em.tvx-ecart { font-style: normal; color: #FF9F43; }
 /* L'étape guidée : les trois clics pour récupérer l'historique d'un compte relié. */
 html.v2 .tvx-guide { margin-top: -2px; padding: 10px 12px; border: 1px solid rgba(255,255,255,.09); border-radius: 12px; background: rgba(255,255,255,.02); }
 html.v2 .tvx-guide-t { font-size: 12.5px; font-weight: 600; margin-bottom: 6px; }
 html.v2 .tvx-guide-l { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; line-height: 1.45; color: var(--ap-txt2, rgba(235,235,245,.62)); }
 html.v2 .tvx-guide-l b { color: var(--ap-txt, #fff); font-weight: 600; }
 html.v2 .tvx-guide-f { margin-top: 8px; font-size: 11.5px; line-height: 1.45; color: var(--ap-txt3, rgba(235,235,245,.45)); }
+html.v2 .tvx-guide-f.tvx-guide-a { margin: 0 0 6px; }
 /* Au téléphone (Mon profil en une colonne, barre.css) : le panneau garde la largeur de la fenêtre — un compte vu passe sur deux
    lignes (son nom, puis la liste de choix qui se resserre et « Ignorer ») au lieu de sortir de l'écran. */
 @media (max-width: 760px) {
@@ -74,3 +78,6 @@ html.v2 .tvx-guide-f { margin-top: 8px; font-size: 11.5px; line-height: 1.45; co
 @media (max-width: 860px) {
   #tvx-banc { left: 16px; right: 16px; bottom: 16px; max-width: none; }
 }
+
+/* 0.10 : ce que l'onglet Tradovate a lu aujourd'hui, sous l'état de la synchro */
+html.v2 .tvx-pref span.tvx-flux { display: block; margin-top: 6px; font-size: 12px; line-height: 1.45; color: var(--ap-txt3, rgba(235,235,245,.45)); }

@@ -5,7 +5,7 @@ paths:
   - "pass-art/**"
   - "outils/tests/passart.mjs"
 ---
-# Le Minotor Pass : la direction artistique — les œuvres, les cadres, la police gravée, les coffres 3D (7 novembre 2026)
+# Le Minotor Pass : la direction artistique — les œuvres, les cadres, la police gravée (7 novembre 2026 ; les coffres 3D : note `communaute-pass-coffres`)
 
 Demande de l'utilisateur, au téléphone : « il faut drastiquement améliorer les graphismes… ça fait très amateur », puis « Lance
 tout ! » et « fais-moi quelque chose d'exceptionnel, je veux un vrai effet wow » (Zeus en éclair dans un rond gris, le Cyclope en œil
@@ -16,7 +16,8 @@ confettis, ni son, ni « or liquide », ni le design « tout trading » (retiré
 
 - **Les œuvres** : de vraies œuvres antiques, **seulement du domaine public** — le Metropolitan Museum (API, `isPublicDomain`, Open
   Access CC0) et Wikimedia Commons (**seulement « Public domain » ou « CC0 »**, vérifié à la source par le script ; photos de Jastrow,
-  Bibi Saint-Pol, Daderot, le Getty et le Walters en Open Content). **Une œuvre ne va qu'à la carte que le musée identifie vraiment**
+  Bibi Saint-Pol, Daderot, le Getty et le Walters en Open Content) ; depuis le 9 novembre 2026 (les grands événements), la Library
+  of Congress (`source: "loc"`, `lccn`) et la NASA (`source: "nasa"`, voir « Les grands événements des marchés »). **Une œuvre ne va qu'à la carte que le musée identifie vraiment**
   (son titre, ses étiquettes — `tags` du Met —, l'inscription du vase) ; sans œuvre sûre, rien de faux : la médaille guillochée.
 - **Le traitement** (`outils/communaute/pass-art.py`) : un **duotone or sur noir** (le noir d'onyx `#060504`, le bronze, l'or, le
   champagne `#FFF3D4` ; `STOPS`), la lumière de l'œuvre étalée entre ses percentiles, une « clarté » (contraste local) et une netteté
@@ -60,7 +61,8 @@ confettis, ni son, ni « or liquide », ni le design « tout trading » (retiré
   dépôt (le traitement appelé sur le cache, côte à côte avec des cartes sombres — Zeus, Persée, Hector — **en 3:4 et en vignette ronde**,
   car une gravure fine se lit en ton moyen une fois réduite), et regarder : une inversion qui fait un négatif est écartée.
 - **Les fichiers** : `pass-art/<nom>.webp` (600 × 800 ; une bannière 1 200 × 675, une saison 1 280 × 540) et `<nom>-p.webp`
-  (240 × 320, 600 × 338, 640 × 270), qualité 70, **servis par Vercel à `/pass-art/…`** (le système de fichiers après les routes de
+  (240 × 320, 600 × 338, 640 × 270) — et, pour une bannière du Pass, sa version large `<nom>-l.webp` / `-l-p.webp` (2 640 × 440,
+  1 320 × 220 : l'en-tête d'un profil, `traiter_large`, `--large`, 9 novembre 2026 ; note `communaute-pass-cosmetiques`) —, qualité 70, **servis par Vercel à `/pass-art/…`** (le système de fichiers après les routes de
   `/app` ; `vercel.json` : `Cache-Control` d'un mois pour `/pass-art/*.webp` ; `?v=` de `PSA_V` à changer quand une image change),
   **hors d'`index.html`**, chargés quand ils approchent de l'écran (`loading="lazy"`, `srcset` et `sizes`). Le serveur des tests
   (`base.mjs`) les sert aussi.
@@ -68,7 +70,7 @@ confettis, ni son, ni « or liquide », ni le design « tout trading » (retiré
   la source, la licence, le lien, l'auteur de la photo pour Commons, les cartes illustrées, les fichiers) ; dans la page, le registre
   court `PSA_R` (entre `/*PSA-REGISTRE*/`, écrit par le script : `[fichier, titre, date, musée court, focale x, focale y]`, « L:<carte> »
   ou « L:S:<saison> » pour une bannière). Le choix est dans `outils/communaute/pass-art-oeuvres.json` (une ligne par image : `source`
-  met | commons, `oid` et `k` — l'image principale ou une des autres — ou `fichier`, `crop` [x0, y0, x1, y1] en fractions ou
+  met | commons | loc (9 novembre 2026), `oid` et `k` — l'image principale ou une des autres — ou `fichier`, `crop` [x0, y0, x1, y1] en fractions ou
   `"auto"`, `fond`, `vig`, `lo`/`hi`/`gamma`/`clarte`, `fx`/`fy` — le point gardé en vue d'une vignette ronde —, `format`, `cartes`,
   `titre` en français, `date_fr`). **Refaire** : `python3 -I outils/communaute/pass-art.py` (ce qui manque ; `--tout` ; des noms),
   puis `python3 -I outils/comparateur/injecte.py`. Les originaux restent en cache hors du dépôt (`~/.cache/minotor-pass-art` ou
@@ -82,7 +84,8 @@ confettis, ni son, ni « or liquide », ni le design « tout trading » (retiré
 - **Les crédits** : la fiche d'une carte dit son œuvre en une ligne discrète (`.psa-cr` : « Œuvre : Tétradrachme d'argent d'Alexandre
   le Grand : Zeus trônant…, 315–308 av. J.-C. · The Met ») ; **Mon profil → Mes données → Crédits** a sa ligne (`.psa-pf-cr`,
   `psaCreditsPoser` après `profilRendre` : « Les œuvres des cartes du Minotor Pass viennent des collections en accès libre du
-  Metropolitan Museum of Art (Open Access, CC0) et de Wikimedia Commons (domaine public)… »), sous celle de Lightweight Charts.
+  Metropolitan Museum of Art (Open Access, CC0), de Wikimedia Commons (domaine public ou CC0), de la Library of Congress (sans
+  restriction connue) et de la NASA (domaine public)… »), sous celle de Lightweight Charts.
 
 ## Les cadres selon la rareté (`psaCadre`, `psaAnneau`, en SVG : nets à toutes les tailles)
 
@@ -127,28 +130,10 @@ cartes (`.psa-vit`, `role=list`, la bulle `data-tip` : le nom et la rareté) ; '
 identifiants du Codex au plus, relus sans doublon ni inconnue, `psaVxLire` ; jamais un montant ; aucune règle Firestore à publier).
 L'agent des profils de la Communauté l'appelle s'il existe (`typeof psArtVitrineHTML === 'function'`).
 
-## Les coffres 3D (`pass-3d.js`) : le même modèle, de vraies matières, plus aucun bord en escalier
+## Les coffres 3D (`pass-3d.js`)
 
-- **Les matières dessinées une fois** (`ps3Tex`, gardées dans `PS3.tx`, un bruit de valeur `ps3Bruit` et des canevas) : le bois de
-  chaque coffre (`ps3TexBois` : quatre planches, leur fil ondé, leurs joints, un nœud — chêne pour Hermès, noyer pour Ploutos, ébène
-  pour Midas), l'obsidienne veinée du Minotaure (`ps3TexPierre`), **le cuir des sangles** (`ps3TexCuir` : son grain, ses bords usés,
-  une couture à chaque bord — fauve, noir, sang-de-bœuf, noir), le métal martelé (`ps3TexMetal`) ; chacune sa couleur (sRGB) et ses
-  données (le relief dans le rouge pour `bumpMap`, la rugosité dans le vert pour `roughnessMap`). `PS3_COF` dit l'essence, les deux
-  teintes du bois, le cuir, le métal.
-- **Le coffre** (`ps3Coffre`, mêmes pièces animées : `cof`, `piv`, `filet`, `fond`, `fuite`) : le corps de bois aux arêtes arrondies
-  (`RoundedBoxGeometry` à 6 segments), **deux sangles de cuir** (à la place des bandes de métal) et leurs filets, les ferrures et les
-  montants de métal martelé, **des rivets bombés** (`InstancedMesh` : sur les sangles, la serrure, les montants), le couvercle de
-  planches (le fil dans sa longueur) cerclé de cuir, 96 segments ; les cornes d'ivoire vernies du Minotaure (`MeshPhysicalMaterial`,
-  `clearcoat`). La vitrine pose ses filets plus doux (0,22 de la couleur de la rareté).
-- **La lumière et l'environnement** : la carte graphique garde `RoomEnvironment` en PMREM ; **le rendu logiciel** reçoit un studio
-  léger (`ps3EnvLeger` : un cube de six canevas — la boîte à lumière chaude au-dessus, un contre-jour froid, le sol noir — que les
-  métaux reflètent sans passes de flou) : plus besoin d'éteindre les métaux (`ps3SansEnv` ne sert plus que sans environnement).
-- **L'anticrénelage et la densité de l'écran** : l'ouverture passe par un tampon **multiéchantillonné** (`WebGLMultisampleRenderTarget`,
-  4 échantillons, WebGL 2, une carte graphique et `EXT_color_buffer_float` : `PS3.ms`), sinon **un FXAA** dans la passe de sortie
-  (`PS3.fxaa`, `PS3.sortie.uniforms.px` recalé par `ps3Cadrer`) — le post-traitement perdait l'anticrénelage du canevas ; la densité
-  de l'écran jusqu'à 2 (1,75 avant). La vitrine : le multiéchantillonnage du canevas avec une carte graphique ; **en rendu logiciel,
-  dessinée au double et réduite** (`E.ss = 2`, un suréchantillonnage) ; les portraits toujours en double densité. **Le comportement ne
-  change pas** (ouvrir, la vitrine qu'on fait tourner, les portraits de la piste, le mouvement réduit).
+Les quatre coffres (la malle d'Hermès, le Trésor de Ploutos, la mallette de Midas, la caisse du Minotaure), leurs matières, leur dessin
+2D, leur poids et ce qui reste à valider : note `communaute-pass-coffres` (déplacée d'ici le 9 novembre 2026).
 
 ## Combien de cartes ont leur œuvre
 
@@ -168,9 +153,9 @@ Buttonwood).
 | Créatures | 30 / 37 | les seize du matin ; le sanglier d'Érymanthe, le taureau de Crète, Ladon, le dragon de Colchide (Turner), Python, les juments de Diomède, la biche de Cérynie, le sanglier de Calydon, les oiseaux du Stymphale ; **8 novembre (estampes)** : Scylla et Argos (Tempesta), Chiron (Tardieu), les Érinyes (Bonasone), le Phénix (Callot) |
 | Lieux | 20 / 32 | Delphes (un trépied) ; le Labyrinthe (la pièce de Cnossos, l'emblème), Cnossos (une labrys), Éleusis, Épidaure, le Styx et les Enfers (Patinir), les Hespérides, et des vues anciennes qui nomment le lieu (l'Acropole, Mycènes, les Colonnes d'Héraclès — Gibraltar —, l'Olympe, la mer Égée, l'Atlantide de Kircher) ; **8 novembre (estampes)** : Troie (Bonasone, le cheval qui entre), Thèbes (le Maître de Cadmus), le Parnasse (Marcantonio), l'île d'Éa (Tempesta, Circé), Ogygie (Duclos, l'île de Calypso), les Champs Élysées (Küsel, un décor de théâtre) |
 | Objets | 15 / 29 | la foudre, le caducée ; la Toison d'or (Phrixos sur le bélier, l'emblème), un casque corinthien pour celui d'Hadès, la lyre (Apollon), la corne d'abondance, le trident, une bague grecque pour l'anneau de Gygès, la pomme (le Jugement de Pâris), le cheval de Troie (pithos de Mykonos), les ailes de Dédale, l'outre d'Éole — chacun légendé tel qu'il est ; **8 novembre (estampes)** : la jarre de Pandore (Bonasone, marquée SPES), les pommes d'or (Diana Scultori, l'Hercule du Speculum), le Palladion (Perret, dans la main de Diomède) |
-| Légendes du trading | 7 / 53 | Livermore ; J. P. Morgan, Hetty Green, Keynes, Graham, Volcker, Muriel Siebert (de vraies photos du domaine public) ; **jamais une personne vivante** |
-| Grands événements | 15 / 108 | la VOC, la tulipomanie, les mers du Sud, le Jeudi noir ; Law (1720), le vendredi noir de l'or (1869), les paniques de 1873 et 1907, le Mardi noir, le CBOT, le premier Wall Street Journal, la Fed (1913), Bretton Woods, le choc pétrolier (1973) ; l'accord de Buttonwood (1792, l'acte manuscrit, 8 novembre 2026) ; le Black Monday reste en médaille (le test le veut) |
-| Mèmes, films, livres | 0 | des médailles, voulu (jamais une affiche ni une couverture) |
+| Légendes du trading | 45 / 53 | Livermore ; J. P. Morgan, Hetty Green, Keynes, Graham, Volcker, Muriel Siebert (de vraies photos du domaine public) ; **jamais une personne vivante** ; **9 novembre 2026, 38 de plus** : le lieu, l'objet ou l'époque de leur légende, légendés tels qu'ils sont (voir « Les légendes du trading » plus bas) |
+| Grands événements | 93 / 108 | les quinze d'avant (la VOC, la tulipomanie, les mers du Sud, Law, Buttonwood, le CBOT, le vendredi noir de l'or, les paniques de 1873 et 1907, le premier Wall Street Journal, la Fed, les jeudi et mardi noirs, Bretton Woods, le choc pétrolier) ; **78 de plus le 9 novembre 2026** (voir « Les grands événements des marchés ») ; le Flash Crash reste en médaille (le témoin du test) |
+| Mèmes, films, livres | 64 / 64 | **9 novembre 2026** (l'utilisateur : « des visuels pour les cartes trading et culture ») : jamais une affiche, une couverture, une image de film ni l'image d'un mème — une scène du domaine public qui raconte la carte, légendée telle qu'elle est (voir « La culture illustrée ») |
 
 **La troisième vague, des estampes (8 novembre 2026)** — l'utilisateur a validé des œuvres non antiques pour les cartes
 mythologiques sans œuvre antique sûre (« Fais tout ») : **35 cartes de plus** (139 → 174 au compte de `passart.mjs` ; un autre chantier
@@ -215,23 +200,35 @@ Deucalion, Hippolyte, Télémaque ; Pandore n'a que du CC BY-SA, refusé), douze
 les Harpies, Charybde, Scylla, Chiron, Talos, Argos, les Grées, le Phénix, les Érinyes), dix-sept objets, dix-huit lieux, les légendes
 vivantes ou sans photo libre (Dow et Bachelier : trop petites), et la plupart des événements (récents, ou sans image libre).
 
+## Le trading et la culture illustrés (9 novembre 2026)
+
+Les légendes du trading, les grands événements des marchés et la culture (mèmes, films, livres) : note `communaute-pass-art-2`.
+
 ## Le poids
 
 `index.html` : **+55 Ko** (16 661 967 → 16 717 264 octets : `pass-art.js` 33 Ko avec son registre, `pass-art.css` 9 Ko, les matières de
 `pass-3d.js`). Le dépôt : `pass-art/` **4,9 Mo** (5 097 637 octets : 126 images webp et `registre.json`), hors d'`index.html`, chargées
 à l'écran seulement. Le 8 novembre 2026 (les cartes claires et dix cartes de plus) : `index.html` +1,8 Ko (le registre court) ;
-`pass-art/` 19,9 Mo (198 images en deux tailles et `registre.json`, les bannières refaites comprises).
+`pass-art/` 19,9 Mo (198 images en deux tailles et `registre.json`, les bannières refaites comprises). Les grands événements
+(9 novembre 2026) : 78 images, `pass-art/` +8,2 Mo ; `index.html` +12 Ko (le registre court). La culture (9 novembre
+2026) : `index.html` +9 Ko (le registre court, les crédits) ; `pass-art/` +5,9 Mo (128 fichiers, 176 Ko au plus). Les coffres 3D : note
+`communaute-pass-coffres`.
 
 ## Tests
 
 `passart.mjs` (1440 900, 390 844 ; `JD_DPR=2` pour des captures nettes, `JD_SANS3D=1` sans la partie 3D, `JD_CLAIR=1`) : le registre
-couvre chaque image avec une licence libre et son musée, rien au-delà de 190 Ko, Vercel sert `/pass-art/` ; chaque œuvre de la page
+couvre chaque image avec une licence libre et son musée (les versions larges des bannières aussi, `fichiers_l` : 150 et 50 Ko au plus,
+leur zone dite, la même dans la page, chacune à sa taille), rien au-delà de 190 Ko, Vercel sert `/pass-art/` ; chaque œuvre de la page
 existe et se charge (ses deux tailles) et illustre une carte qui existe ; un cadre par rareté (six dessins, la grecque dès Héroïque,
 du fer à l'or, les perles et l'émail), sans reflet ni animation ; la saison et sa bannière, le boss en bannière, chaque quête son
-héros, les familles, l'album (le format 3:4, la police gravée, une carte pas encore à toi dans l'ombre), une médaille pour le Jeudi
-noir, la fiche et la ligne de l'œuvre, Échap ; la vitrine (`psArtVitrineHTML`, `vx` publié et relu) ; les crédits de Mon profil ; les
-coffres 3D (la vitrine dessinée et nette, ses matières, les portraits, l'ouverture adoucie — MSAA ou FXAA — sans erreur) ; rien de
-natif, aucun title, rien qui déborde, aucune image refusée, aucune erreur.
+héros, les familles, l'album (le format 3:4, la police gravée, une carte pas encore à toi dans l'ombre), une médaille pour le Flash
+Crash (le Black Monday jusqu'au 9 novembre 2026), la fiche et la ligne de l'œuvre, Échap ; la vitrine (`psArtVitrineHTML`, `vx` publié et relu) ; les crédits de Mon profil ; les
+coffres 3D (la vitrine dessinée et nette, ses matières — toile et cuir pour Hermès —, les portraits, l'ouverture adoucie — MSAA ou FXAA
+— sans erreur ; depuis le 8 novembre 2026, **chacun des quatre coffres** : ses matières dites — toile monogrammée, cuir, bronze ;
+marbre veiné, argent poli, frise niellée, pièces (le Trésor de Ploutos : son encombrement, mesuré instance par instance, et son toit accroché
+à l'arrière, à la hauteur de la fente) ; laque, or martelé ; titane, blindage, obsidienne —, au moins trois matières dessinées, le studio des
+coffres sur toutes, moins de 40 000 triangles, ses pièces animées et le couvercle accroché au corps) ; rien de natif, aucun title, rien
+qui déborde, aucune image refusée, aucune erreur.
 
 ## À valider avec l'utilisateur
 
@@ -239,7 +236,7 @@ natif, aucun title, rien qui déborde, aucune image refusée, aucune erreur.
   Héraclès sur les tétradrachmes d'Alexandre, le Cyclope de la fresque de Boscotrecase, Ulysse de Sperlonga…).
 - Les cadres : le fer → le bronze → l'argent → l'or → l'or ciselé → l'or émaillé de noir, et le cabochon de la rareté.
 - Cinzel pour les noms (cartes, boss, saisons) ; la médaille guillochée pour les cartes sans œuvre.
-- Les coffres : le cuir des sangles (à la place des bandes de métal), les essences (chêne, noyer, ébène, obsidienne), les rivets.
+- Les coffres 3D (dont le Trésor de Ploutos, 9 novembre 2026) : note `communaute-pass-coffres`.
 - La vitrine du profil : six cartes, la plus rare d'abord.
 
 ## Raccord avec le Pass à cinq onglets (fusion du 7 novembre 2026)

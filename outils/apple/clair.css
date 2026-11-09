@@ -453,3 +453,9 @@ html.v2.clair .sph-pf .sph-ban::after{background:linear-gradient(180deg,transpar
    ligne de l'œuvre de la fiche aussi. */
 html.v2.clair .psa{--jd-cs:dark;color-scheme:dark}
 html.v2.clair .pcd-c.non>.psa .psa-k{filter:saturate(.85) brightness(.88)}
+/* La salle en direct (outils/communaute/salle-live.css) : « Bravo » et « Applaudi » restent des capsules grises en clair ; la pastille
+   « En direct » se détache de la carte blanche. */
+html.v2.clair .sdl-bv,html.v2.clair .sdl-bv-n{background:#E5E5EA;color:#1D1D1F}
+html.v2.clair .sdl-bv:hover{background:#D1D1D6}
+html.v2.clair .sdl-bv.fait{background:#C7C7CC}
+html.v2.clair .sdl-pil{border-color:#fff}
