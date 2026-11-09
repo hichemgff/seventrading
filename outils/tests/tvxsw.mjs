@@ -164,7 +164,7 @@ async function run() {
   const majH0 = local.maj;
   horloge += 5000;
   await sw({ k: 'histo', env: 'demo', compte: 'APEX-123456-07', csv: CSV });
-  t('un relevé Performance capté est gardé sur le disque', local.histo && local.histo['demo|APEX-123456-07'] && local.histo['demo|APEX-123456-07'].csv.indexOf('buyFillId') >= 0);
+  t('un relevé Performance capté est gardé sur le disque', local.histo && [].concat(local.histo['demo|APEX-123456-07'] || []).some(h => h.csv.indexOf('buyFillId') >= 0));
   t('… et réveille l’onglet Minotor (le compte est relié)', local.maj !== majH0);
   r = await sw({ k: 'pull' });
   t('pull rend l’historique du compte relié', r.histo && r.histo.length === 1 && r.histo[0].compte === 'APEX-123456-07' && r.histo[0].csv === CSV);
@@ -193,16 +193,16 @@ async function run() {
   const CSVV = 'symbol,qty,buyPrice,sellPrice,pnl,boughtTimestamp,soldTimestamp,buyFillId,sellFillId\n"MNQZ6","1","27132.50","27145.50","$26.00","11/06/2026 15:32:33","11/06/2026 15:33:10","v1","w1"';
   await sw({ k: 'histo', env: 'demo', compte: 'APEX-123456-07', csv: CSVV, vue: 1 });
   r = await sw({ k: 'pull' });
-  const hv = r.histo.find(h => h.compte === 'APEX-123456-07');
+  const hv = r.histo.filter(h => h.compte === 'APEX-123456-07').pop();
   t('0.8 : la vue « Aller » garde sa marque jusqu’à Minotor', hv && hv.vue === 1 && hv.csv === CSVV);
   const emV = hv && hv.emp;
   await sw({ k: 'histo', env: 'demo', compte: 'APEX-123456-07', csv: CSVV.slice(0, -10) + 'v9","w99"', vue: 1 });
-  t('… une autre période (même début, même longueur) a une autre empreinte', (await sw({ k: 'pull' })).histo.find(h => h.compte === 'APEX-123456-07').emp !== emV);
+  t('… une autre période (même début, même longueur) a une autre empreinte', (await sw({ k: 'pull' })).histo.filter(h => h.compte === 'APEX-123456-07').pop().emp !== emV);
   // 0.9 : les frais réels du relevé passent ; le même relevé avec ses frais est un autre relevé (il repart vers Minotor).
   const RES = { frais: 94.72, contrats: 148, brut: 1027, net: 932.28 };
-  const emAvant = (await sw({ k: 'pull' })).histo.find(h => h.compte === 'APEX-123456-07').emp;
+  const emAvant = (await sw({ k: 'pull' })).histo.filter(h => h.compte === 'APEX-123456-07').pop().emp;
   await sw({ k: 'histo', env: 'demo', compte: 'APEX-123456-07', csv: CSVV.slice(0, -10) + 'v9","w99"', vue: 1, res: RES });
-  const hr = (await sw({ k: 'pull' })).histo.find(h => h.compte === 'APEX-123456-07');
+  const hr = (await sw({ k: 'pull' })).histo.filter(h => h.compte === 'APEX-123456-07').pop();
   t('0.9 : le relevé et ses frais réels passent jusqu’à Minotor (une autre empreinte)', hr && JSON.stringify(hr.res) === JSON.stringify(RES) && hr.emp !== emAvant);
   // 0.9 : les comptes dont l'onglet Tradovate ouvre le relevé (seulement des comptes reliés), et où il en est.
   await sw({ k: 'ready', uid: 'u1', envoyer: ['demo|88', 'demo|99'], releves: ['demo|88', 'demo|12345'] }, { origin: 'https://minotortrading.com' });
@@ -308,6 +308,48 @@ async function run() {
     await sw({ k: 'tv', env: 'live', rows: [], comptes: [], soldes: [] });
     t('une publication sans diagnostic garde le dernier', (await sw({ k: 'pull' })).flux.live.diag.exec === 6);
     t('ready le livre aussi', !!(await sw({ k: 'ready', uid: 'u1', envoyer: [] })).flux);
+  }
+
+  // 0.10.1 : relire — les trades déjà livrés d'un compte relié, depuis une date, repartent (leurs accusés s'effacent) ; un compte
+  // non relié ou une date plus récente que les trades : rien.
+  {
+    await sw({ k: 'ready', uid: 'u1', envoyer: ['demo|88'] });
+    const L0 = (await sw({ k: 'pull' })).lots || [];
+    if (L0.length) await sw({ k: 'ack', lotId: L0[0].id, ids: L0[0].rows.map(r => String(r.id)) });
+    const avant = ((await sw({ k: 'pull' })).lots || []).length;
+    const n0 = Object.keys(local.envoye['demo|88'] || {}).length;
+    const r1 = await sw({ k: 'relire', cle: 'demo|77', depuis: '2000-01-01' });
+    t('relire un compte non relié : rien', r1.n === 0);
+    const r2 = await sw({ k: 'relire', cle: 'demo|88', depuis: '2999-01-01' });
+    t('relire depuis une date à venir : rien', r2.n === 0);
+    const r3 = await sw({ k: 'relire', cle: 'demo|88', depuis: '2000-01-01' });
+    const apres = (await sw({ k: 'pull' })).lots || [];
+    const dansFile = Object.keys(local.file['demo|88'] || {}).length;
+    t('relire : les trades déjà livrés encore gardés repartent (' + r3.n + ' sur ' + dansFile + ' gardés, ' + avant + ' lot avant)', avant === 0 && r3.n === dansFile && r3.n > 0 && apres.length === 1 && apres[0].rows.length === r3.n);
+  }
+
+  // 0.10.2 : plusieurs relevés par compte — « Aujourd'hui » (que Tradovate charge en ouvrant ses rapports) ne chasse plus « Cette
+  // année » ; livrés du plus ancien au plus récent ; « relire » efface les accusés du compte ; un disque d'avant (un objet, une
+  // chaîne) se relit.
+  {
+    const K = 'demo|APEX-123456-07', AN = 'symbol,qty\nannee', AU = 'symbol,qty\naujourdhui';
+    local.histo[K] = { csv: 'ancien', at: horloge, emp: 'E0', vue: 1, res: null }; local.histoAck[K] = 'E0';
+    sw = demarrer();
+    t('un disque d’avant (un relevé seul, un accusé en chaîne) se relit : rien à livrer', !(await sw({ k: 'pull' })).histo.some(h => h.cle === K));
+    horloge += 1000; await sw({ k: 'histo', env: 'demo', compte: 'APEX-123456-07', csv: AN, vue: 1 });
+    horloge += 1000; await sw({ k: 'histo', env: 'demo', compte: 'APEX-123456-07', csv: AU, vue: 1 });
+    let L = (await sw({ k: 'pull' })).histo.filter(h => h.cle === K);
+    t('« Cette année » puis « Aujourd’hui » : les deux livrés, dans l’ordre (' + L.map(h => h.csv.split('\n')[1]).join(', ') + ')', L.length === 2 && L[0].csv === AN && L[1].csv === AU);
+    await sw({ k: 'histoAck', cle: K, emp: L[0].emp });
+    L = (await sw({ k: 'pull' })).histo.filter(h => h.cle === K);
+    t('un accusé ne vaut que pour son relevé', L.length === 1 && L[0].csv === AU);
+    await sw({ k: 'histoAck', cle: K, emp: L[0].emp });
+    t('tous accusés : plus rien', !(await sw({ k: 'pull' })).histo.some(h => h.cle === K));
+    await sw({ k: 'histoAck', cle: K, emp: 'relire-3' });
+    L = (await sw({ k: 'pull' })).histo.filter(h => h.cle === K);
+    t('« relire » : tous les relevés gardés du compte repartent (' + L.length + ')', L.length === 3 && L[0].csv === 'ancien');
+    for (let i = 0; i < 8; i++) { horloge += 1000; await sw({ k: 'histo', env: 'demo', compte: 'APEX-123456-07', csv: AU + i }); }
+    t('six relevés au plus par compte', [].concat(local.histo[K]).length === 6);
   }
 
   console.log((ko ? '\n✗' : '\n✓') + ' sw.js : ' + ok + ' passent, ' + ko + ' échouent');

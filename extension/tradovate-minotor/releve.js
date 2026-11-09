@@ -115,45 +115,73 @@
   }
 
   /* ── Le bouton « Rapports » : par son nom, sinon par le chemin retenu ── */
+  // Un élément cliquable qui porte ce nom : son attribut (title, aria-label, bulle), ou son texte — aussi un texte posé dans un
+  // span d'un élément de menu (on clique alors l'élément de menu).
   function boutonRapports() {
     var c = [];
     document.querySelectorAll('[title],[aria-label],[data-original-title],[data-tooltip],[data-tip],[data-title]').forEach(function (el) {
       if (OUVRIR.test(libelle(el))) c.push(el);
     });
-    if (!c.length) document.querySelectorAll('button, a, li, [role=button], [role=menuitem], [role=tab]').forEach(function (el) {
-      if (OUVRIR.test(txt(el))) c.push(el);
+    if (!c.length) document.querySelectorAll('button, a, li, [role=button], [role=menuitem], [role=tab], span, div').forEach(function (el) {
+      if (el.children.length > 2 || !OUVRIR.test(txt(el))) return;
+      c.push(el.closest('button, a, li, [role=button], [role=menuitem], [role=tab]') || el);
     });
     c = c.filter(sur);
-    return c[0] || trouverAppris();
+    return c[0] || null;
   }
-  // Le trader ouvre lui-même ses rapports : le chemin de son clic est retenu (une fois pour toutes).
+  /* Le trader ouvre lui-même ses rapports : le chemin de ses clics est retenu (0.10.3, 9 novembre 2026 — le chemin n'était jamais
+     retenu : l'élément cliqué était décrit 1,5 s après le clic, quand le menu qui le portait s'était refermé, et le décrire
+     exigeait qu'il soit encore visible). Chaque vrai clic est décrit À L'INSTANT du clic ; quand la fenêtre des rapports paraît
+     (on la guette 12 s), le dernier clic est l'étape qui l'ouvre, et le clic d'avant, s'il a eu lieu dans les 6 s, celle qui a
+     ouvert le menu (deux étapes au plus). Jamais un bouton d'ordre (sur). */
+  var clics = [];
   document.addEventListener('click', function (e) {
     if (!e.isTrusted || enCours) return;
-    var el = e.target, avant = !!fenetre();
-    setTimeout(function () { if (!avant && fenetre()) apprendre(el); }, 1500);
+    var ouverte = !!fenetre();
+    clics.push({ t: Date.now(), d: decrire(e.target), ouverte: ouverte });
+    if (clics.length > 8) clics.shift();
+    if (ouverte) return;
+    var t0 = Date.now();
+    (function guetter() {
+      if (fenetre()) { retenir(); return; }
+      if (Date.now() - t0 < 12000) setTimeout(guetter, 300);
+    })();
   }, true);
   function chemin(el) {
     var p = [];
     while (el && el !== document.body && p.length < 30) { var i = 0, s = el; while ((s = s.previousElementSibling)) i++; p.unshift(i); el = el.parentElement; }
     return p;
   }
-  function apprendre(el) {
-    var b = el && el.closest ? (el.closest('button, a, [role=button], [role=menuitem], [title], [aria-label], [data-tooltip], [data-original-title]') || el) : null;
-    if (!b || !sur(b)) return;
+  function decrire(el) {
+    var b = el && el.closest ? (el.closest('button, a, li, [role=button], [role=menuitem], [role=tab], [role=option], [title], [aria-label], [data-tooltip], [data-original-title]') || el) : null;
+    if (!b || !sur(b)) return null;
     var cls = [].slice.call(b.classList || []).filter(function (c) { return !/active|hover|focus|selected|open|show/i.test(c); }).slice(0, 6);
-    var d = { tag: b.tagName, id: b.id || '', cls: cls, lib: libelle(b).slice(0, 60), txt: txt(b).slice(0, 40), chemin: chemin(b) };
-    disque.cheminRapports = d;
-    try { chrome.storage.local.set({ cheminRapports: d }); } catch (e) {}
+    return { tag: b.tagName, id: b.id || '', cls: cls, lib: libelle(b).slice(0, 60), txt: txt(b).slice(0, 40), chemin: chemin(b) };
   }
-  function trouverAppris() {
-    var d = disque.cheminRapports, c = null;
+  var retenuA = 0;
+  function retenir() {
+    if (Date.now() - retenuA < 3000) return;                  // deux guets pour la même ouverture : une seule fois
+    var L = clics.filter(function (c) { return !c.ouverte; });
+    var der = L[L.length - 1]; if (!der || !der.d) return;
+    var etapes = [der.d], av = L[L.length - 2];
+    if (av && av.d && der.t - av.t < 6000) etapes.unshift(av.d);
+    retenuA = Date.now();
+    disque.cheminRapports = { v: 2, at: Date.now(), etapes: etapes };
+    try { chrome.storage.local.set({ cheminRapports: disque.cheminRapports }); } catch (e) {}
+  }
+  // Un élément d'après sa description : son id, ses classes et son texte, son nom, sinon sa place dans la page.
+  function trouver(d) {
     if (!d || !d.tag) return null;
+    var c = null;
     if (d.id) c = document.getElementById(d.id);
+    if (!c && (d.txt || d.lib)) {
+      var l = document.querySelectorAll(d.tag);
+      for (var i = 0; i < l.length && !c; i++) if (((d.txt && txt(l[i]) === d.txt) || (d.lib && libelle(l[i]) === d.lib)) && visible(l[i])) c = l[i];
+    }
     if (!c && d.cls && d.cls.length) {
-      var l = [];
-      try { l = document.querySelectorAll(d.tag + '.' + d.cls.map(function (x) { return CSS.escape(x); }).join('.')); } catch (e) {}
-      if (l.length === 1) c = l[0];
-      else for (var i = 0; i < l.length && !c; i++) if ((d.lib && libelle(l[i]) === d.lib) || (d.txt && txt(l[i]) === d.txt)) c = l[i];
+      var m = [];
+      try { m = document.querySelectorAll(d.tag + '.' + d.cls.map(function (x) { return CSS.escape(x); }).join('.')); } catch (e) {}
+      if (m.length === 1) c = m[0];
     }
     if (!c && Array.isArray(d.chemin)) {
       var e = document.body;
@@ -161,6 +189,22 @@
       if (e && e.tagName === d.tag) c = e;
     }
     return c && sur(c) ? c : null;
+  }
+  // Ouvrir la fenêtre des rapports : le bouton par son nom, sinon les étapes retenues (une étape de menu n'est cliquée que si la
+  // suivante n'est pas déjà là : elle sert à la montrer).
+  async function ouvrirRapports() {
+    var b = boutonRapports();
+    if (b) { b.click(); return true; }
+    var C = disque.cheminRapports; if (!C) return false;
+    var E = C.v === 2 && Array.isArray(C.etapes) ? C.etapes : [C];
+    for (var i = 0; i < E.length; i++) {
+      if (i < E.length - 1 && trouver(E[i + 1])) continue;
+      var el = trouver(E[i]) || await attendre(function () { return trouver(E[i]); }, 3000);
+      if (!el || abandon) return false;
+      el.click();
+      await pause(500);
+    }
+    return true;
   }
 
   /* ── Une tentative, pour le compte affiché ── */
@@ -187,8 +231,7 @@
   }
   async function etapes(cible) {
     if (fenetre()) return 'deja';                       // une fenêtre de rapports déjà ouverte : elle est au trader
-    var b = boutonRapports(); if (!b) return 'bouton';
-    b.click();
+    if (!(await ouvrirRapports())) return 'bouton';
     var f = await attendre(fenetre, 6000); if (!f) return abandon || 'fenetre';
     var m = modale(f);
     if (!deCompte(m, cible.nom)) { fermer(m); return 'compte'; }
@@ -230,7 +273,9 @@
     return R.map(function (cle) { var c = C[cle]; return c ? { cle: cle, nom: String(c.nom || c.id) } : null; }).filter(function (c) {
       if (!c) return false;
       var a = A[c.cle]; if (!a) return true;
-      var att = a.etat === 'geste' || a.etat === 'deja' ? 5 * 60e3 : (a.etat === 'bouton' && !disque.cheminRapports ? 24 * 3600e3 : 6 * 3600e3);
+      var ch = disque.cheminRapports;
+      if (a.etat === 'bouton' && ch && (ch.at || 0) > (a.at || 0)) return true;      // un chemin appris depuis l'échec : on réessaie
+      var att = a.etat === 'geste' || a.etat === 'deja' ? 5 * 60e3 : (a.etat === 'bouton' && !ch ? 24 * 3600e3 : 6 * 3600e3);
       return m - (a.at || 0) > att;
     });
   }

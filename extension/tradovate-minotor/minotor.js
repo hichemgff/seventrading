@@ -4,7 +4,8 @@
  * un serveur : l'extension se contente de remettre à la page ce qu'elle a lu
  * dans l'onglet Tradovate, et la page l'écrit elle-même, par son chemin habituel.
  *
- * Messages page → extension : {source:'minotor-tvx-page', type:'whois'|'ready'|'ack'|'histoAck'|'cblAck'}
+ * Messages page → extension : {source:'minotor-tvx-page', type:'whois'|'ready'|'ack'|'histoAck'|'cblAck'|'relire'}
+ *   (relire, 0.10.1 : {cle, depuis} — redonner les trades déjà livrés de ce compte depuis cette date)
  *   (ack porte lotId et les ids des trades rangés ; histoAck et cblAck portent cle et emp)
  * Messages extension → page : {source:'minotor-tvx-ext', type:'hello'|'comptes'|'lot'|'histo'|'cbl'|'soldes'|'positions'|'flux'}
  *   (flux, 0.10 : {env: {derniere, diag}} — ce que l'onglet Tradovate a lu du jour : exécutions, paires, trades, ce qui manque)
@@ -12,7 +13,7 @@
  *   cbl, 0.6 : l'historique du solde d'un compte relié, {cle, s, liste, diag, cbh, src, emp} — cbh et src depuis la 0.7) */
 (function () {
   'use strict';
-  var VER = '0.10.0';
+  var VER = '0.10.3';
 
   function versPage(type, extra) {
     try { window.postMessage(Object.assign({ source: 'minotor-tvx-ext', type: type, ver: VER }, extra || {}), window.location.origin); } catch (e) {}
@@ -64,6 +65,7 @@
     if (d.type === 'ack') { auWorker({ k: 'ack', lotId: d.lotId, ids: Array.isArray(d.ids) ? d.ids : undefined }); return; }
     if (d.type === 'histoAck') { auWorker({ k: 'histoAck', cle: d.cle, emp: d.emp }); return; }
     if (d.type === 'cblAck') { auWorker({ k: 'cblAck', cle: d.cle, emp: d.emp }); return; }
+    if (d.type === 'relire') { auWorker({ k: 'relire', cle: d.cle, depuis: d.depuis }).then(function () { tirer(); }); return; }
   }, false);
 
   // Un trade attend Minotor (maj), ou un compte Tradovate apparaît : on tire.

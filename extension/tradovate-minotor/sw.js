@@ -169,39 +169,59 @@ function compteLie(env, nom) {
   }
   return false;
 }
+// 0.10.2 : plusieurs relevés par compte (HISTO_MAX, les plus récents), plus seulement le dernier — Tradovate charge « Aujourd'hui »
+// en ouvrant ses rapports, qui chassait « Cette année » avant que Minotor l'ait lu (9 novembre 2026 : « ça importe que la session
+// d'aujourd'hui »). S.histo[clé] = une liste (un objet seul sur un disque d'avant) ; S.histoAck[clé] = {empreinte: 1} (une chaîne
+// sur un disque d'avant).
+var HISTO_MAX = 6;
+function listeHisto(key) { var v = S.histo[key]; return !v ? [] : Array.isArray(v) ? v : [v]; }
+function acksHisto(key) { var a = S.histoAck[key]; if (!a) return {}; if (typeof a === 'string') { var o = {}; o[a] = 1; return o; } return a; }
 function elaguerHisto() {
   var limite = Date.now() - JOURS * 864e5;
   Object.keys(S.histo).forEach(function (key) {
-    if ((S.histo[key].at || 0) < limite) { delete S.histo[key]; delete S.histoAck[key]; }
+    var l = listeHisto(key).filter(function (h) { return h && (h.at || 0) >= limite; });
+    if (!l.length) { delete S.histo[key]; delete S.histoAck[key]; } else S.histo[key] = l;
   });
 }
-// Le trader a ouvert son relevé Performance : on garde le dernier par compte.
+// Le trader a ouvert son relevé Performance : on le garde avec les précédents de ce compte.
 function recevoirHisto(m) {
   var env = m.env; if (env !== 'demo' && env !== 'live') return;
   var compte = String(m.compte || ''), csv = String(m.csv || '');
   if (!csv) return;
   var emp = csv.length + ':' + csv.slice(0, 80) + ':' + csv.slice(-80) + ':' + JSON.stringify(m.res || null);   // deux périodes (ou un relevé avec ses frais) ne se confondent pas
-  var key = env + '|' + compte, cur = S.histo[key];
-  sante[env] = { derniere: Date.now() };
+  var key = env + '|' + compte, l = listeHisto(key);
+  sante[env] = Object.assign({}, sante[env] || {}, { derniere: Date.now() });
   try { chrome.storage.session.set({ sante: sante }); } catch (e) {}
-  if (cur && cur.emp === emp) return;        // le même relevé : rien à refaire
-  S.histo[key] = { csv: csv, at: Date.now(), emp: emp, vue: m.vue ? 1 : 0, res: m.res || null };
+  if (l.some(function (h) { return h && h.emp === emp; })) return;        // le même relevé : rien à refaire
+  l = l.concat([{ csv: csv, at: Date.now(), emp: emp, vue: m.vue ? 1 : 0, res: m.res || null }])
+    .sort(function (a, b) { return (a.at || 0) - (b.at || 0); }).slice(-HISTO_MAX);
+  S.histo[key] = l;
   elaguerHisto();
   if (compteLie(env, compte)) S.maj = Date.now();   // l'onglet Minotor écoute ce changement
   sauver(['histo', 'histoAck', 'maj']);
 }
-// Les relevés qui attendent Minotor : seulement pour un compte relié, pas encore importé.
+// Les relevés qui attendent Minotor : seulement pour un compte relié, pas encore importés, du plus ancien au plus récent (le plus
+// récent a le dernier mot sur une journée).
 function histoEnAttente() {
   var out = [];
   Object.keys(S.histo).forEach(function (key) {
-    var h = S.histo[key]; if (S.histoAck[key] === h.emp) return;
     var i = key.indexOf('|'), env = key.slice(0, i), nom = key.slice(i + 1);
     if (!compteLie(env, nom)) return;
-    out.push({ cle: key, env: env, compte: nom, csv: h.csv, emp: h.emp, vue: h.vue ? 1 : 0, res: h.res || null });
+    var acks = acksHisto(key);
+    listeHisto(key).forEach(function (h) {
+      if (!h || acks[h.emp]) return;
+      out.push({ cle: key, env: env, compte: nom, csv: h.csv, emp: h.emp, vue: h.vue ? 1 : 0, res: h.res || null, at: h.at || 0 });
+    });
   });
-  return out;
+  return out.sort(function (a, b) { return a.at - b.at; });
 }
-function accuserHisto(cle, emp) { if (cle && emp) { S.histoAck[cle] = emp; sauver(['histoAck']); } }
+// L'accusé d'un relevé ; « relire… » (Minotor relit ce qu'il a déjà lu, 0.10.2) efface les accusés de ce compte.
+function accuserHisto(cle, emp) {
+  if (!cle || !emp) return;
+  if (/^relire/.test(String(emp))) S.histoAck[cle] = {};
+  else { var a = acksHisto(cle); a[emp] = 1; S.histoAck[cle] = a; }
+  sauver(['histoAck']);
+}
 
 // ── L'historique du solde d'un compte relié (0.6, 0.7) ──
 // Le crochet de la 0.6 et de la 0.7 le demandait à Tradovate ; la 0.8 ne demande plus rien (Tradovate n'y donne que la séance
@@ -278,6 +298,19 @@ chrome.runtime.onMessage.addListener(function (msg, sender, repondre) {
       return;
     }
     if (msg.k === 'ack') { accuser(msg.lotId, msg.ids); repondre({ ok: 1 }); return; }
+    // 0.10.1 : Minotor redemande les trades déjà livrés d'un compte relié depuis une date (il en avait écarté à tort : des
+    // morceaux identiques d'un même ordre). Leurs accusés s'effacent ; ils repartent au prochain tirage, Minotor ne garde
+    // que ceux qui lui manquent (par leur identifiant).
+    if (msg.k === 'relire') {
+      var cr = String(msg.cle || ''), dep = /^\d{4}-\d{2}-\d{2}$/.test(String(msg.depuis || '')) ? String(msg.depuis) : '', nr = 0;
+      if (S.envoyer.indexOf(cr) >= 0 && S.envoye[cr]) {
+        var fr = S.file[cr] || {};
+        Object.keys(S.envoye[cr]).forEach(function (id) { var r = fr[id]; if (r && (!dep || String(r.td || '') >= dep)) { delete S.envoye[cr][id]; nr++; } });
+        if (nr) { S.maj = Date.now(); sauver(); }
+      }
+      repondre({ ok: 1, n: nr });
+      return;
+    }
     if (msg.k === 'histoAck') { accuserHisto(msg.cle, msg.emp); repondre({ ok: 1 }); return; }
     if (msg.k === 'cblAck') { accuserCbl(msg.cle, msg.emp); repondre({ ok: 1 }); return; }
     if (msg.k === 'etat') {

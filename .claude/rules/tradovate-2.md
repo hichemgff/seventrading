@@ -15,11 +15,40 @@ paths:
   - "outils/tests/mtvoix.mjs"
   - "outils/tests/cmdirect.mjs"
 ---
-# La synchro Tradovate et ce qu'elle nourrit (partie 2 sur 2)
+# La synchro Tradovate et ce qu'elle nourrit (partie 2 sur 3)
 
 Note déplacée de CLAUDE.md le 26 octobre 2026, telle quelle. Elle se charge seule quand Claude lit ou modifie un fichier de ses chemins.
 
 (Les sections « L'horloge de ta position », « Ta voix au moment du trade », « En direct dans la Communauté » et « À faire avant un lancement public » ont quitté la partie 1 le 8 novembre 2026, telles quelles, pour qu'elle reste sous 40 000 caractères.)
+
+### Les morceaux identiques, le relevé qui fait foi, vendredi rendu (0.10.1, 9 novembre 2026)
+
+L'utilisateur, captures à l'appui : « c'est faux ce qu'il dit » (Minotor : 56 trades, +$872 ; le relevé de Tradovate : 62 trades,
+Total P/L $661.58) puis « il n'a importé que la session d'aujourd'hui alors qu'il y avait une session vendredi ».
+- **Les 6 trades manquants** : `appliquerLot` reconnaissait un trade déjà là à sa signature (`tvxSign` : jour, secondes, sens,
+  contrat, quantité, prix) — même au sein d'un lot. Or Tradovate découpe un gros ordre en morceaux identiques (deux paires
+  `b1-s`, `b2-s`, mêmes secondes, mêmes prix) : le second passait pour un doublon. Désormais **la signature ne reconnaît qu'un trade
+  sans identifiant de Tradovate** (`idTv` : « achat-vente », deux nombres ; la vue « Aller » donne `v<n>-w<n>`, un CSV repassé par
+  Excel autre chose), **une fois chacun** (`parSignature`, `prendreSign`) ; un identifiant de Tradovate ne se reconnaît qu'à
+  lui-même.
+- **Le relevé fait foi, journée par journée** (`appliquerHisto`, vue « Aller » comme CSV) : chaque trade du relevé retrouve le sien
+  (son identifiant de Tradovate, sinon sa signature, une fois chacun) ; ceux qui manquent s'ajoutent ; un trade venu de Tradovate (`o`
+  x ou h) que le relevé n'a pas, **entré entre son premier et son dernier trade ce jour-là**, s'en va (un relevé pris en cours de
+  séance ne touche pas à la suite) ; un identifiant de Tradovate déjà au carnet n'entre jamais deux fois. Les frais réels suivent
+  (les comptes égaux). Bulle « Séances alignées sur ton relevé Tradovate ». Avant, la vue « Aller » laissait toute journée qui avait
+  déjà des trades.
+- **« Aujourd'hui » n'est pas l'historique** : l'historique n'est marqué importé (`histo`, `hde` = sa première journée) que si le
+  relevé remonte avant aujourd'hui, ou jusqu'à la création du compte (`createdAt`) ; une reprise du solde n'est retirée que par un
+  relevé qui remonte jusqu'à elle (`retirerReprises(C, de)`). **`histoRevoir`** (à chaque `ready`, une fois par compte) : un
+  historique marqué sans aucun trade du relevé (`o:'h'`) d'avant son jour redevient à importer (`hRevu`) — l'extension rouvrira
+  « Cette année », l'étape guidée revient — et une reprise retirée à tort peut revenir (`rep` effacé).
+- **Les trades écartés ce matin reviennent seuls** : `lotRelire` (une fois par compte, `tvx.lv` = 2, extension 0.10.1 et plus :
+  `TVX.ver`) envoie `relire` `{cle, depuis: dix jours}` ; `sw.js` efface les accusés de ces trades encore gardés, `minotor.js` relaie
+  et tire ; `appliquerLot` ne garde que ceux qui manquent (par leur identifiant). Extension **0.10.1**.
+- Tests : `tvsync.mjs` (section 6 : un autre identifiant de Tradovate aux mêmes secondes et prix = un deuxième morceau, un CSV
+  repassé par Excel reconnu une fois ; 13 : la journée complétée, le direct hors de la fenêtre gardé ; 15 : deux morceaux identiques
+  d'un lot, la migration, `relire` une fois, le relevé « Aujourd'hui » qui fait foi sans marquer l'historique ni retirer la reprise
+  de vendredi, « Cette année » qui ramène vendredi), `tvxsw.mjs` (80 : `relire`), `tvxe2e.mjs`, `seancev.mjs`.
 
 ### La journée en direct sans passer par Rapports (extension 0.10, 9 novembre 2026)
 
