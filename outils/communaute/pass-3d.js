@@ -23,14 +23,14 @@
 var PS3={pret:false,ch:null,ko:false,ren:null,comp:null,rp:null,bloom:null,env:null,raf:0,S:null,gl:null};
 // Les quatre coffres (8 novembre 2026 : « ce qui me dérange, c'est le design des boîtes, qui est moche… des boîtes dans ce
 // style-là, mais adapté à Minotor Trading, donc mythologie grecque mélangée au trading ») : des objets de collection, une silhouette
-// et des matières par prix — la malle de voyage d'Hermès (toile monogrammée, cuir noir, bronze), la mallette du desk de Ploutos
-// (aluminium strié, chrome, autocollants), la mallette de Midas (laque noire que l'or gagne depuis l'empreinte d'une main), la caisse
-// blindée du Minotaure (titane noir, le labyrinthe gravé qui s'allume, l'écusson MINOTOR, les cornes). W, D : la largeur et la
+// et des matières par prix — la malle de voyage d'Hermès (toile monogrammée, cuir noir, bronze), le Trésor de Ploutos (un temple-trésor
+// de marbre veiné et d'argent, sa frise de bougies, la corne d'abondance du fronton ; 9 novembre 2026), la mallette de Midas (laque
+// noire que l'or gagne depuis l'empreinte d'une main), la caisse blindée du Minotaure (titane noir, le labyrinthe gravé qui s'allume, l'écusson MINOTOR, les cornes). W, D : la largeur et la
 // profondeur ; Hb : la hauteur du corps (la fente, la charnière du couvercle à l'arrière) ; hL : celle du couvercle ; lueurV, lueurP :
 // les filets au repos dans la vitrine et sur les portraits (la part de la couleur de la plus haute rareté du coffre).
 var PS3_COF={
   bronze:{forme:'malle',W:2.36,D:1.38,Hb:1.12,hL:.46,lueurV:.22,lueurP:0,mat:'toile monogrammée, cuir noir, bronze'},
-  argent:{forme:'mallette',W:2.52,D:1.66,Hb:.9,hL:.54,lueurV:.22,lueurP:0,mat:'aluminium strié, chrome, autocollants'},
+  argent:{forme:'tresor',W:2.56,D:1.8,Hb:1.22,hL:.45,lueurV:.22,lueurP:0,mat:'marbre veiné, argent poli et brossé, frise niellée, pièces d’or'},
   or:{forme:'midas',W:2.44,D:1.5,Hb:1.02,hL:.54,lueurV:.22,lueurP:0,mat:'laque noire, or martelé'},
   minotaure:{forme:'caisse',W:2.7,D:1.66,Hb:1.16,hL:.64,lueurV:.9,lueurP:.85,mat:'titane noir, blindage, obsidienne, or'}
 };
@@ -72,8 +72,6 @@ function ps3Webgl(){
   return PS3.gl;
 }
 function ps3Prechauffer(){
-  // l'œuvre de l'autocollant de Ploutos (la corne d'abondance) : chargée d'avance, pour les portraits, la vitrine et l'ouverture
-  try{ps3ImgCorne()}catch(e){}
   // la police gravée des noms (Cinzel, déjà dans la page) : ses graisses chargées d'avance pour les canevas de l'ouverture
   try{if(document.fonts&&!PS3.pol){PS3.pol=1;['700 64px Cinzel','900 64px Cinzel'].forEach(function(f){document.fonts.load(f).catch(function(){})})}}catch(e){}
   if(PS3.pret||PS3.ch||PS3.ko||!ps3Webgl()||typeof m3Charger!=='function'||typeof m3Script!=='function')return PS3.ch;
@@ -373,12 +371,12 @@ function ps3TexMetal(){
     d[o]=100+m*120;d[o+1]=165+m*50+b*40;d[o+2]=0;d[o+3]=255}});
   return {data:ps3Texture(dt,false,[2,2])}});
 }
-// Le métal brossé (le chrome, le titane) et l'aluminium strié de la mallette (des stries régulières dans le relief).
-function ps3TexBrosse(strie){
-  return ps3Tx(strie?'alu':'brosse',function(){var N=ps3Bruit(strie?77:19), S=256;
-  var dt=ps3Canevas(S,S,function(d){for(var y=0;y<S;y++){var st=strie?Math.pow(.5+.5*Math.cos(y/S*Math.PI*2*16),.7):.5;
+// Le métal brossé (l'argent du Trésor, le titane) : des stries fines dans le relief et la rugosité.
+function ps3TexBrosse(){
+  return ps3Tx('brosse',function(){var N=ps3Bruit(19), S=256;
+  var dt=ps3Canevas(S,S,function(d){for(var y=0;y<S;y++)
     for(var x=0;x<S;x++){var o=(y*S+x)*4, b=N(x*.012,y*1.1,3), f=N(x*.25,y*.04,2);
-      d[o]=strie?70+st*150+b*16:110+b*36;d[o+1]=96+b*96+f*40;d[o+2]=0;d[o+3]=255}}});
+      d[o]=110+b*36;d[o+1]=96+b*96+f*40;d[o+2]=0;d[o+3]=255}});
   return {data:ps3Texture(dt,false)}});
 }
 // Les motifs du monogramme d'Hermès (une case de 64 sur 64, centrée) : le « M » aux cornes de la pièce des Mint’or, le caducée, l'aile
@@ -433,58 +431,133 @@ function ps3TexMain(){
   b.fillStyle='#000';b.fillRect(0,0,S,S);b.filter='blur(5px)';b.fillStyle=b.strokeStyle='#bbb';dessin(b);b.filter='none';
   var T=THREE, m=new T.CanvasTexture(c), r=new T.CanvasTexture(cb);return {map:m,bump:r}});
 }
-// Les autocollants de la mallette de Ploutos, découpés (l'alpha découpe la forme) : la corne d'abondance du Codex (la pièce d'or de
-// pass-art, cerclée d'or, sur son liseré blanc), une étiquette de ticker « NQ », une petite bougie. L'œuvre pas encore chargée : une
-// pièce gravée à sa place, redessinée quand elle arrive.
-function ps3ImgCorne(){
-  if(PS3.imCorne)return PS3.imCorne;
-  var im=new Image(), base=typeof PSA_BASE!=='undefined'?PSA_BASE:'/pass-art/', v=typeof PSA_V!=='undefined'?PSA_V:'1';
-  im.decoding='async';PS3.imCorne=im;
-  im.onload=im.onerror=function(){im.fini=true;var L=PS3.imAtt||[];PS3.imAtt=[];L.forEach(function(f){try{f()}catch(e){}})};
-  im.src=base+'corne-p.webp?v='+v;return im;
+/* Les matières du Trésor de Ploutos (9 novembre 2026) : le marbre veiné, l'argent niellé (la frise des bougies, les volutes, les
+   vantaux), le bandeau des cotes, la dédicace gravée. */
+// Un bruit de valeur qui se répète (tuilable : une face se raccorde à la suivante) — p cases par côté, doublées à chaque octave.
+function ps3BruitT(graine){
+  var r=ps3Alea(graine), V=new Float32Array(65536);for(var i=0;i<65536;i++)V[i]=r();
+  var n=function(x,y,p){var xi=Math.floor(x), yi=Math.floor(y), xf=x-xi, yf=y-yi, x0=((xi%p)+p)%p, y0=((yi%p)+p)%p, x1=(x0+1)%p, y1=(y0+1)%p;
+    var a=V[y0*256+x0], b=V[y0*256+x1], c=V[y1*256+x0], d=V[y1*256+x1], u=xf*xf*(3-2*xf), v=yf*yf*(3-2*yf);
+    return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v};
+  return function(u,v,p0,o){var s=0, am=.5, t=0, p=p0;for(var k=0;k<(o||5);k++){s+=n(u*p,v*p,p)*am;t+=am;p*=2;am*=.5}return s/t};
 }
-function ps3CorneLa(){var im=ps3ImgCorne();return !!(im.fini||im.complete&&im.naturalWidth)}
-function ps3TexCollant(k){
-  var X=PS3.tx||(PS3.tx={}), cle='colle-'+k;if(X[cle])return X[cle];
-  var T=THREE, W=k==='nq'?256:k==='bougie'?128:256, H=k==='bougie'?256:k==='nq'?128:256, c=ps3Canv(W,H), x=c.getContext('2d'), im=k==='corne'?ps3ImgCorne():null;
-  var dessin=function(){x.clearRect(0,0,W,H);x.lineJoin='round';x.lineCap='round';
-    if(k==='corne'){
-      x.beginPath();x.arc(128,128,126,0,Math.PI*2);x.fillStyle='#F2EFE8';x.fill();
-      x.save();x.beginPath();x.arc(128,128,113,0,Math.PI*2);x.clip();x.fillStyle='#060504';x.fillRect(0,0,W,H);
-      if(im&&im.complete&&im.naturalWidth){var s=1.13;x.drawImage(im,128-120*s,128-147*s,240*s,320*s)}
-      else{x.fillStyle=ps3Or(x,40,40,216,216);x.beginPath();x.arc(128,128,92,0,Math.PI*2);x.fill();x.strokeStyle='#3a2a0c';x.lineWidth=6;
-        x.beginPath();x.moveTo(92,180);x.quadraticCurveTo(150,170,150,96);x.moveTo(110,186);x.quadraticCurveTo(170,168,168,100);x.stroke()}
-      x.restore();x.lineWidth=4;x.strokeStyle=ps3Or(x,0,0,W,H);x.beginPath();x.arc(128,128,112,0,Math.PI*2);x.stroke();
-    }else if(k==='nq'){
-      var rr=function(a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()};
-      rr(2,2,W-4,H-4,22);x.fillStyle='#F2EFE8';x.fill();rr(11,11,W-22,H-22,15);x.fillStyle='#111113';x.fill();
-      x.fillStyle='#fff';x.font='900 66px "Helvetica Neue",Arial,sans-serif';x.textBaseline='alphabetic';x.fillText('NQ',28,84);
-      x.fillStyle='#9a9aa0';x.font='700 15px "Helvetica Neue",Arial,sans-serif';try{x.letterSpacing='2px'}catch(e){}x.fillText('NASDAQ 100',30,106);
-      var or=ps3Or(x,150,30,240,100);x.strokeStyle=or;x.fillStyle=or;x.lineWidth=2.4;
-      [[160,52,74,58,70],[178,62,46,50,40],[196,40,62,44,36],[214,30,50,34,26]].forEach(function(q,i){x.beginPath();x.moveTo(q[0]+5,q[1]-8);x.lineTo(q[0]+5,q[2]+8);x.stroke();
-        if(i%2)x.fillRect(q[0],q[3],10,q[2]-q[3]);else x.strokeRect(q[0],q[3]-q[4]+q[1],10,q[4]-q[1]+12)});
-      x.beginPath();x.moveTo(214,100);x.lineTo(232,100);x.lineTo(223,86);x.closePath();x.fill();
-    }else{
-      var rr2=function(a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()};
-      rr2(2,2,W-4,H-4,18);x.fillStyle='#F2EFE8';x.fill();rr2(10,10,W-20,H-20,12);x.fillStyle='#111113';x.fill();
-      var o2=ps3Or(x,30,40,100,220);x.strokeStyle=o2;x.fillStyle=o2;x.lineWidth=6;x.beginPath();x.moveTo(64,34);x.lineTo(64,222);x.stroke();
-      x.fillRect(42,74,44,106);x.fillStyle='rgba(255,255,255,.3)';x.fillRect(48,80,6,94);
-    }};
-  dessin();
-  var t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=4;
-  if(im&&!(im.complete&&im.naturalWidth)){if(!im.fini)(PS3.imAtt||(PS3.imAtt=[])).push(function(){dessin();t.needsUpdate=true;if(im.naturalWidth)X[cle]=t});return t}
-  X[cle]=t;return t;
+/* Le marbre poli : blanc (un blanc chaud, des nuées grises à peine, deux familles de veines grises qui se tordent et des veinules) ou
+   noir (le tympan, le bandeau des cotes, la cella : un noir profond, ses veines blanches). Les veines : là où un sinus tordu par le bruit
+   s'annule (des coefficients entiers : le dessin se répète sans couture). La couleur, et les données (le relief en rouge — les veines à
+   peine creusées —, la rugosité en vert — un poli inégal, les veines plus mates). */
+function ps3TexMarbre(noir){
+  return ps3Tx(noir?'marbreN':'marbre',function(){
+  var S=noir?256:512, N=ps3BruitT(noir?83:29), F=ps3BruitT(noir?11:67), D=Math.PI*2, V=new Float32Array(S*S), C=new Float32Array(S*S);
+  for(var y=0;y<S;y++)for(var x=0;x<S;x++){var u=x/S, v=y/S, i=y*S+x;
+    var a=Math.abs(Math.sin(D*(u+2*v+2.3*N(u,v,3,5)))), b=Math.abs(Math.sin(D*(-2*u+v+2.7*N(u+.37,v+.11,4,4)))), c=Math.abs(Math.sin(D*(3*u+5*v+3*N(u,v,8,3))));
+    V[i]=Math.max(Math.pow(1-Math.min(1,a/.055),1.5),.25*Math.pow(1-Math.min(1,a/.26),2),.62*Math.pow(1-Math.min(1,b/.034),1.7),.38*Math.pow(1-Math.min(1,c/.024),2));
+    C[i]=F(u,v,4,5)}
+  var fond=noir?[[14,14,16],[30,30,34]]:[[236,234,229],[214,213,210]], vei=noir?[206,207,212]:[118,122,131];
+  var cc=ps3Canevas(S,S,function(d){for(var i=0;i<S*S;i++){var k=C[i], o=i*4, w=V[i];
+    for(var q=0;q<3;q++){var f=fond[0][q]+(fond[1][q]-fond[0][q])*Math.min(1,Math.max(0,(k-.3)*1.8));d[o+q]=f+(vei[q]-f)*w}d[o+3]=255}});
+  var dt=ps3Canevas(S,S,function(d){for(var i=0;i<S*S;i++){var o=i*4;d[o]=170-V[i]*70;d[o+1]=34+C[i]*30+V[i]*60;d[o+2]=0;d[o+3]=255}});
+  return {map:ps3Texture(cc,true),data:ps3Texture(dt,false)}});
 }
-// Les molettes d'une serrure à code (Ploutos) : trois fenêtres, chacune sa molette chiffrée et ses crans.
-function ps3TexMolettes(){
-  return ps3Tx('molettes',function(){
-  var W=256, H=96, c=ps3Canv(W,H), x=c.getContext('2d');x.fillStyle='#141416';x.fillRect(0,0,W,H);
-  ['4','2','7'].forEach(function(n,i){var a=18+i*80, g=x.createLinearGradient(0,6,0,H-6);
-    [[0,'#2b2b2e'],[.3,'#c9c9cc'],[.5,'#f2f2f2'],[.7,'#c9c9cc'],[1,'#2b2b2e']].forEach(function(s){g.addColorStop(s[0],s[1])});
-    x.fillStyle=g;x.fillRect(a,6,60,H-12);x.fillStyle='#111';x.textAlign='center';x.textBaseline='middle';x.font='800 40px "Helvetica Neue",Arial,sans-serif';
-    x.fillText(n,a+30,H/2+2);x.globalAlpha=.4;x.font='800 24px "Helvetica Neue",Arial,sans-serif';x.fillText(String((+n+9)%10),a+30,14);x.fillText(String((+n+1)%10),a+30,H-12);x.globalAlpha=1;
-    x.fillStyle='rgba(0,0,0,.45)';for(var y=8;y<H-8;y+=5){x.fillRect(a,y,5,2);x.fillRect(a+55,y,5,2)}});
-  var t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t});
+// Dessiner une plaque longue sans l'étirer : le canevas (W × H) couvre une plaque de proportion asp ; on dessine en unités carrées
+// (asp × H de large, H de haut), le canevas les resserre en largeur.
+function ps3Plat(W,H,asp,f){var c=ps3Canv(W,H), x=c.getContext('2d');x.save();x.scale(W/(H*asp),1);f(x,H*asp,H);x.restore();return c}
+// L'argent brossé d'un fond niellé : un gris clair et ses stries.
+function ps3Argent(x,w,h,graine){var r=ps3Alea(graine||5);x.fillStyle='#d8dbe0';x.fillRect(0,0,w,h);
+  for(var i=0;i<h;i+=1){x.fillStyle=r()<.5?'rgba(255,255,255,'+(r()*.12).toFixed(3)+')':'rgba(40,44,50,'+(r()*.09).toFixed(3)+')';x.fillRect(0,i,w,1)}}
+/* La frise d'argent niellée (sous le toit), au rythme d'une frise dorique : entre deux triglyphes (deux barres niellées), chaque métope
+   porte trois bougies de chandelier qui montent — creuse à la hausse, pleine à la baisse, creuse et plus haute encore —, leurs mèches ;
+   le trait gravé et noirci (le nielle), deux filets ; le même dessin sert de relief (le nielle est creusé). */
+var PS3_NIELLE='#1b1d21';
+function ps3TexFrise(){
+  return ps3Tx('frise',function(){
+  var c=ps3Plat(2048,128,19,function(x,W,H){
+    ps3Argent(x,W,H,13);x.fillStyle=PS3_NIELLE;x.fillRect(0,H*.05,W,H*.05);x.fillRect(0,H*.9,W,H*.05);
+    var r=ps3Alea(47), n=Math.round(W/(H*1.75)), m=W/n, lw=H*.05, Y=function(v){return H*.83-v*H*.66};
+    for(var k=0;k<n;k++){var x0=k*m;
+      [0,H*.085].forEach(function(d){x.fillRect(x0+d,H*.1,H*.045,H*.8)});
+      var j=function(){return (r()-.5)*.05}, C=[[.04+j(),.3+j(),0,.38],[.24+j(),.52+j(),.16,.6],[.5+j(),.34+j(),.28,.58],[.38+j(),.82+j(),.3,.96]], bw=H*.19;
+      C.forEach(function(q,i){var cx=x0+H*.13+(m-H*.13)*(i+.5)/4, ya=Y(Math.max(q[0],q[1])), yb=Y(Math.min(q[0],q[1])), hb=yb-ya;
+        x.fillRect(cx-lw/2,Y(q[3]),lw,ya-Y(q[3]));x.fillRect(cx-lw/2,yb,lw,Y(q[2])-yb);
+        if(q[1]>=q[0]){x.fillRect(cx-bw/2,ya,bw,lw);x.fillRect(cx-bw/2,yb-lw,bw,lw);x.fillRect(cx-bw/2,ya,lw,hb);x.fillRect(cx+bw/2-lw,ya,lw,hb)}
+        else x.fillRect(cx-bw/2,ya,bw,hb)})}
+    [0,H*.085].forEach(function(d){x.fillRect(W-H*.13+d,H*.1,H*.045,H*.8)});
+  });
+  var t=ps3Texture(c,true);t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;return t});
+}
+// Le bandeau des cotes (la base) : le marbre noir et des lettres d'argent incrustées — des cours (NQ, ES, YM, GC, CL, 6E), jamais un
+// P&L —, un triangle plein qui monte ou descend. La couleur, et les données (le relief, la rugosité, le métal en bleu : les lettres).
+var PS3_COTES=[['NQ','21 486,25',1],['ES','6 012,50',0],['YM','44 120',1],['GC','2 685,4',1],['CL','71,32',0],['6E','1,0842',1]];
+function ps3TexCotes(){
+  var X=PS3.tx||(PS3.tx={});if(X.cotes)return X.cotes;
+  var asp=34, mb=ps3TexMarbre(true).map.image, ecr=function(x,W,H,donnees){
+    if(donnees){x.fillStyle='rgb(150,40,0)';x.fillRect(0,0,W,H)}else{x.fillStyle=x.createPattern(mb,'repeat');x.fillRect(0,0,W,H)}
+    var arg=donnees?'rgb(196,70,255)':(function(){var g=x.createLinearGradient(0,H*.2,0,H*.8);g.addColorStop(0,'#f4f6f9');g.addColorStop(.5,'#aeb3bb');g.addColorStop(1,'#e2e5ea');return g})();
+    x.fillStyle=arg;x.fillRect(0,H*.08,W,H*.05);x.fillRect(0,H*.87,W,H*.05);
+    x.textBaseline='middle';x.font='700 '+Math.round(H*.5)+'px '+PS3_SERIF;try{x.letterSpacing='0.06em'}catch(e){}
+    var cx=H*.6, i=0;
+    while(cx<W){var q=PS3_COTES[i++%PS3_COTES.length], y=H*.53, s=H*.13;
+      x.fillStyle=arg;x.fillText(q[0],cx,y);cx+=x.measureText(q[0]).width+H*.35;
+      x.font='600 '+Math.round(H*.44)+'px '+PS3_SERIF;x.fillText(q[1],cx,y);cx+=x.measureText(q[1]).width+H*.3;
+      x.beginPath();if(q[2]){x.moveTo(cx,y+s*.8);x.lineTo(cx+2*s,y+s*.8);x.lineTo(cx+s,y-s*.9)}else{x.moveTo(cx,y-s*.8);x.lineTo(cx+2*s,y-s*.8);x.lineTo(cx+s,y+s*.9)}x.closePath();x.fill();
+      cx+=2*s+H*.5;x.beginPath();x.arc(cx,y,H*.045,0,Math.PI*2);x.fill();cx+=H*.55;x.font='700 '+Math.round(H*.5)+'px '+PS3_SERIF}};
+  var R={map:ps3Texture(ps3Plat(2048,128,asp,function(x,W,H){ecr(x,W,H,false)}),true),data:ps3Texture(ps3Plat(2048,128,asp,function(x,W,H){ecr(x,W,H,true)}),false)};
+  if(ps3Police())X.cotes=R;else PS3.txPol=true;return R;
+}
+/* La dédicace gravée sur l'architrave, en capitales grecques : « ΘΗΣΑΥΡΟΣ · ΠΛΟΥΤΟΥ » (le trésor de Ploutos), des traits creusés dans le
+   marbre (le sillon sombre, son arête claire) — tracés à la main : Cinzel n'a pas de grec. Une décalcomanie (l'alpha découpe). */
+var PS3_GREC={'Θ':[['o',.32,.5,.32,.5],[.14,.5,.5,.5]],'Η':[[0,0,0,1],[.62,0,.62,1],[0,.5,.62,.5]],'Σ':[[.58,0,0,0,.34,.5,0,1,.58,1]],
+  'Α':[[0,1,.33,0,.66,1],[.14,.63,.52,.63]],'Υ':[[0,0,.31,.48,.62,0],[.31,.48,.31,1]],'Ρ':[['p']],'Ο':[['o',.33,.5,.33,.5]],
+  'Π':[[0,1,0,0,.62,0,.62,1]],'Λ':[[0,1,.33,0,.66,1]],'Τ':[[0,0,.66,0],[.33,0,.33,1]],'·':[['o',.1,.5,.035,.035]]};
+function ps3TexDedicace(){
+  return ps3Tx('dedicace',function(){
+  var W=1024, H=64, c=ps3Canv(W,H), x=c.getContext('2d'), mot='ΘΗΣΑΥΡΟΣ · ΠΛΟΥΤΟΥ', h=H*.62, y0=H*.19, lar={'Θ':.64,'Ο':.66,'Α':.66,'Λ':.66,'Τ':.66,'Υ':.62,'Ρ':.5,'·':.2};
+  var tot=0;mot.split('').forEach(function(ch){tot+=ch===' '?h*.32:(lar[ch]||.62)*h+h*.34});
+  var trace=function(cx){x.beginPath();var px=(W-tot)/2;
+    mot.split('').forEach(function(ch){if(ch===' '){px+=h*.32;return}var L=PS3_GREC[ch]||[], s=h;
+      L.forEach(function(t){if(t[0]==='o'){x.moveTo(px+(t[1]+t[3])*s,y0+t[2]*s);x.ellipse(px+t[1]*s,y0+t[2]*s,t[3]*s,t[4]*s,0,0,Math.PI*2)}
+        else if(t[0]==='p'){x.moveTo(px,y0+s);x.lineTo(px,y0);x.lineTo(px+.28*s,y0);x.bezierCurveTo(px+.56*s,y0,px+.56*s,y0+.5*s,px+.28*s,y0+.5*s);x.lineTo(px,y0+.5*s)}
+        else{x.moveTo(px+t[0]*s,y0+t[1]*s);for(var k=2;k<t.length;k+=2)x.lineTo(px+t[k]*s,y0+t[k+1]*s)}});
+      px+=(lar[ch]||.62)*s+h*.34});cx()};
+  x.lineCap='square';x.lineJoin='miter';x.lineWidth=h*.13;
+  trace(function(){x.save();x.translate(1.2,1.6);x.strokeStyle='rgba(255,255,255,.95)';x.stroke();x.restore()});
+  trace(function(){x.strokeStyle='rgba(70,72,78,1)';x.stroke()});
+  var t=ps3Texture(c,true);t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;return t});
+}
+// Le dallage du stylobate : une grecque de marbre noir incrustée tout autour du dessus (entre deux filets), le reste transparent (une
+// décalcomanie posée sur le marbre blanc) ; la clé de la grecque du Pass (ps3Cle). w, d : le dessus, en unités du coffre.
+function ps3TexDallage(w,d){
+  return ps3Tx('dallage',function(){
+  var c=ps3Plat(1024,512,w/d,function(x,W,H){var k=H/d, i1=.02*k, i2=.034*k, bh=.05*k, i3=i2+bh+.01*k;
+  x.strokeStyle='#26282c';x.lineWidth=Math.max(2,k*.006);x.strokeRect(i1,i1,W-2*i1,H-2*i1);x.strokeRect(i3,i3,W-2*i3,H-2*i3);
+  x.lineWidth=Math.max(2,k*.0075);x.lineCap='square';x.lineJoin='miter';
+  [[i2,i2,0,W-2*i2],[W-i2,i2,Math.PI/2,H-2*i2],[W-i2,H-i2,Math.PI,W-2*i2],[i2,H-i2,-Math.PI/2,H-2*i2]].forEach(function(q){
+    var u=bh*1.05, n=Math.floor(q[3]/u), d0=(q[3]-n*u)/2;x.save();x.translate(q[0],q[1]);x.rotate(q[2]);x.beginPath();
+    for(var j=0;j<n;j++)ps3Cle(x,d0+j*u,-u*.06,u);x.stroke();x.restore()})});
+  var t=ps3Texture(c,true);t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;return t});
+}
+// Le toit d'argent : les rangs de tuiles, leurs joints gravés et noircis parallèles au faîte (l'arête claire dessous), sur l'argent brossé.
+function ps3TexToit(){
+  return ps3Tx('toit',function(){
+  var S=256, c=ps3Canv(S,S), x=c.getContext('2d');ps3Argent(x,S,S,31);
+  for(var i=0;i<8;i++){var u=i*S/8;x.fillStyle=PS3_NIELLE;x.fillRect(u,0,3,S);x.fillStyle='rgba(255,255,255,.55)';x.fillRect(u+3,0,2,S)}
+  return ps3Texture(c,true)});
+}
+// Une volute ionique : la spirale niellée sur le disque d'argent, son œil.
+function ps3TexVolute(){
+  return ps3Tx('volute',function(){
+  var S=128, c=ps3Canv(S,S), x=c.getContext('2d');ps3Argent(x,S,S,3);x.strokeStyle=PS3_NIELLE;x.lineWidth=S*.055;x.lineCap='round';x.beginPath();
+  for(var i=0;i<=160;i++){var a=i/160*Math.PI*2*2.6, r=S*.46*(1-i/160*.82);if(i)x.lineTo(S/2+r*Math.cos(a),S/2+r*Math.sin(a));else x.moveTo(S/2+r,S/2)}x.stroke();
+  x.fillStyle=PS3_NIELLE;x.beginPath();x.arc(S/2,S/2,S*.07,0,Math.PI*2);x.fill();
+  return ps3Texture(c,true)});
+}
+// Un vantail de la porte du trésor : l'argent brossé, deux caissons niellés (doubles filets) et une rosace dans chacun.
+function ps3TexVantail(){
+  return ps3Tx('vantail',function(){
+  var W=128, H=256, c=ps3Canv(W,H), x=c.getContext('2d');ps3Argent(x,W,H,21);x.strokeStyle=PS3_NIELLE;
+  [[10,10,108,112],[10,134,108,112]].forEach(function(p){x.lineWidth=5;x.strokeRect(p[0],p[1],p[2],p[3]);x.lineWidth=2;x.strokeRect(p[0]+9,p[1]+9,p[2]-18,p[3]-18);
+    var cx=p[0]+p[2]/2, cy=p[1]+p[3]/2;x.lineWidth=3;for(var k=0;k<8;k++){var a=k/8*Math.PI*2;x.beginPath();x.ellipse(cx+Math.cos(a)*11,cy+Math.sin(a)*11,10,4,a,0,Math.PI*2);x.stroke()}
+    x.fillStyle=PS3_NIELLE;x.beginPath();x.arc(cx,cy,4,0,Math.PI*2);x.fill()});
+  return ps3Texture(c,true)});
 }
 // L'écusson du Minotaure : « MINOTOR » en lettres de lumière (Cinzel), sur le noir du verre — rétroéclairé à la couleur des filets.
 function ps3TexEcusson(){
@@ -623,7 +696,7 @@ function ps3LabyRect(SX,SY,px,py,a){
 }
 
 /* ── Le coffre en volume : le corps et son puits de lumière, le couvercle qui tourne autour de sa charnière (à l'arrière), puis la
-   forme de chaque coffre (ps3Malle, ps3Mallette, ps3Midas, ps3Caisse). Les filets lumineux ont leur matière (éteinte au départ, à la
+   forme de chaque coffre (ps3Malle, ps3Tresor, ps3Midas, ps3Caisse). Les filets lumineux ont leur matière (éteinte au départ, à la
    couleur col) : l'ouverture les allume battement après battement ; la vitrine et les portraits les posent au repos (ps3FiletRepos).
    Mêmes pièces animées qu'avant : cof, piv, filet, fond (le fond du puits), fuite (la lumière qui fuit par la fente) ; yF, la fente. */
 function ps3Coffre(T,M,col){
@@ -632,7 +705,7 @@ function ps3Coffre(T,M,col){
   var K={T:T,M:M,mat:mat,filet:filet,cof:new T.Group(),piv:new T.Group(),tex:[]};
   K.piv.position.set(0,M.Hb,-M.D/2);K.cof.add(K.piv);
   try{X=K.X=ps3TexCof(M)}catch(e){console.error('pass 3d, matières :',e)}
-  ({malle:ps3Malle,mallette:ps3Mallette,midas:ps3Midas,caisse:ps3Caisse}[M.forme]||ps3Malle)(K);
+  ({malle:ps3Malle,tresor:ps3Tresor,midas:ps3Midas,caisse:ps3Caisse}[M.forme]||ps3Malle)(K);
   var env=null;try{env=ps3EnvCoffre()}catch(e){}
   K.cof.traverse(function(o){if((o.isMesh||o.isInstancedMesh)&&o.material&&o.material.isMeshStandardMaterial){if(env&&!o.material.envMap)o.material.envMap=env;o.castShadow=true;o.receiveShadow=true}});
   return {cof:K.cof,piv:K.piv,filet:filet,fond:K.fond,fuite:K.fuite,yF:M.Hb,tex:K.tex,mat:M.mat+(X?'':' (sans textures)')};
@@ -640,9 +713,10 @@ function ps3Coffre(T,M,col){
 function ps3TexCof(M){
   var X={metal:ps3TexMetal()};
   if(M.forme==='malle'){X.toile=ps3TexToile();X.cuir=ps3TexCuir([30,26,25])}
-  else if(M.forme==='mallette'){X.alu=ps3TexBrosse(true);X.brosse=ps3TexBrosse(false);X.molettes=ps3TexMolettes()}
+  else if(M.forme==='tresor'){X.marbre=ps3TexMarbre(false);X.marbreN=ps3TexMarbre(true);X.brosse=ps3TexBrosse();X.frise=ps3TexFrise();X.cotes=ps3TexCotes();
+    X.dedicace=ps3TexDedicace();X.dallage=ps3TexDallage(M.W-.26,M.D-.26);X.toit=ps3TexToit();X.volute=ps3TexVolute();X.vantail=ps3TexVantail();X.piece=ps3Tx('pieceFronton',function(){var t=ps3Delta(256);return t&&t.isTexture?t:null})}
   else if(M.forme==='midas'){X.main=ps3TexMain()}
-  else X.brosse=ps3TexBrosse(false);
+  else X.brosse=ps3TexBrosse();
   return X;
 }
 // Les filets au repos : la vitrine (vit) et les portraits, à la couleur de la plus haute rareté du coffre (col).
@@ -716,46 +790,145 @@ function ps3Malle(K){
   ps3Mesh(ps3Rb(T,.16,.17,.05,.02,1),bronze,piv,0,.07,D+.03);
 }
 
-/* 2. Le coffre de Ploutos : la mallette du desk, une attaché-case d'aluminium strié (une mallette de billets des années 80), posée à
-   plat : la coque aux coins ronds, ses cadres d'aluminium à la fente, deux nervures sur le couvercle, huit coins chromés, deux serrures
-   à molettes chiffrées, la poignée noire, les charnières ; et ses autocollants — la corne d'abondance du Codex, « NQ », une bougie. */
-function ps3Mallette(K){
-  var T=K.T, M=K.M, X=K.X, W=M.W, D=M.D, Hb=M.Hb, hL=M.hL, mat=K.mat, cof=K.cof, piv=K.piv, r=.11;
-  var alu=mat({color:0xC9CED6,roughness:.36,metalness:.62,envMapIntensity:1.3,roughnessMap:X&&X.alu.data,bumpMap:X&&X.alu.data,bumpScale:.001});
-  var chrome=mat({color:0xE8EAEE,roughness:.2,metalness:.82,envMapIntensity:1.3,roughnessMap:X&&X.brosse.data});
-  var cadre=mat({color:0xB4B9C1,roughness:.3,metalness:.7,envMapIntensity:1.2,roughnessMap:X&&X.brosse.data});
-  var noir=mat({color:0x060606,roughness:.42,metalness:0,envMapIntensity:.3});
-  var doubl=mat({color:0x070708,roughness:.95,metalness:0,envMapIntensity:.1});
-  ps3Mesh(ps3Ouvert(ps3UvBoite(ps3Rb(T,W,Hb,D,r,3),1)),alu,cof,0,Hb/2);
-  ps3Puits(K,W-.3,D-.3,.42,doubl,noir,W-2*r,D-2*r);
-  ps3Mesh(ps3UvBoite(ps3Rb(T,W,hL,D,r,3),1),alu,piv,0,hL/2,D/2);
-  // les cadres d'aluminium de la fente (au corps et au couvercle)
-  var ca=function(y,par,z){var g=ps3Bloc(T,{w:W+.04,d:D+.04,r:r+.02,h:.07,b:.012,trou:{w:W-.12,d:D-.12,r:r-.06},cs:5});ps3UvNormale(g,1);return ps3Mesh(g,cadre,par,0,y,z||0)};
-  ca(Hb-.075,cof);ca(.005,piv,D/2);
-  // deux nervures sur le couvercle (dans sa longueur) et deux sur le dessous
-  [-.48,0,.48].forEach(function(z){ps3Mesh(ps3Rb(T,W-.52,.034,.075,.016,1),alu,piv,0,hL+.007,D/2+z)});
-  // les coins chromés (le bas du corps, le haut du couvercle)
-  var gc=ps3Rb(T,.24,.2,.24,.09,2), L1=[], L2=[];
-  [[1,1],[-1,1],[1,-1],[-1,-1]].forEach(function(s){L1.push([s[0]*(W/2-.1),.09,s[1]*(D/2-.1)]);L2.push([s[0]*(W/2-.1),hL-.09,s[1]*(D/2-.1)+D/2])});
-  ps3Inst(T,gc,chrome,L1,cof);ps3Inst(T,gc,chrome,L2,piv);
-  // les serrures à molettes : la plaque chromée, ses trois molettes chiffrées, le bouton ; la languette au couvercle
-  [-.82,.82].forEach(function(x){var y=Hb-.19;ps3Mesh(ps3Rb(T,.42,.22,.05,.025,2),chrome,cof,x,y,D/2+.022);
-    ps3Mesh(new T.PlaneGeometry(.27,.1),new T.MeshStandardMaterial({map:X&&X.molettes,roughness:.4,metalness:.3,envMapIntensity:.6,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-6}),cof,x-.04,y,D/2+.049);
-    ps3Mesh(new T.CircleGeometry(.022,18),K.filet,cof,x+.14,y+.01,D/2+.049);ps3Mesh(new T.PlaneGeometry(.014,.05),K.filet,cof,x+.14,y-.02,D/2+.049);
-    ps3Mesh(ps3Rb(T,.24,.11,.045,.02,1),chrome,piv,x,.04,D+.02)});
-  // la poignée noire et ses deux attaches chromées, au milieu du devant
-  var cp=new T.CatmullRomCurve3([new T.Vector3(-.36,0,0),new T.Vector3(-.3,-.12,.05),new T.Vector3(0,-.17,.07),new T.Vector3(.3,-.12,.05),new T.Vector3(.36,0,0)]);
-  var gp=new T.TubeGeometry(cp,30,.045,10,false);gp.scale(1,1,.8);ps3Mesh(gp,noir,cof,0,Hb-.11,D/2+.07);
-  [-.36,.36].forEach(function(x){ps3Mesh(ps3Rb(T,.1,.1,.09,.025,1),chrome,cof,x,Hb-.1,D/2+.04)});
-  // les charnières (à l'arrière)
-  [-.72,.72].forEach(function(x){var c=ps3Mesh(new T.CylinderGeometry(.04,.04,.36,16),chrome,cof,x,Hb,-D/2-.03);c.rotation.z=Math.PI/2});
-  // les autocollants : la corne d'abondance sur le couvercle, « NQ » sur le devant, la bougie sur le côté
-  var colle=function(k,w,h,par,x,y,z,rx,ry,rz){var t=ps3TexCollant(k);if(!(PS3.tx&&PS3.tx['colle-'+k]===t))K.tex.push(t);
-    var m=new T.MeshStandardMaterial({map:t,alphaTest:.5,roughness:.38,metalness:0,envMapIntensity:.7,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-8});
-    var o=ps3Mesh(new T.PlaneGeometry(w,h),m,par,x,y,z);o.rotation.set(rx||0,ry||0,rz||0,'YXZ');return o};
-  colle('corne',.46,.46,cof,-.62,.36,D/2+.003,0,0,.14);
-  colle('bougie',.17,.34,cof,.6,.36,D/2+.003,0,0,-.1);
-  colle('nq',.52,.26,cof,W/2+.003,.42,.22,0,Math.PI/2,.05);
+/* 2. Le coffre de Ploutos : le Trésor de Ploutos (9 novembre 2026 : « on dirait une valise… inspire-toi de la mythologie grecque et du
+   trading »). Ploutos, le dieu de la richesse, celui de la corne d'abondance ; un petit temple-trésor, comme ceux de Delphes où les cités
+   déposaient leurs richesses ; le marbre et l'argent. Le socle et ses trois degrés (le premier de marbre noir, son bandeau des cotes ;
+   le dallage du stylobate et sa grecque), quatre colonnes ioniques d'argent poli aux angles (les fûts cannelés, les volutes niellées),
+   la cella de marbre noir et sa porte d'argent niellé (la lumière passe entre ses vantaux et sous elle, le trou de la serrure),
+   l'architrave et sa dédicace gravée, la frise d'argent niellée de bougies qui montent ; le toit est le couvercle (il pivote au bord
+   arrière de la corniche) : la corniche, le toit d'argent à rangs de tuiles, la faîtière, les frontons de marbre et, dans le tympan de
+   marbre noir, la corne d'abondance d'argent d'où débordent des pièces de Mint’or, les acrotères en palmettes ; dessous, un velours
+   noir. Le haut du corps (l'architrave et la frise) est le bord du puits. */
+// Les UV d'une plaque (ps3Plaque) : u de u0 à u1 sur sa largeur w, v sur sa hauteur h — une plaque longue garde son dessin.
+function ps3UvPlan(g,w,h,u0,u1){var P=g.attributes.position, U=g.attributes.uv;for(var i=0;i<P.count;i++)U.setXY(i,u0+(P.getX(i)/w+.5)*(u1-u0),P.getY(i)/h+.5);U.needsUpdate=true;return g}
+// Une palmette d'argent (un acrotère), à plat face à +z : n lobes arrondis en éventail (le plus haut au milieu) sur un pied
+// court ; h sa hauteur, ep son épaisseur (la géométrie est à sa taille : la boîte d'un objet instancié ne compte que la géométrie).
+function ps3Palmette(T,n,h,ep){
+  var s=new T.Shape(), c=.2, A0=Math.PI*.9, A1=Math.PI*.1, dl=(A0-A1)/(n-1)/2, rn=.4;
+  var pt=function(a,r){return [Math.cos(a)*r,c+Math.sin(a)*r]}, R=function(a){return .5+.3*Math.pow(Math.sin(a),4)};
+  s.moveTo(-.1,0);var q=pt(A0+dl,rn);s.lineTo(q[0],q[1]);
+  for(var i=0;i<n;i++){var a=A0-2*dl*i, c1=pt(a+dl*1.05,R(a)*1.24), c2=pt(a-dl*1.05,R(a)*1.24), e=pt(a-dl,rn);s.bezierCurveTo(c1[0],c1[1],c2[0],c2[1],e[0],e[1])}
+  s.lineTo(.1,0);s.lineTo(-.1,0);
+  var g=new T.ExtrudeGeometry(s,{depth:1,bevelEnabled:false,curveSegments:n>4?4:2});g.translate(0,0,-.5);g.scale(h,h,ep);return g;
+}
+function ps3Tresor(K){
+  var T=K.T, M=K.M, X=K.X, W=M.W, D=M.D, Hb=M.Hb, mat=K.mat, cof=K.cof, piv=K.piv;
+  var Wa=2.3, Da=1.54, Wl=Wa+.12, Dl=Da+.12, g=.075, hp=.34, e=.045, wo=1.51, dO=.79, yS=.25, ya=Hb-.21, yf=Hb-.14, yc=ya-.08, cx=1, cz=.62;
+  var marbre=mat({color:X?0xffffff:0xE6E4DF,map:X&&X.marbre.map,roughnessMap:X&&X.marbre.data,bumpMap:X&&X.marbre.data,bumpScale:.0012,roughness:X?1:.3,metalness:0,envMapIntensity:.6});
+  var noir=mat({color:X?0xffffff:0x141416,map:X&&X.marbreN.map,roughnessMap:X&&X.marbreN.data,roughness:X?1:.2,metalness:0,envMapIntensity:.75});
+  var poli=mat({color:0xE4E7EC,roughness:.15,metalness:1,envMapIntensity:1.35});
+  var brosse=mat({color:0xD3D7DD,roughness:.4,metalness:.72,envMapIntensity:1.5,roughnessMap:X&&X.brosse.data,bumpMap:X&&X.brosse.data,bumpScale:.0006});
+  var niel=function(t,b){return mat({color:0xffffff,map:t,bumpMap:b?t:null,bumpScale:b||0,roughness:.4,metalness:.72,envMapIntensity:1.5})};
+  var orM=mat({color:0xE7C25A,roughness:.22,metalness:1,envMapIntensity:1.2});
+  var doubl=mat({color:0x060607,roughness:.9,metalness:0,envMapIntensity:.1});
+  var uv=function(g,k){return ps3UvNormale(g,k||.55)}, V2=function(L){return L.map(function(p){return new T.Vector2(p[0],p[1])})};
+  var anneau=function(w,d,h,y,z,tw,td){return ps3Pose(ps3Bloc(T,{w:w,d:d,h:h,b:.003,trou:{w:tw,d:td}}),0,y,z||0)};
+  /* Le corps : le premier degré en marbre noir (le bandeau des cotes), deux degrés de marbre blanc, l'architrave et la frise (deux
+     anneaux de marbre blanc autour de l'ouverture du puits), la cella de marbre noir en retrait des colonnes ; des filets d'argent poli
+     au bord des degrés et sous la frise. */
+  ps3Mesh(uv(ps3Bloc(T,{w:W,d:D,h:.13,b:.012}),.9),noir,cof);
+  ps3Mesh(uv(ps3Fusion(T,[ps3Pose(ps3Bloc(T,{w:W-.12,d:D-.12,h:.06,b:.01}),0,.13,0),ps3Pose(ps3Bloc(T,{w:W-.24,d:D-.24,h:.06,b:.01}),0,.19,0),
+    ps3Pose(ps3Bloc(T,{w:Wa,d:Da,h:yf-ya,b:.006,trou:{w:wo,d:dO}}),0,ya,0),ps3Pose(ps3Bloc(T,{w:Wa-.04,d:Da-.04,h:Hb-yf,b:.004,trou:{w:wo,d:dO}}),0,yf,0)])),marbre,cof);
+  ps3Mesh(uv(ps3Bloc(T,{w:1.6,d:.88,h:ya-yS,b:.006,trou:{w:1.53,d:.81}}),1.1),noir,cof,0,yS);
+  ps3Mesh(ps3Fusion(T,[anneau(W+.008,D+.008,.014,.116,0,W-.14,D-.14),anneau(W-.234,D-.234,.012,.238,0,W-.36,D-.36),anneau(Wa+.006,Da+.006,.014,yf-.007,0,wo,dO)]),poli,cof);
+  // le puits (sa doublure sombre, son fond qui s'allume, la fente) : l'ouverture de l'architrave et de la frise ; le couvercle (le toit)
+  // a sa charnière au bord arrière de la corniche
+  piv.position.set(0,Hb,-Dl/2);
+  // le dessous du toit : un velours noir, mat et sans reflet — grand et plat, une doublure éclairée par la sphère et le dedans y faisait,
+  // toit ouvert, un écran violet derrière la sphère (la doublure du puits sous le toit prend ce velours, une plaque le pose partout)
+  var velours=new T.MeshBasicMaterial({color:0x040405,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4}), n0=piv.children.length;
+  var K2={T:T,M:Object.assign({},M,{D:Dl}),cof:cof,piv:piv};ps3Puits(K2,wo+.01,dO+.01,.42,doubl,null);K.fond=K2.fond;K.fuite=K2.fuite;
+  piv.children.slice(n0).forEach(function(o){if(o.material)o.material.dispose();o.material=velours});
+  ps3Mesh(new T.PlaneGeometry(Wl-.02,Dl-.02),velours,piv,0,-.003,Dl/2).rotation.x=Math.PI/2;
+  // les colonnes d'argent poli (une géométrie, quatre fois) : la plinthe, la base attique, le fût cannelé (vingt cannelures, l'entasis),
+  // le chapiteau ionique (l'échine, le coussinet, l'abaque) ; les volutes niellées sur le devant et le dos de chaque chapiteau
+  var Lc=[], pl=new T.BoxGeometry(.25,.025,.25);pl.translate(0,yS+.0125,0);Lc.push(pl);
+  var ba=new T.LatheGeometry(V2([[.118,0],[.12,.008],[.112,.018],[.094,.022],[.088,.03],[.092,.036],[.096,.04],[.088,.047],[.076,.05]]),24);ba.translate(0,yS+.025,0);Lc.push(ba);
+  var y0=yS+.075, h=yc-y0, fu=new T.CylinderGeometry(.064,.074,h,80,3,true), P=fu.attributes.position;
+  for(var i=0;i<P.count;i++){var x=P.getX(i), z=P.getZ(i), s=((Math.atan2(x,z)/(Math.PI*2)*20)%1+1)%1, k=(1-.09*Math.pow(Math.sin(Math.PI*s),.7))*(1+.03*Math.sin(Math.PI*(P.getY(i)/h+.5)));P.setX(i,x*k);P.setZ(i,z*k)}
+  fu.computeVertexNormals();fu.translate(0,y0+h/2,0);Lc.push(fu);
+  var ca=new T.LatheGeometry(V2([[.064,0],[.072,.004],[.072,.009],[.066,.012],[.07,.016],[.092,.027],[.106,.04],[.11,.05]]),24);ca.translate(0,yc,0);Lc.push(ca);
+  Lc.push(ps3Pose(ps3Rb(T,.27,.03,.19,.012,1),0,yc+.05,0));
+  var ab=new T.BoxGeometry(.25,.02,.23);ab.translate(0,yc+.07,0);Lc.push(ab);
+  var Cols=[[cx,0,cz],[-cx,0,cz],[cx,0,-cz],[-cx,0,-cz]], gC=ps3Fusion(T,Lc);gC.scale(1.15,1,1.15);ps3Inst(T,gC,poli,Cols,cof);
+  var gv=new T.CylinderGeometry(.046,.046,.014,16), Lv=[];gv.rotateX(Math.PI/2);
+  Cols.forEach(function(c){[-1,1].forEach(function(sx){[-1,1].forEach(function(sz){Lv.push([c[0]+sx*.12,yc+.034,c[2]+sz*.115,0,sz<0?Math.PI:0,0])})})});
+  ps3Inst(T,gv,X?niel(X.volute,0):poli,Lv,cof);
+  if(X){
+    // la frise d'argent niellée : quatre plaques (le dessin des bougies se poursuit d'une face à l'autre)
+    var fr=niel(X.frise,.0018), wf=Wa-.05, hf=.12, df=Da-.05, yF=(yf+Hb)/2+.003;
+    [[0,Da/2-.02,0,wf,0,1],[0,-Da/2+.02,Math.PI,wf,0,1],[Wa/2-.02,0,Math.PI/2,df,.05,.05+df/wf],[-Wa/2+.02,0,-Math.PI/2,df,.3,.3+df/wf]].forEach(function(q){
+      var o=ps3Mesh(ps3UvPlan(ps3Plaque(T,q[3],hf,.016,0,false,.003),q[3],hf,q[4],q[5]),fr,cof,q[0],yF,q[1]);o.rotation.y=q[2]});
+    // le bandeau des cotes sur le premier degré (le devant et les côtés) : des lettres d'argent incrustées dans le marbre noir
+    var co=mat({color:0xffffff,map:X.cotes.map,roughnessMap:X.cotes.data,metalnessMap:X.cotes.data,bumpMap:X.cotes.data,bumpScale:.0008,roughness:1,metalness:1,envMapIntensity:1.1});
+    if(!(PS3.tx&&PS3.tx.cotes===X.cotes))K.tex.push(X.cotes.map,X.cotes.data);
+    var wc=W-.16, dc=D-.16;
+    [[0,D/2,0,wc,0,1],[W/2,0,Math.PI/2,dc,.3,.3+dc/wc],[-W/2,0,-Math.PI/2,dc,.05,.05+dc/wc]].forEach(function(q){
+      var o=ps3Mesh(ps3UvPlan(ps3Plaque(T,q[3],.075,.004,0,false,.0015),q[3],.075,q[4],q[5]),co,cof,q[0],.058,q[1]);o.rotation.y=q[2]});
+    // le dallage du stylobate : sa grecque de marbre noir incrustée
+    var da=mat({color:0xffffff,map:X.dallage,alphaTest:.5,roughness:.25,metalness:0,envMapIntensity:.6,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-8});
+    ps3Mesh(new T.PlaneGeometry(W-.26,D-.26),da,cof,0,yS+.0006).rotation.x=-Math.PI/2;
+    // la dédicace de l'architrave
+    var de=mat({map:X.dedicace,transparent:true,depthWrite:false,roughness:.55,metalness:0,envMapIntensity:.5,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-8});
+    ps3Mesh(new T.PlaneGeometry(1.2,.066),de,cof,0,(ya+yf)/2-.002,Da/2+.0015)}
+  // la porte du trésor (sur la cella) : le chambranle, deux vantaux d'argent niellé et leurs clous, deux anneaux, la serrure ; la lumière
+  // entre les vantaux, sous la porte et par le trou de la serrure (les filets)
+  var zc=.44, hd=.57, yD=yS+hd/2;
+  ps3Mesh(ps3Fusion(T,[ps3Pose(new T.BoxGeometry(.05,hd+.03,.03),-.255,yS+(hd+.03)/2,zc+.015),ps3Pose(new T.BoxGeometry(.05,hd+.03,.03),.255,yS+(hd+.03)/2,zc+.015),
+    ps3Pose(ps3Rb(T,.66,.06,.044,.01,1),0,yS+hd+.03,zc+.022),ps3Pose(new T.BoxGeometry(.6,.012,.02),0,yS+hd+.066,zc+.012)]),brosse,cof);
+  var va=X?niel(X.vantail,.001):brosse;
+  [-1,1].forEach(function(s){ps3Mesh(ps3UvPlan(ps3Plaque(T,.226,hd,.018,0,false,.004),.226,hd,s<0?0:1,s<0?1:0),va,cof,s*.1145,yD,zc)});
+  var gk=new T.SphereGeometry(.0095,8,3,0,Math.PI*2,0,Math.PI/2), Lk=[];gk.rotateX(Math.PI/2);
+  [-1,1].forEach(function(s){[-.095,.095].forEach(function(dx){[.262,.011,-.011,-.262].forEach(function(dy){Lk.push([s*.1145+dx,yD+dy,zc+.018])})})});
+  ps3Inst(T,gk,poli,Lk,cof);
+  [-1,1].forEach(function(s){ps3Mesh(new T.TorusGeometry(.026,.0055,6,18),poli,cof,s*.035,yD+.02,zc+.03);ps3Mesh(new T.CylinderGeometry(.012,.012,.01,12),poli,cof,s*.035,yD+.046,zc+.022).rotation.x=Math.PI/2});
+  ps3Mesh(ps3Rb(T,.05,.075,.008,.004,1),poli,cof,.06,yD-.085,zc+.022);
+  ps3Mesh(new T.CircleGeometry(.008,16),K.filet,cof,.06,yD-.077,zc+.0265);ps3Mesh(new T.PlaneGeometry(.005,.02),K.filet,cof,.06,yD-.09,zc+.0265);
+  ps3Mesh(new T.PlaneGeometry(.006,hd-.012),K.filet,cof,0,yD,zc+.0186);
+  ps3Mesh(new T.PlaneGeometry(.45,.006),K.filet,cof,0,yS+.004,zc+.019);
+  // les charnières du toit, à l'arrière
+  [-.72,.72].forEach(function(x){ps3Mesh(new T.CylinderGeometry(.026,.026,.22,14),poli,cof,x,Hb,-Dl/2-.012).rotation.z=Math.PI/2});
+  /* Le toit (le couvercle) : la corniche et son filet d'argent, le toit d'argent à rangs de tuiles gravés entre deux frontons de marbre
+     (leurs rampants en saillie, le tympan de marbre noir en retrait), les tuiles de couvrement, la faîtière et les acrotères d'argent. */
+  var ta=hp/(Wl/2), al=Math.atan(ta), cs=Math.cos(al), fw=.062, yb=.032, Wo=Wl/2+.014, ho=Wo*ta, xi=(yb+fw/cs)/ta-Wl/2, yt=hp-fw/cs;
+  var toit=mat({color:X?0xE2E5EA:0xC6CAD0,map:X&&X.toit,roughness:.4,metalness:.75,envMapIntensity:1.5,roughnessMap:X&&X.brosse.data,bumpMap:X&&X.toit,bumpScale:.0012});
+  var tr=new T.Shape();tr.moveTo(-Wl/2,0);tr.lineTo(Wl/2,0);tr.lineTo(0,hp);tr.lineTo(-Wl/2,0);
+  var pr=new T.ExtrudeGeometry(tr,{depth:Dl-2*e-.004,bevelEnabled:false});pr.translate(0,g,e+.002);ps3Mesh(uv(pr,1.2),toit,piv);
+  var ra=new T.Shape();ra.moveTo(-Wo,0);ra.lineTo(Wo,0);ra.lineTo(0,ho);ra.lineTo(-Wo,0);
+  var ht=new T.Path();ht.moveTo(xi,yb);ht.lineTo(-xi,yb);ht.lineTo(0,yt);ht.lineTo(xi,yb);ra.holes.push(ht);
+  var gr=new T.ExtrudeGeometry(ra,{depth:e+.014,bevelEnabled:true,bevelThickness:.005,bevelSize:.005,bevelSegments:1});
+  ps3Mesh(uv(ps3Fusion(T,[ps3Pose(ps3Bloc(T,{w:Wl,d:Dl,h:g,b:.012}),0,0,Dl/2),gr.clone().translate(0,g,Dl-e+.005),gr.translate(0,g,-.019)])),marbre,piv);
+  var ty=new T.Shape();ty.moveTo(xi,yb);ty.lineTo(-xi,yb);ty.lineTo(0,yt);ty.lineTo(xi,yb);
+  var gt=new T.ShapeGeometry(ty);ps3UvNormale(gt,1.4);
+  ps3Mesh(gt,noir,piv,0,g,Dl-e-.001);ps3Mesh(gt.clone(),noir,piv,0,g,e+.001).rotation.y=Math.PI;
+  // les tuiles de couvrement (des nervures qui descendent du faîte), la faîtière, le filet de la corniche,
+  // les acrotères (une palmette au faîte, devant et derrière, une petite à chaque angle)
+  var Ls=Math.hypot(Wl/2,hp)-.03, Lr=[], La=[];
+  for(var zr=.09;zr<Dl-e-.05;zr+=.13)[-1,1].forEach(function(s){
+    Lr.push([s*(Wl/4+Math.sin(al)*.007),g+hp/2+cs*.007,zr,0,0,-s*al])});
+  ps3Inst(T,ps3Rb(T,Ls,.02,.03,.009,1),mat({color:0xD2D6DC,roughness:.3,metalness:1,envMapIntensity:1.45}),Lr,piv);
+  var pa=ps3Palmette(T,5,.14,.02), pc=ps3Palmette(T,5,.12,.018);
+  ps3Mesh(ps3Fusion(T,[ps3Rb(T,.07,.036,Dl-2*e+.012,.012,1).translate(0,g+hp+.004,Dl/2),anneau(Wl+.006,Dl+.006,.014,0,Dl/2,Wl-.2,Dl-.2),
+    pa.clone().translate(0,g+hp+.014,Dl+.004),pa.translate(0,g+hp+.014,.006),
+    pc.clone().rotateY(Math.PI/4).translate(Wl/2-.07,g+.004,Dl-.02),pc.clone().rotateY(-Math.PI/4).translate(-Wl/2+.07,g+.004,Dl-.02),pc.clone().rotateY(Math.PI*.75).translate(Wl/2-.07,g+.004,.04),pc.rotateY(-Math.PI*.75).translate(-Wl/2+.07,g+.004,.04)]),mat({color:0xE2E5EA,roughness:.5,metalness:1,envMapIntensity:2.2}),piv);
+  /* Le tympan : la corne d'abondance d'argent en relief (la pointe enroulée à gauche, six côtes torses, une bague et la bouche cerclées
+     d'or), et les pièces de Mint’or qui en débordent, roulent sur la corniche et s'y amassent (la face de la pièce : ps3Delta). */
+  var zT=Dl-e, cb=new T.CatmullRomCurve3(V2([[-.565,.172],[-.612,.157],[-.607,.128],[-.565,.118],[-.47,.124],[-.355,.13],[-.225,.137],[-.1,.153],[.005,.18],[.075,.212],[.125,.248]]).map(function(p){return new T.Vector3(p.x,p.y,0)}));
+  var nS=56, nR=24, gc=new T.TubeGeometry(cb,nS,1,nR,false), Q=gc.attributes.position, rr=function(u){return .008+.064*Math.pow(u,1.5)};
+  for(var a=0;a<=nS;a++){var u=a/nS, q=cb.getPointAt(u), r=rr(u);
+    for(var b=0;b<=nR;b++){var n=a*(nR+1)+b, cote=1+.16*Math.pow(.5+.5*Math.cos(Math.PI*2*(b/nR*6+u*3.2)),2);
+      Q.setXYZ(n,q.x+(Q.getX(n)-q.x)*r*cote,q.y+(Q.getY(n)-q.y)*r*cote,r*.42+(Q.getZ(n)-q.z)*r*cote*.8)}}
+  gc.computeVertexNormals();ps3Mesh(gc,mat({color:0xE6E9EE,roughness:.42,metalness:1,envMapIntensity:2.4}),piv,0,0,zT);
+  var bague=function(u,ep){var q=cb.getPointAt(u), t=cb.getTangentAt(u), o=ps3Mesh(new T.TorusGeometry(rr(u)*1.1,ep,6,26),orM,piv,q.x,q.y,zT+rr(u)*.42);o.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),t);o.scale.set(1,1,.8);return o};
+  bague(1,.009);bague(.78,.006);
+  var qm=cb.getPointAt(1), tg=cb.getTangentAt(1);
+  ps3Mesh(new T.CircleGeometry(rr(1)*1.02,22),doubl,piv,qm.x-tg.x*.006,qm.y-tg.y*.006,zT+rr(1)*.42).quaternion.setFromUnitVectors(new T.Vector3(0,0,1),tg);
+  var rC=.034, gp=new T.CylinderGeometry(rC,rC,.011,18);gp.rotateX(Math.PI/2);
+  var Pc=[[.13,.25,.075,.5,.6,.3],[.105,.226,.08,-.2,-.5,1.9],[.2,.25,.05,.3,.5,.2],[.26,.235,.046,-.4,.3,1.1],[.31,.21,.042,.2,-.5,2],[.355,.18,.038,-.3,.6,.4],[.4,.152,.034,.5,-.2,2.6],[.44,.13,.044,-.8,.3,1.2],
+    [.48,.126,.03,-1.05,.2,.3],[.54,.123,.044,-1.15,-.3,1.4],[.6,.121,.03,-1.2,.25,2.2],[.66,.119,.042,-1.1,-.2,.9],[.71,.116,.03,-1.25,.1,3],
+    [.515,.152,.02,-.5,.4,1.7],[.575,.147,.014,-.6,-.4,.5],[.63,.141,.016,-.45,.5,2.8],[.05,.133,.076,-.9,.3,1.2],[-.04,.128,.07,-1.1,-.2,2.4],[-.13,.124,.062,-1.15,.3,.6]].map(function(p){return [p[0],p[1],zT+p[2],p[3],p[4],p[5]]});
+  ps3Inst(T,gp,orM,Pc,piv);
+  if(X&&X.piece){var gf=new T.CircleGeometry(rC*.96,18);gf.translate(0,0,.0062);ps3Inst(T,gf,mat({color:0xffffff,map:X.piece,roughness:.3,metalness:.9,envMapIntensity:1.1}),Pc,piv)}
 }
 
 /* 3. Le coffre de Midas : une mallette rigide noire laquée que l'or gagne. L'empreinte d'une main sur le devant ; à partir d'elle, la
@@ -1411,7 +1584,7 @@ function ps3Lumiere(S,t,dt,tOuv,fin3){
      du tout en mouvement réduit. Une image n'est dessinée que quand l'angle (ou la taille) change. Jetée en changeant de coffre ;
      son rendu, en quittant l'onglet (ps3VitrineFin).
    ══════════════════════════════════════════════════════════════════════ */
-var PS3_PORTRAIT_CLE='ps3-portrait-v3-';
+var PS3_PORTRAIT_CLE='ps3-portrait-v4-';
 var PS3_PORTRAITS=['bronze','argent','or','minotaure','delta'];
 // La plus haute rareté qu'un coffre peut donner (les filets de la vitrine en prennent la couleur, doucement).
 function ps3Meilleure(t){
@@ -1447,8 +1620,8 @@ function ps3Portraits(fini,apres){
   PS3.pf=1;var neufs=0;
   var etape=function(){
     var E=PS3.vr, t=E&&manque.shift();
-    // le portrait de Ploutos attend l'œuvre de son autocollant, celui du Minotaure la police de son écusson (quelques secondes au plus)
-    if((t==='argent'&&!ps3CorneLa()||t==='minotaure'&&!ps3Police())&&(PS3.pAtt=(PS3.pAtt||0)+1)<30){manque.push(t);ps3Repos(etape);return}
+    // les portraits de Ploutos (son bandeau des cotes) et du Minotaure (son écusson) attendent la police gravée (quelques secondes au plus)
+    if((t==='argent'||t==='minotaure')&&!ps3Police()&&(PS3.pAtt=(PS3.pAtt||0)+1)<30){manque.push(t);ps3Repos(etape);return}
     if(t){try{if(ps3Portrait(t,E))neufs++}catch(e){console.error('pass 3d, portrait :',e);PS3.pko=1;manque=[]}}
     if(E&&manque.length){ps3Repos(etape);return}
     PS3.pf=0;

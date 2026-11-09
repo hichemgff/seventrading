@@ -758,8 +758,8 @@ function psDefiMoisParticipants(M){
 
 /* ── Coffres ── */
 /* Le dessin d'un coffre (sans WebGL, et avant que les portraits 3D soient faits ; 8 novembre 2026 : les mêmes objets que la 3D) : vu de
-   face, son dessus et son flanc droit — la malle d'Hermès (la toile monogrammée, le cuir noir, le bronze), la mallette d'aluminium de
-   Ploutos (ses stries, ses serrures à molettes, ses autocollants), la mallette de Midas (la laque noire, la moitié d'or, la main), la
+   face, son dessus et son flanc droit — la malle d'Hermès (la toile monogrammée, le cuir noir, le bronze), le Trésor de Ploutos (le
+   temple de marbre et d'argent, sa frise de bougies, la corne d'abondance du fronton ; 9 novembre 2026), la mallette de Midas (la laque noire, la moitié d'or, la main), la
    caisse blindée du Minotaure (le titane, le labyrinthe de lumière, l'écusson, les cornes). Le corps (.ps-co-c) et le couvercle
    (.ps-co-l, que l'ouverture sans 3D soulève) ; des formes simples, nettes de 28 à 180 px. */
 function psCoffreSVG(t,taille){
@@ -767,19 +767,37 @@ function psCoffreSVG(t,taille){
   var lg=function(n,s,v){return '<linearGradient id="'+id(n)+'" x1="0" y1="0" x2="'+(v?0:1)+'" y2="1">'+s.map(function(q){return '<stop offset="'+q[0]+'" stop-color="'+q[1]+'"/>'}).join('')+'</linearGradient>'};
   var or=[[0,'#FFE7A6'],[.45,'#D9A646'],[1,'#8A6017']], d='', c='', l='';
   if(t==='argent'){
-    d=lg('a',[[0,'#F4F6F8'],[.55,'#C3C8CF'],[1,'#8D939B']],1)+lg('o',or)
-      +'<pattern id="'+id('r')+'" width="6" height="3.2" patternUnits="userSpaceOnUse"><rect width="6" height="1" fill="#fff" opacity=".35"/><rect y="1.6" width="6" height=".7" fill="#000" opacity=".12"/></pattern>';
-    c='<path d="M101 60 L111 52 V84 L101 92Z" fill="#9DA3AB"/><rect x="7" y="60" width="94" height="32" rx="5" fill="'+u('a')+'"/><rect x="7" y="62" width="94" height="29" fill="'+u('r')+'"/>'
-      +'<rect x="6" y="59" width="96" height="3" rx="1.5" fill="#5F656D"/>'
-      +'<rect x="16" y="64" width="16" height="7" rx="1.5" fill="#E9ECEF"/><rect x="18" y="65.5" width="9" height="4" rx=".8" fill="#141416"/>'
-      +'<rect x="76" y="64" width="16" height="7" rx="1.5" fill="#E9ECEF"/><rect x="78" y="65.5" width="9" height="4" rx=".8" fill="#141416"/>'
-      +'<path d="M43 63v3.5q0 6 6 6h10q6 0 6-6V63" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round"/>'
-      +'<circle cx="25" cy="82" r="5.6" fill="'+u('o')+'" stroke="#F2EFE8" stroke-width="1.3"/><rect x="74" y="78" width="13" height="8" rx="1.6" fill="#111113" stroke="#F2EFE8" stroke-width="1"/>'
-      +'<text x="80.5" y="84.3" text-anchor="middle" font-family="Helvetica Neue,Arial,sans-serif" font-weight="900" font-size="5.6" fill="#fff">NQ</text>'
-      +'<rect x="5" y="86" width="8" height="7" rx="2.5" fill="#E9ECEF"/><rect x="95" y="86" width="8" height="7" rx="2.5" fill="#E9ECEF"/>';
-    l='<path d="M101 48 L111 40 V52 L101 60Z" fill="#B3B9C1"/><path d="M7 48 L17 40 H111 L101 48Z" fill="#E8EBEE"/><rect x="7" y="47" width="94" height="13" rx="4" fill="'+u('a')+'"/>'
-      +'<path d="M26 45 L32 41 H96 L90 45" fill="none" stroke="#fff" stroke-width="1.3" opacity=".8"/><path d="M5 46 h9 v6 h-9z M94 46 h9 v6 h-9z" fill="#E9ECEF"/>'
-      +'<rect x="20" y="56" width="10" height="4" rx="1" fill="#E9ECEF"/><rect x="78" y="56" width="10" height="4" rx="1" fill="#E9ECEF"/>';
+    // le Trésor de Ploutos (9 novembre 2026) : le socle de marbre (le premier degré noir et son bandeau des cotes), quatre colonnes
+    // d'argent, la cella de marbre noir et sa porte d'argent, l'architrave et la frise niellée de bougies ; le toit d'argent et son fronton
+    // (le couvercle), la corne d'abondance et les pièces de Mint'or dans le tympan noir, l'acrotère
+    d=lg('m',[[0,'#F6F4F0'],[1,'#D3D1CC']],1)+lg('n',[[0,'#2A2A2F'],[1,'#08080A']],1)+lg('o',or)
+      +lg('a',[[0,'#7E848C'],[.28,'#F4F6F8'],[.52,'#B9BEC6'],[.78,'#E9ECEF'],[1,'#7A8088']])+lg('r',[[0,'#EEF0F3'],[1,'#9EA4AC']],1);
+    var col=function(x,y,h){return '<rect x="'+x+'" y="'+y+'" width="7" height="'+h+'" fill="'+u('a')+'"/><path d="M'+(x+2.3)+' '+y+'v'+h+'M'+(x+4.7)+' '+y+'v'+h+'" stroke="#6E747C" stroke-width=".5"/>'
+      +'<rect x="'+(x-1.6)+'" y="'+(y-2.2)+'" width="10.2" height="2.4" rx=".6" fill="#E9ECEF"/><circle cx="'+(x-.8)+'" cy="'+(y-.6)+'" r="1.3" fill="#C3C8CF" stroke="#5E646C" stroke-width=".45"/><circle cx="'+(x+7.8)+'" cy="'+(y-.6)+'" r="1.3" fill="#C3C8CF" stroke="#5E646C" stroke-width=".45"/>'
+      +'<rect x="'+(x-1)+'" y="'+(y+h-1.2)+'" width="9" height="1.6" rx=".5" fill="#D6DAE0"/>'};
+    var fr='';for(var i=0;i<9;i++){var fx=15+i*9.6;fr+='<path d="M'+fx+' 41.6v3.6M'+(fx+.9)+' 41.6v3.6" stroke="#1B1D21" stroke-width=".55"/><rect x="'+(fx+2.6)+'" y="43.4" width="1.3" height="1.4" fill="none" stroke="#1B1D21" stroke-width=".45"/><rect x="'+(fx+4.7)+'" y="42.6" width="1.3" height="1.4" fill="#1B1D21"/><rect x="'+(fx+6.8)+'" y="41.9" width="1.3" height="1.6" fill="none" stroke="#1B1D21" stroke-width=".45"/>'}
+    c='<path d="M104 86 L114 78 V85 L104 93Z" fill="#0B0B0D"/><rect x="6" y="86" width="98" height="7" fill="'+u('n')+'"/>'
+      +'<path d="M9 89.5H101" stroke="#C9CDD3" stroke-width=".8" stroke-dasharray="4 1.4 1.4 1.4"/><path d="M6 86.2H104 L114 78.2" fill="none" stroke="#E9ECEF" stroke-width=".7"/>'
+      +'<path d="M101 82 L110.5 74.4 V78.4 L101 86Z" fill="#B9B7B2"/><rect x="9" y="82" width="92" height="4" fill="'+u('m')+'"/>'
+      +'<path d="M98 78 L107 70.8 V74.8 L98 82Z" fill="#AFADA8"/><path d="M12 78 L21 70.8 H107 L98 78Z" fill="#E4E2DD"/><rect x="12" y="78" width="86" height="4" fill="'+u('m')+'"/>'
+      +'<path d="M15.5 76.6 L22 71.6 H104 L97.5 76.6Z" fill="none" stroke="#2B2D31" stroke-width=".5" stroke-dasharray="1.2 .8"/>'
+      +col(98.5,47.5,23.5)
+      +'<path d="M86.5 48 L93 43 V71 L86.5 76Z" fill="#050506"/><rect x="29.5" y="48" width="57" height="28" fill="'+u('n')+'"/>'
+      +'<path d="M36 55 q6 5 3 12 M71 52 q-4 9 4 16 M80 60 q-3 3 -1 8" fill="none" stroke="#8E8F96" stroke-width=".5" opacity=".7"/>'
+      +'<rect x="48" y="58" width="20" height="18" fill="#DDE0E5"/><rect x="49.4" y="59.4" width="8" height="16.6" fill="'+u('r')+'"/><rect x="58.6" y="59.4" width="8" height="16.6" fill="'+u('r')+'"/>'
+      +'<path d="M50.6 60.8h5.6v6.4h-5.6zM59.8 60.8h5.6v6.4h-5.6zM50.6 68.6h5.6v6.2h-5.6zM59.8 68.6h5.6v6.2h-5.6z" fill="none" stroke="#1B1D21" stroke-width=".5"/>'
+      +col(14,54,24)+col(89,54,24)
+      +'<path d="M100 40.5 L110 32.5 V43 L100 51Z" fill="#B9B7B2"/><rect x="10" y="46" width="90" height="5" fill="'+u('m')+'"/><rect x="10" y="40.5" width="90" height="5.5" fill="'+u('a')+'"/>'+fr
+      +'<path d="M10 46H100" stroke="#E9ECEF" stroke-width=".6"/>';
+    l='<path d="M103 36 L113 28 V32.5 L103 40.5Z" fill="#B9B7B2"/><rect x="7" y="36" width="96" height="4.5" fill="'+u('m')+'"/><path d="M7 40.4H103" stroke="#E9ECEF" stroke-width=".6"/>'
+      +'<path d="M55 14 L65 6 L113 28 L103 36Z" fill="'+u('r')+'"/>'
+      +'<path d="M57 12.4 L105 34.4 M59 10.8 L107 32.8 M61 9.2 L109 31.2 M63 7.6 L111 29.6" stroke="#7E848C" stroke-width=".55"/><path d="M55 14 L65 6" stroke="#F4F6F8" stroke-width="1.3"/>'
+      +'<path d="M7 36 L55 14 L103 36Z" fill="'+u('m')+'"/><path d="M16.5 34.6 L55 17.6 L93.5 34.6Z" fill="'+u('n')+'"/>'
+      +'<path d="M30.8 31.2 q-2.4 -1.4 .2 -3 q2.2 -.8 3 1.6 q8.6 2.4 19.6 -5.2 l3.6 4.2 q-12.8 8.2 -26.4 2.4z" fill="'+u('a')+'" stroke="#E9ECEF" stroke-width=".35"/>'
+      +'<path d="M40 31.2 q-1 -2.4 .6 -4.4 M47 29.4 q-1 -2.6 .8 -4.6" fill="none" stroke="#6E747C" stroke-width=".45"/>'
+      +'<ellipse cx="55.4" cy="26.7" rx="1.6" ry="2.9" transform="rotate(-40 55.4 26.7)" fill="#0B0B0D" stroke="'+u('o')+'" stroke-width=".9"/>'
+      +[[59,25.6],[62.6,27.2],[66,29],[69.4,30.7],[72.8,32.2],[76.6,33.2],[80.6,33.6],[84.4,33.7],[70.4,33.6],[64.4,32.6],[88,33.8]].map(function(q){return '<circle cx="'+q[0]+'" cy="'+q[1]+'" r="1.45" fill="'+u('o')+'" stroke="#3a2a0c" stroke-width=".35"/>'}).join('')
+      +'<path d="M52.6 13.6 c-2.4 -1.6 -2.4 -4.6 -.6 -5.2 c.4 -1.6 2 -2.6 3 -1.4 c1 -1.2 2.6 -.2 3 1.4 c1.8 .6 1.8 3.6 -.6 5.2z" fill="#E9ECEF" stroke="#7E848C" stroke-width=".35"/>';
   }else if(t==='or'){
     d=lg('o',or)+lg('n',[[0,'#34343A'],[.5,'#0E0E10'],[1,'#030304']],1)+'<clipPath id="'+id('c')+'"><rect x="9" y="54" width="90" height="38" rx="9"/></clipPath><clipPath id="'+id('k')+'"><rect x="9" y="40" width="90" height="17" rx="7"/></clipPath>';
     c='<path d="M99 58 L109 50 V84 L99 92Z" fill="#B8862E"/><rect x="9" y="54" width="90" height="38" rx="9" fill="'+u('n')+'"/>'

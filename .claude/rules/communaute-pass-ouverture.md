@@ -20,9 +20,9 @@ ni le tirage (`psCoffreOuvrir`).
   image toute noire 0,9 s après le départ retire le canevas, `PS3.ko`) ; un seul rendu (`PS3.ren`), une scène par ouverture, jetée par
   `ps3Arreter`. Le bloom serre sa lueur (`bloomFactors` [1, 0,82, 0,52, 0,2, 0,05] : ses niveaux les plus larges voilaient l'écran de gris).
 - **Les quatre coffres** (`ps3Coffre`, `PS3_COF`), **refaits le 8 novembre 2026** (« ce qui me dérange, c'est le design des boîtes » :
-  note `communaute-pass-art`, « Les coffres 3D ») — la malle de voyage d'Hermès, la mallette d'aluminium de Ploutos, la mallette noire que
-  l'or gagne de Midas, la caisse blindée du Minotaure — et leurs pièces animées (`cof`, `piv`, `filet`, `fond`, `fuite`, plus `yF` : la
-  hauteur de la fente, d'où partent la poussière de lumière et la sphère) ; leur encombrement reste celui des coffres de bois ; la vitrine
+  note `communaute-pass-coffres`) — la malle de voyage d'Hermès, le Trésor de Ploutos (un temple de marbre et d'argent, son toit pour
+  couvercle, depuis le 9 novembre 2026), la mallette noire que l'or gagne de Midas, la caisse blindée du Minotaure — et leurs pièces
+  animées (`cof`, `piv`, `filet`, `fond`, `fuite`, plus `yF` : la hauteur de la fente, d'où partent la poussière de lumière et la sphère) ; leur encombrement reste celui des coffres de bois ; la vitrine
   et les portraits. Rien de la chorégraphie, des phases, des durées, du doublon, de « Passer » ni du mouvement réduit ne change.
 - **Le tampon de profondeur passe à 24 bits** (`stencilBuffer:true` sur le rendu du post-traitement, 8 novembre 2026) : en 16 bits (le
   défaut de three r128), des surfaces proches se battaient (le dessous d'un couvercle ouvert et sa doublure, les filets gravés).
