@@ -231,7 +231,7 @@ Le contenu vient de l'inventaire des notes de chaque zone, au 1er novembre 2026.
 ## Les données et les captures : `outils/vente/extraire.mjs`
 
 `cd outils/tests && node ../vente/extraire.mjs` (ou `… donnees` / `… captures`) ouvre l'appli comme les tests et écrit :
-- `vente/resume.json` (~100 Ko) : les évaluations futures avec leur score. Il nourrit la bande des firmes, l'aperçu de l'accueil
+- `vente/resume.json` (~400 Ko) : les évaluations de tous les marchés avec leur score. Il nourrit la bande des firmes, l'aperçu de l'accueil
   (`[data-apercu]`) et les nombres du texte (`[data-nb="firmes"|"offres"]`) ;
 - `vente/img/*.webp` : les vrais écrans avec Thomas, le trader de démonstration. Les vues : accueil, comptes, stats, compta, commu,
   discipline (vue `risk`), objectifs, comparateur, trading, coffre ; au téléphone, tel-accueil, tel-comptes et tel-commu.
@@ -346,5 +346,13 @@ le fil d'Ariane (« pas fan »), le Codex en haut de page et dans la Communauté
 Trois aperçus de l'accueil (branche seule) ont été refusés puis annulés : les scènes de motion sur des morceaux de l'appli en HTML,
 l'appli entière dans une fenêtre de navigateur (« ça beug, c'est toujours la même animation partout… je veux pas de page entière
 version navigateur »), puis l'accroche en typographie qui s'empile et la révélation d'un MacBook et d'un iPhone en 3D (three.js) :
-« c'est une catastrophe, reviens à la base d'avant qu'on avait en Apple ». **L'accueil est celui de la production** (le haut aux
-écrans en 3D et le motion, plus haut). Ne pas reproposer ces trois directions ; repartir de cette base pour toute retouche.
+« c'est une catastrophe, reviens à la base d'avant qu'on avait en Apple », puis « non, je veux la base qu'on avait avant avec le
+labyrinthe qui tourne… sur le hero ». **L'accueil redevient celui du 1er novembre 2026** (`pages/accueil.html` du commit 049e7f8 : le
+dédale qui tourne derrière le titre, l'écran qui se pose, la galerie, les produits, le récit, l'aperçu du comparateur) ; le mur du
+Codex, la visite et la scène des écrans en 3D (sections plus haut) n'y sont plus, leurs styles restent dans `commun.css`. Ne pas
+reproposer ces directions.
+
+**Tous les marchés** (même jour : « on fait pas que du futures, on fait CFD, forex, bitcoin et tout… tu nous fais perdre des clients »)
+: les pages ne disent jamais « prop firms de futures » seul ; elles disent futures, forex et CFD, crypto (comme le comparateur).
+`extraire.mjs donnees` compte toutes les offres (le champ `m` donne le marché) : 76 firmes, 1 777 offres au 9 novembre 2026.
+L'avertissement sur les risques cite les futures, le forex, les CFD et les cryptomonnaies.

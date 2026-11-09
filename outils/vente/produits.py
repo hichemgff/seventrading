@@ -168,7 +168,7 @@ ecrire('comptes', {"chemin": "comptes/", "menu": "comptes", "titre": "Mes compte
       ('coffre', 'Payé avec le solde', 'Un achat réglé avec l\'argent d\'un financé est compté comme tel.')])]),
   allume('Un challenge, c\'est <em>des règles à tenir chaque jour</em>. Minotor les garde sous tes yeux, compte par compte, séance après séance.'),
   faq([('Minotor passe-t-il des ordres sur mes comptes ?', 'Non. Minotor ne touche jamais à tes comptes de trading : tu y enregistres tes séances (à la main ou par le relevé de ta plateforme), et il calcule le reste.'),
-       ('Quelles prop firms puis-je suivre ?', 'Toutes. Un compte se crée depuis le comparateur, qui connaît les règles des prop firms de futures, ou à la main pour n\'importe quelle firme.'),
+       ('Quelles prop firms puis-je suivre ?', 'Toutes. Un compte se crée depuis le comparateur, qui connaît les règles des prop firms (futures, forex et CFD, crypto), ou à la main pour n\'importe quelle firme.'),
        ('Comment j\'importe mes trades ?', 'Avec le relevé CSV de ta plateforme, dans « Saisir ma séance » : la séance, le carnet et le graphique se remplissent. Tu peux aussi saisir ta séance à la main.'),
        ('Je trade plusieurs comptes en copie, je dois tout saisir ?', 'Non. Lie-les en groupe : une séance importée sur le groupe remplit chaque compte, qui garde ses propres règles.'),
        ('Mes comptes démo faussent-ils mes chiffres ?', 'Jamais. La démo est à part : elle n\'entre ni dans ton argent, ni dans la comptabilité, ni dans la Communauté.'),

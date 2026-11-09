@@ -66,7 +66,7 @@ def nav(menu):
     mega = ''.join('<a href="%s%s"%s>%s<span><b>%s</b><small>%s</small></span></a>' % (BASE, c, cour(k), tuile(i), n, d)
                    for k, c, n, d, i in PRODUITS)
     mega += ('<a class="gratuit" href="%scomparateur/"%s>%s<span><b>Le comparateur des prop firms<span class="etiq">Gratuit</span></b>'
-             '<small>Les challenges de futures classés par le score Minotor</small></span></a>') % (BASE, cour('comparateur'), tuile(SF_CMP))
+             '<small>Futures, forex et CFD, crypto : classés par le score Minotor</small></span></a>') % (BASE, cour('comparateur'), tuile(SF_CMP))
     feuille = ''.join('<a href="%s%s">%s%s</a>' % (BASE, c, tuile(i), n) for k, c, n, d, i in PRODUITS)
     feuille += '<a href="%scomparateur/">%sComparateur</a><a href="%starifs/">%sTarifs</a>' % (BASE, tuile(SF_CMP), BASE, tuile(SF_TARIF))
     return f'''<header class="nav" id="nav">
@@ -95,13 +95,13 @@ PIED = f'''<footer>
     <div class="pied">
       <div>
         <a class="marque" href="{ACCUEIL}"><img src="{BASE}taureau.webp" alt="" width="34" height="34" loading="lazy"><span class="marque-mot"><b>MINOTOR</b></span></a>
-        <p class="mot-pied">Le cockpit des traders de prop firms de futures.</p>
+        <p class="mot-pied">Le cockpit des traders de prop firms.</p>
       </div>
       <div><h4>Produit</h4><ul>{''.join('<li><a href="%s%s">%s</a></li>' % (BASE, c, n) for k, c, n, d, i in PRODUITS)}</ul></div>
       <div><h4>Prop firms</h4><ul><li><a href="{BASE}comparateur/">Le comparateur</a></li><li><a href="{BASE}comparateur/#guides">Les guides</a></li><li><a href="{BASE}tarifs/">Tarifs</a></li></ul></div>
       <div><h4>Compte</h4><ul><li><a href="{APPLI}">Se connecter</a></li><li><a href="{APPLI}">Créer mon espace</a></li></ul></div>
     </div>
-    <p class="risque">Le trading de contrats à terme (futures) comporte un risque important de perte et ne convient pas à tous les investisseurs. Minotor Trading est un outil de suivi : il ne fournit aucun conseil en investissement, et les performances passées ne préjugent pas des performances futures. Les données du comparateur sont relevées sur les sites des firmes et peuvent changer : vérifie-les toujours chez la firme avant d'acheter.</p>
+    <p class="risque">Le trading de contrats à terme (futures), du forex, des CFD et des cryptomonnaies comporte un risque important de perte et ne convient pas à tous les investisseurs. Minotor Trading est un outil de suivi : il ne fournit aucun conseil en investissement, et les performances passées ne préjugent pas des performances futures. Les données du comparateur sont relevées sur les sites des firmes et peuvent changer : vérifie-les toujours chez la firme avant d'acheter.</p>
     <p class="copy">© 2026 Minotor Trading · minotortrading.com</p>
   </div>
 </footer>'''
