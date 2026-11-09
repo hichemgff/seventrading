@@ -38329,6 +38329,13 @@ html.v2 :is(.sdt-champ textarea,#sdtc#sdtc#sdtc#sdtc#sdtc):focus{outline:none!im
 #mt .sdt-m{display:flex;flex-direction:column;min-height:0;font-family:inherit}
 #mt .sdt-m .sdt-disc{display:flex;flex-direction:column;min-height:0}
 #mt .sdt-m .sdt-flux{height:340px;flex:none}
+/* 9 novembre 2026 (« ça doit être en bas, la section pour écrire, pas au milieu » : le bloc agrandi gardait 340 px de messages et le
+   champ à mi-hauteur, du vide dessous) : le bloc à sa hauteur (hors disposition empilée), la discussion le remplit, quelle que soit
+   sa taille ; la liste prend la place, le champ reste en bas. */
+.mt-plan:not(.pile)>.mt-b-salle.fixe>.mt-b-c{display:flex;flex-direction:column;overflow:hidden}
+.mt-plan:not(.pile)>.mt-b-salle.fixe>.mt-b-c>.sdt-m{flex:1 1 auto;min-height:0}
+.mt-plan:not(.pile)>.mt-b-salle.fixe .sdt-m>.sdt-disc{flex:1 1 auto;min-height:0}
+#mt .mt-plan:not(.pile)>.mt-b-salle.fixe .sdt-m .sdt-flux,#mt .mt-plan:not(.pile)>.mt-b-salle.fixe .sdt-m:has(>.sdl-m:not([hidden])) .sdt-flux{flex:1 1 0px;height:auto;min-height:140px}
 .mt-plan:not(.pile)>.mt-b-salle.fixe>.mt-b-c{overflow:hidden;display:flex;flex-direction:column}
 .mt-plan:not(.pile)>.mt-b-salle.fixe .sdt-m,.mt-plan:not(.pile)>.mt-b-salle.fixe .sdt-m .sdt-disc{flex:1 1 auto;min-height:0}
 .mt-plan:not(.pile)>.mt-b-salle.fixe .sdt-m .sdt-flux{flex:1 1 auto;height:auto;min-height:80px}
