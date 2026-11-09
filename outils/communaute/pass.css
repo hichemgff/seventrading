@@ -145,6 +145,11 @@ html.v2 #ps .ps-b.ps-or:hover,html.v2 .ps-ouv .ps-b.ps-or:hover{background:var(-
 .ps-ic{width:18px;height:18px;flex:0 0 auto;fill:currentColor}
 svg.ps-ic path,svg.ps-ic text{fill:currentColor}
 .ps-dr-ic{overflow:visible}
+/* la pièce des Mint’or (la pièce du Labyrinthe) : la petite (le disque d'or, son liseré, la tête cornue) partout, de 14 à 30 px (les
+   messages) ; la pièce entière dans les aperçus de la piste (44 à 64 px, avant que son portrait 3D arrive) */
+.ps-dr-ic .ps-mint-g{display:none}
+.ps-ap-dr .ps-dr-ic .ps-mint-p{display:none}
+.ps-ap-dr .ps-dr-ic .ps-mint-g{display:inline}
 svg.ps-ic-tr path{fill:none!important;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .ps-tu{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#3A3A3C;color:#fff;flex:0 0 auto}
 .ps-tu .ps-ic{width:18px;height:18px}
@@ -358,8 +363,8 @@ html.v2-calme #ps .ps-barre::before{transition:none}
 .ps-ap-dr .ps-dr-ic{width:44px;height:44px}
 /* la pièce des Mint’or en portrait 3D (psDeltaVisuel) : l'image (6:5) aux tailles de la pièce dessinée */
 .ps-dr-3d{display:block;width:60px;height:50px;object-fit:contain;-webkit-user-drag:none;user-select:none}
-.ps-rc .ps-ap-dr .ps-dr-3d{width:88px;height:74px}
-.ps-rc.b .ps-ap-dr .ps-dr-3d{width:72px;height:60px}
+.ps-rc .ps-ap-dr .ps-dr-3d{width:98px;height:82px}
+.ps-rc.b .ps-ap-dr .ps-dr-3d{width:78px;height:65px}
 .ps-p-bas{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 16px;grid-column:1/-1}
 .ps-p-note{display:inline-flex;align-items:center;gap:6px;font:500 12.5px/1.35 -apple-system,Inter,sans-serif;color:rgba(235,235,245,.58)}
 .ps-p-note .ps-ic{width:14px;height:14px}
@@ -833,8 +838,8 @@ html.v2 #view-commu .cm-ig-h.ps-ban{background:linear-gradient(180deg,rgba(0,0,0
   .ps-rc.b .ps-co{width:72px;height:60px}
   .ps-rc .ps-ap-dr .ps-dr-ic{width:54px;height:54px}
   .ps-rc.b .ps-ap-dr .ps-dr-ic{width:44px;height:44px}
-  .ps-rc .ps-ap-dr .ps-dr-3d{width:74px;height:62px}
-  .ps-rc.b .ps-ap-dr .ps-dr-3d{width:60px;height:50px}
+  .ps-rc .ps-ap-dr .ps-dr-3d{width:82px;height:68px}
+  .ps-rc.b .ps-ap-dr .ps-dr-3d{width:66px;height:55px}
   .ps-rc .ps-ap-cadre .cm-av{width:60px;height:60px;font-size:20px}
   .ps-rc.b .ps-ap-cadre .cm-av{width:48px;height:48px;font-size:16px}
   .ps-rc .ps-ap-banniere{width:118px;height:72px;border-radius:14px}

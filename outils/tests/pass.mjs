@@ -523,12 +523,15 @@ if(!R.ko){
   await p.evaluate(()=>psCofChoisir('or'));await p.waitForTimeout(500);
   ok(await p.evaluate(()=>PS3.vit&&PS3.vit.t==='or'&&!!document.querySelector('#ps-cofd-v.v3d canvas.ps3-vit')),'un autre coffre : sa vitrine (Midas)');
   // les portraits 3D : dans la rangée, gardés pour la visite (sessionStorage), jamais dans localStorage — sous leur clé du moment
-  // (PS3_PORTRAIT_CLE : « ps3-portrait-v2- » depuis la pièce des Mint’or de la vague 4 ; le test lisait encore « v1 »)
+  // (PS3_PORTRAIT_CLE : « ps3-portrait-v2- » depuis la pièce des Mint’or de la vague 4 ; le test lisait encore « v1 ». Depuis la pièce
+  // du Labyrinthe, 9 novembre 2026, la pièce a sa clé à elle, ps3PortraitCle('delta') → « …mintor2 » : l'ancien portrait n'est plus relu)
   R=await p.evaluate(()=>{let ls=0;try{for(let i=0;i<localStorage.length;i++)if(/portrait/.test(localStorage.key(i)))ls++}catch(e){}
-    let ss=0;try{ss=PS3_PORTRAITS.filter(t=>/^data:image\/(webp|png);base64,/.test(sessionStorage.getItem(PS3_PORTRAIT_CLE+t)||'')).length}catch(e){}
-    return {img:document.querySelectorAll('#ps-cofr img.ps-co-3d').length,blob:[...document.querySelectorAll('#ps-cofr img.ps-co-3d')].every(i=>/^blob:/.test(i.src)&&i.naturalWidth>0),ss,ls,pko:!!PS3.pko}});
+    const K=t=>typeof ps3PortraitCle==='function'?ps3PortraitCle(t):PS3_PORTRAIT_CLE+t;
+    let ss=0, vieux=false;try{ss=PS3_PORTRAITS.filter(t=>/^data:image\/(webp|png);base64,/.test(sessionStorage.getItem(K(t))||'')).length;vieux=sessionStorage.getItem(PS3_PORTRAIT_CLE+'delta')!==null}catch(e){}
+    return {img:document.querySelectorAll('#ps-cofr img.ps-co-3d').length,blob:[...document.querySelectorAll('#ps-cofr img.ps-co-3d')].every(i=>/^blob:/.test(i.src)&&i.naturalWidth>0),ss,ls,cle:K('delta'),vieux,pko:!!PS3.pko}});
   ok(R.pko||(R.img===4&&R.blob),'les portraits 3D des coffres dans la rangée ('+R.img+' images)');
   ok(R.pko||(R.ss===5&&R.ls===0),'gardés pour la visite : sessionStorage ('+R.ss+'), jamais localStorage ('+R.ls+')');
+  ok(R.pko||(/mintor2$/.test(R.cle)&&!R.vieux),'la pièce des Mint’or sous sa clé neuve ('+R.cle+'), jamais sous l’ancienne');
   await shot('coffres');
 }else ok(R.svg&&!R.cv,'sans WebGL : le dessin du coffre dans la vitrine');
 await p.evaluate(()=>{const s=document.querySelector('#ps .ps-sec-cof');window.scrollTo(0,0)});

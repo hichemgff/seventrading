@@ -52,44 +52,129 @@ var PS_CYCLOPE='M28 15C14.6 15 5.2 25.6 3 29.5c-.4.7-.4 1.5 0 2.2C5.2 35.6 14.6 
   +'M28 21a9.5 9.5 0 1 0 0 19 9.5 9.5 0 1 0 0-19Zm0 5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 1 1 0-9Z'
   +'M26 27.4a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 1 0 0-3.4Z'
   +'M11.4 9.6c-.9.2-1.4 1-1.2 1.9.2.9 1 1.4 1.9 1.2 5.3-1.1 10.5-1.6 15.9-1.6s10.6.5 15.9 1.6c.9.2 1.7-.3 1.9-1.2.2-.9-.3-1.7-1.2-1.9-5.5-1.2-11-1.8-16.6-1.8s-11.1.6-16.6 1.8Z';
-/* La pièce des Mint’or (vague 4, 8 novembre 2026 : « retravaille également le logo des Mint'or ») : une pièce d'or frappée, au langage
-   des médailles du Pass (les insignes, les avatars guillochés) — la tranche cannelée, le listel d'or et son arête de lumière, le champ
-   d'onyx, un grènetis, et frappé au milieu le « M » de Minotor dont les jambages se recourbent en cornes de taureau. Un seul symbole
-   (#ps-mintor, posé une fois dans la page : psMintDefs), lisible de 14 à 64 px ; psMintSVG(true) le donne autonome (une image). */
+/* La pièce des Mint’or : la pièce du Labyrinthe (9 novembre 2026 : « Refais-moi les Mint'or, j'aime pas du tout, fais-moi quelque
+   chose d'exceptionnel »). D'après les statères de Cnossos (le Minotaure d'un côté, le labyrinthe de l'autre) : un flan d'or frappé au
+   marteau, un peu irrégulier, le coin frappé un peu de côté ; à l'avers la tête du Minotaure de face, ses cornes balayées dessinent le
+   « M » de Minotor, la légende MINT’OR en capitales de Cinzel et un grènetis ; au revers (la 3D, pass-3d.js) le labyrinthe carré de
+   Cnossos et, en son cœur, une bougie qui monte. Deux symboles dans la page (psMintDefs) : #ps-mintor, la pièce entière (44 à 64 px :
+   les aperçus de la piste) et #ps-mintor-p, la petite (14 à 30 px : un disque d'or, son liseré et la silhouette de la tête
+   cornue) ; psI('drachme') pose les deux, la feuille de style montre la bonne selon la place (pass.css, « la pièce des Mint’or »).
+   Les tracés (la tête, la légende) servent aussi aux canevas de la 3D (ps3Delta). PS_MINT_M reste : le monogramme de la malle d'Hermès. */
 var PS_MINT_M='M16.5 19.5C19.5 20.5 22 23 22 27.5V43M22 27.5L32 39L42 27.5M42 43V27.5C42 23 44.5 20.5 47.5 19.5';
+var PS_MINT={
+  // la tête du Minotaure, sur la grille de 64 de la pièce : la moitié gauche en courbes de Bézier depuis le creux du front (v), la
+  // corne qui monte et se recourbe, l'oreille, la joue, le mufle ; la droite en miroir (psMintTete)
+  v:[32,29.2],
+  g:[[30.8,27.2,29.6,25.4,28,23.8],[26.4,22.2,23.6,21.2,21.4,19.8],[19.4,18.4,18.4,15.4,17.6,11.4],[16.2,13.6,14.8,16.6,14.6,19.4],
+    [14.4,22.4,16.2,25.2,18.6,26.6],[19.4,27,20,27.4,20.2,27.8],[20,30.2,20.2,33,21.2,35.6],[22.2,38,23,39.6,23,41.8],
+    [23,44,23.4,46,25.2,47.2],[27,48.4,29.4,48.6,32,48.6]],
+  oreille:'M20.2 27.8C17.4 27.2 14.6 28 12.4 29.8C14.6 31.8 17.8 32.4 20.4 31.6Z',
+  oeil:'M22.9 33.1C24.6 32.3 27 32.9 28.5 34.6C26.6 35.5 24.1 35.1 22.9 33.1Z',
+  sourcil:'M22.2 31.3C24.6 30.7 27.6 31.4 29.4 33.4',
+  narine:'M27 44.6C28.8 44.2 29.8 45.6 29.2 46.8C28.4 47.4 26.8 46.6 27 44.6Z',
+  mufle:'M23.2 41.6C27.4 40 36.6 40 40.8 41.6',
+  anneaux:'M15 23C17 22.4 19.6 21.6 22.2 20.4M14.7 19.8C16.4 19.6 18.4 19.2 20.2 18.4',
+  meches:'M29.2 30.6c.8 1.3 2 1.5 2.8.4M34.8 30.6c-.8 1.3-2 1.5-2.8.4M30.4 33.2c.6.9 1.1 1 1.6.4M33.6 33.2c-.6.9-1.1 1-1.6.4',
+  // l'arête polie : la lumière court sur le bord des cornes et le V du front — le « M »
+  arete:'M17.2 13.4C17.8 16.4 18.8 18.4 21 19.8C23.6 21.6 27 22.4 28.8 24.8C30 26.4 31 28 32 29.8C33 28 34 26.4 35.2 24.8C37 22.4 40.4 21.6 43 19.8C45.2 18.4 46.2 16.4 46.8 13.4',
+  // le coin frappé un peu de côté : son centre, le grènetis, la légende (un arc du bas, les lettres debout)
+  c:[32.4,31.7], gr:26, lg:24.4, lh:4,
+  // MINT’OR en Cinzel (900) : les contours de la police (capitale = 100, pied à 0, y vers le bas) et leur chasse
+  gl:{
+    M:['M115 -102 116 -83 69 -13Q69 -13 68 -11Q66 -8 65 -4Q63 0 63 3H62L54 -11ZM12 -10V0H-4V-1Q-3 -1 -2 -1Q-1 -1 -1 -1Q3 -1 6 -4Q9 -6 9 -10ZM20 -8Q20 -8 20 -8Q20 -8 20 -7Q20 -5 22 -3Q23 -1 26 -1H28V0H19V-8ZM22 -102H23L29 -84L19 0H8ZM23 -102 73 -33 62 3 19 -57ZM116 -102 131 0H100L93 -52L115 -102ZM126 -10H129Q130 -6 133 -4Q136 -1 140 -1Q140 -1 141 -1Q142 -1 142 -1V0H126ZM99 -8H100V0H91V-1H94Q96 -1 98 -3Q99 -5 99 -7Q99 -8 99 -8Q99 -8 99 -8Z',138.3],
+    I:['M45 -100V0H15V-100ZM16 -10V0H4V-1Q4 -1 5 -1Q6 -1 6 -1Q10 -1 12 -4Q15 -7 15 -10ZM16 -90H15Q15 -93 12 -96Q10 -99 6 -99Q6 -99 5 -99Q4 -99 4 -99V-100H16ZM44 -10H45Q45 -7 47 -4Q50 -1 54 -1Q54 -1 55 -1Q55 -1 56 -1V0H44ZM44 -90V-100H56V-99Q55 -99 55 -99Q54 -99 54 -99Q50 -99 47 -96Q45 -93 45 -90Z',59.7],
+    N:['M14 -102 110 -16 112 2 16 -84ZM15 -10V0H3V-1Q3 -1 4 -1Q5 -1 6 -1Q9 -1 12 -4Q14 -7 14 -10ZM44 -10Q44 -7 46 -4Q49 -1 52 -1Q53 -1 54 -1Q55 -1 55 -1V0H43V-10ZM14 -102 44 -71 44 0H14V-84Q14 -93 13 -97Q12 -102 12 -102ZM112 -100V-16Q112 -10 112 -6Q113 -2 113 0Q113 2 113 2H112L82 -31V-100ZM123 -100V-99Q123 -99 122 -99Q120 -99 120 -99Q117 -99 114 -96Q112 -94 112 -90H111V-100ZM71 -100H83V-90H82Q82 -94 80 -96Q77 -99 73 -99Q73 -99 72 -99Q71 -99 71 -99Z',125.9],
+    T:['M65 -100V0H35V-100ZM98 -100V-93H1V-100ZM98 -93V-73L97 -73V-74Q97 -83 92 -88Q87 -93 79 -93V-93ZM98 -103V-99L81 -100Q84 -100 88 -101Q91 -101 94 -102Q97 -102 98 -103ZM36 -10V0H24V-1Q24 -1 25 -1Q26 -1 26 -1Q30 -1 32 -4Q35 -7 35 -10ZM64 -10H65Q65 -7 67 -4Q70 -1 74 -1Q74 -1 75 -1Q76 -1 76 -1V0H64ZM21 -93V-93Q13 -93 8 -88Q3 -83 3 -74V-73L1 -73V-93ZM1 -103Q3 -102 6 -102Q9 -101 12 -101Q16 -100 19 -100L1 -99Z',99.7],
+    '’':['M10 -119Q14 -121 18 -121Q23 -121 26 -119Q30 -117 32 -112Q36 -106 35 -98Q34 -91 30 -86Q26 -80 20 -77Q14 -74 6 -75L6 -77Q9 -79 11 -82Q13 -84 13 -88Q13 -93 9 -97Q6 -100 5 -105Q5 -109 6 -113Q7 -117 10 -119Z',39.7],
+    O:['M64 -102Q83 -102 96 -96Q109 -90 117 -78Q124 -66 124 -50Q124 -34 117 -22Q109 -10 96 -4Q83 2 64 2Q46 2 33 -4Q19 -10 12 -22Q5 -34 5 -50Q5 -66 12 -78Q19 -90 33 -96Q46 -102 64 -102ZM64 -5Q73 -5 79 -10Q86 -16 89 -26Q92 -36 92 -50Q92 -64 89 -74Q86 -84 79 -90Q73 -95 64 -95Q56 -95 49 -90Q43 -84 40 -74Q37 -64 37 -50Q37 -36 40 -26Q43 -16 49 -10Q56 -5 64 -5Z',129.3],
+    R:['M44 -100H61Q67 -100 74 -99Q81 -98 86 -95Q92 -92 95 -87Q99 -81 99 -73Q99 -68 97 -62Q95 -56 90 -52Q85 -47 76 -46Q82 -44 86 -40Q91 -36 93 -32Q94 -31 95 -29Q96 -27 98 -24Q99 -21 101 -18Q103 -15 105 -12Q109 -8 111 -6Q114 -3 116 -2Q119 -2 122 -1V0H104Q96 0 88 -1Q81 -2 75 -5Q69 -9 65 -16Q63 -19 62 -21Q61 -24 61 -26Q60 -29 60 -31Q59 -33 59 -35Q58 -37 58 -39Q56 -44 54 -46Q52 -48 50 -49V-50Q51 -50 51 -50Q52 -50 52 -50Q56 -50 60 -52Q63 -54 65 -58Q67 -62 68 -68Q68 -69 68 -70Q68 -72 68 -74Q67 -84 63 -88Q58 -93 52 -93Q51 -93 50 -93Q49 -93 47 -93Q46 -93 45 -93Q45 -93 45 -94Q44 -96 44 -98Q44 -100 44 -100ZM45 -100V0H16V-100ZM16 -10V0H5V-1Q5 -1 6 -1Q7 -1 7 -1Q11 -1 13 -4Q16 -7 16 -10ZM16 -90H16Q16 -93 13 -96Q11 -99 7 -99Q7 -99 6 -99Q5 -99 5 -99V-100H16ZM45 -10H45Q45 -7 48 -4Q51 -1 55 -1Q55 -1 56 -1Q56 -1 56 -1V0H45Z',113.3]
+  }
+};
+// Le flan frappé au marteau : un disque un peu irrégulier (le rayon selon l'angle), un bord un peu écrasé en bas à droite.
+function psMintFlanR(t){return 1+.011*Math.sin(2*t+.7)+.008*Math.sin(3*t+2.1)+.006*Math.sin(5*t+.3)-.012*Math.pow(Math.max(0,Math.cos(t-.62)),8)}
+function psMintFlan(R,n,cx,cy){
+  var P=[], i, s;for(i=0;i<n;i++){var t=i/n*Math.PI*2, r=R*psMintFlanR(t);P.push([cx+r*Math.cos(t),cy+r*Math.sin(t)])}
+  // une courbe lisse par ces points (Catmull-Rom en Bézier)
+  s='M'+P[0][0].toFixed(2)+' '+P[0][1].toFixed(2);
+  for(i=0;i<n;i++){var a=P[(i-1+n)%n], b=P[i], c=P[(i+1)%n], d=P[(i+2)%n];
+    s+='C'+[b[0]+(c[0]-a[0])/6,b[1]+(c[1]-a[1])/6,c[0]-(d[0]-b[0])/6,c[1]-(d[1]-b[1])/6,c[0],c[1]].map(function(v){return v.toFixed(2)}).join(' ')}
+  return s+'Z';
+}
+// La tête entière (la moitié gauche, puis la droite en miroir, à rebours).
+function psMintTete(){
+  if(PS_MINT.d)return PS_MINT.d;
+  var g=PS_MINT.g, v=PS_MINT.v, s='M'+v.join(' '), i, c, p, m=function(x){return +(64-x).toFixed(2)};
+  for(i=0;i<g.length;i++)s+='C'+g[i].join(' ');
+  for(i=g.length-1;i>=0;i--){c=g[i];p=i?g[i-1].slice(4):v;s+='C'+[m(c[2]),c[3],m(c[0]),c[1],m(p[0]),p[1]].join(' ')}
+  return (PS_MINT.d=s+'Z');
+}
+// Les lettres de la légende sur l'arc du bas (de gauche à droite, le pied vers le bord) : [tracé, x, y, angle en degrés, échelle, chasse].
+function psMintLettres(){
+  if(PS_MINT.lt)return PS_MINT.lt;
+  var txt='MINT’OR', esp=9, R=PS_MINT.lg, k=PS_MINT.lh/100, c=PS_MINT.c, L=0, i, a, out=[];
+  for(i=0;i<txt.length;i++)L+=PS_MINT.gl[txt[i]][1]+(i<txt.length-1?esp:0);
+  a=Math.PI/2+L*k/R/2;
+  for(i=0;i<txt.length;i++){var G=PS_MINT.gl[txt[i]], w=G[1]*k, am=a-w/2/R;
+    out.push([G[0],c[0]+R*Math.cos(am),c[1]+R*Math.sin(am),(am-Math.PI/2)*180/Math.PI,k,G[1]]);
+    a-=(w+esp*k)/R}
+  return (PS_MINT.lt=out);
+}
+function psMintSym(d){return '<path d="'+d+'"/><path d="'+d+'" transform="matrix(-1 0 0 1 64 0)"/>'}
+function psMintLegende(dx,dy){
+  return psMintLettres().map(function(l){return '<path d="'+l[0]+'" transform="translate('+(l[1]+(dx||0)).toFixed(2)+' '+(l[2]+(dy||0)).toFixed(2)+') rotate('+l[3].toFixed(2)+') scale('+l[4]+') translate('+(-l[5]/2)+' 0)"/>'}).join('');
+}
+// La pièce entière (32 px et plus). o : les identifiants des dégradés (l'or du flan, le champ, le relief).
 function psMintCorps(o){
-  // o : les identifiants des dégradés (l'or, l'onyx)
-  var g='';for(var i=0;i<40;i++){var t=i/40*Math.PI*2;g+='<circle cx="'+(32+23.4*Math.cos(t)).toFixed(2)+'" cy="'+(32+23.4*Math.sin(t)).toFixed(2)+'" r=".72"/>'}
-  return '<circle cx="32" cy="32" r="31.7" fill="url(#'+o.or+')" stroke="none"/>'
-    +'<circle cx="32" cy="32" r="31" fill="none" stroke="rgba(58,36,6,.55)" stroke-width="1.3" stroke-dasharray="1.52 1.52"/>'
-    +'<circle cx="32" cy="32" r="31.6" fill="none" stroke="rgba(40,24,4,.7)" stroke-width=".5"/>'
-    +'<path d="M8.6 20.4A26 26 0 0 1 22 7.6" fill="none" stroke="rgba(255,250,228,.75)" stroke-width="1" stroke-linecap="round"/>'
-    +'<circle cx="32" cy="32" r="26.4" fill="url(#'+o.onyx+')" stroke="rgba(36,22,4,.85)" stroke-width="1.2"/>'
-    +'<circle cx="32" cy="32" r="25.4" fill="none" stroke="url(#'+o.or+')" stroke-width=".55" opacity=".7"/>'
-    +'<g fill="url(#'+o.or+')" stroke="none" opacity=".8">'+g+'</g>'
-    +'<path d="'+PS_MINT_M+'" fill="none" stroke="rgba(0,0,0,.7)" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" transform="translate(.6 .9)"/>'
-    +'<path d="'+PS_MINT_M+'" fill="none" stroke="url(#'+o.or+')" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>';
+  var c=PS_MINT.c, g='', i, t, tete=psMintTete(), flan=psMintFlan(31.2,28,32,32);
+  for(i=0;i<52;i++){t=i/52*Math.PI*2;g+='<circle cx="'+(c[0]+PS_MINT.gr*Math.cos(t)).toFixed(2)+'" cy="'+(c[1]+PS_MINT.gr*Math.sin(t)).toFixed(2)+'" r=".78"/>'}
+  return '<path d="'+flan+'" fill="url(#'+o.or+')"/>'
+    // l'arête du flan : sombre au bord, la lumière en haut à gauche
+    +'<path d="'+flan+'" fill="none" stroke="#2B1A04" stroke-width="1.1" stroke-opacity=".85"/>'
+    +'<path d="'+psMintFlan(29.6,28,32,32)+'" fill="none" stroke="#5A3A0A" stroke-width=".7" stroke-opacity=".55"/>'
+    +'<path d="M7.4 20.6A27 27 0 0 1 22.6 6.4" fill="none" stroke="#FFF7DC" stroke-width=".9" stroke-linecap="round" stroke-opacity=".85"/>'
+    // le champ frappé, un peu plus sombre et mat ; le grènetis et la légende en relief (leur ombre, puis l'or)
+    +'<circle cx="'+c[0]+'" cy="'+c[1]+'" r="27.2" fill="url(#'+o.ch+')"/>'
+    +'<g fill="#3A2507" fill-opacity=".55" transform="translate(.35 .45)">'+g+'</g><g fill="url(#'+o.tt+')">'+g+'</g>'
+    +'<g fill="#3A2507" fill-opacity=".6">'+psMintLegende(.3,.4)+'</g><g fill="url(#'+o.tt+')">'+psMintLegende()+'</g>'
+    // la tête : son ombre portée, le relief et son contour de patine, puis ce qui est gravé
+    +'<g fill="#2A1803" fill-opacity=".6" transform="translate(.7 .9)"><path d="'+tete+'"/>'+psMintSym(PS_MINT.oreille)+'</g>'
+    +'<g fill="url(#'+o.tt+')" stroke="#3A2507" stroke-width=".55" stroke-linejoin="round">'+psMintSym(PS_MINT.oreille)+'<path d="'+tete+'"/></g>'
+    +'<g fill="#3A2507">'+psMintSym(PS_MINT.oeil)+psMintSym(PS_MINT.narine)+'</g>'
+    +'<g fill="none" stroke="#3A2507" stroke-width=".55" stroke-linecap="round" stroke-opacity=".85">'+psMintSym(PS_MINT.anneaux)+psMintSym(PS_MINT.sourcil)+'<path d="'+PS_MINT.mufle+'"/><path d="'+PS_MINT.meches+'"/></g>'
+    +'<path d="'+PS_MINT.arete+'" fill="none" stroke="#FFFBEA" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".85" transform="translate(0 .6)"/>';
 }
-function psMintGrad(or,onyx){
-  return '<linearGradient id="'+or+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0bd"/><stop offset=".22" stop-color="#f3cf72"/><stop offset=".48" stop-color="#b8862a"/><stop offset=".7" stop-color="#f6d98c"/><stop offset="1" stop-color="#7a5414"/></linearGradient>'
-    +'<radialGradient id="'+onyx+'" cx=".4" cy=".34" r=".72"><stop offset="0" stop-color="#2a2014"/><stop offset=".62" stop-color="#110d08"/><stop offset="1" stop-color="#050403"/></radialGradient>';
+// La petite (14 à 30 px) : le disque d'or, son liseré, la lumière sur le bord et la silhouette de la tête cornue — rien de plus.
+function psMintCorpsP(o){
+  return '<circle cx="32" cy="32" r="31.4" fill="url(#'+o.or+')"/>'
+    +'<circle cx="32" cy="32" r="31" fill="none" stroke="#3A2306" stroke-width="1" stroke-opacity=".9"/>'
+    +'<circle cx="32" cy="32" r="27.3" fill="none" stroke="#3A2306" stroke-width="2.2"/>'
+    +'<path d="M8.6 21.4A25.6 25.6 0 0 1 21.4 8.6" fill="none" stroke="#FFF6D6" stroke-width="1.6" stroke-linecap="round" stroke-opacity=".8"/>'
+    +'<g fill="#3A2306">'+psMintSym(PS_MINT.oreille)+'<path d="'+psMintTete()+'"/></g>';
 }
+function psMintGrad(p){
+  return '<linearGradient id="'+p+'or" x1=".15" y1=".05" x2=".85" y2=".95"><stop offset="0" stop-color="#FFF2C4"/><stop offset=".28" stop-color="#F0CB6A"/><stop offset=".58" stop-color="#C38E2C"/><stop offset=".82" stop-color="#8A5C16"/><stop offset="1" stop-color="#5A3A0A"/></linearGradient>'
+    +'<radialGradient id="'+p+'ch" cx=".42" cy=".36" r=".7"><stop offset="0" stop-color="#E4BA5C"/><stop offset=".6" stop-color="#B27F25"/><stop offset="1" stop-color="#7C5313"/></radialGradient>'
+    +'<linearGradient id="'+p+'tt" x1=".2" y1="0" x2=".75" y2="1"><stop offset="0" stop-color="#FFF8DC"/><stop offset=".35" stop-color="#F8DC8C"/><stop offset=".7" stop-color="#D9A540"/><stop offset="1" stop-color="#A36F1E"/></linearGradient>';
+}
+function psMintIds(p){return {or:p+'or',ch:p+'ch',tt:p+'tt'}}
 function psMintDefs(){
   if(typeof document==='undefined'||!document.body||document.getElementById('ps-mint-defs'))return;
   var s=document.createElementNS('http://www.w3.org/2000/svg','svg');
   s.setAttribute('id','ps-mint-defs');s.setAttribute('aria-hidden','true');s.setAttribute('focusable','false');s.setAttribute('style','position:absolute;width:0;height:0;overflow:hidden');
-  s.innerHTML='<defs>'+psMintGrad('ps-mint-or','ps-mint-onyx')+'</defs><symbol id="ps-mintor" viewBox="0 0 64 64">'+psMintCorps({or:'ps-mint-or',onyx:'ps-mint-onyx'})+'</symbol>';
+  s.innerHTML='<defs>'+psMintGrad('ps-mint-')+'</defs><symbol id="ps-mintor" viewBox="0 0 64 64">'+psMintCorps(psMintIds('ps-mint-'))+'</symbol>'
+    +'<symbol id="ps-mintor-p" viewBox="0 0 64 64">'+psMintCorpsP(psMintIds('ps-mint-'))+'</symbol>';
   document.body.appendChild(s);
 }
+// seul : une image autonome (sa taille w choisit la petite sous 32 px) ; sinon les deux symboles de la page.
 function psMintSVG(seul,w){
-  if(seul)return '<svg xmlns="http://www.w3.org/2000/svg"'+(w?' width="'+w+'" height="'+w+'"':'')+' viewBox="0 0 64 64"><defs>'+psMintGrad('o','n')+'</defs>'+psMintCorps({or:'o',onyx:'n'})+'</svg>';
+  if(seul)return '<svg xmlns="http://www.w3.org/2000/svg"'+(w?' width="'+w+'" height="'+w+'"':'')+' viewBox="0 0 64 64"><defs>'+psMintGrad('m')+'</defs>'+(w&&w<32?psMintCorpsP:psMintCorps)(psMintIds('m'))+'</svg>';
   psMintDefs();
-  return '<use href="#ps-mintor"/>';
+  return '<use class="ps-mint-p" href="#ps-mintor-p"/><use class="ps-mint-g" href="#ps-mintor"/>';
 }
 function psI(n,cls){
   if(n==='cyclope')return '<svg class="ps-ic'+(cls?' '+cls:'')+'" viewBox="0 0 56 56" aria-hidden="true"><path fill-rule="evenodd" d="'+PS_CYCLOPE+'"/></svg>';
   if(n==='arobase')return '<svg class="ps-ic ps-ic-tr'+(cls?' '+cls:'')+'" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0zm0 0v1.5a2.5 2.5 0 0 0 5 0V12a9 9 0 1 0-3.5 7.1"/></svg>';
-  // la pièce des Mint’or (« drachme » : l'identifiant d'avant reste) : le symbole frappé #ps-mintor
+  // la pièce des Mint’or (« drachme » : l'identifiant d'avant reste) : la petite et la grande, la feuille de style choisit
   if(n==='drachme')return '<svg class="ps-ic ps-dr-ic'+(cls?' '+cls:'')+'" viewBox="0 0 64 64" aria-hidden="true">'+psMintSVG()+'</svg>';
   var s=PS_SF[n];
   // un nom de symbole d'Apple donné tel quel (les quêtes, le boss de la semaine : pass-mythes.js)
