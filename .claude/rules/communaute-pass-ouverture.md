@@ -117,6 +117,14 @@ le sol autour du texte, surtout sur ordinateur.
 
 ## « Passer », le mouvement réduit, sans WebGL, le rendu léger
 
+- **Aucune carte du Codex ne se retourne par-dessus l'ouverture** (bug signalé le 9 novembre 2026, capture à l'appui : « quand j'achète
+  un coffre la carte sort et ensuite elle reste pendant l'animation ») : une carte gagnée juste avant (acheter un coffre coche des
+  tâches, leur moisson donne une carte) se retournait encore au milieu de l'écran quand on ouvrait, et la file continuait par-dessus
+  le coffre (`.ps-rv`, z-index 5250, au-dessus de `#ps-ouv`). `psOuvrirClic` l'efface et vide la file (`psRvTaire`) ;
+  `psCartesReveler` et `psCarteSuivante` se taisent tant qu'une ouverture, la fiche d'une carte ou la fin de saison est à l'écran
+  (`psRvCouvert`) — la fenêtre de l'ouverture dit déjà « Et une carte du Codex : … ». `coffreouv.mjs`, section 5, avec le vrai
+  retournement (les autres sections le coupent).
+
 - **« Passer »** : une capsule de verre (`.ps-ouv-passer`, un vrai bouton, en haut à droite, le verre de l'appli, aucun `title`) paraît
   après 0,4 s, le temps de la scène 3D ; elle s'ajoute au clic, à Entrée et à Espace (`psOuvPasser` → `ps3Passer`). **Elle va droit à H
   (0,3 s, `PS3_PASSER`)**, puis à la carte (`p3d-vite` : le champ et la carte 0,3 s après, le texte à 0,7 s) ; un doublon va à sa pièce.

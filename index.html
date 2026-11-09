@@ -121851,6 +121851,8 @@ function psAller(k){
    le nom du coffre et la rareté posés, tout de suite. Ni confettis, ni son. Échap ferme. */
 function psOuvrirClic(t,b){
   var r=psCoffreOuvrir(t);if(!r)return;
+  // une carte du Codex qui se retournait (gagnée juste avant, ou celle de ce coffre) s'efface : l'ouverture la montre
+  if(typeof psRvTaire==='function')psRvTaire();
   PSU.ouvAvant=b||document.activeElement;
   var ov=document.getElementById('ps-ouv');
   if(!ov){ov=document.createElement('div');ov.id='ps-ouv';ov.className='ps-ouv';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-labelledby','ps-ouv-t');ov.setAttribute('data-casse','non');ov.setAttribute('data-lx','non');document.body.appendChild(ov);
@@ -122247,14 +122249,18 @@ function psNiveauMonte(v0,v1){
 }
 /* Une carte du Codex gagnée : elle se retourne au milieu de l'écran, puis file vers l'onglet Collection (l'album). Rien ne s'arrête :
    la carte ne prend pas la main (elle ne se touche pas), un lecteur d'écran l'entend ; trois au plus d'affilée, puis un message. */
+// Pas pendant l'ouverture d'un coffre, la fiche d'une carte ni la fin de saison, qui montrent déjà la carte (9 novembre 2026 : la carte
+// tirée par un coffre était vue par la page juste avant que la fenêtre de l'ouverture se pose, et se retournait par-dessus le coffre).
+function psRvCouvert(){var h=document.documentElement.classList;return h.contains('ps-ouv-on')||h.contains('pcd-on')||h.contains('ps-fin-on')}
+function psRvTaire(){PSU.rvFile=[];document.querySelectorAll('.ps-rv').forEach(function(e){e.remove()})}
 function psCartesReveler(ids){
-  if(psCalmeU()||typeof pcdCarte!=='function')return;
+  if(psCalmeU()||typeof pcdCarte!=='function'||psRvCouvert())return;
   PSU.rvFile=(PSU.rvFile||[]).concat(ids.filter(function(id){return pcdCarte(id)}));
   if(!PSU.rvEn)psCarteSuivante();
 }
 function psCarteSuivante(){
   var F=PSU.rvFile||[];
-  if(!F.length||!document.getElementById('ps')){PSU.rvEn=0;PSU.rvFile=[];PSU.rvN=0;return}
+  if(!F.length||!document.getElementById('ps')||psRvCouvert()){PSU.rvEn=0;PSU.rvFile=[];PSU.rvN=0;return}
   if((PSU.rvN||0)>=3){var n=F.length;PSU.rvFile=[];PSU.rvEn=0;PSU.rvN=0;psToast({t:n>1?n+' autres cartes dans ton Codex':'Une autre carte dans ton Codex',b:'Elles t’attendent dans la Collection.',ap:psI('collection')});return}
   var id=F.shift(), c=pcdCarte(id);PSU.rvEn=1;PSU.rvN=(PSU.rvN||0)+1;
   var R=pcdRare(c), ov=document.createElement('div');ov.className='ps-rv r-'+c.rk;ov.setAttribute('aria-hidden','true');ov.setAttribute('data-casse','non');ov.setAttribute('data-lx','non');

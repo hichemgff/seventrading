@@ -25,7 +25,7 @@ const shot=(n)=>p.screenshot({path:S+'shots/coffreouv_'+n+'_'+W+'.png'}).catch(e
 await p.evaluate(()=>{window.JD_TACHES_AUTO=false});
 await empireGros(p);await communaute(p,{dm:true});await passDemo(p);
 // (la carte du Codex qui se retourne après une ouverture passerait par-dessus la suivante : coupée le temps du test)
-await p.evaluate(()=>{switchView('commu');window.psCartesReveler=function(){};psOuvrir('coffres')});
+await p.evaluate(()=>{switchView('commu');window.__rv=window.psCartesReveler;window.psCartesReveler=function(){};psOuvrir('coffres')});
 await p.waitForFunction(()=>window.PS3&&(PS3.pret||PS3.ko),null,{timeout:60000}).catch(()=>{});
 const sans3d=await p.evaluate(()=>!PS3.pret||!!PS3.ko);
 if(sans3d){console.log('(la 3D n’est pas là dans ce navigateur : le test s’arrête)');ok(false,'la 3D se prépare (three, le bloom)');await fin();process.exit()}
@@ -182,6 +182,21 @@ R=await p.evaluate(()=>{const o=document.getElementById('ps-ouv'), cs=e=>getComp
 await shot('css');
 await p.keyboard.press('Escape');await p.waitForTimeout(300);
 await p.evaluate(()=>{PS3.pret=window.__p3;PS3.ko=false;psTirRarete=window.__tir;psHasard=window.__h});
+
+/* ── 5. La carte du Codex tirée par le coffre ne se retourne pas par-dessus l'ouverture (bug du 9 novembre 2026 : la page la voyait
+   juste avant que la fenêtre se pose et lançait son retournement au milieu de l'écran) ; une carte qui se retournait déjà s'efface ── */
+await p.evaluate(()=>{window.psCartesReveler=window.__rv;const P=psEtat();P.co.or=(P.co.or||0)+2;psTirRarete=()=>'epique';psHasard=window.__h;PS.ver++;PS.memo=null;psCofChoisir('or')});
+await p.waitForTimeout(400);
+// une carte gagnée juste avant (une tâche, l'Oracle) qui se retourne encore quand on ouvre
+const avant=await p.evaluate(()=>{const id=Object.keys(psEtat().cx||{})[0]||'zeus';psCartesReveler([id]);return !!document.querySelector('.ps-rv')});
+await p.waitForTimeout(250);
+await p.evaluate(()=>document.getElementById('ps-cofd-ouv').click());
+let rvVu=0;for(let i=0;i<12;i++){await p.waitForTimeout(150);if(await p.evaluate(()=>!!document.querySelector('.ps-rv')))rvVu++}
+R=await p.evaluate(()=>({on:document.getElementById('ps-ouv').classList.contains('on'),cx:!!document.querySelector('#ps-ouv .ps-ouv-cx'),file:(PSU.rvFile||[]).length}));
+ok(avant&&R.on&&rvVu===0&&R.file===0,'une carte du Codex ne se retourne jamais par-dessus l’ouverture (la carte d’avant effacée, celle du coffre dans la fenêtre'+(R.cx?'':' — ABSENTE')+' ; vue '+rvVu+' fois)');
+await p.keyboard.press('Escape');await p.waitForTimeout(900);
+ok(await p.evaluate(()=>!document.querySelector('.ps-rv')),'la fenêtre fermée, la carte du coffre ne se retourne pas après coup (la fenêtre l’a montrée)');
+await p.evaluate(()=>{window.psCartesReveler=function(){};psTirRarete=window.__tir;psHasard=window.__h});
 
 ok(natives===0,'rien de natif (aucune fenêtre du navigateur)');
 ok(await p.evaluate(()=>document.querySelectorAll('#ps-ouv select,#ps-ouv input[type=checkbox]').length===0),'aucun contrôle natif dans la fenêtre');
