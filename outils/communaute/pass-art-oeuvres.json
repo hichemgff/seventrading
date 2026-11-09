@@ -4727,6 +4727,1405 @@
     "elysees"
    ],
    "titre": "Mathäus Küsel, les Champs Élysées, décor de théâtre pour « La Monarchia Latina Trionfante » (eau-forte)"
+  },
+  {
+   "id": "irrational",
+   "source": "met",
+   "oid": 338473,
+   "date_fr": "1799",
+   "crop": [
+    0.2592,
+    0.19,
+    0.7908,
+    0.71
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "lo": 8,
+   "gamma": 1.4,
+   "s": 0.25,
+   "clarte": 40,
+   "fx": 50,
+   "fy": 40,
+   "cartes": [
+    "irrational"
+   ],
+   "titre": "Goya, « Le sommeil de la raison produit des monstres » (Los Caprichos, planche 43, eau-forte et aquatinte)"
+  },
+  {
+   "id": "sellinmay",
+   "source": "met",
+   "oid": 435809,
+   "date_fr": "1565",
+   "crop": [
+    0.4452,
+    0.44,
+    0.7548,
+    1.0
+   ],
+   "fond": "non",
+   "vig": 0.7,
+   "fx": 50,
+   "fy": 60,
+   "cartes": [
+    "sellinmay"
+   ],
+   "titre": "Pieter Bruegel l’Ancien, Les Moissonneurs : la sieste de l’été (huile sur bois)"
+  },
+  {
+   "id": "zone",
+   "source": "met",
+   "oid": 360018,
+   "date_fr": "1514",
+   "crop": [
+    0.3617,
+    0.14,
+    0.9583,
+    0.76
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "lo": 3,
+   "gamma": 1.5,
+   "s": 0.25,
+   "clarte": 40,
+   "lisse": 3,
+   "fx": 60,
+   "fy": 35,
+   "cartes": [
+    "zone"
+   ],
+   "titre": "Albrecht Dürer, Melencolia I (gravure au burin)"
+  },
+  {
+   "id": "alchemy",
+   "source": "met",
+   "oid": 366817,
+   "date_fr": "après 1558",
+   "crop": [
+    0.1692,
+    0.05,
+    0.6308,
+    0.87
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "lo": 3,
+   "gamma": 1.5,
+   "s": 0.25,
+   "clarte": 40,
+   "lisse": 3,
+   "fx": 50,
+   "fy": 40,
+   "cartes": [
+    "alchemy"
+   ],
+   "titre": "D’après Pieter Bruegel l’Ancien, L’Alchimiste (gravure)"
+  },
+  {
+   "id": "revenge",
+   "source": "met",
+   "oid": 399569,
+   "date_fr": "1735",
+   "crop": [
+    0.2037,
+    0.1,
+    0.5963,
+    0.7
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "lo": 3,
+   "gamma": 1.5,
+   "s": 0.25,
+   "clarte": 40,
+   "lisse": 3,
+   "fx": 40,
+   "fy": 40,
+   "cartes": [
+    "revenge"
+   ],
+   "titre": "William Hogarth, La Carrière d’un libertin, planche 6 : la salle de jeu (gravure)"
+  },
+  {
+   "id": "stairs",
+   "source": "met",
+   "oid": 337725,
+   "date_fr": "vers 1749–1750",
+   "crop": [
+    0.0317,
+    0.02,
+    0.9683,
+    0.98
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "lo": 3,
+   "gamma": 1.5,
+   "s": 0.25,
+   "clarte": 40,
+   "fx": 50,
+   "fy": 60,
+   "cartes": [
+    "stairs"
+   ],
+   "titre": "Giovanni Battista Piranesi, La Tour ronde, des « Prisons imaginaires » : escaliers sans fin (eau-forte)"
+  },
+  {
+   "id": "apes",
+   "source": "met",
+   "oid": 54616,
+   "date_fr": "1888",
+   "crop": [
+    0.2053,
+    0.35,
+    0.7947,
+    0.95
+   ],
+   "fond": "non",
+   "vig": 0.7,
+   "lo": 25,
+   "gamma": 1.2,
+   "fx": 50,
+   "fy": 50,
+   "cartes": [
+    "apes"
+   ],
+   "titre": "Kawanabe Kyōsai, Singes blottis les uns contre les autres (encre et couleurs sur soie)"
+  },
+  {
+   "id": "btd",
+   "source": "met",
+   "oid": 45434,
+   "date_fr": "vers 1830–1832",
+   "crop": [
+    0.0479,
+    0.0,
+    0.5521,
+    1.0
+   ],
+   "fond": "non",
+   "vig": 0.6,
+   "fx": 45,
+   "fy": 50,
+   "cartes": [
+    "btd"
+   ],
+   "titre": "Katsushika Hokusai, Sous la vague au large de Kanagawa : le creux de la vague (estampe)"
+  },
+  {
+   "id": "moon",
+   "source": "nasa",
+   "oid": "as11-44-6667",
+   "date_fr": "21 juillet 1969",
+   "crop": [
+    0.123,
+    0.0,
+    0.877,
+    1.0
+   ],
+   "fond": "non",
+   "fx": 50,
+   "fy": 50,
+   "cartes": [
+    "moon"
+   ],
+   "titre": "La Lune photographiée depuis Apollo 11"
+  },
+  {
+   "id": "thisisfine",
+   "source": "loc",
+   "oid": "2001704271",
+   "date_fr": "1871",
+   "crop": [
+    0.3134,
+    0.11,
+    0.6866,
+    0.73
+   ],
+   "fond": "non",
+   "vig": 0.7,
+   "fx": 50,
+   "fy": 40,
+   "cartes": [
+    "thisisfine"
+   ],
+   "titre": "Currier & Ives, Le grand incendie de Chicago, 8 octobre 1871 (lithographie)"
+  },
+  {
+   "id": "fud",
+   "source": "loc",
+   "oid": "2002724020",
+   "date_fr": "entre 1907 et 1914",
+   "crop": [
+    0.1242,
+    0.025,
+    0.5758,
+    0.875
+   ],
+   "fond": "non",
+   "vig": 0.6,
+   "fx": 50,
+   "fy": 50,
+   "cartes": [
+    "fud"
+   ],
+   "titre": "La ruée sur la 19th Ward Bank de New York (photographie)"
+  },
+  {
+   "id": "wallstreet",
+   "source": "loc",
+   "oid": "89709819",
+   "date_fr": "vers 1906",
+   "crop": [
+    0.1339,
+    0.09,
+    0.4261,
+    0.81
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "haut": [
+    0.6,
+    0.35
+   ],
+   "fx": 50,
+   "fy": 40,
+   "cartes": [
+    "wallstreet"
+   ],
+   "titre": "Wall Street et Trinity Church, New York (photographie stéréoscopique)"
+  },
+  {
+   "id": "traderdoc",
+   "source": "loc",
+   "oid": "2006685057",
+   "date_fr": "novembre 1907",
+   "crop": [
+    0.2326,
+    0.06,
+    0.6674,
+    0.78
+   ],
+   "fond": "non",
+   "vig": 0.6,
+   "fx": 50,
+   "fy": 50,
+   "cartes": [
+    "traderdoc"
+   ],
+   "titre": "Le parquet de la Bourse de New York, photographié en cachette (appareil caché dans une manche)"
+  },
+  {
+   "id": "boiler",
+   "source": "loc",
+   "oid": "2002711638",
+   "date_fr": "1928",
+   "crop": [
+    0.1805,
+    0.15,
+    0.7195,
+    0.95
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "haut": [
+    0.5,
+    0.4
+   ],
+   "fx": 50,
+   "fy": 45,
+   "cartes": [
+    "boiler"
+   ],
+   "titre": "Des opératrices au téléphone dans la salle des cotations de la Bourse de New York (photographie)"
+  },
+  {
+   "id": "fauteuil",
+   "source": "loc",
+   "oid": "2018653587",
+   "date_fr": "1898",
+   "crop": [
+    0.185,
+    0.025,
+    0.715,
+    0.975
+   ],
+   "fond": "non",
+   "vig": 0.6,
+   "fx": 50,
+   "fy": 45,
+   "cartes": [
+    "fauteuil"
+   ],
+   "titre": "Une orangeraie de l’Indian River, en Floride (photochrome)"
+  },
+  {
+   "id": "rogue",
+   "source": "loc",
+   "oid": "2002712827",
+   "date_fr": "1901",
+   "crop": [
+    0.1453,
+    0.175,
+    0.3947,
+    0.825
+   ],
+   "fond": "non",
+   "vig": 0.6,
+   "fx": 50,
+   "fy": 50,
+   "cartes": [
+    "rogue"
+   ],
+   "titre": "Le port de Singapour vu de l’embouchure de la rivière (photographie stéréoscopique)"
+  },
+  {
+   "id": "industry",
+   "source": "loc",
+   "oid": "2016816081",
+   "date_fr": "entre 1900 et 1910",
+   "crop": [
+    0.2407,
+    0.07,
+    0.7593,
+    0.93
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "haut": [
+    0.6,
+    0.35
+   ],
+   "fx": 50,
+   "fy": 45,
+   "cartes": [
+    "industry"
+   ],
+   "titre": "La Banque d’Angleterre et le Royal Exchange, dans la City de Londres (photographie)"
+  },
+  {
+   "id": "security",
+   "source": "loc",
+   "oid": "2017657433",
+   "date_fr": "1904",
+   "crop": [
+    0.1468,
+    0.16,
+    0.4132,
+    0.84
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "haut": [
+    0.6,
+    0.35
+   ],
+   "fx": 50,
+   "fy": 45,
+   "cartes": [
+    "security"
+   ],
+   "titre": "La bibliothèque Low de l’université Columbia, où enseignaient Graham et Dodd (photographie stéréoscopique)"
+  },
+  {
+   "id": "rumor",
+   "source": "loc",
+   "oid": "2018674456",
+   "date_fr": "décembre 1909",
+   "crop": [
+    0.2643,
+    0.1,
+    0.7357,
+    1.0
+   ],
+   "fond": "non",
+   "vig": 0.6,
+   "fx": 50,
+   "fy": 45,
+   "cartes": [
+    "rumor"
+   ],
+   "titre": "Lewis Hine, de jeunes crieurs de journaux à Newark (photographie)"
+  },
+  {
+   "id": "dumbmoney",
+   "source": "loc",
+   "oid": "93506590",
+   "date_fr": "1911",
+   "crop": [
+    0.2899,
+    0.15,
+    0.7101,
+    0.85
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "fx": 50,
+   "fy": 50,
+   "cartes": [
+    "dumbmoney"
+   ],
+   "titre": "Une foule dans Wall Street, devant Trinity Church (photographie)"
+  },
+  {
+   "id": "fomo",
+   "source": "loc",
+   "oid": "2016810891",
+   "date_fr": "entre 1900 et 1915",
+   "crop": [
+    0.2855,
+    0.16,
+    0.7145,
+    0.88
+   ],
+   "fond": "non",
+   "vig": 0.75,
+   "haut": [
+    0.6,
+    0.4
+   ],
+   "fx": 50,
+   "fy": 50,
+   "cartes": [
+    "fomo"
+   ],
+   "titre": "L’Empire State Express, le train le plus rapide de son temps, à Utica (photographie)"
+  },
+  {
+   "id": "bigshort",
+   "source": "loc",
+   "oid": "2017832099",
+   "date_fr": "1942",
+   "crop": [
+    0.369,
+    0.08,
+    0.831,
+    0.88
+   ],
+   "fond": "non",
+   "vig": 0.75,
+   "haut": [
+    0.6,
+    0.4
+   ],
+   "fx": 50,
+   "fy": 45,
+   "cartes": [
+    "bigshort"
+   ],
+   "titre": "Des maisons du lotissement fédéral de Greenbelt, dans le Maryland (photographie de la Farm Security Administration)"
+  },
+  {
+   "id": "yolo",
+   "source": "loc",
+   "oid": "2025713797",
+   "date_fr": "1924",
+   "crop": [
+    0.2914,
+    0.025,
+    0.7086,
+    0.875
+   ],
+   "fond": "non",
+   "vig": 0.75,
+   "fx": 50,
+   "fy": 55,
+   "cartes": [
+    "yolo"
+   ],
+   "titre": "La salle de la roulette du casino de Monte-Carlo (carte postale)"
+  },
+  {
+   "id": "liarspoker",
+   "source": "loc",
+   "oid": "2017844190",
+   "date_fr": "été 1941",
+   "crop": [
+    0.293,
+    0.025,
+    0.807,
+    0.875
+   ],
+   "fond": "non",
+   "vig": 0.75,
+   "fx": 50,
+   "fy": 45,
+   "cartes": [
+    "liarspoker"
+   ],
+   "titre": "Une main de poker, à Detroit (photographie de l’Office of War Information)"
+  },
+  {
+   "id": "oneup",
+   "source": "loc",
+   "oid": "2017780436",
+   "date_fr": "août 1937",
+   "crop": [
+    0.2084,
+    0.075,
+    0.6916,
+    0.925
+   ],
+   "fond": "non",
+   "vig": 0.75,
+   "fx": 50,
+   "fy": 45,
+   "cartes": [
+    "oneup"
+   ],
+   "titre": "L’intérieur d’une épicerie de Funkley, dans le Minnesota (photographie de la Farm Security Administration)"
+  },
+  {
+   "id": "brrr",
+   "source": "loc",
+   "oid": "2017648041",
+   "date_fr": "1917",
+   "crop": [
+    0.1816,
+    0.14,
+    0.4184,
+    0.76
+   ],
+   "fond": "non",
+   "vig": 0.75,
+   "fx": 50,
+   "fy": 45,
+   "cartes": [
+    "brrr"
+   ],
+   "titre": "L’impression des billets au Bureau of Engraving and Printing, Washington (photographie stéréoscopique)"
+  },
+  {
+   "id": "margincall",
+   "source": "nasa",
+   "oid": "iss074e0003055",
+   "date_fr": "20 décembre 2025",
+   "crop": [
+    0.15,
+    0.0,
+    0.65,
+    1.0
+   ],
+   "fond": "non",
+   "fx": 50,
+   "fy": 50,
+   "cartes": [
+    "margincall"
+   ],
+   "titre": "New York la nuit, vue de la Station spatiale internationale"
+  },
+  {
+   "id": "flashboys",
+   "source": "nasa",
+   "oid": "iss075e0099858",
+   "date_fr": "8 septembre 2026",
+   "crop": [
+    0.25,
+    0.0,
+    0.75,
+    1.0
+   ],
+   "fond": "non",
+   "hi": 99.8,
+   "gamma": 0.8,
+   "fx": 50,
+   "fy": 60,
+   "cartes": [
+    "flashboys"
+   ],
+   "titre": "Chicago la nuit, vue de la Station spatiale internationale"
+  },
+  {
+   "id": "stonks",
+   "source": "nasa",
+   "oid": "S69-39961",
+   "date_fr": "16 juillet 1969",
+   "crop": [
+    0.0,
+    0.0385,
+    1.0,
+    0.9615
+   ],
+   "fond": "non",
+   "fx": 50,
+   "fy": 30,
+   "cartes": [
+    "stonks"
+   ],
+   "titre": "La fusée Saturn V d’Apollo 11 qui s’élève de son pas de tir"
+  },
+  {
+   "id": "dontfight",
+   "source": "loc",
+   "oid": "2007675690",
+   "date_fr": "1941",
+   "crop": [
+    0.0719,
+    0.04,
+    0.9281,
+    0.96
+   ],
+   "fond": "non",
+   "vig": 0.75,
+   "haut": [
+    0.6,
+    0.35
+   ],
+   "fx": 50,
+   "fy": 50,
+   "cartes": [
+    "dontfight"
+   ],
+   "titre": "Le bâtiment de la Réserve fédérale, à Washington (photographie)"
+  },
+  {
+   "id": "disciplined",
+   "source": "met",
+   "oid": 397373,
+   "date_fr": "1607",
+   "crop": [
+    0.0145,
+    0.035,
+    0.9855,
+    0.965
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "lo": 3,
+   "gamma": 1.5,
+   "s": 0.25,
+   "clarte": 40,
+   "lisse": 3,
+   "fx": 50,
+   "fy": 30,
+   "cartes": [
+    "disciplined"
+   ],
+   "titre": "Jacques de Gheyn II, un mousquetaire à l’exercice, du « Maniement d’armes » (gravure)"
+  },
+  {
+   "id": "paper",
+   "source": "met",
+   "oid": 785409,
+   "date_fr": "vers 1720–1750",
+   "crop": [
+    0.0193,
+    0.07,
+    0.9807,
+    0.97
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "lo": 20,
+   "gamma": 1.5,
+   "s": 0.25,
+   "clarte": 40,
+   "fx": 50,
+   "fy": 50,
+   "cartes": [
+    "paper"
+   ],
+   "titre": "Jacob de Wit, étude de deux mains (sanguine sur papier)"
+  },
+  {
+   "id": "wojak",
+   "source": "met",
+   "oid": 386122,
+   "date_fr": "1765",
+   "crop": [
+    0.2082,
+    0.125,
+    0.7918,
+    0.675
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "lo": 3,
+   "gamma": 1.5,
+   "s": 0.25,
+   "clarte": 40,
+   "lisse": 3,
+   "fx": 55,
+   "fy": 45,
+   "cartes": [
+    "wojak"
+   ],
+   "titre": "« Terrour or Fright », la frayeur d’après Charles Le Brun (gravure, planche 18 des « Passions de l’âme »)"
+  },
+  {
+   "id": "pigs",
+   "source": "met",
+   "oid": 208663,
+   "date_fr": "18e siècle",
+   "crop": "auto",
+   "fx": 50,
+   "fy": 50,
+   "cartes": [
+    "pigs"
+   ],
+   "titre": "Un cochon (figurine, 18e siècle)"
+  },
+  {
+   "id": "tendies",
+   "source": "met",
+   "oid": 202249,
+   "date_fr": "probablement 19e–20e siècle",
+   "crop": [
+    0.15,
+    0.04,
+    0.85,
+    0.74
+   ],
+   "fx": 50,
+   "fy": 40,
+   "cartes": [
+    "tendies"
+   ],
+   "titre": "Un coq en bronze, d’après Giambologna"
+  },
+  {
+   "id": "deadcat",
+   "source": "met",
+   "oid": 570749,
+   "date_fr": "664–30 av. J.-C.",
+   "crop": [
+    0.2,
+    0.03,
+    0.8,
+    0.7
+   ],
+   "fx": 50,
+   "fy": 35,
+   "cartes": [
+    "deadcat"
+   ],
+   "titre": "Un chat assis (bronze égyptien)"
+  },
+  {
+   "id": "hasard",
+   "source": "met",
+   "oid": 449310,
+   "date_fr": "9e–10e siècle",
+   "crop": [
+    0.33,
+    0.3,
+    0.8,
+    0.66
+   ],
+   "fx": 50,
+   "fy": 50,
+   "cartes": [
+    "hasard"
+   ],
+   "titre": "Des dés (os, Iran ou Irak)"
+  },
+  {
+   "id": "cygne",
+   "source": "met",
+   "oid": 406847,
+   "date_fr": "1889",
+   "crop": [
+    0.16,
+    0.18,
+    0.86,
+    0.9
+   ],
+   "fond": "non",
+   "vig": 0.75,
+   "fx": 50,
+   "fy": 60,
+   "cartes": [
+    "cygne"
+   ],
+   "titre": "Un cygne noir, de la série « Oiseaux des tropiques » (chromolithographie, Allen & Ginter)"
+  },
+  {
+   "id": "couteau",
+   "source": "met",
+   "oid": 26564,
+   "date_fr": "seconde moitié du 17e siècle",
+   "crop": [
+    0.25,
+    0.03,
+    0.75,
+    0.97
+   ],
+   "fx": 50,
+   "fy": 30,
+   "cartes": [
+    "couteau"
+   ],
+   "titre": "Un poignard, la lame vers le bas (acier et poignée sculptée)"
+  },
+  {
+   "id": "diamond",
+   "source": "met",
+   "oid": 198724,
+   "date_fr": "19e siècle",
+   "crop": "auto",
+   "marge": 0.03,
+   "fx": 50,
+   "fy": 50,
+   "cartes": [
+    "diamond"
+   ],
+   "titre": "Une bague sertie de diamants"
+  },
+  {
+   "id": "bagholder",
+   "source": "met",
+   "oid": 400842,
+   "date_fr": "vers 1515–1520",
+   "crop": [
+    0.1025,
+    0.225,
+    0.8975,
+    0.975
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "lo": 3,
+   "gamma": 1.5,
+   "s": 0.25,
+   "clarte": 40,
+   "lisse": 3,
+   "fx": 50,
+   "fy": 55,
+   "cartes": [
+    "bagholder"
+   ],
+   "titre": "Nicoletto da Modena, un homme qui porte un sac (gravure)"
+  },
+  {
+   "id": "barbarians",
+   "source": "met",
+   "oid": 338694,
+   "date_fr": "1557",
+   "crop": [
+    0.2869,
+    0.075,
+    0.7131,
+    0.825
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "lo": 3,
+   "gamma": 1.5,
+   "s": 0.25,
+   "clarte": 40,
+   "lisse": 3,
+   "fx": 55,
+   "fy": 45,
+   "cartes": [
+    "barbarians"
+   ],
+   "titre": "D’après Pieter Bruegel l’Ancien, Les gros poissons mangent les petits (gravure)"
+  },
+  {
+   "id": "hodl",
+   "source": "met",
+   "oid": 410876,
+   "date_fr": "vers 1645–1650",
+   "crop": [
+    0.4806,
+    0.05,
+    0.7794,
+    0.95
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "lo": 3,
+   "gamma": 1.5,
+   "s": 0.25,
+   "clarte": 40,
+   "lisse": 3,
+   "fx": 50,
+   "fy": 50,
+   "cartes": [
+    "hodl"
+   ],
+   "titre": "Stefano della Bella, un navire qui tient dans la tempête (L’Eau, des « Quatre Éléments », eau-forte)"
+  },
+  {
+   "id": "plantrade",
+   "source": "met",
+   "oid": 436884,
+   "date_fr": "vers 1475",
+   "crop": [
+    0.3317,
+    0.125,
+    0.8683,
+    0.975
+   ],
+   "fond": "non",
+   "vig": 0.75,
+   "fx": 55,
+   "fy": 50,
+   "cartes": [
+    "plantrade"
+   ],
+   "titre": "Liberale da Verona, Les Joueurs d’échecs (tempera sur bois)"
+  },
+  {
+   "id": "pricedin",
+   "source": "met",
+   "oid": 629597,
+   "date_fr": "vers 1845–1855",
+   "crop": "auto",
+   "marge": 0.06,
+   "fx": 50,
+   "fy": 40,
+   "cartes": [
+    "pricedin"
+   ],
+   "titre": "Une balance de marchand (laiton, Henry N. Hooper and Company, Boston)"
+  },
+  {
+   "id": "trendfriend",
+   "source": "loc",
+   "oid": "2003674909",
+   "date_fr": "1914",
+   "crop": [
+    0.0417,
+    0.055,
+    0.8583,
+    0.905
+   ],
+   "fond": "non",
+   "vig": 0.75,
+   "haut": [
+    0.4,
+    0.3
+   ],
+   "fx": 50,
+   "fy": 45,
+   "cartes": [
+    "trendfriend"
+   ],
+   "titre": "Le voilier Resolute, toutes voiles dehors, porté par le vent (photographie)"
+  },
+  {
+   "id": "toobig",
+   "source": "loc",
+   "oid": "2017647138",
+   "date_fr": "1904",
+   "crop": [
+    0.1514,
+    0.15,
+    0.3886,
+    0.75
+   ],
+   "fond": "non",
+   "vig": 0.75,
+   "haut": [
+    0.5,
+    0.35
+   ],
+   "fx": 50,
+   "fy": 45,
+   "cartes": [
+    "toobig"
+   ],
+   "titre": "Le département du Trésor des États-Unis, à Washington, « qui garde des millions en pièces et en billets » (photographie stéréoscopique)"
+  },
+  {
+   "id": "insidejob",
+   "source": "loc",
+   "oid": "2017659905",
+   "date_fr": "1903",
+   "crop": [
+    0.1278,
+    0.105,
+    0.4322,
+    0.855
+   ],
+   "fond": "non",
+   "vig": 0.75,
+   "haut": [
+    0.5,
+    0.35
+   ],
+   "fx": 50,
+   "fy": 45,
+   "cartes": [
+    "insidejob"
+   ],
+   "titre": "Broad Street vers la Bourse de New York et Wall Street (photographie stéréoscopique)"
+  },
+  {
+   "id": "randomwalk",
+   "source": "loc",
+   "oid": "2015646053",
+   "date_fr": "vers 1892",
+   "crop": [
+    0.1339,
+    0.19,
+    0.4261,
+    0.91
+   ],
+   "fond": "non",
+   "vig": 0.75,
+   "haut": [
+    0.5,
+    0.35
+   ],
+   "fx": 50,
+   "fy": 55,
+   "cartes": [
+    "randomwalk"
+   ],
+   "titre": "Des passants à l’angle de Broad Street et de Wall Street, New York (photographie stéréoscopique)"
+  },
+  {
+   "id": "enronfilm",
+   "source": "loc",
+   "oid": "97517334",
+   "date_fr": "1934",
+   "crop": [
+    0.0,
+    0.0016,
+    1.0,
+    0.8984
+   ],
+   "fond": "non",
+   "vig": 0.75,
+   "fx": 50,
+   "fy": 40,
+   "cartes": [
+    "enronfilm"
+   ],
+   "titre": "Un pylône de la ligne à haute tension du barrage de Boulder (Hoover), dans le Nevada (photographie)"
+  },
+  {
+   "id": "principles",
+   "source": "met",
+   "oid": 336229,
+   "date_fr": "1514",
+   "crop": [
+    0.3296,
+    0.25,
+    0.9104,
+    0.85
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "lo": 3,
+   "gamma": 1.5,
+   "s": 0.25,
+   "clarte": 40,
+   "lisse": 3,
+   "fx": 60,
+   "fy": 45,
+   "cartes": [
+    "principles"
+   ],
+   "titre": "Albrecht Dürer, Saint Jérôme dans son cabinet de travail (gravure au burin)"
+  },
+  {
+   "id": "genius",
+   "source": "met",
+   "oid": 343580,
+   "date_fr": "1588",
+   "crop": [
+    0.1343,
+    0.02,
+    0.8257,
+    0.94
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "lo": 3,
+   "gamma": 1.5,
+   "s": 0.25,
+   "clarte": 40,
+   "lisse": 3,
+   "fx": 45,
+   "fy": 40,
+   "cartes": [
+    "genius"
+   ],
+   "titre": "Hendrick Goltzius, Icare, des « Quatre Disgraciés » (gravure)"
+  },
+  {
+   "id": "chasse",
+   "source": "met",
+   "oid": 380650,
+   "date_fr": "1589",
+   "crop": [
+    0.2141,
+    0.125,
+    0.6859,
+    0.975
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "lo": 3,
+   "gamma": 1.5,
+   "s": 0.25,
+   "clarte": 40,
+   "lisse": 3,
+   "fx": 50,
+   "fy": 50,
+   "cartes": [
+    "chasse"
+   ],
+   "titre": "Johannes Stradanus, une chasse au cerf (gravure)"
+  },
+  {
+   "id": "billions",
+   "source": "met",
+   "oid": 271870,
+   "date_fr": "années 1880",
+   "crop": [
+    0.2055,
+    0.025,
+    0.7945,
+    0.975
+   ],
+   "fond": "non",
+   "vig": 0.75,
+   "hi": 99,
+   "lo": 5,
+   "gamma": 1.3,
+   "fx": 55,
+   "fy": 40,
+   "cartes": [
+    "billions"
+   ],
+   "titre": "Thomas Eakins, un assaut d’escrime (photographie)"
+  },
+  {
+   "id": "solved",
+   "source": "met",
+   "oid": 416156,
+   "date_fr": "16e siècle",
+   "crop": [
+    0.0,
+    0.066,
+    1.0,
+    0.934
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "lo": 3,
+   "gamma": 1.5,
+   "s": 0.25,
+   "clarte": 40,
+   "lisse": 3,
+   "fx": 50,
+   "fy": 35,
+   "cartes": [
+    "solved"
+   ],
+   "titre": "Sebald Beham, Geometria, des « Sept Arts libéraux » (gravure)"
+  },
+  {
+   "id": "wayturtle",
+   "source": "met",
+   "oid": 59362,
+   "date_fr": "19e siècle",
+   "crop": "auto",
+   "marge": 0.03,
+   "fx": 50,
+   "fy": 50,
+   "cartes": [
+    "wayturtle"
+   ],
+   "titre": "Une tortue (netsuke sculpté, Japon)"
+  },
+  {
+   "id": "reminiscences",
+   "source": "loc",
+   "oid": "2009617068",
+   "date_fr": "1907",
+   "crop": [
+    0.0931,
+    0.47,
+    0.6069,
+    0.97
+   ],
+   "fond": "non",
+   "vig": 0.6,
+   "inv": true,
+   "plat": 0.04,
+   "hi": 97,
+   "gamma": 1.1,
+   "plafond": 0.95,
+   "fx": 50,
+   "fy": 50,
+   "cartes": [
+    "reminiscences"
+   ],
+   "titre": "« The Tapeworm » : le ruban du téléscripteur boursier qui enlace Wall Street (dessin de presse)"
+  },
+  {
+   "id": "cutlosses",
+   "source": "met",
+   "oid": 336028,
+   "date_fr": "16e siècle",
+   "crop": [
+    0.0,
+    0.0264,
+    1.0,
+    0.9736
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "lo": 3,
+   "gamma": 1.5,
+   "s": 0.25,
+   "clarte": 40,
+   "lisse": 3,
+   "fx": 50,
+   "fy": 45,
+   "cartes": [
+    "cutlosses"
+   ],
+   "titre": "Erasmus Hornick, le mois de février : un homme taille un arbre (dessin)"
+  },
+  {
+   "id": "intelligent",
+   "source": "met",
+   "oid": 459052,
+   "date_fr": "1449",
+   "crop": [
+    0.2957,
+    0.175,
+    0.9443,
+    0.925
+   ],
+   "fond": "non",
+   "vig": 0.75,
+   "fx": 60,
+   "fy": 45,
+   "cartes": [
+    "intelligent"
+   ],
+   "titre": "Petrus Christus, Un orfèvre dans son échoppe : il pèse une bague sur sa balance (huile sur bois)"
+  },
+  {
+   "id": "marketwizards",
+   "source": "met",
+   "oid": 359924,
+   "date_fr": "vers 1652",
+   "crop": [
+    0.0346,
+    0.1,
+    0.8054,
+    0.9
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "lo": 3,
+   "gamma": 1.5,
+   "s": 0.25,
+   "clarte": 40,
+   "lisse": 3,
+   "fx": 40,
+   "fy": 40,
+   "cartes": [
+    "marketwizards"
+   ],
+   "titre": "Rembrandt, Faust : le savant magicien devant un disque de lumière (eau-forte)"
+  },
+  {
+   "id": "loup",
+   "source": "met",
+   "oid": 59138,
+   "date_fr": "19e siècle",
+   "crop": "auto",
+   "marge": 0.04,
+   "fx": 50,
+   "fy": 45,
+   "cartes": [
+    "loup"
+   ],
+   "titre": "Un loup qui hurle (netsuke sculpté, Japon)"
+  },
+  {
+   "id": "santa",
+   "source": "commons",
+   "fichier": "Merry Old Santa Claus, by Thomas Nast, 1881.jpg",
+   "musee": "Wikimedia Commons : gravure de Thomas Nast pour Harper’s Weekly, 1881 (domaine public)",
+   "court": "Wikimedia Commons",
+   "numero": "",
+   "date_fr": "1er janvier 1881",
+   "crop": [
+    0.0471,
+    0.055,
+    0.9529,
+    0.905
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "lo": 3,
+   "gamma": 1.5,
+   "s": 0.25,
+   "clarte": 40,
+   "lisse": 3,
+   "fx": 50,
+   "fy": 35,
+   "cartes": [
+    "santa"
+   ],
+   "titre": "Thomas Nast, « Merry Old Santa Claus », le père Noël de Harper’s Weekly (gravure)"
+  },
+  {
+   "id": "murphy",
+   "source": "commons",
+   "fichier": "1786 Playfair - 12 Exports and imports to and from Denmark & Norway from 1700 to 1780.jpg",
+   "musee": "Wikimedia Commons : graphique de William Playfair, The Commercial and Political Atlas (1786), tirage de 1801 (domaine public)",
+   "court": "Wikimedia Commons",
+   "numero": "",
+   "date_fr": "1786 (tirage de 1801)",
+   "crop": [
+    0.3491,
+    0.025,
+    0.8509,
+    0.975
+   ],
+   "fond": "non",
+   "vig": 0.6,
+   "inv": true,
+   "plat": 0.04,
+   "hi": 97,
+   "gamma": 1.1,
+   "plafond": 0.95,
+   "fx": 60,
+   "fy": 50,
+   "cartes": [
+    "murphy"
+   ],
+   "titre": "William Playfair, l’un des premiers graphiques en courbes : les échanges de l’Angleterre avec le Danemark et la Norvège, 1700–1780 (gravure)"
+  },
+  {
+   "id": "madness",
+   "source": "commons",
+   "fichier": "Memoirs of Extraordinary Popular Delusions and the Madness of Crowds Vol 2 - Frontispiece.png",
+   "musee": "Wikimedia Commons : frontispice du tome 2 de l’édition illustrée de 1852 de Charles Mackay (domaine public)",
+   "court": "Wikimedia Commons",
+   "numero": "",
+   "date_fr": "1852",
+   "crop": [
+    0.0,
+    0.0415,
+    1.0,
+    0.9585
+   ],
+   "fond": "non",
+   "vig": 0.8,
+   "lo": 3,
+   "gamma": 1.5,
+   "s": 0.25,
+   "clarte": 40,
+   "lisse": 3,
+   "fx": 50,
+   "fy": 45,
+   "cartes": [
+    "madness"
+   ],
+   "titre": "Le frontispice du tome 2 des « Memoirs of Extraordinary Popular Delusions » de Charles Mackay, édition illustrée de 1852 (gravure)"
   }
  ]
 }

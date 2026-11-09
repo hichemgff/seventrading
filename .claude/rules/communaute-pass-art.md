@@ -83,7 +83,8 @@ confettis, ni son, ni « or liquide », ni le design « tout trading » (retiré
 - **Les crédits** : la fiche d'une carte dit son œuvre en une ligne discrète (`.psa-cr` : « Œuvre : Tétradrachme d'argent d'Alexandre
   le Grand : Zeus trônant…, 315–308 av. J.-C. · The Met ») ; **Mon profil → Mes données → Crédits** a sa ligne (`.psa-pf-cr`,
   `psaCreditsPoser` après `profilRendre` : « Les œuvres des cartes du Minotor Pass viennent des collections en accès libre du
-  Metropolitan Museum of Art (Open Access, CC0) et de Wikimedia Commons (domaine public)… »), sous celle de Lightweight Charts.
+  Metropolitan Museum of Art (Open Access, CC0), de Wikimedia Commons, de la Library of Congress et de la NASA (domaine public)… » ; la
+  LoC et la NASA depuis le 9 novembre 2026), sous celle de Lightweight Charts.
 
 ## Les cadres selon la rareté (`psaCadre`, `psaAnneau`, en SVG : nets à toutes les tailles)
 
@@ -153,7 +154,7 @@ Buttonwood).
 | Objets | 15 / 29 | la foudre, le caducée ; la Toison d'or (Phrixos sur le bélier, l'emblème), un casque corinthien pour celui d'Hadès, la lyre (Apollon), la corne d'abondance, le trident, une bague grecque pour l'anneau de Gygès, la pomme (le Jugement de Pâris), le cheval de Troie (pithos de Mykonos), les ailes de Dédale, l'outre d'Éole — chacun légendé tel qu'il est ; **8 novembre (estampes)** : la jarre de Pandore (Bonasone, marquée SPES), les pommes d'or (Diana Scultori, l'Hercule du Speculum), le Palladion (Perret, dans la main de Diomède) |
 | Légendes du trading | 7 / 53 | Livermore ; J. P. Morgan, Hetty Green, Keynes, Graham, Volcker, Muriel Siebert (de vraies photos du domaine public) ; **jamais une personne vivante** |
 | Grands événements | 15 / 108 | la VOC, la tulipomanie, les mers du Sud, le Jeudi noir ; Law (1720), le vendredi noir de l'or (1869), les paniques de 1873 et 1907, le Mardi noir, le CBOT, le premier Wall Street Journal, la Fed (1913), Bretton Woods, le choc pétrolier (1973) ; l'accord de Buttonwood (1792, l'acte manuscrit, 8 novembre 2026) ; le Black Monday reste en médaille (le test le veut) |
-| Mèmes, films, livres | 0 | des médailles, voulu (jamais une affiche ni une couverture) |
+| Mèmes, films, livres | 64 / 64 | **9 novembre 2026** (l'utilisateur : « des visuels pour les cartes trading et culture ») : jamais une affiche, une couverture, une image de film ni l'image d'un mème — une scène du domaine public qui raconte la carte, légendée telle qu'elle est (voir « La culture illustrée ») |
 
 **La troisième vague, des estampes (8 novembre 2026)** — l'utilisateur a validé des œuvres non antiques pour les cartes
 mythologiques sans œuvre antique sûre (« Fais tout ») : **35 cartes de plus** (139 → 174 au compte de `passart.mjs` ; un autre chantier
@@ -198,12 +199,49 @@ Deucalion, Hippolyte, Télémaque ; Pandore n'a que du CC BY-SA, refusé), douze
 les Harpies, Charybde, Scylla, Chiron, Talos, Argos, les Grées, le Phénix, les Érinyes), dix-sept objets, dix-huit lieux, les légendes
 vivantes ou sans photo libre (Dow et Bachelier : trop petites), et la plupart des événements (récents, ou sans image libre).
 
+**La culture illustrée (9 novembre 2026)** — les 64 cartes « Mèmes et expressions » (30), « Films et séries » (14) et « Livres » (20),
+toutes en œuvre, aucune médaille. **Deux sources de plus dans `pass-art.py`** (pour ne pas marteler Commons, trois chantiers à la fois) :
+`source: "loc"` (`oid` = le numéro de la notice de loc.gov/pictures ; **seulement « No known restrictions » ou le domaine public lus sur la
+notice** — « Rights status not evaluated » est refusé, même pour une carte postale de 1905 ; le TIFF maître jusqu'à 60 Mo, sinon la plus
+grande image ; la notice arrive sous deux formats, l'ancien `resources[].larger` et le récent `resources[].files`) et `source: "nasa"`
+(`oid` = le `nasa_id` d'images.nasa.gov, œuvre du gouvernement des États-Unis ; `~large`, sinon `~orig`). Le choix, carte par carte :
+- **une expression, sa scène** : la Lune d'Apollo 11 (*to the moon*), la Saturn V qui s'élève (*stonks*), le creux de la Grande Vague
+  d'Hokusai (*buy the dip*), un poignard la lame en bas (*le couteau qui tombe*), une bague de diamants, l'étude de mains de Jacob de Wit
+  (*paper hands*), un navire qui tient dans la tempête (della Bella, *HODL*), l'incendie de Chicago de Currier & Ives (*this is fine*), la
+  salle de jeu du Libertin de Hogarth (*revenge trading*), l'Empire State Express (*FOMO*), la ruée sur une banque (*FUD*), la roulette
+  de Monte-Carlo (*YOLO*), les singes blottis de Kyōsai (*apes*), un coq de bronze (*tendies*), l'homme au sac de Nicoletto da Modena
+  (*bagholder*), un chat de bronze égyptien (*dead cat bounce*), le voilier Resolute (*the trend*), la Réserve fédérale (*don't fight the
+  Fed*), un homme qui taille un arbre (Hornick, *cut your losses*), des crieurs de journaux de Lewis Hine (*sell the news*), le père Noël
+  de Nast (1881), les Moissonneurs de Bruegel (*sell in May*), les escaliers des Prisons de Piranèse, un cochon (*pigs*), les Joueurs
+  d'échecs de Liberale da Verona (*plan the trade*), le Sommeil de la raison de Goya (*le marché irrationnel*), la Frayeur d'après Le Brun
+  (*wojak*), une balance de marchand (*priced in*), une chasse au cerf de Stradanus (*la chasse aux stops*), la presse à billets du
+  Bureau of Engraving and Printing (*brrr*) ;
+- **un film ou une série, son décor ou son sujet** : Wall Street et Trinity Church, une orangeraie de Floride (*Un fauteuil pour deux*),
+  New York et Chicago la nuit vus de l'ISS (*Margin Call*, *Flash Boys*), les maisons de Greenbelt (*The Big Short*), un loup en netsuke,
+  le port de Singapour (*Rogue Trader*), des opératrices au téléphone de la Bourse (*Boiler Room*), un assaut d'escrime d'Eakins
+  (*Billions*), la Banque d'Angleterre (*Industry*), une foule dans Wall Street (*Dumb Money*), Broad Street et la Bourse (*Inside Job*), un
+  pylône du barrage de Boulder (*Enron*), le parquet de 1907 photographié en cachette (*Trader*), le Trésor (*Too Big to Fail*) ;
+- **un livre, son sujet ou son époque** : « The Tapeworm » (1907, le ruban du téléscripteur, *Reminiscences* — la seule « édition de
+  1923 » de Commons est un exemplaire de bibliothèque à ex-libris, écarté), le Faust de Rembrandt (*Market Wizards*), Melencolia I
+  (*Trading in the Zone*), un mousquetaire de Gheyn (*The Disciplined Trader*), l'Orfèvre de Petrus Christus (*L'Investisseur
+  intelligent*), la bibliothèque de Columbia (*Security Analysis*), Broad Street en 1892 (*A Random Walk*), une main de poker (*Liar's
+  Poker*), l'Icare de Goltzius (*When Genius Failed*), le frontispice de l'édition illustrée de 1852 de Mackay (Commons : 1852, pas 1841),
+  l'Alchimiste d'après Bruegel, un cygne noir (Allen & Ginter, 1889), des dés, le Saint Jérôme de Dürer (*Principles*), une épicerie de
+  1937 (*One Up*), une tortue en netsuke (*Way of the Turtle*), la Geometria de Beham (*The Man Who Solved the Market*), le graphique de
+  Playfair (1786, *l'analyse technique*), les Gros poissons de Bruegel (*Barbarians at the Gate*).
+Sources : le Met 33, la LoC 24, la NASA 4, Commons 3 (Nast, Playfair, Mackay). Les traitements : une photographie jamais inversée (`vig`
+0,75, `haut` pour un ciel) ; un burin ou une eau-forte modelés en clé basse (`gamma` 1,5, `lo` 3) ; le trait d'or (`inv`) seulement pour
+un dessin au trait (le graphique de Playfair, « The Tapeworm ») — sur une gravure modelée (de Gheyn, la Frayeur, les mains), l'inversion
+faisait un négatif, et le papier effacé (`fond` auto) des taches : écartés. Un objet (le cochon, le coq, le chat, les dés, la bague, le
+poignard, la balance, les netsukes) : le fond du musée effacé. `PSA_FAM_EMB` inchangé (stonks, wallstreet, reminiscences).
+
 ## Le poids
 
 `index.html` : **+55 Ko** (16 661 967 → 16 717 264 octets : `pass-art.js` 33 Ko avec son registre, `pass-art.css` 9 Ko, les matières de
 `pass-3d.js`). Le dépôt : `pass-art/` **4,9 Mo** (5 097 637 octets : 126 images webp et `registre.json`), hors d'`index.html`, chargées
 à l'écran seulement. Le 8 novembre 2026 (les cartes claires et dix cartes de plus) : `index.html` +1,8 Ko (le registre court) ;
-`pass-art/` 19,9 Mo (198 images en deux tailles et `registre.json`, les bannières refaites comprises). Les coffres 3D : note
+`pass-art/` 19,9 Mo (198 images en deux tailles et `registre.json`, les bannières refaites comprises). La culture (9 novembre
+2026) : `index.html` +9 Ko (le registre court, les crédits) ; `pass-art/` +5,9 Mo (128 fichiers, 176 Ko au plus). Les coffres 3D : note
 `communaute-pass-coffres`.
 
 ## Tests
