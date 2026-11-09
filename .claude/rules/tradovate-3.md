@@ -17,7 +17,7 @@ paths:
 ---
 # La synchro Tradovate et ce qu'elle nourrit (partie 3 sur 3)
 
-Suite des parties 1 et 2 (mêmes chemins). La partie 2 décrit la 0.10 et la 0.10.1 ; ici, de la 0.10.2 à la 0.10.6.
+Suite des parties 1 et 2 (mêmes chemins). La partie 2 décrit la 0.10 et la 0.10.1 ; ici, de la 0.10.2 à la 0.10.6, et la correction du 9 novembre au soir (Minotor seul).
 
 ### Les relevés relus, gardés à plusieurs, et le tarif réel des frais (0.10.2, 9 novembre 2026)
 
@@ -189,4 +189,23 @@ dans Minotor, Total P/L $932.28 dans son relevé du jour (« Date personnalisée
   page de rapports simulée a « Date personnalisée », le champ JOUR et les frais exacts de chaque journée — vendredi $(1.20), jeudi
   $(0.80) contre $(2.00) pour l'année — : seule, après l'année, vendredi puis jeudi relevés seuls, leurs frais exacts dans Minotor,
   `joursLus` ; la fois suivante, rien n'est relevé deux fois), `tvxsw.mjs`, `tvxparse.mjs`, `seancev.mjs`, `sallelive.mjs`.
+
+### Un trade de plus après le relevé du jour (Minotor seul, 9 novembre 2026 au soir)
+
+L'utilisateur, captures à l'appui (son challenge Take Profit Trader 25K, une séance) : « j'ai repris un trade par la suite et ça
+s'est bien mis à jour en temps réel mais de manière fausse, encore une fois c'est le souci des frais » — +$668 dans Minotor, TOTAL
+$663.00 dans le tableau des comptes de Tradovate.
+- **La cause** : le relevé « Aujourd'hui » (Tradovate le charge à l'ouverture des Rapports ; l'extension le lit) donnait aux frais du
+  jour la provenance `r1`, qui avait **le dernier mot** : `fraisDuSolde` ne regardait plus le P&L de Tradovate du jour, `fraisAuTarif`
+  non plus. Le trade pris ensuite arrivait en direct **sans ses frais**.
+- **Désormais** : des frais exacts (`r1`, `s`) ne valent que **pour les trades qu'ils couvrent** (`C.tv.fraisN` : leur nombre ;
+  `C.tv.fraisQ` : leurs contrats). `fraisDuSolde` : un `r1` garde le dernier mot tant que la journée a ce nombre de trades ; un trade
+  de plus (ou un `r1` d'avant, sans `fraisN`), et le P&L de Tradovate du jour (net de ses frais) reprend la main (`s`). `fraisAuTarif`
+  (sans P&L de Tradovate) : les frais exacts + le tarif réel × les contrats des trades venus depuis (`f`). `fraisRepartir` : une journée
+  qui reçoit des trades après le relevé de l'année garde, dans ce total, sa part exacte d'alors (`frel.fx`), les autres journées ne
+  bougent pas. **Rien à réinstaller** (extension 0.10.6 inchangée).
+- Tests : `tvsync.mjs` section 19 (le relevé « Aujourd'hui », un trade de plus puis le P&L de Tradovate : la séance au centime ; un
+  trade de plus sans P&L : son tarif ajouté aux frais exacts), `tvxe2e.mjs` (85, seul : sous la charge de cinq tests en parallèle,
+  « seule : le menu, Rapports… » a dit « fenetre » — l'ouverture a passé ses 8 s), `sallelive.mjs`, `seancev.mjs` (l'échec connu du
+  profil de SniperNQ).
 

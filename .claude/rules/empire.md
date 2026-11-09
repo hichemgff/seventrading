@@ -46,7 +46,9 @@ quand on clique dessus mets un truc du style ça arrive prochainement ». **Rien
   guidée** : la ligne « Empire » de « Ta progression » dit « bientôt disponible » (`tutoriel.js`).
 - `ebtMaj()` (au `DOMContentLoaded` ; à rappeler après avoir changé l'interrupteur à chaud) : la classe, la capsule du menu, celle de
   l'aide, l'observateur de la palette, la vue redessinée si on y est.
-- **Les deux admins voient l'Empire ouvert** depuis le 8 novembre 2026 (« aient accès à tout, comme ça on peut tout tester ») :
+- **Masqué pour les admins aussi depuis le 9 novembre 2026** (« empire masque-le même pour les admins ») : `ADT_EMPIRE = false` dans
+  `outils/admin/tout.js` — le repasser à `true` le leur rouvre (rien n'est effacé ; le test `admintout.mjs` le vérifie). Avant :
+- **Les deux admins voyaient l'Empire ouvert** du 8 au 9 novembre 2026 (« aient accès à tout, comme ça on peut tout tester ») :
   `empDispo` enveloppé par `outils/admin/tout.js` (`adtAdmin`, l'adresse Gmail lue sans points) — vrai pour eux quel que soit
   `EMP_DISPO` ou `window.JD_EMPIRE` ; `ebtMaj` rappelé à la connexion (`appliquerAccesAdmin`) ; dans le monde, les personnages, montures,
   décors et quartiers ouverts ; tout autre membre garde « Bientôt disponible ». Note `admin`, test `admintout.mjs`. L'admin compte ses visites sous « Empire ». Pendant la fermeture, les Travaux du monde ne

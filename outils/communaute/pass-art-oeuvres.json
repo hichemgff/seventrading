@@ -8831,6 +8831,509 @@
     "madness"
    ],
    "titre": "Le frontispice du tome 2 des « Memoirs of Extraordinary Popular Delusions » de Charles Mackay, édition illustrée de 1852 (gravure)"
+  },
+  {
+   "id": "kahneman",
+   "source": "met",
+   "oid": 397358,
+   "date_fr": "1573",
+   "fond": "non",
+   "crop": [
+    0.22,
+    0.27,
+    0.78,
+    0.7
+   ],
+   "inv": true,
+   "plat": 0.04,
+   "hi": 97,
+   "gamma": 1.1,
+   "plafond": 0.95,
+   "vig": 0.6,
+   "fx": 50,
+   "fy": 47,
+   "cartes": [
+    "kahneman"
+   ],
+   "titre": "Gerard van Groeningen, le buste de Janus aux deux visages, d’après une monnaie d’argent (eau-forte, des « Deorum dearumque capita »)"
+  },
+  {
+   "id": "wilder",
+   "source": "met",
+   "oid": 206967,
+   "date_fr": "vers 1760",
+   "crop": [
+    0.2,
+    0.3,
+    0.8,
+    0.95
+   ],
+   "fx": 50,
+   "fy": 55,
+   "cartes": [
+    "wilder"
+   ],
+   "titre": "Lange de Bourbon, un baromètre-thermomètre mural : deux instruments qui mesurent l’air (Paris)"
+  },
+  {
+   "id": "munger",
+   "source": "met",
+   "oid": 202374,
+   "date_fr": "XVIIIᵉ siècle",
+   "crop": "auto",
+   "marge": 0.05,
+   "fx": 50,
+   "fy": 50,
+   "cartes": [
+    "munger"
+   ],
+   "titre": "Un sablier, qu’on retourne pour qu’il recommence"
+  },
+  {
+   "id": "lane",
+   "source": "met",
+   "oid": 205602,
+   "date_fr": "vers 1660–1665",
+   "crop": "auto",
+   "marge": 0.03,
+   "fx": 50,
+   "fy": 38,
+   "cartes": [
+    "lane"
+   ],
+   "titre": "Ahasuerus Fromanteel, une horloge murale à calendrier : l’horloger qui fit connaître le pendule en Angleterre"
+  },
+  {
+   "id": "archegos",
+   "source": "met",
+   "oid": 770582,
+   "date_fr": "1762",
+   "fond": "non",
+   "crop": [
+    0.12,
+    0.05,
+    0.78,
+    0.82
+   ],
+   "vig": 0.8,
+   "lo": 3,
+   "gamma": 1.5,
+   "s": 0.25,
+   "clarte": 40,
+   "lisse": 3,
+   "fx": 45,
+   "fy": 45,
+   "cartes": [
+    "archegos"
+   ],
+   "titre": "« Le Château de cartes », d’après Chardin (eau-forte et burin de Lépicié)"
+  },
+  {
+   "id": "ltcm",
+   "source": "met",
+   "oid": 365679,
+   "date_fr": "1884",
+   "fond": "non",
+   "crop": [
+    0.3,
+    0.03,
+    0.72,
+    0.95
+   ],
+   "vig": 0.8,
+   "lo": 3,
+   "gamma": 1.5,
+   "s": 0.25,
+   "clarte": 40,
+   "lisse": 3,
+   "fx": 50,
+   "fy": 40,
+   "cartes": [
+    "ltcm"
+   ],
+   "titre": "Winslow Homer, « The Life Line » : un sauvetage en mer, le long d’un câble tendu dans la tempête (eau-forte)"
+  },
+  {
+   "id": "gamestop",
+   "source": "met",
+   "oid": 338702,
+   "date_fr": "après 1570",
+   "fond": "non",
+   "crop": [
+    0.05,
+    0.18,
+    0.45,
+    0.87
+   ],
+   "vig": 0.8,
+   "lo": 3,
+   "gamma": 1.5,
+   "s": 0.25,
+   "clarte": 40,
+   "lisse": 3,
+   "fx": 42,
+   "fy": 42,
+   "cartes": [
+    "gamestop"
+   ],
+   "titre": "La bataille des tirelires et des coffres-forts, d’après Bruegel (burin de Pieter van der Heyden)"
+  },
+  {
+   "id": "mfglobal",
+   "source": "met",
+   "oid": 187224,
+   "date_fr": "fin du XVIᵉ ou début du XVIIᵉ siècle",
+   "crop": "auto",
+   "marge": 0.03,
+   "fx": 50,
+   "fy": 45,
+   "cartes": [
+    "mfglobal"
+   ],
+   "titre": "Un coffre-fort d’acier ouvert, le mécanisme de sa serrure dans le couvercle"
+  },
+  {
+   "id": "yen2024",
+   "source": "met",
+   "oid": 54326,
+   "date_fr": "1822",
+   "fond": "non",
+   "crop": [
+    0.0,
+    0.25,
+    0.62,
+    0.93
+   ],
+   "vig": 0.7,
+   "fx": 48,
+   "fy": 45,
+   "cartes": [
+    "yen2024"
+   ],
+   "titre": "Watanabe Kazan, une pièce d’or ōban et une pièce d’argent « haricot » sur un papier à pivoines (surimono)"
+  },
+  {
+   "id": "bitcoin",
+   "source": "met",
+   "oid": 464123,
+   "k": 3,
+   "date_fr": "IIIᵉ–IVᵉ siècle",
+   "crop": [
+    0.15,
+    0.2,
+    0.62,
+    0.85
+   ],
+   "fx": 50,
+   "fy": 45,
+   "cartes": [
+    "bitcoin"
+   ],
+   "titre": "Une chaîne d’or romaine, maillon après maillon"
+  },
+  {
+   "id": "bear",
+   "source": "loc",
+   "lccn": "99471908",
+   "date_fr": "vers 1914",
+   "fond": "non",
+   "crop": [
+    0.3,
+    0.12,
+    0.8,
+    0.92
+   ],
+   "vig": 0.75,
+   "fx": 50,
+   "fy": 45,
+   "cartes": [
+    "bear"
+   ],
+   "titre": "Le siège de J. P. Morgan & Co., au coin de Wall Street et de Broad Street : la banque d’où vient JPMorgan Chase (photographie)"
+  },
+  {
+   "id": "pizza",
+   "source": "loc",
+   "lccn": "2020636355",
+   "date_fr": "juillet 1957",
+   "fond": "non",
+   "crop": [
+    0.43,
+    0.05,
+    0.96,
+    0.92
+   ],
+   "vig": 0.6,
+   "fx": 50,
+   "fy": 30,
+   "cartes": [
+    "pizza"
+   ],
+   "titre": "« The King of Pizza », une pizzeria de Manhattan, la part à 15 cents (photographie d’Angelo Rizzuto)"
+  },
+  {
+   "id": "nasdaq1971",
+   "source": "loc",
+   "lccn": "2017646234",
+   "date_fr": "1971",
+   "fond": "non",
+   "crop": [
+    0.56,
+    0.0,
+    1.0,
+    1.0
+   ],
+   "vig": 0.7,
+   "fx": 50,
+   "fy": 40,
+   "cartes": [
+    "nasdaq1971"
+   ],
+   "titre": "Les dérouleurs de bandes magnétiques d’une salle d’ordinateurs, à Washington (photographie de Warren K. Leffler)"
+  },
+  {
+   "id": "flashcrash",
+   "source": "nasa",
+   "nasa": "KSC-20110527-PH-NAS01_0001",
+   "date_fr": "mai 2011",
+   "fond": "non",
+   "crop": [
+    0.53,
+    0.0,
+    0.966,
+    0.93
+   ],
+   "vig": 0.7,
+   "fx": 55,
+   "fy": 40,
+   "cartes": [
+    "flashcrash"
+   ],
+   "titre": "Un éclair frappe le pas de tir 39B du centre spatial Kennedy, saisi par une caméra rapide (photo NASA)"
+  },
+  {
+   "id": "knight",
+   "source": "nasa",
+   "nasa": "ARC-2008-ACD08-0272-005",
+   "date_fr": "2 décembre 2008",
+   "fond": "non",
+   "crop": [
+    0.53,
+    0.0,
+    1.0,
+    0.93
+   ],
+   "vig": 0.7,
+   "fx": 50,
+   "fy": 45,
+   "cartes": [
+    "knight"
+   ],
+   "titre": "Les baies du supercalculateur Pleiades, au centre Ames de la NASA (photo NASA)"
+  },
+  {
+   "id": "volmageddon",
+   "source": "nasa",
+   "nasa": "iss065e319500",
+   "date_fr": "28 août 2021",
+   "fond": "non",
+   "crop": [
+    0.2,
+    0.0,
+    0.7,
+    1.0
+   ],
+   "vig": 0.5,
+   "gamma": 1.6,
+   "lo": 8,
+   "hi": 99.8,
+   "fx": 50,
+   "fy": 45,
+   "cartes": [
+    "volmageddon"
+   ],
+   "titre": "L’ouragan Ida vu par un hublot de la Station spatiale internationale (photo NASA)"
+  },
+  {
+   "id": "microsoft1986",
+   "source": "nasa",
+   "nasa": "iss074e0723716",
+   "date_fr": "16 juin 2026",
+   "fond": "non",
+   "crop": [
+    0.3,
+    0.0,
+    0.8,
+    1.0
+   ],
+   "vig": 0.6,
+   "gamma": 0.85,
+   "fx": 50,
+   "fy": 45,
+   "cartes": [
+    "microsoft1986"
+   ],
+   "titre": "Seattle, entre le Puget Sound et le lac Washington, vue de la Station spatiale : Microsoft s’installa en 1986 à Redmond, à l’est du lac (photo NASA)"
+  },
+  {
+   "id": "facebook",
+   "source": "nasa",
+   "nasa": "GSFC_20171208_Archive_e001587",
+   "date_fr": "2012",
+   "fond": "non",
+   "crop": [
+    0.125,
+    0.0,
+    0.875,
+    1.0
+   ],
+   "gamma": 0.8,
+   "hi": 99.5,
+   "fx": 42,
+   "fy": 36,
+   "cartes": [
+    "facebook"
+   ],
+   "titre": "Les Amériques la nuit, la « Black Marble » composée par la NASA en 2012, l’année où Facebook passa le milliard de membres",
+   "mix": [
+    0.9,
+    0.4,
+    -0.5
+   ],
+   "lo": 40,
+   "vig": 0.4
+  },
+  {
+   "id": "nasdaq100",
+   "source": "nasa",
+   "nasa": "GRC-2015-C-00595",
+   "date_fr": "2015",
+   "fond": "non",
+   "crop": [
+    0.3,
+    0.2,
+    0.72,
+    0.82
+   ],
+   "vig": 0.6,
+   "fx": 50,
+   "fy": 50,
+   "cartes": [
+    "nasdaq100"
+   ],
+   "titre": "Une puce électronique et ses fils de connexion, au centre Glenn de la NASA (photo NASA)",
+   "gamma": 1.6,
+   "plafond": 0.92,
+   "lo": 10
+  },
+  {
+   "id": "appel",
+   "source": "commons",
+   "fichier": "1786 Playfair - Chart of import and exports of England to and from all North America from the year 1770 to 1782.jpg",
+   "musee": "Wikimedia Commons : graphique de William Playfair, The Commercial and Political Atlas (1786) (domaine public)",
+   "court": "Wikimedia Commons",
+   "numero": "",
+   "date_fr": "1786",
+   "crop": [
+    0.19,
+    0.07,
+    0.57,
+    0.76
+   ],
+   "fond": "non",
+   "vig": 0.6,
+   "inv": true,
+   "plat": 0.04,
+   "hi": 97,
+   "gamma": 1.1,
+   "plafond": 0.95,
+   "fx": 55,
+   "fy": 55,
+   "cartes": [
+    "appel"
+   ],
+   "titre": "William Playfair, deux courbes qui se croisent : les importations et les exportations de l’Angleterre avec l’Amérique du Nord, 1770–1782 (gravure)"
+  },
+  {
+   "id": "blackscholes",
+   "source": "loc",
+   "loc": "2006690493",
+   "tif": true,
+   "date_fr": "1819",
+   "fond": "non",
+   "crop": [
+    0.3,
+    0.12,
+    0.72,
+    0.72
+   ],
+   "vig": 0.6,
+   "inv": true,
+   "plat": 0.04,
+   "hi": 97,
+   "gamma": 1.1,
+   "plafond": 0.95,
+   "fx": 50,
+   "fy": 35,
+   "cartes": [
+    "blackscholes"
+   ],
+   "titre": "La machine arithmétique de Pascal, ses cadrans et ses roues (gravure) : Pascal, l’un des pères du calcul des probabilités"
+  },
+  {
+   "id": "bollinger",
+   "source": "commons",
+   "fichier": "Quincunx (Galton Box) - Galton 1889 diagram.png",
+   "musee": "Wikimedia Commons : figure de Francis Galton, Natural Inheritance (1889) (domaine public)",
+   "court": "Wikimedia Commons",
+   "numero": "",
+   "date_fr": "1889",
+   "fond": "non",
+   "crop": [
+    0.0,
+    0.3,
+    0.31,
+    1.0
+   ],
+   "vig": 0.6,
+   "inv": true,
+   "plat": 0.04,
+   "hi": 97,
+   "gamma": 1.1,
+   "plafond": 0.95,
+   "fx": 50,
+   "fy": 80,
+   "cartes": [
+    "bollinger"
+   ],
+   "titre": "Francis Galton, la planche à clous (« quincunx ») : les billes tombées au hasard s’empilent en courbe en cloche (figure de « Natural Inheritance »)"
+  },
+  {
+   "id": "melamed",
+   "source": "commons",
+   "fichier": "Chicago.Mercantile.Exchange.jpg",
+   "musee": "Wikimedia Commons : photographie de Flimpkiss1, versée par son auteur en CC0",
+   "court": "Wikimedia Commons",
+   "numero": "",
+   "date_fr": "2025",
+   "fond": "non",
+   "crop": [
+    0,
+    0.08,
+    1,
+    0.84
+   ],
+   "vig": 0.6,
+   "haut": [
+    0.5,
+    0.25
+   ],
+   "fx": 50,
+   "fy": 40,
+   "cartes": [
+    "melamed"
+   ],
+   "titre": "Le siège du Chicago Mercantile Exchange, sur Wacker Drive, à Chicago (photographie versée en CC0 par son auteur)"
   }
  ]
 }

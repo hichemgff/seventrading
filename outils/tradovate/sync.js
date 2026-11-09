@@ -448,6 +448,7 @@
     C.tv.fraisS = C.tv.fraisS || {}; C.tv.fraisN = C.tv.fraisN || {};
     if (FJ && J.length === 1) Object.keys(FJ).forEach(function (iso) {
       C.tv.fraisS[iso] = 'r1'; C.tv.fraisN[iso] = garde.length;
+      C.tv.fraisQ = C.tv.fraisQ || {}; C.tv.fraisQ[iso] = garde.reduce(function (s, t) { return s + (Number(t.qty) || 0); }, 0);
       if (C.tv.fraisJour[iso] !== FJ[iso]) { C.tv.fraisJour[iso] = FJ[iso]; aFrais = true; }
     });
     if (FJ && J.length > 1) {
@@ -518,14 +519,17 @@
       var td = String(so && so.td || ''), R = Number(so && so.pnl);
       if (!/^\d{4}-\d{2}-\d{2}$/.test(td) || !isFinite(R)) return;
       var src = C.tv.fraisS[td];
-      if (src === 'r1' || (src == null && typeof C.tv.fraisJour[td] === 'number')) return;   // un relevé du jour, ou corrigés à la main
-      var brut = 0, q = 0;
-      C.tv.trades.forEach(function (t) { if (t.date === td && (t.o === 'x' || t.o === 'h')) { brut += Number(t.brut) || 0; q += Number(t.qty) || 0; } });
+      var brut = 0, q = 0, nT = 0;
+      C.tv.trades.forEach(function (t) { if (t.date === td && (t.o === 'x' || t.o === 'h')) { brut += Number(t.brut) || 0; q += Number(t.qty) || 0; nT++; } });
+      // un relevé de la journée (r1) garde le dernier mot TANT QU'il couvre tous ses trades (0.10.7, 9 novembre 2026 : « j'ai repris
+      // un trade, ça s'est mis à jour en temps réel mais de manière fausse » — le relevé « Aujourd'hui », lu à l'ouverture des
+      // Rapports, figeait les frais du jour : le trade d'après arrivait sans les siens, +$668 contre $663.00 chez Tradovate) ;
+      // un trade de plus : le P&L de Tradovate du jour (net de ses frais) reprend la main. Des frais corrigés à la main restent.
+      if ((src === 'r1' && C.tv.fraisN && C.tv.fraisN[td] === nT) || (src == null && typeof C.tv.fraisJour[td] === 'number')) return;
       var f = Math.round((brut - R) * 100) / 100;
       if (!fraisPlausibles(f, q, baremeJour(C, acc, td))) return;
-      var nT = C.tv.trades.filter(function (t) { return t.date === td && (t.o === 'x' || t.o === 'h'); }).length;
-      C.tv.fraisN = C.tv.fraisN || {};
-      if (C.tv.fraisJour[td] !== f || src !== 's' || C.tv.fraisN[td] !== nT) { C.tv.fraisJour[td] = f; C.tv.fraisS[td] = 's'; C.tv.fraisN[td] = nT; ch = true; }
+      C.tv.fraisN = C.tv.fraisN || {}; C.tv.fraisQ = C.tv.fraisQ || {};
+      if (C.tv.fraisJour[td] !== f || src !== 's' || C.tv.fraisN[td] !== nT) { C.tv.fraisJour[td] = f; C.tv.fraisS[td] = 's'; C.tv.fraisN[td] = nT; C.tv.fraisQ[td] = q; ch = true; }
       var fpc = Math.round(f / q * 10000) / 10000;
       if (acc.tvx.fpc !== fpc) { acc.tvx = Object.assign({}, acc.tvx, { fpc: fpc, fpcJ: td }); ch = true; }
     });
@@ -551,11 +555,16 @@
     (jours || []).forEach(function (j) {
       if (!j || vus[j]) return; vus[j] = 1;
       var src = C.tv.fraisS[j];
-      if (src === 'r1' || src === 'r' || src === 's' || (src !== 'f' && typeof C.tv.fraisJour[j] === 'number')) return;
-      var q = 0; C.tv.trades.forEach(function (t) { if (t.date === j && (t.o === 'x' || t.o === 'h')) q += Number(t.qty) || 0; });
+      var q = 0, nT = 0; C.tv.trades.forEach(function (t) { if (t.date === j && (t.o === 'x' || t.o === 'h')) { q += Number(t.qty) || 0; nT++; } });
       if (!q) return;
-      var v = Math.round(fpc * q * 100) / 100;
-      if (C.tv.fraisJour[j] !== v || src !== 'f') { C.tv.fraisJour[j] = v; C.tv.fraisS[j] = 'f'; ch = true; }
+      var fn = C.tv.fraisN && C.tv.fraisN[j], fq = C.tv.fraisQ && C.tv.fraisQ[j], base = 0;
+      if (src === 'r1' || src === 's') {
+        // 0.10.7 : exacts pour fn trades ; des trades de plus depuis : leurs contrats au tarif réel, ajoutés aux frais exacts
+        if (!(typeof fn === 'number' && nT > fn && typeof fq === 'number' && q > fq)) return;
+        base = Number(C.tv.fraisJour[j]) || 0; q = q - fq;
+      } else if (src === 'r' || (src !== 'f' && typeof C.tv.fraisJour[j] === 'number')) return;
+      var v = Math.round((base + fpc * q) * 100) / 100;
+      if (C.tv.fraisJour[j] !== v || src !== 'f') { C.tv.fraisJour[j] = v; C.tv.fraisS[j] = 'f'; if (C.tv.fraisN) delete C.tv.fraisN[j]; if (C.tv.fraisQ) delete C.tv.fraisQ[j]; ch = true; }
     });
     return ch;
   }
@@ -592,7 +601,13 @@
     var fixes = 0, horsQ = 0, libres = [], libQ = 0, exacts = {};
     jours.forEach(function (j) {
       var s = C.tv.fraisS[j], v = C.tv.fraisJour[j], fn = C.tv.fraisN[j];
-      if ((s === 'r1' || s === 's') && typeof v === 'number' && v >= 0 && (fn == null || fn === R.n[j])) { fixes += v; exacts[j] = 1; return; }
+      if ((s === 'r1' || s === 's') && typeof v === 'number' && v >= 0 && (fn == null || fn === R.n[j])) {
+        fixes += v; exacts[j] = 1;
+        if (nc[j] === R.n[j]) { R.fx = R.fx || {}; R.fx[j] = v; }      // sa part exacte du total, retenue
+        return;
+      }
+      // 0.10.7 : une journée qui a reçu des trades après ce relevé (aujourd'hui qui continue) : sa part du total reste celle qu'elle avait
+      if (R.fx && typeof R.fx[j] === 'number' && nc[j] > R.n[j]) { fixes += R.fx[j]; return; }
       if (nc[j] !== R.n[j]) { horsQ += Number(R.q[j]) || 0; return; }
       libres.push(j); libQ += Number(R.q[j]) || 0;
     });

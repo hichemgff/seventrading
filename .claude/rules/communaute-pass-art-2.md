@@ -10,7 +10,8 @@ paths:
 Suite de la note `communaute-pass-art` (mêmes chemins ; le style, le pipeline `pass-art.py`, les licences et les tests y sont). Demande de
 l'utilisateur : « pour les cartes du Codex, il faut mettre des visuels pour les cartes trading et culture, il y en a qui ont seulement un
 symbole ; récupère sur internet tout ce dont tu as besoin et fais-moi quelque chose d'incroyable ». Trois chantiers en parallèle, réunis
-le même jour : les légendes (7 → 45 sur 53), les événements (15 → 93 sur 108), la culture (0 → 64 sur 64). **`pass-art.py` lit trois
+le même jour : les légendes (7 → 45 sur 53), les événements (15 → 93 sur 108), la culture (0 → 64 sur 64) ; puis, le soir, les
+dernières (légendes 53 sur 53, événements 108 sur 108 : « Les dernières cartes du trading », en fin de note). **`pass-art.py` lit trois
 notices de la Library of Congress** selon la clé de l'entrée — `loc` (légendes : `loc()`, l'original TIFF avec `tif`), `lccn` (événements :
 `loc_pp()` et `loc_image()`), `oid` (culture : `loc_c()`) — **et deux de la NASA** — `nasa` (événements : `nasa()`, refusée si un partenaire
 est nommé) et `oid` (culture : `nasa_c()`) ; toutes n'acceptent que « No known restrictions » ou le domaine public.
@@ -36,8 +37,8 @@ recadrage serré — une moitié de stéréographie), `court` « Library of Cong
   Currier (Gill, « Roaring Kitty »), Europe et le taureau en porcelaine (Draghi, la figure des billets en euros), la médaille de Nelson,
   vainqueur du Nil sur le Vanguard (Bogle), Magellan (Lynch, le fonds Magellan), le monde d'Ortelius (Rogers), l'Arithmétique de
   Sadeler (Simons).
-- **Restent en médaille** (rien de libre qui les raconte sans tricher) : Munger, Wilder, Bollinger, Appel, Lane (des indicateurs),
-  Melamed (aucune image libre du CME), Black-Scholes-Merton (une formule), Kahneman (sa seule photo libre le montre avec un vivant).
+- **Restaient en médaille** au soir de ce premier passage : Munger, Wilder, Bollinger, Appel, Lane, Melamed, Black-Scholes-Merton,
+  Kahneman — illustrés le même jour par une seconde recherche (voir « Les dernières cartes du trading » plus bas).
 - Les photographies de foule (Kubrick, 1949) gardent des inconnus, jamais la personne de la carte. Commons refusait tout (429) ce jour-là :
   tout vient du Met et de la Library of Congress.
 - **Le poids** : `index.html` +5,9 Ko (17 276 779 → 17 282 678 octets : le registre court, les crédits) ; `pass-art/` +3,0 Mo (76
@@ -64,10 +65,9 @@ seulement un symbole… fais-moi quelque chose d'incroyable » (trois chantiers 
   (Chicago pour le CME, Tokyo, Shanghai, Bangkok, l'Europe ; la baie de San Francisco, les Bahamas) — un réglage `gamma` 0,75 à 0,8 les
   éclaircit. **Jamais une personne vivante** : des foules anonymes et lointaines seulement ; Madoff (mort en 2021) par sa photo
   d'identité judiciaire du département de la Justice.
-- **Restent en médaille** (aucune image libre ne raconte la carte sans logo ni personne vivante) : le Nasdaq en 1971 et le Nasdaq-100,
-  Microsoft, Facebook, le Flash Crash (le témoin du test), Knight Capital, le Volmageddon, GameStop, Archegos, Bear Stearns, MF Global,
-  LTCM (aucune photo libre de la Fed de New York), le premier bloc de Bitcoin et le Pizza Day, le carry trade du yen (la Banque du Japon
-  de la LoC n'est identifiée qu'avec un « ? »).
+- **Restaient en médaille** au soir de ce premier passage : le Nasdaq en 1971 et le Nasdaq-100, Microsoft, Facebook, le Flash Crash,
+  Knight Capital, le Volmageddon, GameStop, Archegos, Bear Stearns, MF Global, LTCM, le premier bloc de Bitcoin, le Pizza Day, le carry
+  trade du yen — tous illustrés le même jour par une seconde recherche (voir « Les dernières cartes du trading » plus bas).
 - **L'outil** : les entrées s'écrivent à la fin de `pass-art-oeuvres.json` ; un recadrage 3:4 se pense en (centre, hauteur), changé en
   `crop` d'après la taille de l'image.
 
@@ -107,3 +107,42 @@ un dessin au trait (le graphique de Playfair, « The Tapeworm ») — sur une gr
 faisait un négatif, et le papier effacé (`fond` auto) des taches : écartés. Un objet (le cochon, le coq, le chat, les dés, la bague, le
 poignard, la balance, les netsukes) : le fond du musée effacé. `PSA_FAM_EMB` inchangé (stonks, wallstreet, reminiscences).
 
+
+
+## Les dernières cartes du trading (9 novembre 2026, le soir)
+
+L'utilisateur a validé les 180 cartes du jour (« Je valide tout, continue ») ; il restait 23 médailles (8 légendes, 15 événements).
+Une seconde recherche, plus loin et plus fine, toujours seulement du domaine public vérifié à la source et des légendes qui disent ce
+que montre l'image : **les 23 cartes** — les légendes 45 → 53 sur 53, les événements 93 → 108 sur 108 : **plus aucune médaille dans
+le trading**. Sources : le Met 10, la Library of Congress 4, la NASA 6, Commons 3 (Commons répondait 429 presque tout le temps : une
+file d'attente espacée de 9 s, des reprises de 75 s, pour quelques recherches et fiches seulement).
+- **Les indicateurs, un instrument qui mesure ou un graphique ancien** : Wilder — le baromètre-thermomètre de Lange de Bourbon (Met,
+  vers 1760) ; Lane — une horloge murale d'Ahasuerus Fromanteel, l'horloger qui fit connaître le pendule en Angleterre (Met, vers
+  1660–1665 : l'oscillateur) ; Appel — deux courbes de Playfair qui se croisent, l'Angleterre et l'Amérique du Nord, 1770–1782 (Commons ;
+  `murphy` a déjà la planche du Danemark) ; Bollinger — la planche à clous de Galton, la courbe en cloche des billes (Commons, figure de
+  *Natural Inheritance*, 1889 : 744 px, la figure 7 seule, recadrée sur ses clous et son tas).
+- **Les autres légendes** : Munger — un sablier, qu'on retourne (Met, XVIIIe siècle : « inverser ») ; Kahneman — le buste de Janus aux
+  deux visages de Gerard van Groeningen (Met, eau-forte, 1573 : les deux systèmes ; le trait d'or, `inv`) ; Black-Scholes-Merton — la
+  machine arithmétique de Pascal, l'un des pères du calcul des probabilités (LoC, gravure, 1819, l'original TIFF : `loc` et `tif`) ;
+  Melamed (vivant : jamais sa photo) — le siège du Chicago Mercantile Exchange sur Wacker Drive (Commons, une photo de 2025 versée en
+  CC0 par son auteur ; les autres vues du CME sont en CC BY ou CC BY-SA, et la LoC n'a rien de numérisé).
+- **Les faillites et les krachs, une œuvre qui raconte** : Archegos — « Le Château de cartes » d'après Chardin (Lépicié, 1762) ; LTCM —
+  « The Life Line » de Winslow Homer, un sauvetage en mer (1884) ; GameStop — la bataille des tirelires et des coffres-forts d'après
+  Bruegel (Pieter van der Heyden, après 1570 : les petits épargnants contre les coffres) ; MF Global — un coffre-fort d'acier ouvert (fin
+  XVIe siècle) ; Bear Stearns — le siège de J. P. Morgan & Co. au coin de Wall Street et de Broad Street (LoC, vers 1914 : la banque d'où
+  vient JPMorgan Chase, qui la racheta).
+- **Le reste** : le carry trade du yen — une pièce d'or ōban et une pièce d'argent « haricot », surimono de Watanabe Kazan (Met, 1822) ;
+  le premier bloc de Bitcoin — une chaîne d'or romaine (Met, IIIe–IVe siècle) ; le Pizza Day — « The King of Pizza », la part à 15 cents,
+  photographiée par Angelo Rizzuto en 1957 (LoC, des clients de dos) ; la naissance du Nasdaq — les dérouleurs de bandes d'une salle
+  d'ordinateurs de 1971 (LoC, Warren K. Leffler, recadrée sans l'opérateur) ; le Nasdaq-100 — une puce et ses fils (NASA Glenn, 2015) ;
+  le Flash Crash — un éclair au pas de tir 39B (NASA, 2011, les marques de la caméra hors du cadre) ; Knight Capital — les baies du
+  supercalculateur Pleiades (NASA Ames, 2008) ; le Volmageddon — l'ouragan Ida par un hublot de la Station spatiale (NASA, 2021) ;
+  Microsoft — Seattle et le lac Washington vus de la Station (NASA, 2026 : Microsoft s'installa à Redmond, à l'est du lac, en 1986) ;
+  Facebook — les Amériques la nuit, la « Black Marble » de 2012 (NASA et NOAA ; l'année du milliard de membres).
+- **Écartés** : les figures de Perrin sur le mouvement brownien (Commons les donne en CC BY-SA 4.0, le scan), le croquis de Lavenda (une
+  licence douteuse), les ordinateurs de la LoC et de la NASA avec des opérateurs peut-être vivants, les pizzas de la Station spatiale (des
+  astronautes vivants), les photos NASA du Nasdaq (des personnes vivantes, des logos), les photos de Camilo Vergara (droits non libres).
+- **Le témoin de `passart.mjs`** : le Flash Crash a son œuvre ; le contrôle de la médaille retire le temps du rendu son entrée de
+  `PSA_R` (une carte sans œuvre, avec son année, jamais une image), puis la remet et vérifie que l'éclair revient.
+- **Le poids** : `index.html` +3,8 Ko (17 310 791 → 17 314 599 octets : le registre court) ; `pass-art/` +1,8 Mo (46 fichiers webp,
+  1 774 362 octets, 171 Ko au plus) et `registre.json` +19 Ko.
