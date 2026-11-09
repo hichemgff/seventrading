@@ -1,9 +1,11 @@
-<!--{"chemin": "", "menu": "", "titre": "Minotor Trading — Le cockpit des traders de prop firms", "description": "Challenges, comptes financés, payouts et dépenses : Minotor suit tout ton parcours de trader de prop firms de futures, et compare les challenges des prop firms avec le score Minotor.", "tete_avant": "<script>/* Un membre déjà connecté (repère posé par l'appli) ou un ancien lien de l'appli (minotortrading.com/#…) va tout droit dans l'appli, à /app ; « /?presentation » (le logo de l'écran d'accès) garde la présentation. */\n(function(){try{var q=location.search,h=location.hash;if(/presentation/.test(q))return;if((h&&h.length>1&&h!=='#haut')||localStorage.getItem('mn-membre')==='1')location.replace('/app'+h)}catch(e){}})();</script>\n"}-->
+<!--{"chemin": "", "menu": "", "titre": "Minotor Trading — Le cockpit des traders de prop firms", "description": "Challenges, comptes financés, payouts et dépenses : Minotor suit tout ton parcours de trader de prop firms de futures, et compare les challenges des prop firms avec le score Minotor.", "tete_avant": "<script>/* Un membre déjà connecté (repère posé par l'appli) ou un ancien lien de l'appli (minotortrading.com/#…) va tout droit dans l'appli, à /app ; « /?presentation » (le logo de l'écran d'accès) garde la présentation. */\n(function(){try{var q=location.search,h=location.hash;if(/presentation/.test(q))return;if((h&&h.length>1&&h!=='#haut')||localStorage.getItem('mn-membre')==='1')location.replace('/app'+h)}catch(e){}})();</script>\n", "pied": "<script type=\"module\" src=\"/vente/hero3d.js\"></script>", "tete": "<script type=\"importmap\">{\"imports\":{\"three\":\"https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.module.js\"}}</script><link rel=\"modulepreload\" href=\"https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.module.js\" crossorigin>"}-->
 <!-- L'ACCUEIL — à la manière des pages produit d'Apple : le mur du Codex, l'écran qui se pose, le texte qui s'allume, la visite
      écran par écran, les cartes annotées, le vrai net, la salle de séance, la Communauté, tout Minotor, les grands chiffres,
      l'aperçu du comparateur. -->
-<section class="hero centre hero-codex">
-  <div class="fond codex" aria-hidden="true"><div class="mur-codex"></div></div>
+<section class="hero hero-3d">
+  <canvas class="h3d-toile" aria-hidden="true"></canvas>
+  <img class="h3d-repli" src="/vente/taureau.webp" alt="" width="512" height="512" aria-hidden="true">
+  <div class="h3d-voile" aria-hidden="true"></div>
   <div class="enveloppe">
     <a class="pastille" href="/vente/comparateur/" data-anim><span class="neuf">Gratuit</span><span>Le comparateur des prop firms<span class="pc"> de futures</span></span><span class="fl">→</span></a>
     <h1 data-mots>Le cockpit des traders de <em>prop firms</em>.</h1>

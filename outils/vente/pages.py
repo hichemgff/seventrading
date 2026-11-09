@@ -332,7 +332,7 @@ def comparateur():
 
 def main():
     SORTIE.mkdir(exist_ok=True)
-    for f in ('commun.css', 'commun.js'):
+    for f in ('commun.css', 'commun.js', 'hero3d.js', 'taureau-3d.json'):
         shutil.copyfile(ICI / f, SORTIE / f)
     comparateur()
     global LAB_V
