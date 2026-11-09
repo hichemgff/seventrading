@@ -136,6 +136,17 @@ const fe=await p.evaluate(()=>({wiz:document.getElementById('size-picker-overlay
 ok(!fe.wiz&&fe.tvn,'« Créer et relier » : l’assistant se ferme, la feuille du compte Tradovate s’ouvre');
 await p.evaluate(()=>{try{tvnFermer()}catch(_){const b=document.querySelector('#tvn .tvn-x, #tvn [data-tvn="fermer"]');if(b)b.click()}});await pause(300);
 
+// ── 5 bis. « Nouveau compte » déjà ouvert, puis le trader ouvre Tradovate : le compte apparaît dans la fenêtre, sans la rouvrir ──
+await p.evaluate(()=>addAccount());await pause(400);
+const av=await p.evaluate(()=>{const b=document.getElementById('wiz-tvx');return b?b.textContent:''});
+await p.evaluate(()=>window.postMessage({source:'minotor-tvx-ext',type:'comptes',liste:[{cle:'demo|505',env:'demo',id:505,nom:'TAKEPROFIT248961772',taille:25000}]},location.origin));
+await pause(900);
+const ap=await p.evaluate(()=>{const b=document.getElementById('wiz-tvx');return {t:b?b.textContent.replace(/\s+/g,' '):'',ouvert:document.getElementById('size-picker-overlay').classList.contains('active'),
+  cree:b?[...b.querySelectorAll('.tsc-wiz-r b')].map(x=>x.textContent):[]}});
+ok(!/TAKEPROFIT248961772/.test(av)&&ap.ouvert&&ap.cree.includes('TAKEPROFIT248961772')&&/Take Profit Trader/.test(ap.t),
+  'la fenêtre « Nouveau compte » ouverte, le compte que Tradovate montre ensuite y apparaît, sa firme devinée ('+JSON.stringify(ap.cree)+')');
+await p.evaluate(()=>{try{closeSizePicker()}catch(_){}});await pause(200);
+
 // ── 6. Rien de natif, aucun title, rien qui déborde ──
 await phase('challenge');
 const g=await p.evaluate(()=>{const b=document.getElementById('tsc');const r=b.getBoundingClientRect();
