@@ -732,6 +732,40 @@ ok(neg14b.n === neg14.n && neg14b.rep && neg14b.rep.non === 1, 'un financé dont
   ok(/Frais de Tradovate : total du relevé \$[\d.,]+ · 2 journées au centime, \d+ qui se partagen?t? le reste/.test(pan18.t), 'Mon profil le dit : « ' + (pan18.t.match(/Frais de Tradovate[^)]*\)/) || [''])[0] + ' »');
 }
 
+// ── 19. 0.10.7 (« j'ai repris un trade, ça s'est mis à jour en temps réel mais de manière fausse » : +$668 dans Minotor, $663.00
+// chez Tradovate) : le relevé « Aujourd'hui », lu à l'ouverture des Rapports, figeait les frais du jour ; un trade de plus, et le P&L
+// de Tradovate du jour reprend la main ──
+{
+  const auj = await p.evaluate(() => todayISO()), TJ = h => Date.parse(auj + 'T' + h + 'Z');
+  const md3 = iso => iso.slice(5, 7) + '/' + iso.slice(8, 10) + '/' + iso.slice(0, 4);
+  const LT = await p.evaluate(a => getUserData().accounts[a.n].funded.tv.trades.filter(t => t.date === a.auj && (t.o === 'x' || t.o === 'h')).map(t => ({ d: t.date, q: t.qty, e: t.ent, s: t.sor, t0: t.t0, t1: t.t1, sens: t.sens, b: t.brut })), { n: LV, auj });
+  const csv = ['symbol,qty,buyPrice,sellPrice,pnl,boughtTimestamp,soldTimestamp,buyFillId,sellFillId'].concat(LT.map((t, i) => {
+    const Lg = t.sens === 'L', bp = Lg ? t.e : t.s, sp = Lg ? t.s : t.e, bt = Lg ? t.t0 : t.t1, st = Lg ? t.t1 : t.t0;
+    return '"MNQZ6","' + t.q + '","' + bp + '","' + sp + '","' + (t.b < 0 ? '$(' + Math.abs(t.b).toFixed(2) + ')' : '$' + t.b.toFixed(2)) + '","' + md3(t.d) + ' ' + bt + '","' + md3(t.d) + ' ' + st + '","v' + i + '","w' + i + '"'; })).join('\n');
+  const Q = LT.reduce((s, t) => s + t.q, 0), B = Math.round(LT.reduce((s, t) => s + t.b, 0) * 100) / 100, F1 = Math.round(0.64 * Q * 100) / 100;
+  await ext('histo', { env: 'live', compte: '2171512', csv, vue: 1, res: { frais: F1, contrats: Q }, emp: 'r19', cle: 'live|2171512' });
+  await pause(800);
+  const lire = () => p.evaluate(a => { const x = getUserData().accounts[a.n].funded; return { f: x.tv.fraisJour[a.auj], s: x.tv.fraisS[a.auj], pl: (x.days.find(d => String(d.date).slice(0, 10) === a.auj) || {}).pl }; }, { n: LV, auj });
+  const a19 = await lire();
+  ok(a19.s === 'r1' && a19.f === F1 && a19.pl === Math.round((B - F1) * 100) / 100, 'le relevé « Aujourd’hui » : les frais exacts du jour (' + JSON.stringify(a19) + ')');
+  // le trader reprend un trade : il arrive en direct, puis le P&L de Tradovate du jour (net de ses 1,28 $ de frais)
+  await ext('lot', { lot: { id: 'live|2171512', env: 'live', cid: 2171512, cnom: '2171512', at: 1, rows: [{ id: '9301-9302', sym: 'MNQZ6', q: 2, pa: 27100, pv: 27110, vpp: 2, tb: TJ('10:20:00'), ts: TJ('10:21:00'), td: auj }], rp: [] } });
+  await pause(600);
+  const R = Math.round((B + 40 - F1 - 1.28) * 100) / 100;
+  await ext('soldes', { soldes: { 'live|2171512': [{ cid: 2171512, td: auj, pnl: R, amt: 2161.58, ts: Date.now() }] } });
+  await pause(800);
+  const b19 = await lire();
+  ok(b19.s === 's' && b19.f === Math.round((F1 + 1.28) * 100) / 100 && b19.pl === R, 'un trade de plus après le relevé du jour : le P&L de Tradovate reprend la main, la séance est la sienne au centime (' + R + ' : ' + JSON.stringify(b19) + ')');
+  // un trade de plus sans P&L de Tradovate (l'onglet se tait) : ses frais au tarif réel, ajoutés aux frais exacts
+  const fpc = await p.evaluate(n => getUserData().accounts[n].tvx.fpc, LV);
+  await p.evaluate(a => { const tv = getUserData().accounts[a.n].funded.tv; tv.fraisS[a.auj] = 'r1'; }, { n: LV, auj });      // comme un relevé du jour
+  await p.evaluate(() => { TVX.soldes = {}; });
+  await ext('lot', { lot: { id: 'live|2171512', env: 'live', cid: 2171512, cnom: '2171512', at: 1, rows: [{ id: '9303-9304', sym: 'MNQZ6', q: 1, pa: 27100, pv: 27110, vpp: 2, tb: TJ('10:30:00'), ts: TJ('10:31:00'), td: auj }], rp: [] } });
+  await pause(800);
+  const c19 = await lire();
+  ok(c19.s === 'f' && c19.f === Math.round((F1 + 1.28 + fpc) * 100) / 100, '… sans P&L de Tradovate : le trade de plus compte ses frais au tarif réel (' + fpc + ' $), ajoutés aux frais exacts (' + JSON.stringify(c19) + ')');
+}
+
 ok(errs.length === 0, 'aucune erreur de page' + (errs.length ? ' — ' + errs.slice(0, 3).join(' | ') : ''));
 await fin();
 console.log(ko ? ('\n✗ ' + ko + ' échec(s)') : '\n✓ tvsync : tout passe');
