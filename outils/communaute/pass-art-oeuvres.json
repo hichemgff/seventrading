@@ -5586,6 +5586,1852 @@
    "cartes": [
     "paulson"
    ]
+  },
+  {
+   "id": "nyse1817",
+   "source": "loc",
+   "lccn": "2003654284",
+   "date_fr": "1837",
+   "crop": [
+    0.3478,
+    0.21,
+    0.6522,
+    0.73
+   ],
+   "fond": "non",
+   "vig": 0.7,
+   "plat": 0.04,
+   "lo": 30,
+   "hi": 97,
+   "gamma": 1.7,
+   "s": 0.25,
+   "clarte": 60,
+   "plafond": 0.9,
+   "fx": 50,
+   "fy": 50,
+   "cartes": [
+    "nyse1817"
+   ],
+   "titre": "Le Merchants’ Exchange de Wall Street, où siégea le New York Stock & Exchange Board (lithographie)"
+  },
+  {
+   "id": "moyenne1884",
+   "source": "loc",
+   "lccn": "2013647237",
+   "date_fr": "1922",
+   "crop": [
+    0.1703,
+    0.025,
+    0.7297,
+    0.975
+   ],
+   "fond": "non",
+   "vig": 0.45,
+   "gamma": 1.15,
+   "fx": 50,
+   "fy": 45,
+   "cartes": [
+    "moyenne1884"
+   ],
+   "titre": "Le poste central des téléscripteurs automatiques de la Bourse de New York"
+  },
+  {
+   "id": "djia1896",
+   "source": "loc",
+   "lccn": "2016799640",
+   "date_fr": "vers 1903",
+   "crop": [
+    0.0701,
+    0.05,
+    0.9299,
+    0.95
+   ],
+   "fond": "non",
+   "vig": 0.45,
+   "gamma": 1.15,
+   "haut": [
+    0.45,
+    0.3
+   ],
+   "fx": 50,
+   "fy": 45,
+   "cartes": [
+    "djia1896"
+   ],
+   "titre": "Wall Street et Trinity Church, à New York (Detroit Publishing Co.)"
+  },
+  {
+   "id": "panique1901",
+   "source": "loc",
+   "lccn": "2016798899",
+   "date_fr": "entre 1901 et 1906",
+   "crop": [
+    0.0797,
+    0.04,
+    0.9203,
+    0.92
+   ],
+   "fond": "non",
+   "vig": 0.45,
+   "gamma": 1.15,
+   "haut": [
+    0.45,
+    0.3
+   ],
+   "fx": 50,
+   "fy": 55,
+   "cartes": [
+    "panique1901"
+   ],
+   "titre": "La foule de Wall Street, à New York (Detroit Publishing Co.)"
+  },
+  {
+   "id": "ferme1914",
+   "source": "loc",
+   "lccn": "2017656750",
+   "date_fr": "1917",
+   "crop": [
+    0.1133,
+    0.07,
+    0.4267,
+    0.87
+   ],
+   "fond": "non",
+   "vig": 0.45,
+   "gamma": 1.15,
+   "haut": [
+    0.45,
+    0.3
+   ],
+   "fx": 50,
+   "fy": 45,
+   "cartes": [
+    "ferme1914"
+   ],
+   "titre": "La Bourse de New York sur Broad Street, vue des marches du Sub-Treasury (stéréogramme Keystone)"
+  },
+  {
+   "id": "creux1932",
+   "source": "loc",
+   "lccn": "2017658680",
+   "date_fr": "13 juillet 1932",
+   "crop": [
+    0.0671,
+    0.04,
+    0.9329,
+    0.96
+   ],
+   "fond": "non",
+   "vig": 0.45,
+   "gamma": 1.15,
+   "fx": 50,
+   "fy": 50,
+   "cartes": [
+    "creux1932"
+   ],
+   "titre": "Les vétérans de la Bonus Army campent devant le Capitole, à Washington (Underwood & Underwood)"
+  },
+  {
+   "id": "bankholiday",
+   "source": "loc",
+   "lccn": "2002709319",
+   "date_fr": "1933",
+   "crop": [
+    0.2304,
+    0.05,
+    0.7696,
+    0.95
+   ],
+   "fond": "non",
+   "vig": 0.4,
+   "gamma": 1.15,
+   "haut": [
+    0.45,
+    0.3
+   ],
+   "fx": 50,
+   "fy": 40,
+   "cartes": [
+    "bankholiday"
+   ],
+   "titre": "Des policiers annoncent aux déposants que leur banque est fermée (photographie de presse)"
+  },
+  {
+   "id": "glasssteagall",
+   "source": "loc",
+   "lccn": "2016822354",
+   "date_fr": "vers 1921–1922",
+   "crop": [
+    0.0361,
+    0.05,
+    0.9639,
+    0.95
+   ],
+   "fond": "non",
+   "vig": 0.45,
+   "fx": 50,
+   "fy": 32,
+   "cartes": [
+    "glasssteagall"
+   ],
+   "titre": "Henry B. Steagall, représentant de l’Alabama, l’un des deux auteurs de la loi (National Photo Company)"
+  },
+  {
+   "id": "sec1934",
+   "source": "loc",
+   "lccn": "2016873308",
+   "date_fr": "31 mars 1938",
+   "crop": [
+    0.3435,
+    0.075,
+    0.8565,
+    0.925
+   ],
+   "fond": "non",
+   "vig": 0.4,
+   "fx": 50,
+   "fy": 40,
+   "cartes": [
+    "sec1934"
+   ],
+   "titre": "La Securities and Exchange Commission en séance à Washington (Harris & Ewing)"
+  },
+  {
+   "id": "retour1954",
+   "source": "loc",
+   "lccn": "2020635778",
+   "date_fr": "octobre 1952",
+   "crop": [
+    0.0367,
+    0.025,
+    0.9033,
+    0.975
+   ],
+   "fond": "non",
+   "vig": 0.4,
+   "gamma": 1.15,
+   "haut": [
+    0.45,
+    0.3
+   ],
+   "fx": 50,
+   "fy": 40,
+   "cartes": [
+    "retour1954"
+   ],
+   "titre": "La façade de la Bourse de New York (photographie d’Angelo Rizzuto)"
+  },
+  {
+   "id": "sp500",
+   "source": "loc",
+   "lccn": "2017657583",
+   "date_fr": "30 août 1957",
+   "crop": [
+    0.2713,
+    0.05,
+    0.7287,
+    0.95
+   ],
+   "fond": "non",
+   "vig": 0.4,
+   "fx": 50,
+   "fy": 40,
+   "cartes": [
+    "sp500"
+   ],
+   "titre": "Le bureau d’un courtier de Merrill Lynch, à Washington (photographie de Warren K. Leffler)"
+  },
+  {
+   "id": "krach1962",
+   "source": "loc",
+   "lccn": "94502435",
+   "date_fr": "1904",
+   "crop": [
+    0.077,
+    0.03,
+    0.923,
+    0.93
+   ],
+   "fond": "non",
+   "vig": 0.55,
+   "plat": 0.04,
+   "inv": true,
+   "hi": 96,
+   "gamma": 1.1,
+   "plafond": 0.95,
+   "fx": 50,
+   "fy": 50,
+   "cartes": [
+    "krach1962"
+   ],
+   "titre": "Joseph Pennell, « The Stock Exchange » : la Bourse de New York (eau-forte)"
+  },
+  {
+   "id": "nixon",
+   "source": "met",
+   "oid": 9163,
+   "k": 0,
+   "crop": "auto",
+   "marge": 0.04,
+   "fx": 50,
+   "fy": 50,
+   "cartes": [
+    "nixon"
+   ],
+   "titre": "La pièce d’or de vingt dollars d’Augustus Saint-Gaudens, quand le dollar valait de l’or"
+  },
+  {
+   "id": "dow1000",
+   "source": "loc",
+   "lccn": "2019636734",
+   "date_fr": "12 juin 1969",
+   "crop": [
+    0.2458,
+    0.05,
+    0.7542,
+    1
+   ],
+   "fond": "non",
+   "vig": 0.4,
+   "fx": 50,
+   "fy": 50,
+   "cartes": [
+    "dow1000"
+   ],
+   "titre": "La corbeille de la Bourse de New York (photographie de Warren K. Leffler)"
+  },
+  {
+   "id": "cboe",
+   "source": "loc",
+   "lccn": "2004679040",
+   "date_fr": "1949",
+   "crop": [
+    0.1791,
+    0.03,
+    0.7209,
+    0.93
+   ],
+   "fond": "non",
+   "vig": 0.4,
+   "fx": 50,
+   "fy": 40,
+   "cartes": [
+    "cboe"
+   ],
+   "titre": "La corbeille du Chicago Board of Trade, où naquit le CBOE (photographie de Stanley Kubrick pour Look)"
+  },
+  {
+   "id": "mayday",
+   "source": "loc",
+   "lccn": "92510072",
+   "date_fr": "vers 1904",
+   "crop": [
+    0.0976,
+    0.075,
+    0.4424,
+    0.925
+   ],
+   "fond": "non",
+   "vig": 0.45,
+   "fx": 50,
+   "fy": 45,
+   "cartes": [
+    "mayday"
+   ],
+   "titre": "Broad Street, le quartier des courtiers, à New York (stéréogramme de William H. Rau)"
+  },
+  {
+   "id": "volcker1979",
+   "source": "loc",
+   "lccn": "2007675690",
+   "date_fr": "1941",
+   "crop": [
+    0.0578,
+    0.025,
+    0.9422,
+    0.975
+   ],
+   "fond": "non",
+   "vig": 0.45,
+   "gamma": 1.15,
+   "haut": [
+    0.45,
+    0.3
+   ],
+   "fx": 50,
+   "fy": 45,
+   "cartes": [
+    "volcker1979"
+   ],
+   "titre": "Le siège du Federal Reserve Board, à Washington"
+  },
+  {
+   "id": "argent1980",
+   "source": "met",
+   "oid": 237844,
+   "k": 0,
+   "crop": "auto",
+   "marge": 0.04,
+   "fx": 50,
+   "fy": 50,
+   "cartes": [
+    "argent1980"
+   ],
+   "titre": "Le thaler d’argent de Marie-Thérèse, la grande pièce d’argent du commerce"
+  },
+  {
+   "id": "spfutures",
+   "source": "nasa",
+   "nasa": "iss073e0080182",
+   "date_fr": "2025",
+   "crop": [
+    0.27,
+    0,
+    0.77,
+    1
+   ],
+   "fond": "non",
+   "vig": 0.3,
+   "fx": 50,
+   "fy": 50,
+   "cartes": [
+    "spfutures"
+   ],
+   "titre": "Chicago, la ville du Chicago Mercantile Exchange, la nuit, vue de la Station spatiale internationale"
+  },
+  {
+   "id": "plaza",
+   "source": "loc",
+   "lccn": "2016815530",
+   "date_fr": "vers 1910–1920",
+   "crop": [
+    0.193,
+    0.07,
+    0.707,
+    0.93
+   ],
+   "fond": "non",
+   "vig": 0.4,
+   "gamma": 1.15,
+   "haut": [
+    0.45,
+    0.3
+   ],
+   "fx": 45,
+   "fy": 45,
+   "cartes": [
+    "plaza"
+   ],
+   "titre": "Le Plaza Hotel de New York, où furent signés les accords de 1985 (Detroit Publishing Co.)"
+  },
+  {
+   "id": "bigbang",
+   "source": "loc",
+   "lccn": "2014683111",
+   "date_fr": "vers 1910–1920",
+   "crop": [
+    0.2654,
+    0.12,
+    0.7346,
+    0.98
+   ],
+   "fond": "non",
+   "vig": 0.4,
+   "gamma": 1.15,
+   "haut": [
+    0.45,
+    0.3
+   ],
+   "fx": 50,
+   "fy": 40,
+   "cartes": [
+    "bigbang"
+   ],
+   "titre": "La foule dans la salle de la Bourse de Londres (Bain News Service)"
+  },
+  {
+   "id": "louvre",
+   "source": "loc",
+   "lccn": "2024723043",
+   "date_fr": "entre 1857 et 1869",
+   "crop": [
+    0.1168,
+    0.1,
+    0.4232,
+    0.9
+   ],
+   "fond": "non",
+   "vig": 0.5,
+   "gamma": 1.15,
+   "haut": [
+    0.45,
+    0.3
+   ],
+   "fx": 50,
+   "fy": 45,
+   "cartes": [
+    "louvre"
+   ],
+   "titre": "La colonnade du Louvre, le palais où siégeait le ministère des Finances (stéréogramme)"
+  },
+  {
+   "id": "blackwednesday",
+   "source": "loc",
+   "lccn": "2002696923",
+   "date_fr": "vers 1890–1900",
+   "crop": [
+    0.0785,
+    0.05,
+    0.5815,
+    0.95
+   ],
+   "fond": "non",
+   "vig": 0.45,
+   "mix": [
+    0.9,
+    0.3,
+    -0.2
+   ],
+   "gamma": 1.15,
+   "haut": [
+    0.45,
+    0.3
+   ],
+   "fx": 50,
+   "fy": 45,
+   "cartes": [
+    "blackwednesday"
+   ],
+   "titre": "La Banque d’Angleterre et le Royal Exchange, à Londres (photochrome)"
+  },
+  {
+   "id": "spy",
+   "source": "loc",
+   "lccn": "00650322",
+   "date_fr": "vers 1931",
+   "crop": [
+    0.2386,
+    0.09,
+    0.7614,
+    0.95
+   ],
+   "fond": "non",
+   "vig": 0.45,
+   "gamma": 1.15,
+   "haut": [
+    0.45,
+    0.3
+   ],
+   "fx": 50,
+   "fy": 45,
+   "cartes": [
+    "spy"
+   ],
+   "titre": "La salle du New York Curb Exchange, futur American Stock Exchange, où fut coté le premier SPDR (Irving Underhill)"
+  },
+  {
+   "id": "obligations1994",
+   "source": "loc",
+   "lccn": "2011635063",
+   "crop": [
+    0.2406,
+    0.1,
+    0.7594,
+    1
+   ],
+   "fond": "non",
+   "vig": 0.45,
+   "mix": [
+    0.9,
+    0.3,
+    -0.2
+   ],
+   "haut": [
+    0.5,
+    0.35
+   ],
+   "fx": 50,
+   "fy": 50,
+   "cartes": [
+    "obligations1994"
+   ],
+   "titre": "Le département du Trésor des États-Unis, qui émet les obligations fédérales (photographie de Carol M. Highsmith)"
+  },
+  {
+   "id": "baht",
+   "source": "nasa",
+   "nasa": "iss072e757257",
+   "date_fr": "2025",
+   "crop": [
+    0.25,
+    0,
+    0.75,
+    1
+   ],
+   "fond": "non",
+   "vig": 0.35,
+   "hi": 99,
+   "gamma": 0.75,
+   "fx": 50,
+   "fy": 50,
+   "cartes": [
+    "baht"
+   ],
+   "titre": "Bangkok, traversée par le Chao Phraya, vue de la Station spatiale internationale"
+  },
+  {
+   "id": "krach1997",
+   "source": "loc",
+   "lccn": "2003665489",
+   "date_fr": "1918",
+   "crop": [
+    0.0976,
+    0.075,
+    0.4424,
+    0.925
+   ],
+   "fond": "non",
+   "vig": 0.45,
+   "fx": 50,
+   "fy": 45,
+   "cartes": [
+    "krach1997"
+   ],
+   "titre": "Broad Street et le Curb Market, vers la Bourse de New York (stéréogramme Keystone)"
+  },
+  {
+   "id": "russie",
+   "source": "loc",
+   "lccn": "2001697451",
+   "date_fr": "vers 1890–1900",
+   "crop": [
+    0.1989,
+    0.05,
+    0.7011,
+    0.95
+   ],
+   "fond": "non",
+   "vig": 0.45,
+   "mix": [
+    0.9,
+    0.3,
+    -0.2
+   ],
+   "gamma": 1.15,
+   "haut": [
+    0.45,
+    0.3
+   ],
+   "fx": 50,
+   "fy": 45,
+   "cartes": [
+    "russie"
+   ],
+   "titre": "Le Kremlin de Moscou (photochrome)"
+  },
+  {
+   "id": "euro",
+   "source": "nasa",
+   "nasa": "iss028e024360",
+   "date_fr": "2011",
+   "crop": [
+    0.2506,
+    0,
+    0.7494,
+    1
+   ],
+   "fond": "non",
+   "vig": 0.3,
+   "hi": 99,
+   "gamma": 0.75,
+   "fx": 50,
+   "fy": 50,
+   "cartes": [
+    "euro"
+   ],
+   "titre": "Le nord-ouest de l’Europe la nuit, vu de la Station spatiale internationale"
+  },
+  {
+   "id": "nq1999",
+   "source": "nasa",
+   "nasa": "iss037e006132",
+   "date_fr": "2013",
+   "crop": [
+    0.0771,
+    0.075,
+    0.9229,
+    0.825
+   ],
+   "fond": "non",
+   "vig": 0.3,
+   "hi": 99,
+   "gamma": 0.75,
+   "fx": 50,
+   "fy": 50,
+   "cartes": [
+    "nq1999"
+   ],
+   "titre": "Chicago et le lac Michigan la nuit, vus de la Station spatiale internationale : la ville du CME, où se négocie le NQ"
+  },
+  {
+   "id": "glba",
+   "source": "loc",
+   "lccn": "2010641918",
+   "date_fr": "2010",
+   "crop": [
+    0.2139,
+    0.025,
+    0.8861,
+    0.775
+   ],
+   "fond": "non",
+   "vig": 0.45,
+   "mix": [
+    0.9,
+    0.3,
+    -0.2
+   ],
+   "haut": [
+    0.5,
+    0.3
+   ],
+   "fx": 50,
+   "fy": 35,
+   "cartes": [
+    "glba"
+   ],
+   "titre": "Le Capitole des États-Unis, où le Congrès vota la loi (photographie de Carol M. Highsmith)"
+  },
+  {
+   "id": "dotcom",
+   "source": "loc",
+   "lccn": "2018699962",
+   "date_fr": "janvier 2018",
+   "crop": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "fond": "non",
+   "vig": 0.35,
+   "fx": 50,
+   "fy": 40,
+   "cartes": [
+    "dotcom"
+   ],
+   "titre": "Le 4 Times Square, où le Nasdaq a son MarketSite depuis 2000 (photographie de Carol M. Highsmith)"
+  },
+  {
+   "id": "enron",
+   "source": "loc",
+   "lccn": "2011631609",
+   "crop": [
+    0.214,
+    0.025,
+    0.786,
+    0.975
+   ],
+   "fond": "non",
+   "vig": 0.45,
+   "mix": [
+    0.9,
+    0.3,
+    -0.2
+   ],
+   "gamma": 1.15,
+   "haut": [
+    0.45,
+    0.3
+   ],
+   "fx": 50,
+   "fy": 45,
+   "cartes": [
+    "enron"
+   ],
+   "titre": "Le stade de baseball de Houston, baptisé du nom d’Enron à son ouverture (photographie de Carol M. Highsmith)"
+  },
+  {
+   "id": "lehman",
+   "source": "loc",
+   "lccn": "2016809670",
+   "date_fr": "vers 1906",
+   "crop": [
+    0.2304,
+    0.05,
+    0.7696,
+    0.95
+   ],
+   "fond": "non",
+   "vig": 0.45,
+   "gamma": 1.15,
+   "haut": [
+    0.45,
+    0.3
+   ],
+   "fx": 50,
+   "fy": 45,
+   "cartes": [
+    "lehman"
+   ],
+   "titre": "Commerce Street, vue de Court Square, à Montgomery (Alabama), la ville où naquit Lehman Brothers en 1850 (Detroit Publishing Co.)"
+  },
+  {
+   "id": "aig",
+   "source": "loc",
+   "lccn": "2014648257",
+   "date_fr": "8 août 1961",
+   "crop": [
+    0.0841,
+    0.13,
+    0.9159,
+    0.99
+   ],
+   "fond": "auto",
+   "tol": 0.08,
+   "vig": 0.4,
+   "fx": 50,
+   "fy": 35,
+   "cartes": [
+    "aig"
+   ],
+   "titre": "Le sommet du 70 Pine Street (Cities Service Building), qui fut longtemps le siège d’AIG (photographie de presse)"
+  },
+  {
+   "id": "tarp1",
+   "source": "loc",
+   "lccn": "2010630189",
+   "date_fr": "décembre 2008",
+   "crop": [
+    0.2268,
+    0.1,
+    0.7732,
+    1
+   ],
+   "fond": "non",
+   "vig": 0.45,
+   "mix": [
+    0.9,
+    0.3,
+    -0.2
+   ],
+   "haut": [
+    0.5,
+    0.3
+   ],
+   "fx": 50,
+   "fy": 45,
+   "cartes": [
+    "tarp1"
+   ],
+   "titre": "Le Capitole des États-Unis, où la Chambre des représentants rejeta le plan (photographie de Carol M. Highsmith)"
+  },
+  {
+   "id": "tarp",
+   "source": "loc",
+   "lccn": "2011631001",
+   "crop": [
+    0.2311,
+    0.1,
+    0.7689,
+    1
+   ],
+   "fond": "non",
+   "vig": 0.45,
+   "mix": [
+    0.9,
+    0.3,
+    -0.2
+   ],
+   "haut": [
+    0.5,
+    0.35
+   ],
+   "fx": 50,
+   "fy": 45,
+   "cartes": [
+    "tarp"
+   ],
+   "titre": "Le département du Trésor des États-Unis, qui conduisit le TARP (photographie de Carol M. Highsmith)"
+  },
+  {
+   "id": "aaa",
+   "source": "loc",
+   "lccn": "2011634194",
+   "crop": [
+    0.4034,
+    0.2,
+    0.7966,
+    1
+   ],
+   "fond": "non",
+   "vig": 0.45,
+   "mix": [
+    0.9,
+    0.3,
+    -0.2
+   ],
+   "fx": 50,
+   "fy": 50,
+   "cartes": [
+    "aaa"
+   ],
+   "titre": "Le département du Trésor des États-Unis vu du ciel, à Washington (photographie de Carol M. Highsmith)"
+  },
+  {
+   "id": "aout2015",
+   "source": "nasa",
+   "nasa": "iss073e0420094",
+   "date_fr": "2025",
+   "crop": [
+    0.25,
+    0,
+    0.75,
+    1
+   ],
+   "fond": "non",
+   "vig": 0.35,
+   "gamma": 0.8,
+   "fx": 50,
+   "fy": 50,
+   "cartes": [
+    "aout2015"
+   ],
+   "titre": "Shanghai, la plus grande ville de Chine, vue de la Station spatiale internationale"
+  },
+  {
+   "id": "brexit",
+   "source": "loc",
+   "lccn": "92518894",
+   "date_fr": "vers 1890–1900",
+   "crop": [
+    0.0479,
+    0.05,
+    0.5521,
+    0.95
+   ],
+   "fond": "non",
+   "vig": 0.45,
+   "mix": [
+    0.9,
+    0.3,
+    -0.2
+   ],
+   "gamma": 1.15,
+   "haut": [
+    0.45,
+    0.3
+   ],
+   "fx": 45,
+   "fy": 40,
+   "cartes": [
+    "brexit"
+   ],
+   "titre": "Le palais de Westminster, siège du Parlement britannique (photochrome)"
+  },
+  {
+   "id": "micros",
+   "source": "nasa",
+   "nasa": "iss047e043884",
+   "date_fr": "2016",
+   "crop": [
+    0.2506,
+    0,
+    0.7494,
+    1
+   ],
+   "fond": "non",
+   "vig": 0.3,
+   "gamma": 0.8,
+   "fx": 50,
+   "fy": 50,
+   "cartes": [
+    "micros"
+   ],
+   "titre": "Chicago la nuit, vue de la Station spatiale internationale : la ville du CME"
+  },
+  {
+   "id": "petrole2020",
+   "source": "loc",
+   "lccn": "2017880396",
+   "date_fr": "2017",
+   "crop": [
+    0.1199,
+    0.16,
+    0.5401,
+    1
+   ],
+   "fond": "non",
+   "vig": 0.45,
+   "mix": [
+    0.9,
+    0.3,
+    -0.2
+   ],
+   "gamma": 1.2,
+   "fx": 50,
+   "fy": 50,
+   "cartes": [
+    "petrole2020"
+   ],
+   "titre": "Les réservoirs de pétrole du port de Savannah, en Géorgie, vus d’avion (photographie de Carol M. Highsmith)"
+  },
+  {
+   "id": "svb",
+   "source": "nasa",
+   "nasa": "iss067e102153",
+   "date_fr": "2022",
+   "crop": [
+    0.25,
+    0,
+    0.75,
+    1
+   ],
+   "fond": "non",
+   "vig": 0.4,
+   "fx": 50,
+   "fy": 50,
+   "cartes": [
+    "svb"
+   ],
+   "titre": "La baie de San Francisco et la Silicon Valley, vues de la Station spatiale internationale"
+  },
+  {
+   "id": "ftx",
+   "source": "nasa",
+   "nasa": "GSFC_20171208_Archive_e001879",
+   "crop": [
+    0.241,
+    0,
+    0.759,
+    1
+   ],
+   "fond": "non",
+   "vig": 0.35,
+   "fx": 50,
+   "fy": 50,
+   "cartes": [
+    "ftx"
+   ],
+   "titre": "Les bancs de sable des Bahamas, où FTX avait son siège, vus de l’espace par la NASA"
+  },
+  {
+   "id": "emini",
+   "source": "nasa",
+   "nasa": "iss070e099645",
+   "date_fr": "2024",
+   "crop": [
+    0.2,
+    0,
+    0.7,
+    1
+   ],
+   "fond": "non",
+   "vig": 0.3,
+   "fx": 50,
+   "fy": 50,
+   "cartes": [
+    "emini"
+   ],
+   "titre": "Chicago, la ville du CME, la nuit, vue de la Station spatiale internationale"
+  },
+  {
+   "id": "nikkei2024",
+   "source": "nasa",
+   "nasa": "iss073e0918643",
+   "date_fr": "2025",
+   "crop": [
+    0.25,
+    0,
+    0.75,
+    1
+   ],
+   "fond": "non",
+   "vig": 0.3,
+   "fx": 50,
+   "fy": 50,
+   "cartes": [
+    "nikkei2024"
+   ],
+   "titre": "Tokyo la nuit, vue de la Station spatiale internationale"
+  },
+  {
+   "id": "fannie",
+   "source": "loc",
+   "lccn": "2011632166",
+   "crop": [
+    0.24,
+    0.1,
+    0.76,
+    1
+   ],
+   "fond": "non",
+   "vig": 0.45,
+   "mix": [
+    0.9,
+    0.3,
+    -0.2
+   ],
+   "haut": [
+    0.5,
+    0.35
+   ],
+   "fx": 50,
+   "fy": 45,
+   "cartes": [
+    "fannie"
+   ],
+   "titre": "Le siège de Fannie Mae, à Washington (photographie de Carol M. Highsmith)"
+  },
+  {
+   "id": "blackmonday",
+   "source": "commons",
+   "fichier": "Effectenbeurs Amsterdam na koersval overzicht, Bestanddeelnr 934-1095.jpg",
+   "musee": "Wikimedia Commons : Nationaal Archief, fonds Anefo, photographie de Bart Molendijk (CC0)",
+   "court": "Wikimedia Commons",
+   "numero": "Nationaal Archief 934-1095",
+   "date_fr": "21 octobre 1987",
+   "crop": [
+    0.2501,
+    0,
+    0.7499,
+    1
+   ],
+   "fond": "non",
+   "vig": 0.45,
+   "fx": 50,
+   "fy": 50,
+   "cartes": [
+    "blackmonday"
+   ],
+   "titre": "La Bourse d’Amsterdam deux jours après le krach du lundi noir (photographie de Bart Molendijk, Anefo)"
+  },
+  {
+   "id": "doddfrank",
+   "source": "loc",
+   "lccn": "2007683664",
+   "date_fr": "2007",
+   "crop": [
+    0.1002,
+    0,
+    0.5998,
+    1
+   ],
+   "fond": "non",
+   "vig": 0.45,
+   "fx": 50,
+   "fy": 45,
+   "cartes": [
+    "doddfrank"
+   ],
+   "titre": "Le Capitole des États-Unis vu du ciel, où le Congrès vota la loi (photographie de Carol M. Highsmith)"
+  },
+  {
+   "id": "barings",
+   "source": "commons",
+   "fichier": "Sir Francis Baring, 1st Bt, John Baring; Charles Wall by Sir Thomas Lawrence.jpg",
+   "musee": "Wikimedia Commons : peinture de Sir Thomas Lawrence (domaine public)",
+   "court": "Wikimedia Commons",
+   "numero": "",
+   "date_fr": "1806–1807",
+   "crop": [
+    0.2014,
+    0.06,
+    0.6386,
+    0.82
+   ],
+   "fond": "non",
+   "vig": 0.45,
+   "gamma": 1.15,
+   "fx": 40,
+   "fy": 30,
+   "cartes": [
+    "barings"
+   ],
+   "titre": "D’après Sir Thomas Lawrence, Sir Francis Baring (la main à l’oreille), son frère John Baring et Charles Wall, les associés de la banque Baring (manière noire)"
+  },
+  {
+   "id": "or1931",
+   "source": "met",
+   "oid": 210240,
+   "k": 0,
+   "crop": "auto",
+   "marge": 0.04,
+   "fx": 50,
+   "fy": 50,
+   "cartes": [
+    "or1931"
+   ],
+   "titre": "Le souverain d’or de George III, la livre en or (essai de Benedetto Pistrucci)"
+  },
+  {
+   "id": "vendredi13",
+   "source": "loc",
+   "lccn": "2004665501",
+   "date_fr": "vers 1910",
+   "crop": [
+    0.0976,
+    0.075,
+    0.4424,
+    0.925
+   ],
+   "fond": "non",
+   "vig": 0.45,
+   "gamma": 1.15,
+   "haut": [
+    0.45,
+    0.3
+   ],
+   "fx": 50,
+   "fy": 50,
+   "cartes": [
+    "vendredi13"
+   ],
+   "titre": "Wall Street vers l’ouest, devant le Sub-Treasury, jusqu’à Trinity Church (stéréogramme Underwood & Underwood)"
+  },
+  {
+   "id": "dow5000",
+   "source": "loc",
+   "lccn": "2017659905",
+   "date_fr": "1903",
+   "crop": [
+    0.0976,
+    0.075,
+    0.4424,
+    0.925
+   ],
+   "fond": "non",
+   "vig": 0.45,
+   "gamma": 1.15,
+   "haut": [
+    0.45,
+    0.3
+   ],
+   "fx": 50,
+   "fy": 50,
+   "cartes": [
+    "dow5000"
+   ],
+   "titre": "Broad Street, vers la Bourse, le Sub-Treasury et Wall Street, à New York (stéréogramme Underwood & Underwood)"
+  },
+  {
+   "id": "dow10000",
+   "source": "loc",
+   "lccn": "2011630168",
+   "date_fr": "années 1990",
+   "crop": [
+    0.0529,
+    0.025,
+    0.9471,
+    0.975
+   ],
+   "fond": "non",
+   "vig": 0.45,
+   "fx": 50,
+   "fy": 50,
+   "cartes": [
+    "dow10000"
+   ],
+   "titre": "Le parquet de la Bourse de New York (photographie de Carol M. Highsmith)"
+  },
+  {
+   "id": "dow20000",
+   "source": "loc",
+   "lccn": "2020635586",
+   "date_fr": "27 janvier 1950",
+   "crop": [
+    0.4808,
+    0.03,
+    0.9992,
+    0.89
+   ],
+   "fond": "non",
+   "vig": 0.45,
+   "gamma": 1.15,
+   "fx": 50,
+   "fy": 35,
+   "cartes": [
+    "dow20000"
+   ],
+   "titre": "La statue de George Washington devant Federal Hall, sur Wall Street (photographie d’Angelo Rizzuto)"
+  },
+  {
+   "id": "sommet2007",
+   "source": "loc",
+   "lccn": "2017649864",
+   "date_fr": "1904",
+   "crop": [
+    0.1035,
+    0.075,
+    0.4365,
+    0.925
+   ],
+   "fond": "non",
+   "vig": 0.45,
+   "gamma": 1.15,
+   "haut": [
+    0.45,
+    0.3
+   ],
+   "fx": 50,
+   "fy": 50,
+   "cartes": [
+    "sommet2007"
+   ],
+   "titre": "Le Sub-Treasury de Wall Street et la statue de Washington, à New York (stéréogramme de William H. Rau)"
+  },
+  {
+   "id": "creux2009",
+   "source": "loc",
+   "lccn": "2017649859",
+   "date_fr": "1928",
+   "crop": [
+    0.1053,
+    0.075,
+    0.4347,
+    0.925
+   ],
+   "fond": "non",
+   "vig": 0.45,
+   "gamma": 1.15,
+   "haut": [
+    0.45,
+    0.3
+   ],
+   "fx": 50,
+   "fy": 50,
+   "cartes": [
+    "creux2009"
+   ],
+   "titre": "Le Sub-Treasury, sur Wall Street, à New York (stéréogramme Keystone)"
+  },
+  {
+   "id": "creux2020",
+   "source": "loc",
+   "lccn": "2011632358",
+   "date_fr": "années 1980",
+   "crop": [
+    0.0463,
+    0.025,
+    0.9537,
+    0.975
+   ],
+   "fond": "non",
+   "vig": 0.45,
+   "fx": 50,
+   "fy": 50,
+   "cartes": [
+    "creux2020"
+   ],
+   "titre": "Le parquet de la Bourse de New York (photographie de Carol M. Highsmith), qui ferma le 23 mars 2020 : la cotation passa tout entière à l’électronique"
+  },
+  {
+   "id": "taper",
+   "source": "loc",
+   "lccn": "2016872239",
+   "date_fr": "vers 1937",
+   "crop": [
+    0.0665,
+    0.04,
+    0.9335,
+    0.96
+   ],
+   "fond": "non",
+   "vig": 0.45,
+   "gamma": 1.15,
+   "haut": [
+    0.45,
+    0.3
+   ],
+   "fx": 50,
+   "fy": 50,
+   "cartes": [
+    "taper"
+   ],
+   "titre": "Le siège de la Réserve fédérale, à Washington, et sa fontaine (Harris & Ewing)"
+  },
+  {
+   "id": "hausse2022",
+   "source": "loc",
+   "lccn": "2016872241",
+   "date_fr": "vers 1937",
+   "crop": [
+    0.1827,
+    0.03,
+    0.7173,
+    0.93
+   ],
+   "fond": "non",
+   "vig": 0.45,
+   "gamma": 1.15,
+   "haut": [
+    0.45,
+    0.3
+   ],
+   "fx": 50,
+   "fy": 50,
+   "cartes": [
+    "hausse2022"
+   ],
+   "titre": "Le siège de la Réserve fédérale, à Washington, vu du Munitions Building (Harris & Ewing)"
+  },
+  {
+   "id": "bns",
+   "source": "met",
+   "oid": 191092,
+   "k": 0,
+   "crop": "auto",
+   "marge": 0.04,
+   "fx": 50,
+   "fy": 50,
+   "cartes": [
+    "bns"
+   ],
+   "titre": "Un ducat du canton de Berne et son ours, la ville de la Banque nationale suisse"
+  },
+  {
+   "id": "imm",
+   "source": "met",
+   "oid": 393923,
+   "k": 0,
+   "crop": [
+    0.3866,
+    0.03,
+    0.6134,
+    0.49
+   ],
+   "fond": "non",
+   "vig": 0.55,
+   "plat": 0.04,
+   "inv": true,
+   "hi": 96,
+   "gamma": 1.1,
+   "plafond": 0.95,
+   "fx": 50,
+   "fy": 45,
+   "cartes": [
+    "imm"
+   ],
+   "titre": "Asher B. Durand, épreuve d’un billet d’un dollar de la Bank of New York (gravure)"
+  },
+  {
+   "id": "amaranth",
+   "source": "loc",
+   "lccn": "2017688193",
+   "date_fr": "2016",
+   "crop": [
+    0.2499,
+    0,
+    0.7501,
+    1
+   ],
+   "fond": "non",
+   "vig": 0.45,
+   "mix": [
+    0.9,
+    0.3,
+    -0.2
+   ],
+   "gamma": 1.15,
+   "haut": [
+    0.5,
+    0.35
+   ],
+   "fx": 50,
+   "fy": 50,
+   "cartes": [
+    "amaranth"
+   ],
+   "titre": "Une installation de gaz naturel dans le Red Desert du Wyoming (photographie de Carol M. Highsmith)"
+  },
+  {
+   "id": "mars2020",
+   "source": "commons",
+   "fichier": "SARS-CoV-2 (CDC-23312).png",
+   "musee": "Wikimedia Commons : Centers for Disease Control and Prevention, Public Health Image Library 23312 (domaine public)",
+   "court": "Wikimedia Commons",
+   "numero": "",
+   "date_fr": "2020",
+   "crop": "auto",
+   "marge": 0.02,
+   "fond": "auto",
+   "vig": 0,
+   "fx": 50,
+   "fy": 50,
+   "cartes": [
+    "mars2020"
+   ],
+   "titre": "Le coronavirus SARS-CoV-2, illustration des Centers for Disease Control and Prevention (CDC)"
+  },
+  {
+   "id": "exuberance",
+   "source": "commons",
+   "fichier": "US Federal Reserve Board room 1940.jpg",
+   "musee": "Wikimedia Commons : Federal Reserve Board (œuvre du gouvernement des États-Unis, domaine public)",
+   "court": "Wikimedia Commons",
+   "numero": "",
+   "date_fr": "1940",
+   "crop": [
+    0.194,
+    0,
+    0.806,
+    1
+   ],
+   "fond": "non",
+   "vig": 0.45,
+   "gamma": 1.15,
+   "fx": 50,
+   "fy": 50,
+   "cartes": [
+    "exuberance"
+   ],
+   "titre": "La salle du conseil des gouverneurs de la Réserve fédérale, à Washington"
+  },
+  {
+   "id": "zirp",
+   "source": "commons",
+   "fichier": "US Coat of Arms Board Room.jpg",
+   "musee": "Wikimedia Commons : Federal Reserve Board (œuvre du gouvernement des États-Unis, domaine public)",
+   "court": "Wikimedia Commons",
+   "numero": "",
+   "date_fr": "2014",
+   "crop": [
+    0.3133,
+    0.14,
+    0.6867,
+    0.76
+   ],
+   "fond": "non",
+   "vig": 0.6,
+   "lo": 8,
+   "gamma": 1.4,
+   "fx": 50,
+   "fy": 50,
+   "cartes": [
+    "zirp"
+   ],
+   "titre": "Les armes des États-Unis au-dessus de la cheminée de la salle du conseil de la Réserve fédérale (photographie du Federal Reserve Board)"
+  },
+  {
+   "id": "fed2020",
+   "source": "commons",
+   "fichier": "The Entrance to the FOMC Board Room.jpg",
+   "musee": "Wikimedia Commons : Federal Reserve Board (œuvre du gouvernement des États-Unis, domaine public)",
+   "court": "Wikimedia Commons",
+   "numero": "",
+   "date_fr": "2007",
+   "crop": [
+    0,
+    0.0572,
+    1,
+    0.9428
+   ],
+   "fond": "non",
+   "vig": 0.45,
+   "gamma": 1.15,
+   "fx": 50,
+   "fy": 50,
+   "cartes": [
+    "fed2020"
+   ],
+   "titre": "L’entrée de la salle du conseil où se réunit le FOMC, au siège de la Réserve fédérale (photographie du Federal Reserve Board)"
+  },
+  {
+   "id": "bnp2007",
+   "source": "commons",
+   "fichier": "Comptoir national d'escompte (façade du siège, rue Bergère à Paris).jpg",
+   "musee": "Wikimedia Commons : Agence Rol, Bibliothèque nationale de France (domaine public)",
+   "court": "Wikimedia Commons",
+   "numero": "",
+   "date_fr": "1913",
+   "crop": [
+    0.0821,
+    0.025,
+    0.9179,
+    0.975
+   ],
+   "fond": "non",
+   "vig": 0.45,
+   "gamma": 1.15,
+   "fx": 50,
+   "fy": 50,
+   "cartes": [
+    "bnp2007"
+   ],
+   "titre": "Le siège du Comptoir national d’escompte de Paris, rue Bergère, l’un des ancêtres de BNP Paribas (photographie de presse)"
+  },
+  {
+   "id": "kerviel",
+   "source": "commons",
+   "fichier": "Siège Société Générale.jpg",
+   "musee": "Wikimedia Commons : photographie versée par son auteur dans le domaine public",
+   "court": "Wikimedia Commons",
+   "numero": "",
+   "date_fr": "2009",
+   "crop": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "fond": "non",
+   "vig": 0.45,
+   "mix": [
+    0.9,
+    0.3,
+    -0.2
+   ],
+   "gamma": 1.15,
+   "haut": [
+    0.5,
+    0.35
+   ],
+   "fx": 50,
+   "fy": 50,
+   "cartes": [
+    "kerviel"
+   ],
+   "titre": "Le siège historique de la Société Générale, boulevard Haussmann, à Paris"
+  },
+  {
+   "id": "nickel",
+   "source": "commons",
+   "fichier": "World- Nickel Production, 1946 (Metal Content of Ore) - DPLA - a72a168c4edb6616752aa99ff0a338ea.jpg",
+   "musee": "Wikimedia Commons : National Archives (DPLA), carte de la CIA, œuvre du gouvernement des États-Unis (domaine public)",
+   "court": "Wikimedia Commons",
+   "numero": "",
+   "date_fr": "1947",
+   "crop": [
+    0.4166,
+    0.04,
+    0.7034,
+    0.76
+   ],
+   "fond": "non",
+   "vig": 0.55,
+   "plat": 0.04,
+   "inv": true,
+   "hi": 95,
+   "gamma": 0.95,
+   "plafond": 1.0,
+   "fx": 50,
+   "fy": 50,
+   "cartes": [
+    "nickel"
+   ],
+   "titre": "La production mondiale de nickel en 1946 : le Canada en tête (carte de la CIA)"
+  },
+  {
+   "id": "amazon1997",
+   "source": "loc",
+   "lccn": "2018698680",
+   "date_fr": "2018",
+   "crop": [
+    0.1426,
+    0,
+    0.8574,
+    1
+   ],
+   "fond": "non",
+   "vig": 0.45,
+   "gamma": 1.15,
+   "fx": 45,
+   "fy": 45,
+   "cartes": [
+    "amazon1997"
+   ],
+   "titre": "Dans les Spheres, les serres du siège d’Amazon à Seattle (photographie de Carol M. Highsmith)"
+  },
+  {
+   "id": "google2004",
+   "source": "loc",
+   "lccn": "2013630578",
+   "date_fr": "2012",
+   "crop": [
+    0.0502,
+    0.02,
+    0.9498,
+    0.82
+   ],
+   "fond": "non",
+   "vig": 0.45,
+   "mix": [
+    0.9,
+    0.3,
+    -0.2
+   ],
+   "gamma": 1.15,
+   "haut": [
+    0.45,
+    0.3
+   ],
+   "fx": 50,
+   "fy": 40,
+   "cartes": [
+    "google2004"
+   ],
+   "titre": "Le siège de Google à Mountain View, en Californie (photographie de Carol M. Highsmith)"
+  },
+  {
+   "id": "apple1980",
+   "source": "loc",
+   "lccn": "2013630575",
+   "date_fr": "2012",
+   "crop": [
+    0.2553,
+    0.075,
+    0.6847,
+    1
+   ],
+   "fond": "non",
+   "vig": 0.45,
+   "mix": [
+    0.9,
+    0.3,
+    -0.2
+   ],
+   "gamma": 1.15,
+   "haut": [
+    0.45,
+    0.3
+   ],
+   "fx": 50,
+   "fy": 50,
+   "cartes": [
+    "apple1980"
+   ],
+   "titre": "Le campus d’Apple, 1 Infinite Loop, à Cupertino (photographie de Carol M. Highsmith)"
+  },
+  {
+   "id": "nikkei1989",
+   "source": "commons",
+   "fichier": "Stock Exchange at Kabutochō; Koizumi Kishio.jpg",
+   "musee": "Wikimedia Commons : estampe de Koizumi Kishio (domaine public)",
+   "court": "Wikimedia Commons",
+   "numero": "",
+   "date_fr": "1937",
+   "crop": [
+    0.0318,
+    0.05,
+    0.9282,
+    0.95
+   ],
+   "fond": "non",
+   "vig": 0.45,
+   "gamma": 1.2,
+   "fx": 50,
+   "fy": 45,
+   "cartes": [
+    "nikkei1989"
+   ],
+   "titre": "Koizumi Kishio, « La Bourse de Kabutochō », à Tokyo (gravure sur bois)"
+  },
+  {
+   "id": "creditsuisse",
+   "source": "loc",
+   "lccn": "93506994",
+   "date_fr": "vers 1890–1900",
+   "crop": [
+    0.3314,
+    0.025,
+    0.8686,
+    0.975
+   ],
+   "fond": "non",
+   "vig": 0.45,
+   "mix": [
+    0.9,
+    0.3,
+    -0.2
+   ],
+   "gamma": 1.15,
+   "haut": [
+    0.45,
+    0.3
+   ],
+   "fx": 55,
+   "fy": 55,
+   "cartes": [
+    "creditsuisse"
+   ],
+   "titre": "La Bahnhofplatz de Zurich et le monument d’Alfred Escher, le fondateur du Crédit suisse (photochrome)"
+  },
+  {
+   "id": "repo2019",
+   "source": "loc",
+   "lccn": "2011636224",
+   "crop": [
+    0.1534,
+    0,
+    0.7466,
+    1
+   ],
+   "fond": "non",
+   "vig": 0.45,
+   "gamma": 1.15,
+   "fx": 40,
+   "fy": 40,
+   "cartes": [
+    "repo2019"
+   ],
+   "titre": "L’escalier du département du Trésor, dont les titres servent de garantie aux prêts du repo (photographie de Carol M. Highsmith)"
+  },
+  {
+   "id": "whatever",
+   "source": "commons",
+   "fichier": "Lancaster House London April 2006 032.jpg",
+   "musee": "Wikimedia Commons : photographie de Gryffindor, versée dans le domaine public",
+   "court": "Wikimedia Commons",
+   "numero": "",
+   "date_fr": "2006",
+   "crop": [
+    0.2609,
+    0.125,
+    0.7391,
+    0.975
+   ],
+   "fond": "non",
+   "vig": 0.45,
+   "mix": [
+    0.9,
+    0.3,
+    -0.2
+   ],
+   "gamma": 1.15,
+   "haut": [
+    0.45,
+    0.3
+   ],
+   "fx": 50,
+   "fy": 50,
+   "cartes": [
+    "whatever"
+   ],
+   "titre": "Lancaster House, à Londres, où Mario Draghi prononça ces mots"
+  },
+  {
+   "id": "madoff",
+   "source": "commons",
+   "fichier": "Bernard Madoff 2009 mug shot (3x4 cropped).jpg",
+   "musee": "Wikimedia Commons : U.S. Department of Justice (œuvre du gouvernement des États-Unis, domaine public)",
+   "court": "Wikimedia Commons",
+   "numero": "",
+   "date_fr": "mars 2009",
+   "crop": [
+    0.0012,
+    0,
+    0.9988,
+    1
+   ],
+   "fond": "non",
+   "vig": 0.5,
+   "gamma": 1.1,
+   "fx": 50,
+   "fy": 40,
+   "cartes": [
+    "madoff"
+   ],
+   "titre": "Bernard Madoff à son incarcération (photographie d’identité judiciaire du département de la Justice)"
   }
  ]
 }
