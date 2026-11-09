@@ -186,6 +186,49 @@ def nasa(nid):
     url = next((h for h in d['a'] if '~large.' in h), None) or next((h for h in d['a'] if '~orig.' in h), d['a'][0])
     return m, url.replace('http://', 'https://')
 
+# La Library of Congress et la NASA (9 novembre 2026, les cartes de la culture : une scène du domaine public qui raconte un mème,
+# un film ou un livre ; trois chantiers à la fois, ne pas marteler Commons). La LoC : seulement « No known restrictions » ou le
+# domaine public lus sur la notice ; le TIFF maître s'il reste raisonnable (60 Mo au plus), sinon la plus grande image servie (`v.jpg`), sinon `r.jpg`.
+# La NASA : une œuvre du gouvernement des États-Unis (domaine public), la plus grande des images de l'asset (`~large`, `~orig`).
+def loc_c(pk):
+    f = os.path.join(CACHE, 'loc-%s.json' % pk)
+    if not os.path.exists(f):
+        b = get('https://www.loc.gov/pictures/item/%s/?fo=json' % pk); open(f, 'wb').write(b)
+    d = json.load(open(f)); it = d['item']
+    droits = ' '.join(str(it.get(k) or '') for k in ('rights_information', 'rights_advisory')).strip()
+    if not re.search(r'no known restrictions|public domain', droits, re.I):
+        raise SystemExit('LoC %s : droits « %s » refusés (seulement « No known restrictions » ou le domaine public)' % (pk, droits[:120]))
+    r = (d.get('resources') or [{}])[0]
+    if 'files' in r:   # la notice au format récent de loc.gov : des listes de fichiers {mimetype, size, width, url}
+        fs = [x for g in r['files'] for x in g]
+        tif = [x for x in fs if x.get('mimetype') == 'image/tiff' and 0 < (x.get('size') or 0) <= 60e6]
+        jpg = sorted([x for x in fs if x.get('mimetype') == 'image/jpeg'], key=lambda x: -(x.get('width') or 0))
+        cand = [x['url'] for x in tif + jpg]
+    else:
+        cand = [r.get('larger') if str(r.get('larger', '')).endswith('.tif') and 0 < (r.get('larger_s') or 0) <= 60e6 else None,
+                r.get('large') if str(r.get('large', '')).endswith('.jpg') and (r.get('large_s') or 0) > 0 else None, r.get('medium'), r.get('small')]
+    url = next((u for u in cand if u), None)
+    if not url: raise SystemExit('LoC %s : aucune image' % pk)
+    lien = it.get('link') or 'https://www.loc.gov/pictures/item/%s/' % pk
+    if lien.startswith('//'): lien = 'https:' + lien
+    return {'url': url, 'titre': it.get('title'), 'date': it.get('created_published_date'),
+            'numero': (it.get('reproduction_number') or it.get('call_number') or '').strip().split('\n')[0].strip(), 'lien': lien, 'droits': droits}
+
+
+def nasa_c(nid):
+    f = os.path.join(CACHE, 'nasa-%s.json' % hashlib.sha1(nid.encode()).hexdigest()[:16])
+    if not os.path.exists(f):
+        b1 = get('https://images-api.nasa.gov/search?' + urllib.parse.urlencode({'nasa_id': nid}))
+        b2 = get('https://images-api.nasa.gov/asset/' + urllib.parse.quote(nid))
+        open(f, 'w').write(json.dumps({'s': json.loads(b1), 'a': json.loads(b2)}))
+    d = json.load(open(f)); m = d['s']['collection']['items'][0]['data'][0]
+    hs = [x['href'].replace('http://', 'https://') for x in d['a']['collection']['items']]
+    url = next((h for suf in ('~large.jpg', '~orig.jpg', '~medium.jpg') for h in hs if h.endswith(suf)), None)
+    if not url: raise SystemExit('NASA %s : aucune image' % nid)
+    return {'url': url, 'titre': m.get('title'), 'date': (m.get('date_created') or '')[:10], 'centre': m.get('center'),
+            'lien': 'https://images.nasa.gov/details/' + urllib.parse.quote(nid)}
+
+
 def date_fr(d):
     """La date du musée en français (« ca. 460 BCE » → « vers 460 av. J.-C. ») ; une entrée peut donner la sienne (date_fr)."""
     d = (d or '').strip()
@@ -611,7 +654,7 @@ def main():
                     info = {'musee': e.get('musee', 'Library of Congress, Prints & Photographs Division'), 'court': 'Library of Congress',
                             'numero': c['numero'], 'titre_source': c['titre'], 'date_source': c['date'], 'licence': c['licence'],
                             'lien': c['page'], 'image': url, 'auteur_photo': c['auteur']}
-                else:
+                elif e.get('lccn'):
                     d, droits = loc_pp(e['lccn']); it = d['item']
                     url = loc_image(d, e.get('k', 0))
                     qui = '; '.join(x.get('title', '') for x in it.get('creators') or [])
@@ -620,12 +663,23 @@ def main():
                             'titre_source': it.get('title'), 'date_source': it.get('date') or it.get('created_published_date') or '',
                             'licence': 'Public domain — Library of Congress : « %s »' % droits[:160], 'lien': 'https://www.loc.gov/pictures/item/%s/' % e['lccn'],
                             'image': url, 'auteur_photo': qui[:200]}
+                else:
+                    c = loc_c(e['oid']); url = c['url']
+                    info = {'musee': 'Library of Congress, Prints and Photographs Division', 'court': 'Library of Congress', 'numero': c['numero'] or str(e['oid']),
+                            'objet': str(e['oid']), 'titre_source': c['titre'], 'date_source': c['date'],
+                            'licence': 'Public domain (Library of Congress : « %s »)' % c['droits'].rstrip('.'), 'lien': c['lien'], 'image': url}
             elif e['source'] == 'nasa':
-                m, url = nasa(e['nasa'])
-                info = {'musee': 'NASA (%s)' % m.get('center', ''), 'court': 'NASA', 'numero': e['nasa'], 'objet': e['nasa'],
-                        'titre_source': m.get('title'), 'date_source': (m.get('date_created') or '')[:10],
-                        'licence': 'Public domain — NASA, œuvre du gouvernement des États-Unis', 'lien': 'https://images.nasa.gov/details/' + urllib.parse.quote(e['nasa']),
-                        'image': url, 'auteur_photo': (m.get('photographer') or m.get('secondary_creator') or 'NASA')[:200]}
+                if e.get('nasa'):
+                    m, url = nasa(e['nasa'])
+                    info = {'musee': 'NASA (%s)' % m.get('center', ''), 'court': 'NASA', 'numero': e['nasa'], 'objet': e['nasa'],
+                            'titre_source': m.get('title'), 'date_source': (m.get('date_created') or '')[:10],
+                            'licence': 'Public domain — NASA, œuvre du gouvernement des États-Unis', 'lien': 'https://images.nasa.gov/details/' + urllib.parse.quote(e['nasa']),
+                            'image': url, 'auteur_photo': (m.get('photographer') or m.get('secondary_creator') or 'NASA')[:200]}
+                else:
+                    c = nasa_c(e['oid']); url = c['url']
+                    info = {'musee': 'NASA (%s)' % (c['centre'] or 'images.nasa.gov'), 'court': 'NASA', 'numero': e['oid'], 'objet': e['oid'],
+                            'titre_source': c['titre'], 'date_source': c['date'], 'licence': 'Public domain (NASA, œuvre du gouvernement des États-Unis)',
+                            'lien': c['lien'], 'image': url}
             else:
                 raise SystemExit('source inconnue : %s' % e['source'])
             if ((tout or nom in args) and not seul_l) or not os.path.exists(f0):

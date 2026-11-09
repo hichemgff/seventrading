@@ -155,7 +155,7 @@ Buttonwood).
 | Objets | 15 / 29 | la foudre, le caducée ; la Toison d'or (Phrixos sur le bélier, l'emblème), un casque corinthien pour celui d'Hadès, la lyre (Apollon), la corne d'abondance, le trident, une bague grecque pour l'anneau de Gygès, la pomme (le Jugement de Pâris), le cheval de Troie (pithos de Mykonos), les ailes de Dédale, l'outre d'Éole — chacun légendé tel qu'il est ; **8 novembre (estampes)** : la jarre de Pandore (Bonasone, marquée SPES), les pommes d'or (Diana Scultori, l'Hercule du Speculum), le Palladion (Perret, dans la main de Diomède) |
 | Légendes du trading | 45 / 53 | Livermore ; J. P. Morgan, Hetty Green, Keynes, Graham, Volcker, Muriel Siebert (de vraies photos du domaine public) ; **jamais une personne vivante** ; **9 novembre 2026, 38 de plus** : le lieu, l'objet ou l'époque de leur légende, légendés tels qu'ils sont (voir « Les légendes du trading » plus bas) |
 | Grands événements | 93 / 108 | les quinze d'avant (la VOC, la tulipomanie, les mers du Sud, Law, Buttonwood, le CBOT, le vendredi noir de l'or, les paniques de 1873 et 1907, le premier Wall Street Journal, la Fed, les jeudi et mardi noirs, Bretton Woods, le choc pétrolier) ; **78 de plus le 9 novembre 2026** (voir « Les grands événements des marchés ») ; le Flash Crash reste en médaille (le témoin du test) |
-| Mèmes, films, livres | 0 | des médailles, voulu (jamais une affiche ni une couverture) |
+| Mèmes, films, livres | 64 / 64 | **9 novembre 2026** (l'utilisateur : « des visuels pour les cartes trading et culture ») : jamais une affiche, une couverture, une image de film ni l'image d'un mème — une scène du domaine public qui raconte la carte, légendée telle qu'elle est (voir « La culture illustrée ») |
 
 **La troisième vague, des estampes (8 novembre 2026)** — l'utilisateur a validé des œuvres non antiques pour les cartes
 mythologiques sans œuvre antique sûre (« Fais tout ») : **35 cartes de plus** (139 → 174 au compte de `passart.mjs` ; un autre chantier
@@ -200,61 +200,9 @@ Deucalion, Hippolyte, Télémaque ; Pandore n'a que du CC BY-SA, refusé), douze
 les Harpies, Charybde, Scylla, Chiron, Talos, Argos, les Grées, le Phénix, les Érinyes), dix-sept objets, dix-huit lieux, les légendes
 vivantes ou sans photo libre (Dow et Bachelier : trop petites), et la plupart des événements (récents, ou sans image libre).
 
-## Les légendes du trading (9 novembre 2026)
+## Le trading et la culture illustrés (9 novembre 2026)
 
-Demande de l'utilisateur : « pour les cartes du Codex, il faut mettre des visuels pour les cartes trading et culture… fais-moi quelque
-chose d'incroyable ». **38 cartes de plus (7 → 45 sur 53)**. Une personne vivante n'a jamais sa photo : à sa place, **le lieu, l'objet
-ou l'époque de sa légende**, et une légende qui dit ce que montre l'image. Une nouvelle source, **la Library of Congress** (`source:
-"loc"`, `loc` = le numéro LCCN ; `loc()` de `pass-art.py` n'accepte que « No known restrictions on publication » lu sur la notice, ou la
-phrase « free to use and reuse » de la division des cartes ; l'image de service de 1 024 px, ou l'original TIFF avec `tif` pour un
-recadrage serré — une moitié de stéréographie), `court` « Library of Congress » ; les crédits de Mon profil la nomment.
-- **Le lieu** : la Banque d'Angleterre (Soros, 1901 ; Druckenmiller, 1897), le parquet du CBOT photographié par Stanley Kubrick pour
-  Look en 1949 (Dennis, Steidlmayer devant le tableau des cours, Donchian — l'année de son fonds), le CBOT en séance (Eckhardt, vers 1905 ;
-  Raschke, vers 1900), le CBOT Building (Sandor), la Bourse du coton de New York (Paul Tudor Jones, 1884), la Bourse de Paris en 1900
-  (Bachelier), Broad Street et Wall Street en 1892 (Dow), Omaha à vol d'oiseau, 1868 (Buffett), l'inauguration du siège de la Fed en
-  1937 (Greenspan), le parquet du NYSE vers 1980 (Schwager), le poste central des téléscripteurs du NYSE, 1922 (Fama), Osaka (Nison),
-  des lotissements vus du ciel de Carol M. Highsmith (Burry, Paulson).
-- **L'objet** : un téléscripteur de 1926 (Wyckoff), les ordinateurs d'IBM en 1969 (Seykota), un dé romain (Douglas), l'as de pique
-  (Thorp), une amphore panathénaïque — le prix d'une course (Williams), un panier d'œufs (Markowitz), un globe de 1828 (Templeton), le
-  Penseur de Rodin (Dalio), un masque de théâtre (Satoshi), Daikoku sur une balle de riz (Homma), un navire de la VOC de Hollar (de la
-  Vega), un tigre de Barye (Robertson), le cygne noir d'Allen & Ginter (Taleb), la tortue de Hokusai (les Turtles), « le Chat favori » de
-  Currier (Gill, « Roaring Kitty »), Europe et le taureau en porcelaine (Draghi, la figure des billets en euros), la médaille de Nelson,
-  vainqueur du Nil sur le Vanguard (Bogle), Magellan (Lynch, le fonds Magellan), le monde d'Ortelius (Rogers), l'Arithmétique de
-  Sadeler (Simons).
-- **Restent en médaille** (rien de libre qui les raconte sans tricher) : Munger, Wilder, Bollinger, Appel, Lane (des indicateurs),
-  Melamed (aucune image libre du CME), Black-Scholes-Merton (une formule), Kahneman (sa seule photo libre le montre avec un vivant).
-- Les photographies de foule (Kubrick, 1949) gardent des inconnus, jamais la personne de la carte. Commons refusait tout (429) ce jour-là :
-  tout vient du Met et de la Library of Congress.
-- **Le poids** : `index.html` +5,9 Ko (17 276 779 → 17 282 678 octets : le registre court, les crédits) ; `pass-art/` +3,0 Mo (76
-  fichiers webp, 3 056 598 octets) et `registre.json` +30 Ko.
-
-## Les grands événements des marchés (9 novembre 2026)
-
-Demande de l'utilisateur : « pour les cartes du Codex, il faut mettre des visuels pour les cartes trading et culture, il y en a qui ont
-seulement un symbole… fais-moi quelque chose d'incroyable » (trois chantiers en parallèle : les légendes, les événements, la culture).
-**78 cartes de plus** (15 → 93 sur 108), dans le même traitement, chacune légendée telle qu'elle est :
-- **Deux sources de plus dans `pass-art.py`** : `loc` (la notice `/pictures/item/<lccn>/?fo=json`, repli sur `/item/` ; seulement « No known
-  restrictions » ou le domaine public — « Rights status not evaluated », « Publication may be restricted » refusés ; une notice « pas
-  numérisée » est écartée ; l'image : la grande de 1 024 px, `loc_image`) et `nasa` (images-api.nasa.gov ; refusée si un partenaire est
-  nommé — ESA, JAXA, une agence —, comme une vue de l'Europe créditée à la JAXA). Commons (« Public domain » ou CC0) et le Met restent.
-- **Les anciens** : gravures, lithographies et photos du domaine public (le Merchants' Exchange de 1837, Wall Street et Broad Street de
-  Detroit Publishing, Underwood et Keystone, l'eau-forte de Pennell, les téléscripteurs de 1922, la Bonus Army de 1932, la banque fermée
-  de 1933, Steagall, la SEC en 1938, la façade de Rizzuto en 1952) ; **des pièces du Met** (le souverain de George III pour la livre qui
-  quitte l'or, le double aigle de Saint-Gaudens pour Nixon, le thaler de Marie-Thérèse pour l'argent, le ducat de Berne pour la BNS, un
-  billet gravé par Durand pour les futures sur devises) ; des photochromes (la Banque d'Angleterre, Westminster, le Kremlin, Zurich).
-- **Les récents** : les bâtiments (le Trésor, le Capitole, la Fed et sa salle du conseil — photos du Federal Reserve Board —, Fannie
-  Mae, le stade d'Enron, Lehman à Montgomery, le 70 Pine Street d'AIG, Amazon, Google, Apple — Carol M. Highsmith, qui a versé ses
-  photos dans le domaine public), le coronavirus du CDC, la carte du nickel de la CIA (1947), Koizumi Kishio (la Bourse de Kabutochō,
-  1937), la Bourse d'Amsterdam deux jours après le lundi noir (Anefo, CC0) ; **les villes la nuit vues de la Station spatiale**
-  (Chicago pour le CME, Tokyo, Shanghai, Bangkok, l'Europe ; la baie de San Francisco, les Bahamas) — un réglage `gamma` 0,75 à 0,8 les
-  éclaircit. **Jamais une personne vivante** : des foules anonymes et lointaines seulement ; Madoff (mort en 2021) par sa photo
-  d'identité judiciaire du département de la Justice.
-- **Restent en médaille** (aucune image libre ne raconte la carte sans logo ni personne vivante) : le Nasdaq en 1971 et le Nasdaq-100,
-  Microsoft, Facebook, le Flash Crash (le témoin du test), Knight Capital, le Volmageddon, GameStop, Archegos, Bear Stearns, MF Global,
-  LTCM (aucune photo libre de la Fed de New York), le premier bloc de Bitcoin et le Pizza Day, le carry trade du yen (la Banque du Japon
-  de la LoC n'est identifiée qu'avec un « ? »).
-- **L'outil** : les entrées s'écrivent à la fin de `pass-art-oeuvres.json` ; un recadrage 3:4 se pense en (centre, hauteur), changé en
-  `crop` d'après la taille de l'image.
+Les légendes du trading, les grands événements des marchés et la culture (mèmes, films, livres) : note `communaute-pass-art-2`.
 
 ## Le poids
 
@@ -262,7 +210,8 @@ seulement un symbole… fais-moi quelque chose d'incroyable » (trois chantiers 
 `pass-3d.js`). Le dépôt : `pass-art/` **4,9 Mo** (5 097 637 octets : 126 images webp et `registre.json`), hors d'`index.html`, chargées
 à l'écran seulement. Le 8 novembre 2026 (les cartes claires et dix cartes de plus) : `index.html` +1,8 Ko (le registre court) ;
 `pass-art/` 19,9 Mo (198 images en deux tailles et `registre.json`, les bannières refaites comprises). Les grands événements
-(9 novembre 2026) : 78 images, `pass-art/` +8,2 Mo ; `index.html` +12 Ko (le registre court). Les coffres 3D : note
+(9 novembre 2026) : 78 images, `pass-art/` +8,2 Mo ; `index.html` +12 Ko (le registre court). La culture (9 novembre
+2026) : `index.html` +9 Ko (le registre court, les crédits) ; `pass-art/` +5,9 Mo (128 fichiers, 176 Ko au plus). Les coffres 3D : note
 `communaute-pass-coffres`.
 
 ## Tests
