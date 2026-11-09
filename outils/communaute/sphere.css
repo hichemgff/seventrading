@@ -131,6 +131,13 @@
 #view-commu .cm-pf.sph-pf .cm-ig-av{grid-area:av;align-self:start;margin-top:-72px;border:5px solid var(--sph-carte);border-radius:50%;background:var(--sph-carte)}
 #view-commu .cm-pf.sph-pf .cm-ig-av .cm-ro.xl{width:136px;height:136px}
 #view-commu .cm-pf.sph-pf .cm-ig-av.story .cm-ro.xl{width:128px;height:128px}
+/* L'anneau autour de la photo (9 novembre 2026 : « pourquoi on ne voit pas l'anneau autour de ma photo de profil ») : la bordure
+   couleur carte qui détoure la photo peignait aussi le fond de .cm-ig-av — l'anneau gris d'une story disparaissait, et le cadre du
+   Pass, qui se tait dans l'anneau d'une story, avec lui. Ici, l'anneau de la story se voit (le gris, puis un filet couleur carte),
+   et la photo en vitrine garde toujours son cadre du Pass, story ou non. */
+#view-commu .cm-pf.sph-pf .cm-ig-av.story{background:#8E8E93}
+#view-commu .cm-pf.sph-pf .cm-ig-av.story::after{border-color:var(--sph-carte)}
+html.v2 #view-commu .cm-pf.sph-pf .cm-ig-av.story .ps-cad{border-width:clamp(1.5px,.28em,14px)!important}
 #view-commu .cm-pf.sph-pf .cm-ig-av .cm-ro.xl .cm-av{font-size:44px}
 #view-commu .cm-pf.sph-pf .cm-ig-l1 h2{grid-area:nom;align-self:end;padding-top:16px;font-size:30px;letter-spacing:-.03em}
 #view-commu .cm-pf.sph-pf .sph-sous{grid-area:sous;align-self:start;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;min-width:0;padding-top:8px}

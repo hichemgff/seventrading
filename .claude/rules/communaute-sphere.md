@@ -70,7 +70,9 @@ montant nouveau.** Pas encore montré à l'utilisateur.
   - **l'arrivée** (`cm-entre` de `fil.js`, une fois par profil) : la bannière se pose (un léger zoom qui revient), la photo monte
     sur elle, puis le nom, ce qui le suit, les nombres, la bio et les actions en cascade de 40 ms ;
   - **la photo chevauche la bannière** (la moitié de sa hauteur), cerclée de la couleur de la carte (`--sph-carte`), dans son cadre du
-    Pass (le cadre se tait dans l'anneau d'une story, choix du Pass) ;
+    Pass — **toujours, story ou non** (9 novembre 2026 : « pourquoi on ne voit pas l'anneau autour de ma photo de
+    profil » : la bordure couleur carte peignait le fond de `.cm-ig-av`, l'anneau gris de la story disparaissait, et le cadre, qui se
+    tait dans l'anneau d'une story, avec lui ; ici l'anneau de la story se voit et le cadre reste) ;
   - **sous le nom** (`.sph-sous`) : son titre du Pass (`psTitreDe`, sorti de la bio), « Là maintenant », ses insignes du Pass
     (`sphInsHTML` : `psEqDe(uid).in`, trois au plus, `psInsMiniHTML`) ;
   - la mise en page : à l'ordinateur, la photo, le nom et les actions sur une ligne, les trois nombres, la bio, les 4 semaines à
