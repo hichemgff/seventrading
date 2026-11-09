@@ -1100,7 +1100,13 @@
     if (!a) return '<span class="tvx-cbl">L’extension ouvrira son relevé toute seule dès que ce compte sera affiché dans Tradovate, sans position ouverte.</span>';
     var h = a.at ? new Date(a.at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '';
     if (a.etat === 'ok') return '<span class="tvx-cbl">Relevé ouvert tout seul dans Tradovate' + (h ? ' à ' + h : '') + ' : tes séances arrivent.</span>';
-    if (a.etat === 'bouton') return '<span class="tvx-cbl">L’extension ne trouve pas le bouton Rapports de Tradovate : ouvre-le une fois toi-même, elle retiendra le chemin.</span>';
+    if (a.etat === 'bouton') {
+      // 0.10.5 : les menus que l'extension a ouverts elle-même, et ce qu'elle y a vu (des intitulés de l'interface de Tradovate)
+      var M = a.menus && Array.isArray(a.menus.vus) ? a.menus : null, vu = '';
+      if (M && M.vus.length) vu = ' Menus ouverts : ' + M.vus.slice(0, 4).map(function (x) { return '« ' + String(x.m || '?').slice(0, 24) + ' »' + (x.l && x.l.length ? ' (' + x.l.slice(0, 6).map(function (y) { return String(y).slice(0, 32); }).join(', ') + ')' : ' (rien ne s’est ouvert)'); }).join(' · ') + '.';
+      else if (M) vu = ' Elle n’a trouvé aucun menu à ouvrir en haut de Tradovate.';
+      return '<span class="tvx-cbl">L’extension ne trouve pas le bouton Rapports de Tradovate' + (h ? ' (essai à ' + h + ')' : '') + '.' + esc(vu) + ' Ouvre tes rapports une fois toi-même : elle retiendra le chemin.</span>';
+    }
     if (a.etat === 'compte') return '<span class="tvx-cbl">Le relevé ouvert montrait un autre compte : affiche ce compte dans Tradovate (en haut, « Compte »).</span>';
     return '<span class="tvx-cbl">L’extension n’a pas pu lire ton relevé (' + esc(AUTO_ETAPES[a.etat] || a.etat || '?') + ') : ouvre-le une fois toi-même, comme ci-dessous.</span>';
   }
@@ -1129,7 +1135,8 @@
     if (!TVX.ext) return '';
     if (!r) return '<span class="tvx-flux">Aucun relevé vu par l’extension pour l’instant : ouvre Rapports dans Tradovate, Date « Cette année », puis Aller.</span>';
     var h = r.at ? new Date(r.at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '';
-    var forme = { page: 'lu à l’écran', html: 'page HTML', csv: 'CSV', json: 'JSON' + (r.cles && r.cles.length ? ' (' + r.cles.join(', ') + ')' : ''), erreur: 'refusé (' + r.statut + ')', autre: 'forme inconnue' }[r.forme] || r.forme;
+    var forme = { page: 'lu à l’écran', html: 'page HTML', csv: 'CSV', json: 'JSON' + (r.cles && r.cles.length ? ' (' + r.cles.join(', ') + ')' : ''), erreur: 'refusé (' + r.statut + ')', autre: 'forme inconnue',
+      vide: 'vu mais illisible : ' + (r.nom || '?') + (r.cles && r.cles.length ? ' (' + r.cles.join(', ') + ')' : '') }[r.forme] || r.forme;
     return '<span class="tvx-flux">Dernier relevé vu par l’extension' + (h ? ' à ' + h : '') + ' : ' + esc(String(r.hote || '')) + ' · ' + esc(forme) + (r.compte ? ' · compte ' + esc(String(r.compte)) : '')
       + ' · ' + (r.n ? r.n + ' trade' + (r.n > 1 ? 's' : '') + ' lu' + (r.n > 1 ? 's' : '') : 'aucun trade lu') + '.</span>';
   }

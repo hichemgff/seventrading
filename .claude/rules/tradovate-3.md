@@ -17,7 +17,7 @@ paths:
 ---
 # La synchro Tradovate et ce qu'elle nourrit (partie 3 sur 3)
 
-Suite des parties 1 et 2 (mêmes chemins). La partie 2 décrit la 0.10 et la 0.10.1 ; ici, la 0.10.2.
+Suite des parties 1 et 2 (mêmes chemins). La partie 2 décrit la 0.10 et la 0.10.1 ; ici, de la 0.10.2 à la 0.10.5.
 
 ### Les relevés relus, gardés à plusieurs, et le tarif réel des frais (0.10.2, 9 novembre 2026)
 
@@ -109,3 +109,40 @@ bouton Rapports » (la fenêtre, et son « Aller », dans un cadre : `fenetre()`
   chemin appris quand le cadre paraît, « Cette année » et Aller dans le cadre → vendredi dans Minotor, Mon profil dit ce que
   l'extension a vu ; puis seule : le menu, Rapports, « Cette année » et Aller dans le cadre, la fenêtre refermée, le trade du jeudi
   ajouté). Les clics souris de Playwright n'atteignent pas ce cadre positionné : le geste du trader y est simulé par des clics de la page.
+
+### L'extension va chercher les autres jours elle-même : les menus ouverts, les relevés en grille (0.10.5, 9 novembre 2026)
+
+L'utilisateur, après la 0.10.4 : « toujours pas les autres jours » ; « le souci, c'est que l'extension doit aller d'elle-même regarder
+les autres jours ». Deux causes vues dans le code (le vrai DOM de Tradovate n'a toujours pas été vu) :
+- **Un échec « bouton » bloquait la journée** : l'extension attendait 24 h avant de réessayer, et une nouvelle version n'effaçait pas
+  l'échec noté par la précédente — une 0.10.4 installée après l'échec de la 0.10.3 n'a peut-être rien retenté. Désormais
+  `autoHisto[clé].v` = la version qui a essayé : **une nouvelle version réessaie tout de suite** (sauf un `ok`), et un échec
+  « bouton » se retente au bout de 3 h.
+- **« Rapports » caché dans un menu** : l'extension attendait que le trader lui montre le chemin. **`explorerMenus`** (`releve.js`) :
+  quand ni le bouton nommé ni le chemin retenu ne mènent aux rapports, elle **ouvre elle-même les déclencheurs de menu** de la barre
+  du haut (au-dessus de 90 px) ou du rail de gauche (moins de 70 px) — un élément `aria-haspopup` ou `aria-expanded`, des classes
+  `menu`, `burger`, `bars`, `toggle`, `dropdown`, `more`, `kebab`, `ellipsis`, `options`, ou un texte ☰ ≡ ⋮ ⋯ « Menu » ; dix au
+  plus —, **jamais** un bouton d'ordre (`sur`), une déconnexion ni un effacement (`DANGER` : déconnexion, logout, quitter, supprimer,
+  reset, liquider…), ni un lien qui quitte la page (`href` http, `/`, `target=_blank`) ; elle les presse (la suite des événements de
+  souris, `presser` : un menu qui s'ouvre à l'appui aussi, une icône SVG aussi), regarde 700 ms si « Rapports » paraît, et **referme**
+  celui qui ne l'a pas (un second appui, seulement s'il a ouvert quelque chose). Trouvé : le chemin est retenu (`cheminRapports` avec
+  `auto: 1`, le menu puis Rapports) et rejoué la fois suivante. Pas trouvé : `autoHisto[clé].menus = {n, vus: [{m: le menu, l: ses
+  intitulés}]}` (six menus, dix intitulés de 32 caractères au plus — des libellés de l'interface, jamais un montant).
+- `boutonRapports` : un élément **caché** qui porte le nom dans un attribut (une bulle) ne masque plus la recherche par le texte visible ;
+  « Rapport », « Report », « Account Report » au singulier aussi.
+- **Mon profil** (`autoLigne`) : « L'extension ne trouve pas le bouton Rapports de Tradovate (essai à 13:46). Menus ouverts : « ⋮ »
+  (Réglages, Aide, Thème). Ouvre tes rapports une fois toi-même : elle retiendra le chemin. » — **la ligne à demander à
+  l'utilisateur** si la 0.10.5 échoue encore (avec « Dernier relevé vu par l'extension… »).
+- **`rapport.js` lit aussi un relevé dessiné en grille** (`lignesGrille` : des `div`, pas un `<table>` — la feuille « BUY PRICE », la
+  rangée qui porte aussi SYMBOL et SELL PRICE, ses rangées sœurs du même nombre de cellules, et ALL TRADES en paires libellé / valeur),
+  le relit toutes les 2 s dans un cadre (en plus des changements de la page), et le dit quand une page a l'air d'un relevé sans rien de
+  lisible (`direVide` : `reldiag` forme `vide`, le nombre de tableaux, de lignes, de cadres, de toiles — « vu mais illisible » dans Mon
+  profil). Le texte cherché est celui qu'on voit (`texteVu`, sans les scripts : un script de la page qui contient « BUY PRICE » ne
+  passe plus pour un relevé affiché). Permissions d'hôte : `*.tradovate.com`, `*.ninjatrader.com` en plus. Extension **0.10.5**.
+- **Piège des tests** : `attendre(fn)` s'arrête dès que `fn` rend une valeur vraie — un tableau vide `[]` l'est ; rendre `null` tant
+  que la liste est vide (le scénario de la grille semblait échouer côté extension : il lisait Minotor une seconde après « Aller »).
+- Tests : `tvxe2e.mjs` (82 : un relevé en grille dans un cadre, lu → le trade du 3 novembre ; une barre avec « Se déconnecter »
+  — jamais touché —, un menu ⋮ sans Rapports — ouvert puis refermé — et un menu ≡ qui porte « Rapports du compte » : l'extension le
+  trouve seule, relève dans le cadre, referme, retient le chemin ; sans menu qui porte Rapports : « bouton », les menus vus, et Mon
+  profil qui les dit), `tvxsw.mjs` (89), `tvxparse.mjs` (75), `tvsync.mjs`.
+

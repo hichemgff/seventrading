@@ -20,7 +20,12 @@
   if (window.__tvxReleve) return;
   window.__tvxReleve = true;
 
-  var OUVRIR = /^(rapports|reports|rapports du compte|account reports)$/i;
+  var OUVRIR = /^(rapports?|reports?|rapports? du compte|account reports?)$/i;
+  // 0.10.5 : ce qu'on n'ouvre jamais en cherchant les menus (une déconnexion, un effacement) ; ce qui a l'air d'un déclencheur de menu
+  var DANGER = /d[ée]connex|logout|log ?out|sign ?out|se d[ée]connecter|quitter|supprim|delete|effacer|r[ée]initialis|reset|liquid/i;
+  var MENU = /menu|burger|\bbars?\b|toggle|dropdown|kebab|ellipsis|\bmore\b|overflow|options/i;
+  var VER = (function () { try { return chrome.runtime.getManifest().version; } catch (e) { return ''; } })();
+  var explore = null;                 // ce que la dernière recherche des menus a vu (pour Mon profil)
   var INTERDIT = /march[ée]|market|achat|acheter|vente|vendre|\bbuy\b|\bsell\b|limit|stop|flatten|aplatir|reverse|inverser|annuler|cancel|\bjoin\b|\bbid\b|\bask\b|ordre|order|position/i;
   var CETTE_ANNEE = /^(cette ann[ée]e|this year)$/i;
   var enCours = false, abandon = '', dernierGeste = 0, recu = false, disque = {}, rapportVuA = 0;
@@ -28,7 +33,9 @@
   try {
     chrome.storage.onChanged.addListener(function (ch, zone) {
       if (zone !== 'local') return;
-      if (ch.histo || ch.relDiag) recu = true;           // un relevé reçu, ou lu à l'écran (même identique au précédent)
+      // un relevé reçu, ou lu à l'écran (même identique au précédent) — jamais une trace sans trade lu
+      if (ch.histo) recu = true;
+      if (ch.relDiag && Array.isArray(ch.relDiag.newValue)) { var dr = ch.relDiag.newValue[ch.relDiag.newValue.length - 1]; if (dr && dr.n > 0) recu = true; }
       if (ch.rapportVu && ch.rapportVu.newValue) rapportVuA = Number(ch.rapportVu.newValue.at) || Date.now();
     });
   } catch (e) {}
@@ -154,7 +161,7 @@
   function boutonRapports() {
     var c = [];
     document.querySelectorAll('[title],[aria-label],[data-original-title],[data-tooltip],[data-tip],[data-title]').forEach(function (el) {
-      if (OUVRIR.test(libelle(el))) c.push(el);
+      if (OUVRIR.test(libelle(el)) && sur(el)) c.push(el);          // 0.10.5 : un élément caché qui porte le nom ne masque plus le texte visible
     });
     if (!c.length) document.querySelectorAll('button, a, li, [role=button], [role=menuitem], [role=tab], span, div').forEach(function (el) {
       if (el.children.length > 2 || !OUVRIR.test(txt(el))) return;
@@ -227,8 +234,14 @@
   // Ouvrir la fenêtre des rapports : le bouton par son nom, sinon les étapes retenues (une étape de menu n'est cliquée que si la
   // suivante n'est pas déjà là : elle sert à la montrer).
   async function ouvrirRapports() {
+    explore = null;
     var b = boutonRapports();
     if (b) { b.click(); return true; }
+    if (await parChemin()) return true;
+    if (abandon) return false;
+    return await explorerMenus();
+  }
+  async function parChemin() {
     var C = disque.cheminRapports; if (!C) return false;
     var E = C.v === 2 && Array.isArray(C.etapes) ? C.etapes : [C];
     for (var i = 0; i < E.length; i++) {
@@ -241,13 +254,77 @@
     return true;
   }
 
+  /* ── 0.10.5 : « Rapports » caché dans un menu — l'extension ouvre elle-même les menus de Tradovate (9 novembre 2026 : « le
+     souci, c'est que l'extension doit aller d'elle-même regarder les autres jours »). Seulement les déclencheurs de menu de la
+     barre du haut ou du rail de gauche (un menu ☰, ⋮, une liste déroulante, un élément aria-haspopup / aria-expanded), jamais un
+     bouton d'ordre (sur), une déconnexion (DANGER) ni un lien qui quitte la page ; chaque menu ouvert est refermé (un second clic
+     sur son déclencheur). Dès que « Rapports » paraît, le chemin est retenu (le menu, puis Rapports) : la fois suivante, il est
+     rejoué directement. Sinon, ce qui a été vu (les menus et leurs intitulés, jamais un montant : des libellés de l'interface)
+     part dans autoHisto pour Mon profil — c'est ce qu'il faut pour corriger. ── */
+  function classes(el) { var c = el && el.className; return String(c && typeof c === 'object' ? c.baseVal || '' : c || ''); }
+  function declencheurs() {
+    var vus = new Set(), out = [];
+    var els = document.querySelectorAll('button, [role=button], [aria-haspopup], [aria-expanded], a, span, div, i, svg');
+    for (var i = 0; i < els.length && out.length < 10; i++) {
+      var el = els[i], r;
+      try { r = el.getBoundingClientRect(); } catch (e) { continue; }
+      if (!(r.width > 0 && r.height > 0) || r.width > 320 || r.height > 90) continue;
+      if (!((r.top < 90 && r.bottom < 130) || (r.left < 70 && r.width < 90))) continue;     // la barre du haut, le rail de gauche
+      var b = el.closest('button, [role=button], [aria-haspopup], [aria-expanded], a') || el;
+      if (vus.has(b)) continue; vus.add(b);
+      if (b.tagName === 'A' && (/^(https?:|\/|mailto:)/i.test(b.getAttribute('href') || '') || b.getAttribute('target') === '_blank')) continue;
+      var t = txt(b);
+      if (t.length > 40 || DANGER.test(t + ' ' + libelle(b)) || !sur(b)) continue;
+      var sig = (b.hasAttribute('aria-haspopup') ? 'menu ' : '') + (b.hasAttribute('aria-expanded') ? 'toggle ' : '') + classes(b) + ' ' + libelle(b) + ' '
+        + [].slice.call(b.querySelectorAll('*')).slice(0, 6).map(classes).join(' ');
+      if (MENU.test(sig) || /^(☰|≡|⋮|⋯|…|\.\.\.|menu)$/i.test(t)) out.push(b);
+    }
+    return out;
+  }
+  // les intitulés visibles de la page (des feuilles courtes) : ce qu'un menu ouvert ajoute
+  function etiquettes() {
+    var out = new Set(), els = document.querySelectorAll('body *');
+    for (var i = 0; i < els.length; i++) {
+      var e = els[i]; if (e.children.length) continue;
+      var t = txt(e); if (t.length < 2 || t.length > 32 || out.has(t) || !visible(e)) continue;
+      out.add(t);
+    }
+    return out;
+  }
+  function nouveaux(avant) { var n = []; etiquettes().forEach(function (t) { if (!avant.has(t)) n.push(t); }); return n; }
+  async function explorerMenus() {
+    var D = declencheurs(), vus = [];
+    for (var i = 0; i < D.length && !abandon; i++) {
+      var d = D[i]; if (!document.contains(d) || !visible(d)) continue;
+      var avant = etiquettes(), desc = decrire(d);
+      presser(d); await pause(700);
+      if (abandon) break;
+      var b = boutonRapports();
+      if (b) {
+        var db = decrire(b);
+        if (desc && db) {
+          disque.cheminRapports = { v: 2, at: Date.now(), etapes: [desc, db], auto: 1 };
+          try { chrome.storage.local.set({ cheminRapports: disque.cheminRapports }); } catch (e) {}
+        }
+        b.click();
+        return true;
+      }
+      var neuf = nouveaux(avant);
+      vus.push({ m: String(libelle(d) || txt(d) || classes(d).split(/\s+/)[0] || d.tagName.toLowerCase()).slice(0, 24), l: neuf.slice(0, 10).map(function (x) { return x.slice(0, 32); }) });
+      if (neuf.length && document.contains(d) && visible(d)) { presser(d); await pause(300); }       // le refermer
+    }
+    explore = { n: D.length, vus: vus.slice(0, 6) };
+    return false;
+  }
+
   /* ── Une tentative, pour le compte affiché ── */
   function noter(cle, etat) {
     try {
       chrome.storage.local.get(['autoHisto'], function (o) {
         void chrome.runtime.lastError;
         var A = (o && o.autoHisto) || {}, p = A[cle] || {};
-        A[cle] = { at: Date.now(), etat: etat, n: (p.n || 0) + 1 };
+        A[cle] = { at: Date.now(), etat: etat, n: (p.n || 0) + 1, v: VER };
+        if (etat === 'bouton' && explore) A[cle].menus = explore;
         disque.autoHisto = A;
         chrome.storage.local.set({ autoHisto: A });
       });
@@ -318,9 +395,10 @@
     return R.map(function (cle) { var c = C[cle]; return c ? { cle: cle, nom: String(c.nom || c.id) } : null; }).filter(function (c) {
       if (!c) return false;
       var a = A[c.cle]; if (!a) return true;
+      if (VER && a.v !== VER && a.etat !== 'ok') return true;                          // 0.10.5 : une nouvelle version réessaie tout de suite
       var ch = disque.cheminRapports;
       if (a.etat === 'bouton' && ch && (ch.at || 0) > (a.at || 0)) return true;      // un chemin appris depuis l'échec : on réessaie
-      var att = a.etat === 'geste' || a.etat === 'deja' ? 5 * 60e3 : (a.etat === 'bouton' && !ch ? 24 * 3600e3 : 6 * 3600e3);
+      var att = a.etat === 'geste' || a.etat === 'deja' ? 5 * 60e3 : (a.etat === 'bouton' ? 3 * 3600e3 : 6 * 3600e3);
       return m - (a.at || 0) > att;
     });
   }
