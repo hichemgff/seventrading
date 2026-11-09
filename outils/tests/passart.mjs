@@ -142,12 +142,18 @@ ok(/Cinzel/.test(R.f||''),'le nom des cartes dans la police gravée');
 ok(/grayscale/.test(R.non),'une carte pas encore à toi : son œuvre dans l’ombre');
 im=await charger('#ps .pcd-gr');ok(im.n===im.ok,'les œuvres de l’album se chargent ('+im.ok+'/'+im.n+')');
 await p.evaluate(()=>document.querySelector('#ps .pcd-gr').scrollIntoView({block:'start'}));await p.waitForTimeout(500);await shot('album');await controle('l’album');
-// une carte sans œuvre : sa médaille guillochée (jamais une image inventée)
+// une carte sans œuvre : sa médaille guillochée (jamais une image inventée). Depuis le 9 novembre 2026, toutes les cartes du
+// trading ont leur œuvre (le Flash Crash : un éclair de la NASA) : le contrôle retire le temps du rendu l'œuvre du Flash Crash du
+// registre court, comme une carte qui n'en aurait pas, puis la remet et vérifie qu'elle revient
+const flashArt=await p.evaluate(()=>{const e=PSA_R.flashcrash;window.__psaFlash=e;delete PSA_R.flashcrash;return !!e});
 await p.evaluate(()=>pcdChoisir('f','evt'));await p.waitForTimeout(800);
 R=await p.evaluate(()=>{const c=document.getElementById('pcd-c-flashcrash'), cp=c&&c.querySelector('.psa-cp'), j=document.getElementById('pcd-c-jeudinoir');
   return {cp:!!cp,an:cp&&(cp.querySelector('.psa-cp-a')||{}).textContent,img:!!(c&&c.querySelector('img')),j:!!(j&&j.querySelector('img.psa-i'))===!!PSA_R.jeudinoir}});
-ok(R.cp&&R.an==='2010'&&!R.img,'le Flash Crash (sans image libre qui le raconte) : la médaille guillochée et son année, jamais une image inventée');
+ok(R.cp&&R.an==='2010'&&!R.img,'une carte sans œuvre au registre (le Flash Crash, son œuvre retirée le temps du contrôle) : la médaille guillochée et son année, jamais une image inventée');
 ok(R.j,'le Jeudi noir : sa photographie d’archives du domaine public, s’il en a une au registre');
+await p.evaluate(()=>{if(window.__psaFlash)PSA_R.flashcrash=window.__psaFlash;delete window.__psaFlash;pcdChoisir('f','oly');pcdChoisir('f','evt')});await p.waitForTimeout(800);
+R=await p.evaluate(()=>{const c=document.getElementById('pcd-c-flashcrash');return {img:!!(c&&c.querySelector('img.psa-i')),cp:!!(c&&c.querySelector('.psa-cp'))}});
+ok(flashArt&&R.img&&!R.cp,'le Flash Crash retrouve son œuvre (l’éclair de la NASA) dès qu’elle revient au registre');
 await p.evaluate(()=>document.querySelector('#ps .pcd-gr').scrollIntoView({block:'start'}));await p.waitForTimeout(300);await shot('evenements');
 // la fiche de Zeus : la carte en grand, la ligne de l'œuvre
 await p.evaluate(()=>pcdChoisir('f','oly'));await p.waitForTimeout(600);
