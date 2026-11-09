@@ -23,11 +23,11 @@
  * l'onglet Tradovate lui-même, sur sa connexion déjà ouverte). */
 'use strict';
 
-var CLES = ['file', 'envoye', 'comptes', 'envoyer', 'uid', 'rp', 'origine', 'maj', 'histo', 'histoAck', 'pos', 'cbl', 'cblAck', 'releves'];
+var CLES = ['file', 'envoye', 'comptes', 'envoyer', 'uid', 'rp', 'origine', 'maj', 'histo', 'histoAck', 'pos', 'cbl', 'cblAck', 'releves', 'relDiag'];
 var JOURS = 10;                             // au-delà, le relevé CSV prend le relais
 // histo    : {env|compte : {csv, at, emp}}, le relevé « Performance » capté (tout l'historique) ;
 // histoAck : {env|compte : emp}, le relevé déjà importé par Minotor.
-var S = { file: {}, envoye: {}, comptes: {}, envoyer: [], uid: '', rp: {}, origine: '', maj: 0, histo: {}, histoAck: {}, pos: {}, cbl: {}, cblAck: {}, releves: [] };
+var S = { file: {}, envoye: {}, comptes: {}, envoyer: [], uid: '', rp: {}, origine: '', maj: 0, histo: {}, histoAck: {}, pos: {}, cbl: {}, cblAck: {}, releves: [], relDiag: [] };
 var sante = {};                             // env → {derniere}
 var pret = charger();
 
@@ -40,7 +40,7 @@ function charger() {
         S.file = o.file || {}; S.envoye = o.envoye || {}; S.comptes = o.comptes || {};
         S.envoyer = Array.isArray(o.envoyer) ? o.envoyer : []; S.uid = o.uid || '';
         S.rp = o.rp || {}; S.origine = o.origine || ''; S.maj = o.maj || 0;
-        S.histo = o.histo || {}; S.histoAck = o.histoAck || {}; S.pos = o.pos || {};
+        S.histo = o.histo || {}; S.histoAck = o.histoAck || {}; S.pos = o.pos || {}; S.relDiag = Array.isArray(o.relDiag) ? o.relDiag : [];
         S.cbl = o.cbl || {}; S.cblAck = o.cblAck || {}; S.releves = Array.isArray(o.releves) ? o.releves : [];
         un();
       });
@@ -185,9 +185,16 @@ function elaguerHisto() {
 }
 // Le trader a ouvert son relevé Performance : on le garde avec les précédents de ce compte.
 function recevoirHisto(m) {
-  var env = m.env; if (env !== 'demo' && env !== 'live') return;
-  var compte = String(m.compte || ''), csv = String(m.csv || '');
+  var env = m.env, compte = String(m.compte || ''), csv = String(m.csv || '');
   if (!csv) return;
+  // 0.10.4 : un relevé lu à l'écran (rapport.js) ne dit pas toujours son serveur ni son compte : le seul compte relié qui
+  // convient (de cet environnement, de ce nom) le prend.
+  if ((env !== 'demo' && env !== 'live') || !compte) {
+    var lies = S.envoyer.filter(function (c) { return (env !== 'demo' && env !== 'live') || c.indexOf(env + '|') === 0; })
+      .filter(function (c) { return !compte || memeCompte(S.comptes[c] || {}, compte); });
+    if (lies.length === 1) { var cc = S.comptes[lies[0]] || {}; env = cc.env || lies[0].split('|')[0]; compte = compte || String(cc.nom || cc.id || ''); }
+  }
+  if (env !== 'demo' && env !== 'live') return;
   var emp = csv.length + ':' + csv.slice(0, 80) + ':' + csv.slice(-80) + ':' + JSON.stringify(m.res || null);   // deux périodes (ou un relevé avec ses frais) ne se confondent pas
   var key = env + '|' + compte, l = listeHisto(key);
   sante[env] = Object.assign({}, sante[env] || {}, { derniere: Date.now() });
@@ -283,8 +290,10 @@ chrome.runtime.onMessage.addListener(function (msg, sender, repondre) {
     if (!msg || !msg.k) { repondre({}); return; }
     if (msg.k === 'tv') { recevoir(msg); repondre({ ok: 1 }); return; }
     if (msg.k === 'histo') { recevoirHisto(msg); repondre({ ok: 1 }); return; }
+    // 0.10.4 : les réponses de rapport vues par le crochet (leur forme), les cinq dernières
+    if (msg.k === 'reldiag') { if (msg.d && typeof msg.d === 'object') { S.relDiag = S.relDiag.concat([msg.d]).slice(-5); S.maj = Date.now(); sauver(['relDiag', 'maj']); } repondre({ ok: 1 }); return; }
     if (msg.k === 'cbl') { recevoirCbl(msg); repondre({ ok: 1 }); return; }
-    if (msg.k === 'pull') { avecAuto({ comptes: S.comptes, lots: lotsEnAttente(), histo: histoEnAttente(), cbl: cblEnAttente(), soldes: soldesLies(), positions: positionsLiees(), flux: sante }, repondre); return; }
+    if (msg.k === 'pull') { avecAuto({ comptes: S.comptes, lots: lotsEnAttente(), histo: histoEnAttente(), cbl: cblEnAttente(), soldes: soldesLies(), positions: positionsLiees(), flux: sante, reldiag: S.relDiag }, repondre); return; }
     if (msg.k === 'ready') {
       S.uid = String(msg.uid || '');
       S.envoyer = Array.isArray(msg.envoyer) ? msg.envoyer.slice() : [];
@@ -294,7 +303,7 @@ chrome.runtime.onMessage.addListener(function (msg, sender, repondre) {
       try { o = (sender && (sender.origin || (sender.url && new URL(sender.url).origin))) || ''; } catch (e) {}
       if (/^https:\/\//.test(o)) S.origine = o;
       sauver(oublierCbl() ? ['uid', 'envoyer', 'origine', 'releves', 'cbl', 'cblAck'] : ['uid', 'envoyer', 'origine', 'releves']);
-      avecAuto({ comptes: S.comptes, lots: lotsEnAttente(), histo: histoEnAttente(), cbl: cblEnAttente(), soldes: soldesLies(), positions: positionsLiees(), flux: sante }, repondre);
+      avecAuto({ comptes: S.comptes, lots: lotsEnAttente(), histo: histoEnAttente(), cbl: cblEnAttente(), soldes: soldesLies(), positions: positionsLiees(), flux: sante, reldiag: S.relDiag }, repondre);
       return;
     }
     if (msg.k === 'ack') { accuser(msg.lotId, msg.ids); repondre({ ok: 1 }); return; }

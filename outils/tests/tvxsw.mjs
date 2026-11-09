@@ -352,6 +352,23 @@ async function run() {
     t('six relevés au plus par compte', [].concat(local.histo[K]).length === 6);
   }
 
+  // 0.10.4 : un relevé lu à l'écran (rapport.js) sans serveur ni compte : le seul compte relié le prend ; la forme des relevés vus
+  // (reldiag) est gardée (cinq) et livrée à Minotor.
+  {
+    await sw({ k: 'ready', uid: 'u1', envoyer: ['demo|88'] });
+    horloge += 1000;
+    await sw({ k: 'histo', env: '', compte: '', csv: 'symbol,qty\necran-sans-compte', vue: 1 });
+    const L = (await sw({ k: 'pull' })).histo.filter(h => h.csv === 'symbol,qty\necran-sans-compte');
+    t('un relevé lu à l’écran sans serveur ni compte : le seul compte relié le prend (' + (L[0] && L[0].cle) + ')', L.length === 1 && L[0].env === 'demo' && L[0].compte === 'APEX-123456-07');
+    await sw({ k: 'ready', uid: 'u1', envoyer: ['demo|88', 'demo|90'] }); local.comptes['demo|90'] = { env: 'demo', id: 90, nom: 'APEX-90', cle: 'demo|90' };
+    horloge += 1000;
+    await sw({ k: 'histo', env: '', compte: '', csv: 'symbol,qty\ndeux-comptes', vue: 1 });
+    t('… deux comptes reliés : il attend (on ne devine pas)', !(await sw({ k: 'pull' })).histo.some(h => h.csv === 'symbol,qty\ndeux-comptes'));
+    for (let i = 0; i < 7; i++) await sw({ k: 'reldiag', d: { at: i, hote: 'rpt-live.tradovateapi.com', forme: 'page', n: i } });
+    const p = await sw({ k: 'pull' });
+    t('la forme des relevés vus est gardée (cinq) et livrée à Minotor', Array.isArray(p.reldiag) && p.reldiag.length === 5 && p.reldiag[4].n === 6);
+  }
+
   console.log((ko ? '\n✗' : '\n✓') + ' sw.js : ' + ok + ' passent, ' + ko + ' échouent');
   process.exit(ko ? 1 : 0);
 }

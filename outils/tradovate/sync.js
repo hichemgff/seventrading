@@ -225,6 +225,8 @@
     if (d.type === 'auto') { TVX.auto = d.auto && typeof d.auto === 'object' ? d.auto : {}; rafraichirPanneau(); return; }
     // 0.10 : ce que l'onglet Tradovate a lu du jour (exécutions, paires, trades, ce qui manque), pour Mon profil.
     if (d.type === 'flux') { TVX.flux = d.flux && typeof d.flux === 'object' ? d.flux : {}; rafraichirPanneau(); return; }
+    // 0.10.4 : les relevés que l'extension a vus (leur forme, combien de trades lus), pour Mon profil
+    if (d.type === 'reldiag') { TVX.reldiag = Array.isArray(d.liste) ? d.liste.slice(-5) : []; rafraichirPanneau(); return; }
     if (d.type === 'histo') {
       // Le relevé « Performance » capté : tout l'historique du compte, dans la même file.
       TVX.file = (TVX.file || Promise.resolve()).then(function () { return appliquerHisto(d); })
@@ -1008,7 +1010,7 @@
     var h = '<div class="pf-pref tvx-pref" id="tvx-pref"><div style="flex:1">'
       + '<b>Synchro Tradovate</b>'
       + '<span>Tes trades arrivent tout seuls dans Minotor pendant que tu trades, via l’extension de navigateur. En lecture seule : jamais ton mot de passe.</span>'
-      + '<div class="tvx-etat">' + etat + '</div>' + (TVX.ext && actif ? fluxLigne() : '');
+      + '<div class="tvx-etat">' + etat + '</div>' + (TVX.ext && actif ? fluxLigne() + relDiagLigne() : '');
 
     if (!TVX.ext) {
       h += '<div class="tvx-aide">Installe l’extension « Minotor pour Tradovate » dans ce navigateur (Chrome, Edge, Brave ou Arc), ouvre <b>trader.tradovate.com</b>, puis reviens ici.</div>';
@@ -1090,7 +1092,7 @@
     return '';
   }
   // Le relevé que l'extension ouvre seule (releve.js, 0.9) : où elle en est pour ce compte.
-  var AUTO_ETAPES = { fenetre: 'la fenêtre des rapports', date: 'la période', aller: 'le bouton Aller', reponse: 'la réponse du relevé', perf: 'l’onglet Performance' };
+  var AUTO_ETAPES = { fenetre: 'la fenêtre des rapports', date: 'la période', aller: 'le bouton Aller', reponse: 'la réponse du relevé', perf: 'l’onglet Performance', cadre: 'le relevé affiché dans sa fenêtre', erreur: 'une erreur' };
   function autoLigne(x) {
     if (x.histo && !x.hsr) return '';
     var a = TVX.auto && TVX.auto[x.env + '|' + x.id];
@@ -1120,6 +1122,16 @@
       L.push('<span class="tvx-flux">' + esc(t) + (m.length ? ' · <em class="tvx-ecart">' + esc(m.join(' · ')) + '</em>' : '') + '.</span>');
     });
     return L.join('');
+  }
+  // Ce que l'extension a vu des relevés (0.10.4) : le dernier, sa forme et ce qu'elle en a lu — ce qu'il faut pour corriger.
+  function relDiagLigne() {
+    var L = TVX.reldiag || [], r = L[L.length - 1];
+    if (!TVX.ext) return '';
+    if (!r) return '<span class="tvx-flux">Aucun relevé vu par l’extension pour l’instant : ouvre Rapports dans Tradovate, Date « Cette année », puis Aller.</span>';
+    var h = r.at ? new Date(r.at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '';
+    var forme = { page: 'lu à l’écran', html: 'page HTML', csv: 'CSV', json: 'JSON' + (r.cles && r.cles.length ? ' (' + r.cles.join(', ') + ')' : ''), erreur: 'refusé (' + r.statut + ')', autre: 'forme inconnue' }[r.forme] || r.forme;
+    return '<span class="tvx-flux">Dernier relevé vu par l’extension' + (h ? ' à ' + h : '') + ' : ' + esc(String(r.hote || '')) + ' · ' + esc(forme) + (r.compte ? ' · compte ' + esc(String(r.compte)) : '')
+      + ' · ' + (r.n ? r.n + ' trade' + (r.n > 1 ? 's' : '') + ' lu' + (r.n > 1 ? 's' : '') : 'aucun trade lu') + '.</span>';
   }
   // Les frais réels du jour, lus dans Tradovate (0.10.3).
   function fraisLigne(n, d) {

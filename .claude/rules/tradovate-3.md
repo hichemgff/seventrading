@@ -74,3 +74,38 @@ Rapports de Tradovate ».
   Tradovate, le tarif appris, le panneau ; un trade de plus : les frais suivent ; aucune bulle « Écart »), `tvxe2e.mjs` (« Rapports »
   dans un menu ☰ qui se referme : le chemin retenu en deux étapes, puis rejoué seul — menu, Rapports, « Cette année », Aller, la
   fenêtre refermée ; sous charge, « rouvrir la même vue ne double rien » a échoué une fois — passe seul).
+
+### Le relevé lu là où il s'affiche : dans son cadre (0.10.4, 9 novembre 2026)
+
+L'utilisateur : « pour la session actuelle le P&L est bon, parfait ; mais ça ne récupère pas les autres jours ». Le panneau ne
+montrait **jamais** « Dernier relevé lu » : aucun relevé n'était jamais arrivé à Minotor — même ouvert à la main, même après la
+redemande de ceux que l'extension garde. Cause retenue (le vrai DOM n'a pas été vu) : **le relevé s'affiche dans un cadre** (une
+page du serveur de rapports, ses tableaux et ses graphiques « move mouse over diagrams »), que l'extension ne regardait pas — ses
+scripts n'allaient que dans la page principale de `trader.tradovate.com` (`all_frames: false`) ; d'où aussi « ne trouve pas le
+bouton Rapports » (la fenêtre, et son « Aller », dans un cadre : `fenetre()` ne la voyait jamais, le chemin n'était jamais appris).
+- **`rapport.js`** (nouveau, monde isolé, `parse.js` avant lui, **dans tous les cadres** de `trader.tradovate.com`,
+  `web-trader.ninjatrader.com` et **`*.tradovateapi.com`** — permission d'hôte ajoutée) : lit **le relevé à l'écran** (un tableau
+  dont un en-tête dit « BUY PRICE » → `tableauPerf`, `resumePerf`), à chaque changement de la page (1,5 s au plus), le compte par
+  l'adresse du cadre (`account=…`) ou un texte « LIVE •2171512 », et le confie au worker (`histo`, `vue: 1`, `res`) avec sa trace
+  (`reldiag`, forme « page »). Dans un cadre, une fenêtre qui porte « Aller » le signale (`rapportVu`) ; sur l'ordre de `releve.js`
+  (`relever`), il choisit « Cette année » (une vraie liste, ou **une liste maison** : l'élément qui montre la période, puis l'option)
+  et clique Aller (`releverFait`).
+- **`releve.js`** : une fenêtre vue dans un cadre (`rapportVu`) vaut une fenêtre ouverte — pour apprendre le chemin du clic, et pour
+  l'ouverture automatique : `relever`, puis l'attente du relevé (le worker l'a reçu, `histo`, ou un cadre l'a lu, `relDiag`), puis la
+  croix de la fenêtre qui porte le cadre ; état « cadre » si rien n'est venu. Dans la page principale aussi, une liste « Date »
+  maison (`listeMaison`).
+- **`hook.js` / `bridge.js` dans tous les cadres** (`all_frames`, `match_about_blank` ; une origine « null » se parle en `*`) ; la
+  requête de rapport reconnue plus largement (`requestreport` ou `/reports/`, tout serveur ; l'environnement par le nom du serveur,
+  sinon celui de la page ; le nom de rapport et le compte lus sous plusieurs formes ; une réponse JSON fouillée pour son tableau ou
+  son CSV, `texteRelevé`) ; **chaque réponse de rapport est tracée** (`reldiag` : serveur, chemin, statut, forme, compte, trades lus —
+  jamais le contenu).
+- **`sw.js`** : `relDiag` (les cinq dernières traces, sur le disque, dans `pull`/`ready`) ; un relevé sans serveur ni compte va au
+  **seul** compte relié qui convient (deux : il attend). `minotor.js` relaie `reldiag`. Extension **0.10.4**.
+- **Mon profil** (`relDiagLigne`) : « Dernier relevé vu par l'extension à 10:42 : rpt-live.tradovateapi.com · lu à l'écran · compte
+  2171512 · 62 trades lus », ou « Aucun relevé vu par l'extension pour l'instant… » — **la ligne à demander à l'utilisateur** ;
+  `autoLigne` connaît l'étape « cadre ».
+- Tests : `tvxsw.mjs` (89 : le compte d'un relevé sans compte, deux comptes reliés : il attend, `reldiag`), `tvxe2e.mjs` (la page
+  simulée autorise les cadres du serveur de rapports, `frame-src` ; le relevé dans un cadre de `rpt-demo` avec sa liste maison : le
+  chemin appris quand le cadre paraît, « Cette année » et Aller dans le cadre → vendredi dans Minotor, Mon profil dit ce que
+  l'extension a vu ; puis seule : le menu, Rapports, « Cette année » et Aller dans le cadre, la fenêtre refermée, le trade du jeudi
+  ajouté). Les clics souris de Playwright n'atteignent pas ce cadre positionné : le geste du trader y est simulé par des clics de la page.

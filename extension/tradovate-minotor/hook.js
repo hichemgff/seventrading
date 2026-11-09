@@ -31,6 +31,8 @@
   var TVXParse = window.TVXParse;
   if (!TVXParse) return;                    // parse.js absent : on ne touche à rien
 
+  // 0.10.4 : le crochet tourne aussi dans les cadres (about:blank y a une origine « null ») : il se parle à lui-même.
+  var CIBLE = (window.location.origin && window.location.origin !== 'null') ? window.location.origin : '*';
   var Natif = window.WebSocket;
   if (typeof Natif !== 'function') return;
 
@@ -71,7 +73,7 @@
     sigs[env] = sig;
     if (complet) complets[env] = maintenant;
     try {
-      window.postMessage({ __tvx: 1, dir: 'hook', v: 2, env: env, rows: neuf, comptes: cpt, soldes: sld, positions: pos, diag: dg, complet: complet }, window.location.origin);
+      window.postMessage({ __tvx: 1, dir: 'hook', v: 2, env: env, rows: neuf, comptes: cpt, soldes: sld, positions: pos, diag: dg, complet: complet }, CIBLE);
     } catch (e) {}
   }
   function bientot(env, ms) {
@@ -120,28 +122,69 @@
    * Minotor l'importe par son chemin CSV habituel (mêmes identifiants de paire
    * d'exécutions → jamais de doublon avec le direct ou un CSV). */
   var histoVus = {};      // empreinte → 1 : un même relevé n'est publié qu'une fois
+  // 0.10.4 (9 novembre 2026 : « ça ne récupère pas les autres jours » — Minotor n'avait jamais reçu un seul relevé) : le serveur
+  // des rapports n'est plus attendu sous le seul nom rpt-live / rpt-demo ; l'environnement se lit dans son nom (live, demo), sinon
+  // c'est celui des sockets de trading de la page.
   function envRpt(url) {
     try {
       var h = new URL(url, window.location.href).host;
-      if (/(^|[.\/])rpt-live\b/.test(h)) return 'live';
-      if (/(^|[.\/])rpt-demo\b/.test(h)) return 'demo';
+      if (/live/i.test(h)) return 'live';
+      if (/demo/i.test(h)) return 'demo';
     } catch (e) {}
-    return '';
+    var E = Object.keys(stores);
+    return E.length === 1 ? E[0] : (E.indexOf('live') >= 0 ? 'live' : (E[0] || ''));
   }
-  // Le nom du compte, lu dans le corps de la requête (jamais dans les en-têtes).
-  // null = ce n'est pas le relevé « Performance » (format aller-retour) : on l'ignore.
+  // Une requête de rapport de Tradovate (requestreport, ou une adresse /reports/).
+  function estRapport(u) { return /requestreport|\/reports?\//i.test(String(u || '')); }
+  // Le nom du compte, lu dans le corps de la requête (jamais dans les en-têtes) ; '' s'il n'y est pas. Le relevé lui-même dira
+  // s'il est le bon (son tableau des trades) : un autre relevé n'en a pas.
+  function lireCorps(body) {
+    if (body == null) return null;
+    if (typeof body === 'string') { try { return JSON.parse(body); } catch (e) { try { var q = {}; new URLSearchParams(body).forEach(function (v, k) { q[k] = v; }); return q; } catch (_) { return null; } } }
+    if (typeof URLSearchParams !== 'undefined' && body instanceof URLSearchParams) { var o = {}; body.forEach(function (v, k) { o[k] = v; }); return o; }
+    return typeof body === 'object' ? body : null;
+  }
   function comptePerf(body) {
     try {
-      var o = typeof body === 'string' ? JSON.parse(body) : body;
-      if (!o || o.name !== 'Performance') return null;
-      var p = (o.params || []).filter(function (x) { return x && x.name === 'account'; })[0];
-      return p && p.value != null ? String(p.value) : '';
-    } catch (e) { return null; }
+      var o = lireCorps(body); if (!o) return '';
+      var p = (Array.isArray(o.params) ? o.params : []).filter(function (x) { return x && /account/i.test(String(x.name || '')); })[0];
+      var v = p && p.value != null ? p.value : (o.account != null ? o.account : (o.accountName != null ? o.accountName : o.accountId));
+      return v != null && typeof v !== 'object' ? String(v) : '';
+    } catch (e) { return ''; }
   }
-  function publierHisto(env, compte, texte) {
-    if (!env || typeof texte !== 'string') return;
-    var csv = texte, vue = 0, res = null;
-    if (csv.charAt(0) === '{') { try { var j = JSON.parse(csv); if (j && typeof j.data === 'string') csv = j.data; } catch (e) {} }
+  function nomRapport(body) {
+    try { var o = lireCorps(body); return o ? String(o.name || o.reportName || o.report || '').slice(0, 40) : ''; } catch (e) { return ''; }
+  }
+  // Le texte du relevé dans une réponse JSON : un tableau HTML ou un CSV, où qu'il soit (quatre niveaux) ; une liste d'objets
+  // aux champs d'un trade aller-retour devient un CSV.
+  function texteRelevé(j, k) {
+    if (k > 4 || j == null) return null;
+    if (typeof j === 'string') return (/<t[dh][\s>]/i.test(j) || j.indexOf('buyFillId') >= 0) ? j : null;
+    if (Array.isArray(j)) {
+      if (j.length && j[0] && typeof j[0] === 'object' && 'buyPrice' in j[0] && 'sellPrice' in j[0]) {
+        var C = ['symbol', 'qty', 'buyPrice', 'sellPrice', 'pnl', 'boughtTimestamp', 'soldTimestamp', 'buyFillId', 'sellFillId'];
+        return [C.join(',')].concat(j.map(function (r) { return C.map(function (c) { return r[c] == null ? '' : '"' + String(r[c]).replace(/"/g, '""') + '"'; }).join(','); })).join('\n');
+      }
+      for (var i = 0; i < j.length && i < 50; i++) { var t = texteRelevé(j[i], k + 1); if (t) return t; }
+      return null;
+    }
+    if (typeof j === 'object') { var ks = Object.keys(j); for (var x = 0; x < ks.length; x++) { var u = texteRelevé(j[ks[x]], k + 1); if (u) return u; } }
+    return null;
+  }
+  // Ce que l'extension a vu d'une réponse de rapport (pour Mon profil dans Minotor) : jamais le contenu, seulement sa forme.
+  function noterRapport(u, statut, corps, texte, forme, n) {
+    var h = '', ch = '', cles = [];
+    try { var U = new URL(u, window.location.href); h = U.host; ch = U.pathname.slice(0, 60); } catch (e) {}
+    try { if (forme === 'json') cles = Object.keys(JSON.parse(texte) || {}).slice(0, 8); } catch (e) {}
+    try { window.postMessage({ __tvx: 1, dir: 'hook', v: 2, reldiag: { at: Date.now(), hote: h, chemin: ch, statut: statut, nom: nomRapport(corps), compte: comptePerf(corps), forme: forme, n: n, cles: cles, taille: String(texte || '').length } }, CIBLE); } catch (e) {}
+  }
+  function publierHisto(env, compte, texte, u, statut, corps) {
+    if (typeof texte !== 'string') return;
+    var csv = texte, vue = 0, res = null, forme = 'autre';
+    var c0 = csv.replace(/^\s+/, '').charAt(0);
+    if (c0 === '{' || c0 === '[') { forme = 'json'; try { csv = texteRelevé(JSON.parse(csv), 0) || ''; } catch (e) { csv = ''; } }
+    else if (/<t[dh][\s>]/i.test(csv)) forme = 'html';
+    else if (csv.indexOf('buyFillId') >= 0) forme = 'csv';
     // 0.8 : le relevé vu par « Aller » arrive en HTML — on en lit le tableau des trades (jamais un script : DOMParser
     // n'exécute rien), mis au format CSV que Minotor sait lire. C'est le geste que fait le trader (8 novembre 2026 :
     // « il faut aller dans Rapports, choisir la date ou une plage personnalisée et cliquer sur Aller »). 0.9 : et son bloc
@@ -150,10 +193,13 @@
       var lignes = lignesHtml(csv);
       csv = TVXParse.tableauPerf(lignes); res = TVXParse.resumePerf(lignes); vue = 1;
     }
-    if (!csv || csv.indexOf('buyFillId') < 0) return;      // pas un relevé Performance aller-retour
+    var n = csv ? Math.max(0, csv.split('\n').length - 1) : 0;
+    if (!csv || csv.indexOf('buyFillId') < 0) n = 0;
+    noterRapport(u, statut, corps, texte, forme, n);
+    if (!env || !csv || csv.indexOf('buyFillId') < 0) return;      // pas un relevé Performance aller-retour
     var emp = env + '|' + (compte || '') + '|' + csv.length + '|' + csv.slice(0, 80) + '|' + csv.slice(-80) + '|' + JSON.stringify(res);
     if (histoVus[emp]) return; histoVus[emp] = 1;
-    try { window.postMessage({ __tvx: 1, dir: 'hook', v: 2, histo: { env: env, compte: compte || '', csv: csv, vue: vue, res: res } }, window.location.origin); } catch (e) {}
+    try { window.postMessage({ __tvx: 1, dir: 'hook', v: 2, histo: { env: env, compte: compte || '', csv: csv, vue: vue, res: res } }, CIBLE); } catch (e) {}
   }
   // Les lignes des tableaux d'une page HTML : une liste de cellules (texte) par ligne.
   function lignesHtml(html) {
@@ -177,15 +223,14 @@
       XMLHttpRequest.prototype.send = function (b) {
         try {
           var u = this.__tvxUrl;
-          if (u && String(u).indexOf('requestreport') >= 0) {
+          if (u && estRapport(u)) {
             var corps = b;
             this.addEventListener('load', function () {
               try {
-                if (this.status !== 200) return;
-                var compte = comptePerf(corps);           // null si ce n'est pas le relevé Performance
-                if (compte === null) return;              // on ne lit même pas la réponse des autres relevés
-                var env = envRpt(u), self = this;
-                setTimeout(function () { publierHisto(env, compte, self.responseText); }, 0);
+                var self = this, st = this.status;
+                if (st !== 200) { noterRapport(u, st, corps, '', 'erreur', 0); return; }
+                var txt = (self.responseType === '' || self.responseType === 'text') ? self.responseText : (typeof self.response === 'string' ? self.response : JSON.stringify(self.response));
+                setTimeout(function () { publierHisto(envRpt(u), comptePerf(corps), txt, u, st, corps); }, 0);
               } catch (e) {}
             }, { passive: true });
           }
@@ -201,9 +246,10 @@
           var u = (input && input.url) || input;
           var p = F.apply(this, arguments);
           try {
-            if (u && String(u).indexOf('requestreport') >= 0 && comptePerf(init && init.body) !== null) {
+            if (u && estRapport(u)) {
+              var cf = init && init.body;
               p.then(function (res) {
-                try { res.clone().text().then(function (txt) { publierHisto(envRpt(u), comptePerf(init && init.body), txt); }); } catch (e) {}
+                try { if (!res.ok) { noterRapport(u, res.status, cf, '', 'erreur', 0); return; } res.clone().text().then(function (txt) { publierHisto(envRpt(u), comptePerf(cf), txt, u, res.status, cf); }); } catch (e) {}
               });
             }
           } catch (e) {}
