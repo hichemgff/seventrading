@@ -63,11 +63,16 @@ montant nouveau.** Pas encore montré à l'utilisateur.
   pas) :
   - **la bannière** en tête de l'en-tête (`sphBanHTML`, `.sph-ban`) : celle du Pass qu'il porte (`psBanDe` → `ps-ban ps-b-…`, le
     taureau `psBanX` du Minotaure) — le Pass ne peint plus tout l'en-tête, qui reste du verre du site —, sinon **sa couverture**
-    (`--hc`, `--sc` de `CM_COUV`) sur le dédale de Minotor en filigrane (`.sph-ban-c`) ; 124 px au téléphone, 150 à 214 px ailleurs ;
+    (`--hc`, `--sc` de `CM_COUV`) sur le dédale de Minotor en filigrane (`.sph-ban-c`) ; 124 px au téléphone, 150 à 214 px ailleurs
+    (`--sph-ban-h`) ; **depuis le 9 novembre 2026, la version large de la bannière** (`sph-ban-l`, `--ps-bg-w` : la scène entière au
+    milieu d'une image de 6:1, calée à droite de la photo quand la bande est étroite — `--sph-av-d` ; note `communaute-pass-cosmetiques`,
+    « La version large des bannières ») : la 16:9 y était rognée, son sujet coupé ;
   - **l'arrivée** (`cm-entre` de `fil.js`, une fois par profil) : la bannière se pose (un léger zoom qui revient), la photo monte
     sur elle, puis le nom, ce qui le suit, les nombres, la bio et les actions en cascade de 40 ms ;
   - **la photo chevauche la bannière** (la moitié de sa hauteur), cerclée de la couleur de la carte (`--sph-carte`), dans son cadre du
-    Pass (le cadre se tait dans l'anneau d'une story, choix du Pass) ;
+    Pass — **toujours, story ou non** (9 novembre 2026 : « pourquoi on ne voit pas l'anneau autour de ma photo de
+    profil » : la bordure couleur carte peignait le fond de `.cm-ig-av`, l'anneau gris de la story disparaissait, et le cadre, qui se
+    tait dans l'anneau d'une story, avec lui ; ici l'anneau de la story se voit et le cadre reste) ;
   - **sous le nom** (`.sph-sous`) : son titre du Pass (`psTitreDe`, sorti de la bio), « Là maintenant », ses insignes du Pass
     (`sphInsHTML` : `psEqDe(uid).in`, trois au plus, `psInsMiniHTML`) ;
   - la mise en page : à l'ordinateur, la photo, le nom et les actions sur une ligne, les trois nombres, la bio, les 4 semaines à

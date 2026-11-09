@@ -109,9 +109,16 @@
    du site dessous ; la photo chevauche la bannière, cerclée de la couleur de la carte ; le nom, sous lui le titre du Pass,
    « Là maintenant » et les insignes ; les actions à droite (au téléphone, sur toute la largeur sous la bio). */
 #view-commu .cm-pf.sph-pf .cm-ig-h.sph-h{padding:0 0 28px;background-image:var(--cm-voile)}
-.sph-pf .sph-ban{position:relative;isolation:isolate;height:clamp(150px,15vw,214px);overflow:hidden;border-radius:0}
+.sph-pf .sph-ban{--sph-ban-h:clamp(150px,15vw,214px);--sph-av-d:192px;position:relative;isolation:isolate;height:var(--sph-ban-h);overflow:hidden;border-radius:0}
 .sph-pf .sph-ban.ps-ban{background:var(--ps-bg-l,var(--ps-bg,#101012))}
 .sph-pf .sph-ban.ps-ban .ps-ban-x{opacity:.18}
+/* la version large de la bannière (sph-ban-l, --ps-bg-w de psBanLarge ; 9 novembre 2026) : une image de 6:1 faite pour cette bande —
+   la zone du sujet sur toute la hauteur, au milieu, ses côtés prolongés qui s'éteignent dans l'onyx — posée sur la hauteur de la bande
+   (auto 100 %) : le sujet ne se rogne plus, du téléphone au grand écran. Elle reste centrée ; quand la bande est étroite, la zone
+   (--ps-bz : sa part de la largeur de l'image) se cale à droite de la photo du profil qui chevauche la bande (--sph-av-d : son bord
+   droit et un peu d'air), sans sortir de la bande (8 px du bord), sinon elle reste centrée. */
+.sph-pf .sph-ban.sph-ban-l{background:var(--ps-bg-w);
+  background-position-x:max(50%,min(calc(var(--sph-av-d) - 3 * var(--sph-ban-h) * (1 - var(--ps-bz,.3))),calc(100% + 3 * var(--sph-ban-h) * (1 - var(--ps-bz,.3)) - 8px)))}
 .sph-pf .sph-ban-c{background:
   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23FFFFFF' stroke-opacity='.045' stroke-width='1.2'%3E%3Cpath d='M6 6h52v52H6z M14 14h36v36H14z M22 22h20v20H22z M32 6v8 M32 50v8 M6 32h8 M50 32h8'/%3E%3C/g%3E%3C/svg%3E"),
   radial-gradient(90% 150% at 8% 0%,hsl(var(--hc,228) var(--sc,8%) 46% / .62),transparent 68%),
@@ -124,6 +131,15 @@
 #view-commu .cm-pf.sph-pf .cm-ig-av{grid-area:av;align-self:start;margin-top:-72px;border:5px solid var(--sph-carte);border-radius:50%;background:var(--sph-carte)}
 #view-commu .cm-pf.sph-pf .cm-ig-av .cm-ro.xl{width:136px;height:136px}
 #view-commu .cm-pf.sph-pf .cm-ig-av.story .cm-ro.xl{width:128px;height:128px}
+/* L'anneau autour de la photo (9 novembre 2026 : « pourquoi on ne voit pas l'anneau autour de ma photo de profil ») : la bordure
+   couleur carte qui détoure la photo peignait aussi le fond de .cm-ig-av — l'anneau gris d'une story disparaissait, et le cadre du
+   Pass, qui se tait dans l'anneau d'une story, avec lui. Ici, l'anneau de la story se voit (le gris, puis un filet couleur carte),
+   et la photo en vitrine garde toujours son cadre du Pass, story ou non. */
+#view-commu .cm-pf.sph-pf .cm-ig-av.story{background:#8E8E93}
+#view-commu .cm-pf.sph-pf .cm-ig-av.story::after{border-color:var(--sph-carte)}
+html.v2 #view-commu .cm-pf.sph-pf .cm-ig-av.story .ps-cad{border-width:clamp(1.5px,.28em,14px)!important}
+/* le badge « Trader vérifié » passe au-dessus de l'anneau de la story (son filet le traversait), détouré de la couleur de la carte */
+#view-commu .cm-pf.sph-pf .cm-pf-ok{z-index:3;outline:3px solid var(--sph-carte)}
 #view-commu .cm-pf.sph-pf .cm-ig-av .cm-ro.xl .cm-av{font-size:44px}
 #view-commu .cm-pf.sph-pf .cm-ig-l1 h2{grid-area:nom;align-self:end;padding-top:16px;font-size:30px;letter-spacing:-.03em}
 #view-commu .cm-pf.sph-pf .sph-sous{grid-area:sous;align-self:start;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;min-width:0;padding-top:8px}
@@ -252,6 +268,7 @@ html.v2 #view-commu .cm-voir:hover,html.v2 .cm-pv .cm-voir:hover{color:#fff}
 @container cmpf (min-width:600px) and (max-width:819px){
   #view-commu .cm-pf.sph-pf .cm-ig-top{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"av act" "nom nom" "sous sous" "n n" "bio bio" "s4 s4";grid-template-rows:none;padding:0 24px}
   #view-commu .cm-pf.sph-pf .cm-ig-av{margin-top:-60px}
+  .sph-pf .sph-ban{--sph-av-d:158px}
   #view-commu .cm-pf.sph-pf .cm-ig-av .cm-ro.xl{width:112px;height:112px}
   #view-commu .cm-pf.sph-pf .cm-ig-av.story .cm-ro.xl{width:104px;height:104px}
   #view-commu .cm-pf.sph-pf .cm-ig-l1 h2{padding-top:12px}
@@ -260,7 +277,7 @@ html.v2 #view-commu .cm-voir:hover,html.v2 .cm-pv .cm-voir:hover{color:#fff}
 }
 @container cmpf (max-width:599px){
   #view-commu .cm-pf.sph-pf .cm-ig-h.sph-h{padding:0 0 18px;border-radius:24px}
-  .sph-pf .sph-ban{height:124px}
+  .sph-pf .sph-ban{--sph-ban-h:124px;--sph-av-d:120px}
   #view-commu .cm-pf.sph-pf .cm-ig-top{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"av n" "nom nom" "sous sous" "bio bio" "act act" "s4 s4";grid-template-rows:none;column-gap:14px;padding:0 16px}
   #view-commu .cm-pf.sph-pf .cm-ig-av{margin-top:-46px;border-width:4px}
   #view-commu .cm-pf.sph-pf .cm-ig-av .cm-ro.xl{width:88px;height:88px}
@@ -290,11 +307,13 @@ html.v2 #view-commu .cm-voir:hover,html.v2 .cm-pv .cm-voir:hover{color:#fff}
   #view-commu .cm-pf.sph-pf .cm-ig-av .cm-ro.xl{width:80px;height:80px}
   #view-commu .cm-pf.sph-pf .cm-ig-av.story .cm-ro.xl{width:72px;height:72px}
   #view-commu .cm-pf.sph-pf .cm-ig-av{margin-top:-42px}
+  .sph-pf .sph-ban{--sph-av-d:112px}
 }
 
 @container cmpf (max-width:340px){
   #view-commu .cm-pf.sph-pf .cm-ig-top{column-gap:8px}
   #view-commu .cm-pf.sph-pf .cm-ig-av{margin-top:-36px;border-width:3px}
+  .sph-pf .sph-ban{--sph-av-d:92px}
   #view-commu .cm-pf.sph-pf .cm-ig-av .cm-ro.xl{width:64px;height:64px}
   #view-commu .cm-pf.sph-pf .cm-ig-av.story .cm-ro.xl{width:58px;height:58px}
   #view-commu .cm-pf.sph-pf .cm-ig-av .cm-ro.xl .cm-av{font-size:22px}

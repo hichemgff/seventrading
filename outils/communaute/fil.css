@@ -777,7 +777,7 @@ html.v2-calme .cm-post .cm-media img[data-pid],html.v2-calme .cm-post:not(.cm-in
 .cm-ro.lg{width:76px;height:76px}.cm-ro.lg .cm-av{font-size:25px}
 .cm-ro.xl{width:150px;height:150px}.cm-ro.xl .cm-av{font-size:48px}
 .cm-ig-av.story .cm-ro.xl{width:142px;height:142px}
-.cm-pf-ok{position:absolute;right:4px;bottom:6px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;background:#000}
+.cm-pf-ok{position:absolute;right:4px;bottom:6px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;background:#000;z-index:2}
 .cm-pf-ok svg{width:28px;height:28px}
 .cm-pf-ok svg .p{fill:#fff}.cm-pf-ok svg .c{stroke:#000;stroke-width:2.2;fill:none}
 /* l'identité : le pseudo et ses boutons, les trois nombres, la bio */
