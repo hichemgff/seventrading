@@ -95,7 +95,7 @@
 
   /* ─── Les notifications qui arrivent (le haut de l'accueil) ─── */
   $$('.fil-notifs[data-notifs]').forEach(function(box){
-    var L=JSON.parse(box.getAttribute('data-notifs')),k=0,max=3;
+    var L=JSON.parse(box.getAttribute('data-notifs')),k=0,max=+box.getAttribute('data-max')||3;
     function carte(n){var d=document.createElement('div');d.className='notif';
       d.innerHTML='<span class="ic '+esc(n.c||'')+'">'+esc(n.i)+'</span><span><b>'+esc(n.t)+'</b>'+esc(n.s)+'</span><time>'+esc(n.h||'')+'</time>';return d}
     function suivante(){
@@ -281,4 +281,41 @@
     visites.forEach(function(f){f()})}
   function demande(){if(!attend){attend=true;requestAnimationFrame(maj)}}
   addEventListener('scroll',demande,{passive:true});addEventListener('resize',demande);maj();
+})();
+/* Les écrans en 3D : --q du haut (0 en haut de page, 1 quand il a défilé de 60 %), --mx / --my (le pointeur, de -0,5 à 0,5) sur la
+   scène, --vp (la progression dans la visite) et la classe .sort de l'écran qui part. */
+(function(){
+  'use strict';
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  function borne(x){return x<0?0:x>1?1:x}
+  var Q=[].slice.call(document.querySelectorAll('[data-q]')),M=[].slice.call(document.querySelectorAll('[data-pointeur]')),V=[].slice.call(document.querySelectorAll('[data-visite]'));
+  var attend=false;
+  function maj(){attend=false;
+    Q.forEach(function(el){var r=el.getBoundingClientRect();el.style.setProperty('--q',borne(-r.top/(r.height*.6)).toFixed(3))});
+    V.forEach(function(v){var r=v.getBoundingClientRect();v.style.setProperty('--vp',borne(-r.top/Math.max(1,r.height-innerHeight)).toFixed(3))})}
+  function demande(){if(!attend){attend=true;requestAnimationFrame(maj)}}
+  addEventListener('scroll',demande,{passive:true});maj();
+  if(window.matchMedia&&matchMedia('(pointer: fine)').matches)addEventListener('pointermove',function(e){var x=(e.clientX/innerWidth-.5).toFixed(3),y=(e.clientY/innerHeight-.5).toFixed(3);
+    M.forEach(function(m){m.style.setProperty('--mx',x);m.style.setProperty('--my',y)})},{passive:true});
+  // la visite : l'écran qui part garde un instant la classe .sort (il bascule vers la gauche)
+  V.forEach(function(v){var E=[].slice.call(v.querySelectorAll('.fenetre-ecrans img')),prec=E.filter(function(e){return e.classList.contains('actif')})[0];
+    new MutationObserver(function(){var a=E.filter(function(e){return e.classList.contains('actif')})[0];
+      if(a&&a!==prec){if(prec){var p=prec;p.classList.add('sort');setTimeout(function(){p.classList.remove('sort')},900)}prec=a}}).observe(v.querySelector('.fenetre-ecrans'),{subtree:true,attributes:true,attributeFilter:['class']})});
+})();
+/* Le motion de l'écran central : le curseur va d'un point à l'autre (data-demo : x, y en % de l'écran, e l'écran ouvert), clique,
+   l'écran change. Seulement quand la scène est à l'écran et l'onglet visible ; rien en mouvement réduit. */
+(function(){
+  'use strict';
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  [].forEach.call(document.querySelectorAll('[data-demo]'),function(d){
+    var E=JSON.parse(d.getAttribute('data-demo')),I=[].slice.call(d.querySelectorAll(':scope>img')),clic=d.querySelector('.demo-clic'),k=0,vu=false,minuteur=null;
+    function pose(x,y){d.style.setProperty('--cx',x+'%');d.style.setProperty('--cy',y+'%')}
+    function etape(){if(!vu||document.hidden){minuteur=setTimeout(etape,800);return}
+      var e=E[k%E.length];k++;pose(e.x,e.y);
+      minuteur=setTimeout(function(){clic.classList.remove('clic');void clic.offsetWidth;clic.classList.add('clic');
+        I.forEach(function(im,j){im.classList.toggle('actif',j===e.e)});minuteur=setTimeout(etape,2300)},1150)}
+    pose(62,58);
+    new IntersectionObserver(function(L){vu=L[0].isIntersecting}).observe(d);
+    minuteur=setTimeout(etape,2600);
+  });
 })();
