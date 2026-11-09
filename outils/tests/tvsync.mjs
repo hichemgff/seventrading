@@ -629,8 +629,8 @@ ok(neg14b.n === neg14.n && neg14b.rep && neg14b.rep.non === 1, 'un financé dont
   await p.evaluate(n => { const x = getUserData().accounts[n]; delete x.tvx.hv; window.__page.length = 0; }, LV);
   await ext('hello', { ver: '0.10.2' }); await pause(800);
   const m16 = await pageMsgs();
-  ok(m16.some(m => m.type === 'histoAck' && m.cle === 'live|2171512' && m.emp === 'relire-3') && m16.some(m => m.type === 'whois'), 'les relevés gardés par l’extension sont redemandés une fois (relire-3), puis tirés');
-  ok((await p.evaluate(n => getUserData().accounts[n].tvx.hv, LV)) === 3, '… une fois par compte (hv = 3)');
+  ok(m16.some(m => m.type === 'histoAck' && m.cle === 'live|2171512' && m.emp === 'relire-4') && m16.some(m => m.type === 'whois'), 'les relevés gardés par l’extension sont redemandés une fois (relire-4), puis tirés');
+  ok((await p.evaluate(n => getUserData().accounts[n].tvx.hv, LV)) === 4, '… une fois par compte (hv = 4)');
   const f16 = await p.evaluate(n => { const x = getUserData().accounts[n]; return { fpc: x.tvx.fpc, hder: x.tvx.hder }; }, LV);
   ok(f16.fpc === 0.64, 'le tarif réel appris du relevé : 2,56 $ / 4 contrats = 0,64 $ par contrat (' + f16.fpc + ')');
   // une séance en direct d'un jour sans relevé : ses frais au tarif réel
@@ -695,6 +695,41 @@ ok(neg14b.n === neg14.n && neg14b.rep && neg14b.rep.non === 1, 'un financé dont
   ok(r17b.fj === vrais2 && r17b.pl === net2, 'un trade de plus et son nouveau P&L : les frais suivent, la séance reste celle de Tradovate (' + JSON.stringify(r17b) + ')');
   const toasts = await p.evaluate(() => [...document.querySelectorAll('#tvx-banc .tvx-toast')].map(e => e.textContent).join(' | '));
   ok(!/Écart de/.test(toasts), 'aucune bulle « Écart » pour des frais (le P&L de Tradovate est net)');
+}
+
+// ── 18. 0.10.6 (« pourquoi cette différence ? » : −$852 dans Minotor, Total P/L $(859.12) chez Tradovate ; vendredi +$926 contre
+// $932.28 : « il doit prendre le Total P/L dans All trades ») : le relevé de l'année ne donne qu'un total de frais — les journées aux
+// frais exacts gardent les leurs, le reste du total va aux autres ; une journée relevée seule prend ses frais exacts ──
+{
+  const auj = await p.evaluate(() => todayISO());
+  const md3 = iso => iso.slice(5, 7) + '/' + iso.slice(8, 10) + '/' + iso.slice(0, 4);
+  const L18 = await p.evaluate(a => getUserData().accounts[a].funded.tv.trades.filter(t => t.o === 'x' || t.o === 'h').map(t => ({ d: t.date, q: t.qty, e: t.ent, s: t.sor, t0: t.t0, t1: t.t1, sens: t.sens, b: t.brut })), LV);
+  const csvDe = L => ['symbol,qty,buyPrice,sellPrice,pnl,boughtTimestamp,soldTimestamp,buyFillId,sellFillId'].concat(L.map((t, i) => {
+    const Lg = t.sens === 'L', bp = Lg ? t.e : t.s, sp = Lg ? t.s : t.e, bt = Lg ? t.t0 : t.t1, st = Lg ? t.t1 : t.t0;
+    return '"MNQZ6","' + t.q + '","' + bp + '","' + sp + '","' + (t.b < 0 ? '$(' + Math.abs(t.b).toFixed(2) + ')' : '$' + t.b.toFixed(2)) + '","' + md3(t.d) + ' ' + bt + '","' + md3(t.d) + ' ' + st + '","v' + i + '","w' + i + '"'; })).join('\n');
+  const jours = [...new Set(L18.map(t => t.d))].sort(), Q = L18.reduce((s, t) => s + t.q, 0);
+  const etat = () => p.evaluate(a => { const tv = getUserData().accounts[a.n].funded.tv, F = {}, S = {}; a.j.forEach(j => { F[j] = tv.fraisJour[j]; S[j] = (tv.fraisS || {})[j]; }); return { F, S }; }, { n: LV, j: jours });
+  const e0 = await etat(), E = e0.F[auj];
+  ok(jours.length >= 3 && e0.S[auj] === 's' && E > 0, 'le compte a ' + jours.length + ' journées de Tradovate, aujourd’hui aux frais exacts (' + E + ' $, d’après le P&L de Tradovate)');
+  const F18 = Math.round((E + 6) * 100) / 100;
+  await ext('histo', { env: 'live', compte: '2171512', csv: csvDe(L18), vue: 1, res: { frais: F18, contrats: Q }, emp: 'r18', cle: 'live|2171512' });
+  await pause(900);
+  const e1 = await etat(), autres = jours.filter(j => j !== auj), som = js => Math.round(js.reduce((s, j) => s + (e1.F[j] || 0), 0) * 100) / 100;
+  ok(e1.F[auj] === E && e1.S[auj] === 's', 'le relevé de l’année : aujourd’hui garde ses frais exacts (' + e1.F[auj] + ')');
+  ok(som(autres) === 6 && autres.every(j => e1.S[j] === 'r'), '… le reste du total (6 $) va aux autres journées, au prorata de leurs contrats (' + JSON.stringify(autres.map(j => [j, e1.F[j], e1.S[j]])) + ')');
+  ok(som(jours) === F18, '… le total des frais est celui du relevé, au centime (' + som(jours) + ' = ' + F18 + ')');
+  // une journée relevée seule (« Date personnalisée ») : ses frais exacts, et le reste se répartit de nouveau
+  const D = autres.find(j => j !== '2026-11-03') || autres[0];
+  await ext('histo', { env: 'live', compte: '2171512', csv: csvDe(L18.filter(t => t.d === D)), vue: 1, res: { frais: 1.11, contrats: L18.filter(t => t.d === D).reduce((s, t) => s + t.q, 0) }, emp: 'r18-' + D, cle: 'live|2171512' });
+  await pause(900);
+  const e2 = await etat(), reste = autres.filter(j => j !== D), som2 = js => Math.round(js.reduce((s, j) => s + (e2.F[j] || 0), 0) * 100) / 100;
+  ok(e2.F[D] === 1.11 && e2.S[D] === 'r1', 'une journée relevée seule prend ses frais exacts, son Total P/L (' + D + ' : ' + e2.F[D] + ' $, ' + e2.S[D] + ')');
+  ok(som2(reste) === Math.round((6 - 1.11) * 100) / 100 && som2(jours) === F18 && e2.F[auj] === E, '… le reste se répartit de nouveau : le total est toujours celui du relevé (' + som2(jours) + ')');
+  const pl18 = await p.evaluate(a => { const x = getUserData().accounts[a.n].funded; const dd = x.days.find(d => String(d.date).slice(0, 10) === a.j); return dd ? dd.pl : null; }, { n: LV, j: D });
+  const brutD = Math.round(L18.filter(t => t.d === D).reduce((s, t) => s + t.b, 0) * 100) / 100;
+  ok(pl18 === Math.round((brutD - 1.11) * 100) / 100, '… et sa séance est celle de Tradovate : brut ' + brutD + ' − 1,11 = ' + pl18);
+  const pan18 = await panneauLV();
+  ok(/Frais de Tradovate : total du relevé \$[\d.,]+ · 2 journées au centime, \d+ qui se partagen?t? le reste/.test(pan18.t), 'Mon profil le dit : « ' + (pan18.t.match(/Frais de Tradovate[^)]*\)/) || [''])[0] + ' »');
 }
 
 ok(errs.length === 0, 'aucune erreur de page' + (errs.length ? ' — ' + errs.slice(0, 3).join(' | ') : ''));

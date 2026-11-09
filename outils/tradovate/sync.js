@@ -105,7 +105,7 @@
      ont été lus par une version d'avant, qui laissait une journée déjà tradée : leur accusé est remplacé une fois par compte
      (HISTO_V), l'extension les redonne, et la lecture d'aujourd'hui les applique (le relevé fait foi, ses frais réels). Marche
      avec toute version de l'extension (une 0.10.1 ou d'avant redonne le dernier, une 0.10.2 tous). */
-  var HISTO_V = 3;
+  var HISTO_V = 4;            // 4 : 0.10.6, la répartition des frais du relevé de l'année
   function histoRelire() {
     var d = (typeof getUserData === 'function') ? getUserData() : null; if (!d || !d.accounts) return;
     var ch = false;
@@ -161,8 +161,11 @@
     if (!d || !d.accounts) return out;
     Object.keys(d.accounts).forEach(function (n) {
       var a = d.accounts[n], x = a.tvx; if (!x || x.env == null || x.id == null || a.state === 'blown') return;
-      var sansFrais = !x.hfr && (x.hsr || ((a[phaseDe(n, d)] || {}).tv || { trades: [] }).trades.some(function (t) { return /^v\d+-w\d+$/.test(String(t.id)); }));
-      if (!x.histo || sansFrais) out.push(x.env + '|' + x.id);
+      var tvp = (a[phaseDe(n, d)] || {}).tv || { trades: [] };
+      var sansFrais = !x.hfr && (x.hsr || tvp.trades.some(function (t) { return /^v\d+-w\d+$/.test(String(t.id)); }));
+      // 0.10.6 : des journées aux frais répartis (le total de l'année, pas le leur) — l'extension 0.10.6 les relève une à une
+      var FS = tvp.fraisS || {}, parJour = verAu(TVX.ver, '0.10.6') && Object.keys(FS).some(function (j) { return FS[j] === 'r'; });
+      if (!x.histo || sansFrais || parJour) out.push(x.env + '|' + x.id);
     });
     return out;
   }
@@ -434,14 +437,27 @@
     // contrats), là où le carnet a tous les trades de la journée du relevé.
     var FJ = h.vue && h.res ? fraisReleve(h.res, garde, C.tv.trades) : null, aFrais = false;
     // 0.10.2 : la provenance des frais d'une journée (C.tv.fraisS) — « r1 » un relevé de cette seule journée (exact), « r » un
-    // relevé de plusieurs journées (réparti au prorata des contrats), « f » le tarif réel appris (fraisAuTarif). Un relevé de
-    // plusieurs journées ne remplace jamais les frais exacts d'un relevé d'une journée.
-    C.tv.fraisS = C.tv.fraisS || {};
-    if (FJ) Object.keys(FJ).forEach(function (iso) {
-      if (J.length > 1 && (C.tv.fraisS[iso] === 'r1' || C.tv.fraisS[iso] === 's')) return;
-      C.tv.fraisS[iso] = J.length === 1 ? 'r1' : 'r';
+    // relevé de plusieurs journées (réparti), « s » le P&L de Tradovate du jour (exact), « f » le tarif réel appris (fraisAuTarif).
+    // 0.10.6 (9 novembre 2026 : « pourquoi cette différence ? » — −$852 dans Minotor, Total P/L $(859.12) chez Tradovate ; vendredi
+    // +$926 contre $932.28 : « il doit prendre le Total P/L dans All trades ») : le bloc ALL TRADES d'un relevé de plusieurs journées
+    // ne donne qu'UN total de frais ; le répartir au prorata des contrats donnait 0,68 $ à chaque contrat, quand Tradovate avait
+    // facturé 0,64 $ vendredi et aujourd'hui — et les frais exacts du jour gardés, le reste n'était pas réajusté : 7,47 $ manquaient
+    // au total. Le relevé de plusieurs journées est gardé (C.tv.frel : son total, les contrats et les trades de chaque journée) ;
+    // les journées aux frais exacts (r1, s) gardent les leurs, LE RESTE du total se répartit sur les autres (fraisRepartir) — le
+    // total du compte est celui de Tradovate au centime, et chaque journée relevée seule (Date personnalisée) devient exacte.
+    C.tv.fraisS = C.tv.fraisS || {}; C.tv.fraisN = C.tv.fraisN || {};
+    if (FJ && J.length === 1) Object.keys(FJ).forEach(function (iso) {
+      C.tv.fraisS[iso] = 'r1'; C.tv.fraisN[iso] = garde.length;
       if (C.tv.fraisJour[iso] !== FJ[iso]) { C.tv.fraisJour[iso] = FJ[iso]; aFrais = true; }
     });
+    if (FJ && J.length > 1) {
+      var qJ = {}, nJ = {};
+      garde.forEach(function (t) { qJ[t.date] = (qJ[t.date] || 0) + (Number(t.qty) || 0); nJ[t.date] = (nJ[t.date] || 0) + 1; });
+      var frel = { de: J[0], a: J[J.length - 1], f: Math.round(Math.abs(Number(h.res.frais)) * 100) / 100, q: qJ, n: nJ, at: Date.now() };
+      var anc = C.tv.frel;
+      if (!anc || !anc.de || frel.de <= anc.de) C.tv.frel = frel;      // le relevé qui remonte le plus loin garde le dernier mot
+    }
+    if (fraisRepartir(C)) aFrais = true;
     // le tarif réel de Tradovate par contrat (aller-retour), appris du bloc ALL TRADES : les séances en direct le prennent
     var fpc = h.res && Number(h.res.contrats) > 0 && isFinite(Number(h.res.frais)) ? Math.round(Math.abs(Number(h.res.frais)) / Number(h.res.contrats) * 10000) / 10000 : null;
     if (fpc != null && !(fpc > 0 && fpc < 20)) fpc = null;
@@ -507,10 +523,13 @@
       C.tv.trades.forEach(function (t) { if (t.date === td && (t.o === 'x' || t.o === 'h')) { brut += Number(t.brut) || 0; q += Number(t.qty) || 0; } });
       var f = Math.round((brut - R) * 100) / 100;
       if (!fraisPlausibles(f, q, baremeJour(C, acc, td))) return;
-      if (C.tv.fraisJour[td] !== f || src !== 's') { C.tv.fraisJour[td] = f; C.tv.fraisS[td] = 's'; ch = true; }
+      var nT = C.tv.trades.filter(function (t) { return t.date === td && (t.o === 'x' || t.o === 'h'); }).length;
+      C.tv.fraisN = C.tv.fraisN || {};
+      if (C.tv.fraisJour[td] !== f || src !== 's' || C.tv.fraisN[td] !== nT) { C.tv.fraisJour[td] = f; C.tv.fraisS[td] = 's'; C.tv.fraisN[td] = nT; ch = true; }
       var fpc = Math.round(f / q * 10000) / 10000;
       if (acc.tvx.fpc !== fpc) { acc.tvx = Object.assign({}, acc.tvx, { fpc: fpc, fpcJ: td }); ch = true; }
     });
+    if (ch && fraisRepartir(C)) ch = true;                  // 0.10.6 : le reste du total de l'année suit
     return ch;
   }
   async function fraisSoldeAppliquer(nom, L) {
@@ -557,6 +576,41 @@
     return Object.keys(out).length ? out : null;
   }
   window.tvxFraisReleve = fraisReleve;
+  /* 0.10.6 : les frais du dernier relevé de plusieurs journées (C.tv.frel), journée par journée. Une journée aux frais exacts
+     (r1 : son propre relevé ; s : le P&L de Tradovate du jour) garde les siens — tant qu'ils couvrent autant de trades que le
+     relevé ce jour-là (fraisN ; inconnu d'avant : gardés) ; une journée que le carnet n'a pas entière garde sa part au prorata
+     (sans l'écrire) ; le reste du total va aux autres journées au prorata de leurs contrats, la dernière au centime près. Un reste
+     négatif (des frais exacts plus grands que le total) : le prorata d'avant, sans toucher aux journées exactes. Rend vrai si des
+     frais changent. */
+  function fraisRepartir(C) {
+    var R = C && C.tv && C.tv.frel; if (!R || !R.q || !(R.f >= 0)) return false;
+    C.tv.fraisS = C.tv.fraisS || {}; C.tv.fraisN = C.tv.fraisN || {};
+    var nc = {}, jours = Object.keys(R.q).sort(), totQ = 0;
+    C.tv.trades.forEach(function (t) { nc[t.date] = (nc[t.date] || 0) + 1; });
+    jours.forEach(function (j) { totQ += Number(R.q[j]) || 0; });
+    if (!totQ) return false;
+    var fixes = 0, horsQ = 0, libres = [], libQ = 0, exacts = {};
+    jours.forEach(function (j) {
+      var s = C.tv.fraisS[j], v = C.tv.fraisJour[j], fn = C.tv.fraisN[j];
+      if ((s === 'r1' || s === 's') && typeof v === 'number' && v >= 0 && (fn == null || fn === R.n[j])) { fixes += v; exacts[j] = 1; return; }
+      if (nc[j] !== R.n[j]) { horsQ += Number(R.q[j]) || 0; return; }
+      libres.push(j); libQ += Number(R.q[j]) || 0;
+    });
+    var reste = R.f - fixes - R.f * horsQ / totQ;
+    if (reste < -0.005) {                                   // incohérent : le prorata d'avant, les journées exactes laissées
+      reste = R.f * (libQ / totQ);
+    }
+    reste = Math.max(0, Math.round(reste * 100) / 100);
+    var ch = false, cumul = 0;
+    libres.forEach(function (j, i) {
+      var v = i === libres.length - 1 ? Math.round((reste - cumul) * 100) / 100 : (libQ ? Math.round(reste * R.q[j] / libQ * 100) / 100 : 0);
+      cumul += v; v = Math.max(0, v);
+      if (C.tv.fraisJour[j] !== v || C.tv.fraisS[j] !== 'r') { C.tv.fraisJour[j] = v; C.tv.fraisS[j] = 'r'; ch = true; }
+      delete C.tv.fraisN[j];
+    });
+    return ch;
+  }
+  window.tvxFraisRepartir = function (nom) { var d = getUserData(); var C = d && d.accounts && d.accounts[nom] ? tvCtxDe(nom, phaseDe(nom, d)) : null; return C ? fraisRepartir(C) : false; };
   // Les reprises du solde restées sans trades (tvAppliquer retire la marque d'une journée qui a reçu les siens) : retirées ;
   // une reprise où le trader a écrit (notes, note, vocal, vidéo) reste, à 0 $.
   function retirerReprises(C, de) {
@@ -1022,7 +1076,7 @@
           var marque = x.histo ? ' · <em class="tvx-ok">✓ historique importé</em>'
             : ok && cb.jours ? ' · <em class="tvx-ok">✓ ' + cb.jours + ' jour' + (cb.jours > 1 ? 's' : '') + ' repris</em>' : '';
           h += '<div class="tvx-lie"><div><b>' + esc(typeof nomDe === 'function' ? nomDe(n) : n) + (estDemoMinotor(d.accounts[n]) && typeof jdDemoPil === 'function' ? jdDemoPil() : '') + '</b>'
-            + '<span>' + esc(x.nom) + ' · ' + envHTML(x.env) + marque + '</span>' + cblLigne(x) + repLigne(x) + autoLigne(x) + releveLigne(x) + fraisLigne(n, d) + soldeLigne(n, d) + '</div>'
+            + '<span>' + esc(x.nom) + ' · ' + envHTML(x.env) + marque + '</span>' + cblLigne(x) + repLigne(x) + autoLigne(x) + releveLigne(x) + exactesLigne(n, d) + fraisLigne(n, d) + soldeLigne(n, d) + '</div>'
             + '<button type="button" class="settings-btn tvx-x" onclick="tvxDelier(\'' + esc(n).replace(/'/g, "\\'") + '\')">Délier</button></div>';
           // L'étape guidée : tant que le relevé n'est pas importé, les trois clics à faire dans Tradovate — pour tout
           // l'historique, ou, quand le solde l'a déjà donné jour par jour, pour le détail de chaque trade.
@@ -1099,8 +1153,20 @@
     if (!TVX.ext) return '';
     if (!a) return '<span class="tvx-cbl">L’extension ouvrira son relevé toute seule dès que ce compte sera affiché dans Tradovate, sans position ouverte.</span>';
     var h = a.at ? new Date(a.at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '';
-    if (a.etat === 'ok') return '<span class="tvx-cbl">Relevé ouvert tout seul dans Tradovate' + (h ? ' à ' + h : '') + ' : tes séances arrivent.</span>';
-    if (a.etat === 'bouton') return '<span class="tvx-cbl">L’extension ne trouve pas le bouton Rapports de Tradovate : ouvre-le une fois toi-même, elle retiendra le chemin.</span>';
+    if (a.etat === 'ok') {
+      // 0.10.6 : les journées relevées une à une après l'année
+      var jj = a.jours, sj = '';
+      if (jj && jj.etat === 'ok' && jj.n > 0) sj = ' Puis ' + jj.ok + ' journée' + (jj.ok > 1 ? 's' : '') + ' relevée' + (jj.ok > 1 ? 's' : '') + ' une à une : chacune prend son Total P/L de Tradovate.';
+      else if (jj && JOURS_ETAPES[jj.etat]) sj = ' Les journées une à une se sont arrêtées (' + JOURS_ETAPES[jj.etat] + ')' + (jj.n ? ' : ' + (jj.ok || 0) + ' sur ' + jj.n : '') + '.';
+      return '<span class="tvx-cbl">Relevé ouvert tout seul dans Tradovate' + (h ? ' à ' + h : '') + ' : tes séances arrivent.' + esc(sj) + '</span>';
+    }
+    if (a.etat === 'bouton') {
+      // 0.10.5 : les menus que l'extension a ouverts elle-même, et ce qu'elle y a vu (des intitulés de l'interface de Tradovate)
+      var M = a.menus && Array.isArray(a.menus.vus) ? a.menus : null, vu = '';
+      if (M && M.vus.length) vu = ' Menus ouverts : ' + M.vus.slice(0, 4).map(function (x) { return '« ' + String(x.m || '?').slice(0, 24) + ' »' + (x.l && x.l.length ? ' (' + x.l.slice(0, 6).map(function (y) { return String(y).slice(0, 32); }).join(', ') + ')' : ' (rien ne s’est ouvert)'); }).join(' · ') + '.';
+      else if (M) vu = ' Elle n’a trouvé aucun menu à ouvrir en haut de Tradovate.';
+      return '<span class="tvx-cbl">L’extension ne trouve pas le bouton Rapports de Tradovate' + (h ? ' (essai à ' + h + ')' : '') + '.' + esc(vu) + ' Ouvre tes rapports une fois toi-même : elle retiendra le chemin.</span>';
+    }
     if (a.etat === 'compte') return '<span class="tvx-cbl">Le relevé ouvert montrait un autre compte : affiche ce compte dans Tradovate (en haut, « Compte »).</span>';
     return '<span class="tvx-cbl">L’extension n’a pas pu lire ton relevé (' + esc(AUTO_ETAPES[a.etat] || a.etat || '?') + ') : ouvre-le une fois toi-même, comme ci-dessous.</span>';
   }
@@ -1129,7 +1195,8 @@
     if (!TVX.ext) return '';
     if (!r) return '<span class="tvx-flux">Aucun relevé vu par l’extension pour l’instant : ouvre Rapports dans Tradovate, Date « Cette année », puis Aller.</span>';
     var h = r.at ? new Date(r.at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '';
-    var forme = { page: 'lu à l’écran', html: 'page HTML', csv: 'CSV', json: 'JSON' + (r.cles && r.cles.length ? ' (' + r.cles.join(', ') + ')' : ''), erreur: 'refusé (' + r.statut + ')', autre: 'forme inconnue' }[r.forme] || r.forme;
+    var forme = { page: 'lu à l’écran', html: 'page HTML', csv: 'CSV', json: 'JSON' + (r.cles && r.cles.length ? ' (' + r.cles.join(', ') + ')' : ''), erreur: 'refusé (' + r.statut + ')', autre: 'forme inconnue',
+      vide: 'vu mais illisible : ' + (r.nom || '?') + (r.cles && r.cles.length ? ' (' + r.cles.join(', ') + ')' : '') }[r.forme] || r.forme;
     return '<span class="tvx-flux">Dernier relevé vu par l’extension' + (h ? ' à ' + h : '') + ' : ' + esc(String(r.hote || '')) + ' · ' + esc(forme) + (r.compte ? ' · compte ' + esc(String(r.compte)) : '')
       + ' · ' + (r.n ? r.n + ' trade' + (r.n > 1 ? 's' : '') + ' lu' + (r.n > 1 ? 's' : '') : 'aucun trade lu') + '.</span>';
   }
@@ -1144,6 +1211,17 @@
     return '';
   }
   // Le dernier relevé que Minotor a lu pour ce compte (0.10.2) : ses journées, ses trades, le tarif réel appris.
+  var JOURS_ETAPES = { perso: 'la période « Date personnalisée » introuvable', champ: 'le champ « Jour » introuvable', aller: 'le bouton Aller', lecture: 'le relevé de la journée n’est pas venu', autre: 'Tradovate a montré une autre période', attente: 'pas de réponse du relevé', erreur: 'une erreur', geste: 'tu as repris la main' };
+  /* 0.10.6 : combien de journées ont leurs frais exacts (leur propre relevé, ou le P&L de Tradovate du jour) et combien se
+     partagent le reste du total de l'année. */
+  function exactesLigne(n, d) {
+    var C = tvCtxDe(n, phaseDe(n, d)); if (!C || !C.tv || !C.tv.frel || !C.tv.fraisS) return '';
+    var R = C.tv.frel, ex = 0, rp = 0;
+    Object.keys(R.q || {}).forEach(function (j) { var s = C.tv.fraisS[j]; if (s === 'r1' || s === 's') ex++; else if (s === 'r') rp++; });
+    if (!ex && !rp) return '';
+    var t = 'Frais de Tradovate : total du relevé ' + tvxUsd(R.f) + (rp ? ' · ' + ex + ' journée' + (ex > 1 ? 's' : '') + ' au centime, ' + rp + ' qui se partage' + (rp > 1 ? 'nt' : '') + ' le reste (l’extension les relève une à une)' : ' · toutes les journées au centime') + '.';
+    return '<span class="tvx-cbl">' + esc(t) + '</span>';
+  }
   function releveLigne(x) {
     var r = x.hder; if (!r || !r.de) return '';
     var per = r.de === r.a ? 'du ' + jourCourt(r.de) : 'du ' + jourCourt(r.de) + ' au ' + jourCourt(r.a);

@@ -127,22 +127,41 @@ const HTMLF = '<table><tr><td>Gross P/L</td><td>$10.00</td></tr><tr><td># of Con
 // « Date » maison (pas un <select>), « Aller », puis ses tableaux (ALL TRADES et les trades) ; le deuxième « Aller » ajoute un trade.
 const VUE_CADRE = `<!doctype html><html><head><meta charset="utf-8"><title>Rapport</title></head><body style="background:#111;color:#fff;font:14px sans-serif">
 <div>DATE : <div id="dd" class="dropdown" style="display:inline-block;min-width:120px;background:#333">Aujourd’hui</div></div>
+<div><label>JOUR :</label> <input id="jour" type="text" value="11/09/2026"></div>
 <button id="aller">Aller</button><button>Télécharger le CSV</button><div id="res"></div>
 <script>
 var per = 'jour', n = Number(sessionStorage.getItem('n') || 0), dd = document.getElementById('dd');
 dd.addEventListener('click', function () {
   if (document.getElementById('dd-l')) return;
   var l = document.createElement('ul'); l.id = 'dd-l';
-  ['Aujourd’hui', 'Cette semaine', 'Cette année'].forEach(function (t, i) { var li = document.createElement('li'); li.textContent = t;
-    li.addEventListener('click', function () { per = ['jour', 'semaine', 'annee'][i]; dd.textContent = t; l.remove(); }); l.appendChild(li); });
+  ['Aujourd’hui', 'Cette semaine', 'Cette année', 'Date personnalisée'].forEach(function (t, i) { var li = document.createElement('li'); li.textContent = t;
+    li.addEventListener('click', function () { per = ['jour', 'semaine', 'annee', 'perso'][i]; dd.textContent = t; l.remove(); }); l.appendChild(li); });
   document.body.appendChild(l);
 });
 document.getElementById('aller').addEventListener('click', function () {
   n++; sessionStorage.setItem('n', String(n));
   var L = per === 'annee' ? ['<tr><td>MNQZ6</td><td>1</td><td>21000.00</td><td>11/06/2026 15:31:00</td><td>1min</td><td>11/06/2026 15:32:00</td><td>21012.00</td><td>$24.00</td></tr>',
     '<tr><td>MNQZ6</td><td>2</td><td>21020.00</td><td>11/06/2026 15:40:00</td><td>1min</td><td>11/06/2026 15:41:00</td><td>21010.00</td><td>$(40.00)</td></tr>'] : [];
-  if (per === 'annee' && n > 1) L.push('<tr><td>MNQZ6</td><td>1</td><td>21050.00</td><td>11/05/2026 15:00:00</td><td>1min</td><td>11/05/2026 15:01:00</td><td>21060.00</td><td>$20.00</td></tr>');
-  document.getElementById('res').innerHTML = '<table><tr><td>Trade Fees &amp; Comm.</td><td>$(2.00)</td></tr><tr><td># of Contracts</td><td>' + (n > 1 ? 4 : 3) + '</td></tr></table>'
+  var JEU = '<tr><td>MNQZ6</td><td>1</td><td>21050.00</td><td>11/05/2026 15:00:00</td><td>1min</td><td>11/05/2026 15:01:00</td><td>21060.00</td><td>$20.00</td></tr>';
+  if (per === 'annee' && n > 1) L.push(JEU);
+  // l'année : un seul total de frais ($(2.00) pour 4 contrats) ; une journée seule (« Date personnalisée ») : ses frais exacts —
+  // vendredi $(1.20) pour 3 contrats, jeudi $(0.80) pour 1 (le prorata de l'année aurait donné 1,50 et 0,50)
+  var fr = per === 'annee' ? (n > 1 ? '$(2.00)' : '$(1.20)') : '$(2.00)', ct = n > 1 ? 4 : 3;
+  if (per === 'perso') {
+    var j = document.getElementById('jour').value.trim();
+    if (j === '11/06/2026') { L = L.length ? L : ['<tr><td>MNQZ6</td><td>1</td><td>21000.00</td><td>11/06/2026 15:31:00</td><td>1min</td><td>11/06/2026 15:32:00</td><td>21012.00</td><td>$24.00</td></tr>',
+      '<tr><td>MNQZ6</td><td>2</td><td>21020.00</td><td>11/06/2026 15:40:00</td><td>1min</td><td>11/06/2026 15:41:00</td><td>21010.00</td><td>$(40.00)</td></tr>']; fr = '$(1.20)'; ct = 3; }
+    else if (j === '11/05/2026') { L = [JEU]; fr = '$(0.80)'; ct = 1; }
+    else { L = []; fr = '$0.00'; ct = 0; }
+    window.__jours = (window.__jours || []).concat([j]);
+  }
+  if (/grille/.test(location.search)) {      // 0.10.5 : un relevé dessiné en grille (des div), pas un tableau
+    var C = ['SYMBOL', 'QTY', 'BUY PRICE', 'BUY TIME', 'DURATION', 'SELL TIME', 'SELL PRICE', 'P&L'], R = [['MNQZ6', '1', '21000.00', '11/03/2026 15:00:00', '1min', '11/03/2026 15:01:00', '21015.00', '$30.00']];
+    var row = function (c) { return '<div class="r">' + c.map(function (x) { return '<div class="c">' + x.replace(/&/g, '&amp;') + '</div>'; }).join('') + '</div>'; };
+    document.getElementById('res').innerHTML = '<div class="tot"><div>Trade Fees &amp; Comm.</div><div>$(0.64)</div></div><div class="g">' + row(C) + R.map(row).join('') + '</div>';
+    return;
+  }
+  document.getElementById('res').innerHTML = '<table><tr><td>Trade Fees &amp; Comm.</td><td>' + fr + '</td></tr><tr><td># of Contracts</td><td>' + ct + '</td></tr></table>'
     + '<table><tr><th>SYMBOL</th><th>QTY</th><th>BUY PRICE</th><th>BUY TIME</th><th>DURATION</th><th>SELL TIME</th><th>SELL PRICE</th><th>P&amp;L</th></tr>' + L.join('') + '</table>';
 });
 </script></body></html>`;
@@ -602,10 +621,107 @@ ok((await tv.evaluate(() => window.__ouvertures)) === 1, 'l’historique est là
   const au3 = await attendre(async () => { const d = await disque(); const a = (d.autoHisto || {})['demo|89']; return a && a.at > tB ? a : null; }, 150000, 1000);
   const fait = (await disque()).releverFait;
   const ui3 = await tv.evaluate(() => ({ ouv: window.__ouvertures, cadre: !!document.getElementById('rap-cadre'), ordre: window.__ordre }));
-  ok(au3 && au3.etat === 'ok' && fait && fait.etat === 'aller' && ui3.ouv === ouvA + 1 && !ui3.cadre && ui3.ordre === 0,
+  ok(au3 && au3.etat === 'ok' && fait && fait.etat === 'jours-ok' && ui3.ouv === ouvA + 1 && !ui3.cadre && ui3.ordre === 0,
     'seule : le menu, Rapports, « Cette année » et Aller dans le cadre (liste maison), le relevé lu, la fenêtre refermée (' + JSON.stringify({ au3, fait, ui3 }) + ')');
   const jeu = await attendre(() => m.evaluate(k => (getUserData().accounts[k].funded.tv.trades || []).some(t => t.date === '2026-11-05'), KF), 10000);
   ok(jeu, '… et le trade du jeudi qu’il ajoute arrive dans Minotor');
+  // 0.10.6 : puis chaque journée relevée seule (« Date personnalisée », le champ JOUR, Aller) : ses frais exacts, son Total P/L
+  ok(fait && fait.ok === 2 && fait.n === 2 && au3.jours && au3.jours.etat === 'ok' && au3.jours.ok === 2,
+    '0.10.6 : après l’année, vendredi et jeudi relevés seuls, l’un après l’autre (' + JSON.stringify({ fait, jours: au3 && au3.jours }) + ')');
+  const fx = await attendre(() => m.evaluate(k => { const tv = getUserData().accounts[k].funded.tv; const v = tv.fraisJour['2026-11-06'], j = tv.fraisJour['2026-11-05'];
+    return v === 1.2 && j === 0.8 ? { v, j, sv: tv.fraisS['2026-11-06'], sj: tv.fraisS['2026-11-05'], pl: (getUserData().accounts[k].funded.days.find(d => String(d.date).slice(0, 10) === '2026-11-06') || {}).pl } : null; }, KF), 10000);
+  ok(fx && fx.sv === 'r1' && fx.sj === 'r1' && fx.pl === Math.round((24 - 40 - 1.2) * 100) / 100,
+    '… chaque journée prend ses frais exacts (vendredi 1,20 $, jeudi 0,80 $, au lieu de 1,50 et 0,50 au prorata de l’année) : vendredi à ' + (fx && fx.pl) + ' $ (' + JSON.stringify(fx) + ')');
+  const jl = (await disque()).joursLus || {};
+  ok(Object.keys(jl['PA-APEX-123456-02'] || {}).sort().join(',') === '2026-11-05,2026-11-06', '… et l’extension retient les journées déjà relevées seules (' + JSON.stringify(Object.keys(jl['PA-APEX-123456-02'] || {})) + ')');
+}
+
+// ── 0.10.5 : un relevé dessiné en grille (des div, pas un tableau) — lu quand même ──
+{
+  const KF = await m.evaluate(() => Object.keys(getUserData().accounts).find(k => getUserData().accounts[k].tvx && getUserData().accounts[k].tvx.id === 89));
+  await tv.evaluate(() => {
+    const mo = document.createElement('div'); mo.id = 'rap-grille';
+    Object.assign(mo.style, { position: 'fixed', top: '50px', left: '50px', width: '900px', height: '600px', background: '#222' });
+    mo.innerHTML = '<iframe id="cadre2" src="https://rpt-demo.tradovateapi.com/vue.html?account=PA-APEX-123456-02&grille=1"></iframe>';
+    document.body.appendChild(mo);
+    Object.assign(document.getElementById('cadre2').style, { width: '880px', height: '540px', border: '0' });
+  });
+  const fG = await attendre(async () => tv.frames().find(x => /grille=1/.test(x.url())), 8000);
+  await pause(800);
+  await fG.evaluate(async () => { document.getElementById('dd').click(); await new Promise(r => setTimeout(r, 200));
+    [...document.querySelectorAll('#dd-l li')].find(li => li.textContent === 'Cette année').click(); await new Promise(r => setTimeout(r, 200)); document.getElementById('aller').click(); });
+  const g3 = await attendre(() => m.evaluate(k => { const L = (getUserData().accounts[k].funded.tv.trades || []).filter(t => t.date === '2026-11-03').map(t => t.brut); return L.length ? L : null; }, KF), 15000);
+  ok(g3 && g3.length === 1 && g3[0] === 30, 'un relevé dessiné en grille (des div) : lu quand même, le trade du 3 novembre arrive (' + JSON.stringify(g3) + ')');
+  await tv.evaluate(() => document.getElementById('rap-grille').remove());
+}
+
+// ── 0.10.5 : « Rapports » caché dans un menu que personne n'a montré (« l'extension doit aller d'elle-même regarder les autres
+// jours ») — elle ouvre elle-même les menus de la barre du haut, jamais « Se déconnecter », referme celui qui n'a pas Rapports ──
+{
+  const KF = await m.evaluate(() => Object.keys(getUserData().accounts).find(k => getUserData().accounts[k].tvx && getUserData().accounts[k].tvx.id === 89));
+  await tv.evaluate(() => {
+    const vieux = document.getElementById('menu'); if (vieux) vieux.remove();
+    const vl = document.getElementById('menu-l'); if (vl) vl.remove();
+    window.__deco = 0; window.__plus = 0; window.__nav = 0;
+    const barre = document.createElement('div'); barre.id = 'barre2';
+    Object.assign(barre.style, { position: 'fixed', top: '4px', right: '200px', height: '32px', display: 'flex', gap: '8px' });
+    barre.innerHTML = '<button id="deco" aria-haspopup="menu" class="menu-user">Se déconnecter</button><button id="plus" aria-haspopup="menu" class="more-btn">⋮</button>'
+      + '<div id="nav" class="nav-toggle" aria-expanded="false"><i class="icon-bars"></i></div>';
+    document.body.appendChild(barre);
+    ['plus', 'nav'].forEach(id => Object.assign(document.getElementById(id).style, { width: '30px', height: '30px', display: 'inline-block', background: '#444' }));
+    document.getElementById('deco').addEventListener('click', () => { window.__deco++; });
+    const basculer = (id, items, surRapports) => document.getElementById(id).addEventListener('click', () => {
+      window['__' + id]++;
+      const ex = document.getElementById(id + '-l'); if (ex) { ex.remove(); return; }
+      const l = document.createElement('div'); l.id = id + '-l';
+      Object.assign(l.style, { position: 'fixed', top: '44px', right: '200px', width: '180px', background: '#333', color: '#fff' });
+      l.innerHTML = items.map(t => '<div class="mi">' + t + '</div>').join('');
+      [...l.children].forEach(x => Object.assign(x.style, { height: '24px', display: 'block' }));
+      if (surRapports) [...l.children].find(x => x.textContent === 'Rapports du compte').addEventListener('click', () => { l.remove(); surRapports(); });
+      document.body.appendChild(l);
+    });
+    basculer('plus', ['Réglages', 'Aide', 'Thème'], null);
+    basculer('nav', ['Comptes', 'Rapports du compte'], () => {
+      window.__ouvertures++;
+      const mo = document.createElement('div'); mo.id = 'rap-cadre';
+      Object.assign(mo.style, { position: 'fixed', top: '50px', left: '50px', width: '900px', height: '600px', background: '#222' });
+      mo.innerHTML = '<span id="cadre-x">×</span><iframe id="cadre" src="https://rpt-demo.tradovateapi.com/vue.html?account=PA-APEX-123456-02"></iframe>';
+      document.body.appendChild(mo);
+      Object.assign(document.getElementById('cadre-x').style, { position: 'absolute', top: '8px', right: '8px', width: '20px', height: '20px', display: 'inline-block' });
+      Object.assign(document.getElementById('cadre').style, { position: 'absolute', top: '40px', left: '0', width: '880px', height: '540px', border: '0' });
+      document.getElementById('cadre-x').addEventListener('click', () => mo.remove());
+    });
+  });
+  const sw = ctx.serviceWorkers()[0];
+  await m.evaluate(k => { const x = getUserData().accounts[k].tvx; delete x.histo; delete x.hfr; delete x.hde; }, KF);
+  await sw.evaluate(() => new Promise(r => chrome.storage.local.remove(['autoHisto', 'cheminRapports'], r)));
+  const ouvC = await tv.evaluate(() => window.__ouvertures), tC = Date.now();
+  await relancer();
+  const au4 = await attendre(async () => { const d = await disque(); const a = (d.autoHisto || {})['demo|89']; return a && a.at > tC ? a : null; }, 150000, 1000);
+  const dk4 = await disque(), ch4 = dk4.cheminRapports;
+  const ui4 = await tv.evaluate(() => ({ ouv: window.__ouvertures, deco: window.__deco, plus: window.__plus, nav: window.__nav, plusOuvert: !!document.getElementById('plus-l'), navOuvert: !!document.getElementById('nav-l'), cadre: !!document.getElementById('rap-cadre'), ordre: window.__ordre }));
+  ok(au4 && au4.etat === 'ok' && au4.v === '0.10.6' && ui4.ouv === ouvC + 1 && ui4.nav === 1 && !ui4.navOuvert && !ui4.cadre && ui4.ordre === 0,
+    'personne n’a montré le chemin : l’extension ouvre elle-même le menu qui porte « Rapports du compte », relève « Cette année » dans le cadre et referme (' + JSON.stringify({ au4, ui4 }) + ')');
+  ok(ui4.deco === 0, '… sans jamais toucher à « Se déconnecter »');
+  ok(ui4.plus === 2 && !ui4.plusOuvert, '… le menu ⋮ sans Rapports ouvert puis refermé (' + ui4.plus + ' clics)');
+  ok(ch4 && ch4.auto === 1 && ch4.etapes.length === 2 && ch4.etapes[1].txt === 'Rapports du compte', '… et le chemin trouvé est retenu pour la fois suivante (' + JSON.stringify(ch4 && ch4.etapes.map(e => e.txt || e.cls)) + ')');
+  // aucun menu n'a Rapports : l'échec dit ce qu'elle a ouvert et vu, dans Mon profil
+  await tv.evaluate(() => { document.getElementById('nav').remove(); });
+  await m.evaluate(k => { const x = getUserData().accounts[k].tvx; delete x.histo; delete x.hfr; delete x.hde; }, KF);
+  await sw.evaluate(() => new Promise(r => chrome.storage.local.remove(['autoHisto', 'cheminRapports'], r)));
+  const tD = Date.now();
+  await relancer();
+  const au5 = await attendre(async () => { const d = await disque(); const a = (d.autoHisto || {})['demo|89']; return a && a.at > tD ? a : null; }, 150000, 1000);
+  const ui5 = await tv.evaluate(() => ({ deco: window.__deco, plusOuvert: !!document.getElementById('plus-l') }));
+  const vu5 = au5 && au5.menus && au5.menus.vus.find(x => x.m === '⋮');
+  ok(au5 && au5.etat === 'bouton' && vu5 && vu5.l.join(',') === 'Réglages,Aide,Thème' && ui5.deco === 0 && !ui5.plusOuvert,
+    'aucun menu ne porte Rapports : « bouton », avec les menus ouverts et ce qu’ils montraient (' + JSON.stringify({ au5, ui5 }) + ')');
+  await m.evaluate(() => { try { openSettings(); } catch (e) {} });
+  const pr5 = await attendre(() => m.evaluate(() => { const e = document.getElementById('tvx-pref'); const t = e ? e.textContent.replace(/\s+/g, ' ') : ''; return /Menus ouverts/.test(t) ? t : null; }), 8000);
+  ok(pr5 && /Menus ouverts : « ⋮ » \(Réglages, Aide, Thème\)/.test(pr5), 'Mon profil dit les menus que l’extension a ouverts : « ' + ((pr5 || '').match(/L’extension ne trouve pas[^.]*\.[^.]*\./) || [''])[0] + ' »');
+  await m.screenshot({ path: S + 'shots/tvxe2e_menus_' + W + '.png' });
+  await m.evaluate(() => { try { closeSettings(); } catch (e) {} });
+  await tv.evaluate(() => { const b = document.getElementById('barre2'); if (b) b.remove(); });
 }
 
 // ── Rien vers Tradovate, rien de cassé ──
