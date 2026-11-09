@@ -340,3 +340,33 @@ le fil d'Ariane (« pas fan »), le Codex en haut de page et dans la Communauté
   (`--vp`) ; la fenêtre du Mode Trading se relève comme posée sur un bureau ; le Minotor Pass en fenêtre inclinée (`.fenetre-3d`,
   `commu-pass.webp`) ; l'iPhone de la Communauté pivote (`--p`).
 - Tests : `vente.mjs` (six écrans en 3D, `--q` de 0 à 1) ; l'audit ignore `.scene3d`.
+
+## L'accueil en scènes de motion, sur de vrais morceaux de l'appli en HTML (9 novembre 2026, aperçu)
+
+Demande : « c'est nul… y a rien de motion et de 3D… il faut que ça soit sur toute la page ! La visite, c'est juste un empilement de la
+même animation ! Et tu prends des vidéos, c'est pas ça que je t'ai demandé » ; storyboard accepté (« vas-y »). **Ni capture ni vidéo** :
+- **Les instantanés** (`outils/vente/instantanes.mjs`, `cd outils/tests && node ../vente/instantanes.mjs [nom…]`) : l'appli ouverte avec le
+  trader de démonstration ; chaque morceau est cloné avec **chaque style calculé** (différence avec les valeurs par défaut d'un iframe
+  vierge), ses tailles exactes (`flex-shrink:0` : rien ne rétrécit), ses `::before`/`::after` en règles à part, un `<canvas>` en image, les
+  valeurs des champs ; ni id, ni gestionnaires, ni bulles. Les styles identiques deviennent des classes **préfixées par le nom du morceau**
+  (sinon deux morceaux s'écrasent) ; le morceau racine perd position, décalage, marge et transformation venus de l'appli (le bloc du chrono
+  était à `top:360px`) ; un élément collant ou fixe reprend sa place. Écrit `vente/instantanes/<nom>.html` (2 à 32 Ko compressés). Les
+  morceaux : `carte`, `carte-finance`, `accueil-haut` (le trésor), `tresor`, `bilan`, `firmes`, `stats`, `calendrier-seances`, `discipline`,
+  `regles`, `objectifs`, `post`, `payouts`, `semaine`, `seance-vide`, `seance-pleine` (la feuille « Saisir ma séance »), `strategie`
+  (« Ta forme »), `comparateur`, `comparateur-2`, et `mt-chrono`, `mt-briefing`, `mt-fil`, `mt-comptes` (un jeudi de séance :
+  `demo-seance.mjs`, partagé avec `extraire.mjs seance`). Vérifié : la carte en HTML est identique à sa capture.
+- **Le moteur** (`outils/vente/motion.js`, copié par `pages.py`) : une scène `[data-scene]` est une section collante (`--h` en vh) ; ses
+  morceaux (`[data-inst]`) se chargent à l'approche ; sa chorégraphie (`SCENES[nom]`) pose des Web Animations **en pause** dont on règle
+  `currentTime` selon le défilement (1 000 pas), plus des mises à jour à la main. Les gestes : `taille` (largeur voulue, hauteur bornée à
+  66 % de l'écran, 44 % au téléphone), `chiffres` (chaque montant, pourcentage ou nombre défile depuis zéro, au même format), `traces`
+  (les courbes se dessinent), `barres` (les barres poussent), `cascade`, le curseur et son onde, les coches posées sur les règles.
+- **Les huit scènes** : le haut (le titre s'efface, le tableau de bord se construit en 3D : le trésor, les deux cartes, les payouts
+  certifiés), **Mes comptes** (la carte en vue éclatée, couches écartées en Z, la médaille, puis la voisine), **Saisir ma séance** (la
+  feuille s'ouvre, le curseur choisit Gain, le montant s'écrit jusqu'à 450, Enregistrer, la carte arrive), **Comptabilité** (les firmes
+  tombent comme des tickets, le bilan passe devant), **Statistiques** (la carte des séances vue du dessus, les jours qui se colorent, puis
+  le P&L), **Discipline et Ma stratégie** (les règles se cochent, la discipline, « Ta forme » et « En forme » qui s'allume), **Mode
+  Trading** (le chrono de l'ISM défile jusqu'à zéro, cadre ambre à 5 min, rouge à 1 min ; les titres du fil arrivent), **Communauté**
+  (la séance publiée, le Classement qui se réordonne, la semaine). Chaque scène a ses légendes qui s'allument au fil de l'animation.
+- **Retirés de l'accueil** : la scène des écrans en 3D et le curseur de l'écran central, la visite, les cartes annotées, le vrai net, la
+  salle de séance, la Communauté à iPhone (leurs styles restent dans `commun.css`, à nettoyer une fois validé).
+- Tests : `vente.mjs` (huit scènes montées avec leurs morceaux ; au milieu de la scène Mes comptes, le P&L arrive à +$2,140).

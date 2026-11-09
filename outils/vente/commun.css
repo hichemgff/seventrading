@@ -829,3 +829,68 @@ footer{border-top:1px solid var(--line);padding:64px 0 44px;font-size:14px;color
 .demo .notif b{font-size:12.5px}.demo .notif .ic{width:28px;height:28px;font-size:13px}
 @media (max-width:860px){.demo .fil-notifs{display:none}}
 @media (prefers-reduced-motion:reduce){.demo-curseur,.demo-clic{display:none}}
+
+/* ───────── Les scènes de motion (9 novembre 2026 : « motion et 3D sur toute la page », de vrais morceaux de l'appli) ─────────
+   Une scène = une section collante (--h en vh) ; à gauche le texte et ses légendes qui s'allument, à droite la scène en 3D où de
+   vrais morceaux de l'appli (vente/instantanes/, chargés par motion.js) s'animent au défilement. */
+.mo{position:relative;height:calc(var(--h,300)*1vh);padding:0}
+.mo-colle{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:center;overflow:hidden;padding-top:60px}
+.mo-g{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(24px,4vw,64px);align-items:center;width:100%}
+.mo.inverse .mo-texte{order:2}
+.mo.inverse .mo-g{grid-template-columns:minmax(0,7fr) minmax(0,4fr)}
+.mo.centre .mo-g{grid-template-columns:1fr;gap:20px}
+.mo.centre .mo-texte{text-align:center;max-width:760px;margin:0 auto}
+.mo.centre .mo-legendes{justify-content:center}
+.mo-texte h2{font-size:clamp(30px,3.4vw,50px);margin:8px 0 12px}
+.mo-chapeau{color:rgba(235,235,245,.66);font-size:17px;line-height:1.5;margin:0 0 20px}
+.mo-legendes{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.mo.centre .mo-legendes{display:flex;flex-wrap:wrap;gap:10px 28px}
+.mo-legende{display:block;padding-left:14px;border-left:2px solid rgba(233,199,95,.5)}
+.mo-legende b{display:block;font-size:15.5px;font-weight:600;color:#fff}
+.mo-legende span{font-size:14px;color:rgba(235,235,245,.6)}
+.mo.centre .mo-legende{text-align:left}
+.mo-scene{position:relative;perspective:1800px;perspective-origin:50% 40%;min-width:0}
+.mo-plateau{position:relative;transform-style:preserve-3d;display:flex;align-items:center;justify-content:center;gap:clamp(16px,2vw,28px);min-height:min(62vh,640px)}
+.mo-inst{position:relative;transform-style:preserve-3d;flex:0 0 auto}
+.mo-inst>:not(style){transform-origin:0 0}
+.mo-inst .account-card,.mo-inst .account-card>*{transform-style:preserve-3d;overflow:visible!important}
+.mo:not(.mo-pret) .mo-inst{opacity:0}
+.mo-pile{display:grid;place-items:center;transform-style:preserve-3d}
+.mo-pile>.mo-inst{grid-area:1/1}
+.mo-curseur{position:absolute;left:0;top:0;z-index:20;width:22px;height:22px;pointer-events:none}
+.mo-curseur svg{width:22px;height:22px;fill:#fff;stroke:#000;stroke-width:1.2;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}
+.mo-curseur i{position:absolute;left:-12px;top:-12px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.45);opacity:0}
+.mo-coche{position:absolute;inset:-2px;display:grid;place-items:center;border-radius:50%;background:#30D158}
+.mo-coche svg{width:72%;height:72%;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+/* Le haut : le titre au-dessus, le tableau de bord en 3D dessous */
+.mo-tableau .mo-colle{justify-content:flex-start;padding-top:clamp(96px,11vh,130px)}
+.mo-titre{position:relative;z-index:3}
+.mo-titre h1{font-size:clamp(42px,6vw,86px);letter-spacing:-.04em;max-width:13ch;margin:18px auto 16px}
+.mo-titre .chapeau{max-width:56ch;margin:0 auto 22px}
+.mo-tableau .mo-scene{flex:1;margin-top:clamp(10px,2vh,30px)}
+.mo-tableau .mo-plateau{display:block;height:100%;min-height:0;width:min(1000px,92vw);margin:0 auto}
+.mo-tableau .mo-inst{position:absolute}
+.mo-tableau .base{left:50%;top:4%;transform:translateX(-50%)}
+.mo-tableau [data-inst="accueil-haut"]{left:calc(50% - min(490px,46vw))}
+.mo-tableau .g{left:-12%;top:40%}
+.mo-tableau .d{right:-12%;top:44%}
+.mo-tableau .h{right:2%;top:-2%}
+/* Les autres scènes : quelques placements */
+.mo-seance .mo-plateau{gap:0}
+.mo-seance .apres{position:absolute;right:2%;top:50%;margin-top:-28%}
+
+.mo-commu .mo-plateau{display:block;min-height:min(64vh,620px)}
+.mo-commu [data-inst="post"]{position:absolute;left:4%;top:8%}
+.mo-commu [data-inst="payouts"]{position:absolute;right:0;top:0}
+.mo-commu [data-inst="semaine"]{position:absolute;right:4%;bottom:0}
+@media (max-width:900px){
+  .mo-g,.mo.inverse .mo-g{grid-template-columns:1fr;gap:14px}
+  .mo.inverse .mo-texte{order:0}
+  .mo-texte h2{font-size:26px;margin:4px 0 6px}
+  .mo-chapeau{display:none}
+  .mo-legendes{display:flex;flex-wrap:wrap;gap:6px 16px}
+  .mo-legende span{display:none}
+  .mo-plateau{min-height:46vh}
+  .mo-tableau .g{left:-6%;top:44%}.mo-tableau .d{right:-6%;top:48%}.mo-tableau .h{display:none}
+}
+@media (prefers-reduced-motion:reduce){.mo{height:auto}.mo-colle{position:relative;height:auto;padding:80px 0}}
