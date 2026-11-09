@@ -139,7 +139,9 @@ Orichalque, Diamant = Adamant ; Commun → Primordial comme ci-dessus).
     confettis** ni de son ; rien de natif, aucun `title`.
 - **L'ouverture d'un coffre en 3D** (`outils/communaute/pass-3d.js`, préfixe `ps3`, état `PS3` ; 30 octobre 2026, demande de
   l'utilisateur : « l'animation de l'ouverture des coffres, fais-moi une vraie animation 3D de qualité, quelque chose avec un vrai
-  effet wow ») : une scène three.js r128 (chargée à la demande par `m3Charger` d'`index.html`, comme le monde, puis
+  effet wow ») — **refaite le 8 novembre 2026 en motion design, d'après le storyboard validé par l'utilisateur : note
+  `communaute-pass-ouverture`** (le faisceau, le socle gravé du labyrinthe, les ondes, Hélios, les stèles, le nom, la rareté, la sphère,
+  la carte sur son champ ; la relique, les rayons et le cercle des runes ci-dessous sont retirés — ce qui suit est l'historique) : une scène three.js r128 (chargée à la demande par `m3Charger` d'`index.html`, comme le monde, puis
   `RoundedBoxGeometry` et `RoomEnvironment` ; `ps3Prechauffer`, appelé par l'onglet des coffres) **derrière la fenêtre**
   `#ps-ouv` (le canevas `.ps3-cv`, `aria-hidden`, plein écran, opaque, noir).
   - **Le coffre en volume** (`ps3Scene`, `PS3_COF`) : le corps (bois sombre ou obsidienne), les ferrures, la serrure, le couvercle

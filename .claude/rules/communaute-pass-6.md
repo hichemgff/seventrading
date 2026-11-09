@@ -154,7 +154,8 @@ réduit ; des captures de chaque page. Adaptés aux cinq onglets : `minotorpass.
 **Relevé le 8 novembre 2026** (au retrait des ambiances, sans lien avec lui) : « le compteur a défilé jusqu'au nouveau total (1 740) »
 échoue en 1440 900 et 390 844, **aussi sur le commit d'avant** (8c31a32) — la réclamation d'une tâche fige la page environ 1,3 s, le
 compteur ne part qu'à 2,2 s et le test le lit à 2,05 s (1 714). À regarder : le temps du dessin après une réclamation, ou l'attente
-du test.
+du test. Revu le même jour (l'ouverture des coffres, note `communaute-pass-ouverture`) : instable, sur cc1fadb aussi (trois
+échecs sur cinq) — le compteur lu à 1 710 ou 1 715 au lieu de 1 740, il y arrive 0,1 à 0,25 s plus tard.
 
 ## À valider avec l'utilisateur
 

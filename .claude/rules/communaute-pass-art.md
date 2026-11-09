@@ -127,19 +127,69 @@ cartes (`.psa-vit`, `role=list`, la bulle `data-tip` : le nom et la rareté) ; '
 identifiants du Codex au plus, relus sans doublon ni inconnue, `psaVxLire` ; jamais un montant ; aucune règle Firestore à publier).
 L'agent des profils de la Communauté l'appelle s'il existe (`typeof psArtVitrineHTML === 'function'`).
 
-## Les coffres 3D (`pass-3d.js`) : le même modèle, de vraies matières, plus aucun bord en escalier
+## Les coffres 3D (`pass-3d.js`) : quatre objets de collection (refaits le 8 novembre 2026)
 
-- **Les matières dessinées une fois** (`ps3Tex`, gardées dans `PS3.tx`, un bruit de valeur `ps3Bruit` et des canevas) : le bois de
-  chaque coffre (`ps3TexBois` : quatre planches, leur fil ondé, leurs joints, un nœud — chêne pour Hermès, noyer pour Ploutos, ébène
-  pour Midas), l'obsidienne veinée du Minotaure (`ps3TexPierre`), **le cuir des sangles** (`ps3TexCuir` : son grain, ses bords usés,
-  une couture à chaque bord — fauve, noir, sang-de-bœuf, noir), le métal martelé (`ps3TexMetal`) ; chacune sa couleur (sRGB) et ses
-  données (le relief dans le rouge pour `bumpMap`, la rugosité dans le vert pour `roughnessMap`). `PS3_COF` dit l'essence, les deux
-  teintes du bois, le cuir, le métal.
-- **Le coffre** (`ps3Coffre`, mêmes pièces animées : `cof`, `piv`, `filet`, `fond`, `fuite`) : le corps de bois aux arêtes arrondies
-  (`RoundedBoxGeometry` à 6 segments), **deux sangles de cuir** (à la place des bandes de métal) et leurs filets, les ferrures et les
-  montants de métal martelé, **des rivets bombés** (`InstancedMesh` : sur les sangles, la serrure, les montants), le couvercle de
-  planches (le fil dans sa longueur) cerclé de cuir, 96 segments ; les cornes d'ivoire vernies du Minotaure (`MeshPhysicalMaterial`,
-  `clearcoat`). La vitrine pose ses filets plus doux (0,22 de la couleur de la rareté).
+Demande de l'utilisateur (8 novembre 2026, la capture de la boutique d'un concurrent à l'appui : une malle monogrammée, une mallette
+moulée à l'autocollant, une caisse blindée futuriste) : « L'animation est bien. Ce qui me dérange, c'est le design des boîtes, qui est
+moche. J'aimerais des boîtes dans ce style-là, mais adapté à Minotor Trading, donc mythologie grecque mélangée au trading. » **Rien n'en
+est copié** (ni nom, ni texte, ni logo, ni motif, ni visage) : le style seul — des objets de collection désirables, des matières
+crédibles, des détails, une silhouette par prix. Les coffres de bois à sangles d'avant (chêne, noyer, ébène, obsidienne ; `ps3TexBois`,
+`ps3TexPierre`) sont retirés. Noms, prix, chances et identifiants inchangés ; **la valeur monte d'un coffre à l'autre** : la toile et le
+cuir, l'aluminium, la laque et l'or, le titane et la lumière. `PS3_COF` : la forme, la taille (W, D, Hb le corps, hL le couvercle), les
+filets au repos, `mat` (ce que dit `ps3Coffre().mat`).
+
+- **Hermès (`bronze`) — la malle de voyage** (`ps3Malle`) : la toile enduite ton pierre et son **monogramme en bronze sombre**
+  (`ps3TexToile`, 512 px, `ps3Motif` : le « M » aux cornes des Mint’or — `PS_MINT_M` —, le caducée, l'aile à cinq plumes, deux bougies
+  de chandelier — pleine et creuse —, la petite grecque, en quinconce) ; des bordures de cuir noir sur les vingt-quatre arêtes et deux
+  lattes autour du corps (une géométrie fusionnée par pièce, `ps3Fusion`), seize coins et des clous de bronze (`InstancedMesh`), la
+  poignée de cuir du couvercle, deux poignées sur les côtés, deux fermoirs, la serrure (le trou de la clé : un filet).
+- **Ploutos (`argent`) — la mallette du desk** (`ps3Mallette`) : une attaché-case d'aluminium strié posée à plat (une mallette de billets
+  des années 80) — les stries dans le relief (`ps3TexBrosse(true)`), trois nervures sur le couvercle, les cadres d'aluminium de la fente
+  (`ps3Bloc` : un anneau extrudé), huit coins chromés, deux serrures à molettes chiffrées (`ps3TexMolettes`, leur trou de clé lumineux),
+  la poignée noire, les charnières ; **trois autocollants découpés** (`ps3TexCollant`, l'alpha découpe la forme) : **la corne d'abondance
+  du Codex** (la pièce d'or de `pass-art/corne-p.webp`, cerclée d'or sur son liseré blanc ; chargée d'avance par `ps3Prechauffer` —
+  `ps3ImgCorne` — ; pas encore là, une pièce gravée à sa place, redessinée à son arrivée ; le portrait de Ploutos l'attend quelques
+  secondes, `ps3CorneLa`), **« NQ · NASDAQ 100 »** et ses chandeliers d'or (sur le flanc droit), **une bougie d'or** sur un carré noir.
+- **Midas (`or`) — la mallette noire que l'or gagne** (`ps3Midas`) : la laque vernie (`MeshPhysicalMaterial`, `clearcoat`) ; **une seule
+  matière pour la laque et l'or** (`ps3MatMidas`, un `onBeforeCompile` ; `PS3_GLSL_BRUIT`) : un masque calculé dans l'espace du coffre
+  (continu d'une face à l'autre et du corps au couvercle, `uO`) — la moitié droite en or martelé (le relief seulement sur l'or, `bumpK`),
+  la frontière ondulée qui s'avance jusqu'à la main, et **des fêlures d'or d'épaisseur constante** dans la laque autour d'elle (la
+  distance à la ligne où le bruit vaut ½, divisée par sa pente : un kintsugi, jamais une coulure) ; **l'empreinte d'une main** d'or
+  cerclée de noir sur le devant (`ps3TexMain`, `PS3_MIDAS_MAIN`), là où l'or commence ; la poignée, les fermoirs et les charnières d'or.
+  Rien ne coule ni ne bouge (pas d'« or liquide »).
+- **Le Minotaure (`minotaure`) — la caisse blindée de l'an 3000** (`ps3Caisse`) : le titane noir brossé, le corps en anneau à facettes
+  (les arêtes verticales coupées, `ps3Bloc` `ch`), le couvercle biseauté large ; sur le devant, **le labyrinthe gravé dont les filets
+  s'allument** (`ps3LabyRect` : les murs et le chemin du labyrinthe du socle, `ps3LabyTracer`, posés sur des rectangles emboîtés — un
+  sillon sombre et le filet de lumière par-dessus, `ps3Traits`) **autour de l'écusson « MINOTOR »** en son centre (le cœur du labyrinthe :
+  le Minotaure ; Cinzel, rétroéclairé — sa matière partage la couleur du filet —, sur un verre noir cerclé d'or, `ps3TexEcusson`), quatre
+  boulons d'or, deux verrous d'acier à boulons d'or, des filets sur les arêtes coupées, une jupe de blindage et ses aérations ; sur le
+  couvercle une visière de lumière, deux plaques et leurs rainures de lumière ; deux poignées d'acier ; **deux cornes d'obsidienne
+  polie** intégrées au couvercle, baguées d'or.
+- **Les pièces animées ne changent pas** : `{cof, piv, filet, fond, fuite}`, plus `yF` (la fente : la poussière de lumière et la sphère
+  partent de là ; `S.yF`). **Le dessus du corps est un puits** : `ps3Ouvert` retire seulement le plat du dessus (les arêtes arrondies
+  restent), `ps3Puits` pose le bord, la doublure vue de l'intérieur (sombre : le dessous du couvercle ouvert ne fait pas un panneau clair
+  derrière la sphère), son fond qui s'allume (`fond`) et un cadre fin au bord de l'ouverture (`fuite` : on ne le voit que par
+  l'interstice quand le couvercle se soulève) ; le couvercle tourne toujours à l'arrière (`piv`). L'encombrement reste celui d'avant
+  (2,4 à 2,7 de large, 1,4 à 1,8 de haut ; les cornes au-dessus).
+- **Le studio des coffres** (`ps3EnvCoffre`) : un cube de six canevas de 128 px (de grandes boîtes à lumière au-dessus et en face, des
+  bandes sur les côtés, un contre-jour froid, le noir) **posé en `envMap` sur toutes les matières des coffres, partout** — l'ouverture (sa
+  scène garde `RoomEnvironment`), la vitrine, les portraits, avec ou sans carte graphique : le même coffre partout (la pièce blanche de
+  `RoomEnvironment` pâlissait l'or et grisait le titane ; le studio léger noircissait l'aluminium).
+- **Les filets au repos** (`ps3FiletRepos`, `lueurV` / `lueurP`) : dans la vitrine, 0,22 de la couleur de la plus haute rareté du coffre (le
+  trou de serrure d'Hermès en bleu Titan, de Ploutos en violet Olympien…), **le labyrinthe et l'écusson du Minotaure allumés en rose
+  Primordial** (0,9 dans la vitrine, 0,85 sur son portrait) ; les autres portraits, éteints. Jamais de vert.
+- **Le noir et blanc avant F** (`ps3MonoPatch`) : la toile, le cuir, l'aluminium, les autocollants, la laque, les cornes passent au gris ;
+  le métal brille seul (le bronze d'Hermès, l'or de Midas — sa matière, de métal, garde ses couleurs —, les boulons et l'écusson d'or).
+- **Le rendu logiciel** : de 3 700 (Midas) à 13 000 triangles (la malle), contre 31 600 pour un coffre de bois (`RoundedBoxGeometry` à
+  6 segments) ; 21 à 39 dessins ; les matières dessinées une fois et gardées dans `PS3.tx` (`ps3Tx`).
+- **Le tampon de profondeur de l'ouverture passe à 24 bits** (`stencilBuffer:true` sur le rendu du post-traitement : `DEPTH_STENCIL`) : en
+  16 bits (`DEPTH_COMPONENT16`, le défaut de three r128), à 15 unités de la caméra, deux surfaces à moins de 4 cm se battaient (le dessous
+  du couvercle et sa doublure en tirets, les filets gravés à demi effacés) ; les décors posés à plat ont aussi un décalage de polygone.
+- **Les portraits** se rangent sous `ps3-portrait-v3-` (`PS3_PORTRAIT_CLE` : sessionStorage gardait ceux des coffres de bois).
+- **Le dessin sans 3D** (`psCoffreSVG` de `pass.js` ; sans WebGL, et avant que les portraits soient faits) : les mêmes objets, de face avec
+  leur dessus et leur flanc droit, simplifiés et nets de 28 à 180 px — la toile monogrammée (un motif SVG), la mallette striée et ses
+  autocollants, la moitié d'or et la main, la caisse, son labyrinthe rose, son écusson et ses cornes ; mêmes classes (`.ps-co`,
+  `.ps-co-<t>`, `t-<taille>`, le corps `.ps-co-c`, le couvercle `.ps-co-l` que l'ouverture sans 3D soulève), mêmes tailles.
 - **La lumière et l'environnement** : la carte graphique garde `RoomEnvironment` en PMREM ; **le rendu logiciel** reçoit un studio
   léger (`ps3EnvLeger` : un cube de six canevas — la boîte à lumière chaude au-dessus, un contre-jour froid, le sol noir — que les
   métaux reflètent sans passes de flou) : plus besoin d'éteindre les métaux (`ps3SansEnv` ne sert plus que sans environnement).
@@ -220,7 +270,10 @@ vivantes ou sans photo libre (Dow et Bachelier : trop petites), et la plupart de
 `index.html` : **+55 Ko** (16 661 967 → 16 717 264 octets : `pass-art.js` 33 Ko avec son registre, `pass-art.css` 9 Ko, les matières de
 `pass-3d.js`). Le dépôt : `pass-art/` **4,9 Mo** (5 097 637 octets : 126 images webp et `registre.json`), hors d'`index.html`, chargées
 à l'écran seulement. Le 8 novembre 2026 (les cartes claires et dix cartes de plus) : `index.html` +1,8 Ko (le registre court) ;
-`pass-art/` 19,9 Mo (198 images en deux tailles et `registre.json`, les bannières refaites comprises).
+`pass-art/` 19,9 Mo (198 images en deux tailles et `registre.json`, les bannières refaites comprises). Les quatre coffres du 8 novembre
+2026 : `index.html` **+43 Ko** (17 097 161 → 17 141 051 octets : `pass-3d.js` de 104 à 140 Ko — les modèles, les matières dessinées, le
+studio, le masque de Midas —, le dessin 2D de `pass.js` +8 Ko) ; aucune image de plus (tout est dessiné au canevas ; l'autocollant de
+Ploutos reprend `pass-art/corne-p.webp`).
 
 ## Tests
 
@@ -230,8 +283,11 @@ existe et se charge (ses deux tailles) et illustre une carte qui existe ; un cad
 du fer à l'or, les perles et l'émail), sans reflet ni animation ; la saison et sa bannière, le boss en bannière, chaque quête son
 héros, les familles, l'album (le format 3:4, la police gravée, une carte pas encore à toi dans l'ombre), une médaille pour le Jeudi
 noir, la fiche et la ligne de l'œuvre, Échap ; la vitrine (`psArtVitrineHTML`, `vx` publié et relu) ; les crédits de Mon profil ; les
-coffres 3D (la vitrine dessinée et nette, ses matières, les portraits, l'ouverture adoucie — MSAA ou FXAA — sans erreur) ; rien de
-natif, aucun title, rien qui déborde, aucune image refusée, aucune erreur.
+coffres 3D (la vitrine dessinée et nette, ses matières — toile et cuir pour Hermès —, les portraits, l'ouverture adoucie — MSAA ou FXAA
+— sans erreur ; depuis le 8 novembre 2026, **chacun des quatre coffres** : ses matières dites — toile monogrammée, cuir, bronze ;
+aluminium, chrome, autocollants ; laque, or martelé ; titane, blindage, obsidienne —, au moins trois matières dessinées, le studio des
+coffres sur toutes, moins de 40 000 triangles, ses pièces animées et le couvercle accroché au corps) ; rien de natif, aucun title, rien
+qui déborde, aucune image refusée, aucune erreur.
 
 ## À valider avec l'utilisateur
 
@@ -239,7 +295,11 @@ natif, aucun title, rien qui déborde, aucune image refusée, aucune erreur.
   Héraclès sur les tétradrachmes d'Alexandre, le Cyclope de la fresque de Boscotrecase, Ulysse de Sperlonga…).
 - Les cadres : le fer → le bronze → l'argent → l'or → l'or ciselé → l'or émaillé de noir, et le cabochon de la rareté.
 - Cinzel pour les noms (cartes, boss, saisons) ; la médaille guillochée pour les cartes sans œuvre.
-- Les coffres : le cuir des sangles (à la place des bandes de métal), les essences (chêne, noyer, ébène, obsidienne), les rivets.
+- Les quatre coffres du 8 novembre 2026 : la malle monogrammée (son monogramme — le M aux cornes, le caducée, l'aile, les bougies, la
+  grecque — et sa toile ton pierre), l'aluminium strié et ses trois autocollants, la mallette de Midas (la main à gauche du devant, la
+  moitié droite d'or, les fêlures d'or), la caisse blindée (le labyrinthe rectangulaire, l'écusson MINOTOR rose, les cornes d'obsidienne
+  baguées d'or) ; leurs dessins 2D ; le studio des coffres partout ; le labyrinthe du Minotaure allumé en rose dans la vitrine et sur son
+  portrait.
 - La vitrine du profil : six cartes, la plus rare d'abord.
 
 ## Raccord avec le Pass à cinq onglets (fusion du 7 novembre 2026)

@@ -757,14 +757,73 @@ function psDefiMoisParticipants(M){
 }
 
 /* ── Coffres ── */
+/* Le dessin d'un coffre (sans WebGL, et avant que les portraits 3D soient faits ; 8 novembre 2026 : les mêmes objets que la 3D) : vu de
+   face, son dessus et son flanc droit — la malle d'Hermès (la toile monogrammée, le cuir noir, le bronze), la mallette d'aluminium de
+   Ploutos (ses stries, ses serrures à molettes, ses autocollants), la mallette de Midas (la laque noire, la moitié d'or, la main), la
+   caisse blindée du Minotaure (le titane, le labyrinthe de lumière, l'écusson, les cornes). Le corps (.ps-co-c) et le couvercle
+   (.ps-co-l, que l'ouverture sans 3D soulève) ; des formes simples, nettes de 28 à 180 px. */
 function psCoffreSVG(t,taille){
-  var c={bronze:['#E2A26C','#6B3F1C'],argent:['#E5E5EA','#636366'],or:['#FFE38A','#8A6512'],minotaure:['#FF8AD0','#5c0f3b']}[t]||['#AEAEB2','#3A3A3C'];
-  return '<svg class="ps-co ps-co-'+t+(taille?' t-'+taille:'')+'" viewBox="0 0 120 100" aria-hidden="true"><defs><linearGradient id="psg-'+t+'-'+(taille||'m')+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+c[0]+'"/><stop offset="1" stop-color="'+c[1]+'"/></linearGradient></defs>'
-    +'<g class="ps-co-c"><rect x="14" y="44" width="92" height="48" rx="8" fill="#141416"/><rect x="14" y="44" width="92" height="48" rx="8" fill="url(#psg-'+t+'-'+(taille||'m')+')" opacity=".9"/>'
-    +'<rect x="20" y="50" width="80" height="36" rx="5" fill="#0b0b0d" opacity=".55"/><path d="M14 60h92" stroke="#0b0b0d" stroke-opacity=".5" stroke-width="2"/></g>'
-    +'<g class="ps-co-l"><path d="M14 46c0-14 10-26 24-26h44c14 0 24 12 24 26z" fill="url(#psg-'+t+'-'+(taille||'m')+')"/><path d="M14 46h92" stroke="#0b0b0d" stroke-opacity=".55" stroke-width="2"/>'
-    +'<rect x="52" y="38" width="16" height="18" rx="4" fill="#0b0b0d" opacity=".85"/><circle cx="60" cy="47" r="3" fill="'+c[0]+'"/></g>'
-    +'<svg x="44" y="58" width="32" height="32" viewBox="0 0 120 120"><use href="#jd-seal" opacity=".85"/></svg></svg>';
+  var k=t+'-'+(taille||'m'), id=function(n){return 'psg-'+n+'-'+k}, u=function(n){return 'url(#'+id(n)+')'};
+  var lg=function(n,s,v){return '<linearGradient id="'+id(n)+'" x1="0" y1="0" x2="'+(v?0:1)+'" y2="1">'+s.map(function(q){return '<stop offset="'+q[0]+'" stop-color="'+q[1]+'"/>'}).join('')+'</linearGradient>'};
+  var or=[[0,'#FFE7A6'],[.45,'#D9A646'],[1,'#8A6017']], d='', c='', l='';
+  if(t==='argent'){
+    d=lg('a',[[0,'#F4F6F8'],[.55,'#C3C8CF'],[1,'#8D939B']],1)+lg('o',or)
+      +'<pattern id="'+id('r')+'" width="6" height="3.2" patternUnits="userSpaceOnUse"><rect width="6" height="1" fill="#fff" opacity=".35"/><rect y="1.6" width="6" height=".7" fill="#000" opacity=".12"/></pattern>';
+    c='<path d="M101 60 L111 52 V84 L101 92Z" fill="#9DA3AB"/><rect x="7" y="60" width="94" height="32" rx="5" fill="'+u('a')+'"/><rect x="7" y="62" width="94" height="29" fill="'+u('r')+'"/>'
+      +'<rect x="6" y="59" width="96" height="3" rx="1.5" fill="#5F656D"/>'
+      +'<rect x="16" y="64" width="16" height="7" rx="1.5" fill="#E9ECEF"/><rect x="18" y="65.5" width="9" height="4" rx=".8" fill="#141416"/>'
+      +'<rect x="76" y="64" width="16" height="7" rx="1.5" fill="#E9ECEF"/><rect x="78" y="65.5" width="9" height="4" rx=".8" fill="#141416"/>'
+      +'<path d="M43 63v3.5q0 6 6 6h10q6 0 6-6V63" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round"/>'
+      +'<circle cx="25" cy="82" r="5.6" fill="'+u('o')+'" stroke="#F2EFE8" stroke-width="1.3"/><rect x="74" y="78" width="13" height="8" rx="1.6" fill="#111113" stroke="#F2EFE8" stroke-width="1"/>'
+      +'<text x="80.5" y="84.3" text-anchor="middle" font-family="Helvetica Neue,Arial,sans-serif" font-weight="900" font-size="5.6" fill="#fff">NQ</text>'
+      +'<rect x="5" y="86" width="8" height="7" rx="2.5" fill="#E9ECEF"/><rect x="95" y="86" width="8" height="7" rx="2.5" fill="#E9ECEF"/>';
+    l='<path d="M101 48 L111 40 V52 L101 60Z" fill="#B3B9C1"/><path d="M7 48 L17 40 H111 L101 48Z" fill="#E8EBEE"/><rect x="7" y="47" width="94" height="13" rx="4" fill="'+u('a')+'"/>'
+      +'<path d="M26 45 L32 41 H96 L90 45" fill="none" stroke="#fff" stroke-width="1.3" opacity=".8"/><path d="M5 46 h9 v6 h-9z M94 46 h9 v6 h-9z" fill="#E9ECEF"/>'
+      +'<rect x="20" y="56" width="10" height="4" rx="1" fill="#E9ECEF"/><rect x="78" y="56" width="10" height="4" rx="1" fill="#E9ECEF"/>';
+  }else if(t==='or'){
+    d=lg('o',or)+lg('n',[[0,'#34343A'],[.5,'#0E0E10'],[1,'#030304']],1)+'<clipPath id="'+id('c')+'"><rect x="9" y="54" width="90" height="38" rx="9"/></clipPath><clipPath id="'+id('k')+'"><rect x="9" y="40" width="90" height="17" rx="7"/></clipPath>';
+    c='<path d="M99 58 L109 50 V84 L99 92Z" fill="#B8862E"/><rect x="9" y="54" width="90" height="38" rx="9" fill="'+u('n')+'"/>'
+      +'<path clip-path="url(#'+id('c')+')" d="M54 54 C49 60 57 66 51 72 C46 78 55 84 50 92 H100 V54Z" fill="'+u('o')+'"/>'
+      +'<path d="M50 66 q-7 3 -14 1 M51 80 q-9 -1 -15 5 M36 67 q-5 2 -8 -1" fill="none" stroke="#E2B04C" stroke-width="1" stroke-linecap="round"/>'
+      +'<g fill="none" stroke-linecap="round"><path d="M44 79v-6 M46.6 78v-8 M49.2 78v-8.6 M51.8 78.6v-7 M53.4 82 l3 -2.6" stroke="#050505" stroke-width="3.6"/><path d="M44 79v-6 M46.6 78v-8 M49.2 78v-8.6 M51.8 78.6v-7 M53.4 82 l3 -2.6" stroke="'+u('o')+'" stroke-width="2"/></g>'
+      +'<ellipse cx="48.6" cy="82" rx="5.2" ry="4.6" fill="'+u('o')+'" stroke="#050505" stroke-width=".8"/>'
+      +'<rect x="21" y="53" width="7" height="8" rx="1.4" fill="'+u('o')+'"/><rect x="80" y="53" width="7" height="8" rx="1.4" fill="'+u('o')+'"/><rect x="51" y="55" width="6" height="4" rx="1" fill="'+u('o')+'"/>';
+    l='<path d="M99 42 L109 34 V50 L99 58Z" fill="#C99A3C"/><path d="M9 42 L19 34 H109 L99 42Z" fill="#17171A"/><path d="M54 42 C52 39 58 37 56 34 H109 L99 42Z" fill="#E6BA5A"/>'
+      +'<rect x="9" y="40" width="90" height="17" rx="7" fill="'+u('n')+'"/><path clip-path="url(#'+id('k')+')" d="M53 40 C49 45 56 50 52 57 H100 V40Z" fill="'+u('o')+'"/>'
+      +'<path d="M50 45 q-9 1 -16 -2 M34 43 q-4 3 -9 2" fill="none" stroke="#E2B04C" stroke-width="1" stroke-linecap="round"/>'
+      +'<path d="M49 38.5 q0 -8 11 -8 q11 0 11 8" fill="none" stroke="'+u('o')+'" stroke-width="2.8" stroke-linecap="round"/>'
+      +'<rect x="21.5" y="52" width="6" height="5" rx="1" fill="'+u('o')+'"/><rect x="80.5" y="52" width="6" height="5" rx="1" fill="'+u('o')+'"/>';
+  }else if(t==='minotaure'){
+    var p='#FF4FB0';
+    d=lg('t',[[0,'#4A4C53'],[.5,'#202227'],[1,'#0B0C0E']],1)+lg('o',or)+lg('h',[[0,'#8C8C94'],[.35,'#3A3A40'],[1,'#0E0E10']]);
+    c='<path d="M102 58 L112 50 V84 L102 92Z" fill="#17181B"/><path d="M13 54 H96 L102 60 V86 L96 92 H13 L7 86 V60Z" fill="'+u('t')+'"/>'
+      +'<rect x="19" y="58" width="71" height="31" rx="2" fill="#0B0C0E"/>'
+      +'<path d="M54.5 87 H21 V60 H88 V87 H58.5 M54.5 84 H24 V63 H85 V84 H58.5 M54.5 81 H27 V66 H82 V81 H58.5 M54.5 87 V81 M58.5 87 V81" fill="none" stroke="'+p+'" stroke-width=".9"/>'
+      +'<rect x="38" y="68.5" width="33" height="10" rx="1.4" fill="'+u('o')+'"/><rect x="39.6" y="70" width="29.8" height="7" rx="1" fill="#070708"/><rect x="43" y="72.9" width="23" height="1.3" rx=".6" fill="'+p+'"/>'
+      +'<path d="M9 61 V85 M100 61 V85" stroke="'+p+'" stroke-width="1.3"/><rect x="11" y="55" width="6" height="6" rx="1" fill="#55575E"/><rect x="92" y="55" width="6" height="6" rx="1" fill="#55575E"/>'
+      +'<circle cx="14" cy="58" r="1" fill="#E2B04C"/><circle cx="95" cy="58" r="1" fill="#E2B04C"/>';
+    l='<path d="M20 39 C6 34 1 19 11 5 C14 19 22 27 35 31Z" fill="'+u('h')+'" stroke="#9A9AA2" stroke-width=".6"/><path d="M94 39 C108 34 113 19 103 5 C100 19 92 27 79 31Z" fill="'+u('h')+'" stroke="#9A9AA2" stroke-width=".6"/>'
+      +'<path d="M22.5 35.6 l8.4 -4.2 M91.5 35.6 l-8.4 -4.2" stroke="'+u('o')+'" stroke-width="2.4"/>'
+      +'<path d="M102 46 L112 38 V50 L102 58Z" fill="#1A1B1F"/><path d="M13 40 L23 32 H106 L96 40Z" fill="#33353B"/><path d="M96 40 L106 32 L112 38 L102 46Z" fill="#26282D"/>'
+      +'<path d="M7 46 L13 40 H96 L102 46 V55 H7Z" fill="'+u('t')+'"/><rect x="17" y="48.6" width="75" height="1.4" fill="'+p+'"/><path d="M40 36 H80" stroke="'+p+'" stroke-width=".9"/>';
+  }else{
+    var br='#C69A5B', cu='#1A1716';
+    d=lg('t',[[0,'#D8CBAE'],[1,'#B6A47F']],1)
+      +'<pattern id="'+id('p')+'" width="11" height="11" patternUnits="userSpaceOnUse" patternTransform="translate(2 1)"><path d="M1 5V1.2L3 3.4L5 1.2V5" stroke="#5A3E24" stroke-width="1.1" fill="none" stroke-linejoin="round"/><circle cx="8.4" cy="8.4" r=".95" fill="#5A3E24"/></pattern>';
+    c='<path d="M98 52 L109 43 V83 L98 92Z" fill="#9C8B6A"/><path d="M98 52 L109 43 V83 L98 92Z" fill="'+u('p')+'" opacity=".6"/>'
+      +'<rect x="10" y="52" width="88" height="40" fill="'+u('t')+'"/><rect x="10" y="52" width="88" height="40" fill="'+u('p')+'"/>'
+      +'<path d="M10 66H98 M10 79H98 M98 66 L109 57 M98 79 L109 70" stroke="'+cu+'" stroke-width="2.4"/>'
+      +'<path d="M10 52H98V92H10Z M98 52 L109 43 V83 L98 92" fill="none" stroke="'+cu+'" stroke-width="3" stroke-linejoin="round"/>'
+      +'<rect x="47" y="54" width="14" height="11" rx="1.5" fill="'+br+'"/><circle cx="54" cy="58.6" r="1.4" fill="#141210"/><rect x="53.4" y="59" width="1.2" height="3" fill="#141210"/>'
+      +'<rect x="25" y="52.5" width="7" height="6" rx="1" fill="'+br+'"/><rect x="76" y="52.5" width="7" height="6" rx="1" fill="'+br+'"/>'
+      +'<path d="M7 89h7v6h-7z M94 89h7v6h-7z M7 49h7v6h-7z M94 49h7v6h-7z" fill="'+br+'"/>';
+    l='<path d="M98 36 L109 27 V43 L98 52Z" fill="#9C8B6A"/><path d="M10 36 L21 27 H109 L98 36Z" fill="#E6DBC2"/><path d="M10 36 L21 27 H109 L98 36Z" fill="'+u('p')+'" opacity=".5"/>'
+      +'<rect x="10" y="36" width="88" height="16" fill="'+u('t')+'"/><rect x="10" y="36" width="88" height="16" fill="'+u('p')+'"/>'
+      +'<path d="M10 36H98V52H10Z M10 36 L21 27 H109 L98 36 M98 52 L109 43 V27" fill="none" stroke="'+cu+'" stroke-width="3" stroke-linejoin="round"/>'
+      +'<path d="M50 32 q0 -6 9 -6 q9 0 9 6" fill="none" stroke="'+cu+'" stroke-width="2.6" stroke-linecap="round"/><path d="M48 31.5h4 M66 31.5h4" stroke="'+br+'" stroke-width="2"/>'
+      +'<path d="M7 33h7v6h-7z M94 33h7v6h-7z M106 24h6v6h-6z" fill="'+br+'"/><rect x="26" y="47" width="5" height="5" rx="1" fill="'+br+'"/><rect x="77" y="47" width="5" height="5" rx="1" fill="'+br+'"/>';
+  }
+  return '<svg class="ps-co ps-co-'+t+(taille?' t-'+taille:'')+'" viewBox="0 0 120 100" aria-hidden="true"><defs>'+d+'</defs><g class="ps-co-c">'+c+'</g><g class="ps-co-l">'+l+'</g></svg>';
 }
 /* ── Coffres (le lot 2 du Pass inspiré du Prop Pass de Lucid, 31 octobre 2026) : la rangée des quatre coffres (un sélecteur au
    clavier), « Une clé secrète ? » (pass-cles.js), puis le panneau du coffre choisi — la vitrine en 3D qu'on fait tourner à la
@@ -1229,29 +1288,38 @@ function psAller(k){
 }
 
 /* ═══ OUVRIR UN COFFRE ═══
-   En 3D (pass-3d.js, 30 octobre 2026) : le coffre tombe, tremble, la lumière fuit, il s'ouvre dans une colonne de lumière, une
-   relique monte et la carte de l'objet prend sa place ; un clic passe au résultat. Sans WebGL ou sans three, ou en mouvement
-   réduit, l'ouverture d'avant : la page s'assombrit, le coffre se pose, son couvercle se lève, une lumière à la couleur de la
-   rareté, l'objet monte et se retourne. Puis sa rareté, son nom, « Nouveau » ou ce qu'il rapporte en Mint’or. Ni confettis,
-   ni son. Échap ferme. */
+   En 3D (pass-3d.js ; refaite le 8 novembre 2026 d'après le storyboard validé, note communaute-pass-ouverture) : le faisceau,
+   l'impact sur le socle gravé du labyrinthe, les ondes, l'éclair d'Hélios, les stèles, le nom du coffre en lumière, la rareté qui
+   monte de palier en palier, la sphère qui remplit l'écran ; la carte de l'objet paraît sur un champ de sa couleur (--p3-rev), le
+   texte et les boutons à la fin (--p3-txt). « Passer » (la capsule, un clic, Entrée, Espace) va droit à la sphère. Un doublon : la
+   pièce des Mint’or, la carte plus petite, « Déjà à toi ». Sans WebGL ou sans three : l'ouverture d'avant en CSS (le coffre se
+   pose, son couvercle se lève, l'objet monte et se retourne), habillée du même champ ; en mouvement réduit, la carte sur son champ,
+   le nom du coffre et la rareté posés, tout de suite. Ni confettis, ni son. Échap ferme. */
 function psOuvrirClic(t,b){
   var r=psCoffreOuvrir(t);if(!r)return;
+  // une carte du Codex qui se retournait (gagnée juste avant, ou celle de ce coffre) s'efface : l'ouverture la montre
+  if(typeof psRvTaire==='function')psRvTaire();
   PSU.ouvAvant=b||document.activeElement;
   var ov=document.getElementById('ps-ouv');
   if(!ov){ov=document.createElement('div');ov.id='ps-ouv';ov.className='ps-ouv';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-labelledby','ps-ouv-t');ov.setAttribute('data-casse','non');ov.setAttribute('data-lx','non');document.body.appendChild(ov);
     ov.addEventListener('mousedown',function(e){
-      if(e.target.closest&&e.target.closest('.ps-ouv-a'))return;
+      if(e.target.closest&&e.target.closest('.ps-ouv-a,.ps-ouv-passer'))return;
       if(psOuvPasser())return;
       if(e.target===ov||e.target.classList.contains('ps3-cv'))psOuvFermer();
     })}
-  var o=psObjet(r.o), R=PS_RARE[o.r], P=psEtat(), reste=Number(P.co[t])||0, porter=!r.doublon&&o.t!=='cert';
+  var o=psObjet(r.o), R=PS_RARE[o.r], P=psEtat(), reste=Number(P.co[t])||0, porter=!r.doublon&&o.t!=='cert', calme=psCalmeU();
+  var NL=typeof ps3NomLignes==='function'?ps3NomLignes(PS_COFFRES[t].nom):['',PS_COFFRES[t].nom.toUpperCase()];
   ov.style.setProperty('--rc',R.c);
-  ov.innerHTML='<div class="ps-ouv-b r-'+o.r+'">'
+  // le champ de la couleur (du centre vers le noir) et la rareté en géant, floue ; la capsule « Passer » (la 3D seulement)
+  ov.innerHTML='<div class="ps-ouv-champ" aria-hidden="true"><span class="ps-ouv-geant">'+esc(R.nom.toUpperCase())+'</span></div>'
+    +'<button type="button" class="ps-ouv-passer" onclick="psOuvPasser()" hidden>Passer</button>'
+    +'<div class="ps-ouv-b r-'+o.r+'">'
+    +'<p class="ps-ouv-nom" aria-hidden="true">'+(NL[0]?'<span>'+esc(NL[0])+'</span>':'')+'<b>'+esc(NL[1])+'</b></p>'
     +'<div class="ps-ouv-sc" aria-hidden="true"><span class="ps-ouv-lum"></span><span class="ps-ouv-cof">'+psCoffreSVG(t,'l')+'</span>'
       +'<span class="ps-ouv-obj"><span class="ps-ouv-dos"><svg viewBox="0 0 120 120"><use href="#jd-seal"/></svg></span><span class="ps-ouv-face">'+psApercuHTML(r.o,'l')+'</span></span></div>'
     +'<div class="ps-ouv-t"><span class="ps-cr"><i class="ps-rd" style="--c:'+R.c+'"></i>'+R.nom+' · '+PS_TYPE_NOM[o.t]+'</span>'
       +'<h2 id="ps-ouv-t">'+esc(o.nom)+'</h2>'
-      +'<p>'+(r.doublon?'Déjà dans ton trésor : il devient <b>'+psNb(r.dr)+' Mint’or</b>.':'<b>Nouveau</b> dans ton trésor.')+'</p>'
+      +'<p>'+(r.doublon?'<b>Déjà à toi</b> · +'+psNb(r.dr)+' Mint’or':'<b>Nouveau</b> dans ton trésor.')+'</p>'
       // et une carte du Codex (pass-album.js)
       +(r.carte&&typeof pcdCarte==='function'&&pcdCarte(r.carte)?'<p class="ps-ouv-cx">'+pcdMedHTML(pcdCarte(r.carte),'s')+'<span>Et une carte du Codex : <b>'+esc(pcdCarte(r.carte).nom)+'</b>'+(r.carteDb?' — déjà à toi, elle devient des Mint’or':'')+'</span></p>':'')+'</div>'
     +'<div class="ps-ouv-a">'
@@ -1261,13 +1329,16 @@ function psOuvrirClic(t,b){
   +'</div>';
   document.documentElement.classList.add('ps-ouv-on');
   var to=document.getElementById('ps-toast');if(to)to.classList.remove('on');
-  ov.classList.remove('on','joue','p3d','p3d-vite','p3d-att');void ov.offsetWidth;ov.classList.add('on');
+  ov.classList.remove('on','joue','p3d','p3d-vite','p3d-att','calme','dbl');ov.classList.toggle('dbl',!!r.doublon);ov.classList.toggle('calme',calme);
+  void ov.offsetWidth;ov.classList.add('on');psOuvChamp(ov);
   var cle=PSU.ouvN=(PSU.ouvN||0)+1;
   var lancer=function(){
     if(PSU.ouvN!==cle||!ov.classList.contains('on'))return;
     ov.classList.remove('p3d-att');
-    var A=!psCalmeU()&&typeof ps3Jouer==='function'?ps3Jouer(ov,t,o,R,r):null;
-    if(A){ov.classList.add('p3d');ov.style.setProperty('--p3-rev',A.rev.toFixed(2)+'s');ov.style.setProperty('--p3-txt',A.txt.toFixed(2)+'s')}
+    // la scène 3D se cale sur la mise en page de la 3D (le nom du coffre est alors dans la scène, pas dans la page)
+    var A=null;if(!psCalmeU()&&typeof ps3Jouer==='function'){ov.classList.add('p3d');A=ps3Jouer(ov,t,o,R,r);if(!A)ov.classList.remove('p3d')}
+    if(A){ov.style.setProperty('--p3-rev',A.rev.toFixed(2)+'s');ov.style.setProperty('--p3-txt',A.txt.toFixed(2)+'s');var pa=ov.querySelector('.ps-ouv-passer');if(pa)pa.hidden=false}
+    psOuvChamp(ov);
     if(!psCalmeU())ov.classList.add('joue');
     psOuvFocus(psCalmeU()?0:A?A.txt*1000+200:1500);
   };
@@ -1278,22 +1349,26 @@ function psOuvrirClic(t,b){
   var vif=document.getElementById('ps-vif');if(!vif){vif=document.createElement('div');vif.id='ps-vif';vif.className='cm-sr';vif.setAttribute('aria-live','polite');document.body.appendChild(vif)}
   vif.textContent=PS_COFFRES[t].nom+' ouvert : '+o.nom+', '+R.nom+(r.doublon?', déjà à toi, '+r.dr+' Mint’or':', nouveau')+(r.carte&&typeof pcdCarte==='function'&&pcdCarte(r.carte)?'. Et une carte du Codex : '+pcdCarte(r.carte).nom:'');
 }
+// Le centre du champ de couleur : à la hauteur de la carte.
+function psOuvChamp(ov){var ob=ov&&ov.querySelector('.ps-ouv-obj');if(!ob)return;var R=ob.getBoundingClientRect();if(R.height)ov.style.setProperty('--ch-y',((R.top+R.height/2)/(window.innerHeight||1)*100).toFixed(1)+'%')}
+// Le texte posé : le focus va au premier bouton (aussi depuis « Passer », qui s'en va).
 function psOuvFocus(ms){
   var ov=document.getElementById('ps-ouv');clearTimeout(PSU.ouvF);
-  PSU.ouvF=setTimeout(function(){var f=ov&&ov.classList.contains('on')&&ov.querySelector('.ps-ouv-a .ps-b');if(f&&!ov.contains(document.activeElement))f.focus({preventScroll:true})},ms);
+  PSU.ouvF=setTimeout(function(){if(!ov||!ov.classList.contains('on'))return;var pa=ov.querySelector('.ps-ouv-passer'), sur=!!pa&&document.activeElement===pa;if(pa)pa.hidden=true;
+    var f=ov.querySelector('.ps-ouv-a .ps-b');if(f&&(sur||!ov.contains(document.activeElement)))f.focus({preventScroll:true})},ms);
 }
-// Un clic (ou Entrée, Espace) pendant la scène 3D : on passe au résultat.
+// « Passer » (la capsule, un clic, Entrée ou Espace pendant la scène 3D) : droit à la sphère, puis la carte.
 function psOuvPasser(){
   var ov=document.getElementById('ps-ouv');if(!ov||!ov.classList.contains('p3d')||typeof ps3Passer!=='function')return false;
   var v=ps3Passer();if(!v)return false;if(v.rien)return true;
-  ov.classList.add('p3d-vite');psOuvFocus(v.txt*1000+200);
+  ov.classList.add('p3d-vite');var pa=ov.querySelector('.ps-ouv-passer');if(pa&&document.activeElement!==pa)pa.hidden=true;psOuvFocus(v.txt*1000+200);
   return true;
 }
 function psOuvFermer(enchaine){
   var ov=document.getElementById('ps-ouv');if(!ov)return;
   if(typeof ps3Arreter==='function')ps3Arreter();
   clearTimeout(PSU.ouvF);PSU.ouvN=(PSU.ouvN||0)+1;
-  ov.classList.remove('on','joue','p3d','p3d-vite','p3d-att');
+  ov.classList.remove('on','joue','p3d','p3d-vite','p3d-att','calme');
   if(!enchaine){document.documentElement.classList.remove('ps-ouv-on');var b=PSU.ouvAvant;if(b&&b.isConnected)b.focus({preventScroll:true});else psFocusSuivant()}
 }
 document.addEventListener('keydown',function(e){
@@ -1301,7 +1376,7 @@ document.addEventListener('keydown',function(e){
   if(!ov||!ov.classList.contains('on'))return;
   if(e.key==='Escape'){e.preventDefault();e.stopPropagation();psOuvFermer();return}
   if((e.key==='Enter'||e.key===' ')&&!ov.contains(document.activeElement)&&psOuvPasser()){e.preventDefault();return}
-  if(e.key==='Tab'){var L=[].slice.call(ov.querySelectorAll('button'));if(!L.length)return;var i=L.indexOf(document.activeElement);
+  if(e.key==='Tab'){var L=[].slice.call(ov.querySelectorAll('button:not([hidden])'));if(!L.length)return;var i=L.indexOf(document.activeElement);
     if(e.shiftKey&&i<=0){e.preventDefault();L[L.length-1].focus()}else if(!e.shiftKey&&i===L.length-1){e.preventDefault();L[0].focus()}}
 },true);
 
@@ -1620,14 +1695,18 @@ function psNiveauMonte(v0,v1){
 }
 /* Une carte du Codex gagnée : elle se retourne au milieu de l'écran, puis file vers l'onglet Collection (l'album). Rien ne s'arrête :
    la carte ne prend pas la main (elle ne se touche pas), un lecteur d'écran l'entend ; trois au plus d'affilée, puis un message. */
+// Pas pendant l'ouverture d'un coffre, la fiche d'une carte ni la fin de saison, qui montrent déjà la carte (9 novembre 2026 : la carte
+// tirée par un coffre était vue par la page juste avant que la fenêtre de l'ouverture se pose, et se retournait par-dessus le coffre).
+function psRvCouvert(){var h=document.documentElement.classList;return h.contains('ps-ouv-on')||h.contains('pcd-on')||h.contains('ps-fin-on')}
+function psRvTaire(){PSU.rvFile=[];document.querySelectorAll('.ps-rv').forEach(function(e){e.remove()})}
 function psCartesReveler(ids){
-  if(psCalmeU()||typeof pcdCarte!=='function')return;
+  if(psCalmeU()||typeof pcdCarte!=='function'||psRvCouvert())return;
   PSU.rvFile=(PSU.rvFile||[]).concat(ids.filter(function(id){return pcdCarte(id)}));
   if(!PSU.rvEn)psCarteSuivante();
 }
 function psCarteSuivante(){
   var F=PSU.rvFile||[];
-  if(!F.length||!document.getElementById('ps')){PSU.rvEn=0;PSU.rvFile=[];PSU.rvN=0;return}
+  if(!F.length||!document.getElementById('ps')||psRvCouvert()){PSU.rvEn=0;PSU.rvFile=[];PSU.rvN=0;return}
   if((PSU.rvN||0)>=3){var n=F.length;PSU.rvFile=[];PSU.rvEn=0;PSU.rvN=0;psToast({t:n>1?n+' autres cartes dans ton Codex':'Une autre carte dans ton Codex',b:'Elles t’attendent dans la Collection.',ap:psI('collection')});return}
   var id=F.shift(), c=pcdCarte(id);PSU.rvEn=1;PSU.rvN=(PSU.rvN||0)+1;
   var R=pcdRare(c), ov=document.createElement('div');ov.className='ps-rv r-'+c.rk;ov.setAttribute('aria-hidden','true');ov.setAttribute('data-casse','non');ov.setAttribute('data-lx','non');
