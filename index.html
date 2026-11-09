@@ -155200,6 +155200,9 @@ function swuProfilMaj(){
     Object.keys(S).forEach(function (cle) {
       var nom = compteDe(cle); if (!nom || !Array.isArray(S[cle])) return;
       if (typeof window.tvpSoldes === 'function') { try { window.tvpSoldes(nom, S[cle]); } catch (e) { console.error('Synchro Tradovate (solde) :', e); } }
+      TVX.soldes = TVX.soldes || {}; TVX.soldes[cle] = S[cle];
+      // 0.10.3 : les frais réels du jour, d'après le P&L que Tradovate donne pour la journée (dans la file, après les trades)
+      TVX.file = (TVX.file || Promise.resolve()).then(function () { return fraisSoldeAppliquer(nom, S[cle]); }).catch(function (e) { console.error('Synchro Tradovate (frais) :', e); });
       // La reprise du solde, dans la file des lots (après les trades qui arrivent avec lui).
       TVX.file = (TVX.file || Promise.resolve()).then(function () { return repriseSolde(nom); }).catch(function (e) { console.error('Synchro Tradovate (reprise) :', e); });
     });
@@ -155278,6 +155281,7 @@ function swuProfilMaj(){
       var MAX = (typeof TV_MAX === 'number') ? TV_MAX : 3000;
       if (C.tv.trades.length > MAX) C.tv.trades = C.tv.trades.slice(-MAX);
       if (x.id != null) { acc.tvx = Object.assign({}, x, { vu: Date.now() }); }
+      fraisDuSolde(nom, (TVX.soldes || {})[cle], C);
       fraisAuTarif(C, acc.tvx, neuf.map(function (t) { return t.date; }));
       try { await tvAppliquer(true, C); } catch (e) { try { await saveUserData(d); } catch (_) {} }
       annoncer(lot, nom, neuf);
@@ -155388,7 +155392,7 @@ function swuProfilMaj(){
     // plusieurs journées ne remplace jamais les frais exacts d'un relevé d'une journée.
     C.tv.fraisS = C.tv.fraisS || {};
     if (FJ) Object.keys(FJ).forEach(function (iso) {
-      if (J.length > 1 && C.tv.fraisS[iso] === 'r1') return;
+      if (J.length > 1 && (C.tv.fraisS[iso] === 'r1' || C.tv.fraisS[iso] === 's')) return;
       C.tv.fraisS[iso] = J.length === 1 ? 'r1' : 'r';
       if (C.tv.fraisJour[iso] !== FJ[iso]) { C.tv.fraisJour[iso] = FJ[iso]; aFrais = true; }
     });
@@ -155425,6 +155429,52 @@ function swuProfilMaj(){
     }
     versExt('histoAck', { cle: h.cle, emp: h.emp });
   }
+  /* 0.10.3 (9 novembre 2026 : « le montant n'est toujours pas bon » — +$642 dans Minotor, $661.58 chez Tradovate, les 62 trades
+     là : Minotor comptait le barème du comparateur, 0,75 $ par contrat, Tradovate a facturé 0,64 $). Tradovate donne, pour chaque
+     journée d'un compte, son P&L réalisé (cashBalance.realizedPnL, ce que son tableau des comptes appelle « Total ») : net de ses
+     frais. Les frais réels du jour = la somme brute des trades de Tradovate de la journée − ce P&L. Seulement s'ils sont plausibles
+     (entre la moitié et 1,6 fois le barème, de 0,05 à 8 $ par contrat) : un P&L brut, ou des trades qui manquent encore, ne
+     donnent rien. Provenance « s » ; un relevé de cette seule journée (« r1 ») garde le dernier mot. Le tarif par contrat est
+     appris au passage (tvx.fpc). */
+  function baremeJour(C, acc, td) {
+    try {
+      var pd2 = Object.assign({}, C.pd, { tv: Object.assign({}, C.tv, { fraisJour: {} }) }), f = tvTauxFn(pd2, acc), s = 0;
+      C.tv.trades.forEach(function (t) { if (t.date === td && (t.o === 'x' || t.o === 'h')) s += tvFrais(t, f); });
+      return Math.round(s * 100) / 100;
+    } catch (e) { return null; }
+  }
+  function fraisPlausibles(f, q, bar) {
+    if (!(f > 0.004) || !(q > 0) || f / q < 0.05 || f / q > 8) return false;
+    return !(bar > 0) || (f >= 0.5 * bar && f <= 1.6 * bar);
+  }
+  function fraisDuSolde(nom, L, C) {
+    var d = getUserData(), acc = d && d.accounts && d.accounts[nom]; if (!acc || !acc.tvx || !Array.isArray(L)) return false;
+    C = C || tvCtxDe(nom, phaseDe(nom, d)); if (!C || !C.tv) return false;
+    C.tv.fraisS = C.tv.fraisS || {};
+    var ch = false;
+    L.forEach(function (so) {
+      var td = String(so && so.td || ''), R = Number(so && so.pnl);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(td) || !isFinite(R)) return;
+      var src = C.tv.fraisS[td];
+      if (src === 'r1' || (src == null && typeof C.tv.fraisJour[td] === 'number')) return;   // un relevé du jour, ou corrigés à la main
+      var brut = 0, q = 0;
+      C.tv.trades.forEach(function (t) { if (t.date === td && (t.o === 'x' || t.o === 'h')) { brut += Number(t.brut) || 0; q += Number(t.qty) || 0; } });
+      var f = Math.round((brut - R) * 100) / 100;
+      if (!fraisPlausibles(f, q, baremeJour(C, acc, td))) return;
+      if (C.tv.fraisJour[td] !== f || src !== 's') { C.tv.fraisJour[td] = f; C.tv.fraisS[td] = 's'; ch = true; }
+      var fpc = Math.round(f / q * 10000) / 10000;
+      if (acc.tvx.fpc !== fpc) { acc.tvx = Object.assign({}, acc.tvx, { fpc: fpc, fpcJ: td }); ch = true; }
+    });
+    return ch;
+  }
+  async function fraisSoldeAppliquer(nom, L) {
+    var d = getUserData(); if (!d || !d.accounts || !d.accounts[nom]) return;
+    var C = tvCtxDe(nom, phaseDe(nom, d)); if (!C) return;
+    if (!fraisDuSolde(nom, L, C)) return;
+    try { await tvAppliquer(true, C); } catch (e) { try { await saveUserData(d); } catch (_) {} }
+    redessiner(nom); rafraichirPanneau();
+  }
+  window.tvxFraisDuSolde = function (nom, L) { return fraisDuSolde(nom, L); };
   /* Les frais d'une journée au tarif réel de Tradovate (acc.tvx.fpc, appris d'un relevé : frais / contrats) — pour une séance en
      direct, avant son relevé : le P&L du jour colle à celui de Tradovate. Seulement une journée sans frais d'un relevé ni
      corrigés à la main (fraisS absent et pas de fraisJour, ou fraisS « f »). Rend vrai si quelque chose change. */
@@ -155436,7 +155486,7 @@ function swuProfilMaj(){
     (jours || []).forEach(function (j) {
       if (!j || vus[j]) return; vus[j] = 1;
       var src = C.tv.fraisS[j];
-      if (src === 'r1' || src === 'r' || (src !== 'f' && typeof C.tv.fraisJour[j] === 'number')) return;
+      if (src === 'r1' || src === 'r' || src === 's' || (src !== 'f' && typeof C.tv.fraisJour[j] === 'number')) return;
       var q = 0; C.tv.trades.forEach(function (t) { if (t.date === j && (t.o === 'x' || t.o === 'h')) q += Number(t.qty) || 0; });
       if (!q) return;
       var v = Math.round(fpc * q * 100) / 100;
@@ -155784,10 +155834,12 @@ function swuProfilMaj(){
   function completude(lot, nom) {
     if (!lot.rp || !lot.rp.length) return '';
     var C = tvCtxDe(nom, phaseDe(nom)); if (!C) return '';
-    var parDate = {}; C.tv.trades.forEach(function (t) { parDate[t.date] = (parDate[t.date] || 0) + t.brut; });
-    var pire = '';
+    var parDate = {}, qte = {}; C.tv.trades.forEach(function (t) { parDate[t.date] = (parDate[t.date] || 0) + t.brut; qte[t.date] = (qte[t.date] || 0) + (Number(t.qty) || 0); });
+    var pire = '', acc = (getUserData().accounts || {})[nom];
     lot.rp.forEach(function (r) {
-      var somme = Math.round((parDate[r.td] || 0) * 100) / 100;
+      var somme = Math.round((parDate[r.td] || 0) * 100) / 100, dif = Math.round((somme - r.pnl) * 100) / 100;
+      // le P&L de Tradovate est net de ses frais : un écart qui est celui des frais n'en est pas un
+      if (dif > 0 && acc && fraisPlausibles(dif, qte[r.td] || 0, baremeJour(C, acc, r.td))) return;
       if (Math.abs(somme - r.pnl) > 1) pire = 'Écart de ' + tvxUsd(r.pnl - somme) + ' le ' + r.td + ' : importe ton relevé pour compléter.';
     });
     return pire;
@@ -155924,7 +155976,7 @@ function swuProfilMaj(){
           var marque = x.histo ? ' · <em class="tvx-ok">✓ historique importé</em>'
             : ok && cb.jours ? ' · <em class="tvx-ok">✓ ' + cb.jours + ' jour' + (cb.jours > 1 ? 's' : '') + ' repris</em>' : '';
           h += '<div class="tvx-lie"><div><b>' + esc(typeof nomDe === 'function' ? nomDe(n) : n) + (estDemoMinotor(d.accounts[n]) && typeof jdDemoPil === 'function' ? jdDemoPil() : '') + '</b>'
-            + '<span>' + esc(x.nom) + ' · ' + envHTML(x.env) + marque + '</span>' + cblLigne(x) + repLigne(x) + autoLigne(x) + releveLigne(x) + soldeLigne(n, d) + '</div>'
+            + '<span>' + esc(x.nom) + ' · ' + envHTML(x.env) + marque + '</span>' + cblLigne(x) + repLigne(x) + autoLigne(x) + releveLigne(x) + fraisLigne(n, d) + soldeLigne(n, d) + '</div>'
             + '<button type="button" class="settings-btn tvx-x" onclick="tvxDelier(\'' + esc(n).replace(/'/g, "\\'") + '\')">Délier</button></div>';
           // L'étape guidée : tant que le relevé n'est pas importé, les trois clics à faire dans Tradovate — pour tout
           // l'historique, ou, quand le solde l'a déjà donné jour par jour, pour le détail de chaque trade.
@@ -156024,6 +156076,16 @@ function swuProfilMaj(){
       L.push('<span class="tvx-flux">' + esc(t) + (m.length ? ' · <em class="tvx-ecart">' + esc(m.join(' · ')) + '</em>' : '') + '.</span>');
     });
     return L.join('');
+  }
+  // Les frais réels du jour, lus dans Tradovate (0.10.3).
+  function fraisLigne(n, d) {
+    var C = tvCtxDe(n, phaseDe(n, d)); if (!C || !C.tv || !C.tv.fraisS) return '';
+    var j = todayISOsafe(), src = C.tv.fraisS[j], f = C.tv.fraisJour[j];
+    if (typeof f !== 'number') return '';
+    if (src === 's') return '<span class="tvx-cbl">Frais réels du jour : ' + tvxUsd(f) + ', d’après ton P&amp;L Tradovate.</span>';
+    if (src === 'r1') return '<span class="tvx-cbl">Frais réels du jour : ' + tvxUsd(f) + ', d’après ton relevé Tradovate.</span>';
+    if (src === 'f') return '<span class="tvx-cbl">Frais du jour : ' + tvxUsd(f) + ' au tarif réel de Tradovate (' + String(d.accounts[n].tvx.fpc).replace('.', ',') + ' $ par contrat).</span>';
+    return '';
   }
   // Le dernier relevé que Minotor a lu pour ce compte (0.10.2) : ses journées, ses trades, le tarif réel appris.
   function releveLigne(x) {

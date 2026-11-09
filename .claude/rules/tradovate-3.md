@@ -45,3 +45,32 @@ d'aujourd'hui en ne prenant pas en compte les autres sessions !!! ». Deux cause
 - Tests : `tvxsw.mjs` (86 : un disque d'avant relu, deux relevés livrés dans l'ordre, l'accusé par relevé, `relire`, six au plus),
   `tvsync.mjs` section 16 (le `relire-3` une fois, le tarif appris, une séance en direct à ce tarif, les frais exacts d'une journée
   gardés, le panneau), `tvxe2e.mjs`, `seancev.mjs`, `sallelive.mjs`.
+
+### Les frais réels sans relevé, et le chemin vers Rapports retenu (0.10.3, 9 novembre 2026)
+
+La capture du panneau par l'utilisateur (« le montant n'est toujours pas bon » ; « je veux que les séances s'intègrent sans que
+j'aie besoin d'aller dans Rapports ») : « Aujourd'hui, ton onglet Tradovate a lu 105 exécutions → 62 trades » (le direct complet),
+la carte à +$642 contre $661.58 chez Tradovate (le « Total » de son tableau des comptes), et « L'extension ne trouve pas le bouton
+Rapports de Tradovate ».
+- **Les frais** : Minotor comptait le barème du comparateur (0,75 $ par contrat), Tradovate facture 0,64 $. **`fraisDuSolde`** (à
+  chaque solde reçu, `fraisSoldeAppliquer` dans la file `TVX.file`, et à chaque lot, avant `fraisAuTarif`) : le P&L réalisé que
+  Tradovate donne pour la journée (`cashBalance.realizedPnL`, dans `soldes`) est **net de ses frais** ; les frais réels du jour =
+  la somme brute des trades de Tradovate de la journée − ce P&L, **seulement s'ils sont plausibles** (`fraisPlausibles` : entre la
+  moitié et 1,6 fois le barème — `baremeJour`, les frais du barème sans `fraisJour` —, de 0,05 à 8 $ par contrat) : un P&L brut, ou
+  des trades qui manquent encore, ne donnent rien. Provenance **`s`** (un relevé d'une journée, `r1`, garde le dernier mot ; un
+  relevé de plusieurs journées et le tarif appris ne la remplacent pas) ; le tarif par contrat appris au passage (`tvx.fpc`,
+  `fpcJ`). Le contrôle de complétude ne dit plus « Écart » pour un écart qui est celui des frais. Mon profil (`fraisLigne`) :
+  « Frais réels du jour : $113.92, d'après ton P&L Tradovate » (ou « d'après ton relevé », ou « au tarif réel… »).
+  `window.tvxFraisDuSolde`. **À vérifier sur le vrai compte** : que `realizedPnL` est bien net (sinon rien ne change, le barème reste).
+- **Le chemin vers Rapports** (`releve.js`) : le chemin n'était **jamais retenu** — l'élément cliqué était décrit 1,5 s après le
+  clic, quand le menu qui le portait s'était refermé, et le décrire exigeait qu'il soit encore visible. Désormais chaque vrai clic
+  est **décrit à l'instant du clic** (`decrire`) ; quand la fenêtre des rapports paraît (guettée 12 s), le dernier clic est l'étape
+  qui l'ouvre et le clic d'avant (s'il a eu lieu dans les 6 s) celle qui a ouvert le menu (`retenir` : `cheminRapports = {v:2, at,
+  etapes}`, deux au plus) ; `ouvrirRapports` rejoue (une étape de menu n'est cliquée que si la suivante n'est pas déjà là ;
+  `trouver` : l'id, le texte ou le nom, les classes, la place). `boutonRapports` reconnaît aussi un texte « Rapports » posé dans un
+  span d'un élément de menu. Un chemin appris après un échec « bouton » relance une tentative tout de suite (au lieu de six heures).
+  Extension **0.10.3**.
+- Tests : `tvsync.mjs` section 17 (un P&L brut : rien ; un écart absurde : rien ; le P&L net : les frais réels, la séance comme
+  Tradovate, le tarif appris, le panneau ; un trade de plus : les frais suivent ; aucune bulle « Écart »), `tvxe2e.mjs` (« Rapports »
+  dans un menu ☰ qui se referme : le chemin retenu en deux étapes, puis rejoué seul — menu, Rapports, « Cette année », Aller, la
+  fenêtre refermée ; sous charge, « rouvrir la même vue ne double rien » a échoué une fois — passe seul).

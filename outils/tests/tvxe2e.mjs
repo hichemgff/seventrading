@@ -487,6 +487,45 @@ ok((await tv.evaluate(() => window.__ouvertures)) === 1, 'l’historique est là
   await m.evaluate(() => { try { closeSettings(); } catch (e) {} });
 }
 
+// ── 0.10.3 : « Rapports » dans un menu qui se referme (9 novembre 2026, le vrai Tradovate : « L'extension ne trouve pas le bouton
+// Rapports de Tradovate », alors que le trader l'ouvrait lui-même — le chemin n'était jamais retenu) ──
+{
+  await tv.evaluate(() => {
+    window.__menu = 0;
+    const vieux = document.getElementById('btn-rapports'); vieux.style.display = 'none';      // plus de bouton nommé visible
+    const b = document.createElement('span'); b.id = 'menu'; b.textContent = '☰';
+    Object.assign(b.style, { position: 'fixed', top: '60px', right: '60px', width: '24px', height: '24px', display: 'inline-block', background: '#444', color: '#fff' });
+    b.addEventListener('click', () => {
+      window.__menu++;
+      if (document.getElementById('menu-l')) return;
+      const l = document.createElement('div'); l.id = 'menu-l';
+      Object.assign(l.style, { position: 'fixed', top: '90px', right: '60px', width: '140px', background: '#333', color: '#fff' });
+      l.innerHTML = '<div class="mi">Comptes</div><div class="mi">Rapports</div><div class="mi">Réglages</div>';
+      [...l.children].forEach(x => Object.assign(x.style, { height: '24px', display: 'block' }));
+      l.children[1].addEventListener('click', () => { l.remove(); setTimeout(() => vieux.click(), 400); });   // le menu se referme, la fenêtre s'ouvre ensuite
+      document.body.appendChild(l);
+    });
+    document.body.appendChild(b);
+  });
+  // le trader ouvre lui-même ses rapports (de vrais clics) : le chemin est retenu en deux étapes
+  await tv.click('#menu'); await pause(300);
+  await tv.click('#menu-l >> text=Rapports');
+  const ch = await attendre(async () => { const d = await disque(); return d.cheminRapports && d.cheminRapports.v === 2 ? d.cheminRapports : null; }, 8000);
+  ok(ch && ch.etapes.length === 2 && ch.etapes[0].txt === '☰' && ch.etapes[1].txt === 'Rapports', 'le chemin vers Rapports est retenu, même quand le menu se referme : ' + JSON.stringify(ch && ch.etapes.map(e => e.txt)));
+  await tv.click('#rap-x'); await pause(300);
+  // le compte redevient à relever : l'extension refait le chemin seule (le menu, puis Rapports), « Cette année », Aller
+  await m.evaluate(() => { const A = getUserData().accounts; Object.keys(A).forEach(k => { const x = A[k].tvx; if (x && x.id === 89) { delete x.histo; delete x.hfr; delete x.hde; } }); });
+  await ctx.serviceWorkers()[0].evaluate(() => new Promise(r => chrome.storage.local.remove('autoHisto', r)));
+  const ouv0 = await tv.evaluate(() => window.__ouvertures), menu0 = await tv.evaluate(() => window.__menu), tA = Date.now();
+  await relancer();
+  const au2 = await attendre(async () => { const d = await disque(); const a = (d.autoHisto || {})['demo|89']; return a && a.at > tA ? a : null; }, 90000, 1000);
+  const ui2 = await tv.evaluate(() => ({ ouv: window.__ouvertures, menu: window.__menu, per: window.__periode, modale: !!document.getElementById('rap-modale'), ordre: window.__ordre }));
+  // (le relevé servi est le même que tout à l'heure : le crochet ne republie pas un relevé identique — « reponse » ; un vrai
+  // relevé neuf donne « ok »)
+  ok(au2 && (au2.etat === 'ok' || au2.etat === 'reponse') && ui2.ouv === ouv0 + 1 && ui2.menu === menu0 + 1 && ui2.per === 'annee' && !ui2.modale && ui2.ordre === 0,
+    'l’extension refait seule le chemin appris (le menu, Rapports), choisit « Cette année », clique Aller et referme : ' + JSON.stringify({ au2, ui2 }));
+}
+
 // ── Rien vers Tradovate, rien de cassé ──
 ok(wsRoutes.every(u => /^wss:\/\/(demo|md-demo)\.tradovateapi\.com\//.test(u)) && wsRoutes.length === 4, 'seules les sockets de la page simulée ont été ouvertes, deux par chargement (l’extension n’en ouvre aucune) : ' + wsRoutes.length);
 ok(errs.length === 0, 'aucune erreur de page' + (errs.length ? ' — ' + errs.slice(0, 4).join(' | ') : ''));

@@ -656,6 +656,47 @@ ok(neg14b.n === neg14.n && neg14b.rep && neg14b.rep.non === 1, 'un financé dont
   ok(/Dernier relevé lu à \d\d:\d\d : du 3 novembre 2026 au \d+ novembre 2026 · \d+ trades sur 2 journées · frais réels 1,4286 \$ par contrat/.test(pan16.t), 'Mon profil dit le dernier relevé lu : « ' + (pan16.t.match(/Dernier relevé lu[^.]*/) || [''])[0] + ' »');
 }
 
+// ── 17. 0.10.3 (« le montant n'est toujours pas bon » : +$642 dans Minotor, $661.58 chez Tradovate, les 62 trades là) : les frais
+// réels du jour d'après le P&L que Tradovate donne pour la journée (net de ses frais), sans relevé ──
+{
+  const auj = await p.evaluate(() => todayISO()), TJ = h => Date.parse(auj + 'T' + h + 'Z');
+  await p.evaluate(a => { const x = getUserData().accounts[a.n]; x.funded.tv.trades = x.funded.tv.trades.filter(t => t.date !== a.auj); delete x.funded.tv.fraisJour[a.auj];
+    if (x.funded.tv.fraisS) delete x.funded.tv.fraisS[a.auj]; delete x.tvx.fpc; window.__page.length = 0; }, { n: LV, auj });
+  await ext('lot', { lot: { id: 'live|2171512', env: 'live', cid: 2171512, cnom: '2171512', at: 1, rows: [
+    { id: '9201-9202', sym: 'MNQZ6', q: 1, pa: 27000, pv: 27010, vpp: 2, tb: TJ('09:00:00'), ts: TJ('09:01:00'), td: auj },
+    { id: '9203-9204', sym: 'MNQZ6', q: 1, pa: 27020, pv: 27035, vpp: 2, tb: TJ('09:05:00'), ts: TJ('09:06:00'), td: auj }], rp: [] } });
+  await pause(700);
+  // le barème du comparateur pour ces deux trades (ce que Minotor comptait jusqu'ici)
+  const bar = await p.evaluate(a => { const x = getUserData().accounts[a.n], pd = x.funded, pd2 = Object.assign({}, pd, { tv: Object.assign({}, pd.tv, { fraisJour: {} }) }), f = tvTauxFn(pd2, x);
+    return Math.round(pd.tv.trades.filter(t => t.date === a.auj).reduce((s, t) => s + tvFrais(t, f), 0) * 100) / 100; }, { n: LV, auj });
+  const vrais = Math.round(bar * 0.8 * 100) / 100, net = Math.round((50 - vrais) * 100) / 100;
+  const sol = pnl => ext('soldes', { soldes: { 'live|2171512': [{ cid: 2171512, td: auj, pnl, amt: 2161.58, ts: Date.now() }] } });
+  await sol(50);                                   // un P&L brut (égal à la somme des trades) : rien n'est déduit
+  await pause(500);
+  ok((await p.evaluate(a => (getUserData().accounts[a.n].funded.tv.fraisS || {})[a.auj] || null, { n: LV, auj })) === null, 'un P&L de Tradovate égal à la somme brute des trades : rien n’est déduit, le barème reste');
+  await sol(-200);                                 // un écart absurde (des trades qui manquent) : rien
+  await pause(500);
+  ok((await p.evaluate(a => (getUserData().accounts[a.n].funded.tv.fraisS || {})[a.auj] || null, { n: LV, auj })) === null, 'un écart sans rapport avec des frais (des trades qui manquent) : rien n’est déduit');
+  await sol(net);                                  // le P&L de Tradovate, net de ses frais
+  await pause(700);
+  const r17 = await p.evaluate(a => { const x = getUserData().accounts[a.n]; return { fj: x.funded.tv.fraisJour[a.auj], src: x.funded.tv.fraisS[a.auj], fpc: x.tvx.fpc,
+    pl: (x.funded.days.find(d => String(d.date).slice(0, 10) === a.auj) || {}).pl }; }, { n: LV, auj });
+  ok(r17.fj === vrais && r17.src === 's' && r17.pl === net, 'le P&L de Tradovate, net de ses frais : les frais réels du jour (' + vrais + ' $ au lieu de ' + bar + ' $ au barème), la séance à ' + net + ' $, comme Tradovate (' + JSON.stringify(r17) + ')');
+  ok(r17.fpc === Math.round(vrais / 2 * 10000) / 10000, '… et le tarif réel par contrat appris (' + r17.fpc + ' $)');
+  const pan17 = await panneauLV();
+  ok(/Frais réels du jour : \$[\d.,]+, d’après ton P&L Tradovate/.test(pan17.t), 'Mon profil le dit : « ' + (pan17.t.match(/Frais réels du jour[^.]*\.\d\d[^.]*/) || [''])[0] + ' »');
+  // un trade de plus arrive avec son nouveau P&L : les frais suivent
+  await ext('lot', { lot: { id: 'live|2171512', env: 'live', cid: 2171512, cnom: '2171512', at: 1, rows: [
+    { id: '9205-9206', sym: 'MNQZ6', q: 2, pa: 27040, pv: 27030, vpp: 2, tb: TJ('09:10:00'), ts: TJ('09:11:00'), td: auj }], rp: [] } });
+  await pause(500);
+  const vrais2 = Math.round(vrais * 2 * 100) / 100, net2 = Math.round((50 - 40 - vrais2) * 100) / 100;
+  await sol(net2); await pause(700);
+  const r17b = await p.evaluate(a => { const x = getUserData().accounts[a.n]; return { fj: x.funded.tv.fraisJour[a.auj], pl: (x.funded.days.find(d => String(d.date).slice(0, 10) === a.auj) || {}).pl }; }, { n: LV, auj });
+  ok(r17b.fj === vrais2 && r17b.pl === net2, 'un trade de plus et son nouveau P&L : les frais suivent, la séance reste celle de Tradovate (' + JSON.stringify(r17b) + ')');
+  const toasts = await p.evaluate(() => [...document.querySelectorAll('#tvx-banc .tvx-toast')].map(e => e.textContent).join(' | '));
+  ok(!/Écart de/.test(toasts), 'aucune bulle « Écart » pour des frais (le P&L de Tradovate est net)');
+}
+
 ok(errs.length === 0, 'aucune erreur de page' + (errs.length ? ' — ' + errs.slice(0, 3).join(' | ') : ''));
 await fin();
 console.log(ko ? ('\n✗ ' + ko + ' échec(s)') : '\n✓ tvsync : tout passe');
