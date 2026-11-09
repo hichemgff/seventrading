@@ -1,9 +1,8 @@
 <!--{"chemin": "", "menu": "", "titre": "Minotor Trading — Le cockpit des traders de prop firms", "description": "Challenges, comptes financés, payouts et dépenses : Minotor suit tout ton parcours de trader de prop firms de futures, et compare les challenges des prop firms avec le score Minotor.", "tete_avant": "<script>/* Un membre déjà connecté (repère posé par l'appli) ou un ancien lien de l'appli (minotortrading.com/#…) va tout droit dans l'appli, à /app ; « /?presentation » (le logo de l'écran d'accès) garde la présentation. */\n(function(){try{var q=location.search,h=location.hash;if(/presentation/.test(q))return;if((h&&h.length>1&&h!=='#haut')||localStorage.getItem('mn-membre')==='1')location.replace('/app'+h)}catch(e){}})();</script>\n"}-->
-<!-- L'ACCUEIL — à la manière des pages produit d'Apple : le mur du Codex, l'écran qui se pose, le texte qui s'allume, la visite
+<!-- L'ACCUEIL — à la manière des pages produit d'Apple : les écrans de l'appli en 3D, le texte qui s'allume, la visite
      écran par écran, les cartes annotées, le vrai net, la salle de séance, la Communauté, tout Minotor, les grands chiffres,
      l'aperçu du comparateur. -->
-<section class="hero centre hero-codex">
-  <div class="fond codex" aria-hidden="true"><div class="mur-codex"></div></div>
+<section class="hero centre hero-scene" data-q>
   <div class="enveloppe">
     <a class="pastille" href="/vente/comparateur/" data-anim><span class="neuf">Gratuit</span><span>Le comparateur des prop firms<span class="pc"> de futures</span></span><span class="fl">→</span></a>
     <h1 data-mots>Le cockpit des traders de <em>prop firms</em>.</h1>
@@ -14,19 +13,12 @@
     </div>
     <p class="hero-note" data-anim style="--i:5">En français · Sur ordinateur et téléphone</p>
   </div>
-</section>
-
-<!-- L'écran qui se pose : plein cadre au départ, il se range dans son cadre en défilant -->
-<div class="pose" data-defil="pose">
-  <div class="pose-colle">
-    <div class="pose-scene">
-      <div class="ecran"><img src="/vente/img/accueil.webp" alt="Le tableau de bord de Minotor : le bénéfice net global, le trésor des payouts et l'accès au Mode Trading" width="1440" height="900" fetchpriority="high"></div>
-      {{iphone tel-comptes argent "Mes comptes sur iPhone 18 Pro"}}
-      <div class="pose-reflet"></div>
-      <div class="fil-notifs" aria-hidden="true" data-notifs='[{"i":"$","c":"or","t":"Payout reçu","s":"Lucid 50K · ajouté à la comptabilité","h":"maintenant"},{"i":"✓","c":"vert","t":"Challenge validé","s":"Topstep 50K · séance 11","h":"2 min"},{"i":"◎","c":"orange","t":"Mode boss","s":"Apex 50K · payout dans $640","h":"5 min"},{"i":"↗","c":"vert","t":"Séance enregistrée","s":"Apex 50K · +$620","h":"16:42"},{"i":"8","c":"","t":"Discipline","s":"Parole tenue 8 jours sur 10","h":"hier"},{"i":"★","c":"or","t":"Nouveau record","s":"Ton meilleur mois depuis le début","h":"ce mois-ci"}]'></div>
+  <div class="scene3d">
+    <div class="scene3d-plateau" data-pointeur><figure class="e3 c" style="--k:0"><div class="e3-in"><div class="demo" data-demo='[{"x": 6.6, "y": 25.6, "e": 1, "n": 2}, {"x": 6.6, "y": 65, "e": 2, "n": 4}, {"x": 6.6, "y": 86.8, "e": 3, "n": 0}, {"x": 6.6, "y": 51.4, "e": 4, "n": 1}, {"x": 95.7, "y": 2.9, "e": 0, "n": 5}]'><img class="actif" src="/vente/img/accueil.webp" alt="Le tableau de bord dans Minotor" width="1440" height="900" fetchpriority="high"><img src="/vente/img/comptes.webp" alt="Mes comptes dans Minotor" width="1440" height="900" loading="lazy"><img src="/vente/img/stats.webp" alt="Statistiques dans Minotor" width="1440" height="900" loading="lazy"><img src="/vente/img/compta.webp" alt="Comptabilité dans Minotor" width="1440" height="900" loading="lazy"><img src="/vente/img/trading.webp" alt="Mode Trading dans Minotor" width="1440" height="900" loading="lazy"><svg class="demo-curseur" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8.2-6.3 1.4 3.6 7-2.6 1.3-3.6-7L5 18.6z"/></svg><i class="demo-clic" aria-hidden="true"></i><div class="fil-notifs" aria-hidden="true" data-max="2" data-notifs='[{"i":"$","c":"or","t":"Payout reçu","s":"Lucid 50K · ajouté à la comptabilité","h":"maintenant"},{"i":"✓","c":"vert","t":"Challenge validé","s":"Topstep 50K · séance 11","h":"2 min"},{"i":"◎","c":"orange","t":"Mode boss","s":"Apex 50K · payout dans $640","h":"5 min"},{"i":"↗","c":"vert","t":"Séance enregistrée","s":"Apex 50K · +$620","h":"16:42"},{"i":"8","c":"","t":"Discipline","s":"Parole tenue 8 jours sur 10","h":"hier"},{"i":"★","c":"or","t":"Nouveau record","s":"Ton meilleur mois depuis le début","h":"ce mois-ci"}]'></div></div></div></figure><figure class="e3 g1" style="--k:1"><div class="e3-in"><img src="/vente/img/comptes.webp" alt="Mes comptes dans Minotor" width="1440" height="900"><figcaption>Mes comptes</figcaption></div></figure><figure class="e3 d1" style="--k:1"><div class="e3-in"><img src="/vente/img/stats.webp" alt="Statistiques dans Minotor" width="1440" height="900"><figcaption>Statistiques</figcaption></div></figure><figure class="e3 g2" style="--k:2"><div class="e3-in"><img src="/vente/img/compta.webp" alt="Comptabilité dans Minotor" width="1440" height="900"><figcaption>Comptabilité</figcaption></div></figure><figure class="e3 d2" style="--k:2"><div class="e3-in"><img src="/vente/img/trading.webp" alt="Mode Trading dans Minotor" width="1440" height="900"><figcaption>Mode Trading</figcaption></div></figure>
+      <div class="e3 tel" style="--k:3"><div class="e3-in">{{iphone tel-comptes argent "Mes comptes sur iPhone 18 Pro"}}</div></div>
     </div>
   </div>
-</div>
+</section>
 
 <div class="bande" aria-label="Les prop firms du comparateur">
   <p>Les <span data-nb="firmes">29</span> prop firms de futures du comparateur Minotor</p>
@@ -114,9 +106,9 @@
       <img class="cv-pay" src="/vente/img/piece-payouts.webp" alt="Les payouts certifiés du mois, au Classement" width="360" height="194" loading="lazy">
     </div>
     <div class="cv-pass">
-      <div class="cv-pass-t" data-anim><div class="sur-titre">Le Minotor Pass</div><h3>Une saison, des défis, et un Codex de 451 cartes.</h3>
-        <p>Tes séances et ta discipline font avancer ta saison : des défis du jour et de la semaine, des coffres à ouvrir, et les cartes du Codex à collectionner — des œuvres antiques, en or sur noir.</p></div>
-      <div class="cv-eventail" data-anim aria-hidden="true"><img style="--k:-3" src="/pass-art/minotaure-p.webp" alt="" width="240" height="320" loading="lazy"><img style="--k:-2" src="/pass-art/ariane-p.webp" alt="" width="240" height="320" loading="lazy"><img style="--k:-1" src="/pass-art/pegase-p.webp" alt="" width="240" height="320" loading="lazy"><img style="--k:0" src="/pass-art/zeus-p.webp" alt="" width="240" height="320" loading="lazy"><img style="--k:1" src="/pass-art/athena-p.webp" alt="" width="240" height="320" loading="lazy"><img style="--k:2" src="/pass-art/icare-p.webp" alt="" width="240" height="320" loading="lazy"><img style="--k:3" src="/pass-art/meduse-p.webp" alt="" width="240" height="320" loading="lazy"></div>
+      <div class="cv-pass-t" data-anim><div class="sur-titre">Le Minotor Pass</div><h3>Une saison, des défis, des récompenses.</h3>
+        <p>Tes séances et ta discipline font avancer ta saison : des défis du jour et de la semaine, des coffres à ouvrir et un Codex de 451 cartes à collectionner.</p></div>
+      <div class="fenetre fenetre-3d" data-anim="zoom"><div class="fenetre-barre"><i></i><i></i><i></i><span>Minotor Pass</span></div><div class="fenetre-ecrans"><img class="actif" src="/vente/img/commu-pass.webp" alt="Le Minotor Pass : la saison, le niveau, les défis et les coffres" width="1440" height="900" loading="lazy"></div></div>
     </div>
     <div class="actions centre" data-anim><a class="btn btn-verre" href="/vente/communaute/">Tout sur la Communauté <span class="fl">→</span></a></div>
   </div>
