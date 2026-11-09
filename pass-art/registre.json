@@ -5271,6 +5271,842 @@
    "titre": "Mathäus Küsel, les Champs Élysées, décor de théâtre pour « La Monarchia Latina Trionfante » (eau-forte)",
    "date": "1678",
    "sujet": ""
+  },
+  {
+   "musee": "Library of Congress, Prints & Photographs Division",
+   "court": "Library of Congress",
+   "numero": "LCCN 96515703 · LC-USZ62-116811",
+   "titre_source": "Bank of England",
+   "date_source": "1901-01-01",
+   "licence": "Public domain (Library of Congress : « No known restrictions on publication »)",
+   "lien": "https://www.loc.gov/item/96515703/",
+   "image": "https://tile.loc.gov/storage-services/service/pnp/cph/3c10000/3c16000/3c16800/3c16811v.jpg",
+   "auteur_photo": "",
+   "id": "soros",
+   "cartes": [
+    "soros"
+   ],
+   "fichiers": [
+    "pass-art/soros.webp",
+    "pass-art/soros-p.webp"
+   ],
+   "titre": "La Banque d’Angleterre, à Londres, que Soros força à lâcher la livre en 1992 (photographie, vers 1901)",
+   "date": "vers 1901",
+   "sujet": ""
+  },
+  {
+   "musee": "Library of Congress, Prints & Photographs Division",
+   "court": "Library of Congress",
+   "numero": "LCCN 2006688655 · LC-DIG-stereo-1s22429",
+   "titre_source": "Bank of England, London, England",
+   "date_source": "1897-01-01",
+   "licence": "Public domain (Library of Congress : « No known restrictions on publication »)",
+   "lien": "https://www.loc.gov/item/2006688655/",
+   "image": "https://tile.loc.gov/storage-services/master/pnp/cph/3a40000/3a47000/3a47400/3a47475u.tif",
+   "auteur_photo": "",
+   "id": "druckenmiller",
+   "cartes": [
+    "druckenmiller"
+   ],
+   "fichiers": [
+    "pass-art/druckenmiller.webp",
+    "pass-art/druckenmiller-p.webp"
+   ],
+   "titre": "La Banque d’Angleterre et Threadneedle Street, à Londres (photographie, 1897)",
+   "date": "1897",
+   "sujet": ""
+  },
+  {
+   "musee": "Library of Congress, Prints & Photographs Division",
+   "court": "Library of Congress",
+   "numero": "LCCN 2005683180 · LC-USZ6-2378",
+   "titre_source": "[Commodities traders on the floor of the Chicago Board of Trade] / Stanley Kubrick.",
+   "date_source": "1949-01-01",
+   "licence": "Public domain (Library of Congress : « No known restrictions on publication »)",
+   "lien": "https://www.loc.gov/item/2005683180/",
+   "image": "https://tile.loc.gov/storage-services/service/pnp/cph/3d00000/3d02000/3d02300/3d02378v.jpg",
+   "auteur_photo": "Kubrick, Stanley, photographer",
+   "id": "dennis",
+   "cartes": [
+    "dennis"
+   ],
+   "fichiers": [
+    "pass-art/dennis.webp",
+    "pass-art/dennis-p.webp"
+   ],
+   "titre": "Les traders du parquet du Chicago Board of Trade, photographiés par Stanley Kubrick pour Look (1949)",
+   "date": "1949",
+   "sujet": ""
+  },
+  {
+   "musee": "Library of Congress, Prints & Photographs Division",
+   "court": "Library of Congress",
+   "numero": "LCCN 2004679044 · LC-USZ6-2375",
+   "titre_source": "[Unidentified man standing in front of a \"Trade\" board on which he records a \"Market Score\" at the Chicago Board of Trade]",
+   "date_source": "1949-01-01",
+   "licence": "Public domain (Library of Congress : « No known restrictions on publication »)",
+   "lien": "https://www.loc.gov/item/2004679044/",
+   "image": "https://tile.loc.gov/storage-services/service/pnp/cph/3d00000/3d02000/3d02300/3d02375v.jpg",
+   "auteur_photo": "Kubrick, Stanley, photographer",
+   "id": "steidlmayer",
+   "cartes": [
+    "steidlmayer"
+   ],
+   "fichiers": [
+    "pass-art/steidlmayer.webp",
+    "pass-art/steidlmayer-p.webp"
+   ],
+   "titre": "Le tableau des cours du Chicago Board of Trade, photographié par Stanley Kubrick pour Look (1949)",
+   "date": "1949",
+   "sujet": ""
+  },
+  {
+   "musee": "Library of Congress, Prints & Photographs Division",
+   "court": "Library of Congress",
+   "numero": "LCCN 2004679040 · LC-USZ6-2368",
+   "titre_source": "[Men working the floor at the Chicago Board of Trade]",
+   "date_source": "1949-01-01",
+   "licence": "Public domain (Library of Congress : « No known restrictions on publication »)",
+   "lien": "https://www.loc.gov/item/2004679040/",
+   "image": "https://tile.loc.gov/storage-services/service/pnp/cph/3d00000/3d02000/3d02300/3d02368v.jpg",
+   "auteur_photo": "Kubrick, Stanley, photographer",
+   "id": "donchian",
+   "cartes": [
+    "donchian"
+   ],
+   "fichiers": [
+    "pass-art/donchian.webp",
+    "pass-art/donchian-p.webp"
+   ],
+   "titre": "Le parquet du Chicago Board of Trade en 1949, l’année du fonds de Donchian (photographie de Stanley Kubrick pour Look)",
+   "date": "1949",
+   "sujet": ""
+  },
+  {
+   "musee": "Library of Congress, Prints & Photographs Division",
+   "court": "Library of Congress",
+   "numero": "LCCN 2016805484 · LC-DIG-det-4a12881",
+   "titre_source": "Board of Trade during session, Chicago, Ill.",
+   "date_source": "1905-01-01",
+   "licence": "Public domain (Library of Congress : « No known restrictions on publication »)",
+   "lien": "https://www.loc.gov/item/2016805484/",
+   "image": "https://tile.loc.gov/storage-services/service/pnp/det/4a10000/4a12000/4a12800/4a12881v.jpg",
+   "auteur_photo": "Detroit Publishing Co., copyright claimant, Detroit Publishing Co., publisher",
+   "id": "eckhardt",
+   "cartes": [
+    "eckhardt"
+   ],
+   "fichiers": [
+    "pass-art/eckhardt.webp",
+    "pass-art/eckhardt-p.webp"
+   ],
+   "titre": "Le Chicago Board of Trade en séance (Detroit Publishing Company, vers 1905)",
+   "date": "vers 1905",
+   "sujet": ""
+  },
+  {
+   "musee": "Library of Congress, Prints & Photographs Division",
+   "court": "Library of Congress",
+   "numero": "LCCN 2004672067 · LC-USZ62-30424",
+   "titre_source": "Ferdinand Magellan, 1581",
+   "date_source": "1810-01-01",
+   "licence": "Public domain (Library of Congress : « No known restrictions on publication »)",
+   "lien": "https://www.loc.gov/item/2004672067/",
+   "image": "https://tile.loc.gov/storage-services/master/pnp/cph/3a30000/3a31000/3a31000/3a31093u.tif",
+   "auteur_photo": "",
+   "id": "lynch",
+   "cartes": [
+    "lynch"
+   ],
+   "fichiers": [
+    "pass-art/lynch.webp",
+    "pass-art/lynch-p.webp"
+   ],
+   "titre": "Fernand de Magellan, dont le fonds Magellan de Fidelity porte le nom (gravure, 1810)",
+   "date": "1810",
+   "sujet": ""
+  },
+  {
+   "musee": "Library of Congress, Prints & Photographs Division",
+   "court": "Library of Congress",
+   "numero": "LCCN 2017585794",
+   "titre_source": "Typvs orbis terrarvm",
+   "date_source": "1579",
+   "licence": "Public domain (Library of Congress : « Free to use and reuse (Geography and Map Division) »)",
+   "lien": "https://www.loc.gov/item/2017585794/",
+   "image": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd3:g3200:g3200:ct007008/full/pct:25/0/default.jpg",
+   "auteur_photo": "Ortelius, Abraham, 1527-1598, cartographer, Hogenberg, Frans, approximately 1539-1590, engraver, Ortelius, Abraham, 1527-1598",
+   "id": "rogers",
+   "cartes": [
+    "rogers"
+   ],
+   "fichiers": [
+    "pass-art/rogers.webp",
+    "pass-art/rogers-p.webp"
+   ],
+   "titre": "Le monde, « Typus orbis terrarum » d’Abraham Ortelius (carte gravée, 1579)",
+   "date": "1579",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "63.350.201.5.43",
+   "objet": 406847,
+   "titre_source": "Black Swan, from the Birds of the Tropics series (N5) for Allen & Ginter Cigarettes Brands",
+   "date_source": "1889",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/406847",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP829163.jpg",
+   "id": "taleb",
+   "cartes": [
+    "taleb"
+   ],
+   "fichiers": [
+    "pass-art/taleb.webp",
+    "pass-art/taleb-p.webp"
+   ],
+   "titre": "Le cygne noir, carte de la série « Oiseaux des tropiques » d’Allen & Ginter (lithographie, 1889)",
+   "date": "1889",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "1971.75.21",
+   "objet": 205334,
+   "titre_source": "Europa and the Bull",
+   "date_source": "ca. 1749–59",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/205334",
+   "image": "https://images.metmuseum.org/CRDImages/es/original/DP-12395-015.jpg",
+   "id": "draghi",
+   "cartes": [
+    "draghi"
+   ],
+   "fichiers": [
+    "pass-art/draghi.webp",
+    "pass-art/draghi-p.webp"
+   ],
+   "titre": "Europe et le taureau, porcelaine de la manufacture de Saint James (Londres, vers 1749–1759) : Europe, dont les billets en euros portent le portrait",
+   "date": "vers 1749–1759",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "69.50",
+   "objet": 8487,
+   "titre_source": "Terrestrial Globe",
+   "date_source": "1828",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/8487",
+   "image": "https://images.metmuseum.org/CRDImages/ad/original/240594.jpg",
+   "id": "templeton",
+   "cartes": [
+    "templeton"
+   ],
+   "fichiers": [
+    "pass-art/templeton.webp",
+    "pass-art/templeton-p.webp"
+   ],
+   "titre": "Globe terrestre de James Wilson, le premier fabricant de globes américain (1828)",
+   "date": "1828",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "07.312.6",
+   "objet": 190573,
+   "titre_source": "Battle of the Nile, 1798, and Nelson's return, 1800",
+   "date_source": "1800",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/190573",
+   "image": "https://images.metmuseum.org/CRDImages/es/original/DP-180-034.jpg",
+   "id": "bogle",
+   "cartes": [
+    "bogle"
+   ],
+   "fichiers": [
+    "pass-art/bogle.webp",
+    "pass-art/bogle-p.webp"
+   ],
+   "titre": "L’amiral Nelson, médaille de la bataille du Nil (1798), qu’il livra à bord du Vanguard (Peter Kempson, 1800)",
+   "date": "1800",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "49.95.1492",
+   "objet": 739493,
+   "titre_source": "Arithmetica, from \"The Seven Liberal Arts\"",
+   "date_source": "ca. 1570–1600",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/739493",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP869282.jpg",
+   "id": "simons",
+   "cartes": [
+    "simons"
+   ],
+   "fichiers": [
+    "pass-art/simons.webp",
+    "pass-art/simons-p.webp"
+   ],
+   "titre": "L’Arithmétique, des « Sept Arts libéraux » de Johann Sadeler (gravure, vers 1570–1600)",
+   "date": "vers 1570–1600",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "10.130.1155",
+   "objet": 551068,
+   "titre_source": "Die",
+   "date_source": "30 BCE–364 CE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/551068",
+   "image": "https://images.metmuseum.org/CRDImages/eg/original/10.130.1155_001.jpg",
+   "id": "douglas",
+   "cartes": [
+    "douglas"
+   ],
+   "fichiers": [
+    "pass-art/douglas.webp",
+    "pass-art/douglas-p.webp"
+   ],
+   "titre": "Un dé (Égypte romaine, 30 av. J.-C.–364 apr. J.-C.)",
+   "date": "30 av. J.-C.–364 apr. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "11.173.9",
+   "objet": 191811,
+   "titre_source": "The Thinker",
+   "date_source": "modeled ca. 1880, cast ca. 1910",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/191811",
+   "image": "https://images.metmuseum.org/CRDImages/es/original/DP-13618-012.jpg",
+   "id": "dalio",
+   "cartes": [
+    "dalio"
+   ],
+   "fichiers": [
+    "pass-art/dalio.webp",
+    "pass-art/dalio-p.webp"
+   ],
+   "titre": "Le Penseur d’Auguste Rodin (bronze, modelé vers 1880, fondu vers 1910)",
+   "date": "vers 1880–1910",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "26.7.1021",
+   "objet": 547953,
+   "titre_source": "Theatrical mask for offering",
+   "date_source": "2nd century CE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/547953",
+   "image": "https://images.metmuseum.org/CRDImages/eg/original/26.7.1021-gc.jpg",
+   "id": "satoshi",
+   "cartes": [
+    "satoshi"
+   ],
+   "fichiers": [
+    "pass-art/satoshi.webp",
+    "pass-art/satoshi-p.webp"
+   ],
+   "titre": "Un masque de théâtre (faïence, Égypte romaine, IIᵉ siècle)",
+   "date": "IIᵉ siècle",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "39.65.59a, b",
+   "objet": 198389,
+   "titre_source": "Tiger in Fury",
+   "date_source": "modeled before 1875, possibly cast between 1875 and 1899",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/198389",
+   "image": "https://images.metmuseum.org/CRDImages/es/original/118188.jpg",
+   "id": "robertson",
+   "cartes": [
+    "robertson"
+   ],
+   "fichiers": [
+    "pass-art/robertson.webp",
+    "pass-art/robertson-p.webp"
+   ],
+   "titre": "« Tigre en fureur », bronze d’Antoine-Louis Barye (modelé avant 1875)",
+   "date": "avant 1875",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "56.121.2",
+   "objet": 57252,
+   "titre_source": "Sea Turtle (Emblem of Longevity)",
+   "date_source": "18th–19th century",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/57252",
+   "image": "https://images.metmuseum.org/CRDImages/as/original/DP-24891-001.jpg",
+   "id": "turtles",
+   "cartes": [
+    "turtles"
+   ],
+   "fichiers": [
+    "pass-art/turtles.webp",
+    "pass-art/turtles-p.webp"
+   ],
+   "titre": "Tortue de mer, emblème de longévité, dessin de Katsushika Hokusai (XVIIIᵉ–XIXᵉ siècle)",
+   "date": "XVIIIᵉ–XIXᵉ siècle",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "63.350.204.84.41",
+   "objet": 424732,
+   "titre_source": "Ace of Spades (black), from the Playing Cards series (N84) for Duke brand cigarettes",
+   "date_source": "1888",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/424732",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DPB883313.jpg",
+   "id": "thorp",
+   "cartes": [
+    "thorp"
+   ],
+   "fichiers": [
+    "pass-art/thorp.webp",
+    "pass-art/thorp-p.webp"
+   ],
+   "titre": "L’as de pique, de la série « Cartes à jouer » de W. Duke, Sons & Co. (lithographie, 1888)",
+   "date": "1888",
+   "sujet": ""
+  },
+  {
+   "musee": "Library of Congress, Prints & Photographs Division",
+   "court": "Library of Congress",
+   "numero": "LCCN 2011630168 · LC-DIG-highsm-11972",
+   "titre_source": "Trading floor, New York Stock Exchange, New York, New York",
+   "date_source": "1980-01-01",
+   "licence": "Public domain (Library of Congress : « No known restrictions on publication »)",
+   "lien": "https://www.loc.gov/item/2011630168/",
+   "image": "https://tile.loc.gov/image-services/iiif/service:pnp:highsm:11900:11972/full/pct:50/0/default.jpg",
+   "auteur_photo": "Highsmith, Carol M., 1946-, photographer",
+   "id": "schwager",
+   "cartes": [
+    "schwager"
+   ],
+   "fichiers": [
+    "pass-art/schwager.webp",
+    "pass-art/schwager-p.webp"
+   ],
+   "titre": "Le parquet du New York Stock Exchange (photographie, vers 1980)",
+   "date": "vers 1980",
+   "sujet": ""
+  },
+  {
+   "musee": "Library of Congress, Prints & Photographs Division",
+   "court": "Library of Congress",
+   "numero": "LCCN 00650846 · LC-DIG-ds-06720",
+   "titre_source": "New ticker instrument [manufactured by the Morkrum Kleinschmidt Corporation, Chicago, Ill.]",
+   "date_source": "1926-01-01",
+   "licence": "Public domain (Library of Congress : « No known restrictions on publication »)",
+   "lien": "https://www.loc.gov/item/00650846/",
+   "image": "https://tile.loc.gov/storage-services/service/pnp/ds/06700/06720v.jpg",
+   "auteur_photo": "",
+   "id": "wyckoff",
+   "cartes": [
+    "wyckoff"
+   ],
+   "fichiers": [
+    "pass-art/wyckoff.webp",
+    "pass-art/wyckoff-p.webp"
+   ],
+   "titre": "Un téléscripteur des cours, de la Morkrum-Kleinschmidt Corporation de Chicago (photographie, 1926)",
+   "date": "1926",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "2024.419.5",
+   "objet": 208630,
+   "titre_source": "Basket of eggs",
+   "date_source": "18th century",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/208630",
+   "image": "https://images.metmuseum.org/CRDImages/es/original/LC-2024_419_5-001.jpg",
+   "id": "markowitz",
+   "cartes": [
+    "markowitz"
+   ],
+   "fichiers": [
+    "pass-art/markowitz.webp",
+    "pass-art/markowitz-p.webp"
+   ],
+   "titre": "Un panier d’œufs (XVIIIᵉ siècle) : ne pas mettre tous ses œufs dans le même panier",
+   "date": "XVIIIᵉ siècle",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "14.130.12",
+   "objet": 248902,
+   "titre_source": "Terracotta Panathenaic prize amphora",
+   "date_source": "ca. 530 BCE",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/248902",
+   "image": "https://images.metmuseum.org/CRDImages/gr/original/DP245711.jpg",
+   "id": "williams",
+   "cartes": [
+    "williams"
+   ],
+   "fichiers": [
+    "pass-art/williams.webp",
+    "pass-art/williams-p.webp"
+   ],
+   "titre": "Amphore panathénaïque, le prix d’un vainqueur des jeux d’Athènes : une course à pied (peintre d’Euphilétos, vers 530 av. J.-C.)",
+   "date": "vers 530 av. J.-C.",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "63.550.159",
+   "objet": 357184,
+   "titre_source": "The Favorite Cat",
+   "date_source": "1838–48",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/357184",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DT258734.jpg",
+   "id": "gill",
+   "cartes": [
+    "gill"
+   ],
+   "fichiers": [
+    "pass-art/gill.webp",
+    "pass-art/gill-p.webp"
+   ],
+   "titre": "« Le Chat favori », lithographie de Nathaniel Currier (1838–1848)",
+   "date": "1838–1848",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "10.211.1766",
+   "objet": 59066,
+   "titre_source": "Netsuke of Daikoku and Bag on Rice Bale",
+   "date_source": "19th century",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/59066",
+   "image": "https://images.metmuseum.org/CRDImages/as/original/LC-10_211_1766-001.jpg",
+   "id": "homma",
+   "cartes": [
+    "homma"
+   ],
+   "fichiers": [
+    "pass-art/homma.webp",
+    "pass-art/homma-p.webp"
+   ],
+   "titre": "Daikoku, dieu de la richesse, sur une balle de riz (netsuke, XIXᵉ siècle)",
+   "date": "XIXᵉ siècle",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "2011.136a–d",
+   "objet": 76566,
+   "titre_source": "“View of Mount Tenpō in Osaka” (Naniwa Tempōzan fukei)",
+   "date_source": "1836",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/76566",
+   "image": "https://images.metmuseum.org/CRDImages/as/original/LC-2011_136a_001.jpg",
+   "id": "nison",
+   "cartes": [
+    "nison"
+   ],
+   "fichiers": [
+    "pass-art/nison.webp",
+    "pass-art/nison-p.webp"
+   ],
+   "titre": "« Vue du mont Tenpō, à Osaka », estampe de Hasegawa Sadamasu (1836)",
+   "date": "1836",
+   "sujet": ""
+  },
+  {
+   "musee": "Library of Congress, Prints & Photographs Division",
+   "court": "Library of Congress",
+   "numero": "LCCN 2025708043 · LC-DIG-pcrd-1b05109",
+   "titre_source": "Paris. La Bourse. The Exchange",
+   "date_source": "1900",
+   "licence": "Public domain (Library of Congress : « No known restrictions on publication »)",
+   "lien": "https://www.loc.gov/item/2025708043/",
+   "image": "https://tile.loc.gov/storage-services/service/pnp/pcrd/1b00000/1b05000/1b05100/1b05109v.jpg",
+   "auteur_photo": "",
+   "id": "bachelier",
+   "cartes": [
+    "bachelier"
+   ],
+   "fichiers": [
+    "pass-art/bachelier.webp",
+    "pass-art/bachelier-p.webp"
+   ],
+   "titre": "La Bourse de Paris, l’année de la thèse de Bachelier (carte postale, 1900)",
+   "date": "1900",
+   "sujet": ""
+  },
+  {
+   "musee": "Library of Congress, Prints & Photographs Division",
+   "court": "Library of Congress",
+   "numero": "LCCN 73693495",
+   "titre_source": "Bird's eye view of the city of Omaha, Nebraska 1868",
+   "date_source": "1868",
+   "licence": "Public domain (Library of Congress : « Free to use and reuse (Geography and Map Division) »)",
+   "lien": "https://www.loc.gov/item/73693495/",
+   "image": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd419:g4194:g4194o:pm004670/full/pct:25/0/default.jpg",
+   "auteur_photo": "Ruger, A., Chicago Lithographing Co",
+   "id": "buffett",
+   "cartes": [
+    "buffett"
+   ],
+   "fichiers": [
+    "pass-art/buffett.webp",
+    "pass-art/buffett-p.webp"
+   ],
+   "titre": "Omaha, la ville de Buffett, à vol d’oiseau (lithographie d’Albert Ruger, 1868)",
+   "date": "1868",
+   "sujet": ""
+  },
+  {
+   "musee": "Library of Congress, Prints & Photographs Division",
+   "court": "Library of Congress",
+   "numero": "LCCN 2019636783 · LC-DIG-ppmsca-56784",
+   "titre_source": "Computers at IBM",
+   "date_source": "1969-01-01",
+   "licence": "Public domain (Library of Congress : « No known restrictions on publication »)",
+   "lien": "https://www.loc.gov/item/2019636783/",
+   "image": "https://tile.loc.gov/storage-services/service/pnp/ppmsca/56700/56784v.jpg",
+   "auteur_photo": "Leffler, Warren K., photographer",
+   "id": "seykota",
+   "cartes": [
+    "seykota"
+   ],
+   "fichiers": [
+    "pass-art/seykota.webp",
+    "pass-art/seykota-p.webp"
+   ],
+   "titre": "Les ordinateurs d’IBM et leurs bandes magnétiques (photographie, 1969)",
+   "date": "1969",
+   "sujet": ""
+  },
+  {
+   "musee": "Library of Congress, Prints & Photographs Division",
+   "court": "Library of Congress",
+   "numero": "LCCN 2003677876 · LC-DIG-pga-00027",
+   "titre_source": "New York cotton exchange",
+   "date_source": "1884-01-01",
+   "licence": "Public domain (Library of Congress : « No known restrictions on publication »)",
+   "lien": "https://www.loc.gov/item/2003677876/",
+   "image": "https://tile.loc.gov/storage-services/service/pnp/pga/00000/00027v.jpg",
+   "auteur_photo": "",
+   "id": "ptj",
+   "cartes": [
+    "ptj"
+   ],
+   "fichiers": [
+    "pass-art/ptj.webp",
+    "pass-art/ptj-p.webp"
+   ],
+   "titre": "La Bourse du coton de New York, où Paul Tudor Jones fit ses débuts (gravure, 1884)",
+   "date": "1884",
+   "sujet": ""
+  },
+  {
+   "musee": "Library of Congress, Prints & Photographs Division",
+   "court": "Library of Congress",
+   "numero": "LCCN 2015646053 · LC-DIG-stereo-1s07679",
+   "titre_source": "Broad St., corner of Wall St. New York, U.S.A.",
+   "date_source": "1892-01-01",
+   "licence": "Public domain (Library of Congress : « No known restrictions on publication »)",
+   "lien": "https://www.loc.gov/item/2015646053/",
+   "image": "https://tile.loc.gov/storage-services/master/pnp/stereo/1s00000/1s07000/1s07600/1s07679u.tif",
+   "auteur_photo": "Strohmeyer & Wyman.",
+   "id": "dow",
+   "cartes": [
+    "dow"
+   ],
+   "fichiers": [
+    "pass-art/dow.webp",
+    "pass-art/dow-p.webp"
+   ],
+   "titre": "Broad Street au coin de Wall Street, à New York, au temps des premiers indices de Dow (stéréographie, 1892)",
+   "date": "1892",
+   "sujet": ""
+  },
+  {
+   "musee": "Library of Congress, Prints & Photographs Division",
+   "court": "Library of Congress",
+   "numero": "LCCN 2016883773 · LC-DIG-hec-47350",
+   "titre_source": "PRESIDENT ROOSEVELT DEDICATES NEW FEDERAL RESERVE BUILDING. WASHINGTON, D.C., OCTOBER 20. PRESIDENT ROOSEVELT DELIVERING A BRIEF ADDRESS AT THE CEREMONIES TODAY DEDICATING THE HOME OF THE FEDERAL RESERVE BOARD ON CONSTITUTION AVENUE. THE CEREMONIES TODAY DEDICATING THE HOME OF THE FEDERAL RESERVE BOARD ON CONSTITUTION AVENUE. THE CEREMONIES WERE CONDUCTED ON THE FLOOR OVERLOOKING THE MAIN STAIRCASE OF THE [...]TIAL BUILDING",
+   "date_source": "1937-01-01",
+   "licence": "Public domain (Library of Congress : « No known restrictions on publication. For more information, see Harris & Ewing Photographs - Rights and Restrictions Information https://www.loc.gov/rr/print/res/140_harr.html »)",
+   "lien": "https://www.loc.gov/item/2016883773/",
+   "image": "https://tile.loc.gov/storage-services/service/pnp/hec/47300/47350v.jpg",
+   "auteur_photo": "Harris & Ewing, photographer",
+   "id": "greenspan",
+   "cartes": [
+    "greenspan"
+   ],
+   "fichiers": [
+    "pass-art/greenspan.webp",
+    "pass-art/greenspan-p.webp"
+   ],
+   "titre": "L’inauguration du siège de la Réserve fédérale, à Washington, par le président Roosevelt (photographie, 20 octobre 1937)",
+   "date": "20 octobre 1937",
+   "sujet": ""
+  },
+  {
+   "musee": "Library of Congress, Prints & Photographs Division",
+   "court": "Library of Congress",
+   "numero": "LCCN 2018649187 · LC-DIG-stereo-1s12350",
+   "titre_source": "Board of Trade Building, Jackson Blvd. and LaSalle St., Chicago, Ill.",
+   "date_source": "1933-01-01",
+   "licence": "Public domain (Library of Congress : « No known restrictions on publication »)",
+   "lien": "https://www.loc.gov/item/2018649187/",
+   "image": "https://tile.loc.gov/storage-services/master/pnp/stereo/1s10000/1s12000/1s12300/1s12350u.tif",
+   "auteur_photo": "",
+   "id": "sandor",
+   "cartes": [
+    "sandor"
+   ],
+   "fichiers": [
+    "pass-art/sandor.webp",
+    "pass-art/sandor-p.webp"
+   ],
+   "titre": "Le Chicago Board of Trade Building, à Chicago, où naissent les futures sur taux (stéréographie, vers 1933)",
+   "date": "vers 1933",
+   "sujet": ""
+  },
+  {
+   "musee": "Library of Congress, Prints & Photographs Division",
+   "court": "Library of Congress",
+   "numero": "LCCN 2007663560 · LC-USZ62-120484",
+   "titre_source": "An Instantaneous flash picture of the Chicago Board of Trade in session",
+   "date_source": "1900-01-01",
+   "licence": "Public domain (Library of Congress : « No known restrictions on publication »)",
+   "lien": "https://www.loc.gov/item/2007663560/",
+   "image": "https://tile.loc.gov/storage-services/service/pnp/pan/6a20000/6a20100/6a20124v.jpg",
+   "auteur_photo": "Lawrence, Geo. R. (George R.), copyright claimant, Lawrence, Geo. R. (George R.), photographer",
+   "id": "raschke",
+   "cartes": [
+    "raschke"
+   ],
+   "fichiers": [
+    "pass-art/raschke.webp",
+    "pass-art/raschke-p.webp"
+   ],
+   "titre": "Le parquet des futures du Chicago Board of Trade, « photographie instantanée au flash » (vers 1900)",
+   "date": "vers 1900",
+   "sujet": ""
+  },
+  {
+   "musee": "Library of Congress, Prints & Photographs Division",
+   "court": "Library of Congress",
+   "numero": "LCCN 2013647237 · LC-DIG-ds-06719",
+   "titre_source": "Automatic ticker apparatus, New York Stock Exchange. Central control station",
+   "date_source": "1922-01-01",
+   "licence": "Public domain (Library of Congress : « No known restrictions on publication »)",
+   "lien": "https://www.loc.gov/item/2013647237/",
+   "image": "https://tile.loc.gov/storage-services/service/pnp/ds/06700/06719v.jpg",
+   "auteur_photo": "",
+   "id": "fama",
+   "cartes": [
+    "fama"
+   ],
+   "fichiers": [
+    "pass-art/fama.webp",
+    "pass-art/fama-p.webp"
+   ],
+   "titre": "Le poste central des téléscripteurs du New York Stock Exchange, d’où les cours partent dans tout le pays (photographie, 1922)",
+   "date": "1922",
+   "sujet": ""
+  },
+  {
+   "musee": "The Metropolitan Museum of Art",
+   "court": "The Met",
+   "numero": "25.83.7",
+   "objet": 361533,
+   "titre_source": "Dutch East Indiaman",
+   "date_source": "1647",
+   "licence": "CC0 1.0 (Open Access, domaine public)",
+   "lien": "https://www.metmuseum.org/art/collection/search/361533",
+   "image": "https://images.metmuseum.org/CRDImages/dp/original/DP823408.jpg",
+   "id": "delavega",
+   "cartes": [
+    "delavega"
+   ],
+   "fichiers": [
+    "pass-art/delavega.webp",
+    "pass-art/delavega-p.webp"
+   ],
+   "titre": "Un navire marchand de la Compagnie des Indes hollandaise, eau-forte de Wenceslaus Hollar (1647)",
+   "date": "1647",
+   "sujet": ""
+  },
+  {
+   "musee": "Library of Congress, Prints & Photographs Division",
+   "court": "Library of Congress",
+   "numero": "LCCN 2019690837 · LC-DIG-highsm-58413",
+   "titre_source": "Aerial view of a housing development near Evans City, Pennsylvania, north of Pittsburgh",
+   "date_source": "2019-01-01",
+   "licence": "Public domain (Library of Congress : « No known restrictions on publication »)",
+   "lien": "https://www.loc.gov/item/2019690837/",
+   "image": "https://tile.loc.gov/storage-services/service/pnp/highsm/58400/58413v.jpg",
+   "auteur_photo": "Highsmith, Carol M., 1946-, photographer",
+   "id": "burry",
+   "cartes": [
+    "burry"
+   ],
+   "fichiers": [
+    "pass-art/burry.webp",
+    "pass-art/burry-p.webp"
+   ],
+   "titre": "Un lotissement américain vu du ciel, près de Pittsburgh (photographie de Carol M. Highsmith, 2019)",
+   "date": "2019",
+   "sujet": ""
+  },
+  {
+   "musee": "Library of Congress, Prints & Photographs Division",
+   "court": "Library of Congress",
+   "numero": "LCCN 2020721029 · LC-DIG-highsm-62764",
+   "titre_source": "Aerial view of a canal and large housing development in Miami Gardens, a city just above Miami, Florida",
+   "date_source": "2020-01-01",
+   "licence": "Public domain (Library of Congress : « No known restrictions on publication »)",
+   "lien": "https://www.loc.gov/item/2020721029/",
+   "image": "https://tile.loc.gov/storage-services/service/pnp/highsm/62700/62764v.jpg",
+   "auteur_photo": "Highsmith, Carol M., 1946-, photographer",
+   "id": "paulson",
+   "cartes": [
+    "paulson"
+   ],
+   "fichiers": [
+    "pass-art/paulson.webp",
+    "pass-art/paulson-p.webp"
+   ],
+   "titre": "Les maisons de Miami Gardens, en Floride, vues du ciel (photographie de Carol M. Highsmith, 2020)",
+   "date": "2020",
+   "sujet": ""
   }
  ]
 }

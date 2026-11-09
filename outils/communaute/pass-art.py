@@ -7,7 +7,8 @@
   python3 -I outils/communaute/pass-art.py --large [cos-b-nuit …]   # les versions larges des bannières seulement (9 novembre 2026)
 
 Lit pass-art-oeuvres.json (le choix : la carte, l'œuvre, son recadrage), vérifie la licence à la source (le Met : isPublicDomain,
-Open Access CC0 ; Wikimedia Commons : « Public domain » ou « CC0 » seulement), télécharge l'image, la recadre et lui donne le
+Open Access CC0 ; Wikimedia Commons : « Public domain » ou « CC0 » seulement ; la Library of Congress, `source: "loc"` et son
+numéro : « No known restrictions on publication », ou la division des cartes et sa phrase « free to use and reuse »), télécharge l'image, la recadre et lui donne le
 traitement de Minotor — l'or sur le noir (un duotone : le noir, le bronze, l'or, le champagne), le fond du musée effacé —, puis
 écrit à la racine du dépôt :
   pass-art/<nom>.webp (la grande : 600 × 800, ou 1200 × 675 pour une bannière) et pass-art/<nom>-p.webp (la petite : 240 × 320, ou 600 × 338) ;
@@ -104,6 +105,41 @@ def commons(fichier):
         elif w > 500: repli = vig(500)
     return {'url': url, 'repli': repli, 'orig': ii['url'], 'page': ii.get('descriptionurl'), 'licence': lic,
             'auteur': re.sub('<[^>]+>', '', (m.get('Artist') or {}).get('value', '')).strip()[:200]}
+
+def loc(num, tif=False):
+    """La Library of Congress (loc.gov, 9 novembre 2026) : la notice d'un numéro (LCCN) ; seulement « No known restrictions on
+    publication » ou le domaine public lus dans la notice. L'image : la plus grande de service (1 024 px), ou l'original (TIFF) quand
+    l'entrée le demande (`tif`) — un recadrage serré."""
+    f = os.path.join(CACHE, 'loc-%s.json' % num)
+    if not os.path.exists(f):
+        b = get('https://www.loc.gov/item/%s/?fo=json' % num); open(f, 'wb').write(b)
+    d = json.load(open(f)); it = d['item']
+    ra = it.get('rights_advisory') or ''
+    ra = ' '.join(ra) if isinstance(ra, list) else ra
+    # la division des cartes (Geography and Map Division) n'écrit pas d'avis sur la notice : « free to use and reuse unless a Rights
+    # Advisory statement is present » — sans avis, sa phrase vaut
+    dr = re.sub('<[^>]+>', '', ' '.join(it.get('rights') or []) if isinstance(it.get('rights'), list) else str(it.get('rights') or ''))
+    if not ra and re.search(r'free to use and reuse unless a Rights Advisory', dr):
+        ra = 'Free to use and reuse (Geography and Map Division)'
+    if not re.search(r'no known restrictions|public domain|free to use and reuse', ra, re.I):
+        raise SystemExit('Library of Congress %s : « %s » (seulement « No known restrictions » ou le domaine public)' % (num, ra[:80]))
+    imgs = []
+    for r in d.get('resources', [])[:1]:
+        for x in (r.get('files') or [[]])[0]:
+            if (x.get('mimetype') or '').startswith('image/'): imgs.append(x)
+    jpg = max((x for x in imgs if x['url'].endswith('.jpg')), key=lambda x: x.get('width') or 0)
+    url = jpg['url']
+    if tif:
+        t = [x['url'] for x in imgs if x['url'].endswith('.tif')]
+        if t: url = t[-1] if tif == 'a' else t[0]
+    titre = it.get('title') or ''
+    titre = titre[0] if isinstance(titre, list) else titre
+    rep = it.get('reproduction_number') or ''
+    rep = rep[0] if isinstance(rep, list) else rep
+    return {'url': url, 'page': 'https://www.loc.gov/item/%s/' % num, 'titre': titre, 'date': it.get('date') or '',
+            'numero': 'LCCN %s' % num + (' · ' + rep.split(' (')[0] if rep else ''),
+            'licence': 'Public domain (Library of Congress : « %s »)' % ra.split(' See ')[0].strip().rstrip('.'),
+            'auteur': ', '.join(it.get('contributor_names') or it.get('creators') or [])[:200] if isinstance(it.get('contributor_names') or [], list) else ''}
 
 def date_fr(d):
     """La date du musée en français (« ca. 460 BCE » → « vers 460 av. J.-C. ») ; une entrée peut donner la sienne (date_fr)."""
@@ -523,6 +559,12 @@ def main():
                 info = {'musee': e.get('musee', 'Wikimedia Commons'), 'court': e.get('court', 'Wikimedia Commons'), 'numero': e.get('numero', ''),
                         'titre_source': e['fichier'], 'date_source': e.get('date', ''), 'licence': c['licence'], 'lien': c['page'], 'image': url,
                         'auteur_photo': c['auteur']}
+            elif e['source'] == 'loc':
+                c = loc(e['loc'], e.get('tif'))
+                url = c['url']
+                info = {'musee': e.get('musee', 'Library of Congress, Prints & Photographs Division'), 'court': 'Library of Congress',
+                        'numero': c['numero'], 'titre_source': c['titre'], 'date_source': c['date'], 'licence': c['licence'],
+                        'lien': c['page'], 'image': url, 'auteur_photo': c['auteur']}
             else:
                 raise SystemExit('source inconnue : %s' % e['source'])
             if ((tout or nom in args) and not seul_l) or not os.path.exists(f0):

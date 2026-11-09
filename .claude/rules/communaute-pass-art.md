@@ -69,7 +69,7 @@ confettis, ni son, ni « or liquide », ni le design « tout trading » (retiré
   la source, la licence, le lien, l'auteur de la photo pour Commons, les cartes illustrées, les fichiers) ; dans la page, le registre
   court `PSA_R` (entre `/*PSA-REGISTRE*/`, écrit par le script : `[fichier, titre, date, musée court, focale x, focale y]`, « L:<carte> »
   ou « L:S:<saison> » pour une bannière). Le choix est dans `outils/communaute/pass-art-oeuvres.json` (une ligne par image : `source`
-  met | commons, `oid` et `k` — l'image principale ou une des autres — ou `fichier`, `crop` [x0, y0, x1, y1] en fractions ou
+  met | commons | loc (9 novembre 2026), `oid` et `k` — l'image principale ou une des autres — ou `fichier`, `crop` [x0, y0, x1, y1] en fractions ou
   `"auto"`, `fond`, `vig`, `lo`/`hi`/`gamma`/`clarte`, `fx`/`fy` — le point gardé en vue d'une vignette ronde —, `format`, `cartes`,
   `titre` en français, `date_fr`). **Refaire** : `python3 -I outils/communaute/pass-art.py` (ce qui manque ; `--tout` ; des noms),
   puis `python3 -I outils/comparateur/injecte.py`. Les originaux restent en cache hors du dépôt (`~/.cache/minotor-pass-art` ou
@@ -83,7 +83,7 @@ confettis, ni son, ni « or liquide », ni le design « tout trading » (retiré
 - **Les crédits** : la fiche d'une carte dit son œuvre en une ligne discrète (`.psa-cr` : « Œuvre : Tétradrachme d'argent d'Alexandre
   le Grand : Zeus trônant…, 315–308 av. J.-C. · The Met ») ; **Mon profil → Mes données → Crédits** a sa ligne (`.psa-pf-cr`,
   `psaCreditsPoser` après `profilRendre` : « Les œuvres des cartes du Minotor Pass viennent des collections en accès libre du
-  Metropolitan Museum of Art (Open Access, CC0) et de Wikimedia Commons (domaine public)… »), sous celle de Lightweight Charts.
+  Metropolitan Museum of Art (Open Access, CC0), de Wikimedia Commons (domaine public) et de la Library of Congress… »), sous celle de Lightweight Charts.
 
 ## Les cadres selon la rareté (`psaCadre`, `psaAnneau`, en SVG : nets à toutes les tailles)
 
@@ -151,7 +151,7 @@ Buttonwood).
 | Créatures | 30 / 37 | les seize du matin ; le sanglier d'Érymanthe, le taureau de Crète, Ladon, le dragon de Colchide (Turner), Python, les juments de Diomède, la biche de Cérynie, le sanglier de Calydon, les oiseaux du Stymphale ; **8 novembre (estampes)** : Scylla et Argos (Tempesta), Chiron (Tardieu), les Érinyes (Bonasone), le Phénix (Callot) |
 | Lieux | 20 / 32 | Delphes (un trépied) ; le Labyrinthe (la pièce de Cnossos, l'emblème), Cnossos (une labrys), Éleusis, Épidaure, le Styx et les Enfers (Patinir), les Hespérides, et des vues anciennes qui nomment le lieu (l'Acropole, Mycènes, les Colonnes d'Héraclès — Gibraltar —, l'Olympe, la mer Égée, l'Atlantide de Kircher) ; **8 novembre (estampes)** : Troie (Bonasone, le cheval qui entre), Thèbes (le Maître de Cadmus), le Parnasse (Marcantonio), l'île d'Éa (Tempesta, Circé), Ogygie (Duclos, l'île de Calypso), les Champs Élysées (Küsel, un décor de théâtre) |
 | Objets | 15 / 29 | la foudre, le caducée ; la Toison d'or (Phrixos sur le bélier, l'emblème), un casque corinthien pour celui d'Hadès, la lyre (Apollon), la corne d'abondance, le trident, une bague grecque pour l'anneau de Gygès, la pomme (le Jugement de Pâris), le cheval de Troie (pithos de Mykonos), les ailes de Dédale, l'outre d'Éole — chacun légendé tel qu'il est ; **8 novembre (estampes)** : la jarre de Pandore (Bonasone, marquée SPES), les pommes d'or (Diana Scultori, l'Hercule du Speculum), le Palladion (Perret, dans la main de Diomède) |
-| Légendes du trading | 7 / 53 | Livermore ; J. P. Morgan, Hetty Green, Keynes, Graham, Volcker, Muriel Siebert (de vraies photos du domaine public) ; **jamais une personne vivante** |
+| Légendes du trading | 45 / 53 | Livermore ; J. P. Morgan, Hetty Green, Keynes, Graham, Volcker, Muriel Siebert (de vraies photos du domaine public) ; **jamais une personne vivante** ; **9 novembre 2026, 38 de plus** : le lieu, l'objet ou l'époque de leur légende, légendés tels qu'ils sont (voir « Les légendes du trading » plus bas) |
 | Grands événements | 15 / 108 | la VOC, la tulipomanie, les mers du Sud, le Jeudi noir ; Law (1720), le vendredi noir de l'or (1869), les paniques de 1873 et 1907, le Mardi noir, le CBOT, le premier Wall Street Journal, la Fed (1913), Bretton Woods, le choc pétrolier (1973) ; l'accord de Buttonwood (1792, l'acte manuscrit, 8 novembre 2026) ; le Black Monday reste en médaille (le test le veut) |
 | Mèmes, films, livres | 0 | des médailles, voulu (jamais une affiche ni une couverture) |
 
@@ -197,6 +197,34 @@ d'œuvre sûre et lisible : les Titans et primordiaux sans image antique qui les
 Deucalion, Hippolyte, Télémaque ; Pandore n'a que du CC BY-SA, refusé), douze créatures (les Cyclopes, les Hécatonchires, Échidna,
 les Harpies, Charybde, Scylla, Chiron, Talos, Argos, les Grées, le Phénix, les Érinyes), dix-sept objets, dix-huit lieux, les légendes
 vivantes ou sans photo libre (Dow et Bachelier : trop petites), et la plupart des événements (récents, ou sans image libre).
+
+## Les légendes du trading (9 novembre 2026)
+
+Demande de l'utilisateur : « pour les cartes du Codex, il faut mettre des visuels pour les cartes trading et culture… fais-moi quelque
+chose d'incroyable ». **38 cartes de plus (7 → 45 sur 53)**. Une personne vivante n'a jamais sa photo : à sa place, **le lieu, l'objet
+ou l'époque de sa légende**, et une légende qui dit ce que montre l'image. Une nouvelle source, **la Library of Congress** (`source:
+"loc"`, `loc` = le numéro LCCN ; `loc()` de `pass-art.py` n'accepte que « No known restrictions on publication » lu sur la notice, ou la
+phrase « free to use and reuse » de la division des cartes ; l'image de service de 1 024 px, ou l'original TIFF avec `tif` pour un
+recadrage serré — une moitié de stéréographie), `court` « Library of Congress » ; les crédits de Mon profil la nomment.
+- **Le lieu** : la Banque d'Angleterre (Soros, 1901 ; Druckenmiller, 1897), le parquet du CBOT photographié par Stanley Kubrick pour
+  Look en 1949 (Dennis, Steidlmayer devant le tableau des cours, Donchian — l'année de son fonds), le CBOT en séance (Eckhardt, vers 1905 ;
+  Raschke, vers 1900), le CBOT Building (Sandor), la Bourse du coton de New York (Paul Tudor Jones, 1884), la Bourse de Paris en 1900
+  (Bachelier), Broad Street et Wall Street en 1892 (Dow), Omaha à vol d'oiseau, 1868 (Buffett), l'inauguration du siège de la Fed en
+  1937 (Greenspan), le parquet du NYSE vers 1980 (Schwager), le poste central des téléscripteurs du NYSE, 1922 (Fama), Osaka (Nison),
+  des lotissements vus du ciel de Carol M. Highsmith (Burry, Paulson).
+- **L'objet** : un téléscripteur de 1926 (Wyckoff), les ordinateurs d'IBM en 1969 (Seykota), un dé romain (Douglas), l'as de pique
+  (Thorp), une amphore panathénaïque — le prix d'une course (Williams), un panier d'œufs (Markowitz), un globe de 1828 (Templeton), le
+  Penseur de Rodin (Dalio), un masque de théâtre (Satoshi), Daikoku sur une balle de riz (Homma), un navire de la VOC de Hollar (de la
+  Vega), un tigre de Barye (Robertson), le cygne noir d'Allen & Ginter (Taleb), la tortue de Hokusai (les Turtles), « le Chat favori » de
+  Currier (Gill, « Roaring Kitty »), Europe et le taureau en porcelaine (Draghi, la figure des billets en euros), la médaille de Nelson,
+  vainqueur du Nil sur le Vanguard (Bogle), Magellan (Lynch, le fonds Magellan), le monde d'Ortelius (Rogers), l'Arithmétique de
+  Sadeler (Simons).
+- **Restent en médaille** (rien de libre qui les raconte sans tricher) : Munger, Wilder, Bollinger, Appel, Lane (des indicateurs),
+  Melamed (aucune image libre du CME), Black-Scholes-Merton (une formule), Kahneman (sa seule photo libre le montre avec un vivant).
+- Les photographies de foule (Kubrick, 1949) gardent des inconnus, jamais la personne de la carte. Commons refusait tout (429) ce jour-là :
+  tout vient du Met et de la Library of Congress.
+- **Le poids** : `index.html` +5,9 Ko (17 276 779 → 17 282 678 octets : le registre court, les crédits) ; `pass-art/` +3,0 Mo (76
+  fichiers webp, 3 056 598 octets) et `registre.json` +30 Ko.
 
 ## Le poids
 
