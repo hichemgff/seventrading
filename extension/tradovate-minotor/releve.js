@@ -28,7 +28,7 @@
   var explore = null;                 // ce que la dernière recherche des menus a vu (pour Mon profil)
   var INTERDIT = /march[ée]|market|achat|acheter|vente|vendre|\bbuy\b|\bsell\b|limit|stop|flatten|aplatir|reverse|inverser|annuler|cancel|\bjoin\b|\bbid\b|\bask\b|ordre|order|position/i;
   var CETTE_ANNEE = /^(cette ann[ée]e|this year)$/i;
-  var enCours = false, abandon = '', dernierGeste = 0, recu = false, disque = {}, rapportVuA = 0;
+  var enCours = false, abandon = '', dernierGeste = 0, recu = false, disque = {}, rapportVuA = 0, fait = null, jours = null;
   // 0.10.4 : un relevé reçu par le service worker (lu dans un cadre par rapport.js), une fenêtre de relevé vue dans un cadre.
   try {
     chrome.storage.onChanged.addListener(function (ch, zone) {
@@ -37,6 +37,7 @@
       if (ch.histo) recu = true;
       if (ch.relDiag && Array.isArray(ch.relDiag.newValue)) { var dr = ch.relDiag.newValue[ch.relDiag.newValue.length - 1]; if (dr && dr.n > 0) recu = true; }
       if (ch.rapportVu && ch.rapportVu.newValue) rapportVuA = Number(ch.rapportVu.newValue.at) || Date.now();
+      if (ch.releverFait && ch.releverFait.newValue) fait = ch.releverFait.newValue;
     });
   } catch (e) {}
   function ouverteAilleurs(t0) { return rapportVuA >= t0 - 500; }
@@ -324,14 +325,29 @@
         void chrome.runtime.lastError;
         var A = (o && o.autoHisto) || {}, p = A[cle] || {};
         A[cle] = { at: Date.now(), etat: etat, n: (p.n || 0) + 1, v: VER };
+        if (jours) A[cle].jours = jours;
         if (etat === 'bouton' && explore) A[cle].menus = explore;
         disque.autoHisto = A;
         chrome.storage.local.set({ autoHisto: A });
       });
     } catch (e) {}
   }
+  /* 0.10.6 : après le relevé de l'année, chaque journée relevée seule (rapport.js, dans le document qui porte « Aller ») — ses
+     frais exacts, son Total P/L. On attend qu'il commence (6 s), puis qu'il finisse (20 s par journée, quinze minutes au plus) ;
+     un vrai geste du trader l'arrête (releverStop). */
+  async function chaqueJour() {
+    var t = Date.now(); fait = null; jours = null;
+    try { chrome.storage.local.set({ relever: { at: t, parJour: 1 } }); } catch (e) {}
+    var debut = await attendre(function () { return fait && fait.ordre === t ? fait : null; }, 6000);
+    if (!debut) return;
+    var lim = Math.min(15 * 60e3, 20000 * ((debut.n || 0) + 1));
+    var fin = await attendre(function () { return fait && fait.ordre === t && /^jours-/.test(String(fait.etat || '')) ? fait : null; }, lim);
+    if (abandon) { try { chrome.storage.local.set({ releverStop: { at: Date.now() } }); } catch (e) {} }
+    var F = fin || fait || {};
+    jours = { etat: String(F.etat || 'jours-attente').replace(/^jours-/, ''), ok: F.ok || 0, n: F.n || debut.n || 0 };
+  }
   async function tenter(cible) {
-    enCours = true; abandon = ''; recu = false;
+    enCours = true; abandon = ''; recu = false; jours = null;
     var etat = 'erreur';
     try {
       etat = await etapes(cible);
@@ -351,6 +367,8 @@
       try { chrome.storage.local.set({ relever: { at: Date.now() } }); } catch (e) {}
       var ok2 = await attendre(function () { return recu; }, 40000);
       if (abandon) return abandon;
+      if (ok2) await chaqueJour();
+      if (abandon) return abandon;
       var cad = [].slice.call(document.querySelectorAll('iframe')).filter(visible)[0];
       if (cad) { for (var c = cad.parentElement, k = 0; c && k < 12; c = c.parentElement, k++) if (fermer(c)) break; }
       return ok2 ? 'ok' : 'cadre';
@@ -368,6 +386,8 @@
     if (abandon) return abandon;
     f.aller.click();
     var ok = await attendre(function () { return recu; }, 30000);
+    if (abandon) return abandon;
+    if (ok) await chaqueJour();
     if (abandon) return abandon;
     var f2 = fenetre(); fermer(modale(f2 || f));
     return ok ? 'ok' : 'reponse';
@@ -395,10 +415,11 @@
     return R.map(function (cle) { var c = C[cle]; return c ? { cle: cle, nom: String(c.nom || c.id) } : null; }).filter(function (c) {
       if (!c) return false;
       var a = A[c.cle]; if (!a) return true;
-      if (VER && a.v !== VER && a.etat !== 'ok') return true;                          // 0.10.5 : une nouvelle version réessaie tout de suite
+      if (VER && a.v !== VER) return true;                          // 0.10.5 : une nouvelle version réessaie tout de suite (Minotor redemande ce compte)
       var ch = disque.cheminRapports;
       if (a.etat === 'bouton' && ch && (ch.at || 0) > (a.at || 0)) return true;      // un chemin appris depuis l'échec : on réessaie
-      var att = a.etat === 'geste' || a.etat === 'deja' ? 5 * 60e3 : (a.etat === 'bouton' ? 3 * 3600e3 : 6 * 3600e3);
+      var jg = a.jours && a.jours.etat === 'geste';                // le relevé jour par jour interrompu par un geste : il reprend où il en était
+      var att = a.etat === 'geste' || a.etat === 'deja' || jg ? 5 * 60e3 : (a.etat === 'bouton' ? 3 * 3600e3 : (a.jours && !/^(ok|rien)$/.test(a.jours.etat) ? 24 * 3600e3 : 6 * 3600e3));
       return m - (a.at || 0) > att;
     });
   }

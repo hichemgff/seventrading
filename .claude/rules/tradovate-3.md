@@ -17,7 +17,7 @@ paths:
 ---
 # La synchro Tradovate et ce qu'elle nourrit (partie 3 sur 3)
 
-Suite des parties 1 et 2 (mêmes chemins). La partie 2 décrit la 0.10 et la 0.10.1 ; ici, de la 0.10.2 à la 0.10.5.
+Suite des parties 1 et 2 (mêmes chemins). La partie 2 décrit la 0.10 et la 0.10.1 ; ici, de la 0.10.2 à la 0.10.6.
 
 ### Les relevés relus, gardés à plusieurs, et le tarif réel des frais (0.10.2, 9 novembre 2026)
 
@@ -145,4 +145,48 @@ les autres jours ». Deux causes vues dans le code (le vrai DOM de Tradovate n'a
   — jamais touché —, un menu ⋮ sans Rapports — ouvert puis refermé — et un menu ≡ qui porte « Rapports du compte » : l'extension le
   trouve seule, relève dans le cadre, referme, retient le chemin ; sans menu qui porte Rapports : « bouton », les menus vus, et Mon
   profil qui les dit), `tvxsw.mjs` (89), `tvxparse.mjs` (75), `tvsync.mjs`.
+
+### Chaque journée à son Total P/L de Tradovate (0.10.6, 9 novembre 2026)
+
+L'utilisateur, après la 0.10.5 (« ça fonctionne ! ») : « pourquoi cette différence ? » — la carte à −$852 (solde $24,148), le relevé de
+l'année : Gross P/L $(13.50), 451 trades, 1 240 contrats, Trade Fees & Comm. $(845.62), Total P/L $(859.12) ; puis vendredi : +$926
+dans Minotor, Total P/L $932.28 dans son relevé du jour (« Date personnalisée », JOUR 11/06/2026 : 148 contrats, frais $(94.72)) —
+« il doit prendre le Total P/L dans All trades, c'est simple ».
+- **La cause** : le bloc ALL TRADES d'un relevé de plusieurs journées ne donne qu'**un** total de frais ; Minotor le répartissait au
+  prorata des contrats (0,682 $ chacun), quand Tradovate avait facturé 0,64 $ vendredi et aujourd'hui (d'autres journées plus) — et les
+  frais exacts du jour (`s`, 113,92 $ pour 178 contrats) étaient gardés sans que le reste soit réajusté : 845,62 × 178 / 1 240 =
+  121,39 $ de part, 7,47 $ manquaient au total (−$851.65 affiché −$852).
+- **Minotor** (`sync.js`) : le relevé de plusieurs journées est **gardé** (`C.tv.frel = {de, a, f, q: contrats par journée, n:
+  trades par journée, at}` ; celui qui remonte le plus loin garde le dernier mot) ; **`fraisRepartir`** : une journée aux frais exacts
+  (`r1` son propre relevé, `s` le P&L de Tradovate du jour) garde les siens tant qu'ils couvrent autant de trades que le relevé ce
+  jour-là (`C.tv.fraisN`, posé avec `r1` et `s` ; inconnu d'avant : gardés), une journée que le carnet n'a pas entière garde sa part
+  sans l'écrire, **le reste du total** va aux autres (`r`) au prorata, la dernière au centime ; un reste négatif : le prorata d'avant.
+  Appelé après chaque relevé (`appliquerHisto`) et chaque P&L du jour (`fraisDuSolde`) : **le total du compte est celui de Tradovate
+  au centime**, et chaque journée qui devient exacte réajuste les autres. `HISTO_V` = 4 : les relevés gardés par l'extension sont
+  relus une fois (`relire-4`), sans rien faire. Mon profil (`exactesLigne`) : « Frais de Tradovate : total du relevé $845.62 · 2
+  journées au centime, 16 qui se partagent le reste (l'extension les relève une à une) » ; `autoLigne` : « Puis 16 journées relevées
+  une à une : chacune prend son Total P/L de Tradovate », ou l'étape qui a arrêté (`JOURS_ETAPES`). `aRelever` redonne à l'extension
+  (0.10.6 et plus, `verAu`) un compte qui a des journées `r`.
+- **L'extension 0.10.6** : après le relevé de l'année, **chaque journée relevée seule**. `releve.js` (`chaqueJour`, dans les deux
+  chemins — la fenêtre dans un cadre ou dans la page — avant de la refermer) donne l'ordre `relever {at, parJour: 1}` ; `rapport.js`
+  (le document qui porte « Aller ») prend les journées du relevé qu'il vient de lire (`dernierLu.jours`, `joursDe` : la date la plus
+  tôt de chaque ligne, MM/DD/YYYY), les plus récentes d'abord, quarante au plus, **jamais aujourd'hui** (sa séance peut continuer),
+  jamais une journée déjà relevée seule (`joursLus = {compte: {iso: ms}}`, sur le disque) ; pour chacune : **« Date personnalisée »**
+  (`choisirPeriode(UN_JOUR)`, une vraie liste ou une liste maison ; rien si elle y est déjà), **le champ « JOUR »** (`champJour` : la
+  feuille « JOUR : » / « DAY » et le champ près d'elle, sinon un champ qui montre une date ; `poserJour` : MM/DD/YYYY — ISO pour un
+  champ `date` —, le setter natif, `input`, `change`, `blur`), **Aller**, puis l'attente (15 s) que le tableau lu soit celui de cette
+  journée seule — il part au worker comme tout relevé, Minotor en prend les frais exacts (`r1`). `releverFait` : `encours` (le nombre),
+  puis `jours-ok` / `jours-perso` / `-champ` / `-aller` / `-lecture` / `-autre` (une autre période montrée) / `-geste` / `-rien`, avec
+  `ok` et `n` ; `releve.js` attend 20 s par journée (quinze minutes au plus) et le garde dans `autoHisto[clé].jours`. Un vrai geste du
+  trader dans le cadre, ou `releverStop` (un geste dans la page), arrête tout. Une étape qui ne répond pas arrête la suite ; ce compte
+  se retente au bout de 24 h (6 h si tout va bien, 5 min après un geste : il reprend où il en était, `joursLus`). **Une nouvelle version réessaie tout de suite, même après un `ok`** (Minotor ne
+  redemande un compte que s'il lui manque quelque chose).
+- **Pas encore vu sur le vrai Tradovate** : que « Date personnalisée » et le champ « JOUR » acceptent une date posée par le script (la
+  capture de l'utilisateur montre DATE « Date personnalisée », JOUR « 11/06/2026 », DE… et Aller). Si ça bloque, Mon profil dit
+  l'étape (« le champ « Jour » introuvable »…) : la ligne à demander.
+- Tests : `tvsync.mjs` section 18 (aujourd'hui aux frais exacts, le relevé de l'année : le reste à 6 $ réparti, le total au centime ;
+  une journée relevée seule à 1,11 $ : le reste réparti de nouveau, sa séance celle de Tradovate, Mon profil), `tvxe2e.mjs` (85 : la
+  page de rapports simulée a « Date personnalisée », le champ JOUR et les frais exacts de chaque journée — vendredi $(1.20), jeudi
+  $(0.80) contre $(2.00) pour l'année — : seule, après l'année, vendredi puis jeudi relevés seuls, leurs frais exacts dans Minotor,
+  `joursLus` ; la fois suivante, rien n'est relevé deux fois), `tvxsw.mjs`, `tvxparse.mjs`, `seancev.mjs`, `sallelive.mjs`.
 
