@@ -340,3 +340,11 @@ le fil d'Ariane (« pas fan »), le Codex en haut de page et dans la Communauté
   (`--vp`) ; la fenêtre du Mode Trading se relève comme posée sur un bureau ; le Minotor Pass en fenêtre inclinée (`.fenetre-3d`,
   `commu-pass.webp`) ; l'iPhone de la Communauté pivote (`--p`).
 - Tests : `vente.mjs` (six écrans en 3D, `--q` de 0 à 1) ; l'audit ignore `.scene3d`.
+
+## Écartés le 9 novembre 2026 : retour à l'accueil Apple en ligne
+
+Trois aperçus de l'accueil (branche seule) ont été refusés puis annulés : les scènes de motion sur des morceaux de l'appli en HTML,
+l'appli entière dans une fenêtre de navigateur (« ça beug, c'est toujours la même animation partout… je veux pas de page entière
+version navigateur »), puis l'accroche en typographie qui s'empile et la révélation d'un MacBook et d'un iPhone en 3D (three.js) :
+« c'est une catastrophe, reviens à la base d'avant qu'on avait en Apple ». **L'accueil est celui de la production** (le haut aux
+écrans en 3D et le motion, plus haut). Ne pas reproposer ces trois directions ; repartir de cette base pour toute retouche.
