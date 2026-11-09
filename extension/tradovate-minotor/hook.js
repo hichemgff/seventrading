@@ -41,21 +41,26 @@
   var complets = {};      // env → heure de la dernière publication complète
   var TOUT_MS = 60000;    // une publication complète par minute
 
-  // Un préfiltre : on n'analyse que les trames qui portent nos entités.
+  // Un préfiltre : on n'analyse que les trames qui portent des données — un événement (« props ») ou la réponse réussie d'une
+  // requête de l'appli (« "s":200 »). 0.10 : avant, il exigeait aussi certains mots (users, fills, positions…) ; or l'appli
+  // reçoit son instantané en morceaux (splitResponses) et ses contrats un par un (contract/find) : le morceau des ordres
+  // (le compte de chaque exécution) et celui des contrats (le symbole) étaient jetés, et aucun trade du jour ne sortait.
   function utile(s) {
     if (s.charAt(0) !== 'a') return false;
-    return s.indexOf('"fillPair') >= 0 || s.indexOf('"fills"') >= 0 ||
-           s.indexOf('"e":"props"') >= 0 || s.indexOf('"users"') >= 0 ||
-           s.indexOf('"entityType"') >= 0 || s.indexOf('"positions"') >= 0;
+    return s.indexOf('"e":"props"') >= 0 || s.indexOf('"s":200') >= 0 || s.indexOf('"entityType"') >= 0 ||
+           s.indexOf('"fillPair') >= 0 || s.indexOf('"fills"') >= 0 || s.indexOf('"users"') >= 0;
   }
+  var relances = {};      // env → la publication qui suit une exécution, le temps que le secours apparie (parse.js)
 
   function publier(env) {
     plans[env] = 0;
     var st = stores[env]; if (!st) return;
-    var rows, cpt, sld, pos;
+    var rows, cpt, sld, pos, dg = null;
     try { rows = TVXParse.rows(st, env); cpt = TVXParse.comptes(st, env); sld = TVXParse.soldes(st); pos = TVXParse.positions ? TVXParse.positions(st, env) : []; } catch (e) { return; }
+    try { dg = TVXParse.diag ? TVXParse.diag(st, env) : null; } catch (e) { dg = null; }
     var maintenant = Date.now(), complet = maintenant - (complets[env] || 0) >= TOUT_MS;
-    var sig = JSON.stringify([cpt, sld, pos]);
+    var dgSig = dg ? [dg.exec, dg.paires, dg.trades, dg.attente, dg.contrat, dg.compte, dg.position, dg.incomplet] : null;
+    var sig = JSON.stringify([cpt, sld, pos, dgSig]);
     // Chaque minute, tout repart (le worker reprend ce qu'il aurait manqué) — sauf l'historique de plus de trois jours, déjà
     // parti une fois (0.7 : des centaines de trades passés ne repartent pas chaque minute).
     var recent = maintenant - 3 * 864e5;
@@ -66,7 +71,7 @@
     sigs[env] = sig;
     if (complet) complets[env] = maintenant;
     try {
-      window.postMessage({ __tvx: 1, dir: 'hook', v: 2, env: env, rows: neuf, comptes: cpt, soldes: sld, positions: pos, complet: complet }, window.location.origin);
+      window.postMessage({ __tvx: 1, dir: 'hook', v: 2, env: env, rows: neuf, comptes: cpt, soldes: sld, positions: pos, diag: dg, complet: complet }, window.location.origin);
     } catch (e) {}
   }
   function bientot(env, ms) {
@@ -93,6 +98,11 @@
           if (!events || !events.length) return;
           try { stores[env].ingest(events); } catch (e) { return; }
           bientot(env, 250);                // une rafale d'exécutions ne fait qu'une publication
+          // une exécution : on republie quand le secours a pu l'apparier (si Tradovate ne donne pas la paire)
+          if (events.some(function (x) { return x.t === 'fill'; })) {
+            clearTimeout(relances[env]);
+            relances[env] = setTimeout(function () { publier(env); }, (TVXParse.SECOURS_MS || 8000) + 600);
+          }
         }, 0);
       }, { passive: true });
     } catch (e) {}

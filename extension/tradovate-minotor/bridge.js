@@ -24,6 +24,7 @@
         comptes: Array.isArray(d.comptes) ? d.comptes : [],
         soldes: Array.isArray(d.soldes) ? d.soldes : [],
         positions: Array.isArray(d.positions) ? d.positions : null,
+        diag: d.diag && typeof d.diag === 'object' ? d.diag : null,
         complet: !!d.complet
       }, function () { void chrome.runtime.lastError; });
     } catch (e) { /* extension rechargée : la page Tradovate doit être rechargée */ }

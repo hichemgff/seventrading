@@ -464,6 +464,29 @@ await relancer();
 await pause(6000);
 ok((await tv.evaluate(() => window.__ouvertures)) === 1, 'l’historique est là : le relevé n’est plus rouvert');
 
+// ── 0.10 : la journée en direct sans paire de Tradovate, l'instantané en morceaux, le contrat lu seul ──
+// Le cas du vrai compte (9 novembre 2026, « j'ai toujours besoin d'aller dans Rapports pour que le P&L se mette à jour ») :
+// les ordres arrivent dans un morceau de l'instantané sans « users », le contrat dans la réponse de contract/find, et l'appli
+// ne reçoit pas de fillPair. Avant la 0.10, le crochet jetait ces deux trames et rien ne sortait.
+{
+  const n0 = Date.now(), e0 = new Date(n0 - 150e3).toISOString(), e1 = new Date(n0 - 30e3).toISOString();
+  const hP = s => new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).format(new Date(s));
+  await tv.evaluate(s => window.__recevoir(0, s), 'a' + JSON.stringify([{ s: 200, i: 40, d: { orders: [{ id: 1201, accountId: 88, ordStatus: 'Filled' }, { id: 1202, accountId: 88, ordStatus: 'Filled' }] } }]));
+  await tv.evaluate(s => window.__recevoir(0, s), 'a' + JSON.stringify([{ s: 200, i: 41, d: { id: 210, name: 'MESZ6', contractMaturityId: 21 } }]));
+  const tA = Date.now();
+  await tv.evaluate(s => window.__recevoir(0, s), 'a' + JSON.stringify([props('fill', { id: 1301, orderId: 1201, contractId: 210, timestamp: e0, tradeDate: td, action: 'Buy', qty: 1, price: 6000.25, active: true })]));
+  await tv.evaluate(s => window.__recevoir(0, s), 'a' + JSON.stringify([props('fill', { id: 1302, orderId: 1202, contractId: 210, timestamp: e1, tradeDate: td, action: 'Sell', qty: 1, price: 6004.25, active: true }),
+    props('position', { id: 310, accountId: 88, contractId: 210, tradeDate: td, netPos: 0, prevPos: 0, bought: 1, sold: 1 }, 'Updated')]));
+  c = await attendre(async () => { const l = await carnet(); return l.some(x => x.startsWith('1301-1302')) ? l : null; }, 25000, 200);
+  ok(c && c.find(x => x.startsWith('1301-1302')) === '1301-1302:L:20:' + hP(e0), 'sans paire de Tradovate, l’instantané en morceaux et le contrat lu seul : le trade arrive quand même (long MES, +$20) : ' + JSON.stringify(c && c.find(x => x.startsWith('1301-1302'))));
+  ok(c && Date.now() - tA < 15000, '… en ' + ((Date.now() - tA) / 1000).toFixed(1) + ' s (le temps laissé à la vraie paire)');
+  await m.evaluate(() => { try { openSettings(); } catch (e) {} }); await pause(700);
+  const fl = await attendre(() => m.evaluate(() => { const e = document.querySelector('#tvx-pref .tvx-flux'); return e ? e.textContent : ''; }), 4000);
+  ok(/a lu \d+ exécutions → \d+ trades/.test(fl || '') && /apparié/.test(fl || ''), 'Mon profil dit ce que l’onglet Tradovate a lu aujourd’hui : « ' + fl + ' »');
+  await m.screenshot({ path: S + 'shots/tvxe2e_flux_' + W + '.png' });
+  await m.evaluate(() => { try { closeSettings(); } catch (e) {} });
+}
+
 // ── Rien vers Tradovate, rien de cassé ──
 ok(wsRoutes.every(u => /^wss:\/\/(demo|md-demo)\.tradovateapi\.com\//.test(u)) && wsRoutes.length === 4, 'seules les sockets de la page simulée ont été ouvertes, deux par chargement (l’extension n’en ouvre aucune) : ' + wsRoutes.length);
 ok(errs.length === 0, 'aucune erreur de page' + (errs.length ? ' — ' + errs.slice(0, 4).join(' | ') : ''));

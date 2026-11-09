@@ -206,5 +206,70 @@ t('tableauPerf : sans tableau des trades → rien', P.tableauPerf([['Gross P/L',
 eq('resumePerf : frais, contrats, brut, net', P.resumePerf([['ALL TRADES'], ['Gross P/L', '$1,027.00'], ['# of Trades', '47'], ['# of Contracts', '148'], ['Trade Fees & Comm.', '$(94.72)'], ['Total P/L', '$932.28'], ['Total Loss', '$(550.50)']]), { brut: 1027, contrats: 148, frais: 94.72, net: 932.28 });
 t('resumePerf : sans la ligne des frais → null', P.resumePerf([['Gross P/L', '$1']]) === null);
 
+
+// ── 0.10 : la journée en direct sans le relevé ──
+// L'instantané en morceaux (splitResponses : les ordres seuls, sans « users »), le contrat lu seul (contract/find), le
+// produit et l'échéance lus seuls ; puis les exécutions du jour, SANS paire de Tradovate (l'appli web ne s'y abonne pas
+// toujours) : le secours les apparie premier entré premier sorti.
+{
+  const a = x => 'a' + JSON.stringify(x), R = (i, d) => ({ s: 200, i, d }), pr = (t, e, ev) => ({ e: 'props', d: { entityType: t, eventType: ev || 'Created', entity: e } });
+  const TD = { year: 2026, month: 11, day: 9 }, T = h => '2026-11-09T' + h + 'Z', T0 = Date.parse(T('14:00:00'));
+  const st = new P.Store();
+  st.ingest(P.frames(a([R(1, { accounts: [{ id: 77, name: 'TPT-LIVE-25K' }] })])));
+  st.ingest(P.frames(a([R(2, { orders: [{ id: 500, accountId: 77, ordStatus: 'Filled' }] })])));
+  st.ingest(P.frames(a([R(3, { id: 4001, name: 'MNQZ5', contractMaturityId: 61 })])));
+  st.ingest(P.frames(a([R(4, { id: 61, productId: 9, expirationMonth: 12 })])));
+  st.ingest(P.frames(a([R(5, { id: 9, name: 'MNQ', valuePerPoint: 2 })])));
+  eq('contract/find lu seul : le contrat MNQZ5', st.contract[4001] && st.contract[4001].name, 'MNQZ5');
+  eq('product/find lu seul : la valeur du point', st.product[9] && st.product[9].valuePerPoint, 2);
+  eq('le morceau des ordres seul est lu', st.order[500] && st.order[500].accountId, 77);
+  // un rapport d'exécution (execType, ordStatus) n'est jamais pris pour une exécution
+  st.ingest(P.frames(a([R(6, [{ id: 7001, orderId: 500, contractId: 4001, action: 'Buy', price: 1, qty: 1, execType: 'Trade', ordStatus: 'Filled', accountId: 77 }])])));
+  t('rapport d’exécution écarté', !st.fill[7001]);
+  // La journée : position du matin longue 1 (d'hier) ; vente 1 (referme hier), achat 2, vente 1, vente 1 ; puis vente 1, achat 1 (short).
+  const F = (id, o, act, q, px, h) => pr('fill', { id, orderId: o, contractId: 4001, timestamp: T(h), tradeDate: TD, action: act, qty: q, price: px, active: true });
+  const fr = [pr('order', { id: 501, accountId: 77, ordStatus: 'Filled' }), pr('order', { id: 502, accountId: 77, ordStatus: 'Filled' }),
+    F(9001, 501, 'Sell', 1, 25000, '13:00:00'), F(9002, 502, 'Buy', 2, 25010, '13:10:00'), F(9003, 501, 'Sell', 1, 25020, '13:15:00'),
+    F(9004, 501, 'Sell', 1, 25005, '13:20:00'), F(9005, 501, 'Sell', 1, 25030, '13:30:00'), F(9006, 502, 'Buy', 1, 25025, '13:40:00')];
+  st.ingest(P.frames(a(fr)));
+  t('sans la position du jour : rien n’est apparié (on ne sait pas ce qui restait d’hier)', P.rows(st, 'live', T0).length === 0);
+  eq('… et le diagnostic le dit', P.diag(st, 'live', T0).position, 1);
+  st.ingest(P.frames(a([pr('position', { id: 3, accountId: 77, contractId: 4001, tradeDate: TD, netPos: 0, prevPos: 1, bought: 3, sold: 4 }, 'Updated')])));
+  let L = P.rows(st, 'live', T0);
+  eq('le secours : trois trades (la vente d’hier refermée d’abord, sans ligne)', L.map(r => r.id + ':' + r.q), ['9002-9003:1', '9002-9004:1', '9006-9005:1']);
+  eq('… leurs prix, leur valeur du point, leur compte', [L[0].pa, L[0].pv, L[0].vpp, L[0].sym, L[0].cid, L[0].cnom, L[0].td], [25010, 25020, 2, 'MNQZ5', 77, 'TPT-LIVE-25K', '2026-11-09']);
+  t('… le short : l’achat après la vente', L[2].tb > L[2].ts);
+  t('moins de 8 s après la sortie : il attend la vraie paire', P.rows(st, 'live', Date.parse(T('13:40:03'))).every(r => r.id !== '9006-9005'));
+  eq('… le diagnostic le compte en attente', P.diag(st, 'live', Date.parse(T('13:40:03'))).attente, 1);
+  // La vraie paire de Tradovate arrive : la même (mêmes ids), jamais deux fois ; une paire qui diffère prend la place du secours.
+  st.ingest(P.frames(a([pr('fillPair', { id: 61, positionId: 3, buyFillId: 9002, sellFillId: 9003, qty: 1, buyPrice: 25010, sellPrice: 25020 })])));
+  L = P.rows(st, 'live', T0);
+  eq('la vraie paire égale au secours : un seul trade', L.filter(r => r.id === '9002-9003').length, 1);
+  eq('… trois trades en tout', L.length, 3);
+  const st2 = new P.Store();
+  st2.ingest(P.frames(a([R(1, { accounts: [{ id: 77, name: 'X' }], orders: [{ id: 501, accountId: 77 }, { id: 502, accountId: 77 }], contracts: [{ id: 4001, name: 'MNQZ5', contractMaturityId: 61 }] })])));
+  st2.ingest(P.frames(a([F(1, 502, 'Buy', 1, 100, '13:00:00'), F(2, 502, 'Buy', 1, 101, '13:01:00'), F(3, 501, 'Sell', 2, 110, '13:05:00'),
+    pr('position', { id: 4, accountId: 77, contractId: 4001, tradeDate: TD, netPos: 0, prevPos: 0, bought: 2, sold: 2 }),
+    pr('fillPair', { id: 70, buyFillId: 2, sellFillId: 3, qty: 1, buyPrice: 101, sellPrice: 110 }), pr('fillPair', { id: 71, buyFillId: 1, sellFillId: 3, qty: 1, buyPrice: 100, sellPrice: 110 })])));
+  eq('des paires de Tradovate dans un autre ordre : elles seules, sans doublon', P.rows(st2, 'live', T0).map(r => r.id).sort(), ['1-3', '2-3']);
+  // Il manque une exécution du jour (la position dit 3 achats, on en a 2) : rien n'est deviné.
+  const st3 = new P.Store();
+  st3.ingest(P.frames(a([R(1, { accounts: [{ id: 77, name: 'X' }], orders: [{ id: 501, accountId: 77 }], contracts: [{ id: 4001, name: 'MNQZ5', contractMaturityId: 61 }] })])));
+  st3.ingest(P.frames(a([F(1, 501, 'Buy', 1, 100, '13:00:00'), F(2, 501, 'Sell', 1, 105, '13:01:00'),
+    pr('position', { id: 4, accountId: 77, contractId: 4001, tradeDate: TD, netPos: 1, prevPos: 0, bought: 2, sold: 1 })])));
+  t('une exécution du jour manque : aucun trade deviné', P.rows(st3, 'live', T0).length === 0);
+  eq('… le diagnostic : incomplet', P.diag(st3, 'live', T0).incomplet, 1);
+  // Le contrat inconnu : le diagnostic le dit (la paire attend son contrat).
+  const st4 = new P.Store();
+  st4.ingest(P.frames(a([R(1, { accounts: [{ id: 77, name: 'X' }], orders: [{ id: 501, accountId: 77 }] })])));
+  st4.ingest(P.frames(a([pr('fill', { id: 1, orderId: 501, contractId: 999, timestamp: T('13:00:00'), tradeDate: TD, action: 'Buy', qty: 1, price: 1 }),
+    pr('fill', { id: 2, orderId: 501, contractId: 999, timestamp: T('13:01:00'), tradeDate: TD, action: 'Sell', qty: 1, price: 2 }),
+    pr('fillPair', { id: 9, buyFillId: 1, sellFillId: 2, qty: 1, buyPrice: 1, sellPrice: 2 })])));
+  const D4 = P.diag(st4, 'live', T0);
+  eq('contrat inconnu : 0 trade, 1 attend son contrat, 2 exécutions, 1 paire', [D4.trades, D4.contrat, D4.exec, D4.paires], [0, 1, 2, 1]);
+  st4.ingest(P.frames(a([R(9, { id: 999, name: 'MESZ5', contractMaturityId: 1 })])));
+  eq('… le contrat lu seul plus tard : le trade sort (valeur du point de secours : MES 5)', P.rows(st4, 'live', T0).map(r => r.sym + ':' + r.vpp), ['MESZ5:5']);
+}
+
 console.log((ko ? '✗' : '✓') + ' parse.js : ' + ok + ' passent, ' + ko + ' échouent');
 process.exit(ko ? 1 : 0);

@@ -78,3 +78,6 @@ html.v2 .tvx-guide-f.tvx-guide-a { margin: 0 0 6px; }
 @media (max-width: 860px) {
   #tvx-banc { left: 16px; right: 16px; bottom: 16px; max-width: none; }
 }
+
+/* 0.10 : ce que l'onglet Tradovate a lu aujourd'hui, sous l'état de la synchro */
+html.v2 .tvx-pref span.tvx-flux { display: block; margin-top: 6px; font-size: 12px; line-height: 1.45; color: var(--ap-txt3, rgba(235,235,245,.45)); }

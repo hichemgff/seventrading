@@ -297,6 +297,19 @@ async function run() {
   await sw({ k: 'cbl', env: 'demo', cid: 88, s: 200, liste: [{ ts: horloge, t: 'NewSession', v: 0, fp: 0 }], diag: { n: 1 }, cbh: CBH.slice(0, 1), src: SRC });
   t('… des soldes différents font une autre empreinte', (await sw({ k: 'pull' })).cbl[0].emp !== empS);
 
+  // 0.10 : le diagnostic du flux de l'onglet Tradovate (exécutions, paires, trades, ce qui manque) : gardé avec la santé du
+  // flux, montré au popup (etat) et livré à Minotor (flux, dans pull et ready) ; une publication sans diagnostic garde le dernier.
+  {
+    const DG = { at: 1, exec: 6, paires: 0, trades: 3, secours: 3, attente: 0, contrat: 0, compte: 0, position: 0, incomplet: 0 };
+    await sw({ k: 'tv', env: 'live', rows: [], comptes: [], soldes: [], diag: DG });
+    const e1 = await sw({ k: 'etat' }), p1 = await sw({ k: 'pull' });
+    t('le diagnostic gardé avec la santé du flux (etat)', e1.sante && e1.sante.live && e1.sante.live.diag && e1.sante.live.diag.secours === 3);
+    t('… et livré à Minotor (pull : flux)', p1.flux && p1.flux.live && p1.flux.live.diag.trades === 3);
+    await sw({ k: 'tv', env: 'live', rows: [], comptes: [], soldes: [] });
+    t('une publication sans diagnostic garde le dernier', (await sw({ k: 'pull' })).flux.live.diag.exec === 6);
+    t('ready le livre aussi', !!(await sw({ k: 'ready', uid: 'u1', envoyer: [] })).flux);
+  }
+
   console.log((ko ? '\n✗' : '\n✓') + ' sw.js : ' + ok + ' passent, ' + ko + ' échouent');
   process.exit(ko ? 1 : 0);
 }

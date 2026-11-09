@@ -6,12 +6,13 @@
  *
  * Messages page → extension : {source:'minotor-tvx-page', type:'whois'|'ready'|'ack'|'histoAck'|'cblAck'}
  *   (ack porte lotId et les ids des trades rangés ; histoAck et cblAck portent cle et emp)
- * Messages extension → page : {source:'minotor-tvx-ext', type:'hello'|'comptes'|'lot'|'histo'|'cbl'|'soldes'|'positions'}
+ * Messages extension → page : {source:'minotor-tvx-ext', type:'hello'|'comptes'|'lot'|'histo'|'cbl'|'soldes'|'positions'|'flux'}
+ *   (flux, 0.10 : {env: {derniere, diag}} — ce que l'onglet Tradovate a lu du jour : exécutions, paires, trades, ce qui manque)
  *   (soldes : les soldes du jour des comptes reliés ; positions : leurs positions ouvertes, {at, liste} ;
  *   cbl, 0.6 : l'historique du solde d'un compte relié, {cle, s, liste, diag, cbh, src, emp} — cbh et src depuis la 0.7) */
 (function () {
   'use strict';
-  var VER = '0.9.0';
+  var VER = '0.10.0';
 
   function versPage(type, extra) {
     try { window.postMessage(Object.assign({ source: 'minotor-tvx-ext', type: type, ver: VER }, extra || {}), window.location.origin); } catch (e) {}
@@ -40,6 +41,9 @@
     if (r.cbl) r.cbl.forEach(function (c) { versPage('cbl', { cle: c.cle, s: c.s, liste: c.liste, diag: c.diag, cbh: c.cbh, src: c.src, emp: c.emp }); });
     // Les soldes (un payout se lit dans le solde qui baisse sans trade) et les positions (l'horloge de la position) :
     // seulement quand ils changent ; une position ouverte se redit à chaque tirage (son heure de fraîcheur, at).
+    // 0.10 : ce que l'onglet Tradovate a lu aujourd'hui (exécutions, paires, trades, ce qui manque) — quand ça change.
+    if (r.flux) { var s3 = JSON.stringify(Object.keys(r.flux).map(function (k) { var x = r.flux[k] || {}; return [k, x.diag || null, Math.floor((x.derniere || 0) / 60000)]; }));
+      if (s3 !== fluxVu) { fluxVu = s3; versPage('flux', { flux: r.flux }); } }
     if (r.soldes) { var s1 = JSON.stringify(r.soldes); if (s1 !== soldesVus) { soldesVus = s1; versPage('soldes', { soldes: r.soldes }); } }
     if (r.positions) {
       var ouvertes = Object.keys(r.positions).some(function (k) { return (r.positions[k].liste || []).length; });
@@ -47,7 +51,7 @@
       if (s2 !== positionsVues || ouvertes) { positionsVues = s2; versPage('positions', { positions: r.positions }); }
     }
   }
-  var soldesVus = '', positionsVues = '', autoVu = '';
+  var soldesVus = '', positionsVues = '', autoVu = '', fluxVu = '';
 
   function tirer() { auWorker({ k: 'pull' }).then(pousser); }
 
