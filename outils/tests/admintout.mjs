@@ -78,18 +78,22 @@ for(const [i,email] of ADMINS.entries()){
   const nom=email.trim();
   await qui(email);
   E=await etat();
-  ok(E.admin&&E.tvx&&E.emp&&!E.ferme&&!E.capsule,nom+' : admin, la synchro Tradovate, l’Empire ouvert (plus de capsule « Bientôt »)');
+  // 9 novembre 2026 : l'Empire masqué pour les admins aussi (ADT_EMPIRE = false)
+  ok(E.admin&&E.tvx&&!E.emp&&E.ferme&&E.capsule,nom+' : admin, la synchro Tradovate, et l’Empire masqué comme pour tous (la capsule « Bientôt »)');
   await p.evaluate(()=>switchView('empire'));await pause(900);
   em=await p.evaluate(()=>({pan:(()=>{const h=document.getElementById('emp-bientot');return !!h&&getComputedStyle(h).display!=='none'&&!!h.querySelector('.ebt-carte')})(),
     emp:document.getElementById('emp').children.length,vue:currentView}));
-  ok(em.vue==='empire'&&em.emp>0&&!em.pan,nom+' : #empire dessine la vraie page de l’Empire ('+em.emp+' blocs)');
+  ok(em.pan&&!em.emp,nom+' : #empire montre « Bientôt disponible », la page ne se dessine pas');
   if(i===0){
-    // la palette (⌘K) : « Empire » sans « Bientôt disponible »
+    // la palette (⌘K) : « Empire » avec « Bientôt disponible »
     const pal=await p.evaluate(async()=>{const e=new KeyboardEvent('keydown',{key:'k',metaKey:true,ctrlKey:true,bubbles:true});document.dispatchEvent(e);
       await new Promise(r=>setTimeout(r,300));const i=document.getElementById('jdk-i');if(i){i.value='Empire';i.dispatchEvent(new Event('input',{bubbles:true}))}
       await new Promise(r=>setTimeout(r,300));const l=[...document.querySelectorAll('#jdk-l .jdk-it')].filter(x=>{const b=x.querySelector(':scope>b');return b&&b.textContent==='Empire'});
       const r={n:l.length,bientot:l.some(x=>x.querySelector('.ebt-pal'))};document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));return r});
-    ok(!pal.bientot,'la palette (⌘K) : « Empire » sans « Bientôt disponible » ('+pal.n+' ligne)');
+    ok(pal.bientot,'la palette (⌘K) : « Empire » avec « Bientôt disponible » ('+pal.n+' ligne)');
+    // l'interrupteur le leur rouvre (rien n'est effacé)
+    const rv=await p.evaluate(()=>{ADT_EMPIRE=true;const a=empDispo();ADT_EMPIRE=false;return {a,b:empDispo()}});
+    ok(rv.a&&!rv.b,'ADT_EMPIRE = true le leur rouvrirait, false le referme ('+JSON.stringify(rv)+')');
     // le monde en 3D : ce que le parcours débloque (personnages, montures, décors, quartiers)
     const md=await p.evaluate(()=>{const F={seances:0,val:0,fin:0,nbPay:0,serie:0,live:0,pay:0};
       return {sk:MD_SKINS.every(s=>s.ok(F)),vh:Object.keys(MDVH_CAT).every(k=>!MDVH_CAT[k].ok||MDVH_CAT[k].ok(F)),

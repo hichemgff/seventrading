@@ -235,7 +235,8 @@ voit aucune différence. **`ADMIN_EMAILS` et les règles Firestore ne changent p
   'eynissbouzned@gmail.com']`, l'adresse lue par `adtCanon` (minuscules, sans espaces ; une adresse Gmail sans ses points ni sa
   « +étiquette », comme `psaCompte` de la réserve des créateurs) — `eyniss.bouzned@gmail.com` et `eynissbouzned@gmail.com` sont la même
   boîte. La fonction existe dès le début du script (déclarée) ; ses variables, seulement quand `tout.js` a tourné (d'ici là, personne).
-- **L'Empire** (fermé pour tous, `EMP_DISPO` reste `false`, note `empire`) : `empDispo` enveloppé — vrai pour eux, quel que soit
+- **L'Empire** (fermé pour tous, `EMP_DISPO` reste `false`, note `empire`) — **masqué pour eux aussi depuis le 9 novembre 2026** (« empire
+  masque-le même pour les admins ») : `ADT_EMPIRE = false` ; à `true`, `empDispo` enveloppé redevient vrai pour eux, quel que soit
   l'interrupteur ou `window.JD_EMPIRE` des tests : le menu sans la capsule « Bientôt », ⌘K, G puis E, `#empire`, la bascule
   Scalping · Swing, le monde en 3D. `appliquerAccesAdmin` (appelé par `enterApp`) est enveloppé pour rappeler `ebtMaj` (`adtMaj`).
 - **Le monde en 3D** : ce que le parcours débloque — les personnages `MD_SKINS`, les montures et chars `MDVH_CAT`, les décors
