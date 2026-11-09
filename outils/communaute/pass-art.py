@@ -7,7 +7,8 @@
   python3 -I outils/communaute/pass-art.py --large [cos-b-nuit …]   # les versions larges des bannières seulement (9 novembre 2026)
 
 Lit pass-art-oeuvres.json (le choix : la carte, l'œuvre, son recadrage), vérifie la licence à la source (le Met : isPublicDomain,
-Open Access CC0 ; Wikimedia Commons : « Public domain » ou « CC0 » seulement), télécharge l'image, la recadre et lui donne le
+Open Access CC0 ; Wikimedia Commons : « Public domain » ou « CC0 » seulement ; la Library of Congress : « No known
+restrictions » ; la NASA : une œuvre du gouvernement des États-Unis), télécharge l'image, la recadre et lui donne le
 traitement de Minotor — l'or sur le noir (un duotone : le noir, le bronze, l'or, le champagne), le fond du musée effacé —, puis
 écrit à la racine du dépôt :
   pass-art/<nom>.webp (la grande : 600 × 800, ou 1200 × 675 pour une bannière) et pass-art/<nom>-p.webp (la petite : 240 × 320, ou 600 × 338) ;
@@ -104,6 +105,50 @@ def commons(fichier):
         elif w > 500: repli = vig(500)
     return {'url': url, 'repli': repli, 'orig': ii['url'], 'page': ii.get('descriptionurl'), 'licence': lic,
             'auteur': re.sub('<[^>]+>', '', (m.get('Artist') or {}).get('value', '')).strip()[:200]}
+
+# La Library of Congress (9 novembre 2026, les grands événements des marchés) : la notice (l'API des « Prints & Photographs »,
+# /pictures/item/<numéro>/?fo=json, plus sûre que /item/ qui tombe souvent) ; seulement ce qu'elle dit libre — « No known restrictions
+# on publication » (Detroit Publishing, Bain, Harris & Ewing, Highsmith, Gottscho-Schleisner…), « No known copyright restriction »
+# (le New York World-Telegram), le domaine public ; l'image : sa grande version (1 024 px, `large`), `k` = la ressource.
+def loc(lccn):
+    f = os.path.join(CACHE, 'loc-%s.json' % lccn)
+    if not os.path.exists(f):
+        try: b = get('https://www.loc.gov/pictures/item/%s/?fo=json' % lccn)
+        except Exception as x:
+            if '404' not in str(x): raise
+            b = get('https://www.loc.gov/item/%s/?fo=json' % lccn)   # une notice que l'ancienne API ne connaît pas
+        open(f, 'wb').write(b)
+    d = json.load(open(f)); it = d['item']
+    droits = it.get('rights_information') or it.get('rights_advisory') or ''
+    if isinstance(droits, list): droits = ' '.join(droits)
+    droits = re.sub(r'\s+', ' ', droits).strip()
+    if not re.match(r'(no known (copyright )?restrictions?\b|public domain)', droits, re.I):
+        raise SystemExit('LoC %s : droits « %s » refusés (seulement « No known restrictions » ou le domaine public)' % (lccn, droits[:80]))
+    return d, droits
+
+def loc_image(d, k=0):
+    # la grande version (1 024 px) : `large` dans la notice des « Prints & Photographs », sinon le plus grand JPEG des fichiers
+    # (la notice revient parfois sous la forme de /item/)
+    r = d['resources'][k]
+    if r.get('large') and 'notdig' not in r['large']: return r['large']
+    js = [f for g in r.get('files') or [] for f in (g if isinstance(g, list) else [g]) if f.get('mimetype') == 'image/jpeg' and (f.get('width') or 0) <= 2000]
+    if not js: raise ValueError('LoC : aucune image JPEG (pas numérisée)')
+    return max(js, key=lambda f: f.get('width') or 0)['url']
+
+# La NASA (images-api.nasa.gov) : une œuvre du gouvernement des États-Unis, sans droit d'auteur — sauf ce qu'un partenaire signe
+# (l'ESA, la JAXA, une agence de presse) : refusé.
+def nasa(nid):
+    f = os.path.join(CACHE, 'nasa-%s.json' % re.sub(r'[^\w.-]', '_', nid))
+    if not os.path.exists(f):
+        m = json.loads(get('https://images-api.nasa.gov/search?' + urllib.parse.urlencode({'nasa_id': nid})))['collection']['items'][0]['data'][0]
+        a = [x['href'] for x in json.loads(get('https://images-api.nasa.gov/asset/' + urllib.parse.quote(nid)))['collection']['items']]
+        open(f, 'w').write(json.dumps({'m': m, 'a': a}))
+    d = json.load(open(f)); m = d['m']
+    qui = ' '.join(str(m.get(k, '')) for k in ('photographer', 'secondary_creator', 'description', 'title'))
+    if re.search(r'\bESA\b|JAXA|Roscosmos|CSA|©|copyright|Getty|Reuters|AP Photo', qui, re.I):
+        raise SystemExit('NASA %s : un partenaire ou des droits sont nommés (%s)' % (nid, qui[:80]))
+    url = next((h for h in d['a'] if '~large.' in h), None) or next((h for h in d['a'] if '~orig.' in h), d['a'][0])
+    return m, url.replace('http://', 'https://')
 
 def date_fr(d):
     """La date du musée en français (« ca. 460 BCE » → « vers 460 av. J.-C. ») ; une entrée peut donner la sienne (date_fr)."""
@@ -523,6 +568,21 @@ def main():
                 info = {'musee': e.get('musee', 'Wikimedia Commons'), 'court': e.get('court', 'Wikimedia Commons'), 'numero': e.get('numero', ''),
                         'titre_source': e['fichier'], 'date_source': e.get('date', ''), 'licence': c['licence'], 'lien': c['page'], 'image': url,
                         'auteur_photo': c['auteur']}
+            elif e['source'] == 'loc':
+                d, droits = loc(e['lccn']); it = d['item']
+                url = loc_image(d, e.get('k', 0))
+                qui = '; '.join(x.get('title', '') for x in it.get('creators') or [])
+                info = {'musee': 'Library of Congress, Prints & Photographs Division' + (' (%s)' % qui if qui else ''), 'court': 'Library of Congress',
+                        'numero': it.get('reproduction_number') or ('LCCN ' + e['lccn']), 'objet': e['lccn'],
+                        'titre_source': it.get('title'), 'date_source': it.get('date') or it.get('created_published_date') or '',
+                        'licence': 'Public domain — Library of Congress : « %s »' % droits[:160], 'lien': 'https://www.loc.gov/pictures/item/%s/' % e['lccn'],
+                        'image': url, 'auteur_photo': qui[:200]}
+            elif e['source'] == 'nasa':
+                m, url = nasa(e['nasa'])
+                info = {'musee': 'NASA (%s)' % m.get('center', ''), 'court': 'NASA', 'numero': e['nasa'], 'objet': e['nasa'],
+                        'titre_source': m.get('title'), 'date_source': (m.get('date_created') or '')[:10],
+                        'licence': 'Public domain — NASA, œuvre du gouvernement des États-Unis', 'lien': 'https://images.nasa.gov/details/' + urllib.parse.quote(e['nasa']),
+                        'image': url, 'auteur_photo': (m.get('photographer') or m.get('secondary_creator') or 'NASA')[:200]}
             else:
                 raise SystemExit('source inconnue : %s' % e['source'])
             if ((tout or nom in args) and not seul_l) or not os.path.exists(f0):
