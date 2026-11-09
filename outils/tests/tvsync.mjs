@@ -196,9 +196,16 @@ await p.screenshot({ path: S + 'shots/tvsync_arrivee_' + W + '.png' });
 // ── 6. dédoublonnage : même id, puis même signature avec un autre id ──
 await ext('lot', { lot: lot([RL]) }); await pause(300);
 ok((await carnet()).length === 1, 'le même lit rejoué ne double pas (id)');
-const RL2 = Object.assign({}, RL, { id: '999-998' });  // autre id, même trade
+// 0.10.1 (bug du 9 novembre 2026, 56 trades au lieu de 62) : un autre identifiant de Tradovate, mêmes secondes et mêmes prix,
+// c'est un deuxième morceau d'un même ordre — gardé. La signature ne reconnaît qu'un trade sans identifiant de Tradovate (un CSV
+// repassé par Excel), une fois.
+const RL2 = Object.assign({}, RL, { id: '999-998' });
 await ext('lot', { lot: lot([RL2]) }); await pause(300);
-ok((await carnet()).length === 1, 'le même trade sous un autre id ne double pas (signature)');
+ok((await carnet()).length === 2, 'un autre identifiant de Tradovate, mêmes secondes et mêmes prix : un deuxième morceau du même ordre, gardé');
+await p.evaluate(n => { const tv = getUserData().accounts[n].challenge.tv; tv.trades = tv.trades.filter(t => t.id !== '999-998'); tv.trades[0].id = '1,01E+02-1,03E+02'; delete tv.trades[0].o; }, C.nom);
+await ext('lot', { lot: lot([RL]) }); await pause(300);
+{const c6 = await carnet(); ok(c6.length === 1 && c6[0].id === '1,01E+02-1,03E+02' && c6[0].o === 'x', 'un trade d’un CSV repassé par Excel (identifiants perdus) : reconnu à sa signature, pas doublé, et vérifié');}
+await p.evaluate(n => { getUserData().accounts[n].challenge.tv.trades[0].id = '101-103'; }, C.nom);
 
 // ── 7. garde « depuis » : un trade plus ancien que la liaison est ignoré ──
 await p.evaluate(n => { getUserData().accounts[n].tvx.depuis = '2026-10-16'; }, C.nom);
@@ -480,12 +487,13 @@ await pause(700);
 const vu13 = await p.evaluate(n => { const a = getUserData().accounts[n]; return { tr: a.funded.tv.trades.map(t => [t.date, t.brut, t.o, t.id]), days: a.funded.days.map(d => [String(d.date).slice(0, 10), d.pl]), histo: a.tvx.histo }; }, LV);
 const t06 = vu13.tr.filter(t => t[0] === '2026-11-06');
 ok(t06.length === 3 && t06.filter(t => t[1] === 26).length === 2 && t06.some(t => t[1] === -35) && t06.every(t => t[2] === 'h'), 'la vue « Aller » range le vendredi : 3 trades, les deux identiques gardés, la perte lue « $(35.00) » (' + JSON.stringify(t06) + ')');
-ok(vu13.tr.filter(t => t[0] === '2026-11-05').length === 1, 'une journée qui a déjà ses trades (le direct) n’est pas touchée');
+{const t05 = vu13.tr.filter(t => t[0] === '2026-11-05');
+ ok(t05.length === 2 && t05.some(t => t[1] === 100 && t[2] === 'h') && t05.some(t => t[3] === '9-10'), '0.10.1 : une journée qui a déjà ses trades reçoit ceux du relevé qui lui manquent ; le trade du direct, hors de la fenêtre du relevé (avant son premier trade), reste : ' + JSON.stringify(t05));}
 ok(vu13.days.some(d => d[0] === '2026-11-06') && !!vu13.histo, 'la séance du vendredi est créée, l’historique marqué importé');
 ok((await pageMsgs()).some(m => m.type === 'histoAck' && m.emp === 'vue1'), 'le relevé est accusé');
 await ext('histo', { env: 'live', compte: '2171512', csv: VUE, vue: 1, emp: 'vue2', cle: 'live|2171512' });
 await pause(500);
-ok((await p.evaluate(n => getUserData().accounts[n].funded.tv.trades.length, LV)) === 4, 'le même relevé rouvert ne double rien');
+ok((await p.evaluate(n => getUserData().accounts[n].funded.tv.trades.length, LV)) === 5, 'le même relevé rouvert ne double rien');
 
 // ── 14. 0.9 : la reprise du solde (le gain manquant, tout de suite), les frais réels du relevé, et le relevé que l'extension
 // ouvre seule (8 novembre 2026 : « que ça l'importe automatiquement » ; « le total n'est pas bon… il faut récupérer le montant ici »). ──
@@ -556,6 +564,63 @@ const neg14 = await p.evaluate(n => { const a = getUserData().accounts[n]; delet
 await tvxRep(FN);
 const neg14b = await p.evaluate(n => { const a = getUserData().accounts[n]; return { n: a.funded.days.length, rep: a.tvx.rep }; }, FN);
 ok(neg14b.n === neg14.n && neg14b.rep && neg14b.rep.non === 1, 'un financé dont le solde est sous Minotor : pas de perte écrite, le panneau le dira');
+
+// ── 15. 0.10.1 (9 novembre 2026, « c'est faux ce qu'il dit » : 56 trades et +$872 dans Minotor, 62 et $661.58 chez Tradovate ;
+// « il n'a importé que la session d'aujourd'hui alors qu'il y avait une session vendredi ») ──
+{
+  const auj = await p.evaluate(() => todayISO()), md2 = iso => iso.slice(5, 7) + '/' + iso.slice(8, 10) + '/' + iso.slice(0, 4);
+  // a. Deux morceaux identiques d'un même ordre (mêmes secondes, mêmes prix, même quantité) : deux trades.
+  await p.evaluate(a => { const x = getUserData().accounts[a.n]; x.createdAt = '2026-10-01'; x.funded.days = []; x.funded.tv = { frais: 1.3, trades: [], fraisJour: {} };
+    x.tvx = { env: 'live', id: 2171512, nom: '2171512', histo: a.auj, lv: 2 }; window.__page.length = 0; }, { n: LV, auj });
+  const tb = Date.parse(auj + 'T00:00:07Z'), ts = Date.parse(auj + 'T00:00:31Z');
+  const row = id => ({ id, sym: 'MNQZ6', q: 1, pa: 26962.75, pv: 26979.75, vpp: 2, tb, ts, td: auj });
+  await ext('lot', { lot: { id: 'live|2171512', env: 'live', cid: 2171512, cnom: '2171512', at: 1, rows: [row('7001-7003'), row('7002-7003')], rp: [] } });
+  await pause(700);
+  const a15 = await p.evaluate(n => getUserData().accounts[n].funded.tv.trades.map(t => t.id), LV);
+  ok(a15.length === 2 && a15.includes('7001-7003') && a15.includes('7002-7003'), 'deux morceaux identiques d’un même ordre restent deux trades (' + JSON.stringify(a15) + ')');
+  // b. La migration : un historique « importé » par un relevé qui ne remontait pas avant aujourd'hui redevient à importer ;
+  //    une reprise de vendredi retirée à tort peut revenir ; l'extension (0.10.1) se voit redemander les trades déjà livrés.
+  await p.evaluate(n => { const x = getUserData().accounts[n]; x.tvx = Object.assign({}, x.tvx, { rep: { at: 1, v: 932.28, d: '2026-11-06' } }); delete x.tvx.lv; delete x.tvx.hde; window.__page.length = 0; }, LV);
+  await ext('hello', { ver: '0.10.1' });
+  await pause(500);
+  const b15 = await p.evaluate(n => { const x = getUserData().accounts[n].tvx; return { histo: x.histo || null, hRevu: x.hRevu, rep: x.rep || null, lv: x.lv }; }, LV);
+  const m15 = await pageMsgs(), rd15 = m15.filter(m => m.type === 'ready').pop(), rl15 = m15.filter(m => m.type === 'relire' && m.cle === 'live|2171512');
+  ok(!b15.histo && b15.hRevu === auj && !b15.rep, 'un historique marqué importé par un relevé d’aujourd’hui seulement redevient à importer, la reprise de vendredi peut revenir (' + JSON.stringify(b15) + ')');
+  ok(rd15 && rd15.releves.includes('live|2171512'), '… l’extension rouvrira son relevé (« Cette année »)');
+  ok(rl15.length === 1 && rl15[0].cle === 'live|2171512' && /^\d{4}-\d{2}-\d{2}$/.test(rl15[0].depuis) && b15.lv === 2, '… et elle se voit redemander une fois les trades déjà livrés (relire ' + JSON.stringify(rl15[0] || null) + ')');
+  await p.evaluate(() => { window.__page.length = 0; }); await ext('hello', { ver: '0.10.1' }); await pause(400);
+  ok(!(await pageMsgs()).some(m => m.type === 'relire'), '… une seule fois');
+  await p.evaluate(() => { window.__page.length = 0; }); await ext('hello', { ver: '0.10.0' }); await pause(300);
+  // c. Le relevé « Aujourd'hui » : il fait foi pour aujourd'hui (le morceau manquant et la perte arrivent, les frais réels
+  //    s'appliquent), mais ne marque pas l'historique importé et laisse la reprise de vendredi.
+  await p.evaluate(a => { const x = getUserData().accounts[a.n]; x.tvx.histo = undefined; delete x.tvx.histo;
+    x.funded.tv.trades = x.funded.tv.trades.filter(t => t.id === '7001-7003');
+    const dd = emptyDay(); dd.date = '2026-11-06'; dd.pl = 932.28; dd.status = 'validated'; dd.validated = true; dd.tvs = { r: 1 }; x.funded.days.unshift(dd); }, { n: LV });
+  const t1 = await p.evaluate(n => getUserData().accounts[n].funded.tv.trades[0], LV);
+  const R15 = ['symbol,qty,buyPrice,sellPrice,pnl,boughtTimestamp,soldTimestamp,buyFillId,sellFillId',
+    '"MNQZ6","1","26962.75","26979.75","$34.00","' + md2(auj) + ' ' + t1.t0 + '","' + md2(auj) + ' ' + t1.t1 + '","v1","w1"',
+    '"MNQZ6","1","26962.75","26979.75","$34.00","' + md2(auj) + ' ' + t1.t0 + '","' + md2(auj) + ' ' + t1.t1 + '","v2","w2"',
+    '"MNQZ6","2","26990.00","26967.00","$(92.00)","' + md2(auj) + ' 23:50:00","' + md2(auj) + ' 23:55:00","v3","w3"'].join('\n');
+  await ext('histo', { env: 'live', compte: '2171512', csv: R15, vue: 1, res: { frais: 2.56, contrats: 4, brut: -24, net: -26.56 }, emp: 'r15', cle: 'live|2171512' });
+  await pause(800);
+  const c15 = await p.evaluate(a => { const x = getUserData().accounts[a.n], T = x.funded.tv.trades.filter(t => t.date === a.auj);
+    return { n: T.length, brut: Math.round(T.reduce((s, t) => s + t.brut, 0) * 100) / 100, ids: T.map(t => t.id), fj: x.funded.tv.fraisJour[a.auj], histo: x.tvx.histo || null,
+      ven: x.funded.days.filter(d => String(d.date).slice(0, 10) === '2026-11-06').map(d => [d.pl, !!(d.tvs && d.tvs.r)]),
+      pl: (x.funded.days.find(d => String(d.date).slice(0, 10) === a.auj) || {}).pl }; }, { n: LV, auj });
+  ok(c15.n === 3 && c15.brut === -24 && c15.ids.includes('7001-7003'), 'le relevé du jour fait foi : le morceau manquant et la perte arrivent, le trade du direct reste (3 trades, brut −24 $ : ' + JSON.stringify(c15.ids) + ')');
+  ok(c15.fj === 2.56 && c15.pl === -26.56, '… avec les frais réels de Tradovate : la séance à −26,56 $, comme le « Total P/L » (' + c15.pl + ')');
+  ok(!c15.histo && c15.ven.length === 1 && c15.ven[0][0] === 932.28 && c15.ven[0][1], '… sans marquer l’historique importé, et la reprise de vendredi reste (' + JSON.stringify(c15) + ')');
+  await ext('histo', { env: 'live', compte: '2171512', csv: R15, vue: 1, res: { frais: 2.56, contrats: 4, brut: -24, net: -26.56 }, emp: 'r15b', cle: 'live|2171512' });
+  await pause(600);
+  ok((await p.evaluate(a => getUserData().accounts[a.n].funded.tv.trades.filter(t => t.date === a.auj).length, { n: LV, auj })) === 3, '… rouvert, il ne double rien');
+  // d. Le relevé « Cette année » : vendredi arrive avec ses trades, la reprise s'en va, l'historique est importé.
+  const R15y = [R15, '"MNQZ6","1","27132.50","27145.50","$26.00","11/06/2026 15:32:33","11/06/2026 15:33:10","v9","w9"'].join('\n');
+  await ext('histo', { env: 'live', compte: '2171512', csv: R15y, vue: 1, res: { frais: 3.2, contrats: 5, brut: 2, net: -1.2 }, emp: 'r15c', cle: 'live|2171512' });
+  await pause(800);
+  const d15 = await p.evaluate(n => { const x = getUserData().accounts[n]; return { histo: x.tvx.histo || null, hde: x.tvx.hde, ven: x.funded.days.filter(d => String(d.date).slice(0, 10) === '2026-11-06').map(d => [d.pl, !!d.tvs]),
+    tv: x.funded.tv.trades.filter(t => t.date === '2026-11-06').length }; }, LV);
+  ok(d15.histo && d15.hde === '2026-11-06' && d15.tv === 1 && d15.ven.length === 1 && !d15.ven[0][1], '« Cette année » : vendredi arrive avec ses trades à la place de la reprise, l’historique est importé (' + JSON.stringify(d15) + ')');
+}
 
 ok(errs.length === 0, 'aucune erreur de page' + (errs.length ? ' — ' + errs.slice(0, 3).join(' | ') : ''));
 await fin();

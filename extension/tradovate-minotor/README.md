@@ -130,6 +130,12 @@ les exécutions du jour sont là (`bought`/`sold` de la position), 8 s après la
 exécutions, paires, trades, ce qui manque — jamais un montant) part avec chaque
 publication : le popup et Minotor (Mon profil → Synchro Tradovate) le montrent.
 
+**La 0.10.1 : rien n'est perdu, rien n'est doublé.** Minotor redemande une fois les
+trades déjà livrés des dix derniers jours (`relire` : le worker efface leurs accusés,
+ils repartent) — il en avait écarté à tort : des morceaux identiques d'un même ordre
+(mêmes secondes, mêmes prix) que Tradovate découpe. Il ne garde que ceux qui lui
+manquent, par leur identifiant.
+
 **Transport v1 : par l'onglet Minotor ouvert, sans aucun secret.** Les trades
 attendent dans l'extension tant qu'aucun onglet Minotor n'est ouvert dans le
 même navigateur. Une v2 (dépôt dans le nuage, pour le téléphone) est décrite

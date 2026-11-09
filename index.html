@@ -154136,7 +154136,44 @@ function swuProfilMaj(){
     });
     return { map: map, envoyer: envoyer };
   }
-  function envoyerReady() { if (TVX.ext && on() && uid() && tvxAutorise()) { versExt('ready', { uid: uid(), envoyer: liens().envoyer, releves: aRelever() }); cblRelire(); } }
+  function envoyerReady() { if (TVX.ext && on() && uid() && tvxAutorise()) { histoRevoir(); versExt('ready', { uid: uid(), envoyer: liens().envoyer, releves: aRelever() }); cblRelire(); lotRelire(); } }
+  /* 0.10.1 (9 novembre 2026, « il n'a importé que la session d'aujourd'hui alors qu'il y avait une session vendredi ») : un
+     historique marqué importé par un relevé qui ne remontait pas avant son jour (« Aujourd'hui ») ne l'était pas — aucun trade
+     du relevé (o:'h') d'avant. Il redevient à importer (l'extension rouvrira « Cette année », l'étape guidée revient) ; une
+     reprise du solde retirée à tort peut revenir. Une fois par compte (hde, la première journée de l'historique importé). */
+  function histoRevoir() {
+    var d = (typeof getUserData === 'function') ? getUserData() : null; if (!d || !d.accounts) return;
+    var ch = false;
+    Object.keys(d.accounts).forEach(function (n) {
+      var a = d.accounts[n], x = a.tvx; if (!x || !x.histo || x.hde) return;
+      var h = String(x.histo).slice(0, 10), min = '';
+      ['challenge', 'funded'].forEach(function (ph) { ((a[ph] || {}).tv || { trades: [] }).trades.forEach(function (t) { if (t && t.o === 'h' && t.date && (!min || t.date < min)) min = t.date; }); });
+      var x2 = Object.assign({}, x);
+      if (min && min < h) x2.hde = min;
+      else {
+        delete x2.histo; delete x2.hsr; x2.hRevu = h;
+        var r = x2.rep, phd = (a[phaseDe(n, d)] || {}).days || [];
+        if (r && r.d && !phd.some(function (dd) { return dd && dd.tvs && dd.tvs.r && String(dd.date || '').slice(0, 10) === r.d; })) delete x2.rep;
+      }
+      a.tvx = x2; ch = true;
+    });
+    if (ch) { try { Promise.resolve(saveUserData(d)).catch(function () {}); } catch (e) {} rafraichirPanneau(); }
+  }
+  /* 0.10.1 : les trades déjà livrés des dix derniers jours, redemandés une fois à l'extension (0.10.1 et plus) — Minotor en avait
+     écarté à tort (des morceaux identiques d'un même ordre) ; il ne garde que ceux qui lui manquent, par leur identifiant. */
+  var LOT_V = 2;
+  function verAu(v, min) { var a = String(v || '0').split('.').map(Number), b = min.split('.').map(Number); for (var i = 0; i < 3; i++) { if ((a[i] || 0) !== b[i]) return (a[i] || 0) > b[i]; } return true; }
+  function lotRelire() {
+    if (!verAu(TVX.ver, '0.10.1')) return;
+    var d = (typeof getUserData === 'function') ? getUserData() : null; if (!d || !d.accounts) return;
+    var depuis = new Date(Date.now() - 10 * 864e5).toISOString().slice(0, 10), ch = false;
+    Object.keys(d.accounts).forEach(function (n) {
+      var x = d.accounts[n].tvx; if (!x || x.env == null || x.id == null || x.lv === LOT_V) return;
+      versExt('relire', { cle: x.env + '|' + x.id, depuis: depuis });
+      d.accounts[n].tvx = Object.assign({}, x, { lv: LOT_V }); ch = true;
+    });
+    if (ch) { try { Promise.resolve(saveUserData(d)).catch(function () {}); } catch (e) {} }
+  }
   /* 0.9 : les comptes reliés dont l'extension ouvre elle-même le relevé (releve.js) : sans historique, ou dont l'historique a
      été lu sur la vue « Aller » sans ses frais réels (des trades v<n>-w<n> d'avant la 0.9, ou acc.tvx.hsr). */
   function aRelever() {
@@ -154173,6 +154210,7 @@ function swuProfilMaj(){
     if (!d || d.source !== 'minotor-tvx-ext') return;
     // Un membre connecté qui n'a pas la synchro : on cesse d'écouter, et rien de ce que dit l'extension n'est gardé.
     if (horsSynchro()) { tvxArreter(); return; }
+    if (d.ver) TVX.ver = String(d.ver);
     // Avant la connexion (on ne sait pas encore qui c'est), on retient seulement que l'extension est là et les comptes
     // qu'elle a vus (elle ne les redit plus ensuite) ; tvxDemarrer s'en sert pour Hichem, les efface pour les autres.
     var connu = !!uid();
@@ -154283,7 +154321,10 @@ function swuProfilMaj(){
     if (!C) return;                                    // pas de carnet : les trades attendent dans l'extension
     var tz = (typeof sgFuseau === 'function') ? sgFuseau() : 'Europe/Paris';
     var deja = {}; C.tv.trades.forEach(function (t) { deja[t.id] = t; });
-    var sign = {}; C.tv.trades.forEach(function (t) { sign[tvxSign(t)] = t; });
+    // 0.10.1 (bug du 9 novembre 2026 : 56 trades au lieu des 62 de Tradovate) : la signature ne reconnaît qu'un trade venu
+    // sans l'identifiant de Tradovate (la vue « Aller », un CSV repassé par Excel), une fois chacun ; deux morceaux identiques
+    // d'un même ordre (mêmes secondes, mêmes prix, même quantité) restent deux trades.
+    var sign = parSignature(C.tv.trades, function (t) { return !idTv(t.id); });
     var neuf = [], conf = 0;
     (lot.rows || []).forEach(function (r) {
       var t = tvDepuisExt(r, tz);
@@ -154291,9 +154332,9 @@ function swuProfilMaj(){
       if (x.depuis && t.date < x.depuis) return;
       // Même id qu'un trade déjà là (CSV ou extension), ou même trade importé autrement (CSV repassé par Excel) :
       // on ne le double pas ; s'il venait d'un relevé déposé et que Tradovate le redit à l'identique, il devient vérifié.
-      var ex = deja[t.id] || sign[tvxSign(t)];
+      var ex = deja[t.id] || prendreSign(sign, t);
       if (ex) { if (tvxConfirmer(ex, t, 'x')) conf++; return; }
-      deja[t.id] = t; sign[tvxSign(t)] = t; neuf.push(t);
+      deja[t.id] = t; neuf.push(t);
     });
     if (!neuf.length && conf) { try { await saveUserData(d); } catch (e) {} redessiner(nom); }
     if (neuf.length) {
@@ -154314,6 +154355,11 @@ function swuProfilMaj(){
     if (lot.rp && lot.rp.length) { acc.tvx = Object.assign({}, acc.tvx, { rp: dernierRp(lot.rp) }); try { await saveUserData(d); } catch (e) {} }
     versExt('ack', { lotId: lot.id, ids: (lot.rows || []).map(function (r) { return String(r.id); }) });
   }
+  // Un identifiant de Tradovate : « achat-vente », deux nombres (la vue « Aller » donne v<n>-w<n>, un CSV repassé par Excel autre chose).
+  function idTv(id) { return /^\d+-\d+$/.test(String(id == null ? '' : id)); }
+  // Les trades par signature, en listes : deux trades identiques restent deux, chacun ne sert qu'une fois (prendreSign).
+  function parSignature(L, garder) { var m = {}; L.forEach(function (t) { if (garder && !garder(t)) return; var k = tvxSign(t); (m[k] = m[k] || []).push(t); }); return m; }
+  function prendreSign(m, t) { var l = m[tvxSign(t)]; return l && l.length ? l.shift() : null; }
   function tvxSign(t) { return t.date + '|' + t.t0 + '|' + t.t1 + '|' + t.sens + '|' + (t.sym || '') + '|' + t.qty + '|' + t.ent + '|' + t.sor; }
   /* Un trade déjà au carnet, venu d'un relevé déposé, que Tradovate redit à l'identique (mêmes heures, sens, contrat,
      quantité, prix et brut) : il prend la provenance de la synchro — sa séance peut devenir « vérifiée »
@@ -154356,53 +154402,71 @@ function swuProfilMaj(){
     var acc = d.accounts[nom], x = acc.tvx || {};
     var C = (typeof tvCtxDe === 'function') ? tvCtxDe(nom, phaseDe(nom, d)) : null;
     if (!C) return;                                     // pas de carnet : on réessaiera au prochain tirage
-    var deja = {}; C.tv.trades.forEach(function (t) { deja[t.id] = t; });
-    var sign = {}; C.tv.trades.forEach(function (t) { sign[tvxSign(t)] = t; });
-    // 0.8 : le relevé lu sur la vue « Aller » (h.vue) n'a pas les identifiants des exécutions ; il ne remplit que les journées
-    // où le compte n'a encore aucun trade (le direct, un CSV, le relevé téléchargé gardent les leurs), et deux lignes
-    // identiques (un ordre scindé) y restent deux trades.
-    var avecTrades = {}; if (h.vue) C.tv.trades.forEach(function (t) { avecTrades[t.date] = 1; });
-    var neuf = [], conf = 0;
-    trades.forEach(function (t) {
-      if (x.depuis && t.date < x.depuis) return;        // un plancher éventuel (après un reset) reste respecté
-      if (h.vue) { if (!avecTrades[t.date]) { t.o = 'h'; neuf.push(t); } return; }
-      // Le relevé vient de Tradovate lui-même (la réponse que l'extension a captée, pas un fichier retouché) :
-      // ses trades sont marqués o:'h' ; un trade déjà là (même paire d'exécutions, ou importé autrement) n'est pas
-      // doublé, mais devient vérifié s'il est identique.
-      t.o = 'h';
-      var ex = deja[t.id] || sign[tvxSign(t)];
-      if (ex) { if (tvxConfirmer(ex, t, 'h')) conf++; return; }
-      deja[t.id] = t; sign[tvxSign(t)] = t; neuf.push(t);
+    var auj = todayISOsafe();
+    // 0.10.1 : le relevé fait foi pour les journées qu'il couvre (9 novembre 2026, « c'est faux ce qu'il dit » : 56 trades et
+    // +$872 dans Minotor, 62 trades et $661.58 chez Tradovate). Journée par journée, chaque trade du relevé retrouve le sien au
+    // carnet — son identifiant de Tradovate, sinon sa signature, une fois chacun (deux morceaux identiques d'un ordre restent
+    // deux) — ; ceux qui manquent s'ajoutent ; un trade venu de Tradovate (le direct, un relevé) que le relevé n'a pas, entré
+    // entre son premier et son dernier trade, s'en va (le relevé est la vérité de Tradovate). Ses trades sont marqués o:'h'.
+    var garde = trades.filter(function (t) { return !(x.depuis && t.date < x.depuis); });
+    garde.forEach(function (t) { t.o = 'h'; });
+    var parJour = {}; garde.forEach(function (t) { (parJour[t.date] = parJour[t.date] || []).push(t); });
+    var J = Object.keys(parJour).sort();
+    var neuf = [], conf = 0, partis = [];
+    var tous = {}; C.tv.trades.forEach(function (t) { if (idTv(t.id)) tous[t.id] = t; });   // un identifiant de Tradovate n'entre jamais deux fois
+    J.forEach(function (j) {
+      var R = parJour[j], E = C.tv.trades.filter(function (t) { return t.date === j; });
+      var parId = {}; E.forEach(function (t) { if (idTv(t.id)) parId[t.id] = t; });
+      var sg = parSignature(E), pris = [];
+      var ote = function (t) { var l = sg[tvxSign(t)]; if (l) { var k = l.indexOf(t); if (k >= 0) l.splice(k, 1); } };
+      R.forEach(function (t) {
+        var ex = idTv(t.id) && parId[t.id] && pris.indexOf(parId[t.id]) < 0 ? parId[t.id] : null;
+        if (ex) ote(ex); else ex = prendreSign(sg, t);
+        if (ex) { pris.push(ex); if (tvxConfirmer(ex, t, 'h')) conf++; }
+        else if (!(idTv(t.id) && tous[t.id])) neuf.push(t);
+      });
+      // la fenêtre du relevé ce jour-là (son premier et son dernier trade) : rien n'est retiré hors d'elle (un relevé pris en
+      // cours de séance, une plage horaire)
+      var deb = R.reduce(function (m, t) { return !m || String(t.t0) < m ? String(t.t0) : m; }, '');
+      var fin = R.reduce(function (m, t) { return String(t.t0) > m ? String(t.t0) : m; }, '');
+      E.forEach(function (t) { if (pris.indexOf(t) < 0 && (t.o === 'x' || t.o === 'h') && String(t.t0) >= deb && String(t.t0) <= fin) partis.push(t); });
     });
+    if (partis.length) C.tv.trades = C.tv.trades.filter(function (t) { return partis.indexOf(t) < 0; });
     if (neuf.length) {
       C.tv.trades = (typeof tvTrier === 'function') ? tvTrier(C.tv.trades.concat(neuf)) : C.tv.trades.concat(neuf);
       var MAX = (typeof TV_MAX === 'number') ? TV_MAX : 3000;
       if (C.tv.trades.length > MAX) C.tv.trades = C.tv.trades.slice(-MAX);
     }
+    // L'historique n'est « importé » que si le relevé remonte avant aujourd'hui (ou couvre toute la vie du compte) : un relevé
+    // « Aujourd'hui » ne l'est pas (même jour : il avait marqué l'historique importé, et vendredi n'est jamais venu).
+    var cree = String(acc.createdAt || '').slice(0, 10);
+    var plein = !!(J.length && (J[0] < auj || (cree && J[0] <= cree)));
     // 0.9 : les vrais frais du relevé (demande de l'utilisateur, 8 novembre 2026 : « le total n'est pas bon, ça doit être un
     // souci de frais, il faut récupérer le montant ici » — la ligne « Trade Fees & Comm. » du bloc ALL TRADES). Le barème du
     // comparateur laisse la place à ce que Tradovate a vraiment facturé, journée par journée (fraisJour, au prorata des
     // contrats), là où le carnet a tous les trades de la journée du relevé.
-    var FJ = h.vue && h.res ? fraisReleve(h.res, trades, C.tv.trades) : null, aFrais = false;
+    var FJ = h.vue && h.res ? fraisReleve(h.res, garde, C.tv.trades) : null, aFrais = false;
     if (FJ) Object.keys(FJ).forEach(function (iso) { if (C.tv.fraisJour[iso] !== FJ[iso]) { C.tv.fraisJour[iso] = FJ[iso]; aFrais = true; } });
-    if (!neuf.length && !aFrais) {
+    if (!neuf.length && !partis.length && !aFrais) {
       // Tout était déjà au carnet (un relevé déposé avant la liaison) : l'historique est là, et ce que Tradovate redit
       // à l'identique devient vérifié.
-      var marquer = x.id != null && (!x.histo || (FJ && !x.hfr));
-      if (marquer) acc.tvx = Object.assign({}, x, { histo: x.histo || todayISOsafe() }, FJ ? { hfr: 1 } : {});
+      var marquer = x.id != null && plein && (!x.histo || (FJ && !x.hfr));
+      if (marquer) acc.tvx = Object.assign({}, x, { histo: x.histo || auj, hde: x.hde || J[0] }, FJ ? { hfr: 1 } : {});
       if (conf || marquer) { try { await saveUserData(d); } catch (e) {} }
       if (conf) { toastVerifies(nom, conf); redessiner(nom); }
       rafraichirPanneau();
     } else {
       if (x.id != null) {
-        var x2 = Object.assign({}, x, { vu: Date.now(), histo: todayISOsafe() });
-        if (FJ) { x2.hfr = 1; delete x2.hsr; } else if (h.vue && !x2.hfr) x2.hsr = 1;   // lu sans ses frais réels : à relire
+        var x2 = Object.assign({}, x, { vu: Date.now() });
+        if (plein) { x2.histo = auj; x2.hde = J[0]; if (FJ) { x2.hfr = 1; delete x2.hsr; } else if (h.vue && !x2.hfr) x2.hsr = 1; }   // lu sans ses frais réels : à relire
+        else if (FJ) { x2.hfr = 1; delete x2.hsr; }
         acc.tvx = x2;
       }
-      // Le relevé est là : une reprise du solde qui n'a pas reçu de trades (une journée regroupée) s'en va.
-      if (neuf.length) retirerReprises(C);
+      // Le relevé est là : une reprise du solde qui n'a pas reçu de trades (une journée regroupée) s'en va — seulement quand le
+      // relevé remonte jusqu'à elle (un relevé « Aujourd'hui » la laisse : elle tient lieu des jours d'avant).
+      if ((neuf.length || partis.length) && plein) retirerReprises(C, J[0]);
       try { await tvAppliquer(true, C); } catch (e) { try { await saveUserData(d); } catch (_) {} }
-      if (neuf.length) toastHisto(nom, neuf.length);
+      if (neuf.length || partis.length) toastHisto(nom, neuf.length, partis.length);
       else toast('Frais réels de Tradovate appliqués · ' + esc((typeof nomDe === 'function') ? nomDe(nom) : nom), 'Tes séances passées comptent maintenant ce que Tradovate t’a vraiment facturé.');
       redessiner(nom);
       rafraichirPanneau();                              // le panneau de Mon profil passe à « ✓ historique importé »
@@ -154428,10 +154492,11 @@ function swuProfilMaj(){
   window.tvxFraisReleve = fraisReleve;
   // Les reprises du solde restées sans trades (tvAppliquer retire la marque d'une journée qui a reçu les siens) : retirées ;
   // une reprise où le trader a écrit (notes, note, vocal, vidéo) reste, à 0 $.
-  function retirerReprises(C) {
+  function retirerReprises(C, de) {
     var avant = C.pd.days.slice(), garde = [];
     C.pd.days.forEach(function (dd) {
       if (!(dd && dd.tvs && dd.tvs.r)) { garde.push(dd); return; }
+      if (de && String(dd.date || '').slice(0, 10) < de) { garde.push(dd); return; }   // le relevé ne remonte pas jusqu'à elle
       if (String(dd.notes || '').trim() || dd.score || (dd.vocaux && dd.vocaux.length) || dd.video) { delete dd.tvs; dd.pl = 0; dd.status = 'zero'; dd.validated = false; garde.push(dd); }
     });
     if (garde.length === C.pd.days.length && garde.every(function (dd, i) { return dd === avant[i]; })) return false;
@@ -154715,8 +154780,9 @@ function swuProfilMaj(){
     toast(n + ' séance' + (n > 1 ? 's' : '') + ' reprise' + (n > 1 ? 's' : '') + ' de ton historique Tradovate · ' + esc(nm),
       'Le P&L de chaque jour, frais compris. Pour le détail de chaque trade, ouvre ton relevé Performance dans Tradovate.');
   }
-  function toastHisto(nom, n) {
+  function toastHisto(nom, n, r) {
     var nm = (typeof nomDe === 'function') ? nomDe(nom) : nom;
+    if (r) { toast('Séances alignées sur ton relevé Tradovate · ' + esc(nm), (n ? n + ' trade' + (n > 1 ? 's' : '') + ' ajouté' + (n > 1 ? 's' : '') + ', ' : '') + r + ' remplacé' + (r > 1 ? 's' : '') + ' : chaque journée du relevé est maintenant celle de Tradovate.'); return; }
     toast(n + ' trade' + (n > 1 ? 's' : '') + ' d’historique importé' + (n > 1 ? 's' : '') + ' · ' + esc(nm), '');
   }
   function toastVerifies(nom, n) {

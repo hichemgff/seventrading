@@ -278,6 +278,19 @@ chrome.runtime.onMessage.addListener(function (msg, sender, repondre) {
       return;
     }
     if (msg.k === 'ack') { accuser(msg.lotId, msg.ids); repondre({ ok: 1 }); return; }
+    // 0.10.1 : Minotor redemande les trades déjà livrés d'un compte relié depuis une date (il en avait écarté à tort : des
+    // morceaux identiques d'un même ordre). Leurs accusés s'effacent ; ils repartent au prochain tirage, Minotor ne garde
+    // que ceux qui lui manquent (par leur identifiant).
+    if (msg.k === 'relire') {
+      var cr = String(msg.cle || ''), dep = /^\d{4}-\d{2}-\d{2}$/.test(String(msg.depuis || '')) ? String(msg.depuis) : '', nr = 0;
+      if (S.envoyer.indexOf(cr) >= 0 && S.envoye[cr]) {
+        var fr = S.file[cr] || {};
+        Object.keys(S.envoye[cr]).forEach(function (id) { var r = fr[id]; if (r && (!dep || String(r.td || '') >= dep)) { delete S.envoye[cr][id]; nr++; } });
+        if (nr) { S.maj = Date.now(); sauver(); }
+      }
+      repondre({ ok: 1, n: nr });
+      return;
+    }
     if (msg.k === 'histoAck') { accuserHisto(msg.cle, msg.emp); repondre({ ok: 1 }); return; }
     if (msg.k === 'cblAck') { accuserCbl(msg.cle, msg.emp); repondre({ ok: 1 }); return; }
     if (msg.k === 'etat') {

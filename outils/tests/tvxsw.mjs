@@ -310,6 +310,24 @@ async function run() {
     t('ready le livre aussi', !!(await sw({ k: 'ready', uid: 'u1', envoyer: [] })).flux);
   }
 
+  // 0.10.1 : relire — les trades déjà livrés d'un compte relié, depuis une date, repartent (leurs accusés s'effacent) ; un compte
+  // non relié ou une date plus récente que les trades : rien.
+  {
+    await sw({ k: 'ready', uid: 'u1', envoyer: ['demo|88'] });
+    const L0 = (await sw({ k: 'pull' })).lots || [];
+    if (L0.length) await sw({ k: 'ack', lotId: L0[0].id, ids: L0[0].rows.map(r => String(r.id)) });
+    const avant = ((await sw({ k: 'pull' })).lots || []).length;
+    const n0 = Object.keys(local.envoye['demo|88'] || {}).length;
+    const r1 = await sw({ k: 'relire', cle: 'demo|77', depuis: '2000-01-01' });
+    t('relire un compte non relié : rien', r1.n === 0);
+    const r2 = await sw({ k: 'relire', cle: 'demo|88', depuis: '2999-01-01' });
+    t('relire depuis une date à venir : rien', r2.n === 0);
+    const r3 = await sw({ k: 'relire', cle: 'demo|88', depuis: '2000-01-01' });
+    const apres = (await sw({ k: 'pull' })).lots || [];
+    const dansFile = Object.keys(local.file['demo|88'] || {}).length;
+    t('relire : les trades déjà livrés encore gardés repartent (' + r3.n + ' sur ' + dansFile + ' gardés, ' + avant + ' lot avant)', avant === 0 && r3.n === dansFile && r3.n > 0 && apres.length === 1 && apres[0].rows.length === r3.n);
+  }
+
   console.log((ko ? '\n✗' : '\n✓') + ' sw.js : ' + ok + ' passent, ' + ko + ' échouent');
   process.exit(ko ? 1 : 0);
 }
