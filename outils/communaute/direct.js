@@ -199,7 +199,7 @@ function cmlReglagesHTML(v){
       +cmSwitch('sp-direct-net',!!net,'Montrer mon net','Sinon, tes abonnés voient tes entrées et tes sorties en points, jamais le montant.')
     +'</div>'
     +cmlKoHTML()
-    +(cmlSyncLiee()?'':'<p class="cm-e-live-n">Le direct suit la synchro Tradovate : relie un compte dans Mon profil → Préférences, tes trades arriveront d’eux-mêmes.</p>')
+    +(cmlSyncLiee()?'':'<p class="cm-e-live-n">Le direct suit la synchro Tradovate : relie un compte dans Mes comptes → Synchro Tradovate, tes trades arriveront d’eux-mêmes.</p>')
   +'</div>';
 }
 function cmlKoHTML(){return CML.ko?'<p class="cm-e-live-ko" role="status">'+(typeof cmI==='function'?cmI('cadenas'):'')+'<span>Le direct n’est pas encore ouvert : la règle Firestore « direct » doit être publiée. Tant qu’elle ne l’est pas, rien ne part.</span></p>':''}

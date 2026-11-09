@@ -287,9 +287,9 @@ ok(!!((d0.file || {})['demo|88'] || {})['101-103'], '… et le trade du jour, d�
 ok(!JSON.stringify(d0.file || {}).includes('"1-2"'), 'la socket du marché (md) n’est jamais lue');
 ok((await carnet()).length === 0, 'rien n’entre dans Minotor tant que le compte n’est pas relié');
 
-// ── La liaison, depuis Mon profil, par la liste de choix maison ──
+// ── La liaison, depuis Mes comptes (la plaque « Synchro Tradovate » de la phase ; Mon profil jusqu'au 9 novembre 2026), par la liste de choix maison ──
 ok(!!(await attendre(() => m.evaluate(() => !!TVX.vus['demo|88']), 4000)), 'Minotor voit le compte Tradovate (comptes, par le stockage de l’extension)');
-await m.evaluate(() => openSettings()); await pause(600);
+await m.evaluate(() => openPhase('challenge')); await pause(600);
 await m.evaluate(() => { const e = document.getElementById('tvx-pref'); if (e) e.scrollIntoView({ block: 'center' }); }); await pause(300);
 const pan = await m.evaluate(() => { const e = document.getElementById('tvx-pref'); return e ? e.textContent : ''; });
 ok(/Extension active|Extension présente|synchro active/.test(pan) && /APEX-123456-07/.test(pan), 'le panneau « Synchro Tradovate » propose le compte à relier');
@@ -336,7 +336,7 @@ ok(marque === 'neuf', 'le worker a vraiment été arrêté puis relancé (sa mé
 ok(c && c.find(x => x.startsWith(T2.id)) === T2.id + ':L:60:' + paris('14:20:00'), 'après l’arrêt du worker, le trade suivant arrive quand même : ' + JSON.stringify(c && c.find(x => x.startsWith(T2.id))));
 
 // ── La synchro en pause sur cet appareil : le trade attend, puis entre à la reprise ──
-await m.evaluate(() => { openSettings(); }); await pause(500);
+await m.evaluate(() => { openPhase('challenge'); }); await pause(500);
 await m.evaluate(() => tvxActiver(document.querySelector('#tvx-pref .pf-sw'))); await pause(400);
 const T3 = trade(3, '15:00:00', '15:01:00', 21050, 21045, 1, false, 113);   // long perdant : −$10
 await tv.evaluate(s => window.__recevoir(0, s), T3.a); await tv.evaluate(s => window.__recevoir(0, s), T3.b);
@@ -413,6 +413,9 @@ await tv.evaluate(s => window.__recevoir(0, s), 'a' + JSON.stringify([props('ord
   props('position', { id: 300, accountId: 88, contractId: 200, tradeDate: td, netPos: 0, netPrice: null, prevPos: 0 }, 'Updated')]));
 ok(!!(await attendre(() => m.evaluate(() => !document.getElementById('mt-hor')), 5000)), 'à plat : l’horloge s’en va');
 await m.evaluate(() => mtFermer()); await pause(400);
+// Sans paire de Tradovate, Minotor apparie l'achat et la vente lui-même 8 s après la sortie (le secours de la 0.10) : on attend ce
+// trade ici — arrivé plus tard, pendant le relevé de la 0.8, il faisait échouer « rouvrir la même vue ne double rien ».
+ok(!!(await attendre(async () => (await carnet()).some(x => x.startsWith('9601-9602')), 15000)), '… et le trade de la position (9601-9602) arrive, apparié par Minotor');
 
 // ── 0.5 : le solde d'un compte financé qui baisse sans trade (le payout détecté) ──
 const F = await m.evaluate(() => { const A = getUserData().accounts; const k = Object.keys(A).find(k => A[k].phase === 'funded' && A[k].state === 'active' && !(A[k].funded.retraits || []).length); return { k, lib: nomDe(k) }; });
@@ -439,7 +442,7 @@ ok((await carnet()).length === avant28 + 3, '… et rien d’autre n’entre (' 
 ok(!(await tv.evaluate(() => window.__xss)), '… le script de la page du relevé n’a pas été exécuté');
 await tv.evaluate(a => window.__rapport(a.url, JSON.stringify({ name: 'Performance', params: [{ name: 'account', value: 'APEX-123456-07' }], representationType: 'html', timezone: 0 })), { url: REPORT });
 await pause(1500);
-ok((await carnet()).length === avant28 + 3, 'rouvrir la même vue ne double rien');
+{ const cR = await carnet(); ok(cR.length === avant28 + 3, 'rouvrir la même vue ne double rien (' + (cR.length - avant28) + ' trades de plus : ' + JSON.stringify(cR.slice(-5)) + ')'); }
 // L'onglet Tradovate rechargé : toujours rien vers Tradovate.
 await tv.reload(); await tv.evaluate(() => window.__ouvrir());
 await tv.evaluate(s => window.__recevoir(0, s), SNAP);
@@ -523,9 +526,9 @@ ok((await tv.evaluate(() => window.__ouvertures)) === 1, 'l’historique est là
   c = await attendre(async () => { const l = await carnet(); return l.some(x => x.startsWith('1301-1302')) ? l : null; }, 25000, 200);
   ok(c && c.find(x => x.startsWith('1301-1302')) === '1301-1302:L:20:' + hP(e0), 'sans paire de Tradovate, l’instantané en morceaux et le contrat lu seul : le trade arrive quand même (long MES, +$20) : ' + JSON.stringify(c && c.find(x => x.startsWith('1301-1302'))));
   ok(c && Date.now() - tA < 15000, '… en ' + ((Date.now() - tA) / 1000).toFixed(1) + ' s (le temps laissé à la vraie paire)');
-  await m.evaluate(() => { try { openSettings(); } catch (e) {} }); await pause(700);
+  await m.evaluate(() => { try { openPhase('challenge'); } catch (e) {} }); await pause(700);
   const fl = await attendre(() => m.evaluate(() => { const e = document.querySelector('#tvx-pref .tvx-flux'); return e ? e.textContent : ''; }), 4000);
-  ok(/a lu \d+ exécutions → \d+ trades/.test(fl || '') && /apparié/.test(fl || ''), 'Mon profil dit ce que l’onglet Tradovate a lu aujourd’hui : « ' + fl + ' »');
+  ok(/a lu \d+ exécutions → \d+ trades/.test(fl || '') && /apparié/.test(fl || ''), 'Mes comptes dit ce que l’onglet Tradovate a lu aujourd’hui : « ' + fl + ' »');
   await m.screenshot({ path: S + 'shots/tvxe2e_flux_' + W + '.png' });
   await m.evaluate(() => { try { closeSettings(); } catch (e) {} });
 }
@@ -608,9 +611,9 @@ ok((await tv.evaluate(() => window.__ouvertures)) === 1, 'l’historique est là
     [...document.querySelectorAll('#dd-l li')].find(li => li.textContent === 'Cette année').click(); await new Promise(r => setTimeout(r, 200)); document.getElementById('aller').click(); });
   const ven = await attendre(() => m.evaluate(k => { const a = getUserData().accounts[k]; const T = (a.funded.tv.trades || []).filter(t => t.date === '2026-11-06'); return T.length === 2 ? { n: T.length, o: T.every(t => t.o === 'h'), hder: a.tvx.hder } : null; }, KF), 15000);
   ok(ven && ven.o && ven.hder && ven.hder.de === '2026-11-06', 'le relevé lu à l’écran dans son cadre : les trades du vendredi arrivent dans Minotor (' + JSON.stringify(ven) + ')');
-  await m.evaluate(() => { try { openSettings(); } catch (e) {} }); await pause(800);
+  await m.evaluate(() => { try { openPhase('challenge'); } catch (e) {} }); await pause(800);
   const pr = await m.evaluate(() => { const e = document.getElementById('tvx-pref'); return e ? e.textContent.replace(/\s+/g, ' ') : ''; });
-  ok(/Dernier relevé vu par l’extension à \d\d:\d\d : rpt-demo\.tradovateapi\.com · lu à l’écran · compte PA-APEX-123456-02 · 2 trades lus/.test(pr), 'Mon profil dit ce que l’extension a vu : « ' + (pr.match(/Dernier relevé vu[^.]*\./) || [''])[0] + ' »');
+  ok(/Dernier relevé vu par l’extension à \d\d:\d\d : rpt-demo\.tradovateapi\.com · lu à l’écran · compte PA-APEX-123456-02 · 2 trades lus/.test(pr), 'Mes comptes dit ce que l’extension a vu : « ' + (pr.match(/Dernier relevé vu[^.]*\./) || [''])[0] + ' »');
   await m.evaluate(() => { try { closeSettings(); } catch (e) {} });
   await tv.click('#cadre-x'); await pause(300);
   // l'ouverture automatique, de bout en bout : le menu, Rapports, puis « Cette année » et Aller dans le cadre, la fenêtre refermée
@@ -716,9 +719,9 @@ ok((await tv.evaluate(() => window.__ouvertures)) === 1, 'l’historique est là
   const vu5 = au5 && au5.menus && au5.menus.vus.find(x => x.m === '⋮');
   ok(au5 && au5.etat === 'bouton' && vu5 && vu5.l.join(',') === 'Réglages,Aide,Thème' && ui5.deco === 0 && !ui5.plusOuvert,
     'aucun menu ne porte Rapports : « bouton », avec les menus ouverts et ce qu’ils montraient (' + JSON.stringify({ au5, ui5 }) + ')');
-  await m.evaluate(() => { try { openSettings(); } catch (e) {} });
+  await m.evaluate(() => { try { openPhase('funded'); } catch (e) {} });
   const pr5 = await attendre(() => m.evaluate(() => { const e = document.getElementById('tvx-pref'); const t = e ? e.textContent.replace(/\s+/g, ' ') : ''; return /Menus ouverts/.test(t) ? t : null; }), 8000);
-  ok(pr5 && /Menus ouverts : « ⋮ » \(Réglages, Aide, Thème\)/.test(pr5), 'Mon profil dit les menus que l’extension a ouverts : « ' + ((pr5 || '').match(/L’extension ne trouve pas[^.]*\.[^.]*\./) || [''])[0] + ' »');
+  ok(pr5 && /Menus ouverts : « ⋮ » \(Réglages, Aide, Thème\)/.test(pr5), 'Mes comptes dit les menus que l’extension a ouverts : « ' + ((pr5 || '').match(/L’extension ne trouve pas[^.]*\.[^.]*\./) || [''])[0] + ' »');
   await m.screenshot({ path: S + 'shots/tvxe2e_menus_' + W + '.png' });
   await m.evaluate(() => { try { closeSettings(); } catch (e) {} });
   await tv.evaluate(() => { const b = document.getElementById('barre2'); if (b) b.remove(); });

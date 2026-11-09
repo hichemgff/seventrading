@@ -8,6 +8,7 @@ paths:
   - "outils/tests/tvxsw.mjs"
   - "outils/tests/tvsync.mjs"
   - "outils/tests/tvxe2e.mjs"
+  - "outils/tests/tvcomptes.mjs"
   - "outils/tests/seancev.mjs"
   - "outils/tests/tvnouveau.mjs"
   - "outils/tests/tvpayout.mjs"
@@ -17,7 +18,7 @@ paths:
 ---
 # La synchro Tradovate et ce qu'elle nourrit (partie 3 sur 3)
 
-Suite des parties 1 et 2 (mêmes chemins). La partie 2 décrit la 0.10 et la 0.10.1 ; ici, de la 0.10.2 à la 0.10.6, et la correction du 9 novembre au soir (Minotor seul).
+Suite des parties 1 et 2 (mêmes chemins). La partie 2 décrit la 0.10 et la 0.10.1 ; ici, de la 0.10.2 à la 0.10.6, la correction du 9 novembre au soir (Minotor seul) et la synchro dans Mes comptes.
 
 ### Les relevés relus, gardés à plusieurs, et le tarif réel des frais (0.10.2, 9 novembre 2026)
 
@@ -208,4 +209,53 @@ $663.00 dans le tableau des comptes de Tradovate.
   trade de plus sans P&L : son tarif ajouté aux frais exacts), `tvxe2e.mjs` (85, seul : sous la charge de cinq tests en parallèle,
   « seule : le menu, Rapports… » a dit « fenetre » — l'ouverture a passé ses 8 s), `sallelive.mjs`, `seancev.mjs` (l'échec connu du
   profil de SniperNQ).
+
+### La synchro dans Mes comptes, plus dans Mon profil (`comptes-sync.js` + `.css`, préfixe `tsc`, 9 novembre 2026)
+
+Demande de l'utilisateur, mot pour mot : « Il faut ajouter dans les comptes, quand on ajoute un compte, le fait de pouvoir synchroniser
+automatiquement les comptes et faire l'explication de comment ça fonctionne ainsi que le lien de l'extension ; ensuite il faut que
+quand un compte est détecté mettre une pastille pour indiquer à la personne qu'un compte est détecté, je parle à côté de challenges,
+financés, live, démo, et également envoyer une notification ; ensuite il faut déplacer également les infos qu'on retrouve dans Mon
+profil concernant la synchronisation dans comptes (challenge, financé, live et démo) : ça doit être visible dans la partie Mes Comptes,
+pas dans la partie Mon profil. » Injecté après `payout.js` (styles après `nouveau.css`). Réservé comme toute la synchro (`tvxAutorise`).
+- **Mon profil n'a plus la synchro** : `tvSyncProfilHTML(opts)` ne dessine plus rien sans `opts.phase` (l'appel de `profilRendre` rend
+  `''`). Les mentions « Mon profil → Synchro Tradovate » / « Mon profil → Préférences » (la bulle d'un compte vu, `direct.js`) disent
+  « Mes comptes → Synchro Tradovate ». **Les notes plus haut qui disent « Mon profil » pour le panneau (`fluxLigne`, `relDiagLigne`,
+  `autoLigne`, `releveLigne`, `exactesLigne`, `fraisLigne`, `soldeLigne`, l'étape guidée) parlent maintenant de la plaque de Mes comptes.**
+- **La plaque « Synchro Tradovate »** (`#tsc`, `tscRendre`, entre la barre `#acc-bar` et la grille des cartes ; `renderAccounts` et
+  `applyPhase` enveloppés) : un en-tête-bouton (la tuile du symbole de la synchro, « Synchro Tradovate », l'état — le point vert d'une
+  synchro active, orange de ce qui attend, gris sans extension — et « 2 comptes reliés · 1 détecté à relier », la pastille, le chevron ;
+  `aria-expanded`) ; dedans, **le panneau de `sync.js` filtré sur la phase vue** (`tvSyncProfilHTML({phase})`, `phaseVue()` : `challenge`,
+  `funded`, `live`, `demo`) — ses comptes reliés (`phaseMesComptes` : démo, sinon live = financé `estLive`, sinon la phase du compte) et
+  les comptes détectés qui lui reviennent (`phaseDetecte` : la phase devinée par `tvnDevine`, challenge par défaut ; jamais démo) —, puis
+  **« Comment ça marche ? »** (`tscAideHTML` : les trois étapes, **« Télécharger l'extension · version 0.10.6 »** en capsule teintée d'or,
+  l'installation — décompresser, `chrome://extensions`, le mode développeur, « Charger l'extension non empaquetée », le dossier
+  `tradovate-minotor`, une mise à jour —, la promesse : lecture seule, jamais le mot de passe ni le jeton). **Dépliée** par défaut et
+  d'office quand un compte est détecté ou que l'extension manque ; repliée si le trader l'a repliée (`localStorage` `jd-tsc-ouv`).
+  `sync.js` → `rafraichirPanneau` → `window.tscMaj` (**un seul redessin par rafale, 250 ms** ; rien n'est réécrit si le HTML est le même :
+  sans cela, la plaque redessinée à chaque message de l'extension faisait passer le direct de 1,8 s à 4,1 s dans `tvxe2e`).
+- **Les pastilles** (`tscPastilles`, `.tsc-pt`, le rouge des badges comme la cloche) sur **Challenges, Financés, Live et Démo** — la
+  bascule de Mes comptes (`#btn-c`, `#btn-f`, `#btn-l`, `#btn-d`) et le menu (`.nav-item[data-phase]`) : le nombre de comptes détectés
+  dans Tradovate, ni reliés ni ignorés, rangés dans leur phase devinée (`window.tvxDetectes()` de `sync.js` : `{cle, nom, env, taille,
+  phase, c}`, vide synchro en pause) ; « 1 compte Tradovate détecté : à relier dans Challenges » pour un lecteur d'écran et en bulle.
+  **La notification** « Nouveau compte Tradovate » existait déjà (`tvnProposer` de `nouveau.js`, une par compte).
+- **« Nouveau compte »** (`renderWiz` enveloppé → `tscWizMaj`, `#wiz-tvx` à la première étape, sous le type ; ni pour « Passer en réel »
+  ni pour « Dupliquer ») : « Synchronisation automatique » — l'état de l'extension, les comptes détectés (firme et taille devinées, leur
+  phase, le serveur) et **« Créer et relier »** (ferme l'assistant, ouvre la feuille de `nouveau.js`, `tscWizCreer`), **« Ou relier le
+  compte que tu crées ici à : »** (les choix `lk-wiz` des comptes linkés : « Ne pas le relier » ou un compte détecté, `wizState.tvxCle` ;
+  un seul compte à la fois — plusieurs : « relie-les ensuite dans Mes comptes ») ; `createAccountFromWizard` enveloppé : le compte créé
+  est relié (`tvxLierCle`) et la bulle « Compte relié à Tradovate » le dit ; puis « Comment ça marche ? » et le lien.
+- **Le lien de l'extension** : `telechargements/minotor-tradovate.zip`, **servi par Vercel** (le dossier source `extension/` reste dans
+  `.vercelignore`), construit par **`python3 -I outils/tradovate/empaqueter.py`** (le dossier `tradovate-minotor`, dates fixes ; il
+  s'arrête si `TSC_EXT.ver` de `comptes-sync.js` n'est pas la version du manifest). **À chaque nouvelle version de l'extension** : la
+  version dans `manifest.json`, `minotor.js` et `TSC_EXT`, puis le script. `vercel.json` sert le fichier (`handle: filesystem`).
+- Tests : **`tvcomptes.mjs`** (1440 900, 390 844), et les tests qui lisaient le panneau dans Mon profil le lisent dans Mes comptes :
+  `tvsync.mjs` (`__synchro(motif)` : la phase du compte relié dont le nom Tradovate répond au motif), `tvxe2e.mjs` (`openPhase` ; et il
+  attend le trade de la position, apparié par le secours 8 s après la sortie, avant le relevé de la 0.8 — arrivé pendant « rouvrir la
+  même vue ne double rien », il faisait échouer ce contrôle de temps en temps), `tvnouveau.mjs`, `admintout.mjs`.
+
+#### À valider avec l'utilisateur
+- La plaque entre la barre et les cartes, dépliée par défaut ; les pastilles au rouge des badges ; la phase devinée d'un compte détecté
+  (un compte dont le nom ne dit rien va dans Challenges) ; le zip servi par Vercel (n'importe qui peut le télécharger : la synchro, elle,
+  reste réservée).
 

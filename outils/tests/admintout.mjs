@@ -100,10 +100,10 @@ for(const [i,email] of ADMINS.entries()){
         dc:Object.keys(MDD_CAT).every(k=>!MDD_CAT[k].ok||MDD_CAT[k].ok(F,1)),q:MDD_QUARTIERS.every(q=>q.ok(F))}});
     ok(md.sk&&md.vh&&md.dc&&md.q,'le monde en 3D : personnages, montures et chars, décors et quartiers ouverts ('+JSON.stringify(md)+')');
   }
-  // La synchro Tradovate : son panneau dans Mon profil
-  const tv=await p.evaluate(async()=>{openSettings();await new Promise(r=>setTimeout(r,450));const el=document.getElementById('tvx-pref');
-    const r={la:!!el,txt:el?el.textContent:''};try{closeSettings()}catch(e){}document.querySelectorAll('.modal-overlay.open,.modal-overlay.show').forEach(m=>m.classList.remove('open','show'));return r});
-  ok(tv.la&&/Extension non détectée|Synchro Tradovate/i.test(tv.txt),nom+' : Mon profil montre la synchro Tradovate');
+  // La synchro Tradovate : sa plaque dans Mes comptes (Mon profil jusqu'au 9 novembre 2026)
+  const tv=await p.evaluate(async()=>{openPhase('challenge');await new Promise(r=>setTimeout(r,450));const el=document.getElementById('tvx-pref');
+    const r={la:!!el,txt:el?el.textContent:''};return r});
+  ok(tv.la&&/Extension non détectée|Synchro Tradovate/i.test(tv.txt),nom+' : Mes comptes montre la synchro Tradovate');
   if(i>1)continue;   // les deux écritures d'Eyniss : le reste est le même compte
 
   // Le Pass : la mention, le Trésor entier
@@ -240,8 +240,8 @@ ok(rev,'le membre : ce qui était porté sans l’avoir ne se montre plus (psEqP
 await p.evaluate(()=>switchView('empire'));await pause(700);
 em=await p.evaluate(()=>({pan:!!document.querySelector('#emp-bientot .ebt-carte'),emp:document.getElementById('emp').children.length}));
 ok(em.pan&&!em.emp,'le membre : #empire redit « Bientôt disponible »');
-const tv2=await p.evaluate(async()=>{openSettings();await new Promise(r=>setTimeout(r,450));const la=!!document.getElementById('tvx-pref');try{closeSettings()}catch(e){}return la});
-ok(!tv2,'le membre : pas de synchro Tradovate dans Mon profil');
+const tv2=await p.evaluate(async()=>{openPhase('challenge');await new Promise(r=>setTimeout(r,450));return !!document.getElementById('tvx-pref')||!!document.getElementById('tsc')});
+ok(!tv2,'le membre : pas de synchro Tradovate dans Mes comptes');
 
 /* ── 5. Partout ── */
 const R=await p.evaluate(()=>({t:document.querySelectorAll('#ps [title],#pcd-f [title],#soc-host [title]').length,nat:document.querySelectorAll('#ps select,#ps input[type=checkbox]:not([hidden])').length}));

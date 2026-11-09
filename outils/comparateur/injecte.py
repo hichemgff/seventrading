@@ -104,10 +104,12 @@ js = js + ''.join((SWG / f).read_text(encoding='utf-8') for f in ('swing.js', 'p
 # La synchro Tradovate (outils/tradovate/) : l'extension de navigateur remet les trades à la page, qui les range par le
 # chemin de l'import CSV. Styles avant responsive.css ; code en dernier (il lit tvCtxDe, tvAppliquer, sgFuseau).
 TV2 = ICI.parent / 'tradovate'
-css = css.replace(_resp, ''.join((TV2 / f).read_text(encoding='utf-8') for f in ('sync.css', 'verifiee.css', 'nouveau.css')) + _resp, 1)
+css = css.replace(_resp, ''.join((TV2 / f).read_text(encoding='utf-8') for f in ('sync.css', 'verifiee.css', 'nouveau.css', 'comptes-sync.css')) + _resp, 1)
 # verifiee.js : les séances « vérifiées » (leurs trades viennent de Tradovate par la synchro) — la fiche, la Communauté ;
 # nouveau.js : un compte Tradovate qui apparaît se propose à la création (sa prop firm devinée, son achat).
-js = js + ''.join((TV2 / f).read_text(encoding='utf-8') for f in ('sync.js', 'verifiee.js', 'nouveau.js', 'payout.js'))
+# comptes-sync.js (9 novembre 2026) : la synchro dans Mes comptes (la plaque de la phase, les pastilles des comptes détectés,
+# « Nouveau compte » et le lien de l'extension) — plus dans Mon profil.
+js = js + ''.join((TV2 / f).read_text(encoding='utf-8') for f in ('sync.js', 'verifiee.js', 'nouveau.js', 'payout.js', 'comptes-sync.js'))
 
 # La sauvegarde (outils/sauvegarde/, 23 octobre 2026) : les carnets compressés au-delà de 450 Ko (fflate), la copie de secours
 # sur l'appareil, le bandeau d'une écriture refusée, récupérer depuis une copie. Le code en tête du bloc (index.html l'appelle
