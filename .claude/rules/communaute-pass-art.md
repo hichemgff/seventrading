@@ -60,7 +60,8 @@ confettis, ni son, ni « or liquide », ni le design « tout trading » (retiré
   dépôt (le traitement appelé sur le cache, côte à côte avec des cartes sombres — Zeus, Persée, Hector — **en 3:4 et en vignette ronde**,
   car une gravure fine se lit en ton moyen une fois réduite), et regarder : une inversion qui fait un négatif est écartée.
 - **Les fichiers** : `pass-art/<nom>.webp` (600 × 800 ; une bannière 1 200 × 675, une saison 1 280 × 540) et `<nom>-p.webp`
-  (240 × 320, 600 × 338, 640 × 270), qualité 70, **servis par Vercel à `/pass-art/…`** (le système de fichiers après les routes de
+  (240 × 320, 600 × 338, 640 × 270) — et, pour une bannière du Pass, sa version large `<nom>-l.webp` / `-l-p.webp` (2 640 × 440,
+  1 320 × 220 : l'en-tête d'un profil, `traiter_large`, `--large`, 9 novembre 2026 ; note `communaute-pass-cosmetiques`) —, qualité 70, **servis par Vercel à `/pass-art/…`** (le système de fichiers après les routes de
   `/app` ; `vercel.json` : `Cache-Control` d'un mois pour `/pass-art/*.webp` ; `?v=` de `PSA_V` à changer quand une image change),
   **hors d'`index.html`**, chargés quand ils approchent de l'écran (`loading="lazy"`, `srcset` et `sizes`). Le serveur des tests
   (`base.mjs`) les sert aussi.
@@ -208,7 +209,8 @@ vivantes ou sans photo libre (Dow et Bachelier : trop petites), et la plupart de
 ## Tests
 
 `passart.mjs` (1440 900, 390 844 ; `JD_DPR=2` pour des captures nettes, `JD_SANS3D=1` sans la partie 3D, `JD_CLAIR=1`) : le registre
-couvre chaque image avec une licence libre et son musée, rien au-delà de 190 Ko, Vercel sert `/pass-art/` ; chaque œuvre de la page
+couvre chaque image avec une licence libre et son musée (les versions larges des bannières aussi, `fichiers_l` : 150 et 50 Ko au plus,
+leur zone dite, la même dans la page, chacune à sa taille), rien au-delà de 190 Ko, Vercel sert `/pass-art/` ; chaque œuvre de la page
 existe et se charge (ses deux tailles) et illustre une carte qui existe ; un cadre par rareté (six dessins, la grecque dès Héroïque,
 du fer à l'or, les perles et l'émail), sans reflet ni animation ; la saison et sa bannière, le boss en bannière, chaque quête son
 héros, les familles, l'album (le format 3:4, la police gravée, une carte pas encore à toi dans l'ombre), une médaille pour le Jeudi

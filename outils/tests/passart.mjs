@@ -17,9 +17,16 @@ const ok=(c,m)=>{console.log((c?'OK   ':'ÉCHEC ')+m);if(!c)process.exitCode=1};
 /* ── 1. Le registre (sans la page) : chaque image a sa source et une licence libre ; aucune image sans entrée ── */
 const REG=JSON.parse(fs.readFileSync(path.join(ART,'registre.json'),'utf8')).oeuvres;
 const fichiers=fs.readdirSync(ART).filter(f=>/\.webp$/.test(f));
-const couverts=new Set();REG.forEach(e=>(e.fichiers||[]).forEach(f=>couverts.add(path.basename(f))));
+const couverts=new Set();REG.forEach(e=>(e.fichiers||[]).concat(e.fichiers_l||[]).forEach(f=>couverts.add(path.basename(f))));   // fichiers_l : la version large d'une bannière
 ok(REG.length>0&&fichiers.every(f=>couverts.has(f)),'le registre couvre chaque image de pass-art/ ('+fichiers.length+' fichiers, '+REG.length+' œuvres)'+(fichiers.filter(f=>!couverts.has(f)).slice(0,3).join(' ')));
 ok(REG.every(e=>(e.fichiers||[]).length===2&&e.fichiers.every(f=>fs.existsSync(path.join(RAC,f)))),'chaque œuvre a ses deux tailles sur le disque');
+// la version large d'une bannière du Pass (l'en-tête d'un profil, 9 novembre 2026) : ses deux fichiers (-l, -l-p), légers (150 et 50 Ko au
+// plus), la part de la zone du sujet dite (zone_l) ; chaque bannière qui a son œuvre en a une
+const larges=REG.filter(e=>e.fichiers_l), banOeuvres=REG.filter(e=>/^cos-b-/.test(e.id));
+const lKo=larges.filter(e=>!(e.fichiers_l.length===2&&/-l\.webp$/.test(e.fichiers_l[0])&&/-l-p\.webp$/.test(e.fichiers_l[1])&&e.fichiers_l.every(f=>fs.existsSync(path.join(RAC,f)))
+  &&fs.statSync(path.join(RAC,e.fichiers_l[0])).size<=150000&&fs.statSync(path.join(RAC,e.fichiers_l[1])).size<=50000&&e.zone_l>0.15&&e.zone_l<0.6)).map(e=>e.id);
+const lPoids=larges.reduce((t,e)=>t+e.fichiers_l.reduce((u,f)=>u+fs.statSync(path.join(RAC,f)).size,0),0);
+ok(banOeuvres.length>0&&larges.length===banOeuvres.length&&!lKo.length,'chaque bannière a sa version large ('+larges.length+' sur '+banOeuvres.length+', '+Math.round(lPoids/1024)+' Ko en tout), légère, sa zone dite'+(lKo.length?' — '+lKo.join(' '):''));
 const libre=l=>/^(CC0|Public domain)/i.test(l||'');
 ok(REG.every(e=>libre(e.licence)),'chaque licence est libre (CC0 ou domaine public)'+(REG.filter(e=>!libre(e.licence)).map(e=>' '+e.id+' : '+e.licence).join('')));
 ok(REG.every(e=>e.musee&&e.titre&&e.titre_source&&e.lien&&/^https:\/\//.test(e.lien)&&(e.court!=='The Met'||(e.numero&&e.objet))),'chaque entrée dit son musée, son titre, sa source et son lien (le numéro d’objet du Met)');
@@ -67,6 +74,14 @@ console.log('     (par famille : '+R.fam+')');
 // le registre de la page et celui du dépôt disent la même chose
 R=await p.evaluate(()=>Object.keys(PSA_R).map(k=>PSA_R[k][0]));
 ok(R.every(f=>fichiers.includes(f+'.webp')&&fichiers.includes(f+'-p.webp')),'chaque œuvre de la page a ses fichiers dans pass-art/');
+// les versions larges : la page dit la même zone que le dépôt, et chaque image se charge à sa taille (2 640 × 440, 1 320 × 220)
+R=await p.evaluate(async()=>{const L=Object.keys(PSA_R).filter(k=>/^L:cos:b-/.test(k)), r={n:0,zones:{},ko:[]};
+  for(const k of L){const e=PSA_R[k];if(e.length<7)continue;r.n++;r.zones[e[0]]=e[6];
+    for(const [u,w,h] of [[psaUrl(e[0]+'-l'),2640,440],[psaUrl(e[0]+'-l',true),1320,220]]){
+      const t=await new Promise(q=>{const i=new Image();i.onload=()=>q(i.naturalWidth+'x'+i.naturalHeight);i.onerror=()=>q('');i.src=u});
+      if(t!==w+'x'+h||!/\?v=/.test(u))r.ko.push(u+' '+t)}}
+  return r});
+ok(R.n===larges.length&&larges.every(e=>R.zones[e.id]===e.zone_l)&&!R.ko.length,'les '+R.n+' versions larges de la page : la même zone qu’au dépôt, chacune se charge à sa taille'+(R.ko.length?' — '+R.ko.slice(0,3).join(' '):''));
 
 /* ── 4. Les cadres selon la rareté ── */
 R=await p.evaluate(()=>{const rk=['commun','peucommun','rare','epique','legendaire','mythique'];

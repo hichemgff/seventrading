@@ -275,6 +275,11 @@
    "licence": "CC0 1.0 (Open Access, domaine public)",
    "lien": "https://www.metmuseum.org/art/collection/search/439343",
    "image": "https://images.metmuseum.org/CRDImages/ep/original/DP-17567-001.jpg",
+   "fichiers_l": [
+    "pass-art/cos-b-nuit-l.webp",
+    "pass-art/cos-b-nuit-l-p.webp"
+   ],
+   "zone_l": 0.387,
    "id": "cos-b-nuit",
    "cartes": [
     "cos:b-nuit"
@@ -297,6 +302,11 @@
    "licence": "CC0 1.0 (Open Access, domaine public)",
    "lien": "https://www.metmuseum.org/art/collection/search/744543",
    "image": "https://images.metmuseum.org/CRDImages/dp/original/DP880684.jpg",
+   "fichiers_l": [
+    "pass-art/cos-b-ardoise-l.webp",
+    "pass-art/cos-b-ardoise-l-p.webp"
+   ],
+   "zone_l": 0.296,
    "id": "cos-b-ardoise",
    "cartes": [
     "cos:b-ardoise"
@@ -319,6 +329,11 @@
    "lien": "https://commons.wikimedia.org/wiki/File:Rembrandt_Harmensz._van_Rijn_-_The_Abduction_of_Europa_-_Google_Art_Project.jpg",
    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/Rembrandt_Harmensz._van_Rijn_-_The_Abduction_of_Europa_-_Google_Art_Project.jpg/1280px-Rembrandt_Harmensz._van_Rijn_-_The_Abduction_of_Europa_-_Google_Art_Project.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
    "auteur_photo": "Rembrandt",
+   "fichiers_l": [
+    "pass-art/cos-b-sable-l.webp",
+    "pass-art/cos-b-sable-l-p.webp"
+   ],
+   "zone_l": 0.316,
    "id": "cos-b-sable",
    "cartes": [
     "cos:b-sable"
@@ -341,6 +356,11 @@
    "licence": "CC0 1.0 (Open Access, domaine public)",
    "lien": "https://www.metmuseum.org/art/collection/search/891634",
    "image": "https://images.metmuseum.org/CRDImages/an/original/DP-33329-001.jpg",
+   "fichiers_l": [
+    "pass-art/cos-b-egibi-l.webp",
+    "pass-art/cos-b-egibi-l-p.webp"
+   ],
+   "zone_l": 0.392,
    "id": "cos-b-egibi",
    "cartes": [
     "cos:b-egibi"
@@ -363,6 +383,11 @@
    "licence": "CC0 1.0 (Open Access, domaine public)",
    "lien": "https://www.metmuseum.org/art/collection/search/363075",
    "image": "https://images.metmuseum.org/CRDImages/dp/original/DP828237.jpg",
+   "fichiers_l": [
+    "pass-art/cos-b-poseidonia-l.webp",
+    "pass-art/cos-b-poseidonia-l-p.webp"
+   ],
+   "zone_l": 0.296,
    "id": "cos-b-poseidonia",
    "cartes": [
     "cos:b-poseidonia"
@@ -385,6 +410,11 @@
    "licence": "CC0 1.0 (Open Access, domaine public)",
    "lien": "https://www.metmuseum.org/art/collection/search/10482",
    "image": "https://images.metmuseum.org/CRDImages/ad/original/DT1540.jpg",
+   "fichiers_l": [
+    "pass-art/cos-b-marbre-l.webp",
+    "pass-art/cos-b-marbre-l-p.webp"
+   ],
+   "zone_l": 0.413,
    "id": "cos-b-marbre",
    "cartes": [
     "cos:b-marbre"
@@ -407,6 +437,11 @@
    "licence": "CC0 1.0 (Open Access, domaine public)",
    "lien": "https://www.metmuseum.org/art/collection/search/437979",
    "image": "https://images.metmuseum.org/CRDImages/ep/original/DP-23290-001.jpg",
+   "fichiers_l": [
+    "pass-art/cos-b-aube-l.webp",
+    "pass-art/cos-b-aube-l-p.webp"
+   ],
+   "zone_l": 0.39,
    "id": "cos-b-aube",
    "cartes": [
     "cos:b-aube"
@@ -429,6 +464,11 @@
    "licence": "CC0 1.0 (Open Access, domaine public)",
    "lien": "https://www.metmuseum.org/art/collection/search/744545",
    "image": "https://images.metmuseum.org/CRDImages/dp/original/DP880685.jpg",
+   "fichiers_l": [
+    "pass-art/cos-b-balance-l.webp",
+    "pass-art/cos-b-balance-l-p.webp"
+   ],
+   "zone_l": 0.307,
    "id": "cos-b-balance",
    "cartes": [
     "cos:b-balance"
@@ -451,6 +491,11 @@
    "licence": "CC0 1.0 (Open Access, domaine public)",
    "lien": "https://www.metmuseum.org/art/collection/search/335650",
    "image": "https://images.metmuseum.org/CRDImages/dp/original/DP808159.jpg",
+   "fichiers_l": [
+    "pass-art/cos-b-char-l.webp",
+    "pass-art/cos-b-char-l-p.webp"
+   ],
+   "zone_l": 0.353,
    "id": "cos-b-char",
    "cartes": [
     "cos:b-char"
@@ -473,6 +518,11 @@
    "licence": "CC0 1.0 (Open Access, domaine public)",
    "lien": "https://www.metmuseum.org/art/collection/search/10480",
    "image": "https://images.metmuseum.org/CRDImages/ad/original/ap02.23.jpg",
+   "fichiers_l": [
+    "pass-art/cos-b-egee-l.webp",
+    "pass-art/cos-b-egee-l-p.webp"
+   ],
+   "zone_l": 0.354,
    "id": "cos-b-egee",
    "cartes": [
     "cos:b-egee"
@@ -495,6 +545,11 @@
    "licence": "CC0 1.0 (Open Access, domaine public)",
    "lien": "https://www.metmuseum.org/art/collection/search/435702",
    "image": "https://images.metmuseum.org/CRDImages/ep/original/DP-23550-001.jpg",
+   "fichiers_l": [
+    "pass-art/cos-b-quadriges-l.webp",
+    "pass-art/cos-b-quadriges-l-p.webp"
+   ],
+   "zone_l": 0.422,
    "id": "cos-b-quadriges",
    "cartes": [
     "cos:b-quadriges"
@@ -517,6 +572,11 @@
    "lien": "https://commons.wikimedia.org/wiki/File:Ariadne_by_John_William_Waterhouse_(1898).jpg",
    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Ariadne_by_John_William_Waterhouse_%281898%29.jpg/1280px-Ariadne_by_John_William_Waterhouse_%281898%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
    "auteur_photo": "John William Waterhouse",
+   "fichiers_l": [
+    "pass-art/cos-b-ariane-l.webp",
+    "pass-art/cos-b-ariane-l-p.webp"
+   ],
+   "zone_l": 0.296,
    "id": "cos-b-ariane",
    "cartes": [
     "cos:b-ariane"
@@ -539,6 +599,11 @@
    "licence": "CC0 1.0 (Open Access, domaine public)",
    "lien": "https://www.metmuseum.org/art/collection/search/362798",
    "image": "https://images.metmuseum.org/CRDImages/dp/original/DP828196.jpg",
+   "fichiers_l": [
+    "pass-art/cos-b-labyrinthe-l.webp",
+    "pass-art/cos-b-labyrinthe-l-p.webp"
+   ],
+   "zone_l": 0.296,
    "id": "cos-b-labyrinthe",
    "cartes": [
     "cos:b-labyrinthe"
@@ -561,6 +626,11 @@
    "licence": "CC0 1.0 (Open Access, domaine public)",
    "lien": "https://www.metmuseum.org/art/collection/search/10497",
    "image": "https://images.metmuseum.org/CRDImages/ad/original/DP-12550-001.jpg",
+   "fichiers_l": [
+    "pass-art/cos-b-meandre-l.webp",
+    "pass-art/cos-b-meandre-l-p.webp"
+   ],
+   "zone_l": 0.382,
    "id": "cos-b-meandre",
    "cartes": [
     "cos:b-meandre"
@@ -583,6 +653,11 @@
    "licence": "CC0 1.0 (Open Access, domaine public)",
    "lien": "https://www.metmuseum.org/art/collection/search/436843",
    "image": "https://images.metmuseum.org/CRDImages/ep/original/DP145403.jpg",
+   "fichiers_l": [
+    "pass-art/cos-b-aurore-l.webp",
+    "pass-art/cos-b-aurore-l-p.webp"
+   ],
+   "zone_l": 0.296,
    "id": "cos-b-aurore",
    "cartes": [
     "cos:b-aurore"
@@ -605,6 +680,11 @@
    "licence": "CC0 1.0 (Open Access, domaine public)",
    "lien": "https://www.metmuseum.org/art/collection/search/437790",
    "image": "https://images.metmuseum.org/CRDImages/ep/original/DP-14286-007.jpg",
+   "fichiers_l": [
+    "pass-art/cos-b-attelage-l.webp",
+    "pass-art/cos-b-attelage-l-p.webp"
+   ],
+   "zone_l": 0.296,
    "id": "cos-b-attelage",
    "cartes": [
     "cos:b-attelage"
@@ -627,6 +707,11 @@
    "licence": "CC0 1.0 (Open Access, domaine public)",
    "lien": "https://www.metmuseum.org/art/collection/search/361891",
    "image": "https://images.metmuseum.org/CRDImages/dp/original/DP875775.jpg",
+   "fichiers_l": [
+    "pass-art/cos-b-noeud-l.webp",
+    "pass-art/cos-b-noeud-l-p.webp"
+   ],
+   "zone_l": 0.296,
    "id": "cos-b-noeud",
    "cartes": [
     "cos:b-noeud"
@@ -649,6 +734,11 @@
    "licence": "CC0 1.0 (Open Access, domaine public)",
    "lien": "https://www.metmuseum.org/art/collection/search/435908",
    "image": "https://images.metmuseum.org/CRDImages/ep/original/DP226145.jpg",
+   "fichiers_l": [
+    "pass-art/cos-b-pourpre-l.webp",
+    "pass-art/cos-b-pourpre-l-p.webp"
+   ],
+   "zone_l": 0.296,
    "id": "cos-b-pourpre",
    "cartes": [
     "cos:b-pourpre"
@@ -671,6 +761,11 @@
    "lien": "https://commons.wikimedia.org/wiki/File:Midas_und_Bacchus,_um_1624.jpg",
    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Midas_und_Bacchus%2C_um_1624.jpg/1280px-Midas_und_Bacchus%2C_um_1624.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
    "auteur_photo": "Nicolas Poussin",
+   "fichiers_l": [
+    "pass-art/cos-b-or-l.webp",
+    "pass-art/cos-b-or-l-p.webp"
+   ],
+   "zone_l": 0.296,
    "id": "cos-b-or",
    "cartes": [
     "cos:b-or"
@@ -693,6 +788,11 @@
    "licence": "CC0 1.0 (Open Access, domaine public)",
    "lien": "https://www.metmuseum.org/art/collection/search/358992",
    "image": "https://images.metmuseum.org/CRDImages/dp/original/DP823908.jpg",
+   "fichiers_l": [
+    "pass-art/cos-b-griffon-l.webp",
+    "pass-art/cos-b-griffon-l-p.webp"
+   ],
+   "zone_l": 0.307,
    "id": "cos-b-griffon",
    "cartes": [
     "cos:b-griffon"
@@ -715,6 +815,11 @@
    "lien": "https://commons.wikimedia.org/wiki/File:George_Frederic_Watts_-_The_Minotaur_-_Google_Art_Project.jpg",
    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/George_Frederic_Watts_-_The_Minotaur_-_Google_Art_Project.jpg/1280px-George_Frederic_Watts_-_The_Minotaur_-_Google_Art_Project.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
    "auteur_photo": "George Frederic Watts",
+   "fichiers_l": [
+    "pass-art/cos-b-minotaure-l.webp",
+    "pass-art/cos-b-minotaure-l-p.webp"
+   ],
+   "zone_l": 0.259,
    "id": "cos-b-minotaure",
    "cartes": [
     "cos:b-minotaure"
@@ -737,6 +842,11 @@
    "licence": "CC0 1.0 (Open Access, domaine public)",
    "lien": "https://www.metmuseum.org/art/collection/search/355546",
    "image": "https://images.metmuseum.org/CRDImages/dp/original/DP821098.jpg",
+   "fichiers_l": [
+    "pass-art/cos-b-olympe-l.webp",
+    "pass-art/cos-b-olympe-l-p.webp"
+   ],
+   "zone_l": 0.296,
    "id": "cos-b-olympe",
    "cartes": [
     "cos:b-olympe"
@@ -759,6 +869,11 @@
    "lien": "https://commons.wikimedia.org/wiki/File:Titian_-_Bacchus_and_Ariadne_-_Google_Art_Project.jpg",
    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Titian_-_Bacchus_and_Ariadne_-_Google_Art_Project.jpg/1280px-Titian_-_Bacchus_and_Ariadne_-_Google_Art_Project.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
    "auteur_photo": "Titian",
+   "fichiers_l": [
+    "pass-art/cos-b-dionysos-l.webp",
+    "pass-art/cos-b-dionysos-l-p.webp"
+   ],
+   "zone_l": 0.296,
    "id": "cos-b-dionysos",
    "cartes": [
     "cos:b-dionysos"
@@ -781,6 +896,11 @@
    "licence": "CC0 1.0 (Open Access, domaine public)",
    "lien": "https://www.metmuseum.org/art/collection/search/387627",
    "image": "https://images.metmuseum.org/CRDImages/dp/original/190910.jpg",
+   "fichiers_l": [
+    "pass-art/cos-b-wallstreet-l.webp",
+    "pass-art/cos-b-wallstreet-l-p.webp"
+   ],
+   "zone_l": 0.296,
    "id": "cos-b-wallstreet",
    "cartes": [
     "cos:b-wallstreet"
@@ -803,6 +923,11 @@
    "licence": "CC0 1.0 (Open Access, domaine public)",
    "lien": "https://www.metmuseum.org/art/collection/search/744370",
    "image": "https://images.metmuseum.org/CRDImages/dp/original/DP874000.jpg",
+   "fichiers_l": [
+    "pass-art/cos-b-douane-l.webp",
+    "pass-art/cos-b-douane-l-p.webp"
+   ],
+   "zone_l": 0.269,
    "id": "cos-b-douane",
    "cartes": [
     "cos:b-douane"
@@ -825,6 +950,11 @@
    "licence": "CC0 1.0 (Open Access, domaine public)",
    "lien": "https://www.metmuseum.org/art/collection/search/12024",
    "image": "https://images.metmuseum.org/CRDImages/ad/original/DP115732.jpg",
+   "fichiers_l": [
+    "pass-art/cos-b-greenock-l.webp",
+    "pass-art/cos-b-greenock-l-p.webp"
+   ],
+   "zone_l": 0.296,
    "id": "cos-b-greenock",
    "cartes": [
     "cos:b-greenock"
@@ -847,6 +977,11 @@
    "licence": "CC0 1.0 (Open Access, domaine public)",
    "lien": "https://www.metmuseum.org/art/collection/search/361560",
    "image": "https://images.metmuseum.org/CRDImages/dp/original/DP823176.jpg",
+   "fichiers_l": [
+    "pass-art/cos-b-royal-l.webp",
+    "pass-art/cos-b-royal-l-p.webp"
+   ],
+   "zone_l": 0.379,
    "id": "cos-b-royal",
    "cartes": [
     "cos:b-royal"
@@ -869,6 +1004,11 @@
    "licence": "CC0 1.0 (Open Access, domaine public)",
    "lien": "https://www.metmuseum.org/art/collection/search/392948",
    "image": "https://images.metmuseum.org/CRDImages/dp/original/DP874006.jpg",
+   "fichiers_l": [
+    "pass-art/cos-b-banque-l.webp",
+    "pass-art/cos-b-banque-l-p.webp"
+   ],
+   "zone_l": 0.266,
    "id": "cos-b-banque",
    "cartes": [
     "cos:b-banque"
@@ -891,6 +1031,11 @@
    "licence": "CC0 1.0 (Open Access, domaine public)",
    "lien": "https://www.metmuseum.org/art/collection/search/811056",
    "image": "https://images.metmuseum.org/CRDImages/dp/original/DP884407.jpg",
+   "fichiers_l": [
+    "pass-art/cos-b-rotonde-l.webp",
+    "pass-art/cos-b-rotonde-l-p.webp"
+   ],
+   "zone_l": 0.296,
    "id": "cos-b-rotonde",
    "cartes": [
     "cos:b-rotonde"
@@ -913,6 +1058,11 @@
    "licence": "CC0 1.0 (Open Access, domaine public)",
    "lien": "https://www.metmuseum.org/art/collection/search/262465",
    "image": "https://images.metmuseum.org/CRDImages/ph/original/DP-43768-023.jpg",
+   "fichiers_l": [
+    "pass-art/cos-b-brongniart-l.webp",
+    "pass-art/cos-b-brongniart-l-p.webp"
+   ],
+   "zone_l": 0.266,
    "id": "cos-b-brongniart",
    "cartes": [
     "cos:b-brongniart"
@@ -935,6 +1085,11 @@
    "lien": "https://commons.wikimedia.org/wiki/File:SA_3025-De_binnenplaats_van_de_Beurs_van_Hendrick_de_Keyser.jpg",
    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/SA_3025-De_binnenplaats_van_de_Beurs_van_Hendrick_de_Keyser.jpg/1280px-SA_3025-De_binnenplaats_van_de_Beurs_van_Hendrick_de_Keyser.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
    "auteur_photo": "Job Adriaenszoon Berckheyde",
+   "fichiers_l": [
+    "pass-art/cos-b-beurs-l.webp",
+    "pass-art/cos-b-beurs-l-p.webp"
+   ],
+   "zone_l": 0.296,
    "id": "cos-b-beurs",
    "cartes": [
     "cos:b-beurs"
@@ -957,6 +1112,11 @@
    "licence": "CC0 1.0 (Open Access, domaine public)",
    "lien": "https://www.metmuseum.org/art/collection/search/10353",
    "image": "https://images.metmuseum.org/CRDImages/ad/original/ap54.90.136.jpg",
+   "fichiers_l": [
+    "pass-art/cos-b-panique-l.webp",
+    "pass-art/cos-b-panique-l-p.webp"
+   ],
+   "zone_l": 0.296,
    "id": "cos-b-panique",
    "cartes": [
     "cos:b-panique"
@@ -979,6 +1139,11 @@
    "lien": "https://commons.wikimedia.org/wiki/File:Berckheyde,_Job_Adriaensz.%E2%80%94Binnenplaats_van_de_Oude_Beurs_te_Amsterdam_na_1668%E2%80%94c.1670%E2%80%94Museum_Boijmans_Van_Beuningen%E2%80%941043_(OK)%E2%80%94WD_item_Q19924911.jpg",
    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Berckheyde%2C_Job_Adriaensz.%E2%80%94Binnenplaats_van_de_Oude_Beurs_te_Amsterdam_na_1668%E2%80%94c.1670%E2%80%94Museum_Boijmans_Van_Beuningen%E2%80%941043_%28OK%29%E2%80%94WD_item_Q19924911.jpg/1280px-Berckheyde%2C_Job_Adriaensz.%E2%80%94Binnenplaats_van_de_Oude_Beurs_te_Amsterdam_na_1668%E2%80%94c.1670%E2%80%94Museum_Boijmans_Van_Beuningen%E2%80%941043_%28OK%29%E2%80%94WD_item_Q19924911.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
    "auteur_photo": "Job Adriaenszoon Berckheyde",
+   "fichiers_l": [
+    "pass-art/cos-b-oudebeurs-l.webp",
+    "pass-art/cos-b-oudebeurs-l-p.webp"
+   ],
+   "zone_l": 0.296,
    "id": "cos-b-oudebeurs",
    "cartes": [
     "cos:b-oudebeurs"

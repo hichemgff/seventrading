@@ -640,6 +640,62 @@ function psBanDecoSVG(k){
     +'<g mask="url(#mr)"><g transform="translate(0 1164) scale(1 -1)" opacity=".5">'+col+'</g></g>'
     +'<rect width="1200" height="675" filter="url(#gr)"/></svg>';
 }
+/* Les bougies de Delphes en version large (9 novembre 2026 : l'en-tête d'un profil, une bande de 6:1, 2 640 × 440) : le même décor
+   redessiné au format plutôt que rogné — au milieu, la colonnade-graphique entière (ses quinze fûts, la même tendance, sur 2,4:1 :
+   PS_BAN_DECO_Z), de chaque côté la nuit du Parnasse qui continue, sept fûts de plus dont la tendance se poursuit, le stylobate, sa
+   grecque et son reflet sur toute la largeur ; le tout s'éteint dans l'onyx aux deux bouts (un voile, jamais une bande nette). */
+var PS_BAN_DECO_Z=.4;
+function psBanDecoLSVG(k){
+  if(k!=='bougies')return '';
+  var f=function(n){return +n.toFixed(1)}, W=2640, sol=352, Hm=270, w=31, zw=W*PS_BAN_DECO_Z, x0=W/2-zw/2+40, pas=(zw-80)/14;
+  // la colonnade du milieu (la même que la 16:9), puis sept fûts de chaque côté : à gauche, la tendance qui descend vers son départ ;
+  // à droite, elle poursuit sa montée par paliers
+  var C=[.12,.18,.15,.22,.19,.26,.24,.30,.37,.33,.42,.48,.44,.53,.50,.59,.66,.61,.70,.77,.73,.86,.81,.89,.84,.92,.88,.95,.91], N=C.length, i0=-7;
+  var col='', fl='', gq='';
+  for(var i=0;i<N;i++){var cx=x0+(i+i0)*pas, x=cx-w/2, h=C[i]*Hm, y=sol-h, creux=i>0&&C[i]<C[i-1], m=12+(((i+i0+21)*37)%5)*6;
+    col+='<g opacity="'+(creux?.8:1)+'"><rect x="'+f(x)+'" y="'+f(y)+'" width="'+w+'" height="'+f(h)+'" fill="url(#fp'+(creux?'c':'')+')"/>'
+      +'<path d="M'+f(x+5)+' '+f(y+3)+'V'+f(sol-2)+'M'+f(x+10.5)+' '+f(y+3)+'V'+f(sol-2)+'M'+f(x+15.5)+' '+f(y+3)+'V'+f(sol-2)+'M'+f(x+20.5)+' '+f(y+3)+'V'+f(sol-2)+'M'+f(x+26)+' '+f(y+3)+'V'+f(sol-2)+'" stroke="#1a1006" stroke-opacity=".42" stroke-width="1"/>'
+      +'<rect x="'+f(x)+'" y="'+f(y)+'" width="'+w+'" height="'+f(h)+'" fill="url(#hb)"/>'
+      +(creux?'<rect x="'+f(x+.6)+'" y="'+f(y+.6)+'" width="'+(w-1.2)+'" height="'+f(h-1.2)+'" fill="none" stroke="#e8c983" stroke-opacity=".55" stroke-width="1.1"/>':'')
+      +'<path d="M'+f(x-1)+' '+f(y)+'Q'+f(cx)+' '+f(y+2)+' '+f(x+w+1)+' '+f(y)+'L'+f(x+w+6)+' '+f(y-7)+'H'+f(x-6)+'Z" fill="url(#or)"/>'
+      +'<rect x="'+f(x-8)+'" y="'+f(y-13)+'" width="'+(w+16)+'" height="6" fill="url(#or)"/>'
+      +'<path d="M'+f(x-8)+' '+f(y-12.5)+'H'+f(x+w+8)+'" stroke="#fff6dc" stroke-opacity=".7" stroke-width=".8"/>'
+      +'<rect x="'+f(x-4.5)+'" y="'+f(sol-5)+'" width="'+(w+9)+'" height="5" fill="url(#or)"/></g>';
+    var ym=y-13, yt=ym-m;
+    fl+='<path d="M'+f(cx)+' '+f(ym)+'V'+f(yt+5)+'" stroke="url(#me)" stroke-width="1.5"/>'
+      +'<circle cx="'+f(cx)+'" cy="'+f(yt)+'" r="19" fill="url(#ha)"/>'
+      +'<ellipse cx="'+f(cx)+'" cy="'+f(yt)+'" rx="3.2" ry="6.6" fill="url(#fm)"/>'}
+  for(var j=0;j<204;j++){var X=4+j*13;gq+='M'+X+' 380V372H'+(X+10)+'V378H'+f(X+3.3)+'V375H'+f(X+6.6)}
+  var st='', r=11;for(var q=0;q<110;q++){r=(r*16807)%2147483647;var sx=r%W;r=(r*16807)%2147483647;var sy=r%200;r=(r*16807)%2147483647;
+    st+='<circle cx="'+sx+'" cy="'+sy+'" r="'+(r%3===0?1:.65)+'" fill="#fff3d4" fill-opacity="'+(.18+(r%5)*.08).toFixed(2)+'"/>'}
+  // le Parnasse à l'horizon, d'un bout à l'autre (toujours la même crête)
+  var cr='M0 318', rr=5;for(var px=70;px<=W;px+=70){rr=(rr*16807)%2147483647;cr+='L'+px+' '+(296+rr%34)}
+  var or=PS_METAL.or.map(function(z){return '<stop offset="'+z[0]+'" stop-color="'+z[1]+'"/>'}).join('');
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2640 440" preserveAspectRatio="xMidYMid slice"><defs>'
+    +'<linearGradient id="or" x1="0" y1="0" x2="1" y2="1">'+or+'</linearGradient>'
+    +'<linearGradient id="ci" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#040302"/><stop offset=".5" stop-color="#0d0905"/><stop offset=".77" stop-color="#21160a"/><stop offset=".8" stop-color="#090604"/><stop offset="1" stop-color="#040302"/></linearGradient>'
+    +'<radialGradient id="lu" cx=".5" cy=".64" r=".5"><stop offset="0" stop-color="#e9be6e" stop-opacity=".34"/><stop offset=".42" stop-color="#9a6b26" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>'
+    +'<linearGradient id="fp" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1c1307"/><stop offset=".12" stop-color="#5e4217"/><stop offset=".3" stop-color="#d6b062"/><stop offset=".42" stop-color="#fff0c4"/><stop offset=".55" stop-color="#e2bf74"/><stop offset=".78" stop-color="#77521e"/><stop offset="1" stop-color="#1e1408"/></linearGradient>'
+    +'<linearGradient id="fpc" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0c0804"/><stop offset=".3" stop-color="#3e2b10"/><stop offset=".44" stop-color="#7c5b25"/><stop offset=".58" stop-color="#3a280e"/><stop offset="1" stop-color="#0c0804"/></linearGradient>'
+    +'<pattern id="hb" width="5" height="3" patternUnits="userSpaceOnUse"><path d="M0 .5H5" stroke="#0a0602" stroke-opacity=".22" stroke-width=".7"/></pattern>'
+    +'<linearGradient id="me" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffe7a8" stop-opacity=".95"/><stop offset="1" stop-color="#ffe7a8" stop-opacity=".25"/></linearGradient>'
+    +'<radialGradient id="fm"><stop offset="0" stop-color="#fffdf6"/><stop offset=".45" stop-color="#ffe6a6"/><stop offset="1" stop-color="#e6a94c" stop-opacity="0"/></radialGradient>'
+    +'<radialGradient id="ha"><stop offset="0" stop-color="#ffd98c" stop-opacity=".32"/><stop offset="1" stop-color="#ffd98c" stop-opacity="0"/></radialGradient>'
+    +'<linearGradient id="ms" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></linearGradient>'
+    +'<mask id="mr" maskUnits="userSpaceOnUse" x="0" y="381" width="2640" height="59"><rect x="0" y="381" width="2640" height="59" fill="url(#ms)"/></mask>'
+    // le voile des deux bouts : l'onyx qui monte doucement, jamais une bande nette
+    +'<linearGradient id="vo" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#060504"/><stop offset=".06" stop-color="#060504" stop-opacity=".9"/><stop offset=".15" stop-color="#060504" stop-opacity=".62"/><stop offset=".24" stop-color="#060504" stop-opacity=".25"/><stop offset=".3" stop-color="#060504" stop-opacity="0"/><stop offset=".7" stop-color="#060504" stop-opacity="0"/><stop offset=".76" stop-color="#060504" stop-opacity=".25"/><stop offset=".85" stop-color="#060504" stop-opacity=".62"/><stop offset=".94" stop-color="#060504" stop-opacity=".9"/><stop offset="1" stop-color="#060504"/></linearGradient>'
+    +'<filter id="gr" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 .9  0 0 0 0 .7  0 0 0 .07 0"/></filter>'
+    +'</defs>'
+    +'<rect width="2640" height="440" fill="url(#ci)"/><rect width="2640" height="440" fill="url(#lu)"/>'+st
+    +'<path d="'+cr+'V352H0Z" fill="#160f07"/><path d="'+cr+'" fill="none" stroke="#c99b4c" stroke-opacity=".35" stroke-width="1"/>'
+    +col+fl
+    +'<rect x="0" y="352" width="2640" height="8" fill="#2a1d0b"/><rect x="0" y="360" width="2640" height="9" fill="#1f1508"/><rect x="0" y="369" width="2640" height="12" fill="#170f06"/>'
+    +'<path d="M0 352.6H2640M0 360.6H2640M0 369.6H2640" stroke="#f3dc9e" stroke-opacity=".75" stroke-width="1"/>'
+    +'<path d="'+gq+'" fill="none" stroke="url(#or)" stroke-width="1.2" opacity=".8"/>'
+    +'<g mask="url(#mr)"><g transform="translate(0 762) scale(1 -1)" opacity=".5">'+col+'</g></g>'
+    +'<rect width="2640" height="440" filter="url(#gr)"/><rect width="2640" height="440" fill="url(#vo)"/></svg>';
+}
 /* Le fond d'une bannière en CSS (--ps-bg) : l'œuvre, couverte et cadrée sur son point (image-set : la petite à 1x, la grande à 2x),
    sur l'onyx ; ou le décor gravé. '' : la bannière garde son dégradé d'avant (pass.css). */
 function psBanFond(id,grand){
@@ -651,6 +707,20 @@ function psBanFond(id,grand){
   if(grand)return 'url("'+psCosUrl(e[0])+'") '+pos+'/cover no-repeat,#060504';
   return 'image-set(url("'+psCosUrl(e[0],true)+'") 1x,url("'+psCosUrl(e[0])+'") 2x) '+pos+'/cover no-repeat,#060504';
 }
+/* La version large d'une bannière (9 novembre 2026), pour la seule bande de l'en-tête d'un profil (.sph-ban.sph-ban-l, sphere.css) :
+   une image de 6:1 (pass-art.py : <œuvre>-l, 2 640 × 440, et -l-p, 1 320 × 220), posée sur toute la hauteur de la bande (auto 100 %)
+   — la zone du sujet y est entière à toutes les largeurs ; ou les bougies redessinées au format. '' : pas de version large (la bande
+   garde --ps-bg-l). psBanZone : la part de la largeur de l'image qu'y prend la zone du sujet (le registre court, 7e valeur). */
+function psBanZone(id){
+  var B=PS_BAN[id];if(!B)return 0;if(B.deco)return B.deco==='bougies'?PS_BAN_DECO_Z:0;
+  var e=psCosOeuvre(id);return e&&typeof e[6]==='number'&&e[6]>0&&e[6]<1?e[6]:0;
+}
+function psBanLarge(id){
+  var B=PS_BAN[id], z=psBanZone(id);if(!B||!z)return '';
+  if(B.deco)return 'url("data:image/svg+xml;charset=utf-8,'+encodeURIComponent(psBanDecoLSVG(B.deco))+'") 50% 50%/auto 100% no-repeat,#060504';
+  var f=psCosOeuvre(id)[0]+'-l';
+  return 'image-set(url("'+psCosUrl(f,true)+'") 1x,url("'+psCosUrl(f)+'") 2x) 50% 50%/auto 100% no-repeat,#060504';
+}
 /* Une seule feuille de style écrite au premier besoin : chaque cadre (--ps-a : son anneau) et chaque bannière (--ps-bg : son œuvre).
    Elle passe après pass.css (dans <head>, à la fin) : ses règles de même poids l'emportent sur les dégradés d'avant. */
 var PS_COS_ST=false, PS_COS_R={};
@@ -661,7 +731,8 @@ function psCosStyle(){
   PS_COS_ST=true;if(document.getElementById('ps-cos-css'))return;
   // les bannières tout de suite (de courtes adresses d'images) ; les cadres, les médailles et les cadres de carte au premier besoin (psCosRegle)
   var css='';
-  Object.keys(PS_BAN).forEach(function(id){var b=psBanFond(id), l=psBanFond(id,true);if(b)css+='.ps-'+id+'{--ps-bg:'+b+(l?';--ps-bg-l:'+l:'')+'}\n'});
+  Object.keys(PS_BAN).forEach(function(id){var b=psBanFond(id), l=psBanFond(id,true), w=psBanLarge(id);
+    if(b)css+='.ps-'+id+'{--ps-bg:'+b+(l?';--ps-bg-l:'+l:'')+(w?';--ps-bg-w:'+w+';--ps-bz:'+psBanZone(id):'')+'}\n'});
   var st=document.createElement('style');st.id='ps-cos-css';st.textContent=css;document.head.appendChild(st);
 }
 /* La règle d'un dessin, écrite la première fois qu'il paraît : un cadre (c-…), une médaille (im-<métal>), le cadre d'une carte (tc<r>). */

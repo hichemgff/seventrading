@@ -75,7 +75,8 @@ carte, un fouillis derrière le pseudo. Puis : **« Fais des bannières trading 
   point focal**, que gardent les recadrages (la bande du profil, le podium : `background-position`). `psCosStyle` écrit `--ps-bg`
   (`image-set` : la petite à 1x, la grande à 2x, sur l'onyx : la carte, le podium, les aperçus) et **`--ps-bg-l`** (`psBanFond(id, true)` :
   la grande dès la simple densité) que prend **l'en-tête du profil** (`.sph-ban`, `.cm-ig-h.ps-ban`) — il fait toute la largeur, la petite y
-  était floue. Le taureau en filigrane (`psBanX`) ne se pose pas sur une bannière qui a son œuvre.
+  était floue. Le taureau en filigrane (`psBanX`) ne se pose pas sur une bannière qui a son œuvre. **Depuis le 9 novembre 2026, la bande
+  du profil prend la version large** (`--ps-bg-w`, plus bas) ; `--ps-bg-l` n'y reste qu'en repli.
 - **Le traitement « bannière »** (`format: "banniere"`, `traiter_banniere` de `pass-art.py` ; les autres images gardent le leur) : le
   recadrage reste **dans** l'œuvre (il rétrécit au 16:9 — `ax`, `ay` disent où —, puis une marge de sûreté de 1,5 % de chaque côté,
   `rogne` ; jamais de noir ajouté) ; la luminance (`mix`) étalée entre ses percentiles ; **la clarté** (un contraste local qui sculpte,
@@ -120,6 +121,68 @@ carte, un fouillis derrière le pseudo. Puis : **« Fais des bannières trading 
   clairs (le Paestum de Gérôme, le Liber Studiorum de Turner : la vieille photo) ; un portrait recadré en largeur (Isenbrant, Christus) ;
   le Taureau de Potter (une scène de ferme) ; **Les Taureaux et les Ours de W. H. Beard** (1879) : l'original de 750 px, refusé par Commons
   (429), trop petit de toute façon pour 1 200 px.
+
+## La version large des bannières : l'en-tête du profil (9 novembre 2026)
+
+Demande de l'utilisateur : **« Il faut également que tu adaptes les bannières pour la page Mon profil, car elles sont découpées.
+Peut-être faire deux versions : une pour le tableau de bord, et une autre version adaptée à la page Mon profil dans Communauté. »**
+
+- **Le constat** (mesuré avant) : la bande `.sph-ban` de l'en-tête d'un profil (note `communaute-sphere`) fait toute la largeur et
+  150 à 214 px de haut (124 au téléphone) — 1 389 × 214 à 1 440 px, 1 235 × 192 à 1 280 (6,5:1), 356 × 124 au téléphone (2,9:1).
+  La scène 16:9 y était en `cover` : à 1 440, il n'en restait qu'une bande de 35 % de la hauteur (le port de Copenhague sans ses
+  quais, Brongniart sans fronton ni marches — des colonnes —, le Minotaure sans sa tête, l'Exchange sans sa tour, la moitié des
+  colonnes de Delphes) ; au téléphone 61 %, et la photo du profil (16 à 104 px, les 42 px du bas) passait sur le sujet (Europe et
+  son taureau).
+- **Deux versions** : la 16:9 d'avant reste partout — la carte de trader, son image partagée, le pupitre, le podium, le Trésor,
+  « Ma carte » (au pixel près : la carte et l'image partagée comparées à la production) ; **la version large ne sert que la bande
+  du profil** (`.sph-ban.sph-ban-l`).
+- **Les fichiers** (`traiter_large` de `pass-art.py`, la clé `l` de chaque bannière dans `pass-art-oeuvres.json`) :
+  `pass-art/<œuvre>-l.webp` (2 640 × 440, 6:1 ; la double densité et le téléphone) et `-l-p.webp` (1 320 × 220 ; la simple densité),
+  150 et 50 Ko au plus. **La zone du sujet** (`l.zone` : une boîte de l'original, dans l'œuvre — jamais le bord du papier, de la
+  plaque ni du cadre ; sans zone, la scène 16:9 entière) est posée sur toute la hauteur, au milieu ; même traitement que la 16:9
+  (sa clarté rapportée à la hauteur), les bords à peine assombris (`vig` 0,1). **Seize ont leur zone** : plus large quand
+  l'original a la matière (le Marché aux chevaux entier, l'Exchange et sa tour, Babel, le Parthénon, le port, la mer d'Aïvazovski,
+  l'Oxbow, la mer Égée, le char de Cambiaso, le griffon), plus haute quand la 16:9 coupait le sujet (le fronton de Brongniart, les
+  cornes du Minotaure, Europe sur le taureau, les foules de la douane, de la Bourse aux grains et de la Banque) ; **dix-sept gardent
+  la scène 16:9**. Au téléphone, la zone se cale à droite de la photo : Europe (Rembrandt) a une zone de 1,9:1 pour ne pas passer
+  dessous.
+- **Les côtés** : un fond tiré de la scène elle-même — reprise au-delà de ses bords (une continuité de tons : le ciel en haut, le
+  sol en bas), très floutée (60 px de travail près de la zone, 200 au loin, les ⅔ en hauteur : aucune forme ne s'y répète, le reflet
+  ne se voit pas), **dans la lumière de la gravure** (sa valeur sur `STOPS_BAN`, retrouvée couleur par couleur, assombrie puis remise
+  sur le dégradé : de l'or, jamais un beige gris), éteinte jusqu'à l'onyx aux deux bouts ; la zone s'y pose en fondu (`plume` : 14 %
+  de sa largeur de chaque côté ; 6 et 7 % pour Europe et Apollon, au bord de leur zone). Le grain d'argent sur toute l'image.
+  **Écartés en chemin** : le reflet peu flouté (on reconnaissait la scène en miroir, des chevrons), des traînées tirées du bord (des
+  pixels étirés), la scène agrandie jusqu'à couvrir la bande (une autre image derrière : la couture se voyait), le fond assombri en
+  RVB (un halo beige gris autour des scènes claires).
+- **Les bougies de Delphes**, redessinées au format (`psBanDecoLSVG`, 2 640 × 440) : la colonnade-graphique entière au milieu (2,4:1,
+  `PS_BAN_DECO_Z` 0,4), sept fûts de plus de chaque côté dont la tendance se poursuit, le Parnasse, le stylobate, sa grecque et son
+  reflet sur toute la largeur, un voile d'onyx aux deux bouts ; le décor 16:9 (`psBanDecoSVG`) ne change pas.
+- **L'affichage** : `psCosStyle` écrit aussi `--ps-bg-w` (`psBanLarge` : `image-set` — la petite à 1x, la grande à 2x —,
+  `50% 50%/auto 100%`, sur l'onyx) et `--ps-bz` (`psBanZone` : la part de la largeur de l'image que prend la zone, la 7e valeur du
+  registre court `PSA_R`, ou 0,4 pour les bougies) ; `sphBanHTML` pose `sph-ban-l` quand la bannière en a une. **Seule
+  `.sph-pf .sph-ban.sph-ban-l` lit `--ps-bg-w`** (sphere.css). Posée sur la hauteur de la bande, la zone est entière à toutes les
+  largeurs ; au-delà de 6:1 (le plein écran d'un grand écran), l'onyx de la page continue celui des bouts. Centrée ; quand la bande
+  est étroite, la zone se cale à droite de la photo du profil (`--sph-av-d` : son bord droit et un peu d'air — 192 px, 158, 120, 112,
+  92 selon la largeur du profil ; `--sph-ban-h` : la hauteur de la bande), sans sortir de la bande (8 px du bord), sinon elle reste
+  centrée : `background-position-x: max(50%, min(…))`.
+- **Le cache** : de nouveaux fichiers ; `psaUrl` leur donne `?v=` de **`PSA_VL`** (« 1 ») — à monter si on les refait (`PSA_VB` ne
+  bouge pas : les 16:9 n'ont pas changé d'un octet, `traiter_banniere` a été découpé sans rien changer à ce qu'il écrit).
+- **Refaire** : `python3 -I outils/communaute/pass-art.py --large` (toutes) ou `--large cos-b-nuit` ; les 16:9 ne sont refaites
+  que si elles manquent. Au registre (`registre.json`), `fichiers_l` et `zone_l` à côté de `fichiers` (qui garde ses deux tailles).
+  Un essai hors du dépôt avant de régénérer : `traiter_large` appelé sur le cache, puis la bande simulée à 1 389 × 214 et 356 × 124
+  avec la photo du profil.
+- **Le poids** : `pass-art/` **+3,0 Mo** (66 fichiers, 3 009 644 octets ; la grande de 27 à 113 Ko, la petite de 10 à 33 Ko), chargés
+  seulement sur un profil ; `index.html` **+10 Ko** (17 263 885 → 17 274 402 octets : le décor large des bougies, `psBanLarge`,
+  `psBanZone`, la règle de la bande, le registre court).
+- **Tests** : `sphere.mjs` (la bande prend la version large — ses deux images à leur taille, posée sur sa hauteur —, la carte de
+  trader garde la 16:9, seule la bande lit `--ps-bg-w`, la zone entière dans la bande et hors de la photo quand la place le permet) ;
+  `passart.mjs` (chaque bannière a sa version large, légère, sa zone dite ; la page dit la même zone que le dépôt, chaque image se
+  charge à sa taille ; le registre couvre `fichiers_l`). Passés : `sphere`, `passcos`, `passart`, `JD_SANS3D=1 pass`, `geoo`,
+  `sfeed` en 1440 900 et 390 844.
+- **À valider avec l'utilisateur** : le principe (la scène entière au milieu de la bande, ses côtés qui s'éteignent dans l'onyx,
+  plutôt qu'une bande remplie mais coupée) — à 1 440 px, la scène fait de 330 à 540 px des 1 389 de la bande ; les seize zones choisies (plus
+  larges ou plus hautes que la 16:9) ; le halo d'or autour des scènes claires (Brongniart, l'Exchange, le Minotaure) ; les bougies
+  redessinées en colonnade de 29 fûts ; au téléphone, la zone calée à droite de la photo.
 
 ## La carte de trader au niveau des cartes du Codex (`psCarteHTML` → `.ps-tc.ps-tc2`)
 

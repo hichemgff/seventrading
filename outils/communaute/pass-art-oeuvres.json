@@ -1,5 +1,5 @@
 {
- "note": "Les œuvres du Minotor Pass : une entrée par image (outils/communaute/pass-art.py). crop = la boîte [x0, y0, x1, y1] en fractions de l'image source (auto : l'objet entier) ; fond = auto (le fond clair du musée effacé) ou non ; vig = les bords d'une scène à fond perdu qui s'enfoncent dans le noir ; fx, fy = le point à garder en vue (en %) quand la vignette est carrée ; cartes = les cartes du Codex qu'elle illustre ; format = large pour une bannière (le boss, la saison).",
+ "note": "Les œuvres du Minotor Pass : une entrée par image (outils/communaute/pass-art.py). crop = la boîte [x0, y0, x1, y1] en fractions de l'image source (auto : l'objet entier) ; fond = auto (le fond clair du musée effacé) ou non ; vig = les bords d'une scène à fond perdu qui s'enfoncent dans le noir ; fx, fy = le point à garder en vue (en %) quand la vignette est carrée ; cartes = les cartes du Codex qu'elle illustre ; format = large pour une bannière (le boss, la saison). Une bannière : l = sa version large, la bande de l'en-tête d'un profil (9 novembre 2026) — zone = la boîte du sujet [x0, y0, x1, y1] en fractions de l'image source, dans l'œuvre (sans zone : la scène 16:9), posée sur toute la hauteur d'une bande de 6:1 ; plume = la part de sa largeur fondue dans son fond, de chaque côté (0,14).",
  "oeuvres": [
   {
    "id": "cos-a-chouette",
@@ -233,7 +233,15 @@
    "titre": "Johan Christian Dahl : le port de Copenhague au clair de lune",
    "fx": 45,
    "fy": 40,
-   "q": 70
+   "q": 70,
+   "l": {
+    "zone": [
+     0.015,
+     0.18,
+     0.985,
+     0.82
+    ]
+   }
   },
   {
    "id": "cos-b-ardoise",
@@ -256,7 +264,8 @@
    "fx": 50,
    "fy": 40,
    "gamma": 1.15,
-   "q": 58
+   "q": 58,
+   "l": {}
   },
   {
    "id": "cos-b-sable",
@@ -281,7 +290,16 @@
    "date_fr": "1632",
    "fx": 40,
    "fy": 45,
-   "q": 70
+   "q": 70,
+   "l": {
+    "zone": [
+     0.015,
+     0.3,
+     0.985,
+     0.955
+    ],
+    "plume": 0.06
+   }
   },
   {
    "id": "cos-b-egibi",
@@ -303,7 +321,15 @@
    "fx": 40,
    "fy": 42,
    "q": 60,
-   "gamma": 1.3
+   "gamma": 1.3,
+   "l": {
+    "zone": [
+     0.015,
+     0.22,
+     0.985,
+     0.82
+    ]
+   }
   },
   {
    "id": "cos-b-poseidonia",
@@ -328,7 +354,8 @@
    "noir": 0.08,
    "lisse": 3,
    "nettete": 0.4,
-   "q": 56
+   "q": 56,
+   "l": {}
   },
   {
    "id": "cos-b-marbre",
@@ -350,7 +377,15 @@
    "fx": 45,
    "fy": 38,
    "gamma": 1.1,
-   "q": 66
+   "q": 66,
+   "l": {
+    "zone": [
+     0.02,
+     0.1,
+     0.97,
+     0.72
+    ]
+   }
   },
   {
    "id": "cos-b-aube",
@@ -375,7 +410,15 @@
    "lisse": 5,
    "nettete": 0.0,
    "clarte": 0.35,
-   "q": 72
+   "q": 72,
+   "l": {
+    "zone": [
+     0.073,
+     0.18,
+     0.927,
+     0.72
+    ]
+   }
   },
   {
    "id": "cos-b-balance",
@@ -400,7 +443,15 @@
    "gamma": 1.15,
    "q": 56,
    "lisse": 3,
-   "nettete": 0.4
+   "nettete": 0.4,
+   "l": {
+    "zone": [
+     0.064,
+     0.22,
+     0.936,
+     0.82
+    ]
+   }
   },
   {
    "id": "cos-b-char",
@@ -423,7 +474,16 @@
    "fx": 55,
    "fy": 40,
    "inv": 1,
-   "q": 64
+   "q": 64,
+   "l": {
+    "zone": [
+     0.064,
+     0.065,
+     0.936,
+     0.66
+    ],
+    "plume": 0.07
+   }
   },
   {
    "id": "cos-b-egee",
@@ -444,7 +504,15 @@
    "titre": "Frederic Edwin Church : la mer Égée",
    "fx": 62,
    "fy": 40,
-   "q": 66
+   "q": 66,
+   "l": {
+    "zone": [
+     0.015,
+     0.06,
+     0.985,
+     0.78
+    ]
+   }
   },
   {
    "id": "cos-b-quadriges",
@@ -465,7 +533,15 @@
    "titre": "Rosa Bonheur : le Marché aux chevaux",
    "fx": 58,
    "fy": 48,
-   "q": 70
+   "q": 70,
+   "l": {
+    "zone": [
+     0.06,
+     0.2,
+     0.94,
+     0.88
+    ]
+   }
   },
   {
    "id": "cos-b-ariane",
@@ -488,7 +564,8 @@
    "date_fr": "1898",
    "fx": 60,
    "fy": 38,
-   "q": 64
+   "q": 64,
+   "l": {}
   },
   {
    "id": "cos-b-labyrinthe",
@@ -515,7 +592,8 @@
    "nettete": 0.0,
    "lisse": 3,
    "doux": 0.5,
-   "q": 60
+   "q": 60,
+   "l": {}
   },
   {
    "id": "cos-b-meandre",
@@ -536,7 +614,15 @@
    "titre": "Thomas Cole : vue du mont Holyoke après un orage, le méandre de l’Oxbow",
    "fx": 62,
    "fy": 48,
-   "q": 66
+   "q": 66,
+   "l": {
+    "zone": [
+     0.015,
+     0.2,
+     0.985,
+     0.82
+    ]
+   }
   },
   {
    "id": "cos-b-aurore",
@@ -559,7 +645,8 @@
    "fy": 35,
    "gamma": 1.5,
    "noir": 0.06,
-   "q": 70
+   "q": 70,
+   "l": {}
   },
   {
    "id": "cos-b-attelage",
@@ -584,7 +671,8 @@
    "noir": 0.08,
    "q": 58,
    "lisse": 3,
-   "nettete": 0.4
+   "nettete": 0.4,
+   "l": {}
   },
   {
    "id": "cos-b-noeud",
@@ -609,7 +697,8 @@
    "nettete": 0.4,
    "q": 54,
    "gamma": 1.25,
-   "doux": 0.6
+   "doux": 0.6,
+   "l": {}
   },
   {
    "id": "cos-b-pourpre",
@@ -630,7 +719,8 @@
    "titre": "Claude Lorrain : les Troyennes incendiant leur flotte",
    "fx": 50,
    "fy": 40,
-   "q": 64
+   "q": 64,
+   "l": {}
   },
   {
    "id": "cos-b-or",
@@ -655,7 +745,8 @@
    "date_fr": "vers 1624–1630",
    "fx": 50,
    "fy": 38,
-   "q": 64
+   "q": 64,
+   "l": {}
   },
   {
    "id": "cos-b-griffon",
@@ -681,7 +772,15 @@
    "lisse": 3,
    "nettete": 0.3,
    "q": 54,
-   "doux": 0.55
+   "doux": 0.55,
+   "l": {
+    "zone": [
+     0.15,
+     0.16,
+     0.8,
+     0.72
+    ]
+   }
   },
   {
    "id": "cos-b-minotaure",
@@ -709,7 +808,15 @@
    "gamma": 1.35,
    "clarte": 0.7,
    "noir": 0.08,
-   "q": 64
+   "q": 64,
+   "l": {
+    "zone": [
+     0.015,
+     0.235,
+     0.985,
+     0.735
+    ]
+   }
   },
   {
    "id": "cos-b-olympe",
@@ -731,7 +838,8 @@
    "fx": 66,
    "fy": 34,
    "gamma": 1.15,
-   "q": 62
+   "q": 62,
+   "l": {}
   },
   {
    "id": "cos-b-dionysos",
@@ -756,7 +864,8 @@
    "date_fr": "1520–1523",
    "fx": 45,
    "fy": 36,
-   "q": 62
+   "q": 62,
+   "l": {}
   },
   {
    "id": "cos-b-wallstreet",
@@ -778,7 +887,8 @@
    "fx": 42,
    "fy": 40,
    "q": 60,
-   "gamma": 1.3
+   "gamma": 1.3,
+   "l": {}
   },
   {
    "id": "cos-b-douane",
@@ -803,7 +913,15 @@
    "gamma": 1.2,
    "q": 56,
    "lisse": 3,
-   "nettete": 0.4
+   "nettete": 0.4,
+   "l": {
+    "zone": [
+     0.093,
+     0.2,
+     0.907,
+     0.81
+    ]
+   }
   },
   {
    "id": "cos-b-greenock",
@@ -824,7 +942,8 @@
    "titre": "Robert Salmon : la douane de Greenock, en Écosse",
    "fx": 60,
    "fy": 40,
-   "q": 64
+   "q": 64,
+   "l": {}
   },
   {
    "id": "cos-b-royal",
@@ -848,7 +967,15 @@
    "inv": 1,
    "lisse": 3,
    "nettete": 0.4,
-   "q": 60
+   "q": 60,
+   "l": {
+    "zone": [
+     0.035,
+     0.262,
+     0.965,
+     0.955
+    ]
+   }
   },
   {
    "id": "cos-b-banque",
@@ -874,7 +1001,15 @@
    "noir": 0.06,
    "q": 56,
    "lisse": 3,
-   "nettete": 0.4
+   "nettete": 0.4,
+   "l": {
+    "zone": [
+     0.093,
+     0.2,
+     0.907,
+     0.81
+    ]
+   }
   },
   {
    "id": "cos-b-rotonde",
@@ -899,7 +1034,8 @@
    "inv": 1,
    "lisse": 3,
    "nettete": 0.4,
-   "q": 60
+   "q": 60,
+   "l": {}
   },
   {
    "id": "cos-b-brongniart",
@@ -923,7 +1059,15 @@
    "fy": 42,
    "gamma": 1.7,
    "noir": 0.1,
-   "q": 62
+   "q": 62,
+   "l": {
+    "zone": [
+     0.16,
+     0.265,
+     0.78,
+     0.75
+    ]
+   }
   },
   {
    "id": "cos-b-beurs",
@@ -948,7 +1092,8 @@
    "date_fr": "vers 1670–1690",
    "fx": 62,
    "fy": 40,
-   "q": 64
+   "q": 64,
+   "l": {}
   },
   {
    "id": "cos-b-panique",
@@ -971,7 +1116,8 @@
    "fy": 38,
    "gamma": 1.3,
    "noir": 0.08,
-   "q": 60
+   "q": 60,
+   "l": {}
   },
   {
    "id": "cos-b-oudebeurs",
@@ -996,7 +1142,8 @@
    "date_fr": "vers 1670",
    "fx": 55,
    "fy": 40,
-   "q": 62
+   "q": 62,
+   "l": {}
   },
   {
    "id": "zeus",

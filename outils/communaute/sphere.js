@@ -294,9 +294,11 @@ function sphPresMaj(){
    Pass ne peint plus tout l'en-tête : la bannière seule, l'en-tête reste du verre du site), la photo qui la chevauche, sous le
    nom le titre du Pass, « Là maintenant » et ses insignes, la vitrine du Codex, le titre des records. La tête de l'accueil
    (spTeteHTML avec accueil) ne change pas. */
+// La bannière du Pass prend ici sa version large quand elle en a une (sph-ban-l : --ps-bg-w, psBanLarge — la bande très basse
+// rognait la scène 16:9 et coupait son sujet ; 9 novembre 2026) ; partout ailleurs, la version d'avant.
 function sphBanHTML(uid){
-  var ban=typeof psBanDe==='function'?psBanDe(uid):'';
-  return '<div class="sph-ban'+(ban?' ps-ban ps-'+ban:' sph-ban-c')+'" aria-hidden="true" data-carre>'+(ban&&typeof psBanX==='function'?psBanX(ban):'')+'</div>';
+  var ban=typeof psBanDe==='function'?psBanDe(uid):'', l=ban&&typeof psBanZone==='function'&&psBanZone(ban)>0;
+  return '<div class="sph-ban'+(ban?' ps-ban ps-'+ban+(l?' sph-ban-l':''):' sph-ban-c')+'" aria-hidden="true" data-carre>'+(ban&&typeof psBanX==='function'?psBanX(ban):'')+'</div>';
 }
 function sphInsHTML(uid){
   if(typeof psEqDe!=='function'||typeof psInsMiniHTML!=='function')return '';
