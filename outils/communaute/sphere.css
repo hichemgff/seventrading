@@ -138,6 +138,8 @@
 #view-commu .cm-pf.sph-pf .cm-ig-av.story{background:#8E8E93}
 #view-commu .cm-pf.sph-pf .cm-ig-av.story::after{border-color:var(--sph-carte)}
 html.v2 #view-commu .cm-pf.sph-pf .cm-ig-av.story .ps-cad{border-width:clamp(1.5px,.28em,14px)!important}
+/* le badge « Trader vérifié » passe au-dessus de l'anneau de la story (son filet le traversait), détouré de la couleur de la carte */
+#view-commu .cm-pf.sph-pf .cm-pf-ok{z-index:3;outline:3px solid var(--sph-carte)}
 #view-commu .cm-pf.sph-pf .cm-ig-av .cm-ro.xl .cm-av{font-size:44px}
 #view-commu .cm-pf.sph-pf .cm-ig-l1 h2{grid-area:nom;align-self:end;padding-top:16px;font-size:30px;letter-spacing:-.03em}
 #view-commu .cm-pf.sph-pf .sph-sous{grid-area:sous;align-self:start;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;min-width:0;padding-top:8px}
