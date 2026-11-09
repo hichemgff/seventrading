@@ -59,6 +59,9 @@ encore des éléments trading également ! »** Rien de ce qu'il a retiré ne re
 
 ### La pièce des Mint’or (`psMintSVG`, `psMintDefs`, `#ps-mintor`, `PS_MINT_M`)
 
+**Remplacée le 9 novembre 2026 par la pièce du Labyrinthe** (« j'aime pas du tout » : la section du même nom, à la fin de la note) ;
+ce qui suit est l'historique.
+
 - Une pièce d'or frappée, au langage des médailles du Pass : **la tranche cannelée** (un trait en tirets autour), le listel d'or et son arête
   de lumière en haut à gauche, **le champ d'onyx**, un grènetis, et frappé au milieu **le « M » de Minotor aux jambages recourbés en cornes
   de taureau** (un trait d'or et son ombre). Lisible de 14 à 64 px (vue à 14, 16, 18, 22, 24, 32, 44 et 64).
@@ -117,7 +120,8 @@ image de plus dans `pass-art/` (tout est dessiné en SVG).
   l'image partagée (la carte arrondie sur sa nappe ou sur le noir).
 - ~~Les quatorze matières et leurs couleurs plus sourdes ; la barre d'alpha pâle ; l'ambiance qui éclaire aussi l'œuvre en « écran ».~~
   Sans objet : les ambiances sont retirées (plus bas).
-- La pièce : le « M » aux cornes (plutôt que le sceau du taureau, illisible à 14 px) ; la tranche cannelée.
+- ~~La pièce : le « M » aux cornes (plutôt que le sceau du taureau, illisible à 14 px) ; la tranche cannelée.~~ Refusée le 9 novembre
+  2026 (« j'aime pas du tout ») : la pièce du Labyrinthe, plus bas.
 - Les trente objets du trading, leurs noms et leurs raretés ; les avatars en médailles dessinées (l'ours, le taureau).
 
 ## Les ambiances retirées (8 novembre 2026)
@@ -150,3 +154,103 @@ Demande de l'utilisateur, au téléphone : **« Enlève les ambiances, ça sert 
   (une annonce d'ambiance à soi retirée, l'offre refusée, celle d'un autre intacte et invisible) ; adaptés : `pass.mjs` (deux objets de
   départ, sept genres, neuf sections, l'aperçu et le survol d'une ambiance remplacés par leur absence), `passcos.mjs` (« 7 bis », les
   24 objets du trading), `admintout.mjs` (sept genres portés).
+
+## La pièce du Labyrinthe (9 novembre 2026)
+
+Demande de l'utilisateur : **« Refais-moi les Mint'or, j'aime pas du tout, fais-moi quelque chose d'exceptionnel. »** La pièce de la vague
+4 (le « M » aux cornes sur un champ d'onyx, plus haut) est remplacée. Le concept, d'après les statères d'argent de Cnossos (Ve-IVe siècle
+av. J.-C. : le Minotaure d'un côté, le labyrinthe de l'autre — la carte « le Labyrinthe » du Codex en montre un) : **un flan d'or épais
+frappé au marteau**, un peu irrégulier, le coin frappé un peu de côté, le bord arrondi et un peu écrasé ; **un or vivant** (le relief poli,
+la patine sombre dans les creux) ; **l'avers**, la tête du Minotaure de face, ses cornes en croissant et le creux du front dessinent le
+« M » de Minotor (une arête polie court sur le bord des cornes et le V du front), la légende **MINT’OR** en capitales de Cinzel et un
+grènetis ; **le revers**, le labyrinthe carré de Cnossos (le classique à sept circuits, tous ses demi-tours sur l'axe, l'entrée en haut)
+dans un carré creux, et **en son cœur une bougie qui monte** (creuse, comme les chandeliers de l'appli quand ça monte) ; **la tranche
+striée**. Jamais un montant, jamais de vert ni de rouge ; ni reflet holographique ni irisé, ni « or liquide », ni son. **Aucun identifiant
+d'avant ne change** : `psI('drachme')`, `psMintSVG`, `psMintDefs`, `#ps-mintor`, `psDeltaVisuel`, `ps3Delta`, `ps3PieceDelta`, la clé
+`'delta'` des portraits ; `PS_MINT_M` reste tel quel (le monogramme de la malle d'Hermès, `ps3Motif`).
+
+### L'icône (`pass.js` : `PS_MINT`, `psMintTete`, `psMintLettres`, `psMintCorps`, `psMintCorpsP`, `psMintDefs`, `psMintSVG`)
+
+- **Les tracés, sur la grille de 64 de la pièce** (`PS_MINT`) : la tête (`g`, la moitié gauche en courbes de Bézier depuis le creux du
+  front `v` — la corne qui monte et se recourbe, la joue, le mufle — ; la droite en miroir, `psMintTete`), l'oreille, l'œil (en amande,
+  l'angle du regard sévère), le sourcil, le naseau, le mufle, les anneaux des cornes, les mèches du front, l'arête polie ; le centre du
+  coin `c` (32,4 ; 31,7 : frappé un peu de côté), le grènetis `gr`, la légende (`lg`, `lh`). **La légende en Cinzel 900 sans charger de
+  police** : les contours des sept lettres tirés de la police (fontTools, capitale = 100, `PS_MINT.gl`), posés sur l'arc du bas, debout,
+  le pied vers le bord (`psMintLettres` : le tracé, la place, l'angle) — la même pour le SVG et les canevas.
+- **Deux symboles** dans `#ps-mint-defs` : **`#ps-mintor`, la pièce entière** (le flan martelé et son arête de lumière, le champ du coin, le
+  grènetis et la légende en relief, la tête en or et son contour de patine, l'ombre portée, l'arête polie du « M ») et **`#ps-mintor-p`,
+  la petite** (14 à 24 px : le disque d'or, un liseré sombre, la lumière sur le bord, **la silhouette de la tête cornue** en patine sombre
+  — lisible d'un coup d'œil, vue de 14 à 24 px sur le noir, le gris d'une carte, le clair et le blanc, en simple et double densité).
+  `psI('drachme')` pose les deux (`use.ps-mint-p`, `use.ps-mint-g`) ; **la feuille de style choisit** (`pass.css`) : la petite partout,
+  la grande dans `.ps-ap-dr` (les aperçus de 44 à 64 px : la piste avant le portrait 3D, les messages). `psMintSVG(true, w)` : une image
+  autonome, la petite sous 32 px. Chaque forme dit sa couleur (le trait et le remplissage hérités de `.cmx svg` n'y entrent pas).
+- **Les couleurs** : l'or seulement (le flan `#FFF2C4` → `#5A3A0A`, le relief `#FFF8DC` → `#A36F1E`, la patine `#3A2306`) ; le mode clair ne
+  change rien (l'icône garde ses couleurs, le liseré sombre la détache du blanc).
+
+### La pièce en volume (`pass-3d.js` : `PS3_MINT`, `ps3MintFace`, `ps3MintCartes`, `ps3MintGeo`, `ps3MintTex`, `ps3MintEnv`, `ps3PieceDelta`)
+
+- **Le relief de chaque face** (`ps3MintFace`) : les mêmes tracés dessinés en masques sur un canevas (1 024 px, ou 512), puis **la
+  distance de chaque point au bord de sa forme** (`ps3MintDist` : Felzenszwalb et Huttenlocher, exacte, sur le seul rectangle de la forme)
+  fait le modelé — une corne ronde, un front et un mufle bombés (adoucis par un flou : la distance seule faisait une arête vive au milieu
+  du visage), des lettres biseautées, des perles rondes, les yeux, les naseaux, le pli du mufle et les anneaux creusés ; au revers, le
+  carré creux, les murs ronds du labyrinthe (`ps3MintLaby`), la bougie et ses mèches ; partout, le bourrelet du coin, une ondulation douce
+  du flan (des sinus) et vingt-quatre coups de marteau (de petites cuvettes lisses, un hasard fixe).
+- **Du relief aux cartes** (`ps3MintCartes`) : **la couleur** (l'or, plus clair sur les sommets polis, la patine brune dans les creux et
+  autour des reliefs), **l'ORM** (l'occlusion, la rugosité — polie au sommet, mate dans les creux —, le métal — la patine n'en est pas),
+  **la carte de normales du détail** (ce que la géométrie ne porte pas) et le relief large réduit à 256 × 256 (`hm`). La tranche
+  (`ps3MintTranche`) : 256 cannelures fines un peu inégales, la patine au fond de chacune.
+- **La géométrie** (`ps3MintGeo`) : pour chaque angle, un profil continu — l'avers du centre au bord (bombé, **soulevé par le relief
+  large** : un vrai relief, pas seulement des normales), la tranche (un arrondi un peu écrasé, son épaisseur et son renflement varient
+  autour), le revers ; le flan irrégulier (`ps3MintR`, celui de l'icône un peu plus marqué) ; les normales calculées sur le profil entier
+  (rien ne casse d'une matière à l'autre) ; trois groupes et trois matières (l'avers, la tranche, le revers). 320 × 237 sommets (160 × 107
+  en léger). L'avers regarde +z, rayon 1 environ, 0,18 d'épaisseur au centre, comme l'ancienne.
+- **Le studio de la pièce** (`ps3MintEnv`, posé en `envMap` sur ses trois matières) : de grandes boîtes à lumière chaudes (en haut, des
+  deux côtés, devant), un contre-jour froid — celui des coffres (`ps3EnvCoffre`) laissait sa face dans le noir de trois quarts.
+- **`ps3PieceDelta(o)`** → `{g, tex}` comme avant ; `o.leger` : les textures de 512 (celles de 1 024 si elles sont déjà là) et la géométrie
+  légère — **conseillé pour plusieurs pièces à la fois** (la corne d'abondance de Ploutos) ; d'office en rendu logiciel (sauf
+  `JD_PS3_PLEIN`). `ps3Delta(N, revers)` : la couleur d'une face (une texture neuve, comme avant) ; `ps3Cannelure()` : la tranche en
+  normales.
+- **Dessinée une fois par visite** : les canevas et la géométrie gardés dans `PS3_MINT` ; les textures jetées avec la scène se renvoient
+  seules à la carte graphique à la suivante. Le coût : sur la machine des tests (sans carte graphique, chargée), les deux faces de 1 024 px en 1,6 s environ (les masques
+  0,15 s, les distances 0,15 s, les flous 0,6 s, les cartes 0,4 s), la géométrie 0,05 s ; quatre fois moins en 512. Il se paie d'ordinaire
+  au portrait de la piste (un moment libre, onglet Coffres), sinon à l'ouverture d'un doublon.
+
+### Où elle paraît
+
+- **L'icône** : la plaque, le pupitre, la capsule de la barre de la Communauté, les pastilles de prix (coffres, Néo-Agora, marché), les
+  tâches, le Grand Livre, les messages, les clés.
+- **Le portrait 3D** (`psDeltaVisuel`, la piste) : plus grand (98 × 82 et 78 × 65 ; 82 × 68 et 66 × 55 au téléphone). **Sa clé est neuve**
+  (`ps3PortraitCle(t)` : `'delta'` → `PS3_PIECE_CLE` = `mintor2`, soit `ps3-portrait-v3-mintor2`) : l'ancien portrait gardé en
+  `sessionStorage` n'est plus relu. `PS3_PORTRAITS` et `PS3_PORTRAIT_CLE` n'ont pas changé : le chantier des coffres, fait en même temps,
+  passe la seconde à `v4`, et deux lignes voisines changées des deux côtés se heurtent à la fusion (essayé : git les met en conflit).
+- **Le doublon** (note `communaute-pass-ouverture`) : `ps3PieceDelta({leger})`, la pièce plus grande (0,44 au lieu de 0,34, son centre à
+  0,47 : elle se pose sur le socle), qui finit de trois quarts (tournée de 0,3 rad, penchée de 0,07) : la tranche et la lumière.
+- **Ce qui ne la dessine pas** : l'image de la carte de trader (`psCarteImage`) et le bilan de saison n'ont pas de pièce.
+
+### Tests et livrables (9 novembre 2026)
+
+- **Les tests** (1440 900 et 390 844) : `geoo` (320 × 599), `sfeed` (sans erreur), `passcos` 56 sur 56 (« la pièce des Mint’or : un seul
+  symbole frappé (#ps-mintor), sans trait hérité » vaut toujours : la petite est un second symbole), `passart` 67 sur 67, `pass` 298 sur 298
+  et 297 sur 297, `passpro` 61 sur 61 et 64 sur 64, `minotorpass` 91 sur 91 et 90 sur 90, `passmarche` 114 sur 114 aux deux
+  tailles, `coffreouv` 169 sur 169 aux deux tailles (le doublon : la pièce plus grande ne fait pas d'aplat d'or — moins de 6 % de l'écran
+  dans les ors de la marque). **Adapté** : `pass.mjs` lisait les portraits sous `PS3_PORTRAIT_CLE + t` ; il lit `ps3PortraitCle(t)` (cinq
+  portraits gardés) et vérifie en plus que la pièce est sous sa clé neuve (`…mintor2`), jamais sous l'ancienne. Au téléphone, une relance
+  sous charge (des captures en même temps) a vu échouer « l'onglet Succès : Tes insignes » (la section lue 0,7 s après l'onglet, pas encore
+  là) : rien de la pièce ; seul, il passe.
+- **Les livrables** (hors dépôt, dans le dossier de travail de la session) : la pièce en grand (l'avers et le revers de trois quarts et de
+  face, 1 600 px), l'icône dessinée en grand, l'icône de 14 à 64 px sur le noir, une carte sombre, le gris clair et le blanc (simple et
+  double densité), les captures de l'appli (le haut du Pass, la plaque, le pupitre, les prix des coffres, la Néo-Agora, la piste et son
+  portrait 3D, le Grand Livre ; 1 440 et 390 en double densité), le doublon figé (390, double densité : la pièce qui tourne, qui se pose),
+  une vidéo H.264 de la pièce qui tourne (960 × 960, 3,6 s, 30 images par seconde, un tour entier, elle boucle).
+
+**Le poids** : `index.html` **+32 Ko** (17 195 078 → 17 227 014 octets : les tracés et la légende de l'icône, la pièce en volume) ; aucune image de
+plus (tout est dessiné : les contours de Cinzel sont dans le code).
+
+### À valider avec l'utilisateur
+
+- La tête du Minotaure (les cornes en croissant et le creux du front pour le « M », le regard sévère, les oreilles) ; la petite icône en
+  silhouette sombre sur le disque d'or (plutôt qu'une tête d'or sur un champ sombre, trop proche de la pièce refusée).
+- La légende MINT’OR en bas (dans l'icône, de 44 à 64 px, elle n'est qu'une texture ; elle se lit sur la 3D).
+- Le revers : le labyrinthe carré à sept circuits et la bougie creuse au cœur (plutôt qu'une courbe haussière).
+- La matière : les coups de marteau, la patine, le flan irrégulier ; le studio de la pièce (plus clair que celui des coffres).
+- La pièce plus grande et de trois quarts à la fin du doublon ; le portrait plus grand sur la piste.

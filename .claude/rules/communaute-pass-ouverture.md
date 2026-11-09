@@ -20,9 +20,9 @@ ni le tirage (`psCoffreOuvrir`).
   image toute noire 0,9 s après le départ retire le canevas, `PS3.ko`) ; un seul rendu (`PS3.ren`), une scène par ouverture, jetée par
   `ps3Arreter`. Le bloom serre sa lueur (`bloomFactors` [1, 0,82, 0,52, 0,2, 0,05] : ses niveaux les plus larges voilaient l'écran de gris).
 - **Les quatre coffres** (`ps3Coffre`, `PS3_COF`), **refaits le 8 novembre 2026** (« ce qui me dérange, c'est le design des boîtes » :
-  note `communaute-pass-art`, « Les coffres 3D ») — la malle de voyage d'Hermès, la mallette d'aluminium de Ploutos, la mallette noire que
-  l'or gagne de Midas, la caisse blindée du Minotaure — et leurs pièces animées (`cof`, `piv`, `filet`, `fond`, `fuite`, plus `yF` : la
-  hauteur de la fente, d'où partent la poussière de lumière et la sphère) ; leur encombrement reste celui des coffres de bois ; la vitrine
+  note `communaute-pass-coffres`) — la malle de voyage d'Hermès, le Trésor de Ploutos (un temple de marbre et d'argent, son toit pour
+  couvercle, depuis le 9 novembre 2026), la mallette noire que l'or gagne de Midas, la caisse blindée du Minotaure — et leurs pièces
+  animées (`cof`, `piv`, `filet`, `fond`, `fuite`, plus `yF` : la hauteur de la fente, d'où partent la poussière de lumière et la sphère) ; leur encombrement reste celui des coffres de bois ; la vitrine
   et les portraits. Rien de la chorégraphie, des phases, des durées, du doublon, de « Passer » ni du mouvement réduit ne change.
 - **Le tampon de profondeur passe à 24 bits** (`stencilBuffer:true` sur le rendu du post-traitement, 8 novembre 2026) : en 16 bits (le
   défaut de three r128), des surfaces proches se battaient (le dessous d'un couvercle ouvert et sa doublure, les filets gravés).
@@ -106,9 +106,10 @@ en F, entre dans la lumière en H ; ses secousses sont sans hasard (des sinus), 
 ## Le doublon (un objet déjà à soi, changé en Mint’or)
 
 Tout pareil jusqu'à G ; puis **la sphère ne remplit pas l'écran** : sa fin (`X`, **1,0 s** au lieu de H + I, `PS3_DBL`) — elle **se
-condense** (0,3 s, un éclat) **en une pièce de Mint’or** (`ps3PieceDelta` : la pièce frappée de la vague 4, le « M » aux cornes, la tranche
-cannelée), qui **tourne** (trois tours, de plus en plus lents), descend et **se pose** debout devant le coffre, sa face vers nous (un petit
-rebond). La carte paraît 0,32 s après le début de X, **plus petite** (`.ps-ouv.dbl .ps-ouv-face` : `scale: .8`), **« Déjà à toi · +X
+condense** (0,3 s, un éclat) **en une pièce de Mint’or** (`ps3PieceDelta` : depuis le 9 novembre 2026, la pièce du Labyrinthe — note
+`communaute-pass-cosmetiques-2`), qui **tourne** (trois tours, de plus en plus lents ; on voit passer le labyrinthe du revers), descend et
+**se pose** debout devant le coffre, sa face vers nous (un petit rebond ; depuis la pièce du Labyrinthe, plus grande — 0,44 au lieu de
+0,34 — et posée de trois quarts, tournée de 0,3 rad et penchée de 0,07). La carte paraît 0,32 s après le début de X, **plus petite** (`.ps-ouv.dbl .ps-ouv-face` : `scale: .8`), **« Déjà à toi · +X
 Mint’or »**, **sur le noir avec une lueur douce de la rareté** (le champ d'un doublon est une lueur, la 3D reste visible ; pas de mot
 géant). **Une ombre douce sous le texte** (`.ps-ouv.dbl.p3d .ps-ouv-t::before`, un dégradé radial noir, relecture du 8 novembre
 2026) : le socle éclairé derrière rendait « Divin · Cadre » presque illisible, et des éclats tombés passaient sous les lignes. **Les
