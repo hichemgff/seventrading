@@ -153,27 +153,255 @@ function ps3Lueur(){
   g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.25,'rgba(255,255,255,.55)');g.addColorStop(.6,'rgba(255,255,255,.12)');g.addColorStop(1,'rgba(255,255,255,0)');
   x.fillStyle=g;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c);
 }
-// La face de la pièce des Mint’or (vague 4) : la même que le symbole #ps-mintor de la page (pass.js : psMintCorps) — le listel d'or,
-// le champ d'onyx, le grènetis, le « M » aux cornes de taureau frappé en or —, dessinée au canevas (Path2D) pour la 3D.
-function ps3Delta(N){
-  N=N||128;var c=document.createElement('canvas');c.width=c.height=N;var x=c.getContext('2d'), k=N/64;x.scale(k,k);
-  var or=x.createLinearGradient(0,0,64,64);[[0,'#fff0bd'],[.22,'#f3cf72'],[.48,'#b8862a'],[.7,'#f6d98c'],[1,'#7a5414']].forEach(function(z){or.addColorStop(z[0],z[1])});
-  x.fillStyle=or;x.fillRect(0,0,64,64);
-  x.lineWidth=1.2;x.strokeStyle='rgba(36,22,4,.85)';
-  var on=x.createRadialGradient(25.6,21.8,1,32,32,26.4);on.addColorStop(0,'#2a2014');on.addColorStop(.62,'#110d08');on.addColorStop(1,'#050403');
-  x.beginPath();x.arc(32,32,26.4,0,Math.PI*2);x.fillStyle=on;x.fill();x.stroke();
-  x.globalAlpha=.7;x.lineWidth=.55;x.strokeStyle=or;x.beginPath();x.arc(32,32,25.4,0,Math.PI*2);x.stroke();x.globalAlpha=1;
-  x.fillStyle=or;x.globalAlpha=.8;for(var i=0;i<40;i++){var t=i/40*Math.PI*2;x.beginPath();x.arc(32+23.4*Math.cos(t),32+23.4*Math.sin(t),.72,0,Math.PI*2);x.fill()}x.globalAlpha=1;
-  var m=typeof PS_MINT_M!=='undefined'?new Path2D(PS_MINT_M):null;
-  if(m){x.lineCap='round';x.lineJoin='round';x.lineWidth=4.6;x.save();x.translate(.6,.9);x.strokeStyle='rgba(0,0,0,.7)';x.stroke(m);x.restore();x.strokeStyle=or;x.stroke(m)}
-  var t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t;
+/* ── La pièce des Mint’or en volume : la pièce du Labyrinthe (9 novembre 2026) ──
+   Les mêmes tracés que l'icône (pass.js : PS_MINT, psMintTete, psMintLettres), dessinés une fois par taille et gardés pour la visite
+   (PS3_MINT) : pour chaque face, un relief (en unités de la grille de 64 ; la distance au bord de chaque forme fait le modelé — une
+   corne ronde, un front bombé, des lettres biseautées), puis la couleur (l'or, la patine sombre qui reste dans les creux, les sommets
+   polis), la rugosité et le métal, et le détail du relief en carte de normales. Le flan : un disque épais frappé au marteau, un peu
+   irrégulier, bombé, au bord arrondi et un peu écrasé ; le relief large du coin le soulève vraiment (la géométrie), le fin passe par
+   la carte de normales ; la tranche est striée. Avers : la tête du Minotaure ; revers : le labyrinthe carré de Cnossos dans son carré
+   creux, et en son cœur une bougie qui monte (creuse, comme les chandeliers de l'appli quand ça monte). Jamais un montant, jamais de vert. */
+var PS3_MINT={};
+// La clé du portrait de la pièce (sessionStorage) : la pièce du Labyrinthe a la sienne, l'ancien portrait n'est plus relu.
+var PS3_PIECE_CLE='mintor2';
+function ps3PortraitCle(t){return PS3_PORTRAIT_CLE+(t==='delta'?PS3_PIECE_CLE:t)}
+// Le flan en volume : celui de l'icône (t : l'angle de la grille, y vers le bas), un peu plus irrégulier, écrasé en haut à gauche aussi.
+function ps3MintR(t){return (typeof psMintFlanR==='function'?psMintFlanR(t):1)+.012*Math.sin(4*t+1.9)+.007*Math.sin(7*t+.4)-.018*Math.pow(Math.max(0,Math.cos(t+2.3)),10)}
+var PS3_MINT_E=34.1;  // le canevas d'une face couvre ±34,1 unités autour du centre (32, 32) ; le rayon 31 du flan = 1 en 3D
+function ps3MintCv(N,h){var c=document.createElement('canvas');c.width=N;c.height=h||N;return c}
+// Un masque (1 = dedans) : dess(x) dessine en unités de la grille de 64.
+function ps3MintMasque(N,dess){
+  var c=PS3_MINT.cvm&&PS3_MINT.cvm.width===N?PS3_MINT.cvm:(PS3_MINT.cvm=ps3MintCv(N)), x=c.getContext('2d',{willReadFrequently:true}), s=N/(2*PS3_MINT_E);
+  x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.clearRect(0,0,N,N);
+  x.setTransform(s,0,0,s,N/2-32*s,N/2-32*s);x.fillStyle='#fff';x.strokeStyle='#fff';x.lineCap='round';x.lineJoin='round';
+  dess(x);
+  var d=x.getImageData(0,0,N,N).data, m=new Uint8Array(N*N);for(var i=0;i<N*N;i++)m[i]=d[i*4+3]>127?1:0;return m;
 }
-// La tranche cannelée (vague 4) : des stries fines tout autour, en relief (bumpMap du côté du cylindre).
-function ps3Cannelure(){
-  var c=document.createElement('canvas');c.width=512;c.height=4;var x=c.getContext('2d');
-  for(var i=0;i<128;i++){x.fillStyle=i%2?'#202020':'#e0e0e0';x.fillRect(i*4,0,4,4)}
-  var t=new THREE.CanvasTexture(c);t.wrapS=THREE.RepeatWrapping;return t;
+// La distance de chaque point d'un masque à son bord, en pixels (Felzenszwalb et Huttenlocher, exacte), calculée seulement sur le
+// rectangle qui l'entoure (un œil, un naseau : quelques centaines de pixels au lieu du canevas entier). → {d, x0, y0, w, h}.
+function ps3MintDist(m,N){
+  var x0=N, y0=N, x1=-1, y1=-1, x, y;
+  for(y=0;y<N;y++){var o=y*N;for(x=0;x<N;x++)if(m[o+x]){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
+  if(x1<0)return null;
+  x0=Math.max(0,x0-1);y0=Math.max(0,y0-1);x1=Math.min(N-1,x1+1);y1=Math.min(N-1,y1+1);
+  var w=x1-x0+1, h=y1-y0+1, L=Math.max(w,h), INF=1e20, f=new Float64Array(L), d=new Float64Array(L), v=new Int32Array(L), z=new Float64Array(L+1), g=new Float32Array(w*h);
+  var dt=function(n){var k=0, q, s;v[0]=0;z[0]=-INF;z[1]=INF;
+    for(q=1;q<n;q++){s=((f[q]+q*q)-(f[v[k]]+v[k]*v[k]))/(2*q-2*v[k]);while(s<=z[k]){k--;s=((f[q]+q*q)-(f[v[k]]+v[k]*v[k]))/(2*q-2*v[k])}k++;v[k]=q;z[k]=s;z[k+1]=INF}
+    k=0;for(q=0;q<n;q++){while(z[k+1]<q)k++;d[q]=(q-v[k])*(q-v[k])+f[v[k]]}};
+  for(x=0;x<w;x++){for(y=0;y<h;y++)f[y]=m[(y+y0)*N+x+x0]?INF:0;dt(h);for(y=0;y<h;y++)g[y*w+x]=d[y]}
+  for(y=0;y<h;y++){for(x=0;x<w;x++)f[x]=g[y*w+x];dt(w);for(x=0;x<w;x++)g[y*w+x]=Math.sqrt(d[x])}
+  return {d:g,x0:x0,y0:y0,w:w,h:h};
 }
+// Un flou (trois passes de boîte, presque gaussien) ; r en pixels.
+function ps3MintFlou(H,N,r){
+  r=Math.max(1,Math.round(r));var A=new Float32Array(H), B=new Float32Array(N*N), L=new Float32Array(N+2*r+1), p, x, y, s, w=1/(2*r+1), o;
+  // une ligne (ou une colonne) recopiée avec ses bords prolongés, puis la moyenne glissante sans aucun test
+  var passe=function(src,dst,pas,deb){var k;for(k=0;k<N+2*r+1;k++){var q=Math.min(N-1,Math.max(0,k-r));L[k]=src[deb+q*pas]}
+    s=0;for(k=0;k<2*r+1;k++)s+=L[k];for(k=0;k<N;k++){dst[deb+k*pas]=s*w;s+=L[k+2*r+1]-L[k]}};
+  for(p=0;p<3;p++){for(y=0;y<N;y++)passe(A,B,1,y*N);for(x=0;x<N;x++)passe(B,A,N,x)}
+  return A;
+}
+function ps3MintRond(x){return x>=1?1:x<=0?0:Math.sqrt(1-(1-x)*(1-x))}
+// Ajoute à H le modelé d'une forme : f(distance au bord en unités) ; mode 'max' (la forme sort du champ) ou '+' (elle s'ajoute).
+function ps3MintForme(H,N,m,f,mode){
+  var D=ps3MintDist(m,N), s=N/(2*PS3_MINT_E), x, y, i, v;if(!D)return;
+  for(y=0;y<D.h;y++)for(x=0;x<D.w;x++){i=(y+D.y0)*N+x+D.x0;if(!m[i])continue;v=f(D.d[y*D.w+x]/s);if(mode==='max'){if(v>H[i])H[i]=v}else H[i]+=v}
+}
+// Le labyrinthe carré de Cnossos (le classique à sept circuits : le chemin 3-2-1-4-7-6-5, puis le centre ; tous ses demi-tours sur
+// l'axe, l'entrée en haut, comme sur les statères) : des segments [x0, y0, x1, y1] autour de (cx, cy), le mur extérieur à S, pas p.
+function ps3MintLaby(cx,cy,S,p){
+  var D=Math.PI*2, X=function(k){return S-k*p}, out=[];
+  var pt=function(k,t){var dx=Math.sin(t), dy=-Math.cos(t), s=Math.min(Math.abs(dx)>1e-6?X(k)/Math.abs(dx):1e9,Math.abs(dy)>1e-6?X(k)/Math.abs(dy):1e9);return [cx+dx*s,cy+dy*s]};
+  // un mur k parcourt les côtés de son carré (coupé à chaque coin), d'un bout à l'autre ; ses bouts tombent près de l'axe, à n couloirs
+  // de lui (n > 0 à droite, D − n à gauche) : l'angle qui y mène sur le côté du haut (ang)
+  var ang=function(k,u){return Math.atan2(u,X(k))}, bout=function(k,n){return n===0?0:n===D?D:n<3?ang(k,n*p):D-ang(k,(D-n)*p)};
+  var arc=function(k,a1,a2){var c=Math.PI/4, L=[a1];[c,3*c,5*c,7*c].forEach(function(q){if(q>a1&&q<a2)L.push(q)});L.push(a2);
+    for(var i=0;i<L.length-1;i++){var u=pt(k,L[i]), v=pt(k,L[i+1]);out.push([u[0],u[1],v[0],v[1]])}};
+  // les huit murs [mur, début, fin] et les cinq traits de l'axe [côté, du mur, au mur] — ceux du socle (ps3LabyTracer), mis au carré
+  [[0,1,D],[1,2,D-1],[2,1,D-2],[3,0,D-1],[4,1,D],[5,2,D-1],[6,1,D-2],[7,0,D-1]].forEach(function(m){arc(m[0],bout(m[0],m[1]),bout(m[0],m[2]))});
+  [[0,0,7],[1,0,2],[1,4,6],[-1,1,3],[-1,5,7]].forEach(function(q){var x=cx+q[0]*p, u=pt(q[1],0), v=pt(q[2],0);out.push([x,u[1],x,v[1]])});
+  return out;
+}
+/* Les deux faces : le relief, puis la couleur, la carte ORM (l'occlusion, la rugosité, le métal) et la carte de normales ; le relief
+   large réduit (hm, 256 × 256, en unités) pour la géométrie. Gardées pour la visite. */
+function ps3MintFaces(N){
+  var cle='f'+N;if(PS3_MINT[cle])return PS3_MINT[cle];
+  var R={av:ps3MintFace(N,false),rv:ps3MintFace(N,true)};PS3_MINT.cvm=null;
+  return (PS3_MINT[cle]=R);
+}
+function ps3MintFace(N,revers){
+  var H=new Float32Array(N*N), s=N/(2*PS3_MINT_E), i, x, y, c=PS_MINT.c, mk=function(f){return ps3MintMasque(N,f)};
+  var P2=function(d){return new Path2D(d)};
+  var sym=function(x,d,stroke){var p=P2(d);stroke?x.stroke(p):x.fill(p);x.save();x.transform(-1,0,0,1,64,0);stroke?x.stroke(p):x.fill(p);x.restore()};
+  // la marque du coin : un léger bourrelet autour de la frappe ; le grènetis (des perles rondes)
+  for(y=0;y<N;y++)for(x=0;x<N;x++){var ux=(x+.5)/s-PS3_MINT_E+32-c[0], uy=(y+.5)/s-PS3_MINT_E+32-c[1], r=Math.sqrt(ux*ux+uy*uy);H[y*N+x]=.16*Math.exp(-Math.pow((r-28.7)/.6,2))}
+  ps3MintForme(H,N,mk(function(x){for(var k=0;k<52;k++){var t=k/52*Math.PI*2;x.beginPath();x.arc(c[0]+PS_MINT.gr*Math.cos(t),c[1]+PS_MINT.gr*Math.sin(t),.8,0,Math.PI*2);x.fill()}}),function(d){return .55*ps3MintRond(d/.8)},'max');
+  if(!revers){
+    // la légende MINT’OR : des capitales biseautées
+    ps3MintForme(H,N,mk(function(x){psMintLettres().forEach(function(l){x.save();x.translate(l[1],l[2]);x.rotate(l[3]*Math.PI/180);x.scale(l[4],l[4]);x.translate(-l[5]/2,0);x.fill(P2(l[0]));x.restore()})}),function(d){return .62*Math.min(1,d/.34)},'max');
+    // les oreilles, puis la tête (le bord arrondi et un front bombé : la distance au bord fait l'arête du chanfrein)
+    ps3MintForme(H,N,mk(function(x){sym(x,PS_MINT.oreille)}),function(d){return .9*ps3MintRond(d/1.1)},'max');
+    var mT=mk(function(x){x.fill(P2(psMintTete()))}), DT=ps3MintDist(mT,N), bo=new Float32Array(N*N);
+    for(y=0;y<DT.h;y++)for(x=0;x<DT.w;x++){i=(y+DT.y0)*N+x+DT.x0;if(!mT[i])continue;var dd=DT.d[y*DT.w+x]/s, v=.95*ps3MintRond(dd/1.2);if(v>H[i])H[i]=v;bo[i]=1.3*(1-Math.exp(-dd/3.4))}
+    // le bombé du front et du mufle, adouci (la distance au bord ferait une arête vive au milieu du visage)
+    bo=ps3MintFlou(bo,N,1.1*s);for(i=0;i<N*N;i++)if(mT[i])H[i]+=bo[i];
+    // les cornes : un volume rond de plus, de leur base à la pointe
+    var g=PS_MINT.g, corne='M'+g[0][4]+' '+g[0][5];for(i=1;i<5;i++)corne+='C'+g[i].join(' ');corne+='C22 25.6 25.6 24.4 '+g[0][4]+' '+g[0][5]+'Z';
+    ps3MintForme(H,N,mk(function(x){sym(x,corne)}),function(d){return 1.05*ps3MintRond(d/2.1)},'+');
+    // le front et les arcades (un bourrelet), le mufle (un coussin), puis ce qui est creusé : les yeux, les naseaux, les anneaux des cornes
+    ps3MintForme(H,N,mk(function(x){x.lineWidth=1.5;sym(x,PS_MINT.sourcil,true)}),function(d){return .45*ps3MintRond(d/.75)},'+');
+    ps3MintForme(H,N,mk(function(x){x.fill(P2(psMintTete()));x.globalCompositeOperation='destination-in';x.fill(P2(PS_MINT.mufle+'L41 50L23 50Z'))}),function(d){return .4*ps3MintRond(d/1.6)},'+');
+    ps3MintForme(H,N,mk(function(x){x.lineWidth=.62;x.stroke(P2(PS_MINT.mufle))}),function(d){return -.3*ps3MintRond(d/.31)},'+');
+    ps3MintForme(H,N,mk(function(x){sym(x,PS_MINT.oeil)}),function(d){return -.62*ps3MintRond(d/.5)},'+');
+    ps3MintForme(H,N,mk(function(x){[[25.9,33.9],[38.1,33.9]].forEach(function(o){x.beginPath();x.arc(o[0],o[1],.95,0,Math.PI*2);x.fill()})}),function(d){return .5*ps3MintRond(d/.95)},'+');
+    ps3MintForme(H,N,mk(function(x){sym(x,PS_MINT.narine)}),function(d){return -.7*ps3MintRond(d/.45)},'+');
+    ps3MintForme(H,N,mk(function(x){x.lineWidth=.55;sym(x,PS_MINT.anneaux,true)}),function(d){return -.42*ps3MintRond(d/.27)},'+');
+    ps3MintForme(H,N,mk(function(x){x.lineWidth=.6;x.stroke(P2(PS_MINT.meches))}),function(d){return .32*ps3MintRond(d/.3)},'+');
+  }else{
+    // le carré creux (la frappe du revers), le labyrinthe en murs ronds qui en sortent, la bougie qui monte au cœur
+    var q=[c[0]-.2,c[1]+.3], S=17.3, pas=1.72, Sc=18.6;
+    ps3MintForme(H,N,mk(function(x){x.fillRect(q[0]-Sc,q[1]-Sc,2*Sc,2*Sc)}),function(d){return -.8*Math.min(1,d/.75)},'+');
+    var murs=ps3MintLaby(q[0],q[1],S,pas);
+    ps3MintForme(H,N,mk(function(x){x.lineWidth=.84;x.lineCap='square';x.beginPath();murs.forEach(function(m){x.moveTo(m[0],m[1]);x.lineTo(m[2],m[3])});x.stroke()}),function(d){return 1.45*ps3MintRond(d/.42)},'+');
+    var b=[-1.3,-2.3,2.6,4.8,1.7,1.4];   // la bougie : [x, y, largeur, hauteur du corps, mèche du haut, mèche du bas] autour du cœur
+    ps3MintForme(H,N,mk(function(x){x.save();x.translate(q[0],q[1]);x.lineWidth=.62;x.strokeRect(b[0],b[1],b[2],b[3]);x.beginPath();x.moveTo(0,b[1]);x.lineTo(0,b[1]-b[4]);x.moveTo(0,b[1]+b[3]);x.lineTo(0,b[1]+b[3]+b[5]);x.stroke();x.restore()}),function(d){return 1.25*ps3MintRond(d/.28)},'+');
+  }
+  return ps3MintCartes(H,N,s,revers);
+}
+// Un bruit lisse (fbm) tiré sur une petite grille et lu en bilinéaire : la même matière à toutes les tailles, sans le coût d'un
+// bruit par pixel.
+function ps3MintGrille(al,M,f,oct,dx){
+  var g=new Float32Array((M+1)*(M+1)), x, y;for(y=0;y<=M;y++)for(x=0;x<=M;x++)g[y*(M+1)+x]=al(x/M*f+dx,y/M*f+dx*.7,oct);
+  return function(u,v){var X=u*M, Y=v*M, x0=Math.min(M-1,X|0), y0=Math.min(M-1,Y|0), fx=X-x0, fy=Y-y0, i=y0*(M+1)+x0;
+    return (g[i]*(1-fx)+g[i+1]*fx)*(1-fy)+(g[i+M+1]*(1-fx)+g[i+M+2]*fx)*fy};
+}
+// Du relief aux cartes : la couleur, l'ORM et les normales du détail ; le relief large (hm) pour la géométrie.
+function ps3MintCartes(H,N,s,revers){
+  var i, x, y, al=ps3Bruit(revers?53:47), RZ=PS3_MINT_RZ, B1=ps3MintGrille(al,96,26,3,.3), B3=ps3MintGrille(al,32,7,3,5.1), u, v;
+  // le flan martelé : une ondulation douce (des sinus, sans arête) et des coups de marteau, de petites cuvettes rondes et lisses
+  // tirées d'un hasard fixe — les reflets se tordent un peu, comme sur une pièce frappée à la main
+  var Ar=ps3Alea(revers?71:67), k;
+  for(y=0;y<N;y++)for(x=0;x<N;x++){u=x/N;v=y/N;H[y*N+x]+=.07*Math.sin(6.283*(1.3*u+.4*v)+.7)+.05*Math.sin(6.283*(-.6*u+1.7*v)+2.1)+.03*Math.sin(6.283*(2.4*u+1.1*v)+.3)}
+  for(k=0;k<24;k++){var cu=(.12+.76*Ar())*N, cw=(.12+.76*Ar())*N, cr=(1.6+2.6*Ar())*s, cp=.018+.03*Ar(), xa=Math.max(0,cu-cr|0), xb=Math.min(N-1,cu+cr|0), ya=Math.max(0,cw-cr|0), yb=Math.min(N-1,cw+cr|0);
+    for(y=ya;y<=yb;y++)for(x=xa;x<=xb;x++){var du=(x-cu)/cr, dv=(y-cw)/cr, q=du*du+dv*dv;if(q<1)H[y*N+x]-=cp*(1-q)*(1-q)}}
+  var L=ps3MintFlou(H,N,.6*s), cav=ps3MintFlou(H,N,1.1*s), ao=ps3MintFlou(H,N,3.2*s);
+  var cc=ps3MintCv(N), co=ps3MintCv(N), cn=ps3MintCv(N), xc=cc.getContext('2d'), xo=co.getContext('2d'), xn=cn.getContext('2d');
+  var ic=xc.createImageData(N,N), io=xo.createImageData(N,N), inn=xn.createImageData(N,N), dc=ic.data, dO=io.data, dn=inn.data;
+  for(y=0;y<N;y++)for(x=0;x<N;x++){i=y*N+x;var o=i*4, h=H[i];
+    var cv=Math.min(1,Math.max(0,(cav[i]-h)*1.45)), oc=Math.min(1,Math.max(0,(ao[i]-h)*.42)), top=Math.min(1,Math.max(0,(h-cav[i])*1.25));
+    u=x/N;v=y/N;var b1=B1(u,v), b3=B3(u,v), b2=(Math.sin(x*12.9898+y*78.233)*43758.5453)%1;b2=b2<0?b2+1:b2;
+    // l'or : plus clair sur les sommets polis, à peine nuancé dans le champ ; la patine dans les creux seulement
+    var pat=Math.min(1,Math.max(0,cv*1.1+oc*.6+(b2-.5)*.05+(b3-.5)*.08));
+    var lum=.87+.08*(b1-.5)+.06*(b3-.5)+.2*top, rr=255*Math.min(1,.99*lum), gg=Math.min(255,206*lum+20*top), bb=Math.min(255,118*lum+28*top);
+    var pr=56+16*b2, pg=36+10*b2, pb=13+5*b2;
+    dc[o]=rr+(pr-rr)*pat;dc[o+1]=gg+(pg-gg)*pat;dc[o+2]=bb+(pb-bb)*pat;dc[o+3]=255;
+    // l'occlusion (R), la rugosité (G : poli au sommet, mat dans les creux), le métal (B : la patine n'en est pas)
+    dO[o]=255*(1-.55*Math.min(1,cv+oc*.6));dO[o+1]=255*Math.min(1,Math.max(.08,.19+.5*pat+.03*(b2-.5)-.09*top+.06*(b1-.5)));dO[o+2]=255*(1-.6*pat);dO[o+3]=255;
+    // le détail (ce que la géométrie ne porte pas) en carte de normales : x vers la droite, y vers le haut du canevas
+    var xm=Math.max(0,x-1), xp=Math.min(N-1,x+1), ym=Math.max(0,y-1), yp=Math.min(N-1,y+1);
+    var gx=((H[y*N+xp]-L[y*N+xp])-(H[y*N+xm]-L[y*N+xm]))*s/(xp-xm), gy=((H[yp*N+x]-L[yp*N+x])-(H[ym*N+x]-L[ym*N+x]))*s/(yp-ym);
+    var nx=-gx*RZ*1.6, ny=gy*RZ*1.6, k=1/Math.sqrt(nx*nx+ny*ny+1);
+    dn[o]=(nx*k*.5+.5)*255;dn[o+1]=(ny*k*.5+.5)*255;dn[o+2]=(k*.5+.5)*255;dn[o+3]=255;
+  }
+  xc.putImageData(ic,0,0);xo.putImageData(io,0,0);xn.putImageData(inn,0,0);
+  // le relief large, réduit à 256 × 256 (la géométrie le lit)
+  var M=256, hm=new Float32Array(M*M), f=N/M;
+  for(y=0;y<M;y++)for(x=0;x<M;x++){var sx=Math.min(N-1,Math.floor((x+.5)*f)), sy=Math.min(N-1,Math.floor((y+.5)*f));hm[y*M+x]=L[sy*N+sx]}
+  return {col:cc,orm:co,nrm:cn,hm:hm,M:M};
+}
+var PS3_MINT_RZ=.85;  // la hauteur du relief en 3D (le relief en unités × RZ / 31)
+// Le relief large en un point de la face (u, v en unités de la grille de 64), lu dans hm (bilinéaire).
+function ps3MintHaut(F,ux,uy){
+  var M=F.M, k=M/(2*PS3_MINT_E), x=(ux-32+PS3_MINT_E)*k-.5, y=(uy-32+PS3_MINT_E)*k-.5;
+  var x0=Math.max(0,Math.min(M-2,Math.floor(x))), y0=Math.max(0,Math.min(M-2,Math.floor(y))), fx=Math.min(1,Math.max(0,x-x0)), fy=Math.min(1,Math.max(0,y-y0)), h=F.hm;
+  return (h[y0*M+x0]*(1-fx)+h[y0*M+x0+1]*fx)*(1-fy)+(h[(y0+1)*M+x0]*(1-fx)+h[(y0+1)*M+x0+1]*fx)*fy;
+}
+// La tranche striée : des cannelures fines et un peu inégales (frappées à la main), la patine au fond de chacune ; couleur et normales.
+function ps3MintTranche(){
+  if(PS3_MINT.tr)return PS3_MINT.tr;
+  var W=1024, Hh=64, n=128, cc=ps3MintCv(W,Hh), cn=ps3MintCv(W,Hh), xc=cc.getContext('2d'), xn=cn.getContext('2d'), ic=xc.createImageData(W,Hh), inn=xn.createImageData(W,Hh);
+  var al=ps3Bruit(61), pr=new Float32Array(W), x, y;
+  for(x=0;x<W;x++){var u=x/W*n, j=Math.floor(u), f=u-j, w=.42+.16*al(j*.7,3.1,1);pr[x]=f<w?Math.sin(f/w*Math.PI):0}
+  for(y=0;y<Hh;y++)for(x=0;x<W;x++){var o=(y*W+x)*4, v=y/(Hh-1), fade=Math.pow(Math.sin(v*Math.PI),.6), h=pr[x]*fade;
+    var dh=(pr[(x+1)%W]-pr[(x-1+W)%W])*.5*fade*W/n, nx=-dh*.9, k=1/Math.sqrt(nx*nx+1), b=al(x*.05,y*.3,2);
+    var lum=.9+.1*(b-.5), pat=(1-h)*.5*fade+.08;
+    ic.data[o]=255*lum*(1-pat)+52*pat;ic.data[o+1]=(190*lum)*(1-pat)+34*pat;ic.data[o+2]=(86*lum)*(1-pat)+12*pat;ic.data[o+3]=255;
+    inn.data[o]=(nx*k*.5+.5)*255;inn.data[o+1]=128;inn.data[o+2]=(k*.5+.5)*255;inn.data[o+3]=255}
+  xc.putImageData(ic,0,0);xn.putImageData(inn,0,0);
+  return (PS3_MINT.tr={col:cc,nrm:cn});
+}
+/* La géométrie : pour chaque angle, un profil continu — l'avers du centre au bord (bombé, soulevé par le relief), la tranche
+   (un arrondi un peu écrasé), le revers du bord au centre ; les normales calculées sur ce profil entier (rien ne casse d'une matière à
+   l'autre) ; trois groupes (l'avers, la tranche, le revers). L'avers regarde +z (vers la caméra), comme avant. Gardée par finesse. */
+function ps3MintGeo(F,leger){
+  var cle='g'+(leger?'l':'p')+F.av.M;if(PS3_MINT[cle])return PS3_MINT[cle];
+  var NS=leger?160:320, NR=leger?48:110, NE=leger?10:16, rb=.935, hc=.088, he=.064, RZ=PS3_MINT_RZ/31, E=PS3_MINT_E/31;
+  var NP=(NR+1)+(NE-1)+(NR+1), G=new Float32Array(NS*NP*3), j, p, i;
+  for(j=0;j<NS;j++){var th=j/NS*Math.PI*2, ct=Math.cos(th), st=Math.sin(th), R=ps3MintR(-th), ec=1+.18*Math.sin(3*th+1.1)+.1*Math.sin(5*th+.2), bo=.012+.008*Math.sin(2*th+.5);
+    for(p=0;p<NP;p++){var X, Y, Z, rho, r;
+      if(p<=NR||p>=NR+NE){var av=p<=NR, ir=av?p:NP-1-p;rho=ir/NR*rb;r=rho*R;X=r*ct;Y=r*st;
+        // le bombé du flan, puis le relief de la face (lu en unités de la grille : x = 32 + 31 X, y = 32 − 31 Y ; le revers vu de derrière)
+        var z=hc-(hc-he*ec)*rho*rho/(rb*rb), hz=ps3MintHaut(av?F.av:F.rv,32+(av?X:-X)*31,32-Y*31)*RZ*Math.min(1,(rb-rho)/.03+.2);
+        Z=av?z+hz:-(z+hz)}
+      else{var ph=(p-NR)/NE*Math.PI, a=R*(1-rb)+bo;r=rb*R+a*Math.sin(ph);X=r*ct;Y=r*st;Z=he*ec*Math.cos(ph)}
+      i=(j*NP+p)*3;G[i]=X;G[i+1]=Y;G[i+2]=Z}}
+  // les normales du profil entier (différences centrées ; le centre de chaque face : ±z)
+  var Nn=new Float32Array(NS*NP*3), A=[0,0,0], B=[0,0,0];
+  for(j=0;j<NS;j++)for(p=0;p<NP;p++){var jp=(j+1)%NS, jm=(j-1+NS)%NS, pp=Math.min(NP-1,p+1), pm=Math.max(0,p-1), k;
+    for(k=0;k<3;k++){A[k]=G[(j*NP+pp)*3+k]-G[(j*NP+pm)*3+k];B[k]=G[(jp*NP+p)*3+k]-G[(jm*NP+p)*3+k]}
+    var nx=A[1]*B[2]-A[2]*B[1], ny=A[2]*B[0]-A[0]*B[2], nz=A[0]*B[1]-A[1]*B[0], l=Math.sqrt(nx*nx+ny*ny+nz*nz)||1;
+    i=(j*NP+p)*3;
+    if(p===0||p===NP-1){Nn[i]=0;Nn[i+1]=0;Nn[i+2]=p===0?1:-1}else{Nn[i]=nx/l;Nn[i+1]=ny/l;Nn[i+2]=nz/l}}
+  // les trois groupes : l'avers et le revers en projection plane (le revers retourné), la tranche en (angle, épaisseur)
+  var pos=[], nor=[], uv=[], idx=[], grp=[], v0;
+  var pose=function(j,p,u,v){var i=(j%NS*NP+p)*3;pos.push(G[i],G[i+1],G[i+2]);nor.push(Nn[i],Nn[i+1],Nn[i+2]);uv.push(u,v);return pos.length/3-1};
+  var face=function(p0,p1,rev){var st=idx.length, base=pos.length/3, np=Math.abs(p1-p0)+1, d=p1>p0?1:-1, jj, q;
+    for(jj=0;jj<NS;jj++)for(q=0;q<np;q++){var pq=p0+q*d, i=(jj*NP+pq)*3;pose(jj,pq,((rev?-G[i]:G[i])/E+1)/2,(G[i+1]/E+1)/2)}
+    for(jj=0;jj<NS;jj++){var a=base+jj*np, b=base+((jj+1)%NS)*np;
+      for(q=0;q<np-1;q++){if(rev)idx.push(a+q,b+q,a+q+1,b+q,b+q+1,a+q+1);else idx.push(a+q,a+q+1,b+q,b+q,a+q+1,b+q+1)}}
+    grp.push([st,idx.length-st])};
+  face(0,NR,false);
+  var st=idx.length, base=pos.length/3, ne=NE+1, rep=2;
+  for(j=0;j<=NS;j++)for(p=0;p<ne;p++)pose(j,NR+p,j/NS*rep,1-p/NE);
+  for(j=0;j<NS;j++){var a=base+j*ne, b=base+(j+1)*ne;for(p=0;p<ne-1;p++)idx.push(a+p,a+p+1,b+p,b+p,a+p+1,b+p+1)}
+  grp.push([st,idx.length-st]);
+  face(NP-1,NR+NE,true);
+  return (PS3_MINT[cle]={pos:new Float32Array(pos),nor:new Float32Array(nor),uv:new Float32Array(uv),idx:new Uint32Array(idx),grp:grp});
+}
+// Les textures de la pièce (une fois par taille ; jetées avec la scène, elles se renvoient seules à la carte graphique à la suivante).
+function ps3MintTex(N){
+  var cle='t'+N;if(PS3_MINT[cle])return PS3_MINT[cle];
+  var T=THREE, F=ps3MintFaces(N), Tr=ps3MintTranche();
+  var tx=function(c,srgb,rep){var t=new T.CanvasTexture(c);t.anisotropy=8;if(srgb)t.encoding=T.sRGBEncoding;if(rep){t.wrapS=T.RepeatWrapping}return t};
+  return (PS3_MINT[cle]={av:{col:tx(F.av.col,true),orm:tx(F.av.orm),nrm:tx(F.av.nrm)},rv:{col:tx(F.rv.col,true),orm:tx(F.rv.orm),nrm:tx(F.rv.nrm)},
+    tr:{col:tx(Tr.col,true,1),nrm:tx(Tr.nrm,false,1)},F:F});
+}
+/* Le studio de la pièce : un cube de six canevas, le noir et de grandes boîtes à lumière chaudes (en haut, des deux côtés, devant en
+   haut), un contre-jour froid derrière — l'or s'allume d'un côté, s'assombrit de l'autre, et la lumière court sur lui quand il tourne.
+   Le sien (celui des coffres, ps3EnvCoffre, laissait sa face dans le noir de trois quarts). Gardé pour la visite. */
+function ps3MintEnv(){
+  if(PS3_MINT.env)return PS3_MINT.env;
+  var T=THREE, S=128;
+  var boite=function(x,a,b,w,h,c,k){var g=x.createRadialGradient(a+w/2,b+h/2,0,a+w/2,b+h/2,Math.max(w,h)*.62);g.addColorStop(0,c);g.addColorStop(.62,c);g.addColorStop(1,'rgba(0,0,0,0)');
+    x.globalAlpha=k;x.fillStyle=g;x.fillRect(a,b,w,h);x.globalAlpha=1};
+  var face=function(f){var c=ps3MintCv(S), x=c.getContext('2d'), g=x.createLinearGradient(0,0,0,S);
+    g.addColorStop(0,'#16120d');g.addColorStop(.6,'#090807');g.addColorStop(1,'#030303');x.fillStyle=g;x.fillRect(0,0,S,S);
+    if(f==='py')boite(x,S*.14,S*.14,S*.72,S*.72,'#fff4e2',1);
+    else if(f==='ny'){x.fillStyle='#040404';x.fillRect(0,0,S,S)}
+    else if(f==='nx')boite(x,S*.12,S*.06,S*.62,S*.62,'#ffe8c6',.95);
+    else if(f==='px'){boite(x,S*.3,S*.04,S*.26,S*.7,'#fff0d8',.95);boite(x,S*.72,S*.1,S*.1,S*.5,'#fff6ea',.6)}
+    else if(f==='pz'){boite(x,S*.06,S*-.04,S*.88,S*.66,'#f7ead8',.95)}
+    else boite(x,S*.28,S*.06,S*.44,S*.16,'#b8c6ff',.75);
+    return c};
+  var t=new T.CubeTexture(['px','nx','py','ny','pz','nz'].map(face));t.encoding=T.sRGBEncoding;t.needsUpdate=true;
+  return (PS3_MINT.env=t);
+}
+// La face de la pièce au canevas (sa couleur) : l'avers, ou le revers. Une texture neuve, comme avant.
+function ps3Delta(N,revers){
+  var F=ps3MintFaces(N||512), t=new THREE.CanvasTexture((revers?F.rv:F.av).col);t.encoding=THREE.sRGBEncoding;return t;
+}
+// La tranche striée en relief (son canevas de normales), pour qui la voudrait seule.
+function ps3Cannelure(){var t=new THREE.CanvasTexture(ps3MintTranche().nrm);t.wrapS=THREE.RepeatWrapping;return t}
 
 /* ── Les dessins de l'ouverture (des canevas, faits une fois et gardés dans PS3.tx quand la police est là) ── */
 // Un hasard fixe (mulberry32) : la même scène à chaque ouverture d'une rareté, et la même image quand on la rejoue (PS3.tFixe).
@@ -1064,8 +1292,8 @@ function ps3Scene(t,rar,doublon){
       +'float ve=sin(vP.x*6.+t*1.4)*sin(vP.y*5.-t*1.1)*sin(vP.z*7.+t*.8);float a=(fr*1.25+.07+.05*ve)*k;gl_FragColor=vec4(mix(c,vec3(1.),fr*.18)*a,a);}'})));
   S.sph.add(S.sphC);
   S.sphN=new T.Sprite(new T.SpriteMaterial(add({map:lueur,color:col.clone(),opacity:1,fog:false})));S.sphN.scale.setScalar(2.5);S.sph.add(S.sphN);
-  // La pièce des Mint’or d'un doublon (la face frappée du « M » aux cornes, la tranche cannelée) et sa lueur.
-  if(doublon){var Pd=ps3PieceDelta();S.piece=Pd.g;Pd.tex.forEach(function(x){S.tex.push(x)});S.piece.visible=false;sc.add(S.piece);
+  // La pièce des Mint’or d'un doublon (la pièce du Labyrinthe : la tête du Minotaure, la tranche striée) et sa lueur.
+  if(doublon){var Pd=ps3PieceDelta({leger:leger});S.piece=Pd.g;Pd.tex.forEach(function(x){S.tex.push(x)});S.piece.visible=false;sc.add(S.piece);
     S.pieceL=new T.Sprite(new T.SpriteMaterial(add({map:lueur,color:col.clone(),opacity:0,fog:false})));sc.add(S.pieceL)}
   // La poussière de lumière : blanche vers la fente pendant l'attente, puis elle monte de la bouche du coffre.
   S.mots=ps3Grains(sc,Math.round(Rg.mot*(leger?.55:1)),new T.Color(1,1,1));
@@ -1326,9 +1554,9 @@ function ps3Image(S,t,dt){
   // 13. Le doublon : la pièce des Mint’or naît de l'éclat, tourne (trois tours, de plus en plus lents), descend et se pose debout
   //     devant le coffre, sa face vers nous (un petit rebond).
   if(S.piece){var ux=t-P.X[0];
-    if(ux>=.2){var a1=ps3Clamp((ux-.2)/.62), sp=.34*ps3Ressort(Math.min(1,(ux-.2)/.18)), ep=ps3Lisse(a1), yP=S.relY+(.36-S.relY)*ep, hop=0;
+    if(ux>=.2){var a1=ps3Clamp((ux-.2)/.62), sp=.44*ps3Ressort(Math.min(1,(ux-.2)/.18)), ep=ps3Lisse(a1), yP=S.relY+(.47-S.relY)*ep, hop=0;
       if(a1>=1){var ub=ux-.82;hop=.07*Math.abs(Math.sin(Math.min(1,ub/.22)*Math.PI))*Math.max(0,1-ub/.22)}
-      S.piece.visible=true;S.piece.position.set(S.relX*(1-ep),yP+hop,1.15*ep);S.piece.rotation.set(0,Math.PI*6*(1-Math.pow(1-a1,3)),0);S.piece.scale.setScalar(sp);
+      S.piece.visible=true;S.piece.position.set(S.relX*(1-ep),yP+hop,1.15*ep);S.piece.rotation.set(-.07*ep,Math.PI*6*(1-Math.pow(1-a1,3))-.3*ep,0);S.piece.scale.setScalar(sp);
       S.pieceL.position.copy(S.piece.position);S.pieceL.position.z-=.2;S.pieceL.scale.setScalar(2.2);S.pieceL.material.color.copy(S.paliers[np-1]);S.pieceL.material.opacity=.55-.25*a1;O.piece=sp}
     else{S.piece.visible=false;S.pieceL.material.opacity=0;O.piece=0}}
   // 14. La caméra et ses secousses (l'impact, le couvercle qui se décroche, l'impulsion, les battements) — sans hasard.
@@ -1424,7 +1652,7 @@ function ps3PortraitUrl(t){
   var P=PS3.portraits||(PS3.portraits={});
   if(P[t])return P[t].url||'';
   if(P[t]===false)return '';
-  var d=null;try{d=sessionStorage.getItem(PS3_PORTRAIT_CLE+t)}catch(e){}
+  var d=null;try{d=sessionStorage.getItem(ps3PortraitCle(t))}catch(e){}
   var u=d&&/^data:image\/(webp|png);base64,[A-Za-z0-9+\/=]+$/.test(d)?ps3BlobUrl(d):'';
   P[t]=u?{url:u}:false;
   return u;
@@ -1482,14 +1710,24 @@ function ps3Ombre(sc,l,p){
   var T=THREE, lu=ps3Lueur(), o=new T.Mesh(new T.PlaneGeometry(l,p),new T.MeshBasicMaterial({map:lu,color:0x000000,transparent:true,opacity:.7,depthWrite:false}));
   o.rotation.x=-Math.PI/2;o.position.y=.01;sc.add(o);return lu;
 }
-// La pièce des Mint’or en volume : la tranche d'or et ses deux faces frappées.
-function ps3PieceDelta(){
-  var T=THREE, g=new T.Group(), tx=ps3Delta(512), cn=ps3Cannelure();
-  var or=new T.MeshStandardMaterial({color:0xE7C25A,roughness:.22,metalness:1,envMapIntensity:1.2,bumpMap:cn,bumpScale:.01});
-  var c=new T.Mesh(new T.CylinderGeometry(1,1,.16,72),or);c.rotation.x=Math.PI/2;g.add(c);
-  var mf=new T.MeshStandardMaterial({map:tx,roughness:.32,metalness:.85,envMapIntensity:1.1});
-  [1,-1].forEach(function(s){var f=new T.Mesh(new T.CircleGeometry(.985,72),mf);f.position.z=s*.081;if(s<0)f.rotation.y=Math.PI;g.add(f)});
-  return {g:g,tex:[tx,cn]};
+/* La pièce des Mint’or en volume : → {g, tex}. L'avers regarde +z ; rayon 1 environ, 0,18 d'épaisseur au centre. o.leger : une
+   géométrie et des textures plus légères (le téléphone, le rendu logiciel, ou beaucoup de pièces à la fois). */
+function ps3PieceDelta(o){
+  o=o||{};
+  // léger : les textures de 512 (sauf si celles de 1024 sont déjà dessinées — le portrait de la piste : rien à refaire)
+  var T=THREE, leger=!!o.leger||(typeof ps3Logiciel==='function'&&ps3Logiciel()), N=leger&&!PS3_MINT.t1024?512:1024;
+  var X=ps3MintTex(N), Gd=ps3MintGeo(X.F,leger), geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.BufferAttribute(Gd.pos,3));geo.setAttribute('normal',new T.BufferAttribute(Gd.nor,3));
+  geo.setAttribute('uv',new T.BufferAttribute(Gd.uv,2));geo.setAttribute('uv2',new T.BufferAttribute(Gd.uv,2));
+  geo.setIndex(new T.BufferAttribute(Gd.idx,1));Gd.grp.forEach(function(g,k){geo.addGroup(g[0],g[1],k)});
+  geo.computeBoundingSphere();
+  var env=null;try{env=ps3MintEnv()}catch(e){}
+  var face=function(m){return new T.MeshStandardMaterial({map:m.col,normalMap:m.nrm,roughnessMap:m.orm,metalnessMap:m.orm,aoMap:m.orm,aoMapIntensity:.85,
+    roughness:1,metalness:1,envMap:env,envMapIntensity:1.15})};
+  var tr=new T.MeshStandardMaterial({map:X.tr.col,normalMap:X.tr.nrm,roughness:.3,metalness:1,envMap:env,envMapIntensity:1.1});
+  X.tr.col.repeat.set(1,1);
+  var m=new T.Mesh(geo,[face(X.av),tr,face(X.rv)]), g=new T.Group();g.add(m);
+  return {g:g,tex:[X.av.col,X.av.orm,X.av.nrm,X.rv.col,X.rv.orm,X.rv.nrm,X.tr.col,X.tr.nrm]};
 }
 /* Cadrer la caméra : vue depuis (az, el), elle recule jusqu'à ce que la boîte B (ses huit coins) tienne dans la marge, centrée. */
 function ps3Cadre(cam,B,az,el,marge){
@@ -1540,7 +1778,7 @@ function ps3Portrait(t,R){
   ps3Jeter(sc,tex);
   // une image ratée (un canevas vide, un navigateur qui ne l'encode pas) : le dessin d'avant reste, pour la visite
   if(!/^data:image\/(webp|png);base64,/.test(d)){PS3.portraits[t]={url:''};return false}
-  try{sessionStorage.setItem(PS3_PORTRAIT_CLE+t,d)}catch(e){}
+  try{sessionStorage.setItem(ps3PortraitCle(t),d)}catch(e){}
   var u=ps3BlobUrl(d);PS3.portraits[t]={url:u};
   return !!u;
 }
