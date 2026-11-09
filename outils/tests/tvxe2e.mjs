@@ -100,7 +100,7 @@ const TV_CONNECT = "'self' wss://*.tradovate.com https://*.tradovate.com wss://*
   + "https://www.google-analytics.com https://analytics.google.com https://stats.g.doubleclick.net "
   + "https://sessions.bugsnag.com https://notify.bugsnag.com https://*.plaid.com https://*.launchdarkly.com https://*.braze.com";
 await ctx.route('https://trader.tradovate.com/**', r => r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8',
-  headers: { 'content-security-policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; connect-src " + TV_CONNECT },
+  headers: { 'content-security-policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; frame-src https://*.tradovateapi.com; connect-src " + TV_CONNECT },
   body: TRADOVATE }));
 // Le relevé « Performance » : Playwright le sert (jamais de vrai réseau). Une ligne redit le trade du jour
 // (même id 101-103 → pas de doublon), deux ramènent des semaines passées.
@@ -123,7 +123,31 @@ const HTMLF = '<table><tr><td>Gross P/L</td><td>$10.00</td></tr><tr><td># of Con
   + '<table><tr><th>SYMBOL</th><th>QTY</th><th>BUY PRICE</th><th>BUY TIME</th><th>DURATION</th><th>SELL TIME</th><th>SELL PRICE</th><th>P&amp;L</th></tr>'
   + '<tr><td>MNQZ6</td><td>1</td><td>21000.00</td><td>10/21/2026 15:31:00</td><td>1min</td><td>10/21/2026 15:32:00</td><td>21005.00</td><td>$10.00</td></tr>'
   + '<tr><td>MNQZ6</td><td>1</td><td>21010.00</td><td>10/21/2026 15:40:00</td><td>1min</td><td>10/21/2026 15:41:00</td><td>21010.00</td><td>$0.00</td></tr></table>';
+// 0.10.4 : le relevé tel que le vrai Tradovate le montre (supposé) — une page du serveur de rapports dans un cadre, sa liste
+// « Date » maison (pas un <select>), « Aller », puis ses tableaux (ALL TRADES et les trades) ; le deuxième « Aller » ajoute un trade.
+const VUE_CADRE = `<!doctype html><html><head><meta charset="utf-8"><title>Rapport</title></head><body style="background:#111;color:#fff;font:14px sans-serif">
+<div>DATE : <div id="dd" class="dropdown" style="display:inline-block;min-width:120px;background:#333">Aujourd’hui</div></div>
+<button id="aller">Aller</button><button>Télécharger le CSV</button><div id="res"></div>
+<script>
+var per = 'jour', n = Number(sessionStorage.getItem('n') || 0), dd = document.getElementById('dd');
+dd.addEventListener('click', function () {
+  if (document.getElementById('dd-l')) return;
+  var l = document.createElement('ul'); l.id = 'dd-l';
+  ['Aujourd’hui', 'Cette semaine', 'Cette année'].forEach(function (t, i) { var li = document.createElement('li'); li.textContent = t;
+    li.addEventListener('click', function () { per = ['jour', 'semaine', 'annee'][i]; dd.textContent = t; l.remove(); }); l.appendChild(li); });
+  document.body.appendChild(l);
+});
+document.getElementById('aller').addEventListener('click', function () {
+  n++; sessionStorage.setItem('n', String(n));
+  var L = per === 'annee' ? ['<tr><td>MNQZ6</td><td>1</td><td>21000.00</td><td>11/06/2026 15:31:00</td><td>1min</td><td>11/06/2026 15:32:00</td><td>21012.00</td><td>$24.00</td></tr>',
+    '<tr><td>MNQZ6</td><td>2</td><td>21020.00</td><td>11/06/2026 15:40:00</td><td>1min</td><td>11/06/2026 15:41:00</td><td>21010.00</td><td>$(40.00)</td></tr>'] : [];
+  if (per === 'annee' && n > 1) L.push('<tr><td>MNQZ6</td><td>1</td><td>21050.00</td><td>11/05/2026 15:00:00</td><td>1min</td><td>11/05/2026 15:01:00</td><td>21060.00</td><td>$20.00</td></tr>');
+  document.getElementById('res').innerHTML = '<table><tr><td>Trade Fees &amp; Comm.</td><td>$(2.00)</td></tr><tr><td># of Contracts</td><td>' + (n > 1 ? 4 : 3) + '</td></tr></table>'
+    + '<table><tr><th>SYMBOL</th><th>QTY</th><th>BUY PRICE</th><th>BUY TIME</th><th>DURATION</th><th>SELL TIME</th><th>SELL PRICE</th><th>P&amp;L</th></tr>' + L.join('') + '</table>';
+});
+</script></body></html>`;
 await ctx.route('https://rpt-demo.tradovateapi.com/**', r => {
+  if (/\/vue\.html/.test(r.request().url())) return r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: VUE_CADRE });
   // Comme le serveur de Tradovate : un relevé cross-origin avec un jeton en en-tête → pré-vol CORS.
   const cors = { 'access-control-allow-origin': 'https://trader.tradovate.com', 'access-control-allow-headers': 'authorization,content-type', 'access-control-allow-methods': 'POST,OPTIONS' };
   if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: cors, body: '' });
@@ -524,6 +548,64 @@ ok((await tv.evaluate(() => window.__ouvertures)) === 1, 'l’historique est là
   // relevé neuf donne « ok »)
   ok(au2 && (au2.etat === 'ok' || au2.etat === 'reponse') && ui2.ouv === ouv0 + 1 && ui2.menu === menu0 + 1 && ui2.per === 'annee' && !ui2.modale && ui2.ordre === 0,
     'l’extension refait seule le chemin appris (le menu, Rapports), choisit « Cette année », clique Aller et referme : ' + JSON.stringify({ au2, ui2 }));
+}
+
+// ── 0.10.4 : le relevé dans un cadre du serveur de rapports (9 novembre 2026 : « ça ne récupère pas les autres jours » ; aucun
+// relevé n'était jamais arrivé à Minotor — l'extension ne regardait ni les cadres ni le serveur de rapports) ──
+{
+  const KF = await m.evaluate(() => Object.keys(getUserData().accounts).find(k => getUserData().accounts[k].tvx && getUserData().accounts[k].tvx.id === 89));
+  await tv.evaluate(() => {
+    const l = document.getElementById('menu-l'); if (l) l.remove();
+    const b = document.getElementById('menu'), nb = b.cloneNode(true); b.replaceWith(nb);       // le menu ouvre maintenant la fenêtre au cadre
+    nb.addEventListener('click', () => {
+      window.__menu++;
+      if (document.getElementById('menu-l')) return;
+      const l2 = document.createElement('div'); l2.id = 'menu-l';
+      Object.assign(l2.style, { position: 'fixed', top: '90px', right: '60px', width: '140px', background: '#333', color: '#fff' });
+      l2.innerHTML = '<div class="mi">Comptes</div><div class="mi">Rapports</div>';
+      [...l2.children].forEach(x => Object.assign(x.style, { height: '24px', display: 'block' }));
+      l2.children[1].addEventListener('click', () => {
+        l2.remove(); window.__ouvertures++;
+        const mo = document.createElement('div'); mo.id = 'rap-cadre';
+        Object.assign(mo.style, { position: 'fixed', top: '50px', left: '50px', width: '900px', height: '600px', background: '#222' });
+        mo.innerHTML = '<span id="cadre-x">×</span><iframe id="cadre" src="https://rpt-demo.tradovateapi.com/vue.html?account=PA-APEX-123456-02"></iframe>';
+        document.body.appendChild(mo);
+        Object.assign(document.getElementById('cadre-x').style, { position: 'absolute', top: '8px', right: '8px', width: '20px', height: '20px', display: 'inline-block' });
+        Object.assign(document.getElementById('cadre').style, { position: 'absolute', top: '40px', left: '0', width: '880px', height: '540px', border: '0' });
+        document.getElementById('cadre-x').addEventListener('click', () => mo.remove());
+      });
+      document.body.appendChild(l2);
+    });
+  });
+  const ch0 = ((await disque()).cheminRapports || {}).at || 0;
+  // le trader ouvre lui-même : le chemin est appris quand le cadre du relevé paraît
+  await tv.click('#menu'); await pause(300);
+  await tv.click('#menu-l >> text=Rapports');
+  const chA = await attendre(async () => { const d = await disque(); return d.cheminRapports && d.cheminRapports.at > ch0 ? d.cheminRapports : null; }, 10000);
+  ok(chA && chA.etapes.map(e => e.txt).join(' › ') === '☰ › Rapports', 'le relevé s’ouvre dans un cadre : le chemin est appris quand le cadre paraît (' + JSON.stringify(chA && chA.etapes.map(e => e.txt)) + ')');
+  // il choisit « Cette année » et clique Aller DANS le cadre : le tableau à l'écran est lu, vendredi arrive dans Minotor
+  const fCadre = () => tv.frames().find(x => /vue\.html/.test(x.url()));
+  await fCadre().evaluate(async () => { document.getElementById('dd').click(); await new Promise(r => setTimeout(r, 200));
+    [...document.querySelectorAll('#dd-l li')].find(li => li.textContent === 'Cette année').click(); await new Promise(r => setTimeout(r, 200)); document.getElementById('aller').click(); });
+  const ven = await attendre(() => m.evaluate(k => { const a = getUserData().accounts[k]; const T = (a.funded.tv.trades || []).filter(t => t.date === '2026-11-06'); return T.length === 2 ? { n: T.length, o: T.every(t => t.o === 'h'), hder: a.tvx.hder } : null; }, KF), 15000);
+  ok(ven && ven.o && ven.hder && ven.hder.de === '2026-11-06', 'le relevé lu à l’écran dans son cadre : les trades du vendredi arrivent dans Minotor (' + JSON.stringify(ven) + ')');
+  await m.evaluate(() => { try { openSettings(); } catch (e) {} }); await pause(800);
+  const pr = await m.evaluate(() => { const e = document.getElementById('tvx-pref'); return e ? e.textContent.replace(/\s+/g, ' ') : ''; });
+  ok(/Dernier relevé vu par l’extension à \d\d:\d\d : rpt-demo\.tradovateapi\.com · lu à l’écran · compte PA-APEX-123456-02 · 2 trades lus/.test(pr), 'Mon profil dit ce que l’extension a vu : « ' + (pr.match(/Dernier relevé vu[^.]*\./) || [''])[0] + ' »');
+  await m.evaluate(() => { try { closeSettings(); } catch (e) {} });
+  await tv.click('#cadre-x'); await pause(300);
+  // l'ouverture automatique, de bout en bout : le menu, Rapports, puis « Cette année » et Aller dans le cadre, la fenêtre refermée
+  await m.evaluate(k => { const x = getUserData().accounts[k].tvx; delete x.histo; delete x.hfr; delete x.hde; }, KF);
+  await ctx.serviceWorkers()[0].evaluate(() => new Promise(r => chrome.storage.local.remove('autoHisto', r)));
+  const ouvA = await tv.evaluate(() => window.__ouvertures), tB = Date.now();
+  await relancer();
+  const au3 = await attendre(async () => { const d = await disque(); const a = (d.autoHisto || {})['demo|89']; return a && a.at > tB ? a : null; }, 150000, 1000);
+  const fait = (await disque()).releverFait;
+  const ui3 = await tv.evaluate(() => ({ ouv: window.__ouvertures, cadre: !!document.getElementById('rap-cadre'), ordre: window.__ordre }));
+  ok(au3 && au3.etat === 'ok' && fait && fait.etat === 'aller' && ui3.ouv === ouvA + 1 && !ui3.cadre && ui3.ordre === 0,
+    'seule : le menu, Rapports, « Cette année » et Aller dans le cadre (liste maison), le relevé lu, la fenêtre refermée (' + JSON.stringify({ au3, fait, ui3 }) + ')');
+  const jeu = await attendre(() => m.evaluate(k => (getUserData().accounts[k].funded.tv.trades || []).some(t => t.date === '2026-11-05'), KF), 10000);
+  ok(jeu, '… et le trade du jeudi qu’il ajoute arrive dans Minotor');
 }
 
 // ── Rien vers Tradovate, rien de cassé ──

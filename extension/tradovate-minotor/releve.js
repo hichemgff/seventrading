@@ -23,7 +23,16 @@
   var OUVRIR = /^(rapports|reports|rapports du compte|account reports)$/i;
   var INTERDIT = /march[ée]|market|achat|acheter|vente|vendre|\bbuy\b|\bsell\b|limit|stop|flatten|aplatir|reverse|inverser|annuler|cancel|\bjoin\b|\bbid\b|\bask\b|ordre|order|position/i;
   var CETTE_ANNEE = /^(cette ann[ée]e|this year)$/i;
-  var enCours = false, abandon = '', dernierGeste = 0, recu = false, disque = {};
+  var enCours = false, abandon = '', dernierGeste = 0, recu = false, disque = {}, rapportVuA = 0;
+  // 0.10.4 : un relevé reçu par le service worker (lu dans un cadre par rapport.js), une fenêtre de relevé vue dans un cadre.
+  try {
+    chrome.storage.onChanged.addListener(function (ch, zone) {
+      if (zone !== 'local') return;
+      if (ch.histo || ch.relDiag) recu = true;           // un relevé reçu, ou lu à l'écran (même identique au précédent)
+      if (ch.rapportVu && ch.rapportVu.newValue) rapportVuA = Number(ch.rapportVu.newValue.at) || Date.now();
+    });
+  } catch (e) {}
+  function ouverteAilleurs(t0) { return rapportVuA >= t0 - 500; }
 
   // Le trader agit : un vrai geste (jamais les nôtres, isTrusted faux) repousse le relevé, et arrête celui en cours.
   ['mousedown', 'keydown', 'wheel', 'touchstart'].forEach(function (t) {
@@ -90,6 +99,31 @@
     }
     return null;
   }
+  // 0.10.4 : une liste maison (pas un <select>) : l'élément qui montre la période (« Aujourd'hui »…), puis l'option « Cette année »
+  // (dans la fenêtre, ou posée à part dans la page).
+  var PERIODES = /^(aujourd['’]hui|today|hier|yesterday|cette semaine|this week|semaine derni[eè]re|last week|ce mois(-ci)?|this month|mois dernier|last month|cette ann[ée]e|this year|plage personnalis[ée]e|custom( range)?|--)$/i;
+  function presser(el) {
+    ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click'].forEach(function (t) {
+      try { el.dispatchEvent(new (t.indexOf('pointer') === 0 && typeof PointerEvent === 'function' ? PointerEvent : MouseEvent)(t, { bubbles: true, cancelable: true, view: window })); } catch (e) {}
+    });
+  }
+  async function listeMaison(m) {
+    var els = m.querySelectorAll('*'), cand = null;
+    for (var j = 0; j < els.length && !cand; j++) {
+      var e = els[j]; if (e.children.length > 2 || !visible(e) || !PERIODES.test(txt(e))) continue;
+      cand = e.closest('[role=combobox],[aria-haspopup],[class*=select],[class*=Select],[class*=dropdown],[class*=Dropdown],button') || e;
+    }
+    if (!cand || !sur(cand)) return false;
+    presser(cand);
+    var opt = await attendre(function () {
+      var o = document.querySelectorAll('li, [role=option], div, span, a, button');
+      for (var x = 0; x < o.length; x++) if (o[x] !== cand && o[x].children.length <= 1 && CETTE_ANNEE.test(txt(o[x])) && visible(o[x])) return o[x];
+      return null;
+    }, 3000);
+    if (!opt) return false;
+    presser(opt); await pause(500);
+    return true;
+  }
   // Une liste de React : la valeur posée par le setter natif, puis input et change (React compare et réagit).
   function choisir(o) {
     var set = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set;
@@ -143,7 +177,7 @@
     if (ouverte) return;
     var t0 = Date.now();
     (function guetter() {
-      if (fenetre()) { retenir(); return; }
+      if (fenetre() || ouverteAilleurs(t0)) { retenir(); return; }
       if (Date.now() - t0 < 12000) setTimeout(guetter, 300);
     })();
   }, true);
@@ -231,17 +265,28 @@
   }
   async function etapes(cible) {
     if (fenetre()) return 'deja';                       // une fenêtre de rapports déjà ouverte : elle est au trader
+    var t0 = Date.now();
     if (!(await ouvrirRapports())) return 'bouton';
-    var f = await attendre(fenetre, 6000); if (!f) return abandon || 'fenetre';
+    var f = await attendre(function () { return fenetre() || (ouverteAilleurs(t0) ? 'cadre' : null); }, 8000); if (!f) return abandon || 'fenetre';
+    if (f === 'cadre') {
+      // le relevé s'affiche dans un cadre (le serveur de rapports) : rapport.js y choisit « Cette année » et clique Aller, puis en
+      // lit le tableau ; on attend que le service worker le reçoive, puis on referme la fenêtre qui porte le cadre
+      try { chrome.storage.local.set({ relever: { at: Date.now() } }); } catch (e) {}
+      var ok2 = await attendre(function () { return recu; }, 40000);
+      if (abandon) return abandon;
+      var cad = [].slice.call(document.querySelectorAll('iframe')).filter(visible)[0];
+      if (cad) { for (var c = cad.parentElement, k = 0; c && k < 12; c = c.parentElement, k++) if (fermer(c)) break; }
+      return ok2 ? 'ok' : 'cadre';
+    }
     var m = modale(f);
     if (!deCompte(m, cible.nom)) { fermer(m); return 'compte'; }
     var perf = parTexte(m, /^performance$/i);
     if (perf) { perf.click(); await pause(700); }
     f = await attendre(fenetre, 4000); if (!f) return abandon || 'perf';
     m = modale(f);
-    var o = listeDates(m); if (!o) { fermer(m); return 'date'; }
-    if (abandon) return abandon;
-    choisir(o); await pause(600);
+    var o = listeDates(m);
+    if (o) { if (abandon) return abandon; choisir(o); await pause(600); }
+    else if (!(await listeMaison(m))) { fermer(m); return 'date'; }
     f = fenetre(); if (!f) return abandon || 'date';
     if (abandon) return abandon;
     f.aller.click();

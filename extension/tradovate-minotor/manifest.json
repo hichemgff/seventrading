@@ -1,45 +1,92 @@
 {
   "manifest_version": 3,
   "name": "Minotor pour Tradovate",
-  "version": "0.10.3",
+  "version": "0.10.4",
   "description": "Envoie tes trades, tes soldes, tes positions et l'historique de ton relevé Tradovate à ton journal Minotor Trading, en lecture seule.",
-  "icons": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" },
-  "permissions": ["storage", "alarms"],
+  "icons": {
+    "16": "icons/16.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "permissions": [
+    "storage",
+    "alarms"
+  ],
   "host_permissions": [
     "https://trader.tradovate.com/*",
     "https://web-trader.ninjatrader.com/*",
+    "https://*.tradovateapi.com/*",
     "https://seventrading.vercel.app/*",
     "https://*.vercel.app/*",
     "https://minotortrading.com/*",
     "https://www.minotortrading.com/*"
   ],
-  "background": { "service_worker": "sw.js" },
+  "background": {
+    "service_worker": "sw.js"
+  },
   "action": {
     "default_popup": "popup.html",
     "default_title": "Minotor pour Tradovate",
-    "default_icon": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" }
+    "default_icon": {
+      "16": "icons/16.png",
+      "48": "icons/48.png",
+      "128": "icons/128.png"
+    }
   },
   "content_scripts": [
     {
-      "matches": ["https://trader.tradovate.com/*", "https://web-trader.ninjatrader.com/*"],
-      "js": ["parse.js", "hook.js"],
+      "matches": [
+        "https://trader.tradovate.com/*",
+        "https://web-trader.ninjatrader.com/*"
+      ],
+      "js": [
+        "parse.js",
+        "hook.js"
+      ],
       "run_at": "document_start",
       "world": "MAIN",
-      "all_frames": false
+      "all_frames": true,
+      "match_about_blank": true
     },
     {
-      "matches": ["https://trader.tradovate.com/*", "https://web-trader.ninjatrader.com/*"],
-      "js": ["bridge.js"],
+      "matches": [
+        "https://trader.tradovate.com/*",
+        "https://web-trader.ninjatrader.com/*"
+      ],
+      "js": [
+        "bridge.js"
+      ],
       "run_at": "document_start",
       "world": "ISOLATED",
-      "all_frames": false
+      "all_frames": true,
+      "match_about_blank": true
     },
     {
-      "matches": ["https://trader.tradovate.com/*", "https://web-trader.ninjatrader.com/*"],
-      "js": ["releve.js"],
+      "matches": [
+        "https://trader.tradovate.com/*",
+        "https://web-trader.ninjatrader.com/*"
+      ],
+      "js": [
+        "releve.js"
+      ],
       "run_at": "document_idle",
       "world": "ISOLATED",
       "all_frames": false
+    },
+    {
+      "matches": [
+        "https://trader.tradovate.com/*",
+        "https://web-trader.ninjatrader.com/*",
+        "https://*.tradovateapi.com/*"
+      ],
+      "js": [
+        "parse.js",
+        "rapport.js"
+      ],
+      "run_at": "document_idle",
+      "world": "ISOLATED",
+      "all_frames": true,
+      "match_about_blank": true
     },
     {
       "matches": [
@@ -48,7 +95,9 @@
         "https://minotortrading.com/*",
         "https://www.minotortrading.com/*"
       ],
-      "js": ["minotor.js"],
+      "js": [
+        "minotor.js"
+      ],
       "run_at": "document_idle",
       "world": "ISOLATED"
     }

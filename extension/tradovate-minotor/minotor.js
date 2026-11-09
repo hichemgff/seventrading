@@ -13,7 +13,7 @@
  *   cbl, 0.6 : l'historique du solde d'un compte relié, {cle, s, liste, diag, cbh, src, emp} — cbh et src depuis la 0.7) */
 (function () {
   'use strict';
-  var VER = '0.10.3';
+  var VER = '0.10.4';
 
   function versPage(type, extra) {
     try { window.postMessage(Object.assign({ source: 'minotor-tvx-ext', type: type, ver: VER }, extra || {}), window.location.origin); } catch (e) {}
@@ -45,6 +45,8 @@
     // 0.10 : ce que l'onglet Tradovate a lu aujourd'hui (exécutions, paires, trades, ce qui manque) — quand ça change.
     if (r.flux) { var s3 = JSON.stringify(Object.keys(r.flux).map(function (k) { var x = r.flux[k] || {}; return [k, x.diag || null, Math.floor((x.derniere || 0) / 60000)]; }));
       if (s3 !== fluxVu) { fluxVu = s3; versPage('flux', { flux: r.flux }); } }
+    // 0.10.4 : les réponses de rapport vues par le crochet, quand elles changent
+    if (r.reldiag) { var s4 = JSON.stringify(r.reldiag); if (s4 !== relVu) { relVu = s4; versPage('reldiag', { liste: r.reldiag }); } }
     if (r.soldes) { var s1 = JSON.stringify(r.soldes); if (s1 !== soldesVus) { soldesVus = s1; versPage('soldes', { soldes: r.soldes }); } }
     if (r.positions) {
       var ouvertes = Object.keys(r.positions).some(function (k) { return (r.positions[k].liste || []).length; });
@@ -52,7 +54,7 @@
       if (s2 !== positionsVues || ouvertes) { positionsVues = s2; versPage('positions', { positions: r.positions }); }
     }
   }
-  var soldesVus = '', positionsVues = '', autoVu = '', fluxVu = '';
+  var soldesVus = '', positionsVues = '', autoVu = '', fluxVu = '', relVu = '';
 
   function tirer() { auWorker({ k: 'pull' }).then(pousser); }
 

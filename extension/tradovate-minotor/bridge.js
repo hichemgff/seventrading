@@ -12,6 +12,8 @@
     var d = ev.data;
     if (!d || d.__tvx !== 1 || d.dir !== 'hook' || d.v !== 2) return;
     try {
+      // 0.10.4 : ce que le crochet a vu d'une réponse de rapport (sa forme, jamais son contenu), pour Mon profil
+      if (d.reldiag) { chrome.runtime.sendMessage({ k: 'reldiag', d: d.reldiag }, function () { void chrome.runtime.lastError; }); return; }
       if (d.histo && d.histo.csv) {
         // Le relevé « Performance » que le trader vient d'ouvrir : tout l'historique du compte.
         // vue : 1 quand il a été lu sur la vue « Aller » (HTML, 0.8), sans les identifiants des exécutions.
