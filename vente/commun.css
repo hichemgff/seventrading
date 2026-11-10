@@ -847,3 +847,18 @@ footer{border-top:1px solid var(--line);padding:64px 0 44px;font-size:14px;color
 .piece-cartes .vif+.vif{margin-top:clamp(28px,5vw,64px)}
 .produit-instrument .piece-cartes.petites .vif{width:min(236px,44%)}
 .produit-instrument .piece-cartes.petites .vif+.vif{margin-top:38px}
+
+/* ═══ Le haut de l'accueil : le dédale au sol, à combinaison (10 novembre 2026) ═══
+   Demande : « le problème du labyrinthe, c'est qu'il se coupe » ; cinq dédales proposés, puis « mélange le dédale au sol avec la
+   combinaison ». Le dédale (dedale_sol() de pages.py) est couché en perspective sous les boutons, ses bords fondus dans le noir ; le
+   haut tient l'écran, le titre un peu plus compact pour lui laisser la place. */
+.hero-sol{min-height:100vh;min-height:100svh;box-sizing:border-box;padding-top:clamp(96px,10.5vw,124px);padding-bottom:calc(30vh + 30px)}
+.hero-sol h1{font-size:clamp(42px,6.4vw,88px)}
+.dedale-sol{--t:min(92vw,158vh);position:absolute;left:50%;top:calc(100% - 26vh);width:var(--t);height:var(--t);margin:calc(var(--t)/-2) 0 0 calc(var(--t)/-2);
+  transform:perspective(1100px) translateZ(-900px) rotateX(64deg);-webkit-mask-image:radial-gradient(closest-side,#000 86%,transparent 100%);mask-image:radial-gradient(closest-side,#000 86%,transparent 100%)}
+.hero-sol .fond::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#000 0%,rgba(0,0,0,.75) 40%,rgba(0,0,0,0) 58%);pointer-events:none}
+.ds{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ds-tout{animation:ds-tourne 160s linear infinite}@keyframes ds-tourne{to{transform:rotate(360deg)}}
+.ds-an path{fill:none;stroke:rgba(233,199,95,.6);stroke-width:2;vector-effect:non-scaling-stroke;stroke-linecap:round}
+@media (max-width:700px){.dedale-sol{--t:190vw;top:calc(100% - 17vh)}}
+@media (prefers-reduced-motion:reduce){.ds *,.ds-tout{animation:none!important}}

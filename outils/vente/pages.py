@@ -124,7 +124,7 @@ def iphone(capture, couleur='gris', alt=''):
 # de dédale circulaire) : des anneaux de cellules, de plus en plus découpés vers l'extérieur ; un arbre couvrant creusé au
 # hasard avec une graine fixe (le même dédale à chaque construction) ; une entrée en haut, le cœur ouvert ; la solution,
 # de l'entrée au centre, que parcourt le fil d'Ariane. Écrit une fois dans vente/labyrinthe.svg (#m les murs, #s la solution).
-def dedale(graine=11, anneaux=9, r0=1.7, w=1.0, n0=8):
+def dedale(graine=11, anneaux=9, r0=1.7, w=1.0, n0=8, par_anneau=False):
     rnd=random.Random(graine)
     N=[n0]
     for i in range(1,anneaux):
@@ -152,10 +152,11 @@ def dedale(graine=11, anneaux=9, r0=1.7, w=1.0, n0=8):
             out.append(('M'+f(P(r,b0)) if q==0 else '')+'A%.3f %.3f 0 0 1 %s'%(r,r,f(P(r,b1))))
         return ''.join(out)
     entree=(anneaux-1,0)                     # la cellule du haut, à l'extérieur
-    murs=[]
+    murs=[];MA=[[] for _ in range(anneaux)]
     for (i,j) in cells:
         ri=r0+i*w;ro=ri+w
         # le mur radial à la fin de la cellule (entre j et j+1)
+        nm=len(murs)
         if frozenset(((i,j),(i,(j+1)%N[i]))) not in ouvert: murs.append('M'+f(P(ri,a(i,j+1)))+'L'+f(P(ro,a(i,j+1))))
         # le mur intérieur (vers l'anneau i-1), ou le cercle du centre
         if i>0:
@@ -163,6 +164,7 @@ def dedale(graine=11, anneaux=9, r0=1.7, w=1.0, n0=8):
         elif j!=0: murs.append(arc(ri,a(i,j),a(i,j+1)))   # le centre s'ouvre par la cellule (0,0)
         # le mur extérieur, sauf l'entrée
         if i==anneaux-1 and (i,j)!=entree: murs.append(arc(ro,a(i,j),a(i,j+1)))
+        MA[i]+=murs[nm:]
     # la solution : de l'entrée au centre (le chemin dans l'arbre)
     prec={(0,0):None};file=[(0,0)]
     adj={}
@@ -189,6 +191,7 @@ def dedale(graine=11, anneaux=9, r0=1.7, w=1.0, n0=8):
     pts.append((0.0,0.0))
     sol='M'+'L'.join(f(p) for p in pts)
     R=r0+anneaux*w
+    if par_anneau: return [''.join(x) for x in MA],sol,R,N
     return ''.join(murs),sol,R,N
 
 def labyrinthe():
@@ -202,10 +205,25 @@ def labyrinthe():
 LAB_V = None
 
 def laby():
-    return ('<svg class="laby" viewBox="%.2f %.2f %.2f %.2f" aria-hidden="true"><use class="laby-murs" href="%slabyrinthe.svg#m"/>'
-            '<use class="laby-fil" href="%slabyrinthe.svg#s"/></svg>') % (-LAB_V, -LAB_V, 2 * LAB_V, 2 * LAB_V, BASE, BASE)
+    # sans le fil d'Ariane (10 novembre 2026 : « je veux pas de fil d'Ariane »)
+    return ('<svg class="laby" viewBox="%.2f %.2f %.2f %.2f" aria-hidden="true"><use class="laby-murs" href="%slabyrinthe.svg#m"/></svg>'
+            % (-LAB_V, -LAB_V, 2 * LAB_V, 2 * LAB_V, BASE))
+
+def dedale_sol():
+    """Le haut de l'accueil (10 novembre 2026, « mélange le dédale au sol avec la combinaison ») : le dédale couché en perspective sous
+    le texte, ses bords fondus dans le noir (il ne se coupe plus) ; chaque anneau tourne de son côté, comme la serrure d'un coffre,
+    puis tous s'alignent ; ni fil d'Ariane ni lumière (même jour : « je veux pas de fil d'Ariane et rien qui s'illumine »). Tout en
+    CSS, dans le SVG ; immobile en mouvement réduit."""
+    M, sol, R, N = dedale(11, anneaux=9, r0=1.7, n0=8, par_anneau=True)
+    V = R + .9; n = len(M); cyc = 18
+    st = ''.join('.ds-a%d{animation:ds-a%d %ds cubic-bezier(.62,0,.22,1) infinite}@keyframes ds-a%d{0%%,%d%%{transform:rotate(0)}%d%%,100%%{transform:rotate(%ddeg)}}'
+                 % (i, i, cyc, i, 3 + i * 4, 35 + i * 4, (1 if i % 2 else -1) * (720 if i % 3 == 0 else 360)) for i in range(n))
+    anneaux = ''.join('<g class="ds-an ds-a%d"><path d="%s"/></g>' % (i, d) for i, d in enumerate(M))
+    return ('<div class="dedale-sol"><svg class="ds" viewBox="%.2f %.2f %.2f %.2f" aria-hidden="true"><style>%s</style><g class="ds-tout">%s</g></svg></div>'
+            % (-V, -V, 2 * V, 2 * V, st, anneaux))
 
 def gabarits(contenu):
+    contenu = contenu.replace('<div class="dedale-sol"></div>', dedale_sol())
     contenu = contenu.replace('<div class="grille"></div>', laby())
     contenu = re.sub(r'\{\{(sf|tuile)\s+(\w+)\s*\}\}', lambda m: (sf if m.group(1) == 'sf' else tuile)(m.group(2)), contenu)
     return re.sub(r'\{\{iphone\s+([\w-]+)(?:\s+(gris|argent))?(?:\s+"([^"]*)")?\s*\}\}',
