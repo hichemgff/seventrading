@@ -377,3 +377,23 @@ mettre une bannière dessus pour montrer le potentiel ».
   `--w`, `ResizeObserver`) et l'iframe, à la taille de l'appli, se met à l'échelle. Chaque emplacement reprend ce que faisait son image
   (`.ecran .vif`, `.ip-ecran .vif`, `.diapo .vif`, `.piece .vif`, `.piece-cartes .vif`). Rien ne s'y clique (`pointer-events:none`).
 - **À relancer** quand l'appli change (comme les captures autrefois). Les `img/*.webp` restent pour `og.png` et en repli.
+
+## Le haut de l'accueil : le dédale au sol, à combinaison (10 novembre 2026)
+
+Demande : « il faut trouver une autre animation à la place du labyrinthe sur le hero… le problème du labyrinthe, c'est qu'il se
+coupe ». Quatre animations proposées en aperçu (l'aurore d'or, la courbe en direct, le pouls du marché en bougies, la lentille de
+verre sur MINOTOR) : « j'aime rien de ce que tu as fait ». Puis « plusieurs propositions de labyrinthe » : cinq dédales (entier derrière
+le texte, à côté du texte avec le taureau au centre, à combinaison, qui se dessine, au sol en perspective) ; **choisi : « mélange le
+dédale au sol avec la combinaison »**, puis **« je veux pas de fil d'Ariane et rien qui s'illumine »**.
+- `dedale_sol()` (`pages.py`, le repère `<div class="dedale-sol"></div>` du haut de l'accueil, `.hero.hero-sol`) : le dédale du site
+  (`dedale(11, 9, 1.7, 8)`, `par_anneau=True` : les murs rangés par anneau) en SVG dans la page, **couché en perspective** sous les
+  boutons, **reculé pour tenir entier** (même jour : « qu'il soit plus loin derrière pour pas qu'il soit coupé » ; `.dedale-sol` :
+  `perspective(1100px) translateZ(-900px) rotateX(64deg)`, `min(92vw, 158vh)` centré à 26vh du bas ; 190vw au téléphone), le bord
+  extérieur à peine fondu (masque radial), un voile en haut (`.hero-sol .fond::after`). Entier en 1 440 × 900, 1 920 × 1 080,
+  1 024 × 768 et au téléphone ; sur un écran bas (1 280 × 720), il commence sous le bord et paraît entier au premier défilement. Le tout tourne en 160 s (`.ds-tout`) ; **chaque anneau
+  tourne de son côté**, un ou deux tours, dans un sens ou l'autre, l'un après l'autre (`.ds-a<i>`, cycle de 18 s, les règles écrites
+  dans le SVG), puis tous s'alignent. Trait d'or `rgba(233,199,95,.6)`, 2 px (`vector-effect:non-scaling-stroke`). Immobile en
+  mouvement réduit.
+- Le haut tient l'écran (`.hero-sol` : 100svh, la bande du bas de 30vh pour le dédale), le titre un peu plus compact (42 à 88 px).
+- **Plus de fil d'Ariane nulle part** : `laby()` des pages produit ne pose plus `.laby-fil` (le dédale du haut des pages produit reste,
+  murs seuls). Rien qui s'illumine (ni lueur, ni centre allumé).
