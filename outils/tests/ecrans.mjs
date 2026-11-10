@@ -96,6 +96,8 @@ const MESURE=()=>{
     const t=document.elementFromPoint(Math.min(vw-1,Math.max(0,q.left+q.width/2)),Math.min(vh-1,Math.max(0,q.top+q.height/2)));return !!t&&(t===e||e.contains(t)||t.contains(e))});
   for(let i=0;i<ctl.length;i++)for(let j=i+1;j<ctl.length;j++){
     const a=ctl[i],b=ctl[j];if(a.contains(b)||b.contains(a))continue;
+    const colle=e=>{for(let x=e;x&&x!==document.body;x=x.parentElement)if(getComputedStyle(x).position==='sticky')return true;return false};
+    if(colle(a)!==colle(b))continue;                              // le contenu qui défile sous une barre collante : voulu
     const A=a.getBoundingClientRect(),B=b.getBoundingClientRect();
     const ix=Math.min(A.right,B.right)-Math.max(A.left,B.left),iy=Math.min(A.bottom,B.bottom)-Math.max(A.top,B.top);
     if(ix<=2||iy<=2)continue;
