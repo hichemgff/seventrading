@@ -39,7 +39,7 @@ let I=await info();
 ok(I.cartes===24&&+I.compte>100&&!I.debord,'éval en cartes : '+JSON.stringify(I));
 ok(await p.evaluate(()=>document.querySelectorAll('#cpf-host .cpx-une-c').length===3&&document.querySelectorAll('#cpf-host .cpx-int-c').length===4),'à la une (3) et intentions (4)');
 await shot('1-eval');
-// Le classement par défaut (28 octobre 2026) : le score Minotor — 35 % le prix, 35 % les règles, 30 % la confiance — en chiffre
+// Le classement par défaut (28 octobre 2026) : le score Minotor — 30 % le prix, 45 % les règles, 25 % la confiance (refait le 9 novembre 2026) — en chiffre
 // entier dans l'anneau, du meilleur au moins bon ; au même chiffre, une offre de chaque firme à son tour (une firme déjà vue plus
 // haut passe après les autres). La popularité à part, en mot sous la firme. « À la une » : le meilleur score, puis le moins cher
 // et la plus forte remise chez les dix prop firms les plus populaires.

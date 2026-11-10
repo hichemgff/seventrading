@@ -68379,13 +68379,19 @@ function cpfTrierPop(L,onglet,s){
 }
 /* Le score Minotor d'une offre d'évaluation, sur 10 (demande de l'utilisateur, 28 octobre 2026 : « trier au score Minotor et
    mettre aussi un score de popularité » — avant, la note reprise de mapropfirm, posée chez 12 firmes sur 77, à côté d'un
-   classement par popularité qui mettait Apex, notée 4, en 3e). Calculé des données de chaque offre, pour toutes les firmes :
-   - le prix (35 %) : ce que coûtent 1 000 $ de drawdown, activation comprise, promo en cours (40 $ ou moins → 10, 300 $ ou
+   classement par popularité qui mettait Apex, notée 4, en 3e). Refait le 9 novembre 2026 (« tu mets FTMO en premier alors que
+   le compte a une daily loss à 1 000, ça peut pas être devant un compte Lucid, Take Profit Trader… ») : la perte max du jour
+   pèse vraiment, en évaluation comme en financé, et une perte qui ferme le compte pèse plus qu'une pause du jour. Calculé des
+   données de chaque offre, pour toutes les firmes :
+   - le prix (30 %) : ce que coûtent 1 000 $ de drawdown, activation comprise, promo en cours (40 $ ou moins → 10, 300 $ ou
      plus → 0, sur une échelle logarithmique ; un abonnement au mois compte pour un mois) ;
-   - les règles (35 %) : l'évaluation (55 % : l'objectif rapporté au drawdown, le type de drawdown, la perte max du jour, la
-     constance) et son compte financé (45 % : la constance, la fréquence des payouts, le plafond, le split, le drawdown) ;
-   - la confiance (30 %) : la note Trustpilot, tirée vers 4/5 quand il y a peu d'avis (300 avis à 4/5 ajoutés) ; 3/5 → 0,
-     5/5 → 10 ; une note cachée par Trustpilot compte pour 4/5, une firme sans aucun avis pour 3,5/5.
+   - les règles (45 %) : l'évaluation (45 % : l'objectif rapporté au drawdown, le type de drawdown, la perte max du jour, la
+     constance) et son compte financé (55 %, là où l'on gagne : la perte max du jour, la constance, la fréquence des payouts,
+     le plafond, le drawdown, le split) ;
+   - la confiance (25 %) : la note Trustpilot, tirée vers 4/5 quand il y a peu d'avis (1 000 avis à 4/5 ajoutés) ; 2,5/5 → 0,
+     5/5 → 10 ; une note cachée par Trustpilot compte pour 4/5, une firme sans aucun avis pour 3,5/5. Une page Trustpilot
+     partagée avec une firme d'un autre marché (FTMO et FTMO Futures) ne lui prête que sa part des avis, à proportion de la
+     popularité de chacune : les 55 000 avis de FTMO parlent de son forex, pas de son programme de futures.
    L'anneau le dit en chiffre entier (cpfNote : « des chiffres pleins, pas de virgule, sur le rond ») ; le tri garde la
    précision. Le score d'une formule est la moyenne de ses tailles, celui d'une firme la moyenne de ses formules. */
 function cpfScBorne(x,a,b){return Math.max(a,Math.min(b,x))}
@@ -68411,7 +68417,29 @@ function cpfScCap(t,dd){
 }
 // le split : 80/20 → 6, 90/10 → 8, 100 % → 10
 function cpfScSplit(t){var s=String(t||''),m=s.match(/(\d+)\s*\/\s*\d+/),n=m?+m[1]:(m=s.match(/(\d+)\s*%/))?+m[1]:null;return n==null?6:cpfScBorne((n-50)/50*10,0,10)}
-function cpfScFin(x){return .25*cpfScConst(cpfScPct(x.coherence))+.2*cpfScFreq(x.frequence)+.2*cpfScCap(x.cap,x.dd)+.15*cpfScSplit(x.split)+.2*cpfScDD(x.ddType)}
+/* La perte max du jour, rapportée au drawdown : aucune → 10. Une perte qui ferme le compte (« ferme le compte », « compte
+   perdu », « bloqué ») : 13 × (perte ÷ drawdown) − 3 — la moitié du drawdown → 3,5, un tiers → 1,3, autant que le drawdown → 10.
+   Une pause du jour (le compte reste) : 3 + 0,7 × la même chose — la moitié → 5,5, 60 % → 6,4 ; un point de moins quand la 3e
+   pause du mois ferme le compte. */
+function cpfScDll(m,dd,dur,semi){
+  if(m==null)return 10;
+  if(!m||!dd)return dur?2:5;
+  var b=cpfScBorne(13*m/dd-3,0,10);
+  return dur?b:cpfScBorne(3+.7*b-(semi?1:0),0,10);
+}
+// le texte de la perte max du jour d'un financé : {m: le montant (null = aucune, 0 = non chiffré), dur, semi}
+function cpfScDllTxt(t){
+  t=String(t||'');
+  if(!t.trim()||/^\s*(aucune|non\b|non précisée)/i.test(t))return {m:null};
+  var m=t.replace(/,/g,'').match(/\$\s?(\d+)/), semi=/la 3e en/i.test(t);
+  return {m:m?+m[1]:0,dur:!semi&&/(ferme le compte|compte perdu|bloqué|\bhard\b|échec)/i.test(t),semi:semi};
+}
+// la perte max du jour d'une évaluation ferme le compte quand celle de son financé le fait (FTMO Futures Pro)
+function cpfScDurEval(f,p){return cpfScFinances(f,p).some(function(q){return (q.tailles||[]).some(function(x){return cpfScDllTxt(x.dll).dur})})}
+function cpfScFin(x){
+  var d=cpfScDllTxt(x.dll);
+  return .25*cpfScDll(d.m,x.dd,d.dur,d.semi)+.2*cpfScConst(cpfScPct(x.coherence))+.15*cpfScFreq(x.frequence)+.15*cpfScCap(x.cap,x.dd)+.15*cpfScDD(x.ddType)+.1*cpfScSplit(x.split);
+}
 // Le compte financé d'une évaluation : la formule financée du même id, sinon celle de ce tableau, sinon toutes celles de la firme.
 var CPF_SC_LIEN={
   apex:{'intraday-sans-activation':['intraday'],'eod-sans-activation':['eod']},
@@ -68435,27 +68463,41 @@ function cpfScFinTaille(f,p,t){
   var S=T.filter(function(x){return +x.t===+b.t}).map(cpfScFin);
   return S.reduce(function(a,x){return a+x},0)/S.length;
 }
-function cpfScEval(p,l){
+function cpfScEval(p,l,dur){
   // l'objectif (toutes les étapes) rapporté au drawdown : 1× → 10, 1,5× → 5, 2× → 0 ; un compte direct n'en a pas
   var obj=(+l.objectif||0)+(+l.objectif2||0)+(+l.objectif3||0);
   var o=p.type==='direct'||!obj?10:cpfScBorne(10-(obj/l.dd-1)*10,0,10);
-  // la perte max du jour : aucune → 10, la moitié du drawdown → 5
-  var d=l.dll==null||l.dll===''?10:cpfScBorne(10*(+l.dll)/l.dd,0,10);
-  return .35*o+.25*cpfScDD(l.ddType)+.2*d+.2*cpfScConst(l.constance);
+  // la perte max du jour (cpfScDll) : aucune → 10
+  var d=l.dll==null||l.dll===''?10:cpfScDll(+l.dll,l.dd,dur);
+  return .3*o+.2*cpfScDD(l.ddType)+.3*d+.2*cpfScConst(l.constance);
+}
+// La part des avis Trustpilot qui parle de cette firme : 1, sauf quand sa page est celle d'une firme d'un autre marché
+// (FTMO Futures et FTMO) — alors sa part de leur popularité. Gardé tant que la liste des firmes ne change pas.
+var CPF_SC_PART={L:null,n:0,m:{}};
+function cpfScCleTP(f){return String((f&&f.trust||{}).url||'').toLowerCase().replace(/^https?:\/\/[^/]+\/review\//,'').replace(/[/?#].*$/,'')}
+function cpfScAvisPart(f){
+  var D=cpfDonnees().firmes||[], F=cpfFirmes(true);
+  if(CPF_SC_PART.L!==D||CPF_SC_PART.n!==D.length)CPF_SC_PART={L:D,n:D.length,m:{}};
+  var k=cpfScCleTP(f);if(!k)return 1;
+  if(CPF_SC_PART.m[f.id]!=null)return CPF_SC_PART.m[f.id];
+  var po=function(x){return Math.max(1,+cpfPopDe(x)||0)}, tot=0, autre=false;
+  F.forEach(function(x){if(cpfScCleTP(x)===k){tot+=po(x);if(x.id!==f.id&&cpfMarcheDe(x)!==cpfMarcheDe(f))autre=true}});
+  return CPF_SC_PART.m[f.id]=autre&&tot?po(f)/tot:1;
 }
 function cpfScConf(f){
   var T=f.trust||{}, n=T.note!=null&&T.note!==''?+T.note:null, a=+T.avis||0;
   if(n!=null&&!a)a=100;
-  var nb=n==null?(a?4:3.5):(a*n+300*4)/(a+300);
-  return cpfScBorne((nb-3)/2*10,0,10);
+  a*=cpfScAvisPart(f);
+  var nb=n==null?(a?4:3.5):(a*n+1000*4)/(a+1000);
+  return cpfScBorne((nb-2.5)/2.5*10,0,10);
 }
 // Le calcul d'une taille : {s, prix, regles, conf}, ou null sans prix ni drawdown.
 function cpfScoreCalc(f,p,l){
   var t=cpfTotal(l);
   if(t==null||!(+l.dd>0))return null;
   var prix=cpfScBorne(10*Math.log(300/Math.max(.01,t/l.dd*1000))/Math.log(300/40),0,10);
-  var ev=cpfScEval(p,l), fi=cpfScFinTaille(f,p,+l.t||50000), regles=fi==null?ev:.55*ev+.45*fi, conf=cpfScConf(f);
-  return {s:.35*prix+.35*regles+.3*conf,prix:prix,regles:regles,conf:conf};
+  var ev=cpfScEval(p,l,cpfScDurEval(f,p)), fi=cpfScFinTaille(f,p,+l.t||50000), regles=fi==null?ev:.45*ev+.55*fi, conf=cpfScConf(f);
+  return {s:.3*prix+.45*regles+.25*conf,prix:prix,regles:regles,conf:conf};
 }
 // Gardé par taille (le comparateur le lit à chaque carte, filtre et tri) ; recalculé le lendemain (une promo finit).
 var CPF_SC_CACHE=typeof WeakMap==='function'?new WeakMap():null;
@@ -68727,7 +68769,7 @@ function cpxHeroHTML(on,base){
       return '<button type="button" class="cpx-une-c" onclick="cpxFiche(\''+cpfJs(o.id)+'\')"><span class="cpx-une-l"'+(tip?' data-tip="'+esc(tip)+'"':'')+'>'+lib+'</span>'
         +'<span class="cpx-une-m">'+cpfLogo(o.f,'sm')+'<span><b>'+esc(o.p.nom)+' · '+cpfK(o.l.t)+'</b><small>'+esc(o.f.nom)+'</small></span></span><strong>'+val+'</strong></button>'};
     cote='<div class="cpx-une">'
-      +une(pop,'Le meilleur score',pop&&cpfNote(pop)!=null?cpfNote(pop)+'<small>/10</small>':'','Le n° 1 du classement : le meilleur score Minotor (35 % le prix, 35 % les règles, 30 % la confiance)')
+      +une(pop,'Le meilleur score',pop&&cpfNote(pop)!=null?cpfNote(pop)+'<small>/10</small>':'','Le n° 1 du classement : le meilleur score Minotor (30 % le prix, 45 % les règles, 25 % la confiance)')
       +une(cher&&cher!==pop?cher:null,'Le moins cher',cpfUSD(cher&&cher.total,2),'Le compte le moins cher chez les dix prop firms les plus populaires')
       +(rem&&cpxRemise(rem.l)>0?une(rem,'La plus forte remise','−'+cpxRemise(rem.l)+' %','La plus forte remise chez les dix prop firms les plus populaires'):'')
     +'</div>';
@@ -68970,7 +69012,7 @@ function cpxScoreHTML(o){
     return '<div class="cpx-sc-l"><span><b>'+lib+'</b><small>'+txt+'</small></span><i class="cpx-sc-j '+c+'" aria-hidden="true"><u style="width:'+Math.max(4,v*10).toFixed(0)+'%"></u></i><strong>'+n+'<small>/10</small></strong></div>'};
   return '<h4>Le score Minotor</h4><div class="cpx-sc">'
     +barre('Le prix','ce que coûtent 1 000 $ de drawdown',d.prix)
-    +barre('Les règles','l’évaluation, puis le compte financé',d.regles)
+    +barre('Les règles','l’évaluation, puis le compte financé, la perte max du jour comprise',d.regles)
     +barre('La confiance','la note Trustpilot et son nombre d’avis',d.conf)
     +'<p class="cpx-sc-p">'+cpxPopuHTML(o.f)+'<small>'+(rg?rg.r+(rg.r===1?'re':'e')+' des '+rg.n+' prop firms en popularité':'')+' — elle n’entre pas dans le score</small></p>'
   +'</div>';

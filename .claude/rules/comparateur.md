@@ -19,16 +19,26 @@ Note déplacée de CLAUDE.md le 26 octobre 2026, telle quelle. Elle se charge se
   alors qu'il a une note de 4 », puis « trier au score Minotor et mettre aussi un score de popularité », « des chiffres pleins,
   pas de virgule, sinon ça ferait moche sur le rond ») : **le tri par défaut des évaluations**, dans les deux modes (`cpf.tri.eval`
   = `{k:'note', s:-1}` ; le financé reste rangé par popularité, il n'a pas de score), et des guides (`cpf.gt` = `note`).
-  - **Le calcul** (`cpfScoreCalc(f, p, l)` de `cpf.js`, gardé par taille dans `CPF_SC_CACHE`, recalculé le lendemain) : 35 % **le
-    prix** (ce que coûtent 1 000 $ de drawdown, activation et promo en cours comprises ; 40 $ ou moins → 10, 300 $ ou plus → 0, échelle
-    logarithmique ; un abonnement au mois compte pour un mois), 35 % **les règles** (55 % l'évaluation, `cpfScEval` : l'objectif de
-    toutes les étapes ÷ le drawdown — 1× → 10, 2× → 0 —, le type de drawdown — STATIC 10, EOD et BALANCE 7, TRAIL et INTRADAY 2 —, la
-    perte max du jour ÷ le drawdown, la constance — 50 % → 7 — ; 45 % le compte financé, `cpfScFin` : constance, fréquence des payouts,
-    plafond, split, drawdown, à la même taille ou la plus proche ; la formule financée du même id, sinon `CPF_SC_LIEN`, sinon toutes
-    celles de la firme), 30 % **la confiance** (`cpfScConf` : la note Trustpilot avec 300 avis à 4/5 ajoutés, 3/5 → 0, 5/5 → 10 ; une
-    note cachée compte pour 4/5, aucun avis pour 3,5/5). Une formule = la moyenne de ses tailles (`cpfScoreFormule`), une firme = la
-    moyenne de ses formules (`cpfScoreFirme`). Le prototype et le classement présentés à l'utilisateur : FTMO Futures 8,3, My Funded
-    Futures 7,5, Ylos 7,5… Apex 6,7 (11e), Topstep 5,5.
+  - **Le calcul** (`cpfScoreCalc(f, p, l)` de `cpf.js`, gardé par taille dans `CPF_SC_CACHE`, recalculé le lendemain), **refait le
+    9 novembre 2026** (demande de l'utilisateur : « tu mets FTMO en premier alors que le compte a une daily loss à 1 000, ça peut pas
+    être devant un compte Lucid, Take Profit Trader ») : 30 % **le prix** (ce que coûtent 1 000 $ de drawdown, activation et promo en
+    cours comprises ; 40 $ ou moins → 10, 300 $ ou plus → 0, échelle logarithmique ; un abonnement au mois compte pour un mois), 45 %
+    **les règles** (45 % l'évaluation, `cpfScEval` : 30 % l'objectif de toutes les étapes ÷ le drawdown — 1× → 10, 2× → 0 —, 20 % le
+    type de drawdown — STATIC 10, EOD et BALANCE 7, TRAIL et INTRADAY 2 —, **30 % la perte max du jour**, 20 % la constance — 50 % → 7 ;
+    55 % le compte financé, `cpfScFin` : **25 % la perte max du jour**, 20 % la constance, 15 % la fréquence des payouts, 15 % le
+    plafond, 15 % le drawdown, 10 % le split, à la même taille ou la plus proche ; la formule financée du même id, sinon `CPF_SC_LIEN`,
+    sinon toutes celles de la firme), 25 % **la confiance** (`cpfScConf` : la note Trustpilot avec 1 000 avis à 4/5 ajoutés, 2,5/5 → 0,
+    5/5 → 10 ; une note cachée compte pour 4/5, aucun avis pour 3,5/5 ; **une page Trustpilot partagée avec une firme d'un autre
+    marché** — FTMO et FTMO Futures, E8, FundedNext, Hola Prime… — ne prête à chacune que sa part des avis, au prorata de la
+    popularité, `cpfScAvisPart`). **La perte max du jour** (`cpfScDll`) : aucune → 10 ; une perte qui **ferme le compte** (« ferme le
+    compte », « compte perdu », « bloqué » dans le texte du financé, `cpfScDllTxt` ; l'évaluation d'une formule en hérite,
+    `cpfScDurEval`) = 13 × (perte ÷ drawdown) − 3 (la moitié → 3,5, un tiers → 1,3) ; une **pause du jour** = 3 + 0,7 × la même chose
+    (60 % → 6,4), un point de moins quand la 3e pause du mois ferme le compte. Une formule = la moyenne de ses tailles
+    (`cpfScoreFormule`), une firme = la moyenne de ses formules (`cpfScoreFirme`). Le classement des futures sur les données de départ
+    après la refonte : Alpha Standard 50K 8,5, MFF Rapid EOD 8,4, Ylos 8,2, FundedNext Flex 8,2, Lucid Flex 8,0, TPT 25K 8,0…
+    FTMO Futures 7,5 au mieux (Pro 50K 7,2 : sa perte max du jour de 1 000 $ ferme le compte), Apex 7,5, Topstep 6,9. Avant (28
+    octobre 2026) : 35 % prix, 35 % règles (55 / 45), 30 % confiance, la perte max du jour à 4 % du score et absente du financé —
+    FTMO Futures Pro 8,6 en tête.
   - **L'affichage** : `cpfNote(o)` = le score arrondi (l'anneau, les filtres « Score Minotor » 8-10 / 4-7 / 1-3, « Les mieux notés »
     à 8 et plus, la comparaison) ; `cpfNoteFirme` / `cpfNoteFormule` (cpf-guide.js) arrondis pour les guides, Learning et Réinvestir ;
     la bulle de l'anneau dit les trois parts (`cpxAnneau`) ; la fiche, « Le score Minotor » en trois barres pleines après la lecture
