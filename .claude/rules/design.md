@@ -4,6 +4,8 @@ paths:
   - "outils/boutons/**"
   - "outils/responsive/**"
   - "outils/tests/menus.mjs"
+  - "outils/tests/ecrans.mjs"
+  - "outils/tests/ecrans-tout.sh"
   - "outils/tests/verre.mjs"
   - "outils/tests/orverre.mjs"
   - "outils/tests/coins.mjs"
@@ -195,3 +197,25 @@ avant la première séance, aire en dégradé jusqu'à la ligne de base, verte
 au-dessus et rouge en dessous (clipPath), sans étiquettes ni points
 intermédiaires, point final seul ; la plaque de la courbe et celle de l'objectif
 sont du verre creusé. Au survol d'une séance, l'invite « agrandir » s'efface.
+
+## Les écrans d'ordinateur, du 13 pouces à l'ultra-large (9 novembre 2026)
+
+Demande de l'utilisateur : « adapte le site à tout type d'écran, un portable 13, 14 ou 16 pouces, mais aussi des écrans externes plus
+grands ; fais un check complet pour voir s'il y a des bugs d'affichage selon les écrans ». **L'audit** : `outils/tests/ecrans.mjs`
+(52 états : les vues, Mes comptes par phase, la fiche, l'assistant, Mon profil, les rubriques de la Communauté, Ma stratégie, le
+comparateur et ses fenêtres, la comptabilité, les réglages, le Mode Trading, l'admin) et `ecrans-tout.sh` (douze tailles de fenêtre
+utile, la barre du navigateur déduite : 1280×609 — 13" PC à 150 % —, 1366×657, 1440×789 et 1470×845 — MacBook Air 13" —, 1512×871 —
+MacBook Pro 14" —, 1536×753, 1536×849, 1728×1006 — MacBook Pro 16" —, 1920×969 — 24" —, 2560×1329 — 27" —, 3440×1329 — 34"
+ultra-large —, 3840×2049 — 4K à 100 %). Il relève ce qui déborde en largeur, ce qui est coupé en bas d'une couche fixe sans défilement,
+les contrôles qui se chevauchent et le texte coupé net (un texte pour lecteur d'écran, 1 px, est écarté) ; captures et `bilan.json`
+dans `shots/ecrans/<l>x<h>/`. Résultat : rien ne déborde à aucune taille ; trois corrections.
+- **La colonne des grands écrans** (`v2.css`) : `html.v2 .container` reste à 1 400 px jusqu'au 24 pouces ; **1 680 px dès 2 200 px de
+  fenêtre, 1 920 px dès 2 900 px** (elle laissait près de 500 px de vide de chaque côté sur un 27 pouces, 1 000 px sur un ultra-large).
+  Mes comptes passe à quatre cartes par ligne (cinq sur l'ultra-large ; toujours 320 × 599), le comparateur à six. La Communauté, elle,
+  prend déjà toute la largeur.
+- **« Nouveau compte »** (`comptes.css`) : « Retour » et « Suivant » collés au bas de la fenêtre (voir la note `comptes-2`).
+- **La salle des traders dans le Mode Trading** (`traders.css`) : la discussion remplit le bloc agrandi (voir la note `communaute-traders`).
+- Vu et laissé : la course des comptes (pions) se tasse quand plus de quatre comptes ont le même avancement (quatre couloirs, quelle que
+  soit la taille) ; l'écran d'accueil de Ma stratégie empile ses deux boutons du bas sous 1 100 px de section (il défile) ; sur un
+  écran bas (609 px), le menu de gauche défile (531 px visibles sur 1 013).
+

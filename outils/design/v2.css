@@ -158,6 +158,11 @@ html.v2 .nav-foot{font-family:var(--v-sans)!important;font-size:11px!important;c
 
 /* ─── La page ─── */
 html.v2 .container{max-width:1400px!important;padding:32px 40px 96px!important}
+/* Les grands écrans (9 novembre 2026, « adapte le site à tout type d'écran… des écrans externes plus grands ») : la colonne de
+   1 400 px laissait près de 500 px de vide de chaque côté sur un 27 pouces (2 560 px) et 1 000 px sur un ultra-large ; elle
+   s'élargit avec l'écran — 1 680 px dès 2 200 px de fenêtre, 1 920 px dès 2 900 px. En dessous (portables, 24 pouces), rien ne change. */
+@media (min-width:2200px){html.v2 .container{max-width:1680px!important}}
+@media (min-width:2900px){html.v2 .container{max-width:1920px!important}}
 @media(max-width:900px){html.v2 .container{padding:20px 16px 72px!important}}
 
 /* ─── Titres de section : Geist 600, serre, sans filet ─── */

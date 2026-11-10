@@ -181,3 +181,13 @@ Test : `sallelive.mjs` (1440 900, 390 844 ; `JD_CLAIR=1`) — deux navigateurs s
 réel, la position sans rien d'elle, la présence dans un onglet caché, l'anneau (discussion, connectés), Bravo, le P&L privé, la séance
 partagée, la rangée du Mode Trading et son champ dans le bloc, le direct coupé, un membre sans la synchro, rien de natif, aucune écriture
 refusée.
+
+## Le bloc agrandi garde son champ en bas (9 novembre 2026)
+
+L'utilisateur, capture à l'appui (le bloc de la salle agrandi dans le Mode Trading, le champ au milieu et du vide dessous) : « règle-moi
+ça également, ça doit être en bas, la section pour écrire, pas au milieu ». La liste avait une hauteur fixe (340 px, 286 avec la rangée
+« En séance ») : agrandir le bloc ajoutait du vide sous le champ. Désormais, hors disposition empilée et pour le bloc à sa hauteur
+(`.mt-plan:not(.pile)>.mt-b-salle.fixe`), le contenu du bloc est une colonne flexible : la discussion le remplit, **la liste prend la place
+(`flex:1`, 140 px au moins), le champ reste en bas**, quelle que soit la taille du bloc (agrandi ou réduit). La disposition empilée (le
+téléphone) garde ses hauteurs fixes. Tests : `traders.mjs`, `sallelive.mjs`.
+

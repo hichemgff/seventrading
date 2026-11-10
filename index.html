@@ -6866,6 +6866,11 @@ html.v2 .nav-foot{font-family:var(--v-sans)!important;font-size:11px!important;c
 
 /* ─── La page ─── */
 html.v2 .container{max-width:1400px!important;padding:32px 40px 96px!important}
+/* Les grands écrans (9 novembre 2026, « adapte le site à tout type d'écran… des écrans externes plus grands ») : la colonne de
+   1 400 px laissait près de 500 px de vide de chaque côté sur un 27 pouces (2 560 px) et 1 000 px sur un ultra-large ; elle
+   s'élargit avec l'écran — 1 680 px dès 2 200 px de fenêtre, 1 920 px dès 2 900 px. En dessous (portables, 24 pouces), rien ne change. */
+@media (min-width:2200px){html.v2 .container{max-width:1680px!important}}
+@media (min-width:2900px){html.v2 .container{max-width:1920px!important}}
 @media(max-width:900px){html.v2 .container{padding:20px 16px 72px!important}}
 
 /* ─── Titres de section : Geist 600, serre, sans filet ─── */
@@ -30150,6 +30155,14 @@ html.v2-calme .cpt-md-m::after{animation:none!important;display:none}
 .cpt-cv5 .cpt-sk-b b{font-size:10.5px}
 .cpt-cv5 .cpt-sk-b b.hausse{color:#30D158;color:light-dark(#248A3D,#30D158)}.cpt-cv5 .cpt-sk-b b.baisse{color:#FF453A;color:light-dark(#D70015,#FF453A)}
 .cpt-cv5 .cpt-sk-b em{font-size:9.5px}
+
+/* « Nouveau compte » (9 novembre 2026, l'audit des écrans d'ordinateur) : sur un écran bas — un 13 pouces, 609 à 660 px de
+   fenêtre utile —, la première étape (le type, la synchronisation automatique, la taille) dépasse la fenêtre, qui défile ;
+   « Retour » et « Suivant » étaient tout en bas du défilement. Ils restent collés au bas de la fenêtre, sur une barre de verre
+   plus opaque que la fenêtre (le contenu passe dessous). */
+html.v2 #size-picker-overlay .modal-body>div:has(>#size-picker-confirm){position:sticky;bottom:-24px;z-index:3;margin:22px -28px -24px!important;
+  padding:14px 28px 20px;background:rgba(22,22,26,.94);background:light-dark(rgba(255,255,255,.94),rgba(22,22,26,.94));-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-top:1px solid rgba(255,255,255,.08);border-top:1px solid light-dark(rgba(0,0,0,.06),rgba(255,255,255,.08))}
+@media (max-width:640px){html.v2 #size-picker-overlay .modal-body>div:has(>#size-picker-confirm){margin-left:-20px!important;margin-right:-20px!important;padding-left:20px;padding-right:20px}}
 /* ═══ MINOTOR — LA FICHE D'UN COMPTE, en salle de contrôle (outils/comptes/fiche.js) ═══
    Au style d'Apple (13 octobre 2026) : le pupitre en verre sombre sans liseré ni décor animé, la médaille des cartes
    en grand (sans le taureau), le parcours en piste d'Apple, la phase en pastille grise ; le vert et le rouge ne disent
