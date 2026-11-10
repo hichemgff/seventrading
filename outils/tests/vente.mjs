@@ -35,6 +35,11 @@ for(const chemin of PAGES){
   for(const l of g.liens){const f=path.join(R,l.endsWith('/')?l+'index.html':l);verif(nom+' : lien '+l,fs.existsSync(f))}
   if(chemin===''){
     verif('accueil : galerie (6 pastilles)',(await p.$$('.points button')).length===6);
+    // les écrans de l'appli en HTML (9 novembre 2026) : plus aucune capture d'écran, des iframes à l'échelle ; le haut est chargé et rempli
+    const vif=await p.evaluate(()=>{const V=[...document.querySelectorAll('.vif iframe')],c=[...document.querySelectorAll('main img')].filter(i=>/\/img\/(?!piece-)[\w-]+\.webp/.test(i.src)||/\/img\/piece-/.test(i.src));
+      const f=V.find(x=>x.parentElement.clientWidth>0&&x.closest('.pose'))||V.find(x=>x.parentElement.clientWidth>0);let t=0;try{t=f.contentDocument.body.innerText.length}catch(e){}
+      return {n:V.length,captures:c.length,texte:t,k:+getComputedStyle(f.parentElement).getPropertyValue('--k')}});
+    verif('accueil : écrans en HTML ('+JSON.stringify(vif)+')',vif.n>=6&&vif.captures===0&&vif.texte>500&&vif.k>.2);
     verif('accueil : bande des firmes',(await p.$$('[data-bande] .firme-puce')).length>20);
     verif('accueil : aperçu du comparateur (5)',(await p.$$('.apercu-ligne')).length===5);
     verif('accueil : 6 notifications au plus',(await p.$$('.notif')).length<=4);
