@@ -60557,6 +60557,7 @@ async function simCycleSupprimer(id){
   return simPersist(function(d){
     d.cycles.liste=d.cycles.liste.filter(function(x){return x.id!==id});
     if(d.cycles.actif===id)d.cycles.actif=d.cycles.liste[0].id;
+    simCyclesNumeroter(d);
   });
 }
 function simCyclesHTML(data){
@@ -60588,12 +60589,21 @@ function simCyclesHTML(data){
    Pointeur (souris, doigt, stylet) : le glissement démarre après 6 px —
    au doigt, après un appui de 250 ms pour laisser défiler la barre — et
    le clic qui suit un glissement est avalé. Au clavier : Alt+← / Alt+→. */
+/* Le numéro d'un cycle suit sa place (11 novembre 2026 : « quand j'interchange les cycles, il faut changer le numéro ; là ça
+   reste 2 alors que ça devrait être 1 en premier ») : un cycle au nom d'office, « Cycle N », prend le numéro de sa place ; un nom
+   choisi à la main ne change jamais. */
+function simCyclesNumeroter(d){
+  d.cycles.liste.forEach(function(c,i){
+    if(/^Cycle\s+\d+$/.test(String(c.nom||'').trim()))c.nom='Cycle '+(i+1);
+  });
+}
 function simCycleOrdre(ids){
   return simPersist(function(d){
     const rang={}; ids.forEach(function(id,i){rang[id]=i});
     d.cycles.liste.sort(function(a,b){
       return (rang[a.id]!=null?rang[a.id]:1e9)-(rang[b.id]!=null?rang[b.id]:1e9);
     });
+    simCyclesNumeroter(d);
   });
 }
 (function(){
