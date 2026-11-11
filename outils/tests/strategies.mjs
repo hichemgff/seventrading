@@ -139,6 +139,12 @@ let L=await lib();
 ok(L&&L.h==='Quelle est ta stratégie ?'&&L.sur.includes('Question 1 sur 6')&&L.cartes===10&&L.on==='minotor'&&L.det==='Contrarien Minotor'&&L.cree&&L.reco&&/^Stratégie/.test(L.prog),
   'la première ouverture commence par ta stratégie : dix cartes, l’origine choisie et marquée, sa fiche à côté, « Créer ma stratégie » ('+JSON.stringify(L)+')');
 await shot('1_biblio');
+// Le badge « D'origine » ne passe pas sur le titre de sa carte (bug du 11 novembre 2026), ni sur la coche.
+const bad=await p.evaluate(()=>[...document.querySelectorAll('#eq-cfg .eq-cc.stc')].map(c=>{const e=c.querySelector('.eq-reco');if(!e)return null;
+  const b=c.querySelector('.eq-cc-t>b'),k=c.querySelector('.eq-cc-ok'),g=document.createRange();g.selectNodeContents(b);
+  const rb=[...g.getClientRects()].reduce((m,r)=>Math.max(m,r.right),0),re=e.getBoundingClientRect(),rk=k.getBoundingClientRect();
+  return {v:c.dataset.v,titre:Math.round(re.left-rb),coche:Math.round(rk.left-re.right),dedans:re.right<=c.getBoundingClientRect().right}}).filter(Boolean));
+ok(bad.length&&bad.every(x=>x.titre>=4&&x.coche>=4&&x.dedans),'le badge « D’origine » laisse sa place au titre et à la coche ('+JSON.stringify(bad)+')');
 // Au clavier : les flèches passent d'une carte à l'autre et la choisissent.
 await p.focus('#eq-cfg .eq-cc.stc[data-v="minotor"]');await p.keyboard.press('ArrowRight');await pause();
 L=await lib();

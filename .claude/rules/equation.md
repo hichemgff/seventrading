@@ -162,7 +162,7 @@ annonces** (8:25 → 9:30 à New York, « je les trade », × 1,25, la news maje
 un symbole, jamais une couleur), son origine (des faits vérifiables), sa phrase, quatre étapes, quand elle marche, quoi éviter,
 trois règles. Une méthode décrite, **jamais un conseil d'achat ou de vente** (le test le vérifie).
 
-**La première question de « Ta stratégie »** (`eqCfgE_strategie`) : dix cartes (`.eq-cc.stc` ; l'origine marquée « D'origine »,
+**La première question de « Ta stratégie »** (`eqCfgE_strategie`) : dix cartes (`.eq-cc.stc` ; l'origine marquée « D'origine » — un badge dans le flux de la carte, entre le titre et la coche : posé en absolu, il passait sur « Contrarien Minotor », bug du 11 novembre 2026, `strategies.mjs` le vérifie —,
 les tiennes « À toi » sous « Tes stratégies ») et, collée à droite, **la fiche de celle choisie** (`eqStDetailHTML`,
 `aside.eq-std` : comment elle marche, ce que l'équation regarde — chaque lecture notée, en indication ou ignorée, ce qui est
 **pour toi** puis **contre toi**, l'un sous l'autre —, à chaque entrée, ses réglages conseillés, quand elle marche, à éviter ;

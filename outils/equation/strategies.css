@@ -13,7 +13,9 @@
 #eq .eq-cc.stc .eq-cc-t{gap:3px}
 #eq .eq-cc.stc .eq-cc-t>b{font-size:14.5px}
 #eq .eq-cc.stc .eq-cc-t>span{font-size:12.5px;line-height:1.4}
-#eq .eq-cc.stc .eq-reco{position:absolute;right:42px;top:13px;margin:0;height:20px;font-size:10.5px}
+#eq .eq-cc.stc .eq-cc-t{flex:1 1 auto}
+#eq .eq-cc.stc:has(.eq-reco) .eq-cc-t{padding-right:0}
+#eq .eq-cc.stc .eq-reco{position:static;flex:none;align-self:flex-start;margin:0 26px 0 0;height:20px;font-size:10.5px}
 #eq .eq-cc.stc .eq-reco.perso{color:#fff;background:#3A3A3C}
 .eq-stc-s{display:block;font-weight:600;color:rgba(235,235,245,.78)}
 #eq .eq-stg-t{grid-column:1/-1;margin:10px 0 0}
