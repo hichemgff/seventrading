@@ -86,6 +86,10 @@ if(RAIL){
   const A=await p.evaluate(()=>[...document.querySelectorAll('.cmk-rail .cmk-ag .cmk-a')].map(a=>a.innerText.replace(/\s+/g,' ')));
   const hA=await p.evaluate(t=>new Date(t+2*3600e3).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'}),T0);
   ok(A.length===2&&A.every(x=>x.indexOf(hA)===0)&&A.some(x=>/Core CPI/.test(x))&&A.every(x=>/dans 2 h/.test(x)),'« Aujourd’hui » : les deux annonces fortes, à l’heure de Paris, « dans 2 h » ('+A.join(' | ')+')');
+  // une annonce lointaine (« dans 54 h 59 », bug du 11 novembre 2026) : l'heure ne passe jamais sur le titre
+  const chev=await p.evaluate(()=>{const r=[...document.querySelectorAll('.cmk-rail .cmk-ag .cmk-a')];r.forEach(a=>{const e=a.querySelector('.cmk-a-h em');if(e)e.textContent='dans 154 h 59'});
+    return r.map(a=>{const e=a.querySelector('.cmk-a-h em'),t=a.querySelector('.cmk-a-t b');if(!e||!t)return -99;const g=document.createRange();g.selectNodeContents(e);return Math.round(g.getBoundingClientRect().right-t.getBoundingClientRect().left)})});
+  ok(chev.length&&chev.every(d=>d<=-6),'« dans 154 h 59 » ne chevauche pas le titre de l’annonce (écart : '+chev.join(', ')+' px)');
   // les tendances
   const T=await p.evaluate(()=>[...document.querySelectorAll('.cmk-rail .cmk-tend .cmk-tr')].map(t=>t.innerText.replace(/\s+/g,' ')));
   ok(T.length>=2&&/^1 \$NQ 2 publications/.test(T[0])&&T.some(x=>/\$ES/.test(x)),'les tendances : $NQ en tête (2 publications), puis $ES ('+T.join(' | ')+')');

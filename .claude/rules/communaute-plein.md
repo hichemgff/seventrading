@@ -119,7 +119,7 @@ wow ». Déployé directement (sans aperçu). Rien n'a changé dans les rubrique
     elles sont plus fraîches ; « Lu à 14:32 » (heure de Paris ; plus de « Différé », 29 octobre 2026). **Au téléphone** (conteneur du Fil sous 870 px), une
     bande qui défile en tête du Fil (`cmkBandeHTML`) ;
   - **« Aujourd'hui »** : les annonces américaines fortes du jour (l'agenda, `cmkAnnonces` ; sinon celles du prochain jour de
-    bourse), l'heure de Paris et le compte à rebours en orange, **« Commenter »** qui joint l'annonce au compositeur ;
+    bourse), l'heure de Paris et le compte à rebours en orange, **« Commenter »** qui joint l'annonce au compositeur (bug du 11 novembre 2026, capture de l'utilisateur : « dans 54 h 59 » passait sur le titre — la colonne de l'heure faisait 62 px ; elle prend désormais la largeur de son texte, 62 px au moins ; `cmplein.mjs` le vérifie avec « dans 154 h 59 ») ;
   - **« Tendances »** : les $cashtags et les #hashtags des sept derniers jours et leur nombre de publications (`cmkTendances`) ;
   - **les $cashtags** dans les textes (`$NQ`, `$ES`, `$NVDA`… ; un micro se range sous son contrat, `CMK_CASH` : `$MNQ` → `$NQ`) :
     des liens (`.cmk-cash`, `sfTexteHTML` enveloppé) qui filtrent le Fil (`sf.tag = '$nq'`, `sfFiltrer` enveloppé) et ouvrent
