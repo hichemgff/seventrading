@@ -120954,13 +120954,21 @@ function psMintDefs(){
   if(typeof document==='undefined'||!document.body||document.getElementById('ps-mint-defs'))return;
   var s=document.createElementNS('http://www.w3.org/2000/svg','svg');
   s.setAttribute('id','ps-mint-defs');s.setAttribute('aria-hidden','true');s.setAttribute('focusable','false');s.setAttribute('style','position:absolute;width:0;height:0;overflow:hidden');
-  s.innerHTML='<defs>'+psMintGrad('ps-mint-')+'</defs><symbol id="ps-mintor" viewBox="0 0 64 64">'+psMintCorps(psMintIds('ps-mint-'))+'</symbol>'
-    +'<symbol id="ps-mintor-p" viewBox="0 0 64 64">'+psMintCorpsP(psMintIds('ps-mint-'))+'</symbol>';
+  // 11 novembre 2026 (« pour les Mint’or, mets le logo de Minotor tout simplement ») : la pièce dessinée laisse la place au logo
+  // de Minotor, le taureau d'or (#jd-seal), dans les deux symboles — tout ce qui montre des Mint’or passe par eux.
+  s.innerHTML='<symbol id="ps-mintor" viewBox="0 0 64 64">'+psMintLogo()+'</symbol><symbol id="ps-mintor-p" viewBox="0 0 64 64">'+psMintLogo()+'</symbol>';
   document.body.appendChild(s);
 }
 // seul : une image autonome (sa taille w choisit la petite sous 32 px) ; sinon les deux symboles de la page.
+// Le logo de Minotor (le taureau d'or de #jd-seal, son image) : dans la page, un renvoi au symbole ; seul, l'image elle-même.
+function psMintLogoSrc(){try{var i=document.querySelector('#jd-seal image');return i?(i.getAttribute('href')||i.getAttribute('xlink:href')||''):''}catch(e){return ''}}
+function psMintLogo(seul){
+  if(!seul&&typeof document!=='undefined'&&document.getElementById('jd-seal'))return '<use href="#jd-seal" x="0" y="0" width="64" height="64"/>';
+  var h=psMintLogoSrc();
+  return h?'<image href="'+h+'" x="0" y="0" width="64" height="64" preserveAspectRatio="xMidYMid meet"/>':'<g>'+psMintCorpsP(psMintIds('m'))+'</g>';
+}
 function psMintSVG(seul,w){
-  if(seul)return '<svg xmlns="http://www.w3.org/2000/svg"'+(w?' width="'+w+'" height="'+w+'"':'')+' viewBox="0 0 64 64"><defs>'+psMintGrad('m')+'</defs>'+(w&&w<32?psMintCorpsP:psMintCorps)(psMintIds('m'))+'</svg>';
+  if(seul)return '<svg xmlns="http://www.w3.org/2000/svg"'+(w?' width="'+w+'" height="'+w+'"':'')+' viewBox="0 0 64 64"><defs>'+psMintGrad('m')+'</defs>'+psMintLogo(true)+'</svg>';
   psMintDefs();
   return '<use class="ps-mint-p" href="#ps-mintor-p"/><use class="ps-mint-g" href="#ps-mintor"/>';
 }

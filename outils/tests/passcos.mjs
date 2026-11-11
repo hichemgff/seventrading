@@ -169,8 +169,10 @@ ok(!R.amb&&R.apres==='none'&&R.bar==='rgb(242, 242, 247)','une ambiance portée 
 R=await p.evaluate(()=>{const s=psI('drachme'), h=document.createElement('div');h.innerHTML=s+psApercuHTML('a-ours','m');document.body.appendChild(h);
   const sv=h.querySelector('svg.ps-dr-ic'), med=h.querySelector('svg.ps-avt-m');
   const r={use:/href="#ps-mintor"/.test(s),sym:!!document.querySelector('#ps-mint-defs symbol#ps-mintor'),trait:getComputedStyle(sv).stroke,medTrait:med?getComputedStyle(med).stroke:'?',
-    seul:!new DOMParser().parseFromString(psMintSVG(true,64),'image/svg+xml').querySelector('parsererror'),cmx:document.documentElement.classList.contains('cmx')};h.remove();return r});
+    seul:!new DOMParser().parseFromString(psMintSVG(true,64),'image/svg+xml').querySelector('parsererror'),cmx:document.documentElement.classList.contains('cmx'),
+    logo:!!document.querySelector('#ps-mint-defs symbol#ps-mintor use[href="#jd-seal"]'),logoSeul:/<image href="data:image\/webp/.test(psMintSVG(true,64))};h.remove();return r});
 ok(R.use&&R.sym&&R.seul&&R.trait==='none'&&R.medTrait==='none','la pièce des Mint’or : un seul symbole frappé (#ps-mintor), sans trait hérité'+(R.cmx?' en plein écran':'')+', ni sur les médailles');
+ok(R.logo&&R.logoSeul,'les Mint’or portent le logo de Minotor (11 novembre 2026) : le taureau d’or dans le symbole, et dans l’image seule');
 R=await p.evaluate(()=>{const V=['c-ticker','c-corbeille','c-chandeliers','c-carnet','c-cloche','c-hausse','a-cloche','a-colonnes','a-chandeliers','a-ours','a-taureau-hausse','a-taureau-ours',
     't-cloche','t-carnet','t-spread','t-asie','t-volatilite','t-krach','q-tendance','q-rumeur','q-pertes','q-escalier','q-solvable','q-cloche'];
   const ko=V.filter(id=>{const o=PS_OBJ[id];return !o||o.excl||o.depart||!psCoffrePool(o.r).includes(id)||(typeof psmEchangeable==='function'&&!psmEchangeable(id))});

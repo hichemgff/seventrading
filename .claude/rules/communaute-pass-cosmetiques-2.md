@@ -254,3 +254,13 @@ plus (tout est dessiné : les contours de Cinzel sont dans le code).
 - Le revers : le labyrinthe carré à sept circuits et la bougie creuse au cœur (plutôt qu'une courbe haussière).
 - La matière : les coups de marteau, la patine, le flan irrégulier ; le studio de la pièce (plus clair que celui des coffres).
 - La pièce plus grande et de trois quarts à la fin du doublon ; le portrait plus grand sur la piste.
+
+## Le logo de Minotor à la place de la pièce (11 novembre 2026)
+
+Demande de l'utilisateur : **« Pour les Mint'Or, mets le logo de Minotor tout simplement. »** L'icône des Mint’or (à côté de chaque
+montant : la plaque de la saison, la Bourse, le marché, les lots, les récompenses…) est désormais **le logo de Minotor, le taureau d'or**
+(`#jd-seal`, l'image du sceau du menu). `psMintDefs` pose dans les deux symboles `#ps-mintor` et `#ps-mintor-p` un `<use href="#jd-seal">`
+(`psMintLogo`) ; l'image seule (`psMintSVG(true)`, hors de la page) reprend l'image du sceau (`psMintLogoSrc`), sinon la tête dessinée en
+secours. Les identifiants ne changent pas (`psI('drachme')`, `psDeltaVisuel`…). **La pièce en volume des ouvertures de coffre**
+(`pass-3d.js`, `ps3MintFace`, `ps3PieceDelta`) **n'a pas changé** : à proposer à l'utilisateur s'il la veut aussi au logo. Test : `passcos.mjs`
+(« les Mint’or portent le logo de Minotor »).
