@@ -26162,9 +26162,16 @@ html.cmx-defile .cmx-barre{border-bottom-color:rgba(84,84,88,.42);border-bottom-
 /* Moins de place : les libellés des rubriques laissent leur place, puis la ligne du direct, puis « Publier » se réduit (1 560 px
    depuis la septième rubrique, « La salle », le 6 novembre 2026 ; 1 300 avant). */
 @media (max-width:1560px){
-  .cmx-m .cm-tabs>button{padding:0 11px}
+  /* 11 novembre 2026 (« mets les noms ici », capture des symboles seuls) : le symbole garde sa place et son nom court s'écrit
+     dessous, comme la barre d'onglets du téléphone ; le nom entier reste pour un lecteur d'écran */
+  .cmx-m .cm-tabs>button{position:relative;flex-direction:column;justify-content:center;gap:2px;width:auto;min-width:54px;height:46px;padding:0 9px;font-size:10.5px;font-weight:600;line-height:1.1}
+  .cmx-m .cm-tabs>button svg{width:18px;height:18px}
   .cmx-m .cm-tabs>button .cm-tab-l{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-  .cmx-m .cm-tabs>button{width:48px;justify-content:center}
+  .cmx-m .cm-tabs>button .cm-tab-c{display:block;white-space:nowrap;letter-spacing:-.01em}
+  .cmx-m .cm-tabs>button .cm-tab-n{position:absolute;top:2px;right:calc(50% - 23px);min-width:17px;height:17px;padding:0 4px;font-size:10px}
+}
+@media (max-width:1240px){
+  .cmx-m .cm-tabs>button{min-width:0;padding:0 6px;font-size:10px}
 }
 @media (max-width:1080px){
   .cmx-sous{display:none}
