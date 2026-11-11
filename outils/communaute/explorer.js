@@ -288,11 +288,12 @@ function exUneCarteHTML(x,i,n){
   }else if(x.k==='analyse'){
     var cat=cmCat(p), CC=CM_CATS[cat]||CM_CATS.analyse;
     lab='L’analyse qui fait parler'; ic=CC.ic;
-    h='« '+esc(extrait(txt,96))+' »';
+    h=esc(extrait(String(txt).split(/\n/)[0],84));
     s=CC.l+' · '+cmPl(p.nCom||0,'commentaire')+' · '+cmPl(sfLikes(p).length,'like');
     ouvre='cmPostOuvrir(\''+pid+'\',\'une\')';
+    // sans image : le marché autour de la publication (ses vraies bougies, le moment où elle est parue) ; sans bougies, la citation
     vis=p.img?'<span class="cm-une-img"><img data-pid="'+pid+'" alt="'+esc('L’image de l’analyse de '+nom)+'"/></span>'
-      :'<span class="cm-une-cit"><b aria-hidden="true">“</b><span>'+esc(extrait(txt,220))+'</span></span>';
+      :exUneMkHTML(p,uid,nom)+'<span class="cm-une-cit" hidden><b aria-hidden="true">“</b><span>'+esc(extrait(txt,220))+'</span></span>';
     act='<button type="button" class="cm-btn c" onclick="'+ouvre+'">'+cmI('bulle')+'Lire l’analyse</button>';
   }
   var qui=x.k==='trader'?'':'<span class="cm-une-q">'+cmAv(uid,nom,'s')+'<span class="cm-une-qt">'+cmNomLien(uid,nom)+(meta?'<em>'+esc(meta)+'</em>':'')+'</span></span>';
@@ -307,6 +308,74 @@ function exUneCarteHTML(x,i,n){
     +'</div>'
     +'<div class="cm-une-v" aria-hidden="true" onclick="'+ouvre+'">'+vis+'</div>'
   +'</article>';
+}
+
+/* ═══ L'ANALYSE À LA UNE : LE MARCHÉ AUTOUR DE SA PUBLICATION (11 novembre 2026, capture de l'utilisateur : « il faut changer le
+   design de ça et mettre des vrais visuels ») ═══
+   Une analyse sans image montrait son texte deux fois (le titre à gauche, la citation à droite). À droite maintenant, le
+   marché dont elle parle ($ES, S&P, Dow, pétrole… ; le Nasdaq sinon) : ses vraies bougies d'une heure, des cinq jours qui
+   précèdent la publication jusqu'au lendemain (ou maintenant), les jours de la semaine dessous, et le moment où elle est parue —
+   un filet gris et la photo de son auteur posée sur le prix de cet instant. La variation de la fenêtre en pastille (le vert ou
+   le rouge pleins d'un résultat). Jamais un conseil, jamais un verdict sur l'analyse. Sans bougies (la source muette, une
+   publication de plus de deux ans), la citation d'avant revient. */
+var EX_MK_SYM=[['NQ','Nasdaq 100',/[$#]M?NQ\b|\bnasdaq\b|\bndx\b/i,/\bM?NQ\b/],['ES','S&P 500',/[$#]M?ES\b|\bs&p\b|\bspx\b/i,/\bM?ES\b/],
+  ['YM','Dow Jones',/[$#]M?YM\b|\bdow\b/i,/\bM?YM\b/],['RTY','Russell 2000',/[$#](M2K|RTY)\b|\brussell\b/i,/\b(M2K|RTY)\b/],
+  ['CL','Pétrole',/[$#]M?CL\b|\bp[ée]trole\b|\bwti\b|\bcrude\b/i,/\bM?CL\b/],['GC','Or',/[$#]M?GC\b|\bgold\b/i,/\bM?GC\b/]];
+// Le marché dont parle l'analyse : le premier nommé ($ES, #ES, « l'ES » en capitales, S&P, Dow…) ; le Nasdaq sinon.
+function exUneMkSym(txt){
+  var t=String(txt||''), best=null, at=Infinity;
+  EX_MK_SYM.forEach(function(x){[x[2],x[3]].forEach(function(r){var m=r.exec(t);if(m&&m.index<at){at=m.index;best=x}})});
+  return best||EX_MK_SYM[0];
+}
+function exUneMkHTML(p,uid,nom){
+  var S=exUneMkSym(sfTexte(p)), q=new Date(Number(p.cree)||Date.now());
+  var quand=q.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short',timeZone:'Europe/Paris'})+' · '+q.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'});
+  return '<span class="cm-une-mk" data-pid="'+esc(p.id)+'" data-sym="'+S[0]+'" data-uid="'+esc(uid)+'">'
+    +'<span class="cm-une-mk-h"><b>'+esc(S[1])+'</b><em>Le marché autour de l’analyse</em><i class="cm-une-mk-p"></i></span>'
+    +'<span class="cm-une-mk-cv"><span class="cm-une-mk-pub"><span class="cm-une-mk-av">'+cmAv(uid,nom,'s')+'</span><em>Publiée · '+esc(quand)+'</em></span></span>'
+    +'<span class="cm-une-mk-j"></span>'
+  +'</span>';
+}
+function exUneMkModele(pid,sym){
+  EX.mk=EX.mk||{}; var k=pid+'|'+sym; if(EX.mk[k])return EX.mk[k];
+  var p=socPost(pid), c=Math.floor(Number(p&&p.cree)/1000)||0;
+  if(!c||typeof sgCharger!=='function')return Promise.resolve(null);
+  var de=c-5*86400, a=Math.min(Math.floor(Date.now()/1000),c+86400);
+  return EX.mk[k]=sgCharger(sym,'1h',de,a).then(function(D){
+    if(!D||D.erreur||!Array.isArray(D.bougies))return null;
+    var pas=((typeof SG_TF!=='undefined'?SG_TF:[]).find(function(x){return x[0]===D.tf})||[0,3600])[1];
+    var B=D.bougies.filter(function(b){return b[0]>=de&&b[0]<=a&&isFinite(b[1])&&isFinite(b[2])&&isFinite(b[3])&&isFinite(b[4])});
+    return B.length>=12?{B:B,pas:pas,T:[],cum:[],c:c}:null;
+  },function(){return null});
+}
+function exUneMkPoser(e){
+  if(e._lu)return; e._lu=1;
+  exUneMkModele(e.dataset.pid,e.dataset.sym).then(function(M){
+    if(!e.isConnected)return;
+    var v=e.closest('.cm-une-v');
+    if(!M){var ci=v&&v.querySelector('.cm-une-cit');if(ci)ci.hidden=false;e.remove();return}
+    e._M=M; exUneMkDessiner(e);
+    if('ResizeObserver' in window){var ro=new ResizeObserver(function(){if(!e.isConnected){ro.disconnect();return}var cv=e.querySelector('.cm-une-mk-cv');if(cv&&Math.abs(cv.clientWidth-(e._w||0))>2)exUneMkDessiner(e)});ro.observe(e)}
+  });
+}
+function exUneMkDessiner(e){
+  var M=e._M, cv=e.querySelector('.cm-une-mk-cv'); if(!M||!cv)return;
+  var w=cv.clientWidth, h=cv.clientHeight; if(w<60||h<60)return; e._w=w;
+  var G=exUneGeo(M,w), old=cv.querySelector('svg.cm-vg-s'); if(old)old.remove();
+  cv.insertAdjacentHTML('afterbegin',cmVgSvg(M,w,h,false));
+  // le moment de la publication : le filet, puis la photo posée sur le prix de cet instant
+  var B=M.B, j=0; for(var i=0;i<B.length;i++){if(B[i][0]<=M.c)j=i;else break}
+  var x=G.X(M.c), y=G.Y(B[j][4],h,1), pub=cv.querySelector('.cm-une-mk-pub');
+  if(pub){pub.style.setProperty('--x',Math.round(x)+'px');pub.style.setProperty('--y',Math.round(y)+'px');pub.classList.toggle('g',x>w*.62)}
+  // la variation de la fenêtre
+  var o=B[0][1], f=B[B.length-1][4], pc=(f-o)/o*100, pe=e.querySelector('.cm-une-mk-p');
+  if(pe&&isFinite(pc)){pe.textContent=(pc>0?'+':pc<0?'−':'')+Math.abs(pc).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' %';pe.className='cm-une-mk-p '+(pc>0?'hausse':pc<0?'baisse':'egal')}
+  // les jours, à la première bougie de chacun (heure de Paris)
+  var J=e.querySelector('.cm-une-mk-j'), vu={}, ht='';
+  B.forEach(function(b){var d=new Date(b[0]*1000), k=d.toLocaleDateString('fr-FR',{timeZone:'Europe/Paris'});if(vu[k])return;vu[k]=1;
+    var lx=G.X(b[0]); if(lx>w-34)return;
+    ht+='<i style="left:'+Math.round(lx)+'px">'+esc(d.toLocaleDateString('fr-FR',{weekday:'short',timeZone:'Europe/Paris'}).replace('.',''))+'</i>'});
+  if(J)J.innerHTML=ht;
 }
 /* ═══ LA SÉANCE DU JOUR, À LA UNE (24 octobre 2026, capture de l'utilisateur : « il faut que tu me changes le design de
    ça ») ═══
@@ -602,6 +671,7 @@ function exUneSortie(ev){
 }
 // Les écrans des cartes séance : lus (le même relevé que la vignette de la séance), posés, suivis quand leur taille change.
 function exUneEcrans(S){
+  S.querySelectorAll('.cm-une-mk').forEach(exUneMkPoser);
   S.querySelectorAll('.cm-une.k-seance').forEach(function(c){
     var e=c.querySelector('.cm-unes-e'); if(!e||e._lu)return; e._lu=1;
     var p=socPost(c.dataset.pid); if(!p)return;

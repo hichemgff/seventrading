@@ -134,7 +134,7 @@ R=await p.evaluate(()=>{const c=document.querySelector('#psc-carte .ps-tc'), cs=
     ins:ins.length,insMed:ins.filter(i=>/data:image\/svg/.test(getComputedStyle(i).backgroundImage)).length,insT:c?[...c.querySelectorAll('.ps-tc-iw-t b')].map(b=>b.textContent).join(' · '):'',
     bg:cs&&cs.backgroundColor,psDans:ps&&rc&&ps.right<=rc.right+1&&ps.left>=rc.left-1,
     anim:[...document.querySelectorAll('.ps-tc-art,.ps-avt-i,.ps-tc-fr')].reduce((n,e)=>n+e.getAnimations().length,0)}});
-ok(R.tc2&&R.fr&&+R.r===R.rg&&R.rg===6&&R.gem&&R.pal,'la carte : le cadre de la rareté la plus haute de ce qu’on porte (Primordial : l’émail noir, la palmette), le cabochon');
+ok(R.tc2&&R.fr&&+R.r===R.rg&&R.rg===6&&!R.gem&&!R.pal,'la carte : le cadre de la rareté la plus haute de ce qu’on porte (Primordial : l’émail noir) ; ni cabochon ni palmette sur ses contours (11 novembre 2026)');
 ok(R.art&&R.artH>=40&&R.artH<=60,'la carte : l’œuvre de la bannière en haut ('+R.artH+' % de sa largeur), le texte sur l’onyx ('+R.bg+')');
 ok(R.av,'la carte : la pièce antique dans son anneau de métal gravé');
 ok(R.ins===2&&R.insMed===2&&/Champion/.test(R.insT),'la carte : les insignes en médailles frappées, leur titre ('+R.insT+')');
@@ -164,7 +164,7 @@ R=await p.evaluate(()=>{const c=document.querySelector('#psc-carte .ps-tc'), cs=
     amb:/ps-amb|ps-m-/.test(c.className),apres:getComputedStyle(c,'::after').display,
     bar:getComputedStyle(c.querySelector('.ps-tc-xp-p>i')).backgroundColor}});
 ok(+R.r===3&&R.rad===R.tw&&R.biw===R.tw&&(R.tw===28||R.tw===24)&&R.rep==='stretch','le cadre : une lunette aux coins des cartes du site ('+R.rad+' px), sa bande étirée d’un coin à l’autre');
-ok(R.grav&&R.grep==='round'&&R.gem&&R.gemTrait==='none','le cadre : la grecque gravée le long des bords droits ; le cabochon de la rareté (Titan), sans trait hérité');
+ok(R.grav&&R.grep==='round'&&!R.gem,'le cadre : la grecque gravée le long des bords droits ; plus de cabochon (11 novembre 2026)');
 ok(!R.amb&&R.apres==='none'&&R.bar==='rgb(242, 242, 247)','une ambiance portée (m-tyr, dans une sauvegarde d’avant) ne teint plus la carte : ni lueur ni matière, la barre d’alpha sobre ('+R.bar+')');
 R=await p.evaluate(()=>{const s=psI('drachme'), h=document.createElement('div');h.innerHTML=s+psApercuHTML('a-ours','m');document.body.appendChild(h);
   const sv=h.querySelector('svg.ps-dr-ic'), med=h.querySelector('svg.ps-avt-m');

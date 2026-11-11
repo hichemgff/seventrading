@@ -95,28 +95,13 @@ function psaCadre(W,H,r,k){
   s+=rect(a,a,W-2*a,H-2*a,'fill="none" stroke="rgba(0,0,0,.55)" stroke-width=".8"')+rect(i1,i1,W-2*i1,H-2*i1,'fill="none" stroke="rgba(0,0,0,.7)" stroke-width="1.2"');
   if(r===6)s+=rect(a+.6,a+.6,W-2*a-1.2,H-2*a-1.2,'fill="none" stroke="'+M+'" stroke-width="1.1"')+rect(i1-.6,i1-.6,W-2*i1+1.2,H-2*i1+1.2,'fill="none" stroke="'+M+'" stroke-width="1.1"');
   s+=rect(i1+1.8,i1+1.8,W-2*i1-3.6,H-2*i1-3.6,'rx="1.5" fill="none" stroke="'+M+'" stroke-width="'+(r>=4?1.3:1)+'"');
-  // les coins : un carré de métal et sa rosace gravée (Olympien et au-dessus), sinon un carré nu
-  if(r>=2)[[a,a],[W-a-B,a],[a,H-a-B],[W-a-B,H-a-B]].forEach(function(c){
-    s+=rect(c[0],c[1],B,B,'fill="'+(r===6?'#0d0905':M)+'" stroke="rgba(0,0,0,.6)" stroke-width=".7"');
-    if(r>=4){var x=c[0]+B/2, y=c[1]+B/2, st=r===6?'#e9c97a':'rgba(24,14,4,.85)';
-      s+='<circle cx="'+x+'" cy="'+y+'" r="3.6" fill="none" stroke="'+st+'" stroke-width=".9"/><circle cx="'+x+'" cy="'+y+'" r="1.3" fill="'+st+'"/>'
-        +'<path d="M'+(x-3.6)+' '+y+'H'+(x+3.6)+'M'+x+' '+(y-3.6)+'V'+(y+3.6)+'" stroke="'+st+'" stroke-width=".55"/>'}});
+  // ni coins, ni palmette, ni cabochon : la bande court seule tout autour (11 novembre 2026, l'utilisateur : « enlève les 6 petits
+  // trucs qui sont sur les contours »)
   // les perles le long du filet (Divin, Primordial)
   if(r>=5){var e=i1+5.4, pl='', nx=Math.round((W-2*e)/7.2), ny=Math.round((H-2*e)/7.2), j;
     for(j=0;j<=nx;j++){var x=e+(W-2*e)*j/nx;pl+='<circle cx="'+f(x)+'" cy="'+f(e)+'" r="1.05"/><circle cx="'+f(x)+'" cy="'+f(H-e)+'" r="1.05"/>'}
     for(j=1;j<ny;j++){var y=e+(H-2*e)*j/ny;pl+='<circle cx="'+f(e)+'" cy="'+f(y)+'" r="1.05"/><circle cx="'+f(W-e)+'" cy="'+f(y)+'" r="1.05"/>'}
     s+='<g fill="'+(r===6?'#e9c97a':'#d8b36c')+'">'+pl+'</g>'}
-  // la palmette au milieu de la bande du haut (Primordial)
-  if(r===6){var cx=W/2, cy=a+B/2;
-    s+=rect(cx-15,a-.5,30,B+1,'rx="2" fill="#0d0905" stroke="'+M+'" stroke-width="1"')
-      +'<g fill="none" stroke="#e9c97a" stroke-width="1" stroke-linecap="round">'
-      +[-60,-35,-12,12,35,60].map(function(t){var rd=t*Math.PI/180;return '<path d="M'+cx+' '+(cy+4.6)+'Q'+f(cx+Math.sin(rd)*7)+' '+f(cy+1)+' '+f(cx+Math.sin(rd)*11)+' '+f(cy-3.6+Math.abs(t)/30)+'"/>'}).join('')
-      +'</g><circle cx="'+cx+'" cy="'+(cy+4.4)+'" r="1.4" fill="#e9c97a"/>'}
-  // le cabochon de la rareté, serti au milieu de la bande du bas
-  var rk=['','commun','peucommun','rare','epique','legendaire','mythique'][r], col=(typeof PS_RARE!=='undefined'&&PS_RARE[rk]||{c:'#A1A1A6'}).c, gx=W/2, gy=H-a-B/2;
-  s+=rect(gx-11,H-a-B-.5,22,B+1,'rx="2" fill="'+(r===6?'#0d0905':M)+'" stroke="rgba(0,0,0,.55)" stroke-width=".7"')
-    +'<circle cx="'+gx+'" cy="'+gy+'" r="'+(B/2-.4)+'" fill="'+M+'" stroke="rgba(0,0,0,.6)" stroke-width=".6"/>'
-    +'<circle cx="'+gx+'" cy="'+gy+'" r="'+(B/2-2)+'" fill="'+col+'"/><circle cx="'+gx+'" cy="'+gy+'" r="'+(B/2-2)+'" fill="url(#psa-g-gemme)"/>';
   return s;
 }
 // L'anneau d'une vignette ronde (le même métal ; des perles gravées dès Olympien ; l'émail noir pour Primordial).
