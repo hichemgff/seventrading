@@ -26170,9 +26170,10 @@ html.cmx-defile .cmx-barre{border-bottom-color:rgba(84,84,88,.42);border-bottom-
   .cmx-m .cm-tabs>button .cm-tab-c{display:block;white-space:nowrap;letter-spacing:-.01em}
   .cmx-m .cm-tabs>button .cm-tab-n{position:absolute;top:2px;right:calc(50% - 23px);min-width:17px;height:17px;padding:0 4px;font-size:10px}
   /* même jour (« c'est trop arrondi ») : sur deux lignes, la pilule devenait un ovale ; la piste et le pouce prennent les coins
-     des sélecteurs segmentés de macOS, concentriques (13 px dehors, 11 px dedans, 2 px d'écart) */
-  html.v2 .cmx-m .cm-tabs{border-radius:13px}
-  html.v2 .cmx-m .cm-tabs>button,html.v2 .cmx-m .cm-tabs .cm-pil{border-radius:11px!important}
+     des sélecteurs segmentés de macOS, concentriques (2 px d'écart) ; puis « un peu plus arrondi sur les extrémités » : 20 px dehors,
+     18 px dedans (la pilule entière serait 25 et 23) */
+  html.v2 .cmx-m .cm-tabs{border-radius:20px}
+  html.v2 .cmx-m .cm-tabs>button,html.v2 .cmx-m .cm-tabs .cm-pil{border-radius:18px!important}
 }
 @media (max-width:1240px){
   .cmx-m .cm-tabs>button{min-width:0;padding:0 6px;font-size:10px}
