@@ -41,6 +41,8 @@ const ctx = await chromium.launchPersistentContext(dir, {
   args: ['--disable-extensions-except=' + EXT, '--load-extension=' + EXT,
          '--host-resolver-rules=MAP *.tradovateapi.com 127.0.0.1:9, MAP *.tradovate.com 127.0.0.1:9']
 });
+// la synchro réservée comme dans les autres tests (ouverte à tous en production depuis le 11 novembre 2026 : JD_TVX_TOUS=1)
+await ctx.addInitScript(o => { window.JD_TVX_TOUS = o; }, process.env.JD_TVX_TOUS === '1');
 const errs = [];
 function suivre(p, nom) {
   p.on('pageerror', e => errs.push(nom + ' PAGEERROR ' + e.message));

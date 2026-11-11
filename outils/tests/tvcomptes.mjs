@@ -147,6 +147,21 @@ ok(!/TAKEPROFIT248961772/.test(av)&&ap.ouvert&&ap.cree.includes('TAKEPROFIT24896
   'la fenêtre « Nouveau compte » ouverte, le compte que Tradovate montre ensuite y apparaît, sa firme devinée ('+JSON.stringify(ap.cree)+')');
 await p.evaluate(()=>{try{closeSizePicker()}catch(_){}});await pause(200);
 
+// ── 6 bis. Ouverte à tous (11 novembre 2026, « donne accès à la synchro Tradovate à tout le monde ») : comme en production, un
+// membre ordinaire a la synchro — la plaque de Mes comptes, la pastille d'un compte détecté, sa notification ──
+{const r=await p.evaluate(async()=>{
+  window.JD_TVX_TOUS=true;currentUser={uid:'u-tous',email:'membre.lambda@exemple.fr'};
+  tvxDemarrer();window.postMessage({source:'minotor-tvx-ext',type:'hello',ver:'0.10.6'},location.origin);
+  await new Promise(r=>setTimeout(r,300));
+  window.postMessage({source:'minotor-tvx-ext',type:'comptes',liste:[{cle:'demo|909',env:'demo',id:909,nom:'APEX-909090-01',taille:50000}]},location.origin);
+  await new Promise(r=>setTimeout(r,700));openPhase('challenge');await new Promise(r=>setTimeout(r,500));
+  const N=notifEtat(getUserData());
+  return {aut:tvxAutorise(),tsc:!!document.getElementById('tsc'),pt:(document.querySelector('#btn-c>.tsc-pt')||{}).textContent||'',
+    notif:(N.liste||[]).some(x=>x.t==='tvx-compte'&&/909090/.test(x.nom)),txt:/APEX-909090-01/.test((document.getElementById('tsc')||{}).textContent||'')};
+ });
+ ok(r.aut&&r.tsc&&r.txt&&r.pt&&r.notif,'ouverte à tous : un membre ordinaire a la synchro — la plaque, le compte détecté, sa pastille et sa notification ('+JSON.stringify(r)+')');
+ await p.evaluate(()=>{window.JD_TVX_TOUS=false;currentUser={uid:'u-tsc',email:'hichemgff@gmail.com'};});}
+
 // ── 6. Rien de natif, aucun title, rien qui déborde ──
 await phase('challenge');
 const g=await p.evaluate(()=>{const b=document.getElementById('tsc');const r=b.getBoundingClientRect();

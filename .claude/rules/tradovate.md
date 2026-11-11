@@ -32,6 +32,8 @@ qu'aucune extension n'est présente ET qu'aucun compte n'est relié : il est san
 
 ### Réservée au compte de Hichem (`tvxAutorise`, 31 octobre 2026)
 
+**Ouverte à tous les membres depuis le 11 novembre 2026** (`TVX_POUR_TOUS`, partie 3) : ce qui suit vaut quand l'interrupteur est à `false`.
+
 Demande de l'utilisateur (31 octobre 2026) : « enlève la synchro tradovate également ça c'est que pour hichemgff@gmail.com ».
 **La synchro et tout ce qu'elle nourrit n'existent que pour le membre connecté `hichemgff@gmail.com`** — et, depuis le 8 novembre 2026,
 pour l'autre admin (`adtAdmin` d'`outils/admin/tout.js`, note `admin`). Pour tout autre

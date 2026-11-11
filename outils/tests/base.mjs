@@ -28,6 +28,9 @@ export async function ouvrir(port,W,H,gl,extra){
   // L'Empire est fermé en production (« Bientôt disponible », outils/empire/bientot.js) : les tests le gardent ouvert pour
   // éprouver la page et le monde ; JD_EMPIRE=0 montre ce que voit la production (empbientot.mjs).
   await p.addInitScript(o=>{window.JD_EMPIRE=o},process.env.JD_EMPIRE!=='0');
+  // La synchro Tradovate, ouverte à tous en production depuis le 11 novembre 2026 : réservée par défaut dans les tests (leurs
+  // scénarios « un membre : rien ») ; JD_TVX_TOUS=1 montre ce que voit la production.
+  await p.addInitScript(o=>{window.JD_TVX_TOUS=o},process.env.JD_TVX_TOUS==='1');
   const errs=[]; p.on('pageerror',e=>errs.push('PAGEERROR '+e.message));
   p.on('console',m=>{const t=m.text();if(m.type()==='error'&&!/ERR_|CERT_|fbFns|Failed to load resource/.test(t))errs.push('CONSOLE '+t)});
   await p.route(/(cdnjs|jsdelivr|unpkg)/,r=>{const u=r.request().url();const m=u.match(/examples\/js\/(.+\.js)$/);

@@ -155757,7 +155757,13 @@ function swuProfilMaj(){
     try { if (typeof currentUser !== 'undefined' && currentUser && currentUser.email) e = currentUser.email; } catch (_) {}
     return String(e || '').replace(/\s+/g, '').toLowerCase();
   }
-  function tvxAutorise() { var e = tvxEmail(); return !!e && (TVX_EMAILS.indexOf(e) >= 0 || (typeof adtAdmin === 'function' && adtAdmin(e))); }
+  /* 11 novembre 2026 (demande de l'utilisateur : « tu peux donner accès à la synchro Tradovate à tout le monde ») : la synchro et
+     tout ce qu'elle nourrit (Mes comptes, séances vérifiées, direct, salle en direct, horloge, payout détecté, nouveau compte) sont
+     ouverts à tout membre connecté. Un seul interrupteur : TVX_POUR_TOUS (false = de nouveau réservée à Hichem et aux deux admins) ;
+     les tests le posent par window.JD_TVX_TOUS (base.mjs : réservée par défaut, pour garder les scénarios « un membre : rien »). */
+  var TVX_POUR_TOUS = true;
+  function tvxTous() { return window.JD_TVX_TOUS != null ? !!window.JD_TVX_TOUS : TVX_POUR_TOUS; }
+  function tvxAutorise() { var e = tvxEmail(); return !!e && (tvxTous() || TVX_EMAILS.indexOf(e) >= 0 || (typeof adtAdmin === 'function' && adtAdmin(e))); }
   window.tvxAutorise = tvxAutorise;
   // Un membre connecté qui n'a pas la synchro (avant la connexion, on ne sait pas encore qui c'est).
   function horsSynchro() { return !!tvxEmail() && !tvxAutorise(); }

@@ -91,7 +91,7 @@ des cicatrices (et l'autopsie) et la section « Ton profil » (radar et signatur
   grise « Bientôt » au menu, panneau « Bientôt disponible » par toutes les portes (menu, ⌘K, G puis E, `#empire`, le monde 3D) ; ne
   rien en effacer ni le rouvrir sans l'utilisateur ; un seul interrupteur, `EMP_DISPO` (`outils/empire/bientot.js`) — note `empire`.
   **Les deux admins ont accès à tout pour tester** (8 novembre 2026, sa demande) — sauf l'Empire, masqué pour eux aussi depuis le 9 novembre (`ADT_EMPIRE`) : le Minotor Pass entier
-  sans rien écrire ni rien rendre vendable, la synchro Tradovate (`outils/admin/tout.js`, `pass-admin-tout.js`) — note `admin`.
+  sans rien écrire ni rien rendre vendable (`outils/admin/tout.js`, `pass-admin-tout.js`) — note `admin`. **La synchro Tradovate est ouverte à tous les membres** depuis le 11 novembre 2026 (`TVX_POUR_TOUS`, note `tradovate-3`).
 - Taux de change par défaut : 1 € = 1,13345 $US (`B30_TAUX_DEFAUT`).
 - Heure de référence : **Paris** (`parisNow()`, `todayISO()`). Une date seule (`AAAA-MM-JJ`) ne passe jamais telle
   quelle à `new Date()` (lue en UTC, elle recule d'un jour à l'ouest de Greenwich) ; les dates écrites

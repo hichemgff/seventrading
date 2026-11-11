@@ -259,3 +259,16 @@ pas dans la partie Mon profil. » Injecté après `payout.js` (styles après `no
   (un compte dont le nom ne dit rien va dans Challenges) ; le zip servi par Vercel (n'importe qui peut le télécharger : la synchro, elle,
   reste réservée).
 
+### Ouverte à tous les membres (11 novembre 2026)
+
+Demande de l'utilisateur : « tu peux donner accès à la synchro Tradovate à tout le monde ». **`tvxAutorise()` est vrai pour tout membre
+connecté** (`TVX_POUR_TOUS = true` dans `sync.js`, un seul interrupteur : `false` la réserve de nouveau à Hichem et aux deux admins —
+`TVX_EMAILS`, `adtAdmin`). Tout ce qui la lit s'ouvre avec elle : la plaque et les pastilles de Mes comptes, « Nouveau compte », les
+séances vérifiées, le direct et la salle en direct, l'horloge, la voix sur la position, le payout détecté, le nouveau compte détecté.
+Ce qui est écrit plus haut sur « réservée » (partie 1, `tvxAutorise`, `horsSynchro`) décrit le comportement avec l'interrupteur à `false`.
+- **Les tests** : `window.JD_TVX_TOUS` passe avant l'interrupteur ; `base.mjs` et `tvxe2e.mjs` le posent à `false` par défaut (les scénarios
+  « un membre : rien » restent vrais), **`JD_TVX_TOUS=1`** montre la production. `tvcomptes.mjs` (section 6 bis) : un membre ordinaire a la
+  plaque, le compte détecté, sa pastille et sa notification.
+- **Avant un vrai lancement public**, la partie 2 (« À faire avant un lancement public ») reste à faire : l'accord de NinjaTrader, les
+  carnets hors du document `users/{uid}` (1 Mo) pour les comptes copiés, la politique de confidentialité.
+
