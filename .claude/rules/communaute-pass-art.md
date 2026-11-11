@@ -97,6 +97,10 @@ gravés dans le métal (`psa-m-<c|l|s>-<t|b|l|r>`), ou l'or sur l'émail noir (`
 Olympien l'or et ses coins à rosace, Divin l'or ciselé et ses perles, Primordial la grecque d'or sur l'émail noir et sa palmette ;
 **le cabochon de la rareté** (sa couleur de `PS_RARE`) serti au milieu de la bande du bas. La bande fait 14 sur 300 (`PSA_B`).
 **Aucun reflet holographique, aucune animation** sur une œuvre (le test le vérifie) : la lumière est dans le métal.
+**Depuis le 11 novembre 2026, plus d'ornements sur les contours** (l'utilisateur, capture de la bannière de saison : « enlève les 6 petits
+trucs qui sont sur les contours », partout dans la Communauté) : ni carré à rosace aux quatre coins, ni palmette en haut, ni cabochon de la
+rareté en bas — la bande court seule ; la carte de trader non plus (`psTcOrnHTML` rend '', l'image partagée sans eux). La rareté se lit
+par le métal, la grecque, les perles et l'émail. Tests : `passart.mjs`, `passcos.mjs`.
 
 ## La police gravée
 

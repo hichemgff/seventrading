@@ -976,10 +976,8 @@ function psTcGemDefs(r,im,ip){
   return (im?'<linearGradient id="'+im+'" x1="0" y1="0" x2="1" y2="1">'+M.map(function(z){return '<stop offset="'+z[0]+'" stop-color="'+z[1]+'"/>'}).join('')+'</linearGradient>':'')
     +'<radialGradient id="'+ip+'" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".28" stop-color="'+C.c+'"/><stop offset="1" stop-color="'+C.c+'" stop-opacity=".55"/></radialGradient>';
 }
-function psTcOrnHTML(r){
-  var gem='<span class="ps-tc-gem" aria-hidden="true">'+psTcGemSVG(r)+'</span>';
-  return r===6?gem+'<span class="ps-tc-pal" aria-hidden="true">'+psTcPalSVG()+'</span>':gem;
-}
+// Plus de cabochon ni de palmette sur la carte (11 novembre 2026 : « enlève les 6 petits trucs qui sont sur les contours »).
+function psTcOrnHTML(r){return ''}
 function psCarteHTML(o){
   o=o||{};var eq=o.eq||{}, n=o.n|0, L=n?psLigue(n):null, ban=eq.b&&PS_OBJ[eq.b]?eq.b:'b-nuit', S=psSaison();
   psCosDefs();
@@ -1128,8 +1126,6 @@ async function psCarteImage(uid){
   if(F)try{await psPoliceCharger(eq.p)}catch(e){}
   // le cadre de la carte (sa tranche = le rayon des coins), le cabochon, la palmette
   var CS=RC;await psCvCadre(x,rg,W,H,CS);
-  var gi=await psCvSvg(psTcGemSVG(rg,true),96,42);if(gi)x.drawImage(gi,W/2-48,H-42,96,42);
-  if(rg===6){var pi=await psCvSvg(psTcPalSVG(true),96,42);if(pi)x.drawImage(pi,W/2-48,0,96,42)}
   // la saison, la marque
   var seal=document.querySelector('#jd-seal image'), bull=await psCvImg(seal?seal.getAttribute('href'):'');
   x.textBaseline='alphabetic';x.fillStyle='rgba(255,243,212,.82)';x.font='600 26px Cinzel, Georgia, serif';

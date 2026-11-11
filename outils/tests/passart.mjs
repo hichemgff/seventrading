@@ -96,6 +96,7 @@ ok(R.existe&&R.use.join(' ')==='psa-c-1 psa-c-2 psa-c-3 psa-c-4 psa-c-5 psa-c-6'
 ok(!R.meandre[0]&&R.meandre.slice(1).every(Boolean),'la grecque gravée dès Héroïque (Mortel : deux sillons)');
 ok(R.metal.join(' ')==='fer bronze argent or or or2','du fer au bronze, à l’argent, à l’or ('+R.metal.join(', ')+')');
 ok(R.perles[4]>R.perles[3]+20&&R.perles[5]>R.perles[3]+20&&R.email,'Divin et Primordial : les perles ; Primordial : la grecque d’or sur l’émail noir');
+ok(R.perles.slice(0,4).every(n=>n===0)&&R.metal.length===6,'ni rosace aux coins, ni palmette, ni cabochon sur les contours (11 novembre 2026) : '+R.perles.join(', ')+' cercles par cadre');
 ok(R.vide,'un id inconnu : une chaîne vide');
 ok(R.rangs.join(' ')==='1 6','la vignette ronde suit aussi la rareté');
 // sans reflet holographique ni animation qui balaie le cadre

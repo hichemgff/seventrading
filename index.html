@@ -25809,6 +25809,25 @@ html.v2-calme :is(.cm-pv,.cm-gv) *,html.v2-calme :is(.cm-pv,.cm-gv) *::before,ht
 .cm-une-4 .cm-c4{margin:0 auto}
 /* une analyse sans image : la citation */
 .cm-une-cit{display:flex;flex-direction:column;justify-content:center;gap:4px;padding:26px 34px}
+.cm-une-cit[hidden]{display:none}
+.cm-une-v>.cm-une-mk{display:grid;grid-template-rows:auto minmax(0,1fr) 22px;gap:14px;padding:26px 26px 12px;box-sizing:border-box}
+.cm-une-mk-h{display:flex;align-items:baseline;gap:10px;min-width:0}
+.cm-une-mk-h b{font-family:var(--ap-display,-apple-system,BlinkMacSystemFont,'SF Pro Display',Inter,system-ui,sans-serif);font-size:20px;font-weight:700;letter-spacing:-.02em;color:#fff;color:light-dark(#1D1D1F,#fff);white-space:nowrap}
+.cm-une-mk-h em{flex:1 1 auto;min-width:0;font-style:normal;font-size:13px;color:#8E8E93;color:light-dark(#7A7A7D,#8E8E93);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cm-une-mk-p{flex:none;font-style:normal;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;padding:3px 9px;border-radius:999px;color:#fff;color:light-dark(#1D1D1F,#fff);background:#3A3A3C;background:light-dark(#D1D1D6,#3A3A3C)}
+.cm-une-mk-p:empty{display:none}
+.cm-une-mk-p.hausse{background:#30D158;background:light-dark(#34C759,#30D158);color:#fff;color:light-dark(#1D1D1F,#fff)}.cm-une-mk-p.baisse{background:#FF453A;background:light-dark(#FF3B30,#FF453A);color:#fff;color:light-dark(#1D1D1F,#fff)}
+.cm-une-mk-cv{position:relative;display:block;min-height:0;width:100%;height:100%}
+.cm-une-mk-cv>.cm-vg-s{position:absolute;inset:0}
+.cm-une-mk-pub{position:absolute;top:0;bottom:0;left:var(--x,-999px);width:0;pointer-events:none}
+.cm-une-mk-pub::before{content:'';position:absolute;top:-6px;bottom:0;left:-.5px;width:1px;background:#8E8E93}
+.cm-une-mk-av{position:absolute;left:0;top:var(--y,50%);transform:translate(-50%,-50%);display:grid;place-items:center;padding:2px;border-radius:50%;background:#0E0E10;background:light-dark(#FFFFFF,#0E0E10);border:2px solid #fff}
+.cm-une-mk-av>*{width:30px!important;height:30px!important;font-size:12px}
+.cm-une-mk-pub>em{position:absolute;top:-6px;left:8px;font-style:normal;font-size:12px;font-weight:600;color:#fff;color:light-dark(#1D1D1F,#fff);white-space:nowrap;padding:3px 9px;border-radius:999px;background:rgba(44,44,46,.92);background:light-dark(rgba(255,255,255,.94),rgba(44,44,46,.92))}
+.cm-une-mk-pub.g>em{left:auto;right:8px}
+.cm-une-mk-j{position:relative;display:block;height:22px}
+.cm-une-mk-j>i{position:absolute;top:4px;font-style:normal;font-size:12px;color:#8E8E93;color:light-dark(#7A7A7D,#8E8E93);text-transform:capitalize;white-space:nowrap}
+@media (max-width:640px){.cm-une-mk-h em{display:none}.cm-une-v>.cm-une-mk{padding:18px 16px 8px;gap:10px}}
 .cm-une-cit>b{font-family:Georgia,'Times New Roman',serif;font-size:76px;line-height:.6;font-weight:400;color:#48484A;height:36px}
 .cm-une-cit>span{font-family:var(--ap-display,-apple-system,BlinkMacSystemFont,'SF Pro Display',Inter,system-ui,sans-serif);font-size:20px;line-height:1.42;font-weight:500;color:#fff;color:light-dark(#1D1D1F,#fff);
   display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}
@@ -114192,11 +114211,12 @@ function exUneCarteHTML(x,i,n){
   }else if(x.k==='analyse'){
     var cat=cmCat(p), CC=CM_CATS[cat]||CM_CATS.analyse;
     lab='L’analyse qui fait parler'; ic=CC.ic;
-    h='« '+esc(extrait(txt,96))+' »';
+    h=esc(extrait(String(txt).split(/\n/)[0],84));
     s=CC.l+' · '+cmPl(p.nCom||0,'commentaire')+' · '+cmPl(sfLikes(p).length,'like');
     ouvre='cmPostOuvrir(\''+pid+'\',\'une\')';
+    // sans image : le marché autour de la publication (ses vraies bougies, le moment où elle est parue) ; sans bougies, la citation
     vis=p.img?'<span class="cm-une-img"><img data-pid="'+pid+'" alt="'+esc('L’image de l’analyse de '+nom)+'"/></span>'
-      :'<span class="cm-une-cit"><b aria-hidden="true">“</b><span>'+esc(extrait(txt,220))+'</span></span>';
+      :exUneMkHTML(p,uid,nom)+'<span class="cm-une-cit" hidden><b aria-hidden="true">“</b><span>'+esc(extrait(txt,220))+'</span></span>';
     act='<button type="button" class="cm-btn c" onclick="'+ouvre+'">'+cmI('bulle')+'Lire l’analyse</button>';
   }
   var qui=x.k==='trader'?'':'<span class="cm-une-q">'+cmAv(uid,nom,'s')+'<span class="cm-une-qt">'+cmNomLien(uid,nom)+(meta?'<em>'+esc(meta)+'</em>':'')+'</span></span>';
@@ -114211,6 +114231,74 @@ function exUneCarteHTML(x,i,n){
     +'</div>'
     +'<div class="cm-une-v" aria-hidden="true" onclick="'+ouvre+'">'+vis+'</div>'
   +'</article>';
+}
+
+/* ═══ L'ANALYSE À LA UNE : LE MARCHÉ AUTOUR DE SA PUBLICATION (11 novembre 2026, capture de l'utilisateur : « il faut changer le
+   design de ça et mettre des vrais visuels ») ═══
+   Une analyse sans image montrait son texte deux fois (le titre à gauche, la citation à droite). À droite maintenant, le
+   marché dont elle parle ($ES, S&P, Dow, pétrole… ; le Nasdaq sinon) : ses vraies bougies d'une heure, des cinq jours qui
+   précèdent la publication jusqu'au lendemain (ou maintenant), les jours de la semaine dessous, et le moment où elle est parue —
+   un filet gris et la photo de son auteur posée sur le prix de cet instant. La variation de la fenêtre en pastille (le vert ou
+   le rouge pleins d'un résultat). Jamais un conseil, jamais un verdict sur l'analyse. Sans bougies (la source muette, une
+   publication de plus de deux ans), la citation d'avant revient. */
+var EX_MK_SYM=[['NQ','Nasdaq 100',/[$#]M?NQ\b|\bnasdaq\b|\bndx\b/i,/\bM?NQ\b/],['ES','S&P 500',/[$#]M?ES\b|\bs&p\b|\bspx\b/i,/\bM?ES\b/],
+  ['YM','Dow Jones',/[$#]M?YM\b|\bdow\b/i,/\bM?YM\b/],['RTY','Russell 2000',/[$#](M2K|RTY)\b|\brussell\b/i,/\b(M2K|RTY)\b/],
+  ['CL','Pétrole',/[$#]M?CL\b|\bp[ée]trole\b|\bwti\b|\bcrude\b/i,/\bM?CL\b/],['GC','Or',/[$#]M?GC\b|\bgold\b/i,/\bM?GC\b/]];
+// Le marché dont parle l'analyse : le premier nommé ($ES, #ES, « l'ES » en capitales, S&P, Dow…) ; le Nasdaq sinon.
+function exUneMkSym(txt){
+  var t=String(txt||''), best=null, at=Infinity;
+  EX_MK_SYM.forEach(function(x){[x[2],x[3]].forEach(function(r){var m=r.exec(t);if(m&&m.index<at){at=m.index;best=x}})});
+  return best||EX_MK_SYM[0];
+}
+function exUneMkHTML(p,uid,nom){
+  var S=exUneMkSym(sfTexte(p)), q=new Date(Number(p.cree)||Date.now());
+  var quand=q.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short',timeZone:'Europe/Paris'})+' · '+q.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'});
+  return '<span class="cm-une-mk" data-pid="'+esc(p.id)+'" data-sym="'+S[0]+'" data-uid="'+esc(uid)+'">'
+    +'<span class="cm-une-mk-h"><b>'+esc(S[1])+'</b><em>Le marché autour de l’analyse</em><i class="cm-une-mk-p"></i></span>'
+    +'<span class="cm-une-mk-cv"><span class="cm-une-mk-pub"><span class="cm-une-mk-av">'+cmAv(uid,nom,'s')+'</span><em>Publiée · '+esc(quand)+'</em></span></span>'
+    +'<span class="cm-une-mk-j"></span>'
+  +'</span>';
+}
+function exUneMkModele(pid,sym){
+  EX.mk=EX.mk||{}; var k=pid+'|'+sym; if(EX.mk[k])return EX.mk[k];
+  var p=socPost(pid), c=Math.floor(Number(p&&p.cree)/1000)||0;
+  if(!c||typeof sgCharger!=='function')return Promise.resolve(null);
+  var de=c-5*86400, a=Math.min(Math.floor(Date.now()/1000),c+86400);
+  return EX.mk[k]=sgCharger(sym,'1h',de,a).then(function(D){
+    if(!D||D.erreur||!Array.isArray(D.bougies))return null;
+    var pas=((typeof SG_TF!=='undefined'?SG_TF:[]).find(function(x){return x[0]===D.tf})||[0,3600])[1];
+    var B=D.bougies.filter(function(b){return b[0]>=de&&b[0]<=a&&isFinite(b[1])&&isFinite(b[2])&&isFinite(b[3])&&isFinite(b[4])});
+    return B.length>=12?{B:B,pas:pas,T:[],cum:[],c:c}:null;
+  },function(){return null});
+}
+function exUneMkPoser(e){
+  if(e._lu)return; e._lu=1;
+  exUneMkModele(e.dataset.pid,e.dataset.sym).then(function(M){
+    if(!e.isConnected)return;
+    var v=e.closest('.cm-une-v');
+    if(!M){var ci=v&&v.querySelector('.cm-une-cit');if(ci)ci.hidden=false;e.remove();return}
+    e._M=M; exUneMkDessiner(e);
+    if('ResizeObserver' in window){var ro=new ResizeObserver(function(){if(!e.isConnected){ro.disconnect();return}var cv=e.querySelector('.cm-une-mk-cv');if(cv&&Math.abs(cv.clientWidth-(e._w||0))>2)exUneMkDessiner(e)});ro.observe(e)}
+  });
+}
+function exUneMkDessiner(e){
+  var M=e._M, cv=e.querySelector('.cm-une-mk-cv'); if(!M||!cv)return;
+  var w=cv.clientWidth, h=cv.clientHeight; if(w<60||h<60)return; e._w=w;
+  var G=exUneGeo(M,w), old=cv.querySelector('svg.cm-vg-s'); if(old)old.remove();
+  cv.insertAdjacentHTML('afterbegin',cmVgSvg(M,w,h,false));
+  // le moment de la publication : le filet, puis la photo posée sur le prix de cet instant
+  var B=M.B, j=0; for(var i=0;i<B.length;i++){if(B[i][0]<=M.c)j=i;else break}
+  var x=G.X(M.c), y=G.Y(B[j][4],h,1), pub=cv.querySelector('.cm-une-mk-pub');
+  if(pub){pub.style.setProperty('--x',Math.round(x)+'px');pub.style.setProperty('--y',Math.round(y)+'px');pub.classList.toggle('g',x>w*.62)}
+  // la variation de la fenêtre
+  var o=B[0][1], f=B[B.length-1][4], pc=(f-o)/o*100, pe=e.querySelector('.cm-une-mk-p');
+  if(pe&&isFinite(pc)){pe.textContent=(pc>0?'+':pc<0?'−':'')+Math.abs(pc).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' %';pe.className='cm-une-mk-p '+(pc>0?'hausse':pc<0?'baisse':'egal')}
+  // les jours, à la première bougie de chacun (heure de Paris)
+  var J=e.querySelector('.cm-une-mk-j'), vu={}, ht='';
+  B.forEach(function(b){var d=new Date(b[0]*1000), k=d.toLocaleDateString('fr-FR',{timeZone:'Europe/Paris'});if(vu[k])return;vu[k]=1;
+    var lx=G.X(b[0]); if(lx>w-34)return;
+    ht+='<i style="left:'+Math.round(lx)+'px">'+esc(d.toLocaleDateString('fr-FR',{weekday:'short',timeZone:'Europe/Paris'}).replace('.',''))+'</i>'});
+  if(J)J.innerHTML=ht;
 }
 /* ═══ LA SÉANCE DU JOUR, À LA UNE (24 octobre 2026, capture de l'utilisateur : « il faut que tu me changes le design de
    ça ») ═══
@@ -114506,6 +114594,7 @@ function exUneSortie(ev){
 }
 // Les écrans des cartes séance : lus (le même relevé que la vignette de la séance), posés, suivis quand leur taille change.
 function exUneEcrans(S){
+  S.querySelectorAll('.cm-une-mk').forEach(exUneMkPoser);
   S.querySelectorAll('.cm-une.k-seance').forEach(function(c){
     var e=c.querySelector('.cm-unes-e'); if(!e||e._lu)return; e._lu=1;
     var p=socPost(c.dataset.pid); if(!p)return;
@@ -120498,10 +120587,8 @@ function psTcGemDefs(r,im,ip){
   return (im?'<linearGradient id="'+im+'" x1="0" y1="0" x2="1" y2="1">'+M.map(function(z){return '<stop offset="'+z[0]+'" stop-color="'+z[1]+'"/>'}).join('')+'</linearGradient>':'')
     +'<radialGradient id="'+ip+'" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".28" stop-color="'+C.c+'"/><stop offset="1" stop-color="'+C.c+'" stop-opacity=".55"/></radialGradient>';
 }
-function psTcOrnHTML(r){
-  var gem='<span class="ps-tc-gem" aria-hidden="true">'+psTcGemSVG(r)+'</span>';
-  return r===6?gem+'<span class="ps-tc-pal" aria-hidden="true">'+psTcPalSVG()+'</span>':gem;
-}
+// Plus de cabochon ni de palmette sur la carte (11 novembre 2026 : « enlève les 6 petits trucs qui sont sur les contours »).
+function psTcOrnHTML(r){return ''}
 function psCarteHTML(o){
   o=o||{};var eq=o.eq||{}, n=o.n|0, L=n?psLigue(n):null, ban=eq.b&&PS_OBJ[eq.b]?eq.b:'b-nuit', S=psSaison();
   psCosDefs();
@@ -120650,8 +120737,6 @@ async function psCarteImage(uid){
   if(F)try{await psPoliceCharger(eq.p)}catch(e){}
   // le cadre de la carte (sa tranche = le rayon des coins), le cabochon, la palmette
   var CS=RC;await psCvCadre(x,rg,W,H,CS);
-  var gi=await psCvSvg(psTcGemSVG(rg,true),96,42);if(gi)x.drawImage(gi,W/2-48,H-42,96,42);
-  if(rg===6){var pi=await psCvSvg(psTcPalSVG(true),96,42);if(pi)x.drawImage(pi,W/2-48,0,96,42)}
   // la saison, la marque
   var seal=document.querySelector('#jd-seal image'), bull=await psCvImg(seal?seal.getAttribute('href'):'');
   x.textBaseline='alphabetic';x.fillStyle='rgba(255,243,212,.82)';x.font='600 26px Cinzel, Georgia, serif';
@@ -128004,28 +128089,13 @@ function psaCadre(W,H,r,k){
   s+=rect(a,a,W-2*a,H-2*a,'fill="none" stroke="rgba(0,0,0,.55)" stroke-width=".8"')+rect(i1,i1,W-2*i1,H-2*i1,'fill="none" stroke="rgba(0,0,0,.7)" stroke-width="1.2"');
   if(r===6)s+=rect(a+.6,a+.6,W-2*a-1.2,H-2*a-1.2,'fill="none" stroke="'+M+'" stroke-width="1.1"')+rect(i1-.6,i1-.6,W-2*i1+1.2,H-2*i1+1.2,'fill="none" stroke="'+M+'" stroke-width="1.1"');
   s+=rect(i1+1.8,i1+1.8,W-2*i1-3.6,H-2*i1-3.6,'rx="1.5" fill="none" stroke="'+M+'" stroke-width="'+(r>=4?1.3:1)+'"');
-  // les coins : un carré de métal et sa rosace gravée (Olympien et au-dessus), sinon un carré nu
-  if(r>=2)[[a,a],[W-a-B,a],[a,H-a-B],[W-a-B,H-a-B]].forEach(function(c){
-    s+=rect(c[0],c[1],B,B,'fill="'+(r===6?'#0d0905':M)+'" stroke="rgba(0,0,0,.6)" stroke-width=".7"');
-    if(r>=4){var x=c[0]+B/2, y=c[1]+B/2, st=r===6?'#e9c97a':'rgba(24,14,4,.85)';
-      s+='<circle cx="'+x+'" cy="'+y+'" r="3.6" fill="none" stroke="'+st+'" stroke-width=".9"/><circle cx="'+x+'" cy="'+y+'" r="1.3" fill="'+st+'"/>'
-        +'<path d="M'+(x-3.6)+' '+y+'H'+(x+3.6)+'M'+x+' '+(y-3.6)+'V'+(y+3.6)+'" stroke="'+st+'" stroke-width=".55"/>'}});
+  // ni coins, ni palmette, ni cabochon : la bande court seule tout autour (11 novembre 2026, l'utilisateur : « enlève les 6 petits
+  // trucs qui sont sur les contours »)
   // les perles le long du filet (Divin, Primordial)
   if(r>=5){var e=i1+5.4, pl='', nx=Math.round((W-2*e)/7.2), ny=Math.round((H-2*e)/7.2), j;
     for(j=0;j<=nx;j++){var x=e+(W-2*e)*j/nx;pl+='<circle cx="'+f(x)+'" cy="'+f(e)+'" r="1.05"/><circle cx="'+f(x)+'" cy="'+f(H-e)+'" r="1.05"/>'}
     for(j=1;j<ny;j++){var y=e+(H-2*e)*j/ny;pl+='<circle cx="'+f(e)+'" cy="'+f(y)+'" r="1.05"/><circle cx="'+f(W-e)+'" cy="'+f(y)+'" r="1.05"/>'}
     s+='<g fill="'+(r===6?'#e9c97a':'#d8b36c')+'">'+pl+'</g>'}
-  // la palmette au milieu de la bande du haut (Primordial)
-  if(r===6){var cx=W/2, cy=a+B/2;
-    s+=rect(cx-15,a-.5,30,B+1,'rx="2" fill="#0d0905" stroke="'+M+'" stroke-width="1"')
-      +'<g fill="none" stroke="#e9c97a" stroke-width="1" stroke-linecap="round">'
-      +[-60,-35,-12,12,35,60].map(function(t){var rd=t*Math.PI/180;return '<path d="M'+cx+' '+(cy+4.6)+'Q'+f(cx+Math.sin(rd)*7)+' '+f(cy+1)+' '+f(cx+Math.sin(rd)*11)+' '+f(cy-3.6+Math.abs(t)/30)+'"/>'}).join('')
-      +'</g><circle cx="'+cx+'" cy="'+(cy+4.4)+'" r="1.4" fill="#e9c97a"/>'}
-  // le cabochon de la rareté, serti au milieu de la bande du bas
-  var rk=['','commun','peucommun','rare','epique','legendaire','mythique'][r], col=(typeof PS_RARE!=='undefined'&&PS_RARE[rk]||{c:'#A1A1A6'}).c, gx=W/2, gy=H-a-B/2;
-  s+=rect(gx-11,H-a-B-.5,22,B+1,'rx="2" fill="'+(r===6?'#0d0905':M)+'" stroke="rgba(0,0,0,.55)" stroke-width=".7"')
-    +'<circle cx="'+gx+'" cy="'+gy+'" r="'+(B/2-.4)+'" fill="'+M+'" stroke="rgba(0,0,0,.6)" stroke-width=".6"/>'
-    +'<circle cx="'+gx+'" cy="'+gy+'" r="'+(B/2-2)+'" fill="'+col+'"/><circle cx="'+gx+'" cy="'+gy+'" r="'+(B/2-2)+'" fill="url(#psa-g-gemme)"/>';
   return s;
 }
 // L'anneau d'une vignette ronde (le même métal ; des perles gravées dès Olympien ; l'émail noir pour Primordial).

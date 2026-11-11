@@ -387,6 +387,20 @@ const X=await p.evaluate(()=>({tr:!!document.querySelector('.cm-xp-tr'),t:(docum
   ch:[...document.querySelectorAll('.cm-xp-ch button')].map(b=>b.innerText.replace(/\s+/g,' '))}));
 ok(X.sel==='explorer'&&X.tr&&X.t==='Explorer'&&X.tt==='Trouver vos traders'&&X.s.join('|')==='À la une|Replays|Des traders à découvrir|Par prop firm|À explorer','Explorer (les Replays sous « À la une », 23 octobre 2026) : '+X.t+' · '+X.tt+' · '+X.s.join(' · '));
 ok(X.une[0]==='k-seance'&&['k-trader','k-analyse'].every(k=>X.une.includes(k))&&X.pts===X.une.length,'À la une : '+X.une.join(', ')+' (et leurs '+X.pts+' points)');
+// L'analyse à la une (11 novembre 2026, « mettre des vrais visuels ») : sans image, le marché autour de sa publication — ses
+// bougies, le moment où elle est parue (la photo de l'auteur dans l'écran), les jours dessous ; son texte n'est plus dit deux fois.
+{const pa=await p.evaluate(()=>{const c=document.querySelector('.cm-une.k-analyse'),pid=c&&c.querySelector('[data-pid]')&&c.querySelector('[data-pid]').dataset.pid;const q=pid&&socPost(pid);if(q){q._img=q.img;q.img=false}renderCommu();return pid||''});await p.waitForTimeout(600);
+ await p.evaluate(()=>document.querySelector('.cm-une.k-analyse').closest('.cm-xp-une').scrollIntoView({block:'center'}));
+ await p.waitForFunction(()=>{const s=document.querySelector('.cm-une.k-analyse .cm-une-mk-cv .cm-vg-s');return s&&s.querySelector('.cu').getAttribute('d').length>20},null,{timeout:15000}).catch(()=>{});
+ const A=await p.evaluate(()=>{const c=document.querySelector('.cm-une.k-analyse'), v=c.querySelector('.cm-une-v'), cv=c.querySelector('.cm-une-mk-cv'), av=c.querySelector('.cm-une-mk-av');
+   const rv=v.getBoundingClientRect(), rc=cv?cv.getBoundingClientRect():null, ra=av?av.getBoundingClientRect():null;
+   return {svg:!!(cv&&cv.querySelector('.cm-vg-s .cu')),j:c.querySelectorAll('.cm-une-mk-j i').length,p:(c.querySelector('.cm-une-mk-p')||{}).textContent||'',
+     cit:!!(c.querySelector('.cm-une-cit')&&!c.querySelector('.cm-une-cit').hidden),h:c.querySelector('.cm-une-h').textContent,
+     av:!!(ra&&rc&&ra.left>=rc.left-16&&ra.right<=rc.right+16&&ra.top>=rc.top-16&&ra.bottom<=rc.bottom+16),dedans:!!(rc&&rc.right<=rv.right+1&&rc.bottom<=rv.bottom+1),
+     pub:(c.querySelector('.cm-une-mk-pub em')||{}).textContent||''}});
+ ok(A.svg&&A.j>=3&&/%$/.test(A.p)&&!A.cit&&!/^«/.test(A.h)&&A.av&&A.dedans&&/^Publiée · /.test(A.pub),'l’analyse à la une : le marché autour de sa publication — bougies, '+A.j+' jours, '+A.p+', « '+A.pub+' », la photo dans l’écran, le texte dit une seule fois ('+JSON.stringify(A)+')');
+ await p.locator('.cm-une.k-analyse').screenshot({path:'shots/cminsta_une_analyse_'+W+'.png'});
+ await p.evaluate(pid=>{const q=socPost(pid);if(q){q.img=q._img;delete q._img}renderCommu()},pa);await p.waitForTimeout(600);}
 ok(X.pc>=4&&X.mo>=4&&X.fc===3,'les traders à découvrir ('+X.pc+' cartes), les prop firms ('+X.fc+'), la mosaïque ('+X.mo+' tuiles)');
 ok(/^Tout \d+$/.test(X.ch[0])&&X.ch.some(c=>/^Séances \d+$/.test(c)),'les filtres de la mosaïque : '+X.ch.join(' · '));
 // À explorer : les vignettes (23 octobre 2026) — une séance publiée avec son graphique se montre en petit (ses bougies, ses
