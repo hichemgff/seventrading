@@ -138,7 +138,7 @@ function sjCsvHTML(){
   var L=sjLien();
   return '<div class="sj-depot'+(SJ.survol?' survol':'')+'" id="sj-depot">'
       +'<span class="sj-depot-ic" aria-hidden="true">'+sjSF('tray_arrow_down','fleche')+'</span>'
-      +'<b>Dépose ici ton relevé Tradovate</b>'
+      +'<b>Dépose ici ton relevé Tradovate ou TopStep</b>'
       +'<p>Le P&amp;L net, tes trades, tes horaires et le graphique de la séance se remplissent tout seuls.</p>'
       +'<input type="file" id="sj-file" accept=".csv,text/csv" multiple hidden>'
       +'<button type="button" class="sj-or" id="sj-choisir" data-a="choisir" data-f="choisir">'+sjSF('doc_text','fiche')+'<span>Choisir le fichier</span></button>'
@@ -152,6 +152,15 @@ function sjCsvHTML(){
         +'<li><i aria-hidden="true">3</i><span><b>Télécharge le CSV</b>, puis dépose-le ici</span></li>'
       +'</ol>'
       +'<p class="sj-gr-p">Une semaine à rattraper ? Choisis plusieurs fichiers : chaque séance va à sa date. Les frais sont comptés au contrat, d’après ta prop firm.</p>'
+    +'</section>'
+    +'<section class="sj-gr" aria-label="Où trouver le relevé TopStep">'
+      +'<h3 class="sj-gr-t">Où le trouver sur TopStep</h3>'
+      +'<ol class="sj-gr-b sj-etapes">'
+        +'<li><i aria-hidden="true">1</i><span>Dans <b>TopstepX</b>, ouvre l’onglet <b>Trades</b></span></li>'
+        +'<li><i aria-hidden="true">2</i><span>Choisis les dates</span></li>'
+        +'<li><i aria-hidden="true">3</i><span><b>Export</b>, puis dépose le CSV ici</span></li>'
+      +'</ol>'
+      +'<p class="sj-gr-p">Un seul fichier peut couvrir plusieurs jours : chaque séance va à sa date. Les frais et les commissions du fichier sont repris tels quels.</p>'
     +'</section>'
     +(L?sjLienHTML(L):'');
 }
@@ -376,7 +385,7 @@ function sjFichiers(files){
   var l=Array.prototype.slice.call(files||[]);
   if(!l.length)return;
   var csv=l.filter(function(f){return typeof tvEstCsv==='function'?tvEstCsv(f):/\.csv$/i.test(f.name||'')});
-  if(!csv.length){SJ.msg='Ce n’est pas un relevé CSV : prends l’export « Performance » de Tradovate (un fichier .csv).';sjRendre();return}
+  if(!csv.length){SJ.msg='Ce n’est pas un relevé CSV : prends l’export « Performance » de Tradovate ou l’export « Trades » de TopStep (un fichier .csv).';sjRendre();return}
   sjFermer(true);
   var avant=window.tvImp, p=typeof tvFichier==='function'?tvFichier(csv):null;
   // L'import ouvert par la feuille : une fois validé, sa séance s'ouvre (tvImportValider, plus bas).
@@ -487,7 +496,7 @@ function sjSeancesBrancher(){
     v.innerHTML='<div class="sj-vide" data-casse="non">'
       +'<span class="sj-vide-ic" aria-hidden="true">'+sjSF('calendar_badge_plus','plus')+'</span>'
       +'<b>Ta première séance</b>'
-      +'<p>Importe ton relevé Tradovate : le P&amp;L, les trades et les horaires se remplissent tout seuls. Pas de relevé ? Saisis ton résultat à la main.</p>'
+      +'<p>Importe ton relevé Tradovate ou TopStep : le P&amp;L, les trades et les horaires se remplissent tout seuls. Pas de relevé ? Saisis ton résultat à la main.</p>'
       +'<div class="sj-vide-b"><button type="button" class="sj-or" onclick="sjOuvrir(\'csv\')">'+sjSF('tray_arrow_down','fleche')+'<span>Importer mon relevé</span></button>'
       +'<button type="button" class="sj-verre" onclick="sjOuvrir(\'main\')">'+sjSF('square_pencil','fiche')+'<span>Saisir à la main</span></button></div>'
       +'</div>';
@@ -504,7 +513,7 @@ function sjSeancesBrancher(){
         row=document.createElement('button');row.type='button';row.className='sj-ajout';
         row.setAttribute('aria-haspopup','dialog');row.setAttribute('data-casse','non');row.setAttribute('data-carre','');
         row.innerHTML='<span class="sj-ajout-i" aria-hidden="true">'+sjSF('plus','plus')+'</span>'
-          +'<span class="sj-ajout-t"><b>Saisir une séance</b><em>Importe ton relevé Tradovate, ou saisis ton résultat à la main</em></span>'
+          +'<span class="sj-ajout-t"><b>Saisir une séance</b><em>Importe ton relevé Tradovate ou TopStep, ou saisis ton résultat à la main</em></span>'
           +'<span class="sj-ajout-ch" aria-hidden="true">'+sjSF('chevron_right','fleche')+'</span>';
         row.onclick=function(e){e.preventDefault();sjOuvrir()};
       }

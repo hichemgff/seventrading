@@ -44700,7 +44700,7 @@ html.v2.clair .sdl-pil{border-color:#fff}
       <button class="modal-close" onclick="tvImportClose()">×</button>
     </div>
     <div class="modal-body">
-      <div class="section-title">Les frais, que le CSV ne dit pas</div>
+      <div class="section-title" id="tv-imp-frais-t">Les frais, que le CSV ne dit pas</div>
       <div class="tv-imp-frais"><em id="tv-imp-fee-note"></em></div>
       <div class="st-leg" id="tv-imp-leg"></div>
       <div class="section-title">Ce qui sera écrit</div>
@@ -61901,6 +61901,9 @@ function tvLire(texte){
   if(/^\s*(undefined|null)?\s*$/i.test(brut))
     return {err:'Le fichier est vide'+(brut.trim()?' : Tradovate n’y a écrit que « '+brut.trim()+' »':'')
       +'. Si le compte a été cramé, Tradovate efface souvent son historique : le rapport sort vide et la séance se saisit à la main. Sinon, rouvre le rapport Performance, attends que les trades s’affichent, puis télécharge-le de nouveau.',trades:[],vide:true};
+  // L'export des trades de TopStep (TopstepX) a ses propres colonnes : il se lit à part.
+  const ts=tsLire(brut);
+  if(ts)return ts;
   var lignes=null, h=-1, col=null, sep=',';
   [',',';','\t','|'].some(function(sp){
     const L=b30CsvParse(brut,sp);
@@ -61912,7 +61915,7 @@ function tvLire(texte){
   });
   if(h<0){
     const prem=(brut.split(/\r?\n/).find(function(l){return l.trim()})||'').slice(0,140);
-    return {err:'Ce fichier ne ressemble pas à un export « Performance » de Tradovate : les colonnes du P&L et de la quantité sont introuvables.'
+    return {err:'Ce fichier ne ressemble ni à un export « Performance » de Tradovate, ni à un export « Trades » de TopStep : les colonnes du P&L et de la quantité sont introuvables.'
       +(prem?' Première ligne lue : « '+prem+(prem.length>=140?'…':'')+' ».':''),trades:[]};
   }
   const virDec=sep!==',';
@@ -61962,6 +61965,91 @@ function tvFusionner(l){
     g.id=String(g.id).split('+').concat(String(t.id).split('+')).sort().join('+');
   });
   return out;
+}
+/* ── Le relevé de TopStep (16 décembre 2026) ──
+   L'export de l'onglet « Trades » de TopstepX : une ligne par trade,
+   « Id, ContractName, EnteredAt, ExitedAt, EntryPrice, ExitPrice, Fees,
+   PnL, Size, Type, TradeDay, TradeDuration, Commissions ». Le sens est écrit
+   (Long / Short), les prix d'entrée et de sortie aussi ; le PnL est brut,
+   et le fichier porte ses frais (Fees) et ses commissions : on les garde
+   pour la facture de la séance (tf), au lieu du barème.
+   Les heures portent leur décalage (« 12/16/2026 17:12:42 +01:00 ») : elles
+   sont ramenées au fuseau des relevés du trader (data.tvFuseau), celui de
+   tous ses trades importés. */
+const TS_COLS={
+  entre:['enteredat','entrytime','entrydate','opentime','openedat'],
+  sort:['exitedat','exittime','exitdate','closetime','closedat'],
+  pe:['entryprice','openprice'], ps:['exitprice','closeprice'],
+  pnl:['pnl','profitloss','grosspnl','realizedpnl'],
+  qty:['size','qty','quantity','contracts'],
+  type:['type','side','direction'],
+  sym:['contractname','contract','symbol','instrument'],
+  id:['id','tradeid'],
+  fees:['fees','fee'], com:['commissions','commission'],
+  duree:['tradeduration','duration']
+};
+function tsColonnes(ligne){
+  const b=ligne.map(tvCle), c={};
+  Object.keys(TS_COLS).forEach(function(k){
+    var i=-1;TS_COLS[k].some(function(a){i=b.indexOf(a);return i>=0});c[k]=i;
+  });
+  return c;
+}
+/* Une heure de TopStep dans le fuseau des relevés : {iso, hms, ms (UTC)}. */
+function tsHorodate(v,tz){
+  const t=String(v||'').trim(), n=tvHorodate(t);
+  if(!n)return null;
+  const m=/\d(?:\.\d+)?\s*(?:([+-])(\d{1,2}):?(\d{2})|Z)$/i.exec(t);
+  if(!m)return n;   // sans décalage : déjà à l'heure du relevé
+  const p=n.iso.split('-').map(Number), q=n.hms.split(':').map(Number);
+  const dec=m[1]?(m[1]==='-'?-1:1)*((+m[2])*60+(+m[3])):0;
+  const utc=Date.UTC(p[0],p[1]-1,p[2],q[0],q[1],q[2])-dec*60000;
+  const off=(typeof sgDecalage==='function')?sgDecalage(utc,tz):0;
+  const L=new Date(utc+off*1000);
+  const iso=L.getUTCFullYear()+'-'+tvP2(String(L.getUTCMonth()+1))+'-'+tvP2(String(L.getUTCDate()));
+  const hms=tvP2(String(L.getUTCHours()))+':'+tvP2(String(L.getUTCMinutes()))+':'+tvP2(String(L.getUTCSeconds()));
+  return {iso:iso,hms:hms,ms:utc};
+}
+/* null si ce n'est pas un relevé TopStep ; sinon ce que rend tvLire, avec
+   source:'topstep' et, sur chaque trade, tf = ses frais et commissions. */
+function tsLire(brut){
+  var lignes=null, h=-1, col=null, sep=',';
+  [',',';','\t'].some(function(sp){
+    const L=b30CsvParse(brut,sp);
+    for(var i=0;i<L.length&&i<50;i++){
+      const c=tsColonnes(L[i]);
+      if(c.entre>=0&&c.sort>=0&&c.pe>=0&&c.ps>=0&&c.pnl>=0&&c.qty>=0&&c.type>=0){lignes=L;h=i;col=c;sep=sp;return true}
+    }
+    return false;
+  });
+  if(h<0)return null;
+  const virDec=sep!==',';
+  const tz=(typeof sgFuseau==='function')?sgFuseau():'Europe/Paris';
+  const out=[], rejets=[];
+  for(var r=h+1;r<lignes.length;r++){
+    const L=lignes[r];
+    if(!L||!L.some(function(c){return String(c).trim()!==''}))continue;
+    const e=tsHorodate(L[col.entre],tz), x=tsHorodate(L[col.sort],tz);
+    const brutT=tvMontant(L[col.pnl],virDec);
+    const qty=Math.abs(tvNombre(L[col.qty],virDec)||0);
+    const pe=tvNombre(L[col.pe],virDec), ps=tvNombre(L[col.ps],virDec);
+    const ty=String(L[col.type]||'').trim().toLowerCase();
+    const sens=/^(long|buy|achat|l|b)$/.test(ty)?'L':/^(short|sell|vente|s)$/.test(ty)?'S':'';
+    if(!e||!x||brutT===null||!qty||pe===null||ps===null||!sens){rejets.push(r+1);continue}
+    const fr=col.fees>=0?Math.abs(tvMontant(L[col.fees],virDec)||0):0;
+    const co=col.com>=0?Math.abs(tvMontant(L[col.com],virDec)||0):0;
+    const id=String(col.id>=0?L[col.id]:'').trim();
+    out.push({
+      id:id?'ts-'+id:'ts-'+e.iso+'T'+e.hms+'|'+qty+'|'+brutT,
+      sym:String(col.sym>=0?L[col.sym]:'').trim(),
+      qty:qty, sens:sens, ent:pe, sor:ps, brut:Math.round(brutT*100)/100,
+      date:e.iso, t0:e.hms, t1:x.hms,
+      sec:Math.max(0,Math.round((x.ms-e.ms)/1000)),
+      tf:Math.round((fr+co)*100)/100, tc:Math.round(co*100)/100
+    });
+  }
+  if(!out.length&&!rejets.length)return {trades:[],rejets:[],source:'topstep'};
+  return {trades:tvTrier(out),rejets:rejets,source:'topstep'};
 }
 function tvTrier(l){
   return l.slice().sort(function(a,b){
@@ -62540,13 +62628,14 @@ function tvRendre(){
   const T=C.tv.trades, taux=C.taux;
   act.innerHTML=
     '<input type="file" id="tv-file" accept=".csv,text/csv" multiple style="display:none" onchange="tvFichier(this.files)"/>'
-    +'<button class="tv-b go" onclick="document.getElementById(\'tv-file\').click()">⤓ Importer des CSV Tradovate</button>'
+    +'<button class="tv-b go" onclick="document.getElementById(\'tv-file\').click()">⤓ Importer des CSV Tradovate ou TopStep</button>'
     +(T.length?'<button class="tv-b" onclick="tvReappliquer()" data-tip="Réécrire le P&amp;L des séances depuis les trades">↻ Réappliquer aux séances</button>'
       +'<button class="tv-b ko" onclick="tvVider()">Vider le carnet</button>':'');
   if(!T.length){
     host.innerHTML='<div class="tv-vide" id="tv-zone">'
-      +'<div class="tv-vide-t">Dépose ici ton export Tradovate</div>'
+      +'<div class="tv-vide-t">Dépose ici ton export Tradovate ou TopStep</div>'
       +'<div class="tv-vide-s">Sur Tradovate : <b>Performance</b> → choisis la journée → <b>Télécharger le CSV</b>. '
+      +'Sur TopStep : <b>TopstepX</b> → onglet <b>Trades</b> → choisis les dates → <b>Export</b> (ses frais sont repris tels quels). '
       +'L\'export se fait <b>une journée à la fois</b> : tu peux en sélectionner plusieurs d\'un coup pour '
       +'rattraper une semaine, ou déposer celui d\'une séance directement sur sa carte, plus bas. '
       +'Le P&amp;L du fichier est <b>brut</b> : les frais seront reconstitués au contrat, '
@@ -63196,7 +63285,7 @@ async function tvFichier(files,jour,cible,souple){
   if(!l.length)return;
   var C=cible?tvCtxDe(cible.compte,cible.phase):tvCtx();
   if(!C){jdAlerte({type:'info',titre:'Ouvre d’abord la fiche d’un compte',texte:'Le relevé va dans le carnet du compte ouvert.'});return}
-  const tous=[], vus={}, rejets=[], noms=[], soucis=[];
+  const tous=[], vus={}, rejets=[], noms=[], soucis=[], tf={}, tc={}, srcs={};
   for(var i=0;i<l.length;i++){
     var txt;
     try{txt=await tvTexte(l[i])}catch(_){soucis.push({nom:l[i].name,raison:'Le fichier n’a pas pu être lu.'});continue}
@@ -63204,10 +63293,15 @@ async function tvFichier(files,jour,cible,souple){
     if(L.err){soucis.push({nom:l[i].name,raison:L.err,vide:!!L.vide});continue}
     if(!L.trades.length){soucis.push({nom:l[i].name,raison:'Aucun trade lisible dedans.'});continue}
     noms.push(l[i].name);
+    srcs[L.source||'tradovate']=1;
     (L.rejets||[]).forEach(function(r){rejets.push(l[i].name+':'+r)});
     L.trades.forEach(function(t){
       if(vus[t.id])return;            // le même fichier fourni deux fois
-      vus[t.id]=1; tous.push(t);
+      vus[t.id]=1;
+      // Les frais écrits dans le relevé (TopStep) servent à l'aperçu, jamais au carnet.
+      if(typeof t.tf==='number'){tf[t.id]=t.tf;tc[t.id]=t.tc||0}
+      delete t.tf;delete t.tc;
+      tous.push(t);
     });
   }
   // Les fichiers lisibles passent quand même : le message ne parle que des
@@ -63217,7 +63311,7 @@ async function tvFichier(files,jour,cible,souple){
       :soucis.every(function(x){return x.vide})?(soucis.length>1?'Ces fichiers sont vides':'Ce fichier est vide')
       :(soucis.length>1?'Ces fichiers n’ont pas pu être importés':'Ce fichier n’a pas pu être importé'),
     liste:soucis,
-    apres:tous.length?'Les autres sont lus : l’aperçu de l’import s’ouvre.':soucis.every(function(x){return x.vide})?'':'Prends l’export « Performance » de Tradovate (Account Reports → Performance → Download).'});
+    apres:tous.length?'Les autres sont lus : l’aperçu de l’import s’ouvre.':soucis.every(function(x){return x.vide})?'':'Prends l’export « Performance » de Tradovate (Account Reports → Performance → Download) ou l’export de l’onglet « Trades » de TopStep (TopstepX → Trades → Export).'});
   if(!tous.length)return;
   // Depuis un groupe, l'aperçu se fait sur le compte à qui il manque le plus
   // de ces trades : un relevé déjà importé dans l'un des comptes avant qu'on
@@ -63259,8 +63353,10 @@ async function tvFichier(files,jour,cible,souple){
          compte:cible?cible.compte:null, phase:cible?cible.phase:null,
          lien:cible?cible.lien:null,
          // Les frais de chaque séance se remplissent au premier rendu,
-         // depuis le barème de la prop firm du compte.
-         fraisSeance:{}};
+         // depuis le barème de la prop firm du compte — ou depuis le relevé
+         // quand il les porte (TopStep : tf, dont tc de commissions).
+         fraisSeance:{}, tf:tf, tc:tc,
+         source:srcs.topstep&&!srcs.tradovate?'topstep':srcs.topstep?'mixte':'tradovate'};
   tvImportRendre();
   document.getElementById('tv-imp-overlay').classList.add('active');
 }
@@ -63302,6 +63398,14 @@ function tvImportTaux(S){
   });
   return function(t){return part[t.id]||0};
 }
+/* Les frais d'une séance avant toute retouche : ceux que le relevé donne
+   (TopStep) pour ses trades, le barème pour les autres (déjà au carnet). */
+function tvImpFraisAuto(l,B,repli){
+  const TF=(tvImp&&tvImp.tf)||{};
+  const avec=l.filter(function(t){return typeof TF[t.id]==='number'});
+  const sans=l.filter(function(t){return typeof TF[t.id]!=='number'});
+  return Math.round((avec.reduce(function(a,t){return a+TF[t.id]},0)+tvFraisAuto(sans,B,repli))*100)/100;
+}
 function tvImportRendre(garderChamp){
   if(!tvImp)return;
   const C=tvImpCtx();
@@ -63329,16 +63433,26 @@ function tvImportRendre(garderChamp){
   tvImp.neuf.forEach(function(t){touchees[t.date]=1});
   const S=tvSeances(fusion,0).filter(function(s){return touchees[s.date]});
   const B=C.bareme, repli=(typeof C.tv.frais==='number')?C.tv.frais:TV_FRAIS_DEFAUT;
+  const TF=tvImp.tf||{};
+  var frFichier=0, frSeances=0;
   S.forEach(function(s){
-    if(typeof tvImp.fraisSeance[s.date]!=='number')
-      tvImp.fraisSeance[s.date]=tvFraisAuto(s.trades,B,repli);
+    if(typeof tvImp.fraisSeance[s.date]!=='number')tvImp.fraisSeance[s.date]=tvImpFraisAuto(s.trades,B,repli);
+    s.trades.forEach(function(t){if(typeof TF[t.id]==='number'){frFichier+=TF[t.id];frSeances=1}});
   });
   const taux=tvImportTaux(S);
   const R=tvStats(tvImp.neuf,taux);
   const fraisTotal=S.reduce(function(a,s){return a+(tvImp.fraisSeance[s.date]||0)},0);
 
+  setTxt('tv-imp-frais-t',frSeances?'Les frais, lus dans le relevé TopStep':'Les frais, que le CSV ne dit pas');
   const note=document.getElementById('tv-imp-fee-note');
-  if(note)note.innerHTML=B.reconnue
+  const TC=tvImp.tc||{};
+  const comFichier=Math.round(tvImp.neuf.reduce(function(a,t){return a+(TC[t.id]||0)},0)*100)/100;
+  if(note)note.innerHTML=frSeances
+    ? 'Le relevé TopStep porte ses frais : <b>'+tvUsd(Math.round(frFichier*100)/100)+'</b> pour '
+      +(tvImp.neuf.length>1?'ces trades':'ce trade')+(comFichier?' (dont '+tvUsd(comFichier)+' de commissions)':'')
+      +'. Le P&amp;L du fichier est brut : le net de '+(S.length>1?'ces séances':'cette séance')
+      +' est ce P&amp;L moins ces frais, comme sur TopStep. Corrige le montant ci-dessous si TopStep en affiche un autre.'
+    : B.reconnue
     ? 'Le CSV ne porte que le P&amp;L brut. D’après le barème de <b>'+esc(B.nom)+'</b> — l’aller-retour à '
       +tvBaremeTxt(B,[].concat.apply([],S.map(function(s){return s.trades})),repli)+' — '
       +'la facture de '+(S.length>1?'ces séances':'cette séance')+' est de <b>'+tvUsd(fraisTotal)+'</b>. '
@@ -63350,9 +63464,12 @@ function tvImportRendre(garderChamp){
     +'chacun suit le barème de sa propre prop firm. Le tableau ci-dessous montre <b>'+esc(lkNom(C.nom,C.data))+'</b>.';
 
   const leg=document.getElementById('tv-imp-leg');
-  if(leg)leg.innerHTML='Le sens de chaque position se déduit de l\'ordre des horodatages : acheté avant vendu, '
+  if(leg)leg.innerHTML=(tvImp.source==='topstep'
+    ? 'Le sens de chaque position (Long ou Short), ses prix d\'entrée et de sortie et ses frais sont lus tels quels dans le relevé TopStep ; '
+      +'ses heures sont ramenées au fuseau de tes relevés ('+esc((SG_FUSEAUX.find(function(x){return x[0]===sgFuseau()})||['',''])[1])+').'
+    : 'Le sens de chaque position se déduit de l\'ordre des horodatages : acheté avant vendu, '
     +'c\'est un long ; vendu avant acheté, un short. Les dates sont lues au format américain MM/JJ/AAAA, '
-    +'celui qu\'exporte Tradovate.'
+    +'celui qu\'exporte Tradovate.')
     +(tvImp.plusieurs?' <b>Ce fichier couvre '+tvImp.plusieurs+' séances</b> : chacune ira à sa date.':'')
     +(tvImp.rejets.length?' <b>'+tvImp.rejets.length+' ligne'+(tvImp.rejets.length>1?'s':'')
       +'</b> n\'ont pas pu être lues (lignes '+tvImp.rejets.slice(0,6).join(', ')
@@ -63366,7 +63483,7 @@ function tvImportRendre(garderChamp){
       +'<div class="kpi-sub">ignorés, pas de doublon</div></div>'
     +'<div class="kpi"><div class="kpi-lbl">Frais des séances</div>'
       +'<div class="kpi-val red">−'+tvUsd(fraisTotal)+'</div>'
-      +'<div class="kpi-sub">'+(B.reconnue?esc(B.nom):'taux saisi')+'</div></div>'
+      +'<div class="kpi-sub">'+(frSeances?'relevé TopStep':B.reconnue?esc(B.nom):'taux saisi')+'</div></div>'
     +'<div class="kpi"><div class="kpi-lbl">P&amp;L net ajouté</div>'
       +'<div class="kpi-val '+(R.net>0?'green':R.net<0?'red':'')+'">'+tvSigne(R.net)+'</div>'
       +'<div class="kpi-sub">brut '+tvSigne(R.brut)+'</div></div>';
@@ -63383,15 +63500,15 @@ function tvImportRendre(garderChamp){
       :'Nouvelle séance ajoutée';
     const ancien=avant?(parseFloat(avant.pl)||0):0;
     const f=tvImp.fraisSeance[s.date]||0;
-    const auto=tvFraisAuto(s.trades,B,repli);
+    const auto=tvImpFraisAuto(s.trades,B,repli);
     const net=Math.round((s.brut-f)*100)/100;
     return '<tr><td>'+esc(tvJourTxt(s.date))+'</td>'
       +'<td>'+s.trades.length+'</td>'
       +'<td class="'+tvCls(s.brut)+'">'+tvSigne(s.brut)+'</td>'
       +'<td class="tv-av-f"><input type="number" step="0.01" min="0" value="'+f.toFixed(2)+'" '
         +'onchange="tvImportFrais(\''+s.date+'\',this.value)" '
-        +'title="Frais de cette séance — barème : '+tvUsd(auto)+'"/>'
-        +(Math.abs(f-auto)>0.005?'<em class="tv-av-corr" title="Le barème donnerait '+tvUsd(auto)+'">corrigé</em>':'')
+        +'title="Frais de cette séance — '+(frSeances?'relevé':'barème')+' : '+tvUsd(auto)+'"/>'
+        +(Math.abs(f-auto)>0.005?'<em class="tv-av-corr" title="'+(frSeances?'Le relevé':'Le barème')+' donnerait '+tvUsd(auto)+'">corrigé</em>':'')
         +'</td>'
       +'<td class="'+tvCls(net)+'">'+tvSigne(net)+'</td>'
       +'<td class="'+(cible.mode==='existante'?'':'neuf')+'">'+mot
@@ -132888,7 +133005,7 @@ function cpdSeancesHabiller(){
     dt.innerHTML='<div class="day-field-label"><span class="cpd-fi" aria-hidden="true">'+cpdIco('cal')+'</span>Date et relevé</div>';
     if(dw){var dl=dw.querySelector('.day-date-lbl');if(dl)dl.remove();dt.appendChild(dw)}
     var tj=CPD.tvj&&CPD.tvj.o&&CPD.tvj.o[String(d.date||'').slice(0,10)];
-    dt.insertAdjacentHTML('beforeend','<small class="cpd-sb-aide">'+(tj?tj.n+' trade'+(tj.n>1?'s':'')+' importé'+(tj.n>1?'s':'')+' · dépose un autre relevé pour compléter':'Dépose le CSV Tradovate de la séance n’importe où sur sa carte')+'</small>');
+    dt.insertAdjacentHTML('beforeend','<small class="cpd-sb-aide">'+(tj?tj.n+' trade'+(tj.n>1?'s':'')+' importé'+(tj.n>1?'s':'')+' · dépose un autre relevé pour compléter':'Dépose le CSV Tradovate ou TopStep de la séance n’importe où sur sa carte')+'</small>');
     // la note sur 10 : sa petite jauge (apJauge) et son mot, puis les dix notes en sélecteur — seule la note choisie s'allume
     var nt=champ.note;
     if(nt){var sc=Number(d.score)||0, lb2=nt.querySelector('.day-field-label');if(lb2)lb2.lastChild.textContent='Note de la séance';
@@ -133670,7 +133787,7 @@ function sjCsvHTML(){
   var L=sjLien();
   return '<div class="sj-depot'+(SJ.survol?' survol':'')+'" id="sj-depot">'
       +'<span class="sj-depot-ic" aria-hidden="true">'+sjSF('tray_arrow_down','fleche')+'</span>'
-      +'<b>Dépose ici ton relevé Tradovate</b>'
+      +'<b>Dépose ici ton relevé Tradovate ou TopStep</b>'
       +'<p>Le P&amp;L net, tes trades, tes horaires et le graphique de la séance se remplissent tout seuls.</p>'
       +'<input type="file" id="sj-file" accept=".csv,text/csv" multiple hidden>'
       +'<button type="button" class="sj-or" id="sj-choisir" data-a="choisir" data-f="choisir">'+sjSF('doc_text','fiche')+'<span>Choisir le fichier</span></button>'
@@ -133684,6 +133801,15 @@ function sjCsvHTML(){
         +'<li><i aria-hidden="true">3</i><span><b>Télécharge le CSV</b>, puis dépose-le ici</span></li>'
       +'</ol>'
       +'<p class="sj-gr-p">Une semaine à rattraper ? Choisis plusieurs fichiers : chaque séance va à sa date. Les frais sont comptés au contrat, d’après ta prop firm.</p>'
+    +'</section>'
+    +'<section class="sj-gr" aria-label="Où trouver le relevé TopStep">'
+      +'<h3 class="sj-gr-t">Où le trouver sur TopStep</h3>'
+      +'<ol class="sj-gr-b sj-etapes">'
+        +'<li><i aria-hidden="true">1</i><span>Dans <b>TopstepX</b>, ouvre l’onglet <b>Trades</b></span></li>'
+        +'<li><i aria-hidden="true">2</i><span>Choisis les dates</span></li>'
+        +'<li><i aria-hidden="true">3</i><span><b>Export</b>, puis dépose le CSV ici</span></li>'
+      +'</ol>'
+      +'<p class="sj-gr-p">Un seul fichier peut couvrir plusieurs jours : chaque séance va à sa date. Les frais et les commissions du fichier sont repris tels quels.</p>'
     +'</section>'
     +(L?sjLienHTML(L):'');
 }
@@ -133908,7 +134034,7 @@ function sjFichiers(files){
   var l=Array.prototype.slice.call(files||[]);
   if(!l.length)return;
   var csv=l.filter(function(f){return typeof tvEstCsv==='function'?tvEstCsv(f):/\.csv$/i.test(f.name||'')});
-  if(!csv.length){SJ.msg='Ce n’est pas un relevé CSV : prends l’export « Performance » de Tradovate (un fichier .csv).';sjRendre();return}
+  if(!csv.length){SJ.msg='Ce n’est pas un relevé CSV : prends l’export « Performance » de Tradovate ou l’export « Trades » de TopStep (un fichier .csv).';sjRendre();return}
   sjFermer(true);
   var avant=window.tvImp, p=typeof tvFichier==='function'?tvFichier(csv):null;
   // L'import ouvert par la feuille : une fois validé, sa séance s'ouvre (tvImportValider, plus bas).
@@ -134019,7 +134145,7 @@ function sjSeancesBrancher(){
     v.innerHTML='<div class="sj-vide" data-casse="non">'
       +'<span class="sj-vide-ic" aria-hidden="true">'+sjSF('calendar_badge_plus','plus')+'</span>'
       +'<b>Ta première séance</b>'
-      +'<p>Importe ton relevé Tradovate : le P&amp;L, les trades et les horaires se remplissent tout seuls. Pas de relevé ? Saisis ton résultat à la main.</p>'
+      +'<p>Importe ton relevé Tradovate ou TopStep : le P&amp;L, les trades et les horaires se remplissent tout seuls. Pas de relevé ? Saisis ton résultat à la main.</p>'
       +'<div class="sj-vide-b"><button type="button" class="sj-or" onclick="sjOuvrir(\'csv\')">'+sjSF('tray_arrow_down','fleche')+'<span>Importer mon relevé</span></button>'
       +'<button type="button" class="sj-verre" onclick="sjOuvrir(\'main\')">'+sjSF('square_pencil','fiche')+'<span>Saisir à la main</span></button></div>'
       +'</div>';
@@ -134036,7 +134162,7 @@ function sjSeancesBrancher(){
         row=document.createElement('button');row.type='button';row.className='sj-ajout';
         row.setAttribute('aria-haspopup','dialog');row.setAttribute('data-casse','non');row.setAttribute('data-carre','');
         row.innerHTML='<span class="sj-ajout-i" aria-hidden="true">'+sjSF('plus','plus')+'</span>'
-          +'<span class="sj-ajout-t"><b>Saisir une séance</b><em>Importe ton relevé Tradovate, ou saisis ton résultat à la main</em></span>'
+          +'<span class="sj-ajout-t"><b>Saisir une séance</b><em>Importe ton relevé Tradovate ou TopStep, ou saisis ton résultat à la main</em></span>'
           +'<span class="sj-ajout-ch" aria-hidden="true">'+sjSF('chevron_right','fleche')+'</span>';
         row.onclick=function(e){e.preventDefault();sjOuvrir()};
       }

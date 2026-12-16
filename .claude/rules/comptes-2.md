@@ -26,3 +26,28 @@ le type, la synchronisation automatique de `comptes-sync.js`, la taille — dép
 est **collante au bas de la fenêtre**, sur une barre de verre plus opaque (`rgba(22,22,26,.94)`, flou 20 px, un filet en haut) ; le
 contenu passe dessous. Test : `ecrans.mjs` (l'assistant à chaque taille), `tvcomptes.mjs`, `responsive.mjs`.
 
+
+## Le relevé de TopStep (16 décembre 2026)
+
+Demande de l'utilisateur, l'export à l'appui : « il faut que tu nous donnes la possibilité de pouvoir importer des CSV provenant de TopStep ;
+tu devras pouvoir maintenant lire les CSV de Tradovate et les CSV de TopStep ». **Le même import** (fiche, séance, « Saisir ma séance »,
+le dépôt n'importe où sur la fiche) lit les deux : `tvLire` essaie d'abord **`tsLire`** (`index.html`, à côté de `tvLire`).
+- **Le format** (TopstepX → onglet Trades → Export) : `Id, ContractName, EnteredAt, ExitedAt, EntryPrice, ExitPrice, Fees, PnL, Size,
+  Type, TradeDay, TradeDuration, Commissions` (`TS_COLS`, les noms ramenés par `tvCle` ; reconnu à ses colonnes d'entrée, de sortie,
+  de prix, PnL, Size et Type). Une ligne = un trade : le sens est écrit (Long / Short), les prix aussi ; **le PnL est brut** (vérifié
+  sur l'export : 10,25 points × 2 $ × 3 MNQ = 61,50). L'identifiant `ts-<Id>` (un fichier redonné ne compte rien deux fois).
+- **Les heures portent leur décalage** (« 12/16/2026 17:12:42 +01:00 ») : `tsHorodate` les ramène au fuseau des relevés du trader
+  (`data.tvFuseau`, `sgFuseau`), celui où sont lus tous ses trades importés ; sans décalage, l'heure est prise telle quelle. La séance
+  = le jour de l'entrée dans ce fuseau (comme Tradovate ; `TradeDay`, le jour de Chicago, n'est pas lu).
+- **Les frais du fichier** (`Fees` + `Commissions`, `tf` et `tc` sur chaque trade lu) **remplacent le barème** dans l'aperçu
+  (`tvImpFraisAuto` : ceux du relevé pour ses trades, le barème pour les trades déjà au carnet ce jour-là) ; ils ne sont **jamais
+  écrits dans le carnet** (`tvFichier` les range dans `tvImp.tf` / `tvImp.tc` et les retire des trades) : la séance garde, comme
+  toujours, le total de ses frais (`fraisSeance`). L'aperçu le dit : titre « Les frais, lus dans le relevé TopStep », la note (« dont
+  $18.00 de commissions »), « relevé TopStep » sous les frais, la légende (le sens et les prix lus tels quels, les heures ramenées au
+  fuseau) ; « corrigé » se compare aux frais du relevé. **À vérifier avec l'utilisateur** : que le net de TopStep = PnL − Fees −
+  Commissions (l'export du 16 décembre : 1 014 $ brut, 43,92 $ de frais dont 18 $ de commissions, 970,08 $ net).
+- **Les textes** : « Importer des CSV Tradovate ou TopStep », la zone vide du carnet (où trouver l'export TopStep), « Saisir ma
+  séance » (« Dépose ici ton relevé Tradovate ou TopStep », un bloc « Où le trouver sur TopStep » en trois étapes), la séance
+  dépliée, les messages d'un fichier illisible. Les autres mentions « CSV Tradovate » (Statistiques, accueil, Communauté) restent.
+- Test : `tscsv.mjs` (l'export de l'utilisateur : 12 trades, le premier trade, brut et frais, New York, un Short, Tradovate toujours
+  lu, l'import sur la fiche d'un challenge — frais 43,92, net 970,08, rien de `tf` au carnet —, « Saisir ma séance »).

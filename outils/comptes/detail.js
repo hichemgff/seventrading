@@ -939,7 +939,7 @@ function cpdSeancesHabiller(){
     dt.innerHTML='<div class="day-field-label"><span class="cpd-fi" aria-hidden="true">'+cpdIco('cal')+'</span>Date et relevé</div>';
     if(dw){var dl=dw.querySelector('.day-date-lbl');if(dl)dl.remove();dt.appendChild(dw)}
     var tj=CPD.tvj&&CPD.tvj.o&&CPD.tvj.o[String(d.date||'').slice(0,10)];
-    dt.insertAdjacentHTML('beforeend','<small class="cpd-sb-aide">'+(tj?tj.n+' trade'+(tj.n>1?'s':'')+' importé'+(tj.n>1?'s':'')+' · dépose un autre relevé pour compléter':'Dépose le CSV Tradovate de la séance n’importe où sur sa carte')+'</small>');
+    dt.insertAdjacentHTML('beforeend','<small class="cpd-sb-aide">'+(tj?tj.n+' trade'+(tj.n>1?'s':'')+' importé'+(tj.n>1?'s':'')+' · dépose un autre relevé pour compléter':'Dépose le CSV Tradovate ou TopStep de la séance n’importe où sur sa carte')+'</small>');
     // la note sur 10 : sa petite jauge (apJauge) et son mot, puis les dix notes en sélecteur — seule la note choisie s'allume
     var nt=champ.note;
     if(nt){var sc=Number(d.score)||0, lb2=nt.querySelector('.day-field-label');if(lb2)lb2.lastChild.textContent='Note de la séance';
