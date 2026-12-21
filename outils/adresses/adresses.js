@@ -120,7 +120,8 @@ function adrVersPass(s,v){
 function adrCalcul(){
   if(adrEQ())return 'ma-strategie';
   if(adrProfil())return 'mon-profil';
-  if(adrMT())return 'mode-trading';
+  // un onglet du Mode Trading (onglets.js) : /app/mode-trading/news ; le premier onglet garde l'adresse seule
+  if(adrMT()){var og=typeof mtoSlugActif==='function'?mtoSlugActif():'';return 'mode-trading'+(og?'/'+og:'')}
   return adrVue();
 }
 // De vraies adresses (21 décembre 2026, « un vrai site map comme les SaaS professionnels ») : sous /app, chaque écran a son
@@ -183,7 +184,7 @@ function adrAller(h,o){
     if(r!=='ma-strategie'&&adrEQ())eqFermer();
     if(r!=='mon-profil'&&adrProfil()&&typeof closeSettings==='function')closeSettings();
     if(r!=='mode-trading'&&r!=='ma-strategie'&&adrMT())mtFermer();
-    if(r==='mode-trading'){if(!adrMT()&&typeof mtOuvrir==='function')mtOuvrir();return}
+    if(r==='mode-trading'){if(!adrMT()&&typeof mtOuvrir==='function')mtOuvrir();if(typeof mtoAller==='function'){if(s[1])mtoAller(s[1]);else if(typeof mtoPremier==='function')mtoPremier()}return}
     if(r==='ma-strategie'){if(!adrEQ()&&typeof eqOuvrir==='function')eqOuvrir();return}
     if(r==='mon-profil'){if(!adrProfil()&&typeof openSettings==='function')openSettings();return}
     if(typeof cmvAdrFermer==='function')cmvAdrFermer(h);   // la revue que l'adresse ne demande plus (revues.js)
@@ -297,7 +298,7 @@ function adrDemarrer(){
     w._adr=1;window[nom]=w;
   }
   ['switchView','applyPhase','openAccountPage','lkOuvrir','socOnglet','renderCommu','lrnOnglet','lrnOuvrir','lrnParcoursOuvrir','lrnRendre',
-   'cpVue','cpfAller','renderComparateur','stmVue','mtOuvrir','eqOuvrir','openSettings','psOnglet','psmPage','cmvOuvrir','lgVoir'].forEach(function(n){env(n)});
+   'cpVue','cpfAller','renderComparateur','stmVue','mtOuvrir','mtoChoisir','eqOuvrir','openSettings','psOnglet','psmPage','cmvOuvrir','lgVoir'].forEach(function(n){env(n)});
   // Revenir : une fiche, un groupe, une leçon, la Communauté en plein écran (vers l'écran d'avant) ; ce qui se ferme par-dessus.
   ['closeAccountPage','lkFermer','lrnFermerPage','cmxQuitter'].forEach(function(n){env(n,'vue')});
   ['mtFermer','eqFermer','closeSettings','cmGFermer'].forEach(function(n){env(n,'ov')});
