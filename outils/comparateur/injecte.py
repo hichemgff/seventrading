@@ -69,6 +69,8 @@ js = js + (AP / 'lexique.js').read_text(encoding='utf-8') + ''.join((AP / (f + '
 EC_ = ICI.parent / 'ecole'
 css = css.replace(_resp, (EC_ / 'ecole.css').read_text(encoding='utf-8') + (EC_ / 'ecole-plus.css').read_text(encoding='utf-8') + _resp, 1)
 js = js + (EC_ / 'ecole.js').read_text(encoding='utf-8') + (EC_ / 'ecole-plus.js').read_text(encoding='utf-8')
+# Les téléphones et les tablettes (outils/responsive/tactile.js) : les bulles d'aide à l'appui long, sur un appareil tactile seulement.
+js = js + (ICI.parent / 'responsive' / 'tactile.js').read_text(encoding='utf-8')
 # La page de l'Empire (outils/empire/) : le pupitre et ses plaques. Styles avant responsive.css, code après les
 # comptes (il lit cptEtat) et le monde (mdFaits, mdNiveau, mdOr, MD_SKINS, mdmListe) ; il remplace renderEmpire.
 # Puis l'Empire fermé (bientot.* : le panneau « Bientôt disponible », la capsule du menu ; l'interrupteur EMP_DISPO) :

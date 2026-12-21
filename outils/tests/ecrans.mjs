@@ -25,6 +25,8 @@ const ferme=()=>p.evaluate(()=>{
   document.querySelectorAll('#cpb,#dsc-cfg,#obj-cfg').forEach(e=>e.remove());
   document.querySelectorAll('#cpf-portail,.cpa-ov,.jda-ov').forEach(e=>{if(e.id==='cpf-portail')e.innerHTML='';else e.remove()});
   document.documentElement.classList.remove('cpf-bloque');
+  try{closeSidebar()}catch(e){}try{fermerPalette()}catch(e){}
+  document.querySelectorAll('.jdk-ov,.jdk.on,#ec-story').forEach(e=>{try{e.classList.remove('on','active')}catch(_){}});try{if(typeof ecSimStop==='function')ecSimStop()}catch(e){}
 });
 const etats=[];
 ['home','dashboard','goals','learning','compta-global','compta-mensuel','stats','sim','payout','risk','calendar','empire','commu','comparateur','admin']
@@ -52,6 +54,11 @@ etats.push(['mode trading',"mtOuvrir()"]);
 etats.push(['mode trading bibliothèque',"mtOuvrir();mtBibOuvrir()"]);
 etats.push(['learning leçon',"lrnOuvrir('pf-drawdown')"]);
 ['pilotage','comptes','pf'].forEach(t=>etats.push(['admin '+t,`switchView('admin');cpfAdmOnglet('${t}')`]));
+// Le menu ouvert (le tiroir des téléphones), la palette, l'École (sa démo : formateur, salon, amphi ; l'élève et son parcours).
+etats.push(['menu ouvert',"toggleSidebar()"],['palette',"ouvrirPalette()"]);
+etats.push(['école démo',"switchView('ecole');ecDemoOuvrir()"],['école salon',"switchView('ecole');ecDemoOuvrir();ecOnglet('salon')"],
+  ['école amphi',"switchView('ecole');ecDemoOuvrir();ecOnglet('amphi')"],['école cours',"switchView('ecole');ecDemoOuvrir();ecOnglet('cours')"],
+  ['école élève parcours',"switchView('ecole');ecDemoOuvrir();ecRole('eleve');ecOnglet('parcours')"]);
 etats.push(['accueil objectifs',OBJECTIFS_JS+";switchView('home');"+OBJECTIFS_VOIR_JS]);
 
 const MESURE=()=>{
