@@ -140,6 +140,7 @@ note : `outils/<zone>/**` et les tests de la zone).
 | `coffre`, `calendrier`, `objectifs`, `discipline`, `accueil` | chaque section, une note |
 | `empire`, `monde` | la page de l'Empire (fermée pour l'instant : « Bientôt disponible », `EMP_DISPO`) ; le monde 3D grec |
 | `learning` | Learning, le dictionnaire, le survol des termes |
+| `ecole` | l'École (21 décembre 2026, en aperçu) : le suivi des élèves d'une école de trading, ses cours en vidéo, sa communauté ; la démo Minotor Academy ; Firestore `ecoles/` (règles à publier) |
 | `admin` | l'admin, le suivi (`presence/`, `evenements/`), suspendre ou supprimer un membre (`api/membre.js`) |
 | `barre-acces`, `onboarding` | messages maison, barre du haut, notifications, logo, accès, préchargeur ; onboarding, visite guidée |
 | `design`, `apple`, `clair` | couche v2, menu, contrôles maison, responsive ; le style Apple et les couleurs ; le mode clair |

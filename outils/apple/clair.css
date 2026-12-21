@@ -170,7 +170,7 @@ html.v2.clair :is(.acc-seg,.phase-toggle,.chart-tabs,.outil-tabs,.jd-design-seg,
   .obj-per,.dsc-rail,.kal-rail,.soc-tabs,.sv-seg,.sp-e-seg,#view-admin .adm-nav,#view-admin .adm-seg,#cpf-adm .cpf-adm-secs,#jdc#jdc#jdc#jdc#jdc)>:is(.on,.active,[aria-selected=true],[aria-checked=true],[aria-pressed=true]){
   background:#FFFFFF!important;color:#1D1D1F!important;box-shadow:0 0 0 .5px rgba(0,0,0,.04),0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04)!important}
 /* Les mots géants : plus discrets encore (le gris sur le blanc se voit plus que le blanc sur le noir) */
-html.v2.clair :is(.cpt-mot,.cpt-s-mot,.a2-ca-mot,#acc2 .a2-pu>.vt-s-mot,.dc2-p-mot,.dc2-s-mot,.lrn-s-mot,.kal-salle .kal-k>.kal-s-mot,
+html.v2.clair :is(.cpt-mot,.cpt-s-mot,.a2-ca-mot,#acc2 .a2-pu>.vt-s-mot,.dc2-p-mot,.dc2-s-mot,.lrn-s-mot,#ec .ec-mot,.kal-salle .kal-k>.kal-s-mot,
   :is(#vt-host,#acc2) .vt-salle>.vt-s-mot,#soc-host .cc-mot,.cm-s-mot,.cp-salle .cp-bilan>.cp-s-mot,.cpd-dec .mot,.cpt-fh-dec .mot,
   .cy2-pl-dec .mot,.cy2-s-mot,.dsc-c-dec .mot,.dsc-pl-dec .mot,.dsc-s-mot,.emp-pl-dec .mot,.emp-s-mot,.obj-c-mot,.obj-pl-dec .mot,
   .obj-s-mot,#st2 .st2-pl-dec .mot,#st2 .st2-s-mot,#stm .stm-s-mot,#view-admin .adm-hero>.adm-s-mot,#jdc#jdc#jdc#jdc#jdc){

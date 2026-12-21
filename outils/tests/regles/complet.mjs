@@ -3,7 +3,8 @@
 // dans l'émulateur Firestore de Google : les 50 scénarios des conversations, 18 sur les mentions et le Pass publié, 35 sur
 // la suspension d'un membre et ce que les admins effacent, puis 28 contrôles des règles d'avant (131 en tout) ; depuis le
 // 31 octobre 2026, le Pass : 77 sur le marché des traders (marche, marcheOffres) et 23 sur les clés secrètes (passCles), soit 231 ;
-// depuis le 1er novembre 2026, 22 sur les salles de marché (posts/salle-…, sans règle nouvelle), soit 253.
+// depuis le 1er novembre 2026, 22 sur les salles de marché (posts/salle-…, sans règle nouvelle), soit 253 ; depuis le 21 décembre
+// 2026, 46 sur l'École (ecoles, ecoleCodes), soit 299.
 // Le jar cloud-firestore-emulator et @firebase/rules-unit-testing
 // s'installent hors du dépôt, comme pour conversations.mjs :
 //   java -jar cloud-firestore-emulator-v1.19.8.jar --host=127.0.0.1 --port=8095   puis   node complet.mjs 8095 [fichier]
@@ -363,6 +364,62 @@ console.log('— Les salles de marché (posts/salle-…)');
 }
 const nSal=ok+ko-nAvantSal;
 // fin des salles de marché
-console.log((ok)+' scénarios passent, '+ko+' échouent ('+nConv+' sur les messages privés, '+nMen+' sur les mentions et le Pass, '+nSus+' sur la suspension d’un membre, '+nMk+' sur le marché des traders, '+nCles+' sur les clés secrètes du Pass, '+nSal+' sur les salles de marché, '+(ok+ko-nConv-nMen-nSus-nMk-nCles-nSal)+' sur les règles d’avant)');
+// L'École (21 décembre 2026, outils/ecole/) : créer une école, son code, demander à entrer, accepter, ce que chacun lit et écrit.
+console.log('— L’École (ecoles, ecoleCodes)');
+const nAvantEc=ok+ko;
+{
+  const F=db('frank'),E1=db('eleve1'),E2=db('eleve2'),X=db('xavier');
+  const ec={nom:'Academy',slogan:'',code:'ACAD-1234',proprio:'frank',staffIds:['frank'],staff:[{uid:'frank',pseudo:'Frank'}],promos:[],partageMin:'avancement',cree:now};
+  await t('école : la créer à son nom',assertSucceeds(setDoc(doc(F,'ecoles','e1'),ec)));
+  await t('école : la créer au nom d’un autre',assertFails(setDoc(doc(X,'ecoles','e2'),Object.assign({},ec,{proprio:'frank',staffIds:['frank']}))));
+  await t('école : se mettre formateur d’une école d’un autre',assertFails(setDoc(doc(X,'ecoles','e3'),Object.assign({},ec,{proprio:'xavier',staffIds:['xavier','frank']}))));
+  await t('code : le poser pour son école',assertSucceeds(setDoc(doc(F,'ecoleCodes','ACAD-1234'),{eid:'e1'})));
+  await t('code : le poser pour l’école d’un autre',assertFails(setDoc(doc(X,'ecoleCodes','PIRATE-01'),{eid:'e1'})));
+  await t('code : un élève le lit',assertSucceeds(getDoc(doc(E1,'ecoleCodes','ACAD-1234'))));
+  await t('code : personne ne liste les codes',assertFails(getDocs(collection(E1,'ecoleCodes'))));
+  await t('code : un visiteur ne le lit pas',assertFails(getDoc(doc(anon,'ecoleCodes','ACAD-1234'))));
+  const dem={pseudo:'Élève 1',role:'eleve',statut:'attente',code:'ACAD-1234',cree:now,partage:{pnl:false},vus:{},objectifs:[],retours:[],resume:{comptes:[],jours:[]}};
+  await t('élève : demander à entrer avec le code',assertSucceeds(setDoc(doc(E1,'ecoles','e1','membres','eleve1'),dem)));
+  await t('élève : entrer déjà accepté',assertFails(setDoc(doc(E2,'ecoles','e1','membres','eleve2'),Object.assign({},dem,{statut:'accepte'}))));
+  await t('élève : entrer en formateur',assertFails(setDoc(doc(E2,'ecoles','e1','membres','eleve2'),Object.assign({},dem,{role:'formateur'}))));
+  await t('élève : entrer sans le bon code',assertFails(setDoc(doc(E2,'ecoles','e1','membres','eleve2'),Object.assign({},dem,{code:'FAUX-0000'}))));
+  await t('élève : demander pour un autre',assertFails(setDoc(doc(E2,'ecoles','e1','membres','eleve9'),dem)));
+  await t('élève en attente : lit l’école (son nom)',assertSucceeds(getDoc(doc(E1,'ecoles','e1'))));
+  await t('élève en attente : ne lit pas les autres membres',assertFails(getDocs(collection(E1,'ecoles','e1','membres'))));
+  await t('élève en attente : ne lit pas les cours',assertFails(getDoc(doc(E1,'ecoles','e1','contenu','cours'))));
+  await t('élève : s’accepter soi-même',assertFails(updateDoc(doc(E1,'ecoles','e1','membres','eleve1'),{statut:'accepte'})));
+  await t('un inconnu ne lit pas l’école',assertFails(getDoc(doc(X,'ecoles','e1'))));
+  await t('formateur : lit les demandes',assertSucceeds(getDocs(collection(F,'ecoles','e1','membres'))));
+  await t('formateur : accepte l’élève',assertSucceeds(updateDoc(doc(F,'ecoles','e1','membres','eleve1'),{statut:'accepte',promo:'Promo 1'})));
+  await t('formateur : ne réécrit pas le résumé de l’élève',assertFails(updateDoc(doc(F,'ecoles','e1','membres','eleve1'),{resume:{comptes:[{pct:1}]}})));
+  await t('formateur : fixe un objectif et écrit un retour',assertSucceeds(updateDoc(doc(F,'ecoles','e1','membres','eleve1'),{objectifs:[{t:'2 trades',fait:false}],retours:[{t:'Bien',quand:now}]})));
+  await t('élève accepté : pose son résumé et ses leçons vues',assertSucceeds(updateDoc(doc(E1,'ecoles','e1','membres','eleve1'),{resume:{comptes:[],jours:[1]},'vus.l1':now,partage:{pnl:true}})));
+  await t('élève accepté : ne touche pas aux retours',assertFails(updateDoc(doc(E1,'ecoles','e1','membres','eleve1'),{retours:[]})));
+  await t('élève accepté : lit les autres membres',assertSucceeds(getDocs(collection(E1,'ecoles','e1','membres'))));
+  await t('formateur : publie les cours',assertSucceeds(setDoc(doc(F,'ecoles','e1','contenu','cours'),{modules:[{id:'m1',t:'Bases',lecons:[]}]})));
+  await t('élève : lit les cours',assertSucceeds(getDoc(doc(E1,'ecoles','e1','contenu','cours'))));
+  await t('élève : ne change pas les cours',assertFails(setDoc(doc(E1,'ecoles','e1','contenu','cours'),{modules:[]})));
+  await t('formateur : note privée',assertSucceeds(setDoc(doc(F,'ecoles','e1','notes','eleve1'),{texte:'À revoir',maj:now})));
+  await t('élève : ne lit pas la note privée',assertFails(getDoc(doc(E1,'ecoles','e1','notes','eleve1'))));
+  await t('formateur : annonce épinglée',assertSucceeds(setDoc(doc(F,'ecoles','e1','posts','p1'),{uid:'frank',pseudo:'Frank',role:'formateur',texte:'Live jeudi',cree:now,epingle:true,likes:{},coms:[]})));
+  await t('élève : publie',assertSucceeds(setDoc(doc(E1,'ecoles','e1','posts','p2'),{uid:'eleve1',pseudo:'Élève 1',role:'eleve',texte:'Validé !',cree:now,epingle:false,likes:{},coms:[]})));
+  await t('élève : épingle',assertFails(setDoc(doc(E1,'ecoles','e1','posts','p3'),{uid:'eleve1',pseudo:'Élève 1',role:'eleve',texte:'x',cree:now,epingle:true,likes:{},coms:[]})));
+  await t('élève : publie au nom d’un autre',assertFails(setDoc(doc(E1,'ecoles','e1','posts','p4'),{uid:'frank',pseudo:'Frank',role:'formateur',texte:'x',cree:now,epingle:false,likes:{},coms:[]})));
+  await t('élève : aime l’annonce',assertSucceeds(updateDoc(doc(E1,'ecoles','e1','posts','p1'),{'likes.eleve1':1})));
+  await t('élève : réécrit l’annonce',assertFails(updateDoc(doc(E1,'ecoles','e1','posts','p1'),{texte:'piraté'})));
+  await t('élève : lit le fil',assertSucceeds(getDocs(query(collection(E1,'ecoles','e1','posts'),orderBy('cree','desc'),limit(60)))));
+  await t('un inconnu ne lit pas le fil',assertFails(getDocs(collection(X,'ecoles','e1','posts'))));
+  await t('élève : retire l’annonce du formateur',assertFails(deleteDoc(doc(E1,'ecoles','e1','posts','p1'))));
+  await t('élève : retire sa publication',assertSucceeds(deleteDoc(doc(E1,'ecoles','e1','posts','p2'))));
+  await t('élève : ne renomme pas l’école',assertFails(updateDoc(doc(E1,'ecoles','e1'),{nom:'Pirate'})));
+  await t('formateur : renomme et ferme l’école',assertSucceeds(updateDoc(doc(F,'ecoles','e1'),{nom:'Academy 2',ferme:true})));
+  await t('formateur : ne se donne pas l’école d’un autre',assertFails(updateDoc(doc(F,'ecoles','e1'),{proprio:'xavier'})));
+  await t('formateur : retire le code',assertSucceeds(deleteDoc(doc(F,'ecoleCodes','ACAD-1234'))));
+  await t('élève : quitte l’école',assertSucceeds(deleteDoc(doc(E1,'ecoles','e1','membres','eleve1'))));
+  await t('personne ne liste les écoles',assertFails(getDocs(collection(F,'ecoles'))));
+}
+const nEc=ok+ko-nAvantEc;
+// fin de l'École
+console.log((ok)+' scénarios passent, '+ko+' échouent ('+nConv+' sur les messages privés, '+nMen+' sur les mentions et le Pass, '+nSus+' sur la suspension d’un membre, '+nMk+' sur le marché des traders, '+nCles+' sur les clés secrètes du Pass, '+nSal+' sur les salles de marché, '+nEc+' sur l’École, '+(ok+ko-nConv-nMen-nSus-nMk-nCles-nSal-nEc)+' sur les règles d’avant)');
 await env.cleanup();
 process.exit(ko?1:0);

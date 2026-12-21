@@ -14,7 +14,7 @@ var ADR_MARQUE='Minotor Trading';
 // Les vues du menu et leur adresse (Mes comptes : selon la phase ; une fiche, un groupe, les rubriques : à part).
 var ADR_VUES={home:'tableau-de-bord',risk:'discipline',riskday:'discipline',stats:'statistiques',calendar:'calendrier',goals:'objectifs',
   empire:'empire','compta-global':'comptabilite','compta-mensuel':'comptabilite/mois',payout:'coffre-fort',comparateur:'comparateur',
-  sim:'cycles',learning:'learning',commu:'communaute',admin:'admin'};
+  sim:'cycles',learning:'learning',commu:'communaute',ecole:'ecole',admin:'admin'};
 var ADR_PHASES={challenge:'challenges',funded:'finances',live:'live',demo:'demo'};
 var ADR_LRN={biblio:'bibliotheque',dico:'dictionnaire',ent:'entrainement'};
 var ADR_CM={traders:'salle-des-traders',explorer:'explorer',pass:'minotor-pass',classement:'classement',comparer:'comparer',profil:'profil',messages:'messages'};
@@ -30,6 +30,7 @@ var ADR_TITRES={'tableau-de-bord':'Tableau de bord',challenges:'Challenges',fina
   comptabilite:'Comptabilité','comptabilite/mois':'Comptabilité, mois par mois','comptabilite/journal':'Comptabilité, le journal',
   'coffre-fort':'Coffre-fort',comparateur:'Comparateur',guides:'Les guides des prop firms',cycles:'Cycles',learning:'Learning',
   'learning/bibliotheque':'Learning, la bibliothèque','learning/dictionnaire':'Learning, le dictionnaire','learning/entrainement':'Learning, s’entraîner',
+  ecole:'École','ecole/eleves':'École, les élèves','ecole/cours':'École, les cours','ecole/communaute':'École, la communauté','ecole/reglages':'École, les réglages','ecole/partage':'École, ce que mon école voit','ecole/eleve':'École','ecole/lecon':'École, une leçon',
   communaute:'Communauté','communaute/salle-des-traders':'Communauté, la salle des traders','communaute/explorer':'Communauté, Explorer','communaute/minotor-pass':'Communauté, le Minotor Pass','communaute/classement':'Communauté, le Classement',
   'communaute/comparer':'Communauté, Comparer','communaute/profil':'Communauté, mon profil','communaute/messages':'Communauté, les messages',
   'communaute/minotor-pass/defis':'Communauté, le Minotor Pass, les tâches','communaute/minotor-pass/quetes':'Communauté, le Minotor Pass, les quêtes',
@@ -77,6 +78,7 @@ function adrVue(){
     if(LRN.page&&LRN.page.id)return 'learning/'+(LRN.page.t==='parcours'?'parcours':'lecon')+'/'+LRN.page.id;
     return ADR_LRN[LRN.onglet]?'learning/'+ADR_LRN[LRN.onglet]:'learning';
   }
+  if(v==='ecole'&&typeof ecAdr==='function')return ecAdr();
   if(v==='commu'&&typeof soc!=='undefined'){
     if(soc.onglet==='pass')return adrPass();
     // Les revues annotées (outils/communaute/revues.js) : la revue ouverte, ou les séances qui attendent une revue.
@@ -133,6 +135,7 @@ function adrTitre(h){
     else if(s[0]==='groupe'){var l=lkParId(adrGroupes().slug[s[1]]);if(l)t=l.nom}
     else if(s[0]==='guides'&&s[1]){var f=(cpfFirmes()||[]).find(function(x){return x.id===s[1]});if(f)t=f.nom}
     else if(s[0]==='communaute'&&s[1]==='trader'&&s[2])t='Communauté, '+decodeURIComponent(s[2]);
+    else if(s[0]==='ecole'&&typeof ecTitre==='function'){var et=ecTitre(s);if(et)t=et}
     else if(s[0]==='learning'&&s[2]){var x=s[1]==='parcours'?lrnParcoursDe(s[2]):lrnLecon(s[2]);if(x&&(x.t||x.nom))t=x.t||x.nom}
   }catch(_){}
   if(t)document.title=t+' — '+ADR_MARQUE;
@@ -224,6 +227,7 @@ function adrVers(r,s){
     }
     LRN.onglet=o;switchView('learning');return;
   }
+  if(r==='ecole'&&typeof ecAdrVers==='function'){ecAdrVers(s,v);return}
   if(r==='communaute'){
     var c=Object.keys(ADR_CM).find(function(x){return ADR_CM[x]===s[1]})||'fil';
     // l'ancienne adresse du Pass (#communaute/pass/…) mène au Minotor Pass, et la nouvelle la remplace dans l'historique
@@ -284,9 +288,9 @@ function adrDemarrer(){
     w._adr=1;window[nom]=w;
   }
   ['switchView','applyPhase','openAccountPage','lkOuvrir','socOnglet','renderCommu','lrnOnglet','lrnOuvrir','lrnParcoursOuvrir','lrnRendre',
-   'cpVue','cpfAller','renderComparateur','stmVue','mtOuvrir','eqOuvrir','openSettings','psOnglet','psmPage','cmvOuvrir','lgVoir'].forEach(function(n){env(n)});
+   'cpVue','cpfAller','renderComparateur','stmVue','mtOuvrir','eqOuvrir','openSettings','psOnglet','psmPage','cmvOuvrir','lgVoir','ecOnglet','ecEleve','ecLecon','ecRole','ecDemoOuvrir'].forEach(function(n){env(n)});
   // Revenir : une fiche, un groupe, une leçon, la Communauté en plein écran (vers l'écran d'avant) ; ce qui se ferme par-dessus.
-  ['closeAccountPage','lkFermer','lrnFermerPage','cmxQuitter'].forEach(function(n){env(n,'vue')});
+  ['closeAccountPage','lkFermer','lrnFermerPage','cmxQuitter','ecFermerEleve','ecFermerLecon','ecQuitterDemo'].forEach(function(n){env(n,'vue')});
   ['mtFermer','eqFermer','closeSettings','cmGFermer'].forEach(function(n){env(n,'ov')});
   var oE=window.enterApp;
   if(typeof oE==='function'&&!oE._adr){

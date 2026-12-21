@@ -64,6 +64,11 @@ css = css.replace(_resp, (AP / 'dico.css').read_text(encoding='utf-8') + (AP / '
 # Le dictionnaire au survol (survol.*) : les termes du lexique soulignés partout, leur définition dans une bulle — après dico.js
 # (dicoTerme, dicoCat, dicoT, dicoOuvrir).
 js = js + (AP / 'lexique.js').read_text(encoding='utf-8') + ''.join((AP / (f + '.js')).read_text(encoding='utf-8') for f in LECONS) + (AP / 'dico.js').read_text(encoding='utf-8') + (AP / 'learning.js').read_text(encoding='utf-8') + (AP / 'survol.js').read_text(encoding='utf-8')
+# L'École (outils/ecole/, 21 décembre 2026) : le suivi des élèves d'une école de trading, ses cours et sa communauté. Styles
+# avant responsive.css, code après les comptes (il lit cptEtat, cptLogo, ddEtat) et la vidéo (vdoInfo, vdoHTML).
+EC_ = ICI.parent / 'ecole'
+css = css.replace(_resp, (EC_ / 'ecole.css').read_text(encoding='utf-8') + _resp, 1)
+js = js + (EC_ / 'ecole.js').read_text(encoding='utf-8')
 # La page de l'Empire (outils/empire/) : le pupitre et ses plaques. Styles avant responsive.css, code après les
 # comptes (il lit cptEtat) et le monde (mdFaits, mdNiveau, mdOr, MD_SKINS, mdmListe) ; il remplace renderEmpire.
 # Puis l'Empire fermé (bientot.* : le panneau « Bientôt disponible », la capsule du menu ; l'interrupteur EMP_DISPO) :

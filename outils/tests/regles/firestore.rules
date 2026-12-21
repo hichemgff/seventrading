@@ -270,5 +270,52 @@ service cloud.firestore {
         && request.resource.data.pris[request.auth.uid] is int);
     }
     // Pass : fin des clés secrètes
+    // L'École (21 décembre 2026, outils/ecole/) : une école, ses formateurs (staffIds), ses membres (l'élève demande à entrer
+    // avec le code, un formateur accepte ou refuse), les notes privées du formateur, ses cours, son fil. Un élève accepté lit
+    // l'école, les autres membres, les cours et le fil ; il n'écrit dans sa fiche que ce qu'il partage (résumé, leçons vues,
+    // partage, objectifs cochés), jamais son statut.
+    match /ecoles/{eid} {
+      function ecD() { return get(/databases/$(database)/documents/ecoles/$(eid)).data; }
+      function ecStaff() { return connecte() && request.auth.uid in ecD().staffIds; }
+      function ecMb() { return /databases/$(database)/documents/ecoles/$(eid)/membres/$(request.auth.uid); }
+      function ecMembre() { return connecte() && exists(ecMb()) && get(ecMb()).data.statut == 'accepte'; }
+      allow get: if ecStaff() || (connecte() && exists(ecMb()));
+      allow list: if false;
+      allow create: if connecte() && !suspendu() && request.resource.data.proprio == request.auth.uid
+        && request.resource.data.staffIds == [request.auth.uid];
+      allow update: if ecStaff() && request.resource.data.proprio == resource.data.proprio
+        && request.resource.data.staffIds == resource.data.staffIds;
+      allow delete: if admin();
+      match /membres/{uid} {
+        allow read: if ecStaff() || ecMembre() || (connecte() && request.auth.uid == uid);
+        allow create: if connecte() && !suspendu() && request.auth.uid == uid
+          && request.resource.data.statut == 'attente' && request.resource.data.role == 'eleve'
+          && exists(/databases/$(database)/documents/ecoleCodes/$(request.resource.data.code))
+          && get(/databases/$(database)/documents/ecoleCodes/$(request.resource.data.code)).data.eid == eid;
+        allow update: if (ecStaff() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['statut','promo','objectifs','retours'])
+            && request.resource.data.statut in ['attente','accepte','refuse'])
+          || (connecte() && request.auth.uid == uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['resume','vus','partage','objectifs','pseudo']));
+        allow delete: if ecStaff() || (connecte() && request.auth.uid == uid);
+      }
+      match /notes/{uid} { allow read, write: if ecStaff(); }
+      match /contenu/{c} { allow read: if ecStaff() || ecMembre(); allow write: if ecStaff(); }
+      match /posts/{pid} {
+        allow read: if ecStaff() || ecMembre();
+        allow create: if (ecStaff() || ecMembre()) && request.resource.data.uid == request.auth.uid
+          && request.resource.data.texte is string && request.resource.data.texte.size() <= 1200
+          && (request.resource.data.epingle == false || ecStaff());
+        allow update: if ecStaff() || (ecMembre() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes','coms']));
+        allow delete: if ecStaff() || (connecte() && resource.data.uid == request.auth.uid);
+      }
+    }
+    // Le code d'une école : lu un par un (jamais la liste), posé et retiré par ses formateurs.
+    match /ecoleCodes/{code} {
+      allow get: if connecte();
+      allow list: if false;
+      allow create: if connecte() && request.auth.uid in get(/databases/$(database)/documents/ecoles/$(request.resource.data.eid)).data.staffIds;
+      allow delete: if connecte() && request.auth.uid in get(/databases/$(database)/documents/ecoles/$(resource.data.eid)).data.staffIds;
+    }
+    // L'École : fin
   }
 }
