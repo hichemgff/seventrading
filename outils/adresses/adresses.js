@@ -30,7 +30,7 @@ var ADR_TITRES={'tableau-de-bord':'Tableau de bord',challenges:'Challenges',fina
   comptabilite:'Comptabilité','comptabilite/mois':'Comptabilité, mois par mois','comptabilite/journal':'Comptabilité, le journal',
   'coffre-fort':'Coffre-fort',comparateur:'Comparateur',guides:'Les guides des prop firms',cycles:'Cycles',learning:'Learning',
   'learning/bibliotheque':'Learning, la bibliothèque','learning/dictionnaire':'Learning, le dictionnaire','learning/entrainement':'Learning, s’entraîner',
-  ecole:'École','ecole/eleves':'École, les élèves','ecole/cours':'École, les cours','ecole/communaute':'École, la communauté','ecole/reglages':'École, les réglages','ecole/partage':'École, ce que mon école voit','ecole/eleve':'École','ecole/lecon':'École, une leçon',
+  ecole:'École','ecole/eleves':'École, les élèves','ecole/cours':'École, les cours','ecole/communaute':'École, la communauté','ecole/reglages':'École, les réglages','ecole/partage':'École, ce que mon école voit','ecole/eleve':'École','ecole/lecon':'École, une leçon','ecole/devoirs':'École, les devoirs','ecole/lives':'École, les lives','ecole/formation':'École, le suivi de la formation','ecole/certificats':'École, mes certificats','ecole/salon':'École, un salon',
   communaute:'Communauté','communaute/salle-des-traders':'Communauté, la salle des traders','communaute/explorer':'Communauté, Explorer','communaute/minotor-pass':'Communauté, le Minotor Pass','communaute/classement':'Communauté, le Classement',
   'communaute/comparer':'Communauté, Comparer','communaute/profil':'Communauté, mon profil','communaute/messages':'Communauté, les messages',
   'communaute/minotor-pass/defis':'Communauté, le Minotor Pass, les tâches','communaute/minotor-pass/quetes':'Communauté, le Minotor Pass, les quêtes',
@@ -288,9 +288,9 @@ function adrDemarrer(){
     w._adr=1;window[nom]=w;
   }
   ['switchView','applyPhase','openAccountPage','lkOuvrir','socOnglet','renderCommu','lrnOnglet','lrnOuvrir','lrnParcoursOuvrir','lrnRendre',
-   'cpVue','cpfAller','renderComparateur','stmVue','mtOuvrir','eqOuvrir','openSettings','psOnglet','psmPage','cmvOuvrir','lgVoir','ecOnglet','ecEleve','ecLecon','ecRole','ecDemoOuvrir'].forEach(function(n){env(n)});
+   'cpVue','cpfAller','renderComparateur','stmVue','mtOuvrir','eqOuvrir','openSettings','psOnglet','psmPage','cmvOuvrir','lgVoir','ecOnglet','ecEleve','ecLecon','ecRole','ecDemoOuvrir','ecCours','ecSalon'].forEach(function(n){env(n)});
   // Revenir : une fiche, un groupe, une leçon, la Communauté en plein écran (vers l'écran d'avant) ; ce qui se ferme par-dessus.
-  ['closeAccountPage','lkFermer','lrnFermerPage','cmxQuitter','ecFermerEleve','ecFermerLecon','ecQuitterDemo'].forEach(function(n){env(n,'vue')});
+  ['closeAccountPage','lkFermer','lrnFermerPage','cmxQuitter','ecFermerEleve','ecFermerLecon','ecQuitterDemo','ecFermerCours'].forEach(function(n){env(n,'vue')});
   ['mtFermer','eqFermer','closeSettings','cmGFermer'].forEach(function(n){env(n,'ov')});
   var oE=window.enterApp;
   if(typeof oE==='function'&&!oE._adr){

@@ -292,10 +292,10 @@ service cloud.firestore {
           && request.resource.data.statut == 'attente' && request.resource.data.role == 'eleve'
           && exists(/databases/$(database)/documents/ecoleCodes/$(request.resource.data.code))
           && get(/databases/$(database)/documents/ecoleCodes/$(request.resource.data.code)).data.eid == eid;
-        allow update: if (ecStaff() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['statut','promo','objectifs','retours'])
+        allow update: if (ecStaff() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['statut','promo','objectifs','retours','corrections'])
             && request.resource.data.statut in ['attente','accepte','refuse'])
           || (connecte() && request.auth.uid == uid
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['resume','vus','partage','objectifs','pseudo']));
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['resume','vus','partage','objectifs','pseudo','quiz','devoirs','carnet']));
         allow delete: if ecStaff() || (connecte() && request.auth.uid == uid);
       }
       match /notes/{uid} { allow read, write: if ecStaff(); }
@@ -307,6 +307,24 @@ service cloud.firestore {
           && (request.resource.data.epingle == false || ecStaff());
         allow update: if ecStaff() || (ecMembre() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes','coms']));
         allow delete: if ecStaff() || (connecte() && resource.data.uid == request.auth.uid);
+      }
+      // Les salons (21 décembre 2026, deuxième version) : la liste est dans l'école (salons, et equipe = ceux où seule l'équipe écrit) ; les messages
+      // ici. Un élève accepté écrit à son nom, jamais épinglé, hors des salons de l'équipe ; il ne touche que les réactions.
+      match /salons/{sid}/msgs/{mid} {
+        allow read: if ecStaff() || ecMembre();
+        allow create: if (ecStaff() || (ecMembre() && !(sid in ecD().get('equipe', []))))
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.texte is string && request.resource.data.texte.size() <= 2000
+          && (!('img' in request.resource.data) || (request.resource.data.img is string && request.resource.data.img.size() <= 900000))
+          && (request.resource.data.get('epingle', false) == false || ecStaff());
+        allow update: if ecStaff() || (ecMembre() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reac']));
+        allow delete: if ecStaff() || (connecte() && resource.data.uid == request.auth.uid);
+      }
+      // Les vidéos importées par les formateurs, en morceaux (pas de stockage de fichiers) : lues par l'école, écrites par l'équipe.
+      match /videos/{vid} {
+        allow read: if ecStaff() || ecMembre();
+        allow write: if ecStaff();
+        match /parts/{n} { allow read: if ecStaff() || ecMembre(); allow write: if ecStaff(); }
       }
     }
     // Le code d'une école : lu un par un (jamais la liste), posé et retiré par ses formateurs.

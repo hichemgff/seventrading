@@ -4,7 +4,7 @@
 // la suspension d'un membre et ce que les admins effacent, puis 28 contrôles des règles d'avant (131 en tout) ; depuis le
 // 31 octobre 2026, le Pass : 77 sur le marché des traders (marche, marcheOffres) et 23 sur les clés secrètes (passCles), soit 231 ;
 // depuis le 1er novembre 2026, 22 sur les salles de marché (posts/salle-…, sans règle nouvelle), soit 253 ; depuis le 21 décembre
-// 2026, 46 sur l'École (ecoles, ecoleCodes), soit 299.
+// 2026, 68 sur l'École (ecoles, ecoleCodes ; salons, vidéos, devoirs le même jour), soit 321.
 // Le jar cloud-firestore-emulator et @firebase/rules-unit-testing
 // s'installent hors du dépôt, comme pour conversations.mjs :
 //   java -jar cloud-firestore-emulator-v1.19.8.jar --host=127.0.0.1 --port=8095   puis   node complet.mjs 8095 [fichier]
@@ -399,6 +399,29 @@ const nAvantEc=ok+ko;
   await t('formateur : publie les cours',assertSucceeds(setDoc(doc(F,'ecoles','e1','contenu','cours'),{modules:[{id:'m1',t:'Bases',lecons:[]}]})));
   await t('élève : lit les cours',assertSucceeds(getDoc(doc(E1,'ecoles','e1','contenu','cours'))));
   await t('élève : ne change pas les cours',assertFails(setDoc(doc(E1,'ecoles','e1','contenu','cours'),{modules:[]})));
+  // les cours, les devoirs, les salons, les vidéos (deuxième version)
+  await t('élève : passe un quiz et rend un devoir',assertSucceeds(updateDoc(doc(E1,'ecoles','e1','membres','eleve1'),{'quiz.q1':{s:3,n:3,quand:now},'devoirs.d1':{texte:'Mon plan',rendu:now}})));
+  await t('élève : se corrige lui-même',assertFails(updateDoc(doc(E1,'ecoles','e1','membres','eleve1'),{'corrections.d1':{etat:'valide',quand:now}})));
+  await t('formateur : corrige le devoir',assertSucceeds(updateDoc(doc(F,'ecoles','e1','membres','eleve1'),{'corrections.d1':{etat:'valide',com:'Bien',quand:now}})));
+  await t('formateur : ne réécrit pas le quiz de l’élève',assertFails(updateDoc(doc(F,'ecoles','e1','membres','eleve1'),{'quiz.q1':{s:0,n:3}})));
+  await t('formateur : pose les salons',assertSucceeds(updateDoc(doc(F,'ecoles','e1'),{salons:[{id:'annonces',equipe:true},{id:'general'}],equipe:['annonces']})));
+  await t('élève : écrit dans #general',assertSucceeds(setDoc(doc(E1,'ecoles','e1','salons','general','msgs','m1'),{uid:'eleve1',pseudo:'É',role:'eleve',texte:'Salut',cree:now,reac:{},epingle:false})));
+  await t('élève : écrit dans #annonces',assertFails(setDoc(doc(E1,'ecoles','e1','salons','annonces','msgs','m2'),{uid:'eleve1',texte:'x',cree:now,reac:{},epingle:false})));
+  await t('formateur : écrit dans #annonces, épinglé',assertSucceeds(setDoc(doc(F,'ecoles','e1','salons','annonces','msgs','m3'),{uid:'frank',texte:'Live jeudi',cree:now,reac:{},epingle:true})));
+  await t('élève : épingle son message',assertFails(setDoc(doc(E1,'ecoles','e1','salons','general','msgs','m4'),{uid:'eleve1',texte:'x',cree:now,reac:{},epingle:true})));
+  await t('élève : écrit au nom d’un autre',assertFails(setDoc(doc(E1,'ecoles','e1','salons','general','msgs','m5'),{uid:'frank',texte:'x',cree:now,reac:{},epingle:false})));
+  await t('élève : un message trop long',assertFails(setDoc(doc(E1,'ecoles','e1','salons','general','msgs','m6'),{uid:'eleve1',texte:'x'.repeat(2001),cree:now,reac:{},epingle:false})));
+  await t('élève : réagit à l’annonce',assertSucceeds(updateDoc(doc(E1,'ecoles','e1','salons','annonces','msgs','m3'),{'reac.🔥.eleve1':1})));
+  await t('élève : réécrit l’annonce',assertFails(updateDoc(doc(E1,'ecoles','e1','salons','annonces','msgs','m3'),{texte:'piraté'})));
+  await t('élève : lit le salon',assertSucceeds(getDocs(query(collection(E1,'ecoles','e1','salons','general','msgs'),orderBy('cree','desc'),limit(100)))));
+  await t('un inconnu ne lit pas le salon',assertFails(getDocs(collection(X,'ecoles','e1','salons','general','msgs'))));
+  await t('élève : retire l’annonce',assertFails(deleteDoc(doc(E1,'ecoles','e1','salons','annonces','msgs','m3'))));
+  await t('élève : retire son message',assertSucceeds(deleteDoc(doc(E1,'ecoles','e1','salons','general','msgs','m1'))));
+  await t('formateur : importe une vidéo',assertSucceeds(setDoc(doc(F,'ecoles','e1','videos','v1'),{nom:'cours.mp4',n:1,complet:false})));
+  await t('formateur : un morceau de la vidéo',assertSucceeds(setDoc(doc(F,'ecoles','e1','videos','v1','parts','0'),{d:'AAAA'})));
+  await t('élève : lit la vidéo',assertSucceeds(getDoc(doc(E1,'ecoles','e1','videos','v1','parts','0'))));
+  await t('élève : importe une vidéo',assertFails(setDoc(doc(E1,'ecoles','e1','videos','v2'),{nom:'x',n:1})));
+  await t('un inconnu ne lit pas la vidéo',assertFails(getDoc(doc(X,'ecoles','e1','videos','v1','parts','0'))));
   await t('formateur : note privée',assertSucceeds(setDoc(doc(F,'ecoles','e1','notes','eleve1'),{texte:'À revoir',maj:now})));
   await t('élève : ne lit pas la note privée',assertFails(getDoc(doc(E1,'ecoles','e1','notes','eleve1'))));
   await t('formateur : annonce épinglée',assertSucceeds(setDoc(doc(F,'ecoles','e1','posts','p1'),{uid:'frank',pseudo:'Frank',role:'formateur',texte:'Live jeudi',cree:now,epingle:true,likes:{},coms:[]})));
