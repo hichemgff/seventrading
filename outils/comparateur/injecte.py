@@ -174,6 +174,8 @@ js = js + (ICI.parent / 'accueil' / 'communaute.js').read_text(encoding='utf-8')
 # retour revient à l'écran d'avant, un lien ou un rechargement rouvre la section). En tout dernier : il enveloppe la
 # navigation de tous les modules (switchView, les phases, la fiche, les rubriques, le Mode Trading, Ma stratégie…).
 js = js + (ICI.parent / 'adresses' / 'adresses.js').read_text(encoding='utf-8')
+# Les téléphones et les tablettes (outils/responsive/tactile.js) : les bulles d'aide à l'appui long, sur un appareil tactile seulement.
+js = js + (ICI.parent / 'responsive' / 'tactile.js').read_text(encoding='utf-8')
 
 # Le vert de la carte certificat (outils/couleurs/vert.css) : le vert plein seulement sur les chiffres, le reste à la
 # matière du certificat — en tout dernier, après or-rare et le monde.

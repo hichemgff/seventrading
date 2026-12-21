@@ -79,7 +79,9 @@ function tscRendre() {
   }
   // ouverte d'office quand il y a quelque chose à faire (un compte détecté, l'extension à installer) ; sinon le dernier choix du
   // trader (dépliée tant qu'il ne l'a pas repliée : « ça doit être visible dans Mes comptes »)
-  var ouv = R.det || !R.ext ? true : tscOuvert(true);
+  // Sur un téléphone ou une tablette (tactile, sans souris), l'extension ne s'installe pas : la plaque ne s'ouvre pas d'office pour elle.
+  var tactile = !!(window.matchMedia && matchMedia('(hover:none) and (pointer:coarse)').matches);
+  var ouv = R.det || (!R.ext && !tactile) ? true : tscOuvert(!tactile);
   // ne pas redessiner sous les doigts du trader (une liste ouverte, un champ)
   if (box.contains(document.activeElement) && /SELECT|INPUT/.test((document.activeElement || {}).tagName || '')) return;
   var html = '<button type="button" class="tsc-tete" aria-expanded="' + ouv + '" aria-controls="tsc-corps" onclick="tscBasculer()">'

@@ -55,3 +55,33 @@ html.v2 .home-hero>.home-net{flex:0 0 auto}
   html.v2 #acc-bar .acc-seg::-webkit-scrollbar{display:none}
   html.v2 #acc-bar .acc-seg>*{flex:0 0 auto}
 }
+
+/* ═══ Téléphones et tablettes (21 décembre 2026) ═══
+   Demande de l'utilisateur : « adapte la version mobile et tablette pour tous les téléphones et appareils…
+   TU NE TOUCHES PAS À LA VERSION WEB ». Tout ce qui suit ne vaut que sur un appareil tactile sans souris
+   ((hover:none) and (pointer:coarse)) ou sous 1 024 px de large : l'ordinateur ne change pas d'un pixel.
+   Audit : outils/tests/mobile-tout.sh (ecrans.mjs au doigt, de 360 × 780 à l'iPad Pro couché). */
+@media (hover:none) and (pointer:coarse){
+  /* iOS grossit le texte quand on tourne le téléphone ; on garde les tailles écrites. */
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  /* Plus de carré gris au toucher. */
+  html.v2 *{-webkit-tap-highlight-color:transparent}
+  /* Au bout d'une fenêtre ou d'une feuille qui défile, la page dessous ne part plus avec le doigt. */
+  html.v2 :is(.modal-overlay,.settings-overlay,.sj-ov,.cpa-ov,.cpx-ov,.jda-ov,#mt,.eq,#cpb,#tvn,#cm-live,#ec-story,.jdk) :is(*,::before){overscroll-behavior:contain}
+  html.v2 :is(.modal-overlay,.settings-overlay,.sj-ov,.cpa-ov,.cpx-ov,.jda-ov,#mt,.eq,#cpb,#tvn,#cm-live){overscroll-behavior:contain}
+  /* La bulle d'aide montrée à l'appui long (tactile.js) : au-dessus de tout, fenêtres comprises. */
+  html.v2 .cpf-tip.jd-tip-doigt{z-index:2147483000;max-width:min(280px,calc(100vw - 16px))}
+}
+@media (max-width:1024px),(hover:none) and (pointer:coarse){
+  /* Ma stratégie ouverte depuis la Communauté : la barre d'onglets de la Communauté passait par-dessus
+     et cachait « Régler en une minute ». */
+  html.eq-actif .cm-tabs{visibility:hidden}
+  /* La comparaison face à face : le nom de la firme d'une carte étroite finit par « … » au lieu d'être coupé net. */
+  html.v2 .cpx-cwov .cpx-cw-o-n small{display:block;text-overflow:ellipsis}
+  html.v2 .cpx-cwov .cpx-cw-o-n small .cpf-flag{display:inline-block;vertical-align:-1px;margin-right:4px}
+}
+/* Les fenêtres (Mon profil, Nouveau compte, Signaler un payout…) gardaient 32 px de marge de chaque côté au téléphone :
+   326 px utiles sur 390, et des onglets coupés (« Préférences »). Elles prennent la largeur de l'écran, à 8 px du bord. */
+@media (max-width:520px){
+  html.v2 :is(.modal-overlay,.settings-overlay).active{padding:max(8px,env(safe-area-inset-top,0px)) 8px max(8px,env(safe-area-inset-bottom,0px))!important}
+}

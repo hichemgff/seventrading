@@ -2,7 +2,7 @@ import {chromium} from 'playwright';
 import http from 'http'; import fs from 'fs'; import {execFileSync} from 'child_process'; import crypto from 'crypto';
 import {fileURLToPath} from 'url'; import path from 'path';
 export const S=path.dirname(fileURLToPath(import.meta.url))+'/';
-const INDEX=path.resolve(S,'../../index.html');
+const INDEX=process.env.JD_INDEX?path.resolve(process.env.JD_INDEX):path.resolve(S,'../../index.html');
 export const DECALAGE=(Number(process.env.JD_PORT)||0)+(Number(process.env.JD_PORT_DECALE)||0);
 fs.mkdirSync(S+'shots',{recursive:true}); fs.mkdirSync(S+'fcache',{recursive:true});
 export async function ouvrir(port,W,H,gl,extra){
@@ -16,7 +16,9 @@ export async function ouvrir(port,W,H,gl,extra){
     if(/^\/(3d|ocr|pass-art)\/[\w\/.-]+$/.test(u)&&!u.includes('..')){const f=path.join(RACINE,u);if(fs.existsSync(f)&&fs.statSync(f).isFile()){r.setHeader('content-type',TYPES[path.extname(f)]||'application/octet-stream');return r.end(fs.readFileSync(f))}r.statusCode=404;return r.end()}
     r.setHeader('content-type','text/html;charset=utf-8');r.end(fs.readFileSync(INDEX))}).listen(port);
   const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium',args:(gl?['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']:[]).concat(extra||[])});
-  const p=await b.newPage({viewport:{width:W,height:H},acceptDownloads:true,deviceScaleFactor:+process.env.JD_DPR||1});
+  // JD_MOBILE=1 : un appareil tactile (téléphone, tablette) — le doigt au lieu de la souris, comme un vrai appareil (pointer:coarse, hover:none).
+  const p=await b.newPage(Object.assign({viewport:{width:W,height:H},acceptDownloads:true,deviceScaleFactor:+process.env.JD_DPR||1},
+    process.env.JD_MOBILE==='1'?{isMobile:true,hasTouch:true}:{}));
   // JD_CLAIR=1 : le test tourne en mode clair (l'apparence est posée avant le chargement, comme un membre qui l'a choisie).
   if(process.env.JD_CLAIR==='1')await p.addInitScript(()=>{try{localStorage.setItem('jd-apparence','clair')}catch(e){}});
   // Le moment du certificat (un payout sorti, un challenge validé : outils/coffre/moment.js) couvre l'écran jusqu'au geste du

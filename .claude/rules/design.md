@@ -117,6 +117,20 @@ la photo du compte reste dans la barre jusqu'à 860 px (`barre.css`) ; la **vue 
 largeur de son conteneur** (`@container cpxl` : 1060 / 880 / 600 px), pas celle de l'écran ; sous 820 px, les choix
 de la barre du tableau de bord (Grouper, Afficher, Vue) défilent au doigt au lieu d'être coupés (test `cartes.mjs`).
 
+**Téléphones et tablettes (21 décembre 2026)**. Demande de l'utilisateur : « adapte la version mobile et tablette pour tous les
+téléphones et appareils… TU NE TOUCHES PAS À LA VERSION WEB ». **Règle : une retouche mobile ne vaut que sous `(hover:none) and
+(pointer:coarse)` (un appareil tactile sans souris) ou sous 1 024 px (520 px pour les fenêtres) ; l'ordinateur ne bouge pas d'un pixel**
+(vérifié : 13 écrans à 1 440 × 900, animations figées, identiques au pixel avant / après). Audit : `sh outils/tests/mobile-tout.sh`
+(`ecrans.mjs` au doigt, `JD_MOBILE=1` dans `base.mjs` = `isMobile` + `hasTouch`, aux tailles 360 × 780, 375 × 667, 390 × 844, 430 × 932,
+768 × 1024, 820 × 1180, 1024 × 1366, 1180 × 820, 1366 × 1024 ; `ecrans.mjs` parcourt aussi le menu ouvert, la palette et l'École).
+Retenu : la méta viewport `maximum-scale=1, interactive-widget=resizes-content` (iOS ne grossit plus la page au toucher d'un champ ; le
+clavier d'Android redimensionne la page) ; `text-size-adjust`, plus de carré gris au toucher, `overscroll-behavior: contain` dans les
+fenêtres et feuilles (la page dessous ne part plus avec le doigt) ; **les bulles `data-tip` à l'appui long** (`outils/responsive/tactile.js`,
+injecté en dernier : 0,45 s, au-dessus du doigt, s'efface 1,6 s après ; le clic qui suit n'agit pas ; `html.jd-tactile`) ; les fenêtres
+`.modal-overlay` / `.settings-overlay` à 8 px du bord sous 520 px (au lieu de 32) ; la barre d'onglets de la Communauté cachée sous Ma
+stratégie (`html.eq-actif`) ; le nom de firme de la comparaison en « … » ; la plaque Synchro Tradovate de Mes comptes **repliée par défaut
+au doigt** (l'extension ne s'installe pas sur un téléphone ; `comptes-sync.js`). Test : `tactile.mjs`.
+
 ### Les boutons d'or en verre liquide (`outils/boutons/or-verre.css`)
 
 Avec le style Apple (`outils/apple/apple.css`), cette matière devient la capsule « bordered » d'Apple teintée d'or :
