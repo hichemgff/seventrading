@@ -142,7 +142,7 @@ ok(/^\d+,\d+,\d+$/.test(R),'les trois nombres se lisent tels quels pendant qu’
 await p.evaluate(()=>{const b=document.querySelector('#soc-host .cm-pf-act [onclick^="spPartager"]');b.scrollIntoView({block:'center'});b.focus()});
 await p.click('#soc-host .cm-pf-act [onclick^="spPartager"]');await att(500);
 R=await p.evaluate(()=>{const b=document.getElementById('sph-pt-b');return {t:b?b.innerText.replace(/\s+/g,' '):'',carte:!!(b&&b.querySelector('.ps-tc')),dore:!!(b&&b.querySelector('.cm-btn.cm-dore'))}});
-ok(/minotortrading\.com\/app#communaute\/trader\/SniperNQ/.test(R.t)&&/Copier le lien/.test(R.t)&&R.dore,'Partager le profil : le lien minotortrading.com, « Copier le lien », « Partager »');
+ok(/minotortrading\.com\/app\/communaute\/trader\/SniperNQ/.test(R.t)&&/Copier le lien/.test(R.t)&&R.dore,'Partager le profil : le lien minotortrading.com, « Copier le lien », « Partager »');
 ok(R.carte&&!/\$\s?\d/.test(R.t),'Partager le profil : sa carte de trader, sans montant');
 await shot('partager');
 await controle('Partager le profil');

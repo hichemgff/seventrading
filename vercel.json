@@ -59,6 +59,13 @@
       }
     },
     {
+      "src": "/app/(.*)",
+      "dest": "/index.html",
+      "headers": {
+        "X-Robots-Tag": "noindex"
+      }
+    },
+    {
       "src": "/index\\.html",
       "headers": {
         "X-Robots-Tag": "noindex"

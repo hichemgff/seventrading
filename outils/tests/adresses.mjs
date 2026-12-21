@@ -39,9 +39,12 @@ const connecter=async(onb=true)=>{
   await p.evaluate(async()=>{await enterApp({uid:'moi',email:'trader@exemple.com',displayName:''})});
   await att(700);
 };
-const E=()=>p.evaluate(()=>({h:decodeURIComponent(location.hash),v:(document.querySelector('.view.active')||{}).id,t:document.title,n:history.state&&history.state.adr,
+// JD_CHEMIN=1 : la page est servie à /app, l'adresse est un chemin (/app/statistiques), écrite ici « #statistiques » pour
+// garder les mêmes vérifications ; un # resté dans la barre se lit « # en trop » et fait échouer la vérification.
+const CHEMIN=process.env.JD_CHEMIN==='1';
+const E=()=>p.evaluate(ch=>({h:ch?(location.hash?'# en trop '+location.hash:'#'+decodeURIComponent(location.pathname.replace(/^\/app\/?/,''))):decodeURIComponent(location.hash),v:(document.querySelector('.view.active')||{}).id,t:document.title,n:history.state&&history.state.adr,
   L:history.length,mt:typeof MT!=='undefined'&&!!MT.ouvert,eq:typeof EQ!=='undefined'&&!!EQ.ouvert,
-  pf:document.getElementById('settings-overlay').classList.contains('active'),ph:phaseVue(),ca:currentAccount,lv:vueLive,dm:vueDemo}));
+  pf:document.getElementById('settings-overlay').classList.contains('active'),ph:phaseVue(),ca:currentAccount,lv:vueLive,dm:vueDemo}),CHEMIN);
 const menu=async sel=>{await p.evaluate(s=>document.querySelector('.sidebar .nav-item'+s).click(),sel);await att(450)};
 const ev=async(js,ms,arg)=>{await p.evaluate(js,arg);await att(ms||400)};
 const retour=async()=>{await p.evaluate(()=>history.back());await att(500)};
@@ -52,7 +55,7 @@ const SEO='Minotor Trading — Le cockpit des traders de prop firms';
 // 1. Avant la connexion : l'adresse d'un lien attend, rien ne bouge (Google voit la page telle quelle).
 await taper('#statistiques');
 let e=await E();
-ok(e.h==='#statistiques'&&e.t===SEO,'avant la connexion : l\'adresse attend, le titre reste celui de Google ('+e.h+' · '+e.t+')');
+ok((e.h==='#statistiques'||e.h==='# en trop #statistiques')&&e.t===SEO,'avant la connexion : l\'adresse attend, le titre reste celui de Google ('+e.h+' · '+e.t+')');
 
 // 2. La connexion ouvre la section du lien.
 await connecter();

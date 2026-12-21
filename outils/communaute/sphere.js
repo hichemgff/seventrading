@@ -342,10 +342,10 @@ function sphPfNombres(){
 
 /* ═══ PARTAGER LE PROFIL ═══
    La feuille : sa carte de trader du Pass (psCarteDe, si le Pass la donne), le lien du profil sur minotortrading.com
-   (https://www.minotortrading.com/app#communaute/trader/<pseudo> : il s'ouvre après la connexion) et « Copier le lien »,
+   (https://www.minotortrading.com/app/communaute/trader/<pseudo> : il s'ouvre après la connexion) et « Copier le lien »,
    « Partager » (la feuille du système, sinon le lien copié), « Enregistrer la carte » (une image, psCarteTelecharger). */
-function sphLien(uid){var n=sphNom(uid);return 'https://www.minotortrading.com/app#communaute/trader/'+encodeURIComponent(n)}
-function sphLienCourt(uid){return 'minotortrading.com/app#communaute/trader/'+sphNom(uid)}
+function sphLien(uid){var n=sphNom(uid);return 'https://www.minotortrading.com/app/communaute/trader/'+encodeURIComponent(n)}
+function sphLienCourt(uid){return 'minotortrading.com/app/communaute/trader/'+sphNom(uid)}
 var sphPartager0=typeof spPartager==='function'?spPartager:null;
 spPartager=function(uid){
   uid=uid||sphMoi();

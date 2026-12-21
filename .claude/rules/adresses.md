@@ -12,10 +12,17 @@ ne pouvait ni partager ni garder en favori une section. Injecté par `python3 -I
 
 ## Ce que fait le module
 
-- **Une adresse par écran, après le `#`** (`https://www.minotortrading.com/#statistiques`). Le `#` plutôt qu'un chemin : les
-  sections sont privées (inscription ou abonnement à venir), Google ne doit pas les prendre pour des pages, et rien n'est à
-  régler chez Vercel. Les pages publiques à venir (la page de vente, le comparateur, les guides) auront leurs vrais chemins :
-  voir la note `referencement`.
+- **De vraies adresses** (21 décembre 2026, demande : « fais moi un vrai site map comme les SAAS professionnelle », choix
+  « Vraies adresses par page ») : sous `/app`, chaque écran a son chemin (`https://www.minotortrading.com/app/statistiques`,
+  `/app/compte/apex-50k`). Vercel sert `index.html` à `/app/(.*)`, en `X-Robots-Tag: noindex`, et `robots.txt` ferme `/app`.
+  - `adrLire` lit le chemin après `ADR_BASE` (`/app`) ; `adrEnc` écrit `/app/<adresse>`.
+  - **Un ancien lien en `#`** (`/app#statistiques`, ou un `#` tapé) s'ouvre puis prend son chemin, sur la même entrée
+    (`adrDieseEnTrop` dans `adrSuivre`) ; le `#` l'emporte sur le chemin tant qu'il est dans la barre.
+  - Hors de `/app` (la page ouverte ailleurs, les tests sans `JD_CHEMIN=1`), l'adresse reste après le `#`, comme avant.
+  - Les liens partagés écrivent le chemin : `sphLien` (`/app/communaute/trader/<pseudo>`), le lien d'une école
+    (`/app/ecole/rejoindre/<code>`). Les fichiers chargés par la page s'écrivent en absolu (`/3d/ville/`, `/3d/persos/`,
+    `/ocr/`, `/pass-art/`) : en relatif, ils partiraient de `/app/compte/…`.
+  - Dans le tableau ci-dessous, `#statistiques` se lit `/app/statistiques`.
 - **Le retour revient à l'écran d'avant**, l'avance y retourne, une adresse tapée à la main s'ouvre.
 - **Un lien ou un rechargement rouvre la section, après la connexion** :
   - avant la connexion, rien ne bouge (l'adresse attend, le titre reste celui de Google) ;
@@ -92,7 +99,8 @@ ne pouvait ni partager ni garder en favori une section. Injecté par `python3 -I
   - les onglets de l'admin et la vue en 3D de l'Empire ;
   - dans Mode Trading et Ma stratégie, leurs écrans intérieurs (le chemin, la fiche d'un voyant).
 
-Test : `adresses.mjs` (1440 900, 390 844), avec un Firestore simulé, connexion par le vrai `enterApp` :
+Test : `adresses.mjs` (1440 900, 390 844 ; `JD_CHEMIN=1` sert la page à `/app` et vérifie les chemins, un `#` resté dans la
+barre échoue), avec un Firestore simulé, connexion par le vrai `enterApp` :
 - l'adresse qui attend la connexion, puis la section ouverte et son titre ;
 - le menu, le retour et l'avance sur toute la tournée ;
 - les quatre phases ;

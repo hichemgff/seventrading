@@ -1165,7 +1165,7 @@ function ecCherche(v){EC.q=v;var l=document.getElementById('ec-liste-el');if(l)l
 function ecFiltre(f){EC.filtre=f;ecRendre()}
 function ecPromo(p){EC.promo=p;ecRendre()}
 function ecInviter(){
-  var e=EC.D.ecole,lien='https://www.minotortrading.com/app#ecole/rejoindre/'+encodeURIComponent(e.code);
+  var e=EC.D.ecole,lien='https://www.minotortrading.com/app/ecole/rejoindre/'+encodeURIComponent(e.code);
   jdAlerte({titre:'Inviter tes élèves',texte:'Donne-leur ce code : ils l’entrent dans Minotor → École → Je suis élève. Tu reçois leur demande et tu choisis qui entre.\n\nCode : '+e.code+'\nLien direct : '+lien});
 }
 function ecCodeCopier(){try{navigator.clipboard.writeText(EC.D.ecole.code)}catch(_){}jdAlerte({type:'ok',titre:'Code copié',texte:EC.D.ecole.code})}
