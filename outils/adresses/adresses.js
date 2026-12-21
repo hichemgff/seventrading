@@ -123,8 +123,20 @@ function adrCalcul(){
   if(adrMT())return 'mode-trading';
   return adrVue();
 }
-function adrLire(){var h=String(location.hash||'').replace(/^#\/?/,'');try{return decodeURIComponent(h)}catch(_){return h}}
-function adrEnc(h){return '#'+String(h).split('/').map(encodeURIComponent).join('/')}
+// De vraies adresses (21 décembre 2026, « un vrai site map comme les SaaS professionnels ») : sous /app, chaque écran a son
+// chemin (/app/statistiques, /app/compte/apex-50k) ; un ancien lien en # (/app#statistiques) s'ouvre puis prend son chemin.
+// Ailleurs (la page ouverte hors de /app), l'adresse reste après le #.
+var ADR_BASE='/app';
+function adrChemin(){return location.pathname===ADR_BASE||location.pathname.indexOf(ADR_BASE+'/')===0}
+function adrDiese(){return String(location.hash||'').replace(/^#\/?/,'')}
+function adrLire(){
+  var h=adrDiese();
+  if(adrChemin()&&!h)h=location.pathname.slice(ADR_BASE.length).replace(/^\/+|\/+$/g,'');
+  try{return decodeURIComponent(h)}catch(_){return h}
+}
+function adrEnc(h){var e=String(h).split('/').map(encodeURIComponent).join('/');return adrChemin()?ADR_BASE+'/'+e:'#'+e}
+// Sous /app, un # qui reste dans la barre (un ancien lien) est à remplacer par le chemin.
+function adrDieseEnTrop(){return adrChemin()&&!!adrDiese()}
 function adrTitre(h){
   if(adrMT())return;  // le Mode Trading tient son propre titre (le compte à rebours d'une annonce)
   var s=h.split('/'),t=ADR_TITRES[h]||ADR_TITRES[s.slice(0,3).join('/')]||ADR_TITRES[s.slice(0,2).join('/')]||ADR_TITRES[s[0]];
@@ -150,7 +162,8 @@ function adrSuivre(){
   var h=adrCalcul(),ret=ADR.retour,rem=ADR.remplacer||ADR.gele;ADR.retour='';ADR.remplacer=false;ADR.gele=false;
   if(h==null)return;
   adrTitre(h);
-  if(adrLire()===h){ADR.pile[ADR.n]=h;return}
+  if(adrLire()===h){if(adrDieseEnTrop())history.replaceState({adr:ADR.n},'',adrEnc(h));ADR.pile[ADR.n]=h;return}
+  if(adrDieseEnTrop())rem=true;
   if(ret&&!rem&&ADR.n>0&&ADR.pile[ADR.n-1]===h){
     // Revenir à l'écran d'avant : on recule dans l'historique (le retour suivant ne rouvre pas ce qu'on vient de fermer).
     ADR.recule=true;clearTimeout(ADR.tr);ADR.tr=setTimeout(function(){ADR.recule=false;adrPlanifier()},900);

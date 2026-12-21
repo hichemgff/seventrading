@@ -18,8 +18,7 @@ paths:
   - Les pages publiques à venir : **la page de vente**, **le comparateur** et **les guides des prop firms** (la page de
     chaque firme du comparateur ; confirmé par l'utilisateur le 26 octobre 2026 : « oui, elles seront publiques aussi »).
 - **La page de vente est l'adresse principale depuis le 1er novembre 2026** (demande de l'utilisateur) : `/` sert `vente/index.html`,
-  sans `noindex` ; l'appli est à `/app`, en `noindex` (en-tête) ; détail dans la note `vente`. Restent à décider : `robots.txt`,
-  `sitemap.xml`, le JSON-LD, la Search Console, des adresses plus courtes pour les pages produit.
+  sans `noindex` ; l'appli est à `/app`, en `noindex` (en-tête) ; détail dans la note `vente`. Restent à décider : le JSON-LD, la Search Console, des adresses plus courtes pour les pages produit.
 - **La page de vente** (la page d'accueil publique) : « on est déjà en train de travailler dessus, mais on n'a pas fini toutes
   les fonctionnalités : j'attends qu'on finisse tout pour se mettre à fond sur la page de vente ». Ne pas la lancer de
   soi-même.
@@ -99,3 +98,11 @@ l'utilisateur : « n'oublie pas que la vraie porte d'entrée de Google sera la p
   comparateur et des guides en auront besoin.
 - Puis ce qui attend la décision de l'utilisateur sur l'existant : `robots.txt`, `sitemap.xml`, un favicon en fichier, le JSON-LD,
   la Search Console.
+
+## `robots.txt` et `sitemap.xml` (21 décembre 2026, décidés par l'utilisateur)
+
+Demande : « fais moi un vrai site map comme les SAAS professionnelle ». À la racine, servis par Vercel :
+- `robots.txt` : tout est permis sauf `/app` (l'appli, privée), `/api/`, `/index.html`, `/before30/` ; il nomme le sitemap.
+- `sitemap.xml` : la page de vente (`/`) et ses pages produit, le comparateur, les tarifs (les `canonical` de `vente/*/index.html`).
+  Une page publique nouvelle (les guides publics à venir) s'y ajoute.
+- L'appli a de vrais chemins (`/app/statistiques`…), privés : note `adresses`.

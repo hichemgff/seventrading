@@ -1,0 +1,12 @@
+# Minotor Trading — ce que les moteurs de recherche peuvent explorer
+# Public : la page de vente, ses pages produit, le comparateur et les tarifs.
+# Privé : l'appli (/app), les fonctions et les fichiers internes.
+User-agent: *
+Allow: /
+Disallow: /app
+Disallow: /app/
+Disallow: /api/
+Disallow: /index.html
+Disallow: /before30/
+
+Sitemap: https://www.minotortrading.com/sitemap.xml

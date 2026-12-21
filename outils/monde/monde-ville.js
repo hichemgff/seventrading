@@ -17,7 +17,7 @@
    Les matières lisent leurs textures dans le repère de la pièce (les joints suivent les murs, les rangs de tuiles
    suivent l'égout du toit) : peu de programmes de shader pour toute la cité.
    ══════════════════════════════════════════════════════════════════════ */
-var MDV=null, MDV_URL='3d/ville/', MDV_MATS=null;
+var MDV=null, MDV_URL='/3d/ville/', MDV_MATS=null;
 // La distance jusqu'à laquelle un édifice a tous ses détails.
 var MDV_PRES=52;
 // Les uniformes partagés par toutes les matières : la nuit (0 → 1), la part des fenêtres allumées, le temps, la pluie.

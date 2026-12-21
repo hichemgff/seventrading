@@ -50,7 +50,7 @@ export async function ouvrir(port,W,H,gl,extra){
   // entière (14 Mo) à chaque logo. Un test qui les veut pose sa propre route, qui passe devant.
   await p.route(/\/api\/marche\?(?:.*&)?q=(?:logo|carte)(?:&|$)/,r=>{const q=new URL(r.request().url()).searchParams.get('q');
     r.fulfill(q==='logo'?{status:404,contentType:'application/json',body:'{"erreur":"Logo introuvable"}'}:{status:502,contentType:'application/json',body:'{"erreur":"Source indisponible"}'})});
-  await p.goto('http://localhost:'+port+'/'); await p.waitForTimeout(900);
+  await p.goto('http://localhost:'+port+(process.env.JD_CHEMIN==='1'?'/app':'/')); await p.waitForTimeout(900);
   // Comme un visiteur : on attend que le préchargeur ait joué et cédé la place (écran d'accès ou app).
   await p.waitForFunction(()=>{const o=document.getElementById('boot-overlay');return !o||o.classList.contains('hidden')},null,{timeout:16000}).catch(()=>{});
   return {b,p,errs,fin:async()=>{await b.close();srv.close()}};

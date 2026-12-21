@@ -91,7 +91,7 @@ function mdSkinLire(code){var m=/^([a-z0-9]+)(?:\.([hf])([0-3])?)?$/.exec(String
 
 /* ══ Les vrais personnages ══ */
 var MD_PERSOS={pret:{},charge:{},anims:null,tx:{},txP:{},mats:{},env:null,echec:{}};
-var MD_PERSOS_URL='3d/persos/';
+var MD_PERSOS_URL='/3d/persos/';
 // Les allures des animations (mesurées pied posé au sol) : la vitesse de lecture suit la vitesse réelle, les pieds ne glissent pas.
 var MD_ALLURE={marche:1.03,course:6.1,sprint:9.5};
 var MD_CLIPS={repos:'Idle_Loop',marche:'Walk_Loop',course:'Jog_Fwd_Loop',sprint:'Sprint_Loop',envol:'Jump_Start',air:'Jump_Loop',reception:'Jump_Land',
