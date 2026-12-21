@@ -75,6 +75,34 @@ faire Discord pour la communauté, ce que fait Coursera pour l'import des vidéo
   séparateurs de jour, les non-lus (localStorage `ec-lu-<eid>`). La liste des membres : l'équipe, puis par promo, grisés s'ils sont
   inactifs.
 
+## La deuxième couche : `ecole-plus.js` / `ecole-plus.css` (même jour)
+Après la deuxième version, l'utilisateur : « on peut encore largement mieux faire, trop simple, pas d'effet wow, va beaucoup plus
+loin ». Un module à part, injecté juste après `ecole.js` / `ecole.css` (`injecte.py`) ; il se branche par `ecPlusApres(v)` (appelé
+par `ecApres`) et en enveloppant `ecApercuHTML`, `ecMonEcoleHTML`, `ecCatalogueHTML` (affectations, pas des redéclarations : une
+déclaration remplacerait l'original avant qu'on le garde). Ses minuteries (`ECP.t`) s'arrêtent à chaque rendu (`ecSimStop`).
+- **L'amphi** (`#ecole/amphi`, rubrique « L'amphi » avec la pastille « En direct ») : s'ouvre pendant un live (`ecLiveEtat` =
+  direct ; « Rejoindre le direct » et le bandeau y mènent), sinon la salle d'attente et son compte à rebours (« Ouvrir l'amphi
+  maintenant » pour le formateur). L'écran : dans la démo un graphique MNQ 1 min dessiné en canvas qui se forme sous les yeux
+  (`ecGraphe`, « graphique Minotor », Ouverture et Plus haut du matin en pointillés) ; une vraie école, le lien du live intégré par
+  `vdoHTML` (YouTube, Vimeo, Twitch) ou un bouton « Ouvrir le direct ». La bulle de caméra du formateur (anneaux, ondes), les
+  spectateurs, la durée, les réactions qui montent sur l'écran (`ecFlot`, rien sous le mouvement réduit), le sondage en direct
+  (barres qui bougent, un vote par élève), les mains levées (« Donner la parole ») et le chat du direct. Une vraie école : tout passe
+  par les messages du salon `amphi` marqués `live` (`texte`, `vote`+`sid`, `sondage`, `main`, `parole`, `flot`) — les règles des salons
+  suffisent ; la démo simule le chat, les votes et les spectateurs.
+- **Mon parcours** (`#ecole/parcours`, élève) : le niveau (`ecXP` : leçon 10, quiz réussi 20 ou 30 sans faute, devoir validé 40,
+  rendu 10, certificat 100 ; `EC_NIVEAUX` Apprenti → Mentor), la série de jours à apprendre et la semaine en pastilles orange, huit
+  badges, **la carte** : un chemin par cours qui serpente (SVG, `viewBox` 600 de large), une étape par leçon (blanche = faite, or =
+  la prochaine avec « Reprendre ici », grise = à venir, orange = devoir en correction), le certificat au bout (matière certificat
+  quand il est obtenu), la promo classée par points (jamais d'argent). L'accueil de l'élève s'appelle « Accueil ».
+- **En ce moment** (haut du tableau de bord et de l'accueil de l'élève) : qui est là et ce qu'il fait (`ecPresents` ; la pastille
+  blanche de présence), le fil de l'école (`ecEvenements` ; la démo en ajoute un toutes les 5 s), et la carte « Ta semaine en
+  story » (formateur) ou le niveau (élève). Le bandeau montre aussi les présents et le direct.
+- **Le bilan de la promo** (`ecStory`) : une story plein écran (barres en haut, 4,8 s par image, flèches et Échap) — leçons de la
+  semaine, élèves en séance, certificats (en vert), l'élève de la semaine, ce qui coince — puis « Publier dans #annonces ».
+- **À la une** (haut du catalogue) : le cours le plus suivi (formateur) ou celui en cours (élève), en grand.
+- **La couleur de l'école** (Réglages, `ecole.couleur`, huit teintes `EC_COULEURS`, ni vert ni rouge) : le bandeau, l'amphi, le
+  parcours et la story la prennent (`--ec-k`) ; l'action reste en or.
+
 ## Une vraie école (Firestore, **règles pas encore publiées**)
 - `ecoles/{eid}` {nom, slogan, code, proprio, staffIds, staff[{uid, pseudo, titre}], promos, partageMin, salons, equipe, lives, cree,
   ferme?} ; `ecoleCodes/{code}` {eid} ; `membres/{uid}` {pseudo, role, statut attente|accepte|refuse, code, promo, partage{pnl}, vus,
@@ -94,5 +122,5 @@ faire Discord pour la communauté, ce que fait Coursera pour l'import des vidéo
 fichier = une affiche), 7 salons avec leurs messages, 4 lives ; Inès Benali est l'élève (un certificat, sa prochaine leçon « Reconnaître
 le tilt »). Rien n'est écrit dans Firestore ni dans `users/{uid}`.
 
-Test : `ecole.mjs` (1440 900 et 390 844 : ~100 contrôles — le menu, la porte, le repli d'une école refusée, la démo de bout en bout
+Test : `ecole.mjs` (1440 900 et 390 844 : ~125 contrôles — le menu, la porte, le repli d’une école refusée, la démo de bout en bout, l’amphi, la story, le parcours
 côté formateur et côté élève, le tiroir au téléphone, rien ne déborde, rien de natif, aucune bulle `title`, aucun montant sans accord).

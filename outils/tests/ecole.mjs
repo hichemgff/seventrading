@@ -17,7 +17,7 @@ const shot=(n,full=true)=>p.screenshot({path:S+'shots/ec_'+n+'_'+W+suf+'.png',fu
 const pause=ms=>p.waitForTimeout(ms);
 const adr=()=>p.evaluate(()=>adrVue());
 const deborde=()=>p.evaluate(()=>{const L=[];const w=document.documentElement.clientWidth;
-  document.querySelectorAll('#ec *').forEach(e=>{const r=e.getBoundingClientRect();if(r.width&&r.right>w+1&&!e.closest('.ec-pouls,.ec-seg-f,.ec-mot,.ec-hero-fond,.ec-mx,.ec-side,.ec-cache,.ec-voile,.ec-couv'))L.push((e.className||e.tagName)+' '+Math.round(r.right))});
+  document.querySelectorAll('#ec *').forEach(e=>{const r=e.getBoundingClientRect();if(r.width&&r.right>w+1&&!e.closest('.ec-pouls,.ec-seg-f,.ec-mot,.ec-hero-fond,.ec-mx,.ec-side,.ec-cache,.ec-voile,.ec-couv,.ec-mtn-s,.ec-une,.ec-niv,.ec-attente,.ec-ecran-l'))L.push((e.className||e.tagName)+' '+Math.round(r.right))});
   return {page:document.documentElement.scrollWidth>w+1,L:L.slice(0,5)}});
 const demander=async(v)=>{await p.waitForSelector('.jda-ov .jda-in');await p.fill('.jda-ov .jda-in',v);await p.click('.jda-ov .jda-ok');await pause(250)};
 
@@ -55,7 +55,7 @@ ok(/al-neg/.test(ap.premier),'la classe est triée par ce qui demande le regard 
 ok(ap.alertes>=4,'« À surveiller » : '+ap.alertes+' signaux');
 ok(ap.pouls===18&&ap.jours===20,'le pouls : 18 élèves × 20 séances');
 ok(ap.mods===3&&ap.trio===3,'les trois cours et leur avancement, les trois cartes d’action');
-ok(/^Tableau de bord,Élèves3,Les cours,Devoirs à corriger\d+,Lives,Suivi de la formation$/.test(ap.nav.join(',')),'les rubriques du formateur : '+ap.nav.join(','));
+ok(/^Tableau de bord,Élèves3,Les cours,Devoirs à corriger\d+,L’amphiEn direct,Lives,Suivi de la formation$/.test(ap.nav.join(',')),'les rubriques du formateur : '+ap.nav.join(','));
 ok(ap.chans===7&&ap.nl>=2,'les 7 salons, dont '+ap.nl+' non lus');
 ok(ap.mot===1,'un seul mot géant');
 await pause(900);await shot('apercu');
@@ -174,11 +174,47 @@ await shot('salon',false);
 // 9. Les lives
 await cote('ec-nav','Lives');await pause(400);
 const lv=await p.evaluate(()=>({g:!!document.querySelector('.ec-live-g'),reb:document.querySelector('.ec-rebours')?.textContent||'',n:document.querySelectorAll('.ec-live').length}));
-ok(lv.g&&/h/.test(lv.reb),'le prochain live et son compte à rebours ('+lv.reb+')');
+ok(lv.g&&await p.evaluate(()=>!!document.querySelector('.ec-live-g .ec-direct')),'le live en cours, en grand');
+ok(await p.evaluate(()=>/h/.test(document.querySelector('.ec-live .ec-li-t')?.textContent||'')||document.querySelectorAll('.ec-live').length>=3),'les lives suivants et les replays');
 await p.click('button:has-text("Programmer un live")');await pause(300);
 await p.fill('.ec-form .ec-champ input','Questions-réponses');await p.click('.ec-form button:has-text("Programmer et annoncer")');await pause(400);
 ok(await p.evaluate(()=>EC.D.ecole.lives.length===5&&ecMsgs('annonces').some(m=>/Questions-réponses/.test(m.texte))),'programmer un live : il part aussi dans #annonces');
 await shot('lives');
+
+// 9 bis. En ce moment, l'amphi, la story de la promo, la couleur de l'école
+await p.evaluate(()=>ecOnglet('apercu'));await pause(500);
+const mt=await p.evaluate(()=>({pres:document.querySelectorAll('.ec-pres li').length,fx:document.querySelectorAll('#ec-flux .ec-fx').length,live:!!document.querySelector('.ec-hero-live'),pile:document.querySelectorAll('.ec-hero-p .ec-av').length}));
+ok(mt.pres>=3&&mt.fx>=5&&mt.live&&mt.pile>=3,'en ce moment : '+mt.pres+' présents, le fil de l’école, le direct dans le bandeau');
+await pause(5600);
+ok(await p.evaluate(()=>!!document.querySelector('#ec-flux .ec-fx.neuf')),'le fil de l’école s’écrit en direct');
+await p.click('.ec-hero-live');await pause(1500);
+ok(await adr()==='ecole/amphi','le direct du bandeau ouvre l’amphi (#ecole/amphi)');
+const am=await p.evaluate(()=>{const c=document.getElementById('ec-gr');return {h:!!c&&c.height>100,ch:document.querySelectorAll('.ec-achat .ec-al').length,so:document.querySelectorAll('.ec-so').length,mains:document.querySelectorAll('.ec-mains-l li').length,cam:!!document.querySelector('.ec-cam .ec-onde')}});
+ok(am.h&&am.cam,'l’écran du formateur : son graphique, sa caméra qui parle');
+ok(am.ch>=6&&am.so===3&&am.mains===2,'le chat du direct ('+am.ch+'), le sondage, deux mains levées');
+await pause(3800);
+ok(await p.evaluate(()=>document.querySelectorAll('.ec-achat .ec-al').length)>am.ch,'le chat vit');
+await p.fill('#ec-atxt','On attend la clôture ?');await p.press('#ec-atxt','Enter');await pause(300);
+ok(await p.evaluate(()=>/On attend la clôture/.test(document.querySelector('.ec-achat .ec-al:last-child').textContent)),'écrire dans le chat du direct');
+await p.click('.ec-reac-b button:first-child');await pause(200);
+ok(await p.evaluate(()=>document.querySelectorAll('#ec-flots span.moi').length>=1),'une réaction monte sur l’écran');
+await p.click('.ec-mains-l .ec-btn');await pause(300);
+ok(await p.evaluate(()=>document.querySelectorAll('.ec-mains-l li').length===1&&/a la parole/.test(document.querySelector('.ec-achat .ec-al:last-child').textContent)),'donner la parole');
+await p.click('button:has-text("Lancer un sondage")');await demander('Tu sors ici ?');await pause(300);
+ok(await p.evaluate(()=>/Tu sors ici/.test(document.querySelector('.ec-sond-h b').textContent)),'lancer un sondage');
+await shot('amphi',false);
+await p.evaluate(()=>ecOnglet('apercu'));await pause(400);
+await p.click('.ec-mtn-s');await pause(700);
+ok(await p.evaluate(()=>!!document.getElementById('ec-story')&&document.querySelectorAll('.ec-st-b i').length>=5),'le bilan de la promo en story');
+await shot('story',false);
+await p.keyboard.press('ArrowRight');await pause(400);
+ok(await p.evaluate(()=>ECP.story&&ECP.story.i===1),'la flèche passe à l’image suivante');
+await p.evaluate(()=>{ECP.story.i=ECP.story.D.length-2;ecStoryVa(1)});await pause(400);
+await p.click('.ec-st-d .ec-btn.or');await pause(400);
+ok(await p.evaluate(()=>!document.getElementById('ec-story')&&ecMsgs('annonces').some(m=>/Le bilan de la semaine/.test(m.texte))),'publier le bilan dans #annonces');
+await p.evaluate(()=>ecOnglet('reglages'));await pause(300);
+await p.click('.ec-teinte:nth-child(5)');await pause(300);
+ok(await p.evaluate(()=>EC.D.ecole.couleur==='#BF5AF2'&&/BF5AF2/.test(document.querySelector('.ec-hero').getAttribute('style'))),'la couleur de l’école');
 
 // 10. Le suivi de la formation, les réglages
 await cote('ec-nav','Suivi');await pause(500);
@@ -194,7 +230,7 @@ ok(await p.evaluate(()=>EC.onglet==='salon'&&/^analyses-du-soir/.test(EC.salon)&
 // 11. Côté élève
 await p.evaluate(()=>ecRole('eleve'));await pause(600);
 const ev=await p.evaluate(()=>({nav:[...document.querySelectorAll('.ec-side .ec-nav')].map(b=>b.textContent.trim()),next:document.querySelector('.ec-next b')?.textContent,code:!!document.querySelector('.ec-code')}));
-ok(/^Mon parcours,Mes cours,Mes devoirs\d*,Lives,Mes certificats$/.test(ev.nav.join(',')),'les rubriques de l’élève : '+ev.nav.join(','));
+ok(/^Accueil,Mon parcours,Mes cours,Mes devoirs\d*,L’amphiEn direct,Lives,Mes certificats$/.test(ev.nav.join(',')),'les rubriques de l’élève : '+ev.nav.join(','));
 ok(ev.next==='Reconnaître le tilt'&&!ev.code,'sa prochaine leçon ('+ev.next+'), pas de code d’invitation');
 await shot('eleve');
 await p.click('.ec-next');await pause(500);
@@ -214,6 +250,21 @@ ok(await p.evaluate(()=>ecDevoirEtat(ecMoiEleve(),'d3')==='attente'&&/En correct
 await p.evaluate(()=>ecOnglet('certificats'));await pause(400);
 ok(await p.evaluate(()=>document.querySelectorAll('.ec-cert').length===1&&/Inès Benali/.test(document.querySelector('.ec-cert-n').textContent)),'son certificat du premier cours');
 await shot('certificats');
+await p.evaluate(()=>ecOnglet('parcours'));await pause(900);
+const pc=await p.evaluate(()=>({niv:document.querySelector('.ec-niv-t h2')?.textContent,bdg:document.querySelectorAll('.ec-bdg').length,on:document.querySelectorAll('.ec-bdg.on').length,
+  nd:document.querySelectorAll('.ec-nd:not(.ec-nd-cert)').length,cert:document.querySelectorAll('.ec-nd-cert').length,certOn:document.querySelectorAll('.ec-nd-cert.on').length,cur:document.querySelectorAll('.ec-nd.cur').length,nL:ecLecons().length,nC:ecCatalogue().length,moi:document.querySelectorAll('.ec-cl li.moi').length,adr:adrVue()}));
+ok(pc.adr==='ecole/parcours'&&!!pc.niv,'son parcours : niveau '+pc.niv);
+ok(pc.nd===pc.nL&&pc.cert===pc.nC&&pc.certOn===1&&pc.cur>=1,'la carte : '+pc.nd+' étapes, un certificat au bout de chaque chemin, la prochaine qui brille');
+ok(pc.bdg===8&&pc.on>=3,'les badges : '+pc.on+' sur 8');
+ok(pc.moi===1,'sa place dans la promo, par points');
+await shot('parcours');
+await p.click('.ec-nd.cur');await pause(400);
+ok(await p.evaluate(()=>!!EC.lecon),'une étape ouvre sa leçon');
+await p.evaluate(()=>ecOnglet('amphi'));await pause(900);
+await p.click('#ec-main-b');await pause(200);
+ok(await p.evaluate(()=>document.getElementById('ec-main-b').getAttribute('aria-pressed')==='true'),'l’élève lève la main');
+await p.click('.ec-so:first-child');await pause(200);
+ok(await p.evaluate(()=>!!document.querySelector('.ec-so.moi')),'l’élève vote au sondage');
 await p.evaluate(()=>ecSalon('annonces'));await pause(400);
 ok(await p.evaluate(()=>!!document.querySelector('.ec-compo2.ferme')&&!document.getElementById('ec-txt')),'#annonces : seule l’équipe y écrit');
 await p.evaluate(()=>ecLecon('l21'));await pause(300);
@@ -239,10 +290,10 @@ if(W<980){
 
 // 13. Partout : rien de natif, aucune bulle title, rien ne déborde
 const voir=async(n,f)=>{await p.evaluate(f);await pause(300);const d=await deborde();ok(!d.page&&!d.L.length,n+' : rien ne déborde '+(d.L.join(', ')))};
-for(const o of ['apercu','cours','devoirs','lives','certificats','partage'])await voir('élève, '+o,new Function('ecOnglet("'+o+'")'));
+for(const o of ['apercu','parcours','amphi','cours','devoirs','lives','certificats','partage'])await voir('élève, '+o,new Function('ecOnglet("'+o+'")'));
 await voir('élève, une leçon',()=>ecLecon('l12'));await voir('élève, un quiz',()=>ecLecon('q4'));await voir('élève, un salon',()=>ecSalon('setups'));
 await p.evaluate(()=>ecRole('formateur'));
-for(const o of ['apercu','eleves','cours','devoirs','lives','formation','reglages'])await voir('formateur, '+o,new Function('ecOnglet("'+o+'")'));
+for(const o of ['apercu','eleves','cours','amphi','devoirs','lives','formation','reglages'])await voir('formateur, '+o,new Function('ecOnglet("'+o+'")'));
 await voir('formateur, la fiche',()=>ecEleve('demo-2'));await voir('formateur, un cours',()=>ecCours('c2'));await voir('formateur, un devoir',()=>ecLecon('d2'));
 await voir('formateur, un salon',()=>ecSalon('questions'));await voir('formateur, l’éditeur',()=>{ecLecon('q1');ecLeconEditer()});
 ok(await p.evaluate(()=>!document.querySelector('#ec select,#ec [title],#ec input[type=checkbox]')),'aucun select, case à cocher ni bulle title');

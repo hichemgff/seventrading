@@ -13,7 +13,7 @@
    - Jamais un montant de P&L sans l'accord de l'élève (partage.pnl). */
 var EC={src:null,role:'formateur',onglet:'apercu',eleve:null,cours:null,lecon:null,salon:null,filtre:'tous',q:'',promo:'',D:null,err:'',charge:false,
   menu:false,edit:false,rep:null,pins:false,membres:true,quiz:{},dev:'attente',img:null,ecoute:null,blobs:{},live:null};
-var EC_ADR={apercu:'',eleves:'eleves',cours:'cours',devoirs:'devoirs',lives:'lives',formation:'formation',certificats:'certificats',reglages:'reglages',partage:'partage'};
+var EC_ADR={apercu:'',eleves:'eleves',cours:'cours',devoirs:'devoirs',lives:'lives',formation:'formation',certificats:'certificats',reglages:'reglages',partage:'partage',amphi:'amphi',parcours:'parcours'};
 var EC_REAC=['👍','🔥','🎯','💯','👀','🙏'];
 var EC_SEUIL_QUIZ=.7;
 
@@ -214,7 +214,7 @@ function ecLivesDemo(now){
   var a=function(jour,h,mi){var d=new Date(now);d.setHours(h,mi,0,0);var n=(jour-d.getDay()+7)%7;if(n===0&&d.getTime()<now)n=7;d.setDate(d.getDate()+n);return d.getTime()};
   return [
     {id:'v1',t:'Débrief de la semaine du NFP',quand:a(4,18,30),duree:60,lien:'',hote:'Karim Belkacem',desc:'On reprend vos séances de la semaine. Postez vos captures dans #setups avant mercredi soir.'},
-    {id:'v2',t:'Séance en direct : l’ouverture du Nasdaq',quand:a(1,15,20),duree:75,lien:'',hote:'Karim Belkacem',desc:'Le plan du matin, puis l’ouverture en direct, commentée trade par trade.'},
+    {id:'v2',t:'Séance en direct : l’ouverture du Nasdaq',quand:now-14*6e4,duree:90,lien:'',hote:'Karim Belkacem',desc:'Le plan du matin, puis l’ouverture en direct, commentée trade par trade.'},
     {id:'v3',t:'Atelier mental : après une perte',quand:a(3,19,0),duree:45,lien:'',hote:'Sonia Mercier',desc:'Les jours difficiles, et comment ne pas les faire durer.'},
     {id:'v0',t:'Lancement de la Promo Novembre',quand:now-6*864e5,duree:60,lien:'',hote:'Karim Belkacem',desc:'Le programme, les règles de l’école, vos premiers objectifs.',replay:'l31'}];
 }
@@ -334,10 +334,11 @@ function ecRendre(){
     var d=typeof getUserData==='function'?getUserData()||{}:{};
     if(d.ecole&&d.ecole.eid&&!EC.err){EC.src='reel';EC.role=d.ecole.role==='eleve'?'eleve':'formateur';ecCharger();}
   }
-  if(!EC.src){ecEcouter(null);h.innerHTML=ecSeuilHTML();ecAnimer(h);return}
+  if(!EC.src){if(typeof ecSimStop==='function')ecSimStop();ecEcouter(null);h.innerHTML=ecSeuilHTML();ecAnimer(h);return}
   if(!EC.D){h.innerHTML='<div class="ec-charge"><span class="ec-sp" aria-hidden="true"></span>Ouverture de ton école…</div>';return}
   var f=EC.role==='formateur';
   if(!f&&['eleves','reglages','formation'].indexOf(EC.onglet)>=0)EC.onglet='apercu';
+  if(f&&EC.onglet==='parcours')EC.onglet='apercu';
   if(f&&['partage','certificats'].indexOf(EC.onglet)>=0)EC.onglet='apercu';
   if(EC.onglet==='salon'&&!ecSalons().some(function(s){return s.id===EC.salon}))EC.onglet='apercu';
   var v=ecVue(),corps;
@@ -346,10 +347,11 @@ function ecRendre(){
   else if(v==='eleve')corps=ecFicheHTML();
   else if(v==='salon')corps=ecSalonHTML();
   else corps=({apercu:f?ecApercuHTML:ecMonEcoleHTML,eleves:ecElevesHTML,cours:ecCatalogueHTML,devoirs:f?ecDevoirsFHTML:ecDevoirsEHTML,lives:ecLivesHTML,
-    formation:ecFormationHTML,certificats:ecCertificatsHTML,reglages:ecReglagesHTML,partage:ecPartageHTML}[EC.onglet]||(f?ecApercuHTML:ecMonEcoleHTML))();
-  ecEcouter(v==='salon'?EC.salon:null);
+    formation:ecFormationHTML,certificats:ecCertificatsHTML,reglages:ecReglagesHTML,partage:ecPartageHTML,
+    amphi:typeof ecAmphiHTML==='function'?ecAmphiHTML:null,parcours:typeof ecParcoursHTML==='function'?ecParcoursHTML:null}[EC.onglet]||(f?ecApercuHTML:ecMonEcoleHTML))();
+  ecEcouter(v==='salon'?EC.salon:v==='amphi'?'amphi':null);
   if(v==='salon')ecMarquerLu(EC.salon);
-  h.innerHTML=ecHeroHTML()+'<div class="ec-app'+(EC.menu?' menu':'')+(v==='salon'?' en-salon':'')+(v==='salon'&&EC.membres?' avec-membres':'')+'">'
+  h.innerHTML=ecHeroHTML()+'<div class="ec-app'+(EC.menu?' menu':'')+(v==='salon'?' en-salon':'')+(v==='salon'&&EC.membres?' avec-membres':'')+(v==='amphi'?' en-amphi':'')+'" style="--ec-k:'+(typeof ecCouleur==='function'?ecCouleur():'#5E5CE6')+'">'
     +ecSideHTML()+'<main class="ec-main" id="ec-main">'+ecBarreHTML(v)+'<div class="ec-page" id="ec-pan">'+corps+'</div></main>'
     +(EC.menu?'<button type="button" class="ec-voile" aria-label="Fermer le menu de l’école" onclick="ecMenu(false)"></button>':'')+'</div>';
   ecAnimer(h);ecApres(v);
@@ -368,6 +370,7 @@ function ecApres(v){
   if(v==='salon'){var fl=document.getElementById('ec-fil');if(fl)fl.scrollTop=fl.scrollHeight}
   document.querySelectorAll('#ec video[data-mv]').forEach(function(x){ecMonterVideo(x)});
   ecRebours();
+  if(typeof ecPlusApres==='function')ecPlusApres(v);
 }
 var ecReboursT=null;
 function ecRebours(){
@@ -413,11 +416,15 @@ function ecHeroHTML(){
   var bascule=EC.D.demo?'<div class="ec-seg" role="radiogroup" aria-label="Voir l’école en tant que">'+[['formateur','Formateur'],['eleve','Élève']].map(function(r){
     return '<button type="button" role="radio" aria-checked="'+(EC.role===r[0])+'" class="'+(EC.role===r[0]?'on':'')+'" onclick="ecRole(\''+r[0]+'\')">'+r[1]+'</button>'}).join('')+'</div>':'';
   var n=ecEleves().length;
-  return '<header class="ec-hero">'
-    +'<div class="ec-hero-fond" aria-hidden="true"><i></i><i></i><i></i></div>'
+  var lv=ecProchainLive(),dir=lv&&ecLiveEtat(lv)==='direct',P=typeof ecPresents==='function'?ecPresents():[];
+  var vivant='<div class="ec-hero-v">'+(P.length?'<span class="ec-hero-p"><span class="ec-pile ec-pile-s" aria-hidden="true">'+P.slice(0,4).map(function(x,i){return '<span style="--i:'+i+'">'+ecAv(x.e)+'</span>'}).join('')+'</span><i class="ec-pres-d" aria-hidden="true"></i>'+P.length+' en ligne</span>':'')
+    +(dir?'<button type="button" class="ec-hero-live" onclick="ecOnglet(\'amphi\')"><i class="ec-pouls-d" aria-hidden="true"></i><b>En direct</b><span>'+ecE(lv.t)+'</span>'+ecSF('chevron_right')+'</button>'
+      :lv&&lv.quand-Date.now()<864e5?'<button type="button" class="ec-hero-live avenir" onclick="ecOnglet(\'amphi\')">'+ecSF('dot_radiowaves_left_right')+'<b>Live à '+ecHeure(lv.quand)+'</b><span>'+ecE(lv.t)+'</span></button>':'')+'</div>';
+  return '<header class="ec-hero" style="--ec-k:'+(typeof ecCouleur==='function'?ecCouleur():'#5E5CE6')+'">'
+    +'<div class="ec-hero-fond" aria-hidden="true"><i></i><i></i><i></i><svg class="ec-hero-dd" viewBox="0 0 400 200" preserveAspectRatio="none"><path d="M0 150 C60 120 90 170 140 140 S220 60 270 90 S350 40 400 60"/><path d="M0 170 C70 150 110 190 170 160 S250 100 300 120 S360 80 400 95"/></svg></div>'
     +'<div class="ec-hero-l"><span class="ec-blason" aria-hidden="true">'+ecE(ecIni(e.nom))+'</span>'
       +'<div class="ec-hero-t"><span class="ec-sur">'+(EC.D.demo?'<span class="ec-demo">Démo</span>':'')+'Ton école · '+n+' élève'+(n>1?'s':'')+' · '+ecCatalogue().length+' cours</span>'
-      +'<h1 class="ec-nom">'+ecE(e.nom)+'</h1>'+(e.slogan?'<p class="ec-slogan">'+ecE(e.slogan)+'</p>':'')+'</div></div>'
+      +'<h1 class="ec-nom">'+ecE(e.nom)+'</h1>'+(e.slogan?'<p class="ec-slogan">'+ecE(e.slogan)+'</p>':'')+vivant+'</div></div>'
     +'<div class="ec-hero-r">'+bascule
       +(f?'<button type="button" class="ec-code" onclick="ecInviter()" data-tip="Le code que tes élèves tapent pour demander à entrer">'+ecSF('link')+'<span>Code</span><b>'+ecE(e.code)+'</b></button>':'')
       +(EC.D.demo?'<button type="button" class="ec-btn" onclick="ecQuitterDemo()">Quitter la démo</button>':'')
@@ -438,12 +445,14 @@ function ecSideHTML(){
     +'<div class="ec-side-h"><span class="ec-blason ec-blason-s" aria-hidden="true">'+ecE(ecIni(EC.D.ecole.nom))+'</span><b>'+ecE(EC.D.ecole.nom)+'</b>'
       +'<button type="button" class="ec-x ec-side-x" aria-label="Fermer le menu" onclick="ecMenu(false)">'+ecSF('xmark')+'</button></div>'
     +'<nav class="ec-side-n">'
-      +it('apercu',f?'Tableau de bord':'Mon parcours',f?'square_grid_2x2':'house')
+      +it('apercu',f?'Tableau de bord':'Accueil',f?'square_grid_2x2':'house')
+      +(f?'':it('parcours','Mon parcours','map'))
       +(f?it('eleves','Élèves','person_3',att||'',att?'rouge':''):'')
       +'<span class="ec-cat">Formation</span>'
       +it('cours',f?'Les cours':'Mes cours','play_circle')
       +it('devoirs',f?'Devoirs à corriger':'Mes devoirs','doc_text',f?ac:ar,(f?ac:ar)?'ora':'')
-      +it('lives','Lives','dot_radiowaves_left_right',live&&ecLiveEtat(live)==='direct'?'En direct':'',live&&ecLiveEtat(live)==='direct'?'or':'')
+      +it('amphi','L’amphi','waveform',live&&ecLiveEtat(live)==='direct'?'En direct':'',live&&ecLiveEtat(live)==='direct'?'or':'')
+      +it('lives','Lives','dot_radiowaves_left_right')
       +(f?it('formation','Suivi de la formation','chart_bar'):it('certificats','Mes certificats','rosette'))
       +cats.map(function(c){
         return '<span class="ec-cat">'+ecE(c)+(f?'<button type="button" class="ec-cat-p" aria-label="Créer un salon dans '+ecE(c)+'" onclick="ecSalonAjouter(\''+ecA(c)+'\')">'+ecSF('plus')+'</button>':'')+'</span>'
@@ -465,7 +474,8 @@ function ecBarreHTML(v){
       +'<button type="button" class="ec-ico ec-ico-mb'+(EC.membres?' on':'')+'" aria-pressed="'+EC.membres+'" aria-label="Les membres" data-tip="Les membres" onclick="ecMembresVoir()">'+ecSF('person_3')+'</button>'
       +(f&&!sl.base?'<button type="button" class="ec-ico" aria-label="Réglages du salon" data-tip="Réglages du salon" onclick="ecSalonRegler(\''+sl.id+'\')">'+ecSF('gear')+'</button>':'')}
   else{
-    var T={apercu:f?['Tableau de bord','square_grid_2x2','Ta classe, ses comptes et sa formation, d’un coup d’œil']:['Mon parcours','house','Ta formation, ton compte, ton école'],
+    var T={apercu:f?['Tableau de bord','square_grid_2x2','Ta classe, ses comptes et sa formation, d’un coup d’œil']:['Accueil','house','Ta formation, ton compte, ton école'],
+      amphi:['L’amphi','waveform','La salle de cours en direct : l’écran, le chat, les sondages, les mains levées'],parcours:['Mon parcours','map','Ton chemin, ton niveau, tes badges'],
       eleves:['Élèves','person_3','Choisis qui entre, suis chacun'],cours:[f?'Les cours':'Mes cours','play_circle',f?'Ton catalogue : vidéos, quiz, devoirs':'Tes cours, ta progression'],
       devoirs:[f?'Devoirs à corriger':'Mes devoirs','doc_text',f?'Les rendus de tes élèves':'À rendre, en correction, validés'],lives:['Lives','dot_radiowaves_left_right','Les directs de l’école et leurs replays'],
       formation:['Suivi de la formation','chart_bar','Qui avance, qui décroche, ce qui coince'],certificats:['Mes certificats','rosette','Un certificat par cours terminé'],
@@ -1038,6 +1048,8 @@ function ecReglagesHTML(){
   return '<section class="ec-bloc ec-reg"><div class="ec-bloc-h"><h2>Ton école</h2></div>'
     +'<label class="ec-champ"><span>Nom</span><input value="'+ecE(e.nom)+'" maxlength="60" onchange="ecRegler(\'nom\',this.value)"></label>'
     +'<label class="ec-champ"><span>Phrase d’accueil</span><input value="'+ecE(e.slogan||'')+'" maxlength="120" placeholder="Ce que ton école promet" onchange="ecRegler(\'slogan\',this.value)"></label>'
+    +(typeof EC_COULEURS!=='undefined'?'<div class="ec-champ"><span>La couleur de ton école</span><div class="ec-teintes" role="radiogroup" aria-label="La couleur de ton école">'+EC_COULEURS.map(function(c){var on=ecCouleur()===c[0];
+      return '<button type="button" role="radio" aria-checked="'+on+'" class="ec-teinte'+(on?' on':'')+'" style="--t:'+c[0]+'" onclick="ecRegler(\'couleur\',\''+c[0]+'\')" data-tip="'+c[1]+'"><i></i></button>'}).join('')+'</div><em class="ec-calme">Le bandeau, l’amphi, le parcours et le bilan de la promo la prennent.</em></div>':'')
     +'<div class="ec-champ"><span>Code d’invitation</span><div class="ec-code-l"><b>'+ecE(e.code)+'</b><button type="button" class="ec-btn" onclick="ecCodeCopier()">'+ecSF('doc_on_doc')+'Copier</button><button type="button" class="ec-btn" onclick="ecCodeNouveau()">'+ecSF('arrow_clockwise')+'Nouveau code</button></div><em>Un nouveau code rend l’ancien inutilisable. Les élèves déjà acceptés restent.</em></div>'
     +'</section><section class="ec-bloc ec-reg"><div class="ec-bloc-h"><h2>Les salons</h2><span>Comme les salons d’un serveur : une catégorie, un nom, un sujet</span></div>'
     +'<ul class="ec-sal-r">'+ecSalons().map(function(s,i){return '<li><i aria-hidden="true">#</i><b>'+ecE(s.t)+'</b><em>'+ecE((s.cat||'')+(s.desc?' · '+s.desc:''))+'</em>'+(s.equipe?'<span class="ec-tag">'+ecSF('lock')+'Équipe</span>':'')
@@ -1419,6 +1431,7 @@ function ecEcouter(sid){
   var stop=F.onSnapshot(F.query(R.msgs(sid),F.orderBy('cree','desc'),F.limit(100)),function(q){
     var L=[];q.forEach(function(x){L.push(Object.assign({id:x.id,reac:{}},x.data()))});L.reverse();EC.D.msgs[sid]=L;
     if(ecVue()==='salon'&&EC.salon===sid){ecMarquerLu(sid);ecMajFil()}
+    else if(sid==='amphi'&&ecVue()==='amphi'&&typeof ecAmphiMaj==='function')ecAmphiMaj();
   },function(err){console.warn('École, salon',err)});
   EC.ecoute={sid:sid,stop:stop};
 }
@@ -1441,6 +1454,7 @@ function ecLiveEnregistrer(){
 function ecLiveRetirer(id){jdConfirmer({titre:'Retirer ce live ?',danger:true}).then(function(r){if(!r)return;
   ecEcrire(function(){var R=ecRef();return R.F.updateDoc(R.ecole(),{lives:EC.D.ecole.lives})},function(){EC.D.ecole.lives=EC.D.ecole.lives.filter(function(v){return v.id!==id})})})}
 function ecLiveRejoindre(id){var v=ecLives().find(function(x){return x.id===id});if(!v)return;
+  if(ecLiveEtat(v)==='direct'){ecOnglet('amphi');return}
   if(v.lien&&/^https:\/\//.test(v.lien)){window.open(v.lien,'_blank','noopener');return}
   jdAlerte({titre:v.t,texte:EC.D.demo?'Dans une vraie école, le lien du direct (Zoom, Google Meet, YouTube en direct) s’ouvre ici.':'Le lien du direct n’est pas encore posé. Il arrive avant le début.'})}
 
