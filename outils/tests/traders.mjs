@@ -248,6 +248,31 @@ if(!TEL){
  const apres=Object.keys(store).filter(x=>/^postImg\/sdt-/.test(x)&&!/-v\d+$/.test(x)).length;
  ok(await pb.evaluate(()=>!document.querySelector('#sdt-c-flux .sdt-img'))&&apres===avant-1,'le message et sa photo partent chez tout le monde (postImg effacé)');}
 
+// ═══ 6 bis. Les messages vivent 24 heures (22 décembre 2026) : plus vieux, ils ne s'affichent plus et s'effacent de Firestore ═══
+{const C='posts/salle-des-traders/comments/';
+ const moiUid=await pa.evaluate(()=>sdtMoi()), adm=await pa.evaluate(()=>sdtAdmin());
+ store[C+'vieux1']={uid:moiUid,pseudo:'Toi',texte:'Message d’il y a trois semaines',cree:Date.now()-21*864e5,m:{t:'img',k:'sdt-vieux1',w:64,h:32}};
+ store['postImg/sdt-vieux1']={uid:moiUid,data:'iVBOR'};
+ store[C+'vieux2']={uid:'u2',pseudo:'Eyniss',texte:'Message d’hier soir',cree:Date.now()-25*3600e3};
+ store[C+'presque']={uid:'u2',pseudo:'Eyniss',texte:'Presque une journée',cree:Date.now()-864e5+2500};
+ [C+'vieux1',C+'vieux2',C+'presque','postImg/sdt-vieux1'].forEach(x=>{ver[x]=++nver;pousser(x)});
+ await pause(900);
+ let f=(await lire(pa)).flux+' '+(await lire(pb)).flux;
+ ok(!/trois semaines|hier soir/.test(f)&&/Presque une journée/.test(f),'un message de plus de 24 heures ne s’affiche plus, chez personne ; un message de moins de 24 heures, si');
+ await pause(2200);await pa.evaluate(()=>sdtVieillir());await pb.evaluate(()=>sdtVieillir());await pause(300);
+ f=(await lire(pa)).flux+' '+(await lire(pb)).flux;
+ ok(!/Presque une journée/.test(f),'un message qui passe ses 24 heures pendant qu’on lit s’en va de l’écran');
+ await pa.evaluate(()=>{try{localStorage.removeItem('jd-sdt-purge')}catch(_){};SDT.purge=false;return sdtPurger()});await pause(500);
+ ok(!store[C+'vieux1']&&!store['postImg/sdt-vieux1'],'la purge efface son vieux message de Firestore, avec sa photo');
+ ok(adm?!store[C+'vieux2']:!!store[C+'vieux2'],adm?'un admin efface aussi ceux des autres':'un membre ne touche pas aux messages des autres');
+ await pb.evaluate(()=>{try{localStorage.removeItem('jd-sdt-purge')}catch(_){};SDT.purge=false;return sdtPurger()});await pause(500);
+ ok(!store[C+'vieux2']&&!store[C+'presque'],'chacun efface les siens : plus aucun message de plus de 24 heures dans Firestore');
+ const fresh=Object.keys(store).filter(k=>k.startsWith(C)).length;
+ ok(fresh>0,'les messages récents restent ('+fresh+')');
+ const der=await pb.evaluate(()=>+localStorage.getItem('jd-sdt-purge')||0);
+ ok(der>Date.now()-60e3,'un membre ne refait la purge qu’au bout de six heures (l’heure gardée sur l’appareil)');}
+
+
 // ═══ 7. Les non lus sur l'onglet ═══
 await pb.evaluate(()=>socOnglet('fil'));await pause(600);
 await ecrire(pa,'Premier message pendant ton absence');await pause(1400);await ecrire(pa,'Et un deuxième');

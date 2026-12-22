@@ -88,6 +88,20 @@ Communauté) ; **aucune fonction `api/` nouvelle, aucune règle Firestore nouvel
   (le seau `seven-tracking.firebasestorage.app` est déclaré dans la configuration, son SDK n'est pas chargé, ses règles ne sont pas
   publiées) serait l'étape suivante pour les vidéos.
 
+## Les messages vivent 24 heures (22 décembre 2026)
+
+Demande de l'utilisateur : « efface les messages de la salle des traders au bout de 24 heures », puis « là tu dois effacer les
+messages, ça fait plusieurs semaines ». **À l'écran** : un message de plus de 24 heures (`SDT_DUREE`, `cree`) ne s'affiche plus, dans
+la rubrique comme dans le bloc du Mode Trading (`sdtFrais` sur l'écoute et la relecture ; `sdtVieillir`, chaque minute, retire celui
+qui passe ses 24 heures pendant qu'on lit) ; les non lus suivent. La discussion vide le dit (« Aucun message ces dernières 24 heures :
+ici, les messages s'effacent au bout d'une journée »). **Dans Firestore** (`sdtPurger`, 4 s après le début de l'écoute puis toutes les
+heures) : les commentaires de plus de 24 heures (`where('cree','<', …)`, `orderBy('cree')`, 200 par lot), effacés avec leur photo ou les
+morceaux de leur vidéo (`postImg`) — **chacun les siens** (la règle publiée ne permet que cela ; une fois toutes les six heures par
+appareil, `jd-sdt-purge`, il lit les vieux messages pour trouver les siens), **un admin tous** (à chaque passage, dix lots au plus).
+Aucune règle ni fonction `api/` nouvelle : les vieux messages d'un membre qui ne revient pas restent dans Firestore jusqu'au passage
+d'un admin, mais personne ne les voit plus. Test : `traders.mjs` (section 6 bis ; le chemin admin n'y est pas, le faux Firestore du
+test ne connaît pas les admins).
+
 ## Le style
 
 Les plaques de verre de la Communauté (`--cm-teinte`, `--cm-voile`, `--cm-filet`), la police d'Apple, les gris d'Apple ; l'or pour

@@ -20,6 +20,11 @@
    ══════════════════════════════════════════════════════════════════════ */
 var SDT_ID='salle-des-traders', SDT_NOM='La salle des traders';
 var SDT_MAX=500, SDT_N=150, SDT_PRES=90e3, SDT_BATT=30e3, SDT_PAUSE=1200;
+// Les messages vivent 24 heures (22 décembre 2026, demande de l'utilisateur : « efface les messages de la salle des traders au
+// bout de 24 heures ») : plus vieux, ils ne s'affichent plus (sdtFrais) et s'effacent de Firestore (sdtPurger : chacun les siens,
+// un admin tous, avec leurs photos et leurs vidéos).
+var SDT_DUREE=864e5, SDT_PURGE_T=6*3600e3;
+function sdtFrais(L){var lim=Date.now()-SDT_DUREE;return (L||[]).filter(function(x){return Number(x&&x.cree)>=lim})}
 var SDT_VID_MAX=10*1024*1024, SDT_VID_S=60, SDT_ECRAN_S=30, SDT_MORCEAU=720000, SDT_AP_MAX=60000;
 var SDT={tM:0,els:null,doc:null,docVu:false,msgs:[],msgsVus:false,ko:'',msgKo:'',stopD:null,stopM:null,cree:false,ecoute:false,tB:0,tV:0,
   ici:{c:false,m:false},V:{},img:{},imgCh:{},vid:{},vidCh:{},dernier:0,vu:0,batT:0,lb:null,rec:null};
@@ -74,6 +79,9 @@ async function sdtEcouter(){
   if(SDT.ecoute)return;
   var F=window.fbFns, db=window.fbDb;if(!F||!db||typeof currentUser==='undefined'||!currentUser)return;
   SDT.ecoute=true;
+  // un message qui passe ses 24 heures pendant qu'on lit s'en va ; la purge part un peu après l'arrivée, puis toutes les heures
+  clearInterval(SDT.tF);SDT.tF=setInterval(sdtVieillir,60e3);
+  clearTimeout(SDT.tP);SDT.tP=setTimeout(function(){sdtPurger()},4000);
   if(typeof F.onSnapshot!=='function'){sdtRelire();SDT.tV=setInterval(sdtRelire,8000);return}
   try{
     SDT.stopD=F.onSnapshot(F.doc(db,'posts',SDT_ID),function(s){
@@ -83,7 +91,7 @@ async function sdtEcouter(){
     },function(e){SDT.ko=sdtRefus(e)?'regle':'reseau';sdtFormsMaj()});
     SDT.stopM=F.onSnapshot(F.query(F.collection(db,'posts',SDT_ID,'comments'),F.orderBy('cree','desc'),F.limit(SDT_N)),function(snap){
       var L=[];snap.forEach(function(x){L.push(Object.assign({id:x.id},x.data()))});
-      SDT.msgs=L.reverse();SDT.msgsVus=true;SDT.msgKo='';sdtFluxTous();sdtNonLusMaj();
+      SDT.msgs=sdtFrais(L.reverse());SDT.msgsVus=true;SDT.msgKo='';sdtFluxTous();sdtNonLusMaj();
     },function(e){SDT.msgKo=sdtRefus(e)?'regle':'reseau';sdtFluxTous()});
   }catch(e){SDT.ko='reseau';SDT.ecoute=false}
 }
@@ -91,12 +99,43 @@ function sdtTaire(){
   if(SDT.stopD)try{SDT.stopD()}catch(_){}SDT.stopD=null;
   if(SDT.stopM)try{SDT.stopM()}catch(_){}SDT.stopM=null;
   clearInterval(SDT.tV);SDT.tV=0;SDT.ecoute=false;
+  clearInterval(SDT.tF);SDT.tF=0;clearTimeout(SDT.tP);SDT.tP=0;
+}
+function sdtVieillir(){
+  var n=SDT.msgs.length;SDT.msgs=sdtFrais(SDT.msgs);
+  if(SDT.msgs.length!==n){sdtFluxTous();sdtNonLusMaj()}
+  if(Date.now()-(SDT.purgeT||0)>3600e3)sdtPurger();
+}
+// Effacer de Firestore les messages de plus de 24 heures : les siens (la règle le permet à chacun), tous pour un admin ; leurs
+// médias avec eux. Une fois toutes les six heures par appareil pour un membre (il lit les vieux messages pour trouver les siens),
+// à chaque passage pour un admin, par lots de 200 jusqu'à ce qu'il n'en reste plus.
+async function sdtPurger(){
+  var F=window.fbFns, db=window.fbDb, moi=sdtMoi(), adm=sdtAdmin();
+  if(SDT.purge||!F||!db||!moi||typeof F.where!=='function'||typeof F.getDocs!=='function'||typeof F.deleteDoc!=='function')return;
+  if(!adm){var der=0;try{der=+localStorage.getItem('jd-sdt-purge')||0}catch(_){};if(Date.now()-der<SDT_PURGE_T)return}
+  SDT.purge=true;SDT.purgeT=Date.now();var n=0;
+  try{
+    for(var tour=0;tour<(adm?10:1);tour++){
+      var lim=Date.now()-SDT_DUREE, L=[];
+      var q=await F.getDocs(F.query(F.collection(db,'posts',SDT_ID,'comments'),F.where('cree','<',lim),F.orderBy('cree'),F.limit(200)));
+      q.forEach(function(x){L.push(Object.assign({id:x.id},x.data()))});
+      var V=L.filter(function(M){return Number(M.cree)<lim&&(adm||M.uid===moi)});
+      for(var i=0;i<V.length;i++){
+        var M=V[i];
+        try{await F.deleteDoc(F.doc(db,'posts',SDT_ID,'comments',M.id));n++}catch(e){continue}
+        var m=M.m;if(m&&m.k){try{if(m.t==='img')await F.deleteDoc(F.doc(db,'postImg',m.k));else if(m.t==='vid')for(var k=0;k<(m.n||0);k++)await F.deleteDoc(F.doc(db,'postImg',m.k+'-v'+k))}catch(_){}}
+      }
+      if(L.length<200||!V.length)break;
+    }
+    if(!adm)try{localStorage.setItem('jd-sdt-purge',String(Date.now()))}catch(_){}
+  }catch(e){}
+  finally{SDT.purge=false;SDT.purgeN=(SDT.purgeN||0)+n}
 }
 async function sdtRelire(){
   var F=window.fbFns, db=window.fbDb;if(!F||!db)return;
   try{var s=await F.getDoc(F.doc(db,'posts',SDT_ID));SDT.doc=s.exists()?s.data():null;SDT.docVu=true;if(!SDT.doc&&sdtLa())sdtCreer();sdtPresMaj()}catch(_){}
   try{var q=await F.getDocs(F.query(F.collection(db,'posts',SDT_ID,'comments'),F.orderBy('cree','desc'),F.limit(SDT_N)));
-    var L=[];q.forEach(function(x){L.push(Object.assign({id:x.id},x.data()))});SDT.msgs=L.reverse();SDT.msgsVus=true;sdtFluxTous();sdtNonLusMaj()}
+    var L=[];q.forEach(function(x){L.push(Object.assign({id:x.id},x.data()))});SDT.msgs=sdtFrais(L.reverse());SDT.msgsVus=true;sdtFluxTous();sdtNonLusMaj()}
   catch(e){SDT.msgKo=sdtRefus(e)?'regle':'reseau';sdtFluxTous()}
 }
 // La créer si personne ne l'a fait : une transaction qui ne l'écrit que si elle n'existe pas (deux traders qui entrent ensemble).
@@ -499,7 +538,7 @@ function sdtFluxMaj(w){
   var moi=sdtMoi(), adm=sdtAdmin(), V=sdtVue(w), vide='';
   if(SDT.msgKo==='regle')vide='<p class="sdt-vide ko" role="alert">'+sdtI('cadenas')+'<span>Les messages de la salle ne se lisent pas : Firestore refuse leur lecture.</span></p>';
   else if(!SDT.msgsVus)vide='<div class="sdt-sq" aria-hidden="true"><i></i><i></i><i></i></div>';
-  else if(!SDT.msgs.length)vide='<p class="sdt-vide">'+sdtI('bulle')+'<span>Personne n’a encore écrit. Dis bonjour à la salle : tes captures et tes vidéos aussi sont les bienvenues.</span></p>';
+  else if(!SDT.msgs.length)vide='<p class="sdt-vide">'+sdtI('bulle')+'<span>Aucun message ces dernières 24 heures : ici, les messages s’effacent au bout d’une journée. Dis bonjour à la salle : tes captures et tes vidéos aussi sont les bienvenues.</span></p>';
   if(vide){if(f.dataset.vide!==vide){f.dataset.vide=vide;f.innerHTML=vide}f.dataset.n='0';return}
   if(f.dataset.vide){f.dataset.vide='';f.innerHTML=''}
   // l'ordre voulu : un séparateur par jour, puis les messages
